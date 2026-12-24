@@ -1274,6 +1274,17 @@
    "text_size": 660
   },
   {
+   "id": "main/text1/func_8000e334",
+   "src": "src/matching/main/text1/func_8000e334.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text1",
+   "text_vma": "0x8000e334",
+   "text_size": 1916,
+   "rodata_vma": "0x80000648",
+   "rodata_size": 52,
+   "rodata_seg": "main_rodata1"
+  },
+  {
    "id": "main/text1/func_8000fc04",
    "src": "src/matching/main/text1/func_8000fc04.c",
    "profile": "gcc281_o2_nofix4300_asn64",
@@ -1307,6 +1318,17 @@
    "section": ".main.text1",
    "text_vma": "0x800103c4",
    "text_size": 452
+  },
+  {
+   "id": "main/text1/func_80010588",
+   "src": "src/matching/main/text1/func_80010588.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text1",
+   "text_vma": "0x80010588",
+   "text_size": 3220,
+   "rodata_vma": "0x800006c0",
+   "rodata_size": 80,
+   "rodata_seg": "main_rodata1"
   },
   {
    "id": "main/text1/func_8001121c",
@@ -1606,6 +1628,17 @@
    "section": ".main.text1",
    "text_vma": "0x800130ac",
    "text_size": 132
+  },
+  {
+   "id": "main/text1/func_800148fc",
+   "src": "src/matching/main/text1/func_800148fc.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text1",
+   "text_vma": "0x800148fc",
+   "text_size": 6084,
+   "rodata_vma": "0x800007c0",
+   "rodata_size": 28,
+   "rodata_seg": "main_rodata1"
   },
   {
    "id": "main/text1/func_800160c0",
@@ -2145,12 +2178,34 @@
    "rodata_seg": "main_rodata1"
   },
   {
+   "id": "main/text1/func_8001933c",
+   "src": "src/matching/main/text1/func_8001933c.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text1",
+   "text_vma": "0x8001933c",
+   "text_size": 3680,
+   "rodata_vma": "0x80000990",
+   "rodata_size": 24,
+   "rodata_seg": "main_rodata1"
+  },
+  {
    "id": "main/text1/func_8001a19c",
    "src": "src/matching/main/text1/func_8001a19c.c",
    "profile": "gcc281_o2_nofix4300_asn64",
    "section": ".main.text1",
    "text_vma": "0x8001a19c",
    "text_size": 920
+  },
+  {
+   "id": "main/text1/func_8001a534",
+   "src": "src/matching/main/text1/func_8001a534.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text1",
+   "text_vma": "0x8001a534",
+   "text_size": 7120,
+   "rodata_vma": "0x800009a8",
+   "rodata_size": 24,
+   "rodata_seg": "main_rodata1"
   },
   {
    "id": "main/text1/func_8001c4cc",

@@ -20,7 +20,7 @@ typedef struct F5Mat3x4 {
     f32 m[3][3];
     f32 t[3];
 } F5Mat3x4;
-extern u8 D_8002e7a8[4];
+extern u8 D_8002e7d0[4];
 void func_8001739c(F5Mat3x4 *mat, f32 *q) {
     f32 tr = mat->m[0][0] + mat->m[1][1] + mat->m[2][2];
     f32 s;
@@ -42,8 +42,8 @@ void func_8001739c(F5Mat3x4 *mat, f32 *q) {
         if (mat->m[i][i] < mat->m[2][2]) {
             i = 2;
         }
-        j = D_8002e7a8[i];
-        k = D_8002e7a8[j];
+        j = D_8002e7d0[i];
+        k = D_8002e7d0[j];
         s = sqrtf((mat->m[i][i] - (mat->m[j][j] + mat->m[k][k])) + 1.0f);
         qv[i] = s * 0.5f;
         s = 0.5f / s;

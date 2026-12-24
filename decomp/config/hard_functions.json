@@ -709,6 +709,36 @@
       "best_dw": null,
       "wip": null,
       "notes": "Mega-function Frontend/Title main state machine: 14712B, 310 jal, 5 jr_jtbl"
+    },
+    {
+      "vaddr": "0x80014260",
+      "name": "vi_ai_rsp_threads",
+      "size": 1692,
+      "section": ".main.text1",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 30,
+      "wip": "decomp/build/sub_main1_c/hard/func_80014260.c",
+      "notes": "Blocked by genuine retail volatile under zero-volatile rule (D_8011a92c & D_8010c430+0x64/+0x67/+0x68; 1640/1692 B, aligned_dw=30)."
+    },
+    {
+      "vaddr": "0x80011394",
+      "name": "hal_RenderView",
+      "size": 2596,
+      "section": ".main.text1",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 78,
+      "wip": "decomp/build/sub_main1_c/hard/func_80011394.c",
+      "notes": "size=2596/2596 exact, rodata=148B ro_ok=True, dw=78 (1988B exact; only 0x00a8..0x00cc + 0x0100..0x025c remain)."
+    },
+    {
+      "vaddr": "0x8000eab0",
+      "name": "hal_BuildSpriteDL",
+      "size": 4436,
+      "section": ".main.text1",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 179,
+      "wip": "decomp/build/sub_main1_c/hard/func_8000eab0.c",
+      "notes": "size=4436/4436 exact, rodata=24B ro_ok=True, dw=179 (aligned_op_dw=19 / 1109 insns)."
     }
   ],
   "handwritten_asm": [
