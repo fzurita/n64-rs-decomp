@@ -739,6 +739,166 @@
       "best_dw": 179,
       "wip": "decomp/build/sub_main1_c/hard/func_8000eab0.c",
       "notes": "size=4436/4436 exact, rodata=24B ro_ok=True, dw=179 (aligned_op_dw=19 / 1109 insns)."
+    },
+    {
+      "vaddr": "0x800a1638",
+      "name": "ovl0_func_800a1638",
+      "size": 1660,
+      "section": ".ovl0.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 3,
+      "wip": "decomp/build/sub_ovl0_lo/hard/ovl0_func_800a1638.c",
+      "notes": "size=1660/1660, dw=3; 3-insn schedule swap at 0x298/0x29c/0x2a8"
+    },
+    {
+      "vaddr": "0x8009b110",
+      "name": "ovl0_func_8009b110",
+      "size": 348,
+      "section": ".ovl0.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 4,
+      "wip": "decomp/build/sub_ovl0_lo/hard/ovl0_func_8009b110.c",
+      "notes": "size=348/348, dw=4, op_dw=0; f2/f24 swap"
+    },
+    {
+      "vaddr": "0x8009b84c",
+      "name": "ovl0_func_8009b84c",
+      "size": 356,
+      "section": ".ovl0.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 4,
+      "wip": "decomp/build/sub_ovl0_lo/hard/ovl0_func_8009b84c.c",
+      "notes": "dw=4 (344+12 nop), op_dw=0; f2/f24 swap"
+    },
+    {
+      "vaddr": "0x800ca364",
+      "name": "ovl0_func_800ca364",
+      "size": 816,
+      "section": ".ovl0.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 5,
+      "wip": "decomp/build/sub_ovl0_lo/hard/ovl0_func_800ca364.c",
+      "notes": "size=816/816, dw=5; li s3,16 scheduled 4 insns earlier"
+    },
+    {
+      "vaddr": "0x8009c0b4",
+      "name": "ovl0_func_8009c0b4",
+      "size": 5468,
+      "section": ".ovl0.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 6,
+      "wip": "decomp/build/sub_ovl0_lo/hard/ovl0_func_8009c0b4.c",
+      "notes": "Speeder_Control; size=5468/5468, rodata=192 ro_ok=True, dw=6/1367"
+    },
+    {
+      "vaddr": "0x800a572c",
+      "name": "ovl0_func_800a572c",
+      "size": 80,
+      "section": ".ovl0.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 8,
+      "wip": "decomp/build/sub_ovl0_lo/hard/ovl0_func_800a572c.c",
+      "notes": "size=80/80, dw=8; same ovl0_D_800fd330 pattern as 0x800a5640"
+    },
+    {
+      "vaddr": "0x800b8150",
+      "name": "ovl0_func_800b8150",
+      "size": 1908,
+      "section": ".ovl0.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 11,
+      "wip": "decomp/build/sub_ovl0_lo/hard/ovl0_func_800b8150.c",
+      "notes": "size=1908/1908, dw=11; MEM_IN_STRUCT_P alias/sched at 0x4e4..0x50c"
+    },
+    {
+      "vaddr": "0x800b04b8",
+      "name": "ovl0_func_800b04b8",
+      "size": 148,
+      "section": ".ovl0.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 25,
+      "wip": "decomp/build/sub_ovl0_lo/hard/ovl0_func_800b04b8.c",
+      "notes": "size=148/148, dw=25, op_dw=0"
+    },
+    {
+      "vaddr": "0x800c9890",
+      "name": "ovl0_func_800c9890",
+      "size": 500,
+      "section": ".ovl0.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 25,
+      "wip": "decomp/build/sub_ovl0_lo/hard/ovl0_func_800c9890.c",
+      "notes": "size=500/500, dw=25, op_dw=0; s0/s1 swap"
+    },
+    {
+      "vaddr": "0x800c7990",
+      "name": "ovl0_func_800c7990",
+      "size": 340,
+      "section": ".ovl0.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": null,
+      "wip": "decomp/build/sub_ovl0_lo/hard/ovl0_func_800c7990.c",
+      "notes": "size=336/340; extra move around obj->cfg"
+    },
+    {
+      "vaddr": "0x800c2ee0",
+      "name": "ovl0_func_800c2ee0",
+      "size": 440,
+      "section": ".ovl0.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": null,
+      "wip": "decomp/build/sub_ovl0_lo/hard/ovl0_func_800c2ee0.c",
+      "notes": "size=436/440; -4B delay-slot cross-jump"
+    },
+    {
+      "vaddr": "0x800c96c8",
+      "name": "ovl0_func_800c96c8",
+      "size": 456,
+      "section": ".ovl0.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": null,
+      "wip": "decomp/build/sub_ovl0_lo/hard/ovl0_func_800c96c8.c",
+      "notes": "size=452/456; switch case 2/3/5 layout"
+    },
+    {
+      "vaddr": "0x800b663c",
+      "name": "ovl0_func_800b663c",
+      "size": 1108,
+      "section": ".ovl0.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 142,
+      "wip": "decomp/build/sub_ovl0_lo/hard/ovl0_func_800b663c.c",
+      "notes": "size=1104/1108, dw=142; loop GIV offset +35"
+    },
+    {
+      "vaddr": "0x800cf610",
+      "name": "ovl0_func_800cf610",
+      "size": 2300,
+      "section": ".ovl0.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 108,
+      "wip": "decomp/build/sub_ovl0_lo/hard/ovl0_func_800cf610.c",
+      "notes": "size=2300/2300, rodata=32, dw=108; 0.0f hoist into f26 vs &dir2 spill"
+    },
+    {
+      "vaddr": "0x800c3b78",
+      "name": "ovl0_func_800c3b78",
+      "size": 2388,
+      "section": ".ovl0.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": null,
+      "wip": "decomp/build/sub_ovl0_lo/hard/ovl0_func_800c3b78.c",
+      "notes": "size=2384/2388, rodata=140; 0x0168..0x0950 exact; missing 4B reload at 0x00d0"
+    },
+    {
+      "vaddr": "0x800c3098",
+      "name": "ovl0_func_800c3098",
+      "size": 2784,
+      "section": ".ovl0.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": null,
+      "wip": "decomp/build/sub_ovl0_lo/hard/ovl0_func_800c3098.c",
+      "notes": "size=2748/2784, rodata=212; missing dead lwc1 + reloads"
     }
   ],
   "handwritten_asm": [

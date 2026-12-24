@@ -8811,6 +8811,22 @@
    "text_size": 72
   },
   {
+   "id": "ovl0/ovl0_func_8009ae20",
+   "src": "src/matching/ovl0/ovl0_func_8009ae20.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x8009ae20",
+   "text_size": 752
+  },
+  {
+   "id": "ovl0/ovl0_func_8009b26c",
+   "src": "src/matching/ovl0/ovl0_func_8009b26c.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x8009b26c",
+   "text_size": 960
+  },
+  {
    "id": "ovl0/ovl0_func_8009b62c",
    "src": "src/matching/ovl0/ovl0_func_8009b62c.c",
    "profile": "gcc281_o2_nofix4300_asn64",
@@ -8835,12 +8851,47 @@
    "text_size": 68
   },
   {
+   "id": "ovl0/ovl0_func_8009bb50",
+   "src": "src/matching/ovl0/ovl0_func_8009bb50.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x8009bb50",
+   "text_size": 620
+  },
+  {
    "id": "ovl0/ovl0_func_8009bdc0",
    "src": "src/matching/ovl0/ovl0_func_8009bdc0.c",
    "profile": "gcc281_o2_nofix4300_asn64",
    "section": ".ovl0.text",
    "text_vma": "0x8009bdc0",
    "text_size": 756
+  },
+  {
+   "id": "ovl0/ovl0_func_8009d610",
+   "src": "src/matching/ovl0/ovl0_func_8009d610.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x8009d610",
+   "text_size": 1156
+  },
+  {
+   "id": "ovl0/ovl0_func_8009da94",
+   "src": "src/matching/ovl0/ovl0_func_8009da94.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x8009da94",
+   "text_size": 1520
+  },
+  {
+   "id": "ovl0/ovl0_func_8009e084",
+   "src": "src/matching/ovl0/ovl0_func_8009e084.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x8009e084",
+   "text_size": 1412,
+   "rodata_vma": "0x80096370",
+   "rodata_size": 48,
+   "rodata_seg": "ovl0_rodata"
   },
   {
    "id": "ovl0/ovl0_func_8009e608",
@@ -8851,12 +8902,39 @@
    "text_size": 88
   },
   {
+   "id": "ovl0/ovl0_func_8009e660",
+   "src": "src/matching/ovl0/ovl0_func_8009e660.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x8009e660",
+   "text_size": 152
+  },
+  {
+   "id": "ovl0/ovl0_func_8009e6f8",
+   "src": "src/matching/ovl0/ovl0_func_8009e6f8.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x8009e6f8",
+   "text_size": 2372,
+   "rodata_vma": "0x800963d0",
+   "rodata_size": 24,
+   "rodata_seg": "ovl0_rodata"
+  },
+  {
    "id": "ovl0/ovl0_func_8009f03c",
    "src": "src/matching/ovl0/ovl0_func_8009f03c.c",
    "profile": "gcc281_o2_nofix4300_asn64",
    "section": ".ovl0.text",
    "text_vma": "0x8009f03c",
    "text_size": 464
+  },
+  {
+   "id": "ovl0/ovl0_func_8009f20c",
+   "src": "src/matching/ovl0/ovl0_func_8009f20c.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x8009f20c",
+   "text_size": 524
   },
   {
    "id": "ovl0/ovl0_func_8009f418",
@@ -8891,6 +8969,14 @@
    "text_size": 16
   },
   {
+   "id": "ovl0/ovl0_func_8009f570",
+   "src": "src/matching/ovl0/ovl0_func_8009f570.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x8009f570",
+   "text_size": 144
+  },
+  {
    "id": "ovl0/ovl0_func_8009f600",
    "src": "src/matching/ovl0/ovl0_func_8009f600.c",
    "profile": "gcc281_o2_asn64",
@@ -8923,12 +9009,87 @@
    "text_size": 40
   },
   {
+   "id": "ovl0/ovl0_func_8009fb10",
+   "src": "src/matching/ovl0/ovl0_func_8009fb10.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x8009fb10",
+   "text_size": 304
+  },
+  {
    "id": "ovl0/ovl0_func_8009fc40",
    "src": "src/matching/ovl0/ovl0_func_8009fc40.c",
    "profile": "gcc281_o2_nofix4300_asn64",
    "section": ".ovl0.text",
    "text_vma": "0x8009fc40",
    "text_size": 920
+  },
+  {
+   "id": "ovl0/ovl0_func_8009ffd8",
+   "src": "src/matching/ovl0/ovl0_func_8009ffd8.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x8009ffd8",
+   "text_size": 608
+  },
+  {
+   "id": "ovl0/ovl0_func_800a0238",
+   "src": "src/matching/ovl0/ovl0_func_800a0238.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800a0238",
+   "text_size": 252
+  },
+  {
+   "id": "ovl0/ovl0_func_800a1148",
+   "src": "src/matching/ovl0/ovl0_func_800a1148.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800a1148",
+   "text_size": 344
+  },
+  {
+   "id": "ovl0/ovl0_func_800a12a0",
+   "src": "src/matching/ovl0/ovl0_func_800a12a0.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800a12a0",
+   "text_size": 920
+  },
+  {
+   "id": "ovl0/ovl0_func_800a1cb4",
+   "src": "src/matching/ovl0/ovl0_func_800a1cb4.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800a1cb4",
+   "text_size": 972
+  },
+  {
+   "id": "ovl0/ovl0_func_800a2080",
+   "src": "src/matching/ovl0/ovl0_func_800a2080.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800a2080",
+   "text_size": 1436
+  },
+  {
+   "id": "ovl0/ovl0_func_800a261c",
+   "src": "src/matching/ovl0/ovl0_func_800a261c.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800a261c",
+   "text_size": 956
+  },
+  {
+   "id": "ovl0/ovl0_func_800a29d8",
+   "src": "src/matching/ovl0/ovl0_func_800a29d8.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800a29d8",
+   "text_size": 2056,
+   "rodata_vma": "0x8009667c",
+   "rodata_size": 80,
+   "rodata_seg": "ovl0_rodata"
   },
   {
    "id": "ovl0/ovl0_func_800a4d84",
@@ -8956,6 +9117,14 @@
    "rodata_vma": "0x800967e8",
    "rodata_size": 36,
    "rodata_seg": "ovl0_rodata"
+  },
+  {
+   "id": "ovl0/ovl0_func_800a54d8",
+   "src": "src/matching/ovl0/ovl0_func_800a54d8.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800a54d8",
+   "text_size": 192
   },
   {
    "id": "ovl0/ovl0_func_800a5598",
@@ -9006,12 +9175,55 @@
    "text_size": 16
   },
   {
+   "id": "ovl0/ovl0_func_800a5888",
+   "src": "src/matching/ovl0/ovl0_func_800a5888.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800a5888",
+   "text_size": 192
+  },
+  {
    "id": "ovl0/ovl0_func_800a5950",
    "src": "src/matching/ovl0/ovl0_func_800a5950.c",
    "profile": "gcc281_o2_nofix4300_asn64",
    "section": ".ovl0.text",
    "text_vma": "0x800a5950",
    "text_size": 712
+  },
+  {
+   "id": "ovl0/ovl0_func_800a5c18",
+   "src": "src/matching/ovl0/ovl0_func_800a5c18.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800a5c18",
+   "text_size": 1848
+  },
+  {
+   "id": "ovl0/ovl0_func_800a6350",
+   "src": "src/matching/ovl0/ovl0_func_800a6350.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800a6350",
+   "text_size": 660
+  },
+  {
+   "id": "ovl0/ovl0_func_800a65e4",
+   "src": "src/matching/ovl0/ovl0_func_800a65e4.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800a65e4",
+   "text_size": 1248
+  },
+  {
+   "id": "ovl0/ovl0_func_800a6ac4",
+   "src": "src/matching/ovl0/ovl0_func_800a6ac4.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800a6ac4",
+   "text_size": 1064,
+   "rodata_vma": "0x80096970",
+   "rodata_size": 48,
+   "rodata_seg": "ovl0_rodata"
   },
   {
    "id": "ovl0/ovl0_func_800a6eec",
@@ -9030,12 +9242,50 @@
    "text_size": 652
   },
   {
+   "id": "ovl0/ovl0_func_800a71dc",
+   "src": "src/matching/ovl0/ovl0_func_800a71dc.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800a71dc",
+   "text_size": 2172
+  },
+  {
+   "id": "ovl0/ovl0_func_800a7a58",
+   "src": "src/matching/ovl0/ovl0_func_800a7a58.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800a7a58",
+   "text_size": 984
+  },
+  {
    "id": "ovl0/ovl0_func_800a7e30",
    "src": "src/matching/ovl0/ovl0_func_800a7e30.c",
    "profile": "gcc281_o2_nofix4300_asn64",
    "section": ".ovl0.text",
    "text_vma": "0x800a7e30",
    "text_size": 496
+  },
+  {
+   "id": "ovl0/ovl0_func_800a8020",
+   "src": "src/matching/ovl0/ovl0_func_800a8020.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800a8020",
+   "text_size": 2000,
+   "rodata_vma": "0x80096ad0",
+   "rodata_size": 40,
+   "rodata_seg": "ovl0_rodata"
+  },
+  {
+   "id": "ovl0/ovl0_func_800a87f0",
+   "src": "src/matching/ovl0/ovl0_func_800a87f0.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800a87f0",
+   "text_size": 1064,
+   "rodata_vma": "0x80096b00",
+   "rodata_size": 48,
+   "rodata_seg": "ovl0_rodata"
   },
   {
    "id": "ovl0/ovl0_func_800a8c18",
@@ -9062,6 +9312,33 @@
    "text_size": 636
   },
   {
+   "id": "ovl0/ovl0_func_800a90cc",
+   "src": "src/matching/ovl0/ovl0_func_800a90cc.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800a90cc",
+   "text_size": 944
+  },
+  {
+   "id": "ovl0/ovl0_func_800a947c",
+   "src": "src/matching/ovl0/ovl0_func_800a947c.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800a947c",
+   "text_size": 1676
+  },
+  {
+   "id": "ovl0/ovl0_func_800a9b08",
+   "src": "src/matching/ovl0/ovl0_func_800a9b08.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800a9b08",
+   "text_size": 1088,
+   "rodata_vma": "0x80096bf8",
+   "rodata_size": 48,
+   "rodata_seg": "ovl0_rodata"
+  },
+  {
    "id": "ovl0/ovl0_func_800a9f48",
    "src": "src/matching/ovl0/ovl0_func_800a9f48.c",
    "profile": "gcc281_o2_nofix4300_asn64",
@@ -9078,12 +9355,55 @@
    "text_size": 560
   },
   {
+   "id": "ovl0/ovl0_func_800aa2b0",
+   "src": "src/matching/ovl0/ovl0_func_800aa2b0.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800aa2b0",
+   "text_size": 2480
+  },
+  {
+   "id": "ovl0/ovl0_func_800aac60",
+   "src": "src/matching/ovl0/ovl0_func_800aac60.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800aac60",
+   "text_size": 880
+  },
+  {
+   "id": "ovl0/ovl0_func_800aafd0",
+   "src": "src/matching/ovl0/ovl0_func_800aafd0.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800aafd0",
+   "text_size": 1528
+  },
+  {
+   "id": "ovl0/ovl0_func_800ab5c8",
+   "src": "src/matching/ovl0/ovl0_func_800ab5c8.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800ab5c8",
+   "text_size": 1204,
+   "rodata_vma": "0x80096d58",
+   "rodata_size": 48,
+   "rodata_seg": "ovl0_rodata"
+  },
+  {
    "id": "ovl0/ovl0_func_800aba80",
    "src": "src/matching/ovl0/ovl0_func_800aba80.c",
    "profile": "gcc281_o2_nofix4300_asn64",
    "section": ".ovl0.text",
    "text_vma": "0x800aba80",
    "text_size": 560
+  },
+  {
+   "id": "ovl0/ovl0_func_800abcb0",
+   "src": "src/matching/ovl0/ovl0_func_800abcb0.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800abcb0",
+   "text_size": 992
   },
   {
    "id": "ovl0/ovl0_func_800ac090",
@@ -9094,12 +9414,50 @@
    "text_size": 368
   },
   {
+   "id": "ovl0/ovl0_func_800ac200",
+   "src": "src/matching/ovl0/ovl0_func_800ac200.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800ac200",
+   "text_size": 604
+  },
+  {
+   "id": "ovl0/ovl0_func_800ac45c",
+   "src": "src/matching/ovl0/ovl0_func_800ac45c.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800ac45c",
+   "text_size": 2116,
+   "rodata_vma": "0x80096e60",
+   "rodata_size": 68,
+   "rodata_seg": "ovl0_rodata"
+  },
+  {
    "id": "ovl0/ovl0_func_800acca0",
    "src": "src/matching/ovl0/ovl0_func_800acca0.c",
    "profile": "gcc281_o2_nofix4300_asn64",
    "section": ".ovl0.text",
    "text_vma": "0x800acca0",
    "text_size": 552
+  },
+  {
+   "id": "ovl0/ovl0_func_800acec8",
+   "src": "src/matching/ovl0/ovl0_func_800acec8.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800acec8",
+   "text_size": 1064,
+   "rodata_vma": "0x80096eb0",
+   "rodata_size": 48,
+   "rodata_seg": "ovl0_rodata"
+  },
+  {
+   "id": "ovl0/ovl0_func_800ad2f0",
+   "src": "src/matching/ovl0/ovl0_func_800ad2f0.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800ad2f0",
+   "text_size": 220
   },
   {
    "id": "ovl0/ovl0_func_800ad3d0",
@@ -9110,12 +9468,82 @@
    "text_size": 572
   },
   {
+   "id": "ovl0/ovl0_func_800ad60c",
+   "src": "src/matching/ovl0/ovl0_func_800ad60c.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800ad60c",
+   "text_size": 804
+  },
+  {
+   "id": "ovl0/ovl0_func_800ad930",
+   "src": "src/matching/ovl0/ovl0_func_800ad930.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800ad930",
+   "text_size": 616
+  },
+  {
+   "id": "ovl0/ovl0_func_800adb98",
+   "src": "src/matching/ovl0/ovl0_func_800adb98.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800adb98",
+   "text_size": 792
+  },
+  {
+   "id": "ovl0/ovl0_func_800adeb0",
+   "src": "src/matching/ovl0/ovl0_func_800adeb0.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800adeb0",
+   "text_size": 1064,
+   "rodata_vma": "0x80096fd0",
+   "rodata_size": 48,
+   "rodata_seg": "ovl0_rodata"
+  },
+  {
    "id": "ovl0/ovl0_func_800ae2e0",
    "src": "src/matching/ovl0/ovl0_func_800ae2e0.c",
    "profile": "gcc281_o2_nofix4300_asn64",
    "section": ".ovl0.text",
    "text_vma": "0x800ae2e0",
    "text_size": 564
+  },
+  {
+   "id": "ovl0/ovl0_func_800ae514",
+   "src": "src/matching/ovl0/ovl0_func_800ae514.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800ae514",
+   "text_size": 992
+  },
+  {
+   "id": "ovl0/ovl0_func_800ae8f4",
+   "src": "src/matching/ovl0/ovl0_func_800ae8f4.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800ae8f4",
+   "text_size": 732
+  },
+  {
+   "id": "ovl0/ovl0_func_800aebd0",
+   "src": "src/matching/ovl0/ovl0_func_800aebd0.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800aebd0",
+   "text_size": 1064,
+   "rodata_vma": "0x800970b8",
+   "rodata_size": 48,
+   "rodata_seg": "ovl0_rodata"
+  },
+  {
+   "id": "ovl0/ovl0_func_800aeff8",
+   "src": "src/matching/ovl0/ovl0_func_800aeff8.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800aeff8",
+   "text_size": 248
   },
   {
    "id": "ovl0/ovl0_func_800af0f0",
@@ -9126,12 +9554,71 @@
    "text_size": 588
   },
   {
+   "id": "ovl0/ovl0_func_800af33c",
+   "src": "src/matching/ovl0/ovl0_func_800af33c.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800af33c",
+   "text_size": 1420
+  },
+  {
+   "id": "ovl0/ovl0_func_800af8c8",
+   "src": "src/matching/ovl0/ovl0_func_800af8c8.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800af8c8",
+   "text_size": 640
+  },
+  {
+   "id": "ovl0/ovl0_func_800afb48",
+   "src": "src/matching/ovl0/ovl0_func_800afb48.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800afb48",
+   "text_size": 808
+  },
+  {
+   "id": "ovl0/ovl0_func_800afe70",
+   "src": "src/matching/ovl0/ovl0_func_800afe70.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800afe70",
+   "text_size": 1068,
+   "rodata_vma": "0x800971d0",
+   "rodata_size": 48,
+   "rodata_seg": "ovl0_rodata"
+  },
+  {
    "id": "ovl0/ovl0_func_800b02a0",
    "src": "src/matching/ovl0/ovl0_func_800b02a0.c",
    "profile": "gcc281_o2_nofix4300_asn64",
    "section": ".ovl0.text",
    "text_vma": "0x800b02a0",
    "text_size": 220
+  },
+  {
+   "id": "ovl0/ovl0_func_800b037c",
+   "src": "src/matching/ovl0/ovl0_func_800b037c.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800b037c",
+   "text_size": 316
+  },
+  {
+   "id": "ovl0/ovl0_func_800b054c",
+   "src": "src/matching/ovl0/ovl0_func_800b054c.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800b054c",
+   "text_size": 272
+  },
+  {
+   "id": "ovl0/ovl0_func_800b065c",
+   "src": "src/matching/ovl0/ovl0_func_800b065c.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800b065c",
+   "text_size": 688
   },
   {
    "id": "ovl0/ovl0_func_800b090c",
@@ -9182,6 +9669,14 @@
    "text_size": 48
   },
   {
+   "id": "ovl0/ovl0_func_800b0b40",
+   "src": "src/matching/ovl0/ovl0_func_800b0b40.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800b0b40",
+   "text_size": 740
+  },
+  {
    "id": "ovl0/ovl0_func_800b0e30",
    "src": "src/matching/ovl0/ovl0_func_800b0e30.c",
    "profile": "gcc281_o2_nofix4300_asn64",
@@ -9198,6 +9693,36 @@
    "text_size": 220,
    "rodata_vma": "0x80097388",
    "rodata_size": 32,
+   "rodata_seg": "ovl0_rodata"
+  },
+  {
+   "id": "ovl0/ovl0_func_800b1540",
+   "src": "src/matching/ovl0/ovl0_func_800b1540.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800b1540",
+   "text_size": 484
+  },
+  {
+   "id": "ovl0/ovl0_func_800b33f0",
+   "src": "src/matching/ovl0/ovl0_func_800b33f0.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800b33f0",
+   "text_size": 472,
+   "rodata_vma": "0x80097618",
+   "rodata_size": 28,
+   "rodata_seg": "ovl0_rodata"
+  },
+  {
+   "id": "ovl0/ovl0_func_800b35c8",
+   "src": "src/matching/ovl0/ovl0_func_800b35c8.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800b35c8",
+   "text_size": 3152,
+   "rodata_vma": "0x80097644",
+   "rodata_size": 88,
    "rodata_seg": "ovl0_rodata"
   },
   {
@@ -9233,6 +9758,22 @@
    "text_size": 76
   },
   {
+   "id": "ovl0/ovl0_func_800b5938",
+   "src": "src/matching/ovl0/ovl0_func_800b5938.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800b5938",
+   "text_size": 76
+  },
+  {
+   "id": "ovl0/ovl0_func_800b5984",
+   "src": "src/matching/ovl0/ovl0_func_800b5984.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800b5984",
+   "text_size": 180
+  },
+  {
    "id": "ovl0/ovl0_func_800b5a38",
    "src": "src/matching/ovl0/ovl0_func_800b5a38.c",
    "profile": "gcc281_o2_nofix4300_asn64",
@@ -9241,12 +9782,99 @@
    "text_size": 40
   },
   {
+   "id": "ovl0/ovl0_func_800b5a60",
+   "src": "src/matching/ovl0/ovl0_func_800b5a60.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800b5a60",
+   "text_size": 428
+  },
+  {
+   "id": "ovl0/ovl0_func_800b5c0c",
+   "src": "src/matching/ovl0/ovl0_func_800b5c0c.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800b5c0c",
+   "text_size": 372
+  },
+  {
+   "id": "ovl0/ovl0_func_800b5d80",
+   "src": "src/matching/ovl0/ovl0_func_800b5d80.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800b5d80",
+   "text_size": 2236,
+   "rodata_vma": "0x80097790",
+   "rodata_size": 68,
+   "rodata_seg": "ovl0_rodata"
+  },
+  {
+   "id": "ovl0/ovl0_func_800b6a90",
+   "src": "src/matching/ovl0/ovl0_func_800b6a90.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800b6a90",
+   "text_size": 928,
+   "rodata_vma": "0x8009782c",
+   "rodata_size": 12,
+   "rodata_seg": "ovl0_rodata"
+  },
+  {
+   "id": "ovl0/ovl0_func_800b6e30",
+   "src": "src/matching/ovl0/ovl0_func_800b6e30.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800b6e30",
+   "text_size": 920,
+   "rodata_vma": "0x80097838",
+   "rodata_size": 32,
+   "rodata_seg": "ovl0_rodata"
+  },
+  {
+   "id": "ovl0/ovl0_func_800b71c8",
+   "src": "src/matching/ovl0/ovl0_func_800b71c8.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800b71c8",
+   "text_size": 1656,
+   "rodata_vma": "0x80097858",
+   "rodata_size": 108,
+   "rodata_seg": "ovl0_rodata"
+  },
+  {
+   "id": "ovl0/ovl0_func_800b7840",
+   "src": "src/matching/ovl0/ovl0_func_800b7840.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800b7840",
+   "text_size": 820,
+   "rodata_vma": "0x800978c4",
+   "rodata_size": 8,
+   "rodata_seg": "ovl0_rodata"
+  },
+  {
+   "id": "ovl0/ovl0_func_800b7b74",
+   "src": "src/matching/ovl0/ovl0_func_800b7b74.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800b7b74",
+   "text_size": 112
+  },
+  {
    "id": "ovl0/ovl0_func_800b7be4",
    "src": "src/matching/ovl0/ovl0_func_800b7be4.c",
    "profile": "gcc281_o2_asn64",
    "section": ".ovl0.text",
    "text_vma": "0x800b7be4",
    "text_size": 12
+  },
+  {
+   "id": "ovl0/ovl0_func_800b7bf0",
+   "src": "src/matching/ovl0/ovl0_func_800b7bf0.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800b7bf0",
+   "text_size": 128
   },
   {
    "id": "ovl0/ovl0_func_800b7c70",
@@ -9279,6 +9907,14 @@
    "section": ".ovl0.text",
    "text_vma": "0x800b7d60",
    "text_size": 284
+  },
+  {
+   "id": "ovl0/ovl0_func_800b7e7c",
+   "src": "src/matching/ovl0/ovl0_func_800b7e7c.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800b7e7c",
+   "text_size": 724
   },
   {
    "id": "ovl0/ovl0_func_800b88c4",
@@ -9327,6 +9963,14 @@
    "section": ".ovl0.text",
    "text_vma": "0x800b8b30",
    "text_size": 72
+  },
+  {
+   "id": "ovl0/ovl0_func_800b8b80",
+   "src": "src/matching/ovl0/ovl0_func_800b8b80.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800b8b80",
+   "text_size": 56
   },
   {
    "id": "ovl0/ovl0_func_800b8bb8",
@@ -9545,6 +10189,14 @@
    "text_size": 28
   },
   {
+   "id": "ovl0/ovl0_func_800b916c",
+   "src": "src/matching/ovl0/ovl0_func_800b916c.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800b916c",
+   "text_size": 172
+  },
+  {
    "id": "ovl0/ovl0_func_800b9218",
    "src": "src/matching/ovl0/ovl0_func_800b9218.c",
    "profile": "gcc281_o2_nofix4300_asn64",
@@ -9657,12 +10309,63 @@
    "text_size": 28
   },
   {
+   "id": "ovl0/ovl0_func_800b9680",
+   "src": "src/matching/ovl0/ovl0_func_800b9680.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800b9680",
+   "text_size": 568
+  },
+  {
+   "id": "ovl0/ovl0_func_800b98b8",
+   "src": "src/matching/ovl0/ovl0_func_800b98b8.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800b98b8",
+   "text_size": 384
+  },
+  {
+   "id": "ovl0/ovl0_func_800b9a38",
+   "src": "src/matching/ovl0/ovl0_func_800b9a38.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800b9a38",
+   "text_size": 908
+  },
+  {
+   "id": "ovl0/ovl0_func_800b9dc4",
+   "src": "src/matching/ovl0/ovl0_func_800b9dc4.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800b9dc4",
+   "text_size": 1140
+  },
+  {
+   "id": "ovl0/ovl0_func_800ba238",
+   "src": "src/matching/ovl0/ovl0_func_800ba238.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800ba238",
+   "text_size": 1304,
+   "rodata_vma": "0x80097a6c",
+   "rodata_size": 32,
+   "rodata_seg": "ovl0_rodata"
+  },
+  {
    "id": "ovl0/ovl0_func_800ba750",
    "src": "src/matching/ovl0/ovl0_func_800ba750.c",
    "profile": "gcc281_o2_nofix4300_asn64",
    "section": ".ovl0.text",
    "text_vma": "0x800ba750",
    "text_size": 256
+  },
+  {
+   "id": "ovl0/ovl0_func_800bba70",
+   "src": "src/matching/ovl0/ovl0_func_800bba70.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800bba70",
+   "text_size": 224
   },
   {
    "id": "ovl0/ovl0_func_800bbb50",
@@ -9673,6 +10376,14 @@
    "text_size": 316
   },
   {
+   "id": "ovl0/ovl0_func_800bbc8c",
+   "src": "src/matching/ovl0/ovl0_func_800bbc8c.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800bbc8c",
+   "text_size": 444
+  },
+  {
    "id": "ovl0/ovl0_func_800bbe48",
    "src": "src/matching/ovl0/ovl0_func_800bbe48.c",
    "profile": "gcc281_o2_nofix4300_asn64",
@@ -9681,12 +10392,71 @@
    "text_size": 456
   },
   {
+   "id": "ovl0/ovl0_func_800bc010",
+   "src": "src/matching/ovl0/ovl0_func_800bc010.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800bc010",
+   "text_size": 1224
+  },
+  {
+   "id": "ovl0/ovl0_func_800bd6c0",
+   "src": "src/matching/ovl0/ovl0_func_800bd6c0.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800bd6c0",
+   "text_size": 668
+  },
+  {
    "id": "ovl0/ovl0_func_800bd95c",
    "src": "src/matching/ovl0/ovl0_func_800bd95c.c",
    "profile": "gcc281_o2_nofix4300_asn64",
    "section": ".ovl0.text",
    "text_vma": "0x800bd95c",
    "text_size": 284
+  },
+  {
+   "id": "ovl0/ovl0_func_800bda78",
+   "src": "src/matching/ovl0/ovl0_func_800bda78.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800bda78",
+   "text_size": 340
+  },
+  {
+   "id": "ovl0/ovl0_func_800bdbcc",
+   "src": "src/matching/ovl0/ovl0_func_800bdbcc.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800bdbcc",
+   "text_size": 1804,
+   "rodata_vma": "0x80097e58",
+   "rodata_size": 68,
+   "rodata_seg": "ovl0_rodata"
+  },
+  {
+   "id": "ovl0/ovl0_func_800be43c",
+   "src": "src/matching/ovl0/ovl0_func_800be43c.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800be43c",
+   "text_size": 380
+  },
+  {
+   "id": "ovl0/ovl0_func_800be5b8",
+   "src": "src/matching/ovl0/ovl0_func_800be5b8.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800be5b8",
+   "text_size": 1820
+  },
+  {
+   "id": "ovl0/ovl0_func_800becd4",
+   "src": "src/matching/ovl0/ovl0_func_800becd4.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800becd4",
+   "text_size": 460
   },
   {
    "id": "ovl0/ovl0_func_800beea0",
@@ -9705,6 +10475,33 @@
    "text_size": 380
   },
   {
+   "id": "ovl0/ovl0_func_800c09ec",
+   "src": "src/matching/ovl0/ovl0_func_800c09ec.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800c09ec",
+   "text_size": 368
+  },
+  {
+   "id": "ovl0/ovl0_func_800c0b5c",
+   "src": "src/matching/ovl0/ovl0_func_800c0b5c.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800c0b5c",
+   "text_size": 1676,
+   "rodata_vma": "0x8009812c",
+   "rodata_size": 64,
+   "rodata_seg": "ovl0_rodata"
+  },
+  {
+   "id": "ovl0/ovl0_func_800c11e8",
+   "src": "src/matching/ovl0/ovl0_func_800c11e8.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800c11e8",
+   "text_size": 1160
+  },
+  {
    "id": "ovl0/ovl0_func_800c1670",
    "src": "src/matching/ovl0/ovl0_func_800c1670.c",
    "profile": "gcc281_o2_nofix4300_asn64",
@@ -9721,12 +10518,60 @@
    "text_size": 448
   },
   {
+   "id": "ovl0/ovl0_func_800c2bac",
+   "src": "src/matching/ovl0/ovl0_func_800c2bac.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800c2bac",
+   "text_size": 820
+  },
+  {
    "id": "ovl0/ovl0_func_800c44cc",
    "src": "src/matching/ovl0/ovl0_func_800c44cc.c",
    "profile": "gcc281_o2_asn64",
    "section": ".ovl0.text",
    "text_vma": "0x800c44cc",
    "text_size": 252
+  },
+  {
+   "id": "ovl0/ovl0_func_800c4610",
+   "src": "src/matching/ovl0/ovl0_func_800c4610.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800c4610",
+   "text_size": 576
+  },
+  {
+   "id": "ovl0/ovl0_func_800c4850",
+   "src": "src/matching/ovl0/ovl0_func_800c4850.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800c4850",
+   "text_size": 412
+  },
+  {
+   "id": "ovl0/ovl0_func_800c49ec",
+   "src": "src/matching/ovl0/ovl0_func_800c49ec.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800c49ec",
+   "text_size": 452
+  },
+  {
+   "id": "ovl0/ovl0_func_800c4bb0",
+   "src": "src/matching/ovl0/ovl0_func_800c4bb0.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800c4bb0",
+   "text_size": 396
+  },
+  {
+   "id": "ovl0/ovl0_func_800c4d3c",
+   "src": "src/matching/ovl0/ovl0_func_800c4d3c.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800c4d3c",
+   "text_size": 1252
   },
   {
    "id": "ovl0/ovl0_func_800c6870",
@@ -9743,6 +10588,22 @@
    "section": ".ovl0.text",
    "text_vma": "0x800c6a18",
    "text_size": 400
+  },
+  {
+   "id": "ovl0/ovl0_func_800c7ae4",
+   "src": "src/matching/ovl0/ovl0_func_800c7ae4.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800c7ae4",
+   "text_size": 536
+  },
+  {
+   "id": "ovl0/ovl0_func_800c7cfc",
+   "src": "src/matching/ovl0/ovl0_func_800c7cfc.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800c7cfc",
+   "text_size": 1612
   },
   {
    "id": "ovl0/ovl0_func_800c91dc",
@@ -9780,12 +10641,85 @@
    "rodata_seg": "ovl0_rodata"
   },
   {
+   "id": "ovl0/ovl0_func_800c943c",
+   "src": "src/matching/ovl0/ovl0_func_800c943c.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800c943c",
+   "text_size": 652,
+   "rodata_vma": "0x80098988",
+   "rodata_size": 24,
+   "rodata_seg": "ovl0_rodata"
+  },
+  {
+   "id": "ovl0/ovl0_func_800c9a84",
+   "src": "src/matching/ovl0/ovl0_func_800c9a84.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800c9a84",
+   "text_size": 2272,
+   "rodata_vma": "0x800989f0",
+   "rodata_size": 196,
+   "rodata_seg": "ovl0_rodata"
+  },
+  {
+   "id": "ovl0/ovl0_func_800ca694",
+   "src": "src/matching/ovl0/ovl0_func_800ca694.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800ca694",
+   "text_size": 1404
+  },
+  {
    "id": "ovl0/ovl0_func_800cac10",
    "src": "src/matching/ovl0/ovl0_func_800cac10.c",
    "profile": "gcc281_o2_nofix4300_asn64",
    "section": ".ovl0.text",
    "text_vma": "0x800cac10",
    "text_size": 396
+  },
+  {
+   "id": "ovl0/ovl0_func_800cad9c",
+   "src": "src/matching/ovl0/ovl0_func_800cad9c.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800cad9c",
+   "text_size": 3024,
+   "rodata_vma": "0x80098ba8",
+   "rodata_size": 240,
+   "rodata_seg": "ovl0_rodata"
+  },
+  {
+   "id": "ovl0/ovl0_func_800cb96c",
+   "src": "src/matching/ovl0/ovl0_func_800cb96c.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800cb96c",
+   "text_size": 208
+  },
+  {
+   "id": "ovl0/ovl0_func_800cba3c",
+   "src": "src/matching/ovl0/ovl0_func_800cba3c.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800cba3c",
+   "text_size": 212
+  },
+  {
+   "id": "ovl0/ovl0_func_800cbb10",
+   "src": "src/matching/ovl0/ovl0_func_800cbb10.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800cbb10",
+   "text_size": 244
+  },
+  {
+   "id": "ovl0/ovl0_func_800cbc04",
+   "src": "src/matching/ovl0/ovl0_func_800cbc04.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800cbc04",
+   "text_size": 300
   },
   {
    "id": "ovl0/ovl0_func_800cbd30",
@@ -9796,6 +10730,49 @@
    "text_size": 8
   },
   {
+   "id": "ovl0/ovl0_func_800cbd38",
+   "src": "src/matching/ovl0/ovl0_func_800cbd38.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800cbd38",
+   "text_size": 216
+  },
+  {
+   "id": "ovl0/ovl0_func_800cbe10",
+   "src": "src/matching/ovl0/ovl0_func_800cbe10.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800cbe10",
+   "text_size": 920,
+   "rodata_vma": "0x80098cb8",
+   "rodata_size": 20,
+   "rodata_seg": "ovl0_rodata"
+  },
+  {
+   "id": "ovl0/ovl0_func_800cc1a8",
+   "src": "src/matching/ovl0/ovl0_func_800cc1a8.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800cc1a8",
+   "text_size": 472
+  },
+  {
+   "id": "ovl0/ovl0_func_800cc380",
+   "src": "src/matching/ovl0/ovl0_func_800cc380.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800cc380",
+   "text_size": 488
+  },
+  {
+   "id": "ovl0/ovl0_func_800cc568",
+   "src": "src/matching/ovl0/ovl0_func_800cc568.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800cc568",
+   "text_size": 1436
+  },
+  {
    "id": "ovl0/ovl0_func_800cdc38",
    "src": "src/matching/ovl0/ovl0_func_800cdc38.c",
    "profile": "gcc281_o2_nofix4300_asn64",
@@ -9804,12 +10781,87 @@
    "text_size": 216
   },
   {
+   "id": "ovl0/ovl0_func_800cdd10",
+   "src": "src/matching/ovl0/ovl0_func_800cdd10.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800cdd10",
+   "text_size": 1008
+  },
+  {
+   "id": "ovl0/ovl0_func_800ce100",
+   "src": "src/matching/ovl0/ovl0_func_800ce100.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800ce100",
+   "text_size": 2924,
+   "rodata_vma": "0x80098f38",
+   "rodata_size": 148,
+   "rodata_seg": "ovl0_rodata"
+  },
+  {
    "id": "ovl0/ovl0_func_800cec6c",
    "src": "src/matching/ovl0/ovl0_func_800cec6c.c",
    "profile": "gcc281_o2_nofix4300_asn64",
    "section": ".ovl0.text",
    "text_vma": "0x800cec6c",
    "text_size": 124
+  },
+  {
+   "id": "ovl0/ovl0_func_800cecf0",
+   "src": "src/matching/ovl0/ovl0_func_800cecf0.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800cecf0",
+   "text_size": 572
+  },
+  {
+   "id": "ovl0/ovl0_func_800cef2c",
+   "src": "src/matching/ovl0/ovl0_func_800cef2c.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800cef2c",
+   "text_size": 320
+  },
+  {
+   "id": "ovl0/ovl0_func_800cf06c",
+   "src": "src/matching/ovl0/ovl0_func_800cf06c.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800cf06c",
+   "text_size": 320
+  },
+  {
+   "id": "ovl0/ovl0_func_800cf1ac",
+   "src": "src/matching/ovl0/ovl0_func_800cf1ac.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800cf1ac",
+   "text_size": 420
+  },
+  {
+   "id": "ovl0/ovl0_func_800cf350",
+   "src": "src/matching/ovl0/ovl0_func_800cf350.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800cf350",
+   "text_size": 320
+  },
+  {
+   "id": "ovl0/ovl0_func_800cf490",
+   "src": "src/matching/ovl0/ovl0_func_800cf490.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800cf490",
+   "text_size": 384
+  },
+  {
+   "id": "ovl0/ovl0_func_800cff0c",
+   "src": "src/matching/ovl0/ovl0_func_800cff0c.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl0.text",
+   "text_vma": "0x800cff0c",
+   "text_size": 800
   },
   {
    "id": "ovl0/ovl0_func_800d1598",
