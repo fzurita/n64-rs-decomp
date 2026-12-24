@@ -2939,6 +2939,14 @@
    "text_size": 532
   },
   {
+   "id": "main/musyx/func_8007e494",
+   "src": "src/matching/main/musyx/func_8007e494.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x8007e494",
+   "text_size": 476
+  },
+  {
    "id": "main/musyx/func_8007e670",
    "src": "src/matching/main/musyx/func_8007e670.c",
    "profile": "gcc281_o2_nofix4300_asn64",
@@ -3029,6 +3037,17 @@
    "section": ".main.text2",
    "text_vma": "0x8007f380",
    "text_size": 1428
+  },
+  {
+   "id": "main/musyx/func_8007f914",
+   "src": "src/matching/main/musyx/func_8007f914.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x8007f914",
+   "text_size": 2412,
+   "rodata_vma": "0x80034e68",
+   "rodata_size": 24,
+   "rodata_seg": "main_data1"
   },
   {
    "id": "main/musyx/func_80080280",
@@ -9133,6 +9152,14 @@
    "text_size": 2004
   },
   {
+   "id": "ovl2/ovl2_func_800993f0",
+   "src": "src/matching/ovl2/ovl2_func_800993f0.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl2.text",
+   "text_vma": "0x800993f0",
+   "text_size": 1424
+  },
+  {
    "id": "ovl2/ovl2_func_80099980",
    "src": "src/matching/ovl2/ovl2_func_80099980.c",
    "profile": "gcc281_o2_nofix4300_asn64",
@@ -9177,6 +9204,14 @@
    "rodata_vma": "0x800963e0",
    "rodata_size": 72,
    "rodata_seg": "ovl2_rodata"
+  },
+  {
+   "id": "ovl2/ovl2_func_8009b184",
+   "src": "src/matching/ovl2/ovl2_func_8009b184.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl2.text",
+   "text_vma": "0x8009b184",
+   "text_size": 824
   },
   {
    "id": "ovl2/ovl2_func_8009b4bc",
@@ -9255,12 +9290,28 @@
    "rodata_seg": "ovl2_rodata"
   },
   {
+   "id": "ovl2/ovl2_func_8009e204",
+   "src": "src/matching/ovl2/ovl2_func_8009e204.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl2.text",
+   "text_vma": "0x8009e204",
+   "text_size": 1132
+  },
+  {
    "id": "ovl2/ovl2_func_8009e670",
    "src": "src/matching/ovl2/ovl2_func_8009e670.c",
    "profile": "gcc281_o2_nofix4300_asn64",
    "section": ".ovl2.text",
    "text_vma": "0x8009e670",
    "text_size": 1384
+  },
+  {
+   "id": "ovl2/ovl2_func_8009ebd8",
+   "src": "src/matching/ovl2/ovl2_func_8009ebd8.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl2.text",
+   "text_vma": "0x8009ebd8",
+   "text_size": 892
   },
   {
    "id": "ovl2/ovl2_func_8009ef54",
