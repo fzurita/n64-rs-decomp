@@ -2032,6 +2032,30 @@
    "text_size": 92
   },
   {
+   "id": "main/musyx/do_voice_portamento",
+   "src": "src/matching/main/musyx/do_voice_portamento.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x80081f70",
+   "text_size": 508
+  },
+  {
+   "id": "main/musyx/synthStartSound",
+   "src": "src/matching/main/musyx/synthStartSound.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x800824c4",
+   "text_size": 996
+  },
+  {
+   "id": "main/musyx/HandleVoices",
+   "src": "src/matching/main/musyx/HandleVoices.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x800828a8",
+   "text_size": 2564
+  },
+  {
    "id": "main/musyx/synthFXPanning",
    "src": "src/matching/main/musyx/synthFXPanning.c",
    "profile": "gcc281_o2_asn64",
@@ -2048,12 +2072,58 @@
    "text_size": 216
   },
   {
+   "id": "main/musyx/synthFXDoppler",
+   "src": "src/matching/main/musyx/synthFXDoppler.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x8008345c",
+   "text_size": 284
+  },
+  {
+   "id": "main/musyx/synthFXPitchbend",
+   "src": "src/matching/main/musyx/synthFXPitchbend.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x80083578",
+   "text_size": 284
+  },
+  {
    "id": "main/musyx/synthFXVolume",
    "src": "src/matching/main/musyx/synthFXVolume.c",
    "profile": "gcc281_o2_asn64",
    "section": ".main.text2",
    "text_vma": "0x80083694",
    "text_size": 216
+  },
+  {
+   "id": "main/musyx/synthVolume",
+   "src": "src/matching/main/musyx/synthVolume.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x8008376c",
+   "text_size": 716,
+   "rodata_vma": "0x80034f80",
+   "rodata_size": 24,
+   "rodata_seg": "main_data1"
+  },
+  {
+   "id": "main/musyx/synthPauseVolume",
+   "src": "src/matching/main/musyx/synthPauseVolume.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x80083a38",
+   "text_size": 664,
+   "rodata_vma": "0x80034f98",
+   "rodata_size": 24,
+   "rodata_seg": "main_data1"
+  },
+  {
+   "id": "main/musyx/synthInit",
+   "src": "src/matching/main/musyx/synthInit.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x80083cd0",
+   "text_size": 384
   },
   {
    "id": "main/musyx/synthSendKeyOff",
@@ -2096,12 +2166,28 @@
    "text_size": 188
   },
   {
+   "id": "main/musyx/synthHandle",
+   "src": "src/matching/main/musyx/synthHandle.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x80084078",
+   "text_size": 120
+  },
+  {
    "id": "main/musyx/synthGetTicksPerSec",
    "src": "src/matching/main/musyx/synthGetTicksPerSec.c",
    "profile": "gcc281_o2_asn64",
    "section": ".main.text2",
    "text_vma": "0x800840f0",
    "text_size": 52
+  },
+  {
+   "id": "main/musyx/synthInitPortamento",
+   "src": "src/matching/main/musyx/synthInitPortamento.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x80084124",
+   "text_size": 112
   },
   {
    "id": "main/musyx/synthGetVolume",
@@ -2695,6 +2781,22 @@
    "text_size": 256
   },
   {
+   "id": "main/musyx/dataInsertSDir",
+   "src": "src/matching/main/musyx/dataInsertSDir.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x80088eb0",
+   "text_size": 408
+  },
+  {
+   "id": "main/musyx/dataRemoveSDir",
+   "src": "src/matching/main/musyx/dataRemoveSDir.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x80089048",
+   "text_size": 324
+  },
+  {
    "id": "main/musyx/dataInsertMacro",
    "src": "src/matching/main/musyx/dataInsertMacro.c",
    "profile": "gcc281_o2_asn64",
@@ -2735,6 +2837,14 @@
    "text_size": 228
   },
   {
+   "id": "main/musyx/dataGetSample",
+   "src": "src/matching/main/musyx/dataGetSample.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x80089774",
+   "text_size": 188
+  },
+  {
    "id": "main/musyx/dataGetCurve",
    "src": "src/matching/main/musyx/dataGetCurve.c",
    "profile": "gcc281_o2_asn64",
@@ -2765,6 +2875,14 @@
    "section": ".main.text2",
    "text_vma": "0x80089970",
    "text_size": 160
+  },
+  {
+   "id": "main/musyx/dataInit",
+   "src": "src/matching/main/musyx/dataInit.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x80089a10",
+   "text_size": 112
   },
   {
    "id": "main/text2/func_80089a80",
@@ -2903,6 +3021,113 @@
    "text_size": 92
   },
   {
+   "id": "main/musyx/voiceUnblock",
+   "src": "src/matching/main/musyx/voiceUnblock.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x8008aa60",
+   "text_size": 124
+  },
+  {
+   "id": "main/musyx/mcmdWait",
+   "src": "src/matching/main/musyx/mcmdWait.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x8008aae0",
+   "text_size": 412
+  },
+  {
+   "id": "main/musyx/mcmdLoop",
+   "src": "src/matching/main/musyx/mcmdLoop.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x8008ac7c",
+   "text_size": 312
+  },
+  {
+   "id": "main/musyx/mcmdPlayMacro",
+   "src": "src/matching/main/musyx/mcmdPlayMacro.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x8008adb4",
+   "text_size": 364
+  },
+  {
+   "id": "main/musyx/mcmdAddKey",
+   "src": "src/matching/main/musyx/mcmdAddKey.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x8008af20",
+   "text_size": 316
+  },
+  {
+   "id": "main/musyx/mcmdStartSample",
+   "src": "src/matching/main/musyx/mcmdStartSample.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x8008b05c",
+   "text_size": 336
+  },
+  {
+   "id": "main/musyx/mcmdVibrato",
+   "src": "src/matching/main/musyx/mcmdVibrato.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x8008b1ac",
+   "text_size": 320
+  },
+  {
+   "id": "main/musyx/mcmdSetPitch",
+   "src": "src/matching/main/musyx/mcmdSetPitch.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x8008b2ec",
+   "text_size": 560
+  },
+  {
+   "id": "main/musyx/DoEnvelopeCalculation",
+   "src": "src/matching/main/musyx/DoEnvelopeCalculation.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x8008b51c",
+   "text_size": 388
+  },
+  {
+   "id": "main/musyx/mcmdRandomKey",
+   "src": "src/matching/main/musyx/mcmdRandomKey.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x8008b6a0",
+   "text_size": 604
+  },
+  {
+   "id": "main/musyx/mcmdVarCalculation",
+   "src": "src/matching/main/musyx/mcmdVarCalculation.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x8008b8fc",
+   "text_size": 632,
+   "rodata_vma": "0x80035090",
+   "rodata_size": 20,
+   "rodata_seg": "main_data1"
+  },
+  {
+   "id": "main/musyx/mcmdIfVarCompare",
+   "src": "src/matching/main/musyx/mcmdIfVarCompare.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x8008bb74",
+   "text_size": 376
+  },
+  {
+   "id": "main/musyx/macStart",
+   "src": "src/matching/main/musyx/macStart.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x8008d144",
+   "text_size": 572
+  },
+  {
    "id": "main/musyx/voiceInitLastStarted",
    "src": "src/matching/main/musyx/voiceInitLastStarted.c",
    "profile": "gcc281_o2_asn64",
@@ -2933,6 +3158,14 @@
    "section": ".main.text2",
    "text_vma": "0x8008d4d4",
    "text_size": 132
+  },
+  {
+   "id": "main/musyx/sndFXModulation",
+   "src": "src/matching/main/musyx/sndFXModulation.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x8008d560",
+   "text_size": 328
   },
   {
    "id": "main/musyx/sndFXReverb",
@@ -3005,6 +3238,14 @@
    "section": ".main.text2",
    "text_vma": "0x8008da98",
    "text_size": 72
+  },
+  {
+   "id": "main/musyx/sndIsIdle",
+   "src": "src/matching/main/musyx/sndIsIdle.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x8008dae0",
+   "text_size": 168
   },
   {
    "id": "main/text2/func_8008db88",
