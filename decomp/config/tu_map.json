@@ -17203,6 +17203,17 @@
    "text_size": 1068
   },
   {
+   "id": "ovl1/ovl1_func_8009c6ac",
+   "src": "src/matching/ovl1/ovl1_func_8009c6ac.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl1.text",
+   "text_vma": "0x8009c6ac",
+   "text_size": 9548,
+   "rodata_vma": "0x800965ec",
+   "rodata_size": 456,
+   "rodata_seg": "ovl1_rodata"
+  },
+  {
    "id": "ovl1/ovl1_func_8009ebf8",
    "src": "src/matching/ovl1/ovl1_func_8009ebf8.c",
    "profile": "gcc281_o2_nofix4300_asn64",

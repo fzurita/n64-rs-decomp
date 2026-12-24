@@ -221,16 +221,6 @@
       "notes": "size=3588 vs 3596 (-8B), dw=538; dither 0x728 mult & RGB24 s3 spill"
     },
     {
-      "vaddr": "0x8009c6ac",
-      "name": "ovl1_func_8009c6ac",
-      "size": 9548,
-      "section": ".ovl1.text",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": null,
-      "wip": null,
-      "notes": "Mega-function Hangar_Draw: 9548B, 104 jal, 1 jr_jtbl, 642 fp_ops"
-    },
-    {
       "vaddr": "0x800ab350",
       "name": "ovl1_func_800ab350",
       "size": 14712,
