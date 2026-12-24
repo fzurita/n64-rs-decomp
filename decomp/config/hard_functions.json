@@ -11,16 +11,6 @@
       "notes": "register/scheduling diffs in matrix/camera setup loop."
     },
     {
-      "vaddr": "0x800a5428",
-      "name": "ovl1_func_800a5428",
-      "size": 184,
-      "section": ".ovl1.text",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 8,
-      "wip": "decomp/build/sub_ovl1/hard/ovl1_func_800a5428.c",
-      "notes": "micro-permuter holdout; minor regalloc/scheduling diff."
-    },
-    {
       "vaddr": "0x800a5920",
       "name": "ovl1_func_800a5920",
       "size": 720,
@@ -39,16 +29,6 @@
       "best_dw": null,
       "wip": "decomp/build/sub_ovl1/hard/ovl1_func_800a8b80.c",
       "notes": "Scroller_Run; 74/74 jals match; retail spills `chapter` (arg1) to 0xAF(sp) and keeps `&node` in s7, whereas ours keeps `chapter` in s8 and spills `&node` (+20B)."
-    },
-    {
-      "vaddr": "0x800ab170",
-      "name": "ovl1_func_800ab170",
-      "size": 176,
-      "section": ".ovl1.text",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 9,
-      "wip": "decomp/build/sub_ovl1/hard/ovl1_func_800ab170.c",
-      "notes": "micro-permuter holdout; minor scheduling/regalloc diff."
     },
     {
       "vaddr": "0x800ab220",
@@ -71,16 +51,6 @@
       "notes": "minor regalloc/scheduling diff."
     },
     {
-      "vaddr": "0x800b033c",
-      "name": "ovl1_func_800b033c",
-      "size": 620,
-      "section": ".ovl1.text",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 6,
-      "wip": "decomp/build/sub_ovl1/hard/ovl1_func_800b033c.c",
-      "notes": "`addiu s1, s1, 1` scheduled 2 insns early before `sw zero, 4(v0); sw v0, 0(s2)` in both loops; hill-climb + permuter holdout."
-    },
-    {
       "vaddr": "0x800b3f5c",
       "name": "ovl1_func_800b3f5c",
       "size": 920,
@@ -91,26 +61,6 @@
       "notes": "ControlDiagram_SetLabels; GCC hoists `&ovl1_D_800bde00` into s8 instead of `&ovl1_D_800bde24`."
     },
     {
-      "vaddr": "0x800b49e0",
-      "name": "ovl1_func_800b49e0",
-      "size": 1792,
-      "section": ".ovl1.text",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 4,
-      "wip": "decomp/build/sub_ovl1/hard/ovl1_func_800b49e0.c",
-      "notes": "TitleText_Update; 444/448 insns exact; only 0x528..0x534 `sw zero, 80(s2)` scheduled after `addiu/andi/sltiu` for `menuId == 0xD || 0xE`; hill-climb + permuter holdout."
-    },
-    {
-      "vaddr": "0x800b6e28",
-      "name": "ovl1_func_800b6e28",
-      "size": 904,
-      "section": ".ovl1.text",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 12,
-      "wip": "decomp/build/sub_ovl1/hard/ovl1_func_800b6e28.c",
-      "notes": "same `sw; sw; addiu` loop-tail scheduling + s3/s4/s5 rotation as 0x800b033c."
-    },
-    {
       "vaddr": "0x800b75ec",
       "name": "ovl1_func_800b75ec",
       "size": 2732,
@@ -119,26 +69,6 @@
       "best_dw": null,
       "wip": "decomp/build/sub_ovl1/hard/ovl1_func_800b75ec.c",
       "notes": "Tally_BuildText; second half 0x4f8..0xaa8 0B diff; ours CSEs `level == 0x10` across 0x34c/0x384/0x3bc and reuses `%hi(D_801216e0)` at 0x250."
-    },
-    {
-      "vaddr": "0x800b966c",
-      "name": "ovl1_func_800b966c",
-      "size": 1280,
-      "section": ".ovl1.text",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 13,
-      "wip": "decomp/build/sub_ovl1/hard/ovl1_func_800b966c.c",
-      "notes": "only s1/s2 swap (`state` vs `inst`) + 0x428/0x42c `lw`/`addiu` swap; hill-climb + permuter holdout."
-    },
-    {
-      "vaddr": "0x800bb740",
-      "name": "ovl1_func_800bb740",
-      "size": 136,
-      "section": ".ovl1.text",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 2,
-      "wip": "decomp/build/sub_ovl1/hard/ovl1_func_800bb740.c",
-      "notes": "2-insn reg/scheduling swap; micro-permuter holdout."
     },
     {
       "vaddr": "0x800362c4",
@@ -261,36 +191,6 @@
       "notes": "548/560B ro_ok=True dw=45: FP regalloc ($f6/$f8 vs $f8/$f10) in ray-sphere dot/norm + GCC folds func_8005e530!=0 into sltu instead of bnez+li 1+move 0 (-12B)"
     },
     {
-      "vaddr": "0x8005f5b8",
-      "name": "func_8005f5b8",
-      "size": 260,
-      "section": ".main.text2",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 0,
-      "wip": "decomp/build/sub_main2_hi/hard/func_8005f5b8.c",
-      "notes": "size=260/260 ro_ok=True op_dw=0 dw=14: pure FP regalloc in 3-axis dot/sq-len calculation"
-    },
-    {
-      "vaddr": "0x8005fa80",
-      "name": "func_8005fa80",
-      "size": 384,
-      "section": ".main.text2",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 4,
-      "wip": "decomp/build/sub_main2_hi/hard/func_8005fa80.c",
-      "notes": "size=384/384 dw=4 at 0xcc..0xd8: lw 48(v0) scheduled after sw 52(v0)/40(v0) due to v1 vs a0 regalloc"
-    },
-    {
-      "vaddr": "0x80066f18",
-      "name": "func_80066f18",
-      "size": 312,
-      "section": ".main.text2",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 9,
-      "wip": "decomp/build/sub_main2_hi/hard/func_80066f18.c",
-      "notes": "size=312/312 ro_ok=True dw=9 at 0xf0..0x11c: scheduler puts swc1 76(sp) instead of swc1 84(sp) in jal delay slot"
-    },
-    {
       "vaddr": "0x8006d96c",
       "name": "func_8006d96c",
       "size": 992,
@@ -341,26 +241,6 @@
       "notes": "676/692B ro_ok=True: every instruction matches except target hoists s2=&hpArg and s3=%hi(func_80074c34) out of do-while loop (+16B saves/restores) and schedules lwc1 dt before addiu sp"
     },
     {
-      "vaddr": "0x80072ca4",
-      "name": "func_80072ca4",
-      "size": 524,
-      "section": ".main.text2",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 3,
-      "wip": "decomp/build/sub_main2_hi/hard/func_80072ca4.c",
-      "notes": "524/524B (ro_ok=True, dw=3 with u32 0x41c80000; 540B dw=129 with f32 25.0f): GCC 2.8.1 CSEs repeated f32 25.0f across 2 func_800864bc calls into $f22+.rodata instead of emitting lui a3,0x41c8 twice"
-    },
-    {
-      "vaddr": "0x80073054",
-      "name": "func_80073054",
-      "size": 780,
-      "section": ".main.text2",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 0,
-      "wip": "decomp/build/sub_main2_hi/hard/func_80073054.c",
-      "notes": "780/780B ro_ok=True op_dw=0 dw=2 at 0x134..0x138: pure FP regalloc (sub.s $f2,$f0,$f2 vs $f0,$f0,$f2 for s1-s0)"
-    },
-    {
       "vaddr": "0x80076e00",
       "name": "func_80076e00",
       "size": 532,
@@ -369,46 +249,6 @@
       "best_dw": 86,
       "wip": "decomp/build/sub_main2_hi/hard/func_80076e00.c",
       "notes": "size=528/532 dw=86: target emits xor;sltiu;bnel v0,1 for D_800940d0[i]==hash instead of direct bnel"
-    },
-    {
-      "vaddr": "0x80077ca4",
-      "name": "func_80077ca4",
-      "size": 468,
-      "section": ".main.text2",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 15,
-      "wip": "decomp/build/sub_main2_hi/hard/func_80077ca4.c",
-      "notes": "size=468/468 ro_ok=True dw=15: FP/int regalloc ( vs , a1 vs v0) in dx/dy calculation"
-    },
-    {
-      "vaddr": "0x80001e90",
-      "name": "func_80001e90",
-      "size": 140,
-      "section": ".main.text1",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 9,
-      "wip": "decomp/build/sub_main1_b/hard/func_80001e90.c",
-      "notes": "size=140/140, dw=9: GCC 2.8.1 CSEs &D_800fedf0 into s0 across the two func_8000040c calls, whereas retail reloads &D_800fedf0 directly into a0 before each call (0x28..0x88 100% matched)."
-    },
-    {
-      "vaddr": "0x800062cc",
-      "name": "func_800062cc",
-      "size": 892,
-      "section": ".main.text1",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 5,
-      "wip": "decomp/build/sub_main1_b/hard/func_800062cc.c",
-      "notes": "size=892/892, rodata=76 (ro_ok=True @ 0x800004b0), dw=5: jump2 redirects 3 branches (0x1b0,0x1e0,0x230) to case 1/9 return err (0x1d8) instead of bottom return err (0x340), letting move v0,s0 fill 0x33c delay slot."
-    },
-    {
-      "vaddr": "0x80006a68",
-      "name": "func_80006a68",
-      "size": 1068,
-      "section": ".main.text1",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 14,
-      "wip": "decomp/build/sub_main1_b/hard/func_80006a68.c",
-      "notes": "size=1068/1068, dw=14: GCC 2.8.1 CSEs lui %hi(D_801042e0) into s1 across 0x22c..0x28c, causing s2<->s3 swap between buf and &D_801042b0."
     },
     {
       "vaddr": "0x8000a2a4",
@@ -491,16 +331,6 @@
       "notes": "1456/1460 dw=124 (v5a 1464/1460 aligned_op_dw=38): 0x0000..0x015c & 0x028c..0x03b8 exact; inlining div.s into both CotHalfFov branches causes GCC to spill 0.0f into $f24 (-88 vs -80 frame), whereas factoring get_cot eliminates $f24 (-80 frame) but moves div.s after branch."
     },
     {
-      "vaddr": "0x800189b0",
-      "name": "func_800189b0",
-      "size": 208,
-      "section": ".main.text1",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 7,
-      "wip": "decomp/build/sub_main1_b/hard/func_800189b0.c",
-      "notes": "size=200/200 (+8 B trailing align nops), dw=7, op_dw=0: single t4<->t5 outer-loop GIV regalloc swap between row*2 and src->t[row]."
-    },
-    {
       "vaddr": "0x80018dbc",
       "name": "func_80018dbc",
       "size": 316,
@@ -511,26 +341,6 @@
       "notes": "size=312/316 dw=29: count allocates to a3 instead of t0 (shifting t0..t3 by 1 reg and dropping two move a3,t0)."
     },
     {
-      "vaddr": "0x80018fdc",
-      "name": "func_80018fdc",
-      "size": 416,
-      "section": ".main.text1",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 7,
-      "wip": "decomp/build/sub_main1_b/hard/func_80018fdc.c",
-      "notes": "size=416/416 dw=7 (op_dw=0): single a1<->a2 regalloc swap between dst and loop count n in 0x3c..0x74 copy loop."
-    },
-    {
-      "vaddr": "0x8001c104",
-      "name": "func_8001c104",
-      "size": 968,
-      "section": ".main.text1",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 5,
-      "wip": "decomp/build/sub_main1_b/hard/func_8001c104.c",
-      "notes": "960/968 aligned_dw=5 (v5c 968/968 dw=31): 0x0000..0x0238 & 0x02d0..0x03c4 exact; reorg fills 0x023c/0x0288 bnez delay slots from fallthrough (lui v0,0xb500) instead of taken target (lui v1,0x8003 / move v1,a1)"
-    },
-    {
       "vaddr": "0x8001e380",
       "name": "func_8001e380",
       "size": 956,
@@ -539,56 +349,6 @@
       "best_dw": 43,
       "wip": "decomp/build/sub_main1_b/hard/func_8001e380.c",
       "notes": "944/956 aligned_op_dw=43: same reorg DL_CHECK taken-target delay slot issue at 0x0048/0x00a8 + 0x0248 move v1,v0/beqz vs beqzl + 0x02c0..0x0340 G_TEXRECT sched order"
-    },
-    {
-      "vaddr": "0x800a6524",
-      "name": "ovl1_func_800a6524",
-      "size": 388,
-      "section": ".ovl1.text",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 8,
-      "wip": "decomp/build/sub_ovl1_b/hard/ovl1_func_800a6524.c",
-      "notes": "al=8, ldiff=-4; missing 1-insn move a3,a1 in tc/th validation branch at +0x64"
-    },
-    {
-      "vaddr": "0x800b2fac",
-      "name": "ovl1_func_800b2fac",
-      "size": 420,
-      "section": ".ovl1.text",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 3,
-      "wip": "decomp/build/sub_ovl1_b/hard/ovl1_func_800b2fac.c",
-      "notes": "dw=3, ldiff=0; 1 lw vs lbu at +0x90 + 1 pair swap li a0,5 / sw v0,8(s0)"
-    },
-    {
-      "vaddr": "0x800a720c",
-      "name": "ovl1_func_800a720c",
-      "size": 456,
-      "section": ".ovl1.text",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 4,
-      "wip": "decomp/build/sub_ovl1_b/hard/ovl1_func_800a720c.c",
-      "notes": "dw=4, op=1, ldiff=0; 3 regalloc swaps (v1/a1) + 1 CSE addu vs addiu"
-    },
-    {
-      "vaddr": "0x800a6060",
-      "name": "ovl1_func_800a6060",
-      "size": 884,
-      "section": ".ovl1.text",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 2,
-      "wip": "decomp/build/sub_ovl1_b/hard/ovl1_func_800a6060.c",
-      "notes": "dw=2, op=0, ldiff=0; hv&0xf uses v1 vs v0 at 0x168/0x16c"
-    },
-    {
-      "vaddr": "0x800b92f0",
-      "name": "ovl1_func_800b92f0",
-      "size": 892,
-      "section": ".ovl1.text",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 13,
-      "wip": "decomp/build/sub_ovl1_b/hard/ovl1_func_800b92f0.c",
-      "notes": "dw=13, ldiff=0; init loop a0/a1/v1 reg swap + cache store sched at 0x138"
     },
     {
       "vaddr": "0x800af450",
@@ -1421,26 +1181,6 @@
       "notes": "0x80057208 (3388 B, Missile_Create): m2c draft size=3256/3388 dw=753 aop=737; 847 insns, 48 jals, 181 FP ops, 2 jump tables, 15 gotos; parked by Easy Sweeper"
     },
     {
-      "vaddr": "0x80059360",
-      "name": "func_80059360",
-      "size": 2676,
-      "section": ".main.text2",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 8,
-      "wip": "decomp/build/sub_main2_hi2/hard/func_80059360.c",
-      "notes": "dw=8 size=2676 rodata=1408 ro_ok=True (0x80032580): cse1 picks s0 (name) over s3 (tint) as zero-reg at 0x4/0x8/0x54/0x88/0x9c; 2516/2676B tail bit-exact"
-    },
-    {
-      "vaddr": "0x8005c7e0",
-      "name": "func_8005c7e0",
-      "size": 1008,
-      "section": ".main.text2",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 14,
-      "wip": "decomp/build/sub_main2_hi2/hard/func_8005c7e0.c",
-      "notes": "size=1000 (-8B) aligned_op_dw=14 leaf: missing 0x00e4 move a2,a0 and 0x01ac nop (bltz delay slot filled by lhu mapHeight); 0x000..0x098 exact"
-    },
-    {
       "vaddr": "0x8005e530",
       "name": "func_8005e530",
       "size": 3672,
@@ -1451,16 +1191,6 @@
       "notes": "0x8005e530 (3672B): hit 10-cycle cap at exact size=3672, ro=0, sp=-240, dw=316, op_dw=41; remaining diffs are s0/s1/s2/s3 perm in 0098..00f0 (parent-chain loop), $f26/$f28 perm, and radSq/topY sched in 09f8..0a44."
     },
     {
-      "vaddr": "0x80060948",
-      "name": "func_80060948",
-      "size": 1152,
-      "section": ".main.text2",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 4,
-      "wip": "decomp/build/sub_main2_hi2/hard/func_80060948.c",
-      "notes": "dw=4 op_dw=0 size=1152: 0x380/0x390/0x394/0x398 / swapped between (t*maxAlpha) and (f32)abs(alpha)"
-    },
-    {
       "vaddr": "0x80064b88",
       "name": "func_80064b88",
       "size": 4060,
@@ -1469,36 +1199,6 @@
       "best_dw": null,
       "wip": "decomp/build/sub_main2_hi2/hard/func_80064b88.c",
       "notes": "0x80064b88 (Sfx_TrailHandler, 4060B): hit 10-cycle cap at size=4044 (-16B), rodata=48 ro_ok=True (0x800339e0), exact sp=-224 & s0..s5/$f20..$f22; remaining -16B is 0418 move s5,s3, 0e38 andi s4,0xffff, 0e58 move t0,v1, and 1 insn in 05a4..06e8."
-    },
-    {
-      "vaddr": "0x8006ae84",
-      "name": "func_8006ae84",
-      "size": 1604,
-      "section": ".main.text2",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 5,
-      "wip": "decomp/build/sub_main2_hi2/hard/func_8006ae84.c",
-      "notes": "0x8006ae84 (Sfx_UpdateLevelStrikes, 1604B): size=1604 ro=8 ro_ok=True (0x80033fe0) dw=5 at 0x9c/0xa8/0xb4/0xbc/0x164 \u2014 loop-invariant li s4,1 vs lui s5 (D_801281a8) reg swap & sched order."
-    },
-    {
-      "vaddr": "0x8007076c",
-      "name": "func_8007076c",
-      "size": 1616,
-      "section": ".main.text2",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 3,
-      "wip": "decomp/build/sub_main2_hi2/hard/func_8007076c.c",
-      "notes": "0x8007076c (Shield_FxHandler, 1616B): size=1616 rodata=52 (2 jtbls @ 0x800343e0) dw=3 at 0x10c (mul.s f2,f0 vs f0,f2) and 0x330/0x334 (lw v1,0(s2) vs lw v0,0(s1) sched swap)."
-    },
-    {
-      "vaddr": "0x80076c7c",
-      "name": "func_80076c7c",
-      "size": 300,
-      "section": ".main.text2",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 3,
-      "wip": "decomp/build/sub_main2_hi2/hard/func_80076c7c.c",
-      "notes": "dw=3 op_dw=0 size=300: 0x1c/0x24/0x2c emits lw s1,52(s0); addiu a1,s1,108; move a2,s1 instead of lw a2,52(s0); addiu a1,a2,108; move s1,a2"
     },
     {
       "vaddr": "0x80077e78",
