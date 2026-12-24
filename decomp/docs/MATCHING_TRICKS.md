@@ -173,3 +173,25 @@ GCC 2.95 allocates registers in descending order of:
 ## 3. Promotion Build Lifecycle
 
 `promote_tus.py --apply` updates `tu_map.json` and symbol addresses; run `tools/gen_build.py` afterward. Because residual overlay module IDs are renumbered when a TU is promoted, always run `make extract-code` before `make verify`: otherwise stale `extracted/asm/overlay/ovl_mod_*.s` files and objects can rebuild successfully but produce a large ROM mismatch. A clean full-ROM `VERIFY_ROM: GREEN` plus strict hygiene `FAIL=0` is required before committing.
+
+---
+
+## RS64 (NRSE Rev A) — GCC 2.8.1 & KMC 2.7.2 Addendum
+
+### Compiler Profiles Proven for RS64
+- **98% of ROM** (`main_text1`, `main_text2`, `ovl0_text`, `ovl1_text`, `ovl2_text`, `gsm_audio_decode.c`, `libgultra` 2.0I): **`gcc281_o2_nofix4300_asn64`** (`gcc2.8.1pm/cc1 -O2 -mips2 -msplit-addresses -mno-fix4300`, `asn64=True`, `cop1_nop=True`, `gas_flags=["-O0"]`, `li_fp_to_rodata=True`).
+  - `gcc2.8.1pm/cc1` enables `-mfix4300` by default (inserting `nop` after every `mul.s`), whereas **100% of RS64 retail** (`4,702` `mul.s` ops) was compiled with **`-mno-fix4300`** (keeping only `asn64`'s back-to-back `mul.s` hazard `nop`).
+  - `sn64_cc_wrap.py` expands both unsigned 3-op `divu`/`remu` AND signed 3-op `div`/`rem` to authentic `asn64` (`div $0, rs, rt; bnez rt, 1f; nop; break 7; 1: li $1,-1; bne rt,$1,2f; lui $1,0x8000; bne rs,$1,2f; nop; break 6; 2: mflo/mfhi rd`).
+  - Some `libgultra` 2.0I TUs use `gcc281_o3_asn64` or `gcc281_o2_uchar_asn64`.
+- **Precompiled KMC GCC 2.7.2 TUs**:
+  - `zlib` (`0x80020b80..0x80023ee0`): **`kmc_o3_asn64`** (`-O3 -mips2 -funsigned-char`).
+  - `speech_player.c` (`0x8008ef30..0x8008fe10`) and `asys.c` (`0x8007a0e0..0x8007b670`): **`kmc_o2_r4k_g32_asn64`** (`-O2 -mips2 -mcpu=r4000 -funsigned-char -G 32`, `li_fp_to_rodata=True`). Recognizable by KMC epilogue `addiu sp, sp, N; jr ra; nop` (vs GCC 2.8.1 `jr ra; addiu sp, sp, N`).
+
+### Additional GCC 2.8.1 Matching Tricks Observed in RS64
+- **RS-1 — Duplicate float literals in `.rodata`**: When the same `f32` constant appears at multiple retail `.rodata` addresses in one function, pass a comma-separated symbol list in `/* @rodata_f32 0x3f19999a=ovl2_D_8009642c,ovl2_D_80096434 */` so each occurrence binds to its exact address without HI/LO conflicts.
+- **RS-2 — Integer-cast commutative `addu` swap**: GCC 2.8.1 canonicalizes `ptr + int` to `addu rd, ptr, int` even when written `int + ptr`. To flip `addu rd, ptr, int` → `addu rd, int, ptr`, cast both operands to `u32`: `(void *)((u32)(off) + (u32)(ptr))`.
+- **RS-3 — Float argument scheduling via exact callee prototype**: Passing an `f32` literal (`10.0f`) to a callee prototyped `(void *, f32)` (e.g. `Script_AddDeferredCall`) schedules `lui $a1, hi` before `addiu $a0, lo`, whereas an unprototyped integer hex literal (`0x41200000`) swaps them. Always check `build/rs3d_map.json` for exact callee prototypes.
+- **RS-4 — Ternary clamp (`bnezl` vs `beqzl`)**: In GCC 2.8.1, `x = (x > C) ? C : x;` emits `li v1, C; sltiu v0, x, C+1; bnezl v0, +8; move v1, x; move x, v1` instead of `if (x > C) x = C;` (`sltiu; beqzl; li x, C`).
+- **RS-5 — `sqrtf` vs `f5_sqrtf`**: MusyX `s_3d.c` uses GCC's built-in `extern float sqrtf(float);` (`sqrt.s` + NaN fallback call), whereas Factor 5 engine/game code that emits bare `sqrt.s`/`abs.s` uses `#include "f5_fpu_intrinsics.h"` (`f5_sqrtf`/`f5_fabsf`).
+- **RS-6 — Unmapped `.data`/`.bss`/`COMMON`**: Never define non-`extern` globals or `static` mutable buffers in partial TUs before full-segment consolidation; `promote_tus.py` rejects any `.data`/`.bss`/`COMMON` emission.
+

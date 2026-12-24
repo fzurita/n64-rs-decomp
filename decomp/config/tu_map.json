@@ -1436,12 +1436,128 @@
    "text_size": 96
   },
   {
+   "id": "main/asys/func_8007a310",
+   "src": "src/matching/main/asys/func_8007a310.c",
+   "profile": "kmc_o2_r4k_g32_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x8007a310",
+   "text_size": 456,
+   "rodata_vma": "0x80034d88",
+   "rodata_size": 4,
+   "rodata_seg": "main_data1"
+  },
+  {
    "id": "main/text2/func_8007a4d8",
    "src": "src/matching/main/text2/func_8007a4d8.c",
    "profile": "kmc_o2_r4k_g32_asn64",
    "section": ".main.text2",
    "text_vma": "0x8007a4d8",
    "text_size": 104
+  },
+  {
+   "id": "main/asys/func_8007a540",
+   "src": "src/matching/main/asys/func_8007a540.c",
+   "profile": "kmc_o2_r4k_g32_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x8007a540",
+   "text_size": 208
+  },
+  {
+   "id": "main/asys/func_8007a610",
+   "src": "src/matching/main/asys/func_8007a610.c",
+   "profile": "kmc_o2_r4k_g32_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x8007a610",
+   "text_size": 300
+  },
+  {
+   "id": "main/asys/func_8007a73c",
+   "src": "src/matching/main/asys/func_8007a73c.c",
+   "profile": "kmc_o2_r4k_g32_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x8007a73c",
+   "text_size": 284
+  },
+  {
+   "id": "main/asys/func_8007a858",
+   "src": "src/matching/main/asys/func_8007a858.c",
+   "profile": "kmc_o2_r4k_g32_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x8007a858",
+   "text_size": 136
+  },
+  {
+   "id": "main/asys/func_8007a8e0",
+   "src": "src/matching/main/asys/func_8007a8e0.c",
+   "profile": "kmc_o2_r4k_g32_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x8007a8e0",
+   "text_size": 120
+  },
+  {
+   "id": "main/asys/func_8007a958",
+   "src": "src/matching/main/asys/func_8007a958.c",
+   "profile": "kmc_o2_r4k_g32_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x8007a958",
+   "text_size": 240
+  },
+  {
+   "id": "main/asys/func_8007aa48",
+   "src": "src/matching/main/asys/func_8007aa48.c",
+   "profile": "kmc_o2_r4k_g32_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x8007aa48",
+   "text_size": 332
+  },
+  {
+   "id": "main/asys/func_8007ab94",
+   "src": "src/matching/main/asys/func_8007ab94.c",
+   "profile": "kmc_o2_r4k_g32_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x8007ab94",
+   "text_size": 124
+  },
+  {
+   "id": "main/asys/func_8007ac10",
+   "src": "src/matching/main/asys/func_8007ac10.c",
+   "profile": "kmc_o2_r4k_g32_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x8007ac10",
+   "text_size": 136,
+   "rodata_vma": "0x80034d8c",
+   "rodata_size": 4,
+   "rodata_seg": "main_data1"
+  },
+  {
+   "id": "main/asys/func_8007ac98",
+   "src": "src/matching/main/asys/func_8007ac98.c",
+   "profile": "kmc_o2_r4k_g32_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x8007ac98",
+   "text_size": 192
+  },
+  {
+   "id": "main/asys/func_8007ad58",
+   "src": "src/matching/main/asys/func_8007ad58.c",
+   "profile": "kmc_o2_r4k_g32_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x8007ad58",
+   "text_size": 336,
+   "rodata_vma": "0x80034d90",
+   "rodata_size": 4,
+   "rodata_seg": "main_data1"
+  },
+  {
+   "id": "main/asys/func_8007aea8",
+   "src": "src/matching/main/asys/func_8007aea8.c",
+   "profile": "kmc_o2_r4k_g32_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x8007aea8",
+   "text_size": 1984,
+   "rodata_vma": "0x80034d94",
+   "rodata_size": 12,
+   "rodata_seg": "main_data1"
   },
   {
    "id": "main/musyx/seqStartPlay",
@@ -3090,6 +3206,25 @@
    "rodata_seg": "main_rodata1"
   },
   {
+   "id": "main/libultra/ul20i/aisetfreq",
+   "src": "src/matching/main/libultra/ul20i/aisetfreq.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text_lib",
+   "text_vma": "0x80023ef0",
+   "text_size": 280,
+   "rodata_vma": "0x80000b08",
+   "rodata_size": 16,
+   "rodata_seg": "main_rodata1"
+  },
+  {
+   "id": "main/libultra/ul20i/aisetnextbuf",
+   "src": "src/matching/main/libultra/ul20i/aisetnextbuf.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text_lib",
+   "text_vma": "0x80024010",
+   "text_size": 136
+  },
+  {
    "id": "main/libultra/io/ai",
    "src": "src/matching/main/libultra/io/ai.c",
    "profile": "gcc281_o2_asn64",
@@ -3154,6 +3289,25 @@
    "text_size": 468
   },
   {
+   "id": "main/libultra/ul20i/controller",
+   "src": "src/matching/main/libultra/ul20i/controller.c",
+   "profile": "gcc281_o2_asn64",
+   "section": ".main.text_lib",
+   "text_vma": "0x80024d00",
+   "text_size": 768
+  },
+  {
+   "id": "main/libultra/ul20i/cosf",
+   "src": "src/matching/main/libultra/ul20i/cosf.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text_lib",
+   "text_vma": "0x80025000",
+   "text_size": 304,
+   "rodata_vma": "0x80000b60",
+   "rodata_size": 88,
+   "rodata_seg": "main_rodata1"
+  },
+  {
    "id": "main/libultra/func_80025130",
    "src": "src/matching/main/libultra/func_80025130.c",
    "profile": "gcc281_o2_asn64",
@@ -3210,6 +3364,22 @@
    "text_size": 124
   },
   {
+   "id": "main/libultra/ul20i/initialize",
+   "src": "src/matching/main/libultra/ul20i/initialize.c",
+   "profile": "gcc281_o2_asn64",
+   "section": ".main.text_lib",
+   "text_vma": "0x80025e20",
+   "text_size": 536
+  },
+  {
+   "id": "main/libultra/ul20i/jammesg",
+   "src": "src/matching/main/libultra/ul20i/jammesg.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text_lib",
+   "text_vma": "0x800261c0",
+   "text_size": 316
+  },
+  {
    "id": "main/libultra/io/motor",
    "src": "src/matching/main/libultra/io/motor.c",
    "profile": "gcc281_o3_asn64",
@@ -3250,6 +3420,14 @@
    "text_size": 140
   },
   {
+   "id": "main/libultra/ul20i/mtxcatf",
+   "src": "src/matching/main/libultra/ul20i/mtxcatf.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text_lib",
+   "text_vma": "0x80026dc0",
+   "text_size": 208
+  },
+  {
    "id": "main/libultra/guMtxXFMF",
    "src": "src/matching/main/libultra/guMtxXFMF.c",
    "profile": "gcc281_o2_nofix4300_asn64",
@@ -3258,12 +3436,86 @@
    "text_size": 160
   },
   {
+   "id": "main/libultra/ul20i/guMtxIdent",
+   "src": "src/matching/main/libultra/ul20i/guMtxIdent.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text_lib",
+   "text_vma": "0x80026f30",
+   "text_size": 236,
+   "rodata_vma": "0x80000c40",
+   "rodata_size": 8,
+   "rodata_seg": "main_rodata1"
+  },
+  {
+   "id": "main/libultra/ul20i/guMtxIdentF",
+   "src": "src/matching/main/libultra/ul20i/guMtxIdentF.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text_lib",
+   "text_vma": "0x8002701c",
+   "text_size": 80,
+   "rodata_vma": "0x80000c48",
+   "rodata_size": 4,
+   "rodata_seg": "main_rodata1"
+  },
+  {
+   "id": "main/libultra/ul20i/guMtxF2L",
+   "src": "src/matching/main/libultra/ul20i/guMtxF2L.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text_lib",
+   "text_vma": "0x8002706c",
+   "text_size": 152,
+   "rodata_vma": "0x80000c4c",
+   "rodata_size": 4,
+   "rodata_seg": "main_rodata1"
+  },
+  {
+   "id": "main/libultra/ul20i/guMtxL2F",
+   "src": "src/matching/main/libultra/ul20i/guMtxL2F.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text_lib",
+   "text_vma": "0x80027104",
+   "text_size": 152,
+   "rodata_vma": "0x80000c50",
+   "rodata_size": 4,
+   "rodata_seg": "main_rodata1"
+  },
+  {
+   "id": "main/libultra/ul20i/guPerspective",
+   "src": "src/matching/main/libultra/ul20i/guPerspective.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text_lib",
+   "text_vma": "0x800271a0",
+   "text_size": 440,
+   "rodata_vma": "0x80000c60",
+   "rodata_size": 40,
+   "rodata_seg": "main_rodata1"
+  },
+  {
+   "id": "main/libultra/ul20i/perspective_f",
+   "src": "src/matching/main/libultra/ul20i/perspective_f.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text_lib",
+   "text_vma": "0x80027358",
+   "text_size": 416,
+   "rodata_vma": "0x80000c88",
+   "rodata_size": 40,
+   "rodata_seg": "main_rodata1"
+  },
+  {
    "id": "main/libultra/io/pfsallocatefile",
    "src": "src/matching/main/libultra/io/pfsallocatefile.c",
    "profile": "gcc281_o2_asn64",
    "section": ".main.text_lib",
    "text_vma": "0x80027500",
    "text_size": 1064
+  },
+  {
+   "id": "main/libultra/ul20i/contpfs",
+   "src": "src/matching/main/libultra/ul20i/contpfs.c",
+   "profile": "gcc281_o3_asn64",
+   "section": ".main.text_lib",
+   "text_vma": "0x80027930",
+   "text_size": 2716
   },
   {
    "id": "main/libultra/io/contramwrite",
@@ -3298,6 +3550,22 @@
    "text_size": 500
   },
   {
+   "id": "main/libultra/ul20i/pfsinitpak",
+   "src": "src/matching/main/libultra/ul20i/pfsinitpak.c",
+   "profile": "gcc281_o2_asn64",
+   "section": ".main.text_lib",
+   "text_vma": "0x80028b10",
+   "text_size": 492
+  },
+  {
+   "id": "main/libultra/ul20i/pfschecker",
+   "src": "src/matching/main/libultra/ul20i/pfschecker.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text_lib",
+   "text_vma": "0x80028d00",
+   "text_size": 1792
+  },
+  {
    "id": "main/libultra/io/pfsisplug",
    "src": "src/matching/main/libultra/io/pfsisplug.c",
    "profile": "gcc281_o2_asn64",
@@ -3306,12 +3574,28 @@
    "text_size": 712
   },
   {
+   "id": "main/libultra/ul20i/pfsreadwritefile",
+   "src": "src/matching/main/libultra/ul20i/pfsreadwritefile.c",
+   "profile": "gcc281_o3_asn64",
+   "section": ".main.text_lib",
+   "text_vma": "0x800296d0",
+   "text_size": 1084
+  },
+  {
    "id": "main/libultra/io/pfsrepairid",
    "src": "src/matching/main/libultra/io/pfsrepairid.c",
    "profile": "gcc281_o2_asn64",
    "section": ".main.text_lib",
    "text_vma": "0x80029b10",
    "text_size": 84
+  },
+  {
+   "id": "main/libultra/ul20i/pfssearchfile",
+   "src": "src/matching/main/libultra/ul20i/pfssearchfile.c",
+   "profile": "gcc281_o2_asn64",
+   "section": ".main.text_lib",
+   "text_vma": "0x80029b70",
+   "text_size": 388
   },
   {
    "id": "main/libultra/io/pfsselectbank",
@@ -3338,6 +3622,14 @@
    "text_size": 36
   },
   {
+   "id": "main/libultra/ul20i/pimgr",
+   "src": "src/matching/main/libultra/ul20i/pimgr.c",
+   "profile": "gcc281_o2_asn64",
+   "section": ".main.text_lib",
+   "text_vma": "0x80029e50",
+   "text_size": 556
+  },
+  {
    "id": "main/libultra/io/devmgr",
    "src": "src/matching/main/libultra/io/devmgr.c",
    "profile": "gcc281_o2_asn64",
@@ -3355,6 +3647,17 @@
    "section": ".main.text_lib",
    "text_vma": "0x8002a420",
    "text_size": 472
+  },
+  {
+   "id": "main/libultra/ul20i/epirawread",
+   "src": "src/matching/main/libultra/ul20i/epirawread.c",
+   "profile": "gcc281_o2_asn64",
+   "section": ".main.text_lib",
+   "text_vma": "0x8002a600",
+   "text_size": 408,
+   "rodata_vma": "0x80000d04",
+   "rodata_size": 20,
+   "rodata_seg": "main_rodata1"
   },
   {
    "id": "main/libultra/func_8002a7a0",
@@ -3411,6 +3714,17 @@
    "section": ".main.text_lib",
    "text_vma": "0x8002aa10",
    "text_size": 212
+  },
+  {
+   "id": "main/libultra/ul20i/pirawread",
+   "src": "src/matching/main/libultra/ul20i/pirawread.c",
+   "profile": "gcc281_o2_asn64",
+   "section": ".main.text_lib",
+   "text_vma": "0x8002aaf0",
+   "text_size": 148,
+   "rodata_vma": "0x80000d74",
+   "rodata_size": 19,
+   "rodata_seg": "main_rodata1"
   },
   {
    "id": "main/libultra/osRecvMesg",
@@ -3504,6 +3818,17 @@
    "text_size": 40
   },
   {
+   "id": "main/libultra/ul20i/sinf",
+   "src": "src/matching/main/libultra/ul20i/sinf.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text_lib",
+   "text_vma": "0x8002b2e0",
+   "text_size": 384,
+   "rodata_vma": "0x80000e20",
+   "rodata_size": 88,
+   "rodata_seg": "main_rodata1"
+  },
+  {
    "id": "main/libultra/func_8002b460",
    "src": "src/matching/main/libultra/func_8002b460.c",
    "profile": "gcc281_o2_asn64",
@@ -3518,6 +3843,17 @@
    "section": ".main.text_lib",
    "text_vma": "0x8002b480",
    "text_size": 164
+  },
+  {
+   "id": "main/libultra/ul20i/sirawread",
+   "src": "src/matching/main/libultra/ul20i/sirawread.c",
+   "profile": "gcc281_o2_asn64",
+   "section": ".main.text_lib",
+   "text_vma": "0x8002b530",
+   "text_size": 140,
+   "rodata_vma": "0x80000eb4",
+   "rodata_size": 19,
+   "rodata_seg": "main_rodata1"
   },
   {
    "id": "main/libultra/io/si",
@@ -3544,6 +3880,14 @@
    "text_size": 144
   },
   {
+   "id": "main/libultra/ul20i/sptask",
+   "src": "src/matching/main/libultra/ul20i/sptask.c",
+   "profile": "gcc281_o3_asn64",
+   "section": ".main.text_lib",
+   "text_vma": "0x8002b6e0",
+   "text_size": 440
+  },
+  {
    "id": "main/libultra/func_8002b898",
    "src": "src/matching/main/libultra/func_8002b898.c",
    "profile": "gcc281_o2_asn64",
@@ -3558,6 +3902,17 @@
    "section": ".main.text_lib",
    "text_vma": "0x8002b8d0",
    "text_size": 24
+  },
+  {
+   "id": "main/libultra/ul20i/sprawdma",
+   "src": "src/matching/main/libultra/ul20i/sprawdma.c",
+   "profile": "gcc281_o2_asn64",
+   "section": ".main.text_lib",
+   "text_vma": "0x8002b8f0",
+   "text_size": 244,
+   "rodata_vma": "0x80000f54",
+   "rodata_size": 18,
+   "rodata_seg": "main_rodata1"
   },
   {
    "id": "main/libultra/io/spsetpc",
@@ -3624,6 +3979,14 @@
    "text_size": 36
   },
   {
+   "id": "main/libultra/ul20i/strchr",
+   "src": "src/matching/main/libultra/ul20i/strchr.c",
+   "profile": "gcc281_o2_uchar_asn64",
+   "section": ".main.text_lib",
+   "text_vma": "0x8002bcc4",
+   "text_size": 56
+  },
+  {
    "id": "main/libultra/memcpy",
    "src": "src/matching/main/libultra/memcpy.c",
    "profile": "gcc281_o2_asn64",
@@ -3638,6 +4001,14 @@
    "section": ".main.text_lib",
    "text_vma": "0x8002bd30",
    "text_size": 52
+  },
+  {
+   "id": "main/libultra/ul20i/timerintr",
+   "src": "src/matching/main/libultra/ul20i/timerintr.c",
+   "profile": "gcc281_o2_asn64",
+   "section": ".main.text_lib",
+   "text_vma": "0x8002bd70",
+   "text_size": 760
   },
   {
    "id": "main/libultra/io/viblack",
@@ -3718,6 +4089,47 @@
    "section": ".main.text_lib",
    "text_vma": "0x8002c830",
    "text_size": 68
+  },
+  {
+   "id": "main/libultra/ul20i/viswapcontext",
+   "src": "src/matching/main/libultra/ul20i/viswapcontext.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text_lib",
+   "text_vma": "0x8002c880",
+   "text_size": 812,
+   "rodata_vma": "0x800010c8",
+   "rodata_size": 12,
+   "rodata_seg": "main_rodata1"
+  },
+  {
+   "id": "main/libultra/ul20i/xprintf",
+   "src": "src/matching/main/libultra/ul20i/xprintf.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text_lib",
+   "text_vma": "0x8002cc60",
+   "text_size": 2492,
+   "rodata_vma": "0x800010e0",
+   "rodata_size": 376,
+   "rodata_seg": "main_rodata1"
+  },
+  {
+   "id": "main/libultra/ul20i/xldtob",
+   "src": "src/matching/main/libultra/ul20i/xldtob.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text_lib",
+   "text_vma": "0x8002d620",
+   "text_size": 2660,
+   "rodata_vma": "0x80001260",
+   "rodata_size": 98,
+   "rodata_seg": "main_rodata1"
+  },
+  {
+   "id": "main/libultra/ul20i/ldiv",
+   "src": "src/matching/main/libultra/ul20i/ldiv.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text_lib",
+   "text_vma": "0x8002e090",
+   "text_size": 440
   },
   {
    "id": "main/libultra/libc/xlitob",

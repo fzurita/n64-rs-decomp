@@ -447,7 +447,7 @@ def main():
     # Pre-warm segment cache before threading
     edw._load_seg(args.sec)
     if rodata_vma is not None:
-        edw._load_main_seg()
+        edw._ensure_rom()
 
     def render(state):
         decls_t, body_t, l30_t, toggles_t, extra_decls_t = state

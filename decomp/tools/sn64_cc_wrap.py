@@ -161,7 +161,7 @@ PROFILES = {
     "kmc_o2_schar_asn64": dict(kind="gcc", cc="kmc",  cc_flags=["-O2", "-mips2"], asn64=True, gas_flags=["-O0"]),
     "kmc_o2_asn64":     dict(kind="gcc", cc="kmc",    cc_flags=["-O2", "-mips2", "-funsigned-char"], asn64=True, gas_flags=["-O0"]),
     "kmc_o3_asn64":     dict(kind="gcc", cc="kmc",    cc_flags=["-O3", "-mips2", "-funsigned-char"], asn64=True, gas_flags=["-O0"]),
-    "kmc_o2_r4k_g32_asn64": dict(kind="gcc", cc="kmc", cc_flags=["-O2", "-mips2", "-mcpu=r4000", "-funsigned-char", "-G", "32"], asn64=True, gas_flags=["-O0"], li_fp_to_rodata=True),
+    "kmc_o2_r4k_g32_asn64": dict(kind="gcc", cc="kmc", cc_flags=["-O2", "-mips2", "-mcpu=r4000", "-funsigned-char", "-G", "32"], asn64=True, cop1_nop=True, gas_flags=["-O0"], li_fp_to_rodata=True),
     "egcs_o2":             dict(kind="gcc", cc="egcs",   cc_flags=["-O2", "-mips2", "-msplit-addresses", "-mno-abicalls"]),
     "egcs_o2_fstrict":     dict(kind="gcc", cc="egcs",   cc_flags=["-O2", "-mips2", "-msplit-addresses", "-mno-abicalls", "-fstrict-aliasing"]),
     "egcs_o2_cop1":        dict(kind="gcc", cc="egcs",   cc_flags=["-O2", "-mips2", "-msplit-addresses", "-mno-abicalls", "-fno-pic"], cop1_nop=True),
