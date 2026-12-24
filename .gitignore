@@ -1,0 +1,23 @@
+# Retail ROMs & extracted copyrighted artifacts (NEVER commit!)
+*.z64
+*.n64
+*.v64
+decomp/extracted/
+decomp/build/
+decomp/.toolchain/
+
+# Native PC port build dirs & vendored third-party trees
+pc_port/build*/
+pc_port/third_party/
+
+# Local toolchains, venvs, permuter checkouts, scratch
+.toolchain/
+.venv/
+tools/permuter/src
+scratch/
+*.o
+*.elf
+*.bin
+__pycache__/
+*.pyc
+.DS_Store

@@ -1,0 +1,311 @@
+{
+ "retail_rom_md5": "2e458d7cc355d7918493b0e0362c9a20",
+ "retail_rom_size": 16777216,
+ "ipl3": {
+  "rom_off": 64,
+  "size": 4032
+ },
+ "modules": [
+  {
+   "id": "main/main_boot_000",
+   "kind": "asm",
+   "section": ".main.boot",
+   "vma": "0x80000400",
+   "rom_off": 4096,
+   "size": 64,
+   "symbols": [
+    [
+     0,
+     "EntryPoint",
+     "FUNC",
+     64
+    ]
+   ],
+   "relocs": []
+  },
+  {
+   "id": "main/main_rodata1_000",
+   "kind": "data",
+   "section": ".main.rodata1",
+   "vma": "0x80000440",
+   "rom_off": 4160,
+   "size": 1536,
+   "symbols": [],
+   "relocs": []
+  },
+  {
+   "id": "main/main_rodata1_001",
+   "kind": "data",
+   "section": ".main.rodata1",
+   "vma": "0x80000a78",
+   "rom_off": 5752,
+   "size": 8,
+   "symbols": [],
+   "relocs": []
+  },
+  {
+   "id": "main/main_rodata1_002",
+   "kind": "data",
+   "section": ".main.rodata1",
+   "vma": "0x80000aa8",
+   "rom_off": 5800,
+   "size": 8,
+   "symbols": [],
+   "relocs": []
+  },
+  {
+   "id": "main/main_rodata1_003",
+   "kind": "data",
+   "section": ".main.rodata1",
+   "vma": "0x80000ad8",
+   "rom_off": 5848,
+   "size": 2040,
+   "symbols": [],
+   "relocs": []
+  },
+  {
+   "id": "main/main_text1_000",
+   "kind": "asm",
+   "section": ".main.text1",
+   "vma": "0x800012d0",
+   "rom_off": 7888,
+   "size": 121104,
+   "symbols": [],
+   "relocs": []
+  },
+  {
+   "id": "main/rsp_gfx_ucode_000",
+   "kind": "asm",
+   "section": ".main.rsp_gfx_ucode",
+   "vma": "0x8001ebe0",
+   "rom_off": 128992,
+   "size": 8096,
+   "symbols": [
+    [
+     0,
+     "gspF5RogueTextStart",
+     "OBJECT",
+     8096
+    ]
+   ],
+   "relocs": []
+  },
+  {
+   "id": "main/main_text_lib_000",
+   "kind": "asm",
+   "section": ".main.text_lib",
+   "vma": "0x80020d68",
+   "rom_off": 137576,
+   "size": 8,
+   "symbols": [],
+   "relocs": []
+  },
+  {
+   "id": "main/main_text_lib_001",
+   "kind": "asm",
+   "section": ".main.text_lib",
+   "vma": "0x800226ec",
+   "rom_off": 144108,
+   "size": 4,
+   "symbols": [],
+   "relocs": []
+  },
+  {
+   "id": "main/main_text_lib_002",
+   "kind": "asm",
+   "section": ".main.text_lib",
+   "vma": "0x80022f28",
+   "rom_off": 146216,
+   "size": 8,
+   "symbols": [],
+   "relocs": []
+  },
+  {
+   "id": "main/main_text_lib_003",
+   "kind": "asm",
+   "section": ".main.text_lib",
+   "vma": "0x800232a8",
+   "rom_off": 147112,
+   "size": 8,
+   "symbols": [],
+   "relocs": []
+  },
+  {
+   "id": "main/main_text_lib_004",
+   "kind": "asm",
+   "section": ".main.text_lib",
+   "vma": "0x80023ce4",
+   "rom_off": 149732,
+   "size": 12,
+   "symbols": [],
+   "relocs": []
+  },
+  {
+   "id": "main/main_text_lib_005",
+   "kind": "asm",
+   "section": ".main.text_lib",
+   "vma": "0x80023e90",
+   "rom_off": 150160,
+   "size": 42576,
+   "symbols": [],
+   "relocs": []
+  },
+  {
+   "id": "main/main_data1_000",
+   "kind": "data",
+   "section": ".main.data1",
+   "vma": "0x8002e4e0",
+   "rom_off": 192736,
+   "size": 28080,
+   "symbols": [],
+   "relocs": []
+  },
+  {
+   "id": "main/main_text2_000",
+   "kind": "asm",
+   "section": ".main.text2",
+   "vma": "0x80035290",
+   "rom_off": 220816,
+   "size": 363872,
+   "symbols": [],
+   "relocs": []
+  },
+  {
+   "id": "main/rsp_asp_ucode_000",
+   "kind": "asm",
+   "section": ".main.rsp_asp_ucode",
+   "vma": "0x8008dff0",
+   "rom_off": 584688,
+   "size": 3904,
+   "symbols": [
+    [
+     0,
+     "aspF5MusyxTextStart",
+     "OBJECT",
+     3904
+    ]
+   ],
+   "relocs": []
+  },
+  {
+   "id": "main/main_text3_000",
+   "kind": "asm",
+   "section": ".main.text3",
+   "vma": "0x8008ef30",
+   "rom_off": 588592,
+   "size": 3808,
+   "symbols": [],
+   "relocs": []
+  },
+  {
+   "id": "main/main_text3_001",
+   "kind": "asm",
+   "section": ".main.text3",
+   "vma": "0x800918a0",
+   "rom_off": 599200,
+   "size": 1536,
+   "symbols": [],
+   "relocs": []
+  },
+  {
+   "id": "main/main_data2_000",
+   "kind": "data",
+   "section": ".main.data2",
+   "vma": "0x80091ea0",
+   "rom_off": 600736,
+   "size": 16960,
+   "symbols": [],
+   "relocs": []
+  },
+  {
+   "id": "ovl0/ovl0_rodata_000",
+   "kind": "data",
+   "section": ".ovl0.rodata",
+   "vma": "0x800960e0",
+   "rom_off": 617696,
+   "size": 19776,
+   "symbols": [],
+   "relocs": []
+  },
+  {
+   "id": "ovl0/ovl0_text_000",
+   "kind": "asm",
+   "section": ".ovl0.text",
+   "vma": "0x8009ae20",
+   "rom_off": 637472,
+   "size": 394256,
+   "symbols": [],
+   "relocs": []
+  },
+  {
+   "id": "ovl0/ovl0_data_000",
+   "kind": "data",
+   "section": ".ovl0.data",
+   "vma": "0x800fb230",
+   "rom_off": 1031728,
+   "size": 8336,
+   "symbols": [],
+   "relocs": []
+  },
+  {
+   "id": "ovl1/ovl1_rodata_000",
+   "kind": "data",
+   "section": ".ovl1.rodata",
+   "vma": "0x800960e0",
+   "rom_off": 1040064,
+   "size": 16928,
+   "symbols": [],
+   "relocs": []
+  },
+  {
+   "id": "ovl1/ovl1_text_000",
+   "kind": "asm",
+   "section": ".ovl1.text",
+   "vma": "0x8009a300",
+   "rom_off": 1056992,
+   "size": 144416,
+   "symbols": [],
+   "relocs": []
+  },
+  {
+   "id": "ovl1/ovl1_data_000",
+   "kind": "data",
+   "section": ".ovl1.data",
+   "vma": "0x800bd720",
+   "rom_off": 1201408,
+   "size": 4448,
+   "symbols": [],
+   "relocs": []
+  },
+  {
+   "id": "ovl2/ovl2_rodata_000",
+   "kind": "data",
+   "section": ".ovl2.rodata",
+   "vma": "0x800960e0",
+   "rom_off": 1205856,
+   "size": 3184,
+   "symbols": [],
+   "relocs": []
+  },
+  {
+   "id": "ovl2/ovl2_text_000",
+   "kind": "asm",
+   "section": ".ovl2.text",
+   "vma": "0x80096d50",
+   "rom_off": 1209040,
+   "size": 39232,
+   "symbols": [],
+   "relocs": []
+  },
+  {
+   "id": "ovl2/ovl2_data_000",
+   "kind": "data",
+   "section": ".ovl2.data",
+   "vma": "0x800a0690",
+   "rom_off": 1248272,
+   "size": 4752,
+   "symbols": [],
+   "relocs": []
+  }
+ ]
+}

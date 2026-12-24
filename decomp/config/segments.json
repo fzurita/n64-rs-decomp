@@ -1,0 +1,162 @@
+{
+  "game_name": "Star Wars - Rogue Squadron (USA) (Rev A)",
+  "game_id": "NRSE",
+  "revision": 1,
+  "retail_rom_md5": "2e458d7cc355d7918493b0e0362c9a20",
+  "retail_rom_sha1": "c12e1c6fb47a67da463c50b705ec682ec24ae80d",
+  "retail_rom_size": 16777216,
+  "game_rom_start": 4096,
+  "game_rom_end": 1253024,
+  "vol_table": {
+    "rom_off": 1253024,
+    "size": 64
+  },
+  "vol1": {
+    "base_off": 1253088,
+    "toc_off": 16574344,
+    "toc_len": 27680
+  },
+  "vol2": {
+    "base_off": 16602024
+  },
+  "tail_pad_byte": 255,
+  "ipl3": {
+    "rom_off": 64,
+    "size": 4032
+  },
+  "segments": {
+    "main_boot": {
+      "vma": "0x80000400",
+      "rom_off": 4096,
+      "size": 64,
+      "kind": "asm",
+      "section": ".main.boot"
+    },
+    "main_rodata1": {
+      "vma": "0x80000440",
+      "rom_off": 4160,
+      "size": 3728,
+      "kind": "data",
+      "section": ".main.rodata1"
+    },
+    "main_text1": {
+      "vma": "0x800012d0",
+      "rom_off": 7888,
+      "size": 121104,
+      "kind": "asm",
+      "section": ".main.text1"
+    },
+    "rsp_gfx_ucode": {
+      "vma": "0x8001ebe0",
+      "rom_off": 128992,
+      "size": 8096,
+      "kind": "asm",
+      "section": ".main.rsp_gfx_ucode"
+    },
+    "main_text_lib": {
+      "vma": "0x80020b80",
+      "rom_off": 137088,
+      "size": 55648,
+      "kind": "asm",
+      "section": ".main.text_lib"
+    },
+    "main_data1": {
+      "vma": "0x8002e4e0",
+      "rom_off": 192736,
+      "size": 28080,
+      "kind": "data",
+      "section": ".main.data1"
+    },
+    "main_text2": {
+      "vma": "0x80035290",
+      "rom_off": 220816,
+      "size": 363872,
+      "kind": "asm",
+      "section": ".main.text2"
+    },
+    "rsp_asp_ucode": {
+      "vma": "0x8008dff0",
+      "rom_off": 584688,
+      "size": 3904,
+      "kind": "asm",
+      "section": ".main.rsp_asp_ucode"
+    },
+    "main_text3": {
+      "vma": "0x8008ef30",
+      "rom_off": 588592,
+      "size": 12144,
+      "kind": "asm",
+      "section": ".main.text3"
+    },
+    "main_data2": {
+      "vma": "0x80091ea0",
+      "rom_off": 600736,
+      "size": 16960,
+      "kind": "data",
+      "section": ".main.data2"
+    },
+    "ovl0_rodata": {
+      "vma": "0x800960e0",
+      "rom_off": 617696,
+      "size": 19776,
+      "kind": "data",
+      "section": ".ovl0.rodata"
+    },
+    "ovl0_text": {
+      "vma": "0x8009ae20",
+      "rom_off": 637472,
+      "size": 394256,
+      "kind": "asm",
+      "section": ".ovl0.text"
+    },
+    "ovl0_data": {
+      "vma": "0x800fb230",
+      "rom_off": 1031728,
+      "size": 8336,
+      "kind": "data",
+      "section": ".ovl0.data"
+    },
+    "ovl1_rodata": {
+      "vma": "0x800960e0",
+      "rom_off": 1040064,
+      "size": 16928,
+      "kind": "data",
+      "section": ".ovl1.rodata"
+    },
+    "ovl1_text": {
+      "vma": "0x8009a300",
+      "rom_off": 1056992,
+      "size": 144416,
+      "kind": "asm",
+      "section": ".ovl1.text"
+    },
+    "ovl1_data": {
+      "vma": "0x800bd720",
+      "rom_off": 1201408,
+      "size": 4448,
+      "kind": "data",
+      "section": ".ovl1.data"
+    },
+    "ovl2_rodata": {
+      "vma": "0x800960e0",
+      "rom_off": 1205856,
+      "size": 3184,
+      "kind": "data",
+      "section": ".ovl2.rodata"
+    },
+    "ovl2_text": {
+      "vma": "0x80096d50",
+      "rom_off": 1209040,
+      "size": 39232,
+      "kind": "asm",
+      "section": ".ovl2.text"
+    },
+    "ovl2_data": {
+      "vma": "0x800a0690",
+      "rom_off": 1248272,
+      "size": 4752,
+      "kind": "data",
+      "section": ".ovl2.data"
+    }
+  }
+}

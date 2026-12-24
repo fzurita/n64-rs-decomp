@@ -1,0 +1,77 @@
+{
+ "tus": [
+  {
+   "id": "main/audio/gsm_audio_decode",
+   "src": "src/matching/main/audio/gsm_audio_decode.c",
+   "profile": "gcc281_o2_asn64",
+   "section": ".main.text3",
+   "text_vma": "0x8008fe10",
+   "text_size": 6800
+  },
+  {
+   "id": "main/zlib/adler32",
+   "src": "src/matching/main/zlib/adler32.c",
+   "profile": "kmc_o3_asn64",
+   "section": ".main.text_lib",
+   "text_vma": "0x80020b80",
+   "text_size": 488
+  },
+  {
+   "id": "main/zlib/inflate",
+   "src": "src/matching/main/zlib/inflate.c",
+   "profile": "kmc_o3_asn64",
+   "section": ".main.text_lib",
+   "text_vma": "0x80020d70",
+   "text_size": 2640,
+   "rodata_vma": "0x80000a40",
+   "rodata_size": 56,
+   "rodata_seg": "main_rodata1"
+  },
+  {
+   "id": "main/zlib/infblock",
+   "src": "src/matching/main/zlib/infblock.c",
+   "profile": "kmc_o3_asn64",
+   "section": ".main.text_lib",
+   "text_vma": "0x800217c0",
+   "text_size": 3884,
+   "rodata_vma": "0x80000a80",
+   "rodata_size": 40,
+   "rodata_seg": "main_rodata1"
+  },
+  {
+   "id": "main/zlib/infcodes",
+   "src": "src/matching/main/zlib/infcodes.c",
+   "profile": "kmc_o3_asn64",
+   "section": ".main.text_lib",
+   "text_vma": "0x800226f0",
+   "text_size": 2104,
+   "rodata_vma": "0x80000ab0",
+   "rodata_size": 40,
+   "rodata_seg": "main_rodata1"
+  },
+  {
+   "id": "main/zlib/inffast",
+   "src": "src/matching/main/zlib/inffast.c",
+   "profile": "kmc_o3_asn64",
+   "section": ".main.text_lib",
+   "text_vma": "0x80022f30",
+   "text_size": 888
+  },
+  {
+   "id": "main/zlib/inftrees",
+   "src": "src/matching/main/zlib/inftrees.c",
+   "profile": "kmc_o3_asn64",
+   "section": ".main.text_lib",
+   "text_vma": "0x800232b0",
+   "text_size": 2612
+  },
+  {
+   "id": "main/zlib/infutil",
+   "src": "src/matching/main/zlib/infutil.c",
+   "profile": "kmc_o3_asn64",
+   "section": ".main.text_lib",
+   "text_vma": "0x80023cf0",
+   "text_size": 416
+  }
+ ]
+}

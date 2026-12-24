@@ -1,0 +1,4464 @@
+{
+ "0:box_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "1:box_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "3:pl_crafts/snowspeeder_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "4:pl_crafts/snowspeeder_HMT": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   8192
+  ]
+ },
+ "5:pl_crafts/c_spdr_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "6:pl_crafts/c_spdr_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "7:pl_crafts/xwing_HOB": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "8:pl_crafts/xwing_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "9:pl_crafts/c_xwg_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "10:pl_crafts/c_xwg_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "11:pl_crafts/awing_HOB": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "12:pl_crafts/awing_HMT": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "13:pl_crafts/c_awg_HOB": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "14:pl_crafts/c_awg_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "15:pl_crafts/ywing_HOB": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "16:pl_crafts/ywing_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "17:pl_crafts/c_ywg_HOB": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "18:pl_crafts/c_ywg_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "19:pl_crafts/vwing_HOB": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "20:pl_crafts/vwing_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "21:pl_crafts/c_vwg_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "22:pl_crafts/c_vwg_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "23:pl_crafts/falcon_HOB": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "24:pl_crafts/falcon_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "25:pl_crafts/c_fal_HOB": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "26:pl_crafts/c_fal_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "27:pl_crafts/c_tie_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "28:pl_crafts/c_tie_HMT": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "29:pl_crafts/t16_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "30:pl_crafts/t16_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "31:pl_crafts/c_t16_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "32:pl_crafts/c_t16_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "33:pl_crafts/koelsch_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "34:pl_crafts/koelsch_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "35:pl_crafts/c_kolsch_HOB": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "36:pl_crafts/c_kolsch_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "37:pl_crafts/rmobil_HOB": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "38:pl_crafts/rmobil_HMT": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096,
+   4096
+  ]
+ },
+ "39:pl_crafts/wmawng_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "40:pl_crafts/wmawng_HMT": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "41:pl_crafts/wmvwng_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "42:pl_crafts/wmvwng_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "43:pl_crafts/wmxwng_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "44:pl_crafts/wmxwng_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "45:pl_crafts/wmywng_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "46:pl_crafts/wmywng_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "47:pl_crafts/wmspdr_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "48:pl_crafts/wmspdr_HMT": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "49:pl_crafts/wmfalc_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "50:pl_crafts/wmfalc_HMT": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "51:pl_crafts/shadows_TM": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "52:pl_crafts/engine_TM": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "53:pl_crafts/engine2_TM": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "56:reb_stuff/r_transp_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "57:reb_stuff/r_transp_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "58:reb_stuff/r_combat_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "59:reb_stuff/r_combat_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "60:reb_stuff/r_train_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "61:reb_stuff/r_train_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "62:reb_stuff/r_tr_pil_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "63:reb_stuff/r_tr_pil_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "64:reb_stuff/r_pilot_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "65:reb_stuff/r_pilot_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "66:reb_stuff/r_pilot_anm": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "67:reb_stuff/r_pilot_anm_lo": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "68:reb_stuff/r_turret_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "69:reb_stuff/r_turret_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "70:reb_stuff/atpt_i_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "71:reb_stuff/atpt_i_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "72:reb_stuff/atpt_i_hi_HOB": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "73:reb_stuff/atpt_i_hi_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "74:reb_stuff/atpt_walk": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "75:reb_stuff/atpt_start": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "76:reb_stuff/atpt_stop": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "78:imp_stuff/gun_turret_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "79:imp_stuff/gun_turret_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "80:imp_stuff/gun_turretl_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "81:imp_stuff/gun_turretl_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "82:imp_stuff/mis_turret_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "83:imp_stuff/mis_turret_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "84:imp_stuff/mis_turretl_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "85:imp_stuff/mis_turretl_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "86:imp_stuff/atst_HOB": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "87:imp_stuff/atst_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "88:imp_stuff/atst_hi_HOB": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096,
+   4096
+  ]
+ },
+ "89:imp_stuff/atst_hi_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "90:imp_stuff/atst_walk": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "91:imp_stuff/atst_stop": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "92:imp_stuff/atst_start": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "93:imp_stuff/atat_HOB": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096,
+   4096
+  ]
+ },
+ "94:imp_stuff/atat_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "95:imp_stuff/atat_lo_HOB": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "96:imp_stuff/atat_lo_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "97:imp_stuff/atat_walk": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "98:imp_stuff/atat_die": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "99:imp_stuff/atat_start": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "100:imp_stuff/atat_stop": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "101:imp_stuff/shuttle_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "102:imp_stuff/shuttle_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "103:imp_stuff/hvyshut_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "104:imp_stuff/hvyshut_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "105:imp_stuff/bosshut_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "106:imp_stuff/bosshut_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "107:imp_stuff/raptor_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "108:imp_stuff/raptor_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "109:imp_stuff/tankdroid_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "110:imp_stuff/tankdroid_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "111:imp_stuff/megaturret_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "112:imp_stuff/megaturret_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "113:imp_stuff/g5turret_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "114:imp_stuff/g5turret_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "115:imp_stuff/dsturret_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "116:imp_stuff/dsturret_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "117:imp_stuff/tiefighter_HOB": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "118:imp_stuff/tiefighter_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "119:imp_stuff/tiebomber_HOB": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "120:imp_stuff/tiebomber_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "121:imp_stuff/tieinter_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "122:imp_stuff/tieinter_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "123:imp_stuff/tie_d_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "124:imp_stuff/tie_d_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "125:imp_stuff/tie_dl_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "126:imp_stuff/tie_dl_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "127:imp_stuff/cargo01_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "128:imp_stuff/cargo01_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "129:imp_stuff/train_HOB": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "130:imp_stuff/train_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "131:imp_stuff/trainhatch": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "132:imp_stuff/train_pil_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "133:imp_stuff/train_pil_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "134:imp_stuff/lplatform_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "135:imp_stuff/lplatform_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "136:imp_stuff/lplatformlo_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "137:imp_stuff/lplatformlo_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "138:imp_stuff/wrld_dvstr_HOB": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096,
+   4096
+  ]
+ },
+ "139:imp_stuff/wrld_dvstr_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "140:imp_stuff/wrld_dvfx_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "141:imp_stuff/wrld_dvfx_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "142:imp_stuff/wrld_vsanim": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "143:imp_stuff/trooper_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "144:imp_stuff/trooper_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "145:imp_stuff/bsoldier_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "146:imp_stuff/bsoldier_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "147:imp_stuff/trp_anm_run": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "148:imp_stuff/trp_anm_run_lo": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "149:imp_stuff/trp_anm_sht": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "150:imp_stuff/blk_anm_run": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "151:imp_stuff/blk_anm_run_lo": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "152:imp_stuff/assboat_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "153:imp_stuff/assboat_HMT": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "154:imp_stuff/wskimmer_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "155:imp_stuff/wskimmer_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "156:imp_stuff/tal_turret_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "157:imp_stuff/tal_turret_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "158:imp_stuff/prbdroid_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "159:imp_stuff/prbdroid_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "160:imp_stuff/pwrgen_HOB": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "161:imp_stuff/pwrgen_HMT": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "163:gnrc_stuff/destbuild_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "164:gnrc_stuff/destbuild_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "165:gnrc_stuff/sfx_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "166:gnrc_stuff/sfx_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "167:gnrc_stuff/radardish_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "168:gnrc_stuff/radardish_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "169:gnrc_stuff/shield_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "170:gnrc_stuff/shield_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "171:gnrc_stuff/shield_h_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "172:gnrc_stuff/shield_h_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "173:gnrc_stuff/jade_moon_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "174:gnrc_stuff/jade_moon_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "175:gnrc_stuff/1ade_moon_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "176:gnrc_stuff/1ade_moon_HMT": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   8192,
+   16383
+  ]
+ },
+ "177:gnrc_stuff/tat_sun_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "178:gnrc_stuff/tat_sun_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "179:gnrc_stuff/bark_moon_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "180:gnrc_stuff/bark_moon_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "181:gnrc_stuff/lamps_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "182:gnrc_stuff/lamps_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "183:gnrc_stuff/tow_cable_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "184:gnrc_stuff/tow_cable_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "185:gnrc_stuff/civilian_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "186:gnrc_stuff/civilian_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "187:gnrc_stuff/cloudcar_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "188:gnrc_stuff/cloudcar_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "189:gnrc_stuff/r_logo_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "190:gnrc_stuff/r_logo_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "191:gnrc_stuff/r_logo_ref_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "192:gnrc_stuff/r_logo_ref_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "193:gnrc_stuff/civ_anm_run": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "194:gnrc_stuff/civ_anm_run_lo": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "195:gnrc_stuff/tl_clouds": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "196:gnrc_stuff/wtrspray_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "197:gnrc_stuff/wtrspray_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "198:gnrc_stuff/wtrspray_ANM": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "199:gnrc_stuff/powerup_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "200:gnrc_stuff/powerup_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "201:weapons_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "202:weapons_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "205:weapon_info": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "206:medal_info": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "207:explo2_IMGS": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096,
+   4096,
+   4096
+  ]
+ },
+ "208:explo2hi_IMGS": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096,
+   4096,
+   4096
+  ]
+ },
+ "209:ionexp_IMGS": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "210:ionex2_IMGS": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "211:smkexp_IMGS": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "212:smkexp_PAL": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "213:part_spr": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "214:part_pal": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "215:lights_PAL": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "216:shield_PAL": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "218:sound/proj_SND": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "219:sound/pool_SND": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "220:sound/sdir_SND": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "221:sound/c1l1_spc01_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "222:sound/c1l1_spc02_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "223:sound/c1l1_prob1_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "224:sound/c1l1_prob2_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "225:sound/c1l1_theme_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "226:sound/c1l2_spc01_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "227:sound/c1l2_theme_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "228:sound/c1l3_spc01_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "229:sound/c1l3_theme_SNG": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "230:sound/c1l4_spc01_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "231:sound/c1l4_theme_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "232:sound/c1l5_spc01_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "233:sound/c1l5_act01_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "234:sound/c1l5_act02_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "235:sound/c1l5_theme_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "236:sound/c2l1_spc01_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "237:sound/c2l1_theme_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "238:sound/c2l2_spc01_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "239:sound/c2l2_theme_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "240:sound/c2l3_spc01_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "241:sound/c2l3_theme_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "242:sound/c2l5_spc01_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "243:sound/c2l5_theme_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "244:sound/c3l1_theme_SNG": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "245:sound/c3l2_theme_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "246:sound/c3l4_spc01_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "247:sound/c3l4_theme_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "248:sound/c3l5_spc01_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "249:sound/c3l5_theme_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "250:sound/c4l1_theme_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "251:sound/c5l1_start_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "252:sound/c5l1_1_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "253:sound/c5l1_2_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "254:sound/c5l1_3_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "255:sound/c5l2_spc01_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "256:sound/c5l2_theme_SNG": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "257:sound/c5l3_theme_SNG": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "258:sound/action01_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "259:sound/action01b_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "260:sound/action02_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "261:sound/action04_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "262:sound/action05_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "263:sound/action06_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "264:sound/action07_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "265:sound/silent01_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "266:sound/silent02_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "267:sound/addtl_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "268:sound/jingle01_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "269:sound/jingle02_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "270:sound/jingle03_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "271:sound/jingle04_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "272:sound/jingle05_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "273:sound/jingle06_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "274:sound/jingle07_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "275:sound/jingle08_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "276:sound/empty_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "277:sound/c1l1_cut1_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "278:sound/c1l2_cut1_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "279:sound/c1l3_cut1_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "280:sound/c1l4_cut1_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "281:sound/c1l5_cut1_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "282:sound/c2l1_cut1_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "283:sound/c2l2_cut1_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "284:sound/c2l3_cut1_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "285:sound/c2l5_cut1_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "286:sound/c2l6_cut1_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "287:sound/c3l1_cut1_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "288:sound/c3l2_cut1_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "289:sound/c3l3_cut1_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "290:sound/c3l4_cut1_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "291:sound/c3l5_cut1_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "292:sound/c4l1_cut1_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "293:sound/c5l1_cut1_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "294:sound/c5l2_cut1_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "295:sound/c5l3_cut1_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "296:sound/extr_cut1_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "297:sound/cut_jing1_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "298:sound/cut_jing2_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "299:sound/cut_seq1_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "300:sound/cut_seq2_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "301:sound/cut_seq3_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "302:sound/cut_seq4_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "303:sound/cut_seq5_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "304:sound/cut_seq6_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "305:sound/cut_seq7_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "306:sound/cut_seq8_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "307:sound/kasan1_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "308:sound/roguetheme_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "309:sound/roguetitle_SNG": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "310:sound/imperial_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "311:sound/title_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "312:sound/hangar1_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "313:sound/hangar2_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "314:sound/hangar3_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "315:sound/logo1_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "316:sound/credits_SNG": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "317:sound/outro_SNG": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "322:level/lv_0/hmp": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "323:level/lv_0/dat": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "324:level/lv_0/gvm": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "325:level/lv_0/opkg_HOB": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096,
+   4096
+  ]
+ },
+ "326:level/lv_0/opkg_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "329:level/lv_0/ref_TM": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "332:level/lv_1/hmp": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "333:level/lv_1/dat": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096,
+   4096
+  ]
+ },
+ "334:level/lv_1/gvm": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "335:level/lv_1/opkg_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "336:level/lv_1/opkg_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "339:level/lv_1/ref_TM": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "342:level/lv_2/hmp": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "343:level/lv_2/dat": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096,
+   8192,
+   4096
+  ]
+ },
+ "344:level/lv_2/gvm": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "345:level/lv_2/opkg_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "346:level/lv_2/opkg_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "349:level/lv_2/ref_TM": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "352:level/lv_3/hmp": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "353:level/lv_3/dat": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096,
+   4096,
+   4096
+  ]
+ },
+ "354:level/lv_3/gvm": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "355:level/lv_3/opkg_HOB": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "356:level/lv_3/opkg_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "359:level/lv_3/ref_TM": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "362:level/lv_4/hmp": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   12288,
+   16383,
+   16383
+  ]
+ },
+ "363:level/lv_4/dat": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096,
+   4096
+  ]
+ },
+ "364:level/lv_4/gvm": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "365:level/lv_4/opkg_HOB": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "366:level/lv_4/opkg_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "369:level/lv_4/ref_TM": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "372:level/lv_5/hmp": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "373:level/lv_5/dat": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096,
+   4096
+  ]
+ },
+ "374:level/lv_5/gvm": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "375:level/lv_5/opkg_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "376:level/lv_5/opkg_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "379:level/lv_5/ref_TM": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "382:level/lv_6/hmp": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "383:level/lv_6/dat": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096,
+   4096
+  ]
+ },
+ "384:level/lv_6/gvm": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "385:level/lv_6/opkg_HOB": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "386:level/lv_6/opkg_HMT": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096,
+   4096,
+   4096
+  ]
+ },
+ "389:level/lv_6/ref_TM": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "392:level/lv_7/hmp": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096,
+   16383,
+   16383,
+   16383
+  ]
+ },
+ "393:level/lv_7/dat": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096,
+   4096,
+   4096
+  ]
+ },
+ "394:level/lv_7/gvm": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "395:level/lv_7/opkg_HOB": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "396:level/lv_7/opkg_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "399:level/lv_7/ref_TM": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "402:level/lv_8/hmp": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "403:level/lv_8/dat": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "404:level/lv_8/gvm": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "405:level/lv_8/opkg_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "406:level/lv_8/opkg_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "409:level/lv_8/ref_TM": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "412:level/lv_9/hmp": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "413:level/lv_9/dat": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096,
+   4096,
+   4096
+  ]
+ },
+ "414:level/lv_9/gvm": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "415:level/lv_9/opkg_HOB": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "416:level/lv_9/opkg_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "419:level/lv_9/ref_TM": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "422:level/lv_a/hmp": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "423:level/lv_a/dat": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096,
+   4096,
+   4096,
+   4096
+  ]
+ },
+ "424:level/lv_a/gvm": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "425:level/lv_a/opkg_HOB": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096,
+   4096,
+   4096
+  ]
+ },
+ "426:level/lv_a/opkg_HMT": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096,
+   16383,
+   16383,
+   4096,
+   16383
+  ]
+ },
+ "429:level/lv_a/ref_TM": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "432:level/lv_b/hmp": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "433:level/lv_b/dat": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096,
+   4096
+  ]
+ },
+ "434:level/lv_b/gvm": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "435:level/lv_b/opkg_HOB": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "436:level/lv_b/opkg_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "439:level/lv_b/ref_TM": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "442:level/lv_c/hmp": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "443:level/lv_c/dat": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096,
+   4096,
+   4096
+  ]
+ },
+ "444:level/lv_c/gvm": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "445:level/lv_c/opkg_HOB": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "446:level/lv_c/opkg_HMT": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "449:level/lv_c/ref_TM": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "452:level/lv_d/hmp": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "453:level/lv_d/dat": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096,
+   4096
+  ]
+ },
+ "454:level/lv_d/gvm": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "455:level/lv_d/opkg_HOB": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "456:level/lv_d/opkg_HMT": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096,
+   4096,
+   4096
+  ]
+ },
+ "459:level/lv_d/ref_TM": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "462:level/lv_e/hmp": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "463:level/lv_e/dat": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "464:level/lv_e/gvm": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "465:level/lv_e/opkg_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "466:level/lv_e/opkg_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "469:level/lv_e/ref_TM": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "472:level/lv_f/hmp": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096,
+   16383,
+   16383,
+   16383
+  ]
+ },
+ "473:level/lv_f/dat": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096,
+   4096
+  ]
+ },
+ "474:level/lv_f/gvm": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "475:level/lv_f/opkg_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "476:level/lv_f/opkg_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "479:level/lv_f/ref_TM": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "482:level/lv_g/hmp": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "483:level/lv_g/dat": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "484:level/lv_g/gvm": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "485:level/lv_g/opkg_HOB": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "486:level/lv_g/opkg_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "489:level/lv_g/ref_TM": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "492:level/lv_h/hmp": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "493:level/lv_h/dat": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096,
+   4096,
+   4096
+  ]
+ },
+ "494:level/lv_h/gvm": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "495:level/lv_h/opkg_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "496:level/lv_h/opkg_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "499:level/lv_h/ref_TM": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "502:level/lv_i/hmp": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "503:level/lv_i/dat": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "504:level/lv_i/gvm": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "505:level/lv_i/opkg_HOB": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "506:level/lv_i/opkg_HMT": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096,
+   4096
+  ]
+ },
+ "509:level/lv_i/ref_TM": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "512:level/lv_j/hmp": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "513:level/lv_j/dat": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "514:level/lv_j/gvm": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "519:level/lv_j/ref_TM": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "522:level/lv_k/hmp": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "523:level/lv_k/dat": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "524:level/lv_k/gvm": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "525:level/lv_k/opkg_HOB": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "526:level/lv_k/opkg_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "529:level/lv_k/ref_TM": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "531:level/sky_0_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "532:level/sky_0_HMT": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "533:level/sky_1_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "534:level/sky_1_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "535:level/sky_2_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "536:level/sky_2_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "537:level/sky_3_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "538:level/sky_3_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "539:level/sky_4_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "540:level/sky_4_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "541:level/sky_5_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "542:level/sky_5_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "543:level/sky_6_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "544:level/sky_6_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "545:level/sky_7_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "546:level/sky_7_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "547:level/sky_8_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "548:level/sky_8_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "549:level/sky_a_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "550:level/sky_a_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "551:level/sky_b_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "552:level/sky_b_HMT": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096,
+   16383
+  ]
+ },
+ "553:level/sky_c_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "554:level/sky_c_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "555:level/sky_d_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "556:level/sky_d_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "557:level/sky_e_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "558:level/sky_e_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "559:level/sky_f_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "560:level/sky_f_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "561:level/sky_i_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "562:level/sky_i_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "566:frontend/hangar/dat": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "567:frontend/hangar/hangar_HOB": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096,
+   4096
+  ]
+ },
+ "568:frontend/hangar/hangar_HMT": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096,
+   16383,
+   16383,
+   12288
+  ]
+ },
+ "570:frontend/bridge/dat": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "571:frontend/bridge/bridge_HOB": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096,
+   4096,
+   4096
+  ]
+ },
+ "572:frontend/bridge/bridge_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "574:frontend/starwars/dat": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "575:frontend/starwars/starwars_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "576:frontend/starwars/starwars_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "578:frontend/controller/controller_HOB": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "579:frontend/controller/controller_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "581:frontend/medal/medal_HOB": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "582:frontend/medal/medal_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "584:frontend/helmet/helmet_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "585:frontend/helmet/helmet_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "587:frontend/factor/factor_HOB": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "588:frontend/factor/factor_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "590:frontend/cut_ywng/cut_ywng_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "591:frontend/cut_ywng/cut_ywng_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "593:frontend/end_medal/end_medal_HOB": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "594:frontend/end_medal/end_medal_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "596:frontend/mempak/mempak_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "597:frontend/mempak/mempak_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "598:frontend/ref_TM": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "599:frontend/gold_TM": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "601:frontend/e_bacta/e_bacta_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "602:frontend/e_bacta/e_bacta_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "604:frontend/e_barkesh/e_barkesh_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "605:frontend/e_barkesh/e_barkesh_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "607:frontend/e_calamari/e_calamari_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "608:frontend/e_calamari/e_calamari_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "610:frontend/e_chandrila/e_chandrila_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "611:frontend/e_chandrila/e_chandrila_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "613:frontend/e_chorax/e_chorax_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "614:frontend/e_chorax/e_chorax_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "616:frontend/e_con/e_con_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "617:frontend/e_con/e_con_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "619:frontend/e_corellia/e_corellia_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "620:frontend/e_corellia/e_corellia_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "622:frontend/e_dread/e_dread_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "623:frontend/e_dread/e_dread_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "625:frontend/e_jade/e_jade_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "626:frontend/e_jade/e_jade_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "628:frontend/e_kasan/e_kasan_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "629:frontend/e_kasan/e_kasan_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "631:frontend/e_kessel/e_kessel_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "632:frontend/e_kessel/e_kessel_HMT": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "634:frontend/e_kile/e_kile_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "635:frontend/e_kile/e_kile_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "637:frontend/e_research/e_research_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "638:frontend/e_research/e_research_HMT": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "640:frontend/e_taloraan/e_taloraan_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "641:frontend/e_taloraan/e_taloraan_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "643:frontend/e_tatooine/e_tatooine_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "644:frontend/e_tatooine/e_tatooine_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "646:frontend/e_volcano/e_volcano_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "647:frontend/e_volcano/e_volcano_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "650:cuts/id0_intro": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096,
+   16383
+  ]
+ },
+ "651:cuts/id0_extro": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "652:cuts/id1_intro": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "653:cuts/id1_extro": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "654:cuts/id2_intro": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "655:cuts/id2_extro": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "656:cuts/id3_intro": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "657:cuts/id3_extro": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "658:cuts/id4_intro": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "659:cuts/id4_extro": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "660:cuts/id5_intro": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "661:cuts/id5_extro": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "662:cuts/id6_intro": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096,
+   16383
+  ]
+ },
+ "663:cuts/id6_extro": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "664:cuts/id7_intro": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "665:cuts/id7_extro": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "666:cuts/id8_intro": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096,
+   16383,
+   16383
+  ]
+ },
+ "667:cuts/id8_extro": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "668:cuts/id9_intro": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "669:cuts/id9_extro": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "670:cuts/id10_intro": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "671:cuts/id10_extro": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "672:cuts/id11_intro": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "673:cuts/id11_extro": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "674:cuts/id12_intro": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "675:cuts/id12_extro": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096,
+   16383
+  ]
+ },
+ "676:cuts/id13_intro": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "677:cuts/id13_extro": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "678:cuts/id14_intro": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "679:cuts/id14_extro": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "680:cuts/id15_intro": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096,
+   16383,
+   4096
+  ]
+ },
+ "681:cuts/id15_extro": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "682:cuts/id3_special": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096,
+   16383,
+   16383
+  ]
+ },
+ "683:cuts/id19_special": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096,
+   16383,
+   16383
+  ]
+ },
+ "685:fonts/italic35": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "686:fonts/normal10": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "687:fonts/normal11": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "688:fonts/credits": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "689:fonts/subtitle8": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "690:fonts/subtitle12": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "691:fonts/subtitle20": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "692:fonts/hatten13": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "693:fonts/starwars50": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "694:fonts/yellow_bnt": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "695:fonts/m_bronze": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "696:fonts/m_silver": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "697:fonts/m_gold": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "698:fonts/r": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "699:fonts/tm": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "705:backdrop/nin": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "706:backdrop/f5": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "707:backdrop/factor": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096,
+   4096,
+   4096
+  ]
+ },
+ "708:backdrop/big_cor": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "709:backdrop/logo": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "710:backdrop/medal_sh": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096,
+   4096
+  ]
+ },
+ "711:backdrop/rebel_sh": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096,
+   8192
+  ]
+ },
+ "712:backdrop/hilite": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "713:backdrop/ty_over": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "714:backdrop/ty_failed": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "715:backdrop/ty_failed_d": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "716:backdrop/ty_failed_f": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "717:backdrop/ty_complete": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "718:backdrop/ty_complete_d": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "719:backdrop/ty_complete_f": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "720:backdrop/the_head0": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "721:backdrop/the_head1": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "722:backdrop/the_head2": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "723:backdrop/the_head3": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "724:backdrop/the_head4": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "725:backdrop/the_head5": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "726:backdrop/the_head6": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "727:backdrop/the_head7": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "728:backdrop/the_head8": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "729:backdrop/the_head9": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "730:backdrop/the_head10": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "731:backdrop/the_head11": {
+  "mode": "deflate_recompute_zblock",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default",
+  "blocks": [
+   4096
+  ]
+ },
+ "732:backdrop/the_head12": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "792:blueprints/awing": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "793:blueprints/speeder": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "794:blueprints/vwing": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "795:blueprints/xwing": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "796:blueprints/ywing": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "797:blueprints/falcon": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "798:blueprints/t16": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "799:blueprints/interceptor": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "802:ov/radar": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "803:ov/1adar": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "804:ov/ov_awing": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "805:ov/1v_awing": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "806:ov/ov_spdr": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "807:ov/1v_spdr": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "808:ov/ov_vwing": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "809:ov/1v_vwing": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "810:ov/ov_xwing": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "811:ov/1v_xwing": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "812:ov/ov_ywing": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "813:ov/1v_ywing": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "814:ov/ov_falcon": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "815:ov/1v_falcon": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "816:ov/ov_t16": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "817:ov/1v_t16": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "818:ov/ov_intercept": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "819:ov/1v_intercept": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "820:ov/ov_koelsch": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "821:ov/1v_koelsch": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "822:ov/ov_2_missl": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "823:ov/1v_2_missl": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "824:ov/ov_2_bomb": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "825:ov/1v_2_bomb": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "826:ov/ov_2_clust": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "827:ov/1v_2_clust": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "828:ov/ov_2_torp": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "829:ov/1v_2_torp": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "830:ov/ov_2_lv1": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "831:ov/1v_2_lv1": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "832:ov/ov_2_lv2": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "833:ov/1v_2_lv2": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "834:ov/ov_2_lv3": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "835:ov/1v_2_lv3": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "836:ov/ov_font": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "837:ov/1v_font": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "838:ov/ov_rdir": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "839:ov/ov_player_id": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "840:ov/ov_bomb": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "841:ov/ov_lockc": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "842:ov/ov_lockl": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "843:ov/ov_lockr": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "844:ov/ov_lockt": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "845:ov/ov_lockb": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "846:ov/ov_target": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "847:ov/ov_track": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "848:ov/ov_mtarget": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "849:ov/ov_mtrack": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "850:ov/ov_wb": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "851:ov/ov_wp": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "853:demo/c1_l1_DEM": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "854:demo/c2_l1_DEM": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "855:demo/c2_l3_DEM": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "856:demo/c3_l1_DEM": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "857:demo/c3_l2_DEM": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "858:demo/c5_l2_DEM": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "863:dbg/dbg_HOB": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ },
+ "864:dbg/dbg_HMT": {
+  "mode": "deflate_recompute",
+  "level": 9,
+  "memLevel": 8,
+  "strategy": "default"
+ }
+}
