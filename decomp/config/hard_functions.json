@@ -71,16 +71,6 @@
       "notes": "Tally_BuildText; second half 0x4f8..0xaa8 0B diff; ours CSEs `level == 0x10` across 0x34c/0x384/0x3bc and reuses `%hi(D_801216e0)` at 0x250."
     },
     {
-      "vaddr": "0x800c45c8",
-      "name": "ovl0_func_800c45c8",
-      "size": 64,
-      "section": ".ovl0.text",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 2,
-      "wip": "decomp/build/sub_hard_t1_ovl0/still_hard/ovl0_func_800c45c8.c",
-      "notes": "HARD T1 improved dw=15->2, op_dw=0, 64/64B (only $f2 vs $f4 at 0x0 mtc1 / 0x24 swc1; full notes in sub_hard_t1_ovl0/still_hard/ovl0_func_800c45c8.txt)"
-    },
-    {
       "vaddr": "0x8000c260",
       "name": "func_8000c260",
       "size": 556,
@@ -221,16 +211,6 @@
       "notes": "size=3588 vs 3596 (-8B), dw=538; dither 0x728 mult & RGB24 s3 spill"
     },
     {
-      "vaddr": "0x800ab350",
-      "name": "ovl1_func_800ab350",
-      "size": 14712,
-      "section": ".ovl1.text",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": null,
-      "wip": null,
-      "notes": "Mega-function Frontend/Title main state machine: 14712B, 310 jal, 5 jr_jtbl"
-    },
-    {
       "vaddr": "0x80011394",
       "name": "hal_RenderView",
       "size": 2596,
@@ -259,16 +239,6 @@
       "best_dw": 23,
       "wip": "decomp/build/sub_main2_top9/hard/func_80078de0.c",
       "notes": "size=2136 (exact), dw=23; 0x0000..0x016c & 0x01b8..0x0854 exact; diff in loop2 0x14c..0x1b4"
-    },
-    {
-      "vaddr": "0x800decc0",
-      "name": "SongMgr_StartNext",
-      "size": 2480,
-      "section": ".ovl0.text",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 11,
-      "wip": "decomp/build/sub_hard_t1_ovl0/still_hard/ovl0_func_800decc0.c",
-      "notes": "HARD T1 improved dw=13->11 (608/620 exact; only BB 77 0x650..0x694 &ovl0_D_800fdd30 local-alloc $v0 vs $a1; full notes in sub_hard_t1_ovl0/still_hard/ovl0_func_800decc0.txt)"
     },
     {
       "vaddr": "0x8003b144",
@@ -319,16 +289,6 @@
       "best_dw": 94,
       "wip": "decomp/build/sub_main2_lo/hard/func_800475c0.c",
       "notes": "0x800475c0 (2492 B): size=2520 ro=16 aligned_op_dw=94; exact logic/rodata, 9-sreg loop GIV selection on D_8012898c-4 vs D_80128988 and D_800fe60c tail-merge"
-    },
-    {
-      "vaddr": "0x800482dc",
-      "name": "func_800482dc",
-      "size": 612,
-      "section": ".main.text2",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 13,
-      "wip": "decomp/build/sub_hard_t2_m2s/still_hard/func_800482dc.c",
-      "notes": "HARD T2 improved dw=30->13 (all regs exact, 0x0000..0x0044 & 0x007c..0x0260 bit-exact; only 0x0048..0x0078 sched1 priority between sh and move a0,s3; full notes in sub_hard_t2_m2s/still_hard/func_800482dc.txt)"
     },
     {
       "vaddr": "0x800523b4",
