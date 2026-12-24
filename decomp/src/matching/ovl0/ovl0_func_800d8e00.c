@@ -1,0 +1,170 @@
+/* @rodata_f32 0x42652ee1=ovl0_D_80099718,ovl0_D_80099724 0x3a83126f=ovl0_D_8009971c,ovl0_D_80099728 0x41f00000=ovl0_D_80099720,ovl0_D_8009972c */
+typedef unsigned char u8;
+typedef signed char s8;
+typedef unsigned short u16;
+typedef short s16;
+typedef unsigned int u32;
+typedef int s32;
+typedef unsigned long long u64;
+typedef long long s64;
+typedef float f32;
+typedef double f64;
+#ifndef NULL
+#define NULL ((void *)0)
+#endif
+
+typedef struct {
+    f32 x;
+    f32 y;
+    f32 z;
+} Vec3_800d8e00;
+
+typedef struct {
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 w;
+} Quat_800d8e00;
+
+typedef struct {
+    f32 m[12];
+} Mat34_800d8e00;
+
+typedef struct {
+    u8 pad0[0x38];
+    s32 ai;
+    u8 pad3C[0xC];
+    f32 yaw;
+    f32 pitch;
+    u8 pad50[0xC];
+    f32 turnRate;
+} Obj_800d8e00;
+
+extern void func_80013e38(Mat34_800d8e00 *, Vec3_800d8e00 *, Vec3_800d8e00 *);
+extern void func_80013f98(Vec3_800d8e00 *, Vec3_800d8e00 *, Vec3_800d8e00 *);
+extern void func_8001700c(Mat34_800d8e00 *, Mat34_800d8e00 *);
+extern void func_8001721c(Quat_800d8e00 *, Vec3_800d8e00 *, Vec3_800d8e00 *);
+extern f32 func_80017de4(f32);
+extern s32 func_80017f78(Mat34_800d8e00 *, f32);
+extern s32 func_80018128(Mat34_800d8e00 *, f32);
+extern void func_800181b4(Mat34_800d8e00 *, f32);
+extern void func_800184c0(Quat_800d8e00 *, Vec3_800d8e00 *, f32);
+extern f32 func_800188a4(Vec3_800d8e00 *);
+extern f32 func_800188d0(Vec3_800d8e00 *);
+extern f32 func_80018918(Vec3_800d8e00 *, Vec3_800d8e00 *);
+extern f32 func_80018960(Vec3_800d8e00 *, Vec3_800d8e00 *);
+extern void func_800513b0(Mat34_800d8e00 *, Obj_800d8e00 *, f32);
+extern u8 ovl0_func_800e217c(s32);
+extern u8 ovl0_func_800e2468(s32);
+extern Vec3_800d8e00 *ovl0_func_800e4474(s32, Mat34_800d8e00 *);
+extern Vec3_800d8e00 ovl0_D_800fcca0;
+
+void ovl0_func_800d8e00(Obj_800d8e00 *arg0, f32 arg1) {
+    if (ovl0_func_800e217c(arg0->ai) == 1 && ovl0_func_800e2468(arg0->ai) == 1) {
+        Mat34_800d8e00 m0;
+        Mat34_800d8e00 m1;
+        Vec3_800d8e00 target;
+        Vec3_800d8e00 cur;
+        Mat34_800d8e00 tgtFrame;
+        Vec3_800d8e00 *tgtPos;
+        f32 angle;
+
+        tgtPos = ovl0_func_800e4474(arg0->ai, &tgtFrame);
+        func_800513b0(&m0, arg0, 1.0f);
+        func_8001700c(&m1, &m0);
+        func_80013e38(&m1, tgtPos, &cur);
+        func_80018918(&target, &cur);
+        func_80018128(&m0, arg0->pitch);
+        func_80017f78(&m0, arg0->yaw);
+        func_80013e38(&m0, &ovl0_D_800fcca0, &cur);
+        angle = func_80017de4(func_80018960(&cur, &target)) * 57.29578f;
+        if (angle > 0.001f) {
+            struct { Vec3_800d8e00 s; f32 pad; } v_w;
+            Quat_800d8e00 q;
+            Vec3_800d8e00 cross;
+            struct { Vec3_800d8e00 s; f32 pad; } a_w;
+            struct { Vec3_800d8e00 s; f32 pad; } b_w;
+            f32 maxStep = arg0->turnRate * (arg1 * 30.0f);
+            f32 yaw;
+            f32 pitch;
+
+            if (angle > maxStep) {
+                angle = maxStep;
+            }
+            func_80013f98(&v_w.s, &cur, &target);
+            func_800188d0(&v_w.s);
+            func_800184c0(&q, &v_w.s, angle);
+            func_8001721c(&q, &cur, &target);
+            v_w.s.x = target.x;
+            v_w.s.y = 0.0f;
+            v_w.s.z = target.z;
+            yaw = func_80017de4(func_80018960(&ovl0_D_800fcca0, &v_w.s) / (func_800188a4(&ovl0_D_800fcca0) * func_800188a4(&v_w.s))) * 57.29578f;
+            a_w.s = ovl0_D_800fcca0;
+            a_w.s.y = 0.0f;
+            b_w.s = v_w.s;
+            b_w.s.y = 0.0f;
+            func_80013f98(&cross, &a_w.s, &b_w.s);
+            if (!(cross.y >= 0.0f)) {
+                yaw = -yaw;
+            }
+            func_800181b4(&m0, -yaw);
+            func_80013e38(&m0, &target, &v_w.s);
+            v_w.s.x = 0.0f;
+            arg0->yaw = yaw;
+            pitch = func_80017de4(func_80018960(&ovl0_D_800fcca0, &v_w.s) / (func_800188a4(&ovl0_D_800fcca0) * func_800188a4(&v_w.s))) * 57.29578f;
+            if (!(v_w.s.y <= 0.0f)) {
+                pitch = -pitch;
+            }
+            arg0->pitch = pitch;
+        }
+    } else {
+        Mat34_800d8e00 m0;
+        Vec3_800d8e00 target;
+        Vec3_800d8e00 cur;
+        f32 angle;
+
+        func_80018128(&m0, arg0->pitch);
+        func_80017f78(&m0, arg0->yaw);
+        func_80013e38(&m0, &ovl0_D_800fcca0, &cur);
+        angle = func_80017de4(func_80018960(&ovl0_D_800fcca0, &cur)) * 57.29578f;
+        if (angle > 0.001f) {
+            Vec3_800d8e00 v;
+            Quat_800d8e00 q;
+            Vec3_800d8e00 cross;
+            Vec3_800d8e00 a;
+            Vec3_800d8e00 b;
+            f32 maxStep = arg0->turnRate * (arg1 * 30.0f);
+            f32 yaw;
+            f32 pitch;
+
+            if (angle > maxStep) {
+                angle = maxStep;
+            }
+            func_80013f98(&v, &cur, &ovl0_D_800fcca0);
+            func_800188d0(&v);
+            func_800184c0(&q, &v, angle);
+            func_8001721c(&q, &cur, &target);
+            v.x = target.x;
+            v.y = 0.0f;
+            v.z = target.z;
+            yaw = func_80017de4(func_80018960(&ovl0_D_800fcca0, &v) / (func_800188a4(&ovl0_D_800fcca0) * func_800188a4(&v))) * 57.29578f;
+            a = ovl0_D_800fcca0;
+            a.y = 0.0f;
+            b = v;
+            b.y = 0.0f;
+            func_80013f98(&cross, &a, &b);
+            if (!(cross.y >= 0.0f)) {
+                yaw = -yaw;
+            }
+            func_800181b4(&m0, -yaw);
+            func_80013e38(&m0, &target, &v);
+            v.x = 0.0f;
+            arg0->yaw = yaw;
+            pitch = func_80017de4(func_80018960(&ovl0_D_800fcca0, &v) / (func_800188a4(&ovl0_D_800fcca0) * func_800188a4(&v))) * 57.29578f;
+            if (!(v.y <= 0.0f)) {
+                pitch = -pitch;
+            }
+            arg0->pitch = pitch;
+        }
+    }
+}
