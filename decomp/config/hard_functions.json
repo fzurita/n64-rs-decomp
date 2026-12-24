@@ -139,6 +139,146 @@
       "best_dw": 12,
       "wip": "decomp/build/sub_main1/hard/func_8001ca04.c",
       "notes": "dw=12, sdiff=4; D_8010c034 reload / else-branch return 1 merging."
+    },
+    {
+      "vaddr": "0x8009f2ec",
+      "name": "ovl1_func_8009f2ec",
+      "size": 392,
+      "section": ".ovl1.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 17,
+      "wip": "decomp/build/sub_ovl1/hard/ovl1_func_8009f2ec.c",
+      "notes": "register/scheduling diffs in matrix/camera setup loop."
+    },
+    {
+      "vaddr": "0x800a5428",
+      "name": "ovl1_func_800a5428",
+      "size": 184,
+      "section": ".ovl1.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 8,
+      "wip": "decomp/build/sub_ovl1/hard/ovl1_func_800a5428.c",
+      "notes": "micro-permuter holdout; minor regalloc/scheduling diff."
+    },
+    {
+      "vaddr": "0x800a5920",
+      "name": "ovl1_func_800a5920",
+      "size": 720,
+      "section": ".ovl1.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 87,
+      "wip": "decomp/build/sub_ovl1/hard/ovl1_func_800a5920.c",
+      "notes": "0x000..0x100 & 0x268..0x2cc exact; retail hoists `li s1, 11` before loop at 0x114 instead of inside default at 0x258."
+    },
+    {
+      "vaddr": "0x800a8b80",
+      "name": "ovl1_func_800a8b80",
+      "size": 2632,
+      "section": ".ovl1.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": null,
+      "wip": "decomp/build/sub_ovl1/hard/ovl1_func_800a8b80.c",
+      "notes": "Scroller_Run; 74/74 jals match; retail spills `chapter` (arg1) to 0xAF(sp) and keeps `&node` in s7, whereas ours keeps `chapter` in s8 and spills `&node` (+20B)."
+    },
+    {
+      "vaddr": "0x800ab170",
+      "name": "ovl1_func_800ab170",
+      "size": 176,
+      "section": ".ovl1.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 9,
+      "wip": "decomp/build/sub_ovl1/hard/ovl1_func_800ab170.c",
+      "notes": "micro-permuter holdout; minor scheduling/regalloc diff."
+    },
+    {
+      "vaddr": "0x800ab220",
+      "name": "ovl1_func_800ab220",
+      "size": 196,
+      "section": ".ovl1.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 18,
+      "wip": "decomp/build/sub_ovl1/hard/ovl1_func_800ab220.c",
+      "notes": "a2/a3 swap + 0068 `andi a3, a3, 0xff` delay slot."
+    },
+    {
+      "vaddr": "0x800b01e8",
+      "name": "ovl1_func_800b01e8",
+      "size": 340,
+      "section": ".ovl1.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 16,
+      "wip": "decomp/build/sub_ovl1/hard/ovl1_func_800b01e8.c",
+      "notes": "minor regalloc/scheduling diff."
+    },
+    {
+      "vaddr": "0x800b033c",
+      "name": "ovl1_func_800b033c",
+      "size": 620,
+      "section": ".ovl1.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 6,
+      "wip": "decomp/build/sub_ovl1/hard/ovl1_func_800b033c.c",
+      "notes": "`addiu s1, s1, 1` scheduled 2 insns early before `sw zero, 4(v0); sw v0, 0(s2)` in both loops; hill-climb + permuter holdout."
+    },
+    {
+      "vaddr": "0x800b3f5c",
+      "name": "ovl1_func_800b3f5c",
+      "size": 920,
+      "section": ".ovl1.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": null,
+      "wip": "decomp/build/sub_ovl1/hard/ovl1_func_800b3f5c.c",
+      "notes": "ControlDiagram_SetLabels; GCC hoists `&ovl1_D_800bde00` into s8 instead of `&ovl1_D_800bde24`."
+    },
+    {
+      "vaddr": "0x800b49e0",
+      "name": "ovl1_func_800b49e0",
+      "size": 1792,
+      "section": ".ovl1.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 4,
+      "wip": "decomp/build/sub_ovl1/hard/ovl1_func_800b49e0.c",
+      "notes": "TitleText_Update; 444/448 insns exact; only 0x528..0x534 `sw zero, 80(s2)` scheduled after `addiu/andi/sltiu` for `menuId == 0xD || 0xE`; hill-climb + permuter holdout."
+    },
+    {
+      "vaddr": "0x800b6e28",
+      "name": "ovl1_func_800b6e28",
+      "size": 904,
+      "section": ".ovl1.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 12,
+      "wip": "decomp/build/sub_ovl1/hard/ovl1_func_800b6e28.c",
+      "notes": "same `sw; sw; addiu` loop-tail scheduling + s3/s4/s5 rotation as 0x800b033c."
+    },
+    {
+      "vaddr": "0x800b75ec",
+      "name": "ovl1_func_800b75ec",
+      "size": 2732,
+      "section": ".ovl1.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": null,
+      "wip": "decomp/build/sub_ovl1/hard/ovl1_func_800b75ec.c",
+      "notes": "Tally_BuildText; second half 0x4f8..0xaa8 0B diff; ours CSEs `level == 0x10` across 0x34c/0x384/0x3bc and reuses `%hi(D_801216e0)` at 0x250."
+    },
+    {
+      "vaddr": "0x800b966c",
+      "name": "ovl1_func_800b966c",
+      "size": 1280,
+      "section": ".ovl1.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 13,
+      "wip": "decomp/build/sub_ovl1/hard/ovl1_func_800b966c.c",
+      "notes": "only s1/s2 swap (`state` vs `inst`) + 0x428/0x42c `lw`/`addiu` swap; hill-climb + permuter holdout."
+    },
+    {
+      "vaddr": "0x800bb740",
+      "name": "ovl1_func_800bb740",
+      "size": 136,
+      "section": ".ovl1.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 2,
+      "wip": "decomp/build/sub_ovl1/hard/ovl1_func_800bb740.c",
+      "notes": "2-insn reg/scheduling swap; micro-permuter holdout."
     }
   ]
 }
