@@ -143,6 +143,7 @@ PROFILES = {
     "sn64_o0":          dict(kind="gcc", cc="sn64",   cc_flags=["-O0", "-fno-exceptions", "-mips2"]),
     "gcc281_o2":        dict(kind="gcc", cc="gcc281", cc_flags=["-O2", "-mips2", "-msplit-addresses"], cop1_nop=True),
     "gcc281_o2_asn64":  dict(kind="gcc", cc="gcc281", cc_flags=["-O2", "-mips2", "-msplit-addresses"], asn64=True, cop1_nop=True, gas_flags=["-O0"], li_fp_to_rodata=True),
+    "gcc281_o2_nofix4300_asn64": dict(kind="gcc", cc="gcc281", cc_flags=["-O2", "-mips2", "-msplit-addresses", "-mno-fix4300"], asn64=True, cop1_nop=True, gas_flags=["-O0"], li_fp_to_rodata=True),
     "gcc281_o2_uchar_asn64": dict(kind="gcc", cc="gcc281", cc_flags=["-O2", "-mips2", "-msplit-addresses", "-funsigned-char"], asn64=True, cop1_nop=True, gas_flags=["-O0"], li_fp_to_rodata=True),
     "gcc281_o3_asn64":  dict(kind="gcc", cc="gcc281", cc_flags=["-O3", "-mips2", "-msplit-addresses"], asn64=True, cop1_nop=True, gas_flags=["-O0"], li_fp_to_rodata=True),
     "gcc281_o2_4300_asn64": dict(kind="gcc", cc="gcc281", cc_flags=["-O2", "-mips2", "-mcpu=4300", "-msplit-addresses"], asn64=True, cop1_nop=True, gas_flags=["-O0"], li_fp_to_rodata=True),
@@ -160,6 +161,7 @@ PROFILES = {
     "kmc_o2_schar_asn64": dict(kind="gcc", cc="kmc",  cc_flags=["-O2", "-mips2"], asn64=True, gas_flags=["-O0"]),
     "kmc_o2_asn64":     dict(kind="gcc", cc="kmc",    cc_flags=["-O2", "-mips2", "-funsigned-char"], asn64=True, gas_flags=["-O0"]),
     "kmc_o3_asn64":     dict(kind="gcc", cc="kmc",    cc_flags=["-O3", "-mips2", "-funsigned-char"], asn64=True, gas_flags=["-O0"]),
+    "kmc_o2_r4k_g32_asn64": dict(kind="gcc", cc="kmc", cc_flags=["-O2", "-mips2", "-mcpu=r4000", "-funsigned-char", "-G", "32"], asn64=True, gas_flags=["-O0"], li_fp_to_rodata=True),
     "egcs_o2":             dict(kind="gcc", cc="egcs",   cc_flags=["-O2", "-mips2", "-msplit-addresses", "-mno-abicalls"]),
     "egcs_o2_fstrict":     dict(kind="gcc", cc="egcs",   cc_flags=["-O2", "-mips2", "-msplit-addresses", "-mno-abicalls", "-fstrict-aliasing"]),
     "egcs_o2_cop1":        dict(kind="gcc", cc="egcs",   cc_flags=["-O2", "-mips2", "-msplit-addresses", "-mno-abicalls", "-fno-pic"], cop1_nop=True),
@@ -301,6 +303,7 @@ PROFILES = {
 ACTIVE_PROFILES = {
     # GCC 2.8.1 (Factor 5 Rogue Squadron game/engine/MusyX/libgultra)
     "gcc281_o2_asn64",
+    "gcc281_o2_nofix4300_asn64",
     "gcc281_o2_uchar_asn64",
     "gcc281_o3_asn64",
     "gcc281_o2_4300_asn64",
@@ -318,6 +321,7 @@ ACTIVE_PROFILES = {
     "kmc_o2_asn64",
     "kmc_o2_schar_asn64",
     "kmc_o3_asn64",
+    "kmc_o2_r4k_g32_asn64",
 }
 DISABLED_PROFILES = set(PROFILES.keys()) - ACTIVE_PROFILES
 for _dpn in DISABLED_PROFILES:
@@ -598,6 +602,39 @@ def apply_asn64_rules(asm_text: str) -> str:
                 out.append("\tnop")
                 out.append("\tbreak\t7,0")
                 out.append(f"{lbl}:")
+                out.append(f"\t{mf_op}\t{rd_op}")
+                mfhilo_delay = 2
+                mfhilo_loc = len(out)
+            elif (
+                ident in ("div", "rem")
+                and len(ops) == 3
+                and ops[0] not in ("$0", "$zero")
+                and ops[2].startswith("$")
+            ):
+                # Authentic KMC/asn64 expansion for 3-operand signed div/rem:
+                # emits `div $0, rs, rt; bnez rt, 1f; nop; break 7; 1: li $1,-1; bne rt,$1,2f;
+                # lui $1,0x8000; bne rs,$1,2f; nop; break 6; 2: mfhi/mflo rd`
+                asn64_div_seq += 1
+                lbl1 = f".L_asn64_div_{asn64_div_seq}"
+                lbl2 = f".L_asn64_div2_{asn64_div_seq}"
+                rd_op, rs_op, rt_op = ops[0], ops[1], ops[2]
+                mf_op = "mfhi" if ident == "rem" else "mflo"
+                out.append(f"\tdiv\t$0,{rs_op},{rt_op}")
+                out.append(f"\tbnez\t{rt_op},{lbl1}")
+                out.append("\tnop")
+                out.append("\tbreak\t7,0")
+                out.append(f"{lbl1}:")
+                if not in_noat:
+                    out.append("\t.set\tnoat")
+                out.append("\tli\t$1,-1")
+                out.append(f"\tbne\t{rt_op},$1,{lbl2}")
+                out.append("\tlui\t$1,0x8000")
+                out.append(f"\tbne\t{rs_op},$1,{lbl2}")
+                out.append("\tnop")
+                if not in_noat:
+                    out.append("\t.set\tat")
+                out.append("\tbreak\t6,0")
+                out.append(f"{lbl2}:")
                 out.append(f"\t{mf_op}\t{rd_op}")
                 mfhilo_delay = 2
                 mfhilo_loc = len(out)
