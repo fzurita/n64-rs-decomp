@@ -899,6 +899,176 @@
       "best_dw": null,
       "wip": "decomp/build/sub_ovl0_lo/hard/ovl0_func_800c3098.c",
       "notes": "size=2748/2784, rodata=212; missing dead lwc1 + reloads"
+    },
+    {
+      "vaddr": "0x80078de0",
+      "name": "FontGlow_Update",
+      "size": 2136,
+      "section": ".main.text2",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 23,
+      "wip": "decomp/build/sub_main2_top9/hard/func_80078de0.c",
+      "notes": "size=2136 (exact), dw=23; 0x0000..0x016c & 0x01b8..0x0854 exact; diff in loop2 0x14c..0x1b4"
+    },
+    {
+      "vaddr": "0x800dec10",
+      "name": "ovl0_func_800dec10",
+      "size": 176,
+      "section": ".ovl0.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": null,
+      "wip": "decomp/build/sub_ovl0_hi/hard/ovl0_func_800dec10.c",
+      "notes": "size=180 (+4B); GCC copies a0 to t1 at entry"
+    },
+    {
+      "vaddr": "0x800e217c",
+      "name": "ovl0_func_800e217c",
+      "size": 240,
+      "section": ".ovl0.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": null,
+      "wip": "decomp/build/sub_ovl0_hi/hard/ovl0_func_800e217c.c",
+      "notes": "size=244 (+4B); GCC reloads li s1,0xffff at 0x94"
+    },
+    {
+      "vaddr": "0x800db580",
+      "name": "ovl0_func_800db580",
+      "size": 276,
+      "section": ".ovl0.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 3,
+      "wip": "decomp/build/sub_ovl0_hi/hard/ovl0_func_800db580.c",
+      "notes": "size=276, dw=3; retail loads s1->unk34 into v0 then move s0,v0 in jal delay slot"
+    },
+    {
+      "vaddr": "0x800ebb90",
+      "name": "ovl0_func_800ebb90",
+      "size": 356,
+      "section": ".ovl0.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": null,
+      "wip": "decomp/build/sub_ovl0_hi/hard/ovl0_func_800ebb90.c",
+      "notes": "size=340 (-16B); GCC eliminates BIV i via strength reduction"
+    },
+    {
+      "vaddr": "0x800d8c40",
+      "name": "ovl0_func_800d8c40",
+      "size": 448,
+      "section": ".ovl0.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 12,
+      "wip": "decomp/build/sub_ovl0_hi/hard/ovl0_func_800d8c40.c",
+      "notes": "size=448, dw=12; retail emits sw zero,36(sp); lw a2,36(sp)"
+    },
+    {
+      "vaddr": "0x800ddbd0",
+      "name": "ovl0_func_800ddbd0",
+      "size": 632,
+      "section": ".ovl0.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": null,
+      "wip": "decomp/build/sub_ovl0_hi/hard/ovl0_func_800ddbd0.c",
+      "notes": "size=624 (-8B); retail uses s0 for init-loop i instead of v1"
+    },
+    {
+      "vaddr": "0x800e2de0",
+      "name": "ovl0_func_800e2de0",
+      "size": 680,
+      "section": ".ovl0.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 3,
+      "wip": "decomp/build/sub_ovl0_hi/hard/ovl0_func_800e2de0.c",
+      "notes": "size=680, dw=3; GCC allocates hoisted lhu arg2->count to a1 vs v1"
+    },
+    {
+      "vaddr": "0x800d8e00",
+      "name": "ovl0_func_800d8e00",
+      "size": 1232,
+      "section": ".ovl0.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 49,
+      "wip": "decomp/build/sub_ovl0_hi/hard/ovl0_func_800d8e00.c",
+      "notes": "size=1232, dw=49; 16B stack hole at sp+256 in else branch"
+    },
+    {
+      "vaddr": "0x800db964",
+      "name": "ovl0_func_800db964",
+      "size": 1452,
+      "section": ".ovl0.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 57,
+      "wip": "decomp/build/sub_ovl0_hi/hard/ovl0_func_800db964.c",
+      "notes": "size=1452, dw=57; twin of 0x800d8e00 (16B stack hole)"
+    },
+    {
+      "vaddr": "0x800e18a0",
+      "name": "ovl0_func_800e18a0",
+      "size": 2268,
+      "section": ".ovl0.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 15,
+      "wip": "decomp/build/sub_ovl0_hi/hard/ovl0_func_800e18a0.c",
+      "notes": "size=2268, ro_ok=True, dw=15; pure s7<->s8 swap"
+    },
+    {
+      "vaddr": "0x800e8cb0",
+      "name": "ovl0_func_800e8cb0",
+      "size": 2884,
+      "section": ".ovl0.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 52,
+      "wip": "decomp/build/sub_ovl0_hi/hard/ovl0_func_800e8cb0.c",
+      "notes": "size=2884, dw=52; loop GIV regalloc permutation s0/s3..s7"
+    },
+    {
+      "vaddr": "0x800decc0",
+      "name": "SongMgr_StartNext",
+      "size": 2480,
+      "section": ".ovl0.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 13,
+      "wip": "decomp/build/sub_ovl0_hi/hard/ovl0_func_800decc0.c",
+      "notes": "size=2480, dw=13; 0x104..0x108 beqz s0 + 0x650..0x680 sched"
+    },
+    {
+      "vaddr": "0x800d2704",
+      "name": "ovl0_func_800d2704",
+      "size": 1736,
+      "section": ".ovl0.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": null,
+      "wip": "decomp/build/sub_ovl0_hi/hard/ovl0_func_800d2704.c",
+      "notes": "size=1724 (-12B); bc1f/j/swc1 vs bc1tl + s3/s4/s5 perm"
+    },
+    {
+      "vaddr": "0x800d6810",
+      "name": "ovl0_func_800d6810",
+      "size": 2284,
+      "section": ".ovl0.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 173,
+      "wip": "decomp/build/sub_ovl0_hi/hard/ovl0_func_800d6810.c",
+      "notes": "size=2284, dw=173; extra loop-hoisted &dir2 + sltiu/move"
+    },
+    {
+      "vaddr": "0x800d2dcc",
+      "name": "Train_UpdateMove_A",
+      "size": 2672,
+      "section": ".ovl0.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": null,
+      "wip": "decomp/build/sub_ovl0_hi/hard/ovl0_func_800d2dcc.c",
+      "notes": "3-gun carriage twin of 0x800d6810"
+    },
+    {
+      "vaddr": "0x800d92d0",
+      "name": "Trooper_Handler",
+      "size": 4064,
+      "section": ".ovl0.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": null,
+      "wip": "decomp/build/sub_ovl0_hi/hard/ovl0_func_800d92d0.c",
+      "notes": "size=4060 (-4B), ro_ok=True; same sw zero,36(sp); lw a2,36(sp) quirk as 0x800d8c40"
     }
   ],
   "handwritten_asm": [
