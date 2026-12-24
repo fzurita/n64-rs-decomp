@@ -141,16 +141,6 @@
       "notes": "2-insn reg/scheduling swap; micro-permuter holdout."
     },
     {
-      "vaddr": "0x800789ec",
-      "name": "func_800789ec",
-      "size": 608,
-      "section": ".main.text2",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 8,
-      "wip": "decomp/build/sub_main2/hard/func_800789ec.c",
-      "notes": "dw=8; prologue s0/s5/s3 save-order scheduling before jal 0x20c0."
-    },
-    {
       "vaddr": "0x80035fe0",
       "name": "func_80035fe0",
       "size": 356,
@@ -181,16 +171,6 @@
       "notes": "size=228/dw=43; retail has extra 0x48 move v0, v1 before sll v0, v0, 3 in Iter_Valid."
     },
     {
-      "vaddr": "0x8005fa34",
-      "name": "func_8005fa34",
-      "size": 60,
-      "section": ".main.text2",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 19,
-      "wip": "decomp/build/sub_main2/hard/func_8005fa34.c",
-      "notes": "dw=19; likely hand-written MIPS asm using sequential t0..t5 registers."
-    },
-    {
       "vaddr": "0x800638a4",
       "name": "func_800638a4",
       "size": 60,
@@ -219,16 +199,6 @@
       "best_dw": 48,
       "wip": "decomp/build/sub_main2/hard/func_8006ec40.c",
       "notes": "size=368/dw=48; callee-saved s-reg assignment & loop scheduling."
-    },
-    {
-      "vaddr": "0x800613f0",
-      "name": "Cutscene_CreateTurret",
-      "size": 496,
-      "section": ".main.text2",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 87,
-      "wip": "decomp/build/sub_main2/hard/func_800613f0.c",
-      "notes": "size=492/dw=87; 5-case switch rodata table (20B) + -4B code diff."
     },
     {
       "vaddr": "0x80052be4",
@@ -299,6 +269,188 @@
       "best_dw": 1,
       "wip": "decomp/build/sub_ovl0/ovl0_func_800e75b0.c",
       "notes": "RELOC_ERR local R_MIPS_26 mismatch at +0x6c (branch target diff masked by exact_dw)."
+    },
+    {
+      "vaddr": "0x8005d4d4",
+      "name": "func_8005d4d4",
+      "size": 716,
+      "section": ".main.text2",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 158,
+      "wip": "decomp/build/sub_main2_hi/hard/func_8005d4d4.c",
+      "notes": "652/716B ro_ok=True dw=158: 4x4 grid ray-triangle intersection; target keeps 4 separate +5 loop IVs and schedules FP regs differently"
+    },
+    {
+      "vaddr": "0x8005e338",
+      "name": "func_8005e338",
+      "size": 504,
+      "section": ".main.text2",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 83,
+      "wip": "decomp/build/sub_main2_hi/hard/func_8005e338.c",
+      "notes": "size=500/504 ro_ok=True dw=83: target reloads &D_80127990 3 times with extra move a0,t0/move a3,a0"
+    },
+    {
+      "vaddr": "0x8005f388",
+      "name": "func_8005f388",
+      "size": 560,
+      "section": ".main.text2",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 45,
+      "wip": "decomp/build/sub_main2_hi/hard/func_8005f388.c",
+      "notes": "548/560B ro_ok=True dw=45: FP regalloc ($f6/$f8 vs $f8/$f10) in ray-sphere dot/norm + GCC folds func_8005e530!=0 into sltu instead of bnez+li 1+move 0 (-12B)"
+    },
+    {
+      "vaddr": "0x8005f5b8",
+      "name": "func_8005f5b8",
+      "size": 260,
+      "section": ".main.text2",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 0,
+      "wip": "decomp/build/sub_main2_hi/hard/func_8005f5b8.c",
+      "notes": "size=260/260 ro_ok=True op_dw=0 dw=14: pure FP regalloc in 3-axis dot/sq-len calculation"
+    },
+    {
+      "vaddr": "0x8005fa80",
+      "name": "func_8005fa80",
+      "size": 384,
+      "section": ".main.text2",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 4,
+      "wip": "decomp/build/sub_main2_hi/hard/func_8005fa80.c",
+      "notes": "size=384/384 dw=4 at 0xcc..0xd8: lw 48(v0) scheduled after sw 52(v0)/40(v0) due to v1 vs a0 regalloc"
+    },
+    {
+      "vaddr": "0x80066f18",
+      "name": "func_80066f18",
+      "size": 312,
+      "section": ".main.text2",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 9,
+      "wip": "decomp/build/sub_main2_hi/hard/func_80066f18.c",
+      "notes": "size=312/312 ro_ok=True dw=9 at 0xf0..0x11c: scheduler puts swc1 76(sp) instead of swc1 84(sp) in jal delay slot"
+    },
+    {
+      "vaddr": "0x8006d96c",
+      "name": "func_8006d96c",
+      "size": 992,
+      "section": ".main.text2",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": null,
+      "wip": "decomp/build/sub_main2_hi/hard/func_8006d96c.c",
+      "notes": "980/992B ro_ok=True: all instructions match except target splits obj->pts[idx] into s0 (idx*12+obj) and s1 (s0+0x10c) and saves idx in s5 (+12B)"
+    },
+    {
+      "vaddr": "0x8006f518",
+      "name": "func_8006f518",
+      "size": 872,
+      "section": ".main.text2",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 188,
+      "wip": "decomp/build/sub_main2_hi/hard/func_8006f518.c",
+      "notes": "860/872B dw=188: vertex lighting loop with ternary [0,255] clamp + 4-light accumulation; FP regalloc and .rodata order (256/255/65536) differ"
+    },
+    {
+      "vaddr": "0x8006f880",
+      "name": "func_8006f880",
+      "size": 456,
+      "section": ".main.text2",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 18,
+      "wip": "decomp/build/sub_main2_hi/hard/func_8006f880.c",
+      "notes": "size=456/456 ro_ok=True dw=18: GIV base offset is addiu s0,a0,40 vs move s0,a0 (all 18 diffs are +-40 displacement)"
+    },
+    {
+      "vaddr": "0x80070df0",
+      "name": "func_80070df0",
+      "size": 592,
+      "section": ".main.text2",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 37,
+      "wip": "decomp/build/sub_main2_hi/hard/func_80070df0.c",
+      "notes": "592/592B dw=37: s0/s1 swapped (obj vs vars) and f4/f6 swapped (a vs b), plus standalone .rodata jtbl alignment (4B pad at 0x8003448c)"
+    },
+    {
+      "vaddr": "0x80071d0c",
+      "name": "func_80071d0c",
+      "size": 692,
+      "section": ".main.text2",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": null,
+      "wip": "decomp/build/sub_main2_hi/hard/func_80071d0c.c",
+      "notes": "676/692B ro_ok=True: every instruction matches except target hoists s2=&hpArg and s3=%hi(func_80074c34) out of do-while loop (+16B saves/restores) and schedules lwc1 dt before addiu sp"
+    },
+    {
+      "vaddr": "0x80072ca4",
+      "name": "func_80072ca4",
+      "size": 524,
+      "section": ".main.text2",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 3,
+      "wip": "decomp/build/sub_main2_hi/hard/func_80072ca4.c",
+      "notes": "524/524B (ro_ok=True, dw=3 with u32 0x41c80000; 540B dw=129 with f32 25.0f): GCC 2.8.1 CSEs repeated f32 25.0f across 2 func_800864bc calls into $f22+.rodata instead of emitting lui a3,0x41c8 twice"
+    },
+    {
+      "vaddr": "0x80073054",
+      "name": "func_80073054",
+      "size": 780,
+      "section": ".main.text2",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 0,
+      "wip": "decomp/build/sub_main2_hi/hard/func_80073054.c",
+      "notes": "780/780B ro_ok=True op_dw=0 dw=2 at 0x134..0x138: pure FP regalloc (sub.s $f2,$f0,$f2 vs $f0,$f0,$f2 for s1-s0)"
+    },
+    {
+      "vaddr": "0x80076e00",
+      "name": "func_80076e00",
+      "size": 532,
+      "section": ".main.text2",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 86,
+      "wip": "decomp/build/sub_main2_hi/hard/func_80076e00.c",
+      "notes": "size=528/532 dw=86: target emits xor;sltiu;bnel v0,1 for D_800940d0[i]==hash instead of direct bnel"
+    },
+    {
+      "vaddr": "0x80077ca4",
+      "name": "func_80077ca4",
+      "size": 468,
+      "section": ".main.text2",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 15,
+      "wip": "decomp/build/sub_main2_hi/hard/func_80077ca4.c",
+      "notes": "size=468/468 ro_ok=True dw=15: FP/int regalloc ( vs , a1 vs v0) in dx/dy calculation"
+    }
+  ],
+  "handwritten_asm": [
+    {
+      "vaddr": "0x8005f6f0",
+      "size": 424,
+      "section": ".main.text2",
+      "notes": "Handwritten ASM: saves f20..f26 into t4..t7 via mfc1, uses at directly"
+    },
+    {
+      "vaddr": "0x8005f898",
+      "size": 412,
+      "section": ".main.text2",
+      "notes": "Handwritten ASM: 4B stack frame, saves f20..f26 into t0..t3 via mfc1"
+    },
+    {
+      "vaddr": "0x8005fa34",
+      "size": 76,
+      "section": ".main.text2",
+      "notes": "Handwritten ASM: byte-decryptor loop using sequential t0..t5, jr ra; nop x4"
+    },
+    {
+      "vaddr": "0x8007a010",
+      "size": 84,
+      "section": ".main.text2",
+      "notes": "Handwritten ASM: CP0/RSP boot stub (mtc0, j 0x84001064)"
+    },
+    {
+      "vaddr": "0x8007a064",
+      "size": 124,
+      "section": ".main.text2",
+      "notes": "Handwritten ASM: CP0/RSP boot stub (mtc0/mfc0, break, j 0x4001008)"
     }
   ]
 }
