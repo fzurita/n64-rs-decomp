@@ -449,6 +449,7 @@ SECTIONS
     build/main/main_data1_006.o(.main.data1)
     build/matching/main/musyx/mcmdVarCalculation.o(.rdata* .rodata*)
     build/main/main_data1_007.o(.main.data1)
+    build/matching/main/musyx/macHandleActive.o(.rdata* .rodata*)
     build/matching/main/audio/speech_player.o(.rdata* .rodata*)
   }
 
@@ -830,13 +831,13 @@ SECTIONS
     build/matching/main/musyx/mcmdRandomKey.o(.main.text2)
     build/matching/main/musyx/mcmdVarCalculation.o(.main.text2)
     build/matching/main/musyx/mcmdIfVarCompare.o(.main.text2)
-    build/main/main_text2_086.o(.main.text2)
+    build/matching/main/musyx/macHandleActive.o(.main.text2)
     build/matching/main/musyx/macStart.o(.main.text2)
     build/matching/main/musyx/voiceInitLastStarted.o(.main.text2)
     build/matching/main/musyx/voiceResetLastStarted.o(.main.text2)
     build/matching/main/musyx/voiceSetLastStarted.o(.main.text2)
     build/matching/main/musyx/voiceIsLastStarted.o(.main.text2)
-    build/main/main_text2_087.o(.main.text2)
+    build/main/main_text2_086.o(.main.text2)
     build/matching/main/musyx/sndFXModulation.o(.main.text2)
     build/matching/main/musyx/sndFXReverb.o(.main.text2)
     build/matching/main/musyx/sndFXPedal.o(.main.text2)
@@ -861,7 +862,7 @@ SECTIONS
     build/matching/main/musyx/sndWriteFlag.o(.main.text2)
     build/matching/main/text2/func_8008df84.o(.main.text2)
     build/matching/main/text2/func_8008dfac.o(.main.text2)
-    build/main/main_text2_088.o(.main.text2)
+    build/main/main_text2_087.o(.main.text2)
   }
 
   .main.rsp_asp_ucode 0x8008DFF0 : AT(0x0008DBF0) SUBALIGN(4)

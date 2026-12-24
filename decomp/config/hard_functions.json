@@ -1,4 +1,24 @@
 {
-  "count": 0,
-  "functions": []
+  "hard_functions": [
+    {
+      "vaddr": "0x8007a0e0",
+      "name": "asys_Sample",
+      "size": 464,
+      "section": ".main.text2",
+      "profile": "kmc_o2_r4k_g32_asn64",
+      "best_dw": 1,
+      "wip": "decomp/build/sub_audio_lib/hard/func_8007a0e0.c",
+      "notes": "Single remaining KMC 2.7.2 function in asys.c (13/14 matched); dw=1."
+    },
+    {
+      "vaddr": "0x8008216c",
+      "name": "StartLayer",
+      "size": 856,
+      "section": ".main.text2",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": null,
+      "wip": "decomp/build/sub_musyx2/hard/StartLayer.c",
+      "notes": "Single remaining function in MusyX synth.c (23/24 matched)."
+    }
+  ]
 }

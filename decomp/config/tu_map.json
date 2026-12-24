@@ -3120,6 +3120,17 @@
    "text_size": 376
   },
   {
+   "id": "main/musyx/macHandleActive",
+   "src": "src/matching/main/musyx/macHandleActive.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x8008bcec",
+   "text_size": 5208,
+   "rodata_vma": "0x800350a8",
+   "rodata_size": 456,
+   "rodata_seg": "main_data1"
+  },
+  {
    "id": "main/musyx/macStart",
    "src": "src/matching/main/musyx/macStart.c",
    "profile": "gcc281_o2_nofix4300_asn64",

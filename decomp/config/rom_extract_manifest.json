@@ -1686,7 +1686,7 @@
    "section": ".main.data1",
    "vma": "0x800350a4",
    "rom_off": 220324,
-   "size": 460,
+   "size": 4,
    "symbols": [],
    "relocs": []
   },
@@ -2554,16 +2554,6 @@
    "id": "main/main_text2_086",
    "kind": "asm",
    "section": ".main.text2",
-   "vma": "0x8008bcec",
-   "rom_off": 575724,
-   "size": 5208,
-   "symbols": [],
-   "relocs": []
-  },
-  {
-   "id": "main/main_text2_087",
-   "kind": "asm",
-   "section": ".main.text2",
    "vma": "0x8008d558",
    "rom_off": 581976,
    "size": 8,
@@ -2571,7 +2561,7 @@
    "relocs": []
   },
   {
-   "id": "main/main_text2_088",
+   "id": "main/main_text2_087",
    "kind": "asm",
    "section": ".main.text2",
    "vma": "0x8008dfe4",
