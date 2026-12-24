@@ -2085,12 +2085,8 @@ typedef struct SYNTH_VOICE {
   /* 0x142 */ CTRL_DEST inpPortamento;
   /* 0x154 */ CTRL_DEST inpReverb;
   /* 0x166 */ u16 pad_166;
-  /* 0x168 */ u32 curTime;
-  /* 0x16C */ u32 pad_16c;
-  /* 0x170 */ SYNTH_LFO lfo[2];
-  /* 0x188 */ u8 revVolOffset;
-  /* 0x189 */ u8 pad_189;
-  /* 0x18A */ s16 local_vars[11];
+  /* 0x168 */ SYNTH_LFO lfo[2];
+  /* 0x180 */ s16 local_vars[16];
 } SYNTH_VOICE;
 
 typedef struct DSPstudioinfo {
