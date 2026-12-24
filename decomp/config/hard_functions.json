@@ -159,6 +159,46 @@
       "best_dw": 490,
       "wip": "decomp/build/sub_musyx3/hard/func_8007f914.c",
       "notes": "size=2404/2412 (-8B), rodata 0x80034e68 (24B) ok; s1/s2/s3 cyclic rotation + GCC folds andi 0xff on u8 src1_lo/src2_lo."
+    },
+    {
+      "vaddr": "0x8009e204",
+      "name": "Cutscene_SetFovA",
+      "size": 1132,
+      "section": ".ovl2.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 2,
+      "wip": "decomp/build/sub_ovl2_fin/hard/ovl2_func_8009e204.c",
+      "notes": "dw=2, op_dw=0, size_diff=0; FP regalloc tie at 0x24c/0x254: div.s f2,f0,f2; sub.s f12,f12,f2 vs div.s f0,f0,f2; sub.s f12,f12,f0."
+    },
+    {
+      "vaddr": "0x8009b184",
+      "name": "Cutscene_UpdateSound3D",
+      "size": 824,
+      "section": ".ovl2.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 6,
+      "wip": "decomp/build/sub_ovl2_fin/hard/ovl2_func_8009b184.c",
+      "notes": "dw=6, op_dw=0, size_diff=0; GPR regalloc at 0x20c..0x220,0x290: a0 vs v1 for &ovl2_D_800a28e0[i]."
+    },
+    {
+      "vaddr": "0x8009ebd8",
+      "name": "Cutscene_ProjectPoint",
+      "size": 892,
+      "section": ".ovl2.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 7,
+      "wip": "decomp/build/sub_ovl2_fin/hard/ovl2_func_8009ebd8.c",
+      "notes": "dw=7, op_dw=3, size_diff=0; prologue arg-spill/scratch order at 0x4..0xc,0x5c,0x64..0x6c (a1 vs a0)."
+    },
+    {
+      "vaddr": "0x800993f0",
+      "name": "Cutscene_UpdateTracks",
+      "size": 1424,
+      "section": ".ovl2.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 33,
+      "wip": "decomp/build/sub_ovl2_fin/hard/ovl2_func_800993f0.c",
+      "notes": "dw=33, op_dw=4, size_diff=0; s4/s5 swapped for view/script (26 words) + 7 minor sched/reg words."
     }
   ]
 }

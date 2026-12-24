@@ -9050,12 +9050,28 @@
    "text_size": 8
   },
   {
+   "id": "ovl2/ovl2_func_80096d50",
+   "src": "src/matching/ovl2/ovl2_func_80096d50.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl2.text",
+   "text_vma": "0x80096d50",
+   "text_size": 2208
+  },
+  {
    "id": "ovl2/ovl2_func_800975f0",
    "src": "src/matching/ovl2/ovl2_func_800975f0.c",
    "profile": "gcc281_o2_asn64",
    "section": ".ovl2.text",
    "text_vma": "0x800975f0",
    "text_size": 740
+  },
+  {
+   "id": "ovl2/ovl2_func_800978d4",
+   "src": "src/matching/ovl2/ovl2_func_800978d4.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl2.text",
+   "text_vma": "0x800978d4",
+   "text_size": 992
   },
   {
    "id": "ovl2/ovl2_func_80097cb4",
@@ -9093,12 +9109,39 @@
    "text_size": 556
   },
   {
+   "id": "ovl2/ovl2_func_800983b4",
+   "src": "src/matching/ovl2/ovl2_func_800983b4.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl2.text",
+   "text_vma": "0x800983b4",
+   "text_size": 724
+  },
+  {
+   "id": "ovl2/ovl2_func_80098688",
+   "src": "src/matching/ovl2/ovl2_func_80098688.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl2.text",
+   "text_vma": "0x80098688",
+   "text_size": 1428
+  },
+  {
    "id": "ovl2/ovl2_func_80098c1c",
    "src": "src/matching/ovl2/ovl2_func_80098c1c.c",
    "profile": "gcc281_o2_asn64",
    "section": ".ovl2.text",
    "text_vma": "0x80098c1c",
    "text_size": 2004
+  },
+  {
+   "id": "ovl2/ovl2_func_80099980",
+   "src": "src/matching/ovl2/ovl2_func_80099980.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl2.text",
+   "text_vma": "0x80099980",
+   "text_size": 3052,
+   "rodata_vma": "0x800962e0",
+   "rodata_size": 216,
+   "rodata_seg": "ovl2_rodata"
   },
   {
    "id": "ovl2/ovl2_func_8009a56c",
@@ -9144,6 +9187,14 @@
    "text_size": 356
   },
   {
+   "id": "ovl2/ovl2_func_8009b620",
+   "src": "src/matching/ovl2/ovl2_func_8009b620.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl2.text",
+   "text_vma": "0x8009b620",
+   "text_size": 504
+  },
+  {
    "id": "ovl2/ovl2_func_8009b818",
    "src": "src/matching/ovl2/ovl2_func_8009b818.c",
    "profile": "gcc281_o2_asn64",
@@ -9152,12 +9203,45 @@
    "text_size": 1080
   },
   {
+   "id": "ovl2/ovl2_func_8009bc50",
+   "src": "src/matching/ovl2/ovl2_func_8009bc50.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl2.text",
+   "text_vma": "0x8009bc50",
+   "text_size": 4252,
+   "rodata_vma": "0x80096590",
+   "rodata_size": 40,
+   "rodata_seg": "ovl2_rodata"
+  },
+  {
+   "id": "ovl2/ovl2_func_8009ccec",
+   "src": "src/matching/ovl2/ovl2_func_8009ccec.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl2.text",
+   "text_vma": "0x8009ccec",
+   "text_size": 2152,
+   "rodata_vma": "0x80096808",
+   "rodata_size": 24,
+   "rodata_seg": "ovl2_rodata"
+  },
+  {
    "id": "ovl2/ovl2_func_8009d554",
    "src": "src/matching/ovl2/ovl2_func_8009d554.c",
    "profile": "gcc281_o2_asn64",
    "section": ".ovl2.text",
    "text_vma": "0x8009d554",
    "text_size": 488
+  },
+  {
+   "id": "ovl2/ovl2_func_8009d73c",
+   "src": "src/matching/ovl2/ovl2_func_8009d73c.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl2.text",
+   "text_vma": "0x8009d73c",
+   "text_size": 1840,
+   "rodata_vma": "0x80096898",
+   "rodata_size": 28,
+   "rodata_seg": "ovl2_rodata"
   },
   {
    "id": "ovl2/ovl2_func_8009de6c",
@@ -9169,6 +9253,30 @@
    "rodata_vma": "0x800969d0",
    "rodata_size": 36,
    "rodata_seg": "ovl2_rodata"
+  },
+  {
+   "id": "ovl2/ovl2_func_8009e670",
+   "src": "src/matching/ovl2/ovl2_func_8009e670.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl2.text",
+   "text_vma": "0x8009e670",
+   "text_size": 1384
+  },
+  {
+   "id": "ovl2/ovl2_func_8009ef54",
+   "src": "src/matching/ovl2/ovl2_func_8009ef54.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl2.text",
+   "text_vma": "0x8009ef54",
+   "text_size": 1444
+  },
+  {
+   "id": "ovl2/ovl2_func_8009f4f8",
+   "src": "src/matching/ovl2/ovl2_func_8009f4f8.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl2.text",
+   "text_vma": "0x8009f4f8",
+   "text_size": 864
   },
   {
    "id": "ovl2/ovl2_func_8009f858",
@@ -9310,6 +9418,14 @@
    "text_size": 120
   },
   {
+   "id": "ovl2/ovl2_func_800a0144",
+   "src": "src/matching/ovl2/ovl2_func_800a0144.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl2.text",
+   "text_vma": "0x800a0144",
+   "text_size": 252
+  },
+  {
    "id": "ovl2/ovl2_func_800a0240",
    "src": "src/matching/ovl2/ovl2_func_800a0240.c",
    "profile": "gcc281_o2_asn64",
@@ -9342,12 +9458,28 @@
    "text_size": 168
   },
   {
+   "id": "ovl2/ovl2_func_800a03f0",
+   "src": "src/matching/ovl2/ovl2_func_800a03f0.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl2.text",
+   "text_vma": "0x800a03f0",
+   "text_size": 312
+  },
+  {
    "id": "ovl2/ovl2_func_800a0528",
    "src": "src/matching/ovl2/ovl2_func_800a0528.c",
    "profile": "gcc281_o2_asn64",
    "section": ".ovl2.text",
    "text_vma": "0x800a0528",
    "text_size": 16
+  },
+  {
+   "id": "ovl2/ovl2_func_800a0538",
+   "src": "src/matching/ovl2/ovl2_func_800a0538.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl2.text",
+   "text_vma": "0x800a0538",
+   "text_size": 188
   },
   {
    "id": "ovl2/ovl2_func_800a05f4",
