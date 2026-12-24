@@ -559,6 +559,156 @@
       "best_dw": 43,
       "wip": "decomp/build/sub_main1_b/hard/func_8001e380.c",
       "notes": "944/956 aligned_op_dw=43: same reorg DL_CHECK taken-target delay slot issue at 0x0048/0x00a8 + 0x0248 move v1,v0/beqz vs beqzl + 0x02c0..0x0340 G_TEXRECT sched order"
+    },
+    {
+      "vaddr": "0x800a6524",
+      "name": "ovl1_func_800a6524",
+      "size": 388,
+      "section": ".ovl1.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 8,
+      "wip": "decomp/build/sub_ovl1_b/hard/ovl1_func_800a6524.c",
+      "notes": "al=8, ldiff=-4; missing 1-insn move a3,a1 in tc/th validation branch at +0x64"
+    },
+    {
+      "vaddr": "0x800b2fac",
+      "name": "ovl1_func_800b2fac",
+      "size": 420,
+      "section": ".ovl1.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 3,
+      "wip": "decomp/build/sub_ovl1_b/hard/ovl1_func_800b2fac.c",
+      "notes": "dw=3, ldiff=0; 1 lw vs lbu at +0x90 + 1 pair swap li a0,5 / sw v0,8(s0)"
+    },
+    {
+      "vaddr": "0x800a720c",
+      "name": "ovl1_func_800a720c",
+      "size": 456,
+      "section": ".ovl1.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 4,
+      "wip": "decomp/build/sub_ovl1_b/hard/ovl1_func_800a720c.c",
+      "notes": "dw=4, op=1, ldiff=0; 3 regalloc swaps (v1/a1) + 1 CSE addu vs addiu"
+    },
+    {
+      "vaddr": "0x800a6060",
+      "name": "ovl1_func_800a6060",
+      "size": 884,
+      "section": ".ovl1.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 2,
+      "wip": "decomp/build/sub_ovl1_b/hard/ovl1_func_800a6060.c",
+      "notes": "dw=2, op=0, ldiff=0; hv&0xf uses v1 vs v0 at 0x168/0x16c"
+    },
+    {
+      "vaddr": "0x800b92f0",
+      "name": "ovl1_func_800b92f0",
+      "size": 892,
+      "section": ".ovl1.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 13,
+      "wip": "decomp/build/sub_ovl1_b/hard/ovl1_func_800b92f0.c",
+      "notes": "dw=13, ldiff=0; init loop a0/a1/v1 reg swap + cache store sched at 0x138"
+    },
+    {
+      "vaddr": "0x800af450",
+      "name": "ovl1_func_800af450",
+      "size": 972,
+      "section": ".ovl1.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": null,
+      "wip": "decomp/build/sub_ovl1_b/hard/ovl1_func_800af450.c",
+      "notes": "size=964 vs 972 (-8B), rodata=20 ro_ok=True; idx in a0 instead of s1"
+    },
+    {
+      "vaddr": "0x8009c21c",
+      "name": "ovl1_func_8009c21c",
+      "size": 1168,
+      "section": ".ovl1.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": null,
+      "wip": "decomp/build/sub_ovl1_b/hard/ovl1_func_8009c21c.c",
+      "notes": "size=1164 vs 1168 (-4B); loop1 hoists &ovl1_D_800bd86c into s8 instead of &ovl1_D_800be9d0"
+    },
+    {
+      "vaddr": "0x800a6b58",
+      "name": "ovl1_func_800a6b58",
+      "size": 1252,
+      "section": ".ovl1.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": null,
+      "wip": "decomp/build/sub_ovl1_b/hard/ovl1_func_800a6b58.c",
+      "notes": "size=1236 vs 1252 (-16B), sp=-304 vs -312; GCC hoists 1.4142135f into f24"
+    },
+    {
+      "vaddr": "0x800a11d0",
+      "name": "ovl1_func_800a11d0",
+      "size": 1288,
+      "section": ".ovl1.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": null,
+      "wip": "decomp/build/sub_ovl1_b/hard/ovl1_func_800a11d0.c",
+      "notes": "size=1256 vs 1288 (-32B), rodata=60 ro_ok=True; loop2 lacks sp-16 GIV spill"
+    },
+    {
+      "vaddr": "0x800a3014",
+      "name": "ovl1_func_800a3014",
+      "size": 1504,
+      "section": ".ovl1.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 82,
+      "wip": "decomp/build/sub_ovl1_b/hard/ovl1_func_800a3014.c",
+      "notes": "size=1504 (exact), dw=82; prologue schedules lw a0/move s8 early"
+    },
+    {
+      "vaddr": "0x800b3518",
+      "name": "ovl1_func_800b3518",
+      "size": 1532,
+      "section": ".ovl1.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": null,
+      "wip": "decomp/build/sub_ovl1_b/hard/ovl1_func_800b3518.c",
+      "notes": "size=1524 vs 1532 (-8B); 0x1000 in a0 vs s0 spilling startCol vs step"
+    },
+    {
+      "vaddr": "0x800b2078",
+      "name": "ovl1_func_800b2078",
+      "size": 1736,
+      "section": ".ovl1.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": null,
+      "wip": "decomp/build/sub_ovl1_b/hard/ovl1_func_800b2078.c",
+      "notes": "size=1724 vs 1736 (-12B); cse1 hoists 1.0f into f20 across if(flip)"
+    },
+    {
+      "vaddr": "0x800a7c0c",
+      "name": "ovl1_func_800a7c0c",
+      "size": 3596,
+      "section": ".ovl1.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 538,
+      "wip": "decomp/build/sub_ovl1_b/hard/ovl1_func_800a7c0c.c",
+      "notes": "size=3588 vs 3596 (-8B), dw=538; dither 0x728 mult & RGB24 s3 spill"
+    },
+    {
+      "vaddr": "0x8009c6ac",
+      "name": "ovl1_func_8009c6ac",
+      "size": 9548,
+      "section": ".ovl1.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": null,
+      "wip": null,
+      "notes": "Mega-function Hangar_Draw: 9548B, 104 jal, 1 jr_jtbl, 642 fp_ops"
+    },
+    {
+      "vaddr": "0x800ab350",
+      "name": "ovl1_func_800ab350",
+      "size": 14712,
+      "section": ".ovl1.text",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": null,
+      "wip": null,
+      "notes": "Mega-function Frontend/Title main state machine: 14712B, 310 jal, 5 jr_jtbl"
     }
   ],
   "handwritten_asm": [

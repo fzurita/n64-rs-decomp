@@ -200,7 +200,7 @@ void ovl1_func_8009fce0(u8 arg0, u32 arg1, u32 arg2) {
     ovl1_D_800bf044 = func_8008db88(0x2A, 0x3C, 0x40);
     ovl1_D_800bee28 = arg0;
     D_8012946c = 0;
-    ovl1_D_800bee78 = ovl1_D_800bee74 = 0.0f;
+    ovl1_D_800bee74 = ovl1_D_800bee78 = 0.0f;
     ovl1_D_800befe0.lights = ovl1_D_800bee80;
     ovl1_D_800befe0.f08 = 0;
     ovl1_D_800befe0.f0C = 0;

@@ -340,6 +340,9 @@ def parse_rodata_fp_directives(c_text: str) -> dict:
     never steal each other's @rodata_f32/@rodata_f64 symbols.
     """
     out = {"s": {}, "d": {}}
+    m_mod8 = re.search(r"@rodata_base_mod8\s+([04])\b", c_text)
+    if m_mod8:
+        out["base_mod8"] = int(m_mod8.group(1))
     if "@rodata_f" not in c_text:
         return out
 
@@ -988,13 +991,81 @@ def fixup_sn64_asm(
     out = []
     last_end_idx = -1
     in_rodata = False
+    rodata_base_mod8 = (rodata_fp or {}).get("base_mod8", 0)
+    ro_off = rodata_base_mod8
     last_rodata_idx = -1
+
+    def _c_str_len(lit: str) -> int:
+        # Decode a GNU as C-escaped string literal "..."
+        s_in = lit.strip()
+        if len(s_in) >= 2 and s_in[0] == '"' and s_in[-1] == '"':
+            s_in = s_in[1:-1]
+        n = 0
+        k = 0
+        while k < len(s_in):
+            if s_in[k] == "\\" and k + 1 < len(s_in):
+                nxt = s_in[k + 1]
+                if nxt in "01234567":
+                    k += 2
+                    for _ in range(2):
+                        if k < len(s_in) and s_in[k] in "01234567":
+                            k += 1
+                        else:
+                            break
+                elif nxt == "x":
+                    k += 2
+                    while k < len(s_in) and s_in[k] in "0123456789abcdefABCDEF":
+                        k += 1
+                else:
+                    k += 2
+                n += 1
+            else:
+                k += 1
+                n += 1
+        return n
+
     for line in lines:
         s = line.strip()
         if s == ".rdata" or re.match(r"^\.section\s+\.r(?:o)?data\b", s):
             in_rodata = True
+            out.append(line)
+            continue
         elif s in (".text", ".data", ".sdata", ".bss", ".sbss", ".previous") or s.startswith((".section", ".ident", ".comm", ".lcomm")):
             in_rodata = False
+
+        if in_rodata and rodata_base_mod8 == 4:
+            s_nc = s.split("#", 1)[0].strip()
+            m_al = re.match(r"^\.align\s+(\d+)\b", s_nc)
+            if m_al:
+                al_n = int(m_al.group(1))
+                al_b = 1 << al_n
+                pad = (-ro_off) % al_b
+                ro_off += pad
+                if al_n >= 3:
+                    out.append("\t.align\t2")
+                    # After .align 2, section-relative offset is 0 mod 4; if pad >= 4 add .space 4*(pad//4)
+                    extra = pad - ((- (ro_off - pad)) % 4)
+                    if extra > 0:
+                        out.append(f"\t.space\t{extra}")
+                    continue
+            elif s_nc.startswith((".word\t", ".word ", ".4byte\t", ".4byte ", ".float\t", ".float ")):
+                vals = s_nc.split(None, 1)[1]
+                ro_off += 4 * (vals.count(",") + 1)
+            elif s_nc.startswith((".half\t", ".half ", ".short\t", ".short ", ".2byte\t", ".2byte ")):
+                vals = s_nc.split(None, 1)[1]
+                ro_off += 2 * (vals.count(",") + 1)
+            elif s_nc.startswith((".byte\t", ".byte ")):
+                vals = s_nc.split(None, 1)[1]
+                ro_off += vals.count(",") + 1
+            elif s_nc.startswith((".double\t", ".double ")):
+                vals = s_nc.split(None, 1)[1]
+                ro_off += 8 * (vals.count(",") + 1)
+            elif s_nc.startswith((".zero\t", ".zero ", ".space\t", ".space ")):
+                ro_off += int(s_nc.split(None, 1)[1].split(",")[0].strip(), 0)
+            elif s_nc.startswith((".string\t", ".string ", ".asciz\t", ".asciz ")):
+                ro_off += _c_str_len(s_nc.split(None, 1)[1]) + 1
+            elif s_nc.startswith((".ascii\t", ".ascii ")):
+                ro_off += _c_str_len(s_nc.split(None, 1)[1])
 
         if section_name != ".text" and s == ".text":
             out.append(f'\t.section {section_name}, "ax", @progbits')
