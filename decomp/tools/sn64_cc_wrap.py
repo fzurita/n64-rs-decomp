@@ -535,7 +535,7 @@ def apply_asn64_rules(asm_text: str) -> str:
             if prev_mul:
                 out.append("\tnop")
             out.append(ln)
-            prev_mul = True
+            prev_mul = False  # Retail asn64 only inserts the VR4300 FP-mul nop after mul.s/mul.d, not integer mult/multu (verified at 0x80043760)
             prev_mul_before_br = False
             delay_slot = False
             continue
