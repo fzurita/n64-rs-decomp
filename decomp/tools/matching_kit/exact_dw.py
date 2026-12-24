@@ -6,6 +6,7 @@ Usage:
               [--sec=.ovl.text|.main.text] [--rodata-vma=0x...] [--strict]
 """
 import difflib
+import json
 import os
 import pathlib
 import struct
@@ -22,19 +23,58 @@ import port_from_ijim as pfi
 import sn64_cc_wrap as scw
 
 _SEG_CACHE = {}
+_ROM_BYTES = None
+_SEGS_JSON = None
+
+SECTION_TO_SEG = {
+    ".main.text1": "main_text1",
+    ".main.text_lib": "main_text_lib",
+    ".main.text2": "main_text2",
+    ".main.text3": "main_text3",
+    ".ovl0.text": "ovl0_text",
+    ".ovl1.text": "ovl1_text",
+    ".ovl2.text": "ovl2_text",
+}
+
+RODATA_CANDIDATES = {
+    ".main.text1": ["main_rodata1", "main_data1", "main_data2"],
+    ".main.text_lib": ["main_rodata1", "main_data1", "main_data2"],
+    ".main.text2": ["main_data1", "main_data2", "main_rodata1"],
+    ".main.text3": ["main_data2", "main_data1", "main_rodata1"],
+    ".ovl0.text": ["ovl0_rodata", "ovl0_data"],
+    ".ovl1.text": ["ovl1_rodata", "ovl1_data"],
+    ".ovl2.text": ["ovl2_rodata", "ovl2_data"],
+}
+
+
+def _ensure_rom():
+    global _ROM_BYTES, _SEGS_JSON
+    if _ROM_BYTES is None:
+        rom_path = DECOMP.parent / "Star Wars - Rogue Squadron (USA) (Rev A).z64"
+        _ROM_BYTES = rom_path.read_bytes()
+        _SEGS_JSON = json.loads((DECOMP / "config" / "segments.json").read_text())["segments"]
+    return _ROM_BYTES, _SEGS_JSON
 
 
 def _load_seg(sec_name):
     if sec_name not in _SEG_CACHE:
-        if sec_name == ".main.text":
-            _SEG_CACHE[sec_name] = ((DECOMP / "build" / "main_seg.bin").read_bytes(), 0x40000400)
-        else:
-            _SEG_CACHE[sec_name] = ((DECOMP / "build" / "ovl_seg.bin").read_bytes(), 0x41000000)
+        rom, segs = _ensure_rom()
+        seg_name = SECTION_TO_SEG.get(sec_name, sec_name)
+        sc = segs[seg_name]
+        vma = int(sc["vma"], 16)
+        _SEG_CACHE[sec_name] = (rom[sc["rom_off"] : sc["rom_off"] + sc["size"]], vma)
     return _SEG_CACHE[sec_name]
 
 
-def _load_main_seg():
-    return _load_seg(".main.text")
+def _load_rodata_slice(sec_name, rodata_vma, rodata_len):
+    rom, segs = _ensure_rom()
+    for rseg in RODATA_CANDIDATES.get(sec_name, ["main_rodata1", "main_data1", "main_data2"]):
+        sc = segs[rseg]
+        v0 = int(sc["vma"], 16)
+        if v0 <= rodata_vma and rodata_vma + rodata_len <= v0 + sc["size"]:
+            off = sc["rom_off"] + (rodata_vma - v0)
+            return rom[off : off + rodata_len]
+    return None
 
 
 def mask_mips_regs(w):
@@ -68,8 +108,8 @@ def eval_candidate(
     size,
     c_path,
     o_path=None,
-    profile="gcc2951_w32_o2_4300_asn64",
-    sec=".ovl.text",
+    profile="gcc281_o2_asn64",
+    sec=".ovl0.text",
     rodata_vma=None,
     rodata_size=None,
     compute_aligned=False,
@@ -84,7 +124,15 @@ def eval_candidate(
         c_path,
         o_path,
         profile=profile,
-        include_dirs=[str(DECOMP / "include")],
+        include_dirs=[
+            str(DECOMP / "include"),
+            str(DECOMP / "include" / "ultralib"),
+            str(DECOMP / "include" / "ultralib" / "compiler" / "gcc"),
+            str(DECOMP / "include" / "ultralib" / "PR"),
+            str(DECOMP / "include" / "ultralib" / "PRinternal"),
+            str(DECOMP / "include" / "ultralib" / "internal"),
+            str(DECOMP),
+        ],
     )
     if not ok:
         return {"ok": False, "error": err}
@@ -169,18 +217,20 @@ def eval_candidate(
     if rodata_size is not None and len(ro) != rodata_size:
         rodata_ok = False
     if rodata_vma is not None:
-        main_bytes, main_base = _load_main_seg()
-        ref_ro = main_bytes[rodata_vma - main_base : rodata_vma - main_base + len(ro)]
-        # Mask R_MIPS_32 relocs in .rodata (e.g. jump tables)
-        ro_relocs = relocs.get(".rodata", [])
-        if ro_relocs:
-            ro_mask = pfi.build_reloc_mask(len(ro), ro_relocs)
-            rn = len(ro) // 4
-            rw_ref = struct.unpack(f">{rn}I", ref_ro)
-            rw_cand = struct.unpack(f">{rn}I", ro)
-            rodata_ok = rodata_ok and all((a & mk) == (b & mk) for a, b, mk in zip(rw_ref, rw_cand, ro_mask))
+        ref_ro = _load_rodata_slice(sec, rodata_vma, len(ro))
+        if ref_ro is None:
+            rodata_ok = False
         else:
-            rodata_ok = rodata_ok and (ro == ref_ro)
+            # Mask R_MIPS_32 relocs in .rodata (e.g. jump tables)
+            ro_relocs = relocs.get(".rodata", [])
+            if ro_relocs:
+                ro_mask = pfi.build_reloc_mask(len(ro), ro_relocs)
+                rn = len(ro) // 4
+                rw_ref = struct.unpack(f">{rn}I", ref_ro)
+                rw_cand = struct.unpack(f">{rn}I", ro)
+                rodata_ok = rodata_ok and all((a & mk) == (b & mk) for a, b, mk in zip(rw_ref, rw_cand, ro_mask))
+            else:
+                rodata_ok = rodata_ok and (ro == ref_ro)
 
     hygiene_ok = None
     if check_hygiene:
@@ -258,8 +308,8 @@ def main():
     dis = "--dis" in flags
     aligned = "--aligned" in flags
     strict = "--strict" in flags
-    profile = "gcc2951_w32_o2_4300_asn64"
-    sec = ".ovl.text"
+    profile = "gcc281_o2_asn64"
+    sec = ".ovl0.text"
     rodata_vma = None
     for f in flags:
         if f.startswith("--profile="):

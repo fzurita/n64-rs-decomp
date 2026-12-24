@@ -309,11 +309,11 @@ def main():
     ap.add_argument("seed", type=int)
     ap.add_argument("extras", nargs="?", default=None)
 
-    ap.add_argument("--jobs", type=int, default=8)
+    ap.add_argument("--jobs", type=int, default=3)
     ap.add_argument("--beam", type=int, default=None)
     ap.add_argument("--score", choices=["exact", "hybrid", "op"], default=None)
-    ap.add_argument("--profile", default="gcc2951_w32_o2_4300_asn64")
-    ap.add_argument("--sec", default=".ovl.text")
+    ap.add_argument("--profile", default="gcc281_o2_asn64")
+    ap.add_argument("--sec", default=".ovl0.text")
     ap.add_argument("--rodata-vma", default=None)
     ap.add_argument("--rodata-size", type=int, default=None)
 
