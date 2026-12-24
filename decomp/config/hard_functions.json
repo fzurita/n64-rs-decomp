@@ -71,36 +71,6 @@
       "notes": "Tally_BuildText; second half 0x4f8..0xaa8 0B diff; ours CSEs `level == 0x10` across 0x34c/0x384/0x3bc and reuses `%hi(D_801216e0)` at 0x250."
     },
     {
-      "vaddr": "0x800362c4",
-      "name": "List_Next",
-      "size": 232,
-      "section": ".main.text2",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 43,
-      "wip": "decomp/build/sub_main2/hard/func_800362c4.c",
-      "notes": "size=228/dw=43; retail has extra 0x48 move v0, v1 before sll v0, v0, 3 in Iter_Valid."
-    },
-    {
-      "vaddr": "0x8006e830",
-      "name": "func_8006e830",
-      "size": 116,
-      "section": ".main.text2",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 18,
-      "wip": "decomp/build/sub_main2/hard/func_8006e830.c",
-      "notes": "dw=18; unused 8B stack slot (sp-40 vs sp-32) and s0/s1 swap."
-    },
-    {
-      "vaddr": "0x80052be4",
-      "name": "func_80052be4",
-      "size": 376,
-      "section": ".main.text2",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 101,
-      "wip": "decomp/build/sub_main2/hard/func_80052be4.c",
-      "notes": "size=404/dw=101; struct layout / loop shape WIP."
-    },
-    {
       "vaddr": "0x8009b9b0",
       "name": "ovl0_func_8009b9b0",
       "size": 416,
@@ -129,66 +99,6 @@
       "best_dw": 2,
       "wip": "decomp/build/sub_hard_t1_ovl0/still_hard/ovl0_func_800c45c8.c",
       "notes": "HARD T1 improved dw=15->2, op_dw=0, 64/64B (only $f2 vs $f4 at 0x0 mtc1 / 0x24 swc1; full notes in sub_hard_t1_ovl0/still_hard/ovl0_func_800c45c8.txt)"
-    },
-    {
-      "vaddr": "0x8005e338",
-      "name": "func_8005e338",
-      "size": 504,
-      "section": ".main.text2",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 83,
-      "wip": "decomp/build/sub_main2_hi/hard/func_8005e338.c",
-      "notes": "size=500/504 ro_ok=True dw=83: target reloads &D_80127990 3 times with extra move a0,t0/move a3,a0"
-    },
-    {
-      "vaddr": "0x8005f388",
-      "name": "func_8005f388",
-      "size": 560,
-      "section": ".main.text2",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 45,
-      "wip": "decomp/build/sub_main2_hi/hard/func_8005f388.c",
-      "notes": "548/560B ro_ok=True dw=45: FP regalloc ($f6/$f8 vs $f8/$f10) in ray-sphere dot/norm + GCC folds func_8005e530!=0 into sltu instead of bnez+li 1+move 0 (-12B)"
-    },
-    {
-      "vaddr": "0x8006f880",
-      "name": "func_8006f880",
-      "size": 456,
-      "section": ".main.text2",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 18,
-      "wip": "decomp/build/sub_main2_hi/hard/func_8006f880.c",
-      "notes": "size=456/456 ro_ok=True dw=18: GIV base offset is addiu s0,a0,40 vs move s0,a0 (all 18 diffs are +-40 displacement)"
-    },
-    {
-      "vaddr": "0x80070df0",
-      "name": "func_80070df0",
-      "size": 592,
-      "section": ".main.text2",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 37,
-      "wip": "decomp/build/sub_main2_hi/hard/func_80070df0.c",
-      "notes": "592/592B dw=37: s0/s1 swapped (obj vs vars) and f4/f6 swapped (a vs b), plus standalone .rodata jtbl alignment (4B pad at 0x8003448c)"
-    },
-    {
-      "vaddr": "0x80071d0c",
-      "name": "func_80071d0c",
-      "size": 692,
-      "section": ".main.text2",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": null,
-      "wip": "decomp/build/sub_main2_hi/hard/func_80071d0c.c",
-      "notes": "676/692B ro_ok=True: every instruction matches except target hoists s2=&hpArg and s3=%hi(func_80074c34) out of do-while loop (+16B saves/restores) and schedules lwc1 dt before addiu sp"
-    },
-    {
-      "vaddr": "0x80076e00",
-      "name": "func_80076e00",
-      "size": 532,
-      "section": ".main.text2",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 86,
-      "wip": "decomp/build/sub_main2_hi/hard/func_80076e00.c",
-      "notes": "size=528/532 dw=86: target emits xor;sltiu;bnel v0,1 for D_800940d0[i]==hash instead of direct bnel"
     },
     {
       "vaddr": "0x8000a2a4",
@@ -641,36 +551,6 @@
       "notes": "size=4060 (-4B), ro_ok=True; same sw zero,36(sp); lw a2,36(sp) quirk as 0x800d8c40"
     },
     {
-      "vaddr": "0x80035a54",
-      "name": "func_80035a54",
-      "size": 332,
-      "section": ".main.text2",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": null,
-      "wip": "decomp/build/sub_main2_lo/hard/func_80035a54.c",
-      "notes": "0x80035a54 (332 B): size=324 vs 332; PoolNode priority insert loop differs by 2 insns + early return layout."
-    },
-    {
-      "vaddr": "0x800363ac",
-      "name": "func_800363ac",
-      "size": 236,
-      "section": ".main.text2",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": null,
-      "wip": "decomp/build/sub_main2_lo/hard/func_800363ac.c",
-      "notes": "0x800363ac (236 B): size=232 vs 236; delay-slot move v0,v1 vs sll v0,v1,3 at 0x48 shifts rest of function by 4 B."
-    },
-    {
-      "vaddr": "0x80038cec",
-      "name": "func_80038cec",
-      "size": 556,
-      "section": ".main.text2",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 31,
-      "wip": "decomp/build/sub_main2_lo/hard/func_80038cec.c",
-      "notes": "0x80038cec (556 B): size=556 exact (best dw=31); inline init_cam_defaults override scheduling around sp.unk64/68/6C..72 and D_801217b0 floats."
-    },
-    {
       "vaddr": "0x8003b144",
       "name": "func_8003b144",
       "size": 2416,
@@ -681,26 +561,6 @@
       "notes": "0x8003b144 (2416 B): size=2420 ro=32 dw=206 aligned_op_dw=17; exact logic, +4B nop at 0x884 and cyclic s2/s3/s4 + t7/t9 reg shift."
     },
     {
-      "vaddr": "0x8003d3c0",
-      "name": "func_8003d3c0",
-      "size": 484,
-      "section": ".main.text2",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": null,
-      "wip": "decomp/build/sub_main2_lo/hard/func_8003d3c0.c",
-      "notes": "0x8003d3c0 (484 B): size=492..496 vs 484; hoisting ov pointer spills s0, keeping inline fails to hoist due to u8* alias."
-    },
-    {
-      "vaddr": "0x8003d6a0",
-      "name": "func_8003d6a0",
-      "size": 372,
-      "section": ".main.text2",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": null,
-      "wip": "decomp/build/sub_main2_lo/hard/func_8003d6a0.c",
-      "notes": "0x8003d6a0 (372 B): size=364 vs 372; reverse loop + AnimTrack pointer GIV differs by 2 insns."
-    },
-    {
       "vaddr": "0x8003db14",
       "name": "func_8003db14",
       "size": 3044,
@@ -709,26 +569,6 @@
       "best_dw": null,
       "wip": "decomp/build/sub_main2_lo/hard/func_8003db14.c",
       "notes": "0x8003db14 (3044 B, L3d_Load): 761 insns, 28 jals, 73 branches, 151 FP ops, 2 jump tables, no m2c draft; parked by Easy Sweeper (ref: rs3d/src/world/l3d.c)"
-    },
-    {
-      "vaddr": "0x8003f220",
-      "name": "func_8003f220",
-      "size": 692,
-      "section": ".main.text2",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 84,
-      "wip": "decomp/build/sub_main2_lo/hard/func_8003f220.c",
-      "notes": "0x8003f220 (692 B): size=692 exact on v1 (dw=84); only loop-2 (0x6c..0x104) delay-slot li 920 vs beqzl move a1,0."
-    },
-    {
-      "vaddr": "0x8003fd18",
-      "name": "func_8003fd18",
-      "size": 612,
-      "section": ".main.text2",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 97,
-      "wip": "decomp/build/sub_main2_lo/hard/func_8003fd18.c",
-      "notes": "0x8003fd18 (612 B): size=608 dw=97 (tail-recursive func_8003fd18 matches frame & clamp; missing 1 insn andi v1,v0,0xFFFF at 0xec + s0/s1 swap)."
     },
     {
       "vaddr": "0x8003ff7c",
@@ -766,69 +606,9 @@
       "size": 612,
       "section": ".main.text2",
       "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 30,
-      "wip": "decomp/build/sub_main2_lo/hard/func_800482dc.c",
-      "notes": "0x800482dc (612 B): size=612 dw=30 (0x0080..0x0260 exact except 2 adds at 0xc0/0xc4; prologue schedules &D_801298e8[arg0] before &D_80128e38[arg0][5])."
-    },
-    {
-      "vaddr": "0x8004a8c4",
-      "name": "func_8004a8c4",
-      "size": 440,
-      "section": ".main.text2",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": null,
-      "wip": "decomp/build/sub_main2_lo/hard/func_8004a8c4.c",
-      "notes": "0x8004a8c4 (440 B): size=432 vs 440; retail duplicates lui/addiu D_801298e8 across if(D_80128e30==1) branch + minor store sched."
-    },
-    {
-      "vaddr": "0x8004c47c",
-      "name": "func_8004c47c",
-      "size": 332,
-      "section": ".main.text2",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": null,
-      "wip": "decomp/build/sub_main2_lo/hard/func_8004c47c.c",
-      "notes": "0x8004c47c (332 B): size=320 vs 332; AnimSlot loop hoists float constants into $f20/$f22/$f24 + s8=0x80000000 in retail."
-    },
-    {
-      "vaddr": "0x8004c5c8",
-      "name": "func_8004c5c8",
-      "size": 296,
-      "section": ".main.text2",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": null,
-      "wip": "decomp/build/sub_main2_lo/hard/func_8004c5c8.c",
-      "notes": "0x8004c5c8 (296 B): size=292 vs 296; loop GIV split (s0=&slot.accum, s1=&slot, s2=i, s3=0x80000000) vs single pointer walker."
-    },
-    {
-      "vaddr": "0x8004fbc4",
-      "name": "func_8004fbc4",
-      "size": 540,
-      "section": ".main.text2",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": null,
-      "wip": "decomp/build/sub_main2_lo/hard/func_8004fbc4.c",
-      "notes": "0x8004fbc4 (540 B): size=532..544 vs 540; matrix parent-walk loop and c_memcpy branch scheduling."
-    },
-    {
-      "vaddr": "0x8004fde0",
-      "name": "func_8004fde0",
-      "size": 628,
-      "section": ".main.text2",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": null,
-      "wip": "decomp/build/sub_main2_lo/hard/func_8004fde0.c",
-      "notes": "0x8004fde0 (628 B): size=624 vs 628; twin of 0x8004fbc4 with index-lookup fast path + register assignment."
-    },
-    {
-      "vaddr": "0x80050b9c",
-      "name": "func_80050b9c",
-      "size": 212,
-      "section": ".main.text2",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": null,
-      "wip": "decomp/build/sub_main2_lo/hard/func_80050b9c.c",
-      "notes": "0x80050b9c (212 B): size=216 vs 212; inner loop recomputes addiu a2,a3,8 instead of hoisting t2=a3+8 outside outer loop."
+      "best_dw": 13,
+      "wip": "decomp/build/sub_hard_t2_m2s/still_hard/func_800482dc.c",
+      "notes": "HARD T2 improved dw=30->13 (all regs exact, 0x0000..0x0044 & 0x007c..0x0260 bit-exact; only 0x0048..0x0078 sched1 priority between sh and move a0,s3; full notes in sub_hard_t2_m2s/still_hard/func_800482dc.txt)"
     },
     {
       "vaddr": "0x800523b4",
@@ -859,16 +639,6 @@
       "best_dw": null,
       "wip": "decomp/build/sub_main2_lo/hard/func_800540d4.c",
       "notes": "0x800540d4 (4312 B, Laser_Create): 1078 insns, 45 jals, 77 branches, 272 FP ops, 2 jump tables, no m2c draft; parked by Easy Sweeper (ref: rs3d/src/weapons/weapons.c)"
-    },
-    {
-      "vaddr": "0x80056ce0",
-      "name": "func_80056ce0",
-      "size": 556,
-      "section": ".main.text2",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": null,
-      "wip": "decomp/build/sub_main2_lo/hard/func_80056ce0.c",
-      "notes": "0x80056ce0 (556 B): 0x000..0x180 exact; tail 0x184..0x228 vel/pos FP update differs by 4..12 B."
     },
     {
       "vaddr": "0x80057208",
