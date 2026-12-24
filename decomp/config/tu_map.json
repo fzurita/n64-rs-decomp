@@ -2931,6 +2931,74 @@
    "text_size": 196
   },
   {
+   "id": "main/musyx/func_8007e280",
+   "src": "src/matching/main/musyx/func_8007e280.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x8007e280",
+   "text_size": 532
+  },
+  {
+   "id": "main/musyx/func_8007e670",
+   "src": "src/matching/main/musyx/func_8007e670.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x8007e670",
+   "text_size": 640,
+   "rodata_vma": "0x80034da0",
+   "rodata_size": 48,
+   "rodata_seg": "main_data1"
+  },
+  {
+   "id": "main/musyx/func_8007e8f0",
+   "src": "src/matching/main/musyx/func_8007e8f0.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x8007e8f0",
+   "text_size": 624,
+   "rodata_vma": "0x80034dd0",
+   "rodata_size": 64,
+   "rodata_seg": "main_data1"
+  },
+  {
+   "id": "main/musyx/func_8007eb60",
+   "src": "src/matching/main/musyx/func_8007eb60.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x8007eb60",
+   "text_size": 200
+  },
+  {
+   "id": "main/musyx/func_8007ec28",
+   "src": "src/matching/main/musyx/func_8007ec28.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x8007ec28",
+   "text_size": 396,
+   "rodata_vma": "0x80034e10",
+   "rodata_size": 24,
+   "rodata_seg": "main_data1"
+  },
+  {
+   "id": "main/musyx/func_8007edb4",
+   "src": "src/matching/main/musyx/func_8007edb4.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x8007edb4",
+   "text_size": 464,
+   "rodata_vma": "0x80034e28",
+   "rodata_size": 64,
+   "rodata_seg": "main_data1"
+  },
+  {
+   "id": "main/musyx/func_8007ef84",
+   "src": "src/matching/main/musyx/func_8007ef84.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x8007ef84",
+   "text_size": 272
+  },
+  {
    "id": "main/musyx/hwAllocSampleBlock",
    "src": "src/matching/main/musyx/hwAllocSampleBlock.c",
    "profile": "gcc281_o2_asn64",
@@ -2953,6 +3021,87 @@
    "section": ".main.text2",
    "text_vma": "0x8007f2e8",
    "text_size": 152
+  },
+  {
+   "id": "main/musyx/func_8007f380",
+   "src": "src/matching/main/musyx/func_8007f380.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x8007f380",
+   "text_size": 1428
+  },
+  {
+   "id": "main/musyx/func_80080280",
+   "src": "src/matching/main/musyx/func_80080280.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x80080280",
+   "text_size": 764
+  },
+  {
+   "id": "main/musyx/func_8008057c",
+   "src": "src/matching/main/musyx/func_8008057c.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x8008057c",
+   "text_size": 136,
+   "rodata_vma": "0x80034e80",
+   "rodata_size": 8,
+   "rodata_seg": "main_data1"
+  },
+  {
+   "id": "main/musyx/func_80080604",
+   "src": "src/matching/main/musyx/func_80080604.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x80080604",
+   "text_size": 1248
+  },
+  {
+   "id": "main/musyx/func_80080ae4",
+   "src": "src/matching/main/musyx/func_80080ae4.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x80080ae4",
+   "text_size": 596,
+   "rodata_vma": "0x80034ea0",
+   "rodata_size": 24,
+   "rodata_seg": "main_data1"
+  },
+  {
+   "id": "main/musyx/func_80080d38",
+   "src": "src/matching/main/musyx/func_80080d38.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x80080d38",
+   "text_size": 360
+  },
+  {
+   "id": "main/musyx/func_80080ea0",
+   "src": "src/matching/main/musyx/func_80080ea0.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x80080ea0",
+   "text_size": 460
+  },
+  {
+   "id": "main/musyx/func_8008106c",
+   "src": "src/matching/main/musyx/func_8008106c.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x8008106c",
+   "text_size": 392
+  },
+  {
+   "id": "main/musyx/hwInitSamplePlayback",
+   "src": "src/matching/main/musyx/hwInitSamplePlayback.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x800811f4",
+   "text_size": 396,
+   "rodata_vma": "0x80034eb8",
+   "rodata_size": 16,
+   "rodata_seg": "main_data1"
   },
   {
    "id": "main/text2/func_80081380",
@@ -2995,6 +3144,14 @@
    "text_size": 72
   },
   {
+   "id": "main/musyx/func_800814a0",
+   "src": "src/matching/main/musyx/func_800814a0.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x800814a0",
+   "text_size": 180
+  },
+  {
    "id": "main/text2/func_80081554",
    "src": "src/matching/main/text2/func_80081554.c",
    "profile": "gcc281_o2_asn64",
@@ -3009,6 +3166,25 @@
    "section": ".main.text2",
    "text_vma": "0x80081580",
    "text_size": 8
+  },
+  {
+   "id": "main/musyx/func_80081588",
+   "src": "src/matching/main/musyx/func_80081588.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x80081588",
+   "text_size": 88
+  },
+  {
+   "id": "main/musyx/func_800815e0",
+   "src": "src/matching/main/musyx/func_800815e0.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x800815e0",
+   "text_size": 96,
+   "rodata_vma": "0x80034ec8",
+   "rodata_size": 8,
+   "rodata_seg": "main_data1"
   },
   {
    "id": "main/text2/func_80081640",
@@ -3049,6 +3225,22 @@
    "section": ".main.text2",
    "text_vma": "0x80081724",
    "text_size": 108
+  },
+  {
+   "id": "main/musyx/hwBreak",
+   "src": "src/matching/main/musyx/hwBreak.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x80081790",
+   "text_size": 72
+  },
+  {
+   "id": "main/musyx/hwOff",
+   "src": "src/matching/main/musyx/hwOff.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x800817d8",
+   "text_size": 104
   },
   {
    "id": "main/text2/func_80081840",
@@ -3145,6 +3337,50 @@
    "section": ".main.text2",
    "text_vma": "0x800819b4",
    "text_size": 16
+  },
+  {
+   "id": "main/musyx/func_800819d0",
+   "src": "src/matching/main/musyx/func_800819d0.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x800819d0",
+   "text_size": 128,
+   "rodata_vma": "0x80034ee0",
+   "rodata_size": 16,
+   "rodata_seg": "main_data1"
+  },
+  {
+   "id": "main/musyx/func_80081a50",
+   "src": "src/matching/main/musyx/func_80081a50.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x80081a50",
+   "text_size": 852,
+   "rodata_vma": "0x80034ef0",
+   "rodata_size": 96,
+   "rodata_seg": "main_data1"
+  },
+  {
+   "id": "main/musyx/sndGetPitch",
+   "src": "src/matching/main/musyx/sndGetPitch.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x80081da4",
+   "text_size": 264,
+   "rodata_vma": "0x80034f50",
+   "rodata_size": 24,
+   "rodata_seg": "main_data1"
+  },
+  {
+   "id": "main/musyx/hwScaleSemitone",
+   "src": "src/matching/main/musyx/hwScaleSemitone.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x80081eac",
+   "text_size": 92,
+   "rodata_vma": "0x80034f68",
+   "rodata_size": 8,
+   "rodata_seg": "main_data1"
   },
   {
    "id": "main/musyx/hwTruncF64",
@@ -3329,6 +3565,22 @@
    "text_size": 120
   },
   {
+   "id": "main/musyx/func_80084290",
+   "src": "src/matching/main/musyx/func_80084290.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x80084290",
+   "text_size": 916
+  },
+  {
+   "id": "main/musyx/func_80084624",
+   "src": "src/matching/main/musyx/func_80084624.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x80084624",
+   "text_size": 444
+  },
+  {
    "id": "main/text2/func_800847e0",
    "src": "src/matching/main/text2/func_800847e0.c",
    "profile": "gcc281_o2_asn64",
@@ -3337,12 +3589,60 @@
    "text_size": 8
   },
   {
+   "id": "main/musyx/sndSeqPlay",
+   "src": "src/matching/main/musyx/sndSeqPlay.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x800847e8",
+   "text_size": 288
+  },
+  {
    "id": "main/text2/func_80084908",
    "src": "src/matching/main/text2/func_80084908.c",
    "profile": "gcc281_o2_asn64",
    "section": ".main.text2",
    "text_vma": "0x80084908",
    "text_size": 12
+  },
+  {
+   "id": "main/musyx/seqPlaySong",
+   "src": "src/matching/main/musyx/seqPlaySong.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x80084914",
+   "text_size": 332
+  },
+  {
+   "id": "main/musyx/func_80084a60",
+   "src": "src/matching/main/musyx/func_80084a60.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x80084a60",
+   "text_size": 176
+  },
+  {
+   "id": "main/musyx/func_80084b10",
+   "src": "src/matching/main/musyx/func_80084b10.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x80084b10",
+   "text_size": 176
+  },
+  {
+   "id": "main/musyx/func_80084bc0",
+   "src": "src/matching/main/musyx/func_80084bc0.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x80084bc0",
+   "text_size": 180
+  },
+  {
+   "id": "main/musyx/func_80084c74",
+   "src": "src/matching/main/musyx/func_80084c74.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x80084c74",
+   "text_size": 200
   },
   {
    "id": "main/text2/func_80084d3c",
@@ -3361,6 +3661,25 @@
    "text_size": 28
   },
   {
+   "id": "main/musyx/func_80084d80",
+   "src": "src/matching/main/musyx/func_80084d80.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x80084d80",
+   "text_size": 316
+  },
+  {
+   "id": "main/musyx/sndStreamAlloc",
+   "src": "src/matching/main/musyx/sndStreamAlloc.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x80084ebc",
+   "text_size": 468,
+   "rodata_vma": "0x80034fb0",
+   "rodata_size": 16,
+   "rodata_seg": "main_data1"
+  },
+  {
    "id": "main/text2/func_80085090",
    "src": "src/matching/main/text2/func_80085090.c",
    "profile": "gcc281_o2_asn64",
@@ -3375,6 +3694,22 @@
    "section": ".main.text2",
    "text_vma": "0x8008509c",
    "text_size": 112
+  },
+  {
+   "id": "main/musyx/sndStreamMixParameter",
+   "src": "src/matching/main/musyx/sndStreamMixParameter.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x8008510c",
+   "text_size": 164
+  },
+  {
+   "id": "main/musyx/func_800851b0",
+   "src": "src/matching/main/musyx/func_800851b0.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x800851b0",
+   "text_size": 56
   },
   {
    "id": "main/musyx/hwStreamFlushVoices",
@@ -3607,6 +3942,14 @@
    "text_size": 40
   },
   {
+   "id": "main/musyx/func_80086f74",
+   "src": "src/matching/main/musyx/func_80086f74.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x80086f74",
+   "text_size": 36
+  },
+  {
    "id": "main/text2/func_80086f98",
    "src": "src/matching/main/text2/func_80086f98.c",
    "profile": "gcc281_o2_asn64",
@@ -3647,12 +3990,28 @@
    "text_size": 8
   },
   {
+   "id": "main/musyx/func_80087100",
+   "src": "src/matching/main/musyx/func_80087100.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x80087100",
+   "text_size": 216
+  },
+  {
    "id": "main/text2/func_800871d8",
    "src": "src/matching/main/text2/func_800871d8.c",
    "profile": "gcc281_o2_asn64",
    "section": ".main.text2",
    "text_vma": "0x800871d8",
    "text_size": 60
+  },
+  {
+   "id": "main/musyx/func_80087214",
+   "src": "src/matching/main/musyx/func_80087214.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x80087214",
+   "text_size": 216
   },
   {
    "id": "main/text2/func_800872ec",
@@ -3671,12 +4030,28 @@
    "text_size": 16
   },
   {
+   "id": "main/musyx/func_80087338",
+   "src": "src/matching/main/musyx/func_80087338.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x80087338",
+   "text_size": 32
+  },
+  {
    "id": "main/text2/func_80087358",
    "src": "src/matching/main/text2/func_80087358.c",
    "profile": "gcc281_o2_asn64",
    "section": ".main.text2",
    "text_vma": "0x80087358",
    "text_size": 8
+  },
+  {
+   "id": "main/musyx/inpSetMidiCtrl14",
+   "src": "src/matching/main/musyx/inpSetMidiCtrl14.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x80087360",
+   "text_size": 756
   },
   {
    "id": "main/musyx/inpResetMidiCtrl",

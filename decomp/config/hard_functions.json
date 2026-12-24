@@ -139,6 +139,26 @@
       "best_dw": 12,
       "wip": "decomp/build/sub_main1/hard/func_8001ca04.c",
       "notes": "dw=12, sdiff=4; D_8010c034 reload / else-branch return 1 merging."
+    },
+    {
+      "vaddr": "0x8007e494",
+      "name": "hwAllocStudioBuf",
+      "size": 476,
+      "section": ".main.text2",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 4,
+      "wip": "decomp/build/sub_musyx3/hard/func_8007e494.c",
+      "notes": "dw=4, size=476/476; s1/s2 greg swap between n and obj; do{}while(0) flips s1/s2 exact elsewhere but blocks sched1 hoisting lui/ori 0xaaaa_aaab."
+    },
+    {
+      "vaddr": "0x8007f914",
+      "name": "hwBuildVoiceSubRec",
+      "size": 2412,
+      "section": ".main.text2",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 490,
+      "wip": "decomp/build/sub_musyx3/hard/func_8007f914.c",
+      "notes": "size=2404/2412 (-8B), rodata 0x80034e68 (24B) ok; s1/s2/s3 cyclic rotation + GCC folds andi 0xff on u8 src1_lo/src2_lo."
     }
   ]
 }
