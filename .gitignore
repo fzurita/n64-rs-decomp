@@ -11,7 +11,9 @@ pc_port/build*/
 pc_port/third_party/
 
 # Local toolchains, venvs, permuter checkouts, scratch
+.toolchain
 .toolchain/
+.venv
 .venv/
 tools/permuter/src
 scratch/

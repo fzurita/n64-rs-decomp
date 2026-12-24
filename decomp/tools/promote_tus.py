@@ -60,6 +60,15 @@ def main():
         if m:
             existing_syms[m.group(1)] = int(m.group(2), 16)
 
+    existing_ranges = {}
+    for t in tu_map["tus"]:
+        sec = t["section"]
+        tv = int(t["text_vma"], 0)
+        existing_ranges.setdefault(sec, []).append((tv, tv + t["text_size"], t["id"]))
+        if t.get("rodata_vma") and t.get("rodata_size"):
+            rv = int(t["rodata_vma"], 0)
+            existing_ranges.setdefault("RO:" + t.get("rodata_seg", ""), []).append((rv, rv + t["rodata_size"], t["id"]))
+
     all_defs = {}
     for t in tu_map["tus"]:
         obj = os.path.join(RS_DECOMP, "build", "matching", t["id"] + ".o")
@@ -67,7 +76,7 @@ def main():
             shdrs, by_name, syms, _ = p.parse_elf32_obj(obj)
             tvma = int(t["text_vma"], 0)
             for s in syms:
-                if s["bind"] == 1 and s["shndx"] != 0 and s["name"]:
+                if s["bind"] == 1 and 0 < s["shndx"] < len(shdrs) and s["name"]:
                     sn = shdrs[s["shndx"]]["name"]
                     if sn == t["section"]:
                         all_defs[s["name"]] = tvma + s["value"]
@@ -96,6 +105,11 @@ def main():
             sys.executable, os.path.join(RS_DECOMP, "tools", "sn64_cc_wrap.py"),
             f"--profile={args.profile}",
             "-I", os.path.join(RS_DECOMP, "include"),
+            "-I", os.path.join(RS_DECOMP, "include", "ultralib"),
+            "-I", os.path.join(RS_DECOMP, "include", "ultralib", "compiler", "gcc"),
+            "-I", os.path.join(RS_DECOMP, "include", "ultralib", "PR"),
+            "-I", os.path.join(RS_DECOMP, "include", "ultralib", "PRinternal"),
+            "-I", os.path.join(RS_DECOMP, "include", "ultralib", "internal"),
             "-I", RS_DECOMP,
             f"--section={args.section}",
             src_c, "-o", out_o,
@@ -106,6 +120,21 @@ def main():
             continue
 
         shdrs, by_name, syms, rels = p.parse_elf32_obj(out_o)
+        # Guard against unmapped .data / .bss / COMMON emissions (which would shift addresses at link time)
+        bad_sec = None
+        for secn in (".data", ".bss", ".sdata", ".sbss"):
+            if secn in by_name and by_name[secn]["sh_size"] > 0:
+                bad_sec = f"{secn}({by_name[secn]['sh_size']}B)"
+                break
+        if not bad_sec:
+            for s in syms:
+                if s["shndx"] == 0xFFF2:
+                    bad_sec = f"COMMON({s['name']})"
+                    break
+        if bad_sec:
+            print(f"UNMAPPED_DATA {tid}: emits {bad_sec}")
+            continue
+
         tb = by_name[args.section]["data"]
         rlist = rels.get(args.section, [])
         masks = p.build_reloc_mask(len(tb), rlist)
@@ -131,6 +160,14 @@ def main():
 
         tvma = seg_vma + hits[0]
         trom = sc["rom_off"] + hits[0]
+        ovl_hit = None
+        for r0, r1, rid in existing_ranges.get(args.section, []):
+            if tvma < r1 and (tvma + len(tb)) > r0:
+                ovl_hit = rid
+                break
+        if ovl_hit:
+            print(f"TEXT_OVERLAP {tid} @ {tvma:#x} overlaps {ovl_hit}")
+            continue
         ok, sym_addrs, sec_addrs, err = p.solve_relocs(rom, trom, tvma, tb, rlist, syms, args.section)
         if not ok:
             print(f"RELOC_ERR {tid} @ {tvma:#x}: {err}")
@@ -185,10 +222,19 @@ def main():
                         ro_size = -1; break
         if ro_size < 0:
             continue
+        if ro_size > 0:
+            ro_ovl = None
+            for r0, r1, rid in existing_ranges.get("RO:" + (ro_seg or ""), []):
+                if ro_vma < r1 and (ro_vma + ro_size) > r0:
+                    ro_ovl = rid
+                    break
+            if ro_ovl:
+                print(f"RODATA_OVERLAP {tid} @ {ro_vma:#x} overlaps {ro_ovl}")
+                continue
 
         tu_defs = {}
         for s in syms:
-            if s["bind"] == 1 and s["shndx"] != 0 and s["name"]:
+            if s["bind"] == 1 and 0 < s["shndx"] < len(shdrs) and s["name"]:
                 if shdrs[s["shndx"]]["name"] == args.section:
                     tu_defs[s["name"]] = tvma + s["value"]
 
@@ -219,6 +265,9 @@ def main():
             entry["rodata_size"] = ro_size
             entry["rodata_seg"] = ro_seg
         promoted.append(entry)
+        existing_ranges.setdefault(args.section, []).append((tvma, tvma + len(tb), tid))
+        if ro_size > 0:
+            existing_ranges.setdefault("RO:" + (ro_seg or ""), []).append((ro_vma, ro_vma + ro_size, tid))
         ro_s = f" +rodata {ro_vma:#x}({ro_size}B)" if ro_size else ""
         print(f"MATCH {tvma:#010x} ({len(tb):5d} B){ro_s}  {tid}  (defs={len(tu_defs)}, ext={len(sym_addrs)})")
 

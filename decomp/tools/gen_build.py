@@ -334,7 +334,7 @@ def main():
         sec = tu["section"]
         mk.append(f"{obj}: {src}")
         mk.append("\t@mkdir -p $(dir $@)")
-        mk.append(f"\t$(CC_WRAP) --profile={prof} --section={sec} -I include -I . $< -o $@")
+        mk.append(f"\t$(CC_WRAP) --profile={prof} --section={sec} -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@")
 
     with open(MK_PATH, "w") as f:
         f.write("\n".join(mk) + "\n")
