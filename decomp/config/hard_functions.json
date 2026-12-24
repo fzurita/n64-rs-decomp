@@ -101,26 +101,6 @@
       "notes": "size=404/dw=101; struct layout / loop shape WIP."
     },
     {
-      "vaddr": "0x800be2d8",
-      "name": "ovl0_func_800be2d8",
-      "size": 356,
-      "section": ".ovl0.text",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 8,
-      "wip": "decomp/build/sub_ovl0/hard/ovl0_func_800be2d8.c",
-      "notes": "dw=8, op_dw=2; stuck after hill-climb and micro-permuter."
-    },
-    {
-      "vaddr": "0x800a5640",
-      "name": "ovl0_func_800a5640",
-      "size": 236,
-      "section": ".ovl0.text",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 15,
-      "wip": "decomp/build/sub_ovl0/hard/ovl0_func_800a5640.c",
-      "notes": "dw=15; GCC strength-reduces ovl0_D_800fd330[i] to a0+=4 instead of sll+addu."
-    },
-    {
       "vaddr": "0x8009b9b0",
       "name": "ovl0_func_8009b9b0",
       "size": 416,
@@ -146,19 +126,9 @@
       "size": 64,
       "section": ".ovl0.text",
       "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 15,
-      "wip": "decomp/build/sub_ovl0/hard/ovl0_func_800c45c8.c",
-      "notes": "size=60/64, dw=15; retail moves a1 into f4 (mtc1/swc1) instead of sw a1,20(sp) while keeping lui a1,0x3d40."
-    },
-    {
-      "vaddr": "0x800e75b0",
-      "name": "ovl0_func_800e75b0",
-      "size": 772,
-      "section": ".ovl0.text",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 1,
-      "wip": "decomp/build/sub_ovl0/ovl0_func_800e75b0.c",
-      "notes": "RELOC_ERR local R_MIPS_26 mismatch at +0x6c (branch target diff masked by exact_dw)."
+      "best_dw": 2,
+      "wip": "decomp/build/sub_hard_t1_ovl0/still_hard/ovl0_func_800c45c8.c",
+      "notes": "HARD T1 improved dw=15->2, op_dw=0, 64/64B (only $f2 vs $f4 at 0x0 mtc1 / 0x24 swc1; full notes in sub_hard_t1_ovl0/still_hard/ovl0_func_800c45c8.txt)"
     },
     {
       "vaddr": "0x8005d4d4",
@@ -481,76 +451,6 @@
       "notes": "size=4436/4436 exact, rodata=24B ro_ok=True, dw=179 (aligned_op_dw=19 / 1109 insns)."
     },
     {
-      "vaddr": "0x800a1638",
-      "name": "ovl0_func_800a1638",
-      "size": 1660,
-      "section": ".ovl0.text",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 3,
-      "wip": "decomp/build/sub_ovl0_lo/hard/ovl0_func_800a1638.c",
-      "notes": "size=1660/1660, dw=3; 3-insn schedule swap at 0x298/0x29c/0x2a8"
-    },
-    {
-      "vaddr": "0x8009b110",
-      "name": "ovl0_func_8009b110",
-      "size": 348,
-      "section": ".ovl0.text",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 4,
-      "wip": "decomp/build/sub_ovl0_lo/hard/ovl0_func_8009b110.c",
-      "notes": "size=348/348, dw=4, op_dw=0; f2/f24 swap"
-    },
-    {
-      "vaddr": "0x8009b84c",
-      "name": "ovl0_func_8009b84c",
-      "size": 356,
-      "section": ".ovl0.text",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 4,
-      "wip": "decomp/build/sub_ovl0_lo/hard/ovl0_func_8009b84c.c",
-      "notes": "dw=4 (344+12 nop), op_dw=0; f2/f24 swap"
-    },
-    {
-      "vaddr": "0x800ca364",
-      "name": "ovl0_func_800ca364",
-      "size": 816,
-      "section": ".ovl0.text",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 5,
-      "wip": "decomp/build/sub_ovl0_lo/hard/ovl0_func_800ca364.c",
-      "notes": "size=816/816, dw=5; li s3,16 scheduled 4 insns earlier"
-    },
-    {
-      "vaddr": "0x8009c0b4",
-      "name": "ovl0_func_8009c0b4",
-      "size": 5468,
-      "section": ".ovl0.text",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 6,
-      "wip": "decomp/build/sub_ovl0_lo/hard/ovl0_func_8009c0b4.c",
-      "notes": "Speeder_Control; size=5468/5468, rodata=192 ro_ok=True, dw=6/1367"
-    },
-    {
-      "vaddr": "0x800a572c",
-      "name": "ovl0_func_800a572c",
-      "size": 80,
-      "section": ".ovl0.text",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 8,
-      "wip": "decomp/build/sub_ovl0_lo/hard/ovl0_func_800a572c.c",
-      "notes": "size=80/80, dw=8; same ovl0_D_800fd330 pattern as 0x800a5640"
-    },
-    {
-      "vaddr": "0x800b8150",
-      "name": "ovl0_func_800b8150",
-      "size": 1908,
-      "section": ".ovl0.text",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 11,
-      "wip": "decomp/build/sub_ovl0_lo/hard/ovl0_func_800b8150.c",
-      "notes": "size=1908/1908, dw=11; MEM_IN_STRUCT_P alias/sched at 0x4e4..0x50c"
-    },
-    {
       "vaddr": "0x800b04b8",
       "name": "ovl0_func_800b04b8",
       "size": 148,
@@ -671,16 +571,6 @@
       "notes": "size=244 (+4B); GCC reloads li s1,0xffff at 0x94"
     },
     {
-      "vaddr": "0x800db580",
-      "name": "ovl0_func_800db580",
-      "size": 276,
-      "section": ".ovl0.text",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 3,
-      "wip": "decomp/build/sub_ovl0_hi/hard/ovl0_func_800db580.c",
-      "notes": "size=276, dw=3; retail loads s1->unk34 into v0 then move s0,v0 in jal delay slot"
-    },
-    {
       "vaddr": "0x800ebb90",
       "name": "ovl0_func_800ebb90",
       "size": 356,
@@ -691,16 +581,6 @@
       "notes": "size=340 (-16B); GCC eliminates BIV i via strength reduction"
     },
     {
-      "vaddr": "0x800d8c40",
-      "name": "ovl0_func_800d8c40",
-      "size": 448,
-      "section": ".ovl0.text",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 12,
-      "wip": "decomp/build/sub_ovl0_hi/hard/ovl0_func_800d8c40.c",
-      "notes": "size=448, dw=12; retail emits sw zero,36(sp); lw a2,36(sp)"
-    },
-    {
       "vaddr": "0x800ddbd0",
       "name": "ovl0_func_800ddbd0",
       "size": 632,
@@ -709,16 +589,6 @@
       "best_dw": null,
       "wip": "decomp/build/sub_ovl0_hi/hard/ovl0_func_800ddbd0.c",
       "notes": "size=624 (-8B); retail uses s0 for init-loop i instead of v1"
-    },
-    {
-      "vaddr": "0x800e2de0",
-      "name": "ovl0_func_800e2de0",
-      "size": 680,
-      "section": ".ovl0.text",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 3,
-      "wip": "decomp/build/sub_ovl0_hi/hard/ovl0_func_800e2de0.c",
-      "notes": "size=680, dw=3; GCC allocates hoisted lhu arg2->count to a1 vs v1"
     },
     {
       "vaddr": "0x800d8e00",
@@ -741,16 +611,6 @@
       "notes": "size=1452, dw=57; twin of 0x800d8e00 (16B stack hole)"
     },
     {
-      "vaddr": "0x800e18a0",
-      "name": "ovl0_func_800e18a0",
-      "size": 2268,
-      "section": ".ovl0.text",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 15,
-      "wip": "decomp/build/sub_ovl0_hi/hard/ovl0_func_800e18a0.c",
-      "notes": "size=2268, ro_ok=True, dw=15; pure s7<->s8 swap"
-    },
-    {
       "vaddr": "0x800e8cb0",
       "name": "ovl0_func_800e8cb0",
       "size": 2884,
@@ -766,9 +626,9 @@
       "size": 2480,
       "section": ".ovl0.text",
       "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 13,
-      "wip": "decomp/build/sub_ovl0_hi/hard/ovl0_func_800decc0.c",
-      "notes": "size=2480, dw=13; 0x104..0x108 beqz s0 + 0x650..0x680 sched"
+      "best_dw": 11,
+      "wip": "decomp/build/sub_hard_t1_ovl0/still_hard/ovl0_func_800decc0.c",
+      "notes": "HARD T1 improved dw=13->11 (608/620 exact; only BB 77 0x650..0x694 &ovl0_D_800fdd30 local-alloc $v0 vs $a1; full notes in sub_hard_t1_ovl0/still_hard/ovl0_func_800decc0.txt)"
     },
     {
       "vaddr": "0x800d2704",
