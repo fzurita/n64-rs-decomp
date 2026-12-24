@@ -171,16 +171,6 @@
       "notes": "size=228/dw=43; retail has extra 0x48 move v0, v1 before sll v0, v0, 3 in Iter_Valid."
     },
     {
-      "vaddr": "0x800638a4",
-      "name": "func_800638a4",
-      "size": 60,
-      "section": ".main.text2",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 16,
-      "wip": "decomp/build/sub_main2/hard/func_800638a4.c",
-      "notes": "dw=16; GCC folds bitmask to 56B vs 60B."
-    },
-    {
       "vaddr": "0x8006e830",
       "name": "func_8006e830",
       "size": 116,
@@ -189,16 +179,6 @@
       "best_dw": 18,
       "wip": "decomp/build/sub_main2/hard/func_8006e830.c",
       "notes": "dw=18; unused 8B stack slot (sp-40 vs sp-32) and s0/s1 swap."
-    },
-    {
-      "vaddr": "0x8006ec40",
-      "name": "Hob_BuildModels",
-      "size": 368,
-      "section": ".main.text2",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 48,
-      "wip": "decomp/build/sub_main2/hard/func_8006ec40.c",
-      "notes": "size=368/dw=48; callee-saved s-reg assignment & loop scheduling."
     },
     {
       "vaddr": "0x80052be4",
@@ -419,6 +399,166 @@
       "best_dw": 15,
       "wip": "decomp/build/sub_main2_hi/hard/func_80077ca4.c",
       "notes": "size=468/468 ro_ok=True dw=15: FP/int regalloc ( vs , a1 vs v0) in dx/dy calculation"
+    },
+    {
+      "vaddr": "0x80001e90",
+      "name": "func_80001e90",
+      "size": 140,
+      "section": ".main.text1",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 9,
+      "wip": "decomp/build/sub_main1_b/hard/func_80001e90.c",
+      "notes": "size=140/140, dw=9: GCC 2.8.1 CSEs &D_800fedf0 into s0 across the two func_8000040c calls, whereas retail reloads &D_800fedf0 directly into a0 before each call (0x28..0x88 100% matched)."
+    },
+    {
+      "vaddr": "0x800062cc",
+      "name": "func_800062cc",
+      "size": 892,
+      "section": ".main.text1",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 5,
+      "wip": "decomp/build/sub_main1_b/hard/func_800062cc.c",
+      "notes": "size=892/892, rodata=76 (ro_ok=True @ 0x800004b0), dw=5: jump2 redirects 3 branches (0x1b0,0x1e0,0x230) to case 1/9 return err (0x1d8) instead of bottom return err (0x340), letting move v0,s0 fill 0x33c delay slot."
+    },
+    {
+      "vaddr": "0x80006a68",
+      "name": "func_80006a68",
+      "size": 1068,
+      "section": ".main.text1",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 14,
+      "wip": "decomp/build/sub_main1_b/hard/func_80006a68.c",
+      "notes": "size=1068/1068, dw=14: GCC 2.8.1 CSEs lui %hi(D_801042e0) into s1 across 0x22c..0x28c, causing s2<->s3 swap between buf and &D_801042b0."
+    },
+    {
+      "vaddr": "0x8000a2a4",
+      "name": "func_8000a2a4",
+      "size": 260,
+      "section": ".main.text1",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 2,
+      "wip": "decomp/build/sub_main1_b/hard/func_8000a2a4.c",
+      "notes": "size=252/260 (aligned_dw=2): 100% matched except sb zero,102(s0) and sb zero,101(s0) fill osYieldThread delay slots; retail has sb;jal;nop (likely volatile u8 f65/f66 in HalState, avoided per zero-volatile rule)."
+    },
+    {
+      "vaddr": "0x8000a3a8",
+      "name": "func_8000a3a8",
+      "size": 1576,
+      "section": ".main.text1",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 27,
+      "wip": "decomp/build/sub_main1_b/hard/func_8000a3a8.c",
+      "notes": "1564/1576 aligned_op_dw=27: 100% exact except volatile u8 D_8010c430.f65/f66 (0x001c addiu + 0x00b8/0x058c beqz;nop vs beqzl;sb)"
+    },
+    {
+      "vaddr": "0x8000c260",
+      "name": "func_8000c260",
+      "size": 556,
+      "section": ".main.text1",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 20,
+      "wip": "decomp/build/sub_main1_b/hard/func_8000c260.c",
+      "notes": "size=556/556, dw=20, op_dw=3: t1<->a3 swap in loop 1, addu operand order (t6,v0 vs v0,t6) on indices+i*2, and u8 m emits move+andi instead of andi+move t4,v1."
+    },
+    {
+      "vaddr": "0x8000cab4",
+      "name": "func_8000cab4",
+      "size": 2776,
+      "section": ".main.text1",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 46,
+      "wip": "decomp/build/sub_main1_b/hard/func_8000cab4.c",
+      "notes": "2776/2776 dw=46 op_dw=2: prologue sched 0x00..0x48, solid loop s2<->s3 (0x308..0x43c), trans bucket regalloc (0x5dc..0x624), and mat u16 andi at 0x870/0x888."
+    },
+    {
+      "vaddr": "0x8000fee8",
+      "name": "func_8000fee8",
+      "size": 844,
+      "section": ".main.text1",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 51,
+      "wip": "decomp/build/sub_main1_b/hard/func_8000fee8.c",
+      "notes": "844/844 dw=51 op_dw=15 aligned_op_dw=5: 0x0160..0x0348 exact except t0<->a3 (viewToModel regalloc) + QueueObject transDL regalloc/sched at 0x00d8..0x0154"
+    },
+    {
+      "vaddr": "0x80011db8",
+      "name": "func_80011db8",
+      "size": 1368,
+      "section": ".main.text1",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 32,
+      "wip": "decomp/build/sub_main1_b/hard/func_80011db8.c",
+      "notes": "1356/1368 rodata=12 ro_ok=True aligned_op_dw=32: D_8010c430.f65/f66 are volatile u8 in retail (0x0304 sb zero,101(s0); lbu v0,101(s0) & 0x0348 sb zero,102(s0); lbu a1,102(s0); same struct as func_800165e0.c)"
+    },
+    {
+      "vaddr": "0x8001649c",
+      "name": "func_8001649c",
+      "size": 324,
+      "section": ".main.text1",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": null,
+      "wip": "decomp/build/sub_main1_b/hard/func_8001649c.c",
+      "notes": "size=320/324: D_8002e798 was volatile u8 in retail (3 sb D_8002e798; jal osRecvMesg/osYieldThread; nop patterns cannot be prevented from filling delay slots without volatile)."
+    },
+    {
+      "vaddr": "0x8001780c",
+      "name": "func_8001780c",
+      "size": 1460,
+      "section": ".main.text1",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 124,
+      "wip": "decomp/build/sub_main1_b/hard/func_8001780c.c",
+      "notes": "1456/1460 dw=124 (v5a 1464/1460 aligned_op_dw=38): 0x0000..0x015c & 0x028c..0x03b8 exact; inlining div.s into both CotHalfFov branches causes GCC to spill 0.0f into $f24 (-88 vs -80 frame), whereas factoring get_cot eliminates $f24 (-80 frame) but moves div.s after branch."
+    },
+    {
+      "vaddr": "0x800189b0",
+      "name": "func_800189b0",
+      "size": 208,
+      "section": ".main.text1",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 7,
+      "wip": "decomp/build/sub_main1_b/hard/func_800189b0.c",
+      "notes": "size=200/200 (+8 B trailing align nops), dw=7, op_dw=0: single t4<->t5 outer-loop GIV regalloc swap between row*2 and src->t[row]."
+    },
+    {
+      "vaddr": "0x80018dbc",
+      "name": "func_80018dbc",
+      "size": 316,
+      "section": ".main.text1",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 29,
+      "wip": "decomp/build/sub_main1_b/hard/func_80018dbc.c",
+      "notes": "size=312/316 dw=29: count allocates to a3 instead of t0 (shifting t0..t3 by 1 reg and dropping two move a3,t0)."
+    },
+    {
+      "vaddr": "0x80018fdc",
+      "name": "func_80018fdc",
+      "size": 416,
+      "section": ".main.text1",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 7,
+      "wip": "decomp/build/sub_main1_b/hard/func_80018fdc.c",
+      "notes": "size=416/416 dw=7 (op_dw=0): single a1<->a2 regalloc swap between dst and loop count n in 0x3c..0x74 copy loop."
+    },
+    {
+      "vaddr": "0x8001c104",
+      "name": "func_8001c104",
+      "size": 968,
+      "section": ".main.text1",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 5,
+      "wip": "decomp/build/sub_main1_b/hard/func_8001c104.c",
+      "notes": "960/968 aligned_dw=5 (v5c 968/968 dw=31): 0x0000..0x0238 & 0x02d0..0x03c4 exact; reorg fills 0x023c/0x0288 bnez delay slots from fallthrough (lui v0,0xb500) instead of taken target (lui v1,0x8003 / move v1,a1)"
+    },
+    {
+      "vaddr": "0x8001e380",
+      "name": "func_8001e380",
+      "size": 956,
+      "section": ".main.text1",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "best_dw": 43,
+      "wip": "decomp/build/sub_main1_b/hard/func_8001e380.c",
+      "notes": "944/956 aligned_op_dw=43: same reorg DL_CHECK taken-target delay slot issue at 0x0048/0x00a8 + 0x0248 move v1,v0/beqz vs beqzl + 0x02c0..0x0340 G_TEXRECT sched order"
     }
   ],
   "handwritten_asm": [
@@ -451,6 +591,132 @@
       "size": 124,
       "section": ".main.text2",
       "notes": "Handwritten ASM: CP0/RSP boot stub (mtc0/mfc0, break, j 0x4001008)"
+    },
+    {
+      "vaddr": "0x80003b60",
+      "size": 48,
+      "section": ".main.text1",
+      "notes": "Hand-written MIPS ASM in main_text1"
+    },
+    {
+      "vaddr": "0x80003b90",
+      "size": 32,
+      "section": ".main.text1",
+      "notes": "Hand-written MIPS ASM in main_text1"
+    },
+    {
+      "vaddr": "0x80007bf0",
+      "size": 48,
+      "section": ".main.text1",
+      "notes": "Hand-written MIPS ASM in main_text1"
+    },
+    {
+      "vaddr": "0x80007c20",
+      "size": 16,
+      "section": ".main.text1",
+      "notes": "Hand-written MIPS ASM in main_text1"
+    },
+    {
+      "vaddr": "0x8001ea50",
+      "size": 400,
+      "section": ".main.text1",
+      "notes": "Hand-written MIPS ASM in main_text1"
+    },
+    {
+      "vaddr": "0x80013130",
+      "size": 52,
+      "section": ".main.text1",
+      "notes": "Hand-written MIPS ASM in main_text1"
+    },
+    {
+      "vaddr": "0x80013164",
+      "size": 100,
+      "section": ".main.text1",
+      "notes": "Hand-written MIPS ASM in main_text1"
+    },
+    {
+      "vaddr": "0x800131c8",
+      "size": 112,
+      "section": ".main.text1",
+      "notes": "Hand-written MIPS ASM in main_text1"
+    },
+    {
+      "vaddr": "0x80013238",
+      "size": 48,
+      "section": ".main.text1",
+      "notes": "Hand-written MIPS ASM in main_text1"
+    },
+    {
+      "vaddr": "0x80013268",
+      "size": 1384,
+      "section": ".main.text1",
+      "notes": "Hand-written MIPS ASM in main_text1"
+    },
+    {
+      "vaddr": "0x800137d0",
+      "size": 224,
+      "section": ".main.text1",
+      "notes": "Hand-written MIPS ASM in main_text1"
+    },
+    {
+      "vaddr": "0x800138b0",
+      "size": 116,
+      "section": ".main.text1",
+      "notes": "Hand-written MIPS ASM in main_text1"
+    },
+    {
+      "vaddr": "0x80013924",
+      "size": 32,
+      "section": ".main.text1",
+      "notes": "Hand-written MIPS ASM in main_text1"
+    },
+    {
+      "vaddr": "0x80013944",
+      "size": 164,
+      "section": ".main.text1",
+      "notes": "Hand-written MIPS ASM in main_text1"
+    },
+    {
+      "vaddr": "0x800139e8",
+      "size": 556,
+      "section": ".main.text1",
+      "notes": "Hand-written MIPS ASM in main_text1"
+    },
+    {
+      "vaddr": "0x80013c14",
+      "size": 548,
+      "section": ".main.text1",
+      "notes": "Hand-written MIPS ASM in main_text1"
+    },
+    {
+      "vaddr": "0x80013e38",
+      "size": 188,
+      "section": ".main.text1",
+      "notes": "Hand-written MIPS ASM in main_text1"
+    },
+    {
+      "vaddr": "0x80013ef4",
+      "size": 164,
+      "section": ".main.text1",
+      "notes": "Hand-written MIPS ASM in main_text1"
+    },
+    {
+      "vaddr": "0x80013f98",
+      "size": 76,
+      "section": ".main.text1",
+      "notes": "Hand-written MIPS ASM in main_text1"
+    },
+    {
+      "vaddr": "0x80013fe4",
+      "size": 276,
+      "section": ".main.text1",
+      "notes": "Hand-written MIPS ASM in main_text1"
+    },
+    {
+      "vaddr": "0x800140f8",
+      "size": 360,
+      "section": ".main.text1",
+      "notes": "Hand-written MIPS ASM in main_text1"
     }
   ]
 }
