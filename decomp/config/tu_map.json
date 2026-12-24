@@ -1285,6 +1285,14 @@
    "text_size": 912
   },
   {
+   "id": "main/text1/func_8000c260",
+   "src": "src/matching/main/text1/func_8000c260.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text1",
+   "text_vma": "0x8000c260",
+   "text_size": 556
+  },
+  {
    "id": "main/text1/func_8000c48c",
    "src": "src/matching/main/text1/func_8000c48c.c",
    "profile": "gcc281_o2_nofix4300_asn64",
@@ -1328,6 +1336,17 @@
    "rodata_seg": "main_rodata1"
   },
   {
+   "id": "main/text1/func_8000eab0",
+   "src": "src/matching/main/text1/func_8000eab0.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text1",
+   "text_vma": "0x8000eab0",
+   "text_size": 4436,
+   "rodata_vma": "0x8000067c",
+   "rodata_size": 24,
+   "rodata_seg": "main_rodata1"
+  },
+  {
    "id": "main/text1/func_8000fc04",
    "src": "src/matching/main/text1/func_8000fc04.c",
    "profile": "gcc281_o2_nofix4300_asn64",
@@ -1345,6 +1364,14 @@
    "section": ".main.text1",
    "text_vma": "0x8000fd2c",
    "text_size": 444
+  },
+  {
+   "id": "main/text1/func_8000fee8",
+   "src": "src/matching/main/text1/func_8000fee8.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text1",
+   "text_vma": "0x8000fee8",
+   "text_size": 844
   },
   {
    "id": "main/text1/func_80010234",
@@ -1974,6 +2001,14 @@
    "rodata_seg": "main_rodata1"
   },
   {
+   "id": "main/text1/func_8001780c",
+   "src": "src/matching/main/text1/func_8001780c.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text1",
+   "text_vma": "0x8001780c",
+   "text_size": 1460
+  },
+  {
    "id": "main/text1/func_80017dc0",
    "src": "src/matching/main/text1/func_80017dc0.c",
    "profile": "gcc281_o2_nofix4300_asn64",
@@ -2224,6 +2259,14 @@
    "section": ".main.text1",
    "text_vma": "0x80018b78",
    "text_size": 580
+  },
+  {
+   "id": "main/text1/func_80018dbc",
+   "src": "src/matching/main/text1/func_80018dbc.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text1",
+   "text_vma": "0x80018dbc",
+   "text_size": 316
   },
   {
    "id": "main/text1/func_80018ef8",
@@ -2636,6 +2679,14 @@
    "section": ".main.text1",
    "text_vma": "0x8001e368",
    "text_size": 12
+  },
+  {
+   "id": "main/text1/func_8001e380",
+   "src": "src/matching/main/text1/func_8001e380.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text1",
+   "text_vma": "0x8001e380",
+   "text_size": 956
   },
   {
    "id": "main/text1/func_8001e73c",

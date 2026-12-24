@@ -71,64 +71,14 @@
       "notes": "Tally_BuildText; second half 0x4f8..0xaa8 0B diff; ours CSEs `level == 0x10` across 0x34c/0x384/0x3bc and reuses `%hi(D_801216e0)` at 0x250."
     },
     {
-      "vaddr": "0x8000c260",
-      "name": "func_8000c260",
-      "size": 556,
-      "section": ".main.text1",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 20,
-      "wip": "decomp/build/sub_main1_b/hard/func_8000c260.c",
-      "notes": "size=556/556, dw=20, op_dw=3: t1<->a3 swap in loop 1, addu operand order (t6,v0 vs v0,t6) on indices+i*2, and u8 m emits move+andi instead of andi+move t4,v1."
-    },
-    {
       "vaddr": "0x8000cab4",
       "name": "func_8000cab4",
       "size": 2776,
       "section": ".main.text1",
       "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 46,
-      "wip": "decomp/build/sub_main1_b/hard/func_8000cab4.c",
-      "notes": "2776/2776 dw=46 op_dw=2: prologue sched 0x00..0x48, solid loop s2<->s3 (0x308..0x43c), trans bucket regalloc (0x5dc..0x624), and mat u16 andi at 0x870/0x888."
-    },
-    {
-      "vaddr": "0x8000fee8",
-      "name": "func_8000fee8",
-      "size": 844,
-      "section": ".main.text1",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 51,
-      "wip": "decomp/build/sub_main1_b/hard/func_8000fee8.c",
-      "notes": "844/844 dw=51 op_dw=15 aligned_op_dw=5: 0x0160..0x0348 exact except t0<->a3 (viewToModel regalloc) + QueueObject transDL regalloc/sched at 0x00d8..0x0154"
-    },
-    {
-      "vaddr": "0x8001780c",
-      "name": "func_8001780c",
-      "size": 1460,
-      "section": ".main.text1",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 124,
-      "wip": "decomp/build/sub_main1_b/hard/func_8001780c.c",
-      "notes": "1456/1460 dw=124 (v5a 1464/1460 aligned_op_dw=38): 0x0000..0x015c & 0x028c..0x03b8 exact; inlining div.s into both CotHalfFov branches causes GCC to spill 0.0f into $f24 (-88 vs -80 frame), whereas factoring get_cot eliminates $f24 (-80 frame) but moves div.s after branch."
-    },
-    {
-      "vaddr": "0x80018dbc",
-      "name": "func_80018dbc",
-      "size": 316,
-      "section": ".main.text1",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 29,
-      "wip": "decomp/build/sub_main1_b/hard/func_80018dbc.c",
-      "notes": "size=312/316 dw=29: count allocates to a3 instead of t0 (shifting t0..t3 by 1 reg and dropping two move a3,t0)."
-    },
-    {
-      "vaddr": "0x8001e380",
-      "name": "func_8001e380",
-      "size": 956,
-      "section": ".main.text1",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 43,
-      "wip": "decomp/build/sub_main1_b/hard/func_8001e380.c",
-      "notes": "944/956 aligned_op_dw=43: same reorg DL_CHECK taken-target delay slot issue at 0x0048/0x00a8 + 0x0248 move v1,v0/beqz vs beqzl + 0x02c0..0x0340 G_TEXRECT sched order"
+      "best_dw": 5,
+      "wip": "decomp/build/sub_hard_t2_m1/still_hard/func_8000cab4.c",
+      "notes": "HARD T2 improved dw=46->5 (671/671 body insns exact; only prologue 0x0000..0x0058 sw 48(s7) vs lw 12(s7) sched1 order; full notes in sub_hard_t2_m1/still_hard/func_8000cab4.txt)"
     },
     {
       "vaddr": "0x800af450",
@@ -216,19 +166,9 @@
       "size": 2596,
       "section": ".main.text1",
       "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 78,
-      "wip": "decomp/build/sub_main1_c/hard/func_80011394.c",
-      "notes": "size=2596/2596 exact, rodata=148B ro_ok=True, dw=78 (1988B exact; only 0x00a8..0x00cc + 0x0100..0x025c remain)."
-    },
-    {
-      "vaddr": "0x8000eab0",
-      "name": "hal_BuildSpriteDL",
-      "size": 4436,
-      "section": ".main.text1",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 179,
-      "wip": "decomp/build/sub_main1_c/hard/func_8000eab0.c",
-      "notes": "size=4436/4436 exact, rodata=24B ro_ok=True, dw=179 (aligned_op_dw=19 / 1109 insns)."
+      "best_dw": 8,
+      "wip": "decomp/build/sub_hard_t2_m1/still_hard/func_80011394.c",
+      "notes": "HARD T2 improved dw=78->8 (641/649 insns & 148B rodata exact; only 0x00a8..0x00cc guPerspective call sched1; full notes in sub_hard_t2_m1/still_hard/func_80011394.txt)"
     },
     {
       "vaddr": "0x80078de0",
