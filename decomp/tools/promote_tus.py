@@ -203,6 +203,10 @@ def main():
                     rel_offs = {r[0]: r for r in ro_rels}
                     ro_ok = True
                     for off in range(0, ro_size, 4):
+                        if off + 4 > ro_size:
+                            if rs_ro[off:] != ro_bytes[off:]:
+                                ro_ok = False
+                            break
                         bw = struct.unpack_from(">I", rs_ro, off)[0]
                         ow = struct.unpack_from(">I", ro_bytes, off)[0]
                         if off in rel_offs:
