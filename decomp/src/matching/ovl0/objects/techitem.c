@@ -137,7 +137,7 @@ extern void pose_to_mtx34_scaled(void *, ObjFrame *, f32);
 extern void pose_set_euler(ObjFrame *, f32, f32, f32);
 extern void Actor_ApplyFlags(s32, s32, s32, s32, s32, s32);
 extern ObjFrame *Player_GetFrame(s32);
-extern void sndAddEmitter(s32, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
+extern void sndAddEmitter(void *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
 extern char k_techitem_model_name[];
 extern char k_techitem_node_rot_a[];
 extern GameInfo g_GameInfo;

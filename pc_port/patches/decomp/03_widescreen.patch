@@ -5,7 +5,7 @@
      g_ViewPyramid[0].z = (cam->t.z - world_hmap.origin.z) * 0.5f;
  
 -    v.x = -4.0f * g_ViewScale;
-+    v.x = -4.0f * g_ViewScale * pc_widescreen_aspect_scale() * 1.15f;
++    v.x = -4.0f * g_ViewScale * pc_widescreen_aspect_scale() * 1.25f;
      v.y = -3.0f;
      halfFov = (fovDeg + 4.0f) * 0.5f;
      rad = (halfFov * 3.1415927f) / 180.0f;
@@ -168,3 +168,15 @@
                  sv->spr[0].rgba.c[3] = 0xFF;
                  sv->spr[0].x = (f32)(-F5_PTR_GET(args->view, HalView)->width / 2);
                  sv->spr[0].y = (f32)(-F5_PTR_GET(args->view, HalView)->height / 2);
+--- a/ovl1/ui/ui_backdrop.c
++++ b/ovl1/ui/ui_backdrop.c
+@@ -982,7 +982,8 @@
+         l->x = -((f32)arg1->width / 2.0f);
+         l->y = -((f32)arg1->height / 2.0f);
+         l->fog = -100.0f;
+-        l->flags |= 0x02400003;
++        /* [widescreen] Tag fullscreen menu/scene fade wipe with TEXRECT_MODE_STRETCH (bit 30). */
++        l->flags |= 0x42400003;
+         ui_layer_list_insert_sorted(arg0, l, 0);
+         LayerPool_SetVisible(arg0, l, 1);
+     }

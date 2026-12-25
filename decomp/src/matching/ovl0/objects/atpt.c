@@ -330,7 +330,7 @@ extern s32 asys_Create(void *, void *);
 extern void asys_Free(s32);
 extern void asys_DisableTrack(s32);
 extern void asys_SetLength(s32, f32);
-extern void sndAddEmitter(s32, void *, void *, f32, f32, s32, s32, s32, s32);
+extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
 
 void Atpt_OnAiReset(GameObj *arg0) {
     AtptVars *s1 = F5_PTR_GET(arg0->data, AtptVars);

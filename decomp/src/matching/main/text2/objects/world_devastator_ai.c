@@ -392,7 +392,7 @@ extern void ai_set_weapon_sub_delay(void *, f32, s32);
 extern s32 hob_inst_get_hardpoint(void *, void *, s32, void *, void *, s32);
 extern u8 ai_check_line_of_fire_offset(void *, void *, f32, s32, f32 *);
 extern u16 ai_fire_projectile(void *, s32, void *, void *, u8, f32, f32);
-extern void sndAddEmitter(s32, void *, void *, f32, f32, s32, s32, s32, s32);
+extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
 extern void *ai_get_target_pose(void *, void *);
 extern s32 actor_send_msg(u16, u32, void *);
 extern void hal_MtxTransformPoint(void *, Vec3 *, Vec3 *);

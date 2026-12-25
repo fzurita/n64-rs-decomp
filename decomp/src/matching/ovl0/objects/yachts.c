@@ -165,7 +165,7 @@ extern void Sfx_AnimateGlows(u8 *, ModelInst *, f32);
 extern void weapon_hit_fx_spawn(void *);
 extern void spark_arc_actor_spawn(void *, u16, f32, s32);
 extern void fx_predict_position(void *, void *, void *, f32);
-extern void sndAddEmitter(s32, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
+extern void sndAddEmitter(void *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
 extern void sndAddEmitterEx(s32 *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32, s32);
 extern s32 _sndRemoveEmitter(void *);
 extern s32 sndUpdateEmitter(void *, void *, void *, u8);

@@ -199,7 +199,7 @@ extern void Actor_ApplyFlags(s32, s32, s32, s32, s32, s32);
 extern Shadow *shadow_mesh_alloc(f32, f32, u16);
 extern void shadow_mesh_submit(void *, void *, void *, void *);
 extern void weapon_hit_fx_spawn(void *);
-extern void sndAddEmitter(s32, GenvVars *, Vec3 *, f32, f32, s32, s32, s32, s32);
+extern void sndAddEmitter(void *, GenvVars *, Vec3 *, f32, f32, s32, s32, s32, s32);
 extern void sndAddEmitterEx(void *, GenvVars *, Vec3 *, f32, f32, s32, s32, s32, s32, s32);
 extern s32 _sndRemoveEmitter(void *);
 extern s32 sndUpdateEmitter(void *, void *, void *, u8);

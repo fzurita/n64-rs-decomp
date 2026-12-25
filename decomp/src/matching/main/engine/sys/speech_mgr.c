@@ -50,7 +50,7 @@ extern void Subtitles_Show(u16, s32);
 extern void Subtitles_Clear(void);
 extern void sndPauseVolume(s32, s32, s32);
 extern void heap_free(void *);
-extern s32 gsys_UnloadResource();
+extern u8 gsys_UnloadResource(s32, s32);
 extern void speech_player_exit(void);
 extern f32 speech_player_get_progress(s32, f32 *);
 

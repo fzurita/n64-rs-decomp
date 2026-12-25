@@ -148,7 +148,7 @@ extern void Sfx_FreeGlows(void *, ModelInst *);
 extern void Sfx_AnimateGlows(void *, ModelInst *, f32);
 extern u16 dust_cloud_emitter_spawn(void *, u16, f32, f32, f32, f32);
 extern void weapon_hit_fx_spawn(void *);
-extern void sndAddEmitter(s32, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
+extern void sndAddEmitter(void *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
 extern s32 _sndRemoveEmitter(void *);
 extern s32 sndUpdateEmitter(void *, void *, void *, u8);
 extern void RadarDish_UpdateMove(TurretData *, f32);

@@ -144,7 +144,7 @@ extern u16 hal_TexGetPalette(u16);
 extern u32 get_palette_texel_cursor_gap(void);
 extern s32 sprintf(char *, const char *, ...);
 extern s32 drive_completion_release(s32, s32, void *, s32);
-extern s32 gsys_UnloadResource();
+extern u8 gsys_UnloadResource(s32, s32);
 extern s32 engine_task_destroy(s32);
 extern s32 drive_ring_post_read(s32, void *, s32, s32, s32, void *);
 extern ReqItem *drive_sync_wait_result(s32);

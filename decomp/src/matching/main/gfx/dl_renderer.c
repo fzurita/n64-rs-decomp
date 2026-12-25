@@ -1201,7 +1201,7 @@ extern u16 hal_MaterialCreateAuto(void *, void *, u8);
 extern s32 coldtbl_node_pool_init(void);
 extern void fb_display_mode_reinit_cycle(void);
 extern s32 coldtbl_cache_reset(void);
-extern void debug_font_init();
+extern void debug_font_init(s32);
 extern void heap_free(void *);
 extern void vi_mode_blank_and_retrace_wait(void);
 extern void hal_TexFreeAll(void);

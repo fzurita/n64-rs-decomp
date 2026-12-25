@@ -355,7 +355,7 @@ extern void pose_to_mtx34_scaled(void *, void *, f32);
 extern void rot_matrix_angle_neg_call(void *, f32);
 extern void sincos_rotate_buffer_apply(void *, f32);
 extern void sincos_rotate_buffer_scaled(void *, f32);
-extern s32 sndAddEmitter(s32, void *, void *, f32, f32, s32, s32, s32, s32);
+extern s32 sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
 extern void vec3_add_inplace(void *, f32, f32, f32);
 
 extern s32 Ai_InitHealth(void *, void *, void *);

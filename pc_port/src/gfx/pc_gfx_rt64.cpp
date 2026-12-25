@@ -1515,17 +1515,19 @@ unsigned pc_gfx_display_refresh_hz(void)
 void pc_gfx_tag_matrix(uint32_t phys, uint32_t matrix_id)
 {
     RT64::GBI_F5NABOO::setMatrixTag(phys, matrix_id);
+    RT64::GBI_F5ROGUE::setMatrixTag(phys, matrix_id);
 }
 
 uint32_t pc_gfx_set_camera_segment(uint32_t cam_id, const float *view16, const float *proj16)
 {
-    return RT64::GBI_F5NABOO::setCameraSegment(cam_id, view16, proj16);
+    return RT64::GBI_F5ROGUE::setCameraSegment(cam_id, view16, proj16);
 }
 
 void pc_gfx_tag_matrix_split(uint32_t phys, uint32_t matrix_id, uint32_t cam_slot,
                              const float *model16, int is_world_offset)
 {
     RT64::GBI_F5NABOO::setMatrixSplit(phys, matrix_id, cam_slot, model16, is_world_offset != 0);
+    RT64::GBI_F5ROGUE::setMatrixSplit(phys, matrix_id, cam_slot, model16, is_world_offset != 0);
 }
 
 void pc_gfx_tag_texrect_mode(uint32_t dl_phys, int mode)

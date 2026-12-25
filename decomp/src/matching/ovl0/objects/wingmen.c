@@ -353,7 +353,7 @@ extern u8 g_ScriptFlags[];
 extern u16 g_ObjListIds[];
 extern u16 g_ObjListMisc;
 extern u16 g_ObjListRadarWingmen;
-extern s32 mem_fill_byte_fast();
+extern void mem_fill_byte_fast(void *, s32, s32);
 extern void * hob_inst_find_node_by_name(void *, void *, void *);
 extern s32 Ai_InitHealth(void *, void *, void *);
 extern void ai_target_cone_init(void *, f32, f32, f32, f32);

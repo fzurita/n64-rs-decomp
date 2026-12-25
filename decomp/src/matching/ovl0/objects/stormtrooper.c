@@ -232,7 +232,7 @@ extern u16 ai_fire_projectile(void *, s32, void *, void *, s32, f32, f32);
 extern s32 Ai_InitHealth(AiRec *, void *, void *);
 extern void ai_target_cone_init(AiRec *, f32, f32, f32, f32);
 extern void ai_set_weapon_slot(AiRec *, f32, f32, f32, f32, void *, s32, f32, f32, f32);
-extern void sndAddEmitter(s32, void *, void *, f32, f32, s32, s32, s32, s32);
+extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
 extern void Ai_SetMode(AiRec *, s32);
 s32 Trooper_GunCallback(GameObj *arg0);
 void Trooper_OnAiReset(GameObj *arg0);

@@ -100,37 +100,99 @@ def pat_font_struct():
     )
 
 
+def pat_craft_cam_table(count: int):
+    # CraftCamEntry (0x3C = 60 B): 4*u16 (8B) + 13*u32/f32 (52B)
+    return ([2] * 8 + [4] * 52) * count
+
+
+def pat_level_configs(count: int):
+    # LevelConfig (0x30 = 48 B): u32 (4B) + 4*u16 (8B) + 6*u32 (24B) + 8*u8 (8B) + 2*u16 (4B)
+    return ([4] * 4 + [2] * 8 + [4] * 24 + [1] * 8 + [2] * 4) * count
+
+
+def pat_loop_event_table(count: int):
+    # LoopEventEntry (8 B): 4*u8 (4B) + u32/f32 (4B)
+    return ([1] * 4 + [4] * 4) * count
+
+
 def is_printable_ascii(b: int) -> bool:
     return (0x20 <= b <= 0x7E) or b in (0x09, 0x0A, 0x0D)
 
 
+def is_ieee_float_or_double_prefix(raw: bytes, i: int, j: int) -> bool:
+    """Reject 3-byte NUL-terminated sequences that are actually BE f32/f64 constants."""
+    ln = j - i
+    if ln != 3:
+        return False
+    b0 = raw[i]
+    # Common IEEE-754 f32 exponents in game data: ~0.01..10000 -> b0 in 0x3C..0x48 or 0xBC..0xC8
+    # Common IEEE-754 f64 exponents: 0x3F..0x41 or 0xBF..0xC1 followed by 4 zero bytes
+    if (0x3C <= b0 <= 0x48) or (0xBC <= b0 <= 0xC8):
+        # Genuine 3-char strings are almost always all-alpha/digit/underscore (e.g. "NaN", "Inf", "hat")
+        s = raw[i:j]
+        if not all((0x41 <= c <= 0x5A) or (0x61 <= c <= 0x7A) or (0x30 <= c <= 0x39) or c == 0x5F for c in s):
+            return True
+        # Even all-alnum 3-char like "@e@" fails above; reject mixed punctuation + float exponent
+    return False
+
+
+def looks_like_rodata_cstr(raw: bytes, off: int, max_len: int = 256):
+    """If raw[off:] is a valid NUL-terminated C string (including Latin-1/format/newlines),
+    return its 4-byte-padded byte length; else 0."""
+    n = len(raw)
+    if off >= n or (off & 3) != 0:
+        return 0
+    j = off
+    ascii_ok = 0
+    has_alpha = False
+    while j < n and (j - off) < max_len:
+        b = raw[j]
+        if b == 0:
+            break
+        if 0x20 <= b <= 0x7E:
+            ascii_ok += 1
+            if (0x41 <= b <= 0x5A) or (0x61 <= b <= 0x7A) or b == 0x25:
+                has_alpha = True
+            j += 1
+        elif b in (0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x09, 0x0A, 0x0D, 0x99, 0xA9, 0xAE) or (0xC0 <= b <= 0xFF):
+            j += 1
+        else:
+            return 0
+    ln = j - off
+    if j >= n or raw[j] != 0 or ln < 3:
+        return 0
+    if not has_alpha or ascii_ok * 10 < ln * 7:
+        return 0
+    if is_ieee_float_or_double_prefix(raw, off, j):
+        return 0
+    end = j + 1
+    while end < n and (end & 3) != 0 and raw[end] == 0:
+        end += 1
+    return end - off
+
+
 def detect_ascii_strings(raw: bytes, widths: list, is_rodata: bool):
-    """Mark NUL-terminated printable ASCII C strings as width=1."""
+    """Mark 4-byte-aligned NUL-terminated printable ASCII C strings as width=1."""
     n = len(raw)
     i = 0
     min_len = 3 if is_rodata else 4
     while i < n:
-        if is_printable_ascii(raw[i]):
+        if (i & 3) == 0 and widths[i] == 0 and is_printable_ascii(raw[i]):
             j = i
             while j < n and is_printable_ascii(raw[j]):
                 j += 1
-            if j < n and raw[j] == 0 and (j - i) >= min_len:
-                # Avoid false positives on IEEE-754 floats (like 0x42480000 = "BH\0\0")
-                # Check if at least one letter or space/punct and not 4-byte float pattern
+            if j < n and raw[j] == 0 and (j - i) >= min_len and not is_ieee_float_or_double_prefix(raw, i, j):
                 s = raw[i:j]
                 has_alpha = any((0x41 <= c <= 0x5A) or (0x61 <= c <= 0x7A) or c == 0x25 for c in s)
-                # Pad up to next 4-byte boundary of NULs
                 end = j + 1
                 while end < n and (end & 3) != 0 and raw[end] == 0:
                     end += 1
                 if has_alpha and all(widths[k] == 0 for k in range(i, end)):
                     for k in range(i, end):
                         widths[k] = 1
-                i = end
+                i = (end + 3) & ~3
                 continue
-            i = j + 1
-        else:
-            i += 1
+        i += 4
 
 
 def classify_c_type_width(ty: str):
@@ -177,28 +239,44 @@ def main() -> int:
             sym_va[nm] = va
             va_syms.setdefault(va, []).append(nm)
 
-    # 2. Scan extern scalar/array types across all matched C files
-    sym_width_votes = {}
+    # 2. Scan extern scalar/array types per overlay domain (main=-1, ovl0=0, ovl1=1, ovl2=2)
+    #    so overlay symbols sharing the 0x80096190+ VRAM window never pollute each other.
+    sym_width_votes_by_ovl = {-1: {}, 0: {}, 1: {}, 2: {}}
+    sym_owner_ovls = {}
     for cpath in sorted(glob.glob(os.path.join(a.src_dir, "**/*.c"), recursive=True)):
+        rel = os.path.relpath(cpath, a.src_dir).replace("\\", "/")
+        if rel.startswith("ovl0/"):
+            c_ovl = 0
+        elif rel.startswith("ovl1/"):
+            c_ovl = 1
+        elif rel.startswith("ovl2/"):
+            c_ovl = 2
+        else:
+            c_ovl = -1
         txt = open(cpath, errors="ignore").read()
         for m in EXT_RE.finditer(txt):
             ty, nm, arr = m.group(1), m.group(2), m.group(3)
+            sym_owner_ovls.setdefault(nm, set()).add(c_ovl)
             w = classify_c_type_width(ty)
             if w is not None:
-                sym_width_votes.setdefault(nm, set()).add(w)
+                sym_width_votes_by_ovl[c_ovl].setdefault(nm, set()).add(w)
 
-    # Consensus scalar widths (only trust unambiguous scalar width votes, or char/u8 arrays)
-    sym_width = {}
-    for nm, ws in sym_width_votes.items():
-        if len(ws) == 1:
-            sym_width[nm] = next(iter(ws))
-        elif 1 in ws and (nm.startswith("k_str_") or "str" in nm.lower() or "name" in nm.lower()):
-            sym_width[nm] = 1
-
-    # Also treat k_str_* / *_str* / *_name* symbols as width=1
-    for nm in sym_va:
+    def resolve_sym_width(nm: str, ovl_id: int):
         if nm.startswith("k_str_") or nm.endswith("_str") or nm.endswith("_name"):
-            sym_width[nm] = 1
+            return 1
+        votes = set()
+        if ovl_id == -1:
+            for d in sym_width_votes_by_ovl.values():
+                votes |= d.get(nm, set())
+        else:
+            votes |= sym_width_votes_by_ovl[ovl_id].get(nm, set())
+            if not votes:
+                votes |= sym_width_votes_by_ovl[-1].get(nm, set())
+        if len(votes) == 1:
+            return next(iter(votes))
+        if 1 in votes and ("str" in nm.lower() or "name" in nm.lower()):
+            return 1
+        return None
 
     # Explicit known RS64 raw blobs & mixed structs (by symbol name -> (size, pattern_or_width))
     explicit_blobs = {
@@ -210,6 +288,15 @@ def main() -> int:
         "g_default_display_cfg": (len(pat_boot_cfg()), pat_boot_cfg()),
         "g_FrontendScreenModes": (len(pat_screen_modes(11)), pat_screen_modes(11)),
         "k_CsMemCfgTable": (3 * 20 * 8, 2),
+        "g_craft_cam_table_xwing": (len(pat_craft_cam_table(24)), pat_craft_cam_table(24)),
+        "k_level_configs": (len(pat_level_configs(21)), pat_level_configs(21)),
+        "g_HudSecLvColour": (0x48, 1),       # HUD RGBA8 color palettes (0x800fb8d4..0x800fb91c)
+        "g_player_atst_cam_cfg": (len(pat_craft_cam_table(6)), pat_craft_cam_table(6)),
+        "g_AiProbeLists": (0x10, 1),
+        "g_LoopEventTable": (len(pat_loop_event_table(10)), pat_loop_event_table(10)),
+        "g_jpeg_zigzag_order": (0x40, 1),    # ovl1 64-byte JPEG zigzag table (0x80096da0)
+        "g_HangarWeaponLineSlot": (0x1C, 1), # ovl1 byte slots + Bridge RGBA8 colors + u8 voice (0x800bda28..0x800bda44)
+        "g_TitleBlack": (0x30, 1),           # ovl1 12x RGBA8 title colors (0x800bdc60..0x800bdc90)
     }
     # Dynamically add all 12 Font structs referenced by g_Fonts (0x80094FF0)
     # plus their u8 charList and widthTable arrays in .main.data2
@@ -259,13 +346,16 @@ def main() -> int:
         is_rodata = ".rodata" in sec_name
         widths = [0] * sec_sz
 
-        # A. Collect sorted symbol offsets inside this section
+        # A. Collect sorted symbol offsets inside this section (respecting overlay ownership)
         sec_syms = []
         for nm, va in sym_va.items():
             if sec_va <= va < sec_va + sec_sz:
-                # Filter out symbols belonging to a DIFFERENT overlay when ovl_id >= 0
-                if ovl_id >= 0 and nm.startswith("ovl") and not nm.startswith(f"ovl{ovl_id}_"):
-                    continue
+                if ovl_id >= 0:
+                    if nm.startswith("ovl") and not nm.startswith(f"ovl{ovl_id}_"):
+                        continue
+                    owners = sym_owner_ovls.get(nm)
+                    if owners and (ovl_id not in owners) and (-1 not in owners):
+                        continue
                 sec_syms.append((va - sec_va, nm))
         sec_syms.sort()
 
@@ -305,7 +395,7 @@ def main() -> int:
 
         # C. Apply unambiguous C extern symbol widths across each symbol's span
         for idx, (off, nm) in enumerate(sec_syms):
-            w = sym_width.get(nm)
+            w = resolve_sym_width(nm, ovl_id)
             if w is None:
                 continue
             next_off = sec_sz
@@ -314,6 +404,14 @@ def main() -> int:
                     next_off = sec_syms[j][0]
                     break
             span_len = next_off - off
+            # In .rodata, an extern s32/u32 pointing to a NUL-terminated ASCII string
+            # (e.g. k_gerrardv_cut_camera = "Cut_Camera") must stay 1B, not 4B-swapped!
+            if is_rodata and w == 4:
+                slen = looks_like_rodata_cstr(raw, off, min(span_len, 256))
+                if slen > 0 and all(widths[k] == 0 for k in range(off, off + slen)):
+                    for k in range(off, off + slen):
+                        widths[k] = 1
+                    continue
             # Clamp huge gaps so a single scalar before an unnamed table doesn't clobber the table
             if w == 1 and not (nm.startswith("k_str_") or "buf" in nm.lower() or "table" in nm.lower() or "lut" in nm.lower()):
                 # Check if raw bytes look like ASCII or small scalar
@@ -332,6 +430,44 @@ def main() -> int:
             if all(widths[k] == 0 for k in range(off, aligned_end)):
                 for k in range(off, aligned_end):
                     widths[k] = w
+
+        # C2. Pointer-table string detection (BFN64 df8d1f6): scan 4-byte pointers in
+        #     data/rodata sections of this overlay/main pointing into this section; if the
+        #     target is a NUL-terminated string (including symbols/newlines/Latin-1), mark 1B.
+        for p_key, _, p_oid in SEC_SPECS:
+            if p_oid != ovl_id and not (ovl_id == -1 and p_oid >= 0):
+                continue
+            p_info = segs[p_key]
+            p_raw = rom[int(p_info["rom_off"]):int(p_info["rom_off"]) + int(p_info["size"])]
+            for po in range(0, len(p_raw) - 3, 4):
+                target = struct.unpack(">I", p_raw[po:po + 4])[0]
+                if sec_va <= target < sec_va + sec_sz and (target & 3) == 0:
+                    toff = target - sec_va
+                    if widths[toff] != 0:
+                        continue
+                    j = toff
+                    ascii_ok = 0
+                    while j < sec_sz and (j - toff) < 512:
+                        b = raw[j]
+                        if b == 0:
+                            break
+                        if 0x20 <= b <= 0x7E:
+                            ascii_ok += 1
+                            j += 1
+                        elif b in (0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x09, 0x0A, 0x0D, 0x99, 0xA9, 0xAE) or (0xC0 <= b <= 0xFF):
+                            j += 1
+                        else:
+                            j = -1
+                            break
+                    if j > toff and j < sec_sz and raw[j] == 0:
+                        ln = j - toff
+                        if (ln >= 2 and ascii_ok * 10 >= ln * 7 and not is_ieee_float_or_double_prefix(raw, toff, j)) or (ln == 1 and raw[toff] in (0x0A, 0x2D, 0x7B, 0x7D)):
+                            end = j + 1
+                            while end < sec_sz and (end & 3) != 0 and raw[end] == 0:
+                                end += 1
+                            if all(widths[k] == 0 for k in range(toff, end)):
+                                for k in range(toff, end):
+                                    widths[k] = 1
 
         # D. Detect printable NUL-terminated ASCII strings in unassigned bytes
         detect_ascii_strings(raw, widths, is_rodata)

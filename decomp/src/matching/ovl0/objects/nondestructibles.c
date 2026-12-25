@@ -82,7 +82,7 @@ extern void model_flares_submit(u8 *, ModelObj *, void *);
 extern void Sfx_FreeGlows(u8 *, ModelObj *);
 extern void Sfx_AnimateGlows(u8 *, ModelObj *, f32);
 extern void weapon_hit_fx_spawn(void *);
-extern void sndAddEmitter(s32, void *, void *, f32, f32, s32, s32, s32, s32);
+extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
 extern ObjLists g_ObjListIds;
 
 s32 NonDestructible_Handler_ovl0(ObjNode *arg0, u16 arg1, void *arg2) {

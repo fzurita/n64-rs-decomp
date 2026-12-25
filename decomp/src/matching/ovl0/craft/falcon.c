@@ -241,7 +241,7 @@ extern f32 craft_contrail_get_timer(s32);
 extern void craft_contrail_set_trigger(s32, s32, f32);
 extern s32 hob_inst_get_hardpoint(void *, void *, s32, void *, void *, s32);
 extern u16 weapon_fire_projectile(s32, u16, void *, void *, s32, f32, f32);
-extern s32 sndAddEmitter(s32, void *, void *, f32, f32, s32, s32, s32, s32);
+extern s32 sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
 extern s32 Craft_SayOnce(s32, u16);
 extern ModelNode *hob_inst_find_node_by_name(ModelInst *, char *, F5_PTR_CELL(NodeAnimInfo) *);
 extern void hal_MtxIdentity(Mat3x4 *);

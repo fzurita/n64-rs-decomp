@@ -480,6 +480,51 @@ static void crash_handler(int sig, siginfo_t *si, void *ucv)
     fflush(stderr);
     _exit(128 + sig);
 }
+#else
+static LONG WINAPI win_crash_veh(EXCEPTION_POINTERS *ep)
+{
+    DWORD code = ep && ep->ExceptionRecord ? ep->ExceptionRecord->ExceptionCode : 0;
+    /* Ignore benign C++ / MSVC thread-naming / RPC exceptions */
+    if (code == 0x406D1388u || code == 0xE06D7363u || (code & 0xC0000000u) != 0xC0000000u)
+        return EXCEPTION_CONTINUE_SEARCH;
+    const CONTEXT *ctx = ep ? ep->ContextRecord : NULL;
+    void *addr = ep && ep->ExceptionRecord ? ep->ExceptionRecord->ExceptionAddress : NULL;
+    fprintf(stderr, "\n[pc_win_veh] code=0x%08lx addr=%p ovl=%d\n",
+            (unsigned long)code, addr, pc_loader_active_overlay());
+    if (ctx) {
+        fprintf(stderr,
+                "[pc_win_veh] rip=0x%016llx rsp=0x%016llx rbp=0x%016llx\n"
+                "[pc_win_veh] rax=0x%016llx rbx=0x%016llx rcx=0x%016llx rdx=0x%016llx\n"
+                "[pc_win_veh] rsi=0x%016llx rdi=0x%016llx r8 =0x%016llx r9 =0x%016llx\n",
+                (unsigned long long)ctx->Rip, (unsigned long long)ctx->Rsp, (unsigned long long)ctx->Rbp,
+                (unsigned long long)ctx->Rax, (unsigned long long)ctx->Rbx,
+                (unsigned long long)ctx->Rcx, (unsigned long long)ctx->Rdx,
+                (unsigned long long)ctx->Rsi, (unsigned long long)ctx->Rdi,
+                (unsigned long long)ctx->R8,  (unsigned long long)ctx->R9);
+        HMODULE mod = NULL;
+        char mname[512];
+        HMODULE self = GetModuleHandleA(NULL);
+        if (GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS |
+                               GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                               (LPCSTR)(uintptr_t)ctx->Rip, &mod) &&
+            GetModuleFileNameA(mod, mname, sizeof(mname))) {
+            fprintf(stderr, "[pc_win_veh] mod=%s base=0x%016llx rva=0x%llx (self=0x%016llx)\n",
+                    mname,
+                    (unsigned long long)(uintptr_t)mod,
+                    (unsigned long long)(ctx->Rip - (uintptr_t)mod),
+                    (unsigned long long)(uintptr_t)self);
+        }
+        const uint64_t *sp = (const uint64_t *)(uintptr_t)ctx->Rsp;
+        if (sp && !IsBadReadPtr(sp, 128)) {
+            fprintf(stderr, "[pc_win_veh] stack:");
+            for (int i = 0; i < 16; i++)
+                fprintf(stderr, " %016llx", (unsigned long long)sp[i]);
+            fprintf(stderr, "\n");
+        }
+    }
+    fflush(stderr);
+    return EXCEPTION_CONTINUE_SEARCH;
+}
 #endif
 
 int main(int argc, char **argv)
@@ -496,6 +541,8 @@ int main(int argc, char **argv)
         sigaction(SIGBUS, &sa, NULL);
         sigaction(SIGFPE, &sa, NULL);
     }
+#else
+    AddVectoredExceptionHandler(1, win_crash_veh);
 #endif
 
     const char *rom_path = NULL;

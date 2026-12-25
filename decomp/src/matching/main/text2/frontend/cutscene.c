@@ -204,7 +204,7 @@ extern void actor_local_to_world_pos(u16, f32 *, void *);
 extern void fx_random_dir_toward_camera(void *, Vec3 *, f32, s32, s32, u8);
 extern void spark_arc_actor_spawn(Vec3 *, u16, f32, s32);
 extern void fx_predict_position(Vec3 *, void *, Vec3 *, f32);
-extern void sndAddEmitter(s32, Vec3 *, Vec3 *, f32, f32, s32, s32, s32, s32);
+extern void sndAddEmitter(void *, Vec3 *, Vec3 *, f32, f32, s32, s32, s32, s32);
 extern u8 Cutscene_SpawnTurretActor(char *, void *, Vec3 *, u8);
 extern void actor_entry_mark_dead(GameObj *);
 extern void Ai_CountMode1(GameObj *);
