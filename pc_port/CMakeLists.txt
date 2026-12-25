@@ -107,6 +107,7 @@ add_library(pc_substrate STATIC
   src/hle/pc_cop0.c
   src/hle/pc_libm_alias.c
   src/hle/pc_hle_rs_asm.c
+  src/hle/pc_hle_rs_state.c
   src/hle/pc_hle_libultra.c
   src/hle/pc_hle_os.c
   src/hle/pc_cache_range.c
@@ -155,6 +156,18 @@ endif()
 target_include_directories(pc_gfx PUBLIC include)
 if(PC_PORT_INTERACTIVE)
   target_compile_definitions(pc_gfx PRIVATE PC_PORT_INTERACTIVE=1)
+endif()
+
+# --- Interactive host layer (SDL3 window/ImGui/live pad/AI audio) ----------
+if(PC_PORT_INTERACTIVE)
+  add_library(pc_interactive STATIC
+    src/interactive/pc_interactive.cpp)
+  target_include_directories(pc_interactive PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/third_party/rt64/src/contrib/imgui
+    ${CMAKE_CURRENT_SOURCE_DIR}/third_party/rt64/src/contrib/imgui/backends)
+  target_include_directories(pc_interactive PUBLIC include)
+  target_compile_definitions(pc_interactive PRIVATE PC_PORT_INTERACTIVE=1)
+  target_link_libraries(pc_interactive PUBLIC pc_substrate pc_gfx SDL3::SDL3)
 endif()
 
 # --- Matched game sources (293 unified retail TUs directly from ../decomp) -
@@ -317,6 +330,10 @@ if(PC_PORT_MATCHED_SOURCES)
     pc_substrate pc_gfx
     -Wl,--whole-archive matched_game -Wl,--no-whole-archive
     pc_substrate m pthread)
+  if(PC_PORT_INTERACTIVE)
+    target_compile_definitions(pc_port_boot PRIVATE PC_PORT_INTERACTIVE=1)
+    target_link_libraries(pc_port_boot PRIVATE pc_interactive)
+  endif()
   target_link_options(pc_port_boot PRIVATE
     -Wl,--wrap=overlay_load_by_id
     -Wl,-u,__wrap_overlay_load_by_id
@@ -342,8 +359,38 @@ if(PC_PORT_MATCHED_SOURCES)
   if(EXISTS "${_FN_ALIASES_LD}")
     target_link_options(pc_port_boot PRIVATE "${_FN_ALIASES_LD}")
   endif()
+  if(WIN32)
+    target_link_options(pc_port_boot PRIVATE
+      -Wl,--image-base,0x00400000
+      -Wl,--disable-dynamicbase
+      -Wl,--disable-high-entropy-va)
+  endif()
   if(PC_PORT_RT64 AND NOT WIN32)
     find_package(X11 REQUIRED)
     target_link_libraries(pc_gfx PRIVATE X11 z)
+  endif()
+endif()
+
+# --- Unified GUI launcher --------------------------------------------------
+if(PC_PORT_INTERACTIVE AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/launcher/rs_launcher.cpp")
+  set(_LAUNCHER_IMGUI_DIR "${CMAKE_CURRENT_SOURCE_DIR}/third_party/rt64/src/contrib/imgui")
+  add_executable(rs_launcher
+    "${CMAKE_CURRENT_SOURCE_DIR}/launcher/rs_launcher.cpp"
+    "${_LAUNCHER_IMGUI_DIR}/imgui.cpp"
+    "${_LAUNCHER_IMGUI_DIR}/imgui_draw.cpp"
+    "${_LAUNCHER_IMGUI_DIR}/imgui_tables.cpp"
+    "${_LAUNCHER_IMGUI_DIR}/imgui_widgets.cpp"
+    "${_LAUNCHER_IMGUI_DIR}/backends/imgui_impl_sdl3.cpp"
+    "${_LAUNCHER_IMGUI_DIR}/backends/imgui_impl_sdlrenderer3.cpp"
+  )
+  target_include_directories(rs_launcher PRIVATE
+    "${_LAUNCHER_IMGUI_DIR}"
+    "${_LAUNCHER_IMGUI_DIR}/backends")
+  target_compile_features(rs_launcher PRIVATE cxx_std_17)
+  target_link_libraries(rs_launcher PRIVATE SDL3::SDL3)
+  if(WIN32)
+    set_target_properties(rs_launcher PROPERTIES WIN32_EXECUTABLE TRUE)
+  else()
+    target_link_libraries(rs_launcher PRIVATE pthread)
   endif()
 endif()

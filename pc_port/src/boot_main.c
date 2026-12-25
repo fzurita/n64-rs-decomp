@@ -17,7 +17,11 @@
 #include <errno.h>
 #include <pthread.h>
 #include <signal.h>
+#ifndef _WIN32
 #include <ucontext.h>
+#else
+#include <windows.h>
+#endif
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -28,6 +32,9 @@
 #include "pc_gfx.h"
 #include "pc_guestmem.h"
 #include "pc_hle.h"
+#ifdef PC_PORT_INTERACTIVE
+#include "pc_interactive.h"
+#endif
 #include "pc_loader.h"
 #include "pc_persistence.h"
 #include "pc_savestate.h"
@@ -44,6 +51,7 @@
 #define AI_DRAM_ADDR         0xA4500000u
 #define AI_LEN               0xA4500004u
 #define AI_STATUS            0xA450000Cu
+#define AI_DACRATE           0xA4500010u
 
 #define SI_DRAM_ADDR         0xA4800000u
 #define SI_PIF_ADDR_RD64B    0xA4800004u
@@ -266,7 +274,20 @@ static void rs_pad_sample(uint16_t *out_btn, int8_t *out_sx, int8_t *out_sy)
             if (g_pad_script[i].sy) sy = g_pad_script[i].sy;
         }
     }
-    if (btn != s_last_btn) {
+#ifdef PC_PORT_INTERACTIVE
+    {
+        uint16_t lb = 0;
+        int8_t lx = 0, ly = 0;
+        int have = 0;
+        pc_interactive_pad_state(&lb, &lx, &ly, &have);
+        if (have) {
+            btn |= lb;
+            if (lx) sx = lx;
+            if (ly) sy = ly;
+        }
+    }
+#endif
+    if (btn != s_last_btn && g_pad_script_n > 0) {
         fprintf(stderr, "[rs_pad] vi=%u btn=0x%04x sx=%d sy=%d\n", vi, btn, (int)sx, (int)sy);
         s_last_btn = btn;
     }
@@ -344,6 +365,15 @@ int32_t __wrap_osAiSetNextBuffer(void *buf, uint32_t len)
 {
     g_ai_bufs++;
     int32_t r = __real_osAiSetNextBuffer(buf, len);
+#ifdef PC_PORT_INTERACTIVE
+    if (r == 0 && buf && len > 0) {
+        uint32_t va = (uint32_t)(uintptr_t)buf;
+        uint32_t phys = va & 0x1FFFFFFFu;
+        uint32_t dac = REG32(AI_DACRATE);
+        uint32_t hz = (dac > 0u && dac < 8192u) ? (48681812u / (dac + 1u)) : 22050u;
+        pc_interactive_audio_feed(phys, len, hz);
+    }
+#endif
     REG32(AI_STATUS) = 0;
     return r;
 }
@@ -351,6 +381,9 @@ int32_t __wrap_osAiSetNextBuffer(void *buf, uint32_t len)
 /* ---------------- VI Retrace / Virtual-Tick Device Poller ---------------- */
 static void rs_poller_step(void)
 {
+#ifdef PC_PORT_INTERACTIVE
+    if (pc_interactive_paused()) return;
+#endif
     pc_spdma_flush_charge();
     g_vi_ticks++;
     __osViSwapContext();
@@ -416,6 +449,7 @@ static uint8_t *load_file(const char *path, size_t *out_sz)
     return buf;
 }
 
+#ifndef _WIN32
 static void crash_handler(int sig, siginfo_t *si, void *ucv)
 {
     void *bt[32];
@@ -446,10 +480,12 @@ static void crash_handler(int sig, siginfo_t *si, void *ucv)
     fflush(stderr);
     _exit(128 + sig);
 }
+#endif
 
 int main(int argc, char **argv)
 {
     pc_guestmem_ensure_low_brk(argv);
+#ifndef _WIN32
     {
         struct sigaction sa;
         memset(&sa, 0, sizeof(sa));
@@ -460,11 +496,16 @@ int main(int argc, char **argv)
         sigaction(SIGBUS, &sa, NULL);
         sigaction(SIGFPE, &sa, NULL);
     }
+#endif
 
     const char *rom_path = NULL;
     const char *capture_prefix = NULL;
     int capture_every = 2;
+#ifdef PC_PORT_INTERACTIVE
+    int run_seconds = 0; /* 0 = interactive until window close */
+#else
     int run_seconds = 5;
+#endif
     for (int i = 1; i < argc; i++) {
         if (strncmp(argv[i], "--rom=", 6) == 0)
             rom_path = argv[i] + 6;
@@ -507,6 +548,10 @@ int main(int argc, char **argv)
     REG32(PC_IPL3_MEMSIZE_VA)    = 0x00800000u; /* 8 MiB Expansion Pak */
     g_current_overlay_id         = -1;
 
+#ifdef PC_PORT_INTERACTIVE
+    pc_interactive_init();
+#endif
+
     if (pc_gfx_init() != 0) {
         fprintf(stderr, "[rs_boot] pc_gfx_init failed\n");
         return 1;
@@ -522,6 +567,26 @@ int main(int argc, char **argv)
     boot_config_zero_and_aux_pump_spawn();
 
     unsigned cap_seq = 0;
+#ifdef PC_PORT_INTERACTIVE
+    int elapsed_ms = 0;
+    while (run_seconds <= 0 || elapsed_ms < run_seconds * 1000) {
+        if (pc_interactive_poll(g_vi_ticks, g_sp_gfx))
+            break;
+        usleep(4000);
+        elapsed_ms += 4;
+        if ((elapsed_ms % 1000) == 0) {
+            int s = elapsed_ms / 1000;
+            fprintf(stderr,
+                    "[rs_boot t=%ds] threads=%u/%u ovl=%d vi=%u(posts=%u) pi=%u si=%u sp_gfx=%u sp_aud=%u ai=%u\n",
+                    s, pc_hle_threads_started(), pc_hle_threads_created(),
+                    pc_loader_active_overlay(), g_vi_ticks, g_vi_posts,
+                    g_pi_dmas, g_si_dmas, g_sp_gfx, g_sp_aud, g_ai_bufs);
+            if (capture_prefix && g_sp_gfx > 0 && (s % capture_every) == 0) {
+                pc_gfx_capture_png(capture_prefix, cap_seq++);
+            }
+        }
+    }
+#else
     for (int s = 1; s <= run_seconds; s++) {
         sleep(1);
         fprintf(stderr,
@@ -533,11 +598,15 @@ int main(int argc, char **argv)
             pc_gfx_capture_png(capture_prefix, cap_seq++);
         }
     }
+#endif
 
     g_stop_poller = 1;
     pthread_join(poller_thr, NULL);
+#ifdef PC_PORT_INTERACTIVE
+    pc_interactive_shutdown();
+#endif
     pc_gfx_shutdown();
     free(g_rom_buf);
-    fprintf(stderr, "[rs_boot] Clean exit after %ds.\n", run_seconds);
+    fprintf(stderr, "[rs_boot] Clean exit.\n");
     return 0;
 }
