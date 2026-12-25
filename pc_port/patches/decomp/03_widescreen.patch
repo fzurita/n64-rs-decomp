@@ -42,7 +42,31 @@
      } else {
 --- a/main/gfx/dl_renderer.c
 +++ b/main/gfx/dl_renderer.c
-@@ -4030,7 +4030,9 @@
+@@ -1594,6 +1594,10 @@
+     u8 cr = ((HalCtxClear *)&coldtbl_ptr)->clearR;
+     u8 cg = ((HalCtxClear *)&coldtbl_ptr)->clearG;
+     u8 cb = ((HalCtxClear *)&coldtbl_ptr)->clearB;
++    if (clearColor == 2) {
++        /* [widescreen] Forced pillarbox clear uses pure black regardless of stale clearRGB. */
++        cr = cg = cb = 0;
++    }
+ 
+     EMIT_GFX_CUR(0xB900031D, 0x0F0A4000);
+     EMIT_GFX_CUR(0xBA001402, 0x00300000);
+@@ -1636,6 +1640,12 @@
+         if (r[i].y1 < y1) {
+             y1 = r[i].y1;
+         }
++        /* [widescreen] Match full-width scissor (w*4) so RT64 recognizes
++         * coversScissorWidth on depth/color G_FILLRECT clears and clears the
++         * full 16:9 framebuffer (including both side wings). */
++        if (pc_widescreen_enabled() && (u32)x1 + 1U >= ((HalCtxClear *)&coldtbl_ptr)->width) {
++            x1 = (u16)((HalCtxClear *)&coldtbl_ptr)->width;
++        }
+ 
+         if (clearDepth != 0) {
+             CHECK_DL_CUR();
+@@ -4030,7 +4035,9 @@
          F5_PTR_SET(dl_write_cursor_ptr, Gfx, dl_chunk_new());
      }
      {
@@ -77,7 +101,26 @@
  }
  
  void sprite_render_dispatch(Node *arg0, void *arg1, u8 arg2) {
-@@ -4480,8 +4486,10 @@
+@@ -4441,6 +4450,16 @@
+         gp->w1 = (((s32)((f32)((HalCtxPass *)&coldtbl_ptr)->w * 4.0f) & 0xFFF) << 12) | ((s32)((f32)((HalCtxPass *)&coldtbl_ptr)->h * 4.0f) & 0xFFF);
+     }
+ 
+-    if (((HalCtxPass *)&coldtbl_ptr)->clear.fields.clear_en != 0 && (((HalCtxPass *)&coldtbl_ptr)->clear.clear_flags & 0x00FFFF00) != 0) {
+-        dl_cmd_append(((HalCtxPass *)&coldtbl_ptr)->clear.fields.clear_color, ((HalCtxPass *)&coldtbl_ptr)->clear.fields.clear_depth);
++    if ((((HalCtxPass *)&coldtbl_ptr)->clear.fields.clear_en != 0 && (((HalCtxPass *)&coldtbl_ptr)->clear.clear_flags & 0x00FFFF00) != 0)
++        || (pc_widescreen_enabled() && g_dl_fb_patch_cmd_count == 0)) {
++        /* [widescreen] Menus set clear_en=0 (Model_InitSystem(0)) because the 4:3
++         * JPEG backdrop covers [0..512), leaving 3D wipe strips frozen in the 16:9
++         * side wings. Clear the full 16:9 framebuffer to black on Pass 1 of every
++         * frame (g_dl_fb_patch_cmd_count == 0) when widescreen is active. */
++        u8 has_clear = (((HalCtxPass *)&coldtbl_ptr)->clear.fields.clear_en != 0);
++        u8 do_color = (has_clear && ((HalCtxPass *)&coldtbl_ptr)->clear.fields.clear_color != 0)
++            ? ((HalCtxPass *)&coldtbl_ptr)->clear.fields.clear_color
++            : (pc_widescreen_enabled() ? 2 : 0);
++        u8 do_depth = has_clear ? ((HalCtxPass *)&coldtbl_ptr)->clear.fields.clear_depth : 0;
++        dl_cmd_append(do_color, do_depth);
+     } else {
+@@ -4480,8 +4490,10 @@
          gp->w0 = 0xED000000
              | ((rec_edge_lo_a >= 0) ? (((s32)((f32)(u16)rec_edge_lo_a * 4.0f) & 0xFFF) << 12) : 0)
              | ((rec_span_lo_b >= 0) ? ((s32)((f32)(u16)rec_span_lo_b * 4.0f) & 0xFFF) : 0);

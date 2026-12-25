@@ -1,19 +1,20 @@
 --- a/main/gfx/coldtbl_tex.c
 +++ b/main/gfx/coldtbl_tex.c
-@@ -1244,7 +1244,21 @@
+@@ -1244,7 +1244,22 @@
      }
  
      DL_CHECK(dl);
 -    *dl = pair_table[combIdx];
-+    /* [pc_port] I4 font glyphs and HUD alpha masks are anti-aliased alpha masks
-+     * tinted by PRIM. The retail combiner (RGB = TEX0*PRIM, A = TEX0*PRIM) with
-+     * non-premultiplied G_RM_XLU_SURF double-multiplies edge intensity (I^2),
-+     * producing a dark grey fringe around text. Use RGB = PRIM, A = TEX0*PRIM. */
-+    if ((tex->flags & 0x1FU) == 4 && (modeFlags & 4) != 0 &&
++    /* [pc_port] TEXFMT_INT_I4 (5) font glyphs and HUD alpha masks are
++     * anti-aliased alpha masks tinted by PRIM. The retail combiner
++     * (RGB = TEX0*PRIM, A = TEX0*PRIM) with non-premultiplied G_RM_XLU_SURF
++     * double-multiplies edge intensity (I^2), producing a dark grey fringe
++     * around text. Use RGB = PRIM, A = TEX0*PRIM. */
++    if ((tex->flags & 0x1FU) == 5 && (modeFlags & 4) != 0 &&
 +        pair_table[combIdx].w0 == 0xFC119623U && pair_table[combIdx].w1 == 0xFF2FFFFFU) {
 +        dl->w0 = 0xFCFF97FFU;
 +        dl->w1 = 0xFF2DFEFFU;
-+    } else if ((tex->flags & 0x1FU) == 4 && (modeFlags & 4) != 0 &&
++    } else if ((tex->flags & 0x1FU) == 5 && (modeFlags & 4) != 0 &&
 +               pair_table[combIdx].w0 == 0xFC1197FFU && pair_table[combIdx].w1 == 0xFFFFFE38U) {
 +        dl->w0 = 0xFCFF97FFU;
 +        dl->w1 = 0xFFFDFE38U;
@@ -23,3 +24,360 @@
      dl++;
  
      DL_CHECK(dl);
+--- a/main/gfx/dl_renderer.c
++++ b/main/gfx/dl_renderer.c
+@@ -4041,6 +4041,257 @@
+ 
+ s32 g_pc_cur_texrect_mode = 0;
+ 
++/* [pc_port] Seamless neighbor-padded 64x32 / 64x30 RGBA16 tiled JPEG backdrops:
++ * RS64's main-menu, hangar, mission-select, and save-slot JPEG backdrops are
++ * drawn as grids of 64x32 (or 64x30) RGBA16 tiles with G_TX_CLAMP. Under RT64
++ * bilinear filtering, clamping at each tile edge produces visible grid creases.
++ * Split each 64xH tile into two horizontal 32xH halves padded with a 1-texel
++ * neighbor border (36x(H+2), <= 2448 B <= 4 KB TMEM) in an 8-slot LRU scratch
++ * pool in extended RDRAM (0x00A00000..0x00F00000) and emit uls=32/ult=32 so
++ * bilinear filtering interpolates seamlessly across every tile boundary. */
++typedef struct PcSeamlessTexRec {
++    u16 flags;
++    u8 mipCount;
++    u8 alphaShift;
++    u8 colorKey[4];
++    u16 w;
++    u16 h;
++    u16 size;
++    u16 pal;
++    F5_PTR_CELL(u8) ptr;
++    char name[16];
++} PcSeamlessTexRec;
++
++extern F5_PTR_CELL(PcSeamlessTexRec) inst_rec_tbl;
++
++#define PC_SEAMLESS_BG_PHYS_BASE    0x00A00000U
++#define PC_SEAMLESS_BG_VA_BASE      0x80A00000U
++#define PC_SEAMLESS_BG_SLOT_STRIDE  0x000A0000U /* 640 KB per slot (> 128*2*2448 B) */
++#define PC_SEAMLESS_BG_NUM_SLOTS    8           /* 0x00A00000..0x00F00000 */
++#define PC_SEAMLESS_BG_MAX_TILES    128
++#define PC_SEAMLESS_BG_SUB_W        36          /* 32 + 2 border, 4-px TMEM stride */
++#define PC_SEAMLESS_BG_MAX_SUB_H    34          /* 32 + 2 border */
++#define PC_SEAMLESS_BG_SUB_BYTES    (PC_SEAMLESS_BG_SUB_W * PC_SEAMLESS_BG_MAX_SUB_H * 2) /* 2448 B */
++
++typedef struct PcSeamlessSlot {
++    s32 cols;
++    s32 rows;
++    s32 tile_h;
++    u32 hash;
++    u32 use_seq;
++} PcSeamlessSlot;
++
++static PcSeamlessSlot g_pc_seamless_slots[PC_SEAMLESS_BG_NUM_SLOTS];
++static u32 g_pc_seamless_seq = 0;
++
++static s32 pc_try_emit_seamless_64x32_grid(
++    HalBitmap *bm, HalViewOrigin *view, u16 dsdx, u16 dtdy,
++    u32 state_mode, u8 *out_b, u8 *out_a, s32 is_xlu)
++{
++    s32 cols = bm->cols;
++    s32 rows = bm->rows;
++    s32 ntiles = cols * rows;
++    u16 *tiles = F5_PTR_GET(bm->tiles, u16);
++    u32 tex_offs[PC_SEAMLESS_BG_MAX_TILES];
++    s32 tile_h = 0;
++    s32 sub_h;
++    s32 i, col, row, half, slot_idx;
++    u32 hash = 2166136261U;
++    u32 tile_words;
++    u32 slot_phys_base, slot_va_base;
++    u32 load_w1, tsize_w1;
++    s16 clip_w, clip_h;
++    f32 origin_x, origin_y;
++    u16 first_tile_id;
++
++    if ((bm->flags & 0x10U) != 0) {
++        return 0;
++    }
++    if (cols <= 1 || rows <= 1 || ntiles > PC_SEAMLESS_BG_MAX_TILES) {
++        return 0;
++    }
++    for (i = 0; i < ntiles; i++) {
++        u16 tid = tiles[i];
++        MatSlot *ms;
++        PcSeamlessTexRec *rec;
++        u32 ptr_va;
++        if (tid == 0xFFFF) {
++            return 0;
++        }
++        ms = &F5_PTR_GET(texmat_table, MatSlot)[tid];
++        if (!(ms->flags & 1)) {
++            return 0;
++        }
++        rec = &F5_PTR_GET(inst_rec_tbl, PcSeamlessTexRec)[ms->idx];
++        ptr_va = F5_PTR_ADDR(F5_PTR_GET(rec->ptr, u8));
++        if ((rec->flags & 0x1FU) != 3U || rec->w != 64 || (rec->h != 32 && rec->h != 30) || ptr_va == 0) {
++            return 0;
++        }
++        if (tile_h == 0) {
++            tile_h = (s32)rec->h;
++        } else if ((s32)rec->h != tile_h) {
++            return 0;
++        }
++        tex_offs[i] = ptr_va;
++    }
++
++    tile_words = (u32)((64 * tile_h) >> 1);
++    for (i = 0; i < ntiles; i++) {
++        const u32 *p = F5_PTR(const u32, tex_offs[i]);
++        hash = (hash ^ tex_offs[i]) * 16777619U;
++        hash = (hash ^ p[0]) * 16777619U;
++        hash = (hash ^ p[tile_words >> 1]) * 16777619U;
++        hash = (hash ^ p[tile_words - 1]) * 16777619U;
++    }
++
++    slot_idx = -1;
++    for (i = 0; i < PC_SEAMLESS_BG_NUM_SLOTS; i++) {
++        if (g_pc_seamless_slots[i].cols == cols &&
++            g_pc_seamless_slots[i].rows == rows &&
++            g_pc_seamless_slots[i].tile_h == tile_h &&
++            g_pc_seamless_slots[i].hash == hash) {
++            slot_idx = i;
++            break;
++        }
++    }
++
++    sub_h = tile_h + 2;
++    if (slot_idx < 0) {
++        u32 best_seq = 0xFFFFFFFFU;
++        s32 total_w = cols * 64;
++        s32 total_h = rows * tile_h;
++        slot_idx = 0;
++        for (i = 0; i < PC_SEAMLESS_BG_NUM_SLOTS; i++) {
++            if (g_pc_seamless_slots[i].use_seq < best_seq) {
++                best_seq = g_pc_seamless_slots[i].use_seq;
++                slot_idx = i;
++            }
++        }
++        slot_va_base = PC_SEAMLESS_BG_VA_BASE + (u32)slot_idx * PC_SEAMLESS_BG_SLOT_STRIDE;
++        for (row = 0; row < rows; row++) {
++            for (col = 0; col < cols; col++) {
++                s32 tidx = row * cols + col;
++                for (half = 0; half < 2; half++) {
++                    u16 *dst = F5_PTR(u16, slot_va_base + (u32)(tidx * 2 + half) * PC_SEAMLESS_BG_SUB_BYTES);
++                    s32 x_base = col * 64 + half * 32;
++                    s32 y_base = row * tile_h;
++                    s32 ty, tx;
++                    for (ty = 0; ty < sub_h; ty++) {
++                        s32 gy = y_base + ty - 1;
++                        s32 srow, ly, src_swiz, dst_swiz;
++                        if (gy < 0) gy = 0;
++                        if (gy >= total_h) gy = total_h - 1;
++                        srow = gy / tile_h;
++                        ly = gy - srow * tile_h;
++                        src_swiz = (ly & 1) ? 2 : 0;
++                        dst_swiz = (ty & 1) ? 2 : 0;
++                        for (tx = 0; tx < PC_SEAMLESS_BG_SUB_W; tx++) {
++                            s32 gx = x_base + tx - 1;
++                            s32 scol, lx;
++                            const u16 *src;
++                            if (gx < 0) gx = 0;
++                            if (gx >= total_w) gx = total_w - 1;
++                            scol = gx >> 6;
++                            lx = gx & 63;
++                            src = F5_PTR(const u16, tex_offs[srow * cols + scol]);
++                            dst[ty * PC_SEAMLESS_BG_SUB_W + (tx ^ dst_swiz)] = src[ly * 64 + (lx ^ src_swiz)];
++                        }
++                    }
++                }
++            }
++        }
++        g_pc_seamless_slots[slot_idx].cols = cols;
++        g_pc_seamless_slots[slot_idx].rows = rows;
++        g_pc_seamless_slots[slot_idx].tile_h = tile_h;
++        g_pc_seamless_slots[slot_idx].hash = hash;
++    }
++    g_pc_seamless_slots[slot_idx].use_seq = ++g_pc_seamless_seq;
++    slot_phys_base = PC_SEAMLESS_BG_PHYS_BASE + (u32)slot_idx * PC_SEAMLESS_BG_SLOT_STRIDE;
++
++    first_tile_id = tiles[0];
++    CHECK_DL_CUR();
++    {
++        Gfx *gp = F5_PTR_POSTINC(dl_write_cursor_ptr, Gfx);
++        gp->w0 = 0xE7000000;
++        gp->w1 = 0;
++    }
++    if (is_xlu) {
++        material_stamp_pair_emit(first_tile_id, state_mode, 4, out_b);
++    } else {
++        bucket_dl_emit(first_tile_id, state_mode, 4, out_b, out_a);
++    }
++
++    clip_w = (s16)(((HalDim *)&coldtbl_ptr)->w * 4);
++    clip_h = (s16)(((HalDim *)&coldtbl_ptr)->h * 4);
++    origin_x = (bm->pos_x + (f32)view->origin_x) * 4.0f;
++    origin_y = (bm->pos_y + (f32)view->origin_y) * 4.0f;
++    load_w1 = 0x07000000U | ((((u32)(PC_SEAMLESS_BG_SUB_W * sub_h - 1)) & 0xFFFU) << 12);
++    tsize_w1 = ((((u32)((PC_SEAMLESS_BG_SUB_W - 1) * 4)) & 0xFFFU) << 12) | (((u32)((sub_h - 1) * 4)) & 0xFFFU);
++
++    for (row = 0; row < rows; row++) {
++        f32 fy0 = origin_y + (f32)(row * tile_h) * bm->scale_y * 4.0f;
++        f32 fy1 = origin_y + (f32)((row + 1) * tile_h) * bm->scale_y * 4.0f;
++        for (col = 0; col < cols; col++) {
++            s32 tidx = row * cols + col;
++            for (half = 0; half < 2; half++) {
++                f32 fx0 = origin_x + (f32)(col * 64 + half * 32) * bm->scale_x * 4.0f;
++                f32 fx1 = origin_x + (f32)(col * 64 + (half + 1) * 32) * bm->scale_x * 4.0f;
++                s16 x0 = (s16)((s32)fx0);
++                s16 y0 = (s16)((s32)fy0);
++                s16 x1 = (s16)((s32)fx1);
++                s16 y1 = (s16)((s32)fy1);
++                s32 texU0 = 32; /* 1.0 texel into padded 36x(H+2) border */
++                s32 texV0 = 32;
++                u32 sub_phys;
++                Gfx *g;
++                if (x1 <= 0 || y1 <= 0 || x0 >= clip_w || y0 >= clip_h) {
++                    continue;
++                }
++                if (x0 < 0) {
++                    texU0 += (s32)((f32)(-x0 * 8) / bm->scale_x);
++                    x0 = 0;
++                }
++                if (y0 < 0) {
++                    texV0 += (s32)((f32)(-y0 * 8) / bm->scale_y);
++                    y0 = 0;
++                }
++                if (x1 > clip_w) x1 = clip_w;
++                if (y1 > clip_h) y1 = clip_h;
++                sub_phys = slot_phys_base + (u32)(tidx * 2 + half) * PC_SEAMLESS_BG_SUB_BYTES;
++                if (F5_PTR_GET(dl_write_cursor_ptr, Gfx) + 10 > F5_PTR_GET(dl_capacity_watermark, Gfx)) {
++                    F5_PTR_GET(dl_write_cursor_ptr, Gfx)->w0 = 0xB5000000;
++                    F5_PTR_GET(dl_write_cursor_ptr, Gfx)->w1 = 0;
++                    F5_PTR_SET(dl_write_cursor_ptr, Gfx, dl_chunk_new());
++                }
++                g = F5_PTR_GET(dl_write_cursor_ptr, Gfx);
++                g[0].w0 = 0xE7000000U; /* G_RDPPIPESYNC */
++                g[0].w1 = 0;
++                g[1].w0 = 0xF5100000U; /* G_SETTILE tile 7 RGBA16 */
++                g[1].w1 = 0x07080200U;
++                g[2].w0 = 0xFD100000U; /* G_SETTIMG RGBA16 */
++                g[2].w1 = sub_phys;
++                g[3].w0 = 0xE6000000U; /* G_RDPLOADSYNC */
++                g[3].w1 = 0;
++                g[4].w0 = 0xF3000000U; /* G_LOADBLOCK tile 7, dxt=0 */
++                g[4].w1 = load_w1;
++                g[5].w0 = 0xE7000000U; /* G_RDPPIPESYNC */
++                g[5].w1 = 0;
++                g[6].w0 = 0xF5101200U; /* G_SETTILE tile 0 RGBA16 line=9 (36*2/8) */
++                g[6].w1 = 0x00080200U; /* cmt=CLAMP, cms=CLAMP */
++                g[7].w0 = 0xF2000000U; /* G_SETTILESIZE 0..35 x 0..(sub_h-1) */
++                g[7].w1 = tsize_w1;
++                pc_gfx_tag_texrect_mode(F5_PTR_ADDR(&g[8]), g_pc_cur_texrect_mode);
++                g[8].w0 = 0xE4000000U | (((u32)x1 & 0xFFFU) << 12) | ((u32)y1 & 0xFFFU);
++                g[8].w1 = (((u32)x0 & 0xFFFU) << 12) | ((u32)y0 & 0xFFFU);
++                g[9].w0 = (((u32)texU0 & 0xFFFFU) << 16) | ((u32)texV0 & 0xFFFFU);
++                g[9].w1 = ((u32)dsdx << 16) | (u32)dtdy;
++                F5_PTR_SET(dl_write_cursor_ptr, Gfx, g + 10);
++            }
++        }
++    }
++    return 1;
++}
++
+ void sprite_layer_tile_dl_emit(HalBitmap *bm, HalViewOrigin *view) {
+     u8 out_a;
+     u8 out_b;
+@@ -4161,6 +4358,7 @@
+ 
+     if (!(bm->flags & 1)) {
+         F5_PTR_SET(dl_renderer_table[g_dl_renderer_table_cursor++], Gfx, dl_start);
++        if (!pc_try_emit_seamless_64x32_grid(bm, view, dsdx, dtdy, state_mode, &out_b, &out_a, 0))
+         for (mat = min_mat; mat <= max_mat; mat++) {
+             if (F5_PTR_GET(((BitmapStampTable *)&g_dl_tex_sort_buckets)->tags, u8)[mat] == g_dl_stamp_gen_tag) {
+                 node = F5_PTR_GET(F5_PTR_GET(((BitmapStampTable *)&g_dl_tex_sort_buckets)->heads, F5_PTR_CELL(StampNode))[mat], StampNode);
+@@ -4204,6 +4402,7 @@
+         F5_PTR_SET(g_dl_seg_buckets[frame_seg_counter].split.ovl[idx], void, bn);
+         F5_PTR_SET(bn->dl, Gfx, dl_start);
+ 
++        if (!pc_try_emit_seamless_64x32_grid(bm, view, dsdx, dtdy, state_mode, &out_b, &out_a, 1))
+         for (mat = min_mat; mat <= max_mat; mat++) {
+             if (F5_PTR_GET(((BitmapStampTable *)&g_dl_tex_sort_buckets)->tags, u8)[mat] == g_dl_stamp_gen_tag) {
+                 node = F5_PTR_GET(F5_PTR_GET(((BitmapStampTable *)&g_dl_tex_sort_buckets)->heads, F5_PTR_CELL(StampNode))[mat], StampNode);
+--- a/ovl1/ui/title_frontend.c
++++ b/ovl1/ui/title_frontend.c
+@@ -4382,43 +4382,56 @@
+     switch (st->dir) {
+     case WIPE_DIR_LEFT_TO_RIGHT:
+         col = (s32)st->pos - 2;
+-        if (col != st->lastCol && col >= 0 && col < w) {
+-            for (row = 0; row < F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->buf, TileBuf)->h; row++) {
+-                s32 idx = (row * w) + col;
+-                u16 tmp;
+-                tmp = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->buf, TileBuf)->tiles, u16)[idx];
+-                F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->buf, TileBuf)->tiles, u16)[idx] = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->buf, TileBuf)->tiles, u16)[idx];
+-                F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->buf, TileBuf)->tiles, u16)[idx] = tmp;
+-                tmp = F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->aux, u16)[idx];
+-                F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->aux, u16)[idx] = F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->aux, u16)[idx];
+-                F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->aux, u16)[idx] = tmp;
++        /* [pc_port] Swap every column up to min(col, w-1) rather than only the
++         * single column `col`, so a frame hitch (>95ms, e.g. shader compile or
++         * JPEG decode) never skips columns and leaves the backdrop scrambled. */
++        if (col >= 0) {
++            s32 c_end = (col < w) ? col : (w - 1);
++            s32 c_start = (st->lastCol == 0xCDCD) ? 0 : (st->lastCol + 1);
++            s32 c;
++            for (c = c_start; c <= c_end; c++) {
++                for (row = 0; row < F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->buf, TileBuf)->h; row++) {
++                    s32 idx = (row * w) + c;
++                    u16 tmp;
++                    tmp = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->buf, TileBuf)->tiles, u16)[idx];
++                    F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->buf, TileBuf)->tiles, u16)[idx] = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->buf, TileBuf)->tiles, u16)[idx];
++                    F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->buf, TileBuf)->tiles, u16)[idx] = tmp;
++                    tmp = F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->aux, u16)[idx];
++                    F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->aux, u16)[idx] = F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->aux, u16)[idx];
++                    F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->aux, u16)[idx] = tmp;
++                }
++                st->lastCol = c;
+             }
+-            st->lastCol = col;
+         }
+         if (col >= (s32)F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->buf, TileBuf)->w) {
+             done = 1;
+         }
+         break;
+ 
+     case WIPE_DIR_RIGHT_TO_LEFT:
+         { s32 w1 = w + 1; col = w1 - (s32)st->pos; }
+-        if (col != st->lastCol && col >= 0 && col < w) {
+-            for (row = 0; row < F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->buf, TileBuf)->h; row++) {
+-                s32 idx = (row * w) + col;
+-                u16 tmp;
+-                tmp = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->buf, TileBuf)->tiles, u16)[idx];
+-                F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->buf, TileBuf)->tiles, u16)[idx] = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->buf, TileBuf)->tiles, u16)[idx];
+-                F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->buf, TileBuf)->tiles, u16)[idx] = tmp;
+-                tmp = F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->aux, u16)[idx];
+-                F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->aux, u16)[idx] = F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->aux, u16)[idx];
+-                F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->aux, u16)[idx] = tmp;
++        if (col < w) {
++            s32 c_end = (col >= 0) ? col : 0;
++            s32 c_start = (st->lastCol == 0xCDCD) ? (w - 1) : (st->lastCol - 1);
++            s32 c;
++            for (c = c_start; c >= c_end; c--) {
++                for (row = 0; row < F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->buf, TileBuf)->h; row++) {
++                    s32 idx = (row * w) + c;
++                    u16 tmp;
++                    tmp = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->buf, TileBuf)->tiles, u16)[idx];
++                    F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->buf, TileBuf)->tiles, u16)[idx] = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->buf, TileBuf)->tiles, u16)[idx];
++                    F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->buf, TileBuf)->tiles, u16)[idx] = tmp;
++                    tmp = F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->aux, u16)[idx];
++                    F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->aux, u16)[idx] = F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->aux, u16)[idx];
++                    F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->aux, u16)[idx] = tmp;
++                }
++                st->lastCol = c;
+             }
+-            st->lastCol = col;
+         }
+         if (col < 0) {
+             done = 1;
+         }
+         break;
+     }
+     return done;
+ }

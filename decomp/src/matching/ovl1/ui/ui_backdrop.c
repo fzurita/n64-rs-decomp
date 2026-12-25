@@ -874,7 +874,7 @@ void Backdrop_Reload(void *arg0, char *arg1, s32 arg2) {
     u8 sp10[120];
 
     Backdrop_OpenImages(arg0, sp10, arg1, arg2);
-    backdrop_jpeg_decode_tiles(arg0, sp10, *(u16 *)((s8 *)arg0 + 0xA));
+    backdrop_jpeg_decode_tiles(arg0, sp10, F5_U32_LO16((s8 *)arg0 + 8));
     backdrop_jpeg_close(arg0, sp10);
 }
 
