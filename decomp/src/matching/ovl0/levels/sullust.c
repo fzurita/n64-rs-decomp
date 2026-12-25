@@ -5,8 +5,8 @@ extern s32 ovl0_D_800fed40;
 extern s32 ovl0_D_8009ac10;
 extern s32 ovl0_D_8009ac1c;
 
-extern s32 ovl0_func_800b90fc();
-extern s32 ovl0_func_800b95b8(f32);
+extern s32 Script_AddEvent();
+extern s32 Script_SetVar70406c(f32);
 extern s32 Script_GetCounter(s32);
 extern s32 Script_SetBonusBit(s32);
 extern s32 Script_WinMission(void);
@@ -14,23 +14,23 @@ extern s32 Script_PlayCutscene(void *);
 extern f32 Script_SayDelayed(s32, f32);
 extern void Script_QueueBoxSong(void *, s32);
 extern void Script_PlayJingle(s32);
-extern void ovl0_func_800b95c4();
-void ovl0_func_800f8f28(void);
-void ovl0_func_800f8f44(void);
+extern void Script_Say();
+void Mission_Sullust_OnFirstCapacitorDestroyed(void);
+void Mission_Sullust_OnShieldTowerAlert(void);
 
-s32 ovl0_func_800f8e10(void) {
+s32 Mission_Sullust_Init(void) {
     ovl0_D_800fed40 = 0;
-    ovl0_func_800b95b8(7.5f);
-    ovl0_func_800b90fc(&ovl0_func_800f8f28, 0, 0, 0x32, 1);
-    ovl0_func_800b90fc(&ovl0_func_800f8f44, 0, 0, 0x64, 1);
+    Script_SetVar70406c(7.5f);
+    Script_AddEvent(&Mission_Sullust_OnFirstCapacitorDestroyed, 0, 0, 0x32, 1);
+    Script_AddEvent(&Mission_Sullust_OnShieldTowerAlert, 0, 0, 0x64, 1);
     return 0;
 }
 
-s32 ovl0_func_800f8e80(void) {
+s32 Mission_Sullust_Start(void) {
     return 0;
 }
 
-s32 ovl0_func_800f8e88(void) {
+s32 Mission_Sullust_End(void) {
     return 0;
 }
 
@@ -50,10 +50,10 @@ s32 Mission_Sullust_Update(void) {
     return 0;
 }
 
-void ovl0_func_800f8f28(void) {
-    ovl0_func_800b95c4(0x171);
+void Mission_Sullust_OnFirstCapacitorDestroyed(void) {
+    Script_Say(0x171);
 }
 
-void ovl0_func_800f8f44(void) {
-    ovl0_func_800b95c4(0x2F2);
+void Mission_Sullust_OnShieldTowerAlert(void) {
+    Script_Say(0x2F2);
 }

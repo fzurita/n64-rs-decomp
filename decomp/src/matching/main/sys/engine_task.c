@@ -98,7 +98,7 @@ typedef struct TaskRec_u13 {
 extern s32 D_801044c4;
 extern u16 D_801044c8;
 
-extern EngineTaskRec *func_800020c0(u32, u16);
+extern EngineTaskRec *heap_alloc(u32, u16);
 extern void osCreateMesgQueue(void *, void *, s32);
 extern void osCreateThread(void *, s32, void *, void *, void *, s32);
 extern s32 osStartThread();
@@ -108,7 +108,7 @@ extern s32 osSetThreadPri();
 extern void osYieldThread();
 extern s32 osStopThread();
 
-s32 func_80007330(void) {
+s32 engine_task_roster_and_id_counter_zero(void) {
     extern s32 D_801044c0;
 
     D_801044c0 = 0;
@@ -117,11 +117,11 @@ s32 func_80007330(void) {
     return 1;
 }
 
-s32 func_80007350(void) {
+s32 gsys_ShutdownThreads(void) {
     return 1;
 }
 
-s32 func_80007358(u16 msg_count, u32 stack_sz, u8 prio, void *entry) {
+s32 engine_task_alloc(u16 msg_count, u32 stack_sz, u8 prio, void *entry) {
     extern EngineTaskRec *D_801044c0;
 
     u32 total_sz;
@@ -129,7 +129,7 @@ s32 func_80007358(u16 msg_count, u32 stack_sz, u8 prio, void *entry) {
     u32 *sent;
 
     { u32 pad_sz = ((stack_sz + 0x20) >> 3) << 3; u32 msg_sz = msg_count << 2; u32 base = pad_sz + 0x1F0; total_sz = msg_sz + base; }
-    t = func_800020c0(total_sz, 0x81);
+    t = heap_alloc(total_sz, 0x81);
     t->active = 1;
     t->stack_sz = ((stack_sz + 7) >> 3) << 3;
     t->stack_top = (void *)((((u32)t + total_sz - 8) >> 3) << 3);
@@ -159,7 +159,7 @@ s32 func_80007358(u16 msg_count, u32 stack_sz, u8 prio, void *entry) {
     return t->id;
 }
 
-s32 func_800074cc(s32 arg0) {
+s32 engine_task_start(s32 arg0) {
     extern TaskRec *D_801044c0;
 
     TaskRec *cur = D_801044c0;
@@ -171,7 +171,7 @@ s32 func_800074cc(s32 arg0) {
     return 1;
 }
 
-s32 func_8000751c(s32 arg0) {
+s32 validate_task_sentinel_magic_pair(s32 arg0) {
     extern TaskRec_u4 *D_801044c0;
 
     TaskRec_u4 *cur = D_801044c0;
@@ -189,7 +189,7 @@ s32 func_8000751c(s32 arg0) {
     return 1;
 }
 
-s32 func_80007578(s32 arg0) {
+s32 engine_task_has_pending_msg(s32 arg0) {
     extern s32 osRecvMesg(void *, void *, s32);
     extern s32 osJamMesg(void *, void *, s32);
     extern Node7578 *D_801044c0;
@@ -205,7 +205,7 @@ s32 func_80007578(s32 arg0) {
     return 0;
 }
 
-s32 func_800075f4(s32 arg0) {
+s32 queue_sync_acquire_gate(s32 arg0) {
     extern TaskRec *D_801044c0;
     extern s32 osRecvMesg();
 
@@ -219,7 +219,7 @@ s32 func_800075f4(s32 arg0) {
     return cur->msg;
 }
 
-s32 func_80007654(s32 arg0) {
+s32 drive_sync_wait_result(s32 arg0) {
     extern s32 osRecvMesg();
     extern TaskRec_u7 *D_801044c0;
 
@@ -231,7 +231,7 @@ s32 func_80007654(s32 arg0) {
     return cur->msg;
 }
 
-s32 func_800076a8(s32 arg0, s32 arg1, Msg76A8 *arg2, s32 arg3) {
+s32 drive_completion_release(s32 arg0, s32 arg1, Msg76A8 *arg2, s32 arg3) {
     extern s32 osSendMesg(void *, void *, s32);
     extern Node7578_u8 *D_801044c0;
 
@@ -256,7 +256,7 @@ s32 func_800076a8(s32 arg0, s32 arg1, Msg76A8 *arg2, s32 arg3) {
     return 1;
 }
 
-s32 func_8000776c(void *arg0) {
+s32 packet_flag40_mark_and_queue_send(void *arg0) {
     extern s32 osJamMesg();
 
     (*(u8 *)((s8 *)(arg0) + (4))) = (u8) ((*(u8 *)((s8 *)(arg0) + (4))) | 0x40);
@@ -264,7 +264,7 @@ s32 func_8000776c(void *arg0) {
     return 1;
 }
 
-s32 func_800077a0(s32 arg0, s32 arg1) {
+s32 gsys_PutbackMsg(s32 arg0, s32 arg1) {
     extern s32 osSendMesg();
     extern TaskRec_u10 *D_801044c0;
 
@@ -276,7 +276,7 @@ s32 func_800077a0(s32 arg0, s32 arg1) {
     return 1;
 }
 
-s32 func_800077ec(s32 arg0) {
+s32 engine_task_destroy(s32 arg0) {
     extern TaskRec *D_801044c0;
 
     TaskRec *cur = D_801044c0;
@@ -296,7 +296,7 @@ s32 func_800077ec(s32 arg0) {
     return 1;
 }
 
-s32 func_80007878(s32 arg0, s32 arg1, MsgHdr *arg2, s32 arg3) {
+s32 engine_task_send_sync_rpc(s32 arg0, s32 arg1, MsgHdr *arg2, s32 arg3) {
     extern s32 osRecvMesg();
     extern s32 osSendMesg();
     extern TaskRec_u12 *D_801044c0;
@@ -328,7 +328,7 @@ retry:
     return 1;
 }
 
-s32 func_8000798c(s32 arg0, u8 arg1) {
+s32 engine_task_set_priority(s32 arg0, u8 arg1) {
     extern TaskRec_u13 *D_801044c0;
 
     TaskRec_u13 *cur = D_801044c0;
@@ -340,12 +340,12 @@ s32 func_8000798c(s32 arg0, u8 arg1) {
     return 1;
 }
 
-s32 func_800079dc(void) {
+s32 engine_task_yield(void) {
     osYieldThread();
     return 1;
 }
 
-s32 func_800079fc(s32 arg0) {
+s32 engine_task_stop(s32 arg0) {
     extern TaskRec *D_801044c0;
 
     TaskRec *cur = D_801044c0;
@@ -357,7 +357,7 @@ s32 func_800079fc(s32 arg0) {
     return 1;
 }
 
-s32 func_80007a4c(s32 arg0) {
+s32 engine_task_resume(s32 arg0) {
     extern TaskRec *D_801044c0;
 
     TaskRec *cur = D_801044c0;
@@ -369,6 +369,6 @@ s32 func_80007a4c(s32 arg0) {
     return 1;
 }
 
-s32 func_80007a9c(void *arg0) {
+s32 gsys_GetMsgResult(void *arg0) {
     return (*(s32 *)((s8 *)(arg0) + (0xC)));
 }

@@ -70,31 +70,31 @@ extern GameInfo D_80121710;
 extern ProfileProgress D_8012b174[];
 extern u8 *D_80093c64[];
 
-extern void func_80007ff0(void *, s32, s32);
+extern void mem_fill_byte_fast(void *, s32, s32);
 extern void hal_MtxIdentity(void *);
-extern void func_80012998(s32, s32, s32);
+extern void color_rgb_bytes_store(s32, s32, s32);
 extern void pad_records_pump(void);
-extern void func_8001277c(void);
-extern void func_800097c4(void);
+extern void dc0_retry_wait(void);
+extern void ring_cursor_zeroer(void);
 extern void dl_segment_begin(void *);
 extern void dl_frame_seal(void);
-extern void func_8000a3a8(void);
-extern void func_80062fc8(void);
-extern void *func_80004f24(char *);
+extern void frame_post_seal_gc(void);
+extern void save_game_ctx_init(void);
+extern void *drive_mount_load(char *);
 extern void *asset_load_file(char *);
 extern u8 pak_workbuf_eeprom_format_verify(void *, void *);
 extern void eeprom_format_verify_cb(void);
 extern void heap_free(void *);
-extern void func_80063758(void);
-extern u8 func_80063bd8(void);
-extern u8 func_80063e44(void);
+extern void save_factory_reset(void);
+extern u8 eeprom_read_save_ctl(void);
+extern u8 eeprom_save_magic_invalid(void);
 extern void drive_mount_release(void *);
-extern u8 func_8006ea44(s32);
-extern void func_80062aa4(void);
+extern u8 pad_is_connected(s32);
+extern void save_options_load(void);
 extern void name_table_entry_walk(char *, char *);
 extern void c_memcpy(void *, void *, s32);
-extern void func_800635d4(ProfileProgress *, u8 *);
-extern void func_80063c64(SaveFile *);
+extern void save_medals_unpack(ProfileProgress *, u8 *);
+extern void eeprom_write_save_ctl(SaveFile *);
 
 void save_system_init(void) {
     extern u8 D_8012b160[];
@@ -104,7 +104,7 @@ void save_system_init(void) {
     u32 i;
     void *ptr;
 
-    func_80007ff0(&cam, 0, sizeof(cam));
+    mem_fill_byte_fast(&cam, 0, sizeof(cam));
     cam.w = 320;
     cam.h = 224;
     cam.cx = 160;
@@ -113,20 +113,20 @@ void save_system_init(void) {
     cam.near = 0.5f;
     cam.far = 10.0f;
     hal_MtxIdentity(cam.mtx);
-    func_80012998(0, 0, 0);
+    color_rgb_bytes_store(0, 0, 0);
 
     for (i = 0; i < 36; i++) {
         pad_records_pump();
-        func_8001277c();
-        func_800097c4();
+        dc0_retry_wait();
+        ring_cursor_zeroer();
         dl_segment_begin(&cam);
         dl_frame_seal();
-        func_8000a3a8();
+        frame_post_seal_gc();
     }
 
-    func_80007ff0(D_8012b160, 0, 0xB0);
-    func_80062fc8();
-    D_801288cc = func_80004f24("data");
+    mem_fill_byte_fast(D_8012b160, 0, 0xB0);
+    save_game_ctx_init();
+    D_801288cc = drive_mount_load("data");
     D_8012b150 = 0;
     D_8012b151 = 0;
     ptr = asset_load_file("gamesave");
@@ -136,9 +136,9 @@ void save_system_init(void) {
     heap_free(ptr);
     if (D_8012b150 == 1) {
     clear_save:
-        func_80063758();
+        save_factory_reset();
         D_8012b150 = 0;
-    } else if (!func_80063bd8() || func_80063e44()) {
+    } else if (!eeprom_read_save_ctl() || eeprom_save_magic_invalid()) {
         goto clear_save;
     }
     drive_mount_release(D_801288cc);
@@ -151,18 +151,18 @@ void save_system_init(void) {
 
     for (i = 0; i < 12; i++) {
         pad_records_pump();
-        func_8001277c();
-        func_800097c4();
+        dc0_retry_wait();
+        ring_cursor_zeroer();
         dl_segment_begin(&cam);
         dl_frame_seal();
-        func_8000a3a8();
+        frame_post_seal_gc();
     }
 
-    D_80121726 = !func_8006ea44(0);
-    func_80062aa4();
+    D_80121726 = !pad_is_connected(0);
+    save_options_load();
 }
 
-void func_800625ac(u8 slot) {
+void save_slot_load(u8 slot) {
     extern ProfileInfo D_801216e0;
     extern SaveFile D_8012b160;
 
@@ -186,7 +186,7 @@ void func_800625ac(u8 slot) {
     D_80121710.level = p->missionsCompleted;
     D_801216e0.ownerId = p->highScoreId;
     D_80121710.saveSlot = slot;
-    func_800635d4(p, medals);
+    save_medals_unpack(p, medals);
     c_memcpy(D_801216e0.medals, medals, 19);
     D_801216e0.continueMode = 1;
     if (D_80121710.progressWords[0] & 0x01000000U) {
@@ -194,11 +194,11 @@ void func_800625ac(u8 slot) {
     }
     if (D_8012b160.currentSlot != slot) {
         D_8012b160.currentSlot = slot;
-        func_80063c64(&D_8012b160);
+        eeprom_write_save_ctl(&D_8012b160);
     }
 }
 
-void func_8006274c(void) {
+void save_highscore_reset_defaults(void) {
     extern S_8006274c D_8012b160;
 
     s8 i;

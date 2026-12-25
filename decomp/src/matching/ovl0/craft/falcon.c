@@ -156,59 +156,59 @@ extern PlayerView D_801298e8[];
 extern u16 D_8012a130[];
 
 extern void Craft_InitSpeed(void *);
-extern s32 ovl0_func_800b099c(u16);
-extern void ovl0_func_800a31e0(CraftSlot *, f32);
-extern void func_80047084(s32, f32, f32, void *, f32, f32);
-extern u8 ovl0_func_800f2c00(s32);
-extern f32 ovl0_func_800f2c28(s32);
-extern void ovl0_func_800f2bd8(s32, s32, f32);
+extern s32 Ctrl_ButtonBitIndex(u16);
+extern void Craft_Fly(CraftSlot *, f32);
+extern void Camera_UpdateCraft(s32, f32, f32, void *, f32, f32);
+extern u8 craft_contrail_get_prev_trigger(s32);
+extern f32 craft_contrail_get_timer(s32);
+extern void craft_contrail_set_trigger(s32, s32, f32);
 extern void hob_inst_get_hardpoint(s32, s32, s32, void *, void *, s32);
 extern void weapon_fire_projectile(s32, u16, void *, void *, u8, f32, f32);
 extern s32 sndAddEmitter(s32, void *, void *, f32, f32, s32, s32, s32, s32);
-extern void ovl0_func_800a5640(s32, u16);
-extern ModelNode *func_80050c98(ModelInst *, char *, NodeAnimInfo **);
+extern void Craft_SayOnce(s32, u16);
+extern ModelNode *hob_inst_find_node_by_name(ModelInst *, char *, NodeAnimInfo **);
 extern void hal_MtxIdentity(Mat3x4 *);
 extern void func_80013c14(Mat3x4 *, Mat3x4 *, Mat3x4 *);
 extern void func_80013e38(Mat3x4 *, Vec3f *, Vec3f *);
 extern void hal_MtxInverse(Mat3x4 *, Mat3x4 *);
 extern f32 math_acos_via_asin_complement(f32);
 extern void vec3_add_inplace(Mat3x4 *, f32, f32, f32);
-extern void func_80017e80(Mat3x4 *, f32, f32, f32);
-extern void func_80017edc(Mat3x4 *, f32);
-extern void func_80017f78(Mat3x4 *, f32);
+extern void matrix_scale_mul(Mat3x4 *, f32, f32, f32);
+extern void sincos_rotate_buffer_scaled(Mat3x4 *, f32);
+extern void rot_matrix_angle_neg_call(Mat3x4 *, f32);
 extern void quat_to_matrix_convert_b(Mat3x4 *, f32 *);
 extern f32 hal_VecNormalize(Vec3f *);
 extern u16 weapon_find_autoaim_target(void *, Vec3f *, u16, f32, f32, f32, u8);
 extern s32 hud_target_update(s32, f32, void *, s32, s32, u16 *, s32);
-extern void ovl0_func_800f00cc(s32, u16, void *, s32, s32, s32, s32);
+extern void hud_target_fire(s32, u16, void *, s32, s32, s32, s32);
 extern s32 craft_contrail_update(s32, f32);
-extern void *func_800020c0(s32, s32);
+extern void *heap_alloc(s32, s32);
 extern void heap_free(void *);
-extern void func_80035a54(u16, GameObj *);
-extern void func_80036144(u16);
+extern void actor_list_add(u16, GameObj *);
+extern void actor_destroy(u16);
 extern u16 actor_create(void *, void *, s32, s32);
-extern s32 func_8004ba80(void);
+extern s32 Glow_Handler(void);
 extern void *hob_inst_create(void *);
 extern void hob_inst_destroy(void *);
 extern s32 Model_Draw(void *, void *, void *, f32);
-extern void func_800511d4(void *);
+extern void hob_inst_release_slot(void *);
 extern void *shadow_mesh_alloc(f32, f32, s32);
 extern void shadow_mesh_submit(void *, void *, void *, void *);
 extern void Craft_PlaceAtStart(CraftSlot_u6 *, void *);
-extern void ovl0_func_800a5098(CraftSlot_u6 *, void *);
-extern void ovl0_func_800a5598(CraftSlot_u6 *);
-extern void ovl0_func_800a57c0(CraftSlot_u6 *);
-extern s32 ovl0_func_800b0b40(void);
+extern void Craft_OnHit(CraftSlot_u6 *, void *);
+extern void Craft_StopForceEffects(CraftSlot_u6 *);
+extern void Craft_FreeAttached(CraftSlot_u6 *);
+extern s32 EngineSound_Handler(void);
 extern void hud_target_reticle_update(s32, void *, void *);
-extern void ovl0_func_800f0000(void);
-extern u8 ovl0_func_800f0864(s32);
-extern void ovl0_func_800f090c(void);
+extern void hud_target_emitter_cleanup(void);
+extern u8 hud_target_craft_state(s32);
+extern void hud_target_entry_reset(void);
 extern void Trails_Create(CraftSlot_u6 *, s32, void *);
-extern void ovl0_func_800f2b00(s32);
-extern void ovl0_func_800f2b68(s32);
+extern void craft_contrail_free(s32);
+extern void craft_contrail_reset(s32);
 void Falcon_FindNodes(CraftVars *cv, FalconVars *fv);
 
-void ovl0_func_800aba80(void *arg0, s32 arg1, s16 arg2) {
+void Falcon_Init(void *arg0, s32 arg1, s16 arg2) {
     extern Bind24 ovl0_D_800fda08[];
     extern s32 ovl0_D_800fda98[][16];
     extern Craft2A0 D_8012898c[];
@@ -263,11 +263,11 @@ void ovl0_func_800aba80(void *arg0, s32 arg1, s16 arg2) {
     *(s32 *)(temp_s0 + 0x170) = 0;
     *(f32 *)(temp_s0 + 0x174) = 0.1f;
     *(f32 *)(temp_s0 + 0x168) = 0.5f;
-    ovl0_D_800fda98[*(s32 *)arg0][ovl0_func_800b099c(ovl0_D_800fda08[*(s32 *)arg0].f18)] = 0;
+    ovl0_D_800fda98[*(s32 *)arg0][Ctrl_ButtonBitIndex(ovl0_D_800fda08[*(s32 *)arg0].f18)] = 0;
     Falcon_FindNodes(temp_s0, arg0);
 }
 
-void ovl0_func_800abcb0(CtrlVars *arg0, f32 arg1) {
+void Falcon_Control(CtrlVars *arg0, f32 arg1) {
     extern CraftSlot D_8012898c[];
     extern PadState D_80121758[];
     extern u16 ovl0_D_800fda08[][18];
@@ -289,19 +289,19 @@ void ovl0_func_800abcb0(CtrlVars *arg0, f32 arg1) {
         if (target < 2.25f * arg0->speed_scale) {
             target = 2.25f * arg0->speed_scale;
         }
-        target += ovl0_D_800fda98[arg0->craft_idx][ovl0_func_800b099c(ovl0_D_800fda08[arg0->craft_idx][12])] * 0.1875f;
+        target += ovl0_D_800fda98[arg0->craft_idx][Ctrl_ButtonBitIndex(ovl0_D_800fda08[arg0->craft_idx][12])] * 0.1875f;
         {
-            f32 unused = ovl0_D_800fda98[arg0->craft_idx][ovl0_func_800b099c(ovl0_D_800fda08[arg0->craft_idx][12])];
+            f32 unused = ovl0_D_800fda98[arg0->craft_idx][Ctrl_ButtonBitIndex(ovl0_D_800fda08[arg0->craft_idx][12])];
             if (unused > 1.0f) {
                 unused = 1.0f;
             }
         }
         if ((D_80121758[arg0->craft_idx].buttons & ovl0_D_800fda08[arg0->craft_idx][12]) != 0) {
-            if (ovl0_func_800f2c00(0) == 0) {
-                ovl0_func_800f2bd8(0, 1, 0.0f);
+            if (craft_contrail_get_prev_trigger(0) == 0) {
+                craft_contrail_set_trigger(0, 1, 0.0f);
             }
-        } else if ((ovl0_func_800f2c00(0) == 1) && (ovl0_func_800f2c28(0) == 0.0f)) {
-            ovl0_func_800f2bd8(0, 1, 0.5f);
+        } else if ((craft_contrail_get_prev_trigger(0) == 1) && (craft_contrail_get_timer(0) == 0.0f)) {
+            craft_contrail_set_trigger(0, 1, 0.5f);
         }
 
         if (((D_80121758[arg0->craft_idx].buttons & ovl0_D_800fda08[arg0->craft_idx][9]) == 0) &&
@@ -334,16 +334,16 @@ void ovl0_func_800abcb0(CtrlVars *arg0, f32 arg1) {
         }
         arg0->speed_scale = 1.0f;
     }
-    ovl0_func_800a31e0(cv, arg1);
+    Craft_Fly(cv, arg1);
     zoom = (cv->speed - 2.25f * arg0->speed_scale) / (3.375f * arg0->speed_scale) + 1.0f;
     cam_dist = 0.65625f;
-    func_80047084(arg0->craft_idx, cam_dist, cam_dist, D_8012898c[arg0->craft_idx].orient, zoom, arg1);
+    Camera_UpdateCraft(arg0->craft_idx, cam_dist, cam_dist, D_8012898c[arg0->craft_idx].orient, zoom, arg1);
 }
 
 static const char s_ro_cd[] = "c_d";
 static const char s_ro_ab[] = "a_b";
 
-void ovl0_func_800ac090(s32 *arg0, u8 arg1) {
+void Falcon_FireLasers(s32 *arg0, u8 arg1) {
     extern Craft2A0 D_8012898c[];
 
     u8 sp28[0x30];
@@ -354,7 +354,7 @@ void ovl0_func_800ac090(s32 *arg0, u8 arg1) {
     hob_inst_get_hardpoint(*(s32 *)craft, ovl0_D_800fb588[arg1], 1, sp28, sp58, 1);
     weapon_fire_projectile(0, *(u16 *)(craft + 0xB6), sp28, &ovl0_D_800fb590, 1, 12.5f, *(f32 *)(craft + 0x16C));
     sndAddEmitter(0, sp28, craft + 0x28, 20.0f, 0.2f, 0, 0x2E, 0x6E, 0x3C);
-    ovl0_func_800a5640((D_80121710 != 0xF) ? 0x133 : 0x28C, 9);
+    Craft_SayOnce((D_80121710 != 0xF) ? 0x133 : 0x28C, 9);
 }
 
 static __inline__ void init_turret(Mat3x4 *out, ModelNode *node, ModelNode *root) {
@@ -367,10 +367,10 @@ static __inline__ void init_turret(Mat3x4 *out, ModelNode *node, ModelNode *root
 }
 
 void Falcon_FindNodes(CraftVars *cv, FalconVars *fv) {
-    fv->node[0] = func_80050c98(cv->inst, "top_trns", &fv->info[0]);
-    fv->node[1] = func_80050c98(cv->inst, "rohr_t_1", &fv->info[1]);
-    fv->node[2] = func_80050c98(cv->inst, "top_tr_2", &fv->info[2]);
-    fv->node[3] = func_80050c98(cv->inst, "rohr_t_2", &fv->info[3]);
+    fv->node[0] = hob_inst_find_node_by_name(cv->inst, "top_trns", &fv->info[0]);
+    fv->node[1] = hob_inst_find_node_by_name(cv->inst, "rohr_t_1", &fv->info[1]);
+    fv->node[2] = hob_inst_find_node_by_name(cv->inst, "top_tr_2", &fv->info[2]);
+    fv->node[3] = hob_inst_find_node_by_name(cv->inst, "rohr_t_2", &fv->info[3]);
 
     init_turret(&fv->base_mtx[0], fv->node[0], &cv->inst->nodes[0]);
     init_turret(&fv->base_mtx[1], fv->node[2], &cv->inst->nodes[0]);
@@ -399,12 +399,12 @@ static __inline__ void apply_part_y(PartInst *inst, PartDef *pd, f32 ang) {
         vec3_add_inplace(pm, -pd->pivot.x, -pd->pivot.y, -pd->pivot.z);
     }
     if (pd->flags & 2) {
-        func_80017e80(pm, pd->scale.x, pd->scale.y, pd->scale.z);
+        matrix_scale_mul(pm, pd->scale.x, pd->scale.y, pd->scale.z);
     }
     if (pd->flags & 4) {
         quat_to_matrix_convert_b(pm, pd->rot);
     }
-    func_80017f78(pm, ang);
+    rot_matrix_angle_neg_call(pm, ang);
     if ((pd->flags & 9) == 9) {
         vec3_add_inplace(pm, pd->trans.x + pd->pivot.x, pd->trans.y + pd->pivot.y, pd->trans.z + pd->pivot.z);
     } else if ((pd->flags & 9) == 8) {
@@ -421,12 +421,12 @@ static __inline__ void apply_part_x(PartInst *inst, PartDef *pd, f32 ang) {
         vec3_add_inplace(pm, -pd->pivot.x, -pd->pivot.y, -pd->pivot.z);
     }
     if (pd->flags & 2) {
-        func_80017e80(pm, pd->scale.x, pd->scale.y, pd->scale.z);
+        matrix_scale_mul(pm, pd->scale.x, pd->scale.y, pd->scale.z);
     }
     if (pd->flags & 4) {
         quat_to_matrix_convert_b(pm, pd->rot);
     }
-    func_80017edc(pm, ang);
+    sincos_rotate_buffer_scaled(pm, ang);
     if ((pd->flags & 9) == 9) {
         vec3_add_inplace(pm, pd->trans.x + pd->pivot.x, pd->trans.y + pd->pivot.y, pd->trans.z + pd->pivot.z);
     } else if ((pd->flags & 9) == 8) {
@@ -530,13 +530,13 @@ void Falcon_Update(s32 *arg0, f32 arg1) {
             *(f32 *)(temp_s0 + 0x160) = temp_f2 - arg1;
         } else if (D_80121758[temp_a1].f0 & ovl0_D_800fda08[temp_a1].f1A) {
             *(f32 *)(temp_s0 + 0x160) = temp_f2 + *(f32 *)(temp_s0 + 0x164);
-            ovl0_func_800ac090(arg0, *(u8 *)(temp_s0 + 0x159));
+            Falcon_FireLasers(arg0, *(u8 *)(temp_s0 + 0x159));
             *(u16 *)(temp_s0 + 0x158) ^= 1;
         }
         temp_s1 = temp_s0 + 4;
         temp_a0 = *arg0;
         if (hud_target_update(0, arg1, temp_s1, *(s32 *)temp_s0, ((u8)D_80121758[temp_a0].f0) & ovl0_D_800fda08[temp_a0].f1D, &sp20, *(u16 *)(temp_s0 + 0xB6)) & 0xFF) {
-            ovl0_func_800f00cc(0, *(u16 *)(temp_s0 + 0xB6), temp_s1, *(s32 *)temp_s0, *(s32 *)(temp_s0 + 0x178), *(u16 *)(temp_s0 + 0x158), sp20);
+            hud_target_fire(0, *(u16 *)(temp_s0 + 0xB6), temp_s1, *(s32 *)temp_s0, *(s32 *)(temp_s0 + 0x178), *(u16 *)(temp_s0 + 0x158), sp20);
         }
         temp_a0_2 = *arg0;
         if (D_80121758[temp_a0_2].f0 & ovl0_D_800fda08[temp_a0_2].f1E) {
@@ -548,7 +548,7 @@ void Falcon_Update(s32 *arg0, f32 arg1) {
     craft_contrail_update(0, arg1);
 }
 
-s32 ovl0_func_800acec8(GameObj *arg0, u16 arg1, void *arg2) {
+s32 Falcon_Handler(GameObj *arg0, u16 arg1, void *arg2) {
     s32 *vars = arg0->vars;
     CraftSlot_u6 *cv;
 
@@ -561,7 +561,7 @@ s32 ovl0_func_800acec8(GameObj *arg0, u16 arg1, void *arg2) {
             u16 status;
             f32 *params = (f32 *)arg2;
 
-            vars = (s32 *)func_800020c0(0xC4, 0);
+            vars = (s32 *)heap_alloc(0xC4, 0);
             arg0->vars = vars;
             cv = &D_80128988[(s32)params[0]].craft;
             cv->inst = hob_inst_create("falcon");
@@ -576,16 +576,16 @@ s32 ovl0_func_800acec8(GameObj *arg0, u16 arg1, void *arg2) {
                 status = 0;
             }
             Craft_PlaceAtStart(cv, NULL);
-            ovl0_func_800aba80(vars, (s32)params[0], status);
-            cv->secondary_type = ovl0_func_800f0864(0);
+            Falcon_Init(vars, (s32)params[0], status);
+            cv->secondary_type = hud_target_craft_state(0);
             Trails_Create(cv, 0, &ovl0_D_800fb580);
-            func_80035a54(D_8012a130[1], arg0);
-            func_80035a54(D_8012a130[14], arg0);
+            actor_list_add(D_8012a130[1], arg0);
+            actor_list_add(D_8012a130[14], arg0);
             cv->shadow = shadow_mesh_alloc(0.6125f, 0.6125f, 5);
             sound_params[0] = arg0->id;
             sound_params[1] = cv->craft_type;
-            actor_create(ovl0_func_800b0b40, sound_params, 1, 100);
-            actor_create(func_8004ba80, &arg0->id, 1, 100);
+            actor_create(EngineSound_Handler, sound_params, 1, 100);
+            actor_create(Glow_Handler, &arg0->id, 1, 100);
             break;
         }
         case 12:
@@ -593,35 +593,35 @@ s32 ovl0_func_800acec8(GameObj *arg0, u16 arg1, void *arg2) {
             cv->invuln_timer = 2.0f;
             cv->status_flags = (cv->status_flags & ~0x20) | 0x40;
             Craft_PlaceAtStart(cv, cv->body);
-            ovl0_func_800aba80(vars, cv->player, 0x40);
-            ovl0_func_800f090c();
-            ovl0_func_800f2b68(0);
+            Falcon_Init(vars, cv->player, 0x40);
+            hud_target_entry_reset();
+            craft_contrail_reset(0);
             break;
         case 2:
             cv = &D_80128988[*vars].craft;
-            ovl0_func_800a57c0(cv);
-            ovl0_func_800a5598(cv);
+            Craft_FreeAttached(cv);
+            Craft_StopForceEffects(cv);
             heap_free(cv->shadow);
             hob_inst_destroy(cv->inst);
-            ovl0_func_800f0000();
-            ovl0_func_800f2b00(0);
+            hud_target_emitter_cleanup();
+            craft_contrail_free(0);
             break;
         case 3:
-            ovl0_func_800abcb0(vars, *(f32 *)arg2);
+            Falcon_Control(vars, *(f32 *)arg2);
             Falcon_Update(vars, *(f32 *)arg2);
             break;
         case 5: {
             HitMsg *hit = (HitMsg *)arg2;
-            ovl0_func_800a5098(&D_80128988[*vars].craft, hit);
+            Craft_OnHit(&D_80128988[*vars].craft, hit);
             if (hit->source_id != 0xFFFF) {
-                func_80036144(hit->source_id);
+                actor_destroy(hit->source_id);
             }
             break;
         }
         case 4: {
             DrawArgs *da = (DrawArgs *)arg2;
             cv = &D_80128988[*vars].craft;
-            func_800511d4(cv->inst);
+            hob_inst_release_slot(cv->inst);
             if ((cv->status_flags & 0x100) == 0) {
                 if (D_801298e8[cv->player].cam->mode != 3) {
                     Model_Draw(da->view, cv->inst, cv->body, 1.0f);
@@ -637,7 +637,7 @@ s32 ovl0_func_800acec8(GameObj *arg0, u16 arg1, void *arg2) {
     return 1;
 }
 
-f32 ovl0_func_800ad2f0(f32 arg0, f32 arg1, f32 arg2) {
+f32 falcon_turret_angle_step(f32 arg0, f32 arg1, f32 arg2) {
     extern double fabs(double);
 
     if (fabs(arg1 - arg0) > 0.35f) {

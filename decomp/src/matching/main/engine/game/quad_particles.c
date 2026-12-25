@@ -91,23 +91,23 @@ extern s32 D_80128c28;
 extern u16 D_8012a144[1];
 
 extern void heap_free(void *);
-extern void func_8001ca04(u16);
-extern u16 func_8001cda4(void *);
+extern void hal_MaterialFree(u16);
+extern u16 hal_MaterialFind(void *);
 extern u16 hal_MaterialCreateAuto(MatDesc_800677f0 *, void *, s32);
-extern u16 func_8004bfc0(void *, void *);
-extern void func_8004c30c(u16, f32, u16);
-extern void func_8004cc88(void *, void *);
+extern u16 TexAnim_Load(void *, void *);
+extern void TexAnim_Play(u16, f32, u16);
+extern void tex_hdr_relocate(void *, void *);
 extern void hob_model_load(void *, s32, s32, s32);
-extern void func_80050e04(void *, u16, u16);
+extern void hob_mesh_replace_material(void *, u16, u16);
 extern u8 *asset_load_file(void *);
 extern f64 fabs(f64);
-extern u32 func_80002a48(void);
+extern u32 heap_largest_free_cell_size(void);
 extern s32 func_80003b60(void);
-extern s32 func_80012b88(void);
+extern s32 coldtbl_record_bytes_total(void);
 extern f32 math_scalar_util(f32);
 extern f32 __sinf(f32);
-extern void func_80035a54(u16, GameObj *);
-extern void func_80036144(u16);
+extern void actor_list_add(u16, GameObj *);
+extern void actor_destroy(u16);
 extern void List_Free(u16);
 extern SfxFrame *Obj_GetFrame(u16);
 extern u16 Obj_MakeRef(u16, u16);
@@ -119,7 +119,7 @@ extern void Model_SetDrawFlags(ModelInst *, void *, u32, s32);
 extern void pose_to_mtx34_vec_scale(void *, SfxFrame *, Vec3f *);
 extern f32 World_GetHeight(f32, f32, void *, void *);
 extern s32 World_GetSurfaceType(f32, f32, void *);
-extern void func_80067050(Vec3f *, void *, void *, f32, f32, f32);
+extern void shockwave_spawn_oriented(Vec3f *, void *, void *, f32, f32, f32);
 
 void quad_particle_palettes_init(void) {
     extern Inst_800677f0 *hob_inst_create(void *);
@@ -144,8 +144,8 @@ void quad_particle_palettes_init(void) {
     D_8012b4c0.f10 = 0.5f;
     hob_model_load(D_80033ca0, 0, 0, 0);
     inst = hob_inst_create(D_80033cb4);
-    mat = func_8001cda4(&D_80033cc0);
-    func_8001ca04(mat);
+    mat = hal_MaterialFind(&D_80033cc0);
+    hal_MaterialFree(mat);
     data = asset_load_file(D_80033cd0);
     desc.f0 = 1;
     desc.fC = 0;
@@ -153,12 +153,12 @@ void quad_particle_palettes_init(void) {
     desc.f4 = 1.0f;
     desc.f8 = 1.0f;
     __builtin_memcpy(desc.name, D_80033cc0, 13);
-    func_8004cc88(data + 4, data + 4);
+    tex_hdr_relocate(data + 4, data + 4);
     newMat = hal_MaterialCreateAuto(&desc, data + 4, 0);
     heap_free(data);
-    func_80050e04(inst->node->obj, mat, newMat);
+    hob_mesh_replace_material(inst->node->obj, mat, newMat);
     hob_inst_destroy(inst);
-    func_8004c30c(func_8004bfc0(&D_80033cc0, D_80033cd0), 12.0f, 0);
+    TexAnim_Play(TexAnim_Load(&D_80033cc0, D_80033cd0), 12.0f, 0);
     D_8012b4e4 = 1;
     D_8012b454 = 0.0f;
     D_8012b458 = 0.0f;
@@ -175,10 +175,10 @@ s32 actor_water_spray_handler(GameObj *obj, u16 msg, void *data) {
         SfxSprayParams *p = (SfxSprayParams *)data;
         f32 big;
 
-        if (D_80121733 == 0 && p->parentObj == 0xFFFF && (func_80002a48() < 0x4E20U || func_80012b88() < 0x7530)) {
+        if (D_80121733 == 0 && p->parentObj == 0xFFFF && (heap_largest_free_cell_size() < 0x4E20U || coldtbl_record_bytes_total() < 0x7530)) {
             water->ref = 0xFFFF;
             water->inst = NULL;
-            func_80036144(obj->id);
+            actor_destroy(obj->id);
             return 1;
         }
         water->objId = p->parentObj;
@@ -197,7 +197,7 @@ s32 actor_water_spray_handler(GameObj *obj, u16 msg, void *data) {
             water->frame.vel.x = water->frame.vel.y = water->frame.vel.z = 0.0f;
             water->ref = Obj_MakeRef(0xFFFF, water->objId);
             if (water->ref == 0xFFFF) {
-                func_80036144(obj->id);
+                actor_destroy(obj->id);
                 return 1;
             }
             water->radius = water->inst->def->sphereScale * big;
@@ -243,7 +243,7 @@ s32 actor_water_spray_handler(GameObj *obj, u16 msg, void *data) {
             }
             break;
         }
-        func_80035a54(D_8012a144[0], obj);
+        actor_list_add(D_8012a144[0], obj);
         return 1;
     }
     case 2:
@@ -269,7 +269,7 @@ s32 actor_water_spray_handler(GameObj *obj, u16 msg, void *data) {
         switch (water->type) {
         case 0:
             if (Ref_GetId(water->ref) == 0xFFFF) {
-                func_80036144(obj->id);
+                actor_destroy(obj->id);
                 return 1;
             }
             water->frame = *Obj_GetFrame(water->objId);
@@ -328,13 +328,13 @@ s32 actor_water_spray_handler(GameObj *obj, u16 msg, void *data) {
                         pos.x = water->frame.pos.x;
                         pos.y = water->frame.pos.y - D_80127b78 - 0.05f;
                         pos.z = water->frame.pos.z;
-                        func_80067050(&pos, NULL, NULL, 0.01f, water->strength * 0.6f, (1.0f / water->rate) * 2.2f);
+                        shockwave_spawn_oriented(&pos, NULL, NULL, 0.01f, water->strength * 0.6f, (1.0f / water->rate) * 2.2f);
                         return 1;
                     }
                 }
                 break;
             }
-            func_80036144(obj->id);
+            actor_destroy(obj->id);
             return 1;
         }
         return 1;

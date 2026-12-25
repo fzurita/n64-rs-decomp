@@ -147,7 +147,7 @@ void hal_MtxInverse(f32 *dst, f32 *src) {
     dst[11] = -src[9] * dst[6] - src[10] * dst[7] - src[11] * dst[8];
 }
 
-void func_8001721c(f32 *q, f32 *v, f32 *out) {
+void quat_rotate_vector(f32 *q, f32 *v, f32 *out) {
     f32 tmp[4];
     tmp[0] = -(q[1] * v[0] + q[2] * v[1] + q[3] * v[2]);
     tmp[1] = q[0] * v[0] + q[2] * v[2] - q[3] * v[1];
@@ -191,7 +191,7 @@ void matrix_to_quat(F5Mat3x4 *mat, f32 *q) {
 }
 
 #define DEG2RAD_F 0.01745329238474369f
-void func_80017578(f32 *q0, f32 *q1, f32 t, f32 *out) {
+void quat_slerp_step(f32 *q0, f32 *q1, f32 t, f32 *out) {
     f64 cosom = q0[1] * q1[1] + q0[2] * q1[2] + q0[3] * q1[3] + q0[0] * q1[0];
     f64 sclp, sclq;
     if ((1.0 + cosom) > 0.00001f) {
@@ -370,7 +370,7 @@ void vec3_add_inplace(void *arg0, f32 arg1, f32 arg2, f32 arg3) {
     (*(f32 *)((s8 *)(arg0) + (0x2C))) = (f32) ((*(f32 *)((s8 *)(arg0) + (0x2C))) + arg3);
 }
 
-void func_80017e80(f32 *dst, f32 sx, f32 sy, f32 sz) {
+void matrix_scale_mul(f32 *dst, f32 sx, f32 sy, f32 sz) {
     f32 m[12];
     m[0] = sx;
     m[4] = sy;
@@ -379,7 +379,7 @@ void func_80017e80(f32 *dst, f32 sx, f32 sy, f32 sz) {
     func_80013c14(m, dst, dst);
 }
 
-void func_80017edc(f32 *dst, f32 deg) {
+void sincos_rotate_buffer_scaled(f32 *dst, f32 deg) {
     f32 m[12];
     f32 rad = deg * DEG2RAD_F;
     f32 s = __sinf(rad);
@@ -393,7 +393,7 @@ void func_80017edc(f32 *dst, f32 deg) {
     func_80013c14(m, dst, dst);
 }
 
-void func_80017f78(f32 *dst, f32 deg) {
+void rot_matrix_angle_neg_call(f32 *dst, f32 deg) {
     f32 m[12];
     f32 rad = deg * DEG2RAD_F;
     f32 s = __sinf(rad);
@@ -460,7 +460,7 @@ void rot_matrix_angle_fill_b(f32 *m, f32 deg) {
     m[5] = m[7] = m[10] = m[11] = m[1] = m[3] = m[9] = 0.0f;
 }
 
-void func_80018240(f32 *m, f32 deg) {
+void hal_MtxSetRotZ(f32 *m, f32 deg) {
     f32 rad = deg * DEG2RAD_F;
     f32 s = __sinf(rad);
     f32 c = __cosf(rad);
@@ -521,7 +521,7 @@ void quat_from_unit_axis_angle(void *arg0, void *arg1, f32 arg2) {
     (*(f32 *)((s8 *)(arg0) + (0xC))) = (f32) ((*(f32 *)((s8 *)(arg1) + (8))) * temp_f0);
 }
 
-void func_8001853c(f32 *a, f32 *b, f32 *out) {
+void hal_QuatMul(f32 *a, f32 *b, f32 *out) {
     f32 cr[3];
     f32 *va = &a[1];
     f32 *vb = &b[1];
@@ -533,7 +533,7 @@ void func_8001853c(f32 *a, f32 *b, f32 *out) {
     out[3] = a[0] * b[3] + b[0] * a[3] + cr[2];
 }
 
-void func_8001863c(f32 *q, f32 *m) {
+void quat_to_matrix_convert(f32 *q, f32 *m) {
     f32 s = 2.0f / ((q[1] * q[1]) + (q[2] * q[2]) + (q[3] * q[3]) + (q[0] * q[0]));
     f32 xs = q[1] * s;
     f32 ys = q[2] * s;
@@ -611,11 +611,11 @@ f32 three_component_dot_product(void *arg0, void *arg1) {
     return ((*(f32 *)(arg0)) * (*(f32 *)(arg1))) + ((*(f32 *)((s8 *)(arg0) + (4))) * (*(f32 *)((s8 *)(arg1) + (4)))) + ((*(f32 *)((s8 *)(arg0) + (8))) * (*(f32 *)((s8 *)(arg1) + (8))));
 }
 
-f32 func_80018990(void *arg0, void *arg1) {
+f32 hal_VecCross2D(void *arg0, void *arg1) {
     return ((*(f32 *)(arg0)) * (*(f32 *)((s8 *)(arg1) + (4)))) - ((*(f32 *)((s8 *)(arg0) + (4))) * (*(f32 *)(arg1)));
 }
 
-void func_800189b0(MtxFixed *dst, Mat34 *src) {
+void mtx34_to_fixed_rsp(MtxFixed *dst, Mat34 *src) {
     s32 row, col, v;
     for (row = 0; row < 3; row++) {
         for (col = 0; col < 3; col++) {

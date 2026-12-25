@@ -164,7 +164,7 @@ extern PlayerEntry D_80128988[];
 extern u16 D_8012a130[];
 
 extern void func_80013f98(Vec3f *, Vec3f *, Vec3f *);
-extern void func_8001721c(Quat *, Vec3f *, Vec3f *);
+extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
 extern f32 math_acos_via_asin_complement(f32);
 extern void drive_trig_pair_step(Quat *, Vec3f *, f32);
 extern f32 hal_VecNormalize(Vec3f *);
@@ -174,56 +174,56 @@ extern void sndAddEmitter(void *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32
 extern u8 FF_PlayEffect(Mat3x4 *, Vec3f *, CraftSlot *);
 extern f64 fabs(f64);
 extern s32 func_80003b60(void);
-extern void func_80046230(s32, s32, u8);
-extern void func_80049590(s32, f32);
-extern void func_8004975c(s32, u16);
-extern void func_8004aa7c(s32);
-extern void func_8008db88(s32, s32, s32);
-extern u8 ovl0_func_8009f20c(Vec3f *, u8 *, Vec3f *, f32, u8 *);
-extern s32 ovl0_func_8009f560(void);
-extern void ovl0_func_8009f570(Mat3x4 *, void *, u8 *);
-extern void ovl0_func_8009f600(void);
-extern void ovl0_func_8009f638(void);
-extern u8 ovl0_func_8009f69c(void);
-extern void ovl0_func_800a54d8(CraftSlot_u1 *, s32);
-extern void ovl0_func_800a55dc(s32, u16);
-extern void ovl0_func_800a5640(s32, u16);
-extern void ovl0_func_800a572c(s32);
+extern void Camera_SetMode(s32, s32, u8);
+extern void Camera_UpdateTowView(s32, f32);
+extern void Camera_TrackObject(s32, u16);
+extern void Camera_StartTowCutscene(s32);
+extern void sndFXStart(s32, s32, s32);
+extern u8 TowCable_CheckWrap(Vec3f *, u8 *, Vec3f *, f32, u8 *);
+extern s32 TowCable_GetSerial(void);
+extern void TowCable_Attach(Mat3x4 *, void *, u8 *);
+extern void TowCable_Release(void);
+extern void TowCable_Wrap(void);
+extern u8 TowCable_IsIdle(void);
+extern void craft_play_force_effect(CraftSlot_u1 *, s32);
+extern void Craft_SayWarning(s32, u16);
+extern void Craft_SayOnce(s32, u16);
+extern void Craft_ResetSayOnce(s32);
 extern u16 Craft_FindAimTargetW(Vec3f *, Vec3f *, u16, f32, f32, f32);
-extern u16 ovl0_func_800bd6c0(f32, f32 *, Vec3f *, u32 *);
+extern u16 TowCable_FindNearestLeg(f32, f32 *, Vec3f *, u32 *);
 extern u8 hud_target_update(s32, f32, Vec3f *, s32, s32, u16 *, u16);
 extern void craft_contrail_update(s32, f32);
-extern void *func_800020c0(s32, s32);
+extern void *heap_alloc(s32, s32);
 extern void heap_free(void *);
-extern void func_80035a54(u16, GameObj *);
-extern void func_80036144(u16);
+extern void actor_list_add(u16, GameObj *);
+extern void actor_destroy(u16);
 extern u16 actor_create(void *, void *, s32, s32);
-extern s32 func_8004ba80(void);
+extern s32 Glow_Handler(void);
 extern void *hob_inst_create(void *);
 extern void hob_inst_destroy(void *);
 extern s32 Model_Draw(void *, void *, void *, f32);
-extern void func_800511d4(void *);
+extern void hob_inst_release_slot(void *);
 extern void *shadow_mesh_alloc(f32, f32, s32);
 extern void shadow_mesh_submit(void *, void *, void *, void *);
 extern void craft_cfg_init_gian(s32 *, s32, u16);
-extern void ovl0_func_8009c0b4(s32 *, f32);
-extern void ovl0_func_8009f03c(void *);
+extern void Speeder_Control(s32 *, f32);
+extern void TowCable_Draw(void *);
 extern void TowCable_Create(void);
-extern void ovl0_func_8009f4f8(void);
-extern void ovl0_func_8009f670(s32);
+extern void TowCable_Free(void);
+extern void TowCable_CheckTarget(s32);
 extern void Craft_PlaceAtStart(CraftSlot_u2 *, void *);
-extern void ovl0_func_800a5098(CraftSlot_u2 *, void *);
-extern void ovl0_func_800a5598(CraftSlot_u2 *);
-extern void ovl0_func_800a57c0(CraftSlot_u2 *);
-extern s32 ovl0_func_800b0b40(void);
+extern void Craft_OnHit(CraftSlot_u2 *, void *);
+extern void Craft_StopForceEffects(CraftSlot_u2 *);
+extern void Craft_FreeAttached(CraftSlot_u2 *);
+extern s32 EngineSound_Handler(void);
 extern void hud_target_reticle_update(s32, void *, void *);
-extern void ovl0_func_800f0000(void);
-extern u8 ovl0_func_800f0864(s32);
-extern void ovl0_func_800f090c(void);
+extern void hud_target_emitter_cleanup(void);
+extern u8 hud_target_craft_state(s32);
+extern void hud_target_entry_reset(void);
 extern void Trails_Create(CraftSlot_u2 *, s32, void *);
-extern void ovl0_func_800f2b00(s32);
-extern void ovl0_func_800f2b68(s32);
-extern s32 func_80061370(s32);
+extern void craft_contrail_free(s32);
+extern void craft_contrail_reset(s32);
+extern s32 Player_GetCraftType(s32);
 
 static __inline__ void speeder_aim_dir(SpeederVars *vars, Mat3x4 *shot) {
     if (vars->aim_id != 0xFFFF) {
@@ -239,9 +239,9 @@ static __inline__ void speeder_aim_dir(SpeederVars *vars, Mat3x4 *shot) {
         func_80013f98(&axis, &shot->fwd, &dir);
         drive_trig_pair_step(&rot, &axis, ang * 0.6f);
         dir = shot->fwd;
-        func_8001721c(&rot, &dir, &shot->fwd);
+        quat_rotate_vector(&rot, &dir, &shot->fwd);
         dir = shot->up;
-        func_8001721c(&rot, &dir, &shot->up);
+        quat_rotate_vector(&rot, &dir, &shot->up);
     }
 }
 
@@ -276,10 +276,10 @@ void camera_slerp_look_at_leveled(SpeederVars *arg0, CraftSlot *arg1, f32 arg2) 
     sndAddEmitter(NULL, &mid, &arg1->vel, 20.0f, 0.2f, 0, 1, 0x5A, 0x28);
 }
 
-void ovl0_func_8009da94(SpeederVars_u1 *arg0, f32 arg1) {
+void Speeder_Update(SpeederVars_u1 *arg0, f32 arg1) {
     extern void actor_send_msg(u16, s32, TowMsg *);
     extern void hob_inst_get_hardpoint(s32, void *, s32, Mat3x4 *, s32, s32);
-    extern void ovl0_func_8009e6f8(Mat3x4 *, Vec3f *, f32);
+    extern void TowCable_Update(Mat3x4 *, Vec3f *, f32);
 
     Mat3x4 hook;
     TowMsg msg;
@@ -296,22 +296,22 @@ void ovl0_func_8009da94(SpeederVars_u1 *arg0, f32 arg1) {
         }
         hob_inst_get_hardpoint(cv->model, "scnd", 0, &hook, 0, 0);
         if (arg0->towing == 0 && ovl0_D_800fb2a0 <= 0.0f) {
-            arg0->leg_id = ovl0_func_800bd6c0(2.5f, &dist, &arg0->anchor, &arg0->leg_corner);
+            arg0->leg_id = TowCable_FindNearestLeg(2.5f, &dist, &arg0->anchor, &arg0->leg_corner);
             if (arg0->leg_id != 0xFFFF) {
-                ovl0_func_800a5640(D_80121710 != 0xF ? 0x125 : 0x209, 9);
+                Craft_SayOnce(D_80121710 != 0xF ? 0x125 : 0x209, 9);
             } else {
-                ovl0_func_800a572c(D_80121710 != 0xF ? 0x125 : 0x209);
+                Craft_ResetSayOnce(D_80121710 != 0xF ? 0x125 : 0x209);
             }
         }
 
         if ((D_80121758[arg0->player].buttons & ovl0_D_800fda08[arg0->player][14]) != 0) {
             if (arg0->secondary_latch == 0) {
                 arg0->secondary_latch = 1;
-                if (arg0->towing == 0 && ovl0_func_8009f69c() != 0) {
+                if (arg0->towing == 0 && TowCable_IsIdle() != 0) {
                     if (arg0->cables_left != 0) {
-                        arg0->leg_id = ovl0_func_800bd6c0(2.5f, &dist, &arg0->anchor, &arg0->leg_corner);
+                        arg0->leg_id = TowCable_FindNearestLeg(2.5f, &dist, &arg0->anchor, &arg0->leg_corner);
                         if (arg0->leg_id != 0xFFFF && fabs((f64)(arg0->anchor.y - cv->pos.y)) <= 1.5) {
-                            ovl0_func_8009f570(&hook, NULL, &arg0->cable_flags);
+                            TowCable_Attach(&hook, NULL, &arg0->cable_flags);
                             arg0->towing = 1;
                             arg0->slow = 1;
                             arg0->wrap_said = 0;
@@ -319,8 +319,8 @@ void ovl0_func_8009da94(SpeederVars_u1 *arg0, f32 arg1) {
                             arg0->laps = 0;
                             arg0->attach_pos = cv->pos;
                             sndAddEmitter(NULL, &arg0->anchor, &arg0->anchor_vel, 20.0f, 0.2f, 0, 0x69, 0x78, 0x3C);
-                            ovl0_func_800a54d8(cv, 9);
-                            func_8004975c(cv->player, arg0->leg_id);
+                            craft_play_force_effect(cv, 9);
+                            Camera_TrackObject(cv->player, arg0->leg_id);
                             msg.kind = 0xC;
                             actor_send_msg(arg0->leg_id, 9, &msg);
                             if (arg0->cables_left != 0xFF) {
@@ -330,7 +330,7 @@ void ovl0_func_8009da94(SpeederVars_u1 *arg0, f32 arg1) {
                             arg0->slow = 0;
                         }
                     }
-                    func_8008db88(0x66, 0x5A, 0xFF);
+                    sndFXStart(0x66, 0x5A, 0xFF);
                 } else if (arg0->towing != 0) {
                     goto release;
                 }
@@ -344,20 +344,20 @@ void ovl0_func_8009da94(SpeederVars_u1 *arg0, f32 arg1) {
             if (arg0->slow != 0) {
                 msg.kind = 0xD;
                 actor_send_msg(arg0->leg_id, 9, &msg);
-                ovl0_func_800a54d8(cv, 0xA);
+                craft_play_force_effect(cv, 0xA);
             }
-            ovl0_func_8009f600();
+            TowCable_Release();
             arg0->towing = 0;
             arg0->slow = 0;
-            func_80046230(cv->player, cv->camera_mode, 1);
+            Camera_SetMode(cv->player, cv->camera_mode, 1);
             ovl0_D_800fe60c &= ~0x100;
         }
         if (arg0->towing != 0) {
-            func_80049590(cv->player, arg1);
+            Camera_UpdateTowView(cv->player, arg1);
         }
-        ovl0_func_8009e6f8(&hook, &arg0->anchor, arg1);
+        TowCable_Update(&hook, &arg0->anchor, arg1);
         if (arg0->slow != 0) {
-            if (ovl0_func_8009f20c(&cv->pos, &arg0->cable_flags, &arg0->anchor, 3.2f, &arg0->laps) == 0 ||
+            if (TowCable_CheckWrap(&cv->pos, &arg0->cable_flags, &arg0->anchor, 3.2f, &arg0->laps) == 0 ||
                 fabs((f64)(arg0->attach_pos.y - cv->pos.y)) > (f64)2.6f) {
                 goto release;
             }
@@ -366,23 +366,23 @@ void ovl0_func_8009da94(SpeederVars_u1 *arg0, f32 arg1) {
             }
             if (arg0->laps == 2 && arg0->wrap_said == 0) {
                 arg0->wrap_said = 1;
-                ovl0_func_800a55dc(D_80121710 != 0xF ? 0x12A : 0x20E, 9);
+                Craft_SayWarning(D_80121710 != 0xF ? 0x12A : 0x20E, 9);
             }
             if (arg0->wrap_time > 0.5f) {
                 msg.kind = 0xE;
                 msg.obj_id = cv->obj_id;
-                msg.serial = ovl0_func_8009f560();
+                msg.serial = TowCable_GetSerial();
                 actor_send_msg(arg0->leg_id, 9, &msg);
-                ovl0_func_8009f638();
+                TowCable_Wrap();
                 arg0->towing = 0;
                 arg0->slow = 0;
                 if ((func_80003b60() & 7) == 0) {
-                    ovl0_func_800a55dc(D_80121710 != 0xF ? 0x128 : 0x20C, 9);
+                    Craft_SayWarning(D_80121710 != 0xF ? 0x128 : 0x20C, 9);
                 } else {
-                    ovl0_func_800a55dc(D_80121710 != 0xF ? 0x128 : 0x20C, 9);
+                    Craft_SayWarning(D_80121710 != 0xF ? 0x128 : 0x20C, 9);
                 }
-                ovl0_func_800a54d8(cv, 0xA);
-                func_8004aa7c(cv->player);
+                craft_play_force_effect(cv, 0xA);
+                Camera_StartTowCutscene(cv->player);
                 ovl0_D_800fe60c &= ~0x100;
             }
         }
@@ -399,7 +399,7 @@ void ovl0_func_8009da94(SpeederVars_u1 *arg0, f32 arg1) {
 
 s32 Speeder_Handler(GameObj *arg0, u16 arg1, void *arg2) {
     extern void hob_inst_get_hardpoint(void *, void *, s32, Mat3x4_u2 *, s32, s32);
-    extern void ovl0_func_8009e6f8(Mat3x4_u2 *, s32 *, f32);
+    extern void TowCable_Update(Mat3x4_u2 *, s32 *, f32);
     extern s32 *ovl0_D_800fd2c0;
     extern PlayerView_u2 D_801298e8[];
 
@@ -410,29 +410,29 @@ s32 Speeder_Handler(GameObj *arg0, u16 arg1, void *arg2) {
         switch (arg1) {
             case 2:
                 cv = &D_80128988[*vars].craft;
-                ovl0_func_800a57c0(cv);
+                Craft_FreeAttached(cv);
                 heap_free(cv->shadow);
                 hob_inst_destroy(cv->inst);
-                ovl0_func_800f0000();
-                ovl0_func_800f2b00(0);
-                ovl0_func_8009f4f8();
+                hud_target_emitter_cleanup();
+                craft_contrail_free(0);
+                TowCable_Free();
                 break;
             case 3: {
                 Mat3x4_u2 mat;
                 cv = &D_80128988[*vars].craft;
                 hob_inst_get_hardpoint(cv->inst, "scnd", 0, &mat, 0, 0);
-                ovl0_func_8009e6f8(&mat, vars + 0xC, *(f32 *)arg2);
+                TowCable_Update(&mat, vars + 0xC, *(f32 *)arg2);
                 craft_contrail_update(0, *(f32 *)arg2);
                 break;
             }
             case 4:
                 cv = &D_80128988[*vars].craft;
-                func_800511d4(cv->inst);
-                ovl0_func_8009f03c(arg2);
+                hob_inst_release_slot(cv->inst);
+                TowCable_Draw(arg2);
                 break;
             case 9:
                 if (((Msg9 *)arg2)->f18 == 14) {
-                    ovl0_func_8009f670(((Msg9 *)arg2)->f4);
+                    TowCable_CheckTarget(((Msg9 *)arg2)->f4);
                 }
                 break;
         }
@@ -446,7 +446,7 @@ s32 Speeder_Handler(GameObj *arg0, u16 arg1, void *arg2) {
             u16 status;
             f32 *params = (f32 *)arg2;
 
-            vars = (s32 *)func_800020c0(0x120, 0);
+            vars = (s32 *)heap_alloc(0x120, 0);
             arg0->vars = vars;
             cv = &D_80128988[(s32)params[0]].craft;
             ovl0_D_800fd2c0 = vars;
@@ -463,16 +463,16 @@ s32 Speeder_Handler(GameObj *arg0, u16 arg1, void *arg2) {
             }
             Craft_PlaceAtStart(cv, NULL);
             craft_cfg_init_gian(vars, (s32)params[0], status);
-            cv->secondary_type = ovl0_func_800f0864(0);
+            cv->secondary_type = hud_target_craft_state(0);
             TowCable_Create();
             Trails_Create(cv, 0, &ovl0_D_800fb23c);
-            func_80035a54(D_8012a130[1], arg0);
-            func_80035a54(D_8012a130[14], arg0);
+            actor_list_add(D_8012a130[1], arg0);
+            actor_list_add(D_8012a130[14], arg0);
             cv->shadow = shadow_mesh_alloc(0.125f, 0.125f, 4);
             sound_params[0] = arg0->id;
             sound_params[1] = cv->craft_type;
-            actor_create(ovl0_func_800b0b40, sound_params, 1, 100);
-            actor_create(func_8004ba80, &arg0->id, 1, 100);
+            actor_create(EngineSound_Handler, sound_params, 1, 100);
+            actor_create(Glow_Handler, &arg0->id, 1, 100);
             break;
         }
         case 12:
@@ -481,40 +481,40 @@ s32 Speeder_Handler(GameObj *arg0, u16 arg1, void *arg2) {
             cv->status_flags = (cv->status_flags & ~0x20) | 0x40;
             Craft_PlaceAtStart(cv, cv->body);
             craft_cfg_init_gian(vars, cv->player, 0x40);
-            ovl0_func_800f090c();
-            ovl0_func_800f2b68(0);
+            hud_target_entry_reset();
+            craft_contrail_reset(0);
             break;
         case 2:
             cv = &D_80128988[*vars].craft;
-            ovl0_func_800a5598(cv);
-            ovl0_func_800a57c0(cv);
+            Craft_StopForceEffects(cv);
+            Craft_FreeAttached(cv);
             heap_free(cv->shadow);
             hob_inst_destroy(cv->inst);
-            ovl0_func_800f0000();
-            ovl0_func_800f2b00(0);
-            ovl0_func_8009f4f8();
+            hud_target_emitter_cleanup();
+            craft_contrail_free(0);
+            TowCable_Free();
             break;
         case 3:
-            ovl0_func_8009c0b4(vars, *(f32 *)arg2);
-            ovl0_func_8009da94(vars, *(f32 *)arg2);
+            Speeder_Control(vars, *(f32 *)arg2);
+            Speeder_Update(vars, *(f32 *)arg2);
             break;
         case 9:
             if (((Msg9 *)arg2)->f18 == 14) {
-                ovl0_func_8009f670(((Msg9 *)arg2)->f4);
+                TowCable_CheckTarget(((Msg9 *)arg2)->f4);
             }
             break;
         case 5: {
             HitMsg *hit = (HitMsg *)arg2;
-            ovl0_func_800a5098(&D_80128988[*vars].craft, hit);
+            Craft_OnHit(&D_80128988[*vars].craft, hit);
             if (hit->source_id != 0xFFFF) {
-                func_80036144(hit->source_id);
+                actor_destroy(hit->source_id);
             }
             break;
         }
         case 4: {
             DrawArgs *da = (DrawArgs *)arg2;
             cv = &D_80128988[*vars].craft;
-            func_800511d4(cv->inst);
+            hob_inst_release_slot(cv->inst);
             if ((cv->status_flags & 0x100) == 0) {
                 if (D_801298e8[cv->player].cam->mode != 3) {
                     Model_Draw(da->view, cv->inst, cv->body, 1.0f);
@@ -523,7 +523,7 @@ s32 Speeder_Handler(GameObj *arg0, u16 arg1, void *arg2) {
                     }
                 }
                 hud_target_reticle_update(0, da, cv->body);
-                ovl0_func_8009f03c(da);
+                TowCable_Draw(da);
             }
             break;
         }
@@ -532,13 +532,13 @@ s32 Speeder_Handler(GameObj *arg0, u16 arg1, void *arg2) {
     return 1;
 }
 
-void ovl0_func_8009e608(void) {
+void Speeder_NotifyCableCut(void) {
     extern s32 actor_send_msg(u16, s32, Msg20 *);
     extern u8 *ovl0_D_800fd2c0;
 
     Msg20 sp10;
 
-    if (func_80061370(0) == 4 && ovl0_D_800fd2c0[0x2C] != 0 && ovl0_D_800fd2c0[0x2D] != 0) {
+    if (Player_GetCraftType(0) == 4 && ovl0_D_800fd2c0[0x2C] != 0 && ovl0_D_800fd2c0[0x2D] != 0) {
         sp10.f18 = 0xD;
         actor_send_msg(*(u16 *)(ovl0_D_800fd2c0 + 0xF0), 9, &sp10);
     }

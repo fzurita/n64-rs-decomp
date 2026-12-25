@@ -496,22 +496,22 @@ void dataInit(void) {
     hwInitSampleMem();
 }
 
-s32 func_80089a80(void *arg0, void *arg1) {
+s32 maccmp(void *arg0, void *arg1) {
     return (*(u16 *)((s8 *)(arg0) + (4))) - (*(u16 *)((s8 *)(arg1) + (4)));
 }
 
-s32 func_80089a90(void *arg0, void *arg1) {
+s32 smpcmp(void *arg0, void *arg1) {
     return (*(u16 *)((s8 *)(arg0) + (8))) - (*(u16 *)((s8 *)(arg1) + (8)));
 }
 
-s32 func_80089aa0(void *arg0, void *arg1) {
+s32 curvecmp(void *arg0, void *arg1) {
     return (*(u16 *)((s8 *)(arg0) + (4))) - (*(u16 *)((s8 *)(arg1) + (4)));
 }
 
-s32 func_80089ab0(void *arg0, void *arg1) {
+s32 layercmp(void *arg0, void *arg1) {
     return (*(u16 *)((s8 *)(arg0) + (4))) - (*(u16 *)((s8 *)(arg1) + (4)));
 }
 
-s32 func_80089ac0(u16 *arg0, u16 *arg1) {
+s32 fxcmp(u16 *arg0, u16 *arg1) {
     return *arg0 - *arg1;
 }

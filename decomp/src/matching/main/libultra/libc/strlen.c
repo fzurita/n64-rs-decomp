@@ -12,7 +12,7 @@ typedef double f64;
 #define NULL ((void *)0)
 #endif
 
-s32 func_8002bca0(u8 *arg0) {
+s32 strlen(u8 *arg0) {
     u8 *var_v1;
 
     var_v1 = arg0;

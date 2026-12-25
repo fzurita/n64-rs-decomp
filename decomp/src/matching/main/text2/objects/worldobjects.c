@@ -99,24 +99,24 @@ extern u8 D_80121733;
 extern u8 D_80129470[];
 extern s32 D_80128c30[];
 
-extern void *func_80007ff0(void *, s32, u32);
+extern void *mem_fill_byte_fast(void *, s32, u32);
 extern s32 sprintf(char *, const char *, ...);
-extern u16 func_8004bfc0(const char *, const char *);
-extern void func_8004c30c(u16, f32, u16);
+extern u16 TexAnim_Load(const char *, const char *);
+extern void TexAnim_Play(u16, f32, u16);
 extern void *hob_model_load(const char *, const void *, u32, u32);
 extern u8 Model_Exists(const char *);
-extern s32 func_8005fc00(s32);
+extern s32 level_config_get_flag(s32);
 extern void Shadow_LoadMaterial(s32);
 extern void Shield_LoadPalette(void);
 extern void *func_800eba00(const char *);
 extern u16 actor_create(void *, ActorVars *, s32, s32);
 extern void actor_send_msg(u16, s32, f32 *);
-extern void func_800615e0(void);
+extern void Destroyable_Handler(void);
 extern void Shield_Handler(void);
 extern void actor_comm_tower_handler(void);
-extern void func_8006c620(void);
-extern void func_8003eb30(void);
-extern u16 func_8003726c(void *, void *, s32, s32);
+extern void PowerGen_Handler(void);
+extern void NonDestructible_Handler(void);
+extern u16 Obj_CreateAlt(void *, void *, s32, s32);
 
 s32 Actor_LoadModels(void) {
     char path[0x28];
@@ -125,9 +125,9 @@ s32 Actor_LoadModels(void) {
     const char *prefix;
     u32 n;
 
-    func_80007ff0(D_8012a598, 1, 6);
-    func_80007ff0(D_8012a530, 0, 0x53);
-    func_80007ff0(D_8012a588, 0xFF, 0x10);
+    mem_fill_byte_fast(D_8012a598, 1, 6);
+    mem_fill_byte_fast(D_8012a530, 0, 0x53);
+    mem_fill_byte_fast(D_8012a588, 0xFF, 0x10);
 
     for (n = 0; n < D_801281a8->numActors; n++) {
         LevelActor *rec = D_801281a8->actors[n];
@@ -165,7 +165,7 @@ s32 Actor_LoadModels(void) {
             break;
         case 0x0D:
             prefix = "imp_stuff/";
-            name = func_8005fc00(4) ? "gun_turretl" : "gun_turret";
+            name = level_config_get_flag(4) ? "gun_turretl" : "gun_turret";
             break;
         case 0x0E:
             prefix = "imp_stuff/";
@@ -173,7 +173,7 @@ s32 Actor_LoadModels(void) {
             break;
         case 0x1E:
             prefix = "imp_stuff/";
-            name = func_8005fc00(4) ? "mis_turret" : "mis_turretl";
+            name = level_config_get_flag(4) ? "mis_turret" : "mis_turretl";
             break;
         case 0x14:
             prefix = "gnrc_stuff/";
@@ -250,7 +250,7 @@ s32 Actor_LoadModels(void) {
             name = "cloudcar";
             break;
         case 0x44:
-            hob_model_load(func_8005fc00(3) ? "imp_stuff/lplatformlo" : "imp_stuff/lplatform", tint, 1, 0x10000);
+            hob_model_load(level_config_get_flag(3) ? "imp_stuff/lplatformlo" : "imp_stuff/lplatform", tint, 1, 0x10000);
             continue;
         case 0x4A:
             prefix = "imp_stuff/";
@@ -284,7 +284,7 @@ s32 Actor_LoadModels(void) {
             break;
         case 0x1F:
             prefix = "imp_stuff/";
-            name = func_8005fc00(1) ? "atst_hi" : "atst";
+            name = level_config_get_flag(1) ? "atst_hi" : "atst";
             if (D_80121740 == 6) {
                 tint = &D_80092e40;
             }
@@ -415,15 +415,15 @@ s32 Actor_LoadModels(void) {
         prefix = "imp_stuff/";
         if (D_80121710.hiRes) {
             sprintf(path, "%strp_anm_run", prefix);
-            D_8012a588[0] = func_8004bfc0("st_run", path);
+            D_8012a588[0] = TexAnim_Load("st_run", path);
             sprintf(path, "%strp_anm_sht", prefix);
-            D_8012a588[1] = func_8004bfc0("st_sht", path);
-            func_8004c30c(D_8012a588[0], 12.0f, 0);
-            func_8004c30c(D_8012a588[1], 12.0f, 0);
+            D_8012a588[1] = TexAnim_Load("st_sht", path);
+            TexAnim_Play(D_8012a588[0], 12.0f, 0);
+            TexAnim_Play(D_8012a588[1], 12.0f, 0);
         } else {
             sprintf(path, "%strp_anm_run_lo", prefix);
-            D_8012a588[0] = func_8004bfc0("st_run", path);
-            func_8004c30c(D_8012a588[0], 2.4f, 0);
+            D_8012a588[0] = TexAnim_Load("st_run", path);
+            TexAnim_Play(D_8012a588[0], 2.4f, 0);
             D_8012a588[1] = 0xFFFFU;
         }
     }
@@ -431,43 +431,43 @@ s32 Actor_LoadModels(void) {
         prefix = "reb_stuff/";
         if (D_80121710.hiRes) {
             sprintf(path, "%sr_pilot_anm", prefix);
-            D_8012a588[2] = func_8004bfc0("rp_run", path);
-            func_8004c30c(D_8012a588[2], 12.0f, 0);
+            D_8012a588[2] = TexAnim_Load("rp_run", path);
+            TexAnim_Play(D_8012a588[2], 12.0f, 0);
         } else {
             sprintf(path, "%sr_pilot_anm_lo", prefix);
-            D_8012a588[2] = func_8004bfc0("rp_run", path);
-            func_8004c30c(D_8012a588[2], 2.4f, 0);
+            D_8012a588[2] = TexAnim_Load("rp_run", path);
+            TexAnim_Play(D_8012a588[2], 2.4f, 0);
         }
     }
     if (D_8012a530[0x3D] != 0) {
         prefix = "gnrc_stuff/";
         if (D_80121710.hiRes) {
             sprintf(path, "%sciv_anm_run", prefix);
-            D_8012a588[4] = func_8004bfc0("civ_run", path);
-            func_8004c30c(D_8012a588[4], 12.0f, 0);
+            D_8012a588[4] = TexAnim_Load("civ_run", path);
+            TexAnim_Play(D_8012a588[4], 12.0f, 0);
         } else {
             sprintf(path, "%sciv_anm_run_lo", prefix);
-            D_8012a588[4] = func_8004bfc0("civ_run", path);
-            func_8004c30c(D_8012a588[4], 2.4f, 0);
+            D_8012a588[4] = TexAnim_Load("civ_run", path);
+            TexAnim_Play(D_8012a588[4], 2.4f, 0);
         }
     }
     if (D_8012a530[0x50] != 0) {
         prefix = "imp_stuff/";
         if (D_80121710.hiRes) {
             sprintf(path, "%sblk_anm_run", prefix);
-            D_8012a588[6] = func_8004bfc0("ibu_run", path);
-            func_8004c30c(D_8012a588[6], 12.0f, 0);
+            D_8012a588[6] = TexAnim_Load("ibu_run", path);
+            TexAnim_Play(D_8012a588[6], 12.0f, 0);
         } else {
             sprintf(path, "%sblk_anm_run_lo", prefix);
-            D_8012a588[6] = func_8004bfc0("ibu_run", path);
-            func_8004c30c(D_8012a588[6], 2.4f, 0);
+            D_8012a588[6] = TexAnim_Load("ibu_run", path);
+            TexAnim_Play(D_8012a588[6], 2.4f, 0);
         }
     }
     { u32 da = (u32)name ^ (u32)D_80121740; u32 db = da ^ (u32)D_801281a8; da ^= db; }
     return 1;
 }
 
-u16 func_80059dd4(ActorVars *vars) {
+u16 Actor_Spawn(ActorVars *vars) {
     extern u8 D_800ccb04[];
     extern u8 D_800c17e0[];
     extern u8 D_800c6ba8[];
@@ -479,7 +479,7 @@ u16 func_80059dd4(ActorVars *vars) {
 
     switch (vars->type) {
         case 0x14:
-            id = actor_create(func_800615e0, vars, (((3 - vars->f_0x8a) << 6) | 1) & 0xFFC1, 0x28);
+            id = actor_create(Destroyable_Handler, vars, (((3 - vars->f_0x8a) << 6) | 1) & 0xFFC1, 0x28);
             break;
         case 0x0C:
         case 0x12:
@@ -572,14 +572,14 @@ u16 func_80059dd4(ActorVars *vars) {
             id = actor_create(D_800da984, vars, 2, 0x28);
             break;
         case 0x4A:
-            id = actor_create(func_8006c620, vars, 4, 0x64);
+            id = actor_create(PowerGen_Handler, vars, 4, 0x64);
             break;
         case 0x4C:
             id = actor_create(D_800dd450, vars, 1, 0x64);
             break;
         case 0x52:
         default:
-            id = actor_create(func_8003eb30, vars, 1, 0x28);
+            id = actor_create(NonDestructible_Handler, vars, 1, 0x28);
             break;
     }
 
@@ -591,7 +591,7 @@ u16 func_80059dd4(ActorVars *vars) {
     return id;
 }
 
-u16 func_8005a0d4(UnkObj *arg0) {
+u16 Actor_SpawnAlt(UnkObj *arg0) {
     extern s32 D_800ccb04;
     extern s32 D_800c5220;
     extern s32 D_800c6ba8;
@@ -606,25 +606,25 @@ u16 func_8005a0d4(UnkObj *arg0) {
     case 0x13:
     case 0x29:
     case 0x43:
-        id = func_8003726c(&D_800ccb04, arg0, 0x22, 0x55);
+        id = Obj_CreateAlt(&D_800ccb04, arg0, 0x22, 0x55);
         break;
     case 0x24:
     case 0x2c:
     case 0x48:
     case 0x4d:
-        id = func_8003726c(&D_800c5220, arg0, 0x22, 0x55);
+        id = Obj_CreateAlt(&D_800c5220, arg0, 0x22, 0x55);
         break;
     case 0x21:
-        id = func_8003726c(&D_800c6ba8, arg0, 0x22, 0x55);
+        id = Obj_CreateAlt(&D_800c6ba8, arg0, 0x22, 0x55);
         break;
     case 0x1f:
-        id = func_8003726c(&D_800c17e0, arg0, 0x22, 0x55);
+        id = Obj_CreateAlt(&D_800c17e0, arg0, 0x22, 0x55);
         break;
     case 0x3b:
     case 0x3c:
     case 0x3d:
     case 0x50:
-        id = func_8003726c(&D_800d92d0, arg0, 0x22, 0x55);
+        id = Obj_CreateAlt(&D_800d92d0, arg0, 0x22, 0x55);
         break;
     }
     sp10 = 1.0f / 30.0f;
@@ -635,7 +635,7 @@ u16 func_8005a0d4(UnkObj *arg0) {
     return id;
 }
 
-s32 func_8005a1b0(UnkObj_u3 *arg0) {
+s32 Actor_GetStageCount(UnkObj_u3 *arg0) {
     if (D_80121733 == 0 && arg0->f_0x3 != 0) {
         return 0;
     }
@@ -701,7 +701,7 @@ s32 func_8005a1b0(UnkObj_u3 *arg0) {
     }
 }
 
-s32 func_8005a248(UnkObj_u4 *arg0) {
+s32 level_obj_check_spawn_cond(UnkObj_u4 *arg0) {
     switch (arg0->f_0x0) {
     case 0x0c:
     case 0x0d:
@@ -771,11 +771,11 @@ s32 func_8005a248(UnkObj_u4 *arg0) {
     }
 }
 
-s32 func_8005a32c(void) {
+s32 Actor_ReturnTrue(void) {
     return 1;
 }
 
-void func_8005a334(s32 arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
+void Actor_ApplyFlags(s32 arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     if (arg0 != 0) {
         D_80129470[arg0 - 1] = arg1;
     }
@@ -787,7 +787,7 @@ void func_8005a334(s32 arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     }
 }
 
-void func_8005a3a0(UnkObj_u7 *arg0, u8 arg1) {
+void Actor_ApplyEventResult(UnkObj_u7 *arg0, u8 arg1) {
     Action *act;
     switch (arg0->f_0x0) {
     case 0x18:

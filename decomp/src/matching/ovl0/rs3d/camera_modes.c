@@ -23,7 +23,7 @@ extern f32 __sinf(f32);
 extern double fabs(double);
 extern f32 float_fmod_wrap(f32, f32);
 
-void ovl0_func_8009ae20(f32 *mtx, Vec3f *pos, Vec3f *rot) {
+void mtx43_decompose_pos_euler(f32 *mtx, Vec3f *pos, Vec3f *rot) {
     extern f32 vec3_length(Vec3f *);
 
     Vec3f fwd;
@@ -112,7 +112,7 @@ static __inline__ void f5_sincosf(f32 a, f32 *s, f32 *c) {
     *s = __sinf(a);
 }
 
-void ovl0_func_8009b110(Mat3x4 *arg0, Vec3f *arg1, Vec3f *arg2) {
+void Mtx_FromPosEuler(Mat3x4 *arg0, Vec3f *arg1, Vec3f *arg2) {
     f32 sx, cx, sy, cy, sz, cz;
     f32 ax, ay, az;
     f32 cxcz, cxsz, sxcz, sxsz;
@@ -178,13 +178,13 @@ static __inline__ f32 lerp_angle(f32 a, f32 b, f32 t) {
     return float_fmod_wrap(res + 180.0f, 360.0f) - 180.0f;
 }
 
-void ovl0_func_8009b26c(Vec3f *arg0, Vec3f *arg1, f32 arg2, Vec3f *arg3) {
+void Euler_Lerp(Vec3f *arg0, Vec3f *arg1, f32 arg2, Vec3f *arg3) {
     arg3->x = lerp_angle(arg0->x, arg1->x, arg2);
     arg3->y = lerp_angle(arg0->y, arg1->y, arg2);
     arg3->z = lerp_angle(arg0->z, arg1->z, arg2);
 }
 
-void ovl0_func_8009b62c(Vec3 *arg0) {
+void Vec_SafeNormalize(Vec3 *arg0) {
     extern f32 vec3_length(Vec3 *);
 
     f32 temp_f0;
@@ -197,19 +197,19 @@ void ovl0_func_8009b62c(Vec3 *arg0) {
     }
 }
 
-void ovl0_func_8009b690(void *arg0, f32 arg1, void *arg2) {
+void Vec_Scale(void *arg0, f32 arg1, void *arg2) {
     (*(f32 *)(arg0)) = (f32) ((*(f32 *)(arg2)) * arg1);
     (*(f32 *)((s8 *)(arg0) + (4))) = (f32) ((*(f32 *)((s8 *)(arg2) + (4))) * arg1);
     (*(f32 *)((s8 *)(arg0) + (8))) = (f32) ((*(f32 *)((s8 *)(arg2) + (8))) * arg1);
 }
 
-void ovl0_func_8009b6bc(void *arg0, void *arg1, f32 arg2, void *arg3) {
+void Vec_AddScaled(void *arg0, void *arg1, f32 arg2, void *arg3) {
     (*(f32 *)(arg0)) = (f32) ((*(f32 *)(arg1)) + ((*(f32 *)(arg3)) * arg2));
     (*(f32 *)((s8 *)(arg0) + (4))) = (f32) ((*(f32 *)((s8 *)(arg1) + (4))) + ((*(f32 *)((s8 *)(arg3) + (4))) * arg2));
     (*(f32 *)((s8 *)(arg0) + (8))) = (f32) ((*(f32 *)((s8 *)(arg1) + (8))) + ((*(f32 *)((s8 *)(arg3) + (8))) * arg2));
 }
 
-void ovl0_func_8009b700(f32 *out, f32 rx, f32 ry, f32 rz) {
+void Mtx_SetEulerRot(f32 *out, f32 rx, f32 ry, f32 rz) {
     SinCos a, b, c;
     f32 radx, rady, radz;
     f32 cxcz, cxsz, sxcz, sxsz;

@@ -1,7 +1,7 @@
 /* Merged Pure-C TU: main/math/math_perspective_string (10 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
-extern s32 func_8002bca0(const u8 *);
+extern s32 strlen(const u8 *);
 extern s32 get_string_length(u8 *);
 extern __inline__ s32 cmp_max(u8 *a, u8 *b, s32 n);
 s32 string_compare_strlen_bound(const u8 *str1, const u8 *str2);
@@ -21,7 +21,7 @@ static __inline__ s32 my_strnicmp(const u8 *s1, const u8 *s2, s32 n) {
     return 0;
 }
 
-s32 func_80007c30(const u8 *a, const u8 *b) { s32 l0=func_8002bca0(a), l1=func_8002bca0(b); if (l1<l0) l1=l0; return my_strnicmp(a,b,l1); }
+s32 string_compare_icase_strlen_bound(const u8 *a, const u8 *b) { s32 l0=strlen(a), l1=strlen(b); if (l1<l0) l1=l0; return my_strnicmp(a,b,l1); }
 
 u8 *name_table_entry_walk(u8 *arg0, u8 *arg1) {
     u8 *var_a1;
@@ -98,8 +98,8 @@ static __inline__ s32 my_strncmp(const u8 *s1, const u8 *s2, s32 n) {
 }
 
 s32 string_compare_strlen_bound(const u8 *arg0, const u8 *arg1) {
-    s32 len0 = func_8002bca0(arg0);
-    s32 len1 = func_8002bca0(arg1);
+    s32 len0 = strlen(arg0);
+    s32 len1 = strlen(arg1);
     if (len1 < len0) {
         len1 = len0;
     }
@@ -131,7 +131,7 @@ static __inline__ u8 to_lower_u7(u8 c) {
     return c;
 }
 
-s32 func_80007f20(const u8 *s1, const u8 *s2, s32 n) {
+s32 string_compare_icase_max_len_bound(const u8 *s1, const u8 *s2, s32 n) {
     while (n > 0) {
         if (*s1 == 0 && *s2 == 0) {
             return 0;
@@ -149,14 +149,14 @@ s32 func_80007f20(const u8 *s1, const u8 *s2, s32 n) {
     return 0;
 }
 
-u8 func_80007fd0(u8 arg0) {
+u8 char_to_lower(u8 arg0) {
     if (arg0 >= 'A' && arg0 <= 'Z') {
         arg0 += 0x20;
     }
     return arg0;
 }
 
-void func_80007ff0(s8 *arg0, s8 arg1, u32 arg2)
+void mem_fill_byte_fast(s8 *arg0, s8 arg1, u32 arg2)
 {
   s8 *var_v0;
   u32 var_v1;

@@ -210,19 +210,19 @@ extern UnkA164 D_8012a164;
 extern UnkA144 D_8012a144;
 
 extern u8 *asset_load_file(char *);
-extern void func_8004cc88(void *, void *);
+extern void tex_hdr_relocate(void *, void *);
 extern u16 hal_MaterialCreateAuto(UnkSp10 *, void *, s32);
 extern void heap_free(void *);
 extern f32 World_GetHeight(f32, f32, void *, void *);
-extern void *func_800020c0(s32, s32);
-extern void func_80012900(void *);
+extern void *heap_alloc(s32, s32);
+extern void node_pending_pair_clear(void *);
 extern void c_memcpy(void *, void *, s32);
 extern s32 func_80003b60(void);
 extern u8 frustum_sphere_test(void *, void *, Vec3f *, f32, void *);
 extern void cast_walk_rec_init_triple(void *, f32, f32, f32);
 extern s32 World_LineOfSight(Vec3f *, Vec3f *, void *, void *);
-extern void func_80036144(u16);
-extern s32 func_8003f0d0(UnkState *);
+extern void actor_destroy(u16);
+extern s32 level_obj_in_despawn_range(UnkState *);
 extern u16 actor_create(void *, void *, s32, s32);
 
 void Shadow_LoadMaterial(s32 arg0) {
@@ -239,7 +239,7 @@ void Shadow_LoadMaterial(s32 arg0) {
             for (i = 0; i < arg0; i++) {
                 p = (u8 *)(((s32)(p + *(s32 *)p) + 7) & ~3);
             }
-            func_8004cc88(p + 4, p + 4);
+            tex_hdr_relocate(p + 4, p + 4);
             *(u16 *)(p + 0x32) |= 0x2000;
             sp10.f_0x0 = 1;
             sp10.f_0x14 = 0;
@@ -266,7 +266,7 @@ void Shadow_LoadMaterial(s32 arg0) {
     }
 }
 
-void func_800602c4(Vec3 *center, Shadow *sh, ShadowFrame *frame, f32 arg3, f32 arg4) {
+void shadow_project_grid_verts(Vec3 *center, Shadow *sh, ShadowFrame *frame, f32 arg3, f32 arg4) {
     f32 side[3];
     f32 hw = sh->halfWidth;
     f32 hl = sh->halfLength;
@@ -317,7 +317,7 @@ void func_800602c4(Vec3 *center, Shadow *sh, ShadowFrame *frame, f32 arg3, f32 a
 Unk60798 *shadow_mesh_alloc(f32 arg0, f32 arg1, s32 arg2) {
     extern u16 D_8012b0c8[];
 
-    Unk60798 *obj = (Unk60798 *)func_800020c0(0x1e4, 0);
+    Unk60798 *obj = (Unk60798 *)heap_alloc(0x1e4, 0);
     u16 mat;
 
     arg2 &= 0xF;
@@ -337,7 +337,7 @@ Unk60798 *shadow_mesh_alloc(f32 arg0, f32 arg1, s32 arg2) {
     obj->f_0x8c = &obj->f_0xc8;
     obj->f_0x90 = &obj->f_0x178;
     obj->f_0x94 = 0;
-    func_80012900(&obj->f_0x6c);
+    node_pending_pair_clear(&obj->f_0x6c);
 
     obj->f_0xc8 = obj->f_0xcc = 0;
     obj->f_0xd0 = &obj->quads[0];
@@ -459,7 +459,7 @@ void shadow_mesh_submit(HalNode **renderList, void *view, ShadowFrame_u3 *frame,
             if ((((u32)sh) << 1) & 1U) { sh->offsSide = af2; }
             set_prims_alpha(&sh->prims, (u8)(u32)prod);
         }
-        func_800602c4(&pos, sh, frame, 0.5f, 0.5f);
+        shadow_project_grid_verts(&pos, sh, frame, 0.5f, 0.5f);
         cast_walk_rec_init_triple(sh->localMtx, pos.x, pos.y, pos.z);
     }
     if (renderList != NULL) {
@@ -472,8 +472,8 @@ void shadow_mesh_submit(HalNode **renderList, void *view, ShadowFrame_u3 *frame,
     }
 }
 
-s32 func_80060dc8(UnkObj *arg0, u16 arg1, UnkMsg *arg2) {
-    extern void func_80035a54(u16, UnkObj *);
+s32 actor_static_decal_handler(UnkObj *arg0, u16 arg1, UnkMsg *arg2) {
+    extern void actor_list_add(u16, UnkObj *);
 
     UnkState *state = arg0->state;
     Unk60798_u4 *res;
@@ -482,7 +482,7 @@ s32 func_80060dc8(UnkObj *arg0, u16 arg1, UnkMsg *arg2) {
         res = shadow_mesh_alloc(arg2->f_0x4, arg2->f_0x8, arg2->f_0xc);
         state->f_0xc = res;
         if (res == NULL) {
-            func_80036144(arg0->f_0x16);
+            actor_destroy(arg0->f_0x16);
             return 1;
         }
         res->f_0x10 = 0;
@@ -492,14 +492,14 @@ s32 func_80060dc8(UnkObj *arg0, u16 arg1, UnkMsg *arg2) {
         state->f_0x0 = res->f_0x60;
         state->f_0x4 = res->f_0x64;
         state->f_0x8 = res->f_0x68;
-        func_80035a54(D_8012a164.f_0x0, arg0);
+        actor_list_add(D_8012a164.f_0x0, arg0);
         return 1;
     case 2:
         heap_free(state->f_0xc);
         return 1;
     case 4:
-        if (func_8003f0d0(state) == 0) {
-            func_80036144(arg0->f_0x16);
+        if (level_obj_in_despawn_range(state) == 0) {
+            actor_destroy(arg0->f_0x16);
             return 1;
         }
         shadow_mesh_submit(*(s32 *)&arg2->f_0x8, arg2->f_0x0, 0, state->f_0xc);
@@ -509,7 +509,7 @@ s32 func_80060dc8(UnkObj *arg0, u16 arg1, UnkMsg *arg2) {
 }
 
 s32 actor_scorch_decal_handler(UnkObj_u5 *arg0, u16 arg1, UnkMsg_u5 *arg2) {
-    extern void func_80035a54(u16, UnkObj_u5 *);
+    extern void actor_list_add(u16, UnkObj_u5 *);
 
     UnkSp10_u5 sp10;
     UnkState_u5 *state = arg0->state;
@@ -520,7 +520,7 @@ s32 actor_scorch_decal_handler(UnkObj_u5 *arg0, u16 arg1, UnkMsg_u5 *arg2) {
         res = shadow_mesh_alloc(arg2->f_0x8, arg2->f_0xc, arg2->f_0x10);
         state->f_0xc = res;
         if (res == NULL) {
-            func_80036144(arg0->f_0x16);
+            actor_destroy(arg0->f_0x16);
             return 1;
         }
         res->f_0x18 = state->f_0x10;
@@ -540,7 +540,7 @@ s32 actor_scorch_decal_handler(UnkObj_u5 *arg0, u16 arg1, UnkMsg_u5 *arg2) {
         state->f_0x0 = res->f_0x60;
         state->f_0x4 = res->f_0x64;
         state->f_0x8 = res->f_0x68;
-        func_80035a54(D_8012a144.f_0x0, arg0);
+        actor_list_add(D_8012a144.f_0x0, arg0);
         return 1;
     case 2:
         heap_free(state->f_0xc);
@@ -548,7 +548,7 @@ s32 actor_scorch_decal_handler(UnkObj_u5 *arg0, u16 arg1, UnkMsg_u5 *arg2) {
     case 3:
         state->f_0x10 -= arg2->f_0x0 * 0.5f;
         if (state->f_0x10 <= 0.0f) {
-            func_80036144(arg0->f_0x16);
+            actor_destroy(arg0->f_0x16);
             return 1;
         }
         state->f_0xc->f_0x18 = state->f_0x10;
@@ -560,7 +560,7 @@ s32 actor_scorch_decal_handler(UnkObj_u5 *arg0, u16 arg1, UnkMsg_u5 *arg2) {
     return 1;
 }
 
-void func_800610f8(void) {
+void shadow_tex_table_init(void) {
     extern u16 D_8012b0c8[14];
 
     s32 i;
@@ -576,5 +576,5 @@ void shadow_spawn_static_decal(s32 arg0, s32 arg1, s32 arg2, s16 arg3) {
     sp10.b = arg1;
     sp10.c = arg2;
     sp10.d = arg3;
-    actor_create(&func_80060dc8, &sp10, 1, 0xA);
+    actor_create(&actor_static_decal_handler, &sp10, 1, 0xA);
 }

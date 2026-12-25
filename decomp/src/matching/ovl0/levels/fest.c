@@ -19,13 +19,13 @@ extern s32 ovl0_D_800fed18;
 extern s32 ovl0_D_800fed1c;
 extern s32 ovl0_D_800fed20;
 extern s32 ovl0_D_800fed24;
-extern s32 ovl0_func_800b90fc();
-extern s32 ovl0_func_800b95b8(f32);
+extern s32 Script_AddEvent();
+extern s32 Script_SetVar70406c(f32);
 extern s32 Script_GetFlag(s32);
 extern s32 Script_AddCounter(s32, s32);
 extern void Script_SetBonusBit(s32);
-extern f32 ovl0_func_800b8fac(s32);
-extern f32 ovl0_func_800b8fc8(s32, f32);
+extern f32 Script_GetTimer(s32);
+extern f32 Script_SetTimer(s32, f32);
 extern void Script_FailMission(void);
 extern void Script_WinMission(void);
 extern void Script_PlayCutscene(const char *);
@@ -33,13 +33,13 @@ extern f32 Script_DistanceToActor(const char *);
 extern void Script_StopSpeech(void);
 extern void Script_PlayJingle(s32);
 extern void Script_QueueBoxSong(const char *, s32);
-extern s32 ovl0_func_800b907c();
-void ovl0_func_800f854c(f32 arg0);
-void ovl0_func_800f86f8(void);
-void ovl0_func_800f8730(void);
-void ovl0_func_800f8768(void);
+extern s32 Script_SetByte7041de();
+void Mission_Fest_UpdateMusic(f32 arg0);
+void Mission_Fest_OnConvoyAlert(void);
+void Mission_Fest_OnAtptSquadCleared(void);
+void Mission_Fest_OnFacilityAlert(void);
 
-s32 ovl0_func_800f7d90(void) {
+s32 Mission_Fest_Init(void) {
     extern s32 Script_SetFlag();
     extern s32 Script_SetByte7041c0();
     extern s32 Script_SetObjectiveBit();
@@ -66,10 +66,10 @@ s32 ovl0_func_800f7d90(void) {
     Script_SetByte7041c0(0, 0);
     Script_SetByte7041c0(1, 0);
     Script_SetFlag(0xC, 1);
-    ovl0_func_800b95b8(7.5f);
-    ovl0_func_800b90fc(&ovl0_func_800f86f8, 0x37, 1, 0, 0);
-    ovl0_func_800b90fc(&ovl0_func_800f8730, 0, 0, 0xB, 4);
-    ovl0_func_800b90fc(&ovl0_func_800f8768, 0x5C, 1, 0, 0);
+    Script_SetVar70406c(7.5f);
+    Script_AddEvent(&Mission_Fest_OnConvoyAlert, 0x37, 1, 0, 0);
+    Script_AddEvent(&Mission_Fest_OnAtptSquadCleared, 0, 0, 0xB, 4);
+    Script_AddEvent(&Mission_Fest_OnFacilityAlert, 0x5C, 1, 0, 0);
     return 0;
 }
 
@@ -133,7 +133,7 @@ s32 Mission_Fest_Update(f32 arg0) {
         }
     }
     if (ovl0_D_800fed24 == 1) {
-        if (ovl0_func_800b8fac(7) >= 12.0f) {
+        if (Script_GetTimer(7) >= 12.0f) {
             ovl0_D_800fed24 = 0;
         }
     }
@@ -148,7 +148,7 @@ s32 Mission_Fest_Update(f32 arg0) {
             Script_SetBonusBit(4);
             Script_SetObjectiveBit(0, 2);
             Script_PlayCutscene("HeavyLifterShuttleCamera");
-            ovl0_func_800b8fc8(7, 0.0f);
+            Script_SetTimer(7, 0.0f);
             Script_SayDelayed(0x24A, 1.0f);
             Script_SayDelayed(0x16C, 0.3f);
             Script_SetFlag(0x74, 1);
@@ -160,7 +160,7 @@ s32 Mission_Fest_Update(f32 arg0) {
             ovl0_D_800fed24 = 1;
             Script_SetObjectiveBit(0, 2);
             Script_SetBonusBit(2);
-            ovl0_func_800b8fc8(7, 9.0f);
+            Script_SetTimer(7, 9.0f);
             Script_SayDelayed(0x21E, 1.0f);
             return 0;
         }
@@ -168,7 +168,7 @@ s32 Mission_Fest_Update(f32 arg0) {
             ovl0_D_800fed00 = 1;
             ovl0_D_800fed24 = 1;
             Script_PlayJingle(3);
-            ovl0_func_800b8fc8(7, 9.0f);
+            Script_SetTimer(7, 9.0f);
             Script_PlayCutscene("FacilityCamera");
             Script_StopSpeech();
             Script_SayDelayed(0x21D, 1.0f);
@@ -177,7 +177,7 @@ s32 Mission_Fest_Update(f32 arg0) {
         if (ovl0_D_800fed04 == 0) {
             ovl0_D_800fed04 = 1;
             ovl0_D_800fed24 = 1;
-            ovl0_func_800b8fc8(7, 6.0f);
+            Script_SetTimer(7, 6.0f);
             Script_SayDelayed(0x108, 0.3f);
             Script_SayDelayed(0x42, 0.3f);
             Script_SayDelayed(0x9B, 0.3f);
@@ -189,7 +189,7 @@ s32 Mission_Fest_Update(f32 arg0) {
             ovl0_D_800fed08 = 1;
             ovl0_D_800fed24 = 1;
             Script_SetBonusBit(1);
-            ovl0_func_800b8fc8(7, 3.0f);
+            Script_SetTimer(7, 3.0f);
             Script_SayDelayed(0x169, 1.0f);
             return 0;
         }
@@ -197,7 +197,7 @@ s32 Mission_Fest_Update(f32 arg0) {
             ovl0_D_800fed0c = 1;
             ovl0_D_800fed24 = 1;
             Script_SetBonusBit(3);
-            ovl0_func_800b8fc8(7, 8.0f);
+            Script_SetTimer(7, 8.0f);
             Script_SayDelayed(0x248, 0.5f);
             Script_AddCounter(0x2C, 2);
             return 0;
@@ -205,24 +205,24 @@ s32 Mission_Fest_Update(f32 arg0) {
         if (Script_GetCounter(0x2C) == 2 && ovl0_D_800fed10 == 0) {
             ovl0_D_800fed10 = 1;
             ovl0_D_800fed24 = 1;
-            ovl0_func_800b8fc8(7, 7.0f);
+            Script_SetTimer(7, 7.0f);
             Script_SayDelayed(0x16A, 0.0f);
             return 0;
         }
         if (ovl0_D_800fed08 == 1 && ovl0_D_800fed14 == 0) {
             ovl0_D_800fed14 = 1;
             ovl0_D_800fed24 = 1;
-            ovl0_func_800b8fc8(7, 0.0f);
+            Script_SetTimer(7, 0.0f);
             Script_SayDelayed(0x92, 7.0f);
             Script_SayDelayed(0x247, 1.0f);
             return 0;
         }
     }
-    ovl0_func_800f854c(arg0);
+    Mission_Fest_UpdateMusic(arg0);
     return 0;
 }
 
-void ovl0_func_800f854c(f32 arg0) {
+void Mission_Fest_UpdateMusic(f32 arg0) {
     if (ovl0_D_800fece0 == 0 && Script_GetFlag(1) == 1) {
         if (Script_GetFlag(0x64) == 0 || Script_GetFlag(0x7D) == 1) {
             ovl0_D_800fece8 = 0;
@@ -263,36 +263,36 @@ void ovl0_func_800f854c(f32 arg0) {
     }
 }
 
-void ovl0_func_800f86f8(void) {
+void Mission_Fest_OnConvoyAlert(void) {
     extern s32 Script_SayDelayed(s32, f32);
 
     Script_SayDelayed(0xAD, 0.0f);
     Script_SayDelayed(0x11A, 0.0f);
 }
 
-void ovl0_func_800f8730(void) {
+void Mission_Fest_OnAtptSquadCleared(void) {
     extern s32 Script_SayDelayed(s32, f32);
 
     Script_SayDelayed(0x1F8, 0.0f);
     Script_SayDelayed(0x11B, 0.0f);
 }
 
-void ovl0_func_800f8768(void) {
+void Mission_Fest_OnFacilityAlert(void) {
     extern f32 Script_SayDelayed(s32, f32);
 
     Script_SayDelayed(0x2F2, 2.0f);
 }
 
-s32 ovl0_func_800f8788(void) {
+s32 Mission_Fest_Start(void) {
     return 0;
 }
 
-s32 ovl0_func_800f8790(void) {
+s32 Mission_Fest_End(void) {
     extern s32 Script_GetCounter();
 
     s32 temp_s0;
 
     temp_s0 = Script_GetCounter(0x56);
-    ovl0_func_800b907c(7 - (temp_s0 + Script_GetCounter(0x58)));
+    Script_SetByte7041de(7 - (temp_s0 + Script_GetCounter(0x58)));
     return 0;
 }

@@ -152,16 +152,16 @@ extern Rgba_80058988 D_8012a490[16];
 extern Rgba_80058988 D_8012a4f0[16];
 
 extern s32 func_80003b60(void);
-extern void func_80036144(u16);
+extern void actor_destroy(u16);
 extern f64 fabs(f64);
 extern void heap_free(void *);
 extern void tex_load_pack(void *, void *, void *, s32, s32);
 extern u8 *asset_load_file(void *);
-extern s32 func_8005fc00(s32);
+extern s32 level_config_get_flag(s32);
 
-s32 func_80057f80(ObjArg *arg0, u16 arg1, void *arg2) {
+s32 explosion_sprite_actor_handler(ObjArg *arg0, u16 arg1, void *arg2) {
     extern u8 frustum_sphere_test(void *, s32, Vec3f *, f32, s32);
-    extern void func_80035a54(u16, ObjArg *);
+    extern void actor_list_add(u16, ObjArg *);
     extern u8 D_80121733[1];
     extern u16 D_8012a144[1];
     extern u16 D_8012a440[];
@@ -180,7 +180,7 @@ s32 func_80057f80(ObjArg *arg0, u16 arg1, void *arg2) {
             p->scaleX = sc;
             p->pos = *init->pos;
             p->frame = 0.0f;
-            func_80035a54(D_8012a144[0], arg0);
+            actor_list_add(D_8012a144[0], arg0);
             return 1;
         }
         case 2:
@@ -188,7 +188,7 @@ s32 func_80057f80(ObjArg *arg0, u16 arg1, void *arg2) {
         case 3:
             p->frame += *(f32 *)arg2 * 20.0f;
             if ((s32)p->frame >= 20) {
-                func_80036144(arg0->selfId);
+                actor_destroy(arg0->selfId);
                 return 1;
             }
             return 1;
@@ -220,7 +220,7 @@ s32 func_80057f80(ObjArg *arg0, u16 arg1, void *arg2) {
 
 s32 ion_spark_actor_handler(GameObj *obj, u16 msg, void *data) {
     extern u8 frustum_sphere_test(void *, s32, Vec3 *, f32, s32);
-    extern void func_80035a54(u16, GameObj *);
+    extern void actor_list_add(u16, GameObj *);
     extern u16 D_8012a144[];
     extern u16 D_8012a4d0[];
     extern u16 D_8012a4e0[];
@@ -256,7 +256,7 @@ s32 ion_spark_actor_handler(GameObj *obj, u16 msg, void *data) {
         p->pos = *cp->pos;
         p->frame = 0.0f;
         p->age = 0.0f;
-        func_80035a54(D_8012a144[0], obj);
+        actor_list_add(D_8012a144[0], obj);
         return 1;
     }
     case 2:
@@ -274,7 +274,7 @@ s32 ion_spark_actor_handler(GameObj *obj, u16 msg, void *data) {
                 if (p->alpha > 0.0f) {
                     p->a = (u8)p->alpha;
                 } else {
-                    func_80036144(obj->id);
+                    actor_destroy(obj->id);
                     return 1;
                 }
             }
@@ -287,7 +287,7 @@ s32 ion_spark_actor_handler(GameObj *obj, u16 msg, void *data) {
             if (p->age <= 0.5f) {
                 p->a = (u8)p->alpha;
             } else {
-                func_80036144(obj->id);
+                actor_destroy(obj->id);
                 return 1;
             }
             break;
@@ -325,7 +325,7 @@ s32 ion_spark_actor_handler(GameObj *obj, u16 msg, void *data) {
 
 s32 smoke_puff_actor_handler(ActorArg *arg0, u16 msg, void *arg2) {
     extern U16Wrap D_8012a144;
-    extern void func_80035a54(u16, ActorArg *);
+    extern void actor_list_add(u16, ActorArg *);
     extern u8 frustum_sphere_test(void *, s32, Vec3 *, f32, s32);
 
     SpriteNode *obj = arg0->obj;
@@ -348,7 +348,7 @@ s32 smoke_puff_actor_handler(ActorArg *arg0, u16 msg, void *arg2) {
             obj->pos = *sp->pos;
             obj->f_0x3c = 0.0f;
             obj->f_0x40 = 0.0f;
-            func_80035a54(D_8012a144.f, arg0);
+            actor_list_add(D_8012a144.f, arg0);
             return 1;
         }
         case 2:
@@ -366,7 +366,7 @@ s32 smoke_puff_actor_handler(ActorArg *arg0, u16 msg, void *arg2) {
                 obj->a = (u8)obj->alpha;
                 break;
             }
-            func_80036144(arg0->id);
+            actor_destroy(arg0->id);
             return 1;
         }
         case 4: {
@@ -399,7 +399,7 @@ void explosions_init(void) {
     u8 *pal;
     s32 i;
     if (D_80121733 == 0) {
-        tex_load_pack("explo2_IMGS", "explo_tex", &D_8012a440, 0, func_8005fc00(5) ? 0 : 3);
+        tex_load_pack("explo2_IMGS", "explo_tex", &D_8012a440, 0, level_config_get_flag(5) ? 0 : 3);
     } else {
         tex_load_pack("explo2_IMGS", "explo_tex", &D_8012a440, 0, 0);
         tex_load_pack("explo2hi_IMGS", "explh_tex", &D_8012a468, 0, 0);
@@ -421,13 +421,13 @@ void explosions_init(void) {
     heap_free(pal);
 }
 
-void func_80058b64(s32 arg0) {
+void explosion_spawn(s32 arg0) {
     extern u16 actor_create(void *, void *, s32, s32);
 
     Msg_80058b64 sp10;
     sp10.a = arg0;
     sp10.c = 1.0f;
-    actor_create(&func_80057f80, &sp10, 1, 0xA);
+    actor_create(&explosion_sprite_actor_handler, &sp10, 1, 0xA);
 }
 
 void ion_spark_spawn(s32 arg0, f32 arg1) {
@@ -437,7 +437,7 @@ void ion_spark_spawn(s32 arg0, f32 arg1) {
     sp10.a = arg0;
     sp10.c = arg1;
     sp10.d = arg1;
-    actor_create(&func_80057f80, &sp10, 1, 0xA);
+    actor_create(&explosion_sprite_actor_handler, &sp10, 1, 0xA);
 }
 
 void explosion_spawn_tiny(void *arg0, f32 arg1) {

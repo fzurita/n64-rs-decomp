@@ -14,24 +14,24 @@ extern u8 fx_lastNote[64];
 extern u8 midi_portstate[8][16];
 extern u8 fx_portstate[64];
 
-extern s32 func_80080d38(s32 *, u8, u16, s32);
-extern void func_80084908(void);
+extern s32 hwInit(s32 *, u8, u16, s32);
+extern void dataInitStack(void);
 extern void dataInit(void);
 extern void seqInit(void);
 extern void synthInit(s32);
-extern void func_800851b0(void);
-extern void func_80086aec(void);
-extern s32 func_80080ea0();
-extern void func_80086b00();
-extern s32 func_800814a0(s32 *, u8, u16, s32);
-extern s32 func_8008106c();
+extern void hwStreamClearVoices(void);
+extern void s3dInit(void);
+extern s32 hwExit();
+extern void s3dExit();
+extern s32 hwInitEx(s32 *, u8, u16, s32);
+extern s32 hwSuspend();
 void inpFXCopyCtrl(u8 ctrl, SYNTH_VOICE *dvoice, SYNTH_VOICE *svoice);
 void inpGetPreAuxA(int record_base);
-s32 inpTranslateExCtrl(s32 midiCtrlByteValue);
+s32 inpTranslateExCtrl(u8 midiCtrlByteValue);
 void inpSetMidiLastNote(u8 midi, u8 midiSet, u8 key);
 void inpSetMidiPortState(u8 midi, u8 midiSet, u8 state);
 
-s32 func_80087100(s32 frq, u8 voiceNum, u8 maxMusic, u8 maxSFX, u16 flags, s32 hwArg) {
+s32 sndInit(s32 frq, u8 voiceNum, u8 maxMusic, u8 maxSFX, u16 flags, s32 hwArg) {
     s32 ret;
     s32 tmp;
 
@@ -43,30 +43,30 @@ s32 func_80087100(s32 frq, u8 voiceNum, u8 maxMusic, u8 maxSFX, u16 flags, s32 h
     }
     msx_synthInfo_maxMusic = maxMusic;
     msx_synthInfo_maxSFX = maxSFX;
-    ret = func_80080d38(&frq, msx_synthInfo_voiceNum, flags, hwArg);
+    ret = hwInit(&frq, msx_synthInfo_voiceNum, flags, hwArg);
     if (ret == 0) {
         tmp = frq;
-        func_80084908();
+        dataInitStack();
         dataInit();
         seqInit();
         synthIdleWaitActive = 0;
         synthInit(tmp);
-        func_800851b0();
-        func_80086aec();
+        hwStreamClearVoices();
+        s3dInit();
         D_80095660 = 1;
     }
     return ret;
 }
 
-void func_800871d8(void) {
+void snd_exit_if_active(void) {
     if (D_80095660 != 0) {
-        func_80080ea0();
-        func_80086b00();
+        hwExit();
+        s3dExit();
         D_80095660 = 0;
     }
 }
 
-s32 func_80087214(s32 frq, u8 voiceNum, u8 maxMusic, u8 maxSFX, u16 flags, s32 hwArg) {
+s32 snd_init_ai_freq_variant(s32 frq, u8 voiceNum, u8 maxMusic, u8 maxSFX, u16 flags, s32 hwArg) {
     s32 ret;
     s32 tmp;
 
@@ -78,41 +78,41 @@ s32 func_80087214(s32 frq, u8 voiceNum, u8 maxMusic, u8 maxSFX, u16 flags, s32 h
     }
     msx_synthInfo_maxMusic = maxMusic;
     msx_synthInfo_maxSFX = maxSFX;
-    ret = func_800814a0(&frq, msx_synthInfo_voiceNum, flags, hwArg);
+    ret = hwInitEx(&frq, msx_synthInfo_voiceNum, flags, hwArg);
     if (ret == 0) {
         tmp = frq;
-        func_80084908();
+        dataInitStack();
         dataInit();
         seqInit();
         synthIdleWaitActive = 0;
         synthInit(tmp);
-        func_800851b0();
-        func_80086aec();
+        hwStreamClearVoices();
+        s3dInit();
         D_80095660 = 1;
     }
     return ret;
 }
 
-void func_800872ec(void) {
+void sndQuitEx(void) {
     if (D_80095660 != 0) {
-        func_8008106c();
-        func_80086b00();
+        hwSuspend();
+        s3dExit();
         D_80095660 = 0;
     }
 }
 
-u8 func_80087328(void) {
+u8 sndIsInstalled(void) {
     return D_80095660;
 }
 
-void *func_80087338(void) {
+void *sndGetHwInfo(void) {
     if (D_80095660 != 0) {
         return D_801387b8;
     }
     return 0;
 }
 
-void func_80087358(void) {
+void sndHandle(void) {
 
 }
 
@@ -696,7 +696,7 @@ u16 inpGetReverb(SYNTH_VOICE *svoice) {
     return _GetInputValue(svoice, &svoice->inpReverb);
 }
 
-s32 func_80088528(u8 arg0) {
+s32 inpTranslateExCtrl(u8 arg0) {
     s32 temp_v0;
     u8 var_a0;
 

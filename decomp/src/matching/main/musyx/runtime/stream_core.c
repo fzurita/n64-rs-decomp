@@ -22,21 +22,15 @@ extern s32 mix_tscale_den_w;
 extern u8 cast_walk_enable_latch;
 extern u8 sndActive;
 
-extern u32 func_800818c0(s32);
+extern u32 hwGetPos(s32);
 extern void hwFlushStream(s16 *, u32);
-extern void func_80081380(void);
-extern void func_800813c8(void);
+extern void hwDisableIrq(void);
+extern void hwEnableIrq(void);
 extern s32 voiceBlock(u8);
 extern void hwInitSamplePlayback(s32, SAMPLE_INFO_RS *, u8);
-extern void func_800816c4(s32, u16);
-extern void func_80081724(s32, u32, u32, u32, u32);
-extern void func_80081640(s32);
-extern u32 hwGetPos();
-extern void hwSetPitch(int, u16);
-extern void hwEnableIrq();
-extern void hwDisableIrq();
-extern void hwSetVolume();
-extern void hwStart(u32);
+extern void hwSetPitch(s32, u16);
+extern void hwSetVolume(s32, u32, u32, u32, u32);
+extern void hwStart(s32);
 extern s32 voiceUnblock();
 extern void hwCopyStreamVoiceState(u32, u32);
 void hwStreamUpdate(void);
@@ -46,13 +40,13 @@ int hwStreamGetBufSize(int bufSizeArg);
 void SetHWMix(s32 voiceId, u8 volByte, u8 panByte, u8 spanByte, u8 fxByte);
 void hwStreamClearVoices(void);
 
-void func_80084d80(void) {
+void hwStreamUpdate(void) {
     s32 i;
     u32 pos;
 
     for (i = 0; i < msx_synthInfo_voiceNum; ++i) {
         if (msx_strm_voices[i].active == 1) {
-            pos = func_800818c0(i);
+            pos = hwGetPos(i);
             if (msx_strm_voices[i].lastPos != pos) {
                 if (msx_strm_voices[i].lastPos < pos) {
                     if (((HW_STRM_CB_RS)(u32)msx_strm_voices[i].cb)(
@@ -84,7 +78,7 @@ s32 sndStreamAlloc(u8 prio, s16 *buf, u32 len, u32 frq, u8 vol, u8 pan, u8 span,
     SAMPLE_INFO_RS smp;
 
     if (D_80095660) {
-        func_80081380();
+        hwDisableIrq();
         if ((v = voiceBlock(prio)) != -1) {
             msx_strm_voices[v].buf = (u32)buf;
             msx_strm_voices[v].len = len;
@@ -100,17 +94,17 @@ s32 sndStreamAlloc(u8 prio, s16 *buf, u32 len, u32 frq, u8 vol, u8 pan, u8 span,
             smp.loopLength = len;
             smp.compType = 0;
             hwInitSamplePlayback(v, &smp, 1);
-            func_800816c4(v, (u16)(u32)(((f32)frq / (f32)D_80138f0c) * 4096.0f));
-            func_80081724(v, vol << 16, pan << 16, span << 16, fx << 16);
-            func_80081640(v);
+            hwSetPitch(v, (u16)(u32)(((f32)frq / (f32)D_80138f0c) * 4096.0f));
+            hwSetVolume(v, vol << 16, pan << 16, span << 16, fx << 16);
+            hwStart(v);
         }
-        func_800813c8();
+        hwEnableIrq();
         return v;
     }
     return -1;
 }
 
-s32 func_80085090(s32 arg0) {
+s32 sndStreamAllocLength(s32 arg0) {
     return (arg0 + 4) * 2;
 }
 
@@ -147,13 +141,13 @@ void hwStreamUnblockVoice(int rec_index)
 
 void sndStreamMixParameter(s32 voiceId, u8 vol, u8 pan, u8 span, u8 fx) {
     if (D_80095660 != 0 && voiceId != -1) {
-        func_80081380();
-        func_80081724(voiceId, vol << 16, pan << 16, span << 16, fx << 16);
-        func_800813c8();
+        hwDisableIrq();
+        hwSetVolume(voiceId, vol << 16, pan << 16, span << 16, fx << 16);
+        hwEnableIrq();
     }
 }
 
-void func_800851b0(void) {
+void hwStreamClearVoices(void) {
     s32 i;
     for (i = 0; i < msx_synthInfo_voiceNum; ++i) {
         msx_strm_voices[i].active = 0;

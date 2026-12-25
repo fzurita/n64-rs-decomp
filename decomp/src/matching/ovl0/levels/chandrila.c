@@ -4,8 +4,8 @@
 extern f32 ovl0_D_800fed30;
 extern s32 ovl0_D_800fed34;
 extern s32 ovl0_D_800fed38;
-extern s32 ovl0_func_800b90fc();
-extern s32 ovl0_func_800b95b8(f32);
+extern s32 Script_AddEvent();
+extern s32 Script_SetVar70406c(f32);
 extern s32 Script_GetFlag();
 extern s32 Script_FailMission();
 extern s32 Script_WinMission();
@@ -13,40 +13,40 @@ extern f32 Script_DistanceToActor(const char *);
 extern s32 Script_AddDeferredCall(void *, f32);
 extern s32 Script_SetFlag();
 extern void Script_SetBonusBit(s32);
-extern void ovl0_func_800b9244(void *, f32, s32, f32);
-extern s32 ovl0_func_800b907c();
+extern void Script_SendToActor(void *, f32, s32, f32);
+extern s32 Script_SetByte7041de();
 void Mission_Chandrila_Song_Var50(f32 arg0);
-void ovl0_func_800f8b70(void);
-void ovl0_func_800f8bb4(void);
-void ovl0_func_800f8be4(void);
+void Mission_Chandrila_OnTrainApproachCue(void);
+void Mission_Chandrila_OnBuildingLoss2Cue(void);
+void Mission_Chandrila_ScheduleCityCam1(void);
 void Mission_Chandrila_CutsceneCityCam01_Say1d1_Jingle4_Etc(void);
-void ovl0_func_800f8c60(void);
+void Mission_Chandrila_ScheduleAtstCam(void);
 void Mission_Chandrila_CutsceneCameraATST_Say2ca_Jingle3(void);
-void ovl0_func_800f8cb8(void);
+void Mission_Chandrila_ScheduleCityCam2(void);
 void Mission_Chandrila_CutsceneCityCam02_Say2a5_Jingle4(void);
-void ovl0_func_800f8d14(void);
+void Mission_Chandrila_OnTrainEngagedCue(void);
 void Mission_Chandrila_Bonus1(void);
-void ovl0_func_800f8d80(void);
-void ovl0_func_800f8db8(void);
+void Mission_Chandrila_OnBombingRunCue(void);
+void Mission_Chandrila_OnWalkersAlertCue(void);
 
-s32 ovl0_func_800f87e0(void) {
+s32 Mission_Chandrila_Init(void) {
     ovl0_D_800fed30 = 0.0f;
     ovl0_D_800fed34 = 0;
     ovl0_D_800fed38 = 1;
-    ovl0_func_800b95b8(7.5f);
-    ovl0_func_800b90fc(&ovl0_func_800f8b70, 0xB, 1, 0, 0);
-    ovl0_func_800b90fc(&ovl0_func_800f8bb4, 0, 0, 0xA, 2);
-    ovl0_func_800b90fc(&ovl0_func_800f8be4, 0x3D, 1, 0, 0);
-    ovl0_func_800b90fc(&Mission_Chandrila_Bonus1, 0x61, 1, 0, 0);
-    ovl0_func_800b90fc(&ovl0_func_800f8d14, 0xC, 1, 0, 0);
-    ovl0_func_800b90fc(&ovl0_func_800f8cb8, 0, 0, 0x20, 1);
-    ovl0_func_800b90fc(&ovl0_func_800f8c60, 0, 0, 0x28, 3);
-    ovl0_func_800b90fc(&ovl0_func_800f8d80, 0x4D, 1, 0, 0);
-    ovl0_func_800b90fc(&ovl0_func_800f8db8, 0x5C, 1, 0, 0);
+    Script_SetVar70406c(7.5f);
+    Script_AddEvent(&Mission_Chandrila_OnTrainApproachCue, 0xB, 1, 0, 0);
+    Script_AddEvent(&Mission_Chandrila_OnBuildingLoss2Cue, 0, 0, 0xA, 2);
+    Script_AddEvent(&Mission_Chandrila_ScheduleCityCam1, 0x3D, 1, 0, 0);
+    Script_AddEvent(&Mission_Chandrila_Bonus1, 0x61, 1, 0, 0);
+    Script_AddEvent(&Mission_Chandrila_OnTrainEngagedCue, 0xC, 1, 0, 0);
+    Script_AddEvent(&Mission_Chandrila_ScheduleCityCam2, 0, 0, 0x20, 1);
+    Script_AddEvent(&Mission_Chandrila_ScheduleAtstCam, 0, 0, 0x28, 3);
+    Script_AddEvent(&Mission_Chandrila_OnBombingRunCue, 0x4D, 1, 0, 0);
+    Script_AddEvent(&Mission_Chandrila_OnWalkersAlertCue, 0x5C, 1, 0, 0);
     return 0;
 }
 
-s32 ovl0_func_800f892c(f32 arg0) {
+s32 Mission_Chandrila_Update(f32 arg0) {
     extern s32 Script_GetCounter();
     extern s32 Script_SayDelayed(s32, f32);
 
@@ -110,7 +110,7 @@ f32 d;
     }
 }
 
-void ovl0_func_800f8b70(void) {
+void Mission_Chandrila_OnTrainApproachCue(void) {
     extern s32 Script_SayDelayed(s32, f32);
 
     Script_SayDelayed(0x37, 0.0f);
@@ -118,14 +118,14 @@ void ovl0_func_800f8b70(void) {
     Script_SayDelayed(0xBF, 1.5f);
 }
 
-void ovl0_func_800f8bb4(void) {
+void Mission_Chandrila_OnBuildingLoss2Cue(void) {
     extern f32 Script_SayDelayed(s32, f32);
 
     Script_SayDelayed(0x38, 0.0f);
     Script_SayDelayed(0x11A, 0.20000000298023224f);
 }
 
-void ovl0_func_800f8be4(void) {
+void Mission_Chandrila_ScheduleCityCam1(void) {
     Script_AddDeferredCall(&Mission_Chandrila_CutsceneCityCam01_Say1d1_Jingle4_Etc, 1.5f);
 }
 
@@ -142,7 +142,7 @@ Script_PlayCutscene(s_city_cam_01);
     Script_QueueBoxSong(s_musicrng, 0);
 }
 
-void ovl0_func_800f8c60(void) {
+void Mission_Chandrila_ScheduleAtstCam(void) {
     Script_AddDeferredCall(&Mission_Chandrila_CutsceneCameraATST_Say2ca_Jingle3, 1.5f);
 }
 
@@ -156,7 +156,7 @@ void Mission_Chandrila_CutsceneCameraATST_Say2ca_Jingle3(void) {
     Script_PlayJingle(3);
 }
 
-void ovl0_func_800f8cb8(void) {
+void Mission_Chandrila_ScheduleCityCam2(void) {
     Script_AddDeferredCall(&Mission_Chandrila_CutsceneCityCam02_Say2a5_Jingle4, 0.20000000298023224f);
 }
 
@@ -170,7 +170,7 @@ void Mission_Chandrila_CutsceneCityCam02_Say2a5_Jingle4(void) {
     Script_PlayJingle(4);
 }
 
-void ovl0_func_800f8d14(void) {
+void Mission_Chandrila_OnTrainEngagedCue(void) {
     extern s32 Script_SayDelayed(s32, f32);
 
     Script_SayDelayed(0x1E6, 0.0f);
@@ -178,30 +178,30 @@ void ovl0_func_800f8d14(void) {
 }
 
 void Mission_Chandrila_Bonus1(void) {
-ovl0_func_800b9244(s_train_engine, 0.0f, 0, 2.0f);
+Script_SendToActor(s_train_engine, 0.0f, 0, 2.0f);
     Script_SetBonusBit(1);
 }
 
-void ovl0_func_800f8d80(void) {
+void Mission_Chandrila_OnBombingRunCue(void) {
     extern s32 Script_SayDelayed(s32, f32);
 
     Script_SayDelayed(0xAB, 0.0f);
     Script_SayDelayed(0x11B, 0.0f);
 }
 
-void ovl0_func_800f8db8(void) {
+void Mission_Chandrila_OnWalkersAlertCue(void) {
     extern f32 Script_SayDelayed();
 
     Script_SayDelayed(0x296, 0);
 }
 
-s32 ovl0_func_800f8dd8(void) {
+s32 Mission_Chandrila_Start(void) {
     return 0;
 }
 
-s32 ovl0_func_800f8de0(void) {
+s32 Mission_Chandrila_End(void) {
     extern s32 Script_GetCounter();
 
-    ovl0_func_800b907c(4 - Script_GetCounter(0xA));
+    Script_SetByte7041de(4 - Script_GetCounter(0xA));
     return 0;
 }

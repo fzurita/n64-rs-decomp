@@ -156,15 +156,15 @@ extern f32 D_80127ba0[8];
 extern s32 D_80091f90;
 extern s32 D_80127d10;
 
-extern void *func_800020c0(s32, s32);
+extern void *heap_alloc(s32, s32);
 extern void c_memcpy(void *, void *, s32);
 extern WaterObj *Actor_Find(const char *);
 extern f32 __sinf(f32);
-extern void func_80040be4(CachedTile *, WorldMap_u1 *);
-extern void func_80040f8c(CachedTile *, WorldMap_u1 *);
-extern void func_80041388(CachedTile *, WorldMap_u1 *);
-extern void func_80041e68(CachedTile *);
-extern s32 func_8005fc00(s32);
+extern void TileNorm_Corners(CachedTile *, WorldMap_u1 *);
+extern void TileNorm_Middles(CachedTile *, WorldMap_u1 *);
+extern void TileNorm_Rest(CachedTile *, WorldMap_u1 *);
+extern void TileLight_Bake(CachedTile *);
+extern s32 level_config_get_flag(s32);
 
 void Water_Init(WorldMap *arg0, s32 arg1) {
     extern void *D_80127d18[2];
@@ -216,8 +216,8 @@ void Water_Init(WorldMap *arg0, s32 arg1) {
             }
 
             if (i > 0) {
-                D_80127d18[0] = func_800020c0(i * 0x19, 0);
-                D_80127d18[1] = func_800020c0(i * 0x19, 0);
+                D_80127d18[0] = heap_alloc(i * 0x19, 0);
+                D_80127d18[1] = heap_alloc(i * 0x19, 0);
             }
 
             c_memcpy(&D_80128020, arg0, sizeof(WorldMap));
@@ -253,7 +253,7 @@ void Water_Init(WorldMap *arg0, s32 arg1) {
     }
 }
 
-void func_8003cef0(f32 dt) {
+void Water_Update(f32 dt) {
     extern CachedTile D_80127d40[4];
     extern WorldMap_u1 D_80128020;
     extern TileRec D_801280a0[2][4];
@@ -322,15 +322,15 @@ void func_8003cef0(f32 dt) {
     D_80128020.recs = D_801280a0[D_80127d21];
     for (j = 0; j < 4; j++) {
         D_80127d40[j].heights = D_801280a0[D_80127d21][j].h;
-        func_80040be4(&D_80127d40[j], &D_80128020);
-        func_80040f8c(&D_80127d40[j], &D_80128020);
-        func_80041388(&D_80127d40[j], &D_80128020);
-        func_80041e68(&D_80127d40[j]);
+        TileNorm_Corners(&D_80127d40[j], &D_80128020);
+        TileNorm_Middles(&D_80127d40[j], &D_80128020);
+        TileNorm_Rest(&D_80127d40[j], &D_80128020);
+        TileLight_Bake(&D_80127d40[j]);
         D_80127d40[j].baked03 = 1;
     }
 }
 
-void func_8003d3c0(PatchB8 *arg0) {
+void Water_DrawTile(PatchB8 *arg0) {
     extern MapState D_80127990;
     extern u8 *D_80127d18[];
     extern PatchB8 D_80127d40[4];
@@ -365,7 +365,7 @@ void func_8003d3c0(PatchB8 *arg0) {
     }
 }
 
-ColorRGBA *func_8003d5a4(PatchB8_u3 *arg0) {
+ColorRGBA *Water_TileLevel(PatchB8_u3 *arg0) {
     extern MapState_u3 D_80127990;
     extern PatchB8_u3 D_80127d40[4];
     extern s32 D_80128190[1];
@@ -389,7 +389,7 @@ ColorRGBA *func_8003d5a4(PatchB8_u3 *arg0) {
     return arg0->data;
 }
 
-void func_8003d6a0(s32 arg0) {
+void World_InitTexAnims(s32 arg0) {
     extern MapState_u4 D_80127990;
     extern AnimTrack D_80127bc0[16];
     extern s8 D_80127d00[16];
@@ -400,7 +400,7 @@ void func_8003d6a0(s32 arg0) {
     AnimHdr *p;
     s8 *q;
 
-    if (func_8005fc00(7) != 0) {
+    if (level_config_get_flag(7) != 0) {
         D_80127d10 = 0;
         return;
     }
@@ -442,7 +442,7 @@ void func_8003d6a0(s32 arg0) {
     D_80127d10 = i;
 }
 
-void func_8003d814(f32 arg0) {
+void World_UpdateTexAnims(f32 arg0) {
     extern MapState_u5 D_80127990;
     extern AnimTrack_u5 D_80127bc0[];
     extern u8 D_80127d00[];

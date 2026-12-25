@@ -258,7 +258,7 @@ extern void synthInitAllocationAids(void);
 extern void vidInit(void);
 extern FX_TAB* dataGetFX(u16 fid);
 extern s32 inpFXCopyCtrl();
-u32 synthFXStart(u16 fid, u8 vol, u8 pan, u8 studio);
+s32 synthFXStart(u16 fid, u8 vol, u8 pan);
 void synthFXCloneMidiSetup(u32 destVoicePtrWord,u32 srcVoicePtrWord);
 
 u32 do_voice_portamento(u8 key, u8 midi, u8 midiSet) {
@@ -1231,7 +1231,7 @@ u32 synthIsFadeOutActive(u8 vGroup) {
   return 0;
 }
 
-s32 func_80083fbc(u16 arg0, u8 arg1, u8 arg2) {
+s32 synthFXStart(u16 arg0, u8 arg1, u8 arg2) {
     s32 var_s0;
     u8 var_s1;
     u8 var_s2;

@@ -32,13 +32,13 @@ extern Vec3f D_8012a6c0;
 extern u8 D_80121709;
 
 extern void *Data_LoadResourceEx(void *, s32);
-extern void func_80062ef4(void);
-extern void func_8008d91c(s32, s32, s32);
+extern void audio_options_apply(void);
+extern void sndVolume(s32, s32, s32);
 extern s32 sndAddListener(s32 *, f32 *, f32 *, f32 *, f32 *, f32, f32, f32, s32, s32);
-extern void *func_800020c0(u32, s32);
+extern void *heap_alloc(u32, s32);
 extern u8 gsys_UnloadResource(s32, s32);
 extern u32 drive_entry_stored_size(s32, char *);
-extern u8 func_800055a0(s32, s32, s32, s32, u32, void *);
+extern u8 drive_ring_post_read(s32, s32, s32, s32, u32, void *);
 extern s32 sprintf(char *, const char *, ...);
 extern f32 vec3_length(Vec3f *);
 extern u32 sndUpdateListener(void *, Vec3f *, Vec3f *, Vec3f *, Vec3f *, s32);
@@ -46,9 +46,9 @@ extern s32 sndRemoveEmitter();
 extern s32 sndSilence();
 extern s32 sndIsIdle();
 
-void func_8005ae00(void) {
-    extern s32 func_800051dc(s32, s32, s32, void *, s32);
-    extern void func_80084290(void *, s32, s32, void *, void *);
+void sound_bank_init(void) {
+    extern s32 drive_ring_post_open(s32, s32, s32, void *, s32);
+    extern void sndPushGroup(void *, s32, s32, void *, void *);
     extern Song_8005ae00 D_8012a5a0[16];
     extern void *D_8012a6ec;
     extern void *D_8012a6f0;
@@ -62,11 +62,11 @@ void func_8005ae00(void) {
     D_8012a6f4 = Data_LoadResourceEx("sound/proj_SND", 0);
     D_8012a6f0 = Data_LoadResourceEx("sound/pool_SND", 0);
     D_8012a6ec = Data_LoadResourceEx("sound/sdir_SND", 0);
-    D_80092ed0 = func_800051dc(D_801294f0, 0, D_801288cc, "sound/samp_SND", 0);
-    func_80084290(D_8012a6f4, 0x24, D_80092ed0, D_8012a6ec, D_8012a6f0);
-    func_8008d91c(0, 0, 0xFE);
-    func_8008d91c(0, 0, 0xFD);
-    func_80062ef4();
+    D_80092ed0 = drive_ring_post_open(D_801294f0, 0, D_801288cc, "sound/samp_SND", 0);
+    sndPushGroup(D_8012a6f4, 0x24, D_80092ed0, D_8012a6ec, D_8012a6f0);
+    sndVolume(0, 0, 0xFE);
+    sndVolume(0, 0, 0xFD);
+    audio_options_apply();
 }
 
 void sound_listener_init(void) {
@@ -88,7 +88,7 @@ void sound_listener_init(void) {
 }
 
 s32 sound_load_song_data(s32 thread, s32 songId) {
-    extern s32 func_800051dc(s32, s32, s32, char *, s32);
+    extern s32 drive_ring_post_open(s32, s32, s32, char *, s32);
     extern Song_8005afcc D_8012a5a0[16];
 
     s32 i;
@@ -107,9 +107,9 @@ s32 sound_load_song_data(s32 thread, s32 songId) {
                     s32 res;
                     sprintf(path, "sound/%s_SNG", D_80092ed4[n].name);
                     size = drive_entry_stored_size(D_801288cc, path);
-                    D_8012a5a0[i].data = func_800020c0(size, 0);
-                    res = func_800051dc(thread, 0, D_801288cc, path, 0);
-                    func_800055a0(thread, 0, res, 0, size, D_8012a5a0[i].data);
+                    D_8012a5a0[i].data = heap_alloc(size, 0);
+                    res = drive_ring_post_open(thread, 0, D_801288cc, path, 0);
+                    drive_ring_post_read(thread, 0, res, 0, size, D_8012a5a0[i].data);
                     gsys_UnloadResource(thread, res);
                     D_8012a5a0[i].id = songId;
                     return 1;
@@ -120,7 +120,7 @@ s32 sound_load_song_data(s32 thread, s32 songId) {
     return 0;
 }
 
-void func_8005b12c(f32 dt) {
+void sound_listener_update(f32 dt) {
     extern ListenerCam *D_801298ec;
     extern Vec3f D_8012a6d0;
     extern Vec3f D_8012a6e0;
@@ -160,11 +160,11 @@ void func_8005b12c(f32 dt) {
     sndUpdateListener(&D_8012a620, &D_8012a6f8, &D_8012a6c0, &D_8012a6d0, &D_8012a6e0, 0x7F);
 }
 
-void func_8005b2e0(void) {
+void sound_listener_remove(void) {
     sndRemoveEmitter(&D_8012a620);
 }
 
-void func_8005b300(void) {
+void sound_bank_shutdown(void) {
     extern s32 heap_free();
     extern s32 D_8012a6ec;
     extern s32 D_8012a6f0;
@@ -181,13 +181,13 @@ void func_8005b300(void) {
     }
 }
 
-s32 func_8005b368(u16 arg0) {
-    extern s32 func_80084290();
+s32 Audio_PushGroup(u16 arg0) {
+    extern s32 sndPushGroup();
     extern s32 D_8012a6ec;
     extern s32 D_8012a6f0;
     extern s32 D_8012a6f4;
 
-    func_80084290(D_8012a6f4, arg0, D_80092ed0, D_8012a6ec, D_8012a6f0);
+    sndPushGroup(D_8012a6f4, arg0, D_80092ed0, D_8012a6ec, D_8012a6f0);
     return 1;
 }
 
@@ -213,7 +213,7 @@ void Audio_FreeSong(s32 arg0) {
     }
 }
 
-void *func_8005b468(s32 arg0) {
+void *sound_get_song_data(s32 arg0) {
     extern Song_8005b468 D_8012a5a0[16];
 
     s32 i;

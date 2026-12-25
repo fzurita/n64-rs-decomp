@@ -13,7 +13,7 @@ float vi_time_ratio_sample(void);
 u8 get_disk_complete_flag(void);
 u8 get_os_reset_type_low_byte(void);
 
-f32 func_80002dd0(void) {
+f32 vi_time_ratio_sample(void) {
     f32 var_f0;
 
     var_f0 = 16.666666f;
@@ -23,11 +23,11 @@ f32 func_80002dd0(void) {
     return var_f0;
 }
 
-u8 func_80002dfc(void) {
+u8 get_disk_complete_flag(void) {
     return D_80101b10;
 }
 
-u32 func_80002e0c(void) {
+u32 boot_elapsed_us_sample(void) {
     u32 prev = D_8002e5b0;
     u32 now = (u32)osGetTime();
     u32 dt = now - prev;
@@ -35,7 +35,7 @@ u32 func_80002e0c(void) {
     return (u32)((((u64)dt * 1000000000ULL) / D_800300a0) / 1000ULL);
 }
 
-u8 func_80002e88(void) {
+u8 get_os_reset_type_low_byte(void) {
     return *(u8 *)0x8000030F;
 }
 

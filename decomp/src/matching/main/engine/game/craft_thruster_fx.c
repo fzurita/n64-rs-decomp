@@ -141,21 +141,21 @@ extern void hal_VecNormalizeTo(Vec3f *, Vec3f *);
 extern s32 string_compare_strlen_bound(const char *, const char *);
 extern void c_memcpy(void *, void *, s32);
 extern s32 sprintf(char *, const char *, ...);
-extern MeshObj_u2 **func_80050d5c(ModelInst *, const char *);
-extern void func_80050e04(MeshObj_u2 *, u16, u16);
+extern MeshObj_u2 **hob_inst_find_tag_by_name(ModelInst *, const char *);
+extern void hob_mesh_replace_material(MeshObj_u2 *, u16, u16);
 extern s16 func_80003b60(void);
-extern void func_80035a54(u16, ObjArg *);
-extern void func_80036144(u16);
+extern void actor_list_add(u16, ObjArg *);
+extern void actor_destroy(u16);
 extern EntityObj *Obj_Get(u16);
 extern PhysObj *Obj_GetFrame(u16);
-extern s32 func_800051dc(s32, s32, s32, s32, s32);
+extern s32 drive_ring_post_open(s32, s32, s32, s32, s32);
 extern u8 gsys_UnloadResource(s32, s32);
 extern u32 drive_entry_stored_size(s32, s32);
-extern u8 func_800055a0(s32, s32, s32, s32, s32, void *);
+extern u8 drive_ring_post_read(s32, s32, s32, s32, s32, void *);
 extern u16 hal_MaterialCreateAuto(ObjDesc *, void *, s32);
-extern s32 func_8004cc88(void *, void *);
+extern s32 tex_hdr_relocate(void *, void *);
 
-void func_8004ada0(MeshObj *arg0, void *arg1, Vec3f *arg2) {
+void Glow_MapCanopy(MeshObj *arg0, void *arg1, Vec3f *arg2) {
     Vec3f tmp;
     s32 i;
     s32 count;
@@ -225,7 +225,7 @@ void func_8004ada0(MeshObj *arg0, void *arg1, Vec3f *arg2) {
     }
 }
 
-void func_8004b0f4(MeshObj *arg0, void *arg1, Vec3f *arg2) {
+void Glow_MapChrome(MeshObj *arg0, void *arg1, Vec3f *arg2) {
     Vec3f v10;
     Vec3f v20;
     Vec3f norm;
@@ -293,7 +293,7 @@ void func_8004b0f4(MeshObj *arg0, void *arg1, Vec3f *arg2) {
 }
 
 void craft_thruster_fx_create(ModelInst *arg0, CraftFx *arg1, u16 arg2) {
-    extern void *func_800020c0(s32, s32);
+    extern void *heap_alloc(s32, s32);
 
     char nameBuf[16];
     char *name = arg0->name;
@@ -344,18 +344,18 @@ void craft_thruster_fx_create(ModelInst *arg0, CraftFx *arg1, u16 arg2) {
     }
 
     arg1->inst = arg0;
-    arg1->f8 = func_80050d5c(arg0, "wnd_a");
+    arg1->f8 = hob_inst_find_tag_by_name(arg0, "wnd_a");
     if (arg1->f8 != NULL) {
         (*arg1->f8)->flags &= ~8;
-        func_80050e04(*arg1->f8, 0xFFFF, D_80128840);
+        hob_mesh_replace_material(*arg1->f8, 0xFFFF, D_80128840);
     }
 
     arg1->fC = NULL;
     arg1->f10 = NULL;
     for (i = 0; i < 2; i++) {
-        arg1->engVerts[i] = func_800020c0(0x80, 0);
+        arg1->engVerts[i] = heap_alloc(0x80, 0);
         sprintf(nameBuf, "eng_%c", i + 'a');
-        arg1->engMesh[i] = func_80050d5c(arg0, nameBuf);
+        arg1->engMesh[i] = hob_inst_find_tag_by_name(arg0, nameBuf);
         if (arg1->engMesh[i] != NULL) {
             (*arg1->engMesh[i])->flags &= ~8;
             c_memcpy(arg1->engVerts[i], (*arg1->engMesh[i])->verts, 0x80);
@@ -393,11 +393,11 @@ void craft_thruster_fx_create(ModelInst *arg0, CraftFx *arg1, u16 arg2) {
         arg1->f30 = 4.5f;
         break;
     case 8:
-        arg1->fC = func_80050d5c(arg0, "crm_a");
+        arg1->fC = hob_inst_find_tag_by_name(arg0, "crm_a");
         if (arg1->fC != NULL) {
             (*arg1->fC)->flags &= ~8;
         }
-        arg1->f10 = func_80050d5c(arg0, "crm_b");
+        arg1->f10 = hob_inst_find_tag_by_name(arg0, "crm_b");
         if (arg1->f10 != NULL) {
             (*arg1->f10)->flags &= ~8;
         }
@@ -412,7 +412,7 @@ void craft_thruster_fx_create(ModelInst *arg0, CraftFx *arg1, u16 arg2) {
     }
 }
 
-void func_8004b780(WaterObj *arg0, Vec3f *arg1, f32 arg2) {
+void Glow_Draw(WaterObj *arg0, Vec3f *arg1, f32 arg2) {
     Vec3f pt;
     f32 t;
     u16 amp;
@@ -424,7 +424,7 @@ void func_8004b780(WaterObj *arg0, Vec3f *arg1, f32 arg2) {
     amp = (u16)(t * 1024.0f + 1.0f);
 
     if (arg0->f8 != NULL) {
-        func_8004ada0(*arg0->f8, arg0->f4->m, arg1);
+        Glow_MapCanopy(*arg0->f8, arg0->f4->m, arg1);
     }
 
     if (arg0->fC != NULL) {
@@ -438,9 +438,9 @@ void func_8004b780(WaterObj *arg0, Vec3f *arg1, f32 arg2) {
         } else {
             pt = *arg1;
         }
-        func_8004b0f4(*arg0->fC, arg0->f4->m, &pt);
+        Glow_MapChrome(*arg0->fC, arg0->f4->m, &pt);
         if (arg0->f10 != NULL) {
-            func_8004b0f4(*arg0->f10, arg0->f4->m, &pt);
+            Glow_MapChrome(*arg0->f10, arg0->f4->m, &pt);
         }
     }
 
@@ -477,7 +477,7 @@ void func_8004b780(WaterObj *arg0, Vec3f *arg1, f32 arg2) {
     }
 }
 
-s32 func_8004ba80(ObjArg *arg0, u16 arg1, u16 *arg2) {
+s32 Glow_Handler(ObjArg *arg0, u16 arg1, u16 *arg2) {
     extern void heap_free(void *);
 
     CompData *data = arg0->data;
@@ -488,12 +488,12 @@ s32 func_8004ba80(ObjArg *arg0, u16 arg1, u16 *arg2) {
             data->id = *arg2;
             ent = (EntityObj *)Obj_Get(data->id)->unkC;
             if (ent == NULL) {
-                func_80036144(arg0->selfId);
+                actor_destroy(arg0->selfId);
                 return 1;
             }
             craft_thruster_fx_create(ent, data, data->id);
             ent->unk4 = &D_80092ca0;
-            func_80035a54(D_8012a164[0], arg0);
+            actor_list_add(D_8012a164[0], arg0);
             break;
         case 2: {
             s32 i;
@@ -511,15 +511,15 @@ s32 func_8004ba80(ObjArg *arg0, u16 arg1, u16 *arg2) {
                 pos.x = D_801298ec->pos.x;
                 pos.y = D_801298ec->pos.y;
                 pos.z = D_801298ec->pos.z;
-                func_8004b780(data, &pos, speed);
+                Glow_Draw(data, &pos, speed);
             }
             break;
     }
     return 1;
 }
 
-u16 func_8004bbf8(s32 arg0) {
-    extern void *func_800020c0(s32, s32);
+u16 Glow_LoadTexture(s32 arg0) {
+    extern void *heap_alloc(s32, s32);
     extern void heap_free(void *);
 
     ObjDesc sp;
@@ -529,12 +529,12 @@ u16 func_8004bbf8(s32 arg0) {
     void *p;
 
     sz = drive_entry_stored_size(D_801288cc, arg0);
-    buf = func_800020c0(sz, 0);
-    handle = func_800051dc(D_801294f0, 0, D_801288cc, arg0, 0);
-    func_800055a0(D_801294f0, 0, handle, 0, sz, buf);
+    buf = heap_alloc(sz, 0);
+    handle = drive_ring_post_open(D_801294f0, 0, D_801288cc, arg0, 0);
+    drive_ring_post_read(D_801294f0, 0, handle, 0, sz, buf);
     gsys_UnloadResource(D_801294f0, handle);
     p = (u8 *)buf + 4;
-    func_8004cc88(p, p);
+    tex_hdr_relocate(p, p);
     sp.unk0 = 1;
     sp.unkC = 0;
     sp.unk10 = 1;
@@ -546,19 +546,19 @@ u16 func_8004bbf8(s32 arg0) {
     return D_80128840;
 }
 
-s32 func_8004bd04(s32 arg0) {
-    extern s32 func_800020c0();
+s32 Glow_Create(s32 arg0) {
+    extern s32 heap_alloc();
 
     s32 temp_v0;
 
-    temp_v0 = func_800020c0(0x34, 0);
+    temp_v0 = heap_alloc(0x34, 0);
     if (temp_v0 != 0) {
         craft_thruster_fx_create(arg0, temp_v0, 0xFFFF);
     }
     return temp_v0;
 }
 
-void func_8004bd54(Entry8 *arg0, Entry8 *arg1, u16 arg2) {
+void Glow_Flicker(Entry8 *arg0, Entry8 *arg1, u16 arg2) {
     s32 mod = arg2;
     Entry8 *src = arg1;
     Entry8 *dst = arg0;
@@ -572,7 +572,7 @@ void func_8004bd54(Entry8 *arg0, Entry8 *arg1, u16 arg2) {
     } while ((src->unk4 - arg1->unk4) < 0x10);
 }
 
-void func_8004be04(void *arg0) {
+void Glow_Free(void *arg0) {
     extern s32 heap_free();
 
     s32 temp_a0;

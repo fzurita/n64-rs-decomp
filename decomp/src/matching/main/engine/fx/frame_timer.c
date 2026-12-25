@@ -28,7 +28,7 @@ extern void rot_matrix_angle_fill_b(HalMatrix *, f32);
 extern f32 hal_VecNormalize(Vec3f *);
 extern void func_80013c14(Mat43 *, Mat43 *, Mat43 *);
 
-void func_8005a480(void *spline, Vec3f *offset, Vec3f *outPos, Vec3f *angles, f32 smooth, f32 unused, f32 t) {
+void Camera_SplineLookAtEx(void *spline, Vec3f *offset, Vec3f *outPos, Vec3f *angles, f32 smooth, f32 unused, f32 t) {
     extern f64 fabs(f64);
     extern void func_800139e8(void *, f32, Vec3f *);
     extern void func_80013e38(HalMatrix *, Vec3f *, Vec3f *);
@@ -149,7 +149,7 @@ u32 Frustum_TestBox(FrustumView *view, Mat43 *mtx, Vec3 *minPt, Vec3 *maxPt, u8 
     return 0;
 }
 
-void func_8005ac90(s32 arg0, void *arg1, void *arg2) {
+void Spline_EvalOffset(s32 arg0, void *arg1, void *arg2) {
     extern void func_800139e8(s32, s32, void *);
 
     func_800139e8(arg0, 0, arg2);
@@ -159,7 +159,7 @@ void func_8005ac90(s32 arg0, void *arg1, void *arg2) {
 }
 
 void Camera_SplineLookAt(s32 arg0, s32 arg1, s32 arg2, void *arg3, f32 arg4) {
-    func_8005a480(arg0, arg1, arg2, arg3, 1.0f, 1.0f, arg4);
+    Camera_SplineLookAtEx(arg0, arg1, arg2, arg3, 1.0f, 1.0f, arg4);
     *(s32 *)((u8 *)arg3 + 8) = 0;
 }
 
@@ -176,7 +176,7 @@ f32 math_ease_in_out_quad(f32 arg0) {
     return 2.0f * arg0 * arg0;
 }
 
-void func_8005ada4(void *arg0, void *arg1, void *arg2, f32 arg3) {
+void Vec3_Lerp(void *arg0, void *arg1, void *arg2, f32 arg3) {
     f32 temp_f4;
 
     temp_f4 = 1.0f - arg3;

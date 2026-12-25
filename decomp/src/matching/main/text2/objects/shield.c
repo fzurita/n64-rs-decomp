@@ -251,14 +251,14 @@ extern u8 D_80129470[];
 extern u16 D_8012a130[];
 
 extern void sincos_rotate_buffer_apply(Mat43 *, f32);
-extern void func_80017f78(Mat43 *, f32);
+extern void rot_matrix_angle_neg_call(Mat43 *, f32);
 extern void rot_matrix_angle_fill(Mat43 *, f32);
 extern f32 __sinf(f32);
 extern void heap_free(void *);
 extern s16 func_80003b60(void);
-extern void func_80036144(u16);
+extern void actor_destroy(u16);
 extern void Map_AllocNode(void *, Vec3 *);
-extern s32 func_8003f0d0(Vec3 *);
+extern s32 level_obj_in_despawn_range(Vec3 *);
 extern f64 fabs(f64);
 extern void func_80013c14(Mtx *, Mtx *, Mtx *);
 extern void func_80013e38(Mtx *, Vec3f *, Vec3f *);
@@ -267,8 +267,8 @@ extern void pose_to_mtx34_vec_scale(Mtx *, Frame *, Vec3f *);
 extern void matrix_scatter_copy_orthonormalize(Frame *, Mtx *);
 extern void * asset_load_file();
 
-void func_8006f3c0(void *arg0, void *arg1) {
-    extern void * func_800020c0();
+void Shield_FxInit(void *arg0, void *arg1) {
+    extern void * heap_alloc();
 
     void **var_t0;
     u32 var_t1;
@@ -283,7 +283,7 @@ void func_8006f3c0(void *arg0, void *arg1) {
     temp_s0 = (*(s32 **)((s8 *)((*(s32 **)((s8 *)(arg1) + (0x1C)))) + (8)));
     (*(s32 **)((s8 *)(arg0) + (4))) = temp_s0;
     temp_s1 = (*(s32 **)((s8 *)((*(s32 **)((s8 *)((*(s32 **)((s8 *)(arg1) + (0x1C)))) + (8)))) + (0x20)));
-    var_t0 = func_800020c0(((*(u32 *)((s8 *)(temp_s0) + (0x14))) + ((*(s32 *)((s8 *)(temp_s1) + (0xC))) * 4)) * 4, 0);
+    var_t0 = heap_alloc(((*(u32 *)((s8 *)(temp_s0) + (0x14))) + ((*(s32 *)((s8 *)(temp_s1) + (0xC))) * 4)) * 4, 0);
     (*(s32 ***)(arg0)) = var_t0;
     var_t1 = 0;
     if ((*(u32 *)((s8 *)(temp_s0) + (0x14))) != 0) {
@@ -322,7 +322,7 @@ void func_8006f3c0(void *arg0, void *arg1) {
     (*(s32 *)((s8 *)(temp_s0) + (0xC))) = (s32) ((*(s32 *)((s8 *)(temp_s0) + (0xC))) | 0x09010008);
 }
 
-void func_8006f518(LightCtx *ctx) {
+void Shield_FxDraw(LightCtx *ctx) {
     MeshObj *mesh = ctx->mesh;
     u32 **lists = ctx->colorLists;
     s32 count = mesh->numVerts;
@@ -391,7 +391,7 @@ void func_8006f518(LightCtx *ctx) {
     ctx->mesh->flags &= ~0x180;
 }
 
-void func_8006f880(LightSet *arg0, f32 arg1) {
+void Shield_FxUpdate(LightSet *arg0, f32 arg1) {
     extern void func_80013ef4(Mat43 *, Vec4 *, Vec4 *);
 
     Mat43 m;
@@ -408,7 +408,7 @@ void func_8006f880(LightSet *arg0, f32 arg1) {
 
                 sincos_rotate_buffer_apply(&m, l->rx * arg1);
                 if (l->ry != 0.0f) {
-                    func_80017f78(&m, l->ry * arg1);
+                    rot_matrix_angle_neg_call(&m, l->ry * arg1);
                 }
                 if (l->rz != 0.0f) {
                     rot_matrix_angle_fill(&m, l->rz * arg1);
@@ -469,14 +469,14 @@ static __inline__ void Shield_FxStartRipple(ShieldRipple *rip, u8 *colors, s32 c
 }
 
 s32 Shield_Handler(GameObj *obj, u16 msg, void *data) {
-    extern void *func_800020c0(s32, s32);
+    extern void *heap_alloc(s32, s32);
     extern void func_80013ef4(Mat34 *, void *, Vec3 *);
     extern void hal_MtxInverse(Mat34 *, Mat34 *);
     extern f32 hal_VecNormalize(Vec3 *);
-    extern void func_80035a54(u16, GameObj *);
+    extern void actor_list_add(u16, GameObj *);
     extern ModelInst *hob_inst_create(char *);
     extern void hob_inst_destroy(ModelInst *);
-    extern s32 func_80050c70(void *, ModelInst *, ObjFrame *, f32);
+    extern s32 Model_IsVisible(void *, ModelInst *, ObjFrame *, f32);
     extern void pose_to_mtx34_scaled(Mat34 *, ObjFrame *, f32);
     extern void ion_flash_spawn(void *, f32, f32, void *);
     extern void sndAddEmitter(s32, Vec3 *, Vec3 *, f32, f32, s32, s32, s32, s32);
@@ -490,7 +490,7 @@ s32 Shield_Handler(GameObj *obj, u16 msg, void *data) {
     switch (msg) {
     case 1: {
         a = (ShieldActor *)data;
-        shield = (ShieldVars *)func_800020c0(sizeof(ShieldVars), 0);
+        shield = (ShieldVars *)heap_alloc(sizeof(ShieldVars), 0);
         obj->data = shield;
         obj->frame = &shield->body.frame;
         shield->actor = a;
@@ -508,7 +508,7 @@ s32 Shield_Handler(GameObj *obj, u16 msg, void *data) {
         shield->state = 0;
         shield->inst = hob_inst_create("shield");
         obj->inst = shield->inst;
-        func_8006f3c0(&shield->fx, shield->inst);
+        Shield_FxInit(&shield->fx, shield->inst);
         shield->inst->def->shapes = NULL;
         shield->inst->def->radiusSq = 1.0f;
         shield->inst->def->center.x = shield->inst->def->center.y = shield->inst->def->center.z = 0.0f;
@@ -527,8 +527,8 @@ s32 Shield_Handler(GameObj *obj, u16 msg, void *data) {
         shield->scale.x = (1.0f / shield->inst->def->radius) * a->scale.x;
         shield->radius = shield->inst->def->sphereScale * shield->actor->scale.x;
         pose_to_mtx34_scaled(&shield->inst->local, &shield->body.frame, shield->scale.x);
-        func_80035a54(D_8012a130[6], obj);
-        func_80035a54(D_8012a130[14], obj);
+        actor_list_add(D_8012a130[6], obj);
+        actor_list_add(D_8012a130[14], obj);
         break;
     }
     case 2:
@@ -544,12 +544,12 @@ s32 Shield_Handler(GameObj *obj, u16 msg, void *data) {
         u8 state = shield->state;
         if (state == 0) {
             if (shield->actor->removeWhenFar != 0) {
-                if (func_8003f0d0(&shield->body.frame.pos) != 0) {
+                if (level_obj_in_despawn_range(&shield->body.frame.pos) != 0) {
                     shield->farTicks = 0;
                 } else {
                     shield->farTicks++;
                     if ((s16)shield->farTicks > 0x14) {
-                        func_80036144(obj->id);
+                        actor_destroy(obj->id);
                         return 1;
                     }
                 }
@@ -611,18 +611,18 @@ s32 Shield_Handler(GameObj *obj, u16 msg, void *data) {
             for (i = 0; i < 4 && shield->fx.ripples[i].flags == 0; i++) {
             }
             if (i >= 4) {
-                func_80036144(obj->id);
+                actor_destroy(obj->id);
                 return 1;
             }
         }
-        func_8006f880(&shield->fx, dt);
+        Shield_FxUpdate(&shield->fx, dt);
         break;
     }
     case 4: {
         DrawMsg *draw = (DrawMsg *)data;
-        if (func_80050c70(draw->view, shield->inst, &shield->body.frame, shield->radius) != 0) {
+        if (Model_IsVisible(draw->view, shield->inst, &shield->body.frame, shield->radius) != 0) {
             void *root;
-            func_8006f518(&shield->fx);
+            Shield_FxDraw(&shield->fx);
             do {
                 shield->inst->drawNext = (root = *draw->view);
             } while (0);
@@ -675,7 +675,7 @@ s32 Shield_Handler(GameObj *obj, u16 msg, void *data) {
             }
         }
         if (hit->sourceId != 0xFFFF) {
-            func_80036144(hit->sourceId);
+            actor_destroy(hit->sourceId);
         }
         break;
     }
@@ -720,15 +720,15 @@ static inline void start_ripple(ShieldRipple_u4 *rip, u8 *colors, s32 count) {
     rip->fade = 128.0f;
 }
 
-s32 func_8007076c(GameObj_u4 *obj, u16 msg, void *data) {
-    extern void *func_800020c0(s32, s32);
+s32 Shield_FxHandler(GameObj_u4 *obj, u16 msg, void *data) {
+    extern void *heap_alloc(s32, s32);
     extern void func_80013ef4(Mtx *, Vec3f *, Vec3f *);
     extern void hal_MtxInverse(Mtx *, Mtx *);
     extern f32 hal_VecNormalize(Vec3f *);
-    extern void func_80035a54(u16, GameObj_u4 *);
+    extern void actor_list_add(u16, GameObj_u4 *);
     extern ModelInst_u4 *hob_inst_create(char *);
     extern void hob_inst_destroy(ModelInst_u4 *);
-    extern s32 func_80050c70(HalView *, ModelInst_u4 *, Frame *, f32);
+    extern s32 Model_IsVisible(HalView *, ModelInst_u4 *, Frame *, f32);
     extern void pose_to_mtx34_scaled(Mtx *, Frame *, f32);
     extern void ion_flash_spawn(WorldHit *, f32, f32, void *);
     extern void sndAddEmitter(void *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
@@ -746,14 +746,14 @@ s32 func_8007076c(GameObj_u4 *obj, u16 msg, void *data) {
         f32 inv;
         f32 big;
 
-        shield = (ShieldVars_u4 *)func_800020c0(0x180, 0);
+        shield = (ShieldVars_u4 *)heap_alloc(0x180, 0);
         obj->data = shield;
         obj->frame = &shield->body.frame;
         shield->body = d->body;
         shield->state = 0;
         shield->inst = hob_inst_create(d->model);
         obj->inst = shield->inst;
-        func_8006f3c0(&shield->fx, shield->inst);
+        Shield_FxInit(&shield->fx, shield->inst);
         shield->inst->def->shapes = NULL;
         inv = 1.0f / shield->inst->def->radius;
         shield->scale.x = inv * d->scale.x;
@@ -771,8 +771,8 @@ s32 func_8007076c(GameObj_u4 *obj, u16 msg, void *data) {
             if ((((u32)shield) << 1) & 1U) { f32 a = shield->scale.x; f32 b = shield->scale.y; sz = a + a; shield->scale.x = sz + b; }
             shield->radius = shield->inst->def->sphereScale * big;
         }
-        func_80035a54(D_8012a130[6], obj);
-        func_80035a54(D_8012a130[14], obj);
+        actor_list_add(D_8012a130[6], obj);
+        actor_list_add(D_8012a130[14], obj);
         shield->parent = d->parent;
         parent = Obj_GetFrame(d->parent);
         pose_to_mtx34_scaled(&pm, &parent->frame, 1.0f);
@@ -800,7 +800,7 @@ s32 func_8007076c(GameObj_u4 *obj, u16 msg, void *data) {
         func_80013c14(&pm, &shield->attach, &world);
         matrix_scatter_copy_orthonormalize(&shield->body.frame, &world);
         shield->body.vel = parent->vel;
-        func_8006f880(&shield->fx, dt);
+        Shield_FxUpdate(&shield->fx, dt);
         break;
     }
     case 4: {
@@ -813,9 +813,9 @@ s32 func_8007076c(GameObj_u4 *obj, u16 msg, void *data) {
             }
         }
         if (i < 4) {
-            if (func_80050c70(args->view, shield->inst, &shield->body.frame, shield->radius) != 0) {
+            if (Model_IsVisible(args->view, shield->inst, &shield->body.frame, shield->radius) != 0) {
                 pose_to_mtx34_vec_scale(&shield->inst->local, &shield->body.frame, &shield->scale);
-                func_8006f518(&shield->fx);
+                Shield_FxDraw(&shield->fx);
                 {
                     ModelInst_u4 *inst = shield->inst;
                     if ((((u32)shield) << 1) & 1U) { shield->state = 1; }
@@ -872,7 +872,7 @@ s32 func_8007076c(GameObj_u4 *obj, u16 msg, void *data) {
             }
         }
         if (hit->sourceId != 0xFFFF) {
-            func_80036144(hit->sourceId);
+            actor_destroy(hit->sourceId);
         }
         break;
     }

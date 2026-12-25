@@ -24,11 +24,11 @@ extern u8 D_80121726;
 extern Unk80121710 D_80121710;
 
 extern void pad_records_pump(void);
-s32 func_8006ea70(u8 arg0);
-f32 func_8006ebb8(u32 arg0);
-f32 func_8006ebf8(u32 arg0);
+s32 pad_read_buttons(u8 arg0);
+f32 pad_stick_x_normalized(u32 arg0);
+f32 pad_stick_y_normalized(u32 arg0);
 
-void func_8006e830(void) {
+void pad_button_states_update(void) {
     extern s32 D_8012b4f0[];
     extern s32 D_8012b500[];
 
@@ -41,14 +41,14 @@ void func_8006e830(void) {
         if (((i << 1) & 1U)) {
             D_8012b4f0[i] = 0;
         }
-        v = func_8006ea70(i);
+        v = pad_read_buttons(i);
         D_8012b500[i] = v;
         D_8012b500[i] = v & ~D_8012b4f0[i];
         D_8012b4f0[i] = v;
     }
 }
 
-u32 func_8006e8a4(u8 arg0) {
+u32 pad_buttons_and_sticks_read(u8 arg0) {
     extern PadState D_80121758[];
 
     u32 res = 0;
@@ -56,18 +56,18 @@ u32 func_8006e8a4(u8 arg0) {
     if (D_80121758[arg0].connected == 1) {
         res = D_80121758[arg0].buttons;
     }
-    v = D_80121726 ? 0.0f : func_8006ebb8(arg0);
+    v = D_80121726 ? 0.0f : pad_stick_x_normalized(arg0);
     if (v < -0.53f) res |= 0x800000;
-    v = D_80121726 ? 0.0f : func_8006ebb8(arg0);
+    v = D_80121726 ? 0.0f : pad_stick_x_normalized(arg0);
     if (v > 0.53f) res |= 0x400000;
-    v = D_80121726 ? 0.0f : func_8006ebf8(arg0);
+    v = D_80121726 ? 0.0f : pad_stick_y_normalized(arg0);
     if (v < -0.53f) res |= 0x100000;
-    v = D_80121726 ? 0.0f : func_8006ebf8(arg0);
+    v = D_80121726 ? 0.0f : pad_stick_y_normalized(arg0);
     if (v > 0.53f) res |= 0x200000;
     return res;
 }
 
-void func_8006ea00(void) {
+void pad_button_states_reset(void) {
     extern s32 D_8012b4f0;
     extern s32 D_8012b500;
 
@@ -83,18 +83,18 @@ void func_8006ea00(void) {
     } while ((u32) (var_a0 & 0xFF) < 4U);
 }
 
-s32 func_8006ea44(u32 arg0) {
+s32 pad_is_connected(u32 arg0) {
     extern Pad_8006ea44 D_80121758[];
 
     return D_80121758[arg0 & 0xFF].f_0x4 == 1;
 }
 
-s32 func_8006ea70(u8 arg0) {
+s32 pad_read_buttons(u8 arg0) {
     s32 res;
     if (D_80121726 != 0) {
         res = 0;
     } else {
-        res = func_8006e8a4(arg0);
+        res = pad_buttons_and_sticks_read(arg0);
     }
     return res;
 }
@@ -105,47 +105,47 @@ s32 Input_GetMenuKeys(u32 arg0) {
     return D_8012b500[arg0 & 0xFF];
 }
 
-void func_8006eac0(u8 arg0) {
+void pad_wait_all_released(u8 arg0) {
     while (1) {
-        u16 r = D_80121710.f_0x16 ? 0 : (u16)func_8006e8a4(arg0);
+        u16 r = D_80121710.f_0x16 ? 0 : (u16)pad_buttons_and_sticks_read(arg0);
         if (!r) break;
         pad_records_pump();
     }
 }
 
-void func_8006eb28(u32 arg0, s32 arg1) {
+void pad_button_states_clear(u32 arg0, s32 arg1) {
     extern s32 D_8012b500[];
 
     D_8012b500[arg0 & 0xFF] &= ~arg1;
 }
 
-f32 func_8006eb50(u8 arg0) {
+f32 pad_stick_x_read(u8 arg0) {
     f32 res;
     if (D_80121726 != 0) {
         res = 0.0f;
     } else {
-        res = func_8006ebb8(arg0);
+        res = pad_stick_x_normalized(arg0);
     }
     return res;
 }
 
-f32 func_8006eb84(u8 arg0) {
+f32 pad_stick_y_read(u8 arg0) {
     f32 res;
     if (D_80121726 != 0) {
         res = 0.0f;
     } else {
-        res = func_8006ebf8(arg0);
+        res = pad_stick_y_normalized(arg0);
     }
     return res;
 }
 
-f32 func_8006ebb8(u32 arg0) {
+f32 pad_stick_x_normalized(u32 arg0) {
     extern Pad_8006ebb8 D_80121758[];
 
     return (f32) ((f64) (f32) (s32) D_80121758[arg0 & 0xFF].f_0x2 * 0.0078125);
 }
 
-f32 func_8006ebf8(u32 arg0) {
+f32 pad_stick_y_normalized(u32 arg0) {
     extern Pad_8006ebf8 D_80121758[];
 
     return (f32) ((f64) (f32) (s32) D_80121758[arg0 & 0xFF].f_0x3 * 0.0078125);

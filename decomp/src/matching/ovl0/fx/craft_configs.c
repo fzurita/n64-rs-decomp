@@ -79,18 +79,18 @@ extern PadState D_80121758[];
 extern InputMap ovl0_D_800fda08[];
 extern CtrlAxes ovl0_D_800fd9c8[];
 
-extern s32 func_80050c98(void *, const char *, void *);
-extern void ovl0_func_8009f4ec(void);
+extern s32 hob_inst_find_node_by_name(void *, const char *, void *);
+extern void TowCable_Reset(void);
 extern void Craft_InitSpeed(void *);
 extern void hal_MtxIdentity(Mat3x4 *);
 extern void vec3_add_inplace(Mat3x4 *, f32, f32, f32);
-extern void func_80017e80(Mat3x4 *, f32, f32, f32);
-extern void func_80017edc(Mat3x4 *, f32);
+extern void matrix_scale_mul(Mat3x4 *, f32, f32, f32);
+extern void sincos_rotate_buffer_scaled(Mat3x4 *, f32);
 extern void quat_to_matrix_convert_b(Mat3x4 *, f32 *);
 extern f32 three_component_dot_product(Vec3f *, Vec3f *);
 extern f32 __cosf(f32);
-extern void func_80047084(s32, f32, f32, CraftOrient *, f32, f32);
-extern f32 ovl0_func_800a31e0(CraftVars *, f32);
+extern void Camera_UpdateCraft(s32, f32, f32, CraftOrient *, f32, f32);
+extern f32 Craft_Fly(CraftVars *, f32);
 
 void craft_cfg_init_gian(void *arg0, s32 arg1, s16 arg2) {
     extern Craft2A0 D_8012898c[];
@@ -148,12 +148,12 @@ void craft_cfg_init_gian(void *arg0, s32 arg1, s16 arg2) {
     D_80121710.fC[arg1] &= ~0x01000000;
     *(s32 *)((s8 *)arg0 + 4) = 0;
     *(s32 *)((s8 *)arg0 + 8) = 0;
-    *(s32 *)((s8 *)arg0 + 0xC) = func_80050c98(*(void **)temp_s0, ovl0_D_800961b0, (u8 *)arg0 + 0x1C);
-    *(s32 *)((s8 *)arg0 + 0x10) = func_80050c98(*(void **)temp_s0, ovl0_D_800961bc, (u8 *)arg0 + 0x20);
-    *(s32 *)((s8 *)arg0 + 0x14) = func_80050c98(*(void **)temp_s0, ovl0_D_800961c8, (u8 *)arg0 + 0x24);
-    *(s32 *)((s8 *)arg0 + 0x18) = func_80050c98(*(void **)temp_s0, ovl0_D_800961d4, (u8 *)arg0 + 0x28);
+    *(s32 *)((s8 *)arg0 + 0xC) = hob_inst_find_node_by_name(*(void **)temp_s0, ovl0_D_800961b0, (u8 *)arg0 + 0x1C);
+    *(s32 *)((s8 *)arg0 + 0x10) = hob_inst_find_node_by_name(*(void **)temp_s0, ovl0_D_800961bc, (u8 *)arg0 + 0x20);
+    *(s32 *)((s8 *)arg0 + 0x14) = hob_inst_find_node_by_name(*(void **)temp_s0, ovl0_D_800961c8, (u8 *)arg0 + 0x24);
+    *(s32 *)((s8 *)arg0 + 0x18) = hob_inst_find_node_by_name(*(void **)temp_s0, ovl0_D_800961d4, (u8 *)arg0 + 0x28);
     *(s32 *)(temp_s0 + 0x194) = 4;
-    ovl0_func_8009f4ec();
+    TowCable_Reset();
     *(u8 *)((s8 *)arg0 + 0x2F) = 0xFF;
     *(s8 *)((s8 *)arg0 + 0x2C) = 0;
     *(u8 *)((s8 *)arg0 + 0x2D) = 0;
@@ -169,9 +169,9 @@ static __inline__ void Speeder_Flap(PartInst *inst, PartDef *pd, f32 ang) {
         vec3_add_inplace(pm, -pd->pivot.x, -pd->pivot.y, -pd->pivot.z);
     }
     if (pd->flags & 2) {
-        func_80017e80(pm, pd->scale.x, pd->scale.y, pd->scale.z);
+        matrix_scale_mul(pm, pd->scale.x, pd->scale.y, pd->scale.z);
     }
-    func_80017edc(pm, ang);
+    sincos_rotate_buffer_scaled(pm, ang);
     if (pd->flags & 4) {
         quat_to_matrix_convert_b(pm, pd->rot);
     }
@@ -195,13 +195,13 @@ static __inline__ void call_47084(SpeederVars *v, f32 d, f32 dt) {
 
     s32 p = v->slow;
     f32 s = p ? 0.75f : 1.0f;
-    func_80047084(v->player, d, d, &((CraftOrient *)((u8 *)D_8012898c + 0x250))[p = v->player], s, dt);
+    Camera_UpdateCraft(v->player, d, d, &((CraftOrient *)((u8 *)D_8012898c + 0x250))[p = v->player], s, dt);
 }
 
 #define MIN_SPD ((vars->slow == 0) ? 1.875f : 0.9375f)
 #define CRU_SPD ((vars->slow == 0) ? 2.625f : 1.3125f)
 #define MAX_SPD ((vars->slow == 0) ? 3.5625f : 1.78125f)
-void ovl0_func_8009c0b4(SpeederVars *vars, f32 dt) {
+void Speeder_Control(SpeederVars *vars, f32 dt) {
     extern CraftVars D_8012898c[];
 
     CraftVars *cv = &D_8012898c[vars->player];
@@ -315,7 +315,7 @@ void ovl0_func_8009c0b4(SpeederVars *vars, f32 dt) {
     }
 
     {
-        f32 r = ovl0_func_800a31e0(cv, dt);
+        f32 r = Craft_Fly(cv, dt);
         f32 max_s = MAX_SPD;
         f32 min_s = MIN_SPD;
         f32 cur_s = cv->speed;

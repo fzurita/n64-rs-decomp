@@ -42,17 +42,16 @@ extern u8 g_profiler_rdp_enabled;
 extern F5_PTR_CELL(Gfx) dl_capacity_watermark;
 extern u32 g_vi_ticks_per_frame;
 
-extern Gfx_u0 *func_80008338(void);
+extern Gfx_u0 *dl_chunk_new(void);
 extern u64 osGetTime(void);
-extern Gfx *dl_chunk_new(F5_PTR_CELL(Gfx) *end_out);
 extern s32 sprintf(char *dst, const char *fmt, ...);
 extern void dbg_font_draw_str(char *str);
 extern f32 vi_time_ratio_sample(void);
-u32 prof_end(u8 id);
+u32 prof_end(void);
 extern __inline__ void prof_set_color_inline(u8 id, u8 r, u8 g, u8 b);
 extern __inline__ void prof_set_rate_inline(u8 id, f32 rate);
 void prof_init(void);
-void prof_start(u8 id);
+void prof_start(void);
 void prof_pause(u8 id);
 void prof_resume(u8 id);
 f32 prof_get_percent(u8 id);
@@ -64,7 +63,7 @@ void prof_set_color(u8 id, u8 r, u8 g, u8 b);
 void prof_set_rate(u8 id, f32 rate);
 void prof_set_enabled(u8 enabled);
 
-#define CHECK_DL(p) if ((p) >= D_80107fc4) { (p)->w0 = 0xB5000000; (p)->w1 = 0; (p) = func_80008338(); }
+#define CHECK_DL(p) if ((p) >= D_80107fc4) { (p)->w0 = 0xB5000000; (p)->w1 = 0; (p) = dl_chunk_new(); }
 #define EMIT_GFX(p, hi, lo) { Gfx_u0 *_g = (p)++; _g->w0 = (hi); _g->w1 = (lo); }
 #define GPACK_RGBA5551(r, g, b, a) ((((r) << 8) & 0xF800) | (((g) << 3) & 0x7C0) | (((b) >> 2) & 0x3E) | ((a) & 1))
 Gfx_u0 *prof_draw(Gfx_u0 *dl, u32 cycles, s16 y, u8 r, u8 g, u8 b) {
@@ -103,7 +102,7 @@ Gfx_u0 *prof_draw(Gfx_u0 *dl, u32 cycles, s16 y, u8 r, u8 g, u8 b) {
     return dl;
 }
 
-void func_8001e2fc(void) {
+void prof_start(void) {
     D_8011ab10 = (u32)osGetTime();
 }
 
@@ -142,10 +141,10 @@ u32 prof_get_time(void) {
     return (u32)osGetTime();
 }
 
-u32 func_8001e340(void) {
+u32 prof_end(void) {
     return (u32)osGetTime() - D_8011ab10;
 }
 
-void func_8001e368(u8 arg0) {
+void prof_set_enabled(u8 arg0) {
     D_8002fc70 = arg0;
 }

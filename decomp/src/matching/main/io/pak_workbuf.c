@@ -93,14 +93,14 @@ extern void osContGetQuery(OSContStatus *);
 extern s32 osPfsInitPak(void *, OSPfs *, s32);
 extern s32 osPfsRepairId(OSPfs *);
 extern s32 osRecvMesg(void *, void *, s32);
-extern void func_80007ff0(void *, s32, s32);
+extern void mem_fill_byte_fast(void *, s32, s32);
 extern u32 adler32(u32, void *, u32);
 extern s32 osPfsReadWriteFile(OSPfs *, s32, u8, s32, s32, void *);
 extern s32 osPfsAllocateFile(OSPfs *, u16, u32, u8 *, u8 *, s32, s32 *);
 extern s32 osPfsDeleteFile(OSPfs *, u16, u32, u8 *, u8 *);
 extern void *memcpy(void *, void *, s32);
 extern s32 osPfsFindFile(OSPfs *, u16, u32, u8 *, u8 *, s32 *);
-extern void *func_800020c0(s32, s32);
+extern void *heap_alloc(s32, s32);
 extern void event_gate_idle_stop_thread(void);
 extern void event_gate_reset_start_thread(void);
 extern s32 osEepromProbe(void *);
@@ -203,7 +203,7 @@ retry_init:
     if (initErr != 0) {
         goto ret_init;
     }
-    func_80007ff0(extName, 0, 4);
+    mem_fill_byte_fast(extName, 0, 4);
     if (slot != 0) {
         extName[0] = slot + 0x11;
     } else {
@@ -276,7 +276,7 @@ retry_alloc:
         }
     } else {
         SaveBuf *buf = D_80104314;
-        func_80007ff0(buf, 0, allocSize);
+        mem_fill_byte_fast(buf, 0, allocSize);
         memcpy(buf->data, data, size);
         memcpy(buf->hdr, hdr, 0x10);
         buf->hdrCrc = adler32(adler32(0, NULL, 0), buf->hdr, 0x10);
@@ -318,7 +318,7 @@ retry:
     if (initErr != 0) {
         goto ret_init;
     }
-    func_80007ff0(extName, 0, 4);
+    mem_fill_byte_fast(extName, 0, 4);
     if (slot != 0) {
         extName[0] = slot + 0x11;
     } else {
@@ -378,7 +378,7 @@ ret_init:
     return initErr;
 }
 
-void func_800068c8(s32 chan, u8 *dst) {
+void pak_mempak_read_headers(s32 chan, u8 *dst) {
     extern SaveCfg_u3 D_801042b0;
     extern SaveBuf *D_80104314;
 
@@ -389,7 +389,7 @@ void func_800068c8(s32 chan, u8 *dst) {
 
     for (i = 0; i < D_801042b0.numSlots; i++) {
         if (pak_mempak_probe_init(chan) == 0) {
-            func_80007ff0(extName, 0, 4);
+            mem_fill_byte_fast(extName, 0, 4);
             if (i != 0) {
                 extName[0] = i + 0x11;
             } else {
@@ -401,10 +401,10 @@ void func_800068c8(s32 chan, u8 *dst) {
                 if (buf->hdrCrc == adler32(adler32(0, NULL, 0), buf->hdr, 0x10)) {
                     memcpy(dst + i * 0x10, buf->hdr, 0x10);
                 } else {
-                    func_80007ff0(dst + i * 0x10, 0, 0x10);
+                    mem_fill_byte_fast(dst + i * 0x10, 0, 0x10);
                 }
             } else {
-                func_80007ff0(dst + i * 0x10, 0, 0x10);
+                mem_fill_byte_fast(dst + i * 0x10, 0, 0x10);
             }
         }
     }
@@ -427,7 +427,7 @@ s32 pak_workbuf_eeprom_format_verify(SaveCfg *cfg, s32 (*cb)(s32)) {
     D_801042d4 = &D_80102388;
     D_801042d8 = pad_type_entries;
     D_80104318 = D_801042b0.dataSize + 0x18;
-    D_80104314 = func_800020c0(D_801042b0.dataSize + 0x118, 0x81);
+    D_80104314 = heap_alloc(D_801042b0.dataSize + 0x118, 0x81);
     D_80104310 = (D_801042b0.eepromSize != 0) ? 1 : 2;
     event_gate_idle_stop_thread();
     D_801042dc = (osEepromProbe(D_801042d0) != 0);
@@ -483,8 +483,8 @@ s32 pak_workbuf_eeprom_format_verify(SaveCfg *cfg, s32 (*cb)(s32)) {
                         }
                         return 0;
                     }
-                    do { buf = func_800020c0(D_801042b0.eepromSize, 8); } while (0);
-                    func_80007ff0(buf, 0, D_801042b0.eepromSize);
+                    do { buf = heap_alloc(D_801042b0.eepromSize, 8); } while (0);
+                    mem_fill_byte_fast(buf, 0, D_801042b0.eepromSize);
                     for (i = 0; i < D_801042b0.numSlots; i++) {
                         SaveBuf *sb = (SaveBuf *)(buf + (i * (D_801042b0.dataSize + 0x18) + 0x20));
                         sb->hdrCrc = adler32(adler32(0, NULL, 0), sb->hdr, 0x10);
@@ -532,7 +532,7 @@ s32 pak_workbuf_eeprom_format_verify(SaveCfg *cfg, s32 (*cb)(s32)) {
     return 1;
 }
 
-s32 func_80006e94(void) {
+s32 pak_workbuf_free(void) {
     extern s32 heap_free();
     extern s32 D_80104314;
 
@@ -540,7 +540,7 @@ s32 func_80006e94(void) {
     return 1;
 }
 
-void func_80006ebc(s32 arg0) {
+void set_engine_event_callback(s32 arg0) {
     extern s32 D_801042e0;
 
     D_801042e0 = arg0;
@@ -558,7 +558,7 @@ s32 pak_workbuf_write_gated_dispatch(s32 dev, u32 chan, s32 slot, void *hdr, voi
     switch (dev) {
         case 1: {
             SaveBuf *buf = D_80104314;
-            func_80007ff0(buf, 0, D_80104318);
+            mem_fill_byte_fast(buf, 0, D_80104318);
             memcpy(buf->data, data, size);
             memcpy(buf->hdr, hdr, 0x10);
             buf->hdrCrc = adler32(adler32(0, NULL, 0), buf->hdr, 0x10);
@@ -615,7 +615,7 @@ s32 pak_workbuf_read_gated_dispatch(s32 dev, u32 chan, s32 slot, void *dst, s32 
     return ret;
 }
 
-void func_800071cc(s32 dev, s32 chan, u8 *dst) {
+void pak_workbuf_read_headers_gated_dispatch(s32 dev, s32 chan, u8 *dst) {
     extern SaveCfg_u9 D_801042b0;
     extern SaveBuf *D_80104314;
 
@@ -632,7 +632,7 @@ void func_800071cc(s32 dev, s32 chan, u8 *dst) {
                 osEepromLongRead(D_801042d0, addr, D_80104314, 0x18);
                 buf = D_80104314;
                 if (buf->hdrCrc != adler32(adler32(0, NULL, 0), buf->hdr, 0x10)) {
-                    func_80007ff0(dst, 0, 0x10);
+                    mem_fill_byte_fast(dst, 0, 0x10);
                     dst += 0x10;
                 } else {
                     memcpy(dst, buf->hdr, 0x10);
@@ -642,7 +642,7 @@ void func_800071cc(s32 dev, s32 chan, u8 *dst) {
             break;
         }
         case 2:
-            func_800068c8(chan, dst);
+            pak_mempak_read_headers(chan, dst);
             break;
     }
     event_gate_reset_start_thread();

@@ -5,65 +5,65 @@ extern s32 ovl0_D_800fd2b4;
 extern s32 ovl0_D_800fd2b8;
 extern s32 ovl0_D_800fd2bc;
 extern s32 ovl0_D_800fd2b0;
-extern s32 ovl0_func_800b90fc();
-extern s32 ovl0_func_800b95b8(f32);
-extern s32 ovl0_func_800b8e34(void *, s32);
+extern s32 Script_AddEvent();
+extern s32 Script_SetVar70406c(f32);
+extern s32 Script_SetFlags(void *, s32);
 extern s32 Script_GetFlag(s32);
 extern void Script_SetBonusBit(s32);
-extern f32 ovl0_func_800b8fac(s32);
-extern s32 ovl0_func_800b8fc8(s32, f32);
+extern f32 Script_GetTimer(s32);
+extern s32 Script_SetTimer(s32, f32);
 extern void Script_FailMission(void);
 extern void Script_WinMission(void);
-extern s16 ovl0_func_800b909c(s32);
+extern s16 Script_Random(s32);
 extern void Script_QueueBoxSong(const char *, s32);
 extern s32 Script_AddDeferredCall(void *, f32);
 extern void Script_PlayJingle(s32);
-extern s32 ovl0_func_800b907c();
-void ovl0_func_800f428c(void);
-void ovl0_func_800f42ac(void);
-void ovl0_func_800f42cc(void);
-void ovl0_func_800f42ec(void);
-void ovl0_func_800f430c(void);
-void ovl0_func_800f432c(void);
-void ovl0_func_800f434c(void);
-void ovl0_func_800f436c(void);
-void ovl0_func_800f43b0(void);
-void ovl0_func_800f43f4(void);
-void ovl0_func_800f4438(void);
-void ovl0_func_800f4470(void);
-void ovl0_func_800f44b4(void);
-void ovl0_func_800f44f8(void);
+extern s32 Script_SetByte7041de();
+void Mission_Nonnah_OnShuttleUnderFire(void);
+void Mission_Nonnah_OnSite1Attacked(void);
+void Mission_Nonnah_OnSite2Attacked(void);
+void Mission_Nonnah_OnSite3Attacked(void);
+void Mission_Nonnah_OnSite1Reinforcements(void);
+void Mission_Nonnah_OnSite2Reinforcements(void);
+void Mission_Nonnah_OnSite3Reinforcements(void);
+void Mission_Nonnah_OnSite1Approach(void);
+void Mission_Nonnah_OnSite2Approach(void);
+void Mission_Nonnah_OnSite3Approach(void);
+void Mission_Nonnah_OnSite1Secured(void);
+void Mission_Nonnah_OnSite2Secured(void);
+void Mission_Nonnah_OnSite3Secured(void);
+void Mission_Nonnah_ScheduleSite1Cutscene(void);
 void Mission_Nonnah_Say11d_Say1e3_CutsceneCamera04_Etc(void);
-void ovl0_func_800f455c(void);
+void Mission_Nonnah_ScheduleSite2Cutscene(void);
 void Mission_Nonnah_Say11d_Say1e3_CutsceneCamera05_Etc(void);
-void ovl0_func_800f45c0(void);
+void Mission_Nonnah_ScheduleSite3Cutscene(void);
 void Mission_Nonnah_Say11d_Say1e3_CutsceneCamera06_Etc(void);
 
-s32 ovl0_func_800f3890(void) {
+s32 Mission_Nonnah_Init(void) {
     extern s32 Script_SetFlag();
     extern s32 Script_SetObjectiveBit();
 
     ovl0_D_800fd2b4 = 0;
     ovl0_D_800fd2b8 = 0;
     ovl0_D_800fd2bc = 0;
-    ovl0_func_800b95b8(7.5f);
+    Script_SetVar70406c(7.5f);
     Script_SetFlag(0x20, 1);
-    ovl0_func_800b90fc(&ovl0_func_800f428c, 0, 0, 0x3D, 1);
-    ovl0_func_800b90fc(&ovl0_func_800f42ac, 4, 1, 0, 0);
-    ovl0_func_800b90fc(&ovl0_func_800f42cc, 5, 1, 0, 0);
-    ovl0_func_800b90fc(&ovl0_func_800f42ec, 6, 1, 0, 0);
-    ovl0_func_800b90fc(&ovl0_func_800f430c, 0x40, 1, 0, 0);
-    ovl0_func_800b90fc(&ovl0_func_800f432c, 0x41, 1, 0, 0);
-    ovl0_func_800b90fc(&ovl0_func_800f434c, 0x42, 1, 0, 0);
-    ovl0_func_800b90fc(&ovl0_func_800f436c, 1, 1, 0, 0);
-    ovl0_func_800b90fc(&ovl0_func_800f43b0, 2, 1, 0, 0);
-    ovl0_func_800b90fc(&ovl0_func_800f43f4, 3, 1, 0, 0);
-    ovl0_func_800b90fc(&ovl0_func_800f4438, 0x3D, 1, 0, 0);
-    ovl0_func_800b90fc(&ovl0_func_800f4470, 0x3E, 1, 0, 0);
-    ovl0_func_800b90fc(&ovl0_func_800f44b4, 0x3F, 1, 0, 0);
-    ovl0_func_800b90fc(&ovl0_func_800f44f8, 0, 0, 0xB, 4);
-    ovl0_func_800b90fc(&ovl0_func_800f455c, 0, 0, 0xC, 4);
-    ovl0_func_800b90fc(&ovl0_func_800f45c0, 0, 0, 0xD, 4);
+    Script_AddEvent(&Mission_Nonnah_OnShuttleUnderFire, 0, 0, 0x3D, 1);
+    Script_AddEvent(&Mission_Nonnah_OnSite1Attacked, 4, 1, 0, 0);
+    Script_AddEvent(&Mission_Nonnah_OnSite2Attacked, 5, 1, 0, 0);
+    Script_AddEvent(&Mission_Nonnah_OnSite3Attacked, 6, 1, 0, 0);
+    Script_AddEvent(&Mission_Nonnah_OnSite1Reinforcements, 0x40, 1, 0, 0);
+    Script_AddEvent(&Mission_Nonnah_OnSite2Reinforcements, 0x41, 1, 0, 0);
+    Script_AddEvent(&Mission_Nonnah_OnSite3Reinforcements, 0x42, 1, 0, 0);
+    Script_AddEvent(&Mission_Nonnah_OnSite1Approach, 1, 1, 0, 0);
+    Script_AddEvent(&Mission_Nonnah_OnSite2Approach, 2, 1, 0, 0);
+    Script_AddEvent(&Mission_Nonnah_OnSite3Approach, 3, 1, 0, 0);
+    Script_AddEvent(&Mission_Nonnah_OnSite1Secured, 0x3D, 1, 0, 0);
+    Script_AddEvent(&Mission_Nonnah_OnSite2Secured, 0x3E, 1, 0, 0);
+    Script_AddEvent(&Mission_Nonnah_OnSite3Secured, 0x3F, 1, 0, 0);
+    Script_AddEvent(&Mission_Nonnah_ScheduleSite1Cutscene, 0, 0, 0xB, 4);
+    Script_AddEvent(&Mission_Nonnah_ScheduleSite2Cutscene, 0, 0, 0xC, 4);
+    Script_AddEvent(&Mission_Nonnah_ScheduleSite3Cutscene, 0, 0, 0xD, 4);
     Script_SetObjectiveBit(1, 3);
     return 0;
 }
@@ -77,14 +77,14 @@ s32 Mission_Nonnah_Update(void) {
     extern void Script_PlayCutscene(const char *);
     extern s32 Script_SayDelayed(s32, f32);
 
-    if (Script_GetFlag(0x65) == 1 && ovl0_func_800b8fac(7) >= 6.0f) {
+    if (Script_GetFlag(0x65) == 1 && Script_GetTimer(7) >= 6.0f) {
         Script_SetFlag(0x65, 0);
     }
     if (Script_GetFlag(0x65) == 0) {
         if (Script_GetFlag(1) == 1 && Script_GetFlag(0x63) == 0 && Script_GetFlag(7) == 1 && Script_GetFlag(0x64) == 0) {
             Script_SetFlag(0x64, 1);
             Script_SetFlag(0x65, 1);
-            ovl0_func_800b8fc8(7, 0.0f);
+            Script_SetTimer(7, 0.0f);
             Script_SayDelayed(0x55, 0.0f);
             return 0;
         }
@@ -94,7 +94,7 @@ s32 Mission_Nonnah_Update(void) {
         if (Script_GetFlag(2) == 1 && Script_GetFlag(0x63) == 0 && Script_GetFlag(8) == 1 && Script_GetFlag(0x64) == 0) {
             Script_SetFlag(0x64, 1);
             Script_SetFlag(0x65, 1);
-            ovl0_func_800b8fc8(7, 0.0f);
+            Script_SetTimer(7, 0.0f);
             Script_SayDelayed(0x55, 0.0f);
             return 0;
         }
@@ -103,7 +103,7 @@ s32 Mission_Nonnah_Update(void) {
         } else if (Script_GetFlag(3) == 1 && Script_GetFlag(0x63) == 0 && Script_GetFlag(9) == 1 && Script_GetFlag(0x64) == 0) {
             Script_SetFlag(0x64, 1);
             Script_SetFlag(0x65, 1);
-            ovl0_func_800b8fc8(7, 0.0f);
+            Script_SetTimer(7, 0.0f);
             Script_SayDelayed(0x55, 0.0f);
             return 0;
         }
@@ -113,7 +113,7 @@ s32 Mission_Nonnah_Update(void) {
         if (Script_GetCounter(0x28) > 0 && Script_GetFlag(0x6D) == 0) {
             Script_SetFlag(0x6D, 1);
             Script_SetFlag(0x65, 1);
-            ovl0_func_800b8fc8(7, 0.0f);
+            Script_SetTimer(7, 0.0f);
             Script_SayDelayed(0x56, 0.0f);
             return 0;
         }
@@ -123,9 +123,9 @@ s32 Mission_Nonnah_Update(void) {
     }
     if (Script_GetFlag(0x80) == 1 && Script_GetFlag(0x7F) == 0) {
         Script_SetFlag(0x7F, 1);
-        Script_SetFlag(ovl0_func_800b909c(3) + 1, 1);
+        Script_SetFlag(Script_Random(3) + 1, 1);
     }
-    if (Script_GetFlag(0x3B) == 0 && ovl0_func_800b8fac(1) >= 100.0f) {
+    if (Script_GetFlag(0x3B) == 0 && Script_GetTimer(1) >= 100.0f) {
         if (Script_GetFlag(1) == 1 && Script_GetFlag(7) == 0) {
             Script_SetFlag(0x15, 1);
             Script_SetFlag(0x3B, 1);
@@ -142,7 +142,7 @@ s32 Mission_Nonnah_Update(void) {
             Script_SetObjectiveBit(0, 3);
         }
     }
-    if (Script_GetFlag(0x3C) == 0 && ovl0_func_800b8fac(2) >= 60.0f) {
+    if (Script_GetFlag(0x3C) == 0 && Script_GetTimer(2) >= 60.0f) {
         if (Script_GetFlag(1) == 1) {
             Script_SetFlag(0xB, 1);
             Script_SetFlag(0x3C, 1);
@@ -160,26 +160,26 @@ s32 Mission_Nonnah_Update(void) {
         ovl0_D_800fd2b4 = 1;
         Script_PlayCutscene("Camera_01");
         Script_SetBonusBit(2);
-        ovl0_func_800b8e34(&ovl0_D_800fd2b0, 0);
+        Script_SetFlags(&ovl0_D_800fd2b0, 0);
         Script_QueueBoxSong(s_musicrng, 0);
     }
     if (Script_GetFlag(0x63) == 1 && Script_GetFlag(2) == 1 && ovl0_D_800fd2b8 == 0) {
         ovl0_D_800fd2b8 = 1;
         Script_PlayCutscene("Camera_02");
         Script_SetBonusBit(2);
-        ovl0_func_800b8e34(&ovl0_D_800fd2b0, 0);
+        Script_SetFlags(&ovl0_D_800fd2b0, 0);
         Script_QueueBoxSong(s_musicrng, 0);
     }
     if (Script_GetFlag(0x63) == 1 && Script_GetFlag(3) == 1 && ovl0_D_800fd2bc == 0) {
         ovl0_D_800fd2bc = 1;
         Script_PlayCutscene("Camera_03");
         Script_SetBonusBit(2);
-        ovl0_func_800b8e34(&ovl0_D_800fd2b0, 0);
+        Script_SetFlags(&ovl0_D_800fd2b0, 0);
         Script_QueueBoxSong(s_musicrng, 0);
     }
     if (Script_GetFlag(0x1F) == 0 && Script_GetFlag(1) == 1 && Script_GetFlag(4) == 1 && Script_GetFlag(0x63) == 1) {
-        ovl0_func_800b8fc8(1, 0.0f);
-        ovl0_func_800b8fc8(2, 0.0f);
+        Script_SetTimer(1, 0.0f);
+        Script_SetTimer(2, 0.0f);
         Script_SetFlag(0x1F, 1);
     }
     if (Script_GetFlag(4) == 1 && Script_GetFlag(0x66) == 0) {
@@ -187,8 +187,8 @@ s32 Mission_Nonnah_Update(void) {
         Script_SetBonusBit(1);
     }
     if (Script_GetFlag(0x1F) == 0 && Script_GetFlag(2) == 1 && Script_GetFlag(5) == 1 && Script_GetFlag(0x63) == 1) {
-        ovl0_func_800b8fc8(1, 0.0f);
-        ovl0_func_800b8fc8(2, 0.0f);
+        Script_SetTimer(1, 0.0f);
+        Script_SetTimer(2, 0.0f);
         Script_SetFlag(0x1F, 1);
     }
     if (Script_GetFlag(5) == 1 && Script_GetFlag(0x66) == 0) {
@@ -196,8 +196,8 @@ s32 Mission_Nonnah_Update(void) {
         Script_SetBonusBit(1);
     }
     if (Script_GetFlag(0x1F) == 0 && Script_GetFlag(3) == 1 && Script_GetFlag(6) == 1 && Script_GetFlag(0x63) == 1) {
-        ovl0_func_800b8fc8(1, 0.0f);
-        ovl0_func_800b8fc8(2, 0.0f);
+        Script_SetTimer(1, 0.0f);
+        Script_SetTimer(2, 0.0f);
         Script_SetFlag(0x1F, 1);
     }
     if (Script_GetFlag(6) == 1 && Script_GetFlag(0x66) == 0) {
@@ -210,49 +210,49 @@ s32 Mission_Nonnah_Update(void) {
     return 0;
 }
 
-void ovl0_func_800f428c(void) {
+void Mission_Nonnah_OnShuttleUnderFire(void) {
     extern f32 Script_SayDelayed();
 
     Script_SayDelayed(0xA4, 0);
 }
 
-void ovl0_func_800f42ac(void) {
+void Mission_Nonnah_OnSite1Attacked(void) {
     extern f32 Script_SayDelayed();
 
     Script_SayDelayed(0x139, 0);
 }
 
-void ovl0_func_800f42cc(void) {
+void Mission_Nonnah_OnSite2Attacked(void) {
     extern f32 Script_SayDelayed();
 
     Script_SayDelayed(0x139, 0);
 }
 
-void ovl0_func_800f42ec(void) {
+void Mission_Nonnah_OnSite3Attacked(void) {
     extern f32 Script_SayDelayed();
 
     Script_SayDelayed(0x139, 0);
 }
 
-void ovl0_func_800f430c(void) {
+void Mission_Nonnah_OnSite1Reinforcements(void) {
     extern f32 Script_SayDelayed();
 
     Script_SayDelayed(0x1F5, 0);
 }
 
-void ovl0_func_800f432c(void) {
+void Mission_Nonnah_OnSite2Reinforcements(void) {
     extern f32 Script_SayDelayed();
 
     Script_SayDelayed(0x1F5, 0);
 }
 
-void ovl0_func_800f434c(void) {
+void Mission_Nonnah_OnSite3Reinforcements(void) {
     extern f32 Script_SayDelayed();
 
     Script_SayDelayed(0x1F5, 0);
 }
 
-void ovl0_func_800f436c(void) {
+void Mission_Nonnah_OnSite1Approach(void) {
     extern s32 Script_SayDelayed(s32, f32);
 
     Script_SayDelayed(0x138, 0.0f);
@@ -260,7 +260,7 @@ void ovl0_func_800f436c(void) {
     Script_SayDelayed(0x10D, 1.0f);
 }
 
-void ovl0_func_800f43b0(void) {
+void Mission_Nonnah_OnSite2Approach(void) {
     extern s32 Script_SayDelayed(s32, f32);
 
     Script_SayDelayed(0x138, 0.0f);
@@ -268,7 +268,7 @@ void ovl0_func_800f43b0(void) {
     Script_SayDelayed(0x10D, 1.0f);
 }
 
-void ovl0_func_800f43f4(void) {
+void Mission_Nonnah_OnSite3Approach(void) {
     extern s32 Script_SayDelayed(s32, f32);
 
     Script_SayDelayed(0x138, 0.0f);
@@ -276,7 +276,7 @@ void ovl0_func_800f43f4(void) {
     Script_SayDelayed(0x10D, 1.0f);
 }
 
-void ovl0_func_800f4438(void) {
+void Mission_Nonnah_OnSite1Secured(void) {
     extern s32 Script_SetFlag(s32, u8);
     extern f32 Script_SayDelayed(s32, f32);
 
@@ -285,7 +285,7 @@ void ovl0_func_800f4438(void) {
     Script_SetFlag(0x6E, 1);
 }
 
-void ovl0_func_800f4470(void) {
+void Mission_Nonnah_OnSite2Secured(void) {
     extern s32 Script_SetFlag();
     extern s32 Script_SayDelayed(s32, f32);
 
@@ -294,7 +294,7 @@ void ovl0_func_800f4470(void) {
     Script_SetFlag(0x6F, 1);
 }
 
-void ovl0_func_800f44b4(void) {
+void Mission_Nonnah_OnSite3Secured(void) {
     extern s32 Script_SetFlag();
     extern s32 Script_SayDelayed(s32, f32);
 
@@ -303,7 +303,7 @@ void ovl0_func_800f44b4(void) {
     Script_SetFlag(0x70, 1);
 }
 
-void ovl0_func_800f44f8(void) {
+void Mission_Nonnah_ScheduleSite1Cutscene(void) {
     Script_AddDeferredCall(&Mission_Nonnah_Say11d_Say1e3_CutsceneCamera04_Etc, 1.5f);
 }
 
@@ -317,7 +317,7 @@ void Mission_Nonnah_Say11d_Say1e3_CutsceneCamera04_Etc(void) {
     Script_PlayJingle(3);
 }
 
-void ovl0_func_800f455c(void) {
+void Mission_Nonnah_ScheduleSite2Cutscene(void) {
     Script_AddDeferredCall(&Mission_Nonnah_Say11d_Say1e3_CutsceneCamera05_Etc, 1.5f);
 }
 
@@ -331,7 +331,7 @@ void Mission_Nonnah_Say11d_Say1e3_CutsceneCamera05_Etc(void) {
     Script_PlayJingle(3);
 }
 
-void ovl0_func_800f45c0(void) {
+void Mission_Nonnah_ScheduleSite3Cutscene(void) {
     Script_AddDeferredCall(&Mission_Nonnah_Say11d_Say1e3_CutsceneCamera06_Etc, 1.5f);
 }
 
@@ -345,13 +345,13 @@ void Mission_Nonnah_Say11d_Say1e3_CutsceneCamera06_Etc(void) {
     Script_PlayJingle(3);
 }
 
-s32 ovl0_func_800f4624(void) {
+s32 Mission_Nonnah_Start(void) {
     return 0;
 }
 
-s32 ovl0_func_800f462c(void) {
+s32 Mission_Nonnah_End(void) {
     extern s32 Script_GetCounter();
 
-    ovl0_func_800b907c(1 - Script_GetCounter(0x28));
+    Script_SetByte7041de(1 - Script_GetCounter(0x28));
     return 0;
 }

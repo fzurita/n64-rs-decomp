@@ -169,8 +169,6 @@ void sndSeqContinue(s32 seqIdxWord);
 void sndSeqMute(s32 seqIdWord, s32 muteMask1Word, s32 muteMask2Word);
 void sndSeqCrossFade(s32 crossfadeInfoPtrWord, s32 newSeqIdWord);
 extern u32 sndSeqPlay(u16 gid, u16 sid, void *arr, SND_PLAYPARA *pp);
-extern s32 func_80081380();
-extern s32 func_800813c8();
 void seqRewindMTrack(s32 deltaTime);
 void seqContinue(u32 seqId);
 void seqMute(u32 seqId, u32 mask1, u32 mask2);
@@ -3357,33 +3355,33 @@ void seqInit(void) {
 
 void sndSeqStop(s32 arg0) {
     if (D_80095660 != 0) {
-        func_80081380();
+        hwDisableIrq();
         seqStop(arg0);
-        func_800813c8();
+        hwEnableIrq();
     }
 }
 
 void sndSeqPause(s32 arg0) {
     if (D_80095660 != 0) {
-        func_80081380();
+        hwDisableIrq();
         seqPause(arg0);
-        func_800813c8();
+        hwEnableIrq();
     }
 }
 
 void sndSeqContinue(s32 arg0) {
     if (D_80095660 != 0) {
-        func_80081380();
+        hwDisableIrq();
         seqContinue(arg0);
-        func_800813c8();
+        hwEnableIrq();
     }
 }
 
 void sndSeqMute(s32 arg0, s32 arg1, s32 arg2) {
     if (D_80095660 != 0) {
-        func_80081380();
+        hwDisableIrq();
         seqMute(arg0, arg1, arg2);
-        func_800813c8();
+        hwEnableIrq();
     }
 }
 
@@ -5280,9 +5278,9 @@ void sndSeqAssignVolGroup2Track(u32 seqId, u8 track, u8 vGroup) {
 
 void sndSeqCrossFade(s32 arg0, s32 arg1) {
     if (D_80095660 != 0) {
-        func_80081380();
+        hwDisableIrq();
         seqCrossFade(arg0, arg1, 0);
-        func_800813c8();
+        hwEnableIrq();
     }
 }
 

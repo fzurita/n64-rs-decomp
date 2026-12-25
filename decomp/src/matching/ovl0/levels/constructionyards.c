@@ -10,46 +10,46 @@ extern s32 Script_GetCounter(s32);
 extern void Script_SetBonusBit(s32);
 extern void Script_FailMission(void);
 extern void Script_WinMission(void);
-extern s32 ovl0_func_800b90fc();
-extern s32 ovl0_func_800b95b8(f32);
+extern s32 Script_AddEvent();
+extern s32 Script_SetVar70406c(f32);
 extern void Script_QueueBoxSong();
-void ovl0_func_800f603c(void);
-void ovl0_func_800f606c(void);
-void ovl0_func_800f6088(void);
-void ovl0_func_800f60a4(void);
+void Mission_ConstructionYards_OnDepot1Destroyed(void);
+void Mission_ConstructionYards_OnDepot2Destroyed(void);
+void Mission_ConstructionYards_OnWalkersDestroyed(void);
+void Mission_ConstructionYards_OnMusicReset(void);
 
 s32 Mission_ConstructionYards_Update(void) {
-    extern void ovl0_func_800b95c4(s32);
+    extern void Script_Say(s32);
     extern void Script_SayDelayed(s32, f32);
 
     if (Script_GetCounter(0x22) == 1) {
         Script_FailMission();
-        ovl0_func_800b95c4(0x65);
+        Script_Say(0x65);
         return 0;
     }
     if (Script_GetCounter(0x23) == 1) {
         Script_FailMission();
-        ovl0_func_800b95c4(0x65);
+        Script_Say(0x65);
         return 0;
     }
     if (Script_GetCounter(0x24) == 1) {
         Script_FailMission();
-        ovl0_func_800b95c4(0x65);
+        Script_Say(0x65);
         return 0;
     }
     if (Script_GetCounter(0x25) == 1) {
         Script_FailMission();
-        ovl0_func_800b95c4(0x65);
+        Script_Say(0x65);
         return 0;
     }
     if (Script_GetCounter(0x26) == 1) {
         Script_FailMission();
-        ovl0_func_800b95c4(0x65);
+        Script_Say(0x65);
         return 0;
     }
     if (Script_GetCounter(0x27) == 1) {
         Script_FailMission();
-        ovl0_func_800b95c4(0x65);
+        Script_Say(0x65);
         return 0;
     }
     if (Script_GetCounter(0x62) == 6 && Script_GetFlag(0x62) == 0) {
@@ -75,42 +75,42 @@ s32 Mission_ConstructionYards_Update(void) {
     return 0;
 }
 
-s32 ovl0_func_800f5f8c(void) {
-    ovl0_func_800b95b8(15.0f);
-    ovl0_func_800b90fc(&ovl0_func_800f603c, 0, 0, 0x14, 1);
-    ovl0_func_800b90fc(&ovl0_func_800f606c, 0, 0, 0x15, 1);
-    ovl0_func_800b90fc(&ovl0_func_800f6088, 0, 0, 0xD, 1);
-    ovl0_func_800b90fc(&ovl0_func_800f60a4, 0x7F, 1, 0, 0);
+s32 Mission_ConstructionYards_Init(void) {
+    Script_SetVar70406c(15.0f);
+    Script_AddEvent(&Mission_ConstructionYards_OnDepot1Destroyed, 0, 0, 0x14, 1);
+    Script_AddEvent(&Mission_ConstructionYards_OnDepot2Destroyed, 0, 0, 0x15, 1);
+    Script_AddEvent(&Mission_ConstructionYards_OnWalkersDestroyed, 0, 0, 0xD, 1);
+    Script_AddEvent(&Mission_ConstructionYards_OnMusicReset, 0x7F, 1, 0, 0);
     return 0;
 }
 
-s32 ovl0_func_800f602c(void) {
+s32 Mission_ConstructionYards_Start(void) {
     return 0;
 }
 
-s32 ovl0_func_800f6034(void) {
+s32 Mission_ConstructionYards_End(void) {
     return 0;
 }
 
-void ovl0_func_800f603c(void) {
+void Mission_ConstructionYards_OnDepot1Destroyed(void) {
     extern f32 Script_SayDelayed(s32, f32);
 
     Script_SayDelayed(0x63, 1.0f);
     Script_SayDelayed(0x101, 1.600000023841858f);
 }
 
-void ovl0_func_800f606c(void) {
-    extern void ovl0_func_800b95c4();
+void Mission_ConstructionYards_OnDepot2Destroyed(void) {
+    extern void Script_Say();
 
-    ovl0_func_800b95c4(0x150);
+    Script_Say(0x150);
 }
 
-void ovl0_func_800f6088(void) {
-    extern void ovl0_func_800b95c4();
+void Mission_ConstructionYards_OnWalkersDestroyed(void) {
+    extern void Script_Say();
 
-    ovl0_func_800b95c4(0x296);
+    Script_Say(0x296);
 }
 
-void ovl0_func_800f60a4(void) {
+void Mission_ConstructionYards_OnMusicReset(void) {
     Script_QueueBoxSong(&ovl0_D_8009aa00, 0);
 }

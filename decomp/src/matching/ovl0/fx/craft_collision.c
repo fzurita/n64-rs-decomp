@@ -379,16 +379,16 @@ extern s32 ovl0_D_800fcb50;
 extern s32 ovl0_D_800fcb54;
 extern AttackCraftShadowInfo ovl0_D_800fcb68[];
 
-extern s32 ovl0_func_800e3b5c(s32, void *, void *);
+extern s32 Ai_InitHealth(s32, void *, void *);
 extern void Ai_SetMode(s32, s32);
 extern s32 ai_target_cone_init(s32, s32, s32, s32, f32);
-extern f32 ovl0_func_800e4674(s32, s32, s32, s32, f32, void *, s32, f32, f32, s32);
-extern u8 ovl0_func_800e217c(s32);
-extern u8 ovl0_func_800e226c(s32);
-extern s32 ovl0_func_800e4824(s32, f32, f32, s32);
+extern f32 ai_set_weapon_slot(s32, s32, s32, s32, f32, void *, s32, f32, f32, s32);
+extern u8 ai_has_valid_target(s32);
+extern u8 ai_is_target_in_alt_cone(s32);
+extern s32 ai_update_weapon(s32, f32, f32, s32);
 extern void func_80013f98(Vec3 *, Vec3 *, Vec3 *);
 extern void hal_MtxInverse(Mat34 *, Mat34 *);
-extern void func_8001721c(Quat *, Vec3 *, Vec3 *);
+extern void quat_rotate_vector(Quat *, Vec3 *, Vec3 *);
 extern f32 math_acos_via_asin_complement(f32);
 extern void rot_matrix_angle_fill_b(Mat34 *, f32);
 extern void quat_from_unit_axis_angle(Quat *, Vec3 *, f32);
@@ -396,74 +396,74 @@ extern f32 vec3_length(Vec3 *);
 extern void hal_VecNormalize(Vec3 *);
 extern f32 hal_VecNormalizeTo(Vec3 *, Vec3 *);
 extern f32 three_component_dot_product(Vec3 *, Vec3 *);
-extern u8 ovl0_func_800e2468(s32);
-extern Vec3 *ovl0_func_800e4474(s32, Mat34 *);
-extern void ovl0_func_800e45b0(Obj *, Vec3 *, s32, Vec3 *);
+extern u8 ai_is_target_in_cone(s32);
+extern Vec3 *ai_get_target_pose(s32, Mat34 *);
+extern void ai_predict_target_pos(Obj *, Vec3 *, s32, Vec3 *);
 extern void hal_MtxIdentity(f32 *);
-extern s32 func_80017e80(f32 *, f32, f32, f32);
+extern s32 matrix_scale_mul(f32 *, f32, f32, f32);
 extern s32 quat_to_matrix_convert_b(f32 *, f32 *);
-extern s32 ovl0_func_800e3bd8(s32);
+extern s32 ai_get_hp(s32);
 extern double fabs(double);
 extern s32 func_80003b60(void);
-extern s32 func_80056438(Obj_800d7588 *);
+extern s32 Shockwave_Spawn(Obj_800d7588 *);
 extern s32 ion_spark_spawn(Vec3_800d7588 *, f32);
 extern void coll_model_world_center_get(s32, Vec3_800d7588 *);
-extern s32 func_80066b2c(Vec3_800d7588 *, Vec3_800d7588 *, f32, s32, s32, s32);
+extern s32 random_cone_dir(Vec3_800d7588 *, Vec3_800d7588 *, f32, s32, s32, s32);
 extern s32 vec3_scale_random_range(Vec3_800d7588 *, f32, f32);
-extern s32 func_80066e84(Vec3_800d7588 *, Vec3_800d7588 *, f32, f32, f32);
-extern void func_80067184(s32, Vec3_800d7588 *, s32, void *, f32, f32, f32, f32);
+extern s32 Sfx_SpawnDebris(Vec3_800d7588 *, Vec3_800d7588 *, f32, f32, f32);
+extern void shockwave_spawn(s32, Vec3_800d7588 *, s32, void *, f32, f32, f32, f32);
 extern s32 water_splash_spawn(Obj_800d7588 *, f32, f32, f32, f32, f32);
-extern void *func_800020c0(s32, s32);
+extern void *heap_alloc(s32, s32);
 extern void heap_free(void *);
 extern void rot_matrix_angle_fill(Mat34 *, f32);
 extern void hal_MtxSetScale(Mat34 *, f32, f32, f32);
 extern f32 __sinf(f32);
-extern u16 func_80035a54(u16, GameObj *);
-extern void func_80035ba0(u16, GameObj *);
-extern void func_80036144(u16);
+extern u16 actor_list_add(u16, GameObj *);
+extern void actor_list_remove(u16, GameObj *);
+extern void actor_destroy(u16);
 extern void *Actor_Find(u8 *);
-extern s32 func_8003f0d0(AttackCraftVars *);
+extern s32 level_obj_in_despawn_range(AttackCraftVars *);
 extern ModelInst *hob_inst_create(const char *);
 extern void hob_inst_destroy(ModelInst *);
 extern s32 Model_Draw(void *, ModelInst *, AttackCraftVars *, f32);
-extern void *func_80050c98(ModelInst *, void *, void **);
-extern void func_800515d8(AttackCraftVars *, f32, f32, f32);
-extern void func_8005a334(s32, s32, s32, s32, s32, s32);
+extern void *hob_inst_find_node_by_name(ModelInst *, void *, void **);
+extern void pose_set_euler(AttackCraftVars *, f32, f32, f32);
+extern void Actor_ApplyFlags(s32, s32, s32, s32, s32, s32);
 extern Shadow *shadow_mesh_alloc(f32, f32, u16);
 extern void shadow_mesh_submit(void *, void *, AttackCraftVars *, Shadow *);
-extern void func_80065e08(void *, ModelInst *);
-extern void func_80066428(void *, ModelInst *, void *);
+extern void Sfx_AttachCraftGlows(void *, ModelInst *);
+extern void model_flares_submit(void *, ModelInst *, void *);
 extern void Sfx_FreeGlows(void *, ModelInst *);
-extern void func_800676e0(void *, ModelInst *, f32);
-extern void func_8006ad68(void *);
+extern void Sfx_AnimateGlows(void *, ModelInst *, f32);
+extern void weapon_hit_fx_spawn(void *);
 extern void craft_wake_spawn(u16, void *, f32, f32, f32, f32, f32, Vec3 *, f32);
 extern void sndAddEmitterEx(void *, AttackCraftVars *, Vec3 *, f32, f32, s32, s32, s32, s32, s32);
-extern void func_800868bc(void *);
+extern void _sndRemoveEmitter(void *);
 extern void sndUpdateEmitter(void *, AttackCraftVars *, Vec3 *, u8);
-extern void ovl0_func_8009b9b0(AttackCraftVars *, f32, u8 *);
-extern void ovl0_func_800de048(s32 *, s32, GameObj *, void (*)(GameObj *), s32);
-extern void ovl0_func_800de144(s32 *);
-extern void ovl0_func_800de180(s32);
-extern void ovl0_func_800e182c(s32);
-extern void ovl0_func_800e1840(GameObj *, void *);
-extern s32 ovl0_func_800e18a0(s32, s32, s32, f32);
+extern void L3d_CheckZone(AttackCraftVars *, f32, u8 *);
+extern void actor_ai_create(s32 *, s32, GameObj *, void (*)(GameObj *), s32);
+extern void actor_ai_destroy(s32 *);
+extern void actor_ai_despawn_if_flagged(s32);
+extern void Speech_Stub(s32);
+extern void Ai_ForwardHit(GameObj *, void *);
+extern s32 ai_acquire_target(s32, s32, s32, f32);
 extern void Ai_OnDestroyed(s32, s32, CraftActor *, s32, s32 *);
-extern s32 ovl0_func_800e3c0c(s32, u16);
-extern s32 ovl0_func_800e4368(s32);
-extern void ovl0_func_800e4510(s32);
-extern void ovl0_func_800e4590(GameObj *);
-extern void ovl0_func_800e4d4c(GameObj *);
+extern s32 ai_sub_hp(s32, u16);
+extern s32 ai_get_faction(s32);
+extern void ai_clear_target(s32);
+extern void actor_entry_mark_dead(GameObj *);
+extern void Ai_CountMode1(GameObj *);
 extern void ai_path_attach_ex(s32, void *, f32, s32, f32, f32, s32);
-extern void ovl0_func_800eb37c(s32, s32);
+extern void ai_path_set_hover_height(s32, s32);
 extern void AiMove_Update(s32, f32);
-extern void ovl0_func_800eb640(s32, f32, u8, u8, u8, s32);
-extern void ovl0_func_800eb67c(s32, s32, s32);
-extern void ovl0_func_800eb6bc(s32, f32, f32, f32, u8);
+extern void ai_path_set_trail_params(s32, f32, u8, u8, u8, s32);
+extern void ai_path_update_flags(s32, s32, s32);
+extern void ai_path_set_speed(s32, f32, f32, f32, u8);
 s32 AttackCraft_AimGun_A(void *arg0);
-s32 ovl0_func_800d62c4(Wrapper_800d62c4 *arg0);
-s32 ovl0_func_800d6404(Wrapper_800d6404 *arg0);
+s32 AttackCraft_AimGun_B(Wrapper_800d62c4 *arg0);
+s32 AttackCraft_AimGun_C(Wrapper_800d6404 *arg0);
 
-void ovl0_func_800d5ed0(Wrapper_800d5ed0 *arg0) {
+void AttackCraft_OnAiReset(Wrapper_800d5ed0 *arg0) {
     extern WpnCfg_800d5ed0 ovl0_D_800fcba0[];
 
     Obj_800d5ed0 *s1 = arg0->unk4;
@@ -481,7 +481,7 @@ void ovl0_func_800d5ed0(Wrapper_800d5ed0 *arg0) {
     }
     s1->unk9B = 0;
     s1->unkA0 = s1->unk34->unk90;
-    ovl0_func_800e3b5c(s1->unk38, s1->unk34->unk6C, s1->unk34);
+    Ai_InitHealth(s1->unk38, s1->unk34->unk6C, s1->unk34);
     Ai_SetMode(s1->unk38, s1->unk34->unkA8);
     off = D_801288b4 * 4;
     s1->unk9C = ((Sub_800d5ed0 *)((u32)off + (u32)s1->unk34))->unkC0;
@@ -489,11 +489,11 @@ void ovl0_func_800d5ed0(Wrapper_800d5ed0 *arg0) {
     ai_target_cone_init(s1->unk38, p->unkB8, p->unkBC, p->unkC4, p->unkC8);
     switch (s1->unk99) {
     case 0:
-        ovl0_func_800e4674(s1->unk38, s2->unkCC, s2->unkD0, s2->unkD4, s2->unkD8, (void *)&AttackCraft_AimGun_A, 0, ovl0_D_800fcba0[s1->unk99].unk18, 15.0f, 0);
-        ovl0_func_800e4674(s1->unk38, s2->unkCC, s2->unkD0, s2->unkD4, s2->unkD8, (void *)&ovl0_func_800d62c4, 1, ovl0_D_800fcba0[s1->unk99].unk1C, 15.0f, 0);
+        ai_set_weapon_slot(s1->unk38, s2->unkCC, s2->unkD0, s2->unkD4, s2->unkD8, (void *)&AttackCraft_AimGun_A, 0, ovl0_D_800fcba0[s1->unk99].unk18, 15.0f, 0);
+        ai_set_weapon_slot(s1->unk38, s2->unkCC, s2->unkD0, s2->unkD4, s2->unkD8, (void *)&AttackCraft_AimGun_B, 1, ovl0_D_800fcba0[s1->unk99].unk1C, 15.0f, 0);
         break;
     case 1:
-        ovl0_func_800e4674(s1->unk38, s2->unkCC, s2->unkD0, s2->unkD4, s2->unkD8, (void *)&ovl0_func_800d6404, 0, ovl0_D_800fcba0[s1->unk99].unk18, 15.0f, 0);
+        ai_set_weapon_slot(s1->unk38, s2->unkCC, s2->unkD0, s2->unkD4, s2->unkD8, (void *)&AttackCraft_AimGun_C, 0, ovl0_D_800fcba0[s1->unk99].unk18, 15.0f, 0);
         break;
     }
 }
@@ -501,9 +501,9 @@ void ovl0_func_800d5ed0(Wrapper_800d5ed0 *arg0) {
 s32 AttackCraft_AimGun_A(void *arg0) {
     extern void hob_inst_get_hardpoint(s32, const char *, s32, void *, void *, s32);
     extern s32 sndAddEmitter(s32, void *, void *, f32, f32, s32, s32, s32, s32);
-    extern void ovl0_func_800e2a60(void *, void *, f32, f32);
-    extern u8 ovl0_func_800e3340(void *, void *, s32, f32 *);
-    extern u16 ovl0_func_800e4ab8(void *, s32, void *, void *, u8, f32, f32);
+    extern void ai_turn_toward_lead_target(void *, void *, f32, f32);
+    extern u8 ai_check_line_of_fire(void *, void *, s32, f32 *);
+    extern u16 ai_fire_projectile(void *, s32, void *, void *, u8, f32, f32);
     extern WepSpec20 ovl0_D_800fcba0[];
 
     u8 sp28[0x30];
@@ -517,24 +517,24 @@ s32 AttackCraft_AimGun_A(void *arg0) {
     hob_inst_get_hardpoint(*(s32 *)(s2 + 0x30), "b_c", 1, sp58, sp88, 1);
     aim = *(f32 *)(*(u8 **)(s2 + 0x34) + D_801288b4 * 4 + 0xDC);
     if (aim != 0.0f) {
-        ovl0_func_800e2a60(*(void **)(s2 + 0x38), sp28, ovl0_D_800fcba0[*(u8 *)(s2 + 0x99)].speed, aim);
-        ovl0_func_800e2a60(*(void **)(s2 + 0x38), sp58, ovl0_D_800fcba0[*(u8 *)(s2 + 0x99)].speed, aim);
+        ai_turn_toward_lead_target(*(void **)(s2 + 0x38), sp28, ovl0_D_800fcba0[*(u8 *)(s2 + 0x99)].speed, aim);
+        ai_turn_toward_lead_target(*(void **)(s2 + 0x38), sp58, ovl0_D_800fcba0[*(u8 *)(s2 + 0x99)].speed, aim);
     }
-    if (ovl0_func_800e3340(*(void **)(s2 + 0x38), sp28, 0, &spB8) == 1 &&
-        ovl0_func_800e3340(*(void **)(s2 + 0x38), sp58, 0, &spBC) == 1) {
+    if (ai_check_line_of_fire(*(void **)(s2 + 0x38), sp28, 0, &spB8) == 1 &&
+        ai_check_line_of_fire(*(void **)(s2 + 0x38), sp58, 0, &spBC) == 1) {
         *(f32 *)(s2 + 0xA4) = 0.0f;
-        ovl0_func_800e4ab8(*(void **)(s2 + 0x38), 2, sp28, &ovl0_D_800fcba0[*(u8 *)(s2 + 0x99)], 1, ovl0_D_800fcba0[*(u8 *)(s2 + 0x99)].speed, spB8);
-        ovl0_func_800e4ab8(*(void **)(s2 + 0x38), 2, sp58, &ovl0_D_800fcba0[*(u8 *)(s2 + 0x99)], 0, ovl0_D_800fcba0[*(u8 *)(s2 + 0x99)].speed, spBC);
+        ai_fire_projectile(*(void **)(s2 + 0x38), 2, sp28, &ovl0_D_800fcba0[*(u8 *)(s2 + 0x99)], 1, ovl0_D_800fcba0[*(u8 *)(s2 + 0x99)].speed, spB8);
+        ai_fire_projectile(*(void **)(s2 + 0x38), 2, sp58, &ovl0_D_800fcba0[*(u8 *)(s2 + 0x99)], 0, ovl0_D_800fcba0[*(u8 *)(s2 + 0x99)].speed, spBC);
         sndAddEmitter(0, s2, s2 + 0x24, 14.0f, 0.1f, 0, 0x1C, 0x78, 0x28);
     }
     return 0;
 }
 
-s32 ovl0_func_800d62c4(Wrapper_800d62c4 *arg0) {
+s32 AttackCraft_AimGun_B(Wrapper_800d62c4 *arg0) {
     extern s32 hob_inst_get_hardpoint(s32, void *, s32, void *, s32, s32);
-    extern s32 ovl0_func_800e2a60(s32, void *, f32, f32);
-    extern s32 ovl0_func_800e3340(s32, void *, s32, f32 *);
-    extern s32 ovl0_func_800e4ab8(s32, s32, void *, void *, s32, f32, f32);
+    extern s32 ai_turn_toward_lead_target(s32, void *, f32, f32);
+    extern s32 ai_check_line_of_fire(s32, void *, s32, f32 *);
+    extern s32 ai_fire_projectile(s32, s32, void *, void *, s32, f32, f32);
     extern s32 sndAddEmitter(s32, void *, void *, f32, f32, s32, s32, s32, s32);
     extern WpnCfg_800d62c4 ovl0_D_800fcba0[];
 
@@ -547,22 +547,22 @@ s32 ovl0_func_800d62c4(Wrapper_800d62c4 *arg0) {
     hob_inst_get_hardpoint(s0->unk30, "a", 0, &sp28, 0, 0);
     f = ((Sub_800d62c4 *)((u32)(D_801288b4 * 4) + (u32)s0->unk34))->unkDC;
     if (f != 0.0f) {
-        ovl0_func_800e2a60(s0->unk38, &sp28, ovl0_D_800fcba0[s0->unk99].unk1C, f);
+        ai_turn_toward_lead_target(s0->unk38, &sp28, ovl0_D_800fcba0[s0->unk99].unk1C, f);
     }
-    res = ovl0_func_800e3340(s0->unk38, &sp28, 1, &sp58);
+    res = ai_check_line_of_fire(s0->unk38, &sp28, 1, &sp58);
     if (res == 1) {
         s0->unkA8 = 0.0f;
-        ovl0_func_800e4ab8(s0->unk38, 2, &sp28, ovl0_D_800fcba0[s0->unk99].unkC, res, ovl0_D_800fcba0[s0->unk99].unk1C, sp58);
+        ai_fire_projectile(s0->unk38, 2, &sp28, ovl0_D_800fcba0[s0->unk99].unkC, res, ovl0_D_800fcba0[s0->unk99].unk1C, sp58);
         sndAddEmitter(0, s0, s0->unk24, 14.0f, 0.1f, 0, 0x1C, 0x78, 0x28);
     }
     return 0;
 }
 
-s32 ovl0_func_800d6404(Wrapper_800d6404 *arg0) {
+s32 AttackCraft_AimGun_C(Wrapper_800d6404 *arg0) {
     extern s32 hob_inst_get_hardpoint(s32, void *, s32, void *, s32, s32);
-    extern s32 ovl0_func_800e2a60(s32, void *, f32, f32);
-    extern u8 ovl0_func_800e3340(s32, void *, s32, f32 *);
-    extern s32 ovl0_func_800e4ab8(s32, s32, void *, void *, s32, f32, f32);
+    extern s32 ai_turn_toward_lead_target(s32, void *, f32, f32);
+    extern u8 ai_check_line_of_fire(s32, void *, s32, f32 *);
+    extern s32 ai_fire_projectile(s32, s32, void *, void *, s32, f32, f32);
     extern s32 sndAddEmitter(s32, void *, void *, f32, f32, s32, s32, s32, s32);
     extern WpnCfg_800d6404 ovl0_D_800fcba0[];
 
@@ -579,26 +579,26 @@ s32 ovl0_func_800d6404(Wrapper_800d6404 *arg0) {
     hob_inst_get_hardpoint(s1->unk30, "b", 0, &sp58, 0, 0);
     f = ((Sub_800d6404 *)((u32)(D_801288b4 * 4) + (u32)s1->unk34))->unkDC;
     if (f != 0.0f) {
-        ovl0_func_800e2a60(s1->unk38, &sp28, ovl0_D_800fcba0[s1->unk99].unk18, f);
-        ovl0_func_800e2a60(s1->unk38, &sp58, ovl0_D_800fcba0[s1->unk99].unk1C, f);
+        ai_turn_toward_lead_target(s1->unk38, &sp28, ovl0_D_800fcba0[s1->unk99].unk18, f);
+        ai_turn_toward_lead_target(s1->unk38, &sp58, ovl0_D_800fcba0[s1->unk99].unk1C, f);
     }
-    res1 = ovl0_func_800e3340(s1->unk38, &sp28, 0, &sp88);
+    res1 = ai_check_line_of_fire(s1->unk38, &sp28, 0, &sp88);
     if (res1 == 1) {
-        res2 = ovl0_func_800e3340(s1->unk38, &sp58, 0, &sp8C);
+        res2 = ai_check_line_of_fire(s1->unk38, &sp58, 0, &sp8C);
         if (res2 == 1) {
             s1->unkA4 = 0.0f;
             s1->unkA8 = 0.0f;
-            ovl0_func_800e4ab8(s1->unk38, 2, &sp28, ovl0_D_800fcba0[s1->unk99].unk0, res2, ovl0_D_800fcba0[s1->unk99].unk18, sp88);
-            ovl0_func_800e4ab8(s1->unk38, 2, &sp58, ovl0_D_800fcba0[s1->unk99].unkC, 0, ovl0_D_800fcba0[s1->unk99].unk1C, sp8C);
+            ai_fire_projectile(s1->unk38, 2, &sp28, ovl0_D_800fcba0[s1->unk99].unk0, res2, ovl0_D_800fcba0[s1->unk99].unk18, sp88);
+            ai_fire_projectile(s1->unk38, 2, &sp58, ovl0_D_800fcba0[s1->unk99].unkC, 0, ovl0_D_800fcba0[s1->unk99].unk1C, sp8C);
             sndAddEmitter(0, s1, s1->unk24, 14.0f, 0.1f, 0, 0x1C, 110, 40);
         }
     }
     return 0;
 }
 
-void ovl0_func_800d6600(Obj_800d6600 *arg0, f32 arg1) {
+void AttackCraft_UpdateFollowLeader(Obj_800d6600 *arg0, f32 arg1) {
     extern void func_80013e38(void *, void *, void *);
-    extern s32 func_80017f78(void *, f32);
+    extern s32 rot_matrix_angle_neg_call(void *, f32);
     extern s32 sincos_rotate_buffer_apply(void *, f32);
     extern Cfg_800d6600 ovl0_D_800fcbe0[];
 
@@ -608,16 +608,16 @@ void ovl0_func_800d6600(Obj_800d6600 *arg0, f32 arg1) {
     u8 res;
 
     for (i = 0; i < 2; i++) {
-        if (ovl0_func_800e217c(arg0->unk38) == 1) {
+        if (ai_has_valid_target(arg0->unk38) == 1) {
             saved = arg0->tf;
             sincos_rotate_buffer_apply(&mat, arg0->unk7C[i] + ovl0_D_800fcbe0[arg0->unk99].unk30[i]);
-            func_80017f78(&mat, arg0->unk74[i]);
+            rot_matrix_angle_neg_call(&mat, arg0->unk74[i]);
             func_80013e38(&mat, &saved.dir, &arg0->tf.dir);
             func_80013e38(&mat, &saved.up, &arg0->tf.up);
             switch (arg0->unk99) {
             case 0:
             case 1:
-                res = ovl0_func_800e226c(arg0->unk38);
+                res = ai_is_target_in_alt_cone(arg0->unk38);
                 break;
             default:
                 arg0->tf = saved;
@@ -626,10 +626,10 @@ void ovl0_func_800d6600(Obj_800d6600 *arg0, f32 arg1) {
             if (res == 1) {
                 switch (i) {
                 case 0:
-                    ovl0_func_800e4824(arg0->unk38, arg1, 0.0f, 0);
+                    ai_update_weapon(arg0->unk38, arg1, 0.0f, 0);
                     break;
                 case 1:
-                    ovl0_func_800e4824(arg0->unk38, arg1, 0.0f, 1);
+                    ai_update_weapon(arg0->unk38, arg1, 0.0f, 1);
                     break;
                 }
             }
@@ -666,9 +666,9 @@ static inline f32 SignedAnglePitch(Vec3 *v1, Vec3 *v2) {
     return angle;
 }
 
-void ovl0_func_800d6810(Obj *arg0, f32 arg1) {
+void AttackCraft_UpdateMove(Obj *arg0, f32 arg1) {
     extern void func_80013e38(Mat34 *, Vec3 *, Vec3 *);
-    extern void func_80017f78(Mat34 *, f32);
+    extern void rot_matrix_angle_neg_call(Mat34 *, f32);
     extern void sincos_rotate_buffer_apply(Mat34 *, f32);
     extern void pose_to_mtx34_scaled(Mat34 *, Obj *, f32);
     extern TrainLeadTable ovl0_D_800fcba0[];
@@ -689,15 +689,15 @@ void ovl0_func_800d6810(Obj *arg0, f32 arg1) {
         hal_MtxInverse(&m1, &m0);
         if (arg0->kind != 0) {
             hasTarget = 0;
-            if (ovl0_func_800e217c(arg0->ai) == 1) {
-                hasTarget = (ovl0_func_800e2468(arg0->ai) == 1);
+            if (ai_has_valid_target(arg0->ai) == 1) {
+                hasTarget = (ai_is_target_in_cone(arg0->ai) == 1);
             }
         } else {
             switch (i) {
                 case 0:
                     hasTarget = 0;
-                    if (ovl0_func_800e217c(arg0->ai) == 1) {
-                        hasTarget = (ovl0_func_800e2468(arg0->ai) == 1);
+                    if (ai_has_valid_target(arg0->ai) == 1) {
+                        hasTarget = (ai_is_target_in_cone(arg0->ai) == 1);
                     }
                     break;
                 case 1:
@@ -706,8 +706,8 @@ void ovl0_func_800d6810(Obj *arg0, f32 arg1) {
                     arg0->fwd.x = -arg0->fwd.x;
                     arg0->fwd.y = -arg0->fwd.y;
                     arg0->fwd.z = -arg0->fwd.z;
-                    if (ovl0_func_800e217c(arg0->ai) == 1) {
-                        hasTarget = (ovl0_func_800e2468(arg0->ai) == 1);
+                    if (ai_has_valid_target(arg0->ai) == 1) {
+                        hasTarget = (ai_is_target_in_cone(arg0->ai) == 1);
                     }
                     arg0->fwd = dir;
                     break;
@@ -718,14 +718,14 @@ void ovl0_func_800d6810(Obj *arg0, f32 arg1) {
         if (hasTarget == 1) {
             f32 angle;
 
-            ovl0_func_800e45b0(arg0, ovl0_func_800e4474(arg0->ai, &tgtFrame), ovl0_D_800fcba0[arg0->kind].leadMode[i], &leadPos);
+            ai_predict_target_pos(arg0, ai_get_target_pose(arg0->ai, &tgtFrame), ovl0_D_800fcba0[arg0->kind].leadMode[i], &leadPos);
             func_80013e38(&m1, &leadPos, &cur);
             cur.x += ovl0_D_800fcbe0[arg0->kind].aimOfs[i].x * arg0->scale;
             cur.y += ovl0_D_800fcbe0[arg0->kind].aimOfs[i].y * arg0->scale;
             cur.z += ovl0_D_800fcbe0[arg0->kind].aimOfs[i].z * arg0->scale;
             hal_VecNormalizeTo(&dir, &cur);
             sincos_rotate_buffer_apply(&m0, arg0->pitch[i] + ovl0_D_800fcbe0[arg0->kind].baseAngle[i]);
-            func_80017f78(&m0, arg0->yaw[i]);
+            rot_matrix_angle_neg_call(&m0, arg0->yaw[i]);
             func_80013e38(&m0, &ovl0_D_800fcb5c, &cur);
             angle = math_acos_via_asin_complement(three_component_dot_product(&cur, &dir)) * 57.29578f;
             if (angle > 0.001f) {
@@ -742,7 +742,7 @@ void ovl0_func_800d6810(Obj *arg0, f32 arg1) {
                 func_80013f98(&axis, &cur, &dir);
                 hal_VecNormalize(&axis);
                 quat_from_unit_axis_angle(&q, &axis, angle);
-                func_8001721c(&q, &cur, &dir);
+                quat_rotate_vector(&q, &cur, &dir);
                 axis.y = 0.0f;
                 axis.x = dir.x;
                 axis.z = dir.z;
@@ -792,7 +792,7 @@ void ovl0_func_800d6810(Obj *arg0, f32 arg1) {
             f32 angle;
 
             sincos_rotate_buffer_apply(&m2, arg0->pitch[i]);
-            func_80017f78(&m2, arg0->yaw[i]);
+            rot_matrix_angle_neg_call(&m2, arg0->yaw[i]);
             func_80013e38(&m2, &ovl0_D_800fcb5c, &cur2);
             angle = math_acos_via_asin_complement(three_component_dot_product(&ovl0_D_800fcb5c, &cur2)) * 57.29578f;
             if (angle > 0.001f) {
@@ -809,7 +809,7 @@ void ovl0_func_800d6810(Obj *arg0, f32 arg1) {
                 hal_VecNormalize(&axis);
                 quat_from_unit_axis_angle(&q, &axis, angle);
                 do {
-                func_8001721c(&q, &cur2, &dir2);
+                quat_rotate_vector(&q, &cur2, &dir2);
                 axis.y = 0.0f;
                 axis.x = dir2.x;
                 axis.z = dir2.z;
@@ -833,7 +833,7 @@ static inline void pre_xform_800d70fc(f32 *m, Anim_800d70fc *a) {
         vec3_add_inplace(m, -a->pivot.x, -a->pivot.y, -a->pivot.z);
     }
     if ((a->flags & 2) != 0) {
-        func_80017e80(m, a->scale.x, a->scale.y, a->scale.z);
+        matrix_scale_mul(m, a->scale.x, a->scale.y, a->scale.z);
     }
     if ((a->flags & 4) != 0) {
         quat_to_matrix_convert_b(m, a->rot);
@@ -852,23 +852,23 @@ static inline void post_xform_800d70fc(f32 *m, Anim_800d70fc *a) {
     }
 }
 
-void ovl0_func_800d70fc(Obj_800d70fc *arg0, f32 arg1) {
+void AttackCraft_UpdateDrawFrames(Obj_800d70fc *arg0, f32 arg1) {
     extern s32 vec3_add_inplace(f32 *, f32, f32, f32);
-    extern s32 func_80017edc(f32 *, f32);
-    extern s32 func_80017f78(f32 *, f32);
+    extern s32 sincos_rotate_buffer_scaled(f32 *, f32);
+    extern s32 rot_matrix_angle_neg_call(f32 *, f32);
     extern void pose_to_mtx34_scaled(void *, void *, f32);
     extern Cfg_800d70fc ovl0_D_800fcbe0[];
 
     s32 i;
 
     pose_to_mtx34_scaled(arg0->model + 0x28, arg0, arg0->unk70);
-    if (ovl0_func_800e3bd8(arg0->ai) > 0) {
+    if (ai_get_hp(arg0->ai) > 0) {
         for (i = 0; i < 2; i++) {
             if (arg0->partA[i] != NULL) {
                 f32 *m = arg0->partA[i]->mat;
                 Anim_800d70fc *a = arg0->animA[i];
                 pre_xform_800d70fc(m, a);
-                func_80017f78(m, arg0->yaw[i]);
+                rot_matrix_angle_neg_call(m, arg0->yaw[i]);
                 post_xform_800d70fc(m, a);
             }
             if (arg0->partB[i] != NULL) {
@@ -878,7 +878,7 @@ void ovl0_func_800d70fc(Obj_800d70fc *arg0, f32 arg1) {
                 if (arg0->partC[i] == NULL) {
                     vec3_add_inplace(m, 0.0f, 0.0f, -arg0->recoil[i] * ovl0_D_800fcbe0[arg0->unk99].recoilScale[i]);
                 }
-                func_80017edc(m, arg0->pitch[i]);
+                sincos_rotate_buffer_scaled(m, arg0->pitch[i]);
                 post_xform_800d70fc(m, a);
             }
             if (arg0->partC[i] != NULL) {
@@ -892,7 +892,7 @@ void ovl0_func_800d70fc(Obj_800d70fc *arg0, f32 arg1) {
     }
 }
 
-void ovl0_func_800d7588(Obj_800d7588 *arg0) {
+void AttackCraft_SpawnEffects(Obj_800d7588 *arg0) {
     extern s32 sndAddEmitter(s32, Obj_800d7588 *, Vec3_800d7588 *, f32, f32, s32, s32, s32, s32);
 
     Vec3_800d7588 p;
@@ -908,7 +908,7 @@ void ovl0_func_800d7588(Obj_800d7588 *arg0) {
         coll_model_world_center_get(arg0->inst, &center);
         s = arg0->scale * 13.333f;
         ion_spark_spawn(&center, arg0->radius * 2.5f);
-        func_80056438(arg0);
+        Shockwave_Spawn(arg0);
         switch (arg0->kind) {
         case 0:
             sndAddEmitter(0, arg0, &arg0->vel, 24.0f, 0.5f, 0, 0x20, 0x7D, 0x50);
@@ -922,7 +922,7 @@ void ovl0_func_800d7588(Obj_800d7588 *arg0) {
             f32 a;
             f32 c;
             f32 d;
-            func_80066b2c(&p, &v, arg0->radius * 0.5f, 60, 0, 0);
+            random_cone_dir(&p, &v, arg0->radius * 0.5f, 60, 0, 0);
             p.x += center.x;
             p.y += center.y;
             p.z += center.z;
@@ -930,7 +930,7 @@ void ovl0_func_800d7588(Obj_800d7588 *arg0) {
             a = fabs(((f32)(func_80003b60() & 0x7F) - 64.0f) / 12.8f) + 12.0;
             c = fabs(((f32)(func_80003b60() & 0x7F) - 64.0f) * 0.015625f) + 1.0;
             d = fabs(((f32)(func_80003b60() & 0x7F) - 64.0f) / 320.0f) + 0.20000000298023224;
-            func_80066e84(&p, &v, a, c, d);
+            Sfx_SpawnDebris(&p, &v, a, c, d);
         }
         water_splash_spawn(arg0, s * 1.5f, s * 2.5f, s * 3.0f, s * 6.0f, 1.0f);
         break;
@@ -938,7 +938,7 @@ void ovl0_func_800d7588(Obj_800d7588 *arg0) {
         coll_model_world_center_get(arg0->inst, &center);
         s = arg0->scale * 40.0f;
         ion_spark_spawn(&center, arg0->radius * 2.5f);
-        func_80056438(arg0);
+        Shockwave_Spawn(arg0);
         switch (arg0->kind) {
         case 0:
             sndAddEmitter(0, arg0, &arg0->vel, 24.0f, 0.5f, 0, 0x20, 0x7D, 0x50);
@@ -947,14 +947,14 @@ void ovl0_func_800d7588(Obj_800d7588 *arg0) {
             sndAddEmitter(0, arg0, &arg0->vel, 24.0f, 0.7f, 0, 0x20, 0x7D, 0x50);
             break;
         }
-        func_80067184(0x8002, &center, 0, NULL, s * 0.75f, s * 1.2f, 1.0f, 0.6f);
-        func_80067184(0x8001, &center, 0, &color, s * 0.5f, s * 0.7f, 1.0f, 0.4f);
+        shockwave_spawn(0x8002, &center, 0, NULL, s * 0.75f, s * 1.2f, 1.0f, 0.6f);
+        shockwave_spawn(0x8001, &center, 0, &color, s * 0.5f, s * 0.7f, 1.0f, 0.4f);
         count = ((s16)func_80003b60()) % 5 + 10;
         for (i = 0; i < count; i++) {
             f32 a;
             f32 c;
             f32 d;
-            func_80066b2c(&p, &v, arg0->radius * 0.5f, 60, 0, 0);
+            random_cone_dir(&p, &v, arg0->radius * 0.5f, 60, 0, 0);
             p.x += center.x;
             p.y += center.y;
             p.z += center.z;
@@ -962,7 +962,7 @@ void ovl0_func_800d7588(Obj_800d7588 *arg0) {
             a = fabs(((f32)(func_80003b60() & 0x7F) - 64.0f) / 12.8f) + 12.0;
             c = fabs(((f32)(func_80003b60() & 0x7F) - 64.0f) * 0.03125f) + 2.5;
             d = fabs(((f32)(func_80003b60() & 0x7F) - 64.0f) / 320.0f) + 0.20000000298023224;
-            func_80066e84(&p, &v, a, c, d);
+            Sfx_SpawnDebris(&p, &v, a, c, d);
         }
         water_splash_spawn(arg0, s * 4.0f, s * 6.0f, s * 5.0f, s * 10.0f, 2.0f);
         break;
@@ -996,8 +996,8 @@ static inline void AttackCraft_UpdateSpin(AttackCraftVars *acraft, f32 dt) {
 
 s32 AttackCraft_Handler(GameObj *obj, u16 msg, void *data) {
     extern void vec3_add_inplace(Mat34 *, f32, f32, f32);
-    extern void func_80017edc(Mat34 *, f32);
-    extern void func_80017f78(Mat34 *, f32);
+    extern void sincos_rotate_buffer_scaled(Mat34 *, f32);
+    extern void rot_matrix_angle_neg_call(Mat34 *, f32);
     extern void hob_inst_get_hardpoint(ModelInst *, const char *, s32, ObjBody *, Mat34 *, s32);
     extern void sndAddEmitter(s32, AttackCraftVars *, Vec3 *, f32, f32, s32, s32, s32, s32);
     extern AttackCraftNodeNames ovl0_D_800fcbe0[];
@@ -1013,7 +1013,7 @@ s32 AttackCraft_Handler(GameObj *obj, u16 msg, void *data) {
             u8 *pathName;
             AttackCraftShadowInfo *si;
 
-            acraft = (AttackCraftVars *)func_800020c0(0x138, 0);
+            acraft = (AttackCraftVars *)heap_alloc(0x138, 0);
             obj->data = acraft;
             acraft->actor = a;
             switch (a->baseType) {
@@ -1033,13 +1033,13 @@ s32 AttackCraft_Handler(GameObj *obj, u16 msg, void *data) {
             acraft->pos.x = a->pos.x;
             acraft->pos.y = a->pos.y;
             acraft->pos.z = a->pos.z;
-            func_800515d8(acraft, a->euler.x, a->euler.y, a->euler.z);
+            pose_set_euler(acraft, a->euler.x, a->euler.y, a->euler.z);
             acraft->vel.x = acraft->vel.y = acraft->vel.z = 0.0f;
             inv = 1.0f / acraft->inst->def->radius;
             acraft->scale = inv * a->scale.x;
             hal_MtxSetScale(&acraft->inst->local, inv * a->scale.x, inv * a->scale.y, inv * a->scale.z);
-            func_80017edc(&acraft->inst->local, a->euler.x);
-            func_80017f78(&acraft->inst->local, a->euler.y);
+            sincos_rotate_buffer_scaled(&acraft->inst->local, a->euler.x);
+            rot_matrix_angle_neg_call(&acraft->inst->local, a->euler.y);
             rot_matrix_angle_fill(&acraft->inst->local, a->euler.z);
             vec3_add_inplace(&acraft->inst->local, acraft->pos.x, acraft->pos.y, acraft->pos.z);
             acraft->radius = acraft->inst->def->sphereScale * acraft->scale;
@@ -1051,36 +1051,36 @@ s32 AttackCraft_Handler(GameObj *obj, u16 msg, void *data) {
             acraft->wakeTimer = 0.0f;
             for (i = 0; i < 2; i++) {
                 if (ovl0_D_800fcbe0[acraft->kind].swivel[i] != NULL) {
-                    acraft->swivel[i] = func_80050c98(acraft->inst, ovl0_D_800fcbe0[acraft->kind].swivel[i], &acraft->swivelInfo[i]);
+                    acraft->swivel[i] = hob_inst_find_node_by_name(acraft->inst, ovl0_D_800fcbe0[acraft->kind].swivel[i], &acraft->swivelInfo[i]);
                 } else {
                     acraft->swivel[i] = NULL;
                 }
                 if (ovl0_D_800fcbe0[acraft->kind].barrel[i] != NULL) {
-                    acraft->barrel[i] = func_80050c98(acraft->inst, ovl0_D_800fcbe0[acraft->kind].barrel[i], &acraft->barrelInfo[i]);
+                    acraft->barrel[i] = hob_inst_find_node_by_name(acraft->inst, ovl0_D_800fcbe0[acraft->kind].barrel[i], &acraft->barrelInfo[i]);
                 } else {
                     acraft->barrel[i] = NULL;
                 }
                 if (ovl0_D_800fcbe0[acraft->kind].slide[i] != NULL) {
-                    acraft->slide[i] = func_80050c98(acraft->inst, ovl0_D_800fcbe0[acraft->kind].slide[i], &acraft->slideInfo[i]);
+                    acraft->slide[i] = hob_inst_find_node_by_name(acraft->inst, ovl0_D_800fcbe0[acraft->kind].slide[i], &acraft->slideInfo[i]);
                 } else {
                     acraft->slide[i] = NULL;
                 }
             }
-            acraft->objNode = func_80035a54(D_8012a130[0xE], obj);
-            acraft->targetNode = func_80035a54(D_8012a130[a->side == 1 ? 0x17 : 0x16], obj);
-            acraft->sideNode = func_80035a54(D_8012a130[a->side == 1 ? 7 : 9], obj);
+            acraft->objNode = actor_list_add(D_8012a130[0xE], obj);
+            acraft->targetNode = actor_list_add(D_8012a130[a->side == 1 ? 0x17 : 0x16], obj);
+            acraft->sideNode = actor_list_add(D_8012a130[a->side == 1 ? 7 : 9], obj);
             if (a->inRadarList != 0) {
-                acraft->radarNode = func_80035a54(D_8012a130[a->side == 1 ? 0xD : 0xC], obj);
+                acraft->radarNode = actor_list_add(D_8012a130[a->side == 1 ? 0xD : 0xC], obj);
             } else {
                 acraft->radarNode = 0xFFFF;
             }
-            ovl0_func_800de048(&acraft->ai, 0, obj, ovl0_func_800d5ed0, 0);
+            actor_ai_create(&acraft->ai, 0, obj, AttackCraft_OnAiReset, 0);
             acraft->engineOn = 0;
             pathName = (u8 *)(a->pathNameOfs + (u32)a);
             if (*pathName != '-') {
                 ai_path_attach_ex(acraft->ai, Actor_Find(pathName), acraft->moveSpeed, acraft->actor->pathStart, acraft->actor->liftDist, acraft->actor->liftRoll, 0);
-                ovl0_func_800eb67c(acraft->ai, 0x14, 0);
-                ovl0_func_800eb37c(acraft->ai, acraft->actor->pathA0);
+                ai_path_update_flags(acraft->ai, 0x14, 0);
+                ai_path_set_hover_height(acraft->ai, acraft->actor->pathA0);
                 switch (acraft->kind) {
                     case 0:
                         acraft->engineOn = 1;
@@ -1106,19 +1106,19 @@ s32 AttackCraft_Handler(GameObj *obj, u16 msg, void *data) {
             } else {
                 acraft->shadow = NULL;
             }
-            func_80065e08(&acraft->glowsType, acraft->inst);
+            Sfx_AttachCraftGlows(&acraft->glowsType, acraft->inst);
             break;
         }
         case 2: {
             if (acraft->engineOn == 1) {
                 acraft->engineOn = 0;
-                func_800868bc(acraft->engine);
+                _sndRemoveEmitter(acraft->engine);
             }
             if (acraft->shadow != NULL) {
                 heap_free(acraft->shadow);
             }
-            Ai_OnDestroyed(acraft->ai, ovl0_func_800e3bd8(acraft->ai) <= 0, acraft->actor, 0, &acraft->actor->ev70);
-            ovl0_func_800de144(&acraft->ai);
+            Ai_OnDestroyed(acraft->ai, ai_get_hp(acraft->ai) <= 0, acraft->actor, 0, &acraft->actor->ev70);
+            actor_ai_destroy(&acraft->ai);
             Sfx_FreeGlows(&acraft->glowsType, acraft->inst);
             hob_inst_destroy(acraft->inst);
             break;
@@ -1148,15 +1148,15 @@ s32 AttackCraft_Handler(GameObj *obj, u16 msg, void *data) {
                 case 1: {
                     Vec3 vel;
 
-                    ovl0_func_8009b9b0(acraft, dt, acraft->actor->zones);
+                    L3d_CheckZone(acraft, dt, acraft->actor->zones);
                     AiMove_Update(acraft->ai, dt);
                     AttackCraft_UpdateSpin(acraft, dt);
-                    ovl0_func_800d70fc(acraft, dt);
+                    AttackCraft_UpdateDrawFrames(acraft, dt);
                     switch (acraft->kind) {
                         case 0:
-                            ovl0_func_800e18a0(acraft->ai, acraft->actor->targetMode1, acraft->actor->targetMode2, dt);
-                            ovl0_func_800d6810(acraft, dt);
-                            ovl0_func_800d6600(acraft, dt);
+                            ai_acquire_target(acraft->ai, acraft->actor->targetMode1, acraft->actor->targetMode2, dt);
+                            AttackCraft_UpdateMove(acraft, dt);
+                            AttackCraft_UpdateFollowLeader(acraft, dt);
                             acraft->wakeTimer -= dt;
                             if (acraft->wakeTimer <= 0.0f) {
                                 if (D_80121740 == 3 && D_80121733 == 0) {
@@ -1171,9 +1171,9 @@ s32 AttackCraft_Handler(GameObj *obj, u16 msg, void *data) {
                             }
                             break;
                         case 1: {
-                            ovl0_func_800e18a0(acraft->ai, acraft->actor->targetMode1, acraft->actor->targetMode2, dt);
-                            ovl0_func_800d6810(acraft, dt);
-                            ovl0_func_800d6600(acraft, dt);
+                            ai_acquire_target(acraft->ai, acraft->actor->targetMode1, acraft->actor->targetMode2, dt);
+                            AttackCraft_UpdateMove(acraft, dt);
+                            AttackCraft_UpdateFollowLeader(acraft, dt);
                             acraft->wakeTimer -= dt;
                             if (acraft->wakeTimer <= 0.0f) {
                                 ObjBody f0;
@@ -1204,24 +1204,24 @@ s32 AttackCraft_Handler(GameObj *obj, u16 msg, void *data) {
                     break;
                 }
                 case 2:
-                    ovl0_func_800d7588(acraft);
-                    func_80036144(obj->id);
+                    AttackCraft_SpawnEffects(acraft);
+                    actor_destroy(obj->id);
                     return 1;
                 default:
                     break;
             }
-            if (acraft->actor->removeWhenFar == 0 || func_8003f0d0(acraft) != 0) {
+            if (acraft->actor->removeWhenFar == 0 || level_obj_in_despawn_range(acraft) != 0) {
                 acraft->farTicks = 0;
             } else {
                 acraft->farTicks++;
                 if (acraft->farTicks > 0x14) {
-                    func_80036144(obj->id);
+                    actor_destroy(obj->id);
                     return 1;
                 }
             }
-            ovl0_func_800de180(acraft->ai);
+            actor_ai_despawn_if_flagged(acraft->ai);
             if (acraft->glowsType != 0xFF) {
-                func_800676e0(&acraft->glowsType, acraft->inst, *(f32 *)data);
+                Sfx_AnimateGlows(&acraft->glowsType, acraft->inst, *(f32 *)data);
             }
             break;
         }
@@ -1231,7 +1231,7 @@ s32 AttackCraft_Handler(GameObj *obj, u16 msg, void *data) {
                 sndUpdateEmitter(acraft->engine, acraft, &acraft->vel, acraft->engineVolume);
             }
             if (Model_Draw(args->view, acraft->inst, acraft, acraft->radius) != 0 && acraft->glowsType != 0xFF) {
-                func_80066428(&acraft->glowsType, acraft->inst, data);
+                model_flares_submit(&acraft->glowsType, acraft->inst, data);
             }
             if (acraft->shadow != NULL) {
                 shadow_mesh_submit(args->drawList, args->view, acraft, acraft->shadow);
@@ -1240,8 +1240,8 @@ s32 AttackCraft_Handler(GameObj *obj, u16 msg, void *data) {
         }
         case 5: {
             HitMsg *hit = (HitMsg *)data;
-            if (ovl0_func_800e3bd8(acraft->ai) > 0) {
-                func_8006ad68(data);
+            if (ai_get_hp(acraft->ai) > 0) {
+                weapon_hit_fx_spawn(data);
                 switch (acraft->kind) {
                     case 0:
                         sndAddEmitter(0, acraft, &acraft->vel, 20.0f, 0.5f, 0, 0x29, 0x7D, 0x50);
@@ -1252,27 +1252,27 @@ s32 AttackCraft_Handler(GameObj *obj, u16 msg, void *data) {
                     default:
                         break;
                 }
-                if (ovl0_func_800e4368(acraft->ai) == 1 && D_80121709 == 0) {
-                    ovl0_func_800e182c(0x1F4);
+                if (ai_get_faction(acraft->ai) == 1 && D_80121709 == 0) {
+                    Speech_Stub(0x1F4);
                 }
-                if (ovl0_func_800e3c0c(acraft->ai, hit->damage) <= 0) {
+                if (ai_sub_hp(acraft->ai, hit->damage) <= 0) {
                     acraft->state = 2;
-                    func_80035ba0(acraft->objNode, obj);
+                    actor_list_remove(acraft->objNode, obj);
                     if (acraft->radarNode != 0xFFFF) {
-                        func_80035ba0(acraft->radarNode, obj);
+                        actor_list_remove(acraft->radarNode, obj);
                     }
-                    func_8005a334(acraft->actor->ev78, acraft->actor->ev7C, acraft->actor->ev70, acraft->actor->ev74, acraft->actor->ev80, acraft->actor->ev84);
-                    ovl0_func_800e4d4c(obj);
-                    ovl0_func_800e4510(acraft->ai);
-                    ovl0_func_800e4590(obj);
+                    Actor_ApplyFlags(acraft->actor->ev78, acraft->actor->ev7C, acraft->actor->ev70, acraft->actor->ev74, acraft->actor->ev80, acraft->actor->ev84);
+                    Ai_CountMode1(obj);
+                    ai_clear_target(acraft->ai);
+                    actor_entry_mark_dead(obj);
                     if (acraft->engineOn == 1) {
                         acraft->engineOn = 0;
-                        func_800868bc(acraft->engine);
+                        _sndRemoveEmitter(acraft->engine);
                     }
                 }
             }
             if (hit->sourceId != 0xFFFF) {
-                func_80036144(hit->sourceId);
+                actor_destroy(hit->sourceId);
             }
             break;
         }
@@ -1280,7 +1280,7 @@ s32 AttackCraft_Handler(GameObj *obj, u16 msg, void *data) {
             NoteMsg *note = (NoteMsg *)data;
             switch (note->kind) {
                 case 1:
-                    ovl0_func_800eb640(acraft->ai, *(f32 *)&note->f0, note->f9, note->fA, note->f8, note->f4);
+                    ai_path_set_trail_params(acraft->ai, *(f32 *)&note->f0, note->f9, note->fA, note->f8, note->f4);
                     break;
                 case 2:
                 case 3:
@@ -1289,18 +1289,18 @@ s32 AttackCraft_Handler(GameObj *obj, u16 msg, void *data) {
                 case 7:
                     break;
                 case 5:
-                    ovl0_func_800eb6bc(acraft->ai, *(f32 *)&note->f4, *(f32 *)&note->f8, *(f32 *)&note->fC, note->f10);
+                    ai_path_set_speed(acraft->ai, *(f32 *)&note->f4, *(f32 *)&note->f8, *(f32 *)&note->fC, note->f10);
                     break;
                 case 8:
-                    if (ovl0_func_800e3bd8(acraft->ai) > 0) {
-                        func_80035ba0(acraft->targetNode, obj);
-                        acraft->targetNode = func_80035a54(D_8012a130[note->f0 == 1 ? 0x17 : 0x16], obj);
-                        func_80035ba0(acraft->sideNode, obj);
-                        acraft->sideNode = func_80035a54(D_8012a130[note->f0 == 1 ? 7 : 9], obj);
+                    if (ai_get_hp(acraft->ai) > 0) {
+                        actor_list_remove(acraft->targetNode, obj);
+                        acraft->targetNode = actor_list_add(D_8012a130[note->f0 == 1 ? 0x17 : 0x16], obj);
+                        actor_list_remove(acraft->sideNode, obj);
+                        acraft->sideNode = actor_list_add(D_8012a130[note->f0 == 1 ? 7 : 9], obj);
                         if (acraft->radarNode != 0xFFFF) {
-                            func_80035ba0(acraft->radarNode, obj);
+                            actor_list_remove(acraft->radarNode, obj);
                             if (acraft->actor->inRadarList != 0) {
-                                acraft->radarNode = func_80035a54(D_8012a130[note->f0 == 1 ? 0xD : 0xC], obj);
+                                acraft->radarNode = actor_list_add(D_8012a130[note->f0 == 1 ? 0xD : 0xC], obj);
                             }
                         }
                         Ai_SetMode(acraft->ai, note->f0);
@@ -1312,7 +1312,7 @@ s32 AttackCraft_Handler(GameObj *obj, u16 msg, void *data) {
             break;
         }
         case 7:
-            ovl0_func_800e1840(obj, data);
+            Ai_ForwardHit(obj, data);
             break;
         default:
             break;

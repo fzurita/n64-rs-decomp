@@ -21,7 +21,7 @@ extern s32 Script_WinMission();
 extern s32 Script_PlayCutscene();
 extern s32 Script_SayDelayed(s32, f32);
 extern void Script_PlayJingle();
-extern s32 ovl0_func_800b95b8(f32);
+extern s32 Script_SetVar70406c(f32);
 
 s32 Mission_KileII_Update(void) {
     s32 temp_v0;
@@ -139,16 +139,16 @@ s32 Mission_KileII_Update(void) {
     return 0;
 }
 
-s32 ovl0_func_800f65fc(void) {
+s32 Mission_KileII_Init(void) {
     ovl0_D_800fec80 = 0;
     ovl0_D_800fec84 = 0;
     ovl0_D_800fec88 = 0;
     ovl0_D_800fec8c = 0;
     ovl0_D_800fec90 = 0;
-    ovl0_func_800b95b8(7.5f);
+    Script_SetVar70406c(7.5f);
     return 0;
 }
 
-s32 ovl0_func_800f6648(void) {
+s32 Mission_KileII_Start(void) {
     return 0;
 }

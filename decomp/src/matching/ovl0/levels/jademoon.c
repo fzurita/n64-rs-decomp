@@ -6,42 +6,42 @@ extern s32 ovl0_D_800fec74;
 extern s32 ovl0_D_8009a9d0;
 extern s32 ovl0_D_8009a9d8;
 
-extern s32 ovl0_func_800b90fc();
+extern s32 Script_AddEvent();
 extern s32 Script_SetFlag(s32, u8);
 extern s32 Script_AddDeferredCall(void *, f32);
 extern s32 Script_PlayCutscene(void *);
 extern void Script_QueueBoxSong(void *, s32);
 extern void Script_PlayJingle(s32);
-extern void ovl0_func_800b95c4();
+extern void Script_Say();
 extern s32 Script_GetCounter();
-extern s32 ovl0_func_800b907c();
+extern s32 Script_SetByte7041de();
 extern s32 Script_FailMission();
 extern s32 Script_WinMission();
 void Mission_JadeMoon_Flag32_Bonus2_CutsceneCamera1_Etc(void);
-void ovl0_func_800f5b0c(void);
-void ovl0_func_800f5b28(void);
-void ovl0_func_800f5b48(void);
-void ovl0_func_800f5b68(void);
-void ovl0_func_800f5b88(void);
-void ovl0_func_800f5bf0(void);
-void ovl0_func_800f5c40(void);
-void ovl0_func_800f5c70(void);
-void ovl0_func_800f5c90(void);
-void ovl0_func_800f5cb0(void);
+void Mission_JadeMoon_OnStructure1Lost(void);
+void Mission_JadeMoon_OnStructure2Lost(void);
+void Mission_JadeMoon_OnStructure3Lost(void);
+void Mission_JadeMoon_OnMissileTurretCue(void);
+void Mission_JadeMoon_OnBaseDefensesCue(void);
+void Mission_JadeMoon_OnOpeningBriefCue(void);
+void Mission_JadeMoon_OnShieldDownCue(void);
+void Mission_JadeMoon_OnSupplyDepotCue(void);
+void Mission_JadeMoon_OnReinforcementCue(void);
+void Mission_JadeMoon_ReenableHudByte(void);
 
-s32 ovl0_func_800f58d0(void) {
+s32 Mission_JadeMoon_Init(void) {
     ovl0_D_800fec70 = 0;
     ovl0_D_800fec74 = 0;
-    ovl0_func_800b90fc(&Mission_JadeMoon_Flag32_Bonus2_CutsceneCamera1_Etc, 0x23, 1, 0, 0);
-    ovl0_func_800b90fc(&ovl0_func_800f5b0c, 0, 0, 2, 1);
-    ovl0_func_800b90fc(&ovl0_func_800f5b28, 0, 0, 2, 2);
-    ovl0_func_800b90fc(&ovl0_func_800f5b48, 0, 0, 2, 3);
-    ovl0_func_800b90fc(&ovl0_func_800f5b68, 0x20, 1, 0, 0);
-    ovl0_func_800b90fc(&ovl0_func_800f5b88, 4, 1, 0, 0);
-    ovl0_func_800b90fc(&ovl0_func_800f5bf0, 2, 1, 0, 0);
-    ovl0_func_800b90fc(&ovl0_func_800f5c40, 0x28, 1, 0, 0);
-    ovl0_func_800b90fc(&ovl0_func_800f5c70, 0x1F, 1, 0, 0);
-    ovl0_func_800b90fc(&ovl0_func_800f5c90, 0x33, 1, 0, 0);
+    Script_AddEvent(&Mission_JadeMoon_Flag32_Bonus2_CutsceneCamera1_Etc, 0x23, 1, 0, 0);
+    Script_AddEvent(&Mission_JadeMoon_OnStructure1Lost, 0, 0, 2, 1);
+    Script_AddEvent(&Mission_JadeMoon_OnStructure2Lost, 0, 0, 2, 2);
+    Script_AddEvent(&Mission_JadeMoon_OnStructure3Lost, 0, 0, 2, 3);
+    Script_AddEvent(&Mission_JadeMoon_OnMissileTurretCue, 0x20, 1, 0, 0);
+    Script_AddEvent(&Mission_JadeMoon_OnBaseDefensesCue, 4, 1, 0, 0);
+    Script_AddEvent(&Mission_JadeMoon_OnOpeningBriefCue, 2, 1, 0, 0);
+    Script_AddEvent(&Mission_JadeMoon_OnShieldDownCue, 0x28, 1, 0, 0);
+    Script_AddEvent(&Mission_JadeMoon_OnSupplyDepotCue, 0x1F, 1, 0, 0);
+    Script_AddEvent(&Mission_JadeMoon_OnReinforcementCue, 0x33, 1, 0, 0);
     return 0;
 }
 
@@ -65,32 +65,32 @@ void Mission_JadeMoon_Flag32_Bonus2_CutsceneCamera1_Etc(void) {
     Script_PlayJingle(0);
     Script_QueueBoxSong(&ovl0_D_8009a9d8, 0);
     Script_SetByte7041c0(0, 0);
-    Script_AddDeferredCall(&ovl0_func_800f5cb0, 10.0f);
+    Script_AddDeferredCall(&Mission_JadeMoon_ReenableHudByte, 10.0f);
 }
 
-void ovl0_func_800f5b0c(void) {
-    ovl0_func_800b95c4(0xB);
+void Mission_JadeMoon_OnStructure1Lost(void) {
+    Script_Say(0xB);
 }
 
-void ovl0_func_800f5b28(void) {
+void Mission_JadeMoon_OnStructure2Lost(void) {
     extern f32 Script_SayDelayed(s32, f32);
 
     Script_SayDelayed(0xB, 1.0f);
 }
 
-void ovl0_func_800f5b48(void) {
+void Mission_JadeMoon_OnStructure3Lost(void) {
     extern f32 Script_SayDelayed(s32, f32);
 
     Script_SayDelayed(0x15D, 1.0f);
 }
 
-void ovl0_func_800f5b68(void) {
+void Mission_JadeMoon_OnMissileTurretCue(void) {
     extern f32 Script_SayDelayed(s32, f32);
 
     Script_SayDelayed(0xAF, 1.0f);
 }
 
-void ovl0_func_800f5b88(void) {
+void Mission_JadeMoon_OnBaseDefensesCue(void) {
     extern s32 Script_GetFlag();
     extern s32 Script_SayDelayed(s32, f32);
 
@@ -101,7 +101,7 @@ void ovl0_func_800f5b88(void) {
     }
 }
 
-void ovl0_func_800f5bf0(void) {
+void Mission_JadeMoon_OnOpeningBriefCue(void) {
     extern s32 Script_SayDelayed(s32, f32);
 
     Script_SayDelayed(0x239, 0.0f);
@@ -110,7 +110,7 @@ void ovl0_func_800f5bf0(void) {
     Script_SayDelayed(0x145, 0.0f);
 }
 
-void ovl0_func_800f5c40(void) {
+void Mission_JadeMoon_OnShieldDownCue(void) {
     extern s32 Script_GetFlag(s32);
     extern f32 Script_SayDelayed(s32, f32);
 
@@ -119,33 +119,33 @@ void ovl0_func_800f5c40(void) {
     }
 }
 
-void ovl0_func_800f5c70(void) {
+void Mission_JadeMoon_OnSupplyDepotCue(void) {
     extern f32 Script_SayDelayed(s32, f32);
 
     Script_SayDelayed(0x163, 1.0f);
 }
 
-void ovl0_func_800f5c90(void) {
+void Mission_JadeMoon_OnReinforcementCue(void) {
     extern f32 Script_SayDelayed(s32, f32);
 
     Script_SayDelayed(0x2A4, 1.0f);
 }
 
-void ovl0_func_800f5cb0(void) {
+void Mission_JadeMoon_ReenableHudByte(void) {
     extern s32 Script_SetByte7041c0();
 
     Script_SetByte7041c0(0, 1);
 }
 
-s32 ovl0_func_800f5cd0(void) {
+s32 Mission_JadeMoon_Start(void) {
     return 0;
 }
 
-s32 ovl0_func_800f5cd8(void) {
+s32 Mission_JadeMoon_End(void) {
     s32 temp_s0;
 
     temp_s0 = Script_GetCounter(0x28);
-    ovl0_func_800b907c(7 - (temp_s0 + Script_GetCounter(2)));
+    Script_SetByte7041de(7 - (temp_s0 + Script_GetCounter(2)));
     return 0;
 }
 

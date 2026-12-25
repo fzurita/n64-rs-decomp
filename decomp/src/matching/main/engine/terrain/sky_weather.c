@@ -323,17 +323,17 @@ extern u8 frustum_sphere_test(void *, void *, Vec3f *, f32, void *);
 extern f32 float_fmod_wrap(f32, f32);
 extern void hal_MtxSetScale(Matrix *, f32, f32, f32);
 extern void quat_from_unit_axis_angle(Quat *, Vec3f *, f32);
-extern void func_8001863c(Quat *, Matrix *);
+extern void quat_to_matrix_convert(Quat *, Matrix *);
 extern f32 __sinf(f32);
 extern void heap_free(void *);
 extern void c_memcpy(void *, void *, u32);
 extern f32 math_scalar_util_1(f32, f32);
-extern void func_8001cda4(const char *);
+extern void hal_MaterialFind(const char *);
 extern ModelDef *hob_model_find_simple(const char *);
-extern u32 func_8005ff38(void);
-extern u32 func_8005ff64(void);
+extern u32 Level_GetSkyDomeFlags(void);
+extern u32 Level_GetSkyStripFlags(void);
 extern void level_config_get_sky_zenith_rgba(Color4 *);
-extern s32 func_80060084(void);
+extern s32 level_config_get_sky_skirt_height(void);
 extern int abs(int);
 extern f64 fabs(f64);
 extern void func_80013e38(Matrix_u4 *, Vec3f *, Vec3f *);
@@ -342,8 +342,8 @@ extern f32 __cosf(f32);
 extern u16 Subtitles_LayoutWidth(void);
 extern u16 Subtitles_LayoutHeight(void);
 extern void func_80013ef4(Matrix *, Vec3f *, Vec3f *);
-extern void func_80017edc(Matrix *, f32);
-extern void func_80017f78(Matrix *, f32);
+extern void sincos_rotate_buffer_scaled(Matrix *, f32);
+extern void rot_matrix_angle_neg_call(Matrix *, f32);
 extern void rot_matrix_angle_fill(Matrix *, f32);
 extern s32 sprintf(char *, const char *, ...);
 extern void hob_model_load(const char *, void *, s32, s32);
@@ -353,9 +353,9 @@ extern void Model_SetDrawFlags(ModelInst *, void *, s32, s32);
 extern void pose_to_mtx34_scaled(Matrix *, ObjFrame_u5 *, f32);
 extern void matrix_scatter_copy_orthonormalize(ObjFrame_u5 *, Matrix *);
 extern void basis_orthonormalize(ObjFrame_u5 *);
-extern s32 func_8005fc00(s32);
-extern f32 func_8005ff90(void);
-extern f32 func_8005ffbc(void);
+extern s32 level_config_get_flag(s32);
+extern f32 level_config_get_sky_y_off(void);
+extern f32 level_config_get_sky_y_div(void);
 
 static inline void InitMesh(HalMesh *m, void *polys, s32 n) {
     m->prev = NULL;
@@ -365,10 +365,10 @@ static inline void InitMesh(HalMesh *m, void *polys, s32 n) {
 }
 
 void Sky_LoadClouds(SkyVars *arg0) {
-    extern void *func_800020c0(s32, s32);
-    extern void func_80012900(HalObject *);
+    extern void *heap_alloc(s32, s32);
+    extern void node_pending_pair_clear(HalObject *);
 
-    CloudVars *cv = func_800020c0(sizeof(CloudVars), 0);
+    CloudVars *cv = heap_alloc(sizeof(CloudVars), 0);
     s32 i;
     s32 l;
 
@@ -393,7 +393,7 @@ void Sky_LoadClouds(SkyVars *arg0) {
         cv->objs[i].prims = NULL;
         cv->objs[i].verts = &D_80092d90;
         cv->objs[i].normals = NULL;
-        func_80012900(&cv->objs[i]);
+        node_pending_pair_clear(&cv->objs[i]);
         cv->freeNodes[i] = (u8)i;
         cv->unk2B48[i] = 0xFF;
     }
@@ -412,7 +412,7 @@ void Sky_LoadClouds(SkyVars *arg0) {
         cv->shapes[i].prims = &cv->meshes[i];
         cv->shapes[i].verts = &D_80092d90;
         cv->shapes[i].normals = NULL;
-        func_80012900(&cv->shapes[i]);
+        node_pending_pair_clear(&cv->shapes[i]);
         cv->meshes[i].prev = NULL;
         cv->meshes[i].next = NULL;
         cv->meshes[i].polys = &cv->quads[i];
@@ -459,7 +459,7 @@ void Sky_LoadClouds(SkyVars *arg0) {
     cv->numFree = 49;
 }
 
-void func_80051d34(HalNode_u1 **arg0, void *arg1, SkyVars_u1 *arg2, ObjFrame *arg3, Vec3f *arg4) {
+void Sky_DrawClouds(HalNode_u1 **arg0, void *arg1, SkyVars_u1 *arg2, ObjFrame *arg3, Vec3f *arg4) {
     extern void vec3_add_inplace(Matrix *, f32, f32, f32);
     extern f32 hal_VecNormalize(Vec3f *);
 
@@ -544,7 +544,7 @@ void func_80051d34(HalNode_u1 **arg0, void *arg1, SkyVars_u1 *arg2, ObjFrame *ar
             axis.y = 0.0f;
             axis.z = -dir.x;
             quat_from_unit_axis_angle(&q, &axis, D_80092db0[l] * tilt);
-            func_8001863c(&q, &lean);
+            quat_to_matrix_convert(&q, &lean);
             vec3_add_inplace(&lean, arg3->pos.x, arg3->pos.y, arg3->pos.z);
         } else {
             tilt = 0.0f;
@@ -587,8 +587,8 @@ void func_80051d34(HalNode_u1 **arg0, void *arg1, SkyVars_u1 *arg2, ObjFrame *ar
 }
 
 void sky_dome_build_octants(SkyVars_u2 *arg0) {
-    extern void *func_800020c0(u32, s32);
-    extern void func_80012900(HalObject_u2 *);
+    extern void *heap_alloc(u32, s32);
+    extern void node_pending_pair_clear(HalObject_u2 *);
 
     u16 *pie_faces[16];
     u16 count[16];
@@ -610,16 +610,16 @@ void sky_dome_build_octants(SkyVars_u2 *arg0) {
     u16 ofs;
     s32 n;
 
-    domeFlags = func_8005ff38() | 0x3D0008;
-    stripFlags = func_8005ff64() | 0x3D0008;
+    domeFlags = Level_GetSkyDomeFlags() | 0x3D0008;
+    stripFlags = Level_GetSkyStripFlags() | 0x3D0008;
     level_config_get_sky_zenith_rgba(&horizonColor);
     def = hob_model_find_simple("sky");
     mesh = def->root->objects->prims;
     verts = def->root->objects->verts;
-    func_8001cda4("sky_horizon");
+    hal_MaterialFind("sky_horizon");
 
     for (i = 0; i < 16; i++) {
-        pie_faces[i] = func_800020c0(mesh->numPolys * 2, 0);
+        pie_faces[i] = heap_alloc(mesh->numPolys * 2, 0);
         count[i] = 0;
     }
 
@@ -666,9 +666,9 @@ void sky_dome_build_octants(SkyVars_u2 *arg0) {
         poly = (u32 *)((u8 *)poly + ((poly[1] & 0x3F000000) >> 22));
     }
 
-    nf = func_800020c0(ofs, 0);
+    nf = heap_alloc(ofs, 0);
     c_memcpy(nf, mesh->polys, ofs);
-    maxX = func_80060084();
+    maxX = level_config_get_sky_skirt_height();
 
     n = 0;
     poly = mesh->polys;
@@ -683,7 +683,7 @@ void sky_dome_build_octants(SkyVars_u2 *arg0) {
         }
         arg0->seg[i].prims = &arg0->mesh[i];
         arg0->seg[i].fogDist = 1.0f;
-        func_80012900(&arg0->seg[i]);
+        node_pending_pair_clear(&arg0->seg[i]);
         arg0->mesh[i].pad0 = 0;
         arg0->mesh[i].pad4 = 0;
         arg0->mesh[i].polys = poly;
@@ -746,7 +746,7 @@ void sky_dome_build_octants(SkyVars_u2 *arg0) {
     }
 }
 
-void func_80052be4(void *arg0, S_80052be4 *arg1) {
+void Sky_SunAngle(void *arg0, S_80052be4 *arg1) {
     s32 i, end, start;
     Node_80052be4 *a = arg1->a;
 
@@ -783,7 +783,7 @@ static inline s32 s_max(s32 a, s32 b) {
     }
 #include "f5_fpu_intrinsics.h"
 
-void func_80052d5c(DrawMsgArgs *arg0, SkyVars_u4 *arg1, ObjFrame_u4 *arg2) {
+void Sky_AddClearRects(DrawMsgArgs *arg0, SkyVars_u4 *arg1, ObjFrame_u4 *arg2) {
     extern void vec3_add_inplace(Matrix_u4 *, f32, f32, f32);
     extern f32 hal_VecNormalize(Vec3f *);
 
@@ -970,14 +970,14 @@ static __inline__ void setup_sun(Vec3f *out, f32 div, f32 rx, f32 ry, f32 rz) {
     dir.y = -sqrtf(dir.x * dir.x + dir.z * dir.z) / div;
     hal_VecNormalize(&dir);
     hal_MtxSetScale(&mtx, 18.0f, 18.0f, 18.0f);
-    func_80017edc(&mtx, rx);
+    sincos_rotate_buffer_scaled(&mtx, rx);
     rot_matrix_angle_fill(&mtx, rz);
-    func_80017f78(&mtx, ry);
+    rot_matrix_angle_neg_call(&mtx, ry);
     func_80013ef4(&mtx, &dir, out);
 }
 
 s32 sky_weather_actor_handler(GameObj *arg0, u16 arg1, void *arg2) {
-    extern void *func_800020c0(s32, s32);
+    extern void *heap_alloc(s32, s32);
     extern void vec3_add_inplace(Matrix *, f32, f32, f32);
 
     SkyVars_u5 *sv = arg0->data;
@@ -987,7 +987,7 @@ s32 sky_weather_actor_handler(GameObj *arg0, u16 arg1, void *arg2) {
         break;
     case 1: {
         char buf[40];
-        sv = (SkyVars_u5 *)func_800020c0(sizeof(SkyVars_u5), 0);
+        sv = (SkyVars_u5 *)heap_alloc(sizeof(SkyVars_u5), 0);
         arg0->data = sv;
         i = D_80121710.level;
         if (D_80121709 != 0) {
@@ -1013,15 +1013,15 @@ s32 sky_weather_actor_handler(GameObj *arg0, u16 arg1, void *arg2) {
             break;
         }
         sprintf(buf, "level/sky_%c", i < 10 ? i + '0' : i + 'a' - 10);
-        hob_model_load(buf, NULL, (func_8005fc00(0) != 0) * 2, 0);
+        hob_model_load(buf, NULL, (level_config_get_flag(0) != 0) * 2, 0);
         sv->inst = hob_inst_create("sky");
         sky_dome_build_octants(sv);
         if (D_80121709 != 0 && D_80121708 != 0) {
             sv->heightOfs = 7.0f;
             sv->heightDiv = 1.5f;
         } else {
-            sv->heightOfs = (func_8005ff90() * 18.0f) / 18.0f;
-            sv->heightDiv = (func_8005ffbc() * 18.0f) / 18.0f;
+            sv->heightOfs = (level_config_get_sky_y_off() * 18.0f) / 18.0f;
+            sv->heightDiv = (level_config_get_sky_y_div() * 18.0f) / 18.0f;
         }
         sv->unk_00 = 0;
         sv->numMoons = 0;
@@ -1124,14 +1124,14 @@ s32 sky_weather_actor_handler(GameObj *arg0, u16 arg1, void *arg2) {
                 node->prev = NULL;
             }
             if (sv->clouds != NULL) {
-                func_80051d34(msg->drawList, msg->view, sv, &cam, &centre);
+                Sky_DrawClouds(msg->drawList, msg->view, sv, &cam, &centre);
             }
             node = &sv->inst->node;
             hal_MtxSetScale(&node->local, sv->domeScale, sv->domeScale, sv->domeScale);
             vec3_add_inplace(&node->local, centre.x, centre.y, centre.z);
-            func_80052be4(&cam, sv);
+            Sky_SunAngle(&cam, sv);
             if (D_80121740 != 10) {
-                func_80052d5c(msg, sv, &cam);
+                Sky_AddClearRects(msg, sv, &cam);
             }
             node->next = *msg->drawList;
             if (node->next != NULL) {

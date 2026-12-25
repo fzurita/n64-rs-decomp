@@ -1,12 +1,12 @@
 /* Merged Pure-C TU: ovl0/levels/bonus2 (12 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
-extern s32 ovl0_func_800b90fc();
-extern s32 ovl0_func_800b95b8(f32);
+extern s32 Script_AddEvent();
+extern s32 Script_SetVar70406c(f32);
 extern s32 Script_PlayCutscene();
 extern void Script_QueueBoxSong();
 extern s32 Script_GetCounter();
-extern s32 ovl0_func_800b907c();
+extern s32 Script_SetByte7041de();
 extern s32 Script_SetFlag();
 extern s32 Script_GetFlag();
 extern s32 Script_AddCounter();
@@ -14,24 +14,24 @@ extern s32 Script_FailMission();
 extern s32 Script_WinMission();
 extern f32 Script_GetPlayerHeight();
 void Mission_Bonus2_CutsceneCam01_Say8d_Say13d_Etc(void);
-void ovl0_func_800fa90c(void);
-void ovl0_func_800fa95c(void);
-void ovl0_func_800fa988(void);
-void ovl0_func_800fa9b4(void);
-void ovl0_func_800fa9e0(void);
-void ovl0_func_800faa00(void);
-void ovl0_func_800faa38(void);
+void Mission_Bonus2_OnTrenchEntryCue(void);
+void Mission_Bonus2_OnVaderPursuitCue(void);
+void Mission_Bonus2_OnTowersClearedCue(void);
+void Mission_Bonus2_OnExhaustApproachCue(void);
+void Mission_Bonus2_OnTrenchMidpointCue(void);
+void Mission_Bonus2_OnWingmenCoverCue(void);
+void Mission_Bonus2_OnFinalRunCue(void);
 
-s32 ovl0_func_800fa780(void) {
-    ovl0_func_800b95b8(7.5f);
-    ovl0_func_800b90fc(&Mission_Bonus2_CutsceneCam01_Say8d_Say13d_Etc, 7, 1, 0, 0);
-    ovl0_func_800b90fc(&ovl0_func_800fa90c, 0xF, 1, 0, 0);
-    ovl0_func_800b90fc(&ovl0_func_800fa95c, 0x10, 1, 0, 0);
-    ovl0_func_800b90fc(&ovl0_func_800fa988, 0x11, 1, 0, 0);
-    ovl0_func_800b90fc(&ovl0_func_800fa9e0, 0x15, 1, 0, 0);
-    ovl0_func_800b90fc(&ovl0_func_800faa00, 0x16, 1, 0, 0);
-    ovl0_func_800b90fc(&ovl0_func_800fa9b4, 0x17, 1, 0, 0);
-    ovl0_func_800b90fc(&ovl0_func_800faa38, 0x18, 1, 0, 0);
+s32 Mission_Bonus2_Init(void) {
+    Script_SetVar70406c(7.5f);
+    Script_AddEvent(&Mission_Bonus2_CutsceneCam01_Say8d_Say13d_Etc, 7, 1, 0, 0);
+    Script_AddEvent(&Mission_Bonus2_OnTrenchEntryCue, 0xF, 1, 0, 0);
+    Script_AddEvent(&Mission_Bonus2_OnVaderPursuitCue, 0x10, 1, 0, 0);
+    Script_AddEvent(&Mission_Bonus2_OnTowersClearedCue, 0x11, 1, 0, 0);
+    Script_AddEvent(&Mission_Bonus2_OnTrenchMidpointCue, 0x15, 1, 0, 0);
+    Script_AddEvent(&Mission_Bonus2_OnWingmenCoverCue, 0x16, 1, 0, 0);
+    Script_AddEvent(&Mission_Bonus2_OnExhaustApproachCue, 0x17, 1, 0, 0);
+    Script_AddEvent(&Mission_Bonus2_OnFinalRunCue, 0x18, 1, 0, 0);
     return 0;
 }
 
@@ -48,7 +48,7 @@ void Mission_Bonus2_CutsceneCam01_Say8d_Say13d_Etc(void) {
     Script_QueueBoxSong("MUSICRNG_LevelSettings", 1);
 }
 
-void ovl0_func_800fa90c(void) {
+void Mission_Bonus2_OnTrenchEntryCue(void) {
     extern s32 Script_SayDelayed(s32, f32);
 
     Script_SayDelayed(0x2B4, 0.0f);
@@ -57,55 +57,55 @@ void ovl0_func_800fa90c(void) {
     Script_SayDelayed(0x11A, 0.5f);
 }
 
-void ovl0_func_800fa95c(void) {
+void Mission_Bonus2_OnVaderPursuitCue(void) {
     extern f32 Script_SayDelayed(s32, f32);
 
     Script_SayDelayed(0x93, 0.0f);
     Script_SayDelayed(0x96, 3.5f);
 }
 
-void ovl0_func_800fa988(void) {
+void Mission_Bonus2_OnTowersClearedCue(void) {
     extern f32 Script_SayDelayed(s32, f32);
 
     Script_SayDelayed(0x1EB, 0.0f);
     Script_SayDelayed(0x1AC, 2.5f);
 }
 
-void ovl0_func_800fa9b4(void) {
+void Mission_Bonus2_OnExhaustApproachCue(void) {
     extern f32 Script_SayDelayed(s32, f32);
 
     Script_SayDelayed(0x246, 0.0f);
     Script_SayDelayed(0x11A, 0.5f);
 }
 
-void ovl0_func_800fa9e0(void) {
+void Mission_Bonus2_OnTrenchMidpointCue(void) {
     extern f32 Script_SayDelayed(s32, f32);
 
     Script_SayDelayed(0x22E, 8.0f);
 }
 
-void ovl0_func_800faa00(void) {
+void Mission_Bonus2_OnWingmenCoverCue(void) {
     extern s32 Script_SayDelayed(s32, f32);
 
     Script_SayDelayed(0x1F7, 0.0f);
     Script_SayDelayed(0x1F3, 0.0f);
 }
 
-void ovl0_func_800faa38(void) {
+void Mission_Bonus2_OnFinalRunCue(void) {
     extern f32 Script_SayDelayed(s32, f32);
 
     Script_SayDelayed(0x219, 8.0f);
 }
 
-s32 ovl0_func_800faa58(void) {
+s32 Mission_Bonus2_Start(void) {
     return 0;
 }
 
-s32 ovl0_func_800faa60(void) {
+s32 Mission_Bonus2_End(void) {
     s32 temp_s0;
 
     temp_s0 = Script_GetCounter(0x80);
-    ovl0_func_800b907c(-(temp_s0 + Script_GetCounter(0x80)));
+    Script_SetByte7041de(-(temp_s0 + Script_GetCounter(0x80)));
     return 0;
 }
 

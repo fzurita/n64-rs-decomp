@@ -9,13 +9,13 @@ extern s32 osCreateMesgQueue();
 extern s32 osSendMesg();
 extern s32 osRecvMesg();
 
-void func_8002a920(void) {
+void __osPiCreateAccessQueue(void) {
     D_80030110 = 1;
     osCreateMesgQueue(&D_80120368, &D_80120360, 1);
     osSendMesg(&D_80120368, 0, 0);
 }
 
-void func_8002a974(void) {
+void __osPiGetAccess(void) {
     s32 sp10;
 
     if (D_80030110 == 0) {
@@ -26,6 +26,6 @@ void func_8002a974(void) {
     osRecvMesg(&D_80120368, &sp10, 1);
 }
 
-void hwIRQLeaveCritical(void) {
+void __osPiRelAccess(void) {
     osSendMesg(&D_80120368, 0, 0);
 }

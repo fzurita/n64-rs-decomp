@@ -319,59 +319,59 @@ extern char D_80127b50[];
 extern f32 D_80127b7c;
 
 extern void func_80013f98(Vec3f *, Vec3f *, Vec3f *);
-extern TileObj *func_8003f8d8(s32, s32, s32);
-extern void func_8003ff7c(TileObj *, f32);
-extern void func_8003d3c0(TerrainTile *, DrawPatch *, u8);
-extern void func_80042d04(TerrainTile *);
-extern void func_800406d4(void);
+extern TileObj *TileCache_Get(s32, s32, s32);
+extern void TileCache_Touch(TileObj *, f32);
+extern void Water_DrawTile(TerrainTile *, DrawPatch *, u8);
+extern void TileLight_UpdateTile(TerrainTile *);
+extern void TileCache_Age(void);
 extern f32 __sinf(f32);
 extern f32 __cosf(f32);
 extern void func_80013e38(Matrix *, Vec3f *, Vec3f *);
 extern void *gsys_malloc(u32, s32);
-extern s32 func_800051dc(s32, s32, s32, char *, s32);
+extern s32 drive_ring_post_open(s32, s32, s32, char *, s32);
 extern u8 gsys_UnloadResource(s32, s32);
 extern u32 drive_entry_stored_size(s32, char *);
-extern u8 func_800055a0(s32, s32, s32, s32, u32, void *);
-extern void func_8003d6a0(u16);
-extern s32 func_800425b8(WorldLight *, s32);
-extern s32 func_80060114(void);
+extern u8 drive_ring_post_read(s32, s32, s32, s32, u32, void *);
+extern void World_InitTexAnims(u16);
+extern s32 TileLight_AddToMap(WorldLight *, s32);
+extern s32 level_config_get_extra_map_nodes(void);
 extern int abs(int);
-extern void func_80012900(HalObject *);
-extern void func_80012930(u8, u8, u8, f32, f32);
-extern void func_80012988(s32);
-extern void func_800166c8(u32);
-extern void func_800166d8(u32);
+extern void node_pending_pair_clear(HalObject *);
+extern void dl_color_store_and_coldtbl_gradient_set(u8, u8, u8, f32, f32);
+extern void tex_alt_state_flag_set(s32);
+extern void attract_state_word_set_a(u32);
+extern void attract_state_word_set_b(u32);
 extern void hal_MtxIdentity(Matrix *);
 extern void vec3_add_inplace(Matrix *, f32, f32, f32);
-extern void func_80017e80(Matrix *, f32, f32, f32);
+extern void matrix_scale_mul(Matrix *, f32, f32, f32);
 extern void hal_MtxSetScale(Matrix *, f32, f32, f32);
 extern f32 three_component_dot_product(Vec3f *, Vec3f *);
 extern void actor_send_msg(u16, s32, void *);
 extern u16 actor_create(void *, void *, s32, s32);
 extern s32 sky_weather_actor_handler(void *, u16, void *);
-extern u32 func_8005fe70(void);
-extern u32 func_8005fed8(void);
+extern u32 Level_GetFarTerrainFlags(void);
+extern u32 Level_GetNearTerrainFlags(void);
 extern u8 func_8009f69c(void);
 extern void heap_free(void *);
-extern void func_80007ff0(void *, s32, s32);
-extern void func_80012998(u8, u8, u8);
+extern void mem_fill_byte_fast(void *, s32, s32);
+extern void color_rgb_bytes_store(u8, u8, u8);
 extern void Water_Init(void *, u16);
 extern void level_objects_load(char *);
-extern void func_8003f220(s32);
-extern void func_8004bbf8(char *);
-extern void func_8005ffe8(u8 *);
-extern s32 func_8004092c(void);
-extern s32 func_80040980(void);
-void func_8003c958(FogOut *arg0);
+extern void TileCache_Init(s32);
+extern void Glow_LoadTexture(char *);
+extern void level_config_get_sky_horizon_rgb(u8 *);
+extern s32 TileCache_Free(void);
+extern s32 TileTexCache_Free(void);
+void World_UpdateLod(FogOut *arg0);
 
-void func_800392c0(s32 arg0) {
-    extern void *func_800020c0(s32, s32);
+void World_InitMapNodes(s32 arg0) {
+    extern void *heap_alloc(s32, s32);
     extern NodeC *D_80127b9c;
 
     s32 i;
     u16 inv;
 
-    D_80127b9c = func_800020c0(arg0 * 0xC, 0);
+    D_80127b9c = heap_alloc(arg0 * 0xC, 0);
     for (i = 0; i < arg0; i++) {
         D_80127b9c[i].prev = i - 1;
         D_80127b9c[i].next = i + 1;
@@ -384,7 +384,7 @@ void func_800392c0(s32 arg0) {
     D_80127b9c[0].prev = inv;
 }
 
-s32 func_80039374(Vec3f *arg0, Vec3f *arg1, s32 arg2) {
+s32 World_ScanLeftEdge(Vec3f *arg0, Vec3f *arg1, s32 arg2) {
     if (arg1->z > arg0->z) {
         f32 slope = (arg1->x - arg0->x) / (arg1->z - arg0->z);
         s32 z0 = (s32)arg0->z;
@@ -408,7 +408,7 @@ s32 func_80039374(Vec3f *arg0, Vec3f *arg1, s32 arg2) {
     return arg2;
 }
 
-s32 func_800394e8(Vec3f *arg0, Vec3f *arg1, s32 arg2) {
+s32 World_ScanRightEdge(Vec3f *arg0, Vec3f *arg1, s32 arg2) {
     if (arg1->z > arg0->z) {
         f32 slope = (arg1->x - arg0->x) / (arg1->z - arg0->z);
         s32 z0 = (s32)arg0->z;
@@ -432,7 +432,7 @@ s32 func_800394e8(Vec3f *arg0, Vec3f *arg1, s32 arg2) {
     return arg2;
 }
 
-void func_80039668(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, f32 arg3) {
+void World_ClipSpan(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, f32 arg3) {
     extern f32 hal_VecNormalize(Vec3f *);
     extern s8 D_80121980[64][64];
     extern s8 D_80122980[64][64];
@@ -479,19 +479,19 @@ void func_80039668(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, f32 arg3) {
 
     if (v1->z > v2->z) {
         if (((v1->x - v0->x) / (v1->z - v0->z)) - ((v2->x - v0->x) / (v2->z - v0->z)) < 0.0f) {
-            zCount = func_80039374(v0, v1, 0);
-            func_800394e8(v2, v1, func_800394e8(v0, v2, 0));
+            zCount = World_ScanLeftEdge(v0, v1, 0);
+            World_ScanRightEdge(v2, v1, World_ScanRightEdge(v0, v2, 0));
         } else {
-            zCount = func_80039374(v2, v1, func_80039374(v0, v2, 0));
-            func_800394e8(v0, v1, 0);
+            zCount = World_ScanLeftEdge(v2, v1, World_ScanLeftEdge(v0, v2, 0));
+            World_ScanRightEdge(v0, v1, 0);
         }
     } else {
         if (((v2->x - v0->x) / (v2->z - v0->z)) - ((v1->x - v0->x) / (v1->z - v0->z)) < 0.0f) {
-            zCount = func_80039374(v0, v2, 0);
-            func_800394e8(v1, v2, func_800394e8(v0, v1, 0));
+            zCount = World_ScanLeftEdge(v0, v2, 0);
+            World_ScanRightEdge(v1, v2, World_ScanRightEdge(v0, v1, 0));
         } else {
-            zCount = func_80039374(v1, v2, func_80039374(v0, v1, 0));
-            func_800394e8(v0, v2, 0);
+            zCount = World_ScanLeftEdge(v1, v2, World_ScanLeftEdge(v0, v1, 0));
+            World_ScanRightEdge(v0, v2, 0);
         }
     }
 
@@ -529,7 +529,7 @@ void func_80039668(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, f32 arg3) {
     }
 }
 
-void func_80039c3c(Vec3f *arg0) {
+void World_CullCells(Vec3f *arg0) {
     extern s8 D_80121980[64][64];
     extern s8 D_80122980[64][64];
 
@@ -581,15 +581,15 @@ void func_80039c3c(Vec3f *arg0) {
         }
     }
 
-    func_80039668(&pts[0], &pts[1], &pts[2], scale);
-    func_80039668(&pts[0], &pts[2], &pts[3], scale);
-    func_80039668(&pts[0], &pts[3], &pts[4], scale);
-    func_80039668(&pts[0], &pts[4], &pts[1], scale);
-    func_80039668(&pts[1], &pts[4], &pts[3], scale);
-    func_80039668(&pts[3], &pts[2], &pts[1], scale);
+    World_ClipSpan(&pts[0], &pts[1], &pts[2], scale);
+    World_ClipSpan(&pts[0], &pts[2], &pts[3], scale);
+    World_ClipSpan(&pts[0], &pts[3], &pts[4], scale);
+    World_ClipSpan(&pts[0], &pts[4], &pts[1], scale);
+    World_ClipSpan(&pts[1], &pts[4], &pts[3], scale);
+    World_ClipSpan(&pts[3], &pts[2], &pts[1], scale);
 }
 
-TileNode *func_80039f20(Vec3f *arg0, Vec3f *arg1) {
+TileNode *World_CollectTiles(Vec3f *arg0, Vec3f *arg1) {
     extern s8 D_80121980[];
     extern s8 D_80122980[];
     extern TileNode *D_80123990[64][64];
@@ -655,13 +655,13 @@ TileNode *func_80039f20(Vec3f *arg0, Vec3f *arg1) {
                         break;
                     }
                     {
-                        TileObj *obj = func_8003f8d8(x + D_80123980, z + D_80123988, 1);
+                        TileObj *obj = TileCache_Get(x + D_80123980, z + D_80123988, 1);
                         node->obj = obj;
                         if (obj != NULL) {
                             node->gx = x;
                             node->gz = z;
                             node->distSq = dx * dx + dz * dz;
-                            func_8003ff7c(obj, 1.0f);
+                            TileCache_Touch(obj, 1.0f);
                         }
                     }
                     if (node->obj == NULL) {
@@ -754,7 +754,7 @@ TileNode *func_80039f20(Vec3f *arg0, Vec3f *arg1) {
     return head;
 }
 
-s32 func_8003a54c(SortNode *arg0, DrawPatch **arg1) {
+s32 World_LinkPatches(SortNode *arg0, DrawPatch **arg1) {
     extern GlobalState D_80121710;
     extern SortNode *D_80123990[64][64];
 
@@ -849,9 +849,9 @@ s32 func_8003a54c(SortNode *arg0, DrawPatch **arg1) {
         }
 
         if (node->tile->flags & 0xC0) {
-            func_8003d3c0(node->tile, patch, lod);
+            Water_DrawTile(node->tile, patch, lod);
         }
-        func_80042d04(node->tile);
+        TileLight_UpdateTile(node->tile);
 
         if (node->next == NULL) {
             node->tile->patch.next = NULL;
@@ -925,7 +925,7 @@ s32 func_8003a54c(SortNode *arg0, DrawPatch **arg1) {
     return score;
 }
 
-void *func_8003ab80(Vec3f *centre, void **nearList, f32 fovDeg) {
+void *World_Draw(Vec3f *centre, void **nearList, f32 fovDeg) {
     extern void hal_VecNormalize(Vec3f *);
     extern TerrainInfo_u7 D_80127990;
     extern ViewCam *D_801298ec;
@@ -937,7 +937,7 @@ void *func_8003ab80(Vec3f *centre, void **nearList, f32 fovDeg) {
     f32 rad;
     VisibleTile *list;
 
-    func_800406d4();
+    TileCache_Age();
     D_80128644 = D_80128630;
     D_80128620 = D_80128638[D_8012946c & 1];
 
@@ -972,16 +972,16 @@ void *func_8003ab80(Vec3f *centre, void **nearList, f32 fovDeg) {
     centre->x = (f32)(s32)(D_801217e0[0].x + D_80127990.origin.x * 0.5f) * 2.0f;
     centre->z = (f32)(s32)(D_801217e0[0].z + D_80127990.origin.z * 0.5f) * 2.0f;
     centre->y = D_80127990.origin.y;
-    func_80039c3c(D_801217e0);
-    list = func_80039f20(D_801217e0, centre);
+    World_CullCells(D_801217e0);
+    list = World_CollectTiles(D_801217e0, centre);
     if (list == NULL) {
         return NULL;
     }
-    func_8003a54c(list, nearList);
+    World_LinkPatches(list, nearList);
     return &list->tile->patch;
 }
 
-void func_8003aebc(f32 arg0, f32 arg1, f32 arg2, f32 arg3) {
+void L3d_MarkTiles8000(f32 arg0, f32 arg1, f32 arg2, f32 arg3) {
     extern MapState D_80127990;
 
     s32 x0 = (s32)((arg0 - D_80127990.originX) * 0.5f);
@@ -1013,7 +1013,7 @@ void func_8003aebc(f32 arg0, f32 arg1, f32 arg2, f32 arg3) {
     }
 }
 
-void func_8003b000(f32 arg0, f32 arg1, f32 arg2, f32 arg3) {
+void L3d_MarkTiles4000(f32 arg0, f32 arg1, f32 arg2, f32 arg3) {
     extern MapState D_80127990;
 
     s32 x0 = (s32)((arg0 - D_80127990.originX) * 0.5f);
@@ -1068,8 +1068,8 @@ s32 World_Load(const s32 arg0, char *arg1, char *arg2) {
     sprintf(path, "%s/hmp", arg1);
     sz = drive_entry_stored_size(D_801288cc, path);
     D_80127b94 = gsys_malloc(sz, 0);
-    fd = func_800051dc(D_801294f0, 0, D_801288cc, path, 0);
-    func_800055a0(D_801294f0, 0, fd, 0, sz, D_80127b94);
+    fd = drive_ring_post_open(D_801294f0, 0, D_801288cc, path, 0);
+    drive_ring_post_read(D_801294f0, 0, fd, 0, sz, D_80127b94);
     gsys_UnloadResource(D_801294f0, fd);
 
     D_80127b94->tiles = (TileInfo_u10 *)((u8 *)D_80127b94->tiles + (u32)D_80127b94);
@@ -1122,8 +1122,8 @@ s32 World_Load(const s32 arg0, char *arg1, char *arg2) {
     sprintf(path, "%s_TEX", arg1);
     sz = drive_entry_stored_size(D_801288cc, path);
     D_80127990.texTable = gsys_malloc(sz, 0);
-    fd = func_800051dc(D_801294f0, 0, D_801288cc, path, 0);
-    func_800055a0(D_801294f0, 0, fd, 0, sz, D_80127990.texTable);
+    fd = drive_ring_post_open(D_801294f0, 0, D_801288cc, path, 0);
+    drive_ring_post_read(D_801294f0, 0, fd, 0, sz, D_80127990.texTable);
     gsys_UnloadResource(D_801294f0, fd);
 
     for (i = 0; i < D_80127b94->numTex; i++) {
@@ -1133,7 +1133,7 @@ s32 World_Load(const s32 arg0, char *arg1, char *arg2) {
     pass = 0;
     numDir = 0;
     numNodes = 0;
-    func_8003d6a0(D_80127b94->numTex);
+    World_InitTexAnims(D_80127b94->numTex);
 
     for (; pass < 2; pass++) {
         for (i = 0; i < D_80127b94->lightTable->count; i++) {
@@ -1175,14 +1175,14 @@ s32 World_Load(const s32 arg0, char *arg1, char *arg2) {
                     D_80127b94->lightTable->lights[i].color.z = -D_80127b94->lightTable->lights[i].color.z;
                 }
                 if (pass == 0) {
-                    numNodes += func_800425b8(&D_80127b94->lightTable->lights[i], 0);
+                    numNodes += TileLight_AddToMap(&D_80127b94->lightTable->lights[i], 0);
                 } else {
-                    func_800425b8(&D_80127b94->lightTable->lights[i], 1);
+                    TileLight_AddToMap(&D_80127b94->lightTable->lights[i], 1);
                 }
             }
         }
         if (pass == 0) {
-            func_800392c0(numNodes + D_8012181c + func_80060114());
+            World_InitMapNodes(numNodes + D_8012181c + level_config_get_extra_map_nodes());
             if (numNodes == 0) {
                 break;
             }
@@ -1230,10 +1230,10 @@ s32 World_Load(const s32 arg0, char *arg1, char *arg2) {
         (o).prims = NULL; \
         (o).normals = NULL; \
         (o).verts = NULL; \
-        func_80012900(&(o)); \
+        node_pending_pair_clear(&(o)); \
     } while (0)
-s32 func_8003bab4(GameObj *obj, u16 msg, void *arg2) {
-    extern void *func_800020c0(s32, s32);
+s32 World_Handler(GameObj *obj, u16 msg, void *arg2) {
+    extern void *heap_alloc(s32, s32);
     extern void hal_VecNormalize(Vec3f *);
     extern TerrainInfo_u11 D_80127990;
     extern u32 D_80129468;
@@ -1244,16 +1244,16 @@ s32 func_8003bab4(GameObj *obj, u16 msg, void *arg2) {
     case 2:
         break;
     case 1:
-        wv = (WorldVars *)func_800020c0(sizeof(WorldVars), 0);
+        wv = (WorldVars *)heap_alloc(sizeof(WorldVars), 0);
         obj->data = wv;
         wv->farObj.next = &wv->nearObj;
         wv->farObj.source = NULL;
         wv->farObj.prev = NULL;
-        INIT_OBJ(wv->farObj, func_8005fe70() | 0x80040000);
+        INIT_OBJ(wv->farObj, Level_GetFarTerrainFlags() | 0x80040000);
         wv->nearObj.next = NULL;
         wv->nearObj.prev = &wv->farObj;
         wv->nearObj.source = NULL;
-        wv->nearObj.flags = func_8005fed8();
+        wv->nearObj.flags = Level_GetNearTerrainFlags();
         wv->nearObj.flags |= 0x80050000;
         wv->nearObj.lights = NULL;
         wv->nearObj.numNormals = 0;
@@ -1261,7 +1261,7 @@ s32 func_8003bab4(GameObj *obj, u16 msg, void *arg2) {
         wv->nearObj.prims = NULL;
         wv->nearObj.normals = NULL;
         wv->nearObj.verts = NULL;
-        func_80012900(&wv->nearObj);
+        node_pending_pair_clear(&wv->nearObj);
         wv->node.children = NULL;
         wv->node.parent = NULL;
         wv->node.prev = NULL;
@@ -1269,7 +1269,7 @@ s32 func_8003bab4(GameObj *obj, u16 msg, void *arg2) {
         wv->node.objects = &wv->farObj;
         wv->node.unk_14 = 0;
         hal_MtxIdentity(&wv->node.local);
-        func_80017e80(&wv->node.local, 1.0f, D_80127990.heightScale * 0.0625f, 1.0f);
+        matrix_scale_mul(&wv->node.local, 1.0f, D_80127990.heightScale * 0.0625f, 1.0f);
         wv->frames = 0;
         wv->skyObj = actor_create((void *)sky_weather_actor_handler, NULL, 4, 100);
         break;
@@ -1282,15 +1282,15 @@ s32 func_8003bab4(GameObj *obj, u16 msg, void *arg2) {
             D_80091f7c = 22.0f;
             patches = NULL;
         } else {
-            patches = func_8003ab80(&centre, &wv->nearObj.prims, data->view->fovDeg);
+            patches = World_Draw(&centre, &wv->nearObj.prims, data->view->fovDeg);
         }
-        func_8003c958(data->view);
+        World_UpdateLod(data->view);
         {
             f32 zFar = data->view->zFar;
             f32 fogStart = zFar * D_80127b8c;
-            func_80012930(D_801279e8[0], D_801279e8[1], D_801279e8[2], fogStart, 32.0f / (zFar - fogStart));
+            dl_color_store_and_coldtbl_gradient_set(D_801279e8[0], D_801279e8[1], D_801279e8[2], fogStart, 32.0f / (zFar - fogStart));
         }
-        func_80012988(1);
+        tex_alt_state_flag_set(1);
         {
             u8 ok = 0;
             if (D_80121709 != 1) {
@@ -1340,16 +1340,16 @@ s32 func_8003bab4(GameObj *obj, u16 msg, void *arg2) {
         if (D_80121709 != 1 || D_80121740 != 19) {
             actor_send_msg(wv->skyObj, 4, data);
         }
-        func_800166c8(D_80129468);
-        func_800166d8(D_801294f8);
+        attract_state_word_set_a(D_80129468);
+        attract_state_word_set_b(D_801294f8);
         break;
     }
     }
     return 1;
 }
 
-void func_8003bf74(s32 arg0) {
-    extern void *func_800020c0(s32, s32);
+void World_FlattenTiles(s32 arg0) {
+    extern void *heap_alloc(s32, s32);
     extern WorldMap_u12 D_80127990;
     extern WorldHeader *D_80127b94;
 
@@ -1361,8 +1361,8 @@ void func_8003bf74(s32 arg0) {
     s32 i;
     TileInfo_u12 *tile;
 
-    mask = func_800020c0(D_80127b94->numTiles, 0);
-    func_80007ff0(mask, 0xFF, D_80127b94->numTiles);
+    mask = heap_alloc(D_80127b94->numTiles, 0);
+    mem_fill_byte_fast(mask, 0xFF, D_80127b94->numTiles);
 
     gridPtr = D_80127990.grid;
     for (z = 0; z < D_80127990.height; z++) {
@@ -1496,7 +1496,7 @@ void func_8003bf74(s32 arg0) {
 }
 
 void World_Init(s32 arg0) {
-    extern void *func_800020c0(u32, s32);
+    extern void *heap_alloc(u32, s32);
     extern s32 sprintf(char *, char *, ...);
     extern u8 D_80127990[];
     extern void *D_801279ec;
@@ -1509,22 +1509,22 @@ void World_Init(s32 arg0) {
     sprintf(D_80127b50, "level/lv_%c", D_80121740 < 10 ? D_80121740 + '0' : D_80121740 + 'W');
     D_80127b94 = NULL;
     if (D_80121740 != 10) {
-        func_8003f220(arg0);
-        D_801279ec = func_800020c0(arg0 * 0x18, 0);
+        TileCache_Init(arg0);
+        D_801279ec = heap_alloc(arg0 * 0x18, 0);
     }
     World_Load(0, D_80127b50, D_80127b50);
     level_objects_load(D_80127b50);
     sprintf(buf, "%s/ref_TM", D_80127b50);
-    func_8004bbf8(buf);
+    Glow_LoadTexture(buf);
     Water_Init(D_80127990, D_80127b94->f18);
     D_80127b8c = 0.9f;
     if (D_80121740 == 2) {
         D_80127b8c = 0.3f;
     }
     D_80127b7c = 5.0f;
-    func_8005ffe8(D_801279e8);
-    func_80012998(D_801279e8[0], D_801279e8[1], D_801279e8[2]);
-    func_80012988(1);
+    level_config_get_sky_horizon_rgb(D_801279e8);
+    color_rgb_bytes_store(D_801279e8[0], D_801279e8[1], D_801279e8[2]);
+    tex_alt_state_flag_set(1);
     D_80121824 = 16.0f;
     D_80121828 = 24.0f;
     D_80091f7c = 16.0f;
@@ -1532,13 +1532,13 @@ void World_Init(s32 arg0) {
     D_80121830 = (D_80121740 == 12) ? -20.0f : -8.0f;
     D_80121820 = 1.0f;
     if (D_80121709 == 0 && D_80121740 != 17) {
-        func_8003bf74(D_80121740);
+        World_FlattenTiles(D_80121740);
     }
     D_801294f8 = 0;
     D_80129468 = 0;
 }
 
-void func_8003c958(FogOut *arg0) {
+void World_UpdateLod(FogOut *arg0) {
     extern ShipPos *D_801298ec;
 
     f32 y = D_801298ec->y;
@@ -1565,7 +1565,7 @@ void func_8003c958(FogOut *arg0) {
     arg0->unk28 = f + f;
 }
 
-void func_8003ca98(void) {
+void World_Shutdown(void) {
     extern S_8003ca98 D_80127990;
     extern void *D_801279ec;
     extern void *D_80127b94;
@@ -1578,18 +1578,18 @@ void func_8003ca98(void) {
         D_80127b94 = NULL;
     }
     if (D_80121740 != 0xA) {
-        func_80040980();
-        func_8004092c();
+        TileTexCache_Free();
+        TileCache_Free();
         heap_free(D_80127b9c);
         heap_free(D_801279ec);
     }
 }
 
-void func_8003cb3c(f32 arg0) {
+void World_SetViewAspect(f32 arg0) {
     D_80121820 = arg0;
 }
 
-void func_8003cb48(f32 arg0, f32 arg1) {
+void World_SetDetail(f32 arg0, f32 arg1) {
     D_80121824 = arg0;
     D_80121828 = arg1;
 }

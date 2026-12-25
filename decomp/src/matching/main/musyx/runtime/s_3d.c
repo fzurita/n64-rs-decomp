@@ -95,10 +95,7 @@ bool sndRemoveListener(BfnSndListener *li);
 extern __inline__ SND_VOICEID AddEmitter(BfnSndEmitter *em_buffer, SND_FVECTOR *pos, SND_FVECTOR *dir,
                                          f32 maxDis, f32 comp, u32 flags, u16 fxid, u32 groupid,
                                          u8 maxVol, u8 minVol);
-extern __inline__ bool _sndRemoveEmitter(BfnSndEmitter *em);
 void s3dInit(void);
-extern s32 func_80081380();
-extern s32 func_800813c8();
 extern SND_VOICEID sndFXStart(SND_FXID fxid, u8 vol, u8 pan);
 
 void CalcEmitter(BfnSndEmitter *em, f32 *vol, f32 *doppler, f32 *xPan, f32 *yPan, f32 *zPan) {
@@ -702,7 +699,7 @@ s32 sndRemoveEmitter(void *arg0) {
     void *temp_v1;
 
     if (D_80095660 != 0) {
-        func_80081380();
+        hwDisableIrq();
         temp_v1 = (*(s32 **)(arg0));
         if (temp_v1 != NULL) {
             (*(s32 ***)((s8 *)(temp_v1) + (4))) = (void **) (*(s32 ***)((s8 *)(arg0) + (4)));
@@ -713,7 +710,7 @@ s32 sndRemoveEmitter(void *arg0) {
         } else {
             D_80139b48 = (s32) (*(s32 **)(arg0));
         }
-        func_800813c8();
+        hwEnableIrq();
         return 1;
     }
     return 0;
@@ -731,11 +728,11 @@ s32 sndEmitterVoiceID(void *arg0) {
 
     var_s0 = -1;
     if (D_80095660 != 0) {
-        func_80081380();
+        hwDisableIrq();
         if ((*(s32 *)((s8 *)(arg0) + (8))) & 0x10000) {
             var_s0 = (*(s32 *)((s8 *)(arg0) + (0x34)));
         }
-        func_800813c8();
+        hwEnableIrq();
     }
     return var_s0;
 }
@@ -864,13 +861,13 @@ SND_VOICEID sndAddEmitterEx(BfnSndEmitter *em_buffer, SND_FVECTOR *pos, SND_FVEC
     return -1;
 }
 
-s32 func_800868bc(void *arg0) {
+s32 _sndRemoveEmitter(void *arg0) {
     s32 temp_a0;
     void **temp_v1_2;
     void *temp_v1;
 
     if (D_80095660 != 0) {
-        func_80081380();
+        hwDisableIrq();
         temp_v1 = (*(s32 **)(arg0));
         if (temp_v1 != NULL) {
             (*(s32 ***)((s8 *)(temp_v1) + (4))) = (void **) (*(s32 ***)((s8 *)(arg0) + (4)));
@@ -886,7 +883,7 @@ s32 func_800868bc(void *arg0) {
         if (temp_a0 != -1) {
             synthSendKeyOff(temp_a0);
         }
-        func_800813c8();
+        hwEnableIrq();
         return 1;
     }
     return 0;
@@ -1032,11 +1029,11 @@ void streamKillAll(void) {
     }
 }
 
-void func_80086aec(void) {
+void s3dInit(void) {
     D_80139b44 = 0;
     D_80139b48 = 0;
 }
 
-void func_80086b00(void) {
+void s3dExit(void) {
 
 }

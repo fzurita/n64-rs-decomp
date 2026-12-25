@@ -32,22 +32,22 @@ extern s32 D_801042ac;
 extern s32 D_80102e78;
 extern s32 D_80102e44;
 
-extern s32 func_80007654(s32);
-extern void func_800079dc(s32);
+extern s32 drive_sync_wait_result(s32);
+extern void engine_task_yield(s32);
 extern s32 osPiStartDma();
 extern s32 osRecvMesg();
 extern s32 osSendMesg();
-extern u8 func_80005a6c(void);
-extern s32 func_80007358();
-extern s32 func_800074cc();
+extern u8 get_drive_dma_busy_flag(void);
+extern s32 engine_task_alloc();
+extern s32 engine_task_start();
 extern s32 osCreateMesgQueue();
 extern s32 drive_handle_position_compute();
 
-void func_80005ca0(void) {
+void drive_result_relay_ring_daemon(void) {
     extern DmaReq D_80102ea0[];
 
     while (1) {
-        func_80007654(D_801042ac);
+        drive_sync_wait_result(D_801042ac);
         D_801042a8 = 1;
         while (D_801042a0 != D_801042a4) {
             DmaReq *req = &D_80102ea0[D_801042a0];
@@ -55,7 +55,7 @@ void func_80005ca0(void) {
             if (req->type == 0) {
                 osPiStartDma(&D_80102e60, 1, 0, req->src, req->dst, req->len, &D_80102e80);
                 osRecvMesg(&D_80102e80, 0, 1);
-                func_800079dc(D_801042ac);
+                engine_task_yield(D_801042ac);
             } else {
                 if (D_801042a0 == D_801042a4) {
                     D_801042a8 = 0;
@@ -67,8 +67,8 @@ void func_80005ca0(void) {
     }
 }
 
-s32 func_80005dcc(SrcItem *items, s32 count, void *tail_mq) {
-    extern s32 func_800076a8(s32, s32, void *, s32);
+s32 src_item_ring_enqueue_batch(SrcItem *items, s32 count, void *tail_mq) {
+    extern s32 drive_completion_release(s32, s32, void *, s32);
     extern DriveRelayEntry D_80102ea0[256];
 
     u8 msg[0x18];
@@ -83,7 +83,7 @@ s32 func_80005dcc(SrcItem *items, s32 count, void *tail_mq) {
     if (used + count + 1 >= 0x100) {
         return 0;
     }
-    if (func_80005a6c() == 2) {
+    if (get_drive_dma_busy_flag() == 2) {
         return 0;
     }
     for (i = 0; i < count; i++) {
@@ -98,9 +98,9 @@ s32 func_80005dcc(SrcItem *items, s32 count, void *tail_mq) {
     D_80102ea0[D_801042a4].tail_mq = tail_mq;
     D_801042a4 = (D_801042a4 + 1) % 256;
 
-    if (func_80005a6c() == 0) {
+    if (get_drive_dma_busy_flag() == 0) {
         if (D_801042a0 != D_801042a4 && D_801042a8 == 0) {
-            func_800076a8(D_801042ac, D_801042ac, msg, 0);
+            drive_completion_release(D_801042ac, D_801042ac, msg, 0);
         }
     }
     return 1;
@@ -116,25 +116,25 @@ s32 secondary_task_bootstrap(void)
   temp_v0 = 0;
   D_801042a4 = temp_v0;
   D_801042a0 = temp_v0;
-  tmp2 = &func_80005ca0;
+  tmp2 = &drive_result_relay_ring_daemon;
   tmp2 = tmp2;
   tmp0 = tmp2;
   tmp3 = temp_v0;
   D_801042a8 = tmp3;
-  temp_v0 = func_80007358(4, 0x200, 0x78, tmp0);
+  temp_v0 = engine_task_alloc(4, 0x200, 0x78, tmp0);
   D_801042ac = temp_v0;
-  func_800074cc(temp_v0);
+  engine_task_start(temp_v0);
   return 1;
 }
 
 s32 drive_dma_completion_release_cycle(void) {
-    extern s32 func_800076a8();
+    extern s32 drive_completion_release();
 
     s32 sp10[6];
 
     if (D_801042a0 != D_801042a4) {
         if (D_801042a8 == 0) {
-            func_800076a8(D_801042ac, D_801042ac, sp10, 0);
+            drive_completion_release(D_801042ac, D_801042ac, sp10, 0);
         }
         return 1;
     }
@@ -145,7 +145,7 @@ void drive_handle_position_compute_forward_thunk(void) {
     drive_handle_position_compute();
 }
 
-s32 func_80006068(s32 arg0) {
+s32 set_drive_max_chunk_aligned16(s32 arg0) {
     s32 temp_v0;
     s32 var_a0;
 

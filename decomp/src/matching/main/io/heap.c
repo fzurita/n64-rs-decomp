@@ -58,39 +58,39 @@ extern s32 D_80000318;
 extern const char D_80000440[];
 extern u8 osAppNMIBuffer[];
 
-extern u32 func_80016c20(void);
-extern u32 func_80016bd8(void);
+extern u32 vi_free_slot_wait_value(void);
+extern u32 coldtbl_wh_frame_size_bytes(void);
 extern s32 osRecvMesg(void *, void *, s32);
 extern s32 osSendMesg(void *, void *, s32);
 extern void osCreateMesgQueue(void *, void *, s32);
 extern s32 sprintf(char *, const char *, ...);
-extern void func_80007ff0(void *, s32, u32);
+extern void mem_fill_byte_fast(void *, s32, u32);
 extern void record_name_field_copy(void *, const char *, u32);
-void func_80002b70(HeapBlockHdr **head_pp, u32 count, HeapDesc_u10 *descs, u32 start, u32 end, u8 init_flag);
+void heap_region_build_and_reserve_descs(HeapBlockHdr **head_pp, u32 count, HeapDesc_u10 *descs, u32 start, u32 end, u8 init_flag);
 
-void func_80001f90(void) {
+void heap_tertiary_region_lazy_build(void) {
     extern u32 D_80101aec;
     extern ModeCfg *D_801018a0;
 
     HeapDesc descs[1];
     u32 base;
     if (D_80101aec == 0 && D_8010c492 == 0 && (D_801018a0->mode_flags & 0x80) == 0) {
-        base = func_80016c20();
+        base = vi_free_slot_wait_value();
         if ((D_801018a0->mode_flags & 0x200) != 0) {
-            func_80002b70(&D_80101aec, 0, 0, base, base + func_80016bd8(), 1);
+            heap_region_build_and_reserve_descs(&D_80101aec, 0, 0, base, base + coldtbl_wh_frame_size_bytes(), 1);
         } else {
-            descs[0].start = base + func_80016bd8();
+            descs[0].start = base + coldtbl_wh_frame_size_bytes();
             descs[0].size = D_80107fc8[3] - descs[0].start;
             if (descs[0].size == 0) {
-                func_80002b70(&D_80101aec, 0, 0, base, base + func_80016bd8(), 1);
+                heap_region_build_and_reserve_descs(&D_80101aec, 0, 0, base, base + coldtbl_wh_frame_size_bytes(), 1);
             } else {
-                func_80002b70(&D_80101aec, 1, descs, base, D_80107fc8[3] + func_80016bd8(), 1);
+                heap_region_build_and_reserve_descs(&D_80101aec, 1, descs, base, D_80107fc8[3] + coldtbl_wh_frame_size_bytes(), 1);
             }
         }
     }
 }
 
-void *func_800020c0(u32 size, u16 flags) {
+void *heap_alloc(u32 size, u16 flags) {
     extern HeapBlockHdr *D_80101b08;
     extern HeapBlockHdr *D_80101af0;
     extern HeapBlockHdr *D_80101aec;
@@ -105,7 +105,7 @@ void *func_800020c0(u32 size, u16 flags) {
         osRecvMesg(&D_80101ad0, NULL, 1);
         size = (size + 0xF) & ~0xF;
         if (flags & 4) {
-            func_80001f90();
+            heap_tertiary_region_lazy_build();
             if (D_80101aec == NULL) {
                 goto unlock;
             }
@@ -259,7 +259,7 @@ static __inline__ void heap_inline_desc_init(HeapBlockHdr **head_pp, u32 count, 
     }
 }
 
-void func_80002550(u32 count, HeapPinEntry *descs, HeapBlockHdr *start, HeapBlockHdr *end) {
+void heap_region_init_reserve_desc_blocks(u32 count, HeapPinEntry *descs, HeapBlockHdr *start, HeapBlockHdr *end) {
     extern HeapBlockHdr *D_80101aec;
     extern HeapBlockHdr *D_80101af0;
     extern HeapBlockHdr *D_80101b08;
@@ -295,7 +295,7 @@ static __inline__ void heap_free_pinned(HeapBlockHdr *cur, HeapBlockHdr *last) {
     }
 }
 
-void func_80002708(u32 count, HeapPinEntry *descs, HeapBlockHdr *start, HeapBlockHdr *end) {
+void heap_region_reinit_and_reserve_descs(u32 count, HeapPinEntry *descs, HeapBlockHdr *start, HeapBlockHdr *end) {
     extern HeapBlockHdr *D_80101aec;
     extern HeapBlockHdr *D_80101af0;
     extern HeapBlockHdr *D_80101b08;
@@ -369,7 +369,7 @@ void func_80002708(u32 count, HeapPinEntry *descs, HeapBlockHdr *start, HeapBloc
     D_80101aec = NULL;
 }
 
-u32 func_800029d0(void) {
+u32 heap_free_cell_size_sum(void) {
     extern HeapHdr *D_80101af0;
     extern HeapHdr *D_80101b08;
 
@@ -391,7 +391,7 @@ u32 func_800029d0(void) {
     return total;
 }
 
-u32 func_80002a48(void) {
+u32 heap_largest_free_cell_size(void) {
     extern HeapHdr *D_80101af0;
     extern HeapHdr *D_80101b08;
 
@@ -415,24 +415,24 @@ u32 func_80002a48(void) {
     return best;
 }
 
-s32 func_80002ac8(s32 arg0, s32 arg1) {
+s32 heap_role_region_build_from_base_size(s32 arg0, s32 arg1) {
     extern s32 D_80101af0;
 
     if ((arg0 != 0) && (arg1 != 0)) {
-        func_80002b70(&D_80101af0, 0, 0, arg0, arg0 + arg1, 1);
+        heap_region_build_and_reserve_descs(&D_80101af0, 0, 0, arg0, arg0 + arg1, 1);
     } else {
         D_80101af0 = 0;
     }
     return 1;
 }
 
-s32 func_80002b20(s32 *arg0, s32 *arg1) {
+s32 write_app_nmi_buffer_addr_and_size(s32 *arg0, s32 *arg1) {
     *arg0 = (s32)&D_8000031c;
     *arg1 = (s32)0x80000400 - (s32)&D_8000031c;
     return 1;
 }
 
-s32 func_80002b44(void) {
+s32 get_dslot_dev_base_offset(void) {
     extern SysCfg *D_801018a0;
 
     if (D_801018a0->flags & 0x2000) {
@@ -441,7 +441,7 @@ s32 func_80002b44(void) {
     return D_80000318;
 }
 
-void func_80002b70(HeapBlockHdr **head_pp, u32 count, HeapDesc_u10 *descs, u32 start, u32 end, u8 init_flag) {
+void heap_region_build_and_reserve_descs(HeapBlockHdr **head_pp, u32 count, HeapDesc_u10 *descs, u32 start, u32 end, u8 init_flag) {
     HeapBlockHdr *blk;
     HeapBlockHdr *cur;
     u32 i;
@@ -500,7 +500,7 @@ void func_80002b70(HeapBlockHdr **head_pp, u32 count, HeapDesc_u10 *descs, u32 s
     }
 }
 
-void func_80002d40(void) {
+void heap_tertiary_region_ptr_zero(void) {
     extern s32 D_80101aec;
 
     D_80101aec = 0;
@@ -511,7 +511,7 @@ static __inline__ void get_nmi_buf(u32 *addr, u32 *size) {
     *size = 0x80000400U - (u32)osAppNMIBuffer;
 }
 
-void func_80002d4c(s32 fileStr, s32 exprStr, s32 lineNum) {
+void assert_fail_format_copy_and_halt(s32 fileStr, s32 exprStr, s32 lineNum) {
     char msgBuf[512];
     u32 nmiAddr;
     u32 nmiSize;
@@ -519,7 +519,7 @@ void func_80002d4c(s32 fileStr, s32 exprStr, s32 lineNum) {
 
     len = sprintf(msgBuf, D_80000440, fileStr, lineNum, exprStr) + 1;
     get_nmi_buf(&nmiAddr, &nmiSize);
-    func_80007ff0((void *)nmiAddr, 0, (len > nmiSize) ? nmiSize : len);
+    mem_fill_byte_fast((void *)nmiAddr, 0, (len > nmiSize) ? nmiSize : len);
     record_name_field_copy((void *)nmiAddr, msgBuf, len);
     while (1) {
     }

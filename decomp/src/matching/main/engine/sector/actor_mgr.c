@@ -260,16 +260,16 @@ extern void func_80013e38(Matrix *, Vec3f *, Vec3f *);
 extern void hal_MtxInverse(Matrix *, Matrix *);
 extern void pose_to_mtx34_scaled(Matrix *, ObjFrame *, f32);
 extern void matrix_scatter_copy_orthonormalize(ObjFrame *, Matrix *);
-void func_80036144(u16 arg0);
-void func_8003765c(void);
+void actor_destroy(u16 arg0);
+void actor_evict_oldest_unlocked(void);
 
-void func_80035930(void) {
-    extern void *func_800020c0(s32, s32);
+void actor_list_init(void) {
+    extern void *heap_alloc(s32, s32);
     extern PoolNode *D_80121780;
 
     s32 i;
 
-    D_80121780 = func_800020c0(0x4000, 0);
+    D_80121780 = heap_alloc(0x4000, 0);
     for (i = 0; i < 0x800; i++) {
         D_80121780[i].unk0 = 0;
         D_80121780[i].prev = i - 1;
@@ -285,7 +285,7 @@ void func_80035930(void) {
     D_80121780[0x7FF].next = 0xFFFF;
 }
 
-s32 func_800359c8(Holder *arg0) {
+s32 actor_list_alloc_node(Holder *arg0) {
     extern PoolNode *D_80121780;
 
     u16 id = D_80121784;
@@ -306,7 +306,7 @@ s32 func_800359c8(Holder *arg0) {
     return id;
 }
 
-u16 func_80035a54(u16 arg0, ObjNode *arg1) {
+u16 actor_list_add(u16 arg0, ObjNode *arg1) {
     extern PoolNode_u2 *D_80121780;
 
     u8 prio;
@@ -354,7 +354,7 @@ u16 func_80035a54(u16 arg0, ObjNode *arg1) {
     return id;
 }
 
-void func_80035ba0(u16 arg0, Holder *arg1) {
+void actor_list_remove(u16 arg0, Holder *arg1) {
     extern PoolNode_u3 *D_80121780;
 
     s32 i;
@@ -406,7 +406,7 @@ s32 actor_send_msg(u16 list, u32 msg, void *data) {
             }
             obj->lock--;
             if (obj->lock == 0 && (obj->flags & 8) != 0) {
-                func_80036144(node);
+                actor_destroy(node);
             }
         } else {
             next = D_80121780[node].next;
@@ -417,7 +417,7 @@ s32 actor_send_msg(u16 list, u32 msg, void *data) {
 }
 
 void actor_buf_alloc(ObjNode_u5 *arg0) {
-    extern void *func_800020c0(s32, s32);
+    extern void *heap_alloc(s32, s32);
     extern Slab *D_80121790;
     extern Slab *D_80121794;
 
@@ -436,7 +436,7 @@ void actor_buf_alloc(ObjNode_u5 *arg0) {
     if (slab == NULL) {
         s32 i;
         u8 *q;
-        slab = (Slab *)func_800020c0(0x204C, 0);
+        slab = (Slab *)heap_alloc(0x204C, 0);
         slab->prev = NULL;
         slab->next = NULL;
         i = 63;
@@ -481,7 +481,7 @@ void actor_buf_alloc(ObjNode_u5 *arg0) {
     }
 }
 
-void func_80035fe0(M2cAutoStruct_func_80035fe0_arg0 *arg0) {
+void actor_buf_free(M2cAutoStruct_func_80035fe0_arg0 *arg0) {
     extern void heap_free();
     extern s32 D_80121790;
     extern s32 D_80121794;
@@ -558,7 +558,7 @@ block_16:
     }
 }
 
-void func_80036144(u16 arg0) {
+void actor_destroy(u16 arg0) {
     extern PoolNode_u7 *D_80121780;
     extern ObjNode_u7 **D_8012178c;
 
@@ -576,7 +576,7 @@ void func_80036144(u16 arg0) {
             obj->cb(obj, 2, 0);
         }
         obj->lock--;
-        func_80035fe0(obj);
+        actor_buf_free(obj);
         for (i = obj->count - 1; i >= 0; i--) {
             if (D_80121780[obj->items[i]].next != 0xFFFF) {
                 D_80121780[D_80121780[obj->items[i]].next].prev = D_80121780[obj->items[i]].prev;
@@ -623,7 +623,7 @@ u16 List_Next(Iter_800362c4 *it) {
     return 0xFFFF;
 }
 
-s32 func_800363ac(Iter *arg0) {
+s32 actor_list_pose_iter_next(Iter *arg0) {
     extern PoolNode_u9 *D_80121780;
 
     u16 id = arg0->unk2;
@@ -657,7 +657,7 @@ void List_Free(u16 node) {
         void *obj = D_80121780[node].obj;
         u16 next = D_80121780[node].next;
         if (obj != NULL) {
-            func_80035ba0(node, obj);
+            actor_list_remove(node, obj);
         } else {
             if (D_80121780[node].next != 0xFFFF) {
                 D_80121780[D_80121780[node].next].prev = D_80121780[node].prev;
@@ -683,7 +683,7 @@ static inline u16 ref_get_id(u16 ref) {
     if (D_80121780[ref].next == 0xFFFF) return 0xFFFF; return D_80121780[D_80121780[ref].next].obj->id;
 }
 
-s32 func_800365a0(GameObj *arg0, u32 arg1, void *arg2) {
+s32 Attach_Handler(GameObj *arg0, u32 arg1, void *arg2) {
     extern void hob_inst_get_hardpoint_indexed(void *, s32, s32, s32 *, ObjFrame *, s32, s32);
     extern RefEntry *D_80121780;
 
@@ -709,7 +709,7 @@ s32 func_800365a0(GameObj *arg0, u32 arg1, void *arg2) {
             vars->frame.vel.x = vars->frame.vel.y = vars->frame.vel.z = 0.0f;
             arg0->frame = &vars->frame;
             arg0->padC = 0;
-            func_80035a54(D_8012a16e[0], arg0);
+            actor_list_add(D_8012a16e[0], arg0);
             vars->flags = p->flags;
             vars->mode = p->mode;
             vars->model = p->model;
@@ -747,9 +747,9 @@ s32 func_800365a0(GameObj *arg0, u32 arg1, void *arg2) {
             if (vars->parentId != 0xFFFF) {
                 u16 pid = vars->parentId;
                 if (D_80121780[pid].obj != NULL) {
-                    ref = func_800359c8(0);
+                    ref = actor_list_alloc_node(0);
                     if (ref != 0xFFFF) {
-                        func_80035a54(ref, D_80121780[pid].obj);
+                        actor_list_add(ref, D_80121780[pid].obj);
                     }
                 }
             }
@@ -802,7 +802,7 @@ s32 func_800365a0(GameObj *arg0, u32 arg1, void *arg2) {
                     return 1;
                 }
             }
-            func_80036144(arg0->id);
+            actor_destroy(arg0->id);
             return 1;
         }
     }
@@ -818,7 +818,7 @@ static inline u16 obj_create(void *handler, void *params, s32 flags, s8 prio) {
         u16 n = D_80121780[1].prev;
         while (n != 0xFFFF) {
             if (D_80121780[n].obj != NULL && D_80121780[n].obj->lock == 0) {
-                func_80036144(n);
+                actor_destroy(n);
                 break;
             }
             n = D_80121780[n].prev;
@@ -834,15 +834,15 @@ static inline u16 obj_create(void *handler, void *params, s32 flags, s8 prio) {
     obj->f1B = 0;
     obj->lock = 0;
     obj->prio = prio;
-    obj->id = func_800359c8(obj);
+    obj->id = actor_list_alloc_node(obj);
     D_80121780[obj->id].obj = obj;
-    func_80035a54(0, obj);
+    actor_list_add(0, obj);
     actor_buf_alloc(obj);
     actor_send_msg(obj->id, 1, params);
     return obj->id;
 }
 
-u16 func_80036ab4(u16 parentId, void *offset) {
+u16 Attach_CreateOffset(u16 parentId, void *offset) {
     extern Node_att *D_80121780;
 
     AttachParams_att p;
@@ -852,7 +852,7 @@ u16 func_80036ab4(u16 parentId, void *offset) {
     p.parentId = parentId;
     p.flags = 0;
     p.frame = NULL;
-    id = obj_create(&func_800365a0, &p, 1, D_80121780[parentId].obj->prio + 1);
+    id = obj_create(&Attach_Handler, &p, 1, D_80121780[parentId].obj->prio + 1);
     if (id != 0xFFFF) {
         f32 dt = 1.0f / 30.0f;
         actor_send_msg(id, 3, &dt);
@@ -860,7 +860,7 @@ u16 func_80036ab4(u16 parentId, void *offset) {
     return id;
 }
 
-u16 func_80036c50(u16 parentId, void *frame) {
+u16 Attach_CreateRelative(u16 parentId, void *frame) {
     extern Node_att *D_80121780;
 
     AttachParams_att p;
@@ -869,7 +869,7 @@ u16 func_80036c50(u16 parentId, void *frame) {
     p.frame = frame;
     p.parentId = parentId;
     p.flags = 0;
-    id = obj_create(&func_800365a0, &p, 1, D_80121780[parentId].obj->prio + 1);
+    id = obj_create(&Attach_Handler, &p, 1, D_80121780[parentId].obj->prio + 1);
     if (id != 0xFFFF) {
         f32 dt = 1.0f / 30.0f;
         actor_send_msg(id, 3, &dt);
@@ -886,7 +886,7 @@ static inline u16 obj_create_u14(void *handler, void *params, s32 flags, s8 prio
         u16 n = D_80121780[1].prev;
         while (n != 0xFFFF) {
             if (D_80121780[n].obj != NULL && D_80121780[n].obj->lock == 0) {
-                func_80036144(n);
+                actor_destroy(n);
                 break;
             }
             n = D_80121780[n].prev;
@@ -902,9 +902,9 @@ static inline u16 obj_create_u14(void *handler, void *params, s32 flags, s8 prio
     obj->f1B = 0;
     obj->lock = 0;
     obj->prio = prio;
-    obj->id = func_800359c8(obj);
+    obj->id = actor_list_alloc_node(obj);
     D_80121780[obj->id].obj = obj;
-    func_80035a54(0, obj);
+    actor_list_add(0, obj);
     actor_buf_alloc(obj);
     actor_send_msg(obj->id, 1, params);
     return obj->id;
@@ -931,7 +931,7 @@ u16 Attach_CreateAtLocator(u16 parentId, char *name, void *offset) {
     } else {
         p.flags = 0;
     }
-    id = obj_create_u14(&func_800365a0, &p, 1, parent->prio + 1);
+    id = obj_create_u14(&Attach_Handler, &p, 1, parent->prio + 1);
     if (id != 0xFFFF) {
         f32 dt = 1.0f / 30.0f;
         actor_send_msg(id, 3, &dt);
@@ -939,7 +939,7 @@ u16 Attach_CreateAtLocator(u16 parentId, char *name, void *offset) {
     return id;
 }
 
-void func_80036fc8(void) {
+void actor_list_shutdown(void) {
     extern s32 heap_free();
     extern s32 D_80121780;
 
@@ -947,7 +947,7 @@ void func_80036fc8(void) {
     D_80121780 = 0;
 }
 
-u16 func_80036ff8(u16 arg0, Iter_80036ff8 *arg1) {
+u16 actor_list_iter_begin(u16 arg0, Iter_80036ff8 *arg1) {
     extern Ref_80036ff8 *D_80121780;
 
     while (arg0 != 0xFFFF) {
@@ -968,7 +968,7 @@ u16 func_80036ff8(u16 arg0, Iter_80036ff8 *arg1) {
     return 0xFFFF;
 }
 
-s32 func_8003708c(u16 arg0, Iter *arg1) {
+s32 actor_list_pose_iter_begin(u16 arg0, Iter *arg1) {
     extern PoolNode_u17 *D_80121780;
 
     while (arg0 != 0xFFFF) {
@@ -991,7 +991,7 @@ s32 func_8003708c(u16 arg0, Iter *arg1) {
 }
 
 void actor_pool_init(void) {
-    extern s32 func_800020c0();
+    extern s32 heap_alloc();
     extern s32 D_80121788;
     extern s32 D_8012178c;
     extern s32 D_80121790;
@@ -1002,8 +1002,8 @@ void actor_pool_init(void) {
     s32 var_a0;
     s32 var_a2;
 
-    D_80121788 = func_800020c0(0x2D00, 0);
-    temp_v0 = func_800020c0(0x300, 0);
+    D_80121788 = heap_alloc(0x2D00, 0);
+    temp_v0 = heap_alloc(0x300, 0);
     var_a2 = 0xBF;
     var_a1 = temp_v0 + 0x2FC;
     D_8012178c = temp_v0;
@@ -1019,7 +1019,7 @@ void actor_pool_init(void) {
     D_80121790 = 0;
 }
 
-void func_800371a8(void) {
+void actor_pool_shutdown(void) {
     extern void heap_free(void *);
     extern void *D_80121788;
     extern void *D_8012178c;
@@ -1029,7 +1029,7 @@ void func_800371a8(void) {
     Node *p;
 
     while (D_80121798 < 0xBF) {
-        func_8003765c();
+        actor_evict_oldest_unlocked();
     }
     while ((p = D_80121790) != NULL) {
         D_80121790 = p->next;
@@ -1045,7 +1045,7 @@ void func_800371a8(void) {
     D_80121788 = NULL;
 }
 
-u16 func_8003726c(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+u16 Obj_CreateAlt(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern PoolNode_u20 *D_80121780;
     extern ObjNode_u20 **D_8012178c;
 
@@ -1055,7 +1055,7 @@ u16 func_8003726c(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         u16 id = D_80121780[1].prev;
         while (id != 0xFFFF) {
             if (D_80121780[id].obj != NULL && D_80121780[id].obj->lock == 0) {
-                func_80036144(id);
+                actor_destroy(id);
                 break;
             }
             id = D_80121780[id].prev;
@@ -1072,9 +1072,9 @@ u16 func_8003726c(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     obj->unk1B = 0;
     obj->lock = 0;
     obj->unk19 = arg3;
-    obj->unk16 = func_800359c8(obj);
+    obj->unk16 = actor_list_alloc_node(obj);
     D_80121780[obj->unk16].obj = obj;
-    func_80035a54(0, obj);
+    actor_list_add(0, obj);
     actor_buf_alloc(obj);
     actor_send_msg(obj->unk16, 8, arg1);
     if (((u32)obj << 1) & 1U) {
@@ -1094,7 +1094,7 @@ u16 actor_create(void *handler, void *params, s32 flags, s8 prio) {
         u16 n = D_80121780[1].prev;
         while (n != 0xFFFF) {
             if (D_80121780[n].obj != NULL && D_80121780[n].obj->lock == 0) {
-                func_80036144(n);
+                actor_destroy(n);
                 break;
             }
             n = D_80121780[n].prev;
@@ -1110,9 +1110,9 @@ u16 actor_create(void *handler, void *params, s32 flags, s8 prio) {
     obj->f1B = 0;
     obj->lock = 0;
     obj->prio = prio;
-    obj->id = func_800359c8(obj);
+    obj->id = actor_list_alloc_node(obj);
     D_80121780[obj->id].obj = obj;
-    func_80035a54(0, obj);
+    actor_list_add(0, obj);
     actor_buf_alloc(obj);
     actor_send_msg(obj->id, 1, params);
     return obj->id;
@@ -1144,9 +1144,9 @@ u16 Obj_MakeRef(s32 arg0, u16 arg1) {
     u16 res = 0xFFFF;
     if (arg1 != 0xFFFF) {
         if (D_80121780[arg1].ptr != NULL) {
-            res = func_800359c8(0);
+            res = actor_list_alloc_node(0);
             if (res != 0xFFFF) {
-                func_80035a54(res, D_80121780[arg1].ptr);
+                actor_list_add(res, D_80121780[arg1].ptr);
             }
         }
     }
@@ -1166,7 +1166,7 @@ u16 Ref_GetId(u16 arg0)
   return *((u16 *) (((u8 *) tbl[tbl[arg0].unk4].ptr) + 0x16));
 }
 
-u16 func_8003762c(u16 arg0) {
+u16 Node_Next(u16 arg0) {
     extern Ref_8003762c *D_80121780;
 
     if (arg0 == 0xFFFF) {
@@ -1175,13 +1175,13 @@ u16 func_8003762c(u16 arg0) {
     return D_80121780[arg0].unk4;
 }
 
-void func_8003765c(void) {
+void actor_evict_oldest_unlocked(void) {
     extern Node_8003765c *D_80121780;
 
     u16 n = D_80121780[1].prev;
     while (n != 0xFFFF) {
         if (D_80121780[n].obj != NULL && D_80121780[n].obj->lock == 0) {
-            func_80036144(n);
+            actor_destroy(n);
             return;
         }
         n = D_80121780[n].prev;

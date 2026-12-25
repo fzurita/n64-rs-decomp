@@ -228,41 +228,41 @@ extern f32 hal_VecNormalize(Vec3f *);
 extern f32 hal_VecNormalizeTo(Vec3f *, Vec3f *);
 extern double fabs(double);
 extern void c_memcpy(void *, void *, s32);
-extern void func_8001853c(Quat_u2 *, Quat_u2 *, Quat_u2 *);
+extern void hal_QuatMul(Quat_u2 *, Quat_u2 *, Quat_u2 *);
 extern void actor_send_msg(u16, s32, void *);
 extern u16 weapon_fire_projectile(s32, u16, ObjBody *, void *, s32, f32, f32);
 extern s32 func_800e3088(PickQuery *);
-extern u16 func_800359c8(GameObj *);
-extern u16 func_80035a54(u16, GameObj *);
-extern void func_80035ba0(u16, GameObj *);
-extern void func_80036144(u16);
-extern u16 func_80036ff8(u16, void *);
+extern u16 actor_list_alloc_node(GameObj *);
+extern u16 actor_list_add(u16, GameObj *);
+extern void actor_list_remove(u16, GameObj *);
+extern void actor_destroy(u16);
+extern u16 actor_list_iter_begin(u16, void *);
 extern u16 actor_create(void *, void *, s32, s32);
 extern GameObj *Obj_Get(u16);
-extern void func_80043a9c(void);
+extern void DLight_Handler(void);
 extern ModelInst *hob_inst_create(void *);
 extern void hob_inst_destroy(ModelInst *);
 extern void Model_Draw(void *, ModelInst *, ObjFrame *, f32);
 extern void pose_to_mtx34_vec_scale(f32 *, ObjFrame *, Vec3 *);
-extern u16 func_800562fc(ObjBody_u3 *, u16, f32, u16, u16, WorldHit *);
-extern void func_80056438(Vec3 *);
-extern void func_80058b64(Vec3 *);
+extern u16 Weapon_FindTargetNear(ObjBody_u3 *, u16, f32, u16, u16, WorldHit *);
+extern void Shockwave_Spawn(Vec3 *);
+extern void explosion_spawn(Vec3 *);
 extern void ion_spark_spawn(void *, f32);
 extern void coll_model_world_center_get(ModelInst *, Vec3 *);
-extern s32 func_80061370(s32);
-extern u16 func_800613c4(s32);
+extern s32 Player_GetCraftType(s32);
+extern u16 Player_GetObjId(s32);
 extern u16 ribbon_trail_spawn(u16, f32, s32, Vec3 *, u8 *, s32, s32);
 extern void ribbon_trail_stop(u16);
 extern void sndUpdateEmitter(SndEmitter *, Vec3 *, Vec3 *, s32);
 
 void missile_update_guidance(MissileVars *arg0, Vec3f *arg1, f32 arg2) {
     extern void func_80013f98(Vec3f *, Vec3f *, Vec3f *);
-    extern void func_8001721c(Quat *, Vec3f *, Vec3f *);
+    extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
     extern f32 vec3_length(Vec3f *);
     extern f32 three_component_dot_product(Vec3f *, Vec3f *);
     extern void basis_orthonormalize(Vec3f *);
     extern f32 World_GetHeight(f32, f32, void *, void *);
-    extern void func_800868bc(s32 *);
+    extern void _sndRemoveEmitter(s32 *);
     extern void sndAddEmitter(s32, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
     extern void sndAddEmitterEx(s32 *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32, s32);
 
@@ -292,7 +292,7 @@ void missile_update_guidance(MissileVars *arg0, Vec3f *arg1, f32 arg2) {
                 if (arg0->soundTimer <= 0.0f) {
                     if (arg0->soundLooping == 1) {
                         arg0->soundLooping = 0;
-                        func_800868bc(&arg0->soundHandle);
+                        _sndRemoveEmitter(&arg0->soundHandle);
                     }
                     arg0->soundTimer = dist / 25.0f;
                     sndAddEmitter(0, &arg0->pos, &arg0->vel, 24.0f, 0.1f, 0, 0x3F, 0x7F, 0x28);
@@ -321,9 +321,9 @@ void missile_update_guidance(MissileVars *arg0, Vec3f *arg1, f32 arg2) {
                 ang = -maxTurn;
             }
             drive_trig_pair_step(&q, &axis, ang);
-            func_8001721c(&q, &arg0->fwd, &dir);
+            quat_rotate_vector(&q, &arg0->fwd, &dir);
             arg0->fwd = dir;
-            func_8001721c(&q, &arg0->up, &dir);
+            quat_rotate_vector(&q, &arg0->up, &dir);
             arg0->up = dir;
             basis_orthonormalize(&arg0->pos);
         }
@@ -351,9 +351,9 @@ void missile_update_guidance(MissileVars *arg0, Vec3f *arg1, f32 arg2) {
                             ang = -15.0f;
                         }
                         drive_trig_pair_step(pq, &pitchAxis, ang);
-                        func_8001721c(pq, &arg0->fwd, &dir);
+                        quat_rotate_vector(pq, &arg0->fwd, &dir);
                         arg0->fwd = dir;
-                        func_8001721c(pq, &arg0->up, &dir);
+                        quat_rotate_vector(pq, &arg0->up, &dir);
                         arg0->up = dir;
                         basis_orthonormalize(&arg0->pos);
                     } else if (pull > 0.0f) {
@@ -363,9 +363,9 @@ void missile_update_guidance(MissileVars *arg0, Vec3f *arg1, f32 arg2) {
                             ang = 15.0f;
                         }
                         drive_trig_pair_step(pq, &pitchAxis, ang);
-                        func_8001721c(pq, &arg0->fwd, &dir);
+                        quat_rotate_vector(pq, &arg0->fwd, &dir);
                         arg0->fwd = dir;
-                        func_8001721c(pq, &arg0->up, &dir);
+                        quat_rotate_vector(pq, &arg0->up, &dir);
                         arg0->up = dir;
                         basis_orthonormalize(&arg0->pos);
                     }
@@ -387,9 +387,9 @@ void missile_update_guidance(MissileVars *arg0, Vec3f *arg1, f32 arg2) {
     arg0->pos.z += arg0->vel.z * arg2;
 }
 
-void func_80056ce0(FallObj *arg0, f32 arg1) {
+void Missile_Turn(FallObj *arg0, f32 arg1) {
     extern void func_80013f98(Vec3f_u1 *, Vec3f_u1 *, Vec3f_u1 *);
-    extern void func_8001721c(Quat_u1 *, Vec3f_u1 *, Vec3f_u1 *);
+    extern void quat_rotate_vector(Quat_u1 *, Vec3f_u1 *, Vec3f_u1 *);
     extern void quat_from_unit_axis_angle(Quat_u1 *, Vec3f_u1 *, f32);
     extern f32 vec3_length(Vec3f_u1 *);
     extern f32 three_component_dot_product(Vec3f_u1 *, Vec3f_u1 *);
@@ -409,9 +409,9 @@ void func_80056ce0(FallObj *arg0, f32 arg1) {
             } else if (ang > 0.0f) {
                 quat_from_unit_axis_angle(&q, &axis, (ang > 15.0f) ? 15.0f : ang);
             }
-            func_8001721c(&q, &arg0->fwd, &axis);
+            quat_rotate_vector(&q, &arg0->fwd, &axis);
             arg0->fwd = axis;
-            func_8001721c(&q, &arg0->up, &axis);
+            quat_rotate_vector(&q, &arg0->up, &axis);
             arg0->up = axis;
             basis_orthonormalize(&arg0->pos);
         }
@@ -459,7 +459,7 @@ static inline s32 Missile_PickTarget(ObjBody *body, s32 count, f32 w, f32 h, u16
 
 s32 missile_split_cluster_warheads(MissileVars_u2 *arg0, f32 arg1) {
     extern void func_80013f98(Vec3f *, Vec3f *, Vec3f *);
-    extern void func_8001721c(Quat_u2 *, Vec3f *, Vec3f *);
+    extern void quat_rotate_vector(Quat_u2 *, Vec3f *, Vec3f *);
     extern void quat_from_unit_axis_angle(Quat_u2 *, Vec3f *, f32);
 
     u16 targets[7];
@@ -495,9 +495,9 @@ s32 missile_split_cluster_warheads(MissileVars_u2 *arg0, f32 arg1) {
                 quat_from_unit_axis_angle(&tilt, &axis, 6.25f);
             } else {
                 quat_from_unit_axis_angle(&spin, &arg0->body.fwd, (f32)i * 60.0f);
-                func_8001853c(&spin, &tilt, &rot);
-                func_8001721c(&rot, &arg0->body.fwd, &launch.fwd);
-                func_8001721c(&rot, &arg0->body.up, &launch.up);
+                hal_QuatMul(&spin, &tilt, &rot);
+                quat_rotate_vector(&rot, &arg0->body.fwd, &launch.fwd);
+                quat_rotate_vector(&rot, &arg0->body.up, &launch.up);
                 launch.vel = launch.fwd;
             }
             id = weapon_fire_projectile(10, arg0->ownerId, &launch, &D_80092e34, 0, arg0->damage, 1.0f);
@@ -518,7 +518,7 @@ s32 missile_actor_handler(GameObj *obj, u16 msg, void *data) {
     extern f32 World_GetHeight(f32, f32, void *, s32);
     extern void sndAddEmitter(void *, Vec3 *, Vec3 *, f32, f32, s32, s32, s32, s32);
     extern void sndAddEmitterEx(SndEmitter *, Vec3 *, Vec3 *, f32, f32, s32, s32, s32, s32, s32);
-    extern void func_800868bc(SndEmitter *);
+    extern void _sndRemoveEmitter(SndEmitter *);
     extern u8 D_8012a434[];
 
     MissileVars_u3 *v = (MissileVars_u3 *)obj->data;
@@ -591,17 +591,17 @@ s32 missile_actor_handler(GameObj *obj, u16 msg, void *data) {
         lp.colour2 = D_80092dc0[v->type] + 0x10;
         lp.rate = 60.0f;
         lp.flags = 0x100;
-        v->lightId = actor_create((void *)func_80043a9c, &lp, 2, (u8)(obj->priority + 10));
+        v->lightId = actor_create((void *)DLight_Handler, &lp, 2, (u8)(obj->priority + 10));
         switch (v->type) {
         case 10:
         case 14:
             colours = D_801217d4 + 0x140;
-            func_80035a54(D_8012a136, obj);
+            actor_list_add(D_8012a136, obj);
             break;
         case 13:
             colours = D_801217d4 + 0x180;
-            func_80035a54(D_8012a136, obj);
-            if (((ProjectileParams *)data)->ownerId == func_800613c4(0) && func_80061370(0) == 8) {
+            actor_list_add(D_8012a136, obj);
+            if (((ProjectileParams *)data)->ownerId == Player_GetObjId(0) && Player_GetCraftType(0) == 8) {
                 colours = D_801217d4 + 0x1A0;
                 if (v->lightId != 0xFFFF) {
                     lp.colour = 0x30;
@@ -615,10 +615,10 @@ s32 missile_actor_handler(GameObj *obj, u16 msg, void *data) {
             break;
         default:
             colours = D_801217d4 + 0x160;
-            func_80035a54(D_8012a138, obj);
+            actor_list_add(D_8012a138, obj);
             break;
         }
-        func_80035a54(D_8012a14c, obj);
+        actor_list_add(D_8012a14c, obj);
         {
             f32 z = 0.0f;
             offset.y = z;
@@ -630,18 +630,18 @@ s32 missile_actor_handler(GameObj *obj, u16 msg, void *data) {
     }
     case 2:
         if (v->lightId != 0xFFFF) {
-            func_80036144(v->lightId);
+            actor_destroy(v->lightId);
         }
         if (v->soundOn == 1) {
             v->soundOn = 0;
-            func_800868bc(&v->emitter);
+            _sndRemoveEmitter(&v->emitter);
         }
         if (v->soundSlot != 0xFF) {
-            func_800868bc(&D_8012a320[v->soundSlot]);
+            _sndRemoveEmitter(&D_8012a320[v->soundSlot]);
             D_8012a434[D_8012a430++] = v->soundSlot;
         }
-        if (v->homing == 1 && v->targetList != 0xFFFF && func_80036ff8(v->targetList, NULL) != 0xFFFF) {
-            func_80035ba0(v->targetNode, Obj_Get(v->targetNode));
+        if (v->homing == 1 && v->targetList != 0xFFFF && actor_list_iter_begin(v->targetList, NULL) != 0xFFFF) {
+            actor_list_remove(v->targetNode, Obj_Get(v->targetNode));
         }
         hob_inst_destroy(v->inst);
         return 1;
@@ -663,7 +663,7 @@ s32 missile_actor_handler(GameObj *obj, u16 msg, void *data) {
                 v->accel = 0.0f;
                 if (v->soundOn == 1) {
                     v->soundOn = 0;
-                    func_800868bc(&v->emitter);
+                    _sndRemoveEmitter(&v->emitter);
                 }
                 if (v->trailId != 0xFFFF) {
                     ribbon_trail_stop(v->trailId);
@@ -679,7 +679,7 @@ straight:
                 v->body.frame.pos.y += v->body.vel.y * dt;
                 v->body.frame.pos.z += v->body.vel.z * dt;
             } else {
-                u16 id = func_80036ff8(v->targetList, NULL);
+                u16 id = actor_list_iter_begin(v->targetList, NULL);
                 if (id != 0xFFFF) {
                     GameObj *target = Obj_Get(id);
                     if (target->inst != NULL) {
@@ -694,9 +694,9 @@ straight:
                     goto straight;
                 }
             }
-            hitId = func_800562fc(&v->body, obj->id, dt, (v->age < 1.0f) ? v->ownerId : 0xFFFF, D_8012a14c, &hit);
+            hitId = Weapon_FindTargetNear(&v->body, obj->id, dt, (v->age < 1.0f) ? v->ownerId : 0xFFFF, D_8012a14c, &hit);
             if (hitId != 0xFFFF) {
-                if (v->ownerId == func_800613c4(0)) {
+                if (v->ownerId == Player_GetObjId(0)) {
                     D_80121748[2]++;
                 }
                 m.sourceId = obj->id;
@@ -710,7 +710,7 @@ straight:
                 }
             }
         } else {
-            func_80056ce0(v, dt);
+            Missile_Turn(v, dt);
         }
         h = World_GetHeight(v->body.frame.pos.x, v->body.frame.pos.z, &D_80128c28, 0);
         if (h <= v->body.frame.pos.y) {
@@ -719,9 +719,9 @@ explode:
             aim.frame.pos.x = 0.0f;
             aim.frame.pos.y = 0.0f;
             aim.frame.pos.z = 0.0f;
-            func_80058b64(&v->body.frame.pos);
+            explosion_spawn(&v->body.frame.pos);
             sndAddEmitter(NULL, &v->body.frame.pos, &aim.frame.pos, 24.0f, 0.5f, 0, 0x20, 0x7D, 0x50);
-            func_80056438(&v->body.frame.pos);
+            Shockwave_Spawn(&v->body.frame.pos);
             goto delete_self;
         }
         if (v->lightId != 0xFFFF) {
@@ -740,7 +740,7 @@ explode:
         distSq += d * d;
         if (v->soundSlot != 0xFF) {
             if (distSq > 2.25f) {
-                func_800868bc(&D_8012a320[v->soundSlot]);
+                _sndRemoveEmitter(&D_8012a320[v->soundSlot]);
                 D_8012a434[D_8012a430++] = v->soundSlot;
                 v->soundSlot = 0xFF;
             } else {
@@ -765,8 +765,8 @@ explode:
         case 0:
             if (v->type == 14) {
                 v->passTarget = 1;
-            } else if (mc->targetId != 0xFFFF && (v->targetList != 0xFFFF || (v->targetList = func_800359c8(obj)) != 0xFFFF)) {
-                v->targetNode = func_80035a54(v->targetList, Obj_Get(mc->targetId));
+            } else if (mc->targetId != 0xFFFF && (v->targetList != 0xFFFF || (v->targetList = actor_list_alloc_node(obj)) != 0xFFFF)) {
+                v->targetNode = actor_list_add(v->targetList, Obj_Get(mc->targetId));
                 if (v->targetNode != 0xFFFF) {
                     v->hasTarget = 1;
                     v->steerInterval = mc->steerInterval;
@@ -786,7 +786,7 @@ explode:
                     if (mc->turnRate >= 0.0f) {
                         v->turnRate = mc->turnRate;
                     }
-                    if (mc->targetId == func_800613c4(0)) {
+                    if (mc->targetId == Player_GetObjId(0)) {
                         v->targetIsPlayer = 1;
                     }
                 }
@@ -819,10 +819,10 @@ explode:
             }
             sndAddEmitter(NULL, &v->body.frame.pos, &v->body.frame.pos, 20.0f, 0.4f, 0, 0x21, 0x78, 0x50);
             if (hitMsg->sourceId != 0xFFFF) {
-                func_80036144(hitMsg->sourceId);
+                actor_destroy(hitMsg->sourceId);
             }
 delete_self:
-            func_80036144(obj->id);
+            actor_destroy(obj->id);
             return 1;
         }
         return 1;
@@ -846,7 +846,7 @@ delete_self:
     return 1;
 }
 
-void func_80057f44(void) {
+void missile_sound_pool_init(void) {
     extern s8 D_8012a434[4];
 
     s32 i = 3;

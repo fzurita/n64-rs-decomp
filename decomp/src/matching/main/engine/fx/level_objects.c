@@ -224,33 +224,33 @@ extern u16 D_8012a144[1];
 extern void *gsys_malloc(u32 size, s32 flags);
 extern f32 float_fmod_wrap(f32 x, f32 y);
 extern s32 sprintf(char *buf, const char *fmt, ...);
-extern void func_8003aebc(f32 x0, f32 x1, f32 z0, f32 z1);
-extern void func_8003b000(f32 x0, f32 x1, f32 z0, f32 z1);
+extern void L3d_MarkTiles8000(f32 x0, f32 x1, f32 z0, f32 z1);
+extern void L3d_MarkTiles4000(f32 x0, f32 x1, f32 z0, f32 z1);
 extern void hob_model_load(const char *path, void *tint, s32 a2, s32 a3);
 extern LevelFile *asset_load_file(const char *path);
 extern void Actor_LoadModels(void);
-extern s32 func_8005a1b0(void *actor, s32 diff);
+extern s32 Actor_GetStageCount(void *actor, s32 diff);
 extern void func_8009bb50(ZoneRec **zones, u32 count);
 extern char *func_8009f96c(u8 type);
-extern s32 func_8005a248(TriggerDef *);
+extern s32 level_obj_check_spawn_cond(TriggerDef *);
 extern void vec3_add_inplace(void *, f32, f32, f32);
-extern void func_80017e80(void *, f32, f32, f32);
-extern void func_80017f78(void *, f32);
+extern void matrix_scale_mul(void *, f32, f32, f32);
+extern void rot_matrix_angle_neg_call(void *, f32);
 extern void rot_matrix_angle_fill(void *, f32);
 extern void sincos_rotate_buffer_apply(void *, f32);
-extern void func_80035a54(u16, GameObj *);
-extern void func_80036144(u16);
+extern void actor_list_add(u16, GameObj *);
+extern void actor_destroy(u16);
 extern s32 Model_Draw(s32, ModelInst_u3 *, Vec3f_u3 *, f32);
-extern void *func_80061320(s32);
-extern void func_80065e08(void *, ModelInst_u3 *);
-extern void func_80066428(void *, ModelInst_u3 *, void *);
+extern void *Player_GetFrame(s32);
+extern void Sfx_AttachCraftGlows(void *, ModelInst_u3 *);
+extern void model_flares_submit(void *, ModelInst_u3 *, void *);
 extern void Sfx_FreeGlows(void *, ModelInst_u3 *);
-extern void func_800676e0(void *, ModelInst_u3 *, f32);
+extern void Sfx_AnimateGlows(void *, ModelInst_u3 *, f32);
 extern u8 func_8009b818(char *, char *, Vec3f_u3 *, s32);
 extern void *func_8009f9f8(void);
 extern s32 heap_free();
 s32 Actor_FindIn(World_8003ef00 *arg0, u8 *arg1);
-s32 func_8003f13c(void *arg0, void *arg1);
+s32 L3d_InRange2D(void *arg0, void *arg1);
 
 void Map_AllocNode(s32 arg0, Vec3f *arg1) {
     extern NodeC *D_80127b9c;
@@ -298,7 +298,7 @@ void *level_objects_load(const char *level) {
     extern TrigGrid D_801281a8;
     extern ModelInst *hob_inst_create(const char *name);
     extern void hob_inst_destroy(ModelInst *inst);
-    extern void func_80059dd4(void *actor);
+    extern void Actor_Spawn(void *actor);
 
     char path[40];
     Vec3 minB;
@@ -442,10 +442,10 @@ void *level_objects_load(const char *level) {
             }
             switch (a->rec.baseType) {
             case 4:
-                func_8003b000(a->rec.pos.x, a->rec.pos.x + a->size.x, a->rec.pos.z, a->rec.pos.z + a->size.z);
+                L3d_MarkTiles4000(a->rec.pos.x, a->rec.pos.x + a->size.x, a->rec.pos.z, a->rec.pos.z + a->size.z);
                 break;
             case 5:
-                func_8003aebc(a->rec.pos.x, a->rec.pos.x + a->size.x, a->rec.pos.z, a->rec.pos.z + a->size.z);
+                L3d_MarkTiles8000(a->rec.pos.x, a->rec.pos.x + a->size.x, a->rec.pos.z, a->rec.pos.z + a->size.z);
                 break;
             }
         }
@@ -557,7 +557,7 @@ void *level_objects_load(const char *level) {
     D_801281a4 = 0;
     for (i = 0; (u32)i < f->numActors; i++) {
         if ((f->actors[i]->flags & 4) == 0) {
-            s32 kind = (D_80121709 == 0) ? func_8005a1b0(f->actors[i], D_801288b4) : 1;
+            s32 kind = (D_80121709 == 0) ? Actor_GetStageCount(f->actors[i], D_801288b4) : 1;
             if (kind == 1) {
                 Map_AllocNode(f->actors[i], &f->actors[i]->rec.pos);
             } else if (kind == 2) {
@@ -572,7 +572,7 @@ void *level_objects_load(const char *level) {
         n = 0;
         for (i = 0; (u32)i < f->numActors; i++) {
             if ((f->actors[i]->flags & 4) == 0) {
-                if (func_8005a1b0(f->actors[i], D_801288b4) == 2) {
+                if (Actor_GetStageCount(f->actors[i], D_801288b4) == 2) {
                     D_801281a0[n++] = f->actors[i];
                 }
             }
@@ -589,7 +589,7 @@ void *level_objects_load(const char *level) {
         }
         for (i = 0; (u32)i < f->numAreas; i++) {
             if (f->areas[i]->flags & 0x80) {
-                func_80059dd4(f->areas[i]);
+                Actor_Spawn(f->areas[i]);
             }
         }
     }
@@ -612,8 +612,8 @@ void *level_objects_load(const char *level) {
     return NULL;
 }
 
-void func_8003e6f8(Vec3f_u2 *arg0) {
-    extern u16 func_80059dd4(TriggerDef *);
+void L3d_UpdateTriggersAt(Vec3f_u2 *arg0) {
+    extern u16 Actor_Spawn(TriggerDef *);
     extern NodeC_u2 *D_80127b9c;
     extern TriggerDef **D_801281a0;
     extern GridState_u2 D_801281a8;
@@ -672,13 +672,13 @@ void func_8003e6f8(Vec3f_u2 *arg0) {
 
                 if (D_80121709 == 0) {
                     fire = 0;
-                    if (D_80127b9c[idx].kind == 3 && func_8003f13c(arg0, &def->pos) != 0) {
-                        fire = func_8005a248(D_80127b9c[idx].def) != 0;
+                    if (D_80127b9c[idx].kind == 3 && L3d_InRange2D(arg0, &def->pos) != 0) {
+                        fire = level_obj_check_spawn_cond(D_80127b9c[idx].def) != 0;
                     }
                 } else {
                     fire = 0;
                     if (D_80127b9c[idx].kind == 3) {
-                        fire = func_8003f13c(arg0, &def->pos) != 0;
+                        fire = L3d_InRange2D(arg0, &def->pos) != 0;
                     }
                 }
 
@@ -696,7 +696,7 @@ void func_8003e6f8(Vec3f_u2 *arg0) {
                     }
 
                     if (type != 0xFFFF) {
-                        func_80059dd4(D_80127b9c[idx].def);
+                        Actor_Spawn(D_80127b9c[idx].def);
                     }
 
                     D_80127b9c[idx].next = D_80127b90;
@@ -714,14 +714,14 @@ void func_8003e6f8(Vec3f_u2 *arg0) {
     }
 
     for (i = 0; i < D_801281a4; i++) {
-        if (D_801281a0[i] != NULL && func_8005a248(D_801281a0[i]) != 0) {
-            func_80059dd4(D_801281a0[i]);
+        if (D_801281a0[i] != NULL && level_obj_check_spawn_cond(D_801281a0[i]) != 0) {
+            Actor_Spawn(D_801281a0[i]);
             D_801281a0[i] = NULL;
         }
     }
 }
 
-s32 func_8003eb30(GameObj *arg0, u16 arg1, void *arg2) {
+s32 NonDestructible_Handler(GameObj *arg0, u16 arg1, void *arg2) {
     extern ModelInst_u3 *hob_inst_create(char *);
     extern void hob_inst_destroy(ModelInst_u3 *);
 
@@ -739,7 +739,7 @@ s32 func_8003eb30(GameObj *arg0, u16 arg1, void *arg2) {
         }
         vars->inst = hob_inst_create(name);
         if (vars->inst == NULL) {
-            func_80036144(arg0->id);
+            actor_destroy(arg0->id);
             return 0;
         }
         vars->inst->flags |= 0x20;
@@ -747,13 +747,13 @@ s32 func_8003eb30(GameObj *arg0, u16 arg1, void *arg2) {
         vars->pos.y = init->pos.y;
         vars->pos.z = init->pos.z;
         sincos_rotate_buffer_apply(vars->inst->mtx, init->rx);
-        func_80017f78(vars->inst->mtx, init->ry);
+        rot_matrix_angle_neg_call(vars->inst->mtx, init->ry);
         rot_matrix_angle_fill(vars->inst->mtx, init->rz);
-        func_80017e80(vars->inst->mtx, init->sx, init->sy, init->sz);
+        matrix_scale_mul(vars->inst->mtx, init->sx, init->sy, init->sz);
         vec3_add_inplace(vars->inst->mtx, vars->pos.x, vars->pos.y, vars->pos.z);
         arg0->frame = &vars->pos;
         arg0->inst = vars->inst;
-        func_80035a54(D_8012a144[0], arg0);
+        actor_list_add(D_8012a144[0], arg0);
         vars->missCount = 0;
         vars->init = init;
 
@@ -772,7 +772,7 @@ s32 func_8003eb30(GameObj *arg0, u16 arg1, void *arg2) {
             maxScale = init->sx;
         }
         vars->cullRadius = vars->inst->def->f44 * maxScale;
-        func_80065e08(vars->anim, vars->inst);
+        Sfx_AttachCraftGlows(vars->anim, vars->inst);
         return 1;
     }
     case 2:
@@ -788,24 +788,24 @@ s32 func_8003eb30(GameObj *arg0, u16 arg1, void *arg2) {
         Vec3f_u3 *pos = &vars->pos;
         if (D_80121709 == 0) {
             if (!(D_800fe60c & 8)) {
-                ref = func_80061320(0);
+                ref = Player_GetFrame(0);
             } else {
                 ref = &D_801281c8;
             }
         } else {
             ref = func_8009f9f8();
         }
-        if (func_8003f13c(ref, pos) != 0) {
+        if (L3d_InRange2D(ref, pos) != 0) {
             vars->missCount = 0;
         } else {
             vars->missCount++;
             if (vars->missCount >= 21) {
-                func_80036144(arg0->id);
+                actor_destroy(arg0->id);
                 return 1;
             }
         }
         if (vars->anim[0] != 0xFF) {
-            func_800676e0(vars->anim, vars->inst, *(f32 *)arg2);
+            Sfx_AnimateGlows(vars->anim, vars->inst, *(f32 *)arg2);
         }
         return 1;
     }
@@ -816,14 +816,14 @@ s32 func_8003eb30(GameObj *arg0, u16 arg1, void *arg2) {
         return 1;
     case 4:
         if (Model_Draw(*(s32 *)arg2, vars->inst, &vars->pos, vars->cullRadius) != 0 && vars->anim[0] != 0xFF) {
-            func_80066428(vars->anim, vars->inst, arg2);
+            model_flares_submit(vars->anim, vars->inst, arg2);
         }
         return 1;
     }
     return 1;
 }
 
-void func_8003ee88(void) {
+void level_objects_unload(void) {
     extern s32 D_801281a0;
     extern s32 D_801281a8;
 
@@ -869,7 +869,7 @@ s32 Actor_FindIn(World_8003ef00 *arg0, u8 *arg1) {
     return 0;
 }
 
-void *func_8003efc8(void *arg0, OutInfo *arg1, u8 *arg2) {
+void *level_spline_find_by_name(void *arg0, OutInfo *arg1, u8 *arg2) {
     u8 *s;
     u16 hash = 0xFFFF;
     HashEntry *ent;
@@ -906,21 +906,21 @@ found:
     return res;
 }
 
-s32 func_8003f0d0(s32 arg0) {
+s32 level_obj_in_despawn_range(s32 arg0) {
     void *var_a0;
     if (D_80121709 == 0) {
         if (!(D_800fe60c & 8)) {
-            var_a0 = func_80061320(0);
+            var_a0 = Player_GetFrame(0);
         } else {
             var_a0 = &D_801281c8;
         }
     } else {
         var_a0 = func_8009f9f8();
     }
-    return func_8003f13c(var_a0, arg0);
+    return L3d_InRange2D(var_a0, arg0);
 }
 
-s32 func_8003f13c(void *arg0, void *arg1) {
+s32 L3d_InRange2D(void *arg0, void *arg1) {
     f32 temp_f2 = ((*(f32 *)(arg0)) - (*(f32 *)(arg1))) * 0.25f;
     f32 temp_f0 = ((*(f32 *)((s8 *)(arg0) + 8)) - (*(f32 *)((s8 *)(arg1) + 8))) * 0.25f;
     if (((temp_f2 * temp_f2) + (temp_f0 * temp_f0)) > 144.0f) {
@@ -937,9 +937,9 @@ s32 func_8003f13c(void *arg0, void *arg1) {
 void L3d_UpdateTriggers(void) {
     void *var_v0;
     if (!(D_800fe60c & 8)) {
-        var_v0 = func_80061320(0);
+        var_v0 = Player_GetFrame(0);
     } else {
         var_v0 = &D_801281c8;
     }
-    func_8003e6f8(var_v0);
+    L3d_UpdateTriggersAt(var_v0);
 }

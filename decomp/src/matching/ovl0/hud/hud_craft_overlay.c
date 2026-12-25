@@ -616,56 +616,56 @@ extern void heap_free(void *);
 extern u16 Subtitles_LayoutWidth(void);
 extern u16 Subtitles_LayoutHeight(void);
 extern void tex_load_pack(const u8 *, s32, u16 *, s32, s32);
-extern s32 func_80061370(s32);
+extern s32 Player_GetCraftType(s32);
 extern void tex_load_strip_frames(const u8 *, const char *, s32, u16 *, s32, s32);
 extern void hob_model_load(const char *, s32, s32, s32);
 extern void *hob_inst_create(const char *);
 extern void Model_SetDrawFlags(void *, s32, u32, u32);
-extern void *func_80050d5c(void *, const char *);
-extern void func_80035a54(u16, GameObj *);
+extern void *hob_inst_find_tag_by_name(void *, const char *);
+extern void actor_list_add(u16, GameObj *);
 extern s16 func_80003b60(void);
 extern void hob_inst_destroy(void *);
-extern u8 ovl0_func_800f0ac0(void);
+extern u8 Secondary_GetAmmo(void);
 extern void cast_walk_rec_init_triple(void *, f32, f32, f32);
-extern void func_8005bb58(s32, s32, f32, s32);
+extern void speech_queue_front(s32, s32, f32, s32);
 extern s32 speech_get_current_remaining(s32);
-extern void func_80062c48(void);
-extern void func_80062ef4(void);
-extern void func_8008d91c(s32, s32, s32);
-extern void func_8008db88(s32, s32, s32);
+extern void save_options_commit(void);
+extern void audio_options_apply(void);
+extern void sndVolume(s32, s32, s32);
+extern void sndFXStart(s32, s32, s32);
 extern void sndFXAssignVolGroup2FXId(s32, s32);
-extern void func_80077e78(u16, HudSprite_u6 *, s32, const void *, s32, s32);
-extern const char *func_8004d09c(s32);
+extern void Font_Layout(u16, HudSprite_u6 *, s32, const void *, s32, s32);
+extern const char *string_table_get(s32);
 extern void matrix_scatter_copy_orthonormalize(ObjFrame *, Matrix3x4 *);
 extern void pose_to_mtx34_scaled(Matrix3x4 *, ObjFrame *, f32);
 extern void func_80013944(void *, void *, s32);
-extern void func_80017edc(Matrix3x4 *, f32);
-extern void func_80017f78(Matrix3x4 *, f32);
-extern void func_8004ada0(LogoWndFn *, Matrix3x4 *, Vec3f *);
+extern void sincos_rotate_buffer_scaled(Matrix3x4 *, f32);
+extern void rot_matrix_angle_neg_call(Matrix3x4 *, f32);
+extern void Glow_MapCanopy(LogoWndFn *, Matrix3x4 *, Vec3f *);
 extern u16 actor_create(void *, s32, s32, s32);
 extern char *strcpy(char *, const char *);
 extern f32 math_scalar_util_1(f32, f32);
 extern u16 hal_MaterialCreateAuto(void *, void *, s32);
-extern u16 func_80036ff8(u16, void *);
+extern u16 actor_list_iter_begin(u16, void *);
 extern u16 List_Next(void *);
 extern GameObj_u18 *Obj_Get(u16);
 extern Vec3f *Obj_GetFrame(u16);
 extern f32 math_scalar_util(f32);
 extern f32 float_fmod_wrap(f32, f32);
-extern ObjFrame_u21 *func_80061348(s32);
-extern f32 ovl0_func_800b8af4(void);
-extern void ovl0_func_800b8b30(Mat3x4 *);
-extern u8 ovl0_func_800f0a98(void);
+extern ObjFrame_u21 *Player_GetFrame2(s32);
+extern f32 Cockpit_GetHideTimer(void);
+extern void Cockpit_GetMatrix(Mat3x4 *);
+extern u8 Secondary_IsType4Active(void);
 extern s32 Actor_Find(u8 *);
-extern s32 func_80061320();
-void ovl0_func_800b35c8(PauseMenu *arg0, f32 arg1);
+extern s32 Player_GetFrame();
+void hud_craft_pause_init(PauseMenu *arg0, f32 arg1);
 void hud_craft_pause_render(DrawMsgArgs_u6 *args, Hud_u6 *h);
-f32 ovl0_func_800b5938(s32 arg0);
+f32 hud_craft_player_bit(s32 arg0);
 Radar_u16 *hud_craft_radar_assets_init(void **arg0, Mat3x4 **arg1);
-void ovl0_func_800b7840(Radar_u21 *r);
-void ovl0_func_800b7c70(void);
-void ovl0_func_800b7d18(void *arg0, f32 arg1);
-u8 ovl0_func_800b7d48(void *arg0);
+void hud_craft_radar_reset(Radar_u21 *r);
+void hud_craft_radar_clear(void);
+void hud_craft_radar_emit_update(void *arg0, f32 arg1);
+u8 hud_craft_radar_flags_b(void *arg0);
 
 void hud_craft_gauge_update(void *arg0, f32 arg1) {
     extern CraftB0 D_80128988[];
@@ -704,7 +704,7 @@ void hud_craft_gauge_update(void *arg0, f32 arg1) {
     u8 temp_v1_8;
     u8 temp_v1_9;
 
-    temp_f0 = ovl0_func_800b5938((*(s32 *)((s8 *)(arg0) + (0x234))));
+    temp_f0 = hud_craft_player_bit((*(s32 *)((s8 *)(arg0) + (0x234))));
     if (temp_f0 < 0.25f) {
         var_f20 = (0.25f - temp_f0) * 4.0f;
         var_a1 = &ovl0_D_800fb904;
@@ -779,7 +779,7 @@ void hud_craft_gauge_update(void *arg0, f32 arg1) {
     }
 }
 
-void ovl0_func_800b1464(void *arg0) {
+void hud_craft_sprite_init(void *arg0) {
     s8 var_v0;
     s8 var_v1;
 
@@ -825,7 +825,7 @@ void ovl0_func_800b1464(void *arg0) {
     (*(s8 *)((s8 *)(arg0) + (0xF7E))) = var_v0;
 }
 
-void ovl0_func_800b1540(QuadInfo *arg0, Holder *arg1, u8 arg2) {
+void Hud_SetupFace(QuadInfo *arg0, Holder *arg1, u8 arg2) {
     Vert8 *verts;
     u32 best;
     u32 i;
@@ -966,13 +966,13 @@ s32 hud_craft_actor_handler(GameObj *obj, u16 msg, void *data) {
     extern s32 D_80121740;
     extern GoalState D_801216e0;
     extern s32 ovl0_D_800fe60c;
-    extern void *func_800020c0(s32, s32);
+    extern void *heap_alloc(s32, s32);
     extern void name_table_entry_walk(u8 *, const char *);
     extern u16 tex_load_single(const void *, s32, s32);
     extern void hal_MtxSetScale(void *, f32, f32, f32);
     extern void vec3_add_inplace(void *, f32, f32, f32);
     extern s32 sprintf(u8 *, const char *, ...);
-    extern void *ovl0_func_800b8b04(const char *);
+    extern void *Cockpit_FindNamed(const char *);
 
     u8 name[20];
     void *mtx;
@@ -984,7 +984,7 @@ s32 hud_craft_actor_handler(GameObj *obj, u16 msg, void *data) {
         case 1: {
             void *o;
 
-            sv = func_800020c0(0xF80, 0);
+            sv = heap_alloc(0xF80, 0);
             obj->data = sv;
             Hud_Layout(sv, 0, &sv->wipeTex[1], NULL, 0, 0, 1.0f, 0);
             sv->spr[0].flags |= 0x02400003;
@@ -1023,7 +1023,7 @@ s32 hud_craft_actor_handler(GameObj *obj, u16 msg, void *data) {
             hal_MtxSetScale(mtx, 0.13f, 0.13f, 0.2f);
             vec3_add_inplace(mtx, 0.55f, -0.372f, 0.9f);
 
-            name_table_entry_walk(name, ovl0_D_800fb8a0[func_80061370(0)]);
+            name_table_entry_walk(name, ovl0_D_800fb8a0[Player_GetCraftType(0)]);
             i = Hud_Resolve(name, NULL, D_801288d0);
             sv->craftTex = tex_load_single(name, 0, 0);
             Hud_Layout(sv, 2, &sv->craftTex, NULL, -140, -100, 1.0f, i != 0);
@@ -1043,7 +1043,7 @@ s32 hud_craft_actor_handler(GameObj *obj, u16 msg, void *data) {
             sv->ammoPos[0][1] = 0;
             sv->spr[4].flags |= 0x02400003;
 
-            ovl0_func_800b1464(sv);
+            hud_craft_sprite_init(sv);
             sprintf(name, "ov/ov_2_%s", ovl0_D_800fb8c4[sv->secIcon]);
             i = Hud_Resolve(name, NULL, D_801288d0);
             Hud_Layout(sv, 5, &sv->secTex, NULL, -140, 70, 1.0f, i != 0);
@@ -1061,17 +1061,17 @@ s32 hud_craft_actor_handler(GameObj *obj, u16 msg, void *data) {
             sv->introTime = 0;
             sv->pulse = 0.0f;
             sv->unk244 = 1.0f;
-            o = ovl0_func_800b8b04("ckp_sy");
+            o = Cockpit_FindNamed("ckp_sy");
             if (o != NULL) {
-                ovl0_func_800b1540(&sv->faces[0], o, 1);
-                o = ovl0_func_800b8b04("ckp_kr");
+                Hud_SetupFace(&sv->faces[0], o, 1);
+                o = Cockpit_FindNamed("ckp_kr");
                 if (o != NULL) {
-                    ovl0_func_800b1540(&sv->faces[6], o, 1);
-                    ovl0_func_800b1540(&sv->faces[1], ovl0_func_800b8b04("ckp_n0"), 1);
-                    ovl0_func_800b1540(&sv->faces[2], ovl0_func_800b8b04("ckp_n1"), 1);
-                    ovl0_func_800b1540(&sv->faces[3], ovl0_func_800b8b04("ckp_n3"), 1);
-                    ovl0_func_800b1540(&sv->faces[4], ovl0_func_800b8b04("ckp_li"), 1);
-                    ovl0_func_800b1540(&sv->faces[5], ovl0_func_800b8b04("ckp_sh"), 1);
+                    Hud_SetupFace(&sv->faces[6], o, 1);
+                    Hud_SetupFace(&sv->faces[1], Cockpit_FindNamed("ckp_n0"), 1);
+                    Hud_SetupFace(&sv->faces[2], Cockpit_FindNamed("ckp_n1"), 1);
+                    Hud_SetupFace(&sv->faces[3], Cockpit_FindNamed("ckp_n3"), 1);
+                    Hud_SetupFace(&sv->faces[4], Cockpit_FindNamed("ckp_li"), 1);
+                    Hud_SetupFace(&sv->faces[5], Cockpit_FindNamed("ckp_sh"), 1);
                     sv->hasCockpit = 1;
                 }
             } else {
@@ -1089,12 +1089,12 @@ s32 hud_craft_actor_handler(GameObj *obj, u16 msg, void *data) {
                 hob_model_load("gnrc_stuff/r_logo", 0, 1, 0x30440000);
                 sv->logo = hob_inst_create("r_logo_ref");
             }
-            sv->logoWnd = func_80050d5c(sv->logo, "wnd_a");
+            sv->logoWnd = hob_inst_find_tag_by_name(sv->logo, "wnd_a");
             sv->menuState = 0;
             sv->wipeTex[0] = tex_load_single("ov/ov_wb", 0, 0);
             sv->wipeTex[1] = tex_load_single("ov/ov_wp", 0, 0);
             ovl0_D_800fdbcc = 1.0f;
-            func_80035a54(D_8012a146[0], obj);
+            actor_list_add(D_8012a146[0], obj);
             sv->player = 0;
             break;
         }
@@ -1148,8 +1148,8 @@ s32 hud_craft_actor_handler(GameObj *obj, u16 msg, void *data) {
                 }
             }
             hud_craft_gauge_update(sv, *dtp);
-            ovl0_func_800b35c8(sv, *dtp);
-            i = ovl0_func_800f0ac0();
+            hud_craft_pause_init(sv, *dtp);
+            i = Secondary_GetAmmo();
             if (i > 99) {
                 i = 99;
             }
@@ -1163,7 +1163,7 @@ s32 hud_craft_actor_handler(GameObj *obj, u16 msg, void *data) {
             } else {
                 sv->spr[4].x = (f32)Subtitles_LayoutWidth() * -131.0f / 320.0f;
             }
-            ovl0_func_800b7d18(sv->radar, *dtp);
+            hud_craft_radar_emit_update(sv->radar, *dtp);
             if (sv->wipe > 0.0f) {
                 sv->wipe -= sv->wipeRate * *dtp;
                 if (sv->wipe <= 0.0f) {
@@ -1176,8 +1176,8 @@ s32 hud_craft_actor_handler(GameObj *obj, u16 msg, void *data) {
             DrawMsgArgs *args = (DrawMsgArgs *)data;
             inCockpit = 0;
             if (D_80121740 != 0x14) {
-                ovl0_func_800b7840(sv->radar);
-                if (D_801298ec->mode == 3 && (D_8012171c & 0x10) && ovl0_func_800b7d48(sv->radar)) {
+                hud_craft_radar_reset(sv->radar);
+                if (D_801298ec->mode == 3 && (D_8012171c & 0x10) && hud_craft_radar_flags_b(sv->radar)) {
                     DrawNode *node = sv->radarNode;
                     if ((node->next = *args->drawListCockpit) != NULL) {
                         node->next->prev = node;
@@ -1204,8 +1204,8 @@ s32 hud_craft_actor_handler(GameObj *obj, u16 msg, void *data) {
                             case 4:
                             case 5:
                             case 6:
-                                if (!((func_80061370(0) == 0 && D_801216e0.profileSecondary == 1) ||
-                                    func_80061370(0) == 4 ||
+                                if (!((Player_GetCraftType(0) == 0 && D_801216e0.profileSecondary == 1) ||
+                                    Player_GetCraftType(0) == 4 ||
                                     D_801216e0.profileSecondary == 0xFF) &&
                                     !inCockpit) {
                                     slot = i;
@@ -1240,14 +1240,14 @@ s32 hud_craft_actor_handler(GameObj *obj, u16 msg, void *data) {
                         if (sv->hasCockpit && D_801298ec->mode == 3) {
                             switch (i) {
                                 case 5:
-                                    if (func_80061370(0) != 4 && D_801216e0.profileSecondary != 0xFF) {
+                                    if (Player_GetCraftType(0) != 4 && D_801216e0.profileSecondary != 0xFF) {
                                         Hud_SetText(&sv->faces[0], sv->spr[i].tiles[0], &sv->colour[i]);
                                     } else {
                                         Hud_SetText(&sv->faces[0], 0xFFFF, &sv->colour[i]);
                                     }
                                     break;
                                 case 4:
-                                    if (func_80061370(0) != 4 && D_801216e0.profileSecondary != 0xFF) {
+                                    if (Player_GetCraftType(0) != 4 && D_801216e0.profileSecondary != 0xFF) {
                                         if (sv->spr[i].cols > 1) {
                                             Hud_SetText(&sv->faces[1], sv->spr[i].tiles[0], &sv->colour[i]);
                                             Hud_SetText(&sv->faces[2], sv->spr[i].tiles[1], &sv->colour[i]);
@@ -1264,7 +1264,7 @@ s32 hud_craft_actor_handler(GameObj *obj, u16 msg, void *data) {
                                     }
                                     break;
                                 case 6:
-                                    if (func_80061370(0) != 4 && D_801216e0.profileSecondary != 0xFF) {
+                                    if (Player_GetCraftType(0) != 4 && D_801216e0.profileSecondary != 0xFF) {
                                         Hud_SetText(&sv->faces[6], sv->spr[i].tiles[0], &sv->colour[i]);
                                     } else {
                                         Hud_SetText(&sv->faces[6], 0xFFFF, &sv->colour[i]);
@@ -1309,7 +1309,7 @@ s32 hud_craft_actor_handler(GameObj *obj, u16 msg, void *data) {
     return 1;
 }
 
-u8 ovl0_func_800b33f0(s32 player, u32 action) {
+u8 hud_craft_menu_init(s32 player, u32 action) {
     u32 res = 0;
 
     switch (action) {
@@ -1338,8 +1338,8 @@ u8 ovl0_func_800b33f0(s32 player, u32 action) {
     return res != 0;
 }
 
-void ovl0_func_800b35c8(PauseMenu *arg0, f32 arg1) {
-    extern void func_80012900(void *);
+void hud_craft_pause_init(PauseMenu *arg0, f32 arg1) {
+    extern void node_pending_pair_clear(void *);
     extern MenuItem ovl0_D_800fb9c4[];
     extern MenuItem ovl0_D_800fba14[];
     extern MenuItem ovl0_D_800fba58[];
@@ -1379,7 +1379,7 @@ void ovl0_func_800b35c8(PauseMenu *arg0, f32 arg1) {
         arg0->obj_num_norms = 0;
         arg0->obj_verts = arg0->verts;
         arg0->obj_norms = NULL;
-        func_80012900(&arg0->obj_next);
+        node_pending_pair_clear(&arg0->obj_next);
         arg0->mesh_polys = &arg0->poly_flags;
         arg0->mesh_num_polys = 1;
         arg0->poly_flags = 8;
@@ -1410,7 +1410,7 @@ void ovl0_func_800b35c8(PauseMenu *arg0, f32 arg1) {
         arg0->poly_flags |= 2;
         sndFXAssignVolGroup2FXId(0x17, 0xA);
         sndFXAssignVolGroup2FXId(0x16, 0xA);
-        func_8008d91c(0x7F, 0, 0xA);
+        sndVolume(0x7F, 0, 0xA);
         arg0->hint_idx = 0;
         arg0->hint_t = 8.0f;
         for (i = 0; i < 4; i++) {
@@ -1470,7 +1470,7 @@ void ovl0_func_800b35c8(PauseMenu *arg0, f32 arg1) {
                 if (arg0->save_timer != 0) {
                     arg0->save_timer--;
                     if (arg0->save_timer == 0) {
-                        func_80062c48();
+                        save_options_commit();
                     }
                 }
             }
@@ -1493,7 +1493,7 @@ void ovl0_func_800b35c8(PauseMenu *arg0, f32 arg1) {
                     if (ovl0_D_800fb970[D_80121740][arg0->hint_idx] != 0xFF &&
                         !((D_801216e0.f6 >> arg0->hint_idx) & 1) &&
                         !((D_801216e0.f5 >> arg0->hint_idx) & 1)) {
-                        func_8005bb58(ovl0_D_800fb970[D_80121740][arg0->hint_idx] + 0x2C0, 0x73, 0.0f, 0x80);
+                        speech_queue_front(ovl0_D_800fb970[D_80121740][arg0->hint_idx] + 0x2C0, 0x73, 0.0f, 0x80);
                         arg0->active_hint = arg0->hint_idx;
                         arg0->hint_idx = (arg0->hint_idx + 1) % 4;
                         arg0->hint_t = (arg0->hint_idx == 0) ? 1000.0f : 0.5f;
@@ -1523,14 +1523,14 @@ void ovl0_func_800b35c8(PauseMenu *arg0, f32 arg1) {
                 return;
             }
 
-            if (ovl0_func_800b33f0(arg0->player, 4) && arg0->menu_id != 0 && arg0->btn_lock == 0) {
+            if (hud_craft_menu_init(arg0->player, 4) && arg0->menu_id != 0 && arg0->btn_lock == 0) {
                 arg0->btn_lock = 1;
                 count = 1;
                 arg0->menu_id = 0;
                 arg0->sel = 0;
                 arg0->hint_idx = 0;
                 arg0->hint_t = 8.0f;
-            } else if (ovl0_func_800b33f0(arg0->player, 6) || ovl0_func_800b33f0(arg0->player, 5)) {
+            } else if (hud_craft_menu_init(arg0->player, 6) || hud_craft_menu_init(arg0->player, 5)) {
                 if (arg0->btn_lock == 0) {
                     arg0->btn_lock = 1;
                     if (cur->flags & 0x20) {
@@ -1561,7 +1561,7 @@ void ovl0_func_800b35c8(PauseMenu *arg0, f32 arg1) {
                         D_80121710.optFlags ^= 1 << cur->param;
                         arg0->save_timer = 3;
                         if (cur->param == 7) {
-                            func_80062ef4();
+                            audio_options_apply();
                         }
                     } else if (cur->flags & 2) {
                         ovl0_D_800fe60c ^= 1 << cur->param;
@@ -1569,7 +1569,7 @@ void ovl0_func_800b35c8(PauseMenu *arg0, f32 arg1) {
                     } else if (cur->flags & 0x40) {
                         arg0->state = 2;
                     }
-                    func_8008db88(0x17, 0x5F, 0x40);
+                    sndFXStart(0x17, 0x5F, 0x40);
                 }
             } else {
                 arg0->btn_lock = 0;
@@ -1585,13 +1585,13 @@ void ovl0_func_800b35c8(PauseMenu *arg0, f32 arg1) {
                 } else {
                     val = (f32)D_80121710.vol[2];
                 }
-                if (ovl0_func_800b33f0(arg0->player, 2)) {
+                if (hud_craft_menu_init(arg0->player, 2)) {
                     val -= arg1 * 32.0f;
                     if (val < 0.0f) {
                         val = 0.0f;
                     }
                     changed = 1;
-                } else if (ovl0_func_800b33f0(arg0->player, 3)) {
+                } else if (hud_craft_menu_init(arg0->player, 3)) {
                     val += arg1 * 32.0f;
                     if (val > 127.0f) {
                         val = 127.0f;
@@ -1607,27 +1607,27 @@ void ovl0_func_800b35c8(PauseMenu *arg0, f32 arg1) {
                         D_80121710.vol[2] = (u8)val;
                     }
                     arg0->save_timer = 3;
-                    func_80062ef4();
+                    audio_options_apply();
                 }
             }
 
-            if (ovl0_func_800b33f0(arg0->player, 0) || (cur->label == 0x32 && ovl0_func_800b33f0(arg0->player, 2))) {
+            if (hud_craft_menu_init(arg0->player, 0) || (cur->label == 0x32 && hud_craft_menu_init(arg0->player, 2))) {
                 if (arg0->repeat_t <= 0.0f) {
                     arg0->repeat_t = 0.5f;
                     arg0->blink_t = 0.25f;
                     if (--arg0->sel < 0) {
                         arg0->sel = count - 1;
                     }
-                    func_8008db88(0x16, 0x5F, 0x40);
+                    sndFXStart(0x16, 0x5F, 0x40);
                 }
-            } else if (ovl0_func_800b33f0(arg0->player, 1) || (cur->label == 0x31 && ovl0_func_800b33f0(arg0->player, 3))) {
+            } else if (hud_craft_menu_init(arg0->player, 1) || (cur->label == 0x31 && hud_craft_menu_init(arg0->player, 3))) {
                 if (arg0->repeat_t <= 0.0f) {
                     arg0->repeat_t = 0.5f;
                     arg0->blink_t = 0.25f;
                     if (++arg0->sel >= count) {
                         arg0->sel = 0;
                     }
-                    func_8008db88(0x16, 0x5F, 0x40);
+                    sndFXStart(0x16, 0x5F, 0x40);
                 }
             } else {
                 arg0->repeat_t = 0.0f;
@@ -1726,15 +1726,15 @@ void hud_craft_pause_render(DrawMsgArgs_u6 *args, Hud_u6 *h) {
         s->rgba[3] = 0xFF;
 
         if (lineH == 0) {
-            func_80077e78(D_80129be4, s, 0x50, "A\nA", 0, 0);
+            Font_Layout(D_80129be4, s, 0x50, "A\nA", 0, 0);
             lineH = s->positions[s->cols - 1][1];
         }
         if (valW == 0) {
-            sprintf(buf, "%sA", func_8004d09c(0x2C));
-            func_80077e78(D_80129be4, s, 0x50, buf, 0, 0);
+            sprintf(buf, "%sA", string_table_get(0x2C));
+            Font_Layout(D_80129be4, s, 0x50, buf, 0, 0);
             valW = s->positions[s->cols - 1][0];
-            sprintf(buf, "%sA", func_8004d09c(0x2D));
-            func_80077e78(D_80129be4, s, 0x50, buf, 0, 0);
+            sprintf(buf, "%sA", string_table_get(0x2D));
+            Font_Layout(D_80129be4, s, 0x50, buf, 0, 0);
             if (valW < s->positions[s->cols - 1][0]) {
                 valW = s->positions[s->cols - 1][0];
             }
@@ -1770,7 +1770,7 @@ void hud_craft_pause_render(DrawMsgArgs_u6 *args, Hud_u6 *h) {
                 s->rgba[0] = (u8)(__cosf(h->blink * 3.1415927f * 2.0f) * 30.0f + 160.0f);
                 s->rgba[1] = (u8)(__cosf(h->blink * 3.1415927f * 2.0f) * 30.0f + 125.0f);
             }
-            sprintf(buf, "# %s", func_8004d09c(ovl0_D_800fb91c[it->text + D_80121740 * 4]));
+            sprintf(buf, "# %s", string_table_get(ovl0_D_800fb91c[it->text + D_80121740 * 4]));
             {
                 s32 col;
                 for (j = 2, col = 0; buf[j] != 0; j++, col++) {
@@ -1803,7 +1803,7 @@ void hud_craft_pause_render(DrawMsgArgs_u6 *args, Hud_u6 *h) {
                     s->rgba[1] = 0xE1;
                     s->rgba[2] = 0x46;
                 }
-                func_80077e78(D_80129be4, s, 0x50, buf, 0, 0);
+                Font_Layout(D_80129be4, s, 0x50, buf, 0, 0);
                 s->y = (f32)y;
                 s->cols -= 2;
                 for (j = 0; j <= s->cols; j++) {
@@ -1834,24 +1834,24 @@ void hud_craft_pause_render(DrawMsgArgs_u6 *args, Hud_u6 *h) {
             if ((it->flags & 8) && it->arg == 4 && D_80121710.volume[2] == 0) {
                 tmp = 0;
             }
-            sprintf(buf, "%s  A", func_8004d09c(it->text));
-            func_80077e78(D_80129be4, s, 0x50, buf, 0, 0);
+            sprintf(buf, "%s  A", string_table_get(it->text));
+            Font_Layout(D_80129be4, s, 0x50, buf, 0, 0);
             if (maxW < s->positions[s->cols - 1][0] + valW) {
                 maxW = s->positions[s->cols - 1][0] + valW;
             }
-            sprintf(buf, "%s\n%sAAA", func_8004d09c(it->text), func_8004d09c(tmp != 0 ? 0x2C : 0x2D));
-            func_80077e78(D_80129be4, s, 0x50, buf, 0, 0);
+            sprintf(buf, "%s\n%sAAA", string_table_get(it->text), string_table_get(tmp != 0 ? 0x2C : 0x2D));
+            Font_Layout(D_80129be4, s, 0x50, buf, 0, 0);
             s->y = (f32)y;
             s->cols -= 2;
         } else if (it->flags & 0x400) {
-            sprintf(buf, "%sAA\nA%sAA", func_8004d09c(0x36), func_8004d09c(0x37));
-            func_80077e78(D_80129be4, s, 0x50, buf, 0, 0);
+            sprintf(buf, "%sAA\nA%sAA", string_table_get(0x36), string_table_get(0x37));
+            Font_Layout(D_80129be4, s, 0x50, buf, 0, 0);
             s->y = (f32)y;
             s->cols -= 2;
             y -= s->positions[s->cols + 1][1];
         } else if (it->flags & 0x800) {
             sprintf(buf, "O\nAA");
-            func_80077e78(D_80129be4, s, 0x50, buf, 0, 0);
+            Font_Layout(D_80129be4, s, 0x50, buf, 0, 0);
             s->y = (f32)y;
             s->tiles[0] = h->wipeTex[0];
             if (it->arg == 0) {
@@ -1885,8 +1885,8 @@ void hud_craft_pause_render(DrawMsgArgs_u6 *args, Hud_u6 *h) {
             }
             s->cols -= 2;
         } else {
-            sprintf(buf, "%sA\nA", func_8004d09c(it->text));
-            func_80077e78(D_80129be4, s, 0x50, buf, 0, 0);
+            sprintf(buf, "%sA\nA", string_table_get(it->text));
+            Font_Layout(D_80129be4, s, 0x50, buf, 0, 0);
             s->cols -= 2;
             if (it->text == 49) {
                 s->x = (f32)(-(Subtitles_LayoutWidth() * 50) / 320);
@@ -2002,8 +2002,8 @@ void hud_craft_pause_render(DrawMsgArgs_u6 *args, Hud_u6 *h) {
         v.z = 0.0f;
         node = &h->logo->node;
         hal_MtxSetScale(&node->local, scale, scale, scale);
-        func_80017edc(&node->local, v.x);
-        func_80017f78(&node->local, v.y + (n ? 0.0f : 180.0f));
+        sincos_rotate_buffer_scaled(&node->local, v.x);
+        rot_matrix_angle_neg_call(&node->local, v.y + (n ? 0.0f : 180.0f));
         vec3_add_inplace(&node->local, 0.0f, 0.0f, 1.0f);
         if ((h->logo->node.next = *args->drawListScreen) != NULL) {
             h->logo->node.next->prev = &h->logo->node;
@@ -2015,13 +2015,13 @@ void hud_craft_pause_render(DrawMsgArgs_u6 *args, Hud_u6 *h) {
             v.x = __cosf(h->time * 30.0f * 1.1f * 3.1415927f / 180.0f) * 0.1f;
             v.y = __sinf(h->time * 30.0f * 1.3f * 3.1415927f / 180.0f) * 0.1f;
             v.z = __sinf(h->time * 30.0f * 3.1415927f / 180.0f) * 0.1f - 0.0f;
-            func_8004ada0(h->logoWnd->fn, &h->logo->node.local, &v);
+            Glow_MapCanopy(h->logoWnd->fn, &h->logo->node.local, &v);
         }
         args->view->lights = NULL;
     }
 }
 
-void ovl0_func_800b57fc(void) {
+void hud_craft_actor_create(void) {
     extern u8 ovl0_D_800fb91c[][4];
     extern s32 D_80121740;
 
@@ -2034,11 +2034,11 @@ void ovl0_func_800b57fc(void) {
     ovl0_D_800fdbc0 = actor_create(&hud_craft_actor_handler, 0, 4, 0x64);
 }
 
-void ovl0_func_800b5878(void) {
+void hud_craft_actor_message(void) {
     extern s32 actor_send_msg();
 
     actor_send_msg(ovl0_D_800fdbc0, 0xC, 0);
-    ovl0_func_800b7c70();
+    hud_craft_radar_clear();
 }
 
 void hud_craft_color_set(Name4 *arg0, s32 arg1) {
@@ -2049,7 +2049,7 @@ void hud_craft_color_set(Name4 *arg0, s32 arg1) {
     actor_send_msg(ovl0_D_800fdbc0, 5, &arg1);
 }
 
-void ovl0_func_800b58ec(void *arg0, u16 arg1, Name4 *arg2) {
+void hud_set_cockpit_face_tex(void *arg0, u16 arg1, Name4 *arg2) {
     s32 temp_a1 = arg1;
     if (temp_a1 != 0xFFFF) {
         *(s32 *)((s8 *)arg0 + 0x28) = temp_a1 << 0x10;
@@ -2060,7 +2060,7 @@ void ovl0_func_800b58ec(void *arg0, u16 arg1, Name4 *arg2) {
     *(s32 *)((s8 *)arg0 + 0x20) |= 0x100;
 }
 
-f32 ovl0_func_800b5938(s32 arg0) {
+f32 hud_craft_player_bit(s32 arg0) {
     extern CraftSlot D_80128988[];
 
     if (D_80128988[arg0].cur <= 0.0f) {
@@ -2069,7 +2069,7 @@ f32 ovl0_func_800b5938(s32 arg0) {
     return D_80128988[arg0].cur / D_80128988[arg0].max;
 }
 
-s32 ovl0_func_800b5984(u8 *arg0, u8 *arg1, s32 arg2) {
+s32 hud_craft_name_walk(u8 *arg0, u8 *arg1, s32 arg2) {
     extern void name_table_entry_walk(u8 *, u8 *);
     extern s32 drive_entry_kind_lookup(s32, u8 *);
     extern s32 D_801288cc;
@@ -2144,7 +2144,7 @@ void Radar_FillColumn(Radar *r, s32 col) {
     }
 }
 
-void ovl0_func_800b5c0c(Radar *r, s32 row) {
+void hud_craft_radar_init(Radar *r, s32 row) {
     s32 x = r->cell_x - 0x10;
     s32 end = r->cell_x + 0x10;
     s32 max_x = D_80127990.map_width - 1;
@@ -2182,13 +2182,13 @@ void ovl0_func_800b5c0c(Radar *r, s32 row) {
 }
 
 Radar_u16 *hud_craft_radar_assets_init(void **arg0, Mat3x4 **arg1) {
-    extern Radar_u16 *func_800020c0(s32, s32);
-    extern void func_80012900(HalObj *);
+    extern Radar_u16 *heap_alloc(s32, s32);
+    extern void node_pending_pair_clear(HalObj *);
     extern void vec3_add_inplace(Mat3x4 *, f32, f32, f32);
     extern void hal_MtxSetScale(Mat3x4 *, f32, f32, f32);
     extern f32 hal_VecNormalize(Vec3f *);
     extern u16 tex_load_single(const char *, void *, s32);
-    extern NamedNode *ovl0_func_800b8b04(const char *);
+    extern NamedNode *Cockpit_FindNamed(const char *);
     extern Radar_u16 *ovl0_D_800fdbd0;
     extern u32 ovl0_D_800fe60c;
     extern s32 D_80121740;
@@ -2198,7 +2198,7 @@ Radar_u16 *hud_craft_radar_assets_init(void **arg0, Mat3x4 **arg1) {
     RadarTri *t;
     NamedNode *ckp;
 
-    ovl0_D_800fdbd0 = r = func_800020c0(sizeof(Radar_u16), 0);
+    ovl0_D_800fdbd0 = r = heap_alloc(sizeof(Radar_u16), 0);
     r->cellZ = 0;
     r->cellX = 0;
     for (i = 0; i < 0x20; i++) {
@@ -2246,7 +2246,7 @@ Radar_u16 *hud_craft_radar_assets_init(void **arg0, Mat3x4 **arg1) {
     r->obj.numNorms = 0;
     r->obj.verts = r->verts;
     r->obj.norms = NULL;
-    func_80012900(&r->obj);
+    node_pending_pair_clear(&r->obj);
 
     r->mesh.prev = NULL;
     r->mesh.next = NULL;
@@ -2293,7 +2293,7 @@ Radar_u16 *hud_craft_radar_assets_init(void **arg0, Mat3x4 **arg1) {
     r->verts[10].y = 0;
     r->verts[10].z = 0;
 
-    ckp = ovl0_func_800b8b04("ckp_ra");
+    ckp = Cockpit_FindNamed("ckp_ra");
     if (ckp != NULL) {
         Vec3f dv;
         Vec3f avg;
@@ -2455,7 +2455,7 @@ void hud_craft_radar_blips_update(Radar_u18 *r, Vec3f *player) {
         s16 near = 0;
         u16 id;
 
-        for (id = func_80036ff8(D_8012a130[ovl0_D_800fbbd4[i]], it); id != 0xFFFF; id = List_Next(it)) {
+        for (id = actor_list_iter_begin(D_8012a130[ovl0_D_800fbbd4[i]], it); id != 0xFFFF; id = List_Next(it)) {
             GameObj_u18 *o = Obj_Get(id);
             Vec3f *pos;
             s32 x;
@@ -2699,11 +2699,11 @@ void hud_craft_shield_update(HudData *arg0, s32 arg1, f32 arg2, f32 arg3) {
     arg0->tri_cnt = count + 8;
 }
 
-void ovl0_func_800b7840(Radar_u21 *r) {
-    extern void func_8001cc38(u16, void *, void *, s32);
+void hud_craft_radar_reset(Radar_u21 *r) {
+    extern void hal_MaterialReload(u16, void *, void *, s32);
     extern CtrlInfo D_80121710;
 
-    ObjFrame_u21 *f = func_80061348(0);
+    ObjFrame_u21 *f = Player_GetFrame2(0);
     s32 i;
     s32 cx;
     s32 cz;
@@ -2723,10 +2723,10 @@ void ovl0_func_800b7840(Radar_u21 *r) {
     cz = (s32)(f->pos.z / 2.0f);
     if (cx != r->cellX || cz != r->cellZ) {
         if (cz < r->cellZ) {
-            ovl0_func_800b5c0c(r, r->cellZ - 0x10);
+            hud_craft_radar_init(r, r->cellZ - 0x10);
             r->cellZ--;
         } else if (cz > r->cellZ) {
-            ovl0_func_800b5c0c(r, r->cellZ + 0x10);
+            hud_craft_radar_init(r, r->cellZ + 0x10);
             r->cellZ++;
         }
         if (cx < r->cellX) {
@@ -2744,11 +2744,11 @@ void ovl0_func_800b7840(Radar_u21 *r) {
         r->localMtx = r->screenMtx;
         alpha = ovl0_D_800fdbcc;
     } else {
-        ovl0_func_800b8b30(&r->localMtx);
+        Cockpit_GetMatrix(&r->localMtx);
         r->verts_ptr = r->ckpVerts;
         if ((D_80121710.flags & 0x10) && !(D_80128b0c & 0x100) &&
-            ovl0_func_800b8af4() == 0.0f &&
-            (!ovl0_func_800f0a98() || !ovl0_func_800f0ac0())) {
+            Cockpit_GetHideTimer() == 0.0f &&
+            (!Secondary_IsType4Active() || !Secondary_GetAmmo())) {
             alpha = 1.0f;
         } else {
             alpha = 0.0f;
@@ -2759,10 +2759,10 @@ void ovl0_func_800b7840(Radar_u21 *r) {
     hud_craft_radar_object_update(r, &f->pos, &f->fwd, alpha);
     hud_craft_shield_update(r, f, f->fwd.x / len, f->fwd.z / len);
     hud_craft_radar_blips_update(r, f);
-    func_8001cc38(r->material, r->matTmpl, r->tex, 0);
+    hal_MaterialReload(r->material, r->matTmpl, r->tex, 0);
 }
 
-u16 ovl0_func_800b7b74(s32 arg0) {
+u16 hud_craft_radar_flags_a(s32 arg0) {
     extern u16 ovl0_D_800fdbe0[];
 
     s32 i;
@@ -2778,11 +2778,11 @@ u16 ovl0_func_800b7b74(s32 arg0) {
     return 0;
 }
 
-void ovl0_func_800b7be4(void) {
+void hud_craft_script_a(void) {
     ovl0_D_800fdc70 = 0;
 }
 
-void ovl0_func_800b7bf0(s32 arg0) {
+void hud_craft_script_b(s32 arg0) {
     extern s32 ovl0_D_800fdbf0[];
 
     s32 off;
@@ -2811,8 +2811,8 @@ void ovl0_func_800b7bf0(s32 arg0) {
     }
 }
 
-void ovl0_func_800b7c70(void) {
-    extern u32 func_8001cc38();
+void hud_craft_radar_clear(void) {
+    extern u32 hal_MaterialReload();
     extern s32 ovl0_D_800fdbd0;
 
     s32 temp_s1;
@@ -2820,7 +2820,7 @@ void ovl0_func_800b7c70(void) {
     void *temp_v0;
 
     temp_s1 = ovl0_D_800fdbd0;
-    temp_v0 = func_80061320(0);
+    temp_v0 = Player_GetFrame(0);
     (*(s16 *)((s8 *)(temp_s1) + (0x85C))) = (s16) (s32) ((*(f32 *)(temp_v0)) * 0.5f);
     var_s0 = -0x10;
     (*(s16 *)((s8 *)(temp_s1) + (0x85E))) = (s16) (s32) ((*(f32 *)((s8 *)(temp_v0) + (8))) * 0.5f);
@@ -2829,12 +2829,12 @@ void ovl0_func_800b7c70(void) {
         var_s0 += 1;
     } while (var_s0 < 0x10);
     (*(s16 *)((s8 *)(temp_s1) + (0xDB8))) = 0;
-    func_8001cc38((*(u16 *)((s8 *)(temp_s1) + (0x858))), temp_s1 + 0x800, temp_s1 + 0x824, 0);
+    hal_MaterialReload((*(u16 *)((s8 *)(temp_s1) + (0x858))), temp_s1 + 0x800, temp_s1 + 0x824, 0);
     (*(s16 *)((s8 *)(temp_s1) + (0xDC8))) = -1;
     (*(s32 *)((s8 *)(temp_s1) + (0xDCC))) = 0;
 }
 
-void ovl0_func_800b7d18(void *arg0, f32 arg1) {
+void hud_craft_radar_emit_update(void *arg0, f32 arg1) {
     f32 temp_f2;
 
     temp_f2 = (*(f32 *)((s8 *)(arg0) + (0xDCC)));
@@ -2843,6 +2843,6 @@ void ovl0_func_800b7d18(void *arg0, f32 arg1) {
     }
 }
 
-u8 ovl0_func_800b7d48(void *arg0) {
+u8 hud_craft_radar_flags_b(void *arg0) {
     return (*(u8 *)((s8 *)(arg0) + (0xDD0)));
 }

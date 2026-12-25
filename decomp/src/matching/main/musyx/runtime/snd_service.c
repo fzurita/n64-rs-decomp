@@ -9,7 +9,7 @@ extern void (*D_80135378)(void *, s32);
 extern s32 D_8013537c;
 
 extern s32 synthGetTicksPerSec();
-u32 sndRand(void);
+s32 sndRand(void);
 void sndConvertMs(int *word_ptr);
 void sndConvertTicks(u32 *outTicksPtrWord, s32 svoicePtrWord);
 u32 sndConvert2Ms(u32 time);
@@ -32,7 +32,7 @@ s16 sndSin(u16 angle) {
   return -sndSintab[(sizeof(sndSintab) / sizeof(u16) - 1) - (angle & (sizeof(sndSintab) / sizeof(u16) - 1))];
 }
 
-s32 func_80086f4c(void) {
+s32 sndRand(void) {
     s32 temp_lo;
 
     temp_lo = D_80095670 * 0xA8351D63;
@@ -40,11 +40,11 @@ s32 func_80086f4c(void) {
     return ((u32) temp_lo >> 6) & 0xFFFF;
 }
 
-void func_80086f74(void *p) {
+void salMalloc(void *p) {
     D_80135378(p, 0);
 }
 
-void func_80086f98(void) {
+void salFree(void) {
     ((s32 (*)()) D_8013537c)();
 }
 
@@ -75,14 +75,14 @@ void *sndBSearch(void *key, void *base, s32 num, s32 len, SND_COMPARE cmp) {
   return NULL;
 }
 
-void func_80087084(s32 *arg0) {
+void sndConvertMs(s32 *arg0) {
     *arg0 <<= 8;
 }
 
-void func_80087094(u32 *arg0, s32 arg1) {
+void sndConvertTicks(u32 *arg0, s32 arg1) {
     *arg0 = (u32) (((u32) (*arg0 << 0x10) / synthGetTicksPerSec(arg1)) * 0x3E8) >> 5;
 }
 
-u32 func_800870f4(u32 arg0) {
+u32 sndConvert2Ms(u32 arg0) {
     return arg0 >> 8;
 }

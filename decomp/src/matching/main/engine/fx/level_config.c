@@ -187,9 +187,9 @@ extern u8 D_80121709;
 extern u16 D_8002e4e2;
 extern u16 D_8002e4e4;
 
-s32 func_8005fc00(u32 arg0);
+s32 level_config_get_flag(u32 arg0);
 
-void func_8005fa80(void) {
+void level_config_apply_display(void) {
     extern Unk800937d0 D_800937d0[];
     extern Unk80121710 D_80121710;
 
@@ -219,7 +219,7 @@ void func_8005fa80(void) {
         D_8002e4d0.f_0x30 += 0x4B000;
         return;
     }
-    if (func_8005fc00(5) == 0) {
+    if (level_config_get_flag(5) == 0) {
         D_8002e4d0.f_0x38 -= 0xB400;
     }
     D_8002e4d0.f_0x28 = 0;
@@ -233,7 +233,7 @@ void func_8005fa80(void) {
     }
 }
 
-s32 func_8005fc00(u32 arg0) {
+s32 level_config_get_flag(u32 arg0) {
     extern Entry_8005fc00 D_800937d0[];
     extern S1710_8005fc00 D_80121710;
 
@@ -291,7 +291,7 @@ u16 Subtitles_LayoutHeight(void) {
     return D_8002e4e4;
 }
 
-s32 func_8005fe70(void) {
+s32 Level_GetFarTerrainFlags(void) {
     extern Unk800937d0_u4 D_800937d0[];
     extern Unk80121710_u4 D_80121710;
 
@@ -301,7 +301,7 @@ s32 func_8005fe70(void) {
     return D_800937d0[D_80121710.f_0x0].f_0xc;
 }
 
-s32 func_8005fed8(void) {
+s32 Level_GetNearTerrainFlags(void) {
     extern Unk800937d0_u5 D_800937d0[];
     extern Unk80121710_u5 D_80121710;
 
@@ -311,35 +311,35 @@ s32 func_8005fed8(void) {
     return D_800937d0[D_80121710.f_0x0].f_0xc;
 }
 
-s32 func_8005ff38(void) {
+s32 Level_GetSkyDomeFlags(void) {
     extern Unk800937d0_u6 D_800937d0[];
     extern u8 D_80121710;
 
     return D_800937d0[D_80121710].f_0x14;
 }
 
-s32 func_8005ff64(void) {
+s32 Level_GetSkyStripFlags(void) {
     extern Unk800937d0_u7 D_800937d0[];
     extern u8 D_80121710;
 
     return D_800937d0[D_80121710].f_0x18;
 }
 
-f32 func_8005ff90(void) {
+f32 level_config_get_sky_y_off(void) {
     extern Unk800937d0_u8 D_800937d0[];
     extern u8 D_80121710;
 
     return D_800937d0[D_80121710].f_0x1c;
 }
 
-f32 func_8005ffbc(void) {
+f32 level_config_get_sky_y_div(void) {
     extern Unk800937d0_u9 D_800937d0[];
     extern u8 D_80121710;
 
     return D_800937d0[D_80121710].f_0x20;
 }
 
-void func_8005ffe8(u8 *arg0) {
+void level_config_get_sky_horizon_rgb(u8 *arg0) {
     extern Unk800937d0_u10 D_800937d0[];
     extern u8 D_80121710;
 
@@ -355,14 +355,14 @@ void level_config_get_sky_zenith_rgba(U4_8006004c *arg0) {
     *arg0 = D_800937d0[D_80121710].unk24;
 }
 
-s16 func_80060084(void) {
+s16 level_config_get_sky_skirt_height(void) {
     extern Unk800937d0_u12 D_800937d0[];
     extern u8 D_80121710;
 
     return D_800937d0[D_80121710].f_0x2c;
 }
 
-s32 func_800600b0(void) {
+s32 level_config_get_tile_cache_size(void) {
     extern Unk80121710_u13 D_80121710;
 
     if (D_80121710.f_0x23 != 0) return 0x800;
@@ -373,7 +373,7 @@ s32 func_800600b0(void) {
     return 500;
 }
 
-s32 func_80060114(void) {
+s32 level_config_get_extra_map_nodes(void) {
     extern Unk80121710_u14 D_80121710;
 
     if (D_80121710.f_0x23 != 0) {

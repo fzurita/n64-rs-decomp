@@ -33,9 +33,9 @@ typedef struct { Entry_800590cc *arr; u16 count; } List_800590cc;
 typedef struct { s32 id; u8 unk4; u8 vis; u16 unk6; } Entry_80059118;
 typedef struct { Entry_80059118 *arr; u16 count; } Pool_80059118;
 
-extern void *func_800020c0(u32, s32);
+extern void *heap_alloc(u32, s32);
 
-void func_80058cc0(Pool_80058cc0 *pool, void *layer, u8 priority) {
+void ui_layer_list_insert_sorted(Pool_80058cc0 *pool, void *layer, u8 priority) {
     u8 i, j;
     for (i = 0; i < pool->numLayers; i++) {
         if (pool->items[i].layer == layer) return;
@@ -55,7 +55,7 @@ void func_80058cc0(Pool_80058cc0 *pool, void *layer, u8 priority) {
     pool->numLayers++;
 }
 
-void func_80058de4(Pool_80058de4 *pool, void *layer) {
+void ui_layer_list_remove(Pool_80058de4 *pool, void *layer) {
     u8 i;
     if (pool->numLayers == 0) return;
     i = 0;
@@ -76,7 +76,7 @@ void func_80058de4(Pool_80058de4 *pool, void *layer) {
 FontLayer_80058ea8 *LayerPool_BuildDrawList(Pool_80058ea8 *pool) {
     extern void heap_free(void *);
 
-    FontLayer_80058ea8 **layers = func_800020c0(0x400, 0);
+    FontLayer_80058ea8 **layers = heap_alloc(0x400, 0);
     FontLayer_80058ea8 *l;
     u8 n = 0;
     u8 i;
@@ -99,21 +99,21 @@ FontLayer_80058ea8 *LayerPool_BuildDrawList(Pool_80058ea8 *pool) {
 }
 
 Pool_80058fec *LayerPool_Create(s16 arg0) {
-    Pool_80058fec *p = func_800020c0(8, 0);
-    p->arr = func_800020c0((u16)arg0 * 8, 0);
+    Pool_80058fec *p = heap_alloc(8, 0);
+    p->arr = heap_alloc((u16)arg0 * 8, 0);
     p->count = 0;
     p->cap = arg0;
     return p;
 }
 
-void func_80059048(s32 *arg0) {
+void ui_layer_list_destroy(s32 *arg0) {
     extern s32 heap_free();
 
     heap_free(*arg0);
     heap_free(arg0);
 }
 
-u8 func_8005907c(UnkTable *arg0, s32 arg1) {
+u8 ui_layer_list_is_visible(UnkTable *arg0, s32 arg1) {
     u8 i;
     for (i = 0; i < arg0->count; i++) {
         if (arg0->entries[i].f_0x0 == arg1) {
@@ -138,8 +138,8 @@ void LayerPool_SetPriority(Pool_80059118 *arg0, s32 arg1, u8 arg2) {
     for (i = 0; i < arg0->count; i++) {
         if (arg0->arr[i].id == arg1) {
             u8 vis = arg0->arr[i].vis;
-            func_80058de4(arg0, arg1);
-            func_80058cc0(arg0, arg1, arg2);
+            ui_layer_list_remove(arg0, arg1);
+            ui_layer_list_insert_sorted(arg0, arg1, arg2);
             for (i = 0; i < arg0->count; i++) {
                 if (arg0->arr[i].id == arg1) {
                     arg0->arr[i].vis = vis;

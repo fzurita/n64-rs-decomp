@@ -66,7 +66,7 @@ extern void *gsys_malloc(u32 size, u32 flags);
 extern void gsys_free(void *ptr);
 extern void hal_QuatSlerp(HalQuat *a, HalQuat *b, f32 t, HalQuat *out);
 extern void hal_QuatToMtx(HalQuat *q, HalMatrix *m);
-extern void asys_FlattenNodes(HalNode *node);
+extern void asys_FlattenNodes(void *node);
 
 static inline u8 asys_IsValid(u32 handle) {
     return (handle != 0 && handle <= ASYS_MAX && g_asysSlots[handle - 1].inUse == 1);
@@ -109,7 +109,7 @@ void asys_Sample(u32 handle, u32 track, f32 u) {
     g_asysSlots[handle - 1].state[track].time = u;
 }
 
-s32 func_8007a2b0(void) {
+s32 asys_Init(void) {
     s32 temp_v0;
     s32 temp_v1;
     s32 var_a0;
@@ -156,7 +156,7 @@ u32 asys_Alloc(HalMatrix **targets, AsysData *data, u32 numTargets) {
     return handle;
 }
 
-void func_8007a4d8(void *arg0) {
+void asys_FlattenNodes(void *arg0) {
     s32 temp_v0;
     void *temp_a0;
     void *temp_a0_2;
@@ -166,11 +166,11 @@ void func_8007a4d8(void *arg0) {
     (*(s32 *)(temp_v0)) = (s32) ((unsigned char *)(arg0) + 0x1C);
     temp_a0 = (*(s32 **)((s8 *)(arg0) + (0xC)));
     if (temp_a0 != NULL) {
-        func_8007a4d8(temp_a0);
+        asys_FlattenNodes(temp_a0);
     }
     temp_a0_2 = (*(s32 **)(arg0));
     if (temp_a0_2 != NULL) {
-        func_8007a4d8(temp_a0_2);
+        asys_FlattenNodes(temp_a0_2);
     }
 }
 

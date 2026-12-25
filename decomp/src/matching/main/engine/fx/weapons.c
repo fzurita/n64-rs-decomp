@@ -110,22 +110,22 @@ extern HitInfo_u8 D_8012a180;
 extern s32 Laser_Create(void *, u32, void *);
 extern s32 bomb_actor_handler(void *, u32, void *);
 extern s32 missile_actor_handler(void *, u32, void *);
-extern u16 func_800613c4(s32);
+extern u16 Player_GetObjId(s32);
 extern void func_800e182c(s32);
-extern void *func_800020c0(u32, s32);
-extern s32 func_800051dc(s32, s32, s32, void *, s32);
+extern void *heap_alloc(u32, s32);
+extern s32 drive_ring_post_open(s32, s32, s32, void *, s32);
 extern u8 gsys_UnloadResource(s32, s32);
-extern u8 func_800055a0(s32, s32, s32, s32, s32, void *);
+extern u8 drive_ring_post_read(s32, s32, s32, s32, s32, void *);
 extern void hob_model_load(void *, s32, s32, s32);
 extern Model_8005604c *hob_model_find_simple(void *);
-extern void func_80057f44(void);
+extern void missile_sound_pool_init(void);
 extern void explosions_init(void);
 extern void *asset_load_file(void *);
 extern u16 List_Next(Iter *);
-extern u16 func_80036ff8(u16, Iter *);
+extern u16 actor_list_iter_begin(u16, Iter *);
 extern Entity *Obj_Get(u16);
 extern s32 heap_free();
-extern void func_80043a9c(void);
+extern void DLight_Handler(void);
 
 u16 weapon_fire_projectile(s32 arg0, u16 arg1, void *arg2, Vec3f *arg3, s32 arg4, f32 arg5, f32 arg6) {
     extern s32 actor_create(void *, WeaponParams *, s32, s32);
@@ -134,7 +134,7 @@ u16 weapon_fire_projectile(s32 arg0, u16 arg1, void *arg2, Vec3f *arg3, s32 arg4
     WeaponParams p;
     u16 ret;
 
-    if (D_80121709 == 0 && arg1 == func_800613c4(0)) {
+    if (D_80121709 == 0 && arg1 == Player_GetObjId(0)) {
         D_80121748.shotsFired++;
     }
 
@@ -209,7 +209,7 @@ u16 weapon_fire_projectile(s32 arg0, u16 arg1, void *arg2, Vec3f *arg3, s32 arg4
                 func_800e182c(0xFA);
             }
         default:
-            if (arg1 == func_800613c4(0)) {
+            if (arg1 == Player_GetObjId(0)) {
                 p.damage = D_8012a1ec[D_801288b4 + 28];
             } else {
                 p.damage = D_8012a1ec[D_801288b4];
@@ -282,9 +282,9 @@ void weapons_init(void) {
     }
     D_8012a308 = tex_load_single(sTieBomb, 0, 0);
     explosions_init();
-    D_8012a310 = func_800020c0(0x400, 0);
-    slot = func_800051dc(D_801294f0, 0, D_801288cc, "lights_PAL", 1);
-    func_800055a0(D_801294f0, 0, slot, 0, 0x400, D_8012a310);
+    D_8012a310 = heap_alloc(0x400, 0);
+    slot = drive_ring_post_open(D_801294f0, 0, D_801288cc, "lights_PAL", 1);
+    drive_ring_post_read(D_801294f0, 0, slot, 0, 0x400, D_8012a310);
     gsys_UnloadResource(D_801294f0, slot);
     i = 3;
     p = D_8012a304 + i;
@@ -295,13 +295,13 @@ void weapons_init(void) {
     } while (i >= 0);
     i = 4;
     D_8012a300 = i;
-    func_80057f44();
+    missile_sound_pool_init();
     D_8012a1ec = asset_load_file("weapon_info");
     D_8012a30a = 0;
     D_8012a30c = 0.5f;
 }
 
-u16 func_800561dc(RaySrc *arg0, f32 arg1, u16 arg2, u16 arg3, HitInfo *arg4) {
+u16 Weapon_FindTargetAhead(RaySrc *arg0, f32 arg1, u16 arg2, u16 arg3, HitInfo *arg4) {
     extern s32 coll_ray_vs_model(void *, RaySrc *, Vec3f_u2 *, HitInfo *);
 
     Iter iter;
@@ -315,7 +315,7 @@ u16 func_800561dc(RaySrc *arg0, f32 arg1, u16 arg2, u16 arg3, HitInfo *arg4) {
     best = 0xFFFF;
     bestDist = 2.0f;
     scaled.z = arg0->dir.z * arg1;
-    for (cur = func_80036ff8(arg3, &iter); cur != 0xFFFF; cur = List_Next(&iter)) {
+    for (cur = actor_list_iter_begin(arg3, &iter); cur != 0xFFFF; cur = List_Next(&iter)) {
         if (arg2 == 0xFFFF || arg2 != cur) {
             void *col = Obj_Get(cur)->unkC;
             if (col != NULL && coll_ray_vs_model(col, arg0, &scaled, arg4) != 0) {
@@ -329,7 +329,7 @@ u16 func_800561dc(RaySrc *arg0, f32 arg1, u16 arg2, u16 arg3, HitInfo *arg4) {
     return best;
 }
 
-u16 func_800562fc(RaySrc_u3 *arg0, u16 arg1, f32 arg2, u16 arg3, u16 arg4, void *arg5) {
+u16 Weapon_FindTargetNear(RaySrc_u3 *arg0, u16 arg1, f32 arg2, u16 arg3, u16 arg4, void *arg5) {
     extern s32 coll_ray_vs_model(void *, RaySrc_u3 *, Vec3f_u3 *, void *);
 
     Iter iter;
@@ -339,7 +339,7 @@ u16 func_800562fc(RaySrc_u3 *arg0, u16 arg1, f32 arg2, u16 arg3, u16 arg4, void 
     scaled.x = arg0->dir.x * arg2;
     scaled.y = arg0->dir.y * arg2;
     scaled.z = arg0->dir.z * arg2;
-    for (cur = func_80036ff8(arg4, &iter); cur != 0xFFFF; cur = List_Next(&iter)) {
+    for (cur = actor_list_iter_begin(arg4, &iter); cur != 0xFFFF; cur = List_Next(&iter)) {
         if (cur != arg1 && (arg3 == 0xFFFF || arg3 != cur)) {
             void *col = Obj_Get(cur)->unkC;
             if (col != NULL && coll_ray_vs_model(col, arg0, &scaled, arg5) != 0) {
@@ -350,7 +350,7 @@ u16 func_800562fc(RaySrc_u3 *arg0, u16 arg1, f32 arg2, u16 arg3, u16 arg4, void 
     return 0xFFFF;
 }
 
-void func_80056404(void) {
+void weapons_shutdown(void) {
     extern s32 D_8012a1ec;
     extern s32 D_8012a310;
 
@@ -358,7 +358,7 @@ void func_80056404(void) {
     heap_free(D_8012a310);
 }
 
-void func_80056438(Vec3f_u5 *arg0) {
+void Shockwave_Spawn(Vec3f_u5 *arg0) {
     extern void actor_create(void *, void *, s32, s32);
     extern s32 D_8012a310;
 
@@ -372,10 +372,10 @@ void func_80056438(Vec3f_u5 *arg0) {
     sp.unk18 = 0;
     sp.unk10 = 0x300;
     sp.unk1C = 20.0f;
-    actor_create(&func_80043a9c, &sp, 2, 0xF);
+    actor_create(&DLight_Handler, &sp, 2, 0xF);
 }
 
-void func_800564c0(Vec3f_u6 *arg0, s8 arg1) {
+void Shockwave_SpawnType(Vec3f_u6 *arg0, s8 arg1) {
     extern void actor_create(void *, void *, s32, s32);
     extern s32 D_8012a310;
 
@@ -389,7 +389,7 @@ void func_800564c0(Vec3f_u6 *arg0, s8 arg1) {
     sp.unkC = 6.0f;
     sp.unk10 = 0x300;
     sp.unk1C = 20.0f;
-    actor_create(&func_80043a9c, &sp, 2, 0xF);
+    actor_create(&DLight_Handler, &sp, 2, 0xF);
 }
 
 void weapon_reload_bomb_sprite(void) {
@@ -398,7 +398,7 @@ void weapon_reload_bomb_sprite(void) {
     D_8012a308 = tex_load_single(sTieBomb, 0, 0);
 }
 
-s32 func_80056578(Mover *arg0, s32 arg1, Vec3f_u8 *arg2, u16 arg3) {
+s32 Missile_FindTarget(Mover *arg0, s32 arg1, Vec3f_u8 *arg2, u16 arg3) {
     extern s32 coll_ray_vs_model(void *, Vec3f_u8 *, Vec3f_u8 *, HitInfo_u8 *);
 
     Iter iter;
@@ -410,7 +410,7 @@ s32 func_80056578(Mover *arg0, s32 arg1, Vec3f_u8 *arg2, u16 arg3) {
     if (D_8012a170.x == 0.0f && D_8012a170.y == 0.0f && D_8012a170.z == 0.0f) {
         return 0;
     }
-    for (cur = func_80036ff8(arg3, &iter); cur != 0xFFFF; cur = List_Next(&iter)) {
+    for (cur = actor_list_iter_begin(arg3, &iter); cur != 0xFFFF; cur = List_Next(&iter)) {
         if (arg0->selfId != cur) {
             void *col = Obj_Get(cur)->unkC;
             if (col != NULL && coll_ray_vs_model(col, &arg0->pos, &D_8012a170, &D_8012a180) != 0) {

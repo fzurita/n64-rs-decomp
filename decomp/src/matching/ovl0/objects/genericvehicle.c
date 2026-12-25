@@ -148,63 +148,63 @@ extern VehicleShadowDef ovl0_D_800fccc0[];
 
 extern double fabs(double);
 extern s32 func_80003b60(void);
-extern s32 func_80056438(Obj_800da4c0 *);
+extern s32 Shockwave_Spawn(Obj_800da4c0 *);
 extern s32 ion_spark_spawn(Obj_800da4c0 *, f32);
 extern void coll_model_world_center_get(s32, Vec3_800da4c0 *);
 extern s32 shadow_spawn_static_decal(Obj_800da4c0 *, f32, f32, s32);
-extern s32 func_80066b2c(Vec3_800da4c0 *, Vec3_800da4c0 *, f32, s32, s32, s32);
+extern s32 random_cone_dir(Vec3_800da4c0 *, Vec3_800da4c0 *, f32, s32, s32, s32);
 extern s32 vec3_scale_random_range(Vec3_800da4c0 *, f32, f32);
-extern s32 func_80066e84(Vec3_800da4c0 *, Vec3_800da4c0 *, f32, f32, f32);
-extern s32 func_800672c0(s32, Body_800da4c0 *, s32, f32, f32, f32);
+extern s32 Sfx_SpawnDebris(Vec3_800da4c0 *, Vec3_800da4c0 *, f32, f32, f32);
+extern s32 shockwave_spawn_raw(s32, Body_800da4c0 *, s32, f32, f32, f32);
 extern void actor_local_to_world_pos(u16, Vec3_800da4c0 *, s32);
 extern void heap_free(void *);
 extern void func_80013e38(Mat34 *, Vec3 *, Vec3 *);
 extern void vec3_add_inplace(Mat34 *, f32, f32, f32);
-extern void func_80017edc(Mat34 *, f32);
-extern void func_80017f78(Mat34 *, f32);
+extern void sincos_rotate_buffer_scaled(Mat34 *, f32);
+extern void rot_matrix_angle_neg_call(Mat34 *, f32);
 extern void rot_matrix_angle_fill(Mat34 *, f32);
 extern void hal_MtxSetScale(Mat34 *, f32, f32, f32);
 extern f32 __sinf(f32);
-extern u16 func_80035a54(u16, GameObj *);
-extern void func_80035ba0(u16, GameObj *);
-extern void func_80036144(u16);
+extern u16 actor_list_add(u16, GameObj *);
+extern void actor_list_remove(u16, GameObj *);
+extern void actor_destroy(u16);
 extern void *Actor_Find(u8 *);
-extern s32 func_8003f0d0(GenvVars *);
+extern s32 level_obj_in_despawn_range(GenvVars *);
 extern ModelInst *hob_inst_create(s32);
 extern void hob_inst_destroy(ModelInst *);
 extern void Model_Draw(void *, ModelInst *, GenvVars *, f32);
 extern void pose_to_mtx34_scaled(Mat34 *, GenvVars *, f32);
-extern void func_800515d8(GenvVars *, f32, f32, f32);
-extern void func_8005a334(s32, s32, s32, s32, s32, s32);
+extern void pose_set_euler(GenvVars *, f32, f32, f32);
+extern void Actor_ApplyFlags(s32, s32, s32, s32, s32, s32);
 extern Shadow *shadow_mesh_alloc(f32, f32, u16);
 extern void shadow_mesh_submit(s32, void *, GenvVars *, Shadow *);
-extern void func_8006ad68(void *);
+extern void weapon_hit_fx_spawn(void *);
 extern void sndAddEmitter(s32, GenvVars *, Vec3 *, f32, f32, s32, s32, s32, s32);
 extern void sndAddEmitterEx(void *, GenvVars *, Vec3 *, f32, f32, s32, s32, s32, s32, s32);
-extern void func_800868bc(void *);
+extern void _sndRemoveEmitter(void *);
 extern void sndUpdateEmitter(void *, GenvVars *, Vec3 *, u8);
-extern void ovl0_func_8009b9b0(GenvVars *, f32, u8 *);
-extern void ovl0_func_800de048(s32 *, s32, GameObj *, void (*)(GameObj *), s32);
-extern void ovl0_func_800de144(s32 *);
-extern void ovl0_func_800de180(s32);
-extern void ovl0_func_800e1840(GameObj *, void *);
+extern void L3d_CheckZone(GenvVars *, f32, u8 *);
+extern void actor_ai_create(s32 *, s32, GameObj *, void (*)(GameObj *), s32);
+extern void actor_ai_destroy(s32 *);
+extern void actor_ai_despawn_if_flagged(s32);
+extern void Ai_ForwardHit(GameObj *, void *);
 extern void Ai_OnDestroyed(s32, s32, VehicleActor *, s32, s32 *);
-extern s32 ovl0_func_800e3bd8(s32);
-extern s32 ovl0_func_800e3c0c(s32, u16);
+extern s32 ai_get_hp(s32);
+extern s32 ai_sub_hp(s32, u16);
 extern void Ai_SetMode(s32, s32);
-extern void ovl0_func_800e4510(s32);
-extern void ovl0_func_800e4590(GameObj *);
-extern void ovl0_func_800e4d4c(GameObj *);
+extern void ai_clear_target(s32);
+extern void actor_entry_mark_dead(GameObj *);
+extern void Ai_CountMode1(GameObj *);
 extern void ai_path_attach_ex(s32, void *, f32, s32, f32, f32, s32);
-extern void ovl0_func_800eb37c(s32, s32);
+extern void ai_path_set_hover_height(s32, s32);
 extern void AiMove_Update(s32, f32);
-extern void ovl0_func_800eb640(s32, f32, u8, u8, u8, s32);
-extern void ovl0_func_800eb67c(s32, s32, s32);
-extern void ovl0_func_800eb6bc(s32, f32, f32, f32, u8);
-extern s32 ovl0_func_800e3b5c(s32, void *, void *);
-void ovl0_func_800db52c(void *arg0);
+extern void ai_path_set_trail_params(s32, f32, u8, u8, u8, s32);
+extern void ai_path_update_flags(s32, s32, s32);
+extern void ai_path_set_speed(s32, f32, f32, f32, u8);
+extern s32 Ai_InitHealth(s32, void *, void *);
+void Vehicle_InitVars(void *arg0);
 
-void ovl0_func_800da4c0(Obj_800da4c0 *arg0) {
+void Vehicle_SpawnEffects(Obj_800da4c0 *arg0) {
     Body_800da4c0 b;
     Vec3_800da4c0 hitDir;
     Vec3_800da4c0 center;
@@ -217,14 +217,14 @@ void ovl0_func_800da4c0(Obj_800da4c0 *arg0) {
     coll_model_world_center_get(arg0->inst, &center);
     switch (arg0->kind) {
     case 0:
-        func_80056438(arg0);
+        Shockwave_Spawn(arg0);
         ion_spark_spawn(arg0, arg0->radius * 1.2f);
         count = ((s16)func_80003b60()) % 3 + 5;
         for (i = 0; i < count; i++) {
             f32 a;
             f32 c;
             f32 d;
-            func_80066b2c(&p, &v, arg0->radius * 0.25f, 70, 0, 0);
+            random_cone_dir(&p, &v, arg0->radius * 0.25f, 70, 0, 0);
             p.x += arg0->body.pos.x;
             p.y += arg0->body.pos.y;
             p.z += arg0->body.pos.z;
@@ -232,7 +232,7 @@ void ovl0_func_800da4c0(Obj_800da4c0 *arg0) {
             a = fabs(((f32)(func_80003b60() & 0x7F) - 64.0f) / 12.8f) + 12.0;
             c = fabs(((f32)(func_80003b60() & 0x7F) - 64.0f) / 213.33333f) + 0.6000000238418579;
             d = fabs(((f32)(func_80003b60() & 0x7F) - 64.0f) / 320.0f) + 0.20000000298023224;
-            func_80066e84(&p, &v, a, c, d);
+            Sfx_SpawnDebris(&p, &v, a, c, d);
         }
         shadow_spawn_static_decal(arg0, arg0->unk44, arg0->unk44 * 1.5f, 12);
         break;
@@ -241,14 +241,14 @@ void ovl0_func_800da4c0(Obj_800da4c0 *arg0) {
         b.dir = arg0->body.dir;
         b.vel = hitDir;
         b.pos = center;
-        func_800672c0(2, &b, 0, 0.8f, 1.2f, 0.6f);
+        shockwave_spawn_raw(2, &b, 0, 0.8f, 1.2f, 0.6f);
         ion_spark_spawn(arg0, arg0->radius * 5.0f);
-        func_80056438(arg0);
+        Shockwave_Spawn(arg0);
         for (i = 0; i < 15; i++) {
             f32 a;
             f32 c;
             f32 d;
-            func_80066b2c(&p, &v, arg0->radius * 0.25f, 50, 0, 0);
+            random_cone_dir(&p, &v, arg0->radius * 0.25f, 50, 0, 0);
             p.x += arg0->body.pos.x;
             p.y += arg0->body.pos.y;
             p.z += arg0->body.pos.z;
@@ -256,7 +256,7 @@ void ovl0_func_800da4c0(Obj_800da4c0 *arg0) {
             a = fabs(((f32)(func_80003b60() & 0x7F) - 64.0f) / 12.8f) + 12.0;
             c = fabs(((f32)(func_80003b60() & 0x7F) - 64.0f) / 25.6f) + 2.5;
             d = fabs(((f32)(func_80003b60() & 0x7F) - 64.0f) / 320.0f) + 0.20000000298023224;
-            func_80066e84(&p, &v, a, c, d);
+            Sfx_SpawnDebris(&p, &v, a, c, d);
         }
         shadow_spawn_static_decal(arg0, arg0->unk44 * 6.0f, arg0->unk44 * 10.0f, 12);
         break;
@@ -287,12 +287,12 @@ s32 Vehicle_Handler(GameObj *obj, u16 msg, void *data) {
             genv->pos.x = a->pos.x;
             genv->pos.y = a->pos.y;
             genv->pos.z = a->pos.z;
-            func_800515d8(genv, a->euler.x, a->euler.y, a->euler.z);
+            pose_set_euler(genv, a->euler.x, a->euler.y, a->euler.z);
             genv->vel.x = genv->vel.y = genv->vel.z = 0.0f;
             genv->scale = a->scale.x;
             hal_MtxSetScale(&genv->inst->local, a->scale.x, a->scale.y, a->scale.z);
-            func_80017edc(&genv->inst->local, a->euler.x);
-            func_80017f78(&genv->inst->local, a->euler.y);
+            sincos_rotate_buffer_scaled(&genv->inst->local, a->euler.x);
+            rot_matrix_angle_neg_call(&genv->inst->local, a->euler.y);
             rot_matrix_angle_fill(&genv->inst->local, a->euler.z);
             vec3_add_inplace(&genv->inst->local, genv->pos.x, genv->pos.y, genv->pos.z);
             genv->radius = genv->inst->def->sphereScale * genv->scale;
@@ -301,15 +301,15 @@ s32 Vehicle_Handler(GameObj *obj, u16 msg, void *data) {
             genv->farTicks = 0;
             genv->hoverPhase = ((f32)(func_80003b60() & 0x7F) - 64.0f) / 64.064064f;
             genv->hoverRate = 1.0f;
-            genv->objNode = func_80035a54(D_8012a130[0xE], obj);
-            genv->targetNode = func_80035a54(D_8012a130[a->side == 1 ? 0x17 : (a->side == 0 ? 0x16 : 0x15)], obj);
-            genv->sideNode = func_80035a54(D_8012a130[a->side == 1 ? 7 : 9], obj);
+            genv->objNode = actor_list_add(D_8012a130[0xE], obj);
+            genv->targetNode = actor_list_add(D_8012a130[a->side == 1 ? 0x17 : (a->side == 0 ? 0x16 : 0x15)], obj);
+            genv->sideNode = actor_list_add(D_8012a130[a->side == 1 ? 7 : 9], obj);
             if (a->inRadarList != 0) {
-                genv->radarNode = func_80035a54(D_8012a130[a->side == 1 ? 0xD : 0xC], obj);
+                genv->radarNode = actor_list_add(D_8012a130[a->side == 1 ? 0xD : 0xC], obj);
             } else {
                 genv->radarNode = 0xFFFF;
             }
-            ovl0_func_800de048(&genv->ai, 0, obj, ovl0_func_800db52c, 0);
+            actor_ai_create(&genv->ai, 0, obj, Vehicle_InitVars, 0);
             genv->engineOn = 0;
             pathName = (u8 *)(a->pathNameOfs + (u32)a);
             if (*pathName != '-') {
@@ -319,8 +319,8 @@ s32 Vehicle_Handler(GameObj *obj, u16 msg, void *data) {
                     case 1:
                     case 3:
                     case 4:
-                        ovl0_func_800eb67c(genv->ai, 0x14, 0);
-                        ovl0_func_800eb37c(genv->ai, genv->actor->pathA4);
+                        ai_path_update_flags(genv->ai, 0x14, 0);
+                        ai_path_set_hover_height(genv->ai, genv->actor->pathA4);
                         break;
                     default:
                         break;
@@ -365,13 +365,13 @@ s32 Vehicle_Handler(GameObj *obj, u16 msg, void *data) {
         case 2: {
             if (genv->engineOn == 1) {
                 genv->engineOn = 0;
-                func_800868bc(genv->engine);
+                _sndRemoveEmitter(genv->engine);
             }
             if (genv->shadow != NULL) {
                 heap_free(genv->shadow);
             }
-            Ai_OnDestroyed(genv->ai, ovl0_func_800e3bd8(genv->ai) <= 0, genv->actor, 0, &genv->actor->ev70);
-            ovl0_func_800de144(&genv->ai);
+            Ai_OnDestroyed(genv->ai, ai_get_hp(genv->ai) <= 0, genv->actor, 0, &genv->actor->ev70);
+            actor_ai_destroy(&genv->ai);
             hob_inst_destroy(genv->inst);
             break;
         }
@@ -385,7 +385,7 @@ s32 Vehicle_Handler(GameObj *obj, u16 msg, void *data) {
                     Vec3 ofs;
                     Vec3 out;
 
-                    ovl0_func_8009b9b0(genv, dt, genv->actor->zones);
+                    L3d_CheckZone(genv, dt, genv->actor->zones);
                     AiMove_Update(genv->ai, dt);
                     pose_to_mtx34_scaled(&genv->inst->local, genv, genv->scale);
                     genv->hoverPhase += dt * genv->hoverRate;
@@ -406,7 +406,7 @@ s32 Vehicle_Handler(GameObj *obj, u16 msg, void *data) {
                     break;
                 }
                 case 2:
-                    ovl0_func_800da4c0(genv);
+                    Vehicle_SpawnEffects(genv);
                     switch (genv->kind) {
                         case 0:
                             sndAddEmitter(0, genv, &genv->vel, 20.0f, 0.8f, 0, 0x20, 0x7F, 0x50);
@@ -426,21 +426,21 @@ s32 Vehicle_Handler(GameObj *obj, u16 msg, void *data) {
                         default:
                             break;
                     }
-                    func_80036144(obj->id);
+                    actor_destroy(obj->id);
                     return 1;
                 default:
                     break;
             }
-            if (genv->actor->removeWhenFar == 0 || func_8003f0d0(genv) != 0) {
+            if (genv->actor->removeWhenFar == 0 || level_obj_in_despawn_range(genv) != 0) {
                 genv->farTicks = 0;
             } else {
                 genv->farTicks++;
                 if ((s16)genv->farTicks > 0x14) {
-                    func_80036144(obj->id);
+                    actor_destroy(obj->id);
                     return 1;
                 }
             }
-            ovl0_func_800de180(genv->ai);
+            actor_ai_despawn_if_flagged(genv->ai);
             break;
         }
         case 4: {
@@ -456,8 +456,8 @@ s32 Vehicle_Handler(GameObj *obj, u16 msg, void *data) {
         }
         case 5: {
             HitMsg *hit = (HitMsg *)data;
-            if (ovl0_func_800e3bd8(genv->ai) > 0) {
-                func_8006ad68(data);
+            if (ai_get_hp(genv->ai) > 0) {
+                weapon_hit_fx_spawn(data);
                 switch (genv->kind) {
                     case 1:
                         sndAddEmitter(0, genv, &genv->vel, 24.0f, 0.5f, 0, 0x29, 0x7D, 0x50);
@@ -473,24 +473,24 @@ s32 Vehicle_Handler(GameObj *obj, u16 msg, void *data) {
                     default:
                         break;
                 }
-                if (ovl0_func_800e3c0c(genv->ai, hit->damage) <= 0) {
+                if (ai_sub_hp(genv->ai, hit->damage) <= 0) {
                     genv->state = 2;
-                    func_80035ba0(genv->objNode, obj);
+                    actor_list_remove(genv->objNode, obj);
                     if (genv->radarNode != 0xFFFF) {
-                        func_80035ba0(genv->radarNode, obj);
+                        actor_list_remove(genv->radarNode, obj);
                     }
-                    func_8005a334(genv->actor->ev78, genv->actor->ev7C, genv->actor->ev70, genv->actor->ev74, genv->actor->ev80, genv->actor->ev84);
-                    ovl0_func_800e4d4c(obj);
-                    ovl0_func_800e4510(genv->ai);
-                    ovl0_func_800e4590(obj);
+                    Actor_ApplyFlags(genv->actor->ev78, genv->actor->ev7C, genv->actor->ev70, genv->actor->ev74, genv->actor->ev80, genv->actor->ev84);
+                    Ai_CountMode1(obj);
+                    ai_clear_target(genv->ai);
+                    actor_entry_mark_dead(obj);
                     if (genv->engineOn == 1) {
                         genv->engineOn = 0;
-                        func_800868bc(genv->engine);
+                        _sndRemoveEmitter(genv->engine);
                     }
                 }
             }
             if (hit->sourceId != 0xFFFF) {
-                func_80036144(hit->sourceId);
+                actor_destroy(hit->sourceId);
             }
             break;
         }
@@ -498,21 +498,21 @@ s32 Vehicle_Handler(GameObj *obj, u16 msg, void *data) {
             NoteMsg *note = (NoteMsg *)data;
             switch (note->kind) {
                 case 1:
-                    ovl0_func_800eb640(genv->ai, *(f32 *)&note->f0, note->f9, note->fA, note->f8, note->f4);
+                    ai_path_set_trail_params(genv->ai, *(f32 *)&note->f0, note->f9, note->fA, note->f8, note->f4);
                     break;
                 case 5:
-                    ovl0_func_800eb6bc(genv->ai, *(f32 *)&note->f4, *(f32 *)&note->f8, *(f32 *)&note->fC, note->f10);
+                    ai_path_set_speed(genv->ai, *(f32 *)&note->f4, *(f32 *)&note->f8, *(f32 *)&note->fC, note->f10);
                     break;
                 case 8:
-                    if (ovl0_func_800e3bd8(genv->ai) > 0) {
-                        func_80035ba0(genv->targetNode, obj);
-                        genv->targetNode = func_80035a54(D_8012a130[note->f0 == 1 ? 0x17 : 0x16], obj);
-                        func_80035ba0(genv->sideNode, obj);
-                        genv->sideNode = func_80035a54(D_8012a130[note->f0 == 1 ? 7 : 9], obj);
+                    if (ai_get_hp(genv->ai) > 0) {
+                        actor_list_remove(genv->targetNode, obj);
+                        genv->targetNode = actor_list_add(D_8012a130[note->f0 == 1 ? 0x17 : 0x16], obj);
+                        actor_list_remove(genv->sideNode, obj);
+                        genv->sideNode = actor_list_add(D_8012a130[note->f0 == 1 ? 7 : 9], obj);
                         if (genv->radarNode != 0xFFFF) {
-                            func_80035ba0(genv->radarNode, obj);
+                            actor_list_remove(genv->radarNode, obj);
                             if (genv->actor->inRadarList != 0) {
-                                genv->radarNode = func_80035a54(D_8012a130[note->f0 == 1 ? 0xD : 0xC], obj);
+                                genv->radarNode = actor_list_add(D_8012a130[note->f0 == 1 ? 0xD : 0xC], obj);
                             }
                         }
                         Ai_SetMode(genv->ai, note->f0);
@@ -524,7 +524,7 @@ s32 Vehicle_Handler(GameObj *obj, u16 msg, void *data) {
             break;
         }
         case 7:
-            ovl0_func_800e1840(obj, data);
+            Ai_ForwardHit(obj, data);
             break;
         default:
             break;
@@ -532,10 +532,10 @@ s32 Vehicle_Handler(GameObj *obj, u16 msg, void *data) {
     return 1;
 }
 
-void ovl0_func_800db52c(void *arg0) {
+void Vehicle_InitVars(void *arg0) {
     u8 *s0 = *(u8 **)((u8 *)arg0 + 4);
     *(s16 *)(s0 + 0x3E) = 0;
     *(f32 *)(s0 + 0x50) = *(f32 *)(*(u8 **)(s0 + 0x34) + 0x94);
-    ovl0_func_800e3b5c(*(s32 *)(s0 + 0x38), *(u8 **)(s0 + 0x34) + 0x6C, *(u8 **)(s0 + 0x34));
+    Ai_InitHealth(*(s32 *)(s0 + 0x38), *(u8 **)(s0 + 0x34) + 0x6C, *(u8 **)(s0 + 0x34));
     Ai_SetMode(*(s32 *)(s0 + 0x38), *(s32 *)(*(u8 **)(s0 + 0x34) + 0xAC));
 }

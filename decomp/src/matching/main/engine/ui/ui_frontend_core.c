@@ -31,21 +31,21 @@ extern s32 D_80128850;
 extern s32 D_801288cc;
 extern s32 D_801294f0;
 
-extern void func_8001d520(Tex_8004be50 *, void *);
-extern s32 func_8001d728(u16);
-extern s32 func_800051dc(s32, s32, s32, char *, s32);
+extern void hal_TexAnimUpload(Tex_8004be50 *, void *);
+extern s32 hal_MaterialLockTexels(u16);
+extern s32 drive_ring_post_open(s32, s32, s32, char *, s32);
 extern u8 gsys_UnloadResource(s32, s32);
 extern u32 drive_entry_stored_size(s32, char *);
-extern u8 func_800055a0(s32, s32, s32, s32, u32, void *);
+extern u8 drive_ring_post_read(s32, s32, s32, s32, u32, void *);
 extern u32 drive_entry_size_field_select(s32, char *);
 extern void c_memcpy(void *, void *, u32);
-extern u32 func_8001cf94(void *, void **, void *, s32);
-extern u8 func_8001d474(u16, Lock_8004bfc0 *);
-extern void func_8004cc88(void *, void *);
-extern u16 func_8001d794(u16);
-extern void func_8001d62c(u16, u8, u8, s32);
+extern u32 hal_TexAnimConvertFrame(void *, void **, void *, s32);
+extern u8 hal_TexAnimBegin(u16, Lock_8004bfc0 *);
+extern void tex_hdr_relocate(void *, void *);
+extern u16 hal_TexGetPalette(u16);
+extern void hal_TexRotatePalette(u16, u8, u8, s32);
 
-void func_8004be50(f32 dt) {
+void TexAnim_Tick(f32 dt) {
     extern Anim_8004be50 *D_80128854;
 
     s32 n;
@@ -57,21 +57,21 @@ void func_8004be50(f32 dt) {
             if (frame != (a->framePos >> 8)) {
                 Tex_8004be50 *tex;
                 frame = (a->framePos >> 8) % a->numFrames;
-                a->tex->f10 = func_8001d728(a->tex->f0);
+                a->tex->f10 = hal_MaterialLockTexels(a->tex->f0);
                 tex = a->tex;
-                func_8001d520(tex, (u8 *)tex + ((tex->fC * frame) + 0x14));
+                hal_TexAnimUpload(tex, (u8 *)tex + ((tex->fC * frame) + 0x14));
             }
         }
     }
 }
 
-u16 func_8004bfc0(char *matName, char *resName) {
-    extern void *func_800020c0(u32, s32);
+u16 TexAnim_Load(char *matName, char *resName) {
+    extern void *heap_alloc(u32, s32);
     extern void heap_free(void *);
-    extern u16 func_8001cda4(char *);
+    extern u16 hal_MaterialFind(char *);
     extern Anim_8004bfc0 *D_80128854;
 
-    u16 mat = func_8001cda4(matName);
+    u16 mat = hal_MaterialFind(matName);
     Lock_8004bfc0 lock;
     u16 slot;
     Anim_8004bfc0 *ta;
@@ -80,7 +80,7 @@ u16 func_8004bfc0(char *matName, char *resName) {
     u8 *end;
     s32 res, i;
     if (mat == 0xFFFF) return 0xFFFF;
-    if (!func_8001d474(mat, &lock)) return 0xFFFF;
+    if (!hal_TexAnimBegin(mat, &lock)) return 0xFFFF;
     slot = 0;
     while ((s32)slot < D_80128850 && (D_80128854[slot].flags & 0x8000)) {
         slot++;
@@ -91,10 +91,10 @@ u16 func_8004bfc0(char *matName, char *resName) {
     ta->speed = 0;
     ta->framePos = 0;
     len = drive_entry_stored_size(D_801288cc, resName);
-    data = func_800020c0(len, 0);
+    data = heap_alloc(len, 0);
     size = drive_entry_size_field_select(D_801288cc, resName);
-    res = func_800051dc(D_801294f0, 0, D_801288cc, resName, 0);
-    func_800055a0(D_801294f0, 0, res, 0, size, data);
+    res = drive_ring_post_open(D_801294f0, 0, D_801288cc, resName, 0);
+    drive_ring_post_read(D_801294f0, 0, res, 0, size, data);
     gsys_UnloadResource(D_801294f0, res);
     rec = data;
     ta->numFrames = 0;
@@ -103,33 +103,33 @@ u16 func_8004bfc0(char *matName, char *resName) {
         rec = (Rec_8004bfc0 *)(((u32)((u8 *)rec + rec->size) + 7) & ~3);
         ta->numFrames++;
     }
-    ta->buf = func_800020c0(ta->numFrames * lock.bufferSize + 0x14, 0);
+    ta->buf = heap_alloc(ta->numFrames * lock.bufferSize + 0x14, 0);
     c_memcpy(ta->buf, &lock, 0x14);
     rec = data;
     for (i = 0; i < ta->numFrames; i++) {
         void *dst;
-        func_8004cc88(&rec->hdr, &rec->hdr);
+        tex_hdr_relocate(&rec->hdr, &rec->hdr);
         dst = (u8 *)ta->buf + (lock.bufferSize * i + 0x14);
-        func_8001cf94(ta->buf, &dst, &rec->hdr, rec->unk24);
+        hal_TexAnimConvertFrame(ta->buf, &dst, &rec->hdr, rec->unk24);
         rec = (Rec_8004bfc0 *)(((u32)((u8 *)rec + rec->size) + 7) & ~3);
     }
     heap_free(data);
     return slot;
 }
 
-void func_8004c218(s32 arg0) {
-    extern void *func_800020c0(s32, s32);
+void TexAnim_Init(s32 arg0) {
+    extern void *heap_alloc(s32, s32);
     extern S_8004c218 *D_80128854;
 
     s32 i;
     D_80128850 = arg0;
-    D_80128854 = func_800020c0(arg0 * 0x1C, 0);
+    D_80128854 = heap_alloc(arg0 * 0x1C, 0);
     for (i = 0; i < arg0; i++) {
         D_80128854[i].unk6 = 0;
     }
 }
 
-void func_8004c27c(void) {
+void TexAnim_Shutdown(void) {
     extern s32 heap_free();
     extern s32 D_80128854;
 
@@ -149,7 +149,7 @@ void func_8004c27c(void) {
     heap_free(D_80128854);
 }
 
-void func_8004c30c(u16 arg0, f32 arg1, u16 arg2) {
+void TexAnim_Play(u16 arg0, f32 arg1, u16 arg2) {
     extern Entry_8004c30c *D_80128854;
 
     if (arg0 < D_80128850) {
@@ -158,7 +158,7 @@ void func_8004c30c(u16 arg0, f32 arg1, u16 arg2) {
     }
 }
 
-void func_8004c3a0(u16 arg0, f32 arg1) {
+void TexAnim_SetSpeed(u16 arg0, f32 arg1) {
     extern Entry_8004c3a0 *D_80128854;
 
     if (arg0 < D_80128850) {
@@ -166,7 +166,7 @@ void func_8004c3a0(u16 arg0, f32 arg1) {
     }
 }
 
-u32 func_8004c418(u16 arg0) {
+u32 TexAnim_GetFrame(u16 arg0) {
     extern s32 D_80128854;
 
     void *temp_a0;
@@ -175,7 +175,7 @@ u32 func_8004c418(u16 arg0) {
     return (u32) ((u32) (*(u32 *)((s8 *)(temp_a0) + (8))) >> 8) % (u32) (*(s16 *)((s8 *)(temp_a0) + (4)));
 }
 
-void func_8004c454(void) {
+void TexAnim_ClearSlots(void) {
     extern S10_8004c454 D_80128860[8];
 
     s32 i;
@@ -184,8 +184,8 @@ void func_8004c454(void) {
     }
 }
 
-u16 func_8004c47c(s32 arg0, s8 arg1, s8 arg2, f32 arg3, u16 arg4) {
-    extern u16 func_8001cda4(s32);
+u16 TexAnim_Add(s32 arg0, s8 arg1, s8 arg2, f32 arg3, u16 arg4) {
+    extern u16 hal_MaterialFind(s32);
     extern AnimSlot D_80128860[8];
 
     s32 i;
@@ -193,9 +193,9 @@ u16 func_8004c47c(s32 arg0, s8 arg1, s8 arg2, f32 arg3, u16 arg4) {
 
     for (i = 0, slot = D_80128860; i < 8; i++, slot++) {
         if (slot->flags == 0) {
-            u16 tex = func_8001cda4(arg0);
+            u16 tex = hal_MaterialFind(arg0);
             if (tex != 0xFFFF) {
-                u16 h = func_8001d794(tex);
+                u16 h = hal_TexGetPalette(tex);
                 if (h != 0xFFFF) {
                     slot->unk0 = h;
                     slot->unk2 = arg1;
@@ -211,7 +211,7 @@ u16 func_8004c47c(s32 arg0, s8 arg1, s8 arg2, f32 arg3, u16 arg4) {
     return 0xFFFF;
 }
 
-void func_8004c5c8(f32 arg0) {
+void TexAnim_Update(f32 arg0) {
     extern AnimSlot_u9 D_80128860[8];
 
     s32 i;
@@ -224,7 +224,7 @@ void func_8004c5c8(f32 arg0) {
             if (acc & 0xFF00) {
                 do {
                     slot->accum -= 0x100;
-                    func_8001d62c(slot->unk0, slot->unk2, slot->unk3, (slot->flags & 1) ? 1 : -1);
+                    hal_TexRotatePalette(slot->unk0, slot->unk2, slot->unk3, (slot->flags & 1) ? 1 : -1);
                 } while (slot->accum & 0xFF00);
             }
         }

@@ -52,12 +52,12 @@ typedef struct {
 extern s32 D_801288cc;
 extern s32 D_801294f0;
 
-extern void *func_800020c0(s32, s32);
+extern void *heap_alloc(s32, s32);
 extern void heap_free(void *);
-extern s32 func_800051dc(s32, s32, s32, char *, s32);
+extern s32 drive_ring_post_open(s32, s32, s32, char *, s32);
 extern u8 gsys_UnloadResource(s32, s32);
 extern u32 drive_entry_stored_size(s32, char *);
-extern u8 func_800055a0(s32, s32, s32, s32, u32, void *);
+extern u8 drive_ring_post_read(s32, s32, s32, s32, u32, void *);
 extern u32 drive_entry_size_field_select(s32, char *);
 extern s32 sprintf(char *, const char *, ...);
 extern char *name_table_entry_walk(char *, char *);
@@ -93,13 +93,13 @@ u16 *tex_load_pack(char *arg0, char *arg1, u16 *arg2, s32 arg3, s32 arg4) {
     s32 i;
 
     size = drive_entry_stored_size(D_801288cc, arg0);
-    data = (u8 *)func_800020c0(size, 4);
+    data = (u8 *)heap_alloc(size, 4);
     if (data == NULL) {
-        data = (u8 *)func_800020c0(size, 0);
+        data = (u8 *)heap_alloc(size, 0);
     }
     size = drive_entry_size_field_select(D_801288cc, arg0);
-    slot = func_800051dc(D_801294f0, 0, D_801288cc, arg0, 0);
-    func_800055a0(D_801294f0, 0, slot, 0, size, data);
+    slot = drive_ring_post_open(D_801294f0, 0, D_801288cc, arg0, 0);
+    drive_ring_post_read(D_801294f0, 0, slot, 0, size, data);
     gsys_UnloadResource(D_801294f0, slot);
 
     rec = (BitmapRes *)data;
@@ -113,7 +113,7 @@ u16 *tex_load_pack(char *arg0, char *arg1, u16 *arg2, s32 arg3, s32 arg4) {
 
     ids = arg2;
     if (ids == NULL) {
-        ids = (u16 *)func_800020c0((count + 1) * 2, 0);
+        ids = (u16 *)heap_alloc((count + 1) * 2, 0);
     }
 
     mat.f0 = 1;
@@ -161,9 +161,9 @@ void tex_load_strip_frames(char *arg0, char *arg1, u16 arg2, u16 *arg3, s32 arg4
     s32 i;
 
     length = drive_entry_stored_size(D_801288cc, arg0);
-    data = (BitmapRes_u1 *)func_800020c0(length, 0);
-    slot = func_800051dc(D_801294f0, 0, D_801288cc, arg0, 0);
-    func_800055a0(D_801294f0, 0, slot, 0, length, data);
+    data = (BitmapRes_u1 *)heap_alloc(length, 0);
+    slot = drive_ring_post_open(D_801294f0, 0, D_801288cc, arg0, 0);
+    drive_ring_post_read(D_801294f0, 0, slot, 0, length, data);
     gsys_UnloadResource(D_801294f0, slot);
 
     Bitmap_Fixup(&data->tex, &data->tex);
@@ -225,7 +225,7 @@ void tex_load_strip_frames(char *arg0, char *arg1, u16 arg2, u16 *arg3, s32 arg4
     heap_free(data);
 }
 
-void func_8004cc88(s32 *arg0, s32 arg1) {
+void tex_hdr_relocate(s32 *arg0, s32 arg1) {
     s32 *var_v1;
     s32 temp_v0;
     s32 temp_v0_2;

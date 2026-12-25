@@ -383,35 +383,35 @@ extern s32 sprintf(char *, char *, ...);
 extern void *memcpy(void *, const void *, u32);
 extern void c_memcpy(void *, void *, s32);
 extern ImgHdr *asset_load_file(char *);
-extern LoadReq *func_80007654(s32);
-extern void func_800079dc(s32);
-extern u16 func_8001cc38(s32, void *, void *, s32);
+extern LoadReq *drive_sync_wait_result(s32);
+extern void engine_task_yield(s32);
+extern u16 hal_MaterialReload(s32, void *, void *, s32);
 extern void jpeg_decode_tile(void *, void *);
 extern f32 math_ease_in_out_quad(f32);
-extern s32 func_80007358();
-extern s32 func_800074cc();
-extern s32 func_800075f4();
-extern s32 func_800077ec();
-extern s32 func_800166d8(s32);
-extern void func_800166c8(s32);
-extern void func_80058de4(s32, s32);
-extern u32 func_8002bca0(const char *);
-extern u8 func_8005907c(void *, Layer *);
+extern s32 engine_task_alloc();
+extern s32 engine_task_start();
+extern s32 queue_sync_acquire_gate();
+extern s32 engine_task_destroy();
+extern s32 attract_state_word_set_b(s32);
+extern void attract_state_word_set_a(s32);
+extern void ui_layer_list_remove(s32, s32);
+extern u32 strlen(const char *);
+extern u8 ui_layer_list_is_visible(void *, Layer *);
 void backdrop_jpeg_decode_tiles(Backdrop_u11 *bd, BdLoadState *st, u16 count);
-void ovl1_func_800a4f8c(void *arg0, void *arg1);
-ObjA5 *ovl1_func_800a5428(s32 arg0, s16 arg1, s16 arg2, s32 arg3);
+void backdrop_jpeg_close(void *arg0, void *arg1);
+ObjA5 *backdrop_page_alloc(s32 arg0, s16 arg1, s16 arg2, s32 arg3);
 char *Backdrop_MakeAlphaName(const char *arg0);
 void ui_layer_shadow_create(s32 arg0, void *arg1, s32 arg2, u16 arg3, s32 arg4, f32 arg5, u8 arg6);
-void ovl1_func_800a576c(void *arg0, void *pool, Shadow *sh, f32 offset);
+void ui_layer_shadow_update(void *arg0, void *pool, Shadow *sh, f32 offset);
 
 static const char s_bd_fmt[] = "backdrop/%s";
 static const char s_p_name[] = "P____";
 static const char s_q_name[] = "Q_____";
 
 void Backdrop_OpenImages(Backdrop *bd, LoadState *st, char *name, u32 threadId) {
-    extern void *func_800020c0(s32, s32);
+    extern void *heap_alloc(s32, s32);
     extern void name_table_entry_walk(char *, void *);
-    extern void func_80007ff0(void *, s32, s32);
+    extern void mem_fill_byte_fast(void *, s32, s32);
 
     char path[0x30];
     JpegInfo ji;
@@ -454,16 +454,16 @@ void Backdrop_OpenImages(Backdrop *bd, LoadState *st, char *name, u32 threadId) 
         }
         bd->numTiles = (((bd->fmt->w + bd->tileW) - 1) / (s32)bd->tileW) *
                        (((bd->fmt->h + bd->tileH) - 1) / (s32)bd->tileH);
-        bd->aux = func_800020c0(bd->numTiles * 2, 0);
+        bd->aux = heap_alloc(bd->numTiles * 2, 0);
         for (i = 0; i < bd->numTiles; i++) {
             bd->aux[i] = 0xFFFF;
         }
         if (bd->surf == NULL) {
-            bd->surf = func_800020c0(0x30, 0);
-            func_80007ff0(bd->surf, 0, 0x30);
+            bd->surf = heap_alloc(0x30, 0);
+            mem_fill_byte_fast(bd->surf, 0, 0x30);
         }
         surf = bd->surf;
-        surf->tiles = func_800020c0(bd->numTiles * 2, 0);
+        surf->tiles = heap_alloc(bd->numTiles * 2, 0);
         surf->cols = st->dec->imgW / bd->tileW;
         surf->rows = st->dec->imgH / bd->tileH;
         surf->scaleX = 1.0f;
@@ -478,8 +478,8 @@ void Backdrop_OpenImages(Backdrop *bd, LoadState *st, char *name, u32 threadId) 
     memcpy(st->texName, s_q_name, 7);
     ((char *)st->matName)[1] = bd->id + 'A';
     ((char *)st->texName)[1] = bd->id + 'A';
-    func_80007ff0(st->mat, 0, 0x24);
-    func_80007ff0(&st->texData, 0, 0x34);
+    mem_fill_byte_fast(st->mat, 0, 0x24);
+    mem_fill_byte_fast(&st->texData, 0, 0x34);
     name_table_entry_walk(st->matStr, &st->matName);
     st->texNamePtr = &st->texName;
     st->w = bd->tileW;
@@ -506,22 +506,22 @@ void Backdrop_OpenImages(Backdrop *bd, LoadState *st, char *name, u32 threadId) 
     {
         s32 texSz = (pixelCount * bd->bpp) / 2;
         alphaSz = (bd->flags & 6) ? (pixelCount / 4) : 0;
-        st->texData = func_800020c0(texSz, 0);
+        st->texData = heap_alloc(texSz, 0);
     }
     if (bd->flags & 6) {
-        st->alphaData = func_800020c0(alphaSz, 0);
+        st->alphaData = heap_alloc(alphaSz, 0);
     }
     st->f10 = 0;
 }
 
 static __inline__ Backdrop_u1 *Backdrop_Alloc(u16 fmt, s16 tileW, s16 tileH, u32 flags) {
-    extern void *func_800020c0(s32, s32);
-    extern void func_80007ff0(void *, s32, s32);
+    extern void *heap_alloc(s32, s32);
+    extern void mem_fill_byte_fast(void *, s32, s32);
 
-    Backdrop_u1 *bd = func_800020c0(0x38, 0);
-    func_80007ff0(bd, 0, 0x38);
-    bd->fmt = func_800020c0(0x10, 0);
-    func_80007ff0(bd->fmt, 0, 0x10);
+    Backdrop_u1 *bd = heap_alloc(0x38, 0);
+    mem_fill_byte_fast(bd, 0, 0x38);
+    bd->fmt = heap_alloc(0x10, 0);
+    mem_fill_byte_fast(bd->fmt, 0, 0x10);
     bd->fmt->fmt = fmt;
     bd->id = ovl1_D_800bdb90++;
     bd->flags = flags;
@@ -532,9 +532,9 @@ static __inline__ Backdrop_u1 *Backdrop_Alloc(u16 fmt, s16 tileW, s16 tileH, u32
 
 static const char s_fmt_03ld[] = "%03ld";
 
-Backdrop_u1 *ovl1_func_800a3bc8(Backdrop_u1 *src, u16 w, u16 h, s32 flags, s16 offX, s16 offY) {
-    extern void *func_800020c0(s32, s32);
-    extern void func_80007ff0(void *, s32, s32);
+Backdrop_u1 *Backdrop_CreateSub(Backdrop_u1 *src, u16 w, u16 h, s32 flags, s16 offX, s16 offY) {
+    extern void *heap_alloc(s32, s32);
+    extern void mem_fill_byte_fast(void *, s32, s32);
 
     Backdrop_u1 *bd;
     TileSurf_u1 *surf;
@@ -564,11 +564,11 @@ Backdrop_u1 *ovl1_func_800a3bc8(Backdrop_u1 *src, u16 w, u16 h, s32 flags, s16 o
 
     bd->numTiles = (((bd->fmt->w + bd->tileW) - 1) / (s32)bd->tileW) *
                    (((bd->fmt->h + bd->tileH) - 1) / (s32)bd->tileH);
-    bd->aux = func_800020c0(bd->numTiles * 2, 0);
-    bd->surf = func_800020c0(0x30, 0);
-    func_80007ff0(bd->surf, 0, 0x30);
+    bd->aux = heap_alloc(bd->numTiles * 2, 0);
+    bd->surf = heap_alloc(0x30, 0);
+    mem_fill_byte_fast(bd->surf, 0, 0x30);
     surf = bd->surf;
-    surf->tiles = func_800020c0(bd->numTiles * 2, 0);
+    surf->tiles = heap_alloc(bd->numTiles * 2, 0);
     surf->cols = (u16)((u32)w / (u32)bd->tileW);
     surf->rows = (u16)((u32)h / (u32)bd->tileH);
     surf->scaleX = 1.0f;
@@ -581,10 +581,10 @@ Backdrop_u1 *ovl1_func_800a3bc8(Backdrop_u1 *src, u16 w, u16 h, s32 flags, s16 o
 }
 
 Backdrop_u2 *backdrop_load_tiled(char *name, u16 tileW, u16 tileH, u8 arg3) {
-    extern void *func_800020c0(s32, s32);
+    extern void *heap_alloc(s32, s32);
     extern void heap_free(void *);
     extern void name_table_entry_walk(char *, void *);
-    extern void func_80007ff0(void *, s32, s32);
+    extern void mem_fill_byte_fast(void *, s32, s32);
     extern u16 hal_MaterialCreateAuto(MatDef *, TexDef *, s32);
 
     u32 matName[2];
@@ -599,8 +599,8 @@ Backdrop_u2 *backdrop_load_tiled(char *name, u16 tileW, u16 tileH, u8 arg3) {
     u32 i;
     u32 y;
 
-    bd = func_800020c0(0x38, 0);
-    func_80007ff0(bd, 0, 0x38);
+    bd = heap_alloc(0x38, 0);
+    mem_fill_byte_fast(bd, 0, 0x38);
     sprintf(path, (char *)s_bd_fmt, name);
     bd->img = asset_load_file(path);
     bd->flags = 0;
@@ -623,22 +623,22 @@ Backdrop_u2 *backdrop_load_tiled(char *name, u16 tileW, u16 tileH, u8 arg3) {
 
     bd->numTiles = ((bd->img->w + bd->tileW) - 1) / (s32)bd->tileW;
     bd->numTiles *= ((bd->img->h + bd->tileH) - 1) / (s32)bd->tileH;
-    bd->aux = func_800020c0(bd->numTiles * 2, 0);
+    bd->aux = heap_alloc(bd->numTiles * 2, 0);
     for (i = 0; i < bd->numTiles; i++) {
         bd->aux[i] = 0xFFFF;
     }
 
-    surf = func_800020c0(0x30, 0);
+    surf = heap_alloc(0x30, 0);
     bd->surf = surf;
-    func_80007ff0(surf, 0, 0x30);
-    bd->surf->tiles = func_800020c0(bd->numTiles * 2, 0);
+    mem_fill_byte_fast(surf, 0, 0x30);
+    bd->surf->tiles = heap_alloc(bd->numTiles * 2, 0);
 
     memcpy(matName, s_p_name, 6);
     memcpy(texName, s_q_name, 7);
     ((char *)matName)[1] = bd->id + 'A';
     ((char *)texName)[1] = bd->id + 'A';
-    func_80007ff0(&mat, 0, 0x24);
-    func_80007ff0(&tex, 0, 0x34);
+    mem_fill_byte_fast(&mat, 0, 0x24);
+    mem_fill_byte_fast(&tex, 0, 0x34);
     name_table_entry_walk(mat.name, matName);
     tex.namePtr = (char *)texName;
     tex.w = bd->tileW;
@@ -646,7 +646,7 @@ Backdrop_u2 *backdrop_load_tiled(char *name, u16 tileW, u16 tileH, u8 arg3) {
     tex.f2C = 1;
     tex.fmt = bd->img->fmt | (arg3 != 0 ? 0x2000 : 0);
     tex.pal = bd->img->data;
-    tex.data = func_800020c0((bd->tileW * bd->tileH * bd->bpp) / 2, 0);
+    tex.data = heap_alloc((bd->tileW * bd->tileH * bd->bpp) / 2, 0);
 
     pixels = bd->img->data + ((bd->img->fmt & 0x8000) ? (palEntries * 4) : (palEntries * 3));
     if ((bd->img->fmt & 0xF) == 4 || (bd->img->fmt & 0xF) == 5 || (bd->img->fmt & 0xF) == 2 || (bd->img->fmt & 0xF) == 3) {
@@ -688,10 +688,10 @@ static const char s_alpha_ext[] = "alpha";
 static const MatDef_u3 s_mat_a4424 = {{0x00010000, 0x3f800000, 0x3f800000, 0, 0}, 'P', '_', {'_', '_', '_', 0}};
 static const TexDef_u3 s_tex_a4424 = {NULL, {0}, (u8 *)s_p_name, 0, 0, 1, 0, {0, 4, 0, 0, 0, 0}};
 
-Backdrop_u3 *ovl1_func_800a4424(s16 w, s16 h) {
-    extern void *func_800020c0(s32, s32);
+Backdrop_u3 *Fade_CreateLayer(s16 w, s16 h) {
+    extern void *heap_alloc(s32, s32);
     extern void heap_free(void *);
-    extern void func_80007ff0(void *, s32, s32);
+    extern void mem_fill_byte_fast(void *, s32, s32);
     extern u16 hal_MaterialCreateAuto(MatDef_u3 *, TexDef_u3 *, s32);
 
     MatDef_u3 mat;
@@ -705,26 +705,26 @@ Backdrop_u3 *ovl1_func_800a4424(s16 w, s16 h) {
     mat = s_mat_a4424;
     tex = s_tex_a4424;
 
-    bd = func_800020c0(0x38, 0);
-    func_80007ff0(bd, 0, 0x38);
+    bd = heap_alloc(0x38, 0);
+    mem_fill_byte_fast(bd, 0, 0x38);
     bd->tileW = 0x40;
     bd->tileH = 0x10;
     bd->bpp = 1;
     bd->numTiles = w / (s32)bd->tileW;
     bd->numTiles *= h / (s32)bd->tileH;
-    bd->aux = func_800020c0(bd->numTiles * 2, 0);
-    surf = func_800020c0(0x30, 0);
+    bd->aux = heap_alloc(bd->numTiles * 2, 0);
+    surf = heap_alloc(0x30, 0);
     bd->surf = surf;
-    func_80007ff0(surf, 0, 0x30);
-    surf->tiles = func_800020c0(bd->numTiles * 2, 0);
+    mem_fill_byte_fast(surf, 0, 0x30);
+    surf->tiles = heap_alloc(bd->numTiles * 2, 0);
 
     bufSz = (s32)(bd->tileW * bd->tileH * bd->bpp) / 2;
     tex.w = bd->tileW;
     tex.h = bd->tileH;
     tex.f2C = 1;
     tex.f2D = 0;
-    tex.data = func_800020c0(bufSz, 0);
-    func_80007ff0(tex.data, 0xFF, bufSz);
+    tex.data = heap_alloc(bufSz, 0);
+    mem_fill_byte_fast(tex.data, 0xFF, bufSz);
 
     tex.namePtr[1] = ovl1_D_800bdb90 + 'A';
     mat.nameChar = ovl1_D_800bdb90 + 'A';
@@ -760,7 +760,7 @@ static __inline__ void Backdrop_DecodeTiles_inline(Backdrop_u4 *bd, LoadState_u4
             u16 *slot = (u16 *)((u32)(st->tileIdx * 2) + (u32)bd->aux);
             *slot = (*slot == 0xFFFF)
                 ? hal_MaterialCreateAuto(st->mat, &st->texData, 0)
-                : func_8001cc38(*slot, st->mat, &st->texData, 0);
+                : hal_MaterialReload(*slot, st->mat, &st->texData, 0);
         }
         bd->surf->tiles[st->tileIdx] = bd->aux[st->tileIdx];
         st->tileIdx++;
@@ -769,19 +769,19 @@ static __inline__ void Backdrop_DecodeTiles_inline(Backdrop_u4 *bd, LoadState_u4
 
 static __inline__ void Backdrop_CloseImages(Backdrop_u4 *bd, LoadState_u4 *st) {
     extern void heap_free(void *);
-    extern void ovl1_func_800a5d98(void *);
+    extern void jpeg_destroy_context(void *);
 
     if (bd->flags & 6) {
         heap_free(st->alphaData);
-        ovl1_func_800a5d98(st->alphaDec);
+        jpeg_destroy_context(st->alphaDec);
     }
     heap_free(st->texData);
-    ovl1_func_800a5d98(st->dec);
+    jpeg_destroy_context(st->dec);
 }
 
 void Backdrop_DecodeTiles(s32 *threadId) {
     extern void heap_free(void *);
-    extern void func_800076a8(s32, s32, ReplyMsg *, s32);
+    extern void drive_completion_release(s32, s32, ReplyMsg *, s32);
 
     ReplyMsg msg;
     LoadState_u4 st;
@@ -789,15 +789,15 @@ void Backdrop_DecodeTiles(s32 *threadId) {
     u32 i;
 
     for (;;) {
-        req = func_80007654(*threadId);
+        req = drive_sync_wait_result(*threadId);
         Backdrop_OpenImages(req->bd, &st, req->name, *threadId);
         for (i = 0; i < req->bd->numTiles; i++) {
             Backdrop_DecodeTiles_inline(req->bd, &st, 1);
-            func_800079dc(*threadId);
+            engine_task_yield(*threadId);
         }
         Backdrop_CloseImages(req->bd, &st);
         msg.val = req->replyVal;
-        func_800076a8(*threadId, req->replyQueue, &msg, 0);
+        drive_completion_release(*threadId, req->replyQueue, &msg, 0);
         heap_free(req);
     }
 }
@@ -850,13 +850,13 @@ void backdrop_gradient_tex_init(f32 scale) {
     ovl1_D_800bfa52 = hal_MaterialCreateAuto(&matTD, &texTD, 1);
 }
 
-Backdrop_u6 *ovl1_func_800a4c2c(s32 arg0, s32 arg1, s16 arg2, s16 arg3, s32 arg4, s32 arg5) {
+Backdrop_u6 *backdrop_jpeg_create(s32 arg0, s32 arg1, s16 arg2, s16 arg3, s32 arg4, s32 arg5) {
     LoadCtx ctx;
     Backdrop_u6 *bd;
     Sprite *s;
     u32 i;
 
-    bd = ovl1_func_800a5428(arg1, arg2, arg3, arg4);
+    bd = backdrop_page_alloc(arg1, arg2, arg3, arg4);
     Backdrop_OpenImages(bd, &ctx, arg0, arg5);
     backdrop_jpeg_decode_tiles(bd, &ctx, (u16)bd->count);
     s = bd->sprite;
@@ -871,23 +871,23 @@ Backdrop_u6 *ovl1_func_800a4c2c(s32 arg0, s32 arg1, s16 arg2, s16 arg3, s32 arg4
     for (i = 0; i < bd->count; i++) {
         s->mats[i] = bd->mats[i];
     }
-    ovl1_func_800a4f8c(bd, &ctx);
+    backdrop_jpeg_close(bd, &ctx);
     return bd;
 }
 
-void ovl1_func_800a4da0(void *arg0, s32 arg1, s32 arg2) {
+void Backdrop_Reload(void *arg0, s32 arg1, s32 arg2) {
     u8 sp10[120];
 
     Backdrop_OpenImages(arg0, sp10, arg1, arg2);
     backdrop_jpeg_decode_tiles(arg0, sp10, *(u16 *)((s8 *)arg0 + 0xA));
-    ovl1_func_800a4f8c(arg0, sp10);
+    backdrop_jpeg_close(arg0, sp10);
 }
 
-void ovl1_func_800a4df0(void) {
+void Backdrop_Release(void) {
     ovl1_D_800bdb90 -= 1;
 }
 
-void ovl1_func_800a4e04(void *arg0, s16 arg1, s16 arg2) {
+void Backdrop_SetPosition(void *arg0, s16 arg1, s16 arg2) {
     (*(f32 *)((s8 *)((*(s32 **)((s8 *)(arg0) + (0xC)))) + (0x18))) = (f32) arg1;
     (*(f32 *)((s8 *)((*(s32 **)((s8 *)(arg0) + (0xC)))) + (0x1C))) = (f32) arg2;
 }
@@ -911,78 +911,78 @@ void backdrop_jpeg_decode_tiles(Backdrop_u11 *bd, BdLoadState *st, u16 count) {
             u16 *slot = (u16 *)((u32)(st->tileIdx * 2) + (u32)bd->ids);
             *slot = (*slot == 0xFFFF)
                 ? hal_MaterialCreateAuto(st->info14, &st->mip38, 0)
-                : func_8001cc38(*slot, st->info14, &st->mip38, 0);
+                : hal_MaterialReload(*slot, st->info14, &st->mip38, 0);
         }
         bd->map->tiles[st->tileIdx] = bd->ids[st->tileIdx];
         st->tileIdx++;
     }
 }
 
-void ovl1_func_800a4f8c(void *arg0, void *arg1) {
+void backdrop_jpeg_close(void *arg0, void *arg1) {
     extern s32 heap_free();
-    extern s32 ovl1_func_800a5d98();
+    extern s32 jpeg_destroy_context();
 
     if ((*(s32 *)((s8 *)(arg0) + (0x1C))) & 6) {
         heap_free((*(s32 *)((s8 *)(arg1) + (0x3C))));
-        ovl1_func_800a5d98((*(s32 *)((s8 *)(arg1) + (0x70))));
+        jpeg_destroy_context((*(s32 *)((s8 *)(arg1) + (0x70))));
     }
     heap_free((*(s32 *)((s8 *)(arg1) + (0x38))));
-    ovl1_func_800a5d98((*(s32 *)((s8 *)(arg1) + (0x6C))));
+    jpeg_destroy_context((*(s32 *)((s8 *)(arg1) + (0x6C))));
 }
 
-void ovl1_func_800a4fe8(u8 arg0) {
+void jpeg_stream_start(u8 arg0) {
     s32 temp_v0;
 
     ovl1_D_800bdb94 = 1;
-    temp_v0 = func_80007358(8, 0x800, arg0, &Backdrop_DecodeTiles);
+    temp_v0 = engine_task_alloc(8, 0x800, arg0, &Backdrop_DecodeTiles);
     ovl1_D_800bdb98 = temp_v0;
-    func_800074cc(temp_v0);
+    engine_task_start(temp_v0);
 }
 
-void ovl1_func_800a5030(void) {
-    func_800077ec(ovl1_D_800bdb98);
+void jpeg_stream_stop(void) {
+    engine_task_destroy(ovl1_D_800bdb98);
     do {
 
-    } while (func_800075f4(D_801294f0) != 0);
+    } while (queue_sync_acquire_gate(D_801294f0) != 0);
     ovl1_D_800bdb98 = -1;
 }
 
-u8 ovl1_func_800a5078(s32 arg0, char *arg1) {
-    extern void *func_800020c0(s32, s32);
-    extern s32 func_800076a8(s32, s32, Obj5078 *, s32);
+u8 jpeg_stream_request(s32 arg0, char *arg1) {
+    extern void *heap_alloc(s32, s32);
+    extern s32 drive_completion_release(s32, s32, Obj5078 *, s32);
     extern s32 name_table_entry_walk(char *, char *);
-    extern s32 func_80007ff0(void *, s32, s32);
+    extern s32 mem_fill_byte_fast(void *, s32, s32);
 
-    Obj5078 *obj = (Obj5078 *)func_800020c0(0x60, 0);
+    Obj5078 *obj = (Obj5078 *)heap_alloc(0x60, 0);
 
-    func_80007ff0(obj, 0, 0x60);
+    mem_fill_byte_fast(obj, 0, 0x60);
     obj->f14 = arg0;
     obj->f58 = D_801294f0;
     obj->id = ovl1_D_800bdb94;
     name_table_entry_walk(obj->name, arg1);
-    func_800076a8(D_801294f0, ovl1_D_800bdb98, obj, 0);
+    drive_completion_release(D_801294f0, ovl1_D_800bdb98, obj, 0);
     ovl1_D_800bdb94++;
     return (u8)obj->id;
 }
 
-s32 ovl1_func_800a512c(u8 *arg0) {
+s32 jpeg_stream_is_done(u8 *arg0) {
     void *temp_v0;
 
-    temp_v0 = func_800075f4(D_801294f0);
+    temp_v0 = queue_sync_acquire_gate(D_801294f0);
     if (temp_v0 != NULL) {
         *arg0 = (*(u8 *)((s8 *)(temp_v0) + (0x17)));
     }
     return temp_v0 != NULL;
 }
 
-void ovl1_func_800a5174(void) {
+void Fade_Init(void) {
     extern Backdrop_u3 *ovl1_D_800bdba4;
 
-    ovl1_D_800bdba4 = ovl1_func_800a4424(0x40, 0x10);
+    ovl1_D_800bdba4 = Fade_CreateLayer(0x40, 0x10);
 }
 
 void Fade_Begin(s32 arg0, HalView *arg1, f32 arg2) {
-    extern void func_80058cc0(s32, FontLayer *, s32);
+    extern void ui_layer_list_insert_sorted(s32, FontLayer *, s32);
     extern void LayerPool_SetVisible(s32, FontLayer *, s32);
     extern FadeObj *ovl1_D_800bdb9c;
     extern FadeObj *ovl1_D_800bdba4;
@@ -998,15 +998,15 @@ void Fade_Begin(s32 arg0, HalView *arg1, f32 arg2) {
         l->y = -((f32)arg1->height / 2.0f);
         l->fog = -100.0f;
         l->flags |= 0x02400003;
-        func_80058cc0(arg0, l, 0);
+        ui_layer_list_insert_sorted(arg0, l, 0);
         LayerPool_SetVisible(arg0, l, 1);
     }
     if (!(D_8002e514 & 0x80)) {
-        func_800166d8(8);
+        attract_state_word_set_b(8);
     }
 }
 
-s32 ovl1_func_800a52bc(s32 arg0, s32 arg1, f32 arg2) {
+s32 Fade_Update(s32 arg0, s32 arg1, f32 arg2) {
     extern FadeObj_u19 *ovl1_D_800bdb9c;
 
     if (ovl1_D_800bdb9c != NULL) {
@@ -1024,7 +1024,7 @@ s32 ovl1_func_800a52bc(s32 arg0, s32 arg1, f32 arg2) {
     return 0;
 }
 
-f32 ovl1_func_800a5378(void) {
+f32 Fade_GetProgress(void) {
     extern s32 ovl1_D_800bdb9c;
 
     f32 var_f4;
@@ -1042,31 +1042,31 @@ s32 Fade_IsActive(void) {
     return ovl1_D_800bdb9c != 0;
 }
 
-void ovl1_func_800a53c8(s32 arg0) {
+void Fade_End(s32 arg0) {
     extern s32 ovl1_D_800bdb9c;
 
     if (ovl1_D_800bdb9c != 0) {
-        func_80058de4(arg0, (*(s32 *)((s8 *)(ovl1_D_800bdb9c) + 0xC)));
+        ui_layer_list_remove(arg0, (*(s32 *)((s8 *)(ovl1_D_800bdb9c) + 0xC)));
         ovl1_D_800bdb9c = 0;
         ovl1_D_800bdb90 -= 1;
         if (!(D_8002e514 & 0x80)) {
-            func_800166c8(8);
+            attract_state_word_set_a(8);
         }
     }
 }
 
-ObjA5 *ovl1_func_800a5428(s32 arg0, s16 arg1, s16 arg2, s32 arg3) {
-    extern void *func_800020c0(s32, s32);
-    extern s32 func_80007ff0(void *, s32, s32);
+ObjA5 *backdrop_page_alloc(s32 arg0, s16 arg1, s16 arg2, s32 arg3) {
+    extern void *heap_alloc(s32, s32);
+    extern s32 mem_fill_byte_fast(void *, s32, s32);
 
     ObjA5 *obj;
     SubA5 *sub;
 
-    obj = func_800020c0(0x38, 0);
-    func_80007ff0(obj, 0, 0x38);
-    sub = func_800020c0(0x10, 0);
+    obj = heap_alloc(0x38, 0);
+    mem_fill_byte_fast(obj, 0, 0x38);
+    sub = heap_alloc(0x10, 0);
     obj->f10 = sub;
-    func_80007ff0(sub, 0, 0x10);
+    mem_fill_byte_fast(sub, 0, 0x10);
     obj->f10->f00 = arg0;
     obj->f1C = arg3;
     obj->f00 = arg1;
@@ -1075,7 +1075,7 @@ ObjA5 *ovl1_func_800a5428(s32 arg0, s16 arg1, s16 arg2, s32 arg3) {
     return obj;
 }
 
-void ovl1_func_800a54e0(SpriteWrap *dst, SpriteWrap *src, u16 offset) {
+void Backdrop_CopyTileIds(SpriteWrap *dst, SpriteWrap *src, u16 offset) {
     u32 i;
 
     for (i = 0; i < dst->count; i++) {
@@ -1091,14 +1091,14 @@ char *Backdrop_MakeAlphaName(const char *arg0) {
     u32 i;
 
     name_table_entry_walk(ovl1_D_800bfa10, arg0);
-    len = func_8002bca0(ovl1_D_800bfa10);
-    for (i = 0; i < func_8002bca0(ext) + 1; i++) {
+    len = strlen(ovl1_D_800bfa10);
+    for (i = 0; i < strlen(ext) + 1; i++) {
         ovl1_D_800bfa10[len + i] = ext[i];
     }
     return ovl1_D_800bfa10;
 }
 
-void ovl1_func_800a55e0(s32 arg0, Unk800a55e0 *arg1, f32 arg2, u8 arg3) {
+void backdrop_shadow_create(s32 arg0, Unk800a55e0 *arg1, f32 arg2, u8 arg3) {
     Unk800a55e0Sub *sub = arg1->f10;
     s32 f0c = arg1->f0C;
 
@@ -1106,25 +1106,25 @@ void ovl1_func_800a55e0(s32 arg0, Unk800a55e0 *arg1, f32 arg2, u8 arg3) {
 }
 
 void backdrop_shadow_update(s32 arg0, s32 arg1, s32 arg2, f32 arg3) {
-    ovl1_func_800a576c(arg0, arg1, (Shadow *)(arg2 + 0x20), arg3);
+    ui_layer_shadow_update(arg0, arg1, (Shadow *)(arg2 + 0x20), arg3);
 }
 
 void ui_layer_shadow_create(s32 arg0, void *arg1, s32 arg2, u16 arg3, s32 arg4, f32 arg5, u8 arg6) {
-    extern s32 func_800020c0();
-    extern s32 func_80007ff0();
-    extern s32 func_80058cc0();
+    extern s32 heap_alloc();
+    extern s32 mem_fill_byte_fast();
+    extern s32 ui_layer_list_insert_sorted();
     extern s32 ovl1_D_800bfa50;
 
     s32 temp_s3;
     void *temp_v0;
     void *temp_v0_2;
 
-    temp_v0 = func_800020c0(0x30, 0);
+    temp_v0 = heap_alloc(0x30, 0);
     (*(s32 **)(arg1)) = temp_v0;
-    temp_v0_2 = func_800020c0(0x30, 0);
+    temp_v0_2 = heap_alloc(0x30, 0);
     (*(s32 **)((s8 *)(arg1) + (4))) = temp_v0_2;
-    func_80007ff0(temp_v0, 0, 0x30);
-    func_80007ff0(temp_v0_2, 0, 0x30);
+    mem_fill_byte_fast(temp_v0, 0, 0x30);
+    mem_fill_byte_fast(temp_v0_2, 0, 0x30);
     (*(s32 *)((s8 *)(arg1) + (8))) = arg2;
     (*(s16 *)((s8 *)(arg1) + (0x10))) = arg3;
     temp_s3 = arg6;
@@ -1138,11 +1138,11 @@ void ui_layer_shadow_create(s32 arg0, void *arg1, s32 arg2, u16 arg3, s32 arg4, 
     (*(s16 *)((s8 *)(temp_v0) + (8))) = 1;
     (*(s32 *)((s8 *)(temp_v0_2) + (0x14))) = 0x23;
     (*(s32 *)((s8 *)(temp_v0) + (0x14))) = 0x23;
-    func_80058cc0(arg0, temp_v0, temp_s3);
-    func_80058cc0(arg0, temp_v0_2, temp_s3);
+    ui_layer_list_insert_sorted(arg0, temp_v0, temp_s3);
+    ui_layer_list_insert_sorted(arg0, temp_v0_2, temp_s3);
 }
 
-void ovl1_func_800a576c(void *arg0, void *pool, Shadow *sh, f32 offset) {
+void ui_layer_shadow_update(void *arg0, void *pool, Shadow *sh, f32 offset) {
     extern void LayerPool_SetVisible(void *, Layer *, u8);
 
     Layer *l0 = sh->l0;
@@ -1167,7 +1167,7 @@ void ovl1_func_800a576c(void *arg0, void *pool, Shadow *sh, f32 offset) {
 
     l1->alpha = src->alpha;
     l0->alpha = l1->alpha;
-    vis = (l0->alpha != 0) ? func_8005907c(arg0, src) : 0;
+    vis = (l0->alpha != 0) ? ui_layer_list_is_visible(arg0, src) : 0;
     LayerPool_SetVisible(pool, l0, vis);
     LayerPool_SetVisible(pool, l1, vis);
 }

@@ -9,7 +9,7 @@ extern s32 osCreateMesgQueue();
 extern s32 osSendMesg();
 extern s32 osRecvMesg();
 
-void func_8002b1f0(void) {
+void __osSiCreateAccessQueue(void) {
     D_80030120 = 1;
     osCreateMesgQueue(&D_80120408, &D_80120400, 1);
     osSendMesg(&D_80120408, 0, 0);

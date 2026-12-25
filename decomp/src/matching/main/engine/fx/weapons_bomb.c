@@ -283,28 +283,28 @@ extern u8 D_80121709;
 extern u16 D_8012a308[];
 
 extern void func_80013f98(Vec3f *, Vec3f *, Vec3f *);
-extern void func_8001721c(Quat *, Vec3f *, Vec3f *);
+extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
 extern f32 math_acos_via_asin_complement(f32);
 extern void drive_trig_pair_step(Quat *, Vec3f *, f32);
 extern f32 hal_VecNormalize(Vec3f *);
 extern void basis_orthonormalize(Vec3f *);
 extern void *gsys_malloc(u32 size, s32 flags);
 extern f32 __cosf(f32 x);
-extern u16 func_800359c8(GameObj *obj);
-extern void func_80035ba0(u16 node, GameObj *obj);
+extern u16 actor_list_alloc_node(GameObj *obj);
+extern void actor_list_remove(u16 node, GameObj *obj);
 extern u16 actor_create(void *handler, void *data, s32 flags, u8 priority);
-extern s32 func_80043a9c(GameObj *obj, s16 msg, void *data);
+extern s32 DLight_Handler(GameObj *obj, s16 msg, void *data);
 extern void Model_Draw(void *view, SingleInst *inst, ObjFrame *frame, f32 scale);
-extern void func_80050af8(ModelDef *def, SingleInst *inst);
+extern void hob_inst_create_simple(ModelDef *def, SingleInst *inst);
 extern void pose_to_mtx34_vec_scale(f32 *mat, ObjFrame *frame, Vec3 *scale);
-extern void func_800564c0(Vec3 *pos, s32 type);
-extern void func_80058b64(Vec3 *pos);
+extern void Shockwave_SpawnType(Vec3 *pos, s32 type);
+extern void explosion_spawn(Vec3 *pos);
 extern u8 weapon_impact_fx_spawn(Vec3 *pos, Vec3 *fwd, u16 ownerId, s32 a3);
 extern void sndAddEmitterEx(void *em, Vec3 *pos, Vec3 *vel, f32 a3, f32 a4, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9);
-extern void func_800868bc(void *em);
+extern void _sndRemoveEmitter(void *em);
 extern void sndUpdateEmitter(void *em, Vec3 *pos, Vec3 *vel, s32 a3);
-extern void *func_800020c0(s32, s32);
-extern void func_80007ff0(void *, s32, s32);
+extern void *heap_alloc(s32, s32);
+extern void mem_fill_byte_fast(void *, s32, s32);
 extern u8 frustum_sphere_test(void *, void *, Vec3f *, f32, void *);
 extern s32 World_GetSurfaceType(f32, f32, void *);
 extern void ground_shockwave_spawn(Vec3f *, f32);
@@ -313,7 +313,7 @@ extern void water_splash_spawn(Vec3f *, f32, f32, f32, f32, f32);
 void Laser_Home(LaserObj *arg0, f32 arg1) {
     extern f32 vec3_length(Vec3f *);
     extern f32 three_component_dot_product(Vec3f *, Vec3f *);
-    extern u16 func_80036ff8(u16, s32);
+    extern u16 actor_list_iter_begin(u16, s32);
     extern TargetObj *Obj_Get(u16);
     extern void coll_model_world_center_get(s32, Mtx3x4 *);
 
@@ -323,7 +323,7 @@ void Laser_Home(LaserObj *arg0, f32 arg1) {
     Quat rot;
 
     if (arg0->homing == 1) {
-        u16 handle = func_80036ff8(arg0->targetId, 0);
+        u16 handle = actor_list_iter_begin(arg0->targetId, 0);
 
         if (handle != 0xFFFF) {
             TargetObj *tgt = Obj_Get(handle);
@@ -348,9 +348,9 @@ void Laser_Home(LaserObj *arg0, f32 arg1) {
                     angle = -maxAngle;
                 }
                 drive_trig_pair_step(&rot, &axis, angle);
-                func_8001721c(&rot, &arg0->dir, &toTarget);
+                quat_rotate_vector(&rot, &arg0->dir, &toTarget);
                 arg0->dir = toTarget;
-                func_8001721c(&rot, &arg0->up, &toTarget);
+                quat_rotate_vector(&rot, &arg0->up, &toTarget);
                 arg0->up = toTarget;
                 basis_orthonormalize(&arg0->pos);
                 if (three_component_dot_product(&arg0->initDir, &arg0->dir) <= arg0->maxDot) {
@@ -369,7 +369,7 @@ void Laser_Home(LaserObj *arg0, f32 arg1) {
 #define NULL ((void *)0)
 static __inline__ u16 Laser_FindTargetAhead(ObjBody *src, f32 lead, u16 ignoreId, u16 list, WorldHit *out) {
     extern u16 List_Next(void *iter);
-    extern u16 func_80036ff8(u16 list, void *iter);
+    extern u16 actor_list_iter_begin(u16 list, void *iter);
     extern GameObj *Obj_Get(u16 id);
     extern s32 coll_ray_vs_model(void *inst, ObjFrame *frame, Vec3 *delta, WorldHit *hit);
 
@@ -383,7 +383,7 @@ static __inline__ u16 Laser_FindTargetAhead(ObjBody *src, f32 lead, u16 ignoreId
     delta.y = src->vel.y * lead;
     delta.z = src->vel.z * lead;
 
-    cur = func_80036ff8(list, iter);
+    cur = actor_list_iter_begin(list, iter);
     while (cur != 0xFFFF) {
         if (ignoreId == 0xFFFF || ignoreId != cur) {
             GameObj *t = Obj_Get(cur);
@@ -419,13 +419,13 @@ s32 Laser_Create(GameObj *obj, u16 msg, void *data) {
     extern u16 D_8012a138;
     extern f32 vec3_length(Vec3 *v);
     extern f32 three_component_dot_product(Vec3 *a, Vec3 *b);
-    extern u16 func_80035a54(u16 list, GameObj *obj);
+    extern u16 actor_list_add(u16 list, GameObj *obj);
     extern void actor_send_msg(u16 id, s32 msg, void *data);
-    extern void func_80036144(u16 id);
-    extern u16 func_80036ff8(u16 list, void *iter);
+    extern void actor_destroy(u16 id);
+    extern u16 actor_list_iter_begin(u16 list, void *iter);
     extern GameObj *Obj_Get(u16 id);
     extern f32 World_GetHeight(f32 x, f32 z, void *cache, void *outNorm);
-    extern u16 func_800613c4(s32 player);
+    extern u16 Player_GetObjId(s32 player);
     extern void sndAddEmitter(void *em, Vec3 *pos, Vec3 *vel, f32 a3, f32 a4, s32 a5, s32 a6, s32 a7, s32 a8);
 
     LaserVars *v = (LaserVars *)obj->data;
@@ -436,7 +436,7 @@ s32 Laser_Create(GameObj *obj, u16 msg, void *data) {
     switch (msg) {
     case 1: {
         ProjectileParams *p = (ProjectileParams *)data;
-        u16 player = func_800613c4(0);
+        u16 player = Player_GetObjId(0);
         f32 ahead;
 
         switch (D_8012a30a) {
@@ -459,7 +459,7 @@ s32 Laser_Create(GameObj *obj, u16 msg, void *data) {
             break;
         }
 
-        func_80050af8(D_8012a1b0[p->type], &v->inst);
+        hob_inst_create_simple(D_8012a1b0[p->type], &v->inst);
         if (p->ownerId == player) {
             v->inst.lodDist = D_80092e14;
         } else {
@@ -500,10 +500,10 @@ s32 Laser_Create(GameObj *obj, u16 msg, void *data) {
         case 2:
         case 3:
         case 6:
-            func_80035a54(D_8012a138, obj);
+            actor_list_add(D_8012a138, obj);
             break;
         default:
-            func_80035a54(D_8012a136, obj);
+            actor_list_add(D_8012a136, obj);
             break;
         }
 
@@ -517,7 +517,7 @@ s32 Laser_Create(GameObj *obj, u16 msg, void *data) {
                 query.b = -1;
                 actor_send_msg(v->ownerId, 11, &query);
                 if (query.b == 13) {
-                    func_800564c0(&v->body.frame.pos, 0xB0);
+                    Shockwave_SpawnType(&v->body.frame.pos, 0xB0);
                 }
                 v->lightId = 0xFFFF;
             } else {
@@ -530,7 +530,7 @@ s32 Laser_Create(GameObj *obj, u16 msg, void *data) {
                 lp.colour2 = (u8)(D_80092dc0[v->type] + 0x10);
                 lp.rate = 60.0f;
                 lp.flags = 0x100;
-                v->lightId = actor_create(func_80043a9c, &lp, 2, (u8)(obj->priority + 10));
+                v->lightId = actor_create(DLight_Handler, &lp, 2, (u8)(obj->priority + 10));
             }
         } else {
             v->lightId = 0xFFFF;
@@ -543,16 +543,16 @@ s32 Laser_Create(GameObj *obj, u16 msg, void *data) {
         case 1:
         case 4:
         case 5:
-            if (v->targetList != 0xFFFF && func_80036ff8(v->targetList, NULL) != 0xFFFF) {
-                func_80035ba0(v->targetNode, Obj_Get(v->targetNode));
+            if (v->targetList != 0xFFFF && actor_list_iter_begin(v->targetList, NULL) != 0xFFFF) {
+                actor_list_remove(v->targetNode, Obj_Get(v->targetNode));
             }
             break;
         }
         if (v->lightId != 0xFFFF) {
-            func_80036144(v->lightId);
+            actor_destroy(v->lightId);
         }
         if (v->soundSlot != 0xFF) {
-            func_800868bc(&D_8012a1f0[v->soundSlot]);
+            _sndRemoveEmitter(&D_8012a1f0[v->soundSlot]);
             D_8012a304[D_8012a300++] = v->soundSlot;
         }
         break;
@@ -570,7 +570,7 @@ s32 Laser_Create(GameObj *obj, u16 msg, void *data) {
             if (!(v->type & 0x40)) {
                 v->type &= 0x1F;
                 if (v->lightId != 0xFFFF) {
-                    func_80036144(v->lightId);
+                    actor_destroy(v->lightId);
                     v->lightId = 0xFFFF;
                 }
                 v->size.z -= 0.2f;
@@ -578,7 +578,7 @@ s32 Laser_Create(GameObj *obj, u16 msg, void *data) {
                     v->damage--;
                 }
                 if (v->size.z <= 0.0f) {
-                    func_80036144(obj->id);
+                    actor_destroy(obj->id);
                     return 1;
                 }
             } else {
@@ -632,7 +632,7 @@ s32 Laser_Create(GameObj *obj, u16 msg, void *data) {
             }
 
             if (hitId != 0xFFFF) {
-                if (v->ownerId == func_800613c4(0)) {
+                if (v->ownerId == Player_GetObjId(0)) {
                     D_80121748.hitCount++;
                 }
                 m.sourceId = obj->id;
@@ -642,7 +642,7 @@ s32 Laser_Create(GameObj *obj, u16 msg, void *data) {
                 m.pos = &hit.pos;
                 actor_send_msg(hitId, 5, &m);
                 if (m.sourceId == 0xFFFF) {
-                    func_80058b64(&hit.pos);
+                    explosion_spawn(&hit.pos);
                     goto sound;
                 }
             }
@@ -668,7 +668,7 @@ s32 Laser_Create(GameObj *obj, u16 msg, void *data) {
             } else {
                 sndAddEmitter(NULL, &v->body.frame.pos, &tmp, 18.0f, 0.5f, 0, 0x73, 0x78, 0x1E);
             }
-            func_80036144(obj->id);
+            actor_destroy(obj->id);
             return 1;
         }
 
@@ -701,7 +701,7 @@ s32 Laser_Create(GameObj *obj, u16 msg, void *data) {
 
         if (v->soundSlot != 0xFF) {
             if (dist2 > 2.25f) {
-                func_800868bc(&D_8012a1f0[v->soundSlot]);
+                _sndRemoveEmitter(&D_8012a1f0[v->soundSlot]);
                 D_8012a304[D_8012a300++] = v->soundSlot;
                 v->soundSlot = 0xFF;
             } else {
@@ -751,12 +751,12 @@ s32 Laser_Create(GameObj *obj, u16 msg, void *data) {
                 break;
             }
             if (v->targetList == 0xFFFF) {
-                v->targetList = func_800359c8(obj);
+                v->targetList = actor_list_alloc_node(obj);
             }
             if (v->targetList == 0xFFFF) {
                 break;
             }
-            v->targetNode = func_80035a54(v->targetList, Obj_Get(mm->targetId));
+            v->targetNode = actor_list_add(v->targetList, Obj_Get(mm->targetId));
             if (v->targetNode == 0xFFFF) {
                 break;
             }
@@ -787,7 +787,7 @@ s32 Laser_Create(GameObj *obj, u16 msg, void *data) {
 void Bomb_DamageArea(Bomb_800551ac *arg0, u16 arg1) {
     extern s32 actor_send_msg(u16, u32, void *);
     extern u16 List_Next(Iter_800551ac *);
-    extern u16 func_80036ff8(u16, Iter_800551ac *);
+    extern u16 actor_list_iter_begin(u16, Iter_800551ac *);
     extern Obj_800551ac *Obj_Get(u16);
     extern void coll_model_world_center_get(void *, Vec3_800551ac *);
     extern u16 D_8012a14c;
@@ -800,7 +800,7 @@ void Bomb_DamageArea(Bomb_800551ac *arg0, u16 arg1) {
     msg.f2 = 0xFFFF;
     msg.f4 = 9;
     msg.f8 = 0;
-    id = func_80036ff8(D_8012a14c, &it);
+    id = actor_list_iter_begin(D_8012a14c, &it);
     while (id != 0xFFFF) {
         if (id != arg1) {
             void *inst = Obj_Get(id)->inst;
@@ -823,15 +823,15 @@ void Bomb_DamageArea(Bomb_800551ac *arg0, u16 arg1) {
 }
 
 s32 bomb_actor_handler(GameObj_u3 *arg0, u16 arg1, void *arg2) {
-    extern void func_80035a54(u16, GameObj_u3 *);
+    extern void actor_list_add(u16, GameObj_u3 *);
     extern void actor_send_msg(u16, s32, void *);
-    extern void func_80036144(u16);
+    extern void actor_destroy(u16);
     extern u16 List_Next(void *);
-    extern u16 func_80036ff8();
+    extern u16 actor_list_iter_begin();
     extern TargetObj_u3 *Obj_Get(u16);
     extern f32 World_GetHeight(f32, f32, void *, s32);
     extern s32 coll_ray_vs_model(void *, BombRay *, Vec3f *, HitResult *);
-    extern u16 func_800613c4(s32);
+    extern u16 Player_GetObjId(s32);
     extern void sndAddEmitter(s32, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
     extern s32 D_80121748[];
     extern s32 D_80128c28;
@@ -850,7 +850,7 @@ s32 bomb_actor_handler(GameObj_u3 *arg0, u16 arg1, void *arg2) {
     switch (arg1) {
         case 1: {
             BombCreateParams *p = (BombCreateParams *)arg2;
-            bv = func_800020c0(sizeof(BombVars), 0);
+            bv = heap_alloc(sizeof(BombVars), 0);
             arg0->vars = bv;
             bv->spr.flags = 0x300;
             bv->spr.r = 0xFF;
@@ -887,13 +887,13 @@ s32 bomb_actor_handler(GameObj_u3 *arg0, u16 arg1, void *arg2) {
             bv->weaponType = p->weaponType;
             bv->blastRadius = 2.5f;
             bv->hit = 0;
-            func_80035a54(D_8012a138[0], arg0);
+            actor_list_add(D_8012a138[0], arg0);
             return 1;
         }
 
         case 2:
             if (bv->hit != 0) {
-                func_80007ff0(&tmpVec, 0, sizeof(Vec3f));
+                mem_fill_byte_fast(&tmpVec, 0, sizeof(Vec3f));
                 ground_shockwave_spawn(&bv->pos, 1.0f);
                 if (bv->weaponType == 8) {
                     sndAddEmitter(0, &bv->pos, &tmpVec, 24.0f, 0.4f, 0, 0x20, 0x78, 0x50);
@@ -950,7 +950,7 @@ s32 bomb_actor_handler(GameObj_u3 *arg0, u16 arg1, void *arg2) {
             msg.iter.delta.x = ray.vel.x * dt2;
             msg.iter.delta.y = ray.vel.y * dt2;
             msg.iter.delta.z = ray.vel.z * dt2;
-            curId = func_80036ff8(grp, &msg.iter); }
+            curId = actor_list_iter_begin(grp, &msg.iter); }
             pHit = &hit;
             if (curId != 0xFFFF) {
                 do {
@@ -969,7 +969,7 @@ s32 bomb_actor_handler(GameObj_u3 *arg0, u16 arg1, void *arg2) {
 
             curId = bestId;
             if (curId != 0xFFFF) {
-                if (D_80121709 == 0 && bv->owner == func_800613c4(0)) {
+                if (D_80121709 == 0 && bv->owner == Player_GetObjId(0)) {
                     D_80121748[2]++;
                 }
                 msg.dmg.srcId = arg0->id;
@@ -993,7 +993,7 @@ s32 bomb_actor_handler(GameObj_u3 *arg0, u16 arg1, void *arg2) {
                     Bomb_DamageArea(bv, curId);
                 }
                 bv->hit = 1;
-                func_80036144(arg0->id);
+                actor_destroy(arg0->id);
                 return 1;
             }
             return 1;

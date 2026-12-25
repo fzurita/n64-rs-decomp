@@ -521,17 +521,17 @@ extern s32 ovl0_D_800fe5d0;
 extern s32 ovl0_D_800fe60c;
 extern PlayerViewWrap D_801298e8[];
 
-extern void ovl0_func_800e2a60(void *, Mat3x4 *, f32, f32);
-extern u8 ovl0_func_800e3340(void *, Mat3x4 *, s32, f32 *);
+extern void ai_turn_toward_lead_target(void *, Mat3x4 *, f32, f32);
+extern u8 ai_check_line_of_fire(void *, Mat3x4 *, s32, f32 *);
 extern void ai_set_weapon_sub_delay(void *, f32, s32);
 extern void ai_apply_aim_spread(void *, Mat3x4 *, s32);
-extern u16 ovl0_func_800e4ab8(void *, s32, Mat3x4 *, void *, s32, f32, f32);
+extern u16 ai_fire_projectile(void *, s32, Mat3x4 *, void *, s32, f32, f32);
 extern void func_80013e38(Mat3x4 *, Vec3f *, Vec3f *);
 extern void func_80013f98(Vec3f *, Vec3f *, Vec3f *);
 extern void hal_MtxInverse(Mat3x4 *, Mat3x4 *);
-extern void func_8001721c(Quat *, Vec3f *, Vec3f *);
+extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
 extern f32 math_acos_via_asin_complement(f32);
-extern void func_80017f78(Mat3x4 *, f32);
+extern void rot_matrix_angle_neg_call(Mat3x4 *, f32);
 extern void sincos_rotate_buffer_apply(Mat3x4 *, f32);
 extern void rot_matrix_angle_fill_b(Mat3x4 *, f32);
 extern void quat_from_unit_axis_angle(Quat *, Vec3f *, f32);
@@ -540,20 +540,20 @@ extern f32 hal_VecNormalize(Vec3f *);
 extern void hal_VecNormalizeTo(Vec3f *, Vec3f *);
 extern f32 three_component_dot_product(Vec3f *, Vec3f *);
 extern void sndAddEmitterEx(s32 *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32, s32);
-extern void func_800868bc(s32 *);
-extern u8 ovl0_func_800e217c(s32);
-extern u8 ovl0_func_800e2468(s32);
-extern Vec3f *ovl0_func_800e4474(s32, Mat3x4 *);
+extern void _sndRemoveEmitter(s32 *);
+extern u8 ai_has_valid_target(s32);
+extern u8 ai_is_target_in_cone(s32);
+extern Vec3f *ai_get_target_pose(s32, Mat3x4 *);
 extern f64 fabs(f64);
 extern void ion_spark_spawn(Vec3f *, f32);
 extern void shadow_spawn_static_decal(TargetObj *, f32, f32, s32);
-extern void func_80066b2c(Vec3f *, Vec3f *, f32, s32, s32, s32);
+extern void random_cone_dir(Vec3f *, Vec3f *, f32, s32, s32, s32);
 extern void vec3_scale_random_range(Vec3f *, f32, f32);
-extern void func_80066e84(Vec3f *, Vec3f *, f32, f32, f32);
-extern void func_80067184(s32, Vec3f *, void *, void *, f32, f32, f32, f32);
+extern void Sfx_SpawnDebris(Vec3f *, Vec3f *, f32, f32, f32);
+extern void shockwave_spawn(s32, Vec3f *, void *, void *, f32, f32, f32, f32);
 extern void asys_Free(s32);
 extern void asys_DisableTrack(s32);
-extern void ovl0_func_800e3ae0(ObjAI *, ObjCfg *);
+extern void Ai_SaveState(ObjAI *, ObjCfg *);
 extern s32 asys_EnableTrack(s32, s32);
 extern void asys_SetLength(s32, f32);
 extern float fabsf(float);
@@ -561,74 +561,74 @@ extern void heap_free(void *);
 extern void func_80013c14(Mat3x4 *, Mat3x4 *, Mat3x4 *);
 extern void hal_MtxIdentity(Mat3x4 *);
 extern void vec3_add_inplace(Mat3x4 *, f32, f32, f32);
-extern void func_80017e80(Mat3x4 *, f32, f32, f32);
-extern void func_80017edc(Mat3x4 *, f32);
+extern void matrix_scale_mul(Mat3x4 *, f32, f32, f32);
+extern void sincos_rotate_buffer_scaled(Mat3x4 *, f32);
 extern void rot_matrix_angle_fill(Mat3x4 *, f32);
 extern void hal_MtxSetScale(Mat3x4 *, f32, f32, f32);
 extern void quat_to_matrix_convert_b(Mat3x4 *, f32 *);
 extern void c_memcpy(void *, void *, s32);
-extern void func_80035ba0(u16, GameObj_u5 *);
-extern void func_80036144(u16);
-extern u16 func_80036ab4(u16, Vec3f *);
+extern void actor_list_remove(u16, GameObj_u5 *);
+extern void actor_destroy(u16);
+extern u16 Attach_CreateOffset(u16, Vec3f *);
 extern void *Actor_Find(u8 *);
-extern s32 func_8003f0d0(AtstVars *);
-extern s32 func_80050c70(s32, ModelInst *, AtstVars *, f32);
-extern void func_800515d8(AtstVars *, f32, f32, f32);
-extern void func_8005a334(s32, s32, s32, s32, s32, s32);
+extern s32 level_obj_in_despawn_range(AtstVars *);
+extern s32 Model_IsVisible(s32, ModelInst *, AtstVars *, f32);
+extern void pose_set_euler(AtstVars *, f32, f32, f32);
+extern void Actor_ApplyFlags(s32, s32, s32, s32, s32, s32);
 extern s32 World_LineOfSight(Vec3f *, Vec3f *, void *, s32);
-extern void func_8006ad68(void *);
+extern void weapon_hit_fx_spawn(void *);
 extern void spark_arc_actor_spawn(Vec3f *, u16, f32, s32);
 extern void asys_SetTime(s32, f32);
 extern void asys_Apply(s32);
 extern void sndUpdateEmitter(s32 *, Vec3f *, Vec3f *, s32);
-extern void ovl0_func_8009b9b0(AtstVars *, f32, u8 *);
-extern void ovl0_func_800de048(s32 *, s32, GameObj_u5 *, void (*)(void), void *);
-extern void ovl0_func_800de144(s32 *);
-extern void ovl0_func_800de180(s32);
-extern void ovl0_func_800e182c(s32);
-extern void ovl0_func_800e1840(GameObj_u5 *, void *);
-extern u8 ovl0_func_800e18a0(s32, s32, s32, f32);
-extern u8 ovl0_func_800e226c(s32);
+extern void L3d_CheckZone(AtstVars *, f32, u8 *);
+extern void actor_ai_create(s32 *, s32, GameObj_u5 *, void (*)(void), void *);
+extern void actor_ai_destroy(s32 *);
+extern void actor_ai_despawn_if_flagged(s32);
+extern void Speech_Stub(s32);
+extern void Ai_ForwardHit(GameObj_u5 *, void *);
+extern u8 ai_acquire_target(s32, s32, s32, f32);
+extern u8 ai_is_target_in_alt_cone(s32);
 extern void Ai_OnDestroyed(s32, s32, AtstActor *, s32, s32 *);
-extern s32 ovl0_func_800e3bd8(s32);
-extern s32 ovl0_func_800e3c0c(s32, u16);
-extern s32 ovl0_func_800e4368(s32);
-extern void ovl0_func_800e4510(s32);
-extern void ovl0_func_800e4590(GameObj_u5 *);
-extern void ovl0_func_800e4824(s32, f32, f32, s32);
-extern void ovl0_func_800e4d4c(GameObj_u5 *);
+extern s32 ai_get_hp(s32);
+extern s32 ai_sub_hp(s32, u16);
+extern s32 ai_get_faction(s32);
+extern void ai_clear_target(s32);
+extern void actor_entry_mark_dead(GameObj_u5 *);
+extern void ai_update_weapon(s32, f32, f32, s32);
+extern void Ai_CountMode1(GameObj_u5 *);
 extern void ai_path_attach_ex(s32, void *, f32, s32, f32, f32, f32);
 extern void AiMove_Update(s32, f32);
-extern void ovl0_func_800eb640(s32, f32, u8, u8, s32, s32);
-extern void ovl0_func_800eb67c(s32, s32, s32);
+extern void ai_path_set_trail_params(s32, f32, u8, u8, s32, s32);
+extern void ai_path_update_flags(s32, s32, s32);
 extern void Craft_InitSpeed(void *);
-extern u8 ovl0_func_800f0864(s32);
+extern u8 hud_target_craft_state(s32);
 extern void drive_trig_pair_step(Quat *, Vec3f *, f32);
 extern s32 weapon_fire_projectile(s32, u16, Mat3x4_u7 *, Vec3f *, u16, f32, f32);
 extern s32 spatial_cone_query_entities(SearchQuery *);
-extern f32 ovl0_func_800e402c(Mat3x4_u7 *, Mat3x4_u7 *, Vec3f *);
-extern void ovl0_func_800e45b0(Mat3x4_u7 *, Mat3x4_u7 *, f32, Vec3f *);
+extern f32 pose_angle_and_axis_to_point(Mat3x4_u7 *, Mat3x4_u7 *, Vec3f *);
+extern void ai_predict_target_pos(Mat3x4_u7 *, Mat3x4_u7 *, f32, Vec3f *);
 extern u16 List_Next(Iter *);
-extern u16 func_80036ff8(u16, Iter *);
+extern u16 actor_list_iter_begin(u16, Iter *);
 extern s32 coll_ray_vs_model(void *, Vec3f *, Vec3f *, RayHit *);
-extern void func_800517d0(AtstData *);
-extern void *func_800020c0(s32, s32);
+extern void pose_orthonormalize_clamp(AtstData *);
+extern void *heap_alloc(s32, s32);
 extern void actor_send_msg(u16, s32, void *);
 extern void Sfx_SpawnSmokePuff(Vec3f *, f32, f32);
 extern void fx_random_dir_toward_camera(s32, Vec3f *, f32, s32, s32, s32);
-extern void func_8006c2b4(s32, s32, Vec3f *, f32);
-extern u16 func_8006e718(FireFxInit *, ObjHandle *, const char *);
+extern void fx_predict_position(s32, s32, Vec3f *, f32);
+extern u16 SfxObj_Detach(FireFxInit *, ObjHandle *, const char *);
 extern void Craft_PlaceAtStart(ModelInst_u10 **, PhysState *);
-extern void ovl0_func_800e45a0(ObjHandle *);
+extern void actor_entry_clear_dead(ObjHandle *);
 extern void hud_target_reticle_update(s32, void *, PhysState *);
-extern void ovl0_func_800f0000(void);
-extern void ovl0_func_800f090c(void);
-extern s32 ovl0_func_800e3b5c();
+extern void hud_target_emitter_cleanup(void);
+extern void hud_target_entry_reset(void);
+extern s32 Ai_InitHealth();
 extern s32 ai_target_cone_init(s32, s32, s32, s32, f32);
-extern s32 ovl0_func_800e4674(s32, s32, s32, s32, f32, s32 *, s32, f32, f32, s32);
-void ovl0_func_800c44cc(void *arg0);
+extern s32 ai_set_weapon_slot(s32, s32, s32, s32, f32, s32 *, s32, f32, f32, s32);
+void Atst_OnAiReset(void *arg0);
 
-void ovl0_func_800c0870(void *arg0, f32 arg1, u8 arg2) {
+void Atst_AdvanceAnim(void *arg0, f32 arg1, u8 arg2) {
     extern s32 sndAddEmitter(s32, void *, void *, f32, f32, s32, s32, s32, s32);
 
     u8 *var_a0; f32 *var_s1; f32 temp_f2; u8 temp_v0;
@@ -657,7 +657,7 @@ void ovl0_func_800c0870(void *arg0, f32 arg1, u8 arg2) {
     }
 }
 
-s32 ovl0_func_800c09ec(AiWrap *arg0, s32 arg1) {
+s32 Atst_AimGun(AiWrap *arg0, s32 arg1) {
     extern void hob_inst_get_hardpoint(s32, void *, s32, Mat3x4 *, s32, s32);
     extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
 
@@ -676,11 +676,11 @@ s32 ovl0_func_800c09ec(AiWrap *arg0, s32 arg1) {
     }
     val = *(f32 *)((u32)(D_801288b4 * 4) + (u32)obj->cfg + 0xD8);
     if (val != 0.0f) {
-        ovl0_func_800e2a60(obj->unk38, &mat, 10.0f, val);
+        ai_turn_toward_lead_target(obj->unk38, &mat, 10.0f, val);
     }
     ai_apply_aim_spread(obj->unk38, &mat, 0);
-    if (ovl0_func_800e3340(obj->unk38, &mat, 0, &spd) == 1) {
-        ovl0_func_800e4ab8(obj->unk38, 3, &mat, &ovl0_D_800fc288, 1, 10.0f, spd);
+    if (ai_check_line_of_fire(obj->unk38, &mat, 0, &spd) == 1) {
+        ai_fire_projectile(obj->unk38, 3, &mat, &ovl0_D_800fc288, 1, 10.0f, spd);
         sndAddEmitter(NULL, obj, obj->vel, 20.0f, 0.4f, 0, 12, 120, 40);
     }
     return 0;
@@ -705,7 +705,7 @@ static __inline__ f32 signed_angle(Vec3f *u, Vec3f *v) {
     return ang;
 }
 
-void ovl0_func_800c0b5c(TurretObj *arg0, f32 arg1) {
+void Atst_UpdateMove(TurretObj *arg0, f32 arg1) {
     extern void pose_to_mtx34_scaled(Mat3x4 *, TurretObj *, f32);
 
     Mat3x4 mat;
@@ -714,21 +714,21 @@ void ovl0_func_800c0b5c(TurretObj *arg0, f32 arg1) {
     Vec3f cur;
     Mat3x4 dummy_m;
 
-    if (ovl0_func_800e217c(arg0->ai) == 1 && ovl0_func_800e2468(arg0->ai) == 1) {
+    if (ai_has_valid_target(arg0->ai) == 1 && ai_is_target_in_cone(arg0->ai) == 1) {
         Vec3f *target;
         f32 ang;
         f32 max_ang;
         f32 yaw;
         f32 pitch;
 
-        target = ovl0_func_800e4474(arg0->ai, &dummy_m);
+        target = ai_get_target_pose(arg0->ai, &dummy_m);
         pose_to_mtx34_scaled(&mat, arg0, 1.0f);
         hal_MtxInverse(&inv, &mat);
         func_80013e38(&inv, target, &cur);
         cur.y -= arg0->pivot_y;
         hal_VecNormalizeTo(&dir, &cur);
         sincos_rotate_buffer_apply(&mat, arg0->pitch);
-        func_80017f78(&mat, arg0->yaw);
+        rot_matrix_angle_neg_call(&mat, arg0->yaw);
         func_80013e38(&mat, &ovl0_D_800fc27c, &cur);
         ang = math_acos_via_asin_complement(three_component_dot_product(&cur, &dir)) * 57.29578f;
         if (ang > 0.001f) {
@@ -745,7 +745,7 @@ void ovl0_func_800c0b5c(TurretObj *arg0, f32 arg1) {
             func_80013f98(&tmp, &cur, &dir);
             hal_VecNormalize(&tmp);
             quat_from_unit_axis_angle(&q, &tmp, ang);
-            func_8001721c(&q, &cur, &dir);
+            quat_rotate_vector(&q, &cur, &dir);
             tmp.x = dir.x;
             tmp.y = 0.0f;
             tmp.z = dir.z;
@@ -772,7 +772,7 @@ void ovl0_func_800c0b5c(TurretObj *arg0, f32 arg1) {
         } else {
             if (arg0->snd_active == 1) {
                 arg0->snd_active = 0;
-                func_800868bc(&arg0->snd_handle);
+                _sndRemoveEmitter(&arg0->snd_handle);
             }
         }
     } else {
@@ -785,7 +785,7 @@ void ovl0_func_800c0b5c(TurretObj *arg0, f32 arg1) {
         f32 pitch;
 
         sincos_rotate_buffer_apply(&m2, arg0->pitch);
-        func_80017f78(&m2, arg0->yaw);
+        rot_matrix_angle_neg_call(&m2, arg0->yaw);
         func_80013e38(&m2, &ovl0_D_800fc27c, &cur2);
         ang = math_acos_via_asin_complement(three_component_dot_product(&ovl0_D_800fc27c, &cur2)) * 57.29578f;
         if (ang > 0.001f) {
@@ -802,7 +802,7 @@ void ovl0_func_800c0b5c(TurretObj *arg0, f32 arg1) {
             func_80013f98(&tmp2, &cur2, &ovl0_D_800fc27c);
             hal_VecNormalize(&tmp2);
             quat_from_unit_axis_angle(&q2, &tmp2, ang);
-            func_8001721c(&q2, &cur2, &dir2);
+            quat_rotate_vector(&q2, &cur2, &dir2);
             tmp2.x = dir2.x;
             tmp2.y = 0.0f;
             tmp2.z = dir2.z;
@@ -819,19 +819,19 @@ void ovl0_func_800c0b5c(TurretObj *arg0, f32 arg1) {
         } else {
             if (arg0->snd_active == 1) {
                 arg0->snd_active = 0;
-                func_800868bc(&arg0->snd_handle);
+                _sndRemoveEmitter(&arg0->snd_handle);
             }
         }
     }
 }
 
-void ovl0_func_800c11e8(TargetObj *arg0) {
+void Atst_SwapModel(TargetObj *arg0) {
     extern s32 func_80003b60(void);
     extern GameObj *Obj_Get(u16);
     extern s32 hob_inst_create(void *);
     extern void hob_inst_destroy(s32);
     extern void pose_to_mtx34_scaled(s32, TargetObj *, f32);
-    extern void func_80056438(TargetObj *);
+    extern void Shockwave_Spawn(TargetObj *);
     extern void coll_model_world_center_get(s32, Vec3f *);
     extern u16 dust_cloud_emitter_spawn(Vec3f *, u16, f32, f32, f32, f32);
     extern void sndAddEmitter(void *, TargetObj *, Vec3f *, f32, f32, s32, s32, s32, s32);
@@ -856,12 +856,12 @@ extern u8 D_80121733;
     }
     sz = arg0->scale * 2.0f;
     ion_spark_spawn(&center, arg0->radius * 4.0f);
-    func_80056438(arg0);
+    Shockwave_Spawn(arg0);
     sndAddEmitter(NULL, arg0, &arg0->vel, 24.0f, 0.7f, 0, 0x20, 0x7D, 0x50);
     if (D_80121733 != 0) {
     do_fx:
-        func_80067184(0x8002, &center, NULL, NULL, sz * 0.75f, sz * 1.2f, 1.0f, 0.6f);
-        func_80067184(0x8001, &center, NULL, &color, sz * 0.75f, sz * 0.9f, 1.0f, 0.4f);
+        shockwave_spawn(0x8002, &center, NULL, NULL, sz * 0.75f, sz * 1.2f, 1.0f, 0.6f);
+        shockwave_spawn(0x8001, &center, NULL, &color, sz * 0.75f, sz * 0.9f, 1.0f, 0.4f);
     } else {
         switch (D_80121740) {
         case 3:
@@ -879,7 +879,7 @@ extern u8 D_80121733;
         f32 a;
         f32 b;
         f32 c;
-        func_80066b2c(&p, &v, arg0->radius * 0.5f, 0x3C, 0, 0);
+        random_cone_dir(&p, &v, arg0->radius * 0.5f, 0x3C, 0, 0);
         p.x += center.x;
         p.y += center.y;
         p.z += center.z;
@@ -887,7 +887,7 @@ extern u8 D_80121733;
         a = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 12.8f)) + 12.0);
         b = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 128.0f)) + (f64)1.8f);
         c = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 320.0f)) + (f64)0.2f);
-        func_80066e84(&p, &v, a, b, c);
+        Sfx_SpawnDebris(&p, &v, a, b, c);
     }
     switch (arg0->cfg->kind) {
     case 0:
@@ -896,7 +896,7 @@ extern u8 D_80121733;
         pose_to_mtx34_scaled(arg0->model + 0x28, arg0, arg0->scale);
         Obj_Get(arg0->ai->obj_id)->model = arg0->model;
         arg0->state = 2;
-        ovl0_func_800e3ae0(arg0->ai, arg0->cfg);
+        Ai_SaveState(arg0->ai, arg0->cfg);
         break;
     case 1:
         shadow_spawn_static_decal(arg0, arg0->scale * 1.75f, arg0->scale * 2.25f, 0xC);
@@ -906,7 +906,7 @@ extern u8 D_80121733;
     }
 }
 
-void ovl0_func_800c1670(S_c1670 *arg0) {
+void Atst_SwitchAnim(S_c1670 *arg0) {
     extern s32 asys_Create(s32, s32);
 
     f32 prod;
@@ -936,7 +936,7 @@ void ovl0_func_800c1670(S_c1670 *arg0) {
     arg0->f8C = asys_Create(*(s32 *)(arg0->f30 + 0x18), arg0->f80[arg0->f7E]);
     arg0->f90 = asys_EnableTrack(arg0->f8C, 0);
     asys_SetLength(arg0->f8C, arg0->f98);
-    ovl0_func_800c0870(arg0, 10.0f, 1);
+    Atst_AdvanceAnim(arg0, 10.0f, 1);
     arg0->fAB = 0;
 }
 
@@ -956,15 +956,15 @@ static __inline__ void update_timers(AtstVars *atst, f32 step) {
 
 static __inline__ s32 update_follow(AtstVars *atst) {
     s32 ret = 0;
-    if (ovl0_func_800e217c(atst->ai) == 1) {
+    if (ai_has_valid_target(atst->ai) == 1) {
         ObjBody saved;
         Mat3x4 m;
         saved = atst->body;
         sincos_rotate_buffer_apply(&m, atst->pitch);
-        func_80017f78(&m, atst->yaw);
+        rot_matrix_angle_neg_call(&m, atst->yaw);
         func_80013e38(&m, &saved.fwd, &atst->body.fwd);
         func_80013e38(&m, &saved.up, &atst->body.up);
-        if (ovl0_func_800e226c(atst->ai) == 1) {
+        if (ai_is_target_in_alt_cone(atst->ai) == 1) {
             ret = 1;
         }
         atst->body = saved;
@@ -978,7 +978,7 @@ static __inline__ void node_mtx_begin(Mat3x4 *m, NodeInfo *info) {
         vec3_add_inplace(m, -info->pivot.x, -info->pivot.y, -info->pivot.z);
     }
     if (info->flags & 2) {
-        func_80017e80(m, info->scale.x, info->scale.y, info->scale.z);
+        matrix_scale_mul(m, info->scale.x, info->scale.y, info->scale.z);
     }
     if (info->flags & 4) {
         quat_to_matrix_convert_b(m, info->quat);
@@ -997,12 +997,12 @@ static __inline__ void node_mtx_end(Mat3x4 *m, NodeInfo *info) {
 
 s32 Atst_Handler(GameObj_u5 *arg0, u16 arg1, void *arg2) {
     extern s16 func_80003b60(void);
-    extern u16 func_80035a54(u16, GameObj_u5 *);
+    extern u16 actor_list_add(u16, GameObj_u5 *);
     extern ModelInst *hob_inst_create(const char *);
     extern void hob_inst_destroy(ModelInst *);
     extern s32 Model_Draw(s32, ModelInst *, AtstVars *, f32);
-    extern ModelNode *func_80050c98(ModelInst *, const char *, NodeInfo **);
-    extern void func_800511d4(ModelInst *);
+    extern ModelNode *hob_inst_find_node_by_name(ModelInst *, const char *, NodeInfo **);
+    extern void hob_inst_release_slot(ModelInst *);
     extern void pose_to_mtx34_scaled(Mat3x4 *, AtstVars *, f32);
     extern ShadowObj *shadow_mesh_alloc(f32, f32, s32);
     extern void shadow_mesh_submit(s32, s32, AtstVars *, ShadowObj *);
@@ -1047,37 +1047,37 @@ extern s32 ovl0_D_800fc270;
         health = *(s32 *)((u32)(D_801288b4 * 4) + (u32)atst->actor + 0x6C);
         atst->inst = hob_inst_create((health > 0) ? "atst" : "atstdest");
         atst->inst->lodDist = (D_80121733[0] != 0) ? (void *)&ovl0_D_800fc270 : (void *)&ovl0_D_800fc278;
-        func_800515d8(atst, a->rot.x, a->rot.y, a->rot.z);
+        pose_set_euler(atst, a->rot.x, a->rot.y, a->rot.z);
         atst->body.vel.x = atst->body.vel.y = atst->body.vel.z = 0.0f;
         inv = 1.0f / atst->inst->def->radius;
         atst->scale = inv * a->scale.x;
         atst->gunHeight = (atst->scale / 0.25f) * -0.520477f;
         hal_MtxSetScale(&atst->inst->mat, inv * a->scale.x, inv * a->scale.y, inv * a->scale.z);
-        func_80017edc(&atst->inst->mat, a->rot.x);
-        func_80017f78(&atst->inst->mat, a->rot.y);
+        sincos_rotate_buffer_scaled(&atst->inst->mat, a->rot.x);
+        rot_matrix_angle_neg_call(&atst->inst->mat, a->rot.y);
         rot_matrix_angle_fill(&atst->inst->mat, a->rot.z);
         vec3_add_inplace(&atst->inst->mat, atst->body.pos.x, atst->body.pos.y, atst->body.pos.z);
         arg0->frame = atst;
         arg0->inst = atst->inst;
         if (health > 0) {
             Vec3f off;
-            atst->objNode = func_80035a54(D_8012a130[0x1C / 2], arg0);
-            atst->targetNode = func_80035a54(D_8012a130[(a->side == 1) ? (0x2E / 2) : (0x2C / 2)], arg0);
-            atst->tnode_Body = func_80050c98(atst->inst, "atst_hed", &atst->headInfo);
-            atst->tnode_Guns = func_80050c98(atst->inst, "atst_chn", &atst->gunsInfo);
-            atst->sideNode = func_80035a54(D_8012a130[(a->side == 1) ? (0xE / 2) : (0x12 / 2)], arg0);
+            atst->objNode = actor_list_add(D_8012a130[0x1C / 2], arg0);
+            atst->targetNode = actor_list_add(D_8012a130[(a->side == 1) ? (0x2E / 2) : (0x2C / 2)], arg0);
+            atst->tnode_Body = hob_inst_find_node_by_name(atst->inst, "atst_hed", &atst->headInfo);
+            atst->tnode_Guns = hob_inst_find_node_by_name(atst->inst, "atst_chn", &atst->gunsInfo);
+            atst->sideNode = actor_list_add(D_8012a130[(a->side == 1) ? (0xE / 2) : (0x12 / 2)], arg0);
             if (a->in_radar != 0) {
-                atst->radarNode = func_80035a54(D_8012a130[(a->side == 1) ? (0x1A / 2) : (0x18 / 2)], arg0);
+                atst->radarNode = actor_list_add(D_8012a130[(a->side == 1) ? (0x1A / 2) : (0x18 / 2)], arg0);
             } else {
                 atst->radarNode = 0xFFFF;
             }
             off.x = 0.0f * atst->scale;
             off.y = -1.8f * atst->scale;
             off.z = 0.0f * atst->scale;
-            atst->center = func_80036ab4(arg0->id, &off);
+            atst->center = Attach_CreateOffset(arg0->id, &off);
         } else {
-            func_80035a54(D_8012a130[0x14 / 2], arg0);
-            atst->objNode = func_80035a54(D_8012a130[0x1C / 2], arg0);
+            actor_list_add(D_8012a130[0x14 / 2], arg0);
+            atst->objNode = actor_list_add(D_8012a130[0x1C / 2], arg0);
             atst->center = 0xFFFF;
         }
         atst->radius = atst->inst->def->sphereScale * atst->scale;
@@ -1090,12 +1090,12 @@ extern s32 ovl0_D_800fc270;
         atst->shadow->offsFwd = atst->scale * -0.65f;
         atst->shadow->heightShift = 0.0f;
         atst->shadow->maxAlpha = 0.6f;
-        ovl0_func_800de048(&atst->ai, 0, arg0, ovl0_func_800c44cc, (arg1 != 1) ? (void *)alt : NULL);
+        actor_ai_create(&atst->ai, 0, arg0, Atst_OnAiReset, (arg1 != 1) ? (void *)alt : NULL);
         if (health > 0) {
             if (*pathName != '-') {
                 ai_path_attach_ex(atst->ai, Actor_Find(pathName), atst->actor->splineSpeed, atst->actor->pathStart,
                                    atst->actor->liftDist, atst->actor->liftRoll, 0.0f);
-                ovl0_func_800eb67c(atst->ai, 7, 0);
+                ai_path_update_flags(atst->ai, 7, 0);
             }
             atst->clip = 0;
             atst->stride = 0.5f / atst->scale;
@@ -1127,21 +1127,21 @@ extern s32 ovl0_D_800fc270;
         }
         if (atst->turnSoundOn == 1) {
             atst->turnSoundOn = 0;
-            func_800868bc(&atst->turnSound);
+            _sndRemoveEmitter(&atst->turnSound);
         }
         if (atst->shadow != NULL) {
             heap_free(atst->shadow);
         }
         if (atst->center != 0xFFFF) {
-            func_80036144(atst->center);
+            actor_destroy(atst->center);
             atst->center = 0xFFFF;
         }
         if ((arg0->flags & 0x20) == 0) {
             Ai_OnDestroyed(atst->ai, atst->actor->wreck != 0, atst->actor, 0, atst->actor->destroyed);
         } else {
-            Ai_OnDestroyed(atst->ai, ovl0_func_800e3bd8(atst->ai) <= 0, atst->actor, 0, atst->actor->destroyed);
+            Ai_OnDestroyed(atst->ai, ai_get_hp(atst->ai) <= 0, atst->actor, 0, atst->actor->destroyed);
         }
-        ovl0_func_800de144(&atst->ai);
+        actor_ai_destroy(&atst->ai);
         hob_inst_destroy(atst->inst);
         break;
     case 3: {
@@ -1153,44 +1153,44 @@ extern s32 ovl0_D_800fc270;
         case 1:
             switch (atst->clip) {
             case 0:
-                ovl0_func_8009b9b0(atst, dt, atst->actor->zones);
+                L3d_CheckZone(atst, dt, atst->actor->zones);
                 AiMove_Update(atst->ai, dt);
                 atst->phase += dt / atst->clipLength;
                 if (atst->phase > 1.0f) {
                     atst->phase -= 1.0f;
                     if (atst->request != 0) {
-                        ovl0_func_800c1670(atst);
+                        Atst_SwitchAnim(atst);
                     }
                 }
-                ovl0_func_800c0870(atst, dt, 0);
+                Atst_AdvanceAnim(atst, dt, 0);
                 break;
             case 1:
-                ovl0_func_8009b9b0(atst, dt, atst->actor->zones);
+                L3d_CheckZone(atst, dt, atst->actor->zones);
                 AiMove_Update(atst->ai, dt);
                 atst->phase += dt / atst->clipLength;
                 if (atst->phase > 1.0f) {
                     atst->phase -= 1.0f;
                     atst->request = 3;
-                    ovl0_func_800c1670(atst);
+                    Atst_SwitchAnim(atst);
                 }
-                ovl0_func_800c0870(atst, dt, 0);
+                Atst_AdvanceAnim(atst, dt, 0);
                 break;
             case 2:
                 if (atst->phase < 1.0f) {
                     atst->phase += dt / atst->clipLength;
                     if (atst->phase >= 1.0f) {
                         atst->phase = 1.0f;
-                        ovl0_func_800eb640(atst->ai, atst->waitTime, atst->waitFlag, atst->waitFlagValue,
+                        ai_path_set_trail_params(atst->ai, atst->waitTime, atst->waitFlag, atst->waitFlagValue,
                                            atst->waitCounter, atst->waitCount);
                     } else if (atst->phase < 0.25f) {
-                        ovl0_func_8009b9b0(atst, dt, atst->actor->zones);
+                        L3d_CheckZone(atst, dt, atst->actor->zones);
                         AiMove_Update(atst->ai, dt);
-                        ovl0_func_800c0870(atst, dt, 0);
+                        Atst_AdvanceAnim(atst, dt, 0);
                     }
                 } else {
                     AiMove_Update(atst->ai, dt);
                     if (atst->request != 0) {
-                        ovl0_func_800c1670(atst);
+                        Atst_SwitchAnim(atst);
                     }
                 }
                 break;
@@ -1198,36 +1198,36 @@ extern s32 ovl0_D_800fc270;
                 break;
             }
             asys_SetTime(atst->animObj, atst->phase * atst->clipLength);
-            if (ovl0_func_800e18a0(atst->ai, atst->actor->targetMode1, atst->actor->targetMode2, dt) != 0) {
+            if (ai_acquire_target(atst->ai, atst->actor->targetMode1, atst->actor->targetMode2, dt) != 0) {
                 atst->state = 1;
             }
-            ovl0_func_800c0b5c(atst, dt);
+            Atst_UpdateMove(atst, dt);
             if (update_follow(atst) == 1) {
-                ovl0_func_800e4824(atst->ai, dt, 0.0f, 0);
+                ai_update_weapon(atst->ai, dt, 0.0f, 0);
             }
             break;
         case 3:
-            func_80036144(arg0->id);
+            actor_destroy(arg0->id);
             return 1;
         case 2:
         default:
             break;
         }
-        if (atst->actor->removeWhenFar == 0 || func_8003f0d0(atst) != 0) {
+        if (atst->actor->removeWhenFar == 0 || level_obj_in_despawn_range(atst) != 0) {
             atst->farTicks = 0;
         } else {
             atst->farTicks++;
             if (atst->farTicks > 0x14) {
-                func_80036144(arg0->id);
+                actor_destroy(arg0->id);
                 return 1;
             }
         }
-        ovl0_func_800de180(atst->ai);
+        actor_ai_despawn_if_flagged(atst->ai);
         break;
     }
     case 4: {
         DrawArg *args = (DrawArg *)arg2;
-        if (func_80050c70(args->f0, atst->inst, atst, atst->radius) != 0) {
+        if (Model_IsVisible(args->f0, atst->inst, atst, atst->radius) != 0) {
             if (atst->state != 2) {
                 Mat3x4 rot;
                 Mat3x4 node;
@@ -1252,7 +1252,7 @@ extern s32 ovl0_D_800fc270;
                 }
                 m = &atst->tnode_Body->mat;
                 sincos_rotate_buffer_apply(&rot, -atst->pitch);
-                func_80017f78(&rot, atst->yaw);
+                rot_matrix_angle_neg_call(&rot, atst->yaw);
                 c_memcpy(&node, m, 0x30);
                 func_80013c14(&node, &rot, m);
 
@@ -1271,7 +1271,7 @@ extern s32 ovl0_D_800fc270;
             if (atst->turnSoundOn != 0) {
                 sndUpdateEmitter(&atst->turnSound, &atst->body.pos, &atst->body.vel, 0x64);
             }
-            func_800511d4(atst->inst);
+            hob_inst_release_slot(atst->inst);
             pose_to_mtx34_scaled(&atst->inst->mat, atst, atst->scale);
         }
         if (atst->shadow != NULL) {
@@ -1291,42 +1291,42 @@ extern s32 ovl0_D_800fc270;
                 }
             }
         } else {
-            func_8006ad68(hit);
+            weapon_hit_fx_spawn(hit);
         }
-        if (ovl0_func_800e3bd8(atst->ai) > 0) {
+        if (ai_get_hp(atst->ai) > 0) {
             sndAddEmitter(0, &atst->body.pos, &atst->body.vel, 24.0f, 0.5f, 0, 0x20, 0x7D, 0x50);
-            if (ovl0_func_800e4368(atst->ai) == 1 && D_80121709 == 0) {
-                ovl0_func_800e182c(0x1F4);
+            if (ai_get_faction(atst->ai) == 1 && D_80121709 == 0) {
+                Speech_Stub(0x1F4);
             }
-            if (ovl0_func_800e3c0c(atst->ai, hit->damage) <= 0) {
-                ovl0_func_800c11e8(atst);
+            if (ai_sub_hp(atst->ai, hit->damage) <= 0) {
+                Atst_SwapModel(atst);
                 if (atst->shadow != NULL) {
                     heap_free(atst->shadow);
                 }
                 atst->shadow = NULL;
-                func_80035ba0(atst->targetNode, arg0);
-                func_80035ba0(atst->sideNode, arg0);
+                actor_list_remove(atst->targetNode, arg0);
+                actor_list_remove(atst->sideNode, arg0);
                 if (atst->radarNode != 0xFFFF) {
-                    func_80035ba0(atst->radarNode, arg0);
+                    actor_list_remove(atst->radarNode, arg0);
                 }
-                func_80035a54(D_8012a144, arg0);
-                func_8005a334(atst->actor->destroyed[2], atst->actor->destroyed[3], atst->actor->destroyed[0],
+                actor_list_add(D_8012a144, arg0);
+                Actor_ApplyFlags(atst->actor->destroyed[2], atst->actor->destroyed[3], atst->actor->destroyed[0],
                               atst->actor->destroyed[1], atst->actor->destroyed[4], atst->actor->destroyed[5]);
-                ovl0_func_800e4d4c(arg0);
-                ovl0_func_800e4510(atst->ai);
-                ovl0_func_800e4590(arg0);
+                Ai_CountMode1(arg0);
+                ai_clear_target(atst->ai);
+                actor_entry_mark_dead(arg0);
                 if (atst->center != 0xFFFF) {
-                    func_80036144(atst->center);
+                    actor_destroy(atst->center);
                     atst->center = 0xFFFF;
                 }
                 if (atst->turnSoundOn == 1) {
                     atst->turnSoundOn = 0;
-                    func_800868bc(&atst->turnSound);
+                    _sndRemoveEmitter(&atst->turnSound);
                 }
             }
         }
         if (hit->sourceId != 0xFFFF) {
-            func_80036144(hit->sourceId);
+            actor_destroy(hit->sourceId);
         }
         break;
     }
@@ -1349,15 +1349,15 @@ extern s32 ovl0_D_800fc270;
             atst->request = 2;
             break;
         case 8:
-            if (ovl0_func_800e3bd8(atst->ai) > 0) {
-                func_80035ba0(atst->targetNode, arg0);
-                atst->targetNode = func_80035a54(D_8012a130[(ev->u.i == 1) ? (0x2E / 2) : (0x2C / 2)], arg0);
-                func_80035ba0(atst->sideNode, arg0);
-                atst->sideNode = func_80035a54(D_8012a130[(ev->u.i == 1) ? (0xE / 2) : (0x12 / 2)], arg0);
+            if (ai_get_hp(atst->ai) > 0) {
+                actor_list_remove(atst->targetNode, arg0);
+                atst->targetNode = actor_list_add(D_8012a130[(ev->u.i == 1) ? (0x2E / 2) : (0x2C / 2)], arg0);
+                actor_list_remove(atst->sideNode, arg0);
+                atst->sideNode = actor_list_add(D_8012a130[(ev->u.i == 1) ? (0xE / 2) : (0x12 / 2)], arg0);
                 if (atst->radarNode != 0xFFFF) {
-                    func_80035ba0(atst->radarNode, arg0);
+                    actor_list_remove(atst->radarNode, arg0);
                     if (atst->actor->in_radar != 0) {
-                        atst->radarNode = func_80035a54(D_8012a130[(ev->u.i == 1) ? (0x1A / 2) : (0x18 / 2)], arg0);
+                        atst->radarNode = actor_list_add(D_8012a130[(ev->u.i == 1) ? (0x1A / 2) : (0x18 / 2)], arg0);
                     }
                 }
                 Ai_SetMode(atst->ai, ev->u.i);
@@ -1369,7 +1369,7 @@ extern s32 ovl0_D_800fc270;
         break;
     }
     case 7:
-        ovl0_func_800e1840(arg0, arg2);
+        Ai_ForwardHit(arg0, arg2);
         break;
     default:
         break;
@@ -1377,7 +1377,7 @@ extern s32 ovl0_D_800fc270;
     return 1;
 }
 
-void ovl0_func_800c29ec(void *arg0, s16 arg1) {
+void PlayerAtst_Reset(void *arg0, s16 arg1) {
     extern S_121710 D_80121710;
     extern Craft2A0 D_8012898c[];
 
@@ -1425,7 +1425,7 @@ void ovl0_func_800c29ec(void *arg0, s16 arg1) {
     *(s32 *)(temp_s0 + 0x174) = 0;
     *(s32 *)(temp_s0 + 0x194) = 4;
     D_80121710.fC &= ~0x01000000;
-    *(s32 *)(temp_s0 + 0x178) = ovl0_func_800f0864(0);
+    *(s32 *)(temp_s0 + 0x178) = hud_target_craft_state(0);
 }
 
 s32 PlayerAtst_Fire(GunObj *arg0, s32 arg1) {
@@ -1473,9 +1473,9 @@ s32 PlayerAtst_Fire(GunObj *arg0, s32 arg1) {
             target_mat = *obj->vars;
             coll_model_world_center_get(obj->model, &target_mat);
         }
-        ovl0_func_800e45b0(&mat, &target_mat, 10.0f, &aim);
+        ai_predict_target_pos(&mat, &target_mat, 10.0f, &aim);
         target_mat.pos = aim;
-        ang = ovl0_func_800e402c(&mat, &target_mat, &aim);
+        ang = pose_angle_and_axis_to_point(&mat, &target_mat, &aim);
         if (fabs((f64)ang) > (f64)0.01f) {
             if (ang > max_ang) {
                 ang = max_ang;
@@ -1483,8 +1483,8 @@ s32 PlayerAtst_Fire(GunObj *arg0, s32 arg1) {
                 ang = -max_ang;
             }
             drive_trig_pair_step(&q, &aim, ang);
-            func_8001721c(&q, &mat.fwd, &mat.fwd);
-            func_8001721c(&q, &mat.up, &mat.up);
+            quat_rotate_vector(&q, &mat.fwd, &mat.fwd);
+            quat_rotate_vector(&q, &mat.up, &mat.up);
         }
         weapon_fire_projectile(3, arg0->obj_id, &mat, &params, 1, 10.0f, 1.0f);
     }
@@ -1492,7 +1492,7 @@ s32 PlayerAtst_Fire(GunObj *arg0, s32 arg1) {
     return 0;
 }
 
-u8 ovl0_func_800c2ee0(VehicleObj *arg0, f32 arg1) {
+u8 PlayerAtst_IsBlocked(VehicleObj *arg0, f32 arg1) {
     extern ObjRef *Obj_Get(u16);
     extern f32 World_GetHeight(f32, f32, void *, void *);
 
@@ -1524,7 +1524,7 @@ u8 ovl0_func_800c2ee0(VehicleObj *arg0, f32 arg1) {
         d.y = -d.y;
         d.z = -d.z;
     }
-    for (id = func_80036ff8(D_8012a14c, &iter); id != 0xFFFF; id = List_Next(&iter)) {
+    for (id = actor_list_iter_begin(D_8012a14c, &iter); id != 0xFFFF; id = List_Next(&iter)) {
         if (id != arg0->obj_id) {
             inst = Obj_Get(id)->inst;
             if (inst != NULL && coll_ray_vs_model(inst, &p, &d, &hit) != 0) {
@@ -1573,7 +1573,7 @@ void PlayerAtst_Control(AtstData *arg0, f32 arg1) {
         } else if (arg0->speed < 0.0f && arg0->blk_fwd != 0) {
             arg0->blk_fwd = 0;
         }
-        if (ovl0_func_800c2ee0(arg0, arg1)) {
+        if (PlayerAtst_IsBlocked(arg0, arg1)) {
             if (arg0->speed > 0.0f) {
                 arg0->blk_fwd = 1;
             } else if (arg0->speed < 0.0f) {
@@ -1584,9 +1584,9 @@ void PlayerAtst_Control(AtstData *arg0, f32 arg1) {
         if (fabs((f64)arg0->speed) > 0.05000000074505805) {
             Quat q;
             quat_from_unit_axis_angle(&q, &arg0->up, ovl0_D_800fd9c8[0].x * sy);
-            func_8001721c(&q, &arg0->fwd, &arg0->fwd);
-            func_8001721c(&q, &arg0->up, &arg0->up);
-            func_800517d0(arg0);
+            quat_rotate_vector(&q, &arg0->fwd, &arg0->fwd);
+            quat_rotate_vector(&q, &arg0->up, &arg0->up);
+            pose_orthonormalize_clamp(arg0);
         }
         if (D_80121762 != 1) {
             arg0->target_yaw = 0.0f;
@@ -1606,7 +1606,7 @@ void PlayerAtst_Control(AtstData *arg0, f32 arg1) {
         } else if (arg0->speed < 0.0f && arg0->blk_fwd != 0) {
             arg0->blk_fwd = 0;
         }
-        if (ovl0_func_800c2ee0(arg0, arg1)) {
+        if (PlayerAtst_IsBlocked(arg0, arg1)) {
             if (arg0->speed > 0.0f) {
                 arg0->blk_fwd = 1;
             } else if (arg0->speed < 0.0f) {
@@ -1742,21 +1742,21 @@ void PlayerAtst_Control(AtstData *arg0, f32 arg1) {
 }
 
 static __inline__ void call_47084(s32 a, f32 s, f32 d, f32 *p) {
-    extern void func_80047084(s32, f32, f32, Mat3x4 *, f32, f32);
+    extern void Camera_UpdateCraft(s32, f32, f32, Mat3x4 *, f32, f32);
     extern Mat3x4 D_80128bdc;
- f32 dt = *p; if (((u32)p << 1) & 1U) { dt = 0.0f; } func_80047084(a, s, s, &D_80128bdc, d, dt); }
+ f32 dt = *p; if (((u32)p << 1) & 1U) { dt = 0.0f; } Camera_UpdateCraft(a, s, s, &D_80128bdc, d, dt); }
 
 
-s32 ovl0_func_800c3b78(ObjHandle *arg0, u16 arg1, void *arg2) {
-    extern void func_80035a54(u16, ObjHandle *);
+s32 PlayerAtst_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
+    extern void actor_list_add(u16, ObjHandle *);
     extern Mat3x4 D_80128bdc;
     extern ModelInst_u10 *hob_inst_create(const char *);
     extern void hob_inst_destroy(ModelInst_u10 *);
     extern void Model_Draw(s32, ModelInst_u10 *, PhysState *, f32);
-    extern PartInst *func_80050c98(ModelInst_u10 *, const char *, PartDef **);
-    extern void func_800511d4(ModelInst_u10 *);
+    extern PartInst *hob_inst_find_node_by_name(ModelInst_u10 *, const char *, PartDef **);
+    extern void hob_inst_release_slot(ModelInst_u10 *);
     extern void pose_to_mtx34_scaled(Mat3x4 *, PhysState *, f32);
-    extern void func_80056438(AtstData_u10 *);
+    extern void Shockwave_Spawn(AtstData_u10 *);
     extern void coll_model_world_center_get(ModelInst_u10 *, Vec3f *);
     extern ShadowCfg *shadow_mesh_alloc(f32, f32, s32);
     extern void shadow_mesh_submit(s32, s32, PhysState *, ShadowCfg *);
@@ -1784,7 +1784,7 @@ s32 ovl0_func_800c3b78(ObjHandle *arg0, u16 arg1, void *arg2) {
         case 1: {
             ShadowCfg *sh;
             f32 rate;
-            data->saved_cam = func_800020c0(0x168, 0);
+            data->saved_cam = heap_alloc(0x168, 0);
             c_memcpy(data->saved_cam, D_800926c8, 0x168);
             c_memcpy(D_800926c8, ovl0_D_800fc2cc, 0x168);
             data->saved_btn = ovl0_D_800fda08[0].btn;
@@ -1801,9 +1801,9 @@ s32 ovl0_func_800c3b78(ObjHandle *arg0, u16 arg1, void *arg2) {
             ((u16 *)pc)[-1] = arg0->id;
             pc->player_idx = 0;
             Craft_PlaceAtStart(&pc->model, NULL);
-            ovl0_func_800c29ec(data, 1);
-            func_80035a54(D_8012a130[1], arg0);
-            func_80035a54(D_8012a130[0x1C / 2], arg0);
+            PlayerAtst_Reset(data, 1);
+            actor_list_add(D_8012a130[1], arg0);
+            actor_list_add(D_8012a130[0x1C / 2], arg0);
             data->scale = (1.0f / data->model->def->radius_inv_base) * 0.2f;
             sh = shadow_mesh_alloc(0.18f, 0.18f, 0xA);
             sh->f14 = 1.0f;
@@ -1811,8 +1811,8 @@ s32 ovl0_func_800c3b78(ObjHandle *arg0, u16 arg1, void *arg2) {
             sh->f4 = -0.08f;
             sh->f18 = 0.5f;
             pc->shadow = sh;
-            data->part1 = func_80050c98(data->model, "atst_hed", &data->part1_def);
-            data->part2 = func_80050c98(data->model, "atst_chn", &data->part2_def);
+            data->part1 = hob_inst_find_node_by_name(data->model, "atst_hed", &data->part1_def);
+            data->part2 = hob_inst_find_node_by_name(data->model, "atst_chn", &data->part2_def);
             data->yaw = 0.0f;
             data->pitch = 0.0f;
             data->speed = 0.1f;
@@ -1844,15 +1844,15 @@ s32 ovl0_func_800c3b78(ObjHandle *arg0, u16 arg1, void *arg2) {
             data->anim_rate = rate;
             asys_SetLength(data->anim_inst, rate);
             asys_SetTime(data->anim_inst, 0.0f);
-            ovl0_func_800e45a0(arg0);
+            actor_entry_clear_dead(arg0);
             arg0->flags |= 0xC0;
             data->phys = pc->phys;
             return 1;
         }
         case 12:
             Craft_PlaceAtStart(&pc->model, &pc->phys);
-            ovl0_func_800c29ec(data, 0x40);
-            ovl0_func_800f090c();
+            PlayerAtst_Reset(data, 0x40);
+            hud_target_entry_reset();
             return 1;
         case 2:
             c_memcpy(D_800926c8, data->saved_cam, 0x168);
@@ -1863,7 +1863,7 @@ s32 ovl0_func_800c3b78(ObjHandle *arg0, u16 arg1, void *arg2) {
             }
             heap_free(pc->shadow);
             hob_inst_destroy(pc->model);
-            ovl0_func_800f0000();
+            hud_target_emitter_cleanup();
             return 1;
         case 3: {
             f32 *pdt = (f32 *)arg2;
@@ -1879,7 +1879,7 @@ s32 ovl0_func_800c3b78(ObjHandle *arg0, u16 arg1, void *arg2) {
         case 5: {
             HitArg *hit = (HitArg *)arg2;
             if (hit->hit_ptr != 0) {
-                func_8006c2b4(hit->hit_ptr, 0, &hit_pos, -0.1f);
+                fx_predict_position(hit->hit_ptr, 0, &hit_pos, -0.1f);
                 Sfx_SpawnSmokePuff(&hit_pos, 0.05f, 0.2f);
                 ion_spark_spawn(&hit_pos, 0.2f);
             }
@@ -1888,7 +1888,7 @@ s32 ovl0_func_800c3b78(ObjHandle *arg0, u16 arg1, void *arg2) {
                 if (data->hp <= 0) {
                     coll_model_world_center_get(data->model, &center);
                     center.y -= 0.12f;
-                    func_80056438(data);
+                    Shockwave_Spawn(data);
                     dust_cloud_emitter_spawn(&center, 0xFFFF, 1.2f, 0.5f, 0.6f, 10.0f);
                     ion_spark_spawn(&center, 3.0f);
                     sndAddEmitter(0, &data->phys.pos, &data->phys.vel, 24.0f, 0.7f, 0, 0x20, 0x7D, 0x50);
@@ -1903,12 +1903,12 @@ s32 ovl0_func_800c3b78(ObjHandle *arg0, u16 arg1, void *arg2) {
                     u.fx.vel.z *= -2.0f;
                     u.fx.f14 = 4.0f;
                     u.fx.f18 = -3.0f;
-                    data->fire_obj = func_8006e718(&u.fx, arg0, "atst_hed");
+                    data->fire_obj = SfxObj_Detach(&u.fx, arg0, "atst_hed");
                     ovl0_D_800fe5d0 |= 2;
                 }
             }
             if (hit->obj_id != 0xFFFF) {
-                func_80036144(hit->obj_id);
+                actor_destroy(hit->obj_id);
             }
             return 1;
         }
@@ -1924,7 +1924,7 @@ s32 ovl0_func_800c3b78(ObjHandle *arg0, u16 arg1, void *arg2) {
                 asys_Apply(data->anim_inst);
                 pm = &data->part1->mat;
                 sincos_rotate_buffer_apply(&u.rot, -data->pitch);
-                func_80017f78(&u.rot, data->yaw);
+                rot_matrix_angle_neg_call(&u.rot, data->yaw);
                 c_memcpy(&tmp, pm, 0x30);
                 func_80013c14(&tmp, &u.rot, pm);
 
@@ -1935,7 +1935,7 @@ s32 ovl0_func_800c3b78(ObjHandle *arg0, u16 arg1, void *arg2) {
                     vec3_add_inplace(pm, -pd->pivot.x, -pd->pivot.y, -pd->pivot.z);
                 }
                 if (pd->flags & 2) {
-                    func_80017e80(pm, pd->scale.x, pd->scale.y, pd->scale.z);
+                    matrix_scale_mul(pm, pd->scale.x, pd->scale.y, pd->scale.z);
                 }
                 if (pd->flags & 4) {
                     quat_to_matrix_convert_b(pm, pd->rot);
@@ -1951,7 +1951,7 @@ s32 ovl0_func_800c3b78(ObjHandle *arg0, u16 arg1, void *arg2) {
             }
             pose_to_mtx34_scaled(&pc->model->mat, &pc->phys, 0.2f);
             pose_to_mtx34_scaled(&D_80128bdc, &pc->phys, 1.0f);
-            func_800511d4(pc->model);
+            hob_inst_release_slot(pc->model);
             if (!(pc->flags & 0x100)) {
                 if (D_801298e8[pc->player_idx].view->mode != 3) {
                     Model_Draw(da->f0, pc->model, &pc->phys, 1.0f);
@@ -1971,7 +1971,7 @@ s32 ovl0_func_800c3b78(ObjHandle *arg0, u16 arg1, void *arg2) {
     return 1;
 }
 
-void ovl0_func_800c44cc(void *arg0) {
+void Atst_OnAiReset(void *arg0) {
     extern s32 Ai_SetMode();
 
     void *temp_s0;
@@ -1982,13 +1982,13 @@ void ovl0_func_800c44cc(void *arg0) {
     temp_s1 = (*(s32 **)((s8 *)(temp_s0) + (0x34)));
     (*(f32 *)((s8 *)(temp_s0) + (0x64))) = 1.0f;
     (*(s32 *)((s8 *)(temp_s0) + (0x68))) = 0;
-    if (ovl0_func_800e3b5c((*(s32 *)((s8 *)(temp_s0) + (0x38))), (unsigned char *)(temp_s1) + 0x6C, temp_s1) > 0) {
+    if (Ai_InitHealth((*(s32 *)((s8 *)(temp_s0) + (0x38))), (unsigned char *)(temp_s1) + 0x6C, temp_s1) > 0) {
         (*(s8 *)((s8 *)(temp_s0) + (0xFA))) = 0;
         (*(s8 *)((s8 *)(temp_s0) + (0x7C))) = 0;
         temp_v0 = (void *)((u32)(D_801288b4 * 4) + (u32)(temp_s1));
         (*(f32 *)((s8 *)(temp_s0) + (0x60))) = (f32) (*(f32 *)((s8 *)(temp_v0) + (0xBC)));
         ai_target_cone_init((*(s32 *)((s8 *)(temp_s0) + (0x38))), (*(s32 *)((s8 *)(temp_v0) + (0xB4))), (*(s32 *)((s8 *)(temp_v0) + (0xB8))), (*(s32 *)((s8 *)(temp_v0) + (0xC0))), (*(f32 *)((s8 *)(temp_v0) + (0xC4))));
-        ovl0_func_800e4674((*(s32 *)((s8 *)(temp_s0) + (0x38))), (*(s32 *)((s8 *)(temp_s1) + (0xC8))), (*(s32 *)((s8 *)(temp_s1) + (0xCC))), (*(s32 *)((s8 *)(temp_s1) + (0xD0))), (*(f32 *)((s8 *)(temp_s1) + (0xD4))), &ovl0_func_800c09ec, 0, 10.0f, 15.0f, 0);
+        ai_set_weapon_slot((*(s32 *)((s8 *)(temp_s0) + (0x38))), (*(s32 *)((s8 *)(temp_s1) + (0xC8))), (*(s32 *)((s8 *)(temp_s1) + (0xCC))), (*(s32 *)((s8 *)(temp_s1) + (0xD0))), (*(f32 *)((s8 *)(temp_s1) + (0xD4))), &Atst_AimGun, 0, 10.0f, 15.0f, 0);
         Ai_SetMode((*(s32 *)((s8 *)(temp_s0) + (0x38))), (*(s32 *)((s8 *)(temp_s1) + (0xA0))));
         return;
     }
@@ -1997,12 +1997,12 @@ void ovl0_func_800c44cc(void *arg0) {
 
 static __inline__ void call_47084_c45c8(f32 d1, f32 z, f32 dt) {
     extern s32 D_80128bdc;
-    extern void func_80047084(s32, f32, f32, void *, f32, f32);
+    extern void Camera_UpdateCraft(s32, f32, f32, void *, f32, f32);
 
-    func_80047084(0, d1, d1, &D_80128bdc, z, dt);
+    Camera_UpdateCraft(0, d1, d1, &D_80128bdc, z, dt);
 }
 
-void ovl0_func_800c45c8(AtstVars_u12 *vars, f32 dt) {
+void PlayerAtst_UpdateCamera(AtstVars_u12 *vars, f32 dt) {
     f32 zoom = 1.0f;
 
     if (dt > 0.0f) {

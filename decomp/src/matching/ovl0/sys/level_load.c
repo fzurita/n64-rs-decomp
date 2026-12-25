@@ -196,110 +196,110 @@ extern u8 D_80121711;
 extern Craft_180 D_8012898c;
 
 extern void func_80003b90(s32);
-extern void func_80007ff0(void *, s32, s32);
-extern void func_80012988(s32);
+extern void mem_fill_byte_fast(void *, s32, s32);
+extern void tex_alt_state_flag_set(s32);
 extern void hal_SetDefaultRenderMode(s32);
 extern void hal_IsRenderReady(s32);
-extern void func_80035930(void);
+extern void actor_list_init(void);
 extern void actor_pool_init(void);
 extern s16 actor_create(void *, void *, s32, s32);
 extern void particles_init(void);
-extern void func_8003bab4(void);
+extern void World_Handler(void);
 extern void World_Init(s32);
-extern void func_8003f4d4(s32);
+extern void TileTexCache_Init(s32);
 extern void Camera_Init(void);
-extern void func_8004a778(void *, void *, void *);
-extern void func_8004aafc(void);
-extern void func_8004c218(s32);
-extern void func_8004c454(void);
-extern void func_8004cdf0(void);
-extern void func_8004d080(const char *);
+extern void Camera_SetPosEuler(void *, void *, void *);
+extern void Camera_InitSlots(void);
+extern void TexAnim_Init(s32);
+extern void TexAnim_ClearSlots(void);
+extern void GameLoop_ResetPlayerState(void);
+extern void TextRes_LoadGame(const char *);
 extern void Subtitles_Init(void);
-extern void func_8004da40(s32, s32);
-extern void func_8004dbe0(void);
-extern void func_80053e30(void);
+extern void Subtitles_SetPosition(s32, s32);
+extern void hob_model_init(void);
+extern void ObjLists_Create(void);
 extern void weapons_init(void);
-extern void func_8005ae00(void);
+extern void sound_bank_init(void);
 extern void sound_listener_init(void);
 extern void Speech_Init(s32, u8);
-extern s32 func_800600b0(void);
-extern void func_800610f8(void);
-extern void func_80063470(void);
-extern void func_80063884(void);
+extern s32 level_config_get_tile_cache_size(void);
+extern void shadow_tex_table_init(void);
+extern void Save_ResetMission(void);
+extern void Cheat_SaveSessionFlags(void);
 extern void fb_reinit_then_dc0_lock_sequence(void);
-extern void func_8008d91c(s32, s32, s32);
+extern void sndVolume(s32, s32, s32);
 extern void shadow_system_init(void);
-extern void ovl0_func_800b57fc(void);
-extern void ovl0_func_800b5878(void);
-extern void ovl0_func_800b8b80(void);
-extern void ovl0_func_800ddf98(void);
-extern void ovl0_func_800e0b08(void);
-extern void ovl0_func_800e1654(void);
-extern void ovl0_func_800ebaec(void);
-extern void ovl0_func_800ebcf4(void);
+extern void hud_craft_actor_create(void);
+extern void hud_craft_actor_message(void);
+extern void Level_CallInit(void);
+extern void actor_ai_pool_init(void);
+extern void SongMgr_LoadJingles(void);
+extern void SongMgr_LoadLevel(void);
+extern void AnimSystem_Init(void);
+extern void GameEvents_Reset(void);
 extern void GameLoop_CreatePlayerCraft(s32 *);
 extern void pad_records_pump(void);
-extern void func_800097c4(void);
+extern void ring_cursor_zeroer(void);
 extern void dl_frame_seal(void);
-extern void func_80009f70(HalFrameTiming *);
+extern void sample_frame_time_ratios(HalFrameTiming *);
 extern void present_barrier_and_frame_record_drain(void);
-extern void func_8000a3a8(void);
+extern void frame_post_seal_gc(void);
 extern void dl_segment_begin(HalView *);
-extern void func_8001277c(void);
-extern void func_80012900(HalObject *);
-extern void func_80012998(u8, u8, u8);
+extern void dc0_retry_wait(void);
+extern void node_pending_pair_clear(HalObject *);
+extern void color_rgb_bytes_store(u8, u8, u8);
 extern void Model_InitSystem(s32);
-extern void func_800129e4(s32);
+extern void dl_ushort_table_ptr_set(s32);
 extern f32 float_fmod_wrap(f32, f32);
 extern void cast_walk_rec_init_triple(f32 *, f32, f32, f32);
 extern void actor_send_msg(u16, s32, void *);
-extern void func_8003cef0(f32);
-extern void func_8003d814(f32);
+extern void Water_Update(f32);
+extern void World_UpdateTexAnims(f32);
 extern void L3d_UpdateTriggers(void);
-extern void func_800475c0(void);
-extern void func_8004a484(void);
-extern void func_8004ab7c(void);
-extern void func_8004abf0(f32);
-extern void func_8004be50(f32);
-extern void func_8004c5c8(f32);
-extern void func_8004d3c8(HalView *);
-extern void func_8004d544(f32);
+extern void Camera_Control(void);
+extern void Camera_RenderViews(void);
+extern void Camera_ResetDrawList(void);
+extern void Camera_Frame(f32);
+extern void TexAnim_Tick(f32);
+extern void TexAnim_Update(f32);
+extern void Subtitles_Draw(HalView *);
+extern void Subtitles_Update(f32);
 extern void matrix_scatter_copy_orthonormalize(Vec3 *, void *);
-extern void func_8005b12c(f32);
+extern void sound_listener_update(f32);
 extern void speech_update(f32);
-extern void ovl0_func_800b065c(f32);
+extern void Ctrl_Update(f32);
 extern void Demo_Start(u8);
-extern f32 ovl0_func_800b0b10(f32);
-extern void ovl0_func_800b8c28(f32);
+extern f32 Demo_GetFrameTime(f32);
+extern void Level_CallUpdate(f32);
 extern void SongMgr_Update(f32);
-extern void ovl0_func_800ebb90(f32);
-extern void ovl0_func_800ed6ac(f32);
-extern void ovl0_func_800ed708(f32);
-extern void ovl0_func_800ed764(f32);
-extern void ovl0_func_800ed76c(f32);
-extern void ovl0_func_800ed810(f32);
+extern void GameEvents_Update(f32);
+extern void GameLoop_ModeEndingLose(f32);
+extern void GameLoop_ModeEndingWin(f32);
+extern void GameLoop_ModeNop(f32);
+extern void GameLoop_ModeQuitFade(f32);
+extern void GameLoop_ModeDeath(f32);
 extern s32 sprintf(char *, const char *, ...);
 extern s32 pad_controllers_reset_all(void);
-extern s32 func_80012b88(void);
+extern s32 coldtbl_record_bytes_total(void);
 extern s32 speech_pause(void);
-extern s32 func_8008da34(s32, s32, s32);
+extern s32 sndPauseVolume(s32, s32, s32);
 extern s32 pad_record_flags_clear_by_channel(u8);
-extern s32 func_8005c414(void);
-extern void ovl0_func_800e1744(s32, s32, s32, s32);
-extern void ovl0_func_800f09f4(void);
-extern void func_800129f4(s32, s32, u16, u16, u16, s32, s32, s32);
-extern void func_8003cb3c(f32);
-extern void func_8003f804(void);
-extern void func_80049f00(s32, const char *);
-extern void func_8004f1dc(s32);
+extern s32 Speech_EndHold(void);
+extern void SongMgr_PlayJingleSong(s32, s32, s32, s32);
+extern void hud_target_entry_update(void);
+extern void hal_SetClearRect(s32, s32, u16, u16, u16, s32, s32, s32);
+extern void World_SetViewAspect(f32);
+extern void TileTexCache_Reset(void);
+extern void Camera_StartCutscene(s32, const char *);
+extern void hob_model_evict_chunks(s32);
 extern u16 Subtitles_LayoutWidth(void);
 extern u16 Subtitles_LayoutHeight(void);
-extern void ovl0_func_800f2154(s32);
-extern void func_80012a40(void);
-extern void func_8004a3b0(s32);
+extern void craft_contrail_stop_all(s32);
+extern void hal_ClearRectOff(void);
+extern void Camera_OnRespawn(s32);
 extern void Craft_PlaceAtStart(void *, void *);
-extern void ovl0_func_800f090c(void);
-void ovl0_func_800ec9ac(f32 arg0);
+extern void hud_target_entry_reset(void);
+void GameLoop_ModePlay(f32 arg0);
 
 void level_load_init(void) {
     extern void Actor_Find(const char *);
@@ -320,35 +320,35 @@ void level_load_init(void) {
     if (D_80121710.f10 & 0x60) {
         func_80003b90(1);
     }
-    func_80035930();
+    actor_list_init();
     actor_pool_init();
-    func_80053e30();
-    func_8004dbe0();
-    func_80012988(1);
-    func_8004c218(0x10);
-    func_8004c454();
-    func_8005ae00();
-    ovl0_func_800ebaec();
-    ovl0_func_800ddf98();
-    ovl0_func_800ebcf4();
+    ObjLists_Create();
+    hob_model_init();
+    tex_alt_state_flag_set(1);
+    TexAnim_Init(0x10);
+    TexAnim_ClearSlots();
+    sound_bank_init();
+    AnimSystem_Init();
+    actor_ai_pool_init();
+    GameEvents_Reset();
     particles_init();
-    func_800610f8();
+    shadow_tex_table_init();
     hal_SetDefaultRenderMode(1);
     if (D_8002e4e6 >= 0x11) {
         hal_SetDefaultRenderMode(0);
         hal_IsRenderReady(0);
     }
-    func_8004d080("game_TXT");
+    TextRes_LoadGame("game_TXT");
     Subtitles_Init();
-    func_8004da40((D_80121710.f1 != 4) ? 0x24 : 0, -10);
+    Subtitles_SetPosition((D_80121710.f1 != 4) ? 0x24 : 0, -10);
     ovl0_D_800fe610 = 0;
     ovl0_D_800fe60c = 0;
     ovl0_D_800fe5d0 = 0;
     ovl0_D_800fe5d8 = 0;
     D_801288b4 = D_80121710.f2;
     D_80121740 = D_80121710.f0;
-    func_80063470();
-    func_80063884();
+    Save_ResetMission();
+    Cheat_SaveSessionFlags();
     if (D_80121740 == 0xA) {
         ovl0_D_800fe60c |= 0x200;
     }
@@ -369,9 +369,9 @@ void level_load_init(void) {
     D_801294f4 = 0;
     D_801298e0 = 0;
     D_8012946c = 0;
-    func_80007ff0(&D_80128c30, 0, 0x200);
-    func_80007ff0(&D_80129470, 0, 0x80);
-    func_8004cdf0();
+    mem_fill_byte_fast(&D_80128c30, 0, 0x200);
+    mem_fill_byte_fast(&D_80129470, 0, 0x80);
+    GameLoop_ResetPlayerState();
     shadow_system_init();
     for (i = 0; i < 1; i++) {
         ovl0_D_800fdb98[i] |= ovl0_D_800fda08[i].f0;
@@ -382,29 +382,29 @@ void level_load_init(void) {
             ovl0_D_800fdb98[i] |= ovl0_D_800fda08[i].f22;
         }
     }
-    func_8004aafc();
+    Camera_InitSlots();
     Camera_Init();
     for (i = 0; i < 1; i++) {
         if (D_801298e8[i].active != 0) {
             D_80128e38[i].f0 &= ~1;
             D_80128e38[i].f74 = &D_80128bdc[i];
-            func_8004a778(&D_80128e38[i], &D_80092d14, &D_80092d14);
+            Camera_SetPosEuler(&D_80128e38[i], &D_80092d14, &D_80092d14);
             D_80128e38[i].f2 = 2;
         }
     }
     weapons_init();
-    World_Init(func_800600b0());
-    D_80121772 = actor_create((void *)&func_8003bab4, NULL, 4, 0x64);
+    World_Init(level_config_get_tile_cache_size());
+    D_80121772 = actor_create((void *)&World_Handler, NULL, 4, 0x64);
     for (i = 0; i < 1; i++) {
         crafts[i] = D_80121710.f1;
     }
     GameLoop_CreatePlayerCraft(crafts);
-    ovl0_func_800b57fc();
+    hud_craft_actor_create();
     Speech_Init(0, D_80121732);
     sound_listener_init();
-    ovl0_func_800e0b08();
-    ovl0_func_800e1654();
-    func_8008d91c(0x7A, 0x3E8, 0xFE);
+    SongMgr_LoadJingles();
+    SongMgr_LoadLevel();
+    sndVolume(0x7A, 0x3E8, 0xFE);
     D_80121774 = 0.0f;
     ovl0_D_800fe5d4 = 0.0f;
     for (i = 7; i >= 0; i--) {
@@ -416,16 +416,16 @@ void level_load_init(void) {
     D_80121748.fC = 0;
     D_80121748.fE = 0;
     D_80121748.fF = 0;
-    ovl0_func_800b5878();
+    hud_craft_actor_message();
     Actor_Find("player_StartPosition");
-    ovl0_func_800b8b80();
+    Level_CallInit();
     fb_reinit_then_dc0_lock_sequence();
     if (D_80121740 != 0xA) {
-        func_8003f4d4(0x1000);
+        TileTexCache_Init(0x1000);
     }
 }
 
-void ovl0_func_800ec264(void) {
+void level_run_main_loop(void) {
     extern u32 ovl0_D_800fe5d0;
     extern f32 ovl0_D_800fe5e8[8];
     extern s32 ovl0_D_800fe60c;
@@ -445,7 +445,7 @@ void ovl0_func_800ec264(void) {
         f32 rem;
         f32 zero = 0.0f;
         s32 i;
-        func_80009f70(&timing);
+        sample_frame_time_ratios(&timing);
         dt = timing.sinceLastCall;
         rem = float_fmod_wrap(dt, timing.frameStep);
         if (rem > zero) {
@@ -462,11 +462,11 @@ void ovl0_func_800ec264(void) {
             dt = 0.1f;
         }
         if (D_80121720 & 0x20) {
-            dt = ovl0_func_800b0b10(dt);
+            dt = Demo_GetFrameTime(dt);
         }
         upd = dt;
         pad_records_pump();
-        ovl0_func_800b065c(dt);
+        Ctrl_Update(dt);
         for (i = 0; ovl0_D_800fcf40[i].id != 0xFF; i++) {
             u8 id = ovl0_D_800fcf40[i].id;
             if ((ovl0_D_800fe5d0 & (1U << id)) && ovl0_D_800fcf40[i].fn(id, dt) != 0) {
@@ -475,22 +475,22 @@ void ovl0_func_800ec264(void) {
         }
         switch (ovl0_D_800fe610) {
         case 5:
-            ovl0_func_800ed764(dt);
+            GameLoop_ModeNop(dt);
             break;
         case 6:
-            ovl0_func_800ed76c(dt);
+            GameLoop_ModeQuitFade(dt);
             break;
         case 1:
-            ovl0_func_800ed810(dt);
+            GameLoop_ModeDeath(dt);
             break;
         case 4:
-            ovl0_func_800ed6ac(dt);
+            GameLoop_ModeEndingLose(dt);
             break;
         case 3:
-            ovl0_func_800ed708(dt);
+            GameLoop_ModeEndingWin(dt);
             break;
         case 0:
-            ovl0_func_800ec9ac(dt);
+            GameLoop_ModePlay(dt);
             break;
         }
         if (!(ovl0_D_800fe60c & 1)) {
@@ -500,7 +500,7 @@ void ovl0_func_800ec264(void) {
                 ovl0_D_800fe5e8[i] += dt;
             }
             if (ovl0_D_800fe610 == 0) {
-                ovl0_func_800b8c28(dt);
+                Level_CallUpdate(dt);
             }
             actor_send_msg(D_8012a130.f6, 3, &upd);
             actor_send_msg(D_8012a130.f8, 3, &upd);
@@ -516,23 +516,23 @@ void ovl0_func_800ec264(void) {
             actor_send_msg(D_8012a130.f36, 3, &upd);
             actor_send_msg(D_8012a130.f38, 3, &upd);
             actor_send_msg(D_8012a130.f3C, 3, &upd);
-            func_8003cef0(dt);
-            ovl0_func_800ebb90(dt);
+            Water_Update(dt);
+            GameEvents_Update(dt);
         } else {
-            func_8003cef0(0.0f);
+            Water_Update(0.0f);
         }
         speech_update(dt);
-        func_8004d544(dt);
+        Subtitles_Update(dt);
         actor_send_msg(D_8012a130.f16, 3, &upd);
-        func_800475c0();
-        func_8004abf0(dt);
-        func_8005b12c(dt);
+        Camera_Control();
+        Camera_Frame(dt);
+        sound_listener_update(dt);
         SongMgr_Update(dt);
         L3d_UpdateTriggers();
         D_801298e0++;
-        func_8001277c();
-        func_800097c4();
-        func_8004ab7c();
+        dc0_retry_wait();
+        ring_cursor_zeroer();
+        Camera_ResetDrawList();
         for (i = 0; i < 1; i++) {
             Viewport *vp = &D_801298e8[i];
             if (vp->active != 0) {
@@ -561,7 +561,7 @@ void ovl0_func_800ec264(void) {
                 vp->overlayObj.numVerts = 0;
                 vp->overlayObj.numNormals = 0;
                 vp->overlayObj.prims = NULL;
-                func_80012900(&vp->overlayObj);
+                node_pending_pair_clear(&vp->overlayObj);
                 draw.overlay = &vp->overlayObj;
                 actor_send_msg(D_8012a130.f6, 4, &draw);
                 actor_send_msg(D_8012a130.f8, 4, &draw);
@@ -578,7 +578,7 @@ void ovl0_func_800ec264(void) {
                 if (D_80128e30 == 1 && D_80121772 != 0xFFFF) {
                     actor_send_msg(D_80121772, 4, &draw);
                 }
-                func_8004d3c8(&vp->view);
+                Subtitles_Draw(&vp->view);
                 head = vp->view.root;
                 vp->overlayNode.next = head;
                 if (head != NULL) {
@@ -589,12 +589,12 @@ void ovl0_func_800ec264(void) {
             }
         }
         if (!(ovl0_D_800fe60c & 1)) {
-            func_8004be50(dt);
-            func_8004c5c8(dt);
+            TexAnim_Tick(dt);
+            TexAnim_Update(dt);
         }
-        func_8003d814(dt);
+        World_UpdateTexAnims(dt);
         if (ovl0_D_800fe5d8 > 0) {
-            func_80012998(0, 0, 0);
+            color_rgb_bytes_store(0, 0, 0);
             for (i = 0; i < 1; i++) {
                 Viewport *vp = &D_801298e8[i];
                 if (vp->active != 0) {
@@ -604,7 +604,7 @@ void ovl0_func_800ec264(void) {
                     vp->drawList[3] = NULL;
                     vp->clearCount = 0;
                     vp->clearRectsPtr = vp->clearRects;
-                    func_800129e4(0);
+                    dl_ushort_table_ptr_set(0);
                     Model_InitSystem(1);
                     vp->view.root = NULL;
                     vp->view.backBitmaps = NULL;
@@ -614,17 +614,17 @@ void ovl0_func_800ec264(void) {
             }
             ovl0_D_800fe5d8--;
         } else {
-            func_80012998(D_801279e8[0], D_801279e8[1], D_801279e8[2]);
-            func_8004a484();
+            color_rgb_bytes_store(D_801279e8[0], D_801279e8[1], D_801279e8[2]);
+            Camera_RenderViews();
         }
         D_8012946c++;
         dl_frame_seal();
-        func_8000a3a8();
+        frame_post_seal_gc();
     }
     present_barrier_and_frame_record_drain();
 }
 
-void ovl0_func_800ec9ac(f32 arg0) {
+void GameLoop_ModePlay(f32 arg0) {
     extern Cfg_800ec9ac ovl0_D_800fda08[];
     extern Pad_800ec9ac D_80121758[];
     extern Player_800ec9ac D_80128988[];
@@ -649,7 +649,7 @@ void ovl0_func_800ec9ac(f32 arg0) {
     }
 }
 
-s32 ovl0_func_800ecacc(void) {
+s32 level_pause_enter(void) {
     extern Cfg_800ecacc ovl0_D_800fda08[];
     extern u32 ovl0_D_800fe60c;
     extern Pad_800ecacc D_80121758[];
@@ -660,7 +660,7 @@ s32 ovl0_func_800ecacc(void) {
 
     s32 i;
 
-    if (func_80012b88() < 0x3A98) {
+    if (coldtbl_record_bytes_total() < 0x3A98) {
         return 0;
     }
     if (ovl0_D_800fe610 == 0) {
@@ -671,8 +671,8 @@ s32 ovl0_func_800ecacc(void) {
         ovl0_D_800fe5e1 = ((ovl0_D_800fe60c & 0x100) == 0);
         ovl0_D_800fe60c |= 0x100;
         pad_controllers_reset_all();
-        func_8008da34(0x32, 0x1F4, 0xFD);
-        func_8008da34(0, 0x1F4, 0xFE);
+        sndPauseVolume(0x32, 0x1F4, 0xFD);
+        sndPauseVolume(0, 0x1F4, 0xFE);
         speech_pause();
         D_8012a82f = 0;
         for (i = 0; i < 1; i++) {
@@ -686,7 +686,7 @@ s32 ovl0_func_800ecacc(void) {
     return 1;
 }
 
-s32 ovl0_func_800ecc1c(void) {
+s32 level_pause_exit(void) {
     extern BindEC ovl0_D_800fda08[];
     extern s32 ovl0_D_800fe60c;
     extern u8 D_801288c4;
@@ -704,9 +704,9 @@ s32 ovl0_func_800ecc1c(void) {
         }
         D_801288c4 = 0;
         D_801294f5 = 0;
-        func_8008da34(0x7F, 0x1F4, 0xFD);
-        func_8008da34(0x7F, 0x1F4, 0xFE);
-        func_8005c414();
+        sndPauseVolume(0x7F, 0x1F4, 0xFD);
+        sndPauseVolume(0x7F, 0x1F4, 0xFE);
+        Speech_EndHold();
         for (i = 0; i < 1; i++) {
             if (D_80128988[i].f0 != 0 && D_801288c4 == 0 && D_80129408 == 0) {
                 ovl0_D_800fdb98[i] &= ~ovl0_D_800fda08[i].f1A;
@@ -717,7 +717,7 @@ s32 ovl0_func_800ecc1c(void) {
     return 1;
 }
 
-s32 ovl0_func_800ecd50(s32 arg0) {
+s32 GameLoop_OnMissionEnd(s32 arg0) {
     extern s32 ovl0_D_800fe5d0;
     extern S_1216e0 D_801216e0;
     extern S_121710_u5 D_80121710;
@@ -735,7 +735,7 @@ s32 ovl0_func_800ecd50(s32 arg0) {
             D_801216e4 = 4;
             return 1;
         }
-        ovl0_func_800f09f4();
+        hud_target_entry_update();
         if (D_80121740 == 0x10) {
             ovl0_D_800fe5d0 |= 4;
             return 1;
@@ -747,7 +747,7 @@ s32 ovl0_func_800ecd50(s32 arg0) {
             D_801216e0.f4 = 3;
             ovl0_D_800fe5d0 |= 1;
         } else {
-            ovl0_func_800e1744(0x1D, 0x37, 0, 1);
+            SongMgr_PlayJingleSong(0x1D, 0x37, 0, 1);
             ovl0_D_800fe610 = 1;
         }
     }
@@ -756,7 +756,7 @@ s32 ovl0_func_800ecd50(s32 arg0) {
     return 1;
 }
 
-s32 ovl0_func_800eceb8(void) {
+s32 GameLoop_OnCutscene(void) {
     extern Actor_eceb8 *Actor_Find(const char *);
     extern s32 ovl0_D_800fe60c;
 
@@ -771,14 +771,14 @@ s32 ovl0_func_800eceb8(void) {
         ovl0_D_800fe60c |= 8;
         L3d_UpdateTriggers();
     }
-    func_80049f00(0, D_80092ce0);
+    Camera_StartCutscene(0, D_80092ce0);
     view = &D_801298f0;
-    func_8003cb3c(1.3176471f);
+    World_SetViewAspect(1.3176471f);
     view->f20 = 49.330357f;
     view->f14 = ((s32)Subtitles_LayoutHeight() * 0xAA) / 224;
     y0 = ((s32)Subtitles_LayoutHeight() - view->f14) / 2;
-    func_800129f4(0, 0, (u16)y0, Subtitles_LayoutWidth(), (u16)(Subtitles_LayoutHeight() - 1 - y0), 0, 0, 0);
-    func_8004da40(0, -4);
+    hal_SetClearRect(0, 0, (u16)y0, Subtitles_LayoutWidth(), (u16)(Subtitles_LayoutHeight() - 1 - y0), 0, 0, 0);
+    Subtitles_SetPosition(0, -4);
     ovl0_D_800fe60c |= 4;
     ovl0_D_800fe60c |= 0x100;
     ovl0_D_800fdbcc = 0.0f;
@@ -786,13 +786,13 @@ s32 ovl0_func_800eceb8(void) {
     ovl0_D_800fe5e0 = 0;
     ovl0_D_800fe5dc = 0.0f;
     ovl0_D_800fe5d8 = 3;
-    func_8003f804();
-    func_8004f1dc(0);
-    ovl0_func_800f2154(0);
+    TileTexCache_Reset();
+    hob_model_evict_chunks(0);
+    craft_contrail_stop_all(0);
     return 1;
 }
 
-s32 ovl0_func_800ed070(void) {
+s32 GameLoop_OnRespawn(void) {
     extern s32 ovl0_D_800fe5d0;
     extern s32 ovl0_D_800fe60c;
     extern S_1216e0_u7 D_801216e0;
@@ -814,26 +814,26 @@ s32 ovl0_func_800ed070(void) {
         return 1;
     }
     ovl0_D_800fe60c &= ~8;
-    ovl0_func_800f090c();
-    ovl0_func_800f2154(0);
+    hud_target_entry_reset();
+    craft_contrail_stop_all(0);
     Craft_PlaceAtStart(&D_8012898c, (u8 *)&D_8012898c + 4);
-    func_8004a3b0(0);
+    Camera_OnRespawn(0);
     view = &D_801298f0;
-    func_8003cb3c(1.0f);
+    World_SetViewAspect(1.0f);
     view->f14 = Subtitles_LayoutHeight();
     view->f20 = 65.0f;
-    func_80012a40();
-    func_8004da40((D_80121711 != 4) ? 0x24 : 0, -10);
+    hal_ClearRectOff();
+    Subtitles_SetPosition((D_80121711 != 4) ? 0x24 : 0, -10);
     ovl0_D_800fe60c &= ~4;
     ovl0_D_800fe60c &= ~0x100;
     ovl0_D_800fe610 = 0;
     ovl0_D_800fe5e0 = 0;
     ovl0_D_800fe5dc = 0.0f;
     ovl0_D_800fe5d8 = 3;
-    func_8003f804();
-    func_8004f1dc(0);
+    TileTexCache_Reset();
+    hob_model_evict_chunks(0);
     if (D_8012898c.f180 & 0x780000) {
-        ovl0_func_800f09f4();
+        hud_target_entry_update();
         ovl0_D_800fe610 = 1;
         ovl0_D_800fe5e0 = 1;
         ovl0_D_800fe5dc = 0.0f;

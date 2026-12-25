@@ -224,28 +224,28 @@ extern s32 D_801288cc;
 extern u16 D_80127b90;
 extern s32 D_80091fa0;
 
-extern void *func_800020c0(s32, s32);
-extern s32 func_800051dc(s32, s32, s32, const char *, s32);
-extern s32 func_80007358(s32, s32, s32, void *);
-extern void func_800074cc(s32);
+extern void *heap_alloc(s32, s32);
+extern s32 drive_ring_post_open(s32, s32, s32, const char *, s32);
+extern s32 engine_task_alloc(s32, s32, s32, void *);
+extern void engine_task_start(s32);
 extern u16 hal_MaterialCreateAuto(void *, void *, s32);
-extern u16 func_8001d794(u16);
+extern u16 hal_TexGetPalette(u16);
 extern u32 get_palette_texel_cursor_gap(void);
 extern s32 sprintf(char *, const char *, ...);
-extern void func_800076a8(void *, void *, DmaReq *, s32);
+extern void drive_completion_release(void *, void *, DmaReq *, s32);
 extern s32 gsys_UnloadResource();
-extern s32 func_800077ec();
-extern u8 func_800055a0(s32, s32, s32, s32, s32, void *);
-extern ReqItem *func_80007654(s32);
-extern void *func_8001d728(u16);
-extern void func_8001d764(u16, void *);
-extern s32 *func_8001d76c(u16);
-extern void func_8001d78c(u16, s32 *);
-ThingB8_u4 *func_8003fd18(s32 arg0, s32 arg1);
-void func_8003ff7c(CachedTile *t, f32 use);
-void func_800409cc(s32 *arg0);
+extern s32 engine_task_destroy();
+extern u8 drive_ring_post_read(s32, s32, s32, s32, s32, void *);
+extern ReqItem *drive_sync_wait_result(s32);
+extern void *hal_MaterialLockTexels(u16);
+extern void hal_MaterialUnlockTexels(u16, void *);
+extern s32 *hal_PaletteLock(u16);
+extern void hal_PaletteUnlock(u16, s32 *);
+ThingB8_u4 *TileCache_GetOutside(s32 arg0, s32 arg1);
+void TileCache_Touch(CachedTile *t, f32 use);
+void TileTexCache_WorkerThread(s32 *arg0);
 
-void func_8003f220(s32 arg0) {
+void TileCache_Init(s32 arg0) {
     extern s16 *D_8012861c;
     extern void *D_80128624;
     extern ThingB8 *D_8012862c;
@@ -257,7 +257,7 @@ void func_8003f220(s32 arg0) {
     u8 *buf;
     ThingB8 *t;
 
-    D_8012862c = (ThingB8 *)func_800020c0(arg0 * sizeof(ThingB8), 0);
+    D_8012862c = (ThingB8 *)heap_alloc(arg0 * sizeof(ThingB8), 0);
     D_801281e0 = arg0;
     for (i = 0; i < arg0; i++) {
         D_8012862c[i].state = i;
@@ -309,19 +309,19 @@ void func_8003f220(s32 arg0) {
     t->unk6 = 0xFFFF;
     t->unk8 = 0xFFFF;
     D_80128640 = arg0 * 2;
-    D_80128624 = func_800020c0((arg0 * 8 + D_80128640 + 1) * 12, 0);
-    D_8012861c = (s16 *)func_800020c0(D_80128640 * 2, 0);
+    D_80128624 = heap_alloc((arg0 * 8 + D_80128640 + 1) * 12, 0);
+    D_8012861c = (s16 *)heap_alloc(D_80128640 * 2, 0);
     for (i = 0; i < D_80128640; i++) {
         D_8012861c[i] = i * 5 + 1;
     }
     D_80128628 = D_80128640;
     D_80128630 = arg0 / 10;
-    buf = (u8 *)func_800020c0(D_80128630 * 200, 0);
+    buf = (u8 *)heap_alloc(D_80128630 * 200, 0);
     D_80128638[0] = buf;
     D_80128638[1] = buf + D_80128630 * 100;
 }
 
-void func_8003f4d4(u32 arg0) {
+void TileTexCache_Init(u32 arg0) {
     extern void heap_free(void *);
     extern TexSlot *D_801281e4;
     extern CacheReq D_801281f0[32];
@@ -333,7 +333,7 @@ void func_8003f4d4(u32 arg0) {
     TempTexBuf *buf;
 
     D_80128614 = ((get_palette_texel_cursor_gap() - arg0) / 2112U) + 4;
-    D_801281e4 = (TexSlot *)func_800020c0(D_80128614 * sizeof(TexSlot), 0);
+    D_801281e4 = (TexSlot *)heap_alloc(D_80128614 * sizeof(TexSlot), 0);
 
     for (i = 5; i < D_80128614; i++) {
         D_801281e4[i].prev = i - 1;
@@ -353,7 +353,7 @@ void func_8003f4d4(u32 arg0) {
     D_801281e4[4].prev = D_80128616 - 1;
     D_801281e4[4].next = 0xFFFF;
 
-    buf = (TempTexBuf *)func_800020c0(sizeof(TempTexBuf), 0);
+    buf = (TempTexBuf *)heap_alloc(sizeof(TempTexBuf), 0);
     {
         u8 *p = (u8 *)buf + 0xFFF;
         for (i = 0xFFF; i >= 0; i--, p--) {
@@ -380,24 +380,24 @@ void func_8003f4d4(u32 arg0) {
     for (i = 5; i < D_80128614; i++) {
         sprintf(buf->nameBuf, "ltex_cache_%d", i);
         D_801281e4[i].matId = hal_MaterialCreateAuto(&buf->matF0, buf, 0);
-        D_801281e4[i].texId = func_8001d794(D_801281e4[i].matId);
+        D_801281e4[i].texId = hal_TexGetPalette(D_801281e4[i].matId);
         D_801281e4[i].f8 = 0xFFFF;
     }
 
     heap_free(buf);
-    D_80128618 = func_800051dc(D_801294f0, 0, D_801288cc, "level/tex", 0);
+    D_80128618 = drive_ring_post_open(D_801294f0, 0, D_801288cc, "level/tex", 0);
 
     for (i = 0; i < 32; i++) {
         D_801285f0[i] = 0;
         D_801281f0[i].id = i;
     }
 
-    D_80128610 = func_80007358(0x42, 0x800, 10, func_800409cc);
-    func_800074cc(D_80128610);
+    D_80128610 = engine_task_alloc(0x42, 0x800, 10, TileTexCache_WorkerThread);
+    engine_task_start(D_80128610);
     get_palette_texel_cursor_gap();
 }
 
-void func_8003f804(void) {
+void TileTexCache_Reset(void) {
     extern NodeC *D_801281e4;
 
     s32 i;
@@ -418,7 +418,7 @@ void func_8003f804(void) {
     D_801281e4[4].next = 0xFFFF;
 }
 
-void *func_8003f8d8(s32 arg0, s32 arg1, s32 arg2) {
+void *TileCache_Get(s32 arg0, s32 arg1, s32 arg2) {
     extern WorldMap D_80127990;
     extern LinkNode *D_80127b9c;
     extern u16 *D_8012861c;
@@ -428,7 +428,7 @@ void *func_8003f8d8(s32 arg0, s32 arg1, s32 arg2) {
     u16 head;
 
     if (arg0 < 0 || arg0 >= D_80127990.width || arg1 < 0 || arg1 >= D_80127990.height) {
-        return func_8003fd18(arg0, arg1);
+        return TileCache_GetOutside(arg0, arg1);
     }
 
     cellIdx = arg0 + arg1 * D_80127990.width;
@@ -511,7 +511,7 @@ void *func_8003f8d8(s32 arg0, s32 arg1, s32 arg2) {
 
 #define CLAMP_X(x) ((x) < 0 ? 0 : ((x) >= D_80127990.width ? D_80127990.width - 1 : (x)))
 #define CLAMP_Y(y) ((y) < 0 ? 0 : ((y) >= D_80127990.height ? D_80127990.height - 1 : (y)))
-ThingB8_u4 *func_8003fd18(s32 arg0, s32 arg1) {
+ThingB8_u4 *TileCache_GetOutside(s32 arg0, s32 arg1) {
     extern MapState D_80127990;
     extern NodeC_u4 *D_80127b9c;
     extern ThingB8_u4 *D_8012862c;
@@ -557,8 +557,8 @@ ThingB8_u4 *func_8003fd18(s32 arg0, s32 arg1) {
         }
 
         if (((u32)base << 1) & 1U) { do { do { base->f0 = 0; base->f2 = 0; } while (0); } while (0); }
-        func_8003ff7c(base, 1.0f);
-        cur = func_8003f8d8(x, y, 0);
+        TileCache_Touch(base, 1.0f);
+        cur = TileCache_Get(x, y, 0);
         if (cur != NULL) {
             cur->f18 = arg0;
             cur->f1A = arg1;
@@ -574,17 +574,17 @@ ThingB8_u4 *func_8003fd18(s32 arg0, s32 arg1) {
         }
         return NULL;
     } else {
-        base = func_8003f8d8(x, y, 1);
+        base = TileCache_Get(x, y, 1);
         if (base != NULL) {
             if (((u32)base << 1) & 1U) { do { do { base->f0 = 0; base->f2 = 0; } while (0); } while (0); }
-        func_8003ff7c(base, 1.0f);
-            return func_8003fd18(arg0, arg1);
+        TileCache_Touch(base, 1.0f);
+            return TileCache_GetOutside(arg0, arg1);
         }
         return NULL;
     }
 }
 
-void func_8003ff7c(CachedTile *t, f32 use) {
+void TileCache_Touch(CachedTile *t, f32 use) {
     extern WorldMap_u5 D_80127990;
     extern MapNode *D_80127b9c;
     extern TexSlot_u5 *D_801281e4;
@@ -612,7 +612,7 @@ void func_8003ff7c(CachedTile *t, f32 use) {
         t->prev = 0;
         D_8012862c[0].next = t->index;
         if (t->flags & 0x20) {
-            func_8003ff7c(&D_8012862c[t->owner], 1.0f);
+            TileCache_Touch(&D_8012862c[t->owner], 1.0f);
         }
     } else {
         TileRec *rec;
@@ -632,7 +632,7 @@ void func_8003ff7c(CachedTile *t, f32 use) {
             CachedTile *owner = &D_8012862c[t->owner];
             cell = owner->x + owner->z * D_80127990.width;
             t->mapNode = owner->mapNode;
-            func_8003ff7c(owner, 1.0f);
+            TileCache_Touch(owner, 1.0f);
         } else {
             u16 next;
             t->owner = 0xFFFF;
@@ -758,7 +758,7 @@ void func_8003ff7c(CachedTile *t, f32 use) {
                 D_801285f0[cell] = 1;
                 D_801281f0[cell].slot = s;
                 D_801281f0[cell].texId = D_80127990.tcache[s->codeIdx];
-                func_800076a8(D_801294f0, D_80128610, &D_801281f0[cell], 0);
+                drive_completion_release(D_801294f0, D_80128610, &D_801281f0[cell], 0);
                 D_80091fa0++;
             }
         }
@@ -766,7 +766,7 @@ void func_8003ff7c(CachedTile *t, f32 use) {
     }
 }
 
-void func_800406d4(void) {
+void TileCache_Age(void) {
     extern NodeC *D_801281e4;
     extern ThingB8_u6 *D_8012862c;
 
@@ -810,7 +810,7 @@ void func_800406d4(void) {
     D_801281e4[0].next = 0xFFFF;
 }
 
-void func_8004092c(void) {
+void TileCache_Free(void) {
     extern s32 heap_free();
     extern s32 D_8012861c;
     extern s32 D_80128624;
@@ -823,33 +823,33 @@ void func_8004092c(void) {
     heap_free(D_80128638);
 }
 
-void func_80040980(void) {
+void TileTexCache_Free(void) {
     extern s32 heap_free();
     extern s32 D_801281e4;
     extern s32 D_80128610;
     extern s32 D_801294f0;
 
     heap_free(D_801281e4);
-    func_800077ec(D_80128610);
+    engine_task_destroy(D_80128610);
     gsys_UnloadResource(D_801294f0, D_80128618);
 }
 
-void func_800409cc(s32 *arg0) {
+void TileTexCache_WorkerThread(s32 *arg0) {
     extern u8 D_801285f0[];
 
     while (1) {
-        ReqItem *req = func_80007654(*arg0);
-        s32 *buf1 = (s32 *)func_8001d728(req->info->unk4);
-        s32 *buf2 = func_8001d76c(req->info->unk6);
+        ReqItem *req = drive_sync_wait_result(*arg0);
+        s32 *buf1 = (s32 *)hal_MaterialLockTexels(req->info->unk4);
+        s32 *buf2 = hal_PaletteLock(req->info->unk6);
         s32 i;
         s32 sz = 0x820;
 
-        func_800055a0(*arg0, 0, D_80128618, req->offset * 0x820, sz, buf1);
+        drive_ring_post_read(*arg0, 0, D_80128618, req->offset * 0x820, sz, buf1);
         for (i = 0; i < 8; i++) {
             buf2[i] = buf1[0x200 + i];
         }
-        func_8001d764(req->info->unk4, buf1);
-        func_8001d78c(req->info->unk6, buf2);
+        hal_MaterialUnlockTexels(req->info->unk4, buf1);
+        hal_PaletteUnlock(req->info->unk6, buf2);
         req->info->unkA = 1;
         D_801285f0[req->slot] = 0;
     }

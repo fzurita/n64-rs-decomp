@@ -68,15 +68,15 @@ typedef struct {
     s32 unk14;
 } Arg4_800de048;
 
-extern Slab_800ddbd0 *func_800020c0(s32, s32);
-extern s32 func_80076c70();
-extern s32 ovl0_func_800d1598();
-extern s32 ovl0_func_800dd438();
-extern s16 func_800359c8(void *);
-extern s32 ovl0_func_800e4510();
-extern s32 func_80036144();
+extern Slab_800ddbd0 *heap_alloc(s32, s32);
+extern s32 Devastator_ResetLevel();
+extern s32 Convoy_ResetLevel();
+extern s32 Atpt_ResetLevel();
+extern s16 actor_list_alloc_node(void *);
+extern s32 ai_clear_target();
+extern s32 actor_destroy();
 
-void *ovl0_func_800ddbd0(u32 size) {
+void *actor_ai_pool_alloc(u32 size) {
     extern Slab_800ddbd0 *ovl0_D_800fdcc0;
     extern Slab_800ddbd0 *ovl0_D_800fdcc4;
 
@@ -88,7 +88,7 @@ void *ovl0_func_800ddbd0(u32 size) {
     Slot_800ddbd0 *res;
 
     if (ovl0_D_800fdcc0 == NULL) {
-        ovl0_D_800fdcc0 = func_800020c0(sizeof(Slab_800ddbd0), 1);
+        ovl0_D_800fdcc0 = heap_alloc(sizeof(Slab_800ddbd0), 1);
         if (ovl0_D_800fdcc0 == NULL) {
             return NULL;
         }
@@ -125,7 +125,7 @@ void *ovl0_func_800ddbd0(u32 size) {
         cur = cur->next;
     }
 
-    cur = func_800020c0(sizeof(Slab_800ddbd0), 1);
+    cur = heap_alloc(sizeof(Slab_800ddbd0), 1);
     cur->freeCount = 4;
     for (i = 0; i < 4; i++) { cur->freeSlot[i] = 1; }
     start = 0;
@@ -165,7 +165,7 @@ found:
     return res;
 }
 
-void ovl0_func_800dde48(Arg_dde48 *arg0) {
+void actor_ai_pool_free(Arg_dde48 *arg0) {
     extern void heap_free(void *);
     extern Node10 *ovl0_D_800fdcc0;
     extern Node10 *ovl0_D_800fdcc4;
@@ -216,16 +216,16 @@ void ovl0_func_800dde48(Arg_dde48 *arg0) {
     }
 }
 
-void ovl0_func_800ddf98(void) {
+void actor_ai_pool_init(void) {
     extern s32 ovl0_D_800fdcc0;
     extern s32 ovl0_D_800fdcc4;
 
     ovl0_D_800fdcc0 = 0;
     ovl0_D_800fdcc4 = 0;
     ovl0_D_800fdcc0 = 0;
-    ovl0_func_800d1598();
-    ovl0_func_800dd438();
-    func_80076c70();
+    Convoy_ResetLevel();
+    Atpt_ResetLevel();
+    Devastator_ResetLevel();
 }
 
 void actor_ai_pool_shutdown(void) {
@@ -252,8 +252,8 @@ void actor_ai_pool_shutdown(void) {
     }
 }
 
-s32 ovl0_func_800de048(Obj_800de048 **arg0, s32 arg1, Arg2_800de048 *arg2, void (*arg3)(void *, void *, void *), Arg4_800de048 *arg4) {
-    Obj_800de048 *obj = ovl0_func_800ddbd0(arg1 + 0x1AC);
+s32 actor_ai_create(Obj_800de048 **arg0, s32 arg1, Arg2_800de048 *arg2, void (*arg3)(void *, void *, void *), Arg4_800de048 *arg4) {
+    Obj_800de048 *obj = actor_ai_pool_alloc(arg1 + 0x1AC);
 
     if (obj != NULL) {
         u16 id;
@@ -278,7 +278,7 @@ s32 ovl0_func_800de048(Obj_800de048 **arg0, s32 arg1, Arg2_800de048 *arg2, void 
         obj->unk128 = 0;
         obj->unk12C = 6;
         obj->unk12D = 6;
-        obj->unk130 = func_800359c8(arg2);
+        obj->unk130 = actor_list_alloc_node(arg2);
         obj->unk150 = 0;
         obj->unk17C = 0;
         arg2->unk10 = obj;
@@ -291,14 +291,14 @@ s32 ovl0_func_800de048(Obj_800de048 **arg0, s32 arg1, Arg2_800de048 *arg2, void 
     return 0;
 }
 
-s32 ovl0_func_800de144(s32 *arg0) {
-    ovl0_func_800e4510(*arg0);
-    ovl0_func_800dde48(*arg0);
+s32 actor_ai_destroy(s32 *arg0) {
+    ai_clear_target(*arg0);
+    actor_ai_pool_free(*arg0);
     return 1;
 }
 
-void ovl0_func_800de180(void *arg0) {
+void actor_ai_despawn_if_flagged(void *arg0) {
     if ((*(u8 *)((s8 *)(arg0) + (0x1A4))) != 0) {
-        func_80036144((*(u16 *)((s8 *)(arg0) + (0x198))));
+        actor_destroy((*(u16 *)((s8 *)(arg0) + (0x198))));
     }
 }

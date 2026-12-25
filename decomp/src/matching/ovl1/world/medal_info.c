@@ -59,7 +59,7 @@ typedef struct StatRec {
 extern s32 ovl1_D_800972a0;
 
 extern void * asset_load_file();
-u8 ovl1_func_800ab220(MedalReq_u4 *req, MedalStats *stats);
+u8 medal_eval_criteria_mask(MedalReq_u4 *req, MedalStats *stats);
 
 void medal_info_load(void) {
     extern s32 ovl1_D_800bfe8c;
@@ -67,7 +67,7 @@ void medal_info_load(void) {
     ovl1_D_800bfe8c = asset_load_file(&ovl1_D_800972a0);
 }
 
-u8 ovl1_func_800aafe0(u8 arg0, u8 *arg1) {
+u8 medal_eval_level_tier(u8 arg0, u8 *arg1) {
     extern MedalCheck ovl1_D_800bfe80;
     extern MedalReq *ovl1_D_800bfe8c;
 
@@ -83,14 +83,14 @@ u8 ovl1_func_800aafe0(u8 arg0, u8 *arg1) {
         ovl1_D_800bfe80.f06 = req->f07;
         ovl1_D_800bfe80.f07 = req->f09;
         ovl1_D_800bfe80.f08 = req->f0B;
-        if (ovl1_func_800ab220(&ovl1_D_800bfe80, arg1) == 0x1F) {
+        if (medal_eval_criteria_mask(&ovl1_D_800bfe80, arg1) == 0x1F) {
             return i;
         }
     }
     return i;
 }
 
-u8 ovl1_func_800ab118(u8 *arg0) {
+u8 medal_calc_rank_from_levels(u8 *arg0) {
     u8 i;
     u8 acc = 0;
 
@@ -106,7 +106,7 @@ u8 ovl1_func_800ab118(u8 *arg0) {
     return acc;
 }
 
-void ovl1_func_800ab170(u8 arg0, u8 arg1) {
+void medal_load_tier_threshold(u8 arg0, u8 arg1) {
     extern MedalCur ovl1_D_800bfe80;
     extern MedalReq_u3 *ovl1_D_800bfe8c;
 
@@ -132,7 +132,7 @@ static inline u8 calc_acc(MedalStats *stats) {
     return acc;
 }
 
-u8 ovl1_func_800ab220(MedalReq_u4 *req, MedalStats *stats) {
+u8 medal_eval_criteria_mask(MedalReq_u4 *req, MedalStats *stats) {
     u32 acc = calc_acc(stats);
     u8 res = 0x1F;
     if (stats->time > req->time) {
@@ -153,7 +153,7 @@ u8 ovl1_func_800ab220(MedalReq_u4 *req, MedalStats *stats) {
     return res;
 }
 
-u8 ovl1_func_800ab2e4(StatRec *s) {
+u8 medal_calc_accuracy_pct(StatRec *s) {
     u8 pct;
     if (s->denom != 0) {
         pct = (u8)((s->num * 100U) / s->denom);

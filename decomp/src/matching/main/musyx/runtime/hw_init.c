@@ -425,13 +425,12 @@ extern void s3dHandle(void);
 extern void seqHandle(void);
 extern void synthHandle(void);
 extern void hwStreamFlushVoices(void);
-extern void func_80084d80(void);
+extern void hwStreamUpdate(void);
 extern u32 osAiSetFrequency(u32);
 extern void hwResetVoice(u16 v, u32 z);
 extern void hwAddVoiceToStudio(u8, u8);
 void hwInitSyncQueue(void);
 extern void hwInitMixerBufs(u32 frq);
-extern void hwInitObjTables(u32 numVoices, u32 frq);
 extern void hwInitStudioRates(u32 frq, u16 *rates);
 extern void hwRegisterMixerUpdate(void);
 extern s32 hwFreeAllStudios();
@@ -442,42 +441,23 @@ extern void hwStopVoice(HW_VOICE_N64 *);
 extern int hwActivateVoice();
 extern void salCalcVolume(s16 *outL, s16 *outR, u32 vol, u32 pan, u32 span, s16 *outS, u32 auxVol, s16 *outAux);
 extern s32 hwRemoveVoiceFromStudio(u8);
-extern void hwAllocStudioBuf(u8, void *);
 extern int hwFreeStudioBuf();
 extern s32 msgq_sync_init_pair();
 void hwDisableIrq(void);
 void hwEnableIrq(void);
 void hwIRQEnterCritical(void);
 void hwIRQLeaveCritical(void);
-extern __inline__ void hwInitBody(u32 *frq, u16 numVoices, u16 rate, s8 mode);
-void hwInit(u32 *frq, u16 numVoices, u16 rate, u32 flags);
-extern __inline__ void hwInitBody_g1(u32 *frq, u16 numVoices, u16 rate, s8 mode);
-void hwInitEx(u32 *frq, u16 numVoices, u16 rate, u32 flags);
 void hwExit(void);
 void hwSetHooks(SAL_HOOKS_N64 *hooksTablePtr);
 s32 hwIsActive(s32 voiceIndex);
-u32 hwGlobalActivity(void);
 void hwRelease(u32 v, u8 flag);
 void hwSetADSR(u32 v, ADSR_N64 *_adsr);
-void hwStart(u32 voiceIdx);
 void hwKeyOff(int slot_idx);
-void hwSetPitch(int slot, u16 val);
-void hwSetVolume
-               (int rec_table_index,u32 volFixed,u32 panFixed,
-               u32 spanFixed,u32 fxFixed);
 void hwChangeStudio(u32 voiceIdWord, u8 destStudioByte);
-void hwDeactivateVoice(u32 voiceIdRaw);
-void hwAddInput(u8 forwarded_studio_input_arg, void *in);
-void hwRemoveInput(u8 forwarded_studio_input_arg);
-u32 hwGetPos(int slot_idx);
 s32 hwTransAddr(s32 sampleAddrWord);
 void hwSetActive(void);
-void func_8007ef84(s32 count);
+void hwInitSampleCache(s32 count);
 void hwInitStreamCache(u16 count);
-void func_80081380(void);
-void func_800813c8(void);
-void hwIRQEnterCritical(void);
-void func_80081430(void);
 void vi_mutex_static_init(void);
 
 void hwDaemonThread(void *arg) {
@@ -517,7 +497,7 @@ void hwDaemonThread(void *arg) {
     }
 }
 
-void func_8007e494(STUDIO_IN_RS *in) {
+void hwAllocStudioBuf(STUDIO_IN_RS *in) {
     extern u32 D_801352dc;
     extern u32 D_801352d8;
 
@@ -550,14 +530,14 @@ void func_8007e494(STUDIO_IN_RS *in) {
             obj->coeff[3] = 0x7FFF;
         }
         osWritebackDCache(obj, 0x48);
-        func_80081380();
+        hwDisableIrq();
         D_801352dc = 0;
         D_801352d8 = (u32)obj;
-        func_800813c8();
+        hwEnableIrq();
     }
 }
 
-void func_8007e670(u16 count, u32 freq) {
+void hwInitObjTables(u16 count, u32 freq) {
     extern u32 D_8013527c;
 
     u16 i;
@@ -598,7 +578,7 @@ void hwInitCaches(u16 unit_scale, u32 norm_input, u8 table_idx) {
     voice_rt_tbl_pp = (u32)((void *(*)(u32, u32))D_80135378)(D_80135290 * 0x18, 0);
     osCreateMesgQueue(D_801352a0, D_801352b8, 1);
     D_801352bc = 0;
-    func_8007ef84(D_80135290);
+    hwInitSampleCache(D_80135290);
     hwInitStreamCache(D_80095020[table_idx] * unit_scale);
 }
 
@@ -688,7 +668,7 @@ void hwAdvanceVoicePos(HW_VOICE_RS_u6 *v, u16 step) {
     }
 }
 
-void func_8007ef84(s32 count) {
+void hwInitSampleCache(s32 count) {
     s32 i;
     D_801352e8 = (u32)SAL_MALLOC(msx_hw_hooks, count * sizeof(SAMPLE_BLK_N64), 0);
     D_801352ec = (u32)SAL_MALLOC(msx_hw_hooks, count * 0x100, 0);
@@ -1153,7 +1133,7 @@ void hwBuildVoiceSubRec(HW_VOICE_RS_u12 *hv, u16 offset, u8 ch) {
 }
 
 #define CUR (((VOICE_REC_RS_u13 *)D_801352c0)[*D_801352c4])
-void func_80080280(u32 outBuf, u16 offset) {
+void hwBuildMixerRecords(u32 outBuf, u16 offset) {
     extern u32 D_8013527c;
     extern u32 D_801352c0;
     extern u32 D_801352d8;
@@ -1197,7 +1177,7 @@ void func_80080280(u32 outBuf, u16 offset) {
     }
 }
 
-void func_8008057c(void) {
+void hwSyncVoicePos(void) {
     extern HW_VOICE_RS_u14 *D_8013527c;
 
     s32 i;
@@ -1216,7 +1196,7 @@ void func_8008057c(void) {
         seqHandle(); \
         synthHandle(); \
     } \
-    func_80080280(D_80135210[idx], off); \
+    hwBuildMixerRecords(D_80135210[idx], off); \
     off += 0xC0; \
     cnt++;
 static __inline__ void hwWaitRspDone_rs(void) {
@@ -1281,7 +1261,7 @@ static __inline__ void hwYieldWait_rs(void) {
     }
 }
 
-void func_80080604(void) {
+void hwMixerUpdate(void) {
     extern u32 D_80135210[24];
 
     s32 mask;
@@ -1311,7 +1291,7 @@ void func_80080604(void) {
         if (D_80135310 != end_pos) {
             off = 0;
             cnt = 0;
-            func_8008057c();
+            hwSyncVoicePos();
             if (D_80135310 < end_pos) {
                 pos = D_80135310;
                 while (pos < end_pos && cnt < D_801352be) {
@@ -1337,12 +1317,12 @@ void func_80080604(void) {
         hwStartRSPTask();
         D_80135286 ^= 1;
         if (D_80095660 != 0) {
-            func_80084d80();
+            hwStreamUpdate();
         }
     } else {
         D_80135310 = end_pos;
     }
-    func_80081430();
+    hwIRQLeaveCritical();
 }
 
 static __inline__ void hwInitStudio_rs(u32 mixFrq, u16 rate) {
@@ -1359,20 +1339,20 @@ static __inline__ void hwInitStudio_rs(u32 mixFrq, u16 rate) {
     }
 }
 
-void func_80080ae4(u32 *frq, u16 numVoices, u16 rate, u8 mode) {
+void hwInitBody(u32 *frq, u16 numVoices, u16 rate, u8 mode) {
     u8 i;
     f32 t;
     if (numVoices > 0x20) {
         numVoices = 0x20;
     }
     D_801352bd = 0;
-    func_8007e670(numVoices, *frq);
+    hwInitObjTables(numVoices, *frq);
     hwInitCaches(numVoices, *frq, mode);
     hwInitStudio_rs(*frq, rate);
     D_80135310 = 0xFFFF;
     D_80135344 = 0;
     D_80135348 = 0;
-    SAL_REGISTER_MIXER(msx_hw_hooks.pad_04[1], func_80080604);
+    SAL_REGISTER_MIXER(msx_hw_hooks.pad_04[1], hwMixerUpdate);
     t = (f32)*frq / 60.0f;
     D_8013528c = (u32)(t / 192.0f + 0.5f);
     D_80135288 = D_8013528c;
@@ -1403,7 +1383,7 @@ static __inline__ void hwSpawnDaemon_rs(u32 *frq) {
     osStartThread(D_80135010);
 }
 
-s32 func_80080d38(u32 *frq, u16 voices, u16 flags, u32 mode) {
+s32 hwInit(u32 *frq, u16 voices, u16 flags, u32 mode) {
     u8 n;
 
     D_80135278 = 0;
@@ -1421,7 +1401,7 @@ s32 func_80080d38(u32 *frq, u16 voices, u16 flags, u32 mode) {
     } else {
         n = 1;
     }
-    func_80080ae4(frq, voices, flags, n);
+    hwInitBody(frq, voices, flags, n);
     return 0;
 }
 
@@ -1430,7 +1410,7 @@ static __inline__ void hwFrameDone_rs(void) {
     D_80135312 = D_8013527a;
     while (D_80135312 > 0) {
     }
-    SAL_FRAME_CB(msx_hw_hooks, func_80080604);
+    SAL_FRAME_CB(msx_hw_hooks, hwMixerUpdate);
 }
 
 static __inline__ void hwYieldWait_rs_u18(void) {
@@ -1443,7 +1423,7 @@ static __inline__ void hwYieldWait_rs_u18(void) {
     }
 }
 
-void func_80080ea0(void) {
+void hwExit(void) {
     extern u32 D_801352d8;
     extern void osSendMesg(void *, void *, s32);
     extern u32 D_80135210;
@@ -1488,7 +1468,7 @@ static __inline__ void hwYieldWait_rs_u19(void) {
     }
 }
 
-void func_8008106c(void) {
+void hwSuspend(void) {
     extern u32 D_801352d8;
 
     if (D_80095660 != 0) {
@@ -1565,7 +1545,7 @@ void hwInitSamplePlayback(u32 v, SAMPLE_INFO_RS *smp, u8 set_defadsr) {
     }
 }
 
-void func_80081380(void) {
+void hwDisableIrq(void) {
     extern s32 osRecvMesg();
 
     if (D_8009502c == 0) {
@@ -1574,7 +1554,7 @@ void func_80081380(void) {
     D_8009502c += 1;
 }
 
-void func_800813c8(void) {
+void hwEnableIrq(void) {
     extern s32 osSendMesg();
 
     s32 temp_v0;
@@ -1594,7 +1574,7 @@ void hwIRQEnterCritical(void) {
     osRecvMesg(&D_80135320, 0, 1);
 }
 
-void func_80081430(void) {
+void hwIRQLeaveCritical(void) {
     extern s32 osSendMesg();
 
     osSendMesg(&D_80135320, 0, 0);
@@ -1608,7 +1588,7 @@ void vi_mutex_static_init(void) {
     osSendMesg(&D_80135320, 0, 0);
 }
 
-s32 func_800814a0(u32 *frq, u16 voices, u16 flags, u32 mode) {
+s32 hwInitEx(u32 *frq, u16 voices, u16 flags, u32 mode) {
     u8 n;
 
     vi_mutex_static_init();
@@ -1624,17 +1604,17 @@ s32 func_800814a0(u32 *frq, u16 voices, u16 flags, u32 mode) {
     } else {
         n = 1;
     }
-    func_80080ae4(frq, voices, flags, n);
+    hwInitBody(frq, voices, flags, n);
     return 0;
 }
 
-s32 func_80081554(s32 arg0) {
+s32 hwIsActive(s32 arg0) {
     extern s32 D_8013527c;
 
     return (*(u8 *)(((arg0 * 0x68) + D_8013527c))) != 0;
 }
 
-s32 func_80081580(void) {
+s32 hwGlobalActivity(void) {
     return 0;
 }
 
@@ -1646,7 +1626,7 @@ static __inline__ void hwStopVoice_rs(HW_VOICE_RS_u29 *v) {
     v->envTime = v->rtime;
 }
 
-void func_80081588(u32 voice, u8 stopNow) {
+void hwRelease(u32 voice, u8 stopNow) {
     extern u32 D_8013527c;
 
     u32 base = D_8013527c;
@@ -1657,7 +1637,7 @@ void func_80081588(u32 voice, u8 stopNow) {
     }
 }
 
-void func_800815e0(u32 voice, ADSR_N64 *adsr) {
+void hwSetADSR(u32 voice, ADSR_N64 *adsr) {
     extern u32 D_8013527c;
 
     u32 base = D_8013527c;
@@ -1668,7 +1648,7 @@ void func_800815e0(u32 voice, ADSR_N64 *adsr) {
     v->rtime = adsr->rtime;
 }
 
-void func_80081640(u16 arg0) {
+void hwStart(u16 arg0) {
     extern s32 D_8013527c;
 
     void *temp_v1;
@@ -1683,17 +1663,17 @@ void func_80081640(u16 arg0) {
     (*(u16 *)((s8 *)(temp_v1) + (0x48))) = (u16) (*(u16 *)((s8 *)(temp_v1) + (0x20)));
 }
 
-void func_80081694(s32 arg0) {
+void hwKeyOff(s32 arg0) {
     extern s32 D_8013527c;
 
     (*(s8 *)((s8 *)(((arg0 * 0x68) + D_8013527c)) + (1))) = 0;
 }
 
-void func_800816bc(void) {
+void hwSetPriority(void) {
 
 }
 
-void func_800816c4(s32 arg0, s16 arg1) {
+void hwSetPitch(s32 arg0, s16 arg1) {
     extern s32 D_8013527c;
 
     if ((u32) (arg1 & 0xFFFF) < 0x2001U) {
@@ -1703,7 +1683,7 @@ void func_800816c4(s32 arg0, s16 arg1) {
     (*(s16 *)((s8 *)(((arg0 * 0x68) + D_8013527c)) + (4))) = 0x2000;
 }
 
-void func_80081724(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+void hwSetVolume(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern s32 D_8013527c;
 
     s32 temp_a1;
@@ -1740,17 +1720,17 @@ void hwOff(u32 voice) {
     }
 }
 
-void func_80081840(s32 arg0) {
+void hwDeactivateVoice(s32 arg0) {
     extern s32 D_8013527c;
 
     (*(s8 *)(((arg0 * 0x68) + D_8013527c))) = 0;
 }
 
-void func_80081868(STUDIO_IN_RS *in) {
-    func_8007e494(in);
+void hwAddInput(STUDIO_IN_RS *in) {
+    hwAllocStudioBuf(in);
 }
 
-void func_80081884(void) {
+void hwRemoveInput(void) {
     extern s32 D_801352d8;
 
     if (D_801352d8 != 0) {
@@ -1759,7 +1739,7 @@ void func_80081884(void) {
     }
 }
 
-s32 func_800818c0(s32 arg0) {
+s32 hwGetPos(s32 arg0) {
     extern s32 D_8013527c;
 
     return (*(s32 *)((s8 *)(((arg0 * 0x68) + D_8013527c)) + (0x14)));
@@ -1805,7 +1785,7 @@ void hwCopyStreamVoiceState(u16 *src_ptr, int dstByteOffset)
   return;
 }
 
-s32 func_80081950(s32 arg0) {
+s32 hwTransAddr(s32 arg0) {
     s32 temp_v1;
     s32 var_a0;
 
@@ -1817,22 +1797,22 @@ s32 func_80081950(s32 arg0) {
     return var_a0;
 }
 
-void func_80081994(void) {
+void hwInitSampleMem(void) {
 
 }
 
-void func_8008199c(void) {
+void hwPrepareSample(void) {
 
 }
 
-void func_800819a4(void) {
+void hwRemoveSample(void) {
 
 }
 
-void func_800819ac(void) {
+void hwFinishUpdate(void) {
 
 }
 
-void func_800819b4(void) {
+void hwSetActive(void) {
     D_80135278 = 1;
 }

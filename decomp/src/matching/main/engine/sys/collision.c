@@ -225,7 +225,7 @@ f32 World_GetHeight(f32 x, f32 z, s32 cache, WorldHit *out) {
     return h;
 }
 
-f32 func_8005cbd0(const f32 x, const f32 z, s32 cache, WorldHit_u1 *out) {
+f32 World_GetHeightEx(const f32 x, const f32 z, s32 cache, WorldHit_u1 *out) {
     extern WorldMap_u1 D_80127990;
 
         s8 h[4][4];
@@ -385,7 +385,7 @@ f32 func_8005cbd0(const f32 x, const f32 z, s32 cache, WorldHit_u1 *out) {
     return ht;
 }
 
-f32 func_8005d4d4(f32 x0, f32 y0, f32 z0, f32 dx, f32 dy, f32 dz, TileHeights *tile) {
+f32 World_LosStep(f32 x0, f32 y0, f32 z0, f32 dx, f32 dy, f32 dz, TileHeights *tile) {
     s32 row, col;
     f32 bestT;
 
@@ -546,7 +546,7 @@ s32 World_LineOfSight(Vec3 *from, Vec3 *delta, s32 cache, WorldHit_u3 *out) {
                     } else {
                         lz = (z - (f32)(s32)z) * 4.0f;
                     }
-                    tx = func_8005d4d4(lx, y, lz, dx * 4.0f, dy, dz * 4.0f, tile);
+                    tx = World_LosStep(lx, y, lz, dx * 4.0f, dy, dz * 4.0f, tile);
                     if (tx >= 1.0f) {
                         t = 1.0f;
                     } else {
@@ -571,7 +571,7 @@ s32 World_LineOfSight(Vec3 *from, Vec3 *delta, s32 cache, WorldHit_u3 *out) {
                 } else {
                     lz = (z - (f32)(s32)z) * 4.0f;
                 }
-                tz = func_8005d4d4(lx, y, lz, stepX * 4.0f, dy * tx, dz * tx * 4.0f, tile);
+                tz = World_LosStep(lx, y, lz, stepX * 4.0f, dy * tx, dz * tx * 4.0f, tile);
                 if (tz < 1.0f) {
                     t += (tx * tz) * (1.0f - t);
                     break;
@@ -610,7 +610,7 @@ s32 World_LineOfSight(Vec3 *from, Vec3 *delta, s32 cache, WorldHit_u3 *out) {
                 } else {
                     lz = (z - (f32)(s32)z) * 4.0f;
                 }
-                tx = func_8005d4d4(lx, y, lz, dx * tz * 4.0f, dy * tz, stepZ * 4.0f, tile);
+                tx = World_LosStep(lx, y, lz, dx * tz * 4.0f, dy * tz, stepZ * 4.0f, tile);
                 if (tx < 1.0f) {
                     t += (tz * tx) * (1.0f - t);
                     break;

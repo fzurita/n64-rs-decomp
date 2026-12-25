@@ -233,99 +233,99 @@ extern s32 ovl1_D_80096fa8;
 extern u8 D_80121711;
 
 extern void pad_records_pump(void);
-extern void func_800097c4(void);
+extern void ring_cursor_zeroer(void);
 extern void dl_frame_seal(void);
 extern void present_barrier_and_frame_record_drain(void);
-extern void func_8000a3a8(void);
+extern void frame_post_seal_gc(void);
 extern void dl_segment_begin(HalView *);
-extern void func_8001277c(void);
-extern void func_800127ac(void);
-extern void func_80012930(s32, s32, s32, f32, f32);
+extern void dc0_retry_wait(void);
+extern void frame_counter_reset(void);
+extern void dl_color_store_and_coldtbl_gradient_set(s32, s32, s32, f32, f32);
 extern void Model_InitSystem(s32);
 extern void cast_walk_rec_init_triple(HalMatrix *, f32, f32, f32);
 extern s32 sprintf(char *, char *, ...);
-extern void func_8004b780(void *, Vec3 *, f32);
-extern void func_8004bbf8(char *);
-extern void func_8004c218(s32);
-extern void func_8004dbe0(void);
+extern void Glow_Draw(void *, Vec3 *, f32);
+extern void Glow_LoadTexture(char *);
+extern void TexAnim_Init(s32);
+extern void hob_model_init(void);
 extern void hob_model_load(char *, void *, s32, s32);
 extern void Model_Draw(HalView *, ModelInst *, Vec3 *, f32);
-extern void func_80058cc0(void *, void *, s32);
+extern void ui_layer_list_insert_sorted(void *, void *, s32);
 extern void *LayerPool_BuildDrawList(void *);
 extern void LayerPool_SetVisible(void *, void *, s32);
-extern void func_8005a480(Vec3 *, Vec3 *, Vec3 *, Vec3 *, f32, f32, f32);
+extern void Camera_SplineLookAtEx(Vec3 *, Vec3 *, Vec3 *, Vec3 *, f32, f32, f32);
 extern f32 math_ease_in_out_quad(f32);
-extern void func_80062dec(u8);
-extern u8 func_8006385c(u8);
-extern void func_8006e830(void);
+extern void save_unlock_flag_set(u8);
+extern u8 save_unlock_flag_get(u8);
+extern void pad_button_states_update(void);
 extern u32 Input_GetMenuKeys(u8);
 extern void sndSeqVolume(s32, s32, s32, s32);
-extern void func_8008d91c(s32, s32, s32);
+extern void sndVolume(s32, s32, s32);
 extern void sndSilence(void);
 extern u8 sndIsIdle(void);
-extern void func_8008db88(s32, s32, s32);
-extern void *ovl1_func_800a4c2c(char *, s32, s32, s32, void *, s32);
-extern void ovl1_func_800a4df0(void *);
-extern void ovl1_func_800a4e04(void *, s16, s16);
+extern void sndFXStart(s32, s32, s32);
+extern void *backdrop_jpeg_create(char *, s32, s32, s32, void *, s32);
+extern void Backdrop_Release(void *);
+extern void Backdrop_SetPosition(void *, s16, s16);
 extern void *Backdrop_GetLayer(void *);
 extern void Fade_Begin(void *, HalView *, f32);
-extern u8 ovl1_func_800a52bc(void *, HalView *, f32);
+extern u8 Fade_Update(void *, HalView *, f32);
 extern u8 Fade_IsActive(void);
-extern void ovl1_func_800a53c8(void *, HalView *);
+extern void Fade_End(void *, HalView *);
 extern f32 frame_timer_step_dt(void);
-extern s32 func_8001296c(s32, s32, s32);
-extern s32 func_80012988(s32);
+extern s32 dl_color_bytes_store(s32, s32, s32);
+extern s32 tex_alt_state_flag_set(s32);
 extern u32 hal_SetDefaultRenderMode(s32);
 extern s32 level_objects_load(void *);
 extern s32 LayerPool_Create(s32);
-extern void func_80077130(s32, s32, s32, s32);
+extern void Font_Load(s32, s32, s32, s32);
 extern void *memcpy(void *, const void *, u32);
 extern void c_memcpy(void *, void *, u32);
-extern void *func_800020c0(u32, s32);
-extern void func_80007ff0(void *, s32, s32);
-extern void func_80012900(void *);
+extern void *heap_alloc(u32, s32);
+extern void mem_fill_byte_fast(void *, s32, s32);
+extern void node_pending_pair_clear(void *);
 extern void hal_MtxIdentity(void *);
-extern u32 func_8002bca0(u8 *);
-extern u8 *func_8004d09c(u8);
-extern u16 func_80079d28(s32, u8);
-extern u16 func_80079d9c(s32, u8);
-extern s16 func_80079e58(s32, u8);
+extern u32 strlen(u8 *);
+extern u8 *string_table_get(u8);
+extern u16 Font_GetSolidMaterial(s32, u8);
+extern u16 Font_GetAlphaMaterial(s32, u8);
+extern s16 Font_GetCharWidth(s32, u8);
 extern void sound_load_song_data(s32, s32);
-extern void func_8005b368(s32);
-extern s32 func_8005b468(s32);
+extern void Audio_PushGroup(s32);
+extern s32 sound_get_song_data(s32);
 extern s32 sndSeqPlay(s32, s32, s32, s32);
 extern void sndAddEmitter(void *, Vec3_u3 *, Vec3_u3 *, f32, f32, s32, s32, s32, s32);
 extern void sndAddEmitterEx(void *, Vec3_u3 *, Vec3_u3 *, f32, f32, s32, s32, s32, s32, s32);
-extern void func_8008df84(ReverbCfg *);
+extern void sndAddStudioInput(ReverbCfg *);
 extern void sndAddListener(void *, Vec3_u3 *, Vec3_u3 *, Vec3_u3 *, Vec3_u3 *, f32, f32, f32, s32, s32);
 extern void sndUpdateEmitter(void *, Vec3_u4 *, Vec3_u4 *, u8);
 extern void sndUpdateListener(void *, Vec3_u4 *, Vec3_u4 *, Vec3_u4 *, Vec3_u4 *, s32);
 extern Actor *Actor_FindIn(void *, char *);
-extern Actor *func_8003efc8(void *, Vec3_u5 *, char *);
-extern void *func_8004bd04(ModelInst_u5 *);
+extern Actor *level_spline_find_by_name(void *, Vec3_u5 *, char *);
+extern void *Glow_Create(ModelInst_u5 *);
 extern ModelInst_u5 *hob_inst_create(char *);
 extern void hob_mesh_scale_vertex_colors(void *, f32 *);
 extern void Model_SetDrawFlags(ModelInst_u5 *, void *, s32, s32);
 extern void Camera_SplineLookAt(Vec3_u5 *, Vec3_u5 *, Vec3_u5 *, Vec3_u5 *, f32);
-extern char *ovl1_func_8009f838(char *);
+extern char *Hangar_ExtractModelName(char *);
 extern s32 string_compare_strlen_bound(void *, void *);
-extern s32 func_80079960();
-extern s32 func_80012854();
-extern s32 func_8008dfac();
+extern s32 Font_Detach();
+extern s32 desc_chunk_list_append();
+extern s32 sndRemoveStudioInput();
 void Scroller_InitView(void);
 f32 ui_hangar_text_layout(u8 row, HalNode_u2 *node);
-void ovl1_func_800a9d48(u8 idx);
+void ui_hangar_audio_init(u8 idx);
 void ui_hangar_audio_update(f32 dt, f32 yOff, u32 group);
 void ui_hangar_models_init(u8 idx);
-void ovl1_func_800aa928(u8 arg0);
-void ovl1_func_800aaa9c(void);
-void ovl1_func_800aaae8(void *arg0);
-void ovl1_func_800aab24(ItemList *list);
-void ovl1_func_800aab90(u8 arg0);
+void Scroller_LoadPlayerCraft(u8 arg0);
+void Scroller_Free(void);
+void ui_hangar_list_clear(void *arg0);
+void Scroller_FreeObjects(ItemList *list);
+void Scroller_FreeFlyBy(u8 arg0);
 s32 *ui_hangar_camera_update(f32 arg0);
-void ovl1_func_800aacd8(s32 unused0);
-void ovl1_func_800aacf4(ListHead20 *list, ListNode *node);
-void ovl1_func_800aad30(ListHead10 *list, ListNode *node);
+void Scroller_HwCallLocked(s32 unused0);
+void ui_hangar_list_append(ListHead20 *list, ListNode *node);
+void ui_hangar_node_append(ListHead10 *list, ListNode *node);
 
 #define LIST_PREPEND(head, nd) do { \
     if (((nd)->next = (head)) != NULL) { \
@@ -336,8 +336,8 @@ void ovl1_func_800aad30(ListHead10 *list, ListNode *node);
 } while (0)
 void ui_hangar_viewer_run(u8 mode, u8 chapter) {
     extern void vec3_add_inplace(HalMatrix *, f32, f32, f32);
-    extern void func_80017edc(HalMatrix *, f32);
-    extern void func_80017f78(HalMatrix *, f32);
+    extern void sincos_rotate_buffer_scaled(HalMatrix *, f32);
+    extern void rot_matrix_angle_neg_call(HalMatrix *, f32);
     extern void rot_matrix_angle_fill(HalMatrix *, f32);
     extern void hal_MtxSetScale(HalMatrix *, f32, f32, f32);
     extern void hob_inst_destroy(ModelInst *);
@@ -368,7 +368,7 @@ void ui_hangar_viewer_run(u8 mode, u8 chapter) {
 
     Scroller_InitView();
     sprintf(name, "planet_%d", chapter);
-    planet = ovl1_func_800a4c2c(name, 2, 0x40, 0x20, NULL, D_801294f0);
+    planet = backdrop_jpeg_create(name, 2, 0x40, 0x20, NULL, D_801294f0);
     camY = -5.0f;
     fogEnd = 1.1f;
     fogStart = 15.0f;
@@ -377,29 +377,29 @@ void ui_hangar_viewer_run(u8 mode, u8 chapter) {
     frame = 0;
     sfxDone = 0;
     state = 0;
-    ovl1_func_800a4e04(planet, -0x140, 0x96);
-    func_80058cc0(ovl1_D_800bfe10, Backdrop_GetLayer(planet), 0xA);
+    Backdrop_SetPosition(planet, -0x140, 0x96);
+    ui_layer_list_insert_sorted(ovl1_D_800bfe10, Backdrop_GetLayer(planet), 0xA);
     flyT = 0.0f;
     phase3 = 0.0f;
     timer = 0.0f;
     tail = 0.0f;
-    func_8004dbe0();
+    hob_model_init();
     hob_model_load("frontend/starwars/starwars", NULL, 0, 0);
-    ovl1_func_800aa928(chapter);
+    Scroller_LoadPlayerCraft(chapter);
     ui_hangar_models_init(chapter);
-    ovl1_func_800a9d48(chapter);
-    func_8004c218(4);
-    func_8004bbf8("frontend/ref_TM");
+    ui_hangar_audio_init(chapter);
+    TexAnim_Init(4);
+    Glow_LoadTexture("frontend/ref_TM");
     speed = (ui_hangar_text_layout(chapter, &node) / 28.8f) * 1.05f;
 
     while (1) {
         u8 seen;
         dt = frame_timer_step_dt();
         pad_records_pump();
-        func_8006e830();
+        pad_button_states_update();
         finished = 0;
-        func_8001277c();
-        func_800097c4();
+        dc0_retry_wait();
+        ring_cursor_zeroer();
         timer += dt;
         ovl1_D_800bfe20.root = NULL;
         ovl1_D_800bfe20.bitmaps = LayerPool_BuildDrawList(ovl1_D_800bfe10);
@@ -408,13 +408,13 @@ void ui_hangar_viewer_run(u8 mode, u8 chapter) {
         LIST_PREPEND(ovl1_D_800bfe20.root, &ovl1_D_800bfb60[0].inst->node);
         Model_InitSystem(1);
         dl_segment_begin(&ovl1_D_800bfe20);
-        func_800127ac();
+        frame_counter_reset();
         ovl1_D_800bfe20.root = NULL;
         ovl1_D_800bfe20.bitmaps = LayerPool_BuildDrawList(ovl1_D_800bfe14);
         switch (state) {
         case 0:
             cast_walk_rec_init_triple(&node.local, 0.6f, camY, 4.2f);
-            func_80017edc(&node.local, -72.0f);
+            sincos_rotate_buffer_scaled(&node.local, -72.0f);
             vec3_add_inplace(&node.local, 0.0f, -0.12f, 0.0f);
             LIST_PREPEND(ovl1_D_800bfe20.root, &node);
             state = 1;
@@ -442,7 +442,7 @@ void ui_hangar_viewer_run(u8 mode, u8 chapter) {
             }
         draw_crawl:
             cast_walk_rec_init_triple(&node.local, 0.2f, camY, 4.2f);
-            func_80017edc(&node.local, -72.0f);
+            sincos_rotate_buffer_scaled(&node.local, -72.0f);
             vec3_add_inplace(&node.local, 0.0f, -0.12f, 0.0f);
             LIST_PREPEND(ovl1_D_800bfe20.root, &node);
             break;
@@ -457,9 +457,9 @@ void ui_hangar_viewer_run(u8 mode, u8 chapter) {
             if (flyT > 2.1f) {
                 y = 150.0f - (((flyT - 2.1f) * 128.0f) / 2.9f);
             }
-            ovl1_func_800a4e04(planet, -0x140, (s16) (s32) y);
+            Backdrop_SetPosition(planet, -0x140, (s16) (s32) y);
             if (phase3 == 1.0f) {
-                ovl1_func_800aaae8(&node);
+                ui_hangar_list_clear(&node);
                 fogEnd = 1.5f;
                 state = 4;
                 fogStart = 20.0f;
@@ -470,7 +470,7 @@ void ui_hangar_viewer_run(u8 mode, u8 chapter) {
             u8 n;
             tail += dt;
             if ((tail > 0.3f) && !sfxDone) {
-                func_8008db88(0x24, 0x73, 0x40);
+                sndFXStart(0x24, 0x73, 0x40);
                 sfxDone = 1;
             }
             for (n = 0; n < ovl1_D_800bdbb4[chapter]; n++) {
@@ -498,10 +498,10 @@ void ui_hangar_viewer_run(u8 mode, u8 chapter) {
                     t = r;
                 }
                 hal_MtxSetScale(m, 0.0125f, 0.0125f, 0.0125f);
-                func_8005a480(&ovl1_D_800bfbd0[n].route, &ovl1_D_800bfbd0[n].origin, &ovl1_D_800bfbd0[n].pos, &ovl1_D_800bfbd0[n].rot, 4.0f, 0.0125f, t);
+                Camera_SplineLookAtEx(&ovl1_D_800bfbd0[n].route, &ovl1_D_800bfbd0[n].origin, &ovl1_D_800bfbd0[n].pos, &ovl1_D_800bfbd0[n].rot, 4.0f, 0.0125f, t);
                 rot_matrix_angle_fill(m, ovl1_D_800bfbd0[n].rot.z);
-                func_80017edc(m, ovl1_D_800bfbd0[n].rot.x);
-                func_80017f78(m, ovl1_D_800bfbd0[n].rot.y);
+                sincos_rotate_buffer_scaled(m, ovl1_D_800bfbd0[n].rot.x);
+                rot_matrix_angle_neg_call(m, ovl1_D_800bfbd0[n].rot.y);
                 ovl1_D_800bfbd0[n].pos.x += 0.625f;
                 ovl1_D_800bfbd0[n].pos.y += 1.375f;
                 vec3_add_inplace(m, ovl1_D_800bfbd0[n].pos.x, ovl1_D_800bfbd0[n].pos.y, ovl1_D_800bfbd0[n].pos.z);
@@ -509,7 +509,7 @@ void ui_hangar_viewer_run(u8 mode, u8 chapter) {
                 eye.x = 0.0f;
                 eye.y = flyT;
                 eye.z = 0.0f;
-                func_8004b780(ovl1_D_800bfbd0[n].craftFX, &eye, 6.0f);
+                Glow_Draw(ovl1_D_800bfbd0[n].craftFX, &eye, 6.0f);
             }
             break;
         }
@@ -519,8 +519,8 @@ void ui_hangar_viewer_run(u8 mode, u8 chapter) {
             HalMatrix *m = &ovl1_D_800bfb60[1].inst->node.local;
             obj->pos.z = planetZ;
             hal_MtxSetScale(m, obj->scale.x * 0.2f, obj->scale.y * 0.2f, obj->scale.z * 0.2f);
-            func_80017edc(m, obj->rot.x);
-            func_80017f78(m, obj->rot.y);
+            sincos_rotate_buffer_scaled(m, obj->rot.x);
+            rot_matrix_angle_neg_call(m, obj->rot.y);
             rot_matrix_angle_fill(m, obj->rot.z);
             vec3_add_inplace(m, obj->pos.x, obj->pos.y, obj->pos.z * 0.2f);
             if (((u32) obj << 1) & 1U) { pad_records_pump(); }
@@ -541,18 +541,18 @@ void ui_hangar_viewer_run(u8 mode, u8 chapter) {
                 LayerPool_SetVisible(ovl1_D_800bfe10, Backdrop_GetLayer(planet), 1);
             }
         }
-        func_80012930(0, 0, 0, fogStart, fogEnd);
+        dl_color_store_and_coldtbl_gradient_set(0, 0, 0, fogStart, fogEnd);
         Model_InitSystem(0);
         dl_segment_begin(&ovl1_D_800bfe20);
         dl_frame_seal();
-        func_8000a3a8();
-        { u8 u = func_8006385c((u8) (chapter + 1)); u16 s = 0; if (u) s = (Input_GetMenuKeys(mode) & 0x9000) != 0; seen = s; }
-        if (ovl1_func_800a52bc(ovl1_D_800bfe14, &ovl1_D_800bfe20, dt)) {
+        frame_post_seal_gc();
+        { u8 u = save_unlock_flag_get((u8) (chapter + 1)); u16 s = 0; if (u) s = (Input_GetMenuKeys(mode) & 0x9000) != 0; seen = s; }
+        if (Fade_Update(ovl1_D_800bfe14, &ovl1_D_800bfe20, dt)) {
             break;
         }
         if ((seen || finished) && !Fade_IsActive()) {
             sndSeqVolume(0, 0x12C, ovl1_D_800bfb58, 1);
-            func_8008d91c(0, 0x12C, 0xFE);
+            sndVolume(0, 0x12C, 0xFE);
             Fade_Begin(ovl1_D_800bfe14, &ovl1_D_800bfe20, 16.0f);
         }
     }
@@ -560,13 +560,13 @@ void ui_hangar_viewer_run(u8 mode, u8 chapter) {
     while (!sndIsIdle()) {
     }
     present_barrier_and_frame_record_drain();
-    ovl1_func_800a53c8(ovl1_D_800bfe14, &ovl1_D_800bfe20);
-    ovl1_func_800a4df0(planet);
-    ovl1_func_800aacd8(chapter);
-    ovl1_func_800aab90(chapter);
-    ovl1_func_800aab24(&node);
-    ovl1_func_800aaa9c();
-    func_80062dec((u8) (chapter + 1));
+    Fade_End(ovl1_D_800bfe14, &ovl1_D_800bfe20);
+    Backdrop_Release(planet);
+    Scroller_HwCallLocked(chapter);
+    Scroller_FreeFlyBy(chapter);
+    Scroller_FreeObjects(&node);
+    Scroller_Free();
+    save_unlock_flag_set((u8) (chapter + 1));
 }
 
 void Scroller_InitView(void) {
@@ -586,11 +586,11 @@ void Scroller_InitView(void) {
     ovl1_D_800bfe20.f24 = 0.1171875f;
     ovl1_D_800bfe20.f28 = 78.125f;
     hal_SetDefaultRenderMode(0);
-    func_8001296c(0, 0, 0);
-    func_80012988(1);
+    dl_color_bytes_store(0, 0, 0);
+    tex_alt_state_flag_set(1);
     ovl1_D_800bfe10 = LayerPool_Create(8);
     ovl1_D_800bfe14 = LayerPool_Create(8);
-    func_80077130(ovl1_D_800bfe10, 3, 1, 0x10);
+    Font_Load(ovl1_D_800bfe10, 3, 1, 0x10);
     ovl1_D_800bfe7c = level_objects_load("frontend/starwars");
 }
 
@@ -649,23 +649,23 @@ f32 ui_hangar_text_layout(u8 row, HalNode_u2 *node) {
     f32 y;
     u8 ch;
 
-    text = func_8004d09c(ovl1_D_800bdbb0[row]);
+    text = string_table_get(ovl1_D_800bdbb0[row]);
     count = 0;
-    for (i = 0; i < func_8002bca0(text); i++) {
+    for (i = 0; i < strlen(text); i++) {
         if (text[i] != '\n' && text[i] != '*') {
             count++;
         }
     }
 
-    ovl1_D_800bfbc0 = func_800020c0(count * sizeof(ScrollerLetter), 0);
+    ovl1_D_800bfbc0 = heap_alloc(count * sizeof(ScrollerLetter), 0);
     p = text;
     lineBreak = NULL;
     rowIdx = 0;
-    func_80007ff0(node, 0, sizeof(HalNode_u2));
+    mem_fill_byte_fast(node, 0, sizeof(HalNode_u2));
     y = 0.0f;
 
     do {
-        ScrollerLine *trow = func_800020c0(sizeof(ScrollerLine), 0);
+        ScrollerLine *trow = heap_alloc(sizeof(ScrollerLine), 0);
         u32 vertIdx;
         u8 spaces;
         f32 x;
@@ -678,7 +678,7 @@ f32 ui_hangar_text_layout(u8 row, HalNode_u2 *node) {
 
     retry:
         trow->verts = NULL;
-        func_80007ff0(trow, 0, 0x5C);
+        mem_fill_byte_fast(trow, 0, 0x5C);
         trow->flags = 0x60009;
         spaces = 0;
         vertIdx = 0;
@@ -695,15 +695,15 @@ f32 ui_hangar_text_layout(u8 row, HalNode_u2 *node) {
             if (ch == '\n' || ch == 0 || lineBreak == p || (x > 7.7f && ch == ' ')) {
                 lineBreak = NULL;
                 if (vertIdx != 0) {
-                    trow->objVerts = func_800020c0(vertIdx * 12, 0);
+                    trow->objVerts = heap_alloc(vertIdx * 12, 0);
                     trow->verts = trow->objVerts;
                     c_memcpy(trow->verts, verts, vertIdx * 12);
                 }
                 trow->numVerts = vertIdx;
-                func_80012900(trow);
+                node_pending_pair_clear(trow);
 
                 if (vertIdx != 0) {
-                    f32 lastX = trow->verts[vertIdx - 4].x + (f32)func_80079e58(3, lastCh) * 0.015625f * sx;
+                    f32 lastX = trow->verts[vertIdx - 4].x + (f32)Font_GetCharWidth(3, lastCh) * 0.015625f * sx;
                     if (centre) {
                         f32 off = (8.7f - lastX) * 0.5f;
                         for (i = 0; i < vertIdx; i++) {
@@ -735,7 +735,7 @@ f32 ui_hangar_text_layout(u8 row, HalNode_u2 *node) {
                         trow->verts[i].x -= 4.35f;
                     }
                 }
-                ovl1_func_800aad30(node, trow);
+                ui_hangar_node_append(node, trow);
                 y += 1.2f;
                 break;
             }
@@ -758,15 +758,15 @@ f32 ui_hangar_text_layout(u8 row, HalNode_u2 *node) {
                 x = -0.065217376f;
                 break;
             default: {
-                u16 alpha = func_80079d9c(3, ch);
-                u16 solid = func_80079d28(3, ch);
+                u16 alpha = Font_GetAlphaMaterial(3, ch);
+                u16 solid = Font_GetSolidMaterial(3, ch);
                 u16 mat = (alpha != 0xFFFF) ? alpha : solid;
                 lastCh = ch;
                 Scroller_InitRow(&ovl1_D_800bfbc0[rowIdx], mat, x, y, sx, sy, &verts[vertIdx], vertIdx, ovl1_D_800bdc38);
-                ovl1_func_800aacf4(trow, &ovl1_D_800bfbc0[rowIdx]);
+                ui_hangar_list_append(trow, &ovl1_D_800bfbc0[rowIdx]);
                 vertIdx += 4;
                 rowIdx++;
-                x += (f32)func_80079e58(3, ch) * 0.015625f * sx;
+                x += (f32)Font_GetCharWidth(3, ch) * 0.015625f * sx;
                 break;
             }
             }
@@ -791,7 +791,7 @@ static __inline__ Mtx *Scroller_SetMatrix(f32 y) {
     return &ovl1_D_800bfa60;
 }
 
-void ovl1_func_800a9d48(u8 idx) {
+void ui_hangar_audio_init(u8 idx) {
     extern u8 *ovl1_D_800bdbb8[][4];
     extern FlyObj ovl1_D_800bfbd0[];
 
@@ -802,11 +802,11 @@ void ovl1_func_800a9d48(u8 idx) {
     Mtx *m = NULL;
     u8 i;
 
-    func_80007ff0(&zero, 0, sizeof(Vec3_u3));
-    func_8005b368(2);
+    mem_fill_byte_fast(&zero, 0, sizeof(Vec3_u3));
+    Audio_PushGroup(2);
     sound_load_song_data(D_801294f0, 2);
-    func_8008d91c(0x7F, 0x32, 0xFE);
-    func_8008d91c(0x78, 0x32, 0xFD);
+    sndVolume(0x7F, 0x32, 0xFE);
+    sndVolume(0x78, 0x32, 0xFD);
 
     ovl1_D_800bfa90.f00 = 0xA0;
     ovl1_D_800bfa90.f1A = 1;
@@ -818,9 +818,9 @@ void ovl1_func_800a9d48(u8 idx) {
     ovl1_D_800bfa90.f20 = 0xF5C;
     ovl1_D_800bfa90.f22 = 0x1999;
     ovl1_D_800bfa90.f24 = 0x800;
-    func_8008df84(&ovl1_D_800bfa90);
+    sndAddStudioInput(&ovl1_D_800bfa90);
 
-    ovl1_D_800bfb58 = sndSeqPlay(2, 2, func_8005b468(2), 0);
+    ovl1_D_800bfb58 = sndSeqPlay(2, 2, sound_get_song_data(2), 0);
 
     for (i = 0; i < ovl1_D_800bdbb4[idx]; i++) {
         Vec3_u3 *epos = &ovl1_D_800bfbd0[i].pos;
@@ -937,8 +937,8 @@ void ui_hangar_audio_update(f32 dt, f32 yOff, u32 group) {
 
 void ui_hangar_models_init(u8 idx) {
     extern void vec3_add_inplace(void *, f32, f32, f32);
-    extern void func_80017edc(void *, f32);
-    extern void func_80017f78(void *, f32);
+    extern void sincos_rotate_buffer_scaled(void *, f32);
+    extern void rot_matrix_angle_neg_call(void *, f32);
     extern void rot_matrix_angle_fill(void *, f32);
     extern void hal_MtxSetScale(void *, f32, f32, f32);
     extern char *ovl1_D_800bdbb8[][4];
@@ -962,7 +962,7 @@ void ui_hangar_models_init(u8 idx) {
         Actor *g;
         void *mtx;
 
-        o->inst = hob_inst_create(ovl1_func_8009f838(o->name));
+        o->inst = hob_inst_create(Hangar_ExtractModelName(o->name));
         if (i == 1) {
             tint[0] = (f32)ovl1_D_800bdc38[0] / 256.0f;
             tint[1] = (f32)ovl1_D_800bdc38[1] / 256.0f;
@@ -976,8 +976,8 @@ void ui_hangar_models_init(u8 idx) {
         o->scale = g->scale;
         mtx = o->inst->mtx;
         hal_MtxSetScale(mtx, o->scale.x, o->scale.y, o->scale.z);
-        func_80017edc(mtx, o->rot.x);
-        func_80017f78(mtx, o->rot.y);
+        sincos_rotate_buffer_scaled(mtx, o->rot.x);
+        rot_matrix_angle_neg_call(mtx, o->rot.y);
         rot_matrix_angle_fill(mtx, o->rot.z);
         vec3_add_inplace(mtx, o->pos.x, o->pos.y, o->pos.z);
     }
@@ -998,9 +998,9 @@ void ui_hangar_models_init(u8 idx) {
         ovl1_D_800bfbd0[i].inst = hob_inst_create(ovl1_D_800bdbb8[idx][i]);
         ovl1_D_800bfbd0[i].inst->f04 = ovl1_D_800bdc3c;
         ovl1_D_800bfbd0[i].t = (f32)i * -0.05f;
-        ovl1_D_800bfbd0[i].glow = func_8004bd04(ovl1_D_800bfbd0[i].inst);
+        ovl1_D_800bfbd0[i].glow = Glow_Create(ovl1_D_800bfbd0[i].inst);
         sprintf(name, "route_%d", (u16)(i % 3));
-        a = func_8003efc8(ovl1_D_800bfe7c, &ovl1_D_800bfbd0[i].spline, name);
+        a = level_spline_find_by_name(ovl1_D_800bfe7c, &ovl1_D_800bfbd0[i].spline, name);
         ovl1_D_800bfbd0[i].offset = a->pos;
         Camera_SplineLookAt(&ovl1_D_800bfbd0[i].spline, &ovl1_D_800bfbd0[i].offset, &ovl1_D_800bfbd0[i].pos, &ovl1_D_800bfbd0[i].ang, 0.0f);
         ovl1_D_800bfbd0[i].prevPos.x = 0.0f;
@@ -1009,7 +1009,7 @@ void ui_hangar_models_init(u8 idx) {
     }
 }
 
-void ovl1_func_800aa928(u8 arg0) {
+void Scroller_LoadPlayerCraft(u8 arg0) {
     extern EntryA ovl1_D_800bdbb8[];
     extern EntryB ovl1_D_800bdbf8[];
 
@@ -1069,31 +1069,31 @@ void ovl1_func_800aa928(u8 arg0) {
     }
 }
 
-void ovl1_func_800aaa9c(void) {
+void Scroller_Free(void) {
     extern s32 heap_free();
     extern s32 ovl1_D_800bfe10;
     extern s32 ovl1_D_800bfe14;
     extern s32 ovl1_D_800bfe7c;
 
     heap_free(ovl1_D_800bfe7c);
-    func_80079960(3);
+    Font_Detach(3);
     heap_free(ovl1_D_800bfe14);
     heap_free(ovl1_D_800bfe10);
 }
 
-void ovl1_func_800aaae8(void *arg0) {
+void ui_hangar_list_clear(void *arg0) {
     s32 *var_s0;
 
     var_s0 = (*(s32 **)((s8 *)(arg0) + (0x10)));
     if (var_s0 != NULL) {
         do {
-            func_80012854(var_s0);
+            desc_chunk_list_append(var_s0);
             var_s0 = *var_s0;
         } while (var_s0 != NULL);
     }
 }
 
-void ovl1_func_800aab24(ItemList *list) {
+void Scroller_FreeObjects(ItemList *list) {
     extern void heap_free(void *);
     extern void *ovl1_D_800bfbc0;
 
@@ -1110,7 +1110,7 @@ void ovl1_func_800aab24(ItemList *list) {
     heap_free(ovl1_D_800bfbc0);
 }
 
-void ovl1_func_800aab90(u8 arg0) {
+void Scroller_FreeFlyBy(u8 arg0) {
     extern void hob_inst_destroy(s32);
     extern Unk800bfb60 ovl1_D_800bfb60[];
     extern Unk800bfbd0 ovl1_D_800bfbd0[];
@@ -1140,11 +1140,11 @@ s32 *ui_hangar_camera_update(f32 arg0) {
     return &ovl1_D_800bfa60;
 }
 
-void ovl1_func_800aacd8(s32 unused0) {
-    func_8008dfac();
+void Scroller_HwCallLocked(s32 unused0) {
+    sndRemoveStudioInput();
 }
 
-void ovl1_func_800aacf4(ListHead20 *list, ListNode *node) {
+void ui_hangar_list_append(ListHead20 *list, ListNode *node) {
     ListNode *cur;
     if (list->head == NULL) {
         list->head = node;
@@ -1158,7 +1158,7 @@ void ovl1_func_800aacf4(ListHead20 *list, ListNode *node) {
     node->prev = cur;
 }
 
-void ovl1_func_800aad30(ListHead10 *list, ListNode *node) {
+void ui_hangar_node_append(ListHead10 *list, ListNode *node) {
     ListNode *cur;
     if (list->head == NULL) {
         list->head = node;

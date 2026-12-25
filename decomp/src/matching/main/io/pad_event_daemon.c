@@ -104,10 +104,9 @@ extern s32 D_80101b58;
 extern s32 D_80102388;
 extern u8 D_80102332;
 
-extern f32 func_80002dd0(void);
-extern s32 func_80007c20(f32);
-extern s32 func_80035908(PadRecord_u0 *);
 extern f32 vi_time_ratio_sample(void);
+extern s32 func_80007c20(f32);
+extern s32 motor_rumble_start(PadRecord_u0 *);
 extern s32 osMotorStart(PadRecord *);
 extern void osContInit(void *, void *, void *);
 extern s32 osEepromProbe(void *);
@@ -145,7 +144,7 @@ void pad_motor_ramp_tick_all_channels(void) {
                     pad_record_entries[i].on_dur = (f32)pad_record_entries[i].ramp->on_table[idx] * (1.0f - frac) + (f32)pad_record_entries[i].ramp->on_table[idx + 1] * frac;
                     pad_record_entries[i].off_dur = (f32)pad_record_entries[i].ramp->off_table[idx] * (1.0f - frac) + (f32)pad_record_entries[i].ramp->off_table[idx + 1] * frac;
                 }
-                pad_record_entries[i].ramp_elapsed += func_80002dd0();
+                pad_record_entries[i].ramp_elapsed += vi_time_ratio_sample();
             } else {
                 pad_record_entries[i].motor_active = 0;
                 pad_record_entries[i].sync_latch_id = -1;
@@ -181,7 +180,7 @@ void pad_motor_ramp_tick_all_channels(void) {
                         }
                     }
                     if (pad_record_entries[i].motor_on == 0) {
-                        if (func_80035908(&pad_record_entries[i]) == 0) {
+                        if (motor_rumble_start(&pad_record_entries[i]) == 0) {
                         do_sample:
                             pad_record_entries[i].motor_on = 1;
                             pad_record_entries[i].phase_timer = pad_record_entries[i].on_dur;
@@ -197,7 +196,7 @@ void pad_motor_ramp_tick_all_channels(void) {
                         }
                     }
                 }
-                pad_record_entries[i].phase_timer -= func_80002dd0();
+                pad_record_entries[i].phase_timer -= vi_time_ratio_sample();
             }
         } else {
         no_pad:

@@ -50,8 +50,8 @@ typedef struct {
     f32 sizeZ;
 } Box;
 
-extern u32 func_8000fd2c(void *, s32, s32);
-extern void func_80017f78(Mtx3x4 *, f32);
+extern u32 record_emit_driver(void *, s32, s32);
+extern void rot_matrix_angle_neg_call(Mtx3x4 *, f32);
 extern void rot_matrix_angle_fill(Mtx3x4 *, f32);
 extern void func_80013e38(Mtx_80051660 *, Vec3_80051660 *, Vec3_80051660 *);
 extern f32 math_scalar_util_1(f32, f32);
@@ -59,7 +59,7 @@ extern void rot_matrix_angle_fill_b(Mtx_80051660 *, f32);
 extern double fabs(double);
 void basis_orthonormalize(Frame_80051770 *arg0);
 
-void func_80051250(void *arg0, s32 arg1, s32 arg2) {
+void hob_node_tree_set_flags(void *arg0, s32 arg1, s32 arg2) {
     void *temp_a0;
     void *temp_v0;
     void *var_s0;
@@ -78,14 +78,14 @@ void func_80051250(void *arg0, s32 arg1, s32 arg2) {
             }
             temp_a0 = (*(s32 **)((s8 *)(var_s0) + (0xC)));
             if (temp_a0 != NULL) {
-                func_80051250(temp_a0, arg1, arg2);
+                hob_node_tree_set_flags(temp_a0, arg1, arg2);
             }
             var_s0 = (*(s32 **)(var_s0));
         } while (var_s0 != NULL);
     }
 }
 
-void func_800512e4(Node_800512e4 *arg0, Entry_800512e4 *arg1) {
+void hob_node_tree_emit_meshes(Node_800512e4 *arg0, Entry_800512e4 *arg1) {
     while (arg0 != NULL) {
         if (arg0->list != NULL) {
             Node_800512e4 *cur = arg0->list;
@@ -95,13 +95,13 @@ void func_800512e4(Node_800512e4 *arg0, Entry_800512e4 *arg1) {
                     i++;
                 }
                 if (arg1[i].key == NULL) {
-                    func_8000fd2c(cur, 0, 0);
+                    record_emit_driver(cur, 0, 0);
                 }
                 cur = cur->next;
             } while (cur != NULL);
         }
         if (arg0->child != NULL) {
-            func_800512e4(arg0->child, arg1);
+            hob_node_tree_emit_meshes(arg0->child, arg1);
         }
         arg0 = arg0->next;
     }
@@ -150,13 +150,13 @@ void matrix_scatter_copy_orthonormalize(void *arg0, void *arg1) {
     basis_orthonormalize((Frame_80051770 *)arg0);
 }
 
-void func_800515d8(OutObj *arg0, s32 arg1, f32 arg2, f32 arg3) {
+void pose_set_euler(OutObj *arg0, s32 arg1, f32 arg2, f32 arg3) {
     extern void sincos_rotate_buffer_apply(Mtx3x4 *);
 
     Mtx3x4 mat;
 
     sincos_rotate_buffer_apply(&mat);
-    func_80017f78(&mat, arg2);
+    rot_matrix_angle_neg_call(&mat, arg2);
     rot_matrix_angle_fill(&mat, arg3);
     arg0->unkC = mat.m[0][2];
     arg0->unk10 = mat.m[1][1];
@@ -199,7 +199,7 @@ void basis_orthonormalize(Frame_80051770 *arg0) {
     func_80013f98(&arg0->fwd, &arg0->up, &sp10);
 }
 
-void func_800517d0(BasisObj *arg0) {
+void pose_orthonormalize_clamp(BasisObj *arg0) {
     extern void func_80013f98(Vec3f *, Vec3f *, Vec3f *);
     extern f32 hal_VecNormalize(Vec3f *);
 
@@ -229,7 +229,7 @@ void func_800517d0(BasisObj *arg0) {
     }
 }
 
-s32 func_800518e8(Vec3f_u9 *arg0, Box *arg1, s32 arg2) {
+s32 Box_ContainsPoint(Vec3f_u9 *arg0, Box *arg1, s32 arg2) {
     if (arg0->x < arg1->minX) {
         return 0;
     }

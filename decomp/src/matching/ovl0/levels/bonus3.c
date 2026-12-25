@@ -21,19 +21,19 @@ extern s32 Script_WinMission(void);
 extern s32 Script_AddDeferredCall(void *, f32);
 extern s32 Script_GetActorHealth(void *);
 extern s32 Script_DamageActor();
-extern s32 ovl0_func_800b90fc();
+extern s32 Script_AddEvent();
 extern s32 Script_SetFlag(s32, u8);
 extern f32 Script_ActorFollowPathB(void *, void *);
 extern void Script_QueueBoxSong(void *, s32);
 void Mission_Bonus3_Damagerebgenerator_e5c3b(void);
-void ovl0_func_800face0(void);
-void ovl0_func_800fadf8(void);
+void Mission_Bonus3_DestroyShieldGen(void);
+void Mission_Bonus3_ScheduleAtatCutscene(void);
 void Mission_Bonus3_CutsceneCameraonATAT_Say126_Say127_Etc(void);
-void ovl0_func_800faed4(void);
+void Mission_Bonus3_ScheduleRogueCutscene(void);
 void Mission_Bonus3_CutsceneCameraonRogue_Say2bd_Say11a_Etc(void);
-void ovl0_func_800faf74(void);
-void ovl0_func_800fafa0(void);
-void ovl0_func_800fafcc(void);
+void Mission_Bonus3_OnAtstWaveCue(void);
+void Mission_Bonus3_OnProbeWaveCue(void);
+void Mission_Bonus3_OnWalkersAdvancingCue(void);
 
 s32 Mission_Bonus3_Update(void) {
     extern s32 Script_GetCounter(s32);
@@ -59,7 +59,7 @@ s32 Mission_Bonus3_Update(void) {
         Script_PlayCutscene(&ovl0_D_8009ad60);
         Script_SayDelayed(0x11, 0.0f);
         Script_SayDelayed(6, 0.0f);
-        Script_AddDeferredCall(&ovl0_func_800face0, 5.0f);
+        Script_AddDeferredCall(&Mission_Bonus3_DestroyShieldGen, 5.0f);
     }
     if ((Script_GetCounter(4) == 8) && (ovl0_D_800feddc == 0)) {
         Script_WinMission();
@@ -77,35 +77,35 @@ void Mission_Bonus3_Damagerebgenerator_e5c3b(void) {
     Script_DamageActor(&ovl0_D_8009ad50, 0x42);
 }
 
-void ovl0_func_800face0(void) {
+void Mission_Bonus3_DestroyShieldGen(void) {
     Script_DamageActor(&ovl0_D_8009ad50, 0x321);
 }
 
-s32 ovl0_func_800fad04(void) {
+s32 Mission_Bonus3_Init(void) {
     extern f32 Script_SayDelayed();
 
     ovl0_D_800fedd4 = 0;
     ovl0_D_800fedd8 = 0;
     ovl0_D_800feddc = 0;
     ovl0_D_800fedd0 = 0;
-    ovl0_func_800b90fc(&ovl0_func_800fadf8, 0, 0, 2, 3);
-    ovl0_func_800b90fc(&ovl0_func_800faf74, 0, 0, 3, 4);
-    ovl0_func_800b90fc(&ovl0_func_800faed4, 0, 0, 3, 6);
-    ovl0_func_800b90fc(&ovl0_func_800fafcc, 6, 1, 0, 0);
-    ovl0_func_800b90fc(&ovl0_func_800fafa0, 0, 0, 4, 4);
+    Script_AddEvent(&Mission_Bonus3_ScheduleAtatCutscene, 0, 0, 2, 3);
+    Script_AddEvent(&Mission_Bonus3_OnAtstWaveCue, 0, 0, 3, 4);
+    Script_AddEvent(&Mission_Bonus3_ScheduleRogueCutscene, 0, 0, 3, 6);
+    Script_AddEvent(&Mission_Bonus3_OnWalkersAdvancingCue, 6, 1, 0, 0);
+    Script_AddEvent(&Mission_Bonus3_OnProbeWaveCue, 0, 0, 4, 4);
     Script_SayDelayed(0x2BC, 0);
     return 0;
 }
 
-s32 ovl0_func_800fade8(void) {
+s32 Mission_Bonus3_Start(void) {
     return 0;
 }
 
-s32 ovl0_func_800fadf0(void) {
+s32 Mission_Bonus3_End(void) {
     return 0;
 }
 
-void ovl0_func_800fadf8(void) {
+void Mission_Bonus3_ScheduleAtatCutscene(void) {
     Script_AddDeferredCall(&Mission_Bonus3_CutsceneCameraonATAT_Say126_Say127_Etc, 3.0f);
 }
 
@@ -129,7 +129,7 @@ void Mission_Bonus3_CutsceneCameraonATAT_Say126_Say127_Etc(void) {
     Script_PlayJingle(4);
 }
 
-void ovl0_func_800faed4(void) {
+void Mission_Bonus3_ScheduleRogueCutscene(void) {
     Script_AddDeferredCall(&Mission_Bonus3_CutsceneCameraonRogue_Say2bd_Say11a_Etc, 5.0f);
     ovl0_D_800fedd0 = 1;
     Script_QueueBoxSong(&ovl0_D_8009add0, 1);
@@ -149,21 +149,21 @@ void Mission_Bonus3_CutsceneCameraonRogue_Say2bd_Say11a_Etc(void) {
     Script_PlayJingle(3);
 }
 
-void ovl0_func_800faf74(void) {
+void Mission_Bonus3_OnAtstWaveCue(void) {
     extern f32 Script_SayDelayed(s32, f32);
 
     Script_SayDelayed(0x21C, 0.5f);
     Script_SayDelayed(0x13E, 0.0f);
 }
 
-void ovl0_func_800fafa0(void) {
+void Mission_Bonus3_OnProbeWaveCue(void) {
     extern f32 Script_SayDelayed(s32, f32);
 
     Script_SayDelayed(0x230, 0.5f);
     Script_SayDelayed(0x13A, 0.0f);
 }
 
-void ovl0_func_800fafcc(void) {
+void Mission_Bonus3_OnWalkersAdvancingCue(void) {
     extern s32 Script_GetCounter();
     extern f32 Script_SayDelayed();
 

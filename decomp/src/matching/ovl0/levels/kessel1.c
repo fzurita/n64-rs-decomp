@@ -9,36 +9,36 @@ extern s32 ovl0_D_800fecb4;
 extern s32 ovl0_D_800fecb0;
 extern f32 ovl0_D_800fecb8;
 
-extern s32 ovl0_func_800b907c();
+extern s32 Script_SetByte7041de();
 extern u8 Script_SetFlag(s32, s32);
 extern s32 Script_GetFlag(s32);
 extern void Script_SetBonusBit(s32);
 extern void Script_FailMission(void);
 extern void Script_WinMission(void);
 extern void Script_PlayCutscene(void *);
-extern void ovl0_func_800b9244(void *, f32, s32, f32);
+extern void Script_SendToActor(void *, f32, s32, f32);
 extern void Script_SayDelayed(s32, f32);
 extern void Script_PlayJingle(s32);
 extern void Script_QueueBoxSong();
-extern s32 ovl0_func_800b90fc();
-extern void ovl0_func_800b9648();
-extern void ovl0_func_800b95c4();
+extern s32 Script_AddEvent();
+extern void Script_ForceBoxSong();
+extern void Script_Say();
 void Mission_Kessel1_Song_Vare4(f32 arg0);
-void ovl0_func_800f6ab8(void);
-void ovl0_func_800f6ad4(void);
-void ovl0_func_800f6af0(void);
+void Mission_Kessel1_OnTrainCheckpoint1(void);
+void Mission_Kessel1_OnTrainCheckpoint2(void);
+void Mission_Kessel1_OnTrainCheckpoint3(void);
 void Mission_Kessel1_Say26c_Say15c(void);
-void ovl0_func_800f6b5c(void);
+void Mission_Kessel1_ResetTrainMusicState(void);
 static const char s_musicrng[] = "MUSICRNG_LevelSettings";
 
 
-s32 ovl0_func_800f6650(void) {
+s32 Mission_KileII_End(void) {
     extern s32 Script_GetCounter();
 
     s32 temp_s0;
 
     temp_s0 = Script_GetCounter(0x80);
-    ovl0_func_800b907c(-(temp_s0 + Script_GetCounter(0x80)));
+    Script_SetByte7041de(-(temp_s0 + Script_GetCounter(0x80)));
     return 0;
 }
 
@@ -71,7 +71,7 @@ s32 Mission_Kessel1_Update(f32 arg0) {
         Script_FailMission();
         Script_PlayCutscene("camera1");
         Script_SayDelayed(0x267, 0.0f);
-        ovl0_func_800b9244("train_1_engine", 0.05f, 0, 5.0f);
+        Script_SendToActor("train_1_engine", 0.05f, 0, 5.0f);
         Script_PlayJingle(6);
     }
     temp_v0_2 = Script_GetCounter(3);
@@ -86,7 +86,7 @@ s32 Mission_Kessel1_Update(f32 arg0) {
         Script_WinMission();
         Script_SetBonusBit(1);
         Script_SetBonusBit(2);
-        ovl0_func_800b9244("train_1_engine", 0.025f, 0, 5.0f);
+        Script_SendToActor("train_1_engine", 0.025f, 0, 5.0f);
         Script_SayDelayed(0x11E, 1.0f);
         Script_SayDelayed(0x277, 0.0f);
     }
@@ -119,7 +119,7 @@ void Mission_Kessel1_Song_Vare4(f32 arg0) {
     }
 }
 
-s32 ovl0_func_800f697c(void) {
+s32 Mission_Kessel1_Init(void) {
     extern s32 Script_SetObjectiveBit();
 
     ovl0_D_800feca0 = 0;
@@ -129,48 +129,48 @@ s32 ovl0_func_800f697c(void) {
     ovl0_D_800fecb0 = 0;
     ovl0_D_800fecb4 = 0;
     ovl0_D_800fecb8 = 0.0f;
-    ovl0_func_800b90fc(&ovl0_func_800f6ab8, 0xA, 1, 0, 0);
-    ovl0_func_800b90fc(&ovl0_func_800f6ad4, 0xC, 1, 0, 0);
-    ovl0_func_800b90fc(&ovl0_func_800f6af0, 0xE, 1, 0, 0);
-    ovl0_func_800b90fc(&Mission_Kessel1_Say26c_Say15c, 0, 0, 5, 2);
+    Script_AddEvent(&Mission_Kessel1_OnTrainCheckpoint1, 0xA, 1, 0, 0);
+    Script_AddEvent(&Mission_Kessel1_OnTrainCheckpoint2, 0xC, 1, 0, 0);
+    Script_AddEvent(&Mission_Kessel1_OnTrainCheckpoint3, 0xE, 1, 0, 0);
+    Script_AddEvent(&Mission_Kessel1_Say26c_Say15c, 0, 0, 5, 2);
     Script_SetObjectiveBit(1, 1);
-    ovl0_func_800f6b5c();
+    Mission_Kessel1_ResetTrainMusicState();
     return 0;
 }
 
-s32 ovl0_func_800f6a54(void) {
+s32 Mission_Kessel1_Start(void) {
     ovl0_D_800fecb8 = 0.0f;
     ovl0_D_800fecb0 = 0;
-    ovl0_func_800b9648(s_musicrng, 0);
+    Script_ForceBoxSong(s_musicrng, 0);
     return 0;
 }
 
-s32 ovl0_func_800f6a8c(void) {
+s32 Mission_Kessel1_End(void) {
     extern s32 Script_GetCounter();
 
-    ovl0_func_800b907c(6 - Script_GetCounter(6));
+    Script_SetByte7041de(6 - Script_GetCounter(6));
     return 0;
 }
 
-void ovl0_func_800f6ab8(void) {
-    ovl0_func_800b95c4(0x107);
+void Mission_Kessel1_OnTrainCheckpoint1(void) {
+    Script_Say(0x107);
 }
 
-void ovl0_func_800f6ad4(void) {
-    ovl0_func_800b95c4(0xCC);
+void Mission_Kessel1_OnTrainCheckpoint2(void) {
+    Script_Say(0xCC);
 }
 
-void ovl0_func_800f6af0(void) {
-    ovl0_func_800b95c4(0xE4);
+void Mission_Kessel1_OnTrainCheckpoint3(void) {
+    Script_Say(0xE4);
 }
 
 void Mission_Kessel1_Say26c_Say15c(void) {
     Script_SayDelayed(0x26C, 0.0f);
     Script_SayDelayed(0x15C, 0.0f);
-    ovl0_func_800b9244("train_1_engine", 0.5f, 0, 5.0f);
+    Script_SendToActor("train_1_engine", 0.5f, 0, 5.0f);
 }
 
-void ovl0_func_800f6b5c(void) {
+void Mission_Kessel1_ResetTrainMusicState(void) {
     ovl0_D_800fecb0 = 0;
     ovl0_D_800fecb4 = 0;
 }

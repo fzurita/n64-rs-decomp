@@ -1,0 +1,36 @@
+/* Merged Pure-C TU: main/text1/tu_80003ab0 (3 TUs, profile=gcc281_o2_nofix4300_asn64) */
+#include "types.h"
+
+typedef struct {
+    s32 a[8];
+    s32 b[8];
+    s32 c[8];
+    s32 count;
+    void *buf;
+    s32 buf_len;
+} Struct3AD0;
+
+extern s32 D_8002e5c0;
+
+extern void drive_dma_slot_request_then_remainder_pump(s32, s32, s32);
+extern void mem_fill_byte_fast(void *, s32, s32);
+
+void overlay_dma_init(void) {
+    D_8002e5c0 = 1;
+}
+
+s32 overlay_dma_shutdown(void) {
+    D_8002e5c0 = 0;
+    return 1;
+}
+
+s32 overlay_dma_load(Struct3AD0 *arg0) {
+    s32 i;
+    for (i = 0; i < arg0->count; i++) {
+        drive_dma_slot_request_then_remainder_pump(arg0->a[i], arg0->b[i], arg0->c[i]);
+    }
+    if (arg0->buf != NULL) {
+        mem_fill_byte_fast(arg0->buf, 0, arg0->buf_len);
+    }
+    return 1;
+}

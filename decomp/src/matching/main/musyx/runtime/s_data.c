@@ -62,7 +62,7 @@ extern u8 D_80095660;
 extern s16 D_80138f40;
 
 extern void dataInsertMacro(u16 id, void *macro);
-extern void *func_80081950(void *);
+extern void *hwTransAddr(void *);
 extern void dataInsertSDir(u16 id, u32 *info, void *data);
 extern void dataInsertCurve(u16 id, void *table);
 extern void dataInsertKeymap(u16 id, void *keymap);
@@ -74,8 +74,8 @@ extern void dataRemoveCurve(u16 id);
 extern void dataRemoveKeymap(u16 id);
 extern void dataRemoveLayer(u16 id);
 extern void dataRemoveFX(u16 gid);
-extern void func_80081380(void);
-extern void func_800813c8(void);
+extern void hwDisableIrq(void);
+extern void hwEnableIrq(void);
 extern u32 seqStartPlay(void *, void *, void *, void *, void *);
 
 static __inline__ void *PoolFindObject(u16 id, void *chain) {
@@ -115,7 +115,7 @@ static __inline__ void InsertMacros(u16 *ids, void *pool) {
 static __inline__ void InsertSDir(u16 *ids, void *samp, SdirEntryRS *sdir) {
     void *data;
     u32 *info;
-    samp = func_80081950(samp);
+    samp = hwTransAddr(samp);
     while (*ids != 0xFFFF) {
         info = sdir_Find(*ids, samp, sdir, &data);
         if (info != NULL) {
@@ -158,7 +158,7 @@ static __inline__ void InsertLayers(u16 *ids, void *pool) {
     }
 }
 
-u8 func_80084290(void *proj, u16 groupId, void *samp, SdirEntryRS *sdir, void *pool) {
+u8 sndPushGroup(void *proj, u16 groupId, void *samp, SdirEntryRS *sdir, void *pool) {
     extern GroupRS *D_80138f50[128];
 
     GroupRS *g;
@@ -221,7 +221,7 @@ static __inline__ void RemoveLayers(u16 *ids) {
     }
 }
 
-u8 func_80084624(void) {
+u8 sndPopGroup(void) {
     extern GroupRS *D_80138f50[128];
 
     GroupRS *g;
@@ -240,7 +240,7 @@ u8 func_80084624(void) {
     return 0;
 }
 
-s32 func_800847e0(void) {
+s32 sndCheckGroup(void) {
     return 0;
 }
 
@@ -266,9 +266,9 @@ u32 sndSeqPlay(u16 sgid, u16 sid, void *arrfile, void *para) {
                 midiSetup = (MidiSetupRS *)((u8 *)g + (g->midiSetupOff + 8));
                 while (midiSetup->songId != 0xFFFF) {
                     if (midiSetup->songId == sid) {
-                        func_80081380();
+                        hwDisableIrq();
                         seqId = seqStartPlay(norm, drum, midiSetup, arrfile, para);
-                        func_800813c8();
+                        hwEnableIrq();
                         return seqId;
                     }
                     ++midiSetup;
@@ -282,7 +282,7 @@ u32 sndSeqPlay(u16 sgid, u16 sid, void *arrfile, void *para) {
     return 0xFFFFFFFF;
 }
 
-void func_80084908(void) {
+void dataInitStack(void) {
     D_80138f40 = 0;
 }
 
@@ -311,9 +311,9 @@ u32 seqPlaySong(u16 sgid, u16 sid, void *arrfile, void *para, u8 irq_call) {
                         if (irq_call != 0) {
                             seqId = seqStartPlay(norm, drum, midiSetup, arrfile, para);
                         } else {
-                            func_80081380();
+                            hwDisableIrq();
                             seqId = seqStartPlay(norm, drum, midiSetup, arrfile, para);
-                            func_800813c8();
+                            hwEnableIrq();
                         }
                         return seqId;
                     }
@@ -328,7 +328,7 @@ u32 seqPlaySong(u16 sgid, u16 sid, void *arrfile, void *para, u8 irq_call) {
     return 0xFFFFFFFF;
 }
 
-void func_80084a60(u16 *ids, void *pool) {
+void sndPushGroup_InsertTables(u16 *ids, void *pool) {
     void *o;
     while (*ids != 0xFFFF) {
         o = PoolFindObject(*ids, (u8 *)pool + ((s32 *)pool)[1]);
@@ -339,7 +339,7 @@ void func_80084a60(u16 *ids, void *pool) {
     }
 }
 
-void func_80084b10(u16 *ids, void *pool) {
+void sndPushGroup_InsertKeymaps(u16 *ids, void *pool) {
     void *o;
     while (*ids != 0xFFFF) {
         o = PoolFindObject(*ids, (u8 *)pool + ((s32 *)pool)[2]);
@@ -350,7 +350,7 @@ void func_80084b10(u16 *ids, void *pool) {
     }
 }
 
-void func_80084bc0(u16 *ids, void *pool) {
+void sndPushGroup_InsertLayers(u16 *ids, void *pool) {
     void *o;
     while (*ids != 0xFFFF) {
         o = PoolFindObject(*ids, (u8 *)pool + ((s32 *)pool)[3]);
@@ -361,11 +361,11 @@ void func_80084bc0(u16 *ids, void *pool) {
     }
 }
 
-void func_80084c74(u16 *ids, void *samp, SdirEntryRS *sdir) {
+void sndPushGroup_InsertSDir(u16 *ids, void *samp, SdirEntryRS *sdir) {
     void *data;
     u32 *info;
 
-    samp = func_80081950(samp);
+    samp = hwTransAddr(samp);
     while (*ids != 0xFFFF) {
         info = sdir_Find(*ids, samp, sdir, &data);
         if (info != NULL) {
@@ -375,10 +375,10 @@ void func_80084c74(u16 *ids, void *samp, SdirEntryRS *sdir) {
     }
 }
 
-void func_80084d3c(u16 arg0, u16 *arg1) {
+void sndPushGroup_InsertFx(u16 arg0, u16 *arg1) {
     dataInsertFX(arg0, arg1 + 2, *arg1);
 }
 
-void func_80084d60(u16 arg0) {
+void sndPopGroup_RemoveFx(u16 arg0) {
     dataRemoveFX(arg0);
 }

@@ -156,15 +156,15 @@ extern u32 ovl0_D_800fd104[];
 extern u32 ovl0_D_800fd114[];
 extern u32 D_80121740;
 
-extern GlowEntry_800f19c0 *func_80050d5c(s32, void *);
+extern GlowEntry_800f19c0 *hob_inst_find_tag_by_name(s32, void *);
 extern void func_80013f98(Vec3_800f1d88 *, Vec3_800f1d88 *, Vec3_800f1d88 *);
-extern s32 func_8001721c(Quat_800f1d88 *, Vec3_800f1d88 *, Vec3_800f1d88 *);
+extern s32 quat_rotate_vector(Quat_800f1d88 *, Vec3_800f1d88 *, Vec3_800f1d88 *);
 extern void drive_trig_pair_step(Quat_800f1d88 *, Vec3_800f1d88 *, f32);
 extern f32 three_component_dot_product(Vec3_800f1d88 *, Vec3_800f1d88 *);
-extern u16 *func_800020c0(s32, s32);
+extern u16 *heap_alloc(s32, s32);
 extern s32 ribbon_trail_spawn_hardpoint(u16, f32, u8, void *, u8, u32 *, s32);
 extern void ribbon_trail_stop(u16);
-extern u8 ovl0_func_800a6eec(s32);
+extern u8 Craft_IsBoosting(s32);
 extern void heap_free(void *);
 
 void Trails_SetupGlow(CraftVars_800f19c0 *cv) {
@@ -174,15 +174,15 @@ void Trails_SetupGlow(CraftVars_800f19c0 *cv) {
 
     switch (cv->craftType) {
     case 0:
-        ovl0_D_800feb28.entries[0] = func_80050d5c(cv->inst, "glw_a");
-        ovl0_D_800feb28.entries[1] = func_80050d5c(cv->inst, "glw_b");
+        ovl0_D_800feb28.entries[0] = hob_inst_find_tag_by_name(cv->inst, "glw_a");
+        ovl0_D_800feb28.entries[1] = hob_inst_find_tag_by_name(cv->inst, "glw_b");
         ovl0_D_800feb28.count = 2;
         break;
     case 1:
     case 2:
     case 3:
     case 7:
-        ovl0_D_800feb28.entries[0] = func_80050d5c(cv->inst, "glw_a");
+        ovl0_D_800feb28.entries[0] = hob_inst_find_tag_by_name(cv->inst, "glw_a");
         ovl0_D_800feb28.count = 1;
         break;
     default:
@@ -282,7 +282,7 @@ void craft_thruster_glow_update(CraftVars_800f1d88 *cv, f32 dt) {
         func_80013f98(&tmp, &off[0], &off[1]);
         drive_trig_pair_step(&rot, &tmp, angle);
         for (v = 0; v < 4; v++) {
-            func_8001721c(&rot, &off[v], &tmp);
+            quat_rotate_vector(&rot, &off[v], &tmp);
             ovl0_D_800feb28.verts[q][v]->x = c->x + (u16)(u32)tmp.x;
             ovl0_D_800feb28.verts[q][v]->y = c->y + (u16)(u32)tmp.y;
             ovl0_D_800feb28.verts[q][v]->z = c->z + (u16)(u32)tmp.z;
@@ -291,8 +291,8 @@ void craft_thruster_glow_update(CraftVars_800f1d88 *cv, f32 dt) {
     ovl0_D_800feb28.prevSpeed = cv->speed;
 }
 
-void ovl0_func_800f2154(u8 arg0) {
-    extern void func_80036144(u16);
+void craft_contrail_stop_all(u8 arg0) {
+    extern void actor_destroy(u16);
     extern Trail18 ovl0_D_800feb10[];
 
     u8 i, j;
@@ -300,15 +300,15 @@ void ovl0_func_800f2154(u8 arg0) {
     for (i = 0; i < 2; i++) {
         for (j = 0; j < *ovl0_D_800feb10[arg0].count; j++) {
             if (ovl0_D_800feb10[arg0].ids[i][j] != 0xFFFF) {
-                func_80036144(ovl0_D_800feb10[arg0].ids[i][j]);
+                actor_destroy(ovl0_D_800feb10[arg0].ids[i][j]);
                 ovl0_D_800feb10[arg0].ids[i][j] = 0xFFFF;
             }
         }
     }
 }
 
-void ovl0_func_800f2268(u8 arg0) {
-    extern s32 func_80036144(u16);
+void craft_contrail_disable(u8 arg0) {
+    extern s32 actor_destroy(u16);
     extern Trail_800f2268 ovl0_D_800feb10[];
 
     u8 i;
@@ -318,7 +318,7 @@ void ovl0_func_800f2268(u8 arg0) {
     for (i = 0; i < 2; i++) {
         for (j = 0; j < *ovl0_D_800feb10[arg0].countPtr; j++) {
             if (ovl0_D_800feb10[arg0].ids[i][j] != 0xFFFF) {
-                func_80036144(ovl0_D_800feb10[arg0].ids[i][j]);
+                actor_destroy(ovl0_D_800feb10[arg0].ids[i][j]);
                 ovl0_D_800feb10[arg0].ids[i][j] = 0xFFFF;
             }
         }
@@ -333,14 +333,14 @@ void Trails_Create(CraftE8 *arg0, u8 arg1, u8 *arg2) {
     ovl0_D_800feb10[arg1].f0 = arg0;
     if (*arg2 != 0) {
         u8 i, j;
-        ovl0_D_800feb10[arg1].ids[0] = func_800020c0(*arg2 * 2, 0);
-        ovl0_D_800feb10[arg1].ids[1] = func_800020c0(*arg2 * 2, 0);
+        ovl0_D_800feb10[arg1].ids[0] = heap_alloc(*arg2 * 2, 0);
+        ovl0_D_800feb10[arg1].ids[1] = heap_alloc(*arg2 * 2, 0);
         for (i = 0; i < 2; i++) {
             for (j = 0; j < *ovl0_D_800feb10[arg1].count; j++) {
                 ovl0_D_800feb10[arg1].ids[i][j] = 0xFFFF;
             }
         }
-        ovl0_func_800f2154(arg1);
+        craft_contrail_stop_all(arg1);
         ovl0_D_800feb10[arg1].f10 = 0;
         ovl0_D_800feb10[arg1].f11 = 0;
         ovl0_D_800feb10[arg1].f12 = 0;
@@ -409,7 +409,7 @@ void craft_contrail_update(u8 arg0, f32 arg1) {
             u8 boost;
             switch (t->cv->craftType) {
             case 0:
-                boost = ovl0_func_800a6eec(0) == 0;
+                boost = Craft_IsBoosting(0) == 0;
                 break;
             case 2:
                 boost = t->cv->speed > 4.5f;
@@ -450,21 +450,21 @@ void craft_contrail_update(u8 arg0, f32 arg1) {
     craft_thruster_glow_update(t->cv, arg1);
 }
 
-void ovl0_func_800f2b00(s32 arg0) {
+void craft_contrail_free(s32 arg0) {
     extern Elem2b00 ovl0_D_800feb10[];
 
     if (*ovl0_D_800feb10[(u8)arg0].f4 != 0) {
-        ovl0_func_800f2154(arg0);
+        craft_contrail_stop_all(arg0);
         heap_free(ovl0_D_800feb10[(u8)arg0].f8);
         heap_free(ovl0_D_800feb10[(u8)arg0].fC);
     }
 }
 
-void ovl0_func_800f2b68(u8 arg0) {
+void craft_contrail_reset(u8 arg0) {
     extern S_feb10 ovl0_D_800feb10[];
     extern S_feb28 ovl0_D_800feb28;
 
-    ovl0_func_800f2154(arg0);
+    craft_contrail_stop_all(arg0);
     ovl0_D_800feb10[arg0].f10 = 0;
     ovl0_D_800feb10[arg0].f11 = 0;
     ovl0_D_800feb10[arg0].f12 = 0;
@@ -473,20 +473,20 @@ void ovl0_func_800f2b68(u8 arg0) {
     ovl0_D_800feb28.fF8 = 1.0f;
 }
 
-void ovl0_func_800f2bd8(s32 arg0, s8 arg1, s32 arg2) {
+void craft_contrail_set_trigger(s32 arg0, s8 arg1, s32 arg2) {
     extern Elem2bd8 ovl0_D_800feb10[];
 
     ovl0_D_800feb10[(u8)arg0].f12 = arg1;
     ovl0_D_800feb10[(u8)arg0].f14 = arg2;
 }
 
-u8 ovl0_func_800f2c00(s32 arg0) {
+u8 craft_contrail_get_prev_trigger(s32 arg0) {
     extern Elem2c00 ovl0_D_800feb10[];
 
     return ovl0_D_800feb10[(u8)arg0].f_0x13;
 }
 
-f32 ovl0_func_800f2c28(s32 arg0) {
+f32 craft_contrail_get_timer(s32 arg0) {
     extern Elem2c28 ovl0_D_800feb10[];
 
     return ovl0_D_800feb10[(u8)arg0].f_0x14;

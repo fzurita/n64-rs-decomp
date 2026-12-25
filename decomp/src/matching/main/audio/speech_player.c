@@ -47,7 +47,7 @@ extern u32 g_speechBankRomBase;
 
 extern void *heap_alloc(u32, u32);
 extern void heap_free(void *);
-extern void func_800055a0(s32, s32, void *, s32, u32, void *);
+extern void drive_ring_post_read(s32, s32, void *, s32, u32, void *);
 extern void drive_dma_slot_request_then_remainder_pump(s32, u32, s32);
 extern u32 drive_handle_position_compute_forward_thunk(void *);
 extern void hal_AddHook(void *);
@@ -291,14 +291,14 @@ u8 speech_player_set_bank(void *bank, s32 arg1) {
             if (tmp == NULL) {
                 return 0;
             }
-            func_800055a0(arg1, 0, bank, 0, 4, tmp);
+            drive_ring_post_read(arg1, 0, bank, 0, 4, tmp);
             g_speechBankCount = *tmp;
             heap_free(tmp);
             g_speechBankEntries = (u32 *)heap_alloc(g_speechBankCount * 4, 0);
             if (g_speechBankEntries == NULL) {
                 return 0;
             }
-            func_800055a0(arg1, 0, bank, 4, g_speechBankCount * 4, g_speechBankEntries);
+            drive_ring_post_read(arg1, 0, bank, 4, g_speechBankCount * 4, g_speechBankEntries);
             g_speechOwnsBank = 1;
         } else {
             g_speechBankRomBase = (u32)bank;

@@ -252,13 +252,13 @@ extern DLChunk *D_8010c3d8[2];
 extern char (*D_80105f9c)[16];
 extern MatProps *D_80107fa4;
 
-extern void *func_800020c0(s32, s32);
+extern void *heap_alloc(s32, s32);
 extern u8 *func_8001ea50(u8 *, u8 *, u32, u32, u32);
 extern void record_name_field_copy(char *, char *, s32);
 extern void memcpy(void *, void *, s32);
-s32 func_8001d82c(u16 arg0);
+s32 coldtbl_bucket_flush_all(u16 arg0);
 
-void func_80018a80(u16 arg0, u16 arg1) {
+void coldtbl_init(u16 arg0, u16 arg1) {
     extern s32 D_8010c3c8;
     extern s32 D_8010c3d0;
     extern StructC430 D_8010c430;
@@ -270,9 +270,9 @@ void func_80018a80(u16 arg0, u16 arg1) {
 
     D_8011aaf0 = arg0;
     D_8011ab04 = arg1;
-    D_8011ab08 = func_800020c0(D_8011aaf0 * sizeof(Elem24), 0);
-    D_8011aafc = func_800020c0(D_8011ab04 * 4, 0);
-    D_8011ab00 = func_800020c0(D_8011aaf0 * 4, 0);
+    D_8011ab08 = heap_alloc(D_8011aaf0 * sizeof(Elem24), 0);
+    D_8011aafc = heap_alloc(D_8011ab04 * 4, 0);
+    D_8011ab00 = heap_alloc(D_8011aaf0 * 4, 0);
     for (i = 0; i < D_8011aaf0; i++) {
         D_8011ab08[i].f0 = 0;
     }
@@ -283,7 +283,7 @@ void func_80018a80(u16 arg0, u16 arg1) {
     D_8010c3c8 = D_8010c430.f1C;
 }
 
-u16 *func_80018b78(u16 *dst, u16 flags, u8 *src, u16 count_u, u8 *key) {
+u16 *texture_rec_fill_from_format(u16 *dst, u16 flags, u8 *src, u16 count_u, u8 *key) {
     s16 count = (s16)count_u;
     s16 i;
     if (flags & 0x8000) {
@@ -313,7 +313,7 @@ u16 *func_80018b78(u16 *dst, u16 flags, u8 *src, u16 count_u, u8 *key) {
     return dst;
 }
 
-u16 func_80018dbc(u16 arg0, void *arg1, u16 arg2, s32 arg3) {
+u16 tex_palette_alloc_or_update(u16 arg0, void *arg1, u16 arg2, s32 arg3) {
     extern u8 *D_8010c3c8;
     extern u8 **D_8011aafc;
 
@@ -343,14 +343,14 @@ u16 func_80018dbc(u16 arg0, void *arg1, u16 arg2, s32 arg3) {
         }
         D_8010c3c8 -= count * 2;
         D_8011aafc[arg0] = D_8010c3c8;
-        func_80018b78(D_8010c3c8, arg2, arg1, count, arg3);
+        texture_rec_fill_from_format(D_8010c3c8, arg2, arg1, count, arg3);
     } else {
-        func_80018b78(D_8011aafc[arg0], arg2, arg1, count, arg3);
+        texture_rec_fill_from_format(D_8011aafc[arg0], arg2, arg1, count, arg3);
     }
     return arg0;
 }
 
-void func_80018ef8(u16 arg0, s32 arg1) {
+void tex_palette_free_compact(u16 arg0, s32 arg1) {
     extern u32 *D_8010c3c8;
     extern u32 **D_8011aafc;
 
@@ -382,7 +382,7 @@ void func_80018ef8(u16 arg0, s32 arg1) {
     }
 }
 
-void func_80018fdc(u16 arg0) {
+void hal_TexFree(u16 arg0) {
     extern u8 *D_8010c3d0;
     extern Elem24_u4 *D_8011ab08;
 
@@ -392,7 +392,7 @@ void func_80018fdc(u16 arg0) {
     s32 i;
     u16 pal;
 
-    func_8001d82c(arg0);
+    coldtbl_bucket_flush_all(arg0);
     src = D_8011ab08[arg0].ptr + D_8011ab08[arg0].size;
     dst = D_8011ab08[arg0].ptr;
     D_8011ab08[arg0].f0 = 0;
@@ -420,11 +420,11 @@ void func_80018fdc(u16 arg0) {
                 return;
             }
         }
-        func_80018ef8(pal, D_8011ab08[i].f0);
+        tex_palette_free_compact(pal, D_8011ab08[i].f0);
     }
 }
 
-u16 func_8001917c(u16 arg0) {
+u16 tex_flags_internal_to_hal(u16 arg0) {
     u16 ret;
 
     switch (arg0 & 0x1F) {
@@ -460,7 +460,7 @@ u16 func_8001917c(u16 arg0) {
     return ret;
 }
 
-u16 func_80019258(u16 arg0) {
+u16 tex_flags_hal_to_internal(u16 arg0) {
     u16 ret;
 
     switch (arg0 & 0xF) {
@@ -497,7 +497,7 @@ u16 func_80019258(u16 arg0) {
     return ret;
 }
 
-u8 *func_8001933c(u8 *dst, u16 flags, u16 w, u16 h, u8 levels, u8 **src_ptrs, u8 *pal_key) {
+u8 *texture_upload_mip_levels_swizzled(u8 *dst, u16 flags, u16 w, u16 h, u8 levels, u8 **src_ptrs, u8 *pal_key) {
     s32 lv;
     s32 y;
     s32 x;
@@ -834,7 +834,7 @@ u8 *func_8001933c(u8 *dst, u16 flags, u16 w, u16 h, u8 levels, u8 **src_ptrs, u8
     return dst;
 }
 
-u16 func_8001a19c(void *mipData, s32 palette, u16 w, u16 h, u16 flags, u8 mipCount, u8 alphaShift, u16 oldTex, ColorRGBA *colorKey, char *name) {
+u16 alloc_texture_records(void *mipData, s32 palette, u16 w, u16 h, u16 flags, u8 mipCount, u8 alphaShift, u16 oldTex, ColorRGBA *colorKey, char *name) {
     extern s32 string_compare_max_len_bound(char *, char *, s32);
     extern MatSlot *D_8010c034;
     extern s32 D_8010c3d0;
@@ -863,7 +863,7 @@ u16 func_8001a19c(void *mipData, s32 palette, u16 w, u16 h, u16 flags, u8 mipCou
     if (idx != D_8011aaf0) {
         record_name_field_copy(D_8011ab08[idx].name, name, 16);
         D_8011ab08[idx].mipCount = mipCount;
-        D_8011ab08[idx].flags = func_80019258(flags);
+        D_8011ab08[idx].flags = tex_flags_hal_to_internal(flags);
         D_8011ab08[idx].w = w;
         D_8011ab08[idx].h = h;
         D_8011ab08[idx].alphaShift = alphaShift;
@@ -874,11 +874,11 @@ u16 func_8001a19c(void *mipData, s32 palette, u16 w, u16 h, u16 flags, u8 mipCou
         if (!(flags & 0x20)) {
             s32 end;
             D_8011ab08[idx].ptr = (void *)addr;
-            end = func_8001933c(addr, flags, w, h, mipCount, mipData, colorKey);
+            end = texture_upload_mip_levels_swizzled(addr, flags, w, h, mipCount, mipData, colorKey);
             if (flags & 0x800) {
-                end = func_8001933c(end, 4, w >> alphaShift, h >> alphaShift, 1, (u8 *)mipData + 4, NULL);
+                end = texture_upload_mip_levels_swizzled(end, 4, w >> alphaShift, h >> alphaShift, 1, (u8 *)mipData + 4, NULL);
             } else if (flags & 0x400) {
-                end = func_8001933c(end, 5, w >> alphaShift, h >> alphaShift, 1, (u8 *)mipData + 4, NULL);
+                end = texture_upload_mip_levels_swizzled(end, 5, w >> alphaShift, h >> alphaShift, 1, (u8 *)mipData + 4, NULL);
             }
             addr = (end + 15) & ~15;
             if (flags & 0x10) {
@@ -894,9 +894,9 @@ u16 func_8001a19c(void *mipData, s32 palette, u16 w, u16 h, u16 flags, u8 mipCou
             D_8011ab08[idx].size = addr - (u16)(u32)D_8011ab08[idx].ptr;
             if (oldTex == 0xFFFF) {
                 D_8010c3d0 = addr;
-                D_8011ab08[idx].pal = func_80018dbc(0xFFFF, palette, flags, colorKey);
+                D_8011ab08[idx].pal = tex_palette_alloc_or_update(0xFFFF, palette, flags, colorKey);
             } else {
-                func_80018dbc(D_8011ab08[idx].pal, palette, flags, colorKey);
+                tex_palette_alloc_or_update(D_8011ab08[idx].pal, palette, flags, colorKey);
             }
         } else {
             TexEntry *ref = (TexEntry *)((D_8010c034[*((u16 *)mipData + 1)].texIdx * 0x24) + (u32)D_8011ab08);
@@ -913,7 +913,7 @@ u16 func_8001a19c(void *mipData, s32 palette, u16 w, u16 h, u16 flags, u8 mipCou
     if ((cur) >= D_80107fc4) { \
         (cur)->w0 = 0xB5000000; \
         (cur)->w1 = 0; \
-        (cur) = func_80008338(); \
+        (cur) = dl_chunk_new(); \
     }
 #define EMIT_GFX(cur, hi, lo) \
     { \
@@ -938,8 +938,8 @@ u16 func_8001a19c(void *mipData, s32 palette, u16 w, u16 h, u16 flags, u8 mipCou
             _g->w1 = ((_c & 0xFFF) << 12) | 0x07000000; \
         } \
     }
-Gfx *func_8001a534(Gfx *cur, TexRec *rec, u8 shift, u8 startLvl, u8 loadPal, u16 *pTmem, u32 *pTexOff) {
-    extern Gfx *func_80008338(void);
+Gfx *tex_subdl_emitter(Gfx *cur, TexRec *rec, u8 shift, u8 startLvl, u8 loadPal, u16 *pTmem, u32 *pTexOff) {
+    extern Gfx *dl_chunk_new(void);
     extern Gfx *D_80107fc4;
     extern u32 *D_8011aafc;
 
@@ -1248,10 +1248,10 @@ Gfx *func_8001a534(Gfx *cur, TexRec *rec, u8 shift, u8 startLvl, u8 loadPal, u16
     if ((dl) >= D_80107fc4) { \
         (dl)->w0 = 0xB5000000; \
         (dl)->w1 = 0; \
-        (dl) = func_80008338(); \
+        (dl) = dl_chunk_new(); \
     }
-Gfx *func_8001c104(Gfx *dl, u16 texIdx, u32 modeFlags, u8 *outMode) {
-    extern Gfx *func_80008338(void);
+Gfx *tex_subdl_cmd_writer(Gfx *dl, u16 texIdx, u32 modeFlags, u8 *outMode) {
+    extern Gfx *dl_chunk_new(void);
     extern Gfx *D_80107fc4;
     extern Elem24_u10 *D_8011ab08;
 
@@ -1262,9 +1262,9 @@ Gfx *func_8001c104(Gfx *dl, u16 texIdx, u32 modeFlags, u8 *outMode) {
     u8 m;
 
     ptr = tex->ptr;
-    dl = func_8001a534(dl, tex, 0, 0, 1, &tmem, &ptr);
+    dl = tex_subdl_emitter(dl, tex, 0, 0, 1, &tmem, &ptr);
     if (tex->flags & 0x1C00) {
-        dl = func_8001a534(dl, tex, tex->alphaShift, 1, 0, &tmem, &ptr);
+        dl = tex_subdl_emitter(dl, tex, tex->alphaShift, 1, 0, &tmem, &ptr);
     }
 
     DL_CHECK(dl);
@@ -1341,7 +1341,7 @@ Gfx *func_8001c104(Gfx *dl, u16 texIdx, u32 modeFlags, u8 *outMode) {
     if (dl + 2 >= D_80107fc4) {
         dl->w0 = 0xB5000000;
         dl->w1 = 0;
-        dl = func_80008338();
+        dl = dl_chunk_new();
     }
     {
         Gfx *_g = dl;
@@ -1356,7 +1356,7 @@ Gfx *func_8001c104(Gfx *dl, u16 texIdx, u32 modeFlags, u8 *outMode) {
     return dl;
 }
 
-void func_8001c4cc(void) {
+void free_list_pair_push(void) {
     extern DLNode *D_8011aaf4;
     extern DLNode *D_8011aaf8;
     extern DLNode **D_8011ab00;
@@ -1374,7 +1374,7 @@ void func_8001c4cc(void) {
     D_8011aaf4[i - 1].next = NULL;
 }
 
-s32 func_8001c560(void) {
+s32 coldtbl_reclaim_one(void) {
     extern DLNode *D_8011aaf8;
     extern DLNode **D_8011ab00;
 
@@ -1428,9 +1428,9 @@ static __inline__ TexCacheNode *alloc_cache_node(u16 tex_id) {
     return n;
 }
 
-Gfx_u13 *func_8001c644(Gfx_u13 *dl, u16 tex_id, u32 flags) {
-    extern Gfx_u13 *func_80008338(void);
-    extern void func_80012b40(void *);
+Gfx_u13 *inst_bucket_insert(Gfx_u13 *dl, u16 tex_id, u32 flags) {
+    extern Gfx_u13 *dl_chunk_new(void);
+    extern void free_list_pair_unlink(void *);
     extern DLChunk **D_80107fec;
     extern DLChunk *D_80107fb8[2];
     extern Gfx_u13 *D_80107fc4;
@@ -1441,9 +1441,9 @@ Gfx_u13 *func_8001c644(Gfx_u13 *dl, u16 tex_id, u32 flags) {
     if (D_80107fec == &D_80107fb8[D_8010c491]) {
         TexCacheNode *node = alloc_cache_node(tex_id);
         if (node == NULL) {
-            void *blk = func_8001c560();
+            void *blk = coldtbl_reclaim_one();
             if (blk != NULL) {
-                func_80012b40(blk);
+                free_list_pair_unlink(blk);
                 node = alloc_cache_node(tex_id);
             }
         }
@@ -1455,12 +1455,12 @@ Gfx_u13 *func_8001c644(Gfx_u13 *dl, u16 tex_id, u32 flags) {
             D_80107fec = &node->chunk;
             node->chunk = NULL;
             D_8010c3d4 = &saved_tail;
-            sub_start = func_80008338();
-            sub_dl = func_8001c104(sub_start, tex_id, flags, &node->f_e);
+            sub_start = dl_chunk_new();
+            sub_dl = tex_subdl_cmd_writer(sub_start, tex_id, flags, &node->f_e);
             if (sub_dl >= D_80107fc4) {
                 sub_dl->w0 = 0xB5000000;
                 sub_dl->w1 = 0;
-                sub_dl = func_80008338();
+                sub_dl = dl_chunk_new();
             }
             sub_dl->w0 = 0xB8000000;
             sub_dl->w1 = 0;
@@ -1476,7 +1476,7 @@ Gfx_u13 *func_8001c644(Gfx_u13 *dl, u16 tex_id, u32 flags) {
             if (dl >= D_80107fc4) {
                 dl->w0 = 0xB5000000;
                 dl->w1 = 0;
-                dl = func_80008338();
+                dl = dl_chunk_new();
             }
             {
                 Gfx_u13 *p = dl++;
@@ -1486,11 +1486,11 @@ Gfx_u13 *func_8001c644(Gfx_u13 *dl, u16 tex_id, u32 flags) {
             return dl;
         }
     }
-    return func_8001c104(dl, tex_id, flags, &dummy_e);
+    return tex_subdl_cmd_writer(dl, tex_id, flags, &dummy_e);
 }
 
-GfxCmd *func_8001c8c4(GfxCmd *arg0, u16 arg1, s32 arg2) {
-    extern GfxCmd *func_80008338(void);
+GfxCmd *dl_instance_material_state_emit(GfxCmd *arg0, u16 arg1, s32 arg2) {
+    extern GfxCmd *dl_chunk_new(void);
     extern s32 D_80107fb8[1];
     extern GfxCmd *D_80107fc4;
     extern s32 *D_80107fec;
@@ -1517,13 +1517,13 @@ GfxCmd *func_8001c8c4(GfxCmd *arg0, u16 arg1, s32 arg2) {
     found = NULL;
 have_found:
     if (found == NULL) {
-        arg0 = func_8001c644(arg0, arg1, arg2);
+        arg0 = inst_bucket_insert(arg0, arg1, arg2);
     } else {
         GfxCmd *cmd;
         if (arg0 >= D_80107fc4) {
             arg0->w0 = 0xB5000000;
             arg0->w1 = 0;
-            arg0 = func_80008338();
+            arg0 = dl_chunk_new();
         }
         cmd = arg0++;
         cmd->w0 = 0x06000000;
@@ -1534,7 +1534,7 @@ have_found:
     return arg0;
 }
 
-u8 func_8001ca04(u16 arg0) {
+u8 hal_MaterialFree(u16 arg0) {
     extern MatSlot_u15 *D_8010c034;
     extern u16 D_8010c4ac[1];
 
@@ -1550,7 +1550,7 @@ u8 func_8001ca04(u16 arg0) {
                         return 1;
                     }
                 }
-                func_80018fdc(tex);
+                hal_TexFree(tex);
             } else {
                 D_8010c034[arg0].flags = 0;
             }
@@ -1560,7 +1560,7 @@ u8 func_8001ca04(u16 arg0) {
     return 0;
 }
 
-u16 func_8001cab8(s32 idx, HalMaterial *mat, HalTexInfo *tex, u8 reset, u8 reuseTex) {
+u16 tex_record_alloc_gate(s32 idx, HalMaterial *mat, HalTexInfo *tex, u8 reset, u8 reuseTex) {
     extern MatSlot_u16 *D_8010c034;
     extern u16 D_8010c4ac;
 
@@ -1573,7 +1573,7 @@ u16 func_8001cab8(s32 idx, HalMaterial *mat, HalTexInfo *tex, u8 reset, u8 reuse
             mat->props.scaleV = 1.0f;
         }
         if (tex != NULL) {
-            u16 handle = func_8001a19c(tex, tex->mip, tex->width, tex->height, tex->flags,
+            u16 handle = alloc_texture_records(tex, tex->mip, tex->width, tex->height, tex->flags,
                                        tex->mipCount, tex->alphaPlaneShift,
                                        reuseTex ? D_8010c034[idx].texture : 0xFFFF,
                                        &tex->colourKey, tex->palette);
@@ -1608,10 +1608,10 @@ static __inline__ void get_tex_size(u16 idx, s16 *w, s16 *h) {
 static __inline__ s32 check_tex_flags(u16 tid, u16 flags) {
     extern Elem24_u17 *D_8011ab08;
 
-    return (func_8001917c(D_8011ab08[tid].f0) == flags);
+    return (tex_flags_internal_to_hal(D_8011ab08[tid].f0) == flags);
 }
 
-u16 func_8001cc38(u16 idx, void *tmpl, HalTexInfo_u17 *tex, u8 reset) {
+u16 hal_MaterialReload(u16 idx, void *tmpl, HalTexInfo_u17 *tex, u8 reset) {
     extern MatSlot_u17 *D_8010c034;
 
     u16 flags = D_8010c034[idx].flags;
@@ -1623,19 +1623,19 @@ u16 func_8001cc38(u16 idx, void *tmpl, HalTexInfo_u17 *tex, u8 reset) {
             s16 w, h;
             get_tex_size(idx, &w, &h);
             if (w == tex->width && h == tex->height && check_tex_flags(D_8010c034[idx].texture, tex->flags)) {
-                return func_8001cab8(idx, tmpl, tex, reset, 1);
+                return tex_record_alloc_gate(idx, tmpl, tex, reset, 1);
             }
         }
     } else if (tex == NULL) {
-        return func_8001cab8(idx, tmpl, NULL, reset, 0);
+        return tex_record_alloc_gate(idx, tmpl, NULL, reset, 0);
     }
-    if (!func_8001ca04(idx)) {
+    if (!hal_MaterialFree(idx)) {
         return 0xFFFF;
     }
-    return func_8001cab8(idx, tmpl, tex, reset, 0);
+    return tex_record_alloc_gate(idx, tmpl, tex, reset, 0);
 }
 
-u16 func_8001cda4(const char *arg0) {
+u16 hal_MaterialFind(const char *arg0) {
     extern s32 string_compare_max_len_bound(const char *, const char *, s32);
     extern Slot4 *D_8010c034;
     extern StructC430_u18 D_8010c430;
@@ -1666,7 +1666,7 @@ u16 func_8001cda4(const char *arg0) {
     return 0xFFFF;
 }
 
-s32 func_8001cea8(u16 arg0, OutD474 *arg1, void **arg2) {
+s32 hal_TexAnimBeginCopy(u16 arg0, OutD474 *arg1, void **arg2) {
     extern Slot4 *D_8010c034;
     extern Elem24_u19 *D_8011ab08;
 
@@ -1677,9 +1677,9 @@ s32 func_8001cea8(u16 arg0, OutD474 *arg1, void **arg2) {
         arg1->fC = D_8011ab08[idx].fC;
         arg1->f10 = D_8011ab08[idx].f10;
         arg1->f6 = D_8011ab08[idx].f4;
-        arg1->f4 = func_8001917c(D_8011ab08[idx].f0);
+        arg1->f4 = tex_flags_internal_to_hal(D_8011ab08[idx].f0);
         if (*arg2 == NULL) {
-            *arg2 = func_800020c0(arg1->fC, 0);
+            *arg2 = heap_alloc(arg1->fC, 0);
             if (*arg2 == NULL) {
                 return 0;
             }
@@ -1693,7 +1693,7 @@ s32 func_8001cea8(u16 arg0, OutD474 *arg1, void **arg2) {
     return 0;
 }
 
-s32 func_8001cf94(HalTexLock *lock, void **bufPtr, void **mip, void *palette) {
+s32 hal_TexAnimConvertFrame(HalTexLock *lock, void **bufPtr, void **mip, void *palette) {
     extern MatSlot_u20 *D_8010c034;
     extern Elem24_u20 *D_8011ab08;
 
@@ -1706,7 +1706,7 @@ s32 func_8001cf94(HalTexLock *lock, void **bufPtr, void **mip, void *palette) {
     void *next;
 
     if (*bufPtr == NULL) {
-        *bufPtr = func_800020c0(lock->bufferSize, 0);
+        *bufPtr = heap_alloc(lock->bufferSize, 0);
         if (*bufPtr == NULL) {
             return 0;
         }
@@ -1720,17 +1720,17 @@ s32 func_8001cf94(HalTexLock *lock, void **bufPtr, void **mip, void *palette) {
     alphaShift = D_8011ab08[tex].alphaShift;
     w = D_8011ab08[tex].w;
     h = D_8011ab08[tex].h;
-    next = func_8001933c(buf, flags, w, h, D_8011ab08[tex].mipCount, mip, lock->colourKey);
+    next = texture_upload_mip_levels_swizzled(buf, flags, w, h, D_8011ab08[tex].mipCount, mip, lock->colourKey);
     if (flags & 0x800) {
-        func_8001933c(next, 4, w >> alphaShift, h >> alphaShift, 1, mip + 1, NULL);
+        texture_upload_mip_levels_swizzled(next, 4, w >> alphaShift, h >> alphaShift, 1, mip + 1, NULL);
     } else if (flags & 0x400) {
-        func_8001933c(next, 5, w >> alphaShift, h >> alphaShift, 1, mip + 1, NULL);
+        texture_upload_mip_levels_swizzled(next, 5, w >> alphaShift, h >> alphaShift, 1, mip + 1, NULL);
     }
-    func_80018dbc(D_8011ab08[tex].pal, palette, lock->texFlags, lock->colourKey);
+    tex_palette_alloc_or_update(D_8011ab08[tex].pal, palette, lock->texFlags, lock->colourKey);
     return 1;
 }
 
-s32 func_8001d13c(u16 arg0, u8 *arg1, u8 arg2, u8 arg3, u8 arg4) {
+s32 hal_PaletteRead(u16 arg0, u8 *arg1, u8 arg2, u8 arg3, u8 arg4) {
     extern u16 **D_8011aafc;
 
     u16 *base = D_8011aafc[arg0] + arg2;
@@ -1768,10 +1768,10 @@ u16 hal_MaterialCreateAuto(s32 arg0, s32 arg1, u8 arg2) {
     s32 i;
     for (i = 0; i < D_8010c4ac && D_8010c034[i].flags != 0; i++) {
     }
-    return func_8001cab8(i, arg0, arg1, arg2, 0);
+    return tex_record_alloc_gate(i, arg0, arg1, arg2, 0);
 }
 
-u16 func_8001d2f4(s32 arg0, u8 arg1, u8 arg2, s32 arg3) {
+u16 hal_PaletteCreate(s32 arg0, u8 arg1, u8 arg2, s32 arg3) {
     u16 flags = 0;
     if (arg1 != 0x10) {
         flags = 1;
@@ -1782,10 +1782,10 @@ u16 func_8001d2f4(s32 arg0, u8 arg1, u8 arg2, s32 arg3) {
     if (arg2 != 0) {
         flags |= 0x8000;
     }
-    return func_80018dbc(0xFFFF, (void *)arg0, flags, arg3);
+    return tex_palette_alloc_or_update(0xFFFF, (void *)arg0, flags, arg3);
 }
 
-u16 func_8001d344(u16 arg0, s32 arg1, u8 arg2, u8 arg3, s32 arg4) {
+u16 hal_PaletteUpdate(u16 arg0, s32 arg1, u8 arg2, u8 arg3, s32 arg4) {
     u16 flags = 0;
     if (arg2 != 0x10) {
         flags = 1;
@@ -1796,23 +1796,23 @@ u16 func_8001d344(u16 arg0, s32 arg1, u8 arg2, u8 arg3, s32 arg4) {
     if (arg3 != 0) {
         flags |= 0x8000;
     }
-    return func_80018dbc(arg0, arg1, flags, arg4);
+    return tex_palette_alloc_or_update(arg0, arg1, flags, arg4);
 }
 
-s32 func_8001d394(void) {
+s32 hal_MaterialFreeAll(void) {
     extern TexSlot *D_8010c034;
     extern HalCtx_u25 D_8010c430;
 
     s32 i;
-    func_80018a80(D_8011aaf0, D_8011ab04);
-    func_8001c4cc();
+    coldtbl_init(D_8011aaf0, D_8011ab04);
+    free_list_pair_push();
     for (i = 1; i < D_8010c430.count; i++) {
         D_8010c034[i].flags = 0;
     }
     return 1;
 }
 
-s32 func_8001d40c(u16 arg0, u16 *arg1, u16 *arg2) {
+s32 hal_MaterialGetTexSize(u16 arg0, u16 *arg1, u16 *arg2) {
     extern s32 D_8010c034;
     extern s32 D_8011ab08;
 
@@ -1829,7 +1829,7 @@ s32 func_8001d40c(u16 arg0, u16 *arg1, u16 *arg2) {
     return 0;
 }
 
-s32 func_8001d474(u16 arg0, OutD474_u27 *arg1) {
+s32 hal_TexAnimBegin(u16 arg0, OutD474_u27 *arg1) {
     extern Slot4 *D_8010c034;
     extern Elem24_u27 *D_8011ab08;
 
@@ -1840,14 +1840,14 @@ s32 func_8001d474(u16 arg0, OutD474_u27 *arg1) {
         arg1->fC = D_8011ab08[idx].fC;
         arg1->f10 = D_8011ab08[idx].f10;
         arg1->f6 = D_8011ab08[idx].f4;
-        arg1->f4 = func_8001917c(D_8011ab08[idx].f0);
+        arg1->f4 = tex_flags_internal_to_hal(D_8011ab08[idx].f0);
         arg1->f2 = 0;
         return 1;
     }
     return 0;
 }
 
-s32 func_8001d520(OutD474_u28 *arg0, void *arg1) {
+s32 hal_TexAnimUpload(OutD474_u28 *arg0, void *arg1) {
     extern void heap_free(void *);
     extern Slot4 *D_8010c034;
 
@@ -1861,7 +1861,7 @@ s32 func_8001d520(OutD474_u28 *arg0, void *arg1) {
     return 0;
 }
 
-s32 func_8001d5a0(u16 arg0, u8 *arg1, u8 arg2, u8 arg3, u8 arg4, s32 arg5) {
+s32 hal_PaletteWriteRange(u16 arg0, u8 *arg1, u8 arg2, u8 arg3, u8 arg4, s32 arg5) {
     extern u8 **D_8011aafc;
 
     s32 flags;
@@ -1876,11 +1876,11 @@ s32 func_8001d5a0(u16 arg0, u8 *arg1, u8 arg2, u8 arg3, u8 arg4, s32 arg5) {
         var_a1 = flags;
         var_t0 = arg1 + (arg2 * 3);
     }
-    func_80018b78(D_8011aafc[arg0] + (arg2 * 2), var_a1, var_t0, arg3, arg5);
+    texture_rec_fill_from_format(D_8011aafc[arg0] + (arg2 * 2), var_a1, var_t0, arg3, arg5);
     return 1;
 }
 
-s32 func_8001d62c(u16 arg0, u8 arg1, u8 arg2, s8 arg3) {
+s32 hal_TexRotatePalette(u16 arg0, u8 arg1, u8 arg2, s8 arg3) {
     extern u16 **D_8011aafc;
 
 
@@ -1900,28 +1900,28 @@ s32 func_8001d62c(u16 arg0, u8 arg1, u8 arg2, s8 arg3) {
 
 }
 
-s32 func_8001d728(u16 arg0) {
+s32 hal_MaterialLockTexels(u16 arg0) {
     extern s32 D_8010c034;
     extern s32 D_8011ab08;
 
     return (*(s32 *)((s8 *)((((*(u16 *)((s8 *)(((arg0 * 4) + D_8010c034)) + (2))) * 0x24) + D_8011ab08)) + (0x10)));
 }
 
-s32 func_8001d764(void) {
+s32 hal_MaterialUnlockTexels(void) {
     return 1;
 }
 
-s32 func_8001d76c(u16 arg0) {
+s32 hal_PaletteLock(u16 arg0) {
     extern s32 D_8011aafc;
 
     return (*(s32 *)(((arg0 * 4) + D_8011aafc)));
 }
 
-s32 func_8001d78c(void) {
+s32 hal_PaletteUnlock(void) {
     return 1;
 }
 
-u16 func_8001d794(u16 arg0) {
+u16 hal_TexGetPalette(u16 arg0) {
     extern s32 D_8010c034;
     extern s32 D_8011ab08;
 
@@ -1939,7 +1939,7 @@ s32 get_palette_texel_cursor_gap(void) {
     return D_8010c3c8 - D_8010c3d0;
 }
 
-void func_8001d7f8(void) {
+void hal_TexFreeAll(void) {
     extern s32 heap_free();
     extern s32 D_8011aafc;
     extern s32 D_8011ab08;
@@ -1948,8 +1948,8 @@ void func_8001d7f8(void) {
     heap_free(D_8011aafc);
 }
 
-s32 func_8001d82c(u16 arg0) {
-    extern s32 func_80012b40();
+s32 coldtbl_bucket_flush_all(u16 arg0) {
+    extern s32 free_list_pair_unlink();
     extern s32 D_8011aaf8;
     extern s32 D_8011ab00;
 
@@ -1964,7 +1964,7 @@ s32 func_8001d82c(u16 arg0) {
     if (var_s0 != NULL) {
         do {
             temp_s1 = var_s0->f_0x0;
-            func_80012b40(var_s0->f_0x14);
+            free_list_pair_unlink(var_s0->f_0x14);
             temp_v1 = var_s0->f_0x4;
             if (temp_v1 != NULL) {
                 *temp_v1 = var_s0->f_0x0;
@@ -1987,24 +1987,24 @@ s32 func_8001d82c(u16 arg0) {
     return 1;
 }
 
-s32 func_8001d904(void) {
-    func_8001c4cc();
+s32 coldtbl_cache_reset(void) {
+    free_list_pair_push();
     return 1;
 }
 
-s32 func_8001d924(void) {
+s32 coldtbl_node_pool_init(void) {
     extern void *D_8011aaf4;
 
-    D_8011aaf4 = func_800020c0(0x3000, 0x80);
+    D_8011aaf4 = heap_alloc(0x3000, 0x80);
     if (D_8011aaf4 != NULL) {
-        func_8001c4cc();
+        free_list_pair_push();
         return 1;
     }
     return 0;
 }
 
-void func_8001d964(void) {
-    extern void func_80012b40(s32);
+void coldtbl_age_pump(void) {
+    extern void free_list_pair_unlink(s32);
     extern CacheNode_u41 *D_8011aaf8;
     extern CacheNode_u41 **D_8011ab00;
 
@@ -2017,7 +2017,7 @@ void func_8001d964(void) {
                 node->age++;
             } else {
                 CacheNode_u41 *head;
-                func_80012b40(node->f14);
+                free_list_pair_unlink(node->f14);
                 if (node->prev != NULL) {
                     node->prev->next = node->next;
                 } else {
@@ -2039,7 +2039,7 @@ void func_8001d964(void) {
     }
 }
 
-DLNode_u42 *func_8001da80(u16 arg0, s32 arg1) {
+DLNode_u42 *coldtbl_find_instance(u16 arg0, s32 arg1) {
     extern s32 D_80107fb8[];
     extern s32 *D_80107fec;
     extern DLNode_u42 **D_8011ab00;
@@ -2060,7 +2060,7 @@ DLNode_u42 *func_8001da80(u16 arg0, s32 arg1) {
     return NULL;
 }
 
-s32 func_8001db30(u16 arg0) {
+s32 inst_node_alloc_from_freelist_link_at_head(u16 arg0) {
     extern s32 D_8011aaf8;
     extern s32 D_8011ab00;
 
@@ -2087,13 +2087,13 @@ s32 func_8001db30(u16 arg0) {
     return temp_a1;
 }
 
-u16 func_8001db88(u16 arg0) {
+u16 tex_rec_get_width(u16 arg0) {
     extern s32 D_8011ab08;
 
     return (*(u16 *)((s8 *)(((arg0 * 0x24) + D_8011ab08)) + (8)));
 }
 
-u16 func_8001dbb0(u16 arg0) {
+u16 tex_rec_get_height(u16 arg0) {
     extern s32 D_8011ab08;
 
     return (*(u16 *)((s8 *)(((arg0 * 0x24) + D_8011ab08)) + (0xA)));

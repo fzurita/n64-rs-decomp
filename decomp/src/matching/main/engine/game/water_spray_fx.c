@@ -621,21 +621,21 @@ extern f32 D_8012b454;
 extern f32 D_8012b458;
 
 extern void Particle_AttachEmitter(u16, u16, void *, f32);
-extern void func_800390d8(u16, void *);
+extern void particle_emitter_add_force_field(u16, void *);
 extern f32 math_acos_via_asin_complement(f32);
 extern void hal_VecNormalizeTo(Vec3f *, Vec3f *);
-extern void func_80036144(u16);
+extern void actor_destroy(u16);
 extern void basis_orthonormalize(SfxEmber *);
-extern void func_80066b2c(Vec3f *, Vec3f *, f32, s32, s32, s32);
+extern void random_cone_dir(Vec3f *, Vec3f *, f32, s32, s32, s32);
 extern void vec3_scale_random_range(Vec3f *, f32, f32);
 extern s32 World_GetSurfaceType(f32, f32, void *);
-extern u16 func_800613c4(s32);
+extern u16 Player_GetObjId(s32);
 extern void debris_chunk_spawn(f32, f32, f32, f32, s32);
 extern void hal_MtxInverse();
 extern f32 func_8002bad0(f32);
 extern f64 fabs(f64);
-extern void *func_800020c0(u32, u32);
-extern void func_80012900(HalObject_u8 *);
+extern void *heap_alloc(u32, u32);
+extern void node_pending_pair_clear(HalObject_u8 *);
 extern void cast_walk_rec_init_triple(HalMatrix *, f32, f32, f32);
 extern void List_Free(u16);
 extern u16 Obj_MakeRef(u16, u16);
@@ -644,7 +644,7 @@ extern void matrix_scatter_copy_orthonormalize(ObjFrame *, void *);
 extern void drive_trig_pair_step(Quat *, Vec3 *, f32);
 extern void hal_VecNormalize(Vec3 *);
 extern f32 math_scalar_util(f32);
-extern void func_80043a9c(void);
+extern void DLight_Handler(void);
 extern f32 __cosf(f32);
 extern void ion_spark_spawn(void *, f32);
 extern void sndAddEmitter(void *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
@@ -654,7 +654,7 @@ extern void hob_inst_destroy(ModelInst *);
 extern void Model_Draw(void *, ModelInst *, SfxFrame *, f32);
 extern void Model_SetDrawFlags(ModelInst *, void *, u32, s32);
 extern void pose_to_mtx34_vec_scale(void *, SfxFrame *, Vec3f *);
-extern void func_80067050(Vec3_8006c388 *, void *, s32, f32, f32, f32);
+extern void shockwave_spawn_oriented(Vec3_8006c388 *, void *, s32, f32, f32, f32);
 f32 fx_dist_to_camera(M2cAutoStruct_func_8006c124_arg0 *arg0);
 void spark_arc_spawn_tmp(u16 arg0, void *arg1, f32 arg2);
 
@@ -751,11 +751,11 @@ u16 ground_dust_burst_spawn(Vec3 *pos, f32 size, f32 life) {
     p.meshFlags = 0x09000000;
     p.flags = 3;
     id = particle_emitter_create(&p);
-    func_800390d8(id, &D_8012b460);
+    particle_emitter_add_force_field(id, &D_8012b460);
     return id;
 }
 
-u16 func_800686d8(Vec3 *pos, u16 parentObj, f32 size, f32 a, f32 rate, f32 count) {
+u16 smoke_trail_emitter_spawn(Vec3 *pos, u16 parentObj, f32 size, f32 a, f32 rate, f32 count) {
     extern u16 particle_emitter_create(SfxEmitterParams *);
 
     SfxEmitterParams p;
@@ -887,7 +887,7 @@ u16 Sfx_SpawnSmokePuff(Vec3 *pos, f32 size, f32 life) {
     p.meshFlags = 0x09000000;
     p.flags = 0x0B;
     id = particle_emitter_create(&p);
-    func_800390d8(id, &D_8012b4c0);
+    particle_emitter_add_force_field(id, &D_8012b4c0);
     return id;
 }
 
@@ -914,11 +914,11 @@ static inline void spawn_water_col(Vec3f *pos, Color4 *colour, f32 r0, f32 r1, f
     }
 }
 
-s32 func_80068c3c(GameObj *obj, u16 msg, void *data) {
+s32 Sfx_EmberHandler(GameObj *obj, u16 msg, void *data) {
     extern void func_80013f98(Vec3f *, Vec3f *, Vec3f *);
     extern u8 frustum_sphere_test(void *, void *, Vec3f *, f32, void *);
     extern f32 three_component_dot_product(Vec3f *, Vec3f *);
-    extern void func_80035a54(u16, GameObj *);
+    extern void actor_list_add(u16, GameObj *);
     extern f32 World_GetHeight(f32, f32, void *, void *);
     extern u16 *D_801217d8;
     extern s32 D_80128c28;
@@ -939,7 +939,7 @@ s32 func_80068c3c(GameObj *obj, u16 msg, void *data) {
         m->pos = *((SfxEmberParams *)data)->pos;
         m->age = 0.0f;
         m->splashColour = *((SfxEmberParams *)data)->splashColour;
-        func_80066b2c(&m->up, &m->fwd, 0.0f, 0x32, 0, 0);
+        random_cone_dir(&m->up, &m->fwd, 0.0f, 0x32, 0, 0);
         m->up.x = 1.0f - m->fwd.x;
         m->up.y = 1.0f - m->fwd.y;
         m->up.z = 1.0f - m->fwd.z;
@@ -947,7 +947,7 @@ s32 func_80068c3c(GameObj *obj, u16 msg, void *data) {
         m->vel = m->fwd;
         vec3_scale_random_range(&m->vel, 0.8f, 3.5f);
         m->unk64 = 0.0f;
-        func_80035a54(D_8012a144[0], obj);
+        actor_list_add(D_8012a144[0], obj);
         return 1;
     }
     case 2:
@@ -987,7 +987,7 @@ s32 func_80068c3c(GameObj *obj, u16 msg, void *data) {
             v.y = angle - 0.2f;
             v.z = m->pos.z;
             spawn_water_col(&v, &m->splashColour, 0.05f, 0.2f, 0.2f, 0.4f, 0.5f);
-            func_80036144(obj->id);
+            actor_destroy(obj->id);
             return 1;
         }
         return 1;
@@ -1022,7 +1022,7 @@ void Sfx_SpawnEmbers(Vec3 *pos, f32 size, f32 arg2, f32 arg3) {
     extern f32 World_GetHeight(f32, f32, void *, s32);
     extern s16 func_80003b60(void);
     extern u16 actor_create(void *, void *, s32, s32);
-    extern void func_80067184(u16, Vec3 *, void *, u8 *, f32, f32, f32, f32);
+    extern void shockwave_spawn(u16, Vec3 *, void *, u8 *, f32, f32, f32, f32);
 
     EmberParams prm;
     u8 colA[4] = { 0x80, 0x30, 0x30, 0xFF };
@@ -1054,9 +1054,9 @@ void Sfx_SpawnEmbers(Vec3 *pos, f32 size, f32 arg2, f32 arg3) {
         if (prm.size <= 0.0f) {
             prm.size = 0.001f;
         }
-        actor_create(func_80068c3c, &prm, 1, 10);
+        actor_create(Sfx_EmberHandler, &prm, 1, 10);
     }
-    func_80067184(0x8002, &p, NULL, colA, 0.05f, 0.18f, 0.4f, 0.5f);
+    shockwave_spawn(0x8002, &p, NULL, colA, 0.05f, 0.18f, 0.4f, 0.5f);
     Sfx_SpawnSmokePuff(&p, 0.1f, 0.4f);
 }
 
@@ -1086,7 +1086,7 @@ s32 weapon_impact_fx_spawn(Vec3 *pos, Vec3 *vel, u16 objId) {
     extern u8 D_8012a490[];
     extern void smoke_puff_spawn(Vec3 *, f32, void *);
     extern s32 func_80003b60(void);
-    extern void func_80066e84(Vec3 *, Vec3 *, f32, f32, f32);
+    extern void Sfx_SpawnDebris(Vec3 *, Vec3 *, f32, f32, f32);
     extern f32 World_GetHeight(f32, f32, void *, s32);
 
     s32 type;
@@ -1095,7 +1095,7 @@ s32 weapon_impact_fx_spawn(Vec3 *pos, Vec3 *vel, u16 objId) {
     type = World_GetSurfaceType(pos->x, pos->z, D_80128c28);
     if (type == 0) {
         smoke_puff_spawn(pos, 0.5f, D_8012a4f0);
-        if (objId != func_800613c4(0)) {
+        if (objId != Player_GetObjId(0)) {
             return 0;
         }
         if (D_8012b450 + 0.1f < D_80121774) {
@@ -1107,7 +1107,7 @@ s32 weapon_impact_fx_spawn(Vec3 *pos, Vec3 *vel, u16 objId) {
             p.x = vel->x;
             p.y = -1.0f;
             p.z = vel->z;
-            func_80066e84(pos, &p, 20.0f, 0.5f, 0.1f);
+            Sfx_SpawnDebris(pos, &p, 20.0f, 0.5f, 0.1f);
         } else if (type < 10) {
             dust_cloud_emitter_spawn(pos, 0xFFFF, 1.2f, 0.25f, 0.8f, 0.5f);
         }
@@ -1128,7 +1128,7 @@ s32 weapon_impact_fx_spawn(Vec3 *pos, Vec3 *vel, u16 objId) {
         ground_dust_burst_spawn(&p, 0.1f, 0.4f);
         smoke_puff_spawn(&p, 0.5f, D_8012a490);
         spawn_ring(&p, 0.05f, 0.4f, 0.3f, 0.3f, 0xFFFF, 1);
-    } else if (objId == func_800613c4(0)) {
+    } else if (objId == Player_GetObjId(0)) {
         Sfx_SpawnEmbers(pos, 0.1f, 0.4f, 1.0f);
     }
     return 1;
@@ -1193,7 +1193,7 @@ s32 actor_spark_arc_handler(GameObj_u8 *obj, u16 msg, void *data) {
     extern s32 func_80003b60(void);
     extern void func_80013e38(HalMatrix *, Vec3f *, Vec3f *);
     extern u8 frustum_sphere_test(DrawView *, void *, Vec3f *, f32, void *);
-    extern void func_80035a54(u16, GameObj_u8 *);
+    extern void actor_list_add(u16, GameObj_u8 *);
     extern void *Obj_GetFrame(u16);
     extern void pose_to_mtx34_scaled(HalMatrix *, void *, f32);
     extern u16 D_8012a144[1];
@@ -1202,7 +1202,7 @@ s32 actor_spark_arc_handler(GameObj_u8 *obj, u16 msg, void *data) {
 
     switch (msg) {
     case 1: {
-        m = (SfxWreckSmoke *)func_800020c0(sizeof(SfxWreckSmoke), 0);
+        m = (SfxWreckSmoke *)heap_alloc(sizeof(SfxWreckSmoke), 0);
         obj->data = m;
         m->node.children = NULL;
         m->node.parent = NULL;
@@ -1236,7 +1236,7 @@ s32 actor_spark_arc_handler(GameObj_u8 *obj, u16 msg, void *data) {
         m->spr.height = m->size + 0.0001f;
         m->spr.width = m->spr.height;
         m->spr.material = D_8012a4e0[0];
-        func_80012900(&m->obj);
+        node_pending_pair_clear(&m->obj);
         m->pos.x = -100.0f;
         m->pos.y = -100.0f;
         m->pos.z = -100.0f;
@@ -1246,11 +1246,11 @@ s32 actor_spark_arc_handler(GameObj_u8 *obj, u16 msg, void *data) {
         m->objId = ((SfxWreckSmokeParams *)data)->objId;
         m->ref = Obj_MakeRef(0xFFFF, ((SfxWreckSmokeParams *)data)->objId);
         if (m->ref == 0xFFFF) {
-            func_80036144(obj->id);
+            actor_destroy(obj->id);
             return 1;
         }
         m->surfaceScale = ((SfxWreckSmokeParams *)data)->surfaceScale;
-        func_80035a54(D_8012a144[0], obj);
+        actor_list_add(D_8012a144[0], obj);
         spark_arc_spawn_tmp(m->objId, &m->local, m->surfaceScale);
         return 1;
     }
@@ -1262,7 +1262,7 @@ s32 actor_spark_arc_handler(GameObj_u8 *obj, u16 msg, void *data) {
     case 3: {
         HalMatrix fm;
         if (Ref_GetId(m->ref) == 0xFFFF) {
-            func_80036144(obj->id);
+            actor_destroy(obj->id);
             return 1;
         }
         m->phase += *(f32 *)data;
@@ -1309,8 +1309,8 @@ s32 actor_spark_arc_handler(GameObj_u8 *obj, u16 msg, void *data) {
 void fx_random_dir_toward_camera(Vec3 *outScaled, Vec3 *dir, f32 scale, s32 spread, s32 base, u8 mode) {
     extern CameraObj *D_801298ec;
     extern void quat_from_unit_axis_angle(Quat *, Vec3 *, f32);
-    extern void func_8001853c(Quat *, Quat *, Quat *);
-    extern void func_8001721c(Quat *, Vec3 *, Vec3 *);
+    extern void hal_QuatMul(Quat *, Quat *, Quat *);
+    extern void quat_rotate_vector(Quat *, Vec3 *, Vec3 *);
     extern void func_80013f98(Vec3 *, Vec3 *, Vec3 *);
     extern f32 vec3_length(Vec3 *);
     extern f32 three_component_dot_product(Vec3 *, Vec3 *);
@@ -1329,9 +1329,9 @@ void fx_random_dir_toward_camera(Vec3 *outScaled, Vec3 *dir, f32 scale, s32 spre
             s32 r = (s16)func_80003b60() % spread;
             quat_from_unit_axis_angle(&q1, &cam.up, (f32)(base + r));
             quat_from_unit_axis_angle(&q2, &cam.fwd, (f32)(s16)func_80003b60());
-            func_8001853c(&q2, &q1, &q);
+            hal_QuatMul(&q2, &q1, &q);
         }
-        func_8001721c(&q, &cam.fwd, dir);
+        quat_rotate_vector(&q, &cam.fwd, dir);
     } else if (spread == 0) {
         Vec3 right;
         Vec3 worldUp = {0.0f, 1.0f, 0.0f};
@@ -1349,19 +1349,19 @@ void fx_random_dir_toward_camera(Vec3 *outScaled, Vec3 *dir, f32 scale, s32 spre
             hal_VecNormalize(&worldUp);
             len = -math_scalar_util(three_component_dot_product(&right, &worldUp)) * 57.295780181884766f;
             quat_from_unit_axis_angle(&q, &cam.fwd, len);
-            func_8001721c(&q, &cam.up, &side);
+            quat_rotate_vector(&q, &cam.up, &side);
         }
         func_80013f98(&right, &side, &cam.fwd);
         if (vec3_length(&right) > 1e-5f) {
             drive_trig_pair_step(&q, &right, (f32)base);
-            func_8001721c(&q, &side, dir);
+            quat_rotate_vector(&q, &side, dir);
         }
     } else {
         s32 r = (s16)func_80003b60() % spread;
         quat_from_unit_axis_angle(&q1, &cam.fwd, (f32)(base + r));
         quat_from_unit_axis_angle(&q2, &cam.up, (f32)(s16)func_80003b60());
-        func_8001853c(&q2, &q1, &q);
-        func_8001721c(&q, &cam.up, dir);
+        hal_QuatMul(&q2, &q1, &q);
+        quat_rotate_vector(&q, &cam.up, dir);
     }
 
     if (outScaled != NULL) {
@@ -1374,14 +1374,14 @@ void fx_random_dir_toward_camera(Vec3 *outScaled, Vec3 *dir, f32 scale, s32 spre
 void ground_shockwave_spawn(Vec3_8006a0b4 *arg0, f32 arg1) {
     extern u16 actor_create(void *, void *, s32, u8);
     extern f32 World_GetHeight(f32, f32, void *, s32);
-    extern void func_80067184(s32, Vec3_8006a0b4 *, void *, U4_8006a0b4 *, f32, f32, f32, f32);
+    extern void shockwave_spawn(s32, Vec3_8006a0b4 *, void *, U4_8006a0b4 *, f32, f32, f32, f32);
     extern s32 D_80128c28;
 
     U4_8006a0b4 col = {{0xE7, 0xFA, 0xFF, 0xFF}};
     Crater_8006a0b4 p;
     f32 h;
-    func_80067184(3, arg0, NULL, &col, arg1 * 0.1f, arg1 * 0.7f, arg1 * 0.7f, arg1 * 0.37f);
-    func_80067184(1, arg0, NULL, &col, arg1 * 0.15f, arg1 * 1.5f, arg1 * 0.5f, arg1 * 0.7f);
+    shockwave_spawn(3, arg0, NULL, &col, arg1 * 0.1f, arg1 * 0.7f, arg1 * 0.7f, arg1 * 0.37f);
+    shockwave_spawn(1, arg0, NULL, &col, arg1 * 0.15f, arg1 * 1.5f, arg1 * 0.5f, arg1 * 0.7f);
     h = World_GetHeight(arg0->x, arg0->z, &D_80128c28, 0) - 2.0f;
     if (h < arg0->y) {
         p.pos.x = arg0->x;
@@ -1393,13 +1393,13 @@ void ground_shockwave_spawn(Vec3_8006a0b4 *arg0, f32 arg1) {
         p.fC = 4.0f;
         p.f10 = 0x300;
         p.f1C = 30.0f;
-        actor_create(&func_80043a9c, &p, 2, 15);
+        actor_create(&DLight_Handler, &p, 2, 15);
     }
 }
 
 s32 actor_glow_pulse_handler(Obj_8006a238 *arg0, u16 arg1, void *arg2) {
     extern u8 frustum_sphere_test(void *, void *, Vec3 *, f32, void *);
-    extern void func_80035a54(u16, Obj_8006a238 *);
+    extern void actor_list_add(u16, Obj_8006a238 *);
     extern G801217d8 *D_801217d8;
     extern G801298ec *D_801298ec;
     extern u16 D_8012a144;
@@ -1438,7 +1438,7 @@ s32 actor_glow_pulse_handler(Obj_8006a238 *arg0, u16 arg1, void *arg2) {
         if (s0->f_0x64 == 0.0f) {
             s0->f_0x64 = 0.033333335f;
         }
-        func_80035a54(D_8012a144, arg0);
+        actor_list_add(D_8012a144, arg0);
         return 1;
     }
     case 2:
@@ -1471,7 +1471,7 @@ s32 actor_glow_pulse_handler(Obj_8006a238 *arg0, u16 arg1, void *arg2) {
                 s0->pos.z += diff[2] * s0->f_0x50 * dt;
             }
         } else {
-            func_80036144(arg0->id);
+            actor_destroy(arg0->id);
             return 1;
         }
         break;
@@ -1613,7 +1613,7 @@ static inline void backtrack(PosVel_8006ad68 *src, Vec3_8006ad68 *out, f32 dt) {
     out->z = src->z - src->vz * dt;
 }
 
-void func_8006ad68(Hit_8006ad68 *arg0) {
+void weapon_hit_fx_spawn(Hit_8006ad68 *arg0) {
     extern void ion_flash_spawn(void *, f32, f32, s32);
 
     PosVel_8006ad68 *src = arg0->pos;
@@ -1658,14 +1658,14 @@ static inline f32 dist_to_cam(Vec3f *pos) {
     return vec3_length(&diff);
 }
 
-void func_8006ae84(void) {
+void Sfx_UpdateLevelStrikes(void) {
     extern s16 func_80003b60(void);
     extern f32 three_component_dot_product(Vec3f *, Vec3f *);
     extern u16 actor_create(void *, void *, s32, s32);
     extern void smoke_puff_spawn(Vec3f *, f32, void *);
     extern f32 World_GetHeight(f32, f32, void *, void *);
-    extern void func_80066e84(Vec3f *, Vec3f *, f32, f32, f32);
-    extern void func_80067184(s32, Vec3f *, void *, Color4 *, f32, f32, f32, f32);
+    extern void Sfx_SpawnDebris(Vec3f *, Vec3f *, f32, f32, f32);
+    extern void shockwave_spawn(s32, Vec3f *, void *, Color4 *, f32, f32, f32, f32);
     extern s32 D_80128c28;
     extern CamView_u15 *D_801298ec;
     extern s32 D_8012a490;
@@ -1747,23 +1747,23 @@ void func_8006ae84(void) {
                 if (prm.size <= 0.0f) {
                     prm.size = 0.001f;
                 }
-                actor_create(&func_80068c3c, &prm, 1, 10);
+                actor_create(&Sfx_EmberHandler, &prm, 1, 10);
             }
-            func_80067184(0x8002, &pos, NULL, &colA, 0.4f, 1.3f, 0.4f, 0.5f);
+            shockwave_spawn(0x8002, &pos, NULL, &colA, 0.4f, 1.3f, 0.4f, 0.5f);
             pos.y -= 0.3f;
             Sfx_SpawnSmokePuff(&pos, 0.2f, 0.4f);
             smoke_puff_spawn(&pos, 2.5f, &D_8012a490);
             if (func_80003b60() & 3) {
                 f32 life;
                 f32 scale;
-                func_80066b2c(&fwd, &vel, 0.6f, 40, 0, 0);
+                random_cone_dir(&fwd, &vel, 0.6f, 40, 0, 0);
                 pos.x += fwd.x;
                 pos.y += fwd.y;
                 pos.z += fwd.z;
                 vec3_scale_random_range(&vel, 0.5f, 1.5f);
                 life = -(((f32)(func_80003b60() & 0x7F) - 64.0f) * 0.015625f + 3.0f);
                 scale = ((f32)(func_80003b60() & 0x7F) - 64.0f) / 320.0f + 0.8f;
-                func_80066e84(&pos, &vel, 10.0f, life, scale);
+                Sfx_SpawnDebris(&pos, &vel, 10.0f, life, scale);
             }
             fwd.x = fwd.y = fwd.z = 0.0f;
             sndAddEmitter(NULL, &pos, &fwd, 18.0f, 0.5f, 0, 124, 90, 20);
@@ -1774,7 +1774,7 @@ void func_8006ae84(void) {
     }
 }
 
-u16 func_8006b4c8(u16 parent, Vec3 *pos, void *offset, f32 size, f32 rate, void *colors) {
+u16 Sfx_AttachEmitterToNode(u16 parent, Vec3 *pos, void *offset, f32 size, f32 rate, void *colors) {
     extern u8 *D_801217d8;
     extern u16 particle_emitter_create(SfxEmitterParams_u16 *);
 
@@ -1825,7 +1825,7 @@ u16 func_8006b4c8(u16 parent, Vec3 *pos, void *offset, f32 size, f32 rate, void 
     p.meshFlags = 0x09000000;
     p.flags = 3;
     id = particle_emitter_create(&p);
-    func_800390d8(id, &D_8012b460);
+    particle_emitter_add_force_field(id, &D_8012b460);
     Particle_AttachEmitter(id, parent, offset, 0.0f);
     return id;
 }
@@ -1833,10 +1833,10 @@ u16 func_8006b4c8(u16 parent, Vec3 *pos, void *offset, f32 size, f32 rate, void 
 s32 actor_craft_wake_handler(GameObj_u17 *obj, u16 msg, void *data) {
     extern s32 func_80003b60(void);
     extern void func_80013f98(Vec3f *, Vec3f *, Vec3f *);
-    extern void func_8001721c(Quat_u17 *, Vec3f *, Vec3f *);
+    extern void quat_rotate_vector(Quat_u17 *, Vec3f *, Vec3f *);
     extern void quat_from_unit_axis_angle(Quat_u17 *, Vec3f *, f32);
-    extern void func_8001853c(Quat_u17 *, Quat_u17 *, Quat_u17 *);
-    extern void func_80035a54(u16, GameObj_u17 *);
+    extern void hal_QuatMul(Quat_u17 *, Quat_u17 *, Quat_u17 *);
+    extern void actor_list_add(u16, GameObj_u17 *);
     extern u16 D_8012a144[1];
 
     SfxWake *wake = obj->data;
@@ -1860,7 +1860,7 @@ s32 actor_craft_wake_handler(GameObj_u17 *obj, u16 msg, void *data) {
         at.x = wake->left.pos.x + right.x * off;
         at.y = wake->left.pos.y + right.y * off;
         at.z = wake->left.pos.z + right.z * off;
-        func_8006b4c8(p->objId, &at, p->vel, p->scale, p->k, p->colB);
+        Sfx_AttachEmitterToNode(p->objId, &at, p->vel, p->scale, p->k, p->colB);
 
         wake->fwd = wake->left.fwd;
         wake->up = wake->left.up;
@@ -1871,12 +1871,12 @@ s32 actor_craft_wake_handler(GameObj_u17 *obj, u16 msg, void *data) {
 
         quat_from_unit_axis_angle(&q, &right, 5.0f);
         quat_from_unit_axis_angle(&q1, &wake->left.fwd, p->b);
-        func_8001853c(&q, &q1, &q2);
+        hal_QuatMul(&q, &q1, &q2);
         q1 = q2;
         quat_from_unit_axis_angle(&q2, &wake->left.up, p->a);
-        func_8001853c(&q1, &q2, &q);
-        func_8001721c(&q, &wake->left.fwd, &wake->left.fwd);
-        func_8001721c(&q, &wake->left.up, &wake->left.up);
+        hal_QuatMul(&q1, &q2, &q);
+        quat_rotate_vector(&q, &wake->left.fwd, &wake->left.fwd);
+        quat_rotate_vector(&q, &wake->left.up, &wake->left.up);
 
         wake->right = *p->frame;
         wake->right.pos.x += right.x * p->halfSize;
@@ -1885,12 +1885,12 @@ s32 actor_craft_wake_handler(GameObj_u17 *obj, u16 msg, void *data) {
 
         quat_from_unit_axis_angle(&q, &right, 5.0f);
         quat_from_unit_axis_angle(&q1, &wake->right.fwd, -p->b);
-        func_8001853c(&q, &q1, &q2);
+        hal_QuatMul(&q, &q1, &q2);
         q1 = q2;
         quat_from_unit_axis_angle(&q2, &wake->right.up, -p->a);
-        func_8001853c(&q1, &q2, &q);
-        func_8001721c(&q, &wake->right.fwd, &wake->right.fwd);
-        func_8001721c(&q, &wake->right.up, &wake->right.up);
+        hal_QuatMul(&q1, &q2, &q);
+        quat_rotate_vector(&q, &wake->right.fwd, &wake->right.fwd);
+        quat_rotate_vector(&q, &wake->right.up, &wake->right.up);
 
         wake->tint[0] = p->colA[0];
         wake->tint[1] = p->colA[1];
@@ -1908,7 +1908,7 @@ s32 actor_craft_wake_handler(GameObj_u17 *obj, u16 msg, void *data) {
         wake->growth.z = p->c * 0.4f;
         wake->age = 0.0f;
         wake->rate = p->invLife;
-        func_80035a54(D_8012a144[0], obj);
+        actor_list_add(D_8012a144[0], obj);
         break;
     }
     case 2:
@@ -1930,7 +1930,7 @@ s32 actor_craft_wake_handler(GameObj_u17 *obj, u16 msg, void *data) {
             wake->right.pos.y += dt * 0.2f;
             break;
         }
-        func_80036144(obj->id);
+        actor_destroy(obj->id);
         return 1;
     }
     case 4: {
@@ -1948,7 +1948,7 @@ s32 actor_craft_wake_handler(GameObj_u17 *obj, u16 msg, void *data) {
     return 1;
 }
 
-void func_8006bd80(u16 objId, ObjBody *pos, f32 size, f32 a, f32 b, f32 c, f32 d, Vec3 *vel, f32 scale) {
+void craft_wake_spawn_alt(u16 objId, ObjBody *pos, f32 size, f32 a, f32 b, f32 c, f32 d, Vec3 *vel, f32 scale) {
     extern u8 D_80128c28[];
     extern u8 D_80093f70[];
     extern CameraObj_u18 *D_801298ec;
@@ -2027,7 +2027,7 @@ void func_8006bd80(u16 objId, ObjBody *pos, f32 size, f32 a, f32 b, f32 c, f32 d
             if (prm.size <= 0.0f) {
                 prm.size = 0.001f;
             }
-            actor_create(func_80068c3c, &prm, 1, 0xA);
+            actor_create(Sfx_EmberHandler, &prm, 1, 0xA);
         }
         Sfx_SpawnSmokePuff(&p3, 0.1f, 0.5f);
     }
@@ -2106,17 +2106,17 @@ u16 glow_pulse_spawn(s32 arg0, s16 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5,
     return actor_create(actor_glow_pulse_handler, &args, 1, 100);
 }
 
-void func_8006c2b4(void *arg0, s32 arg1, void *arg2, f32 arg3) {
+void fx_predict_position(void *arg0, s32 arg1, void *arg2, f32 arg3) {
     (*(f32 *)(arg2)) = (f32) ((*(f32 *)(arg0)) - ((*(f32 *)((s8 *)(arg0) + (0xC))) * arg3));
     (*(f32 *)((s8 *)(arg2) + (4))) = (f32) ((*(f32 *)((s8 *)(arg0) + (4))) - ((*(f32 *)((s8 *)(arg0) + (0x10))) * arg3));
     (*(f32 *)((s8 *)(arg2) + (8))) = (f32) ((*(f32 *)((s8 *)(arg0) + (8))) - ((*(f32 *)((s8 *)(arg0) + (0x14))) * arg3));
 }
 
-void func_8006c2f8(u16 arg0, s32 arg1, f32 arg2) {
+void spark_arc_spawn_simple(u16 arg0, s32 arg1, f32 arg2) {
     spark_arc_spawn(arg0, arg1, NULL, arg2);
 }
 
-u16 func_8006c320(u16 arg0, void *arg1) {
+u16 water_spray_spawn_at_actor(u16 arg0, void *arg1) {
     extern u16 actor_create(void *, void *, s32, u8);
     extern Obj_8006c320 *Obj_Get(u16);
     extern void actor_water_spray_handler(void);
@@ -2153,7 +2153,7 @@ void water_splash_spawn(Vec3_8006c388 *arg0, f32 arg1, f32 arg2, f32 arg3, f32 a
         v.x = arg0->x;
         v.y = (arg0->y - D_80127b78) - 0.05f;
         v.z = arg0->z;
-        func_80067050(&v, NULL, 0, arg1 * 0.3f, arg2 * 0.6f, arg5 * 2.2f);
+        shockwave_spawn_oriented(&v, NULL, 0, arg1 * 0.3f, arg2 * 0.6f, arg5 * 2.2f);
     }
 }
 

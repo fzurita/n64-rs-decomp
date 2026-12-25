@@ -144,29 +144,29 @@ extern PlayerCam D_80128e38[];
 extern PlayerViewWrap D_801298e8[];
 extern u16 D_8012a144;
 
-extern s32 ovl0_func_800b1540(void *, s32, s32);
-extern void ovl0_func_800b58ec(LightSlot *, u16, u8 *);
+extern s32 Hud_SetupFace(void *, s32, s32);
+extern void hud_set_cockpit_face_tex(LightSlot *, u16, u8 *);
 extern f64 fabs(f64);
-extern void *func_800020c0(s32, s32);
+extern void *heap_alloc(s32, s32);
 extern void func_80013c14(Mat3x4 *, Mat3x4 *, Mat3x4 *);
 extern void func_80013e38(Mat3x4 *, Vec3f *, Vec3f *);
 extern void hal_MtxIdentity(Mat3x4 *);
 extern void hal_MtxSetScale(Mat3x4 *, f32, f32, f32);
-extern void func_80035a54(u16, ObjHandle *);
+extern void actor_list_add(u16, ObjHandle *);
 extern ModelInst *hob_inst_create(s32);
 extern void hob_inst_destroy(ModelInst *);
 extern void Model_SetDrawFlags(ModelInst *, s32, s32, s32);
-extern s32 func_80061370(s32);
-extern void ovl0_func_8009b690(Vec3f *, f32, Vec3f *);
-extern u8 ovl0_func_800f0a98(s32);
-extern u8 ovl0_func_800f0ac0(void);
+extern s32 Player_GetCraftType(s32);
+extern void Vec_Scale(Vec3f *, f32, Vec3f *);
+extern u8 Secondary_IsType4Active(s32);
+extern u8 Secondary_GetAmmo(void);
 extern f32 three_component_dot_product(void *, void *);
 extern void *Obj_Get(u16);
 extern void func_80013f98();
-extern s32 func_80050d5c();
-s32 ovl0_func_800b8b04(s32 arg0);
+extern s32 hob_inst_find_tag_by_name();
+s32 Cockpit_FindNamed(s32 arg0);
 
-void ovl0_func_800b7d60(ArgB7 *arg0, u8 arg1) {
+void Cockpit_InitLights(ArgB7 *arg0, u8 arg1) {
     extern RowDF4 ovl0_D_800fbdf4[];
     extern ElemB7 *ovl0_D_800fc010[];
 
@@ -176,9 +176,9 @@ void ovl0_func_800b7d60(ArgB7 *arg0, u8 arg1) {
     if (ovl0_D_800fc010[(u8)arg1] != NULL) {
         arg0->f1E0 = 0;
         for (i = 0; ovl0_D_800fc010[(u8)arg1][i].f0 != 0; i++) {
-            v = ovl0_func_800b8b04(ovl0_D_800fc010[(u8)arg1][i].f0);
+            v = Cockpit_FindNamed(ovl0_D_800fc010[(u8)arg1][i].f0);
             if (v != 0) {
-                ovl0_func_800b1540(&arg0->items[arg0->f1E0], v, 1);
+                Hud_SetupFace(&arg0->items[arg0->f1E0], v, 1);
                 arg0->f1C8[arg0->f1E0] = ovl0_D_800fbdf4[ovl0_D_800fc010[(u8)arg1][arg0->f1E0].f4].f0;
                 arg0->f1E1[arg0->f1E0] = 0;
                 arg0->f1E0++;
@@ -187,7 +187,7 @@ void ovl0_func_800b7d60(ArgB7 *arg0, u8 arg1) {
     }
 }
 
-void ovl0_func_800b7e7c(LightCtrl *arg0, u8 arg1, f32 arg2) {
+void Cockpit_UpdateLights(LightCtrl *arg0, u8 arg1, f32 arg2) {
     extern LightDef *ovl0_D_800fc010[];
     extern f32 ovl0_D_800fbdf4[][4];
 
@@ -231,15 +231,15 @@ void ovl0_func_800b7e7c(LightCtrl *arg0, u8 arg1, f32 arg2) {
             }
             col[3] = alpha;
             if (arg0->phase[i] == 0) {
-                ovl0_func_800b58ec(&arg0->slots[i], 0xFFFF, col);
+                hud_set_cockpit_face_tex(&arg0->slots[i], 0xFFFF, col);
             } else {
-                ovl0_func_800b58ec(&arg0->slots[i], D_801217d8->mat, col);
+                hud_set_cockpit_face_tex(&arg0->slots[i], D_801217d8->mat, col);
             }
         }
     }
 }
 
-s32 ovl0_func_800b8150(ObjHandle *arg0, u16 arg1, void *arg2) {
+s32 Cockpit_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
     extern CockpitData *ovl0_D_800fdc80;
     extern PlayerCraft D_80128988[];
 
@@ -248,12 +248,12 @@ s32 ovl0_func_800b8150(ObjHandle *arg0, u16 arg1, void *arg2) {
 
     switch (arg1) {
     case 1:
-        data = func_800020c0(0x1E8, 0);
+        data = heap_alloc(0x1E8, 0);
         arg0->data = data;
         data->player = (s32)(*(f32 *)arg2);
-        data->model = hob_inst_create(ovl0_D_800fbcec[func_80061370(data->player)]);
+        data->model = hob_inst_create(ovl0_D_800fbcec[Player_GetCraftType(data->player)]);
         hal_MtxIdentity(&data->model->mat);
-        func_80035a54(D_8012a144, arg0);
+        actor_list_add(D_8012a144, arg0);
         Model_SetDrawFlags(data->model, 0, 0x10008, 0);
         data->timer = 0.0f;
         ovl0_D_800fdc80 = data;
@@ -262,7 +262,7 @@ s32 ovl0_func_800b8150(ObjHandle *arg0, u16 arg1, void *arg2) {
         data->off_z = 0.0f;
         ovl0_D_800fbdf0 = data->timer;
         hal_MtxIdentity(&data->model->mat);
-        ovl0_func_800b7d60(data, func_80061370(data->player));
+        Cockpit_InitLights(data, Player_GetCraftType(data->player));
         break;
     case 2:
         hob_inst_destroy(data->model);
@@ -278,10 +278,10 @@ s32 ovl0_func_800b8150(ObjHandle *arg0, u16 arg1, void *arg2) {
         s32 p;
 
         ovl0_D_800fbdf0 = data->timer;
-        scale = ovl0_D_800fbd10[func_80061370(data->player)];
-        ovl0_func_8009b690(&v1, scale, &ovl0_D_800fbc80[func_80061370(data->player)]);
+        scale = ovl0_D_800fbd10[Player_GetCraftType(data->player)];
+        Vec_Scale(&v1, scale, &ovl0_D_800fbc80[Player_GetCraftType(data->player)]);
         mat = D_80128bdc[data->player].mat;
-        craft = func_80061370(data->player);
+        craft = Player_GetCraftType(data->player);
         if (craft == 1) {
         } else if (craft == 5) {
             v2.x = v1.x;
@@ -355,16 +355,16 @@ s32 ovl0_func_800b8150(ObjHandle *arg0, u16 arg1, void *arg2) {
         mat.m[10] = v2.y;
         mat.m[11] = v2.z;
         data->model->mat = mat;
-        ovl0_func_800b7e7c(data, func_80061370(data->player), *pdt);
+        Cockpit_UpdateLights(data, Player_GetCraftType(data->player), *pdt);
         break;
     }
     case 4: {
         s32 p = data->player;
         DrawArg *da = (DrawArg *)arg2;
         if (D_801298e8[p].view->mode == 3 && (D_80121710.flags[p] & 0x10) && !(D_80128988[p].flags & 0x100) && data->timer == 0.0f) {
-            if (!ovl0_func_800f0a98(p) || !ovl0_func_800f0ac0() || !(D_80128988[data->player].flags & 1)) {
-                ovl0_D_800fbdec = ovl0_D_800fbdc4[func_80061370(data->player)];
-                ovl0_D_800fbde8 = ovl0_D_800fbda0[func_80061370(data->player)];
+            if (!Secondary_IsType4Active(p) || !Secondary_GetAmmo() || !(D_80128988[data->player].flags & 1)) {
+                ovl0_D_800fbdec = ovl0_D_800fbdc4[Player_GetCraftType(data->player)];
+                ovl0_D_800fbde8 = ovl0_D_800fbda0[Player_GetCraftType(data->player)];
                 if ((data->model->node.next = *da->list_head) != NULL) {
                     data->model->node.next->prev_next = &data->model->node.next;
                 }
@@ -377,7 +377,7 @@ s32 ovl0_func_800b8150(ObjHandle *arg0, u16 arg1, void *arg2) {
     return 1;
 }
 
-void ovl0_func_800b88c4(Arg88 *arg0, void *arg1) {
+void Cockpit_HitShake(Arg88 *arg0, void *arg1) {
     extern Elem88 D_80128988[];
 
     f32 temp_f4;
@@ -397,7 +397,7 @@ void ovl0_func_800b88c4(Arg88 *arg0, void *arg1) {
     }
 }
 
-void ovl0_func_800b89e8(f32 *arg0, f32 *arg1) {
+void Cockpit_GetClipRange(f32 *arg0, f32 *arg1) {
     *arg0 = ovl0_D_800fbde8;
     *arg1 = ovl0_D_800fbdec;
 }
@@ -410,17 +410,17 @@ void FF_PlayEffect(M2cAutoStruct_ovl0_func_800b8a04_arg0 *arg0, M2cAutoStruct_ov
     arg0->f_0x8 = (f32) (arg0->f_0x8 + ((sp10[2] * arg1->f_0x0) + (arg2->f_0x24 * arg1->f_0x4) + (arg2->f_0x18 * arg1->f_0x8)));
 }
 
-f32 ovl0_func_800b8af4(void) {
+f32 Cockpit_GetHideTimer(void) {
     return ovl0_D_800fbdf0;
 }
 
-s32 ovl0_func_800b8b04(s32 arg0) {
+s32 Cockpit_FindNamed(s32 arg0) {
     extern s32 ovl0_D_800fdc80;
 
-    return func_80050d5c((*(s32 *)(ovl0_D_800fdc80)), arg0);
+    return hob_inst_find_tag_by_name((*(s32 *)(ovl0_D_800fdc80)), arg0);
 }
 
-void ovl0_func_800b8b30(Mat34 *arg0) {
+void Cockpit_GetMatrix(Mat34 *arg0) {
     extern Holder_fdc80 *ovl0_D_800fdc80;
 
     *arg0 = ovl0_D_800fdc80->f0->f28;
