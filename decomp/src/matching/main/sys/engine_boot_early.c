@@ -30,7 +30,7 @@ extern s32 g_default_display_cfg;
 extern void osInvalICache(void *, s32);
 extern void osWritebackDCacheAll(void);
 extern void osInvalDCache(void *, s32);
-extern void overlay_dma_load(OvlLoad *);
+extern s32 overlay_dma_load(void *);
 
 enum OverlayId {
     OVERLAY_GAME     = 0,

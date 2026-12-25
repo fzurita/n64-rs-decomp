@@ -21,7 +21,7 @@ typedef struct {
 } ScorchDecalParams;
 
 extern u16 actor_create(void *, void *, s32, s32);
-extern void actor_scorch_decal_handler(void);
+extern s32 actor_scorch_decal_handler(void *, u16, void *);
 
 u16 debris_chunk_spawn(f32 arg0, f32 arg1, f32 arg2, f32 arg3, s16 arg4) {
     ScorchDecalParams args;

@@ -232,16 +232,16 @@ extern void actor_destroy(u16);
 extern ModelInst *hob_inst_create_cloned_mesh(void *);
 extern void hob_inst_tint_vertex_colors(ModelInst *, Color4 *);
 extern void hob_inst_destroy(ModelInst *);
-extern void Model_Draw(void *, ModelInst *, ScaledFrame *, f32);
+extern s32 Model_Draw(void *, void *, void *, f32);
 extern void hob_mesh_replace_material(void *, u16, u16);
 extern void pose_to_mtx34_vec_scale(HalMatrix *, ScaledFrame *, Vec3f *);
 extern void *gsys_malloc(s32, s32);
 extern void c_memcpy(void *, void *, s32);
 extern void hal_MtxTransformPoint(f32 *, Vec3 *, Vec3 *);
 extern void hal_VecCross(Vec3 *, Vec3 *, Vec3 *);
-extern u8 frustum_sphere_test(void *, s32, Vec3 *, f32, s32);
+extern u8 frustum_sphere_test(void *, void *, Vec3 *, f32, f32 *);
 extern void cast_walk_rec_init_triple(f32 *, f32, f32, f32);
-extern void hal_VecNormalize(Vec3 *);
+extern f32 hal_VecNormalize(void *);
 extern void List_Free(u16);
 extern void *Obj_Get(s32);
 extern ObjFrame *Obj_GetFrame(s32);
@@ -251,8 +251,8 @@ extern void pose_to_mtx34_scaled(f32 *, ObjFrame *, f32);
 extern u16 Player_GetObjId(s32);
 extern s32 hob_inst_get_hardpoint_count(void *, void *, s32 *);
 extern void *heap_alloc(s32, s32);
-extern s32 Rand_Next();
-extern void hal_VecNormalizeTo(Vec3f *, Vec3f *);
+extern s32 Rand_Next(void);
+extern f32 hal_VecNormalizeTo(void *, void *);
 extern u16 actor_list_add(u16, void *);
 extern s32 hob_inst_get_hardpoint_indexed(void *, void *, s32, s32 *, void *, void *, s32);
 
@@ -570,7 +570,7 @@ s32 actor_ribbon_trail_handler(TrailGameObj *obj, u16 msg, void *data) {
             sideBuf[0] = (f32)vp->x * 0.00390625f + t->origin.x + posBuf[0];
             sideBuf[1] = (f32)vp->y * 0.00390625f + t->origin.y + posBuf[1];
             sideBuf[2] = (f32)vp->z * 0.00390625f + t->origin.z + posBuf[2];
-            if (frustum_sphere_test(*(void **)args, 0, (Vec3 *)sideBuf, sqrtf(posBuf[0] * posBuf[0] + posBuf[1] * posBuf[1] + posBuf[2] * posBuf[2]), 0)) {
+            if (frustum_sphere_test(*(void **)args, NULL, (Vec3 *)sideBuf, sqrtf(posBuf[0] * posBuf[0] + posBuf[1] * posBuf[1] + posBuf[2] * posBuf[2]), NULL)) {
                 u16 du = 0x1000 / i;
                 Rgba8 *ramp = t->colorRamp;
                 TrailPoly *poly = t->polys;

@@ -75,7 +75,7 @@ extern s32 motor_rumble_start(PadMotorRecord *);
 extern s32 osMotorStart(PadRecord *);
 extern s32 osMotorInit(void *, void *, s32);
 extern s32 osMotorStop(void *);
-extern void osContInit(void *, void *, void *);
+extern s32 osContInit(void *, void *, void *);
 extern s32 osEepromProbe(void *);
 extern void osYieldThread(void);
 extern void osStopThread(void *);
@@ -84,18 +84,18 @@ extern s32 osRecvMesg(void *, void *, s32);
 extern s32 osSendMesg(void *, void *, s32);
 extern void osCreateThread(void *, s32, void (*)(void *), void *, void *, s32);
 extern void osStartThread(void *);
-extern void audio_callback_slot_claim(void *);
+extern s32 audio_callback_slot_claim(void *);
 void post_to_event_service_queue_if_active(void);
 void pad_motor_ramp_tick_all_channels(void);
 void pad_controllers_reset_all(void);
 void event_gate_service_daemon(void);
 s32 pad_records_pump(void);
 
-extern s32 osContStartQuery();
-extern void osContGetQuery();
-extern s32 osContStartReadData();
-extern s32 osContGetReadData();
-extern void osSetEventMesg();
+extern s32 osContStartQuery(void *);
+extern void osContGetQuery(void *);
+extern s32 osContStartReadData(void *);
+extern void osContGetReadData(void *);
+extern void osSetEventMesg(s32, void *, s32);
 
 void pad_motor_ramp_tick_all_channels(void) {
     s32 i;

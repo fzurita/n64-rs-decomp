@@ -19,7 +19,7 @@ extern void *heap_alloc(u32, u16);
 extern s32 drive_ring_post_open(s32, void *, s32, void *, u16);
 extern void heap_free(void *);
 extern u8 gsys_UnloadResource(s32, s32);
-extern s32 drive_ring_post_read(s32, void *, s32, u32, u32, void *);
+extern s32 drive_ring_post_read(s32, void *, s32, s32, s32, void *);
 
 s32 string_table_load(void *arg0, s32 arg1) {
     s32 slot = drive_ring_post_open(g_GameThreadId, 0, g_data_drive, arg0, 1);

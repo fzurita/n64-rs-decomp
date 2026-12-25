@@ -21,7 +21,7 @@ typedef struct {
 extern u8 g_GameInputLocked;
 extern GameInfo g_GameInfo;
 
-extern void pad_records_pump(void);
+extern s32 pad_records_pump(void);
 s32 pad_read_buttons(u8 arg0);
 f32 pad_stick_x_normalized(u32 arg0);
 f32 pad_stick_y_normalized(u32 arg0);

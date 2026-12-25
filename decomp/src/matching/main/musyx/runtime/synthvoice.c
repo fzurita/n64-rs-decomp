@@ -22,7 +22,7 @@ extern SYNTH_VOICELIST voiceList[32];
 extern u8 voiceListInsert;
 extern u8 cast_walk_enable_latch;
 
-extern void voiceResetLastStarted();
+extern void voiceResetLastStarted(void *);
 extern void hwOff(s32 vid);
 extern u8 hwIsActive(u32 voice);
 extern void hwBreak(u32 voice);

@@ -22,7 +22,7 @@ extern SYNTH_VOICELIST voiceList[32];
 extern u8 voiceListInsert;
 extern u8 cast_walk_enable_latch;
 
-extern void voiceResetLastStarted();
+extern void voiceResetLastStarted(void *);
 extern void hwOff(s32 vid);
 extern u8 hwIsActive(u32 v);
 extern void hwBreak(u32 v);
@@ -76,7 +76,7 @@ void synthKillAllVoices(u8 musiconly);
 #pragma pack(push, 4)
 #pragma pack(pop)
 
-void vidInit() {
+void vidInit(void) {
   int i;
   VID_LIST *lvl;
   vidCurrentId = 0;

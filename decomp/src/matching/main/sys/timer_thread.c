@@ -18,10 +18,10 @@ extern s32 g_timer_thread_mq;
 extern void *heap_alloc(s32, s32);
 extern void osCreateMesgQueue(void *, void *, s32);
 extern void osCreateThread(void *, s32, void (*)(void *), void *, void *, s32);
-extern void osSetTimer(void *, u64, u64, void *, void *);
+extern int osSetTimer(void *, u64, u64, void *, s32);
 extern void osStartThread(void *);
-extern s32 osRecvMesg();
-extern void osYieldThread();
+extern s32 osRecvMesg(void *, void *, s32);
+extern void osYieldThread(void);
 void timer_thread_entry(void);
 
 void timer_thread_start(s32 arg0, u32 arg1) {

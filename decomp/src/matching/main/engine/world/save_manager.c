@@ -75,29 +75,29 @@ extern u8 *g_HighScoreDefaultNames[];
 
 extern void mem_fill_byte_fast(void *, s32, s32);
 extern void hal_MtxIdentity(void *);
-extern void color_rgb_bytes_store(s32, s32, s32);
-extern void pad_records_pump(void);
-extern void dc0_retry_wait(void);
-extern void ring_cursor_zeroer(void);
-extern void dl_segment_begin(void *);
-extern void dl_frame_seal(void);
-extern void frame_post_seal_gc(void);
+extern s32 color_rgb_bytes_store(s8, s8, s8);
+extern s32 pad_records_pump(void);
+extern s32 dc0_retry_wait(void);
+extern s32 ring_cursor_zeroer(void);
+extern u8 dl_segment_begin(void *);
+extern s32 dl_frame_seal(void);
+extern s32 frame_post_seal_gc(void);
 extern void save_game_ctx_init(void);
-extern void *drive_mount_load(char *);
+extern s32 drive_mount_load(void *);
 extern void *asset_load_file(char *);
 extern u8 pak_workbuf_eeprom_format_verify(void *, void *);
-extern void eeprom_format_verify_cb(void);
+extern s32 eeprom_format_verify_cb(s32);
 extern void heap_free(void *);
 extern void save_factory_reset(void);
 extern u8 eeprom_read_save_ctl(void);
 extern u8 eeprom_save_magic_invalid(void);
-extern void drive_mount_release(void *);
+extern s32 drive_mount_release(s32);
 extern u8 pad_is_connected(s32);
 extern void save_options_load(void);
-extern void name_table_entry_walk(char *, char *);
+extern void * name_table_entry_walk(void *, void *);
 extern void c_memcpy(void *, void *, s32);
 extern void save_medals_unpack(ProfileProgress *, u8 *);
-extern void eeprom_write_save_ctl(SaveFile *);
+extern void eeprom_write_save_ctl(void);
 
 extern ProfileInfo g_GameState;
 extern SaveFile g_SettingsBlock;
@@ -194,7 +194,7 @@ void save_slot_load(u8 slot) {
     }
     if (g_SettingsBlock.currentSlot != slot) {
         g_SettingsBlock.currentSlot = slot;
-        eeprom_write_save_ctl(&g_SettingsBlock);
+        eeprom_write_save_ctl();
     }
 }
 

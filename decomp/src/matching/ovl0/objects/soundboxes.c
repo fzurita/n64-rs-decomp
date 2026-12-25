@@ -151,8 +151,8 @@ extern u16 actor_list_iter_begin(u16, ObjListIter *);
 extern ObjFrame *Obj_GetFrame(u16);
 extern u8 SongMgr_EnterBox(SoundBoxSongParams *);
 extern s32 actor_list_add(u16, void *);
-extern s32 actor_destroy(u16);
-extern s32 actor_send_msg();
+extern void actor_destroy(u16);
+extern s32 actor_send_msg(u16, u32, void *);
 
 u8 SoundBox_UpdateTrigger(SoundBoxVars *arg0, f32 arg1) {
     ObjListIter iter;

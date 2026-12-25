@@ -77,22 +77,22 @@ typedef struct {
     u16 f2A;
 } ObjLists;
 
-extern void actor_list_add(u16, ObjNode *);
+extern u16 actor_list_add(u16, void *);
 extern void actor_destroy(u16);
 extern void Map_AllocNode(ActorDef *, void *);
 extern s32 level_obj_in_despawn_range(void *);
-extern ModelObj *hob_inst_create(s32);
+extern void * hob_inst_create(void *);
 extern void hob_inst_destroy(ModelObj *);
-extern u8 Model_Draw(s32, ModelObj *, void *, f32);
+extern s32 Model_Draw(void *, void *, void *, f32);
 extern void pose_to_mtx34_vec_scale(void *, void *, Vec3 *);
 extern void pose_set_euler(void *, f32, f32, f32);
 extern void Actor_ApplyFlags(s32, s32, s32, s32, s32, s32);
-extern void Speech_Queue(s32, s32, s32, s32);
+extern void Speech_Queue(s32, u8, f32, s16);
 extern u16 Player_GetObjId(s32);
-extern void Sfx_AttachCraftGlows(u8 *, ModelObj *);
+extern s32 Sfx_AttachCraftGlows(void *, void *);
 extern void model_flares_submit(u8 *, ModelObj *, void *);
 extern void Sfx_FreeGlows(u8 *, ModelObj *);
-extern void Sfx_AnimateGlows(u8 *, ModelObj *, s32);
+extern void Sfx_AnimateGlows(u8 *, ModelObj *, f32);
 extern void weapon_hit_fx_spawn(void *);
 extern void sndAddEmitter(s32, void *, void *, f32, f32, s32, s32, s32, s32);
 extern ObjLists g_ObjListIds;
@@ -168,7 +168,7 @@ s32 NonDestructible_Handler_ovl0(ObjNode *arg0, u16 arg1, void *arg2) {
         }
         if (s1->f3F != 0) {
             if (s1->f40 != 0xFF) {
-                Sfx_AnimateGlows(&s1->f40, s1->f0, *(s32 *)arg2);
+                Sfx_AnimateGlows(&s1->f40, s1->f0, *(f32 *)arg2);
             }
             return 1;
         }

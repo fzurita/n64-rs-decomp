@@ -35,19 +35,19 @@ extern void *heap_alloc(u32, s32);
 extern void heap_free(void *);
 extern u16 hal_MaterialFind(const char *);
 
-extern void hal_TexAnimUpload(HalTexLock *, void *);
+extern s32 hal_TexAnimUpload(void *, void *);
 extern void *hal_MaterialLockTexels(u16);
-extern s32 drive_ring_post_open(s32, s32, s32, char *, s32);
+extern s32 drive_ring_post_open(s32, void *, s32, void *, u16);
 extern u8 gsys_UnloadResource(s32, s32);
 extern u32 drive_entry_stored_size(s32, char *);
-extern u8 drive_ring_post_read(s32, s32, s32, s32, u32, void *);
+extern s32 drive_ring_post_read(s32, void *, s32, s32, s32, void *);
 extern u32 drive_entry_size_field_select(s32, char *);
 extern void c_memcpy(void *, void *, u32);
-extern u32 hal_TexAnimConvertFrame(void *, void **, void *, s32);
+extern s32 hal_TexAnimConvertFrame(void *, void *, void *, void *);
 extern u8 hal_TexAnimBegin(u16, HalTexLockRaw *);
 extern void tex_hdr_relocate(void *, void *);
 extern u16 hal_TexGetPalette(u16);
-extern void hal_TexRotatePalette(u16, u8, u8, s32);
+extern s32 hal_TexRotatePalette(u16, u8, u8, s8);
 
 void TexAnim_Tick(f32 dt) {
     s32 n;

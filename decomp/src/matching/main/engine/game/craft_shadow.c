@@ -151,7 +151,7 @@ extern u16 hal_MaterialCreateAuto(HalMaterialTmpl *, void *, s32);
 extern void heap_free(void *);
 extern f32 World_GetHeight(f32, f32, void *, void *);
 extern void *heap_alloc(s32, s32);
-extern void node_pending_pair_clear(void *);
+extern s32 node_pending_pair_clear(void *);
 extern void c_memcpy(void *, void *, s32);
 extern s32 Rand_Next(void);
 extern u8 frustum_sphere_test(void *, void *, Vec3f *, f32, void *);
@@ -161,7 +161,7 @@ extern void actor_destroy(u16);
 extern s32 level_obj_in_despawn_range(ShadowObjVars *);
 extern u16 actor_create(void *, void *, s32, s32);
 
-extern void actor_list_add(u16, ShadowGameObj *);
+extern u16 actor_list_add(u16, void *);
 
 void Shadow_LoadMaterial(s32 arg0) {
     HalMaterialTmpl sp10;

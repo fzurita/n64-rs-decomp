@@ -34,7 +34,7 @@ typedef struct StatRec {
 
 extern s32 k_str_medal_info;
 
-extern void * asset_load_file();
+extern void * asset_load_file(void *);
 u8 medal_eval_criteria_mask(MedalRequirement *req, MedalStats *stats);
 
 extern MedalRequirement g_MedalReqTemp;

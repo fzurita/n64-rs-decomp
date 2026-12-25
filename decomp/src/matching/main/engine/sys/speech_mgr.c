@@ -38,20 +38,20 @@ extern u16 g_speechSampleMap[];
 extern SpeechEntry g_speech_queue[16];
 extern u16 g_speech_active_id;
 
-extern s32 drive_ring_post_open(s32, s32, s32, char *, s32);
-extern s32 asset_load_file(char *);
-extern u8 speech_player_set_bank(s32, s32);
+extern s32 drive_ring_post_open(s32, void *, s32, void *, u16);
+extern void * asset_load_file(void *);
+extern u8 speech_player_set_bank(void *, s32);
 extern void speech_player_init(void);
 extern s32 speech_player_play(s16, s32, s32, u8, s32, s32, s32);
-extern void speech_player_stop(s32);
+extern u8 speech_player_stop(s32);
 extern u8 speech_player_is_playing(s32);
-extern void speech_player_set_mix(s32, u8, s32, s32, s32);
+extern u8 speech_player_set_mix(s32, u8, u8, u8, u8);
 extern void Subtitles_Show(u16, s32);
 extern void Subtitles_Clear(void);
 extern void sndPauseVolume(s32, s32, s32);
-extern s32 heap_free();
+extern void heap_free(void *);
 extern s32 gsys_UnloadResource();
-extern s32 speech_player_exit();
+extern void speech_player_exit(void);
 extern f32 speech_player_get_progress(s32, f32 *);
 
 u8 Speech_Init(s32 arg0, s32 arg1) {

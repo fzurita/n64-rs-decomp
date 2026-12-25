@@ -1,14 +1,14 @@
 /* Merged Pure-C TU: ovl0/levels/taloraan (26 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
-extern s32 Script_AddEvent();
-extern s32 Script_SetVar70406c(f32);
-extern void Script_Say();
-extern s32 Script_AddCounter();
-extern s32 Script_GetCounter();
-extern s32 Script_SetByte7041de();
-extern s32 Script_FailMission();
-extern s32 Script_WinMission();
+extern s32 Script_AddEvent(s32, u8, u8, u8, s32);
+extern void Script_SetVar70406c(f32);
+extern void Script_Say(s32);
+extern s32 Script_AddCounter(s32, s32);
+extern s32 Script_GetCounter(s32);
+extern void Script_SetByte7041de(s32);
+extern void Script_FailMission(void);
+extern void Script_WinMission(void);
 extern void Script_SayDelayed(s32, f32);
 void Mission_Taloraan_OnZone1Speech(void);
 void Mission_Taloraan_OnFriendlyFireWarn(void);

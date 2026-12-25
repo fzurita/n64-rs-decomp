@@ -32,7 +32,7 @@ typedef struct {
     u8 padC[0x18];
     Vec3f vel;
     u8 pad30[8];
-    s32 ai;
+    void *ai;
     u8 pad3C[0x18];
     f32 yaw;
     f32 pitch;
@@ -56,14 +56,14 @@ extern void rot_matrix_angle_fill_b(Mat3x4 *, f32);
 extern void quat_from_unit_axis_angle(Quat *, Vec3f *, f32);
 extern f32 vec3_length(Vec3f *);
 extern f32 hal_VecNormalize(Vec3f *);
-extern void hal_VecNormalizeTo(Vec3f *, Vec3f *);
+extern f32 hal_VecNormalizeTo(void *, void *);
 extern f32 three_component_dot_product(Vec3f *, Vec3f *);
 extern void pose_to_mtx34_scaled(Mat3x4 *, TurretObj *, f32);
 extern void sndAddEmitterEx(s32 *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32, s32);
-extern void _sndRemoveEmitter(s32 *);
-extern u8 ai_has_valid_target(s32);
-extern u8 ai_is_target_in_cone(s32);
-extern Vec3f *ai_get_target_pose(s32, s32);
+extern s32 _sndRemoveEmitter(void *);
+extern u8 ai_has_valid_target(void *);
+extern u8 ai_is_target_in_cone(void *);
+extern void * ai_get_target_pose(void *, void *);
 extern Vec3f g_radardish_back_vec;
 
 void RadarDish_UpdateMove(TurretObj *arg0, f32 arg1) {

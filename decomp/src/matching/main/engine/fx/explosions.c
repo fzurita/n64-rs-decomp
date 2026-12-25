@@ -92,7 +92,7 @@ extern s32 Rand_Next(void);
 extern void actor_destroy(u16);
 extern f64 fabs(f64);
 extern void heap_free(void *);
-extern void tex_load_pack(void *, void *, void *, s32, s32);
+extern void * tex_load_pack(void *, void *, void *, s32, s32);
 extern u8 *asset_load_file(void *);
 extern s32 level_config_get_flag(s32);
 extern u8 frustum_sphere_test(void *, void *, Vec3f *, f32, void *);

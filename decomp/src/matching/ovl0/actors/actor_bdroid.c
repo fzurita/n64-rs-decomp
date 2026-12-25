@@ -271,8 +271,8 @@ typedef struct {
     u8 pad90[4];
     f32 liftDist;
     f32 liftRoll;
-    s32 pathStart;
-    s32 pathA0;
+    f32 pathStart;
+    f32 pathA0;
     f32 hoverHeight;
     s32 side;
     s32 inRadarList;
@@ -363,7 +363,7 @@ extern s32 Ai_InitHealth(void *, void *, void *);
 extern void ai_target_cone_init(void *, f32, f32, f32, f32);
 extern void ai_set_weapon_slot(void *, f32, f32, f32, f32, void *, s32, f32, f32, f32);
 extern void ai_turn_toward_lead_target(void *, Mat3x4 *, f32, f32);
-extern u8 ai_check_line_of_fire(void *, Mat3x4 *, s32, f32 *);
+extern u8 ai_check_line_of_fire(void *, Mat3x4 *, void *, f32 *);
 extern u16 ai_fire_projectile(void *, s32, Mat3x4 *, WepEntry *, s32, f32, f32);
 extern u8 ai_is_target_in_alt_cone(void *);
 extern void ai_update_weapon(void *, f32, f32, s32);
@@ -375,7 +375,7 @@ extern void rot_matrix_angle_fill_b(Mat3x4 *, f32);
 extern void quat_from_unit_axis_angle(Quat *, Vec3f *, f32);
 extern f32 vec3_length(Vec3f *);
 extern f32 hal_VecNormalize(Vec3f *);
-extern void hal_VecNormalizeTo(Vec3f *, Vec3f *);
+extern f32 hal_VecNormalizeTo(void *, void *);
 extern f32 three_component_dot_product(Vec3f *, Vec3f *);
 extern u8 ai_is_target_in_cone(ConvoyMoveAi *);
 extern Vec3f *ai_get_target_pose(ConvoyMoveAi *, Mat3x4 *);
@@ -400,43 +400,43 @@ extern void *hob_inst_find_node_by_name(ConvoyModelInst *, void *, void **);
 extern void pose_set_euler(ConvoyVars *, f32, f32, f32);
 extern void ion_spark_spawn(ConvoyVars *, f32);
 extern void Actor_ApplyFlags(s32, s32, s32, s32, s32, s32);
-extern void Speech_Queue(s32, s32, s32, f32);
+extern void Speech_Queue(s32, u8, f32, s16);
 extern Shadow *shadow_mesh_alloc(f32, f32, u16);
 extern void shadow_mesh_submit(void *, void *, ConvoyVars *, Shadow *);
 extern void shadow_spawn_static_decal(ConvoyVars *, f32, f32, s32);
 extern u16 Player_GetObjId(s32);
-extern void Sfx_AttachCraftGlows(void *, ConvoyModelInst *);
+extern s32 Sfx_AttachCraftGlows(void *, void *);
 extern void model_flares_submit(void *, ConvoyModelInst *, void *);
 extern void random_cone_dir(Vec3 *, Vec3 *, f32, s32, s32, s32);
 extern void vec3_scale_random_range(Vec3 *, f32, f32);
 extern void Sfx_SpawnDebris(Vec3 *, Vec3 *, f32, f32, f32);
-extern void shockwave_spawn_raw(s32, ObjBody *, s32, f32, f32, f32);
+extern void shockwave_spawn_raw(s32, void *, void *, f32, f32, f32);
 extern void Sfx_FreeGlows(void *, ConvoyModelInst *);
 extern void Sfx_AnimateGlows(void *, ConvoyModelInst *, f32);
-extern void dust_cloud_emitter_spawn(ConvoyVars *, s32, f32, f32, f32, f32);
+extern u16 dust_cloud_emitter_spawn(void *, u16, f32, f32, f32, f32);
 extern void weapon_hit_fx_spawn(void *);
-extern void sndUpdateEmitter(void *, ConvoyVars *, Vec3 *, s32);
-extern void L3d_CheckZone(ConvoyVars *, f32, u8 *);
-extern void actor_ai_create(AiRec **, s32, ConvoyGameObj *, void (*)(ConvoyGameObj *), s32);
-extern void actor_ai_destroy(AiRec **);
+extern s32 sndUpdateEmitter(void *, void *, void *, u8);
+extern s32 L3d_CheckZone(void *, f32, void *);
+extern s32 actor_ai_create(void *, s32, void *, void *, void *);
+extern s32 actor_ai_destroy(void *);
 extern void actor_ai_despawn_if_flagged(AiRec *);
 extern void Speech_Stub(s32);
-extern void Ai_ForwardHit(ConvoyGameObj *, void *);
+extern s32 Ai_ForwardHit(void *, void *);
 extern s32 ai_acquire_target(AiRec *, s32, s32, f32);
-extern void Ai_OnDestroyed(AiRec *, s32, CraftActor *, s32, s32 *);
+extern s32 Ai_OnDestroyed(void *, u8, void *, u8, void *);
 extern s32 ai_get_hp(AiRec *);
-extern s32 ai_sub_hp(AiRec *, u16);
+extern s32 ai_sub_hp(AiRec *, s32);
 extern s32 ai_get_faction(AiRec *);
 extern void ai_clear_target(AiRec *);
 extern void actor_entry_mark_dead(ConvoyGameObj *);
 extern void Ai_CountMode1(ConvoyGameObj *);
-extern void ai_path_attach_ex(AiRec *, void *, f32, s32, f32, f32, s32);
-extern void ai_path_set_hover_height(AiRec *, s32);
+extern s32 ai_path_attach_ex(AiRec *, void *, f32, f32, f32, f32, f32);
+extern f32 ai_path_set_hover_height(AiRec *, f32);
 extern void AiMove_Update(AiRec *, f32);
-extern void ai_path_set_trail_params(AiRec *, f32, u8, u8, u8, s32);
+extern s32 ai_path_set_trail_params(void *, f32, u8, u8, u8, s32);
 extern void ai_path_update_flags(AiRec *, s32, s32);
 extern void Ai_SetMode(void *, s32);
-extern s32 hob_inst_get_hardpoint(s32, void *, s32, void *, void *, s32);
+extern s32 hob_inst_get_hardpoint(void *, void *, s32, void *, void *, s32);
 extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
 extern void sndAddEmitterEx(void *, void *, void *, f32, f32, s32, s32, s32, s32, s32);
 extern s32 _sndRemoveEmitter(void *);
@@ -500,7 +500,7 @@ s32 Convoy_AimGun_A(AiWrap *arg0) {
     if (val != 0.0f) {
         ai_turn_toward_lead_target(obj->ai, &mat, g_ConvoyGuns[obj->kind].fC, val);
     }
-    if (ai_check_line_of_fire(obj->ai, &mat, 0, &spd) == 1) {
+    if (ai_check_line_of_fire(obj->ai, &mat, NULL, &spd) == 1) {
         obj->flash0 = 0.0f;
         ai_fire_projectile(obj->ai, 0, &mat, &g_ConvoyGuns[obj->kind], 1, g_ConvoyGuns[obj->kind].fC, spd);
         sndAddEmitter(NULL, obj, obj->vel, 18.0f, 0.5f, 0, 0x47, 0x6E, 0x28);
@@ -519,7 +519,7 @@ s32 Convoy_AimGun_B(AiWrap *arg0) {
     if (val != 0.0f) {
         ai_turn_toward_lead_target(obj->ai, &mat, g_ConvoyGuns[obj->kind].fC, val);
     }
-    if (ai_check_line_of_fire(obj->ai, &mat, 0, &spd) == 1) {
+    if (ai_check_line_of_fire(obj->ai, &mat, NULL, &spd) == 1) {
         obj->flash0 = 0.0f;
         ai_fire_projectile(obj->ai, 2, &mat, &g_ConvoyGuns[obj->kind], 1, g_ConvoyGuns[obj->kind].fC, spd);
         sndAddEmitter(NULL, obj, obj->vel, 18.0f, 0.4f, 0, 0x47, 0x6E, 0x28);
@@ -542,7 +542,7 @@ s32 Convoy_AimGun_C(ConvoyDualGunObj *arg0) {
         ai_turn_toward_lead_target(obj->ai, &mat0, g_convoy_gun_c_params.fC, val);
         ai_turn_toward_lead_target(obj->ai, &mat1, g_convoy_gun_c_params.fC, val);
     }
-    if (ai_check_line_of_fire(obj->ai, &mat0, 1, &spd) == 1) {
+    if (ai_check_line_of_fire(obj->ai, &mat0, (void *)1, &spd) == 1) {
         obj->flash1 = 0.0f;
         ai_fire_projectile(obj->ai, 0, &mat0, &g_convoy_gun_c_params, 1, g_convoy_gun_c_params.fC, spd);
         ai_fire_projectile(obj->ai, 0, &mat1, &g_convoy_gun_c_params, 0, g_convoy_gun_c_params.fC, spd);
@@ -562,7 +562,7 @@ s32 Convoy_AimGun_D(AiWrap *arg0) {
     if (val != 0.0f) {
         ai_turn_toward_lead_target(obj->ai, &mat, g_ConvoyGuns[obj->kind].fC, val);
     }
-    if (ai_check_line_of_fire(obj->ai, &mat, 0, &spd) == 1) {
+    if (ai_check_line_of_fire(obj->ai, &mat, NULL, &spd) == 1) {
         obj->flash0 = 0.0f;
         ai_fire_projectile(obj->ai, 0, &mat, &g_ConvoyGuns[obj->kind], 1, g_ConvoyGuns[obj->kind].fC, spd);
         sndAddEmitter(NULL, obj, obj->vel, 19.0f, 0.5f, 0, 0x47, 0x78, 0x28);
@@ -923,7 +923,7 @@ s32 Convoy_Handler(ConvoyGameObj *obj, u16 msg, void *data) {
             convoy->engineOn = 0;
             pathName = (u8 *)(a->pathNameOfs + (u32)a);
             if (*pathName != '-') {
-                ai_path_attach_ex(convoy->ai, Actor_Find(pathName), convoy->moveSpeed, convoy->actor->pathStart, convoy->actor->liftDist, convoy->actor->liftRoll, 0);
+                ai_path_attach_ex(convoy->ai, Actor_Find(pathName), convoy->moveSpeed, convoy->actor->pathStart, convoy->actor->liftDist, convoy->actor->liftRoll, 0.0f);
                 ai_path_set_hover_height(convoy->ai, convoy->actor->pathA0);
                 ai_path_update_flags(convoy->ai, 0x17, 0);
                 convoy->engineOn = 1;

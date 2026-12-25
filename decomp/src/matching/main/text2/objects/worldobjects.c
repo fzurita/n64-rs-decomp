@@ -124,19 +124,19 @@ extern void *mem_fill_byte_fast(void *, s32, u32);
 extern s32 sprintf(char *, const char *, ...);
 extern u16 TexAnim_Load(const char *, const char *);
 extern void TexAnim_Play(u16, f32, u16);
-extern void *hob_model_load(const char *, const void *, u32, u32);
+extern void hob_model_load(void *, void *, u16, u32);
 extern u8 Model_Exists(const char *);
 extern s32 level_config_get_flag(s32);
 extern void Shadow_LoadMaterial(s32);
 extern void Shield_LoadPalette(void);
 extern void *AnimSystem_Load(const char *);
 extern u16 actor_create(void *, ActorVars *, s32, s32);
-extern void actor_send_msg(u16, s32, f32 *);
-extern void Destroyable_Handler(void);
-extern void Shield_Handler(void);
-extern void actor_comm_tower_handler(void);
-extern void PowerGen_Handler(void);
-extern void NonDestructible_Handler(void);
+extern s32 actor_send_msg(u16, u32, void *);
+extern s32 Destroyable_Handler(void *, u16, void *);
+extern s32 Shield_Handler(void *, u16, void *);
+extern s32 actor_comm_tower_handler(void *, u16, void *);
+extern s32 PowerGen_Handler(void *, u16, void *);
+extern s32 NonDestructible_Handler(void *, u16, void *);
 extern u16 Obj_CreateAlt(void *, void *, s32, s32);
 
 s32 Actor_LoadModels(void) {
@@ -644,7 +644,7 @@ u16 Actor_SpawnAlt(SpawnAltParams *arg0) {
     return id;
 }
 
-s32 Actor_GetStageCount(ActorStageInfo *arg0) {
+s32 Actor_GetStageCount(ActorStageInfo *arg0, s32 difficulty) {
     if (g_ExpansionPakPresent == 0 && arg0->hiResOnly != 0) {
         return 0;
     }

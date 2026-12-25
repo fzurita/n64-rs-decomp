@@ -175,16 +175,16 @@ extern f32 __cosf(f32);
 extern void c_memcpy(void *, void *, s32);
 extern f32 math_acos_via_asin_complement(f32);
 extern void drive_trig_pair_step(Quat *, Vec3 *, f32);
-extern s32 World_GetHeightEx(f32, f32, void *, WorldHit *);
+extern f32 World_GetHeightEx(f32, f32, void *, void *);
 extern f32 coll_ray_vs_model_sphere_t(void *, Vec3 *, Vec3 *);
 extern void Map_AllocNode(LevelActor *, Vec3 *);
 extern void Actor_ApplyFlags(s32, s32, s32, s32, s32, s32);
 extern void Frame_GetEuler(Vec3 *, Vec3 *);
-extern u8 frustum_sphere_test(void *, s32, void *, f32, void *);
+extern u8 frustum_sphere_test(void *, void *, void *, f32, f32 *);
 extern void quat_from_unit_axis_angle(Quat *, Vec3 *, f32);
 extern void hal_QuatMul(Quat *, Quat *, Quat *);
 extern u16 weapon_fire_projectile(s32, u16, void *, void *, u8, f32, f32);
-extern void actor_send_msg(u16, s32, void *);
+extern s32 actor_send_msg(u16, u32, void *);
 s32 actor_get_faction(u16 arg0);
 void ai_predict_target_pos(Body30 *arg0, Body30 *arg1, f32 arg2, Vec3 *arg3);
 
@@ -1067,15 +1067,11 @@ s32 ai_get_hp(void *arg0) {
     return (*(s32 **)((s8 *)arg0 + 0x190))[g_Difficulty];
 }
 
-void ai_sub_hp(void *arg0, s32 arg1) {
-    s32 *temp_v1;
-
-    if ((*(u8 *)((s8 *)(arg0) + (0x1A7))) == 0) {
-        temp_v1 = (g_Difficulty * 4) + (*(s32 *)((s8 *)(arg0) + (0x190)));
-        *temp_v1 -= arg1;
-        return;
+s32 ai_sub_hp(void *arg0, s32 arg1) {
+    if (*(u8 *)((s8 *)arg0 + 0x1A7) != 0) {
+        return (*(s32 *)((s8 *)arg0 + 0x190) -= arg1);
     }
-    (*(s32 *)((s8 *)(arg0) + (0x190))) = (s32) ((*(s32 *)((s8 *)(arg0) + (0x190))) - arg1);
+    return ((*(s32 **)((s8 *)arg0 + 0x190))[g_Difficulty] -= arg1);
 }
 
 s32 ai_get_damage_taken(void *arg0) {
@@ -1222,7 +1218,7 @@ s32 Ai_IsVisible(void *arg0, f32 arg1) {
     for (i = 0; i < 1; i++) {
         Viewport144 *vp = &g_Viewports[i];
         f32 depth;
-        if (vp->active != 0 && frustum_sphere_test(&vp->view, 0, arg0, arg1, &depth) != 0) {
+        if (vp->active != 0 && frustum_sphere_test(&vp->view, NULL, arg0, arg1, &depth) != 0) {
             return 1;
         }
     }
@@ -1457,8 +1453,8 @@ f32 ai_get_weapon_rate_scale(void *arg0) {
     return (*(f32 *)((s8 *)(arg0) + (0x14C)));
 }
 
-s32 ai_set_weapon_rate_scale(void *arg0, s32 arg1) {
-    (*(s32 *)((s8 *)(arg0) + (0x14C))) = arg1;
+s32 ai_set_weapon_rate_scale(void *arg0, f32 arg1) {
+    (*(f32 *)((s8 *)(arg0) + (0x14C))) = arg1;
     return 1;
 }
 

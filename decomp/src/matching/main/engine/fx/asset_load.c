@@ -8,7 +8,7 @@ extern void *heap_alloc(u32, u16);
 extern s32 drive_ring_post_open(s32, void *, s32, const char *, u16);
 extern u8 gsys_UnloadResource(s32, s32);
 extern u32 drive_entry_stored_size(s32, const char *);
-extern s32 drive_ring_post_read(s32, void *, s32, s32, u32, void *);
+extern s32 drive_ring_post_read(s32, void *, s32, s32, s32, void *);
 
 void *Data_LoadResourceEx(const char *arg0, u16 arg1) {
     u32 sz;

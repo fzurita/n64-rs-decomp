@@ -43,11 +43,11 @@ extern s16 g_OpkgType;
 extern s32 g_GameThreadId;
 
 extern void overlay_load_by_id(s32);
-extern void level_load_core_dispatch(void *, void *, void *);
-extern void drive_mount_cells_store(s32, u16 *);
+extern s32 level_load_core_dispatch(void *, void *, void *);
+extern s32 drive_mount_cells_store(u8, void *);
 extern void Rand_Seed(s32);
 extern s32 drive_mount_load(const char *);
-extern void drive_mount_release(s32);
+extern s32 drive_mount_release(s32);
 extern void prof_set_enabled(s32);
 extern void level_config_apply_display(void);
 extern void save_system_init(void);

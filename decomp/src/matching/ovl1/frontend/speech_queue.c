@@ -28,11 +28,11 @@ typedef struct {
     s32 fadeRaw;
 } SpeechQueueInit;
 
-extern s32 heap_free(void *);
+extern void heap_free(void *);
 extern u8 speech_play_stream(u16, u8);
-extern s32 speech_set_volume_scale(f32);
+extern void speech_set_volume_scale(f32);
 extern u8 speech_is_slot_active(u8);
-extern s32 speech_stop_slot(u8);
+extern void speech_stop_slot(u32);
 extern void *heap_alloc(s32, s32);
 
 s32 SpeechQueue_Update(SpeechQueue *arg0, f32 arg1) {

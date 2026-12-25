@@ -1561,7 +1561,7 @@ extern __inline__ u8 mcmdLastKeyInline(SynthVoiceMacroView *svoice, MSTEP *cstep
 extern __inline__ u8 waitMsInline(SynthVoiceMacroView *svoice, MSTEP *cstep);
 extern __inline__ u8 pitchSweepInline(SynthVoiceMacroView *svoice, MSTEP *cstep, int num);
 extern __inline__ void mcmdSendKeyOff(SynthVoiceMacroView *svoice, MSTEP *cstep);
-void voiceInitLastStarted() {
+void voiceInitLastStarted(void) {
   u32 i;
   u32 j;
   for (i = 0; i < 8; ++i) {

@@ -89,7 +89,7 @@ void Camera_SplineLookAtEx(void *spline, Vec3f *offset, Vec3f *outPos, Vec3f *an
     turn = angles->z + turn * smooth; angles->z = turn * 0.9375f;
 }
 
-u32 Frustum_TestBox(FrustumView *view, Mat43 *mtx, Vec3 *minPt, Vec3 *maxPt, u8 skipDepth) {
+u32 Frustum_TestBox(FrustumView *view, Mat43 *mtx, Vec3 *minPt, Vec3 *maxPt, u8 skipDepth, s32 arg5) {
     Vec3 corners[8];
     Vec3 proj;
     Mat43 mv;

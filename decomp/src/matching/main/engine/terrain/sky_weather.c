@@ -333,7 +333,7 @@ extern f32 __sinf(f32);
 extern void heap_free(void *);
 extern void c_memcpy(void *, void *, u32);
 extern f32 math_scalar_util_1(f32, f32);
-extern void hal_MaterialFind(const char *);
+extern u16 hal_MaterialFind(void *);
 extern ModelDef *hob_model_find_simple(const char *);
 extern u32 Level_GetSkyDomeFlags(void);
 extern u32 Level_GetSkyStripFlags(void);

@@ -260,7 +260,7 @@ extern f32 __sinf(f32);
 extern void *heap_alloc(s32, s32);
 extern void heap_free(void *);
 extern s16 Rand_Next(void);
-extern void actor_list_add(u16, void *);
+extern u16 actor_list_add(u16, void *);
 extern void actor_destroy(u16);
 extern void Map_AllocNode(void *, Vec3 *);
 extern s32 level_obj_in_despawn_range(Vec3 *);
@@ -279,7 +279,7 @@ extern void pose_to_mtx34_vec_scale(Mtx *, Frame *, Vec3f *);
 extern void matrix_scatter_copy_orthonormalize(Frame *, Mtx *);
 extern void ion_flash_spawn(void *, f32, f32, void *);
 extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
-extern void * asset_load_file();
+extern void * asset_load_file(void *);
 
 void Shield_FxInit(void *arg0, void *arg1) {
     void **var_t0;

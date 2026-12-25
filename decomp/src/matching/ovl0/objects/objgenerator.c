@@ -75,7 +75,7 @@ typedef struct {
 } SpawnAltParams;
 
 extern s32 actor_list_add(u16, GameObj *);
-extern s32 actor_destroy(u16);
+extern void actor_destroy(u16);
 extern void Map_AllocNode(void *, Vec3f *);
 extern ObjGenActor *Actor_Find(void *);
 extern s32 level_obj_in_despawn_range(Vec3f *);

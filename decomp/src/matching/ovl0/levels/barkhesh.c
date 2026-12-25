@@ -4,9 +4,9 @@
 extern s32 g_barkhesh_init_flag;
 extern s32 g_barkhesh_mission_ended;
 extern s32 g_barkhesh_unused_state;
-extern s32 Script_AddEvent();
+extern s32 Script_AddEvent(s32, u8, u8, u8, s32);
 extern void Script_QueueBoxSong(void *, s32);
-extern s32 Script_SetByte7041de();
+extern void Script_SetByte7041de(s32);
 extern s32 Script_GetFlag(s32);
 extern void Script_SetBonusBit(s32);
 extern void Script_FailMission(void);

@@ -221,12 +221,12 @@ extern s32 osSendMesg(void *, void *, s32);
 
 extern void bzero(void *, s32);
 extern void osWritebackDCache(void *, s32);
-extern void osAiSetNextBuffer(void *, s32);
+extern s32 osAiSetNextBuffer(void *, u32);
 extern f64 hwTruncF64(f64);
 extern void osInvalDCache(void *, s32);
 extern void mem_zero_dcache(void *, s32);
-extern void osSetEventMesg(u32, void *, void *);
-extern void osCreateThread(void *, s32, DAEMON_FN_N64, void *, void *, s32);
+extern void osSetEventMesg(s32, void *, s32);
+extern void osCreateThread(void *, s32, void *, void *, void *, s32);
 extern void osStartThread(void *);
 extern void os_inval_dcache(void *, s32);
 extern u32 dcache_create_dirty_range(u32, u32);

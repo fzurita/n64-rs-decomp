@@ -13,14 +13,14 @@ typedef struct {
     u8 health[0x34];
     s32 side;
     u8 padA4[0x0C];
-    s32 cone;
-    s32 range;
+    f32 cone;
+    f32 range;
     f32 trackSpeed;
-    s32 playerCone;
+    f32 playerCone;
     f32 playerRange;
-    s32 gunPeriod;
-    s32 gunPause;
-    s32 gunShots;
+    f32 gunPeriod;
+    f32 gunPause;
+    f32 gunShots;
     f32 gunVariance;
 } AiCfg;
 typedef struct {
@@ -73,7 +73,7 @@ typedef struct {
     u8 padC[0x18];
     Vec3f vel;
     u8 pad30[8];
-    s32 ai;
+    void *ai;
     u8 pad3C[0x18];
     f32 yaw;
     f32 pitch;
@@ -124,7 +124,7 @@ typedef struct {
     s32 destroyed[6];
     u8 pad88[4];
     s32 path_off;
-    s32 spline_speed[3];
+    f32 spline_speed[3];
     u8 pad9C[4];
     s32 side;
     s32 in_radar;
@@ -140,7 +140,10 @@ typedef struct {
     u16 damage;
 } HitMsg;
 typedef struct {
-    s32 f0;
+    union {
+        s32 i;
+        f32 f;
+    } f0;
     s32 f4;
     u8 f8;
     u8 f9;
@@ -152,7 +155,7 @@ typedef struct {
     ObjBody body;
     ModelInst *inst;
     TankDroidActor *actor;
-    s32 ai;
+    void *ai;
     ModelNode *tnode_Guns;
     ModelNode *tnode_Barrels;
     NodeInfo *turretInfo;
@@ -197,13 +200,13 @@ extern u8 g_InFrontend;
 extern u16 g_ObjListIds[];
 extern u16 g_ObjListMisc;
 
-extern void Ai_InitHealth(void *, void *, void *);
-extern void ai_target_cone_init(void *, s32, s32, s32, f32);
-extern void ai_set_weapon_slot(void *, s32, s32, s32, f32, void *, s32, f32, f32, s32);
-extern void actor_send_msg(u16, s32, Msg58 *);
-extern void hob_inst_get_hardpoint(s32, void *, s32, Mat3x4 *, s32, s32);
+extern s32 Ai_InitHealth(void *, void *, void *);
+extern void ai_target_cone_init(void *, f32, f32, f32, f32);
+extern void ai_set_weapon_slot(void *, f32, f32, f32, f32, void *, s32, f32, f32, f32);
+extern s32 actor_send_msg(u16, u32, void *);
+extern s32 hob_inst_get_hardpoint(void *, void *, s32, void *, void *, s32);
 extern void ai_turn_toward_lead_target(void *, Mat3x4 *, f32, f32);
-extern u8 ai_check_line_of_fire(void *, Mat3x4 *, s32, f32 *);
+extern u8 ai_check_line_of_fire(void *, Mat3x4 *, void *, f32 *);
 extern u16 ai_fire_projectile(void *, s32, Mat3x4 *, void *, s32, f32, f32);
 extern void hal_MtxTransformPoint(Mat3x4 *, Vec3f *, Vec3f *);
 extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
@@ -216,13 +219,13 @@ extern void rot_matrix_angle_fill_b(Mat3x4 *, f32);
 extern void quat_from_unit_axis_angle(Quat *, Vec3f *, f32);
 extern f32 vec3_length(Vec3f *);
 extern f32 hal_VecNormalize(Vec3f *);
-extern void hal_VecNormalizeTo(Vec3f *, Vec3f *);
+extern f32 hal_VecNormalizeTo(void *, void *);
 extern f32 three_component_dot_product(Vec3f *, Vec3f *);
 extern void sndAddEmitterEx(s32 *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32, s32);
-extern void _sndRemoveEmitter(s32 *);
-extern u8 ai_has_valid_target(s32);
-extern u8 ai_is_target_in_cone(s32);
-extern Vec3f *ai_get_target_pose(s32, Mat3x4 *);
+extern s32 _sndRemoveEmitter(void *);
+extern u8 ai_has_valid_target(void *);
+extern u8 ai_is_target_in_cone(void *);
+extern void * ai_get_target_pose(void *, void *);
 extern f64 fabs(f64);
 extern s16 Rand_Next(void);
 extern void hal_MtxIdentity(Mat3x4 *);
@@ -239,7 +242,7 @@ extern void *Actor_Find(u8 *);
 extern s32 level_obj_in_despawn_range(TankDroidVars *);
 extern ModelInst *hob_inst_create(const char *);
 extern void hob_inst_destroy(ModelInst *);
-extern s32 Model_Draw(s32, ModelInst *, TankDroidVars *, f32);
+extern s32 Model_Draw(void *, void *, void *, f32);
 extern ModelNode *hob_inst_find_node_by_name(ModelInst *, const char *, NodeInfo **);
 extern void pose_set_euler(TankDroidVars *, f32, f32, f32);
 extern void Shockwave_Spawn(Vec3f *);
@@ -249,30 +252,30 @@ extern void shadow_spawn_static_decal(TankDroidVars *, f32, f32, s32);
 extern void random_cone_dir(Vec3f *, Vec3f *, f32, s32, s32, s32);
 extern void vec3_scale_random_range(Vec3f *, f32, f32);
 extern void Sfx_SpawnDebris(Vec3f *, Vec3f *, f32, f32, f32);
-extern void dust_cloud_emitter_spawn(Vec3f *, u16, f32, f32, f32, f32);
+extern u16 dust_cloud_emitter_spawn(void *, u16, f32, f32, f32, f32);
 extern void weapon_hit_fx_spawn(void *);
-extern void sndUpdateEmitter(s32 *, Vec3f *, Vec3f *, s32);
-extern void L3d_CheckZone(TankDroidVars *, f32, u8 *);
-extern void actor_ai_create(s32 *, s32, GameObj *, void (*)(void), void *);
-extern void actor_ai_destroy(s32 *);
-extern void actor_ai_despawn_if_flagged(s32);
+extern s32 sndUpdateEmitter(void *, void *, void *, u8);
+extern s32 L3d_CheckZone(void *, f32, void *);
+extern s32 actor_ai_create(void *, s32, void *, void *, void *);
+extern s32 actor_ai_destroy(void *);
+extern void actor_ai_despawn_if_flagged(void *);
 extern void Speech_Stub(s32);
-extern void Ai_ForwardHit(GameObj *, void *);
-extern u8 ai_acquire_target(s32, s32, s32, f32);
-extern u8 ai_is_target_in_alt_cone(s32);
-extern u8 Ai_TargetInCone(s32, f32, f32);
-extern void Ai_OnDestroyed(s32, s32, TankDroidActor *, s32, s32 *);
-extern s32 ai_get_hp(s32);
-extern s32 ai_sub_hp(s32, u16);
-extern s32 ai_get_faction(s32);
-extern void ai_clear_target(s32);
+extern s32 Ai_ForwardHit(void *, void *);
+extern u8 ai_acquire_target(void *, s32, s32, f32);
+extern u8 ai_is_target_in_alt_cone(void *);
+extern u8 Ai_TargetInCone(void *, f32, f32);
+extern s32 Ai_OnDestroyed(void *, u8, void *, u8, void *);
+extern s32 ai_get_hp(void *);
+extern s32 ai_sub_hp(void *, s32);
+extern s32 ai_get_faction(void *);
+extern void ai_clear_target(void *);
 extern void actor_entry_mark_dead(GameObj *);
-extern void ai_update_weapon(s32, f32, f32, s32);
+extern void ai_update_weapon(void *, f32, f32, s32);
 extern void Ai_CountMode1(GameObj *);
-extern void ai_path_attach_ex(s32, void *, s32, f32, f32, f32, f32);
-extern void AiMove_Update(s32, f32);
-extern void ai_path_set_trail_params(s32, s32, u8, u8, s32, s32);
-extern void ai_path_update_flags(s32, s32, s32);
+extern s32 ai_path_attach_ex(void *, void *, f32, f32, f32, f32, f32);
+extern void AiMove_Update(void *, f32);
+extern s32 ai_path_set_trail_params(void *, f32, u8, u8, u8, s32);
+extern void ai_path_update_flags(void *, s32, s32);
 extern void Ai_SetMode(void *, s32);
 extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
 extern void pose_to_mtx34_scaled(void *, void *, f32);
@@ -291,8 +294,8 @@ void TankDroid_OnAiReset(AiWrap *arg0) {
     Ai_InitHealth(obj->ai, obj->cfg->health, obj->cfg);
     diff_cfg = (AiCfg *)((u32)(g_Difficulty * 4) + (u32)obj->cfg);
     ai_target_cone_init(obj->ai, diff_cfg->cone, diff_cfg->range, diff_cfg->playerCone, diff_cfg->playerRange);
-    ai_set_weapon_slot(obj->ai, cfg->gunPeriod, cfg->gunPause, cfg->gunShots, cfg->gunVariance, TankDroid_AimGunCallback0, 0, 10.0f, 15.0f, 0);
-    ai_set_weapon_slot(obj->ai, cfg->gunPeriod, cfg->gunPause, cfg->gunShots, cfg->gunVariance, TankDroid_AimGunCallback1, 1, 10.0f, 15.0f, 0);
+    ai_set_weapon_slot(obj->ai, cfg->gunPeriod, cfg->gunPause, cfg->gunShots, cfg->gunVariance, TankDroid_AimGunCallback0, 0, 10.0f, 15.0f, 0.0f);
+    ai_set_weapon_slot(obj->ai, cfg->gunPeriod, cfg->gunPause, cfg->gunShots, cfg->gunVariance, TankDroid_AimGunCallback1, 1, 10.0f, 15.0f, 0.0f);
     Ai_SetMode(obj->ai, obj->cfg->side);
 }
 
@@ -305,7 +308,7 @@ s32 TankDroid_AimGun(TankDroidGunWrap *arg0, s32 arg1, s32 arg2) {
 
     if (arg2 == 0) {
         hob_inst_get_hardpoint(obj->model, "a", 0, &mat, 0, 0);
-        if (ai_check_line_of_fire(obj->ai, &mat, 0, &spd) == 1) {
+        if (ai_check_line_of_fire(obj->ai, &mat, NULL, &spd) == 1) {
             val = *(f32 *)((u32)(g_Difficulty * 4) + (u32)obj->cfg + 0xC0);
             val += 10.0f;
             val *= 0.25f;
@@ -325,7 +328,7 @@ s32 TankDroid_AimGun(TankDroidGunWrap *arg0, s32 arg1, s32 arg2) {
         if (val != 0.0f) {
             ai_turn_toward_lead_target(obj->ai, &mat, 10.0f, val);
         }
-        if (ai_check_line_of_fire(obj->ai, &mat, 1, &spd) == 1) {
+        if (ai_check_line_of_fire(obj->ai, &mat, (void *)1, &spd) == 1) {
             ai_fire_projectile(obj->ai, 2, &mat, &g_tankdroid_gun_spread, 1, 10.0f, spd);
             sndAddEmitter(NULL, obj, obj->vel, 10.0f, 0.1f, 0, 0x1C, 0x78, 0x28);
         }
@@ -712,7 +715,7 @@ s32 TankDroid_Handler(GameObj *arg0, u16 arg1, void *arg2) {
         NoteMsg *note = (NoteMsg *)arg2;
         switch (note->kind) {
         case NOTE_PATH_WAIT:
-            ai_path_set_trail_params(tdroid->ai, note->f0, note->f9, note->fA, note->f8, note->f4);
+            ai_path_set_trail_params(tdroid->ai, note->f0.f, note->f9, note->fA, note->f8, note->f4);
             break;
         case NOTE_CLIP_SPEED:
             break;
@@ -721,16 +724,16 @@ s32 TankDroid_Handler(GameObj *arg0, u16 arg1, void *arg2) {
         case NOTE_SIDE:
             if (ai_get_hp(tdroid->ai) > 0) {
                 actor_list_remove(tdroid->targetNode, arg0);
-                tdroid->targetNode = actor_list_add(g_ObjListIds[(note->f0 == 1) ? (0x2E / 2) : (0x2C / 2)], arg0);
+                tdroid->targetNode = actor_list_add(g_ObjListIds[(note->f0.i == 1) ? (0x2E / 2) : (0x2C / 2)], arg0);
                 actor_list_remove(tdroid->sideNode, arg0);
-                tdroid->sideNode = actor_list_add(g_ObjListIds[(note->f0 == 1) ? (0xE / 2) : (0x12 / 2)], arg0);
+                tdroid->sideNode = actor_list_add(g_ObjListIds[(note->f0.i == 1) ? (0xE / 2) : (0x12 / 2)], arg0);
                 if (tdroid->radarNode != 0xFFFF) {
                     actor_list_remove(tdroid->radarNode, arg0);
                     if (tdroid->actor->in_radar != 0) {
-                        tdroid->radarNode = actor_list_add(g_ObjListIds[(note->f0 == 1) ? (0x1A / 2) : (0x18 / 2)], arg0);
+                        tdroid->radarNode = actor_list_add(g_ObjListIds[(note->f0.i == 1) ? (0x1A / 2) : (0x18 / 2)], arg0);
                     }
                 }
-                Ai_SetMode((void *)tdroid->ai, note->f0);
+                Ai_SetMode(tdroid->ai, note->f0.i);
             }
             break;
         default:

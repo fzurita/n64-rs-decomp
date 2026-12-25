@@ -169,8 +169,8 @@ extern MatProps *g_dl_mat_props_table;
 
 extern void *heap_alloc(s32, s32);
 extern u8 *coldtbl_SwizzleTexAsm(u8 *, u8 *, u32, u32, u32);
-extern void record_name_field_copy(char *, char *, s32);
-extern void memcpy(void *, void *, s32);
+extern void * record_name_field_copy(void *, void *, s32);
+extern void * memcpy(void *, void *, s32);
 s32 coldtbl_bucket_flush_all(u16 arg0);
 
 extern HalCtx coldtbl_ptr;

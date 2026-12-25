@@ -103,9 +103,9 @@ extern u32 g_TrailColoursA[];
 extern u32 g_TrailColoursB[];
 extern u32 g_CurrentLevelId;
 
-extern ModelNamedObj *hob_inst_find_tag_by_name(s32, void *);
+extern void * hob_inst_find_tag_by_name(void *, void *);
 extern void hal_VecCross(HalVec3 *, HalVec3 *, HalVec3 *);
-extern s32 quat_rotate_vector(HalQuat *, HalVec3 *, HalVec3 *);
+extern void quat_rotate_vector(void *, void *, void *);
 extern void drive_trig_pair_step(HalQuat *, HalVec3 *, f32);
 extern f32 three_component_dot_product(HalVec3 *, HalVec3 *);
 extern u16 *heap_alloc(s32, s32);

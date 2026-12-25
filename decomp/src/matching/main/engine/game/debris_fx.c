@@ -97,16 +97,16 @@ extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
 extern void quat_from_unit_axis_angle(Quat *, Vec3f *, f32);
 extern f32 hal_VecNormalize(Vec3f *);
 extern f32 hal_VecNormalizeTo(Vec3f *, Vec3f *);
-extern void actor_list_add(u16, GameObj *);
+extern u16 actor_list_add(u16, void *);
 extern void actor_destroy(u16);
 extern ModelInst *hob_inst_create(char *);
 extern void hob_inst_destroy(ModelInst *);
-extern void Model_Draw(void *, ModelInst *, Frame *, f32);
+extern s32 Model_Draw(void *, void *, void *, f32);
 extern void pose_to_mtx34_scaled(void *, Frame *, f32);
 extern void basis_orthonormalize(Frame *);
 extern f32 World_GetHeight(f32, f32, void *, f32 *);
 extern s32 World_GetSurfaceType(f32, f32, void *);
-extern void weapon_impact_fx_spawn(Vec3f *, Vec3f *, u16, s32);
+extern s32 weapon_impact_fx_spawn(Vec3f *, Vec3f *, u16, s32);
 
 u16 debris_trail_emitter_create(u16 arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4) {
     SfxEmitterParams p;

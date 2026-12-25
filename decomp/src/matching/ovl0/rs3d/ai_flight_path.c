@@ -835,15 +835,15 @@ extern Anim24 g_AnimHandles[16];
 extern DeferredCall g_DeferredCalls[48];
 extern s32 g_HeightCache;
 
-extern void Ai_GetChoice(void *, s32, void *);
-extern void Ai_GetRandomChoice(void *, void *);
+extern s32 Ai_GetChoice(void *, s32, void *);
+extern s32 Ai_GetRandomChoice(void *, void *);
 extern float fabsf(float);
 extern s32 Rand_Next(void);
 extern void quat_slerp_step(Quat *, Quat *, f32, Quat *);
 extern f32 float_fmod_wrap(f32, f32);
 extern f32 math_acos_via_asin_complement(f32);
 extern f32 __cosf(f32);
-extern void ai_set_weapon_rate_scale(AiPathEventRec *, s32);
+extern s32 ai_set_weapon_rate_scale(void *, f32);
 extern f32 math_scalar_util(f32);
 extern void sincos_rotate_buffer_scaled(Mat3x4 *, f32);
 extern void rot_matrix_angle_neg_call(Mat3x4 *, f32);
@@ -859,8 +859,8 @@ extern ObjBody *Player_GetFrame(s32);
 extern ObjBody *Player_GetFrame2(s32);
 extern u16 Player_GetObjId(s32);
 extern f32 math_scalar_util_1(f32, f32);
-extern s32 Weapon_FindTargetNear(void *, u16, f32, u16, s32, s32);
-extern void name_table_entry_walk(char *, const char *);
+extern u16 Weapon_FindTargetNear(void *, u16, f32, u16, u16, void *);
+extern void * name_table_entry_walk(void *, void *);
 extern s32 string_compare_strlen_bound(const char *, const char *);
 extern void *asset_load_file(const char *);
 extern void asys_Relocate(void *);
@@ -1220,7 +1220,7 @@ u8 ai_path_trigger_event(AiPathEventRec *arg0, void *arg1) {
         u8 *name;
         arg0->targetMode1 = (u8)e->mode1;
         arg0->targetMode2 = (u8)e->mode2;
-        ai_set_weapon_rate_scale(arg0, e->damageScale.i);
+        ai_set_weapon_rate_scale(arg0, e->damageScale.f);
         name = (u8 *)((u32)e->actorName + (u32)arg1);
         if (*name == 0 || *name == '-') {
             arg0->targetActorName = NULL;

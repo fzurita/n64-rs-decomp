@@ -12,7 +12,7 @@ typedef double f64;
 #define NULL ((void *)0)
 #endif
 
-extern s32 actor_list_alloc_node(s32);
+extern s32 actor_list_alloc_node(void *);
 extern s16 g_ObjListIds[];
 void ObjLists_Create(void) {
     s16 *var_s0;

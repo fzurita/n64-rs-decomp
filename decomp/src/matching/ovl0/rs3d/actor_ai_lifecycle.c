@@ -73,12 +73,12 @@ extern AiVarsPage *g_AiFullPages;
 
 extern AiVarsPage *heap_alloc(s32, s32);
 extern void heap_free(void *);
-extern s32 Devastator_ResetLevel();
-extern s32 Convoy_ResetLevel();
-extern s32 Atpt_ResetLevel();
+extern void Devastator_ResetLevel(void);
+extern void Convoy_ResetLevel(void);
+extern void Atpt_ResetLevel(void);
 extern s16 actor_list_alloc_node(void *);
-extern s32 ai_clear_target();
-extern s32 actor_destroy();
+extern void ai_clear_target(void *);
+extern void actor_destroy(u16);
 
 void *actor_ai_pool_alloc(u32 size) {
     s32 i;

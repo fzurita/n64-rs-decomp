@@ -91,7 +91,7 @@ extern s32 g_boot_aux_thread_stack_top;
 extern s32 dl_arena_freelist_pp;
 
 extern void pad_gate_msgq_init(void);
-extern void src_item_ring_enqueue_batch(DmaReq *, s32, void *);
+extern s32 src_item_ring_enqueue_batch(void *, s32, void *);
 extern void timer_thread_start(s32, s32);
 extern void debug_font_init(s32);
 extern void osInvalICache(void *, s32);
@@ -99,29 +99,29 @@ extern void osStopThread(void *);
 extern s32 sndInit(s32, u8, u8, u8, u16, s32);
 extern void hwSetHooks(void *);
 extern BootCfg *display_mode_latch_ff_screen_cfg_ptr_getter(s32);
-extern void heap_region_init_reserve_desc_blocks(s32, void *, void *, s32);
+extern void heap_region_init_reserve_desc_blocks(u32, void *, void *, void *);
 extern void tv_boot_flag_latch_apply(void);
 extern u8 overlay_dma_init(void);
 extern u8 spawn_boot_asset_tasks(s32, void *);
 extern u8 engine_task_roster_and_id_counter_zero(void);
 extern s32 engine_task_alloc(s32, s32, s32, void (*)(void));
-extern void engine_task_start(s32);
-extern void vi_mode_apply_with_coldtbl(s16, s16, u16, u16, s32, void *, s32, s32, s32, void *, s32, s32, s32, s32, u32, s32, s32, s32);
-extern void heap_region_reinit_and_reserve_descs(s32, void *, void *, s32);
+extern s32 engine_task_start(s32);
+extern s32 vi_mode_apply_with_coldtbl(s16, s16, u16, u16, s16, void *, s32, s32, s32, void *, s32, s32, s32, s32, u32, u8, u16, u16);
+extern void heap_region_reinit_and_reserve_descs(u32, void *, void *, void *);
 extern u8 vi_mode_reinit_with_coldtbl(s16, s16, u16, u16, s16, void *, u32, u32, u32, void *, u32, u32, u32, u32, u32, u8, u16, u16);
 extern s32 snd_init_ai_freq_variant(u32, u8, u8, u8, u16, u32);
 extern void sndQuitEx(void);
-extern s32 pad_pak_eeprom_reset_all_channels();
-extern void drive_reset_halt_stub();
-extern void osSetEventMesg();
-extern s32 osViBlack();
-extern s32 osViSetMode();
+extern void pad_pak_eeprom_reset_all_channels(void);
+extern void drive_reset_halt_stub(void);
+extern void osSetEventMesg(s32, void *, s32);
+extern void osViBlack(u8);
+extern void osViSetMode(void *);
 extern void osInitialize(void);
-extern u32 mem_zero_dcache(void *, void *);
-extern s32 osSetThreadPri();
-extern s32 osCreateViManager();
+extern void mem_zero_dcache(void *, s32);
+extern void osSetThreadPri(void *, s32);
+extern void osCreateViManager(s32);
 extern void osCreateMesgQueue(void *, void *, s32);
-extern s32 osRecvMesg(void *, s32, s32);
+extern s32 osRecvMesg(void *, void *, s32);
 extern void osCreateThread(void *, s32, void (*)(void *), void *, void *, s32);
 extern void osStartThread(void *);
 s32 vi_retrace_boot_gate_release_thread_entry(void);
@@ -406,9 +406,10 @@ void aux_completion_gate_acquire_once(void) {
 }
 
 void boot_config_zero_and_aux_pump_spawn(void) {
-    u32 r = mem_zero_dcache(g_main_bss_start, boot_bss_clear_len);
-    if ((r << 1) & 1U) { g_vi_reset_halt_flag_b2 = 1; } else if ((r << 2) & 1U) { g_vi_reset_halt_flag_b2 = 2; }
-    mem_zero_dcache(g_main_bss_start, g_main_bss_size);
+    u32 r;
+    mem_zero_dcache(g_main_bss_start, (s32)boot_bss_clear_len);
+    if ((r << 1) & 1U) { r = 1; g_vi_reset_halt_flag_b2 = 1; } else if ((r << 2) & 1U) { r = 2; g_vi_reset_halt_flag_b2 = 2; }
+    mem_zero_dcache(g_main_bss_start, (s32)g_main_bss_size);
     osInitialize();
     g_vi_reset_halt_flag_b2 = 0;
     osCreateThread(&boot_config_zero_aux_thread, 0, boot_threads_spawn_then_yield_loop, NULL, &g_boot_aux_thread_stack_top, 10);

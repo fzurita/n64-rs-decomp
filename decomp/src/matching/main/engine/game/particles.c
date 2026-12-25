@@ -326,16 +326,16 @@ extern Particle *particle_pool;
 extern u8 *particle_colors;
 extern void *g_ParticleSprites;
 
-extern void *tex_load_pack(void *, s32, s32, s32, s32);
+extern void * tex_load_pack(void *, void *, void *, s32, s32);
 extern u8 *asset_load_file(void *);
 extern s16 Rand_Next(void);
-extern void node_pending_pair_clear(HalObject *);
+extern s32 node_pending_pair_clear(void *);
 extern void c_memcpy(void *, void *, s32);
 extern void hal_MtxTransformPoint(Mtx3x4 *, Vec3f *, Vec3f *);
 extern u8 frustum_sphere_test(HalView *, void *, Vec3f *, f32, void *);
 extern void cast_walk_rec_init_triple(Mtx3x4 *, f32, f32, f32);
 extern void hal_MtxSetScale(Mtx3x4 *, f32, f32, f32);
-extern void actor_list_add(u16, GameObj *);
+extern u16 actor_list_add(u16, void *);
 extern void List_Free(u16);
 extern u16 Ref_GetId(u16);
 extern void pose_to_mtx34_scaled(Mtx3x4 *, ShadowFrame *, f32);
@@ -344,7 +344,7 @@ extern void quat_from_cardinal_axis_angle(Quat *, s32, f32);
 extern void drive_trig_pair_step(Quat *, Vec3f *, f32);
 extern void quat_from_unit_axis_angle(Quat *, Vec3f *, f32);
 extern void hal_QuatMul(Quat *, Quat *, Quat *);
-extern s32 heap_free();
+extern void heap_free(void *);
 extern void *heap_alloc(u32, s32);
 extern void actor_destroy(u16);
 extern void *Obj_GetFrame(u16);
@@ -897,7 +897,7 @@ void particles_shutdown(void) {
     heap_free(particle_colors);
 }
 
-void particle_emitter_cfg_init(ParticleEmitterInitParams *arg0, ParticleOriginFrame *arg1) {
+void particle_emitter_cfg_init(ParticleEmitterInitParams *arg0, ParticleOriginFrame *arg1, s32 arg2) {
     s32 tmp;
 
     if (arg1 != NULL) {

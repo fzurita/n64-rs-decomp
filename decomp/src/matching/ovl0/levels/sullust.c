@@ -5,16 +5,16 @@ extern s32 g_sullust_capacitors_cutscene_done;
 extern s32 k_sullust_cut_camera_01;
 extern s32 k_sullust_music_box_settings;
 
-extern s32 Script_AddEvent();
-extern s32 Script_SetVar70406c(f32);
+extern s32 Script_AddEvent(s32, u8, u8, u8, s32);
+extern void Script_SetVar70406c(f32);
 extern s32 Script_GetCounter(s32);
-extern s32 Script_SetBonusBit(s32);
-extern s32 Script_WinMission(void);
-extern s32 Script_PlayCutscene(void *);
-extern f32 Script_SayDelayed(s32, f32);
+extern void Script_SetBonusBit(s32);
+extern void Script_WinMission(void);
+extern void Script_PlayCutscene(void *);
+extern void Script_SayDelayed(s32, f32);
 extern void Script_QueueBoxSong(void *, s32);
 extern void Script_PlayJingle(s32);
-extern void Script_Say();
+extern void Script_Say(s32);
 void Mission_Sullust_OnFirstCapacitorDestroyed(void);
 void Mission_Sullust_OnShieldTowerAlert(void);
 

@@ -163,17 +163,17 @@ extern s32 osRecvMesg(void *, void *, s32);
 extern void osWritebackDCache(void *, u32);
 extern s32 osPiStartDma(void *, s32, s32, u32, void *, u32, void *);
 extern u8 drive_dma_completion_release_cycle(s32);
-extern void engine_task_yield(s32);
+extern s32 engine_task_yield(s32);
 extern void osYieldThread(void);
 extern void osInvalDCache(void *, u32);
 extern s32 strlen(u8 *);
-extern void dir_name_entry_walk(u8 *, u8 *);
+extern void * dir_name_entry_walk(void *, void *);
 extern u8 *strchr(u8 *, s32);
-extern void record_name_field_copy(u8 *, u8 *, s32);
+extern void * record_name_field_copy(void *, void *, s32);
 extern s32 string_compare_max_len_bound(u8 *, u8 *, s32);
 extern void inflateEnd(void *);
 extern s32 inflate(void *, s32);
-extern void memcpy(void *, void *, u32);
+extern void * memcpy(void *, void *, s32);
 extern void *queue_sync_acquire_gate(s32);
 extern s32 gsys_InitArena(void *, s32);
 extern void secondary_task_bootstrap(void);
@@ -182,17 +182,17 @@ extern void osCreateMesgQueue(void *, void *, s32);
 extern void osCreatePiManager(s32, void *, void *, s32);
 extern s32 string_compare_strlen_bound(u8 *, u8 *);
 extern u8 gsys_GetMsgResult(u16 *);
-extern s32 engine_task_destroy();
+extern s32 engine_task_destroy(s32);
 extern void * heap_alloc(u32, u16);
 extern s32 engine_task_alloc_thunk(s32, s32, s32, void (*)(void *), void *);
 extern s32 engine_task_start(s32);
-extern void name_table_entry_walk(u8 *, u8 *);
+extern void * name_table_entry_walk(void *, void *);
 extern s32 get_string_length(u8 *);
 extern u8 *str_char_search(u8 *, s32);
-extern void heap_free();
-extern void c_memcpy(void *, u32, s32);
+extern void heap_free(void *);
+extern void c_memcpy(void *, void *, s32);
 extern void *engine_task_self(void);
-extern void mem_zero_dcache();
+extern void mem_zero_dcache(void *, s32);
 s32 drive_dma_read_slot_request(u32 slotCmdWord, u8 *pBuf, u32 byteCountWord);
 void drive_dma_remainder_chunk_pump(s32 slot);
 void drive_task_ring_worker_loop(s32 *pQueueWord);
@@ -209,18 +209,18 @@ s32 drive_mount_release(s32 mountIdx);
 extern __inline__ void *find_drive_entry(s32 *drive_idx, char *name);
 s32 drive_ring_post_open(s32 arg0, GsysResReply *arg1, s32 arg2, u8 *arg3, u16 arg4);
 void drive_ring_post_close(s32 fd);
-s32 drive_ring_post_read(s32 arg0, u16 *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
+s32 drive_ring_post_read(s32 arg0, u16 *arg1, s32 arg2, s32 arg3, s32 arg4, void *arg5);
 s32 drive_entry_kind_lookup(s32 arg0, const char *arg1);
 u32 drive_entry_stored_size(s32 drive_idx, u8 *name);
 u32 drive_entry_size_field_select(s32 arg0, const char *arg1);
 void rom_block_read_wait(s32 romHandle, s32 romOffsetBytes, s32 byteCount, u32 dstAddr);
 void drive_dma_slot_request_then_remainder_pump(u32 slotCmdWord, u8 *pBuf, u32 byteCountWord);
-void heap_free_forward_arg_thunk(s32 arg0);
+void heap_free_forward_arg_thunk(void *arg0);
 void *heap_sized_zero_alloc_with_flag_fallback(s32 arg0, s32 arg1);
 u8 get_drive_dma_busy_flag(void);
 int engine_mutex_create(void);
 extern void mem_fill_byte_fast(void *, s32, s32);
-extern s32 engine_task_set_priority();
+extern s32 engine_task_set_priority(s32, u8);
 
 extern void inflateInit_(void *, const char *, s32);
 
@@ -236,7 +236,7 @@ extern s32 drive_dir_entry_count;
 extern u32 drive_blob_data_base;
 extern void *g_drive_cache_arena_base;
 
-extern s32 osSendMesg(void *, s32, s32);
+extern s32 osSendMesg(void *, void *, s32);
 extern void *drive_sync_wait_result(s32);
 extern s32 drive_completion_release(s32, s32, void *, s32);
 extern s32 gsys_PutbackMsg(s32, void *);
@@ -889,7 +889,7 @@ u32 drive_entry_stored_size(s32 drive_idx, u8 *name) {
     return (u32)ent->packedSize + pad;
 }
 
-s32 drive_ring_post_read(s32 arg0, u16 *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
+s32 drive_ring_post_read(s32 arg0, u16 *arg1, s32 arg2, s32 arg3, s32 arg4, void *arg5) {
     u16 reply[10];
     s32 idx;
     u16 *recv;
@@ -1053,10 +1053,10 @@ void heap_alloc_with_fallback(u32 allocSize)
   return;
 }
 
-void heap_free_forward_arg_thunk(s32 arg0) {
+void heap_free_forward_arg_thunk(void *arg0) {
 
-    if (arg0 != 0) {
-        heap_free();
+    if (arg0 != NULL) {
+        heap_free(arg0);
     }
 }
 

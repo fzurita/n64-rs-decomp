@@ -213,7 +213,7 @@ extern Slab *g_objMemPagesLarge;
 
 extern void *heap_alloc(s32, s32);
 extern void heap_free(void *);
-extern void hob_inst_get_hardpoint_indexed(void *, void *, s32, s32 *, void *, void *, s32);
+extern s32 hob_inst_get_hardpoint_indexed(void *, void *, s32, void *, void *, void *, s32);
 extern void c_memcpy(void *, void *, s32);
 extern void hal_MtxMul(Matrix *, Matrix *, Matrix *);
 extern void hal_MtxTransformPoint(Matrix *, Vec3f *, Vec3f *);

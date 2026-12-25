@@ -172,11 +172,11 @@ typedef struct {
     f32 splineSpeed;
     f32 liftDist;
     f32 liftRoll;
-    s32 pathStart;
+    f32 pathStart;
     s32 followFlag40;
     s32 followFlag80;
     s32 follow_a8;
-    s32 follow_ac;
+    f32 follow_ac;
     s32 wingsOpen;
     s32 resetBlend;
     s32 pathFlag;
@@ -234,7 +234,7 @@ typedef struct {
     ObjBody body;
     ModelInst *inst;
     ShuttleActor *actor;
-    s32 ai;
+    void *ai;
     ModelNode *tnode_Wing1;
     ModelNode *tnode_Wing2;
     NodeInfo *wing1Info;
@@ -283,9 +283,9 @@ extern u16 g_ObjListMisc;
 extern s32 Ai_InitHealth(void *, void *, void *);
 extern void ai_target_cone_init(void *, f32, f32, f32, f32);
 extern void ai_set_weapon_slot(void *, f32, f32, f32, f32, void *, s32, f32, f32, f32);
-extern void hob_inst_get_hardpoint(s32, void *, s32, Mat3x4 *, s32, s32);
+extern s32 hob_inst_get_hardpoint(void *, void *, s32, void *, void *, s32);
 extern void ai_turn_toward_lead_target(void *, Mat3x4 *, f32, f32);
-extern u8 ai_check_line_of_fire(void *, Mat3x4 *, s32, f32 *);
+extern s32 ai_check_line_of_fire(void *, void *, void *, f32 *);
 extern void ai_set_weapon_sub_delay(void *, f32, s32);
 extern u16 ai_fire_projectile(void *, s32, Mat3x4 *, void *, s32, f32, f32);
 extern s16 ai_get_target_id(void *);
@@ -293,11 +293,11 @@ extern f64 fabs(f64);
 extern void c_memcpy(void *, void *, s32);
 extern f32 vec3_length(Vec3f *);
 extern f32 hal_VecNormalize(Vec3f *);
-extern void debris_trail_emitter_create(u16, ShipObj *, f32, f32, f32);
+extern u16 debris_trail_emitter_create(u16, void *, f32, f32, f32);
 extern void random_cone_dir(Vec3f *, Vec3f *, f32, s32, s32, s32);
 extern void vec3_scale_random_range(Vec3f *, f32, f32);
 extern void Sfx_SpawnDebris(Vec3f *, Vec3f *, f32, f32, f32);
-extern void smoke_trail_emitter_spawn(ShipObj *, u16, f32, f32, s32, f32);
+extern u16 smoke_trail_emitter_spawn(void *, u16, f32, f32, f32, f32);
 extern f32 __cosf(f32);
 extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
 extern void hal_MtxIdentity(Mat3x4 *);
@@ -317,54 +317,54 @@ extern void *Actor_Find(u8 *);
 extern s32 level_obj_in_despawn_range(ShuttleVars *);
 extern ModelInst *hob_inst_create(const char *);
 extern void hob_inst_destroy(ModelInst *);
-extern s32 Model_Draw(s32, ModelInst *, ShuttleVars *, f32);
+extern s32 Model_Draw(void *, void *, void *, f32);
 extern ModelNode *hob_inst_find_node_by_name(ModelInst *, const char *, NodeInfo **);
 extern void pose_to_mtx34_scaled(Mat3x4 *, ShuttleVars *, f32);
 extern void pose_set_euler(ShuttleVars *, f32, f32, f32);
 extern void explosion_spawn_tiny(Vec3f *, f32);
 extern void Actor_ApplyFlags(s32, s32, s32, s32, s32, s32);
-extern f32 World_GetHeight(f32, f32, void *, s32);
-extern void Sfx_AttachCraftGlows(u8 *, ModelInst *);
+extern f32 World_GetHeight(f32, f32, void *, void *);
+extern s32 Sfx_AttachCraftGlows(void *, void *);
 extern void model_flares_submit(u8 *, ModelInst *, void *);
-extern void shockwave_spawn_flat(Vec3f *, s32, s32, f32, f32);
+extern void shockwave_spawn_flat(void *, void *, void *, f32, f32);
 extern void Sfx_FreeGlows(u8 *, ModelInst *);
 extern void Sfx_AnimateGlows(u8 *, ModelInst *, f32);
-extern void Sfx_SpawnSmokePuff(Vec3f *, f32, f32);
-extern void fx_predict_position(Vec3f *, s32, Vec3f *, f32);
+extern u16 Sfx_SpawnSmokePuff(void *, f32, f32);
+extern void fx_predict_position(void *, void *, void *, f32);
 extern void sndAddEmitterEx(s32 *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32, s32);
-extern void _sndRemoveEmitter(s32 *);
-extern void sndUpdateEmitter(s32 *, Vec3f *, Vec3f *, s32);
-extern void L3d_CheckZone(ShuttleVars *, f32, u8 *);
-extern void actor_ai_create(s32 *, s32, ShuttleGameObj *, void (*)(void), void *);
-extern void actor_ai_destroy(s32 *);
-extern void actor_ai_despawn_if_flagged(s32);
+extern s32 _sndRemoveEmitter(void *);
+extern s32 sndUpdateEmitter(void *, void *, void *, u8);
+extern s32 L3d_CheckZone(void *, f32, void *);
+extern s32 actor_ai_create(void *, s32, void *, void *, void *);
+extern s32 actor_ai_destroy(void *);
+extern void actor_ai_despawn_if_flagged(void *);
 extern void Speech_Stub(s32);
-extern void Ai_ForwardHit(ShuttleGameObj *, void *);
-extern void ai_acquire_target(s32, s32, s32, f32);
-extern u8 ai_is_target_in_alt_cone(s32);
-extern u8 Ai_TargetInCone(s32, f32, f32);
-extern void Ai_OnDestroyed(s32, s32, ShuttleActor *, s32, s32 *);
-extern s32 ai_get_hp(s32);
-extern s32 ai_sub_hp(s32, u16);
-extern s32 ai_get_faction(s32);
+extern s32 Ai_ForwardHit(void *, void *);
+extern s32 ai_acquire_target(void *, s32, s32, f32);
+extern s32 ai_is_target_in_alt_cone(void *);
+extern s32 Ai_TargetInCone(void *, f32, f32);
+extern s32 Ai_OnDestroyed(void *, u8, void *, u8, void *);
+extern s32 ai_get_hp(void *);
+extern s32 ai_sub_hp(void *, s32);
+extern s32 ai_get_faction(void *);
 extern void actor_entry_mark_dead(ShuttleGameObj *);
-extern void ai_update_weapon(s32, f32, f32, s32);
+extern void ai_update_weapon(void *, f32, f32, s32);
 extern void Ai_CountMode1(ShuttleGameObj *);
-extern void AiMove_StartFollow(s32, u8 *, f32, s32, s32);
-extern void ai_path_attach_ex(s32, void *, f32, s32, f32, f32, f32);
-extern void AiMove_Update(s32, f32);
-extern void ai_path_set_trail_params(s32, f32, u8, u8, s32, s32);
-extern void ai_path_update_flags(s32, u16, u16);
-extern void ai_path_trigger_pitch_up(s32);
-extern f32 ai_path_get_speed(s32);
-extern void ai_path_apply_impulse(s32, Vec3f *);
-extern u8 Ai_FindTargetNear(s32, f32, s32);
+extern s32 AiMove_StartFollow(void *, const u8 *, f32, f32, s32);
+extern s32 ai_path_attach_ex(void *, void *, f32, f32, f32, f32, f32);
+extern void AiMove_Update(void *, f32);
+extern s32 ai_path_set_trail_params(void *, f32, u8, u8, u8, s32);
+extern void ai_path_update_flags(void *, s32, s32);
+extern void ai_path_trigger_pitch_up(void *);
+extern f32 ai_path_get_speed(void *);
+extern void ai_path_apply_impulse(void *, void *);
+extern s32 Ai_FindTargetNear(void *, f32, s32);
 extern void Ai_SetMode(void *, s32);
 extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
 extern s32 actor_send_msg(u16, u32, void *);
 extern s16 Rand_Next(void);
 extern void ion_spark_spawn(void *, f32);
-extern void shockwave_spawn_raw(s32, void *, s32, f32, f32, f32);
+extern void shockwave_spawn_raw(s32, void *, void *, f32, f32, f32);
 extern u16 dust_cloud_emitter_spawn(void *, u16, f32, f32, f32, f32);
 s32 Shuttle_AimGun_A(ShuttleAimWrap *arg0, s32 arg1);
 s32 Shuttle_AimGun_B(ShuttleAimWrap *arg0, s32 arg1);
@@ -430,7 +430,7 @@ s32 Shuttle_AimGun_A(ShuttleAimWrap *arg0, s32 arg1) {
     if (val != 0.0f) {
         ai_turn_toward_lead_target(obj->ai, &mat, 10.0f, val);
     }
-    if (ai_check_line_of_fire(obj->ai, &mat, 0, &spd) == 1) {
+    if ((u8)ai_check_line_of_fire(obj->ai, &mat, NULL, &spd) == 1) {
         ai_fire_projectile(obj->ai, 2, &mat, &g_shuttle_gun_a_spread, 1, 10.0f, spd);
         sndAddEmitter(NULL, obj, obj->vel, 18.0f, 0.3f, 0, 0x47, 0x6E, 0x28);
         return 0;
@@ -472,7 +472,7 @@ s32 Shuttle_AimGun_B(ShuttleAimWrap *arg0, s32 arg1) {
     if (val != 0.0f) {
         ai_turn_toward_lead_target(obj->ai, &mat, 10.0f, val);
     }
-    if (ai_check_line_of_fire(obj->ai, &mat, 0, &spd) == 1) {
+    if ((u8)ai_check_line_of_fire(obj->ai, &mat, NULL, &spd) == 1) {
         ai_fire_projectile(obj->ai, 2, &mat, &g_shuttle_gun_b_spread, 1, 10.0f, spd);
         sndAddEmitter(NULL, obj, obj->vel, 18.0f, 0.3f, 0, 0x47, 0x6E, 0x28);
         return 0;
@@ -497,7 +497,7 @@ s32 Shuttle_AimGun_C(ShuttleAimWrap *arg0) {
     if (val != 0.0f) {
         ai_turn_toward_lead_target(obj->ai, &mat, 5.0f, val);
     }
-    if (ai_check_line_of_fire(obj->ai, &mat, 1, &spd) == 1) {
+    if ((u8)ai_check_line_of_fire(obj->ai, &mat, (void *)1, &spd) == 1) {
         id = ai_fire_projectile(obj->ai, 11, &mat, &g_shuttle_gun_c_spread, 0, 5.0f, spd);
         msg.f0 = 0;
         msg.f4 = 0.0f;
@@ -780,17 +780,17 @@ s32 Shuttle_Handler(ShuttleGameObj *arg0, u16 arg1, void *arg2) {
             case SHUTTLE_KIND_IMPERIAL:
             case SHUTTLE_KIND_HEAVY:
                 ai_acquire_target(shuttle->ai, shuttle->actor->targetMode, 6, dt);
-                if (ai_is_target_in_alt_cone(shuttle->ai) == 1) {
+                if ((u8)ai_is_target_in_alt_cone(shuttle->ai) == 1) {
                     ai_update_weapon(shuttle->ai, dt, 0.0f, 0);
                 }
                 break;
             case SHUTTLE_KIND_BOSS: {
                 ShuttleActor *a = shuttle->actor;
                 ai_acquire_target(shuttle->ai, a->targetMode, a->targetMode2, dt);
-                if (ai_is_target_in_alt_cone(shuttle->ai) == 1) {
+                if ((u8)ai_is_target_in_alt_cone(shuttle->ai) == 1) {
                     ai_update_weapon(shuttle->ai, dt, 0.0f, 0);
                 }
-                if (Ai_TargetInCone(shuttle->ai,
+                if ((u8)Ai_TargetInCone(shuttle->ai,
                                        *(f32 *)((u32)(g_Difficulty * 4) + (u32)a + 0xEC),
                                        *(f32 *)((u32)(g_Difficulty * 4) + (u32)a + 0xE8)) == 1) {
                     ai_update_weapon(shuttle->ai, dt, 0.0f, 1);
@@ -807,7 +807,7 @@ s32 Shuttle_Handler(ShuttleGameObj *arg0, u16 arg1, void *arg2) {
                 shuttle->body.pos.x += shuttle->body.vel.x * dt;
                 shuttle->body.pos.y += shuttle->body.vel.y * dt;
                 shuttle->body.pos.z += shuttle->body.vel.z * dt;
-                if (Ai_FindTargetNear(shuttle->ai, dt, 0x64) == 1) {
+                if ((u8)Ai_FindTargetNear(shuttle->ai, dt, 0x64) == 1) {
                     shuttle->state = 3;
                 }
                 shuttle->body.vel.y += dt * 2.2f;
@@ -1024,7 +1024,7 @@ s32 Shuttle_Handler(ShuttleGameObj *arg0, u16 arg1, void *arg2) {
                         shuttle->radarNode = actor_list_add(g_ObjListIds[(ev->u.i == 1) ? (0x1A / 2) : (0x18 / 2)], arg0);
                     }
                 }
-                Ai_SetMode((void *)shuttle->ai, ev->u.i);
+                Ai_SetMode(shuttle->ai, ev->u.i);
             }
             break;
         default:

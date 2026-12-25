@@ -57,7 +57,7 @@ extern s32 osSendMesg(void *, void *, s32);
 extern void osCreateMesgQueue(void *, void *, s32);
 extern s32 sprintf(char *, const char *, ...);
 extern void mem_fill_byte_fast(void *, s32, u32);
-extern void record_name_field_copy(void *, const char *, u32);
+extern void * record_name_field_copy(void *, void *, s32);
 void heap_region_build_and_reserve_descs(HeapBlockHdr **head_pp, u32 count, HeapDesc *descs, u32 start, u32 end, u8 init_flag);
 
 void heap_tertiary_region_lazy_build(void) {

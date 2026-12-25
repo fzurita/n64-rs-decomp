@@ -52,7 +52,7 @@ typedef struct GsmLarParamSrc {
 } GsmLarParamSrc;
 
 extern void bzero(u8 *, s32);
-extern s32 osCreateMesgQueue(void *, void *, s32);
+extern void osCreateMesgQueue(void *, void *, s32);
 extern s32 osRecvMesg(void *, void *, s32);
 extern void gsm_subframe_synthesis_decode(GsmSynthCtx *, s32, s32);
 extern void gsm_lpc_weighting_filter(s16, s16, s16 *, void *);

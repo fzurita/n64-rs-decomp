@@ -55,22 +55,22 @@ extern f32 g_ScriptValue;
 extern LevelFuncs g_LevelFuncs[];
 extern f32 g_LevelTimers[];
 
-extern void actor_send_msg(u16, s32, void *);
+extern s32 actor_send_msg(u16, u32, void *);
 extern void Actor_ApplyFlags(s32, s32, s32, s32, s32, s32);
 extern s32 ai_get_hp(void *);
-extern s32 Player_GetCraftType();
-extern s32 speech_fade_out_and_lock();
+extern s32 Player_GetCraftType(s32);
+extern void speech_fade_out_and_lock(void);
 extern s16 Rand_Next(void);
 extern s32 GameEvents_Add(s32, u8, u8, u8, s32, s32);
-extern s32 GameLoop_AddDeferredCall(void *, f32);
+extern s32 GameLoop_AddDeferredCall(s32, f32);
 extern Vec3f *Obj_GetFrame(u16);
 extern s32 Player_GetObjId(s32);
 extern Vec3f *Player_GetFrame(s32);
 extern s32 ai_path_attach_ex(void *, void *, f32, f32, f32, f32, f32);
 extern u8 ai_path_attach_keep_state(void *, void *, f32, f32, f32, f32, f32);
-extern f32 ai_get_hp_percent(s32);
+extern f32 ai_get_hp_percent(void *);
 extern void SongMgr_QueueBoxSong(const char *, s32);
-extern s32 SongMgr_ForceBoxSong();
+extern void SongMgr_ForceBoxSong(const char *, s32);
 extern void SongMgr_PlayJingle(s32);
 extern ObjWrap *Obj_Get(u16);
 extern void *Actor_Find(const void *);
@@ -426,8 +426,8 @@ void Script_QueueBoxSong(const char *arg0, s32 arg1) {
     SongMgr_QueueBoxSong(arg0, arg1);
 }
 
-void Script_ForceBoxSong(void) {
-    SongMgr_ForceBoxSong();
+void Script_ForceBoxSong(const char *arg0, s32 arg1) {
+    SongMgr_ForceBoxSong(arg0, arg1);
 }
 
 void Script_PlayJingle(s32 arg0) {

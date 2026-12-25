@@ -14,7 +14,7 @@ typedef double f64;
 
 typedef struct { u16 sourceId; u16 shooterId; s16 type; u16 damage; s32 pos; } MsgDmg;
 typedef struct { u16 flags; u16 targetId; s32 kind; u16 *damagePtr; } HitForwardMsg;
-extern void actor_send_msg(u16, s32, void *);
+extern s32 actor_send_msg(u16, u32, void *);
 s32 Ai_ForwardHit(void *arg0, HitForwardMsg *arg1) {
     MsgDmg m;
     u16 *p;

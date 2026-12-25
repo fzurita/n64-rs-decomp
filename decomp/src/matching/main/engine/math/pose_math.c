@@ -43,7 +43,7 @@ typedef struct {
     f32 sizeZ;
 } Box;
 
-extern u32 record_emit_driver(void *, s32, s32);
+extern s32 record_emit_driver(void *, void *, void *);
 extern void rot_matrix_angle_neg_call(Mtx3x4 *, f32);
 extern void rot_matrix_angle_fill(Mtx3x4 *, f32);
 extern void hal_MtxTransformPoint(Mtx34Flat *, Vec3f *, Vec3f *);

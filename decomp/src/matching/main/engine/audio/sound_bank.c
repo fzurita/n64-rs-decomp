@@ -41,17 +41,17 @@ extern void sndVolume(s32, s32, s32);
 extern s32 sndAddListener(s32 *, Vec3f *, Vec3f *, Vec3f *, Vec3f *, f32, f32, f32, s32, s32);
 extern void *heap_alloc(u32, s32);
 extern void heap_free(void *);
-extern s32 drive_ring_post_open(s32, s32, s32, const void *, s32);
+extern s32 drive_ring_post_open(s32, void *, s32, void *, u16);
 extern u8 gsys_UnloadResource(s32, s32);
 extern u32 drive_entry_stored_size(s32, char *);
-extern u8 drive_ring_post_read(s32, s32, s32, s32, u32, void *);
+extern s32 drive_ring_post_read(s32, void *, s32, s32, s32, void *);
 extern s32 sprintf(char *, const char *, ...);
 extern f32 vec3_length(Vec3f *);
-extern u8 sndPushGroup(void *, u16, s32, void *, void *);
+extern u8 sndPushGroup(void *, u16, void *, void *, void *);
 extern u32 sndUpdateListener(void *, Vec3f *, Vec3f *, Vec3f *, Vec3f *, s32);
-extern s32 sndRemoveEmitter();
-extern s32 sndSilence();
-extern s32 sndIsIdle();
+extern s32 sndRemoveEmitter(void *);
+extern void sndSilence(void);
+extern s32 sndIsIdle(void);
 
 extern LoadedSongSlot g_loaded_songs[16];
 

@@ -228,11 +228,11 @@ extern s32 g_LoopMode;
 extern u16 g_jingleSongs[];
 extern u8 g_smCurrentSongVolume;
 
-extern s32 sound_get_song_data(u16);
+extern void * sound_get_song_data(s32);
 extern void sndSeqContinue(s32);
 extern void sndSeqMute(s32, s32, s32);
 extern void sndSeqCrossFade(XFadeParams *, s32 *);
-extern s32 sndSeqPlay(u16, u16, s32, s32);
+extern u32 sndSeqPlay(u16, u16, void *, void *);
 extern void sndVolume(u8, s32, s32);
 extern u8 sndSeqGetValid(s32);
 extern s16 Rand_Next(void);
@@ -241,11 +241,11 @@ extern void *heap_alloc(s32, s32);
 extern void heap_free(void *);
 extern s32 mem_fill_byte_fast(void *, s32, s32);
 extern u8 Audio_PushGroup(s16);
-extern void sndPushGroup(s32, s32, s32, s32, s32);
+extern u8 sndPushGroup(void *, u16, void *, void *, void *);
 extern u8 sndSeqCrossFadeDone(void *);
-extern void sndSeqLoop(s32, s32);
+extern u32 sndSeqLoop(u32, u8);
 extern TriggerBox *Actor_Find(const char *);
-extern s32 Audio_FreeSong();
+extern void Audio_FreeSong(s32);
 
 extern SongTableEntry g_songTable[];
 extern SongEntry g_smOverride;
@@ -1215,7 +1215,7 @@ s32 SongMgr_Restart(void) {
     return 1;
 }
 
-void SongMgr_PlayJingleSong(s16 arg0, s16 arg1) {
+void SongMgr_PlayJingleSong(s16 arg0, s16 arg1, s32 arg2, s32 arg3) {
     g_smJingle.songIndex = 1;
     g_smJingle.volume = 0x7F;
     g_smJingle.groupId = arg0;

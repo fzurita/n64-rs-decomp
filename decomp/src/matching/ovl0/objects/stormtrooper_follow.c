@@ -29,7 +29,7 @@ typedef struct {
 typedef struct {
     ObjBody tf;
     u8 pad30[8];
-    s32 ai;
+    void *ai;
     u8 pad3C[0xC];
     f32 yaw;
     f32 pitch;
@@ -42,16 +42,16 @@ typedef struct {
 } Mat34;
 
 extern void hal_MtxTransformPoint(void *, void *, void *);
-extern s32 rot_matrix_angle_neg_call(void *, f32);
-extern s32 sincos_rotate_buffer_apply(void *, f32);
-extern f32 Trooper_GunCallback();
-extern u8 ai_has_valid_target(s32);
-extern u8 ai_is_target_in_alt_cone(s32);
-extern s32 ai_set_weapon_slot(s32, f32, f32, f32, f32, void *, s32, f32, f32, f32);
+extern void rot_matrix_angle_neg_call(void *, f32);
+extern void sincos_rotate_buffer_apply(void *, f32);
+extern s32 Trooper_GunCallback(void *);
+extern u8 ai_has_valid_target(void *);
+extern u8 ai_is_target_in_alt_cone(void *);
+extern void ai_set_weapon_slot(void *, f32, f32, f32, f32, void *, s32, f32, f32, f32);
 static __inline__ void trooper_set_weapon_slot(TrooperVars *obj, f32 a, f32 b, f32 c, f32 d, void *fn, s32 e, f32 f, f32 g, f32 k) {
     ai_set_weapon_slot(obj->ai, a, b, c, d, fn, e, f, g, k);
 }
-extern s32 ai_update_weapon(s32, f32, f32, s32);
+extern void ai_update_weapon(void *, f32, f32, s32);
 static __inline__ void trooper_update_weapon(TrooperVars *obj, f32 t, f32 x, s32 y) {
     ai_update_weapon(obj->ai, t, x, y);
 }

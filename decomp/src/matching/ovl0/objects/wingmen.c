@@ -145,7 +145,7 @@ typedef struct {
 typedef struct {
     u8 pad0[0x34];
     SpeechCfg *cfg;
-    s32 ai;
+    void *ai;
     u8 pad3C[0x68 - 0x3C];
     SpeechState sp;
 } PilotObj;
@@ -199,7 +199,7 @@ typedef struct {
     Vec3f vel;
     s32 model;
     s32 actor;
-    s32 ai;
+    void *ai;
     s32 shadow;
     s32 radius;
     f32 scale;
@@ -244,23 +244,23 @@ typedef struct {
     u32 model_type;
     s32 pilot;
     s32 path_off;
-    s32 f98;
-    s32 f9C;
+    f32 f98;
+    f32 f9C;
     f32 fA0;
     f32 fA4;
-    s32 fA8;
+    f32 fA8;
     s32 team;
     s32 fB0;
     s32 wingsOpen;
     s32 fB8;
     s32 fBC;
-    s32 cone;
-    s32 range;
-    s32 playerCone;
+    f32 cone;
+    f32 range;
+    f32 playerCone;
     f32 playerRange;
-    s32 gunPeriod;
-    s32 gunPause;
-    s32 gunShots;
+    f32 gunPeriod;
+    f32 gunPause;
+    f32 gunShots;
     f32 gunVariance;
     f32 aimTurn;
 } WingmanCfg;
@@ -273,6 +273,7 @@ typedef struct {
 typedef struct {
     union {
         s32 f0;
+        f32 f;
         u8 b[4];
     } u;
     f32 f4;
@@ -297,7 +298,7 @@ typedef struct {
     Vec3f vel;
     ModelInst *model;
     WingmanCfg *cfg;
-    s32 ai;
+    void *ai;
     s32 shadow;
     f32 bound_r;
     f32 scale;
@@ -353,24 +354,24 @@ extern u16 g_ObjListIds[];
 extern u16 g_ObjListMisc;
 extern u16 g_ObjListRadarWingmen;
 extern s32 mem_fill_byte_fast();
-extern s32 hob_inst_find_node_by_name();
-extern s32 Ai_InitHealth();
-extern s32 ai_target_cone_init(s32, s32, s32, s32, f32);
-extern s32 ai_set_weapon_slot(s32, s32, s32, s32, f32, void *, s32, f32, f32, f32);
-extern void ai_turn_toward_lead_target(void *, s32, f32, f32);
-extern u8 ai_check_line_of_fire(void *, s32, s32, f32 *);
-extern u16 ai_fire_projectile(void *, s32, s32, void *, s32, f32, f32);
+extern void * hob_inst_find_node_by_name(void *, void *, void *);
+extern s32 Ai_InitHealth(void *, void *, void *);
+extern void ai_target_cone_init(void *, f32, f32, f32, f32);
+extern void ai_set_weapon_slot(void *, f32, f32, f32, f32, void *, s32, f32, f32, f32);
+extern void ai_turn_toward_lead_target(void *, void *, f32, f32);
+extern u8 ai_check_line_of_fire(void *, void *, void *, f32 *);
+extern u16 ai_fire_projectile(void *, s32, void *, void *, u8, f32, f32);
 extern s16 ai_get_target_id(void *);
-extern void actor_send_msg(u16, s32, Msg28 *);
+extern s32 actor_send_msg(u16, u32, void *);
 extern void ai_set_weapon_sub_delay(void *, f32, s32);
 extern f64 fabs(f64);
 extern s32 Rand_Next(void);
 extern void Speech_Queue(s32, s32, f32, s32);
-extern f32 ai_get_hp_percent(s32);
+extern f32 ai_get_hp_percent(void *);
 extern void particle_emitter_cfg_init(ParticleCfg *, WingmanObj *, s32);
 extern u16 particle_emitter_create(ParticleCfg *);
 extern void Particle_AttachEmitter(u16, u16, Vec3f *, f32);
-extern void heap_free(s32);
+extern void heap_free(void *);
 extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
 extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
 extern f32 math_acos_via_asin_complement(f32);
@@ -383,11 +384,11 @@ extern f32 three_component_dot_product(Vec3f *, Vec3f *);
 extern void actor_destroy(u16);
 extern void basis_orthonormalize(CrashObj *);
 extern f32 World_GetHeight(f32, f32, s32 *, GroundInfo *);
-extern void Ai_SaveState(s32, s32);
-extern u8 Ai_FindTargetNear(s32, f32, s32);
-extern s32 hal_MtxSetRotZ(s32, f32);
+extern void Ai_SaveState(void *, void *);
+extern u8 Ai_FindTargetNear(void *, f32, s32);
+extern void hal_MtxSetRotZ(void *, f32);
 extern f32 __cosf(f32);
-extern s32 sndUpdateEmitter();
+extern s32 sndUpdateEmitter(void *, void *, void *, u8);
 extern void vec3_add_inplace(Mat3x4 *, f32, f32, f32);
 extern void sincos_rotate_buffer_scaled(Mat3x4 *, f32);
 extern void rot_matrix_angle_neg_call(Mat3x4 *, f32);
@@ -401,35 +402,35 @@ extern void *Actor_Find(u8 *);
 extern s32 level_obj_in_despawn_range(WingmanData *);
 extern ModelInst *hob_inst_create(const char *);
 extern void hob_inst_destroy(ModelInst *);
-extern s32 Model_Draw(s32, ModelInst *, WingmanData *, f32);
+extern s32 Model_Draw(void *, void *, void *, f32);
 extern void pose_set_euler(WingmanData *, f32, f32, f32);
 extern void Actor_ApplyFlags(s32, s32, s32, s32, s32, s32);
-extern s32 shadow_mesh_alloc(f32, f32, s32);
-extern void shadow_mesh_submit(s32, s32, WingmanData *, s32);
+extern void * shadow_mesh_alloc(f32, f32, s32);
+extern void shadow_mesh_submit(void *, void *, void *, void *);
 extern u16 Player_GetObjId(s32);
 extern void weapon_hit_fx_spawn(void *);
-extern void _sndRemoveEmitter(s32 *);
-extern void L3d_CheckZone(WingmanData *, f32, u8 *);
-extern void EngineSound_Handler(void);
-extern void actor_ai_create(s32 *, s32, ObjHandle *, void (*)(void), void *);
-extern void actor_ai_destroy(s32 *);
-extern void actor_ai_despawn_if_flagged(s32);
-extern void Ai_ForwardHit(ObjHandle *, void *);
-extern void ai_acquire_target(s32, s32, s32, f32);
-extern u8 ai_is_target_in_alt_cone(s32);
-extern void Ai_OnDestroyed(s32, s32, WingmanCfg *, s32, s32 *);
-extern s32 ai_get_hp(s32);
-extern s32 ai_sub_hp(s32, u16);
+extern s32 _sndRemoveEmitter(void *);
+extern s32 L3d_CheckZone(void *, f32, void *);
+extern s32 EngineSound_Handler(void *, u16, void *);
+extern s32 actor_ai_create(void *, s32, void *, void *, void *);
+extern s32 actor_ai_destroy(void *);
+extern void actor_ai_despawn_if_flagged(void *);
+extern s32 Ai_ForwardHit(void *, void *);
+extern s32 ai_acquire_target(void *, s32, s32, f32);
+extern u8 ai_is_target_in_alt_cone(void *);
+extern s32 Ai_OnDestroyed(void *, u8, void *, u8, void *);
+extern s32 ai_get_hp(void *);
+extern s32 ai_sub_hp(void *, s32);
 extern void actor_entry_mark_dead(ObjHandle *);
-extern void ai_update_weapon(s32, f32, s32, f32);
+extern void ai_update_weapon(void *, f32, f32, s32);
 extern void Ai_CountMode1(ObjHandle *);
-extern void ai_path_attach_ex(s32, void *, s32, s32, f32, f32, f32);
-extern void ai_path_set_turbulence(s32, s32, f32, f32);
-extern void AiMove_Update(s32, f32);
-extern void ai_path_set_trail_params(s32, s32, u8, u8, s32, s32);
-extern void ai_path_apply_impulse(s32, Vec3f *);
-extern void Ai_SetMode(s32, s32);
-extern void hob_inst_get_hardpoint(void *, const char *, s32, void *, s32, s32);
+extern s32 ai_path_attach_ex(void *, void *, f32, f32, f32, f32, f32);
+extern s32 ai_path_set_turbulence(void *, f32, f32, f32);
+extern void AiMove_Update(void *, f32);
+extern s32 ai_path_set_trail_params(void *, f32, u8, u8, u8, s32);
+extern void ai_path_apply_impulse(void *, void *);
+extern void Ai_SetMode(void *, s32);
+extern s32 hob_inst_get_hardpoint(void *, void *, s32, void *, void *, s32);
 extern void pose_to_mtx34_scaled(void *, void *, f32);
 extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
 extern u8 sndCheckEmitter(s32 *);
@@ -497,7 +498,7 @@ void Wingman_SetupGun(WingmanData *arg0) {
     ai_set_weapon_slot(arg0->ai, cfg->gunPeriod, cfg->gunPause, cfg->gunShots, cfg->gunVariance, fn, 0, k_wingGunRanges[arg0->kind], 15.0f, 0.0f);
 }
 
-u8 Wingman_PlaySfx_46_47(ObjData *arg0, s32 arg1, f32 arg2, u32 arg3) {
+u8 Wingman_PlaySfx_46_47(ObjData *arg0, void *arg1, f32 arg2, u32 arg3) {
     Msg28 msg;
     f32 sp48;
     s32 ret = 0;
@@ -506,7 +507,7 @@ u8 Wingman_PlaySfx_46_47(ObjData *arg0, s32 arg1, f32 arg2, u32 arg3) {
     if (f2 != 0.0f) {
         ai_turn_toward_lead_target(arg0->ai, arg1, k_wingGunRanges[arg0->f5D], f2);
     }
-    if (ai_check_line_of_fire(arg0->ai, arg1, 0, &sp48) == 1) {
+    if (ai_check_line_of_fire(arg0->ai, arg1, NULL, &sp48) == 1) {
         ret = 1;
         switch (arg3) {
             case WINGWPN_LASER:
@@ -1324,7 +1325,7 @@ s32 Wingman_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
             Wingman_PlaySpeech(data, 0.0f, 5);
             return 1;
         case NOTE_PATH_WAIT:
-            ai_path_set_trail_params(data->ai, ((CmdArg *)arg2)->u.f0, ((CmdArg *)arg2)->f9, ((CmdArg *)arg2)->fA, ((CmdArg *)arg2)->f8, *(s32 *)&((CmdArg *)arg2)->f4);
+            ai_path_set_trail_params(data->ai, ((CmdArg *)arg2)->u.f, ((CmdArg *)arg2)->f9, ((CmdArg *)arg2)->fA, ((CmdArg *)arg2)->f8, *(s32 *)&((CmdArg *)arg2)->f4);
             return 1;
         case NOTE_WEAPON:
             data->f53 = ((CmdArg *)arg2)->u.b[3];

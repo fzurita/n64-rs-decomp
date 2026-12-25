@@ -17,8 +17,8 @@ extern u8 g_sndMonoOutput;
 
 extern void hwResetVoice(u16 v, u32 z);
 extern void hwAddVoiceToStudio(u8, u8);
-extern s32 osRecvMesg();
-extern s32 osSendMesg();
+extern s32 osRecvMesg(void *, void *, s32);
+extern s32 osSendMesg(void *, void *, s32);
 void hwInitSyncQueue(void);
 extern void hwSpawnDaemon(u32 *frq);
 extern void hwInitMixerBufs(u32 frq);
@@ -39,7 +39,7 @@ extern void hwStopVoice(HW_VOICE_N64 *);
 extern int hwActivateVoice();
 extern void salCalcVolume(s16 *outL, s16 *outR, u32 vol, u32 pan, u32 span, s16 *outS, u32 auxVol, s16 *outAux);
 extern s32 hwRemoveVoiceFromStudio(u8);
-extern void hwAllocStudioBuf(u8, void *);
+extern void hwAllocStudioBuf(void *);
 extern int hwFreeStudioBuf();
 extern int os_writeback_dcache();
 extern s32 msgq_sync_init_pair();
@@ -74,11 +74,11 @@ void hwFlushStream(u32 flushBufPtr,int word_count);
 void hwCopyStreamVoiceState(u16 *src_ptr, int dstByteOffset);
 s32 hwTransAddr(s32 sampleAddrWord);
 void hwSetActive(void);
-extern s32 synthVolume();
-extern s32 synthPauseVolume();
-extern s32 seqKillAllInstances();
-extern s32 streamKillAll();
-extern s32 synthKillAllVoices();
+extern void synthVolume(u8, u16, u8, u8, u32);
+extern void synthPauseVolume(u8, u16, u8);
+extern void seqKillAllInstances(void);
+extern void streamKillAll(void);
+extern void synthKillAllVoices(u8);
 
 #pragma pack(2)
 #pragma pack()

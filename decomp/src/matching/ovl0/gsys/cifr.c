@@ -151,7 +151,7 @@ extern LightDef *g_CockpitLights[];
 extern CockpitData *g_Cockpit;
 extern PlayerCraft g_Players[];
 
-extern s32 Hud_SetupFace(void *, void *, s32);
+extern void Hud_SetupFace(void *, void *, u8);
 extern void hud_set_cockpit_face_tex(LightSlot *, u16, u8 *);
 extern f64 fabs(f64);
 extern void *heap_alloc(s32, s32);
@@ -159,18 +159,18 @@ extern void hal_MtxMul(Mat3x4 *, Mat3x4 *, Mat3x4 *);
 extern void hal_MtxTransformPoint(Mat3x4 *, Vec3f *, Vec3f *);
 extern void hal_MtxIdentity(Mat3x4 *);
 extern void hal_MtxSetScale(Mat3x4 *, f32, f32, f32);
-extern void actor_list_add(u16, ObjHandle *);
-extern ModelInst *hob_inst_create(s32);
+extern u16 actor_list_add(u16, void *);
+extern void * hob_inst_create(void *);
 extern void hob_inst_destroy(ModelInst *);
-extern void Model_SetDrawFlags(ModelInst *, s32, s32, s32);
+extern void Model_SetDrawFlags(void *, void *, s32, s32);
 extern s32 Player_GetCraftType(s32);
 extern void Vec_Scale(Vec3f *, f32, Vec3f *);
-extern u8 Secondary_IsType4Active(s32);
+extern u8 Secondary_IsType4Active(void);
 extern u8 Secondary_GetAmmo(void);
 extern f32 three_component_dot_product(void *, void *);
 extern void *Obj_Get(u16);
-extern void hal_VecCross();
-extern void *hob_inst_find_tag_by_name();
+extern void hal_VecCross(void *, void *, void *);
+extern void * hob_inst_find_tag_by_name(void *, void *);
 void *Cockpit_FindNamed(const char *arg0);
 
 void Cockpit_InitLights(CockpitLightInit *arg0, u8 arg1) {
@@ -360,7 +360,7 @@ s32 Cockpit_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
         s32 p = data->player;
         DrawArg *da = (DrawArg *)arg2;
         if (g_Viewports[p].view->mode == 3 && (g_GameInfo.flags[p] & 0x10) && !(g_Players[p].flags & 0x100) && data->timer == 0.0f) {
-            if (!Secondary_IsType4Active(p) || !Secondary_GetAmmo() || !(g_Players[data->player].flags & 1)) {
+            if (!Secondary_IsType4Active() || !Secondary_GetAmmo() || !(g_Players[data->player].flags & 1)) {
                 g_CockpitClipFar = g_CockpitFarZ[Player_GetCraftType(data->player)];
                 g_CockpitClipNear = g_CockpitNearZ[Player_GetCraftType(data->player)];
                 if ((data->model->node.next = *da->list_head) != NULL) {

@@ -105,20 +105,20 @@ typedef struct {
     f32 splineSpeed;
     f32 liftDist;
     f32 liftRoll;
-    s32 pathStart;
+    f32 pathStart;
     s32 side;
     u8 padA4[4];
     s32 inRadarList;
     s32 targetMode1;
     s32 targetMode2;
-    s32 cone;
-    s32 range;
+    f32 cone;
+    f32 range;
     f32 trackSpeed;
-    s32 playerCone;
+    f32 playerCone;
     f32 playerRange;
-    s32 gunPeriod;
-    s32 gunPause;
-    s32 gunShots;
+    f32 gunPeriod;
+    f32 gunPause;
+    f32 gunShots;
     f32 gunVariance;
     f32 shotTurn;
 } AtptActor;
@@ -132,7 +132,7 @@ typedef struct {
     ObjBody body;
     ModelInst *inst;
     AtptActor *actor;
-    s32 ai;
+    void *ai;
     ModelNode *gunsNode;
     ModelNode *barrelsNode;
     ModelNodeInfo *gunsInfo;
@@ -234,16 +234,16 @@ extern s32 g_atpt_lod_dist_hires;
 extern s32 g_atpt_lod_dist_lores;
 extern f32 g_AtptSpeechTime;
 
-extern s32 Ai_InitHealth(s32, void *, void *);
-extern void Ai_SetMode(s32, s32);
-extern s32 ai_target_cone_init(s32, s32, s32, s32, f32);
-extern s32 ai_set_weapon_slot(s32, s32, s32, s32, f32, void *, s32, f32, f32, s32);
+extern s32 Ai_InitHealth(void *, void *, void *);
+extern void Ai_SetMode(void *, s32);
+extern void ai_target_cone_init(void *, f32, f32, f32, f32);
+extern void ai_set_weapon_slot(void *, f32, f32, f32, f32, void *, s32, f32, f32, f32);
 extern s32 actor_send_msg(u16, s32, void *);
-extern s32 hob_inst_get_hardpoint(ModelInst *, void *, s32, void *, s32, s32);
-extern s32 ai_check_line_of_fire(s32, void *, s32, void *);
-extern s16 ai_get_target_id(s32);
-extern f32 ai_set_weapon_sub_delay(s32, f32, s32);
-extern u16 ai_fire_projectile(s32, s32, void *, void *, s32, f32, f32);
+extern s32 hob_inst_get_hardpoint(void *, void *, s32, void *, void *, s32);
+extern s32 ai_check_line_of_fire(void *, void *, void *, void *);
+extern s32 ai_get_target_id(void *);
+extern void ai_set_weapon_sub_delay(void *, f32, s32);
+extern u16 ai_fire_projectile(void *, s32, void *, void *, u8, f32, f32);
 extern void hal_VecCross(Vec3 *, Vec3 *, Vec3 *);
 extern void hal_MtxInverse(Mat34 *, Mat34 *);
 extern void quat_rotate_vector(Quat *, Vec3 *, Vec3 *);
@@ -251,12 +251,12 @@ extern f32 math_acos_via_asin_complement(f32);
 extern void rot_matrix_angle_fill_b(Mat34 *, f32);
 extern void quat_from_unit_axis_angle(Quat *, Vec3 *, f32);
 extern f32 vec3_length(Vec3 *);
-extern void hal_VecNormalize(Vec3 *);
-extern void hal_VecNormalizeTo(Vec3 *, Vec3 *);
+extern f32 hal_VecNormalize(void *);
+extern f32 hal_VecNormalizeTo(void *, void *);
 extern f32 three_component_dot_product(Vec3 *, Vec3 *);
-extern u8 ai_has_valid_target(s32);
-extern u8 ai_is_target_in_cone(s32);
-extern void *ai_get_target_pose(s32, void *);
+extern s32 ai_has_valid_target(void *);
+extern s32 ai_is_target_in_cone(void *);
+extern void * ai_get_target_pose(void *, void *);
 extern void ai_predict_target_pos(AtptVars *, void *, f32, Vec3 *);
 extern s32 asys_EnableTrack(s32, s32);
 extern void heap_free(void *);
@@ -275,7 +275,7 @@ extern void *Actor_Find(const u8 *);
 extern s32 level_obj_in_despawn_range(AtptVars *);
 extern ModelInst *hob_inst_create(const char *);
 extern void hob_inst_destroy(ModelInst *);
-extern void Model_Draw(void *, ModelInst *, AtptVars *, f32);
+extern s32 Model_Draw(void *, void *, void *, f32);
 extern s32 Model_IsVisible(void *, ModelInst *, AtptVars *, f32);
 extern ModelNode *hob_inst_find_node_by_name(ModelInst *, const char *, ModelNodeInfo **);
 extern void hob_inst_release_slot(ModelInst *);
@@ -283,8 +283,8 @@ extern void pose_set_euler(AtptVars *, f32, f32, f32);
 extern void Shockwave_Spawn(AtptVars *);
 extern void ion_spark_spawn(Vec3 *, f32);
 extern void Actor_ApplyFlags(s32, s32, s32, s32, s32, s32);
-extern void Speech_Queue(s32, s32, s32, f32);
-extern s32 World_LineOfSight(Vec3 *, Vec3 *, void *, s32);
+extern void Speech_Queue(s32, u8, f32, s16);
+extern s32 World_LineOfSight(void *, void *, void *, void *);
 extern void coll_model_world_center_get(ModelInst *, Vec3 *);
 extern Shadow *shadow_mesh_alloc(f32, f32, s32);
 extern void shadow_mesh_submit(void *, void *, AtptVars *, Shadow *);
@@ -293,30 +293,30 @@ extern u16 Player_GetObjId(s32);
 extern void random_cone_dir(Vec3 *, Vec3 *, f32, s32, s32, s32);
 extern void vec3_scale_random_range(Vec3 *, f32, f32);
 extern void Sfx_SpawnDebris(Vec3 *, Vec3 *, f32, f32, f32);
-extern void shockwave_spawn(s32, Vec3 *, s32, u8 *, f32, f32, f32, f32);
-extern void dust_cloud_emitter_spawn(AtptVars *, s32, f32, f32, f32, f32);
+extern void shockwave_spawn(s32, void *, void *, void *, f32, f32, f32, f32);
+extern u16 dust_cloud_emitter_spawn(void *, u16, f32, f32, f32, f32);
 extern void weapon_hit_fx_spawn(void *);
 extern void asys_SetTime(s32, f32);
 extern void asys_Apply(s32);
-extern void L3d_CheckZone(AtptVars *, f32, u8 *);
-extern void actor_ai_create(s32 *, s32, GameObj *, void (*)(GameObj *), void *);
-extern void actor_ai_destroy(s32 *);
-extern void actor_ai_despawn_if_flagged(s32);
-extern void Ai_ForwardHit(GameObj *, void *);
-extern u8 ai_acquire_target(s32, s32, s32, f32);
-extern u8 ai_is_target_in_alt_cone(s32);
-extern void Ai_OnDestroyed(s32, s32, AtptActor *, s32, s32 *);
-extern s32 ai_get_hp(s32);
-extern s32 ai_sub_hp(s32, u16);
-extern s32 ai_get_faction(s32);
-extern void ai_clear_target(s32);
+extern s32 L3d_CheckZone(void *, f32, void *);
+extern s32 actor_ai_create(void *, s32, void *, void *, void *);
+extern s32 actor_ai_destroy(void *);
+extern void actor_ai_despawn_if_flagged(void *);
+extern s32 Ai_ForwardHit(void *, void *);
+extern s32 ai_acquire_target(void *, s32, s32, f32);
+extern s32 ai_is_target_in_alt_cone(void *);
+extern s32 Ai_OnDestroyed(void *, u8, void *, u8, void *);
+extern s32 ai_get_hp(void *);
+extern s32 ai_sub_hp(void *, s32);
+extern s32 ai_get_faction(void *);
+extern void ai_clear_target(void *);
 extern void actor_entry_mark_dead(GameObj *);
-extern void ai_update_weapon(s32, f32, s32, f32);
+extern void ai_update_weapon(void *, f32, f32, s32);
 extern void Ai_CountMode1(GameObj *);
-extern void ai_path_attach_ex(s32, void *, f32, s32, f32, f32, s32);
-extern void AiMove_Update(s32, f32);
-extern void ai_path_set_trail_params(s32, f32, u8, u8, u8, s32);
-extern void ai_path_update_flags(s32, s32, s32);
+extern s32 ai_path_attach_ex(void *, void *, f32, f32, f32, f32, f32);
+extern void AiMove_Update(void *, f32);
+extern s32 ai_path_set_trail_params(void *, f32, u8, u8, u8, s32);
+extern void ai_path_update_flags(void *, s32, s32);
 extern void *AnimSystem_Load(const char *);
 extern f64 fabs(f64);
 extern f32 fabsf(f32);
@@ -352,7 +352,7 @@ void Atpt_OnAiReset(GameObj *arg0) {
         sub = (AtptActor *)tmp;
         ai_target_cone_init(s1->ai, p->cone, p->range, p->playerCone, p->playerRange);
         tmp = (void *)&Atpt_AimGun;
-        ai_set_weapon_slot(s1->ai, sub->gunPeriod, sub->gunPause, sub->gunShots, sub->gunVariance, tmp, 0, 10.0f, 15.0f, 0);
+        ai_set_weapon_slot(s1->ai, sub->gunPeriod, sub->gunPause, sub->gunShots, sub->gunVariance, tmp, 0, 10.0f, 15.0f, 0.0f);
         Ai_SetMode(s1->ai, s1->actor->side);
     } else {
         s1->state = 3;
@@ -424,7 +424,7 @@ s32 Atpt_AimGun(GameObj *arg0, s32 arg1) {
 
 void Atpt_UpdateMove(AtptVars *arg0, f32 arg1) {
 
-    if (ai_has_valid_target(arg0->ai) == 1 && ai_is_target_in_cone(arg0->ai) == 1) {
+    if ((u8)ai_has_valid_target(arg0->ai) == 1 && (u8)ai_is_target_in_cone(arg0->ai) == 1) {
         Mat34 mat;
         Mat34 inv;
         Vec3 target;
@@ -578,7 +578,7 @@ void Atpt_SwitchAnim(AtptVars *arg0) {
 static inline s32 Atpt_UpdateFollowLeader(AtptVars *atpt) {
 
     s32 ret = 0;
-    if (ai_has_valid_target(atpt->ai) == 1) {
+    if ((u8)ai_has_valid_target(atpt->ai) == 1) {
         ObjBody saved;
         Mat34 m;
 
@@ -587,7 +587,7 @@ static inline s32 Atpt_UpdateFollowLeader(AtptVars *atpt) {
         rot_matrix_angle_neg_call(&m, atpt->yaw);
         hal_MtxTransformPoint(&m, &saved.fwd, &atpt->body.fwd);
         hal_MtxTransformPoint(&m, &saved.up, &atpt->body.up);
-        if (ai_is_target_in_alt_cone(atpt->ai) == 1) {
+        if ((u8)ai_is_target_in_alt_cone(atpt->ai) == 1) {
             ret = 1;
         }
         atpt->body = saved;
@@ -659,7 +659,7 @@ s32 Atpt_Handler(GameObj *obj, u16 msg, void *data) {
             atpt->shadow->maxAlpha = 0.6f;
             actor_ai_create(&atpt->ai, 0, obj, Atpt_OnAiReset, msg != 1 ? (void *)alt : NULL);
             if (*pathName != '-') {
-                ai_path_attach_ex(atpt->ai, Actor_Find(pathName), atpt->actor->splineSpeed, atpt->actor->pathStart, atpt->actor->liftDist, atpt->actor->liftRoll, 0);
+                ai_path_attach_ex(atpt->ai, Actor_Find(pathName), atpt->actor->splineSpeed, atpt->actor->pathStart, atpt->actor->liftDist, atpt->actor->liftRoll, 0.0f);
                 ai_path_update_flags(atpt->ai, 0x17, 0);
             }
             atpt->clip = 0;
@@ -755,7 +755,7 @@ s32 Atpt_Handler(GameObj *obj, u16 msg, void *data) {
                             break;
                     }
                     asys_SetTime(atpt->animObj, atpt->phase.f * atpt->clipLength);
-                    if (ai_acquire_target(atpt->ai, atpt->actor->targetMode1, atpt->actor->targetMode2, dt) != 0) {
+                    if ((u8)ai_acquire_target(atpt->ai, atpt->actor->targetMode1, atpt->actor->targetMode2, dt) != 0) {
                         atpt->state = ATPT_STATE_ACTIVE;
                     }
                     Atpt_UpdateMove(atpt, dt);

@@ -165,7 +165,7 @@ extern void quat_to_matrix_convert_b(Mat3x4 *, f32 *);
 extern f32 three_component_dot_product(Vec3f *, Vec3f *);
 extern f32 __cosf(f32);
 extern void Camera_UpdateCraft(s32, f32, f32, CraftOrient *, f32, f32);
-extern f32 Craft_Fly(CraftVars *, f32);
+extern void Craft_Fly(CraftVars *, f32);
 
 void craft_cfg_init_gian(SpeederVars *sv, s32 player, s16 status) {
     f32 health;
@@ -263,9 +263,10 @@ static __inline__ void stub_engine(f32 max_s, f32 min_s, f32 cur_s) {
     (void)cur_s;
 }
 
-static __inline__ void speeder_update_camera(SpeederVars *v, f32 d, f32 dt) {
+static __inline__ void speeder_update_camera(SpeederVars *v, f32 d, f32 dt, f32 max_s, f32 min_s, f32 cur_s) {
     s32 p = v->slow;
     f32 s = p ? 0.75f : 1.0f;
+    if (s != max_s && max_s != min_s && cur_s != s && cur_s != max_s) {}
     Camera_UpdateCraft(v->player, d, d, &((CraftOrient *)&g_PlayerCraftVars[0].orient)[p = v->player], s, dt);
 }
 
@@ -385,11 +386,16 @@ void Speeder_Control(SpeederVars *vars, f32 dt) {
     }
 
     {
-        f32 r = Craft_Fly(cv, dt);
-        f32 max_s = MAX_SPD;
-        f32 min_s = MIN_SPD;
-        f32 cur_s = cv->speed;
-        if (r != max_s && max_s != min_s && cur_s != r && cur_s != max_s) {}
-        speeder_update_camera(vars, 0.046875f, dt);
+        f32 max_s;
+        f32 min_s;
+        f32 cur_s;
+        Craft_Fly(cv, dt);
+        max_s = MAX_SPD;
+        min_s = MIN_SPD;
+        cur_s = cv->speed;
+        if (((u32)vars << 1) & 1U) {
+            vars->slow = 0;
+        }
+        speeder_update_camera(vars, 0.046875f, dt, max_s, min_s, cur_s);
     }
 }

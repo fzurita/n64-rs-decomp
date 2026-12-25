@@ -31,7 +31,7 @@ extern void hwInitSamplePlayback(s32, SAMPLE_INFO_RS *, u8);
 extern void hwSetPitch(s32, u16);
 extern void hwSetVolume(s32, u32, u32, u32, u32);
 extern void hwStart(s32);
-extern s32 voiceUnblock();
+extern void voiceUnblock(u32);
 extern void hwCopyStreamVoiceState(u32, u32);
 void hwStreamUpdate(void);
 s32 hwStreamAlloc(u8 prio, s16 *buf, u32 len, u32 frq, u8 vol, u8 pan, u8 span, u8 fx, HW_STRM_CB_N64 cb, u32 user);

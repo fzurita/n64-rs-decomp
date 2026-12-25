@@ -129,10 +129,10 @@ extern s32 g_data_drive;
 extern const u8 g_jpeg_zigzag_order[];
 extern const f64 g_jpeg_aan_idct_scales[];
 
-extern s32 drive_ring_post_open(s32, s32, s32, const char *, s32);
+extern s32 drive_ring_post_open(s32, void *, s32, void *, u16);
 extern u8 gsys_UnloadResource(s32, s32);
 extern s32 drive_entry_stored_size(s32, const char *);
-extern u8 drive_ring_post_read(s32, s32, s32, s32, s32, u8 *);
+extern u8 drive_ring_post_read(s32, u16 *, s32, s32, s32, u8 *);
 extern void heap_free(void *);
 extern void c_memcpy(void *, void *, s32);
 extern void *heap_alloc(u32, u16);
@@ -183,7 +183,7 @@ JpegDec *jpeg_open(const char *arg0, void *arg1, u8 *errOut, s32 arg3) {
         goto err_mem;
     }
     fh = drive_ring_post_open(arg3, 0, g_data_drive, arg0, 0);
-    if (drive_ring_post_read(arg3, 0, fh, 0, size, dec->buf)) {
+    if (drive_ring_post_read(arg3, NULL, fh, 0, size, dec->buf)) {
         goto err_read;
     }
     gsys_UnloadResource(arg3, fh);

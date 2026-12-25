@@ -40,10 +40,10 @@ typedef struct {
     s32 destroyed[6];
     s32 removeWhenFar;
     s32 path_off;
-    s32 spline_speed;
+    f32 spline_speed;
     f32 lift_dist;
     f32 lift_roll;
-    s32 path_start;
+    f32 path_start;
     s32 reset_blend;
     s32 side;
     s32 in_radar;
@@ -87,7 +87,7 @@ typedef struct {
     Vec3f vel;
     ModelInst *inst;
     YachtActor *actor;
-    s32 ai;
+    void *ai;
     f32 radius;
     u16 objNode;
     u16 targetNode;
@@ -127,7 +127,7 @@ extern u8 g_InFrontend;
 extern u16 g_ObjListIds[];
 extern u16 g_ObjListMisc;
 
-extern s32 Ai_InitHealth();
+extern s32 Ai_InitHealth(void *, void *, void *);
 extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
 extern void quat_from_cardinal_axis_angle(Quat *, u8, f32);
 extern void hal_QuatMul(Quat *, Quat *, Quat *);
@@ -148,50 +148,50 @@ extern void *Actor_Find(u8 *);
 extern s32 level_obj_in_despawn_range(YachtVars *);
 extern ModelInst *hob_inst_create(const char *);
 extern void hob_inst_destroy(ModelInst *);
-extern s32 Model_Draw(s32, ModelInst *, YachtVars *, f32);
+extern s32 Model_Draw(void *, void *, void *, f32);
 extern void pose_to_mtx34_vec_scale(Mat3x4 *, YachtVars *, Vec3f *);
 extern void pose_set_euler(YachtVars *, f32, f32, f32);
 extern void ion_spark_spawn(Vec3f *, f32);
 extern void explosion_spawn_tiny(Vec3f *, f32);
 extern void Actor_ApplyFlags(s32, s32, s32, s32, s32, s32);
-extern void Sfx_AttachCraftGlows(u8 *, ModelInst *);
+extern s32 Sfx_AttachCraftGlows(void *, void *);
 extern void model_flares_submit(u8 *, ModelInst *, void *);
 extern void random_cone_dir(Vec3f *, Vec3f *, f32, s32, s32, s32);
 extern void vec3_scale_random_range(Vec3f *, f32, f32);
 extern void Sfx_SpawnDebris(Vec3f *, Vec3f *, f32, f32, f32);
-extern void shockwave_spawn_flat(Vec3f *, s32, s32, f32, f32);
+extern void shockwave_spawn_flat(void *, void *, void *, f32, f32);
 extern void Sfx_FreeGlows(u8 *, ModelInst *);
 extern void Sfx_AnimateGlows(u8 *, ModelInst *, f32);
 extern void weapon_hit_fx_spawn(void *);
-extern void spark_arc_actor_spawn(s32, u16, f32, s32);
-extern void fx_predict_position(Vec3f *, s32, Vec3f *, f32);
+extern void spark_arc_actor_spawn(void *, u16, f32, s32);
+extern void fx_predict_position(void *, void *, void *, f32);
 extern void sndAddEmitter(s32, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
 extern void sndAddEmitterEx(s32 *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32, s32);
-extern void _sndRemoveEmitter(s32 *);
-extern void sndUpdateEmitter(s32 *, Vec3f *, Vec3f *, s32);
-extern void L3d_CheckZone(YachtVars *, f32, u8 *);
-extern void actor_ai_create(s32 *, s32, GameObj *, void (*)(void), void *);
-extern void actor_ai_destroy(s32 *);
-extern void actor_ai_despawn_if_flagged(s32);
+extern s32 _sndRemoveEmitter(void *);
+extern s32 sndUpdateEmitter(void *, void *, void *, u8);
+extern s32 L3d_CheckZone(void *, f32, void *);
+extern s32 actor_ai_create(void *, s32, void *, void *, void *);
+extern s32 actor_ai_destroy(void *);
+extern void actor_ai_despawn_if_flagged(void *);
 extern void Speech_Stub(s32);
-extern void Ai_ForwardHit(GameObj *, void *);
-extern void Ai_OnDestroyed(s32, s32, YachtActor *, s32, s32 *);
-extern void Ai_SaveState(s32, YachtActor *);
-extern s32 ai_get_hp(s32);
-extern s32 ai_sub_hp(s32, u16);
-extern s32 ai_get_faction(s32);
+extern s32 Ai_ForwardHit(void *, void *);
+extern s32 Ai_OnDestroyed(void *, u8, void *, u8, void *);
+extern void Ai_SaveState(void *, void *);
+extern s32 ai_get_hp(void *);
+extern s32 ai_sub_hp(void *, s32);
+extern s32 ai_get_faction(void *);
 extern void actor_entry_mark_dead(GameObj *);
 extern void Ai_CountMode1(GameObj *);
-extern void ai_movement_stop(s32);
-extern void ai_path_attach_ex(s32, void *, s32, s32, f32, f32, f32);
-extern void AiMove_Update(s32, f32);
-extern void ai_path_set_trail_params(s32, s32, u8, u8, s32, s32);
-extern void ai_path_update_flags(s32, s32, s32);
-extern void ai_path_trigger_pitch_up(s32);
-extern void ai_path_set_speed(s32, f32, f32, f32, s32);
-extern void ai_path_apply_impulse(s32, Vec3f *);
+extern void ai_movement_stop(void *);
+extern s32 ai_path_attach_ex(void *, void *, f32, f32, f32, f32, f32);
+extern void AiMove_Update(void *, f32);
+extern s32 ai_path_set_trail_params(void *, f32, u8, u8, u8, s32);
+extern void ai_path_update_flags(void *, s32, s32);
+extern void ai_path_trigger_pitch_up(void *);
+extern void ai_path_set_speed(void *, f32, f32, f32, u8);
+extern void ai_path_apply_impulse(void *, void *);
 
-extern void Ai_SetMode(s32, s32);
+extern void Ai_SetMode(void *, s32);
 extern s16 Rand_Next(void);
 
 void Yacht_OnAiReset(GameObj *arg0, s32 arg1, SpawnAltParams *arg2) {
@@ -339,7 +339,7 @@ s32 Yacht_Handler(GameObj *arg0, u16 arg1, void *arg2) {
         yacht->reserved48 = 0;
         if (yacht->hitPoints <= 0) {
             for (i = 0; i < 6; i++) {
-                spark_arc_actor_spawn(0, arg0->id, 0.6f, 1);
+                spark_arc_actor_spawn(NULL, arg0->id, 0.6f, 1);
             }
         }
         Sfx_AttachCraftGlows(&yacht->glows, yacht->inst);
@@ -458,7 +458,7 @@ s32 Yacht_Handler(GameObj *arg0, u16 arg1, void *arg2) {
                     Actor_ApplyFlags(yacht->actor->burnt[2], yacht->actor->burnt[3], yacht->actor->burnt[0],
                                   yacht->actor->burnt[1], yacht->actor->burnt[4], yacht->actor->burnt[5]);
                     for (i = 0; i < 6; i++) {
-                        spark_arc_actor_spawn(0, arg0->id, 0.6f, 1);
+                        spark_arc_actor_spawn(NULL, arg0->id, 0.6f, 1);
                     }
                 }
                 ai_path_set_speed(yacht->ai, (f32)yacht->hitPoints / (f32)yacht->maxHitPoints,
@@ -494,7 +494,7 @@ s32 Yacht_Handler(GameObj *arg0, u16 arg1, void *arg2) {
         NoteMsg *note = (NoteMsg *)arg2;
         switch (note->kind) {
         case NOTE_PATH_WAIT:
-            ai_path_set_trail_params(yacht->ai, note->u.i, note->f9, note->fA, note->f8, note->f4);
+            ai_path_set_trail_params(yacht->ai, note->u.f, note->f9, note->fA, note->f8, note->f4);
             break;
         case NOTE_CLIP_SPEED:
             if (note->u.f == 0.0f) {

@@ -12,16 +12,16 @@ extern s32 g_kileii_cam2_done;
 extern s32 g_kileii_shuttle_cam_done;
 extern s32 g_kileii_wedge_cam_done;
 
-extern s32 Script_SetFlag();
-extern s32 Script_GetFlag();
-extern s32 Script_AddCounter();
-extern s32 Script_GetCounter();
-extern s32 Script_SetBonusBit();
-extern s32 Script_WinMission();
-extern s32 Script_PlayCutscene();
-extern s32 Script_SayDelayed(s32, f32);
-extern void Script_PlayJingle();
-extern s32 Script_SetVar70406c(f32);
+extern s32 Script_SetFlag(s32, u8);
+extern s32 Script_GetFlag(s32);
+extern s32 Script_AddCounter(s32, s32);
+extern s32 Script_GetCounter(s32);
+extern void Script_SetBonusBit(s32);
+extern void Script_WinMission(void);
+extern void Script_PlayCutscene(void *);
+extern void Script_SayDelayed(s32, f32);
+extern void Script_PlayJingle(s32);
+extern void Script_SetVar70406c(f32);
 
 s32 Mission_KileII_Update(void) {
     s32 temp_v0;

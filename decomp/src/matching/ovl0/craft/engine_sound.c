@@ -56,11 +56,11 @@ extern void actor_destroy(u16);
 extern u16 Obj_MakeRef(u16, u16);
 extern u16 Player_GetObjId(s32);
 extern void sndAddEmitter(void *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
-extern void actor_list_add(u16, GameObj *);
+extern u16 actor_list_add(u16, void *);
 extern void List_Free(u16);
-extern void _sndRemoveEmitter(void *);
+extern s32 _sndRemoveEmitter(void *);
 extern u16 Ref_GetId(u16);
-extern void sndUpdateEmitter(void *, Vec3f *, Vec3f *, s32);
+extern s32 sndUpdateEmitter(void *, void *, void *, u8);
 extern s32 sndEmitterVoiceID(void *);
 extern void sndFXPitchbend(s32, u16);
 

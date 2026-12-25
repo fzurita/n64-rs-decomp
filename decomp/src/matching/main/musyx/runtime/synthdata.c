@@ -41,7 +41,7 @@ bool dataAddSampleReference(u16 sid, SDIR_DATA *sdir);
 bool dataRemoveSampleReference(u16 sid
 );
 extern void hwPrepareSample(void **sdir_info, void **smp_data);
-extern void hwRemoveSample(u32 data, u32 base);
+extern void hwRemoveSample(void *, void *);
 extern void hwInitSampleMem(void);
 
 extern SDIR_ENTRY_RS dataSmpSDirs[256];

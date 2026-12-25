@@ -49,8 +49,8 @@ typedef struct { u8 *def; } ColInstRaw;
 
 extern void hal_MtxMul(Mtx34 *, Mtx34 *, Mtx34 *);
 extern void hal_MtxTransformPoint(void *, void *, void *);
-extern void hal_VecNormalize(Vec3 *);
-extern void hal_VecNormalizeTo(Vec3 *, Vec3 *);
+extern f32 hal_VecNormalize(void *);
+extern f32 hal_VecNormalizeTo(void *, void *);
 extern void *coll_SphereRayAsm(void *, void *, Vec3 *, Vec3 *);
 
 static __inline__ Mtx34 *Object_GetWorldMatrix(ColNode *n, Mtx34 *scratch) {

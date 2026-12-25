@@ -138,7 +138,7 @@ typedef struct {
     f32 moveSpeed;
     f32 pathLiftDist;
     f32 pathLiftRoll;
-    s32 pathStart;
+    f32 pathStart;
     f32 rollHeight;
     s32 side;
     s32 inRadarList;
@@ -168,18 +168,18 @@ typedef struct {
             } trackSpeed;
             f32 playerCone;
             f32 playerRange;
-            s32 gunPeriod;
-            s32 gunPause;
-            s32 gunShots;
+            f32 gunPeriod;
+            f32 gunPause;
+            f32 gunShots;
             f32 gunVariance;
             f32 aimTurn;
             f32 rearRange;
             f32 rearCone;
             f32 rearFireRange;
             f32 rearFireCone;
-            s32 heavyPeriod;
-            s32 heavyPause;
-            s32 heavyShots;
+            f32 heavyPeriod;
+            f32 heavyPause;
+            f32 heavyShots;
             f32 heavyVariance;
             s32 pad118;
             s32 hitFlag;
@@ -339,9 +339,9 @@ typedef struct {
         } wait;
         struct {
             u32 flags;
-            s32 speed;
-            s32 minSpeed;
-            s32 blendTime;
+            f32 speed;
+            f32 minSpeed;
+            f32 blendTime;
             u8 relative;
         } speed;
         s32 side;
@@ -365,28 +365,28 @@ extern s32 g_train_lod_dist;
 extern TrainShadowInfo g_TrainShadow[];
 
 extern s32 Ai_InitHealth(AiRec *, void *, TrainActor *);
-extern s32 ai_set_weapon_slot(AiRec *, s32, s32, s32, f32, void *, s32, f32, f32, s32);
-extern s32 ai_weapon_slot_init(void *, s32, s32, s32, f32, void *, f32, f32, s32);
+extern void ai_set_weapon_slot(AiRec *, f32, f32, f32, f32, void *, s32, f32, f32, f32);
+extern void ai_weapon_slot_init(void *, f32, f32, f32, f32, void *, f32, f32, f32);
 extern s16 ai_get_target_id(void *);
 extern void TexAnim_Play(u16, f32, u16);
-extern s32 TexAnim_SetSpeed(u16, s32);
+extern void TexAnim_SetSpeed(u16, f32);
 extern u8 ai_is_target_in_alt_cone(AiRec *);
-extern s32 ai_weapon_burst_update(AiRec *, void *, f32, f32);
-extern s32 ai_update_weapon(AiRec *, f32, f32, s32);
+extern void ai_weapon_burst_update(void *, void *, f32, f32);
+extern void ai_update_weapon(void *, f32, f32, s32);
 extern void hal_MtxInverse(Mat34 *, Mat34 *);
 extern f32 math_acos_via_asin_complement(f32);
 extern void rot_matrix_angle_fill_b(Mat34 *, f32);
-extern void hal_VecNormalize(Vec3 *);
+extern f32 hal_VecNormalize(void *);
 extern f32 hal_VecNormalizeTo(Vec3 *, Vec3 *);
-extern void _sndRemoveEmitter(void *);
+extern s32 _sndRemoveEmitter(void *);
 extern void hal_MtxIdentity(f32 *);
-extern s32 matrix_scale_mul(f32 *, f32, f32, f32);
-extern s32 quat_to_matrix_convert_b(f32 *, f32 *);
+extern void matrix_scale_mul(void *, f32, f32, f32);
+extern void quat_to_matrix_convert_b(void *, void *);
 extern void quat_from_cardinal_axis_angle(Quat *, s32, f32);
 extern void hal_QuatMul(Quat *, Quat *, Quat *);
 extern void basis_orthonormalize(TrainVars *);
-extern f32 World_GetHeight(f32, f32, void *, s32);
-extern s32 particle_emitter_cfg_init(void *, void *, s32);
+extern f32 World_GetHeight(f32, f32, void *, void *);
+extern void particle_emitter_cfg_init(void *, void *, s32);
 extern u16 particle_emitter_create(void *);
 extern void Particle_AttachEmitter(u16, u16, void *, f32);
 extern void heap_free(void *);
@@ -404,44 +404,44 @@ extern s32 level_obj_in_despawn_range(TrainVars *);
 extern s16 TexAnim_Load(const char *, const char *);
 extern ModelInst *hob_inst_create(const char *);
 extern void hob_inst_destroy(ModelInst *);
-extern void Model_Draw(void *, ModelInst *, TrainVars *, f32);
+extern s32 Model_Draw(void *, void *, void *, f32);
 extern ModelNode *hob_inst_find_node_by_name(ModelInst *, const char *, ModelNodeInfo **);
 extern void pose_set_euler(TrainVars *, f32, f32, f32);
 extern void ion_spark_spawn(Vec3 *, f32);
 extern void explosion_spawn_tiny(Vec3 *, f32);
 extern void Actor_ApplyFlags(s32, s32, s32, s32, s32, s32);
-extern void Speech_Queue(s32, s32, s32, s32);
+extern void Speech_Queue(s32, u8, f32, s16);
 extern Shadow *shadow_mesh_alloc(f32, f32, u16);
 extern void shadow_mesh_submit(void *, void *, TrainVars *, Shadow *);
 extern u16 Player_GetObjId(s32);
 extern void random_cone_dir(Vec3 *, Vec3 *, f32, s32, s32, s32);
 extern void vec3_scale_random_range(Vec3 *, f32, f32);
 extern void Sfx_SpawnDebris(Vec3 *, Vec3 *, f32, f32, f32);
-extern void shockwave_spawn_raw(s32, ObjBody *, s32, f32, f32, f32);
-extern void dust_cloud_emitter_spawn(TrainVars *, s32, f32, f32, f32, f32);
+extern void shockwave_spawn_raw(s32, void *, void *, f32, f32, f32);
+extern u16 dust_cloud_emitter_spawn(void *, u16, f32, f32, f32, f32);
 extern void actor_local_to_world_pos(u16, Vec3 *, Vec3 *);
 extern void weapon_hit_fx_spawn(void *);
-extern void spark_arc_actor_spawn(s32, u16, f32, s32);
-extern void fx_predict_position(void *, s32, Vec3 *, f32);
-extern void sndUpdateEmitter(void *, TrainVars *, Vec3 *, u32);
-extern void L3d_CheckZone(TrainVars *, f32, u8 *);
-extern void actor_ai_create(AiRec **, s32, GameObj *, void (*)(GameObj *, TrainAi *), void *);
-extern void actor_ai_destroy(AiRec **);
+extern void spark_arc_actor_spawn(void *, u16, f32, u8);
+extern void fx_predict_position(void *, void *, void *, f32);
+extern s32 sndUpdateEmitter(void *, void *, void *, u8);
+extern s32 L3d_CheckZone(void *, f32, void *);
+extern s32 actor_ai_create(void *, s32, void *, void *, void *);
+extern s32 actor_ai_destroy(void *);
 extern void actor_ai_despawn_if_flagged(AiRec *);
 extern void Speech_Stub(s32);
-extern void Ai_ForwardHit(GameObj *, void *);
-extern void ai_acquire_target(AiRec *, s32, s32, f32);
-extern void Ai_OnDestroyed(AiRec *, s32, TrainActor *, s32, s32 *);
-extern s32 ai_sub_hp(AiRec *, u16);
+extern s32 Ai_ForwardHit(void *, void *);
+extern s32 ai_acquire_target(void *, s32, s32, f32);
+extern s32 Ai_OnDestroyed(void *, u8, void *, u8, void *);
+extern s32 ai_sub_hp(AiRec *, s32);
 extern s32 ai_get_faction(AiRec *);
 extern void ai_clear_target(AiRec *);
 extern void actor_entry_mark_dead(GameObj *);
 extern void Ai_CountMode1(GameObj *);
-extern void ai_path_attach_ex(AiRec *, void *, f32, s32, f32, f32, s32);
+extern s32 ai_path_attach_ex(AiRec *, void *, f32, f32, f32, f32, f32);
 extern void AiMove_Update(AiRec *, f32);
-extern void ai_path_set_trail_params(AiRec *, f32, u8, u8, u8, s32);
+extern s32 ai_path_set_trail_params(void *, f32, u8, u8, u8, s32);
 extern void ai_path_update_flags(AiRec *, s32, s32);
-extern void ai_path_set_speed(AiRec *, s32, s32, s32, s32);
+extern void ai_path_set_speed(AiRec *, f32, f32, f32, u8);
 extern f64 fabs(f64);
 extern f32 fabsf(f32);
 s32 Train_AimGun_A(GameObj *arg0, s32 arg1);
@@ -511,11 +511,11 @@ void Train_OnAiReset(GameObj *arg0, TrainAi *arg1) {
                            ((TrainActor *)((u32)(g_Difficulty * 4) + (u32)s1->actor))->u.extra.playerCone,
                            ((TrainActor *)((u32)(g_Difficulty * 4) + (u32)s1->actor))->u.extra.playerRange);
         ai_set_weapon_slot(s1->ai, s2->u.extra.gunPeriod, s2->u.extra.gunPause, s2->u.extra.gunShots, s2->u.extra.gunVariance, Train_AimGun_A, 0,
-                           g_TrainGuns[s1->type].speed[0], 15.0f, 0);
+                           g_TrainGuns[s1->type].speed[0], 15.0f, 0.0f);
         ai_set_weapon_slot(s1->ai, s2->u.extra.gunPeriod, s2->u.extra.gunPause, s2->u.extra.gunShots, s2->u.extra.gunVariance, Train_AimGun_B, 1,
-                           g_TrainGuns[s1->type].speed[1], 15.0f, 0);
+                           g_TrainGuns[s1->type].speed[1], 15.0f, 0.0f);
         ai_weapon_slot_init(arg1->heavyGun, s2->u.extra.heavyPeriod, s2->u.extra.heavyPause, s2->u.extra.heavyShots, s2->u.extra.heavyVariance, Train_AimGun_C,
-                           g_TrainGuns[s1->type].speed[2], 50.0f, 0);
+                           g_TrainGuns[s1->type].speed[2], 50.0f, 0.0f);
         s1->linkDelay = 3;
         s1->linked = 0;
         g_TrainSpeechTimeA = 0.0f;
@@ -528,11 +528,11 @@ void Train_OnAiReset(GameObj *arg0, TrainAi *arg1) {
                            ((TrainActor *)((u32)(g_Difficulty * 4) + (u32)s1->actor))->u.extra.playerCone,
                            ((TrainActor *)((u32)(g_Difficulty * 4) + (u32)s1->actor))->u.extra.playerRange);
         ai_set_weapon_slot(s1->ai, s2->u.extra.gunPeriod, s2->u.extra.gunPause, s2->u.extra.gunShots, s2->u.extra.gunVariance, Train_AimGunCallback0, 0,
-                           g_TrainGuns[s1->type].speed[0], 15.0f, 0);
+                           g_TrainGuns[s1->type].speed[0], 15.0f, 0.0f);
         ai_set_weapon_slot(s1->ai, s2->u.extra.gunPeriod, s2->u.extra.gunPause, s2->u.extra.gunShots, s2->u.extra.gunVariance, Train_AimGunCallback1, 1,
-                           g_TrainGuns[s1->type].speed[1], 15.0f, 0);
+                           g_TrainGuns[s1->type].speed[1], 15.0f, 0.0f);
         ai_weapon_slot_init(arg1->heavyGun, s2->u.extra.heavyPeriod, s2->u.extra.heavyPause, s2->u.extra.heavyShots, s2->u.extra.heavyVariance, Train_AimGun_E,
-                           g_TrainGuns[s1->type].speed[2], 50.0f, 0);
+                           g_TrainGuns[s1->type].speed[2], 50.0f, 0.0f);
         break;
     case TRAIN_REBEL_ENGINE:
         s1->linkDelay = 3;
@@ -1511,7 +1511,7 @@ s32 Train_Handler(GameObj *obj, u16 msg, void *data) {
             user->engineSoundOn = 0;
             pathName = (u8 *)(a->pathNameOfs + (u32)a);
             if (*pathName != '-') {
-                ai_path_attach_ex(train->ai, Actor_Find(pathName), user->moveSpeed, train->actor->pathStart, train->actor->pathLiftDist, train->actor->pathLiftRoll, 0);
+                ai_path_attach_ex(train->ai, Actor_Find(pathName), user->moveSpeed, train->actor->pathStart, train->actor->pathLiftDist, train->actor->pathLiftRoll, 0.0f);
                 ai_path_update_flags(train->ai, 3, 0);
                 Train_StartLoopSfx_45(train);
             }
@@ -1747,7 +1747,7 @@ s32 Train_Handler(GameObj *obj, u16 msg, void *data) {
                                 train->gunsLost = 1;
                                 Actor_ApplyFlags(train->actor->gunsEvB4, train->actor->gunsEvB8, train->actor->gunsEvAC, train->actor->gunsEvB0, train->actor->gunsEvBC, train->actor->gunsEvC0);
                                 for (i = 0; i < 6; i++) {
-                                    spark_arc_actor_spawn(0, obj->id, 0.4f, 1);
+                                    spark_arc_actor_spawn(NULL, obj->id, 0.4f, 1);
                                 }
                             }
                         }

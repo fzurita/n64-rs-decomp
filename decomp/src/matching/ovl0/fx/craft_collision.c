@@ -25,20 +25,20 @@ typedef struct {
     u8 pad94[0x14];
     s32 side;
     u8 padAC[0xC];
-    s32 cone;
-    s32 range;
+    f32 cone;
+    f32 range;
     f32 trackSpeed;
-    s32 playerCone;
+    f32 playerCone;
     f32 playerRange;
-    s32 gunPeriod;
-    s32 gunPause;
-    s32 gunShots;
+    f32 gunPeriod;
+    f32 gunPause;
+    f32 gunShots;
     f32 gunVariance;
 } AttackCraftResetActor;
 typedef struct {
     u8 pad0[0x34];
     AttackCraftResetActor *actor;
-    s32 ai;
+    void *ai;
     u8 pad3C[0x38];
     s32 yaw[2];
     s32 pitch[2];
@@ -67,7 +67,7 @@ typedef struct {
     u8 vel[0xC];
     void *inst;
     AttackCraftAimActor *actor;
-    s32 ai;
+    void *ai;
     u8 pad3C[0x5D];
     u8 kind;
     u8 pad9A[0xA];
@@ -86,7 +86,7 @@ typedef struct {
             f32 speedA;
             f32 speedB;
         } f;
-        s32 leadMode[2];
+        f32 leadSpeed[2];
     } speed;
 } AttackCraftGunCfg;
 typedef struct {
@@ -112,7 +112,7 @@ typedef struct {
 typedef struct {
     AttackCraftBody tf;
     u8 pad30[8];
-    s32 ai;
+    void *ai;
     u8 pad3C[0x38];
     f32 yaw[2];
     f32 pitch[2];
@@ -123,7 +123,7 @@ typedef struct {
     u8 pad0[0xC];
     Vec3 fwd;
     u8 pad18[0x20];
-    s32 ai;
+    void *ai;
     u8 pad3C[0x34];
     f32 scale;
     f32 yaw[2];
@@ -161,7 +161,7 @@ typedef struct {
     u8 pad0[0x30];
     u8 *model;
     u8 pad34[4];
-    s32 ai;
+    void *ai;
     ModelNodeMtx *partA[2];
     ModelNodeMtx *partB[2];
     ModelNodeMtx *partC[2];
@@ -245,8 +245,8 @@ typedef struct {
     u8 pad90[4];
     f32 liftDist;
     f32 liftRoll;
-    s32 pathStart;
-    s32 pathA0;
+    f32 pathStart;
+    f32 pathA0;
     f32 hoverHeight;
     s32 side;
     s32 inRadarList;
@@ -260,7 +260,7 @@ typedef struct {
     Vec3 vel;
     ModelInst *inst;
     CraftActor *actor;
-    s32 ai;
+    void *ai;
     void *swivel[2];
     void *barrel[2];
     void *slide[2];
@@ -346,9 +346,9 @@ extern AttackCraftShadowInfo g_AttackCraftShadow[];
 extern AttackCraftGunCfg g_AttackCraftGuns[];
 extern AttackCraftAimCfg g_AttackCraftAim[];
 
-extern u8 ai_check_line_of_fire(s32, void *, s32, f32 *);
-extern u16 ai_fire_projectile(s32, s32, void *, void *, u8, f32, f32);
-extern void ai_turn_toward_lead_target(s32, void *, f32, f32);
+extern u8 ai_check_line_of_fire(void *, void *, void *, f32 *);
+extern u16 ai_fire_projectile(void *, s32, void *, void *, u8, f32, f32);
+extern void ai_turn_toward_lead_target(void *, void *, f32, f32);
 extern void hal_MtxTransformPoint(void *, void *, void *);
 extern s32 hob_inst_get_hardpoint(void *, const char *, s32, void *, void *, s32);
 extern void pose_to_mtx34_scaled(void *, void *, f32);
@@ -358,13 +358,13 @@ extern void sincos_rotate_buffer_scaled(void *, f32);
 extern s32 sndAddEmitter(s32, void *, void *, f32, f32, s32, s32, s32, s32);
 extern void vec3_add_inplace(void *, f32, f32, f32);
 
-extern s32 Ai_InitHealth(s32, void *, void *);
-extern void Ai_SetMode(s32, s32);
-extern s32 ai_target_cone_init(s32, s32, s32, s32, f32);
-extern f32 ai_set_weapon_slot(s32, s32, s32, s32, f32, void *, s32, f32, f32, s32);
-extern u8 ai_has_valid_target(s32);
-extern u8 ai_is_target_in_alt_cone(s32);
-extern s32 ai_update_weapon(s32, f32, f32, s32);
+extern s32 Ai_InitHealth(void *, void *, void *);
+extern void Ai_SetMode(void *, s32);
+extern void ai_target_cone_init(void *, f32, f32, f32, f32);
+extern void ai_set_weapon_slot(void *, f32, f32, f32, f32, void *, s32, f32, f32, f32);
+extern u8 ai_has_valid_target(void *);
+extern s32 ai_is_target_in_alt_cone(void *);
+extern void ai_update_weapon(void *, f32, f32, s32);
 extern void hal_VecCross(Vec3 *, Vec3 *, Vec3 *);
 extern void hal_MtxInverse(Mat34 *, Mat34 *);
 extern void quat_rotate_vector(Quat *, Vec3 *, Vec3 *);
@@ -372,26 +372,26 @@ extern f32 math_acos_via_asin_complement(f32);
 extern void rot_matrix_angle_fill_b(Mat34 *, f32);
 extern void quat_from_unit_axis_angle(Quat *, Vec3 *, f32);
 extern f32 vec3_length(Vec3 *);
-extern void hal_VecNormalize(Vec3 *);
+extern f32 hal_VecNormalize(void *);
 extern f32 hal_VecNormalizeTo(Vec3 *, Vec3 *);
 extern f32 three_component_dot_product(Vec3 *, Vec3 *);
-extern u8 ai_is_target_in_cone(s32);
-extern Vec3 *ai_get_target_pose(s32, Mat34 *);
-extern void ai_predict_target_pos(Obj *, Vec3 *, s32, Vec3 *);
+extern u8 ai_is_target_in_cone(void *);
+extern void * ai_get_target_pose(void *, void *);
+extern void ai_predict_target_pos(Obj *, Vec3 *, f32, Vec3 *);
 extern void hal_MtxIdentity(f32 *);
-extern s32 matrix_scale_mul(f32 *, f32, f32, f32);
-extern s32 quat_to_matrix_convert_b(f32 *, f32 *);
-extern s32 ai_get_hp(s32);
+extern void matrix_scale_mul(void *, f32, f32, f32);
+extern void quat_to_matrix_convert_b(void *, void *);
+extern s32 ai_get_hp(void *);
 extern double fabs(double);
 extern s32 Rand_Next(void);
-extern s32 Shockwave_Spawn(AttackCraftFxVars *);
-extern s32 ion_spark_spawn(Vec3 *, f32);
-extern void coll_model_world_center_get(s32, Vec3 *);
-extern s32 random_cone_dir(Vec3 *, Vec3 *, f32, s32, s32, s32);
-extern s32 vec3_scale_random_range(Vec3 *, f32, f32);
-extern s32 Sfx_SpawnDebris(Vec3 *, Vec3 *, f32, f32, f32);
-extern void shockwave_spawn(s32, Vec3 *, s32, void *, f32, f32, f32, f32);
-extern s32 water_splash_spawn(AttackCraftFxVars *, f32, f32, f32, f32, f32);
+extern void Shockwave_Spawn(void *);
+extern void ion_spark_spawn(void *, f32);
+extern void coll_model_world_center_get(void *, void *);
+extern void random_cone_dir(void *, void *, f32, s32, s32, s32);
+extern void vec3_scale_random_range(void *, f32, f32);
+extern void Sfx_SpawnDebris(void *, void *, f32, f32, f32);
+extern void shockwave_spawn(s32, void *, void *, void *, f32, f32, f32, f32);
+extern void water_splash_spawn(void *, f32, f32, f32, f32, f32);
 extern void *heap_alloc(s32, s32);
 extern void heap_free(void *);
 extern void rot_matrix_angle_fill(Mat34 *, f32);
@@ -410,34 +410,34 @@ extern void pose_set_euler(AttackCraftVars *, f32, f32, f32);
 extern void Actor_ApplyFlags(s32, s32, s32, s32, s32, s32);
 extern Shadow *shadow_mesh_alloc(f32, f32, u16);
 extern void shadow_mesh_submit(void *, void *, AttackCraftVars *, Shadow *);
-extern void Sfx_AttachCraftGlows(void *, ModelInst *);
+extern s32 Sfx_AttachCraftGlows(void *, void *);
 extern void model_flares_submit(void *, ModelInst *, void *);
 extern void Sfx_FreeGlows(void *, ModelInst *);
 extern void Sfx_AnimateGlows(void *, ModelInst *, f32);
 extern void weapon_hit_fx_spawn(void *);
 extern void craft_wake_spawn(u16, void *, f32, f32, f32, f32, f32, Vec3 *, f32);
 extern void sndAddEmitterEx(void *, AttackCraftVars *, Vec3 *, f32, f32, s32, s32, s32, s32, s32);
-extern void _sndRemoveEmitter(void *);
-extern void sndUpdateEmitter(void *, AttackCraftVars *, Vec3 *, u8);
-extern void L3d_CheckZone(AttackCraftVars *, f32, u8 *);
-extern void actor_ai_create(s32 *, s32, GameObj *, void (*)(GameObj *), s32);
-extern void actor_ai_destroy(s32 *);
-extern void actor_ai_despawn_if_flagged(s32);
+extern s32 _sndRemoveEmitter(void *);
+extern s32 sndUpdateEmitter(void *, void *, void *, u8);
+extern s32 L3d_CheckZone(void *, f32, void *);
+extern s32 actor_ai_create(void *, s32, void *, void *, void *);
+extern s32 actor_ai_destroy(void *);
+extern void actor_ai_despawn_if_flagged(void *);
 extern void Speech_Stub(s32);
-extern void Ai_ForwardHit(GameObj *, void *);
-extern s32 ai_acquire_target(s32, s32, s32, f32);
-extern void Ai_OnDestroyed(s32, s32, CraftActor *, s32, s32 *);
-extern s32 ai_sub_hp(s32, u16);
-extern s32 ai_get_faction(s32);
-extern void ai_clear_target(s32);
+extern s32 Ai_ForwardHit(void *, void *);
+extern s32 ai_acquire_target(void *, s32, s32, f32);
+extern s32 Ai_OnDestroyed(void *, u8, void *, u8, void *);
+extern s32 ai_sub_hp(void *, s32);
+extern s32 ai_get_faction(void *);
+extern void ai_clear_target(void *);
 extern void actor_entry_mark_dead(GameObj *);
 extern void Ai_CountMode1(GameObj *);
-extern void ai_path_attach_ex(s32, void *, f32, s32, f32, f32, s32);
-extern void ai_path_set_hover_height(s32, s32);
-extern void AiMove_Update(s32, f32);
-extern void ai_path_set_trail_params(s32, f32, u8, u8, u8, s32);
-extern void ai_path_update_flags(s32, s32, s32);
-extern void ai_path_set_speed(s32, f32, f32, f32, u8);
+extern s32 ai_path_attach_ex(void *, void *, f32, f32, f32, f32, f32);
+extern f32 ai_path_set_hover_height(void *, f32);
+extern void AiMove_Update(void *, f32);
+extern s32 ai_path_set_trail_params(void *, f32, u8, u8, u8, s32);
+extern void ai_path_update_flags(void *, s32, s32);
+extern void ai_path_set_speed(void *, f32, f32, f32, u8);
 s32 AttackCraft_AimGun_A(AttackCraftGunObj *arg0);
 s32 AttackCraft_AimGun_B(AttackCraftGunObj *arg0);
 s32 AttackCraft_AimGun_C(AttackCraftGunObj *arg0);
@@ -466,11 +466,11 @@ void AttackCraft_OnAiReset(AttackCraftResetObj *arg0) {
     ai_target_cone_init(s1->ai, p->cone, p->range, p->playerCone, p->playerRange);
     switch (s1->kind) {
     case ATTACKCRAFT_ASSAULT_BOAT:
-        ai_set_weapon_slot(s1->ai, s2->gunPeriod, s2->gunPause, s2->gunShots, s2->gunVariance, (void *)&AttackCraft_AimGun_A, 0, g_AttackCraftGuns[s1->kind].speed.f.speedA, 15.0f, 0);
-        ai_set_weapon_slot(s1->ai, s2->gunPeriod, s2->gunPause, s2->gunShots, s2->gunVariance, (void *)&AttackCraft_AimGun_B, 1, g_AttackCraftGuns[s1->kind].speed.f.speedB, 15.0f, 0);
+        ai_set_weapon_slot(s1->ai, s2->gunPeriod, s2->gunPause, s2->gunShots, s2->gunVariance, (void *)&AttackCraft_AimGun_A, 0, g_AttackCraftGuns[s1->kind].speed.f.speedA, 15.0f, 0.0f);
+        ai_set_weapon_slot(s1->ai, s2->gunPeriod, s2->gunPause, s2->gunShots, s2->gunVariance, (void *)&AttackCraft_AimGun_B, 1, g_AttackCraftGuns[s1->kind].speed.f.speedB, 15.0f, 0.0f);
         break;
     case ATTACKCRAFT_WAVESKIMMER:
-        ai_set_weapon_slot(s1->ai, s2->gunPeriod, s2->gunPause, s2->gunShots, s2->gunVariance, (void *)&AttackCraft_AimGun_C, 0, g_AttackCraftGuns[s1->kind].speed.f.speedA, 15.0f, 0);
+        ai_set_weapon_slot(s1->ai, s2->gunPeriod, s2->gunPause, s2->gunShots, s2->gunVariance, (void *)&AttackCraft_AimGun_C, 0, g_AttackCraftGuns[s1->kind].speed.f.speedA, 15.0f, 0.0f);
         break;
     }
 }
@@ -490,8 +490,8 @@ s32 AttackCraft_AimGun_A(AttackCraftGunObj *arg0) {
         ai_turn_toward_lead_target(s2->ai, &sp28, g_AttackCraftGuns[s2->kind].speed.f.speedA, aim);
         ai_turn_toward_lead_target(s2->ai, &sp58, g_AttackCraftGuns[s2->kind].speed.f.speedA, aim);
     }
-    if (ai_check_line_of_fire(s2->ai, &sp28, 0, &spB8) == 1 &&
-        ai_check_line_of_fire(s2->ai, &sp58, 0, &spBC) == 1) {
+    if (ai_check_line_of_fire(s2->ai, &sp28, NULL, &spB8) == 1 &&
+        ai_check_line_of_fire(s2->ai, &sp58, NULL, &spBC) == 1) {
         s2->flash0 = 0.0f;
         ai_fire_projectile(s2->ai, 2, &sp28, &g_AttackCraftGuns[s2->kind], 1, g_AttackCraftGuns[s2->kind].speed.f.speedA, spB8);
         ai_fire_projectile(s2->ai, 2, &sp58, &g_AttackCraftGuns[s2->kind], 0, g_AttackCraftGuns[s2->kind].speed.f.speedA, spBC);
@@ -512,7 +512,7 @@ s32 AttackCraft_AimGun_B(AttackCraftGunObj *arg0) {
     if (f != 0.0f) {
         ai_turn_toward_lead_target(s0->ai, &sp28, g_AttackCraftGuns[s0->kind].speed.f.speedB, f);
     }
-    res = ai_check_line_of_fire(s0->ai, &sp28, 1, &sp58);
+    res = ai_check_line_of_fire(s0->ai, &sp28, (void *)1, &sp58);
     if (res == 1) {
         s0->flash1 = 0.0f;
         ai_fire_projectile(s0->ai, 2, &sp28, g_AttackCraftGuns[s0->kind].spreadB, res, g_AttackCraftGuns[s0->kind].speed.f.speedB, sp58);
@@ -538,9 +538,9 @@ s32 AttackCraft_AimGun_C(AttackCraftGunObj *arg0) {
         ai_turn_toward_lead_target(s1->ai, &sp28, g_AttackCraftGuns[s1->kind].speed.f.speedA, f);
         ai_turn_toward_lead_target(s1->ai, &sp58, g_AttackCraftGuns[s1->kind].speed.f.speedB, f);
     }
-    res1 = ai_check_line_of_fire(s1->ai, &sp28, 0, &sp88);
+    res1 = ai_check_line_of_fire(s1->ai, &sp28, NULL, &sp88);
     if (res1 == 1) {
-        res2 = ai_check_line_of_fire(s1->ai, &sp58, 0, &sp8C);
+        res2 = ai_check_line_of_fire(s1->ai, &sp58, NULL, &sp8C);
         if (res2 == 1) {
             s1->flash0 = 0.0f;
             s1->flash1 = 0.0f;
@@ -662,7 +662,7 @@ void AttackCraft_UpdateMove(Obj *arg0, f32 arg1) {
         if (hasTarget == 1) {
             f32 angle;
 
-            ai_predict_target_pos(arg0, ai_get_target_pose(arg0->ai, &tgtFrame), g_AttackCraftGuns[arg0->kind].speed.leadMode[i], &leadPos);
+            ai_predict_target_pos(arg0, ai_get_target_pose(arg0->ai, &tgtFrame), g_AttackCraftGuns[arg0->kind].speed.leadSpeed[i], &leadPos);
             hal_MtxTransformPoint(&m1, &leadPos, &cur);
             cur.x += g_AttackCraftAim[arg0->kind].aimOfs[i].x * arg0->scale;
             cur.y += g_AttackCraftAim[arg0->kind].aimOfs[i].y * arg0->scale;
@@ -1014,7 +1014,7 @@ s32 AttackCraft_Handler(GameObj *obj, u16 msg, void *data) {
             acraft->engineOn = 0;
             pathName = (u8 *)(a->pathNameOfs + (u32)a);
             if (*pathName != '-') {
-                ai_path_attach_ex(acraft->ai, Actor_Find(pathName), acraft->moveSpeed, acraft->actor->pathStart, acraft->actor->liftDist, acraft->actor->liftRoll, 0);
+                ai_path_attach_ex(acraft->ai, Actor_Find(pathName), acraft->moveSpeed, acraft->actor->pathStart, acraft->actor->liftDist, acraft->actor->liftRoll, 0.0f);
                 ai_path_update_flags(acraft->ai, 0x14, 0);
                 ai_path_set_hover_height(acraft->ai, acraft->actor->pathA0);
                 switch (acraft->kind) {

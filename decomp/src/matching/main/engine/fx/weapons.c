@@ -94,10 +94,10 @@ extern s32 missile_actor_handler(void *, u32, void *);
 extern u16 Player_GetObjId(s32);
 extern void Speech_Stub(s32);
 extern void *heap_alloc(u32, s32);
-extern s32 drive_ring_post_open(s32, s32, s32, void *, s32);
+extern s32 drive_ring_post_open(s32, void *, s32, void *, u16);
 extern u8 gsys_UnloadResource(s32, s32);
-extern u8 drive_ring_post_read(s32, s32, s32, s32, s32, void *);
-extern void hob_model_load(void *, s32, s32, s32);
+extern s32 drive_ring_post_read(s32, void *, s32, s32, s32, void *);
+extern void hob_model_load(void *, void *, u16, u32);
 extern WeaponModelDef *hob_model_find_simple(void *);
 extern void missile_sound_pool_init(void);
 extern void explosions_init(void);
@@ -106,9 +106,9 @@ extern u16 List_Next(Iter *);
 extern u16 actor_list_iter_begin(u16, Iter *);
 extern Entity *Obj_Get(u16);
 extern void heap_free(void *);
-extern void DLight_Handler(void);
+extern s32 DLight_Handler(void *, u32, void *);
 extern u16 actor_create(void *, void *, s32, s8);
-extern u16 tex_load_single(const void *, s32, u16);
+extern u16 tex_load_single(void *, void *, u16);
 extern s32 coll_ray_vs_model(void *, void *, Vec3f *, void *);
 
 u16 weapon_fire_projectile(s32 arg0, u16 arg1, void *arg2, Vec3f *arg3, s32 arg4, f32 arg5, f32 arg6) {

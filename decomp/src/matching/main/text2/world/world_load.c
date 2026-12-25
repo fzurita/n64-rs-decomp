@@ -344,32 +344,32 @@ extern int sprintf(char *, const char *, ...);
 extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
 extern TileObj *TileCache_Get(s32, s32, s32);
 extern void TileCache_Touch(TileObj *, f32);
-extern void Water_DrawTile(TerrainTile *, DrawPatch *, u8);
+extern void Water_DrawTile(TerrainTile *);
 extern void TileLight_UpdateTile(TerrainTile *);
 extern void TileCache_Age(void);
 extern f32 __sinf(f32);
 extern f32 __cosf(f32);
 extern void hal_MtxTransformPoint(Matrix *, Vec3f *, Vec3f *);
 extern void *gsys_malloc(u32, s32);
-extern s32 drive_ring_post_open(s32, s32, s32, char *, s32);
+extern s32 drive_ring_post_open(s32, void *, s32, void *, u16);
 extern u8 gsys_UnloadResource(s32, s32);
 extern u32 drive_entry_stored_size(s32, char *);
-extern u8 drive_ring_post_read(s32, s32, s32, s32, u32, void *);
+extern s32 drive_ring_post_read(s32, void *, s32, s32, s32, void *);
 extern void World_InitTexAnims(u16);
 extern s32 TileLight_AddToMap(WorldLight *, s32);
 extern s32 level_config_get_extra_map_nodes(void);
 extern int abs(int);
-extern void node_pending_pair_clear(HalObject *);
-extern void dl_color_store_and_coldtbl_gradient_set(u8, u8, u8, f32, f32);
-extern void tex_alt_state_flag_set(s32);
-extern void attract_state_word_set_a(u32);
-extern void attract_state_word_set_b(u32);
+extern s32 node_pending_pair_clear(void *);
+extern s32 dl_color_store_and_coldtbl_gradient_set(u8, u8, u8, f32, f32);
+extern s32 tex_alt_state_flag_set(u8);
+extern s32 attract_state_word_set_a(s32);
+extern s32 attract_state_word_set_b(s32);
 extern void hal_MtxIdentity(Matrix *);
 extern void vec3_add_inplace(Matrix *, f32, f32, f32);
 extern void matrix_scale_mul(Matrix *, f32, f32, f32);
 extern void hal_MtxSetScale(Matrix *, f32, f32, f32);
 extern f32 three_component_dot_product(Vec3f *, Vec3f *);
-extern void actor_send_msg(u16, s32, void *);
+extern s32 actor_send_msg(u16, u32, void *);
 extern u16 actor_create(void *, void *, s32, s32);
 extern s32 sky_weather_actor_handler(void *, u16, void *);
 extern u32 Level_GetFarTerrainFlags(void);
@@ -377,14 +377,14 @@ extern u32 Level_GetNearTerrainFlags(void);
 extern u8 TowCable_IsIdle(void);
 extern void heap_free(void *);
 extern void mem_fill_byte_fast(void *, s32, s32);
-extern void color_rgb_bytes_store(u8, u8, u8);
+extern s32 color_rgb_bytes_store(u8, u8, u8);
 extern void Water_Init(void *, u16);
-extern void level_objects_load(char *);
+extern void * level_objects_load(void *);
 extern void TileCache_Init(s32);
-extern void Glow_LoadTexture(char *);
+extern u16 Glow_LoadTexture(void *);
 extern void level_config_get_sky_horizon_rgb(u8 *);
-extern s32 TileCache_Free(void);
-extern s32 TileTexCache_Free(void);
+extern void TileCache_Free(void);
+extern void TileTexCache_Free(void);
 void World_UpdateLod(FogOut *arg0);
 
 void World_InitMapNodes(s32 arg0) {
@@ -786,13 +786,16 @@ s32 World_LinkPatches(SortNode *arg0, DrawPatch **arg1) {
         u16 flags = tile->flags;
         u8 lod;
         f32 morph;
+        s32 nextBand;
         patch = &tile->patch;
 
-        while (node->dist < g_WorldDetailDefault[band + 1]) {
-            band++;
+        nextBand = band + 1;
+        while (node->dist < g_WorldDetailDefault[nextBand]) {
+            band = nextBand;
             if (band == 3) {
                 stopNode = node->prev;
             }
+            nextBand = band + 1;
         }
 
         switch (band) {
@@ -823,6 +826,12 @@ s32 World_LinkPatches(SortNode *arg0, DrawPatch **arg1) {
                 break;
         }
 
+        if ((((u32)node << 1) & 1U) != 0U) {
+            ((u8 *)node)[0] = (u8)nextBand; ((u8 *)node)[1] = (u8)nextBand; ((u8 *)node)[2] = (u8)nextBand; ((u8 *)node)[3] = (u8)nextBand; ((u8 *)node)[4] = (u8)nextBand;
+            ((u8 *)node)[5] = (u8)nextBand; ((u8 *)node)[6] = (u8)nextBand; ((u8 *)node)[7] = (u8)nextBand; ((u8 *)node)[8] = (u8)nextBand; ((u8 *)node)[9] = (u8)nextBand;
+            ((u8 *)node)[10] = (u8)nextBand; ((u8 *)node)[11] = (u8)nextBand; ((u8 *)node)[12] = (u8)nextBand; ((u8 *)node)[13] = (u8)nextBand; ((u8 *)node)[14] = (u8)nextBand;
+            ((u8 *)node)[15] = (u8)nextBand; ((u8 *)node)[16] = (u8)nextBand; ((u8 *)node)[17] = (u8)nextBand; ((u8 *)node)[18] = (u8)nextBand; ((u8 *)node)[19] = (u8)nextBand;
+        }
         if (flags & 8) {
             morph = 0.0f;
             lod = 1;
@@ -853,7 +862,7 @@ s32 World_LinkPatches(SortNode *arg0, DrawPatch **arg1) {
         }
 
         if (node->tile->flags & 0xC0) {
-            Water_DrawTile(node->tile, patch, lod);
+            Water_DrawTile(node->tile);
         }
         TileLight_UpdateTile(node->tile);
 

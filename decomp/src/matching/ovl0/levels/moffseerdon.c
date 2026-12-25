@@ -17,7 +17,7 @@ extern s32 g_seerdon_hp_stage4_said;
 extern s32 g_seerdon_hp_stage5_said;
 extern s32 g_seerdon_bonus3_awarded;
 extern f32 Script_SetTimer(s32, f32);
-extern s32 Script_SetVar70406c(f32);
+extern void Script_SetVar70406c(f32);
 extern s32 Script_GetFlag(s32);
 extern void Script_SetBonusBit(s32);
 extern f32 Script_GetTimer(s32);
@@ -28,7 +28,7 @@ extern s32 Script_GetActorHealth(const char *);
 extern void Script_SayDelayed(s32, f32);
 extern void Script_QueueBoxSong(const char *, s32);
 extern void Script_PlayJingle(s32);
-extern s32 Script_SetByte7041de();
+extern void Script_SetByte7041de(s32);
 extern s32 Script_SetFlag(s32, u8);
 extern s32 Script_GetCounter(s32);
 

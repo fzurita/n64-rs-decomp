@@ -128,7 +128,7 @@ extern CachedTile *cached_tiles_pool;
 extern WorldMap world_hmap;
 extern MapNode *map_nodes_pool;
 
-extern void actor_list_add(u16, GameObj *);
+extern u16 actor_list_add(u16, void *);
 extern void actor_destroy(u16);
 extern Color4 *Water_TileLevel(CachedTile *);
 

@@ -504,7 +504,7 @@ extern s32 actor_water_spray_handler(void *, u16, void *);
 extern u8 frustum_sphere_test(void *, void *, Vec3 *, f32, void *);
 extern void hal_MtxTransformPoint(void *, void *, void *);
 extern void hal_QuatMul(void *, void *, void *);
-extern void ion_flash_spawn(void *, f32, f32, s32);
+extern void ion_flash_spawn(void *, f32, f32, void *);
 extern u16 particle_emitter_create(void *);
 extern void pose_to_mtx34_scaled(void *, void *, f32);
 extern void quat_from_unit_axis_angle(void *, Vec3 *, f32);
@@ -515,38 +515,38 @@ extern f32 vec3_length(void *);
 extern void Particle_AttachEmitter(u16, u16, void *, f32);
 extern void particle_emitter_add_force_field(u16, void *);
 extern f32 math_acos_via_asin_complement(f32);
-extern void hal_VecNormalizeTo(Vec3 *, Vec3 *);
+extern f32 hal_VecNormalizeTo(void *, void *);
 extern void actor_destroy(u16);
 extern void basis_orthonormalize(SfxEmber *);
 extern void random_cone_dir(Vec3 *, Vec3 *, f32, s32, s32, s32);
 extern void vec3_scale_random_range(Vec3 *, f32, f32);
 extern s32 World_GetSurfaceType(f32, f32, void *);
 extern u16 Player_GetObjId(s32);
-extern void debris_chunk_spawn(f32, f32, f32, f32, s32);
-extern void hal_MtxInverse();
+extern u16 debris_chunk_spawn(f32, f32, f32, f32, s16);
+extern void hal_MtxInverse(void *, void *);
 extern f32 sqrtf(f32);
 extern f64 fabs(f64);
 extern void *heap_alloc(u32, u32);
-extern void node_pending_pair_clear(HalSpriteObject *);
+extern s32 node_pending_pair_clear(void *);
 extern void cast_walk_rec_init_triple(HalMatrix *, f32, f32, f32);
 extern void List_Free(u16);
 extern u16 Obj_MakeRef(u16, u16);
 extern u16 Ref_GetId(u16);
 extern void matrix_scatter_copy_orthonormalize(ObjFrame *, void *);
 extern void drive_trig_pair_step(Quat *, Vec3 *, f32);
-extern void hal_VecNormalize(Vec3 *);
+extern f32 hal_VecNormalize(void *);
 extern f32 math_scalar_util(f32);
-extern void DLight_Handler(void);
+extern s32 DLight_Handler(void *, u32, void *);
 extern f32 __cosf(f32);
 extern void ion_spark_spawn(void *, f32);
 extern void sndAddEmitter(void *, Vec3 *, Vec3 *, f32, f32, s32, s32, s32, s32);
 extern ModelInst *hob_inst_create_cloned_mesh(char *);
 extern void hob_inst_tint_vertex_colors(ModelInst *, u8 *);
 extern void hob_inst_destroy(ModelInst *);
-extern void Model_Draw(void *, ModelInst *, SfxFrame *, f32);
+extern s32 Model_Draw(void *, void *, void *, f32);
 extern void Model_SetDrawFlags(ModelInst *, void *, u32, s32);
 extern void pose_to_mtx34_vec_scale(void *, SfxFrame *, Vec3 *);
-extern void shockwave_spawn_oriented(Vec3 *, void *, s32, f32, f32, f32);
+extern void shockwave_spawn_oriented(void *, void *, void *, f32, f32, f32);
 f32 fx_dist_to_camera(Vec3 *arg0);
 void spark_arc_spawn_tmp(u16 arg0, void *arg1, f32 arg2);
 
@@ -939,7 +939,7 @@ static inline void spawn_ring(Vec3 *pos, f32 r0, f32 r1, f32 life, f32 a, u16 id
     }
 }
 
-s32 weapon_impact_fx_spawn(Vec3 *pos, Vec3 *vel, u16 objId) {
+s32 weapon_impact_fx_spawn(Vec3 *pos, Vec3 *vel, u16 objId, s32 arg3) {
     s32 type;
     Vec3 p;
 
