@@ -827,8 +827,8 @@ typedef struct {
 
 extern s32 g_GameCounters[];
 extern u8 g_ScriptFlags[];
-extern LevelActors *g_TrigGrid;
-extern Camera *g_ViewCamera;
+extern F5_PTR_CELL(LevelActors) g_TrigGrid;
+extern F5_PTR_CELL(Camera) g_ViewCamera;
 extern u16 g_ObjListSolid;
 extern AiPathEventMsg g_AiPathEventMsg;
 extern Anim24 g_AnimHandles[16];
@@ -1432,7 +1432,7 @@ after_advance:
     if (sp->param >= sp->eventParam) {
         PathActorLink *links = (PathActorLink *)((u8 *)sp->def + (sp->def->linksOfs + 0xD4));
         u16 linkIdx = sp->def->events[sp->eventIdx].link;
-        eventFired = ai_path_trigger_event(ai, g_TrigGrid->zones[links[linkIdx].actor]);
+        eventFired = ai_path_trigger_event(ai, F5_PTR_GET(g_TrigGrid, LevelActors)->zones[links[linkIdx].actor]);
         sp->eventIdx++;
         if (sp->eventIdx < sp->def->numEvents) {
             sp->eventParam = sp->def->events[sp->eventIdx].param;
@@ -2558,7 +2558,7 @@ do_dodge:
             u8 watched;
             turnK = 1.0f;
             tmp1 = s->range + 0.1f;
-            watched = (g_ViewCamera->slot >= 4 || (g_ViewCamera->flags & 0x10) != 0) ? 1 : 0;
+            watched = (F5_PTR_GET(g_ViewCamera, Camera)->slot >= 4 || (F5_PTR_GET(g_ViewCamera, Camera)->flags & 0x10) != 0) ? 1 : 0;
             if (watched) {
                 if (tmp1 < 3.0f) {
                     tmp1 = 3.0f;
@@ -2723,9 +2723,9 @@ crash:
         actor_send_msg(ai->myId, 9, &noteMsg);
     } else if (s->grid_3_1 == 0 && c->blockerId != 0xFFFF) {
         GameObj *hit = Obj_Get(c->blockerId);
-        ModelDef **inst = (ModelDef **)hit->inst;
+        void *inst = hit->inst;
         if (inst != NULL) {
-            tmp2 = 3.0f - (*inst)->radiusSq;
+            tmp2 = 3.0f - F5_PTR_LOAD(inst, ModelDef)->radiusSq;
             if (tmp2 > 0.0f) {
                 hitMsg.sourceId = 0xFFFF;
                 hitMsg.shooterId = 0xFFFF;

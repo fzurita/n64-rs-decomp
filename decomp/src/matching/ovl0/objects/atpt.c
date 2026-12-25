@@ -228,7 +228,7 @@ extern u8 g_ExpansionPakPresent[];
 extern s32 g_CurrentLevelId;
 extern f32 g_MissionTime;
 extern u8 g_HeightCache;
-extern CameraCtx *g_ViewCamera;
+extern F5_PTR_CELL(CameraCtx) g_ViewCamera;
 extern u16 g_ObjListIds[];
 extern s32 g_atpt_lod_dist_hires;
 extern s32 g_atpt_lod_dist_lores;
@@ -844,7 +844,7 @@ s32 Atpt_Handler(GameObj *obj, u16 msg, void *data) {
                     pt.x = atpt->body.pos.x - (atpt->body.fwd.x * atpt->scale * 0.3f);
                     pt.y = atpt->body.pos.y - (atpt->scale * 20.0f);
                     pt.z = atpt->body.pos.z - (atpt->body.fwd.z * atpt->scale * 0.3f);
-                    m = &g_ViewCamera->view;
+                    m = &F5_PTR_GET(g_ViewCamera, CameraCtx)->view;
                     from.x = m->m[9];
                     from.y = m->m[10];
                     from.z = m->m[11];

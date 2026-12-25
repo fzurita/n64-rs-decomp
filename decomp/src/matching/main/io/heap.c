@@ -45,10 +45,10 @@ extern s32 g_os_app_nmi_buf_start;
 extern s32 boot_type_flag_w;
 extern const char assert_fail_format_copy_buffer[];
 extern u8 osAppNMIBuffer[];
-extern HeapBlockHdr *heap_head_cell_p;
-extern HeapBlockHdr *g_heap_region_secondary_head;
-extern HeapBlockHdr *heap_region_tertiary_pp;
-extern ModeCfg *mode_starter_fptr_pp;
+extern F5_PTR_CELL(HeapBlockHdr) heap_head_cell_p;
+extern F5_PTR_CELL(HeapBlockHdr) g_heap_region_secondary_head;
+extern F5_PTR_CELL(HeapBlockHdr) heap_region_tertiary_pp;
+extern F5_PTR_CELL(ModeCfg) mode_starter_fptr_pp;
 
 extern u32 vi_free_slot_wait_value(void);
 extern u32 coldtbl_wh_frame_size_bytes(void);
@@ -58,14 +58,14 @@ extern void osCreateMesgQueue(void *, void *, s32);
 extern s32 sprintf(char *, const char *, ...);
 extern void mem_fill_byte_fast(void *, s32, u32);
 extern void * record_name_field_copy(void *, void *, s32);
-void heap_region_build_and_reserve_descs(HeapBlockHdr **head_pp, u32 count, HeapDesc *descs, u32 start, u32 end, u8 init_flag);
+void heap_region_build_and_reserve_descs(F5_PTR_CELL(HeapBlockHdr) *head_pp, u32 count, HeapDesc *descs, u32 start, u32 end, u8 init_flag);
 
 void heap_tertiary_region_lazy_build(void) {
     HeapDesc descs[1];
     u32 base;
-    if (heap_region_tertiary_pp == NULL && g_heap_tertiary_inhibit_flag == 0 && (mode_starter_fptr_pp->mode_flags & 0x80) == 0) {
+    if (F5_PTR_GET(heap_region_tertiary_pp, HeapBlockHdr) == NULL && g_heap_tertiary_inhibit_flag == 0 && (F5_PTR_GET(mode_starter_fptr_pp, ModeCfg)->mode_flags & 0x80) == 0) {
         base = vi_free_slot_wait_value();
-        if ((mode_starter_fptr_pp->mode_flags & 0x200) != 0) {
+        if ((F5_PTR_GET(mode_starter_fptr_pp, ModeCfg)->mode_flags & 0x200) != 0) {
             heap_region_build_and_reserve_descs(&heap_region_tertiary_pp, 0, 0, base, base + coldtbl_wh_frame_size_bytes(), 1);
         } else {
             descs[0].start = base + coldtbl_wh_frame_size_bytes();
@@ -91,22 +91,22 @@ void *heap_alloc(u32 size, u16 flags) {
         size = (size + 0xF) & ~0xF;
         if (flags & 4) {
             heap_tertiary_region_lazy_build();
-            if (heap_region_tertiary_pp == NULL) {
+            if (F5_PTR_GET(heap_region_tertiary_pp, HeapBlockHdr) == NULL) {
                 goto unlock;
             }
-            regions[0] = heap_region_tertiary_pp;
+            regions[0] = F5_PTR_GET(heap_region_tertiary_pp, HeapBlockHdr);
             n_regions = 1;
-        } else if (g_heap_region_secondary_head != NULL) {
+        } else if (F5_PTR_GET(g_heap_region_secondary_head, HeapBlockHdr) != NULL) {
             if (flags & 0x10) {
-                regions[0] = g_heap_region_secondary_head;
-                regions[1] = heap_head_cell_p;
+                regions[0] = F5_PTR_GET(g_heap_region_secondary_head, HeapBlockHdr);
+                regions[1] = F5_PTR_GET(heap_head_cell_p, HeapBlockHdr);
             } else {
-                regions[0] = heap_head_cell_p;
-                regions[1] = g_heap_region_secondary_head;
+                regions[0] = F5_PTR_GET(heap_head_cell_p, HeapBlockHdr);
+                regions[1] = F5_PTR_GET(g_heap_region_secondary_head, HeapBlockHdr);
             }
             n_regions = 2;
         } else {
-            regions[0] = heap_head_cell_p;
+            regions[0] = F5_PTR_GET(heap_head_cell_p, HeapBlockHdr);
             n_regions = 1;
         }
         best = NULL;
@@ -170,10 +170,10 @@ void heap_free(void *ptr) {
         HeapBlockHdr *target;
         osRecvMesg(&heap_mutex, NULL, 1);
         target = (HeapBlockHdr *)((u8 *)ptr - 0x10);
-        if (!heap_free_region(heap_head_cell_p, target)) {
-            if (g_heap_region_secondary_head == NULL || !heap_free_region(g_heap_region_secondary_head, target)) {
-                if (heap_region_tertiary_pp != NULL) {
-                    heap_free_region(heap_region_tertiary_pp, target);
+        if (!heap_free_region(F5_PTR_GET(heap_head_cell_p, HeapBlockHdr), target)) {
+            if (F5_PTR_GET(g_heap_region_secondary_head, HeapBlockHdr) == NULL || !heap_free_region(F5_PTR_GET(g_heap_region_secondary_head, HeapBlockHdr), target)) {
+                if (F5_PTR_GET(heap_region_tertiary_pp, HeapBlockHdr) != NULL) {
+                    heap_free_region(F5_PTR_GET(heap_region_tertiary_pp, HeapBlockHdr), target);
                 }
             }
         }
@@ -181,7 +181,7 @@ void heap_free(void *ptr) {
     }
 }
 
-static __inline__ void heap_inline_desc_init(HeapBlockHdr **head_pp, u32 count, HeapPinEntry *descs, HeapBlockHdr *start, HeapBlockHdr *end, u8 init_flag) {
+static __inline__ void heap_inline_desc_init(F5_PTR_CELL(HeapBlockHdr) *head_pp, u32 count, HeapPinEntry *descs, HeapBlockHdr *start, HeapBlockHdr *end, u8 init_flag) {
     HeapBlockHdr *tail;
     HeapBlockHdr *cur;
     u32 i;
@@ -189,10 +189,10 @@ static __inline__ void heap_inline_desc_init(HeapBlockHdr **head_pp, u32 count, 
     osCreateMesgQueue(&heap_mutex, &g_heap_mutex_msgq_buf, 1);
     osSendMesg(&heap_mutex, NULL, 0);
     if (init_flag != 0) {
-        *head_pp = start;
-        (*head_pp)->flags = 1;
-        (*head_pp)->tag = 0;
-        (*head_pp)->size = ((u32)((u8 *)end - (u8 *)start)) - 0x20;
+        F5_PTR_SET(*head_pp, HeapBlockHdr, start);
+        F5_PTR_GET(*head_pp, HeapBlockHdr)->flags = 1;
+        F5_PTR_GET(*head_pp, HeapBlockHdr)->tag = 0;
+        F5_PTR_GET(*head_pp, HeapBlockHdr)->size = ((u32)((u8 *)end - (u8 *)start)) - 0x20;
     } else {
         HeapBlockHdr *next = start;
         do {
@@ -209,7 +209,7 @@ static __inline__ void heap_inline_desc_init(HeapBlockHdr **head_pp, u32 count, 
     for (i = 0; i < count; i++) {
         HeapBlockHdr *target = (HeapBlockHdr *)((u8 *)descs[i].block_ptr - 0x10);
         u32 sz;
-        cur = *head_pp;
+        cur = F5_PTR_GET(*head_pp, HeapBlockHdr);
         sz = (descs[i].size + 0xF) & ~0xF;
         while (!(cur->flags & 8)) {
             HeapBlockHdr *next = (HeapBlockHdr *)&(((u8 *)cur + cur->size))[0x10];
@@ -247,8 +247,8 @@ void heap_region_init_reserve_desc_blocks(u32 count, HeapPinEntry *descs, HeapBl
     heap_desc_array_p.start = start;
     heap_desc_array_p.end = end;
     heap_inline_desc_init(&heap_head_cell_p, count, descs, start, end, 1);
-    g_heap_region_secondary_head = NULL;
-    heap_region_tertiary_pp = NULL;
+    F5_PTR_SET(g_heap_region_secondary_head, HeapBlockHdr, NULL);
+    F5_PTR_SET(heap_region_tertiary_pp, HeapBlockHdr, NULL);
 }
 
 static __inline__ void heap_free_pinned(HeapBlockHdr *cur, HeapBlockHdr *last) {
@@ -277,7 +277,7 @@ void heap_region_reinit_and_reserve_descs(u32 count, HeapPinEntry *descs, HeapBl
     HeapBlockHdr *last;
     u32 i;
     u8 e_slot[4];
-    HeapBlockHdr **head_pp;
+    F5_PTR_CELL(HeapBlockHdr) *head_pp;
     (void)e_slot;
 
     heap_desc_array_p.entries = descs;
@@ -285,10 +285,10 @@ void heap_region_reinit_and_reserve_descs(u32 count, HeapPinEntry *descs, HeapBl
     heap_desc_array_p.start = start;
     heap_desc_array_p.end = end;
     {
-        HeapBlockHdr *c1 = heap_head_cell_p;
+        HeapBlockHdr *c1 = F5_PTR_GET(heap_head_cell_p, HeapBlockHdr);
         while (!(c1->flags & 8)) {
             if ((c1->flags & 6) && !(c1->tag & 0x80)) {
-                heap_free_pinned(heap_head_cell_p, c1);
+                heap_free_pinned(F5_PTR_GET(heap_head_cell_p, HeapBlockHdr), c1);
             }
             c1 = (HeapBlockHdr *)&(((u8 *)c1 + c1->size))[0x10];
         }
@@ -308,7 +308,7 @@ void heap_region_reinit_and_reserve_descs(u32 count, HeapPinEntry *descs, HeapBl
 
     for (i = 0; i < count; i++) {
         u32 sz;
-        cur = *head_pp;
+        cur = F5_PTR_GET(*head_pp, HeapBlockHdr);
         last = (HeapBlockHdr *)((u8 *)descs[i].block_ptr - 0x10);
         sz = (descs[i].size + 0xF) & ~0xF;
         while (!(cur->flags & 8)) {
@@ -338,14 +338,14 @@ void heap_region_reinit_and_reserve_descs(u32 count, HeapPinEntry *descs, HeapBl
             cur = next;
         }
     }
-    g_heap_region_secondary_head = NULL;
-    heap_region_tertiary_pp = NULL;
+    F5_PTR_SET(g_heap_region_secondary_head, HeapBlockHdr, NULL);
+    F5_PTR_SET(heap_region_tertiary_pp, HeapBlockHdr, NULL);
 }
 
 u32 heap_free_cell_size_sum(void) {
     u32 total = 0;
     u32 i;
-    HeapBlockHdr *cur = heap_head_cell_p;
+    HeapBlockHdr *cur = F5_PTR_GET(heap_head_cell_p, HeapBlockHdr);
     for (i = 0; i < 2; i++) {
         if (cur == NULL) {
             break;
@@ -356,7 +356,7 @@ u32 heap_free_cell_size_sum(void) {
             }
             cur = (HeapBlockHdr *)((u8 *)cur + cur->size + 0x10);
         }
-        cur = g_heap_region_secondary_head;
+        cur = F5_PTR_GET(g_heap_region_secondary_head, HeapBlockHdr);
     }
     return total;
 }
@@ -364,7 +364,7 @@ u32 heap_free_cell_size_sum(void) {
 u32 heap_largest_free_cell_size(void) {
     u32 best = 0;
     u32 i;
-    HeapBlockHdr *cur = heap_head_cell_p;
+    HeapBlockHdr *cur = F5_PTR_GET(heap_head_cell_p, HeapBlockHdr);
     for (i = 0; i < 2; i++) {
         if (cur == NULL) {
             break;
@@ -377,7 +377,7 @@ u32 heap_largest_free_cell_size(void) {
             }
             cur = (HeapBlockHdr *)((u8 *)cur + cur->size + 0x10);
         }
-        cur = g_heap_region_secondary_head;
+        cur = F5_PTR_GET(g_heap_region_secondary_head, HeapBlockHdr);
     }
     return best;
 }
@@ -386,7 +386,7 @@ s32 heap_role_region_build_from_base_size(void *arg0, s32 arg1) {
     if ((arg0 != NULL) && (arg1 != 0)) {
         heap_region_build_and_reserve_descs(&g_heap_region_secondary_head, 0, 0, (u32)arg0, (u32)arg0 + arg1, 1);
     } else {
-        g_heap_region_secondary_head = NULL;
+        F5_PTR_SET(g_heap_region_secondary_head, HeapBlockHdr, NULL);
     }
     return 1;
 }
@@ -398,13 +398,13 @@ s32 write_app_nmi_buffer_addr_and_size(s32 *arg0, s32 *arg1) {
 }
 
 s32 get_dslot_dev_base_offset(void) {
-    if (mode_starter_fptr_pp->mode_flags & 0x2000) {
+    if (F5_PTR_GET(mode_starter_fptr_pp, ModeCfg)->mode_flags & 0x2000) {
         return 0x400000;
     }
     return boot_type_flag_w;
 }
 
-void heap_region_build_and_reserve_descs(HeapBlockHdr **head_pp, u32 count, HeapDesc *descs, u32 start, u32 end, u8 init_flag) {
+void heap_region_build_and_reserve_descs(F5_PTR_CELL(HeapBlockHdr) *head_pp, u32 count, HeapDesc *descs, u32 start, u32 end, u8 init_flag) {
     HeapBlockHdr *blk;
     HeapBlockHdr *cur;
     u32 i;
@@ -412,10 +412,10 @@ void heap_region_build_and_reserve_descs(HeapBlockHdr **head_pp, u32 count, Heap
     osCreateMesgQueue(&heap_mutex, &g_heap_mutex_msgq_buf, 1);
     osSendMesg(&heap_mutex, NULL, 0);
     if (init_flag != 0) {
-        *head_pp = (HeapBlockHdr *)start;
-        (*head_pp)->flags = 1;
-        (*head_pp)->tag = 0;
-        (*head_pp)->size = (end - start) - 0x20;
+        F5_PTR_SET(*head_pp, HeapBlockHdr, (HeapBlockHdr *)start);
+        F5_PTR_GET(*head_pp, HeapBlockHdr)->flags = 1;
+        F5_PTR_GET(*head_pp, HeapBlockHdr)->tag = 0;
+        F5_PTR_GET(*head_pp, HeapBlockHdr)->size = (end - start) - 0x20;
     } else {
         cur = (HeapBlockHdr *)start;
         do {
@@ -431,7 +431,7 @@ void heap_region_build_and_reserve_descs(HeapBlockHdr **head_pp, u32 count, Heap
 
     for (i = 0; i < count; i++) {
         u32 r_sz;
-        cur = *head_pp;
+        cur = F5_PTR_GET(*head_pp, HeapBlockHdr);
         blk = (HeapBlockHdr *)(descs[i].start - 0x10);
         r_sz = (descs[i].size + 0xF) & ~0xFU;
         while ((cur->flags & 8) == 0) {
@@ -464,7 +464,7 @@ void heap_region_build_and_reserve_descs(HeapBlockHdr **head_pp, u32 count, Heap
 }
 
 void heap_tertiary_region_ptr_zero(void) {
-    heap_region_tertiary_pp = NULL;
+    F5_PTR_SET(heap_region_tertiary_pp, HeapBlockHdr, NULL);
 }
 
 static __inline__ void get_nmi_buf(u32 *addr, u32 *size) {

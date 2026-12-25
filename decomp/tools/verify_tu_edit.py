@@ -167,7 +167,33 @@ def main():
         da.ADDR_HELPER_RE.fullmatch(t) or da.ADDR_LABEL_RE.fullmatch(t) or da.ADDR_TYPE_RE.fullmatch(t)))
     crows = da._case_rows(p, str(p), txt)
     n_raw_sw = sum(1 for r in crows if r.get("category") == "raw_int")
-    print(f"AUDIT: ptr={counts['untyped_ptr_index']} tbaa={counts['tbaa_field_cast']} pad={counts['pad_field_access']} goto={counts['goto_block_n']} unk_td={n_unk_td} _uN={n_u_td} addr_id={n_addr} unk_fld={n_unk_fld} raw_sw={n_raw_sw} mid_ext={counts['midfile_externs']}")
+    # LP64 checks: raw pointer extern globals, raw pointer struct fields, raw *(T**) casts
+    n_gptr = 0
+    n_sptr = 0
+    n_pp = 0
+    deref_pp_re = re.compile(r'\*\s*\(\s*[A-Za-z_][A-Za-z0-9_\s]*\*\s*\*\s*\)|\(\s*[A-Za-z_][A-Za-z0-9_\s]*\*\s*\*\s*\)')
+    var_ext_re = re.compile(r'^extern\s+(?!__inline__)(.+?)\b([A-Za-z_][A-Za-z0-9_]*)\s*(\[[^\]]*\])?\s*;\s*$')
+    in_st = 0
+    for line in txt.splitlines():
+        s = line.strip()
+        code = re.sub(r'//.*', '', re.sub(r'/\*.*?\*/', '', line))
+        if re.match(r'^(?:typedef\s+)?(?:struct|union)\b', s) and '{' in code:
+            in_st += code.count('{') - code.count('}')
+            continue
+        if in_st > 0:
+            if '*' in code and 'F5_PTR_CELL' not in code and 'F5_FPTR_CELL' not in code:
+                if re.search(r'[A-Za-z0-9_]\s*\*\s*[A-Za-z_]', code) or '(*' in code:
+                    n_sptr += 1
+            in_st = max(0, in_st + code.count('{') - code.count('}'))
+            continue
+        if s.startswith("extern ") and '(' not in s and s.endswith(';'):
+            m = var_ext_re.match(s)
+            if m and '*' in m.group(1) and 'F5_PTR_CELL' not in m.group(1) and 'F5_FPTR_CELL' not in m.group(1):
+                n_gptr += 1
+        elif not s.startswith(("extern ", "typedef ")) and not (not line.startswith((' ', '\t')) and '(' in s and '{' in s):
+            if deref_pp_re.search(line):
+                n_pp += 1
+    print(f"AUDIT: ptr={counts['untyped_ptr_index']} tbaa={counts['tbaa_field_cast']} pad={counts['pad_field_access']} goto={counts['goto_block_n']} unk_td={n_unk_td} _uN={n_u_td} addr_id={n_addr} unk_fld={n_unk_fld} raw_sw={n_raw_sw} mid_ext={counts['midfile_externs']} | LP64: gptr={n_gptr} sptr={n_sptr} pp={n_pp}")
 
     sys.exit(0 if ok else 1)
 

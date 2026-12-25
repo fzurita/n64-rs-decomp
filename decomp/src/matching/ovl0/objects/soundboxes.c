@@ -142,7 +142,7 @@ typedef struct {
 } SoundBoxObj;
 
 extern u16 g_ObjListIds[];
-extern LevelActors *g_TrigGrid;
+extern F5_PTR_CELL(LevelActors) g_TrigGrid;
 extern s32 g_GameCounters[];
 extern u8 g_ScriptFlags[];
 extern u16 g_ObjListSoundBoxes;
@@ -290,7 +290,7 @@ s32 SoundBox_Handler(SoundBoxObj *arg0, u16 arg1, void *arg2) {
         gen->state = 0;
         if (gen->def->linkCount != 0) {
             ActorLink *ref = (ActorLink *)((u32)gen->def->linkOffset + (u32)gen->def + 0xA4);
-            SoundBoxArea *box = g_TrigGrid->areas[ref->actor];
+            SoundBoxArea *box = F5_PTR_GET(g_TrigGrid, LevelActors)->areas[ref->actor];
             gen->innerLeft = box->posX;
             gen->innerBottom = box->posZ;
             gen->innerRight = gen->innerLeft + box->scaleX;

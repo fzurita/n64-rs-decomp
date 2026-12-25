@@ -134,7 +134,7 @@ extern s32 g_WaterBufMax;
 extern s32 g_TexAnimCount;
 extern WorldMap g_WaterMap;
 extern WorldMap world_hmap;
-extern u8 *hmap_buffer_t[2];
+extern F5_PTR_CELL(u8) hmap_buffer_t[2];
 extern CachedTile g_WaterTemplates[4];
 extern TileRec g_WaterRecs[2][4];
 extern s32 g_WaterSampleLevel;
@@ -195,8 +195,8 @@ void Water_Init(WorldMap *arg0, s32 arg1) {
             }
 
             if (i > 0) {
-                hmap_buffer_t[0] = heap_alloc(i * 0x19, 0);
-                hmap_buffer_t[1] = heap_alloc(i * 0x19, 0);
+                F5_PTR_SET(hmap_buffer_t[0], u8, heap_alloc(i * 0x19, 0));
+                F5_PTR_SET(hmap_buffer_t[1], u8, heap_alloc(i * 0x19, 0));
             }
 
             c_memcpy(&g_WaterMap, arg0, sizeof(WorldMap));
@@ -320,7 +320,7 @@ void Water_DrawTile(WaterTileDraw *arg0) {
         arg0->items[4] = g_WaterTemplates[idx].items[4];
         return;
     }
-    dst = hmap_buffer_t[g_WaterFrame] + g_WaterBufUsed * 25;
+    dst = F5_PTR_GET(hmap_buffer_t[g_WaterFrame], u8) + g_WaterBufUsed * 25;
     src = world_hmap.tiles[world_hmap.grid[arg0->tx + arg0->tz * world_hmap.width] & 0x1FFF].h;
     ov = g_WaterRecs[g_WaterFrame][(arg0->tz & 1) * 2 + (arg0->tx & 1)].h;
     for (i = 0; i < 25; i++) {

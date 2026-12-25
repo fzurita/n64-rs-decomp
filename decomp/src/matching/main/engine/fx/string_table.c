@@ -10,8 +10,8 @@ extern s32 g_data_drive;
 extern s32 g_GameThreadId;
 extern StringTableHdr g_string_table_hdr;
 extern u16 g_string_table_count;
-extern u8 *g_string_table_buf;
-extern u16 *g_string_table_aux_buf;
+extern F5_PTR_CELL(u8) g_string_table_buf;
+extern F5_PTR_CELL(u16) g_string_table_aux_buf;
 extern u32 g_string_table_lang_offset;
 extern u8 g_subtitleText[];
 
@@ -33,10 +33,10 @@ s32 string_table_load(void *arg0, s32 arg1) {
         u8 *p;
         u8 key;
         size = g_string_table_hdr.langOffset[g_GameInfo.lang + 1] - g_string_table_hdr.langOffset[g_GameInfo.lang];
-        g_string_table_buf = heap_alloc(size, 0);
-        drive_ring_post_read(g_GameThreadId, 0, slot, g_string_table_hdr.langOffset[g_GameInfo.lang], size, g_string_table_buf);
+        F5_PTR_SET(g_string_table_buf, u8, heap_alloc(size, 0));
+        drive_ring_post_read(g_GameThreadId, 0, slot, g_string_table_hdr.langOffset[g_GameInfo.lang], size, F5_PTR_GET(g_string_table_buf, u8));
         gsys_UnloadResource(g_GameThreadId, slot);
-        p = g_string_table_buf + g_string_table_count * 2;
+        p = F5_PTR_GET(g_string_table_buf, u8) + g_string_table_count * 2;
         key = 0xF5;
         size -= g_string_table_count * 2;
         for (; size != 0; size--, p++) {
@@ -46,8 +46,8 @@ s32 string_table_load(void *arg0, s32 arg1) {
     } else {
         size = g_string_table_hdr.numStrings * 2;
         g_string_table_res_handle = slot;
-        g_string_table_aux_buf = heap_alloc(size, 0);
-        drive_ring_post_read(g_GameThreadId, 0, slot, g_string_table_hdr.langOffset[g_GameInfo.lang], size, g_string_table_aux_buf);
+        F5_PTR_SET(g_string_table_aux_buf, u16, heap_alloc(size, 0));
+        drive_ring_post_read(g_GameThreadId, 0, slot, g_string_table_hdr.langOffset[g_GameInfo.lang], size, F5_PTR_GET(g_string_table_aux_buf, u16));
         g_string_table_lang_offset = g_string_table_hdr.langOffset[g_GameInfo.lang];
     }
     return 1;
@@ -59,25 +59,25 @@ s32 TextRes_LoadGame(void *arg0) {
 
 char *string_table_get(s32 arg0) {
     if ((arg0 >= 0) && (arg0 < (s32) g_string_table_count)) {
-        u16 *offs = (u16 *)g_string_table_buf;
-        return (char *)(g_string_table_buf + offs[arg0]);
+        u16 *offs = (u16 *)F5_PTR_GET(g_string_table_buf, u8);
+        return (char *)(F5_PTR_GET(g_string_table_buf, u8) + offs[arg0]);
     }
     return NULL;
 }
 
 void string_table_free(void) {
-    if (g_string_table_buf != NULL) {
-        heap_free(g_string_table_buf);
+    if (F5_PTR_GET(g_string_table_buf, u8) != NULL) {
+        heap_free(F5_PTR_GET(g_string_table_buf, u8));
     }
-    if (g_string_table_aux_buf != NULL) {
-        heap_free(g_string_table_aux_buf);
+    if (F5_PTR_GET(g_string_table_aux_buf, u16) != NULL) {
+        heap_free(F5_PTR_GET(g_string_table_aux_buf, u16));
     }
     if (g_string_table_res_handle != -1) {
         gsys_UnloadResource(g_GameThreadId, g_string_table_res_handle);
         g_string_table_res_handle = -1;
     }
-    g_string_table_buf = NULL;
-    g_string_table_aux_buf = NULL;
+    F5_PTR_SET(g_string_table_buf, u8, NULL);
+    F5_PTR_SET(g_string_table_aux_buf, u16, NULL);
 }
 
 s32 TextRes_LoadSay(void *arg0) {
@@ -85,8 +85,8 @@ s32 TextRes_LoadSay(void *arg0) {
 }
 
 void TextRes_DecodeSay(s32 arg0) {
-    u16 off = g_string_table_aux_buf[arg0];
-    s32 len = g_string_table_aux_buf[arg0 + 1] - off;
+    u16 off = F5_PTR_GET(g_string_table_aux_buf, u16)[arg0];
+    s32 len = F5_PTR_GET(g_string_table_aux_buf, u16)[arg0 + 1] - off;
     u8 *p;
     u8 key;
     drive_ring_post_read(g_GameThreadId, 0, g_string_table_res_handle, g_string_table_lang_offset + off, len, g_subtitleText);

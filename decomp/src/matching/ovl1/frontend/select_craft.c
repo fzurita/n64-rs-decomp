@@ -286,16 +286,16 @@ extern u8 g_HangarState;
 extern u8 g_HangarEntryToCraft[];
 extern u8 g_HangarCraftMap[];
 extern u8 g_HangarShadowShape[];
-extern void *g_HangarLevelScene;
+extern F5_PTR_CELL(void) g_HangarLevelScene;
 extern u8 g_HangarTitleColour[];
 extern u8 g_HangarShadowColour[];
-extern const char *g_HangarPlanetNames[];
+extern F5_PTR_CELL(const char) g_HangarPlanetNames[];
 extern u8 g_HangarExitSide[];
 extern f32 g_HangarPlanetScale[];
 extern u8 g_HangarRestEntry;
 extern f32 g_HangarClock;
 extern HalLight g_HangarLights[];
-extern void *g_HangarLabelFade;
+extern F5_PTR_CELL(void) g_HangarLabelFade;
 extern u8 g_HangarFalconOpen;
 extern u8 g_HangarOptionA;
 extern u8 g_HangarOptionB;
@@ -381,11 +381,11 @@ extern u32 g_HangarHumVoice;
 extern u8 g_HangarLabelColour[];
 extern f32 g_HangarLightSize[8][3];
 extern f32 g_HangarLightY[];
-extern HangarCraftEntry *g_HangarObjs;
+extern F5_PTR_CELL(HangarCraftEntry) g_HangarObjs;
 extern char g_HangarParseBuf[];
-extern void *g_HangarPool;
+extern F5_PTR_CELL(void) g_HangarPool;
 extern u32 g_HangarSong;
-extern void *g_HangarSpeech;
+extern F5_PTR_CELL(void) g_HangarSpeech;
 extern HalView g_HangarView;
 extern u16 g_shadow_tex_ids[];
 extern HangarRoute g_HangarRoutes[];
@@ -515,26 +515,26 @@ void Hangar_UpdateVisible(u16 arg0)
 {
   u16 idx = (u16) arg0;
   HangarEntry *e;
-  u16 flags = (&((HangarEntry *)g_HangarObjs)[idx])->f40;
-  if ((flags & 8) || Frustum_TestBox(&g_HangarView, (&((HangarEntry *)g_HangarObjs)[idx])->f04 + 0xA, (void *)((*(&((HangarEntry *)g_HangarObjs)[idx])->f04) + 0x5C), (void *)((*(&((HangarEntry *)g_HangarObjs)[idx])->f04) + 0x68), (flags >> 4) & 1, (&((HangarEntry *)g_HangarObjs)[idx])->f00))
+  u16 flags = (&((HangarEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[idx])->f40;
+  if ((flags & 8) || Frustum_TestBox(&g_HangarView, (&((HangarEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[idx])->f04 + 0xA, (void *)((*(&((HangarEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[idx])->f04) + 0x5C), (void *)((*(&((HangarEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[idx])->f04) + 0x68), (flags >> 4) & 1, (&((HangarEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[idx])->f00))
   {
-    if ((*((s32 *) (((s8 *) ((HangarEntry *)g_HangarObjs)[idx].f04) + 0xC)) = g_HangarView.root) != 0)
+    if ((*((s32 *) (((s8 *) ((HangarEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[idx].f04) + 0xC)) = g_HangarView.root) != 0)
     {
-      void *temp_v0 = ((HangarEntry *)g_HangarObjs)[idx].f04;
-      *((s32 **) (((s8 *) (*((s32 *) (((s8 *) temp_v0) + 0xC)))) + 4)) = (s32 *) (((u8 *) temp_v0) + 0xC);
+      void *temp_v0 = ((HangarEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[idx].f04;
+      F5_PTR_STORE(F5_PTR(s8, *((s32 *) (((s8 *) temp_v0) + 0xC))) + 4, s32, (s32 *) (((u8 *) temp_v0) + 0xC));
     }
-    *((s32 *) (((s8 *) ((HangarEntry *)g_HangarObjs)[idx].f04) + 0x10)) = 0;
-    g_HangarView.root = (u32) (((u8 *) ((HangarEntry *)g_HangarObjs)[idx].f04) + 0xC);
-    ((HangarEntry *)g_HangarObjs)[idx].f271 = 1;
+    *((s32 *) (((s8 *) ((HangarEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[idx].f04) + 0x10)) = 0;
+    g_HangarView.root = (u32) (((u8 *) ((HangarEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[idx].f04) + 0xC);
+    ((HangarEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[idx].f271 = 1;
     return;
   }
-  ((HangarEntry *)g_HangarObjs)[idx].f271 = 0;
+  ((HangarEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[idx].f271 = 0;
 }
 
 static __inline__ void Hangar_AddEntry(u16 *dst, const char *name, u16 flags) {
     *dst = g_HangarObjCount;
-    g_HangarObjs[g_HangarObjCount].name = name;
-    g_HangarObjs[g_HangarObjCount].flags = flags;
+    F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[g_HangarObjCount].name = name;
+    F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[g_HangarObjCount].flags = flags;
     g_HangarObjCount++;
 }
 
@@ -565,7 +565,7 @@ void Hangar_Init(u8 player, s8 level, u32 craftMask, u8 index) {
         g_HangarSpoken[i] = 0;
     }
     Speech_Init(0, g_GameProgressFlags.volume[2]);
-    g_HangarSpeech = NULL;
+    F5_PTR_SET(g_HangarSpeech, void, NULL);
     g_HangarMenuPlayer = player;
     g_HangarCraftMask = craftMask;
     g_HangarPlayerEntry = 0;
@@ -607,7 +607,7 @@ void Hangar_Init(u8 player, s8 level, u32 craftMask, u8 index) {
     Model_InitSystem(0);
     hal_SetDefaultRenderMode(1);
     hal_IsRenderReady(1);
-    g_HangarPool = LayerPool_Create(8);
+    F5_PTR_SET(g_HangarPool, void, LayerPool_Create(8));
     for (i = 0; i < 1; i++) {
         g_HangarLights[i].prev = (i > 0) ? &g_HangarLights[i - 1] : NULL;
         g_HangarLights[i].next = (i < 0) ? &g_HangarLights[i + 1] : NULL;
@@ -629,9 +629,9 @@ void Hangar_Init(u8 player, s8 level, u32 craftMask, u8 index) {
     g_HangarLights[0].color[1] = 3.5f;
     g_HangarLights[0].color[2] = 3.1f;
 
-    g_HangarLevelScene = level_objects_load("frontend/hangar");
+    F5_PTR_SET(g_HangarLevelScene, void, level_objects_load("frontend/hangar"));
     g_HangarObjCount = 0;
-    g_HangarObjs = heap_alloc(56 * sizeof(HangarCraftEntry), 0);
+    F5_PTR_SET(g_HangarObjs, HangarCraftEntry, heap_alloc(56 * sizeof(HangarCraftEntry), 0));
     g_HangarEntryTotal = 48;
 
     Hangar_AddEntry(&g_HangarRoomEntry, "+hangar", 0x000E);
@@ -681,7 +681,7 @@ void Hangar_Init(u8 player, s8 level, u32 craftMask, u8 index) {
     Hangar_AddEntry(&g_HangarTransport1Entry, "-transport*1", 0x0820);
     Hangar_AddEntry(&g_HangarTransport2Entry, "-transport*2", 0x0820);
     Hangar_AddEntry(&g_HangarStarsEntry, "-stars", 0x0026);
-    Hangar_AddEntry(&g_HangarPlanetEntry, g_HangarPlanetNames[index], 0x0822);
+    Hangar_AddEntry(&g_HangarPlanetEntry, F5_PTR_GET(g_HangarPlanetNames[index], const char), 0x0822);
 
     TexAnim_Init(0x10);
     Glow_LoadTexture("frontend/ref_TM");
@@ -698,8 +698,8 @@ void Hangar_Init(u8 player, s8 level, u32 craftMask, u8 index) {
         hob_model_load("pl_crafts/koelsch", NULL, 0, 0);
     }
     hob_model_load("pl_crafts/awing", NULL, 0, 0);
-    if (strlen(g_HangarPlanetNames[index]) != 0) {
-        sprintf(buf, "frontend/%s/%s", g_HangarPlanetNames[index] + 1, g_HangarPlanetNames[index] + 1);
+    if (strlen(F5_PTR_GET(g_HangarPlanetNames[index], const char)) != 0) {
+        sprintf(buf, "frontend/%s/%s", F5_PTR_GET(g_HangarPlanetNames[index], const char) + 1, F5_PTR_GET(g_HangarPlanetNames[index], const char) + 1);
         hob_model_load(buf, NULL, 0, 0);
     } else {
         g_HangarEntryTotal--;
@@ -710,73 +710,73 @@ void Hangar_Init(u8 player, s8 level, u32 craftMask, u8 index) {
 
     lastOne = 0;
     for (i = 0; i < g_HangarEntryTotal; i++) {
-        HangarCraftEntry *e = (HangarCraftEntry *)((u32)(i * sizeof(HangarCraftEntry)) + (u32)g_HangarObjs);
+        HangarCraftEntry *e = F5_PTR(HangarCraftEntry, (u32)(i * sizeof(HangarCraftEntry)) + F5_PTR_ADDR(F5_PTR_GET(g_HangarObjs, HangarCraftEntry)));
         u8 last = e->name[strlen(e->name) - 1];
         const char *model;
         if (last >= '2' && last <= '9') {
-            g_HangarObjs[i].isCopy = 1;
-            g_HangarObjs[i].firstCopy = lastOne;
+            F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].isCopy = 1;
+            F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].firstCopy = lastOne;
         } else if (last == '1') {
             lastOne = i;
         }
         if (i != g_HangarKoelschEntry || g_HangarOptionB != 0) {
-            model = Hangar_ParseLabel(g_HangarObjs[i].name);
+            model = Hangar_ParseLabel(F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].name);
         } else {
             model = "xwing";
         }
-        g_HangarObjs[i].inst = hob_inst_create(model);
-        g_HangarObjs[i].inst->lodDist = &g_HangarLodDist;
-        g = g_HangarObjs[i].actor = Actor_FindIn(g_HangarLevelScene, (i == g_HangarPlanetEntry) ? "planet" : g_HangarObjs[i].name + 1);
-        g_HangarObjs[i].pos = g->pos;
-        g_HangarObjs[i].rot = g->euler;
-        g_HangarObjs[i].scale = g->scale;
-        g_HangarObjs[i].vel.x = 0.0f;
-        g_HangarObjs[i].vel.y = 0.0f;
-        g_HangarObjs[i].vel.z = 0.0f;
+        F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].inst = hob_inst_create(model);
+        F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].inst->lodDist = &g_HangarLodDist;
+        g = F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].actor = Actor_FindIn(F5_PTR_GET(g_HangarLevelScene, void), (i == g_HangarPlanetEntry) ? "planet" : F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].name + 1);
+        F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].pos = g->pos;
+        F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].rot = g->euler;
+        F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].scale = g->scale;
+        F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].vel.x = 0.0f;
+        F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].vel.y = 0.0f;
+        F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].vel.z = 0.0f;
         if (i == g_HangarPlanetEntry) {
-            g_HangarObjs[i].pos.x = g_HangarExitSide[index] == 0 ? -18.0f : 18.0f;
-            g_HangarObjs[i].pos.y = 22.0f;
-            g_HangarObjs[i].pos.z = 55.0f;
-            g_HangarObjs[i].scale = g_HangarPlanetScale[index];
+            F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].pos.x = g_HangarExitSide[index] == 0 ? -18.0f : 18.0f;
+            F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].pos.y = 22.0f;
+            F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].pos.z = 55.0f;
+            F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].scale = g_HangarPlanetScale[index];
         }
-        g_HangarObjs[i].slideBack = 0;
-        sprintf(buf, "%s_route", g_HangarObjs[i].name + 1);
-        spl = level_spline_find_by_name(g_HangarLevelScene, &g_HangarObjs[i].route, buf);
+        F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].slideBack = 0;
+        sprintf(buf, "%s_route", F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].name + 1);
+        spl = level_spline_find_by_name(F5_PTR_GET(g_HangarLevelScene, void), &F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].route, buf);
         if (spl != NULL) {
             if ((g_GameProgressFlags.flags & 2) && i == 5) {
                 spl->pos.y += 0.9f;
             }
             g->pos = spl->pos;
-            Camera_SplineLookAt(&g_HangarObjs[i].route, &g->pos, &g_HangarObjs[i].pos, &g_HangarObjs[i].rot, 0.0f);
+            Camera_SplineLookAt(&F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].route, &g->pos, &F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].pos, &F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].rot, 0.0f);
         }
-        g_HangarObjs[i].routeTime = spl != NULL ? spl->pathTime : 0.0f;
-        g_HangarObjs[i].routeLean = spl != NULL ? spl->pathLean : 1.0f;
-        g_HangarObjs[i].routePos = 0.0f;
-        if (g_HangarObjs[i].flags & 4) {
-            Model_SetDrawFlags(g_HangarObjs[i].inst, NULL, 0x40000, 0);
+        F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].routeTime = spl != NULL ? spl->pathTime : 0.0f;
+        F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].routeLean = spl != NULL ? spl->pathLean : 1.0f;
+        F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].routePos = 0.0f;
+        if (F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].flags & 4) {
+            Model_SetDrawFlags(F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].inst, NULL, 0x40000, 0);
         }
-        if (g_HangarObjs[i].flags & 2) {
-            hal_MtxSetScale(&g_HangarObjs[i].inst->local, g_HangarObjs[i].scale, g_HangarObjs[i].scale, g_HangarObjs[i].scale);
-            sincos_rotate_buffer_scaled(&g_HangarObjs[i].inst->local, g_HangarObjs[i].rot.x);
-            rot_matrix_angle_neg_call(&g_HangarObjs[i].inst->local, g_HangarObjs[i].rot.y);
-            rot_matrix_angle_fill(&g_HangarObjs[i].inst->local, g_HangarObjs[i].rot.z);
-            vec3_add_inplace(&g_HangarObjs[i].inst->local, g_HangarObjs[i].pos.x, g_HangarObjs[i].pos.y, g_HangarObjs[i].pos.z);
+        if (F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].flags & 2) {
+            hal_MtxSetScale(&F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].inst->local, F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].scale, F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].scale, F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].scale);
+            sincos_rotate_buffer_scaled(&F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].inst->local, F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].rot.x);
+            rot_matrix_angle_neg_call(&F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].inst->local, F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].rot.y);
+            rot_matrix_angle_fill(&F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].inst->local, F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].rot.z);
+            vec3_add_inplace(&F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].inst->local, F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].pos.x, F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].pos.y, F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].pos.z);
         }
-        if (g_HangarObjs[i].flags & 0xC0) {
-            Hangar_InitList(g_HangarObjs[i].shadow, g_shadow_tex_ids[(g_HangarObjs[i].flags & 0x80) ? 10 : 11], g_HangarShadowColour);
+        if (F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].flags & 0xC0) {
+            Hangar_InitList(F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].shadow, g_shadow_tex_ids[(F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].flags & 0x80) ? 10 : 11], g_HangarShadowColour);
         }
     }
 
-    Model_SetDrawFlags(g_HangarObjs[g_HangarTransport1Entry].inst, NULL, 0x60000, 0);
-    Model_SetDrawFlags(g_HangarObjs[g_HangarTransport2Entry].inst, NULL, 0x60000, 0);
+    Model_SetDrawFlags(F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[g_HangarTransport1Entry].inst, NULL, 0x60000, 0);
+    Model_SetDrawFlags(F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[g_HangarTransport2Entry].inst, NULL, 0x60000, 0);
     if (g_HangarEntryTotal == 48) {
-        Model_SetDrawFlags(g_HangarObjs[g_HangarPlanetEntry].inst, NULL, 0x60000, 0);
+        Model_SetDrawFlags(F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[g_HangarPlanetEntry].inst, NULL, 0x60000, 0);
     }
 
     for (i = 0; i < 6; i++) {
         StaticActor *s;
         sprintf(buf, "camroute_%ld", i);
-        s = level_spline_find_by_name(g_HangarLevelScene, &g_HangarRoutes[i].spline, buf);
+        s = level_spline_find_by_name(F5_PTR_GET(g_HangarLevelScene, void), &g_HangarRoutes[i].spline, buf);
         g_HangarRoutes[i].origin = &s->pos;
         Spline_EvalOffset(&g_HangarRoutes[i].spline, g_HangarRoutes[i].origin, &g_HangarRoutes[i].start);
         g_HangarRoutes[i].time = s->pathTime;
@@ -787,12 +787,12 @@ void Hangar_Init(u8 player, s8 level, u32 craftMask, u8 index) {
         StaticActor *loc;
         if (i < 8) {
             sprintf(buf, "camstart_%ld", i);
-            loc = Actor_FindIn(g_HangarLevelScene, buf);
+            loc = Actor_FindIn(F5_PTR_GET(g_HangarLevelScene, void), buf);
             g_HangarCamStart[i] = loc->pos;
         }
         if (i < 9) {
             sprintf(buf, "camwatch_%ld", i);
-            loc = Actor_FindIn(g_HangarLevelScene, buf);
+            loc = Actor_FindIn(F5_PTR_GET(g_HangarLevelScene, void), buf);
             g_HangarCamWatch[i] = loc->pos;
         }
     }
@@ -808,42 +808,42 @@ void Hangar_Init(u8 player, s8 level, u32 craftMask, u8 index) {
     for (i = 1; i <= 8; i++) {
         switch (g_HangarEntryToCraft[i]) {
         case CRAFT_AWING:
-            sndAddEmitter(g_HangarObjs[i].sound, &g_HangarObjs[i].pos, &g_HangarObjs[i].vel, 10.0f, 0.7f, 0xF, 0xE, 0x5A, 0);
-            g_HangarObjs[i].volume = 0x5A;
+            sndAddEmitter(F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].sound, &F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].pos, &F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].vel, 10.0f, 0.7f, 0xF, 0xE, 0x5A, 0);
+            F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].volume = 0x5A;
             break;
         case CRAFT_SPEEDER:
-            sndAddEmitter(g_HangarObjs[i].sound, &g_HangarObjs[i].pos, &g_HangarObjs[i].vel, 10.0f, 0.7f, 0xF, 0x12, 0x5A, 0);
-            g_HangarObjs[i].volume = 0x5A;
+            sndAddEmitter(F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].sound, &F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].pos, &F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].vel, 10.0f, 0.7f, 0xF, 0x12, 0x5A, 0);
+            F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].volume = 0x5A;
             break;
         case CRAFT_VWING:
-            sndAddEmitter(g_HangarObjs[i].sound, &g_HangarObjs[i].pos, &g_HangarObjs[i].vel, 10.0f, 0.7f, 0xF, 0x11, 0x5A, 0);
-            g_HangarObjs[i].volume = 0x5A;
+            sndAddEmitter(F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].sound, &F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].pos, &F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].vel, 10.0f, 0.7f, 0xF, 0x11, 0x5A, 0);
+            F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].volume = 0x5A;
             break;
         case CRAFT_XWING:
-            sndAddEmitter(g_HangarObjs[i].sound, &g_HangarObjs[i].pos, &g_HangarObjs[i].vel, 10.0f, 0.7f, 0xF, 0xD, 0x5A, 0);
-            g_HangarObjs[i].volume = 0x5A;
+            sndAddEmitter(F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].sound, &F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].pos, &F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].vel, 10.0f, 0.7f, 0xF, 0xD, 0x5A, 0);
+            F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].volume = 0x5A;
             break;
         case CRAFT_YWING:
-            sndAddEmitter(g_HangarObjs[i].sound, &g_HangarObjs[i].pos, &g_HangarObjs[i].vel, 10.0f, 0.7f, 0xF, 0x10, 0x5A, 0);
-            g_HangarObjs[i].volume = 0x5A;
+            sndAddEmitter(F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].sound, &F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].pos, &F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].vel, 10.0f, 0.7f, 0xF, 0x10, 0x5A, 0);
+            F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].volume = 0x5A;
             break;
         case CRAFT_FALCON:
-            sndAddEmitter(g_HangarObjs[i].sound, &g_HangarObjs[i].pos, &g_HangarObjs[i].vel, 10.0f, 0.7f, 0xF, 0x2D, 0x5A, 0);
-            g_HangarObjs[i].volume = 0x5A;
+            sndAddEmitter(F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].sound, &F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].pos, &F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].vel, 10.0f, 0.7f, 0xF, 0x2D, 0x5A, 0);
+            F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].volume = 0x5A;
             break;
         case CRAFT_NABOO:
-            sndAddEmitter(g_HangarObjs[i].sound, &g_HangarObjs[i].pos, &g_HangarObjs[i].vel, 10.0f, 0.7f, 0xF, 0x6E, 0x5A, 0);
-            g_HangarObjs[i].volume = 0x5A;
+            sndAddEmitter(F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].sound, &F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].pos, &F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].vel, 10.0f, 0.7f, 0xF, 0x6E, 0x5A, 0);
+            F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].volume = 0x5A;
             break;
         case CRAFT_TIE:
-            sndAddEmitter(g_HangarObjs[i].sound, &g_HangarObjs[i].pos, &g_HangarObjs[i].vel, 10.0f, 0.7f, 0xF, 6, 0x5A, 0);
-            g_HangarObjs[i].volume = 0x5A;
+            sndAddEmitter(F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].sound, &F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].pos, &F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].vel, 10.0f, 0.7f, 0xF, 6, 0x5A, 0);
+            F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].volume = 0x5A;
             break;
         default:
-            g_HangarObjs[i].soundFlags = 0;
+            F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].soundFlags = 0;
             break;
         }
-        g_HangarObjs[i].pitch = 0x100;
+        F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].pitch = 0x100;
     }
 
     g_HangarListenerOn = 0;
@@ -851,16 +851,16 @@ void Hangar_Init(u8 player, s8 level, u32 craftMask, u8 index) {
     Hangar_Draw(index);
 
     for (i = 1; i <= 8; i++) {
-        if (g_HangarObjs[i].flags & 0x200) {
-            g_HangarObjs[i].glow = Glow_Create(g_HangarObjs[i].inst);
+        if (F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].flags & 0x200) {
+            F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].glow = Glow_Create(F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].inst);
         }
-        Hangar_InitList((ShadowObj *)g_HangarObjs[i].shadow, g_shadow_tex_ids[g_HangarShadowShape[i]], g_HangarShadowColour);
+        Hangar_InitList((ShadowObj *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].shadow, g_shadow_tex_ids[g_HangarShadowShape[i]], g_HangarShadowColour);
         g_HangarLightY[i - 1] = 0.0f;
     }
 
     terrain_tex_cache_init(0);
-    Font_Load(g_HangarPool, 0, 3, 0x80);
-    Font_Load(g_HangarPool, 2, 3, 0x80);
+    Font_Load(F5_PTR_GET(g_HangarPool, void), 0, 3, 0x80);
+    Font_Load(F5_PTR_GET(g_HangarPool, void), 2, 3, 0x80);
     Font_AddLayersToPool(0, 0xA);
     Font_AddLayersToPool(2, 0xA);
     Font_SetLayoutMode(2, 0x200, 0);
@@ -868,7 +868,7 @@ void Hangar_Init(u8 player, s8 level, u32 craftMask, u8 index) {
     Font_SetLayerColour(0, 1, g_HangarLabelColour);
     Font_SetLayerColour(0, 2, g_HangarLabelColour);
     Font_SetText(0, string_table_get(0x38), 0, -0x100, -0xA3);
-    g_HangarLabelFade = FontFade_Create(0, string_table_get(g_HangarEntryToCraft[g_HangarPlayerEntry] + 0x18), 0x10, 1, -0x100, 0x75);
+    F5_PTR_SET(g_HangarLabelFade, void, FontFade_Create(0, string_table_get(g_HangarEntryToCraft[g_HangarPlayerEntry] + 0x18), 0x10, 1, -0x100, 0x75));
     Font_SetLayerColour(2, 0, g_HangarLabelColour);
     Font_SetText(2, string_table_get(0x34), 0, -0x100, -0x82);
     Hangar_CreateLabel(index, g_HangarEntryToCraft[g_HangarPlayerEntry]);
@@ -883,11 +883,11 @@ s32 Hangar_Run(u8 arg0) {
     g_HangarClock += g_HangarDt * 30.0f;
     dc0_retry_wait();
     ring_cursor_zeroer();
-    FontFade_Update(g_HangarLabelFade, g_HangarFadeScale, g_HangarDt);
+    FontFade_Update(F5_PTR_GET(g_HangarLabelFade, void), g_HangarFadeScale, g_HangarDt);
     Font_SetLayerAlpha(0, 0, (u8)(g_HangarFadeScale * 255.0f));
     Font_SetLayerAlpha(2, 0, (u8)((g_HangarLabelAlpha * g_HangarFadeScale) * 255.0f));
-    if (g_HangarSpeech != NULL && SpeechQueue_Update(g_HangarSpeech, g_HangarDt) == 1) {
-        g_HangarSpeech = NULL;
+    if (F5_PTR_GET(g_HangarSpeech, void) != NULL && SpeechQueue_Update(F5_PTR_GET(g_HangarSpeech, void), g_HangarDt) == 1) {
+        F5_PTR_SET(g_HangarSpeech, void, NULL);
         if (g_HangarCraftMap[g_HangarSelected] != g_HangarSpeechCraft) {
             g_HangarSpeechTimer = (g_HangarSpeechCut != 0) ? 5.0f : 3.0f;
             g_HangarSpeechCut = 0;
@@ -906,7 +906,7 @@ s32 Hangar_Run(u8 arg0) {
         Hangar_UpdateVisible(g_HangarPlanetEntry);
     }
     for (i = 0; i < (s32)g_HangarEntryTotal; i++) {
-        if ((((HangarObj *)g_HangarObjs)[i].flags & 0x08040000) == 0x40000) {
+        if ((((HangarObj *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].flags & 0x08040000) == 0x40000) {
             Hangar_UpdateVisible((u16)i);
         }
     }
@@ -914,10 +914,10 @@ s32 Hangar_Run(u8 arg0) {
     frame_counter_reset();
 
     ((View *)&g_HangarView)->root = NULL;
-    ((View *)&g_HangarView)->bitmaps = LayerPool_BuildDrawList(g_HangarPool);
+    ((View *)&g_HangarView)->bitmaps = LayerPool_BuildDrawList(F5_PTR_GET(g_HangarPool, void));
     Hangar_DrawObjects();
     for (i = 0; i < (s32)g_HangarEntryTotal; i++) {
-        if ((((HangarObj *)g_HangarObjs)[i].flags & 0x08060000) == 0x20000) {
+        if ((((HangarObj *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].flags & 0x08060000) == 0x20000) {
             Hangar_UpdateVisible((u16)i);
         }
     }
@@ -929,12 +929,12 @@ s32 Hangar_Run(u8 arg0) {
         sndVolume(0, 0x190, 0xFD);
         sndVolume(0, 0x190, 0xFE);
         g_HangarResult = 0xFFFFFE;
-        if (g_HangarSpeech != NULL) {
-            Scroller_RequestStop(g_HangarSpeech);
+        if (F5_PTR_GET(g_HangarSpeech, void) != NULL) {
+            Scroller_RequestStop(F5_PTR_GET(g_HangarSpeech, void));
         }
-        Fade_Begin(g_HangarPool, &g_HangarView, 24.0f);
+        Fade_Begin(F5_PTR_GET(g_HangarPool, void), &g_HangarView, 24.0f);
     }
-    if (Fade_Update(g_HangarPool, (View *)&g_HangarView, g_HangarDt)) {
+    if (Fade_Update(F5_PTR_GET(g_HangarPool, void), (View *)&g_HangarView, g_HangarDt)) {
         return g_HangarResult;
     }
     return 0xFFFFFF;
@@ -949,13 +949,13 @@ void Hangar_UpdateLights(void) {
 
     for (i = 0; i < 8; i++) {
         u8 idx = g_HangarLightEntry[i];
-        ListNode *n = &((HangarShadowEntry *)g_HangarObjs)[idx].node;
+        ListNode *n = &((HangarShadowEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[idx].node;
         void *mtx;
         f32 rad;
 
-        pos = ((HangarShadowEntry *)g_HangarObjs)[idx].pos;
+        pos = ((HangarShadowEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[idx].pos;
         if (g_HangarLightY[i] != pos.y) {
-            Hangar_SetEntryFlag((ShadowPolyList *)((HangarShadowEntry *)g_HangarObjs)[idx].shadow, (u8)((((pos.y - 26.0f) / 3.3500004f) * 128.0f) + 130.0f));
+            Hangar_SetEntryFlag((ShadowPolyList *)((HangarShadowEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[idx].shadow, (u8)((((pos.y - 26.0f) / 3.3500004f) * 128.0f) + 130.0f));
             g_HangarLightY[i] = pos.y;
         }
         sx = g_HangarLightSize[i][0];
@@ -963,8 +963,8 @@ void Hangar_UpdateLights(void) {
         pos.y = 29.35f;
         mtx = (u8 *)n + 0x1C;
         hal_MtxSetScale(mtx, sx, 1.0f, sz);
-        rot_matrix_angle_fill(mtx, -((HangarShadowEntry *)g_HangarObjs)[idx].rot.z);
-        rot_matrix_angle_neg_call(mtx, ((HangarShadowEntry *)g_HangarObjs)[idx].rot.y + 180.0f);
+        rot_matrix_angle_fill(mtx, -((HangarShadowEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[idx].rot.z);
+        rot_matrix_angle_neg_call(mtx, ((HangarShadowEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[idx].rot.y + 180.0f);
         vec3_add_inplace(mtx, pos.x, pos.y, pos.z);
         if ((u8)frustum_sphere_test((View *)&g_HangarView, NULL, &pos, (sx > sz) ? sx : sz, scratch)) {
             u8 kind = g_HangarEntryToCraft[idx];
@@ -981,15 +981,15 @@ void Hangar_UpdateLights(void) {
     }
 
     for (i = 0; i < g_HangarEntryTotal; i++) {
-        if (((HangarShadowEntry *)g_HangarObjs)[i].flags & 0xC0) {
+        if (((HangarShadowEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].flags & 0xC0) {
             HangarShadowEntry *obj;
             ModelDef *def;
             ListNode *n;
             void *mtx;
 
-            pos = ((HangarShadowEntry *)g_HangarObjs)[i].pos;
-            def = ((HangarShadowEntry *)g_HangarObjs)[i].inst->def;
-            obj = &((HangarShadowEntry *)g_HangarObjs)[i];
+            pos = ((HangarShadowEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].pos;
+            def = ((HangarShadowEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].inst->def;
+            obj = &((HangarShadowEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i];
             sx = fabsf(def->maxB.x - def->minB.x);
             sz = fabsf(def->maxB.z - def->minB.z);
             n = &obj->node;
@@ -1003,11 +1003,11 @@ void Hangar_UpdateLights(void) {
             }
             mtx = obj->mtx;
             hal_MtxSetScale(mtx, sx, 1.0f, sz);
-            sincos_rotate_buffer_scaled(mtx, ((HangarShadowEntry *)g_HangarObjs)[i].rot.x);
-            rot_matrix_angle_neg_call(mtx, ((HangarShadowEntry *)g_HangarObjs)[i].rot.y);
-            rot_matrix_angle_fill(mtx, ((HangarShadowEntry *)g_HangarObjs)[i].rot.z);
+            sincos_rotate_buffer_scaled(mtx, ((HangarShadowEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].rot.x);
+            rot_matrix_angle_neg_call(mtx, ((HangarShadowEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].rot.y);
+            rot_matrix_angle_fill(mtx, ((HangarShadowEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].rot.z);
             vec3_add_inplace(mtx, pos.x, 29.35f, pos.z);
-            if (Frustum_TestBox(&g_HangarView, mtx, &((HangarShadowEntry *)g_HangarObjs)[i].inst->def->minB, &((HangarShadowEntry *)g_HangarObjs)[i].inst->def->maxB, 0, 0)) {
+            if (Frustum_TestBox(&g_HangarView, mtx, &((HangarShadowEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].inst->def->minB, &((HangarShadowEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].inst->def->maxB, 0, 0)) {
                 ListNode *prev = ((View *)&g_HangarView)->root;
                 n->next = prev;
                 if (prev != NULL) {
@@ -1043,7 +1043,7 @@ void Hangar_Draw(u8 arg0) {
             g_HangarState = 3;
             g_HangarShownIndex = g_HangarSelected;
             g_HangarPlayerEntry = g_HangarCraftMap[g_HangarShownIndex];
-            g_HangarCraftY = g_HangarObjs[g_HangarPlayerEntry].actor->pos.y;
+            g_HangarCraftY = F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[g_HangarPlayerEntry].actor->pos.y;
         }
         {
             f32 tab = g_HangarCamSplinePosTab[g_HangarSelected];
@@ -1143,7 +1143,7 @@ void Hangar_Draw(u8 arg0) {
         g_HangarTargetRoute = 1;
         g_HangarPlayerGlow = 3.0f;
         g_HangarWobble = 0.5f;
-        g_HangarCraftY = g_HangarObjs[g_HangarPlayerEntry].actor->pos.y;
+        g_HangarCraftY = F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[g_HangarPlayerEntry].actor->pos.y;
         /* fall through */
     case HANGAR_STATE_INTRO:
         g_HangarCamSplinePos += g_HangarDt / 3.0f;
@@ -1218,10 +1218,10 @@ void Hangar_Draw(u8 arg0) {
             enter5:
                 Hangar_SetCamera(&g_HangarCamPos, &g_HangarCamTarget);
                 g_HangarFlyT = 0.0f;
-                Model_SetDrawFlags(g_HangarObjs[g_HangarXwingEntry].inst, NULL, 0x10000000, 0x20000000);
+                Model_SetDrawFlags(F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[g_HangarXwingEntry].inst, NULL, 0x10000000, 0x20000000);
                 g_HangarState = 5;
-                if (g_HangarSpeech != NULL) {
-                    Scroller_RequestStop(g_HangarSpeech);
+                if (F5_PTR_GET(g_HangarSpeech, void) != NULL) {
+                    Scroller_RequestStop(F5_PTR_GET(g_HangarSpeech, void));
                 }
                 g_HangarCrossFade.seqId1 = g_HangarSong;
                 g_HangarCrossFade.songData2 = sound_get_song_data(4);
@@ -1230,8 +1230,8 @@ void Hangar_Draw(u8 arg0) {
                     sndFXKeyOff(g_HangarHumVoice);
                 }
                 for (i = 1; i <= 8; i++) {
-                    if ((g_HangarObjs[i].soundFlags != 0) && (i != g_HangarPlayerEntry)) {
-                        _sndRemoveEmitter(g_HangarObjs[i].sound);
+                    if ((F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].soundFlags != 0) && (i != g_HangarPlayerEntry)) {
+                        _sndRemoveEmitter(F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].sound);
                     }
                 }
             } else {
@@ -1257,7 +1257,7 @@ void Hangar_Draw(u8 arg0) {
             newcraft:
                 g_HangarState = 2;
                 g_HangarSpeechTimer = 0.0f;
-                FontFade_SetText(g_HangarLabelFade, string_table_get(g_HangarSlotToCraft[g_HangarSelected] + 0x18));
+                FontFade_SetText(F5_PTR_GET(g_HangarLabelFade, void), string_table_get(g_HangarSlotToCraft[g_HangarSelected] + 0x18));
             } else if ((Input_GetMenuKeys(g_HangarMenuPlayer) & 0x00200800) &&
                        (g_HangarSlotToCraft[g_HangarShownIndex] == 5) && (g_HangarOptionA != 0)) {
                 g_HangarBackPos = g_HangarCamPos;
@@ -1277,9 +1277,9 @@ void Hangar_Draw(u8 arg0) {
                 g_HangarDetourT = 0.0f;
                 g_HangarDetourDir = 1.0f;
                 Hangar_SetCamera(&g_HangarCamPos, &g_HangarCamTarget);
-                if (g_HangarSpeech != NULL) {
+                if (F5_PTR_GET(g_HangarSpeech, void) != NULL) {
                     g_HangarSpeechCraft = g_HangarCraftMap[6];
-                    Scroller_RequestStop(g_HangarSpeech);
+                    Scroller_RequestStop(F5_PTR_GET(g_HangarSpeech, void));
                 }
                 g_HangarSpeechTimer = 9.0f;
                 g_HangarState = 4;
@@ -1305,9 +1305,9 @@ void Hangar_Draw(u8 arg0) {
                     g_HangarDetourT += g_HangarDt / 5.0f;
                     if (g_HangarDetourT > 1.0f) {
                         g_HangarDetourT = 1.0f;
-                        FontFade_SetText(g_HangarLabelFade, string_table_get(0x1E));
+                        FontFade_SetText(F5_PTR_GET(g_HangarLabelFade, void), string_table_get(0x1E));
                         g_HangarPlayerEntry = 7;
-                        g_HangarCraftY = g_HangarObjs[7].actor->pos.y;
+                        g_HangarCraftY = F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[7].actor->pos.y;
                         g_HangarSpeechTimer = 4.0f;
                     }
                 } else if (Input_GetMenuKeys(g_HangarMenuPlayer) & 0x9000) {
@@ -1337,7 +1337,7 @@ void Hangar_Draw(u8 arg0) {
         leave:
             if (!Fade_IsActive()) {
                 g_HangarResult = g_HangarEntryToCraft[g_HangarPlayerEntry];
-                Fade_Begin(g_HangarPool, &g_HangarView, 24.0f);
+                Fade_Begin(F5_PTR_GET(g_HangarPool, void), &g_HangarView, 24.0f);
                 sndSeqVolume(0, 0x15E, g_HangarTakeoffSong, 1);
                 sndVolume(0, 0x15E, 0xFE);
                 g_HangarState = 8;
@@ -1352,42 +1352,42 @@ void Hangar_Draw(u8 arg0) {
         }
         if (g_HangarEntryToCraft[g_HangarPlayerEntry] == 6) {
             Vec3_Lerp(&g_HangarFlyCamPos, &g_HangarCamWatch[g_HangarPlayerEntry - 1], &g_HangarCamWatch[8],
-                          math_ease_in_out_quad(g_HangarObjs[g_HangarPlayerEntry].routePos / g_HangarObjs[g_HangarPlayerEntry].routeTime));
+                          math_ease_in_out_quad(F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[g_HangarPlayerEntry].routePos / F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[g_HangarPlayerEntry].routeTime));
         } else {
             g_HangarFlyCamPos = g_HangarCamWatch[g_HangarPlayerEntry - 1];
         }
-        Hangar_UpdateCamera(&g_HangarFlyCamPos, &g_HangarObjs[g_HangarPlayerEntry].pos, g_HangarDt);
+        Hangar_UpdateCamera(&g_HangarFlyCamPos, &F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[g_HangarPlayerEntry].pos, g_HangarDt);
         g_HangarFlyT += g_HangarDt / 3.4953814f;
         if (g_HangarFlyT > 1.0f) {
             g_HangarFlyT = 1.0f;
         }
-        if (g_HangarObjs[g_HangarPlayerEntry].actor->pos.y != 26.0f) {
-            g_HangarObjs[g_HangarPlayerEntry].actor->pos.y =
+        if (F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[g_HangarPlayerEntry].actor->pos.y != 26.0f) {
+            F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[g_HangarPlayerEntry].actor->pos.y =
                 math_ease_in_out_quad(1.0f - g_HangarFlyT) * (g_HangarCraftY - 26.0f) + 26.0f;
-            g_HangarObjs[g_HangarPlayerEntry].pitch = (u16)(u32)(g_HangarFlyT * 12032.0f + 256.0f);
+            F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[g_HangarPlayerEntry].pitch = (u16)(u32)(g_HangarFlyT * 12032.0f + 256.0f);
         }
-        if (g_HangarObjs[g_HangarPlayerEntry].routePos < g_HangarObjs[g_HangarPlayerEntry].routeTime) {
+        if (F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[g_HangarPlayerEntry].routePos < F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[g_HangarPlayerEntry].routeTime) {
             f32 t;
-            if (g_HangarObjs[g_HangarPlayerEntry].actor->pos.y < 26.5f) {
-                g_HangarObjs[g_HangarPlayerEntry].routePos += g_HangarDt * 4.5f;
+            if (F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[g_HangarPlayerEntry].actor->pos.y < 26.5f) {
+                F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[g_HangarPlayerEntry].routePos += g_HangarDt * 4.5f;
             }
-            t = g_HangarObjs[g_HangarPlayerEntry].routePos / g_HangarObjs[g_HangarPlayerEntry].routeTime;
+            t = F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[g_HangarPlayerEntry].routePos / F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[g_HangarPlayerEntry].routeTime;
             t = (t > 1.0f) ? 1.0f : math_ease_in_out_quad(t);
-            Camera_SplineLookAtEx(&g_HangarObjs[g_HangarPlayerEntry].route,
-                          &g_HangarObjs[g_HangarPlayerEntry].actor->pos,
-                          &g_HangarObjs[g_HangarPlayerEntry].pos,
-                          &g_HangarObjs[g_HangarPlayerEntry].rot,
-                          g_HangarObjs[g_HangarPlayerEntry].routeLean,
-                          g_HangarObjs[g_HangarPlayerEntry].scale,
+            Camera_SplineLookAtEx(&F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[g_HangarPlayerEntry].route,
+                          &F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[g_HangarPlayerEntry].actor->pos,
+                          &F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[g_HangarPlayerEntry].pos,
+                          &F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[g_HangarPlayerEntry].rot,
+                          F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[g_HangarPlayerEntry].routeLean,
+                          F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[g_HangarPlayerEntry].scale,
                           t);
             if (t == 1.0f) {
                 u16 r;
                 g_HangarFlyT = 0.0f;
                 r = g_HangarExitSide[arg0] + 2;
-                g_HangarObjs[g_HangarPlayerEntry].route = g_HangarRoutes[r].spline;
-                g_HangarObjs[g_HangarPlayerEntry].actor->pos = *g_HangarRoutes[r].origin;
-                g_HangarTurnFromPos = g_HangarObjs[g_HangarPlayerEntry].pos;
-                g_HangarTurnFromRot = g_HangarObjs[g_HangarPlayerEntry].rot;
+                F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[g_HangarPlayerEntry].route = g_HangarRoutes[r].spline;
+                F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[g_HangarPlayerEntry].actor->pos = *g_HangarRoutes[r].origin;
+                g_HangarTurnFromPos = F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[g_HangarPlayerEntry].pos;
+                g_HangarTurnFromRot = F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[g_HangarPlayerEntry].rot;
                 if (g_HangarTurnFromRot.y < -180.0f) {
                     g_HangarTurnFromRot.y += 360.0f;
                 }
@@ -1406,16 +1406,16 @@ void Hangar_Draw(u8 arg0) {
         if (g_HangarFlyT > 1.0f) {
             g_HangarFlyT = 1.0f;
         }
-        Camera_SplineLookAt(&g_HangarObjs[g_HangarPlayerEntry].route,
-                      &g_HangarObjs[g_HangarPlayerEntry].actor->pos,
+        Camera_SplineLookAt(&F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[g_HangarPlayerEntry].route,
+                      &F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[g_HangarPlayerEntry].actor->pos,
                       &posOut, &anglesOut, 0.0f);
-        Vec3_Lerp(&g_HangarObjs[g_HangarPlayerEntry].pos, &g_HangarTurnFromPos, &posOut, math_ease_in_out_quad(g_HangarFlyT));
-        Vec3_Lerp(&g_HangarObjs[g_HangarPlayerEntry].rot, &g_HangarTurnFromRot, &anglesOut, math_ease_in_out_quad(g_HangarFlyT));
+        Vec3_Lerp(&F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[g_HangarPlayerEntry].pos, &g_HangarTurnFromPos, &posOut, math_ease_in_out_quad(g_HangarFlyT));
+        Vec3_Lerp(&F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[g_HangarPlayerEntry].rot, &g_HangarTurnFromRot, &anglesOut, math_ease_in_out_quad(g_HangarFlyT));
         if (g_HangarFlyT == 1.0f) {
             g_HangarFlyT = 0.0f;
             g_HangarState = 7;
         }
-        g_HangarCamTarget = g_HangarObjs[g_HangarPlayerEntry].pos;
+        g_HangarCamTarget = F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[g_HangarPlayerEntry].pos;
         break;
     case HANGAR_STATE_FLY_OUT:
         if (Input_GetMenuKeys(g_HangarMenuPlayer) & 0x9000) {
@@ -1427,7 +1427,7 @@ void Hangar_Draw(u8 arg0) {
         }
         if ((g_HangarFlyT > 0.95f) && !Fade_IsActive()) {
             g_HangarResult = g_HangarEntryToCraft[g_HangarPlayerEntry];
-            Fade_Begin(g_HangarPool, &g_HangarView, 24.0f);
+            Fade_Begin(F5_PTR_GET(g_HangarPool, void), &g_HangarView, 24.0f);
             sndSeqVolume(0, 0x190, g_HangarTakeoffSong, 1);
             sndVolume(0, 0x190, 0xFE);
         }
@@ -1438,13 +1438,13 @@ void Hangar_Draw(u8 arg0) {
         g_HangarCamPos.x = g_HangarFlyCamPos.x;
         g_HangarCamPos.y = g_HangarFlyCamPos.y + math_ease_in_out_quad(g_HangarFlyT);
         g_HangarCamPos.z = g_HangarFlyCamPos.z + math_ease_in_out_quad(g_HangarFlyT);
-        g_HangarCamTarget = g_HangarObjs[g_HangarPlayerEntry].pos;
-        Camera_SplineLookAtEx(&g_HangarObjs[g_HangarPlayerEntry].route,
-                      &g_HangarObjs[g_HangarPlayerEntry].actor->pos,
-                      &g_HangarObjs[g_HangarPlayerEntry].pos,
-                      &g_HangarObjs[g_HangarPlayerEntry].rot,
-                      g_HangarObjs[g_HangarPlayerEntry].routeLean,
-                      g_HangarObjs[g_HangarPlayerEntry].scale,
+        g_HangarCamTarget = F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[g_HangarPlayerEntry].pos;
+        Camera_SplineLookAtEx(&F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[g_HangarPlayerEntry].route,
+                      &F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[g_HangarPlayerEntry].actor->pos,
+                      &F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[g_HangarPlayerEntry].pos,
+                      &F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[g_HangarPlayerEntry].rot,
+                      F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[g_HangarPlayerEntry].routeLean,
+                      F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[g_HangarPlayerEntry].scale,
                       math_ease_in_out_quad(g_HangarFlyT / 2.0f) * 2.0f);
         break;
     case HANGAR_STATE_FADE_OUT:
@@ -1539,32 +1539,32 @@ void Hangar_Draw(u8 arg0) {
         flagB = 1;
         if (g_HangarRestEntry != g_HangarPlayerEntry) {
             if (g_HangarEntryToCraft[g_HangarPlayerEntry] != 0) {
-                Model_SetDrawFlags(g_HangarObjs[g_HangarPlayerEntry].inst, NULL, 0x20000000, 0x10000000);
-                Particle_UncacheModel(g_HangarObjs[g_HangarPlayerEntry].inst);
+                Model_SetDrawFlags(F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[g_HangarPlayerEntry].inst, NULL, 0x20000000, 0x10000000);
+                Particle_UncacheModel(F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[g_HangarPlayerEntry].inst);
                 g_HangarRestEntry = g_HangarPlayerEntry;
             } else {
                 ModelNode *n;
-                n = hob_inst_find_node_by_name(g_HangarObjs[g_HangarXwingEntry].inst, "wngrot_a", NULL);
+                n = hob_inst_find_node_by_name(F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[g_HangarXwingEntry].inst, "wngrot_a", NULL);
                 Model_SetDrawFlags(NULL, n->objects->source, 0x20000000, 0x10000000);
-                n = hob_inst_find_node_by_name(g_HangarObjs[g_HangarXwingEntry].inst, "wngrot_b", NULL);
+                n = hob_inst_find_node_by_name(F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[g_HangarXwingEntry].inst, "wngrot_b", NULL);
                 Model_SetDrawFlags(NULL, n->objects->source, 0x20000000, 0x10000000);
-                Particle_UncacheModel(g_HangarObjs[g_HangarXwingEntry].inst);
+                Particle_UncacheModel(F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[g_HangarXwingEntry].inst);
             }
         }
     } else {
         flagA |= 1;
         if (g_HangarRestEntry != 0) {
             if (g_HangarEntryToCraft[g_HangarRestEntry] != 0) {
-                Model_SetDrawFlags(g_HangarObjs[g_HangarRestEntry].inst, NULL, 0x10000000, 0x20000000);
-                Particle_UncacheModel(g_HangarObjs[g_HangarRestEntry].inst);
+                Model_SetDrawFlags(F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[g_HangarRestEntry].inst, NULL, 0x10000000, 0x20000000);
+                Particle_UncacheModel(F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[g_HangarRestEntry].inst);
                 g_HangarRestEntry = 0;
             } else {
                 ModelNode *n;
-                n = hob_inst_find_node_by_name(g_HangarObjs[g_HangarXwingEntry].inst, "wngrot_a", NULL);
+                n = hob_inst_find_node_by_name(F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[g_HangarXwingEntry].inst, "wngrot_a", NULL);
                 Model_SetDrawFlags(NULL, n->objects->source, 0x10000000, 0x20000000);
-                n = hob_inst_find_node_by_name(g_HangarObjs[g_HangarXwingEntry].inst, "wngrot_b", NULL);
+                n = hob_inst_find_node_by_name(F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[g_HangarXwingEntry].inst, "wngrot_b", NULL);
                 Model_SetDrawFlags(NULL, n->objects->source, 0x10000000, 0x20000000);
-                Particle_UncacheModel(g_HangarObjs[g_HangarXwingEntry].inst);
+                Particle_UncacheModel(F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[g_HangarXwingEntry].inst);
                 g_HangarRestEntry = 0;
             }
         }
@@ -1577,66 +1577,66 @@ void Hangar_DrawObjects(void) {
     u32 i;
 
     for (i = 0; i < g_HangarEntryTotal; i++) {
-        if (!(((HangarDrawEntry *)g_HangarObjs)[i].flags & 2)) {
-            ((HangarDrawEntry *)g_HangarObjs)[i].prevPos = ((HangarDrawEntry *)g_HangarObjs)[i].pos;
-            hal_MtxSetScale(&((HangarDrawEntry *)g_HangarObjs)[i].inst->local, ((HangarDrawEntry *)g_HangarObjs)[i].scale, ((HangarDrawEntry *)g_HangarObjs)[i].scale, ((HangarDrawEntry *)g_HangarObjs)[i].scale);
-            if (((HangarDrawEntry *)g_HangarObjs)[i].splineDur > 0.0f) {
-                if (!(((HangarDrawEntry *)g_HangarObjs)[i].flags & 1)) {
-                    f32 t = ((HangarDrawEntry *)g_HangarObjs)[i].splineT / ((HangarDrawEntry *)g_HangarObjs)[i].splineDur;
-                    ((HangarDrawEntry *)g_HangarObjs)[i].splineT += g_HangarDt;
+        if (!(((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].flags & 2)) {
+            ((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].prevPos = ((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].pos;
+            hal_MtxSetScale(&((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].inst->local, ((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].scale, ((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].scale, ((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].scale);
+            if (((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].splineDur > 0.0f) {
+                if (!(((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].flags & 1)) {
+                    f32 t = ((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].splineT / ((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].splineDur;
+                    ((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].splineT += g_HangarDt;
                     if (t >= 1.0f) {
-                        ((HangarDrawEntry *)g_HangarObjs)[i].splineT -= ((HangarDrawEntry *)g_HangarObjs)[i].splineDur;
-                        t = ((HangarDrawEntry *)g_HangarObjs)[i].splineT / ((HangarDrawEntry *)g_HangarObjs)[i].splineDur;
-                        Camera_SplineLookAt(((HangarDrawEntry *)g_HangarObjs)[i].f210, &((HangarDrawEntry *)g_HangarObjs)[i].spline->f10, &((HangarDrawEntry *)g_HangarObjs)[i].pos, &((HangarDrawEntry *)g_HangarObjs)[i].rot, t);
+                        ((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].splineT -= ((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].splineDur;
+                        t = ((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].splineT / ((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].splineDur;
+                        Camera_SplineLookAt(((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].f210, &((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].spline->f10, &((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].pos, &((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].rot, t);
                     }
-                    Camera_SplineLookAtEx(((HangarDrawEntry *)g_HangarObjs)[i].f210, &((HangarDrawEntry *)g_HangarObjs)[i].spline->f10, &((HangarDrawEntry *)g_HangarObjs)[i].pos, &((HangarDrawEntry *)g_HangarObjs)[i].rot, ((HangarDrawEntry *)g_HangarObjs)[i].f224, ((HangarDrawEntry *)g_HangarObjs)[i].scale, t);
+                    Camera_SplineLookAtEx(((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].f210, &((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].spline->f10, &((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].pos, &((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].rot, ((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].f224, ((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].scale, t);
                 } else {
                     f32 amp = (i == g_HangarPlayerEntry) ? g_HangarWobble : 0.5f;
-                    if (((HangarDrawEntry *)g_HangarObjs)[i].flags & 0x400) {
-                        rot_matrix_angle_fill(&((HangarDrawEntry *)g_HangarObjs)[i].inst->local, amp * __sinf(g_HangarClock / 9.0f));
-                        sincos_rotate_buffer_scaled(&((HangarDrawEntry *)g_HangarObjs)[i].inst->local, amp * __sinf(g_HangarClock / 11.0f));
+                    if (((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].flags & 0x400) {
+                        rot_matrix_angle_fill(&((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].inst->local, amp * __sinf(g_HangarClock / 9.0f));
+                        sincos_rotate_buffer_scaled(&((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].inst->local, amp * __sinf(g_HangarClock / 11.0f));
                     }
                 }
-                rot_matrix_angle_fill(&((HangarDrawEntry *)g_HangarObjs)[i].inst->local, ((HangarDrawEntry *)g_HangarObjs)[i].rot.z);
-                sincos_rotate_buffer_scaled(&((HangarDrawEntry *)g_HangarObjs)[i].inst->local, ((HangarDrawEntry *)g_HangarObjs)[i].rot.x);
-                rot_matrix_angle_neg_call(&((HangarDrawEntry *)g_HangarObjs)[i].inst->local, ((HangarDrawEntry *)g_HangarObjs)[i].rot.y);
+                rot_matrix_angle_fill(&((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].inst->local, ((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].rot.z);
+                sincos_rotate_buffer_scaled(&((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].inst->local, ((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].rot.x);
+                rot_matrix_angle_neg_call(&((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].inst->local, ((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].rot.y);
             } else {
                 if (i == g_HangarRoofEntry) {
-                    ((HangarDrawEntry *)g_HangarObjs)[i].pos.x += 2.0f * (((HangarDrawEntry *)g_HangarObjs)[i].dir ? -g_HangarDt : g_HangarDt);
-                    if (((((HangarDrawEntry *)g_HangarObjs)[i].pos.x < -14.0f) && ((HangarDrawEntry *)g_HangarObjs)[i].dir) || ((((HangarDrawEntry *)g_HangarObjs)[i].pos.x > 14.0f) && !((HangarDrawEntry *)g_HangarObjs)[i].dir)) {
-                        ((HangarDrawEntry *)g_HangarObjs)[i].dir = ~((HangarDrawEntry *)g_HangarObjs)[i].dir;
+                    ((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].pos.x += 2.0f * (((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].dir ? -g_HangarDt : g_HangarDt);
+                    if (((((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].pos.x < -14.0f) && ((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].dir) || ((((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].pos.x > 14.0f) && !((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].dir)) {
+                        ((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].dir = ~((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].dir;
                     }
                 } else if ((i == g_HangarTransport1Entry) || (i == g_HangarTransport2Entry)) {
-                    ((HangarDrawEntry *)g_HangarObjs)[i].pos.x -= g_HangarDt / 1.2717f;
-                    if (((HangarDrawEntry *)g_HangarObjs)[i].pos.x < -50.0f) {
-                        ((HangarDrawEntry *)g_HangarObjs)[i].pos.x = 50.0f;
+                    ((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].pos.x -= g_HangarDt / 1.2717f;
+                    if (((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].pos.x < -50.0f) {
+                        ((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].pos.x = 50.0f;
                     }
                 }
-                sincos_rotate_buffer_scaled(&((HangarDrawEntry *)g_HangarObjs)[i].inst->local, ((HangarDrawEntry *)g_HangarObjs)[i].rot.x);
-                rot_matrix_angle_neg_call(&((HangarDrawEntry *)g_HangarObjs)[i].inst->local, ((HangarDrawEntry *)g_HangarObjs)[i].rot.y);
-                rot_matrix_angle_fill(&((HangarDrawEntry *)g_HangarObjs)[i].inst->local, ((HangarDrawEntry *)g_HangarObjs)[i].rot.z);
+                sincos_rotate_buffer_scaled(&((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].inst->local, ((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].rot.x);
+                rot_matrix_angle_neg_call(&((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].inst->local, ((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].rot.y);
+                rot_matrix_angle_fill(&((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].inst->local, ((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].rot.z);
             }
-            vec3_add_inplace(&((HangarDrawEntry *)g_HangarObjs)[i].inst->local, ((HangarDrawEntry *)g_HangarObjs)[i].pos.x, ((HangarDrawEntry *)g_HangarObjs)[i].pos.y, ((HangarDrawEntry *)g_HangarObjs)[i].pos.z);
-            if (((HangarDrawEntry *)g_HangarObjs)[i].flags & 1) {
-                if (((HangarDrawEntry *)g_HangarObjs)[i].flags & 0x200) {
-                    Glow_Draw(((HangarDrawEntry *)g_HangarObjs)[i].glow, (s32 *)&g_HangarEye, (i == g_HangarPlayerEntry) ? g_HangarPlayerGlow : 3.0f);
+            vec3_add_inplace(&((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].inst->local, ((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].pos.x, ((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].pos.y, ((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].pos.z);
+            if (((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].flags & 1) {
+                if (((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].flags & 0x200) {
+                    Glow_Draw(((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].glow, (s32 *)&g_HangarEye, (i == g_HangarPlayerEntry) ? g_HangarPlayerGlow : 3.0f);
                 }
-                if (((HangarDrawEntry *)g_HangarObjs)[i].emitterActive != 0) {
+                if (((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].emitterActive != 0) {
                     Vec3f *pos;
                     Vec3f *vel;
                     Vec3f *prev;
-                    sndFXPitchbend(sndEmitterVoiceID(((HangarDrawEntry *)g_HangarObjs)[i].emitter), ((HangarDrawEntry *)g_HangarObjs)[i].pitch);
-                    ((HangarDrawEntry *)g_HangarObjs)[i].vel.x = ((HangarDrawEntry *)g_HangarObjs)[i].pos.x - ((HangarDrawEntry *)g_HangarObjs)[i].prevPos.x;
-                    pos = &((HangarDrawEntry *)g_HangarObjs)[i].pos;
-                    vel = &((HangarDrawEntry *)g_HangarObjs)[i].vel;
-                    prev = &((HangarDrawEntry *)g_HangarObjs)[i].prevPos;
+                    sndFXPitchbend(sndEmitterVoiceID(((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].emitter), ((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].pitch);
+                    ((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].vel.x = ((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].pos.x - ((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].prevPos.x;
+                    pos = &((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].pos;
+                    vel = &((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].vel;
+                    prev = &((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].prevPos;
                     vel->y = pos->y - prev->y;
                     vel->z = pos->z - prev->z;
-                    sndUpdateEmitter(((HangarDrawEntry *)g_HangarObjs)[i].emitter, pos, vel, ((HangarDrawEntry *)g_HangarObjs)[i].vol);
+                    sndUpdateEmitter(((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].emitter, pos, vel, ((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].vol);
                 }
             }
             if ((i != g_HangarTieEntry) || (g_HangarOptionA != 0)) {
-                if (((i != g_HangarKoelschEntry) || (g_HangarOptionB != 0)) && !(((HangarDrawEntry *)g_HangarObjs)[i].flags & 0x800)) {
+                if (((i != g_HangarKoelschEntry) || (g_HangarOptionB != 0)) && !(((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].flags & 0x800)) {
                     Hangar_UpdateVisible(i);
                 }
             }
@@ -1715,10 +1715,10 @@ void Hangar_HandleInput(void) {
     if (Input_GetMenuKeys(g_HangarMenuPlayer) & 0xF) {
         u8 idx = g_HangarCraftMap[g_HangarSelected];
         g_HangarSpoken[idx - 1] = 0;
-        if (g_HangarSpeech == NULL) {
+        if (F5_PTR_GET(g_HangarSpeech, void) == NULL) {
             g_HangarSpeechTimer = 5.01f;
         } else if (idx != g_HangarSpeechCraft) {
-            Scroller_RequestStop(g_HangarSpeech);
+            Scroller_RequestStop(F5_PTR_GET(g_HangarSpeech, void));
             g_HangarSpeechCut = 1;
         }
     }
@@ -1726,12 +1726,12 @@ void Hangar_HandleInput(void) {
         g_HangarSpeechTimer += g_HangarDt;
         if ((g_HangarSpeechTimer > 5.0f) && (g_HangarSpeechTimer < 6.0f)) {
             u8 idx = g_HangarCraftMap[g_HangarSelected];
-            if (g_HangarSpeech == NULL) {
+            if (F5_PTR_GET(g_HangarSpeech, void) == NULL) {
                 u8 *base = g_HangarSpoken;
                 s32 idx_m1 = idx - 1;
                 u8 *flag = &base[idx_m1];
                 if (*flag == 0) {
-                    g_HangarSpeech = (void *)SpeechQueue_Create(g_HangarSpeechIds[idx_m1], 0.7f, 0x78);
+                    F5_PTR_SET(g_HangarSpeech, void, (void *)SpeechQueue_Create(g_HangarSpeechIds[idx_m1], 0.7f, 0x78));
                     *flag = 1;
                     g_HangarSpeechTimer = 6.0f;
                     g_HangarSpeechCraft = idx;
@@ -1813,7 +1813,7 @@ void Hangar_Shutdown(void) {
     do {
     } while (!(sndIsIdle() & 0xFF));
     present_barrier_and_frame_record_drain();
-    Fade_End((s32)g_HangarPool, (s32 *)&g_HangarView);
+    Fade_End(F5_PTR_GET(g_HangarPool, void), (s32 *)&g_HangarView);
     for (i = 7; i >= 0; i--) {
     }
     speech_shutdown();

@@ -27,10 +27,10 @@ extern SongNameEntry g_songNameTable[];
 extern Vec3f g_listener_prev_pos;
 extern Vec3f g_listener_vel;
 extern u8 g_InFrontend;
-extern void *g_sound_sdir_data;
-extern void *g_sound_pool_data;
-extern void *g_sound_proj_data;
-extern ListenerCam *g_ViewCamera;
+extern F5_PTR_CELL(void) g_sound_sdir_data;
+extern F5_PTR_CELL(void) g_sound_pool_data;
+extern F5_PTR_CELL(void) g_sound_proj_data;
+extern F5_PTR_CELL(ListenerCam) g_ViewCamera;
 extern Vec3f g_listener_dir;
 extern Vec3f g_listener_up;
 extern Vec3f g_listener_pos;
@@ -61,26 +61,26 @@ void sound_bank_init(void) {
     for (i = 15; i >= 0; i--) {
         g_loaded_songs[i].id = neg1;
     }
-    g_sound_proj_data = Data_LoadResourceEx("sound/proj_SND", 0);
-    g_sound_pool_data = Data_LoadResourceEx("sound/pool_SND", 0);
-    g_sound_sdir_data = Data_LoadResourceEx("sound/sdir_SND", 0);
+    F5_PTR_SET(g_sound_proj_data, void, Data_LoadResourceEx("sound/proj_SND", 0));
+    F5_PTR_SET(g_sound_pool_data, void, Data_LoadResourceEx("sound/pool_SND", 0));
+    F5_PTR_SET(g_sound_sdir_data, void, Data_LoadResourceEx("sound/sdir_SND", 0));
     g_sound_samp_handle = drive_ring_post_open(g_GameThreadId, 0, g_data_drive, "sound/samp_SND", 0);
-    sndPushGroup(g_sound_proj_data, 0x24, g_sound_samp_handle, g_sound_sdir_data, g_sound_pool_data);
+    sndPushGroup(F5_PTR_GET(g_sound_proj_data, void), 0x24, g_sound_samp_handle, F5_PTR_GET(g_sound_sdir_data, void), F5_PTR_GET(g_sound_pool_data, void));
     sndVolume(0, 0, 0xFE);
     sndVolume(0, 0, 0xFD);
     audio_options_apply();
 }
 
 void sound_listener_init(void) {
-    g_listener_pos.x = g_ViewCamera->pos.x;
-    g_listener_pos.y = g_ViewCamera->pos.y;
-    g_listener_pos.z = g_ViewCamera->pos.z;
-    g_listener_dir.x = g_ViewCamera->f30;
-    g_listener_dir.y = g_ViewCamera->f3C;
-    g_listener_dir.z = g_ViewCamera->f48;
-    g_listener_up.x = -g_ViewCamera->f2C;
-    g_listener_up.y = -g_ViewCamera->f38;
-    g_listener_up.z = -g_ViewCamera->f44;
+    g_listener_pos.x = F5_PTR_GET(g_ViewCamera, ListenerCam)->pos.x;
+    g_listener_pos.y = F5_PTR_GET(g_ViewCamera, ListenerCam)->pos.y;
+    g_listener_pos.z = F5_PTR_GET(g_ViewCamera, ListenerCam)->pos.z;
+    g_listener_dir.x = F5_PTR_GET(g_ViewCamera, ListenerCam)->f30;
+    g_listener_dir.y = F5_PTR_GET(g_ViewCamera, ListenerCam)->f3C;
+    g_listener_dir.z = F5_PTR_GET(g_ViewCamera, ListenerCam)->f48;
+    g_listener_up.x = -F5_PTR_GET(g_ViewCamera, ListenerCam)->f2C;
+    g_listener_up.y = -F5_PTR_GET(g_ViewCamera, ListenerCam)->f38;
+    g_listener_up.z = -F5_PTR_GET(g_ViewCamera, ListenerCam)->f44;
     sndAddListener(&g_sound_listener, &g_listener_pos, &g_listener_dir, &g_listener_dir, &g_listener_up, 2.0f, 2.0f, 50.0f, 0, 0x7F);
 }
 
@@ -115,7 +115,7 @@ s32 sound_load_song_data(s32 thread, s32 songId) {
 }
 
 void sound_listener_update(f32 dt) {
-    ListenerCam *cam = g_ViewCamera;
+    ListenerCam *cam = F5_PTR_GET(g_ViewCamera, ListenerCam);
     f32 spd;
     f32 scale;
 
@@ -159,14 +159,14 @@ void sound_bank_shutdown(void) {
 
     } while (!(sndIsIdle() & 0xFF));
     if (g_InFrontend == 0) {
-        heap_free(g_sound_proj_data);
-        heap_free(g_sound_pool_data);
-        heap_free(g_sound_sdir_data);
+        heap_free(F5_PTR_GET(g_sound_proj_data, void));
+        heap_free(F5_PTR_GET(g_sound_pool_data, void));
+        heap_free(F5_PTR_GET(g_sound_sdir_data, void));
     }
 }
 
 s32 Audio_PushGroup(u16 arg0) {
-    sndPushGroup(g_sound_proj_data, arg0, g_sound_samp_handle, g_sound_sdir_data, g_sound_pool_data);
+    sndPushGroup(F5_PTR_GET(g_sound_proj_data, void), arg0, g_sound_samp_handle, F5_PTR_GET(g_sound_sdir_data, void), F5_PTR_GET(g_sound_pool_data, void));
     return 1;
 }
 

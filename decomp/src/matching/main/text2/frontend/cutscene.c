@@ -405,7 +405,7 @@ s32 Destroyable_Handler(GameObj *obj, u16 msg, void *data) {
         }
         break;
     case MSG_DRAW:
-        generic->hasGlows = Model_Draw(*(void **)data, generic->inst, &generic->pos, generic->radius);
+        generic->hasGlows = Model_Draw(F5_PTR_LOAD(data, void), generic->inst, &generic->pos, generic->radius);
         if (generic->hasGlows != 0 && generic->glows[0] != 0xFF) {
             model_flares_submit(generic->glows, generic->inst, data);
         }

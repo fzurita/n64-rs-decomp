@@ -60,7 +60,7 @@ extern s32 event_gate_msgq;
 extern s32 event_gate_msgq_buf_second;
 extern volatile u8 event_service_thread_running_flag;
 extern volatile s32 event_gate_thread;
-extern PadReplyRecord *drive_mount_base_w;
+extern F5_PTR_CELL(PadReplyRecord) drive_mount_base_w;
 extern volatile u8 event_service_stop_requested_flag;
 extern volatile s32 pad_gate_msgq_msgq_buf;
 extern u8 g_pad_event_stop_requested;
@@ -289,27 +289,27 @@ void pad_records_zero_and_event_service_spawn(void) {
 
 s32 pad_records_pump(void) {
     s32 i;
-    if (drive_mount_base_w != NULL) {
+    if (F5_PTR_GET(drive_mount_base_w, PadReplyRecord) != NULL) {
         osRecvMesg(&pad_press_record_author_msgq, NULL, 1);
         for (i = 0; i < 4; i++) {
             u8 stat_type = pad_type_entries[i].type_byte;
             if (((stat_type != 8) && (stat_type != 4)) && (pad_type_entries[i].device_type & 1)) {
                 u8 rec_type = joybus_pad_reply_records[i].pad_rec_type;
                 if ((rec_type != 8) && (rec_type != 4)) {
-                    PadReplyRecord *dst_hdr_rec = &drive_mount_base_w[i];
+                    PadReplyRecord *dst_hdr_rec = &F5_PTR_GET(drive_mount_base_w, PadReplyRecord)[i];
                     PadReplyRecord *dst_flag_rec;
                     PadReplyRecord *dst_state_rec;
                     dst_hdr_rec->hdr_word = joybus_pad_reply_records[i].hdr_word;
                     dst_hdr_rec->hdr_byte = joybus_pad_reply_records[i].hdr_byte;
-                    dst_flag_rec = &drive_mount_base_w[i];
+                    dst_flag_rec = &F5_PTR_GET(drive_mount_base_w, PadReplyRecord)[i];
                     dst_flag_rec->flag_byte = joybus_pad_reply_records[i].flag_byte;
-                    dst_state_rec = &drive_mount_base_w[i];
+                    dst_state_rec = &F5_PTR_GET(drive_mount_base_w, PadReplyRecord)[i];
                     dst_state_rec->pad_rec_type = 1;
                     continue;
                 }
             }
             {
-                PadReplyRecord *dst_clear_rec = &drive_mount_base_w[i];
+                PadReplyRecord *dst_clear_rec = &F5_PTR_GET(drive_mount_base_w, PadReplyRecord)[i];
                 dst_clear_rec->pad_rec_type = 0;
             }
         }
@@ -321,9 +321,9 @@ s32 pad_records_pump(void) {
 s32 drive_mount_cells_store(u8 mode, void *mount_base) {
     s32 i;
     if (mode == 1) {
-        drive_mount_base_w = (PadReplyRecord *)mount_base;
+        F5_PTR_SET(drive_mount_base_w, PadReplyRecord, (PadReplyRecord *)mount_base);
         for (i = 0; i < 4; i++) {
-            PadReplyRecord *rec = &drive_mount_base_w[i];
+            PadReplyRecord *rec = &F5_PTR_GET(drive_mount_base_w, PadReplyRecord)[i];
             rec->pad_rec_type = 0;
         }
         return 1;
@@ -399,7 +399,7 @@ void pad_gate_msgq_init(void)
 
 {
   event_service_stop_requested_flag = 0;
-  drive_mount_base_w = NULL;
+  F5_PTR_SET(drive_mount_base_w, PadReplyRecord, NULL);
   g_pad_motor_seq_id_counter = 0;
   pad_gate_open_flag = 0;
   osCreateMesgQueue((void *)&pad_press_record_author_msgq, (void *)&pad_gate_msgq_msgq_buf, 1);

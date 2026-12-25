@@ -65,19 +65,19 @@ void hob_node_tree_set_flags(void *arg0, s32 arg1, s32 arg2) {
     var_s0 = arg0;
     if (var_s0 != NULL) {
         do {
-            temp_v0 = (*(s32 **)((s8 *)(var_s0) + (0x10)));
+            temp_v0 = F5_PTR_LOAD((s8 *)(var_s0) + (0x10), s32);
             if (temp_v0 != NULL) {
                 var_v1 = temp_v0;
                 do {
                     (*(s32 *)((s8 *)(var_v1) + (0xC))) = (s32) (((*(s32 *)((s8 *)(var_v1) + (0xC))) & ~arg2) | arg1);
-                    var_v1 = (*(s32 **)(var_v1));
+                    var_v1 = F5_PTR_LOAD(var_v1, s32);
                 } while (var_v1 != NULL);
             }
-            temp_a0 = (*(s32 **)((s8 *)(var_s0) + (0xC)));
+            temp_a0 = F5_PTR_LOAD((s8 *)(var_s0) + (0xC), s32);
             if (temp_a0 != NULL) {
                 hob_node_tree_set_flags(temp_a0, arg1, arg2);
             }
-            var_s0 = (*(s32 **)(var_s0));
+            var_s0 = F5_PTR_LOAD(var_s0, s32);
         } while (var_s0 != NULL);
     }
 }

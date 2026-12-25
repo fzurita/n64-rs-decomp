@@ -69,7 +69,7 @@ extern u32 g_fb_texel_base;
 s32 boot_asset_task_noop_cb(void);
 extern u8 g_main_bss_start[];
 extern u8 g_main_bss_size[];
-extern BootCfg *mode_starter_fptr_pp;
+extern F5_PTR_CELL(BootCfg) mode_starter_fptr_pp;
 extern HalMem fb0_base_w;
 extern s32 ai_done_rsp_msgq;
 extern u8 g_vi_retrace_thread_stack[0x800];
@@ -146,17 +146,17 @@ void mode_starter_task_entry_sndinit_dispatch(s32 *arg0) {
         osInvalICache(req.dst, req.len);
     }
     pad_gate_msgq_init();
-    if (mode_starter_fptr_pp->timer_cb != 0) {
-        timer_thread_start(mode_starter_fptr_pp->timer_cb, mode_starter_fptr_pp->timer_ms);
+    if (F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->timer_cb != 0) {
+        timer_thread_start(F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->timer_cb, F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->timer_ms);
     }
     g_boot_snd_initialized = 0;
-    if (mode_starter_fptr_pp->cfg2.f04 != 0) {
+    if (F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg2.f04 != 0) {
         hwSetHooks(&hw_hooks_fn_table);
-        if (sndInit(mode_starter_fptr_pp->cfg2.f00, mode_starter_fptr_pp->cfg2.f04, mode_starter_fptr_pp->cfg2.f05, mode_starter_fptr_pp->cfg2.f06, mode_starter_fptr_pp->cfg2.f08, mode_starter_fptr_pp->cfg2.f0C) == 0) {
+        if (sndInit(F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg2.f00, F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg2.f04, F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg2.f05, F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg2.f06, F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg2.f08, F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg2.f0C) == 0) {
             g_boot_snd_initialized = 1;
         }
     }
-    mode_starter_fptr_pp->entry(arg0);
+    F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->entry(arg0);
 }
 
 u8 fb_mode_cursor_reserve(u32 *out_hi, u32 *out_lo, s16 w, s16 h, s16 bpp, u8 has_zbuf) {
@@ -183,18 +183,18 @@ u8 fb_mode_cursor_reserve(u32 *out_hi, u32 *out_lo, s16 w, s16 h, s16 bpp, u8 ha
     }
     zb_sz = (zb_sz + 0x3F) & ~0x3F;
     fb_sz = (fb_sz + 0x3F) & ~0x3F;
-    s0_sz = mode_starter_fptr_pp->cfg1.f00 << 6;
-    s1_sz = (mode_starter_fptr_pp->cfg1.f04 + 0xF) & ~0xF;
-    s2_sz = (mode_starter_fptr_pp->cfg1.f08 + 0xF) & ~0xF;
-    s3_sz = (mode_starter_fptr_pp->cfg1.f0C + 0xF) & ~0xF;
+    s0_sz = F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg1.f00 << 6;
+    s1_sz = (F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg1.f04 + 0xF) & ~0xF;
+    s2_sz = (F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg1.f08 + 0xF) & ~0xF;
+    s3_sz = (F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg1.f0C + 0xF) & ~0xF;
 
-    if (mode_starter_fptr_pp->cfg1.flags & 0x2000) {
+    if (F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg1.flags & 0x2000) {
         top = 0x80400000;
     } else {
         top = osMemSize | 0x80000000;
     }
     fb0_base_w.fb[3] = top - zb_sz;
-    if ((mode_starter_fptr_pp->cfg1.flags & 0x400) || zb_sz == 0) {
+    if ((F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg1.flags & 0x400) || zb_sz == 0) {
         fb0_base_w.fb[0] = (top - zb_sz) - fb_sz;
         gap_sz = 0;
         gap_ptr = 0;
@@ -205,12 +205,12 @@ u8 fb_mode_cursor_reserve(u32 *out_hi, u32 *out_lo, s16 w, s16 h, s16 bpp, u8 ha
         gap_ptr = top - 0x100000;
     }
     fb0_base_w.fb[1] = fb0_base_w.fb[0] - fb_sz;
-    if (mode_starter_fptr_pp->cfg0.triple_buf != 0) {
+    if (F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg0.triple_buf != 0) {
         fb0_base_w.fb[2] = fb0_base_w.fb[1] - fb_sz;
     } else {
         fb0_base_w.fb[2] = 0;
     }
-    if (mode_starter_fptr_pp->cfg1.flags & 0x80) {
+    if (F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg1.flags & 0x80) {
         cur = fb0_base_w.fb[0];
     } else if (fb0_base_w.fb[2] != 0) {
         cur = fb0_base_w.fb[2];
@@ -283,7 +283,7 @@ void mode_starter_boot_thread_entry(void) {
     osCreateThread(&boot_threads_then_yield_thread_first, 0, vi_retrace_boot_gate_release_thread_entry, NULL, &g_vi_retrace_thread_stack[0x800], 0x7F);
     osStartThread(&boot_threads_then_yield_thread_first);
     cfg = display_mode_latch_ff_screen_cfg_ptr_getter(0);
-    mode_starter_fptr_pp = cfg;
+    F5_PTR_SET(mode_starter_fptr_pp, BootCfg, cfg);
     if (cfg->f0 == 0) {
         w = cfg->cfg0.w;
         h = cfg->cfg0.h;
@@ -315,11 +315,11 @@ void mode_starter_boot_thread_entry(void) {
     }
     tv_boot_flag_latch_apply();
     vi_mode_apply_with_coldtbl(w, h, f40, f42, bpp,
-                  &fb0_base_w, fb0_base_w.fb[3], fb0_base_w.f10, (mode_starter_fptr_pp->cfg1.f04 + 0xF) & ~0xF,
-                  fb0_base_w.f18, fb0_base_w.f20, (mode_starter_fptr_pp->cfg1.f0C + 0xF) & ~0xF,
-                  fb0_base_w.f14, (mode_starter_fptr_pp->cfg1.f08 + 0xF) & ~0xF,
-                  mode_starter_fptr_pp->cfg1.flags, mode_starter_fptr_pp->cfg0.f08, mode_starter_fptr_pp->cfg1.f10, mode_starter_fptr_pp->cfg1.f12);
-    if (mode_starter_fptr_pp->entry != 0) {
+                  &fb0_base_w, fb0_base_w.fb[3], fb0_base_w.f10, (F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg1.f04 + 0xF) & ~0xF,
+                  fb0_base_w.f18, fb0_base_w.f20, (F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg1.f0C + 0xF) & ~0xF,
+                  fb0_base_w.f14, (F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg1.f08 + 0xF) & ~0xF,
+                  F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg1.flags, F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg0.f08, F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg1.f10, F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg1.f12);
+    if (F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->entry != 0) {
         engine_task_start(engine_task_alloc(8, 0x2000, 0xA, mode_starter_task_entry_sndinit_dispatch));
     }
     while (1);
@@ -359,9 +359,9 @@ s32 level_load_core_dispatch(Cfg0 *arg0, Cfg1 *arg1, Cfg2 *arg2) {
             goto ret1;
         }
         if (snd_init_ai_freq_variant(arg2->f00, arg2->f04, arg2->f05, arg2->f06, arg2->f08, arg2->f0C) == 0) {
-            mode_starter_fptr_pp->cfg0 = *arg0;
-            mode_starter_fptr_pp->cfg1 = *arg1;
-            mode_starter_fptr_pp->cfg2 = *arg2;
+            F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg0 = *arg0;
+            F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg1 = *arg1;
+            F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg2 = *arg2;
             return 1;
         }
         return 0;

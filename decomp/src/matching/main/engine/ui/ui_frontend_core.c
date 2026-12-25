@@ -28,7 +28,7 @@ typedef struct {
 extern s32 g_texAnimCount;
 extern s32 g_data_drive;
 extern s32 g_GameThreadId;
-extern TexAnim *tanim_tab;
+extern F5_PTR_CELL(TexAnim) tanim_tab;
 extern PalAnimUpdateSlot g_texAnims[8];
 
 extern void *heap_alloc(u32, s32);
@@ -51,7 +51,7 @@ extern s32 hal_TexRotatePalette(u16, u8, u8, s8);
 
 void TexAnim_Tick(f32 dt) {
     s32 n;
-    TexAnim *a = tanim_tab;
+    TexAnim *a = F5_PTR_GET(tanim_tab, TexAnim);
     for (n = g_texAnimCount; n > 0; n--, a++) {
         if (a->flags & 0x4000) {
             u16 frame = a->framePos >> 8;
@@ -79,11 +79,11 @@ u16 TexAnim_Load(char *matName, char *resName) {
     if (mat == 0xFFFF) return 0xFFFF;
     if (!hal_TexAnimBegin(mat, &lock)) return 0xFFFF;
     slot = 0;
-    while ((s32)slot < g_texAnimCount && (tanim_tab[slot].flags & 0x8000)) {
+    while ((s32)slot < g_texAnimCount && (F5_PTR_GET(tanim_tab, TexAnim)[slot].flags & 0x8000)) {
         slot++;
     }
     if ((s32)slot >= g_texAnimCount) return 0xFFFF;
-    ta = &tanim_tab[slot];
+    ta = &F5_PTR_GET(tanim_tab, TexAnim)[slot];
     ta->flags = 0x8000;
     ta->speed = 0;
     ta->framePos = 0;
@@ -117,9 +117,9 @@ u16 TexAnim_Load(char *matName, char *resName) {
 void TexAnim_Init(s32 arg0) {
     s32 i;
     g_texAnimCount = arg0;
-    tanim_tab = heap_alloc(arg0 * 0x1C, 0);
+    F5_PTR_SET(tanim_tab, TexAnim, heap_alloc(arg0 * 0x1C, 0));
     for (i = 0; i < arg0; i++) {
-        tanim_tab[i].flags = 0;
+        F5_PTR_GET(tanim_tab, TexAnim)[i].flags = 0;
     }
 }
 
@@ -129,30 +129,30 @@ void TexAnim_Shutdown(void) {
     var_s0 = 0;
     if (g_texAnimCount > 0) {
         do {
-            if (tanim_tab[var_s0].flags & 0x8000) {
-                heap_free(tanim_tab[var_s0].tex);
+            if (F5_PTR_GET(tanim_tab, TexAnim)[var_s0].flags & 0x8000) {
+                heap_free(F5_PTR_GET(tanim_tab, TexAnim)[var_s0].tex);
             }
             var_s0 += 1;
         } while (var_s0 < g_texAnimCount);
     }
-    heap_free(tanim_tab);
+    heap_free(F5_PTR_GET(tanim_tab, TexAnim));
 }
 
 void TexAnim_Play(u16 arg0, f32 arg1, u16 arg2) {
     if (arg0 < g_texAnimCount) {
-        tanim_tab[arg0].speed = (u32)(arg1 * 256.0f);
-        tanim_tab[arg0].flags = arg2 | 0xC000;
+        F5_PTR_GET(tanim_tab, TexAnim)[arg0].speed = (u32)(arg1 * 256.0f);
+        F5_PTR_GET(tanim_tab, TexAnim)[arg0].flags = arg2 | 0xC000;
     }
 }
 
 void TexAnim_SetSpeed(u16 arg0, f32 arg1) {
     if (arg0 < g_texAnimCount) {
-        tanim_tab[arg0].speed = (u32)(arg1 * 256.0f);
+        F5_PTR_GET(tanim_tab, TexAnim)[arg0].speed = (u32)(arg1 * 256.0f);
     }
 }
 
 u32 TexAnim_GetFrame(u16 arg0) {
-    TexAnim *ta = (TexAnim *)((arg0 * sizeof(TexAnim)) + (u32)tanim_tab);
+    TexAnim *ta = F5_PTR(TexAnim, (arg0 * sizeof(TexAnim)) + F5_PTR_ADDR(F5_PTR_GET(tanim_tab, TexAnim)));
     return (u32)(ta->framePos >> 8) % (u32)ta->numFrames;
 }
 

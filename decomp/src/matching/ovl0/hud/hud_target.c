@@ -141,7 +141,7 @@ typedef struct {
 } PlayerRec;
 typedef struct { u8 f0; u8 f1; u8 f2; u8 f3; } S_1216e0;
 
-extern void *g_hud_target_tex_names[];
+extern F5_PTR_CELL(void) g_hud_target_tex_names[];
 extern u32 g_LoopFlags;
 extern u16 g_LockLists[];
 extern u16 g_ObjListIds[];
@@ -213,7 +213,7 @@ u8 hud_target_entry_init(u8 slot, u8 type, u8 ammo, u8 upgraded) {
     l->cheat100 = (g_PlayerCtrlFlags & 0x80) != 0;
     l->fireOnRelease = (g_LoopFlags & 0x400) != 0;
     for (i = 0; i < 10; i++) {
-        l->mid[i] = tex_load_single(g_hud_target_tex_names[i], 0, 0x2000);
+        l->mid[i] = tex_load_single(F5_PTR_GET(g_hud_target_tex_names[i], void), 0, 0x2000);
     }
     l->hudSprites[0].cols = 1;
     l->hudSprites[0].rows = 1;

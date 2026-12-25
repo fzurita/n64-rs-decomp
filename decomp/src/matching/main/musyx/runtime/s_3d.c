@@ -695,20 +695,20 @@ bool sndUpdateListener(BfnSndListener *li, SND_FVECTOR *pos, SND_FVECTOR *dir, S
 }
 
 s32 sndRemoveEmitter(void *arg0) {
-    void **temp_v1_2;
+    void *temp_v1_2;
     void *temp_v1;
 
     if (g_musyx_snd_active != 0) {
         hwDisableIrq();
-        temp_v1 = (*(s32 **)(arg0));
+        temp_v1 = F5_PTR_LOAD(arg0, void);
         if (temp_v1 != NULL) {
-            (*(s32 ***)((s8 *)(temp_v1) + (4))) = (void **) (*(s32 ***)((s8 *)(arg0) + (4)));
+            F5_PTR_STORE((s8 *)(temp_v1) + 4, void, F5_PTR_LOAD((s8 *)(arg0) + 4, void));
         }
-        temp_v1_2 = (*(s32 ***)((s8 *)(arg0) + (4)));
+        temp_v1_2 = F5_PTR_LOAD((s8 *)(arg0) + 4, void);
         if (temp_v1_2 != NULL) {
-            *temp_v1_2 = (*(s32 **)(arg0));
+            F5_PTR_STORE(temp_v1_2, void, F5_PTR_LOAD(arg0, void));
         } else {
-            s3dListenerRoot_raw = (s32) (*(s32 **)(arg0));
+            s3dListenerRoot_raw = (s32) F5_PTR_ADDR(F5_PTR_LOAD(arg0, void));
         }
         hwEnableIrq();
         return 1;
@@ -863,20 +863,20 @@ SND_VOICEID sndAddEmitterEx(BfnSndEmitter *em_buffer, SND_FVECTOR *pos, SND_FVEC
 
 s32 _sndRemoveEmitter(void *arg0) {
     s32 temp_a0;
-    void **temp_v1_2;
+    void *temp_v1_2;
     void *temp_v1;
 
     if (g_musyx_snd_active != 0) {
         hwDisableIrq();
-        temp_v1 = (*(s32 **)(arg0));
+        temp_v1 = F5_PTR_LOAD(arg0, void);
         if (temp_v1 != NULL) {
-            (*(s32 ***)((s8 *)(temp_v1) + (4))) = (void **) (*(s32 ***)((s8 *)(arg0) + (4)));
+            F5_PTR_STORE((s8 *)(temp_v1) + 4, void, F5_PTR_LOAD((s8 *)(arg0) + 4, void));
         }
-        temp_v1_2 = (*(s32 ***)((s8 *)(arg0) + (4)));
+        temp_v1_2 = F5_PTR_LOAD((s8 *)(arg0) + 4, void);
         if (temp_v1_2 != NULL) {
-            *temp_v1_2 = (*(s32 **)(arg0));
+            F5_PTR_STORE(temp_v1_2, void, F5_PTR_LOAD(arg0, void));
         } else {
-            s3dEmitterRoot_raw = (s32) (*(s32 **)(arg0));
+            s3dEmitterRoot_raw = (s32) F5_PTR_ADDR(F5_PTR_LOAD(arg0, void));
         }
         temp_a0 = (*(s32 *)((s8 *)(arg0) + (0x34)));
         (*(s32 *)((s8 *)(arg0) + (8))) = (s32) (*(u16 *)((s8 *)(arg0) + (0xA)));

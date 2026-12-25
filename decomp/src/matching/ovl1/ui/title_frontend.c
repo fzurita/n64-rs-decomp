@@ -1506,15 +1506,15 @@ extern char g_TitleMenuText[];
 extern f32 g_TitleFrontendTimer;
 extern s8 g_TitleBiographyPage;
 extern s8 g_TitleMenuLastItem;
-extern Backdrop *g_TitlePanelBackdrop;
+extern F5_PTR_CELL(Backdrop) g_TitlePanelBackdrop;
 extern u8 g_TitleCardTextsSet;
 extern s8 g_TitleCardTurn;
 extern f32 g_TitleCardScroll;
 extern f32 g_TitleCardSpeed;
 extern f32 g_TitleCardTextFade;
 extern f32 g_TitleLettersIn;
-extern Node *g_TitleLogoNodes;
-extern WheelObj *g_TitleWheelText;
+extern F5_PTR_CELL(Node) g_TitleLogoNodes;
+extern F5_PTR_CELL(WheelObj) g_TitleWheelText;
 extern f32 g_TitleHsFade;
 extern f32 g_TitleHsFadeSpeed;
 extern u16 g_TitleRefMat;
@@ -1532,7 +1532,7 @@ extern u8 g_JukeboxSelectedIndex;
 extern u8 g_TitleDarkGold[4];
 extern MenuSetupState g_TitleMenuCopy;
 extern CtrlDef g_TitleControlGeom[14];
-extern u16 *g_TitleControlSchemes[];
+extern F5_PTR_CELL(u16) g_TitleControlSchemes[];
 extern u16 g_TitleControlOrder[];
 extern u16 g_TitleControlTextIds[];
 extern KeyMap g_TitleControlButtonIds[14];
@@ -1546,7 +1546,7 @@ extern f32 g_TitleConfirmFade;
 extern u8 g_TitleHsCursorColour[4];
 extern char g_TitleHsLineBuf[];
 extern u8 g_GameInputLocked;
-extern Backdrop *g_TitleMedalShadowBackdrop;
+extern F5_PTR_CELL(Backdrop) g_TitleMedalShadowBackdrop;
 extern Color4 g_TitleAmber;
 extern s32 g_TitleGreen;
 extern s32 g_TitleRed;
@@ -1578,39 +1578,39 @@ extern EndingNode g_EndingNode;
 extern EndingModel g_EndingShuttleDefs[];
 extern GameInfo g_GameInfo;
 extern SongEntry g_JukeboxSongs[];
-extern FontLayer *g_TallyResultLayer;
-extern Backdrop *g_TitleBackdrop;
+extern F5_PTR_CELL(FontLayer) g_TallyResultLayer;
+extern F5_PTR_CELL(Backdrop) g_TitleBackdrop;
 extern GalleryEntry g_TitleBiographyDefs[];
 extern Color4 g_TitleBlack;
 extern s8 g_TitleCardSel;
-extern void *g_TitleControllerInst;
-extern void *g_TitleFrontendPool;
-extern void *g_TitleFrontendPool2;
+extern F5_PTR_CELL(void) g_TitleControllerInst;
+extern F5_PTR_CELL(void) g_TitleFrontendPool;
+extern F5_PTR_CELL(void) g_TitleFrontendPool2;
 extern Color4 g_TitleGold;
-extern Backdrop *g_TitleHsCursor;
-extern void *g_TitleHsHiddenPool;
-extern void *g_TitleInfoGlow;
+extern F5_PTR_CELL(Backdrop) g_TitleHsCursor;
+extern F5_PTR_CELL(void) g_TitleHsHiddenPool;
+extern F5_PTR_CELL(void) g_TitleInfoGlow;
 extern Color4 g_TitleLightBlue;
-extern Backdrop *g_TitleLogoBackdrop;
+extern F5_PTR_CELL(Backdrop) g_TitleLogoBackdrop;
 extern FontLayer g_TitleLogoShadowLayer;
-extern MedalModelInst *g_TitleMedalInst;
-extern SubNode *g_TitleMedalLayerObj[3];
+extern F5_PTR_CELL(MedalModelInst) g_TitleMedalInst;
+extern F5_PTR_CELL(SubNode) g_TitleMedalLayerObj[3];
 extern MedalHalLight g_TitleMedalLights[2];
-extern FontLayer *g_TitleMedalShadow2Layer;
-extern FontLayer *g_TitleMedalShadowLayer;
+extern F5_PTR_CELL(FontLayer) g_TitleMedalShadow2Layer;
+extern F5_PTR_CELL(FontLayer) g_TitleMedalShadowLayer;
 extern OptDef g_TitleMenuOptionDefs[];
 extern Color4 g_TitlePale;
 extern MedalHalLight g_TitleRebelLights[2];
-extern ModelInst *g_TitleRebelLogoInsts[];
-extern SubNode **g_TitleRebelRefFaceNode;
+extern F5_PTR_CELL(ModelInst) g_TitleRebelLogoInsts[];
+extern F5_PTR_CELL(F5Ptr32) g_TitleRebelRefFaceNode;
 extern SaveSlot g_TitleSaveSlots[3];
-extern Backdrop *g_TitleSheetBackdrop;
-extern Backdrop *g_TitleSkywalkerHead;
-extern BarLayer *g_TitleSlider;
+extern F5_PTR_CELL(Backdrop) g_TitleSheetBackdrop;
+extern F5_PTR_CELL(Backdrop) g_TitleSkywalkerHead;
+extern F5_PTR_CELL(BarLayer) g_TitleSlider;
 extern u32 g_TitleSongSeq;
-extern void *g_TitleSpeechQueue;
+extern F5_PTR_CELL(void) g_TitleSpeechQueue;
 extern HalView g_TitleView;
-extern u8 *g_TitleWheelLetters;
+extern F5_PTR_CELL(u8) g_TitleWheelLetters;
 extern Color4 g_TitleWhite;
 
 extern char *strcpy(char *, const char *);
@@ -1932,7 +1932,7 @@ void Title_MainRun(u8 a, u8 b) {
     Title_StartMusic();
     option_Get(&g_TitleView);
     SaveSlots_Clear();
-    g_TitleWheelText = ui_passcode_wheel_init();
+    F5_PTR_SET(g_TitleWheelText, WheelObj, ui_passcode_wheel_init());
     logoFade = 0.0f;
     prevMenuT = 0.0f;
     eraseFade = 0.0f;
@@ -1941,30 +1941,30 @@ void Title_MainRun(u8 a, u8 b) {
     passFade = 0.0f;
     slotFade = 0.0f;
     infoFade = 0.0f;
-    ui_screen_options_slider_create(g_TitleFrontendPool, 0xF);
+    ui_screen_options_slider_create(F5_PTR_GET(g_TitleFrontendPool, void), 0xF);
     star = Star_Alloc();
     ctrlBtns = ui_screen_controller_items_init();
     bgIndex = Rand_Next() % 7;
-    g_TitleSheetBackdrop = backdrop_page_alloc(2, 0x40, 0x20, 0);
-    g_TitlePanelBackdrop = Backdrop_CreateSub(g_TitleSheetBackdrop, 0xC0, 0xA0, 0, 0, 0);
-    ui_layer_list_insert_sorted(g_TitleFrontendPool, Backdrop_GetLayer(g_TitlePanelBackdrop), 0x14);
-    backdrop_shadow_create(g_TitleFrontendPool, g_TitlePanelBackdrop, 8.0f, 0x14);
+    F5_PTR_SET(g_TitleSheetBackdrop, Backdrop, backdrop_page_alloc(2, 0x40, 0x20, 0));
+    F5_PTR_SET(g_TitlePanelBackdrop, Backdrop, Backdrop_CreateSub(F5_PTR_GET(g_TitleSheetBackdrop, Backdrop), 0xC0, 0xA0, 0, 0, 0));
+    ui_layer_list_insert_sorted(F5_PTR_GET(g_TitleFrontendPool, void), Backdrop_GetLayer(F5_PTR_GET(g_TitlePanelBackdrop, Backdrop)), 0x14);
+    backdrop_shadow_create(F5_PTR_GET(g_TitleFrontendPool, void), F5_PTR_GET(g_TitlePanelBackdrop, Backdrop), 8.0f, 0x14);
     for (i = 0; i < 3; i++) {
         FontLayer *l;
-        g_TitleSaveSlots[i].picture = Backdrop_CreateSub(g_TitleSheetBackdrop, 0x100, 0xA0, 0, 0x100, 0xA0);
-        backdrop_shadow_create(g_TitleFrontendPool, g_TitleSaveSlots[i].picture, 12.0f, 0x14);
+        g_TitleSaveSlots[i].picture = Backdrop_CreateSub(F5_PTR_GET(g_TitleSheetBackdrop, Backdrop), 0x100, 0xA0, 0, 0x100, 0xA0);
+        backdrop_shadow_create(F5_PTR_GET(g_TitleFrontendPool, void), g_TitleSaveSlots[i].picture, 12.0f, 0x14);
         l = Backdrop_GetLayer(g_TitleSaveSlots[i].picture);
         l->flags |= 0x20;
-        ui_layer_list_insert_sorted(g_TitleFrontendPool, l, 0x14);
+        ui_layer_list_insert_sorted(F5_PTR_GET(g_TitleFrontendPool, void), l, 0x14);
     }
-    g_TitleHsCursor = backdrop_load_tiled("hilite", 0x80, 0x20, 1);
-    ui_layer_list_insert_sorted(g_TitleFrontendPool, Backdrop_GetLayer(g_TitleHsCursor), 0x2D);
+    F5_PTR_SET(g_TitleHsCursor, Backdrop, backdrop_load_tiled("hilite", 0x80, 0x20, 1));
+    ui_layer_list_insert_sorted(F5_PTR_GET(g_TitleFrontendPool, void), Backdrop_GetLayer(F5_PTR_GET(g_TitleHsCursor, Backdrop)), 0x2D);
     strcpy(name, "title");
     if (b != 0) {
         sprintf(name, "back%d", bgIndex + 1);
     }
-    g_TitleBackdrop = backdrop_jpeg_create(name, 2, 0x40, 0x20, 0, g_GameThreadId);
-    Backdrop_SetPosition(g_TitleBackdrop, -0x100, -0xE0);
+    F5_PTR_SET(g_TitleBackdrop, Backdrop, backdrop_jpeg_create(name, 2, 0x40, 0x20, 0, g_GameThreadId));
+    Backdrop_SetPosition(F5_PTR_GET(g_TitleBackdrop, Backdrop), -0x100, -0xE0);
     Title_CreateLogo();
     if (b != 0xB) {
         g_TitleSongSeq = sndSeqPlay(1, 1, sound_get_song_data(1), NULL);
@@ -2020,7 +2020,7 @@ void Title_MainRun(u8 a, u8 b) {
             if (bgFade > 1.0f) {
                 bgFade = 1.0f;
             }
-            layer = Backdrop_GetLayer(g_TitleBackdrop);
+            layer = Backdrop_GetLayer(F5_PTR_GET(g_TitleBackdrop, Backdrop));
             layer->flags |= 2;
             layer->color.r = (u8)(u32)(bgFade * 255.0f);
             layer->color.g = (u8)(u32)(bgFade * 255.0f);
@@ -2030,13 +2030,13 @@ void Title_MainRun(u8 a, u8 b) {
                 bgDone = 1;
             }
         }
-        g_TitleLogoNodes = NULL;
+        F5_PTR_SET(g_TitleLogoNodes, Node, NULL);
         g_TitleView.root = NULL;
         g_TitleView.lights = NULL;
         g_TitleView.bitmaps = NULL;
         dc0_retry_wait();
         ring_cursor_zeroer();
-        g_TitleView.backBitmaps = Backdrop_GetLayer(g_TitleBackdrop);
+        g_TitleView.backBitmaps = Backdrop_GetLayer(F5_PTR_GET(g_TitleBackdrop, Backdrop));
         dl_segment_begin(&g_TitleView);
         frame_counter_reset();
         g_TitleView.backBitmaps = NULL;
@@ -2148,7 +2148,7 @@ void Title_MainRun(u8 a, u8 b) {
                             strcpy(name, "black");
                         }
                         if (g_TitleKeepBackdrop == 0) {
-                            jpeg_stream_request(g_TitleSheetBackdrop, name);
+                            jpeg_stream_request(F5_PTR_GET(g_TitleSheetBackdrop, Backdrop), name);
                         }
                         state = 1;
                         break;
@@ -2164,7 +2164,7 @@ void Title_MainRun(u8 a, u8 b) {
                             nameLen = 0;
                             g_TitleSlotFade = 1.0f;
                             newStage = 0;
-                            ui_passcode_wheel_config(g_TitleWheelText, 0.65f, -14.0f);
+                            ui_passcode_wheel_config(F5_PTR_GET(g_TitleWheelText, WheelObj), 0.65f, -14.0f);
                             Menu_SetPending(menu, string_table_get(0xBF));
                             g_TitleLettersIn = 0.0f;
                             state = 7;
@@ -2181,7 +2181,7 @@ void Title_MainRun(u8 a, u8 b) {
                     case MENUITEM_START_GAME:
                     L_fade_game:
                         if (!(Fade_IsActive() & 0xFF)) {
-                            Fade_Begin(g_TitleFrontendPool2, &g_TitleView, 16.0f);
+                            Fade_Begin(F5_PTR_GET(g_TitleFrontendPool2, void), &g_TitleView, 16.0f);
                             sndSeqVolume(0, 0x190, g_TitleSongSeq, 1);
                             state = 3;
                         }
@@ -2340,7 +2340,7 @@ void Title_MainRun(u8 a, u8 b) {
                 break;
             }
             if ((jpeg_stream_is_done(&clr1) & 0xFF) || g_TitleKeepBackdrop != 0) {
-                Star_Init(star, Rand_Next() & 3, g_TitleBackdrop, g_TitleSheetBackdrop);
+                Star_Init(star, Rand_Next() & 3, F5_PTR_GET(g_TitleBackdrop, Backdrop), F5_PTR_GET(g_TitleSheetBackdrop, Backdrop));
                 if (b & 2) {
                     sndSeqVolume(0, 0x1F4, g_TitleSongSeq, 1);
                 }
@@ -2378,7 +2378,7 @@ void Title_MainRun(u8 a, u8 b) {
                         break;
                     case MENUPAGE_PASSCODE:
                         sndFXStart(0x7A, 0x3C, 0x40);
-                        ui_passcode_wheel_config(g_TitleWheelText, 0.14f, -2.7f);
+                        ui_passcode_wheel_config(F5_PTR_GET(g_TitleWheelText, WheelObj), 0.14f, -2.7f);
                         passFade = 0.0f;
                         codeLen = 0;
                         state = 0xD;
@@ -2404,7 +2404,7 @@ void Title_MainRun(u8 a, u8 b) {
             menuT -= dt;
             if (menuT < 0.0f) {
                 menuT = 0.0f;
-                if (Fade_Update(g_TitleFrontendPool2, &g_TitleView, dt) & 0xFF) {
+                if (Fade_Update(F5_PTR_GET(g_TitleFrontendPool2, void), &g_TitleView, dt) & 0xFF) {
                     quit = 1;
                 }
             }
@@ -2451,30 +2451,30 @@ void Title_MainRun(u8 a, u8 b) {
             goto L_menu_nav;
 
         case TITLE_STATE_BIOGRAPHY:
-            layer = Backdrop_GetLayer(g_TitlePanelBackdrop);
-            backdrop_shadow_update(g_TitleFrontendPool, g_TitleFrontendPool, g_TitlePanelBackdrop, 0.0f);
-            FontGlow_Update(g_TitleInfoGlow, dt);
+            layer = Backdrop_GetLayer(F5_PTR_GET(g_TitlePanelBackdrop, Backdrop));
+            backdrop_shadow_update(F5_PTR_GET(g_TitleFrontendPool, void), F5_PTR_GET(g_TitleFrontendPool, void), F5_PTR_GET(g_TitlePanelBackdrop, Backdrop), 0.0f);
+            FontGlow_Update(F5_PTR_GET(g_TitleInfoGlow, void), dt);
             switch (infoStage) {
             case BIO_STAGE_LOAD:
-                layer = Backdrop_GetLayer(g_TitlePanelBackdrop);
+                layer = Backdrop_GetLayer(F5_PTR_GET(g_TitlePanelBackdrop, Backdrop));
                 layer->cols = g_TitleBiographyDefs[g_TitleBiographyPage].width / 64;
                 layer->rows = g_TitleBiographyDefs[g_TitleBiographyPage].height / 32;
-                g_TitlePanelBackdrop->shadowW = g_TitleBiographyDefs[g_TitleBiographyPage].width;
-                g_TitlePanelBackdrop->shadowH = g_TitleBiographyDefs[g_TitleBiographyPage].height;
-                Backdrop_CopyTileIds(g_TitlePanelBackdrop, g_TitleSheetBackdrop, 0);
+                F5_PTR_GET(g_TitlePanelBackdrop, Backdrop)->shadowW = g_TitleBiographyDefs[g_TitleBiographyPage].width;
+                F5_PTR_GET(g_TitlePanelBackdrop, Backdrop)->shadowH = g_TitleBiographyDefs[g_TitleBiographyPage].height;
+                Backdrop_CopyTileIds(F5_PTR_GET(g_TitlePanelBackdrop, Backdrop), F5_PTR_GET(g_TitleSheetBackdrop, Backdrop), 0);
                 infoStage = 1;
-                jpeg_stream_request(g_TitlePanelBackdrop, g_TitleBiographyDefs[g_TitleBiographyPage].picture);
-                Backdrop_SetPosition(g_TitlePanelBackdrop, (s16)(g_TitleBiographyDefs[g_TitleBiographyPage].x + (u16)-0x100),
+                jpeg_stream_request(F5_PTR_GET(g_TitlePanelBackdrop, Backdrop), g_TitleBiographyDefs[g_TitleBiographyPage].picture);
+                Backdrop_SetPosition(F5_PTR_GET(g_TitlePanelBackdrop, Backdrop), (s16)(g_TitleBiographyDefs[g_TitleBiographyPage].x + (u16)-0x100),
                                    (s16)(g_TitleBiographyDefs[g_TitleBiographyPage].y + (u16)-0xE0));
                 sndSeqVolume(0x3C, 0x1F4, g_TitleSongSeq, 0);
                 break;
             case BIO_STAGE_WAIT_STREAM:
                 if (jpeg_stream_is_done(&clr2) & 0xFF) {
-                    g_TitleSpeechQueue = SpeechQueue_Create(g_TitleBiographyDefs[g_TitleBiographyPage].speech, 0.7f, 0x7D);
+                    F5_PTR_SET(g_TitleSpeechQueue, void, SpeechQueue_Create(g_TitleBiographyDefs[g_TitleBiographyPage].speech, 0.7f, 0x7D));
                     Font_SetLayoutMode(0xD, 0, 0x1A1);
-                    FontGlow_Start(g_TitleInfoGlow, string_table_get(g_TitleBiographyDefs[g_TitleBiographyPage].bioTextId), 8);
+                    FontGlow_Start(F5_PTR_GET(g_TitleInfoGlow, void), string_table_get(g_TitleBiographyDefs[g_TitleBiographyPage].bioTextId), 8);
                     Font_SetLayoutMode(2, 0x200, 0);
-                    LayerPool_SetVisible(g_TitleFrontendPool, layer, 1);
+                    LayerPool_SetVisible(F5_PTR_GET(g_TitleFrontendPool, void), layer, 1);
                     layer->flags |= 3;
                     layer->color.a = 0;
                     infoFade = 0.0f;
@@ -2518,10 +2518,10 @@ void Title_MainRun(u8 a, u8 b) {
                     g_TitleBiographyPage--;
                     sndFXStart(0x17, 0x6E, 0x40);
                 L_info_erase:
-                    FontGlow_StartErase(g_TitleInfoGlow);
+                    FontGlow_StartErase(F5_PTR_GET(g_TitleInfoGlow, void));
                     layer->flags |= 3;
-                    if (g_TitleSpeechQueue != NULL) {
-                        Scroller_RequestStop(g_TitleSpeechQueue);
+                    if (F5_PTR_GET(g_TitleSpeechQueue, void) != NULL) {
+                        Scroller_RequestStop(F5_PTR_GET(g_TitleSpeechQueue, void));
                     }
                     infoFade = 0.0f;
                     infoStage = 4;
@@ -2536,8 +2536,8 @@ void Title_MainRun(u8 a, u8 b) {
                     infoFade = 1.0f;
                 }
                 layer->color.a = (u8)(u32)((1.0f - infoFade) * 255.0f);
-                if (infoFade == 1.0f && (FontGlow_IsIdle(g_TitleInfoGlow) & 0xFF)) {
-                    LayerPool_SetVisible(g_TitleFrontendPool, layer, 0);
+                if (infoFade == 1.0f && (FontGlow_IsIdle(F5_PTR_GET(g_TitleInfoGlow, void)) & 0xFF)) {
+                    LayerPool_SetVisible(F5_PTR_GET(g_TitleFrontendPool, void), layer, 0);
                     if (leaveToMenu != 0) {
                         nextScreen = menu->backPage;
                     }
@@ -2606,7 +2606,7 @@ void Title_MainRun(u8 a, u8 b) {
                 layer->flags |= 1;
                 layer->color.a = (u8)(u32)(g_TitleSlotFade * 255.0f);
                 if (g_TitleSlotFade == 0.0f) {
-                    LayerPool_SetVisible(g_TitleFrontendPool, layer, 0);
+                    LayerPool_SetVisible(F5_PTR_GET(g_TitleFrontendPool, void), layer, 0);
                     SaveSlots_Select(g_TitleCardSel, "level0");
                     newStage = 1;
                 }
@@ -2631,11 +2631,11 @@ void Title_MainRun(u8 a, u8 b) {
                 if (g_TitleLettersIn > 1.0f) {
                     g_TitleLettersIn = 1.0f;
                 }
-                letter = ui_passcode_wheel_update(&g_TitleView, g_TitleWheelText, a, math_ease_in_out_quad(g_TitleLettersIn), dt, 1, state, 1);
-                if (g_TitleWheelText->speed == 0.0f) {
+                letter = ui_passcode_wheel_update(&g_TitleView, F5_PTR_GET(g_TitleWheelText, WheelObj), a, math_ease_in_out_quad(g_TitleLettersIn), dt, 1, state, 1);
+                if (F5_PTR_GET(g_TitleWheelText, WheelObj)->speed == 0.0f) {
                     if (Input_GetMenuKeys(a) & 0x9000) {
                         if (nameLen < 3) {
-                            menu->items[0][nameLen++] = g_TitleWheelLetters[letter];
+                            menu->items[0][nameLen++] = F5_PTR_GET(g_TitleWheelLetters, u8)[letter];
                             sndFXStart(0x30, 0x50, 0x40);
                             Menu_ShowItems(menu, 1, 0);
                         } else {
@@ -2662,7 +2662,7 @@ void Title_MainRun(u8 a, u8 b) {
                 if (g_TitleSlotFade > 1.0f) {
                     g_TitleSlotFade = 1.0f;
                 }
-                ui_passcode_wheel_update(&g_TitleView, g_TitleWheelText, a, math_ease_in_out_quad(1.0f - g_TitleSlotFade), dt, 0, state, 0);
+                ui_passcode_wheel_update(&g_TitleView, F5_PTR_GET(g_TitleWheelText, WheelObj), a, math_ease_in_out_quad(1.0f - g_TitleSlotFade), dt, 0, state, 0);
                 SaveSlots_SetColours(g_TitleSlotFade, 0, 1, 0, 0);
             } else {
                 goto L_menu_nav;
@@ -2769,11 +2769,11 @@ void Title_MainRun(u8 a, u8 b) {
                 passFade = 1.0f;
             }
             if (menu->selected == 0) {
-                u8 letter = ui_passcode_wheel_update(&g_TitleView, g_TitleWheelText, a, math_ease_in_out_quad(passFade), dt, 1, state, 1);
-                if (g_TitleWheelText->speed == 0.0f) {
+                u8 letter = ui_passcode_wheel_update(&g_TitleView, F5_PTR_GET(g_TitleWheelText, WheelObj), a, math_ease_in_out_quad(passFade), dt, 1, state, 1);
+                if (F5_PTR_GET(g_TitleWheelText, WheelObj)->speed == 0.0f) {
                     if (Input_GetMenuKeys(a) & 0x9000) {
                         if (codeLen < 8) {
-                            menu->items[0][codeLen++] = g_TitleWheelLetters[letter];
+                            menu->items[0][codeLen++] = F5_PTR_GET(g_TitleWheelLetters, u8)[letter];
                             sndFXStart(0x30, 0x50, 0x40);
                             Menu_ShowItems(menu, 1, 0);
                         } else {
@@ -2793,8 +2793,8 @@ void Title_MainRun(u8 a, u8 b) {
                 pad_button_states_clear(a, 0xC04300);
             } else {
                 pad_button_states_clear(a, 0xC00300);
-                ui_passcode_wheel_update(&g_TitleView, g_TitleWheelText, a, math_ease_in_out_quad(passFade), dt, 0, state, 0);
-                g_TitleWheelText->time = 0.0f;
+                ui_passcode_wheel_update(&g_TitleView, F5_PTR_GET(g_TitleWheelText, WheelObj), a, math_ease_in_out_quad(passFade), dt, 0, state, 0);
+                F5_PTR_GET(g_TitleWheelText, WheelObj)->time = 0.0f;
             }
             goto L_menu_nav;
 
@@ -2803,7 +2803,7 @@ void Title_MainRun(u8 a, u8 b) {
             if (passFade < 0.0f) {
                 passFade = 0.0f;
             }
-            ui_passcode_wheel_update(&g_TitleView, g_TitleWheelText, a, math_ease_in_out_quad(passFade), dt, 0, state, 0);
+            ui_passcode_wheel_update(&g_TitleView, F5_PTR_GET(g_TitleWheelText, WheelObj), a, math_ease_in_out_quad(passFade), dt, 0, state, 0);
             if (passFade == 0.0f) {
                 nextScreen = menu->backPage;
                 goto L_switch_screen;
@@ -2827,7 +2827,7 @@ void Title_MainRun(u8 a, u8 b) {
                 sndFXStart(0x6C, 0x64, 0x40);
             }
             if (g_TitleHsFade == 0.0f && g_TitleHsFadeSpeed < 0.0f) {
-                LayerPool_SetVisible(g_TitleFrontendPool, Backdrop_GetLayer(g_TitleHsCursor), 0);
+                LayerPool_SetVisible(F5_PTR_GET(g_TitleFrontendPool, void), Backdrop_GetLayer(F5_PTR_GET(g_TitleHsCursor, Backdrop)), 0);
                 nextScreen = menu->backPage;
                 goto L_switch_screen;
             }
@@ -2931,7 +2931,7 @@ void Title_MainRun(u8 a, u8 b) {
                 if (volFade > 1.0f) {
                     volFade = 1.0f;
                 }
-                ui_screen_options_slider_update(g_TitleFrontendPool, volFade, yF, vol[volIdx]);
+                ui_screen_options_slider_update(F5_PTR_GET(g_TitleFrontendPool, void), volFade, yF, vol[volIdx]);
                 Font_SetLayerAlpha(5, menu->selected, (u8)(u32)((1.0f - volFade * 0.75f) * 254.0f));
                 Font_SetLayerAlpha(8, 1, (u8)(u32)(volFade * 254.0f));
                 Font_SetLayerAlpha(8, 2, (u8)(u32)(volFade * 254.0f));
@@ -2944,9 +2944,9 @@ void Title_MainRun(u8 a, u8 b) {
                     sndFXStart((Rand_Next() & 1) ? 0x19 : 0xA, 0x7F, 0x40);
                     lastMusicVol = vol[1];
                 }
-                if (lastSpeechVol != vol[2] && !(pad_read_buttons(a) & 0xC00300) && g_TitleSpeechQueue == NULL) {
+                if (lastSpeechVol != vol[2] && !(pad_read_buttons(a) & 0xC00300) && F5_PTR_GET(g_TitleSpeechQueue, void) == NULL) {
                     g_TitleVolumeSpeech[0] = g_TitleVolumeSpeechIds[Rand_Next() & 3];
-                    g_TitleSpeechQueue = SpeechQueue_Create(g_TitleVolumeSpeech, 0.7f, 0x7F);
+                    F5_PTR_SET(g_TitleSpeechQueue, void, SpeechQueue_Create(g_TitleVolumeSpeech, 0.7f, 0x7F));
                     lastSpeechVol = vol[2];
                 }
                 if (pad_read_buttons(a) & 0x800200) {
@@ -2961,7 +2961,7 @@ void Title_MainRun(u8 a, u8 b) {
                         audio_options_apply();
                     }
                 }
-                ui_screen_options_slider_update(g_TitleFrontendPool, volFade, yF, vol[volIdx]);
+                ui_screen_options_slider_update(F5_PTR_GET(g_TitleFrontendPool, void), volFade, yF, vol[volIdx]);
                 g_TitleSpeechMuted = (vol[2] == 0);
                 Menu_SetItemStates(menu, a);
                 if (Input_GetMenuKeys(a) & 0xD000) {
@@ -2975,7 +2975,7 @@ void Title_MainRun(u8 a, u8 b) {
                 if (volFade > 1.0f) {
                     volFade = 1.0f;
                 }
-                ui_screen_options_slider_update(g_TitleFrontendPool, 1.0f - volFade, yF, vol[volIdx]);
+                ui_screen_options_slider_update(F5_PTR_GET(g_TitleFrontendPool, void), 1.0f - volFade, yF, vol[volIdx]);
                 Font_SetLayerAlpha(5, menu->selected, (u8)(u32)((1.0f - (1.0f - volFade) * 0.75f) * 254.0f));
                 Font_SetLayerAlpha(8, 1, (u8)(u32)((1.0f - volFade) * 254.0f));
                 Font_SetLayerAlpha(8, 2, (u8)(u32)((1.0f - volFade) * 254.0f));
@@ -2997,7 +2997,7 @@ void Title_MainRun(u8 a, u8 b) {
         Slider_SetStyle(0, 1.0f);
         Menu_UpdatePending(menu, dt);
         layer = Backdrop_GetLayer(g_TitleSaveSlots[g_TitleCardSel].picture);
-        if (ui_layer_list_is_visible(g_TitleFrontendPool, layer) & 0xFF) {
+        if (ui_layer_list_is_visible(F5_PTR_GET(g_TitleFrontendPool, void), layer) & 0xFF) {
             Title_SetFontAlpha(((f32)layer->color.a / 255.0f) * g_TitleCardTextFade);
             slotVis = 1;
         } else if (slotVis != 0) {
@@ -3007,13 +3007,13 @@ void Title_MainRun(u8 a, u8 b) {
         {
             u16 j;
             for (j = 0; j < 3; j++) {
-                backdrop_shadow_update(g_TitleFrontendPool, g_TitleFrontendPool, g_TitleSaveSlots[j].picture, -2.0f);
+                backdrop_shadow_update(F5_PTR_GET(g_TitleFrontendPool, void), F5_PTR_GET(g_TitleFrontendPool, void), g_TitleSaveSlots[j].picture, -2.0f);
             }
         }
-        if (g_TitleSpeechQueue != NULL) {
-            if ((SpeechQueue_Update(g_TitleSpeechQueue, dt) & 0xFF) == 1) {
+        if (F5_PTR_GET(g_TitleSpeechQueue, void) != NULL) {
+            if ((SpeechQueue_Update(F5_PTR_GET(g_TitleSpeechQueue, void), dt) & 0xFF) == 1) {
                 sndSeqVolume(0x78, 0x1F4, g_TitleSongSeq, 0);
-                g_TitleSpeechQueue = NULL;
+                F5_PTR_SET(g_TitleSpeechQueue, void, NULL);
             }
         }
         if (state == 2) {
@@ -3032,14 +3032,14 @@ void Title_MainRun(u8 a, u8 b) {
             } while (0);
         }
         if (!(b & 2) || lb8 < 0.0f) {
-            layer = Backdrop_GetLayer(g_TitleLogoBackdrop);
+            layer = Backdrop_GetLayer(F5_PTR_GET(g_TitleLogoBackdrop, Backdrop));
             layer->color.a = (u8)(u32)(menuT * 255.0f);
-            LayerPool_SetVisible(g_TitleFrontendPool, layer, menu->pageId == 0);
+            LayerPool_SetVisible(F5_PTR_GET(g_TitleFrontendPool, void), layer, menu->pageId == 0);
             g_TitleLogoShadowLayer.color.a = (u8)(u32)(menuT * 128.0f);
-            LayerPool_SetVisible(g_TitleFrontendPool, &g_TitleLogoShadowLayer, menu->pageId == 0);
-            layer = Backdrop_GetLayer(g_TitleSkywalkerHead);
+            LayerPool_SetVisible(F5_PTR_GET(g_TitleFrontendPool, void), &g_TitleLogoShadowLayer, menu->pageId == 0);
+            layer = Backdrop_GetLayer(F5_PTR_GET(g_TitleSkywalkerHead, Backdrop));
             layer->color.a = (u8)(u32)(menuT * 255.0f);
-            LayerPool_SetVisible(g_TitleFrontendPool, layer, menu->pageId == 0);
+            LayerPool_SetVisible(F5_PTR_GET(g_TitleFrontendPool, void), layer, menu->pageId == 0);
             Title_UpdateTransition(menu, menuT);
         }
         if (state == 4) {
@@ -3066,18 +3066,18 @@ void Title_MainRun(u8 a, u8 b) {
         if (quit == 1) {
             break;
         }
-        g_TitleView.bitmaps = LayerPool_BuildDrawList(g_TitleFrontendPool2);
-        g_TitleView.backBitmaps = LayerPool_BuildDrawList(g_TitleFrontendPool);
+        g_TitleView.bitmaps = LayerPool_BuildDrawList(F5_PTR_GET(g_TitleFrontendPool2, void));
+        g_TitleView.backBitmaps = LayerPool_BuildDrawList(F5_PTR_GET(g_TitleFrontendPool, void));
         dl_segment_begin(&g_TitleView);
-        if (g_TitleLogoNodes != NULL) {
+        if (F5_PTR_GET(g_TitleLogoNodes, Node) != NULL) {
             frame_counter_reset();
             g_TitleView.bitmaps = NULL;
             g_TitleView.backBitmaps = NULL;
-            g_TitleView.root = g_TitleLogoNodes;
+            g_TitleView.root = F5_PTR_GET(g_TitleLogoNodes, Node);
             dl_segment_begin(&g_TitleView);
         }
         frame_counter_reset();
-        g_TitleView.bitmaps = LayerPool_BuildDrawList(g_TitleHsHiddenPool);
+        g_TitleView.bitmaps = LayerPool_BuildDrawList(F5_PTR_GET(g_TitleHsHiddenPool, void));
         g_TitleView.backBitmaps = NULL;
         g_TitleView.root = NULL;
         dl_segment_begin(&g_TitleView);
@@ -3086,7 +3086,7 @@ void Title_MainRun(u8 a, u8 b) {
     }
     Title_Shutdown(1);
     present_barrier_and_frame_record_drain();
-    Fade_End(g_TitleFrontendPool2, &g_TitleView);
+    Fade_End(F5_PTR_GET(g_TitleFrontendPool2, void), &g_TitleView);
     sndSilence();
     while (!(sndIsIdle() & 0xFF)) {
     }
@@ -3128,13 +3128,13 @@ void Title_CreateLogo(void) {
     u16 x, y;
     s32 rank;
 
-    g_TitleLogoBackdrop = backdrop_load_tiled((char *)s_cr_9454, 0x40, 0x20, 0);
-    s = Backdrop_GetLayer(g_TitleLogoBackdrop);
+    F5_PTR_SET(g_TitleLogoBackdrop, Backdrop, backdrop_load_tiled((char *)s_cr_9454, 0x40, 0x20, 0));
+    s = Backdrop_GetLayer(F5_PTR_GET(g_TitleLogoBackdrop, Backdrop));
     s->flags |= 3;
     s->scaleY = 1.075f;
     s->scaleX = 1.075f;
-    Backdrop_SetPosition(g_TitleLogoBackdrop, -0xD0, -0xC5);
-    ui_layer_list_insert_sorted(g_TitleFrontendPool, s, 0x23);
+    Backdrop_SetPosition(F5_PTR_GET(g_TitleLogoBackdrop, Backdrop), -0xD0, -0xC5);
+    ui_layer_list_insert_sorted(F5_PTR_GET(g_TitleFrontendPool, void), s, 0x23);
     c_memcpy(&g_TitleLogoShadowLayer, s, 0x30);
     g_TitleLogoShadowLayer.x = s->x + 5.0f;
     g_TitleLogoShadowLayer.y = s->y + 5.0f;
@@ -3149,7 +3149,7 @@ void Title_CreateLogo(void) {
             g_TitleLogoShadowLayer.mats[y * s->cols + x] = 0xFFFF;
         }
     }
-    ui_layer_list_insert_sorted(g_TitleFrontendPool, &g_TitleLogoShadowLayer, 0x25);
+    ui_layer_list_insert_sorted(F5_PTR_GET(g_TitleFrontendPool, void), &g_TitleLogoShadowLayer, 0x25);
     rank = (g_GameInfo.progress >> 7) & 1;
     if (g_GameInfo.progress & 0x100) rank = 2;
     if (g_GameInfo.progress & 0x200) rank = 3;
@@ -3163,12 +3163,12 @@ void Title_CreateLogo(void) {
     if (g_GameInfo.progress & 0x20000) rank = 11;
     if (g_GameInfo.progress & 0x40000) rank = 12;
     sprintf(buf, (char *)s_cr_945c, rank);
-    g_TitleSkywalkerHead = backdrop_load_tiled(buf, 0x20, 0x20, 0);
-    s = Backdrop_GetLayer(g_TitleSkywalkerHead);
+    F5_PTR_SET(g_TitleSkywalkerHead, Backdrop, backdrop_load_tiled(buf, 0x20, 0x20, 0));
+    s = Backdrop_GetLayer(F5_PTR_GET(g_TitleSkywalkerHead, Backdrop));
     s->flags |= 3;
-    Backdrop_SetPosition(g_TitleSkywalkerHead, 0x83, -0x86);
+    Backdrop_SetPosition(F5_PTR_GET(g_TitleSkywalkerHead, Backdrop), 0x83, -0x86);
     s->scaleX = 0.8f;
-    ui_layer_list_insert_sorted(g_TitleFrontendPool, s, 0x22);
+    ui_layer_list_insert_sorted(F5_PTR_GET(g_TitleFrontendPool, void), s, 0x22);
 }
 
 static const char s_cr_9474[] = "level%d";
@@ -3207,7 +3207,7 @@ void SaveSlots_Load(void) {
             arg = NULL;
         }
         Title_FormatMedals(arg);
-        Backdrop_CopyTileIds(g_TitleSaveSlots[i].picture, g_TitleSheetBackdrop, i * 20);
+        Backdrop_CopyTileIds(g_TitleSaveSlots[i].picture, F5_PTR_GET(g_TitleSheetBackdrop, Backdrop), i * 20);
         SaveSlots_Select(i, buf);
         g_TitleSaveSlots[i].fade = 0.0f;
         g_TitleSaveSlots[i].scale = 1.0f;
@@ -3320,7 +3320,7 @@ void SaveSlots_Refresh(u8 slot, char *newName, f32 dt) {
         }
         alpha = (u8)(a * 255.0f);
         l->alpha = alpha;
-        LayerPool_SetVisible(g_TitleFrontendPool, l, alpha != 0);
+        LayerPool_SetVisible(F5_PTR_GET(g_TitleFrontendPool, void), l, alpha != 0);
     }
 }
 
@@ -3415,9 +3415,9 @@ void Title_FormatMedals(u8 *arg0) {
     Font_SetText(8, (char *)s_cr_953c, 1, -0x74, -0x7F);
     Font_SetText(8, buf, 2, -0x7C, -0x7F);
     Font_SetText(8, buf, 3, -0x7B, -0x7D);
-    LayerPool_SetPriority(g_TitleFrontendPool, Font_GetLayer(8, 1), 0xF);
-    LayerPool_SetPriority(g_TitleFrontendPool, Font_GetLayer(8, 2), 0xA);
-    LayerPool_SetPriority(g_TitleFrontendPool, Font_GetLayer(8, 3), 0xC);
+    LayerPool_SetPriority(F5_PTR_GET(g_TitleFrontendPool, void), Font_GetLayer(8, 1), 0xF);
+    LayerPool_SetPriority(F5_PTR_GET(g_TitleFrontendPool, void), Font_GetLayer(8, 2), 0xA);
+    LayerPool_SetPriority(F5_PTR_GET(g_TitleFrontendPool, void), Font_GetLayer(8, 3), 0xC);
     Font_SetLayerColour(8, 1, &g_TitlePale);
     Font_SetLayerColour(8, 2, &g_TitlePale);
     Font_SetLayerColour(8, 3, &g_TitleBlack);
@@ -3444,32 +3444,32 @@ void Title_InitGoldMedals(void) {
     hal_SetDefaultRenderMode(0);
     hal_IsRenderReady(0);
     hal_MtxIdentity(&g_TitleView.f2C);
-    g_TitleFrontendPool = LayerPool_Create(0x40);
-    g_TitleFrontendPool2 = LayerPool_Create(8);
-    g_TitleHsHiddenPool = LayerPool_Create(8);
+    F5_PTR_SET(g_TitleFrontendPool, void, LayerPool_Create(0x40));
+    F5_PTR_SET(g_TitleFrontendPool2, void, LayerPool_Create(8));
+    F5_PTR_SET(g_TitleHsHiddenPool, void, LayerPool_Create(8));
     g_RenderFrameCount = 0;
     TexAnim_Init(4);
     g_TitleRefMat = Glow_LoadTexture((char *)s_cr_954c);
     terrain_tex_cache_init(1);
-    Font_Load(g_TitleFrontendPool, 5, 0xD, 0x20);
-    Font_Load(g_TitleFrontendPool, 8, 0x11, 0x400);
-    Font_Load(g_TitleHsHiddenPool, 0xB, 8, 0x200);
+    Font_Load(F5_PTR_GET(g_TitleFrontendPool, void), 5, 0xD, 0x20);
+    Font_Load(F5_PTR_GET(g_TitleFrontendPool, void), 8, 0x11, 0x400);
+    Font_Load(F5_PTR_GET(g_TitleHsHiddenPool, void), 0xB, 8, 0x200);
     Font_AddLayersToPool(0xB, 0x14);
     Font_SetLayerColour(5, 8, &g_TitleBlack);
     Font_SetLayerColour(5, 0xA, &g_TitleBlack);
     Font_SetLayerColour(5, 0xC, &g_TitleBlack);
     Font_AddLayersToPool(8, 0x14);
     Font_AddLayersToPool(5, 0x14);
-    LayerPool_SetPriority(g_TitleFrontendPool, Font_GetLayer(5, 8), 0x19);
-    LayerPool_SetPriority(g_TitleFrontendPool, Font_GetLayer(5, 0xA), 0x19);
-    LayerPool_SetPriority(g_TitleFrontendPool, Font_GetLayer(5, 0xC), 0x19);
+    LayerPool_SetPriority(F5_PTR_GET(g_TitleFrontendPool, void), Font_GetLayer(5, 8), 0x19);
+    LayerPool_SetPriority(F5_PTR_GET(g_TitleFrontendPool, void), Font_GetLayer(5, 0xA), 0x19);
+    LayerPool_SetPriority(F5_PTR_GET(g_TitleFrontendPool, void), Font_GetLayer(5, 0xC), 0x19);
     Font_SetLineOffsetFn(&Title_GetTextWidth);
-    g_TitleInfoGlow = FontGlow_Create(8, 0x28, 0xE, -0xC8, -0x80, 0xB4, 1.35f);
+    F5_PTR_SET(g_TitleInfoGlow, void, FontGlow_Create(8, 0x28, 0xE, -0xC8, -0x80, 0xB4, 1.35f));
     Font_SetLayerColour(8, 0xE, &g_TitlePale);
     Font_SetLayoutMode(2, 0x200, 0);
     hob_model_init();
     Speech_Init(0, g_SpeechVolume);
-    g_TitleSpeechQueue = 0;
+    F5_PTR_SET(g_TitleSpeechQueue, void, NULL);
     backdrop_gradient_tex_init(150.0f);
     jpeg_stream_start(5);
 }
@@ -3486,23 +3486,23 @@ void RebelLogo_Load(u8 arg0, u8 arg1) {
 
     hob_model_load((char *)s_cr_95a0, 0, 0, 0);
     for (i = 0; i < (arg0 ? 3 : 1); i++) {
-        g_TitleRebelLogoInsts[i] = hob_inst_create((char *)s_cr_95b8);
-        Model_SetDrawFlags(g_TitleRebelLogoInsts[i], 0, 0x460008, 0);
+        F5_PTR_SET(g_TitleRebelLogoInsts[i], ModelInst, hob_inst_create((char *)s_cr_95b8));
+        Model_SetDrawFlags(F5_PTR_GET(g_TitleRebelLogoInsts[i], ModelInst), 0, 0x460008, 0);
         if (arg0 != 0) {
-            Model_SetDrawFlags(g_TitleRebelLogoInsts[i], 0, 0x200000, 0);
+            Model_SetDrawFlags(F5_PTR_GET(g_TitleRebelLogoInsts[i], ModelInst), 0, 0x200000, 0);
         }
     }
     if (arg1 != 0) {
-        node = hob_inst_find_tag_by_name(g_TitleRebelLogoInsts[0], (char *)s_cr_95c4);
+        node = hob_inst_find_tag_by_name(F5_PTR_GET(g_TitleRebelLogoInsts[0], ModelInst), (char *)s_cr_95c4);
         (*node)->flags &= ~8;
         (*node)->flags |= 0x01000000;
         {
             SubNode *tmp = *node;
-            g_TitleRebelRefFaceNode = node;
+            F5_PTR_SET(g_TitleRebelRefFaceNode, F5Ptr32, (F5Ptr32 *)node);
             hob_mesh_replace_material(tmp, 0xFFFF, g_TitleRefMat);
         }
     } else {
-        g_TitleRebelRefFaceNode = NULL;
+        F5_PTR_SET(g_TitleRebelRefFaceNode, F5Ptr32, NULL);
     }
 }
 
@@ -3581,7 +3581,7 @@ void ui_screen_controller_model_update(ObjNode **head, f32 arg1, f32 arg2, f32 a
         for (i = 0; i < 5; i++) {
             ObjNode *obj;
             sprintf(buf, (char *)s_cr_95f4, 4 - i);
-            obj = hob_inst_find_node_by_name(g_TitleControllerInst, buf, 0);
+            obj = hob_inst_find_node_by_name(F5_PTR_GET(g_TitleControllerInst, void), buf, 0);
             obj->mtx = mtx;
             obj->next = *head;
             if (obj->next != NULL) {
@@ -3608,22 +3608,22 @@ void Tally_UpdateFlash(View *view, f32 fade, f32 t) {
         pos.x = __cosf(((t * 1.1f) * 3.1415927f) / 180.0f) * 0.4f;
         pos.y = __sinf(((t * 1.3f) * 3.1415927f) / 180.0f) * 0.4f;
         pos.z = (__sinf((t * 3.1415927f) / 180.0f) * 0.1f) + 8.0f;
-        Glow_MapCanopy(*g_TitleRebelRefFaceNode, g_TitleRebelLogoInsts[0]->mtx, &pos);
+        Glow_MapCanopy(F5_PTR_LOAD(F5_PTR_GET(g_TitleRebelRefFaceNode, F5Ptr32), SubNode), F5_PTR_GET(g_TitleRebelLogoInsts[0], ModelInst)->mtx, &pos);
 
         sc = (fade * 1.65f) * 1.075f;
-        hal_MtxSetScale(g_TitleRebelLogoInsts[0]->mtx, sc, sc, sc);
-        sincos_rotate_buffer_scaled(g_TitleRebelLogoInsts[0]->mtx, ((__sinf(t / 39.0f) * 2.5f) + 180.0f) + (__sinf(t / 67.0f) * 1.2f));
-        rot_matrix_angle_neg_call(g_TitleRebelLogoInsts[0]->mtx, (__sinf(t / 47.0f) * 2.5f) + (__sinf(t / 53.0f) * 1.1f));
-        rot_matrix_angle_fill(g_TitleRebelLogoInsts[0]->mtx, (math_ease_in_out_quad(fade) * 360.0f) + 180.0f);
-        vec3_add_inplace(g_TitleRebelLogoInsts[0]->mtx, 0.0f, -0.099999994f, 15.0f);
+        hal_MtxSetScale(F5_PTR_GET(g_TitleRebelLogoInsts[0], ModelInst)->mtx, sc, sc, sc);
+        sincos_rotate_buffer_scaled(F5_PTR_GET(g_TitleRebelLogoInsts[0], ModelInst)->mtx, ((__sinf(t / 39.0f) * 2.5f) + 180.0f) + (__sinf(t / 67.0f) * 1.2f));
+        rot_matrix_angle_neg_call(F5_PTR_GET(g_TitleRebelLogoInsts[0], ModelInst)->mtx, (__sinf(t / 47.0f) * 2.5f) + (__sinf(t / 53.0f) * 1.1f));
+        rot_matrix_angle_fill(F5_PTR_GET(g_TitleRebelLogoInsts[0], ModelInst)->mtx, (math_ease_in_out_quad(fade) * 360.0f) + 180.0f);
+        vec3_add_inplace(F5_PTR_GET(g_TitleRebelLogoInsts[0], ModelInst)->mtx, 0.0f, -0.099999994f, 15.0f);
         view->light = g_TitleRebelLights;
-        Model_SetDrawFlags(g_TitleRebelLogoInsts[0], 0, 0x20, 0x100000);
+        Model_SetDrawFlags(F5_PTR_GET(g_TitleRebelLogoInsts[0], ModelInst), 0, 0x20, 0x100000);
 
-        if ((g_TitleRebelLogoInsts[0]->node.next = view->root) != NULL) {
-            g_TitleRebelLogoInsts[0]->node.next->prev = &g_TitleRebelLogoInsts[0]->node;
+        if ((F5_PTR_GET(g_TitleRebelLogoInsts[0], ModelInst)->node.next = view->root) != NULL) {
+            F5_PTR_GET(g_TitleRebelLogoInsts[0], ModelInst)->node.next->prev = &F5_PTR_GET(g_TitleRebelLogoInsts[0], ModelInst)->node;
         }
-        g_TitleRebelLogoInsts[0]->node.prev = NULL;
-        view->root = &g_TitleRebelLogoInsts[0]->node;
+        F5_PTR_GET(g_TitleRebelLogoInsts[0], ModelInst)->node.prev = NULL;
+        view->root = &F5_PTR_GET(g_TitleRebelLogoInsts[0], ModelInst)->node;
     }
 }
 
@@ -3638,7 +3638,7 @@ void Title_UpdateLogoFade(void *arg0, f32 arg1, f32 unused2) {
                 if (sc > 0.005f) {
                     f32 tx = ((f32)s->x + 128.0f) * 0.0352f;
                     f32 ty = (((f32)s->y + 160.0f) * 0.02842f) - 2.3f;
-                    ModelInstMtx *inst = (ModelInstMtx *)g_TitleRebelLogoInsts[i];
+                    ModelInstMtx *inst = (ModelInstMtx *)F5_PTR_GET(g_TitleRebelLogoInsts[i], ModelInst);
                     void *mtx = inst->mtx;
                     Node *n;
                     f32 ang;
@@ -3652,12 +3652,12 @@ void Title_UpdateLogoFade(void *arg0, f32 arg1, f32 unused2) {
                     rot_matrix_angle_fill(mtx, 180.0f);
                     vec3_add_inplace(mtx, tx, ty, 15.0f);
                     n = &inst->node;
-                    n->next = g_TitleLogoNodes;
-                    if (g_TitleLogoNodes != NULL) {
-                        g_TitleLogoNodes->prev = n;
+                    n->next = F5_PTR_GET(g_TitleLogoNodes, Node);
+                    if (F5_PTR_GET(g_TitleLogoNodes, Node) != NULL) {
+                        F5_PTR_GET(g_TitleLogoNodes, Node)->prev = n;
                     }
                     n->prev = NULL;
-                    g_TitleLogoNodes = n;
+                    F5_PTR_SET(g_TitleLogoNodes, Node, n);
                 }
             }
         }
@@ -4107,7 +4107,7 @@ void Menu_Update(MenuUpdateState *m, f32 dt, f32 b, u8 c, u8 d) {
             f32 v;
             FontLayerMenu *bl2;
             v = (1.0f - math_ease_in_out_quad((g_TitleBiographyTurning != 0) ? 1.0f : b) / 1.75f) * 255.0f;
-            bl2 = Backdrop_GetLayer(g_TitleBackdrop);
+            bl2 = Backdrop_GetLayer(F5_PTR_GET(g_TitleBackdrop, Backdrop));
             bl2->flags |= 2;
             bl2->rgba[0] = (u8)(u32)v;
             bl2->rgba[1] = (u8)(u32)v;
@@ -4725,7 +4725,7 @@ CtrlBtn *ui_screen_controller_items_init(void) {
 
 void ControlDiagram_SetLabels(KeyEntry *entries, u8 preset) {
     u32 seen[14];
-    u16 *table = g_TitleControlSchemes[preset];
+    u16 *table = F5_PTR_GET(g_TitleControlSchemes[preset], u16);
     u16 *p;
     KeyMap *map;
     u32 i;
@@ -4871,7 +4871,7 @@ PasscodeWheelObj *ui_passcode_wheel_init(void) {
         qb->f04 = 0x0E0C9345;
         qb->f08 = 0;
 
-        tex = Font_GetAlphaMaterial(5, g_TitleWheelLetters[i]) << 16;
+        tex = Font_GetAlphaMaterial(5, F5_PTR_GET(g_TitleWheelLetters, u8)[i]) << 16;
         qa->f08 = tex;
         qb->f08 = tex;
 
@@ -4921,7 +4921,7 @@ void ui_passcode_glyph_update(RingObj *obj, u8 idx, f32 scale) {
     s32 vi;
 
     angle = ((f32)idx * 6.2831855f) / 29.0f - 0.108330786f;
-    w = (f32)Font_GetCharWidth(5, g_TitleWheelLetters[idx]);
+    w = (f32)Font_GetCharWidth(5, F5_PTR_GET(g_TitleWheelLetters, u8)[idx]);
     cx = 2.0f * __cosf(angle);
     sz = 2.0f * __sinf(angle);
 
@@ -5257,7 +5257,7 @@ void Passcode_Screen(HighScoreRecord *table, HighScoreScreenState *h_state, u8 p
         }
         Font_SetTabStops(8, tabs2, 7);
         Font_SetText(8, "\t\x04\t\x03\t\x02\n\n\n\t\x04\t\x03\t\x02\n\n\n\t\x04\t\x03\t\x02\n\n\n\t\x04\t\x03\t\x02\n\n\n\t\x04\t\x03\t\x02", 1, -0xC4, -0x5E);
-        LayerPool_SetPriority(g_TitleFrontendPool, Font_GetLayer(8, 1), 0x19);
+        LayerPool_SetPriority(F5_PTR_GET(g_TitleFrontendPool, void), Font_GetLayer(8, 1), 0x19);
         Font_SetLayerColour(8, 1, &g_TitleWhite);
         Font_CentreLayer(8, 1, 1.0f);
         Font_SetLayoutMode(2, 0x200, 0);
@@ -5332,7 +5332,7 @@ void Passcode_Screen(HighScoreRecord *table, HighScoreScreenState *h_state, u8 p
     }
 
     for (k = 0; k < 8; k++) {
-        LayerPool_SetVisible(g_TitleHsHiddenPool, Font_GetLayer(0xB, k), 0);
+        LayerPool_SetVisible(F5_PTR_GET(g_TitleHsHiddenPool, void), Font_GetLayer(0xB, k), 0);
     }
 
     for (k = 0; k < 5; k++) {
@@ -5364,7 +5364,7 @@ void Passcode_Screen(HighScoreRecord *table, HighScoreScreenState *h_state, u8 p
     }
 
     if (g_GameInfo.rank != 0) {
-        FontLayerFull *l = Backdrop_GetLayer(g_TitleHsCursor);
+        FontLayerFull *l = Backdrop_GetLayer(F5_PTR_GET(g_TitleHsCursor, Backdrop));
         s32 row = g_GameInfo.rank - 1;
         if (row >= h_state->first && row < h_state->first + 5) {
             l->flags |= 3;
@@ -5374,9 +5374,9 @@ void Passcode_Screen(HighScoreRecord *table, HighScoreScreenState *h_state, u8 p
             l->x = -64.0f * l->scaleX;
             l->y = -16.0f * l->scaleY - 93.0f + (f32)(g_GameInfo.rank - h_state->first - 1) * 51.0f;
             l->rgba[3] = (u8)((__sinf(g_TitleFrontendTimer / 5.5f) * 15.0f + 75.0f) * amp / 254.0f * fade);
-            LayerPool_SetVisible(g_TitleFrontendPool, l, l->rgba[3] != 0);
+            LayerPool_SetVisible(F5_PTR_GET(g_TitleFrontendPool, void), l, l->rgba[3] != 0);
         } else {
-            LayerPool_SetVisible(g_TitleFrontendPool, l, 0);
+            LayerPool_SetVisible(F5_PTR_GET(g_TitleFrontendPool, void), l, 0);
         }
     }
 }
@@ -5434,14 +5434,14 @@ void Title_Run(u8 pad, MedalStats *stats, u8 level, u8 mode) {
     Tally_StartMusic();
     Medal_LoadModel(&g_TitleView);
     sprintf(buf, "back%d", (s16)(Rand_Next() % 7) + 1);
-    g_TitleBackdrop = backdrop_jpeg_create(buf, 2, 0x40, 0x20, 0, g_GameThreadId);
-    ui_layer_list_insert_sorted(g_TitleFrontendPool2, Backdrop_GetLayer(g_TitleBackdrop), 0xA);
-    LayerPool_SetVisible(g_TitleFrontendPool2, Backdrop_GetLayer(g_TitleBackdrop), 1);
-    Backdrop_SetPosition(g_TitleBackdrop, -0x100, -0xE0);
+    F5_PTR_SET(g_TitleBackdrop, Backdrop, backdrop_jpeg_create(buf, 2, 0x40, 0x20, 0, g_GameThreadId));
+    ui_layer_list_insert_sorted(F5_PTR_GET(g_TitleFrontendPool2, void), Backdrop_GetLayer(F5_PTR_GET(g_TitleBackdrop, Backdrop)), 0xA);
+    LayerPool_SetVisible(F5_PTR_GET(g_TitleFrontendPool2, void), Backdrop_GetLayer(F5_PTR_GET(g_TitleBackdrop, Backdrop)), 1);
+    Backdrop_SetPosition(F5_PTR_GET(g_TitleBackdrop, Backdrop), -0x100, -0xE0);
     Tally_ShowResult(mode);
     medal_info_load();
     medal = Tally_BuildText(stats, level, mode);
-    craft_cfg_init_default(g_TitleMedalInst, medal);
+    craft_cfg_init_default(F5_PTR_GET(g_TitleMedalInst, MedalModelInst), medal);
     spinDir = 1.0f;
     Medal_SetShadow(medal == 0);
     Tally_SetFontAlpha(0.0f, 0.0f);
@@ -5472,7 +5472,7 @@ void Title_Run(u8 pad, MedalStats *stats, u8 level, u8 mode) {
                 if (alpha3 > 1.0f) {
                     alpha3 = 1.0f;
                 }
-                g_TallyResultLayer->color.a = (u8)(u32)(alpha3 * 255.0f);
+                F5_PTR_GET(g_TallyResultLayer, FontLayer)->color.a = (u8)(u32)(alpha3 * 255.0f);
                 if (alpha3 == 1.0f) {
                     state = 1;
                 }
@@ -5491,9 +5491,9 @@ void Title_Run(u8 pad, MedalStats *stats, u8 level, u8 mode) {
                 alpha2 = 1.0f;
             }
             Tally_SetFontAlpha(alpha2, dt);
-            g_TallyResultLayer->color.a = (u8)(u32)((1.0f - alpha2) * 255.0f);
+            F5_PTR_GET(g_TallyResultLayer, FontLayer)->color.a = (u8)(u32)((1.0f - alpha2) * 255.0f);
             if (alpha2 == 1.0f) {
-                LayerPool_SetVisible(g_TitleFrontendPool, g_TallyResultLayer, 0);
+                LayerPool_SetVisible(F5_PTR_GET(g_TitleFrontendPool, void), F5_PTR_GET(g_TallyResultLayer, FontLayer), 0);
                 state = 3;
             }
             break;
@@ -5503,8 +5503,8 @@ void Title_Run(u8 pad, MedalStats *stats, u8 level, u8 mode) {
                 speechDone = 1;
             }
             if (Input_GetMenuKeys(pad) & 0x9000) {
-                if (g_TitleSpeechQueue != 0) {
-                    Scroller_RequestStop(g_TitleSpeechQueue);
+                if (F5_PTR_GET(g_TitleSpeechQueue, void) != 0) {
+                    Scroller_RequestStop(F5_PTR_GET(g_TitleSpeechQueue, void));
                 }
                 sndFXStart(0x43, 0x6E, 0x40);
                 sndSeqVolume(0, 0x6D6, g_TitleSongSeq, 1);
@@ -5519,11 +5519,11 @@ void Title_Run(u8 pad, MedalStats *stats, u8 level, u8 mode) {
                 fadeOut = 1.0f;
                 done = 1;
             }
-            g_TitleMedalShadow2Layer->scaleX = (math_ease_in_out_quad(fadeOut) * 3.2f * 512.0f) / 640.0f;
-            g_TitleMedalShadow2Layer->scaleY = math_ease_in_out_quad(fadeOut) * 3.2f;
-            g_TitleMedalShadow2Layer->x = g_TitleMedalShadow2Layer->scaleX * -128.0f;
-            g_TitleMedalShadow2Layer->y = g_TitleMedalShadow2Layer->scaleY * -128.0f;
-            LayerPool_SetVisible(g_TitleFrontendPool, g_TitleMedalShadow2Layer, 1);
+            F5_PTR_GET(g_TitleMedalShadow2Layer, FontLayer)->scaleX = (math_ease_in_out_quad(fadeOut) * 3.2f * 512.0f) / 640.0f;
+            F5_PTR_GET(g_TitleMedalShadow2Layer, FontLayer)->scaleY = math_ease_in_out_quad(fadeOut) * 3.2f;
+            F5_PTR_GET(g_TitleMedalShadow2Layer, FontLayer)->x = F5_PTR_GET(g_TitleMedalShadow2Layer, FontLayer)->scaleX * -128.0f;
+            F5_PTR_GET(g_TitleMedalShadow2Layer, FontLayer)->y = F5_PTR_GET(g_TitleMedalShadow2Layer, FontLayer)->scaleY * -128.0f;
+            LayerPool_SetVisible(F5_PTR_GET(g_TitleFrontendPool, void), F5_PTR_GET(g_TitleMedalShadow2Layer, FontLayer), 1);
             break;
         }
         if (!sndSeqGetValid(g_TitleSongSeq)) {
@@ -5533,9 +5533,9 @@ void Title_Run(u8 pad, MedalStats *stats, u8 level, u8 mode) {
                 songDone = 1;
             }
         }
-        if ((g_TitleSpeechQueue != 0) && (SpeechQueue_Update(g_TitleSpeechQueue, dt) == 1)) {
+        if ((F5_PTR_GET(g_TitleSpeechQueue, void) != 0) && (SpeechQueue_Update(F5_PTR_GET(g_TitleSpeechQueue, void), dt) == 1)) {
             sndSeqVolume(0x78, 0x1F4, g_TitleSongSeq, 0);
-            g_TitleSpeechQueue = 0;
+            F5_PTR_SET(g_TitleSpeechQueue, void, NULL);
         }
         if (spinDir > 0.0f) {
             alpha1 += dt * 0.5f;
@@ -5559,11 +5559,11 @@ void Title_Run(u8 pad, MedalStats *stats, u8 level, u8 mode) {
         }
         savedRoot = g_TitleView.root;
         g_TitleView.root = NULL;
-        g_TitleView.backBitmaps = LayerPool_BuildDrawList(g_TitleFrontendPool2);
+        g_TitleView.backBitmaps = LayerPool_BuildDrawList(F5_PTR_GET(g_TitleFrontendPool2, void));
         g_TitleView.bitmaps = NULL;
         dl_segment_begin(&g_TitleView);
         frame_counter_reset();
-        g_TitleView.bitmaps = LayerPool_BuildDrawList(g_TitleFrontendPool);
+        g_TitleView.bitmaps = LayerPool_BuildDrawList(F5_PTR_GET(g_TitleFrontendPool, void));
         g_TitleView.backBitmaps = NULL;
         g_TitleView.root = savedRoot;
         dl_segment_begin(&g_TitleView);
@@ -5586,13 +5586,13 @@ void Medal_LoadModel(void *unused0) {
     u8 i;
 
     hob_model_load((char *)s_cr_9b30, 0, 0, 0);
-    g_TitleMedalInst = hob_inst_create((char *)s_cr_9b48);
-    Model_SetDrawFlags(g_TitleMedalInst, 0, 0x01060000, 0);
+    F5_PTR_SET(g_TitleMedalInst, MedalModelInst, hob_inst_create((char *)s_cr_9b48));
+    Model_SetDrawFlags(F5_PTR_GET(g_TitleMedalInst, MedalModelInst), 0, 0x01060000, 0);
     for (i = 0; i < 3; i++) {
         sprintf(buf, (char *)s_cr_95f4, i);
-        g_TitleMedalLayerObj[i] = ((NodeOuter *)hob_inst_find_node_by_name(g_TitleMedalInst, buf, 0))->mid->node;
-        g_TitleMedalLayerObj[i]->flags &= ~8;
-        hob_mesh_replace_material(g_TitleMedalLayerObj[i], 0xFFFF, g_TitleRefMat);
+        F5_PTR_SET(g_TitleMedalLayerObj[i], SubNode, ((NodeOuter *)hob_inst_find_node_by_name(F5_PTR_GET(g_TitleMedalInst, MedalModelInst), buf, 0))->mid->node);
+        F5_PTR_GET(g_TitleMedalLayerObj[i], SubNode)->flags &= ~8;
+        hob_mesh_replace_material(F5_PTR_GET(g_TitleMedalLayerObj[i], SubNode), 0xFFFF, g_TitleRefMat);
     }
     RebelLogo_Load(0, 1);
 }
@@ -5612,13 +5612,13 @@ void Medal_Update(MedalHalView *view, f32 alpha, f32 t, f32 phase) {
         hal_VecNormalize(&g_TitleMedalLights[0].dir);
         hal_VecNormalize(&g_TitleMedalLights[1].dir);
         view->lights = g_TitleMedalLights;
-        Model_SetDrawFlags(g_TitleMedalInst, 0, 0x20, 0x100000);
+        Model_SetDrawFlags(F5_PTR_GET(g_TitleMedalInst, MedalModelInst), 0, 0x20, 0x100000);
         pos.x = __cosf((t * 1.1f * 3.1415927f) / 180.0f) * 0.9f;
         pos.y = __sinf((t * 1.3f * 3.1415927f) / 180.0f) * 0.8f;
         pos.z = (__sinf((t * 3.1415927f) / 180.0f) * 0.5f) + 6.0f;
-        Frontend_ProjectPoint((MeshObj *)g_TitleMedalLayerObj[0], &g_TitleMedalInst->mtx, &pos, 0.5f);
-        Frontend_ProjectPoint((MeshObj *)g_TitleMedalLayerObj[1], &g_TitleMedalInst->mtx, &pos, 2.5f);
-        Frontend_ProjectPoint((MeshObj *)g_TitleMedalLayerObj[2], &g_TitleMedalInst->mtx, &pos, 1.0f);
+        Frontend_ProjectPoint((MeshObj *)F5_PTR_GET(g_TitleMedalLayerObj[0], SubNode), &F5_PTR_GET(g_TitleMedalInst, MedalModelInst)->mtx, &pos, 0.5f);
+        Frontend_ProjectPoint((MeshObj *)F5_PTR_GET(g_TitleMedalLayerObj[1], SubNode), &F5_PTR_GET(g_TitleMedalInst, MedalModelInst)->mtx, &pos, 2.5f);
+        Frontend_ProjectPoint((MeshObj *)F5_PTR_GET(g_TitleMedalLayerObj[2], SubNode), &F5_PTR_GET(g_TitleMedalInst, MedalModelInst)->mtx, &pos, 1.0f);
         hal_MtxSetScale(&mtx, alpha * 1.54f, alpha * 1.54f, alpha * 1.54f);
         s = math_ease_in_out_quad(phase);
         if (s > 0.5f) {
@@ -5634,7 +5634,7 @@ void Medal_Update(MedalHalView *view, f32 alpha, f32 t, f32 phase) {
         for (i = 0; i < 3; i++) {
             HalMtxNode *node;
             sprintf(name, (char *)s_cr_95f4, 2 - i);
-            node = hob_inst_find_node_by_name(g_TitleMedalInst, name, 0);
+            node = hob_inst_find_node_by_name(F5_PTR_GET(g_TitleMedalInst, MedalModelInst), name, 0);
             node->mtx = mtx;
             do {
             node->next = view->root;
@@ -5689,22 +5689,22 @@ static const char s_cr_9bd0[] = "rebel_sh";
 static const char s_cr_9bdc[] = "medal_sh";
 
 void Medal_SetShadow(u8 arg0) {
-    g_TitleMedalShadowBackdrop = backdrop_load_tiled(arg0 ? (char *)s_cr_9bd0 : (char *)s_cr_9bdc, 0x40, 0x40, 1);
-    g_TitleMedalShadowLayer = Backdrop_GetLayer(g_TitleMedalShadowBackdrop);
-    g_TitleMedalShadowLayer->flags |= 0x08C00003;
-    g_TitleMedalShadowLayer->color.r = 0xA;
-    g_TitleMedalShadowLayer->color.g = 0;
-    g_TitleMedalShadowLayer->color.b = 0;
-    g_TitleMedalShadowLayer->color.a = arg0 ? 0xFF : 0xC8;
-    ui_layer_list_insert_sorted(g_TitleFrontendPool2, g_TitleMedalShadowLayer, 0xF);
+    F5_PTR_SET(g_TitleMedalShadowBackdrop, Backdrop, backdrop_load_tiled(arg0 ? (char *)s_cr_9bd0 : (char *)s_cr_9bdc, 0x40, 0x40, 1));
+    F5_PTR_SET(g_TitleMedalShadowLayer, FontLayer, Backdrop_GetLayer(F5_PTR_GET(g_TitleMedalShadowBackdrop, Backdrop)));
+    F5_PTR_GET(g_TitleMedalShadowLayer, FontLayer)->flags |= 0x08C00003;
+    F5_PTR_GET(g_TitleMedalShadowLayer, FontLayer)->color.r = 0xA;
+    F5_PTR_GET(g_TitleMedalShadowLayer, FontLayer)->color.g = 0;
+    F5_PTR_GET(g_TitleMedalShadowLayer, FontLayer)->color.b = 0;
+    F5_PTR_GET(g_TitleMedalShadowLayer, FontLayer)->color.a = arg0 ? 0xFF : 0xC8;
+    ui_layer_list_insert_sorted(F5_PTR_GET(g_TitleFrontendPool2, void), F5_PTR_GET(g_TitleMedalShadowLayer, FontLayer), 0xF);
 
-    g_TitleMedalShadow2Layer = Backdrop_GetLayer(backdrop_load_tiled((char *)s_cr_9bdc, 0x40, 0x40, 1));
-    g_TitleMedalShadow2Layer->flags |= 0x02400003;
-    g_TitleMedalShadow2Layer->color.r = 0;
-    g_TitleMedalShadow2Layer->color.g = 0;
-    g_TitleMedalShadow2Layer->color.b = 0;
-    g_TitleMedalShadow2Layer->color.a = 0xFF;
-    ui_layer_list_insert_sorted(g_TitleFrontendPool, g_TitleMedalShadow2Layer, 0xF);
+    F5_PTR_SET(g_TitleMedalShadow2Layer, FontLayer, Backdrop_GetLayer(backdrop_load_tiled((char *)s_cr_9bdc, 0x40, 0x40, 1)));
+    F5_PTR_GET(g_TitleMedalShadow2Layer, FontLayer)->flags |= 0x02400003;
+    F5_PTR_GET(g_TitleMedalShadow2Layer, FontLayer)->color.r = 0;
+    F5_PTR_GET(g_TitleMedalShadow2Layer, FontLayer)->color.g = 0;
+    F5_PTR_GET(g_TitleMedalShadow2Layer, FontLayer)->color.b = 0;
+    F5_PTR_GET(g_TitleMedalShadow2Layer, FontLayer)->color.a = 0xFF;
+    ui_layer_list_insert_sorted(F5_PTR_GET(g_TitleFrontendPool, void), F5_PTR_GET(g_TitleMedalShadow2Layer, FontLayer), 0xF);
 }
 
 static const char s_cr_9be8[] = "ty_complete";
@@ -5729,16 +5729,16 @@ void Tally_ShowResult(u8 arg0) {
             sprintf(buf, (char *)s_cr_9c30, names.v[arg0]);
         }
     }
-    g_TallyResultLayer = Backdrop_GetLayer(backdrop_load_tiled(buf, 0x40, 0x40, 1));
-    g_TallyResultLayer->flags |= 0x06C00003;
-    g_TallyResultLayer->color = g_TitleAmber;
-    g_TallyResultLayer->color.a = 0;
-    g_TallyResultLayer->scaleX = (scales.v[arg0] * 512.0f) / 640.0f;
-    g_TallyResultLayer->scaleY = scales.v[arg0];
-    g_TallyResultLayer->x = g_TallyResultLayer->scaleX * -224.0f;
-    g_TallyResultLayer->y = g_TallyResultLayer->scaleY * -96.0f;
-    ui_layer_list_insert_sorted(g_TitleFrontendPool, g_TallyResultLayer, 0xF);
-    LayerPool_SetVisible(g_TitleFrontendPool, g_TallyResultLayer, 1);
+    F5_PTR_SET(g_TallyResultLayer, FontLayer, Backdrop_GetLayer(backdrop_load_tiled(buf, 0x40, 0x40, 1)));
+    F5_PTR_GET(g_TallyResultLayer, FontLayer)->flags |= 0x06C00003;
+    F5_PTR_GET(g_TallyResultLayer, FontLayer)->color = g_TitleAmber;
+    F5_PTR_GET(g_TallyResultLayer, FontLayer)->color.a = 0;
+    F5_PTR_GET(g_TallyResultLayer, FontLayer)->scaleX = (scales.v[arg0] * 512.0f) / 640.0f;
+    F5_PTR_GET(g_TallyResultLayer, FontLayer)->scaleY = scales.v[arg0];
+    F5_PTR_GET(g_TallyResultLayer, FontLayer)->x = F5_PTR_GET(g_TallyResultLayer, FontLayer)->scaleX * -224.0f;
+    F5_PTR_GET(g_TallyResultLayer, FontLayer)->y = F5_PTR_GET(g_TallyResultLayer, FontLayer)->scaleY * -96.0f;
+    ui_layer_list_insert_sorted(F5_PTR_GET(g_TitleFrontendPool, void), F5_PTR_GET(g_TallyResultLayer, FontLayer), 0xF);
+    LayerPool_SetVisible(F5_PTR_GET(g_TitleFrontendPool, void), F5_PTR_GET(g_TallyResultLayer, FontLayer), 1);
 }
 
 static const Tabs3 s_cr_9c48 = {{0x00a0, 0x00dc, 0x00e6}};
@@ -5878,7 +5878,7 @@ u8 Tally_BuildText(MedalStats *stats, u8 level, u8 mode) {
         Font_CentreLayer(8, i, 1.0f);
         Font_SetLayerColour(8, i, &g_TitleBlack);
         if (i & 1) {
-            LayerPool_SetPriority(g_TitleFrontendPool, Font_GetLayer(8, i), 0x19);
+            LayerPool_SetPriority(F5_PTR_GET(g_TitleFrontendPool, void), Font_GetLayer(8, i), 0x19);
         }
     }
     Font_SetLayerColour(8, 2, &g_TitlePale);
@@ -5894,7 +5894,7 @@ u8 Tally_BuildText(MedalStats *stats, u8 level, u8 mode) {
     for (i = 0; i < 4; i++) {
         if (i & 1) {
             Font_SetLayerColour(5, i, &g_TitleBlack);
-            LayerPool_SetPriority(g_TitleFrontendPool, Font_GetLayer(5, i), 0x19);
+            LayerPool_SetPriority(F5_PTR_GET(g_TitleFrontendPool, void), Font_GetLayer(5, i), 0x19);
         } else {
             Font_SetLayerColour(5, i, &g_TitlePale);
         }
@@ -5919,20 +5919,20 @@ void ui_credits_run(u8 pad) {
     void *ctx;
 
     Credits_InitState();
-    g_TitleBackdrop = backdrop_jpeg_create((char *)s_cr_9c9c, 2, 0x40, 0x1E, 0, g_GameThreadId);
+    F5_PTR_SET(g_TitleBackdrop, Backdrop, backdrop_jpeg_create((char *)s_cr_9c9c, 2, 0x40, 0x1E, 0, g_GameThreadId));
     Credits_InitView();
     alpha = 1.0f;
-    ui_layer_list_insert_sorted(g_TitleFrontendPool, Backdrop_GetLayer(g_TitleBackdrop), 0xA);
+    ui_layer_list_insert_sorted(F5_PTR_GET(g_TitleFrontendPool, void), Backdrop_GetLayer(F5_PTR_GET(g_TitleBackdrop, Backdrop)), 0xA);
     fade = 1.0f;
-    LayerPool_SetVisible(g_TitleFrontendPool, Backdrop_GetLayer(g_TitleBackdrop), 1);
-    Backdrop_SetPosition(g_TitleBackdrop, -0x140, -0x96);
-    g_TitleMedalShadow2Layer = Backdrop_GetLayer(backdrop_load_tiled((char *)s_cr_9bdc, 0x40, 0x40, 1));
-    g_TitleMedalShadow2Layer->flags |= 0x02400003;
-    g_TitleMedalShadow2Layer->color.r = 0;
-    g_TitleMedalShadow2Layer->color.g = 0;
-    g_TitleMedalShadow2Layer->color.b = 0;
-    g_TitleMedalShadow2Layer->color.a = 0xFF;
-    ui_layer_list_insert_sorted(g_TitleFrontendPool2, g_TitleMedalShadow2Layer, 0xF);
+    LayerPool_SetVisible(F5_PTR_GET(g_TitleFrontendPool, void), Backdrop_GetLayer(F5_PTR_GET(g_TitleBackdrop, Backdrop)), 1);
+    Backdrop_SetPosition(F5_PTR_GET(g_TitleBackdrop, Backdrop), -0x140, -0x96);
+    F5_PTR_SET(g_TitleMedalShadow2Layer, FontLayer, Backdrop_GetLayer(backdrop_load_tiled((char *)s_cr_9bdc, 0x40, 0x40, 1)));
+    F5_PTR_GET(g_TitleMedalShadow2Layer, FontLayer)->flags |= 0x02400003;
+    F5_PTR_GET(g_TitleMedalShadow2Layer, FontLayer)->color.r = 0;
+    F5_PTR_GET(g_TitleMedalShadow2Layer, FontLayer)->color.g = 0;
+    F5_PTR_GET(g_TitleMedalShadow2Layer, FontLayer)->color.b = 0;
+    F5_PTR_GET(g_TitleMedalShadow2Layer, FontLayer)->color.a = 0xFF;
+    ui_layer_list_insert_sorted(F5_PTR_GET(g_TitleFrontendPool2, void), F5_PTR_GET(g_TitleMedalShadow2Layer, FontLayer), 0xF);
     ctx = Credits_Alloc();
     musicStarted = 0;
     done = 0;
@@ -5970,39 +5970,39 @@ void ui_credits_run(u8 pad) {
             }
             credits_update(ctx, 1.0f, dt);
             if ((alpha == 0.0f) && !Fade_IsActive()) {
-                Fade_Begin(g_TitleFrontendPool2, &g_TitleView, 16.0f);
+                Fade_Begin(F5_PTR_GET(g_TitleFrontendPool2, void), &g_TitleView, 16.0f);
                 state = 2;
                 sndSeqVolume(0, 0x190, g_TitleSongSeq, 1);
             }
             break;
         case CREDITS_RUN_WAIT_FADE:
-            if (Fade_Update(g_TitleFrontendPool2, &g_TitleView, dt)) {
+            if (Fade_Update(F5_PTR_GET(g_TitleFrontendPool2, void), &g_TitleView, dt)) {
                 done = 1;
             }
             break;
         }
         if (fade > 0.05f) {
-            g_TitleMedalShadow2Layer->scaleX = math_ease_in_out_quad(fade) * 3.2f;
-            g_TitleMedalShadow2Layer->scaleY = math_ease_in_out_quad(fade) * 3.2f;
-            g_TitleMedalShadow2Layer->x = g_TitleMedalShadow2Layer->scaleX * -128.0f;
-            g_TitleMedalShadow2Layer->y = g_TitleMedalShadow2Layer->scaleY * -128.0f;
+            F5_PTR_GET(g_TitleMedalShadow2Layer, FontLayer)->scaleX = math_ease_in_out_quad(fade) * 3.2f;
+            F5_PTR_GET(g_TitleMedalShadow2Layer, FontLayer)->scaleY = math_ease_in_out_quad(fade) * 3.2f;
+            F5_PTR_GET(g_TitleMedalShadow2Layer, FontLayer)->x = F5_PTR_GET(g_TitleMedalShadow2Layer, FontLayer)->scaleX * -128.0f;
+            F5_PTR_GET(g_TitleMedalShadow2Layer, FontLayer)->y = F5_PTR_GET(g_TitleMedalShadow2Layer, FontLayer)->scaleY * -128.0f;
         }
-        LayerPool_SetVisible(g_TitleFrontendPool2, g_TitleMedalShadow2Layer, fade > 0.05f);
+        LayerPool_SetVisible(F5_PTR_GET(g_TitleFrontendPool2, void), F5_PTR_GET(g_TitleMedalShadow2Layer, FontLayer), fade > 0.05f);
         if (done == 1) {
             break;
         }
         dc0_retry_wait();
         ring_cursor_zeroer();
-        g_TitleView.bitmaps = LayerPool_BuildDrawList(g_TitleFrontendPool);
+        g_TitleView.bitmaps = LayerPool_BuildDrawList(F5_PTR_GET(g_TitleFrontendPool, void));
         dl_segment_begin(&g_TitleView);
         frame_counter_reset();
-        g_TitleView.bitmaps = LayerPool_BuildDrawList(g_TitleFrontendPool2);
+        g_TitleView.bitmaps = LayerPool_BuildDrawList(F5_PTR_GET(g_TitleFrontendPool2, void));
         dl_segment_begin(&g_TitleView);
         dl_frame_seal();
         frame_post_seal_gc();
     }
     present_barrier_and_frame_record_drain();
-    Fade_End(g_TitleFrontendPool2, &g_TitleView);
+    Fade_End(F5_PTR_GET(g_TitleFrontendPool2, void), &g_TitleView);
     jpeg_stream_stop();
     sndSilence();
     while (!sndIsIdle()) {
@@ -6025,8 +6025,8 @@ void Credits_InitState(void) {
     hal_SetDefaultRenderMode(0);
     hal_IsRenderReady(0);
     hal_MtxIdentity(&g_TitleView.f2C);
-    g_TitleFrontendPool = LayerPool_Create(0x40);
-    g_TitleFrontendPool2 = LayerPool_Create(8);
+    F5_PTR_SET(g_TitleFrontendPool, void, LayerPool_Create(0x40));
+    F5_PTR_SET(g_TitleFrontendPool2, void, LayerPool_Create(8));
     g_RenderFrameCount = 0;
     jpeg_stream_start(5);
 }
@@ -6041,7 +6041,7 @@ void credits_update(CreditsCtx *ctx, f32 fade, f32 dt) {
         if (ctx->mask != 0) {
             for (i = 0; i < 16; i++) {
                 if (!(ctx->mask & (1 << i))) {
-                    LayerPool_SetVisible(g_TitleFrontendPool, Font_GetLayer(9, i), 0);
+                    LayerPool_SetVisible(F5_PTR_GET(g_TitleFrontendPool, void), Font_GetLayer(9, i), 0);
                 }
             }
             ctx->alpha = 0.0f;
@@ -6284,7 +6284,7 @@ u8 credits_scroll_step(CreditsScrollState *c, f32 dt) {
         bufs[i] = c->centerBufs[i - 2];
     }
     for (i = 0; i < 16; i++) {
-        LayerPool_SetVisible(g_TitleFrontendPool, Font_GetLayer(9, i), 0);
+        LayerPool_SetVisible(F5_PTR_GET(g_TitleFrontendPool, void), Font_GetLayer(9, i), 0);
         *bufs[i] = 0;
         lens[i] = 0;
     }
@@ -6551,7 +6551,7 @@ void ui_legal_screen_run(u8 pad) {
         }
         dc0_retry_wait();
         ring_cursor_zeroer();
-        g_TitleView.bitmaps = LayerPool_BuildDrawList(g_TitleFrontendPool);
+        g_TitleView.bitmaps = LayerPool_BuildDrawList(F5_PTR_GET(g_TitleFrontendPool, void));
         g_TitleView.backBitmaps = NULL;
         dl_segment_begin(&g_TitleView);
         dl_frame_seal();
@@ -6583,8 +6583,8 @@ void Intro_InitState(void) {
     hal_MtxIdentity(&g_TitleView.f2C);
     g_TitleFrontendTimer = 0.0f;
     g_RenderFrameCount = 0;
-    g_TitleFrontendPool = LayerPool_Create(0x10);
-    Font_Load(g_TitleFrontendPool, 9, 0xF, 0x94);
+    F5_PTR_SET(g_TitleFrontendPool, void, LayerPool_Create(0x10));
+    Font_Load(F5_PTR_GET(g_TitleFrontendPool, void), 9, 0xF, 0x94);
     Font_AddLayersToPool(9, 0x14);
 }
 
@@ -6645,17 +6645,17 @@ void ui_jukebox_run(u8 pad) {
     Rand_Seed(0xA234);
     Ending_LoadLevel();
     Ending_StartMusic();
-    g_TitleBackdrop = backdrop_jpeg_create((g_GameInfo.progress & 0x20) ? (char *)s_cr_9fb8 : (char *)s_cr_9fc0, 2, 0x40, 0x1E, 0, g_GameThreadId);
-    ui_layer_list_insert_sorted(g_TitleFrontendPool2, Backdrop_GetLayer(g_TitleBackdrop), 0xA);
-    LayerPool_SetVisible(g_TitleFrontendPool2, Backdrop_GetLayer(g_TitleBackdrop), 1);
-    Backdrop_SetPosition(g_TitleBackdrop, -0x100, -0x96);
-    g_TitleMedalShadow2Layer = Backdrop_GetLayer(backdrop_load_tiled((char *)s_cr_9bdc, 0x40, 0x40, 1));
-    g_TitleMedalShadow2Layer->flags |= 0x02400003;
-    g_TitleMedalShadow2Layer->color.r = 0;
-    g_TitleMedalShadow2Layer->color.g = 0;
-    g_TitleMedalShadow2Layer->color.b = 0;
-    g_TitleMedalShadow2Layer->color.a = 0xFF;
-    ui_layer_list_insert_sorted(g_TitleFrontendPool, g_TitleMedalShadow2Layer, 0xF);
+    F5_PTR_SET(g_TitleBackdrop, Backdrop, backdrop_jpeg_create((g_GameInfo.progress & 0x20) ? (char *)s_cr_9fb8 : (char *)s_cr_9fc0, 2, 0x40, 0x1E, 0, g_GameThreadId));
+    ui_layer_list_insert_sorted(F5_PTR_GET(g_TitleFrontendPool2, void), Backdrop_GetLayer(F5_PTR_GET(g_TitleBackdrop, Backdrop)), 0xA);
+    LayerPool_SetVisible(F5_PTR_GET(g_TitleFrontendPool2, void), Backdrop_GetLayer(F5_PTR_GET(g_TitleBackdrop, Backdrop)), 1);
+    Backdrop_SetPosition(F5_PTR_GET(g_TitleBackdrop, Backdrop), -0x100, -0x96);
+    F5_PTR_SET(g_TitleMedalShadow2Layer, FontLayer, Backdrop_GetLayer(backdrop_load_tiled((char *)s_cr_9bdc, 0x40, 0x40, 1)));
+    F5_PTR_GET(g_TitleMedalShadow2Layer, FontLayer)->flags |= 0x02400003;
+    F5_PTR_GET(g_TitleMedalShadow2Layer, FontLayer)->color.r = 0;
+    F5_PTR_GET(g_TitleMedalShadow2Layer, FontLayer)->color.g = 0;
+    F5_PTR_GET(g_TitleMedalShadow2Layer, FontLayer)->color.b = 0;
+    F5_PTR_GET(g_TitleMedalShadow2Layer, FontLayer)->color.a = 0xFF;
+    ui_layer_list_insert_sorted(F5_PTR_GET(g_TitleFrontendPool, void), F5_PTR_GET(g_TitleMedalShadow2Layer, FontLayer), 0xF);
     menu = DeviceText(0xB, pad, 0);
     shuttle = Ending_CreateShuttle();
     g_TitleSongSeq = sndSeqPlay(0x1D, 0x3B, sound_get_song_data(0x3B), NULL);
@@ -6685,7 +6685,7 @@ void ui_jukebox_run(u8 pad) {
             if (bgFade > 1.0f) {
                 bgFade = 1.0f;
             }
-            bg = Backdrop_GetLayer(g_TitleBackdrop);
+            bg = Backdrop_GetLayer(F5_PTR_GET(g_TitleBackdrop, Backdrop));
             bg->flags |= 2;
             bg->rgba[0] = (u8)(u32)(bgFade * 255.0f);
             bg->rgba[1] = (u8)(u32)(bgFade * 255.0f);
@@ -6888,12 +6888,12 @@ void ui_jukebox_run(u8 pad) {
             Font_SetLayerColour(5, 1, col);
         }
         if (fade > 0.05f) {
-            g_TitleMedalShadow2Layer->scaleX = math_ease_in_out_quad(fade) * 3.2f;
-            g_TitleMedalShadow2Layer->scaleY = math_ease_in_out_quad(fade) * 3.2f;
-            g_TitleMedalShadow2Layer->x = g_TitleMedalShadow2Layer->scaleX * -128.0f;
-            g_TitleMedalShadow2Layer->y = g_TitleMedalShadow2Layer->scaleY * -128.0f;
+            F5_PTR_GET(g_TitleMedalShadow2Layer, FontLayer)->scaleX = math_ease_in_out_quad(fade) * 3.2f;
+            F5_PTR_GET(g_TitleMedalShadow2Layer, FontLayer)->scaleY = math_ease_in_out_quad(fade) * 3.2f;
+            F5_PTR_GET(g_TitleMedalShadow2Layer, FontLayer)->x = F5_PTR_GET(g_TitleMedalShadow2Layer, FontLayer)->scaleX * -128.0f;
+            F5_PTR_GET(g_TitleMedalShadow2Layer, FontLayer)->y = F5_PTR_GET(g_TitleMedalShadow2Layer, FontLayer)->scaleY * -128.0f;
         }
-        LayerPool_SetVisible(g_TitleFrontendPool, g_TitleMedalShadow2Layer, fade > 0.05f);
+        LayerPool_SetVisible(F5_PTR_GET(g_TitleFrontendPool, void), F5_PTR_GET(g_TitleMedalShadow2Layer, FontLayer), fade > 0.05f);
         if (!songArmed && !sndSeqGetValid(g_TitleSongSeq)) {
             delay -= dt;
             if (delay < 0.0f) {
@@ -6920,11 +6920,11 @@ void ui_jukebox_run(u8 pad) {
         ring_cursor_zeroer();
         saved = g_TitleView.root;
         g_TitleView.root = NULL;
-        g_TitleView.backBitmaps = LayerPool_BuildDrawList(g_TitleFrontendPool2);
+        g_TitleView.backBitmaps = LayerPool_BuildDrawList(F5_PTR_GET(g_TitleFrontendPool2, void));
         g_TitleView.bitmaps = NULL;
         dl_segment_begin(&g_TitleView);
         frame_counter_reset();
-        g_TitleView.bitmaps = LayerPool_BuildDrawList(g_TitleFrontendPool);
+        g_TitleView.bitmaps = LayerPool_BuildDrawList(F5_PTR_GET(g_TitleFrontendPool, void));
         g_TitleView.backBitmaps = NULL;
         g_TitleView.root = saved;
         dl_segment_begin(&g_TitleView);
@@ -6959,15 +6959,15 @@ void Ending_LoadLevel(void) {
     hal_SetDefaultRenderMode(1);
     hal_IsRenderReady(3);
     hal_MtxIdentity(&g_TitleView.f2C);
-    g_TitleFrontendPool = LayerPool_Create(0x10);
-    g_TitleFrontendPool2 = LayerPool_Create(0x10);
+    F5_PTR_SET(g_TitleFrontendPool, void, LayerPool_Create(0x10));
+    F5_PTR_SET(g_TitleFrontendPool2, void, LayerPool_Create(0x10));
     g_RenderFrameCount = 0;
-    Font_Load(g_TitleFrontendPool, 5, 0xD, 0x80);
+    Font_Load(F5_PTR_GET(g_TitleFrontendPool, void), 5, 0xD, 0x80);
     Font_SetLayoutMode(2, 0x200, 0);
     Font_AddLayersToPool(5, 0x14);
-    LayerPool_SetPriority(g_TitleFrontendPool, Font_GetLayer(5, 8), 0x19);
-    LayerPool_SetPriority(g_TitleFrontendPool, Font_GetLayer(5, 0xA), 0x19);
-    LayerPool_SetPriority(g_TitleFrontendPool, Font_GetLayer(5, 0xC), 0x19);
+    LayerPool_SetPriority(F5_PTR_GET(g_TitleFrontendPool, void), Font_GetLayer(5, 8), 0x19);
+    LayerPool_SetPriority(F5_PTR_GET(g_TitleFrontendPool, void), Font_GetLayer(5, 0xA), 0x19);
+    LayerPool_SetPriority(F5_PTR_GET(g_TitleFrontendPool, void), Font_GetLayer(5, 0xC), 0x19);
     hob_model_init();
     Speech_Init(0, g_SpeechVolume);
     jpeg_stream_start(5);
@@ -7196,7 +7196,7 @@ void option_Get(void *unused0) {
 
     hob_model_load((char *)s_cr_9574, 0, 0, 0);
     temp_v0 = hob_inst_create((char *)s_cr_9594);
-    g_TitleControllerInst = temp_v0;
+    F5_PTR_SET(g_TitleControllerInst, void, temp_v0);
     Model_SetDrawFlags(temp_v0, 0, 0x01060000, 0);
     TitleText_LoadModel();
     RebelLogo_Load(1, 0);
@@ -7210,7 +7210,7 @@ void TitleText_LoadModel(void) {
     temp_v0 = hob_inst_create((char *)s_cr_95e4);
     g_TitleHelmetInst = (s32)temp_v0;
     Model_SetDrawFlags(temp_v0, 0, 0x60000, 0);
-    temp_a0 = (*(s32 **)((s8 *)((*(s32 **)((s8 *)(hob_inst_find_node_by_name((void *)g_TitleHelmetInst, (char *)s_cr_95ec, 0)) + (0x10)))) + (8)));
+    temp_a0 = F5_PTR_LOAD((s8 *)F5_PTR_LOAD((s8 *)(hob_inst_find_node_by_name((void *)g_TitleHelmetInst, (char *)s_cr_95ec, 0)) + 0x10, s32) + 8, s32);
     (*(s32 *)((s8 *)(temp_a0) + (0xC))) = (s32) ((*(s32 *)((s8 *)(temp_a0) + (0xC))) | 0x800000);
 }
 
@@ -7248,8 +7248,8 @@ void *Star_Alloc(void) {
 void Star_Init(void *arg0, s32 arg1, void *arg2, void *arg3) {
     (*(s8 *)((s8 *)(arg0) + (0xC))) = (s8) (Rand_Next() & 1);
     (*(s32 *)(arg0)) = 0;
-    (*(void **)((s8 *)(arg0) + (4))) = arg2;
-    (*(void **)((s8 *)(arg0) + (8))) = arg3;
+    F5_PTR_STORE((s8 *)(arg0) + 4, void, arg2);
+    F5_PTR_STORE((s8 *)(arg0) + 8, void, arg3);
     (*(s32 *)((s8 *)(arg0) + (0x10))) = 0xCDCD;
     Starfield_BuildMesh(arg0);
 }
@@ -7298,11 +7298,11 @@ void *Passcode_Reset(void) {
 }
 
 void ui_screen_options_slider_create(void *arg0, u8 arg1) {
-    g_TitleSlider = (BarLayer *)ui_screen_options_slider_alloc(Fade_CreateLayer(0x80, 0x10), -0x40, 0x50);
-    ui_layer_list_insert_sorted(arg0, &g_TitleSlider[0], arg1 - 1);
-    ui_layer_list_insert_sorted(arg0, &g_TitleSlider[1], arg1);
-    ui_layer_shadow_create(arg0, &g_TitleSlider[2], &g_TitleSlider[1], 0x80, 0x10, 5.0f, arg1);
-    (*(s8 *)((s8 *)(g_TitleSlider) + 0x74)) = 0;
+    F5_PTR_SET(g_TitleSlider, BarLayer, (BarLayer *)ui_screen_options_slider_alloc(Fade_CreateLayer(0x80, 0x10), -0x40, 0x50));
+    ui_layer_list_insert_sorted(arg0, &F5_PTR_GET(g_TitleSlider, BarLayer)[0], arg1 - 1);
+    ui_layer_list_insert_sorted(arg0, &F5_PTR_GET(g_TitleSlider, BarLayer)[1], arg1);
+    ui_layer_shadow_create(arg0, &F5_PTR_GET(g_TitleSlider, BarLayer)[2], &F5_PTR_GET(g_TitleSlider, BarLayer)[1], 0x80, 0x10, 5.0f, arg1);
+    (*(s8 *)((s8 *)(F5_PTR_GET(g_TitleSlider, BarLayer)) + 0x74)) = 0;
 }
 
 FadeSprite *ui_screen_options_slider_alloc(s32 arg0, s16 arg1, s16 arg2) {
@@ -7334,8 +7334,8 @@ FadeSprite *ui_screen_options_slider_alloc(s32 arg0, s16 arg1, s16 arg2) {
 
 void ui_screen_options_slider_update(void *arg0, f32 arg1, f32 arg2, u8 arg3) {
     u8 alpha;
-    BarLayer *b0 = &g_TitleSlider[0];
-    BarLayer *b1 = &g_TitleSlider[1];
+    BarLayer *b0 = &F5_PTR_GET(g_TitleSlider, BarLayer)[0];
+    BarLayer *b1 = &F5_PTR_GET(g_TitleSlider, BarLayer)[1];
 
     b0->f24 = (f32)arg3 / 127.0f;
     alpha = (u8)(arg1 * 255.0f);
@@ -7345,7 +7345,7 @@ void ui_screen_options_slider_update(void *arg0, f32 arg1, f32 arg2, u8 arg3) {
     b0->f1C = arg2;
     LayerPool_SetVisible(arg0, b0, (arg1 != 0.0f && b0->f24 != 0.0f) ? 1 : 0);
     LayerPool_SetVisible(arg0, b1, (arg1 != 0.0f) ? 1 : 0);
-    ui_layer_shadow_update(arg0, arg0, &g_TitleSlider[2], 0.0f);
+    ui_layer_shadow_update(arg0, arg0, &F5_PTR_GET(g_TitleSlider, BarLayer)[2], 0.0f);
 }
 
 void Tally_SetFontAlpha(f32 arg0, f32 unused1) {
@@ -7368,7 +7368,7 @@ CreditsAllocObj *Credits_Alloc(void) {
 
     obj = (CreditsAllocObj *)heap_alloc(0x64, 0);
     mem_fill_byte_fast(obj, 0, 0x64);
-    Font_Load(g_TitleFrontendPool, 9, 0x12, 0x1000);
+    Font_Load(F5_PTR_GET(g_TitleFrontendPool, void), 9, 0x12, 0x1000);
     Font_AddLayersToPool(9, 0x14);
     for (i = 0; i < 18; i++) {
         Font_GetLayer(9, i);
@@ -7410,19 +7410,19 @@ void Credits_Free(CreditsFreeBufs *arg0) {
 void Medal_UpdateFade(f32 arg0, u8 arg1) {
     if (arg0 > 0.05f) {
         f32 s = arg0 * 1.675f;
-        g_TitleMedalShadowLayer->scaleX = (s * 512.0f) / 640.0f;
+        F5_PTR_GET(g_TitleMedalShadowLayer, FontLayer)->scaleX = (s * 512.0f) / 640.0f;
         if (arg1 != 0) {
-            g_TitleMedalShadowLayer->scaleX *= 1.075f;
+            F5_PTR_GET(g_TitleMedalShadowLayer, FontLayer)->scaleX *= 1.075f;
         }
-        g_TitleMedalShadowLayer->scaleY = s;
+        F5_PTR_GET(g_TitleMedalShadowLayer, FontLayer)->scaleY = s;
         if (arg1 != 0) {
-            g_TitleMedalShadowLayer->scaleY *= 1.075f;
+            F5_PTR_GET(g_TitleMedalShadowLayer, FontLayer)->scaleY *= 1.075f;
         }
-        Backdrop_SetPosition(g_TitleMedalShadowBackdrop,
-            (s16)(s32)((g_TitleMedalShadowLayer->scaleX * -128.0f) + 14.0f),
-            (s16)(s32)((g_TitleMedalShadowLayer->scaleY * -128.0f) + 18.0f));
+        Backdrop_SetPosition(F5_PTR_GET(g_TitleMedalShadowBackdrop, Backdrop),
+            (s16)(s32)((F5_PTR_GET(g_TitleMedalShadowLayer, FontLayer)->scaleX * -128.0f) + 14.0f),
+            (s16)(s32)((F5_PTR_GET(g_TitleMedalShadowLayer, FontLayer)->scaleY * -128.0f) + 18.0f));
     }
-    LayerPool_SetVisible(g_TitleFrontendPool2, g_TitleMedalShadowLayer, (arg0 > 0.05f) ? 1 : 0);
+    LayerPool_SetVisible(F5_PTR_GET(g_TitleFrontendPool2, void), F5_PTR_GET(g_TitleMedalShadowLayer, FontLayer), (arg0 > 0.05f) ? 1 : 0);
 }
 
 void Title_SetFontAlpha(f32 arg0) {

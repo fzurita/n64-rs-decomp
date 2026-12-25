@@ -212,7 +212,7 @@ extern s32 g_LoopEvents;
 extern u8 g_smStackPtr;
 extern u8 g_levelSongId[];
 extern s32 g_CurrentLevelId;
-extern LevelSongTable *g_TrigGrid;
+extern F5_PTR_CELL(LevelSongTable) g_TrigGrid;
 extern s32 g_GameThreadId;
 extern BoxState g_smInitBoxInfo;
 extern f32 g_RadarNearDist;
@@ -774,8 +774,8 @@ void SongMgr_LoadLevelSongs(void) {
     }
     used = heap_alloc(total, 0);
     mem_fill_byte_fast(used, 0, total);
-    for (i = 0; (u32)i < g_TrigGrid->count; i++) {
-        LevelSongObj *obj = g_TrigGrid->objs[i];
+    for (i = 0; (u32)i < F5_PTR_GET(g_TrigGrid, LevelSongTable)->count; i++) {
+        LevelSongObj *obj = F5_PTR_GET(g_TrigGrid, LevelSongTable)->objs[i];
         if ((obj->flags & 0x80) != 0) {
             if (obj->deps[0] >= 2) {
                 used[obj->deps[0] - 2] = 1;

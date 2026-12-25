@@ -161,8 +161,8 @@ extern f32 g_LoopTimer;
 extern u8 g_LoopSubState;
 extern u8 g_CurPlayer;
 extern u8 g_MissionResult;
-extern const char *g_CableCamName;
-extern const char *cut_scene_camera_name;
+extern F5_PTR_CELL(const char) g_CableCamName;
+extern F5_PTR_CELL(const char) cut_scene_camera_name;
 extern f32 g_HudAlpha;
 extern Vec3 g_FixedCamPos;
 extern ViewportView g_Viewport0View;
@@ -705,13 +705,13 @@ s32 GameLoop_OnCutscene(void) {
     if (g_LoopMode != 7 && g_LoopMode != 0) {
         return 0;
     }
-    if (cut_scene_camera_name != g_CableCamName) {
-        ActorPos *actor = Actor_Find(cut_scene_camera_name);
+    if (F5_PTR_GET(cut_scene_camera_name, const char) != F5_PTR_GET(g_CableCamName, const char)) {
+        ActorPos *actor = Actor_Find(F5_PTR_GET(cut_scene_camera_name, const char));
         g_FixedCamPos = actor->pos;
         g_LoopFlags |= 8;
         L3d_UpdateTriggers();
     }
-    Camera_StartCutscene(0, cut_scene_camera_name);
+    Camera_StartCutscene(0, F5_PTR_GET(cut_scene_camera_name, const char));
     view = &g_Viewport0View;
     World_SetViewAspect(1.3176471f);
     view->fov = 49.330357f;

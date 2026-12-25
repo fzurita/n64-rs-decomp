@@ -70,7 +70,7 @@ extern s32 g_HeightCache;
 extern Vp8 g_Viewports;
 extern s32 g_TowCableSerial;
 extern s32 g_GameInfoFlags;
-extern TowSegment *g_TowCableSegments;
+extern F5_PTR_CELL(TowSegment) g_TowCableSegments;
 extern TowCable g_TowCable;
 
 extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
@@ -92,7 +92,7 @@ static const char s_ro_tow_cable[] = "gnrc_stuff/tow_cable";
 static const char s_ro_cable[] = "cable";
 
 void TowCable_UpdateEnd(TowCable *arg0) {
-    TowSegment *tbl = g_TowCableSegments;
+    TowSegment *tbl = F5_PTR_GET(g_TowCableSegments, TowSegment);
     if (tbl[arg0->head].active != 0) {
         arg0->end.x = tbl[arg0->head].pos.x + tbl[arg0->head].mat.m[2];
         arg0->end.y = tbl[arg0->head].pos.y + tbl[arg0->head].mat.m[5];
@@ -153,11 +153,11 @@ void TowCable_Update(Vec3f *hook, LegFrame *legs, f32 dt) {
             d.x /= len;
             d.y /= len;
             d.z /= len;
-            TowCable_SegmentMatrix(&g_TowCableSegments[0], &d, len, hook, &m, &s, &r, &u);
-            g_TowCableSegments[0].pos = *hook;
-            g_TowCableSegments[0].fallSpeed = 0.0f;
-            g_TowCableSegments[0].settled = 0;
-            g_TowCableSegments[0].active = 1;
+            TowCable_SegmentMatrix(&F5_PTR_GET(g_TowCableSegments, TowSegment)[0], &d, len, hook, &m, &s, &r, &u);
+            F5_PTR_GET(g_TowCableSegments, TowSegment)[0].pos = *hook;
+            F5_PTR_GET(g_TowCableSegments, TowSegment)[0].fallSpeed = 0.0f;
+            F5_PTR_GET(g_TowCableSegments, TowSegment)[0].settled = 0;
+            F5_PTR_GET(g_TowCableSegments, TowSegment)[0].active = 1;
             tc->count = 1;
             tc->state = 2;
         }
@@ -167,27 +167,27 @@ void TowCable_Update(Vec3f *hook, LegFrame *legs, f32 dt) {
         if (tc->hasAnchor != 0) {
             tc->hasAnchor = 0;
         }
-        d.x = g_TowCableSegments[tc->head].pos.x - hook->x;
-        d.y = g_TowCableSegments[tc->head].pos.y - hook->y;
-        d.z = g_TowCableSegments[tc->head].pos.z - hook->z;
+        d.x = F5_PTR_GET(g_TowCableSegments, TowSegment)[tc->head].pos.x - hook->x;
+        d.y = F5_PTR_GET(g_TowCableSegments, TowSegment)[tc->head].pos.y - hook->y;
+        d.z = F5_PTR_GET(g_TowCableSegments, TowSegment)[tc->head].pos.z - hook->z;
         len = vec3_length(&d);
         if (len != 0.0f) {
-            g_TowCableSegments[tc->head].active = 1;
+            F5_PTR_GET(g_TowCableSegments, TowSegment)[tc->head].active = 1;
             d.x /= len;
             d.y /= len;
             d.z /= len;
         }
-        if (g_TowCableSegments[tc->head].active != 0) {
-            TowCable_SegmentMatrix(&g_TowCableSegments[tc->head], &d, len, hook, &m, &s, &r, &u);
+        if (F5_PTR_GET(g_TowCableSegments, TowSegment)[tc->head].active != 0) {
+            TowCable_SegmentMatrix(&F5_PTR_GET(g_TowCableSegments, TowSegment)[tc->head], &d, len, hook, &m, &s, &r, &u);
             if (len >= 0.33f) {
                 tc->head = (tc->head + 1) % 60;
                 if (tc->count < 60) {
                     tc->count++;
                 }
-                g_TowCableSegments[tc->head].pos = *hook;
-                g_TowCableSegments[tc->head].fallSpeed = 0.0f;
-                g_TowCableSegments[tc->head].settled = 0;
-                g_TowCableSegments[tc->head].active = 0;
+                F5_PTR_GET(g_TowCableSegments, TowSegment)[tc->head].pos = *hook;
+                F5_PTR_GET(g_TowCableSegments, TowSegment)[tc->head].fallSpeed = 0.0f;
+                F5_PTR_GET(g_TowCableSegments, TowSegment)[tc->head].settled = 0;
+                F5_PTR_GET(g_TowCableSegments, TowSegment)[tc->head].active = 0;
             }
         }
         /* fall through */
@@ -203,13 +203,13 @@ void TowCable_Update(Vec3f *hook, LegFrame *legs, f32 dt) {
                 if (idx < 0) {
                     idx += 60;
                 }
-                if (g_TowCableSegments[idx].active != 0) {
+                if (F5_PTR_GET(g_TowCableSegments, TowSegment)[idx].active != 0) {
                     f32 best = 1000.0f;
                     s32 j;
                     for (j = 0; j < 4; j++) {
-                        d.x = legs[j].pos.x - g_TowCableSegments[idx].pos.x;
-                        d.y = legs[j].pos.y - g_TowCableSegments[idx].pos.y;
-                        d.z = legs[j].pos.z - g_TowCableSegments[idx].pos.z;
+                        d.x = legs[j].pos.x - F5_PTR_GET(g_TowCableSegments, TowSegment)[idx].pos.x;
+                        d.y = legs[j].pos.y - F5_PTR_GET(g_TowCableSegments, TowSegment)[idx].pos.y;
+                        d.z = legs[j].pos.z - F5_PTR_GET(g_TowCableSegments, TowSegment)[idx].pos.z;
                         len = vec3_length(&d);
                         if (len < best) {
                             best = len;
@@ -218,9 +218,9 @@ void TowCable_Update(Vec3f *hook, LegFrame *legs, f32 dt) {
                     }
                     if (best > 0.17f) {
                         f32 f = step / best;
-                        g_TowCableSegments[idx].pos.x += bd.x * f;
-                        g_TowCableSegments[idx].pos.y += bd.y * f;
-                        g_TowCableSegments[idx].pos.z += bd.z * f;
+                        F5_PTR_GET(g_TowCableSegments, TowSegment)[idx].pos.x += bd.x * f;
+                        F5_PTR_GET(g_TowCableSegments, TowSegment)[idx].pos.y += bd.y * f;
+                        F5_PTR_GET(g_TowCableSegments, TowSegment)[idx].pos.z += bd.z * f;
                     }
                 }
             }
@@ -237,15 +237,15 @@ void TowCable_Update(Vec3f *hook, LegFrame *legs, f32 dt) {
             if (idx < 0) {
                 idx += 60;
             }
-            seg = (TowSegment *)((s32)(idx * 0xF8) + (s32)g_TowCableSegments);
+            seg = F5_PTR(TowSegment, (s32)(idx * 0xF8) + (s32)F5_PTR_ADDR(F5_PTR_GET(g_TowCableSegments, TowSegment)));
             if (seg->active != 0) {
                 f32 h;
                 seg->pos.y += seg->fallSpeed * dt;
                 seg->fallSpeed += dt * 0.22f;
                 h = World_GetHeight(seg->pos.x, seg->pos.z, &g_HeightCache, 0);
                 if (h < seg->pos.y) {
-                    g_TowCableSegments[idx].pos.y = h;
-                    g_TowCableSegments[idx].settled = 1;
+                    F5_PTR_GET(g_TowCableSegments, TowSegment)[idx].pos.y = h;
+                    F5_PTR_GET(g_TowCableSegments, TowSegment)[idx].settled = 1;
                 }
             }
         }
@@ -272,23 +272,23 @@ void TowCable_Update(Vec3f *hook, LegFrame *legs, f32 dt) {
             if (idx < 0) {
                 idx += 60;
             }
-            if (g_TowCableSegments[idx].active != 0) {
+            if (F5_PTR_GET(g_TowCableSegments, TowSegment)[idx].active != 0) {
                 if (i != 0) {
                     s32 prev = (1 - i) + tc->head;
                     if (prev < 0) {
                         prev += 60;
                     }
-                    d.x = g_TowCableSegments[prev].pos.x - g_TowCableSegments[idx].pos.x;
-                    d.y = g_TowCableSegments[prev].pos.y - g_TowCableSegments[idx].pos.y;
-                    d.z = g_TowCableSegments[prev].pos.z - g_TowCableSegments[idx].pos.z;
+                    d.x = F5_PTR_GET(g_TowCableSegments, TowSegment)[prev].pos.x - F5_PTR_GET(g_TowCableSegments, TowSegment)[idx].pos.x;
+                    d.y = F5_PTR_GET(g_TowCableSegments, TowSegment)[prev].pos.y - F5_PTR_GET(g_TowCableSegments, TowSegment)[idx].pos.y;
+                    d.z = F5_PTR_GET(g_TowCableSegments, TowSegment)[prev].pos.z - F5_PTR_GET(g_TowCableSegments, TowSegment)[idx].pos.z;
                 } else {
-                    d.x = tc->end.x - g_TowCableSegments[idx].pos.x;
-                    d.y = tc->end.y - g_TowCableSegments[idx].pos.y;
-                    d.z = tc->end.z - g_TowCableSegments[idx].pos.z;
+                    d.x = tc->end.x - F5_PTR_GET(g_TowCableSegments, TowSegment)[idx].pos.x;
+                    d.y = tc->end.y - F5_PTR_GET(g_TowCableSegments, TowSegment)[idx].pos.y;
+                    d.z = tc->end.z - F5_PTR_GET(g_TowCableSegments, TowSegment)[idx].pos.z;
                 }
-                unsettled |= (g_TowCableSegments[idx].settled == 0);
+                unsettled |= (F5_PTR_GET(g_TowCableSegments, TowSegment)[idx].settled == 0);
                 len = hal_VecNormalize(&d);
-                TowCable_SegmentMatrix(&g_TowCableSegments[idx], &d, len, &g_TowCableSegments[idx].pos, &m, &s, &r, &u);
+                TowCable_SegmentMatrix(&F5_PTR_GET(g_TowCableSegments, TowSegment)[idx], &d, len, &F5_PTR_GET(g_TowCableSegments, TowSegment)[idx].pos, &m, &s, &r, &u);
             }
         }
         if (unsettled == 0 && released) {
@@ -308,8 +308,8 @@ void TowCable_Draw(s32 *arg0) {
         if (idx < 0) {
             idx += 0x3C;
         }
-        if (g_TowCableSegments[idx].active != 0) {
-            TowSegment *link = &g_TowCableSegments[idx];
+        if (F5_PTR_GET(g_TowCableSegments, TowSegment)[idx].active != 0) {
+            TowSegment *link = &F5_PTR_GET(g_TowCableSegments, TowSegment)[idx];
             Mat34 mat;
             Vec3 d;
             Vec3 p;
@@ -400,14 +400,14 @@ s32 TowCable_CheckWrap(Vec3f *pos, u8 *state, Corner *corners, f32 max_dist, u8 
 void TowCable_Create(void) {
     s32 model;
     u32 i;
-    g_TowCableSegments = heap_alloc(0x3A20, 0);
+    F5_PTR_SET(g_TowCableSegments, TowSegment, heap_alloc(0x3A20, 0));
     hob_model_load(s_ro_tow_cable, 0, 0, 0);
     model = hob_model_find_simple(s_ro_cable);
     for (i = 0; i < 0x3C; i++) {
-        hob_inst_create_simple(model, g_TowCableSegments[i].modelInst);
+        hob_inst_create_simple(model, F5_PTR_GET(g_TowCableSegments, TowSegment)[i].modelInst);
     }
     if (!(g_GameInfoFlags & 1)) {
-        Model_SetDrawFlags(g_TowCableSegments[0].modelInst, 0, 0x30000000, 0);
+        Model_SetDrawFlags(F5_PTR_GET(g_TowCableSegments, TowSegment)[0].modelInst, 0, 0x30000000, 0);
     }
     g_TowCableSerial = 0;
 }
@@ -419,9 +419,9 @@ void TowCable_Reset(void) {
 void TowCable_Free(void) {
     u32 i;
     for (i = 0; i < 0x3C; i++) {
-        hob_inst_destroy(&g_TowCableSegments[i].modelInst);
+        hob_inst_destroy(&F5_PTR_GET(g_TowCableSegments, TowSegment)[i].modelInst);
     }
-    heap_free(g_TowCableSegments);
+    heap_free(F5_PTR_GET(g_TowCableSegments, TowSegment));
 }
 
 s32 TowCable_GetSerial(void) {

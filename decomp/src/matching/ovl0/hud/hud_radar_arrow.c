@@ -605,7 +605,7 @@ extern s32 g_CurrentLevelId;
 extern s32 g_atst_lod_dist_lores;
 extern u8 g_InFrontend;
 extern s32 g_HeightCache;
-extern ViewportCam *g_ViewCamera;
+extern F5_PTR_CELL(ViewportCam) g_ViewCamera;
 extern u16 g_ObjListIds[];
 extern u16 g_ObjListMisc;
 extern u16 g_ObjListSolid;
@@ -1343,7 +1343,7 @@ s32 Atst_Handler(AtstGameObj *arg0, u16 arg1, void *arg2) {
                 target.x = atst->body.pos.x - (atst->body.fwd.x * atst->scale * 0.3f);
                 target.y = atst->body.pos.y - (atst->scale * 2.6f);
                 target.z = atst->body.pos.z - (atst->body.fwd.z * atst->scale * 0.3f);
-                m = &g_ViewCamera->view;
+                m = &F5_PTR_GET(g_ViewCamera, ViewportCam)->view;
                 from.x = m->m[9];
                 from.y = m->m[10];
                 from.z = m->m[11];

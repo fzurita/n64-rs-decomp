@@ -158,7 +158,7 @@ extern u8 msx_hw_rsp_done_msgq[];
 extern u8 msx_hw_rsp_done_msgq_buf[];
 extern volatile u8 msx_hw_rsp_busy;
 extern u16 hw_caches_table[];
-extern u16 *active_ctr_ptr_pp;
+extern F5_PTR_CELL(u16) active_ctr_ptr_pp;
 extern OSTASK_N64 msx_hw_ostask;
 extern u8 gspF5Rogue_ucode_start[];
 extern u8 asys_Sample[];
@@ -396,7 +396,7 @@ void hwInitCaches(u16 unit_scale, u32 norm_input, u8 table_idx) {
 }
 
 void hwStartRSPTask(void) {
-    u16 cnt = *active_ctr_ptr_pp;
+    u16 cnt = *F5_PTR_GET(active_ctr_ptr_pp, u16);
     void *tbl = (void *)voice_rec_tbl_pp;
     if (cnt != 0) {
         msx_hw_ostask.type = 2;
@@ -734,7 +734,7 @@ void hwBuildVoiceSubRec(HW_VOICE_RS *hv, u16 offset, u8 ch) {
     u16 src2_lo;
     VOICE_SUB_RS *sub;
 
-    sub = &((VOICE_REC_RS *)voice_rec_tbl_pp)[*active_ctr_ptr_pp].sub[((VOICE_REC_RS *)voice_rec_tbl_pp)[*active_ctr_ptr_pp].cnt];
+    sub = &((VOICE_REC_RS *)voice_rec_tbl_pp)[*F5_PTR_GET(active_ctr_ptr_pp, u16)].sub[((VOICE_REC_RS *)voice_rec_tbl_pp)[*F5_PTR_GET(active_ctr_ptr_pp, u16)].cnt];
     msx_hw_cur_buf_ptr += 0x50;
     msx_hw_cur_buf_aligned = msx_hw_ucode(msx_hw_cur_buf_aligned, msx_hw_cur_buf_ptr);
 
@@ -936,12 +936,12 @@ void hwBuildVoiceSubRec(HW_VOICE_RS *hv, u16 offset, u8 ch) {
     sub->pos_frac = (u16)(u32)((hv->pos - hwTruncF64(hv->pos)) * 65536.0);
     sub->phase_step = (hv->pitch << 4) * padLen[0] + sub->pos_frac;
     sub->studio_buf = 0;
-    ((VOICE_REC_RS *)voice_rec_tbl_pp)[*active_ctr_ptr_pp].cnt++;
+    ((VOICE_REC_RS *)voice_rec_tbl_pp)[*F5_PTR_GET(active_ctr_ptr_pp, u16)].cnt++;
     hwAdvanceVoicePos(hv, 0xC0);
     hv->active = active;
 }
 
-#define CUR (((VOICE_REC_RS *)voice_rec_tbl_pp)[*active_ctr_ptr_pp])
+#define CUR (((VOICE_REC_RS *)voice_rec_tbl_pp)[*F5_PTR_GET(active_ctr_ptr_pp, u16)])
 void hwBuildMixerRecords(u32 outBuf, u16 offset) {
     u16 i;
     u8 ch = 0;
@@ -973,8 +973,8 @@ void hwBuildMixerRecords(u32 outBuf, u16 offset) {
             msx_hw_studio_pos = 0;
         }
     }
-    (*active_ctr_ptr_pp)++;
-    if (*active_ctr_ptr_pp < per_tick_audio_budget_h) {
+    (*F5_PTR_GET(active_ctr_ptr_pp, u16))++;
+    if (*F5_PTR_GET(active_ctr_ptr_pp, u16) < per_tick_audio_budget_h) {
         msx_hw_cur_buf_aligned = (u32)&CUR.sub[0] & ~0xF;
         msx_hw_cur_buf_ptr = (u32)&CUR.sub[0];
         CUR.cnt = 0;
@@ -1026,11 +1026,11 @@ static __inline__ void hwTickSampleCache_rs(void) {
 }
 
 static __inline__ void hwSelectVoiceBuf_rs(u8 i) {
-    active_ctr_ptr_pp = &msx_hw_cnt_tab[i];
+    F5_PTR_SET(active_ctr_ptr_pp, u16, &msx_hw_cnt_tab[i]);
     voice_rec_tbl_pp = voice_rec_src_tbl_pp[i];
     msx_hw_cur_buf_aligned = (voice_rec_tbl_pp + 0x10) & ~0xF;
     msx_hw_cur_buf_ptr = voice_rec_tbl_pp + 0x10;
-    *active_ctr_ptr_pp = 0;
+    *F5_PTR_GET(active_ctr_ptr_pp, u16) = 0;
     *(u16 *)voice_rec_tbl_pp = 0;
 }
 
@@ -1042,7 +1042,7 @@ static __inline__ void hwStartSampleDma_rs(void) {
 }
 
 static __inline__ void hwSelectVoiceRecBuf_rs(u8 i) {
-    active_ctr_ptr_pp = &msx_hw_cnt_tab[i];
+    F5_PTR_SET(active_ctr_ptr_pp, u16, &msx_hw_cnt_tab[i]);
     voice_rec_tbl_pp = voice_rec_src_tbl_pp[i];
 }
 

@@ -94,12 +94,12 @@ typedef struct {
     void *pos;
 } ObjHitMsg;
 
-extern Camera *g_ViewCamera;
+extern F5_PTR_CELL(Camera) g_ViewCamera;
 extern PlayerCraft g_PlayerOrientMtx[];
 extern u8 g_HeightCache;
 extern u16 g_ObjListIds[];
 extern u16 g_CollideClasses[];
-extern char *g_CollideLocators[];
+extern F5_PTR_CELL(char) g_CollideLocators[];
 
 extern void hal_MtxMul(Mat *, Mat *, Mat *);
 extern void hal_VecCross(Vec3 *, Vec3 *, Vec3 *);
@@ -187,10 +187,10 @@ u8 Craft_Collide(CraftVars *cv, f32 dt, f32 *pitch, f32 *yaw, f32 *roll, u8 *gro
 retry:
                 pts[0] = cv->body;
                 for (i = 1; i < 6; i++) {
-                    hob_inst_get_hardpoint(cv->inst, g_CollideLocators[i - 1], 0, &pts[i], 0, 0);
+                    hob_inst_get_hardpoint(cv->inst, F5_PTR_GET(g_CollideLocators[i - 1], char), 0, &pts[i], 0, 0);
                 }
 
-                if (g_ViewCamera->mode == 3) {
+                if (F5_PTR_GET(g_ViewCamera, Camera)->mode == 3) {
                     switch (cv->craftType) {
                     case CRAFT_XWING:
                         ofs.x = ofs.z = 0.0f;

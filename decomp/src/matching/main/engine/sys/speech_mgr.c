@@ -10,7 +10,7 @@ typedef struct {
     u8 pad09[3];
 } SpeechEntry;
 
-extern char *k_speech_bank_paths[];
+extern F5_PTR_CELL(char) k_speech_bank_paths[];
 extern s32 g_data_drive;
 extern s32 g_GameThreadId;
 extern s32 g_speech_drive_handle;
@@ -70,12 +70,12 @@ u8 Speech_Init(s32 arg0, s32 arg1) {
     g_speech_master_vol = g_speech_eff_vol;
     g_speech_vol_scale = 1.0f;
     if ((arg0 & 0xFF) == 0) {
-        s32 h = drive_ring_post_open(g_GameThreadId, 0, g_data_drive, k_speech_bank_paths[0], 1);
+        s32 h = drive_ring_post_open(g_GameThreadId, 0, g_data_drive, F5_PTR_GET(k_speech_bank_paths[0], char), 1);
         g_speech_drive_handle = h;
         SpeechRAM = 0;
         ret = speech_player_set_bank(h, g_GameThreadId);
     } else {
-        s32 h = asset_load_file(k_speech_bank_paths[arg0 & 0xFF]);
+        s32 h = asset_load_file(F5_PTR_GET(k_speech_bank_paths[arg0 & 0xFF], char));
         SpeechRAM = h;
         ret = speech_player_set_bank(h, g_GameThreadId);
     }

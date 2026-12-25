@@ -231,8 +231,8 @@ extern s32 g_BridgeHumVoice;
 extern s32 g_BridgeLevelScene;
 extern s32 g_BridgeLevelBackdrop;
 extern FontLayer g_BridgeCardCopy;
-extern void *g_BridgeStatus;
-extern void *g_BridgeGlowText;
+extern F5_PTR_CELL(void) g_BridgeStatus;
+extern F5_PTR_CELL(void) g_BridgeGlowText;
 extern s32 g_BridgeSpeech;
 extern f32 g_BridgeHlAlpha;
 extern f32 g_BridgeHlRate;
@@ -266,8 +266,8 @@ extern Rgba g_BridgeCraftLockedTint;
 extern Pos2 g_BridgeShipSlotPos[9][8];
 extern s32 g_PlayerCtrlFlags;
 extern u8 g_GameState[];
-extern FontLayer *g_BridgeCardA;
-extern FontLayer *g_BridgeCardB;
+extern F5_PTR_CELL(FontLayer) g_BridgeCardA;
+extern F5_PTR_CELL(FontLayer) g_BridgeCardB;
 extern Rgba g_BridgeCraftAvailTint;
 extern u8 g_BridgeGlowPending;
 extern BridgeIcon g_BridgeIcons[7];
@@ -521,24 +521,24 @@ void Bridge_Init(u8 arg0, u32 arg1, u32 arg2) {
     Font_SetLayerColour(0, 3, &g_BridgeTitleColour);
     Bridge_SetBriefingText(0, 0);
     g_BridgeTitleFade = FontFade_Create(0, string_table_get(g_BridgeCurrLevel), 0x10, 0, -0x100, 0x75);
-    g_BridgeStatus = FontFade_Create(0, string_table_get(0x39), 0x10, 2, -0x100, -0xA3);
+    F5_PTR_SET(g_BridgeStatus, void, FontFade_Create(0, string_table_get(0x39), 0x10, 2, -0x100, -0xA3));
     Font_SetLayerColour(2, 0, &g_BridgeTextColour);
     Font_SetText(2, string_table_get(0x36), 0, -0x100, 0x97);
     Font_SetLayerColour(6, 0, &g_BridgeCraftAvailTint);
-    g_BridgeGlowText = FontGlow_Create(6, 0x3C, 0, -0x94, -0x5F, 0x96, 1.35f);
+    F5_PTR_SET(g_BridgeGlowText, void, FontGlow_Create(6, 0x3C, 0, -0x94, -0x5F, 0x96, 1.35f));
     sprintf(buf, "level%d", g_BridgeCurrLevel);
     g_BridgeLevelBackdrop = backdrop_jpeg_create(buf, 2, 0x40, 0x14, 4, g_GameThreadId);
-    g_BridgeCardA = Backdrop_GetLayer(g_BridgeLevelBackdrop);
-    g_BridgeCardB = &g_BridgeCardCopy;
-    g_BridgeCardA->flags |= 0x09000003;
-    *g_BridgeCardB = *g_BridgeCardA;
+    F5_PTR_SET(g_BridgeCardA, FontLayer, Backdrop_GetLayer(g_BridgeLevelBackdrop));
+    F5_PTR_SET(g_BridgeCardB, FontLayer, &g_BridgeCardCopy);
+    F5_PTR_GET(g_BridgeCardA, FontLayer)->flags |= 0x09000003;
+    *F5_PTR_GET(g_BridgeCardB, FontLayer) = *F5_PTR_GET(g_BridgeCardA, FontLayer);
     Bridge_UpdateIcons();
     Bridge_LoadCraftIcons(g_BridgePool);
     Bridge_InitFonts(g_BridgeCurrLevel);
-    ui_layer_list_insert_sorted(g_BridgePool, g_BridgeCardA, 0xA);
-    ui_layer_list_insert_sorted(g_BridgePool, g_BridgeCardB, 0xA);
-    LayerPool_SetVisible(g_BridgePool, g_BridgeCardA, 1);
-    LayerPool_SetVisible(g_BridgePool, g_BridgeCardB, 1);
+    ui_layer_list_insert_sorted(g_BridgePool, F5_PTR_GET(g_BridgeCardA, FontLayer), 0xA);
+    ui_layer_list_insert_sorted(g_BridgePool, F5_PTR_GET(g_BridgeCardB, FontLayer), 0xA);
+    LayerPool_SetVisible(g_BridgePool, F5_PTR_GET(g_BridgeCardA, FontLayer), 1);
+    LayerPool_SetVisible(g_BridgePool, F5_PTR_GET(g_BridgeCardB, FontLayer), 1);
     Bridge_ShowCraftInfo(g_BridgePool, g_BridgeCurrLevel);
     jpeg_stream_start(5);
     g_BridgePopup = 0;
@@ -564,7 +564,7 @@ s32 Bridge_Run(void) {
     Bridge_UpdateGlow();
     Bridge_UpdateSpeech(g_BridgeDt);
     FontFade_Update(g_BridgeTitleFade, g_BridgeFadeScale, g_BridgeDt);
-    FontFade_Update(g_BridgeStatus, g_BridgeFadeScale, g_BridgeDt);
+    FontFade_Update(F5_PTR_GET(g_BridgeStatus, void), g_BridgeFadeScale, g_BridgeDt);
     g_BridgeHlAlpha += g_BridgeHlRate * g_BridgeDt;
     if (g_BridgeHlAlpha > 1.0f) {
         g_BridgeHlAlpha = 1.0f;
@@ -594,7 +594,7 @@ s32 Bridge_Run(void) {
 }
 
 static __inline__ void Bridge_StopGlowText(void) {
-    FontGlow_StartErase(g_BridgeGlowText);
+    FontGlow_StartErase(F5_PTR_GET(g_BridgeGlowText, void));
     if (g_BridgeVoice != -1) {
         sndFXKeyOff(g_BridgeVoice);
         g_BridgeVoice = -1;
@@ -688,10 +688,10 @@ void Bridge_Update(void) {
         ((Input_GetMenuKeys(g_BridgePlayer) & 0xF) != 0 || g_BridgeTextPending != 0)) {
         g_BridgeTextPending = 0;
         if (g_BridgeTextOn == 0) {
-            if (FontGlow_IsIdle(g_BridgeGlowText)) {
+            if (FontGlow_IsIdle(F5_PTR_GET(g_BridgeGlowText, void))) {
                 g_BridgeTextOn = 1;
                 Font_SetLayoutMode(5, 0, 0x128);
-                FontGlow_Start(g_BridgeGlowText, string_table_get(g_BridgeCurrLevel + 0x21), 8);
+                FontGlow_Start(F5_PTR_GET(g_BridgeGlowText, void), string_table_get(g_BridgeCurrLevel + 0x21), 8);
                 Font_SetLayoutMode(2, 0x200, 0);
                 g_BridgeGlowDir = -1;
             }
@@ -764,14 +764,14 @@ void Bridge_Update(void) {
                 g_BridgeCurrLevel++;
             }
             goto check_level;
-        } else if ((Input_GetMenuKeys(g_BridgePlayer) & 0x9000) && !FontFade_IsBusy(g_BridgeStatus) && g_BridgePopup == 0) {
+        } else if ((Input_GetMenuKeys(g_BridgePlayer) & 0x9000) && !FontFade_IsBusy(F5_PTR_GET(g_BridgeStatus, void)) && g_BridgePopup == 0) {
             if (g_BridgeTextOn != 0) {
                 Bridge_StopGlowText();
                 g_BridgeTextOn = 0;
                 g_BridgeGlowPending = 1;
             }
             sndFXStart(0x17, 0x5F, 0x40);
-            FontFade_SetText(g_BridgeStatus, string_table_get(0x3A));
+            FontFade_SetText(F5_PTR_GET(g_BridgeStatus, void), string_table_get(0x3A));
             Bridge_SetBriefingText(g_BridgeCurrLevel, 0);
             Bridge_ShowCraftInfo(g_BridgePool, g_BridgeCurrLevel);
             g_BridgeStateA = BRIDGE_STATE_BRIEFING;
@@ -780,7 +780,7 @@ void Bridge_Update(void) {
         }
         break;
     case BRIDGE_STATE_BRIEFING:
-        if ((Input_GetMenuKeys(g_BridgePlayer) & 0x9000) && !FontFade_IsBusy(g_BridgeStatus) && g_BridgeChosen == 0) {
+        if ((Input_GetMenuKeys(g_BridgePlayer) & 0x9000) && !FontFade_IsBusy(F5_PTR_GET(g_BridgeStatus, void)) && g_BridgeChosen == 0) {
             if (g_BridgeTextOn != 0) {
                 Bridge_StopGlowText();
                 g_BridgeTextOn = 0;
@@ -869,9 +869,9 @@ void Bridge_CheckExit(void) {
             cond = 1;
         }
     }
-    if ((cond || (g_BridgeLeaveAsked != 0)) && !FontFade_IsBusy(g_BridgeStatus)) {
+    if ((cond || (g_BridgeLeaveAsked != 0)) && !FontFade_IsBusy(F5_PTR_GET(g_BridgeStatus, void))) {
         if (g_BridgeTextOn != 0) {
-            FontGlow_StartErase(g_BridgeGlowText);
+            FontGlow_StartErase(F5_PTR_GET(g_BridgeGlowText, void));
             if (g_BridgeVoice != -1) {
                 sndFXKeyOff(g_BridgeVoice);
                 g_BridgeVoice = -1;
@@ -880,7 +880,7 @@ void Bridge_CheckExit(void) {
             g_BridgeGlowPending = 1;
         }
         if (g_BridgeBriefing == 1) {
-            FontFade_SetText(g_BridgeStatus, string_table_get(0x39));
+            FontFade_SetText(F5_PTR_GET(g_BridgeStatus, void), string_table_get(0x39));
             sndFXStart(0x18, 0x5F, 0x40);
             g_BridgeStateA = 2;
             g_BridgeBriefing = 0;
@@ -897,7 +897,7 @@ void Bridge_CheckExit(void) {
 }
 
 void Bridge_UpdateGlow(void) {
-    if ((g_BridgeGlowPending != 0) && FontGlow_IsIdle(g_BridgeGlowText)) {
+    if ((g_BridgeGlowPending != 0) && FontGlow_IsIdle(F5_PTR_GET(g_BridgeGlowText, void))) {
         g_BridgeGlowDir = 1;
         g_BridgeGlowPending = 0;
     }
@@ -936,8 +936,8 @@ void Bridge_UpdateModels(f32 dt) {
     f32 w;
     u32 i;
 
-    g_BridgeCardA->rgba[3] = 0xD2;
-    g_BridgeCardB->rgba[3] = 0x8C;
+    F5_PTR_GET(g_BridgeCardA, FontLayer)->rgba[3] = 0xD2;
+    F5_PTR_GET(g_BridgeCardB, FontLayer)->rgba[3] = 0x8C;
 
     if (g_BridgeStateA == 2 || g_BridgeStateA == 3) {
         g_BridgeFlicker -= dt;
@@ -945,7 +945,7 @@ void Bridge_UpdateModels(f32 dt) {
             if (g_BridgeFlicker + dt >= 0.0f) {
                 sndFXStart(0x2C, 0x50, 0x40);
             }
-            g_BridgeCardB->rgba[3] = (u8)((Rand_Next() % 63) + 0x50);
+            F5_PTR_GET(g_BridgeCardB, FontLayer)->rgba[3] = (u8)((Rand_Next() % 63) + 0x50);
             if (g_BridgeFlicker < -0.4f) {
                 g_BridgeFlicker = (f32)(Rand_Next() & 7) + 2.0f;
             }
@@ -980,16 +980,16 @@ void Bridge_UpdateModels(f32 dt) {
 
     c = __sinf(g_BridgeClock / 3.0f);
     base = (math_ease_in_out_quad(g_BridgeIntro) * 0.85f + 0.15f) * 0.9f;
-    g_BridgeCardA->rgba[0] = (u8)(u32)(c * 24.0f + 200.0f);
-    g_BridgeCardA->rgba[1] = (u8)(u32)(c * 24.0f + 200.0f);
-    g_BridgeCardA->rgba[2] = (u8)(u32)(c * 25.0f + 230.0f);
+    F5_PTR_GET(g_BridgeCardA, FontLayer)->rgba[0] = (u8)(u32)(c * 24.0f + 200.0f);
+    F5_PTR_GET(g_BridgeCardA, FontLayer)->rgba[1] = (u8)(u32)(c * 24.0f + 200.0f);
+    F5_PTR_GET(g_BridgeCardA, FontLayer)->rgba[2] = (u8)(u32)(c * 25.0f + 230.0f);
 
     sx = __sinf(g_BridgeClock / 13.0f) * 0.03f + base;
     sy = __sinf(g_BridgeClock / 19.0f) * 0.03f + base;
-    g_BridgeCardA->scaleX = sx;
-    g_BridgeCardA->x = sx * -160.0f;
-    g_BridgeCardA->scaleY = sy;
-    g_BridgeCardA->y = sy * -105.0f - 45.0f;
+    F5_PTR_GET(g_BridgeCardA, FontLayer)->scaleX = sx;
+    F5_PTR_GET(g_BridgeCardA, FontLayer)->x = sx * -160.0f;
+    F5_PTR_GET(g_BridgeCardA, FontLayer)->scaleY = sy;
+    F5_PTR_GET(g_BridgeCardA, FontLayer)->y = sy * -105.0f - 45.0f;
 
     if (g_BridgeFlicker < 0.0f) {
         sx += (f32)(Rand_Next() & 0xF) / 100.0f;
@@ -997,13 +997,13 @@ void Bridge_UpdateModels(f32 dt) {
         c = (f32)(Rand_Next() & 0xF) / 15.0f;
     }
 
-    g_BridgeCardB->rgba[0] = (u8)(u32)(c * 25.0f + 230.0f);
-    g_BridgeCardB->rgba[2] = (u8)(u32)(c * 24.0f + 200.0f);
-    g_BridgeCardB->rgba[1] = (u8)(u32)(c * 24.0f + 200.0f);
-    g_BridgeCardB->x = sx * -160.0f + (f32)(Rand_Next() & 3);
-    g_BridgeCardB->y = sy * -105.0f - 45.0f + (f32)(Rand_Next() & 1);
-    g_BridgeCardB->scaleX = sx;
-    g_BridgeCardB->scaleY = sy;
+    F5_PTR_GET(g_BridgeCardB, FontLayer)->rgba[0] = (u8)(u32)(c * 25.0f + 230.0f);
+    F5_PTR_GET(g_BridgeCardB, FontLayer)->rgba[2] = (u8)(u32)(c * 24.0f + 200.0f);
+    F5_PTR_GET(g_BridgeCardB, FontLayer)->rgba[1] = (u8)(u32)(c * 24.0f + 200.0f);
+    F5_PTR_GET(g_BridgeCardB, FontLayer)->x = sx * -160.0f + (f32)(Rand_Next() & 3);
+    F5_PTR_GET(g_BridgeCardB, FontLayer)->y = sy * -105.0f - 45.0f + (f32)(Rand_Next() & 1);
+    F5_PTR_GET(g_BridgeCardB, FontLayer)->scaleX = sx;
+    F5_PTR_GET(g_BridgeCardB, FontLayer)->scaleY = sy;
 
     if (g_BridgeBriefing == 1) {
         if (g_BridgeFadeT > 0.09f) {
@@ -1020,8 +1020,8 @@ void Bridge_UpdateModels(f32 dt) {
     }
 
     fadeT = g_BridgeFadeT;
-    g_BridgeCardA->rgba[3] = (u8)(u32)((f32)g_BridgeCardA->rgba[3] * g_BridgeIntro * math_ease_in_out_quad(g_BridgeGlowAlpha) * fadeT);
-    g_BridgeCardB->rgba[3] = (u8)(u32)((f32)g_BridgeCardB->rgba[3] * g_BridgeIntro * math_ease_in_out_quad(g_BridgeGlowAlpha) * fadeT);
+    F5_PTR_GET(g_BridgeCardA, FontLayer)->rgba[3] = (u8)(u32)((f32)F5_PTR_GET(g_BridgeCardA, FontLayer)->rgba[3] * g_BridgeIntro * math_ease_in_out_quad(g_BridgeGlowAlpha) * fadeT);
+    F5_PTR_GET(g_BridgeCardB, FontLayer)->rgba[3] = (u8)(u32)((f32)F5_PTR_GET(g_BridgeCardB, FontLayer)->rgba[3] * g_BridgeIntro * math_ease_in_out_quad(g_BridgeGlowAlpha) * fadeT);
 
     pulse = g_BridgeGlowAlpha;
     if (g_BridgeBriefing != 1) {
@@ -1258,7 +1258,7 @@ void Bridge_SetBriefingText(u8 arg0, s32 unused1) {
 void Bridge_UpdateBriefing(f32 arg0) {
     u16 sp10[2] = { 0, 0xFFFF };
 
-    switch (FontGlow_Update(g_BridgeGlowText, arg0)) {
+    switch (FontGlow_Update(F5_PTR_GET(g_BridgeGlowText, void), arg0)) {
     case FONTGLOW_EV_START:
         if (g_BridgeSpeech == 0) {
             sp10[0] = g_BridgeCurrLevel + 0x279;

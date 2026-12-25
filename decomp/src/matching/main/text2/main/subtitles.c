@@ -44,7 +44,7 @@ extern s32 k_str_voice_txt;
 extern s32 g_GameInfoFlags;
 extern u16 g_subtitleWindow;
 extern GlobalFlags g_GameInfo;
-extern SubtitleState *g_subtitle;
+extern F5_PTR_CELL(SubtitleState) g_subtitle;
 
 extern void *heap_alloc(u32, s32);
 extern s32 TextRes_LoadSay(void *);
@@ -67,7 +67,7 @@ void Subtitles_Init(void) {
     RgbaColor sp18 = k_subtitle_text_color;
     u16 h;
     void *layer;
-    g_subtitle = (SubtitleState *)heap_alloc(0x20, 0);
+    F5_PTR_SET(g_subtitle, SubtitleState, (SubtitleState *)heap_alloc(0x20, 0));
     h = Subtitles_LayoutHeight();
     if (((f32)h / (f32)Subtitles_LayoutWidth()) < 0.5f) {
         g_subtitleWindow = 0xA;
@@ -80,12 +80,12 @@ void Subtitles_Init(void) {
     Font_SetText(g_subtitleWindow, &k_str_subtitle_measure_sample, 0, -0x64, 0xA);
     layer = Font_GetLayer(g_subtitleWindow, 0);
     (*(s32 *)((s8 *)layer + 0x14)) |= 0x20;
-    g_subtitle->lineHeight = (*(u8 *)((*(s8 **)((s8 *)layer + 0x10)) + 7));
+    F5_PTR_GET(g_subtitle, SubtitleState)->lineHeight = (*(u8 *)(F5_PTR_LOAD((s8 *)layer + 0x10, s8) + 7));
     if ((Subtitles_LayoutHeight() == 0x154) && (Subtitles_LayoutWidth() == 0x140)) {
         (*(f32 *)((s8 *)layer + 0x28)) = 2.0f;
     }
     TextRes_LoadSay(&k_str_voice_txt);
-    g_subtitle->textIndex = 0xFFFFU;
+    F5_PTR_GET(g_subtitle, SubtitleState)->textIndex = 0xFFFFU;
     Subtitles_SetPosition(0, 0);
 }
 
@@ -93,21 +93,21 @@ void Subtitles_Draw(HalView *arg0) {
     FontLayer *temp_v0;
     void *temp_v1;
 
-    if ((g_subtitle->textIndex != 0xFFFF) && (g_subtitle->page != 0)) {
+    if ((F5_PTR_GET(g_subtitle, SubtitleState)->textIndex != 0xFFFF) && (F5_PTR_GET(g_subtitle, SubtitleState)->page != 0)) {
         temp_v0 = Font_GetLayer(g_subtitleWindow, 0);
         temp_v1 = arg0->bitmaps;
         temp_v0->next = temp_v1;
         if (temp_v1 != NULL) {
-            (*(void **)((s8 *)(temp_v1) + 4)) = temp_v0;
+            F5_PTR_STORE((s8 *)(temp_v1) + 4, void, temp_v0);
         }
         temp_v0->prev = NULL;
         arg0->bitmaps = temp_v0;
-        temp_v0->x = (f32)((-arg0->width / 2) + g_subtitle->x);
-        temp_v0->y = (f32)((arg0->height / 2) + g_subtitle->y + g_subtitle->yOffset);
+        temp_v0->x = (f32)((-arg0->width / 2) + F5_PTR_GET(g_subtitle, SubtitleState)->x);
+        temp_v0->y = (f32)((arg0->height / 2) + F5_PTR_GET(g_subtitle, SubtitleState)->y + F5_PTR_GET(g_subtitle, SubtitleState)->yOffset);
         if ((Subtitles_LayoutHeight() == 0x154) && (Subtitles_LayoutWidth() == 0x140)) {
-            temp_v0->y += (f32)g_subtitle->yOffset;
+            temp_v0->y += (f32)F5_PTR_GET(g_subtitle, SubtitleState)->yOffset;
         }
-        if ((g_subtitle->textIndex == 0x222) || (g_subtitle->textIndex == 0x223)) {
+        if ((F5_PTR_GET(g_subtitle, SubtitleState)->textIndex == 0x222) || (F5_PTR_GET(g_subtitle, SubtitleState)->textIndex == 0x223)) {
             void *a = temp_v0->positions;
             temp_v0->x = (f32)(((arg0->width / 2) - *(s16 *)((s8 *)a + temp_v0->cols * 4 - 4)) - (*(s16 *)((s8 *)a + 4) * 5));
         }
@@ -115,38 +115,38 @@ void Subtitles_Draw(HalView *arg0) {
 }
 
 void Subtitles_Update(f32 arg0) {
-    s32 maxWidth = g_subtitle->width;
+    s32 maxWidth = F5_PTR_GET(g_subtitle, SubtitleState)->width;
     u8 *text;
     FontLayer *layer;
     s32 lineY;
 
     if (g_GameInfo.flag16 != 0) {
-        if (g_subtitle->textIndex != 0x222) {
-            g_subtitle->textIndex = 0x222;
+        if (F5_PTR_GET(g_subtitle, SubtitleState)->textIndex != 0x222) {
+            F5_PTR_GET(g_subtitle, SubtitleState)->textIndex = 0x222;
             TextRes_DecodeSay(0x222);
-            g_subtitle->speechId = -1;
-            g_subtitle->page = 0;
-            g_subtitle->laidOut = 0;
+            F5_PTR_GET(g_subtitle, SubtitleState)->speechId = -1;
+            F5_PTR_GET(g_subtitle, SubtitleState)->page = 0;
+            F5_PTR_GET(g_subtitle, SubtitleState)->laidOut = 0;
         }
     } else if (g_GameInfo.flags10 & 0x20) {
-        if (g_subtitle->textIndex != 0x223) {
-            g_subtitle->textIndex = 0x223;
+        if (F5_PTR_GET(g_subtitle, SubtitleState)->textIndex != 0x223) {
+            F5_PTR_GET(g_subtitle, SubtitleState)->textIndex = 0x223;
             TextRes_DecodeSay(0x223);
-            g_subtitle->speechId = -1;
-            g_subtitle->page = 0;
-            g_subtitle->laidOut = 0;
+            F5_PTR_GET(g_subtitle, SubtitleState)->speechId = -1;
+            F5_PTR_GET(g_subtitle, SubtitleState)->page = 0;
+            F5_PTR_GET(g_subtitle, SubtitleState)->laidOut = 0;
         }
     }
 
-    if (g_subtitle->textIndex == 0xFFFF) {
+    if (F5_PTR_GET(g_subtitle, SubtitleState)->textIndex == 0xFFFF) {
         return;
     }
-    text = TextRes_GetSayString(g_subtitle->textIndex);
+    text = TextRes_GetSayString(F5_PTR_GET(g_subtitle, SubtitleState)->textIndex);
     if (text == NULL) {
         return;
     }
 
-    if (g_subtitle->laidOut == 0) {
+    if (F5_PTR_GET(g_subtitle, SubtitleState)->laidOut == 0) {
         s16 *off;
         s32 shift;
         s32 lastSpace;
@@ -156,14 +156,14 @@ void Subtitles_Update(f32 arg0) {
         Font_SetText(g_subtitleWindow, text, 0, (s16)(-(Subtitles_LayoutWidth() * 100) / 320), 10);
         layer = Font_GetLayer(g_subtitleWindow, 0);
         if (layer->cols == 0) {
-            g_subtitle->textIndex = 0xFFFF;
+            F5_PTR_GET(g_subtitle, SubtitleState)->textIndex = 0xFFFF;
             return;
         }
         shift = 0;
         lineY = 0;
         lastSpace = 0;
-        g_subtitle->laidOut = 1;
-        g_subtitle->glyphsDone = 0;
+        F5_PTR_GET(g_subtitle, SubtitleState)->laidOut = 1;
+        F5_PTR_GET(g_subtitle, SubtitleState)->glyphsDone = 0;
         off = layer->positions;
         glyph = 0;
         for (i = 0; text[i] != 0; i++) {
@@ -174,7 +174,7 @@ void Subtitles_Update(f32 arg0) {
                 off[glyph * 2] -= shift;
                 if (off[glyph * 2] > maxWidth) {
                     s32 j;
-                    lineY += g_subtitle->lineHeight;
+                    lineY += F5_PTR_GET(g_subtitle, SubtitleState)->lineHeight;
                     shift += off[lastSpace * 2];
                     for (j = glyph; j >= lastSpace; j--) {
                         off[j * 2] -= off[lastSpace * 2];
@@ -185,47 +185,47 @@ void Subtitles_Update(f32 arg0) {
                 glyph++;
             }
         }
-        g_subtitle->lineCount = (u8)((lineY / g_subtitle->lineHeight) + 1);
-        g_subtitle->glyphsTotal = layer->cols;
-        g_subtitle->page = 0;
+        F5_PTR_GET(g_subtitle, SubtitleState)->lineCount = (u8)((lineY / F5_PTR_GET(g_subtitle, SubtitleState)->lineHeight) + 1);
+        F5_PTR_GET(g_subtitle, SubtitleState)->glyphsTotal = layer->cols;
+        F5_PTR_GET(g_subtitle, SubtitleState)->page = 0;
     }
 
-    if (g_subtitle->page == 0) {
-        if (g_subtitle->textIndex == 0x222 || g_subtitle->textIndex == 0x223) {
-            g_subtitle->timer = 0.0f;
-            g_subtitle->duration = 2000000.0f;
-            g_subtitle->page = 1;
+    if (F5_PTR_GET(g_subtitle, SubtitleState)->page == 0) {
+        if (F5_PTR_GET(g_subtitle, SubtitleState)->textIndex == 0x222 || F5_PTR_GET(g_subtitle, SubtitleState)->textIndex == 0x223) {
+            F5_PTR_GET(g_subtitle, SubtitleState)->timer = 0.0f;
+            F5_PTR_GET(g_subtitle, SubtitleState)->duration = 2000000.0f;
+            F5_PTR_GET(g_subtitle, SubtitleState)->page = 1;
         } else {
             f32 length;
-            if (speech_player_get_progress(g_subtitle->speechId, &length) > 0.0f) {
-                g_subtitle->timer = 0.0f;
-                g_subtitle->duration = length;
-                g_subtitle->page = 1;
+            if (speech_player_get_progress(F5_PTR_GET(g_subtitle, SubtitleState)->speechId, &length) > 0.0f) {
+                F5_PTR_GET(g_subtitle, SubtitleState)->timer = 0.0f;
+                F5_PTR_GET(g_subtitle, SubtitleState)->duration = length;
+                F5_PTR_GET(g_subtitle, SubtitleState)->page = 1;
             }
         }
     }
 
-    if (g_subtitle->page != 0) {
-        g_subtitle->timer -= arg0;
-        if (g_subtitle->timer <= 0.0f) {
+    if (F5_PTR_GET(g_subtitle, SubtitleState)->page != 0) {
+        F5_PTR_GET(g_subtitle, SubtitleState)->timer -= arg0;
+        if (F5_PTR_GET(g_subtitle, SubtitleState)->timer <= 0.0f) {
             s32 n;
             s32 lines;
 
             layer = Font_GetLayer(g_subtitleWindow, 0);
 
-            if (g_subtitle->glyphsDone >= g_subtitle->glyphsTotal) {
-                g_subtitle->textIndex = 0xFFFF;
+            if (F5_PTR_GET(g_subtitle, SubtitleState)->glyphsDone >= F5_PTR_GET(g_subtitle, SubtitleState)->glyphsTotal) {
+                F5_PTR_GET(g_subtitle, SubtitleState)->textIndex = 0xFFFF;
                 Font_GetLayer(g_subtitleWindow, 0);
                 return;
             }
-            if (g_subtitle->page >= 2) {
+            if (F5_PTR_GET(g_subtitle, SubtitleState)->page >= 2) {
                 layer->tiles += layer->cols;
                 layer->positions += layer->cols * 2;
             }
             lineY = layer->positions[1];
             n = 1;
             lines = 1;
-            for (; n + g_subtitle->glyphsDone < g_subtitle->glyphsTotal; n++) {
+            for (; n + F5_PTR_GET(g_subtitle, SubtitleState)->glyphsDone < F5_PTR_GET(g_subtitle, SubtitleState)->glyphsTotal; n++) {
                 if (layer->positions[n * 2 + 1] > lineY) {
                     if (lines >= 3) {
                         break;
@@ -234,41 +234,41 @@ void Subtitles_Update(f32 arg0) {
                     lines++;
                 }
             }
-            g_subtitle->glyphsDone += n;
+            F5_PTR_GET(g_subtitle, SubtitleState)->glyphsDone += n;
             layer->cols = n;
-            g_subtitle->yOffset = -(g_subtitle->lineHeight + lineY);
-            if (g_subtitle->glyphsDone >= g_subtitle->glyphsTotal) {
-                g_subtitle->timer += 0.5f;
+            F5_PTR_GET(g_subtitle, SubtitleState)->yOffset = -(F5_PTR_GET(g_subtitle, SubtitleState)->lineHeight + lineY);
+            if (F5_PTR_GET(g_subtitle, SubtitleState)->glyphsDone >= F5_PTR_GET(g_subtitle, SubtitleState)->glyphsTotal) {
+                F5_PTR_GET(g_subtitle, SubtitleState)->timer += 0.5f;
             } else {
-                g_subtitle->page++;
+                F5_PTR_GET(g_subtitle, SubtitleState)->page++;
             }
-            g_subtitle->timer = (g_subtitle->duration * (f32)lines) / (f32)g_subtitle->lineCount;
+            F5_PTR_GET(g_subtitle, SubtitleState)->timer = (F5_PTR_GET(g_subtitle, SubtitleState)->duration * (f32)lines) / (f32)F5_PTR_GET(g_subtitle, SubtitleState)->lineCount;
         }
     }
 }
 
 void Subtitles_SetPosition(s16 arg0, s16 arg1) {
-    g_subtitle->x = (s16) (((arg0 + 0x18) * (Subtitles_LayoutWidth() & 0xFFFF)) / 320);
-    g_subtitle->y = (s16) ((arg1 * (Subtitles_LayoutHeight() & 0xFFFF)) / 224);
-    g_subtitle->width = (s16) ((((Subtitles_LayoutWidth() & 0xFFFF) * 0x128) / 320) - (u16)g_subtitle->x);
+    F5_PTR_GET(g_subtitle, SubtitleState)->x = (s16) (((arg0 + 0x18) * (Subtitles_LayoutWidth() & 0xFFFF)) / 320);
+    F5_PTR_GET(g_subtitle, SubtitleState)->y = (s16) ((arg1 * (Subtitles_LayoutHeight() & 0xFFFF)) / 224);
+    F5_PTR_GET(g_subtitle, SubtitleState)->width = (s16) ((((Subtitles_LayoutWidth() & 0xFFFF) * 0x128) / 320) - (u16)F5_PTR_GET(g_subtitle, SubtitleState)->x);
 }
 
 void Subtitles_Shutdown(void) {
     Font_Detach(g_subtitleWindow);
-    heap_free(g_subtitle);
+    heap_free(F5_PTR_GET(g_subtitle, SubtitleState));
 }
 
 void Subtitles_Show(s16 arg0, s32 arg1) {
     SubtitleState *p;
 
-    g_subtitle->textIndex = arg0;
+    F5_PTR_GET(g_subtitle, SubtitleState)->textIndex = arg0;
     TextRes_DecodeSay(arg0 & 0xFFFF);
-    p = g_subtitle;
+    p = F5_PTR_GET(g_subtitle, SubtitleState);
     p->page = 0;
     p->speechId = arg1;
-    g_subtitle->laidOut = 0;
+    F5_PTR_GET(g_subtitle, SubtitleState)->laidOut = 0;
 }
 
 void Subtitles_Clear(void) {
-    g_subtitle->textIndex = 0xFFFFU;
+    F5_PTR_GET(g_subtitle, SubtitleState)->textIndex = 0xFFFFU;
 }

@@ -377,10 +377,10 @@ extern u8 g_ScriptFlags[];
 extern s32 g_GameCounters[];
 extern Vec3 k_devastator_gun_fwd_axis;
 extern u8 g_InFrontend;
-extern u8 *g_ParticleSprites;
+extern F5_PTR_CELL(u8) g_ParticleSprites;
 extern s32 g_dust_ramp_secondary;
 extern s32 g_dust_ramp_primary;
-extern void *particle_colors;
+extern F5_PTR_CELL(void) particle_colors;
 extern DevKindInfo g_DevKinds[];
 extern u8 g_HeightCache[];
 
@@ -1023,7 +1023,7 @@ void Devastator_SpawnEffects_B(Vec3 *pos) {
     p.drag = 0.8f;
     p.alphaScale = 1.0f;
     p.alphaVarBits = 0;
-    p.frames = g_ParticleSprites + 0x1C;
+    p.frames = F5_PTR_GET(g_ParticleSprites, u8) + 0x1C;
     p.numFrames = 1;
     p.colors = (World_GetSurfaceType(pos->x, pos->z, g_HeightCache) == 0) ? &g_dust_ramp_primary : &g_dust_ramp_secondary;
     p.numColors = 0x10;
@@ -1290,9 +1290,9 @@ void actor_delayed_fx_handler(DevVars *arg0) {
         p.drag = 0.8f;
         p.alphaScale = 1.0f;
         p.alphaVar = 0.0f;
-        p.frames = g_ParticleSprites + 0x1C;
+        p.frames = F5_PTR_GET(g_ParticleSprites, u8) + 0x1C;
         p.numFrames = 1;
-        p.colors = particle_colors;
+        p.colors = F5_PTR_GET(particle_colors, void);
         p.numColors = 16;
         p.sizeStart = (u16)(u32)(sizeStart * 256.0f);
         p.sizeEnd = (u16)(u32)(sizeEnd * 256.0f);
@@ -1329,9 +1329,9 @@ void actor_delayed_fx_handler(DevVars *arg0) {
         p.drag = 0.8f;
         p.alphaScale = 1.0f;
         p.alphaVar = 0.0f;
-        p.frames = g_ParticleSprites + 0x1C;
+        p.frames = F5_PTR_GET(g_ParticleSprites, u8) + 0x1C;
         p.numFrames = 1;
-        p.colors = particle_colors;
+        p.colors = F5_PTR_GET(particle_colors, void);
         p.numColors = 16;
         p.sizeStart = (u16)(u32)(sizeStart * 256.0f);
         p.sizeEnd = (u16)(u32)(sizeEnd * 256.0f);

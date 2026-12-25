@@ -112,13 +112,13 @@ typedef struct SfxGlow {
 } SfxGlow;
 
 extern SfxTrailBody g_sfxTrailTemplate;
-extern u16 *g_ParticleSprites;
+extern F5_PTR_CELL(u16) g_ParticleSprites;
 extern GlowModelEntry k_sfx_glow_model_entries[];
 extern u8 g_ExpansionPakPresent;
 extern s32 g_CurrentLevelId;
 extern u8 g_glowFreeCount;
-extern u8 *g_glowFreeList;
-extern void *g_glowFrames;
+extern F5_PTR_CELL(u8) g_glowFreeList;
+extern F5_PTR_CELL(void) g_glowFrames;
 extern u16 k_sfx_glow_anim_speeds[][4];
 
 extern void hob_model_load(char *, void *, s32, s32);
@@ -175,7 +175,7 @@ void Sfx_Init(void) {
     g_sfxTrailTemplate.mesh_numPolys = 0;
 
     q = g_sfxTrailTemplate.quads;
-    tex = g_ParticleSprites[0x22 / 2];
+    tex = F5_PTR_GET(g_ParticleSprites, u16)[0x22 / 2];
     for (i = 0; i < 7; i++) {
         q->flags = 0x9E;
         q->offsets = 0x0d0c9005;
@@ -229,10 +229,10 @@ void Sfx_Init(void) {
     }
 
     if (g_glowFreeCount != 0) {
-        g_glowFreeList = (u8 *)heap_alloc(g_glowFreeCount, 0);
-        g_glowFrames = heap_alloc(g_glowFreeCount * 0x30, 0);
+        F5_PTR_SET(g_glowFreeList, u8, (u8 *)heap_alloc(g_glowFreeCount, 0));
+        F5_PTR_SET(g_glowFrames, void, heap_alloc(g_glowFreeCount * 0x30, 0));
         for (i = 0; i < g_glowFreeCount; i++) {
-            g_glowFreeList[i] = (u8)i;
+            F5_PTR_GET(g_glowFreeList, u8)[i] = (u8)i;
         }
     }
 }
@@ -484,13 +484,13 @@ void Sfx_FreeGlows(SfxGlow *glow, ModelInst *unused) {
         s32 i;
         for (i = 0; i < glow->count; i++) {
             if (glow->more[i].frameSlot != 0) {
-                g_glowFreeList[g_glowFreeCount++] = glow->more[i].frameSlot;
+                F5_PTR_GET(g_glowFreeList, u8)[g_glowFreeCount++] = glow->more[i].frameSlot;
             }
         }
         heap_free(glow->more);
         glow->type = 0xFF;
     } else if (glow->frameSlot != 0) {
-        g_glowFreeList[g_glowFreeCount++] = glow->frameSlot;
+        F5_PTR_GET(g_glowFreeList, u8)[g_glowFreeCount++] = glow->frameSlot;
     }
 }
 

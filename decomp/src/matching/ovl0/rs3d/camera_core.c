@@ -139,7 +139,7 @@ extern u8 g_CameraTracking;
 extern s32 g_speeder_trail_params;
 extern PlayerEntry g_Players[];
 extern u16 g_ObjListIds[];
-extern SpeederVars *g_SpeederVars;
+extern F5_PTR_CELL(SpeederVars) g_SpeederVars;
 extern PlayerView g_Viewports[];
 
 extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
@@ -419,7 +419,7 @@ s32 Speeder_Handler(GameObj *arg0, u16 arg1, void *arg2) {
             vars = (s32 *)heap_alloc(0x120, 0);
             arg0->vars = vars;
             cv = &g_Players[(s32)params[0]].craft;
-            g_SpeederVars = (SpeederVars *)vars;
+            F5_PTR_SET(g_SpeederVars, SpeederVars, (SpeederVars *)vars);
             cv->inst = hob_inst_create("snowspeeder");
             cv->obj_id = arg0->id;
             arg0->inst = cv->inst;
@@ -505,8 +505,8 @@ s32 Speeder_Handler(GameObj *arg0, u16 arg1, void *arg2) {
 void Speeder_NotifyCableCut(void) {
     Msg20 sp10;
 
-    if (Player_GetCraftType(0) == 4 && g_SpeederVars->towing != 0 && g_SpeederVars->slow != 0) {
+    if (Player_GetCraftType(0) == 4 && F5_PTR_GET(g_SpeederVars, SpeederVars)->towing != 0 && F5_PTR_GET(g_SpeederVars, SpeederVars)->slow != 0) {
         sp10.f18 = 0xD;
-        actor_send_msg(g_SpeederVars->leg_id, 9, &sp10);
+        actor_send_msg(F5_PTR_GET(g_SpeederVars, SpeederVars)->leg_id, 9, &sp10);
     }
 }

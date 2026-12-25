@@ -20,14 +20,14 @@ typedef struct HalCtx {
 
 extern Gfx rsp_othermode_template_words_a[];
 extern u8 dl_tex_blend_mode;
-extern Gfx *dl_capacity_watermark;
+extern F5_PTR_CELL(Gfx) dl_capacity_watermark;
 extern HalCtx coldtbl_ptr;
 extern u8 tex_state_id_edc;
 extern Gfx rsp_othermode_template_words_b[];
 
 extern Gfx *dl_chunk_new(void);
 
-#define DL_CHECK_END(cur) if ((cur) >= dl_capacity_watermark) { (cur)->w0 = 0xB5000000; (cur)->w1 = 0; (cur) = dl_chunk_new(); }
+#define DL_CHECK_END(cur) if ((cur) >= F5_PTR_GET(dl_capacity_watermark, Gfx)) { (cur)->w0 = 0xB5000000; (cur)->w1 = 0; (cur) = dl_chunk_new(); }
 #define EMIT_GFX(cur, hi, lo) { Gfx *_g = (cur)++; _g->w0 = (hi); _g->w1 = (lo); }
 Gfx *rsp_othermode_cond_write(Gfx *cur, u32 flags, u32 mode) {
     u32 mask = (dl_tex_blend_mode != 0) ? ~0x2000U : 0xFFFFFFFFU;

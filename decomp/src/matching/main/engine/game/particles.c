@@ -322,9 +322,9 @@ extern u16 g_ObjListMisc;
 extern s32 next_free_obj;
 extern ParticleTestForce g_particleTestForce;
 extern u16 g_PlayerTargetObjId[1];
-extern Particle *particle_pool;
-extern u8 *particle_colors;
-extern void *g_ParticleSprites;
+extern F5_PTR_CELL(Particle) particle_pool;
+extern F5_PTR_CELL(u8) particle_colors;
+extern F5_PTR_CELL(void) g_ParticleSprites;
 
 extern void * tex_load_pack(void *, void *, void *, s32, s32);
 extern u8 *asset_load_file(void *);
@@ -357,16 +357,16 @@ void particle_list_update(ParticleEmitterUpdate *arg0, f32 arg1, Vec3f *arg2, Ha
 
 void particles_init(void) {
     s32 i;
-    particle_pool = heap_alloc(0x3600, 0);
+    F5_PTR_SET(particle_pool, Particle, heap_alloc(0x3600, 0));
     for (i = 0; i < 128; i++) {
-        particle_pool[i].prev = (i != 0) ? (i - 1) : 0xFFFF;
-        particle_pool[i].next = (i != 127) ? (i + 1) : 0xFFFF;
+        F5_PTR_GET(particle_pool, Particle)[i].prev = (i != 0) ? (i - 1) : 0xFFFF;
+        F5_PTR_GET(particle_pool, Particle)[i].next = (i != 127) ? (i + 1) : 0xFFFF;
     }
     g_particleFreeHead = 0;
-    g_ParticleSprites = tex_load_pack(k_str_part_spr, 0, 0, 0, 0);
-    particle_colors = asset_load_file(k_str_part_pal);
+    F5_PTR_SET(g_ParticleSprites, void, tex_load_pack(k_str_part_spr, 0, 0, 0, 0));
+    F5_PTR_SET(particle_colors, u8, asset_load_file(k_str_part_pal));
     for (i = 0; i < 128; i++) {
-        particle_colors[i * 4 + 3] = particle_colors[i * 4 + 0x200];
+        F5_PTR_GET(particle_colors, u8)[i * 4 + 3] = F5_PTR_GET(particle_colors, u8)[i * 4 + 0x200];
     }
 }
 
@@ -503,7 +503,7 @@ s32 actor_particle_emitter_handler(GameObj *arg0, u16 arg1, void *arg2) {
             break;
         }
         case MSG_GET_VARS:
-            *(ParticleEmitter **)arg2 = vars;
+            F5_PTR_STORE(arg2, ParticleEmitter, vars);
             break;
     }
     return 1;
@@ -525,15 +525,15 @@ u16 particle_spawn(ParticleEmitterSpawn *arg0, Vec3f *arg1, u16 *arg2, Vec3f *ar
         return 0xFFFF;
     }
 
-    pt = &particle_pool[idx];
+    pt = &F5_PTR_GET(particle_pool, Particle)[idx];
     g_particleFreeHead = pt->next;
     if (g_particleFreeHead != 0xFFFF) {
-        particle_pool[g_particleFreeHead].prev = 0xFFFF;
+        F5_PTR_GET(particle_pool, Particle)[g_particleFreeHead].prev = 0xFFFF;
     }
     if (arg2 != NULL) {
         pt->next = *arg2;
         if (pt->next != 0xFFFF) {
-            particle_pool[pt->next].prev = idx;
+            F5_PTR_GET(particle_pool, Particle)[pt->next].prev = idx;
         }
         pt->prev = 0xFFFF;
         *arg2 = idx;
@@ -671,7 +671,7 @@ void particle_list_update(ParticleEmitterUpdate *arg0, f32 arg1, Vec3f *arg2, Ha
     }
 
     for (idx = arg0->particles; idx != 0xFFFF; idx = numPoint) {
-        Particle *pt = &particle_pool[idx];
+        Particle *pt = &F5_PTR_GET(particle_pool, Particle)[idx];
 
         numPoint = pt->next;
         pt->life -= arg1;
@@ -684,19 +684,19 @@ void particle_list_update(ParticleEmitterUpdate *arg0, f32 arg1, Vec3f *arg2, Ha
                 List_Free(pt->framePos);
             }
             if (pt->prev != 0xFFFF) {
-                particle_pool[pt->prev].next = numPoint;
+                F5_PTR_GET(particle_pool, Particle)[pt->prev].next = numPoint;
                 if (numPoint != 0xFFFF) {
-                    particle_pool[numPoint].prev = pt->prev;
+                    F5_PTR_GET(particle_pool, Particle)[numPoint].prev = pt->prev;
                 }
             } else {
                 arg0->particles = numPoint;
                 if (numPoint != 0xFFFF) {
-                    particle_pool[numPoint].prev = 0xFFFF;
+                    F5_PTR_GET(particle_pool, Particle)[numPoint].prev = 0xFFFF;
                 }
             }
             pt->next = g_particleFreeHead;
             if (g_particleFreeHead != 0xFFFF) {
-                particle_pool[g_particleFreeHead].prev = idx;
+                F5_PTR_GET(particle_pool, Particle)[g_particleFreeHead].prev = idx;
             }
             pt->prev = 0xFFFF;
             g_particleFreeHead = idx;
@@ -812,7 +812,7 @@ static __inline__ void init_emitter_defaults(ParticleEmitterParams *em, Particle
     em->pos = arg1->pos;
     em->dir = arg1->fwd;
     hal_VecCross(&em->side, &arg1->fwd, &arg1->up);
-    tmp = (s32)g_ParticleSprites;
+    tmp = (s32)F5_PTR_ADDR(F5_PTR_GET(g_ParticleSprites, void));
     em->vel.z = 0.0f;
     em->vel.y = 0.0f;
     em->vel.x = 0.0f;
@@ -854,10 +854,10 @@ void particle_emitter_spawn_test(u16 arg0) {
         unsigned int ival;
         float fval;
         init_emitter_defaults(&sp, src);
-        sp.frames = (s32)g_ParticleSprites;
+        sp.frames = (s32)F5_PTR_ADDR(F5_PTR_GET(g_ParticleSprites, void));
         ival = 0x100;
         sp.numFrames = 6;
-        sp.colors = (s32)particle_colors;
+        sp.colors = (s32)F5_PTR_ADDR(F5_PTR_GET(particle_colors, u8));
         sp.numColors = 0x10;
         sp.sizeStart = 0x19;
         sp.sizeEnd = ival;
@@ -892,9 +892,9 @@ void particle_emitter_spawn_test(u16 arg0) {
 }
 
 void particles_shutdown(void) {
-    heap_free(particle_pool);
-    heap_free(g_ParticleSprites);
-    heap_free(particle_colors);
+    heap_free(F5_PTR_GET(particle_pool, Particle));
+    heap_free(F5_PTR_GET(g_ParticleSprites, void));
+    heap_free(F5_PTR_GET(particle_colors, u8));
 }
 
 void particle_emitter_cfg_init(ParticleEmitterInitParams *arg0, ParticleOriginFrame *arg1, s32 arg2) {
@@ -912,7 +912,7 @@ void particle_emitter_cfg_init(ParticleEmitterInitParams *arg0, ParticleOriginFr
         arg0->dir.z = 1.0f;
         arg0->side.x = 1.0f;
     }
-    tmp = (s32)g_ParticleSprites;
+    tmp = (s32)F5_PTR_ADDR(F5_PTR_GET(g_ParticleSprites, void));
     arg0->sizeStart = 0xC;
     arg0->spreadSide = 0;
     arg0->spreadDir = 0;

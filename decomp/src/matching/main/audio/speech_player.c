@@ -43,12 +43,12 @@ extern u8 g_speechOwnsBank;
 extern u8 g_speechActive;
 extern u32 g_speechNextId;
 extern SpeechMesgQueue g_speechSem;
-extern void *g_speechSemBuf[1];
+extern F5_PTR_CELL(void) g_speechSemBuf[1];
 extern u32 g_speechTickStart;
 extern u32 g_speechBankCount;
-extern s16 *g_speechBuffer;
+extern F5_PTR_CELL(s16) g_speechBuffer;
 extern u32 g_speechTickElapsed;
-extern u32 *g_speechBankEntries;
+extern F5_PTR_CELL(u32) g_speechBankEntries;
 extern u32 g_speechTickEnd;
 extern u32 g_speechBankRomBase;
 
@@ -123,7 +123,7 @@ s32 speech_player_play(u32 index, u32 rate, u32 prio, u8 vol, u8 pan, u8 span, u
                 SpeechSlot *s = &g_speechSlots[i];
                 osCreateMesgQueue(s->dmaQueue, s->dmaMesgBuf, 2);
                 if (rate == 0) {
-                    if ((g_speechBankEntries[index] >> 24) == 0) {
+                    if ((F5_PTR_GET(g_speechBankEntries, u32)[index] >> 24) == 0) {
                         rate = 8000;
                     } else {
                         rate = 16000;
@@ -135,12 +135,12 @@ s32 speech_player_play(u32 index, u32 rate, u32 prio, u8 vol, u8 pan, u8 span, u
                 s->span = span;
                 s->auxVol = auxVol;
                 s->rate = rate;
-                s->buffer = g_speechBuffer;
+                s->buffer = F5_PTR_GET(g_speechBuffer, s16);
                 s->bufferSamples = (((rate * 8) / 30 + 159) / 160) * 160;
                 osRecvMesg(&g_speechSem, NULL, 1);
                 audio_stream_slot_init(
                     s,
-                    (g_speechBankEntries[index] & 0x00FFFFFFU) + g_speechBankRomBase,
+                    (F5_PTR_GET(g_speechBankEntries, u32)[index] & 0x00FFFFFFU) + g_speechBankRomBase,
                     s->buffer,
                     s->bufferSamples,
                     (void *)speech_player_dma_callback
@@ -288,8 +288,8 @@ f32 speech_player_get_progress(s32 id, f32 *durationSec) {
 
 u8 speech_player_set_bank(void *bank, s32 arg1) {
     if (g_speechActive != 0) {
-        if (g_speechBankEntries != NULL && g_speechOwnsBank != 0) {
-            heap_free(g_speechBankEntries);
+        if (F5_PTR_GET(g_speechBankEntries, u32) != NULL && g_speechOwnsBank != 0) {
+            heap_free(F5_PTR_GET(g_speechBankEntries, u32));
         }
         if (((u32)bank & 0xF0000000U) != 0x80000000U) {
             u32 *tmp;
@@ -301,15 +301,15 @@ u8 speech_player_set_bank(void *bank, s32 arg1) {
             drive_ring_post_read(arg1, 0, bank, 0, 4, tmp);
             g_speechBankCount = *tmp;
             heap_free(tmp);
-            g_speechBankEntries = (u32 *)heap_alloc(g_speechBankCount * 4, 0);
-            if (g_speechBankEntries == NULL) {
+            F5_PTR_SET(g_speechBankEntries, u32, (u32 *)heap_alloc(g_speechBankCount * 4, 0));
+            if (F5_PTR_GET(g_speechBankEntries, u32) == NULL) {
                 return 0;
             }
-            drive_ring_post_read(arg1, 0, bank, 4, g_speechBankCount * 4, g_speechBankEntries);
+            drive_ring_post_read(arg1, 0, bank, 4, g_speechBankCount * 4, F5_PTR_GET(g_speechBankEntries, u32));
             g_speechOwnsBank = 1;
         } else {
             g_speechBankRomBase = (u32)bank;
-            g_speechBankEntries = (u32 *)((u8 *)bank + 4);
+            F5_PTR_SET(g_speechBankEntries, u32, (u32 *)((u8 *)bank + 4));
             g_speechBankCount = *(u32 *)bank;
             g_speechOwnsBank = 0;
         }
@@ -320,14 +320,14 @@ u8 speech_player_set_bank(void *bank, s32 arg1) {
 
 void speech_player_init(void) {
     s32 i;
-    g_speechBankEntries = NULL;
+    F5_PTR_SET(g_speechBankEntries, u32, NULL);
     for (i = 0; i < 1; i++) {
         audio_stream_slot_init(&g_speechSlots[i], 0, NULL, 0, NULL);
         g_speechSlots[i].state = 0;
     }
     osCreateMesgQueue(&g_speechSem, g_speechSemBuf, 1);
     osSendMesg(&g_speechSem, NULL, 0);
-    g_speechBuffer = (s16 *)heap_alloc(sndStreamAllocLength(4320), 0);
+    F5_PTR_SET(g_speechBuffer, s16, (s16 *)heap_alloc(sndStreamAllocLength(4320), 0));
     hal_AddHook((void *)speech_player_timer_tick);
     g_speechActive = 1;
     g_speechNextId = 0;
@@ -361,10 +361,10 @@ void speech_player_exit(void) {
     }
     g_speechActive = 0;
     hal_RemoveHook((void *)speech_player_timer_tick);
-    if (g_speechBankEntries != NULL && g_speechOwnsBank != 0) {
-        heap_free(g_speechBankEntries);
+    if (F5_PTR_GET(g_speechBankEntries, u32) != NULL && g_speechOwnsBank != 0) {
+        heap_free(F5_PTR_GET(g_speechBankEntries, u32));
     }
-    heap_free(g_speechBuffer);
+    heap_free(F5_PTR_GET(g_speechBuffer, s16));
 }
 
 u8 speech_player_stream_callback(s16 *buf1, u32 len1, s16 *buf2, u32 len2, u32 slot) {

@@ -38,10 +38,10 @@ extern void * asset_load_file(void *);
 u8 medal_eval_criteria_mask(MedalRequirement *req, MedalStats *stats);
 
 extern MedalRequirement g_MedalReqTemp;
-extern MedalRecord *g_MedalRawRequirements;
+extern F5_PTR_CELL(MedalRecord) g_MedalRawRequirements;
 
 void medal_info_load(void) {
-    g_MedalRawRequirements = asset_load_file(&k_str_medal_info);
+    F5_PTR_SET(g_MedalRawRequirements, MedalRecord, asset_load_file(&k_str_medal_info));
 }
 
 u8 medal_eval_level_tier(u8 arg0, u8 *arg1) {
@@ -51,7 +51,7 @@ u8 medal_eval_level_tier(u8 arg0, u8 *arg1) {
         return arg1[0xE];
     }
     for (i = 3; i > 0; i--) {
-        MedalRecord *req = &g_MedalRawRequirements[arg0 * 3 + (u8)i - 1];
+        MedalRecord *req = &F5_PTR_GET(g_MedalRawRequirements, MedalRecord)[arg0 * 3 + (u8)i - 1];
         g_MedalReqTemp.maxTime = (u32)(req->time * 60.0f);
         g_MedalReqTemp.minScore = req->score;
         g_MedalReqTemp.minPercent = req->percent;
@@ -81,7 +81,7 @@ u8 medal_calc_rank_from_levels(u8 *arg0) {
 }
 
 MedalRequirement *medal_load_tier_threshold(u8 arg0, u8 arg1) {
-    MedalRecord *req = &g_MedalRawRequirements[(arg0 * 3) + arg1 - 1];
+    MedalRecord *req = &F5_PTR_GET(g_MedalRawRequirements, MedalRecord)[(arg0 * 3) + arg1 - 1];
     u8 t;
     g_MedalReqTemp.maxTime = (u32)(req->time * 60.0f);
     g_MedalReqTemp.minScore = req->score;

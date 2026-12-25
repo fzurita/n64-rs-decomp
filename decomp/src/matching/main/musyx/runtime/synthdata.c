@@ -48,8 +48,8 @@ extern SDIR_ENTRY_RS dataSmpSDirs[256];
 extern s32 maccmp(void *first_cmp_rec_ptr, void *second_cmp_rec_ptr);
 extern s32 smpcmp(void *a, void *b);
 extern SDIR_ENTRY_RS msx_st_dataGetSample_key;
-extern SDIR_ENTRY_RS *msx_st_dataGetSample_result;
-extern SAMPLE_HEADER *msx_st_dataGetSample_sheader;
+extern F5_PTR_CELL(SDIR_ENTRY_RS) msx_st_dataGetSample_result;
+extern F5_PTR_CELL(SAMPLE_HEADER) msx_st_dataGetSample_sheader;
 extern s32 curvecmp(void *first_cmp_rec_ptr, void *second_cmp_rec_ptr);
 extern s32 layercmp(void *first_cmp_rec_ptr, void *second_cmp_rec_ptr);
 extern int fxcmp(u16 *first_cmp_entry_ptr,u16 *second_cmp_entry_ptr);
@@ -403,16 +403,16 @@ bool dataRemoveFX(u16 gid) {
 
 s32 dataGetSample(u16 sid, SAMPLE_INFO *newsmp) {
     msx_st_dataGetSample_key.id = sid;
-    if ((msx_st_dataGetSample_result = (SDIR_ENTRY_RS *)sndBSearch(
+    if (F5_PTR_SET(msx_st_dataGetSample_result, SDIR_ENTRY_RS, (SDIR_ENTRY_RS *)sndBSearch(
              &msx_st_dataGetSample_key, dataSmpSDirs, dataSmpSDirNum, sizeof(SDIR_ENTRY_RS), smpcmp)) != 0) {
-        msx_st_dataGetSample_sheader = (SAMPLE_HEADER *)msx_st_dataGetSample_result->data;
-        newsmp->info = msx_st_dataGetSample_sheader->info;
-        newsmp->addr = msx_st_dataGetSample_result->base;
+        F5_PTR_SET(msx_st_dataGetSample_sheader, SAMPLE_HEADER, F5_PTR(SAMPLE_HEADER, F5_PTR_GET(msx_st_dataGetSample_result, SDIR_ENTRY_RS)->data));
+        newsmp->info = F5_PTR_GET(msx_st_dataGetSample_sheader, SAMPLE_HEADER)->info;
+        newsmp->addr = F5_PTR_GET(msx_st_dataGetSample_result, SDIR_ENTRY_RS)->base;
         newsmp->offset = 0;
-        newsmp->loop = msx_st_dataGetSample_sheader->loopOffset;
-        newsmp->length = msx_st_dataGetSample_sheader->length & 0xffffff;
-        newsmp->loopLength = msx_st_dataGetSample_sheader->loopLength;
-        newsmp->compType = msx_st_dataGetSample_sheader->length >> 24;
+        newsmp->loop = F5_PTR_GET(msx_st_dataGetSample_sheader, SAMPLE_HEADER)->loopOffset;
+        newsmp->length = F5_PTR_GET(msx_st_dataGetSample_sheader, SAMPLE_HEADER)->length & 0xffffff;
+        newsmp->loopLength = F5_PTR_GET(msx_st_dataGetSample_sheader, SAMPLE_HEADER)->loopLength;
+        newsmp->compType = F5_PTR_GET(msx_st_dataGetSample_sheader, SAMPLE_HEADER)->length >> 24;
         return 0;
     }
     return -1;

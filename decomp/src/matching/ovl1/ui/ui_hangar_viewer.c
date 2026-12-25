@@ -168,14 +168,14 @@ extern s32 k_str_scroller_pkg_vwing;
 extern s32 k_str_scroller_pkg_awing;
 extern s32 k_str_scroller_pkg_xwing;
 extern u8 g_SelectedCraft;
-extern void *g_ScrollerBufB;
-extern void *g_ScrollerBufC;
-extern void *g_ScrollerLevel;
+extern F5_PTR_CELL(void) g_ScrollerBufB;
+extern F5_PTR_CELL(void) g_ScrollerBufC;
+extern F5_PTR_CELL(void) g_ScrollerLevel;
 extern char *g_ScrollerCraftModels[][4];
 extern char *g_ScrollerCraftPackages[][4];
 extern ScrollerModel g_ScrollerObjs[2];
 extern ScrollerCraft g_ScrollerFlyObjs[];
-extern ScrollerLetter *g_ScrollerLetters;
+extern F5_PTR_CELL(ScrollerLetter) g_ScrollerLetters;
 extern Mtx g_ScrollerMatrix;
 extern u8 g_ScrollerViewMatrix[];
 extern u8 g_ScrollerTextColour[4];
@@ -325,7 +325,7 @@ void ui_hangar_viewer_run(u8 mode, u8 chapter) {
     sfxDone = 0;
     state = 0;
     Backdrop_SetPosition(planet, -0x140, 0x96);
-    ui_layer_list_insert_sorted(g_ScrollerBufC, Backdrop_GetLayer(planet), 0xA);
+    ui_layer_list_insert_sorted(F5_PTR_GET(g_ScrollerBufC, void), Backdrop_GetLayer(planet), 0xA);
     flyT = 0.0f;
     phase3 = 0.0f;
     timer = 0.0f;
@@ -349,7 +349,7 @@ void ui_hangar_viewer_run(u8 mode, u8 chapter) {
         ring_cursor_zeroer();
         timer += dt;
         g_ScrollerView.root = NULL;
-        g_ScrollerView.bitmaps = LayerPool_BuildDrawList(g_ScrollerBufC);
+        g_ScrollerView.bitmaps = LayerPool_BuildDrawList(F5_PTR_GET(g_ScrollerBufC, void));
         ui_hangar_camera_update(flyT);
         ui_hangar_audio_update(dt, flyT, chapter);
         LIST_PREPEND(g_ScrollerView.root, &g_ScrollerObjs[0].inst->node);
@@ -357,7 +357,7 @@ void ui_hangar_viewer_run(u8 mode, u8 chapter) {
         dl_segment_begin(&g_ScrollerView);
         frame_counter_reset();
         g_ScrollerView.root = NULL;
-        g_ScrollerView.bitmaps = LayerPool_BuildDrawList(g_ScrollerBufB);
+        g_ScrollerView.bitmaps = LayerPool_BuildDrawList(F5_PTR_GET(g_ScrollerBufB, void));
         switch (state) {
         case SCROLLER_INIT_LOGO:
             cast_walk_rec_init_triple(&node.local, 0.6f, camY, 4.2f);
@@ -485,7 +485,7 @@ void ui_hangar_viewer_run(u8 mode, u8 chapter) {
                 g_ScrollerObjs[1].inst = NULL;
             }
             if (frame == 8) {
-                LayerPool_SetVisible(g_ScrollerBufC, Backdrop_GetLayer(planet), 1);
+                LayerPool_SetVisible(F5_PTR_GET(g_ScrollerBufC, void), Backdrop_GetLayer(planet), 1);
             }
         }
         dl_color_store_and_coldtbl_gradient_set(0, 0, 0, fogStart, fogEnd);
@@ -494,20 +494,20 @@ void ui_hangar_viewer_run(u8 mode, u8 chapter) {
         dl_frame_seal();
         frame_post_seal_gc();
         { u8 u = save_unlock_flag_get((u8) (chapter + 1)); u16 s = 0; if (u) s = (Input_GetMenuKeys(mode) & 0x9000) != 0; seen = s; }
-        if (Fade_Update(g_ScrollerBufB, &g_ScrollerView, dt)) {
+        if (Fade_Update(F5_PTR_GET(g_ScrollerBufB, void), &g_ScrollerView, dt)) {
             break;
         }
         if ((seen || finished) && !Fade_IsActive()) {
             sndSeqVolume(0, 0x12C, g_ScrollerSong, 1);
             sndVolume(0, 0x12C, 0xFE);
-            Fade_Begin(g_ScrollerBufB, &g_ScrollerView, 16.0f);
+            Fade_Begin(F5_PTR_GET(g_ScrollerBufB, void), &g_ScrollerView, 16.0f);
         }
     }
     sndSilence();
     while (!sndIsIdle()) {
     }
     present_barrier_and_frame_record_drain();
-    Fade_End(g_ScrollerBufB, &g_ScrollerView);
+    Fade_End(F5_PTR_GET(g_ScrollerBufB, void), &g_ScrollerView);
     Backdrop_Release(planet);
     Scroller_HwCallLocked(chapter);
     Scroller_FreeFlyBy(chapter);
@@ -530,10 +530,10 @@ void Scroller_InitView(void) {
     hal_SetDefaultRenderMode(0);
     dl_color_bytes_store(0, 0, 0);
     tex_alt_state_flag_set(1);
-    g_ScrollerBufC = LayerPool_Create(8);
-    g_ScrollerBufB = LayerPool_Create(8);
-    Font_Load(g_ScrollerBufC, 3, 1, 0x10);
-    g_ScrollerLevel = level_objects_load("frontend/starwars");
+    F5_PTR_SET(g_ScrollerBufC, void, LayerPool_Create(8));
+    F5_PTR_SET(g_ScrollerBufB, void, LayerPool_Create(8));
+    Font_Load(F5_PTR_GET(g_ScrollerBufC, void), 3, 1, 0x10);
+    F5_PTR_SET(g_ScrollerLevel, void, level_objects_load("frontend/starwars"));
 }
 
 static __inline__ void Scroller_InitRow(ScrollerLetter *l, u16 mat, f32 x, f32 y, f32 sx, f32 sy, Vec3 *verts, u16 vIdx, const u8 *rgba) {
@@ -595,7 +595,7 @@ f32 ui_hangar_text_layout(u8 row, HalTextNode *node) {
         }
     }
 
-    g_ScrollerLetters = heap_alloc(count * sizeof(ScrollerLetter), 0);
+    F5_PTR_SET(g_ScrollerLetters, ScrollerLetter, heap_alloc(count * sizeof(ScrollerLetter), 0));
     p = text;
     lineBreak = NULL;
     rowIdx = 0;
@@ -700,8 +700,8 @@ f32 ui_hangar_text_layout(u8 row, HalTextNode *node) {
                 u16 solid = Font_GetSolidMaterial(3, ch);
                 u16 mat = (alpha != 0xFFFF) ? alpha : solid;
                 lastCh = ch;
-                Scroller_InitRow(&g_ScrollerLetters[rowIdx], mat, x, y, sx, sy, &verts[vertIdx], vertIdx, g_ScrollerTextColour);
-                ui_hangar_list_append(trow, &g_ScrollerLetters[rowIdx]);
+                Scroller_InitRow(&F5_PTR_GET(g_ScrollerLetters, ScrollerLetter)[rowIdx], mat, x, y, sx, sy, &verts[vertIdx], vertIdx, g_ScrollerTextColour);
+                ui_hangar_list_append(trow, &F5_PTR_GET(g_ScrollerLetters, ScrollerLetter)[rowIdx]);
                 vertIdx += 4;
                 rowIdx++;
                 x += (f32)Font_GetCharWidth(3, ch) * 0.015625f * sx;
@@ -884,7 +884,7 @@ void ui_hangar_models_init(u8 idx) {
             tint[2] = (f32)g_ScrollerTextColour[2] / 256.0f;
             { ScrollerModel *o1 = &g_ScrollerObjs[1]; hob_mesh_scale_vertex_colors(o1->inst->def->root->objs, tint); }
         }
-        g = Actor_FindIn(g_ScrollerLevel, o->name + 1);
+        g = Actor_FindIn(F5_PTR_GET(g_ScrollerLevel, void), o->name + 1);
         o->actor = g;
         o->pos = g->pos;
         o->rot = g->rot;
@@ -915,7 +915,7 @@ void ui_hangar_models_init(u8 idx) {
         g_ScrollerFlyObjs[i].routePos = (f32)i * -0.05f;
         g_ScrollerFlyObjs[i].craftFX = Glow_Create(g_ScrollerFlyObjs[i].inst);
         sprintf(name, "route_%d", (u16)(i % 3));
-        a = level_spline_find_by_name(g_ScrollerLevel, &g_ScrollerFlyObjs[i].route, name);
+        a = level_spline_find_by_name(F5_PTR_GET(g_ScrollerLevel, void), &g_ScrollerFlyObjs[i].route, name);
         g_ScrollerFlyObjs[i].origin = a->pos;
         Camera_SplineLookAt(&g_ScrollerFlyObjs[i].route, &g_ScrollerFlyObjs[i].origin, &g_ScrollerFlyObjs[i].pos, &g_ScrollerFlyObjs[i].rot, 0.0f);
         g_ScrollerFlyObjs[i].prevPos.x = 0.0f;
@@ -982,20 +982,20 @@ void Scroller_LoadPlayerCraft(u8 arg0) {
 }
 
 void Scroller_Free(void) {
-    heap_free(g_ScrollerLevel);
+    heap_free(F5_PTR_GET(g_ScrollerLevel, void));
     Font_Detach(3);
-    heap_free(g_ScrollerBufB);
-    heap_free(g_ScrollerBufC);
+    heap_free(F5_PTR_GET(g_ScrollerBufB, void));
+    heap_free(F5_PTR_GET(g_ScrollerBufC, void));
 }
 
 void ui_hangar_list_clear(void *arg0) {
     s32 *var_s0;
 
-    var_s0 = (*(s32 **)((s8 *)(arg0) + (0x10)));
+    var_s0 = F5_PTR_LOAD((s8 *)(arg0) + 0x10, s32);
     if (var_s0 != NULL) {
         do {
             desc_chunk_list_append(var_s0);
-            var_s0 = *var_s0;
+            var_s0 = F5_PTR(s32, *var_s0);
         } while (var_s0 != NULL);
     }
 }
@@ -1011,7 +1011,7 @@ void Scroller_FreeObjects(ItemList *list) {
         }
         heap_free(tmp);
     }
-    heap_free(g_ScrollerLetters);
+    heap_free(F5_PTR_GET(g_ScrollerLetters, ScrollerLetter));
 }
 
 void Scroller_FreeFlyBy(u8 arg0) {

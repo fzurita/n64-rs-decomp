@@ -411,7 +411,7 @@ extern f32 k_hob_default_lod_dist_sq[];
 extern u8 g_InFrontend;
 extern ModelDirEntry g_hob_hash_nodes[96];
 extern u16 g_hob_hash_buckets[25];
-extern u8 *g_hob_inst_pool;
+extern F5_PTR_CELL(u8) g_hob_inst_pool;
 extern u8 g_hob_inst_free_stack[96];
 extern u8 g_hob_slot_free_stack[128];
 extern u32 g_RenderFrameCount;
@@ -468,7 +468,7 @@ void hob_model_init(void) {
     g_hob_hash_free_head = 0;
     g_hob_extra_inst_count = 0;
     g_hob_tagged_inst_count = 0;
-    g_hob_inst_pool = heap_alloc(0x4380, 0);
+    F5_PTR_SET(g_hob_inst_pool, u8, heap_alloc(0x4380, 0));
     i = 95;
     p = &g_hob_inst_free_stack[i];
     do {
@@ -793,7 +793,7 @@ void *hob_inst_create(u8 *arg0) {
 
         if ((asset->flags & 1) && g_hob_inst_free_count != 0) {
             u8 freeIdx = --g_hob_inst_free_count;
-            inst = (ModelInst *)(g_hob_inst_pool + g_hob_inst_free_stack[freeIdx] * 0xB4);
+            inst = (ModelInst *)(F5_PTR_GET(g_hob_inst_pool, u8) + g_hob_inst_free_stack[freeIdx] * 0xB4);
             inst->flags = 4;
             g_hob_pool_active_count++;
         } else {
@@ -935,10 +935,10 @@ void hob_inst_tint_vertex_colors(void *arg0, void *arg1) {
     u8 *temp_v1_2;
     u8 *var_t0;
 
-    temp_v0 = (*(void **)((s8 *)(*(void **)((s8 *)(arg0) + 0x1C)) + 0x20));
-    var_t0 = (*(u8 **)((s8 *)(temp_v0) + 8));
+    temp_v0 = F5_PTR_LOAD((s8 *)F5_PTR_LOAD((s8 *)(arg0) + 0x1C, void) + 0x20, void);
+    var_t0 = F5_PTR_LOAD((s8 *)(temp_v0) + 8, u8);
     var_t4 = (*(s32 *)((s8 *)(temp_v0) + 0xC));
-    var_t5 = (*(u8 **)((s8 *)(*(void **)((s8 *)(*(void **)((s8 *)(*(void **)((s8 *)(*(void **)(arg0)) + 0x10)) + 0x10)) + 0x20)) + 8));
+    var_t5 = F5_PTR_LOAD((s8 *)F5_PTR_LOAD((s8 *)F5_PTR_LOAD((s8 *)F5_PTR_LOAD((s8 *)F5_PTR_LOAD(arg0, void) + 0x10, void) + 0x10, void) + 0x20, void) + 8, u8);
     temp_t3 = ((*(u8 *)(arg1)) << 8) / 255;
     temp_t2 = ((*(u8 *)((s8 *)(arg1) + 1)) << 8) / 255;
     temp_a2 = ((*(u8 *)((s8 *)(arg1) + 2)) << 8) / 255;
@@ -1005,7 +1005,7 @@ void hob_inst_destroy(DestroyModelInst *inst) {
     if (inst->flags & 0x80) g_hob_tagged_inst_count--;
     if (inst->flags & 0x100) g_hob_extra_inst_count--;
     if (inst->flags & 4) {
-        g_hob_inst_free_stack[g_hob_inst_free_count++] = (u8)((u32)((u8 *)inst - g_hob_inst_pool) / 180U);
+        g_hob_inst_free_stack[g_hob_inst_free_count++] = (u8)((u32)((u8 *)inst - F5_PTR_GET(g_hob_inst_pool, u8)) / 180U);
         g_hob_pool_active_count--;
     } else if ((inst->flags & 1) == 0 || (inst->flags & 0x1000) != 0) {
         heap_free(inst);
@@ -1141,7 +1141,7 @@ s32 Model_Draw(PartNode **arg0, DrawModelInst *arg1, void *arg2, f32 arg3) {
                 if (newLod != NULL) {
                     LodInfo *baseLod = mdef->baseLod;
                     if (baseLod->maxDraws >= newLod->maxDraws) {
-                        void **src = (void **)((u8 *)newLod + 4);
+                        F5_PTR_CELL(void) *src = (F5_PTR_CELL(void) *)((u8 *)newLod + 4);
                         s32 count = baseLod->count;
                         LodDrawNode *dst = (LodDrawNode *)&arg1->parts[count];
                         PartNode *part = arg1->parts;
@@ -1149,16 +1149,16 @@ s32 Model_Draw(PartNode **arg0, DrawModelInst *arg1, void *arg2, f32 arg3) {
 
                         for (i = 0; i < count; i++, part++, src++) {
                             LodDrawNode *prev = NULL;
-                            if (*src != NULL) {
+                            if (F5_PTR_GET(*src, void) != NULL) {
                                 part->draws = dst;
                             draw_loop:
-                                    dst->next = (src[1] != NULL) ? dst + 1 : NULL;
+                                    dst->next = (F5_PTR_GET(src[1], void) != NULL) ? dst + 1 : NULL;
                                     dst->prev = prev;
                                     prev = dst;
-                                    dst->data = *src;
+                                    dst->data = F5_PTR_GET(*src, void);
                                     dst++;
                                     src++;
-                                    if (*src != NULL) goto draw_loop;
+                                    if (F5_PTR_GET(*src, void) != NULL) goto draw_loop;
                                     if ((((u32)i << 1) & 1U) != 0U) {
                                         s32 z2 = (s32)prev;
                                         z2 += (s32)prev;
@@ -1320,7 +1320,7 @@ s32 hob_inst_submit_scaled_visible(DrawList *arg0, ScaledModelInst *arg1, void *
 
 s32 hob_inst_get_hardpoint(ModelObj *arg0, u8 *arg1, s32 arg2, u8 *arg3, Mtx3x4 *arg4, s32 arg5) {
     Mtx3x4 tmp[2];
-    u8 *p = *(u8 **)((u8 *)(arg0->hdr) + 0x30);
+    u8 *p = F5_PTR_LOAD((u8 *)(arg0->hdr) + 0x30, u8);
 
     while (*p != 0) {
         s32 i;
@@ -1381,7 +1381,7 @@ s32 hob_inst_get_hardpoint(ModelObj *arg0, u8 *arg1, s32 arg2, u8 *arg3, Mtx3x4 
 
 s32 hob_inst_get_hardpoint_indexed(ModelObj *arg0, u8 *arg1, s32 arg2, s32 *arg3, u8 *arg4, Mtx3x4 *arg5, s32 arg6) {
     Mtx3x4 tmp[2];
-    u8 *p = *(u8 **)((u8 *)(arg0->hdr) + 0x30);
+    u8 *p = F5_PTR_LOAD((u8 *)(arg0->hdr) + 0x30, u8);
     s32 idx = 0;
     s32 i;
 
@@ -1633,7 +1633,7 @@ void *hob_inst_create_simple(void *arg0, void *arg1) {
     if (var_s0 == NULL) {
         var_s0 = heap_alloc(0xB4, 0);
     }
-    (*(s32 **)(var_s0)) = arg0;
+    F5_PTR_STORE(var_s0, s32, arg0);
     temp_a0 = (unsigned char *)(var_s0) + 0x58;
     (*(u16 *)((s8 *)(arg0) + (0x3A))) = (u16) ((*(u16 *)((s8 *)(arg0) + (0x3A))) + 1);
     (*(s32 *)((s8 *)(var_s0) + (4))) = 0;
@@ -1644,11 +1644,11 @@ void *hob_inst_create_simple(void *arg0, void *arg1) {
     (*(s32 *)((s8 *)(var_s0) + (0x14))) = 0;
     (*(s32 *)((s8 *)(var_s0) + (0xC))) = 0;
     (*(s32 *)((s8 *)(var_s0) + (0x10))) = 0;
-    (*(s32 **)((s8 *)(var_s0) + (0x1C))) = temp_a0;
+    F5_PTR_STORE((s8 *)(var_s0) + (0x1C), s32, temp_a0);
     (*(s32 *)((s8 *)(var_s0) + (0x20))) = 0;
     (*(s32 *)((s8 *)(var_s0) + (0x5C))) = 0;
     (*(s32 *)((s8 *)(var_s0) + (0x58))) = 0;
-    (*(s32 *)((s8 *)(var_s0) + (0x60))) = (s32) (*(s32 *)((s8 *)((*(s32 **)((s8 *)(arg0) + (0x18)))) + (4)));
+    (*(s32 *)((s8 *)(var_s0) + (0x60))) = (s32) (*(s32 *)((s8 *)(F5_PTR_LOAD((s8 *)(arg0) + (0x18), s32)) + (4)));
     (*(s32 *)((s8 *)(var_s0) + (0x64))) = 4;
     node_pending_pair_clear(temp_a0);
     return var_s0;
@@ -1678,7 +1678,7 @@ void hob_inst_set_lod(Container *arg0, s32 arg1) {
                     inner:
                         cur->next = (src[1] != 0) ? (cur + 1) : NULL;
                         do {
-                            *(ListItem **)(vp - 1) = prev;
+                            F5_PTR_STORE(vp - 1, ListItem, prev);
                             prev = cur;
                         } while (0);
                         cur++;
@@ -1769,7 +1769,7 @@ ModelTagEntry *hob_inst_find_tag_by_name(TagModelInst *arg0, u8 *arg1) {
 
 void Model_SetDrawFlags(void **arg0, void *arg1, s32 arg2, s32 arg3) {
     if (arg0 != NULL) {
-        hob_node_tree_set_flags(*(void **)((s8 *)(*arg0) + (0x10)), arg2, arg3);
+        hob_node_tree_set_flags(F5_PTR_LOAD((s8 *)(*arg0) + (0x10), void), arg2, arg3);
         return;
     }
     hob_mesh_list_set_flags(arg1, arg2, arg3);
@@ -1804,7 +1804,7 @@ void Particle_UncacheModelNodes(void *arg0) {
     var_s1 = arg0;
     if (var_s1 != NULL) {
         do {
-            temp_a0 = (*(s32 **)((s8 *)(var_s1) + (0x10)));
+            temp_a0 = F5_PTR_LOAD((s8 *)(var_s1) + (0x10), s32);
             if (temp_a0 != NULL) {
                 var_s0 = temp_a0;
                 do {
@@ -1812,14 +1812,14 @@ void Particle_UncacheModelNodes(void *arg0) {
                         desc_chunk_list_append(var_s0);
                         (*(s32 *)((s8 *)(var_s0) + (0xC))) = (s32) ((*(s32 *)((s8 *)(var_s0) + (0xC))) | 8);
                     }
-                    var_s0 = (*(s32 **)(var_s0));
+                    var_s0 = F5_PTR_LOAD(var_s0, s32);
                 } while (var_s0 != NULL);
             }
-            temp_a0_2 = (*(s32 **)((s8 *)(var_s1) + (0xC)));
+            temp_a0_2 = F5_PTR_LOAD((s8 *)(var_s1) + (0xC), s32);
             if (temp_a0_2 != NULL) {
                 Particle_UncacheModelNodes(temp_a0_2);
             }
-            var_s1 = (*(s32 **)(var_s1));
+            var_s1 = F5_PTR_LOAD(var_s1, s32);
         } while (var_s1 != NULL);
     }
 }
@@ -1837,7 +1837,7 @@ void hob_node_tree_scale_colors(ColorHalNode *arg0, s32 arg1) {
 }
 
 u8 hob_inst_get_hardpoint_count(void **arg0, u8 *arg1, s32 *arg2) {
-    u8 *p = *(u8 **)((u8 *)(*arg0) + 0x30);
+    u8 *p = F5_PTR_LOAD((u8 *)(*arg0) + 0x30, u8);
     s32 idx = 0;
 
     while (*p != 0) {
@@ -1863,7 +1863,7 @@ u8 hob_inst_get_hardpoint_count(void **arg0, u8 *arg1, s32 *arg2) {
 }
 
 void *hob_inst_get_hardpoint_local(void **arg0, u8 *arg1, s32 arg2) {
-    u8 *p = *(u8 **)((u8 *)(*arg0) + 0x30);
+    u8 *p = F5_PTR_LOAD((u8 *)(*arg0) + 0x30, u8);
 
     while (*p != 0) {
         s32 i;
@@ -1886,15 +1886,15 @@ void *hob_inst_get_hardpoint_local(void **arg0, u8 *arg1, s32 arg2) {
 s32 hob_hardpoint_iter_begin(void **arg0, void *arg1) {
     void *temp_s0;
 
-    (*(s32 **)((s8 *)(arg1) + (8))) = NULL;
+    F5_PTR_STORE((s8 *)(arg1) + (8), s32, NULL);
     (*(s8 *)(arg1)) = 0;
     (*(s16 *)((s8 *)(arg1) + (6))) = 0;
-    temp_s0 = (*(s32 **)((s8 *)(*arg0) + (0x30)));
+    temp_s0 = F5_PTR_LOAD((s8 *)(*arg0) + (0x30), s32);
     if (temp_s0 != NULL) {
         if ((*(u8 *)(temp_s0)) != 0) {
             name_table_entry_walk(arg1, temp_s0);
             (*(s16 *)((s8 *)(arg1) + (6))) = (s16) (*(u8 *)((s8 *)(temp_s0) + (7)));
-            (*(s32 **)((s8 *)(arg1) + (8))) = (void *) ((unsigned char *)(((unsigned char *)(temp_s0) + ((*(u8 *)((s8 *)(temp_s0) + (7))) * 0x24))) + 8);
+            F5_PTR_STORE((s8 *)(arg1) + (8), s32, (void *) ((unsigned char *)(((unsigned char *)(temp_s0) + ((*(u8 *)((s8 *)(temp_s0) + (7))) * 0x24))) + 8));
             return 1;
         }
         return 0;
@@ -1905,14 +1905,14 @@ s32 hob_hardpoint_iter_begin(void **arg0, void *arg1) {
 s32 hob_hardpoint_iter_next(void *arg0) {
     void *temp_s0;
 
-    temp_s0 = (*(s32 **)((s8 *)(arg0) + (8)));
+    temp_s0 = F5_PTR_LOAD((s8 *)(arg0) + (8), s32);
     if ((temp_s0 != NULL) && ((*(u8 *)(temp_s0)) != 0)) {
         name_table_entry_walk(arg0, temp_s0);
         (*(s16 *)((s8 *)(arg0) + (6))) = (s16) (*(u8 *)((s8 *)(temp_s0) + (7)));
-        (*(s32 **)((s8 *)(arg0) + (8))) = (void *) ((unsigned char *)(((unsigned char *)(temp_s0) + ((*(u8 *)((s8 *)(temp_s0) + (7))) * 0x24))) + 8);
+        F5_PTR_STORE((s8 *)(arg0) + (8), s32, (void *) ((unsigned char *)(((unsigned char *)(temp_s0) + ((*(u8 *)((s8 *)(temp_s0) + (7))) * 0x24))) + 8));
         return 1;
     }
-    (*(s32 **)((s8 *)(arg0) + (8))) = NULL;
+    F5_PTR_STORE((s8 *)(arg0) + (8), s32, NULL);
     (*(s8 *)(arg0)) = 0;
     (*(s16 *)((s8 *)(arg0) + (6))) = 0;
     return 0;
@@ -1935,7 +1935,7 @@ void hob_mesh_list_set_flags(void *arg0, s32 arg1, s32 arg2) {
     if (var_a0 != NULL) {
         do {
             (*(s32 *)((s8 *)(var_a0) + (0xC))) = (s32) (((*(s32 *)((s8 *)(var_a0) + (0xC))) & ~arg2) | arg1);
-            var_a0 = (*(s32 **)(var_a0));
+            var_a0 = F5_PTR_LOAD(var_a0, s32);
         } while (var_a0 != NULL);
     }
 }

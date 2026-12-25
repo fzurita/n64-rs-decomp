@@ -318,7 +318,7 @@ extern u8 g_InFrontend;
 extern MissionInfo g_GameInfo;
 extern u8 g_ExpansionPakPresent;
 extern TerrainInfo world_hmap;
-extern ViewCam *g_ViewCamera;
+extern F5_PTR_CELL(ViewCam) g_ViewCamera;
 
 extern u16 *tex_load_pack(const char *, void *, void *, s32, s32);
 extern s16 Rand_Next(void);
@@ -765,7 +765,7 @@ void Sky_SunAngle(void *arg0, SkySunVars *arg1) {
         a[(i & 7) + 8].prev = &a[i & 7];
         a[(i & 7) + 8].next = (i != end) ? &a[(i + 1) & 7] : NULL;
     }
-    *(SkySegNode **)((u8 *)arg1->ptr18 + 0x1C) = &arg1->a[start & 7];
+    F5_PTR_STORE((u8 *)arg1->ptr18 + 0x1C, SkySegNode, &arg1->a[start & 7]);
 }
 
 static inline s32 s_min(s32 a, s32 b) {
@@ -1079,7 +1079,7 @@ s32 sky_weather_actor_handler(GameObj *arg0, u16 arg1, void *arg2) {
         SkyDrawMsgArgs *msg = (SkyDrawMsgArgs *)arg2;
         Vec3f centre;
         SkyActorFrame cam;
-        matrix_scatter_copy_orthonormalize(&cam, &g_ViewCamera->view);
+        matrix_scatter_copy_orthonormalize(&cam, &F5_PTR_GET(g_ViewCamera, ViewCam)->view);
         if (sv->inst != NULL) {
             SkyDrawNode *node;
             sv->domeScale = 18.0f;

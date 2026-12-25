@@ -40,7 +40,7 @@ extern s32 g_DemoSavedCheatFlags;
 extern u8 g_DemoSavedVolume[3];
 extern s32 g_LoopEvents;
 extern u8 g_MissionResult;
-extern u16 *g_CtrlDefaultBindings[];
+extern F5_PTR_CELL(u16) g_CtrlDefaultBindings[];
 extern u8 g_DemoSavedControlScheme;
 extern u16 g_CtrlBindings[][18];
 extern PlayerEntry g_Players[];
@@ -51,7 +51,7 @@ extern f32 g_CtrlAxes[4][2];
 extern s32 g_DemoSavedFlags;
 extern s16 g_HudVariant;
 extern u16 g_OpkgType;
-extern const char *g_DemoNames[];
+extern F5_PTR_CELL(const char) g_DemoNames[];
 
 extern void Rand_Seed(s32);
 extern void audio_options_apply(void);
@@ -60,7 +60,7 @@ extern s32 sprintf(char *, const char *, ...);
 extern void *asset_load_file(char *);
 
 extern GameInfo g_GameInfo;
-extern DemoHdr *g_CurrentDemoData;
+extern F5_PTR_CELL(DemoHdr) g_CurrentDemoData;
 extern PadState g_PadStates[4];
 extern PadState g_CtrlPrevJoystick[4];
 extern u16 g_CtrlKeyLatch_ovl0[4];
@@ -90,10 +90,10 @@ void Demo_SaveSettings(void) {
     g_PadStates[0].stick_x = 0;
     g_PadStates[0].stick_y = 0;
     g_PadStates[0].buttons = 0;
-    g_CurrentDemoData->f6 = 0;
-    g_CurrentDemoData->f7 = 0;
-    g_CurrentDemoData->f4 = 0;
-    g_CurrentDemoData->f0 = 0.033333335f;
+    F5_PTR_GET(g_CurrentDemoData, DemoHdr)->f6 = 0;
+    F5_PTR_GET(g_CurrentDemoData, DemoHdr)->f7 = 0;
+    F5_PTR_GET(g_CurrentDemoData, DemoHdr)->f4 = 0;
+    F5_PTR_GET(g_CurrentDemoData, DemoHdr)->f0 = 0.033333335f;
 }
 
 void Demo_ReadFrame(s32 arg0, DemoFrame *arg1) {
@@ -152,7 +152,7 @@ void shadow_system_init(void) {
         s32 mode = g_GameInfo.controlScheme;
         g_CtrlKeyLatch_ovl0[i] = 0;
         Ctrl_ResetDevice(i);
-        src = g_CtrlDefaultBindings[mode];
+        src = F5_PTR_GET(g_CtrlDefaultBindings[mode], u16);
         for (j = 0; j < 18; j++) {
             g_CtrlBindings[i][j] = src[j];
         }
@@ -175,7 +175,7 @@ void Ctrl_Update(f32 dt) {
         g_PadStates[0].buttons = 0;
     }
     if ((g_GameInfoFlags & 0x20) != 0) {
-        Demo_ReadFrame(0, (DemoFrame *)g_CurrentDemoData);
+        Demo_ReadFrame(0, (DemoFrame *)F5_PTR_GET(g_CurrentDemoData, DemoHdr));
     }
 
     for (i = 0; i < 4; i++) {
@@ -233,7 +233,7 @@ void Ctrl_LoadDefaultBindings(s32 arg0, s32 arg1) {
     u16 *src;
     g_CtrlKeyLatch_ovl0[arg0] = 0;
     Ctrl_ResetDevice(arg0);
-    src = g_CtrlDefaultBindings[arg1];
+    src = F5_PTR_GET(g_CtrlDefaultBindings[arg1], u16);
     for (i = 0; i < 18; i++) {
         g_CtrlBindings[arg0][i] = src[i];
     }
@@ -285,8 +285,8 @@ void Demo_RestoreSettings(void) {
 
 void Demo_Start(s32 arg0) {
     char buf[0x20];
-    sprintf(buf, s_ro_demo_fmt, g_DemoNames[arg0]);
-    g_CurrentDemoData = asset_load_file(buf);
+    sprintf(buf, s_ro_demo_fmt, F5_PTR_GET(g_DemoNames[arg0], const char));
+    F5_PTR_SET(g_CurrentDemoData, DemoHdr, asset_load_file(buf));
     Demo_SaveSettings();
     g_GameInfo.flags |= 0x20;
 }
@@ -296,7 +296,7 @@ f32 Demo_GetFrameTime(f32 arg0) {
 
     var_f0 = arg0;
     if (g_DemoFrame < 0x384) {
-        var_f0 = g_CurrentDemoData[g_DemoFrame].f0;
+        var_f0 = F5_PTR_GET(g_CurrentDemoData, DemoHdr)[g_DemoFrame].f0;
     }
     return var_f0;
 }

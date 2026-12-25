@@ -50,7 +50,7 @@ extern s32 g_LoopEvents;
 extern s32 g_LoopMode;
 extern u8 g_FirstAttempt;
 extern u8 g_ScriptMissionByte;
-extern const char *cut_scene_camera_name;
+extern F5_PTR_CELL(const char) cut_scene_camera_name;
 extern f32 g_ScriptValue;
 extern LevelFuncs g_LevelFuncs[];
 extern f32 g_LevelTimers[];
@@ -279,7 +279,7 @@ s32 Script_AddDeferredCall(void *arg0, f32 arg1) {
 }
 
 void Script_PlayCutscene(const char *arg0) {
-    cut_scene_camera_name = arg0;
+    F5_PTR_SET(cut_scene_camera_name, const char, arg0);
     g_LoopEvents |= 0x40;
 }
 

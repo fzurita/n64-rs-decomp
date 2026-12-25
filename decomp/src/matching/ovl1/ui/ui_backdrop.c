@@ -352,8 +352,8 @@ typedef struct {
 extern u8 g_BackdropCount;
 extern u16 g_BackdropShadowLRMat;
 extern u16 g_BackdropShadowTDMat;
-extern FadeBackdrop *g_FadeTheLayer;
-extern FadeBackdrop *g_FadeLayerActive;
+extern F5_PTR_CELL(FadeBackdrop) g_FadeTheLayer;
+extern F5_PTR_CELL(FadeBackdrop) g_FadeLayerActive;
 extern s32 g_jpeg_stream_next_seq;
 extern s32 g_jpeg_stream_task_id;
 extern s32 g_GameThreadId;
@@ -849,8 +849,8 @@ void Backdrop_Release(void *arg0) {
 }
 
 void Backdrop_SetPosition(void *arg0, s16 arg1, s16 arg2) {
-    (*(f32 *)((s8 *)((*(s32 **)((s8 *)(arg0) + (0xC)))) + (0x18))) = (f32) arg1;
-    (*(f32 *)((s8 *)((*(s32 **)((s8 *)(arg0) + (0xC)))) + (0x1C))) = (f32) arg2;
+    (*(f32 *)((s8 *)(F5_PTR_LOAD((s8 *)(arg0) + 0xC, s32)) + (0x18))) = (f32) arg1;
+    (*(f32 *)((s8 *)(F5_PTR_LOAD((s8 *)(arg0) + 0xC, s32)) + (0x1C))) = (f32) arg2;
 }
 
 void *Backdrop_GetLayer(void *arg0) {
@@ -927,16 +927,16 @@ s32 jpeg_stream_is_done(u8 *arg0) {
 }
 
 void Fade_Init(void) {
-    g_FadeTheLayer = Fade_CreateLayer(0x40, 0x10);
+    F5_PTR_SET(g_FadeTheLayer, FadeBackdrop, Fade_CreateLayer(0x40, 0x10));
 }
 
 void Fade_Begin(void *arg0, HalView *arg1, f32 arg2) {
-    if (g_FadeLayerActive == NULL) {
-        FadeObj *theLayer = (FadeObj *)g_FadeTheLayer;
+    if (F5_PTR_GET(g_FadeLayerActive, FadeBackdrop) == NULL) {
+        FadeObj *theLayer = (FadeObj *)F5_PTR_GET(g_FadeTheLayer, FadeBackdrop);
         FontLayer *l = theLayer->layer;
         g_FadeFullFrames = 0;
         g_FadeRate = arg2 * 30.0f;
-        g_FadeLayerActive = g_FadeTheLayer;
+        F5_PTR_SET(g_FadeLayerActive, FadeBackdrop, F5_PTR_GET(g_FadeTheLayer, FadeBackdrop));
         l->scaleX = (f32)arg1->width / 64.0f;
         l->scaleY = (f32)arg1->height / 16.0f;
         l->x = -((f32)arg1->width / 2.0f);
@@ -952,8 +952,8 @@ void Fade_Begin(void *arg0, HalView *arg1, f32 arg2) {
 }
 
 u8 Fade_Update(void *arg0, HalView *arg1, f32 arg2) {
-    if (g_FadeLayerActive != NULL) {
-        FadeActiveObj *active = (FadeActiveObj *)g_FadeLayerActive;
+    if (F5_PTR_GET(g_FadeLayerActive, FadeBackdrop) != NULL) {
+        FadeActiveObj *active = (FadeActiveObj *)F5_PTR_GET(g_FadeLayerActive, FadeBackdrop);
         f32 val = (g_FadeRate * arg2) + (f32)active->sub->alpha;
         if (val >= 255.0f) {
             active->sub->alpha = 255;
@@ -972,21 +972,21 @@ f32 Fade_GetProgress(void) {
     f32 var_f4;
 
     var_f4 = 1.0f;
-    if (g_FadeLayerActive != NULL) {
-        FadeActiveObj *active = (FadeActiveObj *)g_FadeLayerActive;
+    if (F5_PTR_GET(g_FadeLayerActive, FadeBackdrop) != NULL) {
+        FadeActiveObj *active = (FadeActiveObj *)F5_PTR_GET(g_FadeLayerActive, FadeBackdrop);
         var_f4 = 1.0f - ((f32)(s32)active->sub->alpha / 255.0f);
     }
     return var_f4;
 }
 
 s32 Fade_IsActive(void) {
-    return g_FadeLayerActive != NULL;
+    return F5_PTR_GET(g_FadeLayerActive, FadeBackdrop) != NULL;
 }
 
 void Fade_End(void *arg0, HalView *arg1) {
-    if (g_FadeLayerActive != NULL) {
-        ui_layer_list_remove(arg0, g_FadeLayerActive->surf);
-        g_FadeLayerActive = NULL;
+    if (F5_PTR_GET(g_FadeLayerActive, FadeBackdrop) != NULL) {
+        ui_layer_list_remove(arg0, F5_PTR_GET(g_FadeLayerActive, FadeBackdrop)->surf);
+        F5_PTR_SET(g_FadeLayerActive, FadeBackdrop, NULL);
         g_BackdropCount -= 1;
         if (!(g_render_opt_flags & 0x80)) {
             attract_state_word_set_a(8);

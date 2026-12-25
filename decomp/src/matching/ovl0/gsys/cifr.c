@@ -129,7 +129,7 @@ typedef struct { CockpitModelMat *model; } CockpitModelHolder;
 extern u8 g_CockpitWhite[4];
 extern u8 g_CockpitGreen[4];
 extern u8 g_CockpitRed[4];
-extern GlobalTex *g_ParticleSprites;
+extern F5_PTR_CELL(GlobalTex) g_ParticleSprites;
 extern Vec3f g_CockpitOffsets[];
 extern s32 g_CockpitModels[];
 extern f32 g_CockpitScales[];
@@ -147,8 +147,8 @@ extern PlayerCam g_Cameras[];
 extern PlayerViewWrap g_Viewports[];
 extern u16 g_ObjListMisc;
 extern f32 g_CockpitBlink[][4];
-extern LightDef *g_CockpitLights[];
-extern CockpitData *g_Cockpit;
+extern F5_PTR_CELL(LightDef) g_CockpitLights[];
+extern F5_PTR_CELL(CockpitData) g_Cockpit;
 extern PlayerCraft g_Players[];
 
 extern void Hud_SetupFace(void *, void *, u8);
@@ -177,13 +177,13 @@ void Cockpit_InitLights(CockpitLightInit *arg0, u8 arg1) {
     u8 i;
     void *v;
 
-    if (g_CockpitLights[(u8)arg1] != NULL) {
+    if (F5_PTR_GET(g_CockpitLights[(u8)arg1], LightDef) != NULL) {
         arg0->count = 0;
-        for (i = 0; g_CockpitLights[(u8)arg1][i].name != NULL; i++) {
-            v = Cockpit_FindNamed((const char *)g_CockpitLights[(u8)arg1][i].name);
+        for (i = 0; F5_PTR_GET(g_CockpitLights[(u8)arg1], LightDef)[i].name != NULL; i++) {
+            v = Cockpit_FindNamed((const char *)F5_PTR_GET(g_CockpitLights[(u8)arg1], LightDef)[i].name);
             if (v != NULL) {
                 Hud_SetupFace(&arg0->slots[arg0->count], v, 1);
-                arg0->timer[arg0->count] = g_CockpitBlink[g_CockpitLights[(u8)arg1][arg0->count].pattern][0];
+                arg0->timer[arg0->count] = g_CockpitBlink[F5_PTR_GET(g_CockpitLights[(u8)arg1], LightDef)[arg0->count].pattern][0];
                 arg0->phase[arg0->count] = 0;
                 arg0->count++;
             }
@@ -196,15 +196,15 @@ void Cockpit_UpdateLights(LightCtrl *arg0, u8 arg1, f32 arg2) {
     u8 alpha;
     u8 *col;
 
-    if (g_CockpitLights[arg1] != NULL) {
+    if (F5_PTR_GET(g_CockpitLights[arg1], LightDef) != NULL) {
         for (i = 0; i < arg0->count; i++) {
             f32 t;
             arg0->timer[i] -= arg2;
             if (arg0->timer[i] <= 0.0f) {
                 arg0->phase[i] = (arg0->phase[i] + 1) & 3;
-                arg0->timer[i] = g_CockpitBlink[g_CockpitLights[arg1][i].pattern][arg0->phase[i]];
+                arg0->timer[i] = g_CockpitBlink[F5_PTR_GET(g_CockpitLights[arg1], LightDef)[i].pattern][arg0->phase[i]];
             }
-            t = arg0->timer[i] / g_CockpitBlink[g_CockpitLights[arg1][i].pattern][arg0->phase[i]];
+            t = arg0->timer[i] / g_CockpitBlink[F5_PTR_GET(g_CockpitLights[arg1], LightDef)[i].pattern][arg0->phase[i]];
             switch (arg0->phase[i]) {
                 case COCKPIT_LIGHT_OFF:
                     alpha = 0;
@@ -219,7 +219,7 @@ void Cockpit_UpdateLights(LightCtrl *arg0, u8 arg1, f32 arg2) {
                     alpha = (u32)(t * 255.0f);
                     break;
             }
-            switch (g_CockpitLights[arg1][i].name[5]) {
+            switch (F5_PTR_GET(g_CockpitLights[arg1], LightDef)[i].name[5]) {
                 case 'r':
                     col = g_CockpitRed;
                     break;
@@ -234,7 +234,7 @@ void Cockpit_UpdateLights(LightCtrl *arg0, u8 arg1, f32 arg2) {
             if (arg0->phase[i] == 0) {
                 hud_set_cockpit_face_tex(&arg0->slots[i], 0xFFFF, col);
             } else {
-                hud_set_cockpit_face_tex(&arg0->slots[i], g_ParticleSprites->mat, col);
+                hud_set_cockpit_face_tex(&arg0->slots[i], F5_PTR_GET(g_ParticleSprites, GlobalTex)->mat, col);
             }
         }
     }
@@ -254,7 +254,7 @@ s32 Cockpit_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
         actor_list_add(g_ObjListMisc, arg0);
         Model_SetDrawFlags(data->model, 0, 0x10008, 0);
         data->timer = 0.0f;
-        g_Cockpit = data;
+        F5_PTR_SET(g_Cockpit, CockpitData, data);
         data->off_x = 0.0f;
         data->off_y = 0.0f;
         data->off_z = 0.0f;
@@ -379,7 +379,7 @@ void Cockpit_HitShake(CraftShakeVars *arg0, Vec3f *arg1, f32 arg2) {
     f32 temp_f4;
     CockpitSway *temp_s0;
 
-    temp_s0 = *(CockpitSway **)((s8 *)Obj_Get(g_Players[arg0->player].cockpitId) + 4);
+    temp_s0 = F5_PTR_LOAD((s8 *)Obj_Get(g_Players[arg0->player].cockpitId) + 4, CockpitSway);
     if (three_component_dot_product(arg1, (u8 *)arg0 + 0x10) > 0.0f) {
         temp_s0->swayX -= 0.005f;
     } else {
@@ -411,10 +411,10 @@ f32 Cockpit_GetHideTimer(void) {
 }
 
 void *Cockpit_FindNamed(const char *arg0) {
-    return hob_inst_find_tag_by_name(g_Cockpit->model, arg0);
+    return hob_inst_find_tag_by_name(F5_PTR_GET(g_Cockpit, CockpitData)->model, arg0);
 }
 
 void Cockpit_GetMatrix(Mat34 *arg0) {
-    CockpitModelHolder *holder = (CockpitModelHolder *)g_Cockpit;
+    CockpitModelHolder *holder = (CockpitModelHolder *)F5_PTR_GET(g_Cockpit, CockpitData);
     *arg0 = holder->model->mat;
 }

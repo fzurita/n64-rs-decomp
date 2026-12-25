@@ -68,8 +68,8 @@ typedef struct {
     s32 alive;
 } AiSpawnParams;
 
-extern AiVarsPage *g_AiFreePages;
-extern AiVarsPage *g_AiFullPages;
+extern F5_PTR_CELL(AiVarsPage) g_AiFreePages;
+extern F5_PTR_CELL(AiVarsPage) g_AiFullPages;
 
 extern AiVarsPage *heap_alloc(s32, s32);
 extern void heap_free(void *);
@@ -88,20 +88,20 @@ void *actor_ai_pool_alloc(u32 size) {
     s32 start;
     AiVarsSlot *res;
 
-    if (g_AiFreePages == NULL) {
-        g_AiFreePages = heap_alloc(sizeof(AiVarsPage), 1);
-        if (g_AiFreePages == NULL) {
+    if (F5_PTR_GET(g_AiFreePages, AiVarsPage) == NULL) {
+        F5_PTR_SET(g_AiFreePages, AiVarsPage, heap_alloc(sizeof(AiVarsPage), 1));
+        if (F5_PTR_GET(g_AiFreePages, AiVarsPage) == NULL) {
             return NULL;
         }
-        g_AiFreePages->prev = NULL;
-        g_AiFreePages->next = NULL;
-        g_AiFreePages->freeCount = 4;
+        F5_PTR_GET(g_AiFreePages, AiVarsPage)->prev = NULL;
+        F5_PTR_GET(g_AiFreePages, AiVarsPage)->next = NULL;
+        F5_PTR_GET(g_AiFreePages, AiVarsPage)->freeCount = 4;
         for (need = 0; need < 4; need++) {
-            g_AiFreePages->slotFree[need] = 1;
+            F5_PTR_GET(g_AiFreePages, AiVarsPage)->slotFree[need] = 1;
         }
     }
 
-    cur = g_AiFreePages;
+    cur = F5_PTR_GET(g_AiFreePages, AiVarsPage);
     prev = NULL;
     need = (size + 427) / 428;
     while (cur != NULL) {
@@ -146,17 +146,17 @@ found:
         if (cur->next != NULL) {
             cur->next->prev = cur->prev;
         }
-        if (cur == g_AiFreePages) {
-            g_AiFreePages = cur->next;
+        if (cur == F5_PTR_GET(g_AiFreePages, AiVarsPage)) {
+            F5_PTR_SET(g_AiFreePages, AiVarsPage, cur->next);
         }
         cur->prev = NULL;
-        if (g_AiFullPages != NULL) {
-            cur->next = g_AiFullPages;
-            g_AiFullPages->prev = cur;
+        if (F5_PTR_GET(g_AiFullPages, AiVarsPage) != NULL) {
+            cur->next = F5_PTR_GET(g_AiFullPages, AiVarsPage);
+            F5_PTR_GET(g_AiFullPages, AiVarsPage)->prev = cur;
         } else {
             cur->next = NULL;
         }
-        g_AiFullPages = cur;
+        F5_PTR_SET(g_AiFullPages, AiVarsPage, cur);
     }
 
     res = &cur->slots[start];
@@ -173,15 +173,15 @@ void actor_ai_pool_free(AiVarsHdr *arg0) {
     s32 i;
     u8 was_empty;
     if (cur + count == 4) {
-        AiVarsPage **head = (cur == 0) ? &g_AiFullPages : &g_AiFreePages;
+        F5_PTR_CELL(AiVarsPage) *head = (cur == 0) ? &g_AiFullPages : &g_AiFreePages;
         if (node->prev != NULL) {
             node->prev->next = node->next;
         }
         if (node->next != NULL) {
             node->next->prev = node->prev;
         }
-        if (node == *head) {
-            *head = node->next;
+        if (node == F5_PTR_GET(*head, AiVarsPage)) {
+            F5_PTR_SET(*head, AiVarsPage, node->next);
         }
         heap_free(node);
         return;
@@ -198,25 +198,25 @@ void actor_ai_pool_free(AiVarsHdr *arg0) {
         if (node->next != NULL) {
             node->next->prev = node->prev;
         }
-        if (node == g_AiFullPages) {
-            g_AiFullPages = node->next;
+        if (node == F5_PTR_GET(g_AiFullPages, AiVarsPage)) {
+            F5_PTR_SET(g_AiFullPages, AiVarsPage, node->next);
         }
         node->prev = NULL;
-        if (g_AiFreePages != NULL) {
-            node->next = g_AiFreePages;
-            g_AiFreePages->prev = node;
-            g_AiFreePages = node;
+        if (F5_PTR_GET(g_AiFreePages, AiVarsPage) != NULL) {
+            node->next = F5_PTR_GET(g_AiFreePages, AiVarsPage);
+            F5_PTR_GET(g_AiFreePages, AiVarsPage)->prev = node;
+            F5_PTR_SET(g_AiFreePages, AiVarsPage, node);
             return;
         }
-        g_AiFreePages = node;
+        F5_PTR_SET(g_AiFreePages, AiVarsPage, node);
         node->next = NULL;
     }
 }
 
 void actor_ai_pool_init(void) {
-    g_AiFreePages = NULL;
-    g_AiFullPages = NULL;
-    g_AiFreePages = NULL;
+    F5_PTR_SET(g_AiFreePages, AiVarsPage, NULL);
+    F5_PTR_SET(g_AiFullPages, AiVarsPage, NULL);
+    F5_PTR_SET(g_AiFreePages, AiVarsPage, NULL);
     Convoy_ResetLevel();
     Atpt_ResetLevel();
     Devastator_ResetLevel();
@@ -226,19 +226,19 @@ void actor_ai_pool_shutdown(void) {
     AiVarsPage *temp_a0;
     AiVarsPage *temp_a0_2;
 
-    if (g_AiFreePages != NULL) {
+    if (F5_PTR_GET(g_AiFreePages, AiVarsPage) != NULL) {
         do {
-            temp_a0 = g_AiFreePages;
-            g_AiFreePages = temp_a0->next;
+            temp_a0 = F5_PTR_GET(g_AiFreePages, AiVarsPage);
+            F5_PTR_SET(g_AiFreePages, AiVarsPage, temp_a0->next);
             heap_free(temp_a0);
-        } while (g_AiFreePages != NULL);
+        } while (F5_PTR_GET(g_AiFreePages, AiVarsPage) != NULL);
     }
-    if (g_AiFullPages != NULL) {
+    if (F5_PTR_GET(g_AiFullPages, AiVarsPage) != NULL) {
         do {
-            temp_a0_2 = g_AiFullPages;
-            g_AiFullPages = temp_a0_2->next;
+            temp_a0_2 = F5_PTR_GET(g_AiFullPages, AiVarsPage);
+            F5_PTR_SET(g_AiFullPages, AiVarsPage, temp_a0_2->next);
             heap_free(temp_a0_2);
-        } while (g_AiFullPages != NULL);
+        } while (F5_PTR_GET(g_AiFullPages, AiVarsPage) != NULL);
     }
 }
 

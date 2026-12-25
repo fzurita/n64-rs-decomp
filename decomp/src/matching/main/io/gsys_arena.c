@@ -14,34 +14,34 @@ typedef struct MemNode {
     s32 flags;
 } MemNode;
 
-extern HeapBlock *g_ArenaHead;
-extern HeapBlock *g_ArenaEnd;
+extern F5_PTR_CELL(HeapBlock) g_ArenaHead;
+extern F5_PTR_CELL(HeapBlock) g_ArenaEnd;
 extern s32 g_ArenaSize;
 extern s32 g_ArenaFree;
 
 s32 gsys_InitArena(HeapBlock *arg0, s32 arg1) {
     if (arg0 != NULL) {
         s32 sz = arg1 - 0x10;
-        g_ArenaHead = arg0;
-        g_ArenaEnd = (HeapBlock *)((u8 *)arg0 + sz);
+        F5_PTR_SET(g_ArenaHead, HeapBlock, arg0);
+        F5_PTR_SET(g_ArenaEnd, HeapBlock, (HeapBlock *)((u8 *)arg0 + sz));
         g_ArenaSize = sz;
         g_ArenaFree = arg1 - 0x36;
-        arg0->next = g_ArenaEnd;
+        arg0->next = F5_PTR_GET(g_ArenaEnd, HeapBlock);
         arg0->prev = NULL;
         arg0->size = sz;
         arg0->owner = NULL;
-        g_ArenaEnd->next = NULL;
-        g_ArenaEnd->prev = arg0;
-        g_ArenaEnd->size = 0;
-        g_ArenaEnd->owner = NULL;
+        F5_PTR_GET(g_ArenaEnd, HeapBlock)->next = NULL;
+        F5_PTR_GET(g_ArenaEnd, HeapBlock)->prev = arg0;
+        F5_PTR_GET(g_ArenaEnd, HeapBlock)->size = 0;
+        F5_PTR_GET(g_ArenaEnd, HeapBlock)->owner = NULL;
         return 1;
     }
-    g_ArenaHead = NULL;
+    F5_PTR_SET(g_ArenaHead, HeapBlock, NULL);
     return 0;
 }
 
 s32 gsys_ArenaGetFree(void) {
-    if (g_ArenaHead != NULL) {
+    if (F5_PTR_GET(g_ArenaHead, HeapBlock) != NULL) {
         return g_ArenaFree - 0x23;
     }
     return 0;
@@ -52,8 +52,8 @@ void *gsys_ArenaAlloc(s32 arg0, s32 arg1) {
     u32 need;
     void *ret;
 
-    if (g_ArenaHead != NULL) {
-        cur = (MemNode *)g_ArenaHead;
+    if (F5_PTR_GET(g_ArenaHead, HeapBlock) != NULL) {
+        cur = (MemNode *)F5_PTR_GET(g_ArenaHead, HeapBlock);
         need = ((arg0 + 0xF) & ~0xF) + 0x10;
         while (cur->next != NULL) {
             if (cur->size >= need && cur->flags == 0) {
@@ -89,12 +89,12 @@ void gsys_ArenaFree(void *arg0) {
         g_ArenaFree += blk->size;
         *blk->owner = 0;
         blk->owner = NULL;
-        next = ((HeapBlock **)arg0)[-4];
+        next = F5_PTR_IDX_LOAD(arg0, -4, HeapBlock);
         if (next->owner == NULL) {
             blk->size += next->size;
-            next = ((HeapBlock **)arg0)[-4];
+            next = F5_PTR_IDX_LOAD(arg0, -4, HeapBlock);
             if (next->next != NULL) {
-                ((HeapBlock **)arg0)[-4] = next->next;
+                F5_PTR_IDX_STORE(arg0, -4, HeapBlock, next->next);
             } else {
                 next->prev = blk;
             }

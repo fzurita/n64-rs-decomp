@@ -354,7 +354,7 @@ extern s32 g_Difficulty;
 extern s32 g_GameCounters[];
 extern u8 g_ScriptFlags[];
 extern Vec3 g_train_forward;
-extern LevelActors *g_TrigGrid;
+extern F5_PTR_CELL(LevelActors) g_TrigGrid;
 extern s32 g_HeightCache;
 extern s32 particle_colors;
 extern s32 g_ParticleSprites;
@@ -1176,7 +1176,7 @@ void Train_FindLinkedCars(TrainVars *arg0) {
             }
 
             for (i = 0, hasNext = 1; i < 16 && hasNext != 0; i++) {
-                TrainActor *node = g_TrigGrid->actors[ref->idx];
+                TrainActor *node = F5_PTR_GET(g_TrigGrid, LevelActors)->actors[ref->idx];
                 arg0->linkId[i] = node->objId;
                 arg0->carAlive[i] = 1;
                 switch (node->baseType) {

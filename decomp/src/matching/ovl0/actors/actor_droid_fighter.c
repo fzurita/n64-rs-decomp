@@ -369,18 +369,18 @@ typedef struct {
     AtatMtx34 view;
 } ActiveCam;
 
-extern char *g_atat_tow_corner_locators[];
+extern F5_PTR_CELL(char) g_atat_tow_corner_locators[];
 extern s32 g_Difficulty;
 extern s32 g_atat_shot_spread;
 extern Vec3f g_atat_forward;
 extern u16 g_ObjListTroopers;
 extern u8 g_ExpansionPakPresent;
 extern s32 g_CurrentLevelId;
-extern u8 *g_ParticleSprites;
+extern F5_PTR_CELL(u8) g_ParticleSprites;
 extern u8 g_dust_ramp_secondary[];
 extern u8 g_dust_ramp_primary[];
 extern u16 g_ObjListIds[];
-extern ActiveCam *g_ViewCamera;
+extern F5_PTR_CELL(ActiveCam) g_ViewCamera;
 extern f32 g_atat_lod_dist;
 extern f32 g_atat_lod_dist_single;
 extern u8 g_atat_walk_sfx_kinds[];
@@ -526,9 +526,9 @@ u16 TowCable_FindNearestLeg(f32 max_dist, f32 *out_dist, ObjFrame *out_frames, s
         if (!(vec3_length(&diff) > max_dist)) {
             GameObj *obj = Obj_Get(id);
             s32 idx = 0;
-            while (g_atat_tow_corner_locators[idx] != NULL) {
+            while (F5_PTR_GET(g_atat_tow_corner_locators[idx], char) != NULL) {
                 f32 d;
-                hob_inst_get_hardpoint(obj->model, g_atat_tow_corner_locators[idx], 0, &frame, NULL, 0);
+                hob_inst_get_hardpoint(obj->model, F5_PTR_GET(g_atat_tow_corner_locators[idx], char), 0, &frame, NULL, 0);
                 diff.x = player_pos->x - frame.pos.x;
                 diff.y = player_pos->y - frame.pos.y;
                 diff.z = player_pos->z - frame.pos.z;
@@ -555,7 +555,7 @@ u16 TowCable_FindNearestLeg(f32 max_dist, f32 *out_dist, ObjFrame *out_frames, s
             if ((idx & 3) == 0) {
                 idx = base;
             }
-            hob_inst_get_hardpoint(best_obj->model, g_atat_tow_corner_locators[idx], 0, &out_frames[i], NULL, 0);
+            hob_inst_get_hardpoint(best_obj->model, F5_PTR_GET(g_atat_tow_corner_locators[idx], char), 0, &out_frames[i], NULL, 0);
         }
     }
     return best_id;
@@ -943,7 +943,7 @@ void Atpt_SpawnEffects(Vec3f *pos) {
     fx.f54 = 0.8f;
     fx.f58 = 1.0f;
     fx.f5C = 0.0f;
-    fx.f64 = g_ParticleSprites + 0x1C;
+    fx.f64 = F5_PTR_GET(g_ParticleSprites, u8) + 0x1C;
     fx.f6C = 1;
     fx.f68 = (World_GetSurfaceType(pos->x, pos->z, g_HeightCache) == 0) ? g_dust_ramp_primary : g_dust_ramp_secondary;
     fx.f6D = 0x10;
@@ -1369,7 +1369,7 @@ s32 Atat_Handler(Obj *obj, u16 msg, void *data) {
                 stk.c4.target.x = atat->body.pos.x;
                 stk.c4.target.y = atat->body.pos.y - atat->scale * 80.0f;
                 stk.c4.target.z = atat->body.pos.z;
-                m = &g_ViewCamera->view;
+                m = &F5_PTR_GET(g_ViewCamera, ActiveCam)->view;
                 stk.c4.from.x = m->m[2][1];
                 stk.c4.from.y = m->m[2][2];
                 stk.c4.from.z = m->m[2][3];

@@ -250,7 +250,7 @@ extern s32 k_shield_hit_color_green;
 extern s32 g_GameCounters[];
 extern u8 g_ScriptFlags[];
 extern u16 g_ObjListIds[];
-extern u8 *shield_col;
+extern F5_PTR_CELL(u8) shield_col;
 
 extern void sincos_rotate_buffer_apply(Mat43 *, f32);
 extern void rot_matrix_angle_neg_call(Mat43 *, f32);
@@ -282,7 +282,7 @@ extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
 extern void * asset_load_file(void *);
 
 void Shield_FxInit(void *arg0, void *arg1) {
-    void **var_t0;
+    F5_PTR_CELL(void) *var_t0;
     u32 var_t1;
     s32 var_a3;
     s32 var_a0;
@@ -292,24 +292,24 @@ void Shield_FxInit(void *arg0, void *arg1) {
     void *var_a0_2;
     void *var_a1;
 
-    temp_s0 = (*(s32 **)((s8 *)((*(s32 **)((s8 *)(arg1) + (0x1C)))) + (8)));
-    (*(s32 **)((s8 *)(arg0) + (4))) = temp_s0;
-    temp_s1 = (*(s32 **)((s8 *)((*(s32 **)((s8 *)((*(s32 **)((s8 *)(arg1) + (0x1C)))) + (8)))) + (0x20)));
+    temp_s0 = F5_PTR_LOAD((s8 *)F5_PTR_LOAD((s8 *)(arg1) + 0x1C, s32) + 8, s32);
+    F5_PTR_STORE((s8 *)(arg0) + 4, s32, temp_s0);
+    temp_s1 = F5_PTR_LOAD((s8 *)F5_PTR_LOAD((s8 *)F5_PTR_LOAD((s8 *)(arg1) + 0x1C, s32) + 8, s32) + 0x20, s32);
     var_t0 = heap_alloc(((*(u32 *)((s8 *)(temp_s0) + (0x14))) + ((*(s32 *)((s8 *)(temp_s1) + (0xC))) * 4)) * 4, 0);
-    (*(s32 ***)(arg0)) = var_t0;
+    F5_PTR_STORE(arg0, void, var_t0);
     var_t1 = 0;
     if ((*(u32 *)((s8 *)(temp_s0) + (0x14))) != 0) {
         do {
             var_a3 = (*(s32 *)((s8 *)(temp_s1) + (0xC)));
-            var_a1 = (*(s32 **)((s8 *)(temp_s1) + (8)));
+            var_a1 = F5_PTR_LOAD((s8 *)(temp_s1) + 8, s32);
             if (var_a3 > 0) {
                 do {
                     if (((*(s32 *)(var_a1)) & 0x18) == 0x18) {
                         var_a0 = 0;
-                        var_a2 = (unsigned char *)(var_a1) + ((u32) ((*(s32 *)((s8 *)(var_a1) + (4))) & 0xFC0000) >> 0x10);
+                        var_a2 = (u16 *)((unsigned char *)(var_a1) + ((u32) ((*(s32 *)((s8 *)(var_a1) + (4))) & 0xFC0000) >> 0x10));
                         do {
                             if (*var_a2 == var_t1) {
-                                *var_t0 = (unsigned char *)(((unsigned char *)(var_a1) + ((u32) ((*(s32 *)((s8 *)(var_a1) + (4))) & 0x3F000) >> 0xA))) + (var_a0 * 4);
+                                F5_PTR_SET(*var_t0, void, (unsigned char *)(((unsigned char *)(var_a1) + ((u32) ((*(s32 *)((s8 *)(var_a1) + (4))) & 0x3F000) >> 0xA))) + (var_a0 * 4));
                                 var_t0 += 1;
                             }
                             var_a0 += 1;
@@ -317,10 +317,10 @@ void Shield_FxInit(void *arg0, void *arg1) {
                         } while (var_a0 < 4);
                     }
                     var_a3 -= 1;
-                    var_a1 += (u32) ((*(s32 *)((s8 *)(var_a1) + (4))) & 0x3F000000) >> 0x16;
+                    var_a1 = (unsigned char *)var_a1 + ((u32) ((*(s32 *)((s8 *)(var_a1) + (4))) & 0x3F000000) >> 0x16);
                 } while (var_a3 > 0);
             }
-            *var_t0++ = NULL;
+            F5_PTR_SET(*var_t0++, void, NULL);
             var_t1 += 1;
         } while (var_t1 < (u32) (*(u32 *)((s8 *)(temp_s0) + (0x14))));
     }
@@ -508,7 +508,7 @@ s32 Shield_Handler(GameObj *obj, u16 msg, void *data) {
         shield->inst->def->radiusSq = 1.0f;
         shield->inst->def->center.x = shield->inst->def->center.y = shield->inst->def->center.z = 0.0f;
         rip = Shield_FxFindFree(&shield->fx);
-        Shield_FxStartRipple(rip, shield_col + 0x18, 1);
+        Shield_FxStartRipple(rip, F5_PTR_GET(shield_col, u8) + 0x18, 1);
         rip->threshold = 40000.0f;
         rip->dir[0] = 0x100;
         rip->dir[2] = 0;
@@ -560,7 +560,7 @@ s32 Shield_Handler(GameObj *obj, u16 msg, void *data) {
             if (shield->timer < 0.0f) {
                 rip = Shield_FxFindFree(&shield->fx);
                 if (rip != NULL) {
-                    Shield_FxStartRipple(rip, shield_col, 3);
+                    Shield_FxStartRipple(rip, F5_PTR_GET(shield_col, u8), 3);
                     rip->threshold = 40000.0f;
                     rip->spin.y = (f32)(0xB4 - (Rand_Next() % 0x168));
                     if (fabs((f64)rip->spin.y) < 90.0) {
@@ -578,7 +578,7 @@ s32 Shield_Handler(GameObj *obj, u16 msg, void *data) {
             }
             rip = Shield_FxFindFree(&shield->fx);
             if (rip != NULL) {
-                Shield_FxStartRipple(rip, shield_col + 0x18, 1);
+                Shield_FxStartRipple(rip, F5_PTR_GET(shield_col, u8) + 0x18, 1);
                 rip->dir[2] = 0;
                 rip->dir[0] = 0;
                 rip->dir[1] = -256;
@@ -622,7 +622,7 @@ s32 Shield_Handler(GameObj *obj, u16 msg, void *data) {
                 shield->inst->drawNext = (root = *draw->view);
             } while (0);
             if (root != NULL) {
-                *(void **)((u8 *)shield->inst->drawNext + 4) = &shield->inst->drawNext;
+                F5_PTR_STORE((u8 *)shield->inst->drawNext + 4, void, &shield->inst->drawNext);
             }
             shield->inst->drawPrev = NULL;
             *draw->view = &shield->inst->drawNext;
@@ -661,7 +661,7 @@ s32 Shield_Handler(GameObj *obj, u16 msg, void *data) {
                     hal_MtxInverse(&inv, &shield->inst->local);
                     hal_MtxRotateVector(&inv, (u8 *)hit->pos + 0xC, &dir);
                     hal_VecNormalize(&dir);
-                    Shield_FxStartRipple(rip, shield_col + i * 4, 1);
+                    Shield_FxStartRipple(rip, F5_PTR_GET(shield_col, u8) + i * 4, 1);
                     rip->threshold = k_shield_ripple_threshold;
                     rip->dir[0] = (s16)(s32)(dir.x * -256.0f);
                     rip->dir[1] = (s16)(s32)(dir.y * -256.0f);
@@ -843,7 +843,7 @@ s32 Shield_FxHandler(ShieldFxObj *obj, u16 msg, void *data) {
                     hal_MtxInverse(&inv, &shield->inst->local);
                     hal_MtxRotateVector(&inv, &hit->hit->normal, &dir);
                     hal_VecNormalize(&dir);
-                    start_ripple(rip, shield_col + palIdx * 4, 1);
+                    start_ripple(rip, F5_PTR_GET(shield_col, u8) + palIdx * 4, 1);
                     rip->threshold = k_shield_ripple_threshold;
                     rip->dir[0] = (s16)(s32)(dir.x * -256.0f);
                     rip->dir[1] = (s16)(s32)(dir.y * -256.0f);
@@ -863,5 +863,5 @@ s32 Shield_FxHandler(ShieldFxObj *obj, u16 msg, void *data) {
 }
 
 void Shield_LoadPalette(void) {
-    shield_col = asset_load_file("shield_PAL");
+    F5_PTR_SET(shield_col, u8, asset_load_file("shield_PAL"));
 }

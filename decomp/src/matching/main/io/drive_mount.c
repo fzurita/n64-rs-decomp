@@ -129,7 +129,7 @@ typedef struct {
 extern s32 boot_asset_task_msgq;
 extern s32 boot_asset_idx;
 extern s32 drive_slot_countdown_w;
-extern u8 *drive_boot_tasks_table[8];
+extern F5_PTR_CELL(u8) drive_boot_tasks_table[8];
 extern u32 drive_dma_slot_request_table[8];
 extern u32 drive_boot_tasks_table_first[8];
 extern u32 drive_slot_read_offsets[8];
@@ -138,7 +138,7 @@ extern u32 drive_slot_transferred_bytes[8];
 extern volatile u8 g_drive_dma_busy_flag;
 extern u8 dir_tree_entry_name_byte_buffer[];
 extern s32 drive_cmd_slot_index_w;
-extern SysCfg *mode_starter_fptr_pp;
+extern F5_PTR_CELL(SysCfg) mode_starter_fptr_pp;
 extern s32 g_pi_mgr_cmd_buf;
 extern s32 g_pi_mgr_cmd_queue;
 extern s32 spawn_boot_asset_tasks_msgq_buf_first[8];
@@ -231,10 +231,10 @@ extern u32 drive_max_chunk_w;
 extern GsysResGroup drive_slot_entries[4];
 extern GsysResJob g_drive_task_ring_slots[8];
 extern GsysResSlot drive_handle_table[16];
-extern GsysRootDirEntry *drive_dir_table_base;
+extern F5_PTR_CELL(GsysRootDirEntry) drive_dir_table_base;
 extern s32 drive_dir_entry_count;
 extern u32 drive_blob_data_base;
-extern void *g_drive_cache_arena_base;
+extern F5_PTR_CELL(void) g_drive_cache_arena_base;
 
 extern s32 osSendMesg(void *, void *, s32);
 extern void *drive_sync_wait_result(s32);
@@ -255,7 +255,7 @@ s32 drive_dma_read_slot_request(u32 rom_addr, u8 *buf, u32 len) {
     osRecvMesg(&boot_asset_task_msgq, NULL, 1);
     slot = boot_asset_idx;
     boot_asset_idx = (slot + 1) % 8;
-    drive_boot_tasks_table[slot] = buf;
+    F5_PTR_SET(drive_boot_tasks_table[slot], u8, buf);
     drive_dma_slot_request_table[slot] = len;
     drive_boot_tasks_table_first[slot] = rom_addr;
     g_drive_dma_slot_rem_bytes[slot] = len;
@@ -286,7 +286,7 @@ void drive_dma_remainder_chunk_pump(s32 slot) {
 
         osRecvMesg(&spawn_boot_asset_tasks_msgq[slot], NULL, 1);
         osYieldThread();
-        osInvalDCache(drive_boot_tasks_table[slot] + drive_slot_read_offsets[slot], drive_slot_transferred_bytes[slot]);
+        osInvalDCache(F5_PTR_GET(drive_boot_tasks_table[slot], u8) + drive_slot_read_offsets[slot], drive_slot_transferred_bytes[slot]);
         g_drive_dma_slot_rem_bytes[slot] -= drive_slot_transferred_bytes[slot];
         drive_slot_read_offsets[slot] += drive_slot_transferred_bytes[slot];
         g_drive_dma_busy_flag = 0;
@@ -299,7 +299,7 @@ void drive_dma_remainder_chunk_pump(s32 slot) {
             chunk = drive_max_chunk_w;
         }
         drive_slot_transferred_bytes[slot] = chunk;
-        dst = drive_boot_tasks_table[slot] + drive_slot_read_offsets[slot];
+        dst = F5_PTR_GET(drive_boot_tasks_table[slot], u8) + drive_slot_read_offsets[slot];
         src = drive_boot_tasks_table_first[slot] + drive_slot_read_offsets[slot];
         while (drive_dma_completion_release_cycle(0) == 1) {
             engine_task_yield(drive_ring_handle);
@@ -315,7 +315,7 @@ void drive_dma_remainder_chunk_pump(s32 slot) {
 u8 drive_dma_single_chunk_step(s32 slot) {
     if (osRecvMesg(&spawn_boot_asset_tasks_msgq[slot], NULL, 1) != -1) {
         osYieldThread();
-        osInvalDCache(drive_boot_tasks_table[slot] + drive_slot_read_offsets[slot], drive_slot_transferred_bytes[slot]);
+        osInvalDCache(F5_PTR_GET(drive_boot_tasks_table[slot], u8) + drive_slot_read_offsets[slot], drive_slot_transferred_bytes[slot]);
         g_drive_dma_slot_rem_bytes[slot] -= drive_slot_transferred_bytes[slot];
         drive_slot_read_offsets[slot] += drive_slot_transferred_bytes[slot];
         g_drive_dma_busy_flag = 0;
@@ -329,7 +329,7 @@ u8 drive_dma_single_chunk_step(s32 slot) {
                 chunk = drive_max_chunk_w;
             }
             drive_slot_transferred_bytes[slot] = chunk;
-            dst = drive_boot_tasks_table[slot] + drive_slot_read_offsets[slot];
+            dst = F5_PTR_GET(drive_boot_tasks_table[slot], u8) + drive_slot_read_offsets[slot];
             src = drive_boot_tasks_table_first[slot] + drive_slot_read_offsets[slot];
             while (drive_dma_completion_release_cycle(0) == 1) {
                 engine_task_yield(drive_ring_handle);
@@ -692,25 +692,25 @@ u8 spawn_boot_asset_tasks(s32 arg0, void *arg1) {
     for (i = 15; (s32)i >= 0; i--) {
         drive_handle_table[i].active = 0;
     }
-    if (mode_starter_fptr_pp->flag31 != 0) {
+    if (F5_PTR_GET(mode_starter_fptr_pp, SysCfg)->flag31 != 0) {
         g_drive_cache_arena_capacity = arg0;
         g_drive_cache_arena_size = arg0;
         if (arg0 != 0) {
-            g_drive_cache_arena_base = heap_alloc(arg0, 0x81);
+            F5_PTR_SET(g_drive_cache_arena_base, void, heap_alloc(arg0, 0x81));
         }
     } else {
         g_drive_cache_arena_capacity = 0;
         g_drive_cache_arena_size = 0;
-        g_drive_cache_arena_base = NULL;
+        F5_PTR_SET(g_drive_cache_arena_base, void, NULL);
     }
-    gsys_InitArena(g_drive_cache_arena_base, g_drive_cache_arena_size);
+    gsys_InitArena(F5_PTR_GET(g_drive_cache_arena_base, void), g_drive_cache_arena_size);
     i = (u32)boot_asset_tasks_byte_buffer;
     boot_asset_idx = 0;
     drive_slot_countdown_w = 8;
     g_drive_dma_busy_flag = 0;
     drive_dir_entry_count = i >> 5;
-    drive_dir_table_base = heap_alloc(i, 0x81);
-    drive_dma_remainder_chunk_pump(drive_dma_read_slot_request((u32)g_drive_dir_table_rom_addr, (u8 *)drive_dir_table_base, i));
+    F5_PTR_SET(drive_dir_table_base, GsysRootDirEntry, heap_alloc(i, 0x81));
+    drive_dma_remainder_chunk_pump(drive_dma_read_slot_request((u32)g_drive_dir_table_rom_addr, (u8 *)F5_PTR_GET(drive_dir_table_base, GsysRootDirEntry), i));
     drive_blob_data_base = (u32)g_drive_blob_data_rom_addr;
     secondary_task_bootstrap();
     drive_ring_handle = engine_task_alloc(8, 0x2000, 0x20, &drive_task_ring_worker_loop);
@@ -730,11 +730,11 @@ s32 drive_mount_load(u8 *arg0) {
     GsysResGroup *ds;
 
     for (i = 0; i < drive_dir_entry_count; i++) {
-        if (string_compare_strlen_bound(drive_dir_table_base[i].name, arg0) == 0) {
+        if (string_compare_strlen_bound(F5_PTR_GET(drive_dir_table_base, GsysRootDirEntry)[i].name, arg0) == 0) {
             break;
         }
     }
-    off = drive_dir_table_base[i].blobOff;
+    off = F5_PTR_GET(drive_dir_table_base, GsysRootDirEntry)[i].blobOff;
     for (slot = 0; slot < 4; slot++) {
         if (drive_slot_entries[slot].active == 0) {
             break;
@@ -742,7 +742,7 @@ s32 drive_mount_load(u8 *arg0) {
     }
     hdr = (u32 *)heap_alloc(8, 9);
     ds = &drive_slot_entries[slot];
-    if (drive_dir_table_base[i].entryState == 0) {
+    if (F5_PTR_GET(drive_dir_table_base, GsysRootDirEntry)[i].entryState == 0) {
         req = drive_dma_read_slot_request(drive_blob_data_base + off, hdr, 8);
         drive_dma_remainder_chunk_pump(req);
         d_off = hdr[0];
@@ -939,8 +939,8 @@ void drive_reset_halt_stub(void) {
 
 s32 gsys_ShutdownResourceManager(void) {
     engine_task_destroy(drive_ring_handle);
-    if (g_drive_cache_arena_base != NULL) {
-        heap_free(g_drive_cache_arena_base);
+    if (F5_PTR_GET(g_drive_cache_arena_base, void) != NULL) {
+        heap_free(F5_PTR_GET(g_drive_cache_arena_base, void));
     }
     return 1;
 }

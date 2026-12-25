@@ -405,10 +405,10 @@ extern PlayerOrientSlot g_PlayerOrientMtx[];
 extern TrackCamTowSlot g_TrackCameraAlt[];
 extern s32 g_LoopEvents;
 extern PlayerCraftVarsSlot g_PlayerCraftVars[];
-extern u8 *g_CableCamName;
+extern F5_PTR_CELL(u8) g_CableCamName;
 extern CameraSlotGroup g_CameraSlots[1];
-extern u8 *cut_scene_camera_name;
-extern Viewport *g_AltViewport;
+extern F5_PTR_CELL(u8) cut_scene_camera_name;
+extern F5_PTR_CELL(Viewport) g_AltViewport;
 extern Mtx3x4 g_CamCutsceneMtx;
 extern Camera g_Cameras[2][6];
 extern StickAxis g_CtrlAxes[];
@@ -487,7 +487,7 @@ extern GameCfg g_GameInfo;
 extern LookLimit g_CockpitLookLimits[];
 extern Mtx3x4 g_CamDefaultMtx;
 extern void Vec_Scale(Vec3f *, f32, Vec3f *);
-extern void *g_CraftCameraTables[];
+extern F5_PTR_CELL(void) g_CraftCameraTables[];
 
 void camera_clamp_above_terrain(Camera *arg0) {
     Viewport *v = &g_Viewports[arg0->vp];
@@ -1589,7 +1589,7 @@ void Camera_Init(void) {
         v->zFar = 93.75f;
         hal_MtxIdentity(&c->view.invViewMtx);
     }
-    g_AltViewport = &g_Viewports[0];
+    F5_PTR_SET(g_AltViewport, Viewport, &g_Viewports[0]);
     if (g_DrawPlayerList == 1) {
         g_Viewports[0].active = 1;
         v = &g_Viewports[0].view;
@@ -1616,7 +1616,7 @@ static __inline__ void Camera_HandOff(s32 idx, Camera *from, Camera *to, Mtx3x4 
         blend->targetMtx = lookmtx;
         blend->flags |= 1;
         if (g_DrawPlayerList == 1) {
-            g_AltViewport->cam = blend;
+            F5_PTR_GET(g_AltViewport, Viewport)->cam = blend;
             g_Viewports[idx].cam = blend;
         } else {
             g_Viewports[idx].cam = blend;
@@ -1809,7 +1809,7 @@ static inline void Camera_HandOff_Inline(s32 v, Camera *src, Camera *dst, Mtx3x4
     hand->targetMtx = m;
     hand->flags |= 1;
     if (g_DrawPlayerList == 1) {
-        g_AltViewport->cam = hand;
+        F5_PTR_GET(g_AltViewport, Viewport)->cam = hand;
         g_Viewports[v].cam = hand;
     } else {
         g_Viewports[v].cam = hand;
@@ -2323,7 +2323,7 @@ static inline void Camera_HandOff_Track(s32 v, Camera *src, Camera *dst, Mtx3x4 
     hand->flags |= 1;
     hand->blendDur = duration;
     if (g_DrawPlayerList == 1) {
-        g_AltViewport->cam = hand;
+        F5_PTR_GET(g_AltViewport, Viewport)->cam = hand;
         g_Viewports[v].cam = hand;
     } else {
         g_Viewports[v].cam = hand;
@@ -2601,7 +2601,7 @@ void Camera_Respawn(s32 arg0, u8 *arg1) {
                     Craft_PlaceAtStart(st, 0);
                     break;
                 case ACTORTYPE_CUTSCENE_CAMERA:
-                    cut_scene_camera_name = nextName;
+                    F5_PTR_SET(cut_scene_camera_name, u8, nextName);
                     g_LoopEvents |= 0x40;
                     return;
             }
@@ -2618,7 +2618,7 @@ void Camera_OnRespawn(s32 arg0) {
         List_Free(t->targetRef);
         t->targetRef = 0xFFFF;
     }
-    Camera_SetupForCraft(g_CraftCameraTables[g_Players[arg0].craftType], arg0, &g_Players[arg0].bodyPos, 0.046875f, g_Players[arg0].savedCamId);
+    Camera_SetupForCraft(F5_PTR_GET(g_CraftCameraTables[g_Players[arg0].craftType], void), arg0, &g_Players[arg0].bodyPos, 0.046875f, g_Players[arg0].savedCamId);
 }
 
 void Camera_RenderViews(void) {
@@ -2700,12 +2700,12 @@ void Camera_RenderViews(void) {
 }
 
 void Camera_Setup(s32 arg0, s32 arg1, s32 arg2) {
-    Camera_SetupForCraft(g_CraftCameraTables[arg1], arg0, (void *)arg2, 0.046875f, g_Players[arg0].savedCamId);
+    Camera_SetupForCraft(F5_PTR_GET(g_CraftCameraTables[arg1], void), arg0, (void *)arg2, 0.046875f, g_Players[arg0].savedCamId);
 }
 
 void Camera_ApplyView(s32 arg0, void *arg1) {
     if (g_DrawPlayerList == 1) {
-        g_AltViewport->cam = (Camera *)arg1;
+        F5_PTR_GET(g_AltViewport, Viewport)->cam = (Camera *)arg1;
     } else {
         g_Viewports[*(s32 *)((s8 *)(arg1) + 0xC)].cam = arg1;
     }
@@ -2749,7 +2749,7 @@ void Camera_StartHandOff(s32 arg0, CameraHandOff *arg1, CameraHandOff *arg2, s32
         dst->flags |= 1;
         dst->targetMtx = arg3;
         if (g_DrawPlayerList == 1) {
-            g_AltViewport->cam = (Camera *)dst;
+            F5_PTR_GET(g_AltViewport, Viewport)->cam = (Camera *)dst;
             g_Viewports[arg0].cam = (Camera *)dst;
         } else {
             g_Viewports[arg0].cam = (Camera *)dst;
@@ -2775,7 +2775,7 @@ void Camera_StartTowCutscene(s32 arg0) {
 
     if ((g_LoopMode == 0) && ((temp_v1 = g_Viewports[arg0].cam, ((temp_v1->flags & 0x10) == 0)) || (temp_v1->slot == 3))) {
         g_CameraTracking = 1;
-        cut_scene_camera_name = g_CableCamName;
+        F5_PTR_SET(cut_scene_camera_name, u8, F5_PTR_GET(g_CableCamName, u8));
         g_LoopEvents |= 0x40;
     }
 }
@@ -2807,13 +2807,13 @@ void Camera_InitSlots(void) {
 void Camera_ResetDrawList(void) {
     s32 i;
     if (g_DrawPlayerList == 1) {
-        g_AltViewport->view.drawHead = 0;
-        g_AltViewport->view.drawField14 = 0;
-        g_AltViewport->view.drawField10 = 0;
-        g_AltViewport->view.listHud = 0;
-        g_AltViewport->view.listCockpit = 0;
-        g_AltViewport->view.listWorld = 0;
-        g_AltViewport->view.listBg = 0;
+        F5_PTR_GET(g_AltViewport, Viewport)->view.drawHead = 0;
+        F5_PTR_GET(g_AltViewport, Viewport)->view.drawField14 = 0;
+        F5_PTR_GET(g_AltViewport, Viewport)->view.drawField10 = 0;
+        F5_PTR_GET(g_AltViewport, Viewport)->view.listHud = 0;
+        F5_PTR_GET(g_AltViewport, Viewport)->view.listCockpit = 0;
+        F5_PTR_GET(g_AltViewport, Viewport)->view.listWorld = 0;
+        F5_PTR_GET(g_AltViewport, Viewport)->view.listBg = 0;
     } else {
         for (i = 0; i < 1; i++) {
             g_Viewports[i].view.drawHead = 0;
@@ -2837,7 +2837,7 @@ void Camera_Frame(f32 arg0) {
             Camera *obj = p->cam;
             ViewportView *inn = &p->view;
             if (g_DrawPlayerList == 1) {
-                g_AltViewport->cam = obj;
+                F5_PTR_GET(g_AltViewport, Viewport)->cam = obj;
             } else {
                 g_Viewports[obj->vp].cam = obj;
             }

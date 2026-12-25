@@ -124,7 +124,7 @@ extern u16 g_GlowMaterial;
 extern u8 g_FrontendActive;
 extern s32 g_RenderFrameCount;
 extern s32 k_glow_lod_dists;
-extern GlobalShip *g_ViewCamera;
+extern F5_PTR_CELL(GlobalShip) g_ViewCamera;
 extern u16 g_ObjListDrawOnly[1];
 extern s32 g_data_drive;
 extern s32 g_GameThreadId;
@@ -501,9 +501,9 @@ s32 Glow_Handler(ObjArg *arg0, u16 arg1, u16 *arg2) {
                 PhysObj *phys = Obj_GetFrame(data->id);
                 Vec3f pos;
                 f32 speed = sqrtf(phys->vel.x * phys->vel.x + phys->vel.y * phys->vel.y + phys->vel.z * phys->vel.z);
-                pos.x = g_ViewCamera->pos.x;
-                pos.y = g_ViewCamera->pos.y;
-                pos.z = g_ViewCamera->pos.z;
+                pos.x = F5_PTR_GET(g_ViewCamera, GlobalShip)->pos.x;
+                pos.y = F5_PTR_GET(g_ViewCamera, GlobalShip)->pos.y;
+                pos.z = F5_PTR_GET(g_ViewCamera, GlobalShip)->pos.z;
                 Glow_Draw(data, &pos, speed);
             }
             break;
@@ -568,7 +568,7 @@ void Glow_Free(void *arg0) {
     var_s1 = 0;
     var_s0 = (u8 *)arg0;
     do {
-        temp_a0 = *(void **)(var_s0 + 0x1C);
+        temp_a0 = F5_PTR_LOAD(var_s0 + 0x1C, void);
         var_s0 += 4;
         var_s1 += 1;
         heap_free(temp_a0);

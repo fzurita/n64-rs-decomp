@@ -604,12 +604,12 @@ extern u8 g_ProfileSecondary;
 extern s32 g_PlayerCtrlFlags;
 extern f32 g_HudAlpha;
 extern s16 g_HudVariant;
-extern const char *g_hud_craft_icon_names[];
-extern const char *g_hud_sec_icon_names[];
+extern F5_PTR_CELL(const char) g_hud_craft_icon_names[];
+extern F5_PTR_CELL(const char) g_hud_sec_icon_names[];
 extern Rgba g_HudSecColour[];
 extern Rgba g_HudSecLvColour[];
 extern u16 g_ObjListHud[1];
-extern Camera *g_ViewCamera;
+extern F5_PTR_CELL(Camera) g_ViewCamera;
 extern PadState g_PadStates[];
 extern f32 g_CtrlAxes[][2];
 extern u8 g_LevelGoalSpeech[][4];
@@ -638,7 +638,7 @@ extern u8 g_ScriptFlags[];
 extern s32 g_GameCounters[];
 extern u16 g_PlayerStatusFlags;
 extern CraftSlot g_Players[];
-extern void *g_data_drive;
+extern F5_PTR_CELL(void) g_data_drive;
 extern Rgba g_WipeColour;
 extern u32 g_GameInfoFlags;
 extern const s32 g_CurrentLevelId;
@@ -650,9 +650,9 @@ extern MenuItem g_hud_menu_options[];
 extern MenuItem g_HudMenuAudio[];
 extern MenuItem g_hud_menu_confirm[];
 extern u8 g_LevelGoalSlots[][4];
-extern RadarState *g_Radar;
+extern F5_PTR_CELL(RadarState) g_Radar;
 extern u16 g_RadarNearCounts[];
-extern MarkerActor *g_RadarMarkers[];
+extern F5_PTR_CELL(MarkerActor) g_RadarMarkers[];
 
 extern void *heap_alloc(s32, s32);
 extern void *Cockpit_FindNamed(const char *);
@@ -993,7 +993,7 @@ static __inline__ s32 Hud_Resolve(u8 *name, const char *src, s32 lang) {
     }
     saved = *p;
     *p = (u8)(lang + '0');
-    if (drive_entry_kind_lookup(g_data_drive, name) != 1) {
+    if (drive_entry_kind_lookup(F5_PTR_ADDR(F5_PTR_GET(g_data_drive, void)), name) != 1) {
         *p = saved;
         return 0;
     }
@@ -1060,7 +1060,7 @@ s32 hud_craft_actor_handler(GameObj *obj, u16 msg, void *data) {
             hal_MtxSetScale(mtx, 0.13f, 0.13f, 0.2f);
             vec3_add_inplace(mtx, 0.55f, -0.372f, 0.9f);
 
-            name_table_entry_walk(name, g_hud_craft_icon_names[Player_GetCraftType(0)]);
+            name_table_entry_walk(name, (void *)F5_PTR_GET(g_hud_craft_icon_names[Player_GetCraftType(0)], const char));
             i = Hud_Resolve(name, NULL, g_HudVariant);
             sv->craftTex = tex_load_single(name, 0, 0);
             Hud_Layout(sv, 2, &sv->craftTex, NULL, -140, -100, 1.0f, i != 0);
@@ -1081,7 +1081,7 @@ s32 hud_craft_actor_handler(GameObj *obj, u16 msg, void *data) {
             sv->spr[4].flags |= 0x02400003;
 
             hud_craft_sprite_init(sv);
-            sprintf(name, "ov/ov_2_%s", g_hud_sec_icon_names[sv->secIcon]);
+            sprintf(name, "ov/ov_2_%s", F5_PTR_GET(g_hud_sec_icon_names[sv->secIcon], const char));
             i = Hud_Resolve(name, NULL, g_HudVariant);
             Hud_Layout(sv, 5, &sv->secTex, NULL, -140, 70, 1.0f, i != 0);
             sv->secTex = tex_load_single(name, 0, 0);
@@ -1214,7 +1214,7 @@ s32 hud_craft_actor_handler(GameObj *obj, u16 msg, void *data) {
             inCockpit = 0;
             if (g_CurrentLevelId != 0x14) {
                 hud_craft_radar_reset(sv->radar);
-                if (g_ViewCamera->mode == 3 && (g_PlayerCtrlFlags & 0x10) && hud_craft_radar_flags_b(sv->radar)) {
+                if (F5_PTR_GET(g_ViewCamera, Camera)->mode == 3 && (g_PlayerCtrlFlags & 0x10) && hud_craft_radar_flags_b(sv->radar)) {
                     DrawNode *node = sv->radarNode;
                     if ((node->next = *args->drawListCockpit) != NULL) {
                         node->next->prev = node;
@@ -1223,7 +1223,7 @@ s32 hud_craft_actor_handler(GameObj *obj, u16 msg, void *data) {
                     *args->drawListCockpit = node;
                     inCockpit = 1;
                 }
-                if (!(g_LoopFlags & 0x180) || !(g_HudAlpha <= 0.0f) || g_ViewCamera->mode == 3) {
+                if (!(g_LoopFlags & 0x180) || !(g_HudAlpha <= 0.0f) || F5_PTR_GET(g_ViewCamera, Camera)->mode == 3) {
                     if (!inCockpit) {
                         DrawNode *node = sv->radarNode;
                         if ((node->next = *args->drawListScreen) != NULL) {
@@ -1274,7 +1274,7 @@ s32 hud_craft_actor_handler(GameObj *obj, u16 msg, void *data) {
                             sv->spr[slot].prev = NULL;
                             args->view->bitmaps = &sv->spr[slot];
                         }
-                        if (sv->hasCockpit && g_ViewCamera->mode == 3) {
+                        if (sv->hasCockpit && F5_PTR_GET(g_ViewCamera, Camera)->mode == 3) {
                             switch (i) {
                                 case HUDSPR_SECONDARY:
                                     if (Player_GetCraftType(0) != 4 && g_GameState.profileSecondary != 0xFF) {
@@ -2087,7 +2087,7 @@ s32 hud_craft_name_walk(u8 *arg0, u8 *arg1, s32 arg2) {
     }
     saved = *last;
     *last = (u8)(arg2 + '0');
-    if (drive_entry_kind_lookup(g_data_drive, arg0) != 1) {
+    if (drive_entry_kind_lookup(F5_PTR_ADDR(F5_PTR_GET(g_data_drive, void)), arg0) != 1) {
         *last = saved;
         return 0;
     }
@@ -2185,7 +2185,7 @@ RadarState *hud_craft_radar_assets_init(void **arg0, Mat3x4 **arg1) {
     RadarTri *t;
     NamedNode *ckp;
 
-    g_Radar = r = heap_alloc(sizeof(RadarState), 0);
+    F5_PTR_SET(g_Radar, RadarState, (r = heap_alloc(sizeof(RadarState), 0)));
     r->cellZ = 0;
     r->cellX = 0;
     for (i = 0; i < 0x20; i++) {
@@ -2505,7 +2505,7 @@ void hud_craft_radar_object_update(RadarMarkerState *r, Vec3f *pos, Vec3f *fwd, 
     Vec3f diff;
 
     for (i = 0; i < g_RadarMarkerCount; i++) {
-        MarkerActor *a = g_RadarMarkers[i];
+        MarkerActor *a = F5_PTR_GET(g_RadarMarkers[i], MarkerActor);
         s32 active = 1;
 
         if (a->flagOn > 0) {
@@ -2556,8 +2556,8 @@ void hud_craft_radar_object_update(RadarMarkerState *r, Vec3f *pos, Vec3f *fwd, 
     }
 
     if (r->marker >= 0 && best != r->marker) {
-        diff.x = g_RadarMarkers[r->marker]->pos.x - pos->x;
-        diff.z = g_RadarMarkers[r->marker]->pos.z - pos->z;
+        diff.x = F5_PTR_GET(g_RadarMarkers[r->marker], MarkerActor)->pos.x - pos->x;
+        diff.z = F5_PTR_GET(g_RadarMarkers[r->marker], MarkerActor)->pos.z - pos->z;
         d = diff.x * diff.x + diff.z * diff.z;
         d *= 1.5625f;
         if (best >= 0 && bestD < d) {
@@ -2576,8 +2576,8 @@ void hud_craft_radar_object_update(RadarMarkerState *r, Vec3f *pos, Vec3f *fwd, 
     }
 have_marker:
 
-    diff.x = g_RadarMarkers[r->marker]->pos.x - pos->x;
-    diff.z = g_RadarMarkers[r->marker]->pos.z - pos->z;
+    diff.x = F5_PTR_GET(g_RadarMarkers[r->marker], MarkerActor)->pos.x - pos->x;
+    diff.z = F5_PTR_GET(g_RadarMarkers[r->marker], MarkerActor)->pos.z - pos->z;
     d = sqrtf(diff.x * diff.x + diff.z * diff.z);
     if (d > 8.0f) {
         if (d > 20.0f) {
@@ -2719,7 +2719,7 @@ void hud_craft_radar_reset(RadarResetState *r) {
     }
 
     len = sqrtf(f->fwd.x * f->fwd.x + f->fwd.z * f->fwd.z);
-    if (g_ViewCamera->mode != 3 || !(g_GameInfo.ctrlFlags[0] & 0x10) || !r->hasCockpitRim) {
+    if (F5_PTR_GET(g_ViewCamera, Camera)->mode != 3 || !(g_GameInfo.ctrlFlags[0] & 0x10) || !r->hasCockpitRim) {
         r->verts_ptr = r->verts;
         r->localMtx = r->screenMtx;
         alpha = g_HudAlpha;
@@ -2768,7 +2768,7 @@ void hud_craft_script_b(MarkerActor *arg0) {
 
     cnt = (u16)g_RadarMarkerCount;
     if (g_RadarMarkerCount < 0x20) {
-        g_RadarMarkers[g_RadarMarkerCount] = arg0;
+        F5_PTR_SET(g_RadarMarkers[g_RadarMarkerCount], MarkerActor, arg0);
         off = (u8 *)arg0->link;
         g_RadarMarkerCount = cnt + 1;
         if (off != NULL) {
@@ -2788,23 +2788,23 @@ void hud_craft_script_b(MarkerActor *arg0) {
 }
 
 void hud_craft_radar_clear(void) {
-    s32 temp_s1;
+    RadarState *r;
     s32 var_s0;
-    void *temp_v0;
+    Vec3f *temp_v0;
 
-    temp_s1 = (s32)g_Radar;
-    temp_v0 = Player_GetFrame(0);
-    (*(s16 *)((s8 *)(temp_s1) + (0x85C))) = (s16) (s32) ((*(f32 *)(temp_v0)) * 0.5f);
+    r = F5_PTR_GET(g_Radar, RadarState);
+    temp_v0 = (Vec3f *)Player_GetFrame(0);
+    r->cellX = (s16) (s32) (temp_v0->x * 0.5f);
     var_s0 = -0x10;
-    (*(s16 *)((s8 *)(temp_s1) + (0x85E))) = (s16) (s32) ((*(f32 *)((s8 *)(temp_v0) + (8))) * 0.5f);
+    r->cellZ = (s16) (s32) (temp_v0->z * 0.5f);
     do {
-        Radar_FillColumn((Radar *)temp_s1, (*(s16 *)((s8 *)(temp_s1) + (0x85C))) + var_s0);
+        Radar_FillColumn((Radar *)r, r->cellX + var_s0);
         var_s0 += 1;
     } while (var_s0 < 0x10);
-    (*(s16 *)((s8 *)(temp_s1) + (0xDB8))) = 0;
-    hal_MaterialReload((*(u16 *)((s8 *)(temp_s1) + (0x858))), (void *)(temp_s1 + 0x800), (void *)(temp_s1 + 0x824), 0);
-    (*(s16 *)((s8 *)(temp_s1) + (0xDC8))) = -1;
-    (*(s32 *)((s8 *)(temp_s1) + (0xDCC))) = 0;
+    r->numBlips = 0;
+    hal_MaterialReload(r->material, &r->mat_flags, &r->tex_mip0, 0);
+    r->marker = -1;
+    r->markerFade = 0.0f;
 }
 
 void hud_craft_radar_emit_update(void *arg0, f32 arg1) {

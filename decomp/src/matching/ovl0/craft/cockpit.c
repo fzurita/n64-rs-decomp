@@ -484,14 +484,14 @@ extern f32 g_WarningTimer;
 extern s32 g_LastPilotLine;
 extern u8 g_RegenEnabled;
 extern s32 g_LoopMode;
-extern CamState *g_ViewCamera;
+extern F5_PTR_CELL(CamState) g_ViewCamera;
 extern f32 g_CraftMinY;
 extern f32 g_CraftMaxY;
 extern f32 g_CtrlAxesPlayer0Y;
 extern f32 g_GroundPitchBlend;
 extern f32 g_GroundRollBlend;
 extern s32 g_CurrentLevelId;
-extern NodeList *g_TrigGrid;
+extern F5_PTR_CELL(NodeList) g_TrigGrid;
 extern s32 g_GameCounters[];
 extern u8 g_ScriptFlags[];
 extern WorldBounds world_hmap;
@@ -883,7 +883,7 @@ void Craft_LimitAltitude(CraftAltVars *cv, f32 dt, f32 *pitch, f32 *yaw, f32 *ro
         sfxSize = -0.2f;
         sfxScale = 0.2f;
         if (clearance < scrapeHeight) {
-            if (g_ViewCamera->mode != 3) {
+            if (F5_PTR_GET(g_ViewCamera, CamState)->mode != 3) {
                 craft_wake_spawn_alt(cv->objId, &cv->pos, sfxSize, 4.0f, -85.0f, 0.05f, 0.2f, &zero, sfxScale);
             }
             Craft_PlayScrapeSound(cv);
@@ -916,7 +916,7 @@ void Craft_LimitAltitude(CraftAltVars *cv, f32 dt, f32 *pitch, f32 *yaw, f32 *ro
     }
 
     if (clearance < scrapeHeight) {
-        if (g_ViewCamera->mode != 3) {
+        if (F5_PTR_GET(g_ViewCamera, CamState)->mode != 3) {
             craft_wake_spawn_alt(cv->objId, &cv->pos, sfxSize, 10.0f, 60.0f, 0.2f, 0.5f, &zero, sfxScale);
         }
         Craft_PlayScrapeSound(cv);
@@ -1166,8 +1166,8 @@ NodeA1148 *Craft_FindCheckpoint(Vec3f *arg0) {
     NodeA1148 *node;
     f32 d;
 
-    for (i = 0; i < g_TrigGrid->count; i++) {
-        node = g_TrigGrid->items[i];
+    for (i = 0; i < F5_PTR_GET(g_TrigGrid, NodeList)->count; i++) {
+        node = F5_PTR_GET(g_TrigGrid, NodeList)->items[i];
         if (node->type == 2) {
             if ((node->f60 == 0 || g_ScriptFlags[node->f60 - 1] != 0) &&
                 (node->f64 == 0 || g_GameCounters[node->f64 - 1] >= node->f68)) {

@@ -60,7 +60,7 @@ typedef struct {
     HighScoreEntry highScores[16];
 } SaveFile;
 
-extern void *g_data_drive;
+extern F5_PTR_CELL(void) g_data_drive;
 extern u8 g_eeprom_needs_format;
 extern u8 g_eeprom_async_busy;
 extern u8 g_EepromSaveDisabled;
@@ -71,7 +71,7 @@ extern u8 g_MedalCutscene;
 extern u8 g_GameInputLocked;
 extern GameInfo g_GameInfo;
 extern ProfileProgress g_SaveSlots[];
-extern u8 *g_HighScoreDefaultNames[];
+extern F5_PTR_CELL(u8) g_HighScoreDefaultNames[];
 
 extern void mem_fill_byte_fast(void *, s32, s32);
 extern void hal_MtxIdentity(void *);
@@ -129,7 +129,7 @@ void save_system_init(void) {
 
     mem_fill_byte_fast(&g_SettingsBlock, 0, 0xB0);
     save_game_ctx_init();
-    g_data_drive = drive_mount_load("data");
+    F5_PTR_SET(g_data_drive, void, F5_PTR(void, drive_mount_load("data")));
     g_eeprom_needs_format = 0;
     g_eeprom_async_busy = 0;
     ptr = asset_load_file("gamesave");
@@ -144,7 +144,7 @@ void save_system_init(void) {
     } else if (!eeprom_read_save_ctl() || eeprom_save_magic_invalid()) {
         goto clear_save;
     }
-    drive_mount_release(g_data_drive);
+    drive_mount_release(F5_PTR_ADDR(F5_PTR_GET(g_data_drive, void)));
     g_FrontendActive = 0;
     g_InFrontend = 0;
     l3d_HideType32 = 0;
@@ -201,9 +201,9 @@ void save_slot_load(u8 slot) {
 void save_highscore_reset_defaults(void) {
     s8 i;
     for (i = 0; i < 10; i++) {
-        g_SettingsBlock.highScores[i].name0 = g_HighScoreDefaultNames[i][0];
-        g_SettingsBlock.highScores[i].name1 = g_HighScoreDefaultNames[i][1];
-        g_SettingsBlock.highScores[i].name2 = g_HighScoreDefaultNames[i][2];
+        g_SettingsBlock.highScores[i].name0 = F5_PTR_GET(g_HighScoreDefaultNames[i], u8)[0];
+        g_SettingsBlock.highScores[i].name1 = F5_PTR_GET(g_HighScoreDefaultNames[i], u8)[1];
+        g_SettingsBlock.highScores[i].name2 = F5_PTR_GET(g_HighScoreDefaultNames[i], u8)[2];
         g_SettingsBlock.highScores[i].packedScore = 9 - i;
         g_SettingsBlock.highScores[i].mission = 9 - i;
     }

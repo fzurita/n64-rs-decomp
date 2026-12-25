@@ -122,17 +122,17 @@ extern s32 g_TileTexFileHandle;
 extern s32 g_data_drive;
 extern u16 g_MapNodeFree;
 extern s32 g_space_dust_expired_cnt;
-extern s16 *cnorm_free;
-extern void *cnorm_pool;
-extern CachedTile *cached_tiles_pool;
-extern u8 *tile_dcol_bufs[2];
-extern TileTexSlot *g_TileTexCacheSlots;
+extern F5_PTR_CELL(s16) cnorm_free;
+extern F5_PTR_CELL(void) cnorm_pool;
+extern F5_PTR_CELL(CachedTile) cached_tiles_pool;
+extern F5_PTR_CELL(u8) tile_dcol_bufs[2];
+extern F5_PTR_CELL(TileTexSlot) g_TileTexCacheSlots;
 extern DmaReq g_TileTexCacheReqs[32];
 extern u8 g_TileTexCacheReqBusy[32];
 extern s32 g_TileTexCacheTask;
 extern s32 g_GameThreadId;
 extern WorldMap world_hmap;
-extern MapNode *map_nodes_pool;
+extern F5_PTR_CELL(MapNode) map_nodes_pool;
 
 extern void *heap_alloc(s32, s32);
 extern void heap_free(void *);
@@ -163,14 +163,14 @@ void TileCache_Init(s32 arg0) {
     u8 *buf;
     CachedTile *t;
 
-    cached_tiles_pool = (CachedTile *)heap_alloc(arg0 * sizeof(CachedTile), 0);
+    F5_PTR_SET(cached_tiles_pool, CachedTile, (CachedTile *)heap_alloc(arg0 * sizeof(CachedTile), 0));
     g_TilePoolCount = arg0;
     for (i = 0; i < arg0; i++) {
-        cached_tiles_pool[i].index = i;
+        F5_PTR_GET(cached_tiles_pool, CachedTile)[i].index = i;
     }
     off = 5 * sizeof(CachedTile);
     for (i = 5; i < arg0; i++) {
-        t = (CachedTile *)((u8 *)cached_tiles_pool + off);
+        t = (CachedTile *)((u8 *)F5_PTR_GET(cached_tiles_pool, CachedTile) + off);
         t->prev = i - 1;
         t->next = i + 1;
         t->mapNode = 0xFFFF;
@@ -193,38 +193,38 @@ void TileCache_Init(s32 arg0) {
         off += sizeof(CachedTile);
     }
     if (((u32)off << 1) & 1U) { do { do { g_TilePoolCount = off; g_CnormCount = off; } while (0); } while (0); }
-    cached_tiles_pool[5].prev = 3;
-    cached_tiles_pool[arg0 - 1].next = 4;
+    F5_PTR_GET(cached_tiles_pool, CachedTile)[5].prev = 3;
+    F5_PTR_GET(cached_tiles_pool, CachedTile)[arg0 - 1].next = 4;
     for (i = 0; i < 3; i++) {
-        cached_tiles_pool[i].next = 0xFFFF;
-        cached_tiles_pool[i].prev = 0xFFFF;
-        cached_tiles_pool[i].prevCopy = 0xFFFF;
-        cached_tiles_pool[i].nextCopy = 0xFFFF;
-        cached_tiles_pool[i].owner = 0xFFFF;
+        F5_PTR_GET(cached_tiles_pool, CachedTile)[i].next = 0xFFFF;
+        F5_PTR_GET(cached_tiles_pool, CachedTile)[i].prev = 0xFFFF;
+        F5_PTR_GET(cached_tiles_pool, CachedTile)[i].prevCopy = 0xFFFF;
+        F5_PTR_GET(cached_tiles_pool, CachedTile)[i].nextCopy = 0xFFFF;
+        F5_PTR_GET(cached_tiles_pool, CachedTile)[i].owner = 0xFFFF;
     }
-    t = &cached_tiles_pool[3];
+    t = &F5_PTR_GET(cached_tiles_pool, CachedTile)[3];
     t->next = 5;
-    cached_tiles_pool[3].prev = 0xFFFF;
+    F5_PTR_GET(cached_tiles_pool, CachedTile)[3].prev = 0xFFFF;
     t->prevCopy = 0xFFFF;
     t->nextCopy = 0xFFFF;
     t->owner = 0xFFFF;
-    t = &cached_tiles_pool[4];
-    cached_tiles_pool[4].prev = arg0 - 1;
+    t = &F5_PTR_GET(cached_tiles_pool, CachedTile)[4];
+    F5_PTR_GET(cached_tiles_pool, CachedTile)[4].prev = arg0 - 1;
     t->next = 0xFFFF;
     t->prevCopy = 0xFFFF;
     t->nextCopy = 0xFFFF;
     t->owner = 0xFFFF;
     g_CnormCount = arg0 * 2;
-    cnorm_pool = heap_alloc((arg0 * 8 + g_CnormCount + 1) * 12, 0);
-    cnorm_free = (s16 *)heap_alloc(g_CnormCount * 2, 0);
+    F5_PTR_SET(cnorm_pool, void, heap_alloc((arg0 * 8 + g_CnormCount + 1) * 12, 0));
+    F5_PTR_SET(cnorm_free, s16, (s16 *)heap_alloc(g_CnormCount * 2, 0));
     for (i = 0; i < g_CnormCount; i++) {
-        cnorm_free[i] = i * 5 + 1;
+        F5_PTR_GET(cnorm_free, s16)[i] = i * 5 + 1;
     }
     g_CnormFreeCount = g_CnormCount;
     g_DynColorMax = arg0 / 10;
     buf = (u8 *)heap_alloc(g_DynColorMax * 200, 0);
-    tile_dcol_bufs[0] = buf;
-    tile_dcol_bufs[1] = buf + g_DynColorMax * 100;
+    F5_PTR_SET(tile_dcol_bufs[0], u8, buf);
+    F5_PTR_SET(tile_dcol_bufs[1], u8, buf + g_DynColorMax * 100);
 }
 
 void TileTexCache_Init(u32 arg0) {
@@ -232,25 +232,25 @@ void TileTexCache_Init(u32 arg0) {
     TempTexBuf *buf;
 
     g_TileTexCacheCount = ((get_palette_texel_cursor_gap() - arg0) / 2112U) + 4;
-    g_TileTexCacheSlots = (TileTexSlot *)heap_alloc(g_TileTexCacheCount * sizeof(TileTexSlot), 0);
+    F5_PTR_SET(g_TileTexCacheSlots, TileTexSlot, (TileTexSlot *)heap_alloc(g_TileTexCacheCount * sizeof(TileTexSlot), 0));
 
     for (i = 5; i < g_TileTexCacheCount; i++) {
-        g_TileTexCacheSlots[i].prev = i - 1;
-        g_TileTexCacheSlots[i].next = i + 1;
+        F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[i].prev = i - 1;
+        F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[i].next = i + 1;
     }
 
-    g_TileTexCacheSlots[5].prev = 3;
-    g_TileTexCacheSlots[g_TileTexCacheCount - 1].next = 4;
+    F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[5].prev = 3;
+    F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[g_TileTexCacheCount - 1].next = 4;
 
     for (i = 0; i < 3; i++) {
-        g_TileTexCacheSlots[i].next = 0xFFFF;
-        g_TileTexCacheSlots[i].prev = 0xFFFF;
+        F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[i].next = 0xFFFF;
+        F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[i].prev = 0xFFFF;
     }
 
-    g_TileTexCacheSlots[3].prev = 0xFFFF;
-    g_TileTexCacheSlots[3].next = 5;
-    g_TileTexCacheSlots[4].prev = g_TileTexCacheCountLo - 1;
-    g_TileTexCacheSlots[4].next = 0xFFFF;
+    F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[3].prev = 0xFFFF;
+    F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[3].next = 5;
+    F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[4].prev = g_TileTexCacheCountLo - 1;
+    F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[4].next = 0xFFFF;
 
     buf = (TempTexBuf *)heap_alloc(sizeof(TempTexBuf), 0);
     {
@@ -278,9 +278,9 @@ void TileTexCache_Init(u32 arg0) {
 
     for (i = 5; i < g_TileTexCacheCount; i++) {
         sprintf(buf->nameBuf, "ltex_cache_%d", i);
-        g_TileTexCacheSlots[i].material = hal_MaterialCreateAuto(&buf->matF0, buf, 0);
-        g_TileTexCacheSlots[i].texId = hal_TexGetPalette(g_TileTexCacheSlots[i].material);
-        g_TileTexCacheSlots[i].codeIdx = 0xFFFF;
+        F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[i].material = hal_MaterialCreateAuto(&buf->matF0, buf, 0);
+        F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[i].texId = hal_TexGetPalette(F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[i].material);
+        F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[i].codeIdx = 0xFFFF;
     }
 
     heap_free(buf);
@@ -300,19 +300,19 @@ void TileTexCache_Reset(void) {
     s32 i;
 
     for (i = 5; i < g_TileTexCacheCount; i++) {
-        g_TileTexCacheSlots[i].prev = i - 1;
-        g_TileTexCacheSlots[i].next = i + 1;
+        F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[i].prev = i - 1;
+        F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[i].next = i + 1;
     }
-    g_TileTexCacheSlots[5].prev = 3;
-    g_TileTexCacheSlots[g_TileTexCacheCount - 1].next = 4;
+    F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[5].prev = 3;
+    F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[g_TileTexCacheCount - 1].next = 4;
     for (i = 0; i < 3; i++) {
-        g_TileTexCacheSlots[i].next = 0xFFFF;
-        g_TileTexCacheSlots[i].prev = 0xFFFF;
+        F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[i].next = 0xFFFF;
+        F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[i].prev = 0xFFFF;
     }
-    g_TileTexCacheSlots[3].prev = 0xFFFF;
-    g_TileTexCacheSlots[3].next = 5;
-    g_TileTexCacheSlots[4].prev = g_TileTexCacheCount - 1;
-    g_TileTexCacheSlots[4].next = 0xFFFF;
+    F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[3].prev = 0xFFFF;
+    F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[3].next = 5;
+    F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[4].prev = g_TileTexCacheCount - 1;
+    F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[4].next = 0xFFFF;
 }
 
 void *TileCache_Get(s32 arg0, s32 arg1, s32 arg2) {
@@ -329,7 +329,7 @@ void *TileCache_Get(s32 arg0, s32 arg1, s32 arg2) {
         u32 h = head;
         if (h != 0xFFFF) {
             if ((head & 0x8000) && arg2 != 0) {
-                return map_nodes_pool[h & 0x7FFF].data;
+                return F5_PTR_GET(map_nodes_pool, MapNode)[h & 0x7FFF].data;
             }
         }
     }
@@ -339,9 +339,9 @@ void *TileCache_Get(s32 arg0, s32 arg1, s32 arg2) {
     }
 
     {
-        CachedTile *tile = &cached_tiles_pool[cached_tiles_pool[3].next];
+        CachedTile *tile = &F5_PTR_GET(cached_tiles_pool, CachedTile)[F5_PTR_GET(cached_tiles_pool, CachedTile)[3].next];
         while (tile->nextCopy != 0xFFFF && tile->owner == 0xFFFF) {
-            tile = &cached_tiles_pool[tile->next];
+            tile = &F5_PTR_GET(cached_tiles_pool, CachedTile)[tile->next];
         }
 
         if (tile->index == 4 || g_MapNodeFree == 0xFFFF) {
@@ -352,11 +352,11 @@ void *TileCache_Get(s32 arg0, s32 arg1, s32 arg2) {
             if (tile->flags & 0x20) {
                 if (tile->prevCopy != 0xFFFF) {
                     u16 f4 = tile->prevCopy;
-                    cached_tiles_pool[f4].nextCopy = tile->nextCopy;
+                    F5_PTR_GET(cached_tiles_pool, CachedTile)[f4].nextCopy = tile->nextCopy;
                 }
                 if (tile->nextCopy != 0xFFFF) {
                     u16 f6 = tile->nextCopy;
-                    cached_tiles_pool[f6].prevCopy = tile->prevCopy;
+                    F5_PTR_GET(cached_tiles_pool, CachedTile)[f6].prevCopy = tile->prevCopy;
                 }
                 for (head = 0; head < 5; head++) {
                     tile->norm[head] = 0;
@@ -364,21 +364,21 @@ void *TileCache_Get(s32 arg0, s32 arg1, s32 arg2) {
             } else {
                 head = tile->mapNode;
 
-                if (map_nodes_pool[head].prev != 0xFFFF) {
-                    map_nodes_pool[map_nodes_pool[head].prev].next = map_nodes_pool[head].next;
+                if (F5_PTR_GET(map_nodes_pool, MapNode)[head].prev != 0xFFFF) {
+                    F5_PTR_GET(map_nodes_pool, MapNode)[F5_PTR_GET(map_nodes_pool, MapNode)[head].prev].next = F5_PTR_GET(map_nodes_pool, MapNode)[head].next;
                 } else {
-                    world_hmap.cells[tile->x + tile->z * world_hmap.width] = map_nodes_pool[head].next;
+                    world_hmap.cells[tile->x + tile->z * world_hmap.width] = F5_PTR_GET(map_nodes_pool, MapNode)[head].next;
                 }
-                if (map_nodes_pool[head].next != 0xFFFF) {
-                    map_nodes_pool[map_nodes_pool[head].next].prev = map_nodes_pool[head].prev;
+                if (F5_PTR_GET(map_nodes_pool, MapNode)[head].next != 0xFFFF) {
+                    F5_PTR_GET(map_nodes_pool, MapNode)[F5_PTR_GET(map_nodes_pool, MapNode)[head].next].prev = F5_PTR_GET(map_nodes_pool, MapNode)[head].prev;
                 }
-                map_nodes_pool[g_MapNodeFree].prev = head;
-                map_nodes_pool[head].next = g_MapNodeFree;
+                F5_PTR_GET(map_nodes_pool, MapNode)[g_MapNodeFree].prev = head;
+                F5_PTR_GET(map_nodes_pool, MapNode)[head].next = g_MapNodeFree;
                 g_MapNodeFree = head;
 
                 if (!(tile->flags & 0x40)) {
                     for (head = 0; tile->norm[head] != 0 && head < 5; head++) {
-                        cnorm_free[g_CnormFreeCount++] = tile->norm[head];
+                        F5_PTR_GET(cnorm_free, s16)[g_CnormFreeCount++] = tile->norm[head];
                         tile->norm[head] = 0;
                     }
                 } else {
@@ -430,11 +430,11 @@ CachedTile *TileCache_GetOutside(s32 arg0, s32 arg1) {
         u16 idx;
         CachedTile *cur;
 
-        base = (CachedTile *)map_nodes_pool[t32 & 0x7FFF].data;
+        base = (CachedTile *)F5_PTR_GET(map_nodes_pool, MapNode)[t32 & 0x7FFF].data;
         idx = base->nextCopy;
 
         while (idx != 0xFFFF) {
-            cur = &cached_tiles_pool[idx];
+            cur = &F5_PTR_GET(cached_tiles_pool, CachedTile)[idx];
             if (cur->x == arg0 && cur->z == arg1) {
                 break;
             }
@@ -452,7 +452,7 @@ CachedTile *TileCache_GetOutside(s32 arg0, s32 arg1) {
             cur->z = arg1;
             cur->flags |= 0x20;
             if ((cur->nextCopy = base->nextCopy) != 0xFFFF) {
-                cached_tiles_pool[base->nextCopy].prevCopy = cur->index;
+                F5_PTR_GET(cached_tiles_pool, CachedTile)[base->nextCopy].prevCopy = cur->index;
             }
             cur->owner = base->index;
             cur->prevCopy = cur->owner;
@@ -481,34 +481,34 @@ void TileCache_Touch(CachedTile *t, f32 use) {
 
     if (t->mapNode != 0xFFFF) {
         if (t->next != 0xFFFF) {
-            cached_tiles_pool[t->next].prev = t->prev;
+            F5_PTR_GET(cached_tiles_pool, CachedTile)[t->next].prev = t->prev;
         }
-        cached_tiles_pool[t->prev].next = t->next;
-        t->next = cached_tiles_pool[0].next;
+        F5_PTR_GET(cached_tiles_pool, CachedTile)[t->prev].next = t->next;
+        t->next = F5_PTR_GET(cached_tiles_pool, CachedTile)[0].next;
         if (t->next != 0xFFFF) {
-            cached_tiles_pool[t->next].prev = t->index;
+            F5_PTR_GET(cached_tiles_pool, CachedTile)[t->next].prev = t->index;
         }
         t->prev = 0;
-        cached_tiles_pool[0].next = t->index;
+        F5_PTR_GET(cached_tiles_pool, CachedTile)[0].next = t->index;
         if (t->flags & 0x20) {
-            TileCache_Touch(&cached_tiles_pool[t->owner], 1.0f);
+            TileCache_Touch(&F5_PTR_GET(cached_tiles_pool, CachedTile)[t->owner], 1.0f);
         }
     } else {
         TileRec *rec;
         cell = t->x + t->z * world_hmap.width;
         n = g_MapNodeFree;
 
-        cached_tiles_pool[t->next].prev = t->prev;
-        cached_tiles_pool[t->prev].next = t->next;
-        t->next = cached_tiles_pool[0].next;
+        F5_PTR_GET(cached_tiles_pool, CachedTile)[t->next].prev = t->prev;
+        F5_PTR_GET(cached_tiles_pool, CachedTile)[t->prev].next = t->next;
+        t->next = F5_PTR_GET(cached_tiles_pool, CachedTile)[0].next;
         if (t->next != 0xFFFF) {
-            cached_tiles_pool[t->next].prev = t->index;
+            F5_PTR_GET(cached_tiles_pool, CachedTile)[t->next].prev = t->index;
         }
         t->prev = 0;
-        cached_tiles_pool[0].next = t->index;
+        F5_PTR_GET(cached_tiles_pool, CachedTile)[0].next = t->index;
 
         if (t->flags & 0x20) {
-            CachedTile *owner = &cached_tiles_pool[t->owner];
+            CachedTile *owner = &F5_PTR_GET(cached_tiles_pool, CachedTile)[t->owner];
             cell = owner->x + owner->z * world_hmap.width;
             t->mapNode = owner->mapNode;
             TileCache_Touch(owner, 1.0f);
@@ -517,25 +517,25 @@ void TileCache_Touch(CachedTile *t, f32 use) {
             t->owner = 0xFFFF;
             t->nextCopy = 0xFFFF;
             t->prevCopy = 0xFFFF;
-            next = map_nodes_pool[n].next;
+            next = F5_PTR_GET(map_nodes_pool, MapNode)[n].next;
             if (next != 0xFFFF) {
-                map_nodes_pool[next].prev = map_nodes_pool[n].prev;
+                F5_PTR_GET(map_nodes_pool, MapNode)[next].prev = F5_PTR_GET(map_nodes_pool, MapNode)[n].prev;
             }
-            next = map_nodes_pool[n].prev;
+            next = F5_PTR_GET(map_nodes_pool, MapNode)[n].prev;
             if (next != 0xFFFF) {
-                map_nodes_pool[next].next = map_nodes_pool[n].next;
+                F5_PTR_GET(map_nodes_pool, MapNode)[next].next = F5_PTR_GET(map_nodes_pool, MapNode)[n].next;
             } else {
-                g_MapNodeFree = map_nodes_pool[n].next;
+                g_MapNodeFree = F5_PTR_GET(map_nodes_pool, MapNode)[n].next;
             }
-            map_nodes_pool[n].next = world_hmap.cells[cell];
-            if (map_nodes_pool[n].next != 0xFFFF) {
-                map_nodes_pool[world_hmap.cells[cell]].prev = n;
+            F5_PTR_GET(map_nodes_pool, MapNode)[n].next = world_hmap.cells[cell];
+            if (F5_PTR_GET(map_nodes_pool, MapNode)[n].next != 0xFFFF) {
+                F5_PTR_GET(map_nodes_pool, MapNode)[world_hmap.cells[cell]].prev = n;
             }
-            map_nodes_pool[n].prev = 0xFFFF;
-            map_nodes_pool[n].kind = 0;
-            do { do { map_nodes_pool[n].cell = (u16)cell; } while (0); } while (0);
+            F5_PTR_GET(map_nodes_pool, MapNode)[n].prev = 0xFFFF;
+            F5_PTR_GET(map_nodes_pool, MapNode)[n].kind = 0;
+            do { do { F5_PTR_GET(map_nodes_pool, MapNode)[n].cell = (u16)cell; } while (0); } while (0);
             world_hmap.cells[cell] = n | 0x8000;
-            map_nodes_pool[n].data = t;
+            F5_PTR_GET(map_nodes_pool, MapNode)[n].data = t;
             t->mapNode = n;
         }
 
@@ -589,7 +589,7 @@ void TileCache_Touch(CachedTile *t, f32 use) {
             world_hmap.tcache[n] |= 0x4000;
             n = (world_hmap.tcache[n] & 0x3FFF) * 2;
             if (world_hmap.tcache[n | 1] != 0xFFFF) {
-                s = &g_TileTexCacheSlots[world_hmap.tcache[n | 1] & 0x3FFF];
+                s = &F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[world_hmap.tcache[n | 1] & 0x3FFF];
                 if (s->ready != 0) {
                     do { world_hmap.tcache[(t->anim * 2) | 1] = s->material; } while (0);
                 }
@@ -597,18 +597,18 @@ void TileCache_Touch(CachedTile *t, f32 use) {
         }
         slotIdx = world_hmap.tcache[n | 1];
         if (slotIdx != 0xFFFF) {
-            s = &g_TileTexCacheSlots[slotIdx & ~0xC000];
+            s = &F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[slotIdx & ~0xC000];
             if (s->ready != 0) {
                 if (s->next != 0xFFFF) {
-                    g_TileTexCacheSlots[s->next].prev = s->prev;
+                    F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[s->next].prev = s->prev;
                 }
-                g_TileTexCacheSlots[s->prev].next = s->next;
-                s->next = g_TileTexCacheSlots[0].next;
+                F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[s->prev].next = s->next;
+                s->next = F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[0].next;
                 if (s->next != 0xFFFF) {
-                    g_TileTexCacheSlots[s->next].prev = slotIdx;
+                    F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[s->next].prev = slotIdx;
                 }
                 s->prev = 0;
-                g_TileTexCacheSlots[0].next = slotIdx;
+                F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[0].next = slotIdx;
                 t->material = s->material;
             }
         } else {
@@ -617,21 +617,21 @@ void TileCache_Touch(CachedTile *t, f32 use) {
             while (cell < 32 && g_TileTexCacheReqBusy[cell] != 0) {
                 cell++;
             }
-            victimIdx = g_TileTexCacheSlots[3].next;
+            victimIdx = F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[3].next;
             if (victimIdx != 4 && cell < 32) {
-                s = &g_TileTexCacheSlots[victimIdx];
+                s = &F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[victimIdx];
                 world_hmap.tcache[n | 1] = victimIdx;
                 if (s->codeIdx != 0xFFFF) {
                     world_hmap.tcache[s->codeIdx | 1] = 0xFFFF;
                 }
-                g_TileTexCacheSlots[s->next].prev = s->prev;
-                g_TileTexCacheSlots[s->prev].next = s->next;
-                s->next = g_TileTexCacheSlots[0].next;
+                F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[s->next].prev = s->prev;
+                F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[s->prev].next = s->next;
+                s->next = F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[0].next;
                 if (s->next != 0xFFFF) {
-                    g_TileTexCacheSlots[s->next].prev = victimIdx;
+                    F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[s->next].prev = victimIdx;
                 }
                 s->prev = 0;
-                g_TileTexCacheSlots[0].next = victimIdx;
+                F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[0].next = victimIdx;
                 s->codeIdx = n;
                 s->ready = 0;
                 g_TileTexCacheReqBusy[cell] = 1;
@@ -649,52 +649,52 @@ void TileCache_Age(void) {
     u16 id;
     s32 i;
 
-    id = cached_tiles_pool[2].next;
+    id = F5_PTR_GET(cached_tiles_pool, CachedTile)[2].next;
     if (id != 0xFFFF) {
-        cached_tiles_pool[id].prev = cached_tiles_pool[4].prev;
-        cached_tiles_pool[cached_tiles_pool[4].prev].next = id;
-        while (cached_tiles_pool[id].next != 0xFFFF) {
-            id = cached_tiles_pool[id].next;
+        F5_PTR_GET(cached_tiles_pool, CachedTile)[id].prev = F5_PTR_GET(cached_tiles_pool, CachedTile)[4].prev;
+        F5_PTR_GET(cached_tiles_pool, CachedTile)[F5_PTR_GET(cached_tiles_pool, CachedTile)[4].prev].next = id;
+        while (F5_PTR_GET(cached_tiles_pool, CachedTile)[id].next != 0xFFFF) {
+            id = F5_PTR_GET(cached_tiles_pool, CachedTile)[id].next;
         }
-        cached_tiles_pool[id].next = 4;
-        cached_tiles_pool[4].prev = id;
+        F5_PTR_GET(cached_tiles_pool, CachedTile)[id].next = 4;
+        F5_PTR_GET(cached_tiles_pool, CachedTile)[4].prev = id;
     }
     for (i = 2; i > 0; i--) {
-        cached_tiles_pool[i].next = cached_tiles_pool[i - 1].next;
-        if (cached_tiles_pool[i].next != 0xFFFF) {
-            cached_tiles_pool[cached_tiles_pool[i].next].prev = i;
+        F5_PTR_GET(cached_tiles_pool, CachedTile)[i].next = F5_PTR_GET(cached_tiles_pool, CachedTile)[i - 1].next;
+        if (F5_PTR_GET(cached_tiles_pool, CachedTile)[i].next != 0xFFFF) {
+            F5_PTR_GET(cached_tiles_pool, CachedTile)[F5_PTR_GET(cached_tiles_pool, CachedTile)[i].next].prev = i;
         }
     }
-    cached_tiles_pool[0].next = 0xFFFF;
+    F5_PTR_GET(cached_tiles_pool, CachedTile)[0].next = 0xFFFF;
 
-    id = g_TileTexCacheSlots[2].next;
+    id = F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[2].next;
     if (id != 0xFFFF) {
-        g_TileTexCacheSlots[id].prev = g_TileTexCacheSlots[4].prev;
-        g_TileTexCacheSlots[g_TileTexCacheSlots[4].prev].next = id;
-        while (g_TileTexCacheSlots[id].next != 0xFFFF) {
-            id = g_TileTexCacheSlots[id].next;
+        F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[id].prev = F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[4].prev;
+        F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[4].prev].next = id;
+        while (F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[id].next != 0xFFFF) {
+            id = F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[id].next;
         }
-        g_TileTexCacheSlots[id].next = 4;
-        g_TileTexCacheSlots[4].prev = id;
+        F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[id].next = 4;
+        F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[4].prev = id;
     }
     for (i = 2; i > 0; i--) {
-        g_TileTexCacheSlots[i].next = g_TileTexCacheSlots[i - 1].next;
-        if (g_TileTexCacheSlots[i].next != 0xFFFF) {
-            g_TileTexCacheSlots[g_TileTexCacheSlots[i].next].prev = i;
+        F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[i].next = F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[i - 1].next;
+        if (F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[i].next != 0xFFFF) {
+            F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[i].next].prev = i;
         }
     }
-    g_TileTexCacheSlots[0].next = 0xFFFF;
+    F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[0].next = 0xFFFF;
 }
 
 void TileCache_Free(void) {
-    heap_free(cached_tiles_pool);
-    heap_free(cnorm_pool);
-    heap_free(cnorm_free);
-    heap_free(tile_dcol_bufs[0]);
+    heap_free(F5_PTR_GET(cached_tiles_pool, CachedTile));
+    heap_free(F5_PTR_GET(cnorm_pool, void));
+    heap_free(F5_PTR_GET(cnorm_free, s16));
+    heap_free(F5_PTR_GET(tile_dcol_bufs[0], u8));
 }
 
 void TileTexCache_Free(void) {
-    heap_free(g_TileTexCacheSlots);
+    heap_free(F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot));
     engine_task_destroy(g_TileTexCacheTask);
     gsys_UnloadResource(g_GameThreadId, g_TileTexFileHandle);
 }

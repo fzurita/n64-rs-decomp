@@ -162,10 +162,10 @@ extern u8 tex_subdl_cmd_writer_table[];
 extern u8 dl_tex_blend_mode;
 extern u8 tex_state_id_edc;
 extern u8 g_dl_frame_parity;
-extern DLChunk **g_dl_lane_tail_ptr_slots;
-extern DLChunk *g_dl_parity_chunk_tails[2];
+extern F5_PTR_CELL(F5Ptr32) g_dl_lane_tail_ptr_slots;
+extern F5_PTR_CELL(DLChunk) g_dl_parity_chunk_tails[2];
 extern char (*g_dl_mat_name_table)[16];
-extern MatProps *g_dl_mat_props_table;
+extern F5_PTR_CELL(MatProps) g_dl_mat_props_table;
 
 extern void *heap_alloc(s32, s32);
 extern u8 *coldtbl_SwizzleTexAsm(u8 *, u8 *, u32, u32, u32);
@@ -175,17 +175,17 @@ s32 coldtbl_bucket_flush_all(u16 arg0);
 
 extern HalCtx coldtbl_ptr;
 extern Gfx *dl_chunk_new(void);
-extern Gfx *dl_capacity_watermark;
-extern u8 *ci_palette_rewind_cur;
-extern u8 *texel_rewind_cur;
-extern u8 **palette_table;
-extern TexCacheNode **inst_entry_ptrs;
-extern TexRecEntry *inst_rec_tbl;
-extern MatSlot *texmat_table;
-extern TexCacheNode *inst_node_pool_pp;
-extern TexCacheNode *inst_node_freelist_pp;
-extern DLChunk **g_dl_lane_head_ptr_slots;
-extern DLChunk *g_dl_parity_chunk_heads[2];
+extern F5_PTR_CELL(Gfx) dl_capacity_watermark;
+extern F5_PTR_CELL(u8) ci_palette_rewind_cur;
+extern F5_PTR_CELL(u8) texel_rewind_cur;
+extern F5_PTR_CELL(F5Ptr32) palette_table;
+extern F5_PTR_CELL(F5Ptr32) inst_entry_ptrs;
+extern F5_PTR_CELL(TexRecEntry) inst_rec_tbl;
+extern F5_PTR_CELL(MatSlot) texmat_table;
+extern F5_PTR_CELL(TexCacheNode) inst_node_pool_pp;
+extern F5_PTR_CELL(TexCacheNode) inst_node_freelist_pp;
+extern F5_PTR_CELL(F5Ptr32) g_dl_lane_head_ptr_slots;
+extern F5_PTR_CELL(DLChunk) g_dl_parity_chunk_heads[2];
 extern u16 g_dl_mat_slot_capacity[1];
 
 extern void free_list_pair_unlink(void *);
@@ -197,17 +197,17 @@ void coldtbl_init(u16 arg0, u16 arg1) {
 
     inst_rec_count = arg0;
     palette_entry_count_h = arg1;
-    inst_rec_tbl = heap_alloc(inst_rec_count * sizeof(TexRecEntry), 0);
-    palette_table = heap_alloc(palette_entry_count_h * 4, 0);
-    inst_entry_ptrs = heap_alloc(inst_rec_count * 4, 0);
+    F5_PTR_SET(inst_rec_tbl, TexRecEntry, heap_alloc(inst_rec_count * sizeof(TexRecEntry), 0));
+    F5_PTR_SET(palette_table, F5Ptr32, heap_alloc(palette_entry_count_h * 4, 0));
+    F5_PTR_SET(inst_entry_ptrs, F5Ptr32, heap_alloc(inst_rec_count * 4, 0));
     for (i = 0; i < inst_rec_count; i++) {
-        inst_rec_tbl[i].flags = 0;
+        F5_PTR_GET(inst_rec_tbl, TexRecEntry)[i].flags = 0;
     }
     for (i = 0; i < palette_entry_count_h; i++) {
-        palette_table[i] = NULL;
+        F5_PTR_IDX_STORE(F5_PTR_GET(palette_table, F5Ptr32), i, u8, NULL);
     }
-    texel_rewind_cur = (u8 *)coldtbl_ptr.texelBase;
-    ci_palette_rewind_cur = (u8 *)coldtbl_ptr.paletteBase;
+    F5_PTR_SET(texel_rewind_cur, u8, (u8 *)coldtbl_ptr.texelBase);
+    F5_PTR_SET(ci_palette_rewind_cur, u8, (u8 *)coldtbl_ptr.paletteBase);
 }
 
 u16 *texture_rec_fill_from_format(u16 *dst, u16 flags, u8 *src, u16 count_u, u8 *key) {
@@ -258,18 +258,18 @@ u16 tex_palette_alloc_or_update(u16 arg0, void *arg1, u16 arg2, s32 arg3) {
     }
     if (arg0 == 0xFFFF) {
         for (arg0 = 0; arg0 < palette_entry_count_h; arg0++) {
-            if (palette_table[arg0] == NULL) {
+            if (F5_PTR_IDX_LOAD(F5_PTR_GET(palette_table, F5Ptr32), arg0, u8) == NULL) {
                 break;
             }
         }
         if (arg0 == palette_entry_count_h) {
             return 0xFFFF;
         }
-        ci_palette_rewind_cur -= count * 2;
-        palette_table[arg0] = ci_palette_rewind_cur;
-        texture_rec_fill_from_format((u16 *)ci_palette_rewind_cur, arg2, arg1, count, (u8 *)arg3);
+        F5_PTR_SET(ci_palette_rewind_cur, u8, F5_PTR_GET(ci_palette_rewind_cur, u8) - count * 2);
+        F5_PTR_IDX_STORE(F5_PTR_GET(palette_table, F5Ptr32), arg0, u8, F5_PTR_GET(ci_palette_rewind_cur, u8));
+        texture_rec_fill_from_format((u16 *)F5_PTR_GET(ci_palette_rewind_cur, u8), arg2, arg1, count, (u8 *)arg3);
     } else {
-        texture_rec_fill_from_format((u16 *)palette_table[arg0], arg2, arg1, count, (u8 *)arg3);
+        texture_rec_fill_from_format((u16 *)F5_PTR_IDX_LOAD(F5_PTR_GET(palette_table, F5Ptr32), arg0, u8), arg2, arg1, count, (u8 *)arg3);
     }
     return arg0;
 }
@@ -285,20 +285,20 @@ void tex_palette_free_compact(u16 arg0, s32 arg1) {
     if ((arg1 & 0x1F) == 1) {
         count = 0x10;
     }
-    base = (u32 *)palette_table[arg0];
+    base = (u32 *)F5_PTR_IDX_LOAD(F5_PTR_GET(palette_table, F5Ptr32), arg0, u8);
     src = base;
     dst = (u32 *)((u8 *)base + (count * 2));
-    while (src != (u32 *)ci_palette_rewind_cur) {
+    while (src != (u32 *)F5_PTR_GET(ci_palette_rewind_cur, u8)) {
         src--;
         dst--;
         *dst = *src;
     }
-    palette_table[arg0] = NULL;
-    ci_palette_rewind_cur = ci_palette_rewind_cur + (count * 2);
+    F5_PTR_IDX_STORE(F5_PTR_GET(palette_table, F5Ptr32), arg0, u8, NULL);
+    F5_PTR_SET(ci_palette_rewind_cur, u8, F5_PTR_GET(ci_palette_rewind_cur, u8) + (count * 2));
     for (i = 0; i < palette_entry_count_h; i++) {
-        u32 *p = (u32 *)palette_table[i];
+        u32 *p = (u32 *)F5_PTR_IDX_LOAD(F5_PTR_GET(palette_table, F5Ptr32), i, u8);
         if (p != NULL && p < base) {
-            palette_table[i] = (u8 *)p + (count * 2);
+            F5_PTR_IDX_STORE(F5_PTR_GET(palette_table, F5Ptr32), i, u8, (u8 *)p + (count * 2));
         }
     }
 }
@@ -311,10 +311,10 @@ void hal_TexFree(u16 arg0) {
     u16 pal;
 
     coldtbl_bucket_flush_all(arg0);
-    src = inst_rec_tbl[arg0].ptr + inst_rec_tbl[arg0].size;
-    dst = inst_rec_tbl[arg0].ptr;
-    inst_rec_tbl[arg0].flags = 0;
-    rem = texel_rewind_cur - src;
+    src = F5_PTR_GET(inst_rec_tbl, TexRecEntry)[arg0].ptr + F5_PTR_GET(inst_rec_tbl, TexRecEntry)[arg0].size;
+    dst = F5_PTR_GET(inst_rec_tbl, TexRecEntry)[arg0].ptr;
+    F5_PTR_GET(inst_rec_tbl, TexRecEntry)[arg0].flags = 0;
+    rem = F5_PTR_GET(texel_rewind_cur, u8) - src;
     if (rem != 0) {
         u8 *d = dst;
         i = rem;
@@ -325,20 +325,20 @@ void hal_TexFree(u16 arg0) {
             i -= 4;
         }
     }
-    texel_rewind_cur = inst_rec_tbl[arg0].ptr + rem;
+    F5_PTR_SET(texel_rewind_cur, u8, F5_PTR_GET(inst_rec_tbl, TexRecEntry)[arg0].ptr + rem);
     for (i = 0; i < inst_rec_count; i++) {
-        if (inst_rec_tbl[i].flags != 0 && inst_rec_tbl[i].ptr > inst_rec_tbl[arg0].ptr) {
-            inst_rec_tbl[i].ptr -= inst_rec_tbl[arg0].size;
+        if (F5_PTR_GET(inst_rec_tbl, TexRecEntry)[i].flags != 0 && F5_PTR_GET(inst_rec_tbl, TexRecEntry)[i].ptr > F5_PTR_GET(inst_rec_tbl, TexRecEntry)[arg0].ptr) {
+            F5_PTR_GET(inst_rec_tbl, TexRecEntry)[i].ptr -= F5_PTR_GET(inst_rec_tbl, TexRecEntry)[arg0].size;
         }
     }
-    pal = inst_rec_tbl[arg0].pal;
+    pal = F5_PTR_GET(inst_rec_tbl, TexRecEntry)[arg0].pal;
     if (pal != 0xFFFF) {
         for (i = 0; i < inst_rec_count; i++) {
-            if (inst_rec_tbl[i].flags != 0 && inst_rec_tbl[i].pal == pal) {
+            if (F5_PTR_GET(inst_rec_tbl, TexRecEntry)[i].flags != 0 && F5_PTR_GET(inst_rec_tbl, TexRecEntry)[i].pal == pal) {
                 return;
             }
         }
-        tex_palette_free_compact(pal, inst_rec_tbl[i].flags);
+        tex_palette_free_compact(pal, F5_PTR_GET(inst_rec_tbl, TexRecEntry)[i].flags);
     }
 }
 
@@ -415,7 +415,7 @@ u16 tex_flags_hal_to_internal(u16 arg0) {
     return ret;
 }
 
-u8 *texture_upload_mip_levels_swizzled(u8 *dst, u16 flags, u16 w, u16 h, u8 levels, u8 **src_ptrs, u8 *pal_key) {
+u8 *texture_upload_mip_levels_swizzled(u8 *dst, u16 flags, u16 w, u16 h, u8 levels, void *src_ptrs, u8 *pal_key) {
     s32 lv;
     s32 y;
     s32 x;
@@ -428,7 +428,7 @@ u8 *texture_upload_mip_levels_swizzled(u8 *dst, u16 flags, u16 w, u16 h, u8 leve
         if (flags & 0x8000) {
             stride = (w + 7) & ~7;
             for (lv = 0; lv < levels; lv++) {
-                src = src_ptrs[lv];
+                src = F5_PTR_IDX_LOAD(src_ptrs, lv, u8);
                 for (y = 0; y < h; y++) {
                     s32 swiz = (y & 1) * 4;
                     for (x = 0; x < w; x++) {
@@ -447,7 +447,7 @@ u8 *texture_upload_mip_levels_swizzled(u8 *dst, u16 flags, u16 w, u16 h, u8 leve
             stride = (w + 7) & ~7;
             for (lv = 0; lv < levels; lv++) {
                 u8 key = pal_key[0] & 0xF0;
-                src = src_ptrs[lv];
+                src = F5_PTR_IDX_LOAD(src_ptrs, lv, u8);
                 for (y = 0; y < h; y++) {
                     s32 swiz = (y & 1) * 4;
                     for (x = 0; x < w; x++) {
@@ -471,7 +471,7 @@ u8 *texture_upload_mip_levels_swizzled(u8 *dst, u16 flags, u16 w, u16 h, u8 leve
         } else {
             stride = (w + 15) & ~15;
             for (lv = 0; lv < levels; lv++) {
-                src = src_ptrs[lv];
+                src = F5_PTR_IDX_LOAD(src_ptrs, lv, u8);
                 for (y = 0; y < h; y++) {
                     u8 swiz = (y & 1) * 4;
                     for (x = 0; x < ((w + 1) >> 1); x++) {
@@ -493,14 +493,14 @@ u8 *texture_upload_mip_levels_swizzled(u8 *dst, u16 flags, u16 w, u16 h, u8 leve
         stride = (w + 15) & ~15;
         if (((u32)dst & 7) == 0) {
             for (lv = 0; lv < levels; lv++) {
-                dst = coldtbl_SwizzleTexAsm(dst, src_ptrs[lv], w, stride, h);
+                dst = coldtbl_SwizzleTexAsm(dst, F5_PTR_IDX_LOAD(src_ptrs, lv, u8), w, stride, h);
                 w >>= 1;
                 h >>= 1;
                 stride = ((stride >> 1) + 15) & ~15;
             }
         } else {
             for (lv = 0; lv < levels; lv++) {
-                src = src_ptrs[lv];
+                src = F5_PTR_IDX_LOAD(src_ptrs, lv, u8);
                 for (y = 0; y < h; y++) {
                     s32 swiz = (y & 1) * 4;
                     for (x = 0; x < ((w + 1) >> 1); x++) {
@@ -522,7 +522,7 @@ u8 *texture_upload_mip_levels_swizzled(u8 *dst, u16 flags, u16 w, u16 h, u8 leve
         if (flags & 0x8000) {
             stride = (w + 3) & ~3;
             for (lv = 0; lv < levels; lv++) {
-                src = src_ptrs[lv];
+                src = F5_PTR_IDX_LOAD(src_ptrs, lv, u8);
                 for (y = 0; y < h; y++) {
                     s32 swiz = (y & 1) * 2;
                     for (x = 0; x < w; x++) {
@@ -545,7 +545,7 @@ u8 *texture_upload_mip_levels_swizzled(u8 *dst, u16 flags, u16 w, u16 h, u8 leve
             stride = (w + 3) & ~3;
             key = pal_key[0];
             for (lv = 0; lv < levels; lv++) {
-                src = src_ptrs[lv];
+                src = F5_PTR_IDX_LOAD(src_ptrs, lv, u8);
                 for (y = 0; y < h; y++) {
                     s32 swiz = (y & 1) * 2;
                     for (x = 0; x < w; x++) {
@@ -567,7 +567,7 @@ u8 *texture_upload_mip_levels_swizzled(u8 *dst, u16 flags, u16 w, u16 h, u8 leve
         } else {
             stride = (w + 7) & ~7;
             for (lv = 0; lv < levels; lv++) {
-                src = src_ptrs[lv];
+                src = F5_PTR_IDX_LOAD(src_ptrs, lv, u8);
                 for (y = 0; y < h; y++) {
                     s32 swiz = (y & 1) * 4;
                     for (x = 0; x < w; x++) {
@@ -588,7 +588,7 @@ u8 *texture_upload_mip_levels_swizzled(u8 *dst, u16 flags, u16 w, u16 h, u8 leve
     case HALTEX_CI8:
         stride = (w + 7) & ~7;
         for (lv = 0; lv < levels; lv++) {
-            src = src_ptrs[lv];
+            src = F5_PTR_IDX_LOAD(src_ptrs, lv, u8);
             for (y = 0; y < h; y++) {
                 s32 swiz = (y & 1) * 4;
                 for (x = 0; x < w; x++) {
@@ -608,7 +608,7 @@ u8 *texture_upload_mip_levels_swizzled(u8 *dst, u16 flags, u16 w, u16 h, u8 leve
     case HALTEX_RGBA16:
         stride = (w + 3) & ~3;
         for (lv = 0; lv < levels; lv++) {
-            src = src_ptrs[lv];
+            src = F5_PTR_IDX_LOAD(src_ptrs, lv, u8);
             if (flags & 0x8000) {
                 for (y = 0; y < h; y++) {
                     s32 swiz = (y & 1) * 2;
@@ -685,7 +685,7 @@ u8 *texture_upload_mip_levels_swizzled(u8 *dst, u16 flags, u16 w, u16 h, u8 leve
     case HALTEX_RGBA32:
         stride = (w + 3) & ~3;
         for (lv = 0; lv < levels; lv++) {
-            src = src_ptrs[lv];
+            src = F5_PTR_IDX_LOAD(src_ptrs, lv, u8);
             if (flags & 0x8000) {
                 for (y = 0; y < h; y++) {
                     s32 swiz = (y & 1) * 2;
@@ -758,40 +758,40 @@ u16 alloc_texture_records(void *mipData, s32 palette, u16 w, u16 h, u16 flags, u
 
     if (oldTex == 0xFFFF) {
         for (idx = 0; idx < (s32)inst_rec_count; idx++) {
-            if (inst_rec_tbl[idx].flags != 0 && string_compare_max_len_bound(inst_rec_tbl[idx].name, name, 16) == 0) {
+            if (F5_PTR_GET(inst_rec_tbl, TexRecEntry)[idx].flags != 0 && string_compare_max_len_bound(F5_PTR_GET(inst_rec_tbl, TexRecEntry)[idx].name, name, 16) == 0) {
                 return idx;
             }
         }
         for (idx = 0; idx < (s32)inst_rec_count; idx++) {
-            if (inst_rec_tbl[idx].flags == 0) {
+            if (F5_PTR_GET(inst_rec_tbl, TexRecEntry)[idx].flags == 0) {
                 break;
             }
         }
-        addr = (s32)texel_rewind_cur;
+        addr = (s32)F5_PTR_ADDR(F5_PTR_GET(texel_rewind_cur, u8));
     } else {
         idx = oldTex;
-        addr = (s32)inst_rec_tbl[idx].ptr;
+        addr = (s32)F5_PTR_GET(inst_rec_tbl, TexRecEntry)[idx].ptr;
     }
 
     if (idx != inst_rec_count) {
-        record_name_field_copy(inst_rec_tbl[idx].name, name, 16);
-        inst_rec_tbl[idx].mipCount = mipCount;
-        inst_rec_tbl[idx].flags = tex_flags_hal_to_internal(flags);
-        inst_rec_tbl[idx].w = w;
-        inst_rec_tbl[idx].h = h;
-        inst_rec_tbl[idx].alphaShift = alphaShift;
+        record_name_field_copy(F5_PTR_GET(inst_rec_tbl, TexRecEntry)[idx].name, name, 16);
+        F5_PTR_GET(inst_rec_tbl, TexRecEntry)[idx].mipCount = mipCount;
+        F5_PTR_GET(inst_rec_tbl, TexRecEntry)[idx].flags = tex_flags_hal_to_internal(flags);
+        F5_PTR_GET(inst_rec_tbl, TexRecEntry)[idx].w = w;
+        F5_PTR_GET(inst_rec_tbl, TexRecEntry)[idx].h = h;
+        F5_PTR_GET(inst_rec_tbl, TexRecEntry)[idx].alphaShift = alphaShift;
         if (colorKey != NULL) {
-            inst_rec_tbl[idx].colorKey = *colorKey;
+            F5_PTR_GET(inst_rec_tbl, TexRecEntry)[idx].colorKey = *colorKey;
         }
 
         if (!(flags & 0x20)) {
             s32 end;
-            inst_rec_tbl[idx].ptr = (void *)addr;
+            F5_PTR_GET(inst_rec_tbl, TexRecEntry)[idx].ptr = (void *)addr;
             end = (s32)texture_upload_mip_levels_swizzled((u8 *)addr, flags, w, h, mipCount, mipData, (u8 *)colorKey);
             if (flags & 0x800) {
-                end = (s32)texture_upload_mip_levels_swizzled((u8 *)end, 4, w >> alphaShift, h >> alphaShift, 1, (u8 **)((u8 *)mipData + 4), NULL);
+                end = (s32)texture_upload_mip_levels_swizzled((u8 *)end, 4, w >> alphaShift, h >> alphaShift, 1, (u8 *)mipData + 4, NULL);
             } else if (flags & 0x400) {
-                end = (s32)texture_upload_mip_levels_swizzled((u8 *)end, 5, w >> alphaShift, h >> alphaShift, 1, (u8 **)((u8 *)mipData + 4), NULL);
+                end = (s32)texture_upload_mip_levels_swizzled((u8 *)end, 5, w >> alphaShift, h >> alphaShift, 1, (u8 *)mipData + 4, NULL);
             }
             addr = (end + 15) & ~15;
             if (flags & 0x10) {
@@ -804,18 +804,18 @@ u16 alloc_texture_records(void *mipData, s32 palette, u16 w, u16 h, u16 flags, u
                     break;
                 }
             }
-            inst_rec_tbl[idx].size = addr - (u16)(u32)inst_rec_tbl[idx].ptr;
+            F5_PTR_GET(inst_rec_tbl, TexRecEntry)[idx].size = addr - (u16)(u32)F5_PTR_GET(inst_rec_tbl, TexRecEntry)[idx].ptr;
             if (oldTex == 0xFFFF) {
-                texel_rewind_cur = (u8 *)addr;
-                inst_rec_tbl[idx].pal = tex_palette_alloc_or_update(0xFFFF, (void *)palette, flags, (s32)colorKey);
+                F5_PTR_SET(texel_rewind_cur, u8, (u8 *)addr);
+                F5_PTR_GET(inst_rec_tbl, TexRecEntry)[idx].pal = tex_palette_alloc_or_update(0xFFFF, (void *)palette, flags, (s32)colorKey);
             } else {
-                tex_palette_alloc_or_update(inst_rec_tbl[idx].pal, (void *)palette, flags, (s32)colorKey);
+                tex_palette_alloc_or_update(F5_PTR_GET(inst_rec_tbl, TexRecEntry)[idx].pal, (void *)palette, flags, (s32)colorKey);
             }
         } else {
-            TexRecEntry *ref = (TexRecEntry *)((texmat_table[*((u16 *)mipData + 1)].texIdx * 0x24) + (u32)inst_rec_tbl);
-            inst_rec_tbl[idx].ptr = ref->ptr;
-            inst_rec_tbl[idx].size = ref->size;
-            inst_rec_tbl[idx].pal = ref->pal;
+            TexRecEntry *ref = (TexRecEntry *)((F5_PTR_GET(texmat_table, MatSlot)[*((u16 *)mipData + 1)].texIdx * 0x24) + F5_PTR_ADDR(F5_PTR_GET(inst_rec_tbl, TexRecEntry)));
+            F5_PTR_GET(inst_rec_tbl, TexRecEntry)[idx].ptr = ref->ptr;
+            F5_PTR_GET(inst_rec_tbl, TexRecEntry)[idx].size = ref->size;
+            F5_PTR_GET(inst_rec_tbl, TexRecEntry)[idx].pal = ref->pal;
         }
         return idx;
     }
@@ -823,7 +823,7 @@ u16 alloc_texture_records(void *mipData, s32 palette, u16 w, u16 h, u16 flags, u
 }
 
 #define DL_CHECK(cur) \
-    if ((cur) >= dl_capacity_watermark) { \
+    if ((cur) >= F5_PTR_GET(dl_capacity_watermark, Gfx)) { \
         (cur)->w0 = 0xB5000000; \
         (cur)->w1 = 0; \
         (cur) = dl_chunk_new(); \
@@ -905,7 +905,7 @@ Gfx *tex_subdl_emitter(Gfx *cur, TexRecEntry *rec, u8 shift, u8 startLvl, u8 loa
         case TEXFMT_INT_CI4:
             if (loadPal != 0) {
                 EMIT_GFX(cur, 0xE6000000, 0);
-                EMIT_GFX(cur, 0xFD100000, (u32)palette_table[rec->pal]);
+                EMIT_GFX(cur, 0xFD100000, F5_PTR_ADDR(F5_PTR_IDX_LOAD(F5_PTR_GET(palette_table, F5Ptr32), rec->pal, u8)));
                 EMIT_GFX(cur, 0xE8000000, 0);
                 EMIT_GFX(cur, 0xF50001F0, 0x07000000);
                 EMIT_GFX(cur, 0xF0000000, 0x0703C000);
@@ -1002,7 +1002,7 @@ Gfx *tex_subdl_emitter(Gfx *cur, TexRecEntry *rec, u8 shift, u8 startLvl, u8 loa
         case TEXFMT_INT_CI8:
             if (loadPal != 0) {
                 EMIT_GFX(cur, 0xE6000000, 0);
-                EMIT_GFX(cur, 0xFD100000, (u32)palette_table[rec->pal]);
+                EMIT_GFX(cur, 0xFD100000, F5_PTR_ADDR(F5_PTR_IDX_LOAD(F5_PTR_GET(palette_table, F5Ptr32), rec->pal, u8)));
                 EMIT_GFX(cur, 0xE8000000, 0);
                 EMIT_GFX(cur, 0xF5000100, 0x07000000);
                 EMIT_GFX(cur, 0xF0000000, 0x073FC000);
@@ -1154,7 +1154,7 @@ Gfx *tex_subdl_emitter(Gfx *cur, TexRecEntry *rec, u8 shift, u8 startLvl, u8 loa
 
 #undef DL_CHECK
 #define DL_CHECK(dl) \
-    if ((dl) >= dl_capacity_watermark) { \
+    if ((dl) >= F5_PTR_GET(dl_capacity_watermark, Gfx)) { \
         (dl)->w0 = 0xB5000000; \
         (dl)->w1 = 0; \
         (dl) = dl_chunk_new(); \
@@ -1162,7 +1162,7 @@ Gfx *tex_subdl_emitter(Gfx *cur, TexRecEntry *rec, u8 shift, u8 startLvl, u8 loa
 Gfx *tex_subdl_cmd_writer(Gfx *dl, u16 texIdx, u32 modeFlags, u8 *outMode) {
     s16 tmem = 0;
     void *ptr;
-    TexRecEntry *tex = &inst_rec_tbl[texIdx];
+    TexRecEntry *tex = &F5_PTR_GET(inst_rec_tbl, TexRecEntry)[texIdx];
     u16 combIdx;
     u8 m;
 
@@ -1243,7 +1243,7 @@ Gfx *tex_subdl_cmd_writer(Gfx *dl, u16 texIdx, u32 modeFlags, u8 *outMode) {
         _g->w1 = 0;
     }
 
-    if (dl + 2 >= dl_capacity_watermark) {
+    if (dl + 2 >= F5_PTR_GET(dl_capacity_watermark, Gfx)) {
         dl->w0 = 0xB5000000;
         dl->w1 = 0;
         dl = dl_chunk_new();
@@ -1264,22 +1264,22 @@ Gfx *tex_subdl_cmd_writer(Gfx *dl, u16 texIdx, u32 modeFlags, u8 *outMode) {
 void free_list_pair_push(void) {
     u32 i;
     for (i = 0; i < inst_rec_count; i++) {
-        inst_entry_ptrs[i] = NULL;
+        F5_PTR_IDX_STORE(F5_PTR_GET(inst_entry_ptrs, F5Ptr32), i, TexCacheNode, NULL);
     }
-    inst_node_freelist_pp = inst_node_pool_pp;
-    inst_node_pool_pp[0].prev = NULL;
+    F5_PTR_SET(inst_node_freelist_pp, TexCacheNode, F5_PTR_GET(inst_node_pool_pp, TexCacheNode));
+    F5_PTR_GET(inst_node_pool_pp, TexCacheNode)[0].prev = NULL;
     for (i = 1; i < 0x200; i++) {
-        inst_node_pool_pp[i - 1].next = &inst_node_pool_pp[i];
-        inst_node_pool_pp[i].prev = &inst_node_pool_pp[i - 1];
+        F5_PTR_GET(inst_node_pool_pp, TexCacheNode)[i - 1].next = &F5_PTR_GET(inst_node_pool_pp, TexCacheNode)[i];
+        F5_PTR_GET(inst_node_pool_pp, TexCacheNode)[i].prev = &F5_PTR_GET(inst_node_pool_pp, TexCacheNode)[i - 1];
     }
-    inst_node_pool_pp[i - 1].next = NULL;
+    F5_PTR_GET(inst_node_pool_pp, TexCacheNode)[i - 1].next = NULL;
 }
 
 DLChunk *coldtbl_reclaim_one(void) {
     u32 i;
     TexCacheNode *best = NULL;
     for (i = 0; i < inst_rec_count; i++) {
-        TexCacheNode *cur = inst_entry_ptrs[i];
+        TexCacheNode *cur = F5_PTR_IDX_LOAD(F5_PTR_GET(inst_entry_ptrs, F5Ptr32), i, TexCacheNode);
         while (cur != NULL) {
             if (cur->age != 0 && (best == NULL || cur->age >= best->age)) {
                 best = cur;
@@ -1291,42 +1291,42 @@ DLChunk *coldtbl_reclaim_one(void) {
         if (best->prev != NULL) {
             best->prev->next = best->next;
         } else {
-            inst_entry_ptrs[best->texId] = best->next;
+            F5_PTR_IDX_STORE(F5_PTR_GET(inst_entry_ptrs, F5Ptr32), best->texId, TexCacheNode, best->next);
         }
         if (best->next != NULL) {
             best->next->prev = best->prev;
         }
         best->prev = NULL;
-        best->next = inst_node_freelist_pp;
-        if (inst_node_freelist_pp != NULL) {
-            inst_node_freelist_pp->prev = best;
+        best->next = F5_PTR_GET(inst_node_freelist_pp, TexCacheNode);
+        if (F5_PTR_GET(inst_node_freelist_pp, TexCacheNode) != NULL) {
+            F5_PTR_GET(inst_node_freelist_pp, TexCacheNode)->prev = best;
         }
-        inst_node_freelist_pp = best;
+        F5_PTR_SET(inst_node_freelist_pp, TexCacheNode, best);
         return best->chunk;
     }
     return NULL;
 }
 
 static __inline__ TexCacheNode *alloc_cache_node(u16 tex_id) {
-    TexCacheNode *n = inst_node_freelist_pp;
+    TexCacheNode *n = F5_PTR_GET(inst_node_freelist_pp, TexCacheNode);
     if (n != NULL) {
-        inst_node_freelist_pp = n->next;
-        if (inst_node_freelist_pp != NULL) {
-            inst_node_freelist_pp->prev = NULL;
+        F5_PTR_SET(inst_node_freelist_pp, TexCacheNode, n->next);
+        if (F5_PTR_GET(inst_node_freelist_pp, TexCacheNode) != NULL) {
+            F5_PTR_GET(inst_node_freelist_pp, TexCacheNode)->prev = NULL;
         }
-        n->next = inst_entry_ptrs[tex_id];
+        n->next = F5_PTR_IDX_LOAD(F5_PTR_GET(inst_entry_ptrs, F5Ptr32), tex_id, TexCacheNode);
         if (n->next != NULL) {
             n->next->prev = n;
         }
-        inst_entry_ptrs[tex_id] = n;
+        F5_PTR_IDX_STORE(F5_PTR_GET(inst_entry_ptrs, F5Ptr32), tex_id, TexCacheNode, n);
     }
     return n;
 }
 
 Gfx *inst_bucket_insert(Gfx *dl, u16 tex_id, u32 flags) {
-    DLChunk *saved_tail;
+    F5_PTR_CELL(DLChunk) saved_tail;
     u16 dummy_e;
-    if (g_dl_lane_head_ptr_slots == &g_dl_parity_chunk_heads[g_dl_frame_parity]) {
+    if (F5_PTR_GET(g_dl_lane_head_ptr_slots, void) == (void *)&g_dl_parity_chunk_heads[g_dl_frame_parity]) {
         TexCacheNode *node = alloc_cache_node(tex_id);
         if (node == NULL) {
             void *blk = coldtbl_reclaim_one();
@@ -1336,16 +1336,16 @@ Gfx *inst_bucket_insert(Gfx *dl, u16 tex_id, u32 flags) {
             }
         }
         if (node != NULL) {
-            Gfx *saved_end = dl_capacity_watermark;
+            Gfx *saved_end = F5_PTR_GET(dl_capacity_watermark, Gfx);
             Gfx *sub_start;
             Gfx *sub_dl;
 
-            g_dl_lane_head_ptr_slots = &node->chunk;
+            F5_PTR_SET(g_dl_lane_head_ptr_slots, F5Ptr32, (F5Ptr32 *)&node->chunk);
             node->chunk = NULL;
-            g_dl_lane_tail_ptr_slots = &saved_tail;
+            F5_PTR_SET(g_dl_lane_tail_ptr_slots, F5Ptr32, (F5Ptr32 *)&saved_tail);
             sub_start = dl_chunk_new();
             sub_dl = tex_subdl_cmd_writer(sub_start, tex_id, flags, &node->outMode);
-            if (sub_dl >= dl_capacity_watermark) {
+            if (sub_dl >= F5_PTR_GET(dl_capacity_watermark, Gfx)) {
                 sub_dl->w0 = 0xB5000000;
                 sub_dl->w1 = 0;
                 sub_dl = dl_chunk_new();
@@ -1353,15 +1353,15 @@ Gfx *inst_bucket_insert(Gfx *dl, u16 tex_id, u32 flags) {
             sub_dl->w0 = 0xB8000000;
             sub_dl->w1 = 0;
 
-            dl_capacity_watermark = saved_end;
-            g_dl_lane_head_ptr_slots = &g_dl_parity_chunk_heads[coldtbl_ptr.parity];
-            g_dl_lane_tail_ptr_slots = &g_dl_parity_chunk_tails[coldtbl_ptr.parity];
+            F5_PTR_SET(dl_capacity_watermark, Gfx, saved_end);
+            F5_PTR_SET(g_dl_lane_head_ptr_slots, F5Ptr32, (F5Ptr32 *)&g_dl_parity_chunk_heads[coldtbl_ptr.parity]);
+            F5_PTR_SET(g_dl_lane_tail_ptr_slots, F5Ptr32, (F5Ptr32 *)&g_dl_parity_chunk_tails[coldtbl_ptr.parity]);
             node->stateId = tex_state_id_edc;
             node->age = 0;
             node->texId = tex_id;
             node->blendMode = dl_tex_blend_mode;
             node->flags = flags & 7;
-            if (dl >= dl_capacity_watermark) {
+            if (dl >= F5_PTR_GET(dl_capacity_watermark, Gfx)) {
                 dl->w0 = 0xB5000000;
                 dl->w1 = 0;
                 dl = dl_chunk_new();
@@ -1381,7 +1381,7 @@ Gfx *dl_instance_material_state_emit(Gfx *arg0, u16 arg1, s32 arg2) {
     TexCacheNode *node;
     TexCacheNode *found;
 
-    if (g_dl_lane_head_ptr_slots == &g_dl_parity_chunk_heads[g_dl_frame_parity] && (node = inst_entry_ptrs[arg1]) != NULL) {
+    if (F5_PTR_GET(g_dl_lane_head_ptr_slots, void) == (void *)&g_dl_parity_chunk_heads[g_dl_frame_parity] && (node = F5_PTR_IDX_LOAD(F5_PTR_GET(inst_entry_ptrs, F5Ptr32), arg1, TexCacheNode)) != NULL) {
         u32 mode = arg2 & 7;
         u32 flag = tex_state_id_edc & 0x80;
         do {
@@ -1402,7 +1402,7 @@ have_found:
         arg0 = inst_bucket_insert(arg0, arg1, arg2);
     } else {
         Gfx *cmd;
-        if (arg0 >= dl_capacity_watermark) {
+        if (arg0 >= F5_PTR_GET(dl_capacity_watermark, Gfx)) {
             arg0->w0 = 0xB5000000;
             arg0->w1 = 0;
             arg0 = dl_chunk_new();
@@ -1418,20 +1418,20 @@ have_found:
 
 u8 hal_MaterialFree(u16 arg0) {
     if (arg0 != 0) {
-        if (texmat_table[arg0].flags != 0) {
-            if (texmat_table[arg0].flags & 1) {
+        if (F5_PTR_GET(texmat_table, MatSlot)[arg0].flags != 0) {
+            if (F5_PTR_GET(texmat_table, MatSlot)[arg0].flags & 1) {
                 u16 tex;
                 u16 i;
-                texmat_table[arg0].flags = 0;
-                tex = texmat_table[arg0].texIdx;
+                F5_PTR_GET(texmat_table, MatSlot)[arg0].flags = 0;
+                tex = F5_PTR_GET(texmat_table, MatSlot)[arg0].texIdx;
                 for (i = 0; i < g_dl_mat_slot_capacity[0]; i++) {
-                    if (texmat_table[i].flags != 0 && texmat_table[i].texIdx == tex) {
+                    if (F5_PTR_GET(texmat_table, MatSlot)[i].flags != 0 && F5_PTR_GET(texmat_table, MatSlot)[i].texIdx == tex) {
                         return 1;
                     }
                 }
                 hal_TexFree(tex);
             } else {
-                texmat_table[arg0].flags = 0;
+                F5_PTR_GET(texmat_table, MatSlot)[arg0].flags = 0;
             }
             return 1;
         }
@@ -1451,7 +1451,7 @@ u16 tex_record_alloc_gate(s32 idx, HalMaterial *mat, HalTexInfo *tex, u8 reset, 
         if (tex != NULL) {
             u16 handle = alloc_texture_records(tex, (s32)tex->mip, tex->width, tex->height, tex->flags,
                                        tex->mipCount, tex->alphaPlaneShift,
-                                       reuseTex ? texmat_table[idx].texIdx : 0xFFFF,
+                                       reuseTex ? F5_PTR_GET(texmat_table, MatSlot)[idx].texIdx : 0xFFFF,
                                        (ColorRGBA *)&tex->colourKey, tex->palette);
             if (handle == 0xFFFF) {
                 return 0xFFFF;
@@ -1459,31 +1459,31 @@ u16 tex_record_alloc_gate(s32 idx, HalMaterial *mat, HalTexInfo *tex, u8 reset, 
             mat->texture = handle;
             mat->flags |= 1;
         }
-        if (g_dl_mat_props_table != NULL) {
-            g_dl_mat_props_table[idx] = mat->props;
+        if (F5_PTR_GET(g_dl_mat_props_table, MatProps) != NULL) {
+            F5_PTR_GET(g_dl_mat_props_table, MatProps)[idx] = mat->props;
         }
         if (g_dl_mat_name_table != NULL) {
             record_name_field_copy(g_dl_mat_name_table[idx], mat->name, 16);
         }
-        texmat_table[idx].flags = mat->flags;
-        texmat_table[idx].texIdx = mat->texture;
+        F5_PTR_GET(texmat_table, MatSlot)[idx].flags = mat->flags;
+        F5_PTR_GET(texmat_table, MatSlot)[idx].texIdx = mat->texture;
         return idx;
     }
     return 0xFFFF;
 }
 
 static __inline__ void get_tex_size(u16 idx, s16 *w, s16 *h) {
-    u16 tid = texmat_table[idx].texIdx;
-    *w = inst_rec_tbl[tid].w;
-    *h = inst_rec_tbl[tid].h;
+    u16 tid = F5_PTR_GET(texmat_table, MatSlot)[idx].texIdx;
+    *w = F5_PTR_GET(inst_rec_tbl, TexRecEntry)[tid].w;
+    *h = F5_PTR_GET(inst_rec_tbl, TexRecEntry)[tid].h;
 }
 
 static __inline__ s32 check_tex_flags(u16 tid, u16 flags) {
-    return (tex_flags_internal_to_hal(inst_rec_tbl[tid].flags) == flags);
+    return (tex_flags_internal_to_hal(F5_PTR_GET(inst_rec_tbl, TexRecEntry)[tid].flags) == flags);
 }
 
 u16 hal_MaterialReload(u16 idx, void *tmpl, HalTexDims *tex, u8 reset) {
-    u16 flags = texmat_table[idx].flags;
+    u16 flags = F5_PTR_GET(texmat_table, MatSlot)[idx].flags;
     if (flags == 0) {
         return 0xFFFF;
     }
@@ -1491,7 +1491,7 @@ u16 hal_MaterialReload(u16 idx, void *tmpl, HalTexDims *tex, u8 reset) {
         if (tex != NULL) {
             s16 w, h;
             get_tex_size(idx, &w, &h);
-            if (w == tex->width && h == tex->height && check_tex_flags(texmat_table[idx].texIdx, tex->flags)) {
+            if (w == tex->width && h == tex->height && check_tex_flags(F5_PTR_GET(texmat_table, MatSlot)[idx].texIdx, tex->flags)) {
                 return tex_record_alloc_gate(idx, tmpl, (HalTexInfo *)tex, reset, 1);
             }
         }
@@ -1508,7 +1508,7 @@ u16 hal_MaterialFind(const char *arg0) {
     u16 i;
 
     for (i = 0; i < coldtbl_ptr.matCount; i++) {
-        MatSlot *s = (MatSlot *)((u32)(i * 4) + (u32)texmat_table);
+        MatSlot *s = (MatSlot *)((u32)(i * 4) + F5_PTR_ADDR(F5_PTR_GET(texmat_table, MatSlot)));
         if (s->flags != 0) {
             if (g_dl_mat_name_table != NULL) {
                 if (s->flags & 2) {
@@ -1516,12 +1516,12 @@ u16 hal_MaterialFind(const char *arg0) {
                         return i;
                     }
                 } else {
-                    if (string_compare_max_len_bound(inst_rec_tbl[s->texIdx].name, arg0, 16) == 0) {
+                    if (string_compare_max_len_bound(F5_PTR_GET(inst_rec_tbl, TexRecEntry)[s->texIdx].name, arg0, 16) == 0) {
                         return i;
                     }
                 }
             } else if (s->flags & 1) {
-                if (string_compare_max_len_bound(inst_rec_tbl[s->texIdx].name, arg0, 16) == 0) {
+                if (string_compare_max_len_bound(F5_PTR_GET(inst_rec_tbl, TexRecEntry)[s->texIdx].name, arg0, 16) == 0) {
                     return i;
                 }
             }
@@ -1531,14 +1531,14 @@ u16 hal_MaterialFind(const char *arg0) {
 }
 
 s32 hal_TexAnimBeginCopy(u16 arg0, HalTexLock *arg1, void **arg2) {
-    MatSlot *s = (MatSlot *)((u32)(arg0 * 4) + (u32)texmat_table);
+    MatSlot *s = (MatSlot *)((u32)(arg0 * 4) + F5_PTR_ADDR(F5_PTR_GET(texmat_table, MatSlot)));
     if (s->flags & 1) {
         u16 idx = s->texIdx;
         arg1->matIdx = arg0;
-        arg1->bufferSize = inst_rec_tbl[idx].size;
-        arg1->texels = inst_rec_tbl[idx].ptr;
-        arg1->colorKey = inst_rec_tbl[idx].colorKey;
-        arg1->texFlags = tex_flags_internal_to_hal(inst_rec_tbl[idx].flags);
+        arg1->bufferSize = F5_PTR_GET(inst_rec_tbl, TexRecEntry)[idx].size;
+        arg1->texels = F5_PTR_GET(inst_rec_tbl, TexRecEntry)[idx].ptr;
+        arg1->colorKey = F5_PTR_GET(inst_rec_tbl, TexRecEntry)[idx].colorKey;
+        arg1->texFlags = tex_flags_internal_to_hal(F5_PTR_GET(inst_rec_tbl, TexRecEntry)[idx].flags);
         if (*arg2 == NULL) {
             *arg2 = heap_alloc(arg1->bufferSize, 0);
             if (*arg2 == NULL) {
@@ -1554,7 +1554,7 @@ s32 hal_TexAnimBeginCopy(u16 arg0, HalTexLock *arg1, void **arg2) {
     return 0;
 }
 
-s32 hal_TexAnimConvertFrame(HalTexLock *lock, void **bufPtr, void **mip, void *palette) {
+s32 hal_TexAnimConvertFrame(HalTexLock *lock, void **bufPtr, F5_PTR_CELL(void) *mip, void *palette) {
     void *buf;
     u16 flags;
     s16 tex;
@@ -1574,22 +1574,22 @@ s32 hal_TexAnimConvertFrame(HalTexLock *lock, void **bufPtr, void **mip, void *p
     }
     buf = *bufPtr;
     flags = lock->texFlags;
-    tex = (s16)texmat_table[lock->matIdx].texIdx;
-    alphaShift = inst_rec_tbl[tex].alphaShift;
-    w = inst_rec_tbl[tex].w;
-    h = inst_rec_tbl[tex].h;
-    next = texture_upload_mip_levels_swizzled(buf, flags, w, h, inst_rec_tbl[tex].mipCount, (u8 **)mip, &lock->colorKey.r);
+    tex = (s16)F5_PTR_GET(texmat_table, MatSlot)[lock->matIdx].texIdx;
+    alphaShift = F5_PTR_GET(inst_rec_tbl, TexRecEntry)[tex].alphaShift;
+    w = F5_PTR_GET(inst_rec_tbl, TexRecEntry)[tex].w;
+    h = F5_PTR_GET(inst_rec_tbl, TexRecEntry)[tex].h;
+    next = texture_upload_mip_levels_swizzled(buf, flags, w, h, F5_PTR_GET(inst_rec_tbl, TexRecEntry)[tex].mipCount, mip, &lock->colorKey.r);
     if (flags & 0x800) {
-        texture_upload_mip_levels_swizzled(next, 4, w >> alphaShift, h >> alphaShift, 1, (u8 **)(mip + 1), NULL);
+        texture_upload_mip_levels_swizzled(next, 4, w >> alphaShift, h >> alphaShift, 1, mip + 1, NULL);
     } else if (flags & 0x400) {
-        texture_upload_mip_levels_swizzled(next, 5, w >> alphaShift, h >> alphaShift, 1, (u8 **)(mip + 1), NULL);
+        texture_upload_mip_levels_swizzled(next, 5, w >> alphaShift, h >> alphaShift, 1, mip + 1, NULL);
     }
-    tex_palette_alloc_or_update(inst_rec_tbl[tex].pal, palette, lock->texFlags, (s32)&lock->colorKey.r);
+    tex_palette_alloc_or_update(F5_PTR_GET(inst_rec_tbl, TexRecEntry)[tex].pal, palette, lock->texFlags, (s32)&lock->colorKey.r);
     return 1;
 }
 
 s32 hal_PaletteRead(u16 arg0, u8 *arg1, u8 arg2, u8 arg3, u8 arg4) {
-    u16 *base = (u16 *)palette_table[arg0] + arg2;
+    u16 *base = (u16 *)F5_PTR_IDX_LOAD(F5_PTR_GET(palette_table, F5Ptr32), arg0, u8) + arg2;
     s32 i;
 
     if (arg4 != 0) {
@@ -1619,7 +1619,7 @@ s32 hal_PaletteRead(u16 arg0, u8 *arg1, u8 arg2, u8 arg3, u8 arg4) {
 
 u16 hal_MaterialCreateAuto(HalMaterial *arg0, HalTexInfo *arg1, u8 arg2) {
     s32 i;
-    for (i = 0; i < g_dl_mat_slot_capacity[0] && texmat_table[i].flags != 0; i++) {
+    for (i = 0; i < g_dl_mat_slot_capacity[0] && F5_PTR_GET(texmat_table, MatSlot)[i].flags != 0; i++) {
     }
     return tex_record_alloc_gate(i, arg0, arg1, arg2, 0);
 }
@@ -1657,31 +1657,31 @@ s32 hal_MaterialFreeAll(void) {
     coldtbl_init(inst_rec_count, palette_entry_count_h);
     free_list_pair_push();
     for (i = 1; i < coldtbl_ptr.matCount; i++) {
-        texmat_table[i].flags = 0;
+        F5_PTR_GET(texmat_table, MatSlot)[i].flags = 0;
     }
     return 1;
 }
 
 s32 hal_MaterialGetTexSize(u16 arg0, u16 *arg1, u16 *arg2) {
-    MatSlot *s = (MatSlot *)((arg0 * 4) + (u32)texmat_table);
+    MatSlot *s = (MatSlot *)((arg0 * 4) + F5_PTR_ADDR(F5_PTR_GET(texmat_table, MatSlot)));
     if (s->flags & 1) {
         u32 off = s->texIdx * sizeof(TexRecEntry);
-        *arg1 = ((TexRecEntry *)(off + (u32)inst_rec_tbl))->w;
-        *arg2 = ((TexRecEntry *)(off + (u32)inst_rec_tbl))->h;
+        *arg1 = ((TexRecEntry *)(off + F5_PTR_ADDR(F5_PTR_GET(inst_rec_tbl, TexRecEntry))))->w;
+        *arg2 = ((TexRecEntry *)(off + F5_PTR_ADDR(F5_PTR_GET(inst_rec_tbl, TexRecEntry))))->h;
         return 1;
     }
     return 0;
 }
 
 s32 hal_TexAnimBegin(u16 arg0, HalTexLockRaw *arg1) {
-    MatSlot *s = (MatSlot *)((u32)(arg0 * 4) + (u32)texmat_table);
+    MatSlot *s = (MatSlot *)((u32)(arg0 * 4) + F5_PTR_ADDR(F5_PTR_GET(texmat_table, MatSlot)));
     if (s->flags & 1) {
         u16 idx = s->texIdx;
         arg1->matIdx = arg0;
-        arg1->bufferSize = inst_rec_tbl[idx].size;
-        arg1->texels = (s32)inst_rec_tbl[idx].ptr;
-        arg1->colorKey = inst_rec_tbl[idx].colorKey;
-        arg1->texFlags = tex_flags_internal_to_hal(inst_rec_tbl[idx].flags);
+        arg1->bufferSize = F5_PTR_GET(inst_rec_tbl, TexRecEntry)[idx].size;
+        arg1->texels = (s32)F5_PTR_GET(inst_rec_tbl, TexRecEntry)[idx].ptr;
+        arg1->colorKey = F5_PTR_GET(inst_rec_tbl, TexRecEntry)[idx].colorKey;
+        arg1->texFlags = tex_flags_internal_to_hal(F5_PTR_GET(inst_rec_tbl, TexRecEntry)[idx].flags);
         arg1->ownsBuffer = 0;
         return 1;
     }
@@ -1689,7 +1689,7 @@ s32 hal_TexAnimBegin(u16 arg0, HalTexLockRaw *arg1) {
 }
 
 s32 hal_TexAnimUpload(HalTexLock *arg0, void *arg1) {
-    if (texmat_table[arg0->matIdx].flags & 1) {
+    if (F5_PTR_GET(texmat_table, MatSlot)[arg0->matIdx].flags & 1) {
         memcpy(arg0->texels, arg1, arg0->bufferSize);
         if (arg0->ownsBuffer & 1) {
             heap_free(arg1);
@@ -1712,12 +1712,12 @@ s32 hal_PaletteWriteRange(u16 arg0, u8 *arg1, u8 arg2, u8 arg3, u8 arg4, s32 arg
         var_a1 = flags;
         var_t0 = arg1 + (arg2 * 3);
     }
-    texture_rec_fill_from_format((u16 *)(palette_table[arg0] + (arg2 * 2)), var_a1, var_t0, arg3, (u8 *)arg5);
+    texture_rec_fill_from_format((u16 *)(F5_PTR_IDX_LOAD(F5_PTR_GET(palette_table, F5Ptr32), arg0, u8) + (arg2 * 2)), var_a1, var_t0, arg3, (u8 *)arg5);
     return 1;
 }
 
 s32 hal_TexRotatePalette(u16 arg0, u8 arg1, u8 arg2, s8 arg3) {
-    u16 *pal = (u16 *)palette_table[arg0];
+    u16 *pal = (u16 *)F5_PTR_IDX_LOAD(F5_PTR_GET(palette_table, F5Ptr32), arg0, u8);
     u16 saved, i;
     if (arg3 < 0) {
         saved = pal[arg1];
@@ -1734,7 +1734,7 @@ s32 hal_TexRotatePalette(u16 arg0, u8 arg1, u8 arg2, s8 arg3) {
 }
 
 void *hal_MaterialLockTexels(u16 arg0) {
-    return inst_rec_tbl[texmat_table[arg0].texIdx].ptr;
+    return F5_PTR_GET(inst_rec_tbl, TexRecEntry)[F5_PTR_GET(texmat_table, MatSlot)[arg0].texIdx].ptr;
 }
 
 s32 hal_MaterialUnlockTexels(u16 arg0, void *arg1) {
@@ -1742,7 +1742,7 @@ s32 hal_MaterialUnlockTexels(u16 arg0, void *arg1) {
 }
 
 void *hal_PaletteLock(u16 arg0) {
-    return palette_table[arg0];
+    return F5_PTR_IDX_LOAD(F5_PTR_GET(palette_table, F5Ptr32), arg0, u8);
 }
 
 s32 hal_PaletteUnlock(u16 arg0, void *arg1) {
@@ -1750,26 +1750,26 @@ s32 hal_PaletteUnlock(u16 arg0, void *arg1) {
 }
 
 u16 hal_TexGetPalette(u16 arg0) {
-    MatSlot *s = (MatSlot *)((arg0 * 4) + (u32)texmat_table);
+    MatSlot *s = (MatSlot *)((arg0 * 4) + F5_PTR_ADDR(F5_PTR_GET(texmat_table, MatSlot)));
     if (s->flags & 1) {
-        return ((TexRecEntry *)((s->texIdx * sizeof(TexRecEntry)) + (u32)inst_rec_tbl))->pal;
+        return ((TexRecEntry *)((s->texIdx * sizeof(TexRecEntry)) + F5_PTR_ADDR(F5_PTR_GET(inst_rec_tbl, TexRecEntry))))->pal;
     }
     return 0xFFFF;
 }
 
 s32 get_palette_texel_cursor_gap(void) {
-    return ci_palette_rewind_cur - texel_rewind_cur;
+    return F5_PTR_GET(ci_palette_rewind_cur, u8) - F5_PTR_GET(texel_rewind_cur, u8);
 }
 
 void hal_TexFreeAll(void) {
-    heap_free(inst_rec_tbl);
-    heap_free(palette_table);
+    heap_free(F5_PTR_GET(inst_rec_tbl, TexRecEntry));
+    heap_free(F5_PTR_GET(palette_table, F5Ptr32));
 }
 
 s32 coldtbl_bucket_flush_all(u16 arg0) {
     TexCacheNode *var_s0;
 
-    var_s0 = inst_entry_ptrs[arg0];
+    var_s0 = F5_PTR_IDX_LOAD(F5_PTR_GET(inst_entry_ptrs, F5Ptr32), arg0, TexCacheNode);
     if (var_s0 != NULL) {
         do {
             TexCacheNode *temp_s1 = var_s0->next;
@@ -1777,17 +1777,17 @@ s32 coldtbl_bucket_flush_all(u16 arg0) {
             if (var_s0->prev != NULL) {
                 var_s0->prev->next = var_s0->next;
             } else {
-                inst_entry_ptrs[arg0] = var_s0->next;
+                F5_PTR_IDX_STORE(F5_PTR_GET(inst_entry_ptrs, F5Ptr32), arg0, TexCacheNode, var_s0->next);
             }
             if (var_s0->next != NULL) {
                 var_s0->next->prev = var_s0->prev;
             }
-            var_s0->next = inst_node_freelist_pp;
-            if (inst_node_freelist_pp != NULL) {
-                inst_node_freelist_pp->prev = var_s0;
+            var_s0->next = F5_PTR_GET(inst_node_freelist_pp, TexCacheNode);
+            if (F5_PTR_GET(inst_node_freelist_pp, TexCacheNode) != NULL) {
+                F5_PTR_GET(inst_node_freelist_pp, TexCacheNode)->prev = var_s0;
             }
             var_s0->prev = NULL;
-            inst_node_freelist_pp = var_s0;
+            F5_PTR_SET(inst_node_freelist_pp, TexCacheNode, var_s0);
             var_s0 = temp_s1;
         } while (var_s0 != NULL);
     }
@@ -1800,8 +1800,8 @@ s32 coldtbl_cache_reset(void) {
 }
 
 s32 coldtbl_node_pool_init(void) {
-    inst_node_pool_pp = heap_alloc(0x3000, 0x80);
-    if (inst_node_pool_pp != NULL) {
+    F5_PTR_SET(inst_node_pool_pp, TexCacheNode, heap_alloc(0x3000, 0x80));
+    if (F5_PTR_GET(inst_node_pool_pp, TexCacheNode) != NULL) {
         free_list_pair_push();
         return 1;
     }
@@ -1811,7 +1811,7 @@ s32 coldtbl_node_pool_init(void) {
 void coldtbl_age_pump(void) {
     u32 i;
     for (i = 0; i < inst_rec_count; i++) {
-        TexCacheNode *node = inst_entry_ptrs[i];
+        TexCacheNode *node = F5_PTR_IDX_LOAD(F5_PTR_GET(inst_entry_ptrs, F5Ptr32), i, TexCacheNode);
         while (node != NULL) {
             TexCacheNode *next = node->next;
             if (node->age < 0x708U) {
@@ -1822,18 +1822,18 @@ void coldtbl_age_pump(void) {
                 if (node->prev != NULL) {
                     node->prev->next = node->next;
                 } else {
-                    inst_entry_ptrs[i] = node->next;
+                    F5_PTR_IDX_STORE(F5_PTR_GET(inst_entry_ptrs, F5Ptr32), i, TexCacheNode, node->next);
                 }
                 if (node->next != NULL) {
                     node->next->prev = node->prev;
                 }
-                head = inst_node_freelist_pp;
+                head = F5_PTR_GET(inst_node_freelist_pp, TexCacheNode);
                 node->next = head;
                 if (head != NULL) {
                     head->prev = node;
                 }
                 node->prev = NULL;
-                inst_node_freelist_pp = node;
+                F5_PTR_SET(inst_node_freelist_pp, TexCacheNode, node);
             }
             node = next;
         }
@@ -1841,8 +1841,8 @@ void coldtbl_age_pump(void) {
 }
 
 TexCacheNode *coldtbl_find_instance(u16 arg0, s32 arg1) {
-    if (g_dl_lane_head_ptr_slots == &g_dl_parity_chunk_heads[g_dl_frame_parity]) {
-        TexCacheNode *cur = inst_entry_ptrs[arg0];
+    if (F5_PTR_GET(g_dl_lane_head_ptr_slots, void) == (void *)&g_dl_parity_chunk_heads[g_dl_frame_parity]) {
+        TexCacheNode *cur = F5_PTR_IDX_LOAD(F5_PTR_GET(inst_entry_ptrs, F5Ptr32), arg0, TexCacheNode);
         while (cur != NULL) {
             if (cur->flags == (u32)(arg1 & 7)) {
                 if ((((cur->stateId & 0x7F) == 2) && (tex_state_id_edc & 0x80)) ||
@@ -1860,26 +1860,26 @@ TexCacheNode *coldtbl_find_instance(u16 arg0, s32 arg1) {
 s32 inst_node_alloc_from_freelist_link_at_head(u16 arg0) {
     TexCacheNode *temp_a1;
 
-    temp_a1 = inst_node_freelist_pp;
+    temp_a1 = F5_PTR_GET(inst_node_freelist_pp, TexCacheNode);
     if (temp_a1 != NULL) {
         TexCacheNode *temp_v0 = temp_a1->next;
-        inst_node_freelist_pp = temp_v0;
+        F5_PTR_SET(inst_node_freelist_pp, TexCacheNode, temp_v0);
         if (temp_v0 != NULL) {
             temp_v0->prev = NULL;
         }
-        temp_a1->next = inst_entry_ptrs[arg0];
+        temp_a1->next = F5_PTR_IDX_LOAD(F5_PTR_GET(inst_entry_ptrs, F5Ptr32), arg0, TexCacheNode);
         if (temp_a1->next != NULL) {
             temp_a1->next->prev = temp_a1;
         }
-        inst_entry_ptrs[arg0] = temp_a1;
+        F5_PTR_IDX_STORE(F5_PTR_GET(inst_entry_ptrs, F5Ptr32), arg0, TexCacheNode, temp_a1);
     }
     return (s32)temp_a1;
 }
 
 u16 tex_rec_get_width(u16 arg0) {
-    return inst_rec_tbl[arg0].w;
+    return F5_PTR_GET(inst_rec_tbl, TexRecEntry)[arg0].w;
 }
 
 u16 tex_rec_get_height(u16 arg0) {
-    return inst_rec_tbl[arg0].h;
+    return F5_PTR_GET(inst_rec_tbl, TexRecEntry)[arg0].h;
 }

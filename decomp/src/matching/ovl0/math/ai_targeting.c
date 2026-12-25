@@ -1064,28 +1064,28 @@ s32 ai_get_hp(void *arg0) {
     if (*(u8 *)((s8 *)arg0 + 0x1A7) != 0) {
         return *(s32 *)((s8 *)arg0 + 0x190);
     }
-    return (*(s32 **)((s8 *)arg0 + 0x190))[g_Difficulty];
+    return F5_PTR_LOAD((s8 *)arg0 + 0x190, s32)[g_Difficulty];
 }
 
 s32 ai_sub_hp(void *arg0, s32 arg1) {
     if (*(u8 *)((s8 *)arg0 + 0x1A7) != 0) {
         return (*(s32 *)((s8 *)arg0 + 0x190) -= arg1);
     }
-    return ((*(s32 **)((s8 *)arg0 + 0x190))[g_Difficulty] -= arg1);
+    return (F5_PTR_LOAD((s8 *)arg0 + 0x190, s32)[g_Difficulty] -= arg1);
 }
 
 s32 ai_get_damage_taken(void *arg0) {
     if (*(u8 *)((s8 *)arg0 + 0x1A7) != 0) {
         return *(s32 *)((s8 *)arg0 + 0x194) - *(s32 *)((s8 *)arg0 + 0x190);
     }
-    return *(s32 *)((s8 *)arg0 + 0x194) - (*(s32 **)((s8 *)arg0 + 0x190))[g_Difficulty];
+    return *(s32 *)((s8 *)arg0 + 0x194) - F5_PTR_LOAD((s8 *)arg0 + 0x190, s32)[g_Difficulty];
 }
 
 f32 ai_get_hp_percent(void *arg0) {
     if (*(u8 *)((s8 *)arg0 + 0x1A7) != 0) {
         return ((f32)(*(s32 *)((s8 *)arg0 + 0x190)) / (f32)(*(s32 *)((s8 *)arg0 + 0x194))) * 100.0f;
     }
-    return ((f32)((*(s32 **)((s8 *)arg0 + 0x190))[g_Difficulty]) / (f32)(*(s32 *)((s8 *)arg0 + 0x194))) * 100.0f;
+    return ((f32)(F5_PTR_LOAD((s8 *)arg0 + 0x190, s32)[g_Difficulty]) / (f32)(*(s32 *)((s8 *)arg0 + 0x194))) * 100.0f;
 }
 
 s32 pose_point_in_xz_cone(Vec3 *arg0, f32 arg1, f32 arg2, Vec3 *arg3) {
@@ -1230,7 +1230,7 @@ s32 actor_get_faction(u16 arg0) {
     void *temp_v1;
 
     temp_v0 = Obj_Get(arg0);
-    temp_v1 = *(void **)((s8 *)temp_v0 + 0x10);
+    temp_v1 = F5_PTR_LOAD((s8 *)temp_v0 + 0x10, void);
     if (temp_v1 != NULL) {
         return *(s16 *)((s8 *)temp_v1 + 0x19A);
     }

@@ -47,7 +47,7 @@ typedef struct {
     s32 f80;
 } Rec;
 
-extern LevelActors *g_TrigGrid;
+extern F5_PTR_CELL(LevelActors) g_TrigGrid;
 extern s32 g_Difficulty;
 
 extern void Actor_ApplyEventResult(void *, s32);
@@ -63,7 +63,7 @@ s32 L3d_CheckZone(ObjBody *body, f32 dt, u16 *zones) {
         f32 px = body->frame.pos.x + body->vel.x * dt;
         f32 py = body->frame.pos.y + body->vel.y * dt;
         f32 pz = body->frame.pos.z + body->vel.z * dt;
-        TriggerActor **arr = g_TrigGrid->zones;
+        TriggerActor **arr = F5_PTR_GET(g_TrigGrid, LevelActors)->zones;
         while (*p != 0xFFFF) {
             u16 v = *p;
             TriggerActor *zone = arr[v & 0xFFF];

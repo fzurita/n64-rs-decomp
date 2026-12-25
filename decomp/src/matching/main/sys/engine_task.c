@@ -48,7 +48,7 @@ typedef struct TaskRpcRec {
 
 extern s32 engine_task_id_counter;
 extern u16 g_engine_task_msg_seq;
-extern TaskRec *engine_task_roster;
+extern F5_PTR_CELL(TaskRec) engine_task_roster;
 
 extern EngineTaskRec *heap_alloc(u32, u16);
 extern void osCreateMesgQueue(void *, void *, s32);
@@ -64,7 +64,7 @@ extern s32 osJamMesg(void *, s32, s32);
 extern s32 osSendMesg(void *, void *, s32);
 
 s32 engine_task_roster_and_id_counter_zero(void) {
-    engine_task_roster = NULL;
+    F5_PTR_SET(engine_task_roster, TaskRec, NULL);
     engine_task_id_counter = 0;
     g_engine_task_msg_seq = 0;
     return 1;
@@ -98,10 +98,10 @@ s32 engine_task_alloc(u16 msg_count, u32 stack_sz, u8 prio, void *entry) {
         osCreateMesgQueue(t->mq, t->msgs, t->msg_cap);
     }
     osCreateThread(t->thread, t->id, t->entry, t, t->stack_top, t->prio);
-    if (engine_task_roster == NULL) {
-        engine_task_roster = (TaskRec *)t;
+    if (F5_PTR_GET(engine_task_roster, TaskRec) == NULL) {
+        F5_PTR_SET(engine_task_roster, TaskRec, (TaskRec *)t);
     } else {
-        EngineTaskRec *cur = (EngineTaskRec *)engine_task_roster;
+        EngineTaskRec *cur = (EngineTaskRec *)F5_PTR_GET(engine_task_roster, TaskRec);
         while (cur->next != NULL) {
             cur = cur->next;
         }
@@ -111,7 +111,7 @@ s32 engine_task_alloc(u16 msg_count, u32 stack_sz, u8 prio, void *entry) {
 }
 
 s32 engine_task_start(s32 arg0) {
-    TaskRec *cur = engine_task_roster;
+    TaskRec *cur = F5_PTR_GET(engine_task_roster, TaskRec);
     while (cur != NULL && cur->id != arg0) {
         cur = cur->next;
     }
@@ -121,7 +121,7 @@ s32 engine_task_start(s32 arg0) {
 }
 
 s32 validate_task_sentinel_magic_pair(s32 arg0) {
-    TaskRec *cur = engine_task_roster;
+    TaskRec *cur = F5_PTR_GET(engine_task_roster, TaskRec);
     s32 *sent;
     s32 magic;
 
@@ -137,7 +137,7 @@ s32 validate_task_sentinel_magic_pair(s32 arg0) {
 }
 
 s32 engine_task_has_pending_msg(s32 arg0) {
-    TaskRec *p = engine_task_roster;
+    TaskRec *p = F5_PTR_GET(engine_task_roster, TaskRec);
     while (p != NULL && p->id != arg0) {
         p = p->next;
     }
@@ -149,7 +149,7 @@ s32 engine_task_has_pending_msg(s32 arg0) {
 }
 
 void *queue_sync_acquire_gate(s32 arg0) {
-    TaskRec *cur = engine_task_roster;
+    TaskRec *cur = F5_PTR_GET(engine_task_roster, TaskRec);
     while (cur != NULL && cur->id != arg0) {
         cur = cur->next;
     }
@@ -160,7 +160,7 @@ void *queue_sync_acquire_gate(s32 arg0) {
 }
 
 void *drive_sync_wait_result(s32 arg0) {
-    TaskRec *cur = engine_task_roster;
+    TaskRec *cur = F5_PTR_GET(engine_task_roster, TaskRec);
     while (cur != NULL && cur->id != arg0) {
         cur = cur->next;
     }
@@ -172,11 +172,11 @@ s32 drive_completion_release(s32 arg0, s32 arg1, MsgHdr *arg2, s32 arg3) {
     TaskRec *dst;
     TaskRec *src;
 
-    dst = engine_task_roster;
+    dst = F5_PTR_GET(engine_task_roster, TaskRec);
     while (dst != NULL && dst->id != arg1) {
         dst = dst->next;
     }
-    src = engine_task_roster;
+    src = F5_PTR_GET(engine_task_roster, TaskRec);
     while (src != NULL && src->id != arg0) {
         src = src->next;
     }
@@ -198,7 +198,7 @@ s32 packet_flag40_mark_and_queue_send(void *arg0) {
 }
 
 s32 gsys_PutbackMsg(s32 arg0, void *arg1) {
-    TaskRec *cur = engine_task_roster;
+    TaskRec *cur = F5_PTR_GET(engine_task_roster, TaskRec);
     while (cur != NULL && cur->id != arg0) {
         cur = cur->next;
     }
@@ -207,7 +207,7 @@ s32 gsys_PutbackMsg(s32 arg0, void *arg1) {
 }
 
 s32 engine_task_destroy(s32 arg0) {
-    TaskRec *cur = engine_task_roster;
+    TaskRec *cur = F5_PTR_GET(engine_task_roster, TaskRec);
     TaskRec *prev = cur;
     while (cur != NULL && cur->id != arg0) {
         prev = cur;
@@ -215,8 +215,8 @@ s32 engine_task_destroy(s32 arg0) {
     }
     cur->state = 0;
     osDestroyThread(cur->thread);
-    if (cur == engine_task_roster) {
-        engine_task_roster = cur->next;
+    if (cur == F5_PTR_GET(engine_task_roster, TaskRec)) {
+        F5_PTR_SET(engine_task_roster, TaskRec, cur->next);
     } else {
         prev->next = cur->next;
     }
@@ -225,12 +225,12 @@ s32 engine_task_destroy(s32 arg0) {
 }
 
 s32 engine_task_send_sync_rpc(s32 arg0, s32 arg1, MsgHdr *arg2, s32 arg3) {
-    TaskRpcRec *dst = (TaskRpcRec *)engine_task_roster;
+    TaskRpcRec *dst = (TaskRpcRec *)F5_PTR_GET(engine_task_roster, TaskRec);
     TaskRpcRec *src;
     while (dst != NULL && dst->id != arg1) {
         dst = dst->next;
     }
-    src = (TaskRpcRec *)engine_task_roster;
+    src = (TaskRpcRec *)F5_PTR_GET(engine_task_roster, TaskRec);
     while (src != NULL && src->id != arg0) {
         src = src->next;
     }
@@ -253,7 +253,7 @@ retry:
 }
 
 s32 engine_task_set_priority(s32 arg0, u8 arg1) {
-    TaskRec *cur = engine_task_roster;
+    TaskRec *cur = F5_PTR_GET(engine_task_roster, TaskRec);
     while (cur != NULL && cur->id != arg0) {
         cur = cur->next;
     }
@@ -268,7 +268,7 @@ s32 engine_task_yield(s32 arg0) {
 }
 
 s32 engine_task_stop(s32 arg0) {
-    TaskRec *cur = engine_task_roster;
+    TaskRec *cur = F5_PTR_GET(engine_task_roster, TaskRec);
     while (cur != NULL && cur->id != arg0) {
         cur = cur->next;
     }
@@ -278,7 +278,7 @@ s32 engine_task_stop(s32 arg0) {
 }
 
 s32 engine_task_resume(s32 arg0) {
-    TaskRec *cur = engine_task_roster;
+    TaskRec *cur = F5_PTR_GET(engine_task_roster, TaskRec);
     while (cur != NULL && cur->id != arg0) {
         cur = cur->next;
     }

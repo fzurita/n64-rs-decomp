@@ -201,15 +201,15 @@ typedef struct {
 extern s32 g_HeightCache;
 extern s32 k_cluster_submissile_scale;
 extern u8 k_weapon_light_colors[];
-extern void *k_weapon_model_names[];
+extern F5_PTR_CELL(void) k_weapon_model_names[];
 extern s32 k_missile_lod_dists;
 extern u8 g_InFrontend;
 extern s32 g_MissionStats[];
-extern u8 *particle_colors;
+extern F5_PTR_CELL(u8) particle_colors;
 extern u16 g_ObjListShotsA;
 extern u16 g_ObjListShotsB;
 extern u16 g_ObjListSolid;
-extern void *g_weapon_lights_pal;
+extern F5_PTR_CELL(void) g_weapon_lights_pal;
 extern SndEmitter g_missile_snd_emitters[];
 extern u8 g_missile_snd_free_count;
 extern u8 g_missile_snd_free_slots[4];
@@ -511,7 +511,7 @@ s32 missile_actor_handler(GameObj *obj, u16 msg, void *data) {
         f32 ahead;
         u8 *colours;
 
-        v->inst = hob_inst_create(k_weapon_model_names[((ProjectileParams *)data)->type]);
+        v->inst = hob_inst_create(F5_PTR_GET(k_weapon_model_names[((ProjectileParams *)data)->type], void));
         v->inst->lodDist = &k_missile_lod_dists;
         obj->frame = &v->body.frame;
         obj->inst = v->inst;
@@ -563,7 +563,7 @@ s32 missile_actor_handler(GameObj *obj, u16 msg, void *data) {
         lp.pos.y = v->body.frame.pos.y;
         lp.pos.z = v->body.frame.pos.z;
         lp.radius = 1.3f;
-        lp.palette = g_weapon_lights_pal;
+        lp.palette = F5_PTR_GET(g_weapon_lights_pal, void);
         lp.colour = k_weapon_light_colors[v->type];
         lp.colour2 = k_weapon_light_colors[v->type] + 0x10;
         lp.rate = 60.0f;
@@ -572,26 +572,26 @@ s32 missile_actor_handler(GameObj *obj, u16 msg, void *data) {
         switch (v->type) {
         case SHOT_MISSILE:
         case SHOT_CLUSTER:
-            colours = particle_colors + 0x140;
+            colours = F5_PTR_GET(particle_colors, u8) + 0x140;
             actor_list_add(g_ObjListShotsA, obj);
             break;
         case SHOT_TORPEDO:
-            colours = particle_colors + 0x180;
+            colours = F5_PTR_GET(particle_colors, u8) + 0x180;
             actor_list_add(g_ObjListShotsA, obj);
             if (((ProjectileParams *)data)->ownerId == Player_GetObjId(0) && Player_GetCraftType(0) == 8) {
-                colours = particle_colors + 0x1A0;
+                colours = F5_PTR_GET(particle_colors, u8) + 0x1A0;
                 if (v->lightId != 0xFFFF) {
                     lp.colour = 0x30;
                     lp.colour2 = 0x40;
                     lp.rate = 60.0f;
                     lp.flags = 0x102;
-                    lp.palette = g_weapon_lights_pal;
+                    lp.palette = F5_PTR_GET(g_weapon_lights_pal, void);
                     actor_send_msg(v->lightId, 0x1000, &lp);
                 }
             }
             break;
         default:
-            colours = particle_colors + 0x160;
+            colours = F5_PTR_GET(particle_colors, u8) + 0x160;
             actor_list_add(g_ObjListShotsB, obj);
             break;
         }
@@ -731,7 +731,7 @@ explode:
     }
     case MSG_DRAW:
         pose_to_mtx34_vec_scale(v->inst->mtx, &v->body.frame, &v->scale);
-        Model_Draw(*(void **)data, v->inst, &v->body.frame, 1.0f);
+        Model_Draw(F5_PTR_LOAD(data, void), v->inst, &v->body.frame, 1.0f);
         if (v->soundOn != 0) {
             sndUpdateEmitter(&v->emitter, &v->body.frame.pos, &v->body.vel, 0x28);
         }

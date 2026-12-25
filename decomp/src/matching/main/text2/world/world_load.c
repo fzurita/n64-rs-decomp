@@ -302,16 +302,16 @@ extern f32 g_WorldDistNear;
 extern f32 g_WorldViewDist;
 extern Vec3f g_ViewPyramid[5];
 extern f32 g_ViewScale;
-extern void *g_DynColorBuf;
+extern F5_PTR_CELL(void) g_DynColorBuf;
 extern s32 g_DynColorMax;
-extern void *tile_dcol_bufs[2];
+extern F5_PTR_CELL(void) tile_dcol_bufs[2];
 extern s32 g_DynColorFree;
 extern s32 g_RenderFrameCount;
 extern HalLight g_WorldLights[];
 extern Vec3f g_WorldLightObj;
 extern s32 g_data_drive;
 extern s32 g_GameThreadId;
-extern HalLight *g_Viewport0Lights;
+extern F5_PTR_CELL(HalLight) g_Viewport0Lights;
 extern u32 g_LoopFlags;
 extern u8 g_InFrontend;
 extern u32 g_GameInfoFlags;
@@ -326,15 +326,15 @@ extern f32 g_WorldLodHighY;
 extern f32 g_WorldLodLowY;
 extern char g_WorldName[];
 extern f32 g_WorldFogScale;
-extern NodeC *map_nodes_pool;
+extern F5_PTR_CELL(NodeC) map_nodes_pool;
 extern s8 g_GridTop[64][64];
 extern s8 g_GridBottom[64][64];
 extern void *g_GridTiles[64][64];
 extern WorldMap world_hmap;
-extern TileNode *sorted_pool;
+extern F5_PTR_CELL(TileNode) sorted_pool;
 extern GlobalState g_GameInfo;
-extern ViewCam *g_ViewCamera;
-extern HmpHeader *world_map;
+extern F5_PTR_CELL(ViewCam) g_ViewCamera;
+extern F5_PTR_CELL(HmpHeader) world_map;
 extern u32 g_HalRenderEnableMask;
 extern u32 g_HalRenderDisableMask;
 
@@ -391,17 +391,17 @@ void World_InitMapNodes(s32 arg0) {
     s32 i;
     u16 inv;
 
-    map_nodes_pool = heap_alloc(arg0 * 0xC, 0);
+    F5_PTR_SET(map_nodes_pool, NodeC, heap_alloc(arg0 * 0xC, 0));
     for (i = 0; i < arg0; i++) {
-        map_nodes_pool[i].prev = i - 1;
-        map_nodes_pool[i].next = i + 1;
-        map_nodes_pool[i].data = 0;
+        F5_PTR_GET(map_nodes_pool, NodeC)[i].prev = i - 1;
+        F5_PTR_GET(map_nodes_pool, NodeC)[i].next = i + 1;
+        F5_PTR_GET(map_nodes_pool, NodeC)[i].data = 0;
     }
     inv = 0xFFFF;
     g_MapNodeUsed = inv;
     g_MapNodeFree = 0;
-    map_nodes_pool[arg0 - 1].next = inv;
-    map_nodes_pool[0].prev = inv;
+    F5_PTR_GET(map_nodes_pool, NodeC)[arg0 - 1].next = inv;
+    F5_PTR_GET(map_nodes_pool, NodeC)[0].prev = inv;
 }
 
 s32 World_ScanLeftEdge(Vec3f *arg0, Vec3f *arg1, s32 arg2) {
@@ -656,7 +656,7 @@ TileNode *World_CollectTiles(Vec3f *arg0, Vec3f *arg1) {
                     g_GridTop[0][idx] = 0x7F;
                     g_GridTiles[z][x] = NULL;
                 } else {
-                    TileNode *node = &sorted_pool[count];
+                    TileNode *node = &F5_PTR_GET(sorted_pool, TileNode)[count];
                     count++;
                     if (count >= (s32)g_WorldMaxTiles) {
                         break;
@@ -941,14 +941,14 @@ s32 World_LinkPatches(SortNode *arg0, DrawPatch **arg1) {
 void *World_Draw(Vec3f *centre, void **nearList, f32 fovDeg) {
     Matrix m;
     Vec3f v;
-    Matrix *cam = &g_ViewCamera->view;
+    Matrix *cam = &F5_PTR_GET(g_ViewCamera, ViewCam)->view;
     f32 halfFov;
     f32 rad;
     VisibleTile *list;
 
     TileCache_Age();
     g_DynColorFree = g_DynColorMax;
-    g_DynColorBuf = tile_dcol_bufs[g_RenderFrameCount & 1];
+    F5_PTR_SET(g_DynColorBuf, void, F5_PTR_GET(tile_dcol_bufs[g_RenderFrameCount & 1], void));
 
     g_ViewPyramid[0].x = (cam->t.x - world_hmap.origin.x) * 0.5f;
     g_ViewPyramid[0].y = (cam->t.y - world_hmap.origin.y) * 0.5f;
@@ -1066,17 +1066,17 @@ s32 World_Load(const s32 arg0, char *arg1, char *arg2) {
 
     sprintf(path, "%s/hmp", arg1);
     sz = drive_entry_stored_size(g_data_drive, path);
-    world_map = gsys_malloc(sz, 0);
+    F5_PTR_SET(world_map, HmpHeader, gsys_malloc(sz, 0));
     fd = drive_ring_post_open(g_GameThreadId, 0, g_data_drive, path, 0);
-    drive_ring_post_read(g_GameThreadId, 0, fd, 0, sz, world_map);
+    drive_ring_post_read(g_GameThreadId, 0, fd, 0, sz, F5_PTR_GET(world_map, HmpHeader));
     gsys_UnloadResource(g_GameThreadId, fd);
 
-    world_map->tiles = (HmpTileInfo *)((u8 *)world_map->tiles + (u32)world_map);
-    world_map->lightTable = (WorldLightTable *)((u8 *)world_map->lightTable + (u32)world_map);
-    world_hmap.tileGrid = world_map->tileGrid;
-    world_hmap.tiles = world_map->tiles;
+    F5_PTR_GET(world_map, HmpHeader)->tiles = (HmpTileInfo *)((u8 *)F5_PTR_GET(world_map, HmpHeader)->tiles + (u32)F5_PTR_GET(world_map, HmpHeader));
+    F5_PTR_GET(world_map, HmpHeader)->lightTable = (WorldLightTable *)((u8 *)F5_PTR_GET(world_map, HmpHeader)->lightTable + (u32)F5_PTR_GET(world_map, HmpHeader));
+    world_hmap.tileGrid = F5_PTR_GET(world_map, HmpHeader)->tileGrid;
+    world_hmap.tiles = F5_PTR_GET(world_map, HmpHeader)->tiles;
 
-    numTiles = world_map->numTiles;
+    numTiles = F5_PTR_GET(world_map, HmpHeader)->numTiles;
     for (i = 0; i < numTiles; i++) {
         sz = 0;
         for (numDir = 1; numDir < 4; numDir++) {
@@ -1093,19 +1093,19 @@ s32 World_Load(const s32 arg0, char *arg1, char *arg2) {
         }
     }
 
-    ox = world_map->origin.x;
+    ox = F5_PTR_GET(world_map, HmpHeader)->origin.x;
     world_hmap.minX = ox;
-    world_hmap.maxX = ox + 2.0f * (f32)world_map->width;
-    oz = world_map->origin.z;
+    world_hmap.maxX = ox + 2.0f * (f32)F5_PTR_GET(world_map, HmpHeader)->width;
+    oz = F5_PTR_GET(world_map, HmpHeader)->origin.z;
     world_hmap.minZ = oz;
-    world_hmap.maxZ = oz + 2.0f * (f32)world_map->height;
-    world_hmap.sizeX = 2.0f * (f32)world_map->width;
-    world_hmap.sizeZ = 2.0f * (f32)world_map->height;
-    world_hmap.width = world_map->width;
-    world_hmap.height = world_map->height;
-    world_hmap.heightScale = world_map->heightScale * 256.0f;
+    world_hmap.maxZ = oz + 2.0f * (f32)F5_PTR_GET(world_map, HmpHeader)->height;
+    world_hmap.sizeX = 2.0f * (f32)F5_PTR_GET(world_map, HmpHeader)->width;
+    world_hmap.sizeZ = 2.0f * (f32)F5_PTR_GET(world_map, HmpHeader)->height;
+    world_hmap.width = F5_PTR_GET(world_map, HmpHeader)->width;
+    world_hmap.height = F5_PTR_GET(world_map, HmpHeader)->height;
+    world_hmap.heightScale = F5_PTR_GET(world_map, HmpHeader)->heightScale * 256.0f;
     world_hmap.origin.x = ox;
-    world_hmap.origin.y = world_map->origin.y;
+    world_hmap.origin.y = F5_PTR_GET(world_map, HmpHeader)->origin.y;
     world_hmap.origin.z = oz;
 
     world_hmap.cellHeads = gsys_malloc(world_hmap.width * world_hmap.height * 2, 0);
@@ -1125,24 +1125,24 @@ s32 World_Load(const s32 arg0, char *arg1, char *arg2) {
     drive_ring_post_read(g_GameThreadId, 0, fd, 0, sz, world_hmap.texTable);
     gsys_UnloadResource(g_GameThreadId, fd);
 
-    for (i = 0; i < world_map->numTex; i++) {
+    for (i = 0; i < F5_PTR_GET(world_map, HmpHeader)->numTex; i++) {
         world_hmap.texTable[(i << 1) | 1] = 0xFFFF;
     }
 
     pass = 0;
     numDir = 0;
     numNodes = 0;
-    World_InitTexAnims(world_map->numTex);
+    World_InitTexAnims(F5_PTR_GET(world_map, HmpHeader)->numTex);
 
     for (; pass < 2; pass++) {
-        for (i = 0; i < world_map->lightTable->count; i++) {
-            if (world_map->lightTable->lights[i].type == 0) {
-                if ((world_map->lightTable->lights[i].flag1B == 0 || g_GameInfo.flag23 != 0) && numDir <= 0 && pass == 0) {
-                    hal_VecNormalize(&world_map->lightTable->lights[i].dir);
-                    if (world_map->lightTable->lights[i].neg != 0) {
-                        world_map->lightTable->lights[i].color.x = -world_map->lightTable->lights[i].color.x;
-                        world_map->lightTable->lights[i].color.y = -world_map->lightTable->lights[i].color.y;
-                        world_map->lightTable->lights[i].color.z = -world_map->lightTable->lights[i].color.z;
+        for (i = 0; i < F5_PTR_GET(world_map, HmpHeader)->lightTable->count; i++) {
+            if (F5_PTR_GET(world_map, HmpHeader)->lightTable->lights[i].type == 0) {
+                if ((F5_PTR_GET(world_map, HmpHeader)->lightTable->lights[i].flag1B == 0 || g_GameInfo.flag23 != 0) && numDir <= 0 && pass == 0) {
+                    hal_VecNormalize(&F5_PTR_GET(world_map, HmpHeader)->lightTable->lights[i].dir);
+                    if (F5_PTR_GET(world_map, HmpHeader)->lightTable->lights[i].neg != 0) {
+                        F5_PTR_GET(world_map, HmpHeader)->lightTable->lights[i].color.x = -F5_PTR_GET(world_map, HmpHeader)->lightTable->lights[i].color.x;
+                        F5_PTR_GET(world_map, HmpHeader)->lightTable->lights[i].color.y = -F5_PTR_GET(world_map, HmpHeader)->lightTable->lights[i].color.y;
+                        F5_PTR_GET(world_map, HmpHeader)->lightTable->lights[i].color.z = -F5_PTR_GET(world_map, HmpHeader)->lightTable->lights[i].color.z;
                     }
                     if (arg0 == 0) {
                         g_WorldLights[numDir].next = NULL;
@@ -1153,30 +1153,30 @@ s32 World_Load(const s32 arg0, char *arg1, char *arg2) {
                             g_WorldLights[numDir - 1].next = &g_WorldLights[numDir];
                         }
                         g_WorldLights[numDir].type = 1;
-                        g_WorldLights[numDir].dir.x = world_map->lightTable->lights[i].dir.x;
-                        g_WorldLights[numDir].dir.y = world_map->lightTable->lights[i].dir.y;
-                        g_WorldLights[numDir].dir.z = world_map->lightTable->lights[i].dir.z;
-                        normCol.x = world_map->lightTable->lights[i].color.x / 255.0f;
-                        normCol.y = world_map->lightTable->lights[i].color.y / 255.0f;
-                        normCol.z = world_map->lightTable->lights[i].color.z / 255.0f;
+                        g_WorldLights[numDir].dir.x = F5_PTR_GET(world_map, HmpHeader)->lightTable->lights[i].dir.x;
+                        g_WorldLights[numDir].dir.y = F5_PTR_GET(world_map, HmpHeader)->lightTable->lights[i].dir.y;
+                        g_WorldLights[numDir].dir.z = F5_PTR_GET(world_map, HmpHeader)->lightTable->lights[i].dir.z;
+                        normCol.x = F5_PTR_GET(world_map, HmpHeader)->lightTable->lights[i].color.x / 255.0f;
+                        normCol.y = F5_PTR_GET(world_map, HmpHeader)->lightTable->lights[i].color.y / 255.0f;
+                        normCol.z = F5_PTR_GET(world_map, HmpHeader)->lightTable->lights[i].color.z / 255.0f;
                         hal_VecNormalize(&normCol);
                         g_WorldLights[numDir].color.x = normCol.x;
                         g_WorldLights[numDir].color.y = normCol.y;
                         g_WorldLights[numDir].color.z = normCol.z;
                     }
-                    world_hmap.dirLights[numDir] = &world_map->lightTable->lights[i];
+                    world_hmap.dirLights[numDir] = &F5_PTR_GET(world_map, HmpHeader)->lightTable->lights[i];
                     numDir++;
                 }
-            } else if (world_map->lightTable->lights[i].type == 1) {
-                if (world_map->lightTable->lights[i].neg != 0 && pass == 1) {
-                    world_map->lightTable->lights[i].color.x = -world_map->lightTable->lights[i].color.x;
-                    world_map->lightTable->lights[i].color.y = -world_map->lightTable->lights[i].color.y;
-                    world_map->lightTable->lights[i].color.z = -world_map->lightTable->lights[i].color.z;
+            } else if (F5_PTR_GET(world_map, HmpHeader)->lightTable->lights[i].type == 1) {
+                if (F5_PTR_GET(world_map, HmpHeader)->lightTable->lights[i].neg != 0 && pass == 1) {
+                    F5_PTR_GET(world_map, HmpHeader)->lightTable->lights[i].color.x = -F5_PTR_GET(world_map, HmpHeader)->lightTable->lights[i].color.x;
+                    F5_PTR_GET(world_map, HmpHeader)->lightTable->lights[i].color.y = -F5_PTR_GET(world_map, HmpHeader)->lightTable->lights[i].color.y;
+                    F5_PTR_GET(world_map, HmpHeader)->lightTable->lights[i].color.z = -F5_PTR_GET(world_map, HmpHeader)->lightTable->lights[i].color.z;
                 }
                 if (pass == 0) {
-                    numNodes += TileLight_AddToMap(&world_map->lightTable->lights[i], 0);
+                    numNodes += TileLight_AddToMap(&F5_PTR_GET(world_map, HmpHeader)->lightTable->lights[i], 0);
                 } else {
-                    TileLight_AddToMap(&world_map->lightTable->lights[i], 1);
+                    TileLight_AddToMap(&F5_PTR_GET(world_map, HmpHeader)->lightTable->lights[i], 1);
                 }
             }
         }
@@ -1191,12 +1191,12 @@ s32 World_Load(const s32 arg0, char *arg1, char *arg2) {
     if (numDir < 4) {
         world_hmap.dirLights[numDir] = NULL;
     }
-    world_hmap.ambColor.x = (f32)world_map->lightTable->amb[0];
-    world_hmap.ambColor.y = (f32)world_map->lightTable->amb[1];
-    world_hmap.ambColor.z = (f32)world_map->lightTable->amb[2];
-    g_WorldLightObj.x = (f32)world_map->lightTable->fog[0] / 255.0f;
-    g_WorldLightObj.y = (f32)world_map->lightTable->fog[1] / 255.0f;
-    g_WorldLightObj.z = (f32)world_map->lightTable->fog[2] / 255.0f;
+    world_hmap.ambColor.x = (f32)F5_PTR_GET(world_map, HmpHeader)->lightTable->amb[0];
+    world_hmap.ambColor.y = (f32)F5_PTR_GET(world_map, HmpHeader)->lightTable->amb[1];
+    world_hmap.ambColor.z = (f32)F5_PTR_GET(world_map, HmpHeader)->lightTable->amb[2];
+    g_WorldLightObj.x = (f32)F5_PTR_GET(world_map, HmpHeader)->lightTable->fog[0] / 255.0f;
+    g_WorldLightObj.y = (f32)F5_PTR_GET(world_map, HmpHeader)->lightTable->fog[1] / 255.0f;
+    g_WorldLightObj.z = (f32)F5_PTR_GET(world_map, HmpHeader)->lightTable->fog[2] / 255.0f;
 
     if (arg0 == 0) {
         if (numDir < 4) {
@@ -1214,7 +1214,7 @@ s32 World_Load(const s32 arg0, char *arg1, char *arg2) {
             numDir++;
         }
         if (numDir > 0) {
-            g_Viewport0Lights = g_WorldLights;
+            F5_PTR_SET(g_Viewport0Lights, HalLight, g_WorldLights);
         }
     }
     return 1;
@@ -1350,8 +1350,8 @@ void World_FlattenTiles(s32 arg0) {
     s32 i;
     FlatTileInfo *tile;
 
-    mask = heap_alloc(world_map->numTiles, 0);
-    mem_fill_byte_fast(mask, 0xFF, world_map->numTiles);
+    mask = heap_alloc(F5_PTR_GET(world_map, HmpHeader)->numTiles, 0);
+    mem_fill_byte_fast(mask, 0xFF, F5_PTR_GET(world_map, HmpHeader)->numTiles);
 
     gridPtr = world_hmap.tileGrid;
     for (z = 0; z < world_hmap.height; z++) {
@@ -1398,7 +1398,7 @@ void World_FlattenTiles(s32 arg0) {
     }
 
     tile = (FlatTileInfo *)world_hmap.tiles;
-    for (i = 0; i < world_map->numTiles; i++, tile++) {
+    for (i = 0; i < F5_PTR_GET(world_map, HmpHeader)->numTiles; i++, tile++) {
         u8 flags = tile->flags;
         m = mask[i];
         if (!(flags & 0x18)) {
@@ -1488,16 +1488,16 @@ void World_Init(s32 arg0) {
     char buf[40];
     g_WorldMaxTiles = arg0;
     sprintf(g_WorldName, "level/lv_%c", g_CurrentLevelId < 10 ? g_CurrentLevelId + '0' : g_CurrentLevelId + 'W');
-    world_map = NULL;
+    F5_PTR_SET(world_map, HmpHeader, NULL);
     if (g_CurrentLevelId != 10) {
         TileCache_Init(arg0);
-        sorted_pool = heap_alloc(arg0 * 0x18, 0);
+        F5_PTR_SET(sorted_pool, TileNode, heap_alloc(arg0 * 0x18, 0));
     }
     World_Load(0, g_WorldName, g_WorldName);
     level_objects_load(g_WorldName);
     sprintf(buf, "%s/ref_TM", g_WorldName);
     Glow_LoadTexture(buf);
-    Water_Init(&world_hmap, world_map->numTiles);
+    Water_Init(&world_hmap, F5_PTR_GET(world_map, HmpHeader)->numTiles);
     g_WorldFogBase = 0.9f;
     if (g_CurrentLevelId == 2) {
         g_WorldFogBase = 0.3f;
@@ -1520,7 +1520,7 @@ void World_Init(s32 arg0) {
 }
 
 void World_UpdateLod(FogOut *arg0) {
-    f32 y = g_ViewCamera->view.t.y;
+    f32 y = F5_PTR_GET(g_ViewCamera, ViewCam)->view.t.y;
     f32 f;
 
     if (y > g_WorldLodHighY || g_WorldLodHighY <= g_WorldLodLowY) {
@@ -1545,17 +1545,17 @@ void World_UpdateLod(FogOut *arg0) {
 }
 
 void World_Shutdown(void) {
-    if (world_map != NULL) {
+    if (F5_PTR_GET(world_map, HmpHeader) != NULL) {
         heap_free(world_hmap.cellHeads);
         heap_free(world_hmap.texTable);
-        heap_free(world_map);
-        world_map = NULL;
+        heap_free(F5_PTR_GET(world_map, HmpHeader));
+        F5_PTR_SET(world_map, HmpHeader, NULL);
     }
     if (g_CurrentLevelId != 0xA) {
         TileTexCache_Free();
         TileCache_Free();
-        heap_free(map_nodes_pool);
-        heap_free(sorted_pool);
+        heap_free(F5_PTR_GET(map_nodes_pool, NodeC));
+        heap_free(F5_PTR_GET(sorted_pool, TileNode));
     }
 }
 

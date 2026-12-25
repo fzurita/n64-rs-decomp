@@ -274,12 +274,12 @@ typedef struct {
 extern s32 g_CurrentLevelId;
 extern u32 g_RenderFrameCount;
 extern u16 g_ObjListShotsA;
-extern ModelDef *g_weapon_models[];
+extern F5_PTR_CELL(ModelDef) g_weapon_models[];
 extern SndEmitter g_LaserEmitters[];
 extern u8 g_laser_snd_free_count;
 extern u8 g_laser_snd_free_slots[];
 extern u8 g_weapon_phase_idx;
-extern void *g_weapon_lights_pal;
+extern F5_PTR_CELL(void) g_weapon_lights_pal;
 extern Vec3 g_listener_pos;
 extern u8 k_weapon_light_colors[];
 extern f32 k_bomb_small_lod_dists[];
@@ -455,7 +455,7 @@ s32 Laser_Create(GameObj *obj, u16 msg, void *data) {
             break;
         }
 
-        hob_inst_create_simple(g_weapon_models[p->type], &v->inst);
+        hob_inst_create_simple(F5_PTR_GET(g_weapon_models[p->type], ModelDef), &v->inst);
         if (p->ownerId == player) {
             v->inst.lodDist = k_bomb_large_lod_dists;
         } else {
@@ -521,7 +521,7 @@ s32 Laser_Create(GameObj *obj, u16 msg, void *data) {
                 lp.pos.y = v->body.frame.pos.y;
                 lp.pos.z = v->body.frame.pos.z;
                 lp.radius = 1.3f;
-                lp.palette = g_weapon_lights_pal;
+                lp.palette = F5_PTR_GET(g_weapon_lights_pal, void);
                 lp.colour = k_weapon_light_colors[v->type];
                 lp.colour2 = (u8)(k_weapon_light_colors[v->type] + 0x10);
                 lp.rate = 60.0f;
@@ -712,7 +712,7 @@ s32 Laser_Create(GameObj *obj, u16 msg, void *data) {
 
     case MSG_DRAW:
         pose_to_mtx34_vec_scale(v->inst.mat, &v->body.frame, &v->size);
-        Model_Draw(*(void **)data, &v->inst, &v->body.frame, 1.0f);
+        Model_Draw(F5_PTR_LOAD(data, void), &v->inst, &v->body.frame, 1.0f);
         break;
 
     case MSG_MODIFY_SHOT: {

@@ -74,10 +74,10 @@ typedef struct {
 extern u8 g_InFrontend;
 extern PlayerStats g_MissionStats;
 extern s32 g_Difficulty;
-extern void *k_weapon_model_names[15];
+extern F5_PTR_CELL(void) k_weapon_model_names[15];
 extern s32 g_data_drive;
 extern s32 g_GameThreadId;
-extern WeaponModelDef *g_weapon_models[15];
+extern F5_PTR_CELL(WeaponModelDef) g_weapon_models[15];
 extern u8 g_laser_snd_free_count;
 extern s8 g_laser_snd_free_slots[4];
 extern u16 g_weapon_bomb_texmat;
@@ -85,8 +85,8 @@ extern u8 g_weapon_phase_idx;
 extern f32 g_ScriptValue;
 extern Vec3f g_MissileRayDelta;
 extern WorldHit g_MissileRayHit;
-extern u16 *g_weapon_info_table;
-extern void *g_weapon_lights_pal;
+extern F5_PTR_CELL(u16) g_weapon_info_table;
+extern F5_PTR_CELL(void) g_weapon_lights_pal;
 
 extern s32 Laser_Create(void *, u32, void *);
 extern s32 bomb_actor_handler(void *, u32, void *);
@@ -131,7 +131,7 @@ u16 weapon_fire_projectile(s32 arg0, u16 arg1, void *arg2, Vec3f *arg3, s32 arg4
                 Speech_Stub(0xFA);
             }
         case SHOT_BOMB: {
-            u16 dmg = g_weapon_info_table[g_Difficulty + 8];
+            u16 dmg = F5_PTR_GET(g_weapon_info_table, u16)[g_Difficulty + 8];
             p.scale.z = 0.1f;
             p.scale.y = 0.1f;
             p.scale.x = 0.1f;
@@ -146,7 +146,7 @@ u16 weapon_fire_projectile(s32 arg0, u16 arg1, void *arg2, Vec3f *arg3, s32 arg4
             p.scale.x = arg3->x * 0.25f;
             p.scale.y = arg3->y * 0.25f;
             p.scale.z = arg3->z * 0.25f;
-            p.damage = g_weapon_info_table[g_Difficulty + 4];
+            p.damage = F5_PTR_GET(g_weapon_info_table, u16)[g_Difficulty + 4];
             break;
 
         case SHOT_AI_MISSILE:
@@ -154,7 +154,7 @@ u16 weapon_fire_projectile(s32 arg0, u16 arg1, void *arg2, Vec3f *arg3, s32 arg4
                 Speech_Stub(0xFA);
             }
         case SHOT_MISSILE: {
-            u16 dmg = g_weapon_info_table[g_Difficulty + 12];
+            u16 dmg = F5_PTR_GET(g_weapon_info_table, u16)[g_Difficulty + 12];
             p.scale.z = 0.25f;
             p.scale.y = 0.25f;
             p.scale.x = 0.25f;
@@ -163,14 +163,14 @@ u16 weapon_fire_projectile(s32 arg0, u16 arg1, void *arg2, Vec3f *arg3, s32 arg4
         }
 
         case SHOT_CLUSTER:
-            p.damage = g_weapon_info_table[g_Difficulty + 12];
+            p.damage = F5_PTR_GET(g_weapon_info_table, u16)[g_Difficulty + 12];
             p.scale.x = arg3->x * 0.25f;
             p.scale.y = arg3->y * 0.25f;
             p.scale.z = arg3->z * 0.25f;
             break;
 
         case SHOT_TORPEDO: {
-            u16 dmg = g_weapon_info_table[g_Difficulty + 20];
+            u16 dmg = F5_PTR_GET(g_weapon_info_table, u16)[g_Difficulty + 20];
             p.scale.z = 0.25f;
             p.scale.y = 0.25f;
             p.scale.x = 0.25f;
@@ -179,7 +179,7 @@ u16 weapon_fire_projectile(s32 arg0, u16 arg1, void *arg2, Vec3f *arg3, s32 arg4
         }
 
         case SHOT_ION:
-            p.damage = g_weapon_info_table[g_Difficulty + 16];
+            p.damage = F5_PTR_GET(g_weapon_info_table, u16)[g_Difficulty + 16];
             goto scale_vec;
 
         case SHOT_LASER_GREEN:
@@ -191,9 +191,9 @@ u16 weapon_fire_projectile(s32 arg0, u16 arg1, void *arg2, Vec3f *arg3, s32 arg4
             }
         default:
             if (arg1 == Player_GetObjId(0)) {
-                p.damage = g_weapon_info_table[g_Difficulty + 28];
+                p.damage = F5_PTR_GET(g_weapon_info_table, u16)[g_Difficulty + 28];
             } else {
-                p.damage = g_weapon_info_table[g_Difficulty];
+                p.damage = F5_PTR_GET(g_weapon_info_table, u16)[g_Difficulty];
             }
         scale_vec:
             if (arg3 != NULL) {
@@ -250,18 +250,18 @@ void weapons_init(void) {
     s8 *p;
     hob_model_load("weapons", 0, 0, 0);
     for (i = 0; i < 15; i++) {
-        if (k_weapon_model_names[i] != NULL) {
-            g_weapon_models[i] = hob_model_find_simple(k_weapon_model_names[i]);
-            g_weapon_models[i]->root->obj->flags |= 0x10000;
+        if (F5_PTR_GET(k_weapon_model_names[i], void) != NULL) {
+            F5_PTR_SET(g_weapon_models[i], WeaponModelDef, hob_model_find_simple(F5_PTR_GET(k_weapon_model_names[i], void)));
+            F5_PTR_GET(g_weapon_models[i], WeaponModelDef)->root->obj->flags |= 0x10000;
         } else {
-            g_weapon_models[i] = NULL;
+            F5_PTR_SET(g_weapon_models[i], WeaponModelDef, NULL);
         }
     }
     g_weapon_bomb_texmat = tex_load_single(sTieBomb, 0, 0);
     explosions_init();
-    g_weapon_lights_pal = heap_alloc(0x400, 0);
+    F5_PTR_SET(g_weapon_lights_pal, void, heap_alloc(0x400, 0));
     slot = drive_ring_post_open(g_GameThreadId, 0, g_data_drive, "lights_PAL", 1);
-    drive_ring_post_read(g_GameThreadId, 0, slot, 0, 0x400, g_weapon_lights_pal);
+    drive_ring_post_read(g_GameThreadId, 0, slot, 0, 0x400, F5_PTR_GET(g_weapon_lights_pal, void));
     gsys_UnloadResource(g_GameThreadId, slot);
     i = 3;
     p = g_laser_snd_free_slots + i;
@@ -273,7 +273,7 @@ void weapons_init(void) {
     i = 4;
     g_laser_snd_free_count = i;
     missile_sound_pool_init();
-    g_weapon_info_table = asset_load_file("weapon_info");
+    F5_PTR_SET(g_weapon_info_table, u16, asset_load_file("weapon_info"));
     g_weapon_phase_idx = 0;
     g_ScriptValue = 0.5f;
 }
@@ -324,8 +324,8 @@ u16 Weapon_FindTargetNear(RaySrc *arg0, u16 arg1, f32 arg2, u16 arg3, u16 arg4, 
 }
 
 void weapons_shutdown(void) {
-    heap_free(g_weapon_info_table);
-    heap_free(g_weapon_lights_pal);
+    heap_free(F5_PTR_GET(g_weapon_info_table, u16));
+    heap_free(F5_PTR_GET(g_weapon_lights_pal, void));
 }
 
 void Shockwave_Spawn(Vec3f *arg0) {
@@ -333,7 +333,7 @@ void Shockwave_Spawn(Vec3f *arg0) {
     sp.x = arg0->x;
     sp.y = arg0->y - 1.0f;
     sp.z = arg0->z;
-    sp.palette = g_weapon_lights_pal;
+    sp.palette = F5_PTR_GET(g_weapon_lights_pal, void);
     sp.colour2 = 0x10;
     sp.radius = 6.0f;
     sp.colour = 0;
@@ -348,7 +348,7 @@ void Shockwave_SpawnType(Vec3f *arg0, s8 arg1) {
     sp.y = arg0->y - 1.0f;
     sp.z = arg0->z;
     sp.colour = arg1;
-    sp.palette = g_weapon_lights_pal;
+    sp.palette = F5_PTR_GET(g_weapon_lights_pal, void);
     sp.colour2 = arg1 + 0x10;
     sp.radius = 6.0f;
     sp.flags = 0x300;

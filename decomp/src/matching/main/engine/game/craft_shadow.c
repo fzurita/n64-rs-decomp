@@ -136,9 +136,9 @@ typedef struct {
 
 extern s32 g_HeightCache;
 extern u8 k_shadow_quad_template[];
-extern SunLight *g_WorldSun;
+extern F5_PTR_CELL(SunLight) g_WorldSun;
 extern s32 g_RenderFrameCount;
-extern CamView *g_ViewCamera;
+extern F5_PTR_CELL(CamView) g_ViewCamera;
 extern u16 g_shadow_raycast_frame_cnt;
 extern s32 g_shadow_raycast_last_frame;
 extern ObjListRef g_ObjListDrawOnly;
@@ -323,8 +323,8 @@ void shadow_mesh_submit(HalNode **renderList, void *view, ShadowFrame *frame, Sh
         pos.z = frame->pos.z + frame->fwd.z * sh->offsFwd + (frame->up.x * frame->fwd.y - frame->up.y * frame->fwd.x) * sh->offsSide;
         pos.y = World_GetHeight(pos.x, pos.z, &g_HeightCache, NULL);
         t = (pos.y - frame->pos.y) * sh->heightShift.f;
-        pos.x += g_WorldSun->x * t;
-        pos.z += g_WorldSun->z * t;
+        pos.x += F5_PTR_GET(g_WorldSun, SunLight)->x * t;
+        pos.z += F5_PTR_GET(g_WorldSun, SunLight)->z * t;
         pos.y = World_GetHeight(pos.x, pos.z, &g_HeightCache, NULL);
     } else {
         pos.x = sh->localT.x;
@@ -341,9 +341,9 @@ void shadow_mesh_submit(HalNode **renderList, void *view, ShadowFrame *frame, Sh
         }
         if (g_shadow_raycast_frame_cnt < 3U) {
             g_shadow_raycast_frame_cnt++;
-            delta.x = g_ViewCamera->pos.x - pos.x;
-            delta.y = g_ViewCamera->pos.y - pos.y;
-            delta.z = g_ViewCamera->pos.z - pos.z;
+            delta.x = F5_PTR_GET(g_ViewCamera, CamView)->pos.x - pos.x;
+            delta.y = F5_PTR_GET(g_ViewCamera, CamView)->pos.y - pos.y;
+            delta.z = F5_PTR_GET(g_ViewCamera, CamView)->pos.z - pos.z;
             if (World_LineOfSight(&pos, &delta, &g_HeightCache, NULL) != 0) {
                 s16 a = sh->alpha;
                 sh->alpha = -(a < 0 ? -a : a);

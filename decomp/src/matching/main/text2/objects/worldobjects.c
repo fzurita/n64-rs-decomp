@@ -92,7 +92,7 @@ typedef struct {
 extern s32 k_world_obj_level6_tint;
 extern GameInfo g_GameInfo;
 extern s32 g_CurrentLevelId;
-extern LevelActorTable *g_TrigGrid;
+extern F5_PTR_CELL(LevelActorTable) g_TrigGrid;
 extern u8 g_ActorModelLoaded[0x53];
 extern u16 g_TrooperAnimIds[8];
 extern u8 g_ScriptBytes[6];
@@ -150,8 +150,8 @@ s32 Actor_LoadModels(void) {
     mem_fill_byte_fast(g_ActorModelLoaded, 0, 0x53);
     mem_fill_byte_fast(g_TrooperAnimIds, 0xFF, 0x10);
 
-    for (n = 0; n < g_TrigGrid->numActors; n++) {
-        LevelActor *rec = g_TrigGrid->actors[n];
+    for (n = 0; n < F5_PTR_GET(g_TrigGrid, LevelActorTable)->numActors; n++) {
+        LevelActor *rec = F5_PTR_GET(g_TrigGrid, LevelActorTable)->actors[n];
         u8 whole;
         u32 type;
 
@@ -234,7 +234,7 @@ s32 Actor_LoadModels(void) {
             break;
         case ACTORTYPE_SHIELD:
             prefix = "gnrc_stuff/";
-            name = g_TrigGrid->actors[n]->modelH ? "shield_h" : "shield";
+            name = F5_PTR_GET(g_TrigGrid, LevelActorTable)->actors[n]->modelH ? "shield_h" : "shield";
             whole = 0;
             break;
         case ACTORTYPE_DEVASTATOR:
@@ -360,7 +360,7 @@ s32 Actor_LoadModels(void) {
         case ACTORTYPE_WINGMAN: {
             s32 craft;
             g_ActorModelLoaded[type] = 0;
-            switch (g_TrigGrid->actors[n]->wingmanKind) {
+            switch (F5_PTR_GET(g_TrigGrid, LevelActorTable)->actors[n]->wingmanKind) {
             case WINGMAN_X:
             default:
                 name = "wmxwng";
@@ -484,7 +484,7 @@ s32 Actor_LoadModels(void) {
             TexAnim_Play(g_TrooperAnimIds[6], 2.4f, 0);
         }
     }
-    { u32 da = (u32)name ^ (u32)g_CurrentLevelId; u32 db = da ^ (u32)g_TrigGrid; da ^= db; }
+    { u32 da = (u32)name ^ (u32)g_CurrentLevelId; u32 db = da ^ F5_PTR_ADDR(F5_PTR_GET(g_TrigGrid, LevelActorTable)); da ^= db; }
     return 1;
 }
 

@@ -7,9 +7,9 @@ typedef struct { u8 active; u8 pad[0x291]; s16 f292; s32 f294; u8 pad2[8]; } Pla
 typedef struct { u8 pad[0x18]; s32 f18; } S_121710;
 typedef struct { s32 w[4]; s8 b; } Str17;
 
-extern const char *g_CockpitModels[];
-extern const char *g_CraftNames[];
-extern void *g_CraftCreateFns[];
+extern F5_PTR_CELL(const char) g_CockpitModels[];
+extern F5_PTR_CELL(const char) g_CraftNames[];
+extern F5_PTR_CELL(void) g_CraftCreateFns[];
 extern S_121710 g_GameInfo;
 extern s32 g_CurrentLevelId;
 extern Bounds_7990 world_hmap;
@@ -78,7 +78,7 @@ void GameLoop_CreatePlayerCraft(s32 *arg0) {
         hob_model_load(buf, 0, 0, 0);
         id[0] = 0.0f;
         actor_create((void *)&PlayerAtst_Handler, id, 2, 0x64);
-        sprintf(buf, "pl_crafts/%s", g_CockpitModels[0]);
+        sprintf(buf, "pl_crafts/%s", F5_PTR_GET(g_CockpitModels[0], const char));
         hob_model_load(buf, 0, 0, 0);
         g_Players[0].f292 = actor_create((void *)&Cockpit_Handler, id, 4, 0x64);
         return;
@@ -87,17 +87,17 @@ void GameLoop_CreatePlayerCraft(s32 *arg0) {
         Player2A0 *p = &g_Players[i];
         if (p->active != 0) {
             p->f294 = arg0[i];
-            if (!Model_Exists(g_CraftNames[p->f294])) {
-                sprintf(buf, "%s/%s", (p->f294 != 6) ? "pl_crafts" : "imp_stuff", g_CraftNames[p->f294]);
+            if (!Model_Exists(F5_PTR_GET(g_CraftNames[p->f294], const char))) {
+                sprintf(buf, "%s/%s", (p->f294 != 6) ? "pl_crafts" : "imp_stuff", F5_PTR_GET(g_CraftNames[p->f294], const char));
                 if (p->f294 == 3 && (g_GameInfo.f18 & 2)) {
                     __builtin_memcpy(buf, "pl_crafts/rmobil", 17);
                 }
                 hob_model_load(buf, 0, 1, 0x10000);
             }
             id[0] = (f32)i;
-            actor_create(g_CraftCreateFns[p->f294], id, 4, 0x64);
-            if (!Model_Exists(g_CockpitModels[p->f294])) {
-                sprintf(buf, "pl_crafts/%s", g_CockpitModels[p->f294]);
+            actor_create(F5_PTR_GET(g_CraftCreateFns[p->f294], void), id, 4, 0x64);
+            if (!Model_Exists(F5_PTR_GET(g_CockpitModels[p->f294], const char))) {
+                sprintf(buf, "pl_crafts/%s", F5_PTR_GET(g_CockpitModels[p->f294], const char));
                 hob_model_load(buf, 0, 1, 0x10000);
             }
             p->f292 = actor_create((void *)&Cockpit_Handler, id, 4, 0x64);

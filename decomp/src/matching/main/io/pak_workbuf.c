@@ -72,9 +72,9 @@ typedef struct {
     u32 pat1;
 } EepromHdr;
 
-extern void *pak_resp_queue_h_w;
-extern u8 *g_pak_pad_bitmask_ptr;
-extern OSContStatus *g_pak_pad_status_ptr;
+extern F5_PTR_CELL(void) pak_resp_queue_h_w;
+extern F5_PTR_CELL(u8) g_pak_pad_bitmask_ptr;
+extern F5_PTR_CELL(OSContStatus) g_pak_pad_status_ptr;
 extern OSPfs pak_pfs_entries[];
 extern u8 g_pak_eeprom_present;
 extern u8 g_pak_eeprom_verify_pending;
@@ -87,7 +87,7 @@ extern u8 g_pad_connected_bitmask;
 extern OSContStatus pad_type_entries[];
 extern SaveCfg pak_eeprom_cfg_block;
 extern s32 (*engine_event_cb_pp)(s32);
-extern SaveBuf *g_pak_io_workbuf_ptr;
+extern F5_PTR_CELL(SaveBuf) g_pak_io_workbuf_ptr;
 
 extern s32 osContStartQuery(void *);
 extern void osContGetQuery(OSContStatus *);
@@ -115,14 +115,14 @@ s32 pak_mempak_probe_init(s32 chan) {
     s32 res;
 retry:
     err = 0;
-    if ((*g_pak_pad_bitmask_ptr >> chan) & 1) {
-        if ((g_pak_pad_status_ptr[chan].type & 5) == 5) {
-            switch (osPfsInitPak(pak_resp_queue_h_w, &pak_pfs_entries[chan], chan)) {
+    if ((*F5_PTR_GET(g_pak_pad_bitmask_ptr, u8) >> chan) & 1) {
+        if ((F5_PTR_GET(g_pak_pad_status_ptr, OSContStatus)[chan].type & 5) == 5) {
+            switch (osPfsInitPak(F5_PTR_GET(pak_resp_queue_h_w, void), &pak_pfs_entries[chan], chan)) {
                 case PAK_PFS_ERR_NOPACK:
-                    osContStartQuery(pak_resp_queue_h_w);
-                    osRecvMesg(pak_resp_queue_h_w, NULL, 1);
-                    osContGetQuery(g_pak_pad_status_ptr);
-                    if (g_pak_pad_status_ptr[chan].errno == 8) {
+                    osContStartQuery(F5_PTR_GET(pak_resp_queue_h_w, void));
+                    osRecvMesg(F5_PTR_GET(pak_resp_queue_h_w, void), NULL, 1);
+                    osContGetQuery(F5_PTR_GET(g_pak_pad_status_ptr, OSContStatus));
+                    if (F5_PTR_GET(g_pak_pad_status_ptr, OSContStatus)[chan].errno == 8) {
                         goto no_cont;
                     }
                     err = 1;
@@ -212,10 +212,10 @@ retry_alloc:
             err = 0;
             break;
         case PAK_PFS_ERR_NOPACK:
-            osContStartQuery(pak_resp_queue_h_w);
-            osRecvMesg(pak_resp_queue_h_w, NULL, 1);
-            osContGetQuery(g_pak_pad_status_ptr);
-            if (g_pak_pad_status_ptr[chan].errno == 8) {
+            osContStartQuery(F5_PTR_GET(pak_resp_queue_h_w, void));
+            osRecvMesg(F5_PTR_GET(pak_resp_queue_h_w, void), NULL, 1);
+            osContGetQuery(F5_PTR_GET(g_pak_pad_status_ptr, OSContStatus));
+            if (F5_PTR_GET(g_pak_pad_status_ptr, OSContStatus)[chan].errno == 8) {
                 if (engine_event_cb_pp != NULL) {
                     engine_event_cb_pp(11);
                 }
@@ -271,13 +271,13 @@ retry_alloc:
                 goto ret_err;
         }
     } else {
-        SaveBuf *buf = g_pak_io_workbuf_ptr;
+        SaveBuf *buf = F5_PTR_GET(g_pak_io_workbuf_ptr, SaveBuf);
         mem_fill_byte_fast(buf, 0, allocSize);
         memcpy(buf->data, data, size);
         memcpy(buf->hdr, hdr, 0x10);
         buf->hdrCrc = adler32(adler32(0, NULL, 0), buf->hdr, 0x10);
         buf->dataCrc = adler32(adler32(0, NULL, 0), buf->data, pak_eeprom_cfg_block.dataSize);
-        if (osPfsReadWriteFile(&pak_pfs_entries[chan], fileNo, 1, 0, allocSize, g_pak_io_workbuf_ptr) != 0) {
+        if (osPfsReadWriteFile(&pak_pfs_entries[chan], fileNo, 1, 0, allocSize, F5_PTR_GET(g_pak_io_workbuf_ptr, SaveBuf)) != 0) {
             err = 5;
             if (engine_event_cb_pp != NULL) {
                 res = engine_event_cb_pp(err);
@@ -323,10 +323,10 @@ retry:
             break;
         case PAK_PFS_ERR_NOPACK:
             findErr = 1;
-            osContStartQuery(pak_resp_queue_h_w);
-            osRecvMesg(pak_resp_queue_h_w, NULL, 1);
-            osContGetQuery(g_pak_pad_status_ptr);
-            if (g_pak_pad_status_ptr[chan].errno == 8) {
+            osContStartQuery(F5_PTR_GET(pak_resp_queue_h_w, void));
+            osRecvMesg(F5_PTR_GET(pak_resp_queue_h_w, void), NULL, 1);
+            osContGetQuery(F5_PTR_GET(g_pak_pad_status_ptr, OSContStatus));
+            if (F5_PTR_GET(g_pak_pad_status_ptr, OSContStatus)[chan].errno == 8) {
                 findErr = 11;
             }
             break;
@@ -344,7 +344,7 @@ retry:
     if (findErr != 0) {
         return findErr;
     }
-    if (osPfsReadWriteFile(&pak_pfs_entries[chan], fileNo, 0, 0, readSize, g_pak_io_workbuf_ptr) != 0) {
+    if (osPfsReadWriteFile(&pak_pfs_entries[chan], fileNo, 0, 0, readSize, F5_PTR_GET(g_pak_io_workbuf_ptr, SaveBuf)) != 0) {
         findErr = 4;
         if (engine_event_cb_pp != NULL) {
             res = engine_event_cb_pp(4);
@@ -357,7 +357,7 @@ retry:
         return findErr;
     }
     {
-        SaveBuf *buf = g_pak_io_workbuf_ptr;
+        SaveBuf *buf = F5_PTR_GET(g_pak_io_workbuf_ptr, SaveBuf);
         if (buf->hdrCrc == adler32(adler32(0, NULL, 0), buf->hdr, 0x10)) {
             if (buf->dataCrc == adler32(adler32(0, NULL, 0), buf->data, pak_eeprom_cfg_block.dataSize)) {
                 memcpy(dst, buf->data, size);
@@ -385,8 +385,8 @@ void pak_mempak_read_headers(s32 chan, u8 *dst) {
                 extName[0] = 0;
             }
             if (osPfsFindFile(&pak_pfs_entries[chan], pak_eeprom_cfg_block.companyCode, pak_eeprom_cfg_block.gameCode, pak_eeprom_cfg_block.gameName, extName, &fileNo) == 0 &&
-                osPfsReadWriteFile(&pak_pfs_entries[chan], fileNo, 0, 0, 0x20, g_pak_io_workbuf_ptr) == 0) {
-                buf = g_pak_io_workbuf_ptr;
+                osPfsReadWriteFile(&pak_pfs_entries[chan], fileNo, 0, 0, 0x20, F5_PTR_GET(g_pak_io_workbuf_ptr, SaveBuf)) == 0) {
+                buf = F5_PTR_GET(g_pak_io_workbuf_ptr, SaveBuf);
                 if (buf->hdrCrc == adler32(adler32(0, NULL, 0), buf->hdr, 0x10)) {
                     memcpy(dst + i * 0x10, buf->hdr, 0x10);
                 } else {
@@ -407,14 +407,14 @@ s32 pak_workbuf_eeprom_format_verify(SaveCfg *cfg, s32 (*cb)(s32)) {
     engine_event_cb_pp = cb;
     memcpy(&pak_eeprom_cfg_block, cfg, 0x20);
     g_pak_workbuf_initialized = 1;
-    pak_resp_queue_h_w = pad_motor_ramp_tick_all_channels_msgq;
-    g_pak_pad_bitmask_ptr = &g_pad_connected_bitmask;
-    g_pak_pad_status_ptr = pad_type_entries;
+    F5_PTR_SET(pak_resp_queue_h_w, void, pad_motor_ramp_tick_all_channels_msgq);
+    F5_PTR_SET(g_pak_pad_bitmask_ptr, u8, &g_pad_connected_bitmask);
+    F5_PTR_SET(g_pak_pad_status_ptr, OSContStatus, pad_type_entries);
     g_pak_eeprom_entry_stride = pak_eeprom_cfg_block.dataSize + 0x18;
-    g_pak_io_workbuf_ptr = heap_alloc(pak_eeprom_cfg_block.dataSize + 0x118, 0x81);
+    F5_PTR_SET(g_pak_io_workbuf_ptr, SaveBuf, heap_alloc(pak_eeprom_cfg_block.dataSize + 0x118, 0x81));
     g_pak_dispatch_mode = (pak_eeprom_cfg_block.eepromSize != 0) ? 1 : 2;
     event_gate_idle_stop_thread();
-    g_pak_eeprom_present = (osEepromProbe(pak_resp_queue_h_w) != 0);
+    g_pak_eeprom_present = (osEepromProbe(F5_PTR_GET(pak_resp_queue_h_w, void)) != 0);
     event_gate_reset_start_thread();
     if (pak_eeprom_cfg_block.eepromSize != 0) {
         if (g_pak_eeprom_present == 0) {
@@ -434,7 +434,7 @@ s32 pak_workbuf_eeprom_format_verify(SaveCfg *cfg, s32 (*cb)(s32)) {
             hdr.crc1 = adler32(adler32(0, NULL, 0), &hdr.tag1, 0xC);
         retry_read:
             event_gate_idle_stop_thread();
-            err = osEepromLongRead(pak_resp_queue_h_w, 0, &pak_workbuf_eeprom_format_flag, 0x20);
+            err = osEepromLongRead(F5_PTR_GET(pak_resp_queue_h_w, void), 0, &pak_workbuf_eeprom_format_flag, 0x20);
             event_gate_reset_start_thread();
             if (err != 0) {
                 res = 0;
@@ -476,7 +476,7 @@ s32 pak_workbuf_eeprom_format_verify(SaveCfg *cfg, s32 (*cb)(s32)) {
                     }
                 retry_write:
                     event_gate_idle_stop_thread();
-                    if (osEepromLongWrite(pak_resp_queue_h_w, 0, buf, pak_eeprom_cfg_block.eepromSize) != 0) {
+                    if (osEepromLongWrite(F5_PTR_GET(pak_resp_queue_h_w, void), 0, buf, pak_eeprom_cfg_block.eepromSize) != 0) {
                         event_gate_reset_start_thread();
                         fn = engine_event_cb_pp;
                         if (fn != NULL) {
@@ -486,7 +486,7 @@ s32 pak_workbuf_eeprom_format_verify(SaveCfg *cfg, s32 (*cb)(s32)) {
                         goto check_cb9;
                     }
                     {
-                        s32 err2 = osEepromLongWrite(pak_resp_queue_h_w, 0, &hdr, 0x20);
+                        s32 err2 = osEepromLongWrite(F5_PTR_GET(pak_resp_queue_h_w, void), 0, &hdr, 0x20);
                         event_gate_reset_start_thread();
                         if (err2 != 0) {
                             res = 0;
@@ -517,7 +517,7 @@ s32 pak_workbuf_eeprom_format_verify(SaveCfg *cfg, s32 (*cb)(s32)) {
 }
 
 s32 pak_workbuf_free(void) {
-    heap_free(g_pak_io_workbuf_ptr);
+    heap_free(F5_PTR_GET(g_pak_io_workbuf_ptr, SaveBuf));
     return 1;
 }
 
@@ -533,13 +533,13 @@ s32 pak_workbuf_write_gated_dispatch(s32 dev, u32 chan, s32 slot, void *hdr, voi
     event_gate_idle_stop_thread();
     switch (dev) {
         case PAK_DEV_EEPROM: {
-            SaveBuf *buf = g_pak_io_workbuf_ptr;
+            SaveBuf *buf = F5_PTR_GET(g_pak_io_workbuf_ptr, SaveBuf);
             mem_fill_byte_fast(buf, 0, g_pak_eeprom_entry_stride);
             memcpy(buf->data, data, size);
             memcpy(buf->hdr, hdr, 0x10);
             buf->hdrCrc = adler32(adler32(0, NULL, 0), buf->hdr, 0x10);
             buf->dataCrc = adler32(adler32(0, NULL, 0), buf->data, pak_eeprom_cfg_block.dataSize);
-            osEepromLongWrite(pak_resp_queue_h_w, (u8)((slot * g_pak_eeprom_entry_stride + 0x20) >> 3), g_pak_io_workbuf_ptr, g_pak_eeprom_entry_stride);
+            osEepromLongWrite(F5_PTR_GET(pak_resp_queue_h_w, void), (u8)((slot * g_pak_eeprom_entry_stride + 0x20) >> 3), F5_PTR_GET(g_pak_io_workbuf_ptr, SaveBuf), g_pak_eeprom_entry_stride);
             ret = 0;
             break;
         }
@@ -563,8 +563,8 @@ s32 pak_workbuf_read_gated_dispatch(s32 dev, u32 chan, s32 slot, void *dst, s32 
     switch (dev) {
         case PAK_DEV_EEPROM: {
             SaveBuf *buf;
-            osEepromLongRead(pak_resp_queue_h_w, (u8)((slot * g_pak_eeprom_entry_stride + 0x20) >> 3), g_pak_io_workbuf_ptr, g_pak_eeprom_entry_stride);
-            buf = g_pak_io_workbuf_ptr;
+            osEepromLongRead(F5_PTR_GET(pak_resp_queue_h_w, void), (u8)((slot * g_pak_eeprom_entry_stride + 0x20) >> 3), F5_PTR_GET(g_pak_io_workbuf_ptr, SaveBuf), g_pak_eeprom_entry_stride);
+            buf = F5_PTR_GET(g_pak_io_workbuf_ptr, SaveBuf);
             if (buf->hdrCrc == adler32(adler32(0, NULL, 0), buf->hdr, 0x10)) {
                 if (buf->dataCrc != adler32(adler32(0, NULL, 0), buf->data, pak_eeprom_cfg_block.dataSize)) {
                     ret = 4;
@@ -599,8 +599,8 @@ void pak_workbuf_read_headers_gated_dispatch(s32 dev, s32 chan, u8 *dst) {
             for (i = 0; i < pak_eeprom_cfg_block.numSlots; i++) {
                 SaveBuf *buf;
                 u8 addr = (i * g_pak_eeprom_entry_stride + 0x20) >> 3;
-                osEepromLongRead(pak_resp_queue_h_w, addr, g_pak_io_workbuf_ptr, 0x18);
-                buf = g_pak_io_workbuf_ptr;
+                osEepromLongRead(F5_PTR_GET(pak_resp_queue_h_w, void), addr, F5_PTR_GET(g_pak_io_workbuf_ptr, SaveBuf), 0x18);
+                buf = F5_PTR_GET(g_pak_io_workbuf_ptr, SaveBuf);
                 if (buf->hdrCrc != adler32(adler32(0, NULL, 0), buf->hdr, 0x10)) {
                     mem_fill_byte_fast(dst, 0, 0x10);
                     dst += 0x10;

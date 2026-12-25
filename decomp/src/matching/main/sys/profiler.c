@@ -33,7 +33,7 @@ typedef struct ProfilerTimer {
 
 extern u8 g_profiler_enabled;
 extern u64 g_boot_os_clock_rate;
-extern ProfGfxCmd *dl_capacity_watermark;
+extern F5_PTR_CELL(ProfGfxCmd) dl_capacity_watermark;
 extern u32 g_profiler_last_time;
 extern ProfilerTimer g_profiler_timers[32];
 extern u8 g_profiler_rdp_enabled;
@@ -60,7 +60,7 @@ void prof_set_color(u8 id, u8 r, u8 g, u8 b);
 void prof_set_rate(u8 id, f32 rate);
 void prof_set_enabled(u8 enabled);
 
-#define CHECK_DL(p) if ((p) >= dl_capacity_watermark) { (p)->w0 = 0xB5000000; (p)->w1 = 0; (p) = dl_chunk_new(); }
+#define CHECK_DL(p) if ((p) >= F5_PTR_GET(dl_capacity_watermark, ProfGfxCmd)) { (p)->w0 = 0xB5000000; (p)->w1 = 0; (p) = dl_chunk_new(); }
 #define EMIT_GFX(p, hi, lo) { ProfGfxCmd *_g = (p)++; _g->w0 = (hi); _g->w1 = (lo); }
 #define GPACK_RGBA5551(r, g, b, a) ((((r) << 8) & 0xF800) | (((g) << 3) & 0x7C0) | (((b) >> 2) & 0x3E) | ((a) & 1))
 ProfGfxCmd *prof_draw(ProfGfxCmd *dl, u32 cycles, s16 y, u8 r, u8 g, u8 b) {

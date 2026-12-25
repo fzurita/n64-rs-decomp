@@ -102,9 +102,9 @@ typedef struct TexRelayDesc
     s32 ref_count;
 } TexRelayDesc;
 
-extern char *g_dbg_font_charset;
-extern GfxCmd *dl_capacity_watermark;
-extern MatSlot *texmat_table;
+extern F5_PTR_CELL(char) g_dbg_font_charset;
+extern F5_PTR_CELL(GfxCmd) dl_capacity_watermark;
+extern F5_PTR_CELL(MatSlot) texmat_table;
 extern u16 g_boot_texmat_slot_index;
 extern s16 g_dbg_font_char_count;
 extern u16 g_dbg_font_cursor_x;
@@ -137,7 +137,7 @@ void debug_font_puts(u8 *str);
 void debug_font_set_cursor(s32 col, s32 row);
 
 #define DL_CHECK(dl) \
-    if ((dl) >= dl_capacity_watermark) { \
+    if ((dl) >= F5_PTR_GET(dl_capacity_watermark, GfxCmd)) { \
         (dl)->w0 = 0xB5000000; \
         (dl)->w1 = 0; \
         (dl) = dl_chunk_new(); \
@@ -154,7 +154,7 @@ GfxCmd *debug_font_dl_flush(GfxCmd *dl) {
 
         DL_CHECK(dl);
         DL_EMIT(dl, 0xE7000000, 0);
-        dl = dl_instance_material_state_emit(dl, texmat_table[g_boot_texmat_slot_index].texIdx, 2);
+        dl = dl_instance_material_state_emit(dl, F5_PTR_GET(texmat_table, MatSlot)[g_boot_texmat_slot_index].texIdx, 2);
         DL_CHECK(dl);
         DL_EMIT(dl, 0xB900031D, 0);
         DL_CHECK(dl);
@@ -175,15 +175,15 @@ GfxCmd *debug_font_dl_flush(GfxCmd *dl) {
             if (ch >= 'a' && ch <= 'z') {
                 ch -= 0x20;
             }
-            found = strchr(g_dbg_font_charset, ch);
+            found = strchr(F5_PTR_GET(g_dbg_font_charset, char), ch);
             if (found != NULL) {
                 u8 row;
                 s32 col, ty;
-                ch = found - g_dbg_font_charset;
+                ch = found - F5_PTR_GET(g_dbg_font_charset, char);
                 col = (u8)(ch % 21);
                 row = ch / 21;
                 ty = row * 7;
-                if (dl + 1 >= dl_capacity_watermark) {
+                if (dl + 1 >= F5_PTR_GET(dl_capacity_watermark, GfxCmd)) {
                     dl->w0 = 0xB5000000;
                     dl->w1 = 0;
                     dl = dl_chunk_new();

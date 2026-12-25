@@ -59,7 +59,7 @@ typedef struct AsysSlot {
 } AsysSlot;
 
 extern AsysSlot g_asysSlots[ASYS_MAX];
-extern HalMatrix **g_asysFlatPtr;
+extern F5_PTR_CELL(F5Ptr32) g_asysFlatPtr;
 extern s32 g_asysFlatPtr_raw;
 
 extern void *gsys_malloc(u32 size, u32 flags);
@@ -164,18 +164,18 @@ void asys_FlattenNodes(void *arg0) {
     temp_v0 = g_asysFlatPtr_raw;
     g_asysFlatPtr_raw = temp_v0 + 4;
     (*(s32 *)(temp_v0)) = (s32) ((unsigned char *)(arg0) + 0x1C);
-    temp_a0 = (*(s32 **)((s8 *)(arg0) + (0xC)));
+    temp_a0 = F5_PTR_LOAD((s8 *)(arg0) + (0xC), s32);
     if (temp_a0 != NULL) {
         asys_FlattenNodes(temp_a0);
     }
-    temp_a0_2 = (*(s32 **)(arg0));
+    temp_a0_2 = F5_PTR_LOAD(arg0, s32);
     if (temp_a0_2 != NULL) {
         asys_FlattenNodes(temp_a0_2);
     }
 }
 
 static inline void asys_FlattenNodes_inline(HalNode *node) {
-    *g_asysFlatPtr++ = &node->local;
+    F5_PTR_STORE(F5_PTR_POSTINC(g_asysFlatPtr, F5Ptr32), HalMatrix, &node->local);
     if (node->children != NULL) {
         asys_FlattenNodes(node->children);
     }
@@ -186,10 +186,10 @@ static inline void asys_FlattenNodes_inline(HalNode *node) {
 
 u32 asys_Create(HalNode *root, AsysData *data) {
     u32 n = data->tracks[0].numNodes;
-    HalMatrix **flat = (HalMatrix **)gsys_malloc(n * sizeof(HalMatrix *), 0);
+    void *flat = gsys_malloc(n * sizeof(F5_PTR_CELL(HalMatrix)), 0);
     u32 h;
 
-    g_asysFlatPtr = flat;
+    F5_PTR_SET(g_asysFlatPtr, F5Ptr32, flat);
     asys_FlattenNodes_inline(root);
     h = asys_Alloc(flat, data, n);
     if (h != 0) {

@@ -85,7 +85,7 @@ typedef struct {
 } DrawMsgArgs;
 
 extern u8 g_explo_texmat_ids[];
-extern u8 *particle_colors;
+extern F5_PTR_CELL(u8) particle_colors;
 extern s32 g_HeightCache;
 extern u16 g_ObjListMisc[1];
 
@@ -119,7 +119,7 @@ u16 debris_trail_emitter_create(u16 arg0, void *arg1, f32 arg2, f32 arg3, f32 ar
     p.numFrames = 11;
     p.pad6e = 0x1E00;
     p.numColors = 16;
-    p.colors = particle_colors + 0x40;
+    p.colors = F5_PTR_GET(particle_colors, u8) + 0x40;
     p.flags |= 0x18;
 
     if (arg2 < 0.0f) {

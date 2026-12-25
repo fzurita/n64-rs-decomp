@@ -471,7 +471,7 @@ typedef struct {
     s16 objId;
 } CraftWakeSpawnParams;
 
-extern u8 *particle_colors;
+extern F5_PTR_CELL(u8) particle_colors;
 extern s32 g_CurrentLevelId;
 extern s32 g_sfxForceDust;
 extern u16 g_explo_texmat_ids[];
@@ -484,13 +484,13 @@ extern f32 g_WaterAmpY;
 extern u16 g_ion_exp2_texmat_ids[];
 extern s32 g_weapon_lights_pal;
 extern s32 g_LoopMode;
-extern LevelActorTable *g_TrigGrid;
+extern F5_PTR_CELL(LevelActorTable) g_TrigGrid;
 extern f32 g_sfxNextStrikeTime;
 extern f32 g_sfxNextImpactTime;
 extern u8 g_HeightCache[];
 extern u16 g_ObjListMisc[1];
-extern u16 *g_ParticleSprites;
-extern Viewport *g_ViewCamera;
+extern F5_PTR_CELL(u16) g_ParticleSprites;
+extern F5_PTR_CELL(Viewport) g_ViewCamera;
 extern u8 g_dust_ramp_secondary[];
 extern u8 k_water_spray_white_rgba[];
 
@@ -579,9 +579,9 @@ u16 dust_cloud_emitter_spawn(Vec3 *pos, u16 parentObj, f32 size, f32 a, f32 rate
     p.drag = 0.8f;
     p.dragScale = 1.0f;
     p.velScale = 0.0f;
-    p.frames = g_ParticleSprites + 12;
+    p.frames = F5_PTR_GET(g_ParticleSprites, u16) + 12;
     p.numFrames = 2;
-    p.colors = particle_colors;
+    p.colors = F5_PTR_GET(particle_colors, u8);
     p.numColors = 0x10;
     p.sizeStart = (u16)(s0 * 256.0f + 1.0f);
     p.sizeEnd = (u16)(s1 * 256.0f + 1.0f);
@@ -627,9 +627,9 @@ u16 ground_dust_burst_spawn(Vec3 *pos, f32 size, f32 life) {
     p.drag = 0.05f;
     p.dragScale = 1.0f;
     p.velScale = 0;
-    p.frames = g_ParticleSprites + 14;
+    p.frames = F5_PTR_GET(g_ParticleSprites, u16) + 14;
     p.numFrames = 1;
-    if (g_CurrentLevelId == 4) { p.colors = particle_colors + 0xC0; } else { p.colors = particle_colors + 0x80; }
+    if (g_CurrentLevelId == 4) { p.colors = F5_PTR_GET(particle_colors, u8) + 0xC0; } else { p.colors = F5_PTR_GET(particle_colors, u8) + 0x80; }
     p.numColors = 0x10;
     p.sizeStart = (u16)(s0 * 256.0f + 1.0f);
     p.sizeEnd = (u16)(s1 * 256.0f + 1.0f);
@@ -700,7 +700,7 @@ extern void smoke_puff_spawn(Vec3 *, f32, void *);
 extern void Sfx_SpawnDebris(Vec3 *, Vec3 *, f32, f32, f32);
 
 static inline u8 Sfx_IsVisible(Vec3 *pos, f32 *outDist) {
-    Mat43 *v = &g_ViewCamera->view;
+    Mat43 *v = &F5_PTR_GET(g_ViewCamera, Viewport)->view;
     Vec3 d;
     Vec3 fwd;
     d.x = pos->x - v->t.x;
@@ -759,9 +759,9 @@ u16 Sfx_SpawnSmokePuff(Vec3 *pos, f32 size, f32 life) {
     p.drag = 0.0f;
     p.dragScale = 1.0f;
     p.velScale = 0;
-    p.frames = g_ParticleSprites + 15;
+    p.frames = F5_PTR_GET(g_ParticleSprites, u16) + 15;
     p.numFrames = 1;
-    p.colors = particle_colors + 0x100;
+    p.colors = F5_PTR_GET(particle_colors, u8) + 0x100;
     p.numColors = 0x10;
     p.sizeStart = (u16)(s1 * 256.0f + 1.0f);
     p.sizeEnd = (u16)(s2 * 256.0f + 1.0f);
@@ -834,7 +834,7 @@ s32 Sfx_EmberHandler(GameObj *obj, u16 msg, void *data) {
         m->vel.y += dt * 5.0f;
         hal_VecNormalizeTo(&m->fwd, &m->vel);
         angle = math_acos_via_asin_complement(three_component_dot_product(&v, &m->fwd)) * 57.29578f;
-        cam = &g_ViewCamera->view;
+        cam = &F5_PTR_GET(g_ViewCamera, Viewport)->view;
         v.x = m->pos.x - cam->t.x;
         v.y = m->pos.y - cam->t.y;
         v.z = m->pos.z - cam->t.z;
@@ -866,7 +866,7 @@ s32 Sfx_EmberHandler(GameObj *obj, u16 msg, void *data) {
         if (!frustum_sphere_test(args->view, NULL, &m->pos, 1.0f, NULL)) {
             return 1;
         }
-        m->spr.material = g_ParticleSprites[(s32)m->age + 6];
+        m->spr.material = F5_PTR_GET(g_ParticleSprites, u16)[(s32)m->age + 6];
         m->spr.pos[0] = (s16)(s32)((m->pos.x - args->camPos.x) * 256.0f);
         m->spr.pos[1] = (s16)(s32)((m->pos.y - args->camPos.y) * 256.0f);
         m->spr.pos[2] = (s16)(s32)((m->pos.z - args->camPos.z) * 256.0f);
@@ -890,7 +890,7 @@ void Sfx_SpawnEmbers(Vec3 *pos, f32 size, f32 arg2, f32 arg3) {
     u8 colB[4] = { 0x7C, 0x22, 0x06, 0xFF };
     Vec3 p;
     Vec3 diff;
-    Mat43 *v = &g_ViewCamera->view;
+    Mat43 *v = &F5_PTR_GET(g_ViewCamera, Viewport)->view;
     f32 d;
     s32 n, i;
 
@@ -1006,7 +1006,7 @@ void actor_local_to_world_pos(u16 arg0, Vec3 *arg1, Vec3 *arg2) {
     ModelInstBounds *temp_s1;
     ModelDefBounds *temp_s2;
     temp_s7 = arg0;
-    temp_s1 = (*(s32 **)((s8 *)(Obj_Get(temp_s7)) + (0xC)));
+    temp_s1 = (ModelInstBounds *)F5_PTR_LOAD((s8 *)(Obj_Get(temp_s7)) + 0xC, s32);
     temp_s0 = (unsigned char *)(temp_s1) + 0x28;
     temp_s2 = temp_s1->def;
     temp_s4 = (unsigned char *)(temp_s2) + 0x5C;
@@ -1150,7 +1150,7 @@ void fx_random_dir_toward_camera(Vec3 *outScaled, Vec3 *dir, f32 scale, s32 spre
     Quat q1;
     Quat q2;
 
-    matrix_scatter_copy_orthonormalize(&cam, &g_ViewCamera->view);
+    matrix_scatter_copy_orthonormalize(&cam, &F5_PTR_GET(g_ViewCamera, Viewport)->view);
     if (mode == 0) {
         if (spread == 0) {
             quat_from_unit_axis_angle(&q, &cam.up, (f32)base);
@@ -1240,7 +1240,7 @@ s32 actor_glow_pulse_handler(GlowPulseObj *arg0, u16 arg1, void *arg2) {
         s0->angle = 0;
         s0->size = init->size;
         s0->speed = init->speed;
-        s0->material = g_ParticleSprites[0x10];
+        s0->material = F5_PTR_GET(g_ParticleSprites, u16)[0x10];
         s0->sprWidth = 0.001f;
         s0->sprHeight = 0.001f;
         s0->pos = *init->pos;
@@ -1280,7 +1280,7 @@ s32 actor_glow_pulse_handler(GlowPulseObj *arg0, u16 arg1, void *arg2) {
             }
             if (s0->pull > 0.0f) {
                 f32 diff[3];
-                Mat43 *sub = &g_ViewCamera->view;
+                Mat43 *sub = &F5_PTR_GET(g_ViewCamera, Viewport)->view;
                 diff[0] = sub->t.x - s0->pos.x;
                 diff[1] = sub->t.y - s0->pos.y;
                 diff[2] = sub->t.z - s0->pos.z;
@@ -1301,13 +1301,13 @@ s32 actor_glow_pulse_handler(GlowPulseObj *arg0, u16 arg1, void *arg2) {
             s0->sx = (s16)((s0->pos.x - draw->cam_pos.x) * 256.0f);
             s0->sy = (s16)((s0->pos.y - draw->cam_pos.y) * 256.0f);
             s0->sz = (s16)((s0->pos.z - draw->cam_pos.z) * 256.0f);
-            head = *(void **)((u8 *)draw->overlay + 0x20);
+            head = F5_PTR_LOAD((u8 *)draw->overlay + 0x20, void);
             s0->next = head;
             if (head != NULL) {
-                *(void **)((u8 *)head + 0x4) = s0;
+                F5_PTR_STORE((u8 *)head + 0x4, void, s0);
             }
             s0->prev = NULL;
-            *(void **)((u8 *)draw->overlay + 0x20) = s0;
+            F5_PTR_STORE((u8 *)draw->overlay + 0x20, void, s0);
             break;
         }
         return 1;
@@ -1324,7 +1324,7 @@ void spark_arc_spawn(u16 objId, Vec3 *outWorld, Vec3 *outLocal, f32 scale) {
     Vec3 p;
     Vec3 center;
     HalMatrix fm;
-    Viewport *cam = g_ViewCamera;
+    Viewport *cam = F5_PTR_GET(g_ViewCamera, Viewport);
     SparkObjFrame *f = Obj_GetFrame(objId);
     f32 dotFwd, dotUp, dotRight;
 
@@ -1450,7 +1450,7 @@ void weapon_hit_fx_spawn(WeaponHitInfo *arg0) {
 }
 
 static inline f32 dist_to_cam(Vec3 *pos) {
-    Mat43 *m = &g_ViewCamera->view;
+    Mat43 *m = &F5_PTR_GET(g_ViewCamera, Viewport)->view;
     Vec3 diff;
     diff.x = pos->x - m->t.x;
     diff.y = pos->y - m->t.y;
@@ -1475,7 +1475,7 @@ void Sfx_UpdateLevelStrikes(void) {
     s32 n;
 
     if (g_CurrentLevelId == 13 && g_MissionTime > g_sfxNextStrikeTime) {
-        m = &g_ViewCamera->view;
+        m = &F5_PTR_GET(g_ViewCamera, Viewport)->view;
         camPos.x = m->t.x;
         camPos.y = m->t.y;
         camPos.z = m->t.z;
@@ -1486,10 +1486,10 @@ void Sfx_UpdateLevelStrikes(void) {
         count = 0;
         do {
             f32 distSq;
-            if (i >= g_TrigGrid->numPoints) {
+            if (i >= F5_PTR_GET(g_TrigGrid, LevelActorTable)->numPoints) {
                 break;
             }
-            point = g_TrigGrid->points[i];
+            point = F5_PTR_GET(g_TrigGrid, LevelActorTable)->points[i];
             d.x = point->pos.x - camPos.x;
             d.y = point->pos.y - camPos.y;
             d.z = point->pos.z - camPos.z;
@@ -1509,7 +1509,7 @@ void Sfx_UpdateLevelStrikes(void) {
             Vec3 pos;
             Vec3 epos;
 
-            point = g_TrigGrid->points[cand[Rand_Next() % count]];
+            point = F5_PTR_GET(g_TrigGrid, LevelActorTable)->points[cand[Rand_Next() % count]];
             size = 0.2f;
             dist = dist_to_cam(&point->pos);
             if (dist > 4.0f) {
@@ -1592,13 +1592,13 @@ u16 Sfx_AttachEmitterToNode(u16 parent, Vec3 *pos, void *offset, f32 size, f32 r
     p.drag = 0.05f;
     p.dragScale = 1.0f;
     p.velScale = 0;
-    p.frames = g_ParticleSprites + 14;
+    p.frames = F5_PTR_GET(g_ParticleSprites, u16) + 14;
     p.numFrames = 1;
     if (colors == NULL) {
         if (g_CurrentLevelId == 4) {
-            p.colors = particle_colors + 0xC0;
+            p.colors = F5_PTR_GET(particle_colors, u8) + 0xC0;
         } else {
-            p.colors = particle_colors + 0x80;
+            p.colors = F5_PTR_GET(particle_colors, u8) + 0x80;
         }
         p.numColors = 0x10;
     } else {
@@ -1763,7 +1763,7 @@ void craft_wake_spawn_alt(u16 objId, ObjBody *pos, f32 size, f32 a, f32 b, f32 c
         Color4 colB = {{0xA6, 0x39, 0x1C, 0xFF}};
         Vec3 p3;
         Vec3 diff;
-        Mat43 *camMtx = &g_ViewCamera->view;
+        Mat43 *camMtx = &F5_PTR_GET(g_ViewCamera, Viewport)->view;
         f32 dist;
         f32 sz;
         s32 n;
@@ -1819,7 +1819,7 @@ void spark_arc_actor_spawn(void *arg0, s16 arg1, f32 arg2, u8 arg3) {
 f32 fx_dist_to_camera(Vec3 *arg0) {
     f32 sp10[3];
     Mat43 *temp_v0;
-    temp_v0 = &g_ViewCamera->view;
+    temp_v0 = &F5_PTR_GET(g_ViewCamera, Viewport)->view;
     sp10[0] = arg0->x - temp_v0->t.x;
     sp10[1] = arg0->y - temp_v0->t.y;
     sp10[2] = arg0->z - temp_v0->t.z;
