@@ -25,27 +25,27 @@ typedef struct HalCtx {
     volatile u8 parity;
 } HalCtx;
 typedef struct DLChunk {
-    struct DLChunk *next;
-    struct DLChunk *prev;
+    F5_PTR_CELL(struct DLChunk) next;
+    F5_PTR_CELL(struct DLChunk) prev;
 } DLChunk;
 typedef struct HalCtxParity {
     u8 pad[0x61];
     u8 parity;
 } HalCtxParity;
 typedef struct BlockNode {
-    struct BlockNode *next;
-    struct BlockNode *prev;
+    F5_PTR_CELL(struct BlockNode) next;
+    F5_PTR_CELL(struct BlockNode) prev;
 } BlockNode;
 typedef struct {
-    BlockNode *f0;
-    BlockNode *f4[2];
-    BlockNode *fC[2];
-    BlockNode *f14;
-    BlockNode *f18;
+    F5_PTR_CELL(BlockNode) f0;
+    F5_PTR_CELL(BlockNode) f4[2];
+    F5_PTR_CELL(BlockNode) fC[2];
+    F5_PTR_CELL(BlockNode) f14;
+    F5_PTR_CELL(BlockNode) f18;
 } UncacheSlot;
 typedef struct DataBlockNode {
-    struct DataBlockNode *next;
-    struct DataBlockNode *prev;
+    F5_PTR_CELL(struct DataBlockNode) next;
+    F5_PTR_CELL(struct DataBlockNode) prev;
     u32 data[64];
 } DataBlockNode;
 typedef struct {
@@ -54,22 +54,22 @@ typedef struct {
     u8 pad10[0x1C];
     u32 f2C;
     u8 pad30[0x14];
-    DataBlockNode *f44[2];
-    DataBlockNode *f4C[2];
+    F5_PTR_CELL(DataBlockNode) f44[2];
+    F5_PTR_CELL(DataBlockNode) f4C[2];
     u8 pad54[4];
-    DataBlockNode *f58;
+    F5_PTR_CELL(DataBlockNode) f58;
 } CachedMeshObj;
 typedef struct {
     u32 w0;
     u32 w1;
 } GfxCmd;
 typedef struct {
-    GfxCmd *dl;
+    F5_PTR_CELL(GfxCmd) dl;
     u32 f4;
     u8 count;
 } VtxBatch;
 typedef struct {
-    u32 *buf;
+    F5_PTR_CELL(u32) buf;
     u8 count;
 } PatchList;
 typedef struct {
@@ -77,7 +77,7 @@ typedef struct {
     u32 w1;
 } Gfx;
 typedef struct {
-    Gfx *dl;
+    F5_PTR_CELL(Gfx) dl;
     u32 f4;
     u8 count;
 } GfxVtxBatch;
@@ -93,7 +93,7 @@ typedef struct {
 } ClearRect;
 typedef struct {
     u32 count;
-    ClearRect *rects;
+    F5_PTR_CELL(ClearRect) rects;
 } ClearRectList;
 typedef struct {
     s32 width;
@@ -149,16 +149,16 @@ typedef struct {
 typedef struct {
     u32 dl;
     u32 mat;
-    void *obj;
+    F5_PTR_CELL(void) obj;
 } SolidEntry;
 typedef struct TransEntry {
-    struct TransEntry *next;
+    F5_PTR_CELL(struct TransEntry) next;
     u32 dl;
     u32 mat;
 } TransEntry;
 typedef struct {
-    TransEntry *trans[0x40];
-    TransEntry *ovl[0x20];
+    F5_PTR_CELL(TransEntry) trans[0x40];
+    F5_PTR_CELL(TransEntry) ovl[0x20];
 } ViewBuckets;
 typedef struct {
     s32 frameCur;
@@ -232,13 +232,13 @@ typedef struct {
     s32 f2C;
     u32 data_ptr;
     u32 data_size;
-    void *f38;
+    F5_PTR_CELL(void) f38;
     s32 f3C;
 } ViLatchCfg;
 typedef struct {
     u8 kind;
     u8 pad[3];
-    void *ptr;
+    F5_PTR_CELL(void) ptr;
 } EngineMsg8;
 typedef struct {
     s32 f00;
@@ -247,7 +247,7 @@ typedef struct {
     s32 f14;
 } HalTimerSlot;
 typedef struct {
-    GfxCmd *dl;
+    F5_PTR_CELL(GfxCmd) dl;
     u32 f4;
     u8 count;
 } BatchC028;
@@ -282,17 +282,17 @@ typedef struct {
     u8 pad00[0x0C];
     u32 flags;
     u8 pad10[0x14];
-    void *verts;
+    F5_PTR_CELL(void) verts;
     u32 f28;
     u32 f2C;
 } MeshObj;
 typedef struct {
-    void **list;
+    F5_PTR_CELL(F5Ptr32) list;
     u8 count;
 } PolyQueue;
 typedef struct {
     u32 f00;
-    u32 *buf;
+    F5_PTR_CELL(u32) buf;
     u8 count;
 } ColorBuf;
 typedef struct {
@@ -307,7 +307,7 @@ typedef struct {
     u8 pad00[0xC];
     u32 flags;
     u8 pad10[0x14];
-    void *verts;
+    F5_PTR_CELL(void) verts;
 } MeshVertObj;
 typedef struct Light {
     u8 pad_0[0x8];
@@ -339,32 +339,32 @@ typedef struct {
 } HalCtxBucketClear;
 typedef struct {
     s32 heads;
-    u8 *stamps;
+    F5_PTR_CELL(u8) stamps;
 } TexBucketTags;
 typedef struct {
     u8 pad0[0x1000];
     u8 buf[0x400];
 } DepthBucketTags;
 typedef struct SortEntry {
-    struct SortEntry *next;
-    void *item;
+    F5_PTR_CELL(struct SortEntry) next;
+    F5_PTR_CELL(void) item;
 } SortEntry;
 typedef struct NodeLink {
-    struct NodeLink *next;
+    F5_PTR_CELL(struct NodeLink) next;
 } NodeLink;
 typedef struct Group20 {
-    struct Group20 *next;
+    F5_PTR_CELL(struct Group20) next;
     u32 f04;
-    void *prims;
+    F5_PTR_CELL(void) prims;
     u32 count;
 } Group20;
 typedef struct {
     u8 pad00[0xC];
     u32 flags;
-    NodeLink *list10;
+    F5_PTR_CELL(NodeLink) list10;
     u8 pad14[0xC];
-    Group20 *groups;
-    void *verts;
+    F5_PTR_CELL(Group20) groups;
+    F5_PTR_CELL(void) verts;
 } MeshGroupObj;
 typedef struct {
     f32 m[3][3];
@@ -384,11 +384,11 @@ typedef struct {
     u16 texIdx;
 } MatSlotTex;
 typedef struct {
-    SortEntry **heads;
-    u8 *stamps;
+    F5_PTR_CELL(F5Ptr32) heads;
+    F5_PTR_CELL(u8) stamps;
 } TexBuckets;
 typedef struct {
-    SortEntry *heads[0x400];
+    F5_PTR_CELL(SortEntry) heads[0x400];
     u8 stamps[0x400];
 } DepthBuckets;
 typedef struct {
@@ -400,26 +400,26 @@ typedef struct {
     u16 stamp;
 } VtxCacheEntry;
 typedef struct PolyBlock {
-    struct PolyBlock *prev;
-    struct PolyBlock *next;
-    u32 *entries[64];
+    F5_PTR_CELL(struct PolyBlock) prev;
+    F5_PTR_CELL(struct PolyBlock) next;
+    F5_PTR_CELL(u32) entries[64];
 } PolyBlock;
 typedef struct BufChunk {
-    struct BufChunk *prev;
-    struct BufChunk *next;
+    F5_PTR_CELL(struct BufChunk) prev;
+    F5_PTR_CELL(struct BufChunk) next;
     u8 data[1];
 } BufChunk;
 typedef struct {
     u8 pad00[0x0C];
     u32 flags;
-    NodeLink *nodes;
+    F5_PTR_CELL(NodeLink) nodes;
     u8 pad14[0x18];
     u32 f2C;
     u32 lastFrame;
     u8 pad34[0x10];
-    BufChunk *vtxChunks[2];
-    BufChunk *colChunks[2];
-    PolyBlock *blocks;
+    F5_PTR_CELL(BufChunk) vtxChunks[2];
+    F5_PTR_CELL(BufChunk) colChunks[2];
+    F5_PTR_CELL(PolyBlock) blocks;
 } MeshChunkObj;
 typedef struct {
     u8 pad00[0x61];
@@ -432,41 +432,41 @@ typedef struct {
     u16 flags2;
 } PolyMatHdr;
 typedef struct PolySortEntry {
-    struct PolySortEntry *next;
-    PolyMatHdr *poly;
+    F5_PTR_CELL(struct PolySortEntry) next;
+    F5_PTR_CELL(PolyMatHdr) poly;
 } PolySortEntry;
 typedef struct {
-    PolySortEntry **heads;
-    u8 *gen;
+    F5_PTR_CELL(F5Ptr32) heads;
+    F5_PTR_CELL(u8) gen;
 } SolidBuckets;
 typedef struct {
-    PolySortEntry *heads[0x400];
+    F5_PTR_CELL(PolySortEntry) heads[0x400];
     u8 gen[0x400];
 } TransBuckets;
 typedef struct {
-    u32 *list;
+    F5_PTR_CELL(u32) list;
     u8 count;
 } PatchQueue;
 typedef struct {
-    Gfx *dl;
+    F5_PTR_CELL(Gfx) dl;
     u32 mat;
-    void *obj;
+    F5_PTR_CELL(void) obj;
 } SolidDlEntry;
 typedef struct TransPolyEntry {
-    struct TransPolyEntry *next;
-    Gfx *dl;
+    F5_PTR_CELL(struct TransPolyEntry) next;
+    F5_PTR_CELL(Gfx) dl;
     u32 mat;
-    void *obj;
+    F5_PTR_CELL(void) obj;
     u8 onlyTrans;
     u8 pad11[3];
 } TransPolyEntry;
 typedef struct {
-    TransPolyEntry *trans[0x40];
-    TransPolyEntry *ovl[0x20];
+    F5_PTR_CELL(TransPolyEntry) trans[0x40];
+    F5_PTR_CELL(TransPolyEntry) ovl[0x20];
 } ViewPolyBuckets;
 typedef struct {
-    Gfx *cmd;
-    void *buf;
+    F5_PTR_CELL(Gfx) cmd;
+    F5_PTR_CELL(void) buf;
     u8 count;
 } VtxColBuf;
 typedef struct {
@@ -482,8 +482,8 @@ typedef struct {
     u8 pad10[0x1C];
     u32 f2C;
     u32 lastFrame;
-    Gfx *solidDL;
-    Gfx *transDL;
+    F5_PTR_CELL(Gfx) solidDL;
+    F5_PTR_CELL(Gfx) transDL;
     u32 f3C;
     u32 f40;
     u32 f44;
@@ -498,7 +498,7 @@ typedef struct {
     u16 texId;
 } TexEntry;
 typedef struct HmTile {
-    struct HmTile *next;
+    F5_PTR_CELL(struct HmTile) next;
     u32 f04;
     u16 x;
     u16 y;
@@ -517,8 +517,8 @@ typedef struct HmTile {
     u16 f1E;
     s16 gridSize;
     s16 f22;
-    s8 *heights;
-    u8 *colors;
+    F5_PTR_CELL(s8) heights;
+    F5_PTR_CELL(u8) colors;
     u16 texIdx;
     u16 flags;
 } HmTile;
@@ -526,12 +526,12 @@ typedef struct {
     u8 pad00[0x0C];
     u32 flags;
     u8 pad10[0x10];
-    HmTile *tiles;
+    F5_PTR_CELL(HmTile) tiles;
     u8 pad24[0x08];
     u32 f2C;
     u32 lastFrame;
-    Gfx *solidDL;
-    Gfx *transDL;
+    F5_PTR_CELL(Gfx) solidDL;
+    F5_PTR_CELL(Gfx) transDL;
     u32 f3C;
     u32 f40;
     u32 f44;
@@ -545,22 +545,22 @@ typedef struct {
     u8 count;
 } U8Box;
 typedef struct HmBlock {
-    struct HmBlock *prev;
-    struct HmBlock *next;
-    u32 *entries[64];
+    F5_PTR_CELL(struct HmBlock) prev;
+    F5_PTR_CELL(struct HmBlock) next;
+    F5_PTR_CELL(u32) entries[64];
 } HmBlock;
 typedef struct {
     u8 pad00[0x0C];
     u32 flags;
     u8 pad10[0x10];
-    HmTile *tiles;
+    F5_PTR_CELL(HmTile) tiles;
     u8 pad24[0x0C];
     u32 lastFrame;
     u8 pad34[0x20];
-    HmBlock *blocks;
+    F5_PTR_CELL(HmBlock) blocks;
 } HmBlockObj;
 typedef struct PrimItem {
-    struct PrimItem *next;
+    F5_PTR_CELL(struct PrimItem) next;
     u32 pad04;
     s16 x;
     s16 y;
@@ -571,7 +571,7 @@ typedef struct PrimItem {
 } PrimItem;
 typedef struct {
     u8 pad00[0x20];
-    PrimItem *head;
+    F5_PTR_CELL(PrimItem) head;
 } ObjArg;
 typedef struct {
     f32 x, y, z;
@@ -589,7 +589,7 @@ typedef struct SpriteVtxPos {
 } SpriteVtxPos;
 typedef struct VtxBufState {
     u32 cmd;
-    SpriteVtxPos *buf;
+    F5_PTR_CELL(SpriteVtxPos) buf;
     u8 count;
 } VtxBufState;
 typedef struct HalSprite {
@@ -615,12 +615,12 @@ typedef struct HalSprite {
     u8 alpha;
 } HalSprite;
 typedef struct SpriteVtxBatch {
-    Gfx *group_gfx;
-    VtxPos *buf;
+    F5_PTR_CELL(Gfx) group_gfx;
+    F5_PTR_CELL(VtxPos) buf;
     u8 count;
 } SpriteVtxBatch;
 typedef struct HalSpriteNode {
-    struct HalSpriteNode *next;
+    F5_PTR_CELL(struct HalSpriteNode) next;
     u32 pad04;
     VtxPos vtx;
     u16 flags;
@@ -640,8 +640,8 @@ typedef struct HalObject {
     u8 pad10[0x1c];
     u32 cacheFlags;
     u32 frame_id;
-    Gfx *solid_dl;
-    Gfx *trans_dl;
+    F5_PTR_CELL(Gfx) solid_dl;
+    F5_PTR_CELL(Gfx) trans_dl;
     u32 dlHead;
     u32 dlTail;
     u32 vtxHead0;
@@ -652,15 +652,15 @@ typedef struct HalObject {
     u32 patchHead;
 } HalObject;
 typedef struct StampLink {
-    struct StampLink *next;
-    HalSpriteNode *rec;
+    F5_PTR_CELL(struct StampLink) next;
+    F5_PTR_CELL(HalSpriteNode) rec;
 } StampLink;
 typedef struct StampTable {
-    StampLink **heads;
-    u8 *tags;
+    F5_PTR_CELL(F5Ptr32) heads;
+    F5_PTR_CELL(u8) tags;
 } StampTable;
 typedef struct StampTableB {
-    StampLink *heads[1024];
+    F5_PTR_CELL(StampLink) heads[1024];
     u8 tags[1024];
 } StampTableB;
 typedef struct TexMatEntry {
@@ -668,15 +668,15 @@ typedef struct TexMatEntry {
     u16 mat_id;
 } TexMatEntry;
 typedef struct SolidSpriteEntry {
-    Gfx *dl;
-    void *mtx;
-    HalObject *obj;
+    F5_PTR_CELL(Gfx) dl;
+    F5_PTR_CELL(void) mtx;
+    F5_PTR_CELL(HalObject) obj;
 } SolidSpriteEntry;
 typedef struct TransSpriteEntry {
-    struct TransSpriteEntry *next;
-    Gfx *dl;
-    void *mtx;
-    HalObject *obj;
+    F5_PTR_CELL(struct TransSpriteEntry) next;
+    F5_PTR_CELL(Gfx) dl;
+    F5_PTR_CELL(void) mtx;
+    F5_PTR_CELL(HalObject) obj;
     u8 no_solid;
     u8 pad[3];
 } TransSpriteEntry;
@@ -700,11 +700,11 @@ typedef struct {
     f32 m[12];
 } Mat34Flat;
 typedef struct LightNode {
-    struct LightNode *next;
+    F5_PTR_CELL(struct LightNode) next;
 } LightNode;
 typedef struct {
     u32 pad0;
-    LightNode *lights;
+    F5_PTR_CELL(LightNode) lights;
     u8 pad8[0x24];
     Mat34Flat matrix;
 } HalView;
@@ -717,7 +717,7 @@ typedef struct {
 typedef struct HalCachedObj {
     u32 f00;
     u32 f04;
-    struct HalCachedObj *source;
+    F5_PTR_CELL(struct HalCachedObj) source;
     u32 flags;
     u8 pad10[0x1C];
     u32 flags2;
@@ -727,35 +727,35 @@ typedef struct HalCachedObj {
 } HalCachedObj;
 typedef struct {
     s32 dl;
-    void *mat;
-    HalCachedObj *obj;
+    F5_PTR_CELL(void) mat;
+    F5_PTR_CELL(HalCachedObj) obj;
 } SolidCachedEntry;
 typedef struct TransCachedEntry {
-    struct TransCachedEntry *next;
+    F5_PTR_CELL(struct TransCachedEntry) next;
     s32 dl;
-    void *mat;
-    HalCachedObj *obj;
+    F5_PTR_CELL(void) mat;
+    F5_PTR_CELL(HalCachedObj) obj;
     u8 noSolid;
 } TransCachedEntry;
 typedef struct { u32 stamp; } StampBox;
-typedef struct { TransCachedEntry *b[0x60]; } BucketLayer;
+typedef struct { F5_PTR_CELL(TransCachedEntry) b[0x60]; } BucketLayer;
 typedef struct SceneLightLink {
-    struct SceneLightLink *next;
+    F5_PTR_CELL(struct SceneLightLink) next;
 } SceneLightLink;
 typedef struct SceneDrawLink {
-    struct SceneDrawLink *next;
+    F5_PTR_CELL(struct SceneDrawLink) next;
 } SceneDrawLink;
 typedef struct SceneNode {
-    struct SceneNode *next;
+    F5_PTR_CELL(struct SceneNode) next;
     u8 pad4[8];
-    struct SceneNode *child;
-    SceneDrawLink *objs;
+    F5_PTR_CELL(struct SceneNode) child;
+    F5_PTR_CELL(SceneDrawLink) objs;
     u8 pad14[8];
     Mat34Flat mtx;
 } SceneNode;
 typedef struct ViewCtx {
     u32 f0;
-    SceneLightLink *lights;
+    F5_PTR_CELL(SceneLightLink) lights;
 } ViewCtx;
 typedef struct {
     u32 w;
@@ -769,8 +769,8 @@ typedef struct HalBitmap {
     u8 pad00[8];
     u16 cols;
     u16 rows;
-    u16 *tiles;
-    CoordPair *coords;
+    F5_PTR_CELL(u16) tiles;
+    F5_PTR_CELL(CoordPair) coords;
     u32 flags;
     f32 pos_x;
     f32 pos_y;
@@ -788,24 +788,24 @@ typedef struct HalViewOrigin {
     s32 origin_y;
 } HalViewOrigin;
 typedef struct StampNode {
-    struct StampNode *next;
+    F5_PTR_CELL(struct StampNode) next;
     u16 x;
     u16 y;
 } StampNode;
 typedef struct BitmapStampTable {
-    StampNode **heads;
-    u8 *tags;
+    F5_PTR_CELL(F5Ptr32) heads;
+    F5_PTR_CELL(u8) tags;
 } BitmapStampTable;
 typedef struct BitmapNode {
-    struct BitmapNode *next;
-    Gfx *dl;
+    F5_PTR_CELL(struct BitmapNode) next;
+    F5_PTR_CELL(Gfx) dl;
 } BitmapNode;
 typedef struct TransBucketView {
-    void *pad[0x40];
-    BitmapNode *bm[0x20];
+    F5_PTR_CELL(void) pad[0x40];
+    F5_PTR_CELL(BitmapNode) bm[0x20];
 } TransBucketView;
 typedef struct Node {
-    struct Node *next;
+    F5_PTR_CELL(struct Node) next;
 } Node;
 typedef struct ViewSlot {
     u8 pad[4];
@@ -823,9 +823,9 @@ typedef struct Vp_t {
     s16 vtrans[4];
 } Vp_t;
 typedef struct SolidPassEntry {
-    Gfx *dl;
-    void *m1;
-    void *m2;
+    F5_PTR_CELL(Gfx) dl;
+    F5_PTR_CELL(void) m1;
+    F5_PTR_CELL(void) m2;
 } SolidPassEntry;
 typedef struct ViewRec {
     u16 first_solid;
@@ -833,10 +833,10 @@ typedef struct ViewRec {
     u16 pad[4];
 } ViewRec;
 typedef struct HalViewPass {
-    void *root;
+    F5_PTR_CELL(void) root;
     u32 lights;
-    void *bm1;
-    void *bm0;
+    F5_PTR_CELL(void) bm1;
+    F5_PTR_CELL(void) bm0;
     s32 width;
     s32 height;
     u16 pad18;
@@ -938,16 +938,16 @@ typedef struct {
     s32 f2C;
 } HalDriver;
 typedef struct {
-    void *heads;
-    u8 *stamps;
+    F5_PTR_CELL(void) heads;
+    F5_PTR_CELL(u8) stamps;
 } TexBucketMem;
 typedef struct {
-    void *heads[0x400];
+    F5_PTR_CELL(void) heads[0x400];
     u8 stamps[0x400];
 } DepthBucketMem;
 typedef struct DLChunkBuf {
-    struct DLChunkBuf *next;
-    struct DLChunkBuf *prev;
+    F5_PTR_CELL(struct DLChunkBuf) next;
+    F5_PTR_CELL(struct DLChunkBuf) prev;
     u8 data[0x100];
 } DLChunkBuf;
 typedef struct {
@@ -961,7 +961,7 @@ typedef struct {
 } StampGenTagView;
 typedef struct {
     u8 pad00[0x38];
-    void *f38;
+    F5_PTR_CELL(void) f38;
     s32 f3C;
 } ViLatchEntry;
 typedef struct {
@@ -1023,12 +1023,12 @@ typedef struct HalCtxClipColor {
 } HalCtxClipColor;
 typedef struct HalCtxSlots {
     u8 pad[0x6C];
-    void *arr[4];
+    F5_PTR_CELL(void) arr[4];
 } HalCtxSlots;
 typedef struct DLChunkLink {
-    struct DLChunkLink *next;
+    F5_PTR_CELL(struct DLChunkLink) next;
 } DLChunkLink;
-typedef struct SegPool { s32 *buf; u8 cnt; } SegPool;
+typedef struct SegPool { F5_PTR_CELL(s32) buf; u8 cnt; } SegPool;
 typedef struct TimerCtx {
     u8 pad[0x10];
     s32 f10;
@@ -1045,7 +1045,7 @@ typedef struct HalCtxBucketLimit {
 } HalCtxBucketLimit;
 typedef struct BufInfo {
     s32 f0;
-    u8 *f4;
+    F5_PTR_CELL(u8) f4;
 } BufInfo;
 typedef struct PoolBuf {
     u8 pad[0x1000];
@@ -1170,15 +1170,15 @@ extern void hal_MtxMul(Mat34Flat *, Mat34Flat *, Mat34Flat *);
 
 typedef union {
     struct {
-        void *trans[0x40];
-        void *ovl[0x20];
+        F5_PTR_CELL(void) trans[0x40];
+        F5_PTR_CELL(void) ovl[0x20];
     } split;
-    void *all[0x60];
+    F5_PTR_CELL(void) all[0x60];
 } SegBucket;
 typedef struct {
-    Gfx *dl;
-    void *mat;
-    void *obj;
+    F5_PTR_CELL(Gfx) dl;
+    F5_PTR_CELL(void) mat;
+    F5_PTR_CELL(void) obj;
 } SolidSegRecord;
 
 extern s32 child_link_frame_count;
@@ -1265,16 +1265,16 @@ static __inline__ void prepend_chain(DLChunk *arg0) {
     DLChunk *head;
     if (arg0 != NULL) {
         tail = arg0;
-        while (tail->next != NULL) {
-            tail = tail->next;
+        while (F5_PTR_GET(tail->next, DLChunk) != NULL) {
+            tail = F5_PTR_GET(tail->next, DLChunk);
         }
         head = F5_PTR_GET(dl_arena_freelist_pp, DLChunk);
-        tail->next = head;
+        F5_PTR_SET(tail->next, DLChunk, head);
         if (head != NULL) {
-            head->prev = tail;
+            F5_PTR_SET(head->prev, DLChunk, tail);
         }
         F5_PTR_SET(dl_arena_freelist_pp, DLChunk, arg0);
-        arg0->prev = NULL;
+        F5_PTR_SET(arg0->prev, DLChunk, NULL);
     }
 }
 
@@ -1299,22 +1299,22 @@ static __inline__ DLChunk *pop_chunk(void) {
         if (res != NULL) {
             DLChunk *tail = res;
             DLChunk *head;
-            while (tail->next != NULL) {
-                tail = tail->next;
+            while (F5_PTR_GET(tail->next, DLChunk) != NULL) {
+                tail = F5_PTR_GET(tail->next, DLChunk);
             }
             head = F5_PTR_GET(dl_arena_freelist_pp, DLChunk);
-            tail->next = head;
+            F5_PTR_SET(tail->next, DLChunk, head);
             if (head != NULL) {
-                head->prev = tail;
+                F5_PTR_SET(head->prev, DLChunk, tail);
             }
             F5_PTR_SET(dl_arena_freelist_pp, DLChunk, res);
-            res->prev = NULL;
+            F5_PTR_SET(res->prev, DLChunk, NULL);
         }
         res = F5_PTR_GET(dl_arena_freelist_pp, DLChunk);
     }
-    F5_PTR_SET(dl_arena_freelist_pp, DLChunk, F5_PTR_GET(dl_arena_freelist_pp, DLChunk)->next);
+    F5_PTR_SET(dl_arena_freelist_pp, DLChunk, F5_PTR_GET(F5_PTR_GET(dl_arena_freelist_pp, DLChunk)->next, DLChunk));
     if (F5_PTR_GET(dl_arena_freelist_pp, DLChunk) != NULL) {
-        F5_PTR_GET(dl_arena_freelist_pp, DLChunk)->prev = NULL;
+        F5_PTR_SET(F5_PTR_GET(dl_arena_freelist_pp, DLChunk)->prev, DLChunk, NULL);
     }
     return res;
 }
@@ -1324,10 +1324,10 @@ Gfx *dl_chunk_new(void) {
     if (F5_PTR_LOAD(F5_PTR_GET(g_dl_lane_head_ptr_slots, F5Ptr32), DLChunk) == NULL) {
         F5_PTR_STORE(F5_PTR_GET(g_dl_lane_head_ptr_slots, F5Ptr32), DLChunk, c);
     } else {
-        F5_PTR_LOAD(F5_PTR_GET(g_dl_lane_tail_ptr_slots, F5Ptr32), DLChunk)->next = c;
-        c->prev = F5_PTR_LOAD(F5_PTR_GET(g_dl_lane_tail_ptr_slots, F5Ptr32), DLChunk);
+        F5_PTR_SET(F5_PTR_LOAD(F5_PTR_GET(g_dl_lane_tail_ptr_slots, F5Ptr32), DLChunk)->next, DLChunk, c);
+        F5_PTR_SET(c->prev, DLChunk, F5_PTR_LOAD(F5_PTR_GET(g_dl_lane_tail_ptr_slots, F5Ptr32), DLChunk));
     }
-    c->next = NULL;
+    F5_PTR_SET(c->next, DLChunk, NULL);
     F5_PTR_STORE(F5_PTR_GET(g_dl_lane_tail_ptr_slots, F5Ptr32), DLChunk, c);
     F5_PTR_SET(dl_capacity_watermark, Gfx, (Gfx *)((u8 *)c + 0x100));
     return (Gfx *)((u8 *)c + 8);
@@ -1336,9 +1336,9 @@ Gfx *dl_chunk_new(void) {
 void *dl_vtx_chunk_alloc(void) {
     DLChunk *c = pop_chunk();
     if (F5_PTR_LOAD(F5_PTR_GET(g_dl_cur_vtx_chunk_head_ptr, F5Ptr32), DLChunk) != NULL) {
-        F5_PTR_LOAD(F5_PTR_GET(g_dl_cur_vtx_chunk_head_ptr, F5Ptr32), DLChunk)->prev = c;
+        F5_PTR_SET(F5_PTR_LOAD(F5_PTR_GET(g_dl_cur_vtx_chunk_head_ptr, F5Ptr32), DLChunk)->prev, DLChunk, c);
     }
-    c->next = F5_PTR_LOAD(F5_PTR_GET(g_dl_cur_vtx_chunk_head_ptr, F5Ptr32), DLChunk);
+    F5_PTR_SET(c->next, DLChunk, F5_PTR_LOAD(F5_PTR_GET(g_dl_cur_vtx_chunk_head_ptr, F5Ptr32), DLChunk));
     F5_PTR_STORE(F5_PTR_GET(g_dl_cur_vtx_chunk_head_ptr, F5Ptr32), DLChunk, c);
     return (Gfx *)((u8 *)c + 8);
 }
@@ -1346,9 +1346,9 @@ void *dl_vtx_chunk_alloc(void) {
 void *dl_col_chunk_alloc(void) {
     DLChunk *c = pop_chunk();
     if (F5_PTR_LOAD(F5_PTR_GET(g_dl_cur_col_chunk_head_ptr, F5Ptr32), DLChunk) != NULL) {
-        F5_PTR_LOAD(F5_PTR_GET(g_dl_cur_col_chunk_head_ptr, F5Ptr32), DLChunk)->prev = c;
+        F5_PTR_SET(F5_PTR_LOAD(F5_PTR_GET(g_dl_cur_col_chunk_head_ptr, F5Ptr32), DLChunk)->prev, DLChunk, c);
     }
-    c->next = F5_PTR_LOAD(F5_PTR_GET(g_dl_cur_col_chunk_head_ptr, F5Ptr32), DLChunk);
+    F5_PTR_SET(c->next, DLChunk, F5_PTR_LOAD(F5_PTR_GET(g_dl_cur_col_chunk_head_ptr, F5Ptr32), DLChunk));
     F5_PTR_STORE(F5_PTR_GET(g_dl_cur_col_chunk_head_ptr, F5Ptr32), DLChunk, c);
     return (Gfx *)((u8 *)c + 8);
 }
@@ -1356,9 +1356,9 @@ void *dl_col_chunk_alloc(void) {
 void *dl_poly_chunk_alloc(void) {
     DLChunk *c = pop_chunk();
     if (F5_PTR_LOAD(F5_PTR_GET(g_dl_cur_poly_chunk_head_ptr, F5Ptr32), DLChunk) != NULL) {
-        F5_PTR_LOAD(F5_PTR_GET(g_dl_cur_poly_chunk_head_ptr, F5Ptr32), DLChunk)->prev = c;
+        F5_PTR_SET(F5_PTR_LOAD(F5_PTR_GET(g_dl_cur_poly_chunk_head_ptr, F5Ptr32), DLChunk)->prev, DLChunk, c);
     }
-    c->next = F5_PTR_LOAD(F5_PTR_GET(g_dl_cur_poly_chunk_head_ptr, F5Ptr32), DLChunk);
+    F5_PTR_SET(c->next, DLChunk, F5_PTR_LOAD(F5_PTR_GET(g_dl_cur_poly_chunk_head_ptr, F5Ptr32), DLChunk));
     F5_PTR_STORE(F5_PTR_GET(g_dl_cur_poly_chunk_head_ptr, F5Ptr32), DLChunk, c);
     return (Gfx *)((u8 *)c + 8);
 }
@@ -1366,9 +1366,9 @@ void *dl_poly_chunk_alloc(void) {
 void *dl_patch_chunk_alloc(void) {
     DLChunk *c = pop_chunk();
     if (F5_PTR_LOAD(F5_PTR_GET(g_dl_cur_patch_chunk_head_ptr, F5Ptr32), DLChunk) != NULL) {
-        F5_PTR_LOAD(F5_PTR_GET(g_dl_cur_patch_chunk_head_ptr, F5Ptr32), DLChunk)->prev = c;
+        F5_PTR_SET(F5_PTR_LOAD(F5_PTR_GET(g_dl_cur_patch_chunk_head_ptr, F5Ptr32), DLChunk)->prev, DLChunk, c);
     }
-    c->next = F5_PTR_LOAD(F5_PTR_GET(g_dl_cur_patch_chunk_head_ptr, F5Ptr32), DLChunk);
+    F5_PTR_SET(c->next, DLChunk, F5_PTR_LOAD(F5_PTR_GET(g_dl_cur_patch_chunk_head_ptr, F5Ptr32), DLChunk));
     F5_PTR_STORE(F5_PTR_GET(g_dl_cur_patch_chunk_head_ptr, F5Ptr32), DLChunk, c);
     return (Gfx *)((u8 *)c + 8);
 }
@@ -1376,15 +1376,15 @@ void *dl_patch_chunk_alloc(void) {
 static __inline__ void free_chain(BlockNode *head) {
     if (head != NULL) {
         BlockNode *tail = head;
-        while (tail->next != NULL) {
-            tail = tail->next;
+        while (F5_PTR_GET(tail->next, BlockNode) != NULL) {
+            tail = F5_PTR_GET(tail->next, BlockNode);
         }
-        tail->next = (BlockNode *)F5_PTR_GET(dl_arena_freelist_pp, DLChunk);
+        F5_PTR_SET(tail->next, BlockNode, (BlockNode *)F5_PTR_GET(dl_arena_freelist_pp, DLChunk));
         if (F5_PTR_GET(dl_arena_freelist_pp, DLChunk) != NULL) {
-            F5_PTR_GET(dl_arena_freelist_pp, DLChunk)->prev = (DLChunk *)tail;
+            F5_PTR_SET(F5_PTR_GET(dl_arena_freelist_pp, DLChunk)->prev, DLChunk, (DLChunk *)tail);
         }
         F5_PTR_SET(dl_arena_freelist_pp, DLChunk, (DLChunk *)head);
-        head->prev = NULL;
+        F5_PTR_SET(head->prev, BlockNode, NULL);
     }
 }
 
@@ -1392,13 +1392,13 @@ void dl_inflight_batch_freelist_drain(void) {
     s32 i, j;
 
     for (i = 0; i < g_dl_uncache_slot_count; i++) {
-        free_chain(g_dl_uncache_slots[i].f0);
+        free_chain(F5_PTR_GET(g_dl_uncache_slots[i].f0, BlockNode));
         for (j = 0; j < 2; j++) {
-            free_chain(g_dl_uncache_slots[i].f4[j]);
-            free_chain(g_dl_uncache_slots[i].fC[j]);
+            free_chain(F5_PTR_GET(g_dl_uncache_slots[i].f4[j], BlockNode));
+            free_chain(F5_PTR_GET(g_dl_uncache_slots[i].fC[j], BlockNode));
         }
-        free_chain(g_dl_uncache_slots[i].f18);
-        free_chain(g_dl_uncache_slots[i].f14);
+        free_chain(F5_PTR_GET(g_dl_uncache_slots[i].f18, BlockNode));
+        free_chain(F5_PTR_GET(g_dl_uncache_slots[i].f14, BlockNode));
     }
     g_dl_uncache_slot_count = 0;
 }
@@ -1411,17 +1411,17 @@ void dl_cached_obj_patch_buffers(CachedMeshObj *arg0) {
         s32 i;
 
         arg0->flags &= ~0x60;
-        p2 = arg0->f44[(arg0->f2C & 0x80000000U) == 0];
-        pt = arg0->f58;
-        p1 = arg0->f4C[(arg0->f2C & 0x80000000U) == 0];
-        while (p2->next != NULL) {
-            p2 = p2->next;
+        p2 = F5_PTR_GET(arg0->f44[(arg0->f2C & 0x80000000U) == 0], DataBlockNode);
+        pt = F5_PTR_GET(arg0->f58, DataBlockNode);
+        p1 = F5_PTR_GET(arg0->f4C[(arg0->f2C & 0x80000000U) == 0], DataBlockNode);
+        while (F5_PTR_GET(p2->next, DataBlockNode) != NULL) {
+            p2 = F5_PTR_GET(p2->next, DataBlockNode);
         }
-        while (p1->next != NULL) {
-            p1 = p1->next;
+        while (F5_PTR_GET(p1->next, DataBlockNode) != NULL) {
+            p1 = F5_PTR_GET(p1->next, DataBlockNode);
         }
-        while (pt->next != NULL) {
-            pt = pt->next;
+        while (F5_PTR_GET(pt->next, DataBlockNode) != NULL) {
+            pt = F5_PTR_GET(pt->next, DataBlockNode);
         }
         i = 0;
         while (p2 != NULL || p1 != NULL) {
@@ -1430,15 +1430,15 @@ void dl_cached_obj_patch_buffers(CachedMeshObj *arg0) {
             switch (entry >> 24) {
             case DL_PATCH_VTX:
                 cmd[1] = (u32)p2->data;
-                p2 = p2->prev;
+                p2 = F5_PTR_GET(p2->prev, DataBlockNode);
                 break;
             case DL_PATCH_COL:
                 cmd[1] = (u32)p1->data;
-                p1 = p1->prev;
+                p1 = F5_PTR_GET(p1->prev, DataBlockNode);
                 break;
             }
             if (i == 0x40) {
-                pt = pt->prev;
+                pt = F5_PTR_GET(pt->prev, DataBlockNode);
                 i = 0;
             }
         }
@@ -1453,12 +1453,12 @@ static __inline__ GfxCmd *start_batch(GfxCmd *dl, s32 arg1) {
     }
     if (arg1 & 0x40000000) {
         if (g_dl_patch_batch.count >= 0x40) {
-            g_dl_patch_batch.list = dl_patch_chunk_alloc();
+            F5_PTR_SET(g_dl_patch_batch.list, u32, dl_patch_chunk_alloc());
             g_dl_patch_batch.count = 0;
         }
-        g_dl_patch_batch.list[g_dl_patch_batch.count++] = (u32)dl & 0xFFFFFF;
+        F5_PTR_GET(g_dl_patch_batch.list, u32)[g_dl_patch_batch.count++] = (u32)dl & 0xFFFFFF;
     }
-    ((VtxBatch *)&g_dl_vtx_batch)->dl = dl;
+    F5_PTR_SET(((VtxBatch *)&g_dl_vtx_batch)->dl, GfxCmd, dl);
     dl++;
     ((VtxBatch *)&g_dl_vtx_batch)->count = 0;
     ((VtxBatch *)&g_dl_vtx_batch)->f4 = dl_vtx_chunk_alloc();
@@ -1466,7 +1466,7 @@ static __inline__ GfxCmd *start_batch(GfxCmd *dl, s32 arg1) {
 }
 
 GfxCmd *dl_vtx_batch_flush_and_open(GfxCmd *arg0, s32 arg1) {
-    GfxCmd *dl = ((VtxBatch *)&g_dl_vtx_batch)->dl;
+    GfxCmd *dl = F5_PTR_GET(((VtxBatch *)&g_dl_vtx_batch)->dl, GfxCmd);
     u8 n = ((VtxBatch *)&g_dl_vtx_batch)->count;
 
     dl->w0 = ((((n << 10) | (((n * 8) + 15) & 0xFFF0) - 1) & 0xFFFF) | 0x04000000);
@@ -1557,7 +1557,7 @@ void dl_cmd_append(u8 clearColor, u8 clearDepth) {
 
     if (F5_PTR_GET(ushort_tbl_p, ClearRectList) == NULL) {
         defaultList.count = 1;
-        defaultList.rects = &defaultRect;
+        F5_PTR_SET(defaultList.rects, ClearRect, &defaultRect);
         defaultRect.x0 = rec_edge_lo_a;
         defaultRect.y0 = rec_span_lo_b;
         defaultRect.x1 = rec_edge_hi_a;
@@ -1567,7 +1567,7 @@ void dl_cmd_append(u8 clearColor, u8 clearDepth) {
         list = F5_PTR_GET(ushort_tbl_p, ClearRectList);
     }
 
-    r = list->rects;
+    r = F5_PTR_GET(list->rects, ClearRect);
     for (i = 0; i < list->count; i++) {
         u16 x0;
         u16 y0;
@@ -1681,10 +1681,10 @@ s32 ring_cursor_zeroer(void) {
     F5_PTR_SET(ring_write_cursor, FixedMtx, (FixedMtx *)((HalCtxFb *)&coldtbl_ptr)->f88[((HalCtxFb *)&coldtbl_ptr)->f61]);
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 0x40; j++) {
-            g_dl_seg_buckets[i].split.trans[j] = NULL;
+            F5_PTR_SET(g_dl_seg_buckets[i].split.trans[j], void, NULL);
         }
         for (j = 0; j < 0x20; j++) {
-            g_dl_seg_buckets[i].split.ovl[j] = NULL;
+            F5_PTR_SET(g_dl_seg_buckets[i].split.ovl[j], void, NULL);
         }
     }
     g_dl_renderer_table_cursor = 0;
@@ -1727,7 +1727,7 @@ s32 dl_frame_consume(void) {
         s32 s0 = dl_seg_record_table[v].solidStart;
 
         CHECK_DL_CUR();
-        EMIT_GFX_CUR(0x06000000, (u32)g_dl_seg_records[s0].dl - 8);
+        EMIT_GFX_CUR(0x06000000, F5_PTR_ADDR(F5_PTR_GET(g_dl_seg_records[s0].dl, Gfx)) - 8);
         s0++;
 
         for (i = dl_seg_record_table[v].hook1Start; i < dl_seg_record_table[v].hook1End; i++) {
@@ -1736,16 +1736,16 @@ s32 dl_frame_consume(void) {
         }
 
         for (; s0 < dl_seg_record_table[v].solidEnd; s0++) {
-            if (g_dl_seg_records[s0].mat != NULL) {
+            if (F5_PTR_GET(g_dl_seg_records[s0].mat, void) != NULL) {
                 CHECK_DL_CUR();
-                EMIT_GFX_CUR(0x01020040, (u32)g_dl_seg_records[s0].mat);
+                EMIT_GFX_CUR(0x01020040, F5_PTR_ADDR(F5_PTR_GET(g_dl_seg_records[s0].mat, void)));
             }
             CHECK_DL_CUR();
-            EMIT_GFX_CUR(0x06000000, (u32)g_dl_seg_records[s0].dl - 8);
+            EMIT_GFX_CUR(0x06000000, F5_PTR_ADDR(F5_PTR_GET(g_dl_seg_records[s0].dl, Gfx)) - 8);
         }
 
         for (b = 0x3F; b >= 0; b--) {
-            TransEntry *te = (TransEntry *)g_dl_seg_buckets[v].split.trans[b];
+            TransEntry *te = (TransEntry *)F5_PTR_GET(g_dl_seg_buckets[v].split.trans[b], void);
             while (te != NULL) {
                 if (te->mat != 0) {
                     CHECK_DL_CUR();
@@ -1753,7 +1753,7 @@ s32 dl_frame_consume(void) {
                 }
                 CHECK_DL_CUR();
                 EMIT_GFX_CUR(0x06000000, te->dl - 8);
-                te = te->next;
+                te = F5_PTR_GET(te->next, TransEntry);
             }
         }
 
@@ -1763,11 +1763,11 @@ s32 dl_frame_consume(void) {
         }
 
         for (b = 0x1F; b >= 0; b--) {
-            TransEntry *te = (TransEntry *)g_dl_seg_buckets[v].split.ovl[b];
+            TransEntry *te = (TransEntry *)F5_PTR_GET(g_dl_seg_buckets[v].split.ovl[b], void);
             while (te != NULL) {
                 CHECK_DL_CUR();
                 EMIT_GFX_CUR(0x06000000, te->dl - 8);
-                te = te->next;
+                te = F5_PTR_GET(te->next, TransEntry);
             }
         }
     }
@@ -1920,7 +1920,7 @@ s32 frame_post_seal_gc(void) {
             ((HalCtxSync *)&coldtbl_ptr)->f66 = 1;
             ((HalCtxSync *)&coldtbl_ptr)->f65 = 1;
             g_dl_gfx_task_msg.kind = 1;
-            g_dl_gfx_task_msg.ptr = &vi_latch_cfg_entries;
+            F5_PTR_SET(g_dl_gfx_task_msg.ptr, void, &vi_latch_cfg_entries);
             osSendMesg(&ai_done_response_ring, &g_dl_gfx_task_msg, 0);
             if (hadRdp != 0) {
                 osRecvMesg(&present_barrier_msgq, NULL, 1);
@@ -1976,12 +1976,12 @@ static __inline__ GfxCmd *start_batch_u19(GfxCmd *dl, s32 arg1) {
     }
     if (arg1 & 0x40000000) {
         if (g_dl_patch_batch.count >= 0x40) {
-            g_dl_patch_batch.list = dl_patch_chunk_alloc();
+            F5_PTR_SET(g_dl_patch_batch.list, u32, dl_patch_chunk_alloc());
             g_dl_patch_batch.count = 0;
         }
-        g_dl_patch_batch.list[g_dl_patch_batch.count++] = ((u32)dl & 0xFFFFFF) | 0x01000000;
+        F5_PTR_GET(g_dl_patch_batch.list, u32)[g_dl_patch_batch.count++] = ((u32)dl & 0xFFFFFF) | 0x01000000;
     }
-    ((BatchC028 *)&g_dl_col_batch)->dl = dl;
+    F5_PTR_SET(((BatchC028 *)&g_dl_col_batch)->dl, GfxCmd, dl);
     dl++;
     ((BatchC028 *)&g_dl_col_batch)->count = 0;
     ((BatchC028 *)&g_dl_col_batch)->f4 = dl_col_chunk_alloc();
@@ -1989,7 +1989,7 @@ static __inline__ GfxCmd *start_batch_u19(GfxCmd *dl, s32 arg1) {
 }
 
 GfxCmd *dl_col_batch_flush_and_open(GfxCmd *arg0, s32 arg1) {
-    GfxCmd *dl = ((BatchC028 *)&g_dl_col_batch)->dl;
+    GfxCmd *dl = F5_PTR_GET(((BatchC028 *)&g_dl_col_batch)->dl, GfxCmd);
 
     dl->w0 = (((((((BatchC028 *)&g_dl_col_batch)->count * 4) + 15) & 0xFFF0) - 1) & 0xFFFF) | 0x02000000;
     dl->w1 = ((BatchC028 *)&g_dl_col_batch)->f4;
@@ -2017,7 +2017,7 @@ static inline Gfx *alloc_colors(Gfx *dl, u8 *colIdx, u32 **pColPtr, u8 count, u3
             colIdx[0] = base + 12;
         }
     }
-    *pColPtr = &((ColorBuf *)&g_dl_col_batch)->buf[((ColorBuf *)&g_dl_col_batch)->count];
+    *pColPtr = &F5_PTR_GET(((ColorBuf *)&g_dl_col_batch)->buf, u32)[((ColorBuf *)&g_dl_col_batch)->count];
     ((ColorBuf *)&g_dl_col_batch)->count += count;
     return dl;
 }
@@ -2038,10 +2038,10 @@ u32 dl_mesh_prim_emit(PolyHdr *poly, MeshObj *obj, u32 prevFlags, s32 lightArg) 
 
     if (obj->f2C & 0x40000000) {
         if (g_dl_poly_batch.count >= 64) {
-            g_dl_poly_batch.list = dl_poly_chunk_alloc();
+            F5_PTR_SET(g_dl_poly_batch.list, F5Ptr32, dl_poly_chunk_alloc());
             g_dl_poly_batch.count = 0;
         }
-        g_dl_poly_batch.list[g_dl_poly_batch.count++] = poly;
+        F5_PTR_SET(F5_PTR_GET(g_dl_poly_batch.list, F5_PTR_CELL(void))[g_dl_poly_batch.count++], void, poly);
     }
 
     dl = F5_PTR_GET(dl_write_cursor_ptr, Gfx);
@@ -2077,7 +2077,7 @@ u32 dl_mesh_prim_emit(PolyHdr *poly, MeshObj *obj, u32 prevFlags, s32 lightArg) 
                       obj->f2C);
 
     if (obj->flags & 1) {
-        Vec3f *src = (Vec3f *)obj->verts;
+        Vec3f *src = (Vec3f *)F5_PTR_GET(obj->verts, void);
         n = (flags & 8) ? 4 : 3;
         for (i = 0; i < n; i++) {
             Vec3f *v = &src[vtxIds[i]];
@@ -2086,7 +2086,7 @@ u32 dl_mesh_prim_emit(PolyHdr *poly, MeshObj *obj, u32 prevFlags, s32 lightArg) 
             vtxPtrs[i]->z = (s16)(s32)(v->z * 256.0f);
         }
     } else {
-        Vtx8 *src = (Vtx8 *)obj->verts;
+        Vtx8 *src = (Vtx8 *)F5_PTR_GET(obj->verts, void);
         *(Vtx8 *)vtxPtrs[0] = src[vtxIds[0]];
         *(Vtx8 *)vtxPtrs[1] = src[vtxIds[1]];
         *(Vtx8 *)vtxPtrs[2] = src[vtxIds[2]];
@@ -2179,7 +2179,7 @@ void dl_cached_prim_update(Prim *prim, u32 *colDst, u32 *colSrc, Vec3s *vtxDst, 
         s32 n = (pflags & 8) ? 4 : 3;
         s32 bit;
         if (oflags & 1) {
-            Vec3f *fv = (Vec3f *)obj->verts;
+            Vec3f *fv = (Vec3f *)F5_PTR_GET(obj->verts, void);
             s32 j = 0;
             bit = 1;
             for (i = 0; i < n; i++, bit <<= 1) {
@@ -2192,7 +2192,7 @@ void dl_cached_prim_update(Prim *prim, u32 *colDst, u32 *colSrc, Vec3s *vtxDst, 
                 }
             }
         } else {
-            Vec3s *sv = (Vec3s *)obj->verts;
+            Vec3s *sv = (Vec3s *)F5_PTR_GET(obj->verts, void);
             s32 j = 0;
             bit = 1;
             for (i = 0; i < n; i++, bit <<= 1) {
@@ -2427,7 +2427,7 @@ s32 *stamp_tag_sweep(void) {
         g_dl_stamp_gen_tag = 1;
     }
     for (i = 0; i < ((HalCtxBucketClear *)&coldtbl_ptr)->texBucketClearCount; i++) {
-        ((TexBucketTags *)&g_dl_tex_sort_buckets)->stamps[stamp_tag_cursor_a++] = 0;
+        F5_PTR_GET(((TexBucketTags *)&g_dl_tex_sort_buckets)->stamps, u8)[stamp_tag_cursor_a++] = 0;
         if (stamp_tag_cursor_a == ((HalCtxBucketClear *)&coldtbl_ptr)->numTexBuckets) {
             stamp_tag_cursor_a = 0;
         }
@@ -2448,7 +2448,7 @@ void stamp_bucket_writer(MeshGroupObj *obj, Mat34 *mat, s32 arg2, u8 *arg3, u8 *
     for (i = 31; i >= 0; i--) {
         g_dl_light_slot_flags[i] = 0;
     }
-    for (n = obj->list10; n != NULL; n = n->next) {
+    for (n = F5_PTR_GET(obj->list10, NodeLink); n != NULL; n = F5_PTR_GET(n->next, NodeLink)) {
         light_Transform(n, arg2);
     }
 
@@ -2456,8 +2456,8 @@ void stamp_bucket_writer(MeshGroupObj *obj, Mat34 *mat, s32 arg2, u8 *arg3, u8 *
     *arg3 = 0;
     *arg4 = 0;
 
-    for (g = obj->groups; g != NULL; g = g->next) {
-        PrimRef *p = g->prims;
+    for (g = F5_PTR_GET(obj->groups, Group20); g != NULL; g = F5_PTR_GET(g->next, Group20)) {
+        PrimRef *p = F5_PTR_GET(g->prims, void);
         u32 j;
         for (j = 0; j < g->count; j++) {
             if (!(p->flags & 0x100)) {
@@ -2468,13 +2468,13 @@ void stamp_bucket_writer(MeshGroupObj *obj, Mat34 *mat, s32 arg2, u8 *arg3, u8 *
                     *arg4 = 1;
                     vIdx = *(u16 *)((p->u.off & 0xFC) + (u32)p);
                     if (obj->flags & 1) {
-                        Vec3f *v = (Vec3f *)((vIdx * 0xC) + (u32)obj->verts);
+                        Vec3f *v = (Vec3f *)((vIdx * 0xC) + (u32)F5_PTR_GET(obj->verts, void));
                         z = (s32)(mat->m[2][0] * v->x + mat->m[2][1] * v->y + mat->m[2][2] * v->z + mat->tz);
                     } else {
                         f32 pos[3];
-                        pos[0] = (f32)((Vec3s *)((vIdx * 8) + (u32)obj->verts))->x * 0.00390625f;
-                        pos[1] = (f32)((Vec3s *)((vIdx * 8) + (u32)obj->verts))->y * 0.00390625f;
-                        pos[2] = (f32)((Vec3s *)((vIdx * 8) + (u32)obj->verts))->z * 0.00390625f;
+                        pos[0] = (f32)((Vec3s *)((vIdx * 8) + (u32)F5_PTR_GET(obj->verts, void)))->x * 0.00390625f;
+                        pos[1] = (f32)((Vec3s *)((vIdx * 8) + (u32)F5_PTR_GET(obj->verts, void)))->y * 0.00390625f;
+                        pos[2] = (f32)((Vec3s *)((vIdx * 8) + (u32)F5_PTR_GET(obj->verts, void)))->z * 0.00390625f;
                         z = (s32)(mat->m[2][0] * pos[0] + mat->m[2][1] * pos[1] + mat->m[2][2] * pos[2] + mat->tz);
                     }
                     i = (s32)(((f32)z * 256.0f) * 0.015625f);
@@ -2483,14 +2483,14 @@ void stamp_bucket_writer(MeshGroupObj *obj, Mat34 *mat, s32 arg2, u8 *arg3, u8 *
                         i |= 0x200;
                     }
                     e = pool++;
-                    e->item = p;
+                    F5_PTR_SET(e->item, void, p);
                     if (g_dl_depth_sort_buckets.stamps[i] == g_dl_stamp_gen_tag) {
-                        e->next = g_dl_depth_sort_buckets.heads[i];
+                        F5_PTR_SET(e->next, SortEntry, F5_PTR_GET(g_dl_depth_sort_buckets.heads[i], SortEntry));
                     } else {
-                        e->next = NULL;
+                        F5_PTR_SET(e->next, SortEntry, NULL);
                         g_dl_depth_sort_buckets.stamps[i] = g_dl_stamp_gen_tag;
                     }
-                    g_dl_depth_sort_buckets.heads[i] = e;
+                    F5_PTR_SET(g_dl_depth_sort_buckets.heads[i], SortEntry, e);
                 } else {
                     MatSlotTex *ms;
                     *arg3 = 1;
@@ -2505,14 +2505,14 @@ void stamp_bucket_writer(MeshGroupObj *obj, Mat34 *mat, s32 arg2, u8 *arg3, u8 *
                         i |= 1;
                     }
                     e = pool++;
-                    e->item = p;
-                    if (g_dl_tex_sort_buckets.stamps[i] == g_dl_stamp_gen_tag) {
-                        e->next = g_dl_tex_sort_buckets.heads[i];
+                    F5_PTR_SET(e->item, void, p);
+                    if (F5_PTR_GET(g_dl_tex_sort_buckets.stamps, u8)[i] == g_dl_stamp_gen_tag) {
+                        F5_PTR_SET(e->next, SortEntry, F5_PTR_GET(F5_PTR_GET(g_dl_tex_sort_buckets.heads, F5_PTR_CELL(SortEntry))[i], SortEntry));
                     } else {
-                        e->next = NULL;
-                        g_dl_tex_sort_buckets.stamps[i] = g_dl_stamp_gen_tag;
+                        F5_PTR_SET(e->next, SortEntry, NULL);
+                        F5_PTR_GET(g_dl_tex_sort_buckets.stamps, u8)[i] = g_dl_stamp_gen_tag;
                     }
-                    g_dl_tex_sort_buckets.heads[i] = e;
+                    F5_PTR_SET(F5_PTR_GET(g_dl_tex_sort_buckets.heads, F5_PTR_CELL(SortEntry))[i], SortEntry, e);
                 }
             }
             p = (PrimRef *)((u8 *)p + (p->u.f04 & 0x3F) * 4);
@@ -2596,31 +2596,31 @@ u8 dl_cached_mesh_update(s32 arg0, s32 arg1, MeshChunkObj *obj, s32 arg3) {
         g_dl_light_slot_flags[i] = 0;
     }
 
-    for (node = obj->nodes; node != NULL; node = node->next) {
+    for (node = F5_PTR_GET(obj->nodes, NodeLink); node != NULL; node = F5_PTR_GET(node->next, NodeLink)) {
         light_Transform(node, arg1);
     }
 
     bank = obj->f2C >> 31;
-    blk = obj->blocks;
+    blk = F5_PTR_GET(obj->blocks, PolyBlock);
     obj->f2C ^= 0x80000000;
     if (blk != NULL) {
-        while (blk->prev != NULL) {
-            blk = blk->prev;
+        while (F5_PTR_GET(blk->prev, PolyBlock) != NULL) {
+            blk = F5_PTR_GET(blk->prev, PolyBlock);
         }
-        if (obj->vtxChunks[bank] != NULL) {
+        if (F5_PTR_GET(obj->vtxChunks[bank], BufChunk) != NULL) {
             u8 f8;
             u8 f7;
 
             if (obj->flags & 0x40) {
-                curVtx = obj->vtxChunks[bank];
-                while (curVtx->prev != NULL) {
-                    curVtx = curVtx->prev;
+                curVtx = F5_PTR_GET(obj->vtxChunks[bank], BufChunk);
+                while (F5_PTR_GET(curVtx->prev, BufChunk) != NULL) {
+                    curVtx = F5_PTR_GET(curVtx->prev, BufChunk);
                 }
             }
             if (obj->flags & 0x20) {
-                curCol = obj->colChunks[bank];
-                while (curCol->prev != NULL) {
-                    curCol = curCol->prev;
+                curCol = F5_PTR_GET(obj->colChunks[bank], BufChunk);
+                while (F5_PTR_GET(curCol->prev, BufChunk) != NULL) {
+                    curCol = F5_PTR_GET(curCol->prev, BufChunk);
                 }
             }
             colIdx = 0;
@@ -2628,29 +2628,29 @@ u8 dl_cached_mesh_update(s32 arg0, s32 arg1, MeshChunkObj *obj, s32 arg3) {
             f8 = (obj->flags >> 8) & 1;
             f7 = (obj->flags >> 7) & 1;
             while (blk != NULL) {
-                u32 **p;
-                for (i = 0, p = blk->entries; i < 64 && *p != NULL; i++, p++) {
-                    if (*p != (u32 *)-1) {
+                F5_PTR_CELL(u32) *p;
+                for (i = 0, p = blk->entries; i < 64 && F5_PTR_GET(*p, u32) != NULL; i++, p++) {
+                    if (F5_PTR_GET(*p, u32) != F5_PTR(u32, -1)) {
                         if (obj->flags & 0x20) {
-                            if (**p & 0x30) {
-                                nColors = (**p & 8) ? 4 : 3;
+                            if (*F5_PTR_GET(*p, u32) & 0x30) {
+                                nColors = (*F5_PTR_GET(*p, u32) & 8) ? 4 : 3;
                             } else {
                                 nColors = 1;
                             }
                         }
                         if (obj->flags & 0x40) {
-                            nVerts = dl_vtx_cache_miss_mask(*p, &mask, vtxIdx);
+                            nVerts = dl_vtx_cache_miss_mask(F5_PTR_GET(*p, u32), &mask, vtxIdx);
                         }
                         if ((obj->flags & 0x20) && colIdx + nColors > 64) {
                             colIdx = 0;
-                            curCol = curCol->next;
+                            curCol = F5_PTR_GET(curCol->next, BufChunk);
                         }
                         if ((obj->flags & 0x40) && vtxIdx + nVerts > 32) {
                             vtxIdx = 0;
-                            curVtx = curVtx->next;
+                            curVtx = F5_PTR_GET(curVtx->next, BufChunk);
                         }
-                        if ((f8 && (**p & 0x200)) || (f7 && (**p & 0x400)) || (f8 == f7)) {
-                            dl_cached_prim_update(*p,
+                        if ((f8 && (*F5_PTR_GET(*p, u32) & 0x200)) || (f7 && (*F5_PTR_GET(*p, u32) & 0x400)) || (f8 == f7)) {
+                            dl_cached_prim_update(F5_PTR_GET(*p, u32),
                                           curCol->data + colIdx * 4,
                                           NULL,
                                           curVtx->data + vtxIdx * 8,
@@ -2662,10 +2662,10 @@ u8 dl_cached_mesh_update(s32 arg0, s32 arg1, MeshChunkObj *obj, s32 arg3) {
                     } else {
                         if (obj->flags & 0x20) {
                             colIdx = 0;
-                            curCol = curCol->next;
+                            curCol = F5_PTR_GET(curCol->next, BufChunk);
                         }
                         if (obj->flags & 0x40) {
-                            curVtx = curVtx->next;
+                            curVtx = F5_PTR_GET(curVtx->next, BufChunk);
                             vtx_cache_gen_w++;
                             vtxIdx = 0;
                             if (vtx_cache_gen_w == 0) {
@@ -2674,44 +2674,44 @@ u8 dl_cached_mesh_update(s32 arg0, s32 arg1, MeshChunkObj *obj, s32 arg3) {
                         }
                     }
                 }
-                blk = blk->next;
+                blk = F5_PTR_GET(blk->next, PolyBlock);
             }
         } else {
             F5_PTR_SET(g_dl_cur_vtx_chunk_head_ptr, F5Ptr32, (F5Ptr32 *)&obj->vtxChunks[bank]);
             F5_PTR_SET(g_dl_cur_col_chunk_head_ptr, F5Ptr32, (F5Ptr32 *)&obj->colChunks[bank]);
             vtxBuf = dl_vtx_chunk_alloc();
             colBuf = dl_col_chunk_alloc();
-            curVtx = obj->vtxChunks[bank ^ 1];
-            while (curVtx->prev != NULL) {
-                curVtx = curVtx->prev;
+            curVtx = F5_PTR_GET(obj->vtxChunks[bank ^ 1], BufChunk);
+            while (F5_PTR_GET(curVtx->prev, BufChunk) != NULL) {
+                curVtx = F5_PTR_GET(curVtx->prev, BufChunk);
             }
-            curCol = obj->colChunks[bank ^ 1];
-            while (curCol->prev != NULL) {
-                curCol = curCol->prev;
+            curCol = F5_PTR_GET(obj->colChunks[bank ^ 1], BufChunk);
+            while (F5_PTR_GET(curCol->prev, BufChunk) != NULL) {
+                curCol = F5_PTR_GET(curCol->prev, BufChunk);
             }
             colIdx = 0;
             vtxIdx = 0;
             while (blk != NULL) {
-                u32 **p;
-                for (i = 0, p = blk->entries; i < 64 && *p != NULL; i++, p++) {
-                    if (*p != (u32 *)-1) {
-                        if (**p & 0x30) {
-                            nColors = (**p & 8) ? 4 : 3;
+                F5_PTR_CELL(u32) *p;
+                for (i = 0, p = blk->entries; i < 64 && F5_PTR_GET(*p, u32) != NULL; i++, p++) {
+                    if (F5_PTR_GET(*p, u32) != F5_PTR(u32, -1)) {
+                        if (*F5_PTR_GET(*p, u32) & 0x30) {
+                            nColors = (*F5_PTR_GET(*p, u32) & 8) ? 4 : 3;
                         } else {
                             nColors = 1;
                         }
-                        nVerts = dl_vtx_cache_miss_mask(*p, &mask, vtxIdx);
+                        nVerts = dl_vtx_cache_miss_mask(F5_PTR_GET(*p, u32), &mask, vtxIdx);
                         if (colIdx + nColors > 64) {
                             colIdx = 0;
                             colBuf = dl_col_chunk_alloc();
-                            curCol = curCol->next;
+                            curCol = F5_PTR_GET(curCol->next, BufChunk);
                         }
                         if (vtxIdx + nVerts > 32) {
                             vtxIdx = 0;
                             vtxBuf = dl_vtx_chunk_alloc();
-                            curVtx = curVtx->next;
+                            curVtx = F5_PTR_GET(curVtx->next, BufChunk);
                         }
-                        dl_cached_prim_update(*p,
+                        dl_cached_prim_update(F5_PTR_GET(*p, u32),
                                       colBuf + colIdx * 4,
                                       curCol->data + colIdx * 4,
                                       vtxBuf + vtxIdx * 8,
@@ -2722,17 +2722,17 @@ u8 dl_cached_mesh_update(s32 arg0, s32 arg1, MeshChunkObj *obj, s32 arg3) {
                     } else {
                         colIdx = 0;
                         colBuf = dl_col_chunk_alloc();
-                        curCol = curCol->next;
+                        curCol = F5_PTR_GET(curCol->next, BufChunk);
                         vtxIdx = 0;
                         vtxBuf = dl_vtx_chunk_alloc();
-                        curVtx = curVtx->next;
+                        curVtx = F5_PTR_GET(curVtx->next, BufChunk);
                         vtx_cache_gen_w++;
                         if (vtx_cache_gen_w == 0) {
                             vtx_cache_gen_w = 1;
                         }
                     }
                 }
-                blk = blk->next;
+                blk = F5_PTR_GET(blk->next, PolyBlock);
             }
             vtx_cache_gen_w++;
             if (vtx_cache_gen_w == 0) {
@@ -2753,15 +2753,15 @@ static inline Gfx *init_vtx_buf(Gfx *dl, u32 objF2C) {
     CHECK_DL(dl);
     if (objF2C & 0x40000000) {
         if (g_dl_patch_batch.count >= 64) {
-            g_dl_patch_batch.list = dl_patch_chunk_alloc();
+            F5_PTR_SET(g_dl_patch_batch.list, u32, dl_patch_chunk_alloc());
             g_dl_patch_batch.count = 0;
         }
-        g_dl_patch_batch.list[g_dl_patch_batch.count++] = (u32)dl & 0xFFFFFF;
+        F5_PTR_GET(g_dl_patch_batch.list, u32)[g_dl_patch_batch.count++] = (u32)dl & 0xFFFFFF;
     }
-    ((VtxColBuf *)&g_dl_vtx_batch)->cmd = dl;
+    F5_PTR_SET(((VtxColBuf *)&g_dl_vtx_batch)->cmd, Gfx, dl);
     dl++;
     ((VtxColBuf *)&g_dl_vtx_batch)->count = 0;
-    ((VtxColBuf *)&g_dl_vtx_batch)->buf = dl_vtx_chunk_alloc();
+    F5_PTR_SET(((VtxColBuf *)&g_dl_vtx_batch)->buf, void, dl_vtx_chunk_alloc());
     return dl;
 }
 
@@ -2769,33 +2769,33 @@ static inline Gfx *init_col_buf(Gfx *dl, u32 objF2C) {
     CHECK_DL(dl);
     if (objF2C & 0x40000000) {
         if (g_dl_patch_batch.count >= 64) {
-            g_dl_patch_batch.list = dl_patch_chunk_alloc();
+            F5_PTR_SET(g_dl_patch_batch.list, u32, dl_patch_chunk_alloc());
             g_dl_patch_batch.count = 0;
         }
-        g_dl_patch_batch.list[g_dl_patch_batch.count++] = ((u32)dl & 0xFFFFFF) | 0x01000000;
+        F5_PTR_GET(g_dl_patch_batch.list, u32)[g_dl_patch_batch.count++] = ((u32)dl & 0xFFFFFF) | 0x01000000;
     }
-    g_dl_col_batch.cmd = dl;
+    F5_PTR_SET(g_dl_col_batch.cmd, Gfx, dl);
     dl++;
     g_dl_col_batch.count = 0;
-    g_dl_col_batch.buf = dl_col_chunk_alloc();
+    F5_PTR_SET(g_dl_col_batch.buf, void, dl_col_chunk_alloc());
     return dl;
 }
 
 static inline void end_vtx_batch(void) {
-    Gfx *dl = ((VtxColBuf *)&g_dl_vtx_batch)->cmd;
+    Gfx *dl = F5_PTR_GET(((VtxColBuf *)&g_dl_vtx_batch)->cmd, Gfx);
     u8 n = ((VtxColBuf *)&g_dl_vtx_batch)->count;
     dl->w0 = ((((n << 10) | (((n * 8) + 15) & 0xFFF0) - 1) & 0xFFFF) | 0x04000000);
     vtx_cache_gen_w++;
-    dl->w1 = (u32)((VtxColBuf *)&g_dl_vtx_batch)->buf;
+    dl->w1 = F5_PTR_ADDR(F5_PTR_GET(((VtxColBuf *)&g_dl_vtx_batch)->buf, void));
     if (vtx_cache_gen_w == 0) {
         vtx_cache_gen_w = 1;
     }
 }
 
 static inline void end_col_batch(void) {
-    Gfx *dl = g_dl_col_batch.cmd;
+    Gfx *dl = F5_PTR_GET(g_dl_col_batch.cmd, Gfx);
     dl->w0 = (((((g_dl_col_batch.count * 4) + 15) & 0xFFF0) - 1) & 0xFFFF) | 0x02000000;
-    dl->w1 = (u32)g_dl_col_batch.buf;
+    dl->w1 = F5_PTR_ADDR(F5_PTR_GET(g_dl_col_batch.buf, void));
 }
 
 s32 tile_stream_emit(HalMatrix *modelView, s32 viewToModel, MeshDlObj *obj, s32 lightArg, u8 addToLists) {
@@ -2840,12 +2840,12 @@ s32 tile_stream_emit(HalMatrix *modelView, s32 viewToModel, MeshDlObj *obj, s32 
 
     if (hasSolid != 0) {
         Gfx *dl = dl_chunk_new();
-        o1->solidDL = dl;
+        F5_PTR_SET(o1->solidDL, Gfx, dl);
         F5_PTR_SET(dl_write_cursor_ptr, Gfx, dl);
         if (addToLists != 0) {
-            g_dl_seg_records[dl_segment_count].dl = dl;
-            g_dl_seg_records[dl_segment_count].mat = F5_PTR_GET(ring_write_cursor, FixedMtx);
-            g_dl_seg_records[dl_segment_count].obj = o1;
+            F5_PTR_SET(g_dl_seg_records[dl_segment_count].dl, Gfx, dl);
+            F5_PTR_SET(g_dl_seg_records[dl_segment_count].mat, void, F5_PTR_GET(ring_write_cursor, FixedMtx));
+            F5_PTR_SET(g_dl_seg_records[dl_segment_count].obj, void, o1);
             dl_segment_count++;
         }
         F5_PTR_SET(dl_write_cursor_ptr, Gfx, rsp_render_state_block_build(F5_PTR_GET(dl_write_cursor_ptr, Gfx), objFlags, &sp1A, &sp1B));
@@ -2854,10 +2854,10 @@ s32 tile_stream_emit(HalMatrix *modelView, s32 viewToModel, MeshDlObj *obj, s32 
 
         prevMat = -1;
         for (i = 0; i < ((HalCtxTexBucketCount *)&coldtbl_ptr)->numTexBuckets; i++) {
-            if (((SolidBuckets *)&g_dl_tex_sort_buckets)->gen[i] == g_dl_stamp_gen_tag) {
+            if (F5_PTR_GET(((SolidBuckets *)&g_dl_tex_sort_buckets)->gen, u8)[i] == g_dl_stamp_gen_tag) {
                 s32 mat;
-                e = ((SolidBuckets *)&g_dl_tex_sort_buckets)->heads[i];
-                mat = e->poly->matIdx;
+                e = F5_PTR_GET(F5_PTR_GET(((SolidBuckets *)&g_dl_tex_sort_buckets)->heads, F5_PTR_CELL(PolySortEntry))[i], PolySortEntry);
+                mat = F5_PTR_GET(e->poly, PolyMatHdr)->matIdx;
                 if (mat != prevMat) {
                     bucket_dl_emit(mat, objFlags, ((i & ~1) == 0) ? 8 : 0, &sp1B, &sp1A);
                     prevMat = mat;
@@ -2868,10 +2868,10 @@ s32 tile_stream_emit(HalMatrix *modelView, s32 viewToModel, MeshDlObj *obj, s32 
                 } else {
                     EMIT_GFX_CUR(0xB6000000, 0x200);
                 }
-                prevFlags = ~e->poly->flags;
+                prevFlags = ~F5_PTR_GET(e->poly, PolyMatHdr)->flags;
                 do {
-                    prevFlags = dl_mesh_prim_emit(e->poly, o1, prevFlags, lightArg);
-                    e = e->next;
+                    prevFlags = dl_mesh_prim_emit(F5_PTR_GET(e->poly, PolyMatHdr), o1, prevFlags, lightArg);
+                    e = F5_PTR_GET(e->next, PolySortEntry);
                 } while (e != NULL);
             }
         }
@@ -2881,18 +2881,18 @@ s32 tile_stream_emit(HalMatrix *modelView, s32 viewToModel, MeshDlObj *obj, s32 
         CHECK_DL_CUR();
         EMIT_GFX_CUR(0xB8000000, 0);
     } else {
-        o1->solidDL = NULL;
+        F5_PTR_SET(o1->solidDL, Gfx, NULL);
     }
 
     if (hasTrans != 0) {
         if (hasSolid != 0 && (o1->f2C & 0x40000000)) {
             if (g_dl_poly_batch.count >= 64) {
-                g_dl_poly_batch.list = dl_poly_chunk_alloc();
+                F5_PTR_SET(g_dl_poly_batch.list, F5Ptr32, dl_poly_chunk_alloc());
                 g_dl_poly_batch.count = 0;
             }
-            g_dl_poly_batch.list[g_dl_poly_batch.count++] = (void *)-1;
+            F5_PTR_SET(F5_PTR_GET(g_dl_poly_batch.list, F5_PTR_CELL(void))[g_dl_poly_batch.count++], void, (void *)-1);
         }
-        o1->transDL = F5_PTR_SET(dl_write_cursor_ptr, Gfx, dl_chunk_new());
+        F5_PTR_SET(o1->transDL, Gfx, F5_PTR_SET(dl_write_cursor_ptr, Gfx, dl_chunk_new()));
         if (addToLists != 0) {
             s32 bucket;
             s32 idx;
@@ -2912,11 +2912,11 @@ s32 tile_stream_emit(HalMatrix *modelView, s32 viewToModel, MeshDlObj *obj, s32 
                 child_link_frame_count = idx + 1;
                 te = &arr[idx];
             }
-            te->next = g_dl_seg_buckets[frame_seg_counter].split.trans[bucket];
-            g_dl_seg_buckets[frame_seg_counter].split.trans[bucket] = te;
-            te->dl = F5_PTR_GET(dl_write_cursor_ptr, Gfx);
-            te->mat = F5_PTR_GET(ring_write_cursor, FixedMtx);
-            te->obj = o1;
+            F5_PTR_SET(te->next, TransPolyEntry, F5_PTR_GET(g_dl_seg_buckets[frame_seg_counter].split.trans[bucket], void));
+            F5_PTR_SET(g_dl_seg_buckets[frame_seg_counter].split.trans[bucket], void, te);
+            F5_PTR_SET(te->dl, Gfx, F5_PTR_GET(dl_write_cursor_ptr, Gfx));
+            te->mat = F5_PTR_ADDR(F5_PTR_GET(ring_write_cursor, FixedMtx));
+            F5_PTR_SET(te->obj, void, o1);
             te->onlyTrans = (hasSolid == 0);
         }
         F5_PTR_SET(dl_write_cursor_ptr, Gfx, rsp_render_state_block_build(F5_PTR_GET(dl_write_cursor_ptr, Gfx), objFlags, &sp1A, &sp1B));
@@ -2927,14 +2927,14 @@ s32 tile_stream_emit(HalMatrix *modelView, s32 viewToModel, MeshDlObj *obj, s32 
         {
         for (b = 0x3FF; b >= 0; b--) {
             if (((TransBuckets *)&g_dl_depth_sort_buckets)->gen[b] == g_dl_stamp_gen_tag) {
-                e = ((TransBuckets *)&g_dl_depth_sort_buckets)->heads[b];
-                prevFlags = ~e->poly->flags;
+                e = F5_PTR_GET(((TransBuckets *)&g_dl_depth_sort_buckets)->heads[b], PolySortEntry);
+                prevFlags = ~F5_PTR_GET(e->poly, PolyMatHdr)->flags;
                 do {
-                    i = e->poly->matIdx;
+                    i = F5_PTR_GET(e->poly, PolyMatHdr)->matIdx;
                     if ((s32)i != prevMat) {
                         CHECK_DL_CUR();
                         EMIT_GFX_CUR(0xE7000000, 0);
-                        material_stamp_pair_emit((u16)i, objFlags, ((e->poly->flags & 4) == 0) ? 8 : 0, &sp1B);
+                        material_stamp_pair_emit((u16)i, objFlags, ((F5_PTR_GET(e->poly, PolyMatHdr)->flags & 4) == 0) ? 8 : 0, &sp1B);
                         CHECK_DL_CUR();
                         if (b & 0x200) {
                             EMIT_GFX_CUR(0xB7000000, 0x200);
@@ -2943,8 +2943,8 @@ s32 tile_stream_emit(HalMatrix *modelView, s32 viewToModel, MeshDlObj *obj, s32 
                         }
                         prevMat = i;
                     }
-                    prevFlags = dl_mesh_prim_emit(e->poly, o1, prevFlags, lightArg);
-                    e = e->next;
+                    prevFlags = dl_mesh_prim_emit(F5_PTR_GET(e->poly, PolyMatHdr), o1, prevFlags, lightArg);
+                    e = F5_PTR_GET(e->next, PolySortEntry);
                 } while (e != NULL);
             }
         }
@@ -2955,15 +2955,15 @@ s32 tile_stream_emit(HalMatrix *modelView, s32 viewToModel, MeshDlObj *obj, s32 
         CHECK_DL_CUR();
         EMIT_GFX_CUR(0xB8000000, 0);
     } else {
-        o1->transDL = NULL;
+        F5_PTR_SET(o1->transDL, Gfx, NULL);
     }
 
     if (o1->f2C & 0x40000000) {
         if (g_dl_poly_batch.count >= 64) {
-            g_dl_poly_batch.list = dl_poly_chunk_alloc();
+            F5_PTR_SET(g_dl_poly_batch.list, F5Ptr32, dl_poly_chunk_alloc());
             g_dl_poly_batch.count = 0;
         }
-        g_dl_poly_batch.list[g_dl_poly_batch.count++] = NULL;
+        F5_PTR_SET(F5_PTR_GET(g_dl_poly_batch.list, F5_PTR_CELL(void))[g_dl_poly_batch.count++], void, NULL);
     }
     dl_parity_buffer_set_activate();
     if (((u32)modelView << 1) & 1U) {
@@ -3030,12 +3030,12 @@ s32 hal_BuildHeightmapDL(u32 arg0, s32 arg1, HmObj *obj, s32 unused) {
     objFlags = obj->flags;
     dl = dl_chunk_new();
     F5_PTR_SET(dl_write_cursor_ptr, Gfx, dl);
-    obj->solidDL = dl;
-    obj->transDL = NULL;
+    F5_PTR_SET(obj->solidDL, Gfx, dl);
+    F5_PTR_SET(obj->transDL, Gfx, NULL);
 
-    g_dl_seg_records[dl_segment_count].dl = dl;
-    g_dl_seg_records[dl_segment_count].mat = F5_PTR_GET(ring_write_cursor, FixedMtx);
-    g_dl_seg_records[dl_segment_count].obj = obj;
+    F5_PTR_SET(g_dl_seg_records[dl_segment_count].dl, Gfx, dl);
+    F5_PTR_SET(g_dl_seg_records[dl_segment_count].mat, void, F5_PTR_GET(ring_write_cursor, FixedMtx));
+    F5_PTR_SET(g_dl_seg_records[dl_segment_count].obj, void, obj);
     dl_segment_count++;
 
     F5_PTR_SET(dl_write_cursor_ptr, Gfx, rsp_render_state_block_build(dl, objFlags, &sp18, &sp19));
@@ -3043,7 +3043,7 @@ s32 hal_BuildHeightmapDL(u32 arg0, s32 arg1, HmObj *obj, s32 unused) {
     EMIT_GFX_CUR(0xB7000000, 0x2200);
 
     prevTex = 0xFFFF;
-    for (tile = obj->tiles; tile != NULL; tile = tile->next) {
+    for (tile = F5_PTR_GET(obj->tiles, HmTile); tile != NULL; tile = F5_PTR_GET(tile->next, HmTile)) {
         if (prevTex != tile->texIdx) {
             TexEntry *te = F5_PTR(TexEntry, tile->texIdx * 4 + F5_PTR_ADDR(F5_PTR_GET(texmat_table, MatSlot)));
             if (te->flags & 1) {
@@ -3060,8 +3060,8 @@ s32 hal_BuildHeightmapDL(u32 arg0, s32 arg1, HmObj *obj, s32 unused) {
             F5_PTR_SET(dl_write_cursor_ptr, Gfx, dl_chunk_new());
         }
         if (tile->lod == 2 && tile->f16 == 0 && tile->lod1 == 2 && tile->lod2 == 2 && tile->lod3 == 2 && tile->lod4 == 2 && ((tile->f18 | tile->f1A) | tile->f1C | tile->f1E) == 0) {
-            s8 *h = tile->heights;
-            u8 *c = tile->colors;
+            s8 *h = F5_PTR_GET(tile->heights, s8);
+            u8 *c = F5_PTR_GET(tile->colors, u8);
             u32 *cmd = (u32 *)F5_PTR_GET(dl_write_cursor_ptr, Gfx);
             cmd[0] = 0x05000000 | ((tile->gridSize & 0xFF) << 16) | ((tile->flags & 1) ? 0x300 : 0x200);
             cmd[1] = (h[0] << 20) | ((h[4] << 4) & 0xFFFF);
@@ -3082,8 +3082,8 @@ s32 hal_BuildHeightmapDL(u32 arg0, s32 arg1, HmObj *obj, s32 unused) {
             cmd = (u32 *)F5_PTR_GET(dl_write_cursor_ptr, Gfx);
             cmd[0] = w0;
             cmd[1] = (tile->lod1 << 24) | (tile->lod2 << 16) | (tile->lod3 << 8) | tile->lod4;
-            cmd[2] = (u32)tile->heights;
-            cmd[3] = (u32)tile->colors;
+            cmd[2] = F5_PTR_ADDR(F5_PTR_GET(tile->heights, s8));
+            cmd[3] = F5_PTR_ADDR(F5_PTR_GET(tile->colors, u8));
             step = ((gs - 1) >> ss) + 1;
             cmd[4] = (((u16)tile->gridSize * (u16)tile->gridSize) << 16) | ((step * step * 4) & 0xFFFF);
             cmd[5] = (tile->f16 << 16) | tile->f18;
@@ -3096,10 +3096,10 @@ s32 hal_BuildHeightmapDL(u32 arg0, s32 arg1, HmObj *obj, s32 unused) {
             Gfx *cur = F5_PTR_GET(dl_write_cursor_ptr, Gfx);
             if (obj->f2C & 0x40000000) {
                 if (g_dl_poly_batch.count >= 64) {
-                    g_dl_poly_batch.list = dl_poly_chunk_alloc();
+                    F5_PTR_SET(g_dl_poly_batch.list, F5Ptr32, dl_poly_chunk_alloc());
                     g_dl_poly_batch.count = 0;
                 }
-                g_dl_poly_batch.list[g_dl_poly_batch.count++] = cur;
+                F5_PTR_SET(F5_PTR_GET(g_dl_poly_batch.list, F5_PTR_CELL(void))[g_dl_poly_batch.count++], void, cur);
             }
         }
         F5_PTR_ADD(dl_write_cursor_ptr, Gfx, 5);
@@ -3113,17 +3113,17 @@ s32 hal_BuildHeightmapDL(u32 arg0, s32 arg1, HmObj *obj, s32 unused) {
     }
     if (obj->f2C & 0x40000000) {
         if (g_dl_poly_batch.count >= 64) {
-            g_dl_poly_batch.list = dl_poly_chunk_alloc();
+            F5_PTR_SET(g_dl_poly_batch.list, F5Ptr32, dl_poly_chunk_alloc());
             g_dl_poly_batch.count = 0;
         }
-        g_dl_poly_batch.list[g_dl_poly_batch.count++] = NULL;
+        F5_PTR_SET(F5_PTR_GET(g_dl_poly_batch.list, F5_PTR_CELL(void))[g_dl_poly_batch.count++], void, NULL);
     }
     dl_parity_buffer_set_activate();
     return 1;
 }
 
 u8 hal_UpdateHeightmapDL(s32 arg0, s32 arg1, HmBlockObj *obj) {
-    HmBlock *blk = obj->blocks;
+    HmBlock *blk = F5_PTR_GET(obj->blocks, HmBlock);
     HmTile *tile;
     u16 prevTex;
     u16 texSize;
@@ -3131,15 +3131,15 @@ u8 hal_UpdateHeightmapDL(s32 arg0, s32 arg1, HmBlockObj *obj) {
 
     obj->lastFrame = commit_generation_counter;
     if (blk != NULL) {
-        while (blk->prev != NULL) {
-            blk = blk->prev;
+        while (F5_PTR_GET(blk->prev, HmBlock) != NULL) {
+            blk = F5_PTR_GET(blk->prev, HmBlock);
         }
-        tile = obj->tiles;
+        tile = F5_PTR_GET(obj->tiles, HmTile);
         prevTex = 0xFFFF;
         while (blk != NULL) {
-            u32 **base = blk->entries;
+            F5_PTR_CELL(u32) *base = blk->entries;
             for (i = 0; i < 64; i++) {
-                if (base[i] == NULL) {
+                if (F5_PTR_GET(base[i], u32) == NULL) {
                     break;
                 }
                 if (tile->flags & 2) {
@@ -3154,9 +3154,9 @@ u8 hal_UpdateHeightmapDL(s32 arg0, s32 arg1, HmBlockObj *obj) {
                         prevTex = tile->texIdx;
                     }
                     if (tile->lod == 2 && tile->f16 == 0 && tile->lod1 == 2 && tile->lod2 == 2 && tile->lod3 == 2 && tile->lod4 == 2 && tile->f18 == 0 && tile->f1A == 0 && tile->f1C == 0 && tile->f1E == 0) {
-                        s8 *h = tile->heights;
-                        u8 *c = tile->colors;
-                        u32 *cmd = base[i];
+                        s8 *h = F5_PTR_GET(tile->heights, s8);
+                        u8 *c = F5_PTR_GET(tile->colors, u8);
+                        u32 *cmd = F5_PTR_GET(base[i], u32);
                         cmd[0] = 0x05000000 | ((tile->gridSize & 0xFF) << 16) | ((tile->flags & 1) ? 0x300 : 0x200);
                         cmd[1] = (h[0] << 20) | ((h[4] << 4) & 0xFFFF);
                         cmd[2] = (h[20] << 20) | ((h[24] << 4) & 0xFFFF);
@@ -3173,11 +3173,11 @@ u8 hal_UpdateHeightmapDL(s32 arg0, s32 arg1, HmBlockObj *obj) {
                         u32 *cmd;
                         s32 step;
                         u32 w0 = 0x05000000 | ((gs & 0xFF) << 16) | ((ss & 0xF) << 12) | ((tile->flags & 1) << 8) | tile->lod;
-                        cmd = base[i];
+                        cmd = F5_PTR_GET(base[i], u32);
                         cmd[0] = w0;
                         cmd[1] = (tile->lod1 << 24) | (tile->lod2 << 16) | (tile->lod3 << 8) | tile->lod4;
-                        cmd[2] = (u32)tile->heights;
-                        cmd[3] = (u32)tile->colors;
+                        cmd[2] = F5_PTR_ADDR(F5_PTR_GET(tile->heights, s8));
+                        cmd[3] = F5_PTR_ADDR(F5_PTR_GET(tile->colors, u8));
                         step = ((gs - 1) >> ss) + 1;
                         cmd[4] = (((u16)tile->gridSize * (u16)tile->gridSize) << 16) | ((step * step * 4) & 0xFFFF);
                         cmd[5] = (tile->f16 << 16) | tile->f18;
@@ -3187,9 +3187,9 @@ u8 hal_UpdateHeightmapDL(s32 arg0, s32 arg1, HmBlockObj *obj) {
                         cmd[9] = (tile->z << 16) | ((tile->f22 << tile->lod) & 0xFFFF);
                     }
                 }
-                tile = tile->next;
+                tile = F5_PTR_GET(tile->next, HmTile);
             }
-            blk = blk->next;
+            blk = F5_PTR_GET(blk->next, HmBlock);
         }
     }
     obj->flags &= ~0x200;
@@ -3207,7 +3207,7 @@ void walk_sprite_rec_chain(ObjArg *arg0, Mat34 *arg1, u8 *arg2, u8 *arg3, u8 *ar
     *arg6 = 0xFFFF;
     *arg7 = 0;
 
-    item = arg0->head;
+    item = F5_PTR_GET(arg0->head, PrimItem);
     while (item != NULL) {
         u16 flags = item->flags;
         s32 idx;
@@ -3235,11 +3235,11 @@ void walk_sprite_rec_chain(ObjArg *arg0, Mat34 *arg1, u8 *arg2, u8 *arg3, u8 *ar
                 *arg7 = idx;
             }
             e = pool++;
-            e->item = item;
+            F5_PTR_SET(e->item, void, item);
             if (g_dl_depth_sort_buckets.stamps[idx] == g_dl_stamp_gen_tag) {
-                e->next = g_dl_depth_sort_buckets.heads[idx];
+                F5_PTR_SET(e->next, SortEntry, F5_PTR_GET(g_dl_depth_sort_buckets.heads[idx], SortEntry));
             } else {
-                e->next = NULL;
+                F5_PTR_SET(e->next, SortEntry, NULL);
                 g_dl_depth_sort_buckets.stamps[idx] = g_dl_stamp_gen_tag;
             }
             headPtr = &g_dl_depth_sort_buckets.heads[idx];
@@ -3259,17 +3259,17 @@ void walk_sprite_rec_chain(ObjArg *arg0, Mat34 *arg1, u8 *arg2, u8 *arg3, u8 *ar
                 idx = 0;
             }
             e = pool++;
-            e->item = item;
-            if (g_dl_tex_sort_buckets.stamps[idx] == g_dl_stamp_gen_tag) {
-                e->next = g_dl_tex_sort_buckets.heads[idx];
+            F5_PTR_SET(e->item, void, item);
+            if (F5_PTR_GET(g_dl_tex_sort_buckets.stamps, u8)[idx] == g_dl_stamp_gen_tag) {
+                F5_PTR_SET(e->next, SortEntry, F5_PTR_GET(F5_PTR_GET(g_dl_tex_sort_buckets.heads, F5_PTR_CELL(SortEntry))[idx], SortEntry));
             } else {
-                e->next = NULL;
-                g_dl_tex_sort_buckets.stamps[idx] = g_dl_stamp_gen_tag;
+                F5_PTR_SET(e->next, SortEntry, NULL);
+                F5_PTR_GET(g_dl_tex_sort_buckets.stamps, u8)[idx] = g_dl_stamp_gen_tag;
             }
-            headPtr = F5_PTR(void, (idx * 4) + F5_PTR_ADDR(g_dl_tex_sort_buckets.heads));
+            headPtr = F5_PTR(void, (idx * 4) + F5_PTR_ADDR(F5_PTR_GET(g_dl_tex_sort_buckets.heads, F5Ptr32)));
         }
         F5_PTR_STORE(headPtr, SortEntry, e);
-        item = item->next;
+        item = F5_PTR_GET(item->next, PrimItem);
     }
 }
 
@@ -3277,7 +3277,7 @@ static __inline__ Gfx *emit_vtx(Gfx *dl, u16 *out_idx, SpriteVtxPos *v) {
     if (32 - ((VtxBufState *)&g_dl_vtx_batch)->count <= 0) {
         dl = dl_vtx_batch_flush_and_open(dl, 0);
     }
-    ((VtxBufState *)&g_dl_vtx_batch)->buf[((VtxBufState *)&g_dl_vtx_batch)->count] = *v;
+    F5_PTR_GET(((VtxBufState *)&g_dl_vtx_batch)->buf, SpriteVtxPos)[((VtxBufState *)&g_dl_vtx_batch)->count] = *v;
     *out_idx = ((VtxBufState *)&g_dl_vtx_batch)->count++;
     return dl;
 }
@@ -3411,7 +3411,7 @@ static __inline__ Gfx *emit_vtx_u35(Gfx *dl, u16 *out_idx, VtxPos *v) {
     if (32 - g_dl_vtx_batch.count <= 0) {
         dl = dl_vtx_batch_flush_and_open(dl, 0);
     }
-    g_dl_vtx_batch.buf[g_dl_vtx_batch.count] = *v;
+    F5_PTR_GET(g_dl_vtx_batch.buf, VtxPos)[g_dl_vtx_batch.count] = *v;
     *out_idx = g_dl_vtx_batch.count++;
     return dl;
 }
@@ -3423,17 +3423,17 @@ static __inline__ void vtx_open(void) {
         p->w1 = 0;
         p = dl_chunk_new();
     }
-    g_dl_vtx_batch.group_gfx = p++;
+    F5_PTR_SET(g_dl_vtx_batch.group_gfx, Gfx, p++);
     g_dl_vtx_batch.count = 0;
-    g_dl_vtx_batch.buf = dl_vtx_chunk_alloc();
+    F5_PTR_SET(g_dl_vtx_batch.buf, VtxPos, dl_vtx_chunk_alloc());
     F5_PTR_SET(dl_write_cursor_ptr, Gfx, p);
 }
 
 static __inline__ void vtx_flush(void) {
-    Gfx *p = g_dl_vtx_batch.group_gfx;
+    Gfx *p = F5_PTR_GET(g_dl_vtx_batch.group_gfx, Gfx);
     u8 cnt = g_dl_vtx_batch.count;
     p->w0 = 0x04000000 | (((cnt << 10) | ((((cnt * 8) + 15) & 0xFFF0) - 1)) & 0xFFFF);
-    p->w1 = (u32)g_dl_vtx_batch.buf;
+    p->w1 = F5_PTR_ADDR(F5_PTR_GET(g_dl_vtx_batch.buf, VtxPos));
     vtx_cache_gen_w++;
     if (vtx_cache_gen_w == 0) {
         vtx_cache_gen_w = 1;
@@ -3543,10 +3543,10 @@ u32 bucket_record_emit(Mat34 *mtx, void *unused, HalObject *obj, s32 unused2) {
 
     if (has_b_alpha != 0 || has_b_opaque != 0) {
         F5_PTR_SET(dl_write_cursor_ptr, Gfx, dl_chunk_new());
-        obj->solid_dl = F5_PTR_GET(dl_write_cursor_ptr, Gfx);
-        g_dl_seg_records[dl_segment_count].dl = F5_PTR_GET(dl_write_cursor_ptr, Gfx);
-        g_dl_seg_records[dl_segment_count].mat = F5_PTR_GET(ring_write_cursor, FixedMtx);
-        g_dl_seg_records[dl_segment_count].obj = obj;
+        F5_PTR_SET(obj->solid_dl, Gfx, F5_PTR_GET(dl_write_cursor_ptr, Gfx));
+        F5_PTR_SET(g_dl_seg_records[dl_segment_count].dl, Gfx, F5_PTR_GET(dl_write_cursor_ptr, Gfx));
+        F5_PTR_SET(g_dl_seg_records[dl_segment_count].mat, void, F5_PTR_GET(ring_write_cursor, FixedMtx));
+        F5_PTR_SET(g_dl_seg_records[dl_segment_count].obj, void, obj);
         dl_segment_count++;
 
         F5_PTR_SET(dl_write_cursor_ptr, Gfx, rsp_render_state_block_build(F5_PTR_GET(dl_write_cursor_ptr, Gfx), mode_flags, &memo_b, &memo_a));
@@ -3560,20 +3560,20 @@ u32 bucket_record_emit(Mat34 *mtx, void *unused, HalObject *obj, s32 unused2) {
         if (has_b_opaque != 0) {
             vtx_open();
             for (i = 0; i < ((ColdTblState *)&coldtbl_ptr)->stamp_count; i++) {
-                if (((StampTable *)&g_dl_tex_sort_buckets)->tags[i] == g_dl_stamp_gen_tag) {
+                if (F5_PTR_GET(((StampTable *)&g_dl_tex_sort_buckets)->tags, u8)[i] == g_dl_stamp_gen_tag) {
                     u32 tex_dim;
-                    link = ((StampTable *)&g_dl_tex_sort_buckets)->heads[i];
+                    link = F5_PTR_GET(F5_PTR_GET(((StampTable *)&g_dl_tex_sort_buckets)->heads, F5_PTR_CELL(StampLink))[i], StampLink);
                     CHECK_DL_CUR();
                     {
                         Gfx *gp = F5_PTR_POSTINC(dl_write_cursor_ptr, Gfx);
                         gp->w0 = 0xE7000000;
                         gp->w1 = 0;
                     }
-                    bucket_dl_emit(link->rec->mat_idx, mode_flags, 4, &memo_a, &memo_b);
+                    bucket_dl_emit(F5_PTR_GET(link->rec, HalSpriteNode)->mat_idx, mode_flags, 4, &memo_a, &memo_b);
                     inst_idx = (i >> 1) - 1;
                     tex_dim = (tex_rec_get_width((u16)inst_idx) << 21) | ((tex_rec_get_height((u16)inst_idx) << 5) & 0xFFE0);
                     do {
-                        rec = link->rec;
+                        rec = F5_PTR_GET(link->rec, HalSpriteNode);
                         if (!(rec->flags & 3)) {
                             u8 tri_flags;
                             F5_PTR_SET(dl_write_cursor_ptr, Gfx, emit_vtx_u35(F5_PTR_GET(dl_write_cursor_ptr, Gfx), &vtx_idx, &rec->vtx));
@@ -3589,7 +3589,7 @@ u32 bucket_record_emit(Mat34 *mtx, void *unused, HalObject *obj, s32 unused2) {
                             }
                             emit_sprite_quad_dim(rec, &vtx_idx, tex_dim, tri_flags);
                         }
-                        link = link->next;
+                        link = F5_PTR_GET(link->next, StampLink);
                     } while (link != 0);
                 }
             }
@@ -3605,21 +3605,21 @@ u32 bucket_record_emit(Mat34 *mtx, void *unused, HalObject *obj, s32 unused2) {
             }
             vtx_open();
             for (i = 0; i < ((ColdTblState *)&coldtbl_ptr)->stamp_count; i++) {
-                if (((StampTable *)&g_dl_tex_sort_buckets)->tags[i] == g_dl_stamp_gen_tag) {
-                    link = ((StampTable *)&g_dl_tex_sort_buckets)->heads[i];
+                if (F5_PTR_GET(((StampTable *)&g_dl_tex_sort_buckets)->tags, u8)[i] == g_dl_stamp_gen_tag) {
+                    link = F5_PTR_GET(F5_PTR_GET(((StampTable *)&g_dl_tex_sort_buckets)->heads, F5_PTR_CELL(StampLink))[i], StampLink);
                     CHECK_DL_CUR();
                     {
                         Gfx *gp = F5_PTR_POSTINC(dl_write_cursor_ptr, Gfx);
                         gp->w0 = 0xE7000000;
                         gp->w1 = 0;
                     }
-                    bucket_dl_emit(link->rec->mat_idx, mode_flags, 0x14, &memo_a, &memo_b);
+                    bucket_dl_emit(F5_PTR_GET(link->rec, HalSpriteNode)->mat_idx, mode_flags, 0x14, &memo_a, &memo_b);
                     do {
-                        HalSpriteNode *r2 = link->rec;
+                        HalSpriteNode *r2 = F5_PTR_GET(link->rec, HalSpriteNode);
                         if (r2->flags & 3) {
                             F5_PTR_SET(dl_write_cursor_ptr, Gfx, texmat_cell_consumer(F5_PTR_GET(dl_write_cursor_ptr, Gfx), r2, mtx));
                         }
-                        link = link->next;
+                        link = F5_PTR_GET(link->next, StampLink);
                     } while (link != 0);
                 }
             }
@@ -3633,7 +3633,7 @@ u32 bucket_record_emit(Mat34 *mtx, void *unused, HalObject *obj, s32 unused2) {
             gp->w1 = 0;
         }
     } else {
-        obj->solid_dl = 0;
+        F5_PTR_SET(obj->solid_dl, Gfx, 0);
     }
 
     if (has_a_alpha != 0 || has_a_opaque != 0) {
@@ -3641,18 +3641,18 @@ u32 bucket_record_emit(Mat34 *mtx, void *unused, HalObject *obj, s32 unused2) {
         TransSpriteEntry *te;
         {
             Gfx *dl = dl_chunk_new();
-            obj->trans_dl = dl;
+            F5_PTR_SET(obj->trans_dl, Gfx, dl);
             F5_PTR_SET(dl_write_cursor_ptr, Gfx, dl);
         }
         bi = (s32)((256.0f * mtx->tz) * (1.0f / 512.0f));
         b = (bi < 0) ? 0 : ((bi >= 0x40) ? 0x3F : bi);
         te = &((TransSpriteEntry *)child_link_walk_entries)[child_link_frame_count];
         child_link_frame_count++;
-        te->next = g_dl_seg_buckets[frame_seg_counter].all[b];
-        g_dl_seg_buckets[frame_seg_counter].all[b] = te;
-        te->dl = F5_PTR_GET(dl_write_cursor_ptr, Gfx);
-        te->mtx = F5_PTR_GET(ring_write_cursor, FixedMtx);
-        te->obj = obj;
+        F5_PTR_SET(te->next, TransSpriteEntry, F5_PTR_GET(g_dl_seg_buckets[frame_seg_counter].all[b], void));
+        F5_PTR_SET(g_dl_seg_buckets[frame_seg_counter].all[b], void, te);
+        F5_PTR_SET(te->dl, Gfx, F5_PTR_GET(dl_write_cursor_ptr, Gfx));
+        F5_PTR_SET(te->mtx, void, F5_PTR_GET(ring_write_cursor, FixedMtx));
+        F5_PTR_SET(te->obj, HalObject, obj);
         te->no_solid = (has_b_alpha == 0 && has_b_opaque == 0);
 
         mode_flags |= 0x280000;
@@ -3669,9 +3669,9 @@ u32 bucket_record_emit(Mat34 *mtx, void *unused, HalObject *obj, s32 unused2) {
             prev_mat = -1;
             for (bi = max_bucket; bi >= min_bucket; bi--) {
                 if (((StampTableB *)&g_dl_depth_sort_buckets)->tags[bi] == g_dl_stamp_gen_tag) {
-                    link = ((StampTableB *)&g_dl_depth_sort_buckets)->heads[(u32)bi | (((u32)bi << 1) & 1U)];
+                    link = F5_PTR_GET(((StampTableB *)&g_dl_depth_sort_buckets)->heads[(u32)bi | (((u32)bi << 1) & 1U)], StampLink);
                     do {
-                        rec = link->rec;
+                        rec = F5_PTR_GET(link->rec, HalSpriteNode);
                         if (!(rec->flags & 3)) {
                                     u8 tri_flags;
                             Gfx *dl;
@@ -3691,7 +3691,7 @@ u32 bucket_record_emit(Mat34 *mtx, void *unused, HalObject *obj, s32 unused2) {
                                 if (32 - g_dl_vtx_batch.count <= 0) {
                                     dl = dl_vtx_batch_flush_and_open(dl, 0);
                                 }
-                                g_dl_vtx_batch.buf[g_dl_vtx_batch.count] = rec->vtx;
+                                F5_PTR_GET(g_dl_vtx_batch.buf, VtxPos)[g_dl_vtx_batch.count] = rec->vtx;
                                 vtx_idx = g_dl_vtx_batch.count++;
                                 F5_PTR_SET(dl_write_cursor_ptr, Gfx, dl);
                             }
@@ -3708,7 +3708,7 @@ u32 bucket_record_emit(Mat34 *mtx, void *unused, HalObject *obj, s32 unused2) {
                             }
                             emit_sprite_quad_inst(rec, &vtx_idx, inst_idx, tri_flags);
                         }
-                        link = link->next;
+                        link = F5_PTR_GET(link->next, StampLink);
                     } while (link != 0);
                 }
             }
@@ -3726,9 +3726,9 @@ u32 bucket_record_emit(Mat34 *mtx, void *unused, HalObject *obj, s32 unused2) {
             prev_mat = -1;
             for (bi = max_bucket; bi >= min_bucket; bi--) {
                 if (((StampTableB *)&g_dl_depth_sort_buckets)->tags[bi] == g_dl_stamp_gen_tag) {
-                    link = ((StampTableB *)&g_dl_depth_sort_buckets)->heads[bi];
+                    link = F5_PTR_GET(((StampTableB *)&g_dl_depth_sort_buckets)->heads[bi], StampLink);
                     do {
-                        rec = link->rec;
+                        rec = F5_PTR_GET(link->rec, HalSpriteNode);
                         if (rec->flags & 3) {
                             i = rec->mat_idx;
                             if ((s32)i != prev_mat) {
@@ -3743,7 +3743,7 @@ u32 bucket_record_emit(Mat34 *mtx, void *unused, HalObject *obj, s32 unused2) {
                             }
                             F5_PTR_SET(dl_write_cursor_ptr, Gfx, texmat_cell_consumer(F5_PTR_GET(dl_write_cursor_ptr, Gfx), rec, mtx));
                         }
-                        link = link->next;
+                        link = F5_PTR_GET(link->next, StampLink);
                     } while (link != 0);
                 }
             }
@@ -3757,7 +3757,7 @@ u32 bucket_record_emit(Mat34 *mtx, void *unused, HalObject *obj, s32 unused2) {
             gp->w1 = 0;
         }
     } else {
-        obj->trans_dl = 0;
+        F5_PTR_SET(obj->trans_dl, Gfx, 0);
     }
 
     dl_parity_buffer_set_activate();
@@ -3815,7 +3815,7 @@ s32 record_emit_driver(HalFogObj *obj, Mat34Flat *parent, HalView *view) {
         hal_MtxInverse(&viewToModel, parent);
         hal_MtxInverse(&modelView, &view->matrix);
         hal_MtxMul(&modelView, parent, &modelView);
-        for (l = view->lights; l != NULL; l = l->next) {
+        for (l = F5_PTR_GET(view->lights, LightNode); l != NULL; l = F5_PTR_GET(l->next, LightNode)) {
             light_Transform(l, &viewToModel);
         }
         tile_stream_emit(&modelView, &viewToModel, obj, view, 0);
@@ -3828,13 +3828,13 @@ u8 thng_build_dispatch(Mat34 *modelView, s32 viewToModel, HalCachedObj *obj, voi
     u8 ok = 1;
 
     if (obj->flags & 4) {
-        src = obj->source;
+        src = F5_PTR_GET(obj->source, HalCachedObj);
         if (((StampBox *)&commit_generation_counter)->stamp == src->viewStamp) {
 queue:
             if (src->solidDL != 0) {
-                g_dl_seg_records[dl_segment_count].dl = (Gfx *)src->solidDL;
-                g_dl_seg_records[dl_segment_count].mat = F5_PTR_GET(ring_write_cursor, FixedMtx);
-                g_dl_seg_records[dl_segment_count].obj = obj;
+                F5_PTR_SET(g_dl_seg_records[dl_segment_count].dl, Gfx, (Gfx *)src->solidDL);
+                F5_PTR_SET(g_dl_seg_records[dl_segment_count].mat, void, F5_PTR_GET(ring_write_cursor, FixedMtx));
+                F5_PTR_SET(g_dl_seg_records[dl_segment_count].obj, void, obj);
                 dl_segment_count++;
             }
             if (src->transDL != 0) {
@@ -3842,11 +3842,11 @@ queue:
                 s32 bucket = (z < 0) ? 0 : ((z >= 0x40) ? 0x3F : z);
                 TransCachedEntry *arr = (TransCachedEntry *)child_link_walk_entries;
                 TransCachedEntry *te = &arr[child_link_frame_count];
-                te->next = g_dl_seg_buckets[frame_seg_counter].all[bucket];
-                g_dl_seg_buckets[frame_seg_counter].all[bucket] = te;
+                F5_PTR_SET(te->next, TransCachedEntry, F5_PTR_GET(g_dl_seg_buckets[frame_seg_counter].all[bucket], void));
+                F5_PTR_SET(g_dl_seg_buckets[frame_seg_counter].all[bucket], void, te);
                 te->dl = src->transDL;
-                te->mat = F5_PTR_GET(ring_write_cursor, FixedMtx);
-                te->obj = obj;
+                F5_PTR_SET(te->mat, void, F5_PTR_GET(ring_write_cursor, FixedMtx));
+                F5_PTR_SET(te->obj, HalCachedObj, obj);
                 child_link_frame_count++;
                 te->noSolid = (src->solidDL == 0);
             }
@@ -3906,7 +3906,7 @@ queue:
     if (obj->flags2 & 0x20000000) {
         obj->flags2 &= ~0x20000000;
         if (((StampBox *)&commit_generation_counter)->stamp == obj->viewStamp) {
-            src = obj->source;
+            src = F5_PTR_GET(obj->source, HalCachedObj);
             goto queue;
         }
     }
@@ -3925,24 +3925,24 @@ u8 hal_DrawNodeList(SceneNode *node, Mat34Flat *parent_mtx, Mat34Flat *parent_in
         } else {
             hal_MtxInverse(&cur_inv, &node->mtx);
         }
-        if (node->objs != NULL) {
+        if (F5_PTR_GET(node->objs, SceneDrawLink) != NULL) {
             rsp_matrix_pack(F5_PTR_GET(ring_write_cursor, FixedMtx), &cur_mtx);
-            F5_PTR_SET(g_dl_segment_light_list, SceneLightLink, view->lights);
+            F5_PTR_SET(g_dl_segment_light_list, SceneLightLink, F5_PTR_GET(view->lights, SceneLightLink));
             while (F5_PTR_GET(g_dl_segment_light_list, SceneLightLink) != NULL) {
                 light_Transform(F5_PTR_GET(g_dl_segment_light_list, SceneLightLink), &cur_inv);
-                F5_PTR_SET(g_dl_segment_light_list, SceneLightLink, F5_PTR_GET(g_dl_segment_light_list, SceneLightLink)->next);
+                F5_PTR_SET(g_dl_segment_light_list, SceneLightLink, F5_PTR_GET(F5_PTR_GET(g_dl_segment_light_list, SceneLightLink)->next, SceneLightLink));
             }
-            F5_PTR_SET(g_dl_cur_draw_obj, SceneDrawLink, node->objs);
+            F5_PTR_SET(g_dl_cur_draw_obj, SceneDrawLink, F5_PTR_GET(node->objs, SceneDrawLink));
             while (F5_PTR_GET(g_dl_cur_draw_obj, SceneDrawLink) != NULL && ok) {
                 ok = thng_build_dispatch(&cur_mtx, &cur_inv, F5_PTR_GET(g_dl_cur_draw_obj, SceneDrawLink), view);
-                F5_PTR_SET(g_dl_cur_draw_obj, SceneDrawLink, F5_PTR_GET(g_dl_cur_draw_obj, SceneDrawLink)->next);
+                F5_PTR_SET(g_dl_cur_draw_obj, SceneDrawLink, F5_PTR_GET(F5_PTR_GET(g_dl_cur_draw_obj, SceneDrawLink)->next, SceneDrawLink));
             }
             F5_PTR_POSTINC(ring_write_cursor, FixedMtx);
         }
-        if (node->child != NULL && ok) {
-            ok = hal_DrawNodeList(node->child, &cur_mtx, &cur_inv, view);
+        if (F5_PTR_GET(node->child, SceneNode) != NULL && ok) {
+            ok = hal_DrawNodeList(F5_PTR_GET(node->child, SceneNode), &cur_mtx, &cur_inv, view);
         }
-        node = node->next;
+        node = F5_PTR_GET(node->next, SceneNode);
     } while (node != NULL && ok);
     return ok;
 }
@@ -4016,7 +4016,7 @@ void sprite_layer_tile_dl_emit(HalBitmap *bm, HalViewOrigin *view) {
     idx = 0;
     for (row = 0; row < bm->rows; row++) {
         for (col = 0; col < bm->cols; col++) {
-            tile = bm->tiles[idx];
+            tile = F5_PTR_GET(bm->tiles, u16)[idx];
             if (tile != 0xFFFF) {
                 if (F5_PTR_GET(texmat_table, MatSlot)[tile].flags & 1) {
                     mat = F5_PTR_GET(texmat_table, MatSlot)[tile].idx + 1;
@@ -4032,13 +4032,13 @@ void sprite_layer_tile_dl_emit(HalBitmap *bm, HalViewOrigin *view) {
                 node = cursor++;
                 node->x = col;
                 node->y = row;
-                if (((BitmapStampTable *)&g_dl_tex_sort_buckets)->tags[mat] == g_dl_stamp_gen_tag) {
-                    node->next = ((BitmapStampTable *)&g_dl_tex_sort_buckets)->heads[mat];
+                if (F5_PTR_GET(((BitmapStampTable *)&g_dl_tex_sort_buckets)->tags, u8)[mat] == g_dl_stamp_gen_tag) {
+                    F5_PTR_SET(node->next, StampNode, F5_PTR_GET(F5_PTR_GET(((BitmapStampTable *)&g_dl_tex_sort_buckets)->heads, F5_PTR_CELL(StampNode))[mat], StampNode));
                 } else {
-                    node->next = 0;
-                    ((BitmapStampTable *)&g_dl_tex_sort_buckets)->tags[mat] = g_dl_stamp_gen_tag;
+                    F5_PTR_SET(node->next, StampNode, 0);
+                    F5_PTR_GET(((BitmapStampTable *)&g_dl_tex_sort_buckets)->tags, u8)[mat] = g_dl_stamp_gen_tag;
                 }
-                ((BitmapStampTable *)&g_dl_tex_sort_buckets)->heads[mat] = node;
+                F5_PTR_SET(F5_PTR_GET(((BitmapStampTable *)&g_dl_tex_sort_buckets)->heads, F5_PTR_CELL(StampNode))[mat], StampNode, node);
             }
             idx++;
         }
@@ -4092,14 +4092,14 @@ void sprite_layer_tile_dl_emit(HalBitmap *bm, HalViewOrigin *view) {
     dtdy = (u32)(1024.0f / bm->scale_y);
 
     if (bm->flags & 0x10) {
-        coords = bm->coords;
+        coords = F5_PTR_GET(bm->coords, CoordPair);
     } else {
         u32 mat_id;
         idx = 0;
-        while (bm->tiles[idx] == 0xFFFF) {
+        while (F5_PTR_GET(bm->tiles, u16)[idx] == 0xFFFF) {
             idx++;
         }
-        mat_id = F5_PTR_GET(texmat_table, MatSlot)[bm->tiles[idx]].idx;
+        mat_id = F5_PTR_GET(texmat_table, MatSlot)[F5_PTR_GET(bm->tiles, u16)[idx]].idx;
         w = (u32)((f32)tex_rec_get_width(mat_id) * bm->scale_x * 4.0f);
         h = (u32)((f32)tex_rec_get_height(mat_id) * bm->scale_y * 4.0f);
     }
@@ -4107,10 +4107,10 @@ void sprite_layer_tile_dl_emit(HalBitmap *bm, HalViewOrigin *view) {
     if (!(bm->flags & 1)) {
         F5_PTR_SET(dl_renderer_table[g_dl_renderer_table_cursor++], Gfx, dl_start);
         for (mat = min_mat; mat <= max_mat; mat++) {
-            if (((BitmapStampTable *)&g_dl_tex_sort_buckets)->tags[mat] == g_dl_stamp_gen_tag) {
-                node = ((BitmapStampTable *)&g_dl_tex_sort_buckets)->heads[mat];
+            if (F5_PTR_GET(((BitmapStampTable *)&g_dl_tex_sort_buckets)->tags, u8)[mat] == g_dl_stamp_gen_tag) {
+                node = F5_PTR_GET(F5_PTR_GET(((BitmapStampTable *)&g_dl_tex_sort_buckets)->heads, F5_PTR_CELL(StampNode))[mat], StampNode);
                 idx = node->x + node->y * bm->cols;
-                tile = bm->tiles[idx];
+                tile = F5_PTR_GET(bm->tiles, u16)[idx];
                 CHECK_DL_CUR();
                 {
                     Gfx *gp = F5_PTR_POSTINC(dl_write_cursor_ptr, Gfx);
@@ -4133,7 +4133,7 @@ void sprite_layer_tile_dl_emit(HalBitmap *bm, HalViewOrigin *view) {
                         qy = base_y + h * node->y;
                     }
                     dl_quad_emit(F5_PTR_ADDR(F5_PTR_GET(dl_write_cursor_ptr, Gfx)), qx, qy, (s16)(qx + w), (s16)(qy + h), dsdx, dtdy);
-                    node = node->next;
+                    node = F5_PTR_GET(node->next, StampNode);
                 }
             }
         }
@@ -4146,15 +4146,15 @@ void sprite_layer_tile_dl_emit(HalBitmap *bm, HalViewOrigin *view) {
         }
         bn = &g_dl_xlu_sprite_draw_nodes[stamp_index];
         stamp_index++;
-        bn->next = g_dl_seg_buckets[frame_seg_counter].split.ovl[idx];
-        g_dl_seg_buckets[frame_seg_counter].split.ovl[idx] = bn;
-        bn->dl = dl_start;
+        F5_PTR_SET(bn->next, BitmapNode, F5_PTR_GET(g_dl_seg_buckets[frame_seg_counter].split.ovl[idx], void));
+        F5_PTR_SET(g_dl_seg_buckets[frame_seg_counter].split.ovl[idx], void, bn);
+        F5_PTR_SET(bn->dl, Gfx, dl_start);
 
         for (mat = min_mat; mat <= max_mat; mat++) {
-            if (((BitmapStampTable *)&g_dl_tex_sort_buckets)->tags[mat] == g_dl_stamp_gen_tag) {
-                node = ((BitmapStampTable *)&g_dl_tex_sort_buckets)->heads[mat];
+            if (F5_PTR_GET(((BitmapStampTable *)&g_dl_tex_sort_buckets)->tags, u8)[mat] == g_dl_stamp_gen_tag) {
+                node = F5_PTR_GET(F5_PTR_GET(((BitmapStampTable *)&g_dl_tex_sort_buckets)->heads, F5_PTR_CELL(StampNode))[mat], StampNode);
                 idx = node->x + node->y * bm->cols;
-                tile = bm->tiles[idx];
+                tile = F5_PTR_GET(bm->tiles, u16)[idx];
                 CHECK_DL_CUR();
                 {
                     Gfx *gp = F5_PTR_POSTINC(dl_write_cursor_ptr, Gfx);
@@ -4177,7 +4177,7 @@ void sprite_layer_tile_dl_emit(HalBitmap *bm, HalViewOrigin *view) {
                         qy = base_y + h * node->y;
                     }
                     dl_quad_emit(F5_PTR_ADDR(F5_PTR_GET(dl_write_cursor_ptr, Gfx)), qx, qy, (s16)(qx + w), (s16)(qy + h), dsdx, dtdy);
-                    node = node->next;
+                    node = F5_PTR_GET(node->next, StampNode);
                 }
             }
         }
@@ -4200,7 +4200,7 @@ void sprite_render_dispatch(Node *arg0, s32 arg1, u8 arg2) {
         }
         while (arg0 != NULL) {
             sprite_layer_tile_dl_emit(arg0, arg1);
-            arg0 = arg0->next;
+            arg0 = F5_PTR_GET(arg0->next, Node);
         }
         if (arg2) {
             dl_seg_record_table[frame_seg_counter].hook2End = g_dl_renderer_table_cursor_lo;
@@ -4275,9 +4275,9 @@ u8 dl_segment_begin(HalViewPass *view) {
     vp.vtrans[3] = 0;
 
     F5_PTR_SET(dl_write_cursor_ptr, Gfx, dl_chunk_new());
-    g_dl_seg_records[dl_segment_count].dl = F5_PTR_GET(dl_write_cursor_ptr, Gfx);
-    g_dl_seg_records[dl_segment_count].mat = NULL;
-    g_dl_seg_records[dl_segment_count].obj = NULL;
+    F5_PTR_SET(g_dl_seg_records[dl_segment_count].dl, Gfx, F5_PTR_GET(dl_write_cursor_ptr, Gfx));
+    F5_PTR_SET(g_dl_seg_records[dl_segment_count].mat, void, NULL);
+    F5_PTR_SET(g_dl_seg_records[dl_segment_count].obj, void, NULL);
     dl_segment_count++;
 
     {
@@ -4419,9 +4419,9 @@ u8 dl_segment_begin(HalViewPass *view) {
         gp->w1 = 0;
     }
 
-    if (view->root != 0) {
+    if (F5_PTR_GET(view->root, void) != 0) {
         hal_MtxInverse(&g_dl_view_inv_mtx, view->mtx);
-        if (!hal_DrawNodeList(view->root, view->mtx, 0, view)) {
+        if (!hal_DrawNodeList(F5_PTR_GET(view->root, void), view->mtx, 0, view)) {
             return 0;
         }
     }
@@ -4434,8 +4434,8 @@ u8 dl_segment_begin(HalViewPass *view) {
         g_dl_cam_near_z = wf;
     }
     dl_seg_record_table[frame_seg_counter].solidEnd = (u16)dl_segment_count;
-    sprite_render_dispatch(view->bm0, view, 0);
-    sprite_render_dispatch(view->bm1, view, 1);
+    sprite_render_dispatch(F5_PTR_GET(view->bm0, void), view, 0);
+    sprite_render_dispatch(F5_PTR_GET(view->bm1, void), view, 1);
 
     frame_seg_counter++;
     ((HalCtxPass *)&coldtbl_ptr)->frame_counter++;
@@ -4506,9 +4506,9 @@ u8 coldtbl_init_caller(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, void *a
         s32 n = coldtbl_ptr.maxMat + 1;
         coldtbl_ptr.texBuckets = n * 2;
         coldtbl_ptr.f84 = ((u32)(n * 2) / 255U) + 2;
-        ((TexBucketMem *)&g_dl_tex_sort_buckets)->heads = heap_alloc(n * 8, 0);
+        F5_PTR_SET(((TexBucketMem *)&g_dl_tex_sort_buckets)->heads, void, heap_alloc(n * 8, 0));
     }
-    ((TexBucketMem *)&g_dl_tex_sort_buckets)->stamps = heap_alloc(coldtbl_ptr.texBuckets, 0);
+    F5_PTR_SET(((TexBucketMem *)&g_dl_tex_sort_buckets)->stamps, u8, heap_alloc(coldtbl_ptr.texBuckets, 0));
 
     coldtbl_ptr.f61 = 0;
     coldtbl_ptr.f88 = arg9[0];
@@ -4539,7 +4539,7 @@ u8 coldtbl_init_caller(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, void *a
     coldtbl_ptr.f67 = 0;
 
     for (u = 0; u < coldtbl_ptr.texBuckets; u++) {
-        ((TexBucketMem *)&g_dl_tex_sort_buckets)->stamps[u] = 0;
+        F5_PTR_GET(((TexBucketMem *)&g_dl_tex_sort_buckets)->stamps, u8)[u] = 0;
     }
     stamp_tag_cursor_a = 0;
     for (u = 0; u < 0x400; u++) {
@@ -4553,12 +4553,12 @@ u8 coldtbl_init_caller(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, void *a
     end = arg7 + (arg8 / sizeof(DLChunkBuf));
     prev = NULL;
     while (chunk < end) {
-        chunk->prev = prev;
+        F5_PTR_SET(chunk->prev, DLChunkBuf, prev);
         prev = chunk;
-        chunk->next = chunk + 1;
+        F5_PTR_SET(chunk->next, DLChunkBuf, chunk + 1);
         chunk++;
     }
-    chunk[-1].next = NULL;
+    F5_PTR_SET(chunk[-1].next, DLChunkBuf, NULL);
     F5_PTR_SET(dl_arena_freelist_pp, DLChunk, (DLChunk *)arg7);
 
     {
@@ -4598,7 +4598,7 @@ s32 vi_mode_apply_with_coldtbl(s16 arg0, s16 arg1, u16 arg2, u16 arg3, s16 arg4,
         return 0;
     }
     coldtbl_node_pool_init();
-    vi_latch_cfg_entries.f38 = heap_alloc(0x1000, 0x80);
+    F5_PTR_SET(vi_latch_cfg_entries.f38, void, heap_alloc(0x1000, 0x80));
     vi_latch_cfg_entries.f3C = 0xC00;
     return 1;
 }
@@ -4632,8 +4632,8 @@ s32 hal_Shutdown(void) {
     if (F5_PTR_GET(g_dl_mat_name_table, void) != NULL) {
         heap_free(F5_PTR_GET(g_dl_mat_name_table, void));
     }
-    heap_free(g_dl_tex_sort_buckets.heads);
-    heap_free(g_dl_tex_sort_buckets.stamps);
+    heap_free(F5_PTR_GET(g_dl_tex_sort_buckets.heads, F5Ptr32));
+    heap_free(F5_PTR_GET(g_dl_tex_sort_buckets.stamps, u8));
     vi_mode_blank_and_retrace_wait();
     return 1;
 }
@@ -4652,10 +4652,10 @@ s32 frame_counter_reset(void) {
     child_link_frame_count = 0;
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 0x40; j++) {
-            g_dl_seg_buckets[i].split.trans[j] = NULL;
+            F5_PTR_SET(g_dl_seg_buckets[i].split.trans[j], void, NULL);
         }
         for (j = 0; j < 0x20; j++) {
-            g_dl_seg_buckets[i].split.ovl[j] = NULL;
+            F5_PTR_SET(g_dl_seg_buckets[i].split.ovl[j], void, NULL);
         }
     }
     g_dl_renderer_table_cursor = 0;
@@ -4790,8 +4790,8 @@ s32 audio_callback_slot_claim(void *arg0) {
     HalCtxSlots *c = (HalCtxSlots *)&coldtbl_ptr;
     s32 i;
     for (i = 0; i < 4; i++) {
-        if (c->arr[i] == NULL) {
-            c->arr[i] = arg0;
+        if (F5_PTR_GET(c->arr[i], void) == NULL) {
+            F5_PTR_SET(c->arr[i], void, arg0);
             return 1;
         }
     }
@@ -4802,8 +4802,8 @@ void coldtbl_f64_slots_zero_first_match(void *arg0) {
     HalCtxSlots *c = (HalCtxSlots *)&coldtbl_ptr;
     s32 i;
     for (i = 0; i < 4; i++) {
-        if (c->arr[i] == arg0) {
-            c->arr[i] = NULL;
+        if (F5_PTR_GET(c->arr[i], void) == arg0) {
+            F5_PTR_SET(c->arr[i], void, NULL);
             return;
         }
     }
@@ -4813,7 +4813,7 @@ void coldtbl_f64_slots_zero_all(void) {
     HalCtxSlots *c = (HalCtxSlots *)&coldtbl_ptr;
     s32 i;
     for (i = 3; i >= 0; i--) {
-        c->arr[i] = NULL;
+        F5_PTR_SET(c->arr[i], void, NULL);
     }
 }
 
@@ -4822,16 +4822,16 @@ void free_list_pair_unlink(DLChunk *arg0) {
     DLChunk *head;
     if (arg0 != NULL) {
         tail = arg0;
-        while (tail->next != NULL) {
-            tail = tail->next;
+        while (F5_PTR_GET(tail->next, DLChunk) != NULL) {
+            tail = F5_PTR_GET(tail->next, DLChunk);
         }
         head = F5_PTR_GET(dl_arena_freelist_pp, DLChunk);
-        tail->next = head;
+        F5_PTR_SET(tail->next, DLChunk, head);
         if (head != NULL) {
-            head->prev = tail;
+            F5_PTR_SET(head->prev, DLChunk, tail);
         }
         F5_PTR_SET(dl_arena_freelist_pp, DLChunk, arg0);
-        arg0->prev = NULL;
+        F5_PTR_SET(arg0->prev, DLChunk, NULL);
     }
 }
 
@@ -4840,7 +4840,7 @@ s32 coldtbl_record_bytes_total(void) {
     s32 total = 0;
     while (cur != NULL) {
         total += 0x108;
-        cur = cur->next;
+        cur = F5_PTR_GET(cur->next, DLChunkLink);
     }
     return total;
 }
@@ -4851,9 +4851,9 @@ DLChunk *dl_chunk_pop(void) {
         prepend_chain(coldtbl_reclaim_one());
         res = F5_PTR_GET(dl_arena_freelist_pp, DLChunk);
     }
-    F5_PTR_SET(dl_arena_freelist_pp, DLChunk, F5_PTR_GET(dl_arena_freelist_pp, DLChunk)->next);
+    F5_PTR_SET(dl_arena_freelist_pp, DLChunk, F5_PTR_GET(F5_PTR_GET(dl_arena_freelist_pp, DLChunk)->next, DLChunk));
     if (F5_PTR_GET(dl_arena_freelist_pp, DLChunk) != NULL) {
-        F5_PTR_GET(dl_arena_freelist_pp, DLChunk)->prev = NULL;
+        F5_PTR_SET(F5_PTR_GET(dl_arena_freelist_pp, DLChunk)->prev, DLChunk, NULL);
     }
     return res;
 }
@@ -4861,10 +4861,10 @@ DLChunk *dl_chunk_pop(void) {
 void dl_patch_list_append(s32 arg0, s32 arg1, u8 arg2) {
     if (arg1 & 0x40000000) {
         if (((SegPool *)&g_dl_patch_batch)->cnt >= 0x40) {
-            ((SegPool *)&g_dl_patch_batch)->buf = dl_patch_chunk_alloc();
+            F5_PTR_SET(((SegPool *)&g_dl_patch_batch)->buf, s32, dl_patch_chunk_alloc());
             ((SegPool *)&g_dl_patch_batch)->cnt = 0;
         }
-        ((SegPool *)&g_dl_patch_batch)->buf[((SegPool *)&g_dl_patch_batch)->cnt++] = (arg0 & 0xFFFFFF) | (arg2 << 0x18);
+        F5_PTR_GET(((SegPool *)&g_dl_patch_batch)->buf, s32)[((SegPool *)&g_dl_patch_batch)->cnt++] = (arg0 & 0xFFFFFF) | (arg2 << 0x18);
     }
 }
 
@@ -4895,40 +4895,40 @@ void frame_time_delta_latch(void) {
 void dl_poly_queue_append(s32 arg0, s32 arg1) {
     if (arg0 & 0x40000000) {
         if (((SegPool *)&g_dl_poly_batch)->cnt >= 0x40) {
-            ((SegPool *)&g_dl_poly_batch)->buf = dl_poly_chunk_alloc();
+            F5_PTR_SET(((SegPool *)&g_dl_poly_batch)->buf, s32, dl_poly_chunk_alloc());
             ((SegPool *)&g_dl_poly_batch)->cnt = 0;
         }
-        ((SegPool *)&g_dl_poly_batch)->buf[((SegPool *)&g_dl_poly_batch)->cnt++] = arg1;
+        F5_PTR_GET(((SegPool *)&g_dl_poly_batch)->buf, s32)[((SegPool *)&g_dl_poly_batch)->cnt++] = arg1;
     }
 }
 
 void dl_poly_queue_terminate(s32 arg0) {
     if (arg0 & 0x40000000) {
         if (((SegPool *)&g_dl_poly_batch)->cnt >= 0x40) {
-            ((SegPool *)&g_dl_poly_batch)->buf = dl_poly_chunk_alloc();
+            F5_PTR_SET(((SegPool *)&g_dl_poly_batch)->buf, s32, dl_poly_chunk_alloc());
             ((SegPool *)&g_dl_poly_batch)->cnt = 0;
         }
-        ((SegPool *)&g_dl_poly_batch)->buf[((SegPool *)&g_dl_poly_batch)->cnt++] = 0;
+        F5_PTR_GET(((SegPool *)&g_dl_poly_batch)->buf, s32)[((SegPool *)&g_dl_poly_batch)->cnt++] = 0;
     }
 }
 
 void dl_tile_queue_append(s32 arg0, s32 arg1) {
     if (arg0 & 0x40000000) {
         if (((SegPool *)&g_dl_poly_batch)->cnt >= 0x40) {
-            ((SegPool *)&g_dl_poly_batch)->buf = dl_poly_chunk_alloc();
+            F5_PTR_SET(((SegPool *)&g_dl_poly_batch)->buf, s32, dl_poly_chunk_alloc());
             ((SegPool *)&g_dl_poly_batch)->cnt = 0;
         }
-        ((SegPool *)&g_dl_poly_batch)->buf[((SegPool *)&g_dl_poly_batch)->cnt++] = arg1;
+        F5_PTR_GET(((SegPool *)&g_dl_poly_batch)->buf, s32)[((SegPool *)&g_dl_poly_batch)->cnt++] = arg1;
     }
 }
 
 void dl_tile_queue_terminate(s32 arg0) {
     if (arg0 & 0x40000000) {
         if (((SegPool *)&g_dl_poly_batch)->cnt >= 0x40) {
-            ((SegPool *)&g_dl_poly_batch)->buf = dl_poly_chunk_alloc();
+            F5_PTR_SET(((SegPool *)&g_dl_poly_batch)->buf, s32, dl_poly_chunk_alloc());
             ((SegPool *)&g_dl_poly_batch)->cnt = 0;
         }
-        ((SegPool *)&g_dl_poly_batch)->buf[((SegPool *)&g_dl_poly_batch)->cnt++] = 0;
+        F5_PTR_GET(((SegPool *)&g_dl_poly_batch)->buf, s32)[((SegPool *)&g_dl_poly_batch)->cnt++] = 0;
     }
 }
 
@@ -4962,7 +4962,7 @@ void reset_stamp_table_heads_and_cursors(void) {
     u32 i;
     g_dl_stamp_gen_tag = 1;
     for (i = 0; i < ((HalCtxBucketLimit *)&coldtbl_ptr)->f80; i++) {
-        ((BufInfo *)&g_dl_tex_sort_buckets)->f4[i] = 0;
+        F5_PTR_GET(((BufInfo *)&g_dl_tex_sort_buckets)->f4, u8)[i] = 0;
     }
     stamp_tag_cursor_a = 0;
     for (i = 0; i < 0x400; i++) {

@@ -10,8 +10,8 @@ typedef struct {
     char name[16];
 } HalMaterial;
 typedef struct {
-    u8 *mip[9];
-    char *name;
+    F5_PTR_CELL(u8) mip[9];
+    F5_PTR_CELL(char) name;
     u16 width;
     u16 height;
     u8 mipCount;
@@ -20,12 +20,12 @@ typedef struct {
     u8 colorKey[4];
 } HalTexInfo;
 typedef struct {
-    void *prev;
-    void *next;
+    F5_PTR_CELL(void) prev;
+    F5_PTR_CELL(void) next;
     s16 rows;
     s16 cols;
-    u16 *tiles;
-    s16 *positions;
+    F5_PTR_CELL(u16) tiles;
+    F5_PTR_CELL(s16) positions;
     u32 flags;
     f32 x;
     f32 y;
@@ -41,32 +41,32 @@ typedef struct {
     u16 textureHeight;
     s16 letterSpacing;
     u16 lineSpacing;
-    u8 *charList;
-    char *fileName;
+    F5_PTR_CELL(u8) charList;
+    F5_PTR_CELL(char) fileName;
     u8 monospace;
     u8 pad15[3];
-    u8 *widthTable;
+    F5_PTR_CELL(u8) widthTable;
     s8 spaceExtra;
     u8 numMips;
     u8 hasAlpha;
     u8 hasSolid;
-    u8 *mapping;
-    u16 *matAlpha;
-    u16 *matSolid;
+    F5_PTR_CELL(u8) mapping;
+    F5_PTR_CELL(u16) matAlpha;
+    F5_PTR_CELL(u16) matSolid;
     u16 maxLayers;
     u16 pad2E;
     u32 visibleMask;
-    FontLayer *layers[20];
+    F5_PTR_CELL(FontLayer) layers[20];
     u8 solidState[20];
     u8 pad98[0x50];
     u16 maxChars;
     u16 padEA;
-    s16 *offsetPool;
-    u16 *matPool;
-    void *pool;
+    F5_PTR_CELL(s16) offsetPool;
+    F5_PTR_CELL(u16) matPool;
+    F5_PTR_CELL(void) pool;
     u8 idChar;
     u8 padF9[3];
-    s16 *tabStops;
+    F5_PTR_CELL(s16) tabStops;
     s16 numTabStops;
     u8 useSolid;
 } Font;
@@ -80,8 +80,8 @@ typedef struct {
     char name[16];
 } HalMaterialDef;
 typedef struct {
-    void *mip[9];
-    char *name;
+    F5_PTR_CELL(void) mip[9];
+    F5_PTR_CELL(char) name;
     u16 width;
     u16 height;
     u8 mipCount;
@@ -102,8 +102,8 @@ typedef struct {
     u8 pad_0[8];
     u16 cols;
     u8 pad_a[2];
-    u16 *tiles;
-    void *positions;
+    F5_PTR_CELL(u16) tiles;
+    F5_PTR_CELL(void) positions;
     s32 flags;
     u8 pad_18[0x14];
     u8 rgba[4];
@@ -114,21 +114,21 @@ typedef struct {
     u8 hasAlpha;
     u8 hasSolid;
     u8 pad_20[4];
-    u16 *matAlpha;
-    u16 *matSolid;
+    F5_PTR_CELL(u16) matAlpha;
+    F5_PTR_CELL(u16) matSolid;
     u8 pad_2c[4];
     u32 visibleMask;
-    FontAlphaLayer *layers[20];
+    F5_PTR_CELL(FontAlphaLayer) layers[20];
     u8 solidState[20];
     u8 pad_98[0x5c];
-    void *pool;
+    F5_PTR_CELL(void) pool;
 } FontAlphaInfo;
 typedef struct {
     u8 pad_0[8];
     u16 cols;
     u8 pad_a[2];
-    u16 *tiles;
-    s16 *positions;
+    F5_PTR_CELL(u16) tiles;
+    F5_PTR_CELL(s16) positions;
     u8 pad_14[4];
     f32 x;
     f32 y;
@@ -140,7 +140,7 @@ typedef struct {
     u8 pad_0[6];
     u16 textureHeight;
     u8 pad_8[0x2c];
-    FontCentreLayer *layers[20];
+    F5_PTR_CELL(FontCentreLayer) layers[20];
     u8 pad_84[0x14];
     struct { s16 x; s16 y; } pos[20];
 } FontCentreInfo;
@@ -152,8 +152,8 @@ typedef struct {
     u8 pad00[0x08];
     u16 cols;
     u16 pad0A;
-    u16 *tiles;
-    Offset2 *positions;
+    F5_PTR_CELL(u16) tiles;
+    F5_PTR_CELL(Offset2) positions;
     u32 pad14;
     f32 x;
     f32 y;
@@ -165,18 +165,18 @@ typedef struct {
     u16 textureHeight;
     s16 letterSpacing;
     u16 lineSpacing;
-    u8 *charList;
-    char *fileName;
+    F5_PTR_CELL(u8) charList;
+    F5_PTR_CELL(char) fileName;
     u8 monospace;
     u8 pad15[3];
-    u8 *widthTable;
+    F5_PTR_CELL(u8) widthTable;
     s8 spaceExtra;
     u8 pad1D[3];
-    u8 *mapping;
-    u16 *matAlpha;
-    u16 *matSolid;
+    F5_PTR_CELL(u8) mapping;
+    F5_PTR_CELL(u16) matAlpha;
+    F5_PTR_CELL(u16) matSolid;
     u8 pad2C[0xD0];
-    s16 *tabStops;
+    F5_PTR_CELL(s16) tabStops;
     s16 numTabStops;
     u8 useSolid;
 } FontLayoutInfo;
@@ -184,8 +184,8 @@ typedef struct {
     u8 pad_0x00[8];
     u16 cols;
     u16 rows;
-    u16 *tiles;
-    s16 *positions;
+    F5_PTR_CELL(u16) tiles;
+    F5_PTR_CELL(s16) positions;
     u32 flags;
     f32 x;
     f32 y;
@@ -204,14 +204,14 @@ typedef struct {
     u8 hasSolidMaterials;
     u8 pad_0x20[0x10];
     u32 visibleMask;
-    FontTextLayer *layers[20];
+    F5_PTR_CELL(FontTextLayer) layers[20];
     u8 solidState[20];
     s16 layerOrigin[20][2];
     u16 maxChars;
     u16 pad_0xea;
-    s16 *offsetPool;
-    u16 *materialPool;
-    void *pool;
+    F5_PTR_CELL(s16) offsetPool;
+    F5_PTR_CELL(u16) materialPool;
+    F5_PTR_CELL(void) pool;
 } FontTextInfo;
 typedef struct {
     u8 front;
@@ -224,8 +224,8 @@ typedef struct {
     s16 y;
     u8 rate;
     u8 pad_0x0f;
-    char *text;
-    void *pool;
+    F5_PTR_CELL(char) text;
+    F5_PTR_CELL(void) pool;
 } FontFade;
 typedef struct {
     u8 front;
@@ -238,8 +238,8 @@ typedef struct {
     s16 y;
     u8 rate;
     u8 pad_0x0f;
-    char *text;
-    void *pool;
+    F5_PTR_CELL(char) text;
+    F5_PTR_CELL(void) pool;
 } FontFadeState;
 typedef struct {
     FontTextLayer header;
@@ -254,16 +254,16 @@ typedef struct {
     u8 pad_0x47;
     u8 alpha;
     u8 pad_0x49[0x403];
-    FontTextLayer *glowLayer;
-    void *pool;
+    F5_PTR_CELL(FontTextLayer) glowLayer;
+    F5_PTR_CELL(void) pool;
     u8 pad_0x454[4];
 } FontGlow;
 typedef struct {
     u8 pad_0[8];
     u16 cols;
     u8 pad_a[2];
-    void *tiles;
-    void *positions;
+    F5_PTR_CELL(void) tiles;
+    F5_PTR_CELL(void) positions;
     s32 flags;
 } FontStartLayer;
 typedef struct {
@@ -271,13 +271,13 @@ typedef struct {
     u8 hasSolid;
     u8 pad_20[0x10];
     s32 visibleMask;
-    FontStartLayer *layers[20];
+    F5_PTR_CELL(FontStartLayer) layers[20];
     u8 solidState[20];
     struct { s16 x; s16 y; } pos[20];
     u16 maxChars;
     u8 pad_ea[2];
-    u8 *offsetPool;
-    u8 *materialPool;
+    F5_PTR_CELL(u8) offsetPool;
+    F5_PTR_CELL(u8) materialPool;
     s32 pool;
 } FontStartInfo;
 typedef struct {
@@ -303,8 +303,8 @@ typedef struct {
     u8 pad_0[0x8];
     u16 cols;
     u8 pad_A[0x2];
-    u16 *tiles;
-    s16 *positions;
+    F5_PTR_CELL(u16) tiles;
+    F5_PTR_CELL(s16) positions;
     u8 pad_14[0x4];
     f32 x;
     f32 y;
@@ -319,7 +319,7 @@ typedef struct {
     u16 pad_4;
     u16 textureHeight;
     u8 pad_8[0x2C];
-    FontGlowHeader *layers[1];
+    F5_PTR_CELL(FontGlowHeader) layers[1];
 } FontGlowFont;
 typedef struct {
     FontGlowHeader header;
@@ -337,15 +337,15 @@ typedef struct {
     u8 pad_49;
     s16 glowOffsets[256][2];
     u8 pad_44A[0x2];
-    FontGlowHeader *glowLayer;
-    void *pool;
+    F5_PTR_CELL(FontGlowHeader) glowLayer;
+    F5_PTR_CELL(void) pool;
     u8 erasing;
     u8 endReported;
     u8 started;
 } FontGlowState;
 typedef struct {
-    void *mip[9];
-    const char *name;
+    F5_PTR_CELL(void) mip[9];
+    F5_PTR_CELL(const char) name;
     s16 width;
     s16 height;
     u8 mipCount;
@@ -354,12 +354,12 @@ typedef struct {
     s32 pad_30;
 } HalGlowTexInfo;
 typedef struct {
-    void *prev;
-    void *next;
+    F5_PTR_CELL(void) prev;
+    F5_PTR_CELL(void) next;
     s16 rows;
     s16 cols;
-    u16 *tiles;
-    void *positions;
+    F5_PTR_CELL(u16) tiles;
+    F5_PTR_CELL(void) positions;
     s32 flags;
     f32 x;
     f32 y;
@@ -376,10 +376,10 @@ typedef struct {
     u8 pad4[0x10];
     u8 isFixed;
     u8 pad15[3];
-    u8 *widths;
+    F5_PTR_CELL(u8) widths;
     u8 pad1C[8];
-    u16 *mat1;
-    u16 *mat2;
+    F5_PTR_CELL(u16) mat1;
+    F5_PTR_CELL(u16) mat2;
 } FontWidthInfo;
 typedef struct {
     u8 pad0[0x20];
@@ -397,14 +397,14 @@ typedef struct {
     s8 idChar;
     s32 tabStops;
 } FontInitInfo;
-typedef struct { u8 pad[0x34]; void *layers[20]; } FontLayersRef;
-typedef struct { u8 pad0[0x2C]; u16 count; u8 pad2E[6]; void *layers[20]; u8 pad84[0x70]; void *pool; } FontPoolInfo;
+typedef struct { u8 pad[0x34]; F5_PTR_CELL(void) layers[20]; } FontLayersRef;
+typedef struct { u8 pad0[0x2C]; u16 count; u8 pad2E[6]; F5_PTR_CELL(void) layers[20]; u8 pad84[0x70]; F5_PTR_CELL(void) pool; } FontPoolInfo;
 typedef struct {
     u8 pad0[8];
     u16 count;
     u16 padA;
-    u16 *idx;
-    u32 *verts;
+    F5_PTR_CELL(u16) idx;
+    F5_PTR_CELL(u32) verts;
     u32 flags;
 } FontSetTextLayer;
 typedef struct {
@@ -412,34 +412,34 @@ typedef struct {
     u8 hasSolid;
     u8 pad20[0x10];
     u32 mask;
-    FontSetTextLayer *objs[20];
+    F5_PTR_CELL(FontSetTextLayer) objs[20];
     u8 solidState[0x14];
     s16 pos[20][2];
     u16 maxChars;
     u16 padEA;
-    u32 *vertBuf;
-    u16 *idxBuf;
-    void *layer;
+    F5_PTR_CELL(u32) vertBuf;
+    F5_PTR_CELL(u16) idxBuf;
+    F5_PTR_CELL(void) layer;
 } FontSetTextInfo;
 typedef struct { u8 pad[0x34]; s32 layers[20]; } FontFadeLayers;
 typedef struct { u8 front; u8 pad[7]; u8 font; u8 layer; } FontFadeArg;
 typedef struct {
     u16 count;
     u8 pad_2[0xa];
-    u8 *chars;
+    F5_PTR_CELL(u8) chars;
     u8 pad_10[0x8];
-    u8 *widths;
+    F5_PTR_CELL(u8) widths;
     u8 pad_1c[0xc];
-    u16 *glyphs;
+    F5_PTR_CELL(u16) glyphs;
 } FontData;
 typedef struct {
     u16 count;
     u8 pad_2[0xa];
-    u8 *chars;
+    F5_PTR_CELL(u8) chars;
     u8 pad_10[0x14];
-    u16 *glyphs_24;
+    F5_PTR_CELL(u16) glyphs_24;
 } FontAlphaMatInfo;
-typedef struct { u8 pad[6]; u16 textureHeight; u8 pad2[0x2C]; void *layers[20]; } FontHeightInfo;
+typedef struct { u8 pad[6]; u16 textureHeight; u8 pad2[0x2C]; F5_PTR_CELL(void) layers[20]; } FontHeightInfo;
 
 extern s32 g_data_drive;
 extern s32 g_GameThreadId;
@@ -479,7 +479,7 @@ static inline void build_char_map(u8 font_id) {
     Font *f = F5_PTR_GET(g_Fonts[font_id], Font);
     u32 c;
 
-    f->mapping = (u8 *)heap_alloc(0x100, 0);
+    F5_PTR_SET(f->mapping, u8, (u8 *)heap_alloc(0x100, 0));
     for (c = 0; c < 0x100; c++) {
         u8 val = 0xFF;
         if (c >= 1 && c <= 6) {
@@ -487,13 +487,13 @@ static inline void build_char_map(u8 font_id) {
         } else {
             u32 g;
             for (g = 0; g < f->numGlyphs; g++) {
-                if (f->charList[g] == c) {
+                if (F5_PTR_GET(f->charList, u8)[g] == c) {
                     val = g;
                     break;
                 }
             }
         }
-        f->mapping[c] = val;
+        F5_PTR_GET(f->mapping, u8)[c] = val;
     }
 }
 
@@ -501,16 +501,23 @@ void Font_Load(void *pool, u16 font_id, u16 num_layers, u16 maxChars) {
     char name[64];
     u8 mipmap_level = 0;
     HalMaterial mat = { 0x00010000, 1.0f, 1.0f, 0, 0, "___" };
+#ifdef PC_PORT
+    HalTexInfo tex = { { 0 }, 0, 0, 0, 1, 0, 4, { 0, 0, 0, 0 } };
+#else
     HalTexInfo tex = { { NULL }, "___", 0, 0, 1, 0, 4, { 0, 0, 0, 0 } };
+#endif
     u8 *fontMem[8];
     char suffix[8];
     Font *f;
     u32 i;
 
+#ifdef PC_PORT
+    F5_PTR_SET(tex.name, char, "___");
+#endif
     f = F5_PTR_GET(g_Fonts[font_id], Font);
     build_char_map((u8)font_id);
-    f->matSolid = (u16 *)heap_alloc(f->numGlyphs * 2, 0);
-    f->matAlpha = (u16 *)heap_alloc(f->numGlyphs * 2, 0);
+    F5_PTR_SET(f->matSolid, u16, (u16 *)heap_alloc(f->numGlyphs * 2, 0));
+    F5_PTR_SET(f->matAlpha, u16, (u16 *)heap_alloc(f->numGlyphs * 2, 0));
     for (i = 0; i < 8; i++) {
         fontMem[i] = NULL;
     }
@@ -521,7 +528,7 @@ void Font_Load(void *pool, u16 font_id, u16 num_layers, u16 maxChars) {
         if (i != 0) {
             sprintf(suffix, "_mm%ld", i);
         }
-        sprintf(name, "fonts/%s%s", f->fileName, suffix);
+        sprintf(name, "fonts/%s%s", F5_PTR_GET(f->fileName, char), suffix);
         len = drive_entry_stored_size(-1, name);
         if (len == 0xFFFFFFFFU || len == 0) {
             break;
@@ -536,18 +543,18 @@ void Font_Load(void *pool, u16 font_id, u16 num_layers, u16 maxChars) {
     tex.colorKey[1] = fontMem[0][9];
     tex.colorKey[2] = fontMem[0][10];
     tex.height = f->textureHeight;
-    tex.name[0] = f->idChar;
+    F5_PTR_GET(tex.name, char)[0] = f->idChar;
     mat.name[0] = f->idChar;
     for (i = 0; i < f->numGlyphs; i++) {
         u32 lvl;
-        mat.name[1] = f->charList[i];
-        tex.name[1] = f->charList[i];
+        mat.name[1] = F5_PTR_GET(f->charList, u8)[i];
+        F5_PTR_GET(tex.name, char)[1] = F5_PTR_GET(f->charList, u8)[i];
         for (lvl = 0; lvl < mipmap_level; lvl++) {
             u32 div = 1 << lvl;
-            tex.mip[lvl] = fontMem[lvl] + 12 + ((((f->glyphWidth / div) + 1) >> 1) * f->glyphHeight / div) * i;
+            F5_PTR_SET(tex.mip[lvl], u8, fontMem[lvl] + 12 + ((((f->glyphWidth / div) + 1) >> 1) * f->glyphHeight / div) * i);
         }
         if (mipmap_level == 1 && font_id != 3) {
-            u16 w = f->widthTable[i];
+            u16 w = F5_PTR_GET(f->widthTable, u8)[i];
             u16 row;
             if (font_id == 0 || font_id == 5) {
                 w += 3;
@@ -557,7 +564,7 @@ void Font_Load(void *pool, u16 font_id, u16 num_layers, u16 maxChars) {
             }
             w = (w + 1) & 0xFFFE;
             for (row = 0; row < f->textureHeight; row++) {
-                c_memcpy(tex.mip[0] + (s32)(row * w) / 2, tex.mip[0] + (s32)(row * f->glyphWidth) / 2, (u16)(w >> 1));
+                c_memcpy(F5_PTR_GET(tex.mip[0], u8) + (s32)(row * w) / 2, F5_PTR_GET(tex.mip[0], u8) + (s32)(row * f->glyphWidth) / 2, (u16)(w >> 1));
             }
             tex.width = w;
         } else {
@@ -566,19 +573,19 @@ void Font_Load(void *pool, u16 font_id, u16 num_layers, u16 maxChars) {
         tex.mipCount = mipmap_level;
         if (f->hasSolid == 1) {
             mat.name[2] = 'S';
-            tex.name[2] = 'S';
+            F5_PTR_GET(tex.name, char)[2] = 'S';
             tex.flags = 0x4004;
-            f->matSolid[i] = hal_MaterialCreateAuto(&mat, &tex, 0);
+            F5_PTR_GET(f->matSolid, u16)[i] = hal_MaterialCreateAuto(&mat, &tex, 0);
         } else {
-            f->matSolid[i] = 0xFFFF;
+            F5_PTR_GET(f->matSolid, u16)[i] = 0xFFFF;
         }
         if (f->hasAlpha == 1) {
             mat.name[2] = 'A';
-            tex.name[2] = 'A';
+            F5_PTR_GET(tex.name, char)[2] = 'A';
             tex.flags = 0x2004;
-            f->matAlpha[i] = hal_MaterialCreateAuto(&mat, &tex, 0);
+            F5_PTR_GET(f->matAlpha, u16)[i] = hal_MaterialCreateAuto(&mat, &tex, 0);
         } else {
-            f->matAlpha[i] = 0xFFFF;
+            F5_PTR_GET(f->matAlpha, u16)[i] = 0xFFFF;
         }
     }
     for (i = 0; i < 8; i++) {
@@ -589,13 +596,13 @@ void Font_Load(void *pool, u16 font_id, u16 num_layers, u16 maxChars) {
     }
     for (i = 0; i < 20; i++) {
         f->solidState[i] = 1;
-        f->layers[i] = NULL;
+        F5_PTR_SET(f->layers[i], FontLayer, NULL);
     }
     for (i = 0; i < num_layers; i++) {
-        f->layers[i] = (FontLayer *)heap_alloc(0x30, 0);
+        F5_PTR_SET(f->layers[i], FontLayer, (FontLayer *)heap_alloc(0x30, 0));
     }
     for (i = 0; i < num_layers; i++) {
-        FontLayer *l = f->layers[i];
+        FontLayer *l = F5_PTR_GET(f->layers[i], FontLayer);
         mem_fill_byte_fast(l, 0, 0x30);
         l->cols = 1;
         l->rows = 1;
@@ -609,11 +616,11 @@ void Font_Load(void *pool, u16 font_id, u16 num_layers, u16 maxChars) {
     }
     f->maxLayers = num_layers;
     f->visibleMask = 0;
-    f->pool = pool;
-    f->tabStops = NULL;
+    F5_PTR_SET(f->pool, void, pool);
+    F5_PTR_SET(f->tabStops, s16, NULL);
     f->maxChars = maxChars;
-    f->offsetPool = (s16 *)heap_alloc((u32)maxChars * 4 * num_layers, 0);
-    f->matPool = (u16 *)heap_alloc((u32)maxChars * 2 * num_layers, 0);
+    F5_PTR_SET(f->offsetPool, s16, (s16 *)heap_alloc((u32)maxChars * 4 * num_layers, 0));
+    F5_PTR_SET(f->matPool, u16, (u16 *)heap_alloc((u32)maxChars * 2 * num_layers, 0));
     f->useSolid = f->hasSolid;
 }
 
@@ -624,7 +631,7 @@ void terrain_tex_cache_init(u8 skipSolid) {
     u32 i;
 
     mem_fill_byte_fast(&tex, 0, sizeof(HalFxTexInfo));
-    tex.name = k_str_font_placeholder;
+    F5_PTR_SET(tex.name, char, k_str_font_placeholder);
     tex.mipCount = 1;
     for (i = 0; i < 6; i++) {
         HalImage *img;
@@ -635,18 +642,18 @@ void terrain_tex_cache_init(u8 skipSolid) {
         tex.colourKey[2] = img->colourKey[2];
         tex.width = img->width;
         tex.height = img->height;
-        tex.name[0] = 'X';
-        tex.name[1] = '0' + i;
+        F5_PTR_GET(tex.name, char)[0] = 'X';
+        F5_PTR_GET(tex.name, char)[1] = '0' + i;
         mat.name[0] = 'X';
         mat.name[1] = '0' + i;
-        tex.mip[0] = img->data;
+        F5_PTR_SET(tex.mip[0], void, img->data);
         mat.name[2] = 'A';
-        tex.name[2] = 'A';
+        F5_PTR_GET(tex.name, char)[2] = 'A';
         tex.flags = 0x8002;
         FONTS_FX_MatIDs_SOLID[i] = hal_MaterialCreateAuto(&mat, &tex, 0);
         if (skipSolid == 0) {
             mat.name[2] = 'S';
-            tex.name[2] = 'S';
+            F5_PTR_GET(tex.name, char)[2] = 'S';
             tex.flags = 0x4002;
             FONTS_FX_MatIDs_ALPHA[i] = hal_MaterialCreateAuto(&mat, &tex, 0);
         } else {
@@ -671,14 +678,14 @@ void Font_SetLayerAlpha(u16 font_id, u16 layer, u8 alpha) {
         if (f->solidState[layer] == 0) {
             for (i = 0; i < l->cols; i++) {
                 for (j = 0; j < f->numGlyphs; j++) {
-                    if (l->tiles[i] == f->matAlpha[j]) {
-                        l->tiles[i] = f->matSolid[j];
+                    if (F5_PTR_GET(l->tiles, u16)[i] == F5_PTR_GET(f->matAlpha, u16)[j]) {
+                        F5_PTR_GET(l->tiles, u16)[i] = F5_PTR_GET(f->matSolid, u16)[j];
                         break;
                     }
                 }
                 for (j = 0; j < 6; j++) {
-                    if (l->tiles[i] == FONTS_FX_MatIDs_SOLID[j]) {
-                        l->tiles[i] = FONTS_FX_MatIDs_ALPHA[j];
+                    if (F5_PTR_GET(l->tiles, u16)[i] == FONTS_FX_MatIDs_SOLID[j]) {
+                        F5_PTR_GET(l->tiles, u16)[i] = FONTS_FX_MatIDs_ALPHA[j];
                         break;
                     }
                 }
@@ -690,14 +697,14 @@ void Font_SetLayerAlpha(u16 font_id, u16 layer, u8 alpha) {
         if (f->solidState[layer] != 0) {
             for (i = 0; i < l->cols; i++) {
                 for (j = 0; j < f->numGlyphs; j++) {
-                    if (l->tiles[i] == f->matSolid[j]) {
-                        l->tiles[i] = f->matAlpha[j];
+                    if (F5_PTR_GET(l->tiles, u16)[i] == F5_PTR_GET(f->matSolid, u16)[j]) {
+                        F5_PTR_GET(l->tiles, u16)[i] = F5_PTR_GET(f->matAlpha, u16)[j];
                         break;
                     }
                 }
                 for (j = 0; j < 6; j++) {
-                    if (l->tiles[i] == FONTS_FX_MatIDs_ALPHA[j]) {
-                        l->tiles[i] = FONTS_FX_MatIDs_SOLID[j];
+                    if (F5_PTR_GET(l->tiles, u16)[i] == FONTS_FX_MatIDs_ALPHA[j]) {
+                        F5_PTR_GET(l->tiles, u16)[i] = FONTS_FX_MatIDs_SOLID[j];
                         break;
                     }
                 }
@@ -707,21 +714,21 @@ void Font_SetLayerAlpha(u16 font_id, u16 layer, u8 alpha) {
         l->flags |= 1;
     }
     l->rgba[3] = alpha;
-    if (f->pool != NULL) {
-        LayerPool_SetVisible(f->pool, l, (alpha != 0 && l->cols != 0));
+    if (F5_PTR_GET(f->pool, void) != NULL) {
+        LayerPool_SetVisible(F5_PTR_GET(f->pool, void), l, (alpha != 0 && l->cols != 0));
     }
 }
 
 f32 Font_CentreLayer(u16 font_id, u16 layer_id, f32 scale) {
     FontCentreInfo *f = (FontCentreInfo *)F5_PTR_GET(g_Fonts[font_id], Font);
-    FontCentreLayer *l = f->layers[layer_id];
+    FontCentreLayer *l = F5_PTR_GET(f->layers[layer_id], FontCentreLayer);
     s16 minX = 10000;
     s16 maxX = -10000;
     s16 i;
     f32 dx, dy;
     for (i = 0; i < l->cols; i++) {
-        s16 w = Font_GetMaterialWidth(font_id, l->tiles[i]);
-        s16 x = l->positions[i * 2];
+        s16 w = Font_GetMaterialWidth(font_id, F5_PTR_GET(l->tiles, u16)[i]);
+        s16 x = F5_PTR_GET(l->positions, s16)[i * 2];
         if ((s16)(x + w) > maxX) {
             maxX = x + w;
         }
@@ -731,7 +738,7 @@ f32 Font_CentreLayer(u16 font_id, u16 layer_id, f32 scale) {
     }
     {
         s32 width = maxX - minX;
-        dy = (1.0f - scale) * (f32)(l->positions[l->cols * 2 - 1] + f->textureHeight - l->positions[1]) * 0.5f;
+        dy = (1.0f - scale) * (f32)(F5_PTR_GET(l->positions, s16)[l->cols * 2 - 1] + f->textureHeight - F5_PTR_GET(l->positions, s16)[1]) * 0.5f;
         dx = (f32)width * 0.5f + (f32)minX;
         l->scaleX = scale;
         l->scaleY = scale;
@@ -751,8 +758,8 @@ void Font_Layout(u16 font_id, FontLayoutLayer *l, u32 max_len, u8 *text, s16 x, 
     s16 curX;
 
     f = (FontLayoutInfo *)F5_PTR_GET(g_Fonts[font_id], Font);
-    materials = l->tiles;
-    offsets = l->positions;
+    materials = F5_PTR_GET(l->tiles, u16);
+    offsets = F5_PTR_GET(l->positions, Offset2);
     curX = Font_GetLineOffset(0);
 
     for (;;) {
@@ -763,8 +770,8 @@ void Font_Layout(u16 font_id, FontLayoutLayer *l, u32 max_len, u8 *text, s16 x, 
             curX += f->glyphWidth + f->letterSpacing + f->spaceExtra;
             break;
         case '\t':
-            if (f->tabStops != NULL) {
-                curX = f->tabStops[tab];
+            if (F5_PTR_GET(f->tabStops, s16) != NULL) {
+                curX = F5_PTR_GET(f->tabStops, s16)[tab];
                 if ((s32)tab < f->numTabStops - 1) {
                     tab++;
                 }
@@ -784,15 +791,15 @@ void Font_Layout(u16 font_id, FontLayoutLayer *l, u32 max_len, u8 *text, s16 x, 
             goto done;
         default:
             if (c >= 0x20) {
-                c = f->mapping[c];
+                c = F5_PTR_GET(f->mapping, u8)[c];
                 if (c == 0xFF) {
                     curX += f->glyphWidth + f->letterSpacing;
                     break;
                 }
-                materials[count] = (f->useSolid != 0) ? f->matSolid[c] : f->matAlpha[c];
+                materials[count] = (f->useSolid != 0) ? F5_PTR_GET(f->matSolid, u16)[c] : F5_PTR_GET(f->matAlpha, u16)[c];
                 offsets[count].x = curX;
                 offsets[count].y = lineY;
-                curX = (s32)curX + ((f->monospace != 0 ? (s32)f->glyphWidth : (s32)f->widthTable[c]) + f->letterSpacing);
+                curX = (s32)curX + ((f->monospace != 0 ? (s32)f->glyphWidth : (s32)F5_PTR_GET(f->widthTable, u8)[c]) + f->letterSpacing);
             } else {
                 if (c >= 7) {
                     curX += f->glyphWidth + f->letterSpacing;
@@ -809,7 +816,7 @@ void Font_Layout(u16 font_id, FontLayoutLayer *l, u32 max_len, u8 *text, s16 x, 
                     u8 ch;
                     text--;
                     ch = *text;
-                    if (f->mapping[ch] != 0xFF) {
+                    if (F5_PTR_GET(f->mapping, u8)[ch] != 0xFF) {
                         count--;
                     }
                     if (ch == ' ') {
@@ -859,19 +866,19 @@ static inline FontTextLayer *Font_SetTextInline(u16 font_id, char *text, u16 lay
 
     f->visibleMask |= 1u << layer_num;
     f->solidState[layer_num] = f->hasSolidMaterials;
-    l = f->layers[layer_num];
-    l->positions = f->offsetPool + (u32)f->maxChars * layer_num * 2;
-    l->tiles = f->materialPool + (u32)f->maxChars * layer_num;
+    l = F5_PTR_GET(f->layers[layer_num], FontTextLayer);
+    F5_PTR_SET(l->positions, s16, F5_PTR_GET(f->offsetPool, s16) + (u32)f->maxChars * layer_num * 2);
+    F5_PTR_SET(l->tiles, u16, F5_PTR_GET(f->materialPool, u16) + (u32)f->maxChars * layer_num);
     Font_Layout(font_id, l, f->maxChars, text, x, y);
-    if (f->pool != NULL) {
-        LayerPool_SetVisible(f->pool, f->layers[layer_num], l->cols != 0);
+    if (F5_PTR_GET(f->pool, void) != NULL) {
+        LayerPool_SetVisible(F5_PTR_GET(f->pool, void), F5_PTR_GET(f->layers[layer_num], FontTextLayer), l->cols != 0);
     }
     if (f->hasSolidMaterials == 0) {
         l->flags |= 1;
     }
     f->layerOrigin[layer_num][0] = x;
     f->layerOrigin[layer_num][1] = y;
-    return f->layers[layer_num];
+    return F5_PTR_GET(f->layers[layer_num], FontTextLayer);
 }
 
 FontFade *FontFade_Create(u16 font_id, char *text, u16 rate, u16 layer, s16 x, s16 y) {
@@ -889,8 +896,8 @@ FontFade *FontFade_Create(u16 font_id, char *text, u16 rate, u16 layer, s16 x, s
     fi->x = x;
     fi->y = y;
     fi->rate = rate;
-    fi->text = text;
-    fi->pool = f->pool;
+    F5_PTR_SET(fi->text, char, text);
+    F5_PTR_SET(fi->pool, void, F5_PTR_GET(f->pool, void));
     FontFade_Update(fi, 1.0f, 0.0f);
     return fi;
 }
@@ -898,12 +905,12 @@ FontFade *FontFade_Create(u16 font_id, char *text, u16 rate, u16 layer, s16 x, s
 u8 FontFade_SetText(FontFadeState *fade, char *text) {
     fade->front = (u8)(1 - fade->front);
     Font_SetTextInline(fade->font, text, (u16)(fade->front + fade->layer), fade->x, fade->y);
-    Font_SetTextInline(fade->font, fade->text, (u16)(fade->layer + 1 - fade->front), fade->x, fade->y);
+    Font_SetTextInline(fade->font, F5_PTR_GET(fade->text, char), (u16)(fade->layer + 1 - fade->front), fade->x, fade->y);
     if (fade->direction != 0) {
         fade->alpha = (fade->direction != -1) ? 255.0f : 0.0f;
     }
     fade->direction = (fade->alpha == 255.0f) ? -1 : 1;
-    fade->text = text;
+    F5_PTR_SET(fade->text, char, text);
     return (u8)(fade->front + fade->layer);
 }
 
@@ -943,9 +950,9 @@ FontGlow *FontGlow_Create(u16 font_id, u8 rate, u16 layer, s16 x, s16 y, u8 alph
     gl->alpha = alpha;
     gl->scale = scale;
     gl->rate = rate;
-    gl->pool = f->pool;
-    gl->glowLayer = FontGlow_CreateGlowLayer(f->glyphWidth, f->textureHeight);
-    gl->glowLayer->rgba[3] = 0;
+    F5_PTR_SET(gl->pool, void, F5_PTR_GET(f->pool, void));
+    F5_PTR_SET(gl->glowLayer, FontTextLayer, FontGlow_CreateGlowLayer(f->glyphWidth, f->textureHeight));
+    F5_PTR_GET(gl->glowLayer, FontTextLayer)->rgba[3] = 0;
     asLayer = &gl->header;
     asLayer->scaleX = 1.0f;
     asLayer->scaleY = 1.0f;
@@ -955,11 +962,11 @@ FontGlow *FontGlow_Create(u16 font_id, u8 rate, u16 layer, s16 x, s16 y, u8 alph
     if (f->hasSolidMaterials == 0) {
         asLayer->flags |= 1;
     }
-    if (f->pool != NULL) {
-        ui_layer_list_insert_sorted(f->pool, asLayer, 10);
-        ui_layer_list_insert_sorted(f->pool, gl->glowLayer, 10);
-        LayerPool_SetVisible(f->pool, asLayer, 0);
-        LayerPool_SetVisible(f->pool, gl->glowLayer, 0);
+    if (F5_PTR_GET(f->pool, void) != NULL) {
+        ui_layer_list_insert_sorted(F5_PTR_GET(f->pool, void), asLayer, 10);
+        ui_layer_list_insert_sorted(F5_PTR_GET(f->pool, void), F5_PTR_GET(gl->glowLayer, FontTextLayer), 10);
+        LayerPool_SetVisible(F5_PTR_GET(f->pool, void), asLayer, 0);
+        LayerPool_SetVisible(F5_PTR_GET(f->pool, void), F5_PTR_GET(gl->glowLayer, FontTextLayer), 0);
     }
     Font_SetTextInline(gl->font, "", gl->layer, gl->x, gl->y);
     return gl;
@@ -986,14 +993,14 @@ void FontGlow_Start(TextBox *arg0, s32 arg1, u8 arg2) {
     font->visibleMask |= 1 << layer_id;
     font->solidState[layer_id] = font->hasSolid;
     {
-        void *tmp = font->offsetPool + font->maxChars * layer_id * 4;
-        layer = font->layers[layer_id];
-        layer->positions = tmp;
+        void *tmp = F5_PTR_GET(font->offsetPool, u8) + font->maxChars * layer_id * 4;
+        layer = F5_PTR_GET(font->layers[layer_id], FontStartLayer);
+        F5_PTR_SET(layer->positions, void, tmp);
     }
-    layer->tiles = font->materialPool + font->maxChars * layer_id * 2;
+    F5_PTR_SET(layer->tiles, void, F5_PTR_GET(font->materialPool, u8) + font->maxChars * layer_id * 2);
     Font_Layout(font_id, layer, font->maxChars, arg1, x, y);
     if (font->pool != 0) {
-        LayerPool_SetVisible((void *)font->pool, font->layers[layer_id], layer->cols != 0);
+        LayerPool_SetVisible((void *)font->pool, F5_PTR_GET(font->layers[layer_id], FontStartLayer), layer->cols != 0);
     }
     if (font->hasSolid == 0) {
         layer->flags |= 1;
@@ -1001,7 +1008,7 @@ void FontGlow_Start(TextBox *arg0, s32 arg1, u8 arg2) {
     font->pos[layer_id].x = x;
     font->pos[layer_id].y = y;
     {
-        FontStartLayer *layer2 = ((FontStartInfo *)F5_PTR_GET(g_Fonts[arg0->font], Font))->layers[arg0->layer];
+        FontStartLayer *layer2 = F5_PTR_GET(((FontStartInfo *)F5_PTR_GET(g_Fonts[arg0->font], Font))->layers[arg0->layer], FontStartLayer);
         LayerPool_SetVisible((void *)arg0->pool, layer2, 0);
         arg0->total = layer2->cols;
         arg0->started = 1;
@@ -1010,7 +1017,7 @@ void FontGlow_Start(TextBox *arg0, s32 arg1, u8 arg2) {
 
 u8 FontGlow_Update(FontGlowState *g, f32 dt) {
     u8 event = 0;
-    FontGlowHeader *glow = g->glowLayer;
+    FontGlowHeader *glow = F5_PTR_GET(g->glowLayer, FontGlowHeader);
     FontGlowHeader *hdr;
     FontGlowHeader *text;
     FontGlowFont *f;
@@ -1033,30 +1040,30 @@ u8 FontGlow_Update(FontGlowState *g, f32 dt) {
             goto done;
         }
         g->timer = 0.0f;
-        text = ((FontGlowFont *)F5_PTR_GET(g_Fonts[g->font], Font))->layers[g->layer];
-        firstY = (u16)text->positions[1];
+        text = F5_PTR_GET(((FontGlowFont *)F5_PTR_GET(g_Fonts[g->font], Font))->layers[g->layer], FontGlowHeader);
+        firstY = (u16)F5_PTR_GET(text->positions, s16)[1];
         i = 0;
         if (event != 3) {
             event = 4;
         }
-        while (text->positions[i * 2 + 1] == firstY) {
+        while (F5_PTR_GET(text->positions, s16)[i * 2 + 1] == firstY) {
             i++;
             if (text->cols == i) {
                 g->erasing = 0;
-                if (g->pool != NULL) {
-                    LayerPool_SetVisible(g->pool, ((FontGlowFont *)F5_PTR_GET(g_Fonts[g->font], Font))->layers[g->layer], 0);
-                    LayerPool_SetVisible(g->pool, glow, 0);
-                    LayerPool_SetVisible(g->pool, &g->header, 0);
+                if (F5_PTR_GET(g->pool, void) != NULL) {
+                    LayerPool_SetVisible(F5_PTR_GET(g->pool, void), F5_PTR_GET(((FontGlowFont *)F5_PTR_GET(g_Fonts[g->font], Font))->layers[g->layer], FontGlowHeader), 0);
+                    LayerPool_SetVisible(F5_PTR_GET(g->pool, void), glow, 0);
+                    LayerPool_SetVisible(F5_PTR_GET(g->pool, void), &g->header, 0);
                 }
                 return 5;
             }
         }
-        text->tiles += i;
-        text->positions += i * 2;
+        F5_PTR_ADD(text->tiles, u16, i);
+        F5_PTR_ADD(text->positions, s16, i * 2);
         text->cols -= i;
-        firstY = (u16)text->positions[1];
+        firstY = (u16)F5_PTR_GET(text->positions, s16)[1];
 
-        for (i = 0; text->positions[i * 2 + 1] == firstY; i++) {
+        for (i = 0; F5_PTR_GET(text->positions, s16)[i * 2 + 1] == firstY; i++) {
             if (text->cols == i) {
                 return event;
             }
@@ -1067,7 +1074,7 @@ u8 FontGlow_Update(FontGlowState *g, f32 dt) {
         if (g->started == 0) {
             goto done;
         }
-        text = ((FontGlowFont *)F5_PTR_GET(g_Fonts[g->font], Font))->layers[g->layer];
+        text = F5_PTR_GET(((FontGlowFont *)F5_PTR_GET(g_Fonts[g->font], Font))->layers[g->layer], FontGlowHeader);
         if (g->timer == 0.0f) {
             event = 1;
         }
@@ -1094,17 +1101,17 @@ u8 FontGlow_Update(FontGlowState *g, f32 dt) {
 
     for (i = 0; i < count; i++) {
         if (g->erasing == 0) {
-            g->glowOffsets[i][0] = (s16)(((f32)text->positions[((text->cols - count) + i) * 2] - offX) / g->scale + 0.5f);
-            g->glowOffsets[i][1] = (s16)(((f32)text->positions[((text->cols - count) + i) * 2 + 1] - offY) / g->scale + 0.5f);
+            g->glowOffsets[i][0] = (s16)(((f32)F5_PTR_GET(text->positions, s16)[((text->cols - count) + i) * 2] - offX) / g->scale + 0.5f);
+            g->glowOffsets[i][1] = (s16)(((f32)F5_PTR_GET(text->positions, s16)[((text->cols - count) + i) * 2 + 1] - offY) / g->scale + 0.5f);
         } else {
-            g->glowOffsets[i][0] = (s16)(((f32)text->positions[i * 2] - offX) / g->scale + 0.5f);
-            g->glowOffsets[i][1] = (s16)(((f32)text->positions[i * 2 + 1] - offY) / g->scale + 0.5f);
+            g->glowOffsets[i][0] = (s16)(((f32)F5_PTR_GET(text->positions, s16)[i * 2] - offX) / g->scale + 0.5f);
+            g->glowOffsets[i][1] = (s16)(((f32)F5_PTR_GET(text->positions, s16)[i * 2 + 1] - offY) / g->scale + 0.5f);
         }
     }
 
-    hdr->positions = &g->glowOffsets[0][0];
+    F5_PTR_SET(hdr->positions, s16, &g->glowOffsets[0][0]);
     hdr->cols = count;
-    hdr->tiles = (g->erasing != 0) ? text->tiles : text->tiles + (text->cols - count);
+    F5_PTR_SET(hdr->tiles, u16, (g->erasing != 0) ? F5_PTR_GET(text->tiles, u16) : F5_PTR_GET(text->tiles, u16) + (text->cols - count));
     hdr->x = text->x;
     hdr->y = text->y;
 
@@ -1130,8 +1137,8 @@ u8 FontGlow_Update(FontGlowState *g, f32 dt) {
     hdr->scaleX = g->scale;
     hdr->scaleY = g->scale;
 
-    glow->x = text->x + (f32)text->positions[text->cols * 2 - 2];
-    glow->y = text->y + (f32)text->positions[text->cols * 2 - 1];
+    glow->x = text->x + (f32)F5_PTR_GET(text->positions, s16)[text->cols * 2 - 2];
+    glow->y = text->y + (f32)F5_PTR_GET(text->positions, s16)[text->cols * 2 - 1];
     v = (f32)text->rgba[0] * 1.8f;
     ch = 255;
     if (!(v > 255.0f)) {
@@ -1152,15 +1159,15 @@ u8 FontGlow_Update(FontGlowState *g, f32 dt) {
     glow->rgba[2] = ch;
     glow->rgba[3] = (g->erasing != 0) ? 0 : 0x80;
 
-    if (g->pool != NULL) {
-        LayerPool_SetVisible(g->pool, glow, glow->rgba[3] != 0);
-        LayerPool_SetVisible(g->pool, &g->header, hdr->cols != 0);
-        LayerPool_SetVisible(g->pool, text, g->shown != 0);
+    if (F5_PTR_GET(g->pool, void) != NULL) {
+        LayerPool_SetVisible(F5_PTR_GET(g->pool, void), glow, glow->rgba[3] != 0);
+        LayerPool_SetVisible(F5_PTR_GET(g->pool, void), &g->header, hdr->cols != 0);
+        LayerPool_SetVisible(F5_PTR_GET(g->pool, void), text, g->shown != 0);
     }
 
     if (g->erasing == 0 && (s32)g->shown == (s32)g->total) {
-        if (g->pool != NULL) {
-            LayerPool_SetVisible(g->pool, glow, 0);
+        if (F5_PTR_GET(g->pool, void) != NULL) {
+            LayerPool_SetVisible(F5_PTR_GET(g->pool, void), glow, 0);
         }
         if (g->endReported == 0) {
             g->endReported = 1;
@@ -1182,24 +1189,31 @@ done:
 
 GlowLayer *FontGlow_CreateGlowLayer(s16 xsize, s16 ysize) {
     HalMaterialDef mat = { 1, 0, 1.0f, 1.0f, 0, 0, "ZA_fnt" };
+#ifdef PC_PORT
+    HalGlowTexInfo tex_info = { { 0 }, 0, 0, 0, 1, { 0, 0 }, 5, 0 };
+#else
     HalGlowTexInfo tex_info = { { NULL }, "ZA_fnt", 0, 0, 1, { 0, 0 }, 5, 0 };
+#endif
     GlowLayer *b;
+#ifdef PC_PORT
+    F5_PTR_SET(tex_info.name, const char, "ZA_fnt");
+#endif
     b = heap_alloc(sizeof(GlowLayer), 0);
     mem_fill_byte_fast(b, 0, sizeof(GlowLayer));
     tex_info.width = xsize;
     tex_info.height = ysize;
-    tex_info.mip[0] = heap_alloc(xsize * ysize, 0);
-    mem_fill_byte_fast(tex_info.mip[0], 0xFF, xsize * ysize);
+    F5_PTR_SET(tex_info.mip[0], void, heap_alloc(xsize * ysize, 0));
+    mem_fill_byte_fast(F5_PTR_GET(tex_info.mip[0], void), 0xFF, xsize * ysize);
     b->matID = hal_MaterialCreateAuto(&mat, &tex_info, 0);
-    heap_free(tex_info.mip[0]);
-    b->prev = b->next = NULL;
+    heap_free(F5_PTR_GET(tex_info.mip[0], void));
+    F5_PTR_SET(b->prev, void, F5_PTR_SET(b->next, void, NULL));
     b->rows = b->cols = 1;
     b->x = b->y = 0.0f;
     b->scaleX = b->scaleY = 1.0f;
     b->fog = 0.0f;
     b->flags = 3;
-    b->tiles = &b->matID;
-    b->positions = NULL;
+    F5_PTR_SET(b->tiles, u16, &b->matID);
+    F5_PTR_SET(b->positions, void, NULL);
     b->rgba[0] = b->rgba[1] = b->rgba[2] = b->rgba[3] = 0xFF;
     return b;
 }
@@ -1208,11 +1222,11 @@ s16 Font_GetMaterialWidth(u16 arg0, u16 arg1) {
     FontWidthInfo *f = (FontWidthInfo *)F5_PTR_GET(g_Fonts[arg0], Font);
     u16 i, j;
     for (i = 0; i < f->count; i++) {
-        if (f->mat1[i] == arg1 || f->mat2[i] == arg1) {
+        if (F5_PTR_GET(f->mat1, u16)[i] == arg1 || F5_PTR_GET(f->mat2, u16)[i] == arg1) {
             if (f->isFixed != 0) {
                 return f->fixedWidth;
             }
-            return f->widths[i];
+            return F5_PTR_GET(f->widths, u8)[i];
         }
     }
     for (j = 0; j < 6; j++) {
@@ -1249,26 +1263,26 @@ void Font_InitAll(void) {
 
 void Font_Detach(u32 arg0) {
     Font *f = F5_PTR_GET(g_Fonts[arg0 & 0xFFFF], Font);
-    f->matSolid = NULL;
-    f->matAlpha = NULL;
-    f->mapping = NULL;
+    F5_PTR_SET(f->matSolid, u16, NULL);
+    F5_PTR_SET(f->matAlpha, u16, NULL);
+    F5_PTR_SET(f->mapping, u8, NULL);
     f->visibleMask = 0;
 }
 
 u8 *Font_GetCharMap(u32 arg0) {
-    return F5_PTR_GET(g_Fonts[arg0 & 0xFF], Font)->mapping;
+    return F5_PTR_GET(F5_PTR_GET(g_Fonts[arg0 & 0xFF], Font)->mapping, u8);
 }
 
 void *Font_GetLayer(u32 arg0, u16 arg1) {
-    return F5_PTR_GET(g_Fonts[arg0 & 0xFFFF], Font)->layers[arg1];
+    return F5_PTR_GET(F5_PTR_GET(g_Fonts[arg0 & 0xFFFF], Font)->layers[arg1], FontLayer);
 }
 
 void Font_AddLayersToPool(u32 arg0, u8 arg1) {
     FontPoolInfo *f = (FontPoolInfo *)F5_PTR_GET(g_Fonts[arg0 & 0xFFFF], Font);
     u32 i;
-    if (f->pool != NULL) {
+    if (F5_PTR_GET(f->pool, void) != NULL) {
         for (i = 0; i < f->count; i++) {
-            ui_layer_list_insert_sorted(f->pool, f->layers[i], arg1);
+            ui_layer_list_insert_sorted(F5_PTR_GET(f->pool, void), F5_PTR_GET(f->layers[i], void), arg1);
         }
     }
 }
@@ -1278,19 +1292,19 @@ FontSetTextLayer *Font_SetText(u16 arg0, char *arg1, u16 arg2, s16 arg3, s16 arg
     FontSetTextLayer *o;
     f->mask |= 1 << arg2;
     f->solidState[arg2] = f->hasSolid;
-    o = f->objs[arg2];
-    o->verts = f->vertBuf + f->maxChars * arg2;
-    o->idx = f->idxBuf + f->maxChars * arg2;
+    o = F5_PTR_GET(f->objs[arg2], FontSetTextLayer);
+    F5_PTR_SET(o->verts, u32, F5_PTR_GET(f->vertBuf, u32) + f->maxChars * arg2);
+    F5_PTR_SET(o->idx, u16, F5_PTR_GET(f->idxBuf, u16) + f->maxChars * arg2);
     Font_Layout(arg0, o, f->maxChars, arg1, arg3, arg4);
-    if (f->layer != NULL) {
-        LayerPool_SetVisible(f->layer, f->objs[arg2], o->count != 0);
+    if (F5_PTR_GET(f->layer, void) != NULL) {
+        LayerPool_SetVisible(F5_PTR_GET(f->layer, void), F5_PTR_GET(f->objs[arg2], FontSetTextLayer), o->count != 0);
     }
     if (f->hasSolid == 0) {
         o->flags |= 1;
     }
     f->pos[arg2][0] = arg3;
     f->pos[arg2][1] = arg4;
-    return f->objs[arg2];
+    return F5_PTR_GET(f->objs[arg2], FontSetTextLayer);
 }
 
 void Font_SetLayoutMode(u8 arg0, u16 arg1, s16 arg2) {
@@ -1304,7 +1318,7 @@ void Font_SetLineOffsetFn(void *arg0) {
 }
 
 void Font_SetLayerColour(u32 arg0, u16 arg1, u8 *arg2) {
-    FontLayer *l = F5_PTR_GET(g_Fonts[arg0 & 0xFFFF], Font)->layers[arg1];
+    FontLayer *l = F5_PTR_GET(F5_PTR_GET(g_Fonts[arg0 & 0xFFFF], Font)->layers[arg1], FontLayer);
     l->rgba[0] = arg2[0];
     l->rgba[1] = arg2[1];
     l->rgba[2] = arg2[2];
@@ -1312,13 +1326,13 @@ void Font_SetLayerColour(u32 arg0, u16 arg1, u8 *arg2) {
 
 void Font_SetTabStops(u32 arg0, s16 *arg1, u8 arg2) {
     Font *f = F5_PTR_GET(g_Fonts[arg0 & 0xFFFF], Font);
-    f->tabStops = arg1;
+    F5_PTR_SET(f->tabStops, s16, arg1);
     f->numTabStops = (s16)arg2;
 }
 
 void Font_ClearTabStops(u32 arg0) {
     Font *f = F5_PTR_GET(g_Fonts[arg0 & 0xFFFF], Font);
-    f->tabStops = NULL;
+    F5_PTR_SET(f->tabStops, s16, NULL);
     f->numTabStops = 0;
 }
 
@@ -1327,13 +1341,13 @@ s32 FontFade_IsBusy(void *arg0) {
 }
 
 FontLayer *FontFade_GetFront(FontFadeArg *arg0) {
-    return F5_PTR_GET(g_Fonts[arg0->font], Font)->layers[arg0->front + arg0->layer];
+    return F5_PTR_GET(F5_PTR_GET(g_Fonts[arg0->font], Font)->layers[arg0->front + arg0->layer], FontLayer);
 }
 
 FontLayer *FontFade_GetBack(FontFadeArg *arg0) {
     s32 a = arg0->front - 1;
     u16 idx = arg0->layer - a;
-    return F5_PTR_GET(g_Fonts[arg0->font], Font)->layers[idx];
+    return F5_PTR_GET(F5_PTR_GET(g_Fonts[arg0->font], Font)->layers[idx], FontLayer);
 }
 
 s32 FontGlow_NoOp(s32 arg0) {
@@ -1360,8 +1374,8 @@ u16 Font_GetSolidMaterial(u16 arg0, u8 arg1) {
     FontData *f = (FontData *)F5_PTR_GET(g_Fonts[arg0], Font);
     u16 i;
     for (i = 0; i < f->count; i++) {
-        if (f->chars[i] == arg1) {
-            return f->glyphs[i];
+        if (F5_PTR_GET(f->chars, u8)[i] == arg1) {
+            return F5_PTR_GET(f->glyphs, u16)[i];
         }
     }
     return 0xFFFF;
@@ -1376,8 +1390,8 @@ u16 Font_GetAlphaMaterial(u16 arg0, u8 arg1) {
         }
     }
     for (i = 0; i < f->count; i++) {
-        if (f->chars[i] == arg1) {
-            return f->glyphs_24[i];
+        if (F5_PTR_GET(f->chars, u8)[i] == arg1) {
+            return F5_PTR_GET(f->glyphs_24, u16)[i];
         }
     }
     return 0xFFFF;
@@ -1387,8 +1401,8 @@ u8 Font_GetCharWidth(u16 arg0, u8 arg1) {
     FontData *f = (FontData *)F5_PTR_GET(g_Fonts[arg0], Font);
     u16 i;
     for (i = 0; i < f->count; i++) {
-        if (f->chars[i] == arg1) {
-            return f->widths[i];
+        if (F5_PTR_GET(f->chars, u8)[i] == arg1) {
+            return F5_PTR_GET(f->widths, u8)[i];
         }
     }
     return 0;
@@ -1400,7 +1414,7 @@ s16 Font_GetHeight(u32 arg0) {
 
 s16 Font_GetLayerHeight(u32 arg0, u16 arg1) {
     FontHeightInfo *temp_a2 = (FontHeightInfo *)F5_PTR_GET(g_Fonts[arg0 & 0xFFFF], Font);
-    void *temp_a1 = temp_a2->layers[arg1];
+    void *temp_a1 = F5_PTR_GET(temp_a2->layers[arg1], void);
     void *temp_a0 = F5_PTR_LOAD((s8 *)temp_a1 + 0x10, void);
     return (s16)(s32)((f32)(s16)(temp_a2->textureHeight + (*(u16 *)((s8 *)temp_a0 + (*(u16 *)((s8 *)temp_a1 + 8)) * 4 - 2) - *(u16 *)((s8 *)temp_a0 + 2))) * (*(f32 *)((s8 *)temp_a1 + 0x28)));
 }

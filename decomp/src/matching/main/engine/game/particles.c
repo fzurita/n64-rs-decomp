@@ -19,11 +19,11 @@ typedef struct {
 } Mtx3x4;
 typedef struct HalNode HalNode;
 struct HalNode {
-    HalNode *next;
-    HalNode *prev;
-    void *parent;
-    void *children;
-    void *objects;
+    F5_PTR_CELL(HalNode) next;
+    F5_PTR_CELL(HalNode) prev;
+    F5_PTR_CELL(void) parent;
+    F5_PTR_CELL(void) children;
+    F5_PTR_CELL(void) objects;
     s32 nodeFlags;
     u8 pad18[4];
     Mtx3x4 local;
@@ -33,15 +33,15 @@ typedef union {
     u32 bits;
 } FloatBits;
 typedef struct {
-    void *next;
-    void *prev;
-    void *source;
+    F5_PTR_CELL(void) next;
+    F5_PTR_CELL(void) prev;
+    F5_PTR_CELL(void) source;
     u32 flags;
     FloatBits fogDist;
     u32 numVerts;
-    void *lights;
+    F5_PTR_CELL(void) lights;
     u32 numNormals;
-    void *prims;
+    F5_PTR_CELL(void) prims;
     u8 pad24[0x38];
 } HalObject;
 typedef struct {
@@ -66,7 +66,7 @@ typedef struct {
     FloatBits dtAccum;
     u16 particles;
     u16 pad132;
-    void *forces[3];
+    F5_PTR_CELL(void) forces[3];
     u16 attachLink;
     u16 pad142;
     Vec3f attachOffset;
@@ -77,7 +77,7 @@ typedef struct {
 } ParticleEmitter;
 typedef struct {
     u8 pad0[4];
-    ParticleEmitter *data;
+    F5_PTR_CELL(ParticleEmitter) data;
     u8 pad8[0xE];
     u16 id;
 } GameObj;
@@ -87,10 +87,10 @@ typedef struct {
     Vec3f up;
 } ShadowFrame;
 typedef struct {
-    HalNode *root;
+    F5_PTR_CELL(HalNode) root;
 } HalView;
 typedef struct {
-    HalView *view;
+    F5_PTR_CELL(HalView) view;
 } DrawMsgArgs;
 typedef struct {
     f32 x;
@@ -103,8 +103,8 @@ typedef struct {
 } Color4;
 typedef struct HalSprite HalSprite;
 struct HalSprite {
-    HalSprite *next;
-    HalSprite *prev;
+    F5_PTR_CELL(HalSprite) next;
+    F5_PTR_CELL(HalSprite) prev;
     s16 pos[3];
     u16 padE;
     u16 flags;
@@ -137,8 +137,8 @@ typedef struct {
     s16 sizeSpeed;
     u16 pad32;
     HalSprite spr;
-    u16 *frames;
-    Color4 *colors;
+    F5_PTR_CELL(u16) frames;
+    F5_PTR_CELL(Color4) colors;
 } Particle;
 typedef struct {
     u8 pad0[0x10];
@@ -153,9 +153,9 @@ typedef struct {
     f32 life;
     f32 lifeVar;
     u8 pad54[0xC];
-    void *childHandler;
-    u16 *frames;
-    Color4 *colors;
+    F5_PTR_CELL(void) childHandler;
+    F5_PTR_CELL(u16) frames;
+    F5_PTR_CELL(Color4) colors;
     u8 numFrames;
     u8 numColors;
     u16 fixedFrameSpeed;
@@ -165,8 +165,8 @@ typedef struct {
     u16 flags;
 } ParticleEmitterSpawn;
 typedef struct {
-    ParticleEmitterSpawn *em;
-    Particle *pt;
+    F5_PTR_CELL(ParticleEmitterSpawn) em;
+    F5_PTR_CELL(Particle) pt;
     u32 zero0;
     u32 zero1;
 } ChildCreateMsg;
@@ -180,8 +180,8 @@ typedef struct {
 } ParticleForce;
 typedef struct HalSpriteUpdate HalSpriteUpdate;
 struct HalSpriteUpdate {
-    HalSpriteUpdate *next;
-    HalSpriteUpdate *prev;
+    F5_PTR_CELL(HalSpriteUpdate) next;
+    F5_PTR_CELL(HalSpriteUpdate) prev;
     s16 pos[3];
     u16 padE;
     u16 pad10;
@@ -209,8 +209,8 @@ typedef struct {
     s16 sizeSpeed;
     u16 pad32;
     HalSpriteUpdate spr;
-    u16 *frames;
-    Color4 *colors;
+    F5_PTR_CELL(u16) frames;
+    F5_PTR_CELL(Color4) colors;
 } ParticleUpdate;
 typedef struct {
     u8 pad0[4];
@@ -220,13 +220,13 @@ typedef struct {
     u8 pad58[0xD8];
     u16 particles;
     u16 pad132;
-    ParticleForce *forces[1];
+    F5_PTR_CELL(ParticleForce) forces[1];
 } ParticleEmitterUpdate;
 typedef struct {
-    ParticleEmitterUpdate *em;
-    Particle *pt;
+    F5_PTR_CELL(ParticleEmitterUpdate) em;
+    F5_PTR_CELL(Particle) pt;
     f32 dt;
-    void *drawCtx;
+    F5_PTR_CELL(void) drawCtx;
 } ChildDrawMsg;
 typedef struct {
     Vec3f pos;
@@ -313,7 +313,7 @@ typedef struct {
     s32 meshFlags;
     s16 flags;
 } ParticleEmitterInitParams;
-typedef struct { u8 pad[0x134]; void *forces[2]; } ParticleEmitterForces;
+typedef struct { u8 pad[0x134]; F5_PTR_CELL(void) forces[2]; } ParticleEmitterForces;
 
 extern u8 k_str_part_spr[];
 extern u8 k_str_part_pal[];
@@ -353,7 +353,7 @@ extern u16 Obj_MakeRef(s32, u16);
 extern s32 actor_send_msg(u16, u32, void *);
 extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
 u16 particle_spawn(ParticleEmitterSpawn *arg0, Vec3f *arg1, u16 *arg2, Vec3f *arg3);
-void particle_list_update(ParticleEmitterUpdate *arg0, f32 arg1, Vec3f *arg2, HalSprite **arg3, void *arg4);
+void particle_list_update(ParticleEmitterUpdate *arg0, f32 arg1, Vec3f *arg2, F5_PTR_CELL(HalSprite) *arg3, void *arg4);
 
 void particles_init(void) {
     s32 i;
@@ -371,7 +371,7 @@ void particles_init(void) {
 }
 
 s32 actor_particle_emitter_handler(GameObj *arg0, u16 arg1, void *arg2) {
-    ParticleEmitter *vars = arg0->data;
+    ParticleEmitter *vars = F5_PTR_GET(arg0->data, ParticleEmitter);
     Vec3f delta;
     Vec3f off;
     Mtx3x4 m;
@@ -380,27 +380,27 @@ s32 actor_particle_emitter_handler(GameObj *arg0, u16 arg1, void *arg2) {
     switch (arg1) {
         case MSG_CREATE:
             vars = heap_alloc(sizeof(ParticleEmitter), 0);
-            arg0->data = vars;
+            F5_PTR_SET(arg0->data, ParticleEmitter, vars);
             c_memcpy(vars, arg2, 0x80);
             vars->particles = 0xFFFF;
             vars->attachLink = 0xFFFF;
             vars->spawnAccum.bits = 0;
             vars->dtAccum.bits = 0;
-            vars->forces[0] = NULL;
+            F5_PTR_SET(vars->forces[0], void, NULL);
             vars->dead = 0;
-            vars->node.children = NULL;
-            vars->node.parent = NULL;
-            vars->node.prev = NULL;
-            vars->node.next = NULL;
-            vars->node.objects = &vars->obj;
+            F5_PTR_SET(vars->node.children, void, NULL);
+            F5_PTR_SET(vars->node.parent, void, NULL);
+            F5_PTR_SET(vars->node.prev, HalNode, NULL);
+            F5_PTR_SET(vars->node.next, HalNode, NULL);
+            F5_PTR_SET(vars->node.objects, void, &vars->obj);
             vars->node.nodeFlags = 0;
-            vars->obj.source = NULL;
-            vars->obj.prev = NULL;
-            vars->obj.next = NULL;
+            F5_PTR_SET(vars->obj.source, void, NULL);
+            F5_PTR_SET(vars->obj.prev, void, NULL);
+            F5_PTR_SET(vars->obj.next, void, NULL);
             vars->obj.fogDist.bits = 0;
-            vars->obj.lights = NULL;
+            F5_PTR_SET(vars->obj.lights, void, NULL);
             vars->obj.numVerts = 0;
-            vars->obj.prims = NULL;
+            F5_PTR_SET(vars->obj.prims, void, NULL);
             vars->attachOffset.x = vars->attachOffset.y = vars->attachOffset.z = 0.0f;
             vars->vel.x = vars->vel.y = vars->vel.z = 0.0f;
             vars->obj.flags = vars->meshFlags | 0x40000000;
@@ -484,20 +484,20 @@ s32 actor_particle_emitter_handler(GameObj *arg0, u16 arg1, void *arg2) {
                 vars->dead = 1;
             }
 
-            vars->obj.prims = NULL;
+            F5_PTR_SET(vars->obj.prims, void, NULL);
             particle_list_update(vars, vars->dtAccum.f, &delta, &vars->obj.prims, draw);
             vars->dtAccum.f = 0.0f;
-            if (vars->obj.prims != NULL) {
+            if (F5_PTR_GET(vars->obj.prims, void) != NULL) {
                 hal_MtxSetScale(&vars->node.local, 0.25f, 0.25f, 0.25f);
                 cast_walk_rec_init_triple(&vars->node.local, vars->pos.x, vars->pos.y, vars->pos.z);
-                if (frustum_sphere_test(draw->view, NULL, &vars->pos, vars->radius, NULL)) {
-                    HalNode *head = draw->view->root;
-                    vars->node.next = head;
+                if (frustum_sphere_test(F5_PTR_GET(draw->view, HalView), NULL, &vars->pos, vars->radius, NULL)) {
+                    HalNode *head = F5_PTR_GET(F5_PTR_GET(draw->view, HalView)->root, HalNode);
+                    F5_PTR_SET(vars->node.next, HalNode, head);
                     if (head != NULL) {
-                        head->prev = &vars->node;
+                        F5_PTR_SET(head->prev, HalNode, &vars->node);
                     }
-                    vars->node.prev = NULL;
-                    draw->view->root = &vars->node;
+                    F5_PTR_SET(vars->node.prev, HalNode, NULL);
+                    F5_PTR_SET(F5_PTR_GET(draw->view, HalView)->root, HalNode, &vars->node);
                 }
             }
             break;
@@ -590,11 +590,11 @@ u16 particle_spawn(ParticleEmitterSpawn *arg0, Vec3f *arg1, u16 *arg2, Vec3f *ar
 
     if (arg0->flags & 0x40) {
         pt->u.lifeCopy = pt->life;
-        msg.em = arg0;
-        msg.pt = pt;
+        F5_PTR_SET(msg.em, ParticleEmitterSpawn, arg0);
+        F5_PTR_SET(msg.pt, Particle, pt);
         msg.zero0 = 0;
         msg.zero1 = 0;
-        pt->frameCount = actor_create(arg0->childHandler, &msg, (arg0->flags & 0x80) ? 2 : 1, 0xF);
+        pt->frameCount = actor_create(F5_PTR_GET(arg0->childHandler, void), &msg, (arg0->flags & 0x80) ? 2 : 1, 0xF);
         pt->framePos = Obj_MakeRef(0xFFFF, pt->frameCount);
         return idx;
     }
@@ -604,7 +604,7 @@ u16 particle_spawn(ParticleEmitterSpawn *arg0, Vec3f *arg1, u16 *arg2, Vec3f *ar
         pt->spr.flags |= Rand_Next() & 0x1C00;
     }
 
-    pt->frames = arg0->frames;
+    F5_PTR_SET(pt->frames, u16, F5_PTR_GET(arg0->frames, u16));
     if (arg0->numFrames >= 2) {
         pt->frameCount = arg0->numFrames << 8;
         pt->u.s.frameSpeed = (arg0->flags & 0x30) ? (u16)(f32)arg0->fixedFrameSpeed : (u16)((f32)pt->frameCount / pt->life);
@@ -613,14 +613,14 @@ u16 particle_spawn(ParticleEmitterSpawn *arg0, Vec3f *arg1, u16 *arg2, Vec3f *ar
         pt->u.s.frameSpeed = 0;
     }
     pt->framePos = 0;
-    pt->spr.material = pt->frames[0];
+    pt->spr.material = F5_PTR_GET(pt->frames, u16)[0];
 
-    pt->colors = arg0->colors;
+    F5_PTR_SET(pt->colors, Color4, F5_PTR_GET(arg0->colors, Color4));
     if (arg0->numColors != 0) {
         pt->u.s.colorCount = arg0->numColors << 8;
         pt->colorSpeed = (u16)((f32)pt->u.s.colorCount / pt->life);
         pt->spr.flags |= 0x200;
-        pt->spr.rgba = pt->colors[0];
+        pt->spr.rgba = F5_PTR_GET(pt->colors, Color4)[0];
         pt->colorPos = 0;
     } else {
         pt->u.s.colorCount = 0x100;
@@ -640,11 +640,11 @@ u16 particle_spawn(ParticleEmitterSpawn *arg0, Vec3f *arg1, u16 *arg2, Vec3f *ar
     return idx;
 }
 
-void particle_list_update(ParticleEmitterUpdate *arg0, f32 arg1, Vec3f *arg2, HalSprite **arg3, void *arg4) {
+void particle_list_update(ParticleEmitterUpdate *arg0, f32 arg1, Vec3f *arg2, F5_PTR_CELL(HalSprite) *arg3, void *arg4) {
     f32 dGravity[3];
     ChildDrawMsg msg;
     f32 drag = arg0->drag;
-    ParticleForce **forces = arg0->forces;
+    F5_PTR_CELL(ParticleForce) *forces = arg0->forces;
     f32 gx;
     f32 gy;
     f32 gz;
@@ -654,11 +654,11 @@ void particle_list_update(ParticleEmitterUpdate *arg0, f32 arg1, Vec3f *arg2, Ha
 
     gx = gy = gz = 0.0f;
 
-    for (idx = 0; forces[idx] != NULL; idx++) {
-        if (forces[idx]->isPoint == 0) {
-            gx += forces[idx]->accel.x;
-            gy += forces[idx]->accel.y;
-            gz += forces[idx]->accel.z;
+    for (idx = 0; F5_PTR_GET(forces[idx], ParticleForce) != NULL; idx++) {
+        if (F5_PTR_GET(forces[idx], ParticleForce)->isPoint == 0) {
+            gx += F5_PTR_GET(forces[idx], ParticleForce)->accel.x;
+            gy += F5_PTR_GET(forces[idx], ParticleForce)->accel.y;
+            gz += F5_PTR_GET(forces[idx], ParticleForce)->accel.z;
         } else {
             numPoint++;
         }
@@ -707,8 +707,8 @@ void particle_list_update(ParticleEmitterUpdate *arg0, f32 arg1, Vec3f *arg2, Ha
         gy = dGravity[1];
         gz = dGravity[2];
         if (forces != NULL) {
-            for (j = 0; forces[j] != NULL; j++) {
-                ParticleForce *f = forces[j];
+            for (j = 0; F5_PTR_GET(forces[j], ParticleForce) != NULL; j++) {
+                ParticleForce *f = F5_PTR_GET(forces[j], ParticleForce);
                 if (f->isPoint != 0) {
                     f32 tmp;
                     f32 xx;
@@ -755,10 +755,10 @@ void particle_list_update(ParticleEmitterUpdate *arg0, f32 arg1, Vec3f *arg2, Ha
 
         if (pt->flags & 0x40) {
             if (Ref_GetId(pt->framePos) != 0xFFFF) {
-                msg.em = arg0;
-                msg.pt = pt;
+                F5_PTR_SET(msg.em, ParticleEmitterUpdate, arg0);
+                F5_PTR_SET(msg.pt, Particle, pt);
                 msg.dt = arg1;
-                msg.drawCtx = arg4;
+                F5_PTR_SET(msg.drawCtx, void, arg4);
                 actor_send_msg(pt->frameCount, 4, &msg);
             }
             continue;
@@ -779,13 +779,13 @@ void particle_list_update(ParticleEmitterUpdate *arg0, f32 arg1, Vec3f *arg2, Ha
                     pt->framePos -= pt->frameCount;
                 }
             }
-            pt->spr.material = pt->frames[pt->framePos >> 8];
+            pt->spr.material = F5_PTR_GET(pt->frames, u16)[pt->framePos >> 8];
         }
 
         j = pt->colorPos & 0xFF00;
         pt->colorPos = (u16)((f32)pt->colorPos + (f32)pt->colorSpeed * arg1);
         if ((pt->colorPos & 0xFF00) != j) {
-            pt->spr.rgba = pt->colors[pt->colorPos >> 8];
+            pt->spr.rgba = F5_PTR_GET(pt->colors, Color4)[pt->colorPos >> 8];
         }
 
         pt->spr.width += ((f32)pt->sizeSpeed * 0.00390625f) * arg1;
@@ -795,13 +795,13 @@ void particle_list_update(ParticleEmitterUpdate *arg0, f32 arg1, Vec3f *arg2, Ha
         pt->spr.height = pt->spr.width;
 
         if (arg3 != NULL) {
-            HalSprite *head = *arg3;
-            pt->spr.next = head;
+            HalSprite *head = F5_PTR_GET(*arg3, HalSprite);
+            F5_PTR_SET(pt->spr.next, HalSprite, head);
             if (head != NULL) {
-                head->prev = &pt->spr;
+                F5_PTR_SET(head->prev, HalSprite, &pt->spr);
             }
-            pt->spr.prev = NULL;
-            *arg3 = &pt->spr;
+            F5_PTR_SET(pt->spr.prev, HalSprite, NULL);
+            F5_PTR_SET(*arg3, HalSprite, &pt->spr);
         }
     }
 }
@@ -953,9 +953,9 @@ void particle_emitter_add_force_field(u16 arg0, void *arg1) {
         actor_send_msg(arg0, 0x1000, &sp10);
         if (sp10 != NULL) {
             for (i = 0; i < 2; i++) {
-                if (sp10->forces[i] == NULL) {
-                    sp10->forces[i] = arg1;
-                    sp10->forces[i + 1] = NULL;
+                if (F5_PTR_GET(sp10->forces[i], void) == NULL) {
+                    F5_PTR_SET(sp10->forces[i], void, arg1);
+                    F5_PTR_SET(sp10->forces[i + 1], void, NULL);
                     return;
                 }
             }

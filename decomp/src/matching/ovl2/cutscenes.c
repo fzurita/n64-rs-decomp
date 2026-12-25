@@ -137,7 +137,7 @@ typedef struct {
     CsCamera cameras[6];
 } CsScript;
 typedef struct {
-    void *root;
+    F5_PTR_CELL(void) root;
     u8 pad4[0x5C];
 } HalView;
 typedef struct {
@@ -183,52 +183,52 @@ typedef struct {
 } Vec3;
 typedef struct {
     s32 count;
-    void *rects;
+    F5_PTR_CELL(void) rects;
 } ClearRectList;
 typedef struct {
-    void *next;
-    void *prev;
-    void *source;
+    F5_PTR_CELL(void) next;
+    F5_PTR_CELL(void) prev;
+    F5_PTR_CELL(void) source;
     u32 flags;
-    void *lights;
+    F5_PTR_CELL(void) lights;
     s32 numVerts;
     s32 numNormals;
     s32 fogDist;
-    void *prims;
+    F5_PTR_CELL(void) prims;
 } HalObject;
 typedef struct {
-    void *next;
-    void *prev;
-    void *parent;
-    void *children;
-    HalObject *objects;
+    F5_PTR_CELL(void) next;
+    F5_PTR_CELL(void) prev;
+    F5_PTR_CELL(void) parent;
+    F5_PTR_CELL(void) children;
+    F5_PTR_CELL(HalObject) objects;
     s32 nodeFlags;
     s32 glowFlags;
     u8 local[0x40];
 } HalNode;
 typedef struct {
-    void *view;
+    F5_PTR_CELL(void) view;
     F5_PTR_CELL(F5Ptr32) drawList[4];
-    ClearRectList *clear;
+    F5_PTR_CELL(ClearRectList) clear;
     Vec3 camPos;
     u8 pad_24[0x24];
-    HalObject *overlay;
+    F5_PTR_CELL(HalObject) overlay;
 } DrawMsgArgs;
 typedef struct {
-    void *root;
+    F5_PTR_CELL(void) root;
 } RootHalView;
 typedef struct HalDrawNode {
-    struct HalDrawNode *next;
-    struct HalDrawNode *prev;
+    F5_PTR_CELL(struct HalDrawNode) next;
+    F5_PTR_CELL(struct HalDrawNode) prev;
 } HalDrawNode;
 typedef struct DrawHalView {
-    HalDrawNode *root;
+    F5_PTR_CELL(HalDrawNode) root;
 } DrawHalView;
 typedef struct {
-    HalDrawNode *root;
+    F5_PTR_CELL(HalDrawNode) root;
     s32 lights;
-    void *bitmaps;
-    void *backBitmaps;
+    F5_PTR_CELL(void) bitmaps;
+    F5_PTR_CELL(void) backBitmaps;
     u8 pad[0x14];
     f32 zNear;
     f32 zFar;
@@ -238,7 +238,7 @@ typedef struct {
     HalDrawNode draw;
 } ModelInst;
 typedef struct {
-    ModelInst *p;
+    F5_PTR_CELL(ModelInst) p;
 } ModelInstSlot;
 typedef struct {
     u32 d[3];
@@ -296,17 +296,17 @@ typedef struct {
 } CraftHalObject;
 typedef struct {
     u8 pad0[0x10];
-    CraftHalObject *objects;
+    F5_PTR_CELL(CraftHalObject) objects;
 } CraftHalNode;
 typedef struct {
     u8 pad0[0x10];
-    CraftHalNode *root;
+    F5_PTR_CELL(CraftHalNode) root;
 } ModelDef;
 typedef struct {
-    ModelDef *def;
-    void *lodDist;
+    F5_PTR_CELL(ModelDef) def;
+    F5_PTR_CELL(void) lodDist;
     u8 pad8[0x10];
-    void *child;
+    F5_PTR_CELL(void) child;
     u8 pad1C[0x48];
     u32 singleObjFlags;
 } CraftModelInst;
@@ -321,13 +321,13 @@ typedef struct {
     u8 craft;
     u8 flags;
     u8 pad4[0x4C];
-    CraftModelInst *instance;
-    CraftModelInst *simpleInstance;
+    F5_PTR_CELL(CraftModelInst) instance;
+    F5_PTR_CELL(CraftModelInst) simpleInstance;
     s32 anim;
     s32 animTrack;
-    void *craftFX;
+    F5_PTR_CELL(void) craftFX;
     u8 pad64[8];
-    Shadow *shadow;
+    F5_PTR_CELL(Shadow) shadow;
     u8 pad70[0x94];
     u8 glows[0x38];
 } CsSlotCraft;
@@ -359,10 +359,10 @@ typedef struct {
     f32 offsetZ;
 } CsShadowInfo;
 typedef struct CsNode {
-    struct CsNode *next;
-    struct CsNode *prev;
-    struct CsNode *parent;
-    struct CsNode *child;
+    F5_PTR_CELL(struct CsNode) next;
+    F5_PTR_CELL(struct CsNode) prev;
+    F5_PTR_CELL(struct CsNode) parent;
+    F5_PTR_CELL(struct CsNode) child;
     u8 pad10[0xC];
     u8 local[0x30];
 } CsNode;
@@ -371,7 +371,7 @@ typedef struct {
     f32 sphereScale;
 } SphereModelDef;
 typedef struct {
-    SphereModelDef *def;
+    F5_PTR_CELL(SphereModelDef) def;
     u8 pad4[8];
     CsNode nodes[1];
 } TrackModelInst;
@@ -392,14 +392,14 @@ typedef struct {
     u8 craft;
     u8 flags;
     CsNode node;
-    TrackModelInst *instance;
-    void *simpleInst;
+    F5_PTR_CELL(TrackModelInst) instance;
+    F5_PTR_CELL(void) simpleInst;
     s32 anim;
     u8 pad5C[4];
-    void *craftFX;
+    F5_PTR_CELL(void) craftFX;
     f32 scale;
     f32 animSpeed;
-    void *shadow;
+    F5_PTR_CELL(void) shadow;
     u8 pos[0xC];
     u8 prevPos[0xC];
     u8 world[0x30];
@@ -408,7 +408,7 @@ typedef struct {
     u8 pad105[0x37];
 } CsSlotTrack;
 typedef struct {
-    CsNode *root;
+    F5_PTR_CELL(CsNode) root;
     u8 pad4[0x28];
     u8 matrix[0x30];
 } TrackHalView;
@@ -444,7 +444,7 @@ typedef struct {
     u8 craft;
     u8 flags;
     u8 pad4[0x4C];
-    void *instance;
+    F5_PTR_CELL(void) instance;
     u8 pad54[0x14];
     f32 animSpeed;
     u32 pad6C;
@@ -454,7 +454,7 @@ typedef struct {
     u8 padB8[0x84];
 } CsSlotEvent;
 typedef struct {
-    const char *names[4];
+    F5_PTR_CELL(const char) names[4];
 } GunNames;
 typedef struct {
     u16 key;
@@ -471,9 +471,9 @@ typedef struct {
     Vec3 t;
 } HalMatrix;
 typedef struct ModelNode {
-    struct ModelNode *next;
-    struct ModelNode *prev;
-    struct ModelNode *parent;
+    F5_PTR_CELL(struct ModelNode) next;
+    F5_PTR_CELL(struct ModelNode) prev;
+    F5_PTR_CELL(struct ModelNode) parent;
     u8 pad[0x10];
     HalMatrix local;
 } ModelNode;
@@ -483,7 +483,7 @@ typedef struct {
 } TimerModelInst;
 typedef struct {
     u8 pad0[0x50];
-    TimerModelInst *instance;
+    F5_PTR_CELL(TimerModelInst) instance;
     u8 pad1[0x1C];
     Vec3 pos;
     u8 pad2[0xC];
@@ -534,10 +534,10 @@ typedef struct {
     u8 flag23;
 } GameState;
 typedef struct {
-    void *root;
-    void *lights;
-    void *bitmaps;
-    void *backBitmaps;
+    F5_PTR_CELL(void) root;
+    F5_PTR_CELL(void) lights;
+    F5_PTR_CELL(void) bitmaps;
+    F5_PTR_CELL(void) backBitmaps;
     s32 width;
     s32 height;
     u32 centerX;
@@ -582,7 +582,7 @@ typedef struct {
     u8 pad0[2];
     u8 craft;
     u8 pad1[0x4D];
-    void *instance;
+    F5_PTR_CELL(void) instance;
     u8 pad2[0xE8];
 } CsWingSlot;
 typedef struct {
@@ -614,7 +614,7 @@ typedef struct {
     f32 radiusSq;
 } RadiusModelDef;
 typedef struct {
-    RadiusModelDef *def;
+    F5_PTR_CELL(RadiusModelDef) def;
 } RadiusModelInst;
 typedef struct {
     u8 pad0[0x28];
@@ -623,31 +623,31 @@ typedef struct {
 typedef struct {
     Vec3 pos;
     u8 padC[0x24];
-    RadiusModelInst *inst;
-    ActorInfo *actor;
+    F5_PTR_CELL(RadiusModelInst) inst;
+    F5_PTR_CELL(ActorInfo) actor;
 } BuildingVars;
 typedef struct {
-    const char *name;
+    F5_PTR_CELL(const char) name;
 } ObjMeta;
 typedef struct {
     u8 pad0[4];
-    BuildingVars *data;
-    Vec3 *frame;
-    ObjMeta *meta;
+    F5_PTR_CELL(BuildingVars) data;
+    F5_PTR_CELL(Vec3) frame;
+    F5_PTR_CELL(ObjMeta) meta;
 } GameObj;
 typedef struct {
     u16 sourceId;
     u16 shooterId;
     s16 type;
     s16 damage;
-    Vec3 *posPtr;
+    F5_PTR_CELL(Vec3) posPtr;
     u32 padC;
     Vec3 pos;
     Vec3 up;
     s32 field28;
     f32 field2C;
     f32 field30;
-    const char *field34;
+    F5_PTR_CELL(const char) field34;
 } ObjHitMsg;
 typedef struct {
     s16 state;
@@ -681,14 +681,14 @@ typedef struct {
     f32 scaleSpread;
     f32 life;
     f32 t;
-    MissileModelInst *inst;
+    F5_PTR_CELL(MissileModelInst) inst;
 } CsMissileInst;
 typedef struct {
     Color4 rgba;
     f32 intensity;
 } CsFlashColorF;
 typedef struct {
-    CsNode *root;
+    F5_PTR_CELL(CsNode) root;
 } MissileHalView;
 typedef struct {
     u8 pad0[0x88];
@@ -713,8 +713,8 @@ typedef struct {
     f32 drag;
     f32 alphaScale;
     u8 pad5C[8];
-    void *frames;
-    void *colors;
+    F5_PTR_CELL(void) frames;
+    F5_PTR_CELL(void) colors;
     s8 numFrames;
     s8 numColors;
     s16 pad6e;
@@ -765,21 +765,21 @@ typedef struct {
 } FontLayerRgba;
 typedef struct {
     u8 pad0[0x54];
-    u8 *simpleInst;
+    F5_PTR_CELL(u8) simpleInst;
     u8 pad58[0x30];
     u8 world[0x30];
     u8 padB8[0x84];
 } CsSlotSimple;
 typedef struct {
     u8 pad0[8];
-    u32 *polys;
+    F5_PTR_CELL(u32) polys;
     s32 numPolys;
 } HalMesh;
 typedef struct {
     u8 pad0[0x20];
-    HalMesh *prims;
-    void *verts;
-    void *normals;
+    F5_PTR_CELL(HalMesh) prims;
+    F5_PTR_CELL(void) verts;
+    F5_PTR_CELL(void) normals;
 } ProjHalObject;
 typedef struct {
     u16 kind;
@@ -793,7 +793,7 @@ typedef struct {
     u8 pad0[8];
     u16 cols;
     u16 rows;
-    u16 *tiles;
+    F5_PTR_CELL(u16) tiles;
     u8 pad10[0x14];
     f32 scaleX;
     f32 scaleY;
@@ -805,18 +805,18 @@ typedef struct {
     u16 mipCount;
     u16 pad6;
     u32 numTiles;
-    BackdropFontLayer *layer;
-    HalImage *image;
-    u16 *materialIDs;
+    F5_PTR_CELL(BackdropFontLayer) layer;
+    F5_PTR_CELL(HalImage) image;
+    F5_PTR_CELL(u16) materialIDs;
     u8 index;
     u8 pad19[3];
     u32 flags;
     u8 pad20[0x18];
 } Backdrop;
 typedef struct {
-    u8 *mip[8];
-    void *palette;
-    char *name;
+    F5_PTR_CELL(u8) mip[8];
+    F5_PTR_CELL(void) palette;
+    F5_PTR_CELL(char) name;
     u16 width;
     u16 height;
     u8 mipCount;
@@ -835,9 +835,9 @@ typedef struct {
     u16 mipCount;
     u16 pad6;
     u32 numTiles;
-    BackdropFontLayer *layer;
-    void *image;
-    u16 *materialIDs;
+    F5_PTR_CELL(BackdropFontLayer) layer;
+    F5_PTR_CELL(void) image;
+    F5_PTR_CELL(u16) materialIDs;
     u8 index;
     u8 pad19[3];
     u32 flags;
@@ -894,10 +894,10 @@ typedef struct {
 } MtxModelInst;
 typedef struct {
     u8 pad[0x30];
-    u8 *locators;
+    F5_PTR_CELL(u8) locators;
 } LocatorModelDef;
 typedef struct {
-    LocatorModelDef *def;
+    F5_PTR_CELL(LocatorModelDef) def;
 } LocatorModelInst;
 typedef struct {
     u8 pad[0x1C];
@@ -906,7 +906,7 @@ typedef struct {
     u8 pad2[0x4];
 } HalFrameTiming;
 typedef struct { u8 pad0[0x14]; u32 flags; f32 x; f32 y; f32 fog; f32 scaleX; f32 scaleY; } FadeFontLayer;
-typedef struct { u8 pad0[0xC]; FadeFontLayer *layer; } FadeBeginBackdrop;
+typedef struct { u8 pad0[0xC]; F5_PTR_CELL(FadeFontLayer) layer; } FadeBeginBackdrop;
 typedef struct { u8 pad0[0x10]; s32 width; s32 height; } FadeHalView;
 typedef struct {
     u8 pad[0x2F];
@@ -914,7 +914,7 @@ typedef struct {
 } Layer;
 typedef struct {
     u8 pad[0xC];
-    Layer *layer;
+    F5_PTR_CELL(Layer) layer;
 } FadeUpdateBackdrop;
 
 extern u8 g_CsBlankFrames;
@@ -1283,7 +1283,7 @@ void FettMain_FruteLoop(u16 level, u8 type, u8 flag) {
             break;
         }
     }
-    view.root = NULL;
+    F5_PTR_SET(view.root, void, NULL);
     for (k = 0; k < 4; k++) {
         F5_PTR_SET(g_CsDrawLists[k], HalDrawNode, NULL);
     }
@@ -1596,37 +1596,37 @@ void Cutscene_InitNodeMatrices(RootHalView *view, void *m) {
     HalNode *node;
     HalObject *obj;
 
-    view->root = NULL;
+    F5_PTR_SET(view->root, void, NULL);
     for (i = 0; i < 4; i++) {
         F5_PTR_SET(g_CsDrawLists[i], HalDrawNode, NULL);
     }
-    g_CsDraw.view = view;
+    F5_PTR_SET(g_CsDraw.view, void, view);
     F5_PTR_SET(g_CsDraw.drawList[0], F5Ptr32, (F5Ptr32 *)&g_CsDrawLists[0]);
     F5_PTR_SET(g_CsDraw.drawList[1], F5Ptr32, (F5Ptr32 *)&g_CsDrawLists[1]);
     F5_PTR_SET(g_CsDraw.drawList[2], F5Ptr32, (F5Ptr32 *)&g_CsDrawLists[2]);
     F5_PTR_SET(g_CsDraw.drawList[3], F5Ptr32, (F5Ptr32 *)&g_CsDrawLists[3]);
-    g_CsDraw.clear = &g_CsClear;
-    g_CsDraw.overlay = &g_CsOverlayObj;
+    F5_PTR_SET(g_CsDraw.clear, ClearRectList, &g_CsClear);
+    F5_PTR_SET(g_CsDraw.overlay, HalObject, &g_CsOverlayObj);
     g_CsClear.count = 0;
-    g_CsClear.rects = g_CsClearRects;
+    F5_PTR_SET(g_CsClear.rects, void, g_CsClearRects);
     matrix_scatter_copy_orthonormalize(&g_CsDraw.camPos, m);
     node = &g_CsOverlayNode;
-    node->children = NULL;
-    node->parent = NULL;
-    node->prev = NULL;
-    node->next = NULL;
+    F5_PTR_SET(node->children, void, NULL);
+    F5_PTR_SET(node->parent, void, NULL);
+    F5_PTR_SET(node->prev, void, NULL);
+    F5_PTR_SET(node->next, void, NULL);
     node->nodeFlags = 0;
-    node->objects = &g_CsOverlayObj;
+    F5_PTR_SET(node->objects, HalObject, &g_CsOverlayObj);
     cast_walk_rec_init_triple(node->local, g_CsDraw.camPos.x, g_CsDraw.camPos.y, g_CsDraw.camPos.z);
     obj = &g_CsOverlayObj;
-    obj->source = NULL;
-    obj->prev = NULL;
-    obj->next = NULL;
+    F5_PTR_SET(obj->source, void, NULL);
+    F5_PTR_SET(obj->prev, void, NULL);
+    F5_PTR_SET(obj->next, void, NULL);
     obj->flags = 0x49000000;
-    obj->lights = NULL;
+    F5_PTR_SET(obj->lights, void, NULL);
     obj->numNormals = 0;
     obj->numVerts = 0;
-    obj->prims = NULL;
+    F5_PTR_SET(obj->prims, void, NULL);
     node_pending_pair_clear(obj);
 }
 
@@ -1639,12 +1639,12 @@ void Cutscene_SendDrawMessages(DrawHalView *view, u8 unused1) {
     actor_send_msg(g_ObjListIds[7], 4, &g_CsDraw);
     actor_send_msg(world_node_id, 4, &g_CsDraw);
     do {
-        g_CsOverlayNode.next = view->root;
-        if (g_CsOverlayNode.next != NULL) {
-            ((HalDrawNode *)g_CsOverlayNode.next)->prev = (HalDrawNode *)&g_CsOverlayNode;
+        F5_PTR_SET(g_CsOverlayNode.next, void, F5_PTR_GET(view->root, HalDrawNode));
+        if (F5_PTR_GET(g_CsOverlayNode.next, void) != NULL) {
+            F5_PTR_SET(((HalDrawNode *)F5_PTR_GET(g_CsOverlayNode.next, void))->prev, struct HalDrawNode, (HalDrawNode *)&g_CsOverlayNode);
         }
-        g_CsOverlayNode.prev = NULL;
-        view->root = (HalDrawNode *)&g_CsOverlayNode;
+        F5_PTR_SET(g_CsOverlayNode.prev, void, NULL);
+        F5_PTR_SET(view->root, HalDrawNode, (HalDrawNode *)&g_CsOverlayNode);
     } while (0);
 }
 
@@ -1655,9 +1655,9 @@ void Cutscene_RenderView(RenderHalView *v, u8 flag) {
         color_rgb_bytes_store(0, 0, 0);
         dl_ushort_table_ptr_set(NULL);
         Model_InitSystem(1);
-        v->root = NULL;
-        v->bitmaps = NULL;
-        v->backBitmaps = NULL;
+        F5_PTR_SET(v->root, HalDrawNode, NULL);
+        F5_PTR_SET(v->bitmaps, void, NULL);
+        F5_PTR_SET(v->backBitmaps, void, NULL);
         Subtitles_Draw(v);
         dl_segment_begin(v);
         g_CsBlankFrames--;
@@ -1675,26 +1675,26 @@ void Cutscene_RenderView(RenderHalView *v, u8 flag) {
     } else {
         Model_InitSystem(1);
     }
-    savedList = v->root;
-    v->root = F5_PTR_GET(g_CsDrawLists[0], HalDrawNode);
-    v->bitmaps = NULL;
-    v->backBitmaps = LayerPool_BuildDrawList(F5_PTR_GET(g_CsLayerPool, void));
+    savedList = F5_PTR_GET(v->root, HalDrawNode);
+    F5_PTR_SET(v->root, HalDrawNode, F5_PTR_GET(g_CsDrawLists[0], HalDrawNode));
+    F5_PTR_SET(v->bitmaps, void, NULL);
+    F5_PTR_SET(v->backBitmaps, void, LayerPool_BuildDrawList(F5_PTR_GET(g_CsLayerPool, void)));
     color_rgb_bytes_store(g_WorldFogColor[0], g_WorldFogColor[1], g_WorldFogColor[2]);
     dl_segment_begin(v);
     frame_counter_reset();
     Model_InitSystem(0);
-    v->backBitmaps = NULL;
-    v->root = F5_PTR_GET(g_CsDrawLists[1], HalDrawNode);
+    F5_PTR_SET(v->backBitmaps, void, NULL);
+    F5_PTR_SET(v->root, HalDrawNode, F5_PTR_GET(g_CsDrawLists[1], HalDrawNode));
     if (g_CsSkipListHead != 0) {
-        v->root = v->root->next;
+        F5_PTR_SET(v->root, HalDrawNode, F5_PTR_GET(F5_PTR_GET(v->root, HalDrawNode)->next, struct HalDrawNode));
     }
     dl_segment_begin(v);
     frame_counter_reset();
-    v->root = savedList;
-    v->bitmaps = LayerPool_BuildDrawList(F5_PTR_GET(g_CsFadePool, void));
+    F5_PTR_SET(v->root, HalDrawNode, savedList);
+    F5_PTR_SET(v->bitmaps, void, LayerPool_BuildDrawList(F5_PTR_GET(g_CsFadePool, void)));
     Subtitles_Draw(v);
     dl_segment_begin(v);
-    if (g_CsYWingInst.p != NULL && g_CsShowYWing != 0) {
+    if (F5_PTR_GET(g_CsYWingInst.p, ModelInst) != NULL && g_CsShowYWing != 0) {
         f32 saveA;
         f32 saveB;
         ModelInst *ywing;
@@ -1709,15 +1709,15 @@ void Cutscene_RenderView(RenderHalView *v, u8 flag) {
         dl_append_rect_arg_a_set(0);
         dl_append_rect_arg_b_set(1);
         dl_ushort_table_ptr_set(NULL);
-        v->root = NULL;
-        ywing = g_CsYWingInst.p;
+        F5_PTR_SET(v->root, HalDrawNode, NULL);
+        ywing = F5_PTR_GET(g_CsYWingInst.p, ModelInst);
         do {
-            ywing->draw.next = v->root;
-            if (ywing->draw.next != NULL) {
-                ywing->draw.next->prev = &ywing->draw;
+            F5_PTR_SET(ywing->draw.next, struct HalDrawNode, F5_PTR_GET(v->root, HalDrawNode));
+            if (F5_PTR_GET(ywing->draw.next, struct HalDrawNode) != NULL) {
+                F5_PTR_SET(F5_PTR_GET(ywing->draw.next, struct HalDrawNode)->prev, struct HalDrawNode, &ywing->draw);
             }
-            ywing->draw.prev = NULL;
-            v->root = &ywing->draw;
+            F5_PTR_SET(ywing->draw.prev, struct HalDrawNode, NULL);
+            F5_PTR_SET(v->root, HalDrawNode, &ywing->draw);
         } while (0);
         dl_segment_begin(v);
         dl_append_rect_arg_a_set(1);
@@ -1917,31 +1917,31 @@ void Cutscene_CreateCrafts(CsScriptCrafts *script, u8 level, u8 pass) {
         ((CsSlotCraft *)F5_PTR_GET(g_CsObjects, CsSlot))[i].craft = lod_index;
         ((CsSlotCraft *)F5_PTR_GET(g_CsObjects, CsSlot))[i].flags = (u8)g_CsCraftTable[lod_index].flags;
         if (((CsSlotCraft *)F5_PTR_GET(g_CsObjects, CsSlot))[i].flags & 0x10) {
-            ((CsSlotCraft *)F5_PTR_GET(g_CsObjects, CsSlot))[i].simpleInstance = hob_inst_create_cloned_mesh(&name[k]);
-            ((CsSlotCraft *)F5_PTR_GET(g_CsObjects, CsSlot))[i].instance = ((CsSlotCraft *)F5_PTR_GET(g_CsObjects, CsSlot))[i].simpleInstance;
-            ((CsSlotCraft *)F5_PTR_GET(g_CsObjects, CsSlot))[i].instance->def->root->objects->flags &= ~8;
-            ((CsSlotCraft *)F5_PTR_GET(g_CsObjects, CsSlot))[i].simpleInstance->singleObjFlags &= ~8;
+            F5_PTR_SET(((CsSlotCraft *)F5_PTR_GET(g_CsObjects, CsSlot))[i].simpleInstance, CraftModelInst, hob_inst_create_cloned_mesh(&name[k]));
+            F5_PTR_SET(((CsSlotCraft *)F5_PTR_GET(g_CsObjects, CsSlot))[i].instance, CraftModelInst, F5_PTR_GET(((CsSlotCraft *)F5_PTR_GET(g_CsObjects, CsSlot))[i].simpleInstance, CraftModelInst));
+            F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(((CsSlotCraft *)F5_PTR_GET(g_CsObjects, CsSlot))[i].instance, CraftModelInst)->def, ModelDef)->root, CraftHalNode)->objects, CraftHalObject)->flags &= ~8;
+            F5_PTR_GET(((CsSlotCraft *)F5_PTR_GET(g_CsObjects, CsSlot))[i].simpleInstance, CraftModelInst)->singleObjFlags &= ~8;
         } else {
-            ((CsSlotCraft *)F5_PTR_GET(g_CsObjects, CsSlot))[i].instance = hob_inst_create(&name[k]);
-            ((CsSlotCraft *)F5_PTR_GET(g_CsObjects, CsSlot))[i].simpleInstance = NULL;
+            F5_PTR_SET(((CsSlotCraft *)F5_PTR_GET(g_CsObjects, CsSlot))[i].instance, CraftModelInst, hob_inst_create(&name[k]));
+            F5_PTR_SET(((CsSlotCraft *)F5_PTR_GET(g_CsObjects, CsSlot))[i].simpleInstance, CraftModelInst, NULL);
             if (((CsSlotCraft *)F5_PTR_GET(g_CsObjects, CsSlot))[i].flags & 0x20) {
                 if (!(((CsSlotCraft *)F5_PTR_GET(g_CsObjects, CsSlot))[i].flags & 0x40)) {
-                    Model_SetDrawFlags(((CsSlotCraft *)F5_PTR_GET(g_CsObjects, CsSlot))[i].instance, NULL, 0x10000, 0);
+                    Model_SetDrawFlags(F5_PTR_GET(((CsSlotCraft *)F5_PTR_GET(g_CsObjects, CsSlot))[i].instance, CraftModelInst), NULL, 0x10000, 0);
                 }
             }
-            Sfx_AttachCraftGlows(((CsSlotCraft *)F5_PTR_GET(g_CsObjects, CsSlot))[i].glows, ((CsSlotCraft *)F5_PTR_GET(g_CsObjects, CsSlot))[i].instance);
+            Sfx_AttachCraftGlows(((CsSlotCraft *)F5_PTR_GET(g_CsObjects, CsSlot))[i].glows, F5_PTR_GET(((CsSlotCraft *)F5_PTR_GET(g_CsObjects, CsSlot))[i].instance, CraftModelInst));
         }
-        ((CsSlotCraft *)F5_PTR_GET(g_CsObjects, CsSlot))[i].instance->lodDist = g_CsCraftTable[lod_index].lodDist;
-        ((CsSlotCraft *)F5_PTR_GET(g_CsObjects, CsSlot))[i].craftFX = NULL;
+        F5_PTR_SET(F5_PTR_GET(((CsSlotCraft *)F5_PTR_GET(g_CsObjects, CsSlot))[i].instance, CraftModelInst)->lodDist, void, g_CsCraftTable[lod_index].lodDist);
+        F5_PTR_SET(((CsSlotCraft *)F5_PTR_GET(g_CsObjects, CsSlot))[i].craftFX, void, NULL);
         if (((CsSlotCraft *)F5_PTR_GET(g_CsObjects, CsSlot))[i].flags & 1) {
-            ((CsSlotCraft *)F5_PTR_GET(g_CsObjects, CsSlot))[i].craftFX = Glow_Create(((CsSlotCraft *)F5_PTR_GET(g_CsObjects, CsSlot))[i].instance);
+            F5_PTR_SET(((CsSlotCraft *)F5_PTR_GET(g_CsObjects, CsSlot))[i].craftFX, void, Glow_Create(F5_PTR_GET(((CsSlotCraft *)F5_PTR_GET(g_CsObjects, CsSlot))[i].instance, CraftModelInst)));
         }
         if (((CsSlotCraft *)F5_PTR_GET(g_CsObjects, CsSlot))[i].flags & 4) {
-            ((CsSlotCraft *)F5_PTR_GET(g_CsObjects, CsSlot))[i].shadow = shadow_mesh_alloc(g_CsShadowTable[lod_index].width,
+            F5_PTR_SET(((CsSlotCraft *)F5_PTR_GET(g_CsObjects, CsSlot))[i].shadow, Shadow, shadow_mesh_alloc(g_CsShadowTable[lod_index].width,
                                                       g_CsShadowTable[lod_index].length,
-                                                      g_CsShadowTable[lod_index].material);
-            ((CsSlotCraft *)F5_PTR_GET(g_CsObjects, CsSlot))[i].shadow->fadeHeight = 7.0f;
-            ((CsSlotCraft *)F5_PTR_GET(g_CsObjects, CsSlot))[i].shadow->heightShift = 0.2f;
+                                                      g_CsShadowTable[lod_index].material));
+            F5_PTR_GET(((CsSlotCraft *)F5_PTR_GET(g_CsObjects, CsSlot))[i].shadow, Shadow)->fadeHeight = 7.0f;
+            F5_PTR_GET(((CsSlotCraft *)F5_PTR_GET(g_CsObjects, CsSlot))[i].shadow, Shadow)->heightShift = 0.2f;
         }
         ((CsSlotCraft *)F5_PTR_GET(g_CsObjects, CsSlot))[i].anim = 0xFFFF;
         if (g_CsCraftTable[lod_index].animFile[0] != 0) {
@@ -1949,71 +1949,71 @@ void Cutscene_CreateCrafts(CsScriptCrafts *script, u8 level, u8 pass) {
                 F5_PTR_SET(g_CsAnimData[lod_index], void, Data_LoadResourceEx(g_CsCraftTable[lod_index].animFile, 0x10));
                 asys_Relocate(F5_PTR_GET(g_CsAnimData[lod_index], void));
             }
-            ((CsSlotCraft *)F5_PTR_GET(g_CsObjects, CsSlot))[i].anim = asys_Create(((CsSlotCraft *)F5_PTR_GET(g_CsObjects, CsSlot))[i].instance->child, F5_PTR_GET(g_CsAnimData[lod_index], void));
+            ((CsSlotCraft *)F5_PTR_GET(g_CsObjects, CsSlot))[i].anim = asys_Create(F5_PTR_GET(F5_PTR_GET(((CsSlotCraft *)F5_PTR_GET(g_CsObjects, CsSlot))[i].instance, CraftModelInst)->child, void), F5_PTR_GET(g_CsAnimData[lod_index], void));
             ((CsSlotCraft *)F5_PTR_GET(g_CsObjects, CsSlot))[i].animTrack = asys_EnableTrack(((CsSlotCraft *)F5_PTR_GET(g_CsObjects, CsSlot))[i].anim, 0);
             asys_SetLength(((CsSlotCraft *)F5_PTR_GET(g_CsObjects, CsSlot))[i].anim, 1.0f);
         }
         if ((((CsSlotCraft *)F5_PTR_GET(g_CsObjects, CsSlot))[i].flags & 8) && !(g_GameInfoFlags & 1)) {
-            Model_SetDrawFlags(((CsSlotCraft *)F5_PTR_GET(g_CsObjects, CsSlot))[i].instance, NULL, 0x20000000, 0);
-            Particle_UncacheModel(((CsSlotCraft *)F5_PTR_GET(g_CsObjects, CsSlot))[i].instance);
+            Model_SetDrawFlags(F5_PTR_GET(((CsSlotCraft *)F5_PTR_GET(g_CsObjects, CsSlot))[i].instance, CraftModelInst), NULL, 0x20000000, 0);
+            Particle_UncacheModel(F5_PTR_GET(((CsSlotCraft *)F5_PTR_GET(g_CsObjects, CsSlot))[i].instance, CraftModelInst));
         }
         if (((CsSlotCraft *)F5_PTR_GET(g_CsObjects, CsSlot))[i].craft == 0xE) {
-            Devastator_SplitDebris(NULL, ((CsSlotCraft *)F5_PTR_GET(g_CsObjects, CsSlot))[i].instance);
+            Devastator_SplitDebris(NULL, F5_PTR_GET(((CsSlotCraft *)F5_PTR_GET(g_CsObjects, CsSlot))[i].instance, CraftModelInst));
         }
     }
 }
 
 static inline void link_node(CsNode *node, CsNode *parent) {
     CsNode *cur;
-    node->parent = parent;
-    cur = parent->child;
+    F5_PTR_SET(node->parent, struct CsNode, parent);
+    cur = F5_PTR_GET(parent->child, struct CsNode);
     if (cur == NULL) {
-        parent->child = node;
-        node->prev = NULL;
-        node->next = NULL;
+        F5_PTR_SET(parent->child, struct CsNode, node);
+        F5_PTR_SET(node->prev, struct CsNode, NULL);
+        F5_PTR_SET(node->next, struct CsNode, NULL);
     } else {
-        while (cur->next != NULL) {
-            cur = cur->next;
+        while (F5_PTR_GET(cur->next, struct CsNode) != NULL) {
+            cur = F5_PTR_GET(cur->next, struct CsNode);
         }
-        cur->next = node;
-        node->prev = cur;
+        F5_PTR_SET(cur->next, struct CsNode, node);
+        F5_PTR_SET(node->prev, struct CsNode, cur);
     }
 }
 
-static inline void unlink_node(CsNode **root, CsNode *node) {
-    CsNode *cur = *root;
+static inline void unlink_node(F5_PTR_CELL(CsNode) *root, CsNode *node) {
+    CsNode *cur = F5_PTR_GET(*root, CsNode);
     if (cur == node) {
-        *root = node->next;
+        F5_PTR_SET(*root, CsNode, F5_PTR_GET(node->next, struct CsNode));
         return;
     }
     while (cur != NULL) {
         if (cur == node) {
-            if (cur->prev != NULL) {
-                cur->prev->next = cur->next;
+            if (F5_PTR_GET(cur->prev, struct CsNode) != NULL) {
+                F5_PTR_SET(F5_PTR_GET(cur->prev, struct CsNode)->next, struct CsNode, F5_PTR_GET(cur->next, struct CsNode));
             }
-            if (cur->next != NULL) {
-                cur->next->prev = cur->prev;
+            if (F5_PTR_GET(cur->next, struct CsNode) != NULL) {
+                F5_PTR_SET(F5_PTR_GET(cur->next, struct CsNode)->prev, struct CsNode, F5_PTR_GET(cur->prev, struct CsNode));
             }
             return;
         }
-        cur = cur->next;
+        cur = F5_PTR_GET(cur->next, struct CsNode);
     }
-    if (node->parent->child == node) {
-        node->parent->child = node->next;
+    if (F5_PTR_GET(F5_PTR_GET(node->parent, struct CsNode)->child, struct CsNode) == node) {
+        F5_PTR_SET(F5_PTR_GET(node->parent, struct CsNode)->child, struct CsNode, F5_PTR_GET(node->next, struct CsNode));
         return;
     }
-    cur = node->parent->child;
+    cur = F5_PTR_GET(F5_PTR_GET(node->parent, struct CsNode)->child, struct CsNode);
     while (cur != NULL) {
         if (cur == node) {
-            if (cur->prev != NULL) {
-                cur->prev->next = cur->next;
+            if (F5_PTR_GET(cur->prev, struct CsNode) != NULL) {
+                F5_PTR_SET(F5_PTR_GET(cur->prev, struct CsNode)->next, struct CsNode, F5_PTR_GET(cur->next, struct CsNode));
             }
-            if (cur->next != NULL) {
-                cur->next->prev = cur->prev;
+            if (F5_PTR_GET(cur->next, struct CsNode) != NULL) {
+                F5_PTR_SET(F5_PTR_GET(cur->next, struct CsNode)->prev, struct CsNode, F5_PTR_GET(cur->prev, struct CsNode));
             }
             return;
         }
-        cur = cur->next;
+        cur = F5_PTR_GET(cur->next, struct CsNode);
     }
 }
 
@@ -2025,58 +2025,58 @@ void Cutscene_UpdateTracks(TrackHalView *view, CsScriptTracks *script, f32 dt, f
     for (i = 0; i < script->numObjects; i++) {
         u8 f = script->objects[i].flags & 0x80;
         if (f == 0x80) {
-            Cutscene_AttachObject((CsScriptAttach *)script, (u8)i, ((CsSlotTrack *)F5_PTR_GET(g_CsObjects, CsSlot))[i].instance->nodes[0].local, dt);
+            Cutscene_AttachObject((CsScriptAttach *)script, (u8)i, F5_PTR_GET(((CsSlotTrack *)F5_PTR_GET(g_CsObjects, CsSlot))[i].instance, TrackModelInst)->nodes[0].local, dt);
         } else {
             Cutscene_AttachObject((CsScriptAttach *)script, (u8)i, ((CsSlotTrack *)F5_PTR_GET(g_CsObjects, CsSlot))[i].node.local, dt);
         }
     }
     Cutscene_UpdateTimers((CsScriptTimers *)script);
-    if (((u32)view << 1) & 1U) { view->root = (CsNode *)((u32)view->root ^ (u32)view); }
+    if (((u32)view << 1) & 1U) { F5_PTR_SET(view->root, CsNode, F5_PTR(CsNode, F5_PTR_ADDR(F5_PTR_GET(view->root, CsNode)) ^ F5_PTR_ADDR(view))); }
     for (i = 0; i < script->numObjects; i++) {
-        TrackModelInst *inst = ((CsSlotTrack *)F5_PTR_GET(g_CsObjects, CsSlot))[i].instance;
+        TrackModelInst *inst = F5_PTR_GET(((CsSlotTrack *)F5_PTR_GET(g_CsObjects, CsSlot))[i].instance, TrackModelInst);
         if (inst != NULL) {
-            inst->nodes[0].prev = NULL;
-            inst->nodes[0].next = NULL;
-            inst->nodes[0].parent = NULL;
+            F5_PTR_SET(inst->nodes[0].prev, struct CsNode, NULL);
+            F5_PTR_SET(inst->nodes[0].next, struct CsNode, NULL);
+            F5_PTR_SET(inst->nodes[0].parent, struct CsNode, NULL);
         } else {
-            ((CsSlotTrack *)F5_PTR_GET(g_CsObjects, CsSlot))[i].node.child = NULL;
-            ((CsSlotTrack *)F5_PTR_GET(g_CsObjects, CsSlot))[i].node.prev = NULL;
-            ((CsSlotTrack *)F5_PTR_GET(g_CsObjects, CsSlot))[i].node.next = NULL;
-            ((CsSlotTrack *)F5_PTR_GET(g_CsObjects, CsSlot))[i].node.parent = NULL;
+            F5_PTR_SET(((CsSlotTrack *)F5_PTR_GET(g_CsObjects, CsSlot))[i].node.child, struct CsNode, NULL);
+            F5_PTR_SET(((CsSlotTrack *)F5_PTR_GET(g_CsObjects, CsSlot))[i].node.prev, struct CsNode, NULL);
+            F5_PTR_SET(((CsSlotTrack *)F5_PTR_GET(g_CsObjects, CsSlot))[i].node.next, struct CsNode, NULL);
+            F5_PTR_SET(((CsSlotTrack *)F5_PTR_GET(g_CsObjects, CsSlot))[i].node.parent, struct CsNode, NULL);
         }
     }
     for (i = 0; i < script->numObjects; i++) {
         u8 rec = script->objects[i].flags;
         if (rec & 0x80) {
             if ((rec & 0x3F) == 0x3F) {
-                CsNode *n = &((CsSlotTrack *)F5_PTR_GET(g_CsObjects, CsSlot))[i].instance->nodes[0];
-                CsNode *oldRoot = view->root;
-                n->next = oldRoot;
+                CsNode *n = &F5_PTR_GET(((CsSlotTrack *)F5_PTR_GET(g_CsObjects, CsSlot))[i].instance, TrackModelInst)->nodes[0];
+                CsNode *oldRoot = F5_PTR_GET(view->root, CsNode);
+                F5_PTR_SET(n->next, struct CsNode, oldRoot);
                 if (oldRoot != NULL) {
-                    ((CsSlotTrack *)F5_PTR_GET(g_CsObjects, CsSlot))[i].instance->nodes[0].next->prev = &((CsSlotTrack *)F5_PTR_GET(g_CsObjects, CsSlot))[i].instance->nodes[0];
+                    F5_PTR_SET(F5_PTR_GET(F5_PTR_GET(((CsSlotTrack *)F5_PTR_GET(g_CsObjects, CsSlot))[i].instance, TrackModelInst)->nodes[0].next, struct CsNode)->prev, struct CsNode, &F5_PTR_GET(((CsSlotTrack *)F5_PTR_GET(g_CsObjects, CsSlot))[i].instance, TrackModelInst)->nodes[0]);
                 }
-                ((CsSlotTrack *)F5_PTR_GET(g_CsObjects, CsSlot))[i].instance->nodes[0].prev = NULL;
-                view->root = &((CsSlotTrack *)F5_PTR_GET(g_CsObjects, CsSlot))[i].instance->nodes[0];
+                F5_PTR_SET(F5_PTR_GET(((CsSlotTrack *)F5_PTR_GET(g_CsObjects, CsSlot))[i].instance, TrackModelInst)->nodes[0].prev, struct CsNode, NULL);
+                F5_PTR_SET(view->root, CsNode, &F5_PTR_GET(((CsSlotTrack *)F5_PTR_GET(g_CsObjects, CsSlot))[i].instance, TrackModelInst)->nodes[0]);
             } else {
-                link_node(&((CsSlotTrack *)F5_PTR_GET(g_CsObjects, CsSlot))[i].instance->nodes[0], &((CsSlotTrack *)F5_PTR_GET(g_CsObjects, CsSlot))[rec & 0x3F].node);
+                link_node(&F5_PTR_GET(((CsSlotTrack *)F5_PTR_GET(g_CsObjects, CsSlot))[i].instance, TrackModelInst)->nodes[0], &((CsSlotTrack *)F5_PTR_GET(g_CsObjects, CsSlot))[rec & 0x3F].node);
             }
             if ((((CsSlotTrack *)F5_PTR_GET(g_CsObjects, CsSlot))[i].flags & 4) && ((CsSlotTrack *)F5_PTR_GET(g_CsObjects, CsSlot))[i].hidden == 0) {
                 matrix_scatter_copy_orthonormalize(frame, ((CsSlotTrack *)F5_PTR_GET(g_CsObjects, CsSlot))[i].world);
                 frame[0] += g_CsShadowTable[((CsSlotTrack *)F5_PTR_GET(g_CsObjects, CsSlot))[i].craft].offsetX;
                 frame[2] += g_CsShadowTable[((CsSlotTrack *)F5_PTR_GET(g_CsObjects, CsSlot))[i].craft].offsetZ;
-                shadow_mesh_submit(g_CsDrawListSecond, view, frame, ((CsSlotTrack *)F5_PTR_GET(g_CsObjects, CsSlot))[i].shadow);
+                shadow_mesh_submit(g_CsDrawListSecond, view, frame, F5_PTR_GET(((CsSlotTrack *)F5_PTR_GET(g_CsObjects, CsSlot))[i].shadow, void));
             }
         } else {
             if ((rec & 0x3F) == 0x3F) {
                 CsNode *n = &((CsSlotTrack *)((u32)(i * sizeof(CsSlotTrack)) + F5_PTR_ADDR(F5_PTR_GET(g_CsObjects, CsSlot))))->node;
-                n->next = view->root;
-                if (n->next != NULL) {
-                    n->next->prev = n;
+                F5_PTR_SET(n->next, struct CsNode, F5_PTR_GET(view->root, CsNode));
+                if (F5_PTR_GET(n->next, struct CsNode) != NULL) {
+                    F5_PTR_SET(F5_PTR_GET(n->next, struct CsNode)->prev, struct CsNode, n);
                 }
                 {
                     CsNode *n2 = &((CsSlotTrack *)((u32)(i * sizeof(CsSlotTrack)) + F5_PTR_ADDR(F5_PTR_GET(g_CsObjects, CsSlot))))->node;
-                    n2->prev = NULL;
-                    view->root = n2;
+                    F5_PTR_SET(n2->prev, struct CsNode, NULL);
+                    F5_PTR_SET(view->root, CsNode, n2);
                 }
             } else {
                 link_node(&((CsSlotTrack *)F5_PTR_GET(g_CsObjects, CsSlot))[i].node, &((CsSlotTrack *)F5_PTR_GET(g_CsObjects, CsSlot))[rec & 0x3F].node);
@@ -2087,22 +2087,22 @@ void Cutscene_UpdateTracks(TrackHalView *view, CsScriptTracks *script, f32 dt, f
         if (script->objects[i].flags & 0x80) {
             CsSlotTrack *sl = (CsSlotTrack *)((u32)(i * sizeof(CsSlotTrack)) + F5_PTR_ADDR(F5_PTR_GET(g_CsObjects, CsSlot)));
             if (!frustum_sphere_test(view, view->matrix, sl->pos,
-                               sl->instance->def->sphereScale * sl->scale, &depth) ||
+                               F5_PTR_GET(F5_PTR_GET(sl->instance, TrackModelInst)->def, SphereModelDef)->sphereScale * sl->scale, &depth) ||
                 ((CsSlotTrack *)F5_PTR_GET(g_CsObjects, CsSlot))[i].hidden != 0) {
-                unlink_node(&view->root, &((CsSlotTrack *)F5_PTR_GET(g_CsObjects, CsSlot))[i].instance->nodes[0]);
+                unlink_node(&view->root, &F5_PTR_GET(((CsSlotTrack *)F5_PTR_GET(g_CsObjects, CsSlot))[i].instance, TrackModelInst)->nodes[0]);
             } else {
                 if (((CsSlotTrack *)F5_PTR_GET(g_CsObjects, CsSlot))[i].anim != 0xFFFF) {
                     asys_SetTime(((CsSlotTrack *)F5_PTR_GET(g_CsObjects, CsSlot))[i].anim, float_fmod_wrap(dt * ((CsSlotTrack *)F5_PTR_GET(g_CsObjects, CsSlot))[i].animSpeed, 1.0f));
                     asys_Apply(((CsSlotTrack *)F5_PTR_GET(g_CsObjects, CsSlot))[i].anim);
                 }
                 if (((CsSlotTrack *)F5_PTR_GET(g_CsObjects, CsSlot))[i].flags & 1) {
-                    Glow_Draw(((CsSlotTrack *)F5_PTR_GET(g_CsObjects, CsSlot))[i].craftFX, F5_PTR_GET(g_CsLastInst, void), 6.0f);
+                    Glow_Draw(F5_PTR_GET(((CsSlotTrack *)F5_PTR_GET(g_CsObjects, CsSlot))[i].craftFX, void), F5_PTR_GET(g_CsLastInst, void), 6.0f);
                 }
-                if (((CsSlotTrack *)F5_PTR_GET(g_CsObjects, CsSlot))[i].simpleInst == NULL) {
+                if (F5_PTR_GET(((CsSlotTrack *)F5_PTR_GET(g_CsObjects, CsSlot))[i].simpleInst, void) == NULL) {
                     u8 *glows = &((CsSlotTrack *)F5_PTR_GET(g_CsObjects, CsSlot))[i].glowsType;
                     if (*glows != 0xFF) {
-                        Sfx_AnimateGlows(glows, ((CsSlotTrack *)F5_PTR_GET(g_CsObjects, CsSlot))[i].instance, glowDt);
-                        model_flares_submit(&((CsSlotTrack *)F5_PTR_GET(g_CsObjects, CsSlot))[i].glowsType, ((CsSlotTrack *)F5_PTR_GET(g_CsObjects, CsSlot))[i].instance, &g_CsDraw);
+                        Sfx_AnimateGlows(glows, F5_PTR_GET(((CsSlotTrack *)F5_PTR_GET(g_CsObjects, CsSlot))[i].instance, TrackModelInst), glowDt);
+                        model_flares_submit(&((CsSlotTrack *)F5_PTR_GET(g_CsObjects, CsSlot))[i].glowsType, F5_PTR_GET(((CsSlotTrack *)F5_PTR_GET(g_CsObjects, CsSlot))[i].instance, TrackModelInst), &g_CsDraw);
                     }
                 }
             }
@@ -2116,7 +2116,11 @@ static const char s_ovl2_62b0[] = "a";
 static const char s_ovl2_62b4[] = "b";
 static const char s_ovl2_62b8[] = "a_b";
 static const char s_ovl2_62bc[] = "c_d";
+#ifdef PC_PORT
+static const GunNames s_ovl2_62c0 = {{0, 0, 0, 0}};
+#else
 static const GunNames s_ovl2_62c0 = {{s_ovl2_62b0, s_ovl2_62b4, s_ovl2_62b8, s_ovl2_62bc}};
+#endif
 static const Vec3 s_ovl2_62d0 = {1.0f, 1.0f, 1.0f};
 
 u8 Cutscene_ProcessEvent(CsScriptEvents *script, u32 id, u8 a, f32 b, u8 c) {
@@ -2228,8 +2232,14 @@ u8 Cutscene_ProcessEvent(CsScriptEvents *script, u32 id, u8 a, f32 b, u8 c) {
                 f32 speed;
 
                 names = s_ovl2_62c0;
+#ifdef PC_PORT
+                F5_PTR_SET(names.names[0], const char, s_ovl2_62b0);
+                F5_PTR_SET(names.names[1], const char, s_ovl2_62b4);
+                F5_PTR_SET(names.names[2], const char, s_ovl2_62b8);
+                F5_PTR_SET(names.names[3], const char, s_ovl2_62bc);
+#endif
                 params = s_ovl2_62d0;
-                if (((CsSlotEvent *)F5_PTR_GET(g_CsObjects, CsSlot))[ev->arg[0]].instance != NULL) {
+                if (F5_PTR_GET(((CsSlotEvent *)F5_PTR_GET(g_CsObjects, CsSlot))[ev->arg[0]].instance, void) != NULL) {
                     speed = (ev->arg[2] == 0) ? 2.5f : ((f32)ev->arg[2] / 10.0f);
                     if (ev->arg[1] == 0xD) {
                         matrix_scatter_copy_orthonormalize(frame, ((CsSlotEvent *)F5_PTR_GET(g_CsObjects, CsSlot))[ev->arg[0]].world);
@@ -2247,8 +2257,8 @@ u8 Cutscene_ProcessEvent(CsScriptEvents *script, u32 id, u8 a, f32 b, u8 c) {
                             params.z *= 2.0f;
                         }
                         for (k = 0; k < 8; k++) {
-                            if (Cutscene_FindNode(((CsSlotEvent *)F5_PTR_GET(g_CsObjects, CsSlot))[ev->arg[0]].instance, names.names[k >> 1], k & 1) &&
-                                hob_inst_get_hardpoint(((CsSlotEvent *)F5_PTR_GET(g_CsObjects, CsSlot))[ev->arg[0]].instance, names.names[k >> 1], k & 1, frame, NULL, 0) != 0) {
+                            if (Cutscene_FindNode(F5_PTR_GET(((CsSlotEvent *)F5_PTR_GET(g_CsObjects, CsSlot))[ev->arg[0]].instance, void), F5_PTR_GET(names.names[k >> 1], const char), k & 1) &&
+                                hob_inst_get_hardpoint(F5_PTR_GET(((CsSlotEvent *)F5_PTR_GET(g_CsObjects, CsSlot))[ev->arg[0]].instance, void), F5_PTR_GET(names.names[k >> 1], const char), k & 1, frame, NULL, 0) != 0) {
                                 frame[9] = 0.0f;
                                 frame[10] = 0.0f;
                                 frame[11] = 0.0f;
@@ -2405,11 +2415,11 @@ void Cutscene_UpdateTimers(CsScriptTimers *script) {
             hal_MtxIdentity(&((CsSlotTimer *)F5_PTR_GET(g_CsObjects, CsSlot))[i].world);
             continue;
         }
-        node = ((CsSlotTimer *)F5_PTR_GET(g_CsObjects, CsSlot))[i].instance->nodes;
+        node = F5_PTR_GET(((CsSlotTimer *)F5_PTR_GET(g_CsObjects, CsSlot))[i].instance, TimerModelInst)->nodes;
         for (n = 0; ; n++) {
             mats[n] = &node->local;
-            if (node->parent == NULL) break;
-            node = node->parent;
+            if (F5_PTR_GET(node->parent, struct ModelNode) == NULL) break;
+            node = F5_PTR_GET(node->parent, struct ModelNode);
         }
         hal_MtxIdentity(&((CsSlotTimer *)F5_PTR_GET(g_CsObjects, CsSlot))[i].world);
         for (k = n; k >= 0; k--) {
@@ -2475,9 +2485,9 @@ void Cutscene_InitDisplay(DisplayHalView *view, u8 level, u8 type) {
     TextRes_LoadGame((char *)s_ovl2_63c0);
     Subtitles_Init();
     Subtitles_SetPosition(0, -4);
-    view->lights = NULL;
-    view->bitmaps = NULL;
-    view->backBitmaps = NULL;
+    F5_PTR_SET(view->lights, void, NULL);
+    F5_PTR_SET(view->bitmaps, void, NULL);
+    F5_PTR_SET(view->backBitmaps, void, NULL);
     view->width = g_CsWidth;
     view->height = g_CsPicHeight;
     view->centerX = g_CsWidth >> 1;
@@ -2639,8 +2649,8 @@ void Cutscene_StartWingRot(void) {
                 f32 angle = (f32)((CsScriptWings *)F5_PTR_GET(g_CsScript, CsScript))->events[i].angle;
                 void *infoA;
                 void *infoB;
-                void *nodeA = hob_inst_find_node_by_name(((CsWingSlot *)F5_PTR_GET(g_CsObjects, CsSlot))[craft].instance, (char *)s_ovl2_6458, &infoA);
-                void *nodeB = hob_inst_find_node_by_name(((CsWingSlot *)F5_PTR_GET(g_CsObjects, CsSlot))[craft].instance, (char *)s_ovl2_6464, &infoB);
+                void *nodeA = hob_inst_find_node_by_name(F5_PTR_GET(((CsWingSlot *)F5_PTR_GET(g_CsObjects, CsSlot))[craft].instance, void), (char *)s_ovl2_6458, &infoA);
+                void *nodeB = hob_inst_find_node_by_name(F5_PTR_GET(((CsWingSlot *)F5_PTR_GET(g_CsObjects, CsSlot))[craft].instance, void), (char *)s_ovl2_6464, &infoB);
                 hob_node_build_xform_mtx(nodeA, nodeB, infoA, infoB, angle);
                 break;
             }
@@ -2671,8 +2681,8 @@ void Cutscene_UpdateWingRot(f32 dt) {
                 f32 angle = (s->to - s->from) * k + s->from;
                 void *infoA;
                 void *infoB;
-                void *nodeA = hob_inst_find_node_by_name(((CsWingSlot *)F5_PTR_GET(g_CsObjects, CsSlot))[s->slot].instance, (char *)s_ovl2_6458, &infoA);
-                void *nodeB = hob_inst_find_node_by_name(((CsWingSlot *)F5_PTR_GET(g_CsObjects, CsSlot))[s->slot].instance, (char *)s_ovl2_6464, &infoB);
+                void *nodeA = hob_inst_find_node_by_name(F5_PTR_GET(((CsWingSlot *)F5_PTR_GET(g_CsObjects, CsSlot))[s->slot].instance, void), (char *)s_ovl2_6458, &infoA);
+                void *nodeB = hob_inst_find_node_by_name(F5_PTR_GET(((CsWingSlot *)F5_PTR_GET(g_CsObjects, CsSlot))[s->slot].instance, void), (char *)s_ovl2_6464, &infoB);
                 hob_node_build_xform_mtx(nodeA, nodeB, infoA, infoB, angle);
                 break;
             }
@@ -2793,7 +2803,7 @@ static inline GameObj *find_building(const char *targetName, u16 list, u16 *outI
 
     for (id = actor_list_iter_begin(list, iter); id != 0xFFFF; id = List_Next(iter)) {
         GameObj *obj = Obj_Get(id);
-        if (obj != NULL && obj->meta != NULL && string_compare_strlen_bound(targetName, obj->meta->name) == 0) {
+        if (obj != NULL && F5_PTR_GET(obj->meta, ObjMeta) != NULL && string_compare_strlen_bound(targetName, F5_PTR_GET(F5_PTR_GET(obj->meta, ObjMeta)->name, const char)) == 0) {
             if (outId != NULL) {
                 *outId = id;
             }
@@ -2825,9 +2835,9 @@ void Cutscene_BuildScene(CsSceneEvent *ev) {
     msg.shooterId = 0xFFFF;
     msg.type = 7;
     msg.damage = 10000;
-    msg.posPtr = &msg.pos;
+    F5_PTR_SET(msg.posPtr, Vec3, &msg.pos);
     msg.field28 = 0;
-    msg.field34 = NULL;
+    F5_PTR_SET(msg.field34, const char, NULL);
     msg.up.x = 0.0f;
     msg.up.z = 0.0f;
     msg.field2C = 2.0f;
@@ -2839,12 +2849,12 @@ void Cutscene_BuildScene(CsSceneEvent *ev) {
         obj = find_building((char *)s_ovl2_6550, g_ObjListSolid, NULL);
         if (obj != NULL) {
             CsMissile rec0;
-            BuildingVars *inst = obj->data;
+            BuildingVars *inst = F5_PTR_GET(obj->data, BuildingVars);
             rec0.state = 1;
-            rec0.scaleBase = sqrtf(inst->inst->def->radiusSq) * 0.25f;
+            rec0.scaleBase = sqrtf(F5_PTR_GET(F5_PTR_GET(inst->inst, RadiusModelInst)->def, RadiusModelDef)->radiusSq) * 0.25f;
             rec0.scaleSpread = 6.0f;
             rec0.pos.x = inst->pos.x;
-            rec0.pos.y = inst->pos.y - (rec0.scaleBase * 0.5f * inst->actor->scale);
+            rec0.pos.y = inst->pos.y - (rec0.scaleBase * 0.5f * F5_PTR_GET(inst->actor, ActorInfo)->scale);
             rec0.pos.z = inst->pos.z;
             rec0.life = 6.0f;
             rec0.sub = 3;
@@ -2857,7 +2867,7 @@ void Cutscene_BuildScene(CsSceneEvent *ev) {
     case CSSCENE_FACTORY_BLAST:
         obj = find_building((char *)s_ovl2_6550, g_ObjListSolid, &id);
         if (obj != NULL) {
-            msg.pos = *obj->frame;
+            msg.pos = *F5_PTR_GET(obj->frame, Vec3);
             msg.pos.y -= 3.0f;
             shockwave_spawn(0, &msg.pos, &msg.up, &color, 0.5f, 15.0f, 1.5f, 0.7f);
             shockwave_spawn(0, &msg.pos, &msg.up, &color, 0.5f, 14.0f, 1.5f, 1.4f);
@@ -2869,8 +2879,8 @@ void Cutscene_BuildScene(CsSceneEvent *ev) {
     case CSSCENE_POWER_TRANS_BLAST:
         obj = find_building((char *)s_ovl2_655c, g_ObjListSolid, &id);
         if (obj != NULL) {
-            msg.pos = *obj->frame;
-            msg.field34 = (char *)s_ovl2_656c;
+            msg.pos = *F5_PTR_GET(obj->frame, Vec3);
+            F5_PTR_SET(msg.field34, const char, (char *)s_ovl2_656c);
             msg.pos.y -= 6.0f;
             shockwave_spawn(0, &msg.pos, &msg.up, &color, 0.5f, 15.0f, 1.5f, 0.7f);
             shockwave_spawn(0, &msg.pos, &msg.up, &color, 0.5f, 14.0f, 1.5f, 1.4f);
@@ -2893,7 +2903,7 @@ void Cutscene_BuildScene(CsSceneEvent *ev) {
     case CSSCENE_SENSOR_BLDG_BLAST:
         obj = find_building((char *)s_ovl2_6578, g_ObjListSolid, &id);
         if (obj != NULL) {
-            msg.pos = *obj->frame;
+            msg.pos = *F5_PTR_GET(obj->frame, Vec3);
             msg.pos.y -= 7.0f;
             shockwave_spawn(0, &msg.pos, &msg.up, &color, 0.5f, 15.0f, 1.5f, 0.7f);
             shockwave_spawn(0, &msg.pos, &msg.up, &color, 0.5f, 14.0f, 1.5f, 1.4f);
@@ -3137,7 +3147,7 @@ void Cutscene_UpdateMissiles(MissileHalView *view, f32 dt) {
         case CSMISSILE_FALLING_MISSILE:
             switch (m->sub) {
             case CSMISSILE_SUB_INIT:
-                m->inst = hob_inst_create((char *)s_ovl2_67e8);
+                F5_PTR_SET(m->inst, MissileModelInst, hob_inst_create((char *)s_ovl2_67e8));
                 m->t = 0.0f;
                 m->sub = 1;
                 at.x = m->pos.x;
@@ -3161,25 +3171,25 @@ void Cutscene_UpdateMissiles(MissileHalView *view, f32 dt) {
                     m->t = 0.0f;
                     m->sub = 2;
                 } else {
-                    hal_MtxSetScale(m->inst->nodes[0].local, 0.1f, 0.1f, 0.1f);
-                    sincos_rotate_buffer_scaled(m->inst->nodes[0].local, 90.0f);
-                    vec3_add_inplace(m->inst->nodes[0].local, at.x, at.y, at.z);
+                    hal_MtxSetScale(F5_PTR_GET(m->inst, MissileModelInst)->nodes[0].local, 0.1f, 0.1f, 0.1f);
+                    sincos_rotate_buffer_scaled(F5_PTR_GET(m->inst, MissileModelInst)->nodes[0].local, 90.0f);
+                    vec3_add_inplace(F5_PTR_GET(m->inst, MissileModelInst)->nodes[0].local, at.x, at.y, at.z);
                     {
-                        CsNode *n = &m->inst->nodes[0];
-                        CsNode *oldRoot = view->root;
-                        n->next = oldRoot;
+                        CsNode *n = &F5_PTR_GET(m->inst, MissileModelInst)->nodes[0];
+                        CsNode *oldRoot = F5_PTR_GET(view->root, CsNode);
+                        F5_PTR_SET(n->next, struct CsNode, oldRoot);
                         if (oldRoot != NULL) {
-                            m->inst->nodes[0].next->prev = &m->inst->nodes[0];
+                            F5_PTR_SET(F5_PTR_GET(F5_PTR_GET(m->inst, MissileModelInst)->nodes[0].next, struct CsNode)->prev, struct CsNode, &F5_PTR_GET(m->inst, MissileModelInst)->nodes[0]);
                         }
-                        m->inst->nodes[0].prev = NULL;
-                        view->root = &m->inst->nodes[0];
+                        F5_PTR_SET(F5_PTR_GET(m->inst, MissileModelInst)->nodes[0].prev, struct CsNode, NULL);
+                        F5_PTR_SET(view->root, CsNode, &F5_PTR_GET(m->inst, MissileModelInst)->nodes[0]);
                     }
                 }
                 break;
             case CSMISSILE_SUB_EXPLODED:
                 m->t += 1.0f;
                 if (m->t > 3.0f) {
-                    hob_inst_destroy(m->inst);
+                    hob_inst_destroy(F5_PTR_GET(m->inst, MissileModelInst));
                     m->life = 0.0f;
                 }
                 break;
@@ -3270,9 +3280,9 @@ void Cutscene_UpdateObject(u8 id, u8 kind, Vec3 *pos, Vec3 *out) {
     particle_emitter_cfg_init(&p, frame, 0);
     switch (kind) {
     case CSEMIT_TRAIL_LIGHT:
-        p.frames = F5_PTR_GET(g_ParticleSprites, u16) + 0xC;
+        F5_PTR_SET(p.frames, void, F5_PTR_GET(g_ParticleSprites, u16) + 0xC);
         p.numFrames = 2;
-        p.colors = F5_PTR_GET(particle_colors, u32);
+        F5_PTR_SET(p.colors, void, F5_PTR_GET(particle_colors, u32));
         p.numColors = 0x10;
         p.sizeStart = 0xC;
         p.sizeEnd = 0x55;
@@ -3290,9 +3300,9 @@ void Cutscene_UpdateObject(u8 id, u8 kind, Vec3 *pos, Vec3 *out) {
         p.vel[1] -= 0.1f;
         break;
     case CSEMIT_TRAIL_HEAVY:
-        p.frames = F5_PTR_GET(g_ParticleSprites, u16) + 0xC;
+        F5_PTR_SET(p.frames, void, F5_PTR_GET(g_ParticleSprites, u16) + 0xC);
         p.numFrames = 2;
-        p.colors = F5_PTR_GET(particle_colors, u32);
+        F5_PTR_SET(p.colors, void, F5_PTR_GET(particle_colors, u32));
         p.numColors = 0x10;
         p.sizeStart = 0xC;
         p.sizeEnd = 0x55;
@@ -3313,10 +3323,10 @@ void Cutscene_UpdateObject(u8 id, u8 kind, Vec3 *pos, Vec3 *out) {
         p.vel[2] *= 3.5f;
         break;
     case CSEMIT_SMOKE_SMALL:
-        p.frames = g_explo_texmat_ids;
+        F5_PTR_SET(p.frames, void, g_explo_texmat_ids);
         p.numFrames = 0xB;
         p.pad6e = 0x1E00;
-        p.colors = F5_PTR_GET(particle_colors, u32) + 0x10;
+        F5_PTR_SET(p.colors, void, F5_PTR_GET(particle_colors, u32) + 0x10);
         p.numColors = 0x10;
         p.flags |= 0x18;
         p.sizeStart = 0x40;
@@ -3341,10 +3351,10 @@ void Cutscene_UpdateObject(u8 id, u8 kind, Vec3 *pos, Vec3 *out) {
         p.vel[2] *= 1.75f;
         break;
     case CSEMIT_SMOKE_LARGE:
-        p.frames = g_explo_texmat_ids;
+        F5_PTR_SET(p.frames, void, g_explo_texmat_ids);
         p.numFrames = 0xB;
         p.pad6e = 0x1E00;
-        p.colors = F5_PTR_GET(particle_colors, u32) + 0x10;
+        F5_PTR_SET(p.colors, void, F5_PTR_GET(particle_colors, u32) + 0x10);
         p.numColors = 0x10;
         p.flags |= 0x18;
         p.sizeStart = 0x2C0;
@@ -3369,10 +3379,10 @@ void Cutscene_UpdateObject(u8 id, u8 kind, Vec3 *pos, Vec3 *out) {
         p.vel[2] *= 1.75f;
         break;
     case CSEMIT_SMOKE_DEBRIS:
-        p.frames = g_explo_texmat_ids;
+        F5_PTR_SET(p.frames, void, g_explo_texmat_ids);
         p.numFrames = 0xB;
         p.pad6e = 0x1E00;
-        p.colors = F5_PTR_GET(particle_colors, u32) + 0x10;
+        F5_PTR_SET(p.colors, void, F5_PTR_GET(particle_colors, u32) + 0x10);
         p.numColors = 0x10;
         p.flags |= 0x18;
         p.sizeStart = 0x230;
@@ -3397,10 +3407,10 @@ void Cutscene_UpdateObject(u8 id, u8 kind, Vec3 *pos, Vec3 *out) {
         p.vel[2] *= 2.25f;
         break;
     case CSEMIT_EXPLO_PUFF:
-        p.frames = g_explo_texmat_ids;
+        F5_PTR_SET(p.frames, void, g_explo_texmat_ids);
         p.numFrames = 0x14;
         p.pad6e = 0;
-        p.colors = NULL;
+        F5_PTR_SET(p.colors, void, NULL);
         p.numColors = 0;
         p.flags |= 8;
         p.sizeStart = 0x40;
@@ -3426,10 +3436,10 @@ void Cutscene_UpdateObject(u8 id, u8 kind, Vec3 *pos, Vec3 *out) {
         p.vel[2] *= 1.5f;
         break;
     case CSEMIT_FIREWORK: {
-        p.frames = F5_PTR_GET(g_ParticleSprites, u16) + 0x10;
+        F5_PTR_SET(p.frames, void, F5_PTR_GET(g_ParticleSprites, u16) + 0x10);
         p.numFrames = 1;
         p.pad6e = 0;
-        p.colors = F5_PTR_GET(g_CsFireColors[(s16)(Rand_Next() % 3)], u8);
+        F5_PTR_SET(p.colors, void, F5_PTR_GET(g_CsFireColors[(s16)(Rand_Next() % 3)], u8));
         p.numColors = 0x20;
         p.flags |= 8;
         p.sizeStart = 0x1E;
@@ -3637,14 +3647,14 @@ void Cutscene_SetFovB(u32 a, f32 unused1) {
             g_CsMedalColour[0] = (u8)(k_CsMedalTint[g_CsMedalTier - 1][0] * 255.0f / 1.7f);
             g_CsMedalColour[1] = (u8)(k_CsMedalTint[g_CsMedalTier - 1][1] * 255.0f / 1.7f);
             g_CsMedalColour[2] = (u8)(k_CsMedalTint[g_CsMedalTier - 1][2] * 255.0f / 1.7f);
-            hob_inst_tint_vertex_colors(((CsSlotSimple *)F5_PTR_GET(g_CsObjects, CsSlot))[27].simpleInst, g_CsMedalColour);
+            hob_inst_tint_vertex_colors(F5_PTR_GET(((CsSlotSimple *)F5_PTR_GET(g_CsObjects, CsSlot))[27].simpleInst, u8), g_CsMedalColour);
         }
         if (a >= 0xAB && a <= 0x1A3) {
             f32 pt[3];
             pt[0] = __cosf((g_CutsceneTime * 30.0f * 1.1f * 3.1415927f) / 180.0f) * 50.0f;
             pt[1] = __sinf((g_CutsceneTime * 30.0f * 1.2f * 3.1415927f) / 180.0f) * 50.0f;
             pt[2] = __sinf((g_CutsceneTime * 30.0f * 1.3f * 3.1415927f) / 180.0f) * 10.0f;
-            Cutscene_ProjectPoint((ProjHalObject *)(((CsSlotSimple *)F5_PTR_GET(g_CsObjects, CsSlot))[27].simpleInst + 0x58), ((CsSlotSimple *)F5_PTR_GET(g_CsObjects, CsSlot))[27].world, pt, 0.9f);
+            Cutscene_ProjectPoint((ProjHalObject *)(F5_PTR_GET(((CsSlotSimple *)F5_PTR_GET(g_CsObjects, CsSlot))[27].simpleInst, u8) + 0x58), ((CsSlotSimple *)F5_PTR_GET(g_CsObjects, CsSlot))[27].world, pt, 0.9f);
         }
     }
     g_CsSkipListHead = a < 0x1A4U;
@@ -3659,8 +3669,8 @@ void Cutscene_ProjectPoint(ProjHalObject *a, void *m, f32 *p, f32 scale) {
     for (i = 0; i < 0x40; i++) {
         g_CsProjCache[i] = 0xFFFF;
     }
-    mesh = a->prims;
-    dl = mesh->polys;
+    mesh = F5_PTR_GET(a->prims, HalMesh);
+    dl = F5_PTR_GET(mesh->polys, u32);
     count = mesh->numPolys;
     while (count > 0) {
         u32 info = dl[1];
@@ -3682,7 +3692,7 @@ void Cutscene_ProjectPoint(ProjHalObject *a, void *m, f32 *p, f32 scale) {
                 if (g_CsProjCache[slot] != i) {
                     s16 *vp;
                     g_CsProjCache[slot] = i;
-                    vp = (s16 *)((u8 *)a->normals + i * 8);
+                    vp = (s16 *)((u8 *)F5_PTR_GET(a->normals, void) + i * 8);
                     in.x = (f32)vp[0];
                     in.y = (f32)vp[1];
                     in.z = (f32)vp[2];
@@ -3690,7 +3700,7 @@ void Cutscene_ProjectPoint(ProjHalObject *a, void *m, f32 *p, f32 scale) {
                     hal_VecNormalize(out);
                 }
                 {
-                    s16 *np = (s16 *)((u8 *)a->verts + (*nidx++) * 8);
+                    s16 *np = (s16 *)((u8 *)F5_PTR_GET(a->verts, void) + (*nidx++) * 8);
                     in.x = (f32)np[0] / 256.0f;
                     in.y = (f32)np[1] / 256.0f;
                     in.z = (f32)np[2] / 256.0f;
@@ -3735,33 +3745,33 @@ Backdrop *Cutscene_CreateBackdrop(const char *name, u16 w, u16 h, u8 mode) {
     b = heap_alloc(sizeof(Backdrop), 0x10);
     mem_fill_byte_fast(b, 0, sizeof(Backdrop));
     sprintf(path, (char *)s_ovl2_6b30, name);
-    b->image = asset_load_file(path);
+    F5_PTR_SET(b->image, HalImage, asset_load_file(path));
     b->flags = 0;
     b->tileW = w;
     b->tileH = h;
     b->index = g_CutsceneFadeCount++;
     palEntries = 0x100;
     b->mipCount = 2;
-    if ((b->image->kind & 0xF) == 0) {
+    if ((F5_PTR_GET(b->image, HalImage)->kind & 0xF) == 0) {
         b->mipCount = 1;
         palEntries = 0x10;
     }
-    if ((b->image->kind & 0xF) == 2) {
+    if ((F5_PTR_GET(b->image, HalImage)->kind & 0xF) == 2) {
         b->mipCount = 4;
     }
-    if ((b->image->kind & 0xF) == 3) {
+    if ((F5_PTR_GET(b->image, HalImage)->kind & 0xF) == 3) {
         b->mipCount = 8;
     }
-    b->numTiles = ((s32)b->image->width + b->tileW - 1) / (s32)b->tileW;
-    b->numTiles *= ((s32)b->image->height + b->tileH - 1) / (s32)b->tileH;
-    b->materialIDs = heap_alloc(b->numTiles * 2, 0x10);
+    b->numTiles = ((s32)F5_PTR_GET(b->image, HalImage)->width + b->tileW - 1) / (s32)b->tileW;
+    b->numTiles *= ((s32)F5_PTR_GET(b->image, HalImage)->height + b->tileH - 1) / (s32)b->tileH;
+    F5_PTR_SET(b->materialIDs, u16, heap_alloc(b->numTiles * 2, 0x10));
     for (i = 0; i < b->numTiles; i++) {
-        b->materialIDs[i] = 0xFFFF;
+        F5_PTR_GET(b->materialIDs, u16)[i] = 0xFFFF;
     }
     l = heap_alloc(sizeof(BackdropFontLayer), 0x10);
-    b->layer = l;
-    mem_fill_byte_fast(b->layer, 0, sizeof(BackdropFontLayer));
-    b->layer->tiles = heap_alloc(b->numTiles * 2, 0x10);
+    F5_PTR_SET(b->layer, BackdropFontLayer, l);
+    mem_fill_byte_fast(F5_PTR_GET(b->layer, BackdropFontLayer), 0, sizeof(BackdropFontLayer));
+    F5_PTR_SET(F5_PTR_GET(b->layer, BackdropFontLayer)->tiles, u16, heap_alloc(b->numTiles * 2, 0x10));
     __builtin_memcpy(matName.w, (char *)s_ovl2_6b3c, 6);
     __builtin_memcpy(texName.w, (char *)s_ovl2_6b44, 7);
     matName.s[1] = 0x41 + b->index;
@@ -3769,54 +3779,58 @@ Backdrop *Cutscene_CreateBackdrop(const char *name, u16 w, u16 h, u8 mode) {
     mem_fill_byte_fast(&mat, 0, sizeof(HalMaterial));
     mem_fill_byte_fast(&tex_info, 0, sizeof(HalTexInfo));
     name_table_entry_walk(mat.name, matName.s);
-    tex_info.name = texName.s;
+    F5_PTR_SET(tex_info.name, char, texName.s);
     tex_info.width = b->tileW;
     tex_info.height = b->tileH;
     tex_info.mipCount = 1;
-    tex_info.flags = b->image->kind | (mode ? 0x2000 : 0);
-    tex_info.palette = b->image->data;
-    tex_info.mip[0] = heap_alloc(((s32)b->tileW * (s32)b->tileH * (s32)b->mipCount) / 2, 0x10);
-    pixels = b->image->data + (((b->image->kind & 0x8000) ? 4 : 3) * palEntries);
-    if ((u16)(b->image->kind & 0xF) == 4 || (u16)(b->image->kind & 0xF) == 5 ||
-        (u16)(b->image->kind & 0xF) == 2 || (u16)(b->image->kind & 0xF) == 3) {
-        pixels = b->image->data;
+    tex_info.flags = F5_PTR_GET(b->image, HalImage)->kind | (mode ? 0x2000 : 0);
+    F5_PTR_SET(tex_info.palette, void, F5_PTR_GET(b->image, HalImage)->data);
+    F5_PTR_SET(tex_info.mip[0], u8, heap_alloc(((s32)b->tileW * (s32)b->tileH * (s32)b->mipCount) / 2, 0x10));
+    pixels = F5_PTR_GET(b->image, HalImage)->data + (((F5_PTR_GET(b->image, HalImage)->kind & 0x8000) ? 4 : 3) * palEntries);
+    if ((u16)(F5_PTR_GET(b->image, HalImage)->kind & 0xF) == 4 || (u16)(F5_PTR_GET(b->image, HalImage)->kind & 0xF) == 5 ||
+        (u16)(F5_PTR_GET(b->image, HalImage)->kind & 0xF) == 2 || (u16)(F5_PTR_GET(b->image, HalImage)->kind & 0xF) == 3) {
+        pixels = F5_PTR_GET(b->image, HalImage)->data;
     }
     for (i = 0; i < b->numTiles; i++) {
         u32 tilesX;
         u32 col, row, off;
 
         sprintf(mat.name + 2, (char *)s_ovl2_6b4c, i);
-        sprintf(tex_info.name + 2, (char *)s_ovl2_6b4c, i);
-        tilesX = (u32)b->image->width / b->tileW;
+        sprintf(F5_PTR_GET(tex_info.name, char) + 2, (char *)s_ovl2_6b4c, i);
+        tilesX = (u32)F5_PTR_GET(b->image, HalImage)->width / b->tileW;
         col = i % tilesX;
         row = i / tilesX;
         off = col * b->tileW;
-        off += row * b->tileH * b->image->width;
+        off += row * b->tileH * F5_PTR_GET(b->image, HalImage)->width;
         off *= b->mipCount;
         off >>= 1;
         for (y = 0; y < b->tileH; y++) {
-            u8 *dst = tex_info.mip[0] + ((y * b->tileW * b->mipCount) >> 1);
-            u8 *src = pixels + (off + ((y * b->image->width * b->mipCount) >> 1));
+            u8 *dst = F5_PTR_GET(tex_info.mip[0], u8) + ((y * b->tileW * b->mipCount) >> 1);
+            u8 *src = pixels + (off + ((y * F5_PTR_GET(b->image, HalImage)->width * b->mipCount) >> 1));
             c_memcpy(dst, src, ((s32)b->tileW * (s32)b->mipCount) / 2);
         }
-        b->materialIDs[i] = l->tiles[i] = hal_MaterialCreateAuto(&mat, &tex_info, 1);
+        F5_PTR_GET(b->materialIDs, u16)[i] = F5_PTR_GET(l->tiles, u16)[i] = hal_MaterialCreateAuto(&mat, &tex_info, 1);
     }
-    heap_free(tex_info.mip[0]);
-    l->cols = b->image->width / b->tileW;
-    l->rows = b->image->height / b->tileH;
+    heap_free(F5_PTR_GET(tex_info.mip[0], u8));
+    l->cols = F5_PTR_GET(b->image, HalImage)->width / b->tileW;
+    l->rows = F5_PTR_GET(b->image, HalImage)->height / b->tileH;
     l->scaleX = 1.0f;
     l->scaleY = 1.0f;
     l->rgba[0] = 0xFF;
     l->rgba[1] = 0xFF;
     l->rgba[2] = 0xFF;
     l->rgba[3] = 0xFF;
-    heap_free(b->image);
-    b->image = NULL;
+    heap_free(F5_PTR_GET(b->image, HalImage));
+    F5_PTR_SET(b->image, HalImage, NULL);
     return b;
 }
 
 static const HalMaterialWords s_ovl2_6b58 = {{0x00010000, 0x3f800000, 0x3f800000, 0, 0}, "P____"};
+#ifdef PC_PORT
+static const HalTexInfo s_ovl2_6b7c = {{0}, 0, 0, 0, 0, 1, 0, 2, 0, 0};
+#else
 static const HalTexInfo s_ovl2_6b7c = {{NULL}, NULL, (char *)s_ovl2_6b3c, 0, 0, 1, 0, 2, 0, 0};
+#endif
 
 FadeBackdrop *Cutscene_CreateFadeLayer(s16 xsize, s16 ysize) {
     HalMaterialWords mat;
@@ -3828,6 +3842,9 @@ FadeBackdrop *Cutscene_CreateFadeLayer(s16 xsize, s16 ysize) {
 
     mat = s_ovl2_6b58;
     tex_info = s_ovl2_6b7c;
+#ifdef PC_PORT
+    F5_PTR_SET(tex_info.name, char, (char *)s_ovl2_6b3c);
+#endif
 
     b = heap_alloc(sizeof(FadeBackdrop), 0x10);
     mem_fill_byte_fast(b, 0, sizeof(FadeBackdrop));
@@ -3836,30 +3853,30 @@ FadeBackdrop *Cutscene_CreateFadeLayer(s16 xsize, s16 ysize) {
     b->mipCount = 4;
     b->numTiles = ((s32)xsize + b->tileW - 1) / (s32)b->tileW;
     b->numTiles *= ((s32)ysize + b->tileH - 1) / (s32)b->tileH;
-    b->materialIDs = heap_alloc(b->numTiles * 2, 0x10);
+    F5_PTR_SET(b->materialIDs, u16, heap_alloc(b->numTiles * 2, 0x10));
     l = heap_alloc(sizeof(BackdropFontLayer), 0x10);
-    b->layer = l;
+    F5_PTR_SET(b->layer, BackdropFontLayer, l);
     mem_fill_byte_fast(l, 0, sizeof(BackdropFontLayer));
-    l->tiles = heap_alloc(b->numTiles * 2, 0x10);
+    F5_PTR_SET(l->tiles, u16, heap_alloc(b->numTiles * 2, 0x10));
 
     blockSize = ((s32)b->tileW * (s32)b->tileH * (s32)b->mipCount) / 2;
     tex_info.width = b->tileW;
     tex_info.height = b->tileH;
-    tex_info.mip[0] = heap_alloc(blockSize, 0x10);
-    mem_fill_byte_fast(tex_info.mip[0], 0xFF, blockSize);
+    F5_PTR_SET(tex_info.mip[0], u8, heap_alloc(blockSize, 0x10));
+    mem_fill_byte_fast(F5_PTR_GET(tex_info.mip[0], u8), 0xFF, blockSize);
 
-    tex_info.name[1] = g_CutsceneFadeCount + 0x41;
+    F5_PTR_GET(tex_info.name, char)[1] = g_CutsceneFadeCount + 0x41;
     mat.name[1] = g_CutsceneFadeCount + 0x41;
-    l->tiles[0] = b->materialIDs[0] = hal_MaterialCreateAuto(&mat, &tex_info, 1);
-    heap_free(tex_info.mip[0]);
+    F5_PTR_GET(l->tiles, u16)[0] = F5_PTR_GET(b->materialIDs, u16)[0] = hal_MaterialCreateAuto(&mat, &tex_info, 1);
+    heap_free(F5_PTR_GET(tex_info.mip[0], u8));
 
     l->cols = xsize / b->tileW;
     l->rows = ysize / b->tileH;
     l->scaleY = 1.0f;
     l->scaleX = 1.0f;
     for (i = 1; i < b->numTiles; i++) {
-        l->tiles[i] = l->tiles[0];
-        b->materialIDs[i] = 0xFFFF;
+        F5_PTR_GET(l->tiles, u16)[i] = F5_PTR_GET(l->tiles, u16)[0];
+        F5_PTR_GET(b->materialIDs, u16)[i] = 0xFFFF;
     }
     b->index = g_CutsceneFadeCount++;
     return b;
@@ -4146,15 +4163,15 @@ void Cutscene_CreateObject(u8 arg0, u8 arg1) {
     s32 temp_a0;
 
     temp_a0 = arg0;
-    g_CsYWingInst.p = NULL;
+    F5_PTR_SET(g_CsYWingInst.p, ModelInst, NULL);
     if (((temp_a0 == 4) && (arg1 == 1)) || ((temp_a0 == 7) && !arg1)) {
         hob_model_load((char *)s_ovl2_6528, 0, 1, 0x10000);
-        g_CsYWingInst.p = hob_inst_create((char *)s_ovl2_6544);
+        F5_PTR_SET(g_CsYWingInst.p, ModelInst, hob_inst_create((char *)s_ovl2_6544));
     }
 }
 
 void Cutscene_UpdateYWing(f32 *pos, void *rotMtx) {
-    MtxModelInst *inst = (MtxModelInst *)g_CsYWingInst.p;
+    MtxModelInst *inst = (MtxModelInst *)F5_PTR_GET(g_CsYWingInst.p, ModelInst);
     if (inst != 0) {
         f32 *m = inst->mtx;
         hal_MtxSetScale(m, 0.1f, 0.1f, 0.1f);
@@ -4184,7 +4201,7 @@ u8 Cutscene_BytesDiffer(u8 *arg0, u8 *arg1, u32 arg2) {
 }
 
 u8 Cutscene_FindNode(LocatorModelInst *model, const u8 *name, s32 flag) {
-    const u8 *rec = model->def->locators;
+    const u8 *rec = F5_PTR_GET(F5_PTR_GET(model->def, LocatorModelDef)->locators, u8);
 
     while (*rec != 0) {
         s32 i = 0;
@@ -4234,7 +4251,7 @@ void Cutscene_FadeBegin(s32 arg0, FadeHalView *arg1, f32 arg2) {
         g_CutsceneFadeFull = 0;
         g_CutsceneFadeRate = arg2 * 30.0f;
         F5_PTR_SET(g_CutsceneFade, FadeBackdrop, Cutscene_CreateFadeLayer(0x40, 0x10));
-        l = (FadeFontLayer *)F5_PTR_GET(g_CutsceneFade, FadeBackdrop)->layer;
+        l = (FadeFontLayer *)F5_PTR_GET(F5_PTR_GET(g_CutsceneFade, FadeBackdrop)->layer, BackdropFontLayer);
         l->scaleX = (f32)arg1->width / 64.0f;
         l->scaleY = (f32)arg1->height / 16.0f;
         l->x = -((f32)arg1->width * 0.5f);
@@ -4256,14 +4273,14 @@ u8 Cutscene_FadeIsActive(void) {
 u8 Cutscene_FadeUpdate(s32 arg0, s32 arg1, f32 arg2) {
     if (F5_PTR_GET(g_CutsceneFade, FadeBackdrop) != NULL) {
         FadeUpdateBackdrop *fade = (FadeUpdateBackdrop *)F5_PTR_GET(g_CutsceneFade, FadeBackdrop);
-        f32 a = g_CutsceneFadeRate * arg2 + (f32)fade->layer->alpha;
+        f32 a = g_CutsceneFadeRate * arg2 + (f32)F5_PTR_GET(fade->layer, Layer)->alpha;
         if (a > 255.0f) {
-            fade->layer->alpha = 0xFF;
+            F5_PTR_GET(fade->layer, Layer)->alpha = 0xFF;
             if (++g_CutsceneFadeFull > 6) {
                 return 1;
             }
         } else {
-            fade->layer->alpha = (u8)a;
+            F5_PTR_GET(fade->layer, Layer)->alpha = (u8)a;
         }
     }
     return 0;
@@ -4271,7 +4288,7 @@ u8 Cutscene_FadeUpdate(s32 arg0, s32 arg1, f32 arg2) {
 
 void Cutscene_FadeEnd(s32 arg0, void *unused1) {
     if (F5_PTR_GET(g_CutsceneFade, FadeBackdrop) != NULL) {
-        ui_layer_list_remove(arg0, F5_PTR_GET(g_CutsceneFade, FadeBackdrop)->layer);
+        ui_layer_list_remove(arg0, F5_PTR_GET(F5_PTR_GET(g_CutsceneFade, FadeBackdrop)->layer, BackdropFontLayer));
         F5_PTR_SET(g_CutsceneFade, FadeBackdrop, NULL);
         if (!(g_render_opt_flags & 0x80)) {
             attract_state_word_set_a(8);
@@ -4289,7 +4306,7 @@ f32 Cutscene_GetFadeProgress(void) {
     var_f4 = 1.0f;
     if (F5_PTR_GET(g_CutsceneFade, FadeBackdrop) != NULL) {
         FadeUpdateBackdrop *fade = (FadeUpdateBackdrop *)F5_PTR_GET(g_CutsceneFade, FadeBackdrop);
-        var_f4 = 1.0f - ((f32)(s32)fade->layer->alpha / 255.0f);
+        var_f4 = 1.0f - ((f32)(s32)F5_PTR_GET(fade->layer, Layer)->alpha / 255.0f);
     }
     return var_f4;
 }

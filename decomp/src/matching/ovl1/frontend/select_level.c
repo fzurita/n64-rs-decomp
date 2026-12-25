@@ -30,8 +30,8 @@ typedef struct {
     f32 m[12];
 } HalMatrix;
 typedef struct HalLight {
-    struct HalLight *next;
-    struct HalLight *prev;
+    F5_PTR_CELL(struct HalLight) next;
+    F5_PTR_CELL(struct HalLight) prev;
     u8 type;
     u8 pad09[3];
     Vec3 pos;
@@ -42,8 +42,8 @@ typedef struct HalLight {
     u8 pad38[0x20];
 } HalLight;
 typedef struct {
-    struct ListNode *root;
-    HalLight *lights;
+    F5_PTR_CELL(struct ListNode) root;
+    F5_PTR_CELL(HalLight) lights;
     s32 f08;
     s32 f0C;
     s32 f10;
@@ -62,8 +62,8 @@ typedef struct {
     f32 scale;
 } SceneObj;
 typedef struct ListNode {
-    struct ListNode *next;
-    struct ListNode *prev;
+    F5_PTR_CELL(struct ListNode) next;
+    F5_PTR_CELL(struct ListNode) prev;
 } ListNode;
 typedef struct {
     u8 pad0[0xC];
@@ -72,11 +72,11 @@ typedef struct {
     HalMatrix mtx;
 } ModelInst;
 typedef struct {
-    char *name;
-    ModelInst *inst;
-    SceneObj *obj;
+    F5_PTR_CELL(char) name;
+    F5_PTR_CELL(ModelInst) inst;
+    F5_PTR_CELL(SceneObj) obj;
     Vec3 pos;
-    Vec3 *rotPtr;
+    F5_PTR_CELL(Vec3) rotPtr;
     f32 scale;
 } BridgeModel;
 typedef struct {
@@ -85,13 +85,13 @@ typedef struct {
     u8 pad18[0x18];
 } Sprite;
 typedef struct View {
-    ListNode *root;
+    F5_PTR_CELL(ListNode) root;
     u32 pad04;
     s32 f08;
 } View;
 typedef struct LevelObj {
     u32 f00;
-    ModelInst *inst;
+    F5_PTR_CELL(ModelInst) inst;
     u8 pad08[0x18];
 } LevelObj;
 typedef struct BridgeObj {
@@ -115,8 +115,8 @@ typedef struct FontLayer {
     u8 pad00[8];
     u16 cols;
     u16 rows;
-    u16 *tiles;
-    s16 *positions;
+    F5_PTR_CELL(u16) tiles;
+    F5_PTR_CELL(s16) positions;
     u32 flags;
     f32 x;
     f32 y;
@@ -140,7 +140,7 @@ typedef struct TriObj {
     u32 f04;
     u32 f08;
     u32 f0C;
-    void *f10;
+    F5_PTR_CELL(void) f10;
     u32 f14;
     u8 pad18[0x34];
     u32 f4C;
@@ -151,13 +151,13 @@ typedef struct TriObj {
     u32 f60;
     u32 f64;
     u32 f68;
-    void *f6C;
-    Vec3 *f70;
+    F5_PTR_CELL(void) f6C;
+    F5_PTR_CELL(Vec3) f70;
     u32 f74;
     u8 pad78[0x30];
     u32 fA8;
     u32 fAC;
-    void *fB0;
+    F5_PTR_CELL(void) fB0;
     u32 fB4;
     u32 fB8;
     u32 fBC;
@@ -166,9 +166,6 @@ typedef struct TriObj {
     u8 col[3][4];
     Vec3 verts[3];
 } TriObj;
-typedef struct NameList9 {
-    char *s[9];
-} NameList9;
 typedef struct HalMat {
     u16 flags;
     u8 pad02[0x12];
@@ -176,7 +173,7 @@ typedef struct HalMat {
 } HalMat;
 typedef struct TexInfo {
     u8 pad00[0x24];
-    char *name;
+    F5_PTR_CELL(char) name;
     u8 pad28[0x06];
     u16 flags;
 } TexInfo;
@@ -194,7 +191,7 @@ typedef struct IconLayer {
     u8 pad00[0x08];
     u16 cols;
     u16 rows;
-    u16 *tiles;
+    F5_PTR_CELL(u16) tiles;
     u8 pad10[0x04];
     u32 flags;
     f32 x;
@@ -437,7 +434,7 @@ void Bridge_Init(u8 arg0, u32 arg1, u32 arg2) {
     g_BridgePlayer = arg0;
     g_RenderFrameCount = 0;
     g_BridgeClock = g_BridgePulse = 0.0f;
-    g_BridgeView.lights = g_BridgeLights;
+    F5_PTR_SET(g_BridgeView.lights, HalLight, g_BridgeLights);
     g_BridgeView.f08 = 0;
     g_BridgeView.f0C = 0;
     g_BridgeView.f10 = 0x200;
@@ -453,8 +450,8 @@ void Bridge_Init(u8 arg0, u32 arg1, u32 arg2) {
     dl_append_rect_arg_a_set(0);
     g_BridgePool = LayerPool_Create(0x40);
     for (i = 0; i < 4; i++) {
-        g_BridgeLights[i].prev = (i == 0) ? NULL : &g_BridgeLights[i - 1];
-        g_BridgeLights[i].next = (i < 3) ? &g_BridgeLights[i + 1] : NULL;
+        F5_PTR_SET(g_BridgeLights[i].prev, struct HalLight, (i == 0) ? NULL : &g_BridgeLights[i - 1]);
+        F5_PTR_SET(g_BridgeLights[i].next, struct HalLight, (i < 3) ? &g_BridgeLights[i + 1] : NULL);
         g_BridgeLights[i].type = 1;
         g_BridgeLights[i].pos.x = 0.0f;
         g_BridgeLights[i].pos.y = 0.0f;
@@ -489,24 +486,24 @@ void Bridge_Init(u8 arg0, u32 arg1, u32 arg2) {
     g_BridgeLights[3].color.z = 0.8f;
     g_BridgeLights[3].range = 250.0f;
     g_BridgeLevelScene = level_objects_load("frontend/bridge");
-    g_BridgeLevelObjs[0].name = "+bridge";
-    g_BridgeLevelObjs[1].name = "-console";
-    g_BridgeLevelObjs[2].name = "-steps";
-    g_BridgeLevelObjs[3].name = "-lights";
+    F5_PTR_SET(g_BridgeLevelObjs[0].name, char, "+bridge");
+    F5_PTR_SET(g_BridgeLevelObjs[1].name, char, "-console");
+    F5_PTR_SET(g_BridgeLevelObjs[2].name, char, "-steps");
+    F5_PTR_SET(g_BridgeLevelObjs[3].name, char, "-lights");
     hob_model_init();
     hob_model_load("frontend/bridge/bridge", 0, 0, 0);
     for (i = 0; i < 4; i++) {
         SceneObj *obj;
-        g_BridgeLevelObjs[i].inst = hob_inst_create(Hangar_ExtractModelName(g_BridgeLevelObjs[i].name));
-        hal_MtxIdentity(&g_BridgeLevelObjs[i].inst->mtx);
-        Model_SetDrawFlags(g_BridgeLevelObjs[i].inst, 0, 0x14800000, 0);
-        obj = Actor_FindIn(g_BridgeLevelScene, g_BridgeLevelObjs[i].name + 1);
-        g_BridgeLevelObjs[i].obj = obj;
+        F5_PTR_SET(g_BridgeLevelObjs[i].inst, ModelInst, hob_inst_create(Hangar_ExtractModelName(F5_PTR_GET(g_BridgeLevelObjs[i].name, char))));
+        hal_MtxIdentity(&F5_PTR_GET(g_BridgeLevelObjs[i].inst, ModelInst)->mtx);
+        Model_SetDrawFlags(F5_PTR_GET(g_BridgeLevelObjs[i].inst, ModelInst), 0, 0x14800000, 0);
+        obj = Actor_FindIn(g_BridgeLevelScene, F5_PTR_GET(g_BridgeLevelObjs[i].name, char) + 1);
+        F5_PTR_SET(g_BridgeLevelObjs[i].obj, SceneObj, obj);
         g_BridgeLevelObjs[i].pos = obj->pos;
-        g_BridgeLevelObjs[i].rotPtr = &obj->rot;
+        F5_PTR_SET(g_BridgeLevelObjs[i].rotPtr, Vec3, &obj->rot);
         g_BridgeLevelObjs[i].scale = obj->scale;
     }
-    Model_SetDrawFlags(g_BridgeLevelObjs[0].inst, 0, 0x40000, 0);
+    Model_SetDrawFlags(F5_PTR_GET(g_BridgeLevelObjs[0].inst, ModelInst), 0, 0x40000, 0);
     terrain_tex_cache_init(0);
     Font_Load(g_BridgePool, 0, 0xA, 0x80);
     Font_Load(g_BridgePool, 2, 2, 0x80);
@@ -547,11 +544,11 @@ void Bridge_Init(u8 arg0, u32 arg1, u32 arg2) {
 
 #define LINK_MODEL(m) \
     do { \
-        if (((m)->node.next = g_BridgeView.root) != NULL) { \
-            (m)->node.next->prev = &(m)->node; \
+        if (F5_PTR_SET((m)->node.next, struct ListNode, F5_PTR_GET(g_BridgeView.root, struct ListNode)) != NULL) { \
+            F5_PTR_SET(F5_PTR_GET((m)->node.next, struct ListNode)->prev, struct ListNode, &(m)->node); \
         } \
-        (m)->node.prev = NULL; \
-        g_BridgeView.root = &(m)->node; \
+        F5_PTR_SET((m)->node.prev, struct ListNode, NULL); \
+        F5_PTR_SET(g_BridgeView.root, struct ListNode, &(m)->node); \
     } while (0)
 s32 Bridge_Run(void) {
     g_BridgeDt = frame_timer_step_dt();
@@ -575,12 +572,12 @@ s32 Bridge_Run(void) {
     Bridge_SetHighlight(g_BridgeCurrLevel, g_BridgePrevSel, g_BridgeHlAlpha);
     Font_SetLayerAlpha(2, 0, (u8)(g_BridgeFadeScale * 255.0f));
     Bridge_UpdateModels(g_BridgeDt);
-    g_BridgeView.root = NULL;
+    F5_PTR_SET(g_BridgeView.root, struct ListNode, NULL);
     Bridge_UpdateCamera();
-    LINK_MODEL(g_BridgeLevelObjs[3].inst);
-    LINK_MODEL(g_BridgeLevelObjs[1].inst);
-    LINK_MODEL(g_BridgeLevelObjs[2].inst);
-    LINK_MODEL(g_BridgeLevelObjs[0].inst);
+    LINK_MODEL(F5_PTR_GET(g_BridgeLevelObjs[3].inst, ModelInst));
+    LINK_MODEL(F5_PTR_GET(g_BridgeLevelObjs[1].inst, ModelInst));
+    LINK_MODEL(F5_PTR_GET(g_BridgeLevelObjs[2].inst, ModelInst));
+    LINK_MODEL(F5_PTR_GET(g_BridgeLevelObjs[0].inst, ModelInst));
     ring_cursor_zeroer();
     g_BridgeView.f08 = LayerPool_BuildDrawList(g_BridgePool);
     dl_segment_begin(&g_BridgeView);
@@ -668,10 +665,10 @@ void Bridge_Update(void) {
         if (g_BridgeTransT == 1.0f) {
             if (g_BridgeOpening == 1) {
                 g_BridgeLight2Next = 0;
-                Model_SetDrawFlags(g_BridgeLevelObjs[2].inst, NULL, 0x20000000, 0);
-                Model_SetDrawFlags(g_BridgeLevelObjs[3].inst, NULL, 0x20000000, 0);
-                Particle_UncacheModel(g_BridgeLevelObjs[2].inst);
-                Particle_UncacheModel(g_BridgeLevelObjs[3].inst);
+                Model_SetDrawFlags(F5_PTR_GET(g_BridgeLevelObjs[2].inst, ModelInst), NULL, 0x20000000, 0);
+                Model_SetDrawFlags(F5_PTR_GET(g_BridgeLevelObjs[3].inst, ModelInst), NULL, 0x20000000, 0);
+                Particle_UncacheModel(F5_PTR_GET(g_BridgeLevelObjs[2].inst, ModelInst));
+                Particle_UncacheModel(F5_PTR_GET(g_BridgeLevelObjs[3].inst, ModelInst));
                 attract_state_word_set_a(1);
                 g_BridgeOpening = 0;
             }
@@ -810,12 +807,12 @@ void Bridge_Update(void) {
     g_BridgeIcons[idx].flags |= 0x20; \
     do { \
         ListNode *n = &g_BridgeIcons[idx].node; \
-        n->next = g_BridgeView.root; \
-        if (n->next != NULL) { \
-            n->next->prev = n; \
+        F5_PTR_SET(n->next, struct ListNode, F5_PTR_GET(g_BridgeView.root, struct ListNode)); \
+        if (F5_PTR_GET(n->next, struct ListNode) != NULL) { \
+            F5_PTR_SET(F5_PTR_GET(n->next, struct ListNode)->prev, struct ListNode, n); \
         } \
-        n->prev = NULL; \
-        g_BridgeView.root = n; \
+        F5_PTR_SET(n->prev, struct ListNode, NULL); \
+        F5_PTR_SET(g_BridgeView.root, struct ListNode, n); \
     } while (0)
 void Bridge_UpdateCamera(void) {
     f32 angles[3] = {-67.0f, 9.37f, 82.82f};
@@ -963,19 +960,19 @@ void Bridge_UpdateModels(f32 dt) {
 
     if (g_BridgePopup != 2 && g_BridgeStateA != 4) {
         if ((g_RenderFrameCount & 1) == 0 || g_RenderFrameCount < 2 || g_BridgeOpening == 0) {
-            Model_SetDrawFlags(g_BridgeLevelObjs[0].inst, NULL, 0x20, 0x100000);
-            Model_SetDrawFlags(g_BridgeLevelObjs[1].inst, NULL, 0x20, 0x100000);
+            Model_SetDrawFlags(F5_PTR_GET(g_BridgeLevelObjs[0].inst, ModelInst), NULL, 0x20, 0x100000);
+            Model_SetDrawFlags(F5_PTR_GET(g_BridgeLevelObjs[1].inst, ModelInst), NULL, 0x20, 0x100000);
         }
         if ((g_RenderFrameCount & 1) != 0 || g_RenderFrameCount < 2 || g_BridgeOpening == 0) {
-            Model_SetDrawFlags(g_BridgeLevelObjs[2].inst, NULL, 0x20, 0x100000);
-            Model_SetDrawFlags(g_BridgeLevelObjs[3].inst, NULL, 0x20, 0x100000);
+            Model_SetDrawFlags(F5_PTR_GET(g_BridgeLevelObjs[2].inst, ModelInst), NULL, 0x20, 0x100000);
+            Model_SetDrawFlags(F5_PTR_GET(g_BridgeLevelObjs[3].inst, ModelInst), NULL, 0x20, 0x100000);
         }
         g_BridgePulse += dt * 30.0f;
     } else {
-        Model_SetDrawFlags(g_BridgeLevelObjs[0].inst, NULL, 0, 0x20);
-        Model_SetDrawFlags(g_BridgeLevelObjs[1].inst, NULL, 0, 0x20);
-        Model_SetDrawFlags(g_BridgeLevelObjs[2].inst, NULL, 0, 0x20);
-        Model_SetDrawFlags(g_BridgeLevelObjs[3].inst, NULL, 0, 0x20);
+        Model_SetDrawFlags(F5_PTR_GET(g_BridgeLevelObjs[0].inst, ModelInst), NULL, 0, 0x20);
+        Model_SetDrawFlags(F5_PTR_GET(g_BridgeLevelObjs[1].inst, ModelInst), NULL, 0, 0x20);
+        Model_SetDrawFlags(F5_PTR_GET(g_BridgeLevelObjs[2].inst, ModelInst), NULL, 0, 0x20);
+        Model_SetDrawFlags(F5_PTR_GET(g_BridgeLevelObjs[3].inst, ModelInst), NULL, 0, 0x20);
     }
 
     c = __sinf(g_BridgeClock / 3.0f);
@@ -1077,7 +1074,7 @@ void Bridge_UpdateIcons(void) {
         obj->f08 = 0;
         obj->f04 = 0;
         obj->f00 = 0;
-        obj->f10 = &obj->f4C;
+        F5_PTR_SET(obj->f10, void, &obj->f4C);
         obj->f14 = 0;
 
         obj->f50 = 0;
@@ -1088,14 +1085,14 @@ void Bridge_UpdateIcons(void) {
         obj->f68 = 0;
         obj->f5C = 0;
         obj->f64 = 0;
-        obj->f6C = &obj->fA8;
-        obj->f70 = obj->verts;
+        F5_PTR_SET(obj->f6C, void, &obj->fA8);
+        F5_PTR_SET(obj->f70, Vec3, obj->verts);
         obj->f74 = 0;
         node_pending_pair_clear(&obj->f4C);
 
         obj->fAC = 0;
         obj->fA8 = 0;
-        obj->fB0 = &obj->fB8;
+        F5_PTR_SET(obj->fB0, void, &obj->fB8);
         obj->fB4 = 1;
         obj->fB8 = 0x10;
         obj->fBC = 0x080C5000;
@@ -1148,7 +1145,7 @@ void Bridge_UpdateIcons(void) {
         }
 
         {
-            Vec3 *v = obj->f70;
+            Vec3 *v = F5_PTR_GET(obj->f70, Vec3);
             v[0].x = 1.0f;
             v[0].y = -2.0f;
             v[0].z = 0.0f;
@@ -1164,7 +1161,7 @@ void Bridge_UpdateIcons(void) {
 
 void Bridge_LoadCraftIcons(s32 pool) {
     char path[0x20];
-    NameList9 names = {{"xwing", "ywing", "awing", "vwing", "speeder", "falcon", "interceptor", "t16", "xwing"}};
+    char *names[9] = {"xwing", "ywing", "awing", "vwing", "speeder", "falcon", "interceptor", "t16", "xwing"};
     HalMat mat;
     u32 i;
 
@@ -1172,16 +1169,16 @@ void Bridge_LoadCraftIcons(s32 pool) {
         TexFile *tf;
         TexInfo *tex;
 
-        sprintf(path, "blueprints/%s", names.s[i]);
+        sprintf(path, "blueprints/%s", names[i]);
         tf = asset_load_file(path);
         tex = &tf->tex;
         tex_hdr_relocate(tex, tex);
         mat.flags = 1;
-        name_table_entry_walk(mat.name, tex->name);
+        name_table_entry_walk(mat.name, F5_PTR_GET(tex->name, char));
         tex->flags = 0x2004;
         g_BridgeShipImages[i] = hal_MaterialCreateAuto(&mat, tex, 1);
         mem_fill_byte_fast(&g_BridgeShipLayers[i], 0, 0x30);
-        g_BridgeShipLayers[i].tiles = &g_BridgeShipImages[i];
+        F5_PTR_SET(g_BridgeShipLayers[i].tiles, u16, &g_BridgeShipImages[i]);
         g_BridgeShipLayers[i].rows = 1;
         g_BridgeShipLayers[i].cols = 1;
         g_BridgeShipLayers[i].sx = g_BridgeShipScaleX[i];
@@ -1317,25 +1314,25 @@ void Bridge_InitFonts(s32 unused0) {
 #define BRIDGE_PLACE_HIGHLIGHT(text_expr, base, markIndex, arrowL, arrowR, alpha) \
     { \
         text = (text_expr); \
-        left = text->positions[0] - 0x22; \
-        right = text->positions[text->cols * 2 - 2] + 0x1C; \
-        Font_GetLayer(0, (base))->positions[0] = left + 2; \
-        Font_GetLayer(0, (base) + 1)->positions[0] = right - 2; \
+        left = F5_PTR_GET(text->positions, s16)[0] - 0x22; \
+        right = F5_PTR_GET(text->positions, s16)[text->cols * 2 - 2] + 0x1C; \
+        F5_PTR_GET(Font_GetLayer(0, (base))->positions, s16)[0] = left + 2; \
+        F5_PTR_GET(Font_GetLayer(0, (base) + 1)->positions, s16)[0] = right - 2; \
         mark = Font_GetLayer(0, (base) + 2); \
         { \
             u8 medal = g_GameState[(markIndex) + 0xC]; \
-            u16 *t0 = mark->tiles; u16 *t = (u16 *)((u32)t0 | (((u32)medal << 1) & 1U)); t0[0] = (medal != 0) ? (t[1] = Font_GetAlphaMaterial(0, medal + 1)) : (t[1] = 0xFFFF); \
+            u16 *t0 = F5_PTR_GET(mark->tiles, u16); u16 *t = (u16 *)((u32)t0 | (((u32)medal << 1) & 1U)); t0[0] = (medal != 0) ? (t[1] = Font_GetAlphaMaterial(0, medal + 1)) : (t[1] = 0xFFFF); \
         } \
         do { do { do { do { do { do { if (((u32)mark << 1) & 1U) mark = (FontLayer *)0; } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); \
-        mark->positions[0] = left - 2; \
-        mark->positions[2] = right - 7; \
+        F5_PTR_GET(mark->positions, s16)[0] = left - 2; \
+        F5_PTR_GET(mark->positions, s16)[2] = right - 7; \
         if (text->rgba[3] < 0xFF) { \
             a = (u8)(u32)((f32)text->rgba[3] * (alpha)); \
         } else { \
             a = (u8)(u32)((alpha) * 254.0f); \
         } \
         Font_SetLayerAlpha(0, (base) + 2, a); \
-        LayerPool_SetVisible(g_BridgePool, mark, mark->tiles[0] != 0xFFFF); \
+        LayerPool_SetVisible(g_BridgePool, mark, F5_PTR_GET(mark->tiles, u16)[0] != 0xFFFF); \
         Font_SetLayerAlpha(0, (base), (arrowL) ? (u8)(u32)((f32)a * (__sinf(g_BridgeClock / 9.0f) * 0.5f + 0.5f)) : 0); \
         Font_SetLayerAlpha(0, (base) + 1, (arrowR) ? (u8)(u32)((f32)a * (__sinf(g_BridgeClock / 9.0f) * 0.5f + 0.5f)) : 0); \
     }
@@ -1374,10 +1371,10 @@ void Bridge_FadeMusic(void) {
     if (g_BridgeSpeech != 0) {
         Scroller_RequestStop(g_BridgeSpeech);
     }
-    Model_SetDrawFlags(g_BridgeLevelObjs[2].inst, 0, 0x10000000, 0);
-    Model_SetDrawFlags(g_BridgeLevelObjs[3].inst, 0, 0x10000000, 0);
-    Particle_UncacheModel(g_BridgeLevelObjs[2].inst);
-    Particle_UncacheModel(g_BridgeLevelObjs[3].inst);
+    Model_SetDrawFlags(F5_PTR_GET(g_BridgeLevelObjs[2].inst, ModelInst), 0, 0x10000000, 0);
+    Model_SetDrawFlags(F5_PTR_GET(g_BridgeLevelObjs[3].inst, ModelInst), 0, 0x10000000, 0);
+    Particle_UncacheModel(F5_PTR_GET(g_BridgeLevelObjs[2].inst, ModelInst));
+    Particle_UncacheModel(F5_PTR_GET(g_BridgeLevelObjs[3].inst, ModelInst));
     attract_state_word_set_b(1);
     Fade_Begin(g_BridgePool, &g_BridgeView, 24.0f);
 }

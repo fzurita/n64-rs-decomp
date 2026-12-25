@@ -72,10 +72,10 @@ typedef struct {
     Vec3 trans;
 } ModelNodeInfo;
 typedef struct {
-    ModelDef *def;
-    void *lodDist;
+    F5_PTR_CELL(ModelDef) def;
+    F5_PTR_CELL(void) lodDist;
     u8 pad8[0x10];
-    void *child;
+    F5_PTR_CELL(void) child;
     u8 pad1C[0xC];
     Mat34 local;
 } ModelInst;
@@ -123,21 +123,21 @@ typedef struct {
     f32 shotTurn;
 } AtptActor;
 typedef struct {
-    u8 *name;
-    u8 *appearObj;
-    Vec3 *appearPos;
-    AtptActor *cloneParam;
+    F5_PTR_CELL(u8) name;
+    F5_PTR_CELL(u8) appearObj;
+    F5_PTR_CELL(Vec3) appearPos;
+    F5_PTR_CELL(AtptActor) cloneParam;
 } SpawnAltParams;
 typedef struct {
     ObjBody body;
-    ModelInst *inst;
-    AtptActor *actor;
-    void *ai;
-    ModelNode *gunsNode;
-    ModelNode *barrelsNode;
-    ModelNodeInfo *gunsInfo;
-    ModelNodeInfo *barrelsInfo;
-    Shadow *shadow;
+    F5_PTR_CELL(ModelInst) inst;
+    F5_PTR_CELL(AtptActor) actor;
+    F5_PTR_CELL(void) ai;
+    F5_PTR_CELL(ModelNode) gunsNode;
+    F5_PTR_CELL(ModelNode) barrelsNode;
+    F5_PTR_CELL(ModelNodeInfo) gunsInfo;
+    F5_PTR_CELL(ModelNodeInfo) barrelsInfo;
+    F5_PTR_CELL(Shadow) shadow;
     f32 radius;
     f32 scale;
     f32 trackingSpeed;
@@ -160,7 +160,7 @@ typedef struct {
     u16 radarNode;
     s16 clip;
     u8 pad86[2];
-    void *animData[3];
+    F5_PTR_CELL(void) animData[3];
     s32 animObj;
     s32 animTrack;
     union {
@@ -179,17 +179,17 @@ typedef struct {
 } AtptVars;
 typedef struct {
     u8 pad0[4];
-    AtptVars *data;
-    AtptVars *frame;
-    ModelInst *inst;
+    F5_PTR_CELL(AtptVars) data;
+    F5_PTR_CELL(AtptVars) frame;
+    F5_PTR_CELL(ModelInst) inst;
     u8 pad10[4];
     u16 flags;
     u16 id;
 } GameObj;
 typedef struct {
-    void *view;
+    F5_PTR_CELL(void) view;
     u8 pad4[4];
-    void *drawList;
+    F5_PTR_CELL(void) drawList;
 } DrawMsgArgs;
 typedef struct {
     u16 sourceId;
@@ -277,7 +277,7 @@ extern ModelInst *hob_inst_create(const char *);
 extern void hob_inst_destroy(ModelInst *);
 extern s32 Model_Draw(void *, void *, void *, f32);
 extern s32 Model_IsVisible(void *, ModelInst *, AtptVars *, f32);
-extern ModelNode *hob_inst_find_node_by_name(ModelInst *, const char *, ModelNodeInfo **);
+extern ModelNode *hob_inst_find_node_by_name(ModelInst *, const char *, void *);
 extern void hob_inst_release_slot(ModelInst *);
 extern void pose_set_euler(AtptVars *, f32, f32, f32);
 extern void Shockwave_Spawn(AtptVars *);
@@ -333,9 +333,9 @@ extern void asys_SetLength(s32, f32);
 extern void sndAddEmitter(s32, void *, void *, f32, f32, s32, s32, s32, s32);
 
 void Atpt_OnAiReset(GameObj *arg0) {
-    AtptVars *s1 = arg0->data;
+    AtptVars *s1 = F5_PTR_GET(arg0->data, AtptVars);
 
-    if (Ai_InitHealth(s1->ai, &s1->actor->health, s1->actor) > 0) {
+    if (Ai_InitHealth(F5_PTR_GET(s1->ai, void), &F5_PTR_GET(s1->actor, AtptActor)->health, F5_PTR_GET(s1->actor, AtptActor)) > 0) {
         s32 off;
         AtptActor *sub;
         AtptActor *p;
@@ -346,14 +346,14 @@ void Atpt_OnAiReset(GameObj *arg0) {
         s1->reserved6E = 0;
         s1->recoilTimer = 1.0f;
         off = g_Difficulty * 4;
-        s1->trackingSpeed = ((AtptActor *)((u32)off + (u32)s1->actor))->trackSpeed * 10.0f;
-        tmp = s1->actor;
-        p = (AtptActor *)((u32)off + (u32)tmp);
+        s1->trackingSpeed = ((AtptActor *)((u32)off + F5_PTR_ADDR(F5_PTR_GET(s1->actor, AtptActor))))->trackSpeed * 10.0f;
+        tmp = F5_PTR_GET(s1->actor, AtptActor);
+        p = (AtptActor *)((u32)off + F5_PTR_ADDR(tmp));
         sub = (AtptActor *)tmp;
-        ai_target_cone_init(s1->ai, p->cone, p->range, p->playerCone, p->playerRange);
+        ai_target_cone_init(F5_PTR_GET(s1->ai, void), p->cone, p->range, p->playerCone, p->playerRange);
         tmp = (void *)&Atpt_AimGun;
-        ai_set_weapon_slot(s1->ai, sub->gunPeriod, sub->gunPause, sub->gunShots, sub->gunVariance, tmp, 0, 10.0f, 15.0f, 0.0f);
-        Ai_SetMode(s1->ai, s1->actor->side);
+        ai_set_weapon_slot(F5_PTR_GET(s1->ai, void), sub->gunPeriod, sub->gunPause, sub->gunShots, sub->gunVariance, tmp, 0, 10.0f, 15.0f, 0.0f);
+        Ai_SetMode(F5_PTR_GET(s1->ai, void), F5_PTR_GET(s1->actor, AtptActor)->side);
     } else {
         s1->state = 3;
     }
@@ -400,23 +400,23 @@ void Atpt_AdvanceAnim(AtptVars *arg0, f32 arg1, u8 arg2) {
 }
 
 s32 Atpt_AimGun(GameObj *arg0, s32 arg1) {
-    AtptVars *s1 = arg0->data;
+    AtptVars *s1 = F5_PTR_GET(arg0->data, AtptVars);
     GunLocatorFrame sp28;
     PtShotInit sp58;
     u8 res;
 
-    hob_inst_get_hardpoint(s1->inst, "a_b", arg1, &sp28, 0, 0);
+    hob_inst_get_hardpoint(F5_PTR_GET(s1->inst, ModelInst), "a_b", arg1, &sp28, 0, 0);
     if (arg1 == 0) {
-        ai_set_weapon_sub_delay(s1->ai, 1.0f / 15.0f, 0);
+        ai_set_weapon_sub_delay(F5_PTR_GET(s1->ai, void), 1.0f / 15.0f, 0);
         s1->recoilTimer = 0.0f;
     }
-    res = ai_check_line_of_fire(s1->ai, &sp28, 0, NULL);
+    res = ai_check_line_of_fire(F5_PTR_GET(s1->ai, void), &sp28, 0, NULL);
     if (res == 1) {
         sp58.kind = 0;
-        sp58.leader = ai_get_target_id(s1->ai);
+        sp58.leader = ai_get_target_id(F5_PTR_GET(s1->ai, void));
         sp58.speed = 5.0f;
-        sp58.shotTurn = ((AtptActor *)((u32)(g_Difficulty * 4) + (u32)s1->actor))->shotTurn;
-        actor_send_msg(ai_fire_projectile(s1->ai, 4, &sp28, &g_atpt_shot_spread, res, 10.0f, -1.0f), 10, &sp58);
+        sp58.shotTurn = ((AtptActor *)((u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(s1->actor, AtptActor))))->shotTurn;
+        actor_send_msg(ai_fire_projectile(F5_PTR_GET(s1->ai, void), 4, &sp28, &g_atpt_shot_spread, res, 10.0f, -1.0f), 10, &sp58);
         sndAddEmitter(0, s1, &s1->body.vel, 20.0f, 0.4f, 0, 12, 120, 40);
     }
     return 0;
@@ -424,7 +424,7 @@ s32 Atpt_AimGun(GameObj *arg0, s32 arg1) {
 
 void Atpt_UpdateMove(AtptVars *arg0, f32 arg1) {
 
-    if ((u8)ai_has_valid_target(arg0->ai) == 1 && (u8)ai_is_target_in_cone(arg0->ai) == 1) {
+    if ((u8)ai_has_valid_target(F5_PTR_GET(arg0->ai, void)) == 1 && (u8)ai_is_target_in_cone(F5_PTR_GET(arg0->ai, void)) == 1) {
         Mat34 mat;
         Mat34 inv;
         Vec3 target;
@@ -433,7 +433,7 @@ void Atpt_UpdateMove(AtptVars *arg0, f32 arg1) {
         u8 tmp[0x30];
         f32 ang;
 
-        ai_predict_target_pos(arg0, ai_get_target_pose(arg0->ai, tmp), 10.0f, &aim);
+        ai_predict_target_pos(arg0, ai_get_target_pose(F5_PTR_GET(arg0->ai, void), tmp), 10.0f, &aim);
         pose_to_mtx34_scaled(&mat, arg0, 1.0f);
         hal_MtxInverse(&inv, &mat);
         hal_MtxTransformPoint(&inv, &aim, &cur);
@@ -568,7 +568,7 @@ void Atpt_SwitchAnim(AtptVars *arg0) {
         return;
     }
     arg0->clipLength = 1.0f / (arg0->clipLength * arg0->stride);
-    arg0->animObj = asys_Create(arg0->inst->child, arg0->animData[arg0->clip]);
+    arg0->animObj = asys_Create(F5_PTR_GET(F5_PTR_GET(arg0->inst, ModelInst)->child, void), F5_PTR_GET(arg0->animData[arg0->clip], void));
     arg0->animTrack = asys_EnableTrack(arg0->animObj, 0);
     asys_SetLength(arg0->animObj, arg0->clipLength);
     Atpt_AdvanceAnim(arg0, 10.0f, 1);
@@ -578,7 +578,7 @@ void Atpt_SwitchAnim(AtptVars *arg0) {
 static inline s32 Atpt_UpdateFollowLeader(AtptVars *atpt) {
 
     s32 ret = 0;
-    if ((u8)ai_has_valid_target(atpt->ai) == 1) {
+    if ((u8)ai_has_valid_target(F5_PTR_GET(atpt->ai, void)) == 1) {
         ObjBody saved;
         Mat34 m;
 
@@ -587,7 +587,7 @@ static inline s32 Atpt_UpdateFollowLeader(AtptVars *atpt) {
         rot_matrix_angle_neg_call(&m, atpt->yaw);
         hal_MtxTransformPoint(&m, &saved.fwd, &atpt->body.fwd);
         hal_MtxTransformPoint(&m, &saved.up, &atpt->body.up);
-        if ((u8)ai_is_target_in_alt_cone(atpt->ai) == 1) {
+        if ((u8)ai_is_target_in_alt_cone(F5_PTR_GET(atpt->ai, void)) == 1) {
             ret = 1;
         }
         atpt->body = saved;
@@ -596,7 +596,7 @@ static inline s32 Atpt_UpdateFollowLeader(AtptVars *atpt) {
 }
 
 s32 Atpt_Handler(GameObj *obj, u16 msg, void *data) {
-    AtptVars *atpt = obj->data;
+    AtptVars *atpt = F5_PTR_GET(obj->data, AtptVars);
 
     switch (msg) {
         case MSG_CREATE:
@@ -607,17 +607,17 @@ s32 Atpt_Handler(GameObj *obj, u16 msg, void *data) {
             f32 inv;
 
             if ((obj->flags & 0x20) == 0) {
-                atpt->actor = a;
+                F5_PTR_SET(atpt->actor, AtptActor, a);
                 atpt->body.pos.x = a->pos.x;
                 atpt->body.pos.y = a->pos.y;
                 atpt->body.pos.z = a->pos.z;
-                pathName = (u8 *)(a->pathNameOfs + (u32)a);
+                pathName = (u8 *)(a->pathNameOfs + F5_PTR_ADDR(a));
             } else {
-                a = alt->cloneParam;
-                atpt->actor = a;
-                if (alt->appearObj[2] == 3) {
-                    atpt->body.pos = *alt->appearPos;
-                    pathName = alt->name;
+                a = F5_PTR_GET(alt->cloneParam, AtptActor);
+                F5_PTR_SET(atpt->actor, AtptActor, a);
+                if (F5_PTR_GET(alt->appearObj, u8)[2] == 3) {
+                    atpt->body.pos = *F5_PTR_GET(alt->appearPos, Vec3);
+                    pathName = F5_PTR_GET(alt->name, u8);
                 } else {
                     atpt->body.pos.x = 0.0f;
                     atpt->body.pos.y = 0.0f;
@@ -625,42 +625,42 @@ s32 Atpt_Handler(GameObj *obj, u16 msg, void *data) {
                     pathName = (const u8 *)"-";
                 }
             }
-            atpt->inst = hob_inst_create("atpt_imp");
-            atpt->inst->lodDist = (g_ExpansionPakPresent[0] != 0) ? &g_atpt_lod_dist_hires : &g_atpt_lod_dist_lores;
+            F5_PTR_SET(atpt->inst, ModelInst, hob_inst_create("atpt_imp"));
+            F5_PTR_SET(F5_PTR_GET(atpt->inst, ModelInst)->lodDist, void, (g_ExpansionPakPresent[0] != 0) ? &g_atpt_lod_dist_hires : &g_atpt_lod_dist_lores);
             pose_set_euler(atpt, a->euler.x, a->euler.y, a->euler.z);
             atpt->body.vel.x = atpt->body.vel.y = atpt->body.vel.z = 0.0f;
-            inv = 1.0f / atpt->inst->def->radius;
+            inv = 1.0f / F5_PTR_GET(F5_PTR_GET(atpt->inst, ModelInst)->def, ModelDef)->radius;
             atpt->scale = inv * a->scale.x;
-            hal_MtxSetScale(&atpt->inst->local, inv * a->scale.x, inv * a->scale.y, inv * a->scale.z);
-            sincos_rotate_buffer_scaled(&atpt->inst->local, a->euler.x);
-            rot_matrix_angle_neg_call(&atpt->inst->local, a->euler.y);
-            rot_matrix_angle_fill(&atpt->inst->local, a->euler.z);
-            vec3_add_inplace(&atpt->inst->local, atpt->body.pos.x, atpt->body.pos.y, atpt->body.pos.z);
-            obj->frame = atpt;
-            obj->inst = atpt->inst;
+            hal_MtxSetScale(&F5_PTR_GET(atpt->inst, ModelInst)->local, inv * a->scale.x, inv * a->scale.y, inv * a->scale.z);
+            sincos_rotate_buffer_scaled(&F5_PTR_GET(atpt->inst, ModelInst)->local, a->euler.x);
+            rot_matrix_angle_neg_call(&F5_PTR_GET(atpt->inst, ModelInst)->local, a->euler.y);
+            rot_matrix_angle_fill(&F5_PTR_GET(atpt->inst, ModelInst)->local, a->euler.z);
+            vec3_add_inplace(&F5_PTR_GET(atpt->inst, ModelInst)->local, atpt->body.pos.x, atpt->body.pos.y, atpt->body.pos.z);
+            F5_PTR_SET(obj->frame, AtptVars, atpt);
+            F5_PTR_SET(obj->inst, ModelInst, F5_PTR_GET(atpt->inst, ModelInst));
             atpt->objNode = actor_list_add(g_ObjListIds[0xE], obj);
             atpt->targetNode = actor_list_add(g_ObjListIds[a->side == 1 ? 0x17 : 0x16], obj);
-            atpt->gunsNode = hob_inst_find_node_by_name(atpt->inst, "rohr_tra", &atpt->gunsInfo);
-            atpt->barrelsNode = hob_inst_find_node_by_name(atpt->inst, "barrel_t", &atpt->barrelsInfo);
+            F5_PTR_SET(atpt->gunsNode, ModelNode, hob_inst_find_node_by_name(F5_PTR_GET(atpt->inst, ModelInst), "rohr_tra", &atpt->gunsInfo));
+            F5_PTR_SET(atpt->barrelsNode, ModelNode, hob_inst_find_node_by_name(F5_PTR_GET(atpt->inst, ModelInst), "barrel_t", &atpt->barrelsInfo));
             atpt->sideNode = actor_list_add(g_ObjListIds[a->side == 1 ? 7 : 9], obj);
             if (a->inRadarList != 0) {
                 atpt->radarNode = actor_list_add(g_ObjListIds[a->side == 1 ? 0xD : 0xC], obj);
             } else {
                 atpt->radarNode = 0xFFFF;
             }
-            atpt->radius = atpt->inst->def->sphereScale * atpt->scale;
+            atpt->radius = F5_PTR_GET(F5_PTR_GET(atpt->inst, ModelInst)->def, ModelDef)->sphereScale * atpt->scale;
             atpt->yaw = 0.0f;
             atpt->pitch = 0.0f;
             atpt->farTicks = 0;
-            atpt->shadow = shadow_mesh_alloc(atpt->scale * 6.0f, atpt->scale * 10.0f, 0xA);
-            atpt->shadow->fadeHeight = 1.0f;
-            atpt->shadow->offsFwd = atpt->scale * 0.0f;
-            atpt->shadow->heightShift = 0.0f;
-            atpt->shadow->maxAlpha = 0.6f;
+            F5_PTR_SET(atpt->shadow, Shadow, shadow_mesh_alloc(atpt->scale * 6.0f, atpt->scale * 10.0f, 0xA));
+            F5_PTR_GET(atpt->shadow, Shadow)->fadeHeight = 1.0f;
+            F5_PTR_GET(atpt->shadow, Shadow)->offsFwd = atpt->scale * 0.0f;
+            F5_PTR_GET(atpt->shadow, Shadow)->heightShift = 0.0f;
+            F5_PTR_GET(atpt->shadow, Shadow)->maxAlpha = 0.6f;
             actor_ai_create(&atpt->ai, 0, obj, Atpt_OnAiReset, msg != 1 ? (void *)alt : NULL);
             if (*pathName != '-') {
-                ai_path_attach_ex(atpt->ai, Actor_Find(pathName), atpt->actor->splineSpeed, atpt->actor->pathStart, atpt->actor->liftDist, atpt->actor->liftRoll, 0.0f);
-                ai_path_update_flags(atpt->ai, 0x17, 0);
+                ai_path_attach_ex(F5_PTR_GET(atpt->ai, void), Actor_Find(pathName), F5_PTR_GET(atpt->actor, AtptActor)->splineSpeed, F5_PTR_GET(atpt->actor, AtptActor)->pathStart, F5_PTR_GET(atpt->actor, AtptActor)->liftDist, F5_PTR_GET(atpt->actor, AtptActor)->liftRoll, 0.0f);
+                ai_path_update_flags(F5_PTR_GET(atpt->ai, void), 0x17, 0);
             }
             atpt->clip = 0;
             atpt->soundPhase = 0.0f;
@@ -668,27 +668,27 @@ s32 Atpt_Handler(GameObj *obj, u16 msg, void *data) {
             atpt->nextSound = g_atpt_walk_sfx_times[0];
             atpt->soundIndex = 0;
             atpt->request = 0;
-            atpt->animData[0] = AnimSystem_Load("reb_stuff/atpt_walk");
-            atpt->animData[1] = AnimSystem_Load("reb_stuff/atpt_start");
-            atpt->animData[2] = AnimSystem_Load("reb_stuff/atpt_stop");
-            atpt->animObj = asys_Create(atpt->inst->child, atpt->animData[atpt->clip]);
+            F5_PTR_SET(atpt->animData[0], void, AnimSystem_Load("reb_stuff/atpt_walk"));
+            F5_PTR_SET(atpt->animData[1], void, AnimSystem_Load("reb_stuff/atpt_start"));
+            F5_PTR_SET(atpt->animData[2], void, AnimSystem_Load("reb_stuff/atpt_stop"));
+            atpt->animObj = asys_Create(F5_PTR_GET(F5_PTR_GET(atpt->inst, ModelInst)->child, void), F5_PTR_GET(atpt->animData[atpt->clip], void));
             atpt->animTrack = asys_EnableTrack(atpt->animObj, 0);
             atpt->phase.f = fabsf(((f32)(Rand_Next() & 0x7F) - 64.0f) * 0.015625f);
-            atpt->clipLength = 1.0f / (atpt->actor->splineSpeed * atpt->stride);
+            atpt->clipLength = 1.0f / (F5_PTR_GET(atpt->actor, AtptActor)->splineSpeed * atpt->stride);
             asys_SetLength(atpt->animObj, atpt->clipLength);
             asys_SetTime(atpt->animObj, 0.0f);
             break;
         }
         case MSG_DESTROY: {
-            if (atpt->animData[0] != NULL) {
-                atpt->animData[0] = NULL;
+            if (F5_PTR_GET(atpt->animData[0], void) != NULL) {
+                F5_PTR_SET(atpt->animData[0], void, NULL);
                 asys_DisableTrack(atpt->animTrack);
                 asys_Free(atpt->animObj);
             }
-            heap_free(atpt->shadow);
-            Ai_OnDestroyed(atpt->ai, ai_get_hp(atpt->ai) <= 0, atpt->actor, 0, &atpt->actor->ev70);
+            heap_free(F5_PTR_GET(atpt->shadow, Shadow));
+            Ai_OnDestroyed(F5_PTR_GET(atpt->ai, void), ai_get_hp(F5_PTR_GET(atpt->ai, void)) <= 0, F5_PTR_GET(atpt->actor, AtptActor), 0, &F5_PTR_GET(atpt->actor, AtptActor)->ev70);
             actor_ai_destroy(&atpt->ai);
-            hob_inst_destroy(atpt->inst);
+            hob_inst_destroy(F5_PTR_GET(atpt->inst, ModelInst));
             break;
         }
         case MSG_UPDATE: {
@@ -711,8 +711,8 @@ s32 Atpt_Handler(GameObj *obj, u16 msg, void *data) {
                 case ATPT_STATE_ACTIVE: {
                     switch (atpt->clip) {
                         case ATPT_CLIP_WALK:
-                            L3d_CheckZone(atpt, dt, atpt->actor->zones);
-                            AiMove_Update(atpt->ai, dt);
+                            L3d_CheckZone(atpt, dt, F5_PTR_GET(atpt->actor, AtptActor)->zones);
+                            AiMove_Update(F5_PTR_GET(atpt->ai, void), dt);
                             atpt->phase.f += dt / atpt->clipLength;
                             if (atpt->phase.f >= 1.0f) {
                                 atpt->phase.f -= 1.0f;
@@ -723,8 +723,8 @@ s32 Atpt_Handler(GameObj *obj, u16 msg, void *data) {
                             Atpt_AdvanceAnim(atpt, dt, 0);
                             break;
                         case ATPT_CLIP_START:
-                            L3d_CheckZone(atpt, dt, atpt->actor->zones);
-                            AiMove_Update(atpt->ai, dt);
+                            L3d_CheckZone(atpt, dt, F5_PTR_GET(atpt->actor, AtptActor)->zones);
+                            AiMove_Update(F5_PTR_GET(atpt->ai, void), dt);
                             atpt->phase.f += dt / atpt->clipLength;
                             if (atpt->phase.f >= 1.0f) {
                                 atpt->phase.f -= 1.0f;
@@ -738,14 +738,14 @@ s32 Atpt_Handler(GameObj *obj, u16 msg, void *data) {
                                 atpt->phase.f += dt / atpt->clipLength;
                                 if (atpt->phase.f >= 1.0f) {
                                     atpt->phase.f = 1.0f;
-                                    ai_path_set_trail_params(atpt->ai, atpt->waitTime, atpt->waitFlag, atpt->waitFlagValue, atpt->waitCounter, atpt->waitCount);
+                                    ai_path_set_trail_params(F5_PTR_GET(atpt->ai, void), atpt->waitTime, atpt->waitFlag, atpt->waitFlagValue, atpt->waitCounter, atpt->waitCount);
                                 } else {
-                                    L3d_CheckZone(atpt, dt, atpt->actor->zones);
-                                    AiMove_Update(atpt->ai, dt);
+                                    L3d_CheckZone(atpt, dt, F5_PTR_GET(atpt->actor, AtptActor)->zones);
+                                    AiMove_Update(F5_PTR_GET(atpt->ai, void), dt);
                                     Atpt_AdvanceAnim(atpt, dt, 0);
                                 }
                             } else {
-                                AiMove_Update(atpt->ai, dt);
+                                AiMove_Update(F5_PTR_GET(atpt->ai, void), dt);
                                 if (atpt->request != 0) {
                                     Atpt_SwitchAnim(atpt);
                                 }
@@ -755,12 +755,12 @@ s32 Atpt_Handler(GameObj *obj, u16 msg, void *data) {
                             break;
                     }
                     asys_SetTime(atpt->animObj, atpt->phase.f * atpt->clipLength);
-                    if ((u8)ai_acquire_target(atpt->ai, atpt->actor->targetMode1, atpt->actor->targetMode2, dt) != 0) {
+                    if ((u8)ai_acquire_target(F5_PTR_GET(atpt->ai, void), F5_PTR_GET(atpt->actor, AtptActor)->targetMode1, F5_PTR_GET(atpt->actor, AtptActor)->targetMode2, dt) != 0) {
                         atpt->state = ATPT_STATE_ACTIVE;
                     }
                     Atpt_UpdateMove(atpt, dt);
                     if (Atpt_UpdateFollowLeader(atpt) == 1) {
-                        ai_update_weapon(atpt->ai, dt, 0, 0.0f);
+                        ai_update_weapon(F5_PTR_GET(atpt->ai, void), dt, 0, 0.0f);
                     }
                     break;
                 }
@@ -774,7 +774,7 @@ s32 Atpt_Handler(GameObj *obj, u16 msg, void *data) {
                     s32 count;
                     s32 i;
 
-                    coll_model_world_center_get(atpt->inst, &center);
+                    coll_model_world_center_get(F5_PTR_GET(atpt->inst, ModelInst), &center);
                     ion_spark_spawn(&center, atpt->radius * 3.0f);
                     Shockwave_Spawn(atpt);
                     sndAddEmitter(0, atpt, &atpt->body.vel, 24.0f, 0.7f, 0, 0x20, 0x7D, 0x50);
@@ -819,7 +819,7 @@ s32 Atpt_Handler(GameObj *obj, u16 msg, void *data) {
                 default:
                     break;
             }
-            if (atpt->actor->removeWhenFar == 0 || level_obj_in_despawn_range(atpt) != 0) {
+            if (F5_PTR_GET(atpt->actor, AtptActor)->removeWhenFar == 0 || level_obj_in_despawn_range(atpt) != 0) {
                 atpt->farTicks = 0;
             } else {
                 atpt->farTicks++;
@@ -828,12 +828,12 @@ s32 Atpt_Handler(GameObj *obj, u16 msg, void *data) {
                     return 1;
                 }
             }
-            actor_ai_despawn_if_flagged(atpt->ai);
+            actor_ai_despawn_if_flagged(F5_PTR_GET(atpt->ai, void));
             break;
         }
         case MSG_DRAW: {
             DrawMsgArgs *args = (DrawMsgArgs *)data;
-            if (Model_IsVisible(args->view, atpt->inst, atpt, atpt->radius) != 0) {
+            if (Model_IsVisible(F5_PTR_GET(args->view, void), F5_PTR_GET(atpt->inst, ModelInst), atpt, atpt->radius) != 0) {
                 if (atpt->state != 3) {
                     Vec3 pt;
                     Vec3 from;
@@ -854,14 +854,14 @@ s32 Atpt_Handler(GameObj *obj, u16 msg, void *data) {
                     if (World_LineOfSight(&from, &delta, &g_HeightCache, 0) == 0) {
                         asys_Apply(atpt->animObj);
                     }
-                    info = atpt->gunsInfo;
-                    m = &atpt->gunsNode->local;
+                    info = F5_PTR_GET(atpt->gunsInfo, ModelNodeInfo);
+                    m = &F5_PTR_GET(atpt->gunsNode, ModelNode)->local;
                     vec3_add_inplace(m, -info->pivot.x, -info->pivot.y, -info->pivot.z);
                     sincos_rotate_buffer_scaled(m, atpt->pitch);
                     rot_matrix_angle_neg_call(m, atpt->yaw);
                     vec3_add_inplace(m, info->pivot.x, info->pivot.y, info->pivot.z);
-                    info = atpt->barrelsInfo;
-                    m = &atpt->barrelsNode->local;
+                    info = F5_PTR_GET(atpt->barrelsInfo, ModelNodeInfo);
+                    m = &F5_PTR_GET(atpt->barrelsNode, ModelNode)->local;
                     hal_MtxIdentity(m);
                     if (info->flags & 1) {
                         vec3_add_inplace(m, -info->pivot.x, -info->pivot.y, -info->pivot.z);
@@ -881,23 +881,23 @@ s32 Atpt_Handler(GameObj *obj, u16 msg, void *data) {
                         vec3_add_inplace(m, info->pivot.x, info->pivot.y, info->pivot.z);
                     }
                 }
-                pose_to_mtx34_scaled(&atpt->inst->local, atpt, atpt->scale);
-                Model_Draw(args->view, atpt->inst, atpt, atpt->radius);
+                pose_to_mtx34_scaled(&F5_PTR_GET(atpt->inst, ModelInst)->local, atpt, atpt->scale);
+                Model_Draw(F5_PTR_GET(args->view, void), F5_PTR_GET(atpt->inst, ModelInst), atpt, atpt->radius);
             } else {
-                hob_inst_release_slot(atpt->inst);
-                pose_to_mtx34_scaled(&atpt->inst->local, atpt, atpt->scale);
+                hob_inst_release_slot(F5_PTR_GET(atpt->inst, ModelInst));
+                pose_to_mtx34_scaled(&F5_PTR_GET(atpt->inst, ModelInst)->local, atpt, atpt->scale);
             }
-            if (atpt->shadow != NULL) {
-                shadow_mesh_submit(args->drawList, args->view, atpt, atpt->shadow);
+            if (F5_PTR_GET(atpt->shadow, Shadow) != NULL) {
+                shadow_mesh_submit(F5_PTR_GET(args->drawList, void), F5_PTR_GET(args->view, void), atpt, F5_PTR_GET(atpt->shadow, Shadow));
             }
             break;
         }
         case MSG_HIT: {
             HitMsg *hit = (HitMsg *)data;
-            if (ai_get_hp(atpt->ai) > 0) {
+            if (ai_get_hp(F5_PTR_GET(atpt->ai, void)) > 0) {
                 weapon_hit_fx_spawn(data);
                 sndAddEmitter(0, atpt, &atpt->body.vel, 24.0f, 0.5f, 0, 0x29, 0x7D, 0x50);
-                if (ai_sub_hp(atpt->ai, hit->damage) <= 0) {
+                if (ai_sub_hp(F5_PTR_GET(atpt->ai, void), hit->damage) <= 0) {
                     atpt->state = 2;
                     actor_list_remove(atpt->objNode, obj);
                     actor_list_remove(atpt->targetNode, obj);
@@ -906,11 +906,11 @@ s32 Atpt_Handler(GameObj *obj, u16 msg, void *data) {
                         actor_list_remove(atpt->radarNode, obj);
                     }
                     actor_list_add(g_ObjListIds[0xA], obj);
-                    Actor_ApplyFlags(atpt->actor->ev78, atpt->actor->ev7C, atpt->actor->ev70, atpt->actor->ev74, atpt->actor->ev80, atpt->actor->ev84);
+                    Actor_ApplyFlags(F5_PTR_GET(atpt->actor, AtptActor)->ev78, F5_PTR_GET(atpt->actor, AtptActor)->ev7C, F5_PTR_GET(atpt->actor, AtptActor)->ev70, F5_PTR_GET(atpt->actor, AtptActor)->ev74, F5_PTR_GET(atpt->actor, AtptActor)->ev80, F5_PTR_GET(atpt->actor, AtptActor)->ev84);
                     Ai_CountMode1(obj);
-                    ai_clear_target(atpt->ai);
+                    ai_clear_target(F5_PTR_GET(atpt->ai, void));
                     actor_entry_mark_dead(obj);
-                } else if (hit->shooterId != 0xFFFF && ai_get_faction(atpt->ai) == 0 && hit->shooterId == (Player_GetObjId(0) & 0xFFFF) && g_AtptSpeechTime < g_MissionTime) {
+                } else if (hit->shooterId != 0xFFFF && ai_get_faction(F5_PTR_GET(atpt->ai, void)) == 0 && hit->shooterId == (Player_GetObjId(0) & 0xFFFF) && g_AtptSpeechTime < g_MissionTime) {
                     g_AtptSpeechTime = g_MissionTime + 20.0f;
                     if (g_CurrentLevelId == 0xB) {
                         Speech_Queue((Rand_Next() & 1) ? 0x1F0 : 0x217, 0x73, 0, 0.0f);
@@ -943,18 +943,18 @@ s32 Atpt_Handler(GameObj *obj, u16 msg, void *data) {
                     atpt->request = ATPT_REQ_START;
                     break;
                 case NOTE_SIDE:
-                    if (ai_get_hp(atpt->ai) > 0) {
+                    if (ai_get_hp(F5_PTR_GET(atpt->ai, void)) > 0) {
                         actor_list_remove(atpt->targetNode, obj);
                         atpt->targetNode = actor_list_add(g_ObjListIds[ev->arg0.i == 1 ? 0x17 : 0x16], obj);
                         actor_list_remove(atpt->sideNode, obj);
                         atpt->sideNode = actor_list_add(g_ObjListIds[ev->arg0.i == 1 ? 7 : 9], obj);
                         if (atpt->radarNode != 0xFFFF) {
                             actor_list_remove(atpt->radarNode, obj);
-                            if (atpt->actor->inRadarList != 0) {
+                            if (F5_PTR_GET(atpt->actor, AtptActor)->inRadarList != 0) {
                                 atpt->radarNode = actor_list_add(g_ObjListIds[ev->arg0.i == 1 ? 0xD : 0xC], obj);
                             }
                         }
-                        Ai_SetMode(atpt->ai, ev->arg0.i);
+                        Ai_SetMode(F5_PTR_GET(atpt->ai, void), ev->arg0.i);
                     }
                     break;
                 default:

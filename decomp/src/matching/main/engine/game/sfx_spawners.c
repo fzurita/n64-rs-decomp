@@ -17,34 +17,34 @@ typedef struct {
     u8 rgba[4][4];
 } SfxTrailQuad;
 typedef struct {
-    void *next;
-    void *prev;
-    void *parent;
-    void *children;
-    void *objects;
+    F5_PTR_CELL(void) next;
+    F5_PTR_CELL(void) prev;
+    F5_PTR_CELL(void) parent;
+    F5_PTR_CELL(void) children;
+    F5_PTR_CELL(void) objects;
     u32 nodeFlags;
     u8 pad_0x18[4];
     u8 local[0x30];
-    void *obj_prev;
-    void *obj_next;
-    void *obj_source;
+    F5_PTR_CELL(void) obj_prev;
+    F5_PTR_CELL(void) obj_next;
+    F5_PTR_CELL(void) obj_source;
     u32 obj_flags;
     u32 obj_fogDist;
-    void *obj_lights;
+    F5_PTR_CELL(void) obj_lights;
     u32 obj_numVerts;
     u32 obj_numNormals;
-    void *obj_prims;
-    void *obj_verts;
-    void *obj_normals;
+    F5_PTR_CELL(void) obj_prims;
+    F5_PTR_CELL(void) obj_verts;
+    F5_PTR_CELL(void) obj_normals;
     u8 pad_0x78[0x30];
-    void *mesh_prev;
-    void *mesh_next;
-    SfxTrailQuad *mesh_polys;
+    F5_PTR_CELL(void) mesh_prev;
+    F5_PTR_CELL(void) mesh_next;
+    F5_PTR_CELL(SfxTrailQuad) mesh_polys;
     u32 mesh_numPolys;
     SfxTrailQuad quads[7];
 } SfxTrailBody;
 typedef struct {
-    char *name;
+    F5_PTR_CELL(char) name;
     u32 glows;
 } GlowModelEntry;
 typedef struct {
@@ -53,16 +53,16 @@ typedef struct {
 } ModelRoot;
 typedef struct {
     u8 pad_0x00[0x10];
-    ModelRoot *root;
+    F5_PTR_CELL(ModelRoot) root;
 } ModelDef;
 typedef struct {
-    ModelDef *def;
+    F5_PTR_CELL(ModelDef) def;
 } ModelInst;
 typedef struct { f32 m[4][3]; } Mat43;
 typedef struct { f32 x, y, z; } Vec3f;
 typedef struct {
-    Vec3f *pos;
-    Vec3f *vel;
+    F5_PTR_CELL(Vec3f) pos;
+    F5_PTR_CELL(Vec3f) vel;
     f32 scale;
     f32 spin;
     f32 life;
@@ -74,8 +74,8 @@ typedef struct {
     Vec3f scale;
 } SfxFrame;
 typedef struct {
-    SfxFrame *frame;
-    void *color;
+    F5_PTR_CELL(SfxFrame) frame;
+    F5_PTR_CELL(void) color;
     s32 type;
     f32 startScale;
     f32 endScale;
@@ -88,14 +88,14 @@ typedef struct {
     u8 pad5[3];
     s32 index;
     f32 width;
-    Vec3f *offset;
-    void *colors;
+    F5_PTR_CELL(Vec3f) offset;
+    F5_PTR_CELL(void) colors;
     u8 parentCantDie;
     u8 flagB;
 } TrailNewMsg;
 typedef struct {
     u8 pad[0xC];
-    void *inst;
+    F5_PTR_CELL(void) inst;
     u8 pad10[9];
     u8 prio;
 } TrailParentObj;
@@ -107,7 +107,7 @@ typedef struct SfxGlow {
     u8 sub;
     u8 frameSlot;
     u8 pad7;
-    struct SfxGlow *more;
+    F5_PTR_CELL(struct SfxGlow) more;
     u8 padC[0x2C];
 } SfxGlow;
 
@@ -154,24 +154,24 @@ void Sfx_Init(void) {
     s32 j;
 
     hob_model_load("gnrc_stuff/sfx", NULL, 0, 0);
-    g_sfxTrailTemplate.next = g_sfxTrailTemplate.prev = g_sfxTrailTemplate.parent = g_sfxTrailTemplate.children = NULL;
-    g_sfxTrailTemplate.objects = &g_sfxTrailTemplate.obj_prev;
+    F5_PTR_SET(g_sfxTrailTemplate.next, void, F5_PTR_SET(g_sfxTrailTemplate.prev, void, F5_PTR_SET(g_sfxTrailTemplate.parent, void, F5_PTR_SET(g_sfxTrailTemplate.children, void, NULL))));
+    F5_PTR_SET(g_sfxTrailTemplate.objects, void, &g_sfxTrailTemplate.obj_prev);
     g_sfxTrailTemplate.nodeFlags = 0;
     hal_MtxIdentity(g_sfxTrailTemplate.local);
 
-    g_sfxTrailTemplate.obj_prev = g_sfxTrailTemplate.obj_next = NULL;
-    g_sfxTrailTemplate.obj_source = NULL;
+    F5_PTR_SET(g_sfxTrailTemplate.obj_prev, void, F5_PTR_SET(g_sfxTrailTemplate.obj_next, void, NULL));
+    F5_PTR_SET(g_sfxTrailTemplate.obj_source, void, NULL);
     g_sfxTrailTemplate.obj_flags = 0x100000;
     g_sfxTrailTemplate.obj_fogDist = g_sfxTrailTemplate.obj_numNormals = 0;
-    g_sfxTrailTemplate.obj_lights = NULL;
+    F5_PTR_SET(g_sfxTrailTemplate.obj_lights, void, NULL);
     g_sfxTrailTemplate.obj_numVerts = 0;
-    g_sfxTrailTemplate.obj_prims = &g_sfxTrailTemplate.mesh_prev;
-    g_sfxTrailTemplate.obj_verts = NULL;
-    g_sfxTrailTemplate.obj_normals = NULL;
+    F5_PTR_SET(g_sfxTrailTemplate.obj_prims, void, &g_sfxTrailTemplate.mesh_prev);
+    F5_PTR_SET(g_sfxTrailTemplate.obj_verts, void, NULL);
+    F5_PTR_SET(g_sfxTrailTemplate.obj_normals, void, NULL);
     node_pending_pair_clear(&g_sfxTrailTemplate.obj_prev);
 
-    g_sfxTrailTemplate.mesh_prev = g_sfxTrailTemplate.mesh_next = NULL;
-    g_sfxTrailTemplate.mesh_polys = g_sfxTrailTemplate.quads;
+    F5_PTR_SET(g_sfxTrailTemplate.mesh_prev, void, F5_PTR_SET(g_sfxTrailTemplate.mesh_next, void, NULL));
+    F5_PTR_SET(g_sfxTrailTemplate.mesh_polys, SfxTrailQuad, g_sfxTrailTemplate.quads);
     g_sfxTrailTemplate.mesh_numPolys = 0;
 
     q = g_sfxTrailTemplate.quads;
@@ -204,10 +204,10 @@ void Sfx_Init(void) {
     }
 
     g_sfxTrailCount = 0;
-    for (j = 0; k_sfx_glow_model_entries[j].name != NULL; j++) {
-        if (Model_Exists(k_sfx_glow_model_entries[j].name)) {
-            ModelInst *mi = hob_inst_create(k_sfx_glow_model_entries[j].name);
-            mi->def->root->glowFlags |= k_sfx_glow_model_entries[j].glows;
+    for (j = 0; F5_PTR_GET(k_sfx_glow_model_entries[j].name, char) != NULL; j++) {
+        if (Model_Exists(F5_PTR_GET(k_sfx_glow_model_entries[j].name, char))) {
+            ModelInst *mi = hob_inst_create(F5_PTR_GET(k_sfx_glow_model_entries[j].name, char));
+            F5_PTR_GET(F5_PTR_GET(mi->def, ModelDef)->root, ModelRoot)->glowFlags |= k_sfx_glow_model_entries[j].glows;
             hob_inst_destroy(mi);
         }
     }
@@ -297,8 +297,8 @@ void vec3_scale_random_range(Vec3f *arg0, f32 arg1, f32 arg2) {
 void Sfx_SpawnDebris(Vec3f *arg0, Vec3f *arg1, f32 arg2, f32 arg3, f32 arg4) {
     DebrisSpawnParams args;
     if (g_ExpansionPakPresent != 0 || heap_largest_free_cell_size() >= 15000U) {
-        args.pos = arg0;
-        args.vel = arg1;
+        F5_PTR_SET(args.pos, Vec3f, arg0);
+        F5_PTR_SET(args.vel, Vec3f, arg1);
         args.life = arg3;
         args.spin = arg2;
         args.scale = arg4;
@@ -328,8 +328,8 @@ void shockwave_spawn_flat(Vec3f *arg0, Vec3f *arg1, void *arg2, f32 arg3, f32 ar
     p = &frame;
     if (g_ExpansionPakPresent != 0 || (heap_largest_free_cell_size() >= 15000U && coldtbl_record_bytes_total() >= 20000)) {
         args.startScale = c;
-        args.frame = p;
-        args.color = arg2;
+        F5_PTR_SET(args.frame, SfxFrame, p);
+        F5_PTR_SET(args.color, void, arg2);
         args.type = 0;
         args.life = arg4;
         args.endScale = arg3;
@@ -341,8 +341,8 @@ static inline void spawn_shockwave_oriented(s32 type, SfxFrame *fr, void *color,
     ShockwaveParams p;
     if (g_ExpansionPakPresent != 0 || (heap_largest_free_cell_size() >= 15000U && coldtbl_record_bytes_total() >= 20000)) {
         p.endScale = s1;
-        p.frame = fr;
-        p.color = color;
+        F5_PTR_SET(p.frame, SfxFrame, fr);
+        F5_PTR_SET(p.color, void, color);
         p.type = type;
         p.startScale = s0;
         p.life = life;
@@ -376,8 +376,8 @@ static inline void spawn_shockwave_typed(s32 type, SfxFrame *fr, void *color, f3
     if (g_ExpansionPakPresent != 0 || (heap_largest_free_cell_size() >= 15000U && coldtbl_record_bytes_total() >= 20000)) {
         p.startScale = s0;
         p.endScale = s1;
-        p.frame = fr;
-        p.color = color;
+        F5_PTR_SET(p.frame, SfxFrame, fr);
+        F5_PTR_SET(p.color, void, color);
         p.type = type;
         p.life = life;
         actor_create(&actor_shockwave_handler, &p, 1, 15);
@@ -409,8 +409,8 @@ void shockwave_spawn_raw(s32 arg0, SfxFrame *arg1, void *arg2, f32 arg3, f32 arg
     ShockwaveParams args;
     if (g_ExpansionPakPresent != 0 || (heap_largest_free_cell_size() >= 15000U && coldtbl_record_bytes_total() >= 20000)) {
         args.endScale = arg4;
-        args.frame = arg1;
-        args.color = arg2;
+        F5_PTR_SET(args.frame, SfxFrame, arg1);
+        F5_PTR_SET(args.color, void, arg2);
         args.type = arg0;
         args.startScale = arg3;
         args.life = arg5;
@@ -430,14 +430,14 @@ u16 ribbon_trail_spawn(u16 arg0, f32 arg1, s32 arg2, Vec3f *arg3, void *arg4, u8
         p.parent = arg0;
         p.parentCantDie = arg5;
         p.flagB = arg6;
-        p.offset = arg3;
+        F5_PTR_SET(p.offset, Vec3f, arg3);
         p.count = arg2;
         if ((s16)arg2 <= 0) {
             p.count = 1;
         }
         p.index = -1;
         p.width = arg1;
-        p.colors = arg4;
+        F5_PTR_SET(p.colors, void, arg4);
         return actor_create(&actor_ribbon_trail_handler, &p, 4, obj->prio + 1);
     }
     return 0xFFFF;
@@ -451,18 +451,18 @@ u16 ribbon_trail_spawn_hardpoint(u16 arg0, f32 arg1, s32 arg2, char *arg3, u8 ar
         if (g_ExpansionPakPresent == 0 && arg0 != Player_GetObjId(0) && g_sfxTrailCount >= 11) {
             return 0xFFFF;
         }
-        if (obj->inst != NULL && hob_inst_get_hardpoint_indexed(obj->inst, arg3, arg4, &p.index, loc, NULL, 0) != 0) {
+        if (F5_PTR_GET(obj->inst, void) != NULL && hob_inst_get_hardpoint_indexed(F5_PTR_GET(obj->inst, void), arg3, arg4, &p.index, loc, NULL, 0) != 0) {
             p.sub = arg4;
             p.parent = arg0;
             p.parentCantDie = arg6;
             p.flagB = 0;
-            p.offset = NULL;
+            F5_PTR_SET(p.offset, Vec3f, NULL);
             p.count = arg2;
             if ((s16)arg2 <= 0) {
                 p.count = 1;
             }
             p.width = arg1;
-            p.colors = arg5;
+            F5_PTR_SET(p.colors, void, arg5);
             return actor_create(&actor_ribbon_trail_handler, &p, 4, obj->prio + 1);
         }
     }
@@ -483,11 +483,11 @@ void Sfx_FreeGlows(SfxGlow *glow, ModelInst *unused) {
     if (glow->type & 0x80) {
         s32 i;
         for (i = 0; i < glow->count; i++) {
-            if (glow->more[i].frameSlot != 0) {
-                F5_PTR_GET(g_glowFreeList, u8)[g_glowFreeCount++] = glow->more[i].frameSlot;
+            if (F5_PTR_GET(glow->more, SfxGlow)[i].frameSlot != 0) {
+                F5_PTR_GET(g_glowFreeList, u8)[g_glowFreeCount++] = F5_PTR_GET(glow->more, SfxGlow)[i].frameSlot;
             }
         }
-        heap_free(glow->more);
+        heap_free(F5_PTR_GET(glow->more, SfxGlow));
         glow->type = 0xFF;
     } else if (glow->frameSlot != 0) {
         F5_PTR_GET(g_glowFreeList, u8)[g_glowFreeCount++] = glow->frameSlot;
@@ -498,7 +498,7 @@ void Sfx_AnimateGlows(SfxGlow *arg0, ModelInst *arg1, f32 arg2) {
     s32 i;
     if (arg0->type & 0x80) {
         for (i = 0; i < arg0->count; i++) {
-            Sfx_AnimateGlows(&arg0->more[i], arg1, arg2);
+            Sfx_AnimateGlows(&F5_PTR_GET(arg0->more, SfxGlow)[i], arg1, arg2);
         }
     } else {
         arg0->animCounter = (s16)((f32)arg0->animCounter + (f32)k_sfx_glow_anim_speeds[arg0->type & 0x1F][arg0->animPhase] * arg2);

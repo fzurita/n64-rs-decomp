@@ -21,11 +21,11 @@ typedef struct {
     u8 pad_0x10[4];
     s32 numVerts;
     u8 pad_0x18[0x0c];
-    Vec3s *normals;
+    F5_PTR_CELL(Vec3s) normals;
 } MeshObj;
 typedef struct {
-    u32 **colorLists;
-    MeshObj *mesh;
+    F5_PTR_CELL(F5Ptr32) colorLists;
+    F5_PTR_CELL(MeshObj) mesh;
     LightInfo lights[4];
 } LightCtx;
 typedef struct { f32 m[4][3]; } Mat43;
@@ -78,8 +78,8 @@ typedef struct {
     f32 fade;
 } ShieldRipple;
 typedef struct {
-    void *colors;
-    void *mesh;
+    F5_PTR_CELL(void) colors;
+    F5_PTR_CELL(void) mesh;
     ShieldRipple ripples[4];
 } ShieldFx;
 typedef struct {
@@ -89,13 +89,13 @@ typedef struct {
     f32 sphereScale;
     f32 radiusSq;
     Vec3 center;
-    void *shapes;
+    F5_PTR_CELL(void) shapes;
 } ModelDef;
 typedef struct {
-    ModelDef *def;
+    F5_PTR_CELL(ModelDef) def;
     u8 pad_4[0x8];
-    void *drawNext;
-    void *drawPrev;
+    F5_PTR_CELL(void) drawNext;
+    F5_PTR_CELL(void) drawPrev;
     u8 pad_14[0x14];
     Mat34 local;
 } ModelInst;
@@ -115,8 +115,8 @@ typedef struct {
     s32 flagValue;
 } ShieldActor;
 typedef struct {
-    ModelInst *inst;
-    ShieldActor *actor;
+    F5_PTR_CELL(ModelInst) inst;
+    F5_PTR_CELL(ShieldActor) actor;
     ObjBody body;
     ShieldFx fx;
     f32 timer;
@@ -130,9 +130,9 @@ typedef struct {
 } ShieldVars;
 typedef struct {
     u8 pad_0[0x4];
-    void *data;
-    ObjFrame *frame;
-    ModelInst *inst;
+    F5_PTR_CELL(void) data;
+    F5_PTR_CELL(ObjFrame) frame;
+    F5_PTR_CELL(ModelInst) inst;
     u8 pad_10[0x6];
     u16 id;
 } GameObj;
@@ -141,10 +141,10 @@ typedef struct {
     u16 pad_2;
     u16 type;
     u16 pad_6;
-    void *pos;
+    F5_PTR_CELL(void) pos;
 } HitMsg;
 typedef struct {
-    void **view;
+    F5_PTR_CELL(F5Ptr32) view;
 } DrawMsg;
 typedef struct {
     f32 x, y, z;
@@ -168,15 +168,15 @@ typedef struct {
     u8 pad38[0x0C];
     f32 sphereScale;
     u8 pad48[0x10];
-    void *shapes;
+    F5_PTR_CELL(void) shapes;
 } ShieldModelDef;
 typedef struct ModelNode ModelNode;
 struct ModelNode {
-    ModelNode *drawNext;
-    ModelNode *drawPrev;
+    F5_PTR_CELL(ModelNode) drawNext;
+    F5_PTR_CELL(ModelNode) drawPrev;
 };
 typedef struct {
-    ShieldModelDef *def;
+    F5_PTR_CELL(ShieldModelDef) def;
     u8 pad04[0x08];
     ModelNode node;
     u8 pad14[0x14];
@@ -196,13 +196,13 @@ typedef struct {
     f32 fade;
 } ShieldFxRipple;
 typedef struct {
-    void *fxData;
+    F5_PTR_CELL(void) fxData;
     u32 pad04;
     ShieldFxRipple ripples[4];
     u32 padF8[2];
 } ShieldFxState;
 typedef struct {
-    ShieldModelInst *inst;
+    F5_PTR_CELL(ShieldModelInst) inst;
     u32 pad04;
     ShieldFxBody body;
     ShieldFxState fx;
@@ -218,19 +218,19 @@ typedef struct {
     Vec3f scale;
     u16 parent;
     u16 pad3E;
-    char *model;
+    F5_PTR_CELL(char) model;
 } ShieldFxParams;
 typedef struct {
     u32 f00;
-    ShieldFxVars *data;
-    Frame *frame;
-    ShieldModelInst *inst;
+    F5_PTR_CELL(ShieldFxVars) data;
+    F5_PTR_CELL(Frame) frame;
+    F5_PTR_CELL(ShieldModelInst) inst;
 } ShieldFxObj;
 typedef struct {
-    ModelNode *root;
+    F5_PTR_CELL(ModelNode) root;
 } HalView;
 typedef struct {
-    HalView *view;
+    F5_PTR_CELL(HalView) view;
 } DrawMsgArgs;
 typedef struct {
     Vec3f pos;
@@ -241,7 +241,7 @@ typedef struct {
     u16 pad02;
     u16 type;
     u16 pad06;
-    WorldHit *hit;
+    F5_PTR_CELL(WorldHit) hit;
 } ObjHitMsg;
 
 extern f32 k_shield_ripple_threshold;
@@ -335,10 +335,10 @@ void Shield_FxInit(void *arg0, void *arg1) {
 }
 
 void Shield_FxDraw(LightCtx *ctx) {
-    MeshObj *mesh = ctx->mesh;
-    u32 **lists = ctx->colorLists;
+    MeshObj *mesh = F5_PTR_GET(ctx->mesh, MeshObj);
+    F5_PTR_CELL(u32) *lists = F5_PTR_GET(ctx->colorLists, F5_PTR_CELL(u32));
     s32 count = mesh->numVerts;
-    Vec3s *norm = mesh->normals;
+    Vec3s *norm = F5_PTR_GET(mesh->normals, Vec3s);
 
     while (count > 0) {
         f32 r, g, b, a;
@@ -390,8 +390,8 @@ void Shield_FxDraw(LightCtx *ctx) {
         a = (a < 0.0f) ? 0.0f : ((a > 255.0f) ? 255.0f : a);
 
         rgba = ((s32)r << 24) | ((s32)g << 16) | ((s32)b << 8) | (s32)a;
-        while (*lists != NULL) {
-            **lists = rgba;
+        while (F5_PTR_GET(*lists, u32) != NULL) {
+            *F5_PTR_GET(*lists, u32) = rgba;
             lists++;
         }
         count--;
@@ -399,8 +399,8 @@ void Shield_FxDraw(LightCtx *ctx) {
         lists++;
     }
 
-    ctx->mesh->flags |= 0x20;
-    ctx->mesh->flags &= ~0x180;
+    F5_PTR_GET(ctx->mesh, MeshObj)->flags |= 0x20;
+    F5_PTR_GET(ctx->mesh, MeshObj)->flags &= ~0x180;
 }
 
 void Shield_FxUpdate(LightSet *arg0, f32 arg1) {
@@ -477,7 +477,7 @@ static __inline__ void Shield_FxStartRipple(ShieldRipple *rip, u8 *colors, s32 c
 }
 
 s32 Shield_Handler(GameObj *obj, u16 msg, void *data) {
-    ShieldVars *shield = (ShieldVars *)obj->data;
+    ShieldVars *shield = (ShieldVars *)F5_PTR_GET(obj->data, void);
     ShieldActor *a;
     ShieldRipple *rip;
     s32 i;
@@ -486,9 +486,9 @@ s32 Shield_Handler(GameObj *obj, u16 msg, void *data) {
     case MSG_CREATE: {
         a = (ShieldActor *)data;
         shield = (ShieldVars *)heap_alloc(sizeof(ShieldVars), 0);
-        obj->data = shield;
-        obj->frame = &shield->body.frame;
-        shield->actor = a;
+        F5_PTR_SET(obj->data, void, shield);
+        F5_PTR_SET(obj->frame, ObjFrame, &shield->body.frame);
+        F5_PTR_SET(shield->actor, ShieldActor, a);
         shield->body.frame.pos.x = a->pos.x;
         shield->body.frame.pos.y = a->pos.y;
         shield->body.frame.pos.z = a->pos.z;
@@ -501,12 +501,12 @@ s32 Shield_Handler(GameObj *obj, u16 msg, void *data) {
         shield->body.vel.x = shield->body.vel.y = shield->body.vel.z = 0.0f;
         shield->farTicks = 0;
         shield->state = 0;
-        shield->inst = hob_inst_create("shield");
-        obj->inst = shield->inst;
-        Shield_FxInit(&shield->fx, shield->inst);
-        shield->inst->def->shapes = NULL;
-        shield->inst->def->radiusSq = 1.0f;
-        shield->inst->def->center.x = shield->inst->def->center.y = shield->inst->def->center.z = 0.0f;
+        F5_PTR_SET(shield->inst, ModelInst, hob_inst_create("shield"));
+        F5_PTR_SET(obj->inst, ModelInst, F5_PTR_GET(shield->inst, ModelInst));
+        Shield_FxInit(&shield->fx, F5_PTR_GET(shield->inst, ModelInst));
+        F5_PTR_SET(F5_PTR_GET(F5_PTR_GET(shield->inst, ModelInst)->def, ModelDef)->shapes, void, NULL);
+        F5_PTR_GET(F5_PTR_GET(shield->inst, ModelInst)->def, ModelDef)->radiusSq = 1.0f;
+        F5_PTR_GET(F5_PTR_GET(shield->inst, ModelInst)->def, ModelDef)->center.x = F5_PTR_GET(F5_PTR_GET(shield->inst, ModelInst)->def, ModelDef)->center.y = F5_PTR_GET(F5_PTR_GET(shield->inst, ModelInst)->def, ModelDef)->center.z = 0.0f;
         rip = Shield_FxFindFree(&shield->fx);
         Shield_FxStartRipple(rip, F5_PTR_GET(shield_col, u8) + 0x18, 1);
         rip->threshold = 40000.0f;
@@ -519,26 +519,26 @@ s32 Shield_Handler(GameObj *obj, u16 msg, void *data) {
         rip->rate = 0.0f;
         rip->age = 0.5f;
         shield->timer = 0.0f;
-        shield->scale.x = (1.0f / shield->inst->def->radius) * a->scale.x;
-        shield->radius = shield->inst->def->sphereScale * shield->actor->scale.x;
-        pose_to_mtx34_scaled(&shield->inst->local, &shield->body.frame, shield->scale.x);
+        shield->scale.x = (1.0f / F5_PTR_GET(F5_PTR_GET(shield->inst, ModelInst)->def, ModelDef)->radius) * a->scale.x;
+        shield->radius = F5_PTR_GET(F5_PTR_GET(shield->inst, ModelInst)->def, ModelDef)->sphereScale * F5_PTR_GET(shield->actor, ShieldActor)->scale.x;
+        pose_to_mtx34_scaled(&F5_PTR_GET(shield->inst, ModelInst)->local, &shield->body.frame, shield->scale.x);
         actor_list_add(g_ObjListIds[6], obj);
         actor_list_add(g_ObjListIds[14], obj);
         break;
     }
     case MSG_DESTROY:
-        heap_free(shield->fx.colors);
-        shield->actor->objId = 0xFFFF;
+        heap_free(F5_PTR_GET(shield->fx.colors, void));
+        F5_PTR_GET(shield->actor, ShieldActor)->objId = 0xFFFF;
         if (shield->state == 0) {
-            Map_AllocNode(shield->actor, &shield->actor->pos);
+            Map_AllocNode(F5_PTR_GET(shield->actor, ShieldActor), &F5_PTR_GET(shield->actor, ShieldActor)->pos);
         }
-        hob_inst_destroy(shield->inst);
+        hob_inst_destroy(F5_PTR_GET(shield->inst, ModelInst));
         break;
     case MSG_UPDATE: {
         f32 dt = *(f32 *)data;
         u8 state = shield->state;
         if (state == 0) {
-            if (shield->actor->removeWhenFar != 0) {
+            if (F5_PTR_GET(shield->actor, ShieldActor)->removeWhenFar != 0) {
                 if (level_obj_in_despawn_range(&shield->body.frame.pos) != 0) {
                     shield->farTicks = 0;
                 } else {
@@ -549,7 +549,7 @@ s32 Shield_Handler(GameObj *obj, u16 msg, void *data) {
                     }
                 }
             }
-            a = shield->actor;
+            a = F5_PTR_GET(shield->actor, ShieldActor);
             if (a->flag != 0 && g_ScriptFlags[a->flag - 1] == a->flagValue) {
                 shield->state = 1;
             }
@@ -615,23 +615,23 @@ s32 Shield_Handler(GameObj *obj, u16 msg, void *data) {
     }
     case MSG_DRAW: {
         DrawMsg *draw = (DrawMsg *)data;
-        if (Model_IsVisible(draw->view, shield->inst, &shield->body.frame, shield->radius) != 0) {
+        if (Model_IsVisible(F5_PTR_GET(draw->view, void), F5_PTR_GET(shield->inst, ModelInst), &shield->body.frame, shield->radius) != 0) {
             void *root;
-            Shield_FxDraw(&shield->fx);
+            Shield_FxDraw((LightCtx *)&shield->fx);
             do {
-                shield->inst->drawNext = (root = *draw->view);
+                F5_PTR_SET(F5_PTR_GET(shield->inst, ModelInst)->drawNext, void, (root = F5_PTR_LOAD(F5_PTR_GET(draw->view, void), void)));
             } while (0);
             if (root != NULL) {
-                F5_PTR_STORE((u8 *)shield->inst->drawNext + 4, void, &shield->inst->drawNext);
+                F5_PTR_STORE((u8 *)F5_PTR_GET(F5_PTR_GET(shield->inst, ModelInst)->drawNext, void) + 4, void, &F5_PTR_GET(shield->inst, ModelInst)->drawNext);
             }
-            shield->inst->drawPrev = NULL;
-            *draw->view = &shield->inst->drawNext;
+            F5_PTR_SET(F5_PTR_GET(shield->inst, ModelInst)->drawPrev, void, NULL);
+            F5_PTR_STORE(F5_PTR_GET(draw->view, void), void, &F5_PTR_GET(shield->inst, ModelInst)->drawNext);
         }
         break;
     }
     case MSG_HIT: {
         HitMsg *hit = (HitMsg *)data;
-        if (hit->type != 7 && hit->pos != NULL) {
+        if (hit->type != 7 && F5_PTR_GET(hit->pos, void) != NULL) {
             void *color;
             i = 0xC;
             switch (hit->type) {
@@ -651,15 +651,15 @@ s32 Shield_Handler(GameObj *obj, u16 msg, void *data) {
                 color = NULL;
                 break;
             }
-            ion_flash_spawn(hit->pos, 0.2f, 1.4f, color);
+            ion_flash_spawn(F5_PTR_GET(hit->pos, void), 0.2f, 1.4f, color);
             sndAddEmitter(0, &shield->body.frame.pos, &shield->body.vel, 16.0f, 0.8f, 0, 0xB, 0x7F, 0x50);
             if (shield->state == 0) {
                 rip = Shield_FxFindFree(&shield->fx);
                 if (rip != NULL) {
                     Mat34 inv;
                     Vec3 dir;
-                    hal_MtxInverse(&inv, &shield->inst->local);
-                    hal_MtxRotateVector(&inv, (u8 *)hit->pos + 0xC, &dir);
+                    hal_MtxInverse(&inv, &F5_PTR_GET(shield->inst, ModelInst)->local);
+                    hal_MtxRotateVector(&inv, (u8 *)F5_PTR_GET(hit->pos, void) + 0xC, &dir);
                     hal_VecNormalize(&dir);
                     Shield_FxStartRipple(rip, F5_PTR_GET(shield_col, u8) + i * 4, 1);
                     rip->threshold = k_shield_ripple_threshold;
@@ -714,7 +714,7 @@ static inline void start_ripple(ShieldFxRipple *rip, u8 *colors, s32 count) {
 }
 
 s32 Shield_FxHandler(ShieldFxObj *obj, u16 msg, void *data) {
-    ShieldFxVars *shield = obj->data;
+    ShieldFxVars *shield = F5_PTR_GET(obj->data, ShieldFxVars);
 
     switch (msg) {
     case MSG_CREATE: {
@@ -727,15 +727,15 @@ s32 Shield_FxHandler(ShieldFxObj *obj, u16 msg, void *data) {
         f32 big;
 
         shield = (ShieldFxVars *)heap_alloc(0x180, 0);
-        obj->data = shield;
-        obj->frame = &shield->body.frame;
+        F5_PTR_SET(obj->data, ShieldFxVars, shield);
+        F5_PTR_SET(obj->frame, Frame, &shield->body.frame);
         shield->body = d->body;
         shield->state = 0;
-        shield->inst = hob_inst_create(d->model);
-        obj->inst = shield->inst;
-        Shield_FxInit(&shield->fx, shield->inst);
-        shield->inst->def->shapes = NULL;
-        inv = 1.0f / shield->inst->def->radius;
+        F5_PTR_SET(shield->inst, ShieldModelInst, hob_inst_create(F5_PTR_GET(d->model, char)));
+        F5_PTR_SET(obj->inst, ShieldModelInst, F5_PTR_GET(shield->inst, ShieldModelInst));
+        Shield_FxInit(&shield->fx, F5_PTR_GET(shield->inst, ShieldModelInst));
+        F5_PTR_SET(F5_PTR_GET(F5_PTR_GET(shield->inst, ShieldModelInst)->def, ShieldModelDef)->shapes, void, NULL);
+        inv = 1.0f / F5_PTR_GET(F5_PTR_GET(shield->inst, ShieldModelInst)->def, ShieldModelDef)->radius;
         shield->scale.x = inv * d->scale.x;
         shield->scale.y = inv * d->scale.y;
         {
@@ -749,7 +749,7 @@ s32 Shield_FxHandler(ShieldFxObj *obj, u16 msg, void *data) {
                 big = sz;
             }
             if ((((u32)shield) << 1) & 1U) { f32 a = shield->scale.x; f32 b = shield->scale.y; sz = a + a; shield->scale.x = sz + b; }
-            shield->radius = shield->inst->def->sphereScale * big;
+            shield->radius = F5_PTR_GET(F5_PTR_GET(shield->inst, ShieldModelInst)->def, ShieldModelDef)->sphereScale * big;
         }
         actor_list_add(g_ObjListIds[6], obj);
         actor_list_add(g_ObjListIds[14], obj);
@@ -768,8 +768,8 @@ s32 Shield_FxHandler(ShieldFxObj *obj, u16 msg, void *data) {
         break;
     }
     case MSG_DESTROY:
-        heap_free(shield->fx.fxData);
-        hob_inst_destroy(shield->inst);
+        heap_free(F5_PTR_GET(shield->fx.fxData, void));
+        hob_inst_destroy(F5_PTR_GET(shield->inst, ShieldModelInst));
         break;
     case MSG_UPDATE: {
         f32 dt = *(f32 *)data;
@@ -780,7 +780,7 @@ s32 Shield_FxHandler(ShieldFxObj *obj, u16 msg, void *data) {
         hal_MtxMul(&pm, &shield->attach, &world);
         matrix_scatter_copy_orthonormalize(&shield->body.frame, &world);
         shield->body.vel = parent->vel;
-        Shield_FxUpdate(&shield->fx, dt);
+        Shield_FxUpdate((LightSet *)&shield->fx, dt);
         break;
     }
     case MSG_DRAW: {
@@ -793,18 +793,18 @@ s32 Shield_FxHandler(ShieldFxObj *obj, u16 msg, void *data) {
             }
         }
         if (i < 4) {
-            if (Model_IsVisible(args->view, shield->inst, &shield->body.frame, shield->radius) != 0) {
-                pose_to_mtx34_vec_scale(&shield->inst->local, &shield->body.frame, &shield->scale);
-                Shield_FxDraw(&shield->fx);
+            if (Model_IsVisible(F5_PTR_GET(args->view, HalView), F5_PTR_GET(shield->inst, ShieldModelInst), &shield->body.frame, shield->radius) != 0) {
+                pose_to_mtx34_vec_scale(&F5_PTR_GET(shield->inst, ShieldModelInst)->local, &shield->body.frame, &shield->scale);
+                Shield_FxDraw((LightCtx *)&shield->fx);
                 {
-                    ShieldModelInst *inst = shield->inst;
+                    ShieldModelInst *inst = F5_PTR_GET(shield->inst, ShieldModelInst);
                     if ((((u32)shield) << 1) & 1U) { shield->state = 1; }
-                    if ((inst->node.drawNext = args->view->root) != NULL) {
-                        shield->inst->node.drawNext->drawPrev = &shield->inst->node;
+                    if (F5_PTR_SET(inst->node.drawNext, ModelNode, F5_PTR_GET(F5_PTR_GET(args->view, HalView)->root, ModelNode)) != NULL) {
+                        F5_PTR_SET(F5_PTR_GET(F5_PTR_GET(shield->inst, ShieldModelInst)->node.drawNext, ModelNode)->drawPrev, ModelNode, &F5_PTR_GET(shield->inst, ShieldModelInst)->node);
                     }
                 }
-                shield->inst->node.drawPrev = NULL;
-                args->view->root = &shield->inst->node;
+                F5_PTR_SET(F5_PTR_GET(shield->inst, ShieldModelInst)->node.drawPrev, ModelNode, NULL);
+                F5_PTR_SET(F5_PTR_GET(args->view, HalView)->root, ModelNode, &F5_PTR_GET(shield->inst, ShieldModelInst)->node);
             }
         }
         break;
@@ -813,7 +813,7 @@ s32 Shield_FxHandler(ShieldFxObj *obj, u16 msg, void *data) {
         ObjHitMsg *hit = (ObjHitMsg *)data;
         if (hit->type != 7) {
             s32 palIdx = 0xC;
-            if (hit->hit != NULL) {
+            if (F5_PTR_GET(hit->hit, WorldHit) != NULL) {
                 void *color;
                 ShieldFxRipple *rip;
 
@@ -834,14 +834,14 @@ s32 Shield_FxHandler(ShieldFxObj *obj, u16 msg, void *data) {
                     color = NULL;
                     break;
                 }
-                ion_flash_spawn(hit->hit, 0.2f, 1.4f, color);
+                ion_flash_spawn(F5_PTR_GET(hit->hit, WorldHit), 0.2f, 1.4f, color);
                 sndAddEmitter(NULL, &shield->body.frame.pos, &shield->body.vel, 16.0f, 0.8f, 0, 0xB, 0x7F, 0x50);
                 rip = find_free_ripple(&shield->fx);
                 if (rip != NULL) {
                     Mtx inv;
                     Vec3f dir;
-                    hal_MtxInverse(&inv, &shield->inst->local);
-                    hal_MtxRotateVector(&inv, &hit->hit->normal, &dir);
+                    hal_MtxInverse(&inv, &F5_PTR_GET(shield->inst, ShieldModelInst)->local);
+                    hal_MtxRotateVector(&inv, &F5_PTR_GET(hit->hit, WorldHit)->normal, &dir);
                     hal_VecNormalize(&dir);
                     start_ripple(rip, F5_PTR_GET(shield_col, u8) + palIdx * 4, 1);
                     rip->threshold = k_shield_ripple_threshold;

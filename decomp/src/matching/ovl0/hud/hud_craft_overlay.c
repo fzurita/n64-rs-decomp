@@ -34,17 +34,17 @@ typedef struct {
 } Vert8;
 typedef struct {
     u8 pad0[8];
-    void *f8;
+    F5_PTR_CELL(void) f8;
 } SubObj;
 typedef struct {
     u8 pad0[0xC];
     u32 flags;
     u8 pad10[0x20 - 0x10];
-    SubObj *sub;
-    Vert8 *verts;
+    F5_PTR_CELL(SubObj) sub;
+    F5_PTR_CELL(Vert8) verts;
 } MeshObj;
 typedef struct {
-    MeshObj *mesh;
+    F5_PTR_CELL(MeshObj) mesh;
 } Holder;
 typedef struct {
     u8 pad0[0x20];
@@ -60,13 +60,14 @@ typedef struct {
 typedef struct {
     u8 c[4];
 } Rgba;
+typedef s16 Pos2s[2];
 typedef struct HudSprite {
-    struct HudSprite *next;
-    struct HudSprite *prev;
+    F5_PTR_CELL(struct HudSprite) next;
+    F5_PTR_CELL(struct HudSprite) prev;
     u16 cols;
     s16 rows;
-    u16 *tiles;
-    s16 (*positions)[2];
+    F5_PTR_CELL(u16) tiles;
+    F5_PTR_CELL(Pos2s) positions;
     s32 flags;
     f32 x;
     f32 y;
@@ -84,27 +85,27 @@ typedef struct {
     Rgba rgba;
 } CockpitFace;
 typedef struct DrawNode {
-    struct DrawNode *next;
-    struct DrawNode *prev;
+    F5_PTR_CELL(struct DrawNode) next;
+    F5_PTR_CELL(struct DrawNode) prev;
 } DrawNode;
 typedef struct {
     u32 root;
-    void *lights;
-    HudSprite *bitmaps;
+    F5_PTR_CELL(void) lights;
+    F5_PTR_CELL(HudSprite) bitmaps;
     u32 backBitmaps;
     s32 width;
     s32 height;
 } HalView;
 typedef struct {
-    HalView *view;
-    void *drawListWorld;
-    void *drawListFx;
-    DrawNode **drawListCockpit;
-    DrawNode **drawListScreen;
+    F5_PTR_CELL(HalView) view;
+    F5_PTR_CELL(void) drawListWorld;
+    F5_PTR_CELL(void) drawListFx;
+    F5_PTR_CELL(F5Ptr32) drawListCockpit;
+    F5_PTR_CELL(F5Ptr32) drawListScreen;
 } DrawMsgArgs;
 typedef struct {
     u32 handler;
-    void *data;
+    F5_PTR_CELL(void) data;
 } GameObj;
 typedef struct {
     u8 pad0[4];
@@ -126,8 +127,8 @@ typedef struct {
     Rgba colour[9];
     u16 introTime;
     u16 pad22A;
-    DrawNode *radarNode;
-    void *radar;
+    F5_PTR_CELL(DrawNode) radarNode;
+    F5_PTR_CELL(void) radar;
     s32 player;
     f32 pulse;
     f32 flash;
@@ -135,8 +136,8 @@ typedef struct {
     f32 healthFlash;
     f32 wipeRate;
     f32 wipe;
-    void *logo;
-    void *logoWnd;
+    F5_PTR_CELL(void) logo;
+    F5_PTR_CELL(void) logoWnd;
     u8 menuState;
     u8 pad259[0xB2B];
     CockpitFace faces[7];
@@ -191,29 +192,29 @@ typedef struct {
     u8 hint_idx;
     u8 active_hint;
     u8 pad7C6[0xC78 - 0x7C6];
-    void *node_next;
-    void *node_prev;
-    void *node_parent;
-    void *node_child;
-    void *node_obj;
+    F5_PTR_CELL(void) node_next;
+    F5_PTR_CELL(void) node_prev;
+    F5_PTR_CELL(void) node_parent;
+    F5_PTR_CELL(void) node_child;
+    F5_PTR_CELL(void) node_obj;
     s32 node_unk14;
     u8 padC90[4];
     f32 node_mtx[12];
-    void *obj_next;
-    void *obj_prev;
-    void *obj_src;
+    F5_PTR_CELL(void) obj_next;
+    F5_PTR_CELL(void) obj_prev;
+    F5_PTR_CELL(void) obj_src;
     s32 obj_flags;
     s32 obj_fog;
     s32 obj_num_verts;
     s32 obj_num_norms;
     f32 obj_lights;
-    void *obj_prims;
-    void *obj_verts;
-    void *obj_norms;
+    F5_PTR_CELL(void) obj_prims;
+    F5_PTR_CELL(void) obj_verts;
+    F5_PTR_CELL(void) obj_norms;
     u8 padCF0[0x30];
-    void *mesh_next;
-    void *mesh_prev;
-    void *mesh_polys;
+    F5_PTR_CELL(void) mesh_next;
+    F5_PTR_CELL(void) mesh_prev;
+    F5_PTR_CELL(void) mesh_polys;
     s32 mesh_num_polys;
     s32 poly_flags;
     s32 poly_off;
@@ -268,12 +269,12 @@ typedef struct {
     s16 arg;
 } HudMenuItem;
 typedef struct HudMenuSprite {
-    struct HudMenuSprite *next;
-    struct HudMenuSprite *prev;
+    F5_PTR_CELL(struct HudMenuSprite) next;
+    F5_PTR_CELL(struct HudMenuSprite) prev;
     u16 cols;
     s16 rows;
-    u16 *tiles;
-    s16 (*positions)[2];
+    F5_PTR_CELL(u16) tiles;
+    F5_PTR_CELL(Pos2s) positions;
     s32 flags;
     f32 x;
     f32 y;
@@ -284,8 +285,8 @@ typedef struct HudMenuSprite {
 } HudMenuSprite;
 typedef struct {
     u32 root;
-    void *lights;
-    HudMenuSprite *bitmaps;
+    F5_PTR_CELL(void) lights;
+    F5_PTR_CELL(HudMenuSprite) bitmaps;
     u32 backBitmaps;
     u32 width;
     s32 height;
@@ -293,8 +294,8 @@ typedef struct {
     f32 zNear;
 } HudMenuView;
 typedef struct HudMenuNode {
-    struct HudMenuNode *next;
-    struct HudMenuNode *prev;
+    F5_PTR_CELL(struct HudMenuNode) next;
+    F5_PTR_CELL(struct HudMenuNode) prev;
     u8 pad8[0x14];
     Matrix3x4 local;
 } HudMenuNode;
@@ -304,17 +305,17 @@ typedef struct {
 } LogoModelInst;
 typedef struct {
     u8 pad0[0x10];
-    void *lights;
+    F5_PTR_CELL(void) lights;
 } LogoWndFn;
 typedef struct {
-    LogoWndFn *fn;
+    F5_PTR_CELL(LogoWndFn) fn;
 } LogoWnd;
 typedef struct {
-    HudMenuView *view;
-    void *drawListWorld;
-    void *drawListFx;
-    HudMenuNode **drawListCockpit;
-    HudMenuNode **drawListScreen;
+    F5_PTR_CELL(HudMenuView) view;
+    F5_PTR_CELL(void) drawListWorld;
+    F5_PTR_CELL(void) drawListFx;
+    F5_PTR_CELL(F5Ptr32) drawListCockpit;
+    F5_PTR_CELL(F5Ptr32) drawListScreen;
 } HudMenuDrawArgs;
 typedef struct {
     u8 pad0[0xC];
@@ -329,7 +330,7 @@ typedef struct {
 } HudMenuCamera;
 typedef struct {
     u32 active;
-    HudMenuCamera *cam0;
+    F5_PTR_CELL(HudMenuCamera) cam0;
 } Viewport;
 typedef struct {
     u8 pad0[0x70];
@@ -341,8 +342,8 @@ typedef struct {
     u8 pad3A[0x1FA];
     s32 player;
     u8 pad238[0x18];
-    LogoModelInst *logo;
-    LogoWnd *logoWnd;
+    F5_PTR_CELL(LogoModelInst) logo;
+    F5_PTR_CELL(LogoWnd) logoWnd;
     u8 menuState;
     u8 pad259[3];
     f32 menuFade;
@@ -382,8 +383,8 @@ typedef struct {
     s16 cell_z;
 } Radar;
 typedef struct {
-    u16 *tile_map;
-    u8 *tile_records;
+    F5_PTR_CELL(u16) tile_map;
+    F5_PTR_CELL(u8) tile_records;
     u8 pad8[0x38 - 8];
     u16 map_width;
     u16 map_height;
@@ -392,26 +393,26 @@ typedef struct {
     f32 m[12];
 } Mat3x4;
 typedef struct {
-    void *next;
-    void *prev;
-    u32 *polys;
+    F5_PTR_CELL(void) next;
+    F5_PTR_CELL(void) prev;
+    F5_PTR_CELL(u32) polys;
     u32 numPolys;
 } HalMesh;
 typedef struct {
-    void *next;
-    void *prev;
-    void *src;
+    F5_PTR_CELL(void) next;
+    F5_PTR_CELL(void) prev;
+    F5_PTR_CELL(void) src;
     s32 flags;
     s32 fog;
     s32 numVerts;
     s32 numNorms;
     s32 lights;
-    HalMesh *prims;
-    Vtx3s *verts;
-    void *norms;
+    F5_PTR_CELL(HalMesh) prims;
+    F5_PTR_CELL(Vtx3s) verts;
+    F5_PTR_CELL(void) norms;
 } HalObj;
 typedef struct {
-    HalObj *obj;
+    F5_PTR_CELL(HalObj) obj;
 } NamedNode;
 typedef struct {
     u32 flags;
@@ -439,10 +440,10 @@ typedef struct {
     s8 mat_unk10;
     s8 mat_pad11[3];
     char mat_name[0x10];
-    void *tex_mip0;
+    F5_PTR_CELL(void) tex_mip0;
     u8 tex_pad[0x1C];
-    void *tex_pal;
-    char *tex_name;
+    F5_PTR_CELL(void) tex_pal;
+    F5_PTR_CELL(char) tex_name;
     s16 tex_w;
     s16 tex_h;
     s8 tex_mipCount;
@@ -454,11 +455,11 @@ typedef struct {
     s16 cellX;
     s16 cellZ;
     Mat3x4 screenMtx;
-    void *node_next;
-    void *node_prev;
-    void *node_parent;
-    void *node_children;
-    HalObj *node_objects;
+    F5_PTR_CELL(void) node_next;
+    F5_PTR_CELL(void) node_prev;
+    F5_PTR_CELL(void) node_parent;
+    F5_PTR_CELL(void) node_children;
+    F5_PTR_CELL(HalObj) node_objects;
     s32 node_unk14;
     u8 node_pad[0x34];
     HalObj obj;
@@ -496,7 +497,7 @@ typedef struct {
 } RadarObj;
 typedef struct {
     u8 pad0[8];
-    Vec3f *pos;
+    F5_PTR_CELL(Vec3f) pos;
 } RadarTargetObj;
 typedef struct {
     u16 ofs;
@@ -518,7 +519,7 @@ typedef struct {
     u8 pad0[0x10];
     Vec3f pos;
     u8 pad1C[0x10];
-    LevelActor *link;
+    F5_PTR_CELL(LevelActor) link;
     s32 flagOn;
     s32 cntOn;
     s32 cntOnVal;
@@ -554,9 +555,9 @@ typedef struct {
 } RadarArrowTri;
 typedef struct {
     u8 pad0[0x900];
-    Vtx3s *verts;
+    F5_PTR_CELL(Vtx3s) verts;
     u8 pad904[0x3C];
-    RadarArrowTri *tri_ptr;
+    F5_PTR_CELL(RadarArrowTri) tri_ptr;
     s32 tri_cnt;
     u8 pad948[0xAF4 - 0x948];
     RadarArrowTri tri_base;
@@ -583,7 +584,7 @@ typedef struct {
     u8 pad890[0x1C];
     Mat3x4 localMtx;
     u8 pad8DC[0x24];
-    void *verts_ptr;
+    F5_PTR_CELL(void) verts_ptr;
     u8 pad904[0x44];
     u8 verts[0x58];
     u8 ckpVerts[0x298];
@@ -717,7 +718,7 @@ extern void * Player_GetFrame(s32);
 void hud_craft_pause_init(PauseMenu *arg0, f32 arg1);
 void hud_craft_pause_render(HudMenuDrawArgs *args, HudMenuState *h);
 f32 hud_craft_player_bit(s32 arg0);
-RadarState *hud_craft_radar_assets_init(void **arg0, Mat3x4 **arg1);
+RadarState *hud_craft_radar_assets_init(void *arg0, Mat3x4 **arg1);
 void hud_craft_radar_reset(RadarResetState *r);
 void hud_craft_radar_clear(void);
 void hud_craft_radar_emit_update(void *arg0, f32 arg1);
@@ -884,13 +885,13 @@ void Hud_SetupFace(QuadInfo *arg0, Holder *arg1, u8 arg2) {
     u32 best;
     u32 i;
 
-    arg1->mesh->flags &= ~8U;
-    arg1->mesh->flags |= 0x20000U;
+    F5_PTR_GET(arg1->mesh, MeshObj)->flags &= ~8U;
+    F5_PTR_GET(arg1->mesh, MeshObj)->flags |= 0x20000U;
     arg0->f20 = 0xC;
     arg0->f24 = 0x0A0C9005U;
     arg0->f28 = 0;
 
-    verts = arg1->mesh->verts;
+    verts = F5_PTR_GET(F5_PTR_GET(arg1->mesh, MeshObj)->verts, Vert8);
 
     best = 0;
     for (i = 1; i < 4; i++) {
@@ -937,7 +938,7 @@ void Hud_SetupFace(QuadInfo *arg0, Holder *arg1, u8 arg2) {
     if (arg2 != 0) {
         arg0->f20 |= 2;
     }
-    arg1->mesh->sub->f8 = &arg0->f20;
+    F5_PTR_SET(F5_PTR_GET(F5_PTR_GET(arg1->mesh, MeshObj)->sub, SubObj)->f8, void, &arg0->f20);
 }
 
 static __inline__ void Hud_Layout(Hud *h, s32 slot, u16 *tex, s16 (*pos)[2], s16 x, s16 y, f64 scale, u32 flags) {
@@ -946,12 +947,12 @@ static __inline__ void Hud_Layout(Hud *h, s32 slot, u16 *tex, s16 (*pos)[2], s16
     f32 sx = (f32)Subtitles_LayoutWidth() / 320.0f;
     f32 sy = (f32)Subtitles_LayoutHeight() / 224.0f;
 
-    s->prev = NULL;
-    s->next = NULL;
+    F5_PTR_SET(s->prev, struct HudSprite, NULL);
+    F5_PTR_SET(s->next, struct HudSprite, NULL);
     s->rows = 1;
     s->cols = 1;
-    s->tiles = tex;
-    s->positions = pos;
+    F5_PTR_SET(s->tiles, u16, tex);
+    F5_PTR_SET(s->positions, Pos2s, pos);
     if (pos != NULL) {
         sflags |= 0x10;
     }
@@ -1014,7 +1015,7 @@ s32 hud_craft_actor_handler(GameObj *obj, u16 msg, void *data) {
     u8 name[20];
     void *mtx;
     s32 inCockpit;
-    Hud *sv = obj->data;
+    Hud *sv = F5_PTR_GET(obj->data, void);
     s32 i;
 
     switch (msg) {
@@ -1022,7 +1023,7 @@ s32 hud_craft_actor_handler(GameObj *obj, u16 msg, void *data) {
             void *o;
 
             sv = heap_alloc(0xF80, 0);
-            obj->data = sv;
+            F5_PTR_SET(obj->data, void, sv);
             Hud_Layout(sv, 0, &sv->wipeTex[1], NULL, 0, 0, 1.0f, 0);
             sv->spr[0].flags |= 0x02400003;
             g_WipeColour.c[0] = g_WipeColour.c[1] = g_WipeColour.c[2] = g_WipeColour.c[3] = 0;
@@ -1056,7 +1057,7 @@ s32 hud_craft_actor_handler(GameObj *obj, u16 msg, void *data) {
             sv->colour[8].c[2] = 0xC;
             sv->spr[8].flags |= 0x02400003;
 
-            sv->radar = hud_craft_radar_assets_init(&sv->radarNode, &mtx);
+            F5_PTR_SET(sv->radar, void, hud_craft_radar_assets_init(&sv->radarNode, &mtx));
             hal_MtxSetScale(mtx, 0.13f, 0.13f, 0.2f);
             vec3_add_inplace(mtx, 0.55f, -0.372f, 0.9f);
 
@@ -1117,16 +1118,16 @@ s32 hud_craft_actor_handler(GameObj *obj, u16 msg, void *data) {
 
             if (1) {
                 hob_model_load("gnrc_stuff/r_logo_ref", 0, 0, 0);
-                sv->logo = hob_inst_create("r_logo_ref");
-                Model_SetDrawFlags(sv->logo, 0, 0x30440000, 0x100008);
+                F5_PTR_SET(sv->logo, void, hob_inst_create("r_logo_ref"));
+                Model_SetDrawFlags(F5_PTR_GET(sv->logo, void), 0, 0x30440000, 0x100008);
                 if (g_GameInfoFlags & 1) {
-                    Model_SetDrawFlags(sv->logo, 0, 0x10420000, 0x31C00000);
+                    Model_SetDrawFlags(F5_PTR_GET(sv->logo, void), 0, 0x10420000, 0x31C00000);
                 }
             } else {
                 hob_model_load("gnrc_stuff/r_logo", 0, 1, 0x30440000);
-                sv->logo = hob_inst_create("r_logo_ref");
+                F5_PTR_SET(sv->logo, void, hob_inst_create("r_logo_ref"));
             }
-            sv->logoWnd = hob_inst_find_tag_by_name(sv->logo, "wnd_a");
+            F5_PTR_SET(sv->logoWnd, void, hob_inst_find_tag_by_name(F5_PTR_GET(sv->logo, void), "wnd_a"));
             sv->menuState = 0;
             sv->wipeTex[0] = tex_load_single("ov/ov_wb", 0, 0);
             sv->wipeTex[1] = tex_load_single("ov/ov_wp", 0, 0);
@@ -1136,7 +1137,7 @@ s32 hud_craft_actor_handler(GameObj *obj, u16 msg, void *data) {
             break;
         }
         case MSG_RESET:
-            sv->spr[1].tiles = &sv->font[g_GameState.lives];
+            F5_PTR_SET(sv->spr[1].tiles, u16, &sv->font[g_GameState.lives]);
             sv->introTime = 0;
             sv->pulse = 0.0f;
             sv->flash = 0.0f;
@@ -1148,8 +1149,8 @@ s32 hud_craft_actor_handler(GameObj *obj, u16 msg, void *data) {
             sv->wipeRand = (u8)(Rand_Next() & 1);
             break;
         case MSG_DESTROY:
-            hob_inst_destroy(sv->logo);
-            heap_free(sv->radar);
+            hob_inst_destroy(F5_PTR_GET(sv->logo, void));
+            heap_free(F5_PTR_GET(sv->radar, void));
             break;
         case MSG_UPDATE: {
             f32 *dtp = (f32 *)data;
@@ -1192,7 +1193,7 @@ s32 hud_craft_actor_handler(GameObj *obj, u16 msg, void *data) {
             }
             sv->ammoTex[0] = sv->font[i / 10];
             sv->ammoTex[1] = sv->font[i % 10];
-            sv->spr[4].tiles = (i >= 10) ? &sv->ammoTex[0] : &sv->ammoTex[1];
+            F5_PTR_SET(sv->spr[4].tiles, u16, (i >= 10) ? &sv->ammoTex[0] : &sv->ammoTex[1]);
             if ((sv->spr[4].cols = (i >= 10) ? 2 : 1) == 1) {
                 sv->spr[4].x = (f32)Subtitles_LayoutWidth() * -127.0f / 320.0f;
             } else if (g_GameInfoFlags & 1) {
@@ -1200,7 +1201,7 @@ s32 hud_craft_actor_handler(GameObj *obj, u16 msg, void *data) {
             } else {
                 sv->spr[4].x = (f32)Subtitles_LayoutWidth() * -131.0f / 320.0f;
             }
-            hud_craft_radar_emit_update(sv->radar, *dtp);
+            hud_craft_radar_emit_update(F5_PTR_GET(sv->radar, void), *dtp);
             if (sv->wipe > 0.0f) {
                 sv->wipe -= sv->wipeRate * *dtp;
                 if (sv->wipe <= 0.0f) {
@@ -1213,24 +1214,24 @@ s32 hud_craft_actor_handler(GameObj *obj, u16 msg, void *data) {
             DrawMsgArgs *args = (DrawMsgArgs *)data;
             inCockpit = 0;
             if (g_CurrentLevelId != 0x14) {
-                hud_craft_radar_reset(sv->radar);
-                if (F5_PTR_GET(g_ViewCamera, Camera)->mode == 3 && (g_PlayerCtrlFlags & 0x10) && hud_craft_radar_flags_b(sv->radar)) {
-                    DrawNode *node = sv->radarNode;
-                    if ((node->next = *args->drawListCockpit) != NULL) {
-                        node->next->prev = node;
+                hud_craft_radar_reset(F5_PTR_GET(sv->radar, void));
+                if (F5_PTR_GET(g_ViewCamera, Camera)->mode == 3 && (g_PlayerCtrlFlags & 0x10) && hud_craft_radar_flags_b(F5_PTR_GET(sv->radar, void))) {
+                    DrawNode *node = F5_PTR_GET(sv->radarNode, DrawNode);
+                    if (F5_PTR_SET(node->next, struct DrawNode, F5_PTR_LOAD(F5_PTR_GET(args->drawListCockpit, F5Ptr32), DrawNode)) != NULL) {
+                        F5_PTR_SET(F5_PTR_GET(node->next, struct DrawNode)->prev, struct DrawNode, node);
                     }
-                    node->prev = NULL;
-                    *args->drawListCockpit = node;
+                    F5_PTR_SET(node->prev, struct DrawNode, NULL);
+                    F5_PTR_STORE(F5_PTR_GET(args->drawListCockpit, F5Ptr32), DrawNode, node);
                     inCockpit = 1;
                 }
                 if (!(g_LoopFlags & 0x180) || !(g_HudAlpha <= 0.0f) || F5_PTR_GET(g_ViewCamera, Camera)->mode == 3) {
                     if (!inCockpit) {
-                        DrawNode *node = sv->radarNode;
-                        if ((node->next = *args->drawListScreen) != NULL) {
-                            node->next->prev = node;
+                        DrawNode *node = F5_PTR_GET(sv->radarNode, DrawNode);
+                        if (F5_PTR_SET(node->next, struct DrawNode, F5_PTR_LOAD(F5_PTR_GET(args->drawListScreen, F5Ptr32), DrawNode)) != NULL) {
+                            F5_PTR_SET(F5_PTR_GET(node->next, struct DrawNode)->prev, struct DrawNode, node);
                         }
-                        node->prev = NULL;
-                        *args->drawListScreen = node;
+                        F5_PTR_SET(node->prev, struct DrawNode, NULL);
+                        F5_PTR_STORE(F5_PTR_GET(args->drawListScreen, F5Ptr32), DrawNode, node);
                     }
                     for (i = 8; i >= 0; i--) {
                         s32 slot;
@@ -1268,17 +1269,17 @@ s32 hud_craft_actor_handler(GameObj *obj, u16 msg, void *data) {
                             sv->spr[i].rgba.c[1] = sv->colour[i].c[1];
                             sv->spr[i].rgba.c[2] = sv->colour[i].c[2];
                             sv->spr[i].rgba.c[3] = (u8)(u32)((f32)sv->colour[i].c[3] * g_HudAlpha);
-                            if ((sv->spr[slot].next = args->view->bitmaps) != NULL) {
-                                sv->spr[slot].next->prev = &sv->spr[slot];
+                            if (F5_PTR_SET(sv->spr[slot].next, struct HudSprite, F5_PTR_GET(F5_PTR_GET(args->view, HalView)->bitmaps, HudSprite)) != NULL) {
+                                F5_PTR_SET(F5_PTR_GET(sv->spr[slot].next, struct HudSprite)->prev, struct HudSprite, &sv->spr[slot]);
                             }
-                            sv->spr[slot].prev = NULL;
-                            args->view->bitmaps = &sv->spr[slot];
+                            F5_PTR_SET(sv->spr[slot].prev, struct HudSprite, NULL);
+                            F5_PTR_SET(F5_PTR_GET(args->view, HalView)->bitmaps, HudSprite, &sv->spr[slot]);
                         }
                         if (sv->hasCockpit && F5_PTR_GET(g_ViewCamera, Camera)->mode == 3) {
                             switch (i) {
                                 case HUDSPR_SECONDARY:
                                     if (Player_GetCraftType(0) != 4 && g_GameState.profileSecondary != 0xFF) {
-                                        Hud_SetText(&sv->faces[0], sv->spr[i].tiles[0], &sv->colour[i]);
+                                        Hud_SetText(&sv->faces[0], F5_PTR_GET(sv->spr[i].tiles, u16)[0], &sv->colour[i]);
                                     } else {
                                         Hud_SetText(&sv->faces[0], 0xFFFF, &sv->colour[i]);
                                     }
@@ -1286,13 +1287,13 @@ s32 hud_craft_actor_handler(GameObj *obj, u16 msg, void *data) {
                                 case HUDSPR_AMMO:
                                     if (Player_GetCraftType(0) != 4 && g_GameState.profileSecondary != 0xFF) {
                                         if (sv->spr[i].cols > 1) {
-                                            Hud_SetText(&sv->faces[1], sv->spr[i].tiles[0], &sv->colour[i]);
-                                            Hud_SetText(&sv->faces[2], sv->spr[i].tiles[1], &sv->colour[i]);
+                                            Hud_SetText(&sv->faces[1], F5_PTR_GET(sv->spr[i].tiles, u16)[0], &sv->colour[i]);
+                                            Hud_SetText(&sv->faces[2], F5_PTR_GET(sv->spr[i].tiles, u16)[1], &sv->colour[i]);
                                             Hud_SetText(&sv->faces[3], 0xFFFF, &sv->colour[i]);
                                         } else {
                                             Hud_SetText(&sv->faces[1], 0xFFFF, &sv->colour[i]);
                                             Hud_SetText(&sv->faces[2], 0xFFFF, &sv->colour[i]);
-                                            Hud_SetText(&sv->faces[3], sv->spr[i].tiles[0], &sv->colour[i]);
+                                            Hud_SetText(&sv->faces[3], F5_PTR_GET(sv->spr[i].tiles, u16)[0], &sv->colour[i]);
                                         }
                                     } else {
                                         Hud_SetText(&sv->faces[1], 0xFFFF, &sv->colour[i]);
@@ -1302,16 +1303,16 @@ s32 hud_craft_actor_handler(GameObj *obj, u16 msg, void *data) {
                                     break;
                                 case HUDSPR_SEC_LEVEL:
                                     if (Player_GetCraftType(0) != 4 && g_GameState.profileSecondary != 0xFF) {
-                                        Hud_SetText(&sv->faces[6], sv->spr[i].tiles[0], &sv->colour[i]);
+                                        Hud_SetText(&sv->faces[6], F5_PTR_GET(sv->spr[i].tiles, u16)[0], &sv->colour[i]);
                                     } else {
                                         Hud_SetText(&sv->faces[6], 0xFFFF, &sv->colour[i]);
                                     }
                                     break;
                                 case HUDSPR_LIVES:
-                                    Hud_SetText(&sv->faces[4], sv->spr[i].tiles[0], &sv->colour[i]);
+                                    Hud_SetText(&sv->faces[4], F5_PTR_GET(sv->spr[i].tiles, u16)[0], &sv->colour[i]);
                                     break;
                                 case HUDSPR_CRAFT:
-                                    Hud_SetText(&sv->faces[5], sv->spr[i].tiles[0], &sv->colour[i]);
+                                    Hud_SetText(&sv->faces[5], F5_PTR_GET(sv->spr[i].tiles, u16)[0], &sv->colour[i]);
                                     break;
                             }
                         }
@@ -1324,21 +1325,21 @@ s32 hud_craft_actor_handler(GameObj *obj, u16 msg, void *data) {
             if (sv->wipe > 0.0f) {
                 sv->spr[0].rgba = g_WipeColour;
                 sv->spr[0].rgba.c[3] = 0xFF;
-                sv->spr[0].x = (f32)(-args->view->width / 2);
-                sv->spr[0].y = (f32)(-args->view->height / 2);
-                sv->spr[0].x = (f32)(args->view->width / 2) - (f32)args->view->width * ((g_WipeColour.c[3] == 0) ? sv->wipe : (1.0f - sv->wipe));
-                if (sv->spr[0].x <= (f32)(-args->view->width / 2 + 1)) {
-                    sv->spr[0].tiles = &sv->wipeTex[0];
+                sv->spr[0].x = (f32)(-F5_PTR_GET(args->view, HalView)->width / 2);
+                sv->spr[0].y = (f32)(-F5_PTR_GET(args->view, HalView)->height / 2);
+                sv->spr[0].x = (f32)(F5_PTR_GET(args->view, HalView)->width / 2) - (f32)F5_PTR_GET(args->view, HalView)->width * ((g_WipeColour.c[3] == 0) ? sv->wipe : (1.0f - sv->wipe));
+                if (sv->spr[0].x <= (f32)(-F5_PTR_GET(args->view, HalView)->width / 2 + 1)) {
+                    F5_PTR_SET(sv->spr[0].tiles, u16, &sv->wipeTex[0]);
                 } else {
-                    sv->spr[0].tiles = &sv->wipeTex[1];
+                    F5_PTR_SET(sv->spr[0].tiles, u16, &sv->wipeTex[1]);
                 }
-                sv->spr[0].scaleX = (f32)args->view->width / 14.0f;
-                sv->spr[0].scaleY = (f32)args->view->height / 5.0f;
-                if ((sv->spr[0].next = args->view->bitmaps) != NULL) {
-                    sv->spr[0].next->prev = &sv->spr[0];
+                sv->spr[0].scaleX = (f32)F5_PTR_GET(args->view, HalView)->width / 14.0f;
+                sv->spr[0].scaleY = (f32)F5_PTR_GET(args->view, HalView)->height / 5.0f;
+                if (F5_PTR_SET(sv->spr[0].next, struct HudSprite, F5_PTR_GET(F5_PTR_GET(args->view, HalView)->bitmaps, HudSprite)) != NULL) {
+                    F5_PTR_SET(F5_PTR_GET(sv->spr[0].next, struct HudSprite)->prev, struct HudSprite, &sv->spr[0]);
                 }
-                sv->spr[0].prev = NULL;
-                args->view->bitmaps = &sv->spr[0];
+                F5_PTR_SET(sv->spr[0].prev, struct HudSprite, NULL);
+                F5_PTR_SET(F5_PTR_GET(args->view, HalView)->bitmaps, HudSprite, &sv->spr[0]);
             }
             break;
         }
@@ -1386,27 +1387,27 @@ void hud_craft_pause_init(PauseMenu *arg0, f32 arg1) {
         arg0->menu_id = 0;
         arg0->btn_lock = 1;
         arg0->save_timer = 0;
-        arg0->node_child = NULL;
-        arg0->node_parent = NULL;
-        arg0->node_prev = NULL;
-        arg0->node_next = NULL;
-        arg0->node_obj = &arg0->obj_next;
+        F5_PTR_SET(arg0->node_child, void, NULL);
+        F5_PTR_SET(arg0->node_parent, void, NULL);
+        F5_PTR_SET(arg0->node_prev, void, NULL);
+        F5_PTR_SET(arg0->node_next, void, NULL);
+        F5_PTR_SET(arg0->node_obj, void, &arg0->obj_next);
         arg0->node_unk14 = 0;
         arg0->repeat_t2 = arg0->repeat_t = arg0->anim_t = arg0->blink_t = arg0->spin = arg0->fade = 0.0f;
         cast_walk_rec_init_triple(arg0->node_mtx, 0.0f, 0.0f, 1.0f);
         arg0->obj_flags = 0x02560000;
         arg0->obj_num_verts = 4;
-        arg0->obj_prims = &arg0->mesh_next;
-        arg0->obj_prev = NULL;
-        arg0->obj_next = NULL;
-        arg0->obj_src = NULL;
+        F5_PTR_SET(arg0->obj_prims, void, &arg0->mesh_next);
+        F5_PTR_SET(arg0->obj_prev, void, NULL);
+        F5_PTR_SET(arg0->obj_next, void, NULL);
+        F5_PTR_SET(arg0->obj_src, void, NULL);
         arg0->obj_lights = 0.0f;
         arg0->obj_fog = 0;
         arg0->obj_num_norms = 0;
-        arg0->obj_verts = arg0->verts;
-        arg0->obj_norms = NULL;
+        F5_PTR_SET(arg0->obj_verts, void, arg0->verts);
+        F5_PTR_SET(arg0->obj_norms, void, NULL);
         node_pending_pair_clear(&arg0->obj_next);
-        arg0->mesh_polys = &arg0->poly_flags;
+        F5_PTR_SET(arg0->mesh_polys, void, &arg0->poly_flags);
         arg0->mesh_num_polys = 1;
         arg0->poly_flags = 8;
         arg0->poly_v2 = 1;
@@ -1416,8 +1417,8 @@ void hud_craft_pause_init(PauseMenu *arg0, f32 arg1) {
         arg0->verts[1].y = -0x100;
         arg0->verts[0].y = -0x100;
         arg0->verts[0].x = -0x100;
-        arg0->mesh_prev = NULL;
-        arg0->mesh_next = NULL;
+        F5_PTR_SET(arg0->mesh_prev, void, NULL);
+        F5_PTR_SET(arg0->mesh_next, void, NULL);
         arg0->poly_off = 0x060C5140;
         arg0->poly_pad = 0;
         arg0->poly_v3 = 0;
@@ -1720,14 +1721,14 @@ void hud_craft_pause_render(HudMenuDrawArgs *args, HudMenuState *h) {
     sel = 0;
     for (n = 0; it->flags != 0xFFFF; n++, it++) {
         s = &h->menuSpr[n];
-        s->prev = (n == 0) ? NULL : &h->menuSpr[n - 1];
-        s->next = &h->menuSpr[n + 1];
+        F5_PTR_SET(s->prev, struct HudMenuSprite, (n == 0) ? NULL : &h->menuSpr[n - 1]);
+        F5_PTR_SET(s->next, struct HudMenuSprite, &h->menuSpr[n + 1]);
         s->rows = 1;
         s->cols = 1;
-        s->tiles = (n == 0) ? h->menuTex : s->prev->tiles + s->prev->cols;
-        s->positions = (n == 0) ? h->menuPos : s->prev->positions + s->prev->cols;
+        F5_PTR_SET(s->tiles, u16, (n == 0) ? h->menuTex : F5_PTR_GET(F5_PTR_GET(s->prev, struct HudMenuSprite)->tiles, u16) + F5_PTR_GET(s->prev, struct HudMenuSprite)->cols);
+        F5_PTR_SET(s->positions, Pos2s, (n == 0) ? h->menuPos : F5_PTR_GET(F5_PTR_GET(s->prev, struct HudMenuSprite)->positions, Pos2s) + F5_PTR_GET(s->prev, struct HudMenuSprite)->cols);
         s->flags = 0x32;
-        s->fog = args->view->zNear;
+        s->fog = F5_PTR_GET(args->view, HudMenuView)->zNear;
         s->rgba[0] = 0xE1;
         s->scaleY = 1.0f;
         s->scaleX = 1.0f;
@@ -1737,16 +1738,16 @@ void hud_craft_pause_render(HudMenuDrawArgs *args, HudMenuState *h) {
 
         if (lineH == 0) {
             Font_Layout(g_subtitleWindow, s, 0x50, "A\nA", 0, 0);
-            lineH = s->positions[s->cols - 1][1];
+            lineH = F5_PTR_GET(s->positions, Pos2s)[s->cols - 1][1];
         }
         if (valW == 0) {
             sprintf(buf, "%sA", string_table_get(0x2C));
             Font_Layout(g_subtitleWindow, s, 0x50, buf, 0, 0);
-            valW = s->positions[s->cols - 1][0];
+            valW = F5_PTR_GET(s->positions, Pos2s)[s->cols - 1][0];
             sprintf(buf, "%sA", string_table_get(0x2D));
             Font_Layout(g_subtitleWindow, s, 0x50, buf, 0, 0);
-            if (valW < s->positions[s->cols - 1][0]) {
-                valW = s->positions[s->cols - 1][0];
+            if (valW < F5_PTR_GET(s->positions, Pos2s)[s->cols - 1][0]) {
+                valW = F5_PTR_GET(s->positions, Pos2s)[s->cols - 1][0];
             }
         }
         if (barW == 0) {
@@ -1817,11 +1818,11 @@ void hud_craft_pause_render(HudMenuDrawArgs *args, HudMenuState *h) {
                 s->y = (f32)y;
                 s->cols -= 2;
                 for (j = 0; j <= s->cols; j++) {
-                    if (maxW < s->positions[j][0]) {
-                        maxW = s->positions[j][0];
+                    if (maxW < F5_PTR_GET(s->positions, Pos2s)[j][0]) {
+                        maxW = F5_PTR_GET(s->positions, Pos2s)[j][0];
                     }
                 }
-                goalEnd = y + s->positions[s->cols + 1][1];
+                goalEnd = y + F5_PTR_GET(s->positions, Pos2s)[s->cols + 1][1];
                 y += lineH / 3;
             }
         } else if (it->flags & 0x1000) {
@@ -1846,8 +1847,8 @@ void hud_craft_pause_render(HudMenuDrawArgs *args, HudMenuState *h) {
             }
             sprintf(buf, "%s  A", string_table_get(it->text));
             Font_Layout(g_subtitleWindow, s, 0x50, buf, 0, 0);
-            if (maxW < s->positions[s->cols - 1][0] + valW) {
-                maxW = s->positions[s->cols - 1][0] + valW;
+            if (maxW < F5_PTR_GET(s->positions, Pos2s)[s->cols - 1][0] + valW) {
+                maxW = F5_PTR_GET(s->positions, Pos2s)[s->cols - 1][0] + valW;
             }
             sprintf(buf, "%s\n%sAAA", string_table_get(it->text), string_table_get(tmp != 0 ? 0x2C : 0x2D));
             Font_Layout(g_subtitleWindow, s, 0x50, buf, 0, 0);
@@ -1858,12 +1859,12 @@ void hud_craft_pause_render(HudMenuDrawArgs *args, HudMenuState *h) {
             Font_Layout(g_subtitleWindow, s, 0x50, buf, 0, 0);
             s->y = (f32)y;
             s->cols -= 2;
-            y -= s->positions[s->cols + 1][1];
+            y -= F5_PTR_GET(s->positions, Pos2s)[s->cols + 1][1];
         } else if (it->flags & 0x800) {
             sprintf(buf, "O\nAA");
             Font_Layout(g_subtitleWindow, s, 0x50, buf, 0, 0);
             s->y = (f32)y;
-            s->tiles[0] = h->wipeTex[0];
+            F5_PTR_GET(s->tiles, u16)[0] = h->wipeTex[0];
             if (it->arg == 0) {
                 if (it->text == 0) {
                     tmp = g_GameInfo.vol[0];
@@ -1882,7 +1883,7 @@ void hud_craft_pause_render(HudMenuDrawArgs *args, HudMenuState *h) {
                 s->scaleY = 0.8f;
                 s->flags |= 1;
                 s->y += 1.0f;
-                y -= s->positions[s->cols - 1][1];
+                y -= F5_PTR_GET(s->positions, Pos2s)[s->cols - 1][1];
             } else {
                 s->scaleX = ((f32)barW + 2.0f) / 16.0f;
                 s->scaleY = 1.0f;
@@ -1901,13 +1902,13 @@ void hud_craft_pause_render(HudMenuDrawArgs *args, HudMenuState *h) {
             if (it->text == 49) {
                 s->x = (f32)(-(Subtitles_LayoutWidth() * 50) / 320);
             } else if (it->text == 50) {
-                s->x = (f32)((Subtitles_LayoutWidth() * 50) / 320 - s->positions[s->cols][0]);
+                s->x = (f32)((Subtitles_LayoutWidth() * 50) / 320 - F5_PTR_GET(s->positions, Pos2s)[s->cols][0]);
             } else {
-                s->x = (f32)(-s->positions[s->cols][0] / 2);
+                s->x = (f32)(-F5_PTR_GET(s->positions, Pos2s)[s->cols][0] / 2);
             }
             s->y = (f32)y;
         }
-        y += s->positions[s->cols + 1][1];
+        y += F5_PTR_GET(s->positions, Pos2s)[s->cols + 1][1];
     }
 
     if (h->menuId == 0 && goalEnd == 0) {
@@ -1915,11 +1916,11 @@ void hud_craft_pause_render(HudMenuDrawArgs *args, HudMenuState *h) {
     }
     if (goalEnd > 0) {
         y -= goalEnd;
-        tmp = (args->view->height / 2 - goalEnd) / 2 + args->view->height / 10;
+        tmp = (F5_PTR_GET(args->view, HudMenuView)->height / 2 - goalEnd) / 2 + F5_PTR_GET(args->view, HudMenuView)->height / 10;
         if (tmp < 0x10) {
             tmp = 0x10;
         }
-        tmp -= args->view->height / 2;
+        tmp -= F5_PTR_GET(args->view, HudMenuView)->height / 2;
     }
 
     it = Hud_MenuItems(h->menuId);
@@ -1938,48 +1939,48 @@ void hud_craft_pause_render(HudMenuDrawArgs *args, HudMenuState *h) {
             s->x = (f32)(-maxW / 2);
         } else if (it->flags & 0xE) {
             s->cols -= 1;
-            for (j = 0; j < s->cols && s->positions[0][1] >= s->positions[j][1]; j++) {
+            for (j = 0; j < s->cols && F5_PTR_GET(s->positions, Pos2s)[0][1] >= F5_PTR_GET(s->positions, Pos2s)[j][1]; j++) {
             }
             for (; j < s->cols; j++) {
-                s->positions[j][0] = maxW - (s->positions[s->cols][0] - s->positions[j][0]);
-                s->positions[j][1] = s->positions[0][1];
+                F5_PTR_GET(s->positions, Pos2s)[j][0] = maxW - (F5_PTR_GET(s->positions, Pos2s)[s->cols][0] - F5_PTR_GET(s->positions, Pos2s)[j][0]);
+                F5_PTR_GET(s->positions, Pos2s)[j][1] = F5_PTR_GET(s->positions, Pos2s)[0][1];
             }
             s->x = (f32)(-maxW / 2);
         } else if (it->flags & 0x400) {
-            for (j = 0; j < s->cols && s->positions[0][1] >= s->positions[j][1]; j++) {
+            for (j = 0; j < s->cols && F5_PTR_GET(s->positions, Pos2s)[0][1] >= F5_PTR_GET(s->positions, Pos2s)[j][1]; j++) {
             }
-            s->tiles[j - 2] = s->tiles[j - 1] = s->tiles[j] = 0xFFFF;
-            s->x = (f32)(-barW / 2 - s->positions[j - 1][0]);
-            tmp = s->positions[j - 1][0] + barW;
+            F5_PTR_GET(s->tiles, u16)[j - 2] = F5_PTR_GET(s->tiles, u16)[j - 1] = F5_PTR_GET(s->tiles, u16)[j] = 0xFFFF;
+            s->x = (f32)(-barW / 2 - F5_PTR_GET(s->positions, Pos2s)[j - 1][0]);
+            tmp = F5_PTR_GET(s->positions, Pos2s)[j - 1][0] + barW;
             for (; j < s->cols; j++) {
-                s->positions[j][0] += tmp;
-                s->positions[j][1] = s->positions[0][1];
+                F5_PTR_GET(s->positions, Pos2s)[j][0] += tmp;
+                F5_PTR_GET(s->positions, Pos2s)[j][1] = F5_PTR_GET(s->positions, Pos2s)[0][1];
             }
         }
         if (goalEnd > 0 && s->y < (f32)goalEnd) {
             s->y = (f32)tmp + s->y;
         } else if (goalEnd > 0) {
-            s->y = (f32)((args->view->height / 2 - y) / 2 - goalEnd) + s->y;
+            s->y = (f32)((F5_PTR_GET(args->view, HudMenuView)->height / 2 - y) / 2 - goalEnd) + s->y;
         } else {
             s->y = s->y + (f32)(-y / 2);
         }
     }
 
     if (n > 0 && h->menuState == 3) {
-        h->menuSpr[n - 1].next = args->view->bitmaps;
-        if (h->menuSpr[n - 1].next != NULL) {
-            h->menuSpr[n - 1].next->prev = &h->menuSpr[n - 1];
+        F5_PTR_SET(h->menuSpr[n - 1].next, struct HudMenuSprite, F5_PTR_GET(F5_PTR_GET(args->view, HudMenuView)->bitmaps, HudMenuSprite));
+        if (F5_PTR_GET(h->menuSpr[n - 1].next, struct HudMenuSprite) != NULL) {
+            F5_PTR_SET(F5_PTR_GET(h->menuSpr[n - 1].next, struct HudMenuSprite)->prev, struct HudMenuSprite, &h->menuSpr[n - 1]);
         }
-        h->menuSpr[0].prev = NULL;
-        args->view->bitmaps = &h->menuSpr[0];
+        F5_PTR_SET(h->menuSpr[0].prev, struct HudMenuSprite, NULL);
+        F5_PTR_SET(F5_PTR_GET(args->view, HudMenuView)->bitmaps, HudMenuSprite, &h->menuSpr[0]);
     }
 
-    matrix_scatter_copy_orthonormalize(&f, &g_Viewports.cam0->view);
+    matrix_scatter_copy_orthonormalize(&f, &F5_PTR_GET(g_Viewports.cam0, HudMenuCamera)->view);
     f.pos.x += f.fwd.x;
     f.pos.y += f.fwd.y;
     f.pos.z += f.fwd.z;
     pose_to_mtx34_scaled(&h->menuNode.local, &f, 1.0f);
-    c_memcpy(&h->menuNode.local, &g_Viewports.cam0->view, 0x30);
+    c_memcpy(&h->menuNode.local, &F5_PTR_GET(g_Viewports.cam0, HudMenuCamera)->view, 0x30);
     vec3_add_inplace(&h->menuNode.local, h->menuNode.local.m[2], h->menuNode.local.m[5], h->menuNode.local.m[8]);
     scale = h->menuFade / 0.5f;
     if (scale > 1.0f) {
@@ -1987,12 +1988,12 @@ void hud_craft_pause_render(HudMenuDrawArgs *args, HudMenuState *h) {
     }
     h->menuRgba3 = (u8)(scale * 128.0f);
 
-    h->menuNode.next = *args->drawListCockpit;
-    if (h->menuNode.next != NULL) {
-        h->menuNode.next->prev = &h->menuNode;
+    F5_PTR_SET(h->menuNode.next, struct HudMenuNode, F5_PTR_LOAD(F5_PTR_GET(args->drawListCockpit, F5Ptr32), HudMenuNode));
+    if (F5_PTR_GET(h->menuNode.next, struct HudMenuNode) != NULL) {
+        F5_PTR_SET(F5_PTR_GET(h->menuNode.next, struct HudMenuNode)->prev, struct HudMenuNode, &h->menuNode);
     }
-    h->menuNode.prev = NULL;
-    *args->drawListCockpit = &h->menuNode;
+    F5_PTR_SET(h->menuNode.prev, struct HudMenuNode, NULL);
+    F5_PTR_STORE(F5_PTR_GET(args->drawListCockpit, F5Ptr32), HudMenuNode, &h->menuNode);
 
     scale = (1.0f - (__cosf(h->menuFade * 3.1415927f) + 1.0f) * 0.5f) * 0.18f;
     angle = (1.0f - (__cosf(h->menuFade * 3.1415927f) + 1.0f) * 0.5f) * 360.0f;
@@ -2010,24 +2011,24 @@ void hud_craft_pause_render(HudMenuDrawArgs *args, HudMenuState *h) {
         v.x = (__sinf(h->time * 30.0f / 39.0f) * 2.5f + __sinf(h->time * 30.0f / 67.0f) * 1.2f) * 0.8f;
         v.y = angle + (__sinf(h->time * 30.0f / 47.0f) * 2.5f + __sinf(h->time * 30.0f / 53.0f) * 1.1f) * 0.8f;
         v.z = 0.0f;
-        node = &h->logo->node;
+        node = &F5_PTR_GET(h->logo, LogoModelInst)->node;
         hal_MtxSetScale(&node->local, scale, scale, scale);
         sincos_rotate_buffer_scaled(&node->local, v.x);
         rot_matrix_angle_neg_call(&node->local, v.y + (n ? 0.0f : 180.0f));
         vec3_add_inplace(&node->local, 0.0f, 0.0f, 1.0f);
-        if ((h->logo->node.next = *args->drawListScreen) != NULL) {
-            h->logo->node.next->prev = &h->logo->node;
+        if (F5_PTR_SET(F5_PTR_GET(h->logo, LogoModelInst)->node.next, struct HudMenuNode, F5_PTR_LOAD(F5_PTR_GET(args->drawListScreen, F5Ptr32), HudMenuNode)) != NULL) {
+            F5_PTR_SET(F5_PTR_GET(F5_PTR_GET(h->logo, LogoModelInst)->node.next, struct HudMenuNode)->prev, struct HudMenuNode, &F5_PTR_GET(h->logo, LogoModelInst)->node);
         }
-        *args->drawListScreen = &h->logo->node;
-        h->logo->node.prev = NULL;
-        if (h->logoWnd != NULL) {
-            h->logoWnd->fn->lights = &g_LogoLights;
+        F5_PTR_STORE(F5_PTR_GET(args->drawListScreen, F5Ptr32), HudMenuNode, &F5_PTR_GET(h->logo, LogoModelInst)->node);
+        F5_PTR_SET(F5_PTR_GET(h->logo, LogoModelInst)->node.prev, struct HudMenuNode, NULL);
+        if (F5_PTR_GET(h->logoWnd, LogoWnd) != NULL) {
+            F5_PTR_SET(F5_PTR_GET(F5_PTR_GET(h->logoWnd, LogoWnd)->fn, LogoWndFn)->lights, void, &g_LogoLights);
             v.x = __cosf(h->time * 30.0f * 1.1f * 3.1415927f / 180.0f) * 0.1f;
             v.y = __sinf(h->time * 30.0f * 1.3f * 3.1415927f / 180.0f) * 0.1f;
             v.z = __sinf(h->time * 30.0f * 3.1415927f / 180.0f) * 0.1f - 0.0f;
-            Glow_MapCanopy(h->logoWnd->fn, &h->logo->node.local, &v);
+            Glow_MapCanopy(F5_PTR_GET(F5_PTR_GET(h->logoWnd, LogoWnd)->fn, LogoWndFn), &F5_PTR_GET(h->logo, LogoModelInst)->node.local, &v);
         }
-        args->view->lights = NULL;
+        F5_PTR_SET(F5_PTR_GET(args->view, HudMenuView)->lights, void, NULL);
     }
 }
 
@@ -2114,11 +2115,11 @@ void Radar_FillColumn(Radar *r, s32 col) {
     u8 *tiles;
 
     if (col < 0) {
-        cell = world_hmap.tile_map;
+        cell = F5_PTR_GET(world_hmap.tile_map, u16);
     } else if (col >= world_hmap.map_width) {
-        cell = world_hmap.tile_map + (world_hmap.map_width - 1);
+        cell = F5_PTR_GET(world_hmap.tile_map, u16) + (world_hmap.map_width - 1);
     } else {
-        cell = world_hmap.tile_map + col;
+        cell = F5_PTR_GET(world_hmap.tile_map, u16) + col;
     }
 
     if (z > 0) {
@@ -2129,7 +2130,7 @@ void Radar_FillColumn(Radar *r, s32 col) {
         }
     }
 
-    tiles = world_hmap.tile_records;
+    tiles = F5_PTR_GET(world_hmap.tile_records, u8);
     while (z < end) {
         u8 *rec = tiles + (*cell & 0x1FFF) * 0x1E;
         u8 *p = dst + ((z & 0x1F) << 6);
@@ -2151,11 +2152,11 @@ void hud_craft_radar_init(Radar *r, s32 row) {
     u8 *tiles;
 
     if (row < 0) {
-        cell = world_hmap.tile_map;
+        cell = F5_PTR_GET(world_hmap.tile_map, u16);
     } else if (row < world_hmap.map_height) {
-        cell = world_hmap.tile_map + row * world_hmap.map_width;
+        cell = F5_PTR_GET(world_hmap.tile_map, u16) + row * world_hmap.map_width;
     } else {
-        cell = world_hmap.tile_map + (world_hmap.map_height - 1) * world_hmap.map_width;
+        cell = F5_PTR_GET(world_hmap.tile_map, u16) + (world_hmap.map_height - 1) * world_hmap.map_width;
     }
 
     if (x > 0) {
@@ -2166,7 +2167,7 @@ void hud_craft_radar_init(Radar *r, s32 row) {
         }
     }
 
-    tiles = world_hmap.tile_records;
+    tiles = F5_PTR_GET(world_hmap.tile_records, u8);
     while (x < end) {
         u8 *rec = tiles + (*cell & 0x1FFF) * 0x1E;
         u8 *p = dst + (x & 0x1F);
@@ -2179,7 +2180,7 @@ void hud_craft_radar_init(Radar *r, s32 row) {
     }
 }
 
-RadarState *hud_craft_radar_assets_init(void **arg0, Mat3x4 **arg1) {
+RadarState *hud_craft_radar_assets_init(void *arg0, Mat3x4 **arg1) {
     RadarState *r;
     s32 i;
     RadarTri *t;
@@ -2198,46 +2199,46 @@ RadarState *hud_craft_radar_assets_init(void **arg0, Mat3x4 **arg1) {
     r->mat_scaleU = 0.2f;
     r->mat_scaleV = 1.0f;
     strcpy(r->mat_name, "radar_disp");
-    r->tex_mip0 = r->image;
+    F5_PTR_SET(r->tex_mip0, void, r->image);
     if (g_LoopFlags & 0x200) {
-        r->tex_pal = g_RadarPaletteAlt;
+        F5_PTR_SET(r->tex_pal, void, g_RadarPaletteAlt);
     } else {
-        r->tex_pal = g_RadarPalette;
+        F5_PTR_SET(r->tex_pal, void, g_RadarPalette);
     }
     if (g_CurrentLevelId == 0x14) {
-        r->tex_pal = g_radar_palette_bonus;
+        F5_PTR_SET(r->tex_pal, void, g_radar_palette_bonus);
     }
     r->tex_mipCount = 1;
     r->tex_h = 0x40;
     r->tex_w = 0x40;
     r->tex_flags = 0x300;
-    r->tex_name = r->mat_name;
+    F5_PTR_SET(r->tex_name, char, r->mat_name);
     r->material = hal_MaterialCreateAuto(&r->mat_flags, &r->tex_mip0, 0);
     r->dirMaterial = tex_load_single("ov/ov_rdir", NULL, 0);
 
-    r->node_children = NULL;
-    r->node_parent = NULL;
-    r->node_prev = NULL;
-    r->node_next = NULL;
-    r->node_objects = &r->obj;
+    F5_PTR_SET(r->node_children, void, NULL);
+    F5_PTR_SET(r->node_parent, void, NULL);
+    F5_PTR_SET(r->node_prev, void, NULL);
+    F5_PTR_SET(r->node_next, void, NULL);
+    F5_PTR_SET(r->node_objects, HalObj, &r->obj);
     r->node_unk14 = 0;
 
     r->obj.flags = 0x02770000;
     r->obj.numVerts = 0xB;
-    r->obj.prims = &r->mesh;
-    r->obj.prev = NULL;
-    r->obj.next = NULL;
-    r->obj.src = NULL;
+    F5_PTR_SET(r->obj.prims, HalMesh, &r->mesh);
+    F5_PTR_SET(r->obj.prev, void, NULL);
+    F5_PTR_SET(r->obj.next, void, NULL);
+    F5_PTR_SET(r->obj.src, void, NULL);
     r->obj.lights = 0;
     r->obj.fog = 0;
     r->obj.numNorms = 0;
-    r->obj.verts = r->verts;
-    r->obj.norms = NULL;
+    F5_PTR_SET(r->obj.verts, Vtx3s, r->verts);
+    F5_PTR_SET(r->obj.norms, void, NULL);
     node_pending_pair_clear(&r->obj);
 
-    r->mesh.prev = NULL;
-    r->mesh.next = NULL;
-    r->mesh.polys = (u32 *)r->tris;
+    F5_PTR_SET(r->mesh.prev, void, NULL);
+    F5_PTR_SET(r->mesh.next, void, NULL);
+    F5_PTR_SET(r->mesh.polys, u32, (u32 *)r->tris);
     r->mesh.numPolys = 8;
 
     t = r->tris;
@@ -2297,33 +2298,33 @@ RadarState *hud_craft_radar_assets_init(void **arg0, Mat3x4 **arg1) {
         r->hasCockpitRim = 1;
         avg.x = avg.y = avg.z = 0.0f;
         for (u = 0; u < 9; u++) {
-            avg.x += (f32)ckp->obj->verts[u].x;
-            avg.y += (f32)ckp->obj->verts[u].y;
-            avg.z += (f32)ckp->obj->verts[u].z;
+            avg.x += (f32)F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObj)->verts, Vtx3s)[u].x;
+            avg.y += (f32)F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObj)->verts, Vtx3s)[u].y;
+            avg.z += (f32)F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObj)->verts, Vtx3s)[u].z;
         }
         avg.x /= 9.0f;
         avg.y /= 9.0f;
         avg.z /= 9.0f;
 
-        r->ckpVerts[10].x = ckp->obj->verts[0].x;
-        r->ckpVerts[10].y = ckp->obj->verts[0].y;
-        r->ckpVerts[10].z = ckp->obj->verts[0].z;
-        diff.x = (f32)ckp->obj->verts[0].x - avg.x;
-        diff.y = (f32)ckp->obj->verts[0].y - avg.y;
-        diff.z = (f32)ckp->obj->verts[0].z - avg.z;
+        r->ckpVerts[10].x = F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObj)->verts, Vtx3s)[0].x;
+        r->ckpVerts[10].y = F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObj)->verts, Vtx3s)[0].y;
+        r->ckpVerts[10].z = F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObj)->verts, Vtx3s)[0].z;
+        diff.x = (f32)F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObj)->verts, Vtx3s)[0].x - avg.x;
+        diff.y = (f32)F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObj)->verts, Vtx3s)[0].y - avg.y;
+        diff.z = (f32)F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObj)->verts, Vtx3s)[0].z - avg.z;
         bestD = diff.x * diff.x + diff.y * diff.y + diff.z * diff.z;
         centre = 0;
         for (u = 1; u < 9; u++) {
             f32 d;
-            diff.x = (f32)ckp->obj->verts[u].x - avg.x;
-            diff.y = (f32)ckp->obj->verts[u].y - avg.y;
-            diff.z = (f32)ckp->obj->verts[u].z - avg.z;
+            diff.x = (f32)F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObj)->verts, Vtx3s)[u].x - avg.x;
+            diff.y = (f32)F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObj)->verts, Vtx3s)[u].y - avg.y;
+            diff.z = (f32)F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObj)->verts, Vtx3s)[u].z - avg.z;
             d = diff.x * diff.x + diff.y * diff.y + diff.z * diff.z;
             if (d < bestD) {
                 bestD = d;
-                r->ckpVerts[10].x = ckp->obj->verts[u].x;
-                r->ckpVerts[10].y = ckp->obj->verts[u].y;
-                r->ckpVerts[10].z = ckp->obj->verts[u].z;
+                r->ckpVerts[10].x = F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObj)->verts, Vtx3s)[u].x;
+                r->ckpVerts[10].y = F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObj)->verts, Vtx3s)[u].y;
+                r->ckpVerts[10].z = F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObj)->verts, Vtx3s)[u].z;
                 centre = u;
             }
         }
@@ -2334,8 +2335,8 @@ RadarState *hud_craft_radar_assets_init(void **arg0, Mat3x4 **arg1) {
                 f32 a;
                 u32 at;
                 u32 k;
-                dv.x = (f32)(ckp->obj->verts[u].x - ckp->obj->verts[centre].x);
-                dv.y = (f32)(ckp->obj->verts[u].y - ckp->obj->verts[centre].y);
+                dv.x = (f32)(F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObj)->verts, Vtx3s)[u].x - F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObj)->verts, Vtx3s)[centre].x);
+                dv.y = (f32)(F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObj)->verts, Vtx3s)[u].y - F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObj)->verts, Vtx3s)[centre].y);
                 dv.z = 0.0f;
                 hal_VecNormalize(&dv);
                 a = math_scalar_util_1(dv.x, -dv.y);
@@ -2348,7 +2349,7 @@ RadarState *hud_craft_radar_assets_init(void **arg0, Mat3x4 **arg1) {
                     r->ckpVerts[k] = r->ckpVerts[k - 1];
                     angles[k] = angles[k - 1];
                 }
-                r->ckpVerts[at] = ckp->obj->verts[u];
+                r->ckpVerts[at] = F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObj)->verts, Vtx3s)[u];
                 angles[at] = a;
                 count++;
             }
@@ -2360,8 +2361,8 @@ RadarState *hud_craft_radar_assets_init(void **arg0, Mat3x4 **arg1) {
         }
         r->ckpVerts[0] = last;
 
-        mesh = ckp->obj->prims;
-        p = mesh->polys;
+        mesh = F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObj)->prims, HalMesh);
+        p = F5_PTR_GET(mesh->polys, u32);
         for (u = 0; u < mesh->numPolys; u++) {
             *p |= 0x100;
             p = (u32 *)((u8 *)p + ((p[1] & 0x3F000000) >> 0x16));
@@ -2370,7 +2371,7 @@ RadarState *hud_craft_radar_assets_init(void **arg0, Mat3x4 **arg1) {
         r->hasCockpitRim = 0;
     }
 
-    *arg0 = &r->node_next;
+    F5_PTR_STORE(arg0, void, &r->node_next);
     *arg1 = &r->screenMtx;
     hal_MtxSetScale(&r->screenMtx, 0.2f, 0.2f, 0.2f);
     vec3_add_inplace(&r->screenMtx, 0.0f, -0.25f, 1.0f);
@@ -2450,7 +2451,7 @@ void hud_craft_radar_blips_update(RadarBlipState *r, Vec3f *player) {
             if (o == NULL) {
                 continue;
             }
-            pos = o->pos;
+            pos = F5_PTR_GET(o->pos, Vec3f);
             if (pos == NULL) {
                 continue;
             }
@@ -2530,7 +2531,7 @@ void hud_craft_radar_object_update(RadarMarkerState *r, Vec3f *pos, Vec3f *fwd, 
         }
 
         if (active) {
-            LevelActor *link = a->link;
+            LevelActor *link = F5_PTR_GET(a->link, LevelActor);
             if (link != NULL) {
                 if (link->objId != 0xFFFF) {
                     Vec3f *f = Obj_GetFrame(link->objId);
@@ -2595,7 +2596,7 @@ have_marker:
 void hud_craft_shield_update(HudData *arg0, s32 arg1, f32 arg2, f32 arg3) {
     Color4 col;
     RadarArrowTri *tri = &arg0->tri_base;
-    Vtx3s *verts = arg0->verts;
+    Vtx3s *verts = F5_PTR_GET(arg0->verts, Vtx3s);
     s32 count = 0;
 
     if (arg0->alpha > 0.0f) {
@@ -2678,7 +2679,7 @@ void hud_craft_shield_update(HudData *arg0, s32 arg1, f32 arg2, f32 arg3) {
             }
         }
     }
-    arg0->tri_ptr = tri + 1;
+    F5_PTR_SET(arg0->tri_ptr, RadarArrowTri, tri + 1);
     arg0->tri_cnt = count + 8;
 }
 
@@ -2720,12 +2721,12 @@ void hud_craft_radar_reset(RadarResetState *r) {
 
     len = sqrtf(f->fwd.x * f->fwd.x + f->fwd.z * f->fwd.z);
     if (F5_PTR_GET(g_ViewCamera, Camera)->mode != 3 || !(g_GameInfo.ctrlFlags[0] & 0x10) || !r->hasCockpitRim) {
-        r->verts_ptr = r->verts;
+        F5_PTR_SET(r->verts_ptr, void, r->verts);
         r->localMtx = r->screenMtx;
         alpha = g_HudAlpha;
     } else {
         Cockpit_GetMatrix(&r->localMtx);
-        r->verts_ptr = r->ckpVerts;
+        F5_PTR_SET(r->verts_ptr, void, r->ckpVerts);
         if ((g_GameInfo.ctrlFlags[0] & 0x10) && !(g_PlayerStatusFlags & 0x100) &&
             Cockpit_GetHideTimer() == 0.0f &&
             (!Secondary_IsType4Active() || !Secondary_GetAmmo())) {
@@ -2769,18 +2770,18 @@ void hud_craft_script_b(MarkerActor *arg0) {
     cnt = (u16)g_RadarMarkerCount;
     if (g_RadarMarkerCount < 0x20) {
         F5_PTR_SET(g_RadarMarkers[g_RadarMarkerCount], MarkerActor, arg0);
-        off = (u8 *)arg0->link;
+        off = (u8 *)F5_PTR_GET(arg0->link, LevelActor);
         g_RadarMarkerCount = cnt + 1;
         if (off != NULL) {
             p = off + (ulong)arg0;
             if (*p == '-') {
-                arg0->link = NULL;
+                F5_PTR_SET(arg0->link, LevelActor, NULL);
             } else {
                 res = Actor_Find(p);
                 if (res != NULL) {
-                    arg0->link = res;
+                    F5_PTR_SET(arg0->link, LevelActor, res);
                 } else {
-                    arg0->link = NULL;
+                    F5_PTR_SET(arg0->link, LevelActor, NULL);
                 }
             }
         }

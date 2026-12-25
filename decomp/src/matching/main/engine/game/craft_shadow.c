@@ -11,9 +11,9 @@ typedef struct {
     ShadowTexInfo tex;
 } ShadowTexEntry;
 typedef struct {
-    void *view;
-    void *drawList0;
-    void *drawList1;
+    F5_PTR_CELL(void) view;
+    F5_PTR_CELL(void) drawList0;
+    F5_PTR_CELL(void) drawList1;
 } ShadowDrawMsg;
 typedef struct {
     s16 flags;
@@ -47,15 +47,15 @@ typedef struct {
     u8 rgba[4];
 } ShadowPoly;
 typedef struct {
-    void *prev;
-    void *next;
-    ShadowPoly *polys;
+    F5_PTR_CELL(void) prev;
+    F5_PTR_CELL(void) next;
+    F5_PTR_CELL(ShadowPoly) polys;
     u32 count;
 } ShadowPrims;
 typedef struct HalNode HalNode;
 struct HalNode {
-    HalNode *next;
-    HalNode *prev;
+    F5_PTR_CELL(HalNode) next;
+    F5_PTR_CELL(HalNode) prev;
 };
 typedef struct {
     f32 offsSide;
@@ -71,24 +71,24 @@ typedef struct {
     s16 losTimer;
     s16 alpha;
     HalNode node;
-    void *nodeParent;
-    void *nodeChildren;
-    void *nodeObjects;
+    F5_PTR_CELL(void) nodeParent;
+    F5_PTR_CELL(void) nodeChildren;
+    F5_PTR_CELL(void) nodeObjects;
     u32 nodeFlags;
     u8 pad38[0x04];
     u8 localMtx[0x24];
     Vec3f localT;
-    void *objPrev;
-    void *objNext;
-    void *objSource;
+    F5_PTR_CELL(void) objPrev;
+    F5_PTR_CELL(void) objNext;
+    F5_PTR_CELL(void) objSource;
     u32 objFlags;
     u32 objFogDist;
     u32 objNumVerts;
     u32 objNumNormals;
-    void *objLights;
-    void *objPrims;
-    void *objVerts;
-    void *objNormals;
+    F5_PTR_CELL(void) objLights;
+    F5_PTR_CELL(void) objPrims;
+    F5_PTR_CELL(void) objVerts;
+    F5_PTR_CELL(void) objNormals;
     u8 pad98[0x30];
     ShadowPrims prims;
     ShadowPoly quads[4];
@@ -96,17 +96,17 @@ typedef struct {
 } Shadow;
 typedef struct {
     Vec3f pos;
-    Shadow *shadow;
+    F5_PTR_CELL(Shadow) shadow;
     f32 fade;
 } ShadowObjVars;
 typedef struct {
     u8 pad_0[4];
-    ShadowObjVars *vars;
+    F5_PTR_CELL(ShadowObjVars) vars;
     u8 pad_8[0xe];
     u16 id;
 } ShadowGameObj;
 typedef struct {
-    ShadowFrame *frame;
+    F5_PTR_CELL(ShadowFrame) frame;
     f32 halfWidth;
     f32 halfLength;
     u16 type;
@@ -128,7 +128,7 @@ typedef struct {
     u16 id;
 } ObjListRef;
 typedef struct {
-    ShadowFrame *frame;
+    F5_PTR_CELL(ShadowFrame) frame;
     f32 halfWidth;
     f32 halfLength;
     s16 type;
@@ -258,23 +258,23 @@ Shadow *shadow_mesh_alloc(f32 arg0, f32 arg1, s32 arg2) {
     Shadow_LoadMaterial(arg2);
     mat = g_shadow_tex_ids[arg2];
 
-    obj->node.next = obj->node.prev = obj->nodeParent = obj->nodeChildren = NULL;
-    obj->nodeObjects = &obj->objPrev;
+    F5_PTR_SET(obj->node.next, HalNode, F5_PTR_SET(obj->node.prev, HalNode, F5_PTR_SET(obj->nodeParent, void, F5_PTR_SET(obj->nodeChildren, void, NULL))));
+    F5_PTR_SET(obj->nodeObjects, void, &obj->objPrev);
     obj->nodeFlags = 0;
 
-    obj->objPrev = obj->objNext = NULL;
-    obj->objSource = NULL;
+    F5_PTR_SET(obj->objPrev, void, F5_PTR_SET(obj->objNext, void, NULL));
+    F5_PTR_SET(obj->objSource, void, NULL);
     obj->objFlags = 0x02960001;
-    obj->objFogDist = (u32)(obj->objLights = NULL);
+    obj->objFogDist = F5_PTR_ADDR(F5_PTR_SET(obj->objLights, void, NULL));
     obj->objNumVerts = 9;
     obj->objNumNormals = 0;
-    obj->objPrims = &obj->prims;
-    obj->objVerts = &obj->verts[0];
-    obj->objNormals = NULL;
+    F5_PTR_SET(obj->objPrims, void, &obj->prims);
+    F5_PTR_SET(obj->objVerts, void, &obj->verts[0]);
+    F5_PTR_SET(obj->objNormals, void, NULL);
     node_pending_pair_clear(&obj->objPrev);
 
-    obj->prims.prev = obj->prims.next = NULL;
-    obj->prims.polys = &obj->quads[0];
+    F5_PTR_SET(obj->prims.prev, void, F5_PTR_SET(obj->prims.next, void, NULL));
+    F5_PTR_SET(obj->prims.polys, ShadowPoly, &obj->quads[0]);
     obj->prims.count = 4;
     c_memcpy(&obj->quads[0], k_shadow_quad_template, 0xA0);
 
@@ -302,7 +302,7 @@ Shadow *shadow_mesh_alloc(f32 arg0, f32 arg1, s32 arg2) {
 
 static inline void set_prims_alpha(ShadowPrims *prims, u8 a) {
     u32 i;
-    ShadowPoly *p = prims->polys;
+    ShadowPoly *p = F5_PTR_GET(prims->polys, ShadowPoly);
     for (i = 0; i < prims->count; ) {
         p->rgba[3] = a;
         p++;
@@ -397,31 +397,31 @@ void shadow_mesh_submit(HalNode **renderList, void *view, ShadowFrame *frame, Sh
         cast_walk_rec_init_triple(sh->localMtx, pos.x, pos.y, pos.z);
     }
     if (renderList != NULL) {
-        sh->node.next = *renderList;
-        if (sh->node.next != NULL) {
-            sh->node.next->prev = &sh->node;
+        F5_PTR_SET(sh->node.next, HalNode, *renderList);
+        if (F5_PTR_GET(sh->node.next, HalNode) != NULL) {
+            F5_PTR_SET(F5_PTR_GET(sh->node.next, HalNode)->prev, HalNode, &sh->node);
         }
         *renderList = &sh->node;
-        sh->node.prev = NULL;
+        F5_PTR_SET(sh->node.prev, HalNode, NULL);
     }
 }
 
 s32 actor_static_decal_handler(ShadowGameObj *arg0, u16 arg1, void *arg2) {
 
-    ShadowObjVars *state = arg0->vars;
+    ShadowObjVars *state = F5_PTR_GET(arg0->vars, ShadowObjVars);
     Shadow *res;
     switch (arg1) {
     case MSG_CREATE: {
         ShadowObjParams *in = (ShadowObjParams *)arg2;
         res = shadow_mesh_alloc(in->halfWidth, in->halfLength, in->type);
-        state->shadow = res;
+        F5_PTR_SET(state->shadow, Shadow, res);
         if (res == NULL) {
             actor_destroy(arg0->id);
             return 1;
         }
         res->heightShift.i = 0;
         res->fadeHeight = 100.0f;
-        shadow_mesh_submit(0, 0, in->frame, res);
+        shadow_mesh_submit(0, 0, F5_PTR_GET(in->frame, ShadowFrame), res);
         res->objFlags = (res->objFlags & 0xF1FFFFFF) | 0x08000000;
         state->pos.x = res->localT.x;
         state->pos.y = res->localT.y;
@@ -430,7 +430,7 @@ s32 actor_static_decal_handler(ShadowGameObj *arg0, u16 arg1, void *arg2) {
         return 1;
     }
     case MSG_DESTROY:
-        heap_free(state->shadow);
+        heap_free(F5_PTR_GET(state->shadow, Shadow));
         return 1;
     case MSG_DRAW: {
         ShadowDrawMsg *draw = (ShadowDrawMsg *)arg2;
@@ -438,7 +438,7 @@ s32 actor_static_decal_handler(ShadowGameObj *arg0, u16 arg1, void *arg2) {
             actor_destroy(arg0->id);
             return 1;
         }
-        shadow_mesh_submit(draw->drawList1, draw->view, 0, state->shadow);
+        shadow_mesh_submit(F5_PTR_GET(draw->drawList1, void), F5_PTR_GET(draw->view, void), 0, F5_PTR_GET(state->shadow, Shadow));
         break;
     }
     }
@@ -448,14 +448,14 @@ s32 actor_static_decal_handler(ShadowGameObj *arg0, u16 arg1, void *arg2) {
 s32 actor_scorch_decal_handler(ShadowGameObj *arg0, u16 arg1, void *arg2) {
 
     ShadowDecalFrame sp10;
-    ShadowObjVars *state = arg0->vars;
+    ShadowObjVars *state = F5_PTR_GET(arg0->vars, ShadowObjVars);
     Shadow *res;
     switch (arg1) {
     case MSG_CREATE: {
         ShadowDecalParams *in = (ShadowDecalParams *)arg2;
         state->fade = 1.0f;
         res = shadow_mesh_alloc(in->halfWidth, in->halfLength, in->type);
-        state->shadow = res;
+        F5_PTR_SET(state->shadow, Shadow, res);
         if (res == NULL) {
             actor_destroy(arg0->id);
             return 1;
@@ -481,7 +481,7 @@ s32 actor_scorch_decal_handler(ShadowGameObj *arg0, u16 arg1, void *arg2) {
         return 1;
     }
     case MSG_DESTROY:
-        heap_free(state->shadow);
+        heap_free(F5_PTR_GET(state->shadow, Shadow));
         return 1;
     case MSG_UPDATE:
         state->fade -= *(f32 *)arg2 * 0.5f;
@@ -489,11 +489,11 @@ s32 actor_scorch_decal_handler(ShadowGameObj *arg0, u16 arg1, void *arg2) {
             actor_destroy(arg0->id);
             return 1;
         }
-        state->shadow->maxAlpha = state->fade;
+        F5_PTR_GET(state->shadow, Shadow)->maxAlpha = state->fade;
         break;
     case MSG_DRAW: {
         ShadowDrawMsg *draw = (ShadowDrawMsg *)arg2;
-        shadow_mesh_submit(draw->drawList1, draw->view, 0, state->shadow);
+        shadow_mesh_submit(F5_PTR_GET(draw->drawList1, void), F5_PTR_GET(draw->view, void), 0, F5_PTR_GET(state->shadow, Shadow));
         break;
     }
     }
@@ -510,7 +510,7 @@ void shadow_tex_table_init(void) {
 
 void shadow_spawn_static_decal(ShadowFrame *arg0, f32 arg1, f32 arg2, s16 arg3) {
     ShadowSpawnMsg sp10;
-    sp10.frame = arg0;
+    F5_PTR_SET(sp10.frame, ShadowFrame, arg0);
     sp10.halfWidth = arg1;
     sp10.halfLength = arg2;
     sp10.type = arg3;

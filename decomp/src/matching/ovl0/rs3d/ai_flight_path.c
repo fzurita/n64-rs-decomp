@@ -61,8 +61,8 @@ typedef struct {
     u8 pad0[0x14];
     f32 anglesZ;
     u8 pad18[0xC];
-    PathBranchDef *cur;
-    PathBranchDef *next;
+    F5_PTR_CELL(PathBranchDef) cur;
+    F5_PTR_CELL(PathBranchDef) next;
     u8 pad2C[8];
     s32 laps;
     u8 pad38[0xCC];
@@ -108,7 +108,7 @@ typedef struct {
 } PathEventDef;
 typedef struct {
     u8 pad0[0x24];
-    PathEventDef *def;
+    F5_PTR_CELL(PathEventDef) def;
     u8 pad28[0x04];
     f32 paramRate;
     u8 pad30[0x18];
@@ -132,7 +132,7 @@ typedef struct {
     u16 moveFlags;
     u8 pad112[0x12];
     f32 targetTimer;
-    u8 *targetActorName;
+    F5_PTR_CELL(u8) targetActorName;
     u8 targetMode1;
     u8 targetMode2;
     u8 pad12E[0x6A];
@@ -206,7 +206,7 @@ typedef struct {
     union {
         s32 i;
         f32 f;
-        u8 *p;
+        F5_PTR_CELL(u8) p;
     } a0;
     union {
         s32 i;
@@ -232,7 +232,7 @@ typedef struct {
 } PathModelInst;
 typedef struct {
     u8 pad0[0xC];
-    PathModelInst *inst;
+    F5_PTR_CELL(PathModelInst) inst;
 } PathGameObj;
 typedef struct {
     f32 param;
@@ -247,10 +247,10 @@ typedef struct {
     u8 pad0[0x10];
     Vec3 pos;
     s32 numPoints;
-    u8 *points;
+    F5_PTR_CELL(u8) points;
     f32 length;
     s32 numEvents;
-    PathEvEntry *events;
+    F5_PTR_CELL(PathEvEntry) events;
     u8 pad30[0x10];
     s32 endCounter;
     s32 endDelta;
@@ -262,12 +262,12 @@ typedef struct {
 } PathDef;
 typedef struct {
     s32 nPoints;
-    u8 *points;
-    u8 *pointsEnd;
+    F5_PTR_CELL(u8) points;
+    F5_PTR_CELL(u8) pointsEnd;
     Vec3 angles;
     Vec3 groundUp;
-    PathDef *def;
-    PathDef *next;
+    F5_PTR_CELL(PathDef) def;
+    F5_PTR_CELL(PathDef) next;
     f32 paramRate;
     f32 param;
     s32 laps;
@@ -317,7 +317,7 @@ typedef struct {
     u16 shooterId;
     s16 type;
     u16 damage;
-    void *pos;
+    F5_PTR_CELL(void) pos;
 } PathHitMsg;
 typedef struct {
     u8 pad0[0x0C];
@@ -326,7 +326,7 @@ typedef struct {
 } WorldHit;
 typedef struct {
     u8 pad0[0x3C];
-    void **zones;
+    F5_PTR_CELL(F5Ptr32) zones;
 } LevelActors;
 typedef struct {
     u8 pad0[0x10];
@@ -344,7 +344,7 @@ typedef struct {
     f32 waitMin;
     f32 waitVar;
     f32 wanderTurn;
-    RoamSphereArea *area;
+    F5_PTR_CELL(RoamSphereArea) area;
     u8 turning;
     u8 aligned;
 } AiRoamSphere;
@@ -373,7 +373,7 @@ typedef struct {
     f32 waitMin;
     f32 waitVar;
     f32 wanderTurn;
-    RoamBoxArea *area;
+    F5_PTR_CELL(RoamBoxArea) area;
     u8 turning;
     u8 aligned;
 } AiRoamBox;
@@ -460,7 +460,7 @@ typedef struct {
 } AiRec;
 typedef struct {
     u8 pad_0[0xC];
-    void **inst;
+    F5_PTR_CELL(F5Ptr32) inst;
     u8 pad_10[0x4];
     u16 flags; /* 0x14 */
 } GameObj;
@@ -478,7 +478,7 @@ typedef struct {
     u16 shooterId;
     u16 type;
     u16 damage;
-    void *pos;
+    F5_PTR_CELL(void) pos;
 } ObjHitMsg;
 typedef struct {
     u16 a0;
@@ -491,19 +491,19 @@ typedef struct {
     u8 pad0[0x10];
     Vec3 pos;
     s32 numPoints;
-    Vec3 *points;
+    F5_PTR_CELL(Vec3) points;
     f32 length;
     s32 numEvents;
-    f32 *events;
+    F5_PTR_CELL(f32) events;
 } PathActor;
 typedef struct {
     s32 nPoints;
-    Vec3 *points;
-    Vec3 *pointsEnd;
+    F5_PTR_CELL(Vec3) points;
+    F5_PTR_CELL(Vec3) pointsEnd;
     Vec3 angles;
     Vec3 groundUp;
-    PathActor *def;
-    void *next;
+    F5_PTR_CELL(PathActor) def;
+    F5_PTR_CELL(void) next;
     f32 paramRate;
     f32 param;
     s32 laps;
@@ -619,12 +619,12 @@ typedef struct {
 } AiChaseFull;
 typedef struct {
     s32 nPoints;
-    Vec3 *points;
-    Vec3 *pointsEnd;
+    F5_PTR_CELL(Vec3) points;
+    F5_PTR_CELL(Vec3) pointsEnd;
     Vec3 angles;
     Vec3 groundUp;
-    PathActor *def;
-    void *next;
+    F5_PTR_CELL(PathActor) def;
+    F5_PTR_CELL(void) next;
     f32 paramRate;
     f32 param;
     s32 laps;
@@ -688,7 +688,7 @@ typedef struct {
     f32 wanderPeriod;
     f32 wanderPeriodVar;
     f32 wanderTurnRate;
-    void *area;
+    F5_PTR_CELL(void) area;
     s8 turning;
     s8 aligned;
     u8 pad36[2];
@@ -717,22 +717,22 @@ typedef struct {
     u8 pad0[0x10];
     u8 pos[0xC];
     s32 numPoints;
-    u8 *points;
+    F5_PTR_CELL(u8) points;
     f32 length;
     s32 numEvents;
-    f32 *events;
+    F5_PTR_CELL(f32) events;
 } PathActorRaw;
 typedef struct {
     s32 nPoints;
-    u8 *points;
-    u8 *pointsEnd;
+    F5_PTR_CELL(u8) points;
+    F5_PTR_CELL(u8) pointsEnd;
     s32 angleXBits;
     s32 angleYBits;
     s32 angleZBits;
     s32 groundUpXBits;
     f32 groundUpY;
     s32 groundUpZBits;
-    PathActorRaw *def;
+    F5_PTR_CELL(PathActorRaw) def;
     s32 next;
     f32 paramRate;
     f32 param;
@@ -781,12 +781,13 @@ typedef struct {
     s32 pos;
 } ObjRamHitMsg;
 typedef struct {
-    void *ptr;
+    F5_PTR_CELL(void) ptr;
     char name[0x20];
 } Anim24;
 typedef struct { s32 f0; u8 pad[0x20]; } ElemBA;
+typedef void (*DeferredCallCb)(void);
 typedef struct {
-    void (*cb)(void);
+    F5_FPTR_CELL(DeferredCallCb) cb;
     union {
         f32 timer;
         struct {
@@ -903,23 +904,23 @@ u8 ai_path_select_next_branch(AiBranchRec *arg0, AiPathBranchState *arg1) {
     PathBranch *b;
     s32 i;
 
-    b = arg1->cur->branches;
+    b = F5_PTR_GET(arg1->cur, PathBranchDef)->branches;
     i = 0;
     while (i < 8) {
-        PathBranchDef *cur = arg1->cur;
+        PathBranchDef *cur = F5_PTR_GET(arg1->cur, PathBranchDef);
         void *target = (u8 *)cur + b->nameOff;
 
         switch (b->type) {
         case PATHCHOICE_LAPS:
             if (arg1->laps <= (s32)b->p0) {
-                arg1->next = arg1->cur;
+                F5_PTR_SET(arg1->next, PathBranchDef, F5_PTR_GET(arg1->cur, PathBranchDef));
                 return 1;
             }
             break;
         case PATHCHOICE_FLAG:
             if (ai_branch_test_flag(arg0, (s32)b->p0) == (u32)(s32)b->p1) {
                 Ai_GetChoice(target, 0, nameBuf);
-                arg1->next = Actor_Find(nameBuf);
+                F5_PTR_SET(arg1->next, PathBranchDef, Actor_Find(nameBuf));
                 arg1->laps = 0;
                 return 1;
             }
@@ -927,19 +928,19 @@ u8 ai_path_select_next_branch(AiBranchRec *arg0, AiPathBranchState *arg1) {
         case PATHCHOICE_COUNTER:
             if ((s32)b->p0 > 0 && g_GameCounters[(s32)b->p0 - 1] >= (s32)b->p1) {
                 Ai_GetChoice(target, 0, nameBuf);
-                arg1->next = Actor_Find(nameBuf);
+                F5_PTR_SET(arg1->next, PathBranchDef, Actor_Find(nameBuf));
                 arg1->laps = 0;
                 return 1;
             }
             break;
         case PATHCHOICE_RANDOM:
             Ai_GetRandomChoice(target, nameBuf);
-            arg1->next = Actor_Find(nameBuf);
+            F5_PTR_SET(arg1->next, PathBranchDef, Actor_Find(nameBuf));
             arg1->laps = 0;
             return 1;
         case PATHCHOICE_ALWAYS:
             Ai_GetChoice(target, 0, nameBuf);
-            arg1->next = Actor_Find(nameBuf);
+            F5_PTR_SET(arg1->next, PathBranchDef, Actor_Find(nameBuf));
             arg1->laps = 0;
             return 1;
         case PATHCHOICE_END:
@@ -949,21 +950,21 @@ u8 ai_path_select_next_branch(AiBranchRec *arg0, AiPathBranchState *arg1) {
             return 0;
         case PATHCHOICE_TURN:
             Ai_GetChoice(target, 0, nameBuf);
-            arg1->next = Actor_Find(nameBuf);
+            F5_PTR_SET(arg1->next, PathBranchDef, Actor_Find(nameBuf));
             arg1->laps = 0;
             arg1->waitTime = b->p0;
-            if (arg1->next->reversed == 1) {
+            if (F5_PTR_GET(arg1->next, PathBranchDef)->reversed == 1) {
                 arg1->anglesZ += 180.0f;
             }
             return 1;
         default:
-            arg1->next = cur;
+            F5_PTR_SET(arg1->next, PathBranchDef, cur);
             return 1;
         }
         b++;
         i++;
     }
-    arg1->next = arg1->cur;
+    F5_PTR_SET(arg1->next, PathBranchDef, F5_PTR_GET(arg1->cur, PathBranchDef));
     return 1;
 }
 
@@ -1189,7 +1190,7 @@ u8 ai_path_trigger_event(AiPathEventRec *arg0, void *arg1) {
                     p->blendRate = 1.0f / e->time;
                 } else {
                     p->speed = p->targetSpeed;
-                    p->paramRate = p->speed / p->def->length;
+                    p->paramRate = p->speed / F5_PTR_GET(p->def, PathEventDef)->length;
                 }
             }
         }
@@ -1221,11 +1222,11 @@ u8 ai_path_trigger_event(AiPathEventRec *arg0, void *arg1) {
         arg0->targetMode1 = (u8)e->mode1;
         arg0->targetMode2 = (u8)e->mode2;
         ai_set_weapon_rate_scale(arg0, e->damageScale.f);
-        name = (u8 *)((u32)e->actorName + (u32)arg1);
+        name = F5_PTR(u8, (u32)e->actorName + F5_PTR_ADDR(arg1));
         if (*name == 0 || *name == '-') {
-            arg0->targetActorName = NULL;
+            F5_PTR_SET(arg0->targetActorName, u8, NULL);
         } else {
-            arg0->targetActorName = name;
+            F5_PTR_SET(arg0->targetActorName, u8, name);
         }
         arg0->targetTimer = 0.0f;
         m.kind = 4;
@@ -1273,7 +1274,7 @@ u8 ai_path_trigger_event(AiPathEventRec *arg0, void *arg1) {
     case PATHEV_RECORD: {
         PathRecordEv *e = (PathRecordEv *)arg1;
         g_AiPathEventMsg.kind = 7;
-        g_AiPathEventMsg.a0.p = (u8 *)((u32)e->recordOfs + (u32)arg1);
+        F5_PTR_SET(g_AiPathEventMsg.a0.p, u8, F5_PTR(u8, (u32)e->recordOfs + F5_PTR_ADDR(arg1)));
         return 1;
     }
     }
@@ -1349,7 +1350,7 @@ s32 ai_path_update(AiPathUpdateRec *ai, f32 dt) {
         } else {
             sp->speed = sp->blendFrom + __sinf(sp->blendT * 3.1415927f * 0.5f) * sp->blendDelta;
         }
-        sp->paramRate = sp->speed / sp->def->length;
+        sp->paramRate = sp->speed / F5_PTR_GET(sp->def, PathDef)->length;
         if (ai->moveFlags & 1) {
             msg.kind = 2;
             msg.a0 = sp->speed;
@@ -1359,7 +1360,7 @@ s32 ai_path_update(AiPathUpdateRec *ai, f32 dt) {
 
     sp->param += sp->paramRate * dt;
     if (sp->param > 1.0f) {
-        PathDef *def = sp->def;
+        PathDef *def = F5_PTR_GET(sp->def, PathDef);
         f32 roll;
         sp->laps++;
         if (def->endCounter != 0) {
@@ -1372,32 +1373,32 @@ s32 ai_path_update(AiPathUpdateRec *ai, f32 dt) {
             ai->ownsObject = 1;
             return 0;
         }
-        sp->param = ((sp->param - 1.0f) / sp->paramRate) * (sp->speed / sp->next->length);
-        sp->paramRate = sp->speed / sp->next->length;
-        sp->def = sp->next;
-        sp->next = NULL;
-        sp->nPoints = sp->def->numPoints;
-        sp->points = sp->def->points;
-        sp->pointsEnd = sp->def->points + sp->nPoints * 0xC;
+        sp->param = ((sp->param - 1.0f) / sp->paramRate) * (sp->speed / F5_PTR_GET(sp->next, PathDef)->length);
+        sp->paramRate = sp->speed / F5_PTR_GET(sp->next, PathDef)->length;
+        F5_PTR_SET(sp->def, PathDef, F5_PTR_GET(sp->next, PathDef));
+        F5_PTR_SET(sp->next, PathDef, NULL);
+        sp->nPoints = F5_PTR_GET(sp->def, PathDef)->numPoints;
+        F5_PTR_SET(sp->points, u8, F5_PTR_GET(F5_PTR_GET(sp->def, PathDef)->points, u8));
+        F5_PTR_SET(sp->pointsEnd, u8, F5_PTR_GET(F5_PTR_GET(sp->def, PathDef)->points, u8) + sp->nPoints * 0xC);
         roll = sp->angles.z;
-        Camera_SplineLookAt(sp, &sp->def->pos, &sp->splinePos, &sp->angles, sp->param);
+        Camera_SplineLookAt(sp, &F5_PTR_GET(sp->def, PathDef)->pos, &sp->splinePos, &sp->angles, sp->param);
         sp->angles.z = roll;
         if (Obj_Get(ai->myId) != NULL) {
-            PathModelInst *inst = ((PathGameObj *)Obj_Get(ai->myId))->inst;
+            PathModelInst *inst = F5_PTR_GET(((PathGameObj *)Obj_Get(ai->myId))->inst, PathModelInst);
             if (inst != NULL) {
                 inst->flags &= 0xFC7F;
             }
         }
         sp->eventIdx = 0;
-        if (sp->def->numEvents != 0) {
-            sp->eventParam = sp->def->events[0].param;
+        if (F5_PTR_GET(sp->def, PathDef)->numEvents != 0) {
+            sp->eventParam = F5_PTR_GET(F5_PTR_GET(sp->def, PathDef)->events, PathEvEntry)[0].param;
         } else {
             sp->eventParam = 10.0f;
         }
     }
 
 after_advance:
-    Camera_SplineLookAtEx(sp, &sp->def->pos, &sp->splinePos, &sp->angles, sp->tangentSmooth, 1.0f, sp->param);
+    Camera_SplineLookAtEx(sp, &F5_PTR_GET(sp->def, PathDef)->pos, &sp->splinePos, &sp->angles, sp->tangentSmooth, 1.0f, sp->param);
     body->vel.x = (sp->splinePos.x - prev.x) / dt;
     body->vel.y = (sp->splinePos.y - prev.y) / dt;
     body->vel.z = (sp->splinePos.z - prev.z) / dt;
@@ -1430,12 +1431,12 @@ after_advance:
     }
 
     if (sp->param >= sp->eventParam) {
-        PathActorLink *links = (PathActorLink *)((u8 *)sp->def + (sp->def->linksOfs + 0xD4));
-        u16 linkIdx = sp->def->events[sp->eventIdx].link;
-        eventFired = ai_path_trigger_event(ai, F5_PTR_GET(g_TrigGrid, LevelActors)->zones[links[linkIdx].actor]);
+        PathActorLink *links = (PathActorLink *)((u8 *)F5_PTR_GET(sp->def, PathDef) + (F5_PTR_GET(sp->def, PathDef)->linksOfs + 0xD4));
+        u16 linkIdx = F5_PTR_GET(F5_PTR_GET(sp->def, PathDef)->events, PathEvEntry)[sp->eventIdx].link;
+        eventFired = ai_path_trigger_event(ai, F5_PTR_IDX_LOAD(F5_PTR_GET(F5_PTR_GET(g_TrigGrid, LevelActors)->zones, F5Ptr32), links[linkIdx].actor, void));
         sp->eventIdx++;
-        if (sp->eventIdx < sp->def->numEvents) {
-            sp->eventParam = sp->def->events[sp->eventIdx].param;
+        if (sp->eventIdx < F5_PTR_GET(sp->def, PathDef)->numEvents) {
+            sp->eventParam = F5_PTR_GET(F5_PTR_GET(sp->def, PathDef)->events, PathEvEntry)[sp->eventIdx].param;
         } else {
             sp->eventParam = 10.0f;
         }
@@ -1478,7 +1479,7 @@ after_advance:
                 hit.shooterId = 0xFFFF;
                 hit.type = 7;
                 hit.damage = 0xFFFF;
-                hit.pos = NULL;
+                F5_PTR_SET(hit.pos, void, NULL);
                 actor_send_msg(ai->myId, 5, &hit);
             }
         } else {
@@ -1508,7 +1509,7 @@ after_advance:
             }
         }
         hal_VecCross(&v, &body->up, &body->fwd);
-        if (sp->def->reversed == 0) {
+        if (F5_PTR_GET(sp->def, PathDef)->reversed == 0) {
             quat_from_unit_axis_angle(&q, &v, math_acos_via_asin_complement(__cosf(sp->pitch * 3.1415927f)) * 57.29578f * 0.5f);
         } else {
             quat_from_unit_axis_angle(&q, &v, -math_acos_via_asin_complement(__cosf(sp->pitch * 3.1415927f)) * 57.29578f * 0.5f);
@@ -1554,9 +1555,9 @@ void ai_wander_sphere_update(AiRoamSphereRec *ai, f32 dt) {
 
     {
         f32 t = 1.0f;
-        off.x = (body->pos.x + body->vel.x * t) - r->area->pos.x;
-        off.y = (body->pos.y + body->vel.y * t) - r->area->pos.y;
-        off.z = (body->pos.z + body->vel.z * t) - r->area->pos.z;
+        off.x = (body->pos.x + body->vel.x * t) - F5_PTR_GET(r->area, RoamSphereArea)->pos.x;
+        off.y = (body->pos.y + body->vel.y * t) - F5_PTR_GET(r->area, RoamSphereArea)->pos.y;
+        off.z = (body->pos.z + body->vel.z * t) - F5_PTR_GET(r->area, RoamSphereArea)->pos.z;
     }
     len = vec3_length(&off);
     if (len == 0.0f) {
@@ -1567,7 +1568,7 @@ void ai_wander_sphere_update(AiRoamSphereRec *ai, f32 dt) {
     dir.z = off.z / len;
     angle = math_acos_via_asin_complement(three_component_dot_product(&dir, &body->fwd)) * 57.29578f;
     len = vec3_length(&off);
-    if (len >= r->area->radius) {
+    if (len >= F5_PTR_GET(r->area, RoamSphereArea)->radius) {
         if (r->turning == 0) {
             if (r->aligned == 0) {
                 quat_from_unit_axis_angle(&q, &dir, 180.0f);
@@ -1586,7 +1587,7 @@ void ai_wander_sphere_update(AiRoamSphereRec *ai, f32 dt) {
                 r->aligned = 0;
                 r->curTurnRate = r->turnRate;
             }
-        } else if (len >= r->area->radius + 0.25f) {
+        } else if (len >= F5_PTR_GET(r->area, RoamSphereArea)->radius + 0.25f) {
             r->turning = 0;
             r->aligned = 0;
         }
@@ -1654,24 +1655,24 @@ void ai_wander_box_update(AiRoamBoxRec *ai, f32 dt) {
 
     {
         f32 t = 1.0f;
-        off.x = (body->pos.x + body->vel.x * t) - r->area->corner.x;
-        off.y = (body->pos.y + body->vel.y * t) - r->area->corner.y;
-        off.z = (body->pos.z + body->vel.z * t) - r->area->corner.z;
+        off.x = (body->pos.x + body->vel.x * t) - F5_PTR_GET(r->area, RoamBoxArea)->corner.x;
+        off.y = (body->pos.y + body->vel.y * t) - F5_PTR_GET(r->area, RoamBoxArea)->corner.y;
+        off.z = (body->pos.z + body->vel.z * t) - F5_PTR_GET(r->area, RoamBoxArea)->corner.z;
     }
-    dir.x = body->pos.x - (r->area->corner.x + r->area->size.x * 0.5f);
-    dir.y = body->pos.y - (r->area->corner.y + r->area->size.y * 0.5f);
-    dir.z = body->pos.z - (r->area->corner.z + r->area->size.z * 0.5f);
+    dir.x = body->pos.x - (F5_PTR_GET(r->area, RoamBoxArea)->corner.x + F5_PTR_GET(r->area, RoamBoxArea)->size.x * 0.5f);
+    dir.y = body->pos.y - (F5_PTR_GET(r->area, RoamBoxArea)->corner.y + F5_PTR_GET(r->area, RoamBoxArea)->size.y * 0.5f);
+    dir.z = body->pos.z - (F5_PTR_GET(r->area, RoamBoxArea)->corner.z + F5_PTR_GET(r->area, RoamBoxArea)->size.z * 0.5f);
     hal_VecNormalize(&dir);
 
     out = 0;
     if (off.x < 0.0f) {
         out = 1;
-    } else if (off.x > r->area->size.x) {
+    } else if (off.x > F5_PTR_GET(r->area, RoamBoxArea)->size.x) {
         out = 2;
     }
     if (off.z < 0.0f) {
         out |= 4;
-    } else if (off.z > r->area->size.z) {
+    } else if (off.z > F5_PTR_GET(r->area, RoamBoxArea)->size.z) {
         out |= 8;
     }
 
@@ -1731,7 +1732,7 @@ void ai_wander_box_update(AiRoamBoxRec *ai, f32 dt) {
                 r->aligned = 0;
                 r->curTurnRate = r->turnRate;
             }
-        } else if (off.x < -0.25f || off.x > r->area->size.x + 0.25f || off.z < -0.25f || off.z > r->area->size.z + 0.25f) {
+        } else if (off.x < -0.25f || off.x > F5_PTR_GET(r->area, RoamBoxArea)->size.x + 0.25f || off.z < -0.25f || off.z > F5_PTR_GET(r->area, RoamBoxArea)->size.z + 0.25f) {
             goto reaim;
         }
     } else {
@@ -2723,7 +2724,7 @@ crash:
         actor_send_msg(ai->myId, 9, &noteMsg);
     } else if (s->grid_3_1 == 0 && c->blockerId != 0xFFFF) {
         GameObj *hit = Obj_Get(c->blockerId);
-        void *inst = hit->inst;
+        void *inst = F5_PTR_GET(hit->inst, F5Ptr32);
         if (inst != NULL) {
             tmp2 = 3.0f - F5_PTR_LOAD(inst, ModelDef)->radiusSq;
             if (tmp2 > 0.0f) {
@@ -2731,7 +2732,7 @@ crash:
                 hitMsg.shooterId = 0xFFFF;
                 hitMsg.type = 0;
                 hitMsg.damage = (u16)(u32)(66.666664f * tmp2);
-                hitMsg.pos = NULL;
+                F5_PTR_SET(hitMsg.pos, void, NULL);
                 actor_send_msg(c->blockerId, 5, &hitMsg);
             }
         }
@@ -2747,11 +2748,11 @@ s32 ai_path_attach_ex(AiPathAttachExRec *ai, PathActor *def, f32 speed, f32 star
     AiPath *p = &ai->path;
     Vec3 *pos;
     ai->moveMode = 1;
-    p->def = def;
-    p->next = NULL;
+    F5_PTR_SET(p->def, PathActor, def);
+    F5_PTR_SET(p->next, void, NULL);
     p->nPoints = def->numPoints;
-    p->points = def->points;
-    p->pointsEnd = def->points + def->numPoints;
+    F5_PTR_SET(p->points, Vec3, F5_PTR_GET(def->points, Vec3));
+    F5_PTR_SET(p->pointsEnd, Vec3, F5_PTR_GET(def->points, Vec3) + def->numPoints);
     p->angles.z = 0.0f;
     p->angles.y = 0.0f;
     p->angles.x = 0.0f;
@@ -2770,7 +2771,7 @@ s32 ai_path_attach_ex(AiPathAttachExRec *ai, PathActor *def, f32 speed, f32 star
         p->param = 0.0f;
     }
     if (def->numEvents != 0) {
-        p->eventParam = *def->events;
+        p->eventParam = *F5_PTR_GET(def->events, f32);
     } else {
         p->eventParam = 10.0f;
     }
@@ -2814,11 +2815,11 @@ u8 ai_path_attach_keep_state(AiPathAttachRawRec *arg0, PathActorRaw *arg1, f32 a
     f32 f;
 
     arg0->moveMode = 1;
-    s0->def = arg1;
+    F5_PTR_SET(s0->def, PathActorRaw, arg1);
     s0->next = 0;
     s0->nPoints = arg1->numPoints;
-    s0->points = arg1->points;
-    s0->pointsEnd = arg1->points + arg1->numPoints * 12;
+    F5_PTR_SET(s0->points, u8, F5_PTR_GET(arg1->points, u8));
+    F5_PTR_SET(s0->pointsEnd, u8, F5_PTR_GET(arg1->points, u8) + arg1->numPoints * 12);
     s0->angleZBits = 0;
     s0->angleYBits = 0;
     s0->angleXBits = 0;
@@ -2837,7 +2838,7 @@ u8 ai_path_attach_keep_state(AiPathAttachRawRec *arg0, PathActorRaw *arg1, f32 a
         s0->param = 0.0f;
     }
     if (arg1->numEvents != 0) {
-        s0->eventParam = *arg1->events;
+        s0->eventParam = *F5_PTR_GET(arg1->events, f32);
     } else {
         s0->eventParam = 10.0f;
     }
@@ -2886,7 +2887,7 @@ u8 ai_wander_sphere_init(AiMoveRec *arg0, void *arg1, f32 arg2, f32 arg3) {
     temp_s0->curTurnRate = arg3;
     temp_s0->turnRate = arg3;
     temp_s0->speed = arg2;
-    temp_s0->area = arg1;
+    F5_PTR_SET(temp_s0->area, void, arg1);
     temp_s0->aligned = 0;
     temp_s0->turning = 0;
     temp_s0->wanderPeriodVar = temp_f0;
@@ -2925,7 +2926,7 @@ u8 ai_wander_box_init(AiMoveRec *arg0, void *arg1, f32 arg2, f32 arg3) {
     temp_s0->curTurnRate = arg3;
     temp_s0->turnRate = arg3;
     temp_s0->speed = arg2;
-    temp_s0->area = arg1;
+    F5_PTR_SET(temp_s0->area, void, arg1);
     temp_s0->aligned = 0;
     temp_s0->turning = 0;
     temp_s0->wanderPeriodVar = temp_f0;
@@ -3021,7 +3022,7 @@ void ai_path_set_speed(AiMoveRec *arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4) {
             }
             temp_f0_2 = temp_a0->targetSpeed;
             temp_a0->speed = temp_f0_2;
-            temp_a0->paramRate = temp_f0_2 / temp_a0->def->length;
+            temp_a0->paramRate = temp_f0_2 / F5_PTR_GET(temp_a0->def, PathActor)->length;
         }
     }
 }
@@ -3099,9 +3100,9 @@ void *AnimSystem_Load(const char *arg0) {
     i = 0;
     slot = -1;
     for (; i < 16; i++) {
-        if (g_AnimHandles[i].ptr != NULL) {
+        if (F5_PTR_GET(g_AnimHandles[i].ptr, void) != NULL) {
             if (string_compare_strlen_bound(g_AnimHandles[i].name, arg0) == 0) {
-                return g_AnimHandles[i].ptr;
+                return F5_PTR_GET(g_AnimHandles[i].ptr, void);
             }
         } else {
             slot = i;
@@ -3111,16 +3112,16 @@ void *AnimSystem_Load(const char *arg0) {
         return NULL;
     }
     name_table_entry_walk(g_AnimHandles[slot].name, arg0);
-    g_AnimHandles[slot].ptr = asset_load_file(arg0);
-    asys_Relocate(g_AnimHandles[slot].ptr);
-    return g_AnimHandles[slot].ptr;
+    F5_PTR_SET(g_AnimHandles[slot].ptr, void, asset_load_file(arg0));
+    asys_Relocate(F5_PTR_GET(g_AnimHandles[slot].ptr, void));
+    return F5_PTR_GET(g_AnimHandles[slot].ptr, void);
 }
 
 s32 AnimSystem_Init(void) {
     s32 i;
     asys_Init();
     for (i = 0xF; i >= 0; i--) {
-        g_AnimHandles[i].ptr = NULL;
+        F5_PTR_SET(g_AnimHandles[i].ptr, void, NULL);
     }
     return 1;
 }
@@ -3133,11 +3134,11 @@ s32 AnimSystem_Shutdown(void) {
     var_s1 = 0;
     var_s0 = g_AnimHandles;
     do {
-        temp_a0 = var_s0->ptr;
+        temp_a0 = F5_PTR_GET(var_s0->ptr, void);
         if (temp_a0 != NULL) {
             heap_free(temp_a0);
         }
-        var_s0->ptr = NULL;
+        F5_PTR_SET(var_s0->ptr, void, NULL);
         var_s1 += 1;
         var_s0 += 1;
     } while (var_s1 < 0x10);
@@ -3175,7 +3176,7 @@ s32 GameEvents_Update(f32 arg0) {
             }
             p->active = 0;
             if (p->suppressed == 0) {
-                p->cb();
+                F5_FPTR_GET(p->cb, DeferredCallCb)();
             }
         }
     }
@@ -3204,7 +3205,7 @@ s32 GameEvents_Add(s32 arg0, s8 arg1, s8 arg2, s8 arg3, s32 arg4, u8 arg5) {
     g_DeferredCalls[i].active = 1;
     g_DeferredCalls[i].suppressed = 0;
     g_DeferredCalls[i].mode = 0;
-    g_DeferredCalls[i].cb = (void (*)(void))arg0;
+    F5_FPTR_SET(g_DeferredCalls[i].cb, DeferredCallCb, (DeferredCallCb)arg0);
     g_DeferredCalls[i].u.cond.flagIdx = (u8)arg1;
     g_DeferredCalls[i].u.cond.flagVal = (u8)arg2;
     g_DeferredCalls[i].u.cond.cntIdx = (u8)arg3;
@@ -3226,7 +3227,7 @@ s32 GameLoop_AddDeferredCall(s32 arg0, f32 arg1) {
     g_DeferredCalls[i].active = 1;
     g_DeferredCalls[i].suppressed = 0;
     g_DeferredCalls[i].mode = 1;
-    g_DeferredCalls[i].cb = (void (*)(void))arg0;
+    F5_FPTR_SET(g_DeferredCalls[i].cb, DeferredCallCb, (DeferredCallCb)arg0);
     g_DeferredCalls[i].u.timer = arg1;
     return 1;
 }

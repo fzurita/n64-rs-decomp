@@ -30,7 +30,7 @@ typedef struct {
     u32 flags;
 } ModelInst;
 typedef struct {
-    ModelInst *inst;
+    F5_PTR_CELL(ModelInst) inst;
     ScaledFrame frame;
     Color4 tint;
     u32 type;
@@ -42,8 +42,8 @@ typedef struct {
     f32 spin;
 } SfxShockwave;
 typedef struct {
-    ScaledFrame *frame;
-    Color4 *colour;
+    F5_PTR_CELL(ScaledFrame) frame;
+    F5_PTR_CELL(Color4) colour;
     u32 type;
     f32 size;
     f32 endSize;
@@ -51,8 +51,8 @@ typedef struct {
 } SfxShockwaveParams;
 typedef struct {
     u32 f00;
-    SfxShockwave *data;
-    ScaledFrame *frame;
+    F5_PTR_CELL(SfxShockwave) data;
+    F5_PTR_CELL(ScaledFrame) frame;
     u8 pad0C[0x0A];
     u16 id;
 } GameObj;
@@ -76,10 +76,10 @@ typedef struct {
     Rgba8 rgba[4];
 } TrailPoly;
 typedef struct TrailNode {
-    struct TrailNode *next;
-    struct TrailNode *prev;
+    F5_PTR_CELL(struct TrailNode) next;
+    F5_PTR_CELL(struct TrailNode) prev;
     u8 pad08[0x08];
-    void *objPtr;
+    F5_PTR_CELL(void) objPtr;
     u8 pad14[0x08];
     f32 mtx[12];
 } TrailNode;
@@ -99,28 +99,28 @@ typedef struct {
     Vec3 origin;         /* 0x1C */
     Vec3 offset;         /* 0x28 */
     Rgba8 color;         /* 0x34 */
-    Rgba8 *colorRamp;    /* 0x38 */
+    F5_PTR_CELL(Rgba8) colorRamp;    /* 0x38 */
     /* 0x3C: 0x224 bytes copied from g_sfxTrailTemplate */
-    TrailNode *next;     /* 0x3C */
-    TrailNode *prev;     /* 0x40 */
+    F5_PTR_CELL(TrailNode) next;     /* 0x3C */
+    F5_PTR_CELL(TrailNode) prev;     /* 0x40 */
     u8 pad44[0x08];
-    void *objects;       /* 0x4C */
+    F5_PTR_CELL(void) objects;       /* 0x4C */
     u8 pad50[0x08];
     f32 localMtx[12];    /* 0x58 */
     u8 pad88[0x14];
     s32 numVerts;        /* 0x9C */
     u8 padA0[0x08];
-    void *prims;         /* 0xA8 */
-    void *verts;         /* 0xAC */
+    F5_PTR_CELL(void) prims;         /* 0xA8 */
+    F5_PTR_CELL(void) verts;         /* 0xAC */
     u8 padB0[0x3C];
-    void *polysPtr;      /* 0xEC */
+    F5_PTR_CELL(void) polysPtr;      /* 0xEC */
     s32 numPolys;        /* 0xF0 */
     TrailPoly polys[7];  /* 0xF4..0x25F */
     Vec3s vertsBuf[16];  /* 0x260..0x2DF */
 } TrailData;
 typedef struct {
     u32 pad00;
-    TrailData *data;
+    F5_PTR_CELL(TrailData) data;
     u8 pad08[0x0E];
     u16 id;
 } TrailGameObj;
@@ -131,8 +131,8 @@ typedef struct {
     u8 pad05[3];
     s32 partIdx;         /* 0x08 */
     f32 halfWidth;       /* 0x0C */
-    Vec3 *offset;        /* 0x10 */
-    Rgba8 *color;        /* 0x14 */
+    F5_PTR_CELL(Vec3) offset;        /* 0x10 */
+    F5_PTR_CELL(Rgba8) color;        /* 0x14 */
     u8 directId;         /* 0x18 */
     u8 useRamp;          /* 0x19 */
 } TrailParams;
@@ -151,7 +151,7 @@ typedef struct LightNode {
     u8 sub;
     u8 frameSlot;
     u8 pad_0x07;
-    struct LightNode *children;
+    F5_PTR_CELL(struct LightNode) children;
     u8 pad_0x0c[0x0c];
     s16 sprFlags;
     u16 sprMaterial;
@@ -170,8 +170,8 @@ typedef struct {
 } SfxGlowFrame;
 typedef struct SprPrim SprPrim;
 struct SprPrim {
-    SprPrim *next;
-    SprPrim *prev;
+    F5_PTR_CELL(SprPrim) next;
+    F5_PTR_CELL(SprPrim) prev;
     s16 pos[3];
     u8 pad0E[0x0E];
     f32 angle;
@@ -188,7 +188,7 @@ struct SfxGlow {
     u8 frameSlot;
     u8 pad07;
     union {
-        SfxGlow *more;
+        F5_PTR_CELL(SfxGlow) more;
         SprPrim spr;
     } u;
 };
@@ -198,14 +198,14 @@ typedef struct {
 } GlowModelInst;
 typedef struct {
     u8 pad00[0x20];
-    SprPrim *prims;
+    F5_PTR_CELL(SprPrim) prims;
 } HalObject;
 typedef struct {
     u8 pad00[0x18];
     Vec3f camPos;
     Vec3f camFwd;
     u8 pad30[0x18];
-    HalObject *overlay;
+    F5_PTR_CELL(HalObject) overlay;
 } DrawMsgArgs;
 
 extern F5_PTR_CELL(void) k_sfx_model_names[];
@@ -257,33 +257,33 @@ extern u16 actor_list_add(u16, void *);
 extern s32 hob_inst_get_hardpoint_indexed(void *, void *, s32, s32 *, void *, void *, s32);
 
 s32 actor_shockwave_handler(GameObj *obj, u16 msg, void *data) {
-    SfxShockwave *m = obj->data;
+    SfxShockwave *m = F5_PTR_GET(obj->data, SfxShockwave);
 
     switch (msg) {
     case MSG_CREATE: {
-        m->frame = *((SfxShockwaveParams *)data)->frame;
-        obj->frame = &m->frame;
+        m->frame = *F5_PTR_GET(((SfxShockwaveParams *)data)->frame, ScaledFrame);
+        F5_PTR_SET(obj->frame, ScaledFrame, &m->frame);
         m->type = ((SfxShockwaveParams *)data)->type;
-        m->inst = hob_inst_create_cloned_mesh(F5_PTR_GET(k_sfx_model_names[m->type & 0xFF], void));
-        m->inst->flags = (m->inst->flags & 0xF03FFFFFU) | 0x09000000U;
+        F5_PTR_SET(m->inst, ModelInst, hob_inst_create_cloned_mesh(F5_PTR_GET(k_sfx_model_names[m->type & 0xFF], void)));
+        F5_PTR_GET(m->inst, ModelInst)->flags = (F5_PTR_GET(m->inst, ModelInst)->flags & 0xF03FFFFFU) | 0x09000000U;
         m->size = ((SfxShockwaveParams *)data)->size;
         m->growth = ((SfxShockwaveParams *)data)->endSize - ((SfxShockwaveParams *)data)->size;
         m->left = 1.0f;
         m->spinSpeed = 640.0f;
         m->spin = 0.0f;
         m->rate = 1.0f / ((SfxShockwaveParams *)data)->life;
-        if (((SfxShockwaveParams *)data)->colour == NULL) {
+        if (F5_PTR_GET(((SfxShockwaveParams *)data)->colour, Color4) == NULL) {
             m->tint.c[0] = 0xFF;
             m->tint.c[1] = 0xFF;
             m->tint.c[2] = 0xFF;
         } else {
-            m->tint = *((SfxShockwaveParams *)data)->colour;
+            m->tint = *F5_PTR_GET(((SfxShockwaveParams *)data)->colour, Color4);
         }
         actor_list_add(g_ObjListMisc[0], obj);
         return 1;
     }
     case MSG_DESTROY:
-        hob_inst_destroy(m->inst);
+        hob_inst_destroy(F5_PTR_GET(m->inst, ModelInst));
         return 1;
     case MSG_UPDATE: {
         f32 dt = *(f32 *)data;
@@ -302,11 +302,11 @@ s32 actor_shockwave_handler(GameObj *obj, u16 msg, void *data) {
         HalMatrix rot;
 
         m->tint.c[3] = (u8)(u32)(m->left * 255.0f);
-        hob_inst_tint_vertex_colors(m->inst, &m->tint);
+        hob_inst_tint_vertex_colors(F5_PTR_GET(m->inst, ModelInst), &m->tint);
         if ((m->type & 0xFF) == 2) {
-            hob_mesh_replace_material(m->inst->node1, 0xFFFF, g_explo_texmat_ids[(s32)((1.0f - m->left) * 20.0f)]);
+            hob_mesh_replace_material(F5_PTR_GET(m->inst, ModelInst)->node1, 0xFFFF, g_explo_texmat_ids[(s32)((1.0f - m->left) * 20.0f)]);
         } else if ((m->type & 0xFF) == 3) {
-            hob_mesh_replace_material(m->inst->node1, 0xFFFF, g_ion_exp_texmat_ids[(s32)((1.0f - m->left) * 6.0f)]);
+            hob_mesh_replace_material(F5_PTR_GET(m->inst, ModelInst)->node1, 0xFFFF, g_ion_exp_texmat_ids[(s32)((1.0f - m->left) * 6.0f)]);
         }
         if (!(m->type & 0x8000)) {
             s = m->size + __sinf((1.0f - m->left) * 3.1415927f * 0.5f) * m->growth;
@@ -318,10 +318,10 @@ s32 actor_shockwave_handler(GameObj *obj, u16 msg, void *data) {
         scale.x = m->frame.scale.x * s;
         scale.y = m->frame.scale.y * s;
         scale.z = m->frame.scale.z * s;
-        pose_to_mtx34_vec_scale(&m->inst->local, &m->frame, &scale);
+        pose_to_mtx34_vec_scale(&F5_PTR_GET(m->inst, ModelInst)->local, &m->frame, &scale);
         rot_matrix_angle_fill_b(&rot, m->spin);
-        hal_MtxMul(&m->inst->local, &rot, &m->inst->local);
-        Model_Draw(F5_PTR_IDX_LOAD(args, 0, void), m->inst, &m->frame, s * 2.0f);
+        hal_MtxMul(&F5_PTR_GET(m->inst, ModelInst)->local, &rot, &F5_PTR_GET(m->inst, ModelInst)->local);
+        Model_Draw(F5_PTR_IDX_LOAD(args, 0, void), F5_PTR_GET(m->inst, ModelInst), &m->frame, s * 2.0f);
         break;
     }
     default:
@@ -331,7 +331,7 @@ s32 actor_shockwave_handler(GameObj *obj, u16 msg, void *data) {
 }
 
 s32 actor_ribbon_trail_handler(TrailGameObj *obj, u16 msg, void *data) {
-    TrailData *t = obj->data;
+    TrailData *t = F5_PTR_GET(obj->data, TrailData);
     s32 i;
     f32 fade;
 
@@ -340,21 +340,21 @@ s32 actor_ribbon_trail_handler(TrailGameObj *obj, u16 msg, void *data) {
         TrailPoly *p;
 
         t = (TrailData *)gsys_malloc(0x2E0, 0);
-        obj->data = t;
+        F5_PTR_SET(obj->data, TrailData, t);
         t->ownerHandle = (((TrailParams *)data)->directId == 0) ? Obj_MakeRef(0xFFFF, ((TrailParams *)data)->ownerId) : 0xFFFF;
         t->ownerId = ((TrailParams *)data)->ownerId;
         c_memcpy(&t->next, &g_sfxTrailTemplate, 0x224);
-        t->objects = (u8 *)t + 0x88;
-        t->prims = (u8 *)t + 0xE4;
-        t->verts = t->vertsBuf;
-        t->polysPtr = t->polys;
-        if (((TrailParams *)data)->color == NULL) {
+        F5_PTR_SET(t->objects, void, (u8 *)t + 0x88);
+        F5_PTR_SET(t->prims, void, (u8 *)t + 0xE4);
+        F5_PTR_SET(t->verts, void, t->vertsBuf);
+        F5_PTR_SET(t->polysPtr, void, t->polys);
+        if (F5_PTR_GET(((TrailParams *)data)->color, Rgba8) == NULL) {
             t->color.b = 0xFF;
             t->color.g = 0xFF;
             t->color.r = 0xFF;
             t->color.a = 0x80;
         } else {
-            t->color = *((TrailParams *)data)->color;
+            t->color = *F5_PTR_GET(((TrailParams *)data)->color, Rgba8);
         }
         p = t->polys;
         for (i = 0; i < 7; i++) {
@@ -367,14 +367,14 @@ s32 actor_ribbon_trail_handler(TrailGameObj *obj, u16 msg, void *data) {
         t->dirty = 0;
         t->detached = 0;
         t->fadeRate = 0;
-        t->colorRamp = (((TrailParams *)data)->useRamp != 0) ? ((TrailParams *)data)->color : NULL;
+        F5_PTR_SET(t->colorRamp, Rgba8, (((TrailParams *)data)->useRamp != 0) ? F5_PTR_GET(((TrailParams *)data)->color, Rgba8) : NULL);
         t->count = 0;
         t->maxSegs = 6;
         t->halfWidth = ((TrailParams *)data)->halfWidth;
         t->partIdx = ((TrailParams *)data)->partIdx;
         t->nodeIdx = ((TrailParams *)data)->nodeIdx;
-        if (((TrailParams *)data)->offset != NULL) {
-            t->offset = *((TrailParams *)data)->offset;
+        if (F5_PTR_GET(((TrailParams *)data)->offset, Vec3) != NULL) {
+            t->offset = *F5_PTR_GET(((TrailParams *)data)->offset, Vec3);
         }
         t->step = 0.0f;
         t->stepRate = 210.0f / (f32)((TrailParams *)data)->life;
@@ -572,7 +572,7 @@ s32 actor_ribbon_trail_handler(TrailGameObj *obj, u16 msg, void *data) {
             sideBuf[2] = (f32)vp->z * 0.00390625f + t->origin.z + posBuf[2];
             if (frustum_sphere_test(F5_PTR_LOAD(args, void), NULL, (Vec3 *)sideBuf, sqrtf(posBuf[0] * posBuf[0] + posBuf[1] * posBuf[1] + posBuf[2] * posBuf[2]), NULL)) {
                 u16 du = 0x1000 / i;
-                Rgba8 *ramp = t->colorRamp;
+                Rgba8 *ramp = F5_PTR_GET(t->colorRamp, Rgba8);
                 TrailPoly *poly = t->polys;
 
                 t->numPolys = i;
@@ -612,12 +612,12 @@ s32 actor_ribbon_trail_handler(TrailGameObj *obj, u16 msg, void *data) {
                     }
                     {
                         TrailNode *head = F5_PTR_LOAD(F5_PTR_LOAD(args, void), TrailNode);
-                        t->next = head;
+                        F5_PTR_SET(t->next, TrailNode, head);
                         if (head != NULL) {
-                            head->prev = (TrailNode *)&t->next;
+                            F5_PTR_SET(head->prev, struct TrailNode, (TrailNode *)&t->next);
                         }
                         F5_PTR_STORE(F5_PTR_LOAD(args, void), TrailNode, (TrailNode *)&t->next);
-                        t->prev = NULL;
+                        F5_PTR_SET(t->prev, TrailNode, NULL);
                     }
                 }
             }
@@ -639,12 +639,12 @@ s32 Sfx_AttachGlow(LightNode *node, void *arg1, void *arg2, s32 arg3, s32 arg4, 
             if (node->type == 0xFF) {
                 node->type = 0x80;
                 node->count = 0;
-                node->children = (LightNode *)heap_alloc(0x2A0, 0);
+                F5_PTR_SET(node->children, struct LightNode, (LightNode *)heap_alloc(0x2A0, 0));
             }
             sp18 = 0;
             while (node->count < 12 && sp18 < count) {
-                node->children[node->count].type = 0xFF;
-                Sfx_AttachGlow(&node->children[node->count], arg1, arg2, arg3 & ~0x80, sp18, arg5);
+                F5_PTR_GET(node->children, struct LightNode)[node->count].type = 0xFF;
+                Sfx_AttachGlow(&F5_PTR_GET(node->children, struct LightNode)[node->count], arg1, arg2, arg3 & ~0x80, sp18, arg5);
                 sp18++;
                 node->count++;
             }
@@ -656,7 +656,7 @@ s32 Sfx_AttachGlow(LightNode *node, void *arg1, void *arg2, s32 arg3, s32 arg4, 
                 return 0;
             }
             node->count++;
-            node = &node->children[node->count - 1];
+            node = &F5_PTR_GET(node->children, struct LightNode)[node->count - 1];
         }
 
         node->type = arg3;
@@ -785,7 +785,7 @@ void model_flares_submit(SfxGlow *glow, GlowModelInst *inst, DrawMsgArgs *draw) 
 
     if (glow->type & 0x80) {
         for (idx = 0; idx < glow->count; idx++) {
-            model_flares_submit(&glow->u.more[idx], inst, draw);
+            model_flares_submit(&F5_PTR_GET(glow->u.more, SfxGlow)[idx], inst, draw);
         }
         return;
     }
@@ -844,10 +844,10 @@ void model_flares_submit(SfxGlow *glow, GlowModelInst *inst, DrawMsgArgs *draw) 
     glow->u.spr.pos[1] = (s16)(s32)((d.y - nrm.y * s) * 256.0f);
     glow->u.spr.pos[2] = (s16)(s32)((d.z - nrm.z * s) * 256.0f);
 
-    glow->u.spr.next = draw->overlay->prims;
-    if (glow->u.spr.next != NULL) {
-        glow->u.spr.next->prev = &glow->u.spr;
+    F5_PTR_SET(glow->u.spr.next, SprPrim, F5_PTR_GET(F5_PTR_GET(draw->overlay, HalObject)->prims, SprPrim));
+    if (F5_PTR_GET(glow->u.spr.next, SprPrim) != NULL) {
+        F5_PTR_SET(F5_PTR_GET(glow->u.spr.next, SprPrim)->prev, SprPrim, &glow->u.spr);
     }
-    glow->u.spr.prev = NULL;
-    draw->overlay->prims = &glow->u.spr;
+    F5_PTR_SET(glow->u.spr.prev, SprPrim, NULL);
+    F5_PTR_SET(F5_PTR_GET(draw->overlay, HalObject)->prims, SprPrim, &glow->u.spr);
 }

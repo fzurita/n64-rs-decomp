@@ -52,7 +52,7 @@ typedef struct {
 } ModelInst;
 typedef struct {
     u8 pad0[0xC];
-    ModelInst *inst;
+    F5_PTR_CELL(ModelInst) inst;
 } ObjNode;
 typedef struct {
     Vec3f pos;
@@ -125,11 +125,11 @@ struct Camera {
     Mtx3x4 view;          /* +0x28 */
     Vec3f offset;         /* +0x58 */
     Vec3f offsetAlt;      /* +0x64 */
-    Mtx3x4 *follow;       /* +0x70 */
-    Mtx3x4 *targetMtx;    /* +0x74 */
+    F5_PTR_CELL(Mtx3x4) follow;       /* +0x70 */
+    F5_PTR_CELL(Mtx3x4) targetMtx;    /* +0x74 */
     Vec3f targetOffset;   /* +0x78 */
     Vec3f lerpFrom;       /* +0x84 */
-    Vec3f *eulerSrc;      /* +0x90 */
+    F5_PTR_CELL(Vec3f) eulerSrc;      /* +0x90 */
     f32 restDist;         /* +0x94 */
     f32 speed;            /* +0x98 */
     f32 maxSpeed;         /* +0x9C */
@@ -140,8 +140,8 @@ struct Camera {
     f32 dampScale;        /* +0xB0 */
     f32 blockedTimer;     /* +0xB4 */
     f32 groundClearance;  /* +0xB8 */
-    Camera *blendA;       /* +0xBC */
-    Camera *blendB;       /* +0xC0 */
+    F5_PTR_CELL(Camera) blendA;       /* +0xBC */
+    F5_PTR_CELL(Camera) blendB;       /* +0xC0 */
     f32 blendTime;        /* +0xC4 */
     f32 blendDur;         /* +0xC8 */
     f32 blendDelay;       /* +0xCC */
@@ -153,7 +153,7 @@ struct Camera {
     f32 lookPitchMin;     /* +0xE4 */
     f32 lookPitchMax;     /* +0xE8 */
     f32 respawnTimer;     /* +0xEC */
-    char *respawnRef;     /* +0xF0 */
+    F5_PTR_CELL(char) respawnRef;     /* +0xF0 */
     u16 targetRef;        /* +0xF4 */
     u16 padF6;
 };
@@ -175,19 +175,19 @@ struct CameraChase {
     Mtx3x4 mtx;
     Vec3f offset;
     u8 pad64[0xC];
-    Mtx3x4 *targetMtx;
-    Mtx3x4 *lookMtx;
+    F5_PTR_CELL(Mtx3x4) targetMtx;
+    F5_PTR_CELL(Mtx3x4) lookMtx;
     Vec3f lookOffset;
     u8 pad84[0xC];
-    Vec3f *eulerSrc;
+    F5_PTR_CELL(Vec3f) eulerSrc;
     f32 followDist;
     f32 speed;
     f32 maxSpeed;
     u32 padA0;
     f32 prevDt;
     u8 padA8[0x14];
-    CameraChase *blendA;
-    CameraChase *blendB;
+    F5_PTR_CELL(CameraChase) blendA;
+    F5_PTR_CELL(CameraChase) blendB;
     f32 blendT;
     f32 blendDur;
     f32 blendDelay;
@@ -205,11 +205,11 @@ struct CameraView {
     Mtx3x4 view;
     Vec3f offset;
     Vec3f offsetAlt;
-    Mtx3x4 *follow;
-    Mtx3x4 *targetMtx;
+    F5_PTR_CELL(Mtx3x4) follow;
+    F5_PTR_CELL(Mtx3x4) targetMtx;
     Vec3f targetOffset;
     Vec3f lerpFrom;
-    f32 *eulerSrc;
+    F5_PTR_CELL(f32) eulerSrc;
     f32 restDist;
     f32 speed;
     f32 maxSpeed;
@@ -220,8 +220,8 @@ struct CameraView {
     f32 dampScale;
     f32 blockedTimer;
     f32 groundClearance;
-    CameraView *blendA;
-    CameraView *blendB;
+    F5_PTR_CELL(CameraView) blendA;
+    F5_PTR_CELL(CameraView) blendB;
     f32 blendTime;
     f32 blendDuration;
     f32 blendDelay;
@@ -233,7 +233,7 @@ struct CameraView {
     f32 lookPitchMin;
     f32 lookPitchMax;
     f32 respawnTimer;
-    void *respawnRef;
+    F5_PTR_CELL(void) respawnRef;
     u16 targetRef;
     u16 padF6;
 };
@@ -252,8 +252,8 @@ struct CameraHandOff {
     f32 maxSpeed;
     f32 baseSpeed;
     u8 padA4[0x18];
-    CameraHandOff *blendA;
-    CameraHandOff *blendB;
+    F5_PTR_CELL(CameraHandOff) blendA;
+    F5_PTR_CELL(CameraHandOff) blendB;
     s32 blendTimeBits;
     f32 blendDur;
     f32 blendDelay;
@@ -266,8 +266,8 @@ typedef struct {
 typedef struct {
     u16 flags;
     u8 pad2[0x6E];
-    Mtx3x4 *mtx;
-    PosObj *posObj;
+    F5_PTR_CELL(Mtx3x4) mtx;
+    F5_PTR_CELL(PosObj) posObj;
     u8 pad78[0x3E0 - 0x78];
 } TrackCamTowSlot;
 typedef struct {
@@ -293,7 +293,7 @@ typedef struct {
 typedef struct {
     u8 active;
     u8 pad1[3];
-    Camera *cam;
+    F5_PTR_CELL(Camera) cam;
     ViewportView view;
 } Viewport;
 typedef struct {
@@ -501,7 +501,7 @@ void camera_clamp_above_terrain(Camera *arg0) {
     f32 groundY;
     f32 dy;
 
-    if (g_CurrentLevelId == 10 || v->cam->mode == 3) {
+    if (g_CurrentLevelId == 10 || F5_PTR_GET(v->cam, Camera)->mode == 3) {
         return;
     }
     if (arg0->flags & 0x20) {
@@ -509,7 +509,7 @@ void camera_clamp_above_terrain(Camera *arg0) {
             return;
         }
     } else {
-        if (arg0 == v->cam) {
+        if (arg0 == F5_PTR_GET(v->cam, Camera)) {
 
             c.x = (f32)((f64)(f32)(-v->view.width) * 0.5 * (240.0 / (f64)v->view.height));
             c.y = (f32)((f64)(f32)(-v->view.height) * 0.5 * (240.0 / (f64)v->view.height));
@@ -573,7 +573,7 @@ void Camera_UpdateOrbit(Camera *arg0, f32 arg1) {
     Quat q2;
     Quat q3;
 
-    mtx = *arg0->targetMtx;
+    mtx = *F5_PTR_GET(arg0->targetMtx, Mtx3x4);
     v50 = arg0->offset;
     if (v50.x != 0.0f || v50.y != 0.0f || v50.z != 0.0f) {
         hal_MtxTransformPoint(&mtx, &v50, &v40);
@@ -602,9 +602,9 @@ void Camera_UpdateOrbit(Camera *arg0, f32 arg1) {
     v50.z = arg0->restDist;
     hal_MtxRotateVector(&mtx, &v50, &v50);
 
-    v60.x = arg0->targetMtx->pos.x;
-    v60.y = arg0->targetMtx->pos.y;
-    v60.z = arg0->targetMtx->pos.z;
+    v60.x = F5_PTR_GET(arg0->targetMtx, Mtx3x4)->pos.x;
+    v60.y = F5_PTR_GET(arg0->targetMtx, Mtx3x4)->pos.y;
+    v60.z = F5_PTR_GET(arg0->targetMtx, Mtx3x4)->pos.z;
     v50.x += v60.x;
     v50.y += v60.y;
     v50.z += v60.z;
@@ -656,18 +656,18 @@ void Camera_UpdateChase(CameraChase *arg0, f32 arg1) {
 
         case CAMTYPE_ATTACH:
             if (arg0->u.s.flags & 0x200) {
-                mtx43_decompose_pos_euler(arg0->targetMtx, &arg0->pos, &arg0->euler);
+                mtx43_decompose_pos_euler(F5_PTR_GET(arg0->targetMtx, Mtx3x4), &arg0->pos, &arg0->euler);
                 arg0->euler.y = 0.0f;
                 arg0->euler.z = 0.0f;
                 Mtx_FromPosEuler(&arg0->mtx, &arg0->pos, &arg0->euler);
             } else {
-                arg0->mtx = *arg0->targetMtx;
+                arg0->mtx = *F5_PTR_GET(arg0->targetMtx, Mtx3x4);
             }
-            if (arg0->eulerSrc != NULL) {
-                arg0->euler = *arg0->eulerSrc;
-                arg0->pos.x = arg0->targetMtx->pos.x;
-                arg0->pos.y = arg0->targetMtx->pos.y;
-                arg0->pos.z = arg0->targetMtx->pos.z;
+            if (F5_PTR_GET(arg0->eulerSrc, Vec3f) != NULL) {
+                arg0->euler = *F5_PTR_GET(arg0->eulerSrc, Vec3f);
+                arg0->pos.x = F5_PTR_GET(arg0->targetMtx, Mtx3x4)->pos.x;
+                arg0->pos.y = F5_PTR_GET(arg0->targetMtx, Mtx3x4)->pos.y;
+                arg0->pos.z = F5_PTR_GET(arg0->targetMtx, Mtx3x4)->pos.z;
             } else {
                 mtx43_decompose_pos_euler(&arg0->mtx, &arg0->pos, &arg0->euler);
             }
@@ -682,7 +682,7 @@ void Camera_UpdateChase(CameraChase *arg0, f32 arg1) {
 
         case CAMTYPE_CHASE: {
             f32 dist;
-            tmpMtx = *arg0->targetMtx;
+            tmpMtx = *F5_PTR_GET(arg0->targetMtx, Mtx3x4);
             v1 = arg0->offset;
             if (v1.x != 0.0f || v1.y != 0.0f || v1.z != 0.0f) {
                 hal_MtxTransformPoint(&tmpMtx, &v1, &v2);
@@ -754,7 +754,7 @@ void Camera_UpdateChase(CameraChase *arg0, f32 arg1) {
                 arg0->pos.x = arg0->mtx.pos.x;
                 arg0->pos.z = arg0->mtx.pos.z;
             }
-            if (((CameraChase *)g_Viewports[arg0->player].cam)->u.s.mode == 4 && ((CameraChase *)g_Viewports[arg0->player].cam)->blendB == arg0) {
+            if (((CameraChase *)F5_PTR_GET(g_Viewports[arg0->player].cam, Camera))->u.s.mode == 4 && F5_PTR_GET(((CameraChase *)F5_PTR_GET(g_Viewports[arg0->player].cam, Camera))->blendB, CameraChase) == arg0) {
                 arg0->speed = desiredSpeed;
             }
             break;
@@ -769,12 +769,12 @@ void Camera_UpdateChase(CameraChase *arg0, f32 arg1) {
                 if ((f64)t > 1.0) {
                     t = 1.0f;
                 }
-                bA.x = arg0->blendA->mtx.pos.x;
-                bA.y = arg0->blendA->mtx.pos.y;
-                bA.z = arg0->blendA->mtx.pos.z;
-                bB.x = arg0->blendB->mtx.pos.x;
-                bB.y = arg0->blendB->mtx.pos.y;
-                bB.z = arg0->blendB->mtx.pos.z;
+                bA.x = F5_PTR_GET(arg0->blendA, CameraChase)->mtx.pos.x;
+                bA.y = F5_PTR_GET(arg0->blendA, CameraChase)->mtx.pos.y;
+                bA.z = F5_PTR_GET(arg0->blendA, CameraChase)->mtx.pos.z;
+                bB.x = F5_PTR_GET(arg0->blendB, CameraChase)->mtx.pos.x;
+                bB.y = F5_PTR_GET(arg0->blendB, CameraChase)->mtx.pos.y;
+                bB.z = F5_PTR_GET(arg0->blendB, CameraChase)->mtx.pos.z;
                 arg0->pos.x = bB.x - bA.x;
                 arg0->pos.y = bB.y - bA.y;
                 arg0->pos.z = bB.z - bA.z;
@@ -782,7 +782,7 @@ void Camera_UpdateChase(CameraChase *arg0, f32 arg1) {
                 arg0->mtx.pos.x = arg0->pos.x;
                 arg0->mtx.pos.y = arg0->pos.y;
                 arg0->mtx.pos.z = arg0->pos.z;
-                if (arg0 == (CameraChase *)g_Viewports[arg0->player].cam) {
+                if (arg0 == (CameraChase *)F5_PTR_GET(g_Viewports[arg0->player].cam, Camera)) {
                     sound_listener_snap_to_camera();
                 }
             }
@@ -794,9 +794,9 @@ void Camera_UpdateChase(CameraChase *arg0, f32 arg1) {
     }
 
     if (arg0->u.s.flags & 8) {
-        v1.x = arg0->lookMtx->m[0][2];
-        v1.y = arg0->lookMtx->m[1][2];
-        v1.z = arg0->lookMtx->m[2][2];
+        v1.x = F5_PTR_GET(arg0->lookMtx, Mtx3x4)->m[0][2];
+        v1.y = F5_PTR_GET(arg0->lookMtx, Mtx3x4)->m[1][2];
+        v1.z = F5_PTR_GET(arg0->lookMtx, Mtx3x4)->m[2][2];
         v1.y = 0.0f;
         Vec_SafeNormalize(&v1);
         v3.x = arg0->mtx.m[0][2];
@@ -810,7 +810,7 @@ void Camera_UpdateChase(CameraChase *arg0, f32 arg1) {
             arg0->mtx.pos.y = arg0->pos.y;
             arg0->mtx.pos.z = arg0->pos.z;
         } else {
-            hal_MtxTransformPoint(arg0->lookMtx, &arg0->lookOffset, &v2);
+            hal_MtxTransformPoint(F5_PTR_GET(arg0->lookMtx, Mtx3x4), &arg0->lookOffset, &v2);
             diff.x = arg0->pos.x - v2.x;
             diff.y = arg0->pos.y - v2.y;
             diff.z = arg0->pos.z - v2.z;
@@ -827,13 +827,13 @@ void Camera_UpdateChase(CameraChase *arg0, f32 arg1) {
     }
 
     if (arg0->aimMode == 0 && !(arg0->u.allFlags & 0x04100000)) {
-        hal_MtxTransformPoint(arg0->lookMtx, &arg0->lookOffset, &v2);
+        hal_MtxTransformPoint(F5_PTR_GET(arg0->lookMtx, Mtx3x4), &arg0->lookOffset, &v2);
         diff.x = arg0->pos.x - v2.x;
         diff.y = arg0->pos.y - v2.y;
         diff.z = arg0->pos.z - v2.z;
         if (diff.x != 0.0f || diff.y != 0.0f || diff.z != 0.0f) {
             if (vec3_length(&diff) >= 8.75f) {
-                arg0->mtx = *arg0->lookMtx;
+                arg0->mtx = *F5_PTR_GET(arg0->lookMtx, Mtx3x4);
                 arg0->pos.x = arg0->mtx.pos.x;
                 arg0->pos.y = arg0->mtx.pos.y;
                 arg0->pos.z = arg0->mtx.pos.z;
@@ -855,7 +855,7 @@ static inline u16 RaycastObjs(Vec3f *origin, Vec3f *dir, WorldHit *hit, s32 vp, 
     }
     skipHandle = g_Players[vp].objHandle;
     for (h = actor_list_iter_begin(listId, &iter); h != 0xFFFF; h = List_Next(&iter)) {
-        void *inst = Obj_Get(h)->inst;
+        void *inst = F5_PTR_GET(Obj_Get(h)->inst, ModelInst);
         if (inst != NULL && h != skipHandle && coll_ray_vs_model(inst, origin, dir, hit) != 0) {
             return h;
         }
@@ -869,12 +869,12 @@ void Ai_FindNearest(Camera *arg0, f32 arg1) {
     Vec3f delta;
     WorldHit hit;
 
-    if (g_CurrentLevelId == 10 || g_LoopMode == 5 || arg0->targetMtx == NULL) {
+    if (g_CurrentLevelId == 10 || g_LoopMode == 5 || F5_PTR_GET(arg0->targetMtx, Mtx3x4) == NULL) {
         return;
     }
 
     dir = arg0->targetOffset;
-    hal_MtxTransformPoint(arg0->targetMtx, &dir, &target);
+    hal_MtxTransformPoint(F5_PTR_GET(arg0->targetMtx, Mtx3x4), &dir, &target);
     dir.x = arg0->pos.x - target.x;
     dir.y = arg0->pos.y - target.y;
     dir.z = arg0->pos.z - target.z;
@@ -1027,7 +1027,7 @@ void Camera_Update(Viewport *mv, CameraView *cam, f32 dt) {
                 g_CameraTracking = 0;
                 Camera_Respawn(cam->viewport, NULL);
             } else {
-                Camera_Respawn(cam->viewport, cam->respawnRef);
+                Camera_Respawn(cam->viewport, F5_PTR_GET(cam->respawnRef, void));
             }
             cam->respawnTimer = 1000.0f;
         }
@@ -1041,7 +1041,7 @@ void Camera_Update(Viewport *mv, CameraView *cam, f32 dt) {
     switch (cam->type) {
     case CAMTYPE_EULER:
     case CAMTYPE_CHASE:
-        m = *cam->targetMtx;
+        m = *F5_PTR_GET(cam->targetMtx, Mtx3x4);
         v1 = cam->targetOffset;
         hal_MtxTransformPoint(&m, &v1, &v2);
         m.pos.x = v2.x;
@@ -1148,7 +1148,7 @@ void Camera_Update(Viewport *mv, CameraView *cam, f32 dt) {
             Camera_LookAt(&cam->view, &m, cam->euler, 0.0f);
             Mtx_SetEulerRot(&cam->view, cam->euler[0], cam->euler[1], 0.0f);
         }
-        if (cam->eulerSrc != NULL && cam->mode == 2) {
+        if (F5_PTR_GET(cam->eulerSrc, f32) != NULL && cam->mode == 2) {
             cam->view.m[0][0] = m.m[0][0];
             cam->view.m[0][1] = m.m[0][1];
             cam->view.m[0][2] = m.m[0][2];
@@ -1162,8 +1162,8 @@ void Camera_Update(Viewport *mv, CameraView *cam, f32 dt) {
         }
         break;
     case CAMTYPE_ATTACH:
-        if (cam->targetMtx != NULL) {
-            m = *cam->targetMtx;
+        if (F5_PTR_GET(cam->targetMtx, Mtx3x4) != NULL) {
+            m = *F5_PTR_GET(cam->targetMtx, Mtx3x4);
             v1 = cam->targetOffset;
             if (v1.x != 0.0f || v1.y != 0.0f || v1.z != 0.0f) {
                 hal_MtxTransformPoint(&m, &v1, &v2);
@@ -1178,25 +1178,25 @@ void Camera_Update(Viewport *mv, CameraView *cam, f32 dt) {
         break;
     case CAM_HAND_OFF:
         if (cam->blendDelay > 0.0f) {
-            cam->view = cam->blendA->view;
+            cam->view = F5_PTR_GET(cam->blendA, CameraView)->view;
         } else if (blendT >= 1.0f) {
             cam->flags &= ~1;
             if (cam->targetRef != 0xFFFF) {
                 List_Free(cam->targetRef);
                 cam->targetRef = 0xFFFF;
             }
-            mv->cam = (Camera *)cam->blendB;
-            cam->blendA->flags &= ~1;
+            F5_PTR_SET(mv->cam, Camera, (Camera *)F5_PTR_GET(cam->blendB, CameraView));
+            F5_PTR_GET(cam->blendA, CameraView)->flags &= ~1;
             {
-                CameraView *a = cam->blendA;
+                CameraView *a = F5_PTR_GET(cam->blendA, CameraView);
                 if (a->targetRef != 0xFFFF) {
                     List_Free(a->targetRef);
                     a->targetRef = 0xFFFF;
                 }
             }
-        } else if (cam->blendA->type == 2 && cam->blendB->type == 2 && cam->blendA->targetMtx == cam->blendB->targetMtx) {
-            m = *cam->blendA->targetMtx;
-            v1 = cam->blendA->targetOffset;
+        } else if (F5_PTR_GET(cam->blendA, CameraView)->type == 2 && F5_PTR_GET(cam->blendB, CameraView)->type == 2 && F5_PTR_GET(F5_PTR_GET(cam->blendA, CameraView)->targetMtx, Mtx3x4) == F5_PTR_GET(F5_PTR_GET(cam->blendB, CameraView)->targetMtx, Mtx3x4)) {
+            m = *F5_PTR_GET(F5_PTR_GET(cam->blendA, CameraView)->targetMtx, Mtx3x4);
+            v1 = F5_PTR_GET(cam->blendA, CameraView)->targetOffset;
             if (v1.x != 0.0f || v1.y != 0.0f || v1.z != 0.0f) {
                 hal_MtxTransformPoint(&m, &v1, &v2);
                 m.pos.x = v2.x;
@@ -1206,8 +1206,8 @@ void Camera_Update(Viewport *mv, CameraView *cam, f32 dt) {
             Camera_LookAt(&cam->view, &m, cam->euler, cam->euler[2]);
             Mtx_SetEulerRot(&cam->view, cam->euler[0], cam->euler[1], cam->euler[2]);
         } else {
-            mtx43_decompose_pos_euler(&cam->blendA->view, &v1, ea);
-            mtx43_decompose_pos_euler(&cam->blendB->view, &v1, eb);
+            mtx43_decompose_pos_euler(&F5_PTR_GET(cam->blendA, CameraView)->view, &v1, ea);
+            mtx43_decompose_pos_euler(&F5_PTR_GET(cam->blendB, CameraView)->view, &v1, eb);
             Euler_Lerp(ea, eb, blendT, cam->euler);
             Mtx_SetEulerRot(&cam->view, cam->euler[0], cam->euler[1], cam->euler[2]);
         }
@@ -1226,30 +1226,30 @@ void Camera_Update(Viewport *mv, CameraView *cam, f32 dt) {
 }
 
 void Camera_SetMode(s32 arg0, s32 arg1, u8 arg2) {
-    Camera *oldObj = g_Viewports[arg0].cam;
+    Camera *oldObj = F5_PTR_GET(g_Viewports[arg0].cam, Camera);
     Camera *newObj = &g_Cameras[arg0][arg1];
 
     if (oldObj != newObj) {
         oldObj->flags &= ~1;
         if (oldObj->type == 4) {
-            Camera *sub = oldObj->blendA;
+            Camera *sub = F5_PTR_GET(oldObj->blendA, Camera);
             if (sub->targetRef != 0xFFFF) {
                 List_Free(sub->targetRef);
                 sub->targetRef = 0xFFFF;
             }
-            oldObj->blendA->flags &= ~1;
-            sub = oldObj->blendB;
+            F5_PTR_GET(oldObj->blendA, Camera)->flags &= ~1;
+            sub = F5_PTR_GET(oldObj->blendB, Camera);
             if (sub->targetRef != 0xFFFF) {
                 List_Free(sub->targetRef);
                 sub->targetRef = 0xFFFF;
             }
-            oldObj->blendB->flags &= ~1;
+            F5_PTR_GET(oldObj->blendB, Camera)->flags &= ~1;
         }
         if (oldObj->targetRef != 0xFFFF) {
             List_Free(oldObj->targetRef);
             oldObj->targetRef = 0xFFFF;
         }
-        g_Viewports[arg0].cam = newObj;
+        F5_PTR_SET(g_Viewports[arg0].cam, Camera, newObj);
         newObj->flags |= 1;
         if (arg2 != 0) {
             newObj->view = oldObj->view;
@@ -1266,30 +1266,30 @@ void Camera_SetMode(s32 arg0, s32 arg1, u8 arg2) {
 }
 
 void Camera_Switch(s32 arg0, s32 arg1, u8 arg2) {
-    Camera *oldObj = g_Viewports[arg0].cam;
+    Camera *oldObj = F5_PTR_GET(g_Viewports[arg0].cam, Camera);
     Camera *newObj = &g_TrackCameras[arg0][arg1];
 
     if (oldObj != newObj) {
         oldObj->flags &= ~1;
         if (oldObj->type == 4) {
-            Camera *sub = oldObj->blendA;
+            Camera *sub = F5_PTR_GET(oldObj->blendA, Camera);
             if (sub->targetRef != 0xFFFF) {
                 List_Free(sub->targetRef);
                 sub->targetRef = 0xFFFF;
             }
-            oldObj->blendA->flags &= ~1;
-            sub = oldObj->blendB;
+            F5_PTR_GET(oldObj->blendA, Camera)->flags &= ~1;
+            sub = F5_PTR_GET(oldObj->blendB, Camera);
             if (sub->targetRef != 0xFFFF) {
                 List_Free(sub->targetRef);
                 sub->targetRef = 0xFFFF;
             }
-            oldObj->blendB->flags &= ~1;
+            F5_PTR_GET(oldObj->blendB, Camera)->flags &= ~1;
         }
         if (oldObj->targetRef != 0xFFFF) {
             List_Free(oldObj->targetRef);
             oldObj->targetRef = 0xFFFF;
         }
-        g_Viewports[arg0].cam = newObj;
+        F5_PTR_SET(g_Viewports[arg0].cam, Camera, newObj);
         newObj->flags |= 1;
         if (!(newObj->flags & 0x20) && arg2 != 0) {
             newObj->view = oldObj->view;
@@ -1343,7 +1343,7 @@ void Camera_UpdateLook(Camera *arg0, f32 arg1) {
                 }
                 if ((g_PadStates[arg0->vp].buttons & g_CtrlBindings[arg0->vp].lookBtn) &&
                     (g_CtrlAxes[arg0->vp].x != 0.0f || g_CtrlAxes[arg0->vp].y != 0.0f)) {
-                    if (g_Viewports[arg0->vp].cam->mode == 3) {
+                    if (F5_PTR_GET(g_Viewports[arg0->vp].cam, Camera)->mode == 3) {
                         if (arg0->lookPitch < arg0->lookPitchMin) {
                             arg0->lookPitch = arg0->lookPitchMin;
                         }
@@ -1368,7 +1368,7 @@ void Camera_UpdateLook(Camera *arg0, f32 arg1) {
             if (arg0->lookPitch > arg0->lookPitchMax) {
                 arg0->lookPitch = arg0->lookPitchMax;
             }
-            if ((g_GameInfo.ctrlFlags[arg0->vp] & 0x100) || g_Viewports[arg0->vp].cam->mode != 3) {
+            if ((g_GameInfo.ctrlFlags[arg0->vp] & 0x100) || F5_PTR_GET(g_Viewports[arg0->vp].cam, Camera)->mode != 3) {
                 if (!(g_PadStates[arg0->vp].buttons & g_CtrlBindings[arg0->vp].lookBtn) || g_CtrlAxes[arg0->vp].x == 0.0f) {
                     if (arg0->lookYaw > 0.0f) {
                         arg0->lookYaw -= arg1 * 90.0f;
@@ -1398,7 +1398,7 @@ void Camera_UpdateLook(Camera *arg0, f32 arg1) {
             }
             if (g_Players[arg0->vp].craftType == 1 &&
                 Secondary_GetAmmo() &&
-                g_Viewports[arg0->vp].cam->mode == 3 &&
+                F5_PTR_GET(g_Viewports[arg0->vp].cam, Camera)->mode == 3 &&
                 (Cockpit_GetHideTimer() > 0.0f || Secondary_IsType4Active())) {
                 arg0->lookPitch = 45.0f;
             }
@@ -1412,9 +1412,9 @@ void Camera_UpdateLook(Camera *arg0, f32 arg1) {
     arg0->view.pos.x = 0.0f;
     arg0->view.pos.y = 0.0f;
     arg0->view.pos.z = 0.0f;
-    if (g_Viewports[arg0->vp].cam->mode == 3) {
+    if (F5_PTR_GET(g_Viewports[arg0->vp].cam, Camera)->mode == 3) {
         mtx33_from_euler_deg(&rot, arg0->lookYaw, arg0->lookPitch, 0.0f);
-        hal_MtxMul(arg0->follow, &rot, &arg0->view);
+        hal_MtxMul(F5_PTR_GET(arg0->follow, Mtx3x4), &rot, &arg0->view);
     } else if (g_PauseActive == 0) {
         mtx33_from_euler_deg(&rot, arg0->lookYaw, 0.0f, 0.0f);
         hal_MtxMul(&arg0->view, &rot, &arg0->view);
@@ -1443,9 +1443,9 @@ void Camera_UpdateAll(f32 arg0) {
         Viewport *vp = &g_Viewports[i];
         if (vp->active != 0) {
             if (g_LoopMode == 5) {
-                CheckTarget(vp->cam);
-                Camera_UpdateChase((CameraChase *)vp->cam, arg0);
-                Camera_Update(vp, (CameraView *)vp->cam, arg0);
+                CheckTarget(F5_PTR_GET(vp->cam, Camera));
+                Camera_UpdateChase((CameraChase *)F5_PTR_GET(vp->cam, Camera), arg0);
+                Camera_Update(vp, (CameraView *)F5_PTR_GET(vp->cam, Camera), arg0);
             } else {
                 for (j = 0; j < 6; j++) {
                     Camera *cam = &g_Cameras[i][j];
@@ -1483,9 +1483,9 @@ void Camera_UpdateAll(f32 arg0) {
                 }
             }
         }
-        Camera_UpdateLook(g_Viewports[i].cam, arg0);
-        if (g_Viewports[i].cam->flags & 0x40) {
-            Ai_FindNearest(g_Viewports[i].cam, arg0);
+        Camera_UpdateLook(F5_PTR_GET(g_Viewports[i].cam, Camera), arg0);
+        if (F5_PTR_GET(g_Viewports[i].cam, Camera)->flags & 0x40) {
+            Ai_FindNearest(F5_PTR_GET(g_Viewports[i].cam, Camera), arg0);
         }
     }
 }
@@ -1507,7 +1507,7 @@ void Camera_UpdateCraft(s32 arg0, f32 arg1, f32 arg2, void *arg3, f32 arg4, f32 
 
     for (i = 0; i < 6; i++) {
         Camera *cam = &g_Cameras[arg0][i];
-        if ((cam->flags & 1) && cam->type == 3 && cam->targetMtx == (Mtx3x4 *)arg3) {
+        if ((cam->flags & 1) && cam->type == 3 && F5_PTR_GET(cam->targetMtx, Mtx3x4) == (Mtx3x4 *)arg3) {
             Vec3f a;
             Vec3f b;
 
@@ -1527,7 +1527,7 @@ void Camera_UpdateCraft(s32 arg0, f32 arg1, f32 arg2, void *arg3, f32 arg4, f32 
             if ((g_GameInfo.ctrlFlags[arg0] & 0x01000000) &&
                 (g_PadStates[arg0].buttons & g_CtrlBindings[arg0].viewBtn) &&
                 !(g_Players[arg0].statusFlags & 2) &&
-                !(g_Viewports[arg0].cam->flags & 0x10)) {
+                !(F5_PTR_GET(g_Viewports[arg0].cam, Camera)->flags & 0x10)) {
                 cam->blendTimer += arg5;
                 if (cam->blendTimer > 1.0f) {
                     cam->blendTimer = 1.0f;
@@ -1574,7 +1574,7 @@ void Camera_Init(void) {
         Camera_ResetViewport(i);
         c = &g_Viewports[i];
         c->active = 0;
-        c->cam = &g_Cameras[i][0];
+        F5_PTR_SET(c->cam, Camera, &g_Cameras[i][0]);
         v = &c->view;
         v->drawHead = 0;
         v->drawField0C = 0;
@@ -1608,18 +1608,18 @@ static __inline__ void Camera_HandOff(s32 idx, Camera *from, Camera *to, Mtx3x4 
     if (from != to) {
         Camera *blend = &g_TrackCameras[idx][0];
         blend->type = 4;
-        blend->blendA = from;
-        blend->blendB = to;
+        F5_PTR_SET(blend->blendA, Camera, from);
+        F5_PTR_SET(blend->blendB, Camera, to);
         blend->blendTime = 0.0f;
         blend->blendDur = dur;
         blend->blendDelay = delay;
-        blend->targetMtx = lookmtx;
+        F5_PTR_SET(blend->targetMtx, Mtx3x4, lookmtx);
         blend->flags |= 1;
         if (g_DrawPlayerList == 1) {
-            F5_PTR_GET(g_AltViewport, Viewport)->cam = blend;
-            g_Viewports[idx].cam = blend;
+            F5_PTR_SET(F5_PTR_GET(g_AltViewport, Viewport)->cam, Camera, blend);
+            F5_PTR_SET(g_Viewports[idx].cam, Camera, blend);
         } else {
-            g_Viewports[idx].cam = blend;
+            F5_PTR_SET(g_Viewports[idx].cam, Camera, blend);
         }
         blend->view = from->view;
         blend->pos = from->pos;
@@ -1632,7 +1632,7 @@ static __inline__ void Camera_HandOff(s32 idx, Camera *from, Camera *to, Mtx3x4 
         to->pos.z = to->view.pos.z;
         to->speed = to->baseSpeed;
         to->maxSpeed = to->baseSpeed;
-        g_Viewports[idx].cam = blend;
+        F5_PTR_SET(g_Viewports[idx].cam, Camera, blend);
         sound_listener_snap_to_camera();
     }
 }
@@ -1642,7 +1642,7 @@ void Camera_Control(void) {
     s32 i;
     for (i = 0; i < 1; i++) {
         CraftCamInfo *cv = &((PlayerEntry *)g_Players)[i].craft;
-        Camera *cur = g_Viewports[i].cam;
+        Camera *cur = F5_PTR_GET(g_Viewports[i].cam, Camera);
         if (!(cur->flags & 0x10) || (cur->slot == 3 && !(cur->flags & 0x20))) {
             PlayerCraft *p = &g_Players[i];
             if (p->active != 0) {
@@ -1740,15 +1740,15 @@ static inline void Camera_ResetState(Camera *cam) {
     cam->euler.x = 0.0f;
     cam->euler.y = 0.0f;
     cam->euler.z = 0.0f;
-    cam->follow = &g_CamDefaultMtx;
-    cam->targetMtx = &g_CamDefaultMtx;
-    cam->eulerSrc = NULL;
+    F5_PTR_SET(cam->follow, Mtx3x4, &g_CamDefaultMtx);
+    F5_PTR_SET(cam->targetMtx, Mtx3x4, &g_CamDefaultMtx);
+    F5_PTR_SET(cam->eulerSrc, Vec3f, NULL);
     cam->restDist = 0.0f;
     cam->speed = 0.0f;
     cam->maxSpeed = 0.0f;
     cam->baseSpeed = 0.0f;
-    cam->blendA = &g_Cameras[0][0];
-    cam->blendB = &g_Cameras[0][0];
+    F5_PTR_SET(cam->blendA, Camera, &g_Cameras[0][0]);
+    F5_PTR_SET(cam->blendB, Camera, &g_Cameras[0][0]);
     cam->blendTime = 0.0f;
     cam->blendDelay = 0.0f;
     cam->lookYaw = 0.0f;
@@ -1765,7 +1765,7 @@ static inline void Camera_ResetState(Camera *cam) {
     cam->dampScale = 10.0f;
     cam->respawnTimer = 0.0f;
     cam->targetRef = 0xFFFF;
-    cam->respawnRef = NULL;
+    F5_PTR_SET(cam->respawnRef, char, NULL);
     cam->blockedTimer = 0.0f;
     cam->groundClearance = 0.3515625f;
 }
@@ -1773,7 +1773,7 @@ static inline void Camera_ResetState(Camera *cam) {
 void Camera_ResetViewport(s32 arg0) {
     s32 i;
 
-    g_Viewports[arg0].cam = &g_Cameras[arg0][2];
+    F5_PTR_SET(g_Viewports[arg0].cam, Camera, &g_Cameras[arg0][2]);
     for (i = 0; i < 6; i++) {
         Camera *cam = &g_Cameras[arg0][i];
         cam->slot = i;
@@ -1801,18 +1801,18 @@ static inline void Camera_HandOff_Inline(s32 v, Camera *src, Camera *dst, Mtx3x4
     }
     hand = &g_TrackCameras[v][0];
     hand->type = 4;
-    hand->blendA = src;
-    hand->blendB = dst;
+    F5_PTR_SET(hand->blendA, Camera, src);
+    F5_PTR_SET(hand->blendB, Camera, dst);
     hand->blendTime = 0.0f;
     hand->blendDur = duration;
     hand->blendDelay = delay;
-    hand->targetMtx = m;
+    F5_PTR_SET(hand->targetMtx, Mtx3x4, m);
     hand->flags |= 1;
     if (g_DrawPlayerList == 1) {
-        F5_PTR_GET(g_AltViewport, Viewport)->cam = hand;
-        g_Viewports[v].cam = hand;
+        F5_PTR_SET(F5_PTR_GET(g_AltViewport, Viewport)->cam, Camera, hand);
+        F5_PTR_SET(g_Viewports[v].cam, Camera, hand);
     } else {
-        g_Viewports[v].cam = hand;
+        F5_PTR_SET(g_Viewports[v].cam, Camera, hand);
     }
     hand->view = src->view;
     hand->pos = src->pos;
@@ -1825,7 +1825,7 @@ static inline void Camera_HandOff_Inline(s32 v, Camera *src, Camera *dst, Mtx3x4
     dst->pos.z = dst->view.pos.z;
     dst->speed = dst->baseSpeed;
     dst->maxSpeed = dst->baseSpeed;
-    g_Viewports[v].cam = hand;
+    F5_PTR_SET(g_Viewports[v].cam, Camera, hand);
     sound_listener_snap_to_camera();
 }
 
@@ -1833,10 +1833,10 @@ void Camera_RestoreMode(s32 arg0) {
     Camera *cam = &g_Cameras[arg0][5];
 
     cam->flags |= 0x400;
-    g_Viewports[arg0].cam = cam;
+    F5_PTR_SET(g_Viewports[arg0].cam, Camera, cam);
     Camera_Update(&g_Viewports[arg0], (CameraView *)cam, 0.0f);
     cam = &g_Cameras[arg0][g_Players[arg0].savedCamId];
-    Camera_HandOff_Inline(arg0, g_Viewports[arg0].cam, cam, &g_Players[arg0].orient, 1.0f, 1.0f);
+    Camera_HandOff_Inline(arg0, F5_PTR_GET(g_Viewports[arg0].cam, Camera), cam, &g_Players[arg0].orient, 1.0f, 1.0f);
 }
 
 void Camera_SetupForCraft(CameraDef *arg0, s32 arg1, void *arg2, f32 arg3, s32 arg4) {
@@ -1865,17 +1865,17 @@ void Camera_SetupForCraft(CameraDef *arg0, s32 arg1, void *arg2, f32 arg3, s32 a
         Vec_Scale(&cam->lerpFrom, arg3, &arg0->targetOffset);
         switch (cam->type) {
             case CAMTYPE_ATTACH:
-                cam->follow = &g_Players[arg1].orient;
+                F5_PTR_SET(cam->follow, Mtx3x4, &g_Players[arg1].orient);
                 if (cam->mode != 3) {
-                    cam->targetMtx = &g_Players[arg1].orient;
+                    F5_PTR_SET(cam->targetMtx, Mtx3x4, &g_Players[arg1].orient);
                 } else {
-                    cam->targetMtx = NULL;
+                    F5_PTR_SET(cam->targetMtx, Mtx3x4, NULL);
                     cam->lookYawMax = g_CockpitLookLimits[g_Players[arg1].craftType].yawMax;
                     cam->lookPitchMin = g_CockpitLookLimits[g_Players[arg1].craftType].pitchMin;
                     cam->lookPitchMax = 5.0f;
                 }
-                cam->eulerSrc = &g_Players[arg1].eulerCopy;
-                cam->view = *cam->follow;
+                F5_PTR_SET(cam->eulerSrc, Vec3f, &g_Players[arg1].eulerCopy);
+                cam->view = *F5_PTR_GET(cam->follow, Mtx3x4);
                 local = cam->offset;
                 hal_MtxTransformPoint(&cam->view, &local, &p);
                 cam->view.pos.x = p.x;
@@ -1886,12 +1886,12 @@ void Camera_SetupForCraft(CameraDef *arg0, s32 arg1, void *arg2, f32 arg3, s32 a
             case CAMTYPE_EULER:
             case CAMTYPE_CHASE:
                 if (cam->mode == 2) {
-                    cam->eulerSrc = &g_Players[arg1].eulerCopy;
+                    F5_PTR_SET(cam->eulerSrc, Vec3f, &g_Players[arg1].eulerCopy);
                 }
                 cam->speed = cam->maxSpeed;
-                cam->follow = &g_Players[arg1].orient;
-                cam->targetMtx = &g_Players[arg1].orient;
-                cam->view = *cam->targetMtx;
+                F5_PTR_SET(cam->follow, Mtx3x4, &g_Players[arg1].orient);
+                F5_PTR_SET(cam->targetMtx, Mtx3x4, &g_Players[arg1].orient);
+                cam->view = *F5_PTR_GET(cam->targetMtx, Mtx3x4);
                 Vec_Scale(&local, 0.25f, &arg0->pos);
                 hal_MtxTransformPoint(&cam->view, &local, &p);
                 cam->view.pos.x = p.x;
@@ -1900,7 +1900,7 @@ void Camera_SetupForCraft(CameraDef *arg0, s32 arg1, void *arg2, f32 arg3, s32 a
                 cam->pos = p;
                 break;
             default:
-                cam->targetMtx = &g_CamDefaultMtx;
+                F5_PTR_SET(cam->targetMtx, Mtx3x4, &g_CamDefaultMtx);
                 break;
         }
         switch (g_Players[arg1].craftType) {
@@ -1929,8 +1929,8 @@ static inline void Camera_ResetState_Explode(Camera *cam) {
     cam->mode = 0;
     cam->flags = 0;
     hal_MtxIdentity(&cam->view);
-    cam->follow = &g_CamDefaultMtx;
-    cam->targetMtx = &g_CamDefaultMtx;
+    F5_PTR_SET(cam->follow, Mtx3x4, &g_CamDefaultMtx);
+    F5_PTR_SET(cam->targetMtx, Mtx3x4, &g_CamDefaultMtx);
     cam->offset.x = 0.0f;
     cam->offset.y = 0.0f;
     cam->offset.z = 0.0f;
@@ -1949,13 +1949,13 @@ static inline void Camera_ResetState_Explode(Camera *cam) {
     cam->euler.x = 0.0f;
     cam->euler.y = 0.0f;
     cam->euler.z = 0.0f;
-    cam->eulerSrc = NULL;
+    F5_PTR_SET(cam->eulerSrc, Vec3f, NULL);
     cam->restDist = 0.0f;
     cam->speed = 0.0f;
     cam->maxSpeed = 0.0f;
     cam->baseSpeed = 0.0f;
-    cam->blendA = &g_Cameras[0][0];
-    cam->blendB = &g_Cameras[0][0];
+    F5_PTR_SET(cam->blendA, Camera, &g_Cameras[0][0]);
+    F5_PTR_SET(cam->blendB, Camera, &g_Cameras[0][0]);
     cam->blendTime = 0.0f;
     cam->blendDelay = 0.0f;
     cam->lookYaw = 0.0f;
@@ -1973,7 +1973,7 @@ static inline void Camera_ResetState_Explode(Camera *cam) {
     cam->rollRate = 0.075f;
     cam->dampScale = 10.0f;
     cam->respawnTimer = 0.0f;
-    cam->respawnRef = NULL;
+    F5_PTR_SET(cam->respawnRef, char, NULL);
     cam->blockedTimer = 0.0f;
 }
 
@@ -2004,13 +2004,13 @@ void Camera_StartExplodeView(CraftDeathArg *arg0) {
     cam->offset.y = 0.0f;
     cam->offset.z = 0.0f;
     cam->offsetAlt = cam->offset;
-    cam->view = g_Viewports[arg0->player].cam->view;
+    cam->view = F5_PTR_GET(g_Viewports[arg0->player].cam, Camera)->view;
     cam->pos.x = cam->view.pos.x;
     cam->pos.y = cam->view.pos.y;
     cam->pos.z = cam->view.pos.z;
     camera_clamp_above_terrain(cam);
-    cam->follow = orient;
-    cam->targetMtx = orient;
+    F5_PTR_SET(cam->follow, Mtx3x4, orient);
+    F5_PTR_SET(cam->targetMtx, Mtx3x4, orient);
     cam->targetOffset.x = 0.0f;
     cam->targetOffset.y = 0.0f;
     cam->targetOffset.z = 0.0f;
@@ -2026,8 +2026,8 @@ static inline void Camera_ResetState_Death(Camera *cam) {
     cam->mode = 0;
     cam->flags = 0;
     hal_MtxIdentity(&cam->view);
-    cam->follow = &g_CamDefaultMtx;
-    cam->targetMtx = &g_CamDefaultMtx;
+    F5_PTR_SET(cam->follow, Mtx3x4, &g_CamDefaultMtx);
+    F5_PTR_SET(cam->targetMtx, Mtx3x4, &g_CamDefaultMtx);
     cam->offset.x = 0.0f;
     cam->offset.y = 0.0f;
     cam->offset.z = 0.0f;
@@ -2046,13 +2046,13 @@ static inline void Camera_ResetState_Death(Camera *cam) {
     cam->euler.x = 0.0f;
     cam->euler.y = 0.0f;
     cam->euler.z = 0.0f;
-    cam->eulerSrc = NULL;
+    F5_PTR_SET(cam->eulerSrc, Vec3f, NULL);
     cam->restDist = 0.0f;
     cam->speed = 0.0f;
     cam->maxSpeed = 0.0f;
     cam->baseSpeed = 0.0f;
-    cam->blendA = &g_Cameras[0][0];
-    cam->blendB = &g_Cameras[0][0];
+    F5_PTR_SET(cam->blendA, Camera, &g_Cameras[0][0]);
+    F5_PTR_SET(cam->blendB, Camera, &g_Cameras[0][0]);
     cam->blendTime = 0.0f;
     cam->blendDelay = 0.0f;
     cam->lookYaw = 0.0f;
@@ -2069,7 +2069,7 @@ static inline void Camera_ResetState_Death(Camera *cam) {
     cam->dampScale = 10.0f;
     cam->respawnTimer = 0.0f;
     cam->targetRef = 0xFFFF;
-    cam->respawnRef = NULL;
+    F5_PTR_SET(cam->respawnRef, char, NULL);
     cam->blockedTimer = 0.0f;
     cam->groundClearance = 0.3515625f;
 }
@@ -2083,7 +2083,7 @@ void Camera_StartDeathView(CraftDeathArg *arg0) {
     Vec3f d;
     Quat q;
 
-    if (g_Viewports[arg0->player].cam->mode == 3 && (Rand_Next() & 3) != 0) {
+    if (F5_PTR_GET(g_Viewports[arg0->player].cam, Camera)->mode == 3 && (Rand_Next() & 3) != 0) {
         return;
     }
 
@@ -2095,7 +2095,7 @@ void Camera_StartDeathView(CraftDeathArg *arg0) {
     cam->groundClearance = 1.5f;
 
     kind = (u16)(Rand_Next() & 3);
-    if (g_Viewports[arg0->player].cam->mode == 2) {
+    if (F5_PTR_GET(g_Viewports[arg0->player].cam, Camera)->mode == 2) {
         kind = 3;
     }
 
@@ -2150,7 +2150,7 @@ void Camera_StartDeathView(CraftDeathArg *arg0) {
             cam->offset.x = 0.0f;
             cam->offset.y = 0.0f;
             cam->offset.z = 0.0f;
-            cam->view = g_Viewports[arg0->player].cam->view;
+            cam->view = F5_PTR_GET(g_Viewports[arg0->player].cam, Camera)->view;
             break;
         case DEATHCAM_ORBIT_FIXED:
             cam->type = 2;
@@ -2170,7 +2170,7 @@ void Camera_StartDeathView(CraftDeathArg *arg0) {
             cam->offset.x = 0.0f;
             cam->offset.y = 0.0f;
             cam->offset.z = 0.0f;
-            cam->view = g_Viewports[arg0->player].cam->view;
+            cam->view = F5_PTR_GET(g_Viewports[arg0->player].cam, Camera)->view;
             break;
         case DEATHCAM_CHASE:
             cam->type = 3;
@@ -2183,15 +2183,15 @@ void Camera_StartDeathView(CraftDeathArg *arg0) {
             cam->offset.y = -0.375f;
             cam->offset.z = -0.75f;
             cam->rollRate = 0.05f;
-            cam->view = g_Viewports[arg0->player].cam->view;
+            cam->view = F5_PTR_GET(g_Viewports[arg0->player].cam, Camera)->view;
             break;
     }
 
-    if (g_Viewports[arg0->player].cam->mode == 3) {
+    if (F5_PTR_GET(g_Viewports[arg0->player].cam, Camera)->mode == 3) {
         cam->pos.x = cam->view.pos.x;
         cam->pos.y = cam->view.pos.y;
         cam->pos.z = cam->view.pos.z;
-    } else if (g_Viewports[arg0->player].cam->mode == 2) {
+    } else if (F5_PTR_GET(g_Viewports[arg0->player].cam, Camera)->mode == 2) {
         cam->pos.x = cam->view.pos.x;
         cam->pos.y = cam->view.pos.y;
         cam->pos.z = cam->view.pos.z;
@@ -2202,15 +2202,15 @@ void Camera_StartDeathView(CraftDeathArg *arg0) {
     }
     cam->offsetAlt = cam->offset;
     camera_clamp_above_terrain(cam);
-    cam->follow = orient;
-    cam->targetMtx = orient;
+    F5_PTR_SET(cam->follow, Mtx3x4, orient);
+    F5_PTR_SET(cam->targetMtx, Mtx3x4, orient);
     cam->targetOffset.x = 0.0f;
     cam->targetOffset.y = 0.0f;
     cam->targetOffset.z = 0.0f;
     cam->lerpFrom.x = 0.0f;
     cam->lerpFrom.y = 0.0f;
     cam->lerpFrom.z = 0.0f;
-    cam->eulerSrc = NULL;
+    F5_PTR_SET(cam->eulerSrc, Vec3f, NULL);
     cam->minDt = 0.0f;
     cam->groundClearance = 0.3515625f;
     cam->baseSpeed = cam->maxSpeed;
@@ -2225,14 +2225,14 @@ void Camera_UpdateTowView(s32 arg0, f32 arg1) {
             Vec3f v2;
             Vec3f v3;
 
-            *ship->mtx = g_PlayerOrientMtx[arg0].mtx;
+            *F5_PTR_GET(ship->mtx, Mtx3x4) = g_PlayerOrientMtx[arg0].mtx;
             v1.x = 0.0f;
             v1.y = -1.0f;
             v1.z = 0.75f;
-            hal_MtxTransformPoint(ship->mtx, &v1, &v1);
-            v2.x = ship->posObj->pos.x;
-            v2.y = ship->posObj->pos.y;
-            v2.z = ship->posObj->pos.z;
+            hal_MtxTransformPoint(F5_PTR_GET(ship->mtx, Mtx3x4), &v1, &v1);
+            v2.x = F5_PTR_GET(ship->posObj, PosObj)->pos.x;
+            v2.y = F5_PTR_GET(ship->posObj, PosObj)->pos.y;
+            v2.z = F5_PTR_GET(ship->posObj, PosObj)->pos.z;
             v1.x -= v2.x;
             v1.y -= v2.y;
             v1.z -= v2.z;
@@ -2259,10 +2259,10 @@ static inline void Camera_ResetState_Track(Camera *cam) {
     cam->mode = 0;
     cam->flags = 0;
     hal_MtxIdentity(&cam->view);
-    cam->follow = &g_CamDefaultMtx;
-    cam->targetMtx = &g_CamDefaultMtx;
-    cam->blendA = &g_Cameras[0][0];
-    cam->blendB = &g_Cameras[0][0];
+    F5_PTR_SET(cam->follow, Mtx3x4, &g_CamDefaultMtx);
+    F5_PTR_SET(cam->targetMtx, Mtx3x4, &g_CamDefaultMtx);
+    F5_PTR_SET(cam->blendA, Camera, &g_Cameras[0][0]);
+    F5_PTR_SET(cam->blendB, Camera, &g_Cameras[0][0]);
     cam->offset.x = 0.0f;
     cam->offset.y = 0.0f;
     cam->offset.z = 0.0f;
@@ -2281,7 +2281,7 @@ static inline void Camera_ResetState_Track(Camera *cam) {
     cam->euler.x = 0.0f;
     cam->euler.y = 0.0f;
     cam->euler.z = 0.0f;
-    cam->eulerSrc = NULL;
+    F5_PTR_SET(cam->eulerSrc, Vec3f, NULL);
     cam->restDist = 0.0f;
     cam->speed = 0.0f;
     cam->maxSpeed = 0.0f;
@@ -2302,7 +2302,7 @@ static inline void Camera_ResetState_Track(Camera *cam) {
     cam->dampScale = 10.0f;
     cam->respawnTimer = 0.0f;
     cam->targetRef = 0xFFFF;
-    cam->respawnRef = NULL;
+    F5_PTR_SET(cam->respawnRef, char, NULL);
     cam->blockedTimer = 0.0f;
     cam->groundClearance = 0.3515625f;
 }
@@ -2315,18 +2315,18 @@ static inline void Camera_HandOff_Track(s32 v, Camera *src, Camera *dst, Mtx3x4 
     }
     hand = &g_TrackCameras[v][0];
     hand->type = 4;
-    hand->blendA = src;
-    hand->blendB = dst;
+    F5_PTR_SET(hand->blendA, Camera, src);
+    F5_PTR_SET(hand->blendB, Camera, dst);
     hand->blendTime = 0.0f;
     hand->blendDelay = delay;
-    hand->targetMtx = m;
+    F5_PTR_SET(hand->targetMtx, Mtx3x4, m);
     hand->flags |= 1;
     hand->blendDur = duration;
     if (g_DrawPlayerList == 1) {
-        F5_PTR_GET(g_AltViewport, Viewport)->cam = hand;
-        g_Viewports[v].cam = hand;
+        F5_PTR_SET(F5_PTR_GET(g_AltViewport, Viewport)->cam, Camera, hand);
+        F5_PTR_SET(g_Viewports[v].cam, Camera, hand);
     } else {
-        g_Viewports[v].cam = hand;
+        F5_PTR_SET(g_Viewports[v].cam, Camera, hand);
     }
     hand->view = src->view;
     hand->pos = src->pos;
@@ -2339,7 +2339,7 @@ static inline void Camera_HandOff_Track(s32 v, Camera *src, Camera *dst, Mtx3x4 
     dst->pos.z = dst->view.pos.z;
     dst->speed = dst->baseSpeed;
     dst->maxSpeed = dst->baseSpeed;
-    g_Viewports[v].cam = hand;
+    F5_PTR_SET(g_Viewports[v].cam, Camera, hand);
     sound_listener_snap_to_camera();
 }
 
@@ -2348,12 +2348,12 @@ void Camera_TrackObject(s32 arg0, u16 arg1) {
     ModelInst *inst;
 
     Camera_ResetState_Track(cam);
-    inst = Obj_Get(arg1)->inst;
+    inst = F5_PTR_GET(Obj_Get(arg1)->inst, ModelInst);
     if (inst != NULL) {
         cam->targetRef = Obj_MakeRef(0xFFFF, arg1);
         cam->flags = 0x13;
-        cam->targetMtx = &inst->mtx;
-        cam->follow = &g_CamCutsceneMtx;
+        F5_PTR_SET(cam->targetMtx, Mtx3x4, &inst->mtx);
+        F5_PTR_SET(cam->follow, Mtx3x4, &g_CamCutsceneMtx);
         cam->offset.x = 0.0f;
         cam->offset.y = 0.0f;
         cam->offset.z = 0.0f;
@@ -2362,7 +2362,7 @@ void Camera_TrackObject(s32 arg0, u16 arg1) {
         cam->targetOffset.y = -7.5f;
         cam->targetOffset.z = 0.0f;
         cam->lerpFrom = cam->targetOffset;
-        cam->eulerSrc = NULL;
+        F5_PTR_SET(cam->eulerSrc, Vec3f, NULL);
         cam->blendTimer = 0.0f;
         cam->minDt = 0.0f;
         cam->respawnTimer = 0.0f;
@@ -2377,13 +2377,13 @@ void Camera_TrackObject(s32 arg0, u16 arg1) {
         cam->restDist = 0.5f;
         cam->maxSpeed = 3.5f;
         cam->baseSpeed = 3.5f;
-        cam->view = g_Viewports[arg0].cam->view;
+        cam->view = F5_PTR_GET(g_Viewports[arg0].cam, Camera)->view;
         mtx43_decompose_pos_euler(&cam->view, &cam->pos, &cam->euler);
 
-        if (g_Viewports[arg0].cam->type == 4) {
+        if (F5_PTR_GET(g_Viewports[arg0].cam, Camera)->type == 4) {
             Camera_Switch(arg0, 3, 1);
         } else {
-            Camera_HandOff_Track(arg0, g_Viewports[arg0].cam, cam, NULL, 1.0f, 0.0f);
+            Camera_HandOff_Track(arg0, F5_PTR_GET(g_Viewports[arg0].cam, Camera), cam, NULL, 1.0f, 0.0f);
         }
     }
 }
@@ -2393,14 +2393,14 @@ void Camera_UpdateCutscene(s32 arg0, Camera *arg1) {
     f32 side;
     Camera *active;
 
-    active = g_Viewports[arg0].cam;
+    active = F5_PTR_GET(g_Viewports[arg0].cam, Camera);
     if ((active->flags & 0x10) && active->slot != 3) {
         g_CameraTracking = 0;
         return;
     }
 
-    *arg1 = *g_Viewports[arg0].cam;
-    g_Viewports[arg0].cam->targetRef = 0xFFFF;
+    *arg1 = *F5_PTR_GET(g_Viewports[arg0].cam, Camera);
+    F5_PTR_GET(g_Viewports[arg0].cam, Camera)->targetRef = 0xFFFF;
     arg1->slot = 2;
     arg1->type = 2;
     arg1->mode = 0;
@@ -2433,14 +2433,14 @@ void Camera_UpdateCutscene(s32 arg0, Camera *arg1) {
     }
 
     if (g_TowCamObj != 0xFFFF) {
-        ModelInst *inst = Obj_Get(g_TowCamObj)->inst;
+        ModelInst *inst = F5_PTR_GET(Obj_Get(g_TowCamObj)->inst, ModelInst);
         if (inst != NULL) {
             arg1->flags = 0x33;
-            arg1->targetMtx = &inst->mtx;
-            hal_MtxTransformPoint(arg1->targetMtx, &local, &arg1->pos);
+            F5_PTR_SET(arg1->targetMtx, Mtx3x4, &inst->mtx);
+            hal_MtxTransformPoint(F5_PTR_GET(arg1->targetMtx, Mtx3x4), &local, &arg1->pos);
             arg1->lerpFrom = arg1->targetOffset;
-            arg1->follow = NULL;
-            arg1->eulerSrc = NULL;
+            F5_PTR_SET(arg1->follow, Mtx3x4, NULL);
+            F5_PTR_SET(arg1->eulerSrc, Vec3f, NULL);
             arg1->view.pos.x = arg1->pos.x;
             arg1->view.pos.y = arg1->pos.y;
             arg1->view.pos.z = arg1->pos.z;
@@ -2454,8 +2454,8 @@ static inline void Camera_ResetState_Cutscene(Camera *cam) {
     cam->mode = 0;
     cam->flags = 0;
     hal_MtxIdentity(&cam->view);
-    cam->follow = &g_CamDefaultMtx;
-    cam->targetMtx = &g_CamDefaultMtx;
+    F5_PTR_SET(cam->follow, Mtx3x4, &g_CamDefaultMtx);
+    F5_PTR_SET(cam->targetMtx, Mtx3x4, &g_CamDefaultMtx);
     cam->offset.x = 0.0f;
     cam->offset.y = 0.0f;
     cam->offset.z = 0.0f;
@@ -2474,13 +2474,13 @@ static inline void Camera_ResetState_Cutscene(Camera *cam) {
     cam->euler.x = 0.0f;
     cam->euler.y = 0.0f;
     cam->euler.z = 0.0f;
-    cam->eulerSrc = NULL;
+    F5_PTR_SET(cam->eulerSrc, Vec3f, NULL);
     cam->restDist = 0.0f;
     cam->speed = 0.0f;
     cam->maxSpeed = 0.0f;
     cam->baseSpeed = 0.0f;
-    cam->blendA = &g_Cameras[0][0];
-    cam->blendB = &g_Cameras[0][0];
+    F5_PTR_SET(cam->blendA, Camera, &g_Cameras[0][0]);
+    F5_PTR_SET(cam->blendB, Camera, &g_Cameras[0][0]);
     cam->blendTime = 0.0f;
     cam->blendDelay = 0.0f;
     cam->lookYaw = 0.0f;
@@ -2498,7 +2498,7 @@ static inline void Camera_ResetState_Cutscene(Camera *cam) {
     cam->rollRate = 0.075f;
     cam->dampScale = 10.0f;
     cam->respawnTimer = 0.0f;
-    cam->respawnRef = NULL;
+    F5_PTR_SET(cam->respawnRef, char, NULL);
     cam->blockedTimer = 0.0f;
 }
 
@@ -2512,7 +2512,7 @@ void Camera_StartCutscene(s32 arg0, char *arg1) {
     }
 
     cam = &g_TrackCameras[arg0][2];
-    if (g_Viewports[arg0].cam->flags & 0x20) {
+    if (F5_PTR_GET(g_Viewports[arg0].cam, Camera)->flags & 0x20) {
         g_CameraTracking = 0;
     }
 
@@ -2541,9 +2541,9 @@ void Camera_StartCutscene(s32 arg0, char *arg1) {
             if (tgt != NULL) {
                 u16 handle = tgt->objHandle;
                 if (handle != 0xFFFF) {
-                    ModelInst *inst = Obj_Get(handle)->inst;
+                    ModelInst *inst = F5_PTR_GET(Obj_Get(handle)->inst, ModelInst);
                     if (inst != NULL) {
-                        cam->targetMtx = &inst->mtx;
+                        F5_PTR_SET(cam->targetMtx, Mtx3x4, &inst->mtx);
                         cam->offset.x = 0.0f;
                         cam->offset.y = 0.0f;
                         cam->offset.z = 0.0f;
@@ -2565,12 +2565,12 @@ void Camera_StartCutscene(s32 arg0, char *arg1) {
     }
 
     Camera_Switch(arg0, 2, 0);
-    cam->respawnRef = arg1;
+    F5_PTR_SET(cam->respawnRef, char, arg1);
 }
 
 void Camera_Respawn(s32 arg0, u8 *arg1) {
     PlayerCraftVarsSlot *st = &g_PlayerCraftVars[arg0];
-    Camera *obj = g_Viewports[arg0].cam;
+    Camera *obj = F5_PTR_GET(g_Viewports[arg0].cam, Camera);
 
     if (obj->targetRef != 0xFFFF) {
         List_Free(obj->targetRef);
@@ -2612,8 +2612,8 @@ void Camera_Respawn(s32 arg0, u8 *arg1) {
 
 void Camera_OnRespawn(s32 arg0) {
     Camera *t;
-    g_Viewports[arg0].cam->flags &= 0xFFFE;
-    t = g_Viewports[arg0].cam;
+    F5_PTR_GET(g_Viewports[arg0].cam, Camera)->flags &= 0xFFFE;
+    t = F5_PTR_GET(g_Viewports[arg0].cam, Camera);
     if (t->targetRef != 0xFFFF) {
         List_Free(t->targetRef);
         t->targetRef = 0xFFFF;
@@ -2705,9 +2705,9 @@ void Camera_Setup(s32 arg0, s32 arg1, s32 arg2) {
 
 void Camera_ApplyView(s32 arg0, void *arg1) {
     if (g_DrawPlayerList == 1) {
-        F5_PTR_GET(g_AltViewport, Viewport)->cam = (Camera *)arg1;
+        F5_PTR_SET(F5_PTR_GET(g_AltViewport, Viewport)->cam, Camera, (Camera *)arg1);
     } else {
-        g_Viewports[*(s32 *)((s8 *)(arg1) + 0xC)].cam = arg1;
+        F5_PTR_SET(g_Viewports[*(s32 *)((s8 *)(arg1) + 0xC)].cam, Camera, arg1);
     }
     hal_MtxInverse((void *)(arg0 + 0x2C), (unsigned char *)(arg1) + 0x28);
 }
@@ -2741,18 +2741,18 @@ void Camera_StartHandOff(s32 arg0, CameraHandOff *arg1, CameraHandOff *arg2, s32
     if (arg1 != arg2) {
         CameraHandOff *dst = (CameraHandOff *)&g_TrackCameras[arg0][0];
         dst->type = 4;
-        dst->blendA = arg1;
-        dst->blendB = arg2;
+        F5_PTR_SET(dst->blendA, CameraHandOff, arg1);
+        F5_PTR_SET(dst->blendB, CameraHandOff, arg2);
         dst->blendTimeBits = 0;
         dst->blendDur = arg4;
         dst->blendDelay = arg5;
         dst->flags |= 1;
         dst->targetMtx = arg3;
         if (g_DrawPlayerList == 1) {
-            F5_PTR_GET(g_AltViewport, Viewport)->cam = (Camera *)dst;
-            g_Viewports[arg0].cam = (Camera *)dst;
+            F5_PTR_SET(F5_PTR_GET(g_AltViewport, Viewport)->cam, Camera, (Camera *)dst);
+            F5_PTR_SET(g_Viewports[arg0].cam, Camera, (Camera *)dst);
         } else {
-            g_Viewports[arg0].cam = (Camera *)dst;
+            F5_PTR_SET(g_Viewports[arg0].cam, Camera, (Camera *)dst);
         }
         dst->mtx = arg1->mtx;
         dst->pos = arg1->pos;
@@ -2765,7 +2765,7 @@ void Camera_StartHandOff(s32 arg0, CameraHandOff *arg1, CameraHandOff *arg2, s32
         arg2->pos.z = arg2->mtx.pos.z;
         arg2->speed = arg2->baseSpeed;
         arg2->maxSpeed = arg2->baseSpeed;
-        g_Viewports[arg0].cam = (Camera *)dst;
+        F5_PTR_SET(g_Viewports[arg0].cam, Camera, (Camera *)dst);
         sound_listener_snap_to_camera();
     }
 }
@@ -2773,7 +2773,7 @@ void Camera_StartHandOff(s32 arg0, CameraHandOff *arg1, CameraHandOff *arg2, s32
 void Camera_StartTowCutscene(s32 arg0) {
     Camera *temp_v1;
 
-    if ((g_LoopMode == 0) && ((temp_v1 = g_Viewports[arg0].cam, ((temp_v1->flags & 0x10) == 0)) || (temp_v1->slot == 3))) {
+    if ((g_LoopMode == 0) && ((temp_v1 = F5_PTR_GET(g_Viewports[arg0].cam, Camera), ((temp_v1->flags & 0x10) == 0)) || (temp_v1->slot == 3))) {
         g_CameraTracking = 1;
         F5_PTR_SET(cut_scene_camera_name, u8, F5_PTR_GET(g_CableCamName, u8));
         g_LoopEvents |= 0x40;
@@ -2834,12 +2834,12 @@ void Camera_Frame(f32 arg0) {
     for (i = 0; i < 1; i++) {
         Viewport *p = &g_Viewports[i];
         if (p->active != 0) {
-            Camera *obj = p->cam;
+            Camera *obj = F5_PTR_GET(p->cam, Camera);
             ViewportView *inn = &p->view;
             if (g_DrawPlayerList == 1) {
-                F5_PTR_GET(g_AltViewport, Viewport)->cam = obj;
+                F5_PTR_SET(F5_PTR_GET(g_AltViewport, Viewport)->cam, Camera, obj);
             } else {
-                g_Viewports[obj->vp].cam = obj;
+                F5_PTR_SET(g_Viewports[obj->vp].cam, Camera, obj);
             }
             hal_MtxInverse(&inn->invViewMtx, &obj->view);
         }

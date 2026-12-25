@@ -32,7 +32,7 @@ typedef struct {
     f32 sphereScale;
 } ModelDef;
 typedef struct {
-    ModelDef *def;
+    F5_PTR_CELL(ModelDef) def;
     u8 pad4[0x24];
     Mat34 local;
 } ModelInst;
@@ -54,7 +54,7 @@ typedef struct {
     Vec3 euler;
     Vec3 scale;
     u8 pad34[0x28];
-    void *modelName;
+    F5_PTR_CELL(void) modelName;
     u8 pad60[0x10];
     s32 evt0;
     s32 evt1;
@@ -69,19 +69,19 @@ typedef struct {
 } PowerGenActor;
 typedef struct {
     ObjBody body;
-    ModelInst *inst;
+    F5_PTR_CELL(ModelInst) inst;
     ObjBody beamBody;
-    ModelInst *binst;
-    PowerGenActor *actor;
-    void *ai;
-    ModelNode *bottom;
-    ModelNode *middle;
-    ModelNode *top;
-    ModelNode *plate[8];
-    NodeInfo *bottomInfo;
-    NodeInfo *middleInfo;
-    NodeInfo *topInfo;
-    NodeInfo *plateInfo[8];
+    F5_PTR_CELL(ModelInst) binst;
+    F5_PTR_CELL(PowerGenActor) actor;
+    F5_PTR_CELL(void) ai;
+    F5_PTR_CELL(ModelNode) bottom;
+    F5_PTR_CELL(ModelNode) middle;
+    F5_PTR_CELL(ModelNode) top;
+    F5_PTR_CELL(ModelNode) plate[8];
+    F5_PTR_CELL(NodeInfo) bottomInfo;
+    F5_PTR_CELL(NodeInfo) middleInfo;
+    F5_PTR_CELL(NodeInfo) topInfo;
+    F5_PTR_CELL(NodeInfo) plateInfo[8];
     Vec3 beamSize;
     s32 plateHealth[8];
     u16 plateTarget[8];
@@ -110,27 +110,27 @@ typedef struct {
     u8 glowsRest[0x37];
 } PowerGenVars;
 typedef struct {
-    void *pad0;
-    PowerGenVars *data;
-    ObjFrame *frame;
-    ModelInst *inst;
+    F5_PTR_CELL(void) pad0;
+    F5_PTR_CELL(PowerGenVars) data;
+    F5_PTR_CELL(ObjFrame) frame;
+    F5_PTR_CELL(ModelInst) inst;
     u32 pad10;
     u16 flags;
     u16 id;
 } GameObj;
 typedef struct {
-    void *view;
+    F5_PTR_CELL(void) view;
 } DrawMsg;
 typedef struct {
     u8 pad0[0x24];
-    u8 *partName;
+    F5_PTR_CELL(u8) partName;
 } WorldHit;
 typedef struct {
     u16 sourceId;
     u16 pad2;
     u16 pad4;
     u16 damage;
-    WorldHit *pos;
+    F5_PTR_CELL(WorldHit) pos;
 } HitMsg;
 typedef struct {
     u16 objId;
@@ -148,8 +148,8 @@ typedef struct {
     u8 numLanded;
 } PowerGenFxVars;
 typedef struct { u8 pad0[0x6C]; s32 health[8]; s32 side; } PowerGenActorReset;
-typedef struct { u8 pad0[0x68]; PowerGenActorReset *actor; void *ai; u8 pad70[0x64]; s32 plateHealth[8]; u8 padF4[0x31]; s8 state; } PowerGenResetVars;
-typedef struct { u32 pad; PowerGenResetVars *obj; } PowerGenResetObj;
+typedef struct { u8 pad0[0x68]; F5_PTR_CELL(PowerGenActorReset) actor; F5_PTR_CELL(void) ai; u8 pad70[0x64]; s32 plateHealth[8]; u8 padF4[0x31]; s8 state; } PowerGenResetVars;
+typedef struct { u32 pad; F5_PTR_CELL(PowerGenResetVars) obj; } PowerGenResetObj;
 
 extern u8 g_InFrontend;
 extern u8 l3d_HideType32;
@@ -178,7 +178,7 @@ extern ModelInst *hob_inst_create(void *);
 extern void hob_inst_destroy(ModelInst *);
 extern s32 Model_Draw(void *, ModelInst *, ObjFrame *, f32);
 extern s32 hob_inst_get_hardpoint(void *, void *, s32, void *, void *, s32);
-extern ModelNode *hob_inst_find_node_by_name(ModelInst *, void *, NodeInfo **);
+extern ModelNode *hob_inst_find_node_by_name(ModelInst *, void *, void *);
 extern void Model_SetDrawFlags(void *, void *, s32, s32);
 extern void pose_to_mtx34_scaled(Mat34 *, ObjFrame *, f32);
 extern void pose_to_mtx34_vec_scale(Mat34 *, ObjFrame *, Vec3 *);
@@ -242,7 +242,7 @@ static __inline__ void Obj_NodeMatrixEnd(Mat34 *m, NodeInfo *info) {
 }
 
 s32 PowerGen_Handler(GameObj *obj, u16 msg, void *data) {
-    PowerGenVars *pgen = obj->data;
+    PowerGenVars *pgen = F5_PTR_GET(obj->data, PowerGenVars);
     switch (msg) {
     case MSG_CREATE: {
         PowerGenActor *a = (PowerGenActor *)data;
@@ -250,32 +250,32 @@ s32 PowerGen_Handler(GameObj *obj, u16 msg, void *data) {
         u8 name[12];
         s32 i;
         pgen = (PowerGenVars *)heap_alloc(sizeof(PowerGenVars), 0);
-        obj->data = pgen;
+        F5_PTR_SET(obj->data, PowerGenVars, pgen);
         obj->flags |= 0x100;
-        pgen->actor = a;
-        pgen->inst = hob_inst_create(a->modelName);
-        pgen->binst = hob_inst_create("engybeam");
-        Model_SetDrawFlags(pgen->binst, 0, 0x10000, 0);
+        F5_PTR_SET(pgen->actor, PowerGenActor, a);
+        F5_PTR_SET(pgen->inst, ModelInst, hob_inst_create(F5_PTR_GET(a->modelName, void)));
+        F5_PTR_SET(pgen->binst, ModelInst, hob_inst_create("engybeam"));
+        Model_SetDrawFlags(F5_PTR_GET(pgen->binst, ModelInst), 0, 0x10000, 0);
         pgen->body.frame.pos.x = a->pos.x;
         pgen->body.frame.pos.y = a->pos.y;
         pgen->body.frame.pos.z = a->pos.z;
         pose_set_euler(&pgen->body.frame, a->euler.x, a->euler.y, a->euler.z);
         pgen->body.vel.x = pgen->body.vel.y = pgen->body.vel.z = 0.0f;
-        inv = 1.0f / pgen->inst->def->radius;
+        inv = 1.0f / F5_PTR_GET(F5_PTR_GET(pgen->inst, ModelInst)->def, ModelDef)->radius;
         pgen->scale = inv * a->scale.x;
-        hal_MtxSetScale(&pgen->inst->local, inv * a->scale.x, inv * a->scale.y, inv * a->scale.z);
-        sincos_rotate_buffer_scaled(&pgen->inst->local, a->euler.x);
-        rot_matrix_angle_neg_call(&pgen->inst->local, a->euler.y);
-        rot_matrix_angle_fill(&pgen->inst->local, a->euler.z);
-        vec3_add_inplace(&pgen->inst->local, pgen->body.frame.pos.x, pgen->body.frame.pos.y, pgen->body.frame.pos.z);
-        obj->frame = &pgen->body.frame;
-        obj->inst = pgen->inst;
-        pgen->bottom = hob_inst_find_node_by_name(pgen->inst, "base", &pgen->bottomInfo);
-        pgen->middle = hob_inst_find_node_by_name(pgen->inst, "maintrns", &pgen->middleInfo);
-        pgen->top = hob_inst_find_node_by_name(pgen->inst, "top_top", &pgen->topInfo);
+        hal_MtxSetScale(&F5_PTR_GET(pgen->inst, ModelInst)->local, inv * a->scale.x, inv * a->scale.y, inv * a->scale.z);
+        sincos_rotate_buffer_scaled(&F5_PTR_GET(pgen->inst, ModelInst)->local, a->euler.x);
+        rot_matrix_angle_neg_call(&F5_PTR_GET(pgen->inst, ModelInst)->local, a->euler.y);
+        rot_matrix_angle_fill(&F5_PTR_GET(pgen->inst, ModelInst)->local, a->euler.z);
+        vec3_add_inplace(&F5_PTR_GET(pgen->inst, ModelInst)->local, pgen->body.frame.pos.x, pgen->body.frame.pos.y, pgen->body.frame.pos.z);
+        F5_PTR_SET(obj->frame, ObjFrame, &pgen->body.frame);
+        F5_PTR_SET(obj->inst, ModelInst, F5_PTR_GET(pgen->inst, ModelInst));
+        F5_PTR_SET(pgen->bottom, ModelNode, hob_inst_find_node_by_name(F5_PTR_GET(pgen->inst, ModelInst), "base", &pgen->bottomInfo));
+        F5_PTR_SET(pgen->middle, ModelNode, hob_inst_find_node_by_name(F5_PTR_GET(pgen->inst, ModelInst), "maintrns", &pgen->middleInfo));
+        F5_PTR_SET(pgen->top, ModelNode, hob_inst_find_node_by_name(F5_PTR_GET(pgen->inst, ModelInst), "top_top", &pgen->topInfo));
         memcpy(name, "cb_trns1", 9);
         for (i = 0; i < 8; i++) {
-            pgen->plate[i] = hob_inst_find_node_by_name(pgen->inst, name, &pgen->plateInfo[i]);
+            F5_PTR_SET(pgen->plate[i], ModelNode, hob_inst_find_node_by_name(F5_PTR_GET(pgen->inst, ModelInst), name, &pgen->plateInfo[i]));
             name[7]++;
         }
         memcpy(name, "cb1", 4);
@@ -283,7 +283,7 @@ s32 PowerGen_Handler(GameObj *obj, u16 msg, void *data) {
             pgen->plateTarget[i] = Attach_CreateAtLocator(obj->id, name, NULL);
             name[2]++;
         }
-        hob_inst_get_hardpoint(pgen->inst, "03", 0, &pgen->beamBody.frame, 0, 0);
+        hob_inst_get_hardpoint(F5_PTR_GET(pgen->inst, ModelInst), "03", 0, &pgen->beamBody.frame, 0, 0);
         pgen->beamBody.frame.up.x = -pgen->beamBody.frame.up.x;
         pgen->beamBody.frame.up.y = -pgen->beamBody.frame.up.y;
         pgen->beamBody.frame.up.z = -pgen->beamBody.frame.up.z;
@@ -298,7 +298,7 @@ s32 PowerGen_Handler(GameObj *obj, u16 msg, void *data) {
         }
         pgen->objNode = actor_list_add(g_ObjListIds[14], obj);
         pgen->targetNode = actor_list_add(g_ObjListIds[(a->side == 1) ? 19 : ((a->side == 0) ? 20 : 21)], obj);
-        pgen->radius = pgen->inst->def->sphereScale * pgen->scale;
+        pgen->radius = F5_PTR_GET(F5_PTR_GET(pgen->inst, ModelInst)->def, ModelDef)->sphereScale * pgen->scale;
         pgen->middleAngle = 0.0f;
         pgen->bottomAngle = 0.0f;
         pgen->plateAngle = 0.0f;
@@ -338,7 +338,7 @@ s32 PowerGen_Handler(GameObj *obj, u16 msg, void *data) {
                 pgen->platesGone = 7;
             }
         }
-        Sfx_AttachCraftGlows(&pgen->glowsType, pgen->inst);
+        Sfx_AttachCraftGlows(&pgen->glowsType, F5_PTR_GET(pgen->inst, ModelInst));
         break;
     }
     case MSG_DESTROY:
@@ -347,11 +347,11 @@ s32 PowerGen_Handler(GameObj *obj, u16 msg, void *data) {
             _sndRemoveEmitter(pgen->hum);
         }
         if (g_InFrontend == 0) {
-            Ai_OnDestroyed(pgen->ai, pgen->state == 1, pgen->actor, 0, &pgen->actor->evt0);
+            Ai_OnDestroyed(F5_PTR_GET(pgen->ai, void), pgen->state == 1, F5_PTR_GET(pgen->actor, PowerGenActor), 0, &F5_PTR_GET(pgen->actor, PowerGenActor)->evt0);
             actor_ai_destroy(&pgen->ai);
         }
-        Sfx_FreeGlows(&pgen->glowsType, pgen->inst);
-        hob_inst_destroy(pgen->inst);
+        Sfx_FreeGlows(&pgen->glowsType, F5_PTR_GET(pgen->inst, ModelInst));
+        hob_inst_destroy(F5_PTR_GET(pgen->inst, ModelInst));
         break;
     case MSG_UPDATE: {
         f32 dt = *(f32 *)data;
@@ -359,7 +359,7 @@ s32 PowerGen_Handler(GameObj *obj, u16 msg, void *data) {
         Sfx_UpdateLevelStrikes();
         switch (pgen->state) {
         case PGEN_INTACT:
-            rot = pgen->actor->spinSpeed * dt * 30.0f;
+            rot = F5_PTR_GET(pgen->actor, PowerGenActor)->spinSpeed * dt * 30.0f;
             pgen->bottomAngle = float_fmod_wrap(pgen->bottomAngle + rot, 360.0f);
             pgen->middleAngle = float_fmod_wrap(pgen->middleAngle - rot, 360.0f);
             pgen->plateAngle = float_fmod_wrap(pgen->plateAngle + 2.0f * rot, 360.0f);
@@ -370,7 +370,7 @@ s32 PowerGen_Handler(GameObj *obj, u16 msg, void *data) {
                 pgen->liftTime = 1.0f;
             }
             pgen->lift = math_ease_in_out_quad(pgen->liftTime);
-            rot = pgen->actor->spinSpeed * dt * 30.0f * (1.0f - pgen->lift);
+            rot = F5_PTR_GET(pgen->actor, PowerGenActor)->spinSpeed * dt * 30.0f * (1.0f - pgen->lift);
             pgen->bottomAngle = float_fmod_wrap(pgen->bottomAngle + rot, 360.0f);
             pgen->middleAngle = float_fmod_wrap(pgen->middleAngle - rot, 360.0f);
             if (pgen->landed[0] != 0xFFFF) {
@@ -386,7 +386,7 @@ s32 PowerGen_Handler(GameObj *obj, u16 msg, void *data) {
             }
             break;
         }
-        if (pgen->actor->removeWhenFar == 0 || level_obj_in_despawn_range(&pgen->body.frame.pos) != 0) {
+        if (F5_PTR_GET(pgen->actor, PowerGenActor)->removeWhenFar == 0 || level_obj_in_despawn_range(&pgen->body.frame.pos) != 0) {
             pgen->farTicks = 0;
         } else {
             pgen->farTicks++;
@@ -396,10 +396,10 @@ s32 PowerGen_Handler(GameObj *obj, u16 msg, void *data) {
             }
         }
         if (pgen->glowsType != 0xFF) {
-            Sfx_AnimateGlows(&pgen->glowsType, pgen->inst, *(f32 *)data);
+            Sfx_AnimateGlows(&pgen->glowsType, F5_PTR_GET(pgen->inst, ModelInst), *(f32 *)data);
         }
         if (g_InFrontend == 0) {
-            actor_ai_despawn_if_flagged(pgen->ai);
+            actor_ai_despawn_if_flagged(F5_PTR_GET(pgen->ai, void));
         }
         break;
     }
@@ -409,35 +409,35 @@ s32 PowerGen_Handler(GameObj *obj, u16 msg, void *data) {
         NodeInfo *info;
         Vec3 beam;
         s32 i;
-        m = &pgen->bottom->local;
-        info = pgen->bottomInfo;
+        m = &F5_PTR_GET(pgen->bottom, ModelNode)->local;
+        info = F5_PTR_GET(pgen->bottomInfo, NodeInfo);
         Obj_NodeMatrixBegin(m, info);
         rot_matrix_angle_neg_call(m, pgen->bottomAngle);
         Obj_NodeMatrixEnd(m, info);
-        m = &pgen->middle->local;
-        info = pgen->middleInfo;
+        m = &F5_PTR_GET(pgen->middle, ModelNode)->local;
+        info = F5_PTR_GET(pgen->middleInfo, NodeInfo);
         Obj_NodeMatrixBegin(m, info);
         rot_matrix_angle_neg_call(m, pgen->middleAngle);
         Obj_NodeMatrixEnd(m, info);
-        m = &pgen->top->local;
-        info = pgen->topInfo;
+        m = &F5_PTR_GET(pgen->top, ModelNode)->local;
+        info = F5_PTR_GET(pgen->topInfo, NodeInfo);
         Obj_NodeMatrixBegin(m, info);
         vec3_add_inplace(m, 0.0f, 2.0f * pgen->lift, 0.0f);
         Obj_NodeMatrixEnd(m, info);
         for (i = 0; i < 8; i++) {
             if (pgen->plateHealth[i] > 0) {
-                m = &pgen->plate[i]->local;
-                info = pgen->plateInfo[i];
+                m = &F5_PTR_GET(pgen->plate[i], ModelNode)->local;
+                info = F5_PTR_GET(pgen->plateInfo[i], NodeInfo);
                 Obj_NodeMatrixBegin(m, info);
                 rot_matrix_angle_neg_call(m, pgen->plateAngle);
                 Obj_NodeMatrixEnd(m, info);
             }
         }
-        pose_to_mtx34_scaled(&pgen->inst->local, &pgen->body.frame, pgen->scale);
-        if (Model_Draw(args->view, pgen->inst, &pgen->body.frame, pgen->radius) != 0 && pgen->glowsType != 0xFF) {
-            model_flares_submit(&pgen->glowsType, pgen->inst, args);
+        pose_to_mtx34_scaled(&F5_PTR_GET(pgen->inst, ModelInst)->local, &pgen->body.frame, pgen->scale);
+        if (Model_Draw(F5_PTR_GET(args->view, void), F5_PTR_GET(pgen->inst, ModelInst), &pgen->body.frame, pgen->radius) != 0 && pgen->glowsType != 0xFF) {
+            model_flares_submit(&pgen->glowsType, F5_PTR_GET(pgen->inst, ModelInst), args);
         }
-        hob_inst_get_hardpoint(pgen->inst, "03", 0, &pgen->beamBody.frame, 0, 0);
+        hob_inst_get_hardpoint(F5_PTR_GET(pgen->inst, ModelInst), "03", 0, &pgen->beamBody.frame, 0, 0);
         pgen->beamBody.frame.up.x = -pgen->beamBody.frame.up.x;
         pgen->beamBody.frame.up.y = -pgen->beamBody.frame.up.y;
         pgen->beamBody.frame.up.z = -pgen->beamBody.frame.up.z;
@@ -445,8 +445,8 @@ s32 PowerGen_Handler(GameObj *obj, u16 msg, void *data) {
         beam.y = pgen->beamSize.y * (1.0f - pgen->lift);
         beam.z = pgen->beamSize.z * (1.0f - pgen->lift);
         if (beam.y > 0.0f) {
-            pose_to_mtx34_vec_scale(&pgen->binst->local, &pgen->beamBody.frame, &beam);
-            Model_Draw(args->view, pgen->binst, &pgen->beamBody.frame, pgen->radius);
+            pose_to_mtx34_vec_scale(&F5_PTR_GET(pgen->binst, ModelInst)->local, &pgen->beamBody.frame, &beam);
+            Model_Draw(F5_PTR_GET(args->view, void), F5_PTR_GET(pgen->binst, ModelInst), &pgen->beamBody.frame, pgen->radius);
         }
         for (i = 0; i < 2; i++) {
             if (pgen->flying[i] != 0xFFFF) {
@@ -463,14 +463,14 @@ s32 PowerGen_Handler(GameObj *obj, u16 msg, void *data) {
         s32 i;
         u8 alive;
         if (g_InFrontend == 0) {
-            alive = ai_get_hp(pgen->ai) > 0;
+            alive = ai_get_hp(F5_PTR_GET(pgen->ai, void)) > 0;
         } else {
             alive = 1;
         }
         if (alive == 1) {
             u8 *part;
             weapon_hit_fx_spawn(hit);
-            if (hit->pos != NULL && (part = hit->pos->partName) != NULL && part[0] == 'c' && part[1] == 'b' && part[2] == '_') {
+            if (F5_PTR_GET(hit->pos, WorldHit) != NULL && (part = F5_PTR_GET(F5_PTR_GET(hit->pos, WorldHit)->partName, u8)) != NULL && part[0] == 'c' && part[1] == 'b' && part[2] == '_') {
                 i = part[7] - '1';
                 if (pgen->plateHealth[i] > 0) {
                     sndAddEmitter(NULL, &pgen->body.frame.pos, &pgen->body.vel, 24.0f, 0.4f, 0, 0x29, 0x78, 0x3C);
@@ -483,7 +483,7 @@ s32 PowerGen_Handler(GameObj *obj, u16 msg, void *data) {
                         locator[1] = 'b';
                         locator[2] = i + '1';
                         locator[3] = 0;
-                        hob_inst_get_hardpoint(pgen->inst, locator, 0, &at.frame, 0, 0);
+                        hob_inst_get_hardpoint(F5_PTR_GET(pgen->inst, ModelInst), locator, 0, &at.frame, 0, 0);
                         shockwave_spawn(2, &at.frame.pos, 0, NULL, pgen->scale * 1.3f, pgen->scale * 1.9f, 0.8f, 0.6f);
                         shockwave_spawn(2, &at.frame.pos, 0, NULL, pgen->scale * 1.1f, pgen->scale * 2.0f, 0.8f, 0.5f);
                         shockwave_spawn(3, &at.frame.pos, 0, NULL, pgen->scale * 0.9f, pgen->scale * 2.2f, 0.8f, 0.45f);
@@ -524,7 +524,7 @@ s32 PowerGen_Handler(GameObj *obj, u16 msg, void *data) {
                                     actor_list_remove(pgen->radarNode, obj);
                                 }
                                 actor_list_add(g_ObjListIds[10], obj);
-                                Actor_ApplyFlags(pgen->actor->evt2, pgen->actor->evt3, pgen->actor->evt0, pgen->actor->evt1, pgen->actor->evt4, pgen->actor->evt5);
+                                Actor_ApplyFlags(F5_PTR_GET(pgen->actor, PowerGenActor)->evt2, F5_PTR_GET(pgen->actor, PowerGenActor)->evt3, F5_PTR_GET(pgen->actor, PowerGenActor)->evt0, F5_PTR_GET(pgen->actor, PowerGenActor)->evt1, F5_PTR_GET(pgen->actor, PowerGenActor)->evt4, F5_PTR_GET(pgen->actor, PowerGenActor)->evt5);
                                 Ai_CountMode1(obj);
                                 actor_entry_mark_dead(obj);
                             }
@@ -605,12 +605,12 @@ void PowerGen_SpawnEffects(PowerGenFxVars *obj, u8 idx) {
 }
 
 void PowerGen_OnAiReset(PowerGenResetObj *arg0) {
-    PowerGenResetVars *s0 = arg0->obj;
+    PowerGenResetVars *s0 = F5_PTR_GET(arg0->obj, PowerGenResetVars);
     s32 i;
     s0->state = 0;
     for (i = 0; i < 8; i++) {
-        s0->plateHealth[i] = *(s32 *)((u32)(g_Difficulty * 4) + (u32)(s0->actor) + 0x6C);
+        s0->plateHealth[i] = *(s32 *)((u8 *)F5_PTR_GET(s0->actor, PowerGenActorReset) + (u32)(g_Difficulty * 4) + 0x6C);
     }
-    Ai_InitHealth(s0->ai, s0->actor->health, s0->actor);
-    Ai_SetMode(s0->ai, s0->actor->side);
+    Ai_InitHealth(F5_PTR_GET(s0->ai, void), F5_PTR_GET(s0->actor, PowerGenActorReset)->health, F5_PTR_GET(s0->actor, PowerGenActorReset));
+    Ai_SetMode(F5_PTR_GET(s0->ai, void), F5_PTR_GET(s0->actor, PowerGenActorReset)->side);
 }

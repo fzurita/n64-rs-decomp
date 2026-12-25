@@ -84,9 +84,9 @@ typedef struct {
 } DevTurretActor;
 typedef struct {
     ObjBody body;
-    void *model;
-    DevTurretActor *vars;
-    AiState *ai;
+    F5_PTR_CELL(void) model;
+    F5_PTR_CELL(DevTurretActor) vars;
+    F5_PTR_CELL(AiState) ai;
     u8 pad_0x3c[0x48];
     f32 scale;
     f32 radius;
@@ -104,9 +104,9 @@ typedef struct {
 typedef struct {
     u8 pad_0[0x24];
     u8 vel[0xc];
-    void *model;
+    F5_PTR_CELL(void) model;
     u8 pad_34[4];
-    void *ai;
+    F5_PTR_CELL(void) ai;
     u8 pad_3c[0x5c];
     s32 flashZero;
     u8 pad_9c[8];
@@ -114,11 +114,11 @@ typedef struct {
 } DevTurretFireObj;
 typedef struct {
     u32 pad_0x00;
-    DevTurretObj *obj;
+    F5_PTR_CELL(DevTurretObj) obj;
 } DevTurretArg;
 typedef struct {
     u8 pad_0[4];
-    DevTurretFireObj *obj;
+    F5_PTR_CELL(DevTurretFireObj) obj;
 } DevTurretFireArg;
 typedef struct {
     u8 pad_0x00[0x0c];
@@ -184,9 +184,9 @@ typedef struct {
     Vec3 fwd;
     Vec3 up;
     Vec3 vel;
-    void *model;
-    DevActor *vars;
-    AiState *ai;
+    F5_PTR_CELL(void) model;
+    F5_PTR_CELL(DevActor) vars;
+    F5_PTR_CELL(AiState) ai;
     f32 radius;
     f32 scale;
     f32 scaleY;
@@ -222,7 +222,7 @@ typedef struct {
     f32 smokeTimer;
 } DevVars;
 typedef struct {
-    void *hpData;
+    F5_PTR_CELL(void) hpData;
     Mat43 mtx;
     f32 scale;
     u16 parentId;
@@ -244,14 +244,14 @@ typedef struct {
     Vec3 scale;
     u16 parentId;
     s16 idx;
-    void *model;
+    F5_PTR_CELL(void) model;
 } EngArg;
 typedef struct {
     Mat43 mtx;
     Vec3 scale;
     u16 parentId;
     u16 pad_0x3e;
-    char *name;
+    F5_PTR_CELL(char) name;
     u32 pad_0x44;
 } ShldArg;
 typedef struct {
@@ -273,8 +273,8 @@ typedef struct {
     f32 alphaScale;
     s32 alphaVarBits;
     s32 childHandlerBits;
-    void *frames;
-    void *colors;
+    F5_PTR_CELL(void) frames;
+    F5_PTR_CELL(void) colors;
     u8 numFrames;
     u8 numColors;
     u16 pad6e;
@@ -303,7 +303,7 @@ typedef struct {
     Vec3 fwd;
     Vec3 up;
     u8 pad_0x24[0x0c];
-    ModelInst *model;
+    F5_PTR_CELL(ModelInst) model;
     f32 size;
     f32 sizeRate;
     Vec3 rotAxis;
@@ -311,7 +311,7 @@ typedef struct {
 } DebrisObj;
 typedef struct {
     u32 pad_0x00;
-    DebrisObj *obj;
+    F5_PTR_CELL(DebrisObj) obj;
 } ActorArg;
 typedef struct {
     u8 pad_0x00[4];
@@ -327,10 +327,10 @@ typedef struct {
     f32 life;
 } PartInfo;
 typedef struct {
-    EmitterInfo *em;
-    PartInfo *pt;
+    F5_PTR_CELL(EmitterInfo) em;
+    F5_PTR_CELL(PartInfo) pt;
     f32 dt;
-    void **view;
+    F5_PTR_CELL(F5Ptr32) view;
 } DebrisMsg;
 typedef struct {
     Vec3 pos;
@@ -356,9 +356,9 @@ typedef struct {
     f32 drag;
     f32 alphaScale;
     f32 alphaVar;
-    void *childHandler;
-    void *frames;
-    void *colors;
+    F5_PTR_CELL(void) childHandler;
+    F5_PTR_CELL(void) frames;
+    F5_PTR_CELL(void) colors;
     u8 numFrames;
     u8 numColors;
     u8 pad_6E[2];
@@ -449,14 +449,14 @@ extern f32 vec3_length(Vec3 *);
 extern void basis_orthonormalize(DevVars *);
 
 void Devastator_OnAiReset_B(DevTurretArg *arg0) {
-    DevTurretObj *obj = arg0->obj;
-    DevTurretActor *vars = obj->vars;
+    DevTurretObj *obj = F5_PTR_GET(arg0->obj, DevTurretObj);
+    DevTurretActor *vars = F5_PTR_GET(obj->vars, DevTurretActor);
     f32 b, a, c, d;
     void *fn;
 
     obj->dying = 0;
-    obj->ai->healthIsValue = 1;
-    Ai_InitHealth(obj->ai, vars->healthData, 0);
+    F5_PTR_GET(obj->ai, AiState)->healthIsValue = 1;
+    Ai_InitHealth(F5_PTR_GET(obj->ai, AiState), vars->healthData, 0);
 
     obj->trackingSpeed = *(f32 *)((u8 *)vars + g_Difficulty * 4 + 0x88) * 30.0f;
     obj->recoil = 0;
@@ -475,7 +475,7 @@ void Devastator_OnAiReset_B(DevTurretArg *arg0) {
         if (c > 70.0f) c = 70.0f;
     }
 
-    ai_target_cone_init(obj->ai, a, b, c, d);
+    ai_target_cone_init(F5_PTR_GET(obj->ai, AiState), a, b, c, d);
 
     switch (obj->weaponType) {
         case DEVTURRET_TPT:
@@ -490,16 +490,16 @@ void Devastator_OnAiReset_B(DevTurretArg *arg0) {
         case DEVTURRET_SPT:
             fn = Devastator_AimGun_C;
         common_fire:
-            ai_set_weapon_slot(obj->ai, vars->gunPeriod, vars->gunPause, vars->gunShots, vars->gunVariance, fn, 0, g_DevKinds[obj->weaponType].shotSpeed, 15.0f, 0);
+            ai_set_weapon_slot(F5_PTR_GET(obj->ai, AiState), vars->gunPeriod, vars->gunPause, vars->gunShots, vars->gunVariance, fn, 0, g_DevKinds[obj->weaponType].shotSpeed, 15.0f, 0);
             break;
         case DEVTURRET_BTM:
-            ai_set_weapon_slot(obj->ai, vars->gunPeriod, vars->gunPause, vars->gunShots, vars->gunVariance, Devastator_AimGun_E, 0, g_DevKinds[obj->weaponType].shotSpeed, 50.0f, 0);
+            ai_set_weapon_slot(F5_PTR_GET(obj->ai, AiState), vars->gunPeriod, vars->gunPause, vars->gunShots, vars->gunVariance, Devastator_AimGun_E, 0, g_DevKinds[obj->weaponType].shotSpeed, 50.0f, 0);
             obj->shotsLeft = *(s32 *)((u8 *)vars + g_Difficulty * 4 + 0xa8);
             break;
     }
 
     if ((((u32)vars << 1) & 1U)) { do { do { do { vars->shots = (s32)vars; vars->cone = (f32)(s32)vars; } while (0); } while (0); } while (0); }
-    Ai_SetMode(obj->ai, 1);
+    Ai_SetMode(F5_PTR_GET(obj->ai, AiState), 1);
 }
 
 s32 Devastator_AimGun_A(DevTurretFireArg *arg0) {
@@ -508,13 +508,13 @@ s32 Devastator_AimGun_A(DevTurretFireArg *arg0) {
     Mat43 sp88;
     f32 spB8;
     f32 spBC;
-    DevTurretFireObj *obj = arg0->obj;
-    hob_inst_get_hardpoint(obj->model, "a_b", 0, &sp28, &sp88, 0);
-    hob_inst_get_hardpoint(obj->model, "a_b", 1, &sp58, &sp88, 1);
-    if (ai_check_line_of_fire_offset(obj->ai, &sp28, 0.5f, 0, &spB8) == 1 &&
-        ai_check_line_of_fire_offset(obj->ai, &sp58, 0.5f, 0, &spBC) == 1) {
-        ai_fire_projectile(obj->ai, 2, &sp28, &((DevKindProjTable *)g_DevKinds)->items[obj->weaponType], 0, ((DevKindProjTable *)g_DevKinds)->items[obj->weaponType].shotSpeed, spB8);
-        ai_fire_projectile(obj->ai, 2, &sp58, &((DevKindProjTable *)g_DevKinds)->items[obj->weaponType], 0, ((DevKindProjTable *)g_DevKinds)->items[obj->weaponType].shotSpeed, spBC);
+    DevTurretFireObj *obj = F5_PTR_GET(arg0->obj, DevTurretFireObj);
+    hob_inst_get_hardpoint(F5_PTR_GET(obj->model, void), "a_b", 0, &sp28, &sp88, 0);
+    hob_inst_get_hardpoint(F5_PTR_GET(obj->model, void), "a_b", 1, &sp58, &sp88, 1);
+    if (ai_check_line_of_fire_offset(F5_PTR_GET(obj->ai, void), &sp28, 0.5f, 0, &spB8) == 1 &&
+        ai_check_line_of_fire_offset(F5_PTR_GET(obj->ai, void), &sp58, 0.5f, 0, &spBC) == 1) {
+        ai_fire_projectile(F5_PTR_GET(obj->ai, void), 2, &sp28, &((DevKindProjTable *)g_DevKinds)->items[obj->weaponType], 0, ((DevKindProjTable *)g_DevKinds)->items[obj->weaponType].shotSpeed, spB8);
+        ai_fire_projectile(F5_PTR_GET(obj->ai, void), 2, &sp58, &((DevKindProjTable *)g_DevKinds)->items[obj->weaponType], 0, ((DevKindProjTable *)g_DevKinds)->items[obj->weaponType].shotSpeed, spBC);
         sndAddEmitter(0, obj, obj->vel, 12.0f, 0.3f, 0, 21, 110, 60);
         obj->flashZero = 0;
     }
@@ -527,13 +527,13 @@ s32 Devastator_AimGun_B(DevTurretFireArg *arg0) {
     Mat43 sp88;
     f32 spB8;
     f32 spBC;
-    DevTurretFireObj *obj = arg0->obj;
-    hob_inst_get_hardpoint(obj->model, "a_b", 0, &sp28, &sp88, 0);
-    hob_inst_get_hardpoint(obj->model, "a_b", 1, &sp58, &sp88, 1);
-    if (ai_check_line_of_fire_offset(obj->ai, &sp28, 0.5f, 0, &spB8) == 1 &&
-        ai_check_line_of_fire_offset(obj->ai, &sp58, 0.5f, 0, &spBC) == 1) {
-        ai_fire_projectile(obj->ai, 2, &sp28, &((DevKindProjTable *)g_DevKinds)->items[obj->weaponType], 0, ((DevKindProjTable *)g_DevKinds)->items[obj->weaponType].shotSpeed, spB8);
-        ai_fire_projectile(obj->ai, 2, &sp58, &((DevKindProjTable *)g_DevKinds)->items[obj->weaponType], 0, ((DevKindProjTable *)g_DevKinds)->items[obj->weaponType].shotSpeed, spBC);
+    DevTurretFireObj *obj = F5_PTR_GET(arg0->obj, DevTurretFireObj);
+    hob_inst_get_hardpoint(F5_PTR_GET(obj->model, void), "a_b", 0, &sp28, &sp88, 0);
+    hob_inst_get_hardpoint(F5_PTR_GET(obj->model, void), "a_b", 1, &sp58, &sp88, 1);
+    if (ai_check_line_of_fire_offset(F5_PTR_GET(obj->ai, void), &sp28, 0.5f, 0, &spB8) == 1 &&
+        ai_check_line_of_fire_offset(F5_PTR_GET(obj->ai, void), &sp58, 0.5f, 0, &spBC) == 1) {
+        ai_fire_projectile(F5_PTR_GET(obj->ai, void), 2, &sp28, &((DevKindProjTable *)g_DevKinds)->items[obj->weaponType], 0, ((DevKindProjTable *)g_DevKinds)->items[obj->weaponType].shotSpeed, spB8);
+        ai_fire_projectile(F5_PTR_GET(obj->ai, void), 2, &sp58, &((DevKindProjTable *)g_DevKinds)->items[obj->weaponType], 0, ((DevKindProjTable *)g_DevKinds)->items[obj->weaponType].shotSpeed, spBC);
         sndAddEmitter(0, obj, obj->vel, 12.0f, 0.3f, 0, 21, 110, 60);
         obj->flashZero = 0;
     }
@@ -543,15 +543,15 @@ s32 Devastator_AimGun_B(DevTurretFireArg *arg0) {
 s32 Devastator_AimGun_C(DevTurretFireArg *arg0, s32 arg1) {
     Mat43 sp28;
     f32 sp58;
-    DevTurretFireObj *obj = arg0->obj;
+    DevTurretFireObj *obj = F5_PTR_GET(arg0->obj, DevTurretFireObj);
     if (arg1 != 2) {
-        ai_set_weapon_sub_delay(obj->ai, 1.0f / 15.0f, 0);
-        hob_inst_get_hardpoint(obj->model, "a_b_c", arg1, &sp28, NULL, 0);
+        ai_set_weapon_sub_delay(F5_PTR_GET(obj->ai, void), 1.0f / 15.0f, 0);
+        hob_inst_get_hardpoint(F5_PTR_GET(obj->model, void), "a_b_c", arg1, &sp28, NULL, 0);
     } else {
-        hob_inst_get_hardpoint(obj->model, "a_b_c", 2, &sp28, NULL, 0);
+        hob_inst_get_hardpoint(F5_PTR_GET(obj->model, void), "a_b_c", 2, &sp28, NULL, 0);
     }
-    if (ai_check_line_of_fire_offset(obj->ai, &sp28, 0.5f, 0, &sp58) == 1) {
-        ai_fire_projectile(obj->ai, 2, &sp28, &k_devastator_gun_proj_params[obj->weaponType], 0, ((f32 *)&k_devastator_gun_proj_params[obj->weaponType])[3], sp58);
+    if (ai_check_line_of_fire_offset(F5_PTR_GET(obj->ai, void), &sp28, 0.5f, 0, &sp58) == 1) {
+        ai_fire_projectile(F5_PTR_GET(obj->ai, void), 2, &sp28, &k_devastator_gun_proj_params[obj->weaponType], 0, ((f32 *)&k_devastator_gun_proj_params[obj->weaponType])[3], sp58);
         sndAddEmitter(0, obj, obj->vel, 12.0f, 0.3f, 0, 21, 110, 60);
         obj->flashZero = 0;
     }
@@ -561,16 +561,16 @@ s32 Devastator_AimGun_C(DevTurretFireArg *arg0, s32 arg1) {
 s32 Devastator_AimGun_D(DevTurretFireArg *arg0, s32 arg1) {
     Mat43 sp28;
     f32 sp58;
-    DevTurretFireObj *obj = arg0->obj;
+    DevTurretFireObj *obj = F5_PTR_GET(arg0->obj, DevTurretFireObj);
     switch (arg1) {
     case DEVGUN_BARREL_A:
-        ai_set_weapon_sub_delay(obj->ai, 1.0f / 30.0f, 0);
+        ai_set_weapon_sub_delay(F5_PTR_GET(obj->ai, void), 1.0f / 30.0f, 0);
     case DEVGUN_BARREL_B:
-        hob_inst_get_hardpoint(obj->model, "a_b", arg1, &sp28, NULL, 0);
+        hob_inst_get_hardpoint(F5_PTR_GET(obj->model, void), "a_b", arg1, &sp28, NULL, 0);
         break;
     }
-    if (ai_check_line_of_fire_offset(obj->ai, &sp28, 0.5f, 0, &sp58) == 1) {
-        ai_fire_projectile(obj->ai, 2, &sp28, &k_devastator_gun_proj_params[obj->weaponType], 0, ((f32 *)&k_devastator_gun_proj_params[obj->weaponType])[3], sp58);
+    if (ai_check_line_of_fire_offset(F5_PTR_GET(obj->ai, void), &sp28, 0.5f, 0, &sp58) == 1) {
+        ai_fire_projectile(F5_PTR_GET(obj->ai, void), 2, &sp28, &k_devastator_gun_proj_params[obj->weaponType], 0, ((f32 *)&k_devastator_gun_proj_params[obj->weaponType])[3], sp58);
         sndAddEmitter(0, obj, obj->vel, 12.0f, 0.3f, 0, 21, 110, 60);
         obj->flashZero = 0;
     }
@@ -578,12 +578,12 @@ s32 Devastator_AimGun_D(DevTurretFireArg *arg0, s32 arg1) {
 }
 
 s32 Devastator_AimGun_E(DevTurretArg *arg0) {
-    DevTurretObj *obj = arg0->obj;
+    DevTurretObj *obj = F5_PTR_GET(arg0->obj, DevTurretObj);
     Mat43 mtx;
     DevShellModMsg msg;
     f32 dist;
     s32 ret = 0;
-    DevTurretActor *vars = obj->vars;
+    DevTurretActor *vars = F5_PTR_GET(obj->vars, DevTurretActor);
     Vec3 *v;
     char *bone;
     u16 proj;
@@ -593,8 +593,8 @@ s32 Devastator_AimGun_E(DevTurretArg *arg0) {
         return 0;
     }
 
-    v = ai_get_target_pose(obj->ai, &mtx);
-    if (obj->vars->maxHeight * 0.25f < v->y) {
+    v = ai_get_target_pose(F5_PTR_GET(obj->ai, AiState), &mtx);
+    if (F5_PTR_GET(obj->vars, DevTurretActor)->maxHeight * 0.25f < v->y) {
         return 0;
     }
 
@@ -603,27 +603,27 @@ s32 Devastator_AimGun_E(DevTurretArg *arg0) {
     } else {
         bone = "c_d";
     }
-    hob_inst_get_hardpoint(obj->model, bone, (u16)(obj->barrel & 1), &mtx, NULL, 0);
+    hob_inst_get_hardpoint(F5_PTR_GET(obj->model, void), bone, (u16)(obj->barrel & 1), &mtx, NULL, 0);
     obj->barrel = (obj->barrel + 1) % 4;
 
-    if (ai_check_line_of_fire_offset(obj->ai, &mtx, 0.5f, 0, &dist) != 1) {
+    if (ai_check_line_of_fire_offset(F5_PTR_GET(obj->ai, AiState), &mtx, 0.5f, 0, &dist) != 1) {
         return ret;
     }
 
     msg.type = 0;
-    msg.id = ai_get_target_id(obj->ai);
+    msg.id = ai_get_target_id(F5_PTR_GET(obj->ai, AiState));
     msg.life = 0.0f;
-    msg.life = (f32)(*(s32 *)((u8 *)obj->vars + g_Difficulty * 4 + 0xb0)) * (1.0f / 30.0f);
+    msg.life = (f32)(*(s32 *)((u8 *)F5_PTR_GET(obj->vars, DevTurretActor) + g_Difficulty * 4 + 0xb0)) * (1.0f / 30.0f);
     msg.param08 = 0.0f;
     msg.param0c = 0.0f;
     msg.homingLimit = -1.0f;
     msg.mode = 0;
 
-    proj = ai_fire_projectile(obj->ai, 0xB, &mtx, &((DevKindProjTable *)g_DevKinds)->items[obj->weaponType], 0, ((DevKindProjTable *)g_DevKinds)->items[obj->weaponType].shotSpeed, dist);
-    if (obj->vars->homing != 0) {
+    proj = ai_fire_projectile(F5_PTR_GET(obj->ai, AiState), 0xB, &mtx, &((DevKindProjTable *)g_DevKinds)->items[obj->weaponType], 0, ((DevKindProjTable *)g_DevKinds)->items[obj->weaponType].shotSpeed, dist);
+    if (F5_PTR_GET(obj->vars, DevTurretActor)->homing != 0) {
         actor_send_msg(proj, 0xA, &msg);
         msg.type = 4;
-        msg.homeDelay = obj->vars->homeDelay;
+        msg.homeDelay = F5_PTR_GET(obj->vars, DevTurretActor)->homeDelay;
         actor_send_msg(proj, 0xA, &msg);
     }
 
@@ -647,10 +647,10 @@ void Devastator_UpdateMove(DevTurretObj *t, f32 dt) {
     Vec3 a;
     Vec3 b;
 
-    if (ai_has_valid_target(t->ai) == 1 && ai_is_target_in_cone(t->ai) == 1) {
+    if (ai_has_valid_target(F5_PTR_GET(t->ai, AiState)) == 1 && ai_is_target_in_cone(F5_PTR_GET(t->ai, AiState)) == 1) {
         f32 ang;
 
-        ai_predict_target_pos(t, ai_get_target_pose(t->ai, &targetBody), ((DevTurretSpec *)g_DevKinds)[t->weaponType].speed, &lead);
+        ai_predict_target_pos(t, ai_get_target_pose(F5_PTR_GET(t->ai, AiState), &targetBody), ((DevTurretSpec *)g_DevKinds)[t->weaponType].speed, &lead);
         pose_to_mtx34_scaled(&m1, t, 1.0f);
         hal_MtxInverse(&m2, &m1);
         hal_MtxTransformPoint(&m2, &lead, &curDir);
@@ -707,7 +707,7 @@ void Devastator_UpdateMove(DevTurretObj *t, f32 dt) {
             }
         }
     } else {
-        ai_clear_target(t->ai);
+        ai_clear_target(F5_PTR_GET(t->ai, AiState));
     }
 }
 
@@ -722,13 +722,13 @@ void Devastator_ShieldGenHandler(DevVars *obj) {
 
     dt = 1.0f / 30.0f;
     if (((u32)obj << 1) & 1U) { dt = 0.0f; }
-    hpArg.scale = obj->vars->scale.x;
-    hpPtrs[0] = Actor_Find((void *)((u32)obj->vars->hpOff[0] + (u32)obj->vars));
-    hpPtrs[1] = Actor_Find((void *)((u32)obj->vars->hpOff[1] + (u32)obj->vars));
-    hpPtrs[2] = Actor_Find((void *)((u32)obj->vars->hpOff[2] + (u32)obj->vars));
-    hpPtrs[3] = Actor_Find((void *)((u32)obj->vars->hpOff[3] + (u32)obj->vars));
-    hpPtrs[4] = Actor_Find((void *)((u32)obj->vars->hpOff[4] + (u32)obj->vars));
-    hpArg.parentId = obj->ai->actorId;
+    hpArg.scale = F5_PTR_GET(obj->vars, DevActor)->scale.x;
+    hpPtrs[0] = Actor_Find((void *)((u32)F5_PTR_GET(obj->vars, DevActor)->hpOff[0] + (u32)F5_PTR_GET(obj->vars, DevActor)));
+    hpPtrs[1] = Actor_Find((void *)((u32)F5_PTR_GET(obj->vars, DevActor)->hpOff[1] + (u32)F5_PTR_GET(obj->vars, DevActor)));
+    hpPtrs[2] = Actor_Find((void *)((u32)F5_PTR_GET(obj->vars, DevActor)->hpOff[2] + (u32)F5_PTR_GET(obj->vars, DevActor)));
+    hpPtrs[3] = Actor_Find((void *)((u32)F5_PTR_GET(obj->vars, DevActor)->hpOff[3] + (u32)F5_PTR_GET(obj->vars, DevActor)));
+    hpPtrs[4] = Actor_Find((void *)((u32)F5_PTR_GET(obj->vars, DevActor)->hpOff[4] + (u32)F5_PTR_GET(obj->vars, DevActor)));
+    hpArg.parentId = F5_PTR_GET(obj->ai, AiState)->actorId;
 
     for (i = 0; i < 5; i++) {
         if (hpPtrs[i] == NULL) {
@@ -737,32 +737,32 @@ void Devastator_ShieldGenHandler(DevVars *obj) {
     }
 
     obj->numHardpoints = 0;
-    if (hob_hardpoint_iter_begin(obj->model, name)) {
+    if (hob_hardpoint_iter_begin(F5_PTR_GET(obj->model, void), name)) {
         HardpointArg *hp = &hpArg;
         do {
             u32 tag;
-            hob_inst_get_hardpoint(obj->model, name, 0, &hpArg.mtx, 0, 0);
+            hob_inst_get_hardpoint(F5_PTR_GET(obj->model, void), name, 0, &hpArg.mtx, 0, 0);
             if ((*(u32 *)name << 1) & 1U) { actor_create(Devastator_TurretHandler, hp, 2, 0); }
             tag = *(u32 *)name & 0xFFFFFF00;
             if (tag == 0x73707400) {
                 hpArg.type = 3;
-                hpArg.hpData = hpPtrs[4];
+                F5_PTR_SET(hpArg.hpData, void, hpPtrs[4]);
             } else if (tag == 0x62746D00) {
                 hpArg.type = 4;
-                hpArg.hpData = hpPtrs[3];
+                F5_PTR_SET(hpArg.hpData, void, hpPtrs[3]);
             } else if (tag == 0x73646800) {
                 hpArg.type = 2;
-                hpArg.hpData = hpPtrs[1];
+                F5_PTR_SET(hpArg.hpData, void, hpPtrs[1]);
             } else if (tag == 0x74707400) {
                 hpArg.type = 0;
-                hpArg.hpData = hpPtrs[0];
+                F5_PTR_SET(hpArg.hpData, void, hpPtrs[0]);
             } else if (tag == 0x62746700) {
                 hpArg.type = 1;
-                hpArg.hpData = hpPtrs[2];
+                F5_PTR_SET(hpArg.hpData, void, hpPtrs[2]);
             } else {
                 continue;
             }
-            id = actor_create(Devastator_TurretHandler, hp, 2, (u8)(Obj_Get(obj->ai->actorId)->prio + 1));
+            id = actor_create(Devastator_TurretHandler, hp, 2, (u8)(Obj_Get(F5_PTR_GET(obj->ai, AiState)->actorId)->prio + 1));
             if (id != 0xFFFF) {
                 actor_send_msg(id, 3, &dt);
                 obj->hardpoints[obj->numHardpoints++] = id;
@@ -770,11 +770,11 @@ void Devastator_ShieldGenHandler(DevVars *obj) {
         } while (hob_hardpoint_iter_next(name));
     }
 
-    c_memcpy(shldArg.cfg, obj->vars->shieldCfg, 0x10);
-    shldArg.scale = obj->vars->scale.x;
-    shldArg.parentId = obj->ai->actorId;
-    hob_inst_get_hardpoint(obj->model, "shld", 0, &shldArg.mtx, 0, 0);
-    obj->shieldId = actor_create(Devastator_ShieldGenActorHandler, &shldArg, 2, (u8)(Obj_Get(obj->ai->actorId)->prio + 1));
+    c_memcpy(shldArg.cfg, F5_PTR_GET(obj->vars, DevActor)->shieldCfg, 0x10);
+    shldArg.scale = F5_PTR_GET(obj->vars, DevActor)->scale.x;
+    shldArg.parentId = F5_PTR_GET(obj->ai, AiState)->actorId;
+    hob_inst_get_hardpoint(F5_PTR_GET(obj->model, void), "shld", 0, &shldArg.mtx, 0, 0);
+    obj->shieldId = actor_create(Devastator_ShieldGenActorHandler, &shldArg, 2, (u8)(Obj_Get(F5_PTR_GET(obj->ai, AiState)->actorId)->prio + 1));
     actor_send_msg(obj->shieldId, 3, &dt);
 }
 
@@ -789,13 +789,13 @@ void Devastator_SplitDebris(DevVars *obj, void *model) {
     s32 i;
 
     if (!g_InFrontend) {
-        eng.scale.x = obj->vars->scale.x * 100.0f;
-        eng.scale.y = obj->vars->scale.x * 100.0f;
-        eng.scale.z = obj->vars->scale.x * 100.0f;
-        eng.parentId = obj->ai->actorId;
+        eng.scale.x = F5_PTR_GET(obj->vars, DevActor)->scale.x * 100.0f;
+        eng.scale.y = F5_PTR_GET(obj->vars, DevActor)->scale.x * 100.0f;
+        eng.scale.z = F5_PTR_GET(obj->vars, DevActor)->scale.x * 100.0f;
+        eng.parentId = F5_PTR_GET(obj->ai, AiState)->actorId;
     } else {
         eng.parentId = 0xFFFF;
-        eng.model = model;
+        F5_PTR_SET(eng.model, void, model);
         eng.scale.x = 5.0f;
         eng.scale.y = 5.0f;
         eng.scale.z = 5.0f;
@@ -805,14 +805,14 @@ void Devastator_SplitDebris(DevVars *obj, void *model) {
         name[0] = '0';
         name[1] = (char)(i + '1');
         name[2] = '\0';
-        hob_inst_get_hardpoint(g_InFrontend ? model : obj->model, name, 0, &eng.mtx, 0, 0);
+        hob_inst_get_hardpoint(g_InFrontend ? model : F5_PTR_GET(obj->model, void), name, 0, &eng.mtx, 0, 0);
         eng.idx = i;
         eng.mtx.m[2][0] = -eng.mtx.m[2][0];
         eng.mtx.m[2][1] = -eng.mtx.m[2][1];
         eng.mtx.m[2][2] = -eng.mtx.m[2][2];
 
         if (!g_InFrontend) {
-            obj->vortexIds[i] = actor_create(Devastator_VortexHandler, &eng, 4, (u8)(Obj_Get(obj->ai->actorId)->prio + 1));
+            obj->vortexIds[i] = actor_create(Devastator_VortexHandler, &eng, 4, (u8)(Obj_Get(F5_PTR_GET(obj->ai, AiState)->actorId)->prio + 1));
             actor_send_msg(obj->vortexIds[i], 3, &dt);
             obj->oldVortexIds[i] = 0xFFFF;
         } else {
@@ -822,7 +822,7 @@ void Devastator_SplitDebris(DevVars *obj, void *model) {
 
         if (!g_InFrontend) {
             eng.mtx.m[0][1] -= eng.scale.y * 0.25f;
-            obj->sectionIds[i] = Attach_CreateRelative(obj->ai->actorId, &eng);
+            obj->sectionIds[i] = Attach_CreateRelative(F5_PTR_GET(obj->ai, AiState)->actorId, &eng);
             pose_to_mtx34_scaled(&m0, obj, 1.0f);
             m0.m[3][0] = m0.m[3][1] = m0.m[3][2] = 0.0f;
             hal_MtxInverse(&m1, &m0);
@@ -831,15 +831,15 @@ void Devastator_SplitDebris(DevVars *obj, void *model) {
             diff.z = eng.mtx.m[0][2] - obj->pos.z;
             hal_MtxTransformPoint(&m1, &diff, &obj->corners[i]);
 
-            shld.scale.x = obj->vars->scale.x * 100.0f;
-            shld.scale.y = obj->vars->scale.y * 100.0f;
-            shld.scale.z = obj->vars->scale.z * 100.0f;
-            shld.parentId = obj->ai->actorId;
-            shld.name = name;
+            shld.scale.x = F5_PTR_GET(obj->vars, DevActor)->scale.x * 100.0f;
+            shld.scale.y = F5_PTR_GET(obj->vars, DevActor)->scale.y * 100.0f;
+            shld.scale.z = F5_PTR_GET(obj->vars, DevActor)->scale.z * 100.0f;
+            shld.parentId = F5_PTR_GET(obj->ai, AiState)->actorId;
+            F5_PTR_SET(shld.name, char, name);
             sprintf(name, "wshld%d", i + 1);
             shld.mtx = eng.mtx;
             shld.mtx.m[0][1] += shld.scale.y * 0.08f;
-            obj->shieldGlowIds[i] = actor_create(Shield_FxHandler, &shld, 4, (u8)(Obj_Get(obj->ai->actorId)->prio + 1));
+            obj->shieldGlowIds[i] = actor_create(Shield_FxHandler, &shld, 4, (u8)(Obj_Get(F5_PTR_GET(obj->ai, AiState)->actorId)->prio + 1));
             actor_send_msg(obj->shieldGlowIds[i], 3, &dt);
             obj->pieceIds[i] = 0xFFFF;
         }
@@ -1023,9 +1023,9 @@ void Devastator_SpawnEffects_B(Vec3 *pos) {
     p.drag = 0.8f;
     p.alphaScale = 1.0f;
     p.alphaVarBits = 0;
-    p.frames = F5_PTR_GET(g_ParticleSprites, u8) + 0x1C;
+    F5_PTR_SET(p.frames, void, F5_PTR_GET(g_ParticleSprites, u8) + 0x1C);
     p.numFrames = 1;
-    p.colors = (World_GetSurfaceType(pos->x, pos->z, g_HeightCache) == 0) ? &g_dust_ramp_primary : &g_dust_ramp_secondary;
+    F5_PTR_SET(p.colors, void, (World_GetSurfaceType(pos->x, pos->z, g_HeightCache) == 0) ? &g_dust_ramp_primary : &g_dust_ramp_secondary);
     p.numColors = 0x10;
     p.sizeStart = (u16)(256.0f * s0);
     p.sizeEnd = (u16)(256.0f * s1);
@@ -1039,7 +1039,7 @@ void Devastator_SpawnEffects_A(DevVars *arg0) {
     Vec4 base, dx, dz;
     Vec3 pt;
     s32 i;
-    spark_arc_spawn_between(arg0->ai->actorId, &base, &dx, &dz, 1.05f);
+    spark_arc_spawn_between(F5_PTR_GET(arg0->ai, AiState)->actorId, &base, &dx, &dz, 1.05f);
     for (i = 0; i < 3; i++) {
         pt.x = base.x + (dx.x / 3.0f) * (f32)i;
         pt.z = base.z + (dx.z / 3.0f) * (f32)i;
@@ -1141,16 +1141,16 @@ void Devastator_UpdateTilt(DevVars *arg0, f32 arg1) {
 }
 
 s32 Devastator_DebrisHandler(ActorArg *arg0, u16 msg, DebrisMsg *arg2) {
-    DebrisObj *obj = arg0->obj;
+    DebrisObj *obj = F5_PTR_GET(arg0->obj, DebrisObj);
     Quat q;
 
     switch (msg) {
         case MSG_CREATE: {
             f32 s0, s1;
-            obj->model = hob_inst_create("debris1");
-            obj->pos.x = arg2->em->pos.x + arg2->pt->offset.x;
-            obj->pos.y = arg2->em->pos.y + arg2->pt->offset.y;
-            obj->pos.z = arg2->em->pos.z + arg2->pt->offset.z;
+            F5_PTR_SET(obj->model, ModelInst, hob_inst_create("debris1"));
+            obj->pos.x = F5_PTR_GET(arg2->em, EmitterInfo)->pos.x + F5_PTR_GET(arg2->pt, PartInfo)->offset.x;
+            obj->pos.y = F5_PTR_GET(arg2->em, EmitterInfo)->pos.y + F5_PTR_GET(arg2->pt, PartInfo)->offset.y;
+            obj->pos.z = F5_PTR_GET(arg2->em, EmitterInfo)->pos.z + F5_PTR_GET(arg2->pt, PartInfo)->offset.z;
             obj->fwd.x = 0.0f;
             obj->fwd.y = 0.0f;
             obj->fwd.z = 1.0f;
@@ -1158,13 +1158,13 @@ s32 Devastator_DebrisHandler(ActorArg *arg0, u16 msg, DebrisMsg *arg2) {
             obj->up.y = 1.0f;
             obj->up.z = 0.0f;
 
-            s0 = (f32)arg2->em->sizeStart * (1.0f / 256.0f) * 0.2f;
+            s0 = (f32)F5_PTR_GET(arg2->em, EmitterInfo)->sizeStart * (1.0f / 256.0f) * 0.2f;
             obj->size = s0;
-            s1 = (f32)arg2->em->sizeEnd * (1.0f / 256.0f) * 0.2f;
+            s1 = (f32)F5_PTR_GET(arg2->em, EmitterInfo)->sizeEnd * (1.0f / 256.0f) * 0.2f;
             {
                 f32 diff = s1 - s0;
-                if (arg2->pt->life != 0.0f) {
-                    obj->sizeRate = diff / arg2->pt->life;
+                if (F5_PTR_GET(arg2->pt, PartInfo)->life != 0.0f) {
+                    obj->sizeRate = diff / F5_PTR_GET(arg2->pt, PartInfo)->life;
                     if ((((u32)obj) << 1) & 1U) { obj->size = diff; }
                 } else {
                     obj->sizeRate = 0.0f;
@@ -1181,21 +1181,21 @@ s32 Devastator_DebrisHandler(ActorArg *arg0, u16 msg, DebrisMsg *arg2) {
             break;
         }
         case MSG_DESTROY:
-            hob_inst_destroy(obj->model);
+            hob_inst_destroy(F5_PTR_GET(obj->model, ModelInst));
             break;
         case MSG_DRAW: {
             f32 dt = arg2->dt;
             f32 sz;
-            obj->pos.x = arg2->em->pos.x + arg2->pt->offset.x;
-            obj->pos.y = arg2->em->pos.y + arg2->pt->offset.y;
-            obj->pos.z = arg2->em->pos.z + arg2->pt->offset.z;
+            obj->pos.x = F5_PTR_GET(arg2->em, EmitterInfo)->pos.x + F5_PTR_GET(arg2->pt, PartInfo)->offset.x;
+            obj->pos.y = F5_PTR_GET(arg2->em, EmitterInfo)->pos.y + F5_PTR_GET(arg2->pt, PartInfo)->offset.y;
+            obj->pos.z = F5_PTR_GET(arg2->em, EmitterInfo)->pos.z + F5_PTR_GET(arg2->pt, PartInfo)->offset.z;
             quat_from_unit_axis_angle(&q, &obj->rotAxis, obj->rotSpeed * dt);
             quat_rotate_vector(&q, &obj->fwd, &obj->fwd);
             quat_rotate_vector(&q, &obj->up, &obj->up);
             sz = obj->size + obj->sizeRate * dt;
             if (sz != 0.0f) {
-                pose_to_mtx34_scaled(obj->model->mtx, obj, sz);
-                Model_Draw(*arg2->view, obj->model, obj, 1.0f);
+                pose_to_mtx34_scaled(F5_PTR_GET(obj->model, ModelInst)->mtx, obj, sz);
+                Model_Draw(F5_PTR_LOAD(F5_PTR_GET(arg2->view, F5Ptr32), void), F5_PTR_GET(obj->model, ModelInst), obj, 1.0f);
             }
             break;
         }
@@ -1224,7 +1224,7 @@ void actor_delayed_fx_handler(DevVars *arg0) {
             name[4] = '0';
         }
         name[5] = '\0';
-        hob_inst_get_hardpoint(arg0->model, name, 0, &vent, NULL, 0);
+        hob_inst_get_hardpoint(F5_PTR_GET(arg0->model, void), name, 0, &vent, NULL, 0);
         pos.x = vent.pos.x + vent.fwd.x * 6.0f;
         pos.z = vent.pos.z + vent.fwd.z * 6.0f;
         pos.y = World_GetHeight(pos.x, pos.z, g_HeightCache, NULL);
@@ -1290,16 +1290,16 @@ void actor_delayed_fx_handler(DevVars *arg0) {
         p.drag = 0.8f;
         p.alphaScale = 1.0f;
         p.alphaVar = 0.0f;
-        p.frames = F5_PTR_GET(g_ParticleSprites, u8) + 0x1C;
+        F5_PTR_SET(p.frames, void, F5_PTR_GET(g_ParticleSprites, u8) + 0x1C);
         p.numFrames = 1;
-        p.colors = F5_PTR_GET(particle_colors, void);
+        F5_PTR_SET(p.colors, void, F5_PTR_GET(particle_colors, void));
         p.numColors = 16;
         p.sizeStart = (u16)(u32)(sizeStart * 256.0f);
         p.sizeEnd = (u16)(u32)(sizeEnd * 256.0f);
         p.maxParticles = (u16)(u32)p.rate;
         p.meshFlags = 0x09000000;
         p.flags = 0x41;
-        p.childHandler = (void *)&Devastator_DebrisHandler;
+        F5_PTR_SET(p.childHandler, void, (void *)&Devastator_DebrisHandler);
         em = particle_emitter_create(&p);
         particle_emitter_add_force_field(em, &arg0->smokeForce[0]);
         particle_emitter_add_force_field(em, &arg0->smokeForce[1]);
@@ -1329,9 +1329,9 @@ void actor_delayed_fx_handler(DevVars *arg0) {
         p.drag = 0.8f;
         p.alphaScale = 1.0f;
         p.alphaVar = 0.0f;
-        p.frames = F5_PTR_GET(g_ParticleSprites, u8) + 0x1C;
+        F5_PTR_SET(p.frames, void, F5_PTR_GET(g_ParticleSprites, u8) + 0x1C);
         p.numFrames = 1;
-        p.colors = F5_PTR_GET(particle_colors, void);
+        F5_PTR_SET(p.colors, void, F5_PTR_GET(particle_colors, void));
         p.numColors = 16;
         p.sizeStart = (u16)(u32)(sizeStart * 256.0f);
         p.sizeEnd = (u16)(u32)(sizeEnd * 256.0f);

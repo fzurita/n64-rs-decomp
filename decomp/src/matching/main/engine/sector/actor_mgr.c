@@ -26,17 +26,18 @@ typedef struct {
     u16 items[16];
 } ObjNode;
 typedef struct {
-    ObjNode *obj;
+    F5_PTR_CELL(ObjNode) obj;
     u16 next;
     u16 prev;
 } ObjPoolNode;
 typedef struct {
-    void *obj;
+    F5_PTR_CELL(void) obj;
     u16 next;
     u16 prev;
 } VoidPoolNode;
+typedef s32 (*MsgHandlerFn)(void *, u16, void *);
 typedef struct {
-    s32 (*handler)(void *, u16, void *);
+    F5_FPTR_CELL(MsgHandlerFn) handler;
     u8 pad4[0x10];
     u16 flags;
     u16 id;
@@ -44,25 +45,27 @@ typedef struct {
     u8 lock;
     u8 pad1B;
 } MsgGameObj;
-typedef struct { MsgGameObj *obj; u16 next; u16 prev; } MsgPoolNode;
+typedef struct { F5_PTR_CELL(MsgGameObj) obj; u16 next; u16 prev; } MsgPoolNode;
 typedef struct Slab {
     s8 top;
     s8 freeIds[64];
     u8 pad41[3];
-    struct Slab *prev;
-    struct Slab *next;
+    F5_PTR_CELL(struct Slab) prev;
+    F5_PTR_CELL(struct Slab) next;
     u8 data[0x2000];
 } Slab;
 typedef struct {
     u8 pad0[4];
-    void *mem;
+    F5_PTR_CELL(void) mem;
     u8 pad8[0xC];
     u16 flags;
     u16 pad16;
     u8 slotId;
 } MemGameObj;
+struct DestroyGameObj;
+typedef void (*DestroyCbFn)(struct DestroyGameObj *, s32, s32);
 typedef struct DestroyGameObj {
-    void (*cb)(struct DestroyGameObj *, s32, s32);
+    F5_FPTR_CELL(DestroyCbFn) cb;
     s32 data;
     s32 frame;
     u8 padC[8];
@@ -73,7 +76,7 @@ typedef struct DestroyGameObj {
     u16 items[1];
 } DestroyGameObj;
 typedef struct {
-    DestroyGameObj *obj;
+    F5_PTR_CELL(DestroyGameObj) obj;
     u16 next;
     u16 prev;
 } DestroyPoolNode;
@@ -87,7 +90,7 @@ typedef struct {
     s32 frame;
 } FrameGameObj;
 typedef struct {
-    FrameGameObj *obj;
+    F5_PTR_CELL(FrameGameObj) obj;
     u16 next;
     u16 prev;
 } FramePoolNode;
@@ -109,9 +112,9 @@ typedef struct {
 typedef struct {
     u16 mode;
     u16 parentId;
-    ObjFrame *initFrame;
-    Vec3f *offset;
-    void *model;
+    F5_PTR_CELL(ObjFrame) initFrame;
+    F5_PTR_CELL(Vec3f) offset;
+    F5_PTR_CELL(void) model;
     u16 pad10;
     s16 partIdx;
     u16 flags;
@@ -122,29 +125,29 @@ typedef struct {
     Vec3f offset;
     u16 parentId;
     u16 refNode;
-    void *model;
+    F5_PTR_CELL(void) model;
     s16 partIdx;
     s16 mode;
     u16 flags;
 } AttachVars;
 typedef struct {
     u32 pad0;
-    AttachVars *vars;
-    ObjFrame *frame;
+    F5_PTR_CELL(AttachVars) vars;
+    F5_PTR_CELL(ObjFrame) frame;
     u32 padC;
     u8 pad10[6];
     u16 id;
 } GameObj;
 typedef struct {
-    GameObj *obj;
+    F5_PTR_CELL(GameObj) obj;
     u16 next;
     u16 pad6;
 } RefEntry;
 typedef struct {
-    void *handler;
+    F5_PTR_CELL(void) handler;
     u32 data;
     u32 frame;
-    void *inst;
+    F5_PTR_CELL(void) inst;
     u32 ai;
     u16 flags;
     u16 id;
@@ -153,22 +156,22 @@ typedef struct {
     u8 lock;
     u8 groupCount;
 } AttachGameObj;
-typedef struct { AttachGameObj *obj; u16 next; u16 prev; } AttachPoolNode;
+typedef struct { F5_PTR_CELL(AttachGameObj) obj; u16 next; u16 prev; } AttachPoolNode;
 typedef struct {
     u16 mode;
     u16 parentId;
-    void *frame;
-    void *offset;
-    void *inst;
+    F5_PTR_CELL(void) frame;
+    F5_PTR_CELL(void) offset;
+    F5_PTR_CELL(void) inst;
     s32 index;
     u16 flags;
 } AttachCreateParams;
 typedef struct MemPageLink {
     u8 pad[0x48];
-    struct MemPageLink *next;
+    F5_PTR_CELL(struct MemPageLink) next;
 } MemPageLink;
 typedef struct {
-    void *handler;
+    F5_PTR_CELL(void) handler;
     s32 data;
     s32 frame;
     s32 inst;
@@ -181,12 +184,12 @@ typedef struct {
     s8 groupCount;
 } AltGameObj;
 typedef struct {
-    AltGameObj *obj;
+    F5_PTR_CELL(AltGameObj) obj;
     u16 next;
     u16 prev;
 } AltPoolNode;
 typedef struct {
-    void *handler;
+    F5_PTR_CELL(void) handler;
     u32 data;
     u32 frame;
     u32 inst;
@@ -198,9 +201,9 @@ typedef struct {
     u8 lock;
     u8 groupCount;
 } CreateGameObj;
-typedef struct { CreateGameObj *obj; u16 next; u16 prev; } CreatePoolNode;
+typedef struct { F5_PTR_CELL(CreateGameObj) obj; u16 next; u16 prev; } CreatePoolNode;
 typedef struct { u8 pad[0x1A]; u8 lock; } EvictGameObj;
-typedef struct { EvictGameObj *obj; u16 next; u16 prev; } EvictPoolNode;
+typedef struct { F5_PTR_CELL(EvictGameObj) obj; u16 next; u16 prev; } EvictPoolNode;
 
 extern u16 g_nodeFreeHead;
 extern s32 next_free_obj;
@@ -228,7 +231,7 @@ void actor_list_init(void) {
 
     F5_PTR_SET(nodes_pool, VoidPoolNode, heap_alloc(0x4000, 0));
     for (i = 0; i < 0x800; i++) {
-        F5_PTR_GET(nodes_pool, VoidPoolNode)[i].obj = NULL;
+        F5_PTR_SET(F5_PTR_GET(nodes_pool, VoidPoolNode)[i].obj, void, NULL);
         F5_PTR_GET(nodes_pool, VoidPoolNode)[i].prev = i - 1;
         F5_PTR_GET(nodes_pool, VoidPoolNode)[i].next = i + 1;
     }
@@ -254,7 +257,7 @@ s32 actor_list_alloc_node(Holder *arg0) {
     }
     F5_PTR_GET(nodes_pool, VoidPoolNode)[id].prev = 0xFFFF;
     F5_PTR_GET(nodes_pool, VoidPoolNode)[id].next = 0xFFFF;
-    F5_PTR_GET(nodes_pool, VoidPoolNode)[id].obj = NULL;
+    F5_PTR_SET(F5_PTR_GET(nodes_pool, VoidPoolNode)[id].obj, void, NULL);
     if (arg0 != NULL) {
         arg0->items[arg0->count++] = id;
     }
@@ -285,7 +288,7 @@ u16 actor_list_add(u16 arg0, ObjNode *arg1) {
     if (((u32)arg0 << 1) & 1U) { do { g_nodeFreeHead = 0; } while (0); }
     cur = arg0;
     while (cur != 0xFFFF) {
-        ObjNode *o = F5_PTR_GET(nodes_pool, VoidPoolNode)[cur].obj;
+        ObjNode *o = F5_PTR_GET(F5_PTR_GET(nodes_pool, VoidPoolNode)[cur].obj, ObjNode);
         if (o != NULL && prio >= o->prio) {
             break;
         }
@@ -300,7 +303,7 @@ u16 actor_list_add(u16 arg0, ObjNode *arg1) {
     }
     F5_PTR_GET(nodes_pool, VoidPoolNode)[id].prev = arg0;
     F5_PTR_GET(nodes_pool, VoidPoolNode)[arg0].next = id;
-    F5_PTR_GET(nodes_pool, VoidPoolNode)[id].obj = arg1;
+    F5_PTR_SET(F5_PTR_GET(nodes_pool, VoidPoolNode)[id].obj, void, arg1);
     if (arg1 != NULL) {
         arg1->items[arg1->count++] = id;
     }
@@ -337,13 +340,13 @@ s32 actor_send_msg(u16 list, u32 msg, void *data) {
     u16 node = list;
     while (node != 0xFFFF) {
         u16 next;
-        if (F5_PTR_GET(nodes_pool, VoidPoolNode)[node].obj != NULL) {
-            MsgGameObj *obj = F5_PTR_GET(nodes_pool, VoidPoolNode)[node].obj;
+        if (F5_PTR_GET(F5_PTR_GET(nodes_pool, VoidPoolNode)[node].obj, void) != NULL) {
+            MsgGameObj *obj = F5_PTR_GET(F5_PTR_GET(nodes_pool, VoidPoolNode)[node].obj, MsgGameObj);
             obj->lock++;
             if ((obj->flags & 8) == 0) {
                 u16 prev = F5_PTR_GET(nodes_pool, VoidPoolNode)[node].prev;
                 next = F5_PTR_GET(nodes_pool, VoidPoolNode)[node].next;
-                if (obj->handler(obj, msg, data) == 0) {
+                if (F5_FPTR_GET(obj->handler, MsgHandlerFn)(obj, msg, data) == 0) {
                     next = 0xFFFF;
                 } else if (F5_PTR_GET(nodes_pool, VoidPoolNode)[node].prev == prev) {
                     next = F5_PTR_GET(nodes_pool, VoidPoolNode)[node].next;
@@ -382,8 +385,8 @@ void actor_buf_alloc(MemGameObj *arg0) {
         s32 i;
         u8 *q;
         slab = (Slab *)heap_alloc(0x204C, 0);
-        slab->prev = NULL;
-        slab->next = NULL;
+        F5_PTR_SET(slab->prev, Slab, NULL);
+        F5_PTR_SET(slab->next, Slab, NULL);
         i = 63;
         q = (u8 *)slab + i;
         do {
@@ -395,34 +398,34 @@ void actor_buf_alloc(MemGameObj *arg0) {
     }
     arg0->slotId = slab->freeIds[slab->top];
     if (arg0->flags & 1) {
-        arg0->mem = &slab->data[slab->freeIds[slab->top--] << 7];
+        F5_PTR_SET(arg0->mem, void, &slab->data[slab->freeIds[slab->top--] << 7]);
     } else {
-        arg0->mem = &slab->data[slab->freeIds[slab->top--] << 8];
+        F5_PTR_SET(arg0->mem, void, &slab->data[slab->freeIds[slab->top--] << 8]);
     }
     if (slab->top < 0) {
-        if (slab->prev != NULL) {
-            slab->prev->next = slab->next;
+        if (F5_PTR_GET(slab->prev, Slab) != NULL) {
+            F5_PTR_SET(F5_PTR_GET(slab->prev, Slab)->next, Slab, F5_PTR_GET(slab->next, Slab));
         } else {
-            F5_PTR_SET(*head, Slab, slab->next);
+            F5_PTR_SET(*head, Slab, F5_PTR_GET(slab->next, Slab));
         }
-        if (slab->next != NULL) {
-            slab->next->prev = slab->prev;
+        if (F5_PTR_GET(slab->next, Slab) != NULL) {
+            F5_PTR_SET(F5_PTR_GET(slab->next, Slab)->prev, Slab, F5_PTR_GET(slab->prev, Slab));
         }
-        slab->prev = NULL;
-        slab->next = NULL;
-    } else if (slab->prev != NULL && slab->top < slab->prev->top) {
-        if (slab->next != NULL) {
-            slab->next->prev = slab->prev;
+        F5_PTR_SET(slab->prev, Slab, NULL);
+        F5_PTR_SET(slab->next, Slab, NULL);
+    } else if (F5_PTR_GET(slab->prev, Slab) != NULL && slab->top < F5_PTR_GET(slab->prev, Slab)->top) {
+        if (F5_PTR_GET(slab->next, Slab) != NULL) {
+            F5_PTR_SET(F5_PTR_GET(slab->next, Slab)->prev, Slab, F5_PTR_GET(slab->prev, Slab));
         }
-        slab->prev->next = slab->next;
-        slab->next = slab->prev;
-        if (slab->prev->prev != NULL) {
-            slab->prev->prev->next = slab;
+        F5_PTR_SET(F5_PTR_GET(slab->prev, Slab)->next, Slab, F5_PTR_GET(slab->next, Slab));
+        F5_PTR_SET(slab->next, Slab, F5_PTR_GET(slab->prev, Slab));
+        if (F5_PTR_GET(F5_PTR_GET(slab->prev, Slab)->prev, Slab) != NULL) {
+            F5_PTR_SET(F5_PTR_GET(F5_PTR_GET(slab->prev, Slab)->prev, Slab)->next, Slab, slab);
         } else {
             F5_PTR_SET(*head, Slab, slab);
         }
-        slab->prev = slab->prev->prev;
-        slab->next->prev = slab;
+        F5_PTR_SET(slab->prev, Slab, F5_PTR_GET(F5_PTR_GET(slab->prev, Slab)->prev, Slab));
+        F5_PTR_SET(F5_PTR_GET(slab->next, Slab)->prev, Slab, slab);
     }
 }
 
@@ -432,8 +435,8 @@ void actor_buf_free(void *arg0) {
     Slab *page;
 
     if (obj->flags & 4) {
-        if (obj->mem != NULL) {
-            heap_free(obj->mem);
+        if (F5_PTR_GET(obj->mem, void) != NULL) {
+            heap_free(F5_PTR_GET(obj->mem, void));
         }
     } else {
         if (obj->flags & 1) {
@@ -442,45 +445,45 @@ void actor_buf_free(void *arg0) {
             head = &g_objMemPagesLarge;
         }
         if (obj->flags & 1) {
-            u32 base = (u32)obj->mem - 0x4C;
+            u32 base = F5_PTR_ADDR(F5_PTR_GET(obj->mem, void)) - 0x4C;
             u32 off = (u32)obj->slotId << 7;
-            page = (Slab *)(base - off);
+            page = F5_PTR(Slab, base - off);
         } else {
-            u32 base = (u32)obj->mem - 0x4C;
+            u32 base = F5_PTR_ADDR(F5_PTR_GET(obj->mem, void)) - 0x4C;
             u32 off = (u32)obj->slotId << 8;
-            page = (Slab *)(base - off);
+            page = F5_PTR(Slab, base - off);
         }
         page->top++;
         page->freeIds[page->top] = (s8)obj->slotId;
-        if (page->next == NULL && page->prev == NULL && page->top == 0) {
-            page->next = F5_PTR_GET(*head, Slab);
-            if (page->next != NULL) {
-                page->next->prev = page;
+        if (F5_PTR_GET(page->next, Slab) == NULL && F5_PTR_GET(page->prev, Slab) == NULL && page->top == 0) {
+            F5_PTR_SET(page->next, Slab, F5_PTR_GET(*head, Slab));
+            if (F5_PTR_GET(page->next, Slab) != NULL) {
+                F5_PTR_SET(F5_PTR_GET(page->next, Slab)->prev, Slab, page);
             }
             F5_PTR_SET(*head, Slab, page);
-        } else if (page->next != NULL && page->next->top < page->top) {
+        } else if (F5_PTR_GET(page->next, Slab) != NULL && F5_PTR_GET(page->next, Slab)->top < page->top) {
             Slab *next;
-            if (page->prev != NULL) {
-                page->prev->next = page->next;
+            if (F5_PTR_GET(page->prev, Slab) != NULL) {
+                F5_PTR_SET(F5_PTR_GET(page->prev, Slab)->next, Slab, F5_PTR_GET(page->next, Slab));
             } else {
-                F5_PTR_SET(*head, Slab, page->next);
+                F5_PTR_SET(*head, Slab, F5_PTR_GET(page->next, Slab));
             }
-            page->next->prev = page->prev;
-            if (page->next->next != NULL) {
-                page->next->next->prev = page;
+            F5_PTR_SET(F5_PTR_GET(page->next, Slab)->prev, Slab, F5_PTR_GET(page->prev, Slab));
+            if (F5_PTR_GET(F5_PTR_GET(page->next, Slab)->next, Slab) != NULL) {
+                F5_PTR_SET(F5_PTR_GET(F5_PTR_GET(page->next, Slab)->next, Slab)->prev, Slab, page);
             }
-            next = page->next;
-            page->prev = next;
-            page->next = next->next;
-            page->prev->next = page;
+            next = F5_PTR_GET(page->next, Slab);
+            F5_PTR_SET(page->prev, Slab, next);
+            F5_PTR_SET(page->next, Slab, F5_PTR_GET(next->next, Slab));
+            F5_PTR_SET(F5_PTR_GET(page->prev, Slab)->next, Slab, page);
         }
-        obj->mem = NULL;
+        F5_PTR_SET(obj->mem, void, NULL);
         obj->flags &= 0xFFFC;
     }
 }
 
 void actor_destroy(u16 arg0) {
-    DestroyGameObj *obj = F5_PTR_GET(nodes_pool, VoidPoolNode)[arg0].obj;
+    DestroyGameObj *obj = F5_PTR_GET(F5_PTR_GET(nodes_pool, VoidPoolNode)[arg0].obj, DestroyGameObj);
 
     if (obj != NULL) {
         s32 i;
@@ -490,8 +493,8 @@ void actor_destroy(u16 arg0) {
         }
         obj->frame = 0;
         obj->lock++;
-        if (obj->cb != NULL) {
-            obj->cb(obj, 2, 0);
+        if (F5_FPTR_GET(obj->cb, DestroyCbFn) != NULL) {
+            F5_FPTR_GET(obj->cb, DestroyCbFn)(obj, 2, 0);
         }
         obj->lock--;
         actor_buf_free(obj);
@@ -524,7 +527,7 @@ u16 List_Next(ObjListIter *it) {
         }
     }
     while (node != 0xFFFF) {
-        if (F5_PTR_GET(nodes_pool, VoidPoolNode)[node].obj != NULL) {
+        if (F5_PTR_GET(F5_PTR_GET(nodes_pool, VoidPoolNode)[node].obj, void) != NULL) {
             it->cur = node;
             it->next = F5_PTR_GET(nodes_pool, VoidPoolNode)[node].next;
             if (it->next != 0xFFFF) {
@@ -532,7 +535,7 @@ u16 List_Next(ObjListIter *it) {
             } else {
                 it->nextNext = 0xFFFF;
             }
-            return *(u16 *)((u8 *)F5_PTR_GET(nodes_pool, VoidPoolNode)[node].obj + 0x16);
+            return *(u16 *)((u8 *)F5_PTR_GET(F5_PTR_GET(nodes_pool, VoidPoolNode)[node].obj, void) + 0x16);
         }
         node = F5_PTR_GET(nodes_pool, VoidPoolNode)[node].next;
     }
@@ -548,7 +551,7 @@ s32 actor_list_pose_iter_next(ObjListIter *arg0) {
         }
     }
     while (id != 0xFFFF) {
-        FrameGameObj *obj = F5_PTR_GET(nodes_pool, VoidPoolNode)[id].obj;
+        FrameGameObj *obj = F5_PTR_GET(F5_PTR_GET(nodes_pool, VoidPoolNode)[id].obj, FrameGameObj);
         if (obj != NULL && obj->frame != 0) {
             arg0->cur = id;
             arg0->next = F5_PTR_GET(nodes_pool, VoidPoolNode)[id].next;
@@ -566,7 +569,7 @@ s32 actor_list_pose_iter_next(ObjListIter *arg0) {
 
 void List_Free(u16 node) {
     while (node != 0xFFFF) {
-        void *obj = F5_PTR_GET(nodes_pool, VoidPoolNode)[node].obj;
+        void *obj = F5_PTR_GET(F5_PTR_GET(nodes_pool, VoidPoolNode)[node].obj, void);
         u16 next = F5_PTR_GET(nodes_pool, VoidPoolNode)[node].next;
         if (obj != NULL) {
             actor_list_remove(node, obj);
@@ -588,13 +591,13 @@ void List_Free(u16 node) {
     }
 }
 
-#define GET_OBJ_FRAME(id) ((F5_PTR_GET(nodes_pool, VoidPoolNode)[(id)].obj != NULL) ? ((GameObj *)F5_PTR_GET(nodes_pool, VoidPoolNode)[(id)].obj)->frame : NULL)
+#define GET_OBJ_FRAME(id) ((F5_PTR_GET(F5_PTR_GET(nodes_pool, VoidPoolNode)[(id)].obj, void) != NULL) ? F5_PTR_GET(((GameObj *)F5_PTR_GET(F5_PTR_GET(nodes_pool, VoidPoolNode)[(id)].obj, void))->frame, ObjFrame) : NULL)
 static inline u16 ref_get_id(u16 ref) {
-    if (F5_PTR_GET(nodes_pool, VoidPoolNode)[ref].next == 0xFFFF) return 0xFFFF; return ((GameObj *)F5_PTR_GET(nodes_pool, VoidPoolNode)[F5_PTR_GET(nodes_pool, VoidPoolNode)[ref].next].obj)->id;
+    if (F5_PTR_GET(nodes_pool, VoidPoolNode)[ref].next == 0xFFFF) return 0xFFFF; return F5_PTR_GET(F5_PTR_GET(nodes_pool, VoidPoolNode)[F5_PTR_GET(nodes_pool, VoidPoolNode)[ref].next].obj, GameObj)->id;
 }
 
 s32 Attach_Handler(GameObj *arg0, u32 arg1, void *arg2) {
-    AttachVars *vars = arg0->vars;
+    AttachVars *vars = F5_PTR_GET(arg0->vars, AttachVars);
     u16 msg = (u16)arg1;
     ObjFrame *pf;
     Matrix pm;
@@ -610,16 +613,16 @@ s32 Attach_Handler(GameObj *arg0, u32 arg1, void *arg2) {
             AttachParams *p = (AttachParams *)arg2;
             u16 ref;
 
-            if (p->initFrame != NULL) {
-                c_memcpy(&vars->frame, p->initFrame, sizeof(ObjFrame));
+            if (F5_PTR_GET(p->initFrame, ObjFrame) != NULL) {
+                c_memcpy(&vars->frame, F5_PTR_GET(p->initFrame, ObjFrame), sizeof(ObjFrame));
             }
             vars->frame.vel.x = vars->frame.vel.y = vars->frame.vel.z = 0.0f;
-            arg0->frame = &vars->frame;
+            F5_PTR_SET(arg0->frame, ObjFrame, &vars->frame);
             arg0->padC = 0;
-            actor_list_add(g_ObjListAttached[0], arg0);
+            actor_list_add(g_ObjListAttached[0], (ObjNode *)arg0);
             vars->flags = p->flags;
             vars->mode = p->mode;
-            vars->model = p->model;
+            F5_PTR_SET(vars->model, void, F5_PTR_GET(p->model, void));
             vars->partIdx = p->partIdx;
             vars->parentId = p->parentId;
 
@@ -640,23 +643,23 @@ s32 Attach_Handler(GameObj *arg0, u32 arg1, void *arg2) {
                     break;
                 case ATTACH_HARDPOINT:
                     if (vars->flags & 1) {
-                        vars->offset = *p->offset;
+                        vars->offset = *F5_PTR_GET(p->offset, Vec3f);
                     }
                     break;
                 case ATTACH_OFFSET:
                     pf = GET_OBJ_FRAME(p->parentId);
                     c_memcpy(&vars->frame, pf, sizeof(ObjFrame));
-                    vars->offset = *p->offset;
+                    vars->offset = *F5_PTR_GET(p->offset, Vec3f);
                     break;
             }
 
             ref = 0xFFFF;
             if (vars->parentId != 0xFFFF) {
                 u16 pid = vars->parentId;
-                if (F5_PTR_GET(nodes_pool, VoidPoolNode)[pid].obj != NULL) {
+                if (F5_PTR_GET(F5_PTR_GET(nodes_pool, VoidPoolNode)[pid].obj, void) != NULL) {
                     ref = actor_list_alloc_node(0);
                     if (ref != 0xFFFF) {
-                        actor_list_add(ref, F5_PTR_GET(nodes_pool, VoidPoolNode)[pid].obj);
+                        actor_list_add(ref, F5_PTR_GET(F5_PTR_GET(nodes_pool, VoidPoolNode)[pid].obj, ObjNode));
                     }
                 }
             }
@@ -686,7 +689,7 @@ s32 Attach_Handler(GameObj *arg0, u32 arg1, void *arg2) {
                             break;
                         case ATTACH_HARDPOINT:
                             part = vars->partIdx;
-                            hob_inst_get_hardpoint_indexed(vars->model, 0, 0, &part, &vars->frame, 0, 0);
+                            hob_inst_get_hardpoint_indexed(F5_PTR_GET(vars->model, void), 0, 0, &part, &vars->frame, 0, 0);
                             if (vars->flags & 1) {
                                 vars->frame.pos.x += vars->frame.fwd.x * vars->offset.x;
                                 vars->frame.pos.y += vars->frame.fwd.y * vars->offset.y;
@@ -721,7 +724,7 @@ static inline u16 obj_create(void *handler, void *params, s32 flags, s8 prio) {
     if (next_free_obj < 0) {
         u16 n = F5_PTR_GET(nodes_pool, VoidPoolNode)[1].prev;
         while (n != 0xFFFF) {
-            if (F5_PTR_GET(nodes_pool, VoidPoolNode)[n].obj != NULL && ((AttachGameObj *)F5_PTR_GET(nodes_pool, VoidPoolNode)[n].obj)->lock == 0) {
+            if (F5_PTR_GET(F5_PTR_GET(nodes_pool, VoidPoolNode)[n].obj, void) != NULL && F5_PTR_GET(F5_PTR_GET(nodes_pool, VoidPoolNode)[n].obj, AttachGameObj)->lock == 0) {
                 actor_destroy(n);
                 break;
             }
@@ -731,15 +734,15 @@ static inline u16 obj_create(void *handler, void *params, s32 flags, s8 prio) {
     obj = F5_PTR_IDX_LOAD(F5_PTR_GET(free_obj, F5Ptr32), next_free_obj--, AttachGameObj);
     obj->data = 0;
     obj->frame = 0;
-    obj->inst = NULL;
-    obj->handler = handler;
+    F5_PTR_SET(obj->inst, void, NULL);
+    F5_PTR_SET(obj->handler, void, handler);
     obj->ai = 0;
     obj->flags = flags;
     obj->groupCount = 0;
     obj->lock = 0;
     obj->prio = prio;
     obj->id = actor_list_alloc_node((Holder *)obj);
-    F5_PTR_GET(nodes_pool, VoidPoolNode)[obj->id].obj = obj;
+    F5_PTR_SET(F5_PTR_GET(nodes_pool, VoidPoolNode)[obj->id].obj, void, obj);
     actor_list_add(0, (ObjNode *)obj);
     actor_buf_alloc((MemGameObj *)obj);
     actor_send_msg(obj->id, 1, params);
@@ -750,11 +753,11 @@ u16 Attach_CreateOffset(u16 parentId, void *offset) {
     AttachCreateParams p;
     u16 id;
     p.mode = 2;
-    p.offset = offset;
+    F5_PTR_SET(p.offset, void, offset);
     p.parentId = parentId;
     p.flags = 0;
-    p.frame = NULL;
-    id = obj_create(&Attach_Handler, &p, 1, ((AttachGameObj *)F5_PTR_GET(nodes_pool, VoidPoolNode)[parentId].obj)->prio + 1);
+    F5_PTR_SET(p.frame, void, NULL);
+    id = obj_create(&Attach_Handler, &p, 1, F5_PTR_GET(F5_PTR_GET(nodes_pool, VoidPoolNode)[parentId].obj, AttachGameObj)->prio + 1);
     if (id != 0xFFFF) {
         f32 dt = 1.0f / 30.0f;
         actor_send_msg(id, 3, &dt);
@@ -766,10 +769,10 @@ u16 Attach_CreateRelative(u16 parentId, void *frame) {
     AttachCreateParams p;
     u16 id;
     p.mode = 0;
-    p.frame = frame;
+    F5_PTR_SET(p.frame, void, frame);
     p.parentId = parentId;
     p.flags = 0;
-    id = obj_create(&Attach_Handler, &p, 1, ((AttachGameObj *)F5_PTR_GET(nodes_pool, VoidPoolNode)[parentId].obj)->prio + 1);
+    id = obj_create(&Attach_Handler, &p, 1, F5_PTR_GET(F5_PTR_GET(nodes_pool, VoidPoolNode)[parentId].obj, AttachGameObj)->prio + 1);
     if (id != 0xFFFF) {
         f32 dt = 1.0f / 30.0f;
         actor_send_msg(id, 3, &dt);
@@ -782,7 +785,7 @@ static inline u16 obj_create_locator(void *handler, void *params, s32 flags, s8 
     if (next_free_obj < 0) {
         u16 n = F5_PTR_GET(nodes_pool, VoidPoolNode)[1].prev;
         while (n != 0xFFFF) {
-            if (F5_PTR_GET(nodes_pool, VoidPoolNode)[n].obj != NULL && ((AttachGameObj *)F5_PTR_GET(nodes_pool, VoidPoolNode)[n].obj)->lock == 0) {
+            if (F5_PTR_GET(F5_PTR_GET(nodes_pool, VoidPoolNode)[n].obj, void) != NULL && F5_PTR_GET(F5_PTR_GET(nodes_pool, VoidPoolNode)[n].obj, AttachGameObj)->lock == 0) {
                 actor_destroy(n);
                 break;
             }
@@ -792,15 +795,15 @@ static inline u16 obj_create_locator(void *handler, void *params, s32 flags, s8 
     obj = F5_PTR_IDX_LOAD(F5_PTR_GET(free_obj, F5Ptr32), next_free_obj--, AttachGameObj);
     obj->data = 0;
     obj->frame = 0;
-    obj->inst = NULL;
-    obj->handler = handler;
+    F5_PTR_SET(obj->inst, void, NULL);
+    F5_PTR_SET(obj->handler, void, handler);
     obj->ai = 0;
     obj->flags = flags;
     obj->groupCount = 0;
     obj->lock = 0;
     obj->prio = prio;
     obj->id = actor_list_alloc_node((Holder *)obj);
-    F5_PTR_GET(nodes_pool, VoidPoolNode)[obj->id].obj = obj;
+    F5_PTR_SET(F5_PTR_GET(nodes_pool, VoidPoolNode)[obj->id].obj, void, obj);
     actor_list_add(0, (ObjNode *)obj);
     actor_buf_alloc((MemGameObj *)obj);
     actor_send_msg(obj->id, 1, params);
@@ -808,20 +811,20 @@ static inline u16 obj_create_locator(void *handler, void *params, s32 flags, s8 
 }
 
 u16 Attach_CreateAtLocator(u16 parentId, char *name, void *offset) {
-    AttachGameObj *parent = F5_PTR_GET(nodes_pool, VoidPoolNode)[parentId].obj;
+    AttachGameObj *parent = F5_PTR_GET(F5_PTR_GET(nodes_pool, VoidPoolNode)[parentId].obj, AttachGameObj);
     AttachCreateParams p;
     u8 frame[0x30];
     s32 index;
     u16 id;
-    hob_inst_get_hardpoint_indexed(parent->inst, name, 0, &index, frame, NULL, 0);
+    hob_inst_get_hardpoint_indexed(F5_PTR_GET(parent->inst, void), name, 0, &index, frame, NULL, 0);
     p.mode = 1;
     p.parentId = parentId;
-    p.inst = parent->inst;
-    p.frame = frame;
+    F5_PTR_SET(p.inst, void, F5_PTR_GET(parent->inst, void));
+    F5_PTR_SET(p.frame, void, frame);
     p.index = index;
     if (offset != NULL) {
         p.flags = 1;
-        p.offset = offset;
+        F5_PTR_SET(p.offset, void, offset);
     } else {
         p.flags = 0;
     }
@@ -840,7 +843,7 @@ void actor_list_shutdown(void) {
 
 u16 actor_list_iter_begin(u16 arg0, ObjListIter *arg1) {
     while (arg0 != 0xFFFF) {
-        if (F5_PTR_GET(nodes_pool, VoidPoolNode)[arg0].obj != NULL) {
+        if (F5_PTR_GET(F5_PTR_GET(nodes_pool, VoidPoolNode)[arg0].obj, void) != NULL) {
             if (arg1 != NULL) {
                 arg1->cur = arg0;
                 arg1->next = F5_PTR_GET(nodes_pool, VoidPoolNode)[arg0].next;
@@ -850,7 +853,7 @@ u16 actor_list_iter_begin(u16 arg0, ObjListIter *arg1) {
                     arg1->nextNext = 0xFFFF;
                 }
             }
-            return *(u16 *)((u8 *)F5_PTR_GET(nodes_pool, VoidPoolNode)[arg0].obj + 0x16);
+            return *(u16 *)((u8 *)F5_PTR_GET(F5_PTR_GET(nodes_pool, VoidPoolNode)[arg0].obj, void) + 0x16);
         }
         arg0 = F5_PTR_GET(nodes_pool, VoidPoolNode)[arg0].next;
     }
@@ -859,7 +862,7 @@ u16 actor_list_iter_begin(u16 arg0, ObjListIter *arg1) {
 
 s32 actor_list_pose_iter_begin(u16 arg0, ObjListIter *arg1) {
     while (arg0 != 0xFFFF) {
-        FrameGameObj *obj = F5_PTR_GET(nodes_pool, VoidPoolNode)[arg0].obj;
+        FrameGameObj *obj = F5_PTR_GET(F5_PTR_GET(nodes_pool, VoidPoolNode)[arg0].obj, FrameGameObj);
         if (obj != NULL && obj->frame != 0) {
             if (arg1 != NULL) {
                 arg1->cur = arg0;
@@ -884,11 +887,11 @@ void actor_pool_init(void) {
     s32 var_a2;
 
     F5_PTR_SET(obj_pool, void, heap_alloc(0x2D00, 0));
-    temp_v0 = (s32)heap_alloc(0x300, 0);
+    temp_v0 = (s32)F5_PTR_ADDR(heap_alloc(0x300, 0));
     var_a2 = 0xBF;
-    var_a1 = (s32 *)(temp_v0 + 0x2FC);
+    var_a1 = F5_PTR(s32, temp_v0 + 0x2FC);
     F5_PTR_SET(free_obj, F5Ptr32, F5_PTR(F5Ptr32, temp_v0));
-    var_a0 = (s32)F5_PTR_GET(obj_pool, void) + 0x2CC4;
+    var_a0 = (s32)F5_PTR_ADDR(F5_PTR_GET(obj_pool, void)) + 0x2CC4;
     do {
         *var_a1 = var_a0;
         var_a1 -= 1;
@@ -907,11 +910,11 @@ void actor_pool_shutdown(void) {
         actor_evict_oldest_unlocked();
     }
     while ((p = F5_PTR_GET(g_objMemPagesSmall, Slab)) != NULL) {
-        F5_PTR_SET(g_objMemPagesSmall, Slab, p->next);
+        F5_PTR_SET(g_objMemPagesSmall, Slab, F5_PTR_GET(p->next, Slab));
         heap_free(p);
     }
     while ((p = F5_PTR_GET(g_objMemPagesLarge, Slab)) != NULL) {
-        F5_PTR_SET(g_objMemPagesLarge, Slab, p->next);
+        F5_PTR_SET(g_objMemPagesLarge, Slab, F5_PTR_GET(p->next, Slab));
         heap_free(p);
     }
     heap_free(F5_PTR_GET(free_obj, F5Ptr32));
@@ -926,7 +929,7 @@ u16 Obj_CreateAlt(void *arg0, void *arg1, s32 arg2, s32 arg3) {
     if (next_free_obj < 0) {
         u16 id = F5_PTR_GET(nodes_pool, VoidPoolNode)[1].prev;
         while (id != 0xFFFF) {
-            if (F5_PTR_GET(nodes_pool, VoidPoolNode)[id].obj != NULL && ((AltGameObj *)F5_PTR_GET(nodes_pool, VoidPoolNode)[id].obj)->lock == 0) {
+            if (F5_PTR_GET(F5_PTR_GET(nodes_pool, VoidPoolNode)[id].obj, void) != NULL && F5_PTR_GET(F5_PTR_GET(nodes_pool, VoidPoolNode)[id].obj, AltGameObj)->lock == 0) {
                 actor_destroy(id);
                 break;
             }
@@ -938,18 +941,18 @@ u16 Obj_CreateAlt(void *arg0, void *arg1, s32 arg2, s32 arg3) {
     obj->data = 0;
     obj->frame = 0;
     obj->inst = 0;
-    obj->handler = arg0;
+    F5_PTR_SET(obj->handler, void, arg0);
     obj->ai = 0;
     obj->flags = arg2;
     obj->groupCount = 0;
     obj->lock = 0;
     obj->prio = arg3;
     obj->id = actor_list_alloc_node((Holder *)obj);
-    F5_PTR_GET(nodes_pool, VoidPoolNode)[obj->id].obj = obj;
+    F5_PTR_SET(F5_PTR_GET(nodes_pool, VoidPoolNode)[obj->id].obj, void, obj);
     actor_list_add(0, (ObjNode *)obj);
     actor_buf_alloc((MemGameObj *)obj);
     actor_send_msg(obj->id, 8, arg1);
-    if (((u32)obj << 1) & 1U) {
+    if ((F5_PTR_ADDR(obj) << 1) & 1U) {
         do {
             obj->prio = arg3;
         } while (0);
@@ -962,7 +965,7 @@ u16 actor_create(void *handler, void *params, s32 flags, s8 prio) {
     if (next_free_obj < 0) {
         u16 n = F5_PTR_GET(nodes_pool, VoidPoolNode)[1].prev;
         while (n != 0xFFFF) {
-            if (F5_PTR_GET(nodes_pool, VoidPoolNode)[n].obj != NULL && ((CreateGameObj *)F5_PTR_GET(nodes_pool, VoidPoolNode)[n].obj)->lock == 0) {
+            if (F5_PTR_GET(F5_PTR_GET(nodes_pool, VoidPoolNode)[n].obj, void) != NULL && F5_PTR_GET(F5_PTR_GET(nodes_pool, VoidPoolNode)[n].obj, CreateGameObj)->lock == 0) {
                 actor_destroy(n);
                 break;
             }
@@ -973,14 +976,14 @@ u16 actor_create(void *handler, void *params, s32 flags, s8 prio) {
     obj->data = 0;
     obj->frame = 0;
     obj->inst = 0;
-    obj->handler = handler;
+    F5_PTR_SET(obj->handler, void, handler);
     obj->ai = 0;
     obj->flags = flags;
     obj->groupCount = 0;
     obj->lock = 0;
     obj->prio = prio;
     obj->id = actor_list_alloc_node((Holder *)obj);
-    F5_PTR_GET(nodes_pool, VoidPoolNode)[obj->id].obj = obj;
+    F5_PTR_SET(F5_PTR_GET(nodes_pool, VoidPoolNode)[obj->id].obj, void, obj);
     actor_list_add(0, (ObjNode *)obj);
     actor_buf_alloc((MemGameObj *)obj);
     actor_send_msg(obj->id, 1, params);
@@ -988,17 +991,17 @@ u16 actor_create(void *handler, void *params, s32 flags, s8 prio) {
 }
 
 void *Obj_Get(u16 arg0) {
-    return F5_PTR_GET(nodes_pool, VoidPoolNode)[arg0].obj;
+    return F5_PTR_GET(F5_PTR_GET(nodes_pool, VoidPoolNode)[arg0].obj, void);
 }
 
 ObjFrame *Obj_GetFrame(u16 arg0) {
     ObjFrame *var_v0;
     GameObj *temp_a0;
 
-    temp_a0 = F5_PTR_GET(nodes_pool, VoidPoolNode)[arg0].obj;
+    temp_a0 = F5_PTR_GET(F5_PTR_GET(nodes_pool, VoidPoolNode)[arg0].obj, GameObj);
     var_v0 = NULL;
     if (temp_a0 != NULL) {
-        var_v0 = temp_a0->frame;
+        var_v0 = F5_PTR_GET(temp_a0->frame, ObjFrame);
     }
     return var_v0;
 }
@@ -1006,10 +1009,10 @@ ObjFrame *Obj_GetFrame(u16 arg0) {
 u16 Obj_MakeRef(s32 arg0, u16 arg1) {
     u16 res = 0xFFFF;
     if (arg1 != 0xFFFF) {
-        if (F5_PTR_GET(nodes_pool, VoidPoolNode)[arg1].obj != NULL) {
+        if (F5_PTR_GET(F5_PTR_GET(nodes_pool, VoidPoolNode)[arg1].obj, void) != NULL) {
             res = actor_list_alloc_node(0);
             if (res != 0xFFFF) {
-                actor_list_add(res, F5_PTR_GET(nodes_pool, VoidPoolNode)[arg1].obj);
+                actor_list_add(res, F5_PTR_GET(F5_PTR_GET(nodes_pool, VoidPoolNode)[arg1].obj, ObjNode));
             }
         }
     }
@@ -1024,7 +1027,7 @@ u16 Ref_GetId(u16 arg0)
   {
     return 0xFFFF;
   }
-  return *((u16 *) (((u8 *) tbl[tbl[arg0].next].obj) + 0x16));
+  return *((u16 *) (((u8 *) F5_PTR_GET(tbl[tbl[arg0].next].obj, void)) + 0x16));
 }
 
 u16 Node_Next(u16 arg0) {
@@ -1037,7 +1040,7 @@ u16 Node_Next(u16 arg0) {
 void actor_evict_oldest_unlocked(void) {
     u16 n = F5_PTR_GET(nodes_pool, VoidPoolNode)[1].prev;
     while (n != 0xFFFF) {
-        if (F5_PTR_GET(nodes_pool, VoidPoolNode)[n].obj != NULL && ((EvictGameObj *)F5_PTR_GET(nodes_pool, VoidPoolNode)[n].obj)->lock == 0) {
+        if (F5_PTR_GET(F5_PTR_GET(nodes_pool, VoidPoolNode)[n].obj, void) != NULL && F5_PTR_GET(F5_PTR_GET(nodes_pool, VoidPoolNode)[n].obj, EvictGameObj)->lock == 0) {
             actor_destroy(n);
             return;
         }

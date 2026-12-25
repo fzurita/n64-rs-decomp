@@ -224,14 +224,14 @@ typedef struct Color4 {
     u8 a;
 } Color4;
 typedef struct Node {
-    struct Node *next;
-    struct Node *prev;
+    F5_PTR_CELL(struct Node) next;
+    F5_PTR_CELL(struct Node) prev;
 } Node;
 typedef struct HalView {
-    void *root;
-    void *lights;
-    void *bitmaps;
-    void *backBitmaps;
+    F5_PTR_CELL(void) root;
+    F5_PTR_CELL(void) lights;
+    F5_PTR_CELL(void) bitmaps;
+    F5_PTR_CELL(void) backBitmaps;
     s32 f10, f14, f18, f1C;
     f32 f20, f24, f28;
     s32 f2C;
@@ -240,7 +240,7 @@ typedef struct FontLayer {
     u8 pad00[0x08];
     u16 cols;
     u16 rows;
-    u16 *mats;
+    F5_PTR_CELL(u16) mats;
     s32 f10;
     u32 flags;
     f32 x;
@@ -256,11 +256,11 @@ typedef struct Backdrop {
     u16 shadowH;
 } Backdrop;
 typedef struct SaveSlot {
-    Backdrop *picture;
+    F5_PTR_CELL(Backdrop) picture;
     s16 x;
     s16 y;
     f32 posScale;
-    void *savedGame;
+    F5_PTR_CELL(void) savedGame;
     char name[4];
     u8 active;
     u8 isSpecial;
@@ -279,11 +279,11 @@ typedef struct MenuOff {
     s16 y;
 } MenuOff;
 typedef struct MenuPage {
-    char *title;
+    F5_PTR_CELL(char) title;
     u8 pageId;
     u8 backPage;
     u8 pad06[2];
-    char *items[8];
+    F5_PTR_CELL(char) items[8];
     u8 itemType[8];
     MenuOff offset[8];
     s16 titleOffX;
@@ -312,7 +312,7 @@ typedef struct OptDef {
 typedef struct GalleryEntry {
     u16 textId;
     u8 pad02[2];
-    char *picture;
+    F5_PTR_CELL(char) picture;
     u16 width;
     u16 height;
     u16 x;
@@ -350,7 +350,7 @@ typedef struct StarMesh {
 } StarMesh;
 typedef struct StarObj {
     u8 pad00[0x14];
-    StarMesh *mesh;
+    F5_PTR_CELL(StarMesh) mesh;
 } StarObj;
 typedef struct HighScoreState {
     u8 phase;
@@ -365,7 +365,7 @@ typedef struct {
     u8 pad0[8];
     u16 cols;
     u16 rows;
-    u16 *mats;
+    F5_PTR_CELL(u16) mats;
     s32 f10;
     s32 flags;
     f32 x;
@@ -390,7 +390,7 @@ typedef struct {
 typedef struct {
     s32 f00;
     u8 pad04[8];
-    SaveData *data;
+    F5_PTR_CELL(SaveData) data;
     char name[4];
     u8 active;
     u8 pad15[3];
@@ -405,7 +405,7 @@ typedef struct Layer {
     u8 alpha;
 } Layer;
 typedef struct BgSlot {
-    void *bd;
+    F5_PTR_CELL(void) bd;
     u8 pad04[0x11];
     u8 isSpecial;
     u8 ready;
@@ -426,10 +426,10 @@ typedef struct SaveCard {
 } SaveCard;
 typedef struct SaveMenu {
     u8 pad00[0x08];
-    char *s0;
-    void *s1;
-    char *s2;
-    char *s3;
+    F5_PTR_CELL(char) s0;
+    F5_PTR_CELL(void) s1;
+    F5_PTR_CELL(char) s2;
+    F5_PTR_CELL(char) s3;
 } SaveMenu;
 typedef struct SaveCardLayer {
     u8 pad00[0x18];
@@ -440,7 +440,7 @@ typedef struct SaveCardLayer {
     f32 sy;
 } SaveCardLayer;
 typedef struct SaveCardLayout {
-    void *bd;
+    F5_PTR_CELL(void) bd;
     s16 x;
     s16 y;
     f32 scale;
@@ -460,20 +460,20 @@ typedef struct {
     f32 m[12];
 } HalMatrix;
 typedef struct HalMtxNode {
-    struct HalMtxNode *next;
-    struct HalMtxNode *prev;
+    F5_PTR_CELL(struct HalMtxNode) next;
+    F5_PTR_CELL(struct HalMtxNode) prev;
     u8 pad08[0x14];
     HalMatrix mtx;
 } HalMtxNode;
 typedef struct {
-    HalMtxNode *root;
+    F5_PTR_CELL(HalMtxNode) root;
 } HalViewMtx;
 typedef struct Mtx {
     f32 m[12];
 } Mtx;
 typedef struct ObjNode {
-    struct ObjNode *next;
-    struct ObjNode *prev;
+    F5_PTR_CELL(struct ObjNode) next;
+    F5_PTR_CELL(struct ObjNode) prev;
     u8 pad08[0x14];
     Mtx mtx;
 } ObjNode;
@@ -483,12 +483,12 @@ typedef struct Vec3 {
     f32 z;
 } Vec3;
 typedef struct ListNode {
-    struct ListNode *next;
-    struct ListNode *prev;
+    F5_PTR_CELL(struct ListNode) next;
+    F5_PTR_CELL(struct ListNode) prev;
 } ListNode;
 typedef struct View {
-    ListNode *root;
-    void *light;
+    F5_PTR_CELL(ListNode) root;
+    F5_PTR_CELL(void) light;
 } View;
 typedef struct ModelInst {
     u8 pad00[0xC];
@@ -520,11 +520,11 @@ typedef struct {
     f32 rot;
 } SaveSlotScroll;
 typedef struct MenuPageLayout {
-    char *title;
+    F5_PTR_CELL(char) title;
     u8 pageId;
     u8 backPage;
     u8 pad06[2];
-    char *items[8];
+    F5_PTR_CELL(char) items[8];
     u8 itemType[8];
     MenuOff offset[8];
     s16 titleOffX;
@@ -557,7 +557,7 @@ typedef struct GalleryEntryTitle {
     u8 pad12[0x12];
 } GalleryEntryTitle;
 typedef struct CodeEntry {
-    char *name;
+    F5_PTR_CELL(char) name;
     u32 cheatFlag;
 } CodeEntry;
 typedef struct {
@@ -578,7 +578,7 @@ typedef struct {
 } GameInfoFlags;
 typedef struct {
     u8 pad0[8];
-    void *text[8];
+    F5_PTR_CELL(void) text[8];
     u8 type[8];
     u8 pad30[0x44];
     u32 idx[8];
@@ -610,7 +610,7 @@ typedef struct MenuUpdateState {
 typedef struct 
 {
   u8 pad0[8];
-  void *text[8];
+  F5_PTR_CELL(void) text[8];
   u8 type[8];
   struct 
   {
@@ -632,7 +632,7 @@ typedef struct
 } MenuConfirmState;
 typedef struct {
     u8 pad0[8];
-    void *text[8];
+    F5_PTR_CELL(void) text[8];
     u8 type[8];
     struct { s16 x; s16 y; } pos[8];
     u8 pad50[4];
@@ -651,7 +651,7 @@ typedef struct {
 } MenuSetupState;
 typedef struct {
     u8 pad0[8];
-    void *text[8];
+    F5_PTR_CELL(void) text[8];
     u8 f28;
     u8 f29;
     u8 f2A;
@@ -685,7 +685,7 @@ typedef struct SaveGlobal {
 } SaveGlobal;
 typedef struct OptMenu {
     u8 pad00[0x08];
-    void *items[8];
+    F5_PTR_CELL(void) items[8];
     u8 types[8];
     u8 pad30[0x44];
     s32 ids[8];
@@ -697,18 +697,18 @@ typedef struct TileBuf {
     u8 pad00[0x8];
     u16 w;
     u16 h;
-    u16 *tiles;
+    F5_PTR_CELL(u16) tiles;
 } TileBuf;
 typedef struct ImgObj {
     u8 pad00[0xC];
-    TileBuf *buf;
+    F5_PTR_CELL(TileBuf) buf;
     u8 pad10[0x4];
-    u16 *aux;
+    F5_PTR_CELL(u16) aux;
 } ImgObj;
 typedef struct WipeState {
     f32 pos;
-    ImgObj *imgA;
-    ImgObj *imgB;
+    F5_PTR_CELL(ImgObj) imgA;
+    F5_PTR_CELL(ImgObj) imgB;
     u8 dir;
     u8 pad0D[3];
     s32 lastCol;
@@ -730,7 +730,7 @@ typedef struct {
 } QuadPrim;
 typedef struct {
     u8 pad0[0x14];
-    void *f14;
+    F5_PTR_CELL(void) f14;
     u8 pad18[8];
     s32 mtx[12];
     u8 f50[0xC];
@@ -738,11 +738,11 @@ typedef struct {
     s32 pad60;
     s32 f64;
     u8 pad68[8];
-    void *f70;
-    void *f74;
+    F5_PTR_CELL(void) f70;
+    F5_PTR_CELL(void) f74;
     u8 pad78[0x34];
     u8 fAC[8];
-    void *fB4;
+    F5_PTR_CELL(void) fB4;
     s32 fB8;
     QuadPrim prims[48];
     u8 fA7C[0x900];
@@ -751,11 +751,11 @@ typedef struct TileSurf {
     u8 pad00[8];
     u16 cols;
     u16 rows;
-    u16 *tiles;
+    F5_PTR_CELL(u16) tiles;
 } TileSurf;
 typedef struct StarBackdrop {
     u8 pad00[0xC];
-    TileSurf *surf;
+    F5_PTR_CELL(TileSurf) surf;
 } StarBackdrop;
 typedef struct TitleQuad {
     u8 pad00[8];
@@ -775,11 +775,11 @@ typedef struct StarfieldMesh {
 } StarfieldMesh;
 typedef struct Star {
     f32 time;
-    StarBackdrop *shown;
-    StarBackdrop *next;
+    F5_PTR_CELL(StarBackdrop) shown;
+    F5_PTR_CELL(StarBackdrop) next;
     u8 mode;
     u8 pad0D[7];
-    StarfieldMesh *mesh;
+    F5_PTR_CELL(StarfieldMesh) mesh;
 } Star;
 typedef Color4 Rgba;
 typedef struct CtrlDef {
@@ -804,7 +804,7 @@ typedef struct CtrlBtn {
     f32 f28, f2C;
     f32 f30, f34;
     u8 pad38[0x10];
-    void *f48;
+    F5_PTR_CELL(void) f48;
     u8 pad4C[8];
     u8 mtx[0x30];
     u8 f84[0xC];
@@ -812,11 +812,11 @@ typedef struct CtrlBtn {
     u8 pad94[4];
     u32 f98;
     u8 pad9C[8];
-    void *fA4;
-    Vec3 *fA8;
+    F5_PTR_CELL(void) fA4;
+    F5_PTR_CELL(Vec3) fA8;
     u8 padAC[0x34];
     u8 fE0[8];
-    void *fE8;
+    F5_PTR_CELL(void) fE8;
     u32 fEC;
     Quad34 q[2];
     Vec3 boxVerts[4];
@@ -834,19 +834,19 @@ typedef struct {
     s32 key;
 } KeyMap;
 typedef struct {
+    s16 x;
+    s16 y;
+} Pos16;
+typedef struct {
     u8 pad0[8];
     u16 count;
     u8 pad0A[2];
-    u16 *mats;
-    struct { s16 x; s16 y; } *pos;
+    F5_PTR_CELL(u16) mats;
+    F5_PTR_CELL(Pos16) pos;
     u8 pad14[4];
     f32 x;
     f32 y;
 } FontSprite;
-typedef struct {
-    s16 x;
-    s16 y;
-} Pos16;
 typedef struct CtrlBtnQuadAlpha {
     u8 pad00[0x27];
     u8 a0;
@@ -888,10 +888,10 @@ typedef struct Quad38 {
 } Quad38;
 typedef struct PasscodeWheelObj {
     u8 pad00[0x10];
-    void *f10;
+    F5_PTR_CELL(void) f10;
     u8 pad14[0x8];
     u8 mtxA[0x40];
-    void *f5C;
+    F5_PTR_CELL(void) f5C;
     u8 pad60[0x8];
     u8 mtxB[0x30];
     u8 f98[0xC];
@@ -900,9 +900,9 @@ typedef struct PasscodeWheelObj {
     u32 fAC;
     u32 fB0;
     u8 padB4[4];
-    void *fB8;
-    void *fBC;
-    void *fC0;
+    F5_PTR_CELL(void) fB8;
+    F5_PTR_CELL(void) fBC;
+    F5_PTR_CELL(void) fC0;
     u8 padC4[0x30];
     u8 fF4[0xC];
     u32 f100;
@@ -910,15 +910,15 @@ typedef struct PasscodeWheelObj {
     u32 f108;
     u32 f10C;
     u8 pad110[4];
-    void *f114;
-    void *f118;
-    void *f11C;
+    F5_PTR_CELL(void) f114;
+    F5_PTR_CELL(void) f118;
+    F5_PTR_CELL(void) f11C;
     u8 pad120[0x30];
     u8 f150[8];
-    void *f158;
+    F5_PTR_CELL(void) f158;
     u32 f15C;
     u8 f160[8];
-    void *f168;
+    F5_PTR_CELL(void) f168;
     u32 f16C;
     Quad38 qA[29];
     Quad38 qB[29];
@@ -944,8 +944,8 @@ typedef struct {
     f32 range;
 } HalLight;
 typedef struct {
-    Node *root;
-    HalLight *lights;
+    F5_PTR_CELL(Node) root;
+    F5_PTR_CELL(HalLight) lights;
 } WheelHalView;
 typedef struct {
     u8 pad0[0x27];
@@ -988,7 +988,7 @@ typedef struct {
 } FontLayerAlpha;
 typedef struct {
     u8 pad0[8];
-    char *text[8];
+    F5_PTR_CELL(char) text[8];
     u8 type[8];
     struct { s16 x; s16 y; } pos[8];
     u8 pad50[4];
@@ -1003,14 +1003,14 @@ typedef struct {
     u8 padA0[4];
     f32 fA4;
     u8 padA8[4];
-    char *msg;
+    F5_PTR_CELL(char) msg;
     f32 posX[8];
     f32 posY[8];
 } MenuConfirmPrompt;
 typedef struct {
     s32 f00;
     u8 pad04[8];
-    void *data;
+    F5_PTR_CELL(void) data;
     char name[4];
     u8 active;
     u8 pad15[3];
@@ -1063,21 +1063,21 @@ typedef struct {
     u8 r, g, b, a;
 } TallySprite;
 typedef struct {
-    void *root;
+    F5_PTR_CELL(void) root;
     s32 f04;
-    void *bitmaps;
-    void *backBitmaps;
+    F5_PTR_CELL(void) bitmaps;
+    F5_PTR_CELL(void) backBitmaps;
 } TallyHalView;
 typedef struct {
     s32 a[4];
 } Songs4;
 typedef struct {
     s32 pad[2];
-    SubNode *node;
+    F5_PTR_CELL(SubNode) node;
 } NodeMid;
 typedef struct {
     u8 pad[0x10];
-    NodeMid *mid;
+    F5_PTR_CELL(NodeMid) mid;
 } NodeOuter;
 typedef struct {
     u8 pad0[0x18];
@@ -1086,8 +1086,8 @@ typedef struct {
     u8 pad30[0x28];
 } MedalHalLight;
 typedef struct {
-    HalMtxNode *root;
-    MedalHalLight *lights;
+    F5_PTR_CELL(HalMtxNode) root;
+    F5_PTR_CELL(MedalHalLight) lights;
 } MedalHalView;
 typedef struct {
     u8 pad0[0x28];
@@ -1122,9 +1122,6 @@ typedef struct {
     u8 pad0[6];
     u8 f06;
 } GameInfoLang;
-typedef struct {
-    const char *v[4];
-} StrArr4;
 typedef struct {
     f32 v[4];
 } F32Arr4;
@@ -1166,13 +1163,13 @@ typedef struct {
     u8 r, g, b, a;
 } MedalBarSprite;
 typedef struct {
-    void *root;
+    F5_PTR_CELL(void) root;
     s32 f04;
-    void *bitmaps;
+    F5_PTR_CELL(void) bitmaps;
     s32 f0C;
 } ResultHalView;
 typedef struct {
-    u8 *ptr;
+    F5_PTR_CELL(u8) ptr;
     s32 f04;
     f32 timer;
     f32 alpha;
@@ -1186,16 +1183,16 @@ typedef struct FontLayerCredits {
     u8 pad00[8];
     u16 cols;
     u16 rows;
-    u16 *tiles;
-    s16 *positions;
+    F5_PTR_CELL(u16) tiles;
+    F5_PTR_CELL(s16) positions;
     u8 pad14[8];
     f32 y;
     u8 pad20[8];
     f32 scaleY;
 } FontLayerCredits;
 typedef struct Credits {
-    u8 *text;
-    u8 *script;
+    F5_PTR_CELL(u8) text;
+    F5_PTR_CELL(u8) script;
     f32 hold;
     u8 pad0C[9];
     u8 scrolls;
@@ -1208,15 +1205,15 @@ typedef struct LayerScale {
     f32 scaleY;
 } LayerScale;
 typedef struct CreditsScrollState {
-    u8 *text;
+    F5_PTR_CELL(u8) text;
     u8 pad04[0xC];
     u32 mask;
     u8 pad14;
     u8 active;
     u8 pad16[2];
-    u8 *leftBuf;
-    u8 *rightBuf;
-    u8 *centerBufs[14];
+    F5_PTR_CELL(u8) leftBuf;
+    F5_PTR_CELL(u8) rightBuf;
+    F5_PTR_CELL(u8) centerBufs[14];
     f32 scroll;
     f32 speed;
 } CreditsScrollState;
@@ -1236,19 +1233,19 @@ typedef struct PolyHdr {
 } PolyHdr;
 typedef struct PolyList {
     u8 pad00[8];
-    PolyHdr *polys;
+    F5_PTR_CELL(PolyHdr) polys;
     s32 count;
 } PolyList;
 typedef struct MeshObj {
     u8 pad00[0x20];
-    PolyList *polyList;
-    S16Vec *verts;
-    S16Vec *norms;
+    F5_PTR_CELL(PolyList) polyList;
+    F5_PTR_CELL(S16Vec) verts;
+    F5_PTR_CELL(S16Vec) norms;
 } MeshObj;
 typedef struct {
-    Node *root;
+    F5_PTR_CELL(Node) root;
     s32 f04;
-    void *bitmaps;
+    F5_PTR_CELL(void) bitmaps;
     s32 f0C;
 } IntroHalView;
 typedef struct ScaleTab14 {
@@ -1262,14 +1259,14 @@ typedef struct GlobalCfg {
     u8 f23;
 } GlobalCfg;
 typedef struct HalNode {
-    struct HalNode *next;
-    struct HalNode *prev;
+    F5_PTR_CELL(struct HalNode) next;
+    F5_PTR_CELL(struct HalNode) prev;
 } HalNode;
 typedef struct {
-    HalNode *root;
-    void *lights;
-    void *bitmaps;
-    void *backBitmaps;
+    F5_PTR_CELL(HalNode) root;
+    F5_PTR_CELL(void) lights;
+    F5_PTR_CELL(void) bitmaps;
+    F5_PTR_CELL(void) backBitmaps;
 } JukeboxHalView;
 typedef struct {
     s16 x;
@@ -1280,7 +1277,7 @@ typedef struct {
     u8 screen;
     u8 back;
     u8 pad06[2];
-    char *items[8];
+    F5_PTR_CELL(char) items[8];
     u8 kind[8];
     MenuPos pos[8];
     u8 pad50[4];
@@ -1298,7 +1295,7 @@ typedef struct {
     f32 layerY[8];
 } JukeboxMenu;
 typedef struct {
-    u8 *name;
+    F5_PTR_CELL(u8) name;
     s32 song;
 } SongEntry;
 typedef struct {
@@ -1334,43 +1331,43 @@ typedef struct {
     f32 timer;
     f32 alpha;
     f32 rot;
-    EndingModelInst *inst;
-    GlowObj *glow;
+    F5_PTR_CELL(EndingModelInst) inst;
+    F5_PTR_CELL(GlowObj) glow;
     u8 anim[8];
 } EndingRec;
 typedef struct {
-    void *f00;
-    char *name;
+    F5_PTR_CELL(void) f00;
+    F5_PTR_CELL(char) name;
     f32 scale;
     f32 y;
 } EndingModel;
 typedef struct {
-    Node *root;
+    F5_PTR_CELL(Node) root;
 } EndingHalView;
 typedef struct {
-    EndingHalView *view;
-    s32 *ptrs[4];
+    F5_PTR_CELL(EndingHalView) view;
+    F5_PTR_CELL(s32) ptrs[4];
     u8 pad14[4];
     Vec3 camPos;
     u8 pad24[0x24];
-    void *obj;
+    F5_PTR_CELL(void) obj;
 } EndingDraw;
 typedef struct EndingNode {
-    struct EndingNode *next;
-    struct EndingNode *prev;
-    void *f08;
-    void *f0C;
-    void *obj;
+    F5_PTR_CELL(struct EndingNode) next;
+    F5_PTR_CELL(struct EndingNode) prev;
+    F5_PTR_CELL(void) f08;
+    F5_PTR_CELL(void) f0C;
+    F5_PTR_CELL(void) obj;
     s32 f14;
     s32 pad18;
     HalMatrix local;
 } EndingNode;
 typedef struct {
-    void *f00;
-    void *f04;
-    void *f08;
+    F5_PTR_CELL(void) f00;
+    F5_PTR_CELL(void) f04;
+    F5_PTR_CELL(void) f08;
     s32 flags;
-    void *f10;
+    F5_PTR_CELL(void) f10;
     s32 f14;
     s32 f18;
     s32 pad1C;
@@ -1403,7 +1400,7 @@ typedef struct SaveSlotFadeRec {
 } SaveSlotFadeRec;
 typedef struct {
     u8 pad0[8];
-    void *text[8];
+    F5_PTR_CELL(void) text[8];
     u8 pad28[8];
     struct { s16 x; s16 y; } pos[8];
     u8 pad50[4];
@@ -1462,17 +1459,17 @@ typedef struct {
 } CreditsAllocObj;
 typedef struct {
     u8 pad0[0x18];
-    void *f18;
-    void *f1C;
-    void *arr[14];
+    F5_PTR_CELL(void) f18;
+    F5_PTR_CELL(void) f1C;
+    F5_PTR_CELL(void) arr[14];
     s32 f58;
     f32 f5C;
 } CreditsScrollBufs;
 typedef struct {
     u8 pad[0x18];
-    void *f18;
-    void *f1C;
-    void *arr[14];
+    F5_PTR_CELL(void) f18;
+    F5_PTR_CELL(void) f1C;
+    F5_PTR_CELL(void) arr[14];
 } CreditsFreeBufs;
 typedef struct Shuttle {
     u8 f00;
@@ -1803,7 +1800,7 @@ u8 SaveSlots_GetSlotIndex(SaveMenu *m);
 void SaveSlots_Update(f32 arg0);
 void Title_FormatMedals(u8 *arg0);
 void Title_InitGoldMedals(void);
-void ui_screen_controller_model_update(ObjNode **head, f32 arg1, f32 arg2, f32 arg3);
+void ui_screen_controller_model_update(F5Ptr32 *head, f32 arg1, f32 arg2, f32 arg3);
 void Title_UpdateLogoFade(void *arg0, f32 arg1, f32 unused2);
 MenuPageLayout *DeviceText(u8 page, u8 arg1, u8 arg2);
 u8 Menu_FindItem(u8 arg0, Menu *arg1, u8 arg2, u8 arg3, u8 arg4);
@@ -1817,7 +1814,7 @@ s32 Star_Update(WipeState *st, f32 dt);
 void Starfield_BuildMesh(Star *s);
 CtrlBtn *ui_screen_controller_items_init(void);
 void ControlDiagram_SetLabels(KeyEntry *entries, u8 preset);
-void ui_screen_controller_fade_nodes(ListNode **head, CtrlBtnFade *btns, f32 t);
+void ui_screen_controller_fade_nodes(F5Ptr32 *head, CtrlBtnFade *btns, f32 t);
 PasscodeWheelObj *ui_passcode_wheel_init(void);
 void ui_passcode_glyph_update(RingObj *obj, u8 idx, f32 scale);
 u8 ui_passcode_wheel_update(WheelHalView *view, PasscodeWheelState *w, u8 pad, f32 alpha, f32 dt, u8 active, u16 menuId, u8 pulse);
@@ -1951,9 +1948,9 @@ void Title_MainRun(u8 a, u8 b) {
     backdrop_shadow_create(F5_PTR_GET(g_TitleFrontendPool, void), F5_PTR_GET(g_TitlePanelBackdrop, Backdrop), 8.0f, 0x14);
     for (i = 0; i < 3; i++) {
         FontLayer *l;
-        g_TitleSaveSlots[i].picture = Backdrop_CreateSub(F5_PTR_GET(g_TitleSheetBackdrop, Backdrop), 0x100, 0xA0, 0, 0x100, 0xA0);
-        backdrop_shadow_create(F5_PTR_GET(g_TitleFrontendPool, void), g_TitleSaveSlots[i].picture, 12.0f, 0x14);
-        l = Backdrop_GetLayer(g_TitleSaveSlots[i].picture);
+        F5_PTR_SET(g_TitleSaveSlots[i].picture, Backdrop, Backdrop_CreateSub(F5_PTR_GET(g_TitleSheetBackdrop, Backdrop), 0x100, 0xA0, 0, 0x100, 0xA0));
+        backdrop_shadow_create(F5_PTR_GET(g_TitleFrontendPool, void), F5_PTR_GET(g_TitleSaveSlots[i].picture, Backdrop), 12.0f, 0x14);
+        l = Backdrop_GetLayer(F5_PTR_GET(g_TitleSaveSlots[i].picture, Backdrop));
         l->flags |= 0x20;
         ui_layer_list_insert_sorted(F5_PTR_GET(g_TitleFrontendPool, void), l, 0x14);
     }
@@ -2031,15 +2028,15 @@ void Title_MainRun(u8 a, u8 b) {
             }
         }
         F5_PTR_SET(g_TitleLogoNodes, Node, NULL);
-        g_TitleView.root = NULL;
-        g_TitleView.lights = NULL;
-        g_TitleView.bitmaps = NULL;
+        F5_PTR_SET(g_TitleView.root, void, NULL);
+        F5_PTR_SET(g_TitleView.lights, void, NULL);
+        F5_PTR_SET(g_TitleView.bitmaps, void, NULL);
         dc0_retry_wait();
         ring_cursor_zeroer();
-        g_TitleView.backBitmaps = Backdrop_GetLayer(F5_PTR_GET(g_TitleBackdrop, Backdrop));
+        F5_PTR_SET(g_TitleView.backBitmaps, void, Backdrop_GetLayer(F5_PTR_GET(g_TitleBackdrop, Backdrop)));
         dl_segment_begin(&g_TitleView);
         frame_counter_reset();
-        g_TitleView.backBitmaps = NULL;
+        F5_PTR_SET(g_TitleView.backBitmaps, void, NULL);
 
         switch (state) {
         case TITLE_STATE_MENU:
@@ -2159,7 +2156,7 @@ void Title_MainRun(u8 a, u8 b) {
                         g_GameInfo.flags |= 0x200;
                         goto L_switch_screen;
                     case MENUITEM_SELECT_SLOT:
-                        if (g_TitleSaveSlots[g_TitleCardSel].savedGame == NULL) {
+                        if (F5_PTR_GET(g_TitleSaveSlots[g_TitleCardSel].savedGame, void) == NULL) {
                             sndFXStart(0x7A, 0x3C, 0x40);
                             nameLen = 0;
                             g_TitleSlotFade = 1.0f;
@@ -2202,7 +2199,7 @@ void Title_MainRun(u8 a, u8 b) {
                     }
                     case MENUITEM_CONFIRM_NEW_PILOT:
                         sndFXStart(0x17, 0x5F, 0x40);
-                        save_slot_new_game(menu->items[0], g_TitleCardSel);
+                        save_slot_new_game(F5_PTR_GET(menu->items[0], char), g_TitleCardSel);
                         slotUsed = 0;
                         goto L_slot_out;
                     case MENUITEM_CANCEL_NEW_PILOT:
@@ -2214,7 +2211,7 @@ void Title_MainRun(u8 a, u8 b) {
                         state = 9;
                         break;
                     case MENUITEM_ERASE_SLOT:
-                        if (g_TitleSaveSlots[g_TitleCardSel].savedGame != NULL) {
+                        if (F5_PTR_GET(g_TitleSaveSlots[g_TitleCardSel].savedGame, void) != NULL) {
                             sndFXStart(0x69, 0x64, 0x40);
                             Menu_SetPending(menu, string_table_get(0xBD));
                             Title_StepConfirm(1, state, dt, menu, menuT, a);
@@ -2244,8 +2241,8 @@ void Title_MainRun(u8 a, u8 b) {
                         state = 0x10;
                         break;
                     case MENUITEM_PASSCODE_SUBMIT:
-                        Passcode_Submit(menu->items[0]);
-                        strcpy(menu->items[0], "--------");
+                        Passcode_Submit(F5_PTR_GET(menu->items[0], char));
+                        strcpy(F5_PTR_GET(menu->items[0], char), "--------");
                         Menu_ShowItems(menu, 1, 0);
                         codeLen = 0;
                         if (g_GameInfo.progress & 0x20) {
@@ -2424,8 +2421,8 @@ void Title_MainRun(u8 a, u8 b) {
                 if (carTitleSet == 0) {
                     if ((carPos > 0.5f && carVel > 0.0f) || (carPos < 0.5f && carVel < 0.0f)) {
                         Frontend_FormatTitle(g_TitleMenuText);
-                        menu->title = g_TitleMenuText;
-                        Font_SetText(5, menu->title, 9, menu->titleOffX - 0x100,
+                        F5_PTR_SET(menu->title, char, g_TitleMenuText);
+                        Font_SetText(5, F5_PTR_GET(menu->title, char), 9, menu->titleOffX - 0x100,
                                       (s16)(-0x48 - (s32)(menu->count * 0x24) / 2 + menu->baseY + menu->titleOffY));
                         menu->shadow = 0.0f;
                         ControlDiagram_SetLabels(ctrlBtns, g_GameInfo.controlScheme);
@@ -2463,7 +2460,7 @@ void Title_MainRun(u8 a, u8 b) {
                 F5_PTR_GET(g_TitlePanelBackdrop, Backdrop)->shadowH = g_TitleBiographyDefs[g_TitleBiographyPage].height;
                 Backdrop_CopyTileIds(F5_PTR_GET(g_TitlePanelBackdrop, Backdrop), F5_PTR_GET(g_TitleSheetBackdrop, Backdrop), 0);
                 infoStage = 1;
-                jpeg_stream_request(F5_PTR_GET(g_TitlePanelBackdrop, Backdrop), g_TitleBiographyDefs[g_TitleBiographyPage].picture);
+                jpeg_stream_request(F5_PTR_GET(g_TitlePanelBackdrop, Backdrop), F5_PTR_GET(g_TitleBiographyDefs[g_TitleBiographyPage].picture, char));
                 Backdrop_SetPosition(F5_PTR_GET(g_TitlePanelBackdrop, Backdrop), (s16)(g_TitleBiographyDefs[g_TitleBiographyPage].x + (u16)-0x100),
                                    (s16)(g_TitleBiographyDefs[g_TitleBiographyPage].y + (u16)-0xE0));
                 sndSeqVolume(0x3C, 0x1F4, g_TitleSongSeq, 0);
@@ -2600,7 +2597,7 @@ void Title_MainRun(u8 a, u8 b) {
             }
             t = (g_TitleSlotFade < 0.5f) ? 0.5f : g_TitleSlotFade;
             SaveSlots_SetColours((t - 0.5f) * 2.0f, 1, 1, 0, 0);
-            layer = Backdrop_GetLayer(g_TitleSaveSlots[g_TitleCardSel].picture);
+            layer = Backdrop_GetLayer(F5_PTR_GET(g_TitleSaveSlots[g_TitleCardSel].picture, Backdrop));
             switch (newStage) {
             case NEWPILOT_STAGE_FADE_OUT:
                 layer->flags |= 1;
@@ -2635,7 +2632,7 @@ void Title_MainRun(u8 a, u8 b) {
                 if (F5_PTR_GET(g_TitleWheelText, WheelObj)->speed == 0.0f) {
                     if (Input_GetMenuKeys(a) & 0x9000) {
                         if (nameLen < 3) {
-                            menu->items[0][nameLen++] = F5_PTR_GET(g_TitleWheelLetters, u8)[letter];
+                            F5_PTR_GET(menu->items[0], char)[nameLen++] = F5_PTR_GET(g_TitleWheelLetters, u8)[letter];
                             sndFXStart(0x30, 0x50, 0x40);
                             Menu_ShowItems(menu, 1, 0);
                         } else {
@@ -2645,7 +2642,7 @@ void Title_MainRun(u8 a, u8 b) {
                     if (Input_GetMenuKeys(a) & 0x4000) {
                         if (nameLen > 0) {
                             sndFXStart(0x7B, 0x7F, 0x40);
-                            menu->items[0][--nameLen] = '-';
+                            F5_PTR_GET(menu->items[0], char)[--nameLen] = '-';
                             Menu_ShowItems(menu, 1, 0);
                         } else {
                             sndFXStart(0x18, 0x64, 0x40);
@@ -2670,7 +2667,7 @@ void Title_MainRun(u8 a, u8 b) {
             break;
 
         case TITLE_STATE_SLOT_CANCEL:
-            layer = Backdrop_GetLayer(g_TitleSaveSlots[g_TitleCardSel].picture);
+            layer = Backdrop_GetLayer(F5_PTR_GET(g_TitleSaveSlots[g_TitleCardSel].picture, Backdrop));
             switch (eraseStage) {
             case ERASE_CANCEL_FADE_OUT:
                 eraseFade += dt * 2.0f;
@@ -2746,7 +2743,7 @@ void Title_MainRun(u8 a, u8 b) {
                 if (g_TitleEraseFade > 1.0f) {
                     g_TitleEraseFade = 1.0f;
                 }
-                layer = Backdrop_GetLayer(g_TitleSaveSlots[g_TitleCardSel].picture);
+                layer = Backdrop_GetLayer(F5_PTR_GET(g_TitleSaveSlots[g_TitleCardSel].picture, Backdrop));
                 layer->flags |= 1;
                 layer->color.a = (u8)(u32)((1.0f - g_TitleEraseFade) * 255.0f);
                 if (g_TitleEraseFade == 1.0f) {
@@ -2773,7 +2770,7 @@ void Title_MainRun(u8 a, u8 b) {
                 if (F5_PTR_GET(g_TitleWheelText, WheelObj)->speed == 0.0f) {
                     if (Input_GetMenuKeys(a) & 0x9000) {
                         if (codeLen < 8) {
-                            menu->items[0][codeLen++] = F5_PTR_GET(g_TitleWheelLetters, u8)[letter];
+                            F5_PTR_GET(menu->items[0], char)[codeLen++] = F5_PTR_GET(g_TitleWheelLetters, u8)[letter];
                             sndFXStart(0x30, 0x50, 0x40);
                             Menu_ShowItems(menu, 1, 0);
                         } else {
@@ -2783,7 +2780,7 @@ void Title_MainRun(u8 a, u8 b) {
                     if (Input_GetMenuKeys(a) & 0x4000) {
                         if (codeLen > 0) {
                             sndFXStart(0x7B, 0x7F, 0x40);
-                            menu->items[0][--codeLen] = '-';
+                            F5_PTR_GET(menu->items[0], char)[--codeLen] = '-';
                             Menu_ShowItems(menu, 1, 0);
                         } else {
                             sndFXStart(0x18, 0x64, 0x40);
@@ -2996,7 +2993,7 @@ void Title_MainRun(u8 a, u8 b) {
         Title_UpdateLogoFade(&g_TitleView, 1.0f, g_TitleFrontendTimer);
         Slider_SetStyle(0, 1.0f);
         Menu_UpdatePending(menu, dt);
-        layer = Backdrop_GetLayer(g_TitleSaveSlots[g_TitleCardSel].picture);
+        layer = Backdrop_GetLayer(F5_PTR_GET(g_TitleSaveSlots[g_TitleCardSel].picture, Backdrop));
         if (ui_layer_list_is_visible(F5_PTR_GET(g_TitleFrontendPool, void), layer) & 0xFF) {
             Title_SetFontAlpha(((f32)layer->color.a / 255.0f) * g_TitleCardTextFade);
             slotVis = 1;
@@ -3007,7 +3004,7 @@ void Title_MainRun(u8 a, u8 b) {
         {
             u16 j;
             for (j = 0; j < 3; j++) {
-                backdrop_shadow_update(F5_PTR_GET(g_TitleFrontendPool, void), F5_PTR_GET(g_TitleFrontendPool, void), g_TitleSaveSlots[j].picture, -2.0f);
+                backdrop_shadow_update(F5_PTR_GET(g_TitleFrontendPool, void), F5_PTR_GET(g_TitleFrontendPool, void), F5_PTR_GET(g_TitleSaveSlots[j].picture, Backdrop), -2.0f);
             }
         }
         if (F5_PTR_GET(g_TitleSpeechQueue, void) != NULL) {
@@ -3017,18 +3014,18 @@ void Title_MainRun(u8 a, u8 b) {
             }
         }
         if (state == 2) {
-            StarMesh *mesh = star->mesh;
+            StarMesh *mesh = F5_PTR_GET(star->mesh, StarMesh);
             void *p = mesh->local;
             hal_MtxSetScale(p, 0.35664f, 0.14275f, 1.0f);
             vec3_add_inplace(p, -0.00168f, -0.00081f, 2.41421f);
             do {
                 p = &mesh->node;
-                mesh->node.next = g_TitleView.root;
-                if (mesh->node.next != NULL) {
-                    mesh->node.next->prev = p;
+                F5_PTR_SET(mesh->node.next, Node, F5_PTR_GET(g_TitleView.root, void));
+                if (F5_PTR_GET(mesh->node.next, Node) != NULL) {
+                    F5_PTR_SET(F5_PTR_GET(mesh->node.next, Node)->prev, Node, p);
                 }
-                ((Node *)p)->prev = NULL;
-                g_TitleView.root = p;
+                F5_PTR_SET(((Node *)p)->prev, Node, NULL);
+                F5_PTR_SET(g_TitleView.root, void, p);
             } while (0);
         }
         if (!(b & 2) || lb8 < 0.0f) {
@@ -3066,20 +3063,20 @@ void Title_MainRun(u8 a, u8 b) {
         if (quit == 1) {
             break;
         }
-        g_TitleView.bitmaps = LayerPool_BuildDrawList(F5_PTR_GET(g_TitleFrontendPool2, void));
-        g_TitleView.backBitmaps = LayerPool_BuildDrawList(F5_PTR_GET(g_TitleFrontendPool, void));
+        F5_PTR_SET(g_TitleView.bitmaps, void, LayerPool_BuildDrawList(F5_PTR_GET(g_TitleFrontendPool2, void)));
+        F5_PTR_SET(g_TitleView.backBitmaps, void, LayerPool_BuildDrawList(F5_PTR_GET(g_TitleFrontendPool, void)));
         dl_segment_begin(&g_TitleView);
         if (F5_PTR_GET(g_TitleLogoNodes, Node) != NULL) {
             frame_counter_reset();
-            g_TitleView.bitmaps = NULL;
-            g_TitleView.backBitmaps = NULL;
-            g_TitleView.root = F5_PTR_GET(g_TitleLogoNodes, Node);
+            F5_PTR_SET(g_TitleView.bitmaps, void, NULL);
+            F5_PTR_SET(g_TitleView.backBitmaps, void, NULL);
+            F5_PTR_SET(g_TitleView.root, void, F5_PTR_GET(g_TitleLogoNodes, Node));
             dl_segment_begin(&g_TitleView);
         }
         frame_counter_reset();
-        g_TitleView.bitmaps = LayerPool_BuildDrawList(F5_PTR_GET(g_TitleHsHiddenPool, void));
-        g_TitleView.backBitmaps = NULL;
-        g_TitleView.root = NULL;
+        F5_PTR_SET(g_TitleView.bitmaps, void, LayerPool_BuildDrawList(F5_PTR_GET(g_TitleHsHiddenPool, void)));
+        F5_PTR_SET(g_TitleView.backBitmaps, void, NULL);
+        F5_PTR_SET(g_TitleView.root, void, NULL);
         dl_segment_begin(&g_TitleView);
         dl_frame_seal();
         frame_post_seal_gc();
@@ -3142,11 +3139,11 @@ void Title_CreateLogo(void) {
     g_TitleLogoShadowLayer.color.g = 0;
     g_TitleLogoShadowLayer.color.b = 0;
     g_TitleLogoShadowLayer.color.a = 0;
-    g_TitleLogoShadowLayer.mats = (u16 *)heap_alloc(s->cols * (s->rows << 1), 0);
-    c_memcpy(g_TitleLogoShadowLayer.mats, s->mats, s->cols * (s->rows << 1));
+    F5_PTR_SET(g_TitleLogoShadowLayer.mats, u16, (u16 *)heap_alloc(s->cols * (s->rows << 1), 0));
+    c_memcpy(F5_PTR_GET(g_TitleLogoShadowLayer.mats, u16), F5_PTR_GET(s->mats, u16), s->cols * (s->rows << 1));
     for (y = 0; y < s->rows - 1; y++) {
         for (x = 0; x < s->cols - 1; x++) {
-            g_TitleLogoShadowLayer.mats[y * s->cols + x] = 0xFFFF;
+            F5_PTR_GET(g_TitleLogoShadowLayer.mats, u16)[y * s->cols + x] = 0xFFFF;
         }
     }
     ui_layer_list_insert_sorted(F5_PTR_GET(g_TitleFrontendPool, void), &g_TitleLogoShadowLayer, 0x25);
@@ -3186,28 +3183,28 @@ void SaveSlots_Load(void) {
         void *arg;
         if ((mask >> i) & 1) {
             u8 val;
-            g_TitleSaveSlots[i].savedGame = save_slot_get_ptr(i);
-            val = ((SaveData *)g_TitleSaveSlots[i].savedGame)->f05;
+            F5_PTR_SET(g_TitleSaveSlots[i].savedGame, void, save_slot_get_ptr(i));
+            val = ((SaveData *)F5_PTR_GET(g_TitleSaveSlots[i].savedGame, void))->f05;
             if (val > 15) {
                 val = 15;
             }
             sprintf(buf, (char *)s_cr_9474, val);
-            name_table_entry_walk(g_TitleSaveSlots[i].name, g_TitleSaveSlots[i].savedGame);
+            name_table_entry_walk(g_TitleSaveSlots[i].name, F5_PTR_GET(g_TitleSaveSlots[i].savedGame, void));
             if (strlen(g_TitleSaveSlots[i].name) != 3) {
                 *(Name4 *)g_TitleSaveSlots[i].name = *(const Name4 *)"---";
             }
-            g_TitleSaveSlots[i].active = ((SaveData *)g_TitleSaveSlots[i].savedGame)->f04;
-            save_medals_unpack(g_TitleSaveSlots[i].savedGame, info);
+            g_TitleSaveSlots[i].active = ((SaveData *)F5_PTR_GET(g_TitleSaveSlots[i].savedGame, void))->f04;
+            save_medals_unpack(F5_PTR_GET(g_TitleSaveSlots[i].savedGame, void), info);
             arg = info;
         } else {
-            g_TitleSaveSlots[i].savedGame = NULL;
+            F5_PTR_SET(g_TitleSaveSlots[i].savedGame, void, NULL);
             g_TitleSaveSlots[i].active = 0;
             *(Name4 *)g_TitleSaveSlots[i].name = *(const Name4 *)"---";
             sprintf(buf, "empty");
             arg = NULL;
         }
         Title_FormatMedals(arg);
-        Backdrop_CopyTileIds(g_TitleSaveSlots[i].picture, F5_PTR_GET(g_TitleSheetBackdrop, Backdrop), i * 20);
+        Backdrop_CopyTileIds(F5_PTR_GET(g_TitleSaveSlots[i].picture, Backdrop), F5_PTR_GET(g_TitleSheetBackdrop, Backdrop), i * 20);
         SaveSlots_Select(i, buf);
         g_TitleSaveSlots[i].fade = 0.0f;
         g_TitleSaveSlots[i].scale = 1.0f;
@@ -3271,7 +3268,7 @@ void SaveSlots_Refresh(u8 slot, char *newName, f32 dt) {
             }
             if (g_TitleSaveSlots[i].fade <= 0.0f) {
                 g_TitleSaveSlots[i].fade = 0.0f;
-                g_TitleSaveSlots[i].reqId = jpeg_stream_request(g_TitleSaveSlots[i].picture, g_TitleSaveSlots[i].bgName);
+                g_TitleSaveSlots[i].reqId = jpeg_stream_request(F5_PTR_GET(g_TitleSaveSlots[i].picture, Backdrop), g_TitleSaveSlots[i].bgName);
                 g_TitleSaveSlots[i].isLoaded = 0;
                 g_TitleSaveSlots[i].state = 0;
             }
@@ -3309,7 +3306,7 @@ void SaveSlots_Refresh(u8 slot, char *newName, f32 dt) {
     }
 
     for (i = 0; i < 3; i++) {
-        Layer *l = Backdrop_GetLayer(g_TitleSaveSlots[i].picture);
+        Layer *l = Backdrop_GetLayer(F5_PTR_GET(g_TitleSaveSlots[i].picture, Backdrop));
         f32 a;
         u8 alpha;
 
@@ -3357,12 +3354,12 @@ u8 SaveSlots_GetSlotIndex(SaveMenu *m) {
     s8 idx;
 
     idx = (3 - g_TitleCardTurn) % 3;
-    m->s0 = g_TitleSaveSlots[idx].name;
-    m->s1 = string_table_get(g_TitleSaveSlots[idx].active + 0xA6);
-    m->s2 = g_TitleSaveSlots[(idx + 1) % 3].name;
-    m->s3 = g_TitleSaveSlots[(idx + 2) % 3].name;
-    if (g_TitleSaveSlots[idx].savedGame != NULL) {
-        save_medals_unpack(g_TitleSaveSlots[idx].savedGame, sp10);
+    F5_PTR_SET(m->s0, char, g_TitleSaveSlots[idx].name);
+    F5_PTR_SET(m->s1, void, string_table_get(g_TitleSaveSlots[idx].active + 0xA6));
+    F5_PTR_SET(m->s2, char, g_TitleSaveSlots[(idx + 1) % 3].name);
+    F5_PTR_SET(m->s3, char, g_TitleSaveSlots[(idx + 2) % 3].name);
+    if (F5_PTR_GET(g_TitleSaveSlots[idx].savedGame, void) != NULL) {
+        save_medals_unpack(F5_PTR_GET(g_TitleSaveSlots[idx].savedGame, void), sp10);
         Title_FormatMedals(sp10);
     } else {
         Title_FormatMedals(NULL);
@@ -3382,7 +3379,7 @@ void SaveSlots_Update(f32 arg0) {
         f32 ang;
 
         c = (SaveCardLayout *)&g_TitleSaveSlots[i];
-        l = Backdrop_GetLayer(c->bd);
+        l = Backdrop_GetLayer(F5_PTR_GET(c->bd, void));
         ang = 2.0f * (arg0 + 0.5f) * 3.1415927f;
         c->x = (s16)((__sinf(ang + ((f32)i * 2.0944057f)) * 180.0f) - 128.0f);
         c->y = (s16)((__cosf(ang + ((f32)i * 2.0944057f)) * 140.0f) - 20.0f);
@@ -3433,9 +3430,9 @@ void Title_InitGoldMedals(void) {
     g_TitleView.f10 = 0x200;
     g_TitleView.f14 = 0x1C0;
     g_TitleView.f18 = 0x100;
-    g_TitleView.lights = NULL;
-    g_TitleView.bitmaps = NULL;
-    g_TitleView.backBitmaps = NULL;
+    F5_PTR_SET(g_TitleView.lights, void, NULL);
+    F5_PTR_SET(g_TitleView.bitmaps, void, NULL);
+    F5_PTR_SET(g_TitleView.backBitmaps, void, NULL);
     g_TitleView.f1C = 0xE0;
     g_TitleView.f20 = 45.0f;
     g_TitleView.f24 = 0.1171875f;
@@ -3518,7 +3515,7 @@ void TitleText_Draw(HalViewMtx *view, f32 alpha) {
 
     dl_segment_begin(view);
     frame_counter_reset();
-    view->root = NULL;
+    F5_PTR_SET(view->root, HalMtxNode, NULL);
     if (alpha > 0.05f) {
         hal_MtxSetScale(&mtx, alpha * 0.12f, alpha * 0.11f, alpha * 0.12f);
         sincos_rotate_buffer_scaled(&mtx, (__sinf(g_TitleFrontendTimer / 45.0f) * 2.0f) + 2.5f);
@@ -3530,35 +3527,35 @@ void TitleText_Draw(HalViewMtx *view, f32 alpha) {
             node = hob_inst_find_node_by_name((void *)g_TitleHelmetInst, name, 0);
             node->mtx = mtx;
             do {
-                node->next = view->root;
-                if (node->next != NULL) {
-                    node->next->prev = node;
+                F5_PTR_SET(node->next, HalMtxNode, F5_PTR_GET(view->root, HalMtxNode));
+                if (F5_PTR_GET(node->next, HalMtxNode) != NULL) {
+                    F5_PTR_SET(F5_PTR_GET(node->next, HalMtxNode)->prev, HalMtxNode, node);
                 }
-                node->prev = NULL;
-                view->root = node;
+                F5_PTR_SET(node->prev, HalMtxNode, NULL);
+                F5_PTR_SET(view->root, HalMtxNode, node);
             } while (0);
         }
         dl_segment_begin(view);
         frame_counter_reset();
-        view->root = NULL;
+        F5_PTR_SET(view->root, HalMtxNode, NULL);
         for (i = 0; i < 2; i++) {
             HalMtxNode *node;
             sprintf(name, (char *)s_cr_95f4, 3 - i);
             node = hob_inst_find_node_by_name((void *)g_TitleHelmetInst, name, 0);
             node->mtx = mtx;
             do {
-                node->next = view->root;
-                if (node->next != NULL) {
-                    node->next->prev = node;
+                F5_PTR_SET(node->next, HalMtxNode, F5_PTR_GET(view->root, HalMtxNode));
+                if (F5_PTR_GET(node->next, HalMtxNode) != NULL) {
+                    F5_PTR_SET(F5_PTR_GET(node->next, HalMtxNode)->prev, HalMtxNode, node);
                 }
-                node->prev = NULL;
-                view->root = node;
+                F5_PTR_SET(node->prev, HalMtxNode, NULL);
+                F5_PTR_SET(view->root, HalMtxNode, node);
             } while (0);
         }
     }
 }
 
-void ui_screen_controller_model_update(ObjNode **head, f32 arg1, f32 arg2, f32 arg3) {
+void ui_screen_controller_model_update(F5Ptr32 *head, f32 arg1, f32 arg2, f32 arg3) {
     char buf[0x10];
     Mtx mtx;
     u8 i;
@@ -3583,12 +3580,12 @@ void ui_screen_controller_model_update(ObjNode **head, f32 arg1, f32 arg2, f32 a
             sprintf(buf, (char *)s_cr_95f4, 4 - i);
             obj = hob_inst_find_node_by_name(F5_PTR_GET(g_TitleControllerInst, void), buf, 0);
             obj->mtx = mtx;
-            obj->next = *head;
-            if (obj->next != NULL) {
-                obj->next->prev = obj;
+            F5_PTR_SET(obj->next, ObjNode, F5_PTR_LOAD(head, ObjNode));
+            if (F5_PTR_GET(obj->next, ObjNode) != NULL) {
+                F5_PTR_SET(F5_PTR_GET(obj->next, ObjNode)->prev, ObjNode, obj);
             }
-            do { obj->prev = NULL; } while (0);
-            *head = obj;
+            do { F5_PTR_SET(obj->prev, ObjNode, NULL); } while (0);
+            F5_PTR_STORE(head, ObjNode, obj);
         }
     }
 }
@@ -3616,14 +3613,14 @@ void Tally_UpdateFlash(View *view, f32 fade, f32 t) {
         rot_matrix_angle_neg_call(F5_PTR_GET(g_TitleRebelLogoInsts[0], ModelInst)->mtx, (__sinf(t / 47.0f) * 2.5f) + (__sinf(t / 53.0f) * 1.1f));
         rot_matrix_angle_fill(F5_PTR_GET(g_TitleRebelLogoInsts[0], ModelInst)->mtx, (math_ease_in_out_quad(fade) * 360.0f) + 180.0f);
         vec3_add_inplace(F5_PTR_GET(g_TitleRebelLogoInsts[0], ModelInst)->mtx, 0.0f, -0.099999994f, 15.0f);
-        view->light = g_TitleRebelLights;
+        F5_PTR_SET(view->light, void, g_TitleRebelLights);
         Model_SetDrawFlags(F5_PTR_GET(g_TitleRebelLogoInsts[0], ModelInst), 0, 0x20, 0x100000);
 
-        if ((F5_PTR_GET(g_TitleRebelLogoInsts[0], ModelInst)->node.next = view->root) != NULL) {
-            F5_PTR_GET(g_TitleRebelLogoInsts[0], ModelInst)->node.next->prev = &F5_PTR_GET(g_TitleRebelLogoInsts[0], ModelInst)->node;
+        if (F5_PTR_SET(F5_PTR_GET(g_TitleRebelLogoInsts[0], ModelInst)->node.next, ListNode, F5_PTR_GET(view->root, ListNode)) != NULL) {
+            F5_PTR_SET(F5_PTR_GET(F5_PTR_GET(g_TitleRebelLogoInsts[0], ModelInst)->node.next, ListNode)->prev, ListNode, &F5_PTR_GET(g_TitleRebelLogoInsts[0], ModelInst)->node);
         }
-        F5_PTR_GET(g_TitleRebelLogoInsts[0], ModelInst)->node.prev = NULL;
-        view->root = &F5_PTR_GET(g_TitleRebelLogoInsts[0], ModelInst)->node;
+        F5_PTR_SET(F5_PTR_GET(g_TitleRebelLogoInsts[0], ModelInst)->node.prev, ListNode, NULL);
+        F5_PTR_SET(view->root, ListNode, &F5_PTR_GET(g_TitleRebelLogoInsts[0], ModelInst)->node);
     }
 }
 
@@ -3652,11 +3649,11 @@ void Title_UpdateLogoFade(void *arg0, f32 arg1, f32 unused2) {
                     rot_matrix_angle_fill(mtx, 180.0f);
                     vec3_add_inplace(mtx, tx, ty, 15.0f);
                     n = &inst->node;
-                    n->next = F5_PTR_GET(g_TitleLogoNodes, Node);
+                    F5_PTR_SET(n->next, Node, F5_PTR_GET(g_TitleLogoNodes, Node));
                     if (F5_PTR_GET(g_TitleLogoNodes, Node) != NULL) {
-                        F5_PTR_GET(g_TitleLogoNodes, Node)->prev = n;
+                        F5_PTR_SET(F5_PTR_GET(g_TitleLogoNodes, Node)->prev, Node, n);
                     }
-                    n->prev = NULL;
+                    F5_PTR_SET(n->prev, Node, NULL);
                     F5_PTR_SET(g_TitleLogoNodes, Node, n);
                 }
             }
@@ -3684,13 +3681,13 @@ MenuPageLayout *DeviceText(u8 page, u8 arg1, u8 arg2) {
 
     switch (page) {
     case MENUPAGE_TITLE:
-        g_TitleMenuLayout.title = k_str_title_empty;
+        F5_PTR_SET(g_TitleMenuLayout.title, char, k_str_title_empty);
         g_TitleMenuLayout.baseY = 0xA5;
-        g_TitleMenuLayout.items[i] = string_table_get(0xB6);
+        F5_PTR_SET(g_TitleMenuLayout.items[i], char, string_table_get(0xB6));
         g_TitleMenuLayout.itemType[i] = 1;
         g_TitleMenuLayout.itemParam[i] = 1;
         i++;
-        g_TitleMenuLayout.items[i] = string_table_get(0xB7);
+        F5_PTR_SET(g_TitleMenuLayout.items[i], char, string_table_get(0xB7));
         g_TitleMenuLayout.itemType[i] = 1;
         g_TitleMenuLayout.itemParam[i] = 2;
         i++;
@@ -3698,21 +3695,21 @@ MenuPageLayout *DeviceText(u8 page, u8 arg1, u8 arg2) {
         g_TitleMenuLayout.offset[1].x = -0x8F;
         break;
     case MENUPAGE_SAVE_SLOTS:
-        g_TitleMenuLayout.title = string_table_get(0xBC);
+        F5_PTR_SET(g_TitleMenuLayout.title, char, string_table_get(0xBC));
         g_TitleMenuLayout.baseY = -0x23;
-        g_TitleMenuLayout.items[i] = k_str_title_empty;
+        F5_PTR_SET(g_TitleMenuLayout.items[i], char, k_str_title_empty);
         g_TitleMenuLayout.itemType[i] = 3;
         i++;
-        g_TitleMenuLayout.items[i] = k_str_title_empty;
+        F5_PTR_SET(g_TitleMenuLayout.items[i], char, k_str_title_empty);
         g_TitleMenuLayout.itemType[i] = 0;
         i++;
-        g_TitleMenuLayout.items[i] = k_str_title_empty;
+        F5_PTR_SET(g_TitleMenuLayout.items[i], char, k_str_title_empty);
         g_TitleMenuLayout.itemType[i] = 0;
         i++;
-        g_TitleMenuLayout.items[i] = k_str_title_empty;
+        F5_PTR_SET(g_TitleMenuLayout.items[i], char, k_str_title_empty);
         g_TitleMenuLayout.itemType[i] = 0;
         i++;
-        g_TitleMenuLayout.items[i] = string_table_get(0xBD);
+        F5_PTR_SET(g_TitleMenuLayout.items[i], char, string_table_get(0xBD));
         g_TitleMenuLayout.itemType[i] = 9;
         i++;
         SaveSlots_GetSlotIndex(&g_TitleMenuLayout);
@@ -3730,36 +3727,36 @@ MenuPageLayout *DeviceText(u8 page, u8 arg1, u8 arg2) {
         break;
     case MENUPAGE_OPTIONS:
         g_TitleMenuLayout.backPage = 0;
-        g_TitleMenuLayout.title = string_table_get(0xB7);
+        F5_PTR_SET(g_TitleMenuLayout.title, char, string_table_get(0xB7));
         if (g_GameProgressFlags & 0x180000) {
-            g_TitleMenuLayout.items[i] = string_table_get(0xC0);
+            F5_PTR_SET(g_TitleMenuLayout.items[i], char, string_table_get(0xC0));
             g_TitleMenuLayout.itemType[i] = 1;
             g_TitleMenuLayout.itemParam[i] = 8;
             i++;
-            g_TitleMenuLayout.items[i] = string_table_get(0xC1);
+            F5_PTR_SET(g_TitleMenuLayout.items[i], char, string_table_get(0xC1));
             g_TitleMenuLayout.itemType[i] = 1;
             g_TitleMenuLayout.itemParam[i] = 4;
             i++;
-            g_TitleMenuLayout.items[i] = string_table_get(0xF1);
+            F5_PTR_SET(g_TitleMenuLayout.items[i], char, string_table_get(0xF1));
             g_TitleMenuLayout.itemType[i] = 0x1A;
             i++;
-            g_TitleMenuLayout.items[i] = string_table_get(0xC3);
+            F5_PTR_SET(g_TitleMenuLayout.items[i], char, string_table_get(0xC3));
             g_TitleMenuLayout.itemType[i] = 1;
             g_TitleMenuLayout.itemParam[i] = 7;
             i++;
-            g_TitleMenuLayout.items[i] = string_table_get(0xC4);
+            F5_PTR_SET(g_TitleMenuLayout.items[i], char, string_table_get(0xC4));
             g_TitleMenuLayout.itemType[i] = 1;
             g_TitleMenuLayout.itemParam[i] = 3;
             i++;
-            g_TitleMenuLayout.items[i] = string_table_get(0xC5);
+            F5_PTR_SET(g_TitleMenuLayout.items[i], char, string_table_get(0xC5));
             g_TitleMenuLayout.itemType[i] = 1;
             g_TitleMenuLayout.itemParam[i] = 6;
             i++;
-            g_TitleMenuLayout.items[i] = string_table_get(0xC6);
+            F5_PTR_SET(g_TitleMenuLayout.items[i], char, string_table_get(0xC6));
             g_TitleMenuLayout.itemType[i] = 1;
             g_TitleMenuLayout.itemParam[i] = 5;
             i++;
-            g_TitleMenuLayout.items[i] = string_table_get(0xB8);
+            F5_PTR_SET(g_TitleMenuLayout.items[i], char, string_table_get(0xB8));
             g_TitleMenuLayout.itemType[i] = 0x19;
             i++;
             g_TitleMenuLayout.baseY = 0x14;
@@ -3769,33 +3766,33 @@ MenuPageLayout *DeviceText(u8 page, u8 arg1, u8 arg2) {
             g_TitleMenuLayout.offset[5].y = 0x14;
             g_TitleMenuLayout.offset[4].y = 0x14;
         } else {
-            g_TitleMenuLayout.items[i] = string_table_get(0xC0);
+            F5_PTR_SET(g_TitleMenuLayout.items[i], char, string_table_get(0xC0));
             g_TitleMenuLayout.itemType[i] = 1;
             g_TitleMenuLayout.itemParam[i] = 8;
             i++;
-            g_TitleMenuLayout.items[i] = string_table_get(0xC1);
+            F5_PTR_SET(g_TitleMenuLayout.items[i], char, string_table_get(0xC1));
             g_TitleMenuLayout.itemType[i] = 1;
             g_TitleMenuLayout.itemParam[i] = 4;
             i++;
-            g_TitleMenuLayout.items[i] = string_table_get(0xC3);
+            F5_PTR_SET(g_TitleMenuLayout.items[i], char, string_table_get(0xC3));
             g_TitleMenuLayout.itemType[i] = 1;
             g_TitleMenuLayout.itemParam[i] = 7;
             i++;
-            g_TitleMenuLayout.items[i] = k_str_title_empty;
+            F5_PTR_SET(g_TitleMenuLayout.items[i], char, k_str_title_empty);
             i++;
-            g_TitleMenuLayout.items[i] = string_table_get(0xC4);
+            F5_PTR_SET(g_TitleMenuLayout.items[i], char, string_table_get(0xC4));
             g_TitleMenuLayout.itemType[i] = 1;
             g_TitleMenuLayout.itemParam[i] = 3;
             i++;
-            g_TitleMenuLayout.items[i] = string_table_get(0xC5);
+            F5_PTR_SET(g_TitleMenuLayout.items[i], char, string_table_get(0xC5));
             g_TitleMenuLayout.itemType[i] = 1;
             g_TitleMenuLayout.itemParam[i] = 6;
             i++;
-            g_TitleMenuLayout.items[i] = string_table_get(0xC6);
+            F5_PTR_SET(g_TitleMenuLayout.items[i], char, string_table_get(0xC6));
             g_TitleMenuLayout.itemType[i] = 1;
             g_TitleMenuLayout.itemParam[i] = 5;
             i++;
-            g_TitleMenuLayout.items[i] = string_table_get(0xB8);
+            F5_PTR_SET(g_TitleMenuLayout.items[i], char, string_table_get(0xB8));
             g_TitleMenuLayout.itemType[i] = 0x19;
             i++;
             g_TitleMenuLayout.baseY = 0x1E;
@@ -3808,29 +3805,29 @@ MenuPageLayout *DeviceText(u8 page, u8 arg1, u8 arg2) {
         break;
     case MENUPAGE_GAME_OPTIONS:
         g_TitleMenuLayout.backPage = 2;
-        g_TitleMenuLayout.title = string_table_get(0xC4);
+        F5_PTR_SET(g_TitleMenuLayout.title, char, string_table_get(0xC4));
         i = Menu_FindItem(arg1, &g_TitleMenuLayout, 3, i, 0);
         sprintf(g_TitleMenuText, "%s: %s", string_table_get(0xC8), string_table_get(g_TitleLanguageText[g_language]));
         if (Frontend_IsLowMemory()) {
-            g_TitleMenuLayout.items[i] = string_table_get(0xC8);
+            F5_PTR_SET(g_TitleMenuLayout.items[i], char, string_table_get(0xC8));
             g_TitleMenuLayout.itemType[i] = 1;
             g_TitleMenuLayout.itemParam[i] = 9;
             i++;
         } else {
-            g_TitleMenuLayout.items[i] = k_str_title_empty;
+            F5_PTR_SET(g_TitleMenuLayout.items[i], char, k_str_title_empty);
             i++;
         }
-        g_TitleMenuLayout.items[i] = string_table_get(0xC9);
+        F5_PTR_SET(g_TitleMenuLayout.items[i], char, string_table_get(0xC9));
         g_TitleMenuLayout.itemType[i] = 0xE;
         i++;
-        g_TitleMenuLayout.items[i] = string_table_get(0xB8);
+        F5_PTR_SET(g_TitleMenuLayout.items[i], char, string_table_get(0xB8));
         g_TitleMenuLayout.itemType[i] = 0x19;
         i++;
         break;
     case MENUPAGE_HIGHSCORES:
         g_TitleMenuLayout.backPage = 2;
-        g_TitleMenuLayout.title = string_table_get(0xC1);
-        g_TitleMenuLayout.items[i] = string_table_get(0xB8);
+        F5_PTR_SET(g_TitleMenuLayout.title, char, string_table_get(0xC1));
+        F5_PTR_SET(g_TitleMenuLayout.items[i], char, string_table_get(0xB8));
         g_TitleMenuLayout.itemType[i] = 0x19;
         i++;
         g_TitleMenuLayout.baseY = -0x5A;
@@ -3838,26 +3835,26 @@ MenuPageLayout *DeviceText(u8 page, u8 arg1, u8 arg2) {
         break;
     case MENUPAGE_BIOGRAPHY:
         g_TitleMenuLayout.backPage = 2;
-        g_TitleMenuLayout.title = string_table_get(g_TitleBiographyDefs[g_TitleBiographyPage].textId);
+        F5_PTR_SET(g_TitleMenuLayout.title, char, string_table_get(g_TitleBiographyDefs[g_TitleBiographyPage].textId));
         g_TitleMenuLayout.baseY = -0x28;
         if (g_TitleBiographyPage > 0) {
-            g_TitleMenuLayout.items[i] = "<<<";
+            F5_PTR_SET(g_TitleMenuLayout.items[i], char, "<<<");
             g_TitleMenuLayout.itemType[i] = 7;
             i++;
         } else {
-            g_TitleMenuLayout.items[i] = k_str_title_empty;
+            F5_PTR_SET(g_TitleMenuLayout.items[i], char, k_str_title_empty);
             g_TitleMenuLayout.itemType[i] = 0;
             i++;
         }
-        g_TitleMenuLayout.items[i] = string_table_get(0xB8);
+        F5_PTR_SET(g_TitleMenuLayout.items[i], char, string_table_get(0xB8));
         g_TitleMenuLayout.itemType[i] = 6;
         i++;
         if (g_TitleBiographyPage < Frontend_GetLastBiography(g_HighestLevel)) {
-            g_TitleMenuLayout.items[i] = ">>>";
+            F5_PTR_SET(g_TitleMenuLayout.items[i], char, ">>>");
             g_TitleMenuLayout.itemType[i] = 8;
             i++;
         } else {
-            g_TitleMenuLayout.items[i] = k_str_title_empty;
+            F5_PTR_SET(g_TitleMenuLayout.items[i], char, k_str_title_empty);
             g_TitleMenuLayout.itemType[i] = 0;
             i++;
         }
@@ -3868,54 +3865,54 @@ MenuPageLayout *DeviceText(u8 page, u8 arg1, u8 arg2) {
         g_TitleMenuLayout.offset[2].y = 0xC3;
         g_TitleMenuLayout.titleOffX = g_TitleBiographyDefs[g_TitleBiographyPage].titleOffX + 0x80;
         g_TitleMenuLayout.titleOffY = -0xA;
-        g_TitleMenuLayout.selected = (g_TitleMenuLastItem != -1 && strlen(g_TitleMenuLayout.items[g_TitleMenuLastItem]) != 0) ? g_TitleMenuLastItem : 1;
+        g_TitleMenuLayout.selected = (g_TitleMenuLastItem != -1 && strlen(F5_PTR_GET(g_TitleMenuLayout.items[g_TitleMenuLastItem], char)) != 0) ? g_TitleMenuLastItem : 1;
         break;
     case MENUPAGE_CONTROLLER:
         g_TitleMenuLayout.backPage = 2;
         Frontend_FormatTitle(g_TitleMenuText);
-        g_TitleMenuLayout.title = g_TitleMenuText;
+        F5_PTR_SET(g_TitleMenuLayout.title, char, g_TitleMenuText);
         g_TitleMenuLayout.baseY = -0x5A;
-        g_TitleMenuLayout.items[i] = string_table_get(0xB8);
+        F5_PTR_SET(g_TitleMenuLayout.items[i], char, string_table_get(0xB8));
         g_TitleMenuLayout.itemType[i] = 0x19;
         i++;
         g_TitleMenuLayout.offset[0].y = 0x109;
         break;
     case MENUPAGE_AUDIO:
         g_TitleMenuLayout.backPage = 2;
-        g_TitleMenuLayout.title = string_table_get(0xC5);
-        g_TitleMenuLayout.items[i] = string_table_get(0xCA);
+        F5_PTR_SET(g_TitleMenuLayout.title, char, string_table_get(0xC5));
+        F5_PTR_SET(g_TitleMenuLayout.items[i], char, string_table_get(0xCA));
         g_TitleMenuLayout.itemType[i] = 0x15;
         i++;
-        g_TitleMenuLayout.items[i] = string_table_get(0xCB);
+        F5_PTR_SET(g_TitleMenuLayout.items[i], char, string_table_get(0xCB));
         g_TitleMenuLayout.itemType[i] = 0x16;
         i++;
-        g_TitleMenuLayout.items[i] = string_table_get(0xCC);
+        F5_PTR_SET(g_TitleMenuLayout.items[i], char, string_table_get(0xCC));
         g_TitleMenuLayout.itemType[i] = 0x17;
         i++;
         i = Menu_FindItem(arg1, &g_TitleMenuLayout, 6, i, 0);
-        g_TitleMenuLayout.items[i] = k_str_title_empty;
+        F5_PTR_SET(g_TitleMenuLayout.items[i], char, k_str_title_empty);
         i++;
-        g_TitleMenuLayout.items[i] = string_table_get(0xC9);
+        F5_PTR_SET(g_TitleMenuLayout.items[i], char, string_table_get(0xC9));
         g_TitleMenuLayout.itemType[i] = 0xF;
         i++;
-        g_TitleMenuLayout.items[i] = string_table_get(0xB8);
+        F5_PTR_SET(g_TitleMenuLayout.items[i], char, string_table_get(0xB8));
         g_TitleMenuLayout.itemType[i] = 0x19;
         i++;
         break;
     case MENUPAGE_PASSCODE:
         g_TitleMenuLayout.backPage = 2;
-        g_TitleMenuLayout.title = string_table_get(0xC3);
+        F5_PTR_SET(g_TitleMenuLayout.title, char, string_table_get(0xC3));
         g_TitleMenuLayout.baseY = -0x19;
-        g_TitleMenuLayout.items[i] = "12345678";
+        F5_PTR_SET(g_TitleMenuLayout.items[i], char, "12345678");
         g_TitleMenuLayout.itemType[i] = 0x14;
         i++;
-        memcpy(g_TitleMenuLayout.items[0], "--------", 9);
-        g_TitleMenuLayout.items[i] = k_str_title_empty;
+        memcpy(F5_PTR_GET(g_TitleMenuLayout.items[0], char), "--------", 9);
+        F5_PTR_SET(g_TitleMenuLayout.items[i], char, k_str_title_empty);
         i++;
-        g_TitleMenuLayout.items[i] = string_table_get(0xCF);
+        F5_PTR_SET(g_TitleMenuLayout.items[i], char, string_table_get(0xCF));
         g_TitleMenuLayout.itemType[i] = 0x12;
         i++;
-        g_TitleMenuLayout.items[i] = string_table_get(0xB8);
+        F5_PTR_SET(g_TitleMenuLayout.items[i], char, string_table_get(0xB8));
         g_TitleMenuLayout.itemType[i] = 0x13;
         i++;
         g_TitleMenuLayout.offset[2].y = 0x8E;
@@ -3925,36 +3922,36 @@ MenuPageLayout *DeviceText(u8 page, u8 arg1, u8 arg2) {
         break;
     case MENUPAGE_LANGUAGE:
         g_TitleMenuLayout.backPage = 3;
-        g_TitleMenuLayout.title = string_table_get(0xC8);
-        g_TitleMenuLayout.items[i] = string_table_get(0x8E);
+        F5_PTR_SET(g_TitleMenuLayout.title, char, string_table_get(0xC8));
+        F5_PTR_SET(g_TitleMenuLayout.items[i], char, string_table_get(0x8E));
         g_TitleMenuLayout.itemType[i] = 0x18;
         g_TitleMenuLayout.itemParam[i] = 0;
         i++;
-        g_TitleMenuLayout.items[i] = string_table_get(0x8F);
+        F5_PTR_SET(g_TitleMenuLayout.items[i], char, string_table_get(0x8F));
         g_TitleMenuLayout.itemType[i] = 0x18;
         g_TitleMenuLayout.itemParam[i] = 1;
         i++;
-        g_TitleMenuLayout.items[i] = string_table_get(0x90);
+        F5_PTR_SET(g_TitleMenuLayout.items[i], char, string_table_get(0x90));
         g_TitleMenuLayout.itemType[i] = 0x18;
         g_TitleMenuLayout.itemParam[i] = 2;
         i++;
         if (!(arg2 & 8)) {
-            g_TitleMenuLayout.items[i] = string_table_get(0xB8);
+            F5_PTR_SET(g_TitleMenuLayout.items[i], char, string_table_get(0xB8));
             g_TitleMenuLayout.itemType[i] = 0x19;
             i++;
         }
         break;
     case MENUPAGE_BONUS:
-        g_TitleMenuLayout.title = string_table_get(0xF1);
-        g_TitleMenuLayout.items[i] = string_table_get(0xF2);
+        F5_PTR_SET(g_TitleMenuLayout.title, char, string_table_get(0xF1));
+        F5_PTR_SET(g_TitleMenuLayout.items[i], char, string_table_get(0xF2));
         g_TitleMenuLayout.itemType[i] = 1;
         g_TitleMenuLayout.itemParam[i] = 0xC;
         i++;
-        g_TitleMenuLayout.items[i] = string_table_get(0xF3);
+        F5_PTR_SET(g_TitleMenuLayout.items[i], char, string_table_get(0xF3));
         g_TitleMenuLayout.itemType[i] = 1;
         g_TitleMenuLayout.itemParam[i] = 0xD;
         i++;
-        g_TitleMenuLayout.items[i] = string_table_get(0xB8);
+        F5_PTR_SET(g_TitleMenuLayout.items[i], char, string_table_get(0xB8));
         g_TitleMenuLayout.itemType[i] = 0x19;
         i++;
         g_TitleMenuLayout.scale[0] = 0.9f;
@@ -3962,18 +3959,18 @@ MenuPageLayout *DeviceText(u8 page, u8 arg1, u8 arg2) {
         g_TitleMenuLayout.scale[2] = 0.9f;
         break;
     case MENUPAGE_CONCERT_HALL:
-        g_TitleMenuLayout.title = k_str_title_empty;
+        F5_PTR_SET(g_TitleMenuLayout.title, char, k_str_title_empty);
         g_TitleMenuLayout.backPage = 0xB;
-        g_TitleMenuLayout.items[i] = "<<<";
+        F5_PTR_SET(g_TitleMenuLayout.items[i], char, "<<<");
         g_TitleMenuLayout.itemType[i] = 0x1C;
         i++;
-        g_TitleMenuLayout.items[i] = "MAY THE FORCE BE WITH YOU!!!!";
+        F5_PTR_SET(g_TitleMenuLayout.items[i], char, "MAY THE FORCE BE WITH YOU!!!!");
         g_TitleMenuLayout.itemType[i] = 0x1E;
         i++;
-        g_TitleMenuLayout.items[i] = ">>>";
+        F5_PTR_SET(g_TitleMenuLayout.items[i], char, ">>>");
         g_TitleMenuLayout.itemType[i] = 0x1D;
         i++;
-        name_table_entry_walk(g_TitleMenuLayout.items[1], g_JukeboxSongs[g_JukeboxSelectedIndex].name);
+        name_table_entry_walk(F5_PTR_GET(g_TitleMenuLayout.items[1], char), F5_PTR_GET(g_JukeboxSongs[g_JukeboxSelectedIndex].name, u8));
         g_TitleMenuLayout.offset[0].x = -0xC8;
         g_TitleMenuLayout.offset[0].y = 0x7D;
         g_TitleMenuLayout.offset[1].y = 0x59;
@@ -3985,8 +3982,8 @@ MenuPageLayout *DeviceText(u8 page, u8 arg1, u8 arg2) {
         g_TitleMenuLayout.scale[2] = 0.9f;
         break;
     case MENUPAGE_CUTSCENES:
-        g_TitleMenuLayout.title = k_str_title_empty;
-        g_TitleMenuLayout.items[i] = string_table_get(0xB8);
+        F5_PTR_SET(g_TitleMenuLayout.title, char, k_str_title_empty);
+        F5_PTR_SET(g_TitleMenuLayout.items[i], char, string_table_get(0xB8));
         g_TitleMenuLayout.itemType[i] = 1;
         g_TitleMenuLayout.itemParam[i] = 0xB;
         i++;
@@ -3994,12 +3991,12 @@ MenuPageLayout *DeviceText(u8 page, u8 arg1, u8 arg2) {
     case MENUPAGE_ERASE_HIGHSCORES:
         g_TitleMenuLayout.backPage = 4;
         sprintf(g_TitleEraseTitleText, "%s %s", string_table_get(0xBE), string_table_get(0xC1));
-        g_TitleMenuLayout.title = g_TitleEraseTitleText;
+        F5_PTR_SET(g_TitleMenuLayout.title, char, g_TitleEraseTitleText);
         g_TitleMenuLayout.baseY = 0x55;
-        g_TitleMenuLayout.items[i] = string_table_get(0xD2);
+        F5_PTR_SET(g_TitleMenuLayout.items[i], char, string_table_get(0xD2));
         g_TitleMenuLayout.itemType[i] = 0x1B;
         i++;
-        g_TitleMenuLayout.items[i] = string_table_get(0xD3);
+        F5_PTR_SET(g_TitleMenuLayout.items[i], char, string_table_get(0xD3));
         g_TitleMenuLayout.itemType[i] = 1;
         g_TitleMenuLayout.itemParam[i] = 4;
         i++;
@@ -4014,7 +4011,7 @@ MenuPageLayout *DeviceText(u8 page, u8 arg1, u8 arg2) {
     g_TitleMenuLayout.count = i;
     g_TitleMenuLayout.activeMask = 0;
     for (i = 0; i < g_TitleMenuLayout.count; i++) {
-        if (strlen(g_TitleMenuLayout.items[i]) != 0) {
+        if (strlen(F5_PTR_GET(g_TitleMenuLayout.items[i], char)) != 0) {
             g_TitleMenuLayout.activeMask |= 1 << i;
         }
     }
@@ -4027,7 +4024,7 @@ MenuPageLayout *DeviceText(u8 page, u8 arg1, u8 arg2) {
         }
     }
     Menu_ShowItems(&g_TitleMenuLayout, (1 << g_TitleMenuLayout.count) - 1, 1);
-    Font_SetText(5, g_TitleMenuLayout.title, 9, g_TitleMenuLayout.titleOffX - 0x100, (s16)(g_TitleMenuLayout.baseY - 0x48) - g_TitleMenuLayout.count * 0x12 + g_TitleMenuLayout.titleOffY);
+    Font_SetText(5, F5_PTR_GET(g_TitleMenuLayout.title, char), 9, g_TitleMenuLayout.titleOffX - 0x100, (s16)(g_TitleMenuLayout.baseY - 0x48) - g_TitleMenuLayout.count * 0x12 + g_TitleMenuLayout.titleOffY);
     Font_SetLayerColour(5, 9, &g_TitleGold);
     {
         FontLayerPos *l = Font_GetLayer(5, 9);
@@ -4035,9 +4032,9 @@ MenuPageLayout *DeviceText(u8 page, u8 arg1, u8 arg2) {
         g_TitleMenuLayout.titleY = l->y;
     }
     g_TitleMenuLayout.scrollY = 0.0f;
-    Font_SetText(5, g_TitleMenuLayout.items[0], 8, (s16)((f32)g_TitleMenuLayout.offset[0].x + -256.0f), (s16)((f32)(g_TitleMenuLayout.baseY - g_TitleMenuLayout.count * 0x12) + g_TitleMenuLayout.scrollY + (f32)g_TitleMenuLayout.offset[0].y));
+    Font_SetText(5, F5_PTR_GET(g_TitleMenuLayout.items[0], char), 8, (s16)((f32)g_TitleMenuLayout.offset[0].x + -256.0f), (s16)((f32)(g_TitleMenuLayout.baseY - g_TitleMenuLayout.count * 0x12) + g_TitleMenuLayout.scrollY + (f32)g_TitleMenuLayout.offset[0].y));
     Font_SetLayerAlpha(5, 8, 0);
-    Font_SetText(5, g_TitleMenuLayout.title, 10, g_TitleMenuLayout.titleOffX - 0x100, (s16)(g_TitleMenuLayout.baseY - 0x48) - g_TitleMenuLayout.count * 0x12 + g_TitleMenuLayout.titleOffY);
+    Font_SetText(5, F5_PTR_GET(g_TitleMenuLayout.title, char), 10, g_TitleMenuLayout.titleOffX - 0x100, (s16)(g_TitleMenuLayout.baseY - 0x48) - g_TitleMenuLayout.count * 0x12 + g_TitleMenuLayout.titleOffY);
     Font_SetLayerAlpha(5, 10, 0);
     return &g_TitleMenuLayout;
 }
@@ -4063,7 +4060,7 @@ u8 Menu_FindItem(u8 arg0, Menu *arg1, u8 arg2, u8 arg3, u8 arg4) {
                     id = g_TitleMenuOptionDefs[i].offText;
                 }
             }
-            arg1->text[out] = string_table_get(id);
+            F5_PTR_SET(arg1->text[out], void, string_table_get(id));
             arg1->type[out] = 5;
             arg1->idx[out] = i;
             out++;
@@ -4232,9 +4229,9 @@ void Menu_SetupConfirm(MenuConfirmState *arg0, unsigned short arg1, u8 arg2)
 {
 
   u32 i;
-  arg0->text[2] = string_table_get(0xD0);
-  arg0->text[3] = string_table_get(0xD2);
-  arg0->text[4] = string_table_get(0xD3);
+  F5_PTR_SET(arg0->text[2], void, string_table_get(0xD0));
+  F5_PTR_SET(arg0->text[3], void, string_table_get(0xD2));
+  F5_PTR_SET(arg0->text[4], void, string_table_get(0xD3));
   arg0->type[3] = 0xB;
   arg0->type[4] = 0xC;
   arg0->pos[3].x = -0x34;
@@ -4255,7 +4252,7 @@ void Menu_SetupConfirm(MenuConfirmState *arg0, unsigned short arg1, u8 arg2)
     if (0x1C & ((u8) (1 << i)))
     {
       FontLayerPos *l;
-      Font_SetText(5, arg0->text[i], i, arg0->pos[i].x - 0x100, arg0->pos[i].y + (arg0->baseY + (((s32) (i * 0x24)) - (arg0->count * 0x12))));
+      Font_SetText(5, F5_PTR_GET(arg0->text[i], void), i, arg0->pos[i].x - 0x100, arg0->pos[i].y + (arg0->baseY + (((s32) (i * 0x24)) - (arg0->count * 0x12))));
       Font_CentreLayer(5, i, arg0->scale[i]);
       l = Font_GetLayer(5, i);
       arg0->posX[i] = l->x;
@@ -4271,9 +4268,9 @@ MenuSetupState *Menu_Setup(MenuSetupState *arg0) {
     u32 m;
 
     c_memcpy(&g_TitleMenuCopy, arg0, 0xF8);
-    arg0->text[0] = string_table_get(0xD0);
-    arg0->text[1] = string_table_get(0xD2);
-    arg0->text[2] = string_table_get(0xD3);
+    F5_PTR_SET(arg0->text[0], void, string_table_get(0xD0));
+    F5_PTR_SET(arg0->text[1], void, string_table_get(0xD2));
+    F5_PTR_SET(arg0->text[2], void, string_table_get(0xD3));
     arg0->type[1] = 0x10;
     arg0->type[2] = 0x11;
     arg0->pos[1].x = -0x34;
@@ -4292,7 +4289,7 @@ MenuSetupState *Menu_Setup(MenuSetupState *arg0) {
     for (i = 0; i < arg0->count; i++) {
         if (m & (1 << i)) {
             FontLayerPos *l;
-            Font_SetText(5, arg0->text[i], i, arg0->pos[i].x - 0x100, arg0->pos[i].y + (arg0->baseY + ((s32)(i * 0x24) - (arg0->count * 0x12))));
+            Font_SetText(5, F5_PTR_GET(arg0->text[i], void), i, arg0->pos[i].x - 0x100, arg0->pos[i].y + (arg0->baseY + ((s32)(i * 0x24) - (arg0->count * 0x12))));
             Font_CentreLayer(5, i, arg0->scale[i]);
             Font_SetLayerAlpha(5, i, 0);
             l = Font_GetLayer(5, i);
@@ -4307,7 +4304,7 @@ MenuSetupState *Menu_Setup(MenuSetupState *arg0) {
 void Menu_SetupDifficulty(MenuDiffState *arg0) {
     u32 i;
 
-    arg0->text[4] = string_table_get(0xBD);
+    F5_PTR_SET(arg0->text[4], void, string_table_get(0xBD));
     SaveSlots_GetSlotIndex(arg0);
     arg0->f28 = 3;
     arg0->f2C = 9;
@@ -4326,7 +4323,7 @@ void Menu_SetupDifficulty(MenuDiffState *arg0) {
     for (i = 0; i < arg0->count; i++) {
         if ((u8)(1 << i) & 0x1F) {
             FontLayerPos *l;
-            Font_SetText(5, arg0->text[i], i, arg0->pos[i].x - 0x100, arg0->pos[i].y + (arg0->baseY + ((s32)(i * 0x24) - (arg0->count * 0x12))));
+            Font_SetText(5, F5_PTR_GET(arg0->text[i], void), i, arg0->pos[i].x - 0x100, arg0->pos[i].y + (arg0->baseY + ((s32)(i * 0x24) - (arg0->count * 0x12))));
             Font_CentreLayer(5, i, arg0->scale[i]);
             l = Font_GetLayer(5, i);
             arg0->posX[i] = l->x;
@@ -4361,14 +4358,14 @@ void Menu_SetItemStates(OptMenu *m, u8 slot) {
                     str = string_table_get(g_TitleMenuOptionDefs[id].offText);
                 }
             }
-            m->items[i] = str;
-            Font_SetText(5, m->items[i], (u16)i, -0x100, (s16)(m->yBase + (i * 0x24 - m->count * 0x12)));
+            F5_PTR_SET(m->items[i], void, str);
+            Font_SetText(5, F5_PTR_GET(m->items[i], void), (u16)i, -0x100, (s16)(m->yBase + (i * 0x24 - m->count * 0x12)));
         }
     }
 }
 
 s32 Star_Update(WipeState *st, f32 dt) {
-    s32 w = st->imgA->buf->w;
+    s32 w = F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->buf, TileBuf)->w;
     u8 done = 0;
     s32 col;
     u16 row;
@@ -4380,19 +4377,19 @@ s32 Star_Update(WipeState *st, f32 dt) {
     case WIPE_DIR_LEFT_TO_RIGHT:
         col = (s32)st->pos - 2;
         if (col != st->lastCol && col >= 0 && col < w) {
-            for (row = 0; row < st->imgA->buf->h; row++) {
+            for (row = 0; row < F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->buf, TileBuf)->h; row++) {
                 s32 idx = (row * w) + col;
                 u16 tmp;
-                tmp = st->imgA->buf->tiles[idx];
-                st->imgA->buf->tiles[idx] = st->imgB->buf->tiles[idx];
-                st->imgB->buf->tiles[idx] = tmp;
-                tmp = st->imgA->aux[idx];
-                st->imgA->aux[idx] = st->imgB->aux[idx];
-                st->imgB->aux[idx] = tmp;
+                tmp = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->buf, TileBuf)->tiles, u16)[idx];
+                F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->buf, TileBuf)->tiles, u16)[idx] = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->buf, TileBuf)->tiles, u16)[idx];
+                F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->buf, TileBuf)->tiles, u16)[idx] = tmp;
+                tmp = F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->aux, u16)[idx];
+                F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->aux, u16)[idx] = F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->aux, u16)[idx];
+                F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->aux, u16)[idx] = tmp;
             }
             st->lastCol = col;
         }
-        if (col >= (s32)st->imgA->buf->w) {
+        if (col >= (s32)F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->buf, TileBuf)->w) {
             done = 1;
         }
         break;
@@ -4400,15 +4397,15 @@ s32 Star_Update(WipeState *st, f32 dt) {
     case WIPE_DIR_RIGHT_TO_LEFT:
         { s32 w1 = w + 1; col = w1 - (s32)st->pos; }
         if (col != st->lastCol && col >= 0 && col < w) {
-            for (row = 0; row < st->imgA->buf->h; row++) {
+            for (row = 0; row < F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->buf, TileBuf)->h; row++) {
                 s32 idx = (row * w) + col;
                 u16 tmp;
-                tmp = st->imgA->buf->tiles[idx];
-                st->imgA->buf->tiles[idx] = st->imgB->buf->tiles[idx];
-                st->imgB->buf->tiles[idx] = tmp;
-                tmp = st->imgA->aux[idx];
-                st->imgA->aux[idx] = st->imgB->aux[idx];
-                st->imgB->aux[idx] = tmp;
+                tmp = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->buf, TileBuf)->tiles, u16)[idx];
+                F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->buf, TileBuf)->tiles, u16)[idx] = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->buf, TileBuf)->tiles, u16)[idx];
+                F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->buf, TileBuf)->tiles, u16)[idx] = tmp;
+                tmp = F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->aux, u16)[idx];
+                F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->aux, u16)[idx] = F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->aux, u16)[idx];
+                F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->aux, u16)[idx] = tmp;
             }
             st->lastCol = col;
         }
@@ -4427,11 +4424,11 @@ StarField *Starfield_Create(void) {
     sf = (StarField *)heap_alloc(0x137C, 0);
     mem_fill_byte_fast(sf, 0, 0x137C);
     hal_MtxIdentity(sf->mtx);
-    sf->f14 = sf->f50;
-    sf->f70 = sf->fAC;
-    sf->f74 = sf->fA7C;
+    F5_PTR_SET(sf->f14, void, sf->f50);
+    F5_PTR_SET(sf->f70, void, sf->fAC);
+    F5_PTR_SET(sf->f74, void, sf->fA7C);
     sf->f64 = 0xC0;
-    sf->fB4 = sf->prims;
+    F5_PTR_SET(sf->fB4, void, sf->prims);
     sf->f5C = 0x08260001;
     sf->fB8 = 0x30;
     for (i = 0; i < 48; i++) {
@@ -4456,9 +4453,9 @@ void Starfield_BuildMesh(Star *s) {
     s32 startCol = 0;
     s32 step = 0;
     u32 numTiles = 0;
-    StarfieldMesh *m = s->mesh;
-    TileSurf *shown = s->shown->surf;
-    TileSurf *next = s->next->surf;
+    StarfieldMesh *m = F5_PTR_GET(s->mesh, StarfieldMesh);
+    TileSurf *shown = F5_PTR_GET(F5_PTR_GET(s->shown, StarBackdrop)->surf, TileSurf);
+    TileSurf *next = F5_PTR_GET(F5_PTR_GET(s->next, StarBackdrop)->surf, TileSurf);
     f32 x0 = 0.0f;
     f32 y0 = 0.0f;
     u8 mode = s->mode;
@@ -4506,7 +4503,7 @@ void Starfield_BuildMesh(Star *s) {
         }
         do { do { if (((u32)ccol << 1) & 1U) ccol = 0; } while (0); } while (0);
         col = ccol + (i / 3) * cols;
-        tile->material = (u32)next->tiles[col] << 16;
+        tile->material = (u32)F5_PTR_GET(next->tiles, u16)[col] << 16;
 
         for (jj = 0; jj < 2; jj++) {
             do { do { do { do { do { if (((u32)jj << 1) & 1U) jj = 0; } while (0); } while (0); } while (0); } while (0); } while (0);
@@ -4642,12 +4639,12 @@ CtrlBtn *ui_screen_controller_items_init(void) {
         Vec3 *line;
 
         hal_MtxIdentity(btns[i].mtx);
-        btns[i].f48 = btns[i].f84;
-        btns[i].fA4 = btns[i].fE0;
-        btns[i].fA8 = btns[i].boxVerts;
+        F5_PTR_SET(btns[i].f48, void, btns[i].f84);
+        F5_PTR_SET(btns[i].fA4, void, btns[i].fE0);
+        F5_PTR_SET(btns[i].fA8, Vec3, btns[i].boxVerts);
         btns[i].f98 = 8;
         btns[i].f90 = 0x60009;
-        btns[i].fE8 = btns[i].q;
+        F5_PTR_SET(btns[i].fE8, void, btns[i].q);
         btns[i].fEC = 2;
         box = btns[i].boxVerts;
 
@@ -4783,8 +4780,8 @@ void ControlDiagram_SetLabels(KeyEntry *entries, u8 preset) {
     first = Font_GetLayer(8, 0);
     for (i = 0; i < 14; i++) {
         FontSprite *sp = Font_GetLayer(8, i);
-        c_memcpy(&g_TitleControlLabelTiles[total], sp->mats, sp->count * 2);
-        c_memcpy(&g_TitleControlLabelPos[total], sp->pos, sp->count * 4);
+        c_memcpy(&g_TitleControlLabelTiles[total], F5_PTR_GET(sp->mats, u16), sp->count * 2);
+        c_memcpy(&g_TitleControlLabelPos[total], F5_PTR_GET(sp->pos, Pos16), sp->count * 4);
         if (i != 0) {
             f32 dx = sp->x - first->x;
             f32 dy = sp->y - first->y;
@@ -4795,13 +4792,13 @@ void ControlDiagram_SetLabels(KeyEntry *entries, u8 preset) {
         }
         total += sp->count;
     }
-    first->mats = g_TitleControlLabelTiles;
-    first->pos = (void *)g_TitleControlLabelPos;
+    F5_PTR_SET(first->mats, u16, g_TitleControlLabelTiles);
+    F5_PTR_SET(first->pos, Pos16, (void *)g_TitleControlLabelPos);
     first->count = total;
     Font_SetLayoutMode(2, 0x200, 0);
 }
 
-void ui_screen_controller_fade_nodes(ListNode **head, CtrlBtnFade *btns, f32 t) {
+void ui_screen_controller_fade_nodes(F5Ptr32 *head, CtrlBtnFade *btns, f32 t) {
     u32 i;
 
     if (t > 0.05f && t < 1.0f) {
@@ -4820,12 +4817,12 @@ void ui_screen_controller_fade_nodes(ListNode **head, CtrlBtnFade *btns, f32 t) 
     if (t > 0.05f) {
         for (i = 0; i < 14; i++) {
             ListNode *n = &btns[i].node;
-            n->next = *head;
-            if (n->next != NULL) {
-                n->next->prev = n;
+            F5_PTR_SET(n->next, ListNode, F5_PTR_LOAD(head, ListNode));
+            if (F5_PTR_GET(n->next, ListNode) != NULL) {
+                F5_PTR_SET(F5_PTR_GET(n->next, ListNode)->prev, ListNode, n);
             }
-            do { n->prev = NULL; } while (0);
-            *head = n;
+            do { F5_PTR_SET(n->prev, ListNode, NULL); } while (0);
+            F5_PTR_STORE(head, ListNode, n);
         }
     }
     Font_SetLayerAlpha(8, 0, (u8)(t * 254.0f));
@@ -4840,23 +4837,23 @@ PasscodeWheelObj *ui_passcode_wheel_init(void) {
     hal_MtxIdentity(obj->mtxA);
     hal_MtxIdentity(obj->mtxB);
 
-    obj->f10 = obj->f98;
-    obj->f5C = obj->fF4;
-    obj->fB8 = obj->f150;
-    obj->fBC = obj->fE20;
+    F5_PTR_SET(obj->f10, void, obj->f98);
+    F5_PTR_SET(obj->f5C, void, obj->fF4);
+    F5_PTR_SET(obj->fB8, void, obj->f150);
+    F5_PTR_SET(obj->fBC, void, obj->fE20);
     obj->fAC = 0x74;
-    obj->fC0 = obj->f1390;
+    F5_PTR_SET(obj->fC0, void, obj->f1390);
     obj->fB0 = 0x1D;
     obj->fA4 = 0x06C6000B;
-    obj->f114 = obj->f160;
-    obj->f118 = obj->fE20;
+    F5_PTR_SET(obj->f114, void, obj->f160);
+    F5_PTR_SET(obj->f118, void, obj->fE20);
     obj->f108 = 0x74;
-    obj->f11C = obj->f1390;
+    F5_PTR_SET(obj->f11C, void, obj->f1390);
     obj->f10C = 0x1D;
     obj->f100 = 0x06D6000B;
-    obj->f158 = obj->qA;
+    F5_PTR_SET(obj->f158, void, obj->qA);
     obj->f15C = 0x1D;
-    obj->f168 = obj->qB;
+    F5_PTR_SET(obj->f168, void, obj->qB);
     obj->f16C = 0x1D;
 
     for (i = 0; i < 29; i++) {
@@ -5015,7 +5012,7 @@ u8 ui_passcode_wheel_update(WheelHalView *view, PasscodeWheelState *w, u8 pad, f
         c_memcpy(&w->mtx1, &w->mtx0, 0x30);
         w->flagsA4 &= ~0x60;
         w->flags100 &= ~0x60;
-        view->lights = &g_TitleLetterLight;
+        F5_PTR_SET(view->lights, HalLight, &g_TitleLetterLight);
         g_TitleLetterLight.x = 0.0f;
         g_TitleLetterLight.y = w->posY;
         g_TitleLetterLight.z = 0.41421008f;
@@ -5045,21 +5042,21 @@ u8 ui_passcode_wheel_update(WheelHalView *view, PasscodeWheelState *w, u8 pad, f
         }
         do {
             Node *n = &w->node1;
-            if ((w->node1.next = view->root) != NULL) {
-                w->node1.next->prev = n;
+            if (F5_PTR_SET(w->node1.next, Node, F5_PTR_GET(view->root, Node)) != NULL) {
+                F5_PTR_SET(F5_PTR_GET(w->node1.next, Node)->prev, Node, n);
             }
-            w->node1.prev = NULL;
-            view->root = n;
+            F5_PTR_SET(w->node1.prev, Node, NULL);
+            F5_PTR_SET(view->root, Node, n);
         } while (0);
         if (((u16)menuId == 0xD) || ((u16)menuId == 0xE)) {
             TitleText_Draw(view, alpha);
         }
-        w->node0.next = view->root;
-        if (w->node0.next != NULL) {
-            w->node0.next->prev = &w->node0;
+        F5_PTR_SET(w->node0.next, Node, F5_PTR_GET(view->root, Node));
+        if (F5_PTR_GET(w->node0.next, Node) != NULL) {
+            F5_PTR_SET(F5_PTR_GET(w->node0.next, Node)->prev, Node, &w->node0);
         }
-        w->node0.prev = NULL;
-        view->root = &w->node0;
+        F5_PTR_SET(w->node0.prev, Node, NULL);
+        F5_PTR_SET(view->root, Node, &w->node0);
     } else {
         w->sel = 0xFF;
         w->pulseT = 0.0f;
@@ -5120,12 +5117,12 @@ u16 Title_StepConfirm(u8 reset, u16 retVal, f32 dt, MenuConfirmPrompt *menu, f32
             Menu_SetupConfirm(menu, 0xD, 0);
             if (g_TitleConfirmCount != 0) {
                 u32 j;
-                menu->text[2] = string_table_get(0xD1);
+                F5_PTR_SET(menu->text[2], char, string_table_get(0xD1));
                 menu->scale[2] = 1.2f;
                 for (j = 0; j < menu->count; j++) {
                     if ((u8)(1 << j) & 4) {
                         FontLayerAlpha *fl;
-                        Font_SetText(5, menu->text[j], j, menu->pos[j].x - 0x100, (s16)(menu->pos[j].y + (menu->baseY + ((j * 0x24) - (menu->count * 0x12)))));
+                        Font_SetText(5, F5_PTR_GET(menu->text[j], char), j, menu->pos[j].x - 0x100, (s16)(menu->pos[j].y + (menu->baseY + ((j * 0x24) - (menu->count * 0x12)))));
                         Font_CentreLayer(5, j, menu->scale[j]);
                         fl = Font_GetLayer(5, j);
                         menu->posX[j] = fl->x;
@@ -5162,7 +5159,7 @@ u16 Title_StepConfirm(u8 reset, u16 retVal, f32 dt, MenuConfirmPrompt *menu, f32
                 } else {
                     sndFXStart(0x17, 0x5F, 0x40);
                     save_slot_delete(g_TitleCardSel);
-                    g_TitleSaveSlots[g_TitleCardSel].savedGame = NULL;
+                    F5_PTR_SET(g_TitleSaveSlots[g_TitleCardSel].savedGame, void, NULL);
                     g_TitleSaveSlots[g_TitleCardSel].active = 0;
                     g_TitleEraseFade = 0.0f;
                     g_TitleEraseStage = 0;
@@ -5179,7 +5176,7 @@ u16 Title_StepConfirm(u8 reset, u16 retVal, f32 dt, MenuConfirmPrompt *menu, f32
                 {
                     char *s = string_table_get(0xBC);
                     if (menu->fA4 == 0.0f) {
-                        menu->msg = s;
+                        F5_PTR_SET(menu->msg, char, s);
                     }
                 }
                 retVal = 9;
@@ -5464,7 +5461,7 @@ void Title_Run(u8 pad, MedalStats *stats, u8 level, u8 mode) {
         Rand_Next();
         dc0_retry_wait();
         ring_cursor_zeroer();
-        g_TitleView.root = NULL;
+        F5_PTR_SET(g_TitleView.root, void, NULL);
         switch (state) {
         case TALLY_STATE_FADE_BANNER:
             if (alpha1 == 1.0f) {
@@ -5557,15 +5554,15 @@ void Title_Run(u8 pad, MedalStats *stats, u8 level, u8 mode) {
             Tally_UpdateFlash((View *)&g_TitleView, sc, g_TitleFrontendTimer);
             Medal_UpdateFade(sc, 1);
         }
-        savedRoot = g_TitleView.root;
-        g_TitleView.root = NULL;
-        g_TitleView.backBitmaps = LayerPool_BuildDrawList(F5_PTR_GET(g_TitleFrontendPool2, void));
-        g_TitleView.bitmaps = NULL;
+        savedRoot = F5_PTR_GET(g_TitleView.root, void);
+        F5_PTR_SET(g_TitleView.root, void, NULL);
+        F5_PTR_SET(g_TitleView.backBitmaps, void, LayerPool_BuildDrawList(F5_PTR_GET(g_TitleFrontendPool2, void)));
+        F5_PTR_SET(g_TitleView.bitmaps, void, NULL);
         dl_segment_begin(&g_TitleView);
         frame_counter_reset();
-        g_TitleView.bitmaps = LayerPool_BuildDrawList(F5_PTR_GET(g_TitleFrontendPool, void));
-        g_TitleView.backBitmaps = NULL;
-        g_TitleView.root = savedRoot;
+        F5_PTR_SET(g_TitleView.bitmaps, void, LayerPool_BuildDrawList(F5_PTR_GET(g_TitleFrontendPool, void)));
+        F5_PTR_SET(g_TitleView.backBitmaps, void, NULL);
+        F5_PTR_SET(g_TitleView.root, void, savedRoot);
         dl_segment_begin(&g_TitleView);
         dl_frame_seal();
         frame_post_seal_gc();
@@ -5590,7 +5587,7 @@ void Medal_LoadModel(void *unused0) {
     Model_SetDrawFlags(F5_PTR_GET(g_TitleMedalInst, MedalModelInst), 0, 0x01060000, 0);
     for (i = 0; i < 3; i++) {
         sprintf(buf, (char *)s_cr_95f4, i);
-        F5_PTR_SET(g_TitleMedalLayerObj[i], SubNode, ((NodeOuter *)hob_inst_find_node_by_name(F5_PTR_GET(g_TitleMedalInst, MedalModelInst), buf, 0))->mid->node);
+        F5_PTR_SET(g_TitleMedalLayerObj[i], SubNode, F5_PTR_GET(F5_PTR_GET(((NodeOuter *)hob_inst_find_node_by_name(F5_PTR_GET(g_TitleMedalInst, MedalModelInst), buf, 0))->mid, NodeMid)->node, SubNode));
         F5_PTR_GET(g_TitleMedalLayerObj[i], SubNode)->flags &= ~8;
         hob_mesh_replace_material(F5_PTR_GET(g_TitleMedalLayerObj[i], SubNode), 0xFFFF, g_TitleRefMat);
     }
@@ -5611,7 +5608,7 @@ void Medal_Update(MedalHalView *view, f32 alpha, f32 t, f32 phase) {
         g_TitleMedalLights[1].dir.z = 0.5f;
         hal_VecNormalize(&g_TitleMedalLights[0].dir);
         hal_VecNormalize(&g_TitleMedalLights[1].dir);
-        view->lights = g_TitleMedalLights;
+        F5_PTR_SET(view->lights, MedalHalLight, g_TitleMedalLights);
         Model_SetDrawFlags(F5_PTR_GET(g_TitleMedalInst, MedalModelInst), 0, 0x20, 0x100000);
         pos.x = __cosf((t * 1.1f * 3.1415927f) / 180.0f) * 0.9f;
         pos.y = __sinf((t * 1.3f * 3.1415927f) / 180.0f) * 0.8f;
@@ -5637,12 +5634,12 @@ void Medal_Update(MedalHalView *view, f32 alpha, f32 t, f32 phase) {
             node = hob_inst_find_node_by_name(F5_PTR_GET(g_TitleMedalInst, MedalModelInst), name, 0);
             node->mtx = mtx;
             do {
-            node->next = view->root;
-            if (node->next != NULL) {
-                node->next->prev = node;
+            F5_PTR_SET(node->next, HalMtxNode, F5_PTR_GET(view->root, HalMtxNode));
+            if (F5_PTR_GET(node->next, HalMtxNode) != NULL) {
+                F5_PTR_SET(F5_PTR_GET(node->next, HalMtxNode)->prev, HalMtxNode, node);
             }
-            node->prev = NULL;
-            view->root = node;
+            F5_PTR_SET(node->prev, HalMtxNode, NULL);
+            F5_PTR_SET(view->root, HalMtxNode, node);
             } while (0);
         }
     }
@@ -5710,31 +5707,27 @@ void Medal_SetShadow(u8 arg0) {
 static const char s_cr_9be8[] = "ty_complete";
 static const char s_cr_9bf4[] = "ty_failed";
 static const char s_cr_9c00[] = "ty_over";
-static const StrArr4 s_cr_9c08 = {{s_cr_9be8, s_cr_9bf4, s_cr_9bf4, s_cr_9c00}};
-static const F32Arr4 s_cr_9c18 = {{1.0f, 1.0f, 1.0f, 1.0f}};
-static const char s_cr_9c28[] = "%s_d";
-static const char s_cr_9c30[] = "%s_f";
 
 void Tally_ShowResult(u8 arg0) {
     char buf[32];
-    StrArr4 names = s_cr_9c08;
-    F32Arr4 scales = s_cr_9c18;
+    const char *names[4] = {s_cr_9be8, s_cr_9bf4, s_cr_9bf4, s_cr_9c00};
+    f32 scales[4] = {1.0f, 1.0f, 1.0f, 1.0f};
 
-    name_table_entry_walk(buf, names.v[arg0]);
+    name_table_entry_walk(buf, names[arg0]);
     if (arg0 != 3) {
         if (g_GameInfo.language == 1) {
-            sprintf(buf, (char *)s_cr_9c28, names.v[arg0]);
+            sprintf(buf, "%s_d", names[arg0]);
         }
         if (g_GameInfo.language == 2) {
-            sprintf(buf, (char *)s_cr_9c30, names.v[arg0]);
+            sprintf(buf, "%s_f", names[arg0]);
         }
     }
     F5_PTR_SET(g_TallyResultLayer, FontLayer, Backdrop_GetLayer(backdrop_load_tiled(buf, 0x40, 0x40, 1)));
     F5_PTR_GET(g_TallyResultLayer, FontLayer)->flags |= 0x06C00003;
     F5_PTR_GET(g_TallyResultLayer, FontLayer)->color = g_TitleAmber;
     F5_PTR_GET(g_TallyResultLayer, FontLayer)->color.a = 0;
-    F5_PTR_GET(g_TallyResultLayer, FontLayer)->scaleX = (scales.v[arg0] * 512.0f) / 640.0f;
-    F5_PTR_GET(g_TallyResultLayer, FontLayer)->scaleY = scales.v[arg0];
+    F5_PTR_GET(g_TallyResultLayer, FontLayer)->scaleX = (scales[arg0] * 512.0f) / 640.0f;
+    F5_PTR_GET(g_TallyResultLayer, FontLayer)->scaleY = scales[arg0];
     F5_PTR_GET(g_TallyResultLayer, FontLayer)->x = F5_PTR_GET(g_TallyResultLayer, FontLayer)->scaleX * -224.0f;
     F5_PTR_GET(g_TallyResultLayer, FontLayer)->y = F5_PTR_GET(g_TallyResultLayer, FontLayer)->scaleY * -96.0f;
     ui_layer_list_insert_sorted(F5_PTR_GET(g_TitleFrontendPool, void), F5_PTR_GET(g_TallyResultLayer, FontLayer), 0xF);
@@ -5951,7 +5944,7 @@ void ui_credits_run(u8 pad) {
             g_TitleSongSeq = sndSeqPlay(0x20, 0x5E, sound_get_song_data(0x5E), 0);
             musicStarted = 1;
         }
-        g_TitleView.root = NULL;
+        F5_PTR_SET(g_TitleView.root, void, NULL);
         switch (state) {
         case CREDITS_RUN_ACTIVE:
             fade -= dt * 1.5f;
@@ -5993,10 +5986,10 @@ void ui_credits_run(u8 pad) {
         }
         dc0_retry_wait();
         ring_cursor_zeroer();
-        g_TitleView.bitmaps = LayerPool_BuildDrawList(F5_PTR_GET(g_TitleFrontendPool, void));
+        F5_PTR_SET(g_TitleView.bitmaps, void, LayerPool_BuildDrawList(F5_PTR_GET(g_TitleFrontendPool, void)));
         dl_segment_begin(&g_TitleView);
         frame_counter_reset();
-        g_TitleView.bitmaps = LayerPool_BuildDrawList(F5_PTR_GET(g_TitleFrontendPool2, void));
+        F5_PTR_SET(g_TitleView.bitmaps, void, LayerPool_BuildDrawList(F5_PTR_GET(g_TitleFrontendPool2, void)));
         dl_segment_begin(&g_TitleView);
         dl_frame_seal();
         frame_post_seal_gc();
@@ -6014,9 +6007,9 @@ void Credits_InitState(void) {
     g_TitleView.f10 = 0x280;
     g_TitleView.f14 = 0x12C;
     g_TitleView.f18 = 0x140;
-    g_TitleView.lights = NULL;
-    g_TitleView.bitmaps = NULL;
-    g_TitleView.backBitmaps = NULL;
+    F5_PTR_SET(g_TitleView.lights, void, NULL);
+    F5_PTR_SET(g_TitleView.bitmaps, void, NULL);
+    F5_PTR_SET(g_TitleView.backBitmaps, void, NULL);
     g_TitleView.f1C = 0x96;
     g_TitleView.f20 = 45.0f;
     g_TitleView.f24 = 0.1171875f;
@@ -6084,7 +6077,7 @@ void credits_update(CreditsCtx *ctx, f32 fade, f32 dt) {
             ctx->alpha = 1.0f;
         }
         if (credits_scroll_step(ctx, dt)) {
-            while (*ctx->ptr++ != 0x7E) {
+            while (*F5_PTR_POSTINC(ctx->ptr, u8) != 0x7E) {
             }
             ctx->alpha = 0.0f;
             ctx->state = 0;
@@ -6122,20 +6115,20 @@ u32 credits_layout_page(Credits *c) {
     curY = 0.0f;
 
     while (!done) {
-        ch = *c->text++;
+        ch = *F5_PTR_POSTINC(c->text, u8);
         if (ch == 0) {
-            c->text = c->script;
+            F5_PTR_SET(c->text, u8, F5_PTR_GET(c->script, u8));
             c->hold = 5.0f;
             break;
         }
         if (ch == '#') {
-            ch = *c->text++;
+            ch = *F5_PTR_POSTINC(c->text, u8);
             switch (ch) {
             case 's':
                 prevType = type;
-                ch = *c->text++;
-                type = *c->text - '0';
-                c->text++;
+                ch = *F5_PTR_POSTINC(c->text, u8);
+                type = *F5_PTR_GET(c->text, u8) - '0';
+                F5_PTR_POSTINC(c->text, u8);
             flush:
                 if (currLayer != -1) {
                     f32 x = -320.0f;
@@ -6157,7 +6150,7 @@ u32 credits_layout_page(Credits *c) {
                     dy = Font_CentreLayer(9, currLayer, scale[prevType]);
                     l = Font_GetLayer(9, currLayer);
                     l->y -= dy;
-                    h = l->positions[l->cols * 2 - 1] + Font_GetHeight(9);
+                    h = F5_PTR_GET(l->positions, s16)[l->cols * 2 - 1] + Font_GetHeight(9);
                     curY = l->y + (f32)h * l->scaleY;
                     curY += 5.0f;
                 }
@@ -6166,23 +6159,23 @@ u32 credits_layout_page(Credits *c) {
                 break;
             case 'p': {
                 s32 gap;
-                ch = *c->text++;
-                gap = *c->text - '0';
-                c->text++;
+                ch = *F5_PTR_POSTINC(c->text, u8);
+                gap = *F5_PTR_GET(c->text, u8) - '0';
+                F5_PTR_POSTINC(c->text, u8);
                 curY += (f32)(gap * Font_GetHeight(9)) * 0.5f;
                 break;
             }
             case 'g':
                 groupY = curY;
-                ch = *c->text++;
-                groupSize = *c->text - '0';
-                c->text++;
+                ch = *F5_PTR_POSTINC(c->text, u8);
+                groupSize = *F5_PTR_GET(c->text, u8) - '0';
+                F5_PTR_POSTINC(c->text, u8);
                 break;
             case 'e':
                 curY = groupY;
-                ch = *c->text++;
-                grp = *c->text - '0';
-                c->text++;
+                ch = *F5_PTR_POSTINC(c->text, u8);
+                grp = *F5_PTR_GET(c->text, u8) - '0';
+                F5_PTR_POSTINC(c->text, u8);
                 break;
             case 'l':
                 Font_SetLayoutMode(1, 0x280, 0);
@@ -6200,23 +6193,23 @@ u32 credits_layout_page(Credits *c) {
                 grp = 0;
                 break;
             case 'm':
-                ch = *c->text++;
-                c->scrolls = *c->text++ - '0';
+                ch = *F5_PTR_POSTINC(c->text, u8);
+                c->scrolls = *F5_PTR_POSTINC(c->text, u8) - '0';
                 if (c->scrolls == 1) {
                     return 0;
                 }
                 break;
             case '#': {
                 u32 n = 0;
-                ch = *c->text++;
+                ch = *F5_PTR_POSTINC(c->text, u8);
                 for (;;) {
                     u8 d;
-                    ch = *c->text++;
+                    ch = *F5_PTR_POSTINC(c->text, u8);
                     d = ch - '0';
                     if (d < 10) {
                         n = n * 10 + d;
                     } else {
-                        c->text--;
+                        F5_PTR_POSTDEC(c->text, u8);
                         break;
                     }
                 }
@@ -6250,7 +6243,7 @@ u32 credits_layout_page(Credits *c) {
             l = Font_GetLayer(9, i);
             y = l->y;
             minY = (minY < y) ? minY : y;
-            bottom = (f32)(l->positions[l->cols * 2 - 1] + Font_GetHeight(9)) * l->scaleY + l->y;
+            bottom = (f32)(F5_PTR_GET(l->positions, s16)[l->cols * 2 - 1] + Font_GetHeight(9)) * l->scaleY + l->y;
             maxY = (bottom < maxY) ? maxY : bottom;
         }
     }
@@ -6278,10 +6271,10 @@ u8 credits_scroll_step(CreditsScrollState *c, f32 dt) {
     u8 hasFirst;
     u8 i;
 
-    bufs[0] = c->leftBuf;
-    bufs[1] = c->rightBuf;
+    bufs[0] = F5_PTR_GET(c->leftBuf, u8);
+    bufs[1] = F5_PTR_GET(c->rightBuf, u8);
     for (i = 2; i < 16; i++) {
-        bufs[i] = c->centerBufs[i - 2];
+        bufs[i] = F5_PTR_GET(c->centerBufs[i - 2], u8);
     }
     for (i = 0; i < 16; i++) {
         LayerPool_SetVisible(F5_PTR_GET(g_TitleFrontendPool, void), Font_GetLayer(9, i), 0);
@@ -6295,7 +6288,7 @@ u8 credits_scroll_step(CreditsScrollState *c, f32 dt) {
     vis = 0;
     hasFirst = 0;
     done = 0;
-    p = c->text;
+    p = F5_PTR_GET(c->text, u8);
     y = -c->scroll - 170.0f;
 
     while (!done) {
@@ -6351,20 +6344,20 @@ u8 credits_scroll_step(CreditsScrollState *c, f32 dt) {
     }
 
     Font_SetLayoutMode(0x10, 0, 0);
-    Font_SetText(9, c->leftBuf, 0, -7, (s16)firstY);
+    Font_SetText(9, F5_PTR_GET(c->leftBuf, u8), 0, -7, (s16)firstY);
     {
         LayerScale *l = Font_GetLayer(9, 0);
         l->scaleX = l->scaleY = 0.5f;
     }
     Font_SetLayoutMode(1, 0, 0);
-    Font_SetText(9, c->rightBuf, 1, 7, (s16)firstY);
+    Font_SetText(9, F5_PTR_GET(c->rightBuf, u8), 1, 7, (s16)firstY);
     {
         LayerScale *l = Font_GetLayer(9, 1);
         l->scaleX = l->scaleY = 0.5f;
     }
     Font_SetLayoutMode(2, 0x280, 0);
     for (i = 2; i < numCenter; i++) {
-        Font_SetText(9, c->centerBufs[i - 2], i, -0x140, (s16)ys[i]);
+        Font_SetText(9, F5_PTR_GET(c->centerBufs[i - 2], u8), i, -0x140, (s16)ys[i]);
         Font_CentreLayer(9, i, 0.6f);
     }
     c->mask = (1 << midMax) - 1;
@@ -6383,8 +6376,8 @@ void Frontend_ProjectPoint(MeshObj *obj, void *mtx, Vec3 *cam, f32 scale) {
         g_TitleProjCache[i] = 0xFFFF;
     }
 
-    count = obj->polyList->count;
-    poly = obj->polyList->polys;
+    count = F5_PTR_GET(obj->polyList, PolyList)->count;
+    poly = F5_PTR_GET(F5_PTR_GET(obj->polyList, PolyList)->polys, PolyHdr);
     while (count > 0) {
         u32 layout = poly->layout;
         u32 flags = poly->flags;
@@ -6405,7 +6398,7 @@ void Frontend_ProjectPoint(MeshObj *obj, void *mtx, Vec3 *cam, f32 scale) {
                 if (g_TitleProjCache[slot] != i) {
                     S16Vec *srcN;
                     g_TitleProjCache[slot] = i;
-                    srcN = &obj->norms[i];
+                    srcN = &F5_PTR_GET(obj->norms, S16Vec)[i];
                     tmp.x = (f32)srcN->x;
                     tmp.y = (f32)srcN->y;
                     tmp.z = (f32)srcN->z;
@@ -6414,7 +6407,7 @@ void Frontend_ProjectPoint(MeshObj *obj, void *mtx, Vec3 *cam, f32 scale) {
                 }
 
                 {
-                    S16Vec *srcV = &obj->verts[*vertIdx++];
+                    S16Vec *srcV = &F5_PTR_GET(obj->verts, S16Vec)[*vertIdx++];
                     tmp.x = (f32)srcV->x * 0.00390625f;
                     tmp.y = (f32)srcV->y * 0.00390625f;
                     tmp.z = (f32)srcV->z * 0.00390625f;
@@ -6476,7 +6469,7 @@ void ui_legal_screen_run(u8 pad) {
         dt = frame_timer_step_dt();
         pad_records_pump();
         pad_button_states_update();
-        g_TitleView.root = NULL;
+        F5_PTR_SET(g_TitleView.root, void, NULL);
         g_TitleFrontendTimer += dt;
         switch (state) {
         case INTRO_STATE_FADE_IN:
@@ -6536,13 +6529,13 @@ void ui_legal_screen_run(u8 pad) {
                 vec3_add_inplace(inst->mtx, 0.0f, 0.56f, 2.41421008f);
                 do {
                 n = &inst->node;
-                root = g_TitleView.root;
-                inst->node.next = root;
+                root = F5_PTR_GET(g_TitleView.root, Node);
+                F5_PTR_SET(inst->node.next, Node, root);
                 if (root != NULL) {
-                    root->prev = n;
+                    F5_PTR_SET(root->prev, Node, n);
                 }
-                inst->node.prev = NULL;
-                g_TitleView.root = n;
+                F5_PTR_SET(inst->node.prev, Node, NULL);
+                F5_PTR_SET(g_TitleView.root, void, n);
                 } while (0);
             }
         }
@@ -6551,8 +6544,8 @@ void ui_legal_screen_run(u8 pad) {
         }
         dc0_retry_wait();
         ring_cursor_zeroer();
-        g_TitleView.bitmaps = LayerPool_BuildDrawList(F5_PTR_GET(g_TitleFrontendPool, void));
-        g_TitleView.backBitmaps = NULL;
+        F5_PTR_SET(g_TitleView.bitmaps, void, LayerPool_BuildDrawList(F5_PTR_GET(g_TitleFrontendPool, void)));
+        F5_PTR_SET(g_TitleView.backBitmaps, void, NULL);
         dl_segment_begin(&g_TitleView);
         dl_frame_seal();
         frame_post_seal_gc();
@@ -6567,9 +6560,9 @@ void Intro_InitState(void) {
     g_TitleView.f10 = 0x280;
     g_TitleView.f14 = 0x1E0;
     g_TitleView.f18 = 0x140;
-    g_TitleView.lights = NULL;
-    g_TitleView.bitmaps = NULL;
-    g_TitleView.backBitmaps = NULL;
+    F5_PTR_SET(g_TitleView.lights, void, NULL);
+    F5_PTR_SET(g_TitleView.bitmaps, void, NULL);
+    F5_PTR_SET(g_TitleView.backBitmaps, void, NULL);
     g_TitleView.f1C = 0xF0;
     g_TitleView.f20 = 45.0f;
     g_TitleView.f24 = 0.1171875f;
@@ -6695,7 +6688,7 @@ void ui_jukebox_run(u8 pad) {
                 bgDone = 1;
             }
         }
-        g_TitleView.root = NULL;
+        F5_PTR_SET(g_TitleView.root, void, NULL);
         switch (state) {
         case JUKEBOX_STATE_FADE_IN:
             fade -= dt * 0.5f;
@@ -6777,7 +6770,7 @@ void ui_jukebox_run(u8 pad) {
                     case MENUITEM_JUKEBOX_NEXT:
                         sndFXStart(0x6C, 0x37, 0x40);
                         g_JukeboxSelectedIndex++;
-                        if (g_JukeboxSongs[g_JukeboxSelectedIndex].name[0] == 0) {
+                        if (F5_PTR_GET(g_JukeboxSongs[g_JukeboxSelectedIndex].name, u8)[0] == 0) {
                             g_JukeboxSelectedIndex = 0;
                         }
                         goto update_song_name;
@@ -6786,18 +6779,18 @@ void ui_jukebox_run(u8 pad) {
                         if (g_JukeboxSelectedIndex == 0) {
                             do {
                                 g_JukeboxSelectedIndex++;
-                            } while (g_JukeboxSongs[g_JukeboxSelectedIndex].name[0] != 0);
+                            } while (F5_PTR_GET(g_JukeboxSongs[g_JukeboxSelectedIndex].name, u8)[0] != 0);
                             g_JukeboxSelectedIndex--;
                         } else {
                             g_JukeboxSelectedIndex--;
                         }
                     update_song_name: {
                         u32 i;
-                        name_table_entry_walk(menu->items[1], g_JukeboxSongs[g_JukeboxSelectedIndex].name);
+                        name_table_entry_walk(F5_PTR_GET(menu->items[1], char), F5_PTR_GET(g_JukeboxSongs[g_JukeboxSelectedIndex].name, u8));
                         for (i = 0; i < menu->count; i++) {
                             if (((u8)(1 << i)) & 2) {
                                 FontLayerFull *l;
-                                Font_SetText(5, menu->items[i], (u16)i, (s16)(menu->pos[i].x - 0x100), (s16)(menu->pos[i].y + (menu->baseY + ((i * 0x24) - (menu->count * 0x12)))));
+                                Font_SetText(5, F5_PTR_GET(menu->items[i], char), (u16)i, (s16)(menu->pos[i].x - 0x100), (s16)(menu->pos[i].y + (menu->baseY + ((i * 0x24) - (menu->count * 0x12)))));
                                 Font_CentreLayer(5, (u16)i, menu->scale[i]);
                                 l = Font_GetLayer(5, (u16)i);
                                 menu->layerX[i] = l->x;
@@ -6906,27 +6899,27 @@ void ui_jukebox_run(u8 pad) {
         }
         if (!(g_GameInfo.progress & 0x20)) {
             do { actor_mission_obj_update_special((EndingHalView *)&g_TitleView, shuttle, 1.0f - fade, dt); } while (0);
-            g_EndingNode.next = g_TitleView.root;
-            if (g_EndingNode.next != NULL) {
-                g_EndingNode.next->prev = &g_EndingNode;
+            F5_PTR_SET(g_EndingNode.next, EndingNode, F5_PTR_GET(g_TitleView.root, void));
+            if (F5_PTR_GET(g_EndingNode.next, EndingNode) != NULL) {
+                F5_PTR_SET(F5_PTR_GET(g_EndingNode.next, EndingNode)->prev, EndingNode, &g_EndingNode);
             }
-            g_EndingNode.prev = NULL;
-            g_TitleView.root = &g_EndingNode;
+            F5_PTR_SET(g_EndingNode.prev, EndingNode, NULL);
+            F5_PTR_SET(g_TitleView.root, void, &g_EndingNode);
         }
         if (done == 1) {
             break;
         }
         dc0_retry_wait();
         ring_cursor_zeroer();
-        saved = g_TitleView.root;
-        g_TitleView.root = NULL;
-        g_TitleView.backBitmaps = LayerPool_BuildDrawList(F5_PTR_GET(g_TitleFrontendPool2, void));
-        g_TitleView.bitmaps = NULL;
+        saved = F5_PTR_GET(g_TitleView.root, HalNode);
+        F5_PTR_SET(g_TitleView.root, void, NULL);
+        F5_PTR_SET(g_TitleView.backBitmaps, void, LayerPool_BuildDrawList(F5_PTR_GET(g_TitleFrontendPool2, void)));
+        F5_PTR_SET(g_TitleView.bitmaps, void, NULL);
         dl_segment_begin(&g_TitleView);
         frame_counter_reset();
-        g_TitleView.bitmaps = LayerPool_BuildDrawList(F5_PTR_GET(g_TitleFrontendPool, void));
-        g_TitleView.backBitmaps = NULL;
-        g_TitleView.root = saved;
+        F5_PTR_SET(g_TitleView.bitmaps, void, LayerPool_BuildDrawList(F5_PTR_GET(g_TitleFrontendPool, void)));
+        F5_PTR_SET(g_TitleView.backBitmaps, void, NULL);
+        F5_PTR_SET(g_TitleView.root, void, saved);
         dl_segment_begin(&g_TitleView);
         dl_frame_seal();
         frame_post_seal_gc();
@@ -6946,9 +6939,9 @@ void Ending_LoadLevel(void) {
     g_TitleView.f10 = 0x200;
     g_TitleView.f14 = 0x12C;
     g_TitleView.f18 = 0x100;
-    g_TitleView.lights = NULL;
-    g_TitleView.bitmaps = NULL;
-    g_TitleView.backBitmaps = NULL;
+    F5_PTR_SET(g_TitleView.lights, void, NULL);
+    F5_PTR_SET(g_TitleView.bitmaps, void, NULL);
+    F5_PTR_SET(g_TitleView.backBitmaps, void, NULL);
     g_TitleView.f1C = 0x96;
     g_TitleView.f20 = 45.0f;
     g_TitleView.f24 = 0.1171875f;
@@ -6988,24 +6981,24 @@ void actor_mission_obj_update_special(EndingHalView *view, EndingRec *rec, f32 f
 
     for (i = 0; i < 4; i++) {
         g_EndingDrawLists[i] = 0;
-        g_EndingDraw.ptrs[i] = &g_EndingDrawLists[i];
+        F5_PTR_SET(g_EndingDraw.ptrs[i], s32, &g_EndingDrawLists[i]);
     }
-    g_EndingDraw.view = view;
-    g_EndingDraw.obj = &g_EndingObj;
+    F5_PTR_SET(g_EndingDraw.view, EndingHalView, view);
+    F5_PTR_SET(g_EndingDraw.obj, void, &g_EndingObj);
     hal_MtxIdentity(&mtx);
     matrix_scatter_copy_orthonormalize(&g_EndingDraw.camPos, &mtx);
-    g_EndingNode.f0C = NULL;
-    g_EndingNode.f08 = NULL;
-    g_EndingNode.prev = NULL;
-    g_EndingNode.next = NULL;
+    F5_PTR_SET(g_EndingNode.f0C, void, NULL);
+    F5_PTR_SET(g_EndingNode.f08, void, NULL);
+    F5_PTR_SET(g_EndingNode.prev, EndingNode, NULL);
+    F5_PTR_SET(g_EndingNode.next, EndingNode, NULL);
     g_EndingNode.f14 = 0;
-    g_EndingNode.obj = &g_EndingObj;
+    F5_PTR_SET(g_EndingNode.obj, void, &g_EndingObj);
     cast_walk_rec_init_triple(&g_EndingNode.local, g_EndingDraw.camPos.x, g_EndingDraw.camPos.y, g_EndingDraw.camPos.z);
-    g_EndingObj.f08 = NULL;
-    g_EndingObj.f04 = NULL;
-    g_EndingObj.f00 = NULL;
+    F5_PTR_SET(g_EndingObj.f08, void, NULL);
+    F5_PTR_SET(g_EndingObj.f04, void, NULL);
+    F5_PTR_SET(g_EndingObj.f00, void, NULL);
     g_EndingObj.flags = 0x49000000;
-    g_EndingObj.f10 = NULL;
+    F5_PTR_SET(g_EndingObj.f10, void, NULL);
     g_EndingObj.f18 = 0;
     g_EndingObj.f14 = 0;
     g_EndingObj.f20 = 0;
@@ -7019,16 +7012,16 @@ void actor_mission_obj_update_special(EndingHalView *view, EndingRec *rec, f32 f
         }
         break;
     case SHOWCASE_STATE_DISPLAY:
-        if (rec->glow != NULL) {
+        if (F5_PTR_GET(rec->glow, GlowObj) != NULL) {
             Vec3 pos;
             pos.x = __cosf((g_TitleFrontendTimer * 1.1f * 3.1415927f) / 180.0f) * 0.4f;
             pos.y = __sinf((g_TitleFrontendTimer * 1.3f * 3.1415927f) / 180.0f) * 0.4f;
             pos.z = (__sinf((g_TitleFrontendTimer * 3.1415927f) / 180.0f) * 0.1f) + 8.0f;
-            Glow_Draw(rec->glow, &pos, 3.0f);
+            Glow_Draw(F5_PTR_GET(rec->glow, GlowObj), &pos, 3.0f);
         }
         if (rec->anim[0] != 0xFF) {
-            Sfx_AnimateGlows(rec->anim, rec->inst, dt);
-            model_flares_submit(rec->anim, rec->inst, &g_EndingDraw);
+            Sfx_AnimateGlows(rec->anim, F5_PTR_GET(rec->inst, EndingModelInst), dt);
+            model_flares_submit(rec->anim, F5_PTR_GET(rec->inst, EndingModelInst), &g_EndingDraw);
         }
         rec->timer += dt;
         if ((rec->timer > 15.0f) || (Input_GetMenuKeys(0) & 0x2000)) {
@@ -7038,26 +7031,26 @@ void actor_mission_obj_update_special(EndingHalView *view, EndingRec *rec, f32 f
     case SHOWCASE_STATE_FADE_OUT:
         rec->alpha -= dt;
         if (rec->alpha < 0.0f) {
-            if (rec->inst != NULL) {
-                hob_inst_destroy(rec->inst);
+            if (F5_PTR_GET(rec->inst, EndingModelInst) != NULL) {
+                hob_inst_destroy(F5_PTR_GET(rec->inst, EndingModelInst));
             }
-            if (rec->glow != NULL) {
-                heap_free(rec->glow);
-                rec->glow = NULL;
+            if (F5_PTR_GET(rec->glow, GlowObj) != NULL) {
+                heap_free(F5_PTR_GET(rec->glow, GlowObj));
+                F5_PTR_SET(rec->glow, GlowObj, NULL);
             }
             rec->idx += (Rand_Next() & 1) + 1;
             rec->idx %= 18;
-            rec->inst = hob_inst_create(g_EndingShuttleDefs[rec->idx].name);
-            rec->glow = Glow_Create(rec->inst);
-            if (rec->glow->count < 0) {
-                heap_free(rec->glow);
-                rec->glow = NULL;
+            F5_PTR_SET(rec->inst, EndingModelInst, hob_inst_create(F5_PTR_GET(g_EndingShuttleDefs[rec->idx].name, char)));
+            F5_PTR_SET(rec->glow, GlowObj, Glow_Create(F5_PTR_GET(rec->inst, EndingModelInst)));
+            if (F5_PTR_GET(rec->glow, GlowObj)->count < 0) {
+                heap_free(F5_PTR_GET(rec->glow, GlowObj));
+                F5_PTR_SET(rec->glow, GlowObj, NULL);
             }
-            Sfx_AttachCraftGlows(rec->anim, rec->inst);
-            if (string_compare_strlen_bound(&k_str_ending_imp_shuttle, g_EndingShuttleDefs[rec->idx].name) == 0) {
+            Sfx_AttachCraftGlows(rec->anim, F5_PTR_GET(rec->inst, EndingModelInst));
+            if (string_compare_strlen_bound(&k_str_ending_imp_shuttle, F5_PTR_GET(g_EndingShuttleDefs[rec->idx].name, char)) == 0) {
                 s32 sp58, sp5C;
-                s32 a = hob_inst_find_node_by_name(rec->inst, (char *)s_cr_a0bc, &sp58);
-                s32 b = hob_inst_find_node_by_name(rec->inst, (char *)s_cr_a0c8, &sp5C);
+                s32 a = hob_inst_find_node_by_name(F5_PTR_GET(rec->inst, EndingModelInst), (char *)s_cr_a0bc, &sp58);
+                s32 b = hob_inst_find_node_by_name(F5_PTR_GET(rec->inst, EndingModelInst), (char *)s_cr_a0c8, &sp5C);
                 Bridge_ApplyTransform(a, b, sp58, sp5C, 115.0f);
             }
             rec->alpha = 0.0f;
@@ -7069,17 +7062,17 @@ void actor_mission_obj_update_special(EndingHalView *view, EndingRec *rec, f32 f
     rec->rot += dt * 30.0f;
     if ((rec->alpha * fade) > 0.05f) {
         f32 sc = g_EndingShuttleDefs[rec->idx].scale * math_ease_in_out_quad(rec->alpha) * 0.2f * fade;
-        HalMatrix *m = &rec->inst->mtx;
+        HalMatrix *m = &F5_PTR_GET(rec->inst, EndingModelInst)->mtx;
         hal_MtxSetScale(m, sc, sc, sc);
         rot_matrix_angle_neg_call(m, rec->rot);
         sincos_rotate_buffer_scaled(m, (__sinf(g_TitleFrontendTimer) * 10.0f) + 5.0f);
         rot_matrix_angle_fill(m, __sinf(g_TitleFrontendTimer * 0.5f) * 2.5f);
         vec3_add_inplace(m, 0.0f, g_EndingShuttleDefs[rec->idx].y + 0.1f, 7.0f);
-        if ((rec->inst->node.next = view->root) != NULL) {
-            rec->inst->node.next->prev = &rec->inst->node;
+        if (F5_PTR_SET(F5_PTR_GET(rec->inst, EndingModelInst)->node.next, Node, F5_PTR_GET(view->root, Node)) != NULL) {
+            F5_PTR_SET(F5_PTR_GET(F5_PTR_GET(rec->inst, EndingModelInst)->node.next, Node)->prev, Node, &F5_PTR_GET(rec->inst, EndingModelInst)->node);
         }
-        rec->inst->node.prev = NULL;
-        view->root = &rec->inst->node;
+        F5_PTR_SET(F5_PTR_GET(rec->inst, EndingModelInst)->node.prev, Node, NULL);
+        F5_PTR_SET(view->root, Node, &F5_PTR_GET(rec->inst, EndingModelInst)->node);
     }
 }
 
@@ -7225,7 +7218,7 @@ void Menu_ShowItems(MenuSimpleLayout *arg0, u32 arg1, u8 arg2) {
     for (i = 0; i < arg0->count; i++) {
         if (arg1 & (1 << i)) {
             FontLayerPos *l;
-            Font_SetText(5, arg0->text[i], i, arg0->pos[i].x - 0x100, arg0->pos[i].y + (arg0->baseY + ((s32)(i * 0x24) - (arg0->count * 0x12))));
+            Font_SetText(5, F5_PTR_GET(arg0->text[i], void), i, arg0->pos[i].x - 0x100, arg0->pos[i].y + (arg0->baseY + ((s32)(i * 0x24) - (arg0->count * 0x12))));
             Font_CentreLayer(5, i, arg0->scale[i]);
             if (arg2 == 1) {
                 Font_SetLayerAlpha(5, i, 0);
@@ -7388,11 +7381,11 @@ void credits_scroll_buffers_alloc(CreditsScrollBufs *arg0) {
 
     for (i = 0; i < 16; i++) {
         if (i >= 2) {
-            arg0->arr[i - 2] = heap_alloc(0x80, 0);
+            F5_PTR_SET(arg0->arr[i - 2], void, heap_alloc(0x80, 0));
         }
     }
-    arg0->f18 = heap_alloc(0x1000, 0);
-    arg0->f1C = heap_alloc(0x1000, 0);
+    F5_PTR_SET(arg0->f18, void, heap_alloc(0x1000, 0));
+    F5_PTR_SET(arg0->f1C, void, heap_alloc(0x1000, 0));
     arg0->f58 = 0;
     arg0->f5C = 18.5f;
 }
@@ -7400,10 +7393,10 @@ void credits_scroll_buffers_alloc(CreditsScrollBufs *arg0) {
 void Credits_Free(CreditsFreeBufs *arg0) {
     u8 i;
 
-    heap_free(arg0->f18);
-    heap_free(arg0->f1C);
+    heap_free(F5_PTR_GET(arg0->f18, void));
+    heap_free(F5_PTR_GET(arg0->f1C, void));
     for (i = 2; i < 16; i++) {
-        heap_free(arg0->arr[i - 2]);
+        heap_free(F5_PTR_GET(arg0->arr[i - 2], void));
     }
 }
 
@@ -7455,7 +7448,7 @@ Shuttle *Ending_CreateShuttle(void) {
     s = heap_alloc(0x50, 0);
     mem_fill_byte_fast(s, 0, 0x50);
     for (i = 0; i < 0x12; i++) {
-        hob_model_load(g_EndingShuttleDefs[i].f00, 0, 0, 0);
+        hob_model_load(F5_PTR_GET(g_EndingShuttleDefs[i].f00, void), 0, 0, 0);
     }
     fb_reinit_then_dc0_lock_sequence();
     s->f00 = 2;

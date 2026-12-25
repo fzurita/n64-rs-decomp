@@ -5,12 +5,12 @@ typedef struct {
     u16 next;
     u16 prev;
     s32 def;
-    void *block;
+    F5_PTR_CELL(void) block;
 } NodeC;
 typedef struct {
-    void *mip[8];
-    void *palette;
-    void *name;
+    F5_PTR_CELL(void) mip[8];
+    F5_PTR_CELL(void) palette;
+    F5_PTR_CELL(void) name;
     u8 pad28[0x0C];
 } HalTexInfo;
 typedef struct {
@@ -26,27 +26,27 @@ typedef struct {
 typedef struct {
     u16 numMaterials;
     u16 pad2;
-    TexTable *textures;
+    F5_PTR_CELL(TexTable) textures;
     HalMaterial mat[1];
 } HmtFile;
 typedef struct HalObject HalObject;
 struct HalObject {
-    HalObject *next;
+    F5_PTR_CELL(HalObject) next;
 };
 typedef struct HalNode HalNode;
 struct HalNode {
-    HalNode *next;
+    F5_PTR_CELL(HalNode) next;
     u8 pad4[8];
-    void *children;
-    HalObject *objects;
+    F5_PTR_CELL(void) children;
+    F5_PTR_CELL(HalObject) objects;
 };
 typedef struct {
-    void *fn;
+    F5_PTR_CELL(void) fn;
     u8 pad4[8];
 } ModelNamedObj;
 typedef struct {
     u8 pad0[4];
-    HalNode *node;
+    F5_PTR_CELL(HalNode) node;
 } SkelEntry;
 typedef struct {
     u16 numNodes;
@@ -56,22 +56,22 @@ typedef struct {
 typedef struct {
     u16 numNodes;
     u16 pad2;
-    HalObject *obj[1];
+    F5_PTR_CELL(HalObject) obj[1];
 } ModelLodList;
 typedef struct {
     u8 name[16];
-    HalNode *root;
-    ModelSkeleton *skeleton;
-    ModelLodList *lod[4];
-    void *nodeNames;
-    ModelNamedObj *names2C;
-    void *locators;
+    F5_PTR_CELL(HalNode) root;
+    F5_PTR_CELL(ModelSkeleton) skeleton;
+    F5_PTR_CELL(ModelLodList) lod[4];
+    F5_PTR_CELL(void) nodeNames;
+    F5_PTR_CELL(ModelNamedObj) names2C;
+    F5_PTR_CELL(void) locators;
     u8 pad34[4];
     u16 flags;
     s16 refCount;
     s32 blinkFrame;
     u8 pad40[0x18];
-    void *shapes;
+    F5_PTR_CELL(void) shapes;
     u8 pad5C[0x18];
 } ModelDef;
 typedef struct {
@@ -83,33 +83,33 @@ typedef struct {
 typedef struct {
     u16 next;
     u16 pad2;
-    ModelDef *def;
-    HobFile *block;
+    F5_PTR_CELL(ModelDef) def;
+    F5_PTR_CELL(HobFile) block;
 } ModelDirEntry;
 typedef struct { u8 name[0x38]; u16 flags; } ModelDefLookup;
-typedef struct { u16 next; u16 pad; ModelDefLookup *def; u32 block; } DirEntryLookup;
+typedef struct { u16 next; u16 pad; F5_PTR_CELL(ModelDefLookup) def; u32 block; } DirEntryLookup;
 typedef struct DrawNode DrawNode;
 struct DrawNode {
-    DrawNode *next;
-    DrawNode *prev;
-    void *data;
+    F5_PTR_CELL(DrawNode) next;
+    F5_PTR_CELL(DrawNode) prev;
+    F5_PTR_CELL(void) data;
     s32 flags;
     u8 pad10[0x4C];
 };
 typedef struct InstNode InstNode;
 struct InstNode {
-    InstNode *parent;
-    InstNode *child;
-    InstNode *sibling;
-    InstNode *next;
-    DrawNode *draws;
+    F5_PTR_CELL(InstNode) parent;
+    F5_PTR_CELL(InstNode) child;
+    F5_PTR_CELL(InstNode) sibling;
+    F5_PTR_CELL(InstNode) next;
+    F5_PTR_CELL(DrawNode) draws;
     s32 flags;
     s32 extra;
     f32 local[12];
 };
 typedef struct {
     u32 links;
-    InstNode *src;
+    F5_PTR_CELL(InstNode) src;
 } NodeDesc;
 typedef struct {
     u16 numNodes;
@@ -118,8 +118,8 @@ typedef struct {
 } ModelTree;
 typedef struct {
     u8 name[0x14];
-    ModelTree *tree;
-    void **drawTable;
+    F5_PTR_CELL(ModelTree) tree;
+    F5_PTR_CELL(F5Ptr32) drawTable;
     u8 pad1C[0x1C];
     u16 flags;
     u16 refCount;
@@ -127,66 +127,66 @@ typedef struct {
 typedef struct {
     u16 next;
     u16 pad2;
-    ModelAsset *asset;
+    F5_PTR_CELL(ModelAsset) asset;
     u32 pad8;
 } HashEntry;
 typedef struct {
-    ModelAsset *asset;
+    F5_PTR_CELL(ModelAsset) asset;
     u32 pad4;
     u16 flags;
     u8 lod;
     u8 sphereSlot;
 } ModelInst;
-typedef struct { u8 pad0[8]; void *polys; } CloneHalMesh;
+typedef struct { u8 pad0[8]; F5_PTR_CELL(void) polys; } CloneHalMesh;
 typedef struct {
-    void *prev;
-    void *next;
+    F5_PTR_CELL(void) prev;
+    F5_PTR_CELL(void) next;
     u32 f8;
     u32 flags;
     u8 pad10[0x10];
-    CloneHalMesh *prims;
+    F5_PTR_CELL(CloneHalMesh) prims;
 } CloneHalObj;
 typedef struct {
-    void *next;
-    void *prev;
-    void *parent;
-    void *children;
-    CloneHalObj *objects;
+    F5_PTR_CELL(void) next;
+    F5_PTR_CELL(void) prev;
+    F5_PTR_CELL(void) parent;
+    F5_PTR_CELL(void) children;
+    F5_PTR_CELL(CloneHalObj) objects;
     u32 flags;
     u8 pad18[0x34];
 } CloneHalNode;
-typedef struct { u16 numNodes; u16 pad; CloneHalObj *obj[1]; } CloneLodList;
-typedef struct { u8 name[0x18]; CloneLodList *lod[4]; u8 pad28[0x10]; u16 flags; } CloneModelDef;
+typedef struct { u16 numNodes; u16 pad; F5_PTR_CELL(CloneHalObj) obj[1]; } CloneLodList;
+typedef struct { u8 name[0x18]; F5_PTR_CELL(CloneLodList) lod[4]; u8 pad28[0x10]; u16 flags; } CloneModelDef;
 typedef struct {
-    CloneModelDef *def;
-    void *lodDist;
+    F5_PTR_CELL(CloneModelDef) def;
+    F5_PTR_CELL(void) lodDist;
     u16 flags;
     u8 lod;
     u8 sphereSlot;
     CloneHalNode node;
     CloneHalObj obj;
 } CloneModelInst;
-typedef struct { u16 next; u16 pad; CloneModelDef *def; u32 block; } CloneDirEntry;
+typedef struct { u16 next; u16 pad; F5_PTR_CELL(CloneModelDef) def; u32 block; } CloneDirEntry;
 typedef struct { u8 pad[0xC]; u32 flags; } ChunkHalObj;
-typedef struct { u16 numNodes; u16 pad; ChunkHalObj *obj[1]; } ChunkLodList;
-typedef struct { u8 pad0[0x18]; ChunkLodList *lod[4]; u8 pad28[0x12]; u16 refCount; } DestroyModelDef;
-typedef struct { DestroyModelDef *def; void *lodDist; u16 flags; u8 lod; u8 sphereSlot; } DestroyModelInst;
-typedef struct { u8 pad0[0x18]; ChunkLodList *lod[4]; u8 pad28[0x10]; u16 flags; } EvictModelDef;
-typedef struct { EvictModelDef *def; } EvictModelInst;
-typedef struct { u16 next; u16 pad; EvictModelDef *def; u32 block; } EvictDirEntry;
+typedef struct { u16 numNodes; u16 pad; F5_PTR_CELL(ChunkHalObj) obj[1]; } ChunkLodList;
+typedef struct { u8 pad0[0x18]; F5_PTR_CELL(ChunkLodList) lod[4]; u8 pad28[0x12]; u16 refCount; } DestroyModelDef;
+typedef struct { F5_PTR_CELL(DestroyModelDef) def; F5_PTR_CELL(void) lodDist; u16 flags; u8 lod; u8 sphereSlot; } DestroyModelInst;
+typedef struct { u8 pad0[0x18]; F5_PTR_CELL(ChunkLodList) lod[4]; u8 pad28[0x10]; u16 flags; } EvictModelDef;
+typedef struct { F5_PTR_CELL(EvictModelDef) def; } EvictModelInst;
+typedef struct { u16 next; u16 pad; F5_PTR_CELL(EvictModelDef) def; u32 block; } EvictDirEntry;
 typedef struct LodDrawNode LodDrawNode;
 struct LodDrawNode {
-    LodDrawNode *next;
-    LodDrawNode *prev;
-    void *data;
+    F5_PTR_CELL(LodDrawNode) next;
+    F5_PTR_CELL(LodDrawNode) prev;
+    F5_PTR_CELL(void) data;
     u8 padC[0x50];
 };
 typedef struct PartNode PartNode;
 struct PartNode {
-    PartNode *next;
-    PartNode *prev;
+    F5_PTR_CELL(PartNode) next;
+    F5_PTR_CELL(PartNode) prev;
     u8 pad8[8];
-    LodDrawNode *draws;
+    F5_PTR_CELL(LodDrawNode) draws;
     u8 pad14[0x38];
 };
 typedef struct {
@@ -196,16 +196,16 @@ typedef struct {
 typedef struct {
     u8 pad0[0x10];
     s32 tex;
-    LodInfo *baseLod;
-    LodInfo *lods[4];
+    F5_PTR_CELL(LodInfo) baseLod;
+    F5_PTR_CELL(LodInfo) lods[4];
     u8 pad28[0x10];
     u16 flags;
     u16 pad3A;
     u32 frame;
 } DrawModelDef;
 typedef struct {
-    DrawModelDef *def;
-    f32 *lodDists;
+    F5_PTR_CELL(DrawModelDef) def;
+    F5_PTR_CELL(f32) lodDists;
     u16 flags;
     u8 lod;
     u8 slot;
@@ -219,8 +219,8 @@ typedef struct {
 typedef struct {
     u8 pad0[0x10];
     s32 f10;
-    LodTable *baseLod;
-    LodTable *lods[4];
+    F5_PTR_CELL(LodTable) baseLod;
+    F5_PTR_CELL(LodTable) lods[4];
     u8 pad28[0x10];
     u16 f38;
     u16 pad3A;
@@ -229,28 +229,28 @@ typedef struct {
     f32 f44;
 } ScaledModelDef;
 typedef struct MeshNode {
-    struct MeshNode *next;
-    struct MeshNode *prev;
+    F5_PTR_CELL(struct MeshNode) next;
+    F5_PTR_CELL(struct MeshNode) prev;
     s32 mesh;
     u8 padC[0x50];
 } MeshNode;
 typedef struct ScaledPartNode {
-    struct ScaledPartNode *next;
-    struct ScaledPartNode *prev;
+    F5_PTR_CELL(struct ScaledPartNode) next;
+    F5_PTR_CELL(struct ScaledPartNode) prev;
     u8 pad8[8];
-    MeshNode *meshes;
+    F5_PTR_CELL(MeshNode) meshes;
     u8 pad14[0x38];
 } ScaledPartNode;
 typedef struct {
-    ScaledModelDef *def;
-    f32 *lodDists;
+    F5_PTR_CELL(ScaledModelDef) def;
+    F5_PTR_CELL(f32) lodDists;
     u16 flags;
     u8 lod;
     u8 fB;
     ScaledPartNode parts[1];
 } ScaledModelInst;
 typedef struct {
-    ScaledPartNode *head;
+    F5_PTR_CELL(ScaledPartNode) head;
     u8 pad4[0x24];
     f32 f28;
 } DrawList;
@@ -259,37 +259,37 @@ typedef struct {
 } Mtx3x4;
 typedef struct HardpointNode {
     u8 pad0[8];
-    struct HardpointNode *parent;
+    F5_PTR_CELL(struct HardpointNode) parent;
     u8 padC[0x10];
     Mtx3x4 mtx;
 } HardpointNode;
-typedef struct { void *hdr; u8 pad4[8]; HardpointNode nodes[1]; } ModelObj;
+typedef struct { F5_PTR_CELL(void) hdr; u8 pad4[8]; HardpointNode nodes[1]; } ModelObj;
 typedef struct {
-    void *ptr;
+    F5_PTR_CELL(void) ptr;
     s32 name0;
     s32 name1;
 } TableC;
 typedef struct SubMesh {
-    struct SubMesh *next;
-    u8 *prev;
-    u8 *polys;
+    F5_PTR_CELL(struct SubMesh) next;
+    F5_PTR_CELL(u8) prev;
+    F5_PTR_CELL(u8) polys;
     u32 count;
 } SubMesh;
 typedef struct Mesh {
-    struct Mesh *next;
-    u8 *prev;
+    F5_PTR_CELL(struct Mesh) next;
+    F5_PTR_CELL(u8) prev;
     s32 parent;
     u32 flags;
     u8 pad10[0x10];
-    SubMesh *sub;
-    u8 *verts;
-    u8 *normals;
+    F5_PTR_CELL(SubMesh) sub;
+    F5_PTR_CELL(u8) verts;
+    F5_PTR_CELL(u8) normals;
 } Mesh;
 typedef struct Node {
-    struct Node *next;
+    F5_PTR_CELL(struct Node) next;
     u32 prev;
     u32 parent;
-    struct Node *child;
+    F5_PTR_CELL(struct Node) child;
     u32 objects;
     u8 pad14[8];
     u8 mtx[0x30];
@@ -310,26 +310,26 @@ typedef struct {
 } PolyHdr;
 typedef struct HalMesh HalMesh;
 struct HalMesh {
-    HalMesh *next;
+    F5_PTR_CELL(HalMesh) next;
     u32 pad4;
-    PolyHdr *polys;
+    F5_PTR_CELL(PolyHdr) polys;
     u32 numPolys;
 };
 typedef struct HalObj HalObj;
 struct HalObj {
-    HalObj *next;
+    F5_PTR_CELL(HalObj) next;
     u8 pad4[0x1C];
-    HalMesh *meshes;
+    F5_PTR_CELL(HalMesh) meshes;
 };
 typedef struct ListItem {
-    struct ListItem *next;
-    struct ListItem *prev;
+    F5_PTR_CELL(struct ListItem) next;
+    F5_PTR_CELL(struct ListItem) prev;
     s32 val;
     u8 padC[0x5C - 0xC];
 } ListItem;
 typedef struct {
     u8 pad0[0x10];
-    ListItem *head;
+    F5_PTR_CELL(ListItem) head;
     u8 pad14[0x4C - 0x14];
 } Slot4C;
 typedef struct {
@@ -343,11 +343,11 @@ typedef struct {
 } TableInfo;
 typedef struct {
     u8 pad0[0x14];
-    SubHdr *sub;
-    TableInfo *tables[1];
+    F5_PTR_CELL(SubHdr) sub;
+    F5_PTR_CELL(TableInfo) tables[1];
 } ModelHdr;
 typedef struct {
-    ModelHdr *hdr;
+    F5_PTR_CELL(ModelHdr) hdr;
     u8 pad4[6];
     s8 curTable;
     u8 padB;
@@ -359,18 +359,18 @@ typedef struct {
 } EntryA;
 typedef struct {
     u8 pad0[0x14];
-    s32 *skeleton;
+    F5_PTR_CELL(s32) skeleton;
     u8 pad18[0x10];
-    EntryA *nodeNames;
+    F5_PTR_CELL(EntryA) nodeNames;
 } Header;
 typedef struct {
-    Header *hdr;
+    F5_PTR_CELL(Header) hdr;
     u8 pad4[8];
     u8 slots[1][0x4C];
 } NodeLookupInst;
 typedef struct { s32 id; u8 name[8]; } ModelTagEntry;
-typedef struct { u8 pad[0x2C]; ModelTagEntry *list; } TagModelDef;
-typedef struct { TagModelDef *def; } TagModelInst;
+typedef struct { u8 pad[0x2C]; F5_PTR_CELL(ModelTagEntry) list; } TagModelDef;
+typedef struct { F5_PTR_CELL(TagModelDef) def; } TagModelInst;
 typedef struct {
     u32 f0;
     u32 f4;
@@ -383,17 +383,17 @@ typedef struct {
     } matWord;
 } MatHalPoly;
 typedef struct MatHalMesh {
-    struct MatHalMesh *next;
+    F5_PTR_CELL(struct MatHalMesh) next;
     u32 f4;
-    MatHalPoly *polys;
+    F5_PTR_CELL(MatHalPoly) polys;
     s32 count;
 } MatHalMesh;
-typedef struct { u8 pad[0x20]; MatHalMesh *mesh; } MatHalObj;
+typedef struct { u8 pad[0x20]; F5_PTR_CELL(MatHalMesh) mesh; } MatHalObj;
 typedef struct ColorHalNode {
-    struct ColorHalNode *next;
+    F5_PTR_CELL(struct ColorHalNode) next;
     u32 prev;
     u32 parent;
-    struct ColorHalNode *child;
+    F5_PTR_CELL(struct ColorHalNode) child;
     s32 objects;
 } ColorHalNode;
 
@@ -527,19 +527,19 @@ void hob_model_load(char *arg0, void *arg1, u16 arg2, u32 arg3) {
     drive_ring_post_read(g_GameThreadId, 0, h, 0, size, omat);
     gsys_UnloadResource(g_GameThreadId, h);
 
-    if (omat->textures != NULL) {
-        table = (TexTable *)((u8 *)omat + (u32)omat->textures);
-        omat->textures = table;
+    if (F5_PTR_GET(omat->textures, TexTable) != NULL) {
+        table = (TexTable *)((u8 *)omat + F5_PTR_ADDR(F5_PTR_GET(omat->textures, TexTable)));
+        F5_PTR_SET(omat->textures, TexTable, table);
         for (i = 0; i < (s32)table->numTex; i++) {
-            if (table->tex[i].palette != NULL) {
-                table->tex[i].palette = (u8 *)table->tex[i].palette + (u32)omat;
+            if (F5_PTR_GET(table->tex[i].palette, void) != NULL) {
+                F5_PTR_SET(table->tex[i].palette, void, (u8 *)F5_PTR_GET(table->tex[i].palette, void) + F5_PTR_ADDR(omat));
             }
-            if (table->tex[i].name != NULL) {
-                table->tex[i].name = (u8 *)table->tex[i].name + (u32)omat;
+            if (F5_PTR_GET(table->tex[i].name, void) != NULL) {
+                F5_PTR_SET(table->tex[i].name, void, (u8 *)F5_PTR_GET(table->tex[i].name, void) + F5_PTR_ADDR(omat));
             }
             for (j = 0; j < 8; j++) {
-                if (table->tex[i].mip[j] != NULL) {
-                    table->tex[i].mip[j] = (u8 *)table->tex[i].mip[j] + (u32)omat;
+                if (F5_PTR_GET(table->tex[i].mip[j], void) != NULL) {
+                    F5_PTR_SET(table->tex[i].mip[j], void, (u8 *)F5_PTR_GET(table->tex[i].mip[j], void) + F5_PTR_ADDR(omat));
                 }
             }
             if (arg2 & 2) {
@@ -598,46 +598,46 @@ void hob_model_load(char *arg0, void *arg1, u16 arg2, u32 arg3) {
         opkg->model[i].flags = 1;
         opkg->model[i].refCount = 0;
         opkg->model[i].blinkFrame = g_RenderFrameCount;
-        opkg->model[i].nodeNames = (u8 *)opkg->model[i].nodeNames + (u32)base;
-        names = (ModelNamedObj *)((u8 *)opkg->model[i].names2C + (u32)base);
-        opkg->model[i].names2C = names;
+        F5_PTR_SET(opkg->model[i].nodeNames, void, (u8 *)F5_PTR_GET(opkg->model[i].nodeNames, void) + F5_PTR_ADDR(base));
+        names = (ModelNamedObj *)((u8 *)F5_PTR_GET(opkg->model[i].names2C, ModelNamedObj) + F5_PTR_ADDR(base));
+        F5_PTR_SET(opkg->model[i].names2C, ModelNamedObj, names);
         {
             ModelNamedObj *n = names;
-            while (n->fn != NULL) {
-                n->fn = (u8 *)n->fn + (u32)base;
+            while (F5_PTR_GET(n->fn, void) != NULL) {
+                F5_PTR_SET(n->fn, void, (u8 *)F5_PTR_GET(n->fn, void) + F5_PTR_ADDR(base));
                 n++;
             }
         }
-        opkg->model[i].locators = (u8 *)opkg->model[i].locators + (u32)base;
-        opkg->model[i].shapes = (u8 *)opkg->model[i].shapes + (u32)base;
-        if (opkg->model[i].root != NULL) {
-            opkg->model[i].root = (HalNode *)((u8 *)opkg->model[i].root + (u32)base);
+        F5_PTR_SET(opkg->model[i].locators, void, (u8 *)F5_PTR_GET(opkg->model[i].locators, void) + F5_PTR_ADDR(base));
+        F5_PTR_SET(opkg->model[i].shapes, void, (u8 *)F5_PTR_GET(opkg->model[i].shapes, void) + F5_PTR_ADDR(base));
+        if (F5_PTR_GET(opkg->model[i].root, HalNode) != NULL) {
+            F5_PTR_SET(opkg->model[i].root, HalNode, (HalNode *)((u8 *)F5_PTR_GET(opkg->model[i].root, HalNode) + F5_PTR_ADDR(base)));
         }
-        if (opkg->model[i].skeleton != NULL) {
-            ModelSkeleton *skel = (ModelSkeleton *)((u8 *)opkg->model[i].skeleton + (u32)base);
-            opkg->model[i].skeleton = skel;
+        if (F5_PTR_GET(opkg->model[i].skeleton, ModelSkeleton) != NULL) {
+            ModelSkeleton *skel = (ModelSkeleton *)((u8 *)F5_PTR_GET(opkg->model[i].skeleton, ModelSkeleton) + F5_PTR_ADDR(base));
+            F5_PTR_SET(opkg->model[i].skeleton, ModelSkeleton, skel);
             for (k = 0; k < (s32)skel->numNodes; k++) {
-                skel->entry[k].node = (HalNode *)((u8 *)skel->entry[k].node + (u32)base);
+                F5_PTR_SET(skel->entry[k].node, HalNode, (HalNode *)((u8 *)F5_PTR_GET(skel->entry[k].node, HalNode) + F5_PTR_ADDR(base)));
             }
             if (skel->numNodes != 1 || skel->numObjects != 1) {
                 opkg->model[i].flags &= ~1;
             }
         }
         for (lod = 0; lod < 4; lod++) {
-            if (opkg->model[i].lod[lod] != NULL) {
-                list = (ModelLodList *)((u8 *)opkg->model[i].lod[lod] + (u32)base);
-                opkg->model[i].lod[lod] = list;
+            if (F5_PTR_GET(opkg->model[i].lod[lod], ModelLodList) != NULL) {
+                list = (ModelLodList *)((u8 *)F5_PTR_GET(opkg->model[i].lod[lod], ModelLodList) + F5_PTR_ADDR(base));
+                F5_PTR_SET(opkg->model[i].lod[lod], ModelLodList, list);
                 for (j = 0, k = 0; j < (s32)list->numNodes; j++, k++) {
-                    for (; list->obj[k] != NULL; k++) {
-                        list->obj[k] = (HalObject *)((u8 *)list->obj[k] + (u32)base);
+                    for (; F5_PTR_GET(list->obj[k], HalObject) != NULL; k++) {
+                        F5_PTR_SET(list->obj[k], HalObject, (HalObject *)((u8 *)F5_PTR_GET(list->obj[k], HalObject) + F5_PTR_ADDR(base)));
                         if (lod > 0) {
-                            list->obj[k]->next = NULL;
-                            hob_mesh_list_relocate(list->obj[k], base, srcBase, mat_list, names);
+                            F5_PTR_SET(F5_PTR_GET(list->obj[k], HalObject)->next, HalObject, NULL);
+                            hob_mesh_list_relocate((Mesh *)F5_PTR_GET(list->obj[k], HalObject), (s32)F5_PTR_ADDR(base), (s32)F5_PTR_ADDR(srcBase), mat_list, (TableC *)names);
                             if (arg1 != NULL) {
-                                hob_mesh_scale_vertex_colors(list->obj[k], arg1);
+                                hob_mesh_scale_vertex_colors((HalObj *)F5_PTR_GET(list->obj[k], HalObject), arg1);
                             }
                             if (arg3 != 0) {
-                                hob_mesh_list_set_flags(list->obj[k], arg3, 0);
+                                hob_mesh_list_set_flags(F5_PTR_GET(list->obj[k], HalObject), arg3, 0);
                             }
                         }
                     }
@@ -645,44 +645,44 @@ void hob_model_load(char *arg0, void *arg1, u16 arg2, u32 arg3) {
             }
         }
 
-        hob_node_tree_relocate(opkg->model[i].root, base, srcBase, mat_list, names);
+        hob_node_tree_relocate((Node *)F5_PTR_GET(opkg->model[i].root, HalNode), (s32)F5_PTR_ADDR(base), (s32)F5_PTR_ADDR(srcBase), (s32)F5_PTR_ADDR(mat_list), (s32)F5_PTR_ADDR(names));
         if (arg3 != 0) {
-            hob_node_tree_set_flags(opkg->model[i].root, arg3, 0);
+            hob_node_tree_set_flags(F5_PTR_GET(opkg->model[i].root, HalNode), arg3, 0);
         }
         if (arg1 != NULL) {
-            hob_node_tree_scale_colors(opkg->model[i].root, arg1);
+            hob_node_tree_scale_colors((ColorHalNode *)F5_PTR_GET(opkg->model[i].root, HalNode), (s32)F5_PTR_ADDR(arg1));
         }
-        if (opkg->model[i].lod[1] != NULL) {
-            hob_node_tree_set_flags(opkg->model[i].root, 0x10000, 0);
+        if (F5_PTR_GET(opkg->model[i].lod[1], ModelLodList) != NULL) {
+            hob_node_tree_set_flags(F5_PTR_GET(opkg->model[i].root, HalNode), 0x10000, 0);
         }
 
         if (compile) {
-            HalNode *n = opkg->model[i].root;
+            HalNode *n = F5_PTR_GET(opkg->model[i].root, HalNode);
             while (n != NULL) {
-                if (n->objects != NULL) {
-                    HalObject *o = n->objects;
+                if (F5_PTR_GET(n->objects, HalObject) != NULL) {
+                    HalObject *o = F5_PTR_GET(n->objects, HalObject);
                     do {
                         s32 idx = 0;
-                        while (names[idx].fn != NULL && o != names[idx].fn) {
+                        while (F5_PTR_GET(names[idx].fn, void) != NULL && o != F5_PTR_GET(names[idx].fn, HalObject)) {
                             idx++;
                         }
-                        if (names[idx].fn == NULL) {
+                        if (F5_PTR_GET(names[idx].fn, void) == NULL) {
                             record_emit_driver(o, 0, 0);
                         }
-                        o = o->next;
+                        o = F5_PTR_GET(o->next, HalObject);
                     } while (o != NULL);
                 }
-                if (n->children != NULL) {
-                    hob_node_tree_emit_meshes(n->children, names);
+                if (F5_PTR_GET(n->children, void) != NULL) {
+                    hob_node_tree_emit_meshes(F5_PTR_GET(n->children, void), names);
                 }
-                n = n->next;
+                n = F5_PTR_GET(n->next, HalNode);
             }
             for (lod = 1; lod < 4; lod++) {
-                if (opkg->model[i].lod[lod] != NULL) {
-                    list = opkg->model[i].lod[lod];
+                if (F5_PTR_GET(opkg->model[i].lod[lod], ModelLodList) != NULL) {
+                    list = F5_PTR_GET(opkg->model[i].lod[lod], ModelLodList);
                     for (j = 0, k = 0; j < (s32)list->numNodes; j++, k++) {
-                        for (; list->obj[k] != NULL; k++) {
-                            record_emit_driver(list->obj[k], 0, 0);
+                        for (; F5_PTR_GET(list->obj[k], HalObject) != NULL; k++) {
+                            record_emit_driver(F5_PTR_GET(list->obj[k], HalObject), 0, 0);
                         }
                     }
                 }
@@ -703,11 +703,11 @@ void hob_model_load(char *arg0, void *arg1, u16 arg2, u32 arg3) {
         g_hob_hash_free_head = g_hob_hash_nodes[k].next;
         g_hob_hash_nodes[k].next = g_hob_hash_buckets[j];
         g_hob_hash_buckets[j] = k;
-        g_hob_hash_nodes[k].def = &opkg->model[i];
+        F5_PTR_SET(g_hob_hash_nodes[k].def, ModelDef, &opkg->model[i]);
         if (i == 0) {
-            g_hob_hash_nodes[k].block = opkg;
+            F5_PTR_SET(g_hob_hash_nodes[k].block, HobFile, opkg);
         } else {
-            g_hob_hash_nodes[k].block = NULL;
+            F5_PTR_SET(g_hob_hash_nodes[k].block, HobFile, NULL);
         }
     }
 
@@ -726,7 +726,7 @@ static inline s32 lookup(u8 *name) {
     }
     idx = g_hob_hash_buckets[sum % 25];
     while (idx != 0xFFFF) {
-        u8 *b = g_hob_hash_nodes[idx].def->name;
+        u8 *b = F5_PTR_GET(g_hob_hash_nodes[idx].def, ModelDef)->name;
         s32 i = 0;
         while (name[i] != 0) {
             if (name[i] != b[i]) {
@@ -766,7 +766,7 @@ void *hob_inst_create(u8 *arg0) {
 
     idx = g_hob_hash_buckets[i % 25];
     while (idx != 0xFFFF) {
-        u8 *name = g_hob_hash_nodes[idx].def->name;
+        u8 *name = F5_PTR_GET(g_hob_hash_nodes[idx].def, ModelDef)->name;
         i = 0;
         while (arg0[i] != 0) {
             if (arg0[i] != name[i]) {
@@ -784,9 +784,9 @@ void *hob_inst_create(u8 *arg0) {
     }
 
     if (idx != 0xFFFF) {
-        ModelAsset *asset = (ModelAsset *)g_hob_hash_nodes[idx].def;
-        ModelTree *tree = asset->tree;
-        void **drawSrc = asset->drawTable + 1;
+        ModelAsset *asset = (ModelAsset *)F5_PTR_GET(g_hob_hash_nodes[idx].def, ModelDef);
+        ModelTree *tree = F5_PTR_GET(asset->tree, ModelTree);
+        F5_PTR_CELL(void) *drawSrc = (F5_PTR_CELL(void) *)F5_PTR_GET(asset->drawTable, F5Ptr32) + 1;
         ModelInst *inst;
         InstNode *nodes;
         DrawNode *draws;
@@ -803,8 +803,8 @@ void *hob_inst_create(u8 *arg0) {
             inst->flags = 0;
         }
 
-        ((ModelAsset *)g_hob_hash_nodes[idx].def)->refCount++;
-        inst->asset = (ModelAsset *)g_hob_hash_nodes[idx].def;
+        ((ModelAsset *)F5_PTR_GET(g_hob_hash_nodes[idx].def, ModelDef))->refCount++;
+        F5_PTR_SET(inst->asset, ModelAsset, (ModelAsset *)F5_PTR_GET(g_hob_hash_nodes[idx].def, ModelDef));
         inst->pad4 = 0;
         inst->lod = 0;
         inst->sphereSlot = 0;
@@ -823,48 +823,48 @@ void *hob_inst_create(u8 *arg0) {
             DrawNode *prev;
 
             if (links & 0x3F000000) {
-                nodes[i].parent = &nodes[((links >> 24) & 0x3F) - 1];
+                F5_PTR_SET(nodes[i].parent, InstNode, &nodes[((links >> 24) & 0x3F) - 1]);
             } else {
-                nodes[i].parent = NULL;
+                F5_PTR_SET(nodes[i].parent, InstNode, NULL);
             }
             if (links & 0x00FC0000) {
-                nodes[i].child = &nodes[((links >> 18) & 0x3F) - 1];
+                F5_PTR_SET(nodes[i].child, InstNode, &nodes[((links >> 18) & 0x3F) - 1]);
             } else {
-                nodes[i].child = NULL;
+                F5_PTR_SET(nodes[i].child, InstNode, NULL);
             }
             if (links & 0x0003F000) {
-                nodes[i].sibling = &nodes[((links >> 12) & 0x3F) - 1];
+                F5_PTR_SET(nodes[i].sibling, InstNode, &nodes[((links >> 12) & 0x3F) - 1]);
             } else {
-                nodes[i].sibling = NULL;
+                F5_PTR_SET(nodes[i].sibling, InstNode, NULL);
             }
             if (links & 0x00000FC0) {
-                nodes[i].next = &nodes[((links >> 6) & 0x3F) - 1];
+                F5_PTR_SET(nodes[i].next, InstNode, &nodes[((links >> 6) & 0x3F) - 1]);
             } else {
-                nodes[i].next = NULL;
+                F5_PTR_SET(nodes[i].next, InstNode, NULL);
             }
 
-            src = tree->nodes[i].src;
+            src = F5_PTR_GET(tree->nodes[i].src, InstNode);
             nodes[i].flags = src->flags;
             nodes[i].extra = src->extra;
             c_memcpy(nodes[i].local, src->local, 0x30);
 
-            if (*drawSrc != NULL) {
-                nodes[i].draws = draws;
+            if (F5_PTR_GET(*drawSrc, void) != NULL) {
+                F5_PTR_SET(nodes[i].draws, DrawNode, draws);
                 prev = NULL;
             draw_loop:
-                    draws->next = (drawSrc[1] != NULL) ? (draws + 1) : NULL;
-                    draws->prev = prev;
+                    F5_PTR_SET(draws->next, DrawNode, (F5_PTR_GET(drawSrc[1], void) != NULL) ? (draws + 1) : NULL);
+                    F5_PTR_SET(draws->prev, DrawNode, prev);
                     prev = draws;
-                    draws->data = *drawSrc;
+                    F5_PTR_SET(draws->data, void, F5_PTR_GET(*drawSrc, void));
                     draws->flags = 4;
                     draws++;
                     drawSrc++;
-                    if (*drawSrc != NULL) goto draw_loop;
+                    if (F5_PTR_GET(*drawSrc, void) != NULL) goto draw_loop;
             } else {
-                nodes[i].draws = NULL;
+                F5_PTR_SET(nodes[i].draws, DrawNode, NULL);
             }
             drawSrc++;
-            if (((((u32)draws) << 1) & 1U) != 0) { node_pending_pair_clear(draws); draws->flags = 4; }
+            if (((F5_PTR_ADDR(draws) << 1) & 1U) != 0) { node_pending_pair_clear(draws); draws->flags = 4; }
         }
         return inst;
     }
@@ -880,7 +880,7 @@ CloneModelInst *hob_inst_create_cloned_mesh(u8 *name) {
     }
     e = g_hob_hash_buckets[sum % 25];
     while (e != 0xFFFF) {
-        u8 *b = g_hob_hash_nodes[e].def->name;
+        u8 *b = F5_PTR_GET(g_hob_hash_nodes[e].def, ModelDef)->name;
         s32 i = 0;
         while (name[i] != 0) {
             if (name[i] != b[i]) {
@@ -896,26 +896,26 @@ CloneModelInst *hob_inst_create_cloned_mesh(u8 *name) {
         e = g_hob_hash_nodes[e].next;
     }
     if (e != 0xFFFF) {
-        u8 *src = (u8 *)((CloneModelDef *)g_hob_hash_nodes[e].def)->lod[0]->obj[0];
+        u8 *src = (u8 *)F5_PTR_GET(F5_PTR_GET(((CloneModelDef *)F5_PTR_GET(g_hob_hash_nodes[e].def, ModelDef))->lod[0], CloneLodList)->obj[0], CloneHalObj);
         CloneModelInst *in = heap_alloc(((u32 *)src)[-1] + 0x58, 0);
         CloneHalObj *obj = &in->obj;
         c_memcpy(obj, src, ((u32 *)src)[-1]);
-        in->def = (CloneModelDef *)g_hob_hash_nodes[e].def;
+        F5_PTR_SET(in->def, CloneModelDef, (CloneModelDef *)F5_PTR_GET(g_hob_hash_nodes[e].def, ModelDef));
         in->obj.flags &= ~8;
         in->flags = 0x1001;
-        in->lodDist = NULL;
+        F5_PTR_SET(in->lodDist, void, NULL);
         in->lod = 0;
         in->sphereSlot = 0;
-        in->node.children = NULL;
-        in->node.parent = NULL;
-        in->node.next = NULL;
-        in->node.prev = NULL;
-        in->node.objects = obj;
+        F5_PTR_SET(in->node.children, void, NULL);
+        F5_PTR_SET(in->node.parent, void, NULL);
+        F5_PTR_SET(in->node.next, void, NULL);
+        F5_PTR_SET(in->node.prev, void, NULL);
+        F5_PTR_SET(in->node.objects, CloneHalObj, obj);
         in->node.flags = 0;
-        in->obj.next = NULL;
-        in->obj.prev = NULL;
-        in->obj.prims = (CloneHalMesh *)((u8 *)&in->obj + ((u8 *)in->obj.prims - src));
-        in->obj.prims->polys = (void *)((u8 *)&in->obj + ((u8 *)in->obj.prims->polys - src));
+        F5_PTR_SET(in->obj.next, void, NULL);
+        F5_PTR_SET(in->obj.prev, void, NULL);
+        F5_PTR_SET(in->obj.prims, CloneHalMesh, (CloneHalMesh *)((u8 *)&in->obj + ((u8 *)F5_PTR_GET(in->obj.prims, CloneHalMesh) - src)));
+        F5_PTR_SET(F5_PTR_GET(in->obj.prims, CloneHalMesh)->polys, void, (void *)((u8 *)&in->obj + ((u8 *)F5_PTR_GET(F5_PTR_GET(in->obj.prims, CloneHalMesh)->polys, void) - src)));
         node_pending_pair_clear(obj);
         return in;
     }
@@ -977,17 +977,17 @@ void hob_inst_tint_vertex_colors(void *arg0, void *arg1) {
 }
 
 void hob_inst_destroy(DestroyModelInst *inst) {
-    DestroyModelDef *def = inst->def;
+    DestroyModelDef *def = F5_PTR_GET(inst->def, DestroyModelDef);
     if ((inst->flags & 0x1000) == 0) {
         def->refCount--;
         if (def->refCount == 0) {
             s32 lod;
-            for (lod = 0; lod < 4 && def->lod[lod] != NULL; lod++) {
-                ChunkHalObj **entry = def->lod[lod]->obj;
+            for (lod = 0; lod < 4 && F5_PTR_GET(def->lod[lod], ChunkLodList) != NULL; lod++) {
+                F5_PTR_CELL(ChunkHalObj) *entry = F5_PTR_GET(def->lod[lod], ChunkLodList)->obj;
                 s32 n;
-                for (n = def->lod[lod]->numNodes; n > 0; n--) {
+                for (n = F5_PTR_GET(def->lod[lod], ChunkLodList)->numNodes; n > 0; n--) {
                     ChunkHalObj *obj;
-                    while ((obj = *entry) != NULL) {
+                    while ((obj = F5_PTR_GET(*entry, ChunkHalObj)) != NULL) {
                         if (obj->flags & 0x10) {
                             desc_chunk_list_append(obj);
                             obj->flags |= 8;
@@ -1014,12 +1014,12 @@ void hob_inst_destroy(DestroyModelInst *inst) {
 
 static inline void uncache_def(EvictModelDef *def) {
     s32 lod;
-    for (lod = 0; lod < 4 && def->lod[lod] != NULL; lod++) {
-        ChunkHalObj **entry = def->lod[lod]->obj;
+    for (lod = 0; lod < 4 && F5_PTR_GET(def->lod[lod], ChunkLodList) != NULL; lod++) {
+        F5_PTR_CELL(ChunkHalObj) *entry = F5_PTR_GET(def->lod[lod], ChunkLodList)->obj;
         s32 n;
-        for (n = def->lod[lod]->numNodes; n > 0; n--) {
+        for (n = F5_PTR_GET(def->lod[lod], ChunkLodList)->numNodes; n > 0; n--) {
             ChunkHalObj *obj;
-            while ((obj = *entry) != NULL) {
+            while ((obj = F5_PTR_GET(*entry, ChunkHalObj)) != NULL) {
                 if (obj->flags & 0x10) {
                     desc_chunk_list_append(obj);
                     obj->flags |= 8;
@@ -1037,7 +1037,7 @@ void hob_model_evict_chunks(EvictModelInst *arg0) {
         for (b = 0; b < 25; b++) {
             s32 e = g_hob_hash_buckets[b];
             while (e != 0xFFFF) {
-                EvictModelDef *def = (EvictModelDef *)g_hob_hash_nodes[e].def;
+                EvictModelDef *def = (EvictModelDef *)F5_PTR_GET(g_hob_hash_nodes[e].def, ModelDef);
                 if ((def->flags & 2) == 0) {
                     uncache_def(def);
                 }
@@ -1045,14 +1045,14 @@ void hob_model_evict_chunks(EvictModelInst *arg0) {
             }
         }
     } else {
-        uncache_def(arg0->def);
+        uncache_def(F5_PTR_GET(arg0->def, EvictModelDef));
     }
 }
 
 ModelDefLookup *hob_model_find_simple(u8 *name) {
     s32 e = lookup(name);
     if (e != 0xFFFF) {
-        ModelDefLookup *def = (ModelDefLookup *)g_hob_hash_nodes[e].def;
+        ModelDefLookup *def = (ModelDefLookup *)F5_PTR_GET(g_hob_hash_nodes[e].def, ModelDef);
         if (def->flags & 1) {
             return def;
         }
@@ -1062,7 +1062,7 @@ ModelDefLookup *hob_model_find_simple(u8 *name) {
 
 s32 Model_Draw(PartNode **arg0, DrawModelInst *arg1, void *arg2, f32 arg3) {
     f32 dist;
-    DrawModelDef *def = arg1->def;
+    DrawModelDef *def = F5_PTR_GET(arg1->def, DrawModelDef);
     s32 lod = -1;
 
     if (arg1->slot != 0) {
@@ -1121,13 +1121,13 @@ s32 Model_Draw(PartNode **arg0, DrawModelInst *arg1, void *arg2, f32 arg3) {
     }
 
     if (arg1->flags & 0x200) {
-        if (def->lods[1] != NULL && lod == 0) {
-            f32 *dists = arg1->lodDists;
+        if (F5_PTR_GET(def->lods[1], LodInfo) != NULL && lod == 0) {
+            f32 *dists = F5_PTR_GET(arg1->lodDists, f32);
             if (dists == NULL) {
                 dists = k_hob_default_lod_dist_sq;
             }
             while (lod < 4) {
-                if (def->lods[lod + 1] == NULL) {
+                if (F5_PTR_GET(def->lods[lod + 1], LodInfo) == NULL) {
                     break;
                 }
                 if (dist < dists[lod]) {
@@ -1136,10 +1136,10 @@ s32 Model_Draw(PartNode **arg0, DrawModelInst *arg1, void *arg2, f32 arg3) {
                 lod++;
             }
             if (lod != arg1->lod) {
-                DrawModelDef *mdef = arg1->def;
-                LodInfo *newLod = mdef->lods[lod];
+                DrawModelDef *mdef = F5_PTR_GET(arg1->def, DrawModelDef);
+                LodInfo *newLod = F5_PTR_GET(mdef->lods[lod], LodInfo);
                 if (newLod != NULL) {
-                    LodInfo *baseLod = mdef->baseLod;
+                    LodInfo *baseLod = F5_PTR_GET(mdef->baseLod, LodInfo);
                     if (baseLod->maxDraws >= newLod->maxDraws) {
                         F5_PTR_CELL(void) *src = (F5_PTR_CELL(void) *)((u8 *)newLod + 4);
                         s32 count = baseLod->count;
@@ -1150,32 +1150,32 @@ s32 Model_Draw(PartNode **arg0, DrawModelInst *arg1, void *arg2, f32 arg3) {
                         for (i = 0; i < count; i++, part++, src++) {
                             LodDrawNode *prev = NULL;
                             if (F5_PTR_GET(*src, void) != NULL) {
-                                part->draws = dst;
+                                F5_PTR_SET(part->draws, LodDrawNode, dst);
                             draw_loop:
-                                    dst->next = (F5_PTR_GET(src[1], void) != NULL) ? dst + 1 : NULL;
-                                    dst->prev = prev;
+                                    F5_PTR_SET(dst->next, LodDrawNode, (F5_PTR_GET(src[1], void) != NULL) ? dst + 1 : NULL);
+                                    F5_PTR_SET(dst->prev, LodDrawNode, prev);
                                     prev = dst;
-                                    dst->data = F5_PTR_GET(*src, void);
+                                    F5_PTR_SET(dst->data, void, F5_PTR_GET(*src, void));
                                     dst++;
                                     src++;
                                     if (F5_PTR_GET(*src, void) != NULL) goto draw_loop;
                                     if ((((u32)i << 1) & 1U) != 0U) {
-                                        s32 z2 = (s32)prev;
-                                        z2 += (s32)prev;
+                                        s32 z2 = (s32)F5_PTR_ADDR(prev);
+                                        z2 += (s32)F5_PTR_ADDR(prev);
                                         *(s32 *)prev = z2;
                                     }
                             } else {
-                                part->draws = NULL;
+                                F5_PTR_SET(part->draws, LodDrawNode, NULL);
                             }
                         }
-                        if ((((u32)arg1 << 1) & 1U) != 0) {
+                        if (((F5_PTR_ADDR(arg1) << 1) & 1U) != 0) {
                             s32 z = count;
                             do { do { do {
                                 z += count; z += count; z += count; z += count;
                                 z += count; z += count; z += count; z += count;
                             } while (0); } while (0); } while (0);
                             do {
-                                z += (s32)dst; z += (s32)dst; z += (s32)dst;
+                                z += (s32)F5_PTR_ADDR(dst); z += (s32)F5_PTR_ADDR(dst); z += (s32)F5_PTR_ADDR(dst);
                                 
                             } while (0);
                             *(s32 *)arg1 = z;
@@ -1190,19 +1190,19 @@ s32 Model_Draw(PartNode **arg0, DrawModelInst *arg1, void *arg2, f32 arg3) {
             def->frame = g_RenderFrameCount + 1;
             def->flags ^= 0x10;
             if (def->flags & 0x10) {
-                hob_node_tree_set_flags((void *)def->tex, 0x120, 0x100000);
+                hob_node_tree_set_flags(F5_PTR(void, def->tex), 0x120, 0x100000);
             } else {
-                hob_node_tree_set_flags((void *)def->tex, 0xA0, 0x100000);
+                hob_node_tree_set_flags(F5_PTR(void, def->tex), 0xA0, 0x100000);
             }
         }
 
         {
             PartNode *head = *arg0;
-            arg1->parts[0].next = head;
+            F5_PTR_SET(arg1->parts[0].next, PartNode, head);
             if (head != NULL) {
-                head->prev = &arg1->parts[0];
+                F5_PTR_SET(head->prev, PartNode, &arg1->parts[0]);
             }
-            arg1->parts[0].prev = NULL;
+            F5_PTR_SET(arg1->parts[0].prev, PartNode, NULL);
             *arg0 = &arg1->parts[0];
         }
         return 1;
@@ -1212,7 +1212,7 @@ s32 Model_Draw(PartNode **arg0, DrawModelInst *arg1, void *arg2, f32 arg3) {
 
 s32 hob_inst_submit_scaled_visible(DrawList *arg0, ScaledModelInst *arg1, void *arg2, f32 arg3, f32 arg4) {
     f32 dist;
-    ScaledModelDef *def = arg1->def;
+    ScaledModelDef *def = F5_PTR_GET(arg1->def, ScaledModelDef);
 
     if (arg1->fB != 0 && !(arg1->flags & 0x20)) {
         g_hob_slot_free_stack[++g_hob_slot_free_top] = arg1->fB;
@@ -1220,25 +1220,25 @@ s32 hob_inst_submit_scaled_visible(DrawList *arg0, ScaledModelInst *arg1, void *
     }
 
     if (frustum_sphere_test(arg0, NULL, arg2, def->f44 * (arg3 + arg4), &dist)) {
-        if (def->lods[1] != NULL) {
-            f32 *dists = arg1->lodDists;
+        if (F5_PTR_GET(def->lods[1], LodTable) != NULL) {
+            f32 *dists = F5_PTR_GET(arg1->lodDists, f32);
             s32 lod = 0;
 
             if (dists == NULL) {
                 dists = k_hob_default_lod_dist_sq;
             }
             do {
-                if (def->lods[lod + 1] == NULL || dist < dists[lod]) {
+                if (F5_PTR_GET(def->lods[lod + 1], LodTable) == NULL || dist < dists[lod]) {
                     break;
                 }
                 lod++;
             } while (lod < 4);
             if (lod != arg1->lod) {
-                ScaledModelDef *d = arg1->def;
-                LodTable *tbl = d->lods[lod];
-                if (tbl != NULL && d->baseLod->maxMeshes >= tbl->maxMeshes) {
+                ScaledModelDef *d = F5_PTR_GET(arg1->def, ScaledModelDef);
+                LodTable *tbl = F5_PTR_GET(d->lods[lod], LodTable);
+                if (tbl != NULL && F5_PTR_GET(d->baseLod, LodTable)->maxMeshes >= tbl->maxMeshes) {
                     s32 *item = tbl->items;
-                    s32 numParts = d->baseLod->count;
+                    s32 numParts = F5_PTR_GET(d->baseLod, LodTable)->count;
                     MeshNode *mesh = (MeshNode *)&arg1->parts[numParts];
                     s32 i;
                     ScaledPartNode *part = arg1->parts;
@@ -1246,35 +1246,35 @@ s32 hob_inst_submit_scaled_visible(DrawList *arg0, ScaledModelInst *arg1, void *
                     for (i = 0; i < numParts; ) {
                         MeshNode *prev = NULL;
                         if (*item != 0) {
-                            part->meshes = mesh;
+                            F5_PTR_SET(part->meshes, MeshNode, mesh);
                         mesh_loop:
-                                mesh->next = (item[1] != 0) ? (mesh + 1) : NULL;
-                                mesh->prev = prev;
+                                F5_PTR_SET(mesh->next, MeshNode, (item[1] != 0) ? (mesh + 1) : NULL);
+                                F5_PTR_SET(mesh->prev, MeshNode, prev);
                                 prev = mesh;
                                 mesh->mesh = *item;
                                 mesh++;
                                 item++;
                                 if (*item != 0) goto mesh_loop;
                                 if ((((u32)i << 1) & 1U) != 0U) {
-                                    s32 z2 = (s32)prev;
-                                    z2 += (s32)prev;
+                                    s32 z2 = (s32)F5_PTR_ADDR(prev);
+                                    z2 += (s32)F5_PTR_ADDR(prev);
                                     *(s32 *)prev = z2;
                                 }
                         } else {
-                            part->meshes = NULL;
+                            F5_PTR_SET(part->meshes, MeshNode, NULL);
                         }
                         i++;
                         part++;
                         item++;
                     }
-                    if ((((u32)arg0 << 1) & 1U) != 0) {
+                    if (((F5_PTR_ADDR(arg0) << 1) & 1U) != 0) {
                         s32 z = numParts;
                         do { do { do {
                             z += numParts; z += numParts; z += numParts; z += numParts;
                             z += numParts; z += numParts; z += numParts; z += numParts;
                         } while (0); } while (0); } while (0);
                         do {
-                            z += (s32)mesh; z += (s32)mesh; z += (s32)mesh;
+                            z += (s32)F5_PTR_ADDR(mesh); z += (s32)F5_PTR_ADDR(mesh); z += (s32)F5_PTR_ADDR(mesh);
                             
                         } while (0);
                         *(s32 *)arg0 = z;
@@ -1288,9 +1288,9 @@ s32 hob_inst_submit_scaled_visible(DrawList *arg0, ScaledModelInst *arg1, void *
             def->f3C = g_RenderFrameCount + 1;
             def->f38 ^= 0x10;
             if (def->f38 & 0x10) {
-                hob_node_tree_set_flags((void *)def->f10, 0x120, 0x100000);
+                hob_node_tree_set_flags(F5_PTR(void, def->f10), 0x120, 0x100000);
             } else {
-                hob_node_tree_set_flags((void *)def->f10, 0xA0, 0x100000);
+                hob_node_tree_set_flags(F5_PTR(void, def->f10), 0xA0, 0x100000);
             }
         }
 
@@ -1303,13 +1303,13 @@ s32 hob_inst_submit_scaled_visible(DrawList *arg0, ScaledModelInst *arg1, void *
         pose_to_mtx34_scaled((u8 *)arg1 + 0x28, arg2, arg3 + dist);
 
         {
-            ScaledPartNode *head = arg0->head;
-            arg1->parts[0].next = head;
+            ScaledPartNode *head = F5_PTR_GET(arg0->head, ScaledPartNode);
+            F5_PTR_SET(arg1->parts[0].next, ScaledPartNode, head);
             if (head != NULL) {
-                head->prev = &arg1->parts[0];
+                F5_PTR_SET(head->prev, ScaledPartNode, &arg1->parts[0]);
             }
-            arg1->parts[0].prev = NULL;
-            arg0->head = &arg1->parts[0];
+            F5_PTR_SET(arg1->parts[0].prev, ScaledPartNode, NULL);
+            F5_PTR_SET(arg0->head, ScaledPartNode, &arg1->parts[0]);
         }
         return 1;
     }
@@ -1320,7 +1320,7 @@ s32 hob_inst_submit_scaled_visible(DrawList *arg0, ScaledModelInst *arg1, void *
 
 s32 hob_inst_get_hardpoint(ModelObj *arg0, u8 *arg1, s32 arg2, u8 *arg3, Mtx3x4 *arg4, s32 arg5) {
     Mtx3x4 tmp[2];
-    u8 *p = F5_PTR_LOAD((u8 *)(arg0->hdr) + 0x30, u8);
+    u8 *p = F5_PTR_LOAD((u8 *)F5_PTR_GET(arg0->hdr, void) + 0x30, u8);
 
     while (*p != 0) {
         s32 i;
@@ -1344,7 +1344,7 @@ s32 hob_inst_get_hardpoint(ModelObj *arg0, u8 *arg1, s32 arg2, u8 *arg3, Mtx3x4 
                 mat = arg4;
             } else {
                 HardpointNode *node = &arg0->nodes[p[6]];
-                if (node->parent == NULL) {
+                if (F5_PTR_GET(node->parent, HardpointNode) == NULL) {
                     if (arg4 != NULL) {
                         mat = arg4;
                         c_memcpy(mat, &node->mtx, 0x30);
@@ -1353,16 +1353,16 @@ s32 hob_inst_get_hardpoint(ModelObj *arg0, u8 *arg1, s32 arg2, u8 *arg3, Mtx3x4 
                     }
                 } else {
                     Mtx3x4 *cur = &node->mtx;
-                    node = node->parent;
+                    node = F5_PTR_GET(node->parent, HardpointNode);
                     do {
-                        if (node->parent == NULL && arg4 != NULL) {
+                        if (F5_PTR_GET(node->parent, HardpointNode) == NULL && arg4 != NULL) {
                             mat = arg4;
                         } else {
                             i++;
                             mat = &tmp[i & 1];
                         }
                         hal_MtxMul(&node->mtx, cur, mat);
-                        node = node->parent;
+                        node = F5_PTR_GET(node->parent, HardpointNode);
                         cur = mat;
                     } while (node != NULL);
                 }
@@ -1381,7 +1381,7 @@ s32 hob_inst_get_hardpoint(ModelObj *arg0, u8 *arg1, s32 arg2, u8 *arg3, Mtx3x4 
 
 s32 hob_inst_get_hardpoint_indexed(ModelObj *arg0, u8 *arg1, s32 arg2, s32 *arg3, u8 *arg4, Mtx3x4 *arg5, s32 arg6) {
     Mtx3x4 tmp[2];
-    u8 *p = F5_PTR_LOAD((u8 *)(arg0->hdr) + 0x30, u8);
+    u8 *p = F5_PTR_LOAD((u8 *)F5_PTR_GET(arg0->hdr, void) + 0x30, u8);
     s32 idx = 0;
     s32 i;
 
@@ -1415,7 +1415,7 @@ s32 hob_inst_get_hardpoint_indexed(ModelObj *arg0, u8 *arg1, s32 arg2, s32 *arg3
                 mat = arg5;
             } else {
                 HardpointNode *node = &arg0->nodes[p[6]];
-                if (node->parent == NULL) {
+                if (F5_PTR_GET(node->parent, HardpointNode) == NULL) {
                     if (arg5 != NULL) {
                         mat = arg5;
                         c_memcpy(mat, &node->mtx, 0x30);
@@ -1424,16 +1424,16 @@ s32 hob_inst_get_hardpoint_indexed(ModelObj *arg0, u8 *arg1, s32 arg2, s32 *arg3
                     }
                 } else {
                     Mtx3x4 *cur = &node->mtx;
-                    node = node->parent;
+                    node = F5_PTR_GET(node->parent, HardpointNode);
                     do {
-                        if (node->parent == NULL && arg5 != NULL) {
+                        if (F5_PTR_GET(node->parent, HardpointNode) == NULL && arg5 != NULL) {
                             mat = arg5;
                         } else {
                             i++;
                             mat = &tmp[i & 1];
                         }
                         hal_MtxMul(&node->mtx, cur, mat);
-                        node = node->parent;
+                        node = F5_PTR_GET(node->parent, HardpointNode);
                         cur = mat;
                     } while (node != NULL);
                 }
@@ -1457,39 +1457,39 @@ s32 hob_inst_get_hardpoint_indexed(ModelObj *arg0, u8 *arg1, s32 arg2, s32 *arg3
 void hob_mesh_list_relocate(Mesh *arg0, s32 arg1, s32 arg2, u16 *arg3, TableC *arg4) {
     while (arg0 != NULL) {
         s32 off = arg2;
-        if (arg4->ptr != NULL) {
+        if (F5_PTR_GET(arg4->ptr, void) != NULL) {
             TableC *t = arg4;
-            while (t->ptr != NULL) {
-                if (arg0 == t->ptr) {
+            while (F5_PTR_GET(t->ptr, void) != NULL) {
+                if (arg0 == F5_PTR_GET(t->ptr, Mesh)) {
                     off = arg1;
                     break;
                 }
                 t++;
             }
         }
-        ((u32 *)arg0)[-1] -= (u32)arg0 - arg1;
+        ((u32 *)arg0)[-1] -= F5_PTR_ADDR(arg0) - arg1;
         arg0->flags |= 0x100008;
-        if (arg0->next != NULL) {
-            arg0->next = (Mesh *)((u8 *)arg0->next + arg1);
+        if (F5_PTR_GET(arg0->next, Mesh) != NULL) {
+            F5_PTR_SET(arg0->next, Mesh, (Mesh *)((u8 *)F5_PTR_GET(arg0->next, Mesh) + arg1));
         }
-        if (arg0->prev != NULL) {
-            arg0->prev += arg1;
+        if (F5_PTR_GET(arg0->prev, u8) != NULL) {
+            F5_PTR_ADD(arg0->prev, u8, arg1);
         }
-        if (arg0->sub != NULL) {
+        if (F5_PTR_GET(arg0->sub, SubMesh) != NULL) {
             SubMesh *sm;
-            arg0->sub = (SubMesh *)((u8 *)arg0->sub + off);
-            for (sm = arg0->sub; sm != NULL; sm = sm->next) {
-                if (sm->next != NULL) {
-                    sm->next = (SubMesh *)((u8 *)sm->next + off);
+            F5_PTR_SET(arg0->sub, SubMesh, (SubMesh *)((u8 *)F5_PTR_GET(arg0->sub, SubMesh) + off));
+            for (sm = F5_PTR_GET(arg0->sub, SubMesh); sm != NULL; sm = F5_PTR_GET(sm->next, SubMesh)) {
+                if (F5_PTR_GET(sm->next, SubMesh) != NULL) {
+                    F5_PTR_SET(sm->next, SubMesh, (SubMesh *)((u8 *)F5_PTR_GET(sm->next, SubMesh) + off));
                 }
-                if (sm->prev != NULL) {
-                    sm->prev += off;
+                if (F5_PTR_GET(sm->prev, u8) != NULL) {
+                    F5_PTR_ADD(sm->prev, u8, off);
                 }
-                if (sm->polys != NULL && arg3 != NULL) {
+                if (F5_PTR_GET(sm->polys, u8) != NULL && arg3 != NULL) {
                     u8 *p;
                     u32 i;
-                    sm->polys += off;
-                    p = sm->polys;
+                    F5_PTR_ADD(sm->polys, u8, off);
+                    p = F5_PTR_GET(sm->polys, u8);
                     for (i = 0; i < sm->count; i++) {
                         u32 stride = (*(u32 *)(p + 4) & 0x3F000000) >> 22;
                         *(u32 *)(p + 8) = arg3[*(u16 *)(p + 8)] << 16;
@@ -1498,20 +1498,20 @@ void hob_mesh_list_relocate(Mesh *arg0, s32 arg1, s32 arg2, u16 *arg3, TableC *a
                 }
             }
         }
-        if (arg0->verts != NULL) {
-            arg0->verts += off;
+        if (F5_PTR_GET(arg0->verts, u8) != NULL) {
+            F5_PTR_ADD(arg0->verts, u8, off);
         }
-        if (arg0->normals != NULL) {
-            arg0->normals += off;
+        if (F5_PTR_GET(arg0->normals, u8) != NULL) {
+            F5_PTR_ADD(arg0->normals, u8, off);
         }
-        arg0 = arg0->next;
+        arg0 = F5_PTR_GET(arg0->next, Mesh);
     }
 }
 
 void hob_node_tree_relocate(Node *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     while (arg0 != NULL) {
-        if (arg0->next != NULL) {
-            arg0->next = (Node *)((u8 *)arg0->next + arg1);
+        if (F5_PTR_GET(arg0->next, Node) != NULL) {
+            F5_PTR_SET(arg0->next, Node, (Node *)((u8 *)F5_PTR_GET(arg0->next, Node) + arg1));
         }
         if (arg0->prev != 0) {
             arg0->prev += arg1;
@@ -1519,15 +1519,15 @@ void hob_node_tree_relocate(Node *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) 
         if (arg0->parent != 0) {
             arg0->parent += arg1;
         }
-        if (arg0->child != NULL) {
-            arg0->child = (Node *)((u8 *)arg0->child + arg1);
+        if (F5_PTR_GET(arg0->child, Node) != NULL) {
+            F5_PTR_SET(arg0->child, Node, (Node *)((u8 *)F5_PTR_GET(arg0->child, Node) + arg1));
         }
         if (arg0->objects != 0) {
             arg0->objects += arg1;
-            hob_mesh_list_relocate(arg0->objects, arg1, arg2, arg3, arg4);
+            hob_mesh_list_relocate(F5_PTR(Mesh, arg0->objects), arg1, arg2, F5_PTR(u16, arg3), F5_PTR(TableC, arg4));
         }
-        if (arg0->child != NULL) {
-            hob_node_tree_relocate(arg0->child, arg1, arg2, arg3, arg4);
+        if (F5_PTR_GET(arg0->child, Node) != NULL) {
+            hob_node_tree_relocate(F5_PTR_GET(arg0->child, Node), arg1, arg2, arg3, arg4);
         }
         hal_MtxIdentity(arg0->mtx);
         if (arg0->flags & 1) {
@@ -1546,7 +1546,7 @@ void hob_node_tree_relocate(Node *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) 
         } else if (arg0->flags & 1) {
             vec3_add_inplace(arg0->mtx, arg0->px, arg0->py, arg0->pz);
         }
-        arg0 = arg0->next;
+        arg0 = F5_PTR_GET(arg0->next, Node);
     }
 }
 
@@ -1564,11 +1564,11 @@ static __inline__ u8 scale_ch(u8 c, f32 scale) {
 #define SCALE_CH(dst, scale) ((dst) = scale_ch((dst), (scale)))
 void hob_mesh_scale_vertex_colors(HalObj *arg0, ColorScale *arg1) {
     while (arg0 != NULL) {
-        if (arg0->meshes != NULL) {
-            HalMesh *mesh = arg0->meshes;
+        if (F5_PTR_GET(arg0->meshes, HalMesh) != NULL) {
+            HalMesh *mesh = F5_PTR_GET(arg0->meshes, HalMesh);
             do {
-                if (mesh->polys != NULL) {
-                    PolyHdr *poly = mesh->polys;
+                if (F5_PTR_GET(mesh->polys, PolyHdr) != NULL) {
+                    PolyHdr *poly = F5_PTR_GET(mesh->polys, PolyHdr);
                     u32 i;
                     for (i = 0; i < mesh->numPolys; i++) {
                         u8 *col = (u8 *)poly + ((poly->word1 >> 10) & 0xFC);
@@ -1595,10 +1595,10 @@ void hob_mesh_scale_vertex_colors(HalObj *arg0, ColorScale *arg1) {
                         poly = (PolyHdr *)((u8 *)poly + ((poly->word1 >> 22) & 0xFC));
                     }
                 }
-                mesh = mesh->next;
+                mesh = F5_PTR_GET(mesh->next, HalMesh);
             } while (mesh != NULL);
         }
-        arg0 = arg0->next;
+        arg0 = F5_PTR_GET(arg0->next, HalObj);
     }
 }
 
@@ -1610,13 +1610,13 @@ void hob_model_shutdown(void) {
         while (id != 0xFFFF) {
             ModelDirEntry *node = &g_hob_hash_nodes[id];
             u16 next;
-            if (node->block != NULL) {
-                heap_free(node->block);
+            if (F5_PTR_GET(node->block, HobFile) != NULL) {
+                heap_free(F5_PTR_GET(node->block, HobFile));
             }
             next = node->next;
             g_hob_hash_buckets[i] = next;
             id = next;
-            if (((u32)node << 1) & 1U) {
+            if ((F5_PTR_ADDR(node) << 1) & 1U) {
                 do {
                     g_hob_hash_buckets[i] = next;
                 } while (0);
@@ -1655,10 +1655,10 @@ void *hob_inst_create_simple(void *arg0, void *arg1) {
 }
 
 void hob_inst_set_lod(Container *arg0, s32 arg1) {
-    TableInfo *tbl = arg0->hdr->tables[arg1];
+    TableInfo *tbl = F5_PTR_GET(F5_PTR_GET(arg0->hdr, ModelHdr)->tables[arg1], TableInfo);
 
     if (tbl != NULL) {
-        SubHdr *sub = arg0->hdr->sub;
+        SubHdr *sub = F5_PTR_GET(F5_PTR_GET(arg0->hdr, ModelHdr)->sub, SubHdr);
         s32 *src = tbl->data;
 
         if (sub->limit >= tbl->limit) {
@@ -1667,16 +1667,16 @@ void hob_inst_set_lod(Container *arg0, s32 arg1) {
             ListItem *cur = (ListItem *)&arg0->slots[count];
 
             if (count != 0) {
-                ListItem **headp = &arg0->slots[0].head;
+                F5_PTR_CELL(ListItem) *headp = &arg0->slots[0].head;
                 s32 *vp = &cur->val;
 
                 do {
                     ListItem *prev = NULL;
 
                     if (*src != 0) {
-                        *headp = cur;
+                        F5_PTR_SET(*headp, ListItem, cur);
                     inner:
-                        cur->next = (src[1] != 0) ? (cur + 1) : NULL;
+                        F5_PTR_SET(cur->next, ListItem, (src[1] != 0) ? (cur + 1) : NULL);
                         do {
                             F5_PTR_STORE(vp - 1, ListItem, prev);
                             prev = cur;
@@ -1688,7 +1688,7 @@ void hob_inst_set_lod(Container *arg0, s32 arg1) {
                             goto inner;
                         }
                     } else {
-                        *headp = NULL;
+                        F5_PTR_SET(*headp, ListItem, NULL);
                     }
                     i++;
                     headp += 19;
@@ -1705,8 +1705,8 @@ void hob_inst_set_lod(Container *arg0, s32 arg1) {
                     arg0->pad4[3] = count;
                 } while (0); } while (0); } while (0); } while (0);
                 do { do { do {
-                    arg0->pad4[4] = (s8)(u32)cur;
-                    arg0->pad4[5] = (s8)(u32)cur;
+                    arg0->pad4[4] = (s8)F5_PTR_ADDR(cur);
+                    arg0->pad4[5] = (s8)F5_PTR_ADDR(cur);
                 } while (0); } while (0); } while (0);
             }
             arg0->curTable = arg1;
@@ -1720,7 +1720,7 @@ u8 Model_IsVisible(void *arg0, void *arg1, void *arg2, f32 arg3) {
 }
 
 void *hob_inst_find_node_by_name(NodeLookupInst *arg0, u8 *arg1, s32 *arg2) {
-    EntryA *p = arg0->hdr->nodeNames;
+    EntryA *p = F5_PTR_GET(F5_PTR_GET(arg0->hdr, Header)->nodeNames, EntryA);
 
     if (p == NULL) {
         return NULL;
@@ -1733,7 +1733,7 @@ void *hob_inst_find_node_by_name(NodeLookupInst *arg0, u8 *arg1, s32 *arg2) {
             }
             if (p->name[i] == 0) {
                 if (arg2 != NULL) {
-                    *arg2 = *(s32 *)((u8 *)arg0->hdr->skeleton + (p->idx << 3) + 8);
+                    *arg2 = *(s32 *)((u8 *)F5_PTR_GET(F5_PTR_GET(arg0->hdr, Header)->skeleton, s32) + (p->idx << 3) + 8);
                 }
                 return &arg0->slots[p->idx];
             }
@@ -1748,7 +1748,7 @@ f32 hob_inst_get_bounding_radius(void **arg0) {
 }
 
 ModelTagEntry *hob_inst_find_tag_by_name(TagModelInst *arg0, u8 *arg1) {
-    ModelTagEntry *cur = arg0->def->list;
+    ModelTagEntry *cur = F5_PTR_GET(F5_PTR_GET(arg0->def, TagModelDef)->list, ModelTagEntry);
     if (cur == NULL) {
         return NULL;
     }
@@ -1776,10 +1776,10 @@ void Model_SetDrawFlags(void **arg0, void *arg1, s32 arg2, s32 arg3) {
 }
 
 void hob_mesh_replace_material(MatHalObj *arg0, u16 arg1, u32 arg2) {
-    MatHalMesh *m = arg0->mesh;
+    MatHalMesh *m = F5_PTR_GET(arg0->mesh, MatHalMesh);
     while (m != NULL) {
         s32 n = m->count;
-        MatHalPoly *p = m->polys;
+        MatHalPoly *p = F5_PTR_GET(m->polys, MatHalPoly);
         while (n > 0) {
             if (arg1 == 0xFFFF || p->matWord.parts.mat == arg1) {
                 p->matWord.word = p->matWord.parts.rest | (arg2 << 16);
@@ -1787,12 +1787,12 @@ void hob_mesh_replace_material(MatHalObj *arg0, u16 arg1, u32 arg2) {
             n--;
             p = (MatHalPoly *)((u8 *)p + ((p->f4 & 0x3F000000U) >> 22));
         }
-        m = m->next;
+        m = F5_PTR_GET(m->next, MatHalMesh);
     }
 }
 
 void Particle_UncacheModel(void **arg0) {
-    Particle_UncacheModelNodes((*(s32 *)((s8 *)(*arg0) + (0x10))));
+    Particle_UncacheModelNodes(F5_PTR(void, (*(s32 *)((s8 *)(*arg0) + (0x10)))));
 }
 
 void Particle_UncacheModelNodes(void *arg0) {
@@ -1827,12 +1827,12 @@ void Particle_UncacheModelNodes(void *arg0) {
 void hob_node_tree_scale_colors(ColorHalNode *arg0, s32 arg1) {
     while (arg0 != NULL) {
         if (arg0->objects != 0) {
-            hob_mesh_scale_vertex_colors(arg0->objects, arg1);
+            hob_mesh_scale_vertex_colors(F5_PTR(HalObj, arg0->objects), F5_PTR(ColorScale, arg1));
         }
-        if (arg0->child != NULL) {
-            hob_node_tree_scale_colors(arg0->child, arg1);
+        if (F5_PTR_GET(arg0->child, ColorHalNode) != NULL) {
+            hob_node_tree_scale_colors(F5_PTR_GET(arg0->child, ColorHalNode), arg1);
         }
-        arg0 = arg0->next;
+        arg0 = F5_PTR_GET(arg0->next, ColorHalNode);
     }
 }
 

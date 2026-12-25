@@ -29,8 +29,8 @@ typedef struct {
     f32 dragScale;
     f32 velScale;
     s32 childHandler;
-    void *frames;
-    void *colors;
+    F5_PTR_CELL(void) frames;
+    F5_PTR_CELL(void) colors;
     u8 numFrames;
     u8 numColors;
     u16 pad6e;
@@ -61,8 +61,8 @@ typedef struct {
     f32 dragScale;    // 0x58 (sp+0x68)
     s32 velScale;     // 0x5c (sp+0x6c)
     s32 childHandler; // 0x60 (sp+0x70)
-    void *frames;     // 0x64 (sp+0x74)
-    void *colors;     // 0x68 (sp+0x78)
+    F5_PTR_CELL(void) frames;     // 0x64 (sp+0x74)
+    F5_PTR_CELL(void) colors;     // 0x68 (sp+0x78)
     u8 numFrames;     // 0x6c (sp+0x7c)
     u8 numColors;     // 0x6d (sp+0x7d)
     u16 pad6e;        // 0x6e (sp+0x7e)
@@ -81,8 +81,8 @@ typedef struct {
 } Color4;
 typedef struct SprPrim SprPrim;
 struct SprPrim {
-    SprPrim *next;
-    SprPrim *prev;
+    F5_PTR_CELL(SprPrim) next;
+    F5_PTR_CELL(SprPrim) prev;
     s16 pos[3];
     u16 pad0E;
     u16 flags;
@@ -106,32 +106,32 @@ typedef struct {
     f32 age;
 } SfxEmber;
 typedef struct {
-    Vec3 *pos;
-    Color4 *colour;
-    Color4 *splashColour;
+    F5_PTR_CELL(Vec3) pos;
+    F5_PTR_CELL(Color4) colour;
+    F5_PTR_CELL(Color4) splashColour;
     f32 size;
 } SfxEmberParams;
 typedef struct {
     u32 f00;
-    SfxEmber *data;
+    F5_PTR_CELL(SfxEmber) data;
     u8 pad08[0x0E];
     u16 id;
 } GameObj;
 typedef struct {
     u8 pad00[0x20];
-    SprPrim *prims;
+    F5_PTR_CELL(SprPrim) prims;
 } HalObject;
 typedef struct {
-    void *view;
+    F5_PTR_CELL(void) view;
     u8 pad04[0x14];
     Vec3 camPos;
     u8 pad24[0x24];
-    HalObject *overlay;
+    F5_PTR_CELL(HalObject) overlay;
 } DrawMsgArgs;
 typedef struct {
-    Vec3 *vel;
-    Vec3 *pos;
-    Color4 *colour;
+    F5_PTR_CELL(Vec3) vel;
+    F5_PTR_CELL(Vec3) pos;
+    F5_PTR_CELL(Color4) colour;
     f32 f0C;
     f32 f10;
     f32 f14;
@@ -140,16 +140,16 @@ typedef struct {
     u16 f1E;
 } WaterColParams;
 typedef struct {
-    Vec3 *pos;
-    u8 *colA;
-    u8 *colB;
+    F5_PTR_CELL(Vec3) pos;
+    F5_PTR_CELL(u8) colA;
+    F5_PTR_CELL(u8) colB;
     f32 size;
     u16 id;
     u16 pad;
 } EmberParams;
 typedef struct {
-    void *dims;
-    Vec3 *pos;
+    F5_PTR_CELL(void) dims;
+    F5_PTR_CELL(Vec3) pos;
     u32 pad_0x08;
     f32 grow;
     f32 invLife;
@@ -162,7 +162,7 @@ typedef struct {
     f32 dimZ;
 } WaterRingParams;
 typedef struct { u8 pad_0[0x4]; f32 m01; f32 m02; f32 m10; f32 m11; f32 m12; f32 m20; f32 m21; f32 m22; } ModelLocalMtx;
-typedef struct { void *def; u8 pad_0[0x24]; f32 m00; } ModelInstBounds;
+typedef struct { F5_PTR_CELL(void) def; u8 pad_0[0x24]; f32 m00; } ModelInstBounds;
 typedef struct { u8 pad_0[0x5C]; f32 minX; u8 pad_1[0x8]; f32 maxX; } ModelDefBounds;
 typedef struct { u8 pad_0[0x4]; f32 y; f32 z; } BoundsYZ;
 typedef struct {
@@ -170,19 +170,19 @@ typedef struct {
 } HalMatrix;
 typedef struct HalNode HalNode;
 struct HalNode {
-    HalNode *next;
-    HalNode *prev;
-    void *parent;
-    void *children;
-    void *objects;
+    F5_PTR_CELL(HalNode) next;
+    F5_PTR_CELL(HalNode) prev;
+    F5_PTR_CELL(void) parent;
+    F5_PTR_CELL(void) children;
+    F5_PTR_CELL(void) objects;
     u32 flags;
     u8 pad18[4];
     HalMatrix local;
 };
 typedef struct HalSprite HalSprite;
 struct HalSprite {
-    HalSprite *next;
-    HalSprite *prev;
+    F5_PTR_CELL(HalSprite) next;
+    F5_PTR_CELL(HalSprite) prev;
     s16 pos[3];
     u16 pad0E;
     u16 flags;
@@ -194,15 +194,15 @@ struct HalSprite {
     u8 rgba[4];
 };
 typedef struct {
-    void *next;
-    void *prev;
-    void *source;
+    F5_PTR_CELL(void) next;
+    F5_PTR_CELL(void) prev;
+    F5_PTR_CELL(void) source;
     u32 flags;
-    void *lights;
+    F5_PTR_CELL(void) lights;
     s32 numVerts;
     s32 numNormals;
     u32 pad1C;
-    HalSprite *prims;
+    F5_PTR_CELL(HalSprite) prims;
 } HalSpriteObject;
 typedef struct {
     Vec3 pos;
@@ -228,15 +228,15 @@ typedef struct {
 } SfxWreckSmokeParams;
 typedef struct {
     u32 f00;
-    SfxWreckSmoke *data;
+    F5_PTR_CELL(SfxWreckSmoke) data;
     u8 pad08[0x0E];
     u16 id;
 } WreckSmokeObj;
 typedef struct {
-    HalNode *renderList;
+    F5_PTR_CELL(HalNode) renderList;
 } DrawView;
 typedef struct {
-    DrawView *view;
+    F5_PTR_CELL(DrawView) view;
 } WreckSmokeDrawArgs;
 typedef struct {
     f32 w, x, y, z;
@@ -260,12 +260,12 @@ typedef struct {
 } DLightParams;
 typedef struct {
     u8 pad_0[0x4];
-    void *data;
+    F5_PTR_CELL(void) data;
     u8 pad_1[0xE];
     u16 id;
 } GlowPulseObj;
 typedef struct {
-    Vec3 *pos;
+    F5_PTR_CELL(Vec3) pos;
     f32 size;
     f32 endSize;
     f32 rate;
@@ -276,15 +276,15 @@ typedef struct {
     f32 fadeLen;
 } SfxSpriteParams;
 typedef struct {
-    void *cam;
+    F5_PTR_CELL(void) cam;
     u8 pad_0[0x14];
     Vec3 cam_pos;
     u8 pad_1[0x24];
-    void *overlay;
+    F5_PTR_CELL(void) overlay;
 } GlowPulseDrawArgs;
 typedef struct {
-    void *next;
-    void *prev;
+    F5_PTR_CELL(void) next;
+    F5_PTR_CELL(void) prev;
     s16 sx;
     s16 sy;
     s16 sz;
@@ -321,7 +321,7 @@ typedef struct {
 } SparkObjFrame;
 typedef struct { s32 x, y, z; } Vec3i;
 typedef struct { f32 x, y, z; f32 vx, vy, vz; } HitPosVel;
-typedef struct { u32 f0; u16 type; u16 pad; HitPosVel *pos; } WeaponHitInfo;
+typedef struct { u32 f0; u16 type; u16 pad; F5_PTR_CELL(HitPosVel) pos; } WeaponHitInfo;
 typedef struct {
     u8 pad00[0x10];
     Vec3 pos;
@@ -329,12 +329,12 @@ typedef struct {
 typedef struct {
     u8 pad00[0x10];
     u32 numPoints;
-    LevelActor **points;
+    F5_PTR_CELL(F5Ptr32) points;
 } LevelActorTable;
 typedef struct {
-    Vec3 *pos;
-    Color4 *colA;
-    Color4 *colB;
+    F5_PTR_CELL(Vec3) pos;
+    F5_PTR_CELL(Color4) colA;
+    F5_PTR_CELL(Color4) colB;
     f32 size;
     u16 id;
 } StrikeEmberParams;
@@ -352,7 +352,7 @@ typedef struct {
     f32 sphereScale;
 } ModelDef;
 typedef struct {
-    ModelDef *def;
+    F5_PTR_CELL(ModelDef) def;
     u8 pad04[0x24];
     u32 local;
 } ModelInst;
@@ -361,8 +361,8 @@ typedef struct {
     SfxFrame right;
     Vec3 fwd;
     Vec3 up;
-    ModelInst *inst;
-    ModelInst *inst2;
+    F5_PTR_CELL(ModelInst) inst;
+    F5_PTR_CELL(ModelInst) inst2;
     Vec3 scale;
     Vec3 growth;
     u8 tint[4];
@@ -371,10 +371,10 @@ typedef struct {
     f32 age;
 } SfxWake;
 typedef struct {
-    SfxFrame *frame;
-    Vec3 *vel;
-    u8 *colA;
-    void *colB;
+    F5_PTR_CELL(SfxFrame) frame;
+    F5_PTR_CELL(Vec3) vel;
+    F5_PTR_CELL(u8) colA;
+    F5_PTR_CELL(void) colB;
     f32 halfSize;
     f32 c;
     f32 a;
@@ -386,12 +386,12 @@ typedef struct {
 } SfxWakeParams;
 typedef struct {
     u32 f00;
-    SfxWake *data;
+    F5_PTR_CELL(SfxWake) data;
     u8 pad08[0x0E];
     u16 id;
 } WakeObj;
 typedef struct {
-    void *view;
+    F5_PTR_CELL(void) view;
 } WakeDrawArgs;
 typedef struct {
     Vec3 pos;
@@ -399,10 +399,10 @@ typedef struct {
     Vec3 vel;
 } ObjBody;
 typedef struct {
-    Vec3 *pos;
-    Vec3 *vel;
-    void *colA;
-    void *colB;
+    F5_PTR_CELL(Vec3) pos;
+    F5_PTR_CELL(Vec3) vel;
+    F5_PTR_CELL(void) colA;
+    F5_PTR_CELL(void) colB;
     f32 halfSize;
     f32 c;
     f32 a;
@@ -414,9 +414,9 @@ typedef struct {
     u16 pad_0x2e;
 } CraftWakeAltParams;
 typedef struct {
-    Vec3 *pos;
-    void *colA;
-    void *colB;
+    F5_PTR_CELL(Vec3) pos;
+    F5_PTR_CELL(void) colA;
+    F5_PTR_CELL(void) colB;
     f32 size;
     u16 id;
     u16 pad_0x12;
@@ -427,7 +427,7 @@ typedef struct {
     s16 objId;
 } SparkArcParams;
 typedef struct {
-    Vec3 *pos;
+    F5_PTR_CELL(Vec3) pos;
     f32 size;
     f32 endSize;
     f32 rate;
@@ -439,15 +439,15 @@ typedef struct {
     s16 parentId;
 } GlowPulseParams;
 typedef struct {
-    void *dims;
+    F5_PTR_CELL(void) dims;
     u8 pad[0x18];
     u16 parentObj;
     u16 type;
 } WaterSprayAttachParams;
 typedef struct { u8 pad[0x19]; s8 prio; } ActorPrioObj;
 typedef struct {
-    Vec3 *dims;
-    Vec3 *pos;
+    F5_PTR_CELL(Vec3) dims;
+    F5_PTR_CELL(Vec3) pos;
     u32 dir;
     f32 grow;
     f32 invLife;
@@ -457,10 +457,10 @@ typedef struct {
     u16 type;
 } WaterSplashParams;
 typedef struct {
-    u8 *frame;
-    Vec3 *vel;
-    u8 *colA;
-    void *colB;
+    F5_PTR_CELL(u8) frame;
+    F5_PTR_CELL(Vec3) vel;
+    F5_PTR_CELL(u8) colA;
+    F5_PTR_CELL(void) colB;
     f32 halfSize;
     f32 c;
     f32 a;
@@ -579,9 +579,9 @@ u16 dust_cloud_emitter_spawn(Vec3 *pos, u16 parentObj, f32 size, f32 a, f32 rate
     p.drag = 0.8f;
     p.dragScale = 1.0f;
     p.velScale = 0.0f;
-    p.frames = F5_PTR_GET(g_ParticleSprites, u16) + 12;
+    F5_PTR_SET(p.frames, void, F5_PTR_GET(g_ParticleSprites, u16) + 12);
     p.numFrames = 2;
-    p.colors = F5_PTR_GET(particle_colors, u8);
+    F5_PTR_SET(p.colors, void, F5_PTR_GET(particle_colors, u8));
     p.numColors = 0x10;
     p.sizeStart = (u16)(s0 * 256.0f + 1.0f);
     p.sizeEnd = (u16)(s1 * 256.0f + 1.0f);
@@ -627,9 +627,9 @@ u16 ground_dust_burst_spawn(Vec3 *pos, f32 size, f32 life) {
     p.drag = 0.05f;
     p.dragScale = 1.0f;
     p.velScale = 0;
-    p.frames = F5_PTR_GET(g_ParticleSprites, u16) + 14;
+    F5_PTR_SET(p.frames, void, F5_PTR_GET(g_ParticleSprites, u16) + 14);
     p.numFrames = 1;
-    if (g_CurrentLevelId == 4) { p.colors = F5_PTR_GET(particle_colors, u8) + 0xC0; } else { p.colors = F5_PTR_GET(particle_colors, u8) + 0x80; }
+    if (g_CurrentLevelId == 4) { F5_PTR_SET(p.colors, void, F5_PTR_GET(particle_colors, u8) + 0xC0); } else { F5_PTR_SET(p.colors, void, F5_PTR_GET(particle_colors, u8) + 0x80); }
     p.numColors = 0x10;
     p.sizeStart = (u16)(s0 * 256.0f + 1.0f);
     p.sizeEnd = (u16)(s1 * 256.0f + 1.0f);
@@ -677,10 +677,10 @@ u16 smoke_trail_emitter_spawn(Vec3 *pos, u16 parentObj, f32 size, f32 a, f32 rat
     p.drag = 0.8f;
     p.dragScale = 1.0f;
     p.velScale = 0.0f;
-    p.frames = g_explo_texmat_ids;
+    F5_PTR_SET(p.frames, void, g_explo_texmat_ids);
     p.numFrames = 0x14;
     p.pad6e = 0x1400;
-    p.colors = NULL;
+    F5_PTR_SET(p.colors, void, NULL);
     p.numColors = 0;
     p.sizeStart = (u16)(s0 * 256.0f + 1.0f);
     p.sizeEnd = (u16)(s1 * 256.0f + 1.0f);
@@ -759,9 +759,9 @@ u16 Sfx_SpawnSmokePuff(Vec3 *pos, f32 size, f32 life) {
     p.drag = 0.0f;
     p.dragScale = 1.0f;
     p.velScale = 0;
-    p.frames = F5_PTR_GET(g_ParticleSprites, u16) + 15;
+    F5_PTR_SET(p.frames, void, F5_PTR_GET(g_ParticleSprites, u16) + 15);
     p.numFrames = 1;
-    p.colors = F5_PTR_GET(particle_colors, u8) + 0x100;
+    F5_PTR_SET(p.colors, void, F5_PTR_GET(particle_colors, u8) + 0x100);
     p.numColors = 0x10;
     p.sizeStart = (u16)(s1 * 256.0f + 1.0f);
     p.sizeEnd = (u16)(s2 * 256.0f + 1.0f);
@@ -783,31 +783,31 @@ static inline void spawn_water_col(Vec3 *pos, Color4 *colour, f32 r0, f32 r1, f3
         dims[2] = r0;
         prm.f1C = 0xFFFF;
         prm.f1E = 3;
-        prm.pos = pos;
-        prm.vel = (Vec3 *)dims;
+        F5_PTR_SET(prm.pos, Vec3, pos);
+        F5_PTR_SET(prm.vel, Vec3, (Vec3 *)dims);
         prm.f18 = b;
         prm.f10 = 1.0f / life;
         prm.f0C = r1 - r0;
-        prm.colour = colour;
+        F5_PTR_SET(prm.colour, Color4, colour);
         actor_create(&actor_water_spray_handler, &prm, 1, 0xF);
     }
 }
 
 s32 Sfx_EmberHandler(GameObj *obj, u16 msg, void *data) {
-    SfxEmber *m = obj->data;
+    SfxEmber *m = F5_PTR_GET(obj->data, SfxEmber);
 
     switch (msg) {
     case MSG_CREATE: {
         m->spr.flags = 0x201;
-        m->spr.rgba = *((SfxEmberParams *)data)->colour;
+        m->spr.rgba = *F5_PTR_GET(((SfxEmberParams *)data)->colour, Color4);
         m->spr.pivotY = 0;
         m->spr.pivotX = 0;
         m->spr.width = ((SfxEmberParams *)data)->size;
         m->spr.height = ((SfxEmberParams *)data)->size;
         m->spr.angle = 0.0f;
-        m->pos = *((SfxEmberParams *)data)->pos;
+        m->pos = *F5_PTR_GET(((SfxEmberParams *)data)->pos, Vec3);
         m->age = 0.0f;
-        m->splashColour = *((SfxEmberParams *)data)->splashColour;
+        m->splashColour = *F5_PTR_GET(((SfxEmberParams *)data)->splashColour, Color4);
         random_cone_dir(&m->up, &m->fwd, 0.0f, 0x32, 0, 0);
         m->up.x = 1.0f - m->fwd.x;
         m->up.y = 1.0f - m->fwd.y;
@@ -863,19 +863,19 @@ s32 Sfx_EmberHandler(GameObj *obj, u16 msg, void *data) {
     }
     case MSG_DRAW: {
         DrawMsgArgs *args = (DrawMsgArgs *)data;
-        if (!frustum_sphere_test(args->view, NULL, &m->pos, 1.0f, NULL)) {
+        if (!frustum_sphere_test(F5_PTR_GET(args->view, void), NULL, &m->pos, 1.0f, NULL)) {
             return 1;
         }
         m->spr.material = F5_PTR_GET(g_ParticleSprites, u16)[(s32)m->age + 6];
         m->spr.pos[0] = (s16)(s32)((m->pos.x - args->camPos.x) * 256.0f);
         m->spr.pos[1] = (s16)(s32)((m->pos.y - args->camPos.y) * 256.0f);
         m->spr.pos[2] = (s16)(s32)((m->pos.z - args->camPos.z) * 256.0f);
-        m->spr.next = args->overlay->prims;
-        if (m->spr.next != NULL) {
-            m->spr.next->prev = &m->spr;
+        F5_PTR_SET(m->spr.next, SprPrim, F5_PTR_GET(F5_PTR_GET(args->overlay, HalObject)->prims, SprPrim));
+        if (F5_PTR_GET(m->spr.next, SprPrim) != NULL) {
+            F5_PTR_SET(F5_PTR_GET(m->spr.next, SprPrim)->prev, SprPrim, &m->spr);
         }
-        m->spr.prev = NULL;
-        args->overlay->prims = &m->spr;
+        F5_PTR_SET(m->spr.prev, SprPrim, NULL);
+        F5_PTR_SET(F5_PTR_GET(args->overlay, HalObject)->prims, SprPrim, &m->spr);
         break;
     }
     default:
@@ -906,10 +906,10 @@ void Sfx_SpawnEmbers(Vec3 *pos, f32 size, f32 arg2, f32 arg3) {
     p.x = pos->x;
     p.z = pos->z;
     p.y = World_GetHeight(p.x, p.z, g_HeightCache, 0);
-    prm.pos = &p;
+    F5_PTR_SET(prm.pos, Vec3, &p);
     prm.id = 0xFFFF;
-    prm.colA = colA;
-    prm.colB = colB;
+    F5_PTR_SET(prm.colA, u8, colA);
+    F5_PTR_SET(prm.colB, u8, colB);
     for (i = 0; i < n; i++) {
         prm.size = size + ((f32)(Rand_Next() & 0x7F) - 64.0f) / 1280.0f;
         if (prm.size <= 0.0f) {
@@ -927,11 +927,11 @@ static inline void spawn_ring(Vec3 *pos, f32 r0, f32 r1, f32 life, f32 a, u16 id
     if (g_sfxWaterSpray) {
         r.id = id;
         r.type = type;
-        r.pos = pos;
+        F5_PTR_SET(r.pos, Vec3, pos);
         r.dimX = r0;
         r.dimZ = r0;
         r.dimY = a;
-        r.dims = &r.dimX;
+        F5_PTR_SET(r.dims, void, &r.dimX);
         r.extra = life;
         r.invLife = 1.0f / life;
         r.grow = r1 - r0;
@@ -1008,7 +1008,7 @@ void actor_local_to_world_pos(u16 arg0, Vec3 *arg1, Vec3 *arg2) {
     temp_s7 = arg0;
     temp_s1 = (ModelInstBounds *)F5_PTR_LOAD((s8 *)(Obj_Get(temp_s7)) + 0xC, s32);
     temp_s0 = (unsigned char *)(temp_s1) + 0x28;
-    temp_s2 = temp_s1->def;
+    temp_s2 = F5_PTR_GET(temp_s1->def, void);
     temp_s4 = (unsigned char *)(temp_s2) + 0x5C;
     hal_MtxTransformPoint(temp_s0, temp_s4, sp70);
     temp_s3 = (unsigned char *)(temp_s2) + 0x68;
@@ -1036,28 +1036,28 @@ void actor_local_to_world_pos(u16 arg0, Vec3 *arg1, Vec3 *arg2) {
 }
 
 s32 actor_spark_arc_handler(WreckSmokeObj *obj, u16 msg, void *data) {
-    SfxWreckSmoke *m = obj->data;
+    SfxWreckSmoke *m = F5_PTR_GET(obj->data, SfxWreckSmoke);
 
     switch (msg) {
     case MSG_CREATE: {
         m = (SfxWreckSmoke *)heap_alloc(sizeof(SfxWreckSmoke), 0);
-        obj->data = m;
-        m->node.children = NULL;
-        m->node.parent = NULL;
-        m->node.prev = NULL;
-        m->node.next = NULL;
+        F5_PTR_SET(obj->data, SfxWreckSmoke, m);
+        F5_PTR_SET(m->node.children, void, NULL);
+        F5_PTR_SET(m->node.parent, void, NULL);
+        F5_PTR_SET(m->node.prev, HalNode, NULL);
+        F5_PTR_SET(m->node.next, HalNode, NULL);
         m->node.flags = 0;
-        m->node.objects = &m->obj;
-        m->obj.source = NULL;
-        m->obj.prev = NULL;
-        m->obj.next = NULL;
+        F5_PTR_SET(m->node.objects, void, &m->obj);
+        F5_PTR_SET(m->obj.source, void, NULL);
+        F5_PTR_SET(m->obj.prev, void, NULL);
+        F5_PTR_SET(m->obj.next, void, NULL);
         m->obj.flags = 0x49000000U;
-        m->obj.lights = NULL;
+        F5_PTR_SET(m->obj.lights, void, NULL);
         m->obj.numNormals = 0;
         m->obj.numVerts = 0;
-        m->obj.prims = &m->spr;
-        m->spr.prev = NULL;
-        m->spr.next = NULL;
+        F5_PTR_SET(m->obj.prims, HalSprite, &m->spr);
+        F5_PTR_SET(m->spr.prev, HalSprite, NULL);
+        F5_PTR_SET(m->spr.next, HalSprite, NULL);
         m->spr.pos[2] = 0;
         m->spr.pos[1] = 0;
         m->spr.pos[0] = 0;
@@ -1128,13 +1128,13 @@ s32 actor_spark_arc_handler(WreckSmokeObj *obj, u16 msg, void *data) {
     case MSG_DRAW: {
         cast_walk_rec_init_triple(&m->node.local, m->pos.x, m->pos.y, m->pos.z);
         m->spr.material = g_ion_exp2_texmat_ids[(s32)m->frame % 8];
-        if (frustum_sphere_test(((WreckSmokeDrawArgs *)data)->view, NULL, &m->pos, 1.0f, NULL)) {
-            m->node.next = ((WreckSmokeDrawArgs *)data)->view->renderList;
-            if (m->node.next != NULL) {
-                ((WreckSmokeDrawArgs *)data)->view->renderList->prev = &m->node;
+        if (frustum_sphere_test(F5_PTR_GET(((WreckSmokeDrawArgs *)data)->view, DrawView), NULL, &m->pos, 1.0f, NULL)) {
+            F5_PTR_SET(m->node.next, HalNode, F5_PTR_GET(F5_PTR_GET(((WreckSmokeDrawArgs *)data)->view, DrawView)->renderList, HalNode));
+            if (F5_PTR_GET(m->node.next, HalNode) != NULL) {
+                F5_PTR_SET(F5_PTR_GET(F5_PTR_GET(((WreckSmokeDrawArgs *)data)->view, DrawView)->renderList, HalNode)->prev, HalNode, &m->node);
             }
-            ((WreckSmokeDrawArgs *)data)->view->renderList = &m->node;
-            m->node.prev = NULL;
+            F5_PTR_SET(F5_PTR_GET(((WreckSmokeDrawArgs *)data)->view, DrawView)->renderList, HalNode, &m->node);
+            F5_PTR_SET(m->node.prev, HalNode, NULL);
         }
         break;
     }
@@ -1222,7 +1222,7 @@ void ground_shockwave_spawn(Vec3 *arg0, f32 arg1) {
 }
 
 s32 actor_glow_pulse_handler(GlowPulseObj *arg0, u16 arg1, void *arg2) {
-    SfxSprite *s0 = (SfxSprite *)arg0->data;
+    SfxSprite *s0 = (SfxSprite *)F5_PTR_GET(arg0->data, void);
 
     switch (arg1) {
     case MSG_CREATE: {
@@ -1243,7 +1243,7 @@ s32 actor_glow_pulse_handler(GlowPulseObj *arg0, u16 arg1, void *arg2) {
         s0->material = F5_PTR_GET(g_ParticleSprites, u16)[0x10];
         s0->sprWidth = 0.001f;
         s0->sprHeight = 0.001f;
-        s0->pos = *init->pos;
+        s0->pos = *F5_PTR_GET(init->pos, Vec3);
         s0->age = 0.0f;
         s0->rate = init->rate;
         s0->width = 1.0f;
@@ -1296,18 +1296,18 @@ s32 actor_glow_pulse_handler(GlowPulseObj *arg0, u16 arg1, void *arg2) {
     }
     case MSG_DRAW: {
         GlowPulseDrawArgs *draw = (GlowPulseDrawArgs *)arg2;
-        if (frustum_sphere_test(draw->cam, NULL, &s0->pos, (s0->width > s0->height) ? s0->width : s0->height, NULL)) {
+        if (frustum_sphere_test(F5_PTR_GET(draw->cam, void), NULL, &s0->pos, (s0->width > s0->height) ? s0->width : s0->height, NULL)) {
             void *head;
             s0->sx = (s16)((s0->pos.x - draw->cam_pos.x) * 256.0f);
             s0->sy = (s16)((s0->pos.y - draw->cam_pos.y) * 256.0f);
             s0->sz = (s16)((s0->pos.z - draw->cam_pos.z) * 256.0f);
-            head = F5_PTR_LOAD((u8 *)draw->overlay + 0x20, void);
-            s0->next = head;
+            head = F5_PTR_LOAD((u8 *)F5_PTR_GET(draw->overlay, void) + 0x20, void);
+            F5_PTR_SET(s0->next, void, head);
             if (head != NULL) {
                 F5_PTR_STORE((u8 *)head + 0x4, void, s0);
             }
-            s0->prev = NULL;
-            F5_PTR_STORE((u8 *)draw->overlay + 0x20, void, s0);
+            F5_PTR_SET(s0->prev, void, NULL);
+            F5_PTR_STORE((u8 *)F5_PTR_GET(draw->overlay, void) + 0x20, void, s0);
             break;
         }
         return 1;
@@ -1419,7 +1419,7 @@ static inline void backtrack(HitPosVel *src, Vec3 *out, f32 dt) {
 }
 
 void weapon_hit_fx_spawn(WeaponHitInfo *arg0) {
-    HitPosVel *src = arg0->pos;
+    HitPosVel *src = F5_PTR_GET(arg0->pos, HitPosVel);
     if (src != NULL) {
         Vec3 pos;
         Vec3 unused;
@@ -1489,7 +1489,7 @@ void Sfx_UpdateLevelStrikes(void) {
             if (i >= F5_PTR_GET(g_TrigGrid, LevelActorTable)->numPoints) {
                 break;
             }
-            point = F5_PTR_GET(g_TrigGrid, LevelActorTable)->points[i];
+            point = F5_PTR_IDX_LOAD(F5_PTR_GET(F5_PTR_GET(g_TrigGrid, LevelActorTable)->points, F5Ptr32), i, LevelActor);
             d.x = point->pos.x - camPos.x;
             d.y = point->pos.y - camPos.y;
             d.z = point->pos.z - camPos.z;
@@ -1509,7 +1509,7 @@ void Sfx_UpdateLevelStrikes(void) {
             Vec3 pos;
             Vec3 epos;
 
-            point = F5_PTR_GET(g_TrigGrid, LevelActorTable)->points[cand[Rand_Next() % count]];
+            point = F5_PTR_IDX_LOAD(F5_PTR_GET(F5_PTR_GET(g_TrigGrid, LevelActorTable)->points, F5Ptr32), cand[Rand_Next() % count], LevelActor);
             size = 0.2f;
             dist = dist_to_cam(&point->pos);
             if (dist > 4.0f) {
@@ -1525,9 +1525,9 @@ void Sfx_UpdateLevelStrikes(void) {
             pos.z = point->pos.z;
             pos.y = World_GetHeight(pos.x, pos.z, g_HeightCache, NULL);
             prm.id = 0xFFFF;
-            prm.colA = &colA;
-            prm.colB = &colB;
-            prm.pos = &epos;
+            F5_PTR_SET(prm.colA, Color4, &colA);
+            F5_PTR_SET(prm.colB, Color4, &colB);
+            F5_PTR_SET(prm.pos, Vec3, &epos);
             epos.y = pos.y;
             for (i = 0; (s32)i < n; i++) {
                 epos.x = pos.x + ((f32)(Rand_Next() & 0x7F) - 64.0f) / 106.666664f;
@@ -1592,17 +1592,17 @@ u16 Sfx_AttachEmitterToNode(u16 parent, Vec3 *pos, void *offset, f32 size, f32 r
     p.drag = 0.05f;
     p.dragScale = 1.0f;
     p.velScale = 0;
-    p.frames = F5_PTR_GET(g_ParticleSprites, u16) + 14;
+    F5_PTR_SET(p.frames, void, F5_PTR_GET(g_ParticleSprites, u16) + 14);
     p.numFrames = 1;
     if (colors == NULL) {
         if (g_CurrentLevelId == 4) {
-            p.colors = F5_PTR_GET(particle_colors, u8) + 0xC0;
+            F5_PTR_SET(p.colors, void, F5_PTR_GET(particle_colors, u8) + 0xC0);
         } else {
-            p.colors = F5_PTR_GET(particle_colors, u8) + 0x80;
+            F5_PTR_SET(p.colors, void, F5_PTR_GET(particle_colors, u8) + 0x80);
         }
         p.numColors = 0x10;
     } else {
-        p.colors = colors;
+        F5_PTR_SET(p.colors, void, colors);
         p.numColors = 0x10;
     }
     p.sizeStart = (u16)(s0 * 256.0f + 1.0f);
@@ -1617,7 +1617,7 @@ u16 Sfx_AttachEmitterToNode(u16 parent, Vec3 *pos, void *offset, f32 size, f32 r
 }
 
 s32 actor_craft_wake_handler(WakeObj *obj, u16 msg, void *data) {
-    SfxWake *wake = obj->data;
+    SfxWake *wake = F5_PTR_GET(obj->data, SfxWake);
 
     switch (msg) {
     case MSG_CREATE: {
@@ -1627,18 +1627,18 @@ s32 actor_craft_wake_handler(WakeObj *obj, u16 msg, void *data) {
         QuatXYZW q, q1, q2;
         f32 off;
 
-        wake->inst = hob_inst_create_cloned_mesh("wake");
-        Model_SetDrawFlags(wake->inst, NULL, 0x09010000, 0);
-        wake->inst2 = hob_inst_create_cloned_mesh("wake");
-        Model_SetDrawFlags(wake->inst2, NULL, 0x09010000, 0);
+        F5_PTR_SET(wake->inst, ModelInst, hob_inst_create_cloned_mesh("wake"));
+        Model_SetDrawFlags(F5_PTR_GET(wake->inst, ModelInst), NULL, 0x09010000, 0);
+        F5_PTR_SET(wake->inst2, ModelInst, hob_inst_create_cloned_mesh("wake"));
+        Model_SetDrawFlags(F5_PTR_GET(wake->inst2, ModelInst), NULL, 0x09010000, 0);
 
-        wake->left = *p->frame;
+        wake->left = *F5_PTR_GET(p->frame, SfxFrame);
         hal_VecCross(&right, &wake->left.up, &wake->left.fwd);
         off = ((f32)(Rand_Next() & 0x7F) - 64.0f) / (64.0f / p->halfSize);
         at.x = wake->left.pos.x + right.x * off;
         at.y = wake->left.pos.y + right.y * off;
         at.z = wake->left.pos.z + right.z * off;
-        Sfx_AttachEmitterToNode(p->objId, &at, p->vel, p->scale, p->k, p->colB);
+        Sfx_AttachEmitterToNode(p->objId, &at, F5_PTR_GET(p->vel, Vec3), p->scale, p->k, F5_PTR_GET(p->colB, void));
 
         wake->fwd = wake->left.fwd;
         wake->up = wake->left.up;
@@ -1656,7 +1656,7 @@ s32 actor_craft_wake_handler(WakeObj *obj, u16 msg, void *data) {
         quat_rotate_vector(&q, &wake->left.fwd, &wake->left.fwd);
         quat_rotate_vector(&q, &wake->left.up, &wake->left.up);
 
-        wake->right = *p->frame;
+        wake->right = *F5_PTR_GET(p->frame, SfxFrame);
         wake->right.pos.x += right.x * p->halfSize;
         wake->right.pos.y += right.y * p->halfSize;
         wake->right.pos.z += right.z * p->halfSize;
@@ -1670,14 +1670,14 @@ s32 actor_craft_wake_handler(WakeObj *obj, u16 msg, void *data) {
         quat_rotate_vector(&q, &wake->right.fwd, &wake->right.fwd);
         quat_rotate_vector(&q, &wake->right.up, &wake->right.up);
 
-        wake->tint[0] = p->colA[0];
-        wake->tint[1] = p->colA[1];
-        wake->tint[2] = p->colA[2];
+        wake->tint[0] = F5_PTR_GET(p->colA, u8)[0];
+        wake->tint[1] = F5_PTR_GET(p->colA, u8)[1];
+        wake->tint[2] = F5_PTR_GET(p->colA, u8)[2];
         wake->tint[3] = 0xFF;
-        hob_inst_tint_vertex_colors(wake->inst, wake->tint);
-        hob_inst_tint_vertex_colors(wake->inst2, wake->tint);
+        hob_inst_tint_vertex_colors(F5_PTR_GET(wake->inst, ModelInst), wake->tint);
+        hob_inst_tint_vertex_colors(F5_PTR_GET(wake->inst2, ModelInst), wake->tint);
 
-        wake->radius = wake->inst->def->sphereScale;
+        wake->radius = F5_PTR_GET(F5_PTR_GET(wake->inst, ModelInst)->def, ModelDef)->sphereScale;
         wake->scale.x = 0.2f;
         wake->scale.y = 0.2f;
         wake->scale.z = p->c * 0.2f;
@@ -1690,8 +1690,8 @@ s32 actor_craft_wake_handler(WakeObj *obj, u16 msg, void *data) {
         break;
     }
     case MSG_DESTROY:
-        hob_inst_destroy(wake->inst);
-        hob_inst_destroy(wake->inst2);
+        hob_inst_destroy(F5_PTR_GET(wake->inst, ModelInst));
+        hob_inst_destroy(F5_PTR_GET(wake->inst2, ModelInst));
         return 1;
     case MSG_UPDATE: {
         f32 dt = *(f32 *)data;
@@ -1699,8 +1699,8 @@ s32 actor_craft_wake_handler(WakeObj *obj, u16 msg, void *data) {
         wake->age += dt * wake->rate;
         if (wake->age < 1.0f) {
             wake->tint[3] = (u8)(255.0f - wake->age * 255.0f);
-            hob_inst_tint_vertex_colors(wake->inst, wake->tint);
-            hob_inst_tint_vertex_colors(wake->inst2, wake->tint);
+            hob_inst_tint_vertex_colors(F5_PTR_GET(wake->inst, ModelInst), wake->tint);
+            hob_inst_tint_vertex_colors(F5_PTR_GET(wake->inst2, ModelInst), wake->tint);
             wake->scale.x += wake->growth.x * dt * wake->rate;
             wake->scale.y += wake->growth.y * dt * wake->rate;
             wake->scale.z += wake->growth.z * dt * wake->rate;
@@ -1714,10 +1714,10 @@ s32 actor_craft_wake_handler(WakeObj *obj, u16 msg, void *data) {
     case MSG_DRAW: {
         WakeDrawArgs *args = (WakeDrawArgs *)data;
 
-        pose_to_mtx34_vec_scale(&wake->inst->local, &wake->left, &wake->scale);
-        Model_Draw(args->view, wake->inst, &wake->left, wake->radius);
-        pose_to_mtx34_vec_scale(&wake->inst2->local, &wake->right, &wake->scale);
-        Model_Draw(args->view, wake->inst2, &wake->right, wake->radius);
+        pose_to_mtx34_vec_scale(&F5_PTR_GET(wake->inst, ModelInst)->local, &wake->left, &wake->scale);
+        Model_Draw(F5_PTR_GET(args->view, void), F5_PTR_GET(wake->inst, ModelInst), &wake->left, wake->radius);
+        pose_to_mtx34_vec_scale(&F5_PTR_GET(wake->inst2, ModelInst)->local, &wake->right, &wake->scale);
+        Model_Draw(F5_PTR_GET(args->view, void), F5_PTR_GET(wake->inst2, ModelInst), &wake->right, wake->radius);
         return 1;
     }
     default:
@@ -1739,19 +1739,19 @@ void craft_wake_spawn_alt(u16 objId, ObjBody *pos, f32 size, f32 a, f32 b, f32 c
 
     if (c > 0.0f && vec3_length(&pos->vel) > 0.0f) {
         if (World_GetSurfaceType(pos->pos.x, pos->pos.z, g_HeightCache) == 0) {
-            p.colA = p.colB = g_dust_ramp_primary;
+            F5_PTR_SET(p.colA, void, F5_PTR_SET(p.colB, void, g_dust_ramp_primary));
         } else {
-            p.colA = k_water_spray_white_rgba;
-            p.colB = NULL;
+            F5_PTR_SET(p.colA, void, k_water_spray_white_rgba);
+            F5_PTR_SET(p.colB, void, NULL);
         }
-        p.pos = &pos->pos;
+        F5_PTR_SET(p.pos, Vec3, &pos->pos);
         p.halfSize = size * 0.5f;
         p.c = c;
         p.a = a;
         p.b = b;
         p.invLife = 1.0f / d;
         p.objId = objId;
-        p.vel = vel;
+        F5_PTR_SET(p.vel, Vec3, vel);
         p.scale = scale;
         p.k = 0.3f;
         actor_create(actor_craft_wake_handler, &p, 2, 0xF);
@@ -1787,10 +1787,10 @@ void craft_wake_spawn_alt(u16 objId, ObjBody *pos, f32 size, f32 a, f32 b, f32 c
         p3.z = pos->pos.z;
         p3.y = World_GetHeight(p3.x, p3.z, g_HeightCache, 0);
 
-        prm.pos = &p3;
+        F5_PTR_SET(prm.pos, Vec3, &p3);
         prm.id = 0xFFFF;
-        prm.colA = &colA;
-        prm.colB = &colB;
+        F5_PTR_SET(prm.colA, void, &colA);
+        F5_PTR_SET(prm.colB, void, &colB);
 
         for (i = 0; i < n; i++) {
             prm.size = sz + ((f32)(Rand_Next() & 0x7F) - 64.0f) / 1280.0f;
@@ -1828,7 +1828,7 @@ f32 fx_dist_to_camera(Vec3 *arg0) {
 
 static inline u16 helper(Vec3 *arg0, s16 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9) {
     GlowPulseParams args;
-    args.pos = arg0;
+    F5_PTR_SET(args.pos, Vec3, arg0);
     args.rate = 1.0f;
     if (arg9 > 0.0f) {
         args.rate = 1.0f / arg9;
@@ -1850,7 +1850,7 @@ u16 glow_pulse_spawn_simple(Vec3 *arg0, s16 arg1, f32 arg2, f32 arg3, f32 arg4) 
 
 u16 glow_pulse_spawn(Vec3 *arg0, s16 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9) {
     GlowPulseParams args;
-    args.pos = arg0;
+    F5_PTR_SET(args.pos, Vec3, arg0);
     args.rate = 1.0f;
     if (arg9 > 0.0f) {
         args.rate = 1.0f / arg9;
@@ -1880,7 +1880,7 @@ u16 water_spray_spawn_at_actor(u16 arg0, void *arg1) {
     WaterSprayAttachParams p;
     if (g_sfxWaterSpray != 0) {
         p.parentObj = arg0;
-        p.dims = arg1;
+        F5_PTR_SET(p.dims, void, arg1);
         p.type = 0;
         return actor_create(&actor_water_spray_handler, &p, 1, ((ActorPrioObj *)Obj_Get(arg0))->prio + 1);
     }
@@ -1894,10 +1894,10 @@ void water_splash_spawn(Vec3 *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 
         p.parentObj = 0xFFFF;
         v.y = arg3;
         p.type = 2;
-        p.pos = arg0;
+        F5_PTR_SET(p.pos, Vec3, arg0);
         v.x = arg1;
         v.z = arg1;
-        p.dims = &v;
+        F5_PTR_SET(p.dims, Vec3, &v);
         p.extra = arg4;
         p.invLife = 1.0f / arg5;
         p.grow = arg2 - arg1;
@@ -1913,18 +1913,18 @@ void water_splash_spawn(Vec3 *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 
 void craft_wake_spawn(s16 arg0, u8 *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, Vec3 *arg7, f32 arg8) {
     CraftWakeSpawnParams args;
     if (g_sfxWaterSpray != 0 && arg5 > 0.0f && vec3_length(arg1 + 0x24) > 0.0f) {
-        args.frame = arg1;
+        F5_PTR_SET(args.frame, u8, arg1);
         args.c = arg5;
         args.a = arg3;
         args.objId = arg0;
-        args.colB = NULL;
+        F5_PTR_SET(args.colB, void, NULL);
         args.b = arg4;
         args.invLife = 1.0f / arg6;
-        args.vel = arg7;
+        F5_PTR_SET(args.vel, Vec3, arg7);
         args.halfSize = arg2 * 0.5f;
         args.k = 0.3f;
         args.scale = arg8;
-        args.colA = k_water_spray_white_rgba;
+        F5_PTR_SET(args.colA, u8, k_water_spray_white_rgba);
         actor_create(actor_craft_wake_handler, &args, 2, 15);
     }
 }

@@ -34,14 +34,15 @@ typedef struct {
     u16 f22;
 } CtrlBindings;
 typedef struct { u8 pad[0x2A0]; } CraftOrientMtx;
-typedef struct { u16 f0; s16 f2; u8 pad4[0x70]; void *f74; u8 pad78[0x558]; } CameraSlot;
+typedef struct { u16 f0; s16 f2; u8 pad4[0x70]; F5_PTR_CELL(void) f74; u8 pad78[0x558]; } CameraSlot;
 typedef struct { u8 active; u8 pad[0x143]; } ViewportSlot;
 typedef struct { s32 f0; s32 f4; s32 f8; s16 fC; s8 fE; s8 fF; } MissionStats;
 typedef struct { f32 x, y, z; } Vec3;
+typedef s32 (*LoopEventFn)(u8, f32);
 typedef struct {
     u8 id;
     u8 pad[3];
-    s32 (*fn)(u8, f32);
+    F5_FPTR_CELL(LoopEventFn) fn;
 } LoopEvent;
 typedef struct {
     u8 pad0[0x28];
@@ -49,41 +50,41 @@ typedef struct {
 } CamObj;
 typedef struct HalNode HalNode;
 struct HalNode {
-    HalNode *next;
-    HalNode *prev;
-    HalNode *parent;
-    HalNode *children;
-    void *objects;
+    F5_PTR_CELL(HalNode) next;
+    F5_PTR_CELL(HalNode) prev;
+    F5_PTR_CELL(HalNode) parent;
+    F5_PTR_CELL(HalNode) children;
+    F5_PTR_CELL(void) objects;
     s32 nodeFlags;
     s32 glowFlags;
     f32 local[12];
 };
 typedef struct {
-    void *source;
-    void *prev;
-    void *next;
+    F5_PTR_CELL(void) source;
+    F5_PTR_CELL(void) prev;
+    F5_PTR_CELL(void) next;
     u32 flags;
-    void *lights;
+    F5_PTR_CELL(void) lights;
     s32 numNormals;
     s32 numVerts;
     s32 fogDist;
-    void *prims;
+    F5_PTR_CELL(void) prims;
 } HalObject;
 typedef struct {
-    HalNode *root;
-    void *lights;
-    void *bitmaps;
-    void *backBitmaps;
+    F5_PTR_CELL(HalNode) root;
+    F5_PTR_CELL(void) lights;
+    F5_PTR_CELL(void) bitmaps;
+    F5_PTR_CELL(void) backBitmaps;
     u8 pad10[0x4C];
 } HalView;
 typedef struct {
     u8 active;
     u8 pad1[3];
-    CamObj *camera;
+    F5_PTR_CELL(CamObj) camera;
     HalView view;
-    void *drawList[4];
+    F5_PTR_CELL(void) drawList[4];
     s32 clearCount;
-    void *clearRectsPtr;
+    F5_PTR_CELL(void) clearRectsPtr;
     s32 clearRects[8];
     HalNode overlayNode;
     HalObject overlayObj;
@@ -100,12 +101,12 @@ typedef struct {
     f32 sinceLastCall;
 } HalFrameTiming;
 typedef struct {
-    HalView *view;
-    void **drawList[4];
-    s32 *clear;
+    F5_PTR_CELL(HalView) view;
+    F5_PTR_CELL(F5Ptr32) drawList[4];
+    F5_PTR_CELL(s32) clear;
     Vec3 camPos;
     u8 pad24[0x24];
-    HalObject *overlay;
+    F5_PTR_CELL(HalObject) overlay;
 } DrawMsgArgs;
 typedef struct {
     u8 active;
@@ -364,7 +365,7 @@ void level_load_init(void) {
     for (i = 0; i < 1; i++) {
         if (g_Viewports[i].active != 0) {
             g_Cameras[i].f0 &= ~1;
-            g_Cameras[i].f74 = &g_PlayerOrientMtx[i];
+            F5_PTR_SET(g_Cameras[i].f74, void, &g_PlayerOrientMtx[i]);
             Camera_SetPosEuler(&g_Cameras[i], &k_cam_zero_vec, &k_cam_zero_vec);
             g_Cameras[i].f2 = 2;
         }
@@ -439,7 +440,7 @@ void level_run_main_loop(void) {
         Ctrl_Update(dt);
         for (i = 0; g_LoopEventTable[i].id != 0xFF; i++) {
             u8 id = g_LoopEventTable[i].id;
-            if ((g_LoopEvents & (1U << id)) && g_LoopEventTable[i].fn(id, dt) != 0) {
+            if ((g_LoopEvents & (1U << id)) && F5_FPTR_GET(g_LoopEventTable[i].fn, LoopEventFn)(id, dt) != 0) {
                 g_LoopEvents &= ~(1U << g_LoopEventTable[i].id);
             }
         }
@@ -507,32 +508,32 @@ void level_run_main_loop(void) {
             Viewport *vp = &g_Viewports[i];
             if (vp->active != 0) {
                 HalNode *head;
-                draw.view = &vp->view;
-                draw.drawList[0] = &vp->drawList[0];
-                draw.drawList[1] = &vp->drawList[1];
-                draw.drawList[2] = &vp->drawList[2];
-                draw.drawList[3] = &vp->drawList[3];
-                draw.clear = &vp->clearCount;
+                F5_PTR_SET(draw.view, HalView, &vp->view);
+                F5_PTR_SET(draw.drawList[0], F5Ptr32, (F5Ptr32 *)&vp->drawList[0]);
+                F5_PTR_SET(draw.drawList[1], F5Ptr32, (F5Ptr32 *)&vp->drawList[1]);
+                F5_PTR_SET(draw.drawList[2], F5Ptr32, (F5Ptr32 *)&vp->drawList[2]);
+                F5_PTR_SET(draw.drawList[3], F5Ptr32, (F5Ptr32 *)&vp->drawList[3]);
+                F5_PTR_SET(draw.clear, s32, &vp->clearCount);
                 vp->clearCount = 0;
-                vp->clearRectsPtr = vp->clearRects;
-                matrix_scatter_copy_orthonormalize(&draw.camPos, &vp->camera->f28);
-                vp->overlayNode.children = NULL;
-                vp->overlayNode.parent = NULL;
-                vp->overlayNode.prev = NULL;
-                vp->overlayNode.next = NULL;
+                F5_PTR_SET(vp->clearRectsPtr, void, vp->clearRects);
+                matrix_scatter_copy_orthonormalize(&draw.camPos, &F5_PTR_GET(vp->camera, CamObj)->f28);
+                F5_PTR_SET(vp->overlayNode.children, HalNode, NULL);
+                F5_PTR_SET(vp->overlayNode.parent, HalNode, NULL);
+                F5_PTR_SET(vp->overlayNode.prev, HalNode, NULL);
+                F5_PTR_SET(vp->overlayNode.next, HalNode, NULL);
                 vp->overlayNode.nodeFlags = 0;
-                vp->overlayNode.objects = &vp->overlayObj;
+                F5_PTR_SET(vp->overlayNode.objects, void, &vp->overlayObj);
                 cast_walk_rec_init_triple(vp->overlayNode.local, draw.camPos.x, draw.camPos.y, draw.camPos.z);
-                vp->overlayObj.next = NULL;
-                vp->overlayObj.prev = NULL;
-                vp->overlayObj.source = NULL;
+                F5_PTR_SET(vp->overlayObj.next, void, NULL);
+                F5_PTR_SET(vp->overlayObj.prev, void, NULL);
+                F5_PTR_SET(vp->overlayObj.source, void, NULL);
                 vp->overlayObj.flags = 0x49000000;
-                vp->overlayObj.lights = NULL;
+                F5_PTR_SET(vp->overlayObj.lights, void, NULL);
                 vp->overlayObj.numVerts = 0;
                 vp->overlayObj.numNormals = 0;
-                vp->overlayObj.prims = NULL;
+                F5_PTR_SET(vp->overlayObj.prims, void, NULL);
                 node_pending_pair_clear(&vp->overlayObj);
-                draw.overlay = &vp->overlayObj;
+                F5_PTR_SET(draw.overlay, HalObject, &vp->overlayObj);
                 actor_send_msg(g_ObjListIds.f6, 4, &draw);
                 actor_send_msg(g_ObjListIds.f8, 4, &draw);
                 actor_send_msg(g_ObjListIds.f2, 4, &draw);
@@ -549,13 +550,13 @@ void level_run_main_loop(void) {
                     actor_send_msg(world_node_id, 4, &draw);
                 }
                 Subtitles_Draw(&vp->view);
-                head = vp->view.root;
-                vp->overlayNode.next = head;
+                head = F5_PTR_GET(vp->view.root, HalNode);
+                F5_PTR_SET(vp->overlayNode.next, HalNode, head);
                 if (head != NULL) {
-                    head->prev = &vp->overlayNode;
+                    F5_PTR_SET(head->prev, HalNode, &vp->overlayNode);
                 }
-                vp->overlayNode.prev = NULL;
-                vp->view.root = &vp->overlayNode;
+                F5_PTR_SET(vp->overlayNode.prev, HalNode, NULL);
+                F5_PTR_SET(vp->view.root, HalNode, &vp->overlayNode);
             }
         }
         if (!(g_LoopFlags & 1)) {
@@ -568,17 +569,17 @@ void level_run_main_loop(void) {
             for (i = 0; i < 1; i++) {
                 Viewport *vp = &g_Viewports[i];
                 if (vp->active != 0) {
-                    vp->drawList[0] = NULL;
-                    vp->drawList[1] = NULL;
-                    vp->drawList[2] = NULL;
-                    vp->drawList[3] = NULL;
+                    F5_PTR_SET(vp->drawList[0], void, NULL);
+                    F5_PTR_SET(vp->drawList[1], void, NULL);
+                    F5_PTR_SET(vp->drawList[2], void, NULL);
+                    F5_PTR_SET(vp->drawList[3], void, NULL);
                     vp->clearCount = 0;
-                    vp->clearRectsPtr = vp->clearRects;
+                    F5_PTR_SET(vp->clearRectsPtr, void, vp->clearRects);
                     dl_ushort_table_ptr_set(0);
                     Model_InitSystem(1);
-                    vp->view.root = NULL;
-                    vp->view.backBitmaps = NULL;
-                    vp->view.bitmaps = NULL;
+                    F5_PTR_SET(vp->view.root, HalNode, NULL);
+                    F5_PTR_SET(vp->view.backBitmaps, void, NULL);
+                    F5_PTR_SET(vp->view.bitmaps, void, NULL);
                     dl_segment_begin(&vp->view);
                 }
             }
