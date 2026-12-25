@@ -290,14 +290,14 @@ extern s16 ai_get_target_id(void *);
 extern void actor_send_msg(u16, s32, Msg28 *);
 extern void ai_set_weapon_sub_delay(void *, f32, s32);
 extern f64 fabs(f64);
-extern s32 func_80003b60(void);
+extern s32 Rand_Next(void);
 extern void Speech_Queue(s32, s32, f32, s32);
 extern f32 ai_get_hp_percent(s32);
 extern void particle_emitter_cfg_init(ParticleCfg *, WingmanObj *, s32);
 extern u16 particle_emitter_create(ParticleCfg *);
 extern void Particle_AttachEmitter(u16, u16, Vec3f *, f32);
 extern void heap_free(s32);
-extern void func_80013f98(Vec3f *, Vec3f *, Vec3f *);
+extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
 extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
 extern f32 math_acos_via_asin_complement(f32);
 extern void quat_from_cardinal_axis_angle(Quat *, u8, f32);
@@ -718,7 +718,7 @@ void Wingman_PlaySpeech(PilotObj *arg0, f32 arg1, s32 arg2) {
     case 2:
         if (sp->flag1 == 0) {
             if (sp->t2 == 0.0f) {
-                sp->t2 = D_80121774 + 5.0f + (f32)((s16)func_80003b60() % 8) * 3.5f;
+                sp->t2 = D_80121774 + 5.0f + (f32)((s16)Rand_Next() % 8) * 3.5f;
             }
             if (D_80121774 >= sp->t2) {
                 sp->flag1 = 1;
@@ -739,25 +739,25 @@ void Wingman_PlaySpeech(PilotObj *arg0, f32 arg1, s32 arg2) {
     case 3:
         switch (arg0->cfg->type) {
         case 0:
-            snd1 = (s16)func_80003b60() % 6 + 0x1FD;
+            snd1 = (s16)Rand_Next() % 6 + 0x1FD;
             break;
         case 1:
-            snd1 = (s16)func_80003b60() % 5 + 0x1E;
+            snd1 = (s16)Rand_Next() % 5 + 0x1E;
             break;
         case 2:
-            snd1 = (s16)func_80003b60() % 3 + 0x260;
+            snd1 = (s16)Rand_Next() % 3 + 0x260;
             break;
         case 3:
             snd1 = 0x9F;
             break;
         case 4:
-            snd1 = (s16)func_80003b60() % 4 + 0xD1;
+            snd1 = (s16)Rand_Next() % 4 + 0xD1;
             break;
         case 6:
             snd1 = 0x47;
             break;
         case 5:
-            snd1 = (s16)func_80003b60() % 6 + 0x1B8;
+            snd1 = (s16)Rand_Next() % 6 + 0x1B8;
             break;
         }
         if (snd1 != -1) {
@@ -767,7 +767,7 @@ void Wingman_PlaySpeech(PilotObj *arg0, f32 arg1, s32 arg2) {
     case 4:
         if (sp->flag2 == 0) {
             if (sp->t3 == 0.0f) {
-                sp->t3 = (f32)((f64)D_80121774 + fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) * 0.03125f)) + 3.0);
+                sp->t3 = (f32)((f64)D_80121774 + fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) * 0.03125f)) + 3.0);
             }
             if (D_80121774 >= sp->t3) {
                 sp->flag2 = 1;
@@ -902,7 +902,7 @@ s32 Wingman_UpdateMove(CrashObj *arg0, f32 arg1) {
         arg0->vel.y += arg1 * 1.2f;
         ang = math_acos_via_asin_complement(three_component_dot_product(&down, &arg0->fwd)) * 57.29578f;
         if (ang > 67.5f) {
-            func_80013f98(&axis, &arg0->fwd, &down);
+            hal_VecCross(&axis, &arg0->fwd, &down);
             if (vec3_length(&axis) > 0.0001f) {
                 quat_from_cardinal_axis_angle(&q1, 2, 2.0f);
                 drive_trig_pair_step(&q2, &axis, (ang > 0.6f) ? 0.6f : ang);
@@ -956,7 +956,7 @@ s32 Wingman_UpdateMove(CrashObj *arg0, f32 arg1) {
             }
             ang = math_acos_via_asin_complement(three_component_dot_product(&ground.normal, &arg0->up)) * 57.29578f;
             if (ang > 2.0f) {
-                func_80013f98((Vec3f *)&q1, &arg0->up, &ground.normal);
+                hal_VecCross((Vec3f *)&q1, &arg0->up, &ground.normal);
                 if (vec3_length((Vec3f *)&q1) > 0.0001f) {
                     drive_trig_pair_step(&q0, (Vec3f *)&q1, (ang > 5.0f) ? 5.0f : ang);
                     quat_rotate_vector(&q0, &arg0->fwd, &arg0->fwd);

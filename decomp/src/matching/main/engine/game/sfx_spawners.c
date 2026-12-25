@@ -276,17 +276,17 @@ void Sfx_Init(void) {
 }
 
 void random_cone_dir(f32 *arg0, f32 *arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5) {
-    extern s16 func_80003b60(void);
+    extern s16 Rand_Next(void);
 
     Mat43 m;
     f32 angle;
     if (arg3 != 0) {
-        angle = (f32)(func_80003b60() % arg3);
+        angle = (f32)(Rand_Next() % arg3);
     } else {
         angle = 0.0f;
     }
     sincos_rotate_buffer_apply(&m, angle);
-    rot_matrix_angle_neg_call(&m, (f32)func_80003b60());
+    rot_matrix_angle_neg_call(&m, (f32)Rand_Next());
     if (arg4 != 0) {
         sincos_rotate_buffer_scaled(&m, (f32)arg4);
     }
@@ -302,17 +302,17 @@ void random_cone_dir(f32 *arg0, f32 *arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg
 }
 
 void random_cone_dir_offset(f32 *arg0, f32 *arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
-    extern s16 func_80003b60(void);
+    extern s16 Rand_Next(void);
 
     Mat43 m;
     f32 angle;
     if (arg3 != 0) {
-        angle = (f32)(arg4 + (func_80003b60() % arg3));
+        angle = (f32)(arg4 + (Rand_Next() % arg3));
     } else {
         angle = (f32)arg4;
     }
     sincos_rotate_buffer_apply(&m, angle);
-    rot_matrix_angle_neg_call(&m, (f32)func_80003b60());
+    rot_matrix_angle_neg_call(&m, (f32)Rand_Next());
     if (arg5 != 0) {
         sincos_rotate_buffer_scaled(&m, (f32)arg5);
     }
@@ -328,11 +328,11 @@ void random_cone_dir_offset(f32 *arg0, f32 *arg1, f32 arg2, s32 arg3, s32 arg4, 
 }
 
 void vec3_scale_random_range(void *arg0, f32 arg1, f32 arg2) {
-    extern s32 func_80003b60();
+    extern s32 Rand_Next();
 
     f32 temp_f0;
 
-    temp_f0 = (((f32) (func_80003b60() & 0xFFF) * (arg2 - arg1)) / 4095.0f) + arg1;
+    temp_f0 = (((f32) (Rand_Next() & 0xFFF) * (arg2 - arg1)) / 4095.0f) + arg1;
     (*(f32 *)(arg0)) = (f32) ((*(f32 *)(arg0)) * temp_f0);
     (*(f32 *)((s8 *)(arg0) + (4))) = (f32) ((*(f32 *)((s8 *)(arg0) + (4))) * temp_f0);
     (*(f32 *)((s8 *)(arg0) + (8))) = (f32) ((*(f32 *)((s8 *)(arg0) + (8))) * temp_f0);

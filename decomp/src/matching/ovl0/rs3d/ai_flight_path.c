@@ -761,7 +761,7 @@ extern u16 D_8012a14c;
 extern void Ai_GetChoice(void *, s32, void *);
 extern void Ai_GetRandomChoice(void *, void *);
 extern float fabsf(float);
-extern s32 func_80003b60(void);
+extern s32 Rand_Next(void);
 extern void quat_slerp_step(Quat_800e4fcc *, Quat_800e4fcc *, f32, Quat_800e4fcc *);
 extern f32 float_fmod_wrap(f32, f32);
 extern f32 math_acos_via_asin_complement(f32);
@@ -875,7 +875,7 @@ u8 ai_path_select_next_branch(Ai_800e4d80 *arg0, PathState_800e4d80 *arg1) {
 
 void ai_path_update_turbulence(void *arg0, AiPath_800e4fcc *p, ObjBody_800e4fcc *body, f32 dt) {
     extern double fabs(double);
-    extern void func_80013f98(Vec3_800e4fcc *, Vec3_800e4fcc *, Vec3_800e4fcc *);
+    extern void hal_VecCross(Vec3_800e4fcc *, Vec3_800e4fcc *, Vec3_800e4fcc *);
     extern void quat_rotate_vector(Quat_800e4fcc *, Vec3_800e4fcc *, Vec3_800e4fcc *);
     extern void quat_from_cardinal_axis_angle(Quat_800e4fcc *, s32, f32);
     extern void quat_from_unit_axis_angle(Quat_800e4fcc *, Vec3_800e4fcc *, f32);
@@ -924,7 +924,7 @@ void ai_path_update_turbulence(void *arg0, AiPath_800e4fcc *p, ObjBody_800e4fcc 
     if (p->bobTimer <= 0.0f) {
         f32 step;
         p->bobTimer = 120.0f;
-        step = fabs(((f32)(func_80003b60() & 0x7F) - 64.0f) / 160.0f) + 0.10000000149011612;
+        step = fabs(((f32)(Rand_Next() & 0x7F) - 64.0f) / 160.0f) + 0.10000000149011612;
         if (p->bobDelta > 0.0f) {
             p->bobGoal -= step;
             if (p->bobGoal < 0.0f) {
@@ -959,9 +959,9 @@ void ai_path_update_turbulence(void *arg0, AiPath_800e4fcc *p, ObjBody_800e4fcc 
         f32 ten = 10.0f;
         p->rollTimer = 120.0f;
         if (p->rollDelta < 0.0f) {
-            delta = fabs(((f32)(func_80003b60() & 0x7F) - 64.0f) / 0.3764706f) + ten;
+            delta = fabs(((f32)(Rand_Next() & 0x7F) - 64.0f) / 0.3764706f) + ten;
         } else {
-            delta = -(fabs(((f32)(func_80003b60() & 0x7F) - 64.0f) / 0.3764706f) + ten);
+            delta = -(fabs(((f32)(Rand_Next() & 0x7F) - 64.0f) / 0.3764706f) + ten);
         }
         delta *= p->speed * 0.25f;
         p->rollGoal = float_fmod_wrap(p->roll + delta + 360.0f, 360.0f);
@@ -1025,7 +1025,7 @@ void ai_path_update_turbulence(void *arg0, AiPath_800e4fcc *p, ObjBody_800e4fcc 
 
         hal_VecNormalize(&vel);
         hal_VecNormalize(&dv);
-        func_80013f98(&axis, &dv, &body->fwd);
+        hal_VecCross(&axis, &dv, &body->fwd);
         a = math_acos_via_asin_complement(three_component_dot_product(&vel, &body->fwd)) * 57.29578f;
         a *= p->speed * 0.25f;
         quat_from_unit_axis_angle(&t, &axis, -a);
@@ -1210,7 +1210,7 @@ u8 ai_path_trigger_event(AiRec_800e57c8 *arg0, void *arg1) {
         if (a_ > limit_) { \
             a_ = limit_; \
         } \
-        func_80013f98(&v_, &(sp_)->groundUp, (normal_)); \
+        hal_VecCross(&v_, &(sp_)->groundUp, (normal_)); \
         drive_trig_pair_step(&q_, &v_, a_); \
         quat_rotate_vector(&q_, &(sp_)->groundUp, &v_); \
         (sp_)->groundUp = v_; \
@@ -1219,7 +1219,7 @@ u8 ai_path_trigger_event(AiRec_800e57c8 *arg0, void *arg1) {
     } \
     a_ = math_acos_via_asin_complement(three_component_dot_product(&(sp_)->groundUp, &(body_)->up)) * 57.29578f; \
     if (a_ > 0.0001f) { \
-        func_80013f98(&v_, &(body_)->up, &(sp_)->groundUp); \
+        hal_VecCross(&v_, &(body_)->up, &(sp_)->groundUp); \
         drive_trig_pair_step(&q_, &v_, a_); \
         quat_rotate_vector(&q_, &(body_)->fwd, &v_); \
         (body_)->fwd = v_; \
@@ -1228,7 +1228,7 @@ u8 ai_path_trigger_event(AiRec_800e57c8 *arg0, void *arg1) {
     } \
 }
 s32 ai_path_update(AiRec_800e5c24 *ai, f32 dt) {
-    extern void func_80013f98(Vec3_800e5c24 *, Vec3_800e5c24 *, Vec3_800e5c24 *);
+    extern void hal_VecCross(Vec3_800e5c24 *, Vec3_800e5c24 *, Vec3_800e5c24 *);
     extern void quat_rotate_vector(Quat_800e5c24 *, Vec3_800e5c24 *, Vec3_800e5c24 *);
     extern void drive_trig_pair_step(Quat_800e5c24 *, Vec3_800e5c24 *, f32);
     extern void quat_from_unit_axis_angle(Quat_800e5c24 *, Vec3_800e5c24 *, f32);
@@ -1351,10 +1351,10 @@ after_advance:
         Vec3_800e5c24 level;
         Quat_800e5c24 q;
 
-        func_80013f98(&side, &body->up, &body->fwd);
-        func_80013f98(&level, &v, &side);
+        hal_VecCross(&side, &body->up, &body->fwd);
+        hal_VecCross(&level, &v, &side);
         hal_VecNormalize(&level);
-        func_80013f98(&v, &side, &level);
+        hal_VecCross(&v, &side, &level);
         hal_VecNormalize(&v);
         quat_from_unit_axis_angle(&q, &side, math_scalar_util(three_component_dot_product(&body->fwd, &v)) * 57.29578f);
         quat_rotate_vector(&q, &body->up, &v);
@@ -1441,7 +1441,7 @@ after_advance:
                 sp->pitchRate = 0.0f;
             }
         }
-        func_80013f98(&v, &body->up, &body->fwd);
+        hal_VecCross(&v, &body->up, &body->fwd);
         if (sp->def->reversed == 0) {
             quat_from_unit_axis_angle(&q, &v, math_acos_via_asin_complement(__cosf(sp->pitch * 3.1415927f)) * 57.29578f * 0.5f);
         } else {
@@ -1477,7 +1477,7 @@ after_advance:
 
 void ai_wander_sphere_update(Ai_800e69c4 *ai, f32 dt) {
     extern double fabs(double);
-    extern void func_80013f98(Vec3_800e69c4 *, Vec3_800e69c4 *, Vec3_800e69c4 *);
+    extern void hal_VecCross(Vec3_800e69c4 *, Vec3_800e69c4 *, Vec3_800e69c4 *);
     extern void quat_rotate_vector(Quat_800e69c4 *, Vec3_800e69c4 *, Vec3_800e69c4 *);
     extern void drive_trig_pair_step(Quat_800e69c4 *, Vec3_800e69c4 *, f32);
     extern void quat_from_unit_axis_angle(Quat_800e69c4 *, Vec3_800e69c4 *, f32);
@@ -1525,7 +1525,7 @@ void ai_wander_sphere_update(Ai_800e69c4 *ai, f32 dt) {
                 r->aligned = 0;
                 r->curTurnRate = r->turnRate;
             } else if (angle < 112.5f) {
-                func_80013f98(&axis, &dir, &body->fwd);
+                hal_VecCross(&axis, &dir, &body->fwd);
                 drive_trig_pair_step(&q, &axis, 180.0f - angle);
                 quat_rotate_vector(&q, &body->fwd, &r->goal);
                 r->turning = 1;
@@ -1540,9 +1540,9 @@ void ai_wander_sphere_update(Ai_800e69c4 *ai, f32 dt) {
         if (r->waitMin != 0.0f) {
             r->timer -= dt;
             if (r->turning == 0 && r->timer <= 0.0f) {
-                r->timer = r->waitMin + fabs((((f32)(func_80003b60() & 0x7F) - 64.0f) / (64.0f / r->waitVar)));
-                angle = r->wanderMin + fabs((((f32)(func_80003b60() & 0x7F) - 64.0f) / (64.0f / r->wanderVar)));
-                quat_from_unit_axis_angle(&q, &body->up, (func_80003b60() & 1) ? angle : -angle);
+                r->timer = r->waitMin + fabs((((f32)(Rand_Next() & 0x7F) - 64.0f) / (64.0f / r->waitVar)));
+                angle = r->wanderMin + fabs((((f32)(Rand_Next() & 0x7F) - 64.0f) / (64.0f / r->wanderVar)));
+                quat_from_unit_axis_angle(&q, &body->up, (Rand_Next() & 1) ? angle : -angle);
                 quat_rotate_vector(&q, &body->fwd, &r->goal);
                 r->turning = 1;
                 r->curTurnRate = r->wanderTurn;
@@ -1559,7 +1559,7 @@ void ai_wander_sphere_update(Ai_800e69c4 *ai, f32 dt) {
     if (r->turning != 0) {
         angle = math_acos_via_asin_complement(three_component_dot_product(&r->goal, &body->fwd)) * 57.29578f;
         if (angle > 0.01f) {
-            func_80013f98(&axis, &body->fwd, &r->goal);
+            hal_VecCross(&axis, &body->fwd, &r->goal);
             if (angle > maxStep) {
                 angle = maxStep;
             }
@@ -1588,7 +1588,7 @@ void ai_wander_sphere_update(Ai_800e69c4 *ai, f32 dt) {
 
 void ai_wander_box_update(Ai_800e6ef4 *ai, f32 dt) {
     extern double fabs(double);
-    extern void func_80013f98(Vec3_800e6ef4 *, Vec3_800e6ef4 *, Vec3_800e6ef4 *);
+    extern void hal_VecCross(Vec3_800e6ef4 *, Vec3_800e6ef4 *, Vec3_800e6ef4 *);
     extern void quat_rotate_vector(Quat_800e6ef4 *, Vec3_800e6ef4 *, Vec3_800e6ef4 *);
     extern void drive_trig_pair_step(Quat_800e6ef4 *, Vec3_800e6ef4 *, f32);
     extern void quat_from_unit_axis_angle(Quat_800e6ef4 *, Vec3_800e6ef4 *, f32);
@@ -1681,7 +1681,7 @@ void ai_wander_box_update(Ai_800e6ef4 *ai, f32 dt) {
                 r->curTurnRate = r->turnRate;
             } else if (angle < 112.5f) {
             reaim:
-                func_80013f98(&axis, &dir, &body->fwd);
+                hal_VecCross(&axis, &dir, &body->fwd);
                 drive_trig_pair_step(&q, &axis, 180.0f - angle);
                 quat_rotate_vector(&q, &body->fwd, &r->goal);
                 r->turning = 1;
@@ -1695,9 +1695,9 @@ void ai_wander_box_update(Ai_800e6ef4 *ai, f32 dt) {
         if (r->waitMin != 0.0f) {
             r->timer -= dt;
             if (r->turning == 0 && r->timer <= 0.0f) {
-                r->timer = r->waitMin + fabs((((f32)(func_80003b60() & 0x7F) - 64.0f) / (64.0f / r->waitVar)));
-                angle = r->wanderMin + fabs((((f32)(func_80003b60() & 0x7F) - 64.0f) / (64.0f / r->wanderVar)));
-                quat_from_unit_axis_angle(&q, &body->up, (func_80003b60() & 1) ? angle : -angle);
+                r->timer = r->waitMin + fabs((((f32)(Rand_Next() & 0x7F) - 64.0f) / (64.0f / r->waitVar)));
+                angle = r->wanderMin + fabs((((f32)(Rand_Next() & 0x7F) - 64.0f) / (64.0f / r->wanderVar)));
+                quat_from_unit_axis_angle(&q, &body->up, (Rand_Next() & 1) ? angle : -angle);
                 quat_rotate_vector(&q, &body->fwd, &r->goal);
                 r->turning = 1;
                 r->curTurnRate = r->wanderTurn;
@@ -1714,7 +1714,7 @@ void ai_wander_box_update(Ai_800e6ef4 *ai, f32 dt) {
     if (r->turning != 0) {
         angle = math_acos_via_asin_complement(three_component_dot_product(&r->goal, &body->fwd)) * 57.29578f;
         if (angle > 0.01f) {
-            func_80013f98(&axis, &body->fwd, &r->goal);
+            hal_VecCross(&axis, &body->fwd, &r->goal);
             if (angle > maxStep) {
                 angle = maxStep;
             }
@@ -2053,8 +2053,8 @@ void AiMove_SenseHitLow(s32 probe, Vec3_800e84d4 *n, f32 dist, AiSense_800e84d4 
 }
 
 void AiMove_Sense(AiRec_800e8cb0 *ai, f32 dt) {
-    extern void func_80013ef4(Mat_800e8cb0 *, Vec3_800e8cb0 *, Vec3_800e8cb0 *);
-    extern void func_80013f98(Vec3_800e8cb0 *, Vec3_800e8cb0 *, Vec3_800e8cb0 *);
+    extern void hal_MtxRotateVector(Mat_800e8cb0 *, Vec3_800e8cb0 *, Vec3_800e8cb0 *);
+    extern void hal_VecCross(Vec3_800e8cb0 *, Vec3_800e8cb0 *, Vec3_800e8cb0 *);
     extern void hal_MtxInverse(Mat_800e8cb0 *, Mat_800e8cb0 *);
     extern void quat_rotate_vector(Quat_800e8cb0 *, Vec3_800e8cb0 *, Vec3_800e8cb0 *);
     extern void quat_from_unit_axis_angle(Quat_800e8cb0 *, Vec3_800e8cb0 *, f32);
@@ -2099,13 +2099,13 @@ void AiMove_Sense(AiRec_800e8cb0 *ai, f32 dt) {
 
         for (i = 0; i < 3; i++) {
             { u8 _h; do { do { _h = hits[i]; } while (0); } while (0); if (_h & 1) {
-                { Vec3_800e8cb0 *_np1 = &normals[i]; do { func_80013ef4(&inv, _np1, _np1); } while (0); { f32 _d1; do { do { _d1 = dists[i]; } while (0); } while (0); AiMove_SenseHit(i, _np1, _d1, s); } }
+                { Vec3_800e8cb0 *_np1 = &normals[i]; do { hal_MtxRotateVector(&inv, _np1, _np1); } while (0); { f32 _d1; do { do { _d1 = dists[i]; } while (0); } while (0); AiMove_SenseHit(i, _np1, _d1, s); } }
             } else {
                 switch (i) {
                 case 0:
                     if (!haveSide) {
                         haveSide = 1;
-                        func_80013f98(&side, &bp->up, &bp->fwd);
+                        hal_VecCross(&side, &bp->up, &bp->fwd);
                         quat_from_unit_axis_angle(&qDown, &side, -s->pitchSpread);
                     }
                     quat_rotate_vector(&qDown, &bp->fwd, &dir);
@@ -2114,7 +2114,7 @@ void AiMove_Sense(AiRec_800e8cb0 *ai, f32 dt) {
                 case 1:
                     if (!haveSide) {
                         haveSide = 1;
-                        func_80013f98(&side, &bp->up, &bp->fwd);
+                        hal_VecCross(&side, &bp->up, &bp->fwd);
                         quat_from_unit_axis_angle(&qDown, &side, -s->pitchSpread);
                     }
                     hal_QuatMul(&qLeft, &qDown, &q);
@@ -2124,7 +2124,7 @@ void AiMove_Sense(AiRec_800e8cb0 *ai, f32 dt) {
                 case 2:
                     if (!haveSide) {
                         haveSide = 1;
-                        func_80013f98(&side, &bp->up, &bp->fwd);
+                        hal_VecCross(&side, &bp->up, &bp->fwd);
                         quat_from_unit_axis_angle(&qDown, &side, -s->pitchSpread);
                     }
                     hal_QuatMul(&qRight, &qDown, &q);
@@ -2135,7 +2135,7 @@ void AiMove_Sense(AiRec_800e8cb0 *ai, f32 dt) {
                     continue;
                 }
                 { u8 _h; do { do { _h = hits[i]; } while (0); } while (0); if (_h & 1) {
-                    { Vec3_800e8cb0 *_np2 = &normals[i]; do { func_80013ef4(&inv, _np2, _np2); } while (0); { f32 _d2; do { do { _d2 = dists[i]; } while (0); } while (0); AiMove_SenseHitLow(i, _np2, _d2, s); } }
+                    { Vec3_800e8cb0 *_np2 = &normals[i]; do { hal_MtxRotateVector(&inv, _np2, _np2); } while (0); { f32 _d2; do { do { _d2 = dists[i]; } while (0); } while (0); AiMove_SenseHitLow(i, _np2, _d2, s); } }
                 } }
             } }
         }
@@ -2144,7 +2144,7 @@ void AiMove_Sense(AiRec_800e8cb0 *ai, f32 dt) {
     if (!(ai->moveFlags & 0x80)) {
         f32 d;
         if (!haveSide) {
-            func_80013f98(&side, &bp->up, &bp->fwd);
+            hal_VecCross(&side, &bp->up, &bp->fwd);
         }
         d = AiMove_AvoidTerrain(&bp->pos, &bp->fwd, ai->myId, &hitId, (f32)s->grid[3][1] * (s->range / 255.0f), 0.0f, NULL, NULL, 2, &hits[0]);
         if (hits[0] & 2) {
@@ -2241,17 +2241,17 @@ s32 AiMove_PickDirection(Ai_800e97f4 *ai, f32 dt, f32 *outPitch, f32 *outYaw) {
                 best = firstLV[1];
                 pitchSign = 0;
             }
-            if (firstR[1] != -1 && (firstRV[1] > best || (firstRV[1] == best && (func_80003b60() & 1)))) {
+            if (firstR[1] != -1 && (firstRV[1] > best || (firstRV[1] == best && (Rand_Next() & 1)))) {
                 row = firstR[1];
                 best = firstRV[1];
                 pitchSign = 0;
             }
-            if (firstL[0] != -1 && (firstLV[0] > best || (firstLV[0] == best && (func_80003b60() & 1)))) {
+            if (firstL[0] != -1 && (firstLV[0] > best || (firstLV[0] == best && (Rand_Next() & 1)))) {
                 row = firstL[0];
                 best = firstLV[0];
                 pitchSign = 1;
             }
-            if (firstR[0] != -1 && (firstRV[0] > best || (firstRV[0] == best && (func_80003b60() & 1)))) {
+            if (firstR[0] != -1 && (firstRV[0] > best || (firstRV[0] == best && (Rand_Next() & 1)))) {
                 row = firstR[0];
                 best = firstRV[0];
                 pitchSign = 1;
@@ -2263,17 +2263,17 @@ s32 AiMove_PickDirection(Ai_800e97f4 *ai, f32 dt, f32 *outPitch, f32 *outYaw) {
                 best = bestLV[1];
                 pitchSign = 0;
             }
-            if (bestRV[1] > best || (bestRV[1] == best && (func_80003b60() & 1))) {
+            if (bestRV[1] > best || (bestRV[1] == best && (Rand_Next() & 1))) {
                 row = bestR[1];
                 best = bestRV[1];
                 pitchSign = 0;
             }
-            if (bestLV[0] > best || (bestLV[0] == best && (func_80003b60() & 1))) {
+            if (bestLV[0] > best || (bestLV[0] == best && (Rand_Next() & 1))) {
                 row = bestL[0];
                 best = bestLV[0];
                 pitchSign = 1;
             }
-            if (bestRV[0] > best || (bestRV[0] == best && (func_80003b60() & 1))) {
+            if (bestRV[0] > best || (bestRV[0] == best && (Rand_Next() & 1))) {
                 row = bestR[0];
                 best = bestRV[0];
                 pitchSign = 1;
@@ -2284,18 +2284,18 @@ s32 AiMove_PickDirection(Ai_800e97f4 *ai, f32 dt, f32 *outPitch, f32 *outYaw) {
                     best = firstLV[2];
                     pitchSign = -1;
                 }
-                if (firstR[2] != -1 && (firstRV[2] > best || (firstRV[2] == best && (func_80003b60() & 1)))) {
+                if (firstR[2] != -1 && (firstRV[2] > best || (firstRV[2] == best && (Rand_Next() & 1)))) {
                     row = firstR[2];
                     best = firstRV[2];
                     pitchSign = -1;
                 }
                 if (best < s->minClear) {
-                    if (bestLV[2] > best || (bestLV[2] == best && (func_80003b60() & 1))) {
+                    if (bestLV[2] > best || (bestLV[2] == best && (Rand_Next() & 1))) {
                         row = bestL[2];
                         best = bestLV[2];
                         pitchSign = -1;
                     }
-                    if (bestRV[2] > best || (bestRV[2] == best && (func_80003b60() & 1))) {
+                    if (bestRV[2] > best || (bestRV[2] == best && (Rand_Next() & 1))) {
                         row = bestR[2];
                         best = bestRV[2];
                         pitchSign = -1;
@@ -2340,7 +2340,7 @@ s32 AiMove_PickDirection(Ai_800e97f4 *ai, f32 dt, f32 *outPitch, f32 *outYaw) {
 #define NULL ((void *)0)
 void AiMove_UpdateFollow(AiRec *ai, f32 dt) {
     extern u8 D_80128c28;
-    extern void func_80013f98(Vec3_u11 *, Vec3_u11 *, Vec3_u11 *);
+    extern void hal_VecCross(Vec3_u11 *, Vec3_u11 *, Vec3_u11 *);
     extern void quat_rotate_vector(Quat *, Vec3_u11 *, Vec3_u11 *);
     extern void drive_trig_pair_step(Quat *, Vec3_u11 *, f32);
     extern void quat_from_unit_axis_angle(Quat *, Vec3_u11 *, f32);
@@ -2407,7 +2407,7 @@ do_dodge:
             c->escapeTimer = 0.2f;
             c->escapePitch = pitch;
             c->escapeYaw = yaw;
-            func_80013f98(&v4, &f->up, &f->fwd);
+            hal_VecCross(&v4, &f->up, &f->fwd);
             quat_from_unit_axis_angle(&qp, &v4, pitch);
             quat_from_unit_axis_angle(&qy, &f->up, yaw);
             hal_QuatMul(&qy, &qp, &q);
@@ -2644,7 +2644,7 @@ do_dodge:
             if (c->turnRate * turnK * dt < tmp1) {
                 tmp1 = c->turnRate * turnK * dt;
             }
-            func_80013f98(&v2, &f->fwd, &v1);
+            hal_VecCross(&v2, &f->fwd, &v1);
             drive_trig_pair_step(&q, &v2, tmp1);
             quat_rotate_vector(&q, &f->fwd, &v2);
             f->fwd = v2;
@@ -2656,7 +2656,7 @@ do_dodge:
         } else {
             c->straightTime = c->straightTime + dt;
             if (tmp2 > c->lastGoalDist && c->straightTime > 0.5f) {
-                f32 r = (f32)(func_80003b60() & 0x7f) - 64.0f;
+                f32 r = (f32)(Rand_Next() & 0x7f) - 64.0f;
                 quat_from_unit_axis_angle(&q, &f->up, r / (64.0f / (c->turnRate * dt)));
                 quat_rotate_vector(&q, &f->fwd, &v2);
                 f->fwd = v2;
@@ -2678,15 +2678,15 @@ do_dodge:
     v1.x = 0.0f;
     v1.y = 1.0f;
     v1.z = 0.0f;
-    func_80013f98(&v3, &f->up, &f->fwd);
-    func_80013f98(&v4, &v1, &f->fwd);
+    hal_VecCross(&v3, &f->up, &f->fwd);
+    hal_VecCross(&v4, &v1, &f->fwd);
     tmp2 = vec3_length(&v4);
     if (tmp2 > 0.000001f) {
         f32 maxRoll;
         v4.x = v4.x / tmp2;
         v4.y = v4.y / tmp2;
         v4.z = v4.z / tmp2;
-        func_80013f98(&v1, &f->fwd, &v4);
+        hal_VecCross(&v1, &f->fwd, &v4);
         hal_VecNormalize(&v1);
         tmp1 = -math_scalar_util(three_component_dot_product(&v3, &v1)) * 57.29578f;
         maxRoll = c->turnRate * dt;
@@ -3035,7 +3035,7 @@ f32 ai_path_get_speed(void *arg0) {
 }
 
 void ai_path_apply_impulse(u8 *arg0, void *arg1) {
-    extern void func_80013ef4(Mat34 *, void *, Vec3 *);
+    extern void hal_MtxRotateVector(Mat34 *, void *, Vec3 *);
     extern void hal_MtxInverse(Mat34 *, Mat34 *);
     extern f32 vec3_length(void *);
     extern void hal_VecNormalize(Vec3 *);
@@ -3049,7 +3049,7 @@ void ai_path_apply_impulse(u8 *arg0, void *arg1) {
             Vec3 v;
             pose_to_mtx34_scaled(&m1, Obj_GetFrame(*(u16 *)(arg0 + 0x198)), 1.0f);
             hal_MtxInverse(&m2, &m1);
-            func_80013ef4(&m2, arg1, &v);
+            hal_MtxRotateVector(&m2, arg1, &v);
             if (v.x != 0.0f || v.y != 0.0f) {
                 f32 ang, s;
                 hal_VecNormalize(&v);

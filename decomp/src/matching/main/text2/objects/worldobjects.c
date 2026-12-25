@@ -108,7 +108,7 @@ extern u8 Model_Exists(const char *);
 extern s32 level_config_get_flag(s32);
 extern void Shadow_LoadMaterial(s32);
 extern void Shield_LoadPalette(void);
-extern void *func_800eba00(const char *);
+extern void *AnimSystem_Load(const char *);
 extern u16 actor_create(void *, ActorVars *, s32, s32);
 extern void actor_send_msg(u16, s32, f32 *);
 extern void Destroyable_Handler(void);
@@ -279,8 +279,8 @@ s32 Actor_LoadModels(void) {
             if (D_80121740 == 6) {
                 tint = &D_80092e40;
             }
-            func_800eba00("imp_stuff/atat_walk");
-            func_800eba00("imp_stuff/atat_die");
+            AnimSystem_Load("imp_stuff/atat_walk");
+            AnimSystem_Load("imp_stuff/atat_die");
             break;
         case 0x1F:
             prefix = "imp_stuff/";
@@ -288,16 +288,16 @@ s32 Actor_LoadModels(void) {
             if (D_80121740 == 6) {
                 tint = &D_80092e40;
             }
-            func_800eba00("imp_stuff/atst_walk");
-            func_800eba00("imp_stuff/atst_start");
-            func_800eba00("imp_stuff/atst_stop");
+            AnimSystem_Load("imp_stuff/atst_walk");
+            AnimSystem_Load("imp_stuff/atst_start");
+            AnimSystem_Load("imp_stuff/atst_stop");
             break;
         case 0x47:
             prefix = "reb_stuff/";
             name = D_80121710.hiRes ? "atpt_i_hi" : "atpt_i";
-            func_800eba00("reb_stuff/atpt_walk");
-            func_800eba00("reb_stuff/atpt_start");
-            func_800eba00("reb_stuff/atpt_stop");
+            AnimSystem_Load("reb_stuff/atpt_walk");
+            AnimSystem_Load("reb_stuff/atpt_start");
+            AnimSystem_Load("reb_stuff/atpt_stop");
             break;
         case 0x28:
             prefix = "imp_stuff/";

@@ -316,8 +316,8 @@ extern TerrainInfo D_80127990;
 extern ViewCam *D_801298ec;
 
 extern u16 *tex_load_pack(const char *, void *, void *, s32, s32);
-extern s16 func_80003b60(void);
-extern void func_80013c14(Matrix *, Matrix *, Matrix *);
+extern s16 Rand_Next(void);
+extern void hal_MtxMul(Matrix *, Matrix *, Matrix *);
 extern f32 math_scalar_util(f32);
 extern u8 frustum_sphere_test(void *, void *, Vec3f *, f32, void *);
 extern f32 float_fmod_wrap(f32, f32);
@@ -336,12 +336,12 @@ extern void level_config_get_sky_zenith_rgba(Color4 *);
 extern s32 level_config_get_sky_skirt_height(void);
 extern int abs(int);
 extern f64 fabs(f64);
-extern void func_80013e38(Matrix_u4 *, Vec3f *, Vec3f *);
+extern void hal_MtxTransformPoint(Matrix_u4 *, Vec3f *, Vec3f *);
 extern void rot_matrix_angle_fill_b(Matrix_u4 *, f32);
 extern f32 __cosf(f32);
 extern u16 Subtitles_LayoutWidth(void);
 extern u16 Subtitles_LayoutHeight(void);
-extern void func_80013ef4(Matrix *, Vec3f *, Vec3f *);
+extern void hal_MtxRotateVector(Matrix *, Vec3f *, Vec3f *);
 extern void sincos_rotate_buffer_scaled(Matrix *, f32);
 extern void rot_matrix_angle_neg_call(Matrix *, f32);
 extern void rot_matrix_angle_fill(Matrix *, f32);
@@ -555,7 +555,7 @@ void Sky_DrawClouds(HalNode_u1 **arg0, void *arg1, SkyVars_u1 *arg2, ObjFrame *a
             f32 cellX = -30.0f;
             for (z = 0; z < 4; i++, z++, cellX += 30.0f) {
                 if (layer->cells[0][i] == 0xFF) {
-                    layer->cells[0][i] = func_80003b60() % 7;
+                    layer->cells[0][i] = Rand_Next() % 7;
                 }
                 pos.x = (arg4->x - layer->offX) + cellX;
                 pos.z = (arg4->z - layer->offZ) + cellZ;
@@ -567,7 +567,7 @@ void Sky_DrawClouds(HalNode_u1 **arg0, void *arg1, SkyVars_u1 *arg2, ObjFrame *a
                     vec3_add_inplace(&node->local, pos.x, pos.y, pos.z);
                     if (tilt != 0.0f) {
                         vec3_add_inplace(&node->local, -arg3->pos.x, -arg3->pos.y, -arg3->pos.z);
-                        func_80013c14(&lean, &node->local, &node->local);
+                        hal_MtxMul(&lean, &node->local, &node->local);
                     }
                     head = *arg0;
                     node->next = head;
@@ -832,8 +832,8 @@ void Sky_AddClearRects(DrawMsgArgs *arg0, SkyVars_u4 *arg1, ObjFrame_u4 *arg2) {
     for (i = 0; i < 3; i++) {
         rot_matrix_angle_fill_b(&m, (i == 0) ? -25.0f : (i == 2) ? 25.0f : 0.0f);
         vec3_add_inplace(&m, arg1->inst->t.x, arg1->inst->t.y, arg1->inst->t.z);
-        func_80013e38(&m, &dir, &world);
-        func_80013e38(&arg0->view->matrix, &world, &v);
+        hal_MtxTransformPoint(&m, &dir, &world);
+        hal_MtxTransformPoint(&arg0->view->matrix, &world, &v);
         p[i].x = ((v.x * len) / v.z) * 0.75f;
         p[i].y = (v.y * len) / v.z;
         p[i].z = v.z;
@@ -973,7 +973,7 @@ static __inline__ void setup_sun(Vec3f *out, f32 div, f32 rx, f32 ry, f32 rz) {
     sincos_rotate_buffer_scaled(&mtx, rx);
     rot_matrix_angle_fill(&mtx, rz);
     rot_matrix_angle_neg_call(&mtx, ry);
-    func_80013ef4(&mtx, &dir, out);
+    hal_MtxRotateVector(&mtx, &dir, out);
 }
 
 s32 sky_weather_actor_handler(GameObj *arg0, u16 arg1, void *arg2) {

@@ -474,7 +474,7 @@ void Tie_UpdateGuns(AiObj *arg0, f32 arg1) {
 }
 
 void Tie_SpawnEffects(ShipObj *arg0, u16 arg1, u16 arg2, s32 arg3) {
-    extern s32 func_80003b60(void);
+    extern s32 Rand_Next(void);
     extern ObjPosFwd *Obj_GetFrame(u16);
     extern void ion_spark_spawn(ShipObj *, f32);
     extern s32 sndEmitterVoiceID(s32 *);
@@ -506,8 +506,8 @@ void Tie_SpawnEffects(ShipObj *arg0, u16 arg1, u16 arg2, s32 arg3) {
         fx_random_dir_toward_camera(NULL, &v, 0.0f, 0, 5, 1);
         shockwave_spawn(1, arg0, &v, NULL, 0.1f, 0.7f, 0.15f, 1.0f);
         arg0->state = 5;
-        if ((func_80003b60() & 1) != 0) {
-            s32 count = ((s16)func_80003b60() % 2) + 3;
+        if ((Rand_Next() & 1) != 0) {
+            s32 count = ((s16)Rand_Next() % 2) + 3;
             for (mode = 0; mode < count; mode++) {
                 f32 a;
                 f32 b;
@@ -517,9 +517,9 @@ void Tie_SpawnEffects(ShipObj *arg0, u16 arg1, u16 arg2, s32 arg3) {
                 p.y += arg0->pos.y;
                 p.z += arg0->pos.z;
                 vec3_scale_random_range(&v, 3.0f, 4.0f);
-                a = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 12.8f)) + 16.0);
-                b = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 106.666664f)) + (f64)0.9f);
-                c = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 213.33333f)) + (f64)0.3f);
+                a = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 12.8f)) + 16.0);
+                b = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 106.666664f)) + (f64)0.9f);
+                c = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 213.33333f)) + (f64)0.3f);
                 Sfx_SpawnDebris(&p, &v, a, b, c);
             }
         }
@@ -527,7 +527,7 @@ void Tie_SpawnEffects(ShipObj *arg0, u16 arg1, u16 arg2, s32 arg3) {
     case 1:
         arg0->state = 2;
         arg0->unkBC = 1;
-        switch ((s16)func_80003b60() % 3) {
+        switch ((s16)Rand_Next() % 3) {
         case 0:
             dust_cloud_emitter_spawn(arg0, arg0->ai->obj_id, 2.0f, 0.7f, 1.2f, 1.5f);
             break;
@@ -546,12 +546,12 @@ void Tie_SpawnEffects(ShipObj *arg0, u16 arg1, u16 arg2, s32 arg3) {
         break;
     }
     do {
-        arg0->spin_axis.x = ((f32)(func_80003b60() & 0x7F) - 64.0f) / 64.0f;
-        arg0->spin_axis.y = ((f32)(func_80003b60() & 0x7F) - 64.0f) / 64.0f;
-        arg0->spin_axis.z = ((f32)(func_80003b60() & 0x7F) - 64.0f) / 64.0f;
+        arg0->spin_axis.x = ((f32)(Rand_Next() & 0x7F) - 64.0f) / 64.0f;
+        arg0->spin_axis.y = ((f32)(Rand_Next() & 0x7F) - 64.0f) / 64.0f;
+        arg0->spin_axis.z = ((f32)(Rand_Next() & 0x7F) - 64.0f) / 64.0f;
     } while (vec3_length(&arg0->spin_axis) == 0.0f);
     hal_VecNormalize(&arg0->spin_axis);
-    arg0->spin_speed = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 6.4f)) + 8.0);
+    arg0->spin_speed = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 6.4f)) + 8.0);
     if (arg0->kind != 4 && arg0->unk86 != 0) {
         sndAddEmitter(NULL, arg0, &arg0->vel, 24.0f, 0.8f, 0, 0, 0x7F, 0x50);
         sndFXVolume(sndEmitterVoiceID(&arg0->snd_handle), 0x7F);
@@ -571,7 +571,7 @@ static __inline__ void start_tie_sfx(TieVars *tie, s16 variant) {
 }
 
 s32 AiMove_SetFlags(GameObj_u4 *arg0, u16 arg1, void *arg2) {
-    extern s16 func_80003b60(void);
+    extern s16 Rand_Next(void);
     extern void actor_send_msg(u16, s32, HitMsg *);
     extern Vec3f *Obj_GetFrame(u16);
     extern void ion_spark_spawn(Vec3f *, f32);
@@ -736,7 +736,7 @@ s32 AiMove_SetFlags(GameObj_u4 *arg0, u16 arg1, void *arg2) {
             break;
         case 3: {
             if (tie->trailing != 0) {
-                s32 count = (s16)(func_80003b60() % 2) + 3;
+                s32 count = (s16)(Rand_Next() % 2) + 3;
                 s32 i;
                 for (i = 0; i < count; i++) {
                     f32 spin;
@@ -747,9 +747,9 @@ s32 AiMove_SetFlags(GameObj_u4 *arg0, u16 arg1, void *arg2) {
                     u1.pv.p.y += tie->body.pos.y;
                     u1.pv.p.z += tie->body.pos.z;
                     vec3_scale_random_range(&u1.pv.v, 3.0f, 4.0f);
-                    spin = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 12.8f)) + 27.0);
-                    life = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 160.0f)) + 0.5);
-                    scale = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 213.33333f)) + 0.2f);
+                    spin = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 12.8f)) + 27.0);
+                    life = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 160.0f)) + 0.5);
+                    scale = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 213.33333f)) + 0.2f);
                     Sfx_SpawnDebris(&u1.pv.p, &u1.pv.v, spin, life, scale);
                 }
             }
@@ -764,7 +764,7 @@ s32 AiMove_SetFlags(GameObj_u4 *arg0, u16 arg1, void *arg2) {
             actor_destroy(arg0->id);
             return 1;
         case 4: {
-            s32 count = (s16)(func_80003b60() % 3) + 5;
+            s32 count = (s16)(Rand_Next() % 3) + 5;
             s32 i;
             for (i = 0; i < count; i++) {
                 Vec3f p;
@@ -777,9 +777,9 @@ s32 AiMove_SetFlags(GameObj_u4 *arg0, u16 arg1, void *arg2) {
                 p.y += tie->body.pos.y;
                 p.z += tie->body.pos.z;
                 vec3_scale_random_range(&v, 1.5f, 3.5f);
-                spin = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 12.8f)) + 12.0);
-                life = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 64.0f)) + 1.0);
-                scale = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 213.33333f)) + 0.3f);
+                spin = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 12.8f)) + 12.0);
+                life = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 64.0f)) + 1.0);
+                scale = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 213.33333f)) + 0.3f);
                 Sfx_SpawnDebris(&p, &v, spin, life, scale);
                 Sfx_SpawnSmokePuff(&p, 0.1f, 0.4f);
             }

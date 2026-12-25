@@ -44,8 +44,8 @@ typedef struct {
     u8 snd_active;
 } TurretObj;
 
-extern void func_80013e38(Mat3x4 *, Vec3f *, Vec3f *);
-extern void func_80013f98(Vec3f *, Vec3f *, Vec3f *);
+extern void hal_MtxTransformPoint(Mat3x4 *, Vec3f *, Vec3f *);
+extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
 extern void hal_MtxInverse(Mat3x4 *, Mat3x4 *);
 extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
 extern f32 float_fmod_wrap(f32, f32);
@@ -86,12 +86,12 @@ void RadarDish_UpdateMove(TurretObj *arg0, f32 arg1) {
         target = ai_get_target_pose(arg0->ai, 0);
         pose_to_mtx34_scaled(&mat, arg0, 1.0f);
         hal_MtxInverse(&inv, &mat);
-        func_80013e38(&inv, target, &cur);
+        hal_MtxTransformPoint(&inv, target, &cur);
         cur.y -= arg0->pivot_y;
         hal_VecNormalizeTo(&dir, &cur);
         sincos_rotate_buffer_apply(&mat, arg0->pitch);
         rot_matrix_angle_neg_call(&mat, arg0->yaw);
-        func_80013e38(&mat, &ovl0_D_800fc540, &cur);
+        hal_MtxTransformPoint(&mat, &ovl0_D_800fc540, &cur);
         ang = math_acos_via_asin_complement(three_component_dot_product(&cur, &dir)) * 57.29578f;
         if (ang > 0.001f) {
             if (ang > 10.0f && arg0->snd_active == 0) {
@@ -102,7 +102,7 @@ void RadarDish_UpdateMove(TurretObj *arg0, f32 arg1) {
             if (ang > max_ang) {
                 ang = max_ang;
             }
-            func_80013f98(&tmp, &cur, &dir);
+            hal_VecCross(&tmp, &cur, &dir);
             hal_VecNormalize(&tmp);
             quat_from_unit_axis_angle(&q, &tmp, ang);
             quat_rotate_vector(&q, &cur, &dir);
@@ -114,12 +114,12 @@ void RadarDish_UpdateMove(TurretObj *arg0, f32 arg1) {
             a.y = 0.0f;
             b = tmp;
             b.y = 0.0f;
-            func_80013f98(&cross, &a, &b);
+            hal_VecCross(&cross, &a, &b);
             if (!(cross.y >= 0.0f)) {
                 yaw = -yaw;
             }
             rot_matrix_angle_fill_b(&mat, -yaw);
-            func_80013e38(&mat, &dir, &tmp);
+            hal_MtxTransformPoint(&mat, &dir, &tmp);
             tmp.x = 0.0f;
             arg0->yaw = yaw;
             pitch = math_acos_via_asin_complement(three_component_dot_product(&ovl0_D_800fc540, &tmp) / (vec3_length(&ovl0_D_800fc540) * vec3_length(&tmp))) * 57.29578f;

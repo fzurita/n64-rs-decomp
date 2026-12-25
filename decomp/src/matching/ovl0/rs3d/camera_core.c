@@ -163,7 +163,7 @@ extern s32 ovl0_D_800fb23c;
 extern PlayerEntry D_80128988[];
 extern u16 D_8012a130[];
 
-extern void func_80013f98(Vec3f *, Vec3f *, Vec3f *);
+extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
 extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
 extern f32 math_acos_via_asin_complement(f32);
 extern void drive_trig_pair_step(Quat *, Vec3f *, f32);
@@ -173,7 +173,7 @@ extern s32 weapon_fire_projectile(s32, u16, Mat3x4 *, void *, u16, f32, f32);
 extern void sndAddEmitter(void *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
 extern u8 FF_PlayEffect(Mat3x4 *, Vec3f *, CraftSlot *);
 extern f64 fabs(f64);
-extern s32 func_80003b60(void);
+extern s32 Rand_Next(void);
 extern void Camera_SetMode(s32, s32, u8);
 extern void Camera_UpdateTowView(s32, f32);
 extern void Camera_TrackObject(s32, u16);
@@ -236,7 +236,7 @@ static __inline__ void speeder_aim_dir(SpeederVars *vars, Mat3x4 *shot) {
         dir.z = vars->aim_pos.z - shot->pos.z;
         hal_VecNormalize(&dir);
         ang = math_acos_via_asin_complement(three_component_dot_product(&shot->fwd, &dir)) * 57.295776f;
-        func_80013f98(&axis, &shot->fwd, &dir);
+        hal_VecCross(&axis, &shot->fwd, &dir);
         drive_trig_pair_step(&rot, &axis, ang * 0.6f);
         dir = shot->fwd;
         quat_rotate_vector(&rot, &dir, &shot->fwd);
@@ -376,7 +376,7 @@ void Speeder_Update(SpeederVars_u1 *arg0, f32 arg1) {
                 TowCable_Wrap();
                 arg0->towing = 0;
                 arg0->slow = 0;
-                if ((func_80003b60() & 7) == 0) {
+                if ((Rand_Next() & 7) == 0) {
                     Craft_SayWarning(D_80121710 != 0xF ? 0x128 : 0x20C, 9);
                 } else {
                     Craft_SayWarning(D_80121710 != 0xF ? 0x128 : 0x20C, 9);

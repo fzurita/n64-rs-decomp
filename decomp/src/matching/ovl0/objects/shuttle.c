@@ -502,7 +502,7 @@ s32 Shuttle_AimGun_C(AiWrap *arg0) {
 }
 
 void Shuttle_SpawnEffects(ShipObj *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    extern s32 func_80003b60(void);
+    extern s32 Rand_Next(void);
     extern void ion_spark_spawn(ShipObj *, f32);
     extern void shockwave_spawn_raw(s32, ObjFrame *, s32, f32, f32, f32);
     extern u16 dust_cloud_emitter_spawn(ShipObj *, u16, f32, f32, f32, f32);
@@ -532,7 +532,7 @@ void Shuttle_SpawnEffects(ShipObj *arg0, s32 arg1, s32 arg2, s32 arg3) {
         shockwave_spawn_raw(2, &frame, 0, arg0->radius * 0.8f, arg0->radius * 1.2f, 0.5f);
         dust_cloud_emitter_spawn(arg0, 0xFFFF, 1.0f, 0.7f, 1.2f, 0.5f);
         {
-            s32 count = ((s16)func_80003b60() % 5) + 5;
+            s32 count = ((s16)Rand_Next() % 5) + 5;
             for (mode = 0; mode < count; mode++) {
                 f32 a;
                 f32 b;
@@ -542,16 +542,16 @@ void Shuttle_SpawnEffects(ShipObj *arg0, s32 arg1, s32 arg2, s32 arg3) {
                 p.y += arg0->pos.y;
                 p.z += arg0->pos.z;
                 vec3_scale_random_range(&v, 3.0f, 4.0f);
-                a = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) * 0.03125f * 5.0f)) + 40.0);
-                b = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 128.0f)) + 1.0);
-                c = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 213.33333f)) + (f64)0.3f);
+                a = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) * 0.03125f * 5.0f)) + 40.0);
+                b = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 128.0f)) + 1.0);
+                c = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 213.33333f)) + (f64)0.3f);
                 Sfx_SpawnDebris(&p, &v, a, b, c);
             }
         }
         break;
     case 1:
         arg0->state = 2;
-        switch ((s16)func_80003b60() % 3) {
+        switch ((s16)Rand_Next() % 3) {
         case 0:
             dust_cloud_emitter_spawn(arg0, arg0->ai->obj_id, 2.0f, 0.7f, 1.2f, 1.5f);
             break;
@@ -569,12 +569,12 @@ void Shuttle_SpawnEffects(ShipObj *arg0, s32 arg1, s32 arg2, s32 arg3) {
         break;
     }
     do {
-        arg0->spin_axis.x = ((f32)(func_80003b60() & 0x7F) - 64.0f) / 64.0f;
-        arg0->spin_axis.y = ((f32)(func_80003b60() & 0x7F) - 64.0f) / 64.0f;
-        arg0->spin_axis.z = ((f32)(func_80003b60() & 0x7F) - 64.0f) / 64.0f;
+        arg0->spin_axis.x = ((f32)(Rand_Next() & 0x7F) - 64.0f) / 64.0f;
+        arg0->spin_axis.y = ((f32)(Rand_Next() & 0x7F) - 64.0f) / 64.0f;
+        arg0->spin_axis.z = ((f32)(Rand_Next() & 0x7F) - 64.0f) / 64.0f;
     } while (vec3_length(&arg0->spin_axis) == 0.0f);
     hal_VecNormalize(&arg0->spin_axis);
-    arg0->spin_speed = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) * 0.0625f)) + 4.0);
+    arg0->spin_speed = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) * 0.0625f)) + 4.0);
 }
 
 static __inline__ void update_wings(ShuttleVars *shuttle, f32 dt) {
@@ -619,7 +619,7 @@ static __inline__ void node_mtx_end(Mat3x4 *m, NodeInfo *info) {
 }
 
 s32 Shuttle_Handler(GameObj_u5 *arg0, u16 arg1, void *arg2) {
-    extern s16 func_80003b60(void);
+    extern s16 Rand_Next(void);
     extern void actor_send_msg(u16, s32, HitMsg *);
     extern void ion_spark_spawn(Vec3f *, f32);
     extern void shockwave_spawn_raw(s32, ObjBody *, s32, f32, f32, f32);
@@ -826,7 +826,7 @@ s32 Shuttle_Handler(GameObj_u5 *arg0, u16 arg1, void *arg2) {
             }
             break;
         case 3: {
-            s32 count = (s16)(func_80003b60() % 5) + 5;
+            s32 count = (s16)(Rand_Next() % 5) + 5;
             s32 i;
             for (i = 0; i < count; i++) {
                 f32 spin;
@@ -837,9 +837,9 @@ s32 Shuttle_Handler(GameObj_u5 *arg0, u16 arg1, void *arg2) {
                 u28.v.y += shuttle->body.pos.y;
                 u28.v.z += shuttle->body.pos.z;
                 vec3_scale_random_range(&u38.v, 3.0f, 4.0f);
-                spin = (f32)(fabs((f64)((((f32)(func_80003b60() & 0x7F) - 64.0f) / 32.0f) * 5.0f)) + 40.0);
-                life = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 128.0f)) + 1.0);
-                scale = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 213.33333f)) + 0.3f);
+                spin = (f32)(fabs((f64)((((f32)(Rand_Next() & 0x7F) - 64.0f) / 32.0f) * 5.0f)) + 40.0);
+                life = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 128.0f)) + 1.0);
+                scale = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 213.33333f)) + 0.3f);
                 Sfx_SpawnDebris(&u28.v, &u38.v, spin, life, scale);
             }
             dust_cloud_emitter_spawn(&shuttle->body.pos, 0xFFFF, 2.0f, 1.5f, 1.2f, 0.8f);

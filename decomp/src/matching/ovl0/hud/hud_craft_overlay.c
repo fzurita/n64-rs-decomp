@@ -623,7 +623,7 @@ extern void *hob_inst_create(const char *);
 extern void Model_SetDrawFlags(void *, s32, u32, u32);
 extern void *hob_inst_find_tag_by_name(void *, const char *);
 extern void actor_list_add(u16, GameObj *);
-extern s16 func_80003b60(void);
+extern s16 Rand_Next(void);
 extern void hob_inst_destroy(void *);
 extern u8 Secondary_GetAmmo(void);
 extern void cast_walk_rec_init_triple(void *, f32, f32, f32);
@@ -638,7 +638,7 @@ extern void Font_Layout(u16, HudSprite_u6 *, s32, const void *, s32, s32);
 extern const char *string_table_get(s32);
 extern void matrix_scatter_copy_orthonormalize(ObjFrame *, Matrix3x4 *);
 extern void pose_to_mtx34_scaled(Matrix3x4 *, ObjFrame *, f32);
-extern void func_80013944(void *, void *, s32);
+extern void c_memcpy(void *, void *, s32);
 extern void sincos_rotate_buffer_scaled(Matrix3x4 *, f32);
 extern void rot_matrix_angle_neg_call(Matrix3x4 *, f32);
 extern void Glow_MapCanopy(LogoWndFn *, Matrix3x4 *, Vec3f *);
@@ -1108,7 +1108,7 @@ s32 hud_craft_actor_handler(GameObj *obj, u16 msg, void *data) {
         case 5:
             sv->wipe = 1.0f;
             sv->wipeRate = *(f32 *)data;
-            sv->wipeRand = (u8)(func_80003b60() & 1);
+            sv->wipeRand = (u8)(Rand_Next() & 1);
             break;
         case 2:
             hob_inst_destroy(sv->logo);
@@ -1969,7 +1969,7 @@ void hud_craft_pause_render(DrawMsgArgs_u6 *args, Hud_u6 *h) {
     f.pos.y += f.fwd.y;
     f.pos.z += f.fwd.z;
     pose_to_mtx34_scaled(&h->menuNode.local, &f, 1.0f);
-    func_80013944(&h->menuNode.local, &D_801298e8.cam0->view, 0x30);
+    c_memcpy(&h->menuNode.local, &D_801298e8.cam0->view, 0x30);
     vec3_add_inplace(&h->menuNode.local, h->menuNode.local.m[2], h->menuNode.local.m[5], h->menuNode.local.m[8]);
     scale = h->menuFade / 0.5f;
     if (scale > 1.0f) {

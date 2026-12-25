@@ -217,7 +217,7 @@ extern f32 World_GetHeight(f32, f32, void *, void *);
 extern void *heap_alloc(s32, s32);
 extern void node_pending_pair_clear(void *);
 extern void c_memcpy(void *, void *, s32);
-extern s32 func_80003b60(void);
+extern s32 Rand_Next(void);
 extern u8 frustum_sphere_test(void *, void *, Vec3f *, f32, void *);
 extern void cast_walk_rec_init_triple(void *, f32, f32, f32);
 extern s32 World_LineOfSight(Vec3f *, Vec3f *, void *, void *);
@@ -416,9 +416,9 @@ void shadow_mesh_submit(HalNode **renderList, void *view, ShadowFrame_u3 *frame,
             } else if (sh->alpha <= 0) {
                 sh->alpha = (sh->alpha == 0) ? 1 : -sh->alpha;
             }
-            sh->losTimer = (func_80003b60() & 7) + 4;
+            sh->losTimer = (Rand_Next() & 7) + 4;
         } else {
-            sh->losTimer = func_80003b60() & 7;
+            sh->losTimer = Rand_Next() & 7;
         }
     }
     if (sh->alpha == 0) {

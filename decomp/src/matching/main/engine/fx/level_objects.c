@@ -230,8 +230,8 @@ extern void hob_model_load(const char *path, void *tint, s32 a2, s32 a3);
 extern LevelFile *asset_load_file(const char *path);
 extern void Actor_LoadModels(void);
 extern s32 Actor_GetStageCount(void *actor, s32 diff);
-extern void func_8009bb50(ZoneRec **zones, u32 count);
-extern char *func_8009f96c(u8 type);
+extern void L3d_LinkZones(ZoneRec **zones, u32 count);
+extern char *Frontend_GetTurretModelName(u8 type);
 extern s32 level_obj_check_spawn_cond(TriggerDef *);
 extern void vec3_add_inplace(void *, f32, f32, f32);
 extern void matrix_scale_mul(void *, f32, f32, f32);
@@ -246,8 +246,8 @@ extern void Sfx_AttachCraftGlows(void *, ModelInst_u3 *);
 extern void model_flares_submit(void *, ModelInst_u3 *, void *);
 extern void Sfx_FreeGlows(void *, ModelInst_u3 *);
 extern void Sfx_AnimateGlows(void *, ModelInst_u3 *, f32);
-extern u8 func_8009b818(char *, char *, Vec3f_u3 *, s32);
-extern void *func_8009f9f8(void);
+extern u8 Cutscene_SpawnTurretActor(char *, char *, Vec3f_u3 *, s32);
+extern void *Cutscene_NoOp(void);
 extern s32 heap_free();
 s32 Actor_FindIn(World_8003ef00 *arg0, u8 *arg1);
 s32 L3d_InRange2D(void *arg0, void *arg1);
@@ -532,7 +532,7 @@ void *level_objects_load(const char *level) {
     D_801281a8.maxZ = maxB.z;
 
     if (D_80121709 == 0) {
-        func_8009bb50(f->zones, f->numZones);
+        L3d_LinkZones(f->zones, f->numZones);
     }
     Actor_LoadModels();
 
@@ -542,7 +542,7 @@ void *level_objects_load(const char *level) {
             u16 type = a->rec.baseType;
             if (type != 0xFFFF && type != 20 && type != 50 && type != 74) {
                 if (a->model == NULL) {
-                    a->model = func_8009f96c((u8)type);
+                    a->model = Frontend_GetTurretModelName((u8)type);
                 }
                 a->rec.baseType = 0;
             }
@@ -734,7 +734,7 @@ s32 NonDestructible_Handler(GameObj *arg0, u16 arg1, void *arg2) {
         char *name = init->modelName;
         f32 maxScale;
 
-        if (D_80121709 == 1 && func_8009b818(name, nameBuf, &init->pos, 0)) {
+        if (D_80121709 == 1 && Cutscene_SpawnTurretActor(name, nameBuf, &init->pos, 0)) {
             name = nameBuf;
         }
         vars->inst = hob_inst_create(name);
@@ -793,7 +793,7 @@ s32 NonDestructible_Handler(GameObj *arg0, u16 arg1, void *arg2) {
                 ref = &D_801281c8;
             }
         } else {
-            ref = func_8009f9f8();
+            ref = Cutscene_NoOp();
         }
         if (L3d_InRange2D(ref, pos) != 0) {
             vars->missCount = 0;
@@ -915,7 +915,7 @@ s32 level_obj_in_despawn_range(s32 arg0) {
             var_a0 = &D_801281c8;
         }
     } else {
-        var_a0 = func_8009f9f8();
+        var_a0 = Cutscene_NoOp();
     }
     return L3d_InRange2D(var_a0, arg0);
 }

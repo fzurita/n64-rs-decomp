@@ -147,7 +147,7 @@ extern void Bridge_Init(s32, s32, s32, u32);
 extern u32 Bridge_Run(void);
 extern void Bridge_Shutdown(void);
 extern void pad_records_pump(void);
-extern void func_80003b60(void);
+extern void Rand_Next(void);
 extern void ring_cursor_zeroer(void);
 extern void dl_frame_seal(void);
 extern void frame_post_seal_gc(void);
@@ -404,7 +404,7 @@ u32 Frontend_DebugMenu(u8 mode, void *unused1) {
     }
 
     for (;;) {
-        func_80003b60();
+        Rand_Next();
         pad_records_pump();
         pad_button_states_update();
         dc0_retry_wait();

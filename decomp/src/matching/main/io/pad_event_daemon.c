@@ -105,7 +105,7 @@ extern s32 D_80102388;
 extern u8 D_80102332;
 
 extern f32 vi_time_ratio_sample(void);
-extern s32 func_80007c20(f32);
+extern s32 ftoi_trunc(f32);
 extern s32 motor_rumble_start(PadRecord_u0 *);
 extern s32 osMotorStart(PadRecord *);
 extern void osContInit(void *, void *, void *);
@@ -133,7 +133,7 @@ void pad_motor_ramp_tick_all_channels(void) {
             PadRamp_u0 *ramp = pad_record_entries[i].ramp;
             if (pad_record_entries[i].ramp_elapsed < (f32)ramp->duration && !(pad_record_entries[i].state_flags & 2)) {
                 f32 pos = (pad_record_entries[i].ramp_elapsed / (f32)ramp->duration) * (f32)ramp->count;
-                s32 idx = func_80007c20(pos);
+                s32 idx = ftoi_trunc(pos);
                 s32 last;
                 f32 frac = pos - (f32)idx;
                 last = pad_record_entries[i].ramp->count - 1;

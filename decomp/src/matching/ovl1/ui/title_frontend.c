@@ -1487,7 +1487,7 @@ extern void Glow_MapCanopy(void *, void *, Vec3 *);
 extern double fabs(double);
 extern void *memcpy(void *, const void *, u32);
 extern u8 Frontend_GetLastBiography(u8);
-extern void func_80013f98(Vec3 *, Vec3 *, Vec3 *);
+extern void hal_VecCross(Vec3 *, Vec3 *, Vec3 *);
 extern s32 Font_GetAlphaMaterial(s32, u8);
 extern s16 Font_GetCharWidth(s32, u8);
 extern s32 save_slot_delete(u8);
@@ -1507,13 +1507,13 @@ extern u8 medal_calc_accuracy_pct(MedalStats *);
 extern s32 Medals_UpdateCheatUnlocks(u8 *);
 extern s16 Font_GetHeight(s32);
 extern s16 Font_GetLineAdvance(s32);
-extern void func_80013e38(void *, Vec3 *, Vec3 *);
-extern void func_80013ef4(void *, Vec3 *, Vec3 *);
+extern void hal_MtxTransformPoint(void *, Vec3 *, Vec3 *);
+extern void hal_MtxRotateVector(void *, Vec3 *, Vec3 *);
 extern void attract_state_word_set_a(s32);
 extern s32 color_rgb_bytes_store(s32, s32, s32);
 extern s32 dl_append_rect_arg_b_set(s32);
 extern s32 dl_append_rect_arg_a_set(s32);
-extern void func_80003b90(s32);
+extern void Rand_Seed(s32);
 extern void *queue_sync_acquire_gate(s32);
 extern void Audio_FreeSong(s32);
 extern void sndSeqStop(s32);
@@ -1627,7 +1627,7 @@ void Title_MainRun(u8 a, u8 b) {
     extern int sprintf(char *, const char *, ...);
     extern void sndSeqVolume(u8, u16, u32, u8);
     extern s32 pad_records_pump(void);
-    extern s16 func_80003b60(void);
+    extern s16 Rand_Next(void);
     extern s32 ring_cursor_zeroer(void);
     extern s32 dl_frame_seal(void);
     extern s32 frame_post_seal_gc(void);
@@ -1757,7 +1757,7 @@ void Title_MainRun(u8 a, u8 b) {
     ui_screen_options_slider_create(ovl1_D_800c0868, 0xF);
     star = Star_Alloc();
     ctrlBtns = ui_screen_controller_items_init();
-    bgIndex = func_80003b60() % 7;
+    bgIndex = Rand_Next() % 7;
     ovl1_D_800c08fc = backdrop_page_alloc(2, 0x40, 0x20, 0);
     ovl1_D_800c094c = Backdrop_CreateSub(ovl1_D_800c08fc, 0xC0, 0xA0, 0, 0, 0);
     ui_layer_list_insert_sorted(ovl1_D_800c0868, Backdrop_GetLayer(ovl1_D_800c094c), 0x14);
@@ -1827,7 +1827,7 @@ void Title_MainRun(u8 a, u8 b) {
         pad_records_pump();
         pad_button_states_update();
         ovl1_D_800c0864 += dt * 30.0f;
-        func_80003b60();
+        Rand_Next();
         if (bgDone == 0) {
             bgFade += dt * 3.0f;
             if (bgFade > 1.0f) {
@@ -1951,7 +1951,7 @@ void Title_MainRun(u8 a, u8 b) {
                         }
                     L_switch_screen:
                         if (ovl1_D_800c0836 == 0) {
-                            bgIndex = (bgIndex + (func_80003b60() & 3) + 1) % 7;
+                            bgIndex = (bgIndex + (Rand_Next() & 3) + 1) % 7;
                         }
                         sprintf(name, "back%d", bgIndex + 1);
                         if (nextScreen == 0) {
@@ -2153,7 +2153,7 @@ void Title_MainRun(u8 a, u8 b) {
                 break;
             }
             if ((jpeg_stream_is_done(&clr1) & 0xFF) || ovl1_D_800c0836 != 0) {
-                Star_Init(star, func_80003b60() & 3, ovl1_D_800c08f8, ovl1_D_800c08fc);
+                Star_Init(star, Rand_Next() & 3, ovl1_D_800c08f8, ovl1_D_800c08fc);
                 if (b & 2) {
                     sndSeqVolume(0, 0x1F4, ovl1_D_800c0860, 1);
                 }
@@ -2754,11 +2754,11 @@ void Title_MainRun(u8 a, u8 b) {
                 break;
             case 2:
                 if (lastMusicVol != vol[1] && !(pad_read_buttons(a) & 0xC00300)) {
-                    sndFXStart((func_80003b60() & 1) ? 0x19 : 0xA, 0x7F, 0x40);
+                    sndFXStart((Rand_Next() & 1) ? 0x19 : 0xA, 0x7F, 0x40);
                     lastMusicVol = vol[1];
                 }
                 if (lastSpeechVol != vol[2] && !(pad_read_buttons(a) & 0xC00300) && ovl1_D_800c0944 == NULL) {
-                    ovl1_D_800bddc8[0] = ovl1_D_800be0fc[func_80003b60() & 3];
+                    ovl1_D_800bddc8[0] = ovl1_D_800be0fc[Rand_Next() & 3];
                     ovl1_D_800c0944 = SpeechQueue_Create(ovl1_D_800bddc8, 0.7f, 0x7F);
                     lastSpeechVol = vol[2];
                 }
@@ -4673,7 +4673,7 @@ CtrlBtn *ui_screen_controller_items_init(void) {
         zAxis.x = 0.0f;
         zAxis.y = 0.0f;
         zAxis.z = 1.0f;
-        func_80013f98(&perp, &dir, &zAxis);
+        hal_VecCross(&perp, &dir, &zAxis);
 
         perp.x *= 0.005f;
         perp.y *= 0.005f;
@@ -4954,7 +4954,7 @@ void ui_passcode_glyph_update(RingObj *obj, u8 idx, f32 scale) {
     fwd.y = 0.0f;
     fwd.z = sz;
     hal_VecNormalize(&fwd);
-    func_80013f98(&right, &fwd, &up);
+    hal_VecCross(&right, &fwd, &up);
     w /= 80.0f;
     right.x *= w;
     right.y *= w;
@@ -5485,7 +5485,7 @@ static const Songs4 s_cr_9ac8 = {{0x35, 0x36, 0x36, 0x37}};
 
 void Title_Run(u8 pad, s32 stats, u8 level, u8 mode) {
     extern s32 pad_records_pump(void);
-    extern s16 func_80003b60(void);
+    extern s16 Rand_Next(void);
     extern s32 ring_cursor_zeroer(void);
     extern s32 dl_frame_seal(void);
     extern s32 frame_post_seal_gc(void);
@@ -5541,7 +5541,7 @@ void Title_Run(u8 pad, s32 stats, u8 level, u8 mode) {
     Title_InitGoldMedals();
     Tally_StartMusic();
     Medal_LoadModel(&ovl1_D_800c0880);
-    sprintf(buf, "back%d", (s16)(func_80003b60() % 7) + 1);
+    sprintf(buf, "back%d", (s16)(Rand_Next() % 7) + 1);
     ovl1_D_800c08f8 = backdrop_jpeg_create(buf, 2, 0x40, 0x20, 0, D_801294f0);
     ui_layer_list_insert_sorted(ovl1_D_800c086c, Backdrop_GetLayer(ovl1_D_800c08f8), 0xA);
     LayerPool_SetVisible(ovl1_D_800c086c, Backdrop_GetLayer(ovl1_D_800c08f8), 1);
@@ -5569,7 +5569,7 @@ void Title_Run(u8 pad, s32 stats, u8 level, u8 mode) {
         pad_records_pump();
         pad_button_states_update();
         ovl1_D_800c0864 += dt * 30.0f;
-        func_80003b60();
+        Rand_Next();
         dc0_retry_wait();
         ring_cursor_zeroer();
         ovl1_D_800c0880.root = NULL;
@@ -6078,7 +6078,7 @@ static const char s_cr_9c9c[] = "credits";
 
 void ui_credits_run(void) {
     extern s32 pad_records_pump(void);
-    extern s32 func_80003b60(void);
+    extern s32 Rand_Next(void);
     extern s32 ring_cursor_zeroer(void);
     extern s32 dl_frame_seal(void);
     extern s32 frame_post_seal_gc(void);
@@ -6144,7 +6144,7 @@ void ui_credits_run(void) {
         pad_button_states_update();
         elapsed += dt;
         ovl1_D_800c0864 += dt * 30.0f;
-        func_80003b60();
+        Rand_Next();
         if ((elapsed > 0.5f) && !musicStarted) {
             ovl1_D_800c0860 = sndSeqPlay(0x20, 0x5E, sound_get_song_data(0x5E), 0);
             musicStarted = 1;
@@ -6631,7 +6631,7 @@ void Frontend_ProjectPoint(MeshObj *obj, void *mtx, Vec3 *cam, f32 scale) {
                     tmp.x = (f32)srcN->x;
                     tmp.y = (f32)srcN->y;
                     tmp.z = (f32)srcN->z;
-                    func_80013ef4(mtx, &tmp, nrm);
+                    hal_MtxRotateVector(mtx, &tmp, nrm);
                     hal_VecNormalize(nrm);
                 }
 
@@ -6641,7 +6641,7 @@ void Frontend_ProjectPoint(MeshObj *obj, void *mtx, Vec3 *cam, f32 scale) {
                     tmp.y = (f32)srcV->y * 0.00390625f;
                     tmp.z = (f32)srcV->z * 0.00390625f;
                 }
-                func_80013e38(mtx, &tmp, &view);
+                hal_MtxTransformPoint(mtx, &tmp, &view);
                 view.x -= cam->x;
                 view.y -= cam->y;
                 view.z -= cam->z;
@@ -6935,7 +6935,7 @@ void ui_jukebox_run(u8 pad) {
     prevT = 0.0f;
     ovl1_D_800c162e = 0;
     ovl1_D_800c162d = 0;
-    func_80003b90(0xA234);
+    Rand_Seed(0xA234);
     Ending_LoadLevel();
     Ending_StartMusic();
     ovl1_D_800c08f8 = backdrop_jpeg_create((D_80121710.progressFlags & 0x20) ? (char *)s_cr_9fb8 : (char *)s_cr_9fc0, 2, 0x40, 0x1E, NULL, D_801294f0);
@@ -7285,7 +7285,7 @@ static const char s_cr_a0bc[] = "wngrot_a";
 static const char s_cr_a0c8[] = "wngrot_b";
 
 void actor_mission_obj_update_special(HalView_u54 *view, EndingRec *rec, f32 fade, f32 dt) {
-    extern s32 func_80003b60(void);
+    extern s32 Rand_Next(void);
     extern s32 string_compare_strlen_bound(void *, char *);
     extern void hal_MtxIdentity(HalMatrix *);
     extern s32 vec3_add_inplace(HalMatrix *, f32, f32, f32);
@@ -7361,7 +7361,7 @@ void actor_mission_obj_update_special(HalView_u54 *view, EndingRec *rec, f32 fad
                 heap_free(rec->glow);
                 rec->glow = NULL;
             }
-            rec->idx += (func_80003b60() & 1) + 1;
+            rec->idx += (Rand_Next() & 1) + 1;
             rec->idx %= 18;
             rec->inst = hob_inst_create(ovl1_D_800be598[rec->idx].name);
             rec->glow = Glow_Create(rec->inst);
@@ -7608,9 +7608,9 @@ void *Star_Alloc(void) {
 }
 
 void Star_Init(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    extern s32 func_80003b60();
+    extern s32 Rand_Next();
 
-    (*(s8 *)((s8 *)(arg0) + (0xC))) = (s8) (func_80003b60() & 1);
+    (*(s8 *)((s8 *)(arg0) + (0xC))) = (s8) (Rand_Next() & 1);
     (*(s32 *)(arg0)) = 0;
     (*(s32 *)((s8 *)(arg0) + (4))) = arg2;
     (*(s32 *)((s8 *)(arg0) + (8))) = arg3;
@@ -7846,7 +7846,7 @@ void SaveSlots_Select(u8 arg0, s32 arg1) {
 
 Shuttle *Ending_CreateShuttle(void) {
     extern void *heap_alloc(s32, s32);
-    extern s16 func_80003b60(void);
+    extern s16 Rand_Next(void);
     extern void mem_fill_byte_fast(void *, s32, s32);
     extern void hob_model_load(s32, s32, s32, s32);
     extern Entry10 ovl1_D_800be598[];
@@ -7861,7 +7861,7 @@ Shuttle *Ending_CreateShuttle(void) {
     }
     fb_reinit_then_dc0_lock_sequence();
     s->f00 = 2;
-    s->f01 = func_80003b60() % 0x12;
+    s->f01 = Rand_Next() % 0x12;
     s->f04 = 0;
     s->f08 = 0;
     s->f10 = 0;

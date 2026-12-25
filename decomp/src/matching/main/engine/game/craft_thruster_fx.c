@@ -134,8 +134,8 @@ extern u16 D_8012a164[1];
 extern s32 D_801288cc;
 extern s32 D_801294f0;
 
-extern void func_80013e38(void *, Vec3f *, Vec3f *);
-extern void func_80013ef4(void *, Vec3f *, Vec3f *);
+extern void hal_MtxTransformPoint(void *, Vec3f *, Vec3f *);
+extern void hal_MtxRotateVector(void *, Vec3f *, Vec3f *);
 extern void hal_VecNormalize(Vec3f *);
 extern void hal_VecNormalizeTo(Vec3f *, Vec3f *);
 extern s32 string_compare_strlen_bound(const char *, const char *);
@@ -143,7 +143,7 @@ extern void c_memcpy(void *, void *, s32);
 extern s32 sprintf(char *, const char *, ...);
 extern MeshObj_u2 **hob_inst_find_tag_by_name(ModelInst *, const char *);
 extern void hob_mesh_replace_material(MeshObj_u2 *, u16, u16);
-extern s16 func_80003b60(void);
+extern s16 Rand_Next(void);
 extern void actor_list_add(u16, ObjArg *);
 extern void actor_destroy(u16);
 extern EntityObj *Obj_Get(u16);
@@ -193,7 +193,7 @@ void Glow_MapCanopy(MeshObj *arg0, void *arg1, Vec3f *arg2) {
                 tmp.x = nrm->x;
                 tmp.y = nrm->y;
                 tmp.z = nrm->z;
-                func_80013ef4(arg1, &tmp, nVec);
+                hal_MtxRotateVector(arg1, &tmp, nVec);
                 hal_VecNormalize(nVec);
             }
 
@@ -207,7 +207,7 @@ void Glow_MapCanopy(MeshObj *arg0, void *arg1, Vec3f *arg2) {
                 tmp.x = vtx->x * 0.00390625f;
                 tmp.y = vtx->y * 0.00390625f;
                 tmp.z = vtx->z * 0.00390625f;
-                func_80013e38(arg1, &tmp, vVec);
+                hal_MtxTransformPoint(arg1, &tmp, vVec);
                 vVec->x -= arg2->x;
                 vVec->y -= arg2->y;
                 vVec->z -= arg2->z;
@@ -261,7 +261,7 @@ void Glow_MapChrome(MeshObj *arg0, void *arg1, Vec3f *arg2) {
             v10.x = vtx->x * 0.00390625f;
             v10.y = vtx->y * 0.00390625f;
             v10.z = vtx->z * 0.00390625f;
-            func_80013e38(arg1, &v10, &view);
+            hal_MtxTransformPoint(arg1, &v10, &view);
 
             view.x -= arg2->x;
             view.y -= arg2->y;
@@ -454,7 +454,7 @@ void Glow_Draw(WaterObj *arg0, Vec3f *arg1, f32 arg2) {
 
             do {
                 src++;
-                dst->z = z - (func_80003b60() % mod);
+                dst->z = z - (Rand_Next() % mod);
                 z = src->z;
                 dst++;
             } while (src->z - base->z < 16);
@@ -469,7 +469,7 @@ void Glow_Draw(WaterObj *arg0, Vec3f *arg1, f32 arg2) {
 
             do {
                 src++;
-                dst->z = z - (func_80003b60() % mod);
+                dst->z = z - (Rand_Next() % mod);
                 z = src->z;
                 dst++;
             } while (src->z - base->z < 16);
@@ -566,7 +566,7 @@ void Glow_Flicker(Entry8 *arg0, Entry8 *arg1, u16 arg2) {
 
     do {
         src++;
-        dst->unk4 = cur - (func_80003b60() % mod);
+        dst->unk4 = cur - (Rand_Next() % mod);
         cur = src->unk4;
         dst++;
     } while ((src->unk4 - arg1->unk4) < 0x10);

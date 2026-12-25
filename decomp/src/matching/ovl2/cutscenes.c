@@ -995,7 +995,7 @@ extern void model_flares_submit(void *, ModelInst_u10 *, void *);
 extern void Sfx_AnimateGlows(void *, ModelInst_u10 *, f32);
 extern void asys_SetTime(s32, f32);
 extern void asys_Apply(s32);
-extern s16 func_80003b60(void);
+extern s16 Rand_Next(void);
 extern s32 hob_inst_get_hardpoint(void *, const char *, s32, f32 *, void *, s32);
 extern void weapon_fire_projectile(s32, s32, f32 *, Vec3 *, u16, f32, f32);
 extern void Shockwave_Spawn(Vec3 *);
@@ -1010,7 +1010,7 @@ extern s32 sndFXStart(u16, u8, u8);
 extern void sndFXKeyOff(s32);
 extern s32 sound_load_song_data(s32, u32);
 extern u8 Audio_PushGroup(s32);
-extern void func_80013c14(HalMatrix *, HalMatrix *, HalMatrix *);
+extern void hal_MtxMul(HalMatrix *, HalMatrix *, HalMatrix *);
 extern s32 level_load_core_dispatch();
 extern s32 drive_mount_load();
 extern u32 hal_SetDefaultRenderMode();
@@ -1041,8 +1041,8 @@ extern u16 particle_emitter_create(ParticleEmitterParams *);
 extern void particle_emitter_add_force_field(u16, SparkForce *);
 extern f32 __cosf(f32);
 extern void hob_inst_tint_vertex_colors(void *, u8 *);
-extern void func_80013e38(void *, Vec3 *, Vec3 *);
-extern void func_80013ef4(void *, Vec3 *, Vec3 *);
+extern void hal_MtxTransformPoint(void *, Vec3 *, Vec3 *);
+extern void hal_MtxRotateVector(void *, Vec3 *, Vec3 *);
 extern void heap_free(void *);
 extern HalImage *asset_load_file(const char *);
 extern s32 drive_mount_release();
@@ -2145,8 +2145,8 @@ u8 Cutscene_ProcessEvent(CsScript_u11 *script, u32 id, u8 a, f32 b, u8 c) {
                     f32 spin, life;
                     random_cone_dir(&dir, &vel, 1.0f, 0xF, 0x4B, k * 0x2D);
                     vec3_scale_random_range(&vel, 0.3f, 0.8f);
-                    spin = (((f32)(func_80003b60() & 0x7F) - 64.0f) / 12.8f) + 14.0f;
-                    life = (((f32)(func_80003b60() & 0x7F) - 64.0f) / 256.0f) + 0.7f;
+                    spin = (((f32)(Rand_Next() & 0x7F) - 64.0f) / 12.8f) + 14.0f;
+                    life = (((f32)(Rand_Next() & 0x7F) - 64.0f) / 256.0f) + 0.7f;
                     Sfx_SpawnDebris(&ovl2_D_800a28e0[ev->arg[0]].pos, &vel, spin, life, 0.8f);
                 }
                 break;
@@ -2385,7 +2385,7 @@ void Cutscene_UpdateTimers(CsScript_u13 *script) {
         hal_MtxIdentity(&ovl2_D_800a28e0[i].world);
         for (k = n; k >= 0; k--) {
             HalMatrix tmp = ovl2_D_800a28e0[i].world;
-            func_80013c14(&tmp, mats[k], &ovl2_D_800a28e0[i].world);
+            hal_MtxMul(&tmp, mats[k], &ovl2_D_800a28e0[i].world);
         }
         ovl2_D_800a28e0[i].pos.x = ovl2_D_800a28e0[i].world.t.x;
         ovl2_D_800a28e0[i].pos.y = ovl2_D_800a28e0[i].world.t.y;
@@ -2892,9 +2892,9 @@ void Cutscene_BuildScene(CsEvent_u20 *ev) {
                 at.y = msg.pos.y + at.y;
                 at.z = msg.pos.z + at.z;
                 vec3_scale_random_range(&vel, 2.0f, 4.0f);
-                spin = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 12.8f)) + 12.0);
-                life = (f32)((fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) * 0.0078125f)) + 1.0) * 3.0 + 6.0);
-                scale = (f32)((fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 320.0f)) + (f64)0.6f) * 1.5);
+                spin = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 12.8f)) + 12.0);
+                life = (f32)((fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) * 0.0078125f)) + 1.0) * 3.0 + 6.0);
+                scale = (f32)((fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 320.0f)) + (f64)0.6f) * 1.5);
                 Sfx_SpawnDebris(&at, &vel, spin, life, scale);
             }
             actor_send_msg(id, 5, &msg);
@@ -2960,9 +2960,9 @@ void Cutscene_BuildScene(CsEvent_u20 *ev) {
             f32 spin, life, scale;
             random_cone_dir(&dummyAt, &vel, 2.0f, 0x19, 0x60, -2);
             vec3_scale_random_range(&vel, 2.0f, 8.0f);
-            spin = (((f32)(func_80003b60() & 0x7F) - 64.0f) * 0.125f) + 11.0f;
-            life = (((f32)(func_80003b60() & 0x7F) - 64.0f) * 0.00390625f) + 1.25f;
-            scale = (((f32)(func_80003b60() & 0x7F) - 64.0f) / 320.0f) + 0.6f;
+            spin = (((f32)(Rand_Next() & 0x7F) - 64.0f) * 0.125f) + 11.0f;
+            life = (((f32)(Rand_Next() & 0x7F) - 64.0f) * 0.00390625f) + 1.25f;
+            scale = (((f32)(Rand_Next() & 0x7F) - 64.0f) / 320.0f) + 0.6f;
             Sfx_SpawnDebris(&pos2, &vel, spin, life, scale);
         }
         shockwave_spawn(2, &pos2, &vel, &color, 0.7f, 0.84000003f, 1.0f, 0.55f);
@@ -3114,24 +3114,24 @@ void Cutscene_UpdateMissiles(HalView_u21 *view, f32 dt) {
         case 0:
             break;
         case 1:
-            if ((func_80003b60() % (s32)m->sub) == 0) {
-                p.x = m->pos.x + (((f32)(func_80003b60() & 0x7F) - 64.0f) / (64.0f / m->spread.x));
-                p.y = m->pos.y + (((f32)(func_80003b60() & 0x7F) - 64.0f) / (64.0f / m->spread.y));
-                p.z = m->pos.z + (((f32)(func_80003b60() & 0x7F) - 64.0f) / (64.0f / m->spread.z));
-                ion_spark_spawn(&p, m->scaleBase + (((f32)(func_80003b60() & 0x7F) - 64.0f) / (64.0f / m->scaleSpread)));
+            if ((Rand_Next() % (s32)m->sub) == 0) {
+                p.x = m->pos.x + (((f32)(Rand_Next() & 0x7F) - 64.0f) / (64.0f / m->spread.x));
+                p.y = m->pos.y + (((f32)(Rand_Next() & 0x7F) - 64.0f) / (64.0f / m->spread.y));
+                p.z = m->pos.z + (((f32)(Rand_Next() & 0x7F) - 64.0f) / (64.0f / m->spread.z));
+                ion_spark_spawn(&p, m->scaleBase + (((f32)(Rand_Next() & 0x7F) - 64.0f) / (64.0f / m->scaleSpread)));
             }
             break;
         case 2: {
             u32 k;
             for (k = 0; k < 3; k++) {
-                if (func_80003b60() & 1) {
+                if (Rand_Next() & 1) {
                     f32 l = (m->life > 1.0f) ? 1.0f : m->life;
                     f32 spin, life, scale;
                     random_cone_dir(&at, &vel, 2.0f, 0x23, 0x60, -2);
                     vec3_scale_random_range(&vel, 2.0f, 8.0f);
-                    spin = (((f32)(func_80003b60() & 0x7F) - 64.0f) / 12.8f) + 14.0f;
-                    life = ((((f32)(func_80003b60() & 0x7F) - 64.0f) / 256.0f) + 1.25f) * l;
-                    scale = (((f32)(func_80003b60() & 0x7F) - 64.0f) / 320.0f) + 0.6f;
+                    spin = (((f32)(Rand_Next() & 0x7F) - 64.0f) / 12.8f) + 14.0f;
+                    life = ((((f32)(Rand_Next() & 0x7F) - 64.0f) / 256.0f) + 1.25f) * l;
+                    scale = (((f32)(Rand_Next() & 0x7F) - 64.0f) / 320.0f) + 0.6f;
                     Sfx_SpawnDebris(&m->pos, &vel, spin, life, scale);
                 }
             }
@@ -3144,17 +3144,17 @@ void Cutscene_UpdateMissiles(HalView_u21 *view, f32 dt) {
                 color.rgba = s_ovl2_62ac;
                 at.x = m->pos.x;
                 at.y = m->pos.y;
-                at.z = m->pos.z + (((f32)(func_80003b60() & 0x7F) - 64.0f) / 128.0f * 30.0f);
+                at.z = m->pos.z + (((f32)(Rand_Next() & 0x7F) - 64.0f) / 128.0f * 30.0f);
                 math_ease_in_out_quad(m->life / 3.5f);
                 vel.x = 0.0f;
                 vel.y = 1.0f;
                 vel.z = 0.0f;
                 shockwave_spawn(2, &at, &vel, &color, 0.5f, 3.0f, 1.0f, 0.35f);
                 for (k = 0; k < 8; k++) {
-                    p.x = at.x + (((f32)(func_80003b60() & 0x7F) - 64.0f) / 42.666668f);
+                    p.x = at.x + (((f32)(Rand_Next() & 0x7F) - 64.0f) / 42.666668f);
                     p.y = at.y;
-                    p.z = at.z + (((f32)(func_80003b60() & 0x7F) - 64.0f) / 25.6f);
-                    ion_spark_spawn(&p, (((f32)(func_80003b60() & 0x7F) - 64.0f) / 28.444445f) + 4.0f);
+                    p.z = at.z + (((f32)(Rand_Next() & 0x7F) - 64.0f) / 25.6f);
+                    ion_spark_spawn(&p, (((f32)(Rand_Next() & 0x7F) - 64.0f) / 28.444445f) + 4.0f);
                 }
                 m->spread.x = 0.0f;
             }
@@ -3168,8 +3168,8 @@ void Cutscene_UpdateMissiles(HalView_u21 *view, f32 dt) {
                 at.x = m->pos.x;
                 at.y = m->pos.y + 1.5f;
                 at.z = m->pos.z;
-                if (!(func_80003b60() & 1)) {
-                    sndAddEmitter(NULL, &at, &still, 24.0f, 0.2f, 0, !(func_80003b60() & 1) ? 0x34 : 0x2F, 0x55, 0);
+                if (!(Rand_Next() & 1)) {
+                    sndAddEmitter(NULL, &at, &still, 24.0f, 0.2f, 0, !(Rand_Next() & 1) ? 0x34 : 0x2F, 0x55, 0);
                 }
                 /* fallthrough */
             case 1:
@@ -3180,7 +3180,7 @@ void Cutscene_UpdateMissiles(HalView_u21 *view, f32 dt) {
                 if (m->t > 1.0f) {
                     down = s_ovl2_67f4;
                     Cutscene_UpdateObject(0, 6, &m->pos, &down);
-                    if (!(func_80003b60() & 1)) {
+                    if (!(Rand_Next() & 1)) {
                         sndAddEmitter(NULL, &at, &still, 24.0f, 0.2f, 0, 0xB, 0x78, 0);
                     }
                     m->t = 0.0f;
@@ -3213,9 +3213,9 @@ void Cutscene_UpdateMissiles(HalView_u21 *view, f32 dt) {
         case 5:
             m->t += dt;
             if (m->t > 0.3f) {
-                rec.pos.x = m->pos.x + (((f32)(func_80003b60() & 0x7F) - 64.0f) / (64.0f / m->spread.x));
-                rec.pos.y = m->pos.y + (((f32)(func_80003b60() & 0x7F) - 64.0f) / (64.0f / m->spread.y));
-                rec.pos.z = m->pos.z + (((f32)(func_80003b60() & 0x7F) - 64.0f) / (64.0f / m->spread.z));
+                rec.pos.x = m->pos.x + (((f32)(Rand_Next() & 0x7F) - 64.0f) / (64.0f / m->spread.x));
+                rec.pos.y = m->pos.y + (((f32)(Rand_Next() & 0x7F) - 64.0f) / (64.0f / m->spread.y));
+                rec.pos.z = m->pos.z + (((f32)(Rand_Next() & 0x7F) - 64.0f) / (64.0f / m->spread.z));
                 rec.sub = 0;
                 rec.life = 99.0f;
                 rec.t = 0.0f;
@@ -3460,7 +3460,7 @@ void Cutscene_UpdateObject(u8 id, u8 kind, Vec3 *pos, Vec3 *out) {
         p.frames = D_801217d8 + 0x10;
         p.numFrames = 1;
         p.pad6e = 0;
-        p.colors = ovl2_D_800a2ac0[(s16)(func_80003b60() % 3)];
+        p.colors = ovl2_D_800a2ac0[(s16)(Rand_Next() % 3)];
         p.numColors = 0x20;
         p.flags |= 8;
         p.sizeStart = 0x1E;
@@ -3729,7 +3729,7 @@ void Cutscene_ProjectPoint(HalObject_u27 *a, void *m, f32 *p, f32 scale) {
                     in.x = (f32)vp[0];
                     in.y = (f32)vp[1];
                     in.z = (f32)vp[2];
-                    func_80013ef4(m, &in, out);
+                    hal_MtxRotateVector(m, &in, out);
                     hal_VecNormalize(out);
                 }
                 {
@@ -3738,7 +3738,7 @@ void Cutscene_ProjectPoint(HalObject_u27 *a, void *m, f32 *p, f32 scale) {
                     in.y = (f32)np[1] / 256.0f;
                     in.z = (f32)np[2] / 256.0f;
                 }
-                func_80013e38(m, &in, &t);
+                hal_MtxTransformPoint(m, &in, &t);
                 t.x -= p[0];
                 t.y -= p[1];
                 t.z -= p[2];
@@ -4137,7 +4137,7 @@ void Cutscene_ComputeBounds(CsScript_u40 *script, f32 unused1) {
                 local.x = 0.0f;
                 local.y = -0.1f;
                 local.z = -0.4f;
-                func_80013e38(ovl2_D_800a28e0[i].world, &local, &world);
+                hal_MtxTransformPoint(ovl2_D_800a28e0[i].world, &local, &world);
                 particle_emitter_set_pos(emitter, &world);
             } else {
                 List_Free(list);

@@ -91,7 +91,7 @@ extern u16 D_8012a144[1];
 extern void particle_emitter_cfg_init(SfxEmitterParams *, void *, s32);
 extern u16 particle_emitter_create(SfxEmitterParams *);
 extern void Particle_AttachEmitter(u16, u16, Vec3 *, f32);
-extern s32 func_80003b60(void);
+extern s32 Rand_Next(void);
 extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
 extern void quat_from_unit_axis_angle(Quat *, Vec3f *, f32);
 extern f32 hal_VecNormalize(Vec3f *);
@@ -192,7 +192,7 @@ s32 actor_debris_chunk_handler(GameObj *obj, u16 msg, void *data) {
         m->life = 2.0f;
         m->age = 0.0f;
         m->scale = p->scale * 0.05f;
-        if (m->scale < 0.0f || (func_80003b60() & 3) == 0) {
+        if (m->scale < 0.0f || (Rand_Next() & 3) == 0) {
             if (m->scale < 0.0f) {
                 p->scale = -p->scale;
             }

@@ -194,21 +194,21 @@ extern void sndAddEmitter(void *, Vec3 *, Vec3 *, f32, f32, s32, s32, s32, s32);
 extern void sndAddEmitterEx(void *, Vec3 *, Vec3 *, f32, f32, s32, s32, s32, s32, s32);
 extern void _sndRemoveEmitter(void *);
 extern void sndUpdateEmitter(void *, Vec3 *, Vec3 *, s32);
-extern void func_800de048(void **, s32, GameObj *, void (*)(void), s32);
-extern void func_800de144(void **);
-extern void func_800de180(void *);
-extern void func_800e1840(GameObj *, void *);
-extern void func_800e3968(void *, s32, PowerGenActor *, s32, s32 *);
-extern s32 func_800e3bd8(void *);
-extern void func_800e4590(GameObj *);
-extern void func_800e4d4c(GameObj *);
+extern void actor_ai_create(void **, s32, GameObj *, void (*)(void), s32);
+extern void actor_ai_destroy(void **);
+extern void actor_ai_despawn_if_flagged(void *);
+extern void Ai_ForwardHit(GameObj *, void *);
+extern void Ai_OnDestroyed(void *, s32, PowerGenActor *, s32, s32 *);
+extern s32 ai_get_hp(void *);
+extern void actor_entry_mark_dead(GameObj *);
+extern void Ai_CountMode1(GameObj *);
 extern void random_cone_dir(Vec3_u1 *, Vec3_u1 *, f32, s32, s32, s32);
 extern void vec3_scale_random_range(Vec3_u1 *, f32, f32);
-extern s32 func_80003b60(void);
+extern s32 Rand_Next(void);
 extern void Sfx_SpawnDebris(Vec3_u1 *, Vec3_u1 *, f32, f32, f32);
 extern double fabs(double);
-extern void func_800e3b5c(s32, s32 *, Sub_8006dd4c *);
-extern void func_800e431c(s32, s32);
+extern void Ai_InitHealth(s32, s32 *, Sub_8006dd4c *);
+extern void Ai_SetMode(s32, s32);
 void PowerGen_SpawnEffects(Obj6d96c *obj, u8 idx);
 void PowerGen_OnAiReset(Arg_8006dd4c *arg0);
 
@@ -311,7 +311,7 @@ s32 PowerGen_Handler(GameObj *obj, u16 msg, void *data) {
         pgen->humOn = 1;
         sndAddEmitterEx(pgen->hum, &pgen->body.frame.pos, &pgen->body.vel, 14.0f, 0.6f, 7, 0x13, 1, 0x7F, 0x3C);
         if (D_80121709 == 0) {
-            func_800de048(&pgen->ai, 0, obj, PowerGen_OnAiReset, 0);
+            actor_ai_create(&pgen->ai, 0, obj, PowerGen_OnAiReset, 0);
         } else {
             pgen->state = 0;
             if (D_80121770 != 0) {
@@ -344,8 +344,8 @@ s32 PowerGen_Handler(GameObj *obj, u16 msg, void *data) {
             _sndRemoveEmitter(pgen->hum);
         }
         if (D_80121709 == 0) {
-            func_800e3968(pgen->ai, pgen->state == 1, pgen->actor, 0, &pgen->actor->evt0);
-            func_800de144(&pgen->ai);
+            Ai_OnDestroyed(pgen->ai, pgen->state == 1, pgen->actor, 0, &pgen->actor->evt0);
+            actor_ai_destroy(&pgen->ai);
         }
         Sfx_FreeGlows(&pgen->glowsType, pgen->inst);
         hob_inst_destroy(pgen->inst);
@@ -396,7 +396,7 @@ s32 PowerGen_Handler(GameObj *obj, u16 msg, void *data) {
             Sfx_AnimateGlows(&pgen->glowsType, pgen->inst, *(f32 *)data);
         }
         if (D_80121709 == 0) {
-            func_800de180(pgen->ai);
+            actor_ai_despawn_if_flagged(pgen->ai);
         }
         break;
     }
@@ -460,7 +460,7 @@ s32 PowerGen_Handler(GameObj *obj, u16 msg, void *data) {
         s32 i;
         u8 alive;
         if (D_80121709 == 0) {
-            alive = func_800e3bd8(pgen->ai) > 0;
+            alive = ai_get_hp(pgen->ai) > 0;
         } else {
             alive = 1;
         }
@@ -522,8 +522,8 @@ s32 PowerGen_Handler(GameObj *obj, u16 msg, void *data) {
                                 }
                                 actor_list_add(D_8012a130[10], obj);
                                 Actor_ApplyFlags(pgen->actor->evt2, pgen->actor->evt3, pgen->actor->evt0, pgen->actor->evt1, pgen->actor->evt4, pgen->actor->evt5);
-                                func_800e4d4c(obj);
-                                func_800e4590(obj);
+                                Ai_CountMode1(obj);
+                                actor_entry_mark_dead(obj);
                             }
                             if (pgen->humOn == 1) {
                                 pgen->humOn = 0;
@@ -556,7 +556,7 @@ s32 PowerGen_Handler(GameObj *obj, u16 msg, void *data) {
     }
     case 7:
         if (D_80121709 == 0) {
-            func_800e1840(obj, data);
+            Ai_ForwardHit(obj, data);
         }
         break;
     }
@@ -580,9 +580,9 @@ void PowerGen_SpawnEffects(Obj6d96c *obj, u8 idx) {
         v0.y = (&obj->pts[idx])->y + v0.y;
         v0.z = (&obj->pts[idx])->z + v0.z;
         vec3_scale_random_range(&v1, 2.0f, 4.0f);
-        a = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 12.8f)) + 12.0);
-        b = (f32)((fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) * 0.0078125f)) + 1.0) * 3.0 + 6.0);
-        c = (f32)((fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 320.0f)) + (f64)0.6f) * 1.5);
+        a = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 12.8f)) + 12.0);
+        b = (f32)((fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) * 0.0078125f)) + 1.0) * 3.0 + 6.0);
+        c = (f32)((fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 320.0f)) + (f64)0.6f) * 1.5);
         Sfx_SpawnDebris(&v0, &v1, a, b, c);
         if (i & 1) {
             random_cone_dir(&v0, &v1, 5.0f, 120, 0, 0);
@@ -590,7 +590,7 @@ void PowerGen_SpawnEffects(Obj6d96c *obj, u8 idx) {
             v0.x = (&obj->pts[idx])->x + v0.x;
             v0.y = (&obj->pts[idx])->y + v0.y;
             v0.z = (&obj->pts[idx])->z + v0.z;
-            ion_spark_spawn(&v0, ((f32)(func_80003b60() & 0x7F) - 64.0f) * 0.0625f + 10.0f);
+            ion_spark_spawn(&v0, ((f32)(Rand_Next() & 0x7F) - 64.0f) * 0.0625f + 10.0f);
         }
     }
 
@@ -611,6 +611,6 @@ void PowerGen_OnAiReset(Arg_8006dd4c *arg0) {
     for (i = 0; i < 8; i++) {
         s0->unkD4[i] = *(s32 *)((u32)(D_801288b4 * 4) + (u32)(s0->unk68) + 0x6C);
     }
-    func_800e3b5c(s0->unk6C, s0->unk68->unk6C, s0->unk68);
-    func_800e431c(s0->unk6C, s0->unk68->unk8C);
+    Ai_InitHealth(s0->unk6C, s0->unk68->unk6C, s0->unk68);
+    Ai_SetMode(s0->unk6C, s0->unk68->unk8C);
 }

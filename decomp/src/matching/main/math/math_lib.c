@@ -40,12 +40,12 @@ extern HalCtx D_8010c430;
 
 extern f64 fabs(f64);
 extern f32 __sinf(f32);
-extern void func_80013e38(void *, void *, Vec3f *);
-extern void func_80013ef4(void *, void *, Vec3f *);
+extern void hal_MtxTransformPoint(void *, void *, Vec3f *);
+extern void hal_MtxRotateVector(void *, void *, Vec3f *);
 extern f32 __cosf(f32);
-extern void func_80013c14(void *, void *, void *);
-extern void func_80013f98(f32 *, f32 *, f32 *);
-extern f32 func_8002bad0(f32);
+extern void hal_MtxMul(void *, void *, void *);
+extern void hal_VecCross(f32 *, f32 *, f32 *);
+extern f32 sqrtf(f32);
 
 #define HALF_PI_F 1.5707963705062866f
 #define INV_SQRT2_F 0.7071067690849304f
@@ -228,13 +228,13 @@ s32 frustum_sphere_test(HalView *cam, void *m, void *center, f32 radius, f32 *ou
     f32 px, py;
 
     m = (m != NULL) ? m : (void *)&cam->matrix;
-    func_80013e38(m, center, &p);
+    hal_MtxTransformPoint(m, center, &p);
     if (outDepth != NULL) {
         *outDepth = p.z;
     }
 
     if (radius != 0.0f) {
-        func_80013ef4(m, &D_8002e7dc, &axis);
+        hal_MtxRotateVector(m, &D_8002e7dc, &axis);
         radius *= sqrtf(axis.x * axis.x + axis.y * axis.y + axis.z * axis.z);
         if (!(p.x - radius < -125.0f) && !(p.y - radius < -125.0f) && !(p.z - radius < -125.0f) &&
             !(p.x + radius > 125.0f) && !(p.y + radius > 125.0f) && !(p.z + radius > 125.0f) &&
@@ -376,7 +376,7 @@ void matrix_scale_mul(f32 *dst, f32 sx, f32 sy, f32 sz) {
     m[4] = sy;
     m[8] = sz;
     m[6] = m[7] = m[11] = m[3] = m[5] = m[10] = m[1] = m[2] = m[9] = 0.0f;
-    func_80013c14(m, dst, dst);
+    hal_MtxMul(m, dst, dst);
 }
 
 void sincos_rotate_buffer_scaled(f32 *dst, f32 deg) {
@@ -390,7 +390,7 @@ void sincos_rotate_buffer_scaled(f32 *dst, f32 deg) {
     m[8] = c;
     m[0] = 1.0f;
     m[3] = m[6] = m[10] = m[11] = m[1] = m[2] = m[9] = 0.0f;
-    func_80013c14(m, dst, dst);
+    hal_MtxMul(m, dst, dst);
 }
 
 void rot_matrix_angle_neg_call(f32 *dst, f32 deg) {
@@ -404,7 +404,7 @@ void rot_matrix_angle_neg_call(f32 *dst, f32 deg) {
     m[8] = c;
     m[4] = 1.0f;
     m[5] = m[7] = m[10] = m[11] = m[1] = m[3] = m[9] = 0.0f;
-    func_80013c14(m, dst, dst);
+    hal_MtxMul(m, dst, dst);
 }
 
 void rot_matrix_angle_fill(f32 *dst, f32 deg) {
@@ -418,7 +418,7 @@ void rot_matrix_angle_fill(f32 *dst, f32 deg) {
     m[4] = c;
     m[8] = 1.0f;
     m[6] = m[7] = m[10] = m[11] = m[2] = m[5] = m[9] = 0.0f;
-    func_80013c14(m, dst, dst);
+    hal_MtxMul(m, dst, dst);
 }
 
 void cast_walk_rec_init_triple(f32 *m, f32 x, f32 y, f32 z) {
@@ -527,7 +527,7 @@ void hal_QuatMul(f32 *a, f32 *b, f32 *out) {
     f32 *vb = &b[1];
     f32 dot = va[0] * vb[0] + va[1] * vb[1] + va[2] * vb[2];
     out[0] = a[0] * b[0] - dot;
-    func_80013f98(cr, va, vb);
+    hal_VecCross(cr, va, vb);
     out[1] = a[0] * b[1] + b[0] * a[1] + cr[0];
     out[2] = a[0] * b[2] + b[0] * a[2] + cr[1];
     out[3] = a[0] * b[3] + b[0] * a[3] + cr[2];
@@ -577,7 +577,7 @@ static inline void quat_to_mtx33(Mtx34 *dst, f32 *q) {
 void quat_to_matrix_convert_b(void *dst, f32 *q) {
     Mtx34 m;
     quat_to_mtx33(&m, q);
-    func_80013c14(&m, dst, dst);
+    hal_MtxMul(&m, dst, dst);
 }
 
 f32 vec3_length(void *arg0) {

@@ -416,7 +416,7 @@ extern void sndSeqCrossFade(XFadeParams *, s32 *);
 extern s32 sndSeqPlay(u16, u16, s32, s32);
 extern void sndVolume(u8, s32, s32);
 extern u8 sndSeqGetValid(s32);
-extern s16 func_80003b60(void);
+extern s16 Rand_Next(void);
 extern u16 sndSeqGetLoopCount(s32);
 extern void *heap_alloc(s32, s32);
 extern void heap_free(void *);
@@ -816,7 +816,7 @@ void SongMgr_SelectNext(void) {
                             ovl0_D_800fdefc = -1;
                             ovl0_D_800fdef8 = ovl0_D_800fde20.loops;
                             if (ovl0_D_800fde20.loops == 0) {
-                                ovl0_D_800fdef8 = (func_80003b60() % ovl0_D_800fde20.maxLoops) + 1;
+                                ovl0_D_800fdef8 = (Rand_Next() % ovl0_D_800fde20.maxLoops) + 1;
                             }
                         }
                         ovl0_D_800fdd00 = ovl0_D_800fdd60;
@@ -854,7 +854,7 @@ void SongMgr_SelectNext(void) {
                         ovl0_D_800fdefc = -1;
                         ovl0_D_800fdef8 = ovl0_D_800fde20.loops;
                         if (ovl0_D_800fde20.loops == 0) {
-                            ovl0_D_800fdef8 = (func_80003b60() % ovl0_D_800fde20.maxLoops) + 1;
+                            ovl0_D_800fdef8 = (Rand_Next() % ovl0_D_800fde20.maxLoops) + 1;
                         }
                     }
                 } else {

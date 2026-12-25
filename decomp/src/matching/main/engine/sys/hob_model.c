@@ -421,9 +421,9 @@ extern s32 sprintf(void *, const char *, ...);
 extern void hob_node_tree_emit_meshes(void *, ModelNamedObj *);
 extern void hob_tex_downsample_half(HalTexInfo *);
 extern void pose_to_mtx34_scaled(void *, s32, f32);
-extern void func_80013c14(void *, void *, void *);
-extern void func_80013e38(void *, void *, void *);
-extern void func_80013ef4(void *, void *, void *);
+extern void hal_MtxMul(void *, void *, void *);
+extern void hal_MtxTransformPoint(void *, void *, void *);
+extern void hal_MtxRotateVector(void *, void *, void *);
 extern f32 hal_VecNormalize(void *);
 extern void hal_MtxIdentity(void *);
 extern void vec3_add_inplace(void *, f32, f32, f32);
@@ -1402,16 +1402,16 @@ s32 hob_inst_get_hardpoint(ModelObj *arg0, u8 *arg1, s32 arg2, u8 *arg3, Mtx3x4 
                             i++;
                             mat = &tmp[i & 1];
                         }
-                        func_80013c14(&node->mtx, cur, mat);
+                        hal_MtxMul(&node->mtx, cur, mat);
                         node = node->parent;
                         cur = mat;
                     } while (node != NULL);
                 }
             }
-            func_80013e38(mat, pt, arg3);
-            func_80013ef4(mat, pt + 0xC, arg3 + 0xC);
+            hal_MtxTransformPoint(mat, pt, arg3);
+            hal_MtxRotateVector(mat, pt + 0xC, arg3 + 0xC);
             hal_VecNormalize(arg3 + 0xC);
-            func_80013ef4(mat, pt + 0x18, arg3 + 0x18);
+            hal_MtxRotateVector(mat, pt + 0x18, arg3 + 0x18);
             hal_VecNormalize(arg3 + 0x18);
             return 1;
         }
@@ -1475,16 +1475,16 @@ s32 hob_inst_get_hardpoint_indexed(ModelObj *arg0, u8 *arg1, s32 arg2, s32 *arg3
                             i++;
                             mat = &tmp[i & 1];
                         }
-                        func_80013c14(&node->mtx, cur, mat);
+                        hal_MtxMul(&node->mtx, cur, mat);
                         node = node->parent;
                         cur = mat;
                     } while (node != NULL);
                 }
             }
-            func_80013e38(mat, pt, arg4);
-            func_80013ef4(mat, pt + 0xC, arg4 + 0xC);
+            hal_MtxTransformPoint(mat, pt, arg4);
+            hal_MtxRotateVector(mat, pt + 0xC, arg4 + 0xC);
             hal_VecNormalize(arg4 + 0xC);
-            func_80013ef4(mat, pt + 0x18, arg4 + 0x18);
+            hal_MtxRotateVector(mat, pt + 0x18, arg4 + 0x18);
             hal_VecNormalize(arg4 + 0x18);
             if (arg1 != NULL) {
                 *arg3 = idx;

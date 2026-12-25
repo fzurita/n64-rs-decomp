@@ -27,8 +27,8 @@ extern u8 D_0000b840[];
 extern u8 D_000015b0[];
 extern s32 D_8002e4d0;
 
-extern void func_80026140(void *, s32);
-extern void func_8002cc30(void);
+extern void osInvalICache(void *, s32);
+extern void osWritebackDCacheAll(void);
 extern void osInvalDCache(void *, s32);
 extern void overlay_dma_load(OvlLoad *);
 
@@ -61,8 +61,8 @@ void overlay_load_by_id(s32 ovl) {
                 desc.bssSize = (u32)D_000015b0;
                 break;
         }
-        func_80026140(D_800960e0, D_80145d90 - D_800960e0);
-        func_8002cc30();
+        osInvalICache(D_800960e0, D_80145d90 - D_800960e0);
+        osWritebackDCacheAll();
         osInvalDCache(D_800960e0, D_80145d90 - D_800960e0);
         overlay_dma_load(&desc);
         D_8002e520 = ovl;

@@ -192,7 +192,7 @@ extern void ai_path_set_speed(s32, f32, f32, f32, s32);
 extern void ai_path_apply_impulse(s32, Vec3f *);
 
 void Yacht_OnAiReset(void *arg0, s32 arg1, void *arg2) {
-    extern s32 func_80003b60(void);
+    extern s32 Rand_Next(void);
     extern void Ai_SetMode();
 
     f32 temp_f0; f32 temp_f0_2; s32 temp_v0; s32 temp_v0_2; s32 temp_v0_3; u8 *temp_s1; u8 *temp_s2;
@@ -218,10 +218,10 @@ void Yacht_OnAiReset(void *arg0, s32 arg1, void *arg2) {
     }
     if (*(s32 *)(temp_s1 + 0x54) > 0) { *(s8 *)(temp_s1 + 0xC9) = 0; } else { *(s8 *)(temp_s1 + 0xC9) = 2; }
     *(s32 *)(temp_s1 + 0x58) = 0;
-    temp_f0 = (f32)(func_80003b60() & 0x7F) - 64.0f;
+    temp_f0 = (f32)(Rand_Next() & 0x7F) - 64.0f;
     *(s32 *)(temp_s1 + 0x5C) = 0;
     *(f32 *)(temp_s1 + 0x60) = __builtin_fabsf(temp_f0 / 320.0f);
-    temp_f0_2 = (f32)(func_80003b60() & 0x7F) - 64.0f;
+    temp_f0_2 = (f32)(Rand_Next() & 0x7F) - 64.0f;
     *(s32 *)(temp_s1 + 0x68) = 0;
     *(f32 *)(temp_s1 + 0x64) = __builtin_fabsf(temp_f0_2 / 320.0f);
     *(Vec3 *)(temp_s1 + 0x6C) = *(Vec3 *)(temp_s1 + 0xC);
@@ -262,7 +262,7 @@ void Yacht_UpdateBob(ArgC6 *arg0, f32 arg1) {
 }
 
 s32 Yacht_Handler(GameObj *arg0, u16 arg1, void *arg2) {
-    extern s16 func_80003b60(void);
+    extern s16 Rand_Next(void);
     extern void Ai_SetMode(s32, s32);
 
     YachtVars *yacht = arg0->data;
@@ -360,7 +360,7 @@ s32 Yacht_Handler(GameObj *arg0, u16 arg1, void *arg2) {
             AiMove_Update(yacht->ai, dt);
             break;
         case 3: {
-            s32 count = (s16)(func_80003b60() % 5) + 5;
+            s32 count = (s16)(Rand_Next() % 5) + 5;
             s32 i;
             for (i = 0; i < count; i++) {
                 f32 spin;
@@ -371,9 +371,9 @@ s32 Yacht_Handler(GameObj *arg0, u16 arg1, void *arg2) {
                 p.y += yacht->pos.y;
                 p.z += yacht->pos.z;
                 vec3_scale_random_range(&v, 2.0f, 4.0f);
-                spin = (f32)(fabs((f64)((((f32)(func_80003b60() & 0x7F) - 64.0f) / 32.0f) * 5.0f)) + 20.0);
-                life = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 25.6f)) + 2.0);
-                scale = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 213.33333f)) + 0.3f);
+                spin = (f32)(fabs((f64)((((f32)(Rand_Next() & 0x7F) - 64.0f) / 32.0f) * 5.0f)) + 20.0);
+                life = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 25.6f)) + 2.0);
+                scale = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 213.33333f)) + 0.3f);
                 Sfx_SpawnDebris(&p, &v, spin, life, scale);
             }
             shockwave_spawn_flat(&yacht->pos, 0, 0, 2.5f, 1.0f);

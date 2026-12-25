@@ -719,8 +719,8 @@ extern s32 particle_emitter_cfg_init(void *, void *, s32);
 extern u16 particle_emitter_create(void *);
 extern void Particle_AttachEmitter(u16, u16, void *, f32);
 extern void heap_free(void *);
-extern s32 func_80003b60(void);
-extern void func_80013944(void *, void *, s32);
+extern s32 Rand_Next(void);
+extern void c_memcpy(void *, void *, s32);
 extern void rot_matrix_angle_fill(Mat34 *, f32);
 extern void hal_MtxSetScale(Mat34 *, f32, f32, f32);
 extern f32 __sinf(f32);
@@ -1035,7 +1035,7 @@ s32 Train_AimGun_E(Wrapper_800d2168 *arg0) {
 }
 
 void Train_UpdateFollow(Obj_800d2318 *arg0, f32 arg1) {
-    extern void func_80013e38(Mat34_800d2318 *, Vec3_800d2318 *, Vec3_800d2318 *);
+    extern void hal_MtxTransformPoint(Mat34_800d2318 *, Vec3_800d2318 *, Vec3_800d2318 *);
     extern s32 rot_matrix_angle_neg_call(Mat34_800d2318 *, f32);
     extern s32 sincos_rotate_buffer_apply(Mat34_800d2318 *, f32);
     extern u8 ai_has_valid_target(Ai_800d2318 *);
@@ -1062,8 +1062,8 @@ void Train_UpdateFollow(Obj_800d2318 *arg0, f32 arg1) {
             saved = arg0->tf;
             sincos_rotate_buffer_apply(&mat, arg0->unk98[i]);
             rot_matrix_angle_neg_call(&mat, arg0->unk8C[i]);
-            func_80013e38(&mat, &saved.dir, &arg0->tf.dir);
-            func_80013e38(&mat, &saved.up, &arg0->tf.up);
+            hal_MtxTransformPoint(&mat, &saved.dir, &arg0->tf.dir);
+            hal_MtxTransformPoint(&mat, &saved.up, &arg0->tf.up);
             switch (arg0->unkB2) {
             case 0:
                 if (i == 0) {
@@ -1138,7 +1138,7 @@ void Train_UpdateFollow(Obj_800d2318 *arg0, f32 arg1) {
 }
 
 static inline f32 SignedAngleXZ(Vec3 *v1, Vec3 *v2) {
-    extern void func_80013f98(Vec3 *, Vec3 *, Vec3 *);
+    extern void hal_VecCross(Vec3 *, Vec3 *, Vec3 *);
     extern f32 vec3_length(Vec3 *);
     extern f32 three_component_dot_product(Vec3 *, Vec3 *);
 
@@ -1152,7 +1152,7 @@ static inline f32 SignedAngleXZ(Vec3 *v1, Vec3 *v2) {
     a.y = 0.0f;
     b = *v2;
     b.y = 0.0f;
-    func_80013f98(&cross, &a, &b);
+    hal_VecCross(&cross, &a, &b);
     if (!(cross.y >= 0.0f)) {
         angle = -angle;
     }
@@ -1173,8 +1173,8 @@ static inline f32 SignedAnglePitch(Vec3 *v1, Vec3 *v2) {
 }
 
 void Train_UpdateMove_B(Obj *arg0, f32 arg1) {
-    extern void func_80013e38(Mat34 *, Vec3 *, Vec3 *);
-    extern void func_80013f98(Vec3 *, Vec3 *, Vec3 *);
+    extern void hal_MtxTransformPoint(Mat34 *, Vec3 *, Vec3 *);
+    extern void hal_VecCross(Vec3 *, Vec3 *, Vec3 *);
     extern void quat_rotate_vector(Quat *, Vec3 *, Vec3 *);
     extern void rot_matrix_angle_neg_call(Mat34 *, f32);
     extern void sincos_rotate_buffer_apply(Mat34 *, f32);
@@ -1205,14 +1205,14 @@ void Train_UpdateMove_B(Obj *arg0, f32 arg1) {
         if (ai_has_valid_target(arg0->ai) == 1 && ai_is_target_in_cone(arg0->ai) == 1) {
             f32 angle;
 
-            func_80013e38(&m1, ai_get_target_pose(arg0->ai, &tgtFrame), &cur);
+            hal_MtxTransformPoint(&m1, ai_get_target_pose(arg0->ai, &tgtFrame), &cur);
             cur.x = 0.0f;
             cur.y += ovl0_D_800fc880[arg0->kind].aimOfs[i].y * arg0->scale;
             cur.z += ovl0_D_800fc880[arg0->kind].aimOfs[i].z * arg0->scale;
             hal_VecNormalizeTo(&dir, &cur);
             sincos_rotate_buffer_apply(&m0, arg0->pitch[i]);
             rot_matrix_angle_neg_call(&m0, arg0->yaw[i]);
-            func_80013e38(&m0, &ovl0_D_800fc6f8, &cur);
+            hal_MtxTransformPoint(&m0, &ovl0_D_800fc6f8, &cur);
             angle = math_acos_via_asin_complement(three_component_dot_product(&cur, &dir)) * 57.29578f;
             if (angle > 0.001f) {
                 u8 startSfx;
@@ -1228,7 +1228,7 @@ void Train_UpdateMove_B(Obj *arg0, f32 arg1) {
                 if (maxTurn < angle) {
                     angle = maxTurn;
                 }
-                func_80013f98(&axis, &cur, &dir);
+                hal_VecCross(&axis, &cur, &dir);
                 hal_VecNormalize(&axis);
                 quat_from_unit_axis_angle(&q, &axis, angle);
                 quat_rotate_vector(&q, &cur, &dir);
@@ -1268,7 +1268,7 @@ void Train_UpdateMove_B(Obj *arg0, f32 arg1) {
 
             sincos_rotate_buffer_apply(&m2, arg0->pitch[i]);
             rot_matrix_angle_neg_call(&m2, arg0->yaw[i]);
-            func_80013e38(&m2, &ovl0_D_800fc6f8, &cur2);
+            hal_MtxTransformPoint(&m2, &ovl0_D_800fc6f8, &cur2);
             angle = math_acos_via_asin_complement(three_component_dot_product(&ovl0_D_800fc6f8, &cur2)) * 57.29578f;
             if (angle > 0.001f) {
                 f32 maxTurn;
@@ -1287,7 +1287,7 @@ void Train_UpdateMove_B(Obj *arg0, f32 arg1) {
                 if (maxTurn < angle) {
                     angle = maxTurn;
                 }
-                func_80013f98(&axis, &cur2, &ovl0_D_800fc6f8);
+                hal_VecCross(&axis, &cur2, &ovl0_D_800fc6f8);
                 hal_VecNormalize(&axis);
                 quat_from_unit_axis_angle(&q, &axis, angle);
                 quat_rotate_vector(&q, &cur2, &dir2);
@@ -1296,7 +1296,7 @@ void Train_UpdateMove_B(Obj *arg0, f32 arg1) {
                 axis.z = dir2.z;
                 yaw = SignedAngleXZ(&ovl0_D_800fc6f8, &axis);
                 rot_matrix_angle_fill_b(&m2, -yaw);
-                func_80013e38(&m2, &dir2, &axis);
+                hal_MtxTransformPoint(&m2, &dir2, &axis);
                 axis.x = 0.0f;
                 arg0->yaw[i] = yaw;
                 arg0->pitch[i] = SignedAnglePitch(&ovl0_D_800fc6f8, &axis);
@@ -1312,8 +1312,8 @@ void Train_UpdateMove_B(Obj *arg0, f32 arg1) {
 }
 
 void Train_UpdateMove_A(Obj_u8 *arg0, f32 arg1) {
-    extern void func_80013e38(Mat34 *, Vec3 *, Vec3 *);
-    extern void func_80013f98(Vec3 *, Vec3 *, Vec3 *);
+    extern void hal_MtxTransformPoint(Mat34 *, Vec3 *, Vec3 *);
+    extern void hal_VecCross(Vec3 *, Vec3 *, Vec3 *);
     extern void quat_rotate_vector(Quat *, Vec3 *, Vec3 *);
     extern void rot_matrix_angle_neg_call(Mat34 *, f32);
     extern void sincos_rotate_buffer_apply(Mat34 *, f32);
@@ -1381,14 +1381,14 @@ void Train_UpdateMove_A(Obj_u8 *arg0, f32 arg1) {
         if (hasTarget == 1) {
             f32 angle;
 
-            func_80013e38(&m1, ai_get_target_pose(arg0->ai, &tgtFrame), &cur);
+            hal_MtxTransformPoint(&m1, ai_get_target_pose(arg0->ai, &tgtFrame), &cur);
             cur.x += ovl0_D_800fc880[arg0->kind].aimOfs[i].x * arg0->scale;
             cur.y += ovl0_D_800fc880[arg0->kind].aimOfs[i].y * arg0->scale;
             cur.z += ovl0_D_800fc880[arg0->kind].aimOfs[i].z * arg0->scale;
             hal_VecNormalizeTo(&dir, &cur);
             sincos_rotate_buffer_apply(&m0, arg0->pitch[i] + ovl0_D_800fc880[arg0->kind].baseAngle[i]);
             rot_matrix_angle_neg_call(&m0, arg0->yaw[i]);
-            func_80013e38(&m0, &ovl0_D_800fc6f8, &cur);
+            hal_MtxTransformPoint(&m0, &ovl0_D_800fc6f8, &cur);
             angle = math_acos_via_asin_complement(three_component_dot_product(&cur, &dir)) * 57.29578f;
             if (angle > 0.001f) {
                 u8 play = 0;
@@ -1405,7 +1405,7 @@ void Train_UpdateMove_A(Obj_u8 *arg0, f32 arg1) {
                 if (maxTurn < angle) {
                     angle = maxTurn;
                 }
-                func_80013f98(&axis, &cur, &dir);
+                hal_VecCross(&axis, &cur, &dir);
                 hal_VecNormalize(&axis);
                 quat_from_unit_axis_angle(&q, &axis, angle);
                 quat_rotate_vector(&q, &cur, &dir);
@@ -1414,7 +1414,7 @@ void Train_UpdateMove_A(Obj_u8 *arg0, f32 arg1) {
                 axis.z = dir.z;
                 yaw = SignedAngleXZ(&ovl0_D_800fc6f8, &axis);
                 rot_matrix_angle_fill_b(&m0, -yaw + ovl0_D_800fc880[arg0->kind].baseAngle[i]);
-                func_80013e38(&m0, &dir, &axis);
+                hal_MtxTransformPoint(&m0, &dir, &axis);
                 *(s32 *)&axis.x = 0;
                 arg0->yaw[i] = yaw + ovl0_D_800fc880[arg0->kind].baseAngle[i];
                 pitch = SignedAnglePitch(&ovl0_D_800fc6f8, &axis);
@@ -1480,7 +1480,7 @@ void Train_UpdateMove_A(Obj_u8 *arg0, f32 arg1) {
 
             sincos_rotate_buffer_apply(&m2, arg0->pitch[i]);
             rot_matrix_angle_neg_call(&m2, arg0->yaw[i]);
-            func_80013e38(&m2, &ovl0_D_800fc6f8, &cur2);
+            hal_MtxTransformPoint(&m2, &ovl0_D_800fc6f8, &cur2);
             angle = math_acos_via_asin_complement(three_component_dot_product(&ovl0_D_800fc6f8, &cur2)) * 57.29578f;
             if (angle > 0.001f) {
                 f32 maxTurn;
@@ -1499,7 +1499,7 @@ void Train_UpdateMove_A(Obj_u8 *arg0, f32 arg1) {
                 if (maxTurn < angle) {
                     angle = maxTurn;
                 }
-                func_80013f98(&axis, &cur2, &ovl0_D_800fc6f8);
+                hal_VecCross(&axis, &cur2, &ovl0_D_800fc6f8);
                 hal_VecNormalize(&axis);
                 quat_from_unit_axis_angle(&q, &axis, angle);
                 do {
@@ -1510,7 +1510,7 @@ void Train_UpdateMove_A(Obj_u8 *arg0, f32 arg1) {
                     yaw = SignedAngleXZ(&ovl0_D_800fc6f8, &axis);
                 } while (0);
                 rot_matrix_angle_fill_b(&m2, -yaw);
-                func_80013e38(&m2, &dir2, &axis);
+                hal_MtxTransformPoint(&m2, &dir2, &axis);
                 axis.x = 0.0f;
                 arg0->yaw[i] = yaw;
                 arg0->pitch[i] = SignedAnglePitch(&ovl0_D_800fc6f8, &axis);
@@ -1648,7 +1648,7 @@ void actor_turret_update_state(Obj_800d397c *arg0, f32 arg1) {
 }
 
 s32 Train_UpdateSlope(Obj_800d3e1c *arg0, f32 arg1) {
-    extern void func_80013f98(Vec3_800d3e1c *, Vec3_800d3e1c *, Vec3_800d3e1c *);
+    extern void hal_VecCross(Vec3_800d3e1c *, Vec3_800d3e1c *, Vec3_800d3e1c *);
     extern void quat_rotate_vector(Quat_800d3e1c *, Vec3_800d3e1c *, Vec3_800d3e1c *);
     extern void quat_from_unit_axis_angle(Quat_800d3e1c *, Vec3_800d3e1c *, f32);
     extern f32 vec3_length(Vec3_800d3e1c *);
@@ -1663,7 +1663,7 @@ s32 Train_UpdateSlope(Obj_800d3e1c *arg0, f32 arg1) {
 
     angle = math_acos_via_asin_complement(three_component_dot_product(&down, &arg0->dir)) * 57.29578f;
     if (fabs((f64)angle) > 1.0) {
-        func_80013f98(&v, &arg0->dir, &down);
+        hal_VecCross(&v, &arg0->dir, &down);
         if (vec3_length(&v) > 0.00001f) {
             if (angle < 0.0f) {
                 quat_from_unit_axis_angle(&q1, &v, angle < -5.0f ? -5.0f : angle);
@@ -1912,7 +1912,7 @@ s32 Train_Handler(GameObj *obj, u16 msg, void *data) {
             }
             actor_ai_create(&train->ai, 0xE0, obj, Train_OnAiReset, NULL);
             user = train->ai->vars;
-            user->rollPhase = fabsf(((f32)(func_80003b60() & 0x7F) - 64.0f) / 320.0f);
+            user->rollPhase = fabsf(((f32)(Rand_Next() & 0x7F) - 64.0f) / 320.0f);
             user->rollRate = 1.0f;
             user->turnSoundOn = 0;
             user->engineSoundOn = 0;
@@ -1996,16 +1996,16 @@ s32 Train_Handler(GameObj *obj, u16 msg, void *data) {
                     } else {
                         train->explosionTimer -= dt;
                         if (train->explosionTimer <= 0.0f) {
-                            s16 r = func_80003b60();
+                            s16 r = Rand_Next();
                             train->explosionTimer = (f32)(s16)(r % 4) * 0.033333335f;
                             train->explosionsLeft--;
                             if (train->explosionsLeft > 0) {
                                 Vec3 p;
                                 f32 sz;
-                                p.x = train->body.pos.x + (((f32)(func_80003b60() & 0x7F) - 64.0f) / 640.0f);
+                                p.x = train->body.pos.x + (((f32)(Rand_Next() & 0x7F) - 64.0f) / 640.0f);
                                 p.y = train->body.pos.y - 0.6f;
-                                p.z = train->body.pos.z + (((f32)(func_80003b60() & 0x7F) - 64.0f) * 0.015625f);
-                                sz = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) * 0.015625f)) + 1.0);
+                                p.z = train->body.pos.z + (((f32)(Rand_Next() & 0x7F) - 64.0f) * 0.015625f);
+                                sz = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) * 0.015625f)) + 1.0);
                                 ion_spark_spawn(&p, sz);
                                 sndAddEmitter(0, train, &train->body.vel, 24.0f, 0.4f, 0, 0x29, 0x6E, 0x50);
                             } else {
@@ -2023,7 +2023,7 @@ s32 Train_Handler(GameObj *obj, u16 msg, void *data) {
                                 }
                                 train->fallSpeed = 0.0f;
                                 train->spin = 0.0f;
-                                train->spinAxis = (func_80003b60() & 1) ? 2 : 5;
+                                train->spinAxis = (Rand_Next() & 1) ? 2 : 5;
                             }
                         }
                     }
@@ -2035,7 +2035,7 @@ s32 Train_Handler(GameObj *obj, u16 msg, void *data) {
                         Vec3 p;
                         Vec3 v;
                         ObjBody frame;
-                        s16 r = func_80003b60();
+                        s16 r = Rand_Next();
                         s32 count = (s16)(r % 5) + 5;
                         s32 j;
                         for (j = 0; j < count; j++) {
@@ -2047,13 +2047,13 @@ s32 Train_Handler(GameObj *obj, u16 msg, void *data) {
                             p.y += train->body.pos.y;
                             p.z += train->body.pos.z;
                             vec3_scale_random_range(&v, 3.0f, 4.0f);
-                            spin = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) * 0.03125f * 5.0f)) + 20.0);
-                            life = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 25.6f)) + 2.0);
-                            sc = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 213.33333f)) + 0.30000001192092896);
+                            spin = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) * 0.03125f * 5.0f)) + 20.0);
+                            life = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 25.6f)) + 2.0);
+                            sc = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 213.33333f)) + 0.30000001192092896);
                             Sfx_SpawnDebris(&p, &v, spin, life, sc);
                         }
                         dust_cloud_emitter_spawn(train, 0xFFFF, 2.0f, 1.5f, 1.2f, 0.8f);
-                        func_80013944(&frame, train, 0x30);
+                        c_memcpy(&frame, train, 0x30);
                         actor_local_to_world_pos(obj->id, &frame.vel, &p);
                         frame.pos.x += p.x;
                         frame.pos.y += p.y;
@@ -2121,7 +2121,7 @@ s32 Train_Handler(GameObj *obj, u16 msg, void *data) {
                     case 3:
                     case 4:
                         if ((Player_GetObjId(0) & 0xFFFF) == hit->shooterId) {
-                            id = (func_80003b60() & 1) ? 0xAA : 0xC4;
+                            id = (Rand_Next() & 1) ? 0xAA : 0xC4;
                             clock = &ovl0_D_800fdca0;
                         }
                         break;
@@ -2190,7 +2190,7 @@ s32 Train_Handler(GameObj *obj, u16 msg, void *data) {
                         if (ai_sub_hp(train->ai, hit->damage) <= 0) {
                             s16 r;
                             train->state = 2;
-                            r = func_80003b60();
+                            r = Rand_Next();
                             train->explosionsLeft = (s16)(r % 8) + 10;
                             train->smokeStarted = 0;
                             train->explosionTimer = 0.0f;

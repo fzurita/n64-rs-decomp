@@ -255,8 +255,8 @@ extern s32 D_80121798;
 extern u16 D_8012a16e[];
 
 extern void c_memcpy(void *, void *, s32);
-extern void func_80013c14(Matrix *, Matrix *, Matrix *);
-extern void func_80013e38(Matrix *, Vec3f *, Vec3f *);
+extern void hal_MtxMul(Matrix *, Matrix *, Matrix *);
+extern void hal_MtxTransformPoint(Matrix *, Vec3f *, Vec3f *);
 extern void hal_MtxInverse(Matrix *, Matrix *);
 extern void pose_to_mtx34_scaled(Matrix *, ObjFrame *, f32);
 extern void matrix_scatter_copy_orthonormalize(ObjFrame *, Matrix *);
@@ -726,9 +726,9 @@ s32 Attach_Handler(GameObj *arg0, u32 arg1, void *arg2) {
                     diff.x = vars->frame.pos.x - pf->pos.x;
                     diff.y = vars->frame.pos.y - pf->pos.y;
                     diff.z = vars->frame.pos.z - pf->pos.z;
-                    func_80013e38(&inv, &diff, &rel.pos);
-                    func_80013e38(&inv, &vars->frame.fwd, &rel.fwd);
-                    func_80013e38(&inv, &vars->frame.up, &rel.up);
+                    hal_MtxTransformPoint(&inv, &diff, &rel.pos);
+                    hal_MtxTransformPoint(&inv, &vars->frame.fwd, &rel.fwd);
+                    hal_MtxTransformPoint(&inv, &vars->frame.up, &rel.up);
                     pose_to_mtx34_scaled(&vars->relMtx, &rel, 1.0f);
                     break;
                 case 1:
@@ -773,7 +773,7 @@ s32 Attach_Handler(GameObj *arg0, u32 arg1, void *arg2) {
                         case 0:
                             pf = GET_OBJ_FRAME(id);
                             pose_to_mtx34_scaled(&pm2, pf, 1.0f);
-                            func_80013c14(&pm2, &vars->relMtx, &wm);
+                            hal_MtxMul(&pm2, &vars->relMtx, &wm);
                             matrix_scatter_copy_orthonormalize(&vars->frame, &wm);
                             vars->frame.vel = pf->vel;
                             break;
@@ -791,7 +791,7 @@ s32 Attach_Handler(GameObj *arg0, u32 arg1, void *arg2) {
                         case 2:
                             pf = GET_OBJ_FRAME(id);
                             pose_to_mtx34_scaled(&pm2, pf, 1.0f);
-                            func_80013e38(&pm2, &vars->offset, &vars->frame.pos);
+                            hal_MtxTransformPoint(&pm2, &vars->offset, &vars->frame.pos);
                             vars->frame.fwd = pf->fwd;
                             vars->frame.up = pf->up;
                             vars->frame.vel = pf->vel;

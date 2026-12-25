@@ -344,7 +344,7 @@ extern u8 Fade_IsActive(void);
 extern void Scroller_RequestStop(s32);
 extern void sndFXPitchbend(s32, s32);
 extern void sndSeqVolume(s32, s32, s32, s32);
-extern void func_80013f98(Vec3_u3 *, Vec3_u3 *, Vec3_u3 *);
+extern void hal_VecCross(Vec3_u3 *, Vec3_u3 *, Vec3_u3 *);
 extern void rot_matrix_angle_fill(void *, f32);
 extern void hal_MtxSetScale(void *, f32, f32, f32);
 extern void drive_trig_pair_step(Quat *, Vec3_u3 *, f32);
@@ -854,7 +854,7 @@ void Bridge_Update(void) {
         ovl1_D_800befe0 = n; \
     } while (0)
 void Bridge_UpdateCamera(void) {
-    extern s32 func_80003b60(void);
+    extern s32 Rand_Next(void);
     extern void vec3_add_inplace(void *, f32, f32, f32);
     extern void rot_matrix_angle_neg_call(void *, f32);
     extern ListNode *ovl1_D_800befe0;
@@ -876,9 +876,9 @@ void Bridge_UpdateCamera(void) {
 
     for (i = 1; i < 4; i++) {
         hal_MtxSetScale(ovl1_D_800bf320[i].local, 0.2f,
-            ((1.0f - ovl1_D_800bee50) * 4.0f + 2.5f) + (f32)(func_80003b60() & 0x1F) / 64.0f, 8.0f);
+            ((1.0f - ovl1_D_800bee50) * 4.0f + 2.5f) + (f32)(Rand_Next() & 0x1F) / 64.0f, 8.0f);
         rot_matrix_angle_fill(ovl1_D_800bf320[i].local,
-            ((ovl1_D_800bee50 * 0.9f + 0.1f) * (f32)((func_80003b60() & 0x7F) - 0x40)) / 1.3f);
+            ((ovl1_D_800bee50 * 0.9f + 0.1f) * (f32)((Rand_Next() & 0x7F) - 0x40)) / 1.3f);
         rot_matrix_angle_neg_call(ovl1_D_800bf320[i].local, ovl1_D_800bee40);
         vec3_add_inplace(ovl1_D_800bf320[i].local, 0.0f, 5.8f, 0.0f);
         Bridge_QueueIcon(i);
@@ -894,7 +894,7 @@ void Bridge_UpdateCamera(void) {
         dir.x = -(spots - 4)[i].x;
         dir.y = -(spots - 4)[i].y;
         dir.z = -(spots - 4)[i].z;
-        func_80013f98(&axis, &dir, &upv);
+        hal_VecCross(&axis, &dir, &upv);
         drive_trig_pair_step(&q, &axis, 40.0f);
         quat_to_matrix_convert_b(ovl1_D_800bf320[i].local, &q);
         vec3_add_inplace(ovl1_D_800bf320[i].local, spots[idx].x, spots[idx].y, spots[idx].z);
@@ -977,7 +977,7 @@ void Bridge_UpdateGlow(void) {
 }
 
 void Bridge_UpdateModels(f32 dt) {
-    extern s16 func_80003b60(void);
+    extern s16 Rand_Next(void);
     extern void Model_SetDrawFlags(void *, void *, s32, s32);
     extern void LayerPool_SetVisible(void *, FontLayer *, s32);
     extern void Font_SetLayerAlpha(s32, s32, u8);
@@ -1012,9 +1012,9 @@ void Bridge_UpdateModels(f32 dt) {
             if (ovl1_D_800bee58 + dt >= 0.0f) {
                 sndFXStart(0x2C, 0x50, 0x40);
             }
-            ovl1_D_800bf0d8->rgba[3] = (u8)((func_80003b60() % 63) + 0x50);
+            ovl1_D_800bf0d8->rgba[3] = (u8)((Rand_Next() % 63) + 0x50);
             if (ovl1_D_800bee58 < -0.4f) {
-                ovl1_D_800bee58 = (f32)(func_80003b60() & 7) + 2.0f;
+                ovl1_D_800bee58 = (f32)(Rand_Next() & 7) + 2.0f;
             }
         }
     }
@@ -1059,16 +1059,16 @@ void Bridge_UpdateModels(f32 dt) {
     ovl1_D_800bf0d4->y = sy * -105.0f - 45.0f;
 
     if (ovl1_D_800bee58 < 0.0f) {
-        sx += (f32)(func_80003b60() & 0xF) / 100.0f;
-        sy += (f32)(func_80003b60() & 0xF) / 100.0f;
-        c = (f32)(func_80003b60() & 0xF) / 15.0f;
+        sx += (f32)(Rand_Next() & 0xF) / 100.0f;
+        sy += (f32)(Rand_Next() & 0xF) / 100.0f;
+        c = (f32)(Rand_Next() & 0xF) / 15.0f;
     }
 
     ovl1_D_800bf0d8->rgba[0] = (u8)(u32)(c * 25.0f + 230.0f);
     ovl1_D_800bf0d8->rgba[2] = (u8)(u32)(c * 24.0f + 200.0f);
     ovl1_D_800bf0d8->rgba[1] = (u8)(u32)(c * 24.0f + 200.0f);
-    ovl1_D_800bf0d8->x = sx * -160.0f + (f32)(func_80003b60() & 3);
-    ovl1_D_800bf0d8->y = sy * -105.0f - 45.0f + (f32)(func_80003b60() & 1);
+    ovl1_D_800bf0d8->x = sx * -160.0f + (f32)(Rand_Next() & 3);
+    ovl1_D_800bf0d8->y = sy * -105.0f - 45.0f + (f32)(Rand_Next() & 1);
     ovl1_D_800bf0d8->scaleX = sx;
     ovl1_D_800bf0d8->scaleY = sy;
 
@@ -1096,7 +1096,7 @@ void Bridge_UpdateModels(f32 dt) {
     } else {
         c = ovl1_D_800bee50 * 245.0f * pulse;
         if (ovl1_D_800bee58 < 0.0f) {
-            c = ovl1_D_800bee50 * (f32)((s16)(func_80003b60() % 63) + 0x50);
+            c = ovl1_D_800bee50 * (f32)((s16)(Rand_Next() % 63) + 0x50);
         }
     }
 

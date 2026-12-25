@@ -469,8 +469,8 @@ extern float fabsf(float);
 extern u8 frustum_sphere_test(View_u3 *, s32, Vec3 *, f32, void *);
 extern double fabs(double);
 extern void mem_fill_byte_fast(void *, s32, s32);
-extern void func_800139e8(Spline3 *, f32, Vec3f *);
-extern void func_80013e38(HalMatrix *, Vec3f *, Vec3f *);
+extern void hal_SplineEval(Spline3 *, f32, Vec3f *);
+extern void hal_MtxTransformPoint(HalMatrix *, Vec3f *, Vec3f *);
 extern void attract_state_word_set_a(s32);
 extern void attract_state_word_set_b(u16);
 extern f32 math_scalar_util(f32);
@@ -1245,11 +1245,11 @@ void Hangar_Draw(u8 arg0) {
             break;
         }
         ovl1_D_800bea3c = math_ease_in_out_quad(ovl1_D_800bea54);
-        func_800139e8(&ovl1_D_800bebf0[ovl1_D_800bea46].spline, ovl1_D_800bd770[i], &ovl1_D_800beb60);
+        hal_SplineEval(&ovl1_D_800bebf0[ovl1_D_800bea46].spline, ovl1_D_800bd770[i], &ovl1_D_800beb60);
         ovl1_D_800beb60.x += ovl1_D_800bebf0[ovl1_D_800bea46].origin->x;
         ovl1_D_800beb60.y += ovl1_D_800bebf0[ovl1_D_800bea46].origin->y;
         ovl1_D_800beb60.z += ovl1_D_800bebf0[ovl1_D_800bea46].origin->z;
-        func_800139e8(&ovl1_D_800bebf0[ovl1_D_800bea45].spline, ovl1_D_800bd754[i], &ovl1_D_800beb70);
+        hal_SplineEval(&ovl1_D_800bebf0[ovl1_D_800bea45].spline, ovl1_D_800bd754[i], &ovl1_D_800beb70);
         ovl1_D_800beb70.x += ovl1_D_800bebf0[ovl1_D_800bea45].origin->x;
         ovl1_D_800beb70.y += ovl1_D_800bebf0[ovl1_D_800bea45].origin->y;
         ovl1_D_800beb70.z += ovl1_D_800bebf0[ovl1_D_800bea45].origin->z;
@@ -1272,11 +1272,11 @@ void Hangar_Draw(u8 arg0) {
         if (ovl1_D_800bea58 >= 1.0f) {
             ovl1_D_800bea58 -= 1.0f;
         }
-        func_800139e8(&ovl1_D_800bebf0[ovl1_D_800bea46].spline, ovl1_D_800bea58, &ovl1_D_800beb60);
+        hal_SplineEval(&ovl1_D_800bebf0[ovl1_D_800bea46].spline, ovl1_D_800bea58, &ovl1_D_800beb60);
         ovl1_D_800beb60.x += ovl1_D_800bebf0[ovl1_D_800bea46].origin->x;
         ovl1_D_800beb60.y += ovl1_D_800bebf0[ovl1_D_800bea46].origin->y;
         ovl1_D_800beb60.z += ovl1_D_800bebf0[ovl1_D_800bea46].origin->z;
-        func_800139e8(&ovl1_D_800bebf0[ovl1_D_800bea45].spline, ovl1_D_800bea54, &ovl1_D_800beb70);
+        hal_SplineEval(&ovl1_D_800bebf0[ovl1_D_800bea45].spline, ovl1_D_800bea54, &ovl1_D_800beb70);
         ovl1_D_800beb70.x += ovl1_D_800bebf0[ovl1_D_800bea45].origin->x;
         ovl1_D_800beb70.y += ovl1_D_800bebf0[ovl1_D_800bea45].origin->y;
         ovl1_D_800beb70.z += ovl1_D_800bebf0[ovl1_D_800bea45].origin->z;
@@ -1346,11 +1346,11 @@ void Hangar_Draw(u8 arg0) {
                 ovl1_D_800bebd0 = ovl1_D_800beb70;
                 ovl1_D_800bebe0 = ovl1_D_800beb60;
                 ovl1_D_800bea49 = ovl1_D_800bea47;
-                func_800139e8(&ovl1_D_800bebf0[4].spline, 0.0f, &ovl1_D_800bebb0);
+                hal_SplineEval(&ovl1_D_800bebf0[4].spline, 0.0f, &ovl1_D_800bebb0);
                 ovl1_D_800bebb0.x += ovl1_D_800bebf0[4].origin->x;
                 ovl1_D_800bebb0.y += ovl1_D_800bebf0[4].origin->y;
                 ovl1_D_800bebb0.z += ovl1_D_800bebf0[4].origin->z;
-                func_800139e8(&ovl1_D_800bebf0[5].spline, 0.0f, &ovl1_D_800bebc0);
+                hal_SplineEval(&ovl1_D_800bebf0[5].spline, 0.0f, &ovl1_D_800bebc0);
                 ovl1_D_800bebc0.x += ovl1_D_800bebf0[5].origin->x;
                 ovl1_D_800bebc0.y += ovl1_D_800bebf0[5].origin->y;
                 ovl1_D_800bebc0.z += ovl1_D_800bebf0[5].origin->z;
@@ -1375,11 +1375,11 @@ void Hangar_Draw(u8 arg0) {
                                !back ? &ovl1_D_800bebc0 : &ovl1_D_800bebe0,
                                ovl1_D_800be964 * 3.5f)) {
             f32 s = math_ease_in_out_quad(ovl1_D_800bea5c);
-            func_800139e8(&ovl1_D_800bebf0[4].spline, s, &ovl1_D_800bebb0);
+            hal_SplineEval(&ovl1_D_800bebf0[4].spline, s, &ovl1_D_800bebb0);
             ovl1_D_800bebb0.x += ovl1_D_800bebf0[4].origin->x;
             ovl1_D_800bebb0.y += ovl1_D_800bebf0[4].origin->y;
             ovl1_D_800bebb0.z += ovl1_D_800bebf0[4].origin->z;
-            func_800139e8(&ovl1_D_800bebf0[5].spline, s, &ovl1_D_800bebc0);
+            hal_SplineEval(&ovl1_D_800bebf0[5].spline, s, &ovl1_D_800bebc0);
             ovl1_D_800bebc0.x += ovl1_D_800bebf0[5].origin->x;
             ovl1_D_800bebc0.y += ovl1_D_800bebf0[5].origin->y;
             ovl1_D_800bebc0.z += ovl1_D_800bebf0[5].origin->z;
@@ -1559,7 +1559,7 @@ void Hangar_Draw(u8 arg0) {
     }
 
     rot_matrix_angle_fill_b(&mRotY, -ovl1_D_800beb80.y);
-    func_80013e38(&mRotY, &diff, &dir);
+    hal_MtxTransformPoint(&mRotY, &diff, &dir);
     dir.x = 0.0f;
     hal_VecNormalize(&dir);
 

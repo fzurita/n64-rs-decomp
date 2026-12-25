@@ -198,8 +198,8 @@ extern void hob_inst_get_hardpoint(s32, void *, s32, Mat3x4 *, s32, s32);
 extern void ai_turn_toward_lead_target(void *, Mat3x4 *, f32, f32);
 extern u8 ai_check_line_of_fire(void *, Mat3x4 *, s32, f32 *);
 extern u16 ai_fire_projectile(void *, s32, Mat3x4 *, void *, s32, f32, f32);
-extern void func_80013e38(Mat3x4 *, Vec3f *, Vec3f *);
-extern void func_80013f98(Vec3f *, Vec3f *, Vec3f *);
+extern void hal_MtxTransformPoint(Mat3x4 *, Vec3f *, Vec3f *);
+extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
 extern void hal_MtxInverse(Mat3x4 *, Mat3x4 *);
 extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
 extern f32 math_acos_via_asin_complement(f32);
@@ -217,7 +217,7 @@ extern u8 ai_has_valid_target(s32);
 extern u8 ai_is_target_in_cone(s32);
 extern Vec3f *ai_get_target_pose(s32, Mat3x4 *);
 extern f64 fabs(f64);
-extern s16 func_80003b60(void);
+extern s16 Rand_Next(void);
 extern void hal_MtxIdentity(Mat3x4 *);
 extern void vec3_add_inplace(Mat3x4 *, f32, f32, f32);
 extern void matrix_scale_mul(Mat3x4 *, f32, f32, f32);
@@ -339,7 +339,7 @@ static __inline__ f32 signed_angle(Vec3f *u, Vec3f *v) {
     a.y = 0.0f;
     b = *v;
     b.y = 0.0f;
-    func_80013f98(&cross, &a, &b);
+    hal_VecCross(&cross, &a, &b);
     if (!(cross.y >= 0.0f)) {
         ang = -ang;
     }
@@ -365,12 +365,12 @@ void TankDroid_UpdateMove(TurretObj *arg0, f32 arg1) {
         target = ai_get_target_pose(arg0->ai, &dummy_m);
         pose_to_mtx34_scaled(&mat, arg0, 1.0f);
         hal_MtxInverse(&inv, &mat);
-        func_80013e38(&inv, target, &cur);
+        hal_MtxTransformPoint(&inv, target, &cur);
         cur.y -= arg0->pivot_y;
         hal_VecNormalizeTo(&dir, &cur);
         sincos_rotate_buffer_apply(&mat, arg0->pitch);
         rot_matrix_angle_neg_call(&mat, arg0->yaw);
-        func_80013e38(&mat, &ovl0_D_800fc474, &cur);
+        hal_MtxTransformPoint(&mat, &ovl0_D_800fc474, &cur);
         ang = math_acos_via_asin_complement(three_component_dot_product(&cur, &dir)) * 57.29578f;
         if (ang > 0.001f) {
             Vec3f tmp;
@@ -383,7 +383,7 @@ void TankDroid_UpdateMove(TurretObj *arg0, f32 arg1) {
             if (ang > max_ang) {
                 ang = max_ang;
             }
-            func_80013f98(&tmp, &cur, &dir);
+            hal_VecCross(&tmp, &cur, &dir);
             hal_VecNormalize(&tmp);
             quat_from_unit_axis_angle(&q, &tmp, ang);
             quat_rotate_vector(&q, &cur, &dir);
@@ -392,7 +392,7 @@ void TankDroid_UpdateMove(TurretObj *arg0, f32 arg1) {
             tmp.z = dir.z;
             yaw = signed_angle(&ovl0_D_800fc474, &tmp);
             rot_matrix_angle_fill_b(&mat, -yaw);
-            func_80013e38(&mat, &dir, &tmp);
+            hal_MtxTransformPoint(&mat, &dir, &tmp);
             tmp.x = 0.0f;
             arg0->yaw = yaw;
             pitch = math_acos_via_asin_complement(three_component_dot_product(&ovl0_D_800fc474, &tmp) / (vec3_length(&ovl0_D_800fc474) * vec3_length(&tmp))) * 57.29578f;
@@ -422,7 +422,7 @@ void TankDroid_UpdateMove(TurretObj *arg0, f32 arg1) {
 
         sincos_rotate_buffer_apply(&m2, arg0->pitch);
         rot_matrix_angle_neg_call(&m2, arg0->yaw);
-        func_80013e38(&m2, &ovl0_D_800fc474, &cur2);
+        hal_MtxTransformPoint(&m2, &ovl0_D_800fc474, &cur2);
         ang = math_acos_via_asin_complement(three_component_dot_product(&ovl0_D_800fc474, &cur2)) * 57.29578f;
         if (ang > 0.001f) {
             Vec3f tmp2;
@@ -435,7 +435,7 @@ void TankDroid_UpdateMove(TurretObj *arg0, f32 arg1) {
             if (ang > max_ang) {
                 ang = max_ang;
             }
-            func_80013f98(&tmp2, &cur2, &ovl0_D_800fc474);
+            hal_VecCross(&tmp2, &cur2, &ovl0_D_800fc474);
             hal_VecNormalize(&tmp2);
             quat_from_unit_axis_angle(&q2, &tmp2, ang);
             quat_rotate_vector(&q2, &cur2, &dir2);
@@ -444,7 +444,7 @@ void TankDroid_UpdateMove(TurretObj *arg0, f32 arg1) {
             tmp2.z = dir2.z;
             yaw = signed_angle(&ovl0_D_800fc474, &tmp2);
             rot_matrix_angle_fill_b(&m2, -yaw);
-            func_80013e38(&m2, &dir2, &tmp2);
+            hal_MtxTransformPoint(&m2, &dir2, &tmp2);
             tmp2.x = 0.0f;
             arg0->yaw = yaw;
             pitch = math_acos_via_asin_complement(three_component_dot_product(&ovl0_D_800fc474, &tmp2) / (vec3_length(&ovl0_D_800fc474) * vec3_length(&tmp2))) * 57.29578f;
@@ -505,8 +505,8 @@ static __inline__ void update_follow(TankDroidVars *tdroid, f32 dt) {
         saved = tdroid->body;
         sincos_rotate_buffer_apply(&m, tdroid->pitch);
         rot_matrix_angle_neg_call(&m, tdroid->yaw);
-        func_80013e38(&m, &saved.fwd, &tdroid->body.fwd);
-        func_80013e38(&m, &saved.up, &tdroid->body.up);
+        hal_MtxTransformPoint(&m, &saved.fwd, &tdroid->body.fwd);
+        hal_MtxTransformPoint(&m, &saved.up, &tdroid->body.up);
         if (ai_is_target_in_alt_cone(tdroid->ai) == 1) {
             ai_update_weapon(tdroid->ai, dt, 0.0f, 0);
         }
@@ -606,7 +606,7 @@ s32 TankDroid_Handler(GameObj *arg0, u16 arg1, void *arg2) {
             update_follow(tdroid, dt);
             break;
         case 2: {
-            s32 count = (s16)(func_80003b60() % 2) + 3;
+            s32 count = (s16)(Rand_Next() % 2) + 3;
             s32 i;
             for (i = 0; i < count; i++) {
                 Vec3f p;
@@ -619,9 +619,9 @@ s32 TankDroid_Handler(GameObj *arg0, u16 arg1, void *arg2) {
                 p.y += tdroid->body.pos.y;
                 p.z += tdroid->body.pos.z;
                 vec3_scale_random_range(&v, 3.0f, 4.0f);
-                spin = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 12.8f)) + 27.0);
-                life = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 91.42857f)) + 0.6f);
-                scale = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 320.0f)) + 0.2f);
+                spin = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 12.8f)) + 27.0);
+                life = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 91.42857f)) + 0.6f);
+                scale = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 320.0f)) + 0.2f);
                 Sfx_SpawnDebris(&p, &v, spin, life, scale);
             }
             dust_cloud_emitter_spawn(&tdroid->body.pos, 0xFFFF, 1.0f, 0.7f, 1.2f, 0.5f);

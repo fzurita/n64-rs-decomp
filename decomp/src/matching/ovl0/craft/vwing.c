@@ -182,7 +182,7 @@ extern u16 D_8012a130[];
 extern s32 hob_inst_find_node_by_name(void *, const char *, void *);
 extern void Craft_InitSpeed(void *);
 extern f32 three_component_dot_product(Vec3f *, Vec3f *);
-extern void func_80013e38(f32 *, Vec3f *, Vec3f *);
+extern void hal_MtxTransformPoint(f32 *, Vec3f *, Vec3f *);
 extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
 extern void Craft_SayOnce(s32, s32);
 extern void craft_play_force_effect(CraftSlot *, s32);
@@ -196,7 +196,7 @@ extern void vec3_add_inplace(void *, f32, f32, f32);
 extern void matrix_scale_mul(void *, f32, f32, f32);
 extern void sincos_rotate_buffer_scaled(void *, f32);
 extern void quat_to_matrix_convert_b(void *, f32 *);
-extern void func_80013f98(Vec3f *, Vec3f *, Vec3f *);
+extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
 extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
 extern f32 math_acos_via_asin_complement(f32);
 extern void drive_trig_pair_step(Quat *, Vec3f *, f32);
@@ -212,7 +212,7 @@ extern void hud_target_fire(s32, u16, void *, s32, s32, u16, u16);
 extern void craft_contrail_update(s32, f32);
 extern void *heap_alloc(s32, s32);
 extern void heap_free(void *);
-extern void func_80013c14(void *, Mat3x4_u4 *, void *);
+extern void hal_MtxMul(void *, Mat3x4_u4 *, void *);
 extern void hal_MtxSetScale(Mat3x4_u4 *, f32, f32, f32);
 extern void actor_list_add(u16, GameObj *);
 extern void actor_destroy(u16);
@@ -405,7 +405,7 @@ void Vwing_Control(VwingVars *arg0, f32 arg1) {
             v.x = 0.0f;
             v.y = 0.0f;
             v.z = -1.0f;
-            func_80013e38(m, &v, &pos);
+            hal_MtxTransformPoint(m, &v, &pos);
             v.x = m[2];
             v.y = m[5];
             v.z = m[8];
@@ -415,7 +415,7 @@ void Vwing_Control(VwingVars *arg0, f32 arg1) {
             v.x = 0.0f;
             v.y = 0.0f;
             v.z = -1.0f;
-            func_80013e38(m, &v, &pos);
+            hal_MtxTransformPoint(m, &v, &pos);
             v.x = m[2];
             v.y = m[5];
             v.z = m[8];
@@ -478,7 +478,7 @@ void Vwing_FireLasers(VwingVars_u2 *arg0, u32 arg1, f32 arg2, u8 arg3, Vec3f *ar
         dir.z = arg0->target_pos.z - mat.pos.z;
         hal_VecNormalize(&dir);
         ang = math_acos_via_asin_complement(three_component_dot_product(&mat.fwd, &dir)) * 57.295776f;
-        func_80013f98(&axis, &mat.fwd, &dir);
+        hal_VecCross(&axis, &mat.fwd, &dir);
         if (D_801298e8[arg0->craft_idx].cam->mode != 3) {
             ang *= 0.4f;
             drive_trig_pair_step(&rot, &axis, ang);
@@ -669,7 +669,7 @@ s32 Vwing_Handler(GameObj *arg0, u16 arg1, void *arg2) {
                     if ((D_80121728 & 2) != 0 && (ovl0_D_800fe60c & 1) == 0) {
                         Mat3x4_u4 mat;
                         hal_MtxSetScale(&mat, 1.4f, 1.4f, 1.4f);
-                        func_80013c14((u8 *)cv->inst + 0x28, &mat, (u8 *)cv->inst + 0x28);
+                        hal_MtxMul((u8 *)cv->inst + 0x28, &mat, (u8 *)cv->inst + 0x28);
                     }
                     Model_Draw(da->view, cv->inst, cv->body, 1.0f);
                     if ((cv->status_flags & 0x80) == 0) {

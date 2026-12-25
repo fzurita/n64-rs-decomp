@@ -215,7 +215,7 @@ extern u8 D_8012b438;
 extern u8 *D_8012b43c;
 extern ObjFrame_u4 *D_8012b440;
 
-extern void func_80013c14(HalMatrix *, HalMatrix *, HalMatrix *);
+extern void hal_MtxMul(HalMatrix *, HalMatrix *, HalMatrix *);
 extern void rot_matrix_angle_fill_b(HalMatrix *, f32);
 extern f32 __sinf(f32);
 extern void actor_destroy(u16);
@@ -227,8 +227,8 @@ extern void hob_mesh_replace_material(void *, u16, u16);
 extern void pose_to_mtx34_vec_scale(HalMatrix *, ScaledFrame *, Vec3f *);
 extern void *gsys_malloc(s32, s32);
 extern void c_memcpy(void *, void *, s32);
-extern void func_80013e38(f32 *, Vec3 *, Vec3 *);
-extern void func_80013f98(Vec3 *, Vec3 *, Vec3 *);
+extern void hal_MtxTransformPoint(f32 *, Vec3 *, Vec3 *);
+extern void hal_VecCross(Vec3 *, Vec3 *, Vec3 *);
 extern u8 frustum_sphere_test(void *, s32, Vec3 *, f32, s32);
 extern void cast_walk_rec_init_triple(f32 *, f32, f32, f32);
 extern void hal_VecNormalize(Vec3 *);
@@ -241,7 +241,7 @@ extern void pose_to_mtx34_scaled(f32 *, ObjFrame *, f32);
 extern u16 Player_GetObjId(s32);
 extern s32 hob_inst_get_hardpoint_count(void *, void *, s32 *);
 extern void *heap_alloc(s32, s32);
-extern s32 func_80003b60();
+extern s32 Rand_Next();
 extern void hal_VecNormalizeTo(Vec3f *, Vec3f *);
 
 s32 actor_shockwave_handler(GameObj *obj, u16 msg, void *data) {
@@ -311,7 +311,7 @@ s32 actor_shockwave_handler(GameObj *obj, u16 msg, void *data) {
         scale.z = m->frame.scale.z * s;
         pose_to_mtx34_vec_scale(&m->inst->local, &m->frame, &scale);
         rot_matrix_angle_fill_b(&rot, m->spin);
-        func_80013c14(&m->inst->local, &rot, &m->inst->local);
+        hal_MtxMul(&m->inst->local, &rot, &m->inst->local);
         Model_Draw(args[0], m->inst, &m->frame, s * 2.0f);
         break;
     }
@@ -442,15 +442,15 @@ s32 actor_ribbon_trail_handler(GameObj_u1 *obj, u16 msg, void *data) {
                         do { owner = Obj_Get((t->ownerHandle != 0xFFFF) ? (s32)Ref_GetId(t->ownerHandle) : (s32)t->ownerId); } while (0);
                         inst = *(void **)((u8 *)owner + 0xC);
                         hob_inst_get_hardpoint_indexed(inst, 0, t->nodeIdx, &t->partIdx, pt, 0, 0);
-                        func_80013f98((Vec3 *)sideBuf, &pt[1], &pt[2]);
+                        hal_VecCross((Vec3 *)sideBuf, &pt[1], &pt[2]);
                         *(Vec3 *)posBuf = pt[0];
                     } else {
                         pose_to_mtx34_scaled(mtx, frame, 1.0f);
-                        func_80013e38(mtx, &t->offset, (Vec3 *)posBuf);
+                        hal_MtxTransformPoint(mtx, &t->offset, (Vec3 *)posBuf);
                         sideBuf[0] = posBuf[0] - *(f32 *)((u8 *)D_801298ec + 0x4C);
                         sideBuf[1] = posBuf[1] - *(f32 *)((u8 *)D_801298ec + 0x50);
                         sideBuf[2] = posBuf[2] - *(f32 *)((u8 *)D_801298ec + 0x54);
-                        func_80013f98((Vec3 *)sideBuf, &frame->fwd, (Vec3 *)sideBuf);
+                        hal_VecCross((Vec3 *)sideBuf, &frame->fwd, (Vec3 *)sideBuf);
                         hal_VecNormalize((Vec3 *)sideBuf);
                         if (sideBuf[0] > 0.0f) {
                             sideBuf[0] = -sideBuf[0];
@@ -693,7 +693,7 @@ s32 Sfx_AttachCraftGlows(u8 *arg0, void **arg1) {
     s32 var_s1;
 
     var_s1 = 0;
-    temp_v0 = func_80003b60();
+    temp_v0 = Rand_Next();
     *arg0 = 0xFF;
     temp_a0 = (*(s32 *)((s8 *)((*(s32 **)((s8 *)(*arg1) + (0x10)))) + (0x18)));
     temp_s3 = temp_v0 & 0x7FF;

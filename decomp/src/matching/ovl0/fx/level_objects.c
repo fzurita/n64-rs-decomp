@@ -69,7 +69,7 @@ extern void Actor_ApplyFlags(s32, s32, s32, s32, s32, s32);
 extern s32 ai_get_hp(void *);
 extern s32 Player_GetCraftType();
 extern s32 speech_fade_out_and_lock();
-extern s16 func_80003b60(void);
+extern s16 Rand_Next(void);
 extern s32 GameEvents_Add(s32, u8, u8, u8, s32, s32);
 extern s32 GameLoop_AddDeferredCall();
 extern Vec3f *Obj_GetFrame(u16);
@@ -288,7 +288,7 @@ void Script_SetByte7041de(s32 arg0) {
 }
 
 s16 Script_Random(s32 arg0) {
-    return func_80003b60() % arg0;
+    return Rand_Next() % arg0;
 }
 
 s32 Script_AddEvent(s32 arg0, u8 arg1, u8 arg2, u8 arg3, s32 arg4) {

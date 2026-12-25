@@ -157,7 +157,7 @@ extern u32 ovl0_D_800fd114[];
 extern u32 D_80121740;
 
 extern GlowEntry_800f19c0 *hob_inst_find_tag_by_name(s32, void *);
-extern void func_80013f98(Vec3_800f1d88 *, Vec3_800f1d88 *, Vec3_800f1d88 *);
+extern void hal_VecCross(Vec3_800f1d88 *, Vec3_800f1d88 *, Vec3_800f1d88 *);
 extern s32 quat_rotate_vector(Quat_800f1d88 *, Vec3_800f1d88 *, Vec3_800f1d88 *);
 extern void drive_trig_pair_step(Quat_800f1d88 *, Vec3_800f1d88 *, f32);
 extern f32 three_component_dot_product(Vec3_800f1d88 *, Vec3_800f1d88 *);
@@ -279,7 +279,7 @@ void craft_thruster_glow_update(CraftVars_800f1d88 *cv, f32 dt) {
             off[v].z = (f32)(ovl0_D_800feb28.rest[q][v].z - c->z) * target;
         }
         angle = three_component_dot_product(&ovl0_D_800fd268, &cv->up) * 90.0f;
-        func_80013f98(&tmp, &off[0], &off[1]);
+        hal_VecCross(&tmp, &off[0], &off[1]);
         drive_trig_pair_step(&rot, &tmp, angle);
         for (v = 0; v < 4; v++) {
             quat_rotate_vector(&rot, &off[v], &tmp);

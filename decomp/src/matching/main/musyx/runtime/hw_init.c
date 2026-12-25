@@ -327,7 +327,7 @@ extern volatile u8 D_801352bc;
 extern u16 D_80095020[];
 extern u16 *D_801352c4;
 extern OSTASK_N64 D_80134fd0;
-extern u8 func_8007a010[];
+extern u8 gspF5Rogue_ucode_start[];
 extern u8 asys_Sample[];
 extern u8 aspF5MusyxTextStart[];
 extern u8 D_80095ea0[];
@@ -418,7 +418,7 @@ void hwTickSampleCache(void);
 void hwWaitRspDone(void);
 void hwStartSampleDma(void);
 void hwResetDmaQueue(void);
-extern u32 func_80095030(u32, u32);
+extern u32 msx_hw_ucode(u32, u32);
 extern s32 __osDisableInt(void);
 extern void __osRestoreInt(s32);
 extern void s3dHandle(void);
@@ -590,8 +590,8 @@ void hwStartRSPTask(void) {
     if (cnt != 0) {
         D_80134fd0.type = 2;
         D_80134fd0.flags = 0;
-        D_80134fd0.ucode_boot = (u32)func_8007a010;
-        D_80134fd0.ucode_boot_size = (u32)(asys_Sample - func_8007a010);
+        D_80134fd0.ucode_boot = (u32)gspF5Rogue_ucode_start;
+        D_80134fd0.ucode_boot_size = (u32)(asys_Sample - gspF5Rogue_ucode_start);
         D_80134fd0.ucode = (u32)aspF5MusyxTextStart;
         D_80134fd0.ucode_size = 0x1000;
         D_80134fd0.ucode_data = (u32)D_80095ea0;
@@ -803,7 +803,7 @@ void hwFetchStreamSegments(STREAM_SPLIT_OUT *out, u32 req_start, u32 req_len, u3
                     add_len = ((add_len - (blk->start + blk->len)) + 0xFF) & ~0xFF;
                 }
                 voice_rt_walk_ptr_w += 0xC;
-                audio_sample_cache_block_ptr = func_80095030(audio_sample_cache_block_ptr, voice_rt_walk_ptr_w);
+                audio_sample_cache_block_ptr = msx_hw_ucode(audio_sample_cache_block_ptr, voice_rt_walk_ptr_w);
                 ((VOICE_RT_RS *)voice_rt_tbl_pp)[voice_rec_count_h].src = blk->start + blk->len;
                 ((VOICE_RT_RS *)voice_rt_tbl_pp)[voice_rec_count_h].len = add_len;
                 ((VOICE_RT_RS *)voice_rt_tbl_pp)[voice_rec_count_h++].dst = (u32)blk->buf + blk->len;
@@ -861,7 +861,7 @@ void hwFetchStreamSegments(STREAM_SPLIT_OUT *out, u32 req_start, u32 req_len, u3
             if (req_len + page_off >= 0x601) {
                 blk->len = 0x600;
                 voice_rt_walk_ptr_w += 0xC;
-                audio_sample_cache_block_ptr = func_80095030(audio_sample_cache_block_ptr, voice_rt_walk_ptr_w);
+                audio_sample_cache_block_ptr = msx_hw_ucode(audio_sample_cache_block_ptr, voice_rt_walk_ptr_w);
                 ((VOICE_RT_RS *)voice_rt_tbl_pp)[voice_rec_count_h].src = blk->start;
                 ((VOICE_RT_RS *)voice_rt_tbl_pp)[voice_rec_count_h].len = 0x600;
                 ((VOICE_RT_RS *)voice_rt_tbl_pp)[voice_rec_count_h++].dst = (u32)blk->buf;
@@ -877,7 +877,7 @@ void hwFetchStreamSegments(STREAM_SPLIT_OUT *out, u32 req_start, u32 req_len, u3
             } else {
                 blk->len = (req_len + page_off + 0xFF) & ~0xFF;
                 voice_rt_walk_ptr_w += 0xC;
-                audio_sample_cache_block_ptr = func_80095030(audio_sample_cache_block_ptr, voice_rt_walk_ptr_w);
+                audio_sample_cache_block_ptr = msx_hw_ucode(audio_sample_cache_block_ptr, voice_rt_walk_ptr_w);
                 ((VOICE_RT_RS *)voice_rt_tbl_pp)[voice_rec_count_h].src = blk->start;
                 ((VOICE_RT_RS *)voice_rt_tbl_pp)[voice_rec_count_h].len = blk->len;
                 ((VOICE_RT_RS *)voice_rt_tbl_pp)[voice_rec_count_h++].dst = (u32)blk->buf;
@@ -927,7 +927,7 @@ void hwBuildVoiceSubRec(HW_VOICE_RS_u12 *hv, u16 offset, u8 ch) {
 
     sub = &((VOICE_REC_RS *)D_801352c0)[*D_801352c4].sub[((VOICE_REC_RS *)D_801352c0)[*D_801352c4].cnt];
     D_80135350 += 0x50;
-    D_80135354 = func_80095030(D_80135354, D_80135350);
+    D_80135354 = msx_hw_ucode(D_80135354, D_80135350);
 
     smpCount = ((u32)hv->pitch * 0xC0U + 0xFFFU) >> 12;
     smpCount += 6;

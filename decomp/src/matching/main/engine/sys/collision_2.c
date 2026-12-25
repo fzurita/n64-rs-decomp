@@ -48,7 +48,7 @@ typedef struct { ColDef *def; } ColObj;
 typedef struct { f32 x, y, z, r2; } Sphere_u2;
 typedef struct { u8 *f_0x0; } UnkObj;
 
-extern void func_80013c14(Mtx34 *, Mtx34 *, Mtx34 *);
+extern void hal_MtxMul(Mtx34 *, Mtx34 *, Mtx34 *);
 extern void hal_VecNormalize(Vec3 *);
 extern void hal_VecNormalizeTo(Vec3 *, Vec3 *);
 
@@ -63,14 +63,14 @@ static __inline__ Mtx34 *Object_GetWorldMatrix(ColNode *n, Mtx34 *scratch) {
     while ((n = n->parent) != NULL) {
         depth++;
         out = scratch + (depth & 1);
-        func_80013c14(&n->local, acc, out);
+        hal_MtxMul(&n->local, acc, out);
         acc = out;
     }
     return out;
 }
 
 s32 coll_ray_vs_model_prims(ModelInst *inst, Vec3 *origin, Vec3 *dir, RayHit *hit) {
-    extern void func_80013e38(Mtx34 *, Vec3 *, Vec3 *);
+    extern void hal_MtxTransformPoint(Mtx34 *, Vec3 *, Vec3 *);
 
     Mtx34 mtxBuf[2];
     f32 pMin[4];
@@ -88,11 +88,11 @@ s32 coll_ray_vs_model_prims(ModelInst *inst, Vec3 *origin, Vec3 *dir, RayHit *hi
             mtx = Object_GetWorldMatrix(&inst->nodes[curNode], mtxBuf);
         }
         if (shape->type == 0) {
-            func_80013e38(mtx, &shape->min, (Vec3 *)pMin);
+            hal_MtxTransformPoint(mtx, &shape->min, (Vec3 *)pMin);
             pMin[0] -= origin->x;
             pMin[1] -= origin->y;
             pMin[2] -= origin->z;
-            func_80013e38(mtx, &shape->max, (Vec3 *)pMax);
+            hal_MtxTransformPoint(mtx, &shape->max, (Vec3 *)pMax);
             pMax[0] -= origin->x;
             pMax[1] -= origin->y;
             pMax[2] -= origin->z;
@@ -244,7 +244,7 @@ find_part:
             }
             return 1;
         } else if (shape->type == 1) {
-            func_80013e38(mtx, &shape->min, (Vec3 *)pMax);
+            hal_MtxTransformPoint(mtx, &shape->min, (Vec3 *)pMax);
             pMin[0] = pMax[0] - origin->x;
             pMin[1] = pMax[1] - origin->y;
             pMin[2] = pMax[2] - origin->z;
@@ -349,14 +349,14 @@ next_shape:
 }
 
 s32 coll_ray_vs_model(ColObj *arg0, Vec3 *arg1, Vec3 *arg2, HitResult *arg3) {
-    extern Sphere *func_8005f898(ColObj *, void *, Vec3 *, Vec3 *);
+    extern Sphere *coll_SphereRayAsm(ColObj *, void *, Vec3 *, Vec3 *);
 
     Sphere *s;
     f32 dx, dy, dz;
     f32 dot, dd, aa;
     f32 len;
 
-    s = func_8005f898(arg0, arg0->def->f_0x48, arg1, arg2);
+    s = coll_SphereRayAsm(arg0, arg0->def->f_0x48, arg1, arg2);
     if (s != NULL) {
         if (arg0->def->f_0x58 == NULL) {
             if (arg3 != NULL) {
@@ -395,9 +395,9 @@ s32 coll_ray_vs_model(ColObj *arg0, Vec3 *arg1, Vec3 *arg2, HitResult *arg3) {
 }
 
 f32 coll_ray_vs_model_sphere_t(UnkObj *arg0, Vec3 *arg1, Vec3 *arg2) {
-    extern Sphere_u2 *func_8005f898(UnkObj *, u8 *, Vec3 *, Vec3 *);
+    extern Sphere_u2 *coll_SphereRayAsm(UnkObj *, u8 *, Vec3 *, Vec3 *);
 
-    Sphere_u2 *s = func_8005f898(arg0, arg0->f_0x0 + 0x48, arg1, arg2);
+    Sphere_u2 *s = coll_SphereRayAsm(arg0, arg0->f_0x0 + 0x48, arg1, arg2);
     f32 dx, dy, dz;
     f32 dotx, doty, dotz, dot;
     f32 dx2, dy2, dz2, d2;
@@ -431,7 +431,7 @@ f32 coll_ray_vs_model_sphere_t(UnkObj *arg0, Vec3 *arg1, Vec3 *arg2) {
 }
 
 void coll_model_world_center_get(s32 *arg0, s32 arg1) {
-    extern f32 func_80013e38();
+    extern f32 hal_MtxTransformPoint();
 
-    func_80013e38(arg0 + 0xA, *arg0 + 0x4C, arg1);
+    hal_MtxTransformPoint(arg0 + 0xA, *arg0 + 0x4C, arg1);
 }

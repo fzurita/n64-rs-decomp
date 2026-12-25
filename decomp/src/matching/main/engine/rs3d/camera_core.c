@@ -1106,8 +1106,8 @@ extern f32 hal_VecNormalize(Vec3f *);
 extern f32 __cosf(f32);
 extern f32 __sinf(f32);
 extern f32 World_GetHeight(f32, f32, void *, Vec3f *);
-extern void func_8009b6bc(Vec3f *, Vec3f *, f32, Vec3f *);
-extern void func_80013ef4(Mtx3x4 *, Vec3f *, Vec3f *);
+extern void Vec_AddScaled(Vec3f *, Vec3f *, f32, Vec3f *);
+extern void hal_MtxRotateVector(Mtx3x4 *, Vec3f *, Vec3f *);
 extern f32 float_fmod_wrap(f32, f32);
 extern void hal_QuatMul(Quat *, Quat *, Quat *);
 extern void quat_to_matrix_convert(Quat *, Mtx3x4 *);
@@ -1116,45 +1116,45 @@ extern u16 List_Next(Iter *);
 extern u16 actor_list_iter_begin(u16, Iter *);
 extern Vec3f *Obj_GetFrame(u16);
 extern s32 coll_ray_vs_model(void *, Vec3f *, Vec3f *, HitInfo *);
-extern void func_8009b84c(Mtx3x4 *, f32, f32, f32);
-extern void func_80013f98(Vec3 *, Vec3 *, Vec3 *);
+extern void mtx33_from_euler_deg(Mtx3x4 *, f32, f32, f32);
+extern void hal_VecCross(Vec3 *, Vec3 *, Vec3 *);
 extern f32 math_scalar_util(f32);
 extern f32 math_scalar_util_1(f32, f32);
 extern void drive_trig_pair_step(Quat *, Vec3 *, f32);
 extern void hal_QuatToMtx(Quat *, Mtx34 *);
 extern void List_Free(u16);
-extern void func_8009b26c(f32 *, f32 *, f32, f32 *);
-extern void func_8009b700(Mtx34 *, f32, f32, f32);
-extern f32 func_800b8af4(void);
-extern u8 func_800f0a98(void);
-extern u8 func_800f0ac0(void);
+extern void Euler_Lerp(f32 *, f32 *, f32, f32 *);
+extern void Mtx_SetEulerRot(Mtx34 *, f32, f32, f32);
+extern f32 Cockpit_GetHideTimer(void);
+extern u8 Secondary_IsType4Active(void);
+extern u8 Secondary_GetAmmo(void);
 extern u16 Ref_GetId(u16);
 extern u16 Subtitles_LayoutWidth(void);
 extern u16 Subtitles_LayoutHeight(void);
-extern s32 func_800b099c(u16);
+extern s32 Ctrl_ButtonBitIndex(u16);
 extern f32 fabsf(f32);
 extern u16 Obj_MakeRef(u16, u16);
 extern void sincos_rotate_buffer_scaled(Mtx3x4 *, f32);
 extern void rot_matrix_angle_neg_call(Mtx3x4 *, f32);
 extern void rot_matrix_angle_fill(Mtx3x4 *, f32);
-extern void func_800edcc8(void);
-extern void func_800a12a0(Struct2A0_u22 *, s32);
-extern void func_800f2154(s32);
+extern void hud_target_visibility(void);
+extern void Craft_PlaceAtStart(Struct2A0_u22 *, s32);
+extern void craft_contrail_stop_all(s32);
 extern void dl_segment_begin(void *);
 extern void frame_counter_reset(void);
 extern void Model_InitSystem(s32);
 extern void dl_append_rect_arg_b_set(s32);
 extern void dl_append_rect_arg_a_set(s32);
 extern void dl_ushort_table_ptr_set(void *);
-extern void func_800b89e8(f32 *, f32 *);
+extern void Cockpit_GetClipRange(f32 *, f32 *);
 void Camera_ResetViewport(s32 arg0);
 void Camera_Respawn(s32 arg0, u8 *arg1);
 
 void camera_clamp_above_terrain(ShipObj *arg0) {
-    extern void func_80013e38(Mtx3x4 *, Vec3f *, Vec3f *);
+    extern void hal_MtxTransformPoint(Mtx3x4 *, Vec3f *, Vec3f *);
     extern f32 vec3_length(Vec3f *);
     extern s32 World_LineOfSight(Vec3f *, Vec3f *, void *, WorldHit *);
-    extern void func_8009b62c(Vec3f *);
+    extern void Vec_SafeNormalize(Vec3f *);
     extern Viewport D_801298e8[];
 
     Viewport *v = &D_801298e8[arg0->vp];
@@ -1187,23 +1187,23 @@ void camera_clamp_above_terrain(ShipObj *arg0) {
             c.x *= d;
             c.y *= d;
             c.z *= d;
-            func_80013e38(&arg0->view, &c, &corner[0]);
+            hal_MtxTransformPoint(&arg0->view, &c, &corner[0]);
             c.x = -c.x;
-            func_80013e38(&arg0->view, &c, &corner[1]);
+            hal_MtxTransformPoint(&arg0->view, &c, &corner[1]);
             c.y = -c.y;
-            func_80013e38(&arg0->view, &c, &corner[2]);
+            hal_MtxTransformPoint(&arg0->view, &c, &corner[2]);
             c.x = -c.x;
-            func_80013e38(&arg0->view, &c, &corner[3]);
+            hal_MtxTransformPoint(&arg0->view, &c, &corner[3]);
             for (i = 0; i < 3; i++) {
                 c.x = (&corner[i])->x - arg0->pos.x;
                 c.y = (&corner[i])->y - arg0->pos.y;
                 c.z = (&corner[i])->z - arg0->pos.z;
                 if (World_LineOfSight(&arg0->pos, &c, &D_80128c28, &hit) != 0) {
-                    func_8009b62c(&c);
+                    Vec_SafeNormalize(&c);
                     c.x = -c.x;
                     c.y = -c.y;
                     c.z = -c.z;
-                    func_8009b6bc(&arg0->pos, &hit.pos, d, &c);
+                    Vec_AddScaled(&arg0->pos, &hit.pos, d, &c);
                     arg0->view.pos.x = arg0->pos.x;
                     arg0->view.pos.y = arg0->pos.y;
                     arg0->view.pos.z = arg0->pos.z;
@@ -1232,7 +1232,7 @@ void camera_clamp_above_terrain(ShipObj *arg0) {
 }
 
 void Camera_UpdateOrbit(CamObj *arg0, f32 arg1) {
-    extern void func_80013e38(Mtx3x4 *, Vec3f *, Vec3f *);
+    extern void hal_MtxTransformPoint(Mtx3x4 *, Vec3f *, Vec3f *);
     extern void quat_from_cardinal_axis_angle(Quat *, s32, f32);
 
     Mtx3x4 mtx;
@@ -1246,7 +1246,7 @@ void Camera_UpdateOrbit(CamObj *arg0, f32 arg1) {
     mtx = *arg0->f74;
     v50 = arg0->f58;
     if (v50.x != 0.0f || v50.y != 0.0f || v50.z != 0.0f) {
-        func_80013e38(&mtx, &v50, &v40);
+        hal_MtxTransformPoint(&mtx, &v50, &v40);
         mtx.pos.x = v40.x;
         mtx.pos.y = v40.y;
         mtx.pos.z = v40.z;
@@ -1270,7 +1270,7 @@ void Camera_UpdateOrbit(CamObj *arg0, f32 arg1) {
     v50.x = 0.0f;
     v50.y = 0.0f;
     v50.z = arg0->f94;
-    func_80013ef4(&mtx, &v50, &v50);
+    hal_MtxRotateVector(&mtx, &v50, &v50);
 
     v60.x = arg0->f74->pos.x;
     v60.y = arg0->f74->pos.y;
@@ -1289,12 +1289,12 @@ void Camera_UpdateOrbit(CamObj *arg0, f32 arg1) {
 }
 
 void Camera_UpdateChase(Camera *arg0, f32 arg1) {
-    extern void func_80013e38(Matrix *, Vec3f *, Vec3f *);
+    extern void hal_MtxTransformPoint(Matrix *, Vec3f *, Vec3f *);
     extern f32 vec3_length(Vec3f *);
     extern f32 three_component_dot_product(Vec3f *, Vec3f *);
-    extern void func_8009ae20(Matrix *, Vec3f *, Vec3f *);
-    extern void func_8009b110(Matrix *, Vec3f *, Vec3f *);
-    extern void func_8009b62c(Vec3f *);
+    extern void mtx43_decompose_pos_euler(Matrix *, Vec3f *, Vec3f *);
+    extern void Mtx_FromPosEuler(Matrix *, Vec3f *, Vec3f *);
+    extern void Vec_SafeNormalize(Vec3f *);
     extern Viewport_u2 D_801298e8[];
 
     Vec3f v1;
@@ -1318,14 +1318,14 @@ void Camera_UpdateChase(Camera *arg0, f32 arg1) {
 
     switch (arg0->u.s.mode) {
         case 0:
-            func_8009b110(&arg0->mtx, &arg0->pos, &arg0->euler);
+            Mtx_FromPosEuler(&arg0->mtx, &arg0->pos, &arg0->euler);
             break;
 
         case 2:
             v1 = arg0->offset;
-            func_8009b110(&arg0->mtx, &arg0->pos, &arg0->euler);
+            Mtx_FromPosEuler(&arg0->mtx, &arg0->pos, &arg0->euler);
             if (v1.x != 0.0f || v1.y != 0.0f || v1.z != 0.0f) {
-                func_80013e38(&arg0->mtx, &v1, &v2);
+                hal_MtxTransformPoint(&arg0->mtx, &v1, &v2);
                 arg0->mtx.t.x = v2.x;
                 arg0->mtx.t.y = v2.y;
                 arg0->mtx.t.z = v2.z;
@@ -1334,10 +1334,10 @@ void Camera_UpdateChase(Camera *arg0, f32 arg1) {
 
         case 1:
             if (arg0->u.s.flags & 0x200) {
-                func_8009ae20(arg0->targetMtx, &arg0->pos, &arg0->euler);
+                mtx43_decompose_pos_euler(arg0->targetMtx, &arg0->pos, &arg0->euler);
                 arg0->euler.y = 0.0f;
                 arg0->euler.z = 0.0f;
-                func_8009b110(&arg0->mtx, &arg0->pos, &arg0->euler);
+                Mtx_FromPosEuler(&arg0->mtx, &arg0->pos, &arg0->euler);
             } else {
                 arg0->mtx = *arg0->targetMtx;
             }
@@ -1347,11 +1347,11 @@ void Camera_UpdateChase(Camera *arg0, f32 arg1) {
                 arg0->pos.y = arg0->targetMtx->t.y;
                 arg0->pos.z = arg0->targetMtx->t.z;
             } else {
-                func_8009ae20(&arg0->mtx, &arg0->pos, &arg0->euler);
+                mtx43_decompose_pos_euler(&arg0->mtx, &arg0->pos, &arg0->euler);
             }
             v1 = arg0->offset;
             if (v1.x != 0.0f || v1.y != 0.0f || v1.z != 0.0f) {
-                func_80013e38(&arg0->mtx, &v1, &v2);
+                hal_MtxTransformPoint(&arg0->mtx, &v1, &v2);
                 arg0->mtx.t.x = v2.x;
                 arg0->mtx.t.y = v2.y;
                 arg0->mtx.t.z = v2.z;
@@ -1363,7 +1363,7 @@ void Camera_UpdateChase(Camera *arg0, f32 arg1) {
             tmpMtx = *arg0->targetMtx;
             v1 = arg0->offset;
             if (v1.x != 0.0f || v1.y != 0.0f || v1.z != 0.0f) {
-                func_80013e38(&tmpMtx, &v1, &v2);
+                hal_MtxTransformPoint(&tmpMtx, &v1, &v2);
                 tmpMtx.t.x = v2.x;
                 tmpMtx.t.y = v2.y;
                 tmpMtx.t.z = v2.z;
@@ -1376,7 +1376,7 @@ void Camera_UpdateChase(Camera *arg0, f32 arg1) {
                 v1.x = v2.x - arg0->pos.x;
                 v1.y = v2.y - arg0->pos.y;
                 v1.z = v2.z - arg0->pos.z;
-                func_8009b62c(&v1);
+                Vec_SafeNormalize(&v1);
                 arg0->pos.x += arg0->speed * (arg1 - arg0->prevDt) * v1.x;
                 arg0->pos.y += arg0->speed * (arg1 - arg0->prevDt) * v1.y;
                 arg0->pos.z += arg0->speed * (arg1 - arg0->prevDt) * v1.z;
@@ -1417,7 +1417,7 @@ void Camera_UpdateChase(Camera *arg0, f32 arg1) {
                 if (desiredSpeed < arg0->speed) {
                     arg0->speed = desiredSpeed;
                 }
-                func_8009b62c(&diff);
+                Vec_SafeNormalize(&diff);
                 arg0->pos.x += arg0->speed * arg1 * diff.x;
                 arg0->pos.y += arg0->speed * arg1 * diff.y;
                 arg0->pos.z += arg0->speed * arg1 * diff.z;
@@ -1456,7 +1456,7 @@ void Camera_UpdateChase(Camera *arg0, f32 arg1) {
                 arg0->pos.x = bB.x - bA.x;
                 arg0->pos.y = bB.y - bA.y;
                 arg0->pos.z = bB.z - bA.z;
-                func_8009b6bc(&arg0->pos, &bA, t, &arg0->pos);
+                Vec_AddScaled(&arg0->pos, &bA, t, &arg0->pos);
                 arg0->mtx.t.x = arg0->pos.x;
                 arg0->mtx.t.y = arg0->pos.y;
                 arg0->mtx.t.z = arg0->pos.z;
@@ -1476,26 +1476,26 @@ void Camera_UpdateChase(Camera *arg0, f32 arg1) {
         v1.y = arg0->lookMtx->m[1][2];
         v1.z = arg0->lookMtx->m[2][2];
         v1.y = 0.0f;
-        func_8009b62c(&v1);
+        Vec_SafeNormalize(&v1);
         v3.x = arg0->mtx.m[0][2];
         v3.y = arg0->mtx.m[1][2];
         v3.z = arg0->mtx.m[2][2];
         v3.y = 0.0f;
-        func_8009b62c(&v3);
+        Vec_SafeNormalize(&v3);
         if (three_component_dot_product(&v1, &v3) < 0.0f) {
             arg0->pos = oldPos;
             arg0->mtx.t.x = arg0->pos.x;
             arg0->mtx.t.y = arg0->pos.y;
             arg0->mtx.t.z = arg0->pos.z;
         } else {
-            func_80013e38(arg0->lookMtx, &arg0->lookOffset, &v2);
+            hal_MtxTransformPoint(arg0->lookMtx, &arg0->lookOffset, &v2);
             diff.x = arg0->pos.x - v2.x;
             diff.y = arg0->pos.y - v2.y;
             diff.z = arg0->pos.z - v2.z;
             if (diff.x != 0.0f || diff.y != 0.0f || diff.z != 0.0f) {
                 if (vec3_length(&diff) >= 2.5f) {
-                    func_8009b62c(&diff);
-                    func_8009b6bc(&arg0->pos, &v2, 2.5f, &diff);
+                    Vec_SafeNormalize(&diff);
+                    Vec_AddScaled(&arg0->pos, &v2, 2.5f, &diff);
                     arg0->mtx.t.x = arg0->pos.x;
                     arg0->mtx.t.y = arg0->pos.y;
                     arg0->mtx.t.z = arg0->pos.z;
@@ -1505,7 +1505,7 @@ void Camera_UpdateChase(Camera *arg0, f32 arg1) {
     }
 
     if (arg0->aimMode == 0 && !(arg0->u.allFlags & 0x04100000)) {
-        func_80013e38(arg0->lookMtx, &arg0->lookOffset, &v2);
+        hal_MtxTransformPoint(arg0->lookMtx, &arg0->lookOffset, &v2);
         diff.x = arg0->pos.x - v2.x;
         diff.y = arg0->pos.y - v2.y;
         diff.z = arg0->pos.z - v2.z;
@@ -1545,7 +1545,7 @@ static inline u16 RaycastObjs(Vec3f *origin, Vec3f *dir, HitInfo *hit, s32 vp, u
 }
 
 void Ai_FindNearest(CamObj_u3 *arg0, f32 arg1) {
-    extern void func_80013e38(void *, Vec3f *, Vec3f *);
+    extern void hal_MtxTransformPoint(void *, Vec3f *, Vec3f *);
     extern s32 World_LineOfSight(Vec3f *, Vec3f *, void *, HitInfo *);
 
     Vec3f target;
@@ -1558,7 +1558,7 @@ void Ai_FindNearest(CamObj_u3 *arg0, f32 arg1) {
     }
 
     dir = arg0->targetOffset;
-    func_80013e38(arg0->targetMtx, &dir, &target);
+    hal_MtxTransformPoint(arg0->targetMtx, &dir, &target);
     dir.x = arg0->pos.x - target.x;
     dir.y = arg0->pos.y - target.y;
     dir.z = arg0->pos.z - target.z;
@@ -1595,8 +1595,8 @@ void Ai_FindNearest(CamObj_u3 *arg0, f32 arg1) {
 }
 
 void Camera_UpdateFreeLook(CamObj_u4 *arg0, f32 arg1) {
-    extern void func_80013c14(Mtx3x4 *, Mtx3x4 *, Mtx3x4 *);
-    extern void func_8009ae20(Mtx3x4 *, Vec3f *, Vec3f *);
+    extern void hal_MtxMul(Mtx3x4 *, Mtx3x4 *, Mtx3x4 *);
+    extern void mtx43_decompose_pos_euler(Mtx3x4 *, Vec3f *, Vec3f *);
     extern double fabs(double);
     extern f32 D_800fd9c8[2];
     extern u16 D_80121758;
@@ -1645,15 +1645,15 @@ void Camera_UpdateFreeLook(CamObj_u4 *arg0, f32 arg1) {
         speed /= 10.0f;
     }
 
-    func_8009b84c(&rot, yaw, pitch, roll);
+    mtx33_from_euler_deg(&rot, yaw, pitch, roll);
     tmp.x = arg0->view.pos.x;
     tmp.y = arg0->view.pos.y;
     tmp.z = arg0->view.pos.z;
-    func_80013c14(&arg0->view, &rot, &arg0->view);
+    hal_MtxMul(&arg0->view, &rot, &arg0->view);
     arg0->view.pos.x = tmp.x;
     arg0->view.pos.y = tmp.y;
     arg0->view.pos.z = tmp.z;
-    func_8009ae20(&arg0->view, &arg0->pos, &arg0->euler);
+    mtx43_decompose_pos_euler(&arg0->view, &arg0->pos, &arg0->euler);
 
     if (speed != 0.0f) {
         tmp.x = arg0->view.m[0][2];
@@ -1692,13 +1692,13 @@ static __inline__ void Camera_LookAt(Mtx34 *view, Mtx34 *target, f32 *euler, f32
 
 void Camera_Update(Viewport_u5 *mv, Camera_u5 *cam, f32 dt) {
     extern double fabs(double);
-    extern void func_80013c14(Mtx34 *, Mtx34 *, Mtx34 *);
-    extern void func_80013e38(Mtx34 *, Vec3 *, Vec3 *);
+    extern void hal_MtxMul(Mtx34 *, Mtx34 *, Mtx34 *);
+    extern void hal_MtxTransformPoint(Mtx34 *, Vec3 *, Vec3 *);
     extern void quat_rotate_vector(Quat *, Vec3 *, Vec3 *);
     extern f32 three_component_dot_product(Vec3 *, Vec3 *);
-    extern void func_8009ae20(Mtx34 *, Vec3 *, f32 *);
-    extern void func_8009b110(Mtx34 *, Vec3 *, f32 *);
-    extern void func_8009b62c(Vec3 *);
+    extern void mtx43_decompose_pos_euler(Mtx34 *, Vec3 *, f32 *);
+    extern void Mtx_FromPosEuler(Mtx34 *, Vec3 *, f32 *);
+    extern void Vec_SafeNormalize(Vec3 *);
     extern CtrlState D_800fda08[];
     extern GameCfg D_80121710;
     extern CtrlMap D_80121758[];
@@ -1748,7 +1748,7 @@ void Camera_Update(Viewport_u5 *mv, Camera_u5 *cam, f32 dt) {
     case 3:
         m = *cam->targetMtx;
         v1 = cam->targetOffset;
-        func_80013e38(&m, &v1, &v2);
+        hal_MtxTransformPoint(&m, &v1, &v2);
         m.t.x = v2.x;
         m.t.y = v2.y;
         m.t.z = v2.z;
@@ -1758,7 +1758,7 @@ void Camera_Update(Viewport_u5 *mv, Camera_u5 *cam, f32 dt) {
             v1.x = cam->view.m[0][2];
             v1.y = cam->view.m[1][2];
             v1.z = cam->view.m[2][2];
-            func_8009b62c(&v1);
+            Vec_SafeNormalize(&v1);
             v2.x = cam->view.t.x;
             v2.y = cam->view.t.y;
             v2.z = cam->view.t.z;
@@ -1768,9 +1768,9 @@ void Camera_Update(Viewport_u5 *mv, Camera_u5 *cam, f32 dt) {
             v2.x = m.t.x - v2.x;
             v2.y = m.t.y - v2.y;
             v2.z = m.t.z - v2.z;
-            func_8009b62c(&v2);
-            func_80013f98(&v3, &v1, &v2);
-            func_8009b62c(&v3);
+            Vec_SafeNormalize(&v2);
+            hal_VecCross(&v3, &v1, &v2);
+            Vec_SafeNormalize(&v3);
             angle = 90.0f - math_scalar_util(three_component_dot_product(&v1, &v2)) * 57.29578f;
             if (fabs((f64)angle) > (f64)0.01f) {
                 drive_trig_pair_step(&q, &v3, angle);
@@ -1781,7 +1781,7 @@ void Camera_Update(Viewport_u5 *mv, Camera_u5 *cam, f32 dt) {
                 v1.x = cam->view.t.x;
                 v1.y = cam->view.t.y;
                 v1.z = cam->view.t.z;
-                func_80013c14(&r, &cam->view, &cam->view);
+                hal_MtxMul(&r, &cam->view, &cam->view);
                 cam->view.t.x = v1.x;
                 cam->view.t.y = v1.y;
                 cam->view.t.z = v1.z;
@@ -1790,32 +1790,32 @@ void Camera_Update(Viewport_u5 *mv, Camera_u5 *cam, f32 dt) {
             v1.x = cam->view.m[0][2];
             v1.y = cam->view.m[1][2];
             v1.z = cam->view.m[2][2];
-            func_8009b62c(&v1);
+            Vec_SafeNormalize(&v1);
             v2.x = m.m[0][2];
             v2.y = m.m[1][2];
             v2.z = m.m[2][2];
-            func_8009b62c(&v2);
-            func_80013f98(&v3, &v2, &v1);
-            func_8009b62c(&v3);
+            Vec_SafeNormalize(&v2);
+            hal_VecCross(&v3, &v2, &v1);
+            Vec_SafeNormalize(&v3);
             angle = 90.0f - math_scalar_util(three_component_dot_product(&v1, &v2)) * 57.29578f;
             drive_trig_pair_step(&q, &v3, -angle);
 
             v2.x = cam->view.m[0][1];
             v2.y = cam->view.m[1][1];
             v2.z = cam->view.m[2][1];
-            func_8009b62c(&v2);
+            Vec_SafeNormalize(&v2);
             quat_rotate_vector(&q, &v2, &v1);
-            func_8009b62c(&v1);
+            Vec_SafeNormalize(&v1);
             v2.x = m.m[0][1];
             v2.y = m.m[1][1];
             v2.z = m.m[2][1];
-            func_8009b62c(&v2);
+            Vec_SafeNormalize(&v2);
             angle = 90.0f - math_scalar_util(three_component_dot_product(&v1, &v2)) * 57.29578f;
-            func_80013f98(&v1, &v1, &v2);
+            hal_VecCross(&v1, &v1, &v2);
             v2.x = m.m[0][2];
             v2.y = m.m[1][2];
             v2.z = m.m[2][2];
-            func_8009b62c(&v2);
+            Vec_SafeNormalize(&v2);
             if (three_component_dot_product(&v1, &v2) < 0.0f) {
                 angle = -angle;
             }
@@ -1835,7 +1835,7 @@ void Camera_Update(Viewport_u5 *mv, Camera_u5 *cam, f32 dt) {
                 v3.x = cam->view.m[0][2];
                 v3.y = cam->view.m[1][2];
                 v3.z = cam->view.m[2][2];
-                func_8009b62c(&v3);
+                Vec_SafeNormalize(&v3);
                 drive_trig_pair_step(&q, &v3, angle);
                 hal_QuatToMtx(&q, &m);
                 m.t.x = 0.0f;
@@ -1844,14 +1844,14 @@ void Camera_Update(Viewport_u5 *mv, Camera_u5 *cam, f32 dt) {
                 v1.x = cam->view.t.x;
                 v1.y = cam->view.t.y;
                 v1.z = cam->view.t.z;
-                func_80013c14(&m, &cam->view, &cam->view);
+                hal_MtxMul(&m, &cam->view, &cam->view);
                 cam->view.t.x = v1.x;
                 cam->view.t.y = v1.y;
                 cam->view.t.z = v1.z;
             }
         } else {
             Camera_LookAt(&cam->view, &m, cam->euler, 0.0f);
-            func_8009b700(&cam->view, cam->euler[0], cam->euler[1], 0.0f);
+            Mtx_SetEulerRot(&cam->view, cam->euler[0], cam->euler[1], 0.0f);
         }
         if (cam->eulerSrc != NULL && cam->mode == 2) {
             cam->view.m[0][0] = m.m[0][0];
@@ -1863,7 +1863,7 @@ void Camera_Update(Viewport_u5 *mv, Camera_u5 *cam, f32 dt) {
             cam->view.m[2][0] = m.m[2][0];
             cam->view.m[2][1] = m.m[2][1];
             cam->view.m[2][2] = m.m[2][2];
-            func_8009ae20(&cam->view, &cam->pos, cam->euler);
+            mtx43_decompose_pos_euler(&cam->view, &cam->pos, cam->euler);
         }
         break;
     case 1:
@@ -1871,14 +1871,14 @@ void Camera_Update(Viewport_u5 *mv, Camera_u5 *cam, f32 dt) {
             m = *cam->targetMtx;
             v1 = cam->targetOffset;
             if (v1.x != 0.0f || v1.y != 0.0f || v1.z != 0.0f) {
-                func_80013e38(&m, &v1, &v2);
+                hal_MtxTransformPoint(&m, &v1, &v2);
                 m.t.x = v2.x;
                 m.t.y = v2.y;
                 m.t.z = v2.z;
             }
-            func_8009ae20(&m, &tpos, te);
+            mtx43_decompose_pos_euler(&m, &tpos, te);
             Camera_LookAt(&cam->view, &m, cam->euler, te[2]);
-            func_8009b700(&cam->view, cam->euler[0], cam->euler[1], cam->euler[2]);
+            Mtx_SetEulerRot(&cam->view, cam->euler[0], cam->euler[1], cam->euler[2]);
         }
         break;
     case 4:
@@ -1903,30 +1903,30 @@ void Camera_Update(Viewport_u5 *mv, Camera_u5 *cam, f32 dt) {
             m = *cam->blendA->targetMtx;
             v1 = cam->blendA->targetOffset;
             if (v1.x != 0.0f || v1.y != 0.0f || v1.z != 0.0f) {
-                func_80013e38(&m, &v1, &v2);
+                hal_MtxTransformPoint(&m, &v1, &v2);
                 m.t.x = v2.x;
                 m.t.y = v2.y;
                 m.t.z = v2.z;
             }
             Camera_LookAt(&cam->view, &m, cam->euler, cam->euler[2]);
-            func_8009b700(&cam->view, cam->euler[0], cam->euler[1], cam->euler[2]);
+            Mtx_SetEulerRot(&cam->view, cam->euler[0], cam->euler[1], cam->euler[2]);
         } else {
-            func_8009ae20(&cam->blendA->view, &v1, ea);
-            func_8009ae20(&cam->blendB->view, &v1, eb);
-            func_8009b26c(ea, eb, blendT, cam->euler);
-            func_8009b700(&cam->view, cam->euler[0], cam->euler[1], cam->euler[2]);
+            mtx43_decompose_pos_euler(&cam->blendA->view, &v1, ea);
+            mtx43_decompose_pos_euler(&cam->blendB->view, &v1, eb);
+            Euler_Lerp(ea, eb, blendT, cam->euler);
+            Mtx_SetEulerRot(&cam->view, cam->euler[0], cam->euler[1], cam->euler[2]);
         }
         break;
     default:
-        func_8009b110(&cam->view, &cam->pos, cam->euler);
+        Mtx_FromPosEuler(&cam->view, &cam->pos, cam->euler);
         break;
     }
 
-    func_8009ae20(&cam->view, &cam->pos, cam->euler);
+    mtx43_decompose_pos_euler(&cam->view, &cam->pos, cam->euler);
     if ((cam->flags & 2) ||
         ((D_80121710.ctrlFlags[cam->viewport] & 0x20) && cam->mode != 3 && cam->slot < 5)) {
         cam->euler[2] = 0.0f;
-        func_8009b700(&cam->view, cam->euler[0], cam->euler[1], cam->euler[2]);
+        Mtx_SetEulerRot(&cam->view, cam->euler[0], cam->euler[1], cam->euler[2]);
     }
 }
 
@@ -2018,7 +2018,7 @@ void Camera_Switch(s32 arg0, s32 arg1, u8 arg2) {
 
 void Camera_UpdateLook(ShipObj_u8 *arg0, f32 arg1) {
     extern f64 fabs(f64);
-    extern void func_80013c14(void *, Mtx3x4 *, Mtx3x4 *);
+    extern void hal_MtxMul(void *, Mtx3x4 *, Mtx3x4 *);
     extern LookLimit D_800fbd34[];
     extern StickAxis D_800fd9c8[];
     extern CtrlMap_u8 D_800fda08[];
@@ -2118,9 +2118,9 @@ void Camera_UpdateLook(ShipObj_u8 *arg0, f32 arg1) {
                 }
             }
             if (D_80128988[arg0->vp].craftType == 1 &&
-                func_800f0ac0() &&
+                Secondary_GetAmmo() &&
                 D_801298e8[arg0->vp].cam->mode == 3 &&
-                (func_800b8af4() > 0.0f || func_800f0a98())) {
+                (Cockpit_GetHideTimer() > 0.0f || Secondary_IsType4Active())) {
                 arg0->lookPitch = 45.0f;
             }
             break;
@@ -2134,11 +2134,11 @@ void Camera_UpdateLook(ShipObj_u8 *arg0, f32 arg1) {
     arg0->view.pos.y = 0.0f;
     arg0->view.pos.z = 0.0f;
     if (D_801298e8[arg0->vp].cam->mode == 3) {
-        func_8009b84c(&rot, arg0->lookYaw, arg0->lookPitch, 0.0f);
-        func_80013c14(arg0->follow, &rot, &arg0->view);
+        mtx33_from_euler_deg(&rot, arg0->lookYaw, arg0->lookPitch, 0.0f);
+        hal_MtxMul(arg0->follow, &rot, &arg0->view);
     } else if (D_801288c4 == 0) {
-        func_8009b84c(&rot, arg0->lookYaw, 0.0f, 0.0f);
-        func_80013c14(&arg0->view, &rot, &arg0->view);
+        mtx33_from_euler_deg(&rot, arg0->lookYaw, 0.0f, 0.0f);
+        hal_MtxMul(&arg0->view, &rot, &arg0->view);
     }
     arg0->view.pos.x = savedPos.x;
     arg0->view.pos.y = savedPos.y;
@@ -2220,7 +2220,7 @@ static inline void Vec_Lerp(Vec3f *out, Vec3f *to, Vec3f *from, f32 t) {
     diff.x = to->x - from->x;
     diff.y = to->y - from->y;
     diff.z = to->z - from->z;
-    func_8009b6bc(out, from, t, &diff);
+    Vec_AddScaled(out, from, t, &diff);
 }
 
 void Camera_UpdateCraft(s32 arg0, f32 arg1, f32 arg2, void *arg3, f32 arg4, f32 arg5) {
@@ -2409,7 +2409,7 @@ void Camera_Control(void) {
                             D_800fe60c |= 0x100;
                         }
                         sound_listener_snap_to_camera();
-                        D_800fda98[i][func_800b099c(D_800fda08[i].btnRear)] = 0;
+                        D_800fda98[i][Ctrl_ButtonBitIndex(D_800fda08[i].btnRear)] = 0;
                     } else if (btns & D_800fda08[i].btnCycle) {
                         if (cur->aimMode == 0) {
                             D_800fe60c &= ~0x100;
@@ -2605,9 +2605,9 @@ void Camera_RestoreMode(s32 arg0) {
 }
 
 void Camera_SetupForCraft(CameraDef *arg0, s32 arg1, void *arg2, f32 arg3, s32 arg4) {
-    extern void func_80013e38(Mtx3x4 *, Vec3f *, Vec3f *);
+    extern void hal_MtxTransformPoint(Mtx3x4 *, Vec3f *, Vec3f *);
     extern void hal_MtxIdentity(Mtx3x4 *);
-    extern void func_8009b690(Vec3f *, f32, Vec3f *);
+    extern void Vec_Scale(Vec3f *, f32, Vec3f *);
     extern Mtx3x4 D_80092ce4;
     extern LookLimit_u15 D_800fbd34[];
     extern Mtx3x4 D_80128650;
@@ -2628,15 +2628,15 @@ void Camera_SetupForCraft(CameraDef *arg0, s32 arg1, void *arg2, f32 arg3, s32 a
         cam->maxSpeed = arg0->speed;
         cam->baseSpeed = arg0->speed;
         cam->speed = arg0->speed;
-        func_8009b690(&cam->pos, arg3, &arg0->pos);
+        Vec_Scale(&cam->pos, arg3, &arg0->pos);
         cam->view.pos.x = cam->pos.x;
         cam->view.pos.y = cam->pos.y;
         cam->view.pos.z = cam->pos.z;
-        func_8009b690(&cam->euler, arg3, &arg0->euler);
-        func_8009b690(&cam->offset, arg3, &arg0->offset);
-        func_8009b690(&cam->offsetAlt, arg3, &arg0->offset);
-        func_8009b690(&cam->targetOffset, arg3, &arg0->targetOffset);
-        func_8009b690(&cam->lerpFrom, arg3, &arg0->targetOffset);
+        Vec_Scale(&cam->euler, arg3, &arg0->euler);
+        Vec_Scale(&cam->offset, arg3, &arg0->offset);
+        Vec_Scale(&cam->offsetAlt, arg3, &arg0->offset);
+        Vec_Scale(&cam->targetOffset, arg3, &arg0->targetOffset);
+        Vec_Scale(&cam->lerpFrom, arg3, &arg0->targetOffset);
         switch (cam->type) {
             case 1:
                 cam->follow = &D_80128988[arg1].orient;
@@ -2651,7 +2651,7 @@ void Camera_SetupForCraft(CameraDef *arg0, s32 arg1, void *arg2, f32 arg3, s32 a
                 cam->eulerSrc = &D_80128988[arg1].eulerCopy;
                 cam->view = *(Mtx3x4 *)cam->follow;
                 local = cam->offset;
-                func_80013e38(&cam->view, &local, &p);
+                hal_MtxTransformPoint(&cam->view, &local, &p);
                 cam->view.pos.x = p.x;
                 cam->view.pos.y = p.y;
                 cam->view.pos.z = p.z;
@@ -2666,8 +2666,8 @@ void Camera_SetupForCraft(CameraDef *arg0, s32 arg1, void *arg2, f32 arg3, s32 a
                 cam->follow = &D_80128988[arg1].orient;
                 cam->targetMtx = &D_80128988[arg1].orient;
                 cam->view = *(Mtx3x4 *)cam->targetMtx;
-                func_8009b690(&local, 0.25f, &arg0->pos);
-                func_80013e38(&cam->view, &local, &p);
+                Vec_Scale(&local, 0.25f, &arg0->pos);
+                hal_MtxTransformPoint(&cam->view, &local, &p);
                 cam->view.pos.x = p.x;
                 cam->view.pos.y = p.y;
                 cam->view.pos.z = p.z;
@@ -2756,7 +2756,7 @@ static inline void Camera_ResetState_u16(ShipObj_u16 *cam) {
 }
 
 void Camera_StartExplodeView(Craft2A0_u16 *arg0) {
-    extern s16 func_80003b60(void);
+    extern s16 Rand_Next(void);
     extern double fabs(double);
     extern Craft2A0_u16 D_80128988[];
     extern ShipObj_u16 D_80129500[1][4];
@@ -2778,12 +2778,12 @@ void Camera_StartExplodeView(Craft2A0_u16 *arg0) {
     cam->mode = 0;
     cam->maxSpeed = 0.0f;
     cam->speed = 0.0f;
-    cam->restDist = (f32)((fabs(((f32)(func_80003b60() & 0x7F) - 64.0f) / 6.4f) + 10.0) * 0.25);
+    cam->restDist = (f32)((fabs(((f32)(Rand_Next() & 0x7F) - 64.0f) / 6.4f) + 10.0) * 0.25);
     cam->orbitDistRate = 0.0f;
     cam->rollRate = 0.075f;
-    cam->lookYaw = (f32)fabs(((f32)(func_80003b60() & 0x7F) - 64.0f) / 0.17777778f);
+    cam->lookYaw = (f32)fabs(((f32)(Rand_Next() & 0x7F) - 64.0f) / 0.17777778f);
     cam->orbitYawRate = 0.0f;
-    cam->lookPitch = (f32)fabs(((f32)(func_80003b60() & 0x7F) - 64.0f) / 1.0666667f);
+    cam->lookPitch = (f32)fabs(((f32)(Rand_Next() & 0x7F) - 64.0f) / 1.0666667f);
     cam->offset.x = 0.0f;
     cam->offset.y = 0.0f;
     cam->offset.z = 0.0f;
@@ -2864,11 +2864,11 @@ static inline void Camera_ResetState_u17(ShipObj_u17 *cam) {
 
 void Camera_StartDeathView(CraftVars_u17 *arg0) {
     extern f64 fabs(f64);
-    extern s32 func_80003b60(void);
+    extern s32 Rand_Next(void);
     extern void quat_rotate_vector(Quat_u17 *, Vec3f *, Vec3f *);
     extern void quat_from_cardinal_axis_angle(Quat_u17 *, u8, f32);
-    extern void func_8009b62c(Vec3f *);
-    extern void func_8009b690(Vec3f *, f32, Vec3f *);
+    extern void Vec_SafeNormalize(Vec3f *);
+    extern void Vec_Scale(Vec3f *, f32, Vec3f *);
     extern CraftVars_u17 D_80128988[];
     extern ShipObj_u17 D_80129500[][4];
     extern Slot144_u17 D_801298e8[];
@@ -2881,7 +2881,7 @@ void Camera_StartDeathView(CraftVars_u17 *arg0) {
     Vec3f d;
     Quat_u17 q;
 
-    if (D_801298e8[arg0->player].cam->mode == 3 && (func_80003b60() & 3) != 0) {
+    if (D_801298e8[arg0->player].cam->mode == 3 && (Rand_Next() & 3) != 0) {
         return;
     }
 
@@ -2892,7 +2892,7 @@ void Camera_StartDeathView(CraftVars_u17 *arg0) {
     cam->restDist = 1.0f;
     cam->groundClearance = 1.5f;
 
-    kind = (u16)(func_80003b60() & 3);
+    kind = (u16)(Rand_Next() & 3);
     if (D_801298e8[arg0->player].cam->mode == 2) {
         kind = 3;
     }
@@ -2912,18 +2912,18 @@ void Camera_StartDeathView(CraftVars_u17 *arg0) {
             cam->targetOffset.y = 0.0f;
             cam->targetOffset.z = 0.0f;
             dir.y = 0.0f;
-            func_8009b62c(&dir);
-            func_8009b690(&d, 2.0f * arg0->speed, &dir);
+            Vec_SafeNormalize(&dir);
+            Vec_Scale(&d, 2.0f * arg0->speed, &dir);
             p.x = orient->pos.x;
             p.y = orient->pos.y;
             p.z = orient->pos.z;
             p.x = d.x + p.x;
             p.y = d.y + p.y;
             p.z = d.z + p.z;
-            quat_from_cardinal_axis_angle(&q, 1, ((f32)(func_80003b60() & 0x7F) - 64.0f) / 0.7111111f);
+            quat_from_cardinal_axis_angle(&q, 1, ((f32)(Rand_Next() & 0x7F) - 64.0f) / 0.7111111f);
             dir.y = 0.0f;
-            func_8009b62c(&dir);
-            func_8009b690(&dir, (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) * 0.015625f)) + 1.0), &dir);
+            Vec_SafeNormalize(&dir);
+            Vec_Scale(&dir, (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) * 0.015625f)) + 1.0), &dir);
             quat_rotate_vector(&q, &dir, &d);
             p.x = d.x + p.x;
             p.y = d.y + p.y;
@@ -2936,10 +2936,10 @@ void Camera_StartDeathView(CraftVars_u17 *arg0) {
         case 1:
             cam->type = 2;
             cam->mode = 4;
-            cam->restDist = (f32)((fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 6.4f)) + 10.0) * 0.25);
+            cam->restDist = (f32)((fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 6.4f)) + 10.0) * 0.25);
             cam->orbitDistRate = -0.125f;
-            cam->lookYaw = fabsf(((f32)(func_80003b60() & 0x7F) - 64.0f) / 0.17777778f);
-            if (fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) * 0.015625f)) < 0.5) {
+            cam->lookYaw = fabsf(((f32)(Rand_Next() & 0x7F) - 64.0f) / 0.17777778f);
+            if (fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) * 0.015625f)) < 0.5) {
                 cam->orbitYawRate = 45.0f;
             } else {
                 cam->orbitYawRate = -45.0f;
@@ -2955,16 +2955,16 @@ void Camera_StartDeathView(CraftVars_u17 *arg0) {
             cam->mode = 4;
             cam->maxSpeed = 5.0f;
             cam->speed = 5.0f;
-            cam->restDist = (f32)((fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 6.4f)) + 10.0) * 0.25);
+            cam->restDist = (f32)((fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 6.4f)) + 10.0) * 0.25);
             cam->orbitDistRate = 0.0f;
             cam->rollRate = 0.075f;
             cam->flags |= 0x40;
-            cam->lookYaw = fabsf(((f32)(func_80003b60() & 0x7F) - 64.0f) / 0.17777778f);
+            cam->lookYaw = fabsf(((f32)(Rand_Next() & 0x7F) - 64.0f) / 0.17777778f);
             cam->orbitYawRate = 0.0f;
-            if (fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) * 0.015625f)) < 0.5) {
+            if (fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) * 0.015625f)) < 0.5) {
                 cam->lookYaw = -cam->lookYaw;
             }
-            cam->lookPitch = fabsf(((f32)(func_80003b60() & 0x7F) - 64.0f) / 1.0666667f);
+            cam->lookPitch = fabsf(((f32)(Rand_Next() & 0x7F) - 64.0f) / 1.0666667f);
             cam->offset.x = 0.0f;
             cam->offset.y = 0.0f;
             cam->offset.z = 0.0f;
@@ -2977,7 +2977,7 @@ void Camera_StartDeathView(CraftVars_u17 *arg0) {
             cam->speed = 6.0f;
             cam->restDist = 0.625f;
             cam->orbitDistRate = 0.0f;
-            cam->offset.x = (((f32)(func_80003b60() & 0x7F) - 64.0f) / 21.333334f) * 0.25f;
+            cam->offset.x = (((f32)(Rand_Next() & 0x7F) - 64.0f) / 21.333334f) * 0.25f;
             cam->offset.y = -0.375f;
             cam->offset.z = -0.75f;
             cam->rollRate = 0.05f;
@@ -3016,9 +3016,9 @@ void Camera_StartDeathView(CraftVars_u17 *arg0) {
 }
 
 void Camera_UpdateTowView(s32 arg0, f32 arg1) {
-    extern void func_80013e38(Mtx3x4_u18 *, Vec3f_u18 *, Vec3f_u18 *);
-    extern void func_8009b62c(Vec3f_u18 *);
-    extern void func_8009b690(Vec3f_u18 *, f32, Vec3f_u18 *);
+    extern void hal_MtxTransformPoint(Mtx3x4_u18 *, Vec3f_u18 *, Vec3f_u18 *);
+    extern void Vec_SafeNormalize(Vec3f_u18 *);
+    extern void Vec_Scale(Vec3f_u18 *, f32, Vec3f_u18 *);
     extern PosObj D_80128650;
 
     if (D_80092c8c == 0) {
@@ -3032,7 +3032,7 @@ void Camera_UpdateTowView(s32 arg0, f32 arg1) {
             v1.x = 0.0f;
             v1.y = -1.0f;
             v1.z = 0.75f;
-            func_80013e38(ship->mtx, &v1, &v1);
+            hal_MtxTransformPoint(ship->mtx, &v1, &v1);
             v2.x = ship->posObj->pos.x;
             v2.y = ship->posObj->pos.y;
             v2.z = ship->posObj->pos.z;
@@ -3041,8 +3041,8 @@ void Camera_UpdateTowView(s32 arg0, f32 arg1) {
             v1.z -= v2.z;
             v3 = v1;
             v3.y = 0.0f;
-            func_8009b62c(&v3);
-            func_8009b690(&v3, 2.0f, &v3);
+            Vec_SafeNormalize(&v3);
+            Vec_Scale(&v3, 2.0f, &v3);
             v3.x = v1.x + v3.x;
             v3.y = v1.y + v3.y;
             v3.z = v1.z + v3.z;
@@ -3156,7 +3156,7 @@ static inline void Camera_HandOff_u19(s32 v, ShipObj_u19 *src, ShipObj_u19 *dst,
 
 void Camera_TrackObject(s32 arg0, u16 arg1) {
     extern ObjNode_u19 *Obj_Get(u16);
-    extern void func_8009ae20(Mtx3x4 *, Vec3f *, Vec3f *);
+    extern void mtx43_decompose_pos_euler(Mtx3x4 *, Vec3f *, Vec3f *);
     extern Mtx3x4 D_80128650;
     extern ShipObj_u19 D_80129500[1][4];
     extern Slot144_u19 D_801298e8[];
@@ -3195,7 +3195,7 @@ void Camera_TrackObject(s32 arg0, u16 arg1) {
         cam->maxSpeed = 3.5f;
         cam->baseSpeed = 3.5f;
         cam->view = D_801298e8[arg0].cam->view;
-        func_8009ae20(&cam->view, &cam->pos, &cam->euler);
+        mtx43_decompose_pos_euler(&cam->view, &cam->pos, &cam->euler);
 
         if (D_801298e8[arg0].cam->type == 4) {
             Camera_Switch(arg0, 3, 1);
@@ -3206,8 +3206,8 @@ void Camera_TrackObject(s32 arg0, u16 arg1) {
 }
 
 void Camera_UpdateCutscene(s32 arg0, ShipObj_u20 *arg1) {
-    extern s16 func_80003b60(void);
-    extern void func_80013e38(void *, Vec3f *, Vec3f *);
+    extern s16 Rand_Next(void);
+    extern void hal_MtxTransformPoint(void *, Vec3f *, Vec3f *);
     extern ObjNode_u20 *Obj_Get(u16);
     extern double fabs(double);
     extern Slot144_u20 D_801298e8[];
@@ -3231,9 +3231,9 @@ void Camera_UpdateCutscene(s32 arg0, ShipObj_u20 *arg1) {
     arg1->speed = 0.0f;
     arg1->maxSpeed = 0.0f;
 
-    if (fabs(((f32)(func_80003b60() & 0x7F) - 64.0f) * 0.015625f) > 0.5) {
+    if (fabs(((f32)(Rand_Next() & 0x7F) - 64.0f) * 0.015625f) > 0.5) {
         side = 37.5f;
-        if (fabs(((f32)(func_80003b60() & 0x7F) - 64.0f) * 0.015625f) > 0.5) {
+        if (fabs(((f32)(Rand_Next() & 0x7F) - 64.0f) * 0.015625f) > 0.5) {
             side = -37.5f;
         }
         local.x = side;
@@ -3244,7 +3244,7 @@ void Camera_UpdateCutscene(s32 arg0, ShipObj_u20 *arg1) {
         arg1->targetOffset.z = 0.0f;
     } else {
         side = 50.0f;
-        if (fabs(((f32)(func_80003b60() & 0x7F) - 64.0f) * 0.015625f) > 0.5) {
+        if (fabs(((f32)(Rand_Next() & 0x7F) - 64.0f) * 0.015625f) > 0.5) {
             side = -50.0f;
         }
         local.x = side;
@@ -3260,7 +3260,7 @@ void Camera_UpdateCutscene(s32 arg0, ShipObj_u20 *arg1) {
         if (inst != NULL) {
             arg1->flags = 0x33;
             arg1->targetMtx = &inst->mtx;
-            func_80013e38(arg1->targetMtx, &local, &arg1->pos);
+            hal_MtxTransformPoint(arg1->targetMtx, &local, &arg1->pos);
             arg1->lerpFrom = arg1->targetOffset;
             arg1->follow = NULL;
             arg1->eulerSrc = NULL;
@@ -3332,14 +3332,14 @@ static inline void Camera_ResetState_u21(ShipObj_u21 *cam) {
 void Camera_StartCutscene(s32 arg0, char *arg1) {
     extern ObjNode_u21 *Obj_Get(u16);
     extern CutsceneActor *Actor_Find(char *);
-    extern void func_8009ae20(Mtx3x4 *, Vec3f *, Vec3f *);
+    extern void mtx43_decompose_pos_euler(Mtx3x4 *, Vec3f *, Vec3f *);
     extern ShipObj_u21 D_80129500[1][4];
     extern Slot144_u21 D_801298e8[];
 
     Vec3f unusedPos;
     ShipObj_u21 *cam;
 
-    func_800edcc8();
+    hud_target_visibility();
     if (D_800fe610 != 0 && D_800fe610 != 7) {
         return;
     }
@@ -3357,14 +3357,14 @@ void Camera_StartCutscene(s32 arg0, char *arg1) {
         u8 *targetName;
 
         cam->pos = actor->pos;
-        func_8009b84c(&cam->view, 0.0f, 0.0f, 0.0f);
+        mtx33_from_euler_deg(&cam->view, 0.0f, 0.0f, 0.0f);
         sincos_rotate_buffer_scaled(&cam->view, actor->rx);
         rot_matrix_angle_neg_call(&cam->view, actor->ry);
         rot_matrix_angle_fill(&cam->view, actor->rz);
         cam->view.pos.x = cam->pos.x;
         cam->view.pos.y = cam->pos.y;
         cam->view.pos.z = cam->pos.z;
-        func_8009ae20(&cam->view, &unusedPos, &cam->euler);
+        mtx43_decompose_pos_euler(&cam->view, &unusedPos, &cam->euler);
         camera_clamp_above_terrain(cam);
         cam->respawnTimer = actor->duration;
 
@@ -3434,8 +3434,8 @@ void Camera_Respawn(s32 arg0, u8 *arg1) {
                     }
                     return;
                 case 1:
-                    func_800f2154(0);
-                    func_800a12a0(st, 0);
+                    craft_contrail_stop_all(0);
+                    Craft_PlaceAtStart(st, 0);
                     break;
                 case 38:
                     D_80092ce0 = nextName;
@@ -3519,7 +3519,7 @@ void Camera_RenderViews(void) {
                 frame_counter_reset();
                 saved2C = slot->f2C;
                 saved30 = slot->f30;
-                func_800b89e8(&slot->f2C, &slot->f30);
+                Cockpit_GetClipRange(&slot->f2C, &slot->f30);
                 Model_InitSystem(1);
                 dl_append_rect_arg_a_set(0);
                 dl_append_rect_arg_b_set(1);
@@ -3564,9 +3564,9 @@ void Camera_ApplyView(s32 arg0, void *arg1) {
 }
 
 void Camera_SetPosEuler(void *arg0, Vec3_8004a778 *arg1, Vec3_8004a778 *arg2) {
-    extern void func_8009b110(void *);
+    extern void Mtx_FromPosEuler(void *);
 
-    func_8009b110((u8 *)arg0 + 0x28);
+    Mtx_FromPosEuler((u8 *)arg0 + 0x28);
     *(Vec3_8004a778 *)((u8 *)arg0 + 0x10) = *arg1;
     *(Vec3_8004a778 *)((u8 *)arg0 + 0x1C) = *arg2;
 }

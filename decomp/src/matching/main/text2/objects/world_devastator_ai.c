@@ -423,23 +423,23 @@ extern s32 D_8012a490;
 extern s32 D_8012a4f0;
 extern void *D_801217d4;
 
-extern void func_800e3b5c(AiState *, void *, s32);
-extern void func_800e4374(AiState *, f32, f32, f32, f32);
-extern void func_800e4674(AiState *, f32, f32, f32, f32, void *, s32, f32, f32, s32);
-extern void func_800e431c(AiState *, s32);
-extern void func_800e4860(s32, f32, s32);
-extern s16 func_800e44ec(void *);
-extern void func_80013f98(Vec3f *, Vec3f *, Vec3f *);
+extern void Ai_InitHealth(AiState *, void *, s32);
+extern void ai_target_cone_init(AiState *, f32, f32, f32, f32);
+extern void ai_set_weapon_slot(AiState *, f32, f32, f32, f32, void *, s32, f32, f32, s32);
+extern void Ai_SetMode(AiState *, s32);
+extern void ai_set_weapon_sub_delay(s32, f32, s32);
+extern s16 ai_get_target_id(void *);
+extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
 extern f32 math_acos_via_asin_complement(f32);
 extern void rot_matrix_angle_neg_call(Mtx *, f32);
 extern void sincos_rotate_buffer_apply(Mtx *, f32);
 extern void rot_matrix_angle_fill_b(Mtx *, f32);
 extern f32 hal_VecNormalizeTo(Vec3f *, Vec3f *);
 extern f32 three_component_dot_product(Vec3f *, Vec3f *);
-extern u8 func_800e217c(void *);
-extern u8 func_800e2468(void *);
-extern void func_800e4510(void *);
-extern void func_800e45b0(TurretVars_u6 *, void *, s32, Vec3f *);
+extern u8 ai_has_valid_target(void *);
+extern u8 ai_is_target_in_cone(void *);
+extern void ai_clear_target(void *);
+extern void ai_predict_target_pos(TurretVars_u6 *, void *, s32, Vec3f *);
 extern void *Actor_Find(void *);
 extern u8 hob_hardpoint_iter_begin(void *, char *);
 extern ActorInfo *Obj_Get(u16);
@@ -478,7 +478,7 @@ void Devastator_OnAiReset_B(TurretArg *arg0) {
 
     obj->f_0xac = 0;
     obj->ai->f_0x1a7 = 1;
-    func_800e3b5c(obj->ai, vars->f_0x60, 0);
+    Ai_InitHealth(obj->ai, vars->f_0x60, 0);
 
     obj->f_0x94 = *(f32 *)((u8 *)vars + D_801288b4 * 4 + 0x88) * 30.0f;
     obj->f_0x9c = 0;
@@ -497,7 +497,7 @@ void Devastator_OnAiReset_B(TurretArg *arg0) {
         if (c > 70.0f) c = 70.0f;
     }
 
-    func_800e4374(obj->ai, a, b, c, d);
+    ai_target_cone_init(obj->ai, a, b, c, d);
 
     switch (obj->weaponType) {
         case 0:
@@ -512,23 +512,23 @@ void Devastator_OnAiReset_B(TurretArg *arg0) {
         case 3:
             fn = Devastator_AimGun_C;
         common_fire:
-            func_800e4674(obj->ai, vars->f_0x98, vars->f_0x9c, vars->f_0xa0, vars->f_0xa4, fn, 0, D_80093f9c[obj->weaponType].f_0x24, 15.0f, 0);
+            ai_set_weapon_slot(obj->ai, vars->f_0x98, vars->f_0x9c, vars->f_0xa0, vars->f_0xa4, fn, 0, D_80093f9c[obj->weaponType].f_0x24, 15.0f, 0);
             break;
         case 4:
-            func_800e4674(obj->ai, vars->f_0x98, vars->f_0x9c, vars->f_0xa0, vars->f_0xa4, Devastator_AimGun_E, 0, D_80093f9c[obj->weaponType].f_0x24, 50.0f, 0);
+            ai_set_weapon_slot(obj->ai, vars->f_0x98, vars->f_0x9c, vars->f_0xa0, vars->f_0xa4, Devastator_AimGun_E, 0, D_80093f9c[obj->weaponType].f_0x24, 50.0f, 0);
             obj->f_0xa0 = *(s32 *)((u8 *)vars + D_801288b4 * 4 + 0xa8);
             break;
     }
 
     if ((((u32)vars << 1) & 1U)) { do { do { do { vars->f_0xa8 = (s32)vars; vars->f_0x84 = (f32)(s32)vars; } while (0); } while (0); } while (0); }
-    func_800e431c(obj->ai, 1);
+    Ai_SetMode(obj->ai, 1);
 }
 
 s32 Devastator_AimGun_A(UnkArg0 *arg0) {
     extern Unk93f9c D_80093f9c;
     extern void hob_inst_get_hardpoint(s32, char *, s32, Mat43 *, Mat43 *, s32);
-    extern u8 func_800e49fc(s32, Mat43 *, f32, s32, f32 *);
-    extern void func_800e4ab8(s32, s32, Mat43 *, Unk93fb4 *, s32, f32, f32);
+    extern u8 ai_check_line_of_fire_offset(s32, Mat43 *, f32, s32, f32 *);
+    extern void ai_fire_projectile(s32, s32, Mat43 *, Unk93fb4 *, s32, f32, f32);
     extern void sndAddEmitter(s32, UnkObj *, void *, f32, f32, s32, s32, s32, s32);
 
     Mat43 sp28;
@@ -539,10 +539,10 @@ s32 Devastator_AimGun_A(UnkArg0 *arg0) {
     UnkObj *obj = arg0->obj;
     hob_inst_get_hardpoint(obj->f_0x30, "a_b", 0, &sp28, &sp88, 0);
     hob_inst_get_hardpoint(obj->f_0x30, "a_b", 1, &sp58, &sp88, 1);
-    if (func_800e49fc(obj->f_0x38, &sp28, 0.5f, 0, &spB8) == 1 &&
-        func_800e49fc(obj->f_0x38, &sp58, 0.5f, 0, &spBC) == 1) {
-        func_800e4ab8(obj->f_0x38, 2, &sp28, &D_80093f9c.items[obj->f_0xa4], 0, D_80093f9c.items[obj->f_0xa4].f_0xc, spB8);
-        func_800e4ab8(obj->f_0x38, 2, &sp58, &D_80093f9c.items[obj->f_0xa4], 0, D_80093f9c.items[obj->f_0xa4].f_0xc, spBC);
+    if (ai_check_line_of_fire_offset(obj->f_0x38, &sp28, 0.5f, 0, &spB8) == 1 &&
+        ai_check_line_of_fire_offset(obj->f_0x38, &sp58, 0.5f, 0, &spBC) == 1) {
+        ai_fire_projectile(obj->f_0x38, 2, &sp28, &D_80093f9c.items[obj->f_0xa4], 0, D_80093f9c.items[obj->f_0xa4].f_0xc, spB8);
+        ai_fire_projectile(obj->f_0x38, 2, &sp58, &D_80093f9c.items[obj->f_0xa4], 0, D_80093f9c.items[obj->f_0xa4].f_0xc, spBC);
         sndAddEmitter(0, obj, obj->f_0x24, 12.0f, 0.3f, 0, 21, 110, 60);
         obj->f_0x98 = 0;
     }
@@ -552,8 +552,8 @@ s32 Devastator_AimGun_A(UnkArg0 *arg0) {
 s32 Devastator_AimGun_B(UnkArg0 *arg0) {
     extern Unk93f9c D_80093f9c;
     extern void hob_inst_get_hardpoint(s32, char *, s32, Mat43 *, Mat43 *, s32);
-    extern u8 func_800e49fc(s32, Mat43 *, f32, s32, f32 *);
-    extern void func_800e4ab8(s32, s32, Mat43 *, Unk93fb4 *, s32, f32, f32);
+    extern u8 ai_check_line_of_fire_offset(s32, Mat43 *, f32, s32, f32 *);
+    extern void ai_fire_projectile(s32, s32, Mat43 *, Unk93fb4 *, s32, f32, f32);
     extern void sndAddEmitter(s32, UnkObj *, void *, f32, f32, s32, s32, s32, s32);
 
     Mat43 sp28;
@@ -564,10 +564,10 @@ s32 Devastator_AimGun_B(UnkArg0 *arg0) {
     UnkObj *obj = arg0->obj;
     hob_inst_get_hardpoint(obj->f_0x30, "a_b", 0, &sp28, &sp88, 0);
     hob_inst_get_hardpoint(obj->f_0x30, "a_b", 1, &sp58, &sp88, 1);
-    if (func_800e49fc(obj->f_0x38, &sp28, 0.5f, 0, &spB8) == 1 &&
-        func_800e49fc(obj->f_0x38, &sp58, 0.5f, 0, &spBC) == 1) {
-        func_800e4ab8(obj->f_0x38, 2, &sp28, &D_80093f9c.items[obj->f_0xa4], 0, D_80093f9c.items[obj->f_0xa4].f_0xc, spB8);
-        func_800e4ab8(obj->f_0x38, 2, &sp58, &D_80093f9c.items[obj->f_0xa4], 0, D_80093f9c.items[obj->f_0xa4].f_0xc, spBC);
+    if (ai_check_line_of_fire_offset(obj->f_0x38, &sp28, 0.5f, 0, &spB8) == 1 &&
+        ai_check_line_of_fire_offset(obj->f_0x38, &sp58, 0.5f, 0, &spBC) == 1) {
+        ai_fire_projectile(obj->f_0x38, 2, &sp28, &D_80093f9c.items[obj->f_0xa4], 0, D_80093f9c.items[obj->f_0xa4].f_0xc, spB8);
+        ai_fire_projectile(obj->f_0x38, 2, &sp58, &D_80093f9c.items[obj->f_0xa4], 0, D_80093f9c.items[obj->f_0xa4].f_0xc, spBC);
         sndAddEmitter(0, obj, obj->f_0x24, 12.0f, 0.3f, 0, 21, 110, 60);
         obj->f_0x98 = 0;
     }
@@ -576,21 +576,21 @@ s32 Devastator_AimGun_B(UnkArg0 *arg0) {
 
 s32 Devastator_AimGun_C(UnkArg0 *arg0, s32 arg1) {
     extern void hob_inst_get_hardpoint(s32, char *, s32, Mat43 *, s32, s32);
-    extern u8 func_800e49fc(s32, Mat43 *, f32, s32, f32 *);
-    extern void func_800e4ab8(s32, s32, Mat43 *, Unk93fb4 *, s32, f32, f32);
+    extern u8 ai_check_line_of_fire_offset(s32, Mat43 *, f32, s32, f32 *);
+    extern void ai_fire_projectile(s32, s32, Mat43 *, Unk93fb4 *, s32, f32, f32);
     extern void sndAddEmitter(s32, UnkObj *, void *, f32, f32, s32, s32, s32, s32);
 
     Mat43 sp28;
     f32 sp58;
     UnkObj *obj = arg0->obj;
     if (arg1 != 2) {
-        func_800e4860(obj->f_0x38, 1.0f / 15.0f, 0);
+        ai_set_weapon_sub_delay(obj->f_0x38, 1.0f / 15.0f, 0);
         hob_inst_get_hardpoint(obj->f_0x30, "a_b_c", arg1, &sp28, 0, 0);
     } else {
         hob_inst_get_hardpoint(obj->f_0x30, "a_b_c", 2, &sp28, 0, 0);
     }
-    if (func_800e49fc(obj->f_0x38, &sp28, 0.5f, 0, &sp58) == 1) {
-        func_800e4ab8(obj->f_0x38, 2, &sp28, &D_80093fb4[obj->f_0xa4], 0, ((f32 *)&D_80093fb4[obj->f_0xa4])[3], sp58);
+    if (ai_check_line_of_fire_offset(obj->f_0x38, &sp28, 0.5f, 0, &sp58) == 1) {
+        ai_fire_projectile(obj->f_0x38, 2, &sp28, &D_80093fb4[obj->f_0xa4], 0, ((f32 *)&D_80093fb4[obj->f_0xa4])[3], sp58);
         sndAddEmitter(0, obj, obj->f_0x24, 12.0f, 0.3f, 0, 21, 110, 60);
         obj->f_0x98 = 0;
     }
@@ -599,8 +599,8 @@ s32 Devastator_AimGun_C(UnkArg0 *arg0, s32 arg1) {
 
 s32 Devastator_AimGun_D(UnkArg0 *arg0, s32 arg1) {
     extern void hob_inst_get_hardpoint(s32, char *, s32, Mat43 *, s32, s32);
-    extern u8 func_800e49fc(s32, Mat43 *, f32, s32, f32 *);
-    extern void func_800e4ab8(s32, s32, Mat43 *, Unk93fb4 *, s32, f32, f32);
+    extern u8 ai_check_line_of_fire_offset(s32, Mat43 *, f32, s32, f32 *);
+    extern void ai_fire_projectile(s32, s32, Mat43 *, Unk93fb4 *, s32, f32, f32);
     extern void sndAddEmitter(s32, UnkObj *, void *, f32, f32, s32, s32, s32, s32);
 
     Mat43 sp28;
@@ -608,13 +608,13 @@ s32 Devastator_AimGun_D(UnkArg0 *arg0, s32 arg1) {
     UnkObj *obj = arg0->obj;
     switch (arg1) {
     case 0:
-        func_800e4860(obj->f_0x38, 1.0f / 30.0f, 0);
+        ai_set_weapon_sub_delay(obj->f_0x38, 1.0f / 30.0f, 0);
     case 1:
         hob_inst_get_hardpoint(obj->f_0x30, "a_b", arg1, &sp28, 0, 0);
         break;
     }
-    if (func_800e49fc(obj->f_0x38, &sp28, 0.5f, 0, &sp58) == 1) {
-        func_800e4ab8(obj->f_0x38, 2, &sp28, &D_80093fb4[obj->f_0xa4], 0, ((f32 *)&D_80093fb4[obj->f_0xa4])[3], sp58);
+    if (ai_check_line_of_fire_offset(obj->f_0x38, &sp28, 0.5f, 0, &sp58) == 1) {
+        ai_fire_projectile(obj->f_0x38, 2, &sp28, &D_80093fb4[obj->f_0xa4], 0, ((f32 *)&D_80093fb4[obj->f_0xa4])[3], sp58);
         sndAddEmitter(0, obj, obj->f_0x24, 12.0f, 0.3f, 0, 21, 110, 60);
         obj->f_0x98 = 0;
     }
@@ -623,10 +623,10 @@ s32 Devastator_AimGun_D(UnkArg0 *arg0, s32 arg1) {
 
 s32 Devastator_AimGun_E(TurretArg_u5 *arg0) {
     extern W93f9c D_80093f9c;
-    extern Vec3 *func_800e4474(void *, Mat43 *);
+    extern Vec3 *ai_get_target_pose(void *, Mat43 *);
     extern void hob_inst_get_hardpoint(void *, char *, u16, Mat43 *, s32, s32);
-    extern u8 func_800e49fc(void *, Mat43 *, f32, s32, f32 *);
-    extern u16 func_800e4ab8(void *, s32, Mat43 *, WeaponInfo_u5 *, s32, f32, f32);
+    extern u8 ai_check_line_of_fire_offset(void *, Mat43 *, f32, s32, f32 *);
+    extern u16 ai_fire_projectile(void *, s32, Mat43 *, WeaponInfo_u5 *, s32, f32, f32);
     extern void actor_send_msg(u16, s32, void *);
     extern void sndAddEmitter(s32, TurretObj_u5 *, Vec3 *, f32, f32, s32, s32, s32, s32);
 
@@ -645,7 +645,7 @@ s32 Devastator_AimGun_E(TurretArg_u5 *arg0) {
         return 0;
     }
 
-    v = func_800e4474(obj->ai, &mtx);
+    v = ai_get_target_pose(obj->ai, &mtx);
     if (obj->vars->f_0xb4 * 0.25f < v->y) {
         return 0;
     }
@@ -658,12 +658,12 @@ s32 Devastator_AimGun_E(TurretArg_u5 *arg0) {
     hob_inst_get_hardpoint(obj->model, bone, (u16)(obj->barrel & 1), &mtx, 0, 0);
     obj->barrel = (obj->barrel + 1) % 4;
 
-    if (func_800e49fc(obj->ai, &mtx, 0.5f, 0, &dist) != 1) {
+    if (ai_check_line_of_fire_offset(obj->ai, &mtx, 0.5f, 0, &dist) != 1) {
         return ret;
     }
 
     msg.type = 0;
-    msg.id = func_800e44ec(obj->ai);
+    msg.id = ai_get_target_id(obj->ai);
     msg.f_0x04 = 0.0f;
     msg.f_0x04 = (f32)(*(s32 *)((u8 *)obj->vars + D_801288b4 * 4 + 0xb0)) * (1.0f / 30.0f);
     msg.f_0x08 = 0.0f;
@@ -671,7 +671,7 @@ s32 Devastator_AimGun_E(TurretArg_u5 *arg0) {
     msg.f_0x10 = -1.0f;
     msg.f_0x14 = 0;
 
-    proj = func_800e4ab8(obj->ai, 0xB, &mtx, &D_80093f9c.items[obj->weaponType], 0, D_80093f9c.items[obj->weaponType].f_0x0c, dist);
+    proj = ai_fire_projectile(obj->ai, 0xB, &mtx, &D_80093f9c.items[obj->weaponType], 0, D_80093f9c.items[obj->weaponType].f_0x0c, dist);
     if (obj->vars->f_0xac != 0) {
         actor_send_msg(proj, 0xA, &msg);
         msg.type = 4;
@@ -687,14 +687,14 @@ s32 Devastator_AimGun_E(TurretArg_u5 *arg0) {
 }
 
 void Devastator_UpdateMove(TurretVars_u6 *t, f32 dt) {
-    extern void func_80013e38(Mtx *, Vec3f *, Vec3f *);
+    extern void hal_MtxTransformPoint(Mtx *, Vec3f *, Vec3f *);
     extern void hal_MtxInverse(Mtx *, Mtx *);
     extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
     extern void quat_from_unit_axis_angle(Quat *, Vec3f *, f32);
     extern f32 vec3_length(Vec3f *);
     extern f32 hal_VecNormalize(Vec3f *);
     extern void pose_to_mtx34_scaled(Mtx *, TurretVars_u6 *, f32);
-    extern void *func_800e4474(void *, ObjBody *);
+    extern void *ai_get_target_pose(void *, ObjBody *);
     extern TurretSpec D_80093f9c[];
 
     Mtx m1;
@@ -709,20 +709,20 @@ void Devastator_UpdateMove(TurretVars_u6 *t, f32 dt) {
     Vec3f a;
     Vec3f b;
 
-    if (func_800e217c(t->ai) == 1 && func_800e2468(t->ai) == 1) {
+    if (ai_has_valid_target(t->ai) == 1 && ai_is_target_in_cone(t->ai) == 1) {
         f32 ang;
 
-        func_800e45b0(t, func_800e4474(t->ai, &targetBody), D_80093f9c[t->type].speed, &lead);
+        ai_predict_target_pos(t, ai_get_target_pose(t->ai, &targetBody), D_80093f9c[t->type].speed, &lead);
         pose_to_mtx34_scaled(&m1, t, 1.0f);
         hal_MtxInverse(&m2, &m1);
-        func_80013e38(&m2, &lead, &curDir);
+        hal_MtxTransformPoint(&m2, &lead, &curDir);
         curDir.x += D_80093f9c[t->type].offset.x * t->scale;
         curDir.y += D_80093f9c[t->type].offset.y * t->scale;
         curDir.z += D_80093f9c[t->type].offset.z * t->scale;
         hal_VecNormalizeTo(&dir, &curDir);
         sincos_rotate_buffer_apply(&m1, t->pitch);
         rot_matrix_angle_neg_call(&m1, t->yaw);
-        func_80013e38(&m1, &D_80093f90, &curDir);
+        hal_MtxTransformPoint(&m1, &D_80093f90, &curDir);
         ang = math_acos_via_asin_complement(three_component_dot_product(&curDir, &dir)) * 57.29578f;
         if (ang > 0.001f) {
             f32 maxStep = t->turnRate * dt;
@@ -732,7 +732,7 @@ void Devastator_UpdateMove(TurretVars_u6 *t, f32 dt) {
             if (maxStep < ang) {
                 ang = maxStep;
             }
-            func_80013f98(&axis, &curDir, &dir);
+            hal_VecCross(&axis, &curDir, &dir);
             hal_VecNormalize(&axis);
             quat_from_unit_axis_angle(&q, &axis, ang);
             quat_rotate_vector(&q, &curDir, &dir);
@@ -744,12 +744,12 @@ void Devastator_UpdateMove(TurretVars_u6 *t, f32 dt) {
             a.y = 0.0f;
             b = axis;
             b.y = 0.0f;
-            func_80013f98(&cross, &a, &b);
+            hal_VecCross(&cross, &a, &b);
             if (!(cross.y >= 0.0f)) {
                 yaw = -yaw;
             }
             rot_matrix_angle_fill_b(&m1, -yaw);
-            func_80013e38(&m1, &dir, &axis);
+            hal_MtxTransformPoint(&m1, &dir, &axis);
             axis.x = 0.0f;
             t->yaw = yaw;
             pitch = math_acos_via_asin_complement(three_component_dot_product(&D_80093f90, &axis) / (vec3_length(&D_80093f90) * vec3_length(&axis))) * 57.29578f;
@@ -769,7 +769,7 @@ void Devastator_UpdateMove(TurretVars_u6 *t, f32 dt) {
             }
         }
     } else {
-        func_800e4510(t->ai);
+        ai_clear_target(t->ai);
     }
 }
 
@@ -848,7 +848,7 @@ void Devastator_SplitDebris(Obj71fc0 *obj, void *model) {
     extern void actor_send_msg(u16, s32, f32 *);
     extern void pose_to_mtx34_scaled(Mat43 *, Obj71fc0 *, f32);
     extern void hal_MtxInverse(Mat43 *, Mat43 *);
-    extern void func_80013e38(Mat43 *, Vec3 *, Vec3 *);
+    extern void hal_MtxTransformPoint(Mat43 *, Vec3 *, Vec3 *);
 
     char name[8];
     Vec3 diff;
@@ -900,7 +900,7 @@ void Devastator_SplitDebris(Obj71fc0 *obj, void *model) {
             diff.x = eng.mtx.m[0][0] - obj->pos.x;
             diff.y = eng.mtx.m[0][1] - obj->pos.y;
             diff.z = eng.mtx.m[0][2] - obj->pos.z;
-            func_80013e38(&m1, &diff, &obj->offsets[i]);
+            hal_MtxTransformPoint(&m1, &diff, &obj->offsets[i]);
 
             shld.scale.x = obj->vars->scale.x * 100.0f;
             shld.scale.y = obj->vars->scale.y * 100.0f;
@@ -920,7 +920,7 @@ void Devastator_SplitDebris(Obj71fc0 *obj, void *model) {
 const char D_80034518[] = "vacu0";
 
 void Devastator_UpdateState(Obj_8007236c *arg0, f32 arg1) {
-    extern void func_80013e38(Mat34 *, Vec3 *, Vec3 *);
+    extern void hal_MtxTransformPoint(Mat34 *, Vec3 *, Vec3 *);
     extern void quat_rotate_vector(Quat *, Vec3 *, Vec3 *);
     extern void drive_trig_pair_step(Quat *, Vec3 *, f32);
     extern void pose_to_mtx34_scaled(Mat34 *, Obj_8007236c *, f32);
@@ -940,18 +940,18 @@ void Devastator_UpdateState(Obj_8007236c *arg0, f32 arg1) {
         arg0->f_0xD8 = arg0->f_0xF9;
         if (arg0->f_0xF9 & 5) {
             if (arg0->f_0xF9 & 1) {
-                func_80013e38(&sp10, &arg0->v_0xB4, &sp60);
-                func_80013e38(&sp10, &arg0->v_0xCC, &sp70);
+                hal_MtxTransformPoint(&sp10, &arg0->v_0xB4, &sp60);
+                hal_MtxTransformPoint(&sp10, &arg0->v_0xCC, &sp70);
             } else {
-                func_80013e38(&sp10, &arg0->v_0xB4, &sp70);
-                func_80013e38(&sp10, &arg0->v_0xCC, &sp60);
+                hal_MtxTransformPoint(&sp10, &arg0->v_0xB4, &sp70);
+                hal_MtxTransformPoint(&sp10, &arg0->v_0xCC, &sp60);
             }
         } else if (arg0->f_0xF9 & 2) {
-            func_80013e38(&sp10, &arg0->v_0xA8, &sp70);
-            func_80013e38(&sp10, &arg0->v_0xC0, &sp60);
+            hal_MtxTransformPoint(&sp10, &arg0->v_0xA8, &sp70);
+            hal_MtxTransformPoint(&sp10, &arg0->v_0xC0, &sp60);
         } else {
-            func_80013e38(&sp10, &arg0->v_0xA8, &sp60);
-            func_80013e38(&sp10, &arg0->v_0xC0, &sp70);
+            hal_MtxTransformPoint(&sp10, &arg0->v_0xA8, &sp60);
+            hal_MtxTransformPoint(&sp10, &arg0->v_0xC0, &sp70);
         }
         arg0->v_0x90.x = sp70.x - sp60.x;
         arg0->v_0x90.y = sp70.y - sp60.y;
@@ -971,41 +971,41 @@ void Devastator_UpdateState(Obj_8007236c *arg0, f32 arg1) {
     case 2: {
         switch (arg0->f_0xF9) {
         case 3:
-            func_80013e38(&sp10, &arg0->v_0xA8, &sp70);
-            func_80013e38(&sp10, &arg0->v_0xB4, &sp60);
+            hal_MtxTransformPoint(&sp10, &arg0->v_0xA8, &sp70);
+            hal_MtxTransformPoint(&sp10, &arg0->v_0xB4, &sp60);
             arg0->f_0xD9 = 1;
             break;
         case 12:
-            func_80013e38(&sp10, &arg0->v_0xA8, &sp60);
-            func_80013e38(&sp10, &arg0->v_0xB4, &sp70);
+            hal_MtxTransformPoint(&sp10, &arg0->v_0xA8, &sp60);
+            hal_MtxTransformPoint(&sp10, &arg0->v_0xB4, &sp70);
             arg0->f_0xD9 = 1;
             break;
         case 6:
-            func_80013e38(&sp10, &arg0->v_0xB4, &sp60);
-            func_80013e38(&sp10, &arg0->v_0xC0, &sp70);
+            hal_MtxTransformPoint(&sp10, &arg0->v_0xB4, &sp60);
+            hal_MtxTransformPoint(&sp10, &arg0->v_0xC0, &sp70);
             arg0->f_0xD9 = 1;
             break;
         case 9:
-            func_80013e38(&sp10, &arg0->v_0xB4, &sp70);
-            func_80013e38(&sp10, &arg0->v_0xC0, &sp60);
+            hal_MtxTransformPoint(&sp10, &arg0->v_0xB4, &sp70);
+            hal_MtxTransformPoint(&sp10, &arg0->v_0xC0, &sp60);
             arg0->f_0xD9 = 1;
             break;
         case 5:
             if (arg0->f_0xD8 & 1) {
-                func_80013e38(&sp10, &arg0->v_0xA8, &sp60);
-                func_80013e38(&sp10, &arg0->v_0xC0, &sp70);
+                hal_MtxTransformPoint(&sp10, &arg0->v_0xA8, &sp60);
+                hal_MtxTransformPoint(&sp10, &arg0->v_0xC0, &sp70);
             } else {
-                func_80013e38(&sp10, &arg0->v_0xA8, &sp70);
-                func_80013e38(&sp10, &arg0->v_0xC0, &sp60);
+                hal_MtxTransformPoint(&sp10, &arg0->v_0xA8, &sp70);
+                hal_MtxTransformPoint(&sp10, &arg0->v_0xC0, &sp60);
             }
             break;
         case 10:
             if (arg0->f_0xD8 & 2) {
-                func_80013e38(&sp10, &arg0->v_0xB4, &sp70);
-                func_80013e38(&sp10, &arg0->v_0xCC, &sp60);
+                hal_MtxTransformPoint(&sp10, &arg0->v_0xB4, &sp70);
+                hal_MtxTransformPoint(&sp10, &arg0->v_0xCC, &sp60);
             } else {
-                func_80013e38(&sp10, &arg0->v_0xB4, &sp60);
-                func_80013e38(&sp10, &arg0->v_0xCC, &sp70);
+                hal_MtxTransformPoint(&sp10, &arg0->v_0xB4, &sp60);
+                hal_MtxTransformPoint(&sp10, &arg0->v_0xCC, &sp70);
             }
             break;
         }
@@ -1214,7 +1214,7 @@ void Devastator_UpdateTilt(UnkObj_u13 *arg0, f32 arg1) {
     f32 ang;
     ang = three_component_dot_product(&sp20, &arg0->f_0x18);
     if (ang < 0.9996f) {
-        func_80013f98(&arg0->f_0x90, &arg0->f_0x18, &sp20);
+        hal_VecCross(&arg0->f_0x90, &arg0->f_0x18, &sp20);
         if (vec3_length(&arg0->f_0x90) > 0.00001f) {
             ang = math_acos_via_asin_complement(ang) * 57.29578f;
             if (ang > arg1 * 3.0f) {
@@ -1235,7 +1235,7 @@ void Devastator_UpdateTilt(UnkObj_u13 *arg0, f32 arg1) {
 }
 
 s32 Devastator_DebrisHandler(ActorArg *arg0, u16 msg, DebrisMsg *arg2) {
-    extern s32 func_80003b60(void);
+    extern s32 Rand_Next(void);
     extern f32 vec3_length(Vec3 *);
     extern void hal_VecNormalize(Vec3 *);
     extern void quat_from_unit_axis_angle(Quat_u14 *, Vec3 *, f32);
@@ -1273,12 +1273,12 @@ s32 Devastator_DebrisHandler(ActorArg *arg0, u16 msg, DebrisMsg *arg2) {
             }
 
             do {
-                obj->rotAxis.x = ((f32)(func_80003b60() & 0x7F) - 64.0f) * (1.0f / 64.0f);
-                obj->rotAxis.y = ((f32)(func_80003b60() & 0x7F) - 64.0f) * (1.0f / 64.0f);
-                obj->rotAxis.z = ((f32)(func_80003b60() & 0x7F) - 64.0f) * (1.0f / 64.0f);
+                obj->rotAxis.x = ((f32)(Rand_Next() & 0x7F) - 64.0f) * (1.0f / 64.0f);
+                obj->rotAxis.y = ((f32)(Rand_Next() & 0x7F) - 64.0f) * (1.0f / 64.0f);
+                obj->rotAxis.z = ((f32)(Rand_Next() & 0x7F) - 64.0f) * (1.0f / 64.0f);
             } while (vec3_length(&obj->rotAxis) == 0.0f);
             hal_VecNormalize(&obj->rotAxis);
-            obj->rotSpeed = ((f32)(func_80003b60() & 0x7F) - 64.0f) / (64.0f / 180.0f);
+            obj->rotSpeed = ((f32)(Rand_Next() & 0x7F) - 64.0f) / (64.0f / 180.0f);
             break;
         }
         case 2:
@@ -1305,7 +1305,7 @@ s32 Devastator_DebrisHandler(ActorArg *arg0, u16 msg, DebrisMsg *arg2) {
 }
 
 void actor_delayed_fx_handler(DevVars *arg0) {
-    extern s16 func_80003b60(void);
+    extern s16 Rand_Next(void);
     extern u16 particle_emitter_create(EmitterParams *);
     extern s32 hob_inst_get_hardpoint(void *, u8 *, s32, ObjFrame *, void *, s32);
     extern f32 World_GetHeight(f32, f32, void *, void *);
@@ -1326,7 +1326,7 @@ void actor_delayed_fx_handler(DevVars *arg0) {
         name[1] = 'a';
         name[2] = 'c';
         name[3] = 'u';
-        name[4] = (func_80003b60() % 7) + '0';
+        name[4] = (Rand_Next() % 7) + '0';
         if (name[4] == '3' || name[4] == '6') {
             name[4] = '0';
         }
@@ -1372,8 +1372,8 @@ void actor_delayed_fx_handler(DevVars *arg0) {
         arg0->smokeForce[3].strength = -35.0f;
         arg0->smokeForce[3].isPoint = 1;
 
-        sizeStart = (f32)((fabs(((f32)(func_80003b60() & 0x7F) - 64.0f) / 42.666668f) + 0.5) * 0.7f);
-        sizeEnd = (f32)((fabs(((f32)(func_80003b60() & 0x7F) - 64.0f) / 42.666668f) + 0.5) * 0.3f);
+        sizeStart = (f32)((fabs(((f32)(Rand_Next() & 0x7F) - 64.0f) / 42.666668f) + 0.5) * 0.7f);
+        sizeEnd = (f32)((fabs(((f32)(Rand_Next() & 0x7F) - 64.0f) / 42.666668f) + 0.5) * 0.3f);
         p.radius = 5.0f;
         p.pos = pos;
         p.vel.x = 0.0f;
@@ -1411,7 +1411,7 @@ void actor_delayed_fx_handler(DevVars *arg0) {
         particle_emitter_add_force_field(em, &arg0->smokeForce[0]);
         particle_emitter_add_force_field(em, &arg0->smokeForce[1]);
 
-        sizeStart = (f32)(fabs(((f32)(func_80003b60() & 0x7F) - 64.0f) * 0.015625f) + 0.6f) * 0.7f;
+        sizeStart = (f32)(fabs(((f32)(Rand_Next() & 0x7F) - 64.0f) * 0.015625f) + 0.6f) * 0.7f;
         sizeEnd = 0.1f;
         p.radius = 5.0f;
         p.pos = pos;

@@ -41,7 +41,7 @@ typedef struct {
     f32 m[12];
 } Mat34_800d8c40;
 
-extern void func_80013e38(void *, void *, void *);
+extern void hal_MtxTransformPoint(void *, void *, void *);
 extern s32 rot_matrix_angle_neg_call(void *, f32);
 extern s32 sincos_rotate_buffer_apply(void *, f32);
 extern f32 Trooper_GunCallback();
@@ -65,8 +65,8 @@ void Trooper_UpdateFollowLeader(Obj_800d8c40 *arg0, f32 arg1) {
         saved = arg0->tf;
         sincos_rotate_buffer_apply(&mat, arg0->unk4C);
         rot_matrix_angle_neg_call(&mat, arg0->unk48);
-        func_80013e38(&mat, &saved.dir, &arg0->tf.dir);
-        func_80013e38(&mat, &saved.up, &arg0->tf.up);
+        hal_MtxTransformPoint(&mat, &saved.dir, &arg0->tf.dir);
+        hal_MtxTransformPoint(&mat, &saved.up, &arg0->tf.up);
         if (ai_is_target_in_alt_cone(arg0->unk38) == 1) {
             if (D_80121733 != 0) {
                 arg0->unk64 = 3;

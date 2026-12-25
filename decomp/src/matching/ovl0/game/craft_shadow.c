@@ -87,7 +87,7 @@ extern s16 D_801288d0;
 extern u16 D_80128c2c;
 extern const char *ovl0_D_800fb6d4[];
 
-extern void func_80003b90(s32);
+extern void Rand_Seed(s32);
 extern void audio_options_apply(void);
 extern f64 fabs(f64);
 extern s32 sprintf(char *, const char *, ...);
@@ -115,7 +115,7 @@ void Demo_SaveSettings(void) {
     D_80121710.f20[1] = 0x7F;
     D_80121710.f20[2] = 0x7F;
     audio_options_apply();
-    func_80003b90(1);
+    Rand_Seed(1);
     ovl0_D_800fb6d0 = 0;
     D_80121758.f2 = 0;
     D_80121758.f3 = 0;

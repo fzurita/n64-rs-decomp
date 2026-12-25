@@ -318,7 +318,7 @@ extern f32 D_80121830;
 extern char D_80127b50[];
 extern f32 D_80127b7c;
 
-extern void func_80013f98(Vec3f *, Vec3f *, Vec3f *);
+extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
 extern TileObj *TileCache_Get(s32, s32, s32);
 extern void TileCache_Touch(TileObj *, f32);
 extern void Water_DrawTile(TerrainTile *, DrawPatch *, u8);
@@ -326,7 +326,7 @@ extern void TileLight_UpdateTile(TerrainTile *);
 extern void TileCache_Age(void);
 extern f32 __sinf(f32);
 extern f32 __cosf(f32);
-extern void func_80013e38(Matrix *, Vec3f *, Vec3f *);
+extern void hal_MtxTransformPoint(Matrix *, Vec3f *, Vec3f *);
 extern void *gsys_malloc(u32, s32);
 extern s32 drive_ring_post_open(s32, s32, s32, char *, s32);
 extern u8 gsys_UnloadResource(s32, s32);
@@ -351,7 +351,7 @@ extern u16 actor_create(void *, void *, s32, s32);
 extern s32 sky_weather_actor_handler(void *, u16, void *);
 extern u32 Level_GetFarTerrainFlags(void);
 extern u32 Level_GetNearTerrainFlags(void);
-extern u8 func_8009f69c(void);
+extern u8 TowCable_IsIdle(void);
 extern void heap_free(void *);
 extern void mem_fill_byte_fast(void *, s32, s32);
 extern void color_rgb_bytes_store(u8, u8, u8);
@@ -462,7 +462,7 @@ void World_ClipSpan(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, f32 arg3) {
     e2.x = v2->x - v0->x;
     e2.y = v2->y - v0->y;
     e2.z = v2->z - v0->z;
-    func_80013f98(&n, &e1, &e2);
+    hal_VecCross(&n, &e1, &e2);
     hal_VecNormalize(&n);
 
     if ((f64)n.y < 0.2 && (f64)n.y > -0.2) {
@@ -961,13 +961,13 @@ void *World_Draw(Vec3f *centre, void **nearList, f32 fovDeg) {
     m.t.x = D_801217e0[0].x;
     m.t.y = D_801217e0[0].y;
     m.t.z = D_801217e0[0].z;
-    func_80013e38(&m, &v, &D_801217e0[1]);
+    hal_MtxTransformPoint(&m, &v, &D_801217e0[1]);
     v.x = -v.x;
-    func_80013e38(&m, &v, &D_801217e0[2]);
+    hal_MtxTransformPoint(&m, &v, &D_801217e0[2]);
     v.y = -v.y;
-    func_80013e38(&m, &v, &D_801217e0[3]);
+    hal_MtxTransformPoint(&m, &v, &D_801217e0[3]);
     v.x = -v.x;
-    func_80013e38(&m, &v, &D_801217e0[4]);
+    hal_MtxTransformPoint(&m, &v, &D_801217e0[4]);
 
     centre->x = (f32)(s32)(D_801217e0[0].x + D_80127990.origin.x * 0.5f) * 2.0f;
     centre->z = (f32)(s32)(D_801217e0[0].z + D_80127990.origin.z * 0.5f) * 2.0f;
@@ -1316,7 +1316,7 @@ s32 World_Handler(GameObj *obj, u16 msg, void *arg2) {
                     wv->farObj.flags &= ~0x30000000;
                     wv->nearObj.flags &= ~0x30000000;
                 }
-                if (D_80121709 == 0 && !(D_80129468 & 1) && !func_8009f69c()) {
+                if (D_80121709 == 0 && !(D_80129468 & 1) && !TowCable_IsIdle()) {
                     D_80129468 |= 0x11;
                     D_801294f8 &= ~0x11;
                 }

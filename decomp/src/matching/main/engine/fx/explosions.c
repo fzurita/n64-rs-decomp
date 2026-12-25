@@ -151,7 +151,7 @@ extern s32 D_80121740;
 extern Rgba_80058988 D_8012a490[16];
 extern Rgba_80058988 D_8012a4f0[16];
 
-extern s32 func_80003b60(void);
+extern s32 Rand_Next(void);
 extern void actor_destroy(u16);
 extern f64 fabs(f64);
 extern void heap_free(void *);
@@ -174,8 +174,8 @@ s32 explosion_sprite_actor_handler(ObjArg *arg0, u16 arg1, void *arg2) {
             InitParams *init = (InitParams *)arg2;
             f32 sc;
             p->flags = 0x100;
-            p->flags |= func_80003b60() & 0x1C00;
-            sc = (((f32)(func_80003b60() & 0xFF) / 255.0f) + 2.5f) * (init->scale * 0.25f);
+            p->flags |= Rand_Next() & 0x1C00;
+            sc = (((f32)(Rand_Next() & 0xFF) / 255.0f) + 2.5f) * (init->scale * 0.25f);
             p->scaleY = sc;
             p->scaleX = sc;
             p->pos = *init->pos;
@@ -232,7 +232,7 @@ s32 ion_spark_actor_handler(GameObj *obj, u16 msg, void *data) {
         CreateParams *cp = (CreateParams *)data;
 
         p->flags = 0x300;
-        p->flags |= func_80003b60() & 0x1C00;
+        p->flags |= Rand_Next() & 0x1C00;
         p->a = p->r = p->g = p->b = 0xFF;
         p->alpha = 255.0f;
         p->type = cp->type;
@@ -245,7 +245,7 @@ s32 ion_spark_actor_handler(GameObj *obj, u16 msg, void *data) {
             p->mat = D_8012a4e0[0];
             break;
         }
-        p->size = (f32)((fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) * 0.00390625f)) + 0.625) * (f64)cp->startSize);
+        p->size = (f32)((fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) * 0.00390625f)) + 0.625) * (f64)cp->startSize);
         p->growRate = cp->endSize * 0.875f - p->size;
         p->scaleX = p->scaleY = p->size;
         if (cp->color != NULL) {
@@ -335,7 +335,7 @@ s32 smoke_puff_actor_handler(ActorArg *arg0, u16 msg, void *arg2) {
             SpawnArg *sp = (SpawnArg *)arg2;
             f32 s;
             obj->flags = 0x300;
-            obj->flags |= func_80003b60() & 0x1C00;
+            obj->flags |= Rand_Next() & 0x1C00;
             obj->f_0x1c = 0;
             obj->r = sp->rgba[0];
             obj->g = sp->rgba[1];
@@ -343,7 +343,7 @@ s32 smoke_puff_actor_handler(ActorArg *arg0, u16 msg, void *arg2) {
             obj->alpha = (f32)sp->rgba[3];
             obj->a = (u8)obj->alpha;
             obj->mat = D_8012a4dc;
-            s = ((f32)(func_80003b60() & 0xFF) / 255.0f + 2.5f) * (sp->size * 0.25f);
+            s = ((f32)(Rand_Next() & 0xFF) / 255.0f + 2.5f) * (sp->size * 0.25f);
             obj->scaleX = obj->scaleY = s;
             obj->pos = *sp->pos;
             obj->f_0x3c = 0.0f;

@@ -526,8 +526,8 @@ extern u8 ai_check_line_of_fire(void *, Mat3x4 *, s32, f32 *);
 extern void ai_set_weapon_sub_delay(void *, f32, s32);
 extern void ai_apply_aim_spread(void *, Mat3x4 *, s32);
 extern u16 ai_fire_projectile(void *, s32, Mat3x4 *, void *, s32, f32, f32);
-extern void func_80013e38(Mat3x4 *, Vec3f *, Vec3f *);
-extern void func_80013f98(Vec3f *, Vec3f *, Vec3f *);
+extern void hal_MtxTransformPoint(Mat3x4 *, Vec3f *, Vec3f *);
+extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
 extern void hal_MtxInverse(Mat3x4 *, Mat3x4 *);
 extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
 extern f32 math_acos_via_asin_complement(f32);
@@ -558,7 +558,7 @@ extern s32 asys_EnableTrack(s32, s32);
 extern void asys_SetLength(s32, f32);
 extern float fabsf(float);
 extern void heap_free(void *);
-extern void func_80013c14(Mat3x4 *, Mat3x4 *, Mat3x4 *);
+extern void hal_MtxMul(Mat3x4 *, Mat3x4 *, Mat3x4 *);
 extern void hal_MtxIdentity(Mat3x4 *);
 extern void vec3_add_inplace(Mat3x4 *, f32, f32, f32);
 extern void matrix_scale_mul(Mat3x4 *, f32, f32, f32);
@@ -698,7 +698,7 @@ static __inline__ f32 signed_angle(Vec3f *u, Vec3f *v) {
     a.y = 0.0f;
     b = *v;
     b.y = 0.0f;
-    func_80013f98(&cross, &a, &b);
+    hal_VecCross(&cross, &a, &b);
     if (!(cross.y >= 0.0f)) {
         ang = -ang;
     }
@@ -724,12 +724,12 @@ void Atst_UpdateMove(TurretObj *arg0, f32 arg1) {
         target = ai_get_target_pose(arg0->ai, &dummy_m);
         pose_to_mtx34_scaled(&mat, arg0, 1.0f);
         hal_MtxInverse(&inv, &mat);
-        func_80013e38(&inv, target, &cur);
+        hal_MtxTransformPoint(&inv, target, &cur);
         cur.y -= arg0->pivot_y;
         hal_VecNormalizeTo(&dir, &cur);
         sincos_rotate_buffer_apply(&mat, arg0->pitch);
         rot_matrix_angle_neg_call(&mat, arg0->yaw);
-        func_80013e38(&mat, &ovl0_D_800fc27c, &cur);
+        hal_MtxTransformPoint(&mat, &ovl0_D_800fc27c, &cur);
         ang = math_acos_via_asin_complement(three_component_dot_product(&cur, &dir)) * 57.29578f;
         if (ang > 0.001f) {
             Vec3f tmp;
@@ -742,7 +742,7 @@ void Atst_UpdateMove(TurretObj *arg0, f32 arg1) {
             if (ang > max_ang) {
                 ang = max_ang;
             }
-            func_80013f98(&tmp, &cur, &dir);
+            hal_VecCross(&tmp, &cur, &dir);
             hal_VecNormalize(&tmp);
             quat_from_unit_axis_angle(&q, &tmp, ang);
             quat_rotate_vector(&q, &cur, &dir);
@@ -751,7 +751,7 @@ void Atst_UpdateMove(TurretObj *arg0, f32 arg1) {
             tmp.z = dir.z;
             yaw = signed_angle(&ovl0_D_800fc27c, &tmp);
             rot_matrix_angle_fill_b(&mat, -yaw);
-            func_80013e38(&mat, &dir, &tmp);
+            hal_MtxTransformPoint(&mat, &dir, &tmp);
             tmp.x = 0.0f;
             arg0->yaw = yaw;
             pitch = math_acos_via_asin_complement(three_component_dot_product(&ovl0_D_800fc27c, &tmp) / (vec3_length(&ovl0_D_800fc27c) * vec3_length(&tmp))) * 57.29578f;
@@ -786,7 +786,7 @@ void Atst_UpdateMove(TurretObj *arg0, f32 arg1) {
 
         sincos_rotate_buffer_apply(&m2, arg0->pitch);
         rot_matrix_angle_neg_call(&m2, arg0->yaw);
-        func_80013e38(&m2, &ovl0_D_800fc27c, &cur2);
+        hal_MtxTransformPoint(&m2, &ovl0_D_800fc27c, &cur2);
         ang = math_acos_via_asin_complement(three_component_dot_product(&ovl0_D_800fc27c, &cur2)) * 57.29578f;
         if (ang > 0.001f) {
             Vec3f tmp2;
@@ -799,7 +799,7 @@ void Atst_UpdateMove(TurretObj *arg0, f32 arg1) {
             if (ang > max_ang) {
                 ang = max_ang;
             }
-            func_80013f98(&tmp2, &cur2, &ovl0_D_800fc27c);
+            hal_VecCross(&tmp2, &cur2, &ovl0_D_800fc27c);
             hal_VecNormalize(&tmp2);
             quat_from_unit_axis_angle(&q2, &tmp2, ang);
             quat_rotate_vector(&q2, &cur2, &dir2);
@@ -808,7 +808,7 @@ void Atst_UpdateMove(TurretObj *arg0, f32 arg1) {
             tmp2.z = dir2.z;
             yaw = signed_angle(&ovl0_D_800fc27c, &tmp2);
             rot_matrix_angle_fill_b(&m2, -yaw);
-            func_80013e38(&m2, &dir2, &tmp2);
+            hal_MtxTransformPoint(&m2, &dir2, &tmp2);
             tmp2.x = 0.0f;
             arg0->yaw = yaw;
             pitch = math_acos_via_asin_complement(three_component_dot_product(&ovl0_D_800fc27c, &tmp2) / (vec3_length(&ovl0_D_800fc27c) * vec3_length(&tmp2))) * 57.29578f;
@@ -826,7 +826,7 @@ void Atst_UpdateMove(TurretObj *arg0, f32 arg1) {
 }
 
 void Atst_SwapModel(TargetObj *arg0) {
-    extern s32 func_80003b60(void);
+    extern s32 Rand_Next(void);
     extern GameObj *Obj_Get(u16);
     extern s32 hob_inst_create(void *);
     extern void hob_inst_destroy(s32);
@@ -874,7 +874,7 @@ extern u8 D_80121733;
         }
     }
     dust_cloud_emitter_spawn(&center, 0xFFFF, 1.6f, sz * 0.5f, 1.5f, 1.0f);
-    count = ((s16)func_80003b60() % 3) + 5;
+    count = ((s16)Rand_Next() % 3) + 5;
     for (i = 0; i < count; i++) {
         f32 a;
         f32 b;
@@ -884,9 +884,9 @@ extern u8 D_80121733;
         p.y += center.y;
         p.z += center.z;
         vec3_scale_random_range(&v, 3.0f, 4.0f);
-        a = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 12.8f)) + 12.0);
-        b = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 128.0f)) + (f64)1.8f);
-        c = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 320.0f)) + (f64)0.2f);
+        a = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 12.8f)) + 12.0);
+        b = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 128.0f)) + (f64)1.8f);
+        c = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 320.0f)) + (f64)0.2f);
         Sfx_SpawnDebris(&p, &v, a, b, c);
     }
     switch (arg0->cfg->kind) {
@@ -962,8 +962,8 @@ static __inline__ s32 update_follow(AtstVars *atst) {
         saved = atst->body;
         sincos_rotate_buffer_apply(&m, atst->pitch);
         rot_matrix_angle_neg_call(&m, atst->yaw);
-        func_80013e38(&m, &saved.fwd, &atst->body.fwd);
-        func_80013e38(&m, &saved.up, &atst->body.up);
+        hal_MtxTransformPoint(&m, &saved.fwd, &atst->body.fwd);
+        hal_MtxTransformPoint(&m, &saved.up, &atst->body.up);
         if (ai_is_target_in_alt_cone(atst->ai) == 1) {
             ret = 1;
         }
@@ -996,7 +996,7 @@ static __inline__ void node_mtx_end(Mat3x4 *m, NodeInfo *info) {
 }
 
 s32 Atst_Handler(GameObj_u5 *arg0, u16 arg1, void *arg2) {
-    extern s16 func_80003b60(void);
+    extern s16 Rand_Next(void);
     extern u16 actor_list_add(u16, GameObj_u5 *);
     extern ModelInst *hob_inst_create(const char *);
     extern void hob_inst_destroy(ModelInst *);
@@ -1108,7 +1108,7 @@ extern s32 ovl0_D_800fc270;
             atst->animData[2] = AnimSystem_Load("imp_stuff/atst_stop");
             atst->animObj = asys_Create(atst->inst->rootNode, atst->animData[atst->clip]);
             atst->animTrack = asys_EnableTrack(atst->animObj, 0);
-            atst->phase = fabsf(((f32)(func_80003b60() & 0x7F) - 64.0f) / 64.0f);
+            atst->phase = fabsf(((f32)(Rand_Next() & 0x7F) - 64.0f) / 64.0f);
             atst->clipLength = 1.0f / (atst->actor->splineSpeed * atst->stride);
             asys_SetLength(atst->animObj, atst->clipLength);
             asys_SetTime(atst->animObj, 0.0f);
@@ -1254,7 +1254,7 @@ extern s32 ovl0_D_800fc270;
                 sincos_rotate_buffer_apply(&rot, -atst->pitch);
                 rot_matrix_angle_neg_call(&rot, atst->yaw);
                 c_memcpy(&node, m, 0x30);
-                func_80013c14(&node, &rot, m);
+                hal_MtxMul(&node, &rot, m);
 
                 m = &atst->tnode_Guns->mat;
                 info = atst->gunsInfo;
@@ -1926,7 +1926,7 @@ s32 PlayerAtst_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
                 sincos_rotate_buffer_apply(&u.rot, -data->pitch);
                 rot_matrix_angle_neg_call(&u.rot, data->yaw);
                 c_memcpy(&tmp, pm, 0x30);
-                func_80013c14(&tmp, &u.rot, pm);
+                hal_MtxMul(&tmp, &u.rot, pm);
 
                 pd = data->part2_def;
                 pm = &data->part2->mat;

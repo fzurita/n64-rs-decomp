@@ -103,7 +103,7 @@ extern u16 D_8012a144;
 extern u8 D_8012a59b;
 
 extern f64 fabs(f64);
-extern s32 func_80003b60(void);
+extern s32 Rand_Next(void);
 extern f32 float_fmod_wrap(f32, f32);
 extern void hal_MtxIdentity(Mat3x4 *);
 extern void vec3_add_inplace(Mat3x4 *, f32, f32, f32);
@@ -241,7 +241,7 @@ s32 RadarDish_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
             Shockwave_Spawn(data);
             shockwave_spawn(0x8002, &center, 0, 0, sc20 * 0.75f, sc20 * 1.2f, 1.0f, 0.4f);
             dust_cloud_emitter_spawn(&center, 0xFFFF, 1.6f, sc20 * 2.5f, 1.5f, 1.0f);
-            n = (s16)func_80003b60() % 3 + 7;
+            n = (s16)Rand_Next() % 3 + 7;
             for (i = 0; i < n; i++) {
                 f32 a, b, c;
                 random_cone_dir(&ppos, &pvel, data->bound_r / 3.0f, 0x3C, 0, 0);
@@ -249,9 +249,9 @@ s32 RadarDish_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
                 ppos.y += center.y;
                 ppos.z += center.z;
                 vec3_scale_random_range(&pvel, 1.5f, 3.0f);
-                a = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 12.8f)) + 12.0);
-                b = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 42.666668f)) + 2.5);
-                c = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 320.0f)) + 0.2f);
+                a = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 12.8f)) + 12.0);
+                b = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 42.666668f)) + 2.5);
+                c = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 320.0f)) + 0.2f);
                 Sfx_SpawnDebris(&ppos, &pvel, a, b, c);
             }
             shadow_spawn_static_decal(data, data->scale * 35.0f, data->scale * 35.0f, 0xC);

@@ -386,7 +386,7 @@ extern f32 ai_set_weapon_slot(s32, s32, s32, s32, f32, void *, s32, f32, f32, s3
 extern u8 ai_has_valid_target(s32);
 extern u8 ai_is_target_in_alt_cone(s32);
 extern s32 ai_update_weapon(s32, f32, f32, s32);
-extern void func_80013f98(Vec3 *, Vec3 *, Vec3 *);
+extern void hal_VecCross(Vec3 *, Vec3 *, Vec3 *);
 extern void hal_MtxInverse(Mat34 *, Mat34 *);
 extern void quat_rotate_vector(Quat *, Vec3 *, Vec3 *);
 extern f32 math_acos_via_asin_complement(f32);
@@ -404,7 +404,7 @@ extern s32 matrix_scale_mul(f32 *, f32, f32, f32);
 extern s32 quat_to_matrix_convert_b(f32 *, f32 *);
 extern s32 ai_get_hp(s32);
 extern double fabs(double);
-extern s32 func_80003b60(void);
+extern s32 Rand_Next(void);
 extern s32 Shockwave_Spawn(Obj_800d7588 *);
 extern s32 ion_spark_spawn(Vec3_800d7588 *, f32);
 extern void coll_model_world_center_get(s32, Vec3_800d7588 *);
@@ -597,7 +597,7 @@ s32 AttackCraft_AimGun_C(Wrapper_800d6404 *arg0) {
 }
 
 void AttackCraft_UpdateFollowLeader(Obj_800d6600 *arg0, f32 arg1) {
-    extern void func_80013e38(void *, void *, void *);
+    extern void hal_MtxTransformPoint(void *, void *, void *);
     extern s32 rot_matrix_angle_neg_call(void *, f32);
     extern s32 sincos_rotate_buffer_apply(void *, f32);
     extern Cfg_800d6600 ovl0_D_800fcbe0[];
@@ -612,8 +612,8 @@ void AttackCraft_UpdateFollowLeader(Obj_800d6600 *arg0, f32 arg1) {
             saved = arg0->tf;
             sincos_rotate_buffer_apply(&mat, arg0->unk7C[i] + ovl0_D_800fcbe0[arg0->unk99].unk30[i]);
             rot_matrix_angle_neg_call(&mat, arg0->unk74[i]);
-            func_80013e38(&mat, &saved.dir, &arg0->tf.dir);
-            func_80013e38(&mat, &saved.up, &arg0->tf.up);
+            hal_MtxTransformPoint(&mat, &saved.dir, &arg0->tf.dir);
+            hal_MtxTransformPoint(&mat, &saved.up, &arg0->tf.up);
             switch (arg0->unk99) {
             case 0:
             case 1:
@@ -649,7 +649,7 @@ static inline f32 SignedAngleXZ(Vec3 *v1, Vec3 *v2) {
     a.y = 0.0f;
     b = *v2;
     b.y = 0.0f;
-    func_80013f98(&cross, &a, &b);
+    hal_VecCross(&cross, &a, &b);
     if (!(cross.y >= 0.0f)) {
         angle = -angle;
     }
@@ -667,7 +667,7 @@ static inline f32 SignedAnglePitch(Vec3 *v1, Vec3 *v2) {
 }
 
 void AttackCraft_UpdateMove(Obj *arg0, f32 arg1) {
-    extern void func_80013e38(Mat34 *, Vec3 *, Vec3 *);
+    extern void hal_MtxTransformPoint(Mat34 *, Vec3 *, Vec3 *);
     extern void rot_matrix_angle_neg_call(Mat34 *, f32);
     extern void sincos_rotate_buffer_apply(Mat34 *, f32);
     extern void pose_to_mtx34_scaled(Mat34 *, Obj *, f32);
@@ -719,14 +719,14 @@ void AttackCraft_UpdateMove(Obj *arg0, f32 arg1) {
             f32 angle;
 
             ai_predict_target_pos(arg0, ai_get_target_pose(arg0->ai, &tgtFrame), ovl0_D_800fcba0[arg0->kind].leadMode[i], &leadPos);
-            func_80013e38(&m1, &leadPos, &cur);
+            hal_MtxTransformPoint(&m1, &leadPos, &cur);
             cur.x += ovl0_D_800fcbe0[arg0->kind].aimOfs[i].x * arg0->scale;
             cur.y += ovl0_D_800fcbe0[arg0->kind].aimOfs[i].y * arg0->scale;
             cur.z += ovl0_D_800fcbe0[arg0->kind].aimOfs[i].z * arg0->scale;
             hal_VecNormalizeTo(&dir, &cur);
             sincos_rotate_buffer_apply(&m0, arg0->pitch[i] + ovl0_D_800fcbe0[arg0->kind].baseAngle[i]);
             rot_matrix_angle_neg_call(&m0, arg0->yaw[i]);
-            func_80013e38(&m0, &ovl0_D_800fcb5c, &cur);
+            hal_MtxTransformPoint(&m0, &ovl0_D_800fcb5c, &cur);
             angle = math_acos_via_asin_complement(three_component_dot_product(&cur, &dir)) * 57.29578f;
             if (angle > 0.001f) {
                 f32 maxTurn;
@@ -739,7 +739,7 @@ void AttackCraft_UpdateMove(Obj *arg0, f32 arg1) {
                 if (maxTurn < angle) {
                     angle = maxTurn;
                 }
-                func_80013f98(&axis, &cur, &dir);
+                hal_VecCross(&axis, &cur, &dir);
                 hal_VecNormalize(&axis);
                 quat_from_unit_axis_angle(&q, &axis, angle);
                 quat_rotate_vector(&q, &cur, &dir);
@@ -748,7 +748,7 @@ void AttackCraft_UpdateMove(Obj *arg0, f32 arg1) {
                 axis.z = dir.z;
                 yaw = SignedAngleXZ(&ovl0_D_800fcb5c, &axis);
                 rot_matrix_angle_fill_b(&m0, -yaw + ovl0_D_800fcbe0[arg0->kind].baseAngle[i]);
-                func_80013e38(&m0, &dir, &axis);
+                hal_MtxTransformPoint(&m0, &dir, &axis);
                 *(s32 *)&axis.x = 0;
                 arg0->yaw[i] = yaw + ovl0_D_800fcbe0[arg0->kind].baseAngle[i];
                 pitch = SignedAnglePitch(&ovl0_D_800fcb5c, &axis);
@@ -793,7 +793,7 @@ void AttackCraft_UpdateMove(Obj *arg0, f32 arg1) {
 
             sincos_rotate_buffer_apply(&m2, arg0->pitch[i]);
             rot_matrix_angle_neg_call(&m2, arg0->yaw[i]);
-            func_80013e38(&m2, &ovl0_D_800fcb5c, &cur2);
+            hal_MtxTransformPoint(&m2, &ovl0_D_800fcb5c, &cur2);
             angle = math_acos_via_asin_complement(three_component_dot_product(&ovl0_D_800fcb5c, &cur2)) * 57.29578f;
             if (angle > 0.001f) {
                 f32 maxTurn;
@@ -805,7 +805,7 @@ void AttackCraft_UpdateMove(Obj *arg0, f32 arg1) {
                 if (maxTurn < angle) {
                     angle = maxTurn;
                 }
-                func_80013f98(&axis, &cur2, &ovl0_D_800fcb5c);
+                hal_VecCross(&axis, &cur2, &ovl0_D_800fcb5c);
                 hal_VecNormalize(&axis);
                 quat_from_unit_axis_angle(&q, &axis, angle);
                 do {
@@ -816,7 +816,7 @@ void AttackCraft_UpdateMove(Obj *arg0, f32 arg1) {
                 yaw = SignedAngleXZ(&ovl0_D_800fcb5c, &axis);
                 } while (0);
                 rot_matrix_angle_fill_b(&m2, -yaw);
-                func_80013e38(&m2, &dir2, &axis);
+                hal_MtxTransformPoint(&m2, &dir2, &axis);
                 *(s32 *)&axis.x = 0;
                 arg0->yaw[i] = yaw;
                 arg0->pitch[i] = SignedAnglePitch(&ovl0_D_800fcb5c, &axis);
@@ -917,7 +917,7 @@ void AttackCraft_SpawnEffects(Obj_800d7588 *arg0) {
             sndAddEmitter(0, arg0, &arg0->vel, 24.0f, 0.7f, 0, 0x20, 0x7D, 0x50);
             break;
         }
-        count = ((s16)func_80003b60()) % 3 + 4;
+        count = ((s16)Rand_Next()) % 3 + 4;
         for (i = 0; i < count; i++) {
             f32 a;
             f32 c;
@@ -927,9 +927,9 @@ void AttackCraft_SpawnEffects(Obj_800d7588 *arg0) {
             p.y += center.y;
             p.z += center.z;
             vec3_scale_random_range(&v, 2.0f, 3.0f);
-            a = fabs(((f32)(func_80003b60() & 0x7F) - 64.0f) / 12.8f) + 12.0;
-            c = fabs(((f32)(func_80003b60() & 0x7F) - 64.0f) * 0.015625f) + 1.0;
-            d = fabs(((f32)(func_80003b60() & 0x7F) - 64.0f) / 320.0f) + 0.20000000298023224;
+            a = fabs(((f32)(Rand_Next() & 0x7F) - 64.0f) / 12.8f) + 12.0;
+            c = fabs(((f32)(Rand_Next() & 0x7F) - 64.0f) * 0.015625f) + 1.0;
+            d = fabs(((f32)(Rand_Next() & 0x7F) - 64.0f) / 320.0f) + 0.20000000298023224;
             Sfx_SpawnDebris(&p, &v, a, c, d);
         }
         water_splash_spawn(arg0, s * 1.5f, s * 2.5f, s * 3.0f, s * 6.0f, 1.0f);
@@ -949,7 +949,7 @@ void AttackCraft_SpawnEffects(Obj_800d7588 *arg0) {
         }
         shockwave_spawn(0x8002, &center, 0, NULL, s * 0.75f, s * 1.2f, 1.0f, 0.6f);
         shockwave_spawn(0x8001, &center, 0, &color, s * 0.5f, s * 0.7f, 1.0f, 0.4f);
-        count = ((s16)func_80003b60()) % 5 + 10;
+        count = ((s16)Rand_Next()) % 5 + 10;
         for (i = 0; i < count; i++) {
             f32 a;
             f32 c;
@@ -959,9 +959,9 @@ void AttackCraft_SpawnEffects(Obj_800d7588 *arg0) {
             p.y += center.y;
             p.z += center.z;
             vec3_scale_random_range(&v, 2.0f, 3.0f);
-            a = fabs(((f32)(func_80003b60() & 0x7F) - 64.0f) / 12.8f) + 12.0;
-            c = fabs(((f32)(func_80003b60() & 0x7F) - 64.0f) * 0.03125f) + 2.5;
-            d = fabs(((f32)(func_80003b60() & 0x7F) - 64.0f) / 320.0f) + 0.20000000298023224;
+            a = fabs(((f32)(Rand_Next() & 0x7F) - 64.0f) / 12.8f) + 12.0;
+            c = fabs(((f32)(Rand_Next() & 0x7F) - 64.0f) * 0.03125f) + 2.5;
+            d = fabs(((f32)(Rand_Next() & 0x7F) - 64.0f) / 320.0f) + 0.20000000298023224;
             Sfx_SpawnDebris(&p, &v, a, c, d);
         }
         water_splash_spawn(arg0, s * 4.0f, s * 6.0f, s * 5.0f, s * 10.0f, 2.0f);
@@ -970,7 +970,7 @@ void AttackCraft_SpawnEffects(Obj_800d7588 *arg0) {
 }
 
 static inline void AttackCraft_UpdateSpin(AttackCraftVars *acraft, f32 dt) {
-    extern void func_80013e38(Mat34 *, Vec3 *, Vec3 *);
+    extern void hal_MtxTransformPoint(Mat34 *, Vec3 *, Vec3 *);
     extern void pose_to_mtx34_scaled(Mat34 *, AttackCraftVars *, f32);
 
     Mat34 m;
@@ -988,7 +988,7 @@ static inline void AttackCraft_UpdateSpin(AttackCraftVars *acraft, f32 dt) {
     ofs.z = 0.0f;
     ofs.x = 0.0f;
     ofs.y = __sinf(acraft->hoverPhase * 3.1415927f) * acraft->actor->hoverHeight * 0.25f;
-    func_80013e38(&m, &ofs, &out);
+    hal_MtxTransformPoint(&m, &ofs, &out);
     acraft->pos.x += out.x;
     acraft->pos.y += out.y;
     acraft->pos.z += out.z;
@@ -1046,7 +1046,7 @@ s32 AttackCraft_Handler(GameObj *obj, u16 msg, void *data) {
             obj->frame = acraft;
             obj->inst = acraft->inst;
             acraft->farTicks = 0;
-            acraft->hoverPhase = ((f32)(func_80003b60() & 0x7F) - 64.0f) / 64.064064f;
+            acraft->hoverPhase = ((f32)(Rand_Next() & 0x7F) - 64.0f) / 64.064064f;
             acraft->hoverRate = 1.0f;
             acraft->wakeTimer = 0.0f;
             for (i = 0; i < 2; i++) {

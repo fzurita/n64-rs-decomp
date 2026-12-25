@@ -632,7 +632,7 @@ extern s32 World_GetSurfaceType(f32, f32, void *);
 extern u16 Player_GetObjId(s32);
 extern void debris_chunk_spawn(f32, f32, f32, f32, s32);
 extern void hal_MtxInverse();
-extern f32 func_8002bad0(f32);
+extern f32 sqrtf(f32);
 extern f64 fabs(f64);
 extern void *heap_alloc(u32, u32);
 extern void node_pending_pair_clear(HalObject_u8 *);
@@ -915,7 +915,7 @@ static inline void spawn_water_col(Vec3f *pos, Color4 *colour, f32 r0, f32 r1, f
 }
 
 s32 Sfx_EmberHandler(GameObj *obj, u16 msg, void *data) {
-    extern void func_80013f98(Vec3f *, Vec3f *, Vec3f *);
+    extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
     extern u8 frustum_sphere_test(void *, void *, Vec3f *, f32, void *);
     extern f32 three_component_dot_product(Vec3f *, Vec3f *);
     extern void actor_list_add(u16, GameObj *);
@@ -969,7 +969,7 @@ s32 Sfx_EmberHandler(GameObj *obj, u16 msg, void *data) {
         v.x = m->pos.x - cam->pos.x;
         v.y = m->pos.y - cam->pos.y;
         v.z = m->pos.z - cam->pos.z;
-        func_80013f98(&cr, &v, &m->fwd);
+        hal_VecCross(&cr, &v, &m->fwd);
         if (cr.y >= 0.0f) {
             m->spr.angle = -angle + 45.0f;
         } else {
@@ -1020,7 +1020,7 @@ void Sfx_SpawnEmbers(Vec3 *pos, f32 size, f32 arg2, f32 arg3) {
     extern s32 D_80128c28;
     extern f32 vec3_length(Vec3 *);
     extern f32 World_GetHeight(f32, f32, void *, s32);
-    extern s16 func_80003b60(void);
+    extern s16 Rand_Next(void);
     extern u16 actor_create(void *, void *, s32, s32);
     extern void shockwave_spawn(u16, Vec3 *, void *, u8 *, f32, f32, f32, f32);
 
@@ -1050,7 +1050,7 @@ void Sfx_SpawnEmbers(Vec3 *pos, f32 size, f32 arg2, f32 arg3) {
     prm.colA = colA;
     prm.colB = colB;
     for (i = 0; i < n; i++) {
-        prm.size = size + ((f32)(func_80003b60() & 0x7F) - 64.0f) / 1280.0f;
+        prm.size = size + ((f32)(Rand_Next() & 0x7F) - 64.0f) / 1280.0f;
         if (prm.size <= 0.0f) {
             prm.size = 0.001f;
         }
@@ -1085,7 +1085,7 @@ s32 weapon_impact_fx_spawn(Vec3 *pos, Vec3 *vel, u16 objId) {
     extern u8 D_80128c28[];
     extern u8 D_8012a490[];
     extern void smoke_puff_spawn(Vec3 *, f32, void *);
-    extern s32 func_80003b60(void);
+    extern s32 Rand_Next(void);
     extern void Sfx_SpawnDebris(Vec3 *, Vec3 *, f32, f32, f32);
     extern f32 World_GetHeight(f32, f32, void *, s32);
 
@@ -1102,7 +1102,7 @@ s32 weapon_impact_fx_spawn(Vec3 *pos, Vec3 *vel, u16 objId) {
             D_8012b450 = D_80121774;
             debris_chunk_spawn(pos->x, pos->z, 0.08f, 0.08f, 12);
         }
-        type = (s16)func_80003b60() % 100;
+        type = (s16)Rand_Next() % 100;
         if (type < 2) {
             p.x = vel->x;
             p.y = -1.0f;
@@ -1135,7 +1135,7 @@ s32 weapon_impact_fx_spawn(Vec3 *pos, Vec3 *vel, u16 objId) {
 }
 
 void actor_local_to_world_pos(u16 arg0, M2cAutoStruct_func_80069674_arg1 *arg1, M2cAutoStruct_func_80069674_arg2 *arg2) {
-    extern void func_80013e38();
+    extern void hal_MtxTransformPoint();
     extern void * Obj_Get();
     extern void * Obj_GetFrame();
     extern void pose_to_mtx34_scaled(void *, void *, f32);
@@ -1164,9 +1164,9 @@ void actor_local_to_world_pos(u16 arg0, M2cAutoStruct_func_80069674_arg1 *arg1, 
     temp_s0 = (unsigned char *)(temp_s1) + 0x28;
     temp_s2 = temp_s1->f_0x0;
     temp_s4 = (unsigned char *)(temp_s2) + 0x5C;
-    func_80013e38(temp_s0, temp_s4, sp70);
+    hal_MtxTransformPoint(temp_s0, temp_s4, sp70);
     temp_s3 = (unsigned char *)(temp_s2) + 0x68;
-    func_80013e38(temp_s0, temp_s3, sp80);
+    hal_MtxTransformPoint(temp_s0, temp_s3, sp80);
     temp_f4 = temp_s1->f_0x28;
     temp_f0 = temp_s0->f_0xC;
     temp_f2 = temp_s0->f_0x18;
@@ -1185,13 +1185,13 @@ void actor_local_to_world_pos(u16 arg0, M2cAutoStruct_func_80069674_arg1 *arg1, 
         arg2->f_0x8 = (f32) (sp70[2] + ((sp80[2] - sp70[2]) * 0.5f));
         pose_to_mtx34_scaled(sp40, Obj_GetFrame(temp_s7), 1.0f);
         hal_MtxInverse(sp10, sp40);
-        func_80013e38(sp10, arg2, arg2);
+        hal_MtxTransformPoint(sp10, arg2, arg2);
     }
 }
 
 s32 actor_spark_arc_handler(GameObj_u8 *obj, u16 msg, void *data) {
-    extern s32 func_80003b60(void);
-    extern void func_80013e38(HalMatrix *, Vec3f *, Vec3f *);
+    extern s32 Rand_Next(void);
+    extern void hal_MtxTransformPoint(HalMatrix *, Vec3f *, Vec3f *);
     extern u8 frustum_sphere_test(DrawView *, void *, Vec3f *, f32, void *);
     extern void actor_list_add(u16, GameObj_u8 *);
     extern void *Obj_GetFrame(u16);
@@ -1224,14 +1224,14 @@ s32 actor_spark_arc_handler(GameObj_u8 *obj, u16 msg, void *data) {
         m->spr.pos[1] = 0;
         m->spr.pos[0] = 0;
         m->spr.flags = 0x300;
-        m->spr.flags |= func_80003b60() & 0x1C00;
+        m->spr.flags |= Rand_Next() & 0x1C00;
         m->spr.rgba[2] = 0xFF;
         m->spr.rgba[1] = 0xFF;
         m->spr.rgba[0] = 0xFF;
         m->spr.rgba[3] = 0xFF;
         m->alpha = 255.0f;
         m->baseSize = ((SfxWreckSmokeParams *)data)->size;
-        m->size = (f32)((fabs(((f32)(func_80003b60() & 0x7F) - 64.0f) * 0.00390625f) + 0.625) * m->baseSize);
+        m->size = (f32)((fabs(((f32)(Rand_Next() & 0x7F) - 64.0f) * 0.00390625f) + 0.625) * m->baseSize);
         m->growth = m->size * 2.0f - m->size;
         m->spr.height = m->size + 0.0001f;
         m->spr.width = m->spr.height;
@@ -1240,7 +1240,7 @@ s32 actor_spark_arc_handler(GameObj_u8 *obj, u16 msg, void *data) {
         m->pos.x = -100.0f;
         m->pos.y = -100.0f;
         m->pos.z = -100.0f;
-        m->phase = (f32)fabs(((f32)(func_80003b60() & 0x7F) - 64.0f) / 160.0f);
+        m->phase = (f32)fabs(((f32)(Rand_Next() & 0x7F) - 64.0f) / 160.0f);
         m->frame = m->phase * 16.0f;
         m->alpha = 255.0f - m->phase * 255.0f * 2.0f;
         m->objId = ((SfxWreckSmokeParams *)data)->objId;
@@ -1278,13 +1278,13 @@ s32 actor_spark_arc_handler(GameObj_u8 *obj, u16 msg, void *data) {
             m->phase = 0.0f;
             m->frame = 0.0f;
             spark_arc_spawn_tmp(m->objId, &m->local, m->surfaceScale);
-            m->size = (f32)((fabs(((f32)(func_80003b60() & 0x7F) - 64.0f) * 0.00390625f) + 0.625) * m->baseSize);
+            m->size = (f32)((fabs(((f32)(Rand_Next() & 0x7F) - 64.0f) * 0.00390625f) + 0.625) * m->baseSize);
             m->growth = m->size * 2.0f - m->size;
             m->spr.height = m->size;
             m->spr.width = m->spr.height;
         }
         pose_to_mtx34_scaled(&fm, Obj_GetFrame(m->objId), 1.0f);
-        func_80013e38(&fm, &m->local, &m->pos);
+        hal_MtxTransformPoint(&fm, &m->local, &m->pos);
         return 1;
     }
     case 4: {
@@ -1311,10 +1311,10 @@ void fx_random_dir_toward_camera(Vec3 *outScaled, Vec3 *dir, f32 scale, s32 spre
     extern void quat_from_unit_axis_angle(Quat *, Vec3 *, f32);
     extern void hal_QuatMul(Quat *, Quat *, Quat *);
     extern void quat_rotate_vector(Quat *, Vec3 *, Vec3 *);
-    extern void func_80013f98(Vec3 *, Vec3 *, Vec3 *);
+    extern void hal_VecCross(Vec3 *, Vec3 *, Vec3 *);
     extern f32 vec3_length(Vec3 *);
     extern f32 three_component_dot_product(Vec3 *, Vec3 *);
-    extern s32 func_80003b60(void);
+    extern s32 Rand_Next(void);
 
     ObjFrame cam;
     Quat q;
@@ -1326,9 +1326,9 @@ void fx_random_dir_toward_camera(Vec3 *outScaled, Vec3 *dir, f32 scale, s32 spre
         if (spread == 0) {
             quat_from_unit_axis_angle(&q, &cam.up, (f32)base);
         } else {
-            s32 r = (s16)func_80003b60() % spread;
+            s32 r = (s16)Rand_Next() % spread;
             quat_from_unit_axis_angle(&q1, &cam.up, (f32)(base + r));
-            quat_from_unit_axis_angle(&q2, &cam.fwd, (f32)(s16)func_80003b60());
+            quat_from_unit_axis_angle(&q2, &cam.fwd, (f32)(s16)Rand_Next());
             hal_QuatMul(&q2, &q1, &q);
         }
         quat_rotate_vector(&q, &cam.fwd, dir);
@@ -1338,28 +1338,28 @@ void fx_random_dir_toward_camera(Vec3 *outScaled, Vec3 *dir, f32 scale, s32 spre
         Vec3 side;
         f32 len;
 
-        func_80013f98(&right, &cam.up, &cam.fwd);
-        func_80013f98(&side, &worldUp, &cam.fwd);
+        hal_VecCross(&right, &cam.up, &cam.fwd);
+        hal_VecCross(&side, &worldUp, &cam.fwd);
         len = vec3_length(&side);
         if (len > 1e-5f) {
             side.x /= len;
             side.y /= len;
             side.z /= len;
-            func_80013f98(&worldUp, &cam.fwd, &side);
+            hal_VecCross(&worldUp, &cam.fwd, &side);
             hal_VecNormalize(&worldUp);
             len = -math_scalar_util(three_component_dot_product(&right, &worldUp)) * 57.295780181884766f;
             quat_from_unit_axis_angle(&q, &cam.fwd, len);
             quat_rotate_vector(&q, &cam.up, &side);
         }
-        func_80013f98(&right, &side, &cam.fwd);
+        hal_VecCross(&right, &side, &cam.fwd);
         if (vec3_length(&right) > 1e-5f) {
             drive_trig_pair_step(&q, &right, (f32)base);
             quat_rotate_vector(&q, &side, dir);
         }
     } else {
-        s32 r = (s16)func_80003b60() % spread;
+        s32 r = (s16)Rand_Next() % spread;
         quat_from_unit_axis_angle(&q1, &cam.fwd, (f32)(base + r));
-        quat_from_unit_axis_angle(&q2, &cam.up, (f32)(s16)func_80003b60());
+        quat_from_unit_axis_angle(&q2, &cam.up, (f32)(s16)Rand_Next());
         hal_QuatMul(&q2, &q1, &q);
         quat_rotate_vector(&q, &cam.up, dir);
     }
@@ -1500,11 +1500,11 @@ s32 actor_glow_pulse_handler(Obj_8006a238 *arg0, u16 arg1, void *arg2) {
     return 1;
 }
 
-#define RAND_AXIS(half, sc) (((f32)(func_80003b60() & 0x7F) - 64.0f) / (64.0f / ((half) * 0.5f * (sc))))
+#define RAND_AXIS(half, sc) (((f32)(Rand_Next() & 0x7F) - 64.0f) / (64.0f / ((half) * 0.5f * (sc))))
 void spark_arc_spawn(u16 objId, Vec3f *outWorld, Vec3f *outLocal, f32 scale) {
-    extern s32 func_80003b60(void);
-    extern void func_80013e38(HalMatrix *, Vec3f *, Vec3f *);
-    extern void func_80013f98(Vec3f *, Vec3f *, Vec3f *);
+    extern s32 Rand_Next(void);
+    extern void hal_MtxTransformPoint(HalMatrix *, Vec3f *, Vec3f *);
+    extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
     extern f32 vec3_length(Vec3f *);
     extern f32 three_component_dot_product(Vec3f *, Vec3f *);
     extern ObjFrame_u12 *Obj_GetFrame(u16);
@@ -1532,10 +1532,10 @@ void spark_arc_spawn(u16 objId, Vec3f *outWorld, Vec3f *outLocal, f32 scale) {
     v.z /= dotFwd;
     dotFwd = three_component_dot_product(&f->fwd, &v);
     dotUp = three_component_dot_product(&f->up, &v);
-    func_80013f98(&p, &f->up, &f->fwd);
+    hal_VecCross(&p, &f->up, &f->fwd);
     dotRight = three_component_dot_product(&p, &v);
     actor_local_to_world_pos(objId, &v, &center);
-    switch ((s16)((s16)func_80003b60() % 3)) {
+    switch ((s16)((s16)Rand_Next() % 3)) {
     case 0:
         p.x = RAND_AXIS(v.x, scale);
         p.y = RAND_AXIS(v.y, scale);
@@ -1571,11 +1571,11 @@ void spark_arc_spawn(u16 objId, Vec3f *outWorld, Vec3f *outLocal, f32 scale) {
         *outLocal = p;
     }
     pose_to_mtx34_scaled(&fm, f, 1.0f);
-    func_80013e38(&fm, &p, outWorld);
+    hal_MtxTransformPoint(&fm, &p, outWorld);
 }
 
 void spark_arc_spawn_between(u16 arg0, M2cAutoStruct_func_8006ab44_arg1 *arg1, M2cAutoStruct_func_8006ab44_arg2 *arg2, M2cAutoStruct_func_8006ab44_arg3 *arg3, f32 arg4) {
-    extern void func_80013e38();
+    extern void hal_MtxTransformPoint();
     extern void * Obj_GetFrame();
     extern void pose_to_mtx34_scaled(void *, void *, f32);
 
@@ -1590,18 +1590,18 @@ void spark_arc_spawn_between(u16 arg0, M2cAutoStruct_func_8006ab44_arg1 *arg1, M
     sp30[0] = sp20[0] - (sp10[0] * 0.5f * arg4);
     sp30[1] = sp20[1] + (sp10[1] * 0.5f * arg4);
     sp30[2] = sp20[2] - (sp10[2] * 0.5f * arg4);
-    func_80013e38(sp40, sp30, arg1);
+    hal_MtxTransformPoint(sp40, sp30, arg1);
     sp30[0] = sp20[0] + (sp10[0] * 0.5f * arg4);
     sp30[1] = sp20[1] + (sp10[1] * 0.5f * arg4);
     sp30[2] = sp20[2] - (sp10[2] * 0.5f * arg4);
-    func_80013e38(sp40, sp30, sp30);
+    hal_MtxTransformPoint(sp40, sp30, sp30);
     arg2->f_0x0 = (f32) (sp30[0] - arg1->f_0x0);
     arg2->f_0x4 = (f32) (sp30[1] - arg1->f_0x4);
     arg2->f_0x8 = (f32) (sp30[2] - arg1->f_0x8);
     sp30[0] = sp20[0] - (sp10[0] * 0.5f * arg4);
     sp30[1] = sp20[1] + (sp10[1] * 0.5f * arg4);
     sp30[2] = sp20[2] + (sp10[2] * 0.5f * arg4);
-    func_80013e38(sp40, sp30, sp30);
+    hal_MtxTransformPoint(sp40, sp30, sp30);
     arg3->f_0x0 = (f32) (sp30[0] - arg1->f_0x0);
     arg3->f_0x4 = (f32) (sp30[1] - arg1->f_0x4);
     arg3->f_0x8 = (f32) (sp30[2] - arg1->f_0x8);
@@ -1659,7 +1659,7 @@ static inline f32 dist_to_cam(Vec3f *pos) {
 }
 
 void Sfx_UpdateLevelStrikes(void) {
-    extern s16 func_80003b60(void);
+    extern s16 Rand_Next(void);
     extern f32 three_component_dot_product(Vec3f *, Vec3f *);
     extern u16 actor_create(void *, void *, s32, s32);
     extern void smoke_puff_spawn(Vec3f *, f32, void *);
@@ -1720,7 +1720,7 @@ void Sfx_UpdateLevelStrikes(void) {
             Vec3f pos;
             Vec3f epos;
 
-            point = D_801281a8->points[cand[func_80003b60() % count]];
+            point = D_801281a8->points[cand[Rand_Next() % count]];
             size = 0.2f;
             dist = dist_to_cam(&point->pos);
             if (dist > 4.0f) {
@@ -1741,9 +1741,9 @@ void Sfx_UpdateLevelStrikes(void) {
             prm.pos = &epos;
             epos.y = pos.y;
             for (i = 0; (s32)i < n; i++) {
-                epos.x = pos.x + ((f32)(func_80003b60() & 0x7F) - 64.0f) / 106.666664f;
-                epos.z = pos.z + ((f32)(func_80003b60() & 0x7F) - 64.0f) / 106.666664f;
-                prm.size = size + ((f32)(func_80003b60() & 0x7F) - 64.0f) / 640.0f;
+                epos.x = pos.x + ((f32)(Rand_Next() & 0x7F) - 64.0f) / 106.666664f;
+                epos.z = pos.z + ((f32)(Rand_Next() & 0x7F) - 64.0f) / 106.666664f;
+                prm.size = size + ((f32)(Rand_Next() & 0x7F) - 64.0f) / 640.0f;
                 if (prm.size <= 0.0f) {
                     prm.size = 0.001f;
                 }
@@ -1753,7 +1753,7 @@ void Sfx_UpdateLevelStrikes(void) {
             pos.y -= 0.3f;
             Sfx_SpawnSmokePuff(&pos, 0.2f, 0.4f);
             smoke_puff_spawn(&pos, 2.5f, &D_8012a490);
-            if (func_80003b60() & 3) {
+            if (Rand_Next() & 3) {
                 f32 life;
                 f32 scale;
                 random_cone_dir(&fwd, &vel, 0.6f, 40, 0, 0);
@@ -1761,13 +1761,13 @@ void Sfx_UpdateLevelStrikes(void) {
                 pos.y += fwd.y;
                 pos.z += fwd.z;
                 vec3_scale_random_range(&vel, 0.5f, 1.5f);
-                life = -(((f32)(func_80003b60() & 0x7F) - 64.0f) * 0.015625f + 3.0f);
-                scale = ((f32)(func_80003b60() & 0x7F) - 64.0f) / 320.0f + 0.8f;
+                life = -(((f32)(Rand_Next() & 0x7F) - 64.0f) * 0.015625f + 3.0f);
+                scale = ((f32)(Rand_Next() & 0x7F) - 64.0f) / 320.0f + 0.8f;
                 Sfx_SpawnDebris(&pos, &vel, 10.0f, life, scale);
             }
             fwd.x = fwd.y = fwd.z = 0.0f;
             sndAddEmitter(NULL, &pos, &fwd, 18.0f, 0.5f, 0, 124, 90, 20);
-            D_8012b454 = (f32)((f64)D_80121774 + (fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) * 0.015625f)) + 0.5) / (f64)((f32)count / 3.0f));
+            D_8012b454 = (f32)((f64)D_80121774 + (fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) * 0.015625f)) + 0.5) / (f64)((f32)count / 3.0f));
         } else {
             D_8012b454 = D_80121774;
         }
@@ -1831,8 +1831,8 @@ u16 Sfx_AttachEmitterToNode(u16 parent, Vec3 *pos, void *offset, f32 size, f32 r
 }
 
 s32 actor_craft_wake_handler(GameObj_u17 *obj, u16 msg, void *data) {
-    extern s32 func_80003b60(void);
-    extern void func_80013f98(Vec3f *, Vec3f *, Vec3f *);
+    extern s32 Rand_Next(void);
+    extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
     extern void quat_rotate_vector(Quat_u17 *, Vec3f *, Vec3f *);
     extern void quat_from_unit_axis_angle(Quat_u17 *, Vec3f *, f32);
     extern void hal_QuatMul(Quat_u17 *, Quat_u17 *, Quat_u17 *);
@@ -1855,8 +1855,8 @@ s32 actor_craft_wake_handler(GameObj_u17 *obj, u16 msg, void *data) {
         Model_SetDrawFlags(wake->inst2, NULL, 0x09010000, 0);
 
         wake->left = *p->frame;
-        func_80013f98(&right, &wake->left.up, &wake->left.fwd);
-        off = ((f32)(func_80003b60() & 0x7F) - 64.0f) / (64.0f / p->halfSize);
+        hal_VecCross(&right, &wake->left.up, &wake->left.fwd);
+        off = ((f32)(Rand_Next() & 0x7F) - 64.0f) / (64.0f / p->halfSize);
         at.x = wake->left.pos.x + right.x * off;
         at.y = wake->left.pos.y + right.y * off;
         at.z = wake->left.pos.z + right.z * off;
@@ -1955,7 +1955,7 @@ void craft_wake_spawn_alt(u16 objId, ObjBody *pos, f32 size, f32 a, f32 b, f32 c
     extern f32 vec3_length(Vec3 *);
     extern u16 actor_create(void *, void *, s32, s32);
     extern f32 World_GetHeight(f32, f32, void *, s32);
-    extern s32 func_80003b60(void);
+    extern s32 Rand_Next(void);
 
     SfxWakeParams_u18 p;
 
@@ -2023,7 +2023,7 @@ void craft_wake_spawn_alt(u16 objId, ObjBody *pos, f32 size, f32 a, f32 b, f32 c
         prm.colB = &colB;
 
         for (i = 0; i < n; i++) {
-            prm.size = sz + ((f32)(func_80003b60() & 0x7F) - 64.0f) / 1280.0f;
+            prm.size = sz + ((f32)(Rand_Next() & 0x7F) - 64.0f) / 1280.0f;
             if (prm.size <= 0.0f) {
                 prm.size = 0.001f;
             }

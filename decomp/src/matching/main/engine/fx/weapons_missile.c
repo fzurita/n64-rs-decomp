@@ -231,7 +231,7 @@ extern void c_memcpy(void *, void *, s32);
 extern void hal_QuatMul(Quat_u2 *, Quat_u2 *, Quat_u2 *);
 extern void actor_send_msg(u16, s32, void *);
 extern u16 weapon_fire_projectile(s32, u16, ObjBody *, void *, s32, f32, f32);
-extern s32 func_800e3088(PickQuery *);
+extern s32 spatial_cone_query_entities(PickQuery *);
 extern u16 actor_list_alloc_node(GameObj *);
 extern u16 actor_list_add(u16, GameObj *);
 extern void actor_list_remove(u16, GameObj *);
@@ -256,7 +256,7 @@ extern void ribbon_trail_stop(u16);
 extern void sndUpdateEmitter(SndEmitter *, Vec3 *, Vec3 *, s32);
 
 void missile_update_guidance(MissileVars *arg0, Vec3f *arg1, f32 arg2) {
-    extern void func_80013f98(Vec3f *, Vec3f *, Vec3f *);
+    extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
     extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
     extern f32 vec3_length(Vec3f *);
     extern f32 three_component_dot_product(Vec3f *, Vec3f *);
@@ -311,7 +311,7 @@ void missile_update_guidance(MissileVars *arg0, Vec3f *arg1, f32 arg2) {
         }
 
         hal_VecNormalizeTo(&dir, &toTarget);
-        func_80013f98(&axis, &arg0->fwd, &dir);
+        hal_VecCross(&axis, &arg0->fwd, &dir);
         if (vec3_length(&axis) > 0.00001f) {
             f32 maxTurn = arg0->turnRate * 30.0f * arg2;
             f32 ang = math_acos_via_asin_complement(three_component_dot_product(&dir, &arg0->fwd)) * 57.29578f;
@@ -341,7 +341,7 @@ void missile_update_guidance(MissileVars *arg0, Vec3f *arg1, f32 arg2) {
                 downAxis.y = 1.0f;
                 downAxis.z = 0.0f;
                 hal_VecNormalize(&flatFwd);
-                func_80013f98(&pitchAxis, &downAxis, &flatFwd);
+                hal_VecCross(&pitchAxis, &downAxis, &flatFwd);
                 if (vec3_length(&pitchAxis) > 0.000001f) {
                     f32 ang;
                     if (pull < 0.0f) {
@@ -388,7 +388,7 @@ void missile_update_guidance(MissileVars *arg0, Vec3f *arg1, f32 arg2) {
 }
 
 void Missile_Turn(FallObj *arg0, f32 arg1) {
-    extern void func_80013f98(Vec3f_u1 *, Vec3f_u1 *, Vec3f_u1 *);
+    extern void hal_VecCross(Vec3f_u1 *, Vec3f_u1 *, Vec3f_u1 *);
     extern void quat_rotate_vector(Quat_u1 *, Vec3f_u1 *, Vec3f_u1 *);
     extern void quat_from_unit_axis_angle(Quat_u1 *, Vec3f_u1 *, f32);
     extern f32 vec3_length(Vec3f_u1 *);
@@ -402,7 +402,7 @@ void Missile_Turn(FallObj *arg0, f32 arg1) {
 
     ang = math_acos_via_asin_complement(three_component_dot_product(&down, &arg0->fwd)) * 57.29578f;
     if (fabs((f64)ang) > 1.0) {
-        func_80013f98(&axis, &arg0->fwd, &down);
+        hal_VecCross(&axis, &arg0->fwd, &down);
         if (vec3_length(&axis) > 0.00001f) {
             if (ang < 0.0f) {
                 quat_from_unit_axis_angle(&q, &axis, (ang < -15.0f) ? -15.0f : ang);
@@ -446,7 +446,7 @@ static inline s32 Missile_PickTarget(ObjBody *body, s32 count, f32 w, f32 h, u16
     q.f28 = 0xFFFF;
     q.self = &tag;
     q.f2A = 1;
-    n = func_800e3088(&q);
+    n = spatial_cone_query_entities(&q);
     if (n > 0) {
         s32 i = 0;
         while (n < count) {
@@ -458,7 +458,7 @@ static inline s32 Missile_PickTarget(ObjBody *body, s32 count, f32 w, f32 h, u16
 }
 
 s32 missile_split_cluster_warheads(MissileVars_u2 *arg0, f32 arg1) {
-    extern void func_80013f98(Vec3f *, Vec3f *, Vec3f *);
+    extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
     extern void quat_rotate_vector(Quat_u2 *, Vec3f *, Vec3f *);
     extern void quat_from_unit_axis_angle(Quat_u2 *, Vec3f *, f32);
 
@@ -491,7 +491,7 @@ s32 missile_split_cluster_warheads(MissileVars_u2 *arg0, f32 arg1) {
                 launch.fwd = arg0->body.fwd;
                 launch.up = arg0->body.up;
                 launch.vel = launch.fwd;
-                func_80013f98(&axis, &arg0->body.up, &arg0->body.fwd);
+                hal_VecCross(&axis, &arg0->body.up, &arg0->body.fwd);
                 quat_from_unit_axis_angle(&tilt, &axis, 6.25f);
             } else {
                 quat_from_unit_axis_angle(&spin, &arg0->body.fwd, (f32)i * 60.0f);

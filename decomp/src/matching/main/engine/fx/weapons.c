@@ -111,7 +111,7 @@ extern s32 Laser_Create(void *, u32, void *);
 extern s32 bomb_actor_handler(void *, u32, void *);
 extern s32 missile_actor_handler(void *, u32, void *);
 extern u16 Player_GetObjId(s32);
-extern void func_800e182c(s32);
+extern void Speech_Stub(s32);
 extern void *heap_alloc(u32, s32);
 extern s32 drive_ring_post_open(s32, s32, s32, void *, s32);
 extern u8 gsys_UnloadResource(s32, s32);
@@ -147,7 +147,7 @@ u16 weapon_fire_projectile(s32 arg0, u16 arg1, void *arg2, Vec3f *arg3, s32 arg4
     switch (arg0) {
         case 9:
             if (D_80121709 == 0) {
-                func_800e182c(0xFA);
+                Speech_Stub(0xFA);
             }
         case 8: {
             u16 dmg = D_8012a1ec[D_801288b4 + 8];
@@ -160,7 +160,7 @@ u16 weapon_fire_projectile(s32 arg0, u16 arg1, void *arg2, Vec3f *arg3, s32 arg4
 
         case 6:
             if (D_80121709 == 0) {
-                func_800e182c(0xFA);
+                Speech_Stub(0xFA);
             }
             p.scale.x = arg3->x * 0.25f;
             p.scale.y = arg3->y * 0.25f;
@@ -170,7 +170,7 @@ u16 weapon_fire_projectile(s32 arg0, u16 arg1, void *arg2, Vec3f *arg3, s32 arg4
 
         case 11:
             if (D_80121709 == 0) {
-                func_800e182c(0xFA);
+                Speech_Stub(0xFA);
             }
         case 10: {
             u16 dmg = D_8012a1ec[D_801288b4 + 12];
@@ -206,7 +206,7 @@ u16 weapon_fire_projectile(s32 arg0, u16 arg1, void *arg2, Vec3f *arg3, s32 arg4
         case 4:
         case 5:
             if (D_80121709 == 0) {
-                func_800e182c(0xFA);
+                Speech_Stub(0xFA);
             }
         default:
             if (arg1 == Player_GetObjId(0)) {

@@ -155,7 +155,7 @@ extern s32 Craft_Fly(void *, f32);
 extern void craft_contrail_set_trigger(s32, s8, f32);
 extern u8 craft_contrail_get_prev_trigger(s32);
 extern f32 craft_contrail_get_timer(s32);
-extern void func_80013e38(Mat3x4 *, Vec3f *, Vec3f *);
+extern void hal_MtxTransformPoint(Mat3x4 *, Vec3f *, Vec3f *);
 extern f32 math_scalar_util(f32);
 extern void hal_MtxInverse(Mat3x4 *, Mat3x4 *);
 extern f32 math_acos_via_asin_complement(f32);
@@ -314,8 +314,8 @@ void Ywing_AimTurret(s32 *arg0, TurretVars *arg1, f32 arg2) {
         if (D_801298e8[arg1->player].cam->mode == 3) {
             FF_PlayEffect(&gun_mat, &ovl0_D_800fb4f8, arg0);
         }
-        func_80013e38(&inv, &aim_pos, &dir);
-        func_80013e38(&inv, (Vec3f *)&gun_mat, &gun_pos);
+        hal_MtxTransformPoint(&inv, &aim_pos, &dir);
+        hal_MtxTransformPoint(&inv, (Vec3f *)&gun_mat, &gun_pos);
         dir.x -= gun_pos.x;
         dir.y -= gun_pos.y;
         dir.z -= gun_pos.z;

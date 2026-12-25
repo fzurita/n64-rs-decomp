@@ -168,8 +168,8 @@ extern s32 sndAddEmitter(s32, void *, void *, f32, f32, s32, s32, s32, s32);
 extern void Craft_SayOnce(s32, u16);
 extern ModelNode *hob_inst_find_node_by_name(ModelInst *, char *, NodeAnimInfo **);
 extern void hal_MtxIdentity(Mat3x4 *);
-extern void func_80013c14(Mat3x4 *, Mat3x4 *, Mat3x4 *);
-extern void func_80013e38(Mat3x4 *, Vec3f *, Vec3f *);
+extern void hal_MtxMul(Mat3x4 *, Mat3x4 *, Mat3x4 *);
+extern void hal_MtxTransformPoint(Mat3x4 *, Vec3f *, Vec3f *);
 extern void hal_MtxInverse(Mat3x4 *, Mat3x4 *);
 extern f32 math_acos_via_asin_complement(f32);
 extern void vec3_add_inplace(Mat3x4 *, f32, f32, f32);
@@ -362,7 +362,7 @@ static __inline__ void init_turret(Mat3x4 *out, ModelNode *node, ModelNode *root
     hal_MtxIdentity(out);
     for (n = node->parent; n != NULL && n != root; n = n->parent) {
         Mat3x4 prev = *out;
-        func_80013c14(&n->local, &prev, out);
+        hal_MtxMul(&n->local, &prev, out);
     }
 }
 
@@ -474,9 +474,9 @@ void Falcon_AimTurrets(CraftObj *arg0, FalconData *arg1, f32 arg2) {
             f32 yaw;
 
             arg1->target_id[i] = tid;
-            func_80013c14(&arg0->model->mat, &arg1->turret_mat[i], &world_m);
+            hal_MtxMul(&arg0->model->mat, &arg1->turret_mat[i], &world_m);
             hal_MtxInverse(&inv_m, &world_m);
-            func_80013e38(&inv_m, &target_pos, &local_pos);
+            hal_MtxTransformPoint(&inv_m, &target_pos, &local_pos);
             dir.x = local_pos.x - arg1->turret_off[i].x;
             dir.y = local_pos.y - arg1->turret_off[i].y;
             dir.z = local_pos.z - arg1->turret_off[i].z;

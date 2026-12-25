@@ -501,7 +501,7 @@ extern void mem_fill_byte_fast(void *, s32, s32);
 extern void sndUpdateEmitter(void *, Vec3f *, Vec3f *, s32);
 extern f32 World_GetHeightEx(f32, f32, void *, WorldHit *);
 extern void craft_wake_spawn_alt(u16, Vec3f *, f32, f32, f32, f32, f32, Vec3f *, f32);
-extern void func_80013f98(Vec3f *, Vec3f *, Vec3f *);
+extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
 extern f32 math_acos_via_asin_complement(f32);
 extern f32 __sinf(f32);
 extern f32 __cosf(f32);
@@ -667,7 +667,7 @@ void Craft_ResetGlobals(void) {
 }
 
 void CraftFx_DamageSpeech(void *arg0) {
-    extern s32 func_80003b60(void);
+    extern s32 Rand_Next(void);
     extern void Speech_Queue(s32, u8, f32, u16);
     extern u8 D_80121710;
 
@@ -678,12 +678,12 @@ void CraftFx_DamageSpeech(void *arg0) {
     s32 var_s0;
 
     var_s0 = ovl0_D_800fb2a4;
-    if (!(ovl0_D_800fb2a0 > 0.0f) && !(((f32) (func_80003b60() & 0x3F) * 0.015625f) >= 0.5f)) {
+    if (!(ovl0_D_800fb2a0 > 0.0f) && !(((f32) (Rand_Next() & 0x3F) * 0.015625f) >= 0.5f)) {
         while (var_s0 == ovl0_D_800fb2a4) {
             if (D_80121710 != 0xF) {
-                var_s0 = ovl0_D_800fb270[(s32) ((f32) (func_80003b60() & 0x3F) / 10.666667f)];
+                var_s0 = ovl0_D_800fb270[(s32) ((f32) (Rand_Next() & 0x3F) / 10.666667f)];
             } else {
-                var_s0 = ovl0_D_800fb288[(s32) ((f32) (func_80003b60() & 0x3F) / 10.666667f)];
+                var_s0 = ovl0_D_800fb288[(s32) ((f32) (Rand_Next() & 0x3F) / 10.666667f)];
             }
         }
         switch (*(u16 *)((s8 *)(arg0) + (0xB4))) {
@@ -691,14 +691,14 @@ void CraftFx_DamageSpeech(void *arg0) {
         case 1:
         case 8:
             if (ovl0_D_800fb2a8 == 1) {
-                if ((((f32) (func_80003b60() & 0x3F) * 0.015625f) < 0.2f) && (ovl0_D_800fb2a4 != 0x112) && (((*(f32 *)((s8 *)(arg0) + (0xC0))) / (*(f32 *)((s8 *)(arg0) + (0xC4)))) > 0.25f)) {
+                if ((((f32) (Rand_Next() & 0x3F) * 0.015625f) < 0.2f) && (ovl0_D_800fb2a4 != 0x112) && (((*(f32 *)((s8 *)(arg0) + (0xC0))) / (*(f32 *)((s8 *)(arg0) + (0xC4)))) > 0.25f)) {
                     var_s0 = 0x112;
                     ovl0_D_800fb2a4 = 0x112;
                     break;
                 }
-                if (((f32) (func_80003b60() & 0x3F) * 0.015625f) < 0.1f) {
+                if (((f32) (Rand_Next() & 0x3F) * 0.015625f) < 0.1f) {
                     do {
-                        temp_f0 = (f32) (func_80003b60() & 0x3F) * 0.03125f;
+                        temp_f0 = (f32) (Rand_Next() & 0x3F) * 0.03125f;
                         var_s0 = (s32)((D_80121710 != 0xF) ? (temp_f0 + 265.0f) : (temp_f0 + 652.0f));
                     } while (var_s0 == ovl0_D_800fb2a4);
                     if ((var_s0 != ovl0_D_800fb2a4) && (var_s0 != 0x28C)) {
@@ -707,7 +707,7 @@ void CraftFx_DamageSpeech(void *arg0) {
                         ovl0_D_800fb2a0 = 5.0f;
                     }
                     ovl0_D_800fb2a4 = var_s0;
-                    temp_f2 = (f32) (func_80003b60() & 0x3F) * 0.03125f;
+                    temp_f2 = (f32) (Rand_Next() & 0x3F) * 0.03125f;
                     if (D_80121710 != 0xF) {
                         var_f0_2 = temp_f2 + 620.0f;
                     } else {
@@ -715,7 +715,7 @@ void CraftFx_DamageSpeech(void *arg0) {
                     }
                     var_s0 = (s32) var_f0_2;
                     break;
-                } else if (((f32) (func_80003b60() & 0x3F) * 0.015625f) < 0.1f) {
+                } else if (((f32) (Rand_Next() & 0x3F) * 0.015625f) < 0.1f) {
                     var_s0 = 0x28C;
                     if (D_80121710 != 0xF) {
                         var_s0 = 0x102;
@@ -945,7 +945,7 @@ flying_alt:
             oldFwd = cv->fwd;
             cv->fwd.y *= t;
             hal_VecNormalize(&cv->fwd);
-            func_80013f98(&axis, &oldFwd, &cv->fwd);
+            hal_VecCross(&axis, &oldFwd, &cv->fwd);
             drive_trig_pair_step(&q, &axis, math_acos_via_asin_complement(three_component_dot_product(&oldFwd, &cv->fwd)) * 57.2957763671875f);
             quat_rotate_vector(&q, &oldFwd, &cv->fwd);
             oldFwd = cv->up;
@@ -1089,7 +1089,7 @@ flying_alt:
                 oldFwd = cv->fwd;
                 cv->fwd.y *= t;
                 hal_VecNormalize(&cv->fwd);
-                func_80013f98(&axis, &oldFwd, &cv->fwd);
+                hal_VecCross(&axis, &oldFwd, &cv->fwd);
                 drive_trig_pair_step(&q, &axis, math_acos_via_asin_complement(three_component_dot_product(&oldFwd, &cv->fwd)) * 57.2957763671875f);
                 quat_rotate_vector(&q, &oldFwd, &cv->fwd);
                 oldFwd = cv->up;
@@ -1114,7 +1114,7 @@ flying_alt:
                 oldFwd = cv->fwd;
                 cv->fwd.y *= t;
                 hal_VecNormalize(&cv->fwd);
-                func_80013f98(&axis, &oldFwd, &cv->fwd);
+                hal_VecCross(&axis, &oldFwd, &cv->fwd);
                 drive_trig_pair_step(&q, &axis, math_acos_via_asin_complement(three_component_dot_product(&oldFwd, &cv->fwd)) * 57.2957763671875f);
                 quat_rotate_vector(&q, &oldFwd, &cv->fwd);
                 oldFwd = cv->up;
@@ -1242,7 +1242,7 @@ static __inline__ void play_force(CraftSlot_u9 *arg0, s32 eff) {
 }
 
 void Craft_Explode(CraftSlot_u9 *arg0, u8 arg1) {
-    extern s32 func_80003b60(void);
+    extern s32 Rand_Next(void);
     extern u16 actor_list_alloc_node(s32);
     extern void actor_destroy(u16);
     extern void List_Free(u16);
@@ -1327,22 +1327,22 @@ void Craft_Explode(CraftSlot_u9 *arg0, u8 arg1) {
             glow_pulse_spawn_simple(&arg0->pos, arg0->obj_id, 1.875f, 5.625f, 0.2f);
             shockwave_spawn(0x8002, &arg0->pos, NULL, NULL, 0.1875f, 1.875f, 1.0f, 0.6f);
             shockwave_spawn(0x8001, &arg0->pos, NULL, &color, 0.1875f, 1.875f, 1.0f, 0.4f);
-            count = ((s16)func_80003b60() % 3) + 2;
+            count = ((s16)Rand_Next() % 3) + 2;
             for (i = 0; i < count; i++) {
-                f32 r = fabsf(((f32)(func_80003b60() & 0x7F) - 64.0f) / 21.333334f + 1.0f);
+                f32 r = fabsf(((f32)(Rand_Next() & 0x7F) - 64.0f) / 21.333334f + 1.0f);
                 ion_spark_spawn(&arg0->pos, r);
             }
         }
-        count = ((s16)func_80003b60() % 5) + 10;
+        count = ((s16)Rand_Next() % 5) + 10;
         for (i = 0; i < count; i++) {
             f32 a;
             f32 b;
             f32 c;
             random_cone_dir(&p, &v, 2.0f, 0x3C, 0, 0);
             vec3_scale_random_range(&v, 3.0f, 4.0f);
-            a = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 12.8f)) + 12.0);
-            b = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 128.0f)) + 0.5);
-            c = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 320.0f)) + (f64)0.2f);
+            a = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 12.8f)) + 12.0);
+            b = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 128.0f)) + 0.5);
+            c = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 320.0f)) + (f64)0.2f);
             Sfx_SpawnDebris(&arg0->pos, &v, a, b, c);
         }
     }
@@ -1352,7 +1352,7 @@ void Craft_Die(CraftSlot_u10 *arg0) {
     extern s32 pad_press_record_author(u8, void *);
     extern void sync_acquire_release_cycle(s32);
     extern u8 get_pad_record_active_flag(u8);
-    extern s32 func_80003b60(void);
+    extern s32 Rand_Next(void);
     extern f32 three_component_dot_product(Vec3f *, Vec3f *);
     extern void Speech_Queue(s32, u8, f32, u16);
     extern void _sndRemoveEmitter(s32 *);
@@ -1387,7 +1387,7 @@ void Craft_Die(CraftSlot_u10 *arg0) {
             D_80128988[arg0->player].craft.orient[5] < 0.0f) {
             s32 r;
             Craft_Explode(arg0, 0);
-            r = func_80003b60() & 3;
+            r = Rand_Next() & 3;
             if (r >= 3) {
                 r = 2;
             }
@@ -1398,14 +1398,14 @@ void Craft_Die(CraftSlot_u10 *arg0) {
         Speeder_NotifyCableCut();
         ovl0_D_800fe60c |= 0x100;
         arg0->status_flags = (arg0->status_flags & ~1) | 8;
-        if ((f32)(func_80003b60() & 0x3F) / 64.0f < 0.5f) {
+        if ((f32)(Rand_Next() & 0x3F) / 64.0f < 0.5f) {
             arg0->unk140 = -60.0f;
         } else {
             arg0->unk140 = 60.0f;
         }
         arg0->unkC0 = 0;
         {
-            s32 r = func_80003b60() & 3;
+            s32 r = Rand_Next() & 3;
             if (r >= 3) {
                 r = 2;
             }
@@ -1445,7 +1445,7 @@ static __inline__ void set_sc(Mat3x4 *m, f32 s) {
 }
 
 void Sfx_DebrisHandler(CraftObj_u11 *arg0, f32 arg1) {
-    extern void func_80013c14(OrientSlot *, Mat3x4 *, s32);
+    extern void hal_MtxMul(OrientSlot *, Mat3x4 *, s32);
     extern void quat_rotate_vector(Quat_u11 *, Vec3f *, Vec3f *);
     extern void drive_trig_pair_step(Quat_u11 *, Vec3f *, f32);
     extern f32 hal_VecNormalize(Vec3f *);
@@ -1563,12 +1563,12 @@ void Sfx_DebrisHandler(CraftObj_u11 *arg0, f32 arg1) {
     } else {
         set_sc(&scale, 0.0125f);
     }
-    func_80013c14(o2, &scale, arg0->model + 0x28);
+    hal_MtxMul(o2, &scale, arg0->model + 0x28);
     D_80128c0c[arg0->player].unk0 = arg0->eul;
 }
 
 void Craft_UpdateCrashed(CraftObj_u12 *arg0, f32 arg1) {
-    extern void func_80013c14(OrientSlot_u12 *, Mat3x4 *, s32);
+    extern void hal_MtxMul(OrientSlot_u12 *, Mat3x4 *, s32);
     extern void quat_rotate_vector(Quat_u12 *, Vec3f *, Vec3f *);
     extern void drive_trig_pair_step(Quat_u12 *, Vec3f *, f32);
     extern void pose_to_mtx34_scaled(OrientSlot_u12 *, Vec3f *, f32);
@@ -1630,7 +1630,7 @@ void Craft_UpdateCrashed(CraftObj_u12 *arg0, f32 arg1) {
         o2->pos.y = arg0->pos.y;
         o2->pos.z = arg0->pos.z;
         if (arg0->craft_type == 5) { set_sc(&scale, 0.021875f); } else { set_sc(&scale, 0.0125f); }
-        func_80013c14(o2, &scale, arg0->model + 0x28);
+        hal_MtxMul(o2, &scale, arg0->model + 0x28);
         D_80128c0c[arg0->player].unk0 = arg0->unkCC;
         cam = D_801298e8[arg0->player].cam;
         if (cam->mode == 4) {
@@ -1770,10 +1770,10 @@ static __inline__ void Craft_PlayForceEffect(CraftVars_u14 *cv, s32 effect) {
 
 static __inline__ void Craft_SayHitComment(void) {
     extern GameInfo D_80121710;
-    extern s16 func_80003b60(void);
+    extern s16 Rand_Next(void);
     extern void Speech_Queue(s32, s32, s32, s32);
 
-    s32 r = func_80003b60() & 3;
+    s32 r = Rand_Next() & 3;
     if (r >= 3) {
         r = 2;
     }
@@ -1833,7 +1833,7 @@ void Craft_Fly(CraftVars_u14 *cv, f32 dt) {
     extern void pose_to_mtx34_scaled(Matrix3x4 *, ObjBody *, f32);
     extern void shadow_spawn_static_decal(ObjBody *, f32, f32, s32);
     extern void mtx33_from_euler_deg(Matrix3x4 *, f32, f32, f32);
-    extern void func_80013c14(Matrix3x4 *, Matrix3x4 *, Matrix3x4 *);
+    extern void hal_MtxMul(Matrix3x4 *, Matrix3x4 *, Matrix3x4 *);
     extern void Vec_AddScaled(ObjBody *, ObjBody *, f32, Vec3f *);
 
     Vec3f a;
@@ -1996,9 +1996,9 @@ void Craft_Fly(CraftVars_u14 *cv, f32 dt) {
                 fwd.x = m->m[2];
                 fwd.y = m->m[5];
                 fwd.z = m->m[8];
-                func_80013f98(&levelLeft, &levelUp, &fwd);
+                hal_VecCross(&levelLeft, &levelUp, &fwd);
                 hal_VecNormalize(&levelLeft);
-                func_80013f98(&levelUp, &fwd, &levelLeft);
+                hal_VecCross(&levelUp, &fwd, &levelLeft);
                 hal_VecNormalize(&levelUp);
                 right.x = m->m[0];
                 right.y = m->m[3];
@@ -2142,9 +2142,9 @@ void Craft_Fly(CraftVars_u14 *cv, f32 dt) {
     fwd.x = m->m[2];
     fwd.y = m->m[5];
     fwd.z = m->m[8];
-    func_80013f98(&levelLeft, &levelUp, &fwd);
+    hal_VecCross(&levelLeft, &levelUp, &fwd);
     hal_VecNormalize(&levelLeft);
-    func_80013f98(&levelUp, &fwd, &levelLeft);
+    hal_VecCross(&levelUp, &fwd, &levelLeft);
     hal_VecNormalize(&levelUp);
     right.x = m->m[0];
     right.y = m->m[3];
@@ -2328,14 +2328,14 @@ void Craft_Fly(CraftVars_u14 *cv, f32 dt) {
         case 8:
         default:
             mtx33_from_euler_deg((Matrix3x4 *)&rot, cv->yawRate, cv->pitchRate, cv->rollRate);
-            func_80013c14(m, (Matrix3x4 *)&rot, m);
+            hal_MtxMul(m, (Matrix3x4 *)&rot, m);
             break;
     }
     switch (cv->craftType) {
         case 3:
         case 4:
             mtx33_from_euler_deg((Matrix3x4 *)&rot, 0.0f, 0.0f, cv->angles.z);
-            func_80013c14(m, (Matrix3x4 *)&rot, m);
+            hal_MtxMul(m, (Matrix3x4 *)&rot, m);
             break;
     }
 
@@ -2363,7 +2363,7 @@ void Craft_Fly(CraftVars_u14 *cv, f32 dt) {
         } else {
             Mtx_SetUniformScale(&scaleMtx, 0.0125f);
         }
-        func_80013c14(om, &scaleMtx, &cv->model->local);
+        hal_MtxMul(om, &scaleMtx, &cv->model->local);
         {
             u8 *base = (u8 *)&D_80128988[0].angles;
             *(Vec3f *)(base + cv->player * (s32)sizeof(PlayerCraft_u14)) = cv->angles;

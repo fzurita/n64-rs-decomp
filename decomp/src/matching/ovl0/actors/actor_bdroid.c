@@ -343,7 +343,7 @@ extern u8 ai_check_line_of_fire(void *, Mat3x4 *, s32, f32 *);
 extern u16 ai_fire_projectile(void *, s32, Mat3x4 *, WepEntry *, s32, f32, f32);
 extern u8 ai_is_target_in_alt_cone(void *);
 extern void ai_update_weapon(void *, f32, f32, s32);
-extern void func_80013f98(Vec3f *, Vec3f *, Vec3f *);
+extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
 extern void hal_MtxInverse(Mat3x4 *, Mat3x4 *);
 extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
 extern f32 math_acos_via_asin_complement(f32);
@@ -359,7 +359,7 @@ extern void hal_MtxIdentity(void *);
 extern void matrix_scale_mul(void *, f32, f32, f32);
 extern void quat_to_matrix_convert_b(void *, f32 *);
 extern void heap_free(void *);
-extern s32 func_80003b60(void);
+extern s32 Rand_Next(void);
 extern void c_memcpy(void *, void *, s32);
 extern void rot_matrix_angle_fill(Mat34 *, f32);
 extern void hal_MtxSetScale(Mat34 *, f32, f32, f32);
@@ -553,7 +553,7 @@ s32 Convoy_AimGun_D(AiWrap *arg0) {
 }
 
 void Convoy_UpdateFollowLeader(TurretObj *arg0, f32 arg1) {
-    extern void func_80013e38(Mat3x4_u5 *, Vec3f *, Vec3f *);
+    extern void hal_MtxTransformPoint(Mat3x4_u5 *, Vec3f *, Vec3f *);
     extern void rot_matrix_angle_neg_call(Mat3x4_u5 *, f32);
     extern void sincos_rotate_buffer_apply(Mat3x4_u5 *, f32);
     extern u8 ai_has_valid_target(void *);
@@ -567,8 +567,8 @@ void Convoy_UpdateFollowLeader(TurretObj *arg0, f32 arg1) {
             saved = arg0->frame;
             sincos_rotate_buffer_apply(&rot, arg0->pitch[i]);
             rot_matrix_angle_neg_call(&rot, arg0->yaw[i]);
-            func_80013e38(&rot, &saved.fwd, &arg0->frame.fwd);
-            func_80013e38(&rot, &saved.up, &arg0->frame.up);
+            hal_MtxTransformPoint(&rot, &saved.fwd, &arg0->frame.fwd);
+            hal_MtxTransformPoint(&rot, &saved.up, &arg0->frame.up);
             if (ai_is_target_in_alt_cone(arg0->unk38) == 1) {
                 switch (i) {
                     case 0:
@@ -596,7 +596,7 @@ static __inline__ f32 signed_angle(Vec3f *u, Vec3f *v) {
     a.y = 0.0f;
     b = *v;
     b.y = 0.0f;
-    func_80013f98(&cross, &a, &b);
+    hal_VecCross(&cross, &a, &b);
     if (!(cross.y >= 0.0f)) {
         ang = -ang;
     }
@@ -625,7 +625,7 @@ static __inline__ void start_turret_snd(TurretObj_u6 *arg0) {
 }
 
 void Convoy_UpdateMove(TurretObj_u6 *arg0, f32 arg1) {
-    extern void func_80013e38(Mat3x4 *, Vec3f *, Vec3f *);
+    extern void hal_MtxTransformPoint(Mat3x4 *, Vec3f *, Vec3f *);
     extern void rot_matrix_angle_neg_call(Mat3x4 *, f32);
     extern void sincos_rotate_buffer_apply(Mat3x4 *, f32);
     extern void pose_to_mtx34_scaled(Mat3x4 *, TurretObj_u6 *, f32);
@@ -647,14 +647,14 @@ void Convoy_UpdateMove(TurretObj_u6 *arg0, f32 arg1) {
 
             pose_to_mtx34_scaled(&mat, arg0, 1.0f);
             hal_MtxInverse(&inv, &mat);
-            func_80013e38(&inv, target, &cur);
+            hal_MtxTransformPoint(&inv, target, &cur);
             cur.x += ovl0_D_800fc5f4[arg0->kind].off[i].x * arg0->scale;
             cur.y += ovl0_D_800fc5f4[arg0->kind].off[i].y * arg0->scale;
             cur.z += ovl0_D_800fc5f4[arg0->kind].off[i].z * arg0->scale;
             hal_VecNormalizeTo(&dir, &cur);
             sincos_rotate_buffer_apply(&mat, arg0->pitch[i]);
             rot_matrix_angle_neg_call(&mat, arg0->yaw[i]);
-            func_80013e38(&mat, &ovl0_D_800fc554, &cur);
+            hal_MtxTransformPoint(&mat, &ovl0_D_800fc554, &cur);
             ang = math_acos_via_asin_complement(three_component_dot_product(&cur, &dir)) * 57.29578f;
             if (ang > 0.001f) {
                 u8 play = 0;
@@ -671,7 +671,7 @@ void Convoy_UpdateMove(TurretObj_u6 *arg0, f32 arg1) {
                 if (ang > max_ang) {
                     ang = max_ang;
                 }
-                func_80013f98(&tmp, &cur, &dir);
+                hal_VecCross(&tmp, &cur, &dir);
                 hal_VecNormalize(&tmp);
                 quat_from_unit_axis_angle(&q, &tmp, ang);
                 do {
@@ -682,7 +682,7 @@ void Convoy_UpdateMove(TurretObj_u6 *arg0, f32 arg1) {
                 yaw = signed_angle(&ovl0_D_800fc554, &tmp);
                 } while (0);
                 rot_matrix_angle_fill_b(&mat, -yaw);
-                func_80013e38(&mat, &dir, &tmp);
+                hal_MtxTransformPoint(&mat, &dir, &tmp);
                 tmp.x = 0.0f;
                 arg0->yaw[i] = yaw;
                 pitch = math_acos_via_asin_complement(three_component_dot_product(&ovl0_D_800fc554, &tmp) / (vec3_length(&ovl0_D_800fc554) * vec3_length(&tmp))) * 57.29578f;
@@ -723,7 +723,7 @@ void Convoy_UpdateMove(TurretObj_u6 *arg0, f32 arg1) {
 
             sincos_rotate_buffer_apply(&mat2, arg0->pitch[i]);
             rot_matrix_angle_neg_call(&mat2, arg0->yaw[i]);
-            func_80013e38(&mat2, &ovl0_D_800fc554, &cur2);
+            hal_MtxTransformPoint(&mat2, &ovl0_D_800fc554, &cur2);
             ang = math_acos_via_asin_complement(three_component_dot_product(&ovl0_D_800fc554, &cur2)) * 57.29578f;
             if (ang > 0.001f) {
                 f32 max_ang;
@@ -739,7 +739,7 @@ void Convoy_UpdateMove(TurretObj_u6 *arg0, f32 arg1) {
                 if (ang > max_ang) {
                     ang = max_ang;
                 }
-                func_80013f98(&tmp, &cur2, &ovl0_D_800fc554);
+                hal_VecCross(&tmp, &cur2, &ovl0_D_800fc554);
                 hal_VecNormalize(&tmp);
                 quat_from_unit_axis_angle(&q, &tmp, ang);
                 do {
@@ -750,7 +750,7 @@ void Convoy_UpdateMove(TurretObj_u6 *arg0, f32 arg1) {
                 yaw = signed_angle(&ovl0_D_800fc554, &tmp);
                 } while (0);
                 rot_matrix_angle_fill_b(&mat2, -yaw);
-                func_80013e38(&mat2, &dir2, &tmp);
+                hal_MtxTransformPoint(&mat2, &dir2, &tmp);
                 tmp.x = 0.0f;
                 arg0->yaw[i] = yaw;
                 pitch = math_acos_via_asin_complement(three_component_dot_product(&ovl0_D_800fc554, &tmp) / (vec3_length(&ovl0_D_800fc554) * vec3_length(&tmp))) * 57.29578f;
@@ -829,7 +829,7 @@ void Convoy_UpdateDrawFrames(TurretObj_u7 *arg0, f32 arg1) {
 }
 
 static inline void Convoy_UpdateSpin(ConvoyVars *convoy, f32 dt) {
-    extern void func_80013e38(Mat34 *, Vec3 *, Vec3 *);
+    extern void hal_MtxTransformPoint(Mat34 *, Vec3 *, Vec3 *);
     extern void pose_to_mtx34_scaled(Mat34 *, ConvoyVars *, f32);
 
     Mat34 m;
@@ -847,7 +847,7 @@ static inline void Convoy_UpdateSpin(ConvoyVars *convoy, f32 dt) {
     ofs.z = 0.0f;
     ofs.x = 0.0f;
     ofs.y = __sinf(convoy->hoverPhase * 3.1415927f) * convoy->actor->hoverHeight * 0.25f;
-    func_80013e38(&m, &ofs, &out);
+    hal_MtxTransformPoint(&m, &ofs, &out);
     convoy->pos.x += out.x;
     convoy->pos.y += out.y;
     convoy->pos.z += out.z;
@@ -912,7 +912,7 @@ s32 Convoy_Handler(GameObj_u8 *obj, u16 msg, void *data) {
             convoy->objNode = actor_list_add(D_8012a130[0xE], obj);
             convoy->targetNode = actor_list_add(D_8012a130[a->side == 1 ? 0x17 : 0x16], obj);
             convoy->farTicks = 0;
-            convoy->hoverPhase = ((f32)(func_80003b60() & 0x7F) - 64.0f) / 64.064064f;
+            convoy->hoverPhase = ((f32)(Rand_Next() & 0x7F) - 64.0f) / 64.064064f;
             convoy->hoverRate = 1.0f;
             for (i = 0; i < 2; i++) {
                 if (ovl0_D_800fc5f4[convoy->kind].swivel[i] != NULL) {
@@ -1027,7 +1027,7 @@ s32 Convoy_Handler(GameObj_u8 *obj, u16 msg, void *data) {
                     switch (convoy->kind) {
                         case 0:
                         case 1: {
-                            s32 pieces = (func_80003b60() & 1) + 2;
+                            s32 pieces = (Rand_Next() & 1) + 2;
 
                             for (j = 0; j < pieces; j++) {
                                 random_cone_dir(&pos, &vel, convoy->radius * 0.5f, 0x5A, 0, 0);
@@ -1053,7 +1053,7 @@ s32 Convoy_Handler(GameObj_u8 *obj, u16 msg, void *data) {
                             break;
                         }
                         default: {
-                            s16 r = func_80003b60();
+                            s16 r = Rand_Next();
                             s32 pieces = (s16)(r % 3) + 3;
 
                             for (j = 0; j < pieces; j++) {

@@ -147,7 +147,7 @@ extern void Craft_InitSpeed(void *);
 extern s32 Ctrl_ButtonBitIndex(u16);
 extern void Craft_Fly(CraftSlot *, f32);
 extern void Camera_UpdateCraft(s32, f32, f32, void *, f32, f32);
-extern void func_80013f98(Vec3f *, Vec3f *, Vec3f *);
+extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
 extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
 extern f32 math_acos_via_asin_complement(f32);
 extern void drive_trig_pair_step(Quat *, Vec3f *, f32);
@@ -333,7 +333,7 @@ void Interceptor_FireLasers(LaserArg *arg0, s32 arg1) {
             dir.z = arg0->target_pos.z - mat.pos.z;
             hal_VecNormalize(&dir);
             ang = math_acos_via_asin_complement(three_component_dot_product(&mat.fwd, &dir)) * 57.295776f;
-            func_80013f98(&axis, &mat.fwd, &dir);
+            hal_VecCross(&axis, &mat.fwd, &dir);
             drive_trig_pair_step(&rot, &axis, ang * 0.8f);
             dir = mat.fwd;
             quat_rotate_vector(&rot, &dir, &mat.fwd);

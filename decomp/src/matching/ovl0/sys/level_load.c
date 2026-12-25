@@ -195,7 +195,7 @@ extern Cam_801298f0 D_801298f0;
 extern u8 D_80121711;
 extern Craft_180 D_8012898c;
 
-extern void func_80003b90(s32);
+extern void Rand_Seed(s32);
 extern void mem_fill_byte_fast(void *, s32, s32);
 extern void tex_alt_state_flag_set(s32);
 extern void hal_SetDefaultRenderMode(s32);
@@ -318,7 +318,7 @@ void level_load_init(void) {
     s32 crafts[1];
     s32 i;
     if (D_80121710.f10 & 0x60) {
-        func_80003b90(1);
+        Rand_Seed(1);
     }
     actor_list_init();
     actor_pool_init();

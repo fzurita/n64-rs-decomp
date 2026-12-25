@@ -282,7 +282,7 @@ extern Vec3 D_80092e1c;
 extern u8 D_80121709;
 extern u16 D_8012a308[];
 
-extern void func_80013f98(Vec3f *, Vec3f *, Vec3f *);
+extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
 extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
 extern f32 math_acos_via_asin_complement(f32);
 extern void drive_trig_pair_step(Quat *, Vec3f *, f32);
@@ -335,7 +335,7 @@ void Laser_Home(LaserObj *arg0, f32 arg1) {
             toTarget.x = mtx.pos.x - arg0->pos.x;
             toTarget.y = mtx.pos.y - arg0->pos.y;
             toTarget.z = mtx.pos.z - arg0->pos.z;
-            func_80013f98(&axis, &arg0->dir, &toTarget);
+            hal_VecCross(&axis, &arg0->dir, &toTarget);
             if (vec3_length(&axis) > 0.00001f) {
                 f32 maxAngle = arg0->turnRate * 30.0f * arg1;
                 f32 angle;

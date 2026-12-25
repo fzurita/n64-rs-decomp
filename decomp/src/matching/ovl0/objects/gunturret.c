@@ -4,7 +4,7 @@
 typedef struct {
     u8 pad0[0x6C];
     u8 f6C[0x20];
-    f32 f8C;
+    s32 f8C;
     u8 pad90[8];
     f32 f98;
     f32 f9C;
@@ -269,13 +269,13 @@ extern u8 D_8012a598[];
 extern s32 D_80121740;
 extern s32 Ai_InitHealth(void *, void *, void *);
 extern void ai_target_cone_init(void *, f32, f32, f32, f32);
-extern void Ai_SetMode(void *, f32);
+extern void Ai_SetMode(void *, s32);
 extern void ai_set_weapon_slot(void *, f32, f32, f32, f32, void *, s32, f32, f32, f32);
 extern void actor_send_msg(u16, s32, MissileMsg *);
 extern void Shockwave_SpawnType(Mat3x4 *, s32);
 extern Vec3f *ai_get_target_pose(s32, Mat3x4 *);
 extern u16 ai_get_target_id(s32);
-extern void func_80013f98(Vec3f *, Vec3f *, Vec3f *);
+extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
 extern void hal_MtxInverse(Mat3x4 *, Mat3x4 *);
 extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
 extern f32 math_acos_via_asin_complement(f32);
@@ -301,25 +301,22 @@ extern void actor_list_remove(u16, GameObj_u6 *);
 extern void actor_destroy(u16);
 extern s32 level_obj_in_despawn_range(Vec3f *);
 extern void actor_ai_create(void **, s32, GameObj_u6 *, void *, void *);
-extern void func_800de144(void **);
-extern void func_800de180(void *);
-extern void func_800e3968(void *, s32, TurretActor *, s32, s32 *);
-extern s32 func_800e3bd8(void *);
-extern s32 func_800e3c0c(void *, u16);
+extern void actor_ai_destroy(void **);
+extern void actor_ai_despawn_if_flagged(void *);
+extern void Ai_OnDestroyed(void *, s32, TurretActor *, s32, s32 *);
+extern s32 ai_get_hp(void *);
+extern s32 ai_sub_hp(void *, u16);
 extern void ai_acquire_target(void *, s32, s32, f32);
-extern u8 func_800e226c(void *);
-extern void func_800e4824(void *, f32, s32, f32);
-extern void func_800e4d4c(GameObj_u6 *);
-extern void func_800e4510(void *);
-extern void func_800e4590(GameObj_u6 *);
-extern void func_800e431c(void *, s32);
-extern void func_800e1840(GameObj_u6 *, void *);
-extern void func_800ba238(TurretVars *, f32);
-extern void func_800ba750(TurretVars *);
+extern u8 ai_is_target_in_alt_cone(void *);
+extern void ai_update_weapon(void *, f32, s32, f32);
+extern void Ai_CountMode1(GameObj_u6 *);
+extern void ai_clear_target(void *);
+extern void actor_entry_mark_dead(GameObj_u6 *);
+extern void Ai_ForwardHit(GameObj_u6 *, void *);
 extern void sndUpdateEmitter(void *, Vec3f *, Vec3f *, s32);
 extern s32 sndEmitterVoiceID(void *);
 extern void sndFXPitchbend(s32, u16);
-extern s16 func_80003b60(void);
+extern s16 Rand_Next(void);
 extern void explosion_spawn(Vec3f *);
 extern void ion_spark_spawn(Vec3f *, f32);
 extern void Shockwave_Spawn(Vec3f *);
@@ -599,7 +596,7 @@ static __inline__ f32 signed_angle(Vec3f *u, Vec3f *v) {
     a.y = 0.0f;
     b = *v;
     b.y = 0.0f;
-    func_80013f98(&cross, &a, &b);
+    hal_VecCross(&cross, &a, &b);
     if (!(cross.y >= 0.0f)) {
         ang = -ang;
     }
@@ -607,7 +604,7 @@ static __inline__ f32 signed_angle(Vec3f *u, Vec3f *v) {
 }
 
 void Turret_UpdateMove(GunTurret *arg0, f32 arg1) {
-    extern void func_80013e38(Mat3x4 *, Vec3f *, Vec3f *);
+    extern void hal_MtxTransformPoint(Mat3x4 *, Vec3f *, Vec3f *);
     extern void rot_matrix_angle_neg_call(Mat3x4 *, f32);
     extern void sincos_rotate_buffer_apply(Mat3x4 *, f32);
     extern void _sndRemoveEmitter(s32 *);
@@ -625,7 +622,7 @@ void Turret_UpdateMove(GunTurret *arg0, f32 arg1) {
     saved_fwd = arg0->fwd;
     sincos_rotate_buffer_apply(&rot, arg0->pitch);
     rot_matrix_angle_neg_call(&rot, arg0->yaw + 180.0f);
-    func_80013e38(&rot, &saved_fwd, &arg0->fwd);
+    hal_MtxTransformPoint(&rot, &saved_fwd, &arg0->fwd);
     active = 0;
     if (ai_has_valid_target(arg0->ai) == 1 && ai_is_target_in_cone(arg0->ai) == 1) {
         active = 1;
@@ -647,12 +644,12 @@ void Turret_UpdateMove(GunTurret *arg0, f32 arg1) {
         }
         pose_to_mtx34_scaled(&mat, arg0, 1.0f);
         hal_MtxInverse(&inv, &mat);
-        func_80013e38(&inv, &lead, &cur);
+        hal_MtxTransformPoint(&inv, &lead, &cur);
         cur.y += ovl0_D_800fc1a8[arg0->kind] * arg0->scale;
         hal_VecNormalizeTo(&dir, &cur);
         sincos_rotate_buffer_apply(&mat, arg0->pitch + 180.0f);
         rot_matrix_angle_neg_call(&mat, arg0->yaw);
-        func_80013e38(&mat, &ovl0_D_800fc190, &cur);
+        hal_MtxTransformPoint(&mat, &ovl0_D_800fc190, &cur);
         ang = math_acos_via_asin_complement(three_component_dot_product(&cur, &dir)) * 57.29578f;
         if (ang > 0.001f) {
             Vec3f tmp;
@@ -665,7 +662,7 @@ void Turret_UpdateMove(GunTurret *arg0, f32 arg1) {
             if (ang > max_ang) {
                 ang = max_ang;
             }
-            func_80013f98(&tmp, &cur, &dir);
+            hal_VecCross(&tmp, &cur, &dir);
             hal_VecNormalize(&tmp);
             quat_from_unit_axis_angle(&q, &tmp, ang);
             quat_rotate_vector(&q, &cur, &dir);
@@ -674,7 +671,7 @@ void Turret_UpdateMove(GunTurret *arg0, f32 arg1) {
             tmp.z = dir.z;
             yaw = signed_angle(&ovl0_D_800fc190, &tmp);
             rot_matrix_angle_fill_b(&mat, -yaw + 180.0f);
-            func_80013e38(&mat, &dir, &tmp);
+            hal_MtxTransformPoint(&mat, &dir, &tmp);
             tmp.x = 0.0f;
             arg0->yaw = yaw + 180.0f;
             pitch = math_acos_via_asin_complement(three_component_dot_product(&ovl0_D_800fc190, &tmp) / (vec3_length(&ovl0_D_800fc190) * vec3_length(&tmp))) * 57.29578f;
@@ -780,7 +777,7 @@ s32 Turret_Handler(GameObj_u6 *obj, s16 msg, void *data) {
     extern void rot_matrix_angle_fill(Matrix3x4 *, f32);
     extern void hal_MtxSetScale(Matrix3x4 *, f32, f32, f32);
     extern void sincos_rotate_buffer_apply(Matrix3x4 *, f32);
-    extern void func_80013e38(Matrix3x4 *, Vec3f *, Vec3f *);
+    extern void hal_MtxTransformPoint(Matrix3x4 *, Vec3f *, Vec3f *);
     extern void _sndRemoveEmitter(void *);
     extern void sndAddEmitter(s32, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
 
@@ -886,8 +883,8 @@ s32 Turret_Handler(GameObj_u6 *obj, s16 msg, void *data) {
             turret->turnSoundOn = 0;
             _sndRemoveEmitter(turret->turnSound);
         }
-        func_800e3968(turret->ai, 0, turret->actor, 0, &turret->actor->destroyed_70);
-        func_800de144(&turret->ai);
+        Ai_OnDestroyed(turret->ai, 0, turret->actor, 0, &turret->actor->destroyed_70);
+        actor_ai_destroy(&turret->ai);
         hob_inst_destroy(turret->inst);
         break;
     case 3: {
@@ -924,15 +921,15 @@ s32 Turret_Handler(GameObj_u6 *obj, s16 msg, void *data) {
 
                 ai_acquire_target(turret->ai, turret->actor->targetMode1, 6, dt);
                 turret->state = 1;
-                func_800ba238(turret, dt);
+                Turret_UpdateMove((GunTurret *)turret, dt);
                 saved = turret->fwd;
                 sincos_rotate_buffer_apply(&m, turret->pitch);
                 rot_matrix_angle_neg_call(&m, turret->yaw + 180.0f);
-                func_80013e38(&m, &saved, &turret->fwd);
-                inRange = func_800e226c(turret->ai);
+                hal_MtxTransformPoint(&m, &saved, &turret->fwd);
+                inRange = ai_is_target_in_alt_cone(turret->ai);
                 turret->fwd = saved;
                 if (inRange != 0) {
-                    func_800e4824(turret->ai, dt, 0, 0.0f);
+                    ai_update_weapon(turret->ai, dt, 0, 0.0f);
                 }
             }
             break;
@@ -941,10 +938,10 @@ s32 Turret_Handler(GameObj_u6 *obj, s16 msg, void *data) {
             turret->blastTimer -= dt;
             if ((f64)turret->blastTimer <= 0.0) {
                 Vec3f pos;
-                turret->blastTimer = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 800.0f)) + (f64)0.1f);
-                pos.x = turret->pos.x + (((f32)(func_80003b60() & 0x7F) - 64.0f) / 400.0f) * 4.0f;
-                pos.y = (f32)((f64)turret->pos.y - fabs((f64)((((f32)(func_80003b60() & 0x7F) - 64.0f) / 320.0f) * 4.0f)));
-                pos.z = turret->pos.z + (((f32)(func_80003b60() & 0x7F) - 64.0f) / 400.0f) * 4.0f;
+                turret->blastTimer = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 800.0f)) + (f64)0.1f);
+                pos.x = turret->pos.x + (((f32)(Rand_Next() & 0x7F) - 64.0f) / 400.0f) * 4.0f;
+                pos.y = (f32)((f64)turret->pos.y - fabs((f64)((((f32)(Rand_Next() & 0x7F) - 64.0f) / 320.0f) * 4.0f)));
+                pos.z = turret->pos.z + (((f32)(Rand_Next() & 0x7F) - 64.0f) / 400.0f) * 4.0f;
                 explosion_spawn(&pos);
                 sndAddEmitter(0, &turret->pos, &turret->vel, 24.0f, 0.5f, 0, 0x29, 0x7F, 0x50);
                 turret->blastsLeft--;
@@ -955,13 +952,13 @@ s32 Turret_Handler(GameObj_u6 *obj, s16 msg, void *data) {
                     Shockwave_Spawn(&turret->pos);
                     sndAddEmitter(0, &turret->pos, &turret->vel, 25.0f, 0.8f, 0, 0x25, 0x7F, 0x5A);
                     turret->state = 3;
-                    func_800ba750(turret);
+                    static_prop_actor_handler(turret);
                     obj->inst = NULL;
                     actor_list_remove(turret->objNode, obj);
                     if (turret->kind != 2) {
-                        count = (s16)(func_80003b60() % 4) + 3;
+                        count = (s16)(Rand_Next() % 4) + 3;
                     } else {
-                        count = (s16)(func_80003b60() % 3) + 5;
+                        count = (s16)(Rand_Next() % 3) + 5;
                     }
                     for (i = 0; i < count; i++) {
                         Vec3f p, v;
@@ -971,14 +968,14 @@ s32 Turret_Handler(GameObj_u6 *obj, s16 msg, void *data) {
                         p.z += turret->pos.z;
                         vec3_scale_random_range(&v, 3.0f, 4.0f);
                         if (turret->kind != 2) {
-                            f32 spin = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 12.8f)) + 12.0);
-                            f32 life = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 42.66666793823242f)) + 2.0);
-                            f32 scale = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 213.3333282470703f)) + (f64)0.3f);
+                            f32 spin = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 12.8f)) + 12.0);
+                            f32 life = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 42.66666793823242f)) + 2.0);
+                            f32 scale = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 213.3333282470703f)) + (f64)0.3f);
                             Sfx_SpawnDebris(&p, &v, spin, life, scale);
                         } else {
-                            f32 spin = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 8.0f)) + 18.0);
-                            f32 life = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 25.6f)) + 3.0);
-                            f32 scale = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 128.0f)) + 0.5);
+                            f32 spin = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 8.0f)) + 18.0);
+                            f32 life = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 25.6f)) + 3.0);
+                            f32 scale = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 128.0f)) + 0.5);
                             Sfx_SpawnDebris(&p, &v, spin, life, scale);
                         }
                     }
@@ -1009,7 +1006,7 @@ s32 Turret_Handler(GameObj_u6 *obj, s16 msg, void *data) {
                 return 1;
             }
         }
-        func_800de180(turret->ai);
+        actor_ai_despawn_if_flagged(turret->ai);
         break;
     }
     case 4: {
@@ -1045,17 +1042,17 @@ s32 Turret_Handler(GameObj_u6 *obj, s16 msg, void *data) {
     }
     case 5: {
         ObjHitMsg *hit = (ObjHitMsg *)data;
-        if (func_800e3bd8(turret->ai) > 0) {
+        if (ai_get_hp(turret->ai) > 0) {
             weapon_hit_fx_spawn(hit);
             sndAddEmitter(0, &turret->pos, &turret->vel, 24.0f, 0.5f, 0, 0x29, 0x7F, 0x50);
-            if (func_800e3c0c(turret->ai, hit->damage) <= 0) {
+            if (ai_sub_hp(turret->ai, hit->damage) <= 0) {
                 if (turret->turnSoundOn == 1) {
                     turret->turnSoundOn = 0;
                     _sndRemoveEmitter(turret->turnSound);
                 }
                 turret->state = 2;
                 turret->blastTimer = 0.0f;
-                turret->blastsLeft = (s16)(func_80003b60() % 3) + 3;
+                turret->blastsLeft = (s16)(Rand_Next() % 3) + 3;
                 if (D_80121740 != 0x11) {
                     dust_cloud_emitter_spawn(&turret->pos, 0xFFFF, 1.6f, 0.7f, 1.2f, 1.5f);
                 }
@@ -1068,9 +1065,9 @@ s32 Turret_Handler(GameObj_u6 *obj, s16 msg, void *data) {
                 Actor_ApplyFlags(turret->actor->destroyed_78, turret->actor->destroyed_7C,
                               turret->actor->destroyed_70, turret->actor->destroyed_74,
                               turret->actor->destroyed_80, turret->actor->destroyed_84);
-                func_800e4d4c(obj);
-                func_800e4510(turret->ai);
-                func_800e4590(obj);
+                Ai_CountMode1(obj);
+                ai_clear_target(turret->ai);
+                actor_entry_mark_dead(obj);
             }
         }
         if (hit->sourceId != 0xFFFF) {
@@ -1080,7 +1077,7 @@ s32 Turret_Handler(GameObj_u6 *obj, s16 msg, void *data) {
     }
     case 9: {
         ActorNote *note = (ActorNote *)data;
-        if (note->kind == 8 && func_800e3bd8(turret->ai) > 0) {
+        if (note->kind == 8 && ai_get_hp(turret->ai) > 0) {
             actor_list_remove(turret->targetNode, obj);
             turret->targetNode = actor_list_add(D_8012a130[note->side == 1 ? 23 : 22], obj);
             actor_list_remove(turret->sideNode, obj);
@@ -1091,13 +1088,13 @@ s32 Turret_Handler(GameObj_u6 *obj, s16 msg, void *data) {
                     turret->radarNode = actor_list_add(D_8012a130[note->side == 1 ? 13 : 12], obj);
                 }
             }
-            func_800e431c(turret->ai, note->side);
+            Ai_SetMode(turret->ai, note->side);
         }
-        func_800e1840(obj, data);
+        Ai_ForwardHit(obj, data);
         break;
     }
     case 7:
-        func_800e1840(obj, data);
+        Ai_ForwardHit(obj, data);
         break;
     case 11:
         ((ActorQuery *)data)->type = turret->actor->baseType;

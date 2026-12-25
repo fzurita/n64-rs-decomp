@@ -148,8 +148,8 @@ extern s32 Hud_SetupFace(void *, s32, s32);
 extern void hud_set_cockpit_face_tex(LightSlot *, u16, u8 *);
 extern f64 fabs(f64);
 extern void *heap_alloc(s32, s32);
-extern void func_80013c14(Mat3x4 *, Mat3x4 *, Mat3x4 *);
-extern void func_80013e38(Mat3x4 *, Vec3f *, Vec3f *);
+extern void hal_MtxMul(Mat3x4 *, Mat3x4 *, Mat3x4 *);
+extern void hal_MtxTransformPoint(Mat3x4 *, Vec3f *, Vec3f *);
 extern void hal_MtxIdentity(Mat3x4 *);
 extern void hal_MtxSetScale(Mat3x4 *, f32, f32, f32);
 extern void actor_list_add(u16, ObjHandle *);
@@ -162,7 +162,7 @@ extern u8 Secondary_IsType4Active(s32);
 extern u8 Secondary_GetAmmo(void);
 extern f32 three_component_dot_product(void *, void *);
 extern void *Obj_Get(u16);
-extern void func_80013f98();
+extern void hal_VecCross();
 extern s32 hob_inst_find_tag_by_name();
 s32 Cockpit_FindNamed(s32 arg0);
 
@@ -287,7 +287,7 @@ s32 Cockpit_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
             v2.x = v1.x;
             v2.y = 0.0f;
             v2.z = 0.0f;
-            func_80013e38(&mat, &v2, &v3);
+            hal_MtxTransformPoint(&mat, &v2, &v3);
             mat.m[9] = v3.x;
             mat.m[10] = v3.y;
             mat.m[11] = v3.z;
@@ -348,9 +348,9 @@ s32 Cockpit_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
         v1.x = data->off_x;
         v1.y = data->off_y;
         v1.z = data->off_z;
-        func_80013e38(&mat, &v1, &v2);
+        hal_MtxTransformPoint(&mat, &v1, &v2);
         hal_MtxSetScale(&smat, scale, scale, scale);
-        func_80013c14(&mat, &smat, &mat);
+        hal_MtxMul(&mat, &smat, &mat);
         mat.m[9] = v2.x;
         mat.m[10] = v2.y;
         mat.m[11] = v2.z;
@@ -404,7 +404,7 @@ void Cockpit_GetClipRange(f32 *arg0, f32 *arg1) {
 
 void FF_PlayEffect(M2cAutoStruct_ovl0_func_800b8a04_arg0 *arg0, M2cAutoStruct_ovl0_func_800b8a04_arg1 *arg1, M2cAutoStruct_ovl0_func_800b8a04_arg2 *arg2) {
     f32 sp10[3];
-    func_80013f98(sp10, (unsigned char *)(arg2) + 0x1C, (unsigned char *)(arg2) + 0x10);
+    hal_VecCross(sp10, (unsigned char *)(arg2) + 0x1C, (unsigned char *)(arg2) + 0x10);
     arg0->f_0x0 = (f32) (arg0->f_0x0 + ((sp10[0] * arg1->f_0x0) + (arg2->f_0x1C * arg1->f_0x4) + (arg2->f_0x10 * arg1->f_0x8)));
     arg0->f_0x4 = (f32) (arg0->f_0x4 + ((sp10[1] * arg1->f_0x0) + (arg2->f_0x20 * arg1->f_0x4) + (arg2->f_0x14 * arg1->f_0x8)));
     arg0->f_0x8 = (f32) (arg0->f_0x8 + ((sp10[2] * arg1->f_0x0) + (arg2->f_0x24 * arg1->f_0x4) + (arg2->f_0x18 * arg1->f_0x8)));

@@ -255,13 +255,13 @@ extern void rot_matrix_angle_neg_call(Mat43 *, f32);
 extern void rot_matrix_angle_fill(Mat43 *, f32);
 extern f32 __sinf(f32);
 extern void heap_free(void *);
-extern s16 func_80003b60(void);
+extern s16 Rand_Next(void);
 extern void actor_destroy(u16);
 extern void Map_AllocNode(void *, Vec3 *);
 extern s32 level_obj_in_despawn_range(Vec3 *);
 extern f64 fabs(f64);
-extern void func_80013c14(Mtx *, Mtx *, Mtx *);
-extern void func_80013e38(Mtx *, Vec3f *, Vec3f *);
+extern void hal_MtxMul(Mtx *, Mtx *, Mtx *);
+extern void hal_MtxTransformPoint(Mtx *, Vec3f *, Vec3f *);
 extern ObjBody_u4 *Obj_GetFrame(u16);
 extern void pose_to_mtx34_vec_scale(Mtx *, Frame *, Vec3f *);
 extern void matrix_scatter_copy_orthonormalize(Frame *, Mtx *);
@@ -392,7 +392,7 @@ void Shield_FxDraw(LightCtx *ctx) {
 }
 
 void Shield_FxUpdate(LightSet *arg0, f32 arg1) {
-    extern void func_80013ef4(Mat43 *, Vec4 *, Vec4 *);
+    extern void hal_MtxRotateVector(Mat43 *, Vec4 *, Vec4 *);
 
     Mat43 m;
     Vec4 in_v;
@@ -416,7 +416,7 @@ void Shield_FxUpdate(LightSet *arg0, f32 arg1) {
                 in_v.x = (f32)l->dir[0];
                 in_v.y = (f32)l->dir[1];
                 in_v.z = (f32)l->dir[2];
-                func_80013ef4(&m, &in_v, &out_v);
+                hal_MtxRotateVector(&m, &in_v, &out_v);
                 norm = sqrtf(out_v.x * out_v.x + out_v.y * out_v.y + out_v.z * out_v.z) * (1.0f / 256.0f);
                 if (norm > 0.0f) {
                     l->dir[0] = (s16)(out_v.x / norm);
@@ -445,8 +445,8 @@ static __inline__ void Shield_FxStartRipple(ShieldRipple *rip, u8 *colors, s32 c
     extern void rot_matrix_angle_fill_b(Mat34 *, f32);
 
     Mat34 m;
-    rot_matrix_angle_fill_b(&m, (f32)func_80003b60());
-    colors += (func_80003b60() % count) * 8;
+    rot_matrix_angle_fill_b(&m, (f32)Rand_Next());
+    colors += (Rand_Next() % count) * 8;
     rip->dir[0] = (s16)(s32)(m.m[0] * 256.0f);
     rip->dir[0] = (s16)(s32)(m.m[3] * 256.0f);
     rip->dir[0] = (s16)(s32)(m.m[6] * 256.0f);
@@ -470,7 +470,7 @@ static __inline__ void Shield_FxStartRipple(ShieldRipple *rip, u8 *colors, s32 c
 
 s32 Shield_Handler(GameObj *obj, u16 msg, void *data) {
     extern void *heap_alloc(s32, s32);
-    extern void func_80013ef4(Mat34 *, void *, Vec3 *);
+    extern void hal_MtxRotateVector(Mat34 *, void *, Vec3 *);
     extern void hal_MtxInverse(Mat34 *, Mat34 *);
     extern f32 hal_VecNormalize(Vec3 *);
     extern void actor_list_add(u16, GameObj *);
@@ -567,12 +567,12 @@ s32 Shield_Handler(GameObj *obj, u16 msg, void *data) {
                 if (rip != NULL) {
                     Shield_FxStartRipple(rip, D_8012b510, 3);
                     rip->threshold = 40000.0f;
-                    rip->spin.y = (f32)(0xB4 - (func_80003b60() % 0x168));
+                    rip->spin.y = (f32)(0xB4 - (Rand_Next() % 0x168));
                     if (fabs((f64)rip->spin.y) < 90.0) {
                         rip->spin.y += (rip->spin.y < 0.0f) ? -90.0f : 90.0f;
                     }
                     rip->flags |= 2;
-                    shield->timer = (f32)(func_80003b60() & 0xFF) / 255.0f + 1.0f;
+                    shield->timer = (f32)(Rand_Next() & 0xFF) / 255.0f + 1.0f;
                 }
             }
         } else if (state == 1) {
@@ -664,7 +664,7 @@ s32 Shield_Handler(GameObj *obj, u16 msg, void *data) {
                     Mat34 inv;
                     Vec3 dir;
                     hal_MtxInverse(&inv, &shield->inst->local);
-                    func_80013ef4(&inv, (u8 *)hit->pos + 0xC, &dir);
+                    hal_MtxRotateVector(&inv, (u8 *)hit->pos + 0xC, &dir);
                     hal_VecNormalize(&dir);
                     Shield_FxStartRipple(rip, D_8012b510 + i * 4, 1);
                     rip->threshold = D_80093f80;
@@ -697,8 +697,8 @@ static inline void start_ripple(ShieldRipple_u4 *rip, u8 *colors, s32 count) {
     extern void rot_matrix_angle_fill_b(Mtx *, f32);
 
     Mtx m;
-    rot_matrix_angle_fill_b(&m, (f32)func_80003b60());
-    colors += (func_80003b60() % count) * 8;
+    rot_matrix_angle_fill_b(&m, (f32)Rand_Next());
+    colors += (Rand_Next() % count) * 8;
     rip->dir[0] = (s16)(s32)(m.m[0][0] * 256.0f);
     rip->dir[0] = (s16)(s32)(m.m[1][0] * 256.0f);
     rip->dir[0] = (s16)(s32)(m.m[2][0] * 256.0f);
@@ -722,7 +722,7 @@ static inline void start_ripple(ShieldRipple_u4 *rip, u8 *colors, s32 count) {
 
 s32 Shield_FxHandler(GameObj_u4 *obj, u16 msg, void *data) {
     extern void *heap_alloc(s32, s32);
-    extern void func_80013ef4(Mtx *, Vec3f *, Vec3f *);
+    extern void hal_MtxRotateVector(Mtx *, Vec3f *, Vec3f *);
     extern void hal_MtxInverse(Mtx *, Mtx *);
     extern f32 hal_VecNormalize(Vec3f *);
     extern void actor_list_add(u16, GameObj_u4 *);
@@ -781,9 +781,9 @@ s32 Shield_FxHandler(GameObj_u4 *obj, u16 msg, void *data) {
         rel.x = shield->body.frame.pos.x - parent->frame.pos.x;
         rel.y = shield->body.frame.pos.y - parent->frame.pos.y;
         rel.z = shield->body.frame.pos.z - parent->frame.pos.z;
-        func_80013e38(&pinv, &rel, &local.frame.pos);
-        func_80013e38(&pinv, &shield->body.frame.fwd, &local.frame.fwd);
-        func_80013e38(&pinv, &shield->body.frame.up, &local.frame.up);
+        hal_MtxTransformPoint(&pinv, &rel, &local.frame.pos);
+        hal_MtxTransformPoint(&pinv, &shield->body.frame.fwd, &local.frame.fwd);
+        hal_MtxTransformPoint(&pinv, &shield->body.frame.up, &local.frame.up);
         pose_to_mtx34_scaled(&shield->attach, &local.frame, 1.0f);
         break;
     }
@@ -797,7 +797,7 @@ s32 Shield_FxHandler(GameObj_u4 *obj, u16 msg, void *data) {
         Mtx pm, world;
 
         pose_to_mtx34_scaled(&pm, &parent->frame, 1.0f);
-        func_80013c14(&pm, &shield->attach, &world);
+        hal_MtxMul(&pm, &shield->attach, &world);
         matrix_scatter_copy_orthonormalize(&shield->body.frame, &world);
         shield->body.vel = parent->vel;
         Shield_FxUpdate(&shield->fx, dt);
@@ -861,7 +861,7 @@ s32 Shield_FxHandler(GameObj_u4 *obj, u16 msg, void *data) {
                     Mtx inv;
                     Vec3f dir;
                     hal_MtxInverse(&inv, &shield->inst->local);
-                    func_80013ef4(&inv, &hit->hit->normal, &dir);
+                    hal_MtxRotateVector(&inv, &hit->hit->normal, &dir);
                     hal_VecNormalize(&dir);
                     start_ripple(rip, D_8012b510 + palIdx * 4, 1);
                     rip->threshold = D_80093f80;

@@ -40,8 +40,8 @@ typedef struct {
     f32 turnRate;
 } Obj_800d8e00;
 
-extern void func_80013e38(Mat34_800d8e00 *, Vec3_800d8e00 *, Vec3_800d8e00 *);
-extern void func_80013f98(Vec3_800d8e00 *, Vec3_800d8e00 *, Vec3_800d8e00 *);
+extern void hal_MtxTransformPoint(Mat34_800d8e00 *, Vec3_800d8e00 *, Vec3_800d8e00 *);
+extern void hal_VecCross(Vec3_800d8e00 *, Vec3_800d8e00 *, Vec3_800d8e00 *);
 extern void hal_MtxInverse(Mat34_800d8e00 *, Mat34_800d8e00 *);
 extern void quat_rotate_vector(Quat_800d8e00 *, Vec3_800d8e00 *, Vec3_800d8e00 *);
 extern f32 math_acos_via_asin_complement(f32);
@@ -72,11 +72,11 @@ void Trooper_UpdateMove(Obj_800d8e00 *arg0, f32 arg1) {
         tgtPos = ai_get_target_pose(arg0->ai, &tgtFrame);
         pose_to_mtx34_scaled(&m0, arg0, 1.0f);
         hal_MtxInverse(&m1, &m0);
-        func_80013e38(&m1, tgtPos, &cur);
+        hal_MtxTransformPoint(&m1, tgtPos, &cur);
         hal_VecNormalizeTo(&target, &cur);
         sincos_rotate_buffer_apply(&m0, arg0->pitch);
         rot_matrix_angle_neg_call(&m0, arg0->yaw);
-        func_80013e38(&m0, &ovl0_D_800fcca0, &cur);
+        hal_MtxTransformPoint(&m0, &ovl0_D_800fcca0, &cur);
         angle = math_acos_via_asin_complement(three_component_dot_product(&cur, &target)) * 57.29578f;
         if (angle > 0.001f) {
             struct { Vec3_800d8e00 s; f32 pad; } v_w;
@@ -91,7 +91,7 @@ void Trooper_UpdateMove(Obj_800d8e00 *arg0, f32 arg1) {
             if (angle > maxStep) {
                 angle = maxStep;
             }
-            func_80013f98(&v_w.s, &cur, &target);
+            hal_VecCross(&v_w.s, &cur, &target);
             hal_VecNormalize(&v_w.s);
             quat_from_unit_axis_angle(&q, &v_w.s, angle);
             quat_rotate_vector(&q, &cur, &target);
@@ -103,12 +103,12 @@ void Trooper_UpdateMove(Obj_800d8e00 *arg0, f32 arg1) {
             a_w.s.y = 0.0f;
             b_w.s = v_w.s;
             b_w.s.y = 0.0f;
-            func_80013f98(&cross, &a_w.s, &b_w.s);
+            hal_VecCross(&cross, &a_w.s, &b_w.s);
             if (!(cross.y >= 0.0f)) {
                 yaw = -yaw;
             }
             rot_matrix_angle_fill_b(&m0, -yaw);
-            func_80013e38(&m0, &target, &v_w.s);
+            hal_MtxTransformPoint(&m0, &target, &v_w.s);
             v_w.s.x = 0.0f;
             arg0->yaw = yaw;
             pitch = math_acos_via_asin_complement(three_component_dot_product(&ovl0_D_800fcca0, &v_w.s) / (vec3_length(&ovl0_D_800fcca0) * vec3_length(&v_w.s))) * 57.29578f;
@@ -125,7 +125,7 @@ void Trooper_UpdateMove(Obj_800d8e00 *arg0, f32 arg1) {
 
         sincos_rotate_buffer_apply(&m0, arg0->pitch);
         rot_matrix_angle_neg_call(&m0, arg0->yaw);
-        func_80013e38(&m0, &ovl0_D_800fcca0, &cur);
+        hal_MtxTransformPoint(&m0, &ovl0_D_800fcca0, &cur);
         angle = math_acos_via_asin_complement(three_component_dot_product(&ovl0_D_800fcca0, &cur)) * 57.29578f;
         if (angle > 0.001f) {
             Vec3_800d8e00 v;
@@ -140,7 +140,7 @@ void Trooper_UpdateMove(Obj_800d8e00 *arg0, f32 arg1) {
             if (angle > maxStep) {
                 angle = maxStep;
             }
-            func_80013f98(&v, &cur, &ovl0_D_800fcca0);
+            hal_VecCross(&v, &cur, &ovl0_D_800fcca0);
             hal_VecNormalize(&v);
             quat_from_unit_axis_angle(&q, &v, angle);
             quat_rotate_vector(&q, &cur, &target);
@@ -152,12 +152,12 @@ void Trooper_UpdateMove(Obj_800d8e00 *arg0, f32 arg1) {
             a.y = 0.0f;
             b = v;
             b.y = 0.0f;
-            func_80013f98(&cross, &a, &b);
+            hal_VecCross(&cross, &a, &b);
             if (!(cross.y >= 0.0f)) {
                 yaw = -yaw;
             }
             rot_matrix_angle_fill_b(&m0, -yaw);
-            func_80013e38(&m0, &target, &v);
+            hal_MtxTransformPoint(&m0, &target, &v);
             v.x = 0.0f;
             arg0->yaw = yaw;
             pitch = math_acos_via_asin_complement(three_component_dot_product(&ovl0_D_800fcca0, &v) / (vec3_length(&ovl0_D_800fcca0) * vec3_length(&v))) * 57.29578f;

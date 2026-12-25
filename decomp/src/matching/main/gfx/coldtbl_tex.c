@@ -253,7 +253,7 @@ extern char (*D_80105f9c)[16];
 extern MatProps *D_80107fa4;
 
 extern void *heap_alloc(s32, s32);
-extern u8 *func_8001ea50(u8 *, u8 *, u32, u32, u32);
+extern u8 *coldtbl_SwizzleTexAsm(u8 *, u8 *, u32, u32, u32);
 extern void record_name_field_copy(char *, char *, s32);
 extern void memcpy(void *, void *, s32);
 s32 coldtbl_bucket_flush_all(u16 arg0);
@@ -575,7 +575,7 @@ u8 *texture_upload_mip_levels_swizzled(u8 *dst, u16 flags, u16 w, u16 h, u8 leve
         stride = (w + 15) & ~15;
         if (((u32)dst & 7) == 0) {
             for (lv = 0; lv < levels; lv++) {
-                dst = func_8001ea50(dst, src_ptrs[lv], w, stride, h);
+                dst = coldtbl_SwizzleTexAsm(dst, src_ptrs[lv], w, stride, h);
                 w >>= 1;
                 h >>= 1;
                 stride = ((stride >> 1) + 15) & ~15;

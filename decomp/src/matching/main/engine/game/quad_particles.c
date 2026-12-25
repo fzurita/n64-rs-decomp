@@ -102,7 +102,7 @@ extern void hob_mesh_replace_material(void *, u16, u16);
 extern u8 *asset_load_file(void *);
 extern f64 fabs(f64);
 extern u32 heap_largest_free_cell_size(void);
-extern s32 func_80003b60(void);
+extern s32 Rand_Next(void);
 extern s32 coldtbl_record_bytes_total(void);
 extern f32 math_scalar_util(f32);
 extern f32 __sinf(f32);
@@ -201,9 +201,9 @@ s32 actor_water_spray_handler(GameObj *obj, u16 msg, void *data) {
                 return 1;
             }
             water->radius = water->inst->def->sphereScale * big;
-            water->arc = (f32)fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) * 0.015625f));
+            water->arc = (f32)fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) * 0.015625f));
             water->arcSpeed = water->size.y;
-            water->arcHeight = (f32)fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) * 0.015625f));
+            water->arcHeight = (f32)fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) * 0.015625f));
             water->flag = 1;
             water->strength = 1.0f;
             break;

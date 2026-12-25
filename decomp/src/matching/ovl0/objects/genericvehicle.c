@@ -147,7 +147,7 @@ extern u16 D_8012a130[];
 extern VehicleShadowDef ovl0_D_800fccc0[];
 
 extern double fabs(double);
-extern s32 func_80003b60(void);
+extern s32 Rand_Next(void);
 extern s32 Shockwave_Spawn(Obj_800da4c0 *);
 extern s32 ion_spark_spawn(Obj_800da4c0 *, f32);
 extern void coll_model_world_center_get(s32, Vec3_800da4c0 *);
@@ -158,7 +158,7 @@ extern s32 Sfx_SpawnDebris(Vec3_800da4c0 *, Vec3_800da4c0 *, f32, f32, f32);
 extern s32 shockwave_spawn_raw(s32, Body_800da4c0 *, s32, f32, f32, f32);
 extern void actor_local_to_world_pos(u16, Vec3_800da4c0 *, s32);
 extern void heap_free(void *);
-extern void func_80013e38(Mat34 *, Vec3 *, Vec3 *);
+extern void hal_MtxTransformPoint(Mat34 *, Vec3 *, Vec3 *);
 extern void vec3_add_inplace(Mat34 *, f32, f32, f32);
 extern void sincos_rotate_buffer_scaled(Mat34 *, f32);
 extern void rot_matrix_angle_neg_call(Mat34 *, f32);
@@ -219,7 +219,7 @@ void Vehicle_SpawnEffects(Obj_800da4c0 *arg0) {
     case 0:
         Shockwave_Spawn(arg0);
         ion_spark_spawn(arg0, arg0->radius * 1.2f);
-        count = ((s16)func_80003b60()) % 3 + 5;
+        count = ((s16)Rand_Next()) % 3 + 5;
         for (i = 0; i < count; i++) {
             f32 a;
             f32 c;
@@ -229,9 +229,9 @@ void Vehicle_SpawnEffects(Obj_800da4c0 *arg0) {
             p.y += arg0->body.pos.y;
             p.z += arg0->body.pos.z;
             vec3_scale_random_range(&v, 1.0f, 2.0f);
-            a = fabs(((f32)(func_80003b60() & 0x7F) - 64.0f) / 12.8f) + 12.0;
-            c = fabs(((f32)(func_80003b60() & 0x7F) - 64.0f) / 213.33333f) + 0.6000000238418579;
-            d = fabs(((f32)(func_80003b60() & 0x7F) - 64.0f) / 320.0f) + 0.20000000298023224;
+            a = fabs(((f32)(Rand_Next() & 0x7F) - 64.0f) / 12.8f) + 12.0;
+            c = fabs(((f32)(Rand_Next() & 0x7F) - 64.0f) / 213.33333f) + 0.6000000238418579;
+            d = fabs(((f32)(Rand_Next() & 0x7F) - 64.0f) / 320.0f) + 0.20000000298023224;
             Sfx_SpawnDebris(&p, &v, a, c, d);
         }
         shadow_spawn_static_decal(arg0, arg0->unk44, arg0->unk44 * 1.5f, 12);
@@ -253,9 +253,9 @@ void Vehicle_SpawnEffects(Obj_800da4c0 *arg0) {
             p.y += arg0->body.pos.y;
             p.z += arg0->body.pos.z;
             vec3_scale_random_range(&v, 1.5f, 4.0f);
-            a = fabs(((f32)(func_80003b60() & 0x7F) - 64.0f) / 12.8f) + 12.0;
-            c = fabs(((f32)(func_80003b60() & 0x7F) - 64.0f) / 25.6f) + 2.5;
-            d = fabs(((f32)(func_80003b60() & 0x7F) - 64.0f) / 320.0f) + 0.20000000298023224;
+            a = fabs(((f32)(Rand_Next() & 0x7F) - 64.0f) / 12.8f) + 12.0;
+            c = fabs(((f32)(Rand_Next() & 0x7F) - 64.0f) / 25.6f) + 2.5;
+            d = fabs(((f32)(Rand_Next() & 0x7F) - 64.0f) / 320.0f) + 0.20000000298023224;
             Sfx_SpawnDebris(&p, &v, a, c, d);
         }
         shadow_spawn_static_decal(arg0, arg0->unk44 * 6.0f, arg0->unk44 * 10.0f, 12);
@@ -299,7 +299,7 @@ s32 Vehicle_Handler(GameObj *obj, u16 msg, void *data) {
             obj->frame = genv;
             obj->inst = genv->inst;
             genv->farTicks = 0;
-            genv->hoverPhase = ((f32)(func_80003b60() & 0x7F) - 64.0f) / 64.064064f;
+            genv->hoverPhase = ((f32)(Rand_Next() & 0x7F) - 64.0f) / 64.064064f;
             genv->hoverRate = 1.0f;
             genv->objNode = actor_list_add(D_8012a130[0xE], obj);
             genv->targetNode = actor_list_add(D_8012a130[a->side == 1 ? 0x17 : (a->side == 0 ? 0x16 : 0x15)], obj);
@@ -399,7 +399,7 @@ s32 Vehicle_Handler(GameObj *obj, u16 msg, void *data) {
                     ofs.z = 0.0f;
                     ofs.x = 0.0f;
                     ofs.y = __sinf(genv->hoverPhase * 3.1415927f) * genv->actor->hoverHeight * 0.25f;
-                    func_80013e38(&m, &ofs, &out);
+                    hal_MtxTransformPoint(&m, &ofs, &out);
                     genv->pos.x += out.x;
                     genv->pos.y += out.y;
                     genv->pos.z += out.z;

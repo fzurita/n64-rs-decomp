@@ -359,8 +359,8 @@ extern u8 ai_check_line_of_fire(void *, Mat3x4 *, s32, f32 *);
 extern s16 ai_get_target_id(void *);
 extern void ai_set_weapon_sub_delay(void *, f32, s32);
 extern u16 ai_fire_projectile(void *, s32, Mat3x4 *, void *, s32, f32, f32);
-extern void func_80013e38(Mat3x4 *, Vec3f *, Vec3f *);
-extern void func_80013f98(Vec3f *, Vec3f *, Vec3f *);
+extern void hal_MtxTransformPoint(Mat3x4 *, Vec3f *, Vec3f *);
+extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
 extern void hal_MtxInverse(Mat3x4 *, Mat3x4 *);
 extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
 extern f32 math_acos_via_asin_complement(f32);
@@ -393,7 +393,7 @@ extern float fabsf(float);
 extern void heap_free(void *);
 extern s32 string_compare_strlen_bound(const char *, const char *);
 extern void c_memcpy(void *, const void *, s32);
-extern void func_80013c14(Mat3x4_u9 *, Mat3x4_u9 *, Mat3x4_u9 *);
+extern void hal_MtxMul(Mat3x4_u9 *, Mat3x4_u9 *, Mat3x4_u9 *);
 extern void hal_MtxIdentity(Mat3x4_u9 *);
 extern void vec3_add_inplace(Mat3x4_u9 *, f32, f32, f32);
 extern void matrix_scale_mul(Mat3x4_u9 *, f32, f32, f32);
@@ -572,7 +572,7 @@ static __inline__ f32 signed_angle(Vec3f *u, Vec3f *v) {
     a.y = 0.0f;
     b = *v;
     b.y = 0.0f;
-    func_80013f98(&cross, &a, &b);
+    hal_VecCross(&cross, &a, &b);
     if (!(cross.y >= 0.0f)) {
         ang = -ang;
     }
@@ -603,14 +603,14 @@ void Atat_UpdateMove(AtAtTurret *arg0, f32 arg1) {
         ai_predict_target_pos(arg0, target, 10.0f, &lead);
         pose_to_mtx34_scaled(&mat, arg0, 1.0f);
         hal_MtxInverse(&inv, &mat);
-        func_80013e38(&inv, &lead, &cur);
+        hal_MtxTransformPoint(&inv, &lead, &cur);
         cur.x += arg0->scale * -0.851765f;
         cur.y += arg0->scale * 55.2586f;
         cur.z += arg0->scale * -33.5938f;
         hal_VecNormalizeTo(&dir, &cur);
         sincos_rotate_buffer_apply(&mat, arg0->pitch);
         rot_matrix_angle_neg_call(&mat, arg0->yaw);
-        func_80013e38(&mat, &ovl0_D_800fc208, &cur);
+        hal_MtxTransformPoint(&mat, &ovl0_D_800fc208, &cur);
         ang = math_acos_via_asin_complement(three_component_dot_product(&cur, &dir)) * 57.29578f;
         if (ang > 0.001f) {
             Vec3f tmp;
@@ -628,7 +628,7 @@ void Atat_UpdateMove(AtAtTurret *arg0, f32 arg1) {
             if (ang > max_ang) {
                 ang = max_ang;
             }
-            func_80013f98(&tmp, &cur, &dir);
+            hal_VecCross(&tmp, &cur, &dir);
             hal_VecNormalize(&tmp);
             quat_from_unit_axis_angle(&q, &tmp, ang);
             quat_rotate_vector(&q, &cur, &dir);
@@ -637,7 +637,7 @@ void Atat_UpdateMove(AtAtTurret *arg0, f32 arg1) {
             tmp.z = dir.z;
             yaw = signed_angle(&ovl0_D_800fc208, &tmp);
             rot_matrix_angle_fill_b(&mat, -yaw);
-            func_80013e38(&mat, &dir, &tmp);
+            hal_MtxTransformPoint(&mat, &dir, &tmp);
             tmp.x = 0.0f;
             arg0->yaw = yaw;
             pitch = math_acos_via_asin_complement(three_component_dot_product(&ovl0_D_800fc208, &tmp) / (vec3_length(&ovl0_D_800fc208) * vec3_length(&tmp))) * 57.29578f;
@@ -672,7 +672,7 @@ void Atat_UpdateMove(AtAtTurret *arg0, f32 arg1) {
 
         sincos_rotate_buffer_apply(&m2, arg0->pitch);
         rot_matrix_angle_neg_call(&m2, arg0->yaw);
-        func_80013e38(&m2, &ovl0_D_800fc208, &cur2);
+        hal_MtxTransformPoint(&m2, &ovl0_D_800fc208, &cur2);
         ang = math_acos_via_asin_complement(three_component_dot_product(&ovl0_D_800fc208, &cur2)) * 57.29578f;
         if (ang > 0.001f) {
             Vec3f tmp2;
@@ -690,7 +690,7 @@ void Atat_UpdateMove(AtAtTurret *arg0, f32 arg1) {
             if (ang > max_ang) {
                 ang = max_ang;
             }
-            func_80013f98(&tmp2, &cur2, &ovl0_D_800fc208);
+            hal_VecCross(&tmp2, &cur2, &ovl0_D_800fc208);
             hal_VecNormalize(&tmp2);
             quat_from_unit_axis_angle(&q2, &tmp2, ang);
             quat_rotate_vector(&q2, &cur2, &dir2);
@@ -699,7 +699,7 @@ void Atat_UpdateMove(AtAtTurret *arg0, f32 arg1) {
             tmp2.z = dir2.z;
             yaw = signed_angle(&ovl0_D_800fc208, &tmp2);
             rot_matrix_angle_fill_b(&m2, -yaw);
-            func_80013e38(&m2, &dir2, &tmp2);
+            hal_MtxTransformPoint(&m2, &dir2, &tmp2);
             tmp2.x = 0.0f;
             arg0->yaw = yaw;
             pitch = math_acos_via_asin_complement(three_component_dot_product(&ovl0_D_800fc208, &tmp2) / (vec3_length(&ovl0_D_800fc208) * vec3_length(&tmp2))) * 57.29578f;
@@ -798,7 +798,7 @@ void Atat_StompNearby(ObjBE43C *arg0) {
 }
 
 void Atat_SpawnEffects_A(BigObj *arg0, s32 arg1) {
-    extern s32 func_80003b60(void);
+    extern s32 Rand_Next(void);
     extern void hob_inst_get_hardpoint(s32, void *, s32, Mat3x4_u6 *, s32, s32);
     extern void sndAddEmitter(void *, BigObj *, Vec3f *, f32, f32, s32, s32, s32, s32);
 Vec3f p;
@@ -847,9 +847,9 @@ Vec3f p;
             p.y += center.y;
             p.z += center.z;
             vec3_scale_random_range(&v, 1.5f, 3.0f);
-            a = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 8.0f)) + 15.0);
-            b = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 25.6f)) + 2.0);
-            c = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 213.33333f)) + (f64)0.3f);
+            a = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 8.0f)) + 15.0);
+            b = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 25.6f)) + 2.0);
+            c = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 213.33333f)) + (f64)0.3f);
             Sfx_SpawnDebris(&p, &v, a, b, c);
         }
         shadow_spawn_static_decal(&mat, arg0->scale * 38.4f, arg0->scale * 64.0f, 0xC);
@@ -874,9 +874,9 @@ Vec3f p;
             p.y += center.y;
             p.z += center.z;
             vec3_scale_random_range(&v, 1.5f, 3.0f);
-            a = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 12.8f)) + 12.0);
-            b = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 42.666668f)) + 1.0);
-            c = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 320.0f)) + (f64)0.3f);
+            a = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 12.8f)) + 12.0);
+            b = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 42.666668f)) + 1.0);
+            c = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 320.0f)) + (f64)0.3f);
             Sfx_SpawnDebris(&p, &v, a, b, c);
         }
         Shockwave_Spawn(arg0);
@@ -972,7 +972,7 @@ s32 Atat_Handler(Obj *obj, u16 msg, void *data) {
     extern u16 D_8012a150[];
     extern u8 D_80128c28[];
     extern f32 ovl0_D_800fc220[];
-extern s16 func_80003b60(void);
+extern s16 Rand_Next(void);
     extern void rot_matrix_angle_neg_call(Mat3x4_u9 *, f32);
     extern void rot_matrix_angle_fill_b(Mat3x4_u9 *, f32);
     extern void actor_send_msg(u16, s32, void *);
@@ -1129,7 +1129,7 @@ extern s16 func_80003b60(void);
             atat->stride = 0.0379575f / atat->scale;
             atat->nextSound = ovl0_D_800fc220[0];
             atat->soundIndex = 0;
-            atat->phase = fabsf(((f32)(func_80003b60() & 0x7F) - 64.0f) * 0.015625f);
+            atat->phase = fabsf(((f32)(Rand_Next() & 0x7F) - 64.0f) * 0.015625f);
             atat->walkerNode = actor_list_add(D_8012a150[0], obj);
         } else {
             atat->clip = 1;
@@ -1379,7 +1379,7 @@ extern s16 func_80003b60(void);
                 vec3_add_inplace(m, info->pivot.x, info->pivot.y, info->pivot.z);
                 rot_matrix_angle_fill_b(&stk.c4.rot, atat->yaw * 0.25f);
                 c_memcpy(&stk.c4.node, m, 0x30);
-                func_80013c14(&stk.c4.node, &stk.c4.rot, m);
+                hal_MtxMul(&stk.c4.node, &stk.c4.rot, m);
 
                 m = &atat->tnodeHead->local;
                 info = atat->headInfo;

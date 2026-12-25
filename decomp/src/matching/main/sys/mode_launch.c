@@ -144,7 +144,7 @@ extern void pad_gate_msgq_init(void);
 extern void src_item_ring_enqueue_batch(DmaReq *, s32, void *);
 extern void timer_thread_start(s32, s32);
 extern void debug_font_init(s32);
-extern void func_80026140(void *, s32);
+extern void osInvalICache(void *, s32);
 extern void osStopThread(void *);
 extern s32 sndInit(s32, u8, u8, u8, u16, s32);
 extern void hwSetHooks(void *);
@@ -167,7 +167,7 @@ extern void osSetEventMesg();
 extern s32 osViBlack();
 extern s32 osViSetMode();
 extern void osInitialize(void);
-extern u32 func_8000040c(void *, void *);
+extern u32 mem_zero_dcache(void *, void *);
 extern s32 osSetThreadPri();
 extern s32 osCreateViManager();
 s32 vi_retrace_boot_gate_release_thread_entry(void);
@@ -194,7 +194,7 @@ void mode_starter_task_entry_sndinit_dispatch(s32 *arg0) {
         req.dst = D_80100400;
         src_item_ring_enqueue_batch(&req, 1, mq);
         osRecvMesg(mq, 0, 1);
-        func_80026140(req.dst, req.len);
+        osInvalICache(req.dst, req.len);
     }
     pad_gate_msgq_init();
     if (D_801018a0->timer_cb != 0) {
@@ -480,9 +480,9 @@ void boot_config_zero_and_aux_pump_spawn(void) {
     extern void osStartThread(void *);
     extern s32 D_800fedf0;
 
-    u32 r = func_8000040c(&D_800fedf0, D_0002286b);
+    u32 r = mem_zero_dcache(&D_800fedf0, D_0002286b);
     if ((r << 1) & 1U) { D_8010c0bc = 1; } else if ((r << 2) & 1U) { D_8010c0bc = 2; }
-    func_8000040c(&D_800fedf0, D_00046fa0);
+    mem_zero_dcache(&D_800fedf0, D_00046fa0);
     osInitialize();
     D_8010c0bc = 0;
     osCreateThread(&D_800fee08, 0, boot_threads_spawn_then_yield_loop, NULL, &D_80101ac8, 10);

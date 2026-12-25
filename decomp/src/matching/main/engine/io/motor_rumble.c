@@ -44,7 +44,7 @@ extern s32 D_801294f0;
 extern void overlay_load_by_id(s32);
 extern void level_load_core_dispatch(void *, void *, void *);
 extern void drive_mount_cells_store(s32, u16 *);
-extern void func_80003b90(s32);
+extern void Rand_Seed(s32);
 extern s32 drive_mount_load(const char *);
 extern void drive_mount_release(s32);
 extern void prof_set_enabled(s32);
@@ -57,14 +57,14 @@ extern void Cheat_RestoreSessionFlags(void);
 extern u8 Frontend_IsLowMemory(void);
 extern void Demo_NextIndex(void);
 extern void Font_InitAll(void);
-extern void func_80096d50(s32, s32, s32);
-extern void func_8009f858(void *, s32);
-extern void func_800b0a00(void);
-extern void func_800b0a4c(void);
-extern void func_800bc620(void *, s32, s32);
-extern void func_800ebe10(void);
-extern void func_800ec264(void);
-extern void func_800ed590(void);
+extern void FettMain_FruteLoop(s32, s32, s32);
+extern void Cheat_StartMedalCutscene(void *, s32);
+extern void Demo_UseHighRes(void);
+extern void Demo_RestoreSettings(void);
+extern void Frontend_Run(void *, s32, s32);
+extern void level_load_init(void);
+extern void level_run_main_loop(void);
+extern void level_unload_cleanup(void);
 extern s32 __osMotorAccess(void *, s32);
 
 void main_GameStateLoop(s32 *arg0) {
@@ -72,7 +72,7 @@ void main_GameStateLoop(s32 *arg0) {
     prof_set_enabled(0);
     drive_mount_cells_store(1, D_80121758);
     Font_InitAll();
-    func_80003b90(1);
+    Rand_Seed(1);
     overlay_load_by_id(1);
     save_system_init();
     D_80121710.f28 = 1;
@@ -89,16 +89,16 @@ void main_GameStateLoop(s32 *arg0) {
         D_80121710.flags2 &= ~0x20;
         overlay_load_by_id(1);
         if (D_801216e0.showIntro != 0) {
-            func_800bc620(&D_80121710, 9, 0);
+            Frontend_Run(&D_80121710, 9, 0);
             if (Frontend_IsLowMemory() && !save_unlock_flag_get(5)) {
                 overlay_load_by_id(1);
-                func_800bc620(&D_80121710, 2, 0xB);
+                Frontend_Run(&D_80121710, 2, 0xB);
                 save_unlock_flag_set(5);
             }
         }
         if (D_801216e0.inProgress == 0 && D_801216e0.status != 5 && D_801216e0.status != 3) {
             overlay_load_by_id(2);
-            func_80096d50(0x13, 2, 0);
+            FettMain_FruteLoop(0x13, 2, 0);
         }
 
     loop_menu:
@@ -111,7 +111,7 @@ void main_GameStateLoop(s32 *arg0) {
             if (D_801216e0.inProgress != 1) {
                 a1 = 2;
             }
-            func_800bc620(&D_80121710, a1, param);
+            Frontend_Run(&D_80121710, a1, param);
             f = D_80121710.flags1 & 1;
             D_801288d0 = f;
             D_80128c2c = f;
@@ -123,12 +123,12 @@ void main_GameStateLoop(s32 *arg0) {
             overlay_load_by_id(2);
             for (i = 0; i < 16; i++) {
                 D_80121710.craft = D_80092d20[i].craft;
-                func_80096d50(i, 0, 0);
+                FettMain_FruteLoop(i, 0, 0);
                 if (D_80121710.flags1 & 0x800) {
                     break;
                 }
                 D_80121710.craft = D_80092d20[i].craft;
-                func_80096d50(i, 1, 0);
+                FettMain_FruteLoop(i, 1, 0);
                 if (D_80121710.flags1 & 0x800) {
                     break;
                 }
@@ -150,9 +150,9 @@ void main_GameStateLoop(s32 *arg0) {
             level_config_apply_display();
             level_load_core_dispatch(&D_8002e4e0[0], &D_8002e4e0[7], &D_8002e4e0[3]);
             D_801288cc = drive_mount_load("data");
-            func_800ebe10();
-            func_800ec264();
-            func_800ed590();
+            level_load_init();
+            level_run_main_loop();
+            level_unload_cleanup();
             drive_mount_release(D_801288cc);
             D_801216e0.inProgress = 0;
             D_80121710.level = 0;
@@ -163,7 +163,7 @@ void main_GameStateLoop(s32 *arg0) {
         while (1) {
             if (!(D_80121710.flags1 & 0x100)) {
                 overlay_load_by_id(2);
-                func_80096d50(D_80121710.level, 0, 0);
+                FettMain_FruteLoop(D_80121710.level, 0, 0);
                 if ((D_80121710.flags1 & 0x820) == 0x820) {
                     D_80121710.flags1 &= ~0x800;
                     D_80121710.flags1 &= ~0x20;
@@ -173,13 +173,13 @@ void main_GameStateLoop(s32 *arg0) {
                 }
             }
             overlay_load_by_id(0);
-            func_800b0a00();
+            Demo_UseHighRes();
             level_config_apply_display();
             level_load_core_dispatch(&D_8002e4e0[0], &D_8002e4e0[7], &D_8002e4e0[3]);
             D_801288cc = drive_mount_load("data");
-            func_800ebe10();
-            func_800ec264();
-            func_800ed590();
+            level_load_init();
+            level_run_main_loop();
+            level_unload_cleanup();
             drive_mount_release(D_801288cc);
             if (D_801216e0.status != 4 && D_801216e0.status != 5 && D_801216e0.status != 1) {
                 Cheat_RestoreSessionFlags();
@@ -190,7 +190,7 @@ void main_GameStateLoop(s32 *arg0) {
                 u8 prevMax;
                 u8 lvl;
                 overlay_load_by_id(2);
-                func_80096d50(D_80121710.level, 1, 0);
+                FettMain_FruteLoop(D_80121710.level, 1, 0);
                 prevMax = D_801216e0.maxLevel;
                 Save_ResetLives();
                 lvl = D_80121710.level;
@@ -199,13 +199,13 @@ void main_GameStateLoop(s32 *arg0) {
                     save_unlock_flag_set(0x26);
                 }
                 overlay_load_by_id(1);
-                func_800bc620(&D_80121710, 3, 0);
+                Frontend_Run(&D_80121710, 3, 0);
                 if (D_80121710.level < 16) {
                     if ((D_80121710.level == 15 && prevMax < 16) || D_801216e0.f25 != 0) {
                         overlay_load_by_id(2);
-                        func_8009f858(D_801216e0.f0C, 0);
+                        Cheat_StartMedalCutscene(D_801216e0.f0C, 0);
                         overlay_load_by_id(1);
-                        func_800bc620(&D_80121710, 8, 0);
+                        Frontend_Run(&D_80121710, 8, 0);
                         D_801216e0.f22 = 1;
                         D_801216e0.inProgress = 0;
                         D_801216e0.status = 3;
@@ -219,7 +219,7 @@ void main_GameStateLoop(s32 *arg0) {
                 D_801288b0 = 0;
                 if ((s8)(--D_801216e0.lives) > 0) {
                     overlay_load_by_id(1);
-                    func_800bc620(&D_80121710, 3, 1);
+                    Frontend_Run(&D_80121710, 3, 1);
                     break;
                 }
                 goto game_over;
@@ -228,19 +228,19 @@ void main_GameStateLoop(s32 *arg0) {
                     goto game_over;
                 }
                 overlay_load_by_id(1);
-                func_800bc620(&D_80121710, 3, 2);
+                Frontend_Run(&D_80121710, 3, 2);
                 goto next_outer;
             case 3:
             game_over:
                 D_801216e0.inProgress = 0;
                 D_801216e0.status = 3;
                 overlay_load_by_id(1);
-                func_800bc620(&D_80121710, 3, 3);
+                Frontend_Run(&D_80121710, 3, 3);
                 D_801216e0.f22 = 1;
                 goto next_outer;
             case 4:
             case 5:
-                func_800b0a4c();
+                Demo_RestoreSettings();
                 D_801216e0.inProgress = 0;
                 Demo_NextIndex();
                 goto next_outer;

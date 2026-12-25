@@ -318,7 +318,7 @@ extern s32 sndEmitterVoiceID(void *);
 extern void sndFXStart(s32, s32, s32);
 extern void sndFXPitchbend(s32, u16);
 extern void sndUpdateEmitter(void *, Vec3_u4 *, Vec3_u4 *, s32);
-extern void func_80013e38(void *, Vec3_u5 *, Vec3_u5 *);
+extern void hal_MtxTransformPoint(void *, Vec3_u5 *, Vec3_u5 *);
 extern f32 __cosf(f32);
 extern f32 __sinf(f32);
 extern u8 TowCable_IsIdle(void);
@@ -1052,7 +1052,7 @@ void hud_target_reticle_update(u8 slot, DrawMsgArgs *drawArgs, ObjFrame *frame) 
             f32 cot = drawArgs->view->fovDeg * 0.008726646f;
             cot = __cosf(cot) / __sinf(cot);
             for (i = 0; i < 2; i++) {
-                func_80013e38(drawArgs->view->matrix, &pt[i], &tmp);
+                hal_MtxTransformPoint(drawArgs->view->matrix, &pt[i], &tmp);
                 pt[i].x = tmp.x * cot / tmp.z * 0.75f;
                 pt[i].y = tmp.y * cot / tmp.z;
                 pt[i].z = tmp.z;
@@ -1113,7 +1113,7 @@ void hud_target_reticle_update(u8 slot, DrawMsgArgs *drawArgs, ObjFrame *frame) 
                 f32 cot = drawArgs->view->fovDeg * 0.008726646f;
             cot = __cosf(cot) / __sinf(cot);
                 for (i = 0; i < 2; i++) {
-                    func_80013e38(drawArgs->view->matrix, &pt[i], &tmp);
+                    hal_MtxTransformPoint(drawArgs->view->matrix, &pt[i], &tmp);
                     pt[i].x = tmp.x * cot / tmp.z * 0.75f;
                     pt[i].y = tmp.y * cot / tmp.z;
                     pt[i].z = tmp.z;
@@ -1139,7 +1139,7 @@ void hud_target_reticle_update(u8 slot, DrawMsgArgs *drawArgs, ObjFrame *frame) 
                 pt[0] = s->targetPos;
                 cot = drawArgs->view->fovDeg * 0.008726646f;
                 cot = __cosf(cot) / __sinf(cot);
-                func_80013e38(drawArgs->view->matrix, &pt[0], &tmp);
+                hal_MtxTransformPoint(drawArgs->view->matrix, &pt[0], &tmp);
                 if (tmp.z < 0.1f ||
                     (pt[0].x = tmp.x * cot / tmp.z * 0.75f,
                      pt[0].y = tmp.y * cot / tmp.z,
@@ -1176,7 +1176,7 @@ void hud_target_reticle_update(u8 slot, DrawMsgArgs *drawArgs, ObjFrame *frame) 
             HalView *v;
             cot = drawArgs->view->fovDeg * 0.008726646f;
             cot = __cosf(cot) / __sinf(cot);
-            func_80013e38(drawArgs->view->matrix, &s->targetPos, &pt[0]);
+            hal_MtxTransformPoint(drawArgs->view->matrix, &s->targetPos, &pt[0]);
             v = drawArgs->view;
             if (pt[0].z > v->zNear && pt[0].z < v->zFar) {
                 pt[0].x = pt[0].x * cot / pt[0].z * 0.75f;

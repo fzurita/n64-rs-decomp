@@ -159,7 +159,7 @@ extern void Ai_SetMode();
 extern s32 ai_target_cone_init(s32, s32, s32, s32, f32);
 extern s32 ai_set_weapon_slot(s32, s32, s32, s32, f32, void *, s32, f32, f32, f32);
 extern s32 ai_set_weapon_rate_scale();
-extern void func_80013f98(Vec3f *, Vec3f *, Vec3f *);
+extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
 extern u8 ai_check_line_of_fire(void *, Mat3x4 *, s32, f32 *);
 extern Vec3f *ai_get_target_pose(void *, Mat3x4 *);
 extern void ai_apply_aim_spread(void *, Mat3x4 *, s32);
@@ -190,16 +190,16 @@ extern Vec3f *Obj_GetFrame(u16);
 extern AreaActor *Actor_Find(const char *);
 extern s32 level_obj_in_despawn_range(Vec3f *);
 extern void actor_ai_create(void **, s32, GameObj *, void *, void *);
-extern void func_800de144(void **);
-extern void func_800de180(void *);
-extern void func_800e3968(void *, s32, ProbeActor *, s32, s32 *);
-extern s32 func_800e3bd8(void *);
-extern s32 func_800e3c0c(void *, u16);
+extern void actor_ai_destroy(void **);
+extern void actor_ai_despawn_if_flagged(void *);
+extern void Ai_OnDestroyed(void *, s32, ProbeActor *, s32, s32 *);
+extern s32 ai_get_hp(void *);
+extern s32 ai_sub_hp(void *, u16);
 extern void ai_acquire_target(void *, s32, s32, f32);
-extern u8 func_800e226c(void *);
-extern void func_800e4824(void *, f32, s32, f32);
-extern void func_800e4d4c(GameObj *);
-extern void func_800e4590(GameObj *);
+extern u8 ai_is_target_in_alt_cone(void *);
+extern void ai_update_weapon(void *, f32, s32, f32);
+extern void Ai_CountMode1(GameObj *);
+extern void actor_entry_mark_dead(GameObj *);
 extern Shadow *shadow_mesh_alloc(f32, f32, s32);
 extern void shadow_mesh_submit(void *, void *, void *, Shadow *);
 extern void sndAddEmitterEx(void *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32, s32);
@@ -210,8 +210,6 @@ extern void Sfx_FreeGlows(void *, ModelInst *);
 extern void Sfx_AnimateGlows(void *, ModelInst *, f32);
 extern void model_flares_submit(void *, ModelInst *, void *);
 extern void L3d_CheckZone(void *, f32, void *);
-extern void func_800bbe48(ProbeVars *);
-extern void func_800bc010(ProbeVars *, f32);
 extern void random_cone_dir(Vec3f *, Vec3f *, f32, s32, s32, s32);
 extern void vec3_scale_random_range(Vec3f *, f32, f32);
 extern void Sfx_SpawnDebris(Vec3f *, Vec3f *, f32, f32, f32);
@@ -231,7 +229,7 @@ s32 ProbeDroid_FollowLeader(AiWrap *arg0);
 
 void ProbeDroid_OnAiReset(void *arg0) {
     extern double fabs(double);
-    extern s32 func_80003b60(void);
+    extern s32 Rand_Next(void);
 
     u8 *temp_s0;
     u8 *temp_s1;
@@ -240,7 +238,7 @@ void ProbeDroid_OnAiReset(void *arg0) {
     temp_s1 = *(u8 **)((s8 *)arg0 + 4);
     *(s16 *)(temp_s1 + 0xE2) = 0;
     *(s32 *)(temp_s1 + 0x54) = 0;
-    *(f32 *)(temp_s1 + 0x58) = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) * 0.03125f)) + 1.0);
+    *(f32 *)(temp_s1 + 0x58) = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) * 0.03125f)) + 1.0);
     temp_s0 = *(u8 **)(temp_s1 + 0x34);
     Ai_InitHealth(*(s32 *)(temp_s1 + 0x38), temp_s0 + 0x6C, temp_s0);
     temp_v0 = (u8 *)((s32)D_801288b4 * 4 + (u32)temp_s0);
@@ -268,8 +266,8 @@ s32 ProbeDroid_FollowLeader(AiWrap *arg0) {
     fwd.x = tgt->x - obj->pos.x;
     fwd.y = tgt->y - obj->pos.y;
     fwd.z = tgt->z - obj->pos.z;
-    func_80013f98(&right, &up, &fwd);
-    func_80013f98(&up, &fwd, &right);
+    hal_VecCross(&right, &up, &fwd);
+    hal_VecCross(&up, &fwd, &right);
     hal_VecNormalize(&up);
     hal_VecNormalize(&right);
     hal_VecNormalize(&fwd);
@@ -286,16 +284,16 @@ s32 ProbeDroid_FollowLeader(AiWrap *arg0) {
 
 void ProbeDroid_PickWanderTarget(ArgBB *arg0) {
     extern double fabs(double);
-    extern s32 func_80003b60(void);
+    extern s32 Rand_Next(void);
     extern f32 vec3_length(f32 *);
     extern f32 hal_VecNormalize(f32 *);
 
     f32 sp10[3];
     f64 temp_f0;
     if (arg0->f_0x68 > 0.0f) {
-        sp10[0] = ((f32) (func_80003b60() & 0x7F) - 64.0f) / (64.0f / arg0->f_0x68);
-        sp10[1] = ((f32) (func_80003b60() & 0x7F) - 64.0f) / (64.0f / arg0->f_0x68);
-        sp10[2] = ((f32) (func_80003b60() & 0x7F) - 64.0f) / (64.0f / arg0->f_0x68);
+        sp10[0] = ((f32) (Rand_Next() & 0x7F) - 64.0f) / (64.0f / arg0->f_0x68);
+        sp10[1] = ((f32) (Rand_Next() & 0x7F) - 64.0f) / (64.0f / arg0->f_0x68);
+        sp10[2] = ((f32) (Rand_Next() & 0x7F) - 64.0f) / (64.0f / arg0->f_0x68);
         if (vec3_length(sp10) > (arg0->f_0x68 - arg0->f_0x44)) {
             hal_VecNormalize(sp10);
             sp10[0] *= arg0->f_0x68 - arg0->f_0x44;
@@ -310,14 +308,14 @@ void ProbeDroid_PickWanderTarget(ArgBB *arg0) {
         arg0->f_0x70 = (f32) arg0->f_0x4;
         arg0->f_0x74 = (f32) arg0->f_0x8;
     }
-    temp_f0 = fabs((f64) (((f32) (func_80003b60() & 0x7F) - 64.0f) * 0.0078125f)) + 0.25;
+    temp_f0 = fabs((f64) (((f32) (Rand_Next() & 0x7F) - 64.0f) * 0.0078125f)) + 0.25;
     arg0->f_0xE2 = 1;
     arg0->f_0x78 = (f32) temp_f0;
 }
 
 void ProbeDroid_UpdateMove(ProbeObj *arg0, f32 arg1) {
     extern f64 fabs(f64);
-    extern s32 func_80003b60(void);
+    extern s32 Rand_Next(void);
     extern f32 vec3_length(Vec3f *);
     extern f32 hal_VecNormalize(Vec3f *);
 
@@ -361,7 +359,7 @@ void ProbeDroid_UpdateMove(ProbeObj *arg0, f32 arg1) {
             f32 t;
             arg0->state = 0;
             arg0->unk54 = 0;
-            t = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) * 0.03125f)) + 1.0);
+            t = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) * 0.03125f)) + 1.0);
             arg0->vel.x = 0.0f;
             arg0->vel.y = 0.0f;
             arg0->vel.z = 0.0f;
@@ -433,7 +431,7 @@ s32 ProbeDroid_Handler(GameObj *obj, s16 msg, void *data) {
     extern void sndAddEmitter(s32, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
     extern f32 vec3_length(Vec3f *);
     extern void hal_VecNormalize(Vec3f *);
-    extern s16 func_80003b60(void);
+    extern s16 Rand_Next(void);
     extern f64 fabs(f64);
 
     ProbeVars *droid = obj->data;
@@ -504,9 +502,9 @@ s32 ProbeDroid_Handler(GameObj *obj, s16 msg, void *data) {
         if (droid->shadow != NULL) {
             gsys_free(droid->shadow);
         }
-        func_800e3968(droid->ai, droid->state > 1, droid->actor, 0, &droid->actor->destroyed_70);
+        Ai_OnDestroyed(droid->ai, droid->state > 1, droid->actor, 0, &droid->actor->destroyed_70);
         Sfx_FreeGlows(droid->glows, droid->inst);
-        func_800de144(&droid->ai);
+        actor_ai_destroy(&droid->ai);
         hob_inst_destroy(droid->inst);
         break;
     case 3: {
@@ -516,16 +514,16 @@ s32 ProbeDroid_Handler(GameObj *obj, s16 msg, void *data) {
         case 0:
             droid->idleTime += dt;
             if (droid->idleTime >= droid->idleLimit) {
-                func_800bbe48(droid);
+                ProbeDroid_PickWanderTarget((ArgBB *)droid);
             }
-            func_800bc010(droid, dt);
+            ProbeDroid_UpdateMove((ProbeObj *)droid, dt);
             ai_acquire_target(droid->ai, droid->actor->targetMode1, droid->actor->targetMode2, dt);
-            if (func_800e226c(droid->ai) != 0) {
-                func_800e4824(droid->ai, dt, 0, 0.0f);
+            if (ai_is_target_in_alt_cone(droid->ai) != 0) {
+                ai_update_weapon(droid->ai, dt, 0, 0.0f);
             }
             break;
         case 1:
-            func_800bc010(droid, dt);
+            ProbeDroid_UpdateMove((ProbeObj *)droid, dt);
             droid->humTimer -= dt;
             if (droid->humTimer <= 0.0f) {
                 u16 player;
@@ -543,18 +541,18 @@ s32 ProbeDroid_Handler(GameObj *obj, s16 msg, void *data) {
                 }
             }
             ai_acquire_target(droid->ai, droid->actor->targetMode1, droid->actor->targetMode2, dt);
-            if (func_800e226c(droid->ai) != 0) {
-                func_800e4824(droid->ai, dt, 0, 0.0f);
+            if (ai_is_target_in_alt_cone(droid->ai) != 0) {
+                ai_update_weapon(droid->ai, dt, 0, 0.0f);
             }
             break;
         case 2:
         case 3:
-            func_800bc010(droid, dt);
+            ProbeDroid_UpdateMove((ProbeObj *)droid, dt);
             break;
         case 4: {
             if (droid->blast != 0) {
                 s32 i;
-                s32 pieces = (s16)(func_80003b60() % 3) + 2;
+                s32 pieces = (s16)(Rand_Next() % 3) + 2;
                 for (i = 0; i < pieces; i++) {
                     Vec3f pos, vel;
                     if (droid->blast == 2) {
@@ -580,7 +578,7 @@ s32 ProbeDroid_Handler(GameObj *obj, s16 msg, void *data) {
         }
         case 5: {
             s32 i;
-            s32 pieces = (s16)(func_80003b60() % 3) + 3;
+            s32 pieces = (s16)(Rand_Next() % 3) + 3;
             for (i = 0; i < pieces; i++) {
                 Vec3f pos, vel;
                 f32 spin, life, scale;
@@ -589,9 +587,9 @@ s32 ProbeDroid_Handler(GameObj *obj, s16 msg, void *data) {
                 pos.y += droid->pos.y;
                 pos.z += droid->pos.z;
                 vec3_scale_random_range(&vel, 1.0f, 2.5f);
-                spin = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 12.8f)) + 20.0);
-                life = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 80.0f)) + 0.5);
-                scale = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 320.0f)) + (f64)0.2f);
+                spin = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 12.8f)) + 20.0);
+                life = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 80.0f)) + 0.5);
+                scale = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 320.0f)) + (f64)0.2f);
                 Sfx_SpawnDebris(&pos, &vel, spin, life, scale);
                 Sfx_SpawnSmokePuff(&pos, 0.05f, 0.2f);
             }
@@ -611,7 +609,7 @@ s32 ProbeDroid_Handler(GameObj *obj, s16 msg, void *data) {
                 return 1;
             }
         }
-        func_800de180(droid->ai);
+        actor_ai_despawn_if_flagged(droid->ai);
         if (droid->glows[0] != 0xFF) {
             Sfx_AnimateGlows(droid->glows, droid->inst, *(f32 *)data);
         }
@@ -648,12 +646,12 @@ s32 ProbeDroid_Handler(GameObj *obj, s16 msg, void *data) {
             droid->vel.z *= 1.5f;
             droid->state = 2;
             do {
-                droid->tumbleAxis.x = ((f32)(func_80003b60() & 0x7F) - 64.0f) / 64.0f;
-                droid->tumbleAxis.y = ((f32)(func_80003b60() & 0x7F) - 64.0f) / 64.0f;
-                droid->tumbleAxis.z = ((f32)(func_80003b60() & 0x7F) - 64.0f) / 64.0f;
+                droid->tumbleAxis.x = ((f32)(Rand_Next() & 0x7F) - 64.0f) / 64.0f;
+                droid->tumbleAxis.y = ((f32)(Rand_Next() & 0x7F) - 64.0f) / 64.0f;
+                droid->tumbleAxis.z = ((f32)(Rand_Next() & 0x7F) - 64.0f) / 64.0f;
             } while (vec3_length(&droid->tumbleAxis) == 0.0f);
             hal_VecNormalize(&droid->tumbleAxis);
-            droid->tumbleRate = ((f32)(func_80003b60() & 0x7F) - 64.0f) / 0.35555556416511536f;
+            droid->tumbleRate = ((f32)(Rand_Next() & 0x7F) - 64.0f) / 0.35555556416511536f;
             ion_spark_spawn(&droid->pos, 0.5f);
             sndAddEmitter(0, &droid->pos, &droid->vel, 24.0f, 0.6f, 0, 0x4E, 0x7D, 0x50);
             {
@@ -670,8 +668,8 @@ s32 ProbeDroid_Handler(GameObj *obj, s16 msg, void *data) {
                 Actor_ApplyFlags(droid->actor->destroyed_78, droid->actor->destroyed_7C,
                               droid->actor->destroyed_70, droid->actor->destroyed_74,
                               droid->actor->destroyed_80, droid->actor->destroyed_84);
-                func_800e4d4c(obj);
-                func_800e4590(obj);
+                Ai_CountMode1(obj);
+                actor_entry_mark_dead(obj);
                 }
             }
             hit.sourceId = 0xFFFF;
@@ -686,32 +684,32 @@ s32 ProbeDroid_Handler(GameObj *obj, s16 msg, void *data) {
     }
     case 5: {
         ObjHitMsg *hit = (ObjHitMsg *)data;
-        if (func_800e3bd8(droid->ai) > 0) {
+        if (ai_get_hp(droid->ai) > 0) {
             weapon_hit_fx_spawn(hit);
             sndAddEmitter(0, &droid->pos, &droid->vel, 24.0f, 0.6f, 0, 0x29, 0x7D, 0x50);
-            if (func_800e3c0c(droid->ai, hit->damage) <= 0) {
+            if (ai_sub_hp(droid->ai, hit->damage) <= 0) {
                 if (hit->pos != NULL) {
                     droid->vel.x = hit->pos[3] * 1.5f;
                     droid->vel.y = hit->pos[4] * 1.5f;
                     droid->vel.z = hit->pos[5] * 1.5f;
                 }
                 do {
-                    droid->tumbleAxis.x = ((f32)(func_80003b60() & 0x7F) - 64.0f) / 64.0f;
-                    droid->tumbleAxis.y = ((f32)(func_80003b60() & 0x7F) - 64.0f) / 64.0f;
-                    droid->tumbleAxis.z = ((f32)(func_80003b60() & 0x7F) - 64.0f) / 64.0f;
+                    droid->tumbleAxis.x = ((f32)(Rand_Next() & 0x7F) - 64.0f) / 64.0f;
+                    droid->tumbleAxis.y = ((f32)(Rand_Next() & 0x7F) - 64.0f) / 64.0f;
+                    droid->tumbleAxis.z = ((f32)(Rand_Next() & 0x7F) - 64.0f) / 64.0f;
                 } while (vec3_length(&droid->tumbleAxis) == 0.0f);
                 hal_VecNormalize(&droid->tumbleAxis);
-                droid->tumbleRate = ((f32)(func_80003b60() & 0x7F) - 64.0f) / 0.35555556416511536f;
+                droid->tumbleRate = ((f32)(Rand_Next() & 0x7F) - 64.0f) / 0.35555556416511536f;
                 if (droid->hoverOn == 1) {
                     droid->hoverOn = 0;
                     _sndRemoveEmitter(droid->hover);
                 }
                 if (hit->type != 0xC) {
-                    switch (func_80003b60() & 3) {
+                    switch (Rand_Next() & 3) {
                     case 0: {
                         Vec3f dir;
                         droid->state = 4;
-                        droid->blast = func_80003b60() & 1;
+                        droid->blast = Rand_Next() & 1;
                         fx_random_dir_toward_camera(NULL, &dir, 0.0f, 0, 5, 1);
                         shockwave_spawn(1, &droid->pos, &dir, NULL, 0.1f, 0.5f, 0.1f, 1.0f);
                         break;
@@ -752,8 +750,8 @@ s32 ProbeDroid_Handler(GameObj *obj, s16 msg, void *data) {
                 Actor_ApplyFlags(droid->actor->destroyed_78, droid->actor->destroyed_7C,
                               droid->actor->destroyed_70, droid->actor->destroyed_74,
                               droid->actor->destroyed_80, droid->actor->destroyed_84);
-                func_800e4d4c(obj);
-                func_800e4590(obj);
+                Ai_CountMode1(obj);
+                actor_entry_mark_dead(obj);
             }
         }
         if (hit->sourceId != 0xFFFF) {

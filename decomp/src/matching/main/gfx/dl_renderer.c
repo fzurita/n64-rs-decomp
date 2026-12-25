@@ -1127,7 +1127,7 @@ extern ClockBox D_800300a4;
 extern u32 D_8010c4fc;
 extern s32 D_8010c3e0;
 extern s32 D_8010c410;
-extern u8 func_8007a010[];
+extern u8 gspF5Rogue_ucode_start[];
 extern u8 asys_Sample[];
 extern u32 D_8002e750;
 extern u32 D_8002e754;
@@ -1192,7 +1192,7 @@ extern s32 prof_end(void);
 extern void osDpGetCounters(u32 *);
 extern void osDpSetStatus(u32);
 extern s32 osSendMesg(void *, void *, s32);
-extern void func_8002cc30(void);
+extern void osWritebackDCacheAll(void);
 extern f32 vec3_length(f32 *);
 extern f32 __cosf(f32);
 extern Gfx_u24 *rsp_othermode_cond_write(Gfx_u24 *, s32, s32);
@@ -1201,7 +1201,7 @@ extern f32 three_component_dot_product(F5Vec3f *, F5Vec3f *);
 extern f32 hal_VecCross2D(F5Vec3f *, F5Vec3f *);
 extern f32 __sinf(f32);
 extern void hal_MtxIdentity(HalMatrix_u37 *);
-extern void func_800137d0(s32, HalMatrix_u39 *);
+extern void rsp_matrix_pack(s32, HalMatrix_u39 *);
 extern void guPerspective(FixedMtx *, u16 *, f32, f32, f32, f32, f32);
 extern void guScale(FixedMtx *, f32, f32, f32);
 extern void guMtxCatL(FixedMtx *, FixedMtx *, FixedMtx *);
@@ -1994,9 +1994,9 @@ s32 frame_post_seal_gc(void) {
                 D_800ffb40[j]->w1 &= 0xFCFFFFFF;
                 D_800ffb40[j]->w1 |= seg;
             }
-            func_8002cc30();
-            D_8002e758.ucode_boot = (u32)func_8007a010;
-            D_8002e758.ucode_boot_size = (u32)asys_Sample - (u32)func_8007a010;
+            osWritebackDCacheAll();
+            D_8002e758.ucode_boot = (u32)gspF5Rogue_ucode_start;
+            D_8002e758.ucode_boot_size = (u32)asys_Sample - (u32)gspF5Rogue_ucode_start;
             D_8002e758.data_size = 0;
             D_8002e758.data_ptr = D_8010c0b0 - 8;
             D_8002e758.ucode = D_8002e750;
@@ -2115,7 +2115,7 @@ static inline Gfx *alloc_colors(Gfx *dl, u8 *colIdx, u32 **pColPtr, u8 count, u3
 }
 
 u32 dl_mesh_prim_emit(PolyHdr *poly, MeshObj *obj, u32 prevFlags, s32 lightArg) {
-    extern void func_80013268(u32 *, u16 *, u32 *, void *, u32, void *, s32, MeshObj *);
+    extern void hal_ShadePolyVertsAsm(u32 *, u16 *, u32 *, void *, u32, void *, s32, MeshObj *);
     extern u8 *D_80107fa4;
     extern PolyQueue D_80107fa8;
     extern Gfx *D_80107fc4;
@@ -2239,7 +2239,7 @@ u32 dl_mesh_prim_emit(PolyHdr *poly, MeshObj *obj, u32 prevFlags, s32 lightArg) 
     dl += nGfx;
 
     if ((flags & 0x40) && !(obj->flags & 0x100000)) {
-        func_80013268(colPtr, vtxIds, colors, (u8 *)poly + ((poly->offsets & 0xFC0) >> 4),
+        hal_ShadePolyVertsAsm(colPtr, vtxIds, colors, (u8 *)poly + ((poly->offsets & 0xFC0) >> 4),
                       flags,
                       (D_80107fa4 != NULL) ? (void *)(D_80107fa4 + (poly->matAndFlags >> 16) * 0x10) : (void *)D_8002e5d0,
                       lightArg, obj);
@@ -2266,7 +2266,7 @@ u32 dl_mesh_prim_emit(PolyHdr *poly, MeshObj *obj, u32 prevFlags, s32 lightArg) 
 }
 
 void dl_cached_prim_update(Prim *prim, u32 *colDst, u32 *colSrc, Vec3s *vtxDst, Vec3s *vtxSrc, s32 arg5, MeshObj_u21 *obj, u8 mask, u8 count) {
-    extern void func_80013268(void *, u16 *, void *, void *, u32, void *, s32, MeshObj_u21 *);
+    extern void hal_ShadePolyVertsAsm(void *, u16 *, void *, void *, u32, void *, s32, MeshObj_u21 *);
     extern u8 *D_80107fa4;
 
     u32 offsets = prim->offsets;
@@ -2310,7 +2310,7 @@ void dl_cached_prim_update(Prim *prim, u32 *colDst, u32 *colSrc, Vec3s *vtxDst, 
 
     if (obj->flags & 0x20) {
         if ((pflags & 0x40) && !(obj->flags & 0x100000)) {
-            func_80013268(colDst, indices, primCols, (u8 *)prim + ((prim->offsets & 0xFC0) >> 4), pflags, (D_80107fa4 != NULL) ? (void *)(D_80107fa4 + prim->matIdx * 0x10) : (void *)D_8002e5d0, arg5, obj);
+            hal_ShadePolyVertsAsm(colDst, indices, primCols, (u8 *)prim + ((prim->offsets & 0xFC0) >> 4), pflags, (D_80107fa4 != NULL) ? (void *)(D_80107fa4 + prim->matIdx * 0x10) : (void *)D_8002e5d0, arg5, obj);
             return;
         }
         colDst[0] = primCols[0];
@@ -2340,36 +2340,36 @@ void dl_cached_prim_update(Prim *prim, u32 *colDst, u32 *colSrc, Vec3s *vtxDst, 
 }
 
 void light_Transform(Light *arg0, void *arg1) {
-    extern void func_80013e38(void *, f32 *, f32 *);
-    extern void func_80013ef4(void *, f32 *, f32 *);
+    extern void hal_MtxTransformPoint(void *, f32 *, f32 *);
+    extern void hal_MtxRotateVector(void *, f32 *, f32 *);
     extern f32 hal_VecNormalize(f32 *);
 
     f32 sp10[3];
     f32 sp20[3];
     switch (arg0->type) {
     case 1:
-        func_80013ef4(arg1, arg0->dir, arg0->xform_dir);
+        hal_MtxRotateVector(arg1, arg0->dir, arg0->xform_dir);
         hal_VecNormalize(arg0->xform_dir);
         return;
     case 2:
-        func_80013e38(arg1, arg0->pos, arg0->xform_pos);
+        hal_MtxTransformPoint(arg1, arg0->pos, arg0->xform_pos);
         if (arg0->radius != 0.0f) {
             sp10[0] = arg0->radius;
             sp10[2] = 0.0f;
             sp10[1] = 0.0f;
-            func_80013ef4(arg1, sp10, sp20);
+            hal_MtxRotateVector(arg1, sp10, sp20);
             arg0->xform_radius = vec3_length(sp20);
         }
         return;
     case 3:
-        func_80013e38(arg1, arg0->pos, arg0->xform_pos);
-        func_80013ef4(arg1, arg0->dir, arg0->xform_dir);
+        hal_MtxTransformPoint(arg1, arg0->pos, arg0->xform_pos);
+        hal_MtxRotateVector(arg1, arg0->dir, arg0->xform_dir);
         hal_VecNormalize(arg0->xform_dir);
         if (arg0->radius != 0.0f) {
             sp10[0] = arg0->radius;
             sp10[2] = 0.0f;
             sp10[1] = 0.0f;
-            func_80013ef4(arg1, sp10, sp20);
+            hal_MtxRotateVector(arg1, sp10, sp20);
             arg0->xform_radius = vec3_length(sp20);
         }
         arg0->cos_half_cone = __cosf(arg0->cone_angle * 0.017453292f * 0.5f);
@@ -3495,8 +3495,8 @@ static __inline__ Gfx_u34 *emit_vtx(Gfx_u34 *dl, u16 *out_idx, VtxPos_u34 *v) {
 }
 
 Gfx_u34 *texmat_cell_consumer(Gfx_u34 *dl, HalSprite *spr, void *mtx) {
-    extern void func_80013e38(void *, F5Vec3f *, F5Vec3f *);
-    extern void func_80013ef4(void *, F5Vec3f *, F5Vec3f *);
+    extern void hal_MtxTransformPoint(void *, F5Vec3f *, F5Vec3f *);
+    extern void hal_MtxRotateVector(void *, F5Vec3f *, F5Vec3f *);
     extern f32 hal_VecNormalize(F5Vec3f *);
     extern Gfx_u34 *D_80107fc4;
 
@@ -3517,14 +3517,14 @@ Gfx_u34 *texmat_cell_consumer(Gfx_u34 *dl, HalSprite *spr, void *mtx) {
     pos_in.x = (f32)spr->pos_x * (1.0f / 256.0f);
     pos_in.y = (f32)spr->pos_y * (1.0f / 256.0f);
     pos_in.z = (f32)spr->pos_z * (1.0f / 256.0f);
-    func_80013e38(mtx, &pos_in, &pos_xf);
+    hal_MtxTransformPoint(mtx, &pos_in, &pos_xf);
 
     flags = spr->flags;
     if (flags & 2) {
         dir_in.x = (f32)spr->dir_x * (1.0f / 256.0f);
         dir_in.y = (f32)spr->dir_y * (1.0f / 256.0f);
         dir_in.z = (f32)spr->dir_z * (1.0f / 256.0f);
-        func_80013ef4(mtx, &dir_in, &dir_xf);
+        hal_MtxRotateVector(mtx, &dir_in, &dir_xf);
         dir_xf.z = 0.0f;
         if (dir_xf.x == dir_xf.z && dir_xf.y == dir_xf.z) {
             return dl;
@@ -4098,7 +4098,7 @@ static __inline__ void hal_SetFogDistance(f32 *out, f32 dist) {
 }
 
 s32 record_emit_driver(HalObject_u37 *obj, HalMatrix_u37 *parent, HalView *view) {
-    extern void func_80013c14(HalMatrix_u37 *, HalMatrix_u37 *, HalMatrix_u37 *);
+    extern void hal_MtxMul(HalMatrix_u37 *, HalMatrix_u37 *, HalMatrix_u37 *);
     extern void hal_MtxInverse(HalMatrix_u37 *, HalMatrix_u37 *);
 
     HalMatrix_u37 modelView;
@@ -4118,7 +4118,7 @@ s32 record_emit_driver(HalObject_u37 *obj, HalMatrix_u37 *parent, HalView *view)
         LightNode *l;
         hal_MtxInverse(&viewToModel, parent);
         hal_MtxInverse(&modelView, &view->matrix);
-        func_80013c14(&modelView, parent, &modelView);
+        hal_MtxMul(&modelView, parent, &modelView);
         for (l = view->lights; l != NULL; l = l->next) {
             light_Transform(l, &viewToModel);
         }
@@ -4228,7 +4228,7 @@ queue:
 }
 
 u8 hal_DrawNodeList(SceneNode *node, HalMatrix_u39 *parent_mtx, HalMatrix_u39 *parent_inv, ViewCtx *view) {
-    extern void func_80013c14(HalMatrix_u39 *, HalMatrix_u39 *, HalMatrix_u39 *);
+    extern void hal_MtxMul(HalMatrix_u39 *, HalMatrix_u39 *, HalMatrix_u39 *);
     extern void hal_MtxInverse(HalMatrix_u39 *, HalMatrix_u39 *);
     extern s32 D_8010f854;
 
@@ -4236,15 +4236,15 @@ u8 hal_DrawNodeList(SceneNode *node, HalMatrix_u39 *parent_mtx, HalMatrix_u39 *p
     HalMatrix_u39 cur_inv;
     u8 ok = 1;
     do {
-        func_80013c14(parent_mtx, &node->mtx, &cur_mtx);
+        hal_MtxMul(parent_mtx, &node->mtx, &cur_mtx);
         if (parent_inv != NULL) {
             hal_MtxInverse(&D_801046e0, &node->mtx);
-            func_80013c14(&D_801046e0, parent_inv, &cur_inv);
+            hal_MtxMul(&D_801046e0, parent_inv, &cur_inv);
         } else {
             hal_MtxInverse(&cur_inv, &node->mtx);
         }
         if (node->objs != NULL) {
-            func_800137d0(D_8010f854, &cur_mtx);
+            rsp_matrix_pack(D_8010f854, &cur_mtx);
             D_80104714 = view->lights;
             while (D_80104714 != NULL) {
                 light_Transform(D_80104714, &cur_inv);

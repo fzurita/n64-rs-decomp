@@ -186,7 +186,7 @@ extern s32 ovl0_D_800fccac;
 extern s32 D_801288b4;
 
 extern void heap_free(void *);
-extern s32 func_80003b60(void);
+extern s32 Rand_Next(void);
 extern void vec3_add_inplace(Mat34 *, f32, f32, f32);
 extern void sincos_rotate_buffer_scaled(Mat34 *, f32);
 extern void rot_matrix_angle_neg_call(Mat34 *, f32);
@@ -384,9 +384,9 @@ s32 Trooper_Handler(GameObj *obj, u16 msg, void *data) {
                             Vec3 off;
                             f32 len;
 
-                            trooper->pos.x = linkObj->pos.x + (((f32)(func_80003b60() & 0x7F) - 64.0f) / (64.0f / linkObj->radius));
+                            trooper->pos.x = linkObj->pos.x + (((f32)(Rand_Next() & 0x7F) - 64.0f) / (64.0f / linkObj->radius));
                             trooper->pos.y = linkObj->pos.y;
-                            trooper->pos.z = linkObj->pos.z + (((f32)(func_80003b60() & 0x7F) - 64.0f) / (64.0f / linkObj->radius));
+                            trooper->pos.z = linkObj->pos.z + (((f32)(Rand_Next() & 0x7F) - 64.0f) / (64.0f / linkObj->radius));
                             off.x = trooper->pos.x - linkObj->pos.x;
                             off.y = trooper->pos.y - linkObj->pos.y;
                             off.z = trooper->pos.z - linkObj->pos.z;
@@ -396,9 +396,9 @@ s32 Trooper_Handler(GameObj *obj, u16 msg, void *data) {
                                 trooper->pos.z = linkObj->pos.z + (off.z * (linkObj->radius / len));
                             }
                             trooper->pos.y = World_GetHeight(trooper->pos.x, trooper->pos.z, &D_80128c28, 0);
-                            trooper->fwd.x = ((f32)(func_80003b60() & 0x7F) - 64.0f) / 64.0f;
+                            trooper->fwd.x = ((f32)(Rand_Next() & 0x7F) - 64.0f) / 64.0f;
                             trooper->fwd.y = 0.0f;
-                            trooper->fwd.z = ((f32)(func_80003b60() & 0x7F) - 64.0f) / 64.0f;
+                            trooper->fwd.z = ((f32)(Rand_Next() & 0x7F) - 64.0f) / 64.0f;
                             hal_VecNormalize(&trooper->fwd);
                         }
                         break;
@@ -406,12 +406,12 @@ s32 Trooper_Handler(GameObj *obj, u16 msg, void *data) {
                         ai_wander_box_init(trooper->ai, linkObj, trooper->moveSpeed, 5.0f);
                         ai_wander_box_set_random(trooper->ai, 4.0f, 3.0f, 22.5f, 180.0f, 1.0f);
                         if (obj->flags & 0x20) {
-                            trooper->pos.x = (f32)((f64)linkObj->pos.x + fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / (64.0f / linkObj->sizeX))));
-                            trooper->pos.z = (f32)((f64)linkObj->pos.z + fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / (64.0f / linkObj->sizeZ))));
+                            trooper->pos.x = (f32)((f64)linkObj->pos.x + fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / (64.0f / linkObj->sizeX))));
+                            trooper->pos.z = (f32)((f64)linkObj->pos.z + fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / (64.0f / linkObj->sizeZ))));
                             trooper->pos.y = World_GetHeight(trooper->pos.x, trooper->pos.z, &D_80128c28, 0);
-                            trooper->fwd.x = ((f32)(func_80003b60() & 0x7F) - 64.0f) / 64.0f;
+                            trooper->fwd.x = ((f32)(Rand_Next() & 0x7F) - 64.0f) / 64.0f;
                             trooper->fwd.y = 0.0f;
-                            trooper->fwd.z = ((f32)(func_80003b60() & 0x7F) - 64.0f) / 64.0f;
+                            trooper->fwd.z = ((f32)(Rand_Next() & 0x7F) - 64.0f) / 64.0f;
                             hal_VecNormalize(&trooper->fwd);
                         }
                         break;

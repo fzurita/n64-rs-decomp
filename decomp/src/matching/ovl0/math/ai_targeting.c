@@ -354,7 +354,7 @@ extern u16 actor_list_add(u16, GameObj_800e18a0 *);
 extern Actor_800e18a0 *Actor_Find(char *);
 extern u16 Player_GetObjId(s32);
 extern f32 __cosf(f32);
-extern void func_80013944(void *, void *, s32);
+extern void c_memcpy(void *, void *, s32);
 extern f32 math_acos_via_asin_complement(f32);
 extern void drive_trig_pair_step(Quat *, Vec3 *, f32);
 extern s32 World_GetHeightEx(f32, f32, void *, WorldHit_800e3610 *);
@@ -420,7 +420,7 @@ static inline u8 in_range_ex_800e18a0(Frame_800e18a0 *f, f32 range, f32 cosLimit
 }
 
 s32 ai_acquire_target(AiRec_800e18a0 *ai, s32 mode1, s32 mode2, f32 dt) {
-    extern s32 func_80003b60(void);
+    extern s32 Rand_Next(void);
     extern u16 List_Next(Iter_800e18a0 *);
     extern u16 actor_list_iter_begin(u16, Iter_800e18a0 *);
     extern GameObj_800e18a0 *Obj_Get(u16);
@@ -553,10 +553,10 @@ s32 ai_acquire_target(AiRec_800e18a0 *ai, s32 mode1, s32 mode2, f32 dt) {
         s32 playerFirst = 0;
         s32 roll = 0;
         f32 range, cosLimit;
-        if (best == 0xFFFF || ((s16)func_80003b60()) % 100 < ovl0_D_800fcf10[D_801288b4]) {
+        if (best == 0xFFFF || ((s16)Rand_Next()) % 100 < ovl0_D_800fcf10[D_801288b4]) {
             roll = 1;
         }
-        if (((s16)func_80003b60()) % 100 < ovl0_D_800fcf20[D_801288b4]) {
+        if (((s16)Rand_Next()) % 100 < ovl0_D_800fcf20[D_801288b4]) {
             roll = 1;
             range = t->playerRange;
             cosLimit = t->playerCosLimit;
@@ -808,7 +808,7 @@ s32 Ai_TargetInCone(Ai_800e2664 *arg0, f32 arg1, f32 arg2) {
 }
 
 void ai_weapon_burst_update(void *arg0, void *arg1, f32 arg2, f32 arg3) {
-    extern s32 func_80003b60();
+    extern s32 Rand_Next();
     extern s32 Obj_Get();
 
     f32 temp_f0;
@@ -850,7 +850,7 @@ void ai_weapon_burst_update(void *arg0, void *arg1, f32 arg2, f32 arg3) {
 block_18:
             (*(f32 *)((s8 *)(arg1) + (0xC))) = (f32) ((*(f32 *)(arg1)) / (f32) (s32) (*(s16 *)((s8 *)(arg1) + (0x1C))));
             if ((*(f32 *)((s8 *)(arg1) + (8))) != 0.0f) {
-                (*(f32 *)((s8 *)(arg1) + (0xC))) = (f32) ((f64) (*(f32 *)((s8 *)(arg1) + (0xC))) + fabs((f64) (((f32) (func_80003b60() & 0x7F) - 64.0f) / (64.0f / (*(f32 *)((s8 *)(arg1) + (8)))))));
+                (*(f32 *)((s8 *)(arg1) + (0xC))) = (f32) ((f64) (*(f32 *)((s8 *)(arg1) + (0xC))) + fabs((f64) (((f32) (Rand_Next() & 0x7F) - 64.0f) / (64.0f / (*(f32 *)((s8 *)(arg1) + (8)))))));
             }
         } else {
             (*(f32 *)((s8 *)(arg1) + (0xC))) = 0.0f;
@@ -863,7 +863,7 @@ block_18:
 }
 
 static inline f32 calc_ang(Body30 *arg1, Vec3 *target, Vec3 *outAxis) {
-    extern void func_80013f98(Vec3 *, Vec3 *, Vec3 *);
+    extern void hal_VecCross(Vec3 *, Vec3 *, Vec3 *);
     extern f32 vec3_length(Vec3 *);
     extern void hal_VecNormalize(Vec3 *);
     extern f32 three_component_dot_product(Vec3 *, Vec3 *);
@@ -877,7 +877,7 @@ static inline f32 calc_ang(Body30 *arg1, Vec3 *target, Vec3 *outAxis) {
     dot = three_component_dot_product(&arg1->fwd, &diff);
     len = vec3_length(&arg1->fwd);
     ang = math_acos_via_asin_complement(dot / (len * vec3_length(&diff))) * 57.29578f;
-    func_80013f98(&axis, &arg1->fwd, &diff);
+    hal_VecCross(&axis, &arg1->fwd, &diff);
     if (vec3_length(&axis) != 0.0f) {
         hal_VecNormalize(&axis);
     }
@@ -894,7 +894,7 @@ static inline Body30 *get_target_frame(u8 *arg0, Body30 *buf) {
     if (obj->inst == NULL) {
         return obj->frame;
     }
-    func_80013944(buf, obj->frame, 0x30);
+    c_memcpy(buf, obj->frame, 0x30);
     coll_model_world_center_get(obj->inst, buf);
     return buf;
 }
@@ -1440,7 +1440,7 @@ s32 ray_point_in_cone(M2cAutoStruct_ovl0_func_800e3dfc_arg0 *arg0, f32 arg1, f32
 }
 
 s32 ray_point_in_xz_cone_axis(Ray_800e3ee4 *arg0, f32 arg1, f32 arg2, Vec3_800e3ee4 *arg3, s32 arg4, Vec3_800e3ee4 *arg5) {
-    extern void func_80013f98(Vec3_800e3ee4 *, Vec3_800e3ee4 *, Vec3_800e3ee4 *);
+    extern void hal_VecCross(Vec3_800e3ee4 *, Vec3_800e3ee4 *, Vec3_800e3ee4 *);
     extern f32 vec3_length(Vec3_800e3ee4 *);
     extern f32 hal_VecNormalize(Vec3_800e3ee4 *);
     extern f32 three_component_dot_product(Vec3_800e3ee4 *, Vec3_800e3ee4 *);
@@ -1465,7 +1465,7 @@ s32 ray_point_in_xz_cone_axis(Ray_800e3ee4 *arg0, f32 arg1, f32 arg2, Vec3_800e3
         return 0;
     }
     math_acos_via_asin_complement(cosA);
-    func_80013f98(&sp20, &arg0->dir, &sp10);
+    hal_VecCross(&sp20, &arg0->dir, &sp10);
     if (vec3_length(&sp20) != 0.0f) {
         hal_VecNormalize(&sp20);
     }
@@ -1474,7 +1474,7 @@ s32 ray_point_in_xz_cone_axis(Ray_800e3ee4 *arg0, f32 arg1, f32 arg2, Vec3_800e3
 }
 
 f32 pose_angle_and_axis_to_point(Frame18 *arg0, Vec3 *arg1, Vec3 *arg2) {
-    extern void func_80013f98(Vec3 *, Vec3 *, Vec3 *);
+    extern void hal_VecCross(Vec3 *, Vec3 *, Vec3 *);
     extern f32 vec3_length(Vec3 *);
     extern void hal_VecNormalize(Vec3 *);
     extern f32 three_component_dot_product(Vec3 *, Vec3 *);
@@ -1488,7 +1488,7 @@ f32 pose_angle_and_axis_to_point(Frame18 *arg0, Vec3 *arg1, Vec3 *arg2) {
     dot = three_component_dot_product(&arg0->fwd, &diff);
     len = vec3_length(&arg0->fwd);
     ang = math_acos_via_asin_complement(dot / (len * vec3_length(&diff))) * 57.29578f;
-    func_80013f98(&axis, &arg0->fwd, &diff);
+    hal_VecCross(&axis, &arg0->fwd, &diff);
     if (vec3_length(&axis) != 0.0f) {
         hal_VecNormalize(&axis);
     }
@@ -1497,7 +1497,7 @@ f32 pose_angle_and_axis_to_point(Frame18 *arg0, Vec3 *arg1, Vec3 *arg2) {
 }
 
 f32 pose_angle_axis_dist_to_point(Ray_800e4134 *arg0, Vec3_800e4134 *arg1, Vec3_800e4134 *arg2, f32 *arg3) {
-    extern void func_80013f98(Vec3_800e4134 *, Vec3_800e4134 *, Vec3_800e4134 *);
+    extern void hal_VecCross(Vec3_800e4134 *, Vec3_800e4134 *, Vec3_800e4134 *);
     extern f32 vec3_length(Vec3_800e4134 *);
     extern f32 hal_VecNormalize(Vec3_800e4134 *);
     extern f32 three_component_dot_product(Vec3_800e4134 *, Vec3_800e4134 *);
@@ -1515,7 +1515,7 @@ f32 pose_angle_axis_dist_to_point(Ray_800e4134 *arg0, Vec3_800e4134 *arg1, Vec3_
     dot = three_component_dot_product(&arg0->dir, &sp10);
     len = vec3_length(&arg0->dir);
     angle = math_acos_via_asin_complement(dot / (len * vec3_length(&sp10))) * 57.29578f;
-    func_80013f98(&sp20, &arg0->dir, &sp10);
+    hal_VecCross(&sp20, &arg0->dir, &sp10);
     if (vec3_length(&sp20) != 0.0f) {
         hal_VecNormalize(&sp20);
     }
@@ -1564,7 +1564,7 @@ s16 ai_get_faction(void *arg0) {
 }
 
 void ai_target_cone_init(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
-    extern s16 func_80003b60(void);
+    extern s16 Rand_Next(void);
 
     f32 temp_f0;
 
@@ -1572,7 +1572,7 @@ void ai_target_cone_init(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
     (*(f32 *)((s8 *)(arg0) + (0x118))) = (f32) (arg2 * 0.25f);
     (*(f32 *)((s8 *)(arg0) + (0x11C))) = __cosf(arg3 * 0.017453292f);
     (*(f32 *)((s8 *)(arg0) + (0x120))) = (f32) (arg4 * 0.25f);
-    temp_f0 = (f32) (func_80003b60() % 30) * 0.033333335f;
+    temp_f0 = (f32) (Rand_Next() % 30) * 0.033333335f;
     (*(s8 *)((s8 *)(arg0) + (0x136))) = 0;
     (*(s8 *)((s8 *)(arg0) + (0x137))) = 0;
     (*(s8 *)((s8 *)(arg0) + (0x135))) = 1;
@@ -1580,7 +1580,6 @@ void ai_target_cone_init(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
 }
 
 s32 ai_get_target_pose(void *arg0, s32 arg1) {
-    extern s32 c_memcpy();
     extern s32 actor_list_iter_begin();
     extern s32 Obj_Get();
     extern s32 coll_model_world_center_get();
@@ -1591,7 +1590,7 @@ s32 ai_get_target_pose(void *arg0, s32 arg1) {
     if ((arg1 == 0) || ((*(s32 *)((s8 *)(temp_s0) + (0xC))) == 0)) {
         return (*(s32 *)((s8 *)(temp_s0) + (8)));
     }
-    c_memcpy(arg1, (*(s32 *)((s8 *)(temp_s0) + (8))), 0x30);
+    c_memcpy((void *)arg1, (void *)(*(s32 *)((s8 *)(temp_s0) + (8))), 0x30);
     coll_model_world_center_get((*(s32 *)((s8 *)(temp_s0) + (0xC))), arg1);
     return arg1;
 }
@@ -1745,8 +1744,8 @@ void ai_weapon_slot_set_sub_delay(void *arg0, f32 arg1) {
 }
 
 void ai_apply_aim_spread(Obj_800e48b4 *arg0, Frame_800e48b4 *arg1, u8 arg2) {
-    extern s32 func_80003b60(void);
-    extern void func_80013f98(Vec3_800e48b4 *, Vec3_800e48b4 *, Vec3_800e48b4 *);
+    extern s32 Rand_Next(void);
+    extern void hal_VecCross(Vec3_800e48b4 *, Vec3_800e48b4 *, Vec3_800e48b4 *);
     extern void quat_rotate_vector(Quat_800e48b4 *, Vec3_800e48b4 *, Vec3_800e48b4 *);
 
     Vec3_800e48b4 sp10;
@@ -1755,13 +1754,13 @@ void ai_apply_aim_spread(Obj_800e48b4 *arg0, Frame_800e48b4 *arg1, u8 arg2) {
     Quat_800e48b4 sp40;
 
     if (arg0->unk162 != 0) {
-        func_80013f98(&sp10, &arg1->up, &arg1->dir);
+        hal_VecCross(&sp10, &arg1->up, &arg1->dir);
         if (arg2 == 0) {
             f32 spread = (f32)arg0->unk162 * 0.35433072f;
-            f32 r = (f32)(func_80003b60() & 0x7F);
+            f32 r = (f32)(Rand_Next() & 0x7F);
             f32 div = 64.0f / spread;
             ovl0_D_800fe060 = (r - 64.0f) / div;
-            ovl0_D_800fe064 = ((f32)(func_80003b60() & 0x7F) - 64.0f) / div;
+            ovl0_D_800fe064 = ((f32)(Rand_Next() & 0x7F) - 64.0f) / div;
         }
         quat_from_unit_axis_angle(&sp30, &sp10, ovl0_D_800fe060);
         quat_from_unit_axis_angle(&sp40, &arg1->up, ovl0_D_800fe064);
@@ -1832,7 +1831,7 @@ s32 Ai_GetChoice(u8 *arg0, s32 arg1, u8 *arg2) {
 }
 
 s32 Ai_GetRandomChoice(u8 *arg0, u8 *arg1) {
-    extern s16 func_80003b60(void);
+    extern s16 Rand_Next(void);
 
     if (*arg0 != 0) {
         s32 r;
@@ -1842,7 +1841,7 @@ s32 Ai_GetRandomChoice(u8 *arg0, u8 *arg1) {
         s32 idx;
         s32 count;
         s32 ret;
-        r = func_80003b60();
+        r = Rand_Next();
         dst = arg1;
         p = arg0;
         p++;

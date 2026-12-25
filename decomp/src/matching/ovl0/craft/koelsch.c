@@ -171,7 +171,7 @@ extern void vec3_add_inplace(void *, f32, f32, f32);
 extern void matrix_scale_mul(void *, f32, f32, f32);
 extern void sincos_rotate_buffer_scaled(void *, f32);
 extern void quat_to_matrix_convert_b(void *, f32 *);
-extern void func_80013f98(Vec3f *, Vec3f *, Vec3f *);
+extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
 extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
 extern f32 math_acos_via_asin_complement(f32);
 extern void drive_trig_pair_step(Quat *, Vec3f *, f32);
@@ -383,7 +383,7 @@ void Naboo_FireLasers(LaserArg *arg0, s32 arg1, Vec3f *arg2) {
         dir.z = arg0->target_pos.z - mat.pos.z;
         hal_VecNormalize(&dir);
         ang = math_acos_via_asin_complement(three_component_dot_product(&mat.fwd, &dir)) * 57.295776f;
-        func_80013f98(&axis, &mat.fwd, &dir);
+        hal_VecCross(&axis, &mat.fwd, &dir);
         if (D_801298e8[arg0->craft_idx].cam->mode != 3) {
             ang *= 0.4f;
             drive_trig_pair_step(&rot, &axis, ang);

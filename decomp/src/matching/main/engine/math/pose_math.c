@@ -53,7 +53,7 @@ typedef struct {
 extern u32 record_emit_driver(void *, s32, s32);
 extern void rot_matrix_angle_neg_call(Mtx3x4 *, f32);
 extern void rot_matrix_angle_fill(Mtx3x4 *, f32);
-extern void func_80013e38(Mtx_80051660 *, Vec3_80051660 *, Vec3_80051660 *);
+extern void hal_MtxTransformPoint(Mtx_80051660 *, Vec3_80051660 *, Vec3_80051660 *);
 extern f32 math_scalar_util_1(f32, f32);
 extern void rot_matrix_angle_fill_b(Mtx_80051660 *, f32);
 extern double fabs(double);
@@ -173,12 +173,12 @@ void Frame_GetEuler(Frame_80051660 *arg0, Vec3_80051660 *arg1) {
     Mtx_80051660 m;
     arg1->y = math_scalar_util_1(arg0->up.x, arg0->up.z) * 57.29578f;
     rot_matrix_angle_fill_b(&m, -arg1->y);
-    func_80013e38(&m, &arg0->up, &v1);
-    func_80013e38(&m, &arg0->fwd, &v2);
+    hal_MtxTransformPoint(&m, &arg0->up, &v1);
+    hal_MtxTransformPoint(&m, &arg0->fwd, &v2);
     v1.x = 0.0f;
     arg1->x = -math_scalar_util_1(v1.y, v1.z) * 57.29578f;
     sincos_rotate_buffer_apply(&m, -arg1->x);
-    func_80013e38(&m, &v2, &v1);
+    hal_MtxTransformPoint(&m, &v2, &v1);
     if (v1.y >= 0.0f) {
         arg1->z = 0.0f;
     } else {
@@ -189,26 +189,26 @@ void Frame_GetEuler(Frame_80051660 *arg0, Vec3_80051660 *arg1) {
 }
 
 void basis_orthonormalize(Frame_80051770 *arg0) {
-    extern void func_80013f98(Vec3_80051770 *, Vec3_80051770 *, Vec3_80051770 *);
+    extern void hal_VecCross(Vec3_80051770 *, Vec3_80051770 *, Vec3_80051770 *);
     extern f32 hal_VecNormalize(Vec3_80051770 *);
 
     Vec3_80051770 sp10;
     hal_VecNormalize(&arg0->up);
-    func_80013f98(&sp10, &arg0->fwd, &arg0->up);
+    hal_VecCross(&sp10, &arg0->fwd, &arg0->up);
     hal_VecNormalize(&sp10);
-    func_80013f98(&arg0->fwd, &arg0->up, &sp10);
+    hal_VecCross(&arg0->fwd, &arg0->up, &sp10);
 }
 
 void pose_orthonormalize_clamp(BasisObj *arg0) {
-    extern void func_80013f98(Vec3f *, Vec3f *, Vec3f *);
+    extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
     extern f32 hal_VecNormalize(Vec3f *);
 
     Vec3f right;
 
     hal_VecNormalize(&arg0->fwd);
-    func_80013f98(&right, &arg0->up, &arg0->fwd);
+    hal_VecCross(&right, &arg0->up, &arg0->fwd);
     hal_VecNormalize(&right);
-    func_80013f98(&arg0->up, &arg0->fwd, &right);
+    hal_VecCross(&arg0->up, &arg0->fwd, &right);
     if (fabs((f64)arg0->fwd.x) < 1.0000000116860974e-07) {
         arg0->fwd.x = 0.0f;
     }

@@ -92,7 +92,7 @@ extern Vp8 D_801298e8;
 extern s32 ovl0_D_800fd328;
 extern s32 D_80121720;
 
-extern void func_80013f98(Vec3f *, Vec3f *, Vec3f *);
+extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
 extern f32 hal_VecNormalize(Vec3f *);
 extern f32 World_GetHeight(f32, f32, void *, s32);
 extern void Model_Draw(s32, void *, Vec3 *, f32);
@@ -127,7 +127,7 @@ static __inline__ void call_180f0(Mat3x4 *s, f32 w, f32 len) {
 }
 
 static __inline__ void TowCable_SegmentMatrix(TowSegment *seg, Vec3f *d, f32 len, Vec3f *pos, Mat3x4 *m, Mat3x4 *s, Vec3f *r, Vec3f *u) {
-    extern void func_80013c14(Mat3x4 *, Mat3x4 *, Mat3x4 *);
+    extern void hal_MtxMul(Mat3x4 *, Mat3x4 *, Mat3x4 *);
 
     m->m[9] = pos->x;
     m->m[10] = pos->y;
@@ -135,17 +135,17 @@ static __inline__ void TowCable_SegmentMatrix(TowSegment *seg, Vec3f *d, f32 len
     m->m[2] = d->x;
     m->m[5] = d->y;
     m->m[8] = d->z;
-    func_80013f98(r, &ovl0_D_800fb260, d);
+    hal_VecCross(r, &ovl0_D_800fb260, d);
     hal_VecNormalize(r);
     m->m[0] = r->x;
     m->m[3] = r->y;
     m->m[6] = r->z;
-    func_80013f98(u, d, r);
+    hal_VecCross(u, d, r);
     m->m[1] = u->x;
     m->m[4] = u->y;
     m->m[7] = u->z;
     call_180f0(s, 0.00065f, len);
-    func_80013c14(m, s, &seg->mat);
+    hal_MtxMul(m, s, &seg->mat);
 }
 
 void TowCable_Update(Vec3f *hook, LegFrame *legs, f32 dt) {
@@ -324,7 +324,7 @@ void TowCable_Update(Vec3f *hook, LegFrame *legs, f32 dt) {
 }
 
 void TowCable_Draw(s32 *arg0) {
-    extern void func_80013c14(void *, Mat34 *, void *);
+    extern void hal_MtxMul(void *, Mat34 *, void *);
     extern void hal_MtxSetScale(Mat34 *, f32, f32, f32);
     extern f32 vec3_length(Vec3 *);
     extern LinkF8 *ovl0_D_800fd2d0;
@@ -359,7 +359,7 @@ void TowCable_Draw(s32 *arg0) {
             p.y = link->pos.y + link->vel.y * 0.165f;
             p.z = link->pos.z + link->vel.z * 0.165f;
             hal_MtxSetScale(&mat, scale, scale, 1.0f);
-            func_80013c14(link->mat10, &mat, link->mat68);
+            hal_MtxMul(link->mat10, &mat, link->mat68);
             Model_Draw(*arg0, link->sub40, &p, 0.33f);
         }
     }

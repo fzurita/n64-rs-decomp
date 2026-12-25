@@ -106,7 +106,7 @@ extern void event_gate_reset_start_thread(void);
 extern s32 osEepromProbe(void *);
 extern s32 osEepromLongRead(void *, u8, void *, s32);
 extern s32 osEepromLongWrite(void *, u8, void *, s32);
-extern s32 func_800240c0(void *, void *, s32);
+extern s32 bcmp(void *, void *, s32);
 
 s32 pak_mempak_probe_init(s32 chan) {
     extern s32 (*D_801042e0)(s32);
@@ -464,7 +464,7 @@ s32 pak_workbuf_eeprom_format_verify(SaveCfg *cfg, s32 (*cb)(s32)) {
                 D_80104310 = 2;
                 return 0;
             }
-            if (func_800240c0(&hdr, &D_801042f0, 0x20) != 0) {
+            if (bcmp(&hdr, &D_801042f0, 0x20) != 0) {
                 res = 0;
                 if (D_801042e0 != NULL) {
                     res = D_801042e0(8);

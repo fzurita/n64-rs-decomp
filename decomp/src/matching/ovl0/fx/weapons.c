@@ -220,7 +220,7 @@ extern void quat_from_unit_axis_angle(Quat *, Vec3 *, f32);
 extern s32 hob_inst_get_hardpoint(s32, const char *, s32, Mat30 *, s32, s32);
 extern s32 weapon_fire_projectile(s32, u16, Mat30 *, void *, u16, f32, f32);
 extern u8 FF_PlayEffect(Mat30 *, Vec3 *, S1_A7 *);
-extern void func_80013e38(Mat3x4 *, Vec3f *, Vec3f *);
+extern void hal_MtxTransformPoint(Mat3x4 *, Vec3f *, Vec3f *);
 extern f32 math_scalar_util(f32);
 extern void hal_MtxInverse(Mat3x4 *, Mat3x4 *);
 extern void sincos_rotate_buffer_scaled(Mat3x4 *, f32);
@@ -613,7 +613,7 @@ void Awing_Update(AwingVars_u4 *vars, f32 dt) {
             m.m[11] += cv->fwd.z * ovl0_D_800fb478;
         }
         hal_MtxInverse(&inv, &m);
-        func_80013e38(&inv, &aimPos, &local);
+        hal_MtxTransformPoint(&inv, &aimPos, &local);
         if (vec3_length(&local) <= 0.0f) {
             goto no_aim;
         }

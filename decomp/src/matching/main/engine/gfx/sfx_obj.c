@@ -115,14 +115,14 @@ extern void basis_orthonormalize(Frame *);
 extern f32 World_GetHeight(f32, f32, void *, f32 *);
 extern s32 Sfx_Init();
 extern f32 quad_particle_palettes_init();
-extern s16 func_80003b60(void);
+extern s16 Rand_Next(void);
 extern void sincos_rotate_buffer_apply(Mat43 *, f32);
 extern void rot_matrix_angle_neg_call(Mat43 *, f32);
 extern s32 actor_create(void *, void *, s32, s32);
 
 static inline void get_world_mtx(ModelNode *node, Mtx *out) {
     extern void c_memcpy(void *, void *, s32);
-    extern void func_80013c14(Mtx *, Mtx *, Mtx *);
+    extern void hal_MtxMul(Mtx *, Mtx *, Mtx *);
 
     Mtx tmpMtx[2];
     s32 idx = 0;
@@ -138,7 +138,7 @@ static inline void get_world_mtx(ModelNode *node, Mtx *out) {
                 idx++;
                 dst = &tmpMtx[idx & 1];
             }
-            func_80013c14(&node->local, src, dst);
+            hal_MtxMul(&node->local, src, dst);
             node = node->parent;
             src = dst;
         } while (node != NULL);
@@ -146,7 +146,7 @@ static inline void get_world_mtx(ModelNode *node, Mtx *out) {
 }
 
 s32 SfxObj_DetachHandler(GameObj *obj, u16 msg, void *data) {
-    extern void func_80013c14(Mtx *, Mtx *, Mtx *);
+    extern void hal_MtxMul(Mtx *, Mtx *, Mtx *);
 
     SfxDetach *m = obj->data;
     Vec3f tmp;
@@ -299,7 +299,7 @@ s32 SfxObj_DetachHandler(GameObj *obj, u16 msg, void *data) {
 
         pose_to_mtx34_scaled(&mat, &m->frame, 1.0f);
         vec3_add_inplace(&mat, m->offset.x, m->offset.y, m->offset.z);
-        func_80013c14(&mat, &m->world, &node->local);
+        hal_MtxMul(&mat, &m->world, &node->local);
         if (args != NULL) {
             Vec3f pt;
             pt.x = m->frame.pos.x + m->offset.x;
@@ -321,7 +321,7 @@ s32 SfxObj_DetachHandler(GameObj *obj, u16 msg, void *data) {
 
 void SfxObj_GetWorldMatrix(Node_8006e510 *arg0, Mtx_8006e510 *arg1) {
     extern void c_memcpy(void *, void *, u32);
-    extern void func_80013c14(Mtx_8006e510 *, Mtx_8006e510 *, Mtx_8006e510 *);
+    extern void hal_MtxMul(Mtx_8006e510 *, Mtx_8006e510 *, Mtx_8006e510 *);
 
     Mtx_8006e510 buf[2];
     s32 n = 0;
@@ -340,7 +340,7 @@ void SfxObj_GetWorldMatrix(Node_8006e510 *arg0, Mtx_8006e510 *arg1) {
         } else {
             t = arg1;
         }
-        func_80013c14(&arg0->local, acc, t);
+        hal_MtxMul(&arg0->local, acc, t);
         acc = t;
         arg0 = arg0->parent;
     } while (arg0 != NULL);
@@ -353,8 +353,8 @@ void fb_reinit_then_dc0_lock_sequence(void) {
 
 static inline void rand_dir(f32 *arg0, s16 arg1) {
     Mat43 m;
-    sincos_rotate_buffer_apply(&m, (f32)(func_80003b60() % arg1));
-    rot_matrix_angle_neg_call(&m, (f32)func_80003b60());
+    sincos_rotate_buffer_apply(&m, (f32)(Rand_Next() % arg1));
+    rot_matrix_angle_neg_call(&m, (f32)Rand_Next());
     arg0[0] = -m.m[0][1];
     arg0[1] = -m.m[1][1];
     arg0[2] = -m.m[2][1];
@@ -382,8 +382,8 @@ s32 SfxObj_Detach(void *arg0, void *arg1, s32 arg2) {
 
 void SfxObj_RandomDir(f32 *arg0, s16 arg1) {
     Mat43 m;
-    sincos_rotate_buffer_apply(&m, (f32)(func_80003b60() % arg1));
-    rot_matrix_angle_neg_call(&m, (f32)func_80003b60());
+    sincos_rotate_buffer_apply(&m, (f32)(Rand_Next() % arg1));
+    rot_matrix_angle_neg_call(&m, (f32)Rand_Next());
     arg0[0] = -m.m[0][1];
     arg0[1] = -m.m[1][1];
     arg0[2] = -m.m[2][1];

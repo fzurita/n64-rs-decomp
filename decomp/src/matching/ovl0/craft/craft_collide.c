@@ -86,8 +86,8 @@ extern u16 D_8012a130[];
 extern u16 ovl0_D_800fd0dc[];
 extern char *ovl0_D_800fd0e0[];
 
-extern void func_80013c14(Mat *, Mat *, Mat *);
-extern void func_80013f98(Vec3 *, Vec3 *, Vec3 *);
+extern void hal_MtxMul(Mat *, Mat *, Mat *);
+extern void hal_VecCross(Vec3 *, Vec3 *, Vec3 *);
 extern f32 math_scalar_util(f32);
 extern void quat_rotate_vector(Quat *, Vec3 *, Vec3 *);
 extern f32 math_acos_via_asin_complement(f32);
@@ -189,7 +189,7 @@ retry:
                         ofs.x = ofs.y = ofs.z = 0.0f;
                         break;
                     }
-                    func_80013f98(&side, &pts[5].up, &pts[5].fwd);
+                    hal_VecCross(&side, &pts[5].up, &pts[5].fwd);
                     pts[5].pos.x += side.x * ofs.x + pts[5].up.x * ofs.y + pts[5].fwd.x * ofs.z;
                     pts[5].pos.y += side.y * ofs.x + pts[5].up.y * ofs.y + pts[5].fwd.y * ofs.z;
                     pts[5].pos.z += side.z * ofs.x + pts[5].up.z * ofs.y + pts[5].fwd.z * ofs.z;
@@ -307,7 +307,7 @@ groundBump:
                             if (hits[best].point == 0) {
                                 cv->body.pos = hits[best].info.pos;
                                 if (fwdAngle < 90.0f) {
-                                    func_80013f98(&tmp, &cv->body.up, &hits[best].info.normal);
+                                    hal_VecCross(&tmp, &cv->body.up, &hits[best].info.normal);
                                     drive_trig_pair_step(&q, &tmp, (90.0f - fwdAngle) * 1.25f);
                                     tmp = cv->body.fwd;
                                     quat_rotate_vector(&q, &tmp, &cv->body.fwd);
@@ -332,7 +332,7 @@ groundBump:
                 }
 
                 copy = *m;
-                func_80013c14(&copy, &rot, m);
+                hal_MtxMul(&copy, &rot, m);
                 matrix_scatter_copy_orthonormalize(&cv->body, m);
                 cv->body.vel.x = cv->body.fwd.x * cv->speed;
                 delta.x = cv->body.vel.x * dt;
@@ -364,7 +364,7 @@ done_rounds:
                 hal_VecNormalize(&dir);
                 cv->body.pos = tmp;
                 fwdAngle = math_acos_via_asin_complement(three_component_dot_product(&cv->body.fwd, &dir)) * 57.2957763671875f;
-                func_80013f98(&axis, &cv->body.fwd, &dir);
+                hal_VecCross(&axis, &cv->body.fwd, &dir);
                 drive_trig_pair_step(&q, &axis, fwdAngle);
                 tmp = cv->body.fwd;
                 quat_rotate_vector(&q, &tmp, &cv->body.fwd);
