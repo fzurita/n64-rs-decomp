@@ -247,12 +247,14 @@ extern u16 ribbon_trail_spawn(u16, f32, s32, Vec3 *, u8 *, s32, s32);
 extern void ribbon_trail_stop(u16);
 extern void sndUpdateEmitter(SndEmitter *, Vec3 *, Vec3 *, s32);
 
+extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
+extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
+extern f32 three_component_dot_product(Vec3f *, Vec3f *);
+extern void basis_orthonormalize(Vec3f *);
+extern void quat_from_unit_axis_angle(Quat *, Vec3f *, f32);
+
 void missile_update_guidance(MissileSteerVars *arg0, Vec3f *arg1, f32 arg2) {
-    extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
-    extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
     extern f32 vec3_length(Vec3f *);
-    extern f32 three_component_dot_product(Vec3f *, Vec3f *);
-    extern void basis_orthonormalize(Vec3f *);
     extern f32 World_GetHeight(f32, f32, void *, void *);
     extern void _sndRemoveEmitter(s32 *);
     extern void sndAddEmitter(s32, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
@@ -380,12 +382,7 @@ void missile_update_guidance(MissileSteerVars *arg0, Vec3f *arg1, f32 arg2) {
 }
 
 void Missile_Turn(FallObj *arg0, f32 arg1) {
-    extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
-    extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
-    extern void quat_from_unit_axis_angle(Quat *, Vec3f *, f32);
     extern f32 vec3_length(Vec3f *);
-    extern f32 three_component_dot_product(Vec3f *, Vec3f *);
-    extern void basis_orthonormalize(Vec3f *);
 
     Vec3f down = { 0.0f, 1.0f, 0.0f };
     Quat q;
@@ -450,9 +447,6 @@ static inline s32 Missile_PickTarget(ObjBody *body, s32 count, f32 w, f32 h, u16
 }
 
 s32 missile_split_cluster_warheads(MissileSplitVars *arg0, f32 arg1) {
-    extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
-    extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
-    extern void quat_from_unit_axis_angle(Quat *, Vec3f *, f32);
 
     u16 targets[7];
 

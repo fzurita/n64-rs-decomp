@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: main/gfx/vi_fb_mode (6 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: main/engine/gfx/sfx_obj (6 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "rs_enums.h"
 
@@ -113,9 +113,10 @@ extern void sincos_rotate_buffer_apply(Mat43 *, f32);
 extern void rot_matrix_angle_neg_call(Mat43 *, f32);
 extern s32 actor_create(void *, void *, s32, s32);
 
+extern void hal_MtxMul(Mtx *, Mtx *, Mtx *);
+
 static inline void get_world_mtx(ModelNode *node, Mtx *out) {
     extern void c_memcpy(void *, void *, s32);
-    extern void hal_MtxMul(Mtx *, Mtx *, Mtx *);
 
     Mtx tmpMtx[2];
     s32 idx = 0;
@@ -139,7 +140,6 @@ static inline void get_world_mtx(ModelNode *node, Mtx *out) {
 }
 
 s32 SfxObj_DetachHandler(GameObj *obj, u16 msg, void *data) {
-    extern void hal_MtxMul(Mtx *, Mtx *, Mtx *);
 
     SfxDetach *m = obj->data;
     Vec3f tmp;
@@ -314,7 +314,6 @@ s32 SfxObj_DetachHandler(GameObj *obj, u16 msg, void *data) {
 
 void SfxObj_GetWorldMatrix(ModelNode *arg0, Mtx *arg1) {
     extern void c_memcpy(void *, void *, u32);
-    extern void hal_MtxMul(Mtx *, Mtx *, Mtx *);
 
     Mtx buf[2];
     s32 n = 0;

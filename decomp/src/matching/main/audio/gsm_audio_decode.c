@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: overlay/audio/gsm_audio_decode (2 TUs, profile=gcc281_o2_asn64) */
+/* Merged Pure-C TU: main/audio/gsm_audio_decode (2 TUs, profile=gcc281_o2_asn64) */
 #include "musyx_types.h"
 #include "types.h"
 

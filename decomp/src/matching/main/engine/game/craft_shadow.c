@@ -160,6 +160,8 @@ extern void actor_destroy(u16);
 extern s32 level_obj_in_despawn_range(ShadowObjVars *);
 extern u16 actor_create(void *, void *, s32, s32);
 
+extern void actor_list_add(u16, ShadowGameObj *);
+
 void Shadow_LoadMaterial(s32 arg0) {
     extern u16 g_shadow_tex_ids[];
 
@@ -408,7 +410,6 @@ void shadow_mesh_submit(HalNode **renderList, void *view, ShadowFrame *frame, Sh
 }
 
 s32 actor_static_decal_handler(ShadowGameObj *arg0, u16 arg1, void *arg2) {
-    extern void actor_list_add(u16, ShadowGameObj *);
 
     ShadowObjVars *state = arg0->vars;
     Shadow *res;
@@ -448,7 +449,6 @@ s32 actor_static_decal_handler(ShadowGameObj *arg0, u16 arg1, void *arg2) {
 }
 
 s32 actor_scorch_decal_handler(ShadowGameObj *arg0, u16 arg1, void *arg2) {
-    extern void actor_list_add(u16, ShadowGameObj *);
 
     ShadowDecalFrame sp10;
     ShadowObjVars *state = arg0->vars;

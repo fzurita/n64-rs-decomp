@@ -251,6 +251,9 @@ extern void craft_contrail_reset(s32);
 
 extern CraftVars g_PlayerCraftVars[];
 
+extern PadState g_PadStates[];
+extern PlayerView g_Viewports[];
+
 void Ywing_Init(TurretVars *arg0, s32 arg1, s16 arg2) {
 
     f32 health;
@@ -310,7 +313,6 @@ void Ywing_Init(TurretVars *arg0, s32 arg1, s16 arg2) {
 
 void Ywing_Control(s32 *arg0, f32 arg1) {
     extern Bind24 g_CtrlBindings[];
-    extern PadState g_PadStates[];
 
     f32 accelStep;
     f32 speed;
@@ -371,7 +373,6 @@ static const char s_ro_a[] = "a";
 void Ywing_AimTurret(s32 *arg0, TurretVars *arg1, f32 arg2) {
     extern void hob_inst_get_hardpoint(s32, void *, s32, Mat3x4 *, s32, s32);
     extern u8 FF_PlayEffect(Mat3x4 *, void *, void *);
-    extern PlayerView g_Viewports[];
 
     Mat3x4 m1;
     Mat3x4 inv;
@@ -462,7 +463,6 @@ static __inline__ void ywing_fire_laser(s32 *arg0, s32 gun, Vec3f *out_pos) {
     extern u8 FF_PlayEffect(HardpointFrame *, Vec3f *, CraftSlot *);
 extern Vec3f g_ywing_cockpit_gun_offsets[];
     extern PlayerEntry g_Players[];
-    extern PlayerView g_Viewports[];
 
     HardpointFrame mat;
     CraftSlot *c = &g_Players[*arg0].craft;
@@ -477,9 +477,7 @@ extern Vec3f g_ywing_cockpit_gun_offsets[];
 
 void Ywing_Update(s32 *arg0, f32 arg1) {
     extern u16 g_CtrlBindings[][18];
-    extern PadState g_PadStates[];
     extern PlayerEntry g_Players[];
-    extern PlayerView g_Viewports[];
 
     Vec3f muzzle;
     u16 target;
@@ -522,7 +520,6 @@ void Ywing_Update(s32 *arg0, f32 arg1) {
 
 s32 Ywing_Handler(GameObj *arg0, u16 arg1, void *arg2) {
     extern PlayerActorEntry g_Players[];
-    extern PlayerView g_Viewports[];
 
     s32 *vars = arg0->vars;
     CraftActorSlot *cv;
@@ -618,7 +615,6 @@ void Ywing_FireLasers(s32 *arg0, s32 arg1, Vec3Raw *arg2) {
     extern s32 weapon_fire_projectile(s32, u16, void *, void *, u16, f32, f32);
     extern u8 FF_PlayEffect();
 extern Vec3Raw g_ywing_cockpit_gun_offsets[];
-    extern PlayerView g_Viewports[];
 
     Vec3Raw sp20;
     f32 unused[8];

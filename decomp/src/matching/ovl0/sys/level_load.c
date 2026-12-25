@@ -275,13 +275,17 @@ extern void Craft_PlaceAtStart(void *, void *);
 extern void hud_target_entry_reset(void);
 void GameLoop_ModePlay(f32 arg0);
 
+extern CtrlBindings g_CtrlBindings[];
+extern GameInfo g_GameInfo;
+extern PadState g_PadStates[];
+extern PlayerState g_Players[];
+extern GameState g_GameState;
+
 void level_load_init(void) {
     extern void Actor_Find(const char *);
-    extern CtrlBindings g_CtrlBindings[];
     extern s32 g_LoopEvents;
     extern s32 g_LevelTimers[8];
     extern s32 g_LoopFlags;
-    extern GameInfo g_GameInfo;
     extern s16 world_node_id;
     extern s8 g_PauseActive;
     extern s8 g_PlayerDying;
@@ -403,7 +407,6 @@ void level_run_main_loop(void) {
     extern u32 g_LoopEvents;
     extern f32 g_LevelTimers[8];
     extern s32 g_LoopFlags;
-    extern GameInfo g_GameInfo;
     extern u16 world_node_id;
     extern Viewport g_Viewports[];
 
@@ -599,9 +602,6 @@ void level_run_main_loop(void) {
 }
 
 void GameLoop_ModePlay(f32 arg0) {
-    extern CtrlBindings g_CtrlBindings[];
-    extern PadState g_PadStates[];
-    extern PlayerState g_Players[];
     extern u8 g_PauseActive;
     extern u8 g_PlayerDying;
     extern u8 g_PauseRequested;
@@ -624,11 +624,8 @@ void GameLoop_ModePlay(f32 arg0) {
 }
 
 s32 level_pause_enter(void) {
-    extern CtrlBindings g_CtrlBindings[];
     extern u32 g_LoopFlags;
-    extern PadState g_PadStates[];
     extern u8 g_PauseActive;
-    extern PlayerState g_Players[];
     extern u8 g_PlayerDying;
     extern u8 g_PauseRequested;
 
@@ -661,10 +658,8 @@ s32 level_pause_enter(void) {
 }
 
 s32 level_pause_exit(void) {
-    extern CtrlBindings g_CtrlBindings[];
     extern s32 g_LoopFlags;
     extern u8 g_PauseActive;
-    extern PlayerState g_Players[];
     extern u8 g_PlayerDying;
     extern u8 g_PauseRequested;
 
@@ -693,8 +688,6 @@ s32 level_pause_exit(void) {
 
 s32 GameLoop_OnMissionEnd(s32 arg0) {
     extern s32 g_LoopEvents;
-    extern GameState g_GameState;
-    extern GameInfo g_GameInfo;
 
     if (g_LoopMode != 0) {
         return 0;
@@ -769,7 +762,6 @@ s32 GameLoop_OnCutscene(void) {
 s32 GameLoop_OnRespawn(void) {
     extern s32 g_LoopEvents;
     extern s32 g_LoopFlags;
-    extern GameState g_GameState;
 
     ViewportView *view;
     if (g_PlayerCraftVars.statusFlags & 0x380000) {

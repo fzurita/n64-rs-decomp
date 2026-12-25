@@ -73,8 +73,9 @@ extern u16 g_screen_height;
 
 s32 level_config_get_flag(u32 arg0);
 
+extern GameInfoState g_GameInfo;
+
 void level_config_apply_display(void) {
-    extern GameInfoState g_GameInfo;
 
     g_default_display_cfg.dlPoolA = k_level_configs[g_GameInfo.levelId].dlPoolAKb << 10;
     g_default_display_cfg.dlPoolB = k_level_configs[g_GameInfo.levelId].dlPoolBKb << 10;
@@ -117,7 +118,6 @@ void level_config_apply_display(void) {
 }
 
 s32 level_config_get_flag(u32 arg0) {
-    extern GameInfoState g_GameInfo;
 
     switch (arg0) {
     case LEVELCFG_FLAG_LOW_SKY:
@@ -174,7 +174,6 @@ u16 Subtitles_LayoutHeight(void) {
 }
 
 s32 Level_GetFarTerrainFlags(void) {
-    extern GameInfoState g_GameInfo;
 
     if ((g_GameInfo.flags & 1) && (g_GameInfo.levelId == 13 || g_GameInfo.levelId == 6 || g_GameInfo.levelId == 7)) {
         return 0;
@@ -183,7 +182,6 @@ s32 Level_GetFarTerrainFlags(void) {
 }
 
 s32 Level_GetNearTerrainFlags(void) {
-    extern GameInfoState g_GameInfo;
 
     if ((g_GameInfo.flags & 1) && (g_GameInfo.levelId == 13 || g_GameInfo.levelId == 6)) {
         return 0;
@@ -192,31 +190,26 @@ s32 Level_GetNearTerrainFlags(void) {
 }
 
 s32 Level_GetSkyDomeFlags(void) {
-    extern GameInfoState g_GameInfo;
 
     return k_level_configs[g_GameInfo.levelId].skyDomeFlags;
 }
 
 s32 Level_GetSkyStripFlags(void) {
-    extern GameInfoState g_GameInfo;
 
     return k_level_configs[g_GameInfo.levelId].skyStripFlags;
 }
 
 f32 level_config_get_sky_y_off(void) {
-    extern GameInfoState g_GameInfo;
 
     return k_level_configs[g_GameInfo.levelId].skyYOff;
 }
 
 f32 level_config_get_sky_y_div(void) {
-    extern GameInfoState g_GameInfo;
 
     return k_level_configs[g_GameInfo.levelId].skyYDiv;
 }
 
 void level_config_get_sky_horizon_rgb(u8 *arg0) {
-    extern GameInfoState g_GameInfo;
 
     arg0[0] = k_level_configs[g_GameInfo.levelId].skyHorizonR;
     arg0[1] = k_level_configs[g_GameInfo.levelId].skyHorizonG;
@@ -224,19 +217,16 @@ void level_config_get_sky_horizon_rgb(u8 *arg0) {
 }
 
 void level_config_get_sky_zenith_rgba(LevelRgbaBytes *arg0) {
-    extern GameInfoState g_GameInfo;
 
     *arg0 = k_level_configs[g_GameInfo.levelId].skyZenithRgba;
 }
 
 s16 level_config_get_sky_skirt_height(void) {
-    extern GameInfoState g_GameInfo;
 
     return k_level_configs[g_GameInfo.levelId].skySkirtHeight;
 }
 
 s32 level_config_get_tile_cache_size(void) {
-    extern GameInfoState g_GameInfo;
 
     if (g_GameInfo.expansionPak != 0) return 0x800;
     if (g_GameInfo.levelId == 3) return 400;
@@ -247,7 +237,6 @@ s32 level_config_get_tile_cache_size(void) {
 }
 
 s32 level_config_get_extra_map_nodes(void) {
-    extern GameInfoState g_GameInfo;
 
     if (g_GameInfo.expansionPak != 0) {
         return 2000;

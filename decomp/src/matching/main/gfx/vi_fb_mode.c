@@ -20,7 +20,22 @@ typedef struct ViFrameRecTbl {
     u32 slot_rdp_times[3];
 } ViFrameRecTbl;
 typedef struct ViColdTblState {
-    u8 pad00[0x64];
+    s32 w;
+    s32 h;
+    u8 pad08[8];
+    s16 depth;
+    u8 pad12[0x18];
+    u8 f2a;
+    u8 pad2b;
+    u8 f2c;
+    u8 f2d;
+    u8 f2e;
+    u8 f2f;
+    u8 f30;
+    u8 pad31[0x27];
+    s32 f58;
+    u8 pad5c[7];
+    volatile u8 f63;
     volatile u8 rsp_task_active;
     volatile u8 f65;
     volatile u8 f66;
@@ -28,6 +43,9 @@ typedef struct ViColdTblState {
     volatile u8 rsp_task2_pending;
     u8 pad69[3];
     void (*cbs[4])(void);
+    u8 pad7c[0x14];
+    volatile u8 f90;
+    u8 f91;
 } ViColdTblState;
 typedef struct ViTaskMsg {
     u8 kind;
@@ -321,14 +339,19 @@ void rs3d_overlay_park_dispatch_daemon(void);
 extern void osCreateMesgQueue(void *, void *, s32);
 extern void osViSetEvent(void *, void *, u32);
 extern u32 osSpTaskYielded(void *);
+extern s32 osRecvMesg(void *, void *, s32);
+extern s32 osSendMesg(void *, void *, s32);
+extern void osSetEventMesg(s32, void *, void *);
+extern void osViSetMode(void *);
+
+extern s32 audio_cmd_ring_lock;
+extern s32 g_vi_gfx_task_elapsed_ticks;
+extern ViLatchCfg vi_latch_cfg_entries;
+extern OSViMode g_vi_configured_modes[4];
+extern ViFrameRecTbl vi_frame_record_table;
+extern ViColdTblState coldtbl_ptr;
 
 void vi_framebuffer_best_slot_install_loop(void) {
-    extern s32 osRecvMesg(void *, void *, s32);
-    extern s32 osSendMesg(void *, void *, s32);
-    extern s32 audio_cmd_ring_lock;
-    extern ViFrameRecTbl vi_frame_record_table;
-    extern ViColdTblState coldtbl_ptr;
-
     s32 i;
     s32 j;
     s32 best;
@@ -410,13 +433,6 @@ void vi_framebuffer_best_slot_install_loop(void) {
 }
 
 void ai_done_rsp_task_launch_loop(void) {
-    extern s32 osRecvMesg(void *, void *, s32);
-    extern s32 osSendMesg(void *, void *, s32);
-    extern void osSetEventMesg(s32, void *, void *);
-    extern ViColdTblState coldtbl_ptr;
-    extern s32 g_vi_gfx_task_elapsed_ticks;
-    extern s32 vi_latch_cfg_entries;
-
     ViTaskMsg *msg;
 
     ai_done_rsp_msgq_first = 0x81;
@@ -523,12 +539,6 @@ void vi_mode_record_setup(
     u8 interlace, u8 dupFb, u8 fieldSel, u8 is32bpp,
     u32 *fbPtrs, u8 defVal, u8 skipThreadSpawn
 ) {
-    extern s32 osSendMesg(void *, void *, s32);
-    extern void osViSetMode(OSViMode *);
-    extern u8 audio_cmd_ring_lock[];
-    extern OSViMode g_vi_configured_modes[4];
-    extern ViFrameRecordTable vi_frame_record_table;
-
     OSViMode modes[4];
     void *fb0;
     s32 fbSize;
@@ -555,7 +565,7 @@ void vi_mode_record_setup(
         vi_frame_record_table.count = 2;
     }
     vi_frame_record_table.def_val = defVal;
-    vi_frame_record_table.limit = -1;
+    vi_frame_record_table.frame_dt = (u32)-1;
 
     osCreateMesgQueue(&audio_cmd_ring_lock, &audio_cmd_ring_lock_buf, 1);
     osSendMesg(&audio_cmd_ring_lock, 0, 0);
@@ -735,10 +745,6 @@ void vi_mode_record_setup(
 }
 
 void fb_mode_apply_tweak_words(void) {
-    extern void osViSetMode(void *);
-    extern HalCtx coldtbl_ptr;
-    extern FbModeBlock g_vi_configured_modes[2];
-
     if (mix_tweak_word_b_w & 1) {
         coldtbl_ptr.f2a = 0;
     }
@@ -752,11 +758,11 @@ void fb_mode_apply_tweak_words(void) {
         coldtbl_ptr.f2d = 1;
     }
     if ((mix_tweak_word_b_w | mix_tweak_word_a_w) & 9) {
-        FbModeBlock *blk;
+        void *blk;
         if (coldtbl_ptr.f2d == 0 || coldtbl_ptr.f2c != 0) {
-            blk = (coldtbl_ptr.f2a != 0) ? &g_vi_configured_modes[0] : &g_vi_configured_modes[1];
+            blk = (coldtbl_ptr.f2a != 0) ? (void *)&g_vi_configured_modes[0] : (void *)&g_vi_configured_modes[1];
         } else {
-            blk = (coldtbl_ptr.f2a != 0) ? &fb_mode_block : &fb_mode_block_first;
+            blk = (coldtbl_ptr.f2a != 0) ? (void *)&fb_mode_block : (void *)&fb_mode_block_first;
         }
         osViSetMode(blk);
         if (!((mix_tweak_word_a_w | mix_tweak_word_b_w) & 2)) {
@@ -798,36 +804,30 @@ void fb_mode_apply_tweak_words(void) {
 }
 
 void frame_record_table_scan(void) {
-    extern s32 osRecvMesg(void *, void *, s32);
-    extern s32 osSendMesg(void *, void *, s32);
-    extern s32 audio_cmd_ring_lock;
-    extern s32 g_vi_gfx_task_elapsed_ticks;
-    extern FbMgr vi_frame_record_table;
-
     s32 i, j;
     osRecvMesg(&audio_cmd_ring_lock, NULL, 1);
-    for (i = 0; i < vi_frame_record_table.numBufs; i++) {
-        if (vi_frame_record_table.state[i] == 2) {
-            s32 m1 = -1; s32 v = g_vi_gfx_task_elapsed_ticks; if (v == m1) v = 0; vi_frame_record_table.f34[i] = v;
-            for (j = 0; j < vi_frame_record_table.numBufs; j++) {
-                if (vi_frame_record_table.state[j] == 4) {
-                    vi_frame_record_table.state[i] = 3;
-                    vi_frame_record_table.f0C[i] = 0;
+    for (i = 0; i < vi_frame_record_table.count; i++) {
+        if (vi_frame_record_table.states[i] == 2) {
+            s32 m1 = -1; s32 v = g_vi_gfx_task_elapsed_ticks; if (v == m1) v = 0; vi_frame_record_table.slot_rdp_times[i] = v;
+            for (j = 0; j < vi_frame_record_table.count; j++) {
+                if (vi_frame_record_table.states[j] == 4) {
+                    vi_frame_record_table.states[i] = 3;
+                    vi_frame_record_table.counters[i] = 0;
                     goto done;
                 }
             }
-            for (j = 0; j < vi_frame_record_table.numBufs; j++) {
-                if (vi_frame_record_table.state[j] == 5) {
-                    if (vi_frame_record_table.f16 < vi_frame_record_table.f17 - 1) {
-                        vi_frame_record_table.state[i] = 3;
-                        vi_frame_record_table.f0C[i] = 0;
+            for (j = 0; j < vi_frame_record_table.count; j++) {
+                if (vi_frame_record_table.states[j] == 5) {
+                    if (vi_frame_record_table.limit < vi_frame_record_table.def_val - 1) {
+                        vi_frame_record_table.states[i] = 3;
+                        vi_frame_record_table.counters[i] = 0;
                         goto done;
                     }
                     break;
                 }
             }
-            osViSwapBuffer(vi_frame_record_table.fb[i]);
-            vi_frame_record_table.state[i] = 4;
+            osViSwapBuffer((void *)vi_frame_record_table.addrs[i]);
+            vi_frame_record_table.states[i] = 4;
             break;
         }
     }
@@ -836,20 +836,16 @@ done:
 }
 
 void *vi_slot_claim_wait_value(u8 mode) {
-    extern s32 osRecvMesg(void *, void *, s32);
-    extern s32 coldtbl_ptr[];
-    extern FbMgr vi_frame_record_table;
-
     u8 first = 1;
     s32 i;
 
     do {
-        for (i = 0; i < vi_frame_record_table.numBufs; i++) {
-            if (vi_frame_record_table.state[i] == 0) {
-                vi_frame_record_table.state[i] = 1;
-                vi_frame_record_table.f28[i] = coldtbl_ptr[0x58 / 4];
+        for (i = 0; i < vi_frame_record_table.count; i++) {
+            if (vi_frame_record_table.states[i] == 0) {
+                vi_frame_record_table.states[i] = 1;
+                vi_frame_record_table.slot_cpu_times[i] = coldtbl_ptr.f58;
                 heap_tertiary_region_ptr_zero();
-                return vi_frame_record_table.fb[i];
+                return (void *)vi_frame_record_table.addrs[i];
             }
         }
         if (mode == 1) {
@@ -877,12 +873,8 @@ void *vi_slot_claim_wait_value(u8 mode) {
 }
 
 void vi_slot_claim_dispatch(void) {
-    extern s32 osSendMesg(void *, void *, s32);
-    extern ViTaskHalCtx coldtbl_ptr;
-    extern ViLatchCfg vi_latch_cfg_entries;
-
     if (coldtbl_ptr.f90 != 0) {
-        u32 slot = vi_slot_claim_wait_value(1);
+        u32 slot = (u32)vi_slot_claim_wait_value(1);
         if (slot != 0) {
             coldtbl_ptr.f90 = 0;
             dl_fb_and_scissor_patch(slot, g_vi_current_field ^ 1);
@@ -923,22 +915,14 @@ void vi_rdp_wait_yield(void) {
 }
 
 void vi_mutex_acquire(void) {
-    extern s32 osRecvMesg();
-    extern s32 audio_cmd_ring_lock;
-
     osRecvMesg(&audio_cmd_ring_lock, 0, 1);
 }
 
 void sync_release_pair_post_b(void) {
-    extern s32 osSendMesg();
-    extern s32 audio_cmd_ring_lock;
-
     osSendMesg(&audio_cmd_ring_lock, 0, 0);
 }
 
 void dc0_lock_round(void) {
-    extern s32 osRecvMesg();
-
     g_vi_reset_halt_flag = 1;
     osRecvMesg(&l7_audio_cmd_worker_port, 0, 1);
     g_vi_reset_halt_flag = 0;
@@ -946,29 +930,22 @@ void dc0_lock_round(void) {
 }
 
 void present_head_barrier(void) {
-    extern SlotState vi_frame_record_table;
-
     s32 i;
     for (i = 0; i < vi_frame_record_table.count; i++) {
-        if (vi_frame_record_table.slots[i] == 1) {
-            vi_frame_record_table.slots[i] = 2;
+        if (vi_frame_record_table.states[i] == 1) {
+            vi_frame_record_table.states[i] = 2;
             return;
         }
     }
 }
 
 void vi_sealed_frame_arm(void) {
-    extern ViSealedHalCtx coldtbl_ptr;
-
-    ViSealedHalCtx *c = &coldtbl_ptr;
+    ViSealedHalCtx *c = (ViSealedHalCtx *)&coldtbl_ptr;
     c->f90 = 1;
     c->f91 = 1;
 }
 
 void vi_sealed_frame_wait(void) {
-    extern s32 osRecvMesg();
-    extern ViSealedWaitHalCtx coldtbl_ptr;
-
     if (coldtbl_ptr.f91 != 0) {
         while (coldtbl_ptr.f90 != 0) {
             g_vi_reset_halt_flag = 1;
@@ -981,9 +958,7 @@ void vi_sealed_frame_wait(void) {
 }
 
 void vi_sealed_frame_clear(void) {
-    extern ViSealedHalCtx coldtbl_ptr;
-
-    ViSealedHalCtx *c = &coldtbl_ptr;
+    ViSealedHalCtx *c = (ViSealedHalCtx *)&coldtbl_ptr;
     c->f90 = 0;
     c->f91 = 0;
 }
@@ -993,9 +968,7 @@ s32 vi_next_field_get(void) {
 }
 
 void vi_frame_timing_stats_get(s32 *arg0, s32 *arg1, s32 *arg2) {
-    extern ViTimingStats vi_frame_record_table;
-
-    ViTimingStats *s = &vi_frame_record_table;
+    ViTimingStats *s = (ViTimingStats *)&vi_frame_record_table;
     if (s->f1c == -1) {
         *arg0 = 0;
         *arg1 = 0;
@@ -1008,19 +981,15 @@ void vi_frame_timing_stats_get(s32 *arg0, s32 *arg1, s32 *arg2) {
 }
 
 void fb_display_mode_reinit_cycle(void) {
-    extern void osViSetMode(void *);
-    extern ViModeHalCtx coldtbl_ptr;
-    extern ViMode g_vi_configured_modes[4];
-
     ViMode *dst = &vi_mode_block;
     u8 *modes_base = (u8 *)g_vi_configured_modes;
     s32 mode_byte_off;
     u16 *vstart;
 
-    if (coldtbl_ptr.mode_code_u8 == 0 || coldtbl_ptr.dup_fb_flag != 0) {
-        mode_byte_off = (coldtbl_ptr.fb_slot_sel == 0) ? (s32)sizeof(ViMode) : 0;
+    if (coldtbl_ptr.f2d == 0 || coldtbl_ptr.f2c != 0) {
+        mode_byte_off = (coldtbl_ptr.f2a == 0) ? (s32)sizeof(ViMode) : 0;
     } else {
-        mode_byte_off = (coldtbl_ptr.fb_slot_sel != 0) ? (s32)(2 * sizeof(ViMode)) : (s32)(3 * sizeof(ViMode));
+        mode_byte_off = (coldtbl_ptr.f2a != 0) ? (s32)(2 * sizeof(ViMode)) : (s32)(3 * sizeof(ViMode));
     }
     *dst = *(ViMode *)(modes_base + mode_byte_off);
     vstart = &vi_mode_block.fldRegs[0].vStartHi;
@@ -1036,19 +1005,15 @@ void mix_tweak_word_pair_zero(void) {
 }
 
 void vi_mode_blank_and_retrace_wait(void) {
-    extern void osViSetMode(void *);
-    extern ViModeHalCtx coldtbl_ptr;
-    extern ViMode g_vi_configured_modes[4];
-
     ViMode *dst = &vi_mode_block;
     u8 *modes_base = (u8 *)g_vi_configured_modes;
     s32 mode_byte_off;
     u16 *vstart;
 
-    if (coldtbl_ptr.mode_code_u8 == 0 || coldtbl_ptr.dup_fb_flag != 0) {
-        mode_byte_off = (coldtbl_ptr.fb_slot_sel == 0) ? (s32)sizeof(ViMode) : 0;
+    if (coldtbl_ptr.f2d == 0 || coldtbl_ptr.f2c != 0) {
+        mode_byte_off = (coldtbl_ptr.f2a == 0) ? (s32)sizeof(ViMode) : 0;
     } else {
-        mode_byte_off = (coldtbl_ptr.fb_slot_sel != 0) ? (s32)(2 * sizeof(ViMode)) : (s32)(3 * sizeof(ViMode));
+        mode_byte_off = (coldtbl_ptr.f2a != 0) ? (s32)(2 * sizeof(ViMode)) : (s32)(3 * sizeof(ViMode));
     }
     *dst = *(ViMode *)(modes_base + mode_byte_off);
     vstart = &vi_mode_block.fldRegs[0].vStartHi;
@@ -1064,12 +1029,6 @@ void vi_thread_yield(void) {
 }
 
 void rs3d_overlay_park_dispatch_daemon(void) {
-    extern void osSetEventMesg(s32, void *, s32);
-    extern s32 osRecvMesg(void *, void *, s32);
-    extern s32 osSendMesg(void *, void *, s32);
-    extern u32 g_vi_gfx_task_elapsed_ticks;
-    extern ViParkHalCtx coldtbl_ptr;
-
     osCreateMesgQueue(&rs3d_park_event_msgq, &rs3d_overlay_park_msgq_buf, 1);
     osSetEventMesg(9, &rs3d_park_event_msgq, 0);
     osCreateMesgQueue(&present_barrier_msgq, &present_barrier_msgq_buf, 1);
@@ -1110,17 +1069,13 @@ void rs3d_overlay_park_dispatch_daemon(void) {
 #define OS_EVENT_DP_ID            9
 #define OS_EVENT_SP_BREAK_ID      11
 void post_vi_ring_type2_msg(s32 msgPayload) {
-    extern s32 osSendMesg();
-
     vi_ring_type2_msg_msgq.kind = RSP_SCHED_MSG_AUDIO_TASK;
     vi_ring_type2_msg_msgq.msg_ptr_u.ptr_s = msgPayload;
     osSendMesg(&ai_done_response_ring, &vi_ring_type2_msg_msgq, 1);
 }
 
 s32 coldtbl_wh_frame_size_bytes(void) {
-    extern ViDimHalCtx coldtbl_ptr;
-
-    ViDimHalCtx *c = &coldtbl_ptr;
+    ViDimHalCtx *c = (ViDimHalCtx *)&coldtbl_ptr;
     if (c->depth >= 0x18) {
         return c->w * c->h * 4;
     }

@@ -323,6 +323,8 @@ extern void Trails_Create(PlayerCraftSlot *, s32, void *);
 extern void craft_contrail_free(s32);
 extern void craft_contrail_reset(s32);
 
+extern PadState g_PadStates[];
+
 void Awing_Init(void *arg0, s32 arg1, s16 arg2) {
     extern CraftInitVars g_PlayerCraftVars[];
 
@@ -416,7 +418,6 @@ static __inline__ void anim_flap_y(ModelNode *node, NodeAnimInfo *info, f32 yaw)
 
 void Awing_Control(AwingVars *arg0, f32 arg1) {
     extern CraftSlot g_PlayerCraftVars[];
-    extern PadState g_PadStates[];
     extern u16 g_CtrlBindings[][18];
 
     CraftSlot *cv = &g_PlayerCraftVars[arg0->craft_idx];
@@ -630,7 +631,6 @@ static __inline__ u16 find_aim_w(void *a, Vec3f *b, u16 c, f32 d, f32 e, f32 f) 
 
 void Awing_Update(AwingFullVars *vars, f32 dt) {
     extern AwingPlayerSlot g_Players[];
-    extern PadState g_PadStates[];
     extern InputMap g_CtrlBindings[];
     extern Viewport g_Viewports[];
 

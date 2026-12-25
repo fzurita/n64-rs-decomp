@@ -57,13 +57,13 @@ typedef struct {
     u16 songId;
     u8 volume;
     u8 pad9;
-    u16 songIndex;
-    s8 stopOld;
-    s8 muteOld;
-    s8 resumeCached;
-    s8 startMuted;
-    s16 fadeOut;
-    s16 fadeIn;
+    s16 songIndex;
+    u8 stopOld;
+    u8 muteOld;
+    u8 resumeCached;
+    u8 startMuted;
+    u16 fadeOut;
+    u16 fadeIn;
     s32 pad14[4];
 } SongEntry;
 typedef struct {
@@ -247,10 +247,24 @@ extern void sndSeqLoop(s32, s32);
 extern TriggerBox *Actor_Find(const char *);
 extern s32 Audio_FreeSong();
 
-void SongMgr_CacheCurrent(s32 arg0) {
-    extern SongInfo g_smCurrentSong;
-    extern SongCache g_smCache[8];
+extern SongTableEntry g_songTable[];
+extern SongEntry g_smOverride;
+extern SongEntry g_smCurrentSong;
+extern SongEntry g_smNext;
+extern SongEntry g_smPending;
+extern SongEntry g_smInitial;
+extern SongEntry g_smSaved;
+extern SongEntry g_smBoxSong;
+extern SongEntry g_smJingle;
+extern SongCache g_smCache[8];
+extern SongStackSlot g_smStack[8];
+extern BoxState g_smBoxInfo;
 
+extern void sndSeqStop(s32);
+extern void sndSeqVolume(u8, u16, s32, s32);
+extern s32 sound_load_song_data(s32, u16);
+
+void SongMgr_CacheCurrent(s32 arg0) {
     s32 i;
 
     for (i = 0; i < 8; i++) {
@@ -259,7 +273,7 @@ void SongMgr_CacheCurrent(s32 arg0) {
             if (((u32)&g_smCache[i] << 1) & 1U) {
                 do { arg0 = cur; } while (0);
             }
-            g_smCache[i].handle = g_smCurrentSong.handle;
+            g_smCache[i].handle = g_smCurrentSong.sid;
             g_smCache[i].paused = arg0;
             g_smCache[i].age = 0;
             return;
@@ -268,7 +282,7 @@ void SongMgr_CacheCurrent(s32 arg0) {
     for (i = 0; i < 8; i++) {
         if (g_smCache[i].key == -1) {
             g_smCache[i].key = (g_smCurrentSong.groupId << 16) | g_smCurrentSong.songId;
-            g_smCache[i].handle = g_smCurrentSong.handle;
+            g_smCache[i].handle = g_smCurrentSong.sid;
             g_smCache[i].paused = arg0;
             g_smCache[i].age = 0;
             return;
@@ -323,12 +337,6 @@ static __inline__ void clear_if_present(SongCache *e, s32 f) {
 }
 
 void SongMgr_StartNext(void) {
-    extern SongInfo g_smCurrentSong;
-    extern SongInfo g_smNext;
-    extern SongCache g_smCache[8];
-    extern void sndSeqStop(s32);
-    extern void sndSeqVolume(u8, u16, s32, s32);
-
     s32 i;
     SongCache *e;
 
@@ -339,22 +347,22 @@ void SongMgr_StartNext(void) {
     }
 
     if (g_smPlaying == 0) {
-        if (g_smNext.active == 0) {
+        if (g_smNext.songIndex == 0) {
             g_smCurrentSong = g_smNext;
-            g_smCurrentSong.handle = -1;
+            g_smCurrentSong.sid = -1;
             return;
         }
         FIND_CACHE(e, g_smNext.groupId, g_smNext.songId, found1);
         {
             if (e != NULL && sndSeqGetValid(e->handle)) {
                 sndSeqContinue(e->handle);
-                sndSeqVolume(g_smNext.vol, g_smNext.fadeIn, e->handle, 0);
+                sndSeqVolume(g_smNext.volume, g_smNext.fadeIn, e->handle, 0);
                 CLEAR_CACHE(e);
             } else {
                 clear_if_present(e, 0);
             EVICT_OLDEST();
-            g_smNext.handle = sndSeqPlay(g_smNext.groupId, g_smNext.songId, sound_get_song_data(g_smNext.songId), 0);
-            sndVolume(g_smNext.vol, 0, 0xFD);
+            g_smNext.sid = sndSeqPlay(g_smNext.groupId, g_smNext.songId, sound_get_song_data(g_smNext.songId), 0);
+            sndVolume(g_smNext.volume, 0, 0xFD);
             }
         }
         g_smCurrentSong = g_smNext;
@@ -362,20 +370,20 @@ void SongMgr_StartNext(void) {
         return;
     }
 
-    if (g_smNext.active == 0) {
+    if (g_smNext.songIndex == 0) {
         g_smCrossfading = 1;
         g_smStopping = 1;
-        g_smNext.handle = -1;
-        sndSeqVolume(0, g_smNext.fadeOut, g_smCurrentSong.handle, 1);
+        g_smNext.sid = -1;
+        sndSeqVolume(0, g_smNext.fadeOut, g_smCurrentSong.sid, 1);
         return;
     }
 
-    if (sndSeqGetValid(g_smCurrentSong.handle)) {
+    if (sndSeqGetValid(g_smCurrentSong.sid)) {
         XFadeParams xf;
         s8 flags;
 
-        if (g_smNext.flagC == 0) {
-            if (g_smNext.flagD != 0) {
+        if (g_smNext.stopOld == 0) {
+            if (g_smNext.muteOld != 0) {
                 flags = 0x40;
             } else {
                 flags = 1;
@@ -383,12 +391,12 @@ void SongMgr_StartNext(void) {
         } else {
             flags = 0;
         }
-        if (g_smNext.flagF == 1) {
+        if (g_smNext.startMuted == 1) {
             flags |= 4;
         }
 
         FIND_CACHE(e, g_smNext.groupId, g_smNext.songId, found2);
-        if (g_smNext.resume == 1) {
+        if (g_smNext.resumeCached == 1) {
             if (e == NULL) {
                 xf.data = sound_get_song_data(g_smNext.songId);
                 xf.groupId = g_smNext.groupId;
@@ -400,7 +408,7 @@ void SongMgr_StartNext(void) {
                 if (e->paused == 1) {
                     sndSeqMute(e->handle, -1, -1);
                 }
-                g_smNext.handle = e->handle;
+                g_smNext.sid = e->handle;
                 CLEAR_CACHE(e);
             } else {
                 CLEAR_CACHE(e);
@@ -420,41 +428,41 @@ void SongMgr_StartNext(void) {
             EVICT_OLDEST();
         }
 
-        if (g_smNext.flagC == 0) {
+        if (g_smNext.stopOld == 0) {
             EVICT_OLDEST();
-            SongMgr_CacheCurrent(g_smNext.flagD);
+            SongMgr_CacheCurrent(g_smNext.muteOld);
         }
 
         g_smCrossfading = 1;
         xf.flags = flags;
-        xf.oldHandle = g_smCurrentSong.handle;
+        xf.oldHandle = g_smCurrentSong.sid;
         xf.fadeOut = g_smNext.fadeOut;
         xf.fadeIn = g_smNext.fadeIn;
-        xf.vol = g_smNext.vol;
+        xf.vol = g_smNext.volume;
         g_smStopping = 0;
-        sndSeqCrossFade(&xf, &g_smNext.handle);
+        sndSeqCrossFade(&xf, &g_smNext.sid);
         return;
     }
 
     FIND_CACHE(e, g_smNext.groupId, g_smNext.songId, found3);
-    if (g_smNext.resume == 1) {
+    if (g_smNext.resumeCached == 1) {
         if (e == NULL) {
             EVICT_OLDEST();
-            g_smNext.handle = sndSeqPlay(g_smNext.groupId, g_smNext.songId, sound_get_song_data(g_smNext.songId), 0);
-            sndVolume(g_smNext.vol, 0, 0xFD);
+            g_smNext.sid = sndSeqPlay(g_smNext.groupId, g_smNext.songId, sound_get_song_data(g_smNext.songId), 0);
+            sndVolume(g_smNext.volume, 0, 0xFD);
         } else if (sndSeqGetValid(e->handle)) {
             if (e->paused == 1) {
                 sndSeqMute(e->handle, -1, -1);
             }
             sndSeqContinue(e->handle);
-            sndSeqVolume(g_smNext.vol, g_smNext.fadeIn, e->handle, 0);
-            g_smNext.handle = e->handle;
+            sndSeqVolume(g_smNext.volume, g_smNext.fadeIn, e->handle, 0);
+            g_smNext.sid = e->handle;
             CLEAR_CACHE(e);
         } else {
             CLEAR_CACHE(e);
             EVICT_OLDEST();
-            g_smNext.handle = sndSeqPlay(g_smNext.groupId, g_smNext.songId, sound_get_song_data(g_smNext.songId), 0);
-            sndVolume(g_smNext.vol, 0, 0xFD);
+            g_smNext.sid = sndSeqPlay(g_smNext.groupId, g_smNext.songId, sound_get_song_data(g_smNext.songId), 0);
+            sndVolume(g_smNext.volume, 0, 0xFD);
         }
     } else {
         if (e != NULL) {
@@ -464,8 +472,8 @@ void SongMgr_StartNext(void) {
             CLEAR_CACHE(e);
         }
         EVICT_OLDEST();
-        g_smNext.handle = sndSeqPlay(g_smNext.groupId, g_smNext.songId, sound_get_song_data(g_smNext.songId), 0);
-        sndVolume(g_smNext.vol, 0, 0xFD);
+        g_smNext.sid = sndSeqPlay(g_smNext.groupId, g_smNext.songId, sound_get_song_data(g_smNext.songId), 0);
+        sndVolume(g_smNext.volume, 0, 0xFD);
     }
 
     g_smCurrentSong = g_smNext;
@@ -501,10 +509,6 @@ check7:
 }
 
 u8 SongMgr_TryChoice(void) {
-    extern SongTableEntry g_songTable[];
-    extern SongEntry g_smCurrentSong;
-    extern SongEntry g_smBoxSong;
-
     u8 cond = SongMgr_CheckChoice();
 
     if (cond == 1) {
@@ -532,14 +536,6 @@ u8 SongMgr_TryChoice(void) {
 }
 
 void SongMgr_ApplyOverride(u8 arg0) {
-    extern void sndSeqStop(s32);
-    extern SongEntry g_smPending;
-    extern SongEntry g_smInitial;
-    extern SongEntry g_smOverride;
-    extern SongCache g_smCache[8];
-    extern StackEntry g_smStack[8];
-    extern SongEntry g_smSaved;
-
     s32 i, j;
     SongCache *found;
     SongCache *p;
@@ -572,15 +568,6 @@ got_it:
 }
 
 void SongMgr_SelectNext(void) {
-    extern SongTableEntry g_songTable[];
-    extern SongEntry g_smCurrentSong;
-    extern SongEntry g_smPending;
-    extern SongEntry g_smBoxSong;
-    extern SongEntry g_smInitial;
-    extern SongEntry g_smJingle;
-    extern BoxState g_smBoxInfo;
-    extern SongEntry g_smSaved;
-
     if (g_smJinglePending == 1) {
         if (g_smJinglePlaying == 0 && g_smJingleStarting == 0) {
             g_smPending = g_smJingle;
@@ -709,10 +696,6 @@ void SongMgr_SelectNext(void) {
 }
 
 void SongMgr_UpdateLogic(f32 arg0) {
-    extern s32 g_smCurrentSong;
-    extern SongRawWords g_smPending;
-    extern SongRawWords g_smNext;
-
     if (g_smDelayActive == 1) {
         g_smDelayTimer += arg0;
         if (g_smDelayTimer >= g_smDelayTarget) {
@@ -722,16 +705,16 @@ void SongMgr_UpdateLogic(f32 arg0) {
         }
     } else if (g_smLoopCounting == 1) {
         if (g_smLoopBase == -1) {
-            g_smLoopBase = sndSeqGetLoopCount(g_smCurrentSong);
+            g_smLoopBase = sndSeqGetLoopCount(g_smCurrentSong.sid);
             g_smLoopTarget += g_smLoopBase;
         }
-        if (sndSeqGetLoopCount(g_smCurrentSong) >= g_smLoopTarget) {
+        if (sndSeqGetLoopCount(g_smCurrentSong.sid) >= g_smLoopTarget) {
             g_smSelectRequest = 1;
             g_smLoopCounting = 0;
             g_smChoiceActive = 0;
         }
     }
-    if (g_smJinglePlaying != 0 && !sndSeqGetValid(g_smCurrentSong)) {
+    if (g_smJinglePlaying != 0 && !sndSeqGetValid(g_smCurrentSong.sid)) {
         g_smJinglePlaying = 0;
         g_smJingleEnded = 1;
         g_smSelectRequest = 1;
@@ -750,7 +733,7 @@ void SongMgr_UpdateLogic(f32 arg0) {
         SongMgr_SelectNext();
         if (g_smCrossfading == 0) {
             g_smSelectRequest = 0;
-            if (g_smCurrentSongKey != g_smPending.w[1]) {
+            if (g_smCurrentSongKey != ((SongRawWords *)&g_smPending)->w[1]) {
                 g_smNext = g_smPending;
                 SongMgr_StartNext();
             }
@@ -761,9 +744,6 @@ void SongMgr_UpdateLogic(f32 arg0) {
 }
 
 void SongMgr_PushSong(void) {
-    extern SongStackSlot g_smStack[];
-    extern SavedSongEntry g_smSaved;
-
     g_smStack[g_smStackPtr].sid = g_smSaved.sid;
     g_smStack[g_smStackPtr].groupId = g_smSaved.groupId;
     g_smStack[g_smStackPtr].songId = g_smSaved.songId;
@@ -773,9 +753,6 @@ void SongMgr_PushSong(void) {
 }
 
 void SongMgr_PopSong(void) {
-    extern SavedSongEntry g_smBoxSong;
-    extern SongStackSlot g_smStack[];
-
     g_smStackPtr--;
     g_smBoxSong.sid = g_smStack[g_smStackPtr].sid;
     g_smBoxSong.groupId = g_smStack[g_smStackPtr].groupId;
@@ -785,9 +762,6 @@ void SongMgr_PopSong(void) {
 }
 
 void SongMgr_LoadLevelSongs(void) {
-    extern s32 sound_load_song_data(s32, u16);
-    extern SongTableEntry g_songTable[];
-
     s32 total;
     u8 *used;
     s32 i;
@@ -875,12 +849,6 @@ void SongMgr_LoadLevelSongs(void) {
 }
 
 void SongMgr_PlayInitial(MusicBoxParams *arg0) {
-    extern SongTableEntry g_songTable[];
-    extern s32 g_smCurrentSong;
-    extern SongEntry g_smNext;
-    extern SongEntry g_smInitial;
-    extern SongEntry g_smSaved;
-
     g_smInitial.sid = -1;
     g_smInitial.songIndex = arg0->enterSong;
     if (arg0->enterSong >= 2U) {
@@ -908,15 +876,11 @@ void SongMgr_PlayInitial(MusicBoxParams *arg0) {
     g_smInitBoxInfo.interruptLoops = arg0->interruptLoops;
     g_smNext = g_smInitial;
     SongMgr_StartNext();
-    g_smInitial.sid = g_smCurrentSong;
+    g_smInitial.sid = g_smCurrentSong.sid;
     g_smSaved = g_smInitial;
 }
 
 void SongMgr_Reset(u8 arg0) {
-    extern s32 g_smCurrentSong;
-    extern s32 g_smPending;
-    extern SongSlot g_smCache[8];
-
     s32 i;
 
     g_smResetStateB = 0;
@@ -924,8 +888,8 @@ void SongMgr_Reset(u8 arg0) {
     g_smResetStateC = 0;
     g_RadarNearDist = 0.7225f;
     if (arg0) {
-        g_smPending = -1;
-        g_smCurrentSong = -1;
+        g_smPending.sid = -1;
+        g_smCurrentSong.sid = -1;
         g_smCrossfading = 0;
     }
     g_smJinglePlaying = 0;
@@ -954,17 +918,14 @@ void SongMgr_Reset(u8 arg0) {
 }
 
 s32 SongMgr_LoadJingles(void) {
-    extern s32 sound_load_song_data(s32, s32);
-    extern f32 g_smBoxInfo;
-
     SongMgr_Reset(1);
     g_smStarted = 0;
-    (*(f32 *)(&g_smBoxInfo)) = 0.0f;
-    (*(s32 *)((s8 *)(&g_smBoxInfo) + (0x1C))) = 0;
-    (*(s32 *)((s8 *)(&g_smBoxInfo) + (0x18))) = 0;
-    (*(s8 *)((s8 *)(&g_smBoxInfo) + (0x27))) = 0;
-    (*(s8 *)((s8 *)(&g_smBoxInfo) + (0x26))) = 0;
-    (*(s32 *)((s8 *)(&g_smBoxInfo) + (4))) = 0;
+    g_smBoxInfo.enterDelay = 0.0f;
+    g_smBoxInfo.maxLoops = 0;
+    g_smBoxInfo.loops = 0;
+    g_smBoxInfo.interruptLoops = 0;
+    g_smBoxInfo.isEnterFlag = 0;
+    g_smBoxInfo.leaveDelay = 0.0f;
     sndPushGroup(g_sound_proj_data, 0x1D, g_sound_samp_handle, g_sound_sdir_data, g_sound_pool_data);
     sound_load_song_data(g_GameThreadId, 0x35);
     sound_load_song_data(g_GameThreadId, 0x36);
@@ -991,12 +952,6 @@ s32 SongMgr_LoadJingles(void) {
 }
 
 void SongMgr_FadeOutAll(f32 arg0) {
-    extern void sndSeqStop(s32);
-    extern void sndSeqVolume(s32, u16, s32, s32);
-    extern s32 g_smCurrentSong;
-    extern s32 g_smNext;
-    extern SongSlot g_smCache[8];
-
     s32 i;
     for (i = 0; i < 8; i++) {
         if (g_smCache[i].key != -1) {
@@ -1005,19 +960,15 @@ void SongMgr_FadeOutAll(f32 arg0) {
         }
     }
     if (g_smCrossfading != 0) {
-        sndSeqStop(g_smCurrentSong);
-        sndSeqVolume(0, (u16)(arg0 * 1000.0f), g_smNext, 1);
+        sndSeqStop(g_smCurrentSong.sid);
+        sndSeqVolume(0, (u16)(arg0 * 1000.0f), g_smNext.sid, 1);
     } else {
-        sndSeqVolume(0, (u16)(arg0 * 1000.0f), g_smCurrentSong, 1);
+        sndSeqVolume(0, (u16)(arg0 * 1000.0f), g_smCurrentSong.sid, 1);
     }
     SongMgr_Reset(1);
 }
 
 void SongMgr_Update(f32 arg0) {
-    extern SongTableEntry g_songTable[];
-    extern SongRawWords g_smCurrentSong;
-    extern SongRawWords g_smNext;
-
     if (g_smStarted == 0) {
         MusicBoxParams p;
         s32 level = g_CurrentLevelId;
@@ -1044,7 +995,7 @@ void SongMgr_Update(f32 arg0) {
     }
     if (g_smCrossfading == 1) {
         if (g_smStopping == 1) {
-            if (!sndSeqGetValid(g_smCurrentSong.w[0])) {
+            if (!sndSeqGetValid(g_smCurrentSong.sid)) {
                 g_smStopping = 0;
                 g_smCrossfading = 0;
                 g_smCurrentSong = g_smNext;
@@ -1059,7 +1010,7 @@ void SongMgr_Update(f32 arg0) {
             if (g_smJingleStarting != 0) {
                 g_smJingleStarting = 0;
                 g_smJinglePlaying = 1;
-                sndSeqLoop(g_smCurrentSong.w[0], 0);
+                sndSeqLoop(g_smCurrentSong.sid, 0);
             }
         }
     } else {
@@ -1068,11 +1019,6 @@ void SongMgr_Update(f32 arg0) {
 }
 
 s32 SongMgr_EnterBox(MusicBoxParams *arg0) {
-    extern SongTableEntry g_songTable[];
-    extern SongEntry g_smBoxSong;
-    extern BoxState g_smBoxInfo;
-    extern SongEntry g_smSaved;
-
     if (g_LoopMode != 0) {
         return 0;
     }
@@ -1139,8 +1085,6 @@ s32 SongMgr_EnterBox(MusicBoxParams *arg0) {
 }
 
 void SongMgr_QueueBoxSong(const char *arg0, s32 arg1) {
-    extern SongTableEntry g_songTable[];
-    extern SongEntry g_smOverride;
 
     TriggerBox *box;
     s32 idx;
@@ -1195,8 +1139,6 @@ void SongMgr_QueueBoxSong(const char *arg0, s32 arg1) {
 }
 
 void SongMgr_ForceBoxSong(const char *arg0, s32 arg1) {
-    extern SongTableEntry g_songTable[];
-    extern SongEntry g_smOverride;
 
     TriggerBox *box = Actor_Find(arg0);
     s32 idx;
@@ -1248,14 +1190,10 @@ void SongMgr_ForceBoxSong(const char *arg0, s32 arg1) {
 }
 
 s32 SongMgr_Shutdown(void) {
-    extern s32 sndSeqStop();
-    extern s32 g_smCurrentSong;
-    extern s32 g_smNext;
-
     if (g_smCrossfading != 0) {
-        sndSeqStop(g_smNext);
+        sndSeqStop(g_smNext.sid);
     }
-    sndSeqStop(g_smCurrentSong);
+    sndSeqStop(g_smCurrentSong.sid);
     Audio_FreeSong(-1);
     SongMgr_Reset(1);
     return 1;
@@ -1267,24 +1205,17 @@ s32 SongMgr_LoadLevel(void) {
 }
 
 s32 SongMgr_Restart(void) {
-    extern s32 g_smCurrentSong;
-    extern SongRawWords g_smNext;
-    extern SongRawWords g_smInitial;
-    extern SongRawWords g_smSaved;
-
     if (g_smStarted == 0) {
         return 0;
     }
     g_smNext = g_smInitial;
     g_smSaved = g_smInitial;
     SongMgr_StartNext();
-    g_smInitial.w[0] = g_smCurrentSong;
+    g_smInitial.sid = g_smCurrentSong.sid;
     return 1;
 }
 
 void SongMgr_PlayJingleSong(s16 arg0, s16 arg1) {
-    extern SongReq g_smJingle;
-
     g_smJingle.songIndex = 1;
     g_smJingle.volume = 0x7F;
     g_smJingle.groupId = arg0;
@@ -1300,8 +1231,6 @@ void SongMgr_PlayJingleSong(s16 arg0, s16 arg1) {
 }
 
 void SongMgr_PlayJingle(u32 arg0) {
-    extern SongReq g_smJingle;
-
     if (arg0 < 8U) {
         s16 g = (arg0 == 3) ? 0x1E : 0x1D;
         u16 s = g_jingleSongs[arg0];

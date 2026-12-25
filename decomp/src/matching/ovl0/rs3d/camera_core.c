@@ -202,6 +202,8 @@ extern void craft_contrail_free(s32);
 extern void craft_contrail_reset(s32);
 extern s32 Player_GetCraftType(s32);
 
+extern PlayerView g_Viewports[];
+
 static __inline__ void speeder_aim_dir(SpeederVars *vars, Mat3x4 *shot) {
     if (vars->aim_id != 0xFFFF) {
         Vec3f dir;
@@ -224,7 +226,6 @@ static __inline__ void speeder_aim_dir(SpeederVars *vars, Mat3x4 *shot) {
 
 void camera_slerp_look_at_leveled(SpeederVars *arg0, CraftSlot *arg1, f32 arg2) {
     extern void hob_inst_get_hardpoint(s32, void *, s32, Mat3x4 *, Mat3x4 *, s32);
-    extern PlayerView g_Viewports[];
 
     Mat3x4 shot;
     Mat3x4 mtx;
@@ -378,7 +379,6 @@ s32 Speeder_Handler(GameObj *arg0, u16 arg1, void *arg2) {
     extern void hob_inst_get_hardpoint(void *, void *, s32, Mat3x4Flat *, s32, s32);
     extern void TowCable_Update(Mat3x4Flat *, s32 *, f32);
     extern s32 *g_SpeederVars;
-    extern PlayerView g_Viewports[];
 
     s32 *vars = arg0->vars;
     PlayerCraftSlot *cv;

@@ -11,6 +11,14 @@ extern s32 Script_FailMission();
 extern s32 Script_WinMission();
 extern s32 Script_AddDeferredCall(void *, f32);
 extern s32 Script_SetByte7041de(s32);
+extern s32 Script_SetObjectiveBit(s32, s32);
+extern s32 Script_GetCounter(s32);
+extern s32 Script_SetBonusBit(s32);
+extern void Script_SayDelayed(s32, f32);
+extern s32 Script_SetFlag(s32, u8);
+extern s32 Script_PlayCutscene(const void *);
+extern s32 Script_AddCounter(s32, s32);
+extern void Script_PlayJingle(s32);
 void Mission_Corellia_ScheduleGvtBldgCutscene(void);
 void Mission_Corellia_Count1_Flag6_Flag27_Etc(void);
 void Mission_Corellia_ClearGvtBldgFlag(void);
@@ -41,8 +49,6 @@ void Mission_Corellia_DamageGVTBLDGmain_e0ab4(void);
 void Mission_Corellia_ClearShuttleFlag(void);
 
 s32 Mission_Corellia_Init(void) {
-    extern s32 Script_SetObjectiveBit();
-
     g_corellia_mission_failed = 0;
     g_corellia_loss_count = 0;
     Script_SetVar70406c(7.5f);
@@ -71,10 +77,6 @@ s32 Mission_Corellia_Init(void) {
 }
 
 s32 Mission_Corellia_Update(void) {
-    extern s32 Script_GetCounter();
-    extern s32 Script_SetBonusBit();
-    extern s32 Script_SayDelayed(s32, f32);
-
     if ((Script_GetFlag(4) > 0) && (g_corellia_mission_failed == 0)) {
         g_corellia_mission_failed = 1;
         Script_FailMission();
@@ -114,10 +116,6 @@ static const char s_tech_center_main[] = "Tech_Center_Main";
 
 
 void Mission_Corellia_Flagb_Flagc_CutsceneCameraSoloNew_Etc(void) {
-    extern s32 Script_SetFlag(s32, u8);
-    extern s32 Script_PlayCutscene(void *);
-    extern s32 Script_SayDelayed(s32, f32);
-
     Script_SetFlag(0xB, 1);
     Script_SetFlag(0xC, 1);
     Script_PlayCutscene(s_cam_solo_new);
@@ -140,13 +138,6 @@ void Mission_Corellia_ScheduleGvtBldgCutscene(void) {
 }
 
 void Mission_Corellia_Count1_Flag6_Flag27_Etc(void) {
-    extern s32 Script_SetFlag(s32, u8);
-    extern s32 Script_AddCounter(s32, s32);
-    extern s32 Script_SetObjectiveBit(s32, s32);
-    extern s32 Script_SetBonusBit(s32);
-    extern s32 Script_PlayCutscene(void *);
-    extern f32 Script_SayDelayed(s32, f32);
-
     Script_AddCounter(1, 6);
     Script_SetFlag(6, 1);
     Script_SetFlag(0x27, 1);
@@ -161,25 +152,16 @@ void Mission_Corellia_Count1_Flag6_Flag27_Etc(void) {
 }
 
 void Mission_Corellia_ClearGvtBldgFlag(void) {
-    extern s32 Script_SetFlag();
-
     Script_SetFlag(6, 0);
 }
 
 void Mission_Corellia_OnProbesSpawned(void) {
-    extern s32 Script_SetFlag(s32, u8);
-    extern f32 Script_SayDelayed(s32, f32);
-
     Script_SayDelayed(0x101, 0.0f);
     Script_AddDeferredCall(&Mission_Corellia_OnProbesCleared, 6.0f);
     Script_SetFlag(0x21, 1);
 }
 
 void Mission_Corellia_OnProbesCleared(void) {
-    extern s32 Script_AddCounter();
-    extern s32 Script_SetObjectiveBit();
-    extern s32 Script_SayDelayed(s32, f32);
-
     Script_SetObjectiveBit(0, 1);
     Script_SayDelayed(0x28D, 0.0f);
     Script_SayDelayed(0x11A, 0.2f);
@@ -189,21 +171,15 @@ void Mission_Corellia_OnProbesCleared(void) {
 }
 
 void Mission_Corellia_OnAtptApproachCue(void) {
-    extern s32 Script_SayDelayed(s32, f32);
-
     Script_SayDelayed(0x275, 0.0f);
     Script_SayDelayed(0x234, 0.0f);
 }
 
 void Mission_Corellia_OnBomberWaveCue(void) {
-    extern f32 Script_SayDelayed();
-
-    Script_SayDelayed(0x233, 0);
+    Script_SayDelayed(0x233, 0.0f);
 }
 
 void Mission_Corellia_OnTechCenterAlert(void) {
-    extern f32 Script_SayDelayed(s32, f32);
-
     Script_SayDelayed(0x13C, 0.0f);
     Script_SayDelayed(0x5B, 2.5f);
 }
@@ -213,10 +189,6 @@ void Mission_Corellia_ScheduleAtatIntro(void) {
 }
 
 void Mission_Corellia_Later_Say4_Say236_Etc(void) {
-    extern s32 Script_SetFlag(s32, u8);
-    extern s32 Script_SetObjectiveBit(s32, s32);
-    extern s32 Script_SayDelayed(s32, f32);
-
     Script_AddDeferredCall(&Mission_Corellia_CutsceneCameraCM1_Countf_Flag8_Etc, 5.0f);
     Script_SayDelayed(4, 0.5f);
     Script_SayDelayed(0x236, 0.5f);
@@ -225,11 +197,6 @@ void Mission_Corellia_Later_Say4_Say236_Etc(void) {
 }
 
 void Mission_Corellia_CutsceneCameraCM1_Countf_Flag8_Etc(void) {
-    extern s32 Script_SetFlag(s32, u8);
-    extern s32 Script_AddCounter(s32, s32);
-    extern s32 Script_PlayCutscene(void *);
-    extern void Script_PlayJingle(s32);
-
     Script_PlayCutscene(s_cam_cm_1);
     Script_AddCounter(0xF, 1);
     Script_SetFlag(8, 1);
@@ -240,43 +207,29 @@ void Mission_Corellia_CutsceneCameraCM1_Countf_Flag8_Etc(void) {
 }
 
 void Mission_Corellia_PlaySoloJingle(void) {
-    extern void Script_PlayJingle();
-
     Script_PlayJingle(5);
 }
 
 void Mission_Corellia_EnableFinalWaveFlag(void) {
-    extern s32 Script_SetFlag();
-
     Script_SetFlag(0x1F, 1);
 }
 
 void Mission_Corellia_EnableSoloEscortFlag(void) {
-    extern s32 Script_SetFlag();
-
     Script_SetFlag(0x10, 1);
 }
 
 void Mission_Corellia_OnAtatCutsceneDone(void) {
-    extern s32 Script_SetFlag();
-
     Script_SetFlag(9, 1);
     Script_SetFlag(8, 0);
 }
 
 void Mission_Corellia_ScheduleSoloCutscene(void) {
-    extern s32 Script_AddCounter(s32, s32);
-    extern f32 Script_SayDelayed(s32, f32);
-
     Script_SayDelayed(0x5C, 0.0f);
     Script_AddCounter(0x11, 1);
     Script_AddDeferredCall(&Mission_Corellia_Flagb_Flagc_CutsceneCameraSoloNew_Etc, 5.0f);
 }
 
 void Mission_Corellia_OnSoloDialogue(void) {
-    extern s32 Script_AddCounter();
-    extern s32 Script_SayDelayed(s32, f32);
-
     Script_SayDelayed(3, 0.0f);
     Script_SayDelayed(2, 0.0f);
     Script_SayDelayed(0x8F, 0.0f);
@@ -284,8 +237,6 @@ void Mission_Corellia_OnSoloDialogue(void) {
 }
 
 void Mission_Corellia_EnableSoloDialogueFlag(void) {
-    extern s32 Script_SetFlag();
-
     Script_SetFlag(0x11, 1);
 }
 
@@ -294,45 +245,30 @@ void Mission_Corellia_ScheduleShuttleCutscene(void) {
 }
 
 void Mission_Corellia_Flag13_Flag14_Count17_Etc(void) {
-    extern s32 Script_SetFlag();
-    extern s32 Script_AddCounter();
-    extern s32 Script_PlayCutscene();
-    extern f32 Script_SayDelayed();
-
     Script_SetFlag(0x13, 1);
     Script_SetFlag(0x14, 1);
     Script_AddCounter(0x17, 1);
     Script_PlayCutscene(s_cam_hl_shuttle);
-    Script_SayDelayed(5, 0);
+    Script_SayDelayed(5, 0.0f);
     Script_AddCounter(6, 1);
     Script_SetFlag(0x6F, 1);
 }
 
 void Mission_Corellia_OnShuttleEscortDone(void) {
-    extern s32 Script_AddCounter();
-    extern s32 Script_SetObjectiveBit();
-    extern f32 Script_SayDelayed();
-
     Script_AddCounter(0x18, 1);
-    Script_SayDelayed(0x29E, 0);
+    Script_SayDelayed(0x29E, 0.0f);
     Script_SetObjectiveBit(0, 4);
 }
 
 void Mission_Corellia_OnGvtUnderAttackCue(void) {
-    extern f32 Script_SayDelayed(s32, f32);
-
     Script_SayDelayed(0x2F3, 2.0f);
 }
 
 void Mission_Corellia_OnSoloPostCutsceneCue(void) {
-    extern f32 Script_SayDelayed();
-
-    Script_SayDelayed(0x29F, 0);
+    Script_SayDelayed(0x29F, 0.0f);
 }
 
 void Mission_Corellia_OnAtatWarningCue(void) {
-    extern s32 Script_SayDelayed(s32, f32);
-
     Script_SayDelayed(0x126, 0.0f);
     Script_SayDelayed(0x127, 0.0f);
 }
@@ -350,8 +286,6 @@ void Mission_Corellia_DamageGVTBLDGmain_e0ab4(void) {
 }
 
 void Mission_Corellia_ClearShuttleFlag(void) {
-    extern s32 Script_SetFlag();
-
     Script_SetFlag(0x6F, 0);
 }
 
@@ -360,8 +294,6 @@ s32 Mission_Corellia_Start(void) {
 }
 
 s32 Mission_Corellia_End(void) {
-    extern s32 Script_GetCounter(s32);
-
     g_corellia_loss_count = Script_GetCounter(0x1B) + Script_GetCounter(0x1C);
     Script_SetByte7041de(0x64 - g_corellia_loss_count);
     return 0;

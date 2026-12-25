@@ -345,7 +345,10 @@ typedef struct Shadow {
 } Shadow;
 
 extern u8 g_BackdropCount;
+extern u16 g_BackdropShadowLRMat;
 extern u16 g_BackdropShadowTDMat;
+extern FadeBackdrop *g_FadeTheLayer;
+extern FadeBackdrop *g_FadeLayerActive;
 extern s32 g_jpeg_stream_next_seq;
 extern s32 g_jpeg_stream_task_id;
 extern s32 g_GameThreadId;
@@ -354,6 +357,15 @@ extern u8 g_FadeFullFrames;
 extern f32 g_FadeRate;
 extern char g_BackdropAlphaNameBuf[];
 
+extern void *heap_alloc(s32, s32);
+extern void heap_free(void *);
+extern void mem_fill_byte_fast(void *, s32, s32);
+extern void name_table_entry_walk(void *, const void *);
+extern u16 hal_MaterialCreateAuto(void *, void *, s32);
+extern void jpeg_destroy_context(void *);
+extern s32 drive_completion_release(s32, s32, void *, s32);
+extern void ui_layer_list_insert_sorted(s32, void *, s32);
+extern void LayerPool_SetVisible(void *, void *, u8);
 extern JpegDec *jpeg_open(char *, JpegInfo *, char *, u32);
 extern s32 sprintf(char *, char *, ...);
 extern void *memcpy(void *, const void *, u32);
@@ -385,10 +397,6 @@ static const char s_p_name[] = "P____";
 static const char s_q_name[] = "Q_____";
 
 void Backdrop_OpenImages(Backdrop *bd, LoadState *st, char *name, u32 threadId) {
-    extern void *heap_alloc(s32, s32);
-    extern void name_table_entry_walk(char *, void *);
-    extern void mem_fill_byte_fast(void *, s32, s32);
-
     char path[0x30];
     JpegInfo ji;
     char err[4];
@@ -491,9 +499,6 @@ void Backdrop_OpenImages(Backdrop *bd, LoadState *st, char *name, u32 threadId) 
 }
 
 static __inline__ BackdropSub *Backdrop_Alloc(u16 fmt, s16 tileW, s16 tileH, u32 flags) {
-    extern void *heap_alloc(s32, s32);
-    extern void mem_fill_byte_fast(void *, s32, s32);
-
     BackdropSub *bd = heap_alloc(0x38, 0);
     mem_fill_byte_fast(bd, 0, 0x38);
     bd->fmt = heap_alloc(0x10, 0);
@@ -509,9 +514,6 @@ static __inline__ BackdropSub *Backdrop_Alloc(u16 fmt, s16 tileW, s16 tileH, u32
 static const char s_fmt_03ld[] = "%03ld";
 
 BackdropSub *Backdrop_CreateSub(BackdropSub *src, u16 w, u16 h, s32 flags, s16 offX, s16 offY) {
-    extern void *heap_alloc(s32, s32);
-    extern void mem_fill_byte_fast(void *, s32, s32);
-
     BackdropSub *bd;
     TileSurf *surf;
 
@@ -557,12 +559,6 @@ BackdropSub *Backdrop_CreateSub(BackdropSub *src, u16 w, u16 h, s32 flags, s16 o
 }
 
 TiledBackdrop *backdrop_load_tiled(char *name, u16 tileW, u16 tileH, u8 arg3) {
-    extern void *heap_alloc(s32, s32);
-    extern void heap_free(void *);
-    extern void name_table_entry_walk(char *, void *);
-    extern void mem_fill_byte_fast(void *, s32, s32);
-    extern u16 hal_MaterialCreateAuto(MatDef *, TexDef *, s32);
-
     u32 matName[2];
     u32 texName[2];
     char path[0x40];
@@ -665,11 +661,6 @@ static const FadeMatDef s_mat_a4424 = {{0x00010000, 0x3f800000, 0x3f800000, 0, 0
 static const FadeTexDef s_tex_a4424 = {NULL, {0}, (u8 *)s_p_name, 0, 0, 1, 0, {0, 4, 0, 0, 0, 0}};
 
 FadeBackdrop *Fade_CreateLayer(s16 w, s16 h) {
-    extern void *heap_alloc(s32, s32);
-    extern void heap_free(void *);
-    extern void mem_fill_byte_fast(void *, s32, s32);
-    extern u16 hal_MaterialCreateAuto(FadeMatDef *, FadeTexDef *, s32);
-
     FadeMatDef mat;
     FadeTexDef tex;
     FadeBackdrop *bd;
@@ -722,8 +713,6 @@ FadeBackdrop *Fade_CreateLayer(s16 w, s16 h) {
 }
 
 static __inline__ void Backdrop_DecodeTiles_inline(DecodeBackdrop *bd, DecodeLoadState *st, u16 numTiles) {
-    extern u16 hal_MaterialCreateAuto(void *, void *, s32);
-
     u32 i;
     for (i = 0; i < numTiles; i++) {
         sprintf(&st->matStr[2], (char *)s_fmt_03ld, st->tileIdx);
@@ -744,9 +733,6 @@ static __inline__ void Backdrop_DecodeTiles_inline(DecodeBackdrop *bd, DecodeLoa
 }
 
 static __inline__ void Backdrop_CloseImages(DecodeBackdrop *bd, DecodeLoadState *st) {
-    extern void heap_free(void *);
-    extern void jpeg_destroy_context(void *);
-
     if (bd->flags & 6) {
         heap_free(st->alphaData);
         jpeg_destroy_context(st->alphaDec);
@@ -756,9 +742,6 @@ static __inline__ void Backdrop_CloseImages(DecodeBackdrop *bd, DecodeLoadState 
 }
 
 void Backdrop_DecodeTiles(s32 *threadId) {
-    extern void heap_free(void *);
-    extern void drive_completion_release(s32, s32, ReplyMsg *, s32);
-
     ReplyMsg msg;
     DecodeLoadState st;
     LoadReq *req;
@@ -786,9 +769,6 @@ static const char s_grad2a[] = "GRAD2A";
 static const GradTexDef s_tex_td = {{NULL, NULL}, {0}, s_grad2a, {0x00080040, 0x01000405, 0}};
 
 void backdrop_gradient_tex_init(f32 scale) {
-    extern u16 hal_MaterialCreateAuto(GradMatDef *, GradTexDef *, s32);
-    extern u16 g_BackdropShadowLRMat;
-
     u8 opaque[512];
     u8 alphaTD[512];
     u8 alphaLR[512];
@@ -873,8 +853,6 @@ s32 Backdrop_GetLayer(void *arg0) {
 }
 
 void backdrop_jpeg_decode_tiles(JpegDecodeBackdrop *bd, BdLoadState *st, u16 count) {
-    extern u16 hal_MaterialCreateAuto(void *, void *, s32);
-
     u32 i;
     for (i = 0; i < count; i++) {
         sprintf(st->name2A, (char *)s_fmt_03ld, st->tileIdx);
@@ -895,15 +873,12 @@ void backdrop_jpeg_decode_tiles(JpegDecodeBackdrop *bd, BdLoadState *st, u16 cou
 }
 
 void backdrop_jpeg_close(void *arg0, void *arg1) {
-    extern s32 heap_free();
-    extern s32 jpeg_destroy_context();
-
     if ((*(s32 *)((s8 *)(arg0) + (0x1C))) & 6) {
-        heap_free((*(s32 *)((s8 *)(arg1) + (0x3C))));
-        jpeg_destroy_context((*(s32 *)((s8 *)(arg1) + (0x70))));
+        heap_free((void *)(*(s32 *)((s8 *)(arg1) + (0x3C))));
+        jpeg_destroy_context((void *)(*(s32 *)((s8 *)(arg1) + (0x70))));
     }
-    heap_free((*(s32 *)((s8 *)(arg1) + (0x38))));
-    jpeg_destroy_context((*(s32 *)((s8 *)(arg1) + (0x6C))));
+    heap_free((void *)(*(s32 *)((s8 *)(arg1) + (0x38))));
+    jpeg_destroy_context((void *)(*(s32 *)((s8 *)(arg1) + (0x6C))));
 }
 
 void jpeg_stream_start(u8 arg0) {
@@ -924,11 +899,6 @@ void jpeg_stream_stop(void) {
 }
 
 u8 jpeg_stream_request(s32 arg0, char *arg1) {
-    extern void *heap_alloc(s32, s32);
-    extern s32 drive_completion_release(s32, s32, JpegStreamReq *, s32);
-    extern s32 name_table_entry_walk(char *, char *);
-    extern s32 mem_fill_byte_fast(void *, s32, s32);
-
     JpegStreamReq *obj = (JpegStreamReq *)heap_alloc(0x60, 0);
 
     mem_fill_byte_fast(obj, 0, 0x60);
@@ -952,19 +922,13 @@ s32 jpeg_stream_is_done(u8 *arg0) {
 }
 
 void Fade_Init(void) {
-    extern FadeBackdrop *g_FadeTheLayer;
-
     g_FadeTheLayer = Fade_CreateLayer(0x40, 0x10);
 }
 
 void Fade_Begin(s32 arg0, HalView *arg1, f32 arg2) {
-    extern void ui_layer_list_insert_sorted(s32, FontLayer *, s32);
-    extern void LayerPool_SetVisible(s32, FontLayer *, s32);
-    extern FadeObj *g_FadeLayerActive;
-    extern FadeObj *g_FadeTheLayer;
-
     if (g_FadeLayerActive == NULL) {
-        FontLayer *l = g_FadeTheLayer->layer;
+        FadeObj *theLayer = (FadeObj *)g_FadeTheLayer;
+        FontLayer *l = theLayer->layer;
         g_FadeFullFrames = 0;
         g_FadeRate = arg2 * 30.0f;
         g_FadeLayerActive = g_FadeTheLayer;
@@ -975,7 +939,7 @@ void Fade_Begin(s32 arg0, HalView *arg1, f32 arg2) {
         l->fog = -100.0f;
         l->flags |= 0x02400003;
         ui_layer_list_insert_sorted(arg0, l, 0);
-        LayerPool_SetVisible(arg0, l, 1);
+        LayerPool_SetVisible((void *)arg0, l, 1);
     }
     if (!(g_render_opt_flags & 0x80)) {
         attract_state_word_set_b(8);
@@ -983,47 +947,41 @@ void Fade_Begin(s32 arg0, HalView *arg1, f32 arg2) {
 }
 
 s32 Fade_Update(s32 arg0, s32 arg1, f32 arg2) {
-    extern FadeActiveObj *g_FadeLayerActive;
-
     if (g_FadeLayerActive != NULL) {
-        f32 val = (g_FadeRate * arg2) + (f32)g_FadeLayerActive->sub->alpha;
+        FadeActiveObj *active = (FadeActiveObj *)g_FadeLayerActive;
+        f32 val = (g_FadeRate * arg2) + (f32)active->sub->alpha;
         if (val >= 255.0f) {
-            g_FadeLayerActive->sub->alpha = 255;
+            active->sub->alpha = 255;
             g_FadeFullFrames++;
             if (g_FadeFullFrames >= 7) {
                 return 1;
             }
         } else {
-            g_FadeLayerActive->sub->alpha = (u8)val;
+            active->sub->alpha = (u8)val;
         }
     }
     return 0;
 }
 
 f32 Fade_GetProgress(void) {
-    extern s32 g_FadeLayerActive;
-
     f32 var_f4;
 
     var_f4 = 1.0f;
-    if (g_FadeLayerActive != 0) {
-        var_f4 = 1.0f - ((f32) (s32) (*(u8 *)((s8 *)((*(s32 **)((s8 *)(g_FadeLayerActive) + (0xC)))) + (0x2F))) / 255.0f);
+    if (g_FadeLayerActive != NULL) {
+        FadeActiveObj *active = (FadeActiveObj *)g_FadeLayerActive;
+        var_f4 = 1.0f - ((f32)(s32)active->sub->alpha / 255.0f);
     }
     return var_f4;
 }
 
 s32 Fade_IsActive(void) {
-    extern s32 g_FadeLayerActive;
-
-    return g_FadeLayerActive != 0;
+    return g_FadeLayerActive != NULL;
 }
 
 void Fade_End(s32 arg0) {
-    extern s32 g_FadeLayerActive;
-
-    if (g_FadeLayerActive != 0) {
-        ui_layer_list_remove(arg0, (*(s32 *)((s8 *)(g_FadeLayerActive) + 0xC)));
-        g_FadeLayerActive = 0;
+    if (g_FadeLayerActive != NULL) {
+        ui_layer_list_remove(arg0, (s32)g_FadeLayerActive->surf);
+        g_FadeLayerActive = NULL;
         g_BackdropCount -= 1;
         if (!(g_render_opt_flags & 0x80)) {
             attract_state_word_set_a(8);
@@ -1032,9 +990,6 @@ void Fade_End(s32 arg0) {
 }
 
 BackdropPage *backdrop_page_alloc(s32 arg0, s16 arg1, s16 arg2, s32 arg3) {
-    extern void *heap_alloc(s32, s32);
-    extern s32 mem_fill_byte_fast(void *, s32, s32);
-
     BackdropPage *obj;
     BackdropFmtHdr *sub;
 
@@ -1060,8 +1015,6 @@ void Backdrop_CopyTileIds(SpriteWrap *dst, SpriteWrap *src, u16 offset) {
 }
 
 char *Backdrop_MakeAlphaName(const char *arg0) {
-    extern s32 name_table_entry_walk(char *, const char *);
-
     const char *ext = s_alpha_ext;
     s32 len;
     u32 i;
@@ -1086,11 +1039,6 @@ void backdrop_shadow_update(s32 arg0, s32 arg1, s32 arg2, f32 arg3) {
 }
 
 void ui_layer_shadow_create(s32 arg0, void *arg1, s32 arg2, u16 arg3, s32 arg4, f32 arg5, u8 arg6) {
-    extern s32 heap_alloc();
-    extern s32 mem_fill_byte_fast();
-    extern s32 ui_layer_list_insert_sorted();
-    extern s32 g_BackdropShadowLRMat;
-
     s32 temp_s3;
     void *temp_v0;
     void *temp_v0_2;
@@ -1106,7 +1054,7 @@ void ui_layer_shadow_create(s32 arg0, void *arg1, s32 arg2, u16 arg3, s32 arg4, 
     temp_s3 = arg6;
     (*(f32 *)((s8 *)(arg1) + (0xC))) = arg5;
     (*(s16 *)((s8 *)(arg1) + (0x12))) = (s16) arg4;
-    (*(s32 **)((s8 *)(temp_v0) + (0xC))) = &g_BackdropShadowLRMat;
+    (*(u16 **)((s8 *)(temp_v0) + (0xC))) = &g_BackdropShadowLRMat;
     (*(u16 **)((s8 *)(temp_v0_2) + (0xC))) = &g_BackdropShadowTDMat;
     (*(s16 *)((s8 *)(temp_v0_2) + (0xA))) = 1;
     (*(s16 *)((s8 *)(temp_v0_2) + (8))) = 1;
@@ -1119,8 +1067,6 @@ void ui_layer_shadow_create(s32 arg0, void *arg1, s32 arg2, u16 arg3, s32 arg4, 
 }
 
 void ui_layer_shadow_update(void *arg0, void *pool, Shadow *sh, f32 offset) {
-    extern void LayerPool_SetVisible(void *, Layer *, u8);
-
     Layer *l0 = sh->l0;
     Layer *l1 = sh->l1;
     Layer *src = sh->src;

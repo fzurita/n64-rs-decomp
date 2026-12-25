@@ -99,9 +99,10 @@ extern void c_memcpy(void *, void *, s32);
 extern void save_medals_unpack(ProfileProgress *, u8 *);
 extern void eeprom_write_save_ctl(SaveFile *);
 
+extern ProfileInfo g_GameState;
+
 void save_system_init(void) {
     extern u8 g_SettingsBlock[];
-    extern ProfileInfo g_GameState;
 
     SaveInitCamera cam;
     u32 i;
@@ -166,7 +167,6 @@ void save_system_init(void) {
 }
 
 void save_slot_load(u8 slot) {
-    extern ProfileInfo g_GameState;
     extern SaveFile g_SettingsBlock;
 
     u8 medals[0x14];

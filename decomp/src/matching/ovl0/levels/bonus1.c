@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl0/levels/calamari_2 (6 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: ovl0/levels/bonus1 (6 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
 extern s32 g_bonus1_intro_said;

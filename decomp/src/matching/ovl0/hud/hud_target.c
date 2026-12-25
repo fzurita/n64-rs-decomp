@@ -363,6 +363,10 @@ u8 hud_target_entry_init(u8 slot, u8 type, u8 ammo, u8 upgraded) {
     return l->type;
 }
 
+extern GameObj *Obj_Get(u16);
+extern void coll_model_world_center_get(void *, Vec3 *);
+extern Viewport g_Viewports[];
+
 void hud_target_visibility(void) {
     extern s32 _sndRemoveEmitter(void *);
     extern SecondarySlotVis g_Secondary[2];
@@ -404,8 +408,6 @@ void hud_target_visibility(void) {
 }
 
 u16 hud_target_raycast(TargetAimRay *body, u16 curTarget, Vec3 *outPos, SecondarySlotLock *slot, u8 *outClass, f32 dt) {
-    extern GameObj *Obj_Get(u16);
-    extern void coll_model_world_center_get(void *, Vec3 *);
 
     Vec3 d;
     Vec3 c;
@@ -508,8 +510,6 @@ s32 hud_target_weapon_raycast(Vec3 *arg0, ObjBody *arg1, s32 arg2) {
 u8 hud_target_update(u8 slot, f32 dt, ObjBody *body, void *inst, u8 held, u16 *outTarget, u16 objId) {
     extern u32 g_PlayerCtrlFlags;
     extern SecondarySlot g_Secondary[];
-    extern GameObj *Obj_Get(u16);
-    extern void coll_model_world_center_get(void *, Vec3 *);
     extern void sndAddEmitter(void *, Vec3 *, Vec3 *, f32, f32, s32, s32, s32, s32);
     extern void _sndRemoveEmitter(void *);
 
@@ -938,7 +938,6 @@ static inline void Hud_SetColor(u8 *rgba, u8 gauge, u8 on, u8 armed, u8 bomb, f3
     }
 void hud_target_reticle_update(u8 slot, DrawMsgArgs *drawArgs, ObjFrame *frame) {
     extern SecondarySlotReticle g_Secondary[];
-    extern Viewport g_Viewports[];
 
     Vec3 pt[2];
     Vec3 padVec;
@@ -1177,7 +1176,6 @@ void hud_target_fire(u8 arg0, u16 arg1, ObjBody *arg2, void *arg3, s32 arg4, s32
     extern void hob_inst_get_hardpoint(void *, char *, s32, ObjBody *, Mat34 *, s32);
     extern void sndAddEmitter(s32, ObjBody *, Vec3 *, f32, f32, s32, s32, s32, s32);
     extern SecondarySlotFire g_Secondary[];
-    extern Viewport g_Viewports[];
 
     ObjBody shot;
     Mat34 locMtx;

@@ -379,9 +379,12 @@ typedef struct {
     s32 flags;
 } GameInfo;
 typedef struct {
-    u8 pad0[6];
+    u16 f0;
+    u16 f2;
+    u16 f4;
     u16 lookMask;
-    u8 pad8[0x18];
+    u8 pad8[0x16];
+    u16 f1E;
     u16 viewMask;
     u16 pad22;
 } CtrlBindings;
@@ -552,9 +555,48 @@ extern s32 fx_predict_position(Vec3f *, s32, Vec3f *, f32);
 extern void Cockpit_HitShake(void *, Vec3f *, f32);
 extern void SongMgr_Stub2(s32, s32);
 
-void craft_rumble_effects_init(CraftRumbleInit *arg0) {
-    extern RumbleParams g_CraftFFParams[13];
+extern OrientSlot g_PlayerOrientMtx[];
+extern void Vec_SafeNormalize(Vec3f *);
+extern void drive_trig_pair_step(Quat *, Vec3f *, f32);
+extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
+extern Viewport g_Viewports[];
+extern void hal_MtxSetScale(Matrix3x4 *, f32, f32, f32);
+extern RumbleParams g_CraftFFParams[13];
+extern f32 g_CtrlAxes[][2];
+extern CtrlBindings g_CtrlBindings[];
+extern GameInfo g_GameInfo;
+extern u32 g_GameInfoFlags[];
+extern s32 g_HeightCache;
+extern u8 g_PilotLineSaid[14];
+extern s32 g_PilotLines[14];
+extern PlayerCraft g_Players[];
 
+extern u8 Craft_Collide(void *, f32, f32 *, f32 *, f32 *, u8 *);
+extern void List_Free(u16);
+extern s16 Rand_Next(void);
+extern u16 Ref_GetId(u16);
+extern void Speech_Queue(s32, u8, f32, u16);
+extern void Vec_AddScaled(void *, void *, f32, Vec3f *);
+extern f32 World_GetHeight(f32, f32, void *, void *);
+extern s32 World_GetSurfaceType(f32, f32, void *);
+extern s32 _sndRemoveEmitter(void *);
+extern void actor_destroy(u16);
+extern u16 actor_list_alloc_node(s32);
+extern void basis_orthonormalize(void *);
+extern u8 get_pad_record_active_flag(u8);
+extern void hal_MtxMul(void *, void *, void *);
+extern f32 hal_VecNormalize(Vec3f *);
+extern void ion_spark_spawn(Vec3f *, f32);
+extern void mtx33_from_euler_deg(void *, f32, f32, f32);
+extern void mtx43_decompose_pos_euler(void *, Vec3f *, void *);
+extern s32 pad_press_record_author(u8, void *);
+extern void pose_to_mtx34_scaled(void *, void *, f32);
+extern void shadow_spawn_static_decal(void *, f32, f32, s32);
+extern s32 sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
+extern s32 sync_acquire_release_cycle(s32);
+extern f32 three_component_dot_product(void *, void *);
+
+void craft_rumble_effects_init(CraftRumbleInit *arg0) {
     s32 i;
     s32 j;
     f32 f1;
@@ -582,10 +624,6 @@ void craft_rumble_effects_init(CraftRumbleInit *arg0) {
 }
 
 void Craft_SteerInBounds(CraftSteerState *arg0, f32 arg1) {
-    extern OrientSlot g_PlayerOrientMtx[];
-    extern f32 three_component_dot_product(Vec3f *, Vec3f *);
-    extern void Vec_SafeNormalize(Vec3f *);
-
     Vec3f v1;
     Vec3f v2;
     Vec3f *pos;
@@ -655,36 +693,28 @@ void Craft_SteerInBounds(CraftSteerState *arg0, f32 arg1) {
 }
 
 void Craft_ResetGlobals(void) {
-    extern s32 g_PilotLines[];
-    extern u8 g_PilotLineSaid[];
-    extern u8 g_GameInfo;
-
     s32 i;
 
     for (i = 0; i < 14; i++) {
         g_PilotLineSaid[i] = 0;
     }
-    g_PilotLines[0] = (g_GameInfo != 0xF) ? 0x104 : 0x28C;
-    g_PilotLines[1] = (g_GameInfo != 0xF) ? 0x272 : 0x28C;
-    g_PilotLines[2] = (g_GameInfo != 0xF) ? 0x134 : 0x28C;
-    g_PilotLines[3] = (g_GameInfo != 0xF) ? 0x122 : 0x206;
-    g_PilotLines[4] = (g_GameInfo != 0xF) ? 0x123 : 0x207;
-    g_PilotLines[5] = (g_GameInfo != 0xF) ? 0x124 : 0x208;
-    g_PilotLines[6] = (g_GameInfo != 0xF) ? 0x12B : 0x20F;
-    g_PilotLines[7] = (g_GameInfo != 0xF) ? 0x12E : 0x212;
-    g_PilotLines[8] = (g_GameInfo != 0xF) ? 0x12F : 0x213;
-    g_PilotLines[9] = (g_GameInfo != 0xF) ? 0x12D : 0x211;
-    g_PilotLines[10] = (g_GameInfo != 0xF) ? 0x130 : 0x214;
-    g_PilotLines[11] = (g_GameInfo != 0xF) ? 0x131 : 0x28C;
-    g_PilotLines[12] = (g_GameInfo != 0xF) ? 0x132 : 0x28C;
-    g_PilotLines[13] = (g_GameInfo != 0xF) ? 0x133 : 0x28C;
+    g_PilotLines[0] = (g_GameInfo.level != 0xF) ? 0x104 : 0x28C;
+    g_PilotLines[1] = (g_GameInfo.level != 0xF) ? 0x272 : 0x28C;
+    g_PilotLines[2] = (g_GameInfo.level != 0xF) ? 0x134 : 0x28C;
+    g_PilotLines[3] = (g_GameInfo.level != 0xF) ? 0x122 : 0x206;
+    g_PilotLines[4] = (g_GameInfo.level != 0xF) ? 0x123 : 0x207;
+    g_PilotLines[5] = (g_GameInfo.level != 0xF) ? 0x124 : 0x208;
+    g_PilotLines[6] = (g_GameInfo.level != 0xF) ? 0x12B : 0x20F;
+    g_PilotLines[7] = (g_GameInfo.level != 0xF) ? 0x12E : 0x212;
+    g_PilotLines[8] = (g_GameInfo.level != 0xF) ? 0x12F : 0x213;
+    g_PilotLines[9] = (g_GameInfo.level != 0xF) ? 0x12D : 0x211;
+    g_PilotLines[10] = (g_GameInfo.level != 0xF) ? 0x130 : 0x214;
+    g_PilotLines[11] = (g_GameInfo.level != 0xF) ? 0x131 : 0x28C;
+    g_PilotLines[12] = (g_GameInfo.level != 0xF) ? 0x132 : 0x28C;
+    g_PilotLines[13] = (g_GameInfo.level != 0xF) ? 0x133 : 0x28C;
 }
 
 void CraftFx_DamageSpeech(void *arg0) {
-    extern s32 Rand_Next(void);
-    extern void Speech_Queue(s32, u8, f32, u16);
-    extern u8 g_GameInfo;
-
     f32 temp_f0;
     f32 temp_f2;
     f32 var_f0;
@@ -694,7 +724,7 @@ void CraftFx_DamageSpeech(void *arg0) {
     var_s0 = g_LastPilotLine;
     if (!(g_WarningTimer > 0.0f) && !(((f32) (Rand_Next() & 0x3F) * 0.015625f) >= 0.5f)) {
         while (var_s0 == g_LastPilotLine) {
-            if (g_GameInfo != 0xF) {
+            if (g_GameInfo.level != 0xF) {
                 var_s0 = g_HitLines[(s32) ((f32) (Rand_Next() & 0x3F) / 10.666667f)];
             } else {
                 var_s0 = g_HitLines15[(s32) ((f32) (Rand_Next() & 0x3F) / 10.666667f)];
@@ -713,7 +743,7 @@ void CraftFx_DamageSpeech(void *arg0) {
                 if (((f32) (Rand_Next() & 0x3F) * 0.015625f) < 0.1f) {
                     do {
                         temp_f0 = (f32) (Rand_Next() & 0x3F) * 0.03125f;
-                        var_s0 = (s32)((g_GameInfo != 0xF) ? (temp_f0 + 265.0f) : (temp_f0 + 652.0f));
+                        var_s0 = (s32)((g_GameInfo.level != 0xF) ? (temp_f0 + 265.0f) : (temp_f0 + 652.0f));
                     } while (var_s0 == g_LastPilotLine);
                     if ((var_s0 != g_LastPilotLine) && (var_s0 != 0x28C)) {
                         Speech_Queue(var_s0, 0x73, 0.0f, 0);
@@ -722,7 +752,7 @@ void CraftFx_DamageSpeech(void *arg0) {
                     }
                     g_LastPilotLine = var_s0;
                     temp_f2 = (f32) (Rand_Next() & 0x3F) * 0.03125f;
-                    if (g_GameInfo != 0xF) {
+                    if (g_GameInfo.level != 0xF) {
                         var_f0_2 = temp_f2 + 620.0f;
                     } else {
                         var_f0_2 = temp_f2 + 652.0f;
@@ -731,7 +761,7 @@ void CraftFx_DamageSpeech(void *arg0) {
                     break;
                 } else if (((f32) (Rand_Next() & 0x3F) * 0.015625f) < 0.1f) {
                     var_s0 = 0x28C;
-                    if (g_GameInfo != 0xF) {
+                    if (g_GameInfo.level != 0xF) {
                         var_s0 = 0x102;
                     }
                     g_LastPilotLine = var_s0;
@@ -751,7 +781,7 @@ void CraftFx_DamageSpeech(void *arg0) {
 #define PLAY_RUMBLE(s, prio_val) \
     do { \
         s32 prio = (prio_val); \
-        if ((g_GameInfoFlags & 0x60) == 0 && g_LoopMode == 0) { \
+        if ((g_GameInfoFlags[0] & 0x60) == 0 && g_LoopMode == 0) { \
             if ((s)->rumble_prio <= prio || get_pad_record_active_flag((u8)(s)->player) == 0) { \
                 if ((s)->rumble_handle != -1) { \
                     sync_acquire_release_cycle((s)->rumble_handle); \
@@ -764,12 +794,6 @@ void CraftFx_DamageSpeech(void *arg0) {
         } \
     } while (0)
 void Craft_ApplyKnockback(CraftKnockbackSlot *arg0, f32 arg1) {
-    extern u8 get_pad_record_active_flag(u8);
-    extern void sync_acquire_release_cycle(s32);
-    extern s32 pad_press_record_author(u8, RumbleRec *);
-    extern u32 g_GameInfoFlags;
-    extern RumbleRec g_CraftFFParams[];
-
     f32 len;
 
     arg0->pos.x += arg0->impulse.x * arg1;
@@ -790,11 +814,6 @@ void Craft_ApplyKnockback(CraftKnockbackSlot *arg0, f32 arg1) {
 }
 
 void Craft_PlayScrapeSound(CraftScrapeState *arg0) {
-    extern s32 World_GetSurfaceType(f32, f32, void *);
-    extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
-    extern PlayerCraft g_Players[];
-    extern s32 g_HeightCache;
-
     s32 surf;
 
     if (arg0->flag24C != 0) {
@@ -820,16 +839,6 @@ void Craft_PlayScrapeSound(CraftScrapeState *arg0) {
 }
 
 void Craft_LimitAltitude(CraftAltVars *cv, f32 dt, f32 *pitch, f32 *yaw, f32 *roll, u8 *autoPitch, u8 *autoLevel) {
-    extern PlayerCraftOrient g_Players[];
-    extern u8 g_HeightCache[];
-    extern f32 g_CtrlAxes;
-    extern void _sndRemoveEmitter(void *);
-    extern f32 World_GetHeight(f32, f32, void *, s32);
-    extern void hal_VecNormalize(Vec3f *);
-    extern f32 three_component_dot_product(Vec3f *, Vec3f *);
-    extern void drive_trig_pair_step(Quat *, Vec3f *, f32);
-    extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
-
     WorldHit ground[2];
     f32 gp[2];
     f32 gr[2];
@@ -849,12 +858,12 @@ void Craft_LimitAltitude(CraftAltVars *cv, f32 dt, f32 *pitch, f32 *yaw, f32 *ro
 
     mem_fill_byte_fast(&zero, 0, sizeof(Vec3f));
     if (cv->scrapeActive != 0) {
-        if (g_LoopMode == 0 && (g_Players[cv->player].flags & 1)) {
+        if (g_LoopMode == 0 && (g_Players[cv->player].statusFlags & 1)) {
             sndUpdateEmitter(&cv->emitter, &cv->pos, &cv->fwd, 0x7D);
         }
     }
 
-    clearance = World_GetHeight(cv->pos.x, cv->pos.z, g_HeightCache, 0) - cv->pos.y;
+    clearance = World_GetHeight(cv->pos.x, cv->pos.z, &g_HeightCache, 0) - cv->pos.y;
     sfxSize = 0.4f;
     sfxScale = 0.7f;
     scrapeHeight = 0.2f;
@@ -926,7 +935,7 @@ void Craft_LimitAltitude(CraftAltVars *cv, f32 dt, f32 *pitch, f32 *yaw, f32 *ro
             probePos.x = cv->pos.x + cv->fwd.x * t;
             probePos.y = cv->pos.y + cv->fwd.y * t;
             probePos.z = cv->pos.z + cv->fwd.z * t;
-            groundAhead = -World_GetHeightEx(probePos.x, probePos.z, g_HeightCache, &ground[0]);
+            groundAhead = -World_GetHeightEx(probePos.x, probePos.z, &g_HeightCache, &ground[0]);
             ceiling = cv->hoverHeight + groundAhead;
             floorAlt = -g_CraftMaxY;
             if (ceiling > -g_CraftMinY) {
@@ -937,7 +946,7 @@ void Craft_LimitAltitude(CraftAltVars *cv, f32 dt, f32 *pitch, f32 *yaw, f32 *ro
             probePos.x = cv->pos.x + cv->fwd.x * t;
             probePos.y = cv->pos.y + cv->fwd.y * t;
             probePos.z = cv->pos.z + cv->fwd.z * t;
-            World_GetHeightEx(probePos.x, probePos.z, g_HeightCache, &ground[1]);
+            World_GetHeightEx(probePos.x, probePos.z, &g_HeightCache, &ground[1]);
         } else {
             goto flying_alt;
         }
@@ -1069,7 +1078,7 @@ flying_alt:
                 *autoPitch = 0;
                 *pitch = (1.0f - g_GroundPitchBlend) * *pitch + gp[0] * g_GroundPitchBlend;
             }
-            if (fabs((f64)g_CtrlAxes) > (f64)0.2f) {
+            if (fabs((f64)g_CtrlAxes[0][0]) > (f64)0.2f) {
                 g_GroundRollBlend = 0.0f;
             } else {
                 if (g_GroundRollBlend != t) {
@@ -1144,9 +1153,9 @@ flying_alt:
         }
     }
 
-    g_Players[cv->player].orient_t.x = cv->pos.x;
-    g_Players[cv->player].orient_t.y = cv->pos.y;
-    g_Players[cv->player].orient_t.z = cv->pos.z;
+    g_Players[cv->player].orient.m[9] = cv->pos.x;
+    g_Players[cv->player].orient.m[10] = cv->pos.y;
+    g_Players[cv->player].orient.m[11] = cv->pos.z;
 }
 
 NodeA1148 *Craft_FindCheckpoint(Vec3f *arg0) {
@@ -1177,12 +1186,6 @@ NodeA1148 *Craft_FindCheckpoint(Vec3f *arg0) {
 }
 
 void Craft_PlaceAtStart(CraftStartObj *arg0, s32 arg1) {
-    extern f32 World_GetHeight(f32, f32, s32 *, s32);
-    extern void mtx43_decompose_pos_euler(OrientSlot *, Vec3f *, f32 *);
-    extern void mtx33_from_euler_deg(OrientSlot *, f32, f32, f32);
-    extern OrientSlot g_PlayerOrientMtx[];
-    extern s32 g_HeightCache;
-
     Vec3f rot;
     SpawnNode *node;
 
@@ -1237,12 +1240,6 @@ void Craft_PlaceAtStart(CraftStartObj *arg0, s32 arg1) {
 }
 
 static __inline__ void play_force(CraftExplodeSlot *arg0, s32 eff) {
-    extern s32 pad_press_record_author(u8, void *);
-    extern void sync_acquire_release_cycle(s32);
-    extern u8 get_pad_record_active_flag(u8);
-    extern s32 g_CraftFFParams[];
-    extern s32 g_GameInfoFlags[1];
-
     if ((g_GameInfoFlags[0] & 0x60) == 0 && g_LoopMode == 0 &&
         (arg0->pad_rec_prio <= eff || !get_pad_record_active_flag(arg0->player))) {
         if (arg0->pad_rec != -1) {
@@ -1256,25 +1253,12 @@ static __inline__ void play_force(CraftExplodeSlot *arg0, s32 eff) {
 }
 
 void Craft_Explode(CraftExplodeSlot *arg0, u8 arg1) {
-    extern s32 Rand_Next(void);
-    extern u16 actor_list_alloc_node(s32);
-    extern void actor_destroy(u16);
-    extern void List_Free(u16);
-    extern u16 Ref_GetId(u16);
-    extern void ion_spark_spawn(Vec3f *, f32);
-    extern f32 World_GetHeight(f32, f32, s32 *, GroundInfo *);
-    extern s32 World_GetSurfaceType(f32, f32, s32 *);
-    extern void _sndRemoveEmitter(s32 *);
-    extern PlayerExplodeEntry g_Players[];
-    extern s32 g_HeightCache;
-    extern Viewport g_Viewports[];
-
     Vec3f diff;
     Vec3f v;
     Vec3f p;
     Color4 color = { 0x9C, 0x52, 0x10, 0xFF };
     GroundInfo ground;
-    u16 flags = g_Players[arg0->player].craft.status_flags;
+    u16 flags = g_Players[arg0->player].statusFlags;
 
     if ((flags & 0x10) != 0) {
         return;
@@ -1363,22 +1347,9 @@ void Craft_Explode(CraftExplodeSlot *arg0, u8 arg1) {
 }
 
 void Craft_Die(CraftDieSlot *arg0) {
-    extern s32 pad_press_record_author(u8, void *);
-    extern void sync_acquire_release_cycle(s32);
-    extern u8 get_pad_record_active_flag(u8);
-    extern s32 Rand_Next(void);
-    extern f32 three_component_dot_product(Vec3f *, Vec3f *);
-    extern void Speech_Queue(s32, u8, f32, u16);
-    extern void _sndRemoveEmitter(s32 *);
-    extern void Vec_SafeNormalize(Vec3f *);
-    extern s32 g_CraftFFParams[];
-    extern u8 g_GameInfo;
-    extern s32 g_GameInfoFlags;
-    extern PlayerDieEntry g_Players[];
-
     Vec3f horiz;
     Vec3f fwd;
-    u16 flags = g_Players[arg0->player].craft.status_flags;
+    u16 flags = g_Players[arg0->player].statusFlags;
 
     if ((flags & 8) != 0) {
         return;
@@ -1387,7 +1358,7 @@ void Craft_Die(CraftDieSlot *arg0) {
         return;
     }
     if ((flags & 0x20) == 0) {
-        f32 *ob = g_Players[0].craft.orient;
+        f32 *ob = g_Players[0].orient.m;
         u16 fire_id;
         horiz.x = ((f32 *)((u8 *)ob + arg0->player * sizeof(PlayerDieEntry)))[2];
         horiz.y = ((f32 *)((u8 *)ob + arg0->player * sizeof(PlayerDieEntry)))[5];
@@ -1398,14 +1369,14 @@ void Craft_Die(CraftDieSlot *arg0) {
         fwd.y = ((f32 *)((u8 *)ob + arg0->player * sizeof(PlayerDieEntry)))[5];
         fwd.z = ((f32 *)((u8 *)ob + arg0->player * sizeof(PlayerDieEntry)))[8];
         if (90.0f - math_scalar_util(three_component_dot_product(&horiz, &fwd)) * 57.29578f > 60.0f &&
-            g_Players[arg0->player].craft.orient[5] < 0.0f) {
+            g_Players[arg0->player].orient.m[5] < 0.0f) {
             s32 r;
             Craft_Explode((CraftExplodeSlot *)arg0, 0);
             r = Rand_Next() & 3;
             if (r >= 3) {
                 r = 2;
             }
-            Speech_Queue(g_GameInfo != 0xF ? r + 0x116 : r + 0x1FE, 0x73, 0.0f, 0x30);
+            Speech_Queue(g_GameInfo.level != 0xF ? r + 0x116 : r + 0x1FE, 0x73, 0.0f, 0x30);
             return;
         }
         hud_target_visibility();
@@ -1423,7 +1394,7 @@ void Craft_Die(CraftDieSlot *arg0) {
             if (r >= 3) {
                 r = 2;
             }
-            Speech_Queue(g_GameInfo != 0xF ? r + 0x116 : r + 0x1FE, 0x73, 0.0f, 0x30);
+            Speech_Queue(g_GameInfo.level != 0xF ? r + 0x116 : r + 0x1FE, 0x73, 0.0f, 0x30);
         }
         arg0->deathTimer = 6.0f;
         Camera_StartDeathView(arg0);
@@ -1434,7 +1405,7 @@ void Craft_Die(CraftDieSlot *arg0) {
         actor_entry_mark_dead(Obj_Get(arg0->obj_id));
         {
             s32 eff = 0xB;
-            if ((g_GameInfoFlags & 0x60) == 0 && g_LoopMode == 0 &&
+            if ((g_GameInfoFlags[0] & 0x60) == 0 && g_LoopMode == 0 &&
                 (arg0->pad_rec_prio <= eff || !get_pad_record_active_flag(arg0->player))) {
                 if (arg0->pad_rec != -1) {
                     sync_acquire_release_cycle(arg0->pad_rec);
@@ -1453,28 +1424,11 @@ void Craft_Die(CraftDieSlot *arg0) {
 }
 
 static __inline__ void set_sc(Matrix3x4 *m, f32 s) {
-    extern void hal_MtxSetScale(Matrix3x4 *, f32, f32, f32);
 
     hal_MtxSetScale(m, s, s, s);
 }
 
 void Sfx_DebrisHandler(CraftDebrisObj *arg0, f32 arg1) {
-    extern void hal_MtxMul(OrientSlot *, Matrix3x4 *, s32);
-    extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
-    extern void drive_trig_pair_step(Quat *, Vec3f *, f32);
-    extern f32 hal_VecNormalize(Vec3f *);
-    extern void pose_to_mtx34_scaled(OrientSlot *, Vec3f *, f32);
-    extern void basis_orthonormalize(Vec3f *);
-    extern s32 World_GetSurfaceType(f32, f32, s32 *);
-    extern void shadow_spawn_static_decal(Vec3f *, f32, f32, s32);
-    extern void sndAddEmitter(void *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
-    extern void mtx43_decompose_pos_euler(OrientSlot *, Vec3f *, Vec3f *);
-    extern void Vec_SafeNormalize(Vec3f *);
-    extern void Vec_AddScaled(Vec3f *, Vec3f *, f32, Vec3f *);
-    extern u8 Craft_Collide(CraftDebrisObj *, f32, f32 *, f32 *, f32 *, u8 *);
-    extern OrientSlot g_PlayerOrientMtx[];
-    extern s32 g_HeightCache;
-
     Quat q;
     Vec3f tmp_eul;
     Matrix3x4 scale;
@@ -1577,22 +1531,11 @@ void Sfx_DebrisHandler(CraftDebrisObj *arg0, f32 arg1) {
     } else {
         set_sc(&scale, 0.0125f);
     }
-    hal_MtxMul(o2, &scale, arg0->model + 0x28);
+    hal_MtxMul(o2, &scale, (void *)(arg0->model + 0x28));
     g_PlayerEulerAngles[arg0->player].euler = arg0->eul;
 }
 
 void Craft_UpdateCrashed(CraftCrashedObj *arg0, f32 arg1) {
-    extern void hal_MtxMul(OrientSlot *, Matrix3x4 *, s32);
-    extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
-    extern void drive_trig_pair_step(Quat *, Vec3f *, f32);
-    extern void pose_to_mtx34_scaled(OrientSlot *, Vec3f *, f32);
-    extern void basis_orthonormalize(Vec3f *);
-    extern f32 World_GetHeight(f32, f32, s32 *, GroundInfo *);
-    extern void Vec_SafeNormalize(Vec3f *);
-    extern OrientSlot g_PlayerOrientMtx[];
-    extern s32 g_HeightCache;
-    extern Viewport g_Viewports[];
-
     Quat q;
     GroundInfo ground;
     Matrix3x4 scale;
@@ -1644,7 +1587,7 @@ void Craft_UpdateCrashed(CraftCrashedObj *arg0, f32 arg1) {
         o2->pos.y = arg0->pos.y;
         o2->pos.z = arg0->pos.z;
         if (arg0->craft_type == 5) { set_sc(&scale, 0.021875f); } else { set_sc(&scale, 0.0125f); }
-        hal_MtxMul(o2, &scale, arg0->model + 0x28);
+        hal_MtxMul(o2, &scale, (void *)(arg0->model + 0x28));
         g_PlayerEulerAngles[arg0->player].euler = arg0->angles;
         cam = g_Viewports[arg0->player].cam;
         if (cam->mode == 4) {
@@ -1664,9 +1607,7 @@ void Craft_UpdateCrashed(CraftCrashedObj *arg0, f32 arg1) {
 }
 
 static __inline__ s32 pick_snd(s32 a, s32 b) {
-    extern u8 g_GameInfo;
-
-    if (g_GameInfo != 0xF) {
+    if (g_GameInfo.level != 0xF) {
         return b;
     } else {
         return a;
@@ -1674,11 +1615,6 @@ static __inline__ s32 pick_snd(s32 a, s32 b) {
 }
 
 static __inline__ u8 play_once(s32 snd, u16 prio) {
-    extern void Speech_Queue(s32, u8, f32, u16);
-    extern s32 g_PilotLines[14];
-    extern u8 g_PilotLineSaid[14];
-    extern u8 g_GameInfo;
-
     s32 i;
     if (snd == 0x28C) {
         return 0;
@@ -1693,7 +1629,7 @@ static __inline__ u8 play_once(s32 snd, u16 prio) {
             break;
         }
     }
-    if ((g_GameInfo != 0xF && snd == 0x104) || (g_GameInfo == 0xF && snd == 0x28C)) {
+    if ((g_GameInfo.level != 0xF && snd == 0x104) || (g_GameInfo.level == 0xF && snd == 0x28C)) {
         Speech_Queue(snd, 0x78, 0.0f, prio);
     } else {
         Speech_Queue(snd, 0x73, 0.0f, prio);
@@ -1763,12 +1699,6 @@ s32 CraftFx_ApplyDamage(CraftDamageVars *arg0, f32 arg1) {
 }
 
 static __inline__ void Craft_PlayForceEffect(CraftVars *cv, s32 effect) {
-    extern GameInfo g_GameInfo;
-    extern ForceEffect g_CraftFFParams[];
-    extern u8 get_pad_record_active_flag(u8);
-    extern void sync_acquire_release_cycle(s32);
-    extern s32 pad_press_record_author(u8, ForceEffect *);
-
     if (!(g_GameInfo.flags & 0x60) && g_LoopMode == 0) {
         if (cv->ffPrio <= effect || !get_pad_record_active_flag((u8)cv->player)) {
             if (cv->ffHandle != -1) {
@@ -1783,19 +1713,11 @@ static __inline__ void Craft_PlayForceEffect(CraftVars *cv, s32 effect) {
 }
 
 static __inline__ void Craft_SayHitComment(void) {
-    extern GameInfo g_GameInfo;
-    extern s16 Rand_Next(void);
-    extern void Speech_Queue(s32, s32, s32, s32);
-
     s32 r = Rand_Next() & 3;
     if (r >= 3) {
         r = 2;
     }
-    if (g_GameInfo.level != 0xF) {
-        Speech_Queue(r + 0x116, 0x73, 0, 0x30);
-    } else {
-        Speech_Queue(r + 0x1FE, 0x73, 0, 0x30);
-    }
+    Speech_Queue((g_GameInfo.level != 0xF) ? (r + 0x116) : (r + 0x1FE), 0x73, 0.0f, 0x30);
 }
 
 static __inline__ u8 Craft_InCrashGrace(CraftVars *cv) {
@@ -1810,8 +1732,6 @@ static __inline__ u8 Craft_InCrashGrace(CraftVars *cv) {
 }
 
 static __inline__ void Craft_PlayCrashSound(CraftVars *cv, s32 heavy) {
-    extern void sndAddEmitter(s32, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
-
     if (heavy) {
         sndAddEmitter(0, &cv->body.pos, &cv->body.vel, 20.0f, 0.2f, 0, 0x3D, 0x7A, 0x28);
     } else {
@@ -1820,36 +1740,15 @@ static __inline__ void Craft_PlayCrashSound(CraftVars *cv, s32 heavy) {
 }
 
 static __inline__ void Craft_PlayWindSound(CraftVars *cv) {
-    extern void sndAddEmitter(s32, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
-
     sndAddEmitter(0, &cv->body.pos, &cv->body.vel, 24.0f, 0.5f, 0, 0x21, 0x7E, 0x32);
 }
 
 static __inline__ void Mtx_SetUniformScale(Matrix3x4 *m, f32 s) {
-    extern void hal_MtxSetScale(Matrix3x4 *, f32, f32, f32);
 
     hal_MtxSetScale(m, s, s, s);
 }
 
 void Craft_Fly(CraftVars *cv, f32 dt) {
-    extern f32 g_CtrlAxes[][2];
-    extern Viewport g_Viewports[];
-    extern GameInfo g_GameInfo;
-    extern PlayerCraft g_Players[];
-    extern CtrlBindings g_CtrlBindings[];
-    extern s32 g_HeightCache;
-    extern f32 three_component_dot_product(Vec3f *, Vec3f *);
-    extern void hal_VecNormalize(Vec3f *);
-    extern void Vec_SafeNormalize(Vec3f *);
-    extern u8 Craft_Collide(CraftVars *, f32, f32 *, f32 *, f32 *, u8 *);
-    extern s32 World_GetSurfaceType(f32, f32, s32 *);
-    extern void basis_orthonormalize(ObjBody *);
-    extern void pose_to_mtx34_scaled(Matrix3x4 *, ObjBody *, f32);
-    extern void shadow_spawn_static_decal(ObjBody *, f32, f32, s32);
-    extern void mtx33_from_euler_deg(Matrix3x4 *, f32, f32, f32);
-    extern void hal_MtxMul(Matrix3x4 *, Matrix3x4 *, Matrix3x4 *);
-    extern void Vec_AddScaled(ObjBody *, ObjBody *, f32, Vec3f *);
-
     Vec3f a;
     Vec3f b;
     Vec3f moveFwd;
@@ -2386,8 +2285,6 @@ void Craft_Fly(CraftVars *cv, f32 dt) {
 }
 
 void Craft_ResetControls(void *arg0) {
-    extern BindA4 g_CtrlBindings[];
-
     g_CtrlKeyLatch_ovl0[*(s32 *)((s8 *)arg0 + 0xB8)] |= g_CtrlBindings[*(s32 *)((s8 *)arg0 + 0xB8)].f0;
     g_CtrlKeyLatch_ovl0[*(s32 *)((s8 *)arg0 + 0xB8)] |= g_CtrlBindings[*(s32 *)((s8 *)arg0 + 0xB8)].f4;
     g_CtrlKeyLatch_ovl0[*(s32 *)((s8 *)arg0 + 0xB8)] |= g_CtrlBindings[*(s32 *)((s8 *)arg0 + 0xB8)].f2;
@@ -2395,14 +2292,6 @@ void Craft_ResetControls(void *arg0) {
 }
 
 void Craft_InitSpeed(CraftInitVars *arg0) {
-    extern s32 actor_list_alloc_node();
-    extern s32 actor_destroy();
-    extern void List_Free();
-    extern u16 Ref_GetId();
-    extern s32 _sndRemoveEmitter();
-    extern GameInfoCtrl g_GameInfo;
-    extern PlayerCraft g_Players[];
-
     f32 var_f0; s32 temp_a0; u16 temp_v1;
     g_WarningTimer = 0.0f; g_LastPilotLine = -1; arg0->velXBits = 0; arg0->velYBits = 0; arg0->velZBits = 0; g_RegenEnabled = 1;
     if (!(g_Players[arg0->player].statusFlags & 0x40)) { arg0->weaponMode = 2; arg0->invulnTimer = 0.0f; arg0->boostTimer = 0; arg0->attachedList = 0xFFFFU; } else { arg0->invulnTimer = 2.0f; }
@@ -2430,18 +2319,6 @@ void Craft_InitSpeed(CraftInitVars *arg0) {
 }
 
 void Craft_OnHit(void *arg0, CraftHitMsg *arg1) {
-    extern s32 pad_press_record_author(u8, void *);
-    extern s32 sync_acquire_release_cycle(s32);
-    extern u8 get_pad_record_active_flag(u8);
-    extern f32 three_component_dot_product(Vec3f *, void *);
-    extern s32 ion_spark_spawn(Vec3f *, f32);
-    extern void Vec_SafeNormalize(Vec3f *);
-    extern s32 sndAddEmitter(s32, void *, void *, f32, f32, s32, s32, s32, s32);
-    extern s32 g_CraftFFParams;
-    extern GameInfoCtrl g_GameInfo;
-    extern s32 g_GameInfoFlags;
-    extern PlayerCraft g_Players[];
-
     Vec3f sp28;
     Msg20 sp38;
     Vec3f sp58;
@@ -2503,12 +2380,12 @@ void Craft_OnHit(void *arg0, CraftHitMsg *arg1) {
             if (var_f20_2 < 0.0f) {
                 var_f20_2 = 0.0f;
             }
-            if (!(g_GameInfoFlags & 0x60) && g_LoopMode == 0 && (g_LoopMode >= *(s32 *)((s8 *)arg0 + 0x1C4) || !get_pad_record_active_flag(*(u8 *)((s8 *)arg0 + 0xBB)))) {
+            if (!(g_GameInfoFlags[0] & 0x60) && g_LoopMode == 0 && (g_LoopMode >= *(s32 *)((s8 *)arg0 + 0x1C4) || !get_pad_record_active_flag(*(u8 *)((s8 *)arg0 + 0xBB)))) {
                 temp_a0_2 = *(s32 *)((s8 *)arg0 + 0x1C0);
                 if (temp_a0_2 != -1) {
                     sync_acquire_release_cycle(temp_a0_2);
                 }
-                temp_v0 = pad_press_record_author(*(u8 *)((s8 *)arg0 + 0xBB), &g_CraftFFParams);
+                temp_v0 = pad_press_record_author(*(u8 *)((s8 *)arg0 + 0xBB), g_CraftFFParams);
                 *(s32 *)((s8 *)arg0 + 0x1C0) = temp_v0;
                 if (temp_v0 != -1) {
                     *(s32 *)((s8 *)arg0 + 0x1C4) = 0;
@@ -2540,15 +2417,9 @@ void Craft_OnHit(void *arg0, CraftHitMsg *arg1) {
 }
 
 void craft_play_force_effect(CraftRec *arg0, s32 arg1) {
-    extern s32 pad_press_record_author(s32, PadRecEntry *);
-    extern void sync_acquire_release_cycle(s32);
-    extern s32 get_pad_record_active_flag(s32);
-    extern PadRecEntry g_CraftFFParams[];
-    extern s32 g_GameInfoFlags;
-
     s32 res;
 
-    if ((g_GameInfoFlags & 0x60) != 0) {
+    if ((g_GameInfoFlags[0] & 0x60) != 0) {
         return;
     }
     if (g_LoopMode != 0) {
@@ -2568,8 +2439,6 @@ void craft_play_force_effect(CraftRec *arg0, s32 arg1) {
 }
 
 void Craft_StopForceEffects(void *arg0) {
-    extern s32 sync_acquire_release_cycle();
-
     s32 temp_a0;
 
     temp_a0 = (*(s32 *)((s8 *)(arg0) + (0x1C0)));
@@ -2580,21 +2449,14 @@ void Craft_StopForceEffects(void *arg0) {
 }
 
 void Craft_SayWarning(s32 arg0, s32 arg1) {
-    extern void Speech_Queue(s32, s32, s32, s32);
-
     if ((arg0 != g_LastPilotLine) && (arg0 != 0x28C)) {
-        Speech_Queue(arg0, 0x73, 0, arg1 & 0xFFFF);
+        Speech_Queue(arg0, 0x73, 0.0f, (u16)(arg1 & 0xFFFF));
         g_LastPilotLine = arg0;
         g_WarningTimer = 5.0f;
     }
 }
 
 s32 Craft_SayOnce(s32 arg0, u16 arg1) {
-    extern void Speech_Queue(s32, u8, f32, u16);
-    extern s32 g_PilotLines[];
-    extern u8 g_PilotLineSaid[];
-    extern u8 g_GameInfo;
-
     s32 i;
     s32 *p;
     u8 *q;
@@ -2620,7 +2482,7 @@ loop:
     }
     }
 found:
-    if ((g_GameInfo != 0xF && arg0 == 0x104) || (g_GameInfo == 0xF && arg0 == 0x28C)) {
+    if ((g_GameInfo.level != 0xF && arg0 == 0x104) || (g_GameInfo.level == 0xF && arg0 == 0x28C)) {
         Speech_Queue(arg0, 0x78, 0.0f, arg1);
     } else {
         Speech_Queue(arg0, 0x73, 0.0f, arg1);
@@ -2631,9 +2493,6 @@ found:
 }
 
 void Craft_ResetSayOnce(s32 arg0) {
-    extern s32 g_PilotLines[];
-    extern u8 g_PilotLineSaid[];
-
     s32 i;
     s32 *p;
     u8 *q;
@@ -2656,17 +2515,10 @@ loop:
 }
 
 void Craft_SetKnockback(s32 arg0, Vec3f *arg1) {
-    extern PlayerCraft g_Players[];
-
     g_Players[(u8)arg0].knockback = *arg1;
 }
 
 void Craft_FreeAttached(void *arg0) {
-    extern s32 actor_destroy();
-    extern s32 List_Free();
-    extern s32 Ref_GetId();
-    extern s32 _sndRemoveEmitter();
-
     s32 temp_a0;
 
     if ((*(u16 *)((s8 *)(arg0) + (0x1CC))) != 0xFFFF) {

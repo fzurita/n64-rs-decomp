@@ -271,6 +271,8 @@ extern void craft_contrail_free(s32);
 extern void craft_contrail_reset(s32);
 void Falcon_FindNodes(CraftVars *cv, FalconVars *fv);
 
+extern PadState g_PadStates[];
+
 void Falcon_Init(FalconVars *arg0, s32 arg1, s16 arg2) {
     extern Bind24 g_CtrlBindings[];
     extern s32 g_CtrlHeldTime[][16];
@@ -332,7 +334,6 @@ void Falcon_Init(FalconVars *arg0, s32 arg1, s16 arg2) {
 
 void Falcon_Control(CtrlVars *arg0, f32 arg1) {
     extern CraftSlot g_PlayerCraftVars[];
-    extern PadState g_PadStates[];
     extern u16 g_CtrlBindings[][18];
     extern f32 g_CtrlHeldTime[][16];
 
@@ -574,7 +575,6 @@ void Falcon_AimTurrets(CraftObj *arg0, FalconData *arg1, f32 arg2) {
 
 void Falcon_Update(FalconVars *arg0, f32 arg1) {
     extern CtrlFireBind g_CtrlBindings[];
-    extern PadState g_PadStates[];
     extern CraftInitVars g_PlayerCraftVars[];
 
     u16 sp20;

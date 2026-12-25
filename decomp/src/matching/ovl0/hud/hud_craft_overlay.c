@@ -149,6 +149,10 @@ typedef struct {
     s8 lives;
     u8 pad1;
     u8 profileSecondary;
+    u8 pad3;
+    u8 f4;
+    u8 goalsDone;
+    u8 goalsHidden;
 } GoalState;
 typedef struct {
     u8 pad0[0xC];
@@ -369,7 +373,8 @@ typedef struct {
     u8 pad0[0xC4];
     f32 cur;
     f32 max;
-    u8 padCC[0x2A0 - 0xCC];
+    f32 fCC;
+    u8 padD0[0x2A0 - 0xD0];
 } CraftSlot;
 typedef struct {
     u8 image[0x85C];
@@ -632,7 +637,35 @@ extern s16 g_RadarMarkerCount;
 extern u8 g_ScriptFlags[];
 extern s32 g_GameCounters[];
 extern u16 g_PlayerStatusFlags;
+extern CraftSlot g_Players[];
+extern void *g_data_drive;
+extern Rgba g_WipeColour;
+extern u32 g_GameInfoFlags;
+extern const s32 g_CurrentLevelId;
+extern GoalState g_GameState;
+extern SaveOpts g_GameInfo;
+extern u32 g_LoopFlags;
+extern MenuItem g_hud_menu_main[];
+extern MenuItem g_hud_menu_options[];
+extern MenuItem g_HudMenuAudio[];
+extern MenuItem g_hud_menu_confirm[];
+extern u8 g_LevelGoalSlots[][4];
+extern RadarState *g_Radar;
+extern u16 g_RadarNearCounts[];
+extern MarkerActor *g_RadarMarkers[];
 
+extern void *heap_alloc(s32, s32);
+extern void *Cockpit_FindNamed(const char *);
+extern s32 actor_send_msg(u16, u32, void *);
+extern s32 drive_entry_kind_lookup(void *, const u8 *);
+extern u16 hal_MaterialReload(u16, void *, void *, s32);
+extern void hal_MtxSetScale(void *, f32, f32, f32);
+extern f32 hal_VecNormalize(Vec3f *);
+extern void name_table_entry_walk(u8 *, const void *);
+extern s32 node_pending_pair_clear(void *);
+extern s32 sprintf(void *, const char *, ...);
+extern u16 tex_load_single(const void *, void *, s32);
+extern void vec3_add_inplace(void *, f32, f32, f32);
 extern f32 __cosf(f32);
 extern f32 __sinf(f32);
 extern void heap_free(void *);
@@ -691,8 +724,6 @@ void hud_craft_radar_emit_update(void *arg0, f32 arg1);
 u8 hud_craft_radar_flags_b(void *arg0);
 
 void hud_craft_gauge_update(void *arg0, f32 arg1) {
-    extern CraftB0 g_Players[];
-
     f32 temp_f0;
     f32 temp_f0_10;
     f32 temp_f0_11;
@@ -947,10 +978,6 @@ static __inline__ void Hud_Layout(Hud *h, s32 slot, u16 *tex, s16 (*pos)[2], s16
 }
 
 static __inline__ s32 Hud_Resolve(u8 *name, const char *src, s32 lang) {
-    extern void *g_data_drive;
-    extern void name_table_entry_walk(u8 *, const char *);
-    extern s32 drive_entry_kind_lookup(void *, const u8 *);
-
     s32 i;
     u8 *p;
     u8 saved;
@@ -984,19 +1011,6 @@ static __inline__ void Hud_SetText(CockpitFace *f, u16 tex, Rgba *rgba) {
 }
 
 s32 hud_craft_actor_handler(GameObj *obj, u16 msg, void *data) {
-    extern Rgba g_WipeColour;
-    extern s32 g_GameInfoFlags;
-    extern s32 g_CurrentLevelId;
-    extern GoalState g_GameState;
-    extern s32 g_LoopFlags;
-    extern void *heap_alloc(s32, s32);
-    extern void name_table_entry_walk(u8 *, const char *);
-    extern u16 tex_load_single(const void *, s32, s32);
-    extern void hal_MtxSetScale(void *, f32, f32, f32);
-    extern void vec3_add_inplace(void *, f32, f32, f32);
-    extern s32 sprintf(u8 *, const char *, ...);
-    extern void *Cockpit_FindNamed(const char *);
-
     u8 name[20];
     void *mtx;
     s32 inCockpit;
@@ -1362,17 +1376,6 @@ u8 hud_craft_menu_init(s32 player, u32 action) {
 }
 
 void hud_craft_pause_init(PauseMenu *arg0, f32 arg1) {
-    extern void node_pending_pair_clear(void *);
-    extern MenuItem g_hud_menu_main[];
-    extern MenuItem g_hud_menu_options[];
-    extern MenuItem g_HudMenuAudio[];
-    extern MenuItem g_hud_menu_confirm[];
-    extern u32 g_LoopFlags;
-    extern MissionProg g_GameState;
-    extern SaveOpts g_GameInfo;
-    extern u32 g_GameInfoFlags;
-    extern s32 g_CurrentLevelId;
-
     s32 i;
     if (arg0->state == 0) {
         if (g_LoopMode != 5) {
@@ -1514,8 +1517,8 @@ void hud_craft_pause_init(PauseMenu *arg0, f32 arg1) {
                 arg0->hint_t -= arg1;
                 if (arg0->hint_t <= 0.0f) {
                     if (g_LevelGoalSpeech[g_CurrentLevelId][arg0->hint_idx] != 0xFF &&
-                        !((g_GameState.f6 >> arg0->hint_idx) & 1) &&
-                        !((g_GameState.f5 >> arg0->hint_idx) & 1)) {
+                        !((g_GameState.goalsHidden >> arg0->hint_idx) & 1) &&
+                        !((g_GameState.goalsDone >> arg0->hint_idx) & 1)) {
                         speech_queue_front(g_LevelGoalSpeech[g_CurrentLevelId][arg0->hint_idx] + 0x2C0, 0x73, 0.0f, 0x80);
                         arg0->active_hint = arg0->hint_idx;
                         arg0->hint_idx = (arg0->hint_idx + 1) % 4;
@@ -1668,35 +1671,19 @@ void hud_craft_pause_init(PauseMenu *arg0, f32 arg1) {
 }
 
 static __inline__ HudMenuItem *Hud_MenuItems(s32 id) {
-    extern HudMenuItem g_hud_menu_main[];
-    extern HudMenuItem g_hud_menu_options[];
-    extern HudMenuItem g_HudMenuAudio[];
-    extern HudMenuItem g_hud_menu_confirm[];
-
     if (id != 0) {
         if (id != 1) {
             if (id == 2) {
-                return g_HudMenuAudio;
+                return (HudMenuItem *)g_HudMenuAudio;
             }
-            return g_hud_menu_confirm;
+            return (HudMenuItem *)g_hud_menu_confirm;
         }
-        return g_hud_menu_options;
+        return (HudMenuItem *)g_hud_menu_options;
     }
-    return g_hud_menu_main;
+    return (HudMenuItem *)g_hud_menu_main;
 }
 
 void hud_craft_pause_render(HudMenuDrawArgs *args, HudMenuState *h) {
-    extern HudMenuGameInfo g_GameInfo;
-    extern HudMenuItem g_HudMenuAudio[];
-    extern u8 g_LevelGoalSlots[];
-    extern const s32 g_CurrentLevelId;
-    extern HudMenuGoalState g_GameState;
-    extern s32 g_LoopFlags;
-    extern s32 sprintf(void *, const char *, ...);
-    extern void vec3_add_inplace(Matrix3x4 *, f32, f32, f32);
-    extern void hal_VecNormalize(Vec3f *);
-    extern void hal_MtxSetScale(Matrix3x4 *, f32, f32, f32);
-
     u8 buf[80];
     ObjFrame f;
     Vec3f v;
@@ -1720,7 +1707,7 @@ void hud_craft_pause_render(HudMenuDrawArgs *args, HudMenuState *h) {
         return;
     }
 
-    if (g_GameInfo.volume[2] == 0) {
+    if (g_GameInfo.vol[2] == 0) {
         g_HudMenuAudio[17].flags = (g_HudMenuAudio[17].flags & 0x1FFE) | 0x4000;
     } else {
         g_HudMenuAudio[17].flags = (g_HudMenuAudio[17].flags & 0x1FFF) | 0x4001;
@@ -1784,7 +1771,7 @@ void hud_craft_pause_render(HudMenuDrawArgs *args, HudMenuState *h) {
         }
 
         if (it->flags & 0x10) {
-            u8 slot = g_LevelGoalSlots[it->text + g_CurrentLevelId * 4];
+            u8 slot = g_LevelGoalSlots[g_CurrentLevelId][it->text];
             if (slot == 0 || ((g_GameState.goalsHidden >> it->text) & 1)) {
                 n--;
                 continue;
@@ -1793,7 +1780,7 @@ void hud_craft_pause_render(HudMenuDrawArgs *args, HudMenuState *h) {
                 s->rgba[0] = (u8)(__cosf(h->blink * 3.1415927f * 2.0f) * 30.0f + 160.0f);
                 s->rgba[1] = (u8)(__cosf(h->blink * 3.1415927f * 2.0f) * 30.0f + 125.0f);
             }
-            sprintf(buf, "# %s", string_table_get(g_LevelGoalSlots[it->text + g_CurrentLevelId * 4]));
+            sprintf(buf, "# %s", string_table_get(g_LevelGoalSlots[g_CurrentLevelId][it->text]));
             {
                 s32 col;
                 for (j = 2, col = 0; buf[j] != 0; j++, col++) {
@@ -1843,9 +1830,9 @@ void hud_craft_pause_render(HudMenuDrawArgs *args, HudMenuState *h) {
             continue;
         } else if (it->flags & 0xE) {
             if (it->flags & 4) {
-                tmp = g_GameInfo.playerCtrlFlags[h->player] & (1 << it->arg);
+                tmp = g_GameInfo.ctrlFlags[h->player] & (1 << it->arg);
             } else if (it->flags & 8) {
-                tmp = g_GameInfo.flags & (1 << it->arg);
+                tmp = g_GameInfo.optFlags & (1 << it->arg);
             } else if (it->flags & 2) {
                 tmp = g_LoopFlags & (1 << it->arg);
             } else {
@@ -1854,7 +1841,7 @@ void hud_craft_pause_render(HudMenuDrawArgs *args, HudMenuState *h) {
             if (it->flags & 0x100) {
                 tmp = (tmp == 0);
             }
-            if ((it->flags & 8) && it->arg == 4 && g_GameInfo.volume[2] == 0) {
+            if ((it->flags & 8) && it->arg == 4 && g_GameInfo.vol[2] == 0) {
                 tmp = 0;
             }
             sprintf(buf, "%s  A", string_table_get(it->text));
@@ -1879,11 +1866,11 @@ void hud_craft_pause_render(HudMenuDrawArgs *args, HudMenuState *h) {
             s->tiles[0] = h->wipeTex[0];
             if (it->arg == 0) {
                 if (it->text == 0) {
-                    tmp = g_GameInfo.volume[0];
+                    tmp = g_GameInfo.vol[0];
                 } else if (it->text == 1) {
-                    tmp = g_GameInfo.volume[1];
+                    tmp = g_GameInfo.vol[1];
                 } else {
-                    tmp = g_GameInfo.volume[2];
+                    tmp = g_GameInfo.vol[2];
                 }
                 s->rgba[3] = 0xFF;
                 s->scaleX = ((f32)barW / 16.0f) / 127.0f * (f32)tmp;
@@ -1944,7 +1931,7 @@ void hud_craft_pause_render(HudMenuDrawArgs *args, HudMenuState *h) {
             continue;
         }
         if (it->flags & 0x10) {
-            if (g_LevelGoalSlots[it->text + g_CurrentLevelId * 4] == 0 || ((g_GameState.goalsHidden >> it->text) & 1)) {
+            if (g_LevelGoalSlots[g_CurrentLevelId][it->text] == 0 || ((g_GameState.goalsHidden >> it->text) & 1)) {
                 n--;
                 continue;
             }
@@ -2045,9 +2032,6 @@ void hud_craft_pause_render(HudMenuDrawArgs *args, HudMenuState *h) {
 }
 
 void hud_craft_actor_create(void) {
-    extern u8 g_LevelGoalSlots[][4];
-    extern s32 g_CurrentLevelId;
-
     s32 i;
     s32 cnt = 0;
     for (i = 0; i < 4; i++) {
@@ -2058,17 +2042,14 @@ void hud_craft_actor_create(void) {
 }
 
 void hud_craft_actor_message(void) {
-    extern s32 actor_send_msg();
-
     actor_send_msg(g_HudObj, 0xC, 0);
     hud_craft_radar_clear();
 }
 
 void hud_craft_color_set(Name4 *arg0, s32 arg1) {
-    extern s32 actor_send_msg(u16, s32, s32 *);
-    extern Name4 g_WipeColour;
+    Rgba *col = (Rgba *)arg0;
 
-    g_WipeColour = *arg0;
+    g_WipeColour = *col;
     actor_send_msg(g_HudObj, 5, &arg1);
 }
 
@@ -2084,8 +2065,6 @@ void hud_set_cockpit_face_tex(void *arg0, u16 arg1, Name4 *arg2) {
 }
 
 f32 hud_craft_player_bit(s32 arg0) {
-    extern CraftSlot g_Players[];
-
     if (g_Players[arg0].cur <= 0.0f) {
         return 0.0f;
     }
@@ -2093,10 +2072,6 @@ f32 hud_craft_player_bit(s32 arg0) {
 }
 
 s32 hud_craft_name_walk(u8 *arg0, u8 *arg1, s32 arg2) {
-    extern void name_table_entry_walk(u8 *, u8 *);
-    extern s32 drive_entry_kind_lookup(s32, u8 *);
-    extern s32 g_data_drive;
-
     u8 *last;
     s32 i;
     u8 saved;
@@ -2205,17 +2180,6 @@ void hud_craft_radar_init(Radar *r, s32 row) {
 }
 
 RadarState *hud_craft_radar_assets_init(void **arg0, Mat3x4 **arg1) {
-    extern RadarState *heap_alloc(s32, s32);
-    extern void node_pending_pair_clear(HalObj *);
-    extern void vec3_add_inplace(Mat3x4 *, f32, f32, f32);
-    extern void hal_MtxSetScale(Mat3x4 *, f32, f32, f32);
-    extern f32 hal_VecNormalize(Vec3f *);
-    extern u16 tex_load_single(const char *, void *, s32);
-    extern NamedNode *Cockpit_FindNamed(const char *);
-    extern RadarState *g_Radar;
-    extern u32 g_LoopFlags;
-    extern s32 g_CurrentLevelId;
-
     RadarState *r;
     s32 i;
     RadarTri *t;
@@ -2463,8 +2427,6 @@ void hud_craft_radar_rotate(RadarObj *arg0, Vec3f *arg1, f32 arg2, f32 arg3, f32
 }
 
 void hud_craft_radar_blips_update(RadarBlipState *r, Vec3f *player) {
-    extern s16 g_RadarNearCounts[];
-
     s32 minX = (s32)((player->x / 2.0f) * 2.0f - 28.8f);
     s32 maxX = (s32)((player->x / 2.0f) * 2.0f + 28.8f);
     s32 minZ = (s32)((player->z / 2.0f) * 2.0f - 28.8f);
@@ -2536,8 +2498,6 @@ void hud_craft_radar_blips_update(RadarBlipState *r, Vec3f *player) {
 }
 
 void hud_craft_radar_object_update(RadarMarkerState *r, Vec3f *pos, Vec3f *fwd, f32 alpha) {
-    extern MarkerActor *g_RadarMarkers[];
-
     s32 best = -1;
     f32 bestD;
     f32 d;
@@ -2723,9 +2683,6 @@ void hud_craft_shield_update(HudData *arg0, s32 arg1, f32 arg2, f32 arg3) {
 }
 
 void hud_craft_radar_reset(RadarResetState *r) {
-    extern void hal_MaterialReload(u16, void *, void *, s32);
-    extern CtrlInfo g_GameInfo;
-
     RadarPlayerFrame *f = Player_GetFrame2(0);
     s32 i;
     s32 cx;
@@ -2762,14 +2719,14 @@ void hud_craft_radar_reset(RadarResetState *r) {
     }
 
     len = sqrtf(f->fwd.x * f->fwd.x + f->fwd.z * f->fwd.z);
-    if (g_ViewCamera->mode != 3 || !(g_GameInfo.flags & 0x10) || !r->hasCockpitRim) {
+    if (g_ViewCamera->mode != 3 || !(g_GameInfo.ctrlFlags[0] & 0x10) || !r->hasCockpitRim) {
         r->verts_ptr = r->verts;
         r->localMtx = r->screenMtx;
         alpha = g_HudAlpha;
     } else {
         Cockpit_GetMatrix(&r->localMtx);
         r->verts_ptr = r->ckpVerts;
-        if ((g_GameInfo.flags & 0x10) && !(g_PlayerStatusFlags & 0x100) &&
+        if ((g_GameInfo.ctrlFlags[0] & 0x10) && !(g_PlayerStatusFlags & 0x100) &&
             Cockpit_GetHideTimer() == 0.0f &&
             (!Secondary_IsType4Active() || !Secondary_GetAmmo())) {
             alpha = 1.0f;
@@ -2786,8 +2743,6 @@ void hud_craft_radar_reset(RadarResetState *r) {
 }
 
 u16 hud_craft_radar_flags_a(s32 arg0) {
-    extern u16 g_RadarNearCounts[];
-
     s32 i;
 
     for (i = 0; g_RadarLists[i] != 0xFF; i += 2) {
@@ -2806,8 +2761,6 @@ void hud_craft_script_a(void) {
 }
 
 void hud_craft_script_b(s32 arg0) {
-    extern s32 g_RadarMarkers[];
-
     s32 off;
     s32 res;
     u16 cnt;
@@ -2815,7 +2768,7 @@ void hud_craft_script_b(s32 arg0) {
 
     cnt = (u16)g_RadarMarkerCount;
     if (g_RadarMarkerCount < 0x20) {
-        g_RadarMarkers[g_RadarMarkerCount] = arg0;
+        g_RadarMarkers[g_RadarMarkerCount] = (MarkerActor *)arg0;
         off = *(s32 *)((s8 *)arg0 + 0x2C);
         g_RadarMarkerCount = cnt + 1;
         if (off != 0) {
@@ -2835,24 +2788,21 @@ void hud_craft_script_b(s32 arg0) {
 }
 
 void hud_craft_radar_clear(void) {
-    extern u32 hal_MaterialReload();
-    extern s32 g_Radar;
-
     s32 temp_s1;
     s32 var_s0;
     void *temp_v0;
 
-    temp_s1 = g_Radar;
+    temp_s1 = (s32)g_Radar;
     temp_v0 = Player_GetFrame(0);
     (*(s16 *)((s8 *)(temp_s1) + (0x85C))) = (s16) (s32) ((*(f32 *)(temp_v0)) * 0.5f);
     var_s0 = -0x10;
     (*(s16 *)((s8 *)(temp_s1) + (0x85E))) = (s16) (s32) ((*(f32 *)((s8 *)(temp_v0) + (8))) * 0.5f);
     do {
-        Radar_FillColumn(temp_s1, (*(s16 *)((s8 *)(temp_s1) + (0x85C))) + var_s0);
+        Radar_FillColumn((Radar *)temp_s1, (*(s16 *)((s8 *)(temp_s1) + (0x85C))) + var_s0);
         var_s0 += 1;
     } while (var_s0 < 0x10);
     (*(s16 *)((s8 *)(temp_s1) + (0xDB8))) = 0;
-    hal_MaterialReload((*(u16 *)((s8 *)(temp_s1) + (0x858))), temp_s1 + 0x800, temp_s1 + 0x824, 0);
+    hal_MaterialReload((*(u16 *)((s8 *)(temp_s1) + (0x858))), (void *)(temp_s1 + 0x800), (void *)(temp_s1 + 0x824), 0);
     (*(s16 *)((s8 *)(temp_s1) + (0xDC8))) = -1;
     (*(s32 *)((s8 *)(temp_s1) + (0xDCC))) = 0;
 }

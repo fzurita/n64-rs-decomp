@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: main/engine/game/shockwave_fx_4 (14 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: main/engine/game/sfx_spawners (14 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "rs_enums.h"
 
@@ -140,6 +140,9 @@ extern void actor_ribbon_trail_handler(void);
 extern s32 hob_inst_get_hardpoint_indexed(void *, char *, u8, s32 *, void *, void *, s32);
 extern s32 actor_send_msg();
 extern void heap_free(void *);
+
+extern void basis_orthonormalize(SfxFrame *);
+extern TrailParentObj *Obj_Get(u16);
 
 void Sfx_Init(void) {
     extern u32 g_sfxTrailCount;
@@ -311,7 +314,6 @@ void Sfx_SpawnDebris(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4) {
 }
 
 void shockwave_spawn_flat(Vec3f *arg0, Vec3f *arg1, s32 arg2, f32 arg3, f32 arg4) {
-    extern void basis_orthonormalize(SfxFrame *);
     extern u16 actor_create(void *, void *, s32, s32);
 
     SfxFrame frame;
@@ -360,7 +362,6 @@ static inline void spawn_shockwave_oriented(s32 type, SfxFrame *fr, s32 color, f
 }
 
 void shockwave_spawn_oriented(Vec3f *arg0, Vec3f *arg1, s32 arg2, f32 arg3, f32 arg4, f32 arg5) {
-    extern void basis_orthonormalize(SfxFrame *);
 
     SfxFrame frame;
     frame.pos = *arg0;
@@ -397,7 +398,6 @@ static inline void spawn_shockwave_typed(s32 type, SfxFrame *fr, s32 color, f32 
 }
 
 void shockwave_spawn(s32 arg0, Vec3f *arg1, Vec3f *arg2, s32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7) {
-    extern void basis_orthonormalize(SfxFrame *);
 
     SfxFrame frame;
     frame.pos = *arg1;
@@ -435,7 +435,6 @@ void shockwave_spawn_raw(s32 arg0, s32 arg1, s32 arg2, f32 arg3, f32 arg4, f32 a
 
 u16 ribbon_trail_spawn(u16 arg0, f32 arg1, s32 arg2, s32 arg3, s32 arg4, u8 arg5, u8 arg6) {
     extern u16 actor_create(void *, void *, s32, u8);
-    extern TrailParentObj *Obj_Get(u16);
     extern s32 g_sfxTrailCount;
 
     TrailNewMsg p;
@@ -464,7 +463,6 @@ u16 ribbon_trail_spawn(u16 arg0, f32 arg1, s32 arg2, s32 arg3, s32 arg4, u8 arg5
 
 u16 ribbon_trail_spawn_hardpoint(u16 arg0, f32 arg1, s32 arg2, char *arg3, u8 arg4, s32 arg5, u8 arg6) {
     extern u16 actor_create(void *, void *, s32, u8);
-    extern TrailParentObj *Obj_Get(u16);
     extern s32 g_sfxTrailCount;
 
     TrailNewMsg p;

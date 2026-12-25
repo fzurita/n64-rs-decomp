@@ -120,8 +120,9 @@ extern void ribbon_trail_stop(u16);
 extern u8 Craft_IsBoosting(s32);
 extern void heap_free(void *);
 
+extern TrailGlowState g_TrailGlowState;
+
 void Trails_SetupGlow(CraftVars *cv) {
-    extern TrailGlowState g_TrailGlowState;
 
     u8 g;
 
@@ -178,7 +179,6 @@ void Trails_SetupGlow(CraftVars *cv) {
 }
 
 void craft_thruster_glow_update(CraftVars *cv, f32 dt) {
-    extern TrailGlowState g_TrailGlowState;
 
     HalQuat rot;
     HalVec3 off[4];
@@ -280,7 +280,6 @@ void craft_contrail_disable(u8 arg0) {
 
 void Trails_Create(CraftVars *arg0, u8 arg1, TrailParams *arg2) {
     extern TrailSet g_CraftTrails[];
-    extern TrailGlowState g_TrailGlowState;
 
     g_CraftTrails[arg1].params = arg2;
     g_CraftTrails[arg1].cv = arg0;
@@ -415,7 +414,6 @@ void craft_contrail_free(s32 arg0) {
 
 void craft_contrail_reset(u8 arg0) {
     extern TrailSet g_CraftTrails[];
-    extern TrailGlowState g_TrailGlowState;
 
     craft_contrail_stop_all(arg0);
     g_CraftTrails[arg0].state = 0;

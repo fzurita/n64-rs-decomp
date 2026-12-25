@@ -830,6 +830,10 @@ extern u8 g_ScriptFlags[];
 extern LevelActors *g_TrigGrid;
 extern Camera *g_ViewCamera;
 extern u16 g_ObjListSolid;
+extern AiPathEventMsg g_AiPathEventMsg;
+extern Anim24 g_AnimHandles[16];
+extern DeferredCall g_DeferredCalls[48];
+extern s32 g_HeightCache;
 
 extern void Ai_GetChoice(void *, s32, void *);
 extern void Ai_GetRandomChoice(void *, void *);
@@ -863,9 +867,28 @@ extern void asys_Relocate(s32);
 extern s32 asys_Init(void);
 extern s32 heap_free();
 
-static inline u8 ai_branch_test_flag(AiBranchRec *arg0, s32 idx) {
-    extern u8 Ai_ReturnFalse(AiBranchRec *, s32);
+extern void hal_VecCross(Vec3 *, Vec3 *, Vec3 *);
+extern void quat_rotate_vector(Quat *, Vec3 *, Vec3 *);
+extern void quat_from_unit_axis_angle(Quat *, Vec3 *, f32);
+extern f32 three_component_dot_product(Vec3 *, Vec3 *);
+extern void basis_orthonormalize(ObjBody *);
+extern void drive_trig_pair_step(Quat *, Vec3 *, f32);
+extern void hal_QuatMul(Quat *, Quat *, Quat *);
+extern void *Actor_Find(const void *);
+extern u8 Ai_ReturnFalse(void *, s32);
+extern void Camera_SplineLookAt(void *, void *, void *, void *, f32);
+extern void *Obj_Get(u16);
+extern void *Obj_GetFrame(u16);
+extern s32 actor_send_msg(u16, u32, void *);
+extern f64 fabs(f64);
+extern void hal_MtxInverse(void *, void *);
+extern void hal_MtxRotateVector(void *, void *, Vec3 *);
+extern f32 hal_VecNormalize(Vec3 *);
+extern void pose_to_mtx34_scaled(void *, void *, f32);
+extern void quat_from_cardinal_axis_angle(void *, s32, f32);
+extern f32 vec3_length(void *);
 
+static inline u8 ai_branch_test_flag(AiBranchRec *arg0, s32 idx) {
     if (idx == 0) {
         return 1;
     }
@@ -876,8 +899,6 @@ static inline u8 ai_branch_test_flag(AiBranchRec *arg0, s32 idx) {
 }
 
 u8 ai_path_select_next_branch(AiBranchRec *arg0, AiPathBranchState *arg1) {
-    extern PathBranchDef *Actor_Find(void *);
-
     u8 nameBuf[0x40];
     PathBranch *b;
     s32 i;
@@ -947,16 +968,6 @@ u8 ai_path_select_next_branch(AiBranchRec *arg0, AiPathBranchState *arg1) {
 }
 
 void ai_path_update_turbulence(void *arg0, AiPathTurb *p, ObjBody *body, f32 dt) {
-    extern double fabs(double);
-    extern void hal_VecCross(Vec3 *, Vec3 *, Vec3 *);
-    extern void quat_rotate_vector(Quat *, Vec3 *, Vec3 *);
-    extern void quat_from_cardinal_axis_angle(Quat *, s32, f32);
-    extern void quat_from_unit_axis_angle(Quat *, Vec3 *, f32);
-    extern f32 vec3_length(Vec3 *);
-    extern f32 hal_VecNormalize(Vec3 *);
-    extern f32 three_component_dot_product(Vec3 *, Vec3 *);
-    extern void basis_orthonormalize(ObjBody *);
-
     Quat q;
     Vec3 d;
     Vec3 bob;
@@ -1122,8 +1133,6 @@ void ai_path_update_turbulence(void *arg0, AiPathTurb *p, ObjBody *body, f32 dt)
 }
 
 static inline u8 ai_event_test_flag(AiPathEventRec *ai, s32 flag) {
-    extern u8 Ai_ReturnFalse(AiPathEventRec *, s32);
-
     if (flag < 0x81) {
         return g_ScriptFlags[flag - 1] != 0;
     }
@@ -1131,9 +1140,6 @@ static inline u8 ai_event_test_flag(AiPathEventRec *ai, s32 flag) {
 }
 
 u8 ai_path_trigger_event(AiPathEventRec *arg0, void *arg1) {
-    extern s32 actor_send_msg(u16, s32, AiPathEventMsg *);
-    extern AiPathEventMsg g_AiPathEventMsg;
-
     AiPathEventMsg m;
     PathEvBase *ev = (PathEvBase *)arg1;
 
@@ -1301,19 +1307,6 @@ u8 ai_path_trigger_event(AiPathEventRec *arg0, void *arg1) {
     } \
 }
 s32 ai_path_update(AiPathUpdateRec *ai, f32 dt) {
-    extern void hal_VecCross(Vec3 *, Vec3 *, Vec3 *);
-    extern void quat_rotate_vector(Quat *, Vec3 *, Vec3 *);
-    extern void drive_trig_pair_step(Quat *, Vec3 *, f32);
-    extern void quat_from_unit_axis_angle(Quat *, Vec3 *, f32);
-    extern f32 hal_VecNormalize(Vec3 *);
-    extern f32 three_component_dot_product(Vec3 *, Vec3 *);
-    extern void actor_send_msg(u16, s32, void *);
-    extern PathGameObj *Obj_Get(u16);
-    extern ObjBody *Obj_GetFrame(u16);
-    extern void Camera_SplineLookAt(AiPathUpdate *, Vec3 *, Vec3 *, Vec3 *, f32);
-    extern AiPathUpdateMsg g_AiPathEventMsg;
-    extern s32 g_HeightCache;
-
     Mat3x4 m;
     Vec3 prev;
     AiPathUpdateMsg msg;
@@ -1390,7 +1383,7 @@ s32 ai_path_update(AiPathUpdateRec *ai, f32 dt) {
         Camera_SplineLookAt(sp, &sp->def->pos, &sp->splinePos, &sp->angles, sp->param);
         sp->angles.z = roll;
         if (Obj_Get(ai->myId) != NULL) {
-            PathModelInst *inst = Obj_Get(ai->myId)->inst;
+            PathModelInst *inst = ((PathGameObj *)Obj_Get(ai->myId))->inst;
             if (inst != NULL) {
                 inst->flags &= 0xFC7F;
             }
@@ -1549,18 +1542,6 @@ after_advance:
 }
 
 void ai_wander_sphere_update(AiRoamSphereRec *ai, f32 dt) {
-    extern double fabs(double);
-    extern void hal_VecCross(Vec3 *, Vec3 *, Vec3 *);
-    extern void quat_rotate_vector(Quat *, Vec3 *, Vec3 *);
-    extern void drive_trig_pair_step(Quat *, Vec3 *, f32);
-    extern void quat_from_unit_axis_angle(Quat *, Vec3 *, f32);
-    extern f32 vec3_length(Vec3 *);
-    extern f32 hal_VecNormalize(Vec3 *);
-    extern f32 three_component_dot_product(Vec3 *, Vec3 *);
-    extern ObjBody *Obj_GetFrame(u16);
-    extern void basis_orthonormalize(ObjBody *);
-    extern s32 g_HeightCache;
-
     Vec3 off;
     Vec3 dir;
     Quat q;
@@ -1660,17 +1641,6 @@ void ai_wander_sphere_update(AiRoamSphereRec *ai, f32 dt) {
 }
 
 void ai_wander_box_update(AiRoamBoxRec *ai, f32 dt) {
-    extern double fabs(double);
-    extern void hal_VecCross(Vec3 *, Vec3 *, Vec3 *);
-    extern void quat_rotate_vector(Quat *, Vec3 *, Vec3 *);
-    extern void drive_trig_pair_step(Quat *, Vec3 *, f32);
-    extern void quat_from_unit_axis_angle(Quat *, Vec3 *, f32);
-    extern f32 hal_VecNormalize(Vec3 *);
-    extern f32 three_component_dot_product(Vec3 *, Vec3 *);
-    extern ObjBody *Obj_GetFrame(u16);
-    extern void basis_orthonormalize(ObjBody *);
-    extern s32 g_HeightCache;
-
     Vec3 off;
     Vec3 dir;
     Vec3 normal;
@@ -1815,9 +1785,6 @@ void ai_wander_box_update(AiRoamBoxRec *ai, f32 dt) {
 }
 
 s32 AiMove_StartFollow(AiMoveRec *arg0, const u8 *arg1, f32 arg2, f32 arg3, s32 arg4) {
-    extern Vec3 *Obj_GetFrame(u16);
-    extern AreaActorFull *Actor_Find(const char *);
-
     AiChaseFull *s0 = &arg0->move.chase;
     AiSenseFull *s2 = &arg0->move.chase.sense;
     f32 f20 = arg3;
@@ -2126,15 +2093,6 @@ void AiMove_SenseHitLow(s32 probe, Vec3 *n, f32 dist, AiSenseGrid *s) {
 }
 
 void AiMove_Sense(AiChaseSenseRec *ai, f32 dt) {
-    extern void hal_MtxRotateVector(Mat3x4 *, Vec3 *, Vec3 *);
-    extern void hal_VecCross(Vec3 *, Vec3 *, Vec3 *);
-    extern void hal_MtxInverse(Mat3x4 *, Mat3x4 *);
-    extern void quat_rotate_vector(Quat *, Vec3 *, Vec3 *);
-    extern void quat_from_unit_axis_angle(Quat *, Vec3 *, f32);
-    extern void hal_QuatMul(Quat *, Quat *, Quat *);
-    extern ObjBody *Obj_GetFrame(u16);
-    extern void pose_to_mtx34_scaled(Mat3x4 *, ObjBody *, f32);
-
     Mat3x4 m;
     Mat3x4 inv;
     Quat qLeft;
@@ -2412,20 +2370,6 @@ s32 AiMove_PickDirection(AiPickDirRec *ai, f32 dt, f32 *outPitch, f32 *outYaw) {
 
 #define NULL ((void *)0)
 void AiMove_UpdateFollow(AiRec *ai, f32 dt) {
-    extern u8 g_HeightCache;
-    extern void hal_VecCross(Vec3 *, Vec3 *, Vec3 *);
-    extern void quat_rotate_vector(Quat *, Vec3 *, Vec3 *);
-    extern void drive_trig_pair_step(Quat *, Vec3 *, f32);
-    extern void quat_from_unit_axis_angle(Quat *, Vec3 *, f32);
-    extern void hal_QuatMul(Quat *, Quat *, Quat *);
-    extern f32 vec3_length(Vec3 *);
-    extern void hal_VecNormalize(Vec3 *);
-    extern f32 three_component_dot_product(Vec3 *, Vec3 *);
-    extern void actor_send_msg(u16, s32, void *);
-    extern GameObj *Obj_Get(u16);
-    extern ObjBody *Obj_GetFrame(u16);
-    extern f64 fabs(f64);
-
     Vec3 v1;
     Vec3 v2;
     Vec3 v3;
@@ -2449,7 +2393,7 @@ void AiMove_UpdateFollow(AiRec *ai, f32 dt) {
     f32 ground;
     f32 turnK;
 
-    if ((Obj_Get(Player_GetObjId(0))->flags & 0x10) == 0) {
+    if ((((GameObj *)Obj_Get(Player_GetObjId(0)))->flags & 0x10) == 0) {
         c->targetPos = Player_GetFrame(0)->pos;
         target = Player_GetFrame2(0);
         haveTarget = 1;
@@ -2800,10 +2744,6 @@ void ai_movement_stop(void *arg0) {
 }
 
 s32 ai_path_attach_ex(AiPathAttachExRec *ai, PathActor *def, f32 speed, f32 startFrac, f32 liftDist, f32 liftRoll, f32 tangentSmooth) {
-    extern void quat_from_cardinal_axis_angle(void *, s32, f32);
-    extern Vec3 *Obj_GetFrame(u16);
-    extern void Camera_SplineLookAt(AiPath *, Vec3 *, Vec3 *, Vec3 *, f32);
-
     AiPath *p = &ai->path;
     Vec3 *pos;
     ai->moveMode = 1;
@@ -2870,9 +2810,6 @@ s32 ai_path_attach_ex(AiPathAttachExRec *ai, PathActor *def, f32 speed, f32 star
 }
 
 s32 ai_path_attach_keep_state(AiPathAttachRawRec *arg0, PathActorRaw *arg1, f32 arg2, f32 arg3, s32 arg4, s32 arg5, f32 arg6) {
-    extern void *Obj_GetFrame(u16);
-    extern void Camera_SplineLookAt(void *, void *, void *, void *, f32);
-
     AiPathRaw *s0 = &arg0->sub;
     f32 f;
 
@@ -2936,8 +2873,6 @@ f32 ai_path_set_hover_height(AiMoveRec *arg0, f32 arg1) {
 }
 
 s32 ai_wander_sphere_init(AiMoveRec *arg0, s32 arg1, f32 arg2, f32 arg3) {
-    extern ObjBodyFull *Obj_GetFrame(u16);
-
     f32 temp_f0;
     AiRoamFull *temp_s0;
     ObjBodyFull *temp_v0;
@@ -2977,8 +2912,6 @@ s32 ai_wander_sphere_set_random(AiMoveRec *arg0, f32 arg1, f32 arg2, f32 arg3, f
 }
 
 s32 ai_wander_box_init(AiMoveRec *arg0, s32 arg1, f32 arg2, f32 arg3) {
-    extern ObjBodyFull *Obj_GetFrame(u16);
-
     f32 temp_f0;
     AiRoamFull *temp_s0;
     ObjBodyFull *temp_v0;
@@ -3108,13 +3041,6 @@ f32 ai_path_get_speed(AiMoveRec *arg0) {
 }
 
 void ai_path_apply_impulse(AiMoveRec *arg0, void *arg1) {
-    extern void hal_MtxRotateVector(Mat34 *, void *, Vec3 *);
-    extern void hal_MtxInverse(Mat34 *, Mat34 *);
-    extern f32 vec3_length(void *);
-    extern void hal_VecNormalize(Vec3 *);
-    extern void *Obj_GetFrame(u16);
-    extern void pose_to_mtx34_scaled(Mat34 *, void *, f32);
-
     if (arg0->moveMode == 1) {
         AiPathFull *sub = &arg0->move.path;
         if (sub->offsetLen == 0.0f) {
@@ -3139,9 +3065,6 @@ void ai_path_apply_impulse(AiMoveRec *arg0, void *arg1) {
 }
 
 s32 Ai_FindTargetNear(AiTargetRec *arg0, f32 arg1, s32 arg2) {
-    extern s32 actor_send_msg(s32, s32, void *);
-    extern ObjVelFrame *Obj_GetFrame(u16);
-
     ObjRamHitMsg sp18;
     u16 sp28;
     ObjVelFrame *inst;
@@ -3171,8 +3094,6 @@ s32 Ai_FindTargetNear(AiTargetRec *arg0, f32 arg1, s32 arg2) {
 }
 
 s32 AnimSystem_Load(const char *arg0) {
-    extern Anim24 g_AnimHandles[16];
-
     s32 i;
     s32 slot;
     i = 0;
@@ -3196,25 +3117,21 @@ s32 AnimSystem_Load(const char *arg0) {
 }
 
 s32 AnimSystem_Init(void) {
-    extern ElemBA g_AnimHandles[];
-
     s32 i;
     asys_Init();
     for (i = 0xF; i >= 0; i--) {
-        g_AnimHandles[i].f0 = 0;
+        g_AnimHandles[i].ptr = 0;
     }
     return 1;
 }
 
 s32 AnimSystem_Shutdown(void) {
-    extern s32 g_AnimHandles;
-
     s32 *var_s0;
     s32 temp_a0;
     s32 var_s1;
 
     var_s1 = 0;
-    var_s0 = &g_AnimHandles;
+    var_s0 = &g_AnimHandles[0].ptr;
     do {
         temp_a0 = *var_s0;
         if (temp_a0 != 0) {
@@ -3229,8 +3146,6 @@ s32 AnimSystem_Shutdown(void) {
 }
 
 s32 GameEvents_Update(f32 arg0) {
-    extern DeferredCall g_DeferredCalls[];
-
     s32 i;
     DeferredCall *p;
     for (i = 0, p = g_DeferredCalls; i < 48; i++, p++) {
@@ -3268,18 +3183,14 @@ s32 GameEvents_Update(f32 arg0) {
 }
 
 s32 GameEvents_Reset(void) {
-    extern ElemCF4 g_DeferredCalls[];
-
     s32 i;
     for (i = 0x2F; i >= 0; i--) {
-        g_DeferredCalls[i].fE = 0;
+        g_DeferredCalls[i].active = 0;
     }
     return 1;
 }
 
 s32 GameEvents_Add(s32 arg0, s8 arg1, s8 arg2, s8 arg3, s32 arg4, u8 arg5) {
-    extern DeferredCallAdd g_DeferredCalls[48];
-
     s32 i;
 
     for (i = 0; i < 48; i++) {
@@ -3291,33 +3202,31 @@ s32 GameEvents_Add(s32 arg0, s8 arg1, s8 arg2, s8 arg3, s32 arg4, u8 arg5) {
         return 0;
     }
     g_DeferredCalls[i].active = 1;
-    g_DeferredCalls[i].cancelled = 0;
-    g_DeferredCalls[i].kind = 0;
-    g_DeferredCalls[i].fn = arg0;
-    g_DeferredCalls[i].flag = arg1;
-    g_DeferredCalls[i].flagState = arg2;
-    g_DeferredCalls[i].counter = arg3;
-    g_DeferredCalls[i].counterValue = arg4;
-    g_DeferredCalls[i].counterLT = arg5;
+    g_DeferredCalls[i].suppressed = 0;
+    g_DeferredCalls[i].mode = 0;
+    g_DeferredCalls[i].cb = (void (*)(void))arg0;
+    g_DeferredCalls[i].u.cond.flagIdx = (u8)arg1;
+    g_DeferredCalls[i].u.cond.flagVal = (u8)arg2;
+    g_DeferredCalls[i].u.cond.cntIdx = (u8)arg3;
+    g_DeferredCalls[i].cntVal = arg4;
+    g_DeferredCalls[i].u.cond.cntOp = arg5;
     return 1;
 }
 
 s32 GameLoop_AddDeferredCall(s32 arg0, f32 arg1) {
-    extern Defer10 g_DeferredCalls[];
-
     s32 i;
     for (i = 0; i < 0x30; i++) {
-        if (g_DeferredCalls[i].fE == 0) {
+        if (g_DeferredCalls[i].active == 0) {
             break;
         }
     }
     if (i == 0x30) {
         return 0;
     }
-    g_DeferredCalls[i].fE = 1;
-    g_DeferredCalls[i].fD = 0;
-    g_DeferredCalls[i].fC = 1;
-    g_DeferredCalls[i].f0 = arg0;
-    g_DeferredCalls[i].f4 = arg1;
+    g_DeferredCalls[i].active = 1;
+    g_DeferredCalls[i].suppressed = 0;
+    g_DeferredCalls[i].mode = 1;
+    g_DeferredCalls[i].cb = (void (*)(void))arg0;
+    g_DeferredCalls[i].u.timer = arg1;
     return 1;
 }

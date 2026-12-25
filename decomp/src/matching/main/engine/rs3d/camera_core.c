@@ -260,10 +260,6 @@ struct CameraHandOff {
     u8 padD0[0x3E0 - 0xD0];
 };
 typedef struct {
-    Camera cam;
-    u8 padF8[0x2E8];
-} BlendCamSlot;
-typedef struct {
     u8 pad0[0x24];
     Vec3f pos;
 } PosObj;
@@ -409,8 +405,28 @@ extern PlayerOrientSlot g_PlayerOrientMtx[];
 extern TrackCamTowSlot g_TrackCameraAlt[];
 extern s32 g_LoopEvents;
 extern PlayerCraftVarsSlot g_PlayerCraftVars[];
-extern s32 g_CableCamName;
+extern u8 *g_CableCamName;
 extern CameraSlotGroup g_CameraSlots[1];
+extern u8 *cut_scene_camera_name;
+extern Viewport *g_AltViewport;
+extern Mtx3x4 g_CamCutsceneMtx;
+extern Camera g_Cameras[2][6];
+extern StickAxis g_CtrlAxes[];
+extern PadState g_PadStates[];
+extern PlayerCraft g_Players[];
+extern Camera g_TrackCameras[1][4];
+
+extern void *Actor_Find(const void *);
+extern void Mtx_FromPosEuler(void *, void *, void *);
+extern s16 Rand_Next(void);
+extern f64 fabs(f64);
+extern void hal_MtxIdentity(void *);
+extern void hal_MtxInverse(void *, void *);
+extern void hal_MtxMul(void *, Mtx3x4 *, Mtx3x4 *);
+extern void hal_MtxTransformPoint(void *, Vec3f *, Vec3f *);
+extern void mtx43_decompose_pos_euler(Mtx3x4 *, Vec3f *, void *);
+extern void quat_from_cardinal_axis_angle(Quat *, u8, f32);
+extern f32 vec3_length(void *);
 
 extern f32 hal_VecNormalize(Vec3f *);
 extern f32 __cosf(f32);
@@ -460,13 +476,20 @@ extern void Cockpit_GetClipRange(f32 *, f32 *);
 void Camera_ResetViewport(s32 arg0);
 void Camera_Respawn(s32 arg0, u8 *arg1);
 
-void camera_clamp_above_terrain(Camera *arg0) {
-    extern void hal_MtxTransformPoint(Mtx3x4 *, Vec3f *, Vec3f *);
-    extern f32 vec3_length(Vec3f *);
-    extern s32 World_LineOfSight(Vec3f *, Vec3f *, void *, WorldHit *);
-    extern void Vec_SafeNormalize(Vec3f *);
-    extern Viewport g_Viewports[];
+extern s32 World_LineOfSight(Vec3f *, Vec3f *, void *, WorldHit *);
+extern void Vec_SafeNormalize(Vec3f *);
+extern Viewport g_Viewports[];
+extern f32 three_component_dot_product(Vec3f *, Vec3f *);
+extern ObjNode *Obj_Get(u16);
+extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
+extern CtrlBindings g_CtrlBindings[];
+extern GameCfg g_GameInfo;
+extern LookLimit g_CockpitLookLimits[];
+extern Mtx3x4 g_CamDefaultMtx;
+extern void Vec_Scale(Vec3f *, f32, Vec3f *);
+extern void *g_CraftCameraTables[];
 
+void camera_clamp_above_terrain(Camera *arg0) {
     Viewport *v = &g_Viewports[arg0->vp];
     WorldHit hit;
     Vec3f c;
@@ -542,9 +565,6 @@ void camera_clamp_above_terrain(Camera *arg0) {
 }
 
 void Camera_UpdateOrbit(Camera *arg0, f32 arg1) {
-    extern void hal_MtxTransformPoint(Mtx3x4 *, Vec3f *, Vec3f *);
-    extern void quat_from_cardinal_axis_angle(Quat *, s32, f32);
-
     Mtx3x4 mtx;
     Vec3f v40;
     Vec3f v50;
@@ -599,14 +619,6 @@ void Camera_UpdateOrbit(Camera *arg0, f32 arg1) {
 }
 
 void Camera_UpdateChase(CameraChase *arg0, f32 arg1) {
-    extern void hal_MtxTransformPoint(Mtx3x4 *, Vec3f *, Vec3f *);
-    extern f32 vec3_length(Vec3f *);
-    extern f32 three_component_dot_product(Vec3f *, Vec3f *);
-    extern void mtx43_decompose_pos_euler(Mtx3x4 *, Vec3f *, Vec3f *);
-    extern void Mtx_FromPosEuler(Mtx3x4 *, Vec3f *, Vec3f *);
-    extern void Vec_SafeNormalize(Vec3f *);
-    extern Viewport g_Viewports[];
-
     Vec3f v1;
     Vec3f v2;
     Vec3f v3;
@@ -834,9 +846,6 @@ void Camera_UpdateChase(CameraChase *arg0, f32 arg1) {
 }
 
 static inline u16 RaycastObjs(Vec3f *origin, Vec3f *dir, WorldHit *hit, s32 vp, u16 listId) {
-    extern ObjNode *Obj_Get(u16);
-    extern PlayerCraft g_Players[];
-
     Iter iter;
     u16 skipHandle;
     u16 h;
@@ -855,9 +864,6 @@ static inline u16 RaycastObjs(Vec3f *origin, Vec3f *dir, WorldHit *hit, s32 vp, 
 }
 
 void Ai_FindNearest(Camera *arg0, f32 arg1) {
-    extern void hal_MtxTransformPoint(void *, Vec3f *, Vec3f *);
-    extern s32 World_LineOfSight(Vec3f *, Vec3f *, void *, WorldHit *);
-
     Vec3f target;
     Vec3f dir;
     Vec3f delta;
@@ -905,12 +911,6 @@ void Ai_FindNearest(Camera *arg0, f32 arg1) {
 }
 
 void Camera_UpdateFreeLook(Camera *arg0, f32 arg1) {
-    extern void hal_MtxMul(Mtx3x4 *, Mtx3x4 *, Mtx3x4 *);
-    extern void mtx43_decompose_pos_euler(Mtx3x4 *, Vec3f *, Vec3f *);
-    extern double fabs(double);
-    extern f32 g_CtrlAxes[2];
-    extern u16 g_PadStates;
-
     Mtx3x4 rot;
     Vec3f tmp;
     f32 speed;
@@ -927,31 +927,31 @@ void Camera_UpdateFreeLook(Camera *arg0, f32 arg1) {
     pitch = 0.0f;
     yaw = 0.0f;
 
-    if ((g_PadStates & g_CtrlLookButton) &&
-        (fabs(g_CtrlAxes[0]) > (f64)0.1f || fabs(g_CtrlAxes[1]) > (f64)0.1f)) {
-        if (fabs(g_CtrlAxes[0]) > (f64)0.1f) {
-            yaw = g_CtrlAxes[0] * -90.0f * arg1;
+    if ((g_PadStates[0].buttons & g_CtrlLookButton) &&
+        (fabs(g_CtrlAxes[0].x) > (f64)0.1f || fabs(g_CtrlAxes[0].y) > (f64)0.1f)) {
+        if (fabs(g_CtrlAxes[0].x) > (f64)0.1f) {
+            yaw = g_CtrlAxes[0].x * -90.0f * arg1;
         }
-        if (fabs(g_CtrlAxes[1]) > (f64)0.1f) {
-            pitch = g_CtrlAxes[1] * 90.0f * arg1;
+        if (fabs(g_CtrlAxes[0].y) > (f64)0.1f) {
+            pitch = g_CtrlAxes[0].y * 90.0f * arg1;
         }
-    } else if (g_PadStates & g_CtrlFreeCamAltButton) {
-        if (fabs(g_CtrlAxes[0]) > (f64)0.1f) {
-            roll = g_CtrlAxes[0] * -90.0f * arg1;
+    } else if (g_PadStates[0].buttons & g_CtrlFreeCamAltButton) {
+        if (fabs(g_CtrlAxes[0].x) > (f64)0.1f) {
+            roll = g_CtrlAxes[0].x * -90.0f * arg1;
         }
     } else {
-        if (fabs(g_CtrlAxes[1]) > (f64)0.1f) {
-            speed = (f32)(g_CtrlAxes[1] * 2.5);
+        if (fabs(g_CtrlAxes[0].y) > (f64)0.1f) {
+            speed = (f32)(g_CtrlAxes[0].y * 2.5);
         }
-        if (fabs(g_CtrlAxes[0]) > (f64)0.1f) {
-            yaw = g_CtrlAxes[0] * -90.0f * arg1;
+        if (fabs(g_CtrlAxes[0].x) > (f64)0.1f) {
+            yaw = g_CtrlAxes[0].x * -90.0f * arg1;
         }
     }
 
-    if (g_PadStates & 0x2000) {
+    if (g_PadStates[0].buttons & 0x2000) {
         speed *= 10.0f;
     }
-    if (g_PadStates & 2) {
+    if (g_PadStates[0].buttons & 2) {
         speed /= 10.0f;
     }
 
@@ -980,8 +980,6 @@ void Camera_UpdateFreeLook(Camera *arg0, f32 arg1) {
 }
 
 static __inline__ void Camera_LookAt(Mtx3x4 *view, Mtx3x4 *target, f32 *euler, f32 roll) {
-    extern f32 vec3_length(Vec3f *);
-
     Vec3f diff;
     f32 len;
 
@@ -1001,19 +999,6 @@ static __inline__ void Camera_LookAt(Mtx3x4 *view, Mtx3x4 *target, f32 *euler, f
 }
 
 void Camera_Update(Viewport *mv, CameraView *cam, f32 dt) {
-    extern double fabs(double);
-    extern void hal_MtxMul(Mtx3x4 *, Mtx3x4 *, Mtx3x4 *);
-    extern void hal_MtxTransformPoint(Mtx3x4 *, Vec3f *, Vec3f *);
-    extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
-    extern f32 three_component_dot_product(Vec3f *, Vec3f *);
-    extern void mtx43_decompose_pos_euler(Mtx3x4 *, Vec3f *, f32 *);
-    extern void Mtx_FromPosEuler(Mtx3x4 *, Vec3f *, f32 *);
-    extern void Vec_SafeNormalize(Vec3f *);
-    extern CtrlBindings g_CtrlBindings[];
-    extern GameCfg g_GameInfo;
-    extern PadState g_PadStates[];
-    extern PlayerCraft g_Players[];
-
     Mtx3x4 m;
     Mtx3x4 r;
     Vec3f v1;
@@ -1241,9 +1226,6 @@ void Camera_Update(Viewport *mv, CameraView *cam, f32 dt) {
 }
 
 void Camera_SetMode(s32 arg0, s32 arg1, u8 arg2) {
-    extern Camera g_Cameras[1][6];
-    extern Viewport g_Viewports[];
-
     Camera *oldObj = g_Viewports[arg0].cam;
     Camera *newObj = &g_Cameras[arg0][arg1];
 
@@ -1284,9 +1266,6 @@ void Camera_SetMode(s32 arg0, s32 arg1, u8 arg2) {
 }
 
 void Camera_Switch(s32 arg0, s32 arg1, u8 arg2) {
-    extern Camera g_TrackCameras[1][4];
-    extern Viewport g_Viewports[];
-
     Camera *oldObj = g_Viewports[arg0].cam;
     Camera *newObj = &g_TrackCameras[arg0][arg1];
 
@@ -1327,16 +1306,6 @@ void Camera_Switch(s32 arg0, s32 arg1, u8 arg2) {
 }
 
 void Camera_UpdateLook(Camera *arg0, f32 arg1) {
-    extern f64 fabs(f64);
-    extern void hal_MtxMul(void *, Mtx3x4 *, Mtx3x4 *);
-    extern LookLimit g_CockpitLookLimits[];
-    extern StickAxis g_CtrlAxes[];
-    extern CtrlBindings g_CtrlBindings[];
-    extern GameCfg g_GameInfo;
-    extern PadState g_PadStates[];
-    extern PlayerCraft g_Players[];
-    extern Viewport g_Viewports[];
-
     Mtx3x4 rot;
     Vec3f savedPos;
 
@@ -1467,10 +1436,6 @@ static inline void CheckTarget(Camera *cam) {
 }
 
 void Camera_UpdateAll(f32 arg0) {
-    extern Camera g_Cameras[1][6];
-    extern Camera g_TrackCameras[1][4];
-    extern Viewport g_Viewports[];
-
     s32 i;
     s32 j;
 
@@ -1534,13 +1499,6 @@ static inline void Vec_Lerp(Vec3f *out, Vec3f *to, Vec3f *from, f32 t) {
 }
 
 void Camera_UpdateCraft(s32 arg0, f32 arg1, f32 arg2, void *arg3, f32 arg4, f32 arg5) {
-    extern CtrlBindings g_CtrlBindings[];
-    extern GameCfg g_GameInfo;
-    extern PadState g_PadStates[];
-    extern PlayerCraft g_Players[];
-    extern Camera g_Cameras[][6];
-    extern Viewport g_Viewports[];
-
     s32 i;
 
     if (g_PauseRequested != 0 || g_MissionOver != 0 || g_PauseActive != 0) {
@@ -1608,11 +1566,6 @@ void Camera_UpdateCraft(s32 arg0, f32 arg1, f32 arg2, void *arg3, f32 arg4, f32 
 }
 
 void Camera_Init(void) {
-    extern void hal_MtxIdentity(void *);
-    extern Camera g_Cameras[][6];
-    extern Viewport *g_AltViewport;
-    extern Viewport g_Viewports[];
-
     s32 i;
     ViewportView *v;
     g_DrawPlayerList = 1;
@@ -1651,14 +1604,9 @@ void Camera_Init(void) {
     }
 }
 
-#define CRAFT_ORIENT(idx) ((Mtx3x4 *)((u8 *)&g_Players[idx].craft + 0x250))
 static __inline__ void Camera_HandOff(s32 idx, Camera *from, Camera *to, Mtx3x4 *lookmtx, f32 dur, f32 delay) {
-    extern Viewport *g_AltViewport;
-    extern BlendCamSlot g_TrackCameras[];
-    extern Viewport g_Viewports[];
-
     if (from != to) {
-        Camera *blend = &g_TrackCameras[idx].cam;
+        Camera *blend = &g_TrackCameras[idx][0];
         blend->type = 4;
         blend->blendA = from;
         blend->blendB = to;
@@ -1689,23 +1637,18 @@ static __inline__ void Camera_HandOff(s32 idx, Camera *from, Camera *to, Mtx3x4 
     }
 }
 
+#define CRAFT_ORIENT(idx) (&((PlayerEntry *)g_Players)[idx].craft.mtx)
 void Camera_Control(void) {
-    extern CtrlBindings g_CtrlBindings[];
-    extern u16 g_PadStates[];
-    extern PlayerEntry g_Players[];
-    extern Camera g_Cameras[2][6];
-    extern Viewport g_Viewports[];
-
     s32 i;
     for (i = 0; i < 1; i++) {
-        CraftCamInfo *cv = &g_Players[i].craft;
+        CraftCamInfo *cv = &((PlayerEntry *)g_Players)[i].craft;
         Camera *cur = g_Viewports[i].cam;
         if (!(cur->flags & 0x10) || (cur->slot == 3 && !(cur->flags & 0x20))) {
-            PlayerCraft *p = (PlayerCraft *)&g_Players[i];
+            PlayerCraft *p = &g_Players[i];
             if (p->active != 0) {
                 u16 pflags = p->statusFlags;
                 if (!(pflags & 2) && g_PauseActive == 0 && g_PlayerDying == 0 && (pflags & 1)) {
-                    u16 btns = g_PadStates[i * 3];
+                    u16 btns = g_PadStates[i].buttons;
                     Camera *target;
                     if (btns & g_CtrlBindings[i].btnRear) {
                         target = &g_Cameras[i][5];
@@ -1775,10 +1718,6 @@ void Camera_Control(void) {
 }
 
 static inline void Camera_ResetState(Camera *cam) {
-    extern void hal_MtxIdentity(Mtx3x4 *);
-    extern Mtx3x4 g_CamDefaultMtx;
-    extern Camera g_Cameras[][6];
-
     cam->type = 0;
     cam->mode = 0;
     cam->flags = 0;
@@ -1832,12 +1771,6 @@ static inline void Camera_ResetState(Camera *cam) {
 }
 
 void Camera_ResetViewport(s32 arg0) {
-    extern void hal_MtxIdentity(Mtx3x4 *);
-    extern Mtx3x4 g_CamCutsceneMtx;
-    extern Camera g_Cameras[][6];
-    extern Camera g_TrackCameras[][4];
-    extern Viewport g_Viewports[];
-
     s32 i;
 
     g_Viewports[arg0].cam = &g_Cameras[arg0][2];
@@ -1861,10 +1794,6 @@ void Camera_ResetViewport(s32 arg0) {
 }
 
 static inline void Camera_HandOff_Inline(s32 v, Camera *src, Camera *dst, Mtx3x4 *m, f32 duration, f32 delay) {
-    extern Viewport *g_AltViewport;
-    extern Camera g_TrackCameras[1][4];
-    extern Viewport g_Viewports[];
-
     Camera *hand;
 
     if (src == dst) {
@@ -1901,10 +1830,6 @@ static inline void Camera_HandOff_Inline(s32 v, Camera *src, Camera *dst, Mtx3x4
 }
 
 void Camera_RestoreMode(s32 arg0) {
-    extern PlayerCraft g_Players[];
-    extern Camera g_Cameras[1][6];
-    extern Viewport g_Viewports[];
-
     Camera *cam = &g_Cameras[arg0][5];
 
     cam->flags |= 0x400;
@@ -1915,15 +1840,6 @@ void Camera_RestoreMode(s32 arg0) {
 }
 
 void Camera_SetupForCraft(CameraDef *arg0, s32 arg1, void *arg2, f32 arg3, s32 arg4) {
-    extern void hal_MtxTransformPoint(Mtx3x4 *, Vec3f *, Vec3f *);
-    extern void hal_MtxIdentity(Mtx3x4 *);
-    extern void Vec_Scale(Vec3f *, f32, Vec3f *);
-    extern Mtx3x4 g_CamDefaultMtx;
-    extern LookLimit g_CockpitLookLimits[];
-    extern Mtx3x4 g_CamCutsceneMtx;
-    extern PlayerCraft g_Players[];
-    extern Camera g_Cameras[][6];
-
     s32 i;
     Camera *cam;
     Vec3f local;
@@ -2009,10 +1925,6 @@ void Camera_SetupForCraft(CameraDef *arg0, s32 arg1, void *arg2, f32 arg3, s32 a
 }
 
 static inline void Camera_ResetState_Explode(Camera *cam) {
-    extern void hal_MtxIdentity(Mtx3x4 *);
-    extern Mtx3x4 g_CamDefaultMtx;
-    extern Camera g_Cameras[1][6];
-
     cam->type = 0;
     cam->mode = 0;
     cam->flags = 0;
@@ -2066,12 +1978,6 @@ static inline void Camera_ResetState_Explode(Camera *cam) {
 }
 
 void Camera_StartExplodeView(CraftDeathArg *arg0) {
-    extern s16 Rand_Next(void);
-    extern double fabs(double);
-    extern CraftDeathArg g_Players[];
-    extern Camera g_TrackCameras[1][4];
-    extern Viewport g_Viewports[];
-
     Vec3f fwd;
     s32 vp = arg0->player;
     Camera *cam = &g_TrackCameras[vp][1];
@@ -2116,10 +2022,6 @@ void Camera_StartExplodeView(CraftDeathArg *arg0) {
 }
 
 static inline void Camera_ResetState_Death(Camera *cam) {
-    extern void hal_MtxIdentity(Mtx3x4 *);
-    extern Mtx3x4 g_CamDefaultMtx;
-    extern Camera g_Cameras[][6];
-
     cam->type = 0;
     cam->mode = 0;
     cam->flags = 0;
@@ -2173,16 +2075,6 @@ static inline void Camera_ResetState_Death(Camera *cam) {
 }
 
 void Camera_StartDeathView(CraftDeathArg *arg0) {
-    extern f64 fabs(f64);
-    extern s32 Rand_Next(void);
-    extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
-    extern void quat_from_cardinal_axis_angle(Quat *, u8, f32);
-    extern void Vec_SafeNormalize(Vec3f *);
-    extern void Vec_Scale(Vec3f *, f32, Vec3f *);
-    extern CraftDeathArg g_Players[];
-    extern Camera g_TrackCameras[][4];
-    extern Viewport g_Viewports[];
-
     Mtx3x4 *orient;
     Camera *cam;
     u16 kind;
@@ -2326,11 +2218,6 @@ void Camera_StartDeathView(CraftDeathArg *arg0) {
 }
 
 void Camera_UpdateTowView(s32 arg0, f32 arg1) {
-    extern void hal_MtxTransformPoint(Mtx3x4 *, Vec3f *, Vec3f *);
-    extern void Vec_SafeNormalize(Vec3f *);
-    extern void Vec_Scale(Vec3f *, f32, Vec3f *);
-    extern PosObj g_CamCutsceneMtx;
-
     if (g_CameraTracking == 0) {
         TrackCamTowSlot *ship = &g_TrackCameraAlt[arg0];
         if (ship->flags & 1) {
@@ -2368,10 +2255,6 @@ void Camera_UpdateTowView(s32 arg0, f32 arg1) {
 }
 
 static inline void Camera_ResetState_Track(Camera *cam) {
-    extern void hal_MtxIdentity(Mtx3x4 *);
-    extern Mtx3x4 g_CamDefaultMtx;
-    extern Camera g_Cameras[1][6];
-
     cam->type = 0;
     cam->mode = 0;
     cam->flags = 0;
@@ -2425,10 +2308,6 @@ static inline void Camera_ResetState_Track(Camera *cam) {
 }
 
 static inline void Camera_HandOff_Track(s32 v, Camera *src, Camera *dst, Mtx3x4 *m, f32 duration, f32 delay) {
-    extern Viewport *g_AltViewport;
-    extern Camera g_TrackCameras[1][4];
-    extern Viewport g_Viewports[];
-
     Camera *hand;
 
     if (src == dst) {
@@ -2465,12 +2344,6 @@ static inline void Camera_HandOff_Track(s32 v, Camera *src, Camera *dst, Mtx3x4 
 }
 
 void Camera_TrackObject(s32 arg0, u16 arg1) {
-    extern ObjNode *Obj_Get(u16);
-    extern void mtx43_decompose_pos_euler(Mtx3x4 *, Vec3f *, Vec3f *);
-    extern Mtx3x4 g_CamCutsceneMtx;
-    extern Camera g_TrackCameras[1][4];
-    extern Viewport g_Viewports[];
-
     Camera *cam = &g_TrackCameras[arg0][3];
     ModelInst *inst;
 
@@ -2516,12 +2389,6 @@ void Camera_TrackObject(s32 arg0, u16 arg1) {
 }
 
 void Camera_UpdateCutscene(s32 arg0, Camera *arg1) {
-    extern s16 Rand_Next(void);
-    extern void hal_MtxTransformPoint(void *, Vec3f *, Vec3f *);
-    extern ObjNode *Obj_Get(u16);
-    extern double fabs(double);
-    extern Viewport g_Viewports[];
-
     Vec3f local;
     f32 side;
     Camera *active;
@@ -2583,10 +2450,6 @@ void Camera_UpdateCutscene(s32 arg0, Camera *arg1) {
 }
 
 static inline void Camera_ResetState_Cutscene(Camera *cam) {
-    extern void hal_MtxIdentity(Mtx3x4 *);
-    extern Mtx3x4 g_CamDefaultMtx;
-    extern Camera g_Cameras[1][6];
-
     cam->type = 0;
     cam->mode = 0;
     cam->flags = 0;
@@ -2640,12 +2503,6 @@ static inline void Camera_ResetState_Cutscene(Camera *cam) {
 }
 
 void Camera_StartCutscene(s32 arg0, char *arg1) {
-    extern ObjNode *Obj_Get(u16);
-    extern CutsceneActor *Actor_Find(char *);
-    extern void mtx43_decompose_pos_euler(Mtx3x4 *, Vec3f *, Vec3f *);
-    extern Camera g_TrackCameras[1][4];
-    extern Viewport g_Viewports[];
-
     Vec3f unusedPos;
     Camera *cam;
 
@@ -2712,10 +2569,6 @@ void Camera_StartCutscene(s32 arg0, char *arg1) {
 }
 
 void Camera_Respawn(s32 arg0, u8 *arg1) {
-    extern ScriptObj *Actor_Find(u8 *);
-    extern u8 *cut_scene_camera_name;
-    extern Viewport g_Viewports[];
-
     PlayerCraftVarsSlot *st = &g_PlayerCraftVars[arg0];
     Camera *obj = g_Viewports[arg0].cam;
 
@@ -2758,10 +2611,6 @@ void Camera_Respawn(s32 arg0, u8 *arg1) {
 }
 
 void Camera_OnRespawn(s32 arg0) {
-    extern void *g_CraftCameraTables[];
-    extern PlayerCraft g_Players[];
-    extern Viewport g_Viewports[];
-
     Camera *t;
     g_Viewports[arg0].cam->flags &= 0xFFFE;
     t = g_Viewports[arg0].cam;
@@ -2773,9 +2622,6 @@ void Camera_OnRespawn(s32 arg0) {
 }
 
 void Camera_RenderViews(void) {
-    extern void hal_MtxIdentity(Mtx3x4 *);
-    extern Viewport g_Viewports[];
-
     s32 i;
 
     for (i = 0; i < 1; i++) {
@@ -2854,36 +2700,25 @@ void Camera_RenderViews(void) {
 }
 
 void Camera_Setup(s32 arg0, s32 arg1, s32 arg2) {
-    extern void *g_CraftCameraTables[];
-    extern PlayerCraft g_Players[];
-
     Camera_SetupForCraft(g_CraftCameraTables[arg1], arg0, (void *)arg2, 0.046875f, g_Players[arg0].savedCamId);
 }
 
 void Camera_ApplyView(s32 arg0, void *arg1) {
-    extern void hal_MtxInverse(s32, void *);
-    extern s32 g_AltViewport;
-    extern Viewport g_Viewports[];
-
     if (g_DrawPlayerList == 1) {
-        (*(void **)((s8 *)(g_AltViewport) + 4)) = arg1;
+        g_AltViewport->cam = (Camera *)arg1;
     } else {
         g_Viewports[*(s32 *)((s8 *)(arg1) + 0xC)].cam = arg1;
     }
-    hal_MtxInverse(arg0 + 0x2C, (unsigned char *)(arg1) + 0x28);
+    hal_MtxInverse((void *)(arg0 + 0x2C), (unsigned char *)(arg1) + 0x28);
 }
 
 void Camera_SetPosEuler(void *arg0, Vec3Raw *arg1, Vec3Raw *arg2) {
-    extern void Mtx_FromPosEuler(void *);
-
-    Mtx_FromPosEuler((u8 *)arg0 + 0x28);
+    Mtx_FromPosEuler((u8 *)arg0 + 0x28, arg1, arg2);
     *(Vec3Raw *)((u8 *)arg0 + 0x10) = *arg1;
     *(Vec3Raw *)((u8 *)arg0 + 0x1C) = *arg2;
 }
 
 void Camera_LookAtMtx(MtxPosView *arg0, MtxPosView *arg1, Vec3f *arg2, f32 arg3) {
-    extern f32 vec3_length(f32 *);
-
     f32 sp10[3];
     f32 len;
     f32 inv;
@@ -2903,12 +2738,8 @@ void Camera_LookAtMtx(MtxPosView *arg0, MtxPosView *arg1, Vec3f *arg2, f32 arg3)
 }
 
 void Camera_StartHandOff(s32 arg0, CameraHandOff *arg1, CameraHandOff *arg2, s32 arg3, f32 arg4, f32 arg5) {
-    extern Viewport *g_AltViewport;
-    extern CameraHandOff g_TrackCameras[];
-    extern Viewport g_Viewports[];
-
     if (arg1 != arg2) {
-        CameraHandOff *dst = &g_TrackCameras[arg0];
+        CameraHandOff *dst = (CameraHandOff *)&g_TrackCameras[arg0][0];
         dst->type = 4;
         dst->blendA = arg1;
         dst->blendB = arg2;
@@ -2940,9 +2771,6 @@ void Camera_StartHandOff(s32 arg0, CameraHandOff *arg1, CameraHandOff *arg2, s32
 }
 
 void Camera_StartTowCutscene(s32 arg0) {
-    extern s32 cut_scene_camera_name;
-    extern Viewport g_Viewports[];
-
     Camera *temp_v1;
 
     if ((g_LoopMode == 0) && ((temp_v1 = g_Viewports[arg0].cam, ((temp_v1->flags & 0x10) == 0)) || (temp_v1->slot == 3))) {
@@ -2977,9 +2805,6 @@ void Camera_InitSlots(void) {
 }
 
 void Camera_ResetDrawList(void) {
-    extern Viewport *g_AltViewport;
-    extern Viewport g_Viewports[];
-
     s32 i;
     if (g_DrawPlayerList == 1) {
         g_AltViewport->view.drawHead = 0;
@@ -3003,10 +2828,6 @@ void Camera_ResetDrawList(void) {
 }
 
 void Camera_Frame(f32 arg0) {
-    extern void hal_MtxInverse(void *, void *);
-    extern Viewport *g_AltViewport;
-    extern Viewport g_Viewports[];
-
     s32 i;
 
     Camera_UpdateAll(arg0);
@@ -3026,8 +2847,6 @@ void Camera_Frame(f32 arg0) {
 }
 
 void Camera_LookAtPoint(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, f32 arg3) {
-    extern f32 vec3_length(f32 *);
-
     f32 sp10[3];
     f32 len;
     f32 inv;

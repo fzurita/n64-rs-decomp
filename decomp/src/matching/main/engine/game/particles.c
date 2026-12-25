@@ -345,6 +345,8 @@ extern s32 heap_free();
 u16 particle_spawn(ParticleEmitterSpawn *arg0, Vec3f *arg1, u16 *arg2, Vec3f *arg3);
 void particle_list_update(ParticleEmitterUpdate *arg0, f32 arg1, Vec3f *arg2, HalSpriteUpdate **arg3, void *arg4);
 
+extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
+
 void particles_init(void) {
     extern ParticlePoolSlot *heap_alloc(u32, s32);
     extern ParticlePoolSlot *particle_pool;
@@ -367,7 +369,6 @@ void particles_init(void) {
 
 s32 actor_particle_emitter_handler(GameObj *arg0, u16 arg1, void *arg2) {
     extern void *heap_alloc(s32, s32);
-    extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
     extern void actor_destroy(u16);
     extern ShadowFrame *Obj_GetFrame(u16);
 
@@ -510,7 +511,6 @@ s32 actor_particle_emitter_handler(GameObj *arg0, u16 arg1, void *arg2) {
 }
 
 u16 particle_spawn(ParticleEmitterSpawn *arg0, Vec3f *arg1, u16 *arg2, Vec3f *arg3) {
-    extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
     extern u16 actor_create(void *, ChildCreateMsg *, s32, s32);
     extern u16 Obj_MakeRef(u16, u16);
     extern Particle *particle_pool;
@@ -816,7 +816,6 @@ void particle_list_update(ParticleEmitterUpdate *arg0, f32 arg1, Vec3f *arg2, Ha
 }
 
 static __inline__ void init_emitter_defaults(ParticleEmitterParams *em, ParticleOriginFrame *arg1) {
-    extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
     extern s32 g_ParticleSprites;
 
     s32 tmp;
@@ -921,7 +920,6 @@ void particles_shutdown(void) {
 }
 
 void particle_emitter_cfg_init(ParticleEmitterInitParams *arg0, ParticleOriginFrame *arg1) {
-    extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
     extern s32 g_ParticleSprites;
 
     s32 tmp;

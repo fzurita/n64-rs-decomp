@@ -188,11 +188,22 @@ extern void actor_send_msg(u16, s32, void *);
 s32 actor_get_faction(u16 arg0);
 void ai_predict_target_pos(Body30 *arg0, Body30 *arg1, f32 arg2, Vec3 *arg3);
 
-static inline void ai_target_link_clear(AiTarget *t) {
-    extern void actor_list_remove(u16, GameObj *);
-    extern u16 actor_list_iter_begin(u16, ObjListIter *);
-    extern GameObj *Obj_Get(u16);
+extern void hal_VecCross(Vec3 *, Vec3 *, Vec3 *);
+extern void quat_rotate_vector(Quat *, Vec3 *, Vec3 *);
+extern s32 World_LineOfSight(Vec3 *, Vec3 *, void *, WorldHit *);
+extern s32 coll_ray_vs_model(void *, Vec3 *, Vec3 *, WorldHit *);
+extern u16 List_Next(void *);
+extern GameObj *Obj_Get(u16);
+extern void *Obj_GetFrame(u16);
+extern s16 Rand_Next(void);
+extern u16 actor_list_iter_begin(u16, void *);
+extern void actor_list_remove(u16, void *);
+extern void coll_model_world_center_get(void *, void *);
+extern f32 hal_VecNormalize(Vec3 *);
+extern f32 three_component_dot_product(void *, void *);
+extern f32 vec3_length(void *);
 
+static inline void ai_target_link_clear(AiTarget *t) {
     if (t->active == 1 && t->id != 0xFFFF) {
         if (actor_list_iter_begin(t->group, NULL) != 0xFFFF) {
             actor_list_remove(t->node, Obj_Get(t->node));
@@ -204,8 +215,6 @@ static inline void ai_target_link_clear(AiTarget *t) {
 }
 
 static inline u8 ai_target_link_set(AiTarget *t, u16 id) {
-    extern GameObj *Obj_Get(u16);
-
     if (id != 0xFFFF) {
         t->node = actor_list_add(t->group, Obj_Get(id));
         if (t->node != 0xFFFF) {
@@ -220,9 +229,6 @@ static inline u8 ai_target_link_set(AiTarget *t, u16 id) {
 }
 
 static inline u8 ai_target_in_range_ex(ObjFrame *f, f32 range, f32 cosLimit, ObjFrame *tf, f32 *outDist) {
-    extern f32 vec3_length(Vec3 *);
-    extern f32 three_component_dot_product(Vec3 *, Vec3 *);
-
     Vec3 d;
     d.x = tf->pos.x - f->pos.x;
     d.y = tf->pos.y - f->pos.y;
@@ -238,12 +244,6 @@ static inline u8 ai_target_in_range_ex(ObjFrame *f, f32 range, f32 cosLimit, Obj
 }
 
 s32 ai_acquire_target(AiRec *ai, s32 mode1, s32 mode2, f32 dt) {
-    extern s32 Rand_Next(void);
-    extern u16 List_Next(ObjListIter *);
-    extern u16 actor_list_iter_begin(u16, ObjListIter *);
-    extern GameObj *Obj_Get(u16);
-    extern ObjFrame *Obj_GetFrame(u16);
-
     AiTarget *t = &ai->target;
     ObjListIter it;
     u16 lists[8];
@@ -420,10 +420,6 @@ s32 ai_acquire_target(AiRec *ai, s32 mode1, s32 mode2, f32 dt) {
 }
 
 s32 ai_has_valid_target(AiRec *arg0) {
-    extern s32 actor_list_remove(u16, void *);
-    extern u16 actor_list_iter_begin(u16, s32);
-    extern GameObj *Obj_Get(u16);
-
     AiTarget *s0 = &arg0->target;
     if (s0->enabled == 0) return 0;
     if (s0->active == 0) return 0;
@@ -451,13 +447,6 @@ s32 ai_has_valid_target(AiRec *arg0) {
 }
 
 s32 ai_is_target_in_alt_cone(AiRec *arg0) {
-    extern f32 vec3_length(Vec3 *);
-    extern f32 three_component_dot_product(Vec3 *, Vec3 *);
-    extern void actor_list_remove(u16, GameObj *);
-    extern u16 actor_list_iter_begin(u16, s32);
-    extern GameObj *Obj_Get(u16);
-    extern Frame18 *Obj_GetFrame(u16);
-
     AiTarget *t = &arg0->target;
     if (t->enabled == 0) {
         return 0;
@@ -509,9 +498,6 @@ s32 ai_is_target_in_alt_cone(AiRec *arg0) {
 }
 
 static inline u8 ai_target_in_range_xz(Frame18 *myFrame, f32 radius, f32 cosLimit, Frame18 *tgtFrame) {
-    extern f32 vec3_length(Vec3 *);
-    extern f32 three_component_dot_product(Vec3 *, Vec3 *);
-
     Vec3 d;
     f32 dist2;
     f32 dot;
@@ -538,11 +524,6 @@ static inline u8 ai_target_in_range_xz(Frame18 *myFrame, f32 radius, f32 cosLimi
 }
 
 s32 ai_is_target_in_cone(AiRec *arg0) {
-    extern s32 actor_list_remove(u16, void *);
-    extern u16 actor_list_iter_begin(u16, s32);
-    extern GameObj *Obj_Get(u16);
-    extern Frame18 *Obj_GetFrame(u16);
-
     AiTarget *s0 = &arg0->target;
     u16 id;
 
@@ -570,11 +551,6 @@ s32 ai_is_target_in_cone(AiRec *arg0) {
 }
 
 s32 Ai_TargetInCone(AiRec *arg0, f32 arg1, f32 arg2) {
-    extern s32 actor_list_remove(u16, void *);
-    extern u16 actor_list_iter_begin(u16, s32);
-    extern GameObj *Obj_Get(u16);
-    extern Frame18 *Obj_GetFrame(u16);
-
     AiTarget *s0 = &arg0->target;
     u16 id;
 
@@ -597,23 +573,20 @@ s32 Ai_TargetInCone(AiRec *arg0, f32 arg1, f32 arg2) {
 }
 
 void ai_weapon_burst_update(AiRec *ai, AiGun *gun, f32 arg2, f32 arg3) {
-    extern s32 Rand_Next(void);
-    extern s32 Obj_Get(u16);
-
     if (gun->callback != NULL && ((gun->timer -= arg2) <= 0.0f || gun->delay > 0.0f)) {
         if (gun->delay > 0.0f) {
             gun->delay -= arg2;
             if (gun->delay <= 0.0f && gun->armed != 0) {
                 gun->delay = 0.0f;
                 gun->burst++;
-                if (gun->callback(Obj_Get(ai->myId), (s8)gun->burst) != 0) {
+                if (gun->callback((s32)Obj_Get(ai->myId), (s8)gun->burst) != 0) {
                     gun->callback = NULL;
                 }
             }
         } else if (gun->armed != 0) {
             gun->delay = 0.0f;
             gun->burst = 0;
-            if (gun->callback(Obj_Get(ai->myId), 0) != 0) {
+            if (gun->callback((s32)Obj_Get(ai->myId), 0) != 0) {
                 gun->callback = NULL;
             }
             gun->shot++;
@@ -640,11 +613,6 @@ void ai_weapon_burst_update(AiRec *ai, AiGun *gun, f32 arg2, f32 arg3) {
 }
 
 static inline f32 calc_ang(Body30 *arg1, Vec3 *target, Vec3 *outAxis) {
-    extern void hal_VecCross(Vec3 *, Vec3 *, Vec3 *);
-    extern f32 vec3_length(Vec3 *);
-    extern void hal_VecNormalize(Vec3 *);
-    extern f32 three_component_dot_product(Vec3 *, Vec3 *);
-
     Vec3 diff;
     Vec3 axis;
     f32 dot, len, ang;
@@ -663,10 +631,6 @@ static inline f32 calc_ang(Body30 *arg1, Vec3 *target, Vec3 *outAxis) {
 }
 
 static inline Body30 *get_target_frame(AiRec *arg0, Body30 *buf) {
-    extern u16 actor_list_iter_begin(u16, s32);
-    extern GameObj *Obj_Get(u16);
-    extern void coll_model_world_center_get(void *, Body30 *);
-
     GameObj *obj = Obj_Get(actor_list_iter_begin(arg0->target.group, 0));
     if (obj->inst == NULL) {
         return obj->frame;
@@ -677,7 +641,6 @@ static inline Body30 *get_target_frame(AiRec *arg0, Body30 *buf) {
 }
 
 void ai_turn_toward_lead_target(AiRec *arg0, Body30 *arg1, f32 arg2, f32 arg3) {
-    extern void quat_rotate_vector(Quat *, Vec3 *, Vec3 *);
 
     Body30 tmpBody;
     Vec3 target;
@@ -732,12 +695,6 @@ void quicksort_f32_s32_pairs(f32 *keys, u16 *ids, s32 lo, s32 hi) {
 }
 
 s32 spatial_raycast_entity_list(Frame18 *arg0, u16 arg1, AiRayQuery *arg2) {
-    extern u16 List_Next(void *);
-    extern u16 actor_list_iter_begin(u16, void *);
-    extern GameObj *Obj_Get(u16);
-    extern s32 World_LineOfSight(Vec3 *, Vec3 *, void *, WorldHit *);
-    extern s32 coll_ray_vs_model(void *, Vec3 *, Vec3 *, WorldHit *);
-
     WorldHit hit;
     s32 id;
     u16 cur;
@@ -805,13 +762,6 @@ next_iter:
 }
 
 s32 spatial_cone_query_entities(AiConeQuery *q) {
-    extern f32 vec3_length(Vec3 *);
-    extern f32 three_component_dot_product(Vec3 *, Vec3 *);
-    extern u16 List_Next(void *);
-    extern u16 actor_list_iter_begin(u16, void *);
-    extern GameObj *Obj_Get(u16);
-    extern void coll_model_world_center_get(void *, Vec3 *);
-
     s32 it[2];
     Vec3 d;
     f32 keys[32];
@@ -879,8 +829,6 @@ sort:
 }
 
 static inline s32 ai_obj_get_side(u16 id) {
-    extern GameObj *Obj_Get(u16);
-
     GameObj *obj = Obj_Get(id);
     if (obj->ai != NULL) {
         return obj->ai->side;
@@ -984,12 +932,6 @@ s32 ai_check_line_of_fire(AiRec *arg0, void *arg1, AiGun *arg2, f32 *arg3) {
 
 f32 AiMove_AvoidTerrain(Vec3 *origin, Vec3 *dir, u16 selfId, u16 *outId, f32 range, f32 stopDist,
                        f32 *outDist, Vec3 *outNormal, u8 flags, u8 *outHits) {
-    extern u16 List_Next(void *);
-    extern u16 actor_list_iter_begin(u16, void *);
-    extern GameObj *Obj_Get(u16);
-    extern s32 World_LineOfSight(Vec3 *, Vec3 *, void *, WorldHit *);
-    extern s32 coll_ray_vs_model(void *, Vec3 *, Vec3 *, WorldHit *);
-
     WorldHit hit;
     s32 it[2];
     Vec3 delta;
@@ -1060,14 +1002,12 @@ f32 AiMove_AvoidTerrain(Vec3 *origin, Vec3 *dir, u16 selfId, u16 *outId, f32 ran
 }
 
 s32 Ai_OnDestroyed(AiRec *arg0, u8 arg1, LevelActor *arg2, u8 arg3, void *arg4) {
-    extern Vec3 *Obj_GetFrame(u16);
-
     Params6 *f = (Params6 *)arg4;
     if (arg0->isClone == 0) {
         arg2->objId = 0xFFFF;
         if (arg1 == 0 && arg0->despawnFlag == 0 && arg0->noRespawn == 0) {
             if (arg3 == 1) {
-                arg2->pos = *Obj_GetFrame(arg0->myId);
+                arg2->pos = *(Vec3 *)Obj_GetFrame(arg0->myId);
             }
             Map_AllocNode(arg2, &arg2->pos);
         }
@@ -1095,8 +1035,6 @@ s32 Ai_OnDestroyed(AiRec *arg0, u8 arg1, LevelActor *arg2, u8 arg3, void *arg4) 
 }
 
 void Ai_SaveState(AiRec *arg0, LevelActor *arg1) {
-    extern Vec3 *Obj_GetFrame(u16);
-
     Vec3 sp10;
     Vec3 *temp_v0;
     if (arg0->isClone == 0) {
@@ -1155,9 +1093,6 @@ f32 ai_get_hp_percent(void *arg0) {
 }
 
 s32 pose_point_in_xz_cone(Vec3 *arg0, f32 arg1, f32 arg2, Vec3 *arg3) {
-    extern f32 vec3_length();
-    extern f32 three_component_dot_product();
-
     f32 sp10[3];
     f32 *temp_s0;
     f32 temp_f0;
@@ -1190,9 +1125,6 @@ s32 pose_point_in_xz_cone(Vec3 *arg0, f32 arg1, f32 arg2, Vec3 *arg3) {
 }
 
 s32 ray_point_in_cone(Vec3 *arg0, f32 arg1, f32 arg2, Vec3 *arg3, f32 *arg4) {
-    extern f32 vec3_length();
-    extern f32 three_component_dot_product();
-
     f32 sp10[3];
     f32 *temp_s0;
     f32 temp_f0;
@@ -1217,11 +1149,6 @@ s32 ray_point_in_cone(Vec3 *arg0, f32 arg1, f32 arg2, Vec3 *arg3, f32 *arg4) {
 }
 
 s32 ray_point_in_xz_cone_axis(Frame18 *arg0, f32 arg1, f32 arg2, Vec3 *arg3, s32 arg4, Vec3 *arg5) {
-    extern void hal_VecCross(Vec3 *, Vec3 *, Vec3 *);
-    extern f32 vec3_length(Vec3 *);
-    extern f32 hal_VecNormalize(Vec3 *);
-    extern f32 three_component_dot_product(Vec3 *, Vec3 *);
-
     Vec3 sp10;
     Vec3 sp20;
     f32 dot;
@@ -1251,11 +1178,6 @@ s32 ray_point_in_xz_cone_axis(Frame18 *arg0, f32 arg1, f32 arg2, Vec3 *arg3, s32
 }
 
 f32 pose_angle_and_axis_to_point(Frame18 *arg0, Vec3 *arg1, Vec3 *arg2) {
-    extern void hal_VecCross(Vec3 *, Vec3 *, Vec3 *);
-    extern f32 vec3_length(Vec3 *);
-    extern void hal_VecNormalize(Vec3 *);
-    extern f32 three_component_dot_product(Vec3 *, Vec3 *);
-
     Vec3 diff;
     Vec3 axis;
     f32 dot, len, ang;
@@ -1274,11 +1196,6 @@ f32 pose_angle_and_axis_to_point(Frame18 *arg0, Vec3 *arg1, Vec3 *arg2) {
 }
 
 f32 pose_angle_axis_dist_to_point(Frame18 *arg0, Vec3 *arg1, Vec3 *arg2, f32 *arg3) {
-    extern void hal_VecCross(Vec3 *, Vec3 *, Vec3 *);
-    extern f32 vec3_length(Vec3 *);
-    extern f32 hal_VecNormalize(Vec3 *);
-    extern f32 three_component_dot_product(Vec3 *, Vec3 *);
-
     Vec3 sp10;
     Vec3 sp20;
     f32 dot;
@@ -1313,8 +1230,6 @@ s32 Ai_IsVisible(void *arg0, f32 arg1) {
 }
 
 s32 actor_get_faction(u16 arg0) {
-    extern void *Obj_Get(u16);
-
     void *temp_v0;
     void *temp_v1;
 
@@ -1327,8 +1242,6 @@ s32 actor_get_faction(u16 arg0) {
 }
 
 void Ai_SetMode(void *arg0, s16 arg1) {
-    extern s32 Obj_Get();
-
     void *temp_v0;
 
     (*(s16 *)((s8 *)(arg0) + (0x19A))) = arg1;
@@ -1341,8 +1254,6 @@ s16 ai_get_faction(void *arg0) {
 }
 
 void ai_target_cone_init(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
-    extern s16 Rand_Next(void);
-
     f32 temp_f0;
 
     (*(f32 *)((s8 *)(arg0) + (0x114))) = __cosf(arg1 * 0.017453292f);
@@ -1357,10 +1268,6 @@ void ai_target_cone_init(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
 }
 
 s32 ai_get_target_pose(void *arg0, s32 arg1) {
-    extern s32 actor_list_iter_begin();
-    extern s32 Obj_Get();
-    extern s32 coll_model_world_center_get();
-
     void *temp_s0;
 
     temp_s0 = Obj_Get(actor_list_iter_begin((*(u16 *)((s8 *)(arg0) + (0x130))), 0) & 0xFFFF);
@@ -1368,21 +1275,15 @@ s32 ai_get_target_pose(void *arg0, s32 arg1) {
         return (*(s32 *)((s8 *)(temp_s0) + (8)));
     }
     c_memcpy((void *)arg1, (void *)(*(s32 *)((s8 *)(temp_s0) + (8))), 0x30);
-    coll_model_world_center_get((*(s32 *)((s8 *)(temp_s0) + (0xC))), arg1);
+    coll_model_world_center_get((void *)(*(s32 *)((s8 *)(temp_s0) + (0xC))), (void *)arg1);
     return arg1;
 }
 
 s32 ai_get_target_id(void *arg0) {
-    extern s32 actor_list_iter_begin();
-
     return actor_list_iter_begin((*(u16 *)((s8 *)(arg0) + (0x130))), 0) & 0xFFFF;
 }
 
 void ai_clear_target(s32 arg0) {
-    extern s32 actor_list_remove();
-    extern s32 actor_list_iter_begin();
-    extern s32 Obj_Get();
-
     void *temp_s0;
 
     temp_s0 = arg0 + 0x114;
@@ -1405,8 +1306,6 @@ void actor_entry_clear_dead(void *arg0) {
 }
 
 void ai_predict_target_pos(Body30 *arg0, Body30 *arg1, f32 arg2, Vec3 *arg3) {
-    extern f32 vec3_length(Vec3 *);
-
     Vec3 diff;
     f32 dist;
     f32 t;
@@ -1521,10 +1420,6 @@ void ai_weapon_slot_set_sub_delay(void *arg0, f32 arg1) {
 }
 
 void ai_apply_aim_spread(AiRec *arg0, ObjFrame *arg1, u8 arg2) {
-    extern s32 Rand_Next(void);
-    extern void hal_VecCross(Vec3 *, Vec3 *, Vec3 *);
-    extern void quat_rotate_vector(Quat *, Vec3 *, Vec3 *);
-
     Vec3 sp10;
     Quat sp20;
     Quat sp30;
@@ -1607,8 +1502,6 @@ s32 Ai_GetChoice(u8 *arg0, s32 arg1, u8 *arg2) {
 }
 
 s32 Ai_GetRandomChoice(u8 *arg0, u8 *arg1) {
-    extern s16 Rand_Next(void);
-
     if (*arg0 != 0) {
         s32 r;
         u8 *dst;

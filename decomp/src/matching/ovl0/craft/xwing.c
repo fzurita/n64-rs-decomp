@@ -271,6 +271,8 @@ extern void Trails_Create(CraftHandlerVars *, s32, void *);
 extern void craft_contrail_free(s32);
 extern void craft_contrail_reset(s32);
 
+extern PlayerView g_Viewports[];
+
 void Xwing_Init(XwingVars *xv, s32 player, s16 status) {
     extern Bind24 g_CtrlBindings[];
     extern s32 g_CtrlHeldTime[][16];
@@ -352,7 +354,6 @@ void Xwing_Control(XwingVars *arg0, f32 arg1) {
     extern CraftSlot g_PlayerCraftVars[];
     extern u16 g_CtrlBindings[][18];
     extern f32 g_CtrlHeldTime[][16];
-    extern PlayerView g_Viewports[];
 
     CraftSlot *cv = &g_PlayerCraftVars[arg0->craft_idx];
     f32 cam_dist;
@@ -473,7 +474,6 @@ void Xwing_Control(XwingVars *arg0, f32 arg1) {
 
 void Xwing_FireLasers(LaserArg *arg0, u32 arg1, Vec3f *arg2) {
     extern CraftFireSlot g_PlayerCraftVars[];
-    extern PlayerView g_Viewports[];
 
     Mat3x4 mat;
     Vec3f dir;
@@ -514,7 +514,6 @@ void Xwing_FireLasers(LaserArg *arg0, u32 arg1, Vec3f *arg2) {
 void Xwing_Update(XwingVars *arg0, f32 arg1) {
     extern u16 g_CtrlBindings[][18];
     extern PlayerEntry g_Players[];
-    extern PlayerView g_Viewports[];
 
     Vec3f muzzle;
     u16 target;
@@ -579,7 +578,6 @@ void Xwing_Update(XwingVars *arg0, f32 arg1) {
 
 s32 Xwing_Handler(GameObj *arg0, u16 arg1, void *arg2) {
     extern PlayerHandlerEntry g_Players[];
-    extern PlayerView g_Viewports[];
 
     s32 *vars = arg0->vars;
     CraftHandlerVars *cv;

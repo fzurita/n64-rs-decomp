@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl1/fx/font_atlas (17 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: ovl1/frontend/select_level (17 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
 enum BridgePopupState {
@@ -42,7 +42,7 @@ typedef struct HalLight {
     u8 pad38[0x20];
 } HalLight;
 typedef struct {
-    void *root;
+    struct ListNode *root;
     HalLight *lights;
     s32 f08;
     s32 f0C;
@@ -117,7 +117,7 @@ typedef struct FontLayer {
     u16 rows;
     u16 *tiles;
     s16 *positions;
-    u8 pad14[4];
+    u32 flags;
     f32 x;
     f32 y;
     u8 pad20[4];
@@ -230,7 +230,7 @@ extern s32 g_BridgeSong;
 extern s32 g_BridgeHumVoice;
 extern s32 g_BridgeLevelScene;
 extern s32 g_BridgeLevelBackdrop;
-extern Sprite g_BridgeCardCopy;
+extern FontLayer g_BridgeCardCopy;
 extern s32 g_BridgeStatus;
 extern s32 g_BridgeGlowText;
 extern s32 g_BridgeSpeech;
@@ -266,6 +266,23 @@ extern Rgba g_BridgeCraftLockedTint;
 extern Pos2 g_BridgeShipSlotPos[9][8];
 extern s32 g_PlayerCtrlFlags;
 extern u8 g_GameState[];
+extern FontLayer *g_BridgeCardA;
+extern FontLayer *g_BridgeCardB;
+extern Rgba g_BridgeCraftAvailTint;
+extern u8 g_BridgeGlowPending;
+extern BridgeIcon g_BridgeIcons[7];
+extern BridgeModel g_BridgeLevelObjs[4];
+extern HalLight g_BridgeLights[4];
+extern s32 g_BridgePool;
+extern IconLayer g_BridgeShipLayers[9];
+extern Pos2 g_BridgeShipPos[9];
+extern f32 g_BridgeShipScaleX[9];
+extern f32 g_BridgeShipScaleY[9];
+extern u8 g_BridgeSpeechDone;
+extern s32 g_BridgeTitleFade;
+extern u32 g_BridgeUnlockMask;
+extern HalView g_BridgeView;
+extern u32 g_RenderFrameCount;
 
 extern void Model_InitSystem(s32);
 extern s32 dl_append_rect_arg_b_set(s32);
@@ -289,28 +306,28 @@ extern void Font_SetLayoutMode(s32, s32, s32);
 extern void sndVolume(s32, s32, s32);
 extern void *Hangar_ExtractModelName(char *);
 extern s32 backdrop_jpeg_create(char *, s32, s32, s32, s32, s32);
-extern Sprite *Backdrop_GetLayer(s32);
+extern FontLayer *Backdrop_GetLayer(s32);
 extern s32 jpeg_stream_start(s32);
 extern s32 sndSeqPlay(s32, s32, void *, s32);
 extern void pad_records_pump(void);
 extern void ring_cursor_zeroer(void);
 extern void dl_frame_seal(void);
 extern void frame_post_seal_gc(void);
-extern void dl_segment_begin(View *);
+extern void dl_segment_begin(void *);
 extern void dc0_retry_wait(void);
 extern s32 LayerPool_BuildDrawList(s32);
 extern void pad_button_states_update(void);
 extern void FontFade_Update(s32, f32, f32);
-extern u8 Fade_Update(s32, View *, f32);
+extern u8 Fade_Update(s32, void *, f32);
 extern f32 frame_timer_step_dt(void);
 extern void attract_state_word_set_a(s32);
 extern void hal_MtxInverse(void *, HalMatrix *);
 extern void sincos_rotate_buffer_scaled(HalMatrix *, f32);
 extern f32 __sinf(f32);
-extern void Particle_UncacheModel(s32);
+extern void Particle_UncacheModel(void *);
 extern f32 math_ease_in_out_quad(f32);
 extern u32 Input_GetMenuKeys(u8);
-extern void FontGlow_Start(s32, s32, s32);
+extern void FontGlow_Start(s32, void *, s32);
 extern u8 FontFade_IsBusy(s32);
 extern u8 FontGlow_IsIdle(s32);
 extern void jpeg_stream_request(s32, char *);
@@ -365,29 +382,25 @@ void Bridge_SetHighlight(u8 index, u8 slot, f32 alpha);
 void Bridge_UpdateSpeech(f32 arg0);
 void Bridge_FadeMusic(void);
 
-void Bridge_Init(u8 arg0, u32 arg1, u32 arg2) {
-    extern void hal_MtxIdentity(HalMatrix *);
-    extern s32 sprintf(char *, void *, ...);
-    extern char *string_table_get(u16);
-    extern void Model_SetDrawFlags(ModelInst *, s32, s32, s32);
-    extern void ui_layer_list_insert_sorted(s32, Sprite *, s32);
-    extern void LayerPool_SetVisible(s32, Sprite *, s32);
-    extern void *Font_SetText(s32, char *, s32, s16, s16);
-    extern void Font_SetLayerColour(s32, s32, void *);
-    extern s32 sndFXStart(s32, s32, s32);
-        extern s32 g_BridgeCraftAvailTint;
-    extern u8 g_BridgeGlowPending;
-    extern u8 g_BridgeSpeechDone;
-    extern s32 g_BridgeUnlockMask;
-    extern HalLight g_BridgeLights[4];
-    extern HalView g_BridgeView;
-    extern s32 g_BridgePool;
-    extern BridgeModel g_BridgeLevelObjs[4];
-    extern Sprite *g_BridgeCardA;
-    extern Sprite *g_BridgeCardB;
-    extern s32 g_BridgeTitleFade;
-    extern s32 g_RenderFrameCount;
+extern void hal_MtxIdentity(HalMatrix *);
+extern u8 FontFade_SetText(s32, void *);
+extern void FontGlow_StartErase(s32);
+extern FontLayer *Font_GetLayer(s32, u16);
+extern void Font_SetLayerAlpha(s32, u16, u8);
+extern void Font_SetLayerColour(s32, u16, void *);
+extern void *Font_SetText(s32, const void *, s32, s16, s16);
+extern void LayerPool_SetVisible(s32, void *, s32);
+extern void Model_SetDrawFlags(void *, void *, s32, s32);
+extern s16 Rand_Next(void);
+extern void rot_matrix_angle_neg_call(void *, f32);
+extern s32 sndFXKeyOff(s32);
+extern s32 sndFXStart(s32, s32, s32);
+extern s32 sprintf(char *, const char *, ...);
+extern char *string_table_get(s32);
+extern void ui_layer_list_insert_sorted(s32, void *, s32);
+extern void vec3_add_inplace(void *, f32, f32, f32);
 
+void Bridge_Init(u8 arg0, u32 arg1, u32 arg2) {
     char buf[40];
     u32 i;
 
@@ -541,12 +554,6 @@ void Bridge_Init(u8 arg0, u32 arg1, u32 arg2) {
         g_BridgeView.root = &(m)->node; \
     } while (0)
 s32 Bridge_Run(void) {
-    extern void Font_SetLayerAlpha(s32, s32, u8);
-    extern View g_BridgeView;
-    extern s32 g_BridgePool;
-    extern LevelObj g_BridgeLevelObjs[4];
-    extern s32 g_BridgeTitleFade;
-
     g_BridgeDt = frame_timer_step_dt();
     pad_records_pump();
     pad_button_states_update();
@@ -587,9 +594,6 @@ s32 Bridge_Run(void) {
 }
 
 static __inline__ void Bridge_StopGlowText(void) {
-    extern void FontGlow_StartErase(s32);
-    extern void sndFXKeyOff(s32);
-
     FontGlow_StartErase(g_BridgeGlowText);
     if (g_BridgeVoice != -1) {
         sndFXKeyOff(g_BridgeVoice);
@@ -598,21 +602,6 @@ static __inline__ void Bridge_StopGlowText(void) {
 }
 
 void Bridge_Update(void) {
-    extern void hal_MtxIdentity(HalMatrix *);
-    extern void vec3_add_inplace(HalMatrix *, f32, f32, f32);
-    extern void rot_matrix_angle_neg_call(HalMatrix *, f32);
-    extern s32 string_table_get(s32);
-    extern void Model_SetDrawFlags(s32, void *, s32, s32);
-    extern void FontFade_SetText(s32, s32);
-    extern s32 sndFXStart(s32, s32, s32);
-    extern s32 sprintf(char *, const char *, ...);
-        extern s8 g_BridgeGlowPending;
-    extern s8 g_BridgeSpeechDone;
-    extern s32 g_BridgeUnlockMask;
-    extern s32 g_BridgePool;
-    extern BridgeObj g_BridgeLevelObjs[4];
-    extern s32 g_BridgeTitleFade;
-
     HalMatrix view;
     u8 scratch;
 
@@ -821,20 +810,14 @@ void Bridge_Update(void) {
     g_BridgeIcons[idx].flags |= 0x20; \
     do { \
         ListNode *n = &g_BridgeIcons[idx].node; \
-        n->next = g_BridgeView; \
+        n->next = g_BridgeView.root; \
         if (n->next != NULL) { \
             n->next->prev = n; \
         } \
         n->prev = NULL; \
-        g_BridgeView = n; \
+        g_BridgeView.root = n; \
     } while (0)
 void Bridge_UpdateCamera(void) {
-    extern s32 Rand_Next(void);
-    extern void vec3_add_inplace(void *, f32, f32, f32);
-    extern void rot_matrix_angle_neg_call(void *, f32);
-    extern ListNode *g_BridgeView;
-    extern BridgeIcon g_BridgeIcons[7];
-
     f32 angles[3] = {-67.0f, 9.37f, 82.82f};
     Vec3 spots[3] = {{-11.31f, 3.39f, 4.71f}, {-1.47f, 3.39f, -12.15f}, {12.27f, 3.39f, 1.59f}};
     Vec3 upv = {0.0f, 1.0f, 0.0f};
@@ -879,13 +862,6 @@ void Bridge_UpdateCamera(void) {
 }
 
 void Bridge_CheckExit(void) {
-    extern void *string_table_get(s32);
-    extern s32 FontFade_SetText(s32, void *);
-    extern s32 FontGlow_StartErase(s32);
-    extern s32 sndFXStart(s32, s32, s32);
-    extern s32 sndFXKeyOff(s32);
-    extern u8 g_BridgeGlowPending;
-
     u8 cond = 0;
 
     if (((g_BridgeStateA == 2) || (g_BridgeStateA == 3)) && (g_BridgePopup == 0) && (g_BridgeGlowDir == 0)) {
@@ -921,8 +897,6 @@ void Bridge_CheckExit(void) {
 }
 
 void Bridge_UpdateGlow(void) {
-    extern u8 g_BridgeGlowPending;
-
     if ((g_BridgeGlowPending != 0) && FontGlow_IsIdle(g_BridgeGlowText)) {
         g_BridgeGlowDir = 1;
         g_BridgeGlowPending = 0;
@@ -952,22 +926,6 @@ void Bridge_UpdateGlow(void) {
 }
 
 void Bridge_UpdateModels(f32 dt) {
-    extern s16 Rand_Next(void);
-    extern void Model_SetDrawFlags(void *, void *, s32, s32);
-    extern void LayerPool_SetVisible(void *, FontLayer *, s32);
-    extern void Font_SetLayerAlpha(s32, s32, u8);
-    extern void sndFXStart(s32, s32, s32);
-    extern u32 g_RenderFrameCount;
-    extern f32 g_BridgeShipScaleX[9];
-    extern f32 g_BridgeShipScaleY[9];
-    extern LightBlock g_BridgeLights;
-    extern void *g_BridgePool;
-    extern LevelObj g_BridgeLevelObjs[4];
-    extern FontLayer *g_BridgeCardA;
-    extern FontLayer *g_BridgeCardB;
-    extern FontLayer g_BridgeShipLayers[9];
-    extern ShipPos g_BridgeShipPos[9];
-
     f32 pulse;
     f32 c;
     f32 base;
@@ -998,10 +956,10 @@ void Bridge_UpdateModels(f32 dt) {
     if ((g_BridgePopup == 1 || g_BridgePopup == 3) && g_BridgeStateA != 4) {
         pulse *= g_BridgeIntro;
     }
-    g_BridgeLights.color[2] = pulse;
-    g_BridgeLights.lightY = g_BridgeLightY;
-    g_BridgeLights.color[0] = pulse * 0.25f;
-    g_BridgeLights.color[1] = pulse * 0.4f;
+    g_BridgeLights[2].color.z = pulse;
+    g_BridgeLights[3].pos.y = g_BridgeLightY;
+    g_BridgeLights[2].color.x = pulse * 0.25f;
+    g_BridgeLights[2].color.y = pulse * 0.4f;
 
     if (g_BridgePopup != 2 && g_BridgeStateA != 4) {
         if ((g_RenderFrameCount & 1) == 0 || g_RenderFrameCount < 2 || g_BridgeOpening == 0) {
@@ -1079,11 +1037,11 @@ void Bridge_UpdateModels(f32 dt) {
         u32 mask = Level_GetCraftMaskBasic(g_BridgeCurrLevel);
         u32 bit = (1 << i) & ~0x100;
         if (mask & bit) {
-            g_BridgeShipLayers[i].rgba[3] = (u8)(u32)c;
-            g_BridgeShipLayers[i].scaleX = sx * g_BridgeShipScaleX[i];
-            g_BridgeShipLayers[i].scaleY = sy * g_BridgeShipScaleY[i];
-            g_BridgeShipLayers[i].x = (f32)g_BridgeShipPos[i].x - ((g_BridgeShipLayers[i].scaleX * 64.0f - 64.0f) * 0.5f);
-            g_BridgeShipLayers[i].y = (f32)g_BridgeShipPos[i].y - ((g_BridgeShipLayers[i].scaleY * 64.0f - 64.0f) * 0.5f);
+            g_BridgeShipLayers[i].rgba.a = (u8)(u32)c;
+            g_BridgeShipLayers[i].sx = sx * g_BridgeShipScaleX[i];
+            g_BridgeShipLayers[i].sy = sy * g_BridgeShipScaleY[i];
+            g_BridgeShipLayers[i].x = (f32)g_BridgeShipPos[i].x - ((g_BridgeShipLayers[i].sx * 64.0f - 64.0f) * 0.5f);
+            g_BridgeShipLayers[i].y = (f32)g_BridgeShipPos[i].y - ((g_BridgeShipLayers[i].sy * 64.0f - 64.0f) * 0.5f);
             LayerPool_SetVisible(g_BridgePool, &g_BridgeShipLayers[i], c != 0.0f);
         }
     }
@@ -1110,13 +1068,11 @@ void Bridge_UpdateModels(f32 dt) {
 }
 
 void Bridge_UpdateIcons(void) {
-    extern TriObj g_BridgeIcons[7];
-
     u32 i;
     u32 j;
 
     for (i = 0; i < 7; i++) {
-        TriObj *obj = &g_BridgeIcons[i];
+        TriObj *obj = (TriObj *)&g_BridgeIcons[i];
         obj->f0C = 0;
         obj->f08 = 0;
         obj->f04 = 0;
@@ -1207,12 +1163,6 @@ void Bridge_UpdateIcons(void) {
 }
 
 void Bridge_LoadCraftIcons(s32 pool) {
-    extern s32 sprintf(char *, char *, ...);
-    extern void ui_layer_list_insert_sorted(s32, IconLayer *, s32);
-    extern f32 g_BridgeShipScaleX[];
-    extern f32 g_BridgeShipScaleY[];
-    extern IconLayer g_BridgeShipLayers[];
-
     char path[0x20];
     NameList9 names = {{"xwing", "ywing", "awing", "vwing", "speeder", "falcon", "interceptor", "t16", "xwing"}};
     HalMat mat;
@@ -1247,11 +1197,6 @@ void Bridge_LoadCraftIcons(s32 pool) {
 }
 
 void Bridge_ShowCraftInfo(s32 pool, u8 level) {
-    extern void LayerPool_SetVisible(s32, IconLayer *, s32);
-    extern Rgba g_BridgeCraftAvailTint;
-    extern IconLayer g_BridgeShipLayers[];
-    extern Pos2 g_BridgeShipPos[];
-
     u32 maskA;
     u32 maskB;
     s32 count;
@@ -1288,11 +1233,6 @@ void Bridge_ShowCraftInfo(s32 pool, u8 level) {
 }
 
 void Bridge_SetBriefingText(u8 arg0, s32 unused1) {
-    extern s32 sprintf(char *, void *, ...);
-    extern void *string_table_get(s32);
-    extern void *Font_SetText(s32, void *, s32, s32, s32);
-    extern void Font_SetLayerColour(s32, s32, void *);
-
     char buf[256];
     u8 i;
     s32 cnt = 0;
@@ -1316,10 +1256,6 @@ void Bridge_SetBriefingText(u8 arg0, s32 unused1) {
 }
 
 void Bridge_UpdateBriefing(f32 arg0) {
-    extern s32 sndFXStart(s32, s32, s32);
-    extern s32 sndFXKeyOff(s32);
-    extern u8 g_BridgeSpeechDone;
-
     u16 sp10[2] = { 0, 0xFFFF };
 
     switch (FontGlow_Update(g_BridgeGlowText, arg0)) {
@@ -1359,12 +1295,6 @@ void Bridge_UpdateBriefing(f32 arg0) {
 }
 
 void Bridge_InitFonts(s32 unused0) {
-    extern void Font_SetLayerAlpha(s32, u8, s32);
-    extern void *Font_GetLayer(s32, s32);
-    extern void *Font_SetText(s32, void *, s32, s32, s32);
-    extern void Font_SetLayerColour(s32, u8, void *);
-    extern s32 g_BridgePool;
-
     u8 i;
 
     Font_SetText(0, "XX", 6, -0x100, 0x72);
@@ -1410,13 +1340,6 @@ void Bridge_InitFonts(s32 unused0) {
         Font_SetLayerAlpha(0, (base) + 1, (arrowR) ? (u8)(u32)((f32)a * (__sinf(g_BridgeClock / 9.0f) * 0.5f + 0.5f)) : 0); \
     }
 void Bridge_SetHighlight(u8 index, u8 slot, f32 alpha) {
-    extern void LayerPool_SetVisible(void *, FontLayer *, s32);
-    extern void Font_SetLayerAlpha(s32, u16, u8);
-    extern FontLayer *Font_GetLayer(s32, u16);
-    extern u32 g_BridgeUnlockMask;
-    extern void *g_BridgePool;
-    extern void *g_BridgeTitleFade;
-
     FontLayer *text;
     s16 left;
     s16 right;
@@ -1424,14 +1347,11 @@ void Bridge_SetHighlight(u8 index, u8 slot, f32 alpha) {
     u8 a;
     u8 arrowL = index != 0;
     u8 arrowR = (g_BridgeUnlockMask & (1 << (index + 1))) != 0;
-    BRIDGE_PLACE_HIGHLIGHT(FontFade_GetFront(g_BridgeTitleFade), 4, index, arrowL, arrowR, alpha)
-    BRIDGE_PLACE_HIGHLIGHT(FontFade_GetBack(g_BridgeTitleFade), 7, (u8)slot, arrowL, arrowR, alpha)
+    BRIDGE_PLACE_HIGHLIGHT(FontFade_GetFront((void *)g_BridgeTitleFade), 4, index, arrowL, arrowR, alpha)
+    BRIDGE_PLACE_HIGHLIGHT(FontFade_GetBack((void *)g_BridgeTitleFade), 7, (u8)slot, arrowL, arrowR, alpha)
 }
 
 void Bridge_Shutdown(void) {
-    extern s32 g_BridgeView;
-    extern s32 g_BridgePool;
-
     sndSilence();
     do {
 
@@ -1449,11 +1369,6 @@ void Bridge_UpdateSpeech(f32 arg0) {
 }
 
 void Bridge_FadeMusic(void) {
-    extern void Model_SetDrawFlags(s32, s32, s32, s32);
-    extern s32 g_BridgeView;
-    extern s32 g_BridgePool;
-    extern BridgeObj g_BridgeLevelObjs[4];
-
     sndSeqVolume(0, 0x190, g_BridgeSong, 1);
     sndVolume(0, 0x190, 0xFE);
     if (g_BridgeSpeech != 0) {

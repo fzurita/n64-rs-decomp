@@ -43,10 +43,11 @@ extern s32 sndRemoveEmitter();
 extern s32 sndSilence();
 extern s32 sndIsIdle();
 
+extern LoadedSongSlot g_loaded_songs[16];
+
 void sound_bank_init(void) {
     extern s32 drive_ring_post_open(s32, s32, s32, void *, s32);
     extern void sndPushGroup(void *, s32, s32, void *, void *);
-    extern LoadedSongSlot g_loaded_songs[16];
     extern void *g_sound_sdir_data;
     extern void *g_sound_pool_data;
     extern void *g_sound_proj_data;
@@ -86,7 +87,6 @@ void sound_listener_init(void) {
 
 s32 sound_load_song_data(s32 thread, s32 songId) {
     extern s32 drive_ring_post_open(s32, s32, s32, char *, s32);
-    extern LoadedSongSlot g_loaded_songs[16];
 
     s32 i;
     for (i = 0; i < 16; i++) {
@@ -190,7 +190,6 @@ s32 Audio_PushGroup(u16 arg0) {
 
 void Audio_FreeSong(s32 arg0) {
     extern void heap_free(void *);
-    extern LoadedSongSlot g_loaded_songs[16];
 
     s32 i;
     if (arg0 == -1) {
@@ -211,7 +210,6 @@ void Audio_FreeSong(s32 arg0) {
 }
 
 void *sound_get_song_data(s32 arg0) {
-    extern LoadedSongSlot g_loaded_songs[16];
 
     s32 i;
     for (i = 0; i < 16; i++) {

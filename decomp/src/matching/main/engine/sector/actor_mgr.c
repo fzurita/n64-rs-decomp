@@ -205,7 +205,15 @@ typedef struct { EvictGameObj *obj; u16 next; u16 prev; } EvictPoolNode;
 extern u16 g_nodeFreeHead;
 extern s32 next_free_obj;
 extern u16 g_ObjListAttached[];
+extern VoidPoolNode *nodes_pool;
+extern void *obj_pool;
+extern void **free_obj;
+extern Slab *g_objMemPagesSmall;
+extern Slab *g_objMemPagesLarge;
 
+extern void *heap_alloc(s32, s32);
+extern void heap_free(void *);
+extern void hob_inst_get_hardpoint_indexed(void *, void *, s32, s32 *, void *, void *, s32);
 extern void c_memcpy(void *, void *, s32);
 extern void hal_MtxMul(Matrix *, Matrix *, Matrix *);
 extern void hal_MtxTransformPoint(Matrix *, Vec3f *, Vec3f *);
@@ -216,14 +224,11 @@ void actor_destroy(u16 arg0);
 void actor_evict_oldest_unlocked(void);
 
 void actor_list_init(void) {
-    extern void *heap_alloc(s32, s32);
-    extern PoolNode *nodes_pool;
-
     s32 i;
 
     nodes_pool = heap_alloc(0x4000, 0);
     for (i = 0; i < 0x800; i++) {
-        nodes_pool[i].obj = 0;
+        nodes_pool[i].obj = NULL;
         nodes_pool[i].prev = i - 1;
         nodes_pool[i].next = i + 1;
     }
@@ -238,8 +243,6 @@ void actor_list_init(void) {
 }
 
 s32 actor_list_alloc_node(Holder *arg0) {
-    extern PoolNode *nodes_pool;
-
     u16 id = g_nodeFreeHead;
 
     if (id == 0xFFFF) {
@@ -251,7 +254,7 @@ s32 actor_list_alloc_node(Holder *arg0) {
     }
     nodes_pool[id].prev = 0xFFFF;
     nodes_pool[id].next = 0xFFFF;
-    nodes_pool[id].obj = 0;
+    nodes_pool[id].obj = NULL;
     if (arg0 != NULL) {
         arg0->items[arg0->count++] = id;
     }
@@ -259,8 +262,6 @@ s32 actor_list_alloc_node(Holder *arg0) {
 }
 
 u16 actor_list_add(u16 arg0, ObjNode *arg1) {
-    extern ObjPoolNode *nodes_pool;
-
     u8 prio;
     u16 id;
     u16 cur;
@@ -307,8 +308,6 @@ u16 actor_list_add(u16 arg0, ObjNode *arg1) {
 }
 
 void actor_list_remove(u16 arg0, Holder *arg1) {
-    extern VoidPoolNode *nodes_pool;
-
     s32 i;
 
     for (i = arg1->count - 1; i >= 0; i--) {
@@ -335,8 +334,6 @@ void actor_list_remove(u16 arg0, Holder *arg1) {
 }
 
 s32 actor_send_msg(u16 list, u32 msg, void *data) {
-    extern MsgPoolNode *nodes_pool;
-
     u16 node = list;
     while (node != 0xFFFF) {
         u16 next;
@@ -369,10 +366,6 @@ s32 actor_send_msg(u16 list, u32 msg, void *data) {
 }
 
 void actor_buf_alloc(MemGameObj *arg0) {
-    extern void *heap_alloc(s32, s32);
-    extern Slab *g_objMemPagesSmall;
-    extern Slab *g_objMemPagesLarge;
-
     Slab **head;
     Slab *slab;
 
@@ -434,10 +427,6 @@ void actor_buf_alloc(MemGameObj *arg0) {
 }
 
 void actor_buf_free(void *arg0) {
-    extern void heap_free(void *);
-    extern Slab *g_objMemPagesSmall;
-    extern Slab *g_objMemPagesLarge;
-
     MemGameObj *obj = (MemGameObj *)arg0;
     Slab **head;
     Slab *page;
@@ -491,9 +480,6 @@ void actor_buf_free(void *arg0) {
 }
 
 void actor_destroy(u16 arg0) {
-    extern DestroyPoolNode *nodes_pool;
-    extern DestroyGameObj **free_obj;
-
     DestroyGameObj *obj = nodes_pool[arg0].obj;
 
     if (obj != NULL) {
@@ -529,8 +515,6 @@ void actor_destroy(u16 arg0) {
 }
 
 u16 List_Next(ObjListIter *it) {
-    extern VoidPoolNode *nodes_pool;
-
     u16 node = it->next;
 
     if (node != nodes_pool[it->cur].next) {
@@ -556,8 +540,6 @@ u16 List_Next(ObjListIter *it) {
 }
 
 s32 actor_list_pose_iter_next(ObjListIter *arg0) {
-    extern FramePoolNode *nodes_pool;
-
     u16 id = arg0->next;
 
     if (id != nodes_pool[arg0->cur].next) {
@@ -583,8 +565,6 @@ s32 actor_list_pose_iter_next(ObjListIter *arg0) {
 }
 
 void List_Free(u16 node) {
-    extern VoidPoolNode *nodes_pool;
-
     while (node != 0xFFFF) {
         void *obj = nodes_pool[node].obj;
         u16 next = nodes_pool[node].next;
@@ -608,17 +588,12 @@ void List_Free(u16 node) {
     }
 }
 
-#define GET_OBJ_FRAME(id) ((nodes_pool[(id)].obj != NULL) ? nodes_pool[(id)].obj->frame : NULL)
+#define GET_OBJ_FRAME(id) ((nodes_pool[(id)].obj != NULL) ? ((GameObj *)nodes_pool[(id)].obj)->frame : NULL)
 static inline u16 ref_get_id(u16 ref) {
-    extern RefEntry *nodes_pool;
-
-    if (nodes_pool[ref].next == 0xFFFF) return 0xFFFF; return nodes_pool[nodes_pool[ref].next].obj->id;
+    if (nodes_pool[ref].next == 0xFFFF) return 0xFFFF; return ((GameObj *)nodes_pool[nodes_pool[ref].next].obj)->id;
 }
 
 s32 Attach_Handler(GameObj *arg0, u32 arg1, void *arg2) {
-    extern void hob_inst_get_hardpoint_indexed(void *, s32, s32, s32 *, ObjFrame *, s32, s32);
-    extern RefEntry *nodes_pool;
-
     AttachVars *vars = arg0->vars;
     u16 msg = (u16)arg1;
     ObjFrame *pf;
@@ -742,14 +717,11 @@ s32 Attach_Handler(GameObj *arg0, u32 arg1, void *arg2) {
 }
 
 static inline u16 obj_create(void *handler, void *params, s32 flags, s8 prio) {
-    extern AttachPoolNode *nodes_pool;
-    extern AttachGameObj **free_obj;
-
     AttachGameObj *obj;
     if (next_free_obj < 0) {
         u16 n = nodes_pool[1].prev;
         while (n != 0xFFFF) {
-            if (nodes_pool[n].obj != NULL && nodes_pool[n].obj->lock == 0) {
+            if (nodes_pool[n].obj != NULL && ((AttachGameObj *)nodes_pool[n].obj)->lock == 0) {
                 actor_destroy(n);
                 break;
             }
@@ -766,17 +738,15 @@ static inline u16 obj_create(void *handler, void *params, s32 flags, s8 prio) {
     obj->groupCount = 0;
     obj->lock = 0;
     obj->prio = prio;
-    obj->id = actor_list_alloc_node(obj);
+    obj->id = actor_list_alloc_node((Holder *)obj);
     nodes_pool[obj->id].obj = obj;
-    actor_list_add(0, obj);
-    actor_buf_alloc(obj);
+    actor_list_add(0, (ObjNode *)obj);
+    actor_buf_alloc((MemGameObj *)obj);
     actor_send_msg(obj->id, 1, params);
     return obj->id;
 }
 
 u16 Attach_CreateOffset(u16 parentId, void *offset) {
-    extern AttachPoolNode *nodes_pool;
-
     AttachCreateParams p;
     u16 id;
     p.mode = 2;
@@ -784,7 +754,7 @@ u16 Attach_CreateOffset(u16 parentId, void *offset) {
     p.parentId = parentId;
     p.flags = 0;
     p.frame = NULL;
-    id = obj_create(&Attach_Handler, &p, 1, nodes_pool[parentId].obj->prio + 1);
+    id = obj_create(&Attach_Handler, &p, 1, ((AttachGameObj *)nodes_pool[parentId].obj)->prio + 1);
     if (id != 0xFFFF) {
         f32 dt = 1.0f / 30.0f;
         actor_send_msg(id, 3, &dt);
@@ -793,15 +763,13 @@ u16 Attach_CreateOffset(u16 parentId, void *offset) {
 }
 
 u16 Attach_CreateRelative(u16 parentId, void *frame) {
-    extern AttachPoolNode *nodes_pool;
-
     AttachCreateParams p;
     u16 id;
     p.mode = 0;
     p.frame = frame;
     p.parentId = parentId;
     p.flags = 0;
-    id = obj_create(&Attach_Handler, &p, 1, nodes_pool[parentId].obj->prio + 1);
+    id = obj_create(&Attach_Handler, &p, 1, ((AttachGameObj *)nodes_pool[parentId].obj)->prio + 1);
     if (id != 0xFFFF) {
         f32 dt = 1.0f / 30.0f;
         actor_send_msg(id, 3, &dt);
@@ -810,14 +778,11 @@ u16 Attach_CreateRelative(u16 parentId, void *frame) {
 }
 
 static inline u16 obj_create_locator(void *handler, void *params, s32 flags, s8 prio) {
-    extern AttachPoolNode *nodes_pool;
-    extern AttachGameObj **free_obj;
-
     AttachGameObj *obj;
     if (next_free_obj < 0) {
         u16 n = nodes_pool[1].prev;
         while (n != 0xFFFF) {
-            if (nodes_pool[n].obj != NULL && nodes_pool[n].obj->lock == 0) {
+            if (nodes_pool[n].obj != NULL && ((AttachGameObj *)nodes_pool[n].obj)->lock == 0) {
                 actor_destroy(n);
                 break;
             }
@@ -834,18 +799,15 @@ static inline u16 obj_create_locator(void *handler, void *params, s32 flags, s8 
     obj->groupCount = 0;
     obj->lock = 0;
     obj->prio = prio;
-    obj->id = actor_list_alloc_node(obj);
+    obj->id = actor_list_alloc_node((Holder *)obj);
     nodes_pool[obj->id].obj = obj;
-    actor_list_add(0, obj);
-    actor_buf_alloc(obj);
+    actor_list_add(0, (ObjNode *)obj);
+    actor_buf_alloc((MemGameObj *)obj);
     actor_send_msg(obj->id, 1, params);
     return obj->id;
 }
 
 u16 Attach_CreateAtLocator(u16 parentId, char *name, void *offset) {
-    extern void hob_inst_get_hardpoint_indexed(void *, char *, s32, s32 *, void *, void *, s32);
-    extern AttachPoolNode *nodes_pool;
-
     AttachGameObj *parent = nodes_pool[parentId].obj;
     AttachCreateParams p;
     u8 frame[0x30];
@@ -872,16 +834,11 @@ u16 Attach_CreateAtLocator(u16 parentId, char *name, void *offset) {
 }
 
 void actor_list_shutdown(void) {
-    extern s32 heap_free();
-    extern s32 nodes_pool;
-
     heap_free(nodes_pool);
-    nodes_pool = 0;
+    nodes_pool = NULL;
 }
 
 u16 actor_list_iter_begin(u16 arg0, ObjListIter *arg1) {
-    extern VoidPoolNode *nodes_pool;
-
     while (arg0 != 0xFFFF) {
         if (nodes_pool[arg0].obj != NULL) {
             if (arg1 != NULL) {
@@ -901,8 +858,6 @@ u16 actor_list_iter_begin(u16 arg0, ObjListIter *arg1) {
 }
 
 s32 actor_list_pose_iter_begin(u16 arg0, ObjListIter *arg1) {
-    extern FramePoolNode *nodes_pool;
-
     while (arg0 != 0xFFFF) {
         FrameGameObj *obj = nodes_pool[arg0].obj;
         if (obj != NULL && obj->frame != 0) {
@@ -923,23 +878,17 @@ s32 actor_list_pose_iter_begin(u16 arg0, ObjListIter *arg1) {
 }
 
 void actor_pool_init(void) {
-    extern s32 heap_alloc();
-    extern s32 obj_pool;
-    extern s32 free_obj;
-    extern s32 g_objMemPagesSmall;
-    extern s32 g_objMemPagesLarge;
-
     s32 *var_a1;
     s32 temp_v0;
     s32 var_a0;
     s32 var_a2;
 
     obj_pool = heap_alloc(0x2D00, 0);
-    temp_v0 = heap_alloc(0x300, 0);
+    temp_v0 = (s32)heap_alloc(0x300, 0);
     var_a2 = 0xBF;
-    var_a1 = temp_v0 + 0x2FC;
-    free_obj = temp_v0;
-    var_a0 = obj_pool + 0x2CC4;
+    var_a1 = (s32 *)(temp_v0 + 0x2FC);
+    free_obj = (void **)temp_v0;
+    var_a0 = (s32)obj_pool + 0x2CC4;
     do {
         *var_a1 = var_a0;
         var_a1 -= 1;
@@ -947,18 +896,12 @@ void actor_pool_init(void) {
         var_a0 -= 0x3C;
     } while (var_a2 >= 0);
     next_free_obj = 0xBF;
-    g_objMemPagesLarge = 0;
-    g_objMemPagesSmall = 0;
+    g_objMemPagesLarge = NULL;
+    g_objMemPagesSmall = NULL;
 }
 
 void actor_pool_shutdown(void) {
-    extern void heap_free(void *);
-    extern void *obj_pool;
-    extern void *free_obj;
-    extern MemPageLink *g_objMemPagesSmall;
-    extern MemPageLink *g_objMemPagesLarge;
-
-    MemPageLink *p;
+    Slab *p;
 
     while (next_free_obj < 0xBF) {
         actor_evict_oldest_unlocked();
@@ -978,15 +921,12 @@ void actor_pool_shutdown(void) {
 }
 
 u16 Obj_CreateAlt(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    extern AltPoolNode *nodes_pool;
-    extern AltGameObj **free_obj;
-
     AltGameObj *obj;
 
     if (next_free_obj < 0) {
         u16 id = nodes_pool[1].prev;
         while (id != 0xFFFF) {
-            if (nodes_pool[id].obj != NULL && nodes_pool[id].obj->lock == 0) {
+            if (nodes_pool[id].obj != NULL && ((AltGameObj *)nodes_pool[id].obj)->lock == 0) {
                 actor_destroy(id);
                 break;
             }
@@ -1004,11 +944,11 @@ u16 Obj_CreateAlt(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     obj->groupCount = 0;
     obj->lock = 0;
     obj->prio = arg3;
-    obj->id = actor_list_alloc_node(obj);
+    obj->id = actor_list_alloc_node((Holder *)obj);
     nodes_pool[obj->id].obj = obj;
-    actor_list_add(0, obj);
-    actor_buf_alloc(obj);
-    actor_send_msg(obj->id, 8, arg1);
+    actor_list_add(0, (ObjNode *)obj);
+    actor_buf_alloc((MemGameObj *)obj);
+    actor_send_msg(obj->id, 8, (void *)arg1);
     if (((u32)obj << 1) & 1U) {
         do {
             obj->prio = arg3;
@@ -1018,14 +958,11 @@ u16 Obj_CreateAlt(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 }
 
 u16 actor_create(void *handler, void *params, s32 flags, s8 prio) {
-    extern CreatePoolNode *nodes_pool;
-    extern CreateGameObj **free_obj;
-
     CreateGameObj *obj;
     if (next_free_obj < 0) {
         u16 n = nodes_pool[1].prev;
         while (n != 0xFFFF) {
-            if (nodes_pool[n].obj != NULL && nodes_pool[n].obj->lock == 0) {
+            if (nodes_pool[n].obj != NULL && ((CreateGameObj *)nodes_pool[n].obj)->lock == 0) {
                 actor_destroy(n);
                 break;
             }
@@ -1042,37 +979,31 @@ u16 actor_create(void *handler, void *params, s32 flags, s8 prio) {
     obj->groupCount = 0;
     obj->lock = 0;
     obj->prio = prio;
-    obj->id = actor_list_alloc_node(obj);
+    obj->id = actor_list_alloc_node((Holder *)obj);
     nodes_pool[obj->id].obj = obj;
-    actor_list_add(0, obj);
-    actor_buf_alloc(obj);
+    actor_list_add(0, (ObjNode *)obj);
+    actor_buf_alloc((MemGameObj *)obj);
     actor_send_msg(obj->id, 1, params);
     return obj->id;
 }
 
 s32 Obj_Get(u16 arg0) {
-    extern s32 nodes_pool;
-
-    return (*(s32 *)(((arg0 * 8) + nodes_pool)));
+    return (s32)nodes_pool[arg0].obj;
 }
 
 s32 Obj_GetFrame(u16 arg0) {
-    extern s32 nodes_pool;
-
     s32 var_v0;
-    void *temp_a0;
+    FrameGameObj *temp_a0;
 
-    temp_a0 = (*(s32 **)(((arg0 * 8) + nodes_pool)));
+    temp_a0 = nodes_pool[arg0].obj;
     var_v0 = 0;
     if (temp_a0 != NULL) {
-        var_v0 = (*(s32 *)((s8 *)(temp_a0) + (8)));
+        var_v0 = temp_a0->frame;
     }
     return var_v0;
 }
 
 u16 Obj_MakeRef(s32 arg0, u16 arg1) {
-    extern VoidPoolNode *nodes_pool;
-
     u16 res = 0xFFFF;
     if (arg1 != 0xFFFF) {
         if (nodes_pool[arg1].obj != NULL) {
@@ -1087,8 +1018,6 @@ u16 Obj_MakeRef(s32 arg0, u16 arg1) {
 
 u16 Ref_GetId(u16 arg0)
 {
-    extern VoidPoolNode *nodes_pool;
-
   VoidPoolNode *tbl;
   u16 id;
   if ((arg0 == 0xFFFF) || ((tbl = nodes_pool, (id = tbl[arg0].next) == 0xFFFF)))
@@ -1099,8 +1028,6 @@ u16 Ref_GetId(u16 arg0)
 }
 
 u16 Node_Next(u16 arg0) {
-    extern VoidPoolNode *nodes_pool;
-
     if (arg0 == 0xFFFF) {
         return 0xFFFF;
     }
@@ -1108,11 +1035,9 @@ u16 Node_Next(u16 arg0) {
 }
 
 void actor_evict_oldest_unlocked(void) {
-    extern EvictPoolNode *nodes_pool;
-
     u16 n = nodes_pool[1].prev;
     while (n != 0xFFFF) {
-        if (nodes_pool[n].obj != NULL && nodes_pool[n].obj->lock == 0) {
+        if (nodes_pool[n].obj != NULL && ((EvictGameObj *)nodes_pool[n].obj)->lock == 0) {
             actor_destroy(n);
             return;
         }

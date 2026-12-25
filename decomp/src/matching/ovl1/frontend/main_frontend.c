@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl1/fx/frame_timer (12 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: ovl1/frontend/main_frontend (12 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "rs_enums.h"
 
@@ -182,9 +182,10 @@ s32 Craft_GetSecondaryWeapon(u8 arg0, u8 arg1, u8 arg2);
 u8 Frontend_SelectCraft(u8 *arg0, s32 arg1, s32 arg2);
 u8 Frontend_LevelToChapter(u8 arg0);
 
+extern GameState g_GameState;
+
 void Frontend_Run(GameInfo *info, u8 state, s32 arg2) {
     extern LevelInfo g_LevelParams[];
-    extern GameState g_GameState;
     extern GameInfo g_GameInfo;
 
     g_FrontendState = state;
@@ -451,7 +452,6 @@ u32 Frontend_DebugMenu(u8 mode, void *unused1) {
 
 s32 Level_GetCraftMask(u32 arg0) {
     extern s32 g_LevelParams[];
-    extern GameState g_GameState;
     extern GameInfo g_GameInfo;
 
     s32 mask = 1 << g_LevelParams[arg0];

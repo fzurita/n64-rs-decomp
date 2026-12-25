@@ -72,6 +72,8 @@ extern s32 SongMgr_QueueBoxSong();
 extern s32 SongMgr_ForceBoxSong();
 extern s32 SongMgr_PlayJingle();
 
+extern MissionGameState g_GameState;
+
 void Level_CallInit(void) {
     extern FnEntry g_LevelFuncs[];
 
@@ -203,7 +205,6 @@ s32 Script_SetByte7041c0(s32 arg0, u8 arg1) {
 }
 
 void Script_SetObjectiveBit(s32 arg0, s32 arg1) {
-    extern MissionGameState g_GameState;
 
     if (arg1 >= 1 && arg1 <= 8) {
         MissionGameState *p = &g_GameState;
@@ -216,7 +217,6 @@ void Script_SetObjectiveBit(s32 arg0, s32 arg1) {
 }
 
 void Script_SetBonusBit(s32 arg0) {
-    extern MissionGameState g_GameState;
 
     u32 bit = arg0 - 1;
     if (bit < 8U) {

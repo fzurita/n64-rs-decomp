@@ -64,22 +64,32 @@ extern u32 drive_mount_base_w;
 extern volatile u8 event_service_stop_requested_flag;
 extern volatile s32 pad_gate_msgq_msgq_buf;
 extern u8 g_pad_event_stop_requested;
+extern PadMotorRecord pad_record_entries[4];
+extern PadStatusEntry pad_type_entries[4];
+extern PadReplyRecord joybus_pad_reply_records[4];
+extern u8 pad_motor_ramp_tick_all_channels_msgq[0x18];
 
 extern f32 vi_time_ratio_sample(void);
 extern s32 ftoi_trunc(f32);
 extern s32 motor_rumble_start(PadMotorRecord *);
 extern s32 osMotorStart(PadRecord *);
+extern s32 osMotorInit(void *, void *, s32);
+extern s32 osMotorStop(void *);
 extern void osContInit(void *, void *, void *);
 extern s32 osEepromProbe(void *);
-extern void osYieldThread();
+extern void osYieldThread(void);
+extern void osStopThread(void *);
+extern void osCreateMesgQueue(void *, void *, s32);
+extern s32 osRecvMesg(void *, void *, s32);
+extern s32 osSendMesg(void *, void *, s32);
+extern void osCreateThread(void *, s32, void (*)(void *), void *, void *, s32);
+extern void osStartThread(void *);
+extern void audio_callback_slot_claim(void *);
 void post_to_event_service_queue_if_active(void);
-extern void osStopThread();
 void pad_motor_ramp_tick_all_channels(void);
 void pad_controllers_reset_all(void);
 void event_gate_service_daemon(void);
 s32 pad_records_pump(void);
-extern void audio_callback_slot_claim(void *);
-void post_to_event_service_queue_if_active(void);
 
 extern s32 osContStartQuery();
 extern void osContGetQuery();
@@ -88,12 +98,6 @@ extern s32 osContGetReadData();
 extern void osSetEventMesg();
 
 void pad_motor_ramp_tick_all_channels(void) {
-    extern s32 osMotorInit(void *, PadMotorRecord *, s32);
-    extern s32 osMotorStop(PadMotorRecord *);
-    extern PadMotorRecord pad_record_entries[4];
-    extern u8 pad_motor_ramp_tick_all_channels_msgq[];
-    extern PadStatusEntry pad_type_entries[4];
-
     s32 i;
     for (i = 0; i < 4; i++) {
         if (pad_record_entries[i].motor_active != 0) {
@@ -173,32 +177,26 @@ void pad_motor_ramp_tick_all_channels(void) {
 }
 
 s32 pad_press_record_author(u8 pad_idx, s32 ramp_ptr) {
-    extern PadRecord pad_record_entries[4];
-    extern s32 osRecvMesg();
-    extern s32 osSendMesg();
-
     if (pad_gate_open_flag == 0) {
+        PadRecord *recs;
         osRecvMesg(((s32 *)(&pad_press_record_author_msgq)), 0, 1);
-        pad_record_entries[pad_idx].motor_active = 1;
-        pad_record_entries[pad_idx].state_flags = 1;
-        pad_record_entries[pad_idx].ramp = (u32)(ramp_ptr);
-        pad_record_entries[pad_idx].phase_timer = 0;
-        pad_record_entries[pad_idx].ramp_elapsed = 0;
-        pad_record_entries[pad_idx].sync_latch_id = (*(s32 *)(&g_pad_motor_seq_id_counter))++;
+        recs = (PadRecord *)pad_record_entries;
+        recs[pad_idx].motor_active = 1;
+        recs[pad_idx].state_flags = 1;
+        recs[pad_idx].ramp = (u32)(ramp_ptr);
+        recs[pad_idx].phase_timer = 0;
+        recs[pad_idx].ramp_elapsed = 0;
+        recs[pad_idx].sync_latch_id = (*(s32 *)(&g_pad_motor_seq_id_counter))++;
         if ((*(s32 *)(&g_pad_motor_seq_id_counter)) == -1) {
             g_pad_motor_seq_id_counter = 0;
         }
         osSendMesg(((s32 *)(&pad_press_record_author_msgq)), 0, 0);
-        return pad_record_entries[pad_idx].sync_latch_id;
+        return recs[pad_idx].sync_latch_id;
     }
     return -1;
 }
 
 s32 sync_acquire_release_cycle(s32 sync_id) {
-    extern void osRecvMesg(void *, void *, s32);
-    extern void osSendMesg(void *, void *, s32);
-    extern PadMotorRecord pad_record_entries[4];
-
     s32 pad_idx;
 
     if (pad_gate_open_flag == 0) {
@@ -216,12 +214,6 @@ s32 sync_acquire_release_cycle(s32 sync_id) {
 }
 
 void pad_pak_eeprom_reset_all_channels(void) {
-    extern PadRecord pad_record_entries[4];
-    extern PadType pad_type_entries[4];
-    extern u8 pad_motor_ramp_tick_all_channels_msgq[];
-    extern s32 osMotorInit();
-    extern s32 osMotorStop();
-
     s32 channel_idx;
 
     pad_gate_open_flag = 1;
@@ -240,14 +232,6 @@ void pad_pak_eeprom_reset_all_channels(void) {
 }
 
 void pad_controllers_reset_all(void) {
-    extern s32 osMotorInit(void *, void *, s32);
-    extern void osRecvMesg(void *, void *, s32);
-    extern void osSendMesg(void *, void *, s32);
-    extern void osMotorStop(void *);
-    extern PadMotorRecord pad_record_entries[4];
-    extern s32 pad_motor_ramp_tick_all_channels_msgq;
-    extern PadStatusEntry pad_type_entries[4];
-
     s32 i;
     osRecvMesg(&pad_press_record_author_msgq, NULL, 1);
     for (i = 0; i < 4; i++) {
@@ -266,13 +250,6 @@ void pad_controllers_reset_all(void) {
 }
 
 void event_gate_service_daemon(void) {
-    extern s32 osCreateMesgQueue();
-    extern s32 osRecvMesg();
-    extern s32 osSendMesg();
-    extern s32 joybus_pad_reply_records;
-    extern s32 pad_motor_ramp_tick_all_channels_msgq;
-    extern s32 pad_type_entries;
-
     osCreateMesgQueue(&pad_motor_ramp_tick_all_channels_msgq, &event_gate_msgq_buf_first, 1);
     osSetEventMesg(5, &pad_motor_ramp_tick_all_channels_msgq, 0);
     osContInit(&pad_motor_ramp_tick_all_channels_msgq, &g_pad_connected_bitmask, &pad_type_entries);
@@ -297,30 +274,20 @@ void event_gate_service_daemon(void) {
 }
 
 void pad_records_zero_and_event_service_spawn(void) {
-    extern void osCreateThread(void *, s32, void (*)(void *), void *, void *, s32);
-    extern void osStartThread(void *);
-    extern PadStatus joybus_pad_reply_records[4];
-    extern PadRec pad_record_entries[4];
-
     s32 i;
     for (i = 0; i < 4; i++) {
-        joybus_pad_reply_records[i].f4 = 8;
-        pad_record_entries[i].f69 = 0;
-        pad_record_entries[i].f68 = 0;
-        pad_record_entries[i].f6b = 0;
+        joybus_pad_reply_records[i].pad_rec_type = 8;
+        pad_record_entries[i].probe_tried = 0;
+        pad_record_entries[i].pad_ready = 0;
+        pad_record_entries[i].motor_active = 0;
     }
     event_service_thread_running_flag = 0;
-    osCreateThread(&event_gate_thread, 0, event_gate_service_daemon, NULL, pad_record_entries, 0x76);
+    osCreateThread(&event_gate_thread, 0, (void (*)(void *))event_gate_service_daemon, NULL, pad_record_entries, 0x76);
     osStartThread(&event_gate_thread);
     audio_callback_slot_claim(post_to_event_service_queue_if_active);
 }
 
 s32 pad_records_pump(void) {
-    extern void osRecvMesg(void *, void *, s32);
-    extern void osSendMesg(void *, void *, s32);
-    extern PadReplyRecord joybus_pad_reply_records[4];
-    extern PadStatusEntry pad_type_entries[4];
-
     s32 i;
     if (drive_mount_base_w != 0) {
         osRecvMesg(&pad_press_record_author_msgq, NULL, 1);
@@ -365,23 +332,19 @@ s32 drive_mount_cells_store(u8 mode, u32 mount_base) {
 }
 
 u8 get_pad_record_active_flag(u8 pad_idx) {
-    extern PadRecord pad_record_entries[4];
-
     if (pad_idx >= 4) {
         return 0;
     }
     {
-        PadRecord *tbl = pad_record_entries;
+        PadMotorRecord *tbl = pad_record_entries;
         return tbl[pad_idx].motor_active;
     }
 }
 
 s32 pad_record_flags_clear_by_channel(s32 channel_idx) {
-    extern PadRecord pad_record_entries[4];
-
     u32 ch = channel_idx & 0xFF;
-    PadRecord *tbl;
-    PadRecord *rec;
+    PadMotorRecord *tbl;
+    PadMotorRecord *rec;
 
     if (ch >= 4U) {
         return 0;
@@ -396,8 +359,6 @@ s32 pad_record_flags_clear_by_channel(s32 channel_idx) {
 }
 
 s32 set_pad_gate_flag_and_release_active_pad_records(u8 gate_closed) {
-    extern PadRecord pad_record_entries[4];
-
     if (pad_gate_open_flag == 0) {
         if (gate_closed != 0) {
             s32 i;
@@ -413,8 +374,6 @@ s32 set_pad_gate_flag_and_release_active_pad_records(u8 gate_closed) {
 }
 
 void post_to_event_service_queue_if_active(void) {
-    extern s32 osSendMesg();
-
     if (g_pad_event_stop_requested == 0) {
         osSendMesg(&event_gate_msgq, 0, 0);
     }
@@ -427,13 +386,11 @@ void event_gate_idle_stop_thread(void)
     osYieldThread();
   }
   event_service_stop_requested_flag = 1;
-  osStopThread(((s32)&event_gate_thread));
+  osStopThread((void *)&event_gate_thread);
   return;
 }
 
 void event_gate_reset_start_thread(void) {
-    extern void osStartThread();
-
     event_service_stop_requested_flag = 0;
     osStartThread(&event_gate_thread);
 }
@@ -441,15 +398,12 @@ void event_gate_reset_start_thread(void) {
 void pad_gate_msgq_init(void)
 
 {
-    extern s32 osSendMesg();
-    extern void osCreateMesgQueue();
-
   event_service_stop_requested_flag = 0;
   drive_mount_base_w = 0;
   g_pad_motor_seq_id_counter = 0;
   pad_gate_open_flag = 0;
-  osCreateMesgQueue(((s32)&pad_press_record_author_msgq),((s32)&pad_gate_msgq_msgq_buf),1);
-  osSendMesg(((s32)&pad_press_record_author_msgq),0,0);
+  osCreateMesgQueue((void *)&pad_press_record_author_msgq, (void *)&pad_gate_msgq_msgq_buf, 1);
+  osSendMesg((void *)&pad_press_record_author_msgq, 0, 0);
   pad_records_zero_and_event_service_spawn();
   return;
 }

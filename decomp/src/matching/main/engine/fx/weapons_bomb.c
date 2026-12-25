@@ -24,7 +24,7 @@ typedef struct {
 typedef struct {
     u8 pad0[0x8];
     Mtx3x4 *mtx;
-    s32 fC;
+    void *fC;
 } TargetObj;
 typedef struct {
     u8 pad0[0xB4];
@@ -287,6 +287,10 @@ extern f32 k_bomb_large_lod_dists[];
 extern Vec3 g_WorldUp;
 extern u8 g_InFrontend;
 extern u16 g_weapon_bomb_texmat[];
+extern PlayerStats g_MissionStats;
+extern u8 g_HeightCache[];
+extern u16 g_ObjListShotsB[1];
+extern u16 g_ObjListSolid;
 
 extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
 extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
@@ -315,14 +319,21 @@ extern u8 frustum_sphere_test(void *, void *, Vec3f *, f32, void *);
 extern s32 World_GetSurfaceType(f32, f32, void *);
 extern void ground_shockwave_spawn(Vec3f *, f32);
 extern void water_splash_spawn(Vec3f *, f32, f32, f32, f32, f32);
+extern f32 vec3_length(void *);
+extern f32 three_component_dot_product(void *, void *);
+extern u16 actor_list_iter_begin(u16 list, void *iter);
+extern u16 List_Next(void *iter);
+extern void *Obj_Get(u16 id);
+extern void coll_model_world_center_get(void *, void *);
+extern s32 coll_ray_vs_model(void *inst, void *frame, void *delta, void *hit);
+extern u16 actor_list_add(u16 list, void *obj);
+extern s32 actor_send_msg(u16 id, u32 msg, void *data);
+extern void actor_destroy(u16 id);
+extern f32 World_GetHeight(f32 x, f32 z, void *cache, void *outNorm);
+extern u16 Player_GetObjId(s32 player);
+extern void sndAddEmitter(void *em, void *pos, void *vel, f32 a3, f32 a4, s32 a5, s32 a6, s32 a7, s32 a8);
 
 void Laser_Home(LaserObj *arg0, f32 arg1) {
-    extern f32 vec3_length(Vec3f *);
-    extern f32 three_component_dot_product(Vec3f *, Vec3f *);
-    extern u16 actor_list_iter_begin(u16, s32);
-    extern TargetObj *Obj_Get(u16);
-    extern void coll_model_world_center_get(s32, Mtx3x4 *);
-
     Mtx3x4 mtx;
     Vec3f toTarget;
     Vec3f axis;
@@ -374,11 +385,6 @@ void Laser_Home(LaserObj *arg0, f32 arg1) {
 
 #define NULL ((void *)0)
 static __inline__ u16 Laser_FindTargetAhead(ObjBody *src, f32 lead, u16 ignoreId, u16 list, WorldHit *out) {
-    extern u16 List_Next(void *iter);
-    extern u16 actor_list_iter_begin(u16 list, void *iter);
-    extern GameObj *Obj_Get(u16 id);
-    extern s32 coll_ray_vs_model(void *inst, ObjFrame *frame, Vec3 *delta, WorldHit *hit);
-
     u32 iter[2];
     Vec3 delta;
     u16 cur;
@@ -408,8 +414,6 @@ static __inline__ u16 Laser_FindTargetAhead(ObjBody *src, f32 lead, u16 ignoreId
 }
 
 static __inline__ u16 Laser_Probe(LaserVars *v, f32 dt, WorldHit *hit) {
-    extern u16 g_ObjListSolid;
-
     f32 lead; u16 ignore; do { lead = dt * 3.5f; } while (0);
     if (v->age < 1.0f) {
         ignore = v->ownerId;
@@ -420,20 +424,6 @@ static __inline__ u16 Laser_Probe(LaserVars *v, f32 dt, WorldHit *hit) {
 }
 
 s32 Laser_Create(GameObj *obj, u16 msg, void *data) {
-    extern PlayerStats g_MissionStats;
-    extern u8 g_HeightCache[];
-    extern u16 g_ObjListShotsB;
-    extern f32 vec3_length(Vec3 *v);
-    extern f32 three_component_dot_product(Vec3 *a, Vec3 *b);
-    extern u16 actor_list_add(u16 list, GameObj *obj);
-    extern void actor_send_msg(u16 id, s32 msg, void *data);
-    extern void actor_destroy(u16 id);
-    extern u16 actor_list_iter_begin(u16 list, void *iter);
-    extern GameObj *Obj_Get(u16 id);
-    extern f32 World_GetHeight(f32 x, f32 z, void *cache, void *outNorm);
-    extern u16 Player_GetObjId(s32 player);
-    extern void sndAddEmitter(void *em, Vec3 *pos, Vec3 *vel, f32 a3, f32 a4, s32 a5, s32 a6, s32 a7, s32 a8);
-
     LaserVars *v = (LaserVars *)obj->data;
     DLightParams lp;
     ObjHitMsg m;
@@ -506,7 +496,7 @@ s32 Laser_Create(GameObj *obj, u16 msg, void *data) {
         case SHOT_LASER_GREEN:
         case SHOT_LASER_ATST:
         case SHOT_LASER_TROOPER:
-            actor_list_add(g_ObjListShotsB, obj);
+            actor_list_add(g_ObjListShotsB[0], obj);
             break;
         default:
             actor_list_add(g_ObjListShotsA, obj);
@@ -791,13 +781,6 @@ s32 Laser_Create(GameObj *obj, u16 msg, void *data) {
 }
 
 void Bomb_DamageArea(BombSplashVars *arg0, u16 arg1) {
-    extern s32 actor_send_msg(u16, u32, void *);
-    extern u16 List_Next(ObjListIter *);
-    extern u16 actor_list_iter_begin(u16, ObjListIter *);
-    extern BombTargetObj *Obj_Get(u16);
-    extern void coll_model_world_center_get(void *, Vec3f *);
-    extern u16 g_ObjListSolid;
-
     ObjListIter it;
     BombSplashMsg msg;
     Vec3f delta;
@@ -809,7 +792,7 @@ void Bomb_DamageArea(BombSplashVars *arg0, u16 arg1) {
     id = actor_list_iter_begin(g_ObjListSolid, &it);
     while (id != 0xFFFF) {
         if (id != arg1) {
-            void *inst = Obj_Get(id)->inst;
+            void *inst = ((BombTargetObj *)Obj_Get(id))->inst;
             if (inst != NULL) {
                 f32 r, d2;
                 coll_model_world_center_get(inst, &delta);
@@ -829,21 +812,6 @@ void Bomb_DamageArea(BombSplashVars *arg0, u16 arg1) {
 }
 
 s32 bomb_actor_handler(BombGameObj *arg0, u16 arg1, void *arg2) {
-    extern void actor_list_add(u16, BombGameObj *);
-    extern void actor_send_msg(u16, s32, void *);
-    extern void actor_destroy(u16);
-    extern u16 List_Next(void *);
-    extern u16 actor_list_iter_begin();
-    extern BombColliderObj *Obj_Get(u16);
-    extern f32 World_GetHeight(f32, f32, void *, s32);
-    extern s32 coll_ray_vs_model(void *, BombRay *, Vec3f *, HitResult *);
-    extern u16 Player_GetObjId(s32);
-    extern void sndAddEmitter(s32, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
-    extern s32 g_MissionStats[];
-    extern s32 g_HeightCache;
-    extern u16 g_ObjListShotsB[];
-    extern u16 g_ObjListSolid[];
-
     HitResult hit;
     Vec3f tmpVec;
     BombRay ray;
@@ -951,7 +919,7 @@ s32 bomb_actor_handler(BombGameObj *arg0, u16 arg1, void *arg2) {
             }
             dt2 = *(f32 *)arg2;
             bestId = 0xFFFF;
-            { u16 grp = g_ObjListSolid[0];
+            { u16 grp = g_ObjListSolid;
             bestT = 2.0f;
             msg.iter.delta.x = ray.vel.x * dt2;
             msg.iter.delta.y = ray.vel.y * dt2;
@@ -961,7 +929,7 @@ s32 bomb_actor_handler(BombGameObj *arg0, u16 arg1, void *arg2) {
             if (curId != 0xFFFF) {
                 do {
                     if (skipId == 0xFFFF || skipId != curId) {
-                        void *col = Obj_Get(curId)->collider;
+                        void *col = ((BombColliderObj *)Obj_Get(curId))->collider;
                         if (col != NULL && coll_ray_vs_model(col, &ray, &msg.iter.delta, pHit) != 0) {
                             if (pHit->t < bestT) {
                                 bestT = pHit->t;
@@ -976,7 +944,7 @@ s32 bomb_actor_handler(BombGameObj *arg0, u16 arg1, void *arg2) {
             curId = bestId;
             if (curId != 0xFFFF) {
                 if (g_InFrontend == 0 && bv->owner == Player_GetObjId(0)) {
-                    g_MissionStats[2]++;
+                    g_MissionStats.hitCount++;
                 }
                 msg.dmg.srcId = arg0->id;
                 msg.dmg.ownerId = bv->owner;
@@ -988,10 +956,10 @@ s32 bomb_actor_handler(BombGameObj *arg0, u16 arg1, void *arg2) {
                 goto explode;
             }
 
-            groundY = World_GetHeight(bv->pos.x, bv->pos.z, &g_HeightCache, 0);
+            groundY = World_GetHeight(bv->pos.x, bv->pos.z, g_HeightCache, NULL);
             if (groundY <= bv->pos.y) {
                 bv->pos.y = groundY;
-                if (World_GetSurfaceType(bv->pos.x, bv->pos.z, &g_HeightCache) == 1) {
+                if (World_GetSurfaceType(bv->pos.x, bv->pos.z, g_HeightCache) == 1) {
                     water_splash_spawn(&bv->pos, 0.6f, 1.2f, 1.0f, 2.0f, 0.5f);
                 }
             explode:

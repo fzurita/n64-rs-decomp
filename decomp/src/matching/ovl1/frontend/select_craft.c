@@ -121,8 +121,8 @@ typedef struct HangarRoute {
 } HangarRoute;
 typedef struct GameInfo {
     u32 flags;
-    u8 pad04[6];
-    u8 vol;
+    u8 pad04[4];
+    u8 volume[3];
     u8 pad0B[5];
     u32 nabooKey;
 } GameInfo;
@@ -371,7 +371,43 @@ extern char g_HangarWeaponLines[4][0x30];
 extern u32 g_PlayerCtrlFlags;
 extern s32 g_HangarLabel;
 extern u8 g_HangarLabelCraft;
+extern GameInfo g_GameProgressFlags;
+extern Vec3f g_HangarCamFromPos;
+extern Vec3f g_HangarCamFromTarget;
+extern Vec3f g_HangarCamPos;
+extern Vec3f g_HangarCamTarget;
+extern Vec3f g_HangarEye;
+extern u32 g_HangarHumVoice;
+extern u8 g_HangarLabelColour[];
+extern f32 g_HangarLightSize[8][3];
+extern f32 g_HangarLightY[];
+extern HangarCraftEntry *g_HangarObjs;
+extern char g_HangarParseBuf[];
+extern void *g_HangarPool;
+extern u32 g_HangarSong;
+extern void *g_HangarSpeech;
+extern HalView g_HangarView;
+extern u16 g_shadow_tex_ids[];
+extern HangarRoute g_HangarRoutes[];
 
+extern void Camera_SplineLookAt(void *, void *, Vec3f *, Vec3f *, f32);
+extern void Camera_SplineLookAtEx(void *, void *, Vec3f *, Vec3f *, f32, f32, f32);
+extern void Fade_Begin(void *, void *, f32);
+extern void *FontFade_Create(s32, const char *, s32, s32, s32, s32);
+extern void FontFade_SetText(void *, char *);
+extern void FontFade_Update(void *, f32, f32);
+extern void Font_SetLayerColour(s32, s32, u8 *);
+extern u8 Frustum_TestBox(void *, void *, void *, void *, s32, s32);
+extern void Scroller_RequestStop(void *);
+extern void Vec3_Lerp(void *, void *, void *, f32);
+extern void hal_MtxIdentity(void *);
+extern void hal_MtxSetScale(void *, f32, f32, f32);
+extern void rot_matrix_angle_fill(void *, f32);
+extern void rot_matrix_angle_neg_call(void *, f32);
+extern void sincos_rotate_buffer_scaled(void *, f32);
+extern s32 sprintf(char *, const char *, ...);
+extern char *string_table_get(s32);
+extern void vec3_add_inplace(void *, f32, f32, f32);
 extern void *memset(void *, s32, u32);
 extern void *heap_alloc(s32, s32);
 extern void Model_InitSystem(s32);
@@ -477,32 +513,25 @@ void Hangar_SetLabel(u8 arg0, u8 arg1, f32 arg2);
 
 void Hangar_UpdateVisible(u16 arg0)
 {
-    extern u8 Frustum_TestBox(s32 *, void *, s32, s32, s32, s32);
-    extern s32 g_HangarView;
-    extern HangarEntry *g_HangarObjs;
-
   u16 idx = (u16) arg0;
   HangarEntry *e;
-  u16 flags = (&g_HangarObjs[idx])->f40;
-  if ((flags & 8) || Frustum_TestBox(&g_HangarView, (&g_HangarObjs[idx])->f04 + 0xA, (*(&g_HangarObjs[idx])->f04) + 0x5C, (*(&g_HangarObjs[idx])->f04) + 0x68, (flags >> 4) & 1, (&g_HangarObjs[idx])->f00))
+  u16 flags = (&((HangarEntry *)g_HangarObjs)[idx])->f40;
+  if ((flags & 8) || Frustum_TestBox(&g_HangarView, (&((HangarEntry *)g_HangarObjs)[idx])->f04 + 0xA, (void *)((*(&((HangarEntry *)g_HangarObjs)[idx])->f04) + 0x5C), (void *)((*(&((HangarEntry *)g_HangarObjs)[idx])->f04) + 0x68), (flags >> 4) & 1, (&((HangarEntry *)g_HangarObjs)[idx])->f00))
   {
-    *((s32 *) (((s8 *) g_HangarObjs[idx].f04) + 0xC)) = g_HangarView;
-    if (g_HangarView != 0)
+    if ((*((s32 *) (((s8 *) ((HangarEntry *)g_HangarObjs)[idx].f04) + 0xC)) = g_HangarView.root) != 0)
     {
-      void *temp_v0 = g_HangarObjs[idx].f04;
+      void *temp_v0 = ((HangarEntry *)g_HangarObjs)[idx].f04;
       *((s32 **) (((s8 *) (*((s32 *) (((s8 *) temp_v0) + 0xC)))) + 4)) = (s32 *) (((u8 *) temp_v0) + 0xC);
     }
-    *((s32 *) (((s8 *) g_HangarObjs[idx].f04) + 0x10)) = 0;
-    g_HangarView = (s32) (((u8 *) g_HangarObjs[idx].f04) + 0xC);
-    g_HangarObjs[idx].f271 = 1;
+    *((s32 *) (((s8 *) ((HangarEntry *)g_HangarObjs)[idx].f04) + 0x10)) = 0;
+    g_HangarView.root = (u32) (((u8 *) ((HangarEntry *)g_HangarObjs)[idx].f04) + 0xC);
+    ((HangarEntry *)g_HangarObjs)[idx].f271 = 1;
     return;
   }
-  g_HangarObjs[idx].f271 = 0;
+  ((HangarEntry *)g_HangarObjs)[idx].f271 = 0;
 }
 
 static __inline__ void Hangar_AddEntry(u16 *dst, const char *name, u16 flags) {
-    extern HangarCraftEntry *g_HangarObjs;
-
     *dst = g_HangarObjCount;
     g_HangarObjs[g_HangarObjCount].name = name;
     g_HangarObjs[g_HangarObjCount].flags = flags;
@@ -510,8 +539,6 @@ static __inline__ void Hangar_AddEntry(u16 *dst, const char *name, u16 flags) {
 }
 
 static __inline__ const char *Hangar_ParseLabel(const char *s) {
-    extern char g_HangarParseBuf[];
-
     s32 n = 0;
     s32 j;
     const u8 *p = (const u8 *)s;
@@ -523,30 +550,6 @@ static __inline__ const char *Hangar_ParseLabel(const char *s) {
 }
 
 void Hangar_Init(u8 player, s8 level, u32 craftMask, u8 index) {
-    extern void hal_MtxIdentity(HalMatrix *);
-    extern void vec3_add_inplace(HalMatrix *, f32, f32, f32);
-    extern void sincos_rotate_buffer_scaled(HalMatrix *, f32);
-    extern void rot_matrix_angle_neg_call(HalMatrix *, f32);
-    extern void rot_matrix_angle_fill(HalMatrix *, f32);
-    extern void hal_MtxSetScale(HalMatrix *, f32, f32, f32);
-    extern char *string_table_get(s32);
-    extern void Camera_SplineLookAt(void *, Vec3f *, Vec3f *, Vec3f *, f32);
-    extern void *FontFade_Create(s32, const char *, s32, s32, s32, s32);
-    extern void Font_SetLayerColour(s32, s32, u8 *);
-    extern s32 sprintf(char *, const char *, ...);
-    extern GameInfo g_GameProgressFlags;
-    extern u16 g_shadow_tex_ids[];
-    extern f32 g_HangarLightSize[];
-    extern u8 g_HangarLabelColour[];
-    extern void *g_HangarPool;
-    extern HalView g_HangarView;
-    extern HangarRoute g_HangarRoutes[];
-    extern void *g_HangarSong;
-    extern s32 g_HangarHumVoice;
-    extern void *g_HangarSpeech;
-    extern u32 g_HangarLightY[];
-    extern HangarCraftEntry *g_HangarObjs;
-
     char buf[0x80];
     u32 i;
     u32 lastOne;
@@ -555,13 +558,13 @@ void Hangar_Init(u8 player, s8 level, u32 craftMask, u8 index) {
 
     if (g_GameProgressFlags.flags & 2) {
         g_HangarShadowShape[5] = 0xB;
-        g_HangarLightSize[3] = g_HangarLightSize[3] / 2.0f;
+        g_HangarLightSize[1][0] = g_HangarLightSize[1][0] / 2.0f;
     }
     g_HangarSpeechCut = 0;
     for (i = 0; i < 8; i++) {
         g_HangarSpoken[i] = 0;
     }
-    Speech_Init(0, g_GameProgressFlags.vol);
+    Speech_Init(0, g_GameProgressFlags.volume[2]);
     g_HangarSpeech = NULL;
     g_HangarMenuPlayer = player;
     g_HangarCraftMask = craftMask;
@@ -797,7 +800,7 @@ void Hangar_Init(u8 player, s8 level, u32 craftMask, u8 index) {
     Audio_PushGroup(3);
     sound_load_song_data(g_GameThreadId, 3);
     sound_load_song_data(g_GameThreadId, 4);
-    g_HangarSong = sndSeqPlay(3, 3, sound_get_song_data(3), NULL);
+    g_HangarSong = (u32)sndSeqPlay(3, 3, sound_get_song_data(3), NULL);
     sndVolume(0x7A, 0xFA, 0xFE);
     sndVolume(0x7A, 0x1964, 0xFD);
     g_HangarHumVoice = sndFXStart(0x14, 0x50, 0x40);
@@ -851,8 +854,8 @@ void Hangar_Init(u8 player, s8 level, u32 craftMask, u8 index) {
         if (g_HangarObjs[i].flags & 0x200) {
             g_HangarObjs[i].glow = Glow_Create(g_HangarObjs[i].inst);
         }
-        Hangar_InitList(g_HangarObjs[i].shadow, g_shadow_tex_ids[g_HangarShadowShape[i]], g_HangarShadowColour);
-        g_HangarLightY[i - 1] = 0;
+        Hangar_InitList((ShadowObj *)g_HangarObjs[i].shadow, g_shadow_tex_ids[g_HangarShadowShape[i]], g_HangarShadowColour);
+        g_HangarLightY[i - 1] = 0.0f;
     }
 
     terrain_tex_cache_init(0);
@@ -872,14 +875,6 @@ void Hangar_Init(u8 player, s8 level, u32 craftMask, u8 index) {
 }
 
 s32 Hangar_Run(u8 arg0) {
-    extern void FontFade_Update(void *, f32, f32);
-    extern void Fade_Begin(void *, View *, f32);
-    extern void Scroller_RequestStop(void *);
-    extern void *g_HangarPool;
-    extern View g_HangarView;
-    extern void *g_HangarSpeech;
-    extern HangarObj *g_HangarObjs;
-
     s32 i;
 
     g_HangarDt = frame_timer_step_dt();
@@ -902,8 +897,8 @@ s32 Hangar_Run(u8 arg0) {
     Hangar_SetLabel(arg0, g_HangarSlotToCraft[g_HangarSelected], g_HangarDt);
     Hangar_Draw(arg0);
 
-    g_HangarView.root = NULL;
-    g_HangarView.bitmaps = NULL;
+    ((View *)&g_HangarView)->root = NULL;
+    ((View *)&g_HangarView)->bitmaps = NULL;
     Hangar_UpdateLights();
     Hangar_UpdateVisible(g_HangarTransport1Entry);
     Hangar_UpdateVisible(g_HangarTransport2Entry);
@@ -911,22 +906,22 @@ s32 Hangar_Run(u8 arg0) {
         Hangar_UpdateVisible(g_HangarPlanetEntry);
     }
     for (i = 0; i < (s32)g_HangarEntryTotal; i++) {
-        if ((g_HangarObjs[i].flags & 0x08040000) == 0x40000) {
+        if ((((HangarObj *)g_HangarObjs)[i].flags & 0x08040000) == 0x40000) {
             Hangar_UpdateVisible((u16)i);
         }
     }
-    dl_segment_begin(&g_HangarView);
+    dl_segment_begin((View *)&g_HangarView);
     frame_counter_reset();
 
-    g_HangarView.root = NULL;
-    g_HangarView.bitmaps = LayerPool_BuildDrawList(g_HangarPool);
+    ((View *)&g_HangarView)->root = NULL;
+    ((View *)&g_HangarView)->bitmaps = LayerPool_BuildDrawList(g_HangarPool);
     Hangar_DrawObjects();
     for (i = 0; i < (s32)g_HangarEntryTotal; i++) {
-        if ((g_HangarObjs[i].flags & 0x08060000) == 0x20000) {
+        if ((((HangarObj *)g_HangarObjs)[i].flags & 0x08060000) == 0x20000) {
             Hangar_UpdateVisible((u16)i);
         }
     }
-    dl_segment_begin(&g_HangarView);
+    dl_segment_begin((View *)&g_HangarView);
     dl_frame_seal();
     frame_post_seal_gc();
 
@@ -939,24 +934,13 @@ s32 Hangar_Run(u8 arg0) {
         }
         Fade_Begin(g_HangarPool, &g_HangarView, 24.0f);
     }
-    if (Fade_Update(g_HangarPool, &g_HangarView, g_HangarDt)) {
+    if (Fade_Update(g_HangarPool, (View *)&g_HangarView, g_HangarDt)) {
         return g_HangarResult;
     }
     return 0xFFFFFF;
 }
 
 void Hangar_UpdateLights(void) {
-    extern void vec3_add_inplace(void *, f32, f32, f32);
-    extern void sincos_rotate_buffer_scaled(void *, f32);
-    extern void rot_matrix_angle_neg_call(void *, f32);
-    extern void rot_matrix_angle_fill(void *, f32);
-    extern void hal_MtxSetScale(void *, f32, f32, f32);
-    extern u8 Frustum_TestBox(View *, void *, Vec3f *, Vec3f *, s32, s32);
-    extern f32 g_HangarLightSize[8][3];
-    extern View g_HangarView[];
-    extern f32 g_HangarLightY[8];
-    extern HangarShadowEntry *g_HangarObjs;
-
     Vec3f pos;
     u8 scratch[8];
     f32 sx;
@@ -965,13 +949,13 @@ void Hangar_UpdateLights(void) {
 
     for (i = 0; i < 8; i++) {
         u8 idx = g_HangarLightEntry[i];
-        ListNode *n = &g_HangarObjs[idx].node;
+        ListNode *n = &((HangarShadowEntry *)g_HangarObjs)[idx].node;
         void *mtx;
         f32 rad;
 
-        pos = g_HangarObjs[idx].pos;
+        pos = ((HangarShadowEntry *)g_HangarObjs)[idx].pos;
         if (g_HangarLightY[i] != pos.y) {
-            Hangar_SetEntryFlag(g_HangarObjs[idx].shadow, (u8)((((pos.y - 26.0f) / 3.3500004f) * 128.0f) + 130.0f));
+            Hangar_SetEntryFlag((ShadowPolyList *)((HangarShadowEntry *)g_HangarObjs)[idx].shadow, (u8)((((pos.y - 26.0f) / 3.3500004f) * 128.0f) + 130.0f));
             g_HangarLightY[i] = pos.y;
         }
         sx = g_HangarLightSize[i][0];
@@ -979,33 +963,33 @@ void Hangar_UpdateLights(void) {
         pos.y = 29.35f;
         mtx = (u8 *)n + 0x1C;
         hal_MtxSetScale(mtx, sx, 1.0f, sz);
-        rot_matrix_angle_fill(mtx, -g_HangarObjs[idx].rot.z);
-        rot_matrix_angle_neg_call(mtx, g_HangarObjs[idx].rot.y + 180.0f);
+        rot_matrix_angle_fill(mtx, -((HangarShadowEntry *)g_HangarObjs)[idx].rot.z);
+        rot_matrix_angle_neg_call(mtx, ((HangarShadowEntry *)g_HangarObjs)[idx].rot.y + 180.0f);
         vec3_add_inplace(mtx, pos.x, pos.y, pos.z);
-        if (frustum_sphere_test(g_HangarView, 0, &pos, (sx > sz) ? sx : sz, scratch)) {
+        if (frustum_sphere_test((View *)&g_HangarView, 0, &pos, (sx > sz) ? sx : sz, scratch)) {
             u8 kind = g_HangarEntryToCraft[idx];
             if ((kind != 6 || g_HangarOptionA != 0) && (kind != 8 || g_HangarOptionB != 0)) {
-                ListNode *prev = g_HangarView[0].root;
+                ListNode *prev = ((View *)&g_HangarView)->root;
                 n->next = prev;
                 if (prev != NULL) {
                     prev->prev = n;
                 }
                 n->prev = NULL;
-                g_HangarView[0].root = n;
+                ((View *)&g_HangarView)->root = n;
             }
         }
     }
 
     for (i = 0; i < g_HangarEntryTotal; i++) {
-        if (g_HangarObjs[i].flags & 0xC0) {
+        if (((HangarShadowEntry *)g_HangarObjs)[i].flags & 0xC0) {
             HangarShadowEntry *obj;
             ModelDef *def;
             ListNode *n;
             void *mtx;
 
-            pos = g_HangarObjs[i].pos;
-            def = g_HangarObjs[i].inst->def;
-            obj = &g_HangarObjs[i];
+            pos = ((HangarShadowEntry *)g_HangarObjs)[i].pos;
+            def = ((HangarShadowEntry *)g_HangarObjs)[i].inst->def;
+            obj = &((HangarShadowEntry *)g_HangarObjs)[i];
             sx = fabsf(def->maxB.x - def->minB.x);
             sz = fabsf(def->maxB.z - def->minB.z);
             n = &obj->node;
@@ -1019,18 +1003,18 @@ void Hangar_UpdateLights(void) {
             }
             mtx = obj->mtx;
             hal_MtxSetScale(mtx, sx, 1.0f, sz);
-            sincos_rotate_buffer_scaled(mtx, g_HangarObjs[i].rot.x);
-            rot_matrix_angle_neg_call(mtx, g_HangarObjs[i].rot.y);
-            rot_matrix_angle_fill(mtx, g_HangarObjs[i].rot.z);
+            sincos_rotate_buffer_scaled(mtx, ((HangarShadowEntry *)g_HangarObjs)[i].rot.x);
+            rot_matrix_angle_neg_call(mtx, ((HangarShadowEntry *)g_HangarObjs)[i].rot.y);
+            rot_matrix_angle_fill(mtx, ((HangarShadowEntry *)g_HangarObjs)[i].rot.z);
             vec3_add_inplace(mtx, pos.x, 29.35f, pos.z);
-            if (Frustum_TestBox(g_HangarView, mtx, &g_HangarObjs[i].inst->def->minB, &g_HangarObjs[i].inst->def->maxB, 0, 0)) {
-                ListNode *prev = g_HangarView[0].root;
+            if (Frustum_TestBox(&g_HangarView, mtx, &((HangarShadowEntry *)g_HangarObjs)[i].inst->def->minB, &((HangarShadowEntry *)g_HangarObjs)[i].inst->def->maxB, 0, 0)) {
+                ListNode *prev = ((View *)&g_HangarView)->root;
                 n->next = prev;
                 if (prev != NULL) {
                     prev->prev = n;
                 }
                 n->prev = NULL;
-                g_HangarView[0].root = n;
+                ((View *)&g_HangarView)->root = n;
             }
         }
     }
@@ -1038,30 +1022,6 @@ void Hangar_UpdateLights(void) {
 
 #define ABS_DIFF(a, b) (((a) < (b)) ? ((b) - (a)) : ((a) - (b)))
 void Hangar_Draw(u8 arg0) {
-    extern void hal_MtxIdentity(HalMatrix *);
-    extern void vec3_add_inplace(HalMatrix *, f32, f32, f32);
-    extern void sincos_rotate_buffer_scaled(HalMatrix *, f32);
-    extern void rot_matrix_angle_neg_call(HalMatrix *, f32);
-    extern void rot_matrix_angle_fill(HalMatrix *, f32);
-    extern char *string_table_get(s32);
-    extern void Camera_SplineLookAtEx(Spline3 *, Vec3f *, Vec3f *, Vec3f *, f32, f32, f32);
-    extern void Camera_SplineLookAt(Spline3 *, Vec3f *, Vec3f *, Vec3f *, f32);
-    extern void Vec3_Lerp(Vec3f *, Vec3f *, Vec3f *, f32);
-    extern void FontFade_SetText(void *, char *);
-    extern void Fade_Begin(void *, HalView *, f32);
-    extern void Scroller_RequestStop(void *);
-    extern GameVolumeInfo g_GameProgressFlags;
-    extern Vec3f g_HangarEye;
-    extern void *g_HangarPool;
-    extern HalView g_HangarView;
-    extern Vec3f g_HangarCamTarget;
-    extern Vec3f g_HangarCamPos;
-    extern HangarRoute g_HangarRoutes[];
-    extern u32 g_HangarSong;
-    extern u32 g_HangarHumVoice;
-    extern void *g_HangarSpeech;
-    extern HangarCraftEntry *g_HangarObjs;
-
     Vec3f diff;
     Vec3f dir;
     Vec3f posOut;
@@ -1614,79 +1574,69 @@ void Hangar_Draw(u8 arg0) {
 }
 
 void Hangar_DrawObjects(void) {
-    extern s32 vec3_add_inplace(void *, f32, f32, f32);
-    extern s32 sincos_rotate_buffer_scaled(void *, f32);
-    extern s32 rot_matrix_angle_neg_call(void *, f32);
-    extern s32 rot_matrix_angle_fill(void *, f32);
-    extern s32 hal_MtxSetScale(void *, f32, f32, f32);
-    extern s32 Camera_SplineLookAtEx(void *, void *, Vec3f *, Vec3f *, f32, f32, f32);
-    extern s32 Camera_SplineLookAt(void *, void *, Vec3f *, Vec3f *, f32);
-    extern s32 g_HangarEye;
-    extern HangarDrawEntry *g_HangarObjs;
-
     u32 i;
 
     for (i = 0; i < g_HangarEntryTotal; i++) {
-        if (!(g_HangarObjs[i].flags & 2)) {
-            g_HangarObjs[i].prevPos = g_HangarObjs[i].pos;
-            hal_MtxSetScale(&g_HangarObjs[i].inst->local, g_HangarObjs[i].scale, g_HangarObjs[i].scale, g_HangarObjs[i].scale);
-            if (g_HangarObjs[i].splineDur > 0.0f) {
-                if (!(g_HangarObjs[i].flags & 1)) {
-                    f32 t = g_HangarObjs[i].splineT / g_HangarObjs[i].splineDur;
-                    g_HangarObjs[i].splineT += g_HangarDt;
+        if (!(((HangarDrawEntry *)g_HangarObjs)[i].flags & 2)) {
+            ((HangarDrawEntry *)g_HangarObjs)[i].prevPos = ((HangarDrawEntry *)g_HangarObjs)[i].pos;
+            hal_MtxSetScale(&((HangarDrawEntry *)g_HangarObjs)[i].inst->local, ((HangarDrawEntry *)g_HangarObjs)[i].scale, ((HangarDrawEntry *)g_HangarObjs)[i].scale, ((HangarDrawEntry *)g_HangarObjs)[i].scale);
+            if (((HangarDrawEntry *)g_HangarObjs)[i].splineDur > 0.0f) {
+                if (!(((HangarDrawEntry *)g_HangarObjs)[i].flags & 1)) {
+                    f32 t = ((HangarDrawEntry *)g_HangarObjs)[i].splineT / ((HangarDrawEntry *)g_HangarObjs)[i].splineDur;
+                    ((HangarDrawEntry *)g_HangarObjs)[i].splineT += g_HangarDt;
                     if (t >= 1.0f) {
-                        g_HangarObjs[i].splineT -= g_HangarObjs[i].splineDur;
-                        t = g_HangarObjs[i].splineT / g_HangarObjs[i].splineDur;
-                        Camera_SplineLookAt(g_HangarObjs[i].f210, &g_HangarObjs[i].spline->f10, &g_HangarObjs[i].pos, &g_HangarObjs[i].rot, t);
+                        ((HangarDrawEntry *)g_HangarObjs)[i].splineT -= ((HangarDrawEntry *)g_HangarObjs)[i].splineDur;
+                        t = ((HangarDrawEntry *)g_HangarObjs)[i].splineT / ((HangarDrawEntry *)g_HangarObjs)[i].splineDur;
+                        Camera_SplineLookAt(((HangarDrawEntry *)g_HangarObjs)[i].f210, &((HangarDrawEntry *)g_HangarObjs)[i].spline->f10, &((HangarDrawEntry *)g_HangarObjs)[i].pos, &((HangarDrawEntry *)g_HangarObjs)[i].rot, t);
                     }
-                    Camera_SplineLookAtEx(g_HangarObjs[i].f210, &g_HangarObjs[i].spline->f10, &g_HangarObjs[i].pos, &g_HangarObjs[i].rot, g_HangarObjs[i].f224, g_HangarObjs[i].scale, t);
+                    Camera_SplineLookAtEx(((HangarDrawEntry *)g_HangarObjs)[i].f210, &((HangarDrawEntry *)g_HangarObjs)[i].spline->f10, &((HangarDrawEntry *)g_HangarObjs)[i].pos, &((HangarDrawEntry *)g_HangarObjs)[i].rot, ((HangarDrawEntry *)g_HangarObjs)[i].f224, ((HangarDrawEntry *)g_HangarObjs)[i].scale, t);
                 } else {
                     f32 amp = (i == g_HangarPlayerEntry) ? g_HangarWobble : 0.5f;
-                    if (g_HangarObjs[i].flags & 0x400) {
-                        rot_matrix_angle_fill(&g_HangarObjs[i].inst->local, amp * __sinf(g_HangarClock / 9.0f));
-                        sincos_rotate_buffer_scaled(&g_HangarObjs[i].inst->local, amp * __sinf(g_HangarClock / 11.0f));
+                    if (((HangarDrawEntry *)g_HangarObjs)[i].flags & 0x400) {
+                        rot_matrix_angle_fill(&((HangarDrawEntry *)g_HangarObjs)[i].inst->local, amp * __sinf(g_HangarClock / 9.0f));
+                        sincos_rotate_buffer_scaled(&((HangarDrawEntry *)g_HangarObjs)[i].inst->local, amp * __sinf(g_HangarClock / 11.0f));
                     }
                 }
-                rot_matrix_angle_fill(&g_HangarObjs[i].inst->local, g_HangarObjs[i].rot.z);
-                sincos_rotate_buffer_scaled(&g_HangarObjs[i].inst->local, g_HangarObjs[i].rot.x);
-                rot_matrix_angle_neg_call(&g_HangarObjs[i].inst->local, g_HangarObjs[i].rot.y);
+                rot_matrix_angle_fill(&((HangarDrawEntry *)g_HangarObjs)[i].inst->local, ((HangarDrawEntry *)g_HangarObjs)[i].rot.z);
+                sincos_rotate_buffer_scaled(&((HangarDrawEntry *)g_HangarObjs)[i].inst->local, ((HangarDrawEntry *)g_HangarObjs)[i].rot.x);
+                rot_matrix_angle_neg_call(&((HangarDrawEntry *)g_HangarObjs)[i].inst->local, ((HangarDrawEntry *)g_HangarObjs)[i].rot.y);
             } else {
                 if (i == g_HangarRoofEntry) {
-                    g_HangarObjs[i].pos.x += 2.0f * (g_HangarObjs[i].dir ? -g_HangarDt : g_HangarDt);
-                    if (((g_HangarObjs[i].pos.x < -14.0f) && g_HangarObjs[i].dir) || ((g_HangarObjs[i].pos.x > 14.0f) && !g_HangarObjs[i].dir)) {
-                        g_HangarObjs[i].dir = ~g_HangarObjs[i].dir;
+                    ((HangarDrawEntry *)g_HangarObjs)[i].pos.x += 2.0f * (((HangarDrawEntry *)g_HangarObjs)[i].dir ? -g_HangarDt : g_HangarDt);
+                    if (((((HangarDrawEntry *)g_HangarObjs)[i].pos.x < -14.0f) && ((HangarDrawEntry *)g_HangarObjs)[i].dir) || ((((HangarDrawEntry *)g_HangarObjs)[i].pos.x > 14.0f) && !((HangarDrawEntry *)g_HangarObjs)[i].dir)) {
+                        ((HangarDrawEntry *)g_HangarObjs)[i].dir = ~((HangarDrawEntry *)g_HangarObjs)[i].dir;
                     }
                 } else if ((i == g_HangarTransport1Entry) || (i == g_HangarTransport2Entry)) {
-                    g_HangarObjs[i].pos.x -= g_HangarDt / 1.2717f;
-                    if (g_HangarObjs[i].pos.x < -50.0f) {
-                        g_HangarObjs[i].pos.x = 50.0f;
+                    ((HangarDrawEntry *)g_HangarObjs)[i].pos.x -= g_HangarDt / 1.2717f;
+                    if (((HangarDrawEntry *)g_HangarObjs)[i].pos.x < -50.0f) {
+                        ((HangarDrawEntry *)g_HangarObjs)[i].pos.x = 50.0f;
                     }
                 }
-                sincos_rotate_buffer_scaled(&g_HangarObjs[i].inst->local, g_HangarObjs[i].rot.x);
-                rot_matrix_angle_neg_call(&g_HangarObjs[i].inst->local, g_HangarObjs[i].rot.y);
-                rot_matrix_angle_fill(&g_HangarObjs[i].inst->local, g_HangarObjs[i].rot.z);
+                sincos_rotate_buffer_scaled(&((HangarDrawEntry *)g_HangarObjs)[i].inst->local, ((HangarDrawEntry *)g_HangarObjs)[i].rot.x);
+                rot_matrix_angle_neg_call(&((HangarDrawEntry *)g_HangarObjs)[i].inst->local, ((HangarDrawEntry *)g_HangarObjs)[i].rot.y);
+                rot_matrix_angle_fill(&((HangarDrawEntry *)g_HangarObjs)[i].inst->local, ((HangarDrawEntry *)g_HangarObjs)[i].rot.z);
             }
-            vec3_add_inplace(&g_HangarObjs[i].inst->local, g_HangarObjs[i].pos.x, g_HangarObjs[i].pos.y, g_HangarObjs[i].pos.z);
-            if (g_HangarObjs[i].flags & 1) {
-                if (g_HangarObjs[i].flags & 0x200) {
-                    Glow_Draw(g_HangarObjs[i].glow, &g_HangarEye, (i == g_HangarPlayerEntry) ? g_HangarPlayerGlow : 3.0f);
+            vec3_add_inplace(&((HangarDrawEntry *)g_HangarObjs)[i].inst->local, ((HangarDrawEntry *)g_HangarObjs)[i].pos.x, ((HangarDrawEntry *)g_HangarObjs)[i].pos.y, ((HangarDrawEntry *)g_HangarObjs)[i].pos.z);
+            if (((HangarDrawEntry *)g_HangarObjs)[i].flags & 1) {
+                if (((HangarDrawEntry *)g_HangarObjs)[i].flags & 0x200) {
+                    Glow_Draw(((HangarDrawEntry *)g_HangarObjs)[i].glow, (s32 *)&g_HangarEye, (i == g_HangarPlayerEntry) ? g_HangarPlayerGlow : 3.0f);
                 }
-                if (g_HangarObjs[i].emitterActive != 0) {
+                if (((HangarDrawEntry *)g_HangarObjs)[i].emitterActive != 0) {
                     Vec3f *pos;
                     Vec3f *vel;
                     Vec3f *prev;
-                    sndFXPitchbend(sndEmitterVoiceID(g_HangarObjs[i].emitter), g_HangarObjs[i].pitch);
-                    g_HangarObjs[i].vel.x = g_HangarObjs[i].pos.x - g_HangarObjs[i].prevPos.x;
-                    pos = &g_HangarObjs[i].pos;
-                    vel = &g_HangarObjs[i].vel;
-                    prev = &g_HangarObjs[i].prevPos;
+                    sndFXPitchbend(sndEmitterVoiceID(((HangarDrawEntry *)g_HangarObjs)[i].emitter), ((HangarDrawEntry *)g_HangarObjs)[i].pitch);
+                    ((HangarDrawEntry *)g_HangarObjs)[i].vel.x = ((HangarDrawEntry *)g_HangarObjs)[i].pos.x - ((HangarDrawEntry *)g_HangarObjs)[i].prevPos.x;
+                    pos = &((HangarDrawEntry *)g_HangarObjs)[i].pos;
+                    vel = &((HangarDrawEntry *)g_HangarObjs)[i].vel;
+                    prev = &((HangarDrawEntry *)g_HangarObjs)[i].prevPos;
                     vel->y = pos->y - prev->y;
                     vel->z = pos->z - prev->z;
-                    sndUpdateEmitter(g_HangarObjs[i].emitter, pos, vel, g_HangarObjs[i].vol);
+                    sndUpdateEmitter(((HangarDrawEntry *)g_HangarObjs)[i].emitter, pos, vel, ((HangarDrawEntry *)g_HangarObjs)[i].vol);
                 }
             }
             if ((i != g_HangarTieEntry) || (g_HangarOptionA != 0)) {
-                if (((i != g_HangarKoelschEntry) || (g_HangarOptionB != 0)) && !(g_HangarObjs[i].flags & 0x800)) {
+                if (((i != g_HangarKoelschEntry) || (g_HangarOptionB != 0)) && !(((HangarDrawEntry *)g_HangarObjs)[i].flags & 0x800)) {
                     Hangar_UpdateVisible(i);
                 }
             }
@@ -1697,8 +1647,6 @@ void Hangar_DrawObjects(void) {
 static const char s_shadow_tex[] = "pl_crafts/shadows_TM";
 
 void Hangar_InitList(ShadowObj *obj, u16 matId, u8 *rgba) {
-    extern MatTbl g_shadow_tex_ids;
-
     s32 i;
     s32 j;
     QuadFace *f;
@@ -1732,7 +1680,7 @@ void Hangar_InitList(ShadowObj *obj, u16 matId, u8 *rgba) {
 
     obj->faces[0].mat = obj->faces[1].mat = obj->faces[2].mat = obj->faces[3].mat = (u32)matId << 16;
 
-    if (matId == g_shadow_tex_ids.f0A || matId == g_shadow_tex_ids.f18) {
+    if (matId == g_shadow_tex_ids[5] || matId == g_shadow_tex_ids[12]) {
         obj->faces[0].u2 = obj->faces[0].u3 =
         obj->faces[1].u0 = obj->faces[1].u1 =
         obj->faces[2].u2 = obj->faces[2].u3 =
@@ -1764,13 +1712,10 @@ void Hangar_InitList(ShadowObj *obj, u16 matId, u8 *rgba) {
 }
 
 void Hangar_HandleInput(void) {
-    extern void Scroller_RequestStop(s32);
-    extern s32 g_HangarSpeech;
-
     if (Input_GetMenuKeys(g_HangarMenuPlayer) & 0xF) {
         u8 idx = g_HangarCraftMap[g_HangarSelected];
         g_HangarSpoken[idx - 1] = 0;
-        if (g_HangarSpeech == 0) {
+        if (g_HangarSpeech == NULL) {
             g_HangarSpeechTimer = 5.01f;
         } else if (idx != g_HangarSpeechCraft) {
             Scroller_RequestStop(g_HangarSpeech);
@@ -1781,12 +1726,12 @@ void Hangar_HandleInput(void) {
         g_HangarSpeechTimer += g_HangarDt;
         if ((g_HangarSpeechTimer > 5.0f) && (g_HangarSpeechTimer < 6.0f)) {
             u8 idx = g_HangarCraftMap[g_HangarSelected];
-            if (g_HangarSpeech == 0) {
+            if (g_HangarSpeech == NULL) {
                 u8 *base = g_HangarSpoken;
                 s32 idx_m1 = idx - 1;
                 u8 *flag = &base[idx_m1];
                 if (*flag == 0) {
-                    g_HangarSpeech = SpeechQueue_Create(g_HangarSpeechIds[idx_m1], 0.7f, 0x78);
+                    g_HangarSpeech = (void *)SpeechQueue_Create(g_HangarSpeechIds[idx_m1], 0.7f, 0x78);
                     *flag = 1;
                     g_HangarSpeechTimer = 6.0f;
                     g_HangarSpeechCraft = idx;
@@ -1797,12 +1742,6 @@ void Hangar_HandleInput(void) {
 }
 
 u8 Hangar_UpdateCamera(s32 arg0, s32 arg1, f32 arg2) {
-    extern s32 Vec3_Lerp(f32 *, s32 *, s32, f32);
-    extern f32 g_HangarCamTarget;
-    extern f32 g_HangarCamPos;
-    extern s32 g_HangarCamFromPos;
-    extern s32 g_HangarCamFromTarget;
-
     f32 temp_f0;
     f32 temp_f0_2;
     s32 var_v0;
@@ -1821,8 +1760,8 @@ u8 Hangar_UpdateCamera(s32 arg0, s32 arg1, f32 arg2) {
             g_HangarTargetBlend = 1.0f;
         }
     }
-    Vec3_Lerp(&g_HangarCamPos, &g_HangarCamFromPos, arg0, math_ease_in_out_quad(g_HangarCamBlend));
-    Vec3_Lerp(&g_HangarCamTarget, &g_HangarCamFromTarget, arg1, math_ease_in_out_quad(g_HangarTargetBlend));
+    Vec3_Lerp(&g_HangarCamPos, &g_HangarCamFromPos, (void *)arg0, math_ease_in_out_quad(g_HangarCamBlend));
+    Vec3_Lerp(&g_HangarCamTarget, &g_HangarCamFromTarget, (void *)arg1, math_ease_in_out_quad(g_HangarTargetBlend));
     var_v0 = 0;
     if ((g_HangarTargetBlend >= 1.0f) && (g_HangarCamBlend >= 1.0f)) {
         var_v0 = 1;
@@ -1831,9 +1770,6 @@ u8 Hangar_UpdateCamera(s32 arg0, s32 arg1, f32 arg2) {
 }
 
 char *Hangar_FormatSecondaryWeapon(u8 level, u8 craft) {
-    extern s32 sprintf(char *, char *, ...);
-    extern char *string_table_get(u16);
-
     WepTab tab = {{0, 0x62, 0x64, 0x65, 0x66, 0x67, 0x63, 0x68, 0x69, 0x6a}};
     u8 slot;
     u8 wep;
@@ -1871,38 +1807,29 @@ char *Hangar_FormatSecondaryWeapon(u8 level, u8 craft) {
 }
 
 void Hangar_Shutdown(void) {
-    extern s32 g_HangarPool;
-    extern s32 g_HangarView;
-
     s32 i;
 
     sndSilence();
     do {
     } while (!(sndIsIdle() & 0xFF));
     present_barrier_and_frame_record_drain();
-    Fade_End(g_HangarPool, &g_HangarView);
+    Fade_End((s32)g_HangarPool, (s32 *)&g_HangarView);
     for (i = 7; i >= 0; i--) {
     }
     speech_shutdown();
 }
 
 u8 *Hangar_ExtractModelName(const u8 *s) {
-    extern u8 g_HangarParseBuf[];
-
     s32 n = 0;
     s32 i;
     for (i = 1; s[i] != 0 && s[i] != '#' && s[i] != '*'; i++) {
         g_HangarParseBuf[n++] = s[i];
     }
     g_HangarParseBuf[n] = 0;
-    return g_HangarParseBuf;
+    return (u8 *)g_HangarParseBuf;
 }
 
 void Bridge_ApplyTransform(u8 *a, u8 *b, Trans *ta, Trans *tb, f32 roll) {
-    extern void hal_MtxIdentity(void *);
-    extern void vec3_add_inplace(void *, f32, f32, f32);
-    extern void rot_matrix_angle_fill(void *, f32);
-
     u16 i;
 
     if (a == NULL || b == NULL) {
@@ -1934,8 +1861,6 @@ void Bridge_ApplyTransform(u8 *a, u8 *b, Trans *ta, Trans *tb, f32 roll) {
 }
 
 void Hangar_LoadShadows(void) {
-    extern u16 g_shadow_tex_ids[];
-
     HalMatDesc sp10;
     s32 *temp_s0;
     s32 *temp_s4;
@@ -1970,9 +1895,6 @@ void Hangar_SetEntryFlag(ShadowPolyList *arg0, u8 arg1) {
 }
 
 void Hangar_SetCamera(Vec3f *arg0, Vec3f *arg1) {
-    extern Vec3f g_HangarCamFromPos;
-    extern Vec3f g_HangarCamFromTarget;
-
     g_HangarTargetBlend = 0.0f;
     g_HangarCamBlend = 0.0f;
     g_HangarCamFromPos = *arg0;
@@ -1980,26 +1902,19 @@ void Hangar_SetCamera(Vec3f *arg0, Vec3f *arg1) {
 }
 
 void Hangar_CreateLabel(u8 arg0, u8 arg1) {
-    extern s32 FontFade_Create();
-    extern s32 Font_SetLayerColour();
-    extern s32 g_HangarLabelColour;
-
-    g_HangarLabel = FontFade_Create(2, Hangar_FormatSecondaryWeapon(arg0, arg1), 0x10, 1, -0x100, 0x97);
-    Font_SetLayerColour(2, 1, &g_HangarLabelColour);
-    Font_SetLayerColour(2, 2, &g_HangarLabelColour);
+    g_HangarLabel = (s32)FontFade_Create(2, Hangar_FormatSecondaryWeapon(arg0, arg1), 0x10, 1, -0x100, 0x97);
+    Font_SetLayerColour(2, 1, g_HangarLabelColour);
+    Font_SetLayerColour(2, 2, g_HangarLabelColour);
     g_HangarLabelCraft = arg1;
 }
 
 void Hangar_SetLabel(u8 arg0, u8 arg1, f32 arg2) {
-    extern s32 FontFade_SetText();
-    extern s32 FontFade_Update(s32, f32, f32);
-
     s32 temp_a1;
 
     temp_a1 = arg1;
     if (temp_a1 != g_HangarLabelCraft) {
-        FontFade_SetText(g_HangarLabel, Hangar_FormatSecondaryWeapon(arg0, temp_a1));
+        FontFade_SetText((void *)g_HangarLabel, Hangar_FormatSecondaryWeapon(arg0, temp_a1));
         g_HangarLabelCraft = arg1;
     }
-    FontFade_Update(g_HangarLabel, g_HangarFadeScale, arg2);
+    FontFade_Update((void *)g_HangarLabel, g_HangarFadeScale, arg2);
 }

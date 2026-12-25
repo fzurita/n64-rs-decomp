@@ -239,16 +239,18 @@ s32 AddCraft_LoadKoelsch(s32 arg0) {
     return res;
 }
 
+extern PlayerCraftVars g_PlayerCraftVars[];
+extern void hob_inst_destroy(ModelInst *);
+extern ModelInst *hob_inst_create(char *);
+
 static inline void *get_player_frame(PlayerCraftVars *p) { return &p->frame; }
 
 void *Player_GetFrame(s32 arg0) {
-    extern PlayerCraftVars g_PlayerCraftVars[];
 
     return get_player_frame(&g_PlayerCraftVars[arg0]);
 }
 
 void *Player_GetFrame2(s32 arg0) {
-    extern PlayerCraftVars g_PlayerCraftVars[];
 
     return get_player_frame(&g_PlayerCraftVars[arg0]);
 }
@@ -260,7 +262,6 @@ s32 Player_GetCraftType(s32 arg0) {
 static inline void *get_player_zone_list(PlayerCraftVars *p) { return &p->zoneList; }
 
 void *Player_GetZoneList(s32 arg0) {
-    extern PlayerCraftVars g_PlayerCraftVars[];
 
     return get_player_zone_list(&g_PlayerCraftVars[arg0]);
 }
@@ -270,8 +271,6 @@ u16 Player_GetObjId(s32 arg0) {
 }
 
 u8 Cutscene_CreateTurret(GameObj *arg0, DestroyableModelObj *arg1) {
-    extern void hob_inst_destroy(ModelInst *);
-    extern ModelInst *hob_inst_create(char *);
     extern void actor_list_add(u16, GameObj *);
 
     f32 scale;
@@ -320,8 +319,6 @@ u8 Cutscene_CreateTurret(GameObj *arg0, DestroyableModelObj *arg1) {
 
 s32 Destroyable_Handler(GameObj *obj, u16 msg, void *data) {
     extern u16 actor_list_add(u16, GameObj *);
-    extern ModelInst *hob_inst_create(char *);
-    extern void hob_inst_destroy(ModelInst *);
 
     DestroyableVars *generic = obj->data;
 

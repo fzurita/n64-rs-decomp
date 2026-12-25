@@ -384,6 +384,9 @@ extern ActiveCam *g_ViewCamera;
 extern f32 g_atat_lod_dist;
 extern f32 g_atat_lod_dist_single;
 extern u8 g_atat_walk_sfx_kinds[];
+extern f32 g_atat_walk_sfx_times[];
+extern u8 g_HeightCache[];
+extern u16 g_ObjListTowable[];
 extern s32 g_LoopEvents;
 
 extern u16 Player_GetObjId(s32);
@@ -484,14 +487,24 @@ extern void ai_path_update_flags(s32, s32, s32);
 extern void ai_path_set_speed(s32, f32, f32, f32, s32);
 extern f32 ai_path_get_speed(s32);
 extern s32 AnimSystem_Load(const char *);
+extern u16 actor_list_iter_begin(u16, void *);
+extern u16 List_Next(void *);
+extern s16 Rand_Next(void);
+extern s32 _sndRemoveEmitter(void *);
+extern s32 actor_send_msg(u16, u32, void *);
+extern s32 asys_Create(s32, s32);
+extern void asys_Free(s32);
+extern s32 asys_EnableTrack(s32, s32);
+extern void asys_DisableTrack(s32);
+extern void asys_SetLength(s32, f32);
+extern s32 hob_inst_get_hardpoint(void *, const void *, s32, void *, void *, s32);
+extern void pose_to_mtx34_scaled(void *, void *, f32);
+extern void rot_matrix_angle_fill_b(void *, f32);
+extern void rot_matrix_angle_neg_call(void *, f32);
+extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
 s32 Atat_AimGun(AiWrap *arg0, s32 arg1);
 
 u16 TowCable_FindNearestLeg(f32 max_dist, f32 *out_dist, ObjFrame *out_frames, s32 *out_corner) {
-    extern u16 actor_list_iter_begin(u16, void *);
-    extern void hob_inst_get_hardpoint(void *, char *, s32, ObjFrame *, void *, s32);
-    extern u16 List_Next(void *);
-    extern u16 g_ObjListTowable;
-
     u8 iter[8];
     ObjFrame frame;
     Vec3f diff;
@@ -504,7 +517,7 @@ u16 TowCable_FindNearestLeg(f32 max_dist, f32 *out_dist, ObjFrame *out_frames, s
     best_id = 0xFFFF;
     *out_dist = 1000000.0f;
 
-    id = actor_list_iter_begin(g_ObjListTowable, iter);
+    id = actor_list_iter_begin(g_ObjListTowable[0], iter);
     while (id != 0xFFFF) {
         Vec3f *pos = Obj_GetFrame(id);
         diff.x = player_pos->x - pos->x;
@@ -576,18 +589,15 @@ void Atat_OnAiReset(Obj *arg0) {
 }
 
 s32 Atat_AimGun(AiWrap *arg0, s32 arg1) {
-    extern void actor_send_msg(u16, s32, Msg58 *);
-    extern void hob_inst_get_hardpoint(s32, void *, s32, Mat3x4 *, s32, s32);
-    extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
-Mat3x4 mat;
+    Mat3x4 mat;
     Msg58 msg;
     AiObj *obj = arg0->obj;
 
     if (arg1 == 0) {
-        hob_inst_get_hardpoint(obj->model, "a", 0, &mat, 0, 0);
+        hob_inst_get_hardpoint((void *)obj->model, "a", 0, &mat, 0, 0);
         ai_set_weapon_sub_delay(obj->ai, 1.0f / 15.0f, 0);
     } else {
-        hob_inst_get_hardpoint(obj->model, "b", 0, &mat, 0, 0);
+        hob_inst_get_hardpoint((void *)obj->model, "b", 0, &mat, 0, 0);
     }
     if (ai_check_line_of_fire(obj->ai, &mat, 0, NULL) == 1) {
         msg.f0 = 0;
@@ -620,11 +630,6 @@ static __inline__ f32 signed_angle(Vec3f *u, Vec3f *v) {
 }
 
 void Atat_UpdateMove(AtAtTurret *arg0, f32 arg1) {
-    extern void rot_matrix_angle_neg_call(Mat3x4 *, f32);
-    extern void rot_matrix_angle_fill_b(Mat3x4 *, f32);
-    extern void pose_to_mtx34_scaled(Mat3x4 *, AtAtTurret *, f32);
-    extern void _sndRemoveEmitter(s32 *);
-
     Mat3x4 mat;
     Mat3x4 inv;
     Vec3f dir;
@@ -757,14 +762,6 @@ void Atat_UpdateMove(AtAtTurret *arg0, f32 arg1) {
 }
 
 void Atat_SwitchAnim(AtatAnimVars *arg0) {
-    extern s32 asys_Create();
-    extern s32 asys_Free();
-    extern s32 asys_EnableTrack();
-    extern s32 asys_DisableTrack();
-    extern s32 asys_SetLength(s32, f32);
-    extern s32 sndAddEmitter(s32, void *, void *, f32, f32, s32, s32, s32, s32);
-    extern f32 g_atat_walk_sfx_times[1];
-
     f32 temp_f2;
     f32 temp_f2_2;
     f32 rate;
@@ -802,11 +799,6 @@ static const char s_ro_sb[] = "sb";
 static const char s_ro_sh[] = "sh";
 
 void Atat_StompNearby(AtatStompVars *arg0) {
-    extern void actor_send_msg(u16, s32, Msg68 *);
-    extern u16 List_Next(Iter *);
-    extern u16 actor_list_iter_begin(u16, Iter *);
-    extern void hob_inst_get_hardpoint(s32, s8 *, s32, HardpointFrame *, s32, s32);
-
     HardpointFrame mat;
     Iter iter;
     Vec3f diff;
@@ -820,7 +812,7 @@ void Atat_StompNearby(AtatStompVars *arg0) {
     name[1] = 'f';
     name[2] = arg0->foot + '1';
     name[3] = '\0';
-    hob_inst_get_hardpoint(arg0->model, name, 0, &mat, 0, 0);
+    hob_inst_get_hardpoint((void *)arg0->model, name, 0, &mat, 0, 0);
     for (id = actor_list_iter_begin(g_ObjListTroopers, &iter); id != 0xFFFF; id = List_Next(&iter)) {
         pos = Obj_GetFrame(id);
         diff.y = pos->y - mat.pos.y;
@@ -838,10 +830,7 @@ void Atat_StompNearby(AtatStompVars *arg0) {
 }
 
 void Atat_SpawnEffects_A(BigObj *arg0, s32 arg1) {
-    extern s32 Rand_Next(void);
-    extern void hob_inst_get_hardpoint(s32, void *, s32, AtatBodyFrame *, s32, s32);
-    extern void sndAddEmitter(void *, BigObj *, Vec3f *, f32, f32, s32, s32, s32, s32);
-Vec3f p;
+    Vec3f p;
     Vec3f v;
     Vec3f center;
     Color4 color = { 0x9C, 0x52, 0x10, 0xFF };
@@ -852,7 +841,7 @@ Vec3f p;
 
     switch (arg1) {
     case ATAT_FX_BODY:
-        hob_inst_get_hardpoint(arg0->model, s_ro_sb, 0, &mat, 0, 0);
+        hob_inst_get_hardpoint((void *)arg0->model, s_ro_sb, 0, &mat, 0, 0);
         center = mat.pos;
         sz = arg0->scale * 23.71073f;
         glow_pulse_spawn_simple(&center, 0xFFFF, sz * 10.0f, sz * 30.0f, 0.5f);
@@ -893,11 +882,11 @@ Vec3f p;
             Sfx_SpawnDebris(&p, &v, a, b, c);
         }
         shadow_spawn_static_decal(&mat, arg0->scale * 38.4f, arg0->scale * 64.0f, 0xC);
-        hob_inst_get_hardpoint(arg0->model, s_ro_sh, 0, &mat, 0, 0);
+        hob_inst_get_hardpoint((void *)arg0->model, s_ro_sh, 0, &mat, 0, 0);
         shadow_spawn_static_decal(&mat, arg0->scale * 30.0f, arg0->scale * 35.0f, 0xC);
         break;
     case ATAT_FX_HEAD:
-        hob_inst_get_hardpoint(arg0->model, s_ro_sh, 0, &mat, 0, 0);
+        hob_inst_get_hardpoint((void *)arg0->model, s_ro_sh, 0, &mat, 0, 0);
         center = mat.pos;
         sz = arg0->scale * 23.71073f;
         sndAddEmitter(NULL, arg0, &arg0->vel, 24.0f, 0.6f, 0, 0x20, 0x7D, 0x50);
@@ -927,8 +916,6 @@ Vec3f p;
 }
 
 void Atpt_SpawnEffects(Vec3f *pos) {
-    extern u8 g_HeightCache[];
-
     FxDesc fx;
     f32 s = 1.5f;
     f32 s2 = 2.25f;
@@ -969,9 +956,6 @@ void Atpt_SpawnEffects(Vec3f *pos) {
 }
 
 void Atat_SpawnEffects_B(AtatFallFxVars *arg0) {
-    extern s32 hob_inst_get_hardpoint();
-extern s32 g_HeightCache;
-
     f32 sp18[3];
     f32 sp28[3];
     f32 sp38[3];
@@ -984,7 +968,7 @@ extern s32 g_HeightCache;
     f32 temp_f14_2;
     f32 temp_f20;
     s32 var_s0;
-    hob_inst_get_hardpoint(arg0->inst, s_ro_sb, 0, sp58, 0, 0);
+    hob_inst_get_hardpoint((void *)arg0->inst, s_ro_sb, 0, sp58, 0, 0);
     spark_arc_spawn_between(arg0->ai->myId, sp18, sp28, sp38, 0.7f);
     var_s0 = 0;
     sp18[0] = (sp58[0] - (sp28[0] * 0.5f)) - (sp38[0] * 0.5f);
@@ -996,36 +980,19 @@ extern s32 g_HeightCache;
         temp_f14 = sp18[2] + (sp38[2] * 0.5f * temp_f20);
         sp48[0] = temp_f12;
         sp48[2] = temp_f14;
-        sp48[1] = World_GetHeight(temp_f12, temp_f14, &g_HeightCache, 0);
-        Atpt_SpawnEffects(sp48);
+        sp48[1] = World_GetHeight(temp_f12, temp_f14, g_HeightCache, 0);
+        Atpt_SpawnEffects((Vec3f *)sp48);
         temp_f12_2 = sp18[0] + sp28[0] + (sp38[0] * 0.5f * temp_f20);
         var_s0 += 1;
         temp_f14_2 = sp18[2] + sp28[2] + (sp38[2] * 0.5f * temp_f20);
         sp48[0] = temp_f12_2;
         sp48[2] = temp_f14_2;
-        sp48[1] = World_GetHeight(temp_f12_2, temp_f14_2, &g_HeightCache, 0);
-        Atpt_SpawnEffects(sp48);
+        sp48[1] = World_GetHeight(temp_f12_2, temp_f14_2, g_HeightCache, 0);
+        Atpt_SpawnEffects((Vec3f *)sp48);
     } while (var_s0 < 3);
 }
 
 s32 Atat_Handler(Obj *obj, u16 msg, void *data) {
-    extern u16 g_ObjListTowable[];
-    extern u8 g_HeightCache[];
-    extern f32 g_atat_walk_sfx_times[];
-extern s16 Rand_Next(void);
-    extern void rot_matrix_angle_neg_call(AtatMtx34 *, f32);
-    extern void rot_matrix_angle_fill_b(AtatMtx34 *, f32);
-    extern void actor_send_msg(u16, s32, void *);
-    extern void hob_inst_get_hardpoint(ModelInst *, const char *, s32, ObjBody *, s32, s32);
-    extern void pose_to_mtx34_scaled(AtatMtx34 *, ObjBody *, f32);
-    extern s32 asys_Create(s32, s32);
-    extern void asys_Free(s32);
-    extern s32 asys_EnableTrack(s32, s32);
-    extern void asys_DisableTrack(s32);
-    extern void asys_SetLength(s32, f32);
-    extern void sndAddEmitter(s32, Atat *, Vec3f *, f32, f32, s32, s32, s32, s32);
-    extern void _sndRemoveEmitter(void *);
-
     Atat *atat;
     union {
         struct {

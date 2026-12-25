@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl0/objects/genericvehicle_2 (7 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: ovl0/objects/atpt (7 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "rs_enums.h"
 
@@ -322,6 +322,12 @@ extern f64 fabs(f64);
 extern f32 fabsf(f32);
 s32 Atpt_AimGun(GameObj *arg0, s32 arg1);
 
+extern void hal_MtxTransformPoint(Mat34 *, Vec3 *, Vec3 *);
+extern void rot_matrix_angle_neg_call(Mat34 *, f32);
+extern void sincos_rotate_buffer_apply(Mat34 *, f32);
+extern void pose_to_mtx34_scaled(Mat34 *, AtptVars *, f32);
+extern s32 asys_Create(void *, void *);
+
 void Atpt_OnAiReset(GameObj *arg0) {
     AtptVars *s1 = arg0->data;
 
@@ -417,10 +423,6 @@ s32 Atpt_AimGun(GameObj *arg0, s32 arg1) {
 }
 
 void Atpt_UpdateMove(AtptVars *arg0, f32 arg1) {
-    extern void hal_MtxTransformPoint(Mat34 *, Vec3 *, Vec3 *);
-    extern void rot_matrix_angle_neg_call(Mat34 *, f32);
-    extern void sincos_rotate_buffer_apply(Mat34 *, f32);
-    extern void pose_to_mtx34_scaled(Mat34 *, AtptVars *, f32);
 
     if (ai_has_valid_target(arg0->ai) == 1 && ai_is_target_in_cone(arg0->ai) == 1) {
         Mat34 mat;
@@ -543,7 +545,6 @@ void Atpt_UpdateMove(AtptVars *arg0, f32 arg1) {
 }
 
 void Atpt_SwitchAnim(AtptVars *arg0) {
-    extern s32 asys_Create(void *, void *);
     extern s32 asys_Free(s32);
     extern s32 asys_DisableTrack(s32);
     extern s32 asys_SetLength(s32, f32);
@@ -579,9 +580,6 @@ void Atpt_SwitchAnim(AtptVars *arg0) {
 }
 
 static inline s32 Atpt_UpdateFollowLeader(AtptVars *atpt) {
-    extern void hal_MtxTransformPoint(Mat34 *, Vec3 *, Vec3 *);
-    extern void rot_matrix_angle_neg_call(Mat34 *, f32);
-    extern void sincos_rotate_buffer_apply(Mat34 *, f32);
 
     s32 ret = 0;
     if (ai_has_valid_target(atpt->ai) == 1) {
@@ -602,9 +600,6 @@ static inline s32 Atpt_UpdateFollowLeader(AtptVars *atpt) {
 }
 
 s32 Atpt_Handler(GameObj *obj, u16 msg, void *data) {
-    extern void rot_matrix_angle_neg_call(Mat34 *, f32);
-    extern void pose_to_mtx34_scaled(Mat34 *, AtptVars *, f32);
-    extern s32 asys_Create(void *, void *);
     extern void asys_Free(s32);
     extern void asys_DisableTrack(s32);
     extern void asys_SetLength(s32, f32);

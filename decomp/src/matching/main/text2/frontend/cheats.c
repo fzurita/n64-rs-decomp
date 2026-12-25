@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: main/engine/world/save_manager_2 (4 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: main/text2/frontend/cheats (4 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
 typedef enum CheatApplyMode {

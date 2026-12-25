@@ -134,10 +134,11 @@ extern void TileNorm_Rest(CachedTile *, WorldMap *);
 extern void TileLight_Bake(CachedTile *);
 extern s32 level_config_get_flag(s32);
 
+extern WorldMap g_WaterMap;
+
 void Water_Init(WorldMap *arg0, s32 arg1) {
     extern void *hmap_buffer_t[2];
     extern WaterQuad g_WaterTemplates[4];
-    extern WorldMap g_WaterMap;
     extern TileRec g_WaterRecs[];
     extern s32 g_WaterSampleLevel;
 
@@ -223,7 +224,6 @@ void Water_Init(WorldMap *arg0, s32 arg1) {
 
 void Water_Update(f32 dt) {
     extern CachedTile g_WaterTemplates[4];
-    extern WorldMap g_WaterMap;
     extern TileRec g_WaterRecs[2][4];
     extern s32 g_WaterSampleLevel;
 

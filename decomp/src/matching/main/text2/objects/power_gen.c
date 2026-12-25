@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: main/engine/game/water_spray_fx_3 (3 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: main/text2/objects/power_gen (3 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "rs_enums.h"
 
@@ -215,6 +215,8 @@ extern void Ai_SetMode(s32, s32);
 void PowerGen_SpawnEffects(PowerGenFxVars *obj, u8 idx);
 void PowerGen_OnAiReset(PowerGenResetObj *arg0);
 
+extern void ion_spark_spawn(Vec3 *, f32);
+
 static __inline__ void Obj_NodeMatrixBegin(Mat34 *m, NodeInfo *info) {
     hal_MtxIdentity(m);
     if (info->flags & 1) {
@@ -239,7 +241,6 @@ static __inline__ void Obj_NodeMatrixEnd(Mat34 *m, NodeInfo *info) {
 }
 
 s32 PowerGen_Handler(GameObj *obj, u16 msg, void *data) {
-    extern void ion_spark_spawn(Vec3 *, f32);
     extern void shockwave_spawn(s32, Vec3 *, s32, void *, f32, f32, f32, f32);
 
     PowerGenVars *pgen = obj->data;
@@ -567,7 +568,6 @@ s32 PowerGen_Handler(GameObj *obj, u16 msg, void *data) {
 }
 
 void PowerGen_SpawnEffects(PowerGenFxVars *obj, u8 idx) {
-    extern void ion_spark_spawn(Vec3 *, f32);
     extern void shockwave_spawn(s32, Vec3 *, Vec3 *, Col4 *, f32, f32, f32, f32);
 
     Vec3 v0;

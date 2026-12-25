@@ -101,6 +101,25 @@ extern u32 cached_block_stride;
 extern u8 msx_synthInfo_voiceNum;
 extern MSTEP staged_param_slot_a;
 extern u8 DebugMacroSteps;
+extern SYNTH_VOICE_RS synthVoice[32];
+extern u8 synth_last_started[8][16];
+
+extern u8 hwIsActive(u32 v);
+extern u16 sndRand(void);
+extern void sndConvertMs(u32 *time);
+extern void sndConvertTicks(u32 *time, SYNTH_VOICE_RS *svoice);
+extern s32 dataGetSample(u16 sid, SAMPLE_INFO *newsmp);
+extern void hwInitSamplePlayback(u32 v, SAMPLE_INFO *smp, u32 defAdsr);
+extern s16 inpGetExCtrl(SYNTH_VOICE *svoice, u8 ctrl);
+extern void inpSetExCtrl(void *svoice, u8 ctrl, s16 val);
+extern void voiceFree(SYNTH_VOICE_RS *svoice);
+extern void vidRemoveVoiceReferences(SYNTH_VOICE_RS *svoice);
+extern u16 inpGetModulation(SYNTH_VOICE_RS *svoice);
+extern void synthInitPortamento(SYNTH_VOICE_RS *svoice);
+extern void voiceSetPriority(SYNTH_VOICE_RS *svoice, u8 prio);
+extern void inpInit(SYNTH_VOICE_RS *svoice);
+extern void inpResetMidiCtrl(u8 ch, u8 set);
+extern u32 vidMakeNew(SYNTH_VOICE_RS *svoice);
 
 extern void inpSetMidiLastNote(u8 midi, u8 midiSet, u8 key);
 extern u32 sndConvert2Ms(u32 time);
@@ -126,11 +145,6 @@ u32 macStart(u32 id_prio_max, u16 allocId, u8 key, u8 vol, u8 panning, u8 midi, 
              u16 step, u16 trackid, u8 new_vid, u8 vGroup);
 
 u8 mcmdWait(SYNTH_VOICE_RS *svoice, MSTEP *cstep) {
-    extern u8 hwIsActive(u32 v);
-    extern u16 sndRand(void);
-    extern void sndConvertMs(u32 *time);
-    extern void sndConvertTicks(u32 *time, SYNTH_VOICE_RS *svoice);
-
     u8 w;
     u32 ms;
     if ((ms = (u16)(cstep->para[1] >> 16))) {
@@ -177,9 +191,6 @@ u8 mcmdWait(SYNTH_VOICE_RS *svoice, MSTEP *cstep) {
 }
 
 u8 mcmdLoop(SYNTH_VOICE_RS *svoice, MSTEP *cstep) {
-    extern u16 sndRand(void);
-    extern u8 hwIsActive(u32 v);
-
     if (svoice->loop == 0) {
         if ((u16)(cstep->para[0] >> 16) & 1) {
             svoice->loop = sndRand() % (u16)(cstep->para[1] >> 16);
@@ -209,8 +220,6 @@ u8 mcmdLoop(SYNTH_VOICE_RS *svoice, MSTEP *cstep) {
 }
 
 u8 mcmdPlayMacro(SYNTH_VOICE_RS *svoice, MSTEP *cstep) {
-    extern SYNTH_VOICE_RS synthVoice[32];
-
     s32 key;
     u32 old_child;
     u32 macid;
@@ -239,8 +248,6 @@ u8 mcmdPlayMacro(SYNTH_VOICE_RS *svoice, MSTEP *cstep) {
 }
 
 static __inline__ u8 _voiceIsLastStarted_n64_u3(SYNTH_VOICE *svoice) {
-    extern u8 synth_last_started[8][16];
-
     u8 i;
     if (svoice->id != INVALID_HANDLE_U32 && svoice->midi != INVALID_IDX_U8) {
         i = svoice->id & 0xFF;
@@ -271,9 +278,6 @@ u8 mcmdAddKey(SYNTH_VOICE *svoice, MSTEP *cstep) {
 }
 
 u8 mcmdStartSample(SYNTH_VOICE_RS *svoice, MSTEP *cstep) {
-    extern s32 dataGetSample(u16 sid, SAMPLE_INFO *newsmp);
-    extern void hwInitSamplePlayback(u32 v, SAMPLE_INFO *smp, u32 defAdsr);
-
     if (dataGetSample((u16)(cstep->para[0] >> 8), &msx_newsmp) == 0) {
         switch ((u8)(cstep->para[0] >> 24)) {
         case MAC_SMP_OFF_FIXED:
@@ -308,9 +312,6 @@ u8 mcmdStartSample(SYNTH_VOICE_RS *svoice, MSTEP *cstep) {
 }
 
 u8 mcmdVibrato(SYNTH_VOICE_RS *svoice, MSTEP *cstep) {
-    extern void sndConvertMs(u32 *time);
-    extern void sndConvertTicks(u32 *time, SYNTH_VOICE_RS *svoice);
-
     u32 time;
     s8 kr;
     s8 cr;
@@ -426,9 +427,6 @@ static __inline__ u32 _TranslateVolume_n64_u7(u32 volume, u16 curve) {
 }
 
 u8 DoEnvelopeCalculation(SYNTH_VOICE_RS *svoice, MSTEP *cstep, s32 start_vol) {
-    extern void sndConvertMs(u32 *time);
-    extern void sndConvertTicks(u32 *time, SYNTH_VOICE_RS *svoice);
-
     u32 tvol;
     s32 mstime;
     u16 curve;
@@ -458,8 +456,6 @@ u8 DoEnvelopeCalculation(SYNTH_VOICE_RS *svoice, MSTEP *cstep, s32 start_vol) {
 }
 
 static __inline__ u8 _voiceIsLastStarted_n64_u8(SYNTH_VOICE *svoice) {
-    extern u8 synth_last_started[8][16];
-
     u8 i;
     if (svoice->id != INVALID_HANDLE_U32 && svoice->midi != INVALID_IDX_U8) {
         i = svoice->id & 0xFF;
@@ -485,8 +481,6 @@ static __inline__ u8 _mcmdSetKey_n64_u8(SYNTH_VOICE *svoice, MSTEP *cstep) {
 }
 
 u8 mcmdRandomKey(SYNTH_VOICE *svoice, MSTEP *cstep) {
-    extern u16 sndRand(void);
-
     u8 k1, k2, t;
     s16 i1, i2;
     u8 detune;
@@ -516,8 +510,6 @@ u8 mcmdRandomKey(SYNTH_VOICE *svoice, MSTEP *cstep) {
 }
 
 static __inline__ s16 _varGet_n64_u9(SYNTH_VOICE *svoice, u8 ctrl, u8 index) {
-    extern s16 inpGetExCtrl(SYNTH_VOICE *svoice, u8 ctrl);
-
     if (ctrl != 0) {
         return inpGetExCtrl(svoice, index);
     }
@@ -526,8 +518,6 @@ static __inline__ s16 _varGet_n64_u9(SYNTH_VOICE *svoice, u8 ctrl, u8 index) {
 }
 
 static __inline__ void _varSet_n64_u9(SYNTH_VOICE *svoice, u8 ctrl, u8 index, s16 v) {
-    extern void inpSetExCtrl(SYNTH_VOICE *svoice, u8 ctrl, s16 val);
-
     if (ctrl != 0) {
         inpSetExCtrl(svoice, index, v);
         return;
@@ -571,8 +561,6 @@ u8 mcmdVarCalculation(SYNTH_VOICE *svoice, MSTEP *cstep, u8 op) {
 }
 
 static __inline__ s16 _varGet_n64_u10(SYNTH_VOICE *svoice, u8 ctrl, u8 index) {
-    extern s16 inpGetExCtrl(SYNTH_VOICE *svoice, u8 ctrl);
-
     if (ctrl != 0) {
         return inpGetExCtrl(svoice, index);
     }
@@ -604,8 +592,6 @@ u8 mcmdIfVarCompare(SYNTH_VOICE *svoice, MSTEP *cstep, u8 cmp) {
 }
 
 static __inline__ void setLastStarted_u11(SYNTH_VOICE_RS *svoice) {
-    extern u8 synth_last_started[8][16];
-
     u8 v;
     if (svoice->id != INVALID_HANDLE_U32 && svoice->midi != INVALID_IDX_U8) {
         v = (u8)svoice->id;
@@ -618,8 +604,6 @@ static __inline__ void setLastStarted_u11(SYNTH_VOICE_RS *svoice) {
 }
 
 static __inline__ u8 isLastStarted_u11(SYNTH_VOICE_RS *svoice) {
-    extern u8 synth_last_started[8][16];
-
     u8 v;
     if (svoice->id != INVALID_HANDLE_U32 && svoice->midi != INVALID_IDX_U8) {
         v = (u8)svoice->id;
@@ -657,9 +641,6 @@ static __inline__ u32 _TranslateMacroVolume_n64_u11(u32 volume, u16 curve) {
 }
 
 static __inline__ u8 endOfMacro_u11(SYNTH_VOICE_RS *svoice) {
-    extern void voiceFree(SYNTH_VOICE_RS *svoice);
-    extern void vidRemoveVoiceReferences(SYNTH_VOICE_RS *svoice);
-
     vidRemoveVoiceReferences(svoice);
     voiceFree(svoice);
     return 1;
@@ -697,8 +678,6 @@ static __inline__ u8 mcmdIfVelocity_u11(SYNTH_VOICE_RS *svoice, MSTEP *cstep) {
 }
 
 static __inline__ u8 mcmdIfModulation_u11(SYNTH_VOICE_RS *svoice, MSTEP *cstep) {
-    extern u16 inpGetModulation(SYNTH_VOICE_RS *svoice);
-
     MSTEP *addr;
     u8 mod;
     if (svoice->midi != INVALID_IDX_U8) {
@@ -714,8 +693,6 @@ static __inline__ u8 mcmdIfModulation_u11(SYNTH_VOICE_RS *svoice, MSTEP *cstep) 
 }
 
 static __inline__ u8 mcmdIfRandom_u11(SYNTH_VOICE_RS *svoice, MSTEP *cstep) {
-    extern u16 sndRand(void);
-
     MSTEP *addr;
     if ((u8)sndRand() >= (u8)(cstep->para[0] >> 8)) {
         if ((addr = dataGetMacro(cstep->para[0] >> 0x10)) != 0) {
@@ -752,8 +729,6 @@ static __inline__ u8 mcmdFadeInInline_u11(SYNTH_VOICE_RS *svoice, MSTEP *cstep) 
 }
 
 static __inline__ u8 DoPanningSetup_u11(SYNTH_VOICE_RS *svoice, MSTEP *cstep) {
-    extern void sndConvertMs(u32 *time);
-
     u16 w;
     s32 d;
     svoice->cFlags |= 0x8000;
@@ -772,8 +747,6 @@ static __inline__ u8 DoPanningSetup_u11(SYNTH_VOICE_RS *svoice, MSTEP *cstep) {
 }
 
 static __inline__ u8 mcmdSetupLFO_u11(SYNTH_VOICE_RS *svoice, MSTEP *cstep) {
-    extern void sndConvertMs(u32 *time);
-
     u32 time;
     u8 n;
     n = (u8)(cstep->para[0] >> 8);
@@ -787,10 +760,6 @@ static __inline__ u8 mcmdSetupLFO_u11(SYNTH_VOICE_RS *svoice, MSTEP *cstep) {
 }
 
 static __inline__ u8 mcmdPortamento_u11(SYNTH_VOICE_RS *svoice, MSTEP *cstep) {
-    extern void sndConvertMs(u32 *time);
-    extern void sndConvertTicks(u32 *time, SYNTH_VOICE_RS *svoice);
-    extern void synthInitPortamento(SYNTH_VOICE_RS *svoice);
-
     u32 time;
     svoice->portType = cstep->para[0] >> 16;
     time = (u16)(cstep->para[1] >> 16);
@@ -872,8 +841,6 @@ static __inline__ u8 pitchSweepInline_u11(SYNTH_VOICE_RS *svoice, MSTEP *cstep, 
 }
 
 static __inline__ void sendSingleKeyOff_u11(u32 id) {
-    extern SYNTH_VOICE_RS synthVoice[32];
-
     if (id != INVALID_HANDLE_U32) {
         u32 idx = id & 0xFF;
         if (synthVoice[idx].id == id) {
@@ -883,8 +850,6 @@ static __inline__ void sendSingleKeyOff_u11(u32 id) {
 }
 
 static __inline__ u8 mcmdSendKeyOff_u11(SYNTH_VOICE_RS *svoice, MSTEP *cstep) {
-    extern SYNTH_VOICE_RS synthVoice[32];
-
     u32 voiceid;
     u32 i;
     voiceid = (svoice->orgNote + (cstep->para[0] & 0xFF00)) | (((u16)(cstep->para[0] >> 16)) << 16);
@@ -897,8 +862,6 @@ static __inline__ u8 mcmdSendKeyOff_u11(SYNTH_VOICE_RS *svoice, MSTEP *cstep) {
 }
 
 static __inline__ void _varSet_n64_u11(SYNTH_VOICE_RS *svoice, u8 ctrl, u8 index, s16 v) {
-    extern void inpSetExCtrl(SYNTH_VOICE_RS *svoice, u8 ctrl, s16 val);
-
     if (ctrl != 0) {
         inpSetExCtrl(svoice, index, v);
         return;
@@ -962,15 +925,11 @@ static __inline__ u8 mcmdAddAgeCount(SYNTH_VOICE_RS *svoice, MSTEP *cstep) {
 }
 
 static __inline__ u8 mcmdSetPriority(SYNTH_VOICE_RS *svoice, MSTEP *cstep) {
-    extern void voiceSetPriority(SYNTH_VOICE_RS *svoice, u8 prio);
-
     voiceSetPriority(svoice, (u8)(cstep->para[0] >> 8));
     return 0;
 }
 
 static __inline__ u8 mcmdAddPriority(SYNTH_VOICE_RS *svoice, MSTEP *cstep) {
-    extern void voiceSetPriority(SYNTH_VOICE_RS *svoice, u8 prio);
-
     s16 d = (s16)(cstep->para[0] >> 16);
     s16 p = svoice->prio + d;
     p = p < 0 ? 0 : p > 0xFF ? 0xFF : p;
@@ -1010,10 +969,6 @@ static __inline__ u8 mcmdAddCtrl(SYNTH_VOICE_RS *svoice, MSTEP *c, CTRL_DEST *de
 
 #define ADD_CTRL(svoice, field, flag_val) ex = mcmdAddCtrl(svoice, &staged_param_slot_a, &(svoice)->field, flag_val)
 void macHandleActive(SYNTH_VOICE_RS *svoice) {
-    extern u8 hwIsActive(u32 v);
-    extern void inpInit(SYNTH_VOICE_RS *svoice);
-    extern void voiceFree(SYNTH_VOICE_RS *svoice);
-
     u8 ex;
     if (svoice->cFlags & 3) {
         if (svoice->cFlags & 1) {
@@ -1321,13 +1276,6 @@ void macHandleActive(SYNTH_VOICE_RS *svoice) {
 
 u32 macStart(u32 id_prio_max, u16 allocId, u8 key, u8 vol, u8 panning, u8 midi, u8 midiSet,
              u16 step, u16 trackid, u8 new_vid, u8 vGroup) {
-    extern SYNTH_VOICE_RS synthVoice[32];
-    extern void vidRemoveVoiceReferences(SYNTH_VOICE_RS *svoice);
-    extern u8 hwIsActive(u32 v);
-    extern void inpResetMidiCtrl(u8 ch, u8 set);
-    extern void voiceSetPriority(SYNTH_VOICE_RS *svoice, u8 prio);
-    extern u32 vidMakeNew(SYNTH_VOICE_RS *svoice);
-
     u32 voice;
     MSTEP *addr;
     SYNTH_VOICE_RS *svoice;
@@ -1614,8 +1562,6 @@ extern __inline__ u8 waitMsInline(SynthVoiceMacroView *svoice, MSTEP *cstep);
 extern __inline__ u8 pitchSweepInline(SynthVoiceMacroView *svoice, MSTEP *cstep, int num);
 extern __inline__ void mcmdSendKeyOff(SynthVoiceMacroView *svoice, MSTEP *cstep);
 void voiceInitLastStarted() {
-    extern u8 synth_last_started[3][16];
-
   u32 i;
   u32 j;
   for (i = 0; i < 8; ++i) {
@@ -1731,8 +1677,6 @@ void voiceInitLastStarted() {
 #pragma pack(push, 4)
 #pragma pack(pop)
 void voiceResetLastStarted(struct SYNTH_VOICE *svoice) {
-    extern u8 synth_last_started[3][16];
-
   u8 i;
   if ((svoice->id != INVALID_HANDLE_U32) && (svoice->midi != INVALID_IDX_U8)) {
     i = svoice->id & 0xff;
@@ -1850,8 +1794,6 @@ void voiceResetLastStarted(struct SYNTH_VOICE *svoice) {
 #pragma pack(pop)
 void voiceSetLastStarted(SYNTH_VOICE *svoice)
 {
-    extern u8 synth_last_started[3][16];
-
   unsigned char i;
   if ((svoice->id != INVALID_HANDLE_U32) && (svoice->midi != INVALID_IDX_U8))
   {
@@ -1970,8 +1912,6 @@ void voiceSetLastStarted(SYNTH_VOICE *svoice)
 #pragma pack(push, 4)
 #pragma pack(pop)
 u32 voiceIsLastStarted(SYNTH_VOICE *svoice) {
-    extern u8 synth_last_started[3][16];
-
   u8 i;
   if (svoice->id != INVALID_HANDLE_U32 && svoice->midi != INVALID_IDX_U8) {
     i = svoice->id & 0xFF;

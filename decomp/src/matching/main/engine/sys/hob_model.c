@@ -409,8 +409,21 @@ extern s16 g_OpkgType;
 extern s32 g_GameThreadId;
 extern f32 k_hob_default_lod_dist_sq[];
 extern u8 g_InFrontend;
+extern ModelDirEntry g_hob_hash_nodes[96];
+extern u16 g_hob_hash_buckets[25];
+extern u8 *g_hob_inst_pool;
+extern u8 g_hob_inst_free_stack[96];
+extern u8 g_hob_slot_free_stack[128];
+extern u32 g_RenderFrameCount;
 
+extern void *heap_alloc(u32, u16);
 extern void heap_free(void *);
+extern void c_memcpy(void *, void *, u32);
+extern void hob_node_tree_set_flags(void *, s32, s32);
+extern s32 node_pending_pair_clear(void *);
+extern s32 desc_chunk_list_append(void *);
+extern u8 frustum_sphere_test(void *, void *, void *, f32, f32 *);
+extern u8 *name_table_entry_walk(void *, void *);
 extern s32 drive_ring_post_open(s32, s32, s32, const void *, s32);
 extern void gsys_UnloadResource(s32, s32);
 extern s32 drive_entry_stored_size(s32, const void *);
@@ -438,13 +451,6 @@ void hob_node_tree_scale_colors(ColorHalNode *arg0, s32 arg1);
 void hob_mesh_list_set_flags(void *arg0, s32 arg1, s32 arg2);
 
 void hob_model_init(void) {
-    extern void *heap_alloc(s32, s32);
-    extern NodeC g_hob_hash_nodes[96];
-    extern u16 g_hob_hash_buckets[25];
-    extern void *g_hob_inst_pool;
-    extern u8 g_hob_inst_free_stack[96];
-    extern u8 g_hob_slot_free_stack[128];
-
     s32 i;
     u8 *p;
 
@@ -474,13 +480,6 @@ void hob_model_init(void) {
 }
 
 void hob_model_load(char *arg0, void *arg1, u16 arg2, u32 arg3) {
-    extern void *heap_alloc(s32, s32);
-    extern void c_memcpy(void *, void *, s32);
-    extern void hob_node_tree_set_flags(HalNode *, u32, s32);
-    extern s32 g_RenderFrameCount;
-    extern ModelDirEntry g_hob_hash_nodes[];
-    extern u16 g_hob_hash_buckets[];
-
     u8 file[0x50];
     HobFile *opkg;
     HobFile *fileBlock;
@@ -719,9 +718,6 @@ void hob_model_load(char *arg0, void *arg1, u16 arg2, u32 arg3) {
 }
 
 static inline s32 lookup(u8 *name) {
-    extern DirEntryLookup g_hob_hash_nodes[];
-    extern u16 g_hob_hash_buckets[25];
-
     s32 sum = 0;
     u8 *p = name;
     s32 idx;
@@ -753,14 +749,6 @@ s32 Model_Exists(u8 *name) {
 }
 
 void *hob_inst_create(u8 *arg0) {
-    extern void *heap_alloc(s32, s32);
-    extern void node_pending_pair_clear(DrawNode *);
-    extern void c_memcpy(void *, void *, s32);
-    extern HashEntry g_hob_hash_nodes[];
-    extern u16 g_hob_hash_buckets[25];
-    extern u8 *g_hob_inst_pool;
-    extern u8 g_hob_inst_free_stack[];
-
     u8 *p;
     s32 i;
     s32 idx;
@@ -778,7 +766,7 @@ void *hob_inst_create(u8 *arg0) {
 
     idx = g_hob_hash_buckets[i % 25];
     while (idx != 0xFFFF) {
-        u8 *name = g_hob_hash_nodes[idx].asset->name;
+        u8 *name = g_hob_hash_nodes[idx].def->name;
         i = 0;
         while (arg0[i] != 0) {
             if (arg0[i] != name[i]) {
@@ -796,7 +784,7 @@ void *hob_inst_create(u8 *arg0) {
     }
 
     if (idx != 0xFFFF) {
-        ModelAsset *asset = g_hob_hash_nodes[idx].asset;
+        ModelAsset *asset = (ModelAsset *)g_hob_hash_nodes[idx].def;
         ModelTree *tree = asset->tree;
         void **drawSrc = asset->drawTable + 1;
         ModelInst *inst;
@@ -815,8 +803,8 @@ void *hob_inst_create(u8 *arg0) {
             inst->flags = 0;
         }
 
-        g_hob_hash_nodes[idx].asset->refCount++;
-        inst->asset = g_hob_hash_nodes[idx].asset;
+        ((ModelAsset *)g_hob_hash_nodes[idx].def)->refCount++;
+        inst->asset = (ModelAsset *)g_hob_hash_nodes[idx].def;
         inst->pad4 = 0;
         inst->lod = 0;
         inst->sphereSlot = 0;
@@ -884,12 +872,6 @@ void *hob_inst_create(u8 *arg0) {
 }
 
 CloneModelInst *hob_inst_create_cloned_mesh(u8 *name) {
-    extern void *heap_alloc(u32, s32);
-    extern void node_pending_pair_clear(void *);
-    extern void c_memcpy(void *, void *, u32);
-    extern CloneDirEntry g_hob_hash_nodes[];
-    extern u16 g_hob_hash_buckets[25];
-
     s32 sum = 0;
     u8 *p = name;
     s32 e;
@@ -914,11 +896,11 @@ CloneModelInst *hob_inst_create_cloned_mesh(u8 *name) {
         e = g_hob_hash_nodes[e].next;
     }
     if (e != 0xFFFF) {
-        u8 *src = (u8 *)g_hob_hash_nodes[e].def->lod[0]->obj[0];
+        u8 *src = (u8 *)((CloneModelDef *)g_hob_hash_nodes[e].def)->lod[0]->obj[0];
         CloneModelInst *in = heap_alloc(((u32 *)src)[-1] + 0x58, 0);
         CloneHalObj *obj = &in->obj;
         c_memcpy(obj, src, ((u32 *)src)[-1]);
-        in->def = g_hob_hash_nodes[e].def;
+        in->def = (CloneModelDef *)g_hob_hash_nodes[e].def;
         in->obj.flags &= ~8;
         in->flags = 0x1001;
         in->lodDist = NULL;
@@ -995,11 +977,6 @@ void hob_inst_tint_vertex_colors(void *arg0, void *arg1) {
 }
 
 void hob_inst_destroy(DestroyModelInst *inst) {
-    extern u8 desc_chunk_list_append(ChunkHalObj *);
-    extern u8 *g_hob_inst_pool;
-    extern u8 g_hob_inst_free_stack[];
-    extern u8 g_hob_slot_free_stack[];
-
     DestroyModelDef *def = inst->def;
     if ((inst->flags & 0x1000) == 0) {
         def->refCount--;
@@ -1036,8 +1013,6 @@ void hob_inst_destroy(DestroyModelInst *inst) {
 }
 
 static inline void uncache_def(EvictModelDef *def) {
-    extern u8 desc_chunk_list_append(ChunkHalObj *);
-
     s32 lod;
     for (lod = 0; lod < 4 && def->lod[lod] != NULL; lod++) {
         ChunkHalObj **entry = def->lod[lod]->obj;
@@ -1057,15 +1032,12 @@ static inline void uncache_def(EvictModelDef *def) {
 }
 
 void hob_model_evict_chunks(EvictModelInst *arg0) {
-    extern EvictDirEntry g_hob_hash_nodes[];
-    extern u16 g_hob_hash_buckets[25];
-
     if (arg0 == NULL) {
         s32 b;
         for (b = 0; b < 25; b++) {
             s32 e = g_hob_hash_buckets[b];
             while (e != 0xFFFF) {
-                EvictModelDef *def = g_hob_hash_nodes[e].def;
+                EvictModelDef *def = (EvictModelDef *)g_hob_hash_nodes[e].def;
                 if ((def->flags & 2) == 0) {
                     uncache_def(def);
                 }
@@ -1078,11 +1050,9 @@ void hob_model_evict_chunks(EvictModelInst *arg0) {
 }
 
 ModelDefLookup *hob_model_find_simple(u8 *name) {
-    extern DirEntryLookup g_hob_hash_nodes[];
-
     s32 e = lookup(name);
     if (e != 0xFFFF) {
-        ModelDefLookup *def = g_hob_hash_nodes[e].def;
+        ModelDefLookup *def = (ModelDefLookup *)g_hob_hash_nodes[e].def;
         if (def->flags & 1) {
             return def;
         }
@@ -1091,11 +1061,6 @@ ModelDefLookup *hob_model_find_simple(u8 *name) {
 }
 
 s32 Model_Draw(PartNode **arg0, DrawModelInst *arg1, void *arg2, f32 arg3) {
-    extern u8 frustum_sphere_test(void *, void *, void *, f32, f32 *);
-    extern void hob_node_tree_set_flags(s32, s32, s32);
-    extern u32 g_RenderFrameCount;
-    extern u8 g_hob_slot_free_stack[];
-
     f32 dist;
     DrawModelDef *def = arg1->def;
     s32 lod = -1;
@@ -1225,9 +1190,9 @@ s32 Model_Draw(PartNode **arg0, DrawModelInst *arg1, void *arg2, f32 arg3) {
             def->frame = g_RenderFrameCount + 1;
             def->flags ^= 0x10;
             if (def->flags & 0x10) {
-                hob_node_tree_set_flags(def->tex, 0x120, 0x100000);
+                hob_node_tree_set_flags((void *)def->tex, 0x120, 0x100000);
             } else {
-                hob_node_tree_set_flags(def->tex, 0xA0, 0x100000);
+                hob_node_tree_set_flags((void *)def->tex, 0xA0, 0x100000);
             }
         }
 
@@ -1246,11 +1211,6 @@ s32 Model_Draw(PartNode **arg0, DrawModelInst *arg1, void *arg2, f32 arg3) {
 }
 
 s32 hob_inst_submit_scaled_visible(DrawList *arg0, ScaledModelInst *arg1, s32 arg2, f32 arg3, f32 arg4) {
-    extern u8 frustum_sphere_test(DrawList *, s32, s32, f32, f32 *);
-    extern void hob_node_tree_set_flags(s32, s32, s32);
-    extern u32 g_RenderFrameCount;
-    extern u8 g_hob_slot_free_stack[];
-
     f32 dist;
     ScaledModelDef *def = arg1->def;
 
@@ -1259,7 +1219,7 @@ s32 hob_inst_submit_scaled_visible(DrawList *arg0, ScaledModelInst *arg1, s32 ar
         arg1->fB = 0;
     }
 
-    if (frustum_sphere_test(arg0, 0, arg2, def->f44 * (arg3 + arg4), &dist)) {
+    if (frustum_sphere_test(arg0, NULL, (void *)arg2, def->f44 * (arg3 + arg4), &dist)) {
         if (def->lods[1] != NULL) {
             f32 *dists = arg1->lodDists;
             s32 lod = 0;
@@ -1328,9 +1288,9 @@ s32 hob_inst_submit_scaled_visible(DrawList *arg0, ScaledModelInst *arg1, s32 ar
             def->f3C = g_RenderFrameCount + 1;
             def->f38 ^= 0x10;
             if (def->f38 & 0x10) {
-                hob_node_tree_set_flags(def->f10, 0x120, 0x100000);
+                hob_node_tree_set_flags((void *)def->f10, 0x120, 0x100000);
             } else {
-                hob_node_tree_set_flags(def->f10, 0xA0, 0x100000);
+                hob_node_tree_set_flags((void *)def->f10, 0xA0, 0x100000);
             }
         }
 
@@ -1359,8 +1319,6 @@ s32 hob_inst_submit_scaled_visible(DrawList *arg0, ScaledModelInst *arg1, s32 ar
 }
 
 s32 hob_inst_get_hardpoint(ModelObj *arg0, u8 *arg1, s32 arg2, u8 *arg3, Mtx3x4 *arg4, s32 arg5) {
-    extern void c_memcpy(void *, void *, s32);
-
     Mtx3x4 tmp[2];
     u8 *p = *(u8 **)((u8 *)(arg0->hdr) + 0x30);
 
@@ -1422,8 +1380,6 @@ s32 hob_inst_get_hardpoint(ModelObj *arg0, u8 *arg1, s32 arg2, u8 *arg3, Mtx3x4 
 }
 
 s32 hob_inst_get_hardpoint_indexed(ModelObj *arg0, u8 *arg1, s32 arg2, s32 *arg3, u8 *arg4, Mtx3x4 *arg5, s32 arg6) {
-    extern void c_memcpy(void *, void *, s32);
-
     Mtx3x4 tmp[2];
     u8 *p = *(u8 **)((u8 *)(arg0->hdr) + 0x30);
     s32 idx = 0;
@@ -1647,15 +1603,12 @@ void hob_mesh_scale_vertex_colors(HalObj *arg0, ColorScale *arg1) {
 }
 
 void hob_model_shutdown(void) {
-    extern NodeC g_hob_hash_nodes[];
-    extern u16 g_hob_hash_buckets[25];
-
     s32 i;
 
     for (i = 0; i < 25; i++) {
         s32 id = g_hob_hash_buckets[i];
         while (id != 0xFFFF) {
-            NodeC *node = &g_hob_hash_nodes[id];
+            ModelDirEntry *node = &g_hob_hash_nodes[id];
             u16 next;
             if (node->block != NULL) {
                 heap_free(node->block);
@@ -1673,9 +1626,6 @@ void hob_model_shutdown(void) {
 }
 
 void *hob_inst_create_simple(void *arg0, void *arg1) {
-    extern void * heap_alloc();
-    extern s32 node_pending_pair_clear();
-
     void *temp_a0;
     void *var_s0;
 
@@ -1764,11 +1714,9 @@ void hob_inst_set_lod(Container *arg0, s32 arg1) {
     }
 }
 
-u8 Model_IsVisible(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    extern u8 frustum_sphere_test(s32, s32, s32, s32, s32 *);
-
-    s32 sp18;
-    return frustum_sphere_test(arg0, 0, arg2, arg3, &sp18);
+u8 Model_IsVisible(void *arg0, void *arg1, void *arg2, f32 arg3) {
+    f32 sp18;
+    return frustum_sphere_test(arg0, NULL, arg2, arg3, &sp18);
 }
 
 void *hob_inst_find_node_by_name(NodeLookupInst *arg0, u8 *arg1, s32 *arg2) {
@@ -1820,13 +1768,11 @@ ModelTagEntry *hob_inst_find_tag_by_name(TagModelInst *arg0, u8 *arg1) {
 }
 
 void Model_SetDrawFlags(void **arg0, s32 arg1, s32 arg2, s32 arg3) {
-    extern s32 hob_node_tree_set_flags();
-
     if (arg0 != NULL) {
-        hob_node_tree_set_flags((*(s32 *)((s8 *)(*arg0) + (0x10))), arg2, arg3);
+        hob_node_tree_set_flags(*(void **)((s8 *)(*arg0) + (0x10)), arg2, arg3);
         return;
     }
-    hob_mesh_list_set_flags(arg1, arg2, arg3);
+    hob_mesh_list_set_flags((void *)arg1, arg2, arg3);
 }
 
 void hob_mesh_replace_material(MatHalObj *arg0, u16 arg1, u32 arg2) {
@@ -1850,8 +1796,6 @@ void Particle_UncacheModel(void **arg0) {
 }
 
 void Particle_UncacheModelNodes(void *arg0) {
-    extern s32 desc_chunk_list_append();
-
     void *temp_a0;
     void *temp_a0_2;
     void *var_s0;
@@ -1940,8 +1884,6 @@ void *hob_inst_get_hardpoint_local(void **arg0, u8 *arg1, s32 arg2) {
 }
 
 s32 hob_hardpoint_iter_begin(void **arg0, void *arg1) {
-    extern s32 name_table_entry_walk();
-
     void *temp_s0;
 
     (*(s32 **)((s8 *)(arg1) + (8))) = NULL;
@@ -1961,8 +1903,6 @@ s32 hob_hardpoint_iter_begin(void **arg0, void *arg1) {
 }
 
 s32 hob_hardpoint_iter_next(void *arg0) {
-    extern s32 name_table_entry_walk(void *, void *);
-
     void *temp_s0;
 
     temp_s0 = (*(s32 **)((s8 *)(arg0) + (8)));
@@ -1979,8 +1919,6 @@ s32 hob_hardpoint_iter_next(void *arg0) {
 }
 
 void hob_inst_release_slot(void *arg0) {
-    extern u8 g_hob_slot_free_stack[];
-
     s32 temp_v0;
     if ((*(u8 *)((s8 *)arg0 + 0xB) != 0) && !((*(u16 *)((s8 *)arg0 + 8)) & 0x20)) {
         temp_v0 = g_hob_slot_free_top + 1;

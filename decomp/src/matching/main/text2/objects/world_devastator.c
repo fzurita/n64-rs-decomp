@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: main/engine/game/actor_comm_tower (7 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: main/text2/objects/world_devastator (7 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "rs_enums.h"
 
@@ -384,7 +384,7 @@ typedef struct {
 typedef struct {
     u8 pad_0[0x34];
     DevActorResetInfo *actor;
-    s32 ai;
+    void *ai;
     u8 pad_1[0x18];
     f32 hoverPhase;
     f32 hoverRate;
@@ -494,13 +494,43 @@ extern void explosion_spawn_tiny(Vec3 *, f32);
 extern f32 World_GetHeight(f32, f32, void *, void *);
 extern u16 water_spray_spawn_at_actor(u16, f32 *);
 extern f32 __cosf(f32);
+extern void Ai_ForwardHit(void *, void *);
+extern s32 Ai_InitHealth(void *, void *, void *);
+extern void Ai_SetMode(void *, s32);
+extern s32 Model_Draw(void *, void *, ObjFrame *, f32);
+extern void *Obj_GetFrame(u16);
+extern s16 Rand_Next(void);
+extern void Sfx_SpawnDebris(Vec3 *, Vec3 *, f32, f32, f32);
+extern void actor_ai_create(void *, s32, void *, void *, void *);
+extern void actor_ai_despawn_if_flagged(void *);
+extern void actor_ai_destroy(void *);
+extern void actor_entry_mark_dead(void *);
+extern u16 actor_list_add(u16, void *);
+extern void actor_list_remove(u16, void *);
+extern s32 ai_get_hp(void *);
+extern s32 ai_sub_hp(void *, s32);
+extern void hal_MtxInverse(Mat34 *, Mat34 *);
+extern void hal_MtxMul(Mat34 *, Mat34 *, Mat34 *);
+extern void hal_MtxTransformPoint(Mat34 *, Vec3 *, Vec3 *);
+extern void *hob_inst_create(const void *);
+extern void hob_inst_destroy(void *);
+extern void *hob_inst_find_node_by_name(ModelInst *, void *, void *);
+extern void hob_inst_get_hardpoint(void *, void *, s32, ObjFrame *, void *, s32);
+extern void ion_spark_spawn(Vec3 *, f32);
+extern void matrix_scatter_copy_orthonormalize(ObjFrame *, Mat34 *);
+extern void pose_to_mtx34_scaled(Mat34 *, ObjFrame *, f32);
+extern void pose_to_mtx34_vec_scale(void *, ObjFrame *, Vec3 *);
+extern void random_cone_dir(Vec3 *, Vec3 *, f32, s32, s32, s32);
+extern void shockwave_spawn(s32, Vec3 *, void *, void *, f32, f32, f32, f32);
+extern void sndAddEmitter(void *, Vec3 *, Vec3 *, f32, f32, s32, s32, s32, s32);
+extern void sndAddEmitterEx(void *, Vec3 *, Vec3 *, f32, f32, s32, s32, s32, s32, s32);
+extern void sndUpdateEmitter(void *, Vec3 *, Vec3 *, s32);
+extern void vec3_scale_random_range(Vec3 *, f32, f32);
+extern void weapon_hit_fx_spawn(void *);
 void Devastator_OnAiReset_A(ObjArg *arg0);
 void Devastator_OnTurretAiReset(void *arg0, s32 arg1, s32 arg2);
 
 static __inline__ void Devastator_UpdateSpin(DevVars *wdev, f32 dt) {
-    extern void hal_MtxTransformPoint(Mat34 *, Vec3 *, Vec3 *);
-    extern void pose_to_mtx34_scaled(Mat34 *, ObjFrame *, f32);
-
     Mat34 m;
     Vec3 in;
     Vec3 out;
@@ -522,8 +552,6 @@ static __inline__ void Devastator_UpdateSpin(DevVars *wdev, f32 dt) {
 }
 
 static __inline__ void Devastator_UpdateVacuumPull(DevVars *wdev) {
-    extern void hob_inst_get_hardpoint(ModelInst *, void *, s32, ObjFrame *, s32, s32);
-
     ObjBody vent;
     Vec3 diff;
     Vec3 *playerPos;
@@ -562,8 +590,6 @@ static __inline__ void Devastator_SendFadeNote(GameObj *obj, DevVars *wdev) {
 }
 
 static __inline__ void Devastator_UpdateLanded(DevVars *wdev, f32 dt) {
-    extern void pose_to_mtx34_vec_scale(Mat34 *, ObjFrame *, Vec3 *);
-
     Vec3 scale;
     Devastator_UpdateTilt(wdev, dt);
     scale.x = scale.z = wdev->scale;
@@ -572,32 +598,6 @@ static __inline__ void Devastator_UpdateLanded(DevVars *wdev, f32 dt) {
 }
 
 s32 actor_comm_tower_handler(GameObj *obj, u16 msg, void *data) {
-    extern s16 Rand_Next(void);
-    extern u16 actor_list_add(u16, GameObj *);
-    extern void actor_list_remove(u16, GameObj *);
-    extern ObjFrame *Obj_GetFrame(u16);
-    extern ModelInst *hob_inst_create(void *);
-    extern void hob_inst_destroy(ModelInst *);
-    extern s32 Model_Draw(void *, ModelInst *, ObjFrame *, f32);
-    extern void hob_inst_get_hardpoint(ModelInst *, void *, s32, ObjFrame *, s32, s32);
-    extern void *hob_inst_find_node_by_name(ModelInst *, u8 *, s32);
-    extern void pose_to_mtx34_scaled(Mat34 *, ObjFrame *, f32);
-    extern void ion_spark_spawn(Vec3 *, f32);
-    extern void random_cone_dir(Vec3 *, Vec3 *, f32, s32, s32, s32);
-    extern void vec3_scale_random_range(Vec3 *, f32, f32);
-    extern void Sfx_SpawnDebris(Vec3 *, Vec3 *, f32, f32, f32);
-    extern void shockwave_spawn(s32, Vec3 *, s32, void *, f32, f32, f32, f32);
-    extern void weapon_hit_fx_spawn(HitMsg *);
-    extern void sndAddEmitter(void *, Vec3 *, Vec3 *, f32, f32, s32, s32, s32, s32);
-    extern void sndAddEmitterEx(void *, Vec3 *, Vec3 *, f32, f32, s32, s32, s32, s32, s32);
-    extern void sndUpdateEmitter(void *, Vec3 *, Vec3 *, s32);
-    extern void actor_ai_create(AiSys **, s32, GameObj *, void (*)(void), s32);
-    extern void actor_ai_destroy(AiSys **);
-    extern void actor_ai_despawn_if_flagged(AiSys *);
-    extern void Ai_ForwardHit(GameObj *, void *);
-    extern s32 ai_get_hp(AiSys *);
-    extern void actor_entry_mark_dead(GameObj *);
-
     DevVars *wdev = obj->data;
     switch (msg) {
     case MSG_CREATE: {
@@ -938,8 +938,6 @@ static __inline__ void Devastator_UpdateTimers(WdevGunVars *wgun, f32 step) {
 }
 
 static __inline__ s32 Devastator_UpdateFollowLeader(WdevGunVars *wgun) {
-    extern void hal_MtxTransformPoint(Mat34 *, Vec3 *, Vec3 *);
-
     s32 res = 0;
     if (ai_has_valid_target(wgun->ai) == 1) {
         ObjBody saved = wgun->body;
@@ -980,30 +978,6 @@ static __inline__ void Obj_NodeMatrixEnd(Mat34 *m, NodeInfo *info) {
 }
 
 s32 Devastator_TurretHandler(DevTurretObj *obj, u16 msg, void *data) {
-    extern s16 Rand_Next(void);
-    extern void hal_MtxMul(Mat34 *, Mat34 *, Mat34 *);
-    extern void hal_MtxTransformPoint(Mat34 *, Vec3 *, Vec3 *);
-    extern void hal_MtxInverse(Mat34 *, Mat34 *);
-    extern u16 actor_list_add(u16, DevTurretObj *);
-    extern void actor_list_remove(u16, DevTurretObj *);
-    extern ObjBody *Obj_GetFrame(u16);
-    extern ModelInst *hob_inst_create(void *);
-    extern void hob_inst_destroy(ModelInst *);
-    extern s32 Model_Draw(void *, ModelInst *, ObjFrame *, f32);
-    extern ModelNode *hob_inst_find_node_by_name(ModelInst *, void *, NodeInfo **);
-    extern void pose_to_mtx34_scaled(Mat34 *, ObjFrame *, f32);
-    extern void matrix_scatter_copy_orthonormalize(ObjFrame *, Mat34 *);
-    extern void ion_spark_spawn(Vec3 *, f32);
-    extern void weapon_hit_fx_spawn(TurretHitMsg *);
-    extern void sndAddEmitter(void *, Vec3 *, Vec3 *, f32, f32, s32, s32, s32, s32);
-    extern void actor_ai_create(void **, s32, DevTurretObj *, void (*)(void), s32);
-    extern void actor_ai_destroy(void **);
-    extern void actor_ai_despawn_if_flagged(void *);
-    extern void Ai_ForwardHit(DevTurretObj *, void *);
-    extern s32 ai_get_hp(void *);
-    extern s32 ai_sub_hp(void *, s32);
-    extern void actor_entry_mark_dead(DevTurretObj *);
-
     WdevGunVars *wgun = obj->data;
     switch (msg) {
     case MSG_CREATE: {
@@ -1203,35 +1177,6 @@ s32 Devastator_TurretHandler(DevTurretObj *obj, u16 msg, void *data) {
 }
 
 s32 Devastator_ShieldGenActorHandler(DevShieldGenObj *obj, u16 msg, void *data) {
-    extern s16 Rand_Next(void);
-    extern void hal_MtxMul(Mat34 *, Mat34 *, Mat34 *);
-    extern void hal_MtxTransformPoint(Mat34 *, Vec3 *, Vec3 *);
-    extern void hal_MtxInverse(Mat34 *, Mat34 *);
-    extern u16 actor_list_add(u16, DevShieldGenObj *);
-    extern void actor_list_remove(u16, DevShieldGenObj *);
-    extern ObjBody *Obj_GetFrame(u16);
-    extern ModelInst *hob_inst_create(char *);
-    extern void hob_inst_destroy(ModelInst *);
-    extern void Model_Draw(void *, ModelInst *, ObjFrame *, f32);
-    extern void pose_to_mtx34_scaled(Mat34 *, ObjFrame *, f32);
-    extern void matrix_scatter_copy_orthonormalize(ObjFrame *, Mat34 *);
-    extern void ion_spark_spawn(Vec3 *, f32);
-    extern void random_cone_dir(Vec3 *, Vec3 *, f32, s32, s32, s32);
-    extern void vec3_scale_random_range(Vec3 *, f32, f32);
-    extern void Sfx_SpawnDebris(Vec3 *, Vec3 *, f32, f32, f32);
-    extern void shockwave_spawn(s32, Vec3 *, void *, void *, f32, f32, f32, f32);
-    extern void weapon_hit_fx_spawn(ObjHitMsg *);
-    extern void sndAddEmitter(void *, Vec3 *, Vec3 *, f32, f32, s32, s32, s32, s32);
-    extern void sndAddEmitterEx(void *, Vec3 *, Vec3 *, f32, f32, s32, s32, s32, s32, s32);
-    extern void sndUpdateEmitter(void *, Vec3 *, Vec3 *, s32);
-    extern void actor_ai_create(void **, s32, DevShieldGenObj *, void *, void *);
-    extern void actor_ai_destroy(void **);
-    extern void actor_ai_despawn_if_flagged(void *);
-    extern void Ai_ForwardHit(DevShieldGenObj *, void *);
-    extern s32 ai_get_hp(void *);
-    extern s32 ai_sub_hp(void *, u16);
-    extern void actor_entry_mark_dead(DevShieldGenObj *);
-
     ShieldGenVars *wgen = obj->data;
 
     switch (msg) {
@@ -1366,17 +1311,6 @@ s32 Devastator_ShieldGenActorHandler(DevShieldGenObj *obj, u16 msg, void *data) 
 }
 
 s32 Devastator_VortexHandler(DevVortexObj *obj, u16 msg, void *data) {
-    extern u16 actor_list_add(u16, DevVortexObj *);
-    extern ObjBody *Obj_GetFrame(u16);
-    extern VortexModelInst *hob_inst_create(char *);
-    extern void hob_inst_destroy(VortexModelInst *);
-    extern void Model_Draw(HalView *, VortexModelInst *, ObjFrame *, f32);
-    extern void hob_inst_get_hardpoint(VortexModelInst *, char *, s32, ObjFrame *, void *, s32);
-    extern void pose_to_mtx34_vec_scale(void *, ObjFrame *, Vec3 *);
-    extern void sndAddEmitter(void *, Vec3 *, Vec3 *, f32, f32, s32, s32, s32, s32);
-    extern void sndAddEmitterEx(void *, Vec3 *, Vec3 *, f32, f32, s32, s32, s32, s32, s32);
-    extern void sndUpdateEmitter(void *, Vec3 *, Vec3 *, s32);
-
     DevVortexVars *vortex = obj->data;
 
     switch (msg) {
@@ -1523,10 +1457,6 @@ void Devastator_ResetLevel(void) {
 }
 
 void Devastator_OnAiReset_A(ObjArg *arg0) {
-    extern s32 Rand_Next(void);
-    extern s32 Ai_InitHealth(s32, void *, DevActorResetInfo *);
-    extern void Ai_SetMode(s32, s32);
-
     DevVarsReset *s0 = arg0->inst;
     DevActorResetInfo *s1;
     s32 v;
@@ -1561,14 +1491,11 @@ void Devastator_OnAiReset_A(ObjArg *arg0) {
 }
 
 void Devastator_OnTurretAiReset(void *arg0, s32 arg1, s32 arg2) {
-    extern s32 Ai_InitHealth();
-    extern s32 Ai_SetMode();
-
     void *temp_s0;
 
     temp_s0 = (*(s32 **)((s8 *)(arg0) + (4)));
     (*(s8 *)((s8 *)((*(s32 **)((s8 *)(temp_s0) + (0x34)))) + (0x1A7))) = 1;
-    Ai_InitHealth((*(s32 **)((s8 *)(temp_s0) + (0x34))), arg2 + 0x34, 0);
+    Ai_InitHealth((*(s32 **)((s8 *)(temp_s0) + (0x34))), (void *)(arg2 + 0x34), 0);
     Ai_SetMode((*(s32 **)((s8 *)(temp_s0) + (0x34))), 1);
     (*(s16 *)((s8 *)(temp_s0) + (0x7C))) = 0;
 }

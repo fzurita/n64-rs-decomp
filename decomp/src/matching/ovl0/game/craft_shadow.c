@@ -59,9 +59,10 @@ extern f64 fabs(f64);
 extern s32 sprintf(char *, const char *, ...);
 extern void *asset_load_file(char *);
 
+extern GameInfo g_GameInfo;
+
 void Demo_SaveSettings(void) {
     extern DemoHdr *g_CurrentDemoData;
-    extern GameInfo g_GameInfo;
     extern PadState g_PadStates;
 
     s32 oldC = g_GameInfo.cheatFlags;
@@ -145,7 +146,6 @@ void Ctrl_ResetDevice(s32 arg0) {
 
 void shadow_system_init(void) {
     extern u16 g_CtrlKeyLatch_ovl0[];
-    extern GameInfo g_GameInfo;
 
     s32 i;
     s32 j;
@@ -274,7 +274,6 @@ s32 Ctrl_ButtonBitIndex(u16 arg0) {
 }
 
 void Demo_UseHighRes(void) {
-    extern GameInfo g_GameInfo;
 
     s32 temp_v0;
 
@@ -290,7 +289,6 @@ void Demo_UseHighRes(void) {
 }
 
 void Demo_RestoreSettings(void) {
-    extern GameInfo g_GameInfo;
 
     g_GameInfo.cheatFlags = g_DemoSavedCheatFlags;
     g_GameInfo.flags = g_DemoSavedFlags;
@@ -303,7 +301,6 @@ void Demo_RestoreSettings(void) {
 
 void Demo_Start(s32 arg0) {
     extern void *g_CurrentDemoData;
-    extern GameInfo g_GameInfo;
 
     char buf[0x20];
     sprintf(buf, s_ro_demo_fmt, g_DemoNames[arg0]);

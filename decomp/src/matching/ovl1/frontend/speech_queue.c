@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl1/frontend/scroller (3 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: ovl1/frontend/speech_queue (3 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
 typedef struct {

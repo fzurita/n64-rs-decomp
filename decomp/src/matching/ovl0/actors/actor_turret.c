@@ -154,21 +154,27 @@ typedef struct {
             s32 padC4;
             s32 targetMode1;
             s32 targetMode2;
-            s32 cone;
-            s32 range;
+            union {
+                f32 f;
+                s32 i;
+            } cone;
+            union {
+                f32 f;
+                s32 i;
+            } range;
             union {
                 f32 f;
                 s32 i;
             } trackSpeed;
-            s32 playerCone;
+            f32 playerCone;
             f32 playerRange;
             s32 gunPeriod;
             s32 gunPause;
             s32 gunShots;
             f32 gunVariance;
             f32 aimTurn;
-            s32 rearRange;
-            s32 rearCone;
+            f32 rearRange;
+            f32 rearCone;
             f32 rearFireRange;
             f32 rearFireCone;
             s32 heavyPeriod;
@@ -445,13 +451,39 @@ s32 Train_AimGun_E(GameObj *arg0);
 void Train_AimGunCallback0(GameObj *arg0, s32 arg1);
 void Train_AimGunCallback1(GameObj *arg0, s32 arg1);
 
-void Train_OnAiReset(GameObj *arg0, TrainAi *arg1) {
-    extern void Ai_SetMode(AiRec *, s32);
-    extern s32 ai_target_cone_init(AiRec *, s32, s32, s32, f32);
-    extern TrainGunTable g_TrainGuns[];
-    extern s32 g_TrainSpeechTimeB;
-    extern s32 g_TrainSpeechTimeA;
+extern void Ai_SetMode(AiRec *, s32);
+extern TrainGunTable g_TrainGuns[];
+extern void hal_MtxTransformPoint(Mat34 *, Vec3 *, Vec3 *);
+extern u8 ai_has_valid_target(AiRec *);
+extern void hal_VecCross(Vec3 *, Vec3 *, Vec3 *);
+extern f32 vec3_length(Vec3 *);
+extern f32 three_component_dot_product(Vec3 *, Vec3 *);
+extern void quat_rotate_vector(Quat *, Vec3 *, Vec3 *);
+extern void quat_from_unit_axis_angle(Quat *, Vec3 *, f32);
+extern void sndAddEmitterEx(void *, TrainVars *, Vec3 *, f32, f32, s32, s32, s32, s32, s32);
+extern u8 ai_is_target_in_cone(AiRec *);
+extern Vec3 *ai_get_target_pose(AiRec *, Mat34 *);
+extern TrainAimTable g_TrainAim[];
+extern s32 ai_get_hp(AiRec *);
+extern f32 g_TrainSpeechTimeA;
+extern f32 g_TrainSpeechTimeB;
 
+extern u8 Ai_TargetInCone(AiRec *, f32, f32);
+extern s32 actor_send_msg(u16, s32, void *);
+extern u8 ai_check_line_of_fire(void *, void *, void *, f32 *);
+extern u16 ai_fire_projectile(void *, s32, void *, void *, s32, f32, f32);
+extern void ai_set_weapon_sub_delay(void *, f32, s32);
+extern void ai_target_cone_init(AiRec *, f32, f32, f32, f32);
+extern void ai_turn_toward_lead_target(void *, void *, f32, f32);
+extern s32 hob_inst_get_hardpoint(ModelInst *, const char *, s32, void *, void *, s32);
+extern void pose_to_mtx34_scaled(void *, void *, f32);
+extern void rot_matrix_angle_neg_call(void *, f32);
+extern void sincos_rotate_buffer_apply(void *, f32);
+extern void sincos_rotate_buffer_scaled(void *, f32);
+extern s32 sndAddEmitter(s32, void *, void *, f32, f32, s32, s32, s32, s32);
+extern void vec3_add_inplace(void *, f32, f32, f32);
+
+void Train_OnAiReset(GameObj *arg0, TrainAi *arg1) {
     TrainVars *s1 = arg0->data;
     TrainActor *s2 = s1->actor;
     s32 i;
@@ -474,8 +506,8 @@ void Train_OnAiReset(GameObj *arg0, TrainAi *arg1) {
     case TRAIN_ENGINE:
         arg1->trackingSpeed = ((TrainActor *)((u32)(g_Difficulty * 4) + (u32)s1->actor))->u.extra.trackSpeed.f;
         ai_target_cone_init(s1->ai,
-                           ((TrainActor *)((u32)(g_Difficulty * 4) + (u32)s1->actor))->u.extra.cone,
-                           ((TrainActor *)((u32)(g_Difficulty * 4) + (u32)s1->actor))->u.extra.range,
+                           ((TrainActor *)((u32)(g_Difficulty * 4) + (u32)s1->actor))->u.extra.cone.f,
+                           ((TrainActor *)((u32)(g_Difficulty * 4) + (u32)s1->actor))->u.extra.range.f,
                            ((TrainActor *)((u32)(g_Difficulty * 4) + (u32)s1->actor))->u.extra.playerCone,
                            ((TrainActor *)((u32)(g_Difficulty * 4) + (u32)s1->actor))->u.extra.playerRange);
         ai_set_weapon_slot(s1->ai, s2->u.extra.gunPeriod, s2->u.extra.gunPause, s2->u.extra.gunShots, s2->u.extra.gunVariance, Train_AimGun_A, 0,
@@ -486,13 +518,13 @@ void Train_OnAiReset(GameObj *arg0, TrainAi *arg1) {
                            g_TrainGuns[s1->type].speed[2], 50.0f, 0);
         s1->linkDelay = 3;
         s1->linked = 0;
-        g_TrainSpeechTimeA = 0;
+        g_TrainSpeechTimeA = 0.0f;
         break;
     case TRAIN_DEFENSE:
         arg1->trackingSpeed = ((TrainActor *)((u32)(g_Difficulty * 4) + (u32)s1->actor))->u.extra.trackSpeed.f;
         ai_target_cone_init(s1->ai,
-                           ((TrainActor *)((u32)(g_Difficulty * 4) + (u32)s1->actor))->u.extra.cone,
-                           ((TrainActor *)((u32)(g_Difficulty * 4) + (u32)s1->actor))->u.extra.range,
+                           ((TrainActor *)((u32)(g_Difficulty * 4) + (u32)s1->actor))->u.extra.cone.f,
+                           ((TrainActor *)((u32)(g_Difficulty * 4) + (u32)s1->actor))->u.extra.range.f,
                            ((TrainActor *)((u32)(g_Difficulty * 4) + (u32)s1->actor))->u.extra.playerCone,
                            ((TrainActor *)((u32)(g_Difficulty * 4) + (u32)s1->actor))->u.extra.playerRange);
         ai_set_weapon_slot(s1->ai, s2->u.extra.gunPeriod, s2->u.extra.gunPause, s2->u.extra.gunShots, s2->u.extra.gunVariance, Train_AimGunCallback0, 0,
@@ -505,20 +537,12 @@ void Train_OnAiReset(GameObj *arg0, TrainAi *arg1) {
     case TRAIN_REBEL_ENGINE:
         s1->linkDelay = 3;
         s1->linked = 0;
-        g_TrainSpeechTimeB = 0;
+        g_TrainSpeechTimeB = 0.0f;
         break;
     }
 }
 
 s32 Train_AimGun_A(GameObj *arg0, s32 arg1) {
-    extern s32 hob_inst_get_hardpoint();
-    extern s32 ai_turn_toward_lead_target(void *, void *, f32, f32);
-    extern s32 ai_check_line_of_fire(void *, void *, s32, f32 *);
-    extern void ai_set_weapon_sub_delay(void *, f32, s32);
-    extern s32 ai_fire_projectile(void *, s32, void *, void *, s32, f32, f32);
-    extern s32 sndAddEmitter(s32, void *, void *, f32, f32, s32, s32, s32, s32);
-    extern TrainGunTable g_TrainGuns[];
-
     ObjBody sp28;
     f32 sp58;
     f32 temp_f2;
@@ -546,14 +570,6 @@ s32 Train_AimGun_A(GameObj *arg0, s32 arg1) {
 }
 
 s32 Train_AimGun_B(GameObj *arg0, s32 arg1) {
-    extern s32 hob_inst_get_hardpoint(ModelInst *, void *, s32, void *, s32, s32);
-    extern s32 ai_turn_toward_lead_target(void *, void *, f32, f32);
-    extern s32 ai_check_line_of_fire(void *, void *, s32, f32 *);
-    extern f32 ai_set_weapon_sub_delay(void *, f32, s32);
-    extern s32 ai_fire_projectile(void *, s32, void *, void *, s32, f32, f32);
-    extern s32 sndAddEmitter(s32, void *, void *, f32, f32, s32, s32, s32, s32);
-    extern TrainGunTable g_TrainGuns[];
-
     TrainVars *s1 = arg0->data;
     TrainAi *s2 = s1->ai->vars;
     ObjBody sp28;
@@ -569,7 +585,7 @@ s32 Train_AimGun_B(GameObj *arg0, s32 arg1) {
     if (f != 0.0f) {
         ai_turn_toward_lead_target(s1->ai, &sp28, g_TrainGuns[s1->type].speed[1], f);
     }
-    if ((ai_check_line_of_fire(s1->ai, &sp28, 1, &sp58) & 0xFF) == 1) {
+    if ((ai_check_line_of_fire(s1->ai, &sp28, (void *)1, &sp58) & 0xFF) == 1) {
         ai_fire_projectile(s1->ai, 2, &sp28, &g_TrainGuns[s1->type].spread[1], 0, g_TrainGuns[s1->type].speed[1], sp58);
         sndAddEmitter(0, s1, &s1->body.vel, 15.0f, 0.3f, 0, 12, 110, 40);
     }
@@ -577,13 +593,6 @@ s32 Train_AimGun_B(GameObj *arg0, s32 arg1) {
 }
 
 s32 Train_AimGun_C(GameObj *arg0) {
-    extern s32 actor_send_msg(u16, s32, void *);
-    extern s32 hob_inst_get_hardpoint(ModelInst *, void *, s32, void *, s32, s32);
-    extern u8 ai_check_line_of_fire(void *, void *, void *, f32 *);
-    extern u16 ai_fire_projectile(void *, s32, void *, void *, s32, f32, f32);
-    extern s32 sndAddEmitter(s32, void *, void *, f32, f32, s32, s32, s32, s32);
-    extern TrainGunTable g_TrainGuns[];
-
     TrainVars *s1 = arg0->data;
     TrainAi *extra = s1->ai->vars;
     ObjBody sp28;
@@ -613,13 +622,6 @@ s32 Train_AimGun_C(GameObj *arg0) {
 }
 
 s32 Train_AimGun_D(GameObj *arg0, s32 arg1, s32 arg2) {
-    extern s32 hob_inst_get_hardpoint(ModelInst *, void *, s32, ObjBody *, ObjBody *, s32);
-    extern void ai_turn_toward_lead_target(AiRec *, ObjBody *, f32, f32);
-    extern u8 ai_check_line_of_fire(AiRec *, ObjBody *, s32, f32 *);
-    extern u16 ai_fire_projectile(AiRec *, s32, ObjBody *, Vec3 *, s32, f32, f32);
-    extern s32 sndAddEmitter(s32, void *, void *, f32, f32, s32, s32, s32, s32);
-    extern TrainGunTable g_TrainGuns[];
-
     ObjBody b0;
     ObjBody b1;
     ObjBody b2;
@@ -648,8 +650,8 @@ s32 Train_AimGun_D(GameObj *arg0, s32 arg1, s32 arg2) {
         s3->body.fwd.x = -s3->body.fwd.x;
         s3->body.fwd.y = -s3->body.fwd.y;
         s3->body.fwd.z = -s3->body.fwd.z;
-        if (ai_check_line_of_fire(s3->ai, &b0, 1, &dist0) == 1) {
-            canFire = ai_check_line_of_fire(s3->ai, &b1, 1, &dist1) == 1;
+        if (ai_check_line_of_fire(s3->ai, &b0, (void *)1, &dist0) == 1) {
+            canFire = ai_check_line_of_fire(s3->ai, &b1, (void *)1, &dist1) == 1;
         }
         s3->body.fwd = savedDir;
     }
@@ -665,13 +667,6 @@ s32 Train_AimGun_D(GameObj *arg0, s32 arg1, s32 arg2) {
 }
 
 s32 Train_AimGun_E(GameObj *arg0) {
-    extern s32 hob_inst_get_hardpoint(ModelInst *, void *, s32, void *, s32, s32);
-    extern void ai_turn_toward_lead_target(void *, void *, f32, f32);
-    extern u8 ai_check_line_of_fire(void *, void *, void *, f32 *);
-    extern u16 ai_fire_projectile(void *, s32, void *, void *, s32, f32, f32);
-    extern s32 sndAddEmitter(s32, void *, void *, f32, f32, s32, s32, s32, s32);
-    extern TrainGunTable g_TrainGuns[];
-
     TrainVars *s0 = arg0->data;
     TrainAi *extra = s0->ai->vars;
     ObjBody sp28;
@@ -700,13 +695,6 @@ s32 Train_AimGun_E(GameObj *arg0) {
 }
 
 void Train_UpdateFollow(TrainVars *arg0, f32 arg1) {
-    extern void hal_MtxTransformPoint(Mat34 *, Vec3 *, Vec3 *);
-    extern s32 rot_matrix_angle_neg_call(Mat34 *, f32);
-    extern s32 sincos_rotate_buffer_apply(Mat34 *, f32);
-    extern u8 ai_has_valid_target(AiRec *);
-    extern u8 Ai_TargetInCone(AiRec *, f32, f32);
-    extern s32 ai_target_cone_init(AiRec *, f32, s32, s32, f32);
-
     ObjBody saved;
     Mat34 mat;
     Vec3 savedDir;
@@ -783,7 +771,7 @@ void Train_UpdateFollow(TrainVars *arg0, f32 arg1) {
             TrainActor *p;
             s5->heavyStarted = 1;
             p = (TrainActor *)((u32)(g_Difficulty * 4) + (u32)arg0->actor);
-            ai_target_cone_init(arg0->ai, 180.0f, p->u.extra.range, p->u.extra.playerCone, p->u.extra.playerRange);
+            ai_target_cone_init(arg0->ai, 180.0f, p->u.extra.range.f, p->u.extra.playerCone, p->u.extra.playerRange);
             TexAnim_Play(arg0->hatchAnimId, 5000.0f, 0);
             arg0->hatchTicks = 0;
         }
@@ -803,9 +791,6 @@ void Train_UpdateFollow(TrainVars *arg0, f32 arg1) {
 }
 
 static inline f32 SignedAngleXZ(Vec3 *v1, Vec3 *v2) {
-    extern void hal_VecCross(Vec3 *, Vec3 *, Vec3 *);
-    extern f32 vec3_length(Vec3 *);
-    extern f32 three_component_dot_product(Vec3 *, Vec3 *);
 
     f32 angle;
     Vec3 cross;
@@ -825,8 +810,6 @@ static inline f32 SignedAngleXZ(Vec3 *v1, Vec3 *v2) {
 }
 
 static inline f32 SignedAnglePitch(Vec3 *v1, Vec3 *v2) {
-    extern f32 vec3_length(Vec3 *);
-    extern f32 three_component_dot_product(Vec3 *, Vec3 *);
 
     f32 angle;
 
@@ -838,20 +821,6 @@ static inline f32 SignedAnglePitch(Vec3 *v1, Vec3 *v2) {
 }
 
 void Train_UpdateMove_B(TrainVars *arg0, f32 arg1) {
-    extern void hal_MtxTransformPoint(Mat34 *, Vec3 *, Vec3 *);
-    extern void hal_VecCross(Vec3 *, Vec3 *, Vec3 *);
-    extern void quat_rotate_vector(Quat *, Vec3 *, Vec3 *);
-    extern void rot_matrix_angle_neg_call(Mat34 *, f32);
-    extern void sincos_rotate_buffer_apply(Mat34 *, f32);
-    extern void quat_from_unit_axis_angle(Quat *, Vec3 *, f32);
-    extern f32 three_component_dot_product(Vec3 *, Vec3 *);
-    extern void pose_to_mtx34_scaled(Mat34 *, TrainVars *, f32);
-    extern void sndAddEmitterEx(void *, TrainVars *, Vec3 *, f32, f32, s32, s32, s32, s32, s32);
-    extern u8 ai_has_valid_target(AiRec *);
-    extern u8 ai_is_target_in_cone(AiRec *);
-    extern Vec3 *ai_get_target_pose(AiRec *, Mat34 *);
-    extern TrainAimTable g_TrainAim[];
-
     s32 i;
     TrainAi *sfx;
 
@@ -977,21 +946,6 @@ void Train_UpdateMove_B(TrainVars *arg0, f32 arg1) {
 }
 
 void Train_UpdateMove_A(TrainVars *arg0, f32 arg1) {
-    extern void hal_MtxTransformPoint(Mat34 *, Vec3 *, Vec3 *);
-    extern void hal_VecCross(Vec3 *, Vec3 *, Vec3 *);
-    extern void quat_rotate_vector(Quat *, Vec3 *, Vec3 *);
-    extern void rot_matrix_angle_neg_call(Mat34 *, f32);
-    extern void sincos_rotate_buffer_apply(Mat34 *, f32);
-    extern void quat_from_unit_axis_angle(Quat *, Vec3 *, f32);
-    extern f32 three_component_dot_product(Vec3 *, Vec3 *);
-    extern void pose_to_mtx34_scaled(Mat34 *, TrainVars *, f32);
-    extern void sndAddEmitterEx(void *, TrainVars *, Vec3 *, f32, f32, s32, s32, s32, s32, s32);
-    extern u8 ai_has_valid_target(AiRec *);
-    extern u8 ai_is_target_in_cone(AiRec *);
-    extern u8 Ai_TargetInCone(AiRec *, s32, s32);
-    extern Vec3 *ai_get_target_pose(AiRec *, Mat34 *);
-    extern TrainAimTable g_TrainAim[];
-
     TrainAi *snd = arg0->ai->vars;
     s32 i;
     Mat34 m0;
@@ -1214,7 +1168,7 @@ void Train_FindLinkedCars(TrainVars *arg0) {
                 ref = (ActorLink *)((u8 *)sub + (sub->u.extra.engineLinksOfs + 0x134));
             } else {
                 TrainActor *sub = arg0->actor;
-                if (sub->u.extra.range == 0) {
+                if (sub->u.extra.range.i == 0) {
                     arg0->numCars = 0;
                     return;
                 }
@@ -1235,7 +1189,7 @@ void Train_FindLinkedCars(TrainVars *arg0) {
                     ref = (ActorLink *)((u8 *)node + (node->u.extra.hitCounter + 0x11C));
                     break;
                 case ACTORTYPE_REBEL_TRAIN_ENGINE:
-                    hasNext = node->u.extra.range;
+                    hasNext = node->u.extra.range.i;
                     ref = (ActorLink *)((u8 *)node + (node->u.extra.trackSpeed.i + 0xD4));
                     break;
                 case ACTORTYPE_TRAIN_CONTAINER:
@@ -1251,8 +1205,6 @@ void Train_FindLinkedCars(TrainVars *arg0) {
 }
 
 static inline void train_node_mtx_begin(f32 *m, ModelNodeInfo *a) {
-    extern s32 vec3_add_inplace(f32 *, f32, f32, f32);
-
     hal_MtxIdentity(m);
     if ((a->flags & 1) != 0) {
         vec3_add_inplace(m, -a->pivot.x, -a->pivot.y, -a->pivot.z);
@@ -1266,8 +1218,6 @@ static inline void train_node_mtx_begin(f32 *m, ModelNodeInfo *a) {
 }
 
 static inline void train_node_mtx_end(f32 *m, ModelNodeInfo *a) {
-    extern s32 vec3_add_inplace(f32 *, f32, f32, f32);
-
     if ((a->flags & 9) == 9) {
         vec3_add_inplace(m, a->trans.x + a->pivot.x, a->trans.y + a->pivot.y, a->trans.z + a->pivot.z);
     } else if ((a->flags & 9) == 8) {
@@ -1278,13 +1228,6 @@ static inline void train_node_mtx_end(f32 *m, ModelNodeInfo *a) {
 }
 
 void actor_turret_update_state(TrainVars *arg0, f32 arg1) {
-    extern s32 vec3_add_inplace(f32 *, f32, f32, f32);
-    extern s32 sincos_rotate_buffer_scaled(f32 *, f32);
-    extern s32 rot_matrix_angle_neg_call(f32 *, f32);
-    extern void pose_to_mtx34_scaled(void *, void *, f32);
-    extern s32 ai_get_hp(AiRec *);
-    extern TrainAimTable g_TrainAim[];
-
     TrainAi *sub = arg0->ai->vars;
     s32 i;
 
@@ -1320,11 +1263,6 @@ void actor_turret_update_state(TrainVars *arg0, f32 arg1) {
 }
 
 s32 Train_UpdateSlope(TrainVars *arg0, f32 arg1) {
-    extern void hal_VecCross(Vec3 *, Vec3 *, Vec3 *);
-    extern void quat_rotate_vector(Quat *, Vec3 *, Vec3 *);
-    extern void quat_from_unit_axis_angle(Quat *, Vec3 *, f32);
-    extern f32 vec3_length(Vec3 *);
-    extern f32 three_component_dot_product(Vec3 *, Vec3 *);
 
     Vec3 down = { 0.0f, 1.0f, 0.0f };
     Quat q1;
@@ -1415,7 +1353,6 @@ void Train_SpawnEffects(TrainVars *arg0) {
 }
 
 static inline void Train_StartLoopSfx_45(TrainVars *train) {
-    extern void sndAddEmitterEx(void *, TrainVars *, Vec3 *, f32, f32, s32, s32, s32, s32, s32);
 
     TrainAi *p = train->ai->vars;
     switch (train->type) {
@@ -1429,8 +1366,6 @@ static inline void Train_StartLoopSfx_45(TrainVars *train) {
 }
 
 static inline void Train_SwapModel(TrainVars *train) {
-    extern void pose_to_mtx34_scaled(Mat34 *, TrainVars *, f32);
-
     hob_inst_destroy(train->inst);
     if (train->type == 3 || train->type == 4) {
         train->inst = hob_inst_create(s_r_tr_dst);
@@ -1467,9 +1402,6 @@ static inline void Train_UpdateWheelRoll(TrainVars *train, f32 dt) {
 }
 
 static inline void Train_ChainExplosion(TrainVars *train) {
-    extern void actor_send_msg(u16, s32, void *);
-    extern s32 ai_get_hp(AiRec *);
-
     if ((train->type == 0 || train->type == 3) && train->linked == 1) {
         s32 i;
         for (i = train->numCars - 1; i >= 0; i--) {
@@ -1489,17 +1421,6 @@ static inline void Train_ChainExplosion(TrainVars *train) {
 }
 
 s32 Train_Handler(GameObj *obj, u16 msg, void *data) {
-    extern void vec3_add_inplace(Mat34 *, f32, f32, f32);
-    extern void sincos_rotate_buffer_scaled(Mat34 *, f32);
-    extern void rot_matrix_angle_neg_call(Mat34 *, f32);
-    extern void actor_send_msg(u16, s32, void *);
-    extern void sndAddEmitter(s32, TrainVars *, Vec3 *, f32, f32, s32, s32, s32, s32);
-    extern s32 ai_get_hp(AiRec *);
-    extern void Ai_SetMode(AiRec *, s32);
-    extern TrainAimTable g_TrainAim[];
-    extern f32 g_TrainSpeechTimeB;
-    extern f32 g_TrainSpeechTimeA;
-
     TrainVars *train = obj->data;
 
     switch (msg) {
@@ -1852,7 +1773,7 @@ s32 Train_Handler(GameObj *obj, u16 msg, void *data) {
                             if (train->actor->u.extra.targetMode1 != 0 && g_ScriptFlags[train->actor->u.extra.targetMode1 - 1] == 0) {
                                 goto hit_done;
                             }
-                            if (train->actor->u.extra.targetMode2 != 0 && g_GameCounters[train->actor->u.extra.targetMode2 - 1] < train->actor->u.extra.cone) {
+                            if (train->actor->u.extra.targetMode2 != 0 && g_GameCounters[train->actor->u.extra.targetMode2 - 1] < train->actor->u.extra.cone.i) {
                                 goto hit_done;
                             }
                         }

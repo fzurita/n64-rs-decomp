@@ -24,13 +24,20 @@ typedef struct HalNode {
     u8 pad08[0x14];
     HalMatrix local;
 } HalNode;
+typedef struct ModelDefRoot {
+    u8 pad00[0x10];
+    void *objs;
+} ModelDefRoot;
 typedef struct {
-    u8 pad00[0x44];
+    u8 pad00[0x10];
+    ModelDefRoot *root;
+    u8 pad14[0x30];
     f32 sphereScale;
 } ModelDef;
 typedef struct {
     ModelDef *def;
-    u8 pad04[0x08];
+    void *f04;
+    u8 pad08[0x04];
     HalNode node;
 } ModelInst;
 typedef struct {
@@ -47,10 +54,16 @@ typedef struct {
     f32 zFar;
     s32 f2C;
 } HalView;
+typedef struct Actor {
+    u8 pad00[0x10];
+    Vec3 pos;
+    Vec3 rot;
+    Vec3 scale;
+} Actor;
 typedef struct {
-    s32 name;
+    char *name;
     ModelInst *inst;
-    s32 actor;
+    Actor *actor;
     Vec3 pos;
     Vec3 rot;
     Vec3 scale;
@@ -58,10 +71,12 @@ typedef struct {
 typedef struct {
     ModelInst *inst;
     f32 routePos;
-    u8 pad08[0x48];
+    u8 sound[0x44];
+    u8 vol;
+    u8 pad4D[3];
     Vec3 pos;
     Vec3 rot;
-    u8 pad68[0x0C];
+    Vec3 prevPos;
     Vec3 route;
     Vec3 origin;
     void *craftFX;
@@ -115,69 +130,6 @@ typedef struct ReverbCfg {
     u16 f22;
     u16 f24;
 } ReverbCfg;
-typedef struct FlyObj {
-    u8 pad00[8];
-    u8 sound[0x44];
-    u8 vol;
-    u8 pad4D[3];
-    Vec3 pos;
-    u8 pad5C[0x34];
-} FlyObj;
-typedef struct SndEmit {
-    u8 pad00[0x4C];
-    u8 vol;
-    u8 pad4D[3];
-    Vec3 pos;
-    u8 pad5C[0xC];
-    Vec3 prevPos;
-    u8 pad74[0x1C];
-} SndEmit;
-typedef struct ModelDefRoot {
-    u8 pad00[0x10];
-    void *objs;
-} ModelDefRoot;
-typedef struct ModelDefTree {
-    u8 pad00[0x10];
-    ModelDefRoot *root;
-} ModelDefTree;
-typedef struct ScrollerModelInst {
-    ModelDefTree *def;
-    void *f04;
-    u8 pad08[0x20];
-    u8 mtx[0x30];
-} ScrollerModelInst;
-typedef struct Actor {
-    u8 pad00[0x10];
-    Vec3 pos;
-    Vec3 rot;
-    Vec3 scale;
-} Actor;
-typedef struct ScrollerObj {
-    char *name;
-    ScrollerModelInst *inst;
-    Actor *actor;
-    Vec3 pos;
-    Vec3 rot;
-    Vec3 scale;
-} ScrollerObj;
-typedef struct ScrollerFlyCraft {
-    ScrollerModelInst *inst;
-    f32 t;
-    u8 pad08[0x48];
-    Vec3 pos;
-    Vec3 ang;
-    Vec3 prevPos;
-    Vec3 spline;
-    Vec3 offset;
-    void *glow;
-} ScrollerFlyCraft;
-typedef struct {
-    void *f00;
-    u8 pad04[0xC];
-} EntryA;
-typedef struct {
-    void *names[4];
-} EntryB;
 typedef struct ItemNode {
     struct ItemNode *next;
     u8 pad04[0x58];
@@ -187,15 +139,6 @@ typedef struct {
     u8 pad0[0x10];
     ItemNode *head;
 } ItemList;
-typedef struct {
-    s32 f00;
-    s32 f04;
-    u8 pad[0x28];
-} ScrollerObjSlot;
-typedef struct {
-    s32 f00;
-    u8 pad[0x8C];
-} ScrollerFlySlot;
 typedef struct ListNode {
     struct ListNode *next;
     struct ListNode *prev;
@@ -225,6 +168,26 @@ extern s32 k_str_scroller_pkg_vwing;
 extern s32 k_str_scroller_pkg_awing;
 extern s32 k_str_scroller_pkg_xwing;
 extern u8 g_SelectedCraft;
+extern void *g_ScrollerBufB;
+extern void *g_ScrollerBufC;
+extern void *g_ScrollerLevel;
+extern char *g_ScrollerCraftModels[][4];
+extern char *g_ScrollerCraftPackages[][4];
+extern ScrollerModel g_ScrollerObjs[2];
+extern ScrollerCraft g_ScrollerFlyObjs[];
+extern ScrollerLetter *g_ScrollerLetters;
+extern Mtx g_ScrollerMatrix;
+extern u8 g_ScrollerViewMatrix[];
+extern u8 g_ScrollerTextColour[4];
+
+extern void hal_MtxInverse(void *, void *);
+extern void hal_MtxSetScale(void *, f32, f32, f32);
+extern void heap_free(void *);
+extern void hob_inst_destroy(void *);
+extern void rot_matrix_angle_fill(void *, f32);
+extern void rot_matrix_angle_neg_call(void *, f32);
+extern void sincos_rotate_buffer_scaled(void *, f32);
+extern void vec3_add_inplace(void *, f32, f32, f32);
 
 extern void pad_records_pump(void);
 extern void ring_cursor_zeroer(void);
@@ -270,8 +233,8 @@ extern f32 frame_timer_step_dt(void);
 extern s32 dl_color_bytes_store(s32, s32, s32);
 extern s32 tex_alt_state_flag_set(s32);
 extern u32 hal_SetDefaultRenderMode(s32);
-extern s32 level_objects_load(void *);
-extern s32 LayerPool_Create(s32);
+extern void *level_objects_load(void *);
+extern void *LayerPool_Create(s32);
 extern void Font_Load(s32, s32, s32, s32);
 extern void *memcpy(void *, const void *, u32);
 extern void c_memcpy(void *, void *, u32);
@@ -296,10 +259,10 @@ extern void sndUpdateEmitter(void *, Vec3 *, Vec3 *, u8);
 extern void sndUpdateListener(void *, Vec3 *, Vec3 *, Vec3 *, Vec3 *, s32);
 extern Actor *Actor_FindIn(void *, char *);
 extern Actor *level_spline_find_by_name(void *, Vec3 *, char *);
-extern void *Glow_Create(ScrollerModelInst *);
-extern ScrollerModelInst *hob_inst_create(char *);
+extern void *Glow_Create(ModelInst *);
+extern ModelInst *hob_inst_create(char *);
 extern void hob_mesh_scale_vertex_colors(void *, f32 *);
-extern void Model_SetDrawFlags(ScrollerModelInst *, void *, s32, s32);
+extern void Model_SetDrawFlags(ModelInst *, void *, s32, s32);
 extern void Camera_SplineLookAt(Vec3 *, Vec3 *, Vec3 *, Vec3 *, f32);
 extern char *Hangar_ExtractModelName(char *);
 extern s32 string_compare_strlen_bound(void *, void *);
@@ -328,19 +291,9 @@ void ui_hangar_node_append(ListHead10 *list, ListNode *node);
     (nd)->prev = NULL; \
     (head) = (nd); \
 } while (0)
-void ui_hangar_viewer_run(u8 mode, u8 chapter) {
-    extern void vec3_add_inplace(HalMatrix *, f32, f32, f32);
-    extern void sincos_rotate_buffer_scaled(HalMatrix *, f32);
-    extern void rot_matrix_angle_neg_call(HalMatrix *, f32);
-    extern void rot_matrix_angle_fill(HalMatrix *, f32);
-    extern void hal_MtxSetScale(HalMatrix *, f32, f32, f32);
-    extern void hob_inst_destroy(ModelInst *);
-    extern ScrollerModel g_ScrollerObjs[2];
-    extern ScrollerCraft g_ScrollerFlyObjs[];
-    extern void *g_ScrollerBufC;
-    extern void *g_ScrollerBufB;
-    extern HalView g_ScrollerView;
+extern HalView g_ScrollerView;
 
+void ui_hangar_viewer_run(u8 mode, u8 chapter) {
     char name[0x20];
     HalNode node;
     u8 planetOn;
@@ -564,11 +517,6 @@ void ui_hangar_viewer_run(u8 mode, u8 chapter) {
 }
 
 void Scroller_InitView(void) {
-    extern s32 g_ScrollerBufC;
-    extern s32 g_ScrollerBufB;
-    extern HalView g_ScrollerView;
-    extern s32 g_ScrollerLevel;
-
     g_ScrollerView.width = 0x280;
     g_ScrollerView.height = 0x12C;
     g_ScrollerView.centerX = 0x140;
@@ -628,10 +576,6 @@ static __inline__ void Scroller_InitRow(ScrollerLetter *l, u16 mat, f32 x, f32 y
 }
 
 f32 ui_hangar_text_layout(u8 row, HalTextNode *node) {
-    extern void heap_free(void *);
-    extern u8 g_ScrollerTextColour[4];
-    extern ScrollerLetter *g_ScrollerLetters;
-
     u8 spaceIdx[16];
     Vec3 verts[512];
     u8 *text;
@@ -773,12 +717,6 @@ f32 ui_hangar_text_layout(u8 row, HalTextNode *node) {
 }
 
 static __inline__ Mtx *Scroller_SetMatrix(f32 y) {
-    extern void hal_MtxInverse(void *, Mtx *);
-    extern void vec3_add_inplace(Mtx *, f32, f32, f32);
-    extern void hal_MtxSetScale(Mtx *, f32, f32, f32);
-    extern Mtx g_ScrollerMatrix;
-    extern u8 g_ScrollerViewMatrix[];
-
     hal_MtxSetScale(&g_ScrollerMatrix, 0.625f, 0.625f, 1.0f);
     vec3_add_inplace(&g_ScrollerMatrix, 0.0f, y, 0.0f);
     hal_MtxInverse(g_ScrollerViewMatrix, &g_ScrollerMatrix);
@@ -786,9 +724,6 @@ static __inline__ Mtx *Scroller_SetMatrix(f32 y) {
 }
 
 void ui_hangar_audio_init(u8 idx) {
-    extern u8 *g_ScrollerCraftModels[][4];
-    extern FlyObj g_ScrollerFlyObjs[];
-
     Vec3 pos;
     Vec3 fwd;
     Vec3 up;
@@ -820,7 +755,7 @@ void ui_hangar_audio_init(u8 idx) {
         Vec3 *epos = &g_ScrollerFlyObjs[i].pos;
         u8 *name;
         m = Scroller_SetMatrix(0.0f);
-        name = g_ScrollerCraftModels[idx][i];
+        name = (u8 *)g_ScrollerCraftModels[idx][i];
         if (name == NULL) {
             break;
         }
@@ -879,8 +814,6 @@ static __inline__ void vec_sub(Vec3 *out, Vec3 *a, Vec3 *b) {
 }
 
 void ui_hangar_audio_update(f32 dt, f32 yOff, u32 group) {
-    extern SndEmit g_ScrollerFlyObjs[];
-
     Vec3 pos;
     Vec3 fwd;
     Vec3 up;
@@ -930,18 +863,6 @@ void ui_hangar_audio_update(f32 dt, f32 yOff, u32 group) {
 }
 
 void ui_hangar_models_init(u8 idx) {
-    extern void vec3_add_inplace(void *, f32, f32, f32);
-    extern void sincos_rotate_buffer_scaled(void *, f32);
-    extern void rot_matrix_angle_neg_call(void *, f32);
-    extern void rot_matrix_angle_fill(void *, f32);
-    extern void hal_MtxSetScale(void *, f32, f32, f32);
-    extern char *g_ScrollerCraftModels[][4];
-    extern char *g_ScrollerCraftPackages[][4];
-    extern u8 g_ScrollerTextColour[3];
-    extern ScrollerObj g_ScrollerObjs[2];
-    extern ScrollerFlyCraft g_ScrollerFlyObjs[];
-    extern void *g_ScrollerLevel;
-
     char name[0x40];
     f32 tint[3];
     u16 i = 0;
@@ -952,7 +873,7 @@ void ui_hangar_models_init(u8 idx) {
     i++;
 
     for (i = 0; i < 2; i++) {
-        ScrollerObj *o = &g_ScrollerObjs[i];
+        ScrollerModel *o = &g_ScrollerObjs[i];
         Actor *g;
         void *mtx;
 
@@ -961,14 +882,14 @@ void ui_hangar_models_init(u8 idx) {
             tint[0] = (f32)g_ScrollerTextColour[0] / 256.0f;
             tint[1] = (f32)g_ScrollerTextColour[1] / 256.0f;
             tint[2] = (f32)g_ScrollerTextColour[2] / 256.0f;
-            { ScrollerObj *o1 = &g_ScrollerObjs[1]; hob_mesh_scale_vertex_colors(o1->inst->def->root->objs, tint); }
+            { ScrollerModel *o1 = &g_ScrollerObjs[1]; hob_mesh_scale_vertex_colors(o1->inst->def->root->objs, tint); }
         }
         g = Actor_FindIn(g_ScrollerLevel, o->name + 1);
         o->actor = g;
         o->pos = g->pos;
         o->rot = g->rot;
         o->scale = g->scale;
-        mtx = o->inst->mtx;
+        mtx = &o->inst->node.local;
         hal_MtxSetScale(mtx, o->scale.x, o->scale.y, o->scale.z);
         sincos_rotate_buffer_scaled(mtx, o->rot.x);
         rot_matrix_angle_neg_call(mtx, o->rot.y);
@@ -991,12 +912,12 @@ void ui_hangar_models_init(u8 idx) {
         Actor *a;
         g_ScrollerFlyObjs[i].inst = hob_inst_create(g_ScrollerCraftModels[idx][i]);
         g_ScrollerFlyObjs[i].inst->f04 = g_ScrollerLodDist;
-        g_ScrollerFlyObjs[i].t = (f32)i * -0.05f;
-        g_ScrollerFlyObjs[i].glow = Glow_Create(g_ScrollerFlyObjs[i].inst);
+        g_ScrollerFlyObjs[i].routePos = (f32)i * -0.05f;
+        g_ScrollerFlyObjs[i].craftFX = Glow_Create(g_ScrollerFlyObjs[i].inst);
         sprintf(name, "route_%d", (u16)(i % 3));
-        a = level_spline_find_by_name(g_ScrollerLevel, &g_ScrollerFlyObjs[i].spline, name);
-        g_ScrollerFlyObjs[i].offset = a->pos;
-        Camera_SplineLookAt(&g_ScrollerFlyObjs[i].spline, &g_ScrollerFlyObjs[i].offset, &g_ScrollerFlyObjs[i].pos, &g_ScrollerFlyObjs[i].ang, 0.0f);
+        a = level_spline_find_by_name(g_ScrollerLevel, &g_ScrollerFlyObjs[i].route, name);
+        g_ScrollerFlyObjs[i].origin = a->pos;
+        Camera_SplineLookAt(&g_ScrollerFlyObjs[i].route, &g_ScrollerFlyObjs[i].origin, &g_ScrollerFlyObjs[i].pos, &g_ScrollerFlyObjs[i].rot, 0.0f);
         g_ScrollerFlyObjs[i].prevPos.x = 0.0f;
         g_ScrollerFlyObjs[i].prevPos.y = 0.0f;
         g_ScrollerFlyObjs[i].prevPos.z = 0.0f;
@@ -1004,9 +925,6 @@ void ui_hangar_models_init(u8 idx) {
 }
 
 void Scroller_LoadPlayerCraft(u8 arg0) {
-    extern EntryA g_ScrollerCraftModels[];
-    extern EntryB g_ScrollerCraftPackages[];
-
     void *a = NULL;
     void *b = NULL;
     u8 i;
@@ -1051,24 +969,19 @@ void Scroller_LoadPlayerCraft(u8 arg0) {
     default:
         return;
     }
-    g_ScrollerCraftModels[arg0].f00 = a;
+    g_ScrollerCraftModels[arg0][0] = (char *)a;
     for (i = 0; i < 4; i++) {
-        if (g_ScrollerCraftPackages[arg0].names[i] == NULL) {
-            g_ScrollerCraftPackages[arg0].names[i] = b;
+        if (g_ScrollerCraftPackages[arg0][i] == NULL) {
+            g_ScrollerCraftPackages[arg0][i] = (char *)b;
             return;
         }
-        if (string_compare_strlen_bound(g_ScrollerCraftPackages[arg0].names[i], b) == 0) {
+        if (string_compare_strlen_bound(g_ScrollerCraftPackages[arg0][i], b) == 0) {
             break;
         }
     }
 }
 
 void Scroller_Free(void) {
-    extern s32 heap_free();
-    extern s32 g_ScrollerBufC;
-    extern s32 g_ScrollerBufB;
-    extern s32 g_ScrollerLevel;
-
     heap_free(g_ScrollerLevel);
     Font_Detach(3);
     heap_free(g_ScrollerBufB);
@@ -1088,9 +1001,6 @@ void ui_hangar_list_clear(void *arg0) {
 }
 
 void Scroller_FreeObjects(ItemList *list) {
-    extern void heap_free(void *);
-    extern void *g_ScrollerLetters;
-
     ItemNode *cur = list->head;
 
     while (cur != NULL) {
@@ -1105,33 +1015,23 @@ void Scroller_FreeObjects(ItemList *list) {
 }
 
 void Scroller_FreeFlyBy(u8 arg0) {
-    extern void hob_inst_destroy(s32);
-    extern ScrollerObjSlot g_ScrollerObjs[];
-    extern ScrollerFlySlot g_ScrollerFlyObjs[];
-
     u8 i;
 
     for (i = 0; i < 2; i++) {
-        if (g_ScrollerObjs[i].f04 != 0) {
-            hob_inst_destroy(g_ScrollerObjs[i].f04);
+        if (g_ScrollerObjs[i].inst != NULL) {
+            hob_inst_destroy(g_ScrollerObjs[i].inst);
         }
     }
     for (i = 0; i < g_ScrollerFlyByCraftCount[arg0]; i++) {
-        hob_inst_destroy(g_ScrollerFlyObjs[i].f00);
+        hob_inst_destroy(g_ScrollerFlyObjs[i].inst);
     }
 }
 
 s32 *ui_hangar_camera_update(f32 arg0) {
-    extern s32 hal_MtxInverse(void *, void *);
-    extern s32 vec3_add_inplace(s32 *, f32, f32, f32);
-    extern s32 hal_MtxSetScale(void *, f32, f32, f32);
-    extern s32 g_ScrollerMatrix;
-    extern s32 g_ScrollerViewMatrix;
-
     hal_MtxSetScale(&g_ScrollerMatrix, 0.625f, 0.625f, 1.0f);
     vec3_add_inplace(&g_ScrollerMatrix, 0.0f, arg0, 0.0f);
-    hal_MtxInverse(&g_ScrollerViewMatrix, &g_ScrollerMatrix);
-    return &g_ScrollerMatrix;
+    hal_MtxInverse(g_ScrollerViewMatrix, &g_ScrollerMatrix);
+    return (s32 *)&g_ScrollerMatrix;
 }
 
 void Scroller_HwCallLocked(s32 unused0) {

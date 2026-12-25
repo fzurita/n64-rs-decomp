@@ -93,6 +93,8 @@ struct SortNode {
 typedef struct {
     u8 pad0[0xC];
     u32 flags;
+    u8 pad10[0x13];
+    u8 flag23;
 } GlobalState;
 typedef struct {
     f32 m[3][3];
@@ -324,7 +326,21 @@ extern f32 g_WorldLodHighY;
 extern f32 g_WorldLodLowY;
 extern char g_WorldName[];
 extern f32 g_WorldFogScale;
+extern NodeC *map_nodes_pool;
+extern s8 g_GridTop[64][64];
+extern s8 g_GridBottom[64][64];
+extern void *g_GridTiles[64][64];
+extern WorldMap world_hmap;
+extern TileNode *sorted_pool;
+extern GlobalState g_GameInfo;
+extern ViewCam *g_ViewCamera;
+extern HmpHeader *world_map;
+extern u32 g_HalRenderEnableMask;
+extern u32 g_HalRenderDisableMask;
 
+extern void *heap_alloc(u32, u16);
+extern f32 hal_VecNormalize(Vec3f *);
+extern int sprintf(char *, const char *, ...);
 extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
 extern TileObj *TileCache_Get(s32, s32, s32);
 extern void TileCache_Touch(TileObj *, f32);
@@ -372,9 +388,6 @@ extern s32 TileTexCache_Free(void);
 void World_UpdateLod(FogOut *arg0);
 
 void World_InitMapNodes(s32 arg0) {
-    extern void *heap_alloc(s32, s32);
-    extern NodeC *map_nodes_pool;
-
     s32 i;
     u16 inv;
 
@@ -440,10 +453,6 @@ s32 World_ScanRightEdge(Vec3f *arg0, Vec3f *arg1, s32 arg2) {
 }
 
 void World_ClipSpan(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, f32 arg3) {
-    extern f32 hal_VecNormalize(Vec3f *);
-    extern s8 g_GridTop[64][64];
-    extern s8 g_GridBottom[64][64];
-
     Vec3f e1;
     Vec3f e2;
     Vec3f n;
@@ -537,9 +546,6 @@ void World_ClipSpan(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, f32 arg3) {
 }
 
 void World_CullCells(Vec3f *arg0) {
-    extern s8 g_GridTop[64][64];
-    extern s8 g_GridBottom[64][64];
-
     Vec3f pts[5];
     f32 minX;
     f32 maxX;
@@ -597,12 +603,6 @@ void World_CullCells(Vec3f *arg0) {
 }
 
 TileNode *World_CollectTiles(Vec3f *arg0, Vec3f *arg1) {
-    extern s8 g_GridTop[];
-    extern s8 g_GridBottom[];
-    extern TileNode *g_GridTiles[64][64];
-    extern TerrainInfo world_hmap;
-    extern TileNode *sorted_pool;
-
     TileNode *cur = NULL;
     TileNode *head = NULL;
     s32 count = 0;
@@ -615,9 +615,9 @@ TileNode *World_CollectTiles(Vec3f *arg0, Vec3f *arg1) {
     s32 x;
 
     {
-        s32 gridW = world_hmap.gridW;
+        s32 gridW = world_hmap.width;
         s32 minX = g_GridX;
-        u16 *base = world_hmap.grid;
+        u16 *base = world_hmap.tileGrid;
         if (minX < 0) {
             gridPtr = base;
             clamped = 1;
@@ -629,19 +629,19 @@ TileNode *World_CollectTiles(Vec3f *arg0, Vec3f *arg1) {
         }
     }
 
-    if (g_GridZ >= (s32)world_hmap.gridH) {
+    if (g_GridZ >= (s32)world_hmap.height) {
         clamped = 1;
-        gridPtr += world_hmap.gridW * (world_hmap.gridH - 1);
+        gridPtr += world_hmap.width * (world_hmap.height - 1);
     } else if (g_GridZ < 0) {
         clamped = 1;
     } else {
-        gridPtr += world_hmap.gridW * g_GridZ;
+        gridPtr += world_hmap.width * g_GridZ;
     }
 
-    if (g_GridX + g_GridCols >= (s32)world_hmap.gridW) {
+    if (g_GridX + g_GridCols >= (s32)world_hmap.width) {
         clamped = 1;
     }
-    if (g_GridZ + g_GridRows >= (s32)world_hmap.gridH) {
+    if (g_GridZ + g_GridRows >= (s32)world_hmap.height) {
         clamped = 1;
     }
 
@@ -649,11 +649,11 @@ TileNode *World_CollectTiles(Vec3f *arg0, Vec3f *arg1) {
         f32 dx = ((f32)g_GridX - arg0->x) + 0.5f;
         for (x = 0; x < w; x++) {
             s32 idx = x + (z << 6);
-            if (g_GridTop[idx] != -128 || g_GridBottom[idx] != -128) {
-                TileMeta *meta = &world_hmap.meta[*gridPtr & 0x1FFF];
-                if (g_GridTop[idx] < meta->f03 || meta->f04 < g_GridBottom[idx]) {
-                    g_GridBottom[idx] = 0x7F;
-                    g_GridTop[idx] = 0x7F;
+            if (g_GridTop[0][idx] != -128 || g_GridBottom[0][idx] != -128) {
+                HmpTileInfo *meta = &world_hmap.tiles[*gridPtr & 0x1FFF];
+                if (g_GridTop[0][idx] < meta->minH || meta->maxH < g_GridBottom[0][idx]) {
+                    g_GridBottom[0][idx] = 0x7F;
+                    g_GridTop[0][idx] = 0x7F;
                     g_GridTiles[z][x] = NULL;
                 } else {
                     TileNode *node = &sorted_pool[count];
@@ -673,15 +673,15 @@ TileNode *World_CollectTiles(Vec3f *arg0, Vec3f *arg1) {
                     }
                     if (node->obj == NULL) {
                         count--;
-                        g_GridBottom[idx] = 0x7E;
-                        g_GridTop[idx] = 0x7E;
+                        g_GridBottom[0][idx] = 0x7E;
+                        g_GridTop[0][idx] = 0x7E;
                         g_GridTiles[z][x] = NULL;
                     } else {
                         TileSubObj *sub;
                         g_GridTiles[z][x] = node;
                         sub = &node->obj->sub;
-                        sub->x = (s16)(s32)((((f32)(x + g_GridX) + (f32)(x + g_GridX)) + world_hmap.originX - arg1->x) * 512.0f * 0.5f);
-                        sub->z = (s16)(s32)((((f32)(z + g_GridZ) + (f32)(z + g_GridZ)) + world_hmap.originZ - arg1->z) * 512.0f * 0.5f);
+                        sub->x = (s16)(s32)((((f32)(x + g_GridX) + (f32)(x + g_GridX)) + world_hmap.minX - arg1->x) * 512.0f * 0.5f);
+                        sub->z = (s16)(s32)((((f32)(z + g_GridZ) + (f32)(z + g_GridZ)) + world_hmap.minZ - arg1->z) * 512.0f * 0.5f);
                         sub->y = 0;
                         sub->f10 = 0;
                         if (cur == NULL) {
@@ -730,25 +730,25 @@ TileNode *World_CollectTiles(Vec3f *arg0, Vec3f *arg1) {
             } else {
                 g_GridTiles[z][x] = NULL;
             }
-            if (!clamped || (x + g_GridX >= 0 && x + g_GridX + 1 < (s32)world_hmap.gridW)) {
+            if (!clamped || (x + g_GridX >= 0 && x + g_GridX + 1 < (s32)world_hmap.width)) {
                 gridPtr++;
             }
             dx += 1.0f;
         }
         if (!clamped) {
-            gridPtr += (world_hmap.gridW - w);
+            gridPtr += (world_hmap.width - w);
         } else {
             if (g_GridX < 0) {
-                gridPtr = world_hmap.grid;
-            } else if (g_GridX >= (s32)world_hmap.gridW) {
-                gridPtr = world_hmap.grid + (world_hmap.gridW - 1);
+                gridPtr = world_hmap.tileGrid;
+            } else if (g_GridX >= (s32)world_hmap.width) {
+                gridPtr = world_hmap.tileGrid + (world_hmap.width - 1);
             } else {
-                gridPtr = world_hmap.grid + g_GridX;
+                gridPtr = world_hmap.tileGrid + g_GridX;
             }
-            if (g_GridZ + z + 1 >= (s32)world_hmap.gridH) {
-                gridPtr += world_hmap.gridW * (world_hmap.gridH - 1);
+            if (g_GridZ + z + 1 >= (s32)world_hmap.height) {
+                gridPtr += world_hmap.width * (world_hmap.height - 1);
             } else if (g_GridZ + z >= 0) {
-                gridPtr += world_hmap.gridW * (g_GridZ + z + 1);
+                gridPtr += world_hmap.width * (g_GridZ + z + 1);
             }
         }
         dz += 1.0f;
@@ -762,9 +762,6 @@ TileNode *World_CollectTiles(Vec3f *arg0, Vec3f *arg1) {
 }
 
 s32 World_LinkPatches(SortNode *arg0, DrawPatch **arg1) {
-    extern GlobalState g_GameInfo;
-    extern SortNode *g_GridTiles[64][64];
-
     DrawPatch *split = NULL;
     SortNode *node;
     SortNode *stopNode;
@@ -933,10 +930,6 @@ s32 World_LinkPatches(SortNode *arg0, DrawPatch **arg1) {
 }
 
 void *World_Draw(Vec3f *centre, void **nearList, f32 fovDeg) {
-    extern void hal_VecNormalize(Vec3f *);
-    extern TerrainOriginInfo world_hmap;
-    extern ViewCam *g_ViewCamera;
-
     Matrix m;
     Vec3f v;
     Matrix *cam = &g_ViewCamera->view;
@@ -989,9 +982,7 @@ void *World_Draw(Vec3f *centre, void **nearList, f32 fovDeg) {
 }
 
 void L3d_MarkTiles8000(f32 arg0, f32 arg1, f32 arg2, f32 arg3) {
-    extern MapState world_hmap;
-
-    s32 x0 = (s32)((arg0 - world_hmap.originX) * 0.5f);
+    s32 x0 = (s32)((arg0 - world_hmap.minX) * 0.5f);
     s32 x1;
     s32 z0;
     s32 z1;
@@ -1000,30 +991,28 @@ void L3d_MarkTiles8000(f32 arg0, f32 arg1, f32 arg2, f32 arg3) {
     if (x0 < 0) {
         x0 = 0;
     }
-    x1 = (s32)((arg1 - world_hmap.originX) * 0.5f);
+    x1 = (s32)((arg1 - world_hmap.minX) * 0.5f);
     if (x1 >= world_hmap.width) {
         x1 = world_hmap.width - 1;
     }
-    z0 = (s32)((arg2 - world_hmap.originZ) * 0.5f);
+    z0 = (s32)((arg2 - world_hmap.minZ) * 0.5f);
     if (z0 < 0) {
         z0 = 0;
     }
-    z1 = (s32)((arg3 - world_hmap.originZ) * 0.5f);
+    z1 = (s32)((arg3 - world_hmap.minZ) * 0.5f);
     if (z1 >= world_hmap.height) {
         z1 = world_hmap.height - 1;
     }
     for (; z0 <= z1; z0++) {
         for (x = x0; x <= x1; x++) {
-            world_hmap.map[x + z0 * world_hmap.width] |= 0x8000;
-            world_hmap.tiles[world_hmap.map[x + z0 * world_hmap.width] & 0x1FFF].flags |= 1;
+            world_hmap.tileGrid[x + z0 * world_hmap.width] |= 0x8000;
+            world_hmap.tiles[world_hmap.tileGrid[x + z0 * world_hmap.width] & 0x1FFF].flags |= 1;
         }
     }
 }
 
 void L3d_MarkTiles4000(f32 arg0, f32 arg1, f32 arg2, f32 arg3) {
-    extern MapState world_hmap;
-
-    s32 x0 = (s32)((arg0 - world_hmap.originX) * 0.5f);
+    s32 x0 = (s32)((arg0 - world_hmap.minX) * 0.5f);
     s32 x1;
     s32 z0;
     s32 z1;
@@ -1032,33 +1021,27 @@ void L3d_MarkTiles4000(f32 arg0, f32 arg1, f32 arg2, f32 arg3) {
     if (x0 < 0) {
         x0 = 0;
     }
-    x1 = (s32)((arg1 - world_hmap.originX) * 0.5f);
+    x1 = (s32)((arg1 - world_hmap.minX) * 0.5f);
     if (x1 >= world_hmap.width) {
         x1 = world_hmap.width - 1;
     }
-    z0 = (s32)((arg2 - world_hmap.originZ) * 0.5f);
+    z0 = (s32)((arg2 - world_hmap.minZ) * 0.5f);
     if (z0 < 0) {
         z0 = 0;
     }
-    z1 = (s32)((arg3 - world_hmap.originZ) * 0.5f);
+    z1 = (s32)((arg3 - world_hmap.minZ) * 0.5f);
     if (z1 >= world_hmap.height) {
         z1 = world_hmap.height - 1;
     }
     for (; z0 <= z1; z0++) {
         for (x = x0; x <= x1; x++) {
-            world_hmap.map[x + z0 * world_hmap.width] |= 0x4000;
-            world_hmap.tiles[world_hmap.map[x + z0 * world_hmap.width] & 0x1FFF].flags |= 2;
+            world_hmap.tileGrid[x + z0 * world_hmap.width] |= 0x4000;
+            world_hmap.tiles[world_hmap.tileGrid[x + z0 * world_hmap.width] & 0x1FFF].flags |= 2;
         }
     }
 }
 
 s32 World_Load(const s32 arg0, char *arg1, char *arg2) {
-    extern f32 hal_VecNormalize(Vec3f *);
-    extern s32 sprintf(char *, const char *, ...);
-    extern u8 g_GameInfo[];
-    extern WorldMap world_hmap;
-    extern HmpHeader *world_map;
-
     char path[40];
     Vec3f normCol;
     s32 sz;
@@ -1145,7 +1128,7 @@ s32 World_Load(const s32 arg0, char *arg1, char *arg2) {
     for (; pass < 2; pass++) {
         for (i = 0; i < world_map->lightTable->count; i++) {
             if (world_map->lightTable->lights[i].type == 0) {
-                if ((world_map->lightTable->lights[i].flag1B == 0 || g_GameInfo[0x23] != 0) && numDir <= 0 && pass == 0) {
+                if ((world_map->lightTable->lights[i].flag1B == 0 || g_GameInfo.flag23 != 0) && numDir <= 0 && pass == 0) {
                     hal_VecNormalize(&world_map->lightTable->lights[i].dir);
                     if (world_map->lightTable->lights[i].neg != 0) {
                         world_map->lightTable->lights[i].color.x = -world_map->lightTable->lights[i].color.x;
@@ -1240,12 +1223,6 @@ s32 World_Load(const s32 arg0, char *arg1, char *arg2) {
         node_pending_pair_clear(&(o)); \
     } while (0)
 s32 World_Handler(GameObj *obj, u16 msg, void *arg2) {
-    extern void *heap_alloc(s32, s32);
-    extern void hal_VecNormalize(Vec3f *);
-    extern TerrainScaleInfo world_hmap;
-    extern u32 g_HalRenderEnableMask;
-    extern u32 g_HalRenderDisableMask;
-
     WorldVars *wv = obj->data;
     switch (msg) {
     case MSG_DESTROY:
@@ -1356,10 +1333,6 @@ s32 World_Handler(GameObj *obj, u16 msg, void *arg2) {
 }
 
 void World_FlattenTiles(s32 arg0) {
-    extern void *heap_alloc(s32, s32);
-    extern FlatWorldMap world_hmap;
-    extern WorldHeader *world_map;
-
     u8 *mask;
     u16 *gridPtr;
     s32 x;
@@ -1371,12 +1344,12 @@ void World_FlattenTiles(s32 arg0) {
     mask = heap_alloc(world_map->numTiles, 0);
     mem_fill_byte_fast(mask, 0xFF, world_map->numTiles);
 
-    gridPtr = world_hmap.grid;
+    gridPtr = world_hmap.tileGrid;
     for (z = 0; z < world_hmap.height; z++) {
         for (x = 0; x < world_hmap.width; x++, gridPtr++) {
             m = mask[*gridPtr & 0x1FFF];
             if (x > 0) {
-                u16 g = world_hmap.grid[z * world_hmap.width + x - 1];
+                u16 g = world_hmap.tileGrid[z * world_hmap.width + x - 1];
                 if (!(g & 0xC000)) {
                     m &= ~0x10;
                 }
@@ -1385,7 +1358,7 @@ void World_FlattenTiles(s32 arg0) {
                 }
             }
             if (x < world_hmap.width - 1) {
-                u16 g = world_hmap.grid[z * world_hmap.width + x + 1];
+                u16 g = world_hmap.tileGrid[z * world_hmap.width + x + 1];
                 if (!(g & 0xC000)) {
                     m &= ~0x20;
                 }
@@ -1394,7 +1367,7 @@ void World_FlattenTiles(s32 arg0) {
                 }
             }
             if (z > 0) {
-                u16 g = world_hmap.grid[x + (z - 1) * world_hmap.width];
+                u16 g = world_hmap.tileGrid[x + (z - 1) * world_hmap.width];
                 if (!(g & 0xC000)) {
                     m &= ~0x40;
                 }
@@ -1403,7 +1376,7 @@ void World_FlattenTiles(s32 arg0) {
                 }
             }
             if (z < world_hmap.height - 1) {
-                u16 g = world_hmap.grid[x + (z + 1) * world_hmap.width];
+                u16 g = world_hmap.tileGrid[x + (z + 1) * world_hmap.width];
                 if (!(g & 0xC000)) {
                     m &= ~0x80;
                 }
@@ -1415,7 +1388,7 @@ void World_FlattenTiles(s32 arg0) {
         }
     }
 
-    tile = world_hmap.tiles;
+    tile = (FlatTileInfo *)world_hmap.tiles;
     for (i = 0; i < world_map->numTiles; i++, tile++) {
         u8 flags = tile->flags;
         m = mask[i];
@@ -1503,14 +1476,6 @@ void World_FlattenTiles(s32 arg0) {
 }
 
 void World_Init(s32 arg0) {
-    extern void *heap_alloc(u32, s32);
-    extern s32 sprintf(char *, char *, ...);
-    extern u8 world_hmap[];
-    extern void *sorted_pool;
-    extern WorldHeader *world_map;
-    extern s32 g_HalRenderEnableMask;
-    extern s32 g_HalRenderDisableMask;
-
     char buf[40];
     g_WorldMaxTiles = arg0;
     sprintf(g_WorldName, "level/lv_%c", g_CurrentLevelId < 10 ? g_CurrentLevelId + '0' : g_CurrentLevelId + 'W');
@@ -1523,7 +1488,7 @@ void World_Init(s32 arg0) {
     level_objects_load(g_WorldName);
     sprintf(buf, "%s/ref_TM", g_WorldName);
     Glow_LoadTexture(buf);
-    Water_Init(world_hmap, world_map->numTiles);
+    Water_Init(&world_hmap, world_map->numTiles);
     g_WorldFogBase = 0.9f;
     if (g_CurrentLevelId == 2) {
         g_WorldFogBase = 0.3f;
@@ -1546,9 +1511,7 @@ void World_Init(s32 arg0) {
 }
 
 void World_UpdateLod(FogOut *arg0) {
-    extern ShipPos *g_ViewCamera;
-
-    f32 y = g_ViewCamera->y;
+    f32 y = g_ViewCamera->view.t.y;
     f32 f;
 
     if (y > g_WorldLodHighY || g_WorldLodHighY <= g_WorldLodLowY) {
@@ -1573,11 +1536,6 @@ void World_UpdateLod(FogOut *arg0) {
 }
 
 void World_Shutdown(void) {
-    extern WorldMapRefs world_hmap;
-    extern void *sorted_pool;
-    extern void *world_map;
-    extern void *map_nodes_pool;
-
     if (world_map != NULL) {
         heap_free(world_hmap.cellHeads);
         heap_free(world_hmap.texTable);

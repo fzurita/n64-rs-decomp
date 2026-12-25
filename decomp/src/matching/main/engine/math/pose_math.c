@@ -52,6 +52,9 @@ extern void rot_matrix_angle_fill_b(Mtx34Flat *, f32);
 extern double fabs(double);
 void basis_orthonormalize(PoseFrame3 *arg0);
 
+extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
+extern f32 hal_VecNormalize(Vec3f *);
+
 void hob_node_tree_set_flags(void *arg0, s32 arg1, s32 arg2) {
     void *temp_a0;
     void *temp_v0;
@@ -182,8 +185,6 @@ void Frame_GetEuler(PoseFrame4 *arg0, Vec3f *arg1) {
 }
 
 void basis_orthonormalize(PoseFrame3 *arg0) {
-    extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
-    extern f32 hal_VecNormalize(Vec3f *);
 
     Vec3f sp10;
     hal_VecNormalize(&arg0->up);
@@ -193,8 +194,6 @@ void basis_orthonormalize(PoseFrame3 *arg0) {
 }
 
 void pose_orthonormalize_clamp(BasisObj *arg0) {
-    extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
-    extern f32 hal_VecNormalize(Vec3f *);
 
     Vec3f right;
 

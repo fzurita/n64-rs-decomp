@@ -26,6 +26,8 @@ s32 pad_read_buttons(u8 arg0);
 f32 pad_stick_x_normalized(u32 arg0);
 f32 pad_stick_y_normalized(u32 arg0);
 
+extern PadState g_PadStates[];
+
 void pad_button_states_update(void) {
     extern s32 g_pad_prev_buttons[];
     extern s32 g_pad_pressed_buttons[];
@@ -47,7 +49,6 @@ void pad_button_states_update(void) {
 }
 
 u32 pad_buttons_and_sticks_read(u8 arg0) {
-    extern PadState g_PadStates[];
 
     u32 res = 0;
     f32 v;
@@ -82,7 +83,6 @@ void pad_button_states_reset(void) {
 }
 
 s32 pad_is_connected(u32 arg0) {
-    extern PadState g_PadStates[];
 
     return g_PadStates[arg0 & 0xFF].connected == 1;
 }
@@ -138,13 +138,11 @@ f32 pad_stick_y_read(u8 arg0) {
 }
 
 f32 pad_stick_x_normalized(u32 arg0) {
-    extern PadState g_PadStates[];
 
     return (f32) ((f64) (f32) (s32) g_PadStates[arg0 & 0xFF].stickX * 0.0078125);
 }
 
 f32 pad_stick_y_normalized(u32 arg0) {
-    extern PadState g_PadStates[];
 
     return (f32) ((f64) (f32) (s32) g_PadStates[arg0 & 0xFF].stickY * 0.0078125);
 }
