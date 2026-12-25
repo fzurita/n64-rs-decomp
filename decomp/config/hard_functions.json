@@ -1,76 +1,6 @@
 {
   "hard_functions": [
     {
-      "vaddr": "0x8009f2ec",
-      "name": "ovl1_func_8009f2ec",
-      "size": 392,
-      "section": ".ovl1.text",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 17,
-      "wip": "decomp/build/sub_ovl1/hard/ovl1_func_8009f2ec.c",
-      "notes": "register/scheduling diffs in matrix/camera setup loop."
-    },
-    {
-      "vaddr": "0x800a5920",
-      "name": "ovl1_func_800a5920",
-      "size": 720,
-      "section": ".ovl1.text",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 87,
-      "wip": "decomp/build/sub_ovl1/hard/ovl1_func_800a5920.c",
-      "notes": "0x000..0x100 & 0x268..0x2cc exact; retail hoists `li s1, 11` before loop at 0x114 instead of inside default at 0x258."
-    },
-    {
-      "vaddr": "0x800a8b80",
-      "name": "ovl1_func_800a8b80",
-      "size": 2632,
-      "section": ".ovl1.text",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": null,
-      "wip": "decomp/build/sub_ovl1/hard/ovl1_func_800a8b80.c",
-      "notes": "Scroller_Run; 74/74 jals match; retail spills `chapter` (arg1) to 0xAF(sp) and keeps `&node` in s7, whereas ours keeps `chapter` in s8 and spills `&node` (+20B)."
-    },
-    {
-      "vaddr": "0x800ab220",
-      "name": "ovl1_func_800ab220",
-      "size": 196,
-      "section": ".ovl1.text",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 18,
-      "wip": "decomp/build/sub_ovl1/hard/ovl1_func_800ab220.c",
-      "notes": "a2/a3 swap + 0068 `andi a3, a3, 0xff` delay slot."
-    },
-    {
-      "vaddr": "0x800b01e8",
-      "name": "ovl1_func_800b01e8",
-      "size": 340,
-      "section": ".ovl1.text",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 16,
-      "wip": "decomp/build/sub_ovl1/hard/ovl1_func_800b01e8.c",
-      "notes": "minor regalloc/scheduling diff."
-    },
-    {
-      "vaddr": "0x800b3f5c",
-      "name": "ovl1_func_800b3f5c",
-      "size": 920,
-      "section": ".ovl1.text",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": null,
-      "wip": "decomp/build/sub_ovl1/hard/ovl1_func_800b3f5c.c",
-      "notes": "ControlDiagram_SetLabels; GCC hoists `&ovl1_D_800bde00` into s8 instead of `&ovl1_D_800bde24`."
-    },
-    {
-      "vaddr": "0x800b75ec",
-      "name": "ovl1_func_800b75ec",
-      "size": 2732,
-      "section": ".ovl1.text",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": null,
-      "wip": "decomp/build/sub_ovl1/hard/ovl1_func_800b75ec.c",
-      "notes": "Tally_BuildText; second half 0x4f8..0xaa8 0B diff; ours CSEs `level == 0x10` across 0x34c/0x384/0x3bc and reuses `%hi(D_801216e0)` at 0x250."
-    },
-    {
       "vaddr": "0x8000cab4",
       "name": "func_8000cab4",
       "size": 2776,
@@ -81,84 +11,14 @@
       "notes": "HARD T2 improved dw=46->5 (671/671 body insns exact; only prologue 0x0000..0x0058 sw 48(s7) vs lw 12(s7) sched1 order; full notes in sub_hard_t2_m1/still_hard/func_8000cab4.txt)"
     },
     {
-      "vaddr": "0x800af450",
-      "name": "ovl1_func_800af450",
-      "size": 972,
-      "section": ".ovl1.text",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": null,
-      "wip": "decomp/build/sub_ovl1_b/hard/ovl1_func_800af450.c",
-      "notes": "size=964 vs 972 (-8B), rodata=20 ro_ok=True; idx in a0 instead of s1"
-    },
-    {
-      "vaddr": "0x8009c21c",
-      "name": "ovl1_func_8009c21c",
-      "size": 1168,
-      "section": ".ovl1.text",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": null,
-      "wip": "decomp/build/sub_ovl1_b/hard/ovl1_func_8009c21c.c",
-      "notes": "size=1164 vs 1168 (-4B); loop1 hoists &ovl1_D_800bd86c into s8 instead of &ovl1_D_800be9d0"
-    },
-    {
-      "vaddr": "0x800a6b58",
-      "name": "ovl1_func_800a6b58",
-      "size": 1252,
-      "section": ".ovl1.text",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": null,
-      "wip": "decomp/build/sub_ovl1_b/hard/ovl1_func_800a6b58.c",
-      "notes": "size=1236 vs 1252 (-16B), sp=-304 vs -312; GCC hoists 1.4142135f into f24"
-    },
-    {
-      "vaddr": "0x800a11d0",
-      "name": "ovl1_func_800a11d0",
-      "size": 1288,
-      "section": ".ovl1.text",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": null,
-      "wip": "decomp/build/sub_ovl1_b/hard/ovl1_func_800a11d0.c",
-      "notes": "size=1256 vs 1288 (-32B), rodata=60 ro_ok=True; loop2 lacks sp-16 GIV spill"
-    },
-    {
-      "vaddr": "0x800a3014",
-      "name": "ovl1_func_800a3014",
-      "size": 1504,
-      "section": ".ovl1.text",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 82,
-      "wip": "decomp/build/sub_ovl1_b/hard/ovl1_func_800a3014.c",
-      "notes": "size=1504 (exact), dw=82; prologue schedules lw a0/move s8 early"
-    },
-    {
-      "vaddr": "0x800b3518",
-      "name": "ovl1_func_800b3518",
-      "size": 1532,
-      "section": ".ovl1.text",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": null,
-      "wip": "decomp/build/sub_ovl1_b/hard/ovl1_func_800b3518.c",
-      "notes": "size=1524 vs 1532 (-8B); 0x1000 in a0 vs s0 spilling startCol vs step"
-    },
-    {
-      "vaddr": "0x800b2078",
-      "name": "ovl1_func_800b2078",
-      "size": 1736,
-      "section": ".ovl1.text",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": null,
-      "wip": "decomp/build/sub_ovl1_b/hard/ovl1_func_800b2078.c",
-      "notes": "size=1724 vs 1736 (-12B); cse1 hoists 1.0f into f20 across if(flip)"
-    },
-    {
       "vaddr": "0x800a7c0c",
       "name": "ovl1_func_800a7c0c",
       "size": 3596,
       "section": ".ovl1.text",
       "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 538,
-      "wip": "decomp/build/sub_ovl1_b/hard/ovl1_func_800a7c0c.c",
-      "notes": "size=3588 vs 3596 (-8B), dw=538; dither 0x728 mult & RGB24 s3 spill"
+      "best_dw": 387,
+      "wip": "decomp/build/sub_hard_t2_ovl1/still_hard/ovl1_func_800a7c0c.c",
+      "notes": "HARD T2 improved size=3596 EXACT, dw=538->387, op_dw=449->264; see sub_hard_t2_ovl1/still_hard/ovl1_func_800a7c0c.txt AND BFN libjpeg/f5jpeg.c!"
     },
     {
       "vaddr": "0x80011394",
