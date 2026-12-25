@@ -49,15 +49,15 @@ typedef struct {
     Vec3 vel;
 } ObjBody;
 typedef struct {
-    u8 unk_00[0x48];
+    u8 pad_00[0x48];
     f32 radiusSq;
 } ModelDef;
 typedef struct {
     ModelDef *def;
     f32 *lodDist;
-    u8 unk_08[0x20];
+    u8 pad_08[0x20];
     f32 mat[12];
-    u8 unk_58[0x5C];
+    u8 pad_58[0x5C];
 } SingleInst;
 typedef struct {
     SingleInst inst;
@@ -80,14 +80,14 @@ typedef struct {
     u8 pad_11d[3];
 } LaserVars;
 typedef struct {
-    u8 unk_00[4];
+    u8 pad_00[4];
     void *data;
     ObjFrame *frame;
     void *inst;
-    u8 unk_10[4];
+    u8 pad_10[4];
     u16 flags;
     u16 id;
-    u8 unk_18;
+    s8 memSlot;
     u8 priority;
 } GameObj;
 typedef struct {
@@ -113,9 +113,9 @@ typedef struct {
 } DLightParams;
 typedef struct {
     Vec3 pos;
-    u8 unk_0c[0x0C];
+    Vec3 normal;
     f32 frac;
-    u8 unk_1c[0x0C];
+    u8 pad_1c[0x0C];
 } WorldHit;
 typedef struct {
     u16 sourceId;
@@ -139,24 +139,23 @@ typedef struct {
     u8 mode;
 } LaserModifyMsg;
 typedef struct {
-    u8 unk_00[0x44];
+    u8 raw[0x44];
 } SndEmitter;
 typedef struct {
-    u8 unk_00[8];
+    u8 pad_00[8];
     s32 hitCount;
 } PlayerStats;
-typedef struct { u16 cur, next, next2; } Iter_800551ac;
-typedef struct { u16 f0, f2, f4, dmg; s32 f8; } DmgMsg_800551ac;
-typedef struct { f32 x, y, z; } Vec3_800551ac;
-typedef struct { u8 pad[0xC]; void *inst; } Obj_800551ac;
+typedef struct { u16 cur, next, next2; } ObjListIter;
+typedef struct { u16 f0, f2, f4, dmg; s32 f8; } BombSplashMsg;
+typedef struct { u8 pad[0xC]; void *inst; } BombTargetObj;
 typedef struct {
     u8 pad0[0x90];
-    Vec3_800551ac pos;
+    Vec3f pos;
     u8 pad9C[0x34];
     f32 radius;
     u16 padD4;
     u16 damage;
-} Bomb_800551ac;
+} BombSplashVars;
 typedef struct {
     u8 pad0[0x18];
     f32 t;
@@ -201,11 +200,11 @@ typedef struct {
     BombVars *vars;
     u8 pad8[0xE];
     u16 id;
-} GameObj_u3;
+} BombGameObj;
 typedef struct {
     u8 pad0[0xC];
     void *collider;
-} TargetObj_u3;
+} BombColliderObj;
 typedef struct {
     Vec3f pos;
     u8 padC[0x18];
@@ -248,20 +247,20 @@ typedef struct {
     HitResult *hit;
 } DamageMsg;
 typedef struct {
-    u16 unk0;
-    u16 unk2;
-    s16 unk4;
-    u16 unk6;
+    u16 cur;
+    u16 next;
+    s16 nextNext;
+    u16 pad6;
     Vec3f delta;
 } RayIter;
 typedef struct {
     Vec3f pos;
-    f32 unkC;
-    f32 unk10;
-    f32 unk14;
-    f32 unk18;
-    f32 unk1C;
-    f32 unk20;
+    f32 fwdX;
+    f32 fwdY;
+    f32 fwdZ;
+    f32 upX;
+    f32 upY;
+    f32 upZ;
     Vec3f vel;
 } BombRay;
 
@@ -784,17 +783,17 @@ s32 Laser_Create(GameObj *obj, u16 msg, void *data) {
     return 1;
 }
 
-void Bomb_DamageArea(Bomb_800551ac *arg0, u16 arg1) {
+void Bomb_DamageArea(BombSplashVars *arg0, u16 arg1) {
     extern s32 actor_send_msg(u16, u32, void *);
-    extern u16 List_Next(Iter_800551ac *);
-    extern u16 actor_list_iter_begin(u16, Iter_800551ac *);
-    extern Obj_800551ac *Obj_Get(u16);
-    extern void coll_model_world_center_get(void *, Vec3_800551ac *);
+    extern u16 List_Next(ObjListIter *);
+    extern u16 actor_list_iter_begin(u16, ObjListIter *);
+    extern BombTargetObj *Obj_Get(u16);
+    extern void coll_model_world_center_get(void *, Vec3f *);
     extern u16 g_ObjListSolid;
 
-    Iter_800551ac it;
-    DmgMsg_800551ac msg;
-    Vec3_800551ac delta;
+    ObjListIter it;
+    BombSplashMsg msg;
+    Vec3f delta;
     u16 id;
     msg.f0 = 0xFFFF;
     msg.f2 = 0xFFFF;
@@ -822,13 +821,13 @@ void Bomb_DamageArea(Bomb_800551ac *arg0, u16 arg1) {
     }
 }
 
-s32 bomb_actor_handler(GameObj_u3 *arg0, u16 arg1, void *arg2) {
-    extern void actor_list_add(u16, GameObj_u3 *);
+s32 bomb_actor_handler(BombGameObj *arg0, u16 arg1, void *arg2) {
+    extern void actor_list_add(u16, BombGameObj *);
     extern void actor_send_msg(u16, s32, void *);
     extern void actor_destroy(u16);
     extern u16 List_Next(void *);
     extern u16 actor_list_iter_begin();
-    extern TargetObj_u3 *Obj_Get(u16);
+    extern BombColliderObj *Obj_Get(u16);
     extern f32 World_GetHeight(f32, f32, void *, s32);
     extern s32 coll_ray_vs_model(void *, BombRay *, Vec3f *, HitResult *);
     extern u16 Player_GetObjId(s32);
@@ -932,12 +931,12 @@ s32 bomb_actor_handler(GameObj_u3 *arg0, u16 arg1, void *arg2) {
 
             ray.pos = bv->pos;
             ray.vel = bv->vel;
-            ray.unk18 = 0.0f;
-            ray.unk1C = 0.0f;
-            ray.unk20 = 0.0f;
-            ray.unkC = 0.0f;
-            ray.unk10 = 0.0f;
-            ray.unk14 = 1.0f;
+            ray.upX = 0.0f;
+            ray.upY = 0.0f;
+            ray.upZ = 0.0f;
+            ray.fwdX = 0.0f;
+            ray.fwdY = 0.0f;
+            ray.fwdZ = 1.0f;
 
             skipId = 0xFFFF;
             if (bv->age < 1.0f) {

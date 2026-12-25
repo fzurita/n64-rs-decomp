@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl0/tu_800ad3d0 (5 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: ovl0/craft/interceptor (5 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
 typedef struct {
@@ -27,13 +27,13 @@ typedef struct {
     f32 turnScale;
     f32 bankTurnGain;
     f32 altitude;
-    f32 unk104;
+    f32 ceilingHeight;
     f32 hoverHeight;
-    f32 unk10C;
+    f32 groundFollowScale;
     f32 rollGain;
     f32 pitchGain;
     f32 yawGain;
-    f32 unk11C;
+    f32 turnDamping;
     f32 bankLimit;
     f32 pitchLimit;
     f32 deadzoneX;
@@ -55,10 +55,10 @@ typedef struct {
     f32 refireDelay;
     f32 refireDelayMulti;
     f32 damageScale;
-    f32 unk170;
+    f32 secondaryTimer;
     f32 secondaryRefireDelay;
     s32 secondaryType;
-    s32 unk17C;
+    s32 secondaryCharge;
     s16 statusFlags;
     u16 pad182;
     f32 invulnTimer;
@@ -126,7 +126,7 @@ typedef struct {
     u8 padB8[0x16C - 0xB8];
     f32 speed;
     u8 pad170[0x2A0 - 0x170];
-} CraftSlot_u2;
+} CraftLaserSlot;
 typedef struct {
     u8 pad0[4];
     u16 mode;
@@ -161,11 +161,11 @@ typedef struct {
     s32 pad17C;
     u16 status_flags;
     u8 pad182[0x29C - 0x182];
-} CraftSlot_u3;
+} CraftUpdateSlot;
 typedef struct {
     u16 pad0;
     u16 player_obj_id;
-    CraftSlot_u3 craft;
+    CraftUpdateSlot craft;
 } PlayerEntry;
 typedef struct {
     s32 pad0;
@@ -189,12 +189,12 @@ typedef struct {
     u16 pad182;
     f32 invuln_timer;
     u8 pad188[0x29C - 0x188];
-} CraftSlot_u4;
+} CraftHandlerSlot;
 typedef struct {
     u16 pad0;
     u16 player_obj_id;
-    CraftSlot_u4 craft;
-} PlayerEntry_u4;
+    CraftHandlerSlot craft;
+} PlayerHandlerEntry;
 typedef struct {
     void *view;
     s32 pad4;
@@ -225,7 +225,7 @@ extern f32 hal_VecNormalize(Vec3f *);
 extern f32 three_component_dot_product(Vec3f *, Vec3f *);
 extern void hob_inst_get_hardpoint(s32, void *, s32, Mat3x4 *, s32, s32);
 extern s32 weapon_fire_projectile(s32, u16, Mat3x4 *, void *, u16, f32, f32);
-extern u8 FF_PlayEffect(Mat3x4 *, Vec3f *, CraftSlot_u2 *);
+extern u8 FF_PlayEffect(Mat3x4 *, Vec3f *, CraftLaserSlot *);
 extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
 extern u16 Craft_FindAimTargetW(void *, Vec3f *, u16, f32, f32, f32);
 extern u8 hud_target_update(s32, f32, void *, s32, u8, u16 *, u16);
@@ -243,16 +243,16 @@ extern s32 Model_Draw(void *, void *, void *, f32);
 extern void hob_inst_release_slot(void *);
 extern void *shadow_mesh_alloc(f32, f32, s32);
 extern void shadow_mesh_submit(void *, void *, void *, void *);
-extern void Craft_PlaceAtStart(CraftSlot_u4 *, void *);
-extern void Craft_OnHit(CraftSlot_u4 *, void *);
-extern void Craft_StopForceEffects(CraftSlot_u4 *);
-extern void Craft_FreeAttached(CraftSlot_u4 *);
+extern void Craft_PlaceAtStart(CraftHandlerSlot *, void *);
+extern void Craft_OnHit(CraftHandlerSlot *, void *);
+extern void Craft_StopForceEffects(CraftHandlerSlot *);
+extern void Craft_FreeAttached(CraftHandlerSlot *);
 extern s32 EngineSound_Handler(void);
 extern void hud_target_reticle_update(s32, void *, void *);
 extern void hud_target_emitter_cleanup(void);
 extern u8 hud_target_craft_state(s32);
 extern void hud_target_entry_reset(void);
-extern void Trails_Create(CraftSlot_u4 *, s32, void *);
+extern void Trails_Create(CraftHandlerSlot *, s32, void *);
 extern void craft_contrail_free(s32);
 extern void craft_contrail_reset(s32);
 
@@ -282,7 +282,7 @@ void Interceptor_Init(InterceptorInitVars *arg0, s32 arg1, s16 arg2) {
     cv->decelStep = 0.074999996f;
     cv->turnScale = 1.6f;
     cv->bankTurnGain = 2.0f;
-    cv->unk104 = 15.0f;
+    cv->ceilingHeight = 15.0f;
     cv->hoverHeight = 10.0f;
     cv->rollImpulse = 0.0f;
     cv->pitchImpulse = 0.0f;
@@ -298,7 +298,7 @@ void Interceptor_Init(InterceptorInitVars *arg0, s32 arg1, s16 arg2) {
     cv->rollImpulseLimit = 60.0f;
     cv->hitPitchKick = 10.0f;
     cv->pitchImpulseLimit = 40.0f;
-    cv->unk11C = 0.0f;
+    cv->turnDamping = 0.0f;
     cv->deadzoneX = 0.1f;
     cv->deadzoneY = 0.1f;
     cv->yawRate = 0.0f;
@@ -309,7 +309,7 @@ void Interceptor_Init(InterceptorInitVars *arg0, s32 arg1, s16 arg2) {
     cv->refireTimer = 0.0f;
     cv->refireDelay = 0.08f;
     cv->refireDelayMulti = 0.32f;
-    cv->unk170 = 0.0f;
+    cv->secondaryTimer = 0.0f;
     cv->secondaryRefireDelay = 0.08f;
     g_CtrlHeldTime[arg0->craft_idx][Ctrl_ButtonBitIndex(g_CtrlBindings[arg0->craft_idx].f18)] = 0;
     arg0->aim_id = 0xFFFF;
@@ -381,13 +381,13 @@ void Interceptor_Control(CtrlVars *arg0, f32 arg1) {
 }
 
 void Interceptor_FireLasers(LaserArg *arg0, s32 arg1) {
-    extern CraftSlot_u2 g_PlayerCraftVars[];
+    extern CraftLaserSlot g_PlayerCraftVars[];
 
     Mat3x4 mat;
     Vec3f dir;
     Vec3f axis;
     Quat rot;
-    CraftSlot_u2 *c = &g_PlayerCraftVars[arg0->craft_idx];
+    CraftLaserSlot *c = &g_PlayerCraftVars[arg0->craft_idx];
     f32 ang;
 
     if ((arg1 & 2) != 0) {
@@ -420,7 +420,7 @@ void Interceptor_Update(CraftObjVars *arg0, f32 arg1) {
     extern PlayerEntry g_Players[];
 
     u16 target;
-    CraftSlot_u3 *cv = &g_Players[arg0->craft_idx].craft;
+    CraftUpdateSlot *cv = &g_Players[arg0->craft_idx].craft;
 
     if ((g_Players[cv->player].craft.status_flags & 1) != 0) {
         if (cv->refire_timer > 0.0f) {
@@ -464,10 +464,10 @@ void Interceptor_Update(CraftObjVars *arg0, f32 arg1) {
 }
 
 s32 Interceptor_Handler(GameObj *arg0, u16 arg1, void *arg2) {
-    extern PlayerEntry_u4 g_Players[];
+    extern PlayerHandlerEntry g_Players[];
 
     s32 *vars = arg0->vars;
-    CraftSlot_u4 *cv;
+    CraftHandlerSlot *cv;
 
     if (arg1 != 2 && (g_LoopFlags & 4) != 0) {
         return 1;

@@ -24,13 +24,13 @@ typedef struct {
     f32 turnScale;
     f32 bankTurnGain;
     f32 altitude;
-    f32 unk104;
+    f32 ceilingHeight;
     f32 hoverHeight;
-    f32 unk10C;
+    f32 groundFollowScale;
     f32 rollGain;
     f32 pitchGain;
     f32 yawGain;
-    f32 unk11C;
+    f32 turnDamping;
     f32 bankLimit;
     f32 pitchLimit;
     f32 deadzoneX;
@@ -46,7 +46,7 @@ typedef struct {
     f32 pitchImpulseDecay;
     f32 pitchImpulseLimit;
     s16 gunIndex;
-    u16 unk15A;
+    u16 pad15A;
     s32 fireMode;
     f32 refireTimer;
     f32 refireDelay;
@@ -55,9 +55,9 @@ typedef struct {
     f32 secondaryTimer;
     f32 secondaryDelay;
     s32 secondaryType;
-    f32 unk17C;
+    f32 secondaryCharge;
     s16 statusFlags;
-    u16 unk182;
+    u16 pad182;
     u8 pad184[0x2A0 - 0x184];
 } CraftVarsInit;
 typedef struct { u8 pad[0x18]; u16 f18; u8 pad2[0xA]; } Bind24;
@@ -113,11 +113,11 @@ typedef struct {
     s32 pad17C;
     u16 status_flags;
     u8 pad182[0x29C - 0x182];
-} CraftSlot_u2;
+} CraftWeaponSlot;
 typedef struct {
     u16 pad0;
     u16 player_obj_id;
-    CraftSlot_u2 craft;
+    CraftWeaponSlot craft;
 } PlayerEntry;
 typedef struct {
     s32 pad0;
@@ -141,12 +141,12 @@ typedef struct {
     u16 pad182;
     f32 invuln_timer;
     u8 pad188[0x29C - 0x188];
-} CraftSlot_u3;
+} CraftHandlerSlot;
 typedef struct {
     u16 pad0;
     u16 player_obj_id;
-    CraftSlot_u3 craft;
-} PlayerEntry_u3;
+    CraftHandlerSlot craft;
+} PlayerHandlerEntry;
 typedef struct {
     u8 pad0[4];
     u16 mode;
@@ -173,7 +173,7 @@ typedef struct {
     u8 padB8[0x16C - 0xB8];
     f32 speed;
     u8 pad170[0x2A0 - 0x170];
-} CraftSlot_u4;
+} CraftLaserSlot;
 
 extern s32 g_GameProgressFlags;
 extern PadState g_PadStates[];
@@ -209,16 +209,16 @@ extern s32 Model_Draw(void *, void *, void *, f32);
 extern void hob_inst_release_slot(void *);
 extern void *shadow_mesh_alloc(f32, f32, s32);
 extern void shadow_mesh_submit(void *, void *, void *, void *);
-extern void Craft_PlaceAtStart(CraftSlot_u3 *, void *);
-extern void Craft_OnHit(CraftSlot_u3 *, void *);
-extern void Craft_StopForceEffects(CraftSlot_u3 *);
-extern void Craft_FreeAttached(CraftSlot_u3 *);
+extern void Craft_PlaceAtStart(CraftHandlerSlot *, void *);
+extern void Craft_OnHit(CraftHandlerSlot *, void *);
+extern void Craft_StopForceEffects(CraftHandlerSlot *);
+extern void Craft_FreeAttached(CraftHandlerSlot *);
 extern s32 EngineSound_Handler(void);
 extern void hud_target_reticle_update(s32, void *, void *);
 extern void hud_target_emitter_cleanup(void);
 extern u8 hud_target_craft_state(s32);
 extern void hud_target_entry_reset(void);
-extern void Trails_Create(CraftSlot_u3 *, s32, void *);
+extern void Trails_Create(CraftHandlerSlot *, s32, void *);
 extern void craft_contrail_free(s32);
 extern void craft_contrail_reset(s32);
 
@@ -251,7 +251,7 @@ void T16_Init(CtrlVars *arg0, s32 arg1, s16 arg2) {
     cv->decelStep = 0.1f;
     cv->turnScale = 1.8f;
     cv->bankTurnGain = 2.0f;
-    cv->unk104 = 15.0f;
+    cv->ceilingHeight = 15.0f;
     cv->hoverHeight = 10.0f;
     cv->rollImpulse = 0.0f;
     cv->pitchImpulse = 0.0f;
@@ -267,7 +267,7 @@ void T16_Init(CtrlVars *arg0, s32 arg1, s16 arg2) {
     cv->rollImpulseLimit = 60.0f;
     cv->hitPitchKick = 10.0f;
     cv->pitchImpulseDecay = 5.0f;
-    cv->unk11C = 0.0f;
+    cv->turnDamping = 0.0f;
     cv->deadzoneX = 0.1f;
     cv->deadzoneY = 0.1f;
     cv->yawRate = 0.0f;
@@ -360,7 +360,7 @@ static __inline__ void fire_gun(s32 *arg0, s32 gun) {
 
     Mat3x4 mat;
     Msg58 msg;
-    CraftSlot_u2 *c = &g_Players[*arg0].craft;
+    CraftWeaponSlot *c = &g_Players[*arg0].craft;
     u16 id;
 
     hob_inst_get_hardpoint(c->model, "a_b", gun & 1, &mat, 0, 0);
@@ -376,7 +376,7 @@ void T16_Update(s32 *arg0, f32 arg1) {
     extern PlayerEntry g_Players[];
 
     u16 target;
-    CraftSlot_u2 *cv = &g_Players[*arg0].craft;
+    CraftWeaponSlot *cv = &g_Players[*arg0].craft;
 
     if ((g_Players[cv->player].craft.status_flags & 1) != 0) {
         if (cv->refire_timer > 0.0f) {
@@ -398,10 +398,10 @@ void T16_Update(s32 *arg0, f32 arg1) {
 }
 
 s32 T16_Handler(GameObj *arg0, u16 arg1, void *arg2) {
-    extern PlayerEntry_u3 g_Players[];
+    extern PlayerHandlerEntry g_Players[];
 
     s32 *vars = arg0->vars;
-    CraftSlot_u3 *cv;
+    CraftHandlerSlot *cv;
 
     if (arg1 != 2 && (g_LoopFlags & 4) != 0) {
         return 1;
@@ -489,11 +489,11 @@ s32 T16_Handler(GameObj *arg0, u16 arg1, void *arg2) {
 }
 
 void T16_FireLasers(s32 *arg0, s32 arg1) {
-    extern CraftSlot_u4 g_PlayerCraftVars[];
+    extern CraftLaserSlot g_PlayerCraftVars[];
 
     Mat3x4 mat;
     Msg58 msg;
-    CraftSlot_u4 *c = &g_PlayerCraftVars[*arg0];
+    CraftLaserSlot *c = &g_PlayerCraftVars[*arg0];
     u16 id;
 
     hob_inst_get_hardpoint(c->model, "a_b", arg1 & 1, &mat, 0, 0);

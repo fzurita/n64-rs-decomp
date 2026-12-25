@@ -7,7 +7,7 @@
 typedef struct {
     u32 w0;
     u32 w1;
-} Gfx_u0;
+} ProfGfxCmd;
 typedef enum ProfTimerFlags {
     PROF_FLAG_ENABLE     = 1,
     PROF_FLAG_DISABLE    = 2,
@@ -33,13 +33,13 @@ typedef struct ProfilerTimer {
 
 extern u8 g_profiler_enabled;
 extern u64 g_boot_os_clock_rate;
-extern Gfx_u0 *dl_capacity_watermark;
+extern ProfGfxCmd *dl_capacity_watermark;
 extern u32 g_profiler_last_time;
 extern ProfilerTimer g_profiler_timers[32];
 extern u8 g_profiler_rdp_enabled;
 extern u32 g_vi_ticks_per_frame;
 
-extern Gfx_u0 *dl_chunk_new(void);
+extern ProfGfxCmd *dl_chunk_new(void);
 extern u64 osGetTime(void);
 extern s32 sprintf(char *dst, const char *fmt, ...);
 extern void dbg_font_draw_str(char *str);
@@ -61,9 +61,9 @@ void prof_set_rate(u8 id, f32 rate);
 void prof_set_enabled(u8 enabled);
 
 #define CHECK_DL(p) if ((p) >= dl_capacity_watermark) { (p)->w0 = 0xB5000000; (p)->w1 = 0; (p) = dl_chunk_new(); }
-#define EMIT_GFX(p, hi, lo) { Gfx_u0 *_g = (p)++; _g->w0 = (hi); _g->w1 = (lo); }
+#define EMIT_GFX(p, hi, lo) { ProfGfxCmd *_g = (p)++; _g->w0 = (hi); _g->w1 = (lo); }
 #define GPACK_RGBA5551(r, g, b, a) ((((r) << 8) & 0xF800) | (((g) << 3) & 0x7C0) | (((b) >> 2) & 0x3E) | ((a) & 1))
-Gfx_u0 *prof_draw(Gfx_u0 *dl, u32 cycles, s16 y, u8 r, u8 g, u8 b) {
+ProfGfxCmd *prof_draw(ProfGfxCmd *dl, u32 cycles, s16 y, u8 r, u8 g, u8 b) {
     u32 w;
 
     if (g_profiler_enabled != 0) {

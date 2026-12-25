@@ -41,7 +41,7 @@ typedef struct {
     f32 vel[3];
     s32 model;
     u8 pad34[0x53 - 0x34];
-    u8 unk53;
+    u8 weapon;
     u8 pad54[0x5E - 0x54];
     u8 barrel;
 } AiObj;
@@ -54,7 +54,7 @@ typedef struct {
     f32 vx;
     f32 vy;
     f32 vz;
-} Mat3x4_u4;
+} Mat3x4Pos;
 typedef struct {
     u8 pad0[0x24];
     f32 vx;
@@ -62,16 +62,16 @@ typedef struct {
     f32 vz;
     s32 model;
     s32 pad34;
-    void *unk38;
+    void *ai;
     u8 pad3C[0x53 - 0x3C];
-    u8 unk53;
+    u8 weapon;
     u8 pad54[0x5E - 0x54];
     u8 barrel;
-} AiObj_u4;
+} WingmanAimObj;
 typedef struct {
     s32 pad0;
-    AiObj_u4 *obj;
-} AiWrap_u4;
+    WingmanAimObj *obj;
+} WingmanAimWrap;
 typedef struct {
     u8 pad0[0x90];
     u32 type;
@@ -125,10 +125,10 @@ typedef struct {
 typedef struct {
     u8 pad0[0x198];
     u16 id;
-} AiObj_u6;
+} WingmanAiRec;
 typedef struct {
     u8 pad0[0x38];
-    AiObj_u6 *ai;
+    WingmanAiRec *ai;
 } WingmanObj;
 typedef struct {
     f32 q[4];
@@ -144,13 +144,13 @@ typedef struct {
     Vec3f up;
     Vec3f vel;
     s32 model;
-    s32 unk34;
+    s32 actor;
     s32 ai;
-    s32 unk3C;
-    s32 unk40;
+    s32 shadow;
+    s32 radius;
     f32 scale;
     u8 pad48[8];
-    u16 unk50;
+    u16 engine_obj;
     u16 pad52;
     f32 timer;
     f32 height_off;
@@ -259,7 +259,7 @@ typedef struct {
     u8 state;
     u8 kind;
     u8 barrel;
-    u8 unk5F;
+    u8 gun_flags;
     f32 crashTimer;
     f32 groundY;
     u8 speech[0x1C];
@@ -375,7 +375,7 @@ extern void AiMove_Update(s32, f32);
 extern void ai_path_set_trail_params(s32, s32, u8, u8, s32, s32);
 extern void ai_path_apply_impulse(s32, Vec3f *);
 s32 Wingman_GunCallback_A(AiWrap *arg0);
-s32 Wingman_AimGun(AiWrap_u4 *arg0, s32 arg1);
+s32 Wingman_AimGun(WingmanAimWrap *arg0, s32 arg1);
 s32 Wingman_GunCallback_B(AiWrap *arg0);
 s32 Wingman_GunCallback_C(AiWrap *arg0);
 s32 Wingman_GunCallback_D(AiWrap *arg0);
@@ -425,7 +425,7 @@ void Wingman_SetupGun(WingmanData *arg0) {
 
     cfg = arg0->cfg;
     arg0->barrel = 0;
-    arg0->unk5F = 0;
+    arg0->gun_flags = 0;
     switch (arg0->kind) {
     case 0: fn = &Wingman_GunCallback_A; break;
     case 1: fn = &Wingman_AimGun; break;
@@ -503,7 +503,7 @@ s32 Wingman_GunCallback_A(AiWrap *arg0) {
     s32 idx = 0;
 
     {
-        s32 t = obj->unk53;
+        s32 t = obj->weapon;
         if (t < 4) {
             if (t >= 2) goto c235;
         } else if (t == 5) {
@@ -530,8 +530,8 @@ s32 Wingman_GunCallback_A(AiWrap *arg0) {
     }
     obj->barrel = (obj->barrel + 1) & 3;
     hob_inst_get_hardpoint(obj->model, node, idx, &mat, 0, 0);
-    if (Wingman_PlaySfx_46_47(obj, &mat, 0.0f, obj->unk53) == 1) {
-        if (obj->unk53 == 1) {
+    if (Wingman_PlaySfx_46_47(obj, &mat, 0.0f, obj->weapon) == 1) {
+        if (obj->weapon == 1) {
             sndAddEmitter(NULL, obj, obj->vel, 20.0f, 0.2f, 0, 0x33, 0x78, 0x3C);
         } else {
             sndAddEmitter(NULL, obj, obj->vel, 20.0f, 0.2f, 0, 1, 0x5A, 0x28);
@@ -541,22 +541,22 @@ s32 Wingman_GunCallback_A(AiWrap *arg0) {
 c235:
     obj->barrel = (obj->barrel & 1) ^ 1;
     hob_inst_get_hardpoint(obj->model, "scnd", obj->barrel, &mat, 0, 0);
-    Wingman_PlaySfx_46_47(obj, &mat, 0.0f, obj->unk53);
+    Wingman_PlaySfx_46_47(obj, &mat, 0.0f, obj->weapon);
 done:
     return 0;
 }
 
-s32 Wingman_AimGun(AiWrap_u4 *arg0, s32 arg1) {
-    extern void hob_inst_get_hardpoint(s32, void *, s32, Mat3x4_u4 *, s32, s32);
+s32 Wingman_AimGun(WingmanAimWrap *arg0, s32 arg1) {
+    extern void hob_inst_get_hardpoint(s32, void *, s32, Mat3x4Pos *, s32, s32);
     extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
-Mat3x4_u4 mat;
+Mat3x4Pos mat;
     u8 type;
-    AiObj_u4 *obj;
+    WingmanAimObj *obj;
     void *node = NULL;
     s32 idx = 0;
 
     obj = arg0->obj;
-    type = obj->unk53;
+    type = obj->weapon;
     switch (type) {
         case 0:
         default:
@@ -571,9 +571,9 @@ Mat3x4_u4 mat;
             }
             obj->barrel ^= 1;
             hob_inst_get_hardpoint(obj->model, node, idx, &mat, 0, 0);
-            do { type = Wingman_PlaySfx_46_47(obj, &mat, 0.0f, obj->unk53); } while (0);
+            do { type = Wingman_PlaySfx_46_47(obj, &mat, 0.0f, obj->weapon); } while (0);
             if (arg1 == 0) {
-                ai_set_weapon_sub_delay(obj->unk38, 1.0f / 30.0f, 0);
+                ai_set_weapon_sub_delay(obj->ai, 1.0f / 30.0f, 0);
             }
             if (type == 1) {
                 sndAddEmitter(NULL, obj, &obj->vx, 20.0f, 0.2f, 0, 1, 0x5A, 0x28);
@@ -584,7 +584,7 @@ Mat3x4_u4 mat;
                 node = "scnd";
             }
             hob_inst_get_hardpoint(obj->model, node, 0, &mat, 0, 0);
-            if (Wingman_PlaySfx_46_47(obj, &mat, 0.0f, obj->unk53) == type) {
+            if (Wingman_PlaySfx_46_47(obj, &mat, 0.0f, obj->weapon) == type) {
                 sndAddEmitter(NULL, obj, &obj->vx, 20.0f, 0.2f, 0, 0x33, 0x78, 0x3C);
             }
             break;
@@ -593,7 +593,7 @@ Mat3x4_u4 mat;
             mat.vx = obj->vx;
             mat.vy = obj->vy + 4.0f;
             mat.vz = obj->vz;
-            Wingman_PlaySfx_46_47(obj, &mat, 0.0f, obj->unk53);
+            Wingman_PlaySfx_46_47(obj, &mat, 0.0f, obj->weapon);
             break;
     }
     return 0;
@@ -944,13 +944,13 @@ s32 Wingman_UpdateMove(CrashObj *arg0, f32 arg1) {
             arg0->timer = 0.0f;
             sndAddEmitter(NULL, arg0, &arg0->vel, 14.0f, 0.2f, 0, 0xB, 0x73, 0x28);
             arg0->snd_timer = 0.5f;
-            if (arg0->unk50 != 0xFFFF) {
-                actor_destroy(arg0->unk50);
-                arg0->unk50 = 0xFFFF;
+            if (arg0->engine_obj != 0xFFFF) {
+                actor_destroy(arg0->engine_obj);
+                arg0->engine_obj = 0xFFFF;
             }
-            if (arg0->unk3C != 0) {
-                heap_free(arg0->unk3C);
-                arg0->unk3C = 0;
+            if (arg0->shadow != 0) {
+                heap_free(arg0->shadow);
+                arg0->shadow = 0;
             }
         }
     } else {
@@ -993,7 +993,7 @@ s32 Wingman_UpdateMove(CrashObj *arg0, f32 arg1) {
                 arg0->timer = 0.0f;
             }
         } else {
-            Ai_SaveState(arg0->ai, arg0->unk34);
+            Ai_SaveState(arg0->ai, arg0->actor);
             arg0->state = 4;
             sndAddEmitter(NULL, arg0, &arg0->vel, 24.0f, 0.5f, 0, 0x21, 0x7E, 0x32);
         }
@@ -1345,7 +1345,7 @@ s32 Wingman_GunCallback_B(AiWrap *arg0) {
     }
     obj->barrel ^= 1;
     hob_inst_get_hardpoint(obj->model, node, 0, &mat, 0, 0);
-    if (Wingman_PlaySfx_46_47(obj, &mat, 0.0f, obj->unk53) == 1) {
+    if (Wingman_PlaySfx_46_47(obj, &mat, 0.0f, obj->weapon) == 1) {
         sndAddEmitter(NULL, obj, obj->vel, 20.0f, 0.2f, 0, 1, 0x5A, 0x28);
     }
     return 0;
@@ -1371,7 +1371,7 @@ s32 Wingman_GunCallback_C(AiWrap *arg0) {
     }
     obj->barrel ^= 1;
     hob_inst_get_hardpoint(obj->model, node, idx, &mat, 0, 0);
-    if (Wingman_PlaySfx_46_47(obj, &mat, 0.0f, obj->unk53) == 1) {
+    if (Wingman_PlaySfx_46_47(obj, &mat, 0.0f, obj->weapon) == 1) {
         sndAddEmitter(NULL, obj, obj->vel, 20.0f, 0.2f, 0, 1, 0x5A, 0x28);
     }
     return 0;
@@ -1386,9 +1386,9 @@ s32 Wingman_GunCallback_D(AiWrap *arg0) {
     u8 fired;
 
     hob_inst_get_hardpoint(obj->model, s_ro_ab, 0, &mat, 0, 0);
-    fired = Wingman_PlaySfx_46_47(obj, &mat, 0.0f, obj->unk53);
+    fired = Wingman_PlaySfx_46_47(obj, &mat, 0.0f, obj->weapon);
     hob_inst_get_hardpoint(obj->model, s_ro_ab, 1, &mat, 0, 0);
-    fired |= Wingman_PlaySfx_46_47(obj, &mat, 0.0f, obj->unk53);
+    fired |= Wingman_PlaySfx_46_47(obj, &mat, 0.0f, obj->weapon);
     if (fired == 1) {
         sndAddEmitter(NULL, obj, obj->vel, 20.0f, 0.2f, 0, 1, 0x5A, 0x28);
     }
@@ -1414,9 +1414,9 @@ s32 Wingman_GunCallback_E(AiWrap *arg0) {
     }
     obj->barrel ^= 1;
     hob_inst_get_hardpoint(obj->model, node, 0, &mat, 0, 0);
-    fired = Wingman_PlaySfx_46_47(obj, &mat, 0.0f, obj->unk53);
+    fired = Wingman_PlaySfx_46_47(obj, &mat, 0.0f, obj->weapon);
     hob_inst_get_hardpoint(obj->model, node, 1, &mat, 0, 0);
-    fired |= Wingman_PlaySfx_46_47(obj, &mat, 0.0f, obj->unk53);
+    fired |= Wingman_PlaySfx_46_47(obj, &mat, 0.0f, obj->weapon);
     if (fired == 1) {
         sndAddEmitter(NULL, obj, obj->vel, 20.0f, 0.2f, 0, 0x2E, 0x6E, 0x3C);
     }
@@ -1447,7 +1447,7 @@ s32 Wingman_GunCallback_F(AiWrap *arg0) {
     }
     obj->barrel ^= 1;
     hob_inst_get_hardpoint(obj->model, node, idx, &mat, 0, 0);
-    if (Wingman_PlaySfx_46_47(obj, &mat, 0.0f, obj->unk53) == 1) {
+    if (Wingman_PlaySfx_46_47(obj, &mat, 0.0f, obj->weapon) == 1) {
         sndAddEmitter(NULL, obj, obj->vel, 20.0f, 0.2f, 0, 0x30, 0x64, 0x32);
     }
     return 0;

@@ -7,7 +7,7 @@
 typedef struct {
     u32 w0;
     u32 w1;
-} Gfx_u0;
+} GfxCmd;
 typedef struct {
     u16 flags;
     u16 texIdx;
@@ -22,7 +22,7 @@ typedef struct {
     u16 y;
     u8 ch;
     u8 pad5;
-} DbgChar_u1;
+} DbgCharSlot;
 typedef struct 
 {
   u8 fmt;
@@ -81,7 +81,7 @@ typedef struct TexMatSlot
     u16 flags;
     u16 inst_idx;
 } TexMatSlot;
-typedef struct TexDesc_u3
+typedef struct TexRelayDesc
 {
     F5_PTR_CELL(void) pixels;
     F5_PTR_CELL(void) aux_pixels;
@@ -100,10 +100,10 @@ typedef struct TexDesc_u3
     F5ColorRGBA color;
     u8 pad_38[0x4];
     s32 ref_count;
-} TexDesc_u3;
+} TexRelayDesc;
 
 extern char *g_dbg_font_charset;
-extern Gfx_u0 *dl_capacity_watermark;
+extern GfxCmd *dl_capacity_watermark;
 extern MatSlot *texmat_table;
 extern u16 g_boot_texmat_slot_index;
 extern s16 g_dbg_font_char_count;
@@ -117,8 +117,8 @@ extern Vec3W k_str_dbg_fontmat;
 extern s16 g_dbg_font_y;
 extern F5_PTR_CELL(const char) s_dbg_font_charset;
 
-extern Gfx_u0 *dl_chunk_new(void);
-extern Gfx_u0 *dl_instance_material_state_emit(Gfx_u0 *, u16, s32);
+extern GfxCmd *dl_chunk_new(void);
+extern GfxCmd *dl_instance_material_state_emit(GfxCmd *, u16, s32);
 extern char *strchr(const char *, s32);
 extern s32 drive_mount_load(const char *);
 extern u32 drive_entry_stored_size(s32, const char *);
@@ -130,7 +130,7 @@ extern u16 hal_MaterialCreateAuto(MatDesc *, TexDesc *, s32);
 extern void heap_free(void *);
 extern void drive_ring_post_close(s32 fd);
 extern void drive_mount_release(s32 drive);
-extern u16 tex_desc_relay(TexRelayArg *relay, TexDesc_u3 *desc);
+extern u16 tex_desc_relay(TexRelayArg *relay, TexRelayDesc *desc);
 extern __inline__ void dbg_putchar_inline(s16 x, s16 y, u8 ch);
 void debug_font_puts(u8 *str);
 void debug_font_set_cursor(s32 col, s32 row);
@@ -143,11 +143,11 @@ void debug_font_set_cursor(s32 col, s32 row);
     }
 #define DL_EMIT(dl, a, b) \
     { \
-        Gfx_u0 *_g = (dl)++; \
+        GfxCmd *_g = (dl)++; \
         _g->w0 = (a); \
         _g->w1 = (b); \
     }
-Gfx_u0 *debug_font_dl_flush(Gfx_u0 *dl) {
+GfxCmd *debug_font_dl_flush(GfxCmd *dl) {
     extern DbgChar g_dbg_font_chars[];
 
     if (g_dbg_font_char_count != 0) {
@@ -204,10 +204,10 @@ Gfx_u0 *debug_font_dl_flush(Gfx_u0 *dl) {
 }
 
 static __inline__ void put_dbg_char(u16 x, u16 y, u8 ch) {
-    extern DbgChar_u1 g_dbg_font_chars[0x800];
+    extern DbgCharSlot g_dbg_font_chars[0x800];
 
     if (g_dbg_font_char_count < 0x800 && g_dbg_font_ready != 0) {
-        DbgChar_u1 *c = &g_dbg_font_chars[g_dbg_font_char_count];
+        DbgCharSlot *c = &g_dbg_font_chars[g_dbg_font_char_count];
         c->ch = ch;
         c->x = x;
         c->y = y;

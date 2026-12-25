@@ -12,8 +12,8 @@ typedef struct HalQuat {
 } HalQuat;
 typedef struct HalNode {
     struct HalNode *next;
-    u32 unk_04;
-    u32 unk_08;
+    struct HalNode *prev;
+    struct HalNode *parent;
     struct HalNode *children;
     u32 pad_10[3];
     HalMatrix local;

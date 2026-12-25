@@ -1,21 +1,7 @@
 /* Merged Pure-C TU: ovl0/objects/yachts (3 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
-typedef struct { f32 x, y, z; } Vec3;
 typedef struct { f32 x, y, z, w; } Quat;
-typedef struct {
-    u8 pad_0[0xC];
-    Vec3 f_0xC;
-    Vec3 f_0x18;
-    u8 pad_1[0x34];
-    f32 f_0x58;
-    f32 f_0x5C;
-    f32 f_0x60;
-    u8 pad_2[0x4];
-    f32 f_0x68;
-    Vec3 f_0x6C;
-    Vec3 f_0x78;
-} ArgC6;
 typedef struct {
     f32 x;
     f32 y;
@@ -99,7 +85,7 @@ typedef struct {
     u16 targetNode;
     u16 sideNode;
     u16 radarNode;
-    s32 unk48;
+    s32 reserved48;
     s32 farTicks;
     s32 maxHitPoints;
     s32 hitPoints;
@@ -134,7 +120,7 @@ extern u16 g_ObjListIds[];
 extern u16 g_ObjListMisc;
 
 extern s32 Ai_InitHealth();
-extern void quat_rotate_vector(Quat *, Vec3 *, Vec3 *);
+extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
 extern void quat_from_cardinal_axis_angle(Quat *, u8, f32);
 extern void hal_QuatMul(Quat *, Quat *, Quat *);
 extern f32 __sinf(f32);
@@ -243,36 +229,36 @@ void Yacht_OnAiReset(GameObj *arg0, s32 arg1, SpawnAltParams *arg2) {
     vars->engineOn = 0;
 }
 
-void Yacht_UpdateBob(ArgC6 *arg0, f32 arg1) {
+void Yacht_UpdateBob(YachtVars *arg0, f32 arg1) {
     Quat sp10;
     Quat sp20;
     Quat sp30;
-    Vec3 sp40;
+    Vec3f sp40;
     f32 temp_f0;
     f32 temp_f2;
     f32 temp_f2_2;
-    temp_f2 = arg0->f_0x58 + (arg1 * arg0->f_0x60);
-    arg0->f_0x58 = temp_f2;
+    temp_f2 = arg0->bobPhaseX + (arg1 * arg0->bobRateX);
+    arg0->bobPhaseX = temp_f2;
     if (temp_f2 > 1.0f) {
-        arg0->f_0x58 = temp_f2 - 2.0f;
+        arg0->bobPhaseX = temp_f2 - 2.0f;
     }
-    temp_f2_2 = arg0->f_0x5C + (arg1 * arg0->f_0x60);
-    arg0->f_0x5C = temp_f2_2;
+    temp_f2_2 = arg0->bobPhaseZ + (arg1 * arg0->bobRateX);
+    arg0->bobPhaseZ = temp_f2_2;
     if (temp_f2_2 > 1.0f) {
-        arg0->f_0x5C = temp_f2_2 - 2.0f;
+        arg0->bobPhaseZ = temp_f2_2 - 2.0f;
     }
-    temp_f0 = arg0->f_0x68 + (arg1 * 0.5f);
-    arg0->f_0x68 = temp_f0;
+    temp_f0 = arg0->bobAmount + (arg1 * 0.5f);
+    arg0->bobAmount = temp_f0;
     if (temp_f0 > 1.0f) {
-        arg0->f_0x68 = 1.0f;
+        arg0->bobAmount = 1.0f;
     }
-    quat_from_cardinal_axis_angle(&sp10, 0, __sinf(arg0->f_0x58 * 3.1415927f) * arg0->f_0x68);
-    quat_from_cardinal_axis_angle(&sp20, 2, __sinf(arg0->f_0x5C * 3.1415927f) * arg0->f_0x68);
+    quat_from_cardinal_axis_angle(&sp10, 0, __sinf(arg0->bobPhaseX * 3.1415927f) * arg0->bobAmount);
+    quat_from_cardinal_axis_angle(&sp20, 2, __sinf(arg0->bobPhaseZ * 3.1415927f) * arg0->bobAmount);
     hal_QuatMul(&sp20, &sp10, &sp30);
-    quat_rotate_vector(&sp30, &arg0->f_0x6C, &sp40);
-    arg0->f_0xC = sp40;
-    quat_rotate_vector(&sp30, &arg0->f_0x78, &sp40);
-    arg0->f_0x18 = sp40;
+    quat_rotate_vector(&sp30, &arg0->restFwd, &sp40);
+    arg0->fwd = sp40;
+    quat_rotate_vector(&sp30, &arg0->restUp, &sp40);
+    arg0->up = sp40;
 }
 
 s32 Yacht_Handler(GameObj *arg0, u16 arg1, void *arg2) {
@@ -345,7 +331,7 @@ s32 Yacht_Handler(GameObj *arg0, u16 arg1, void *arg2) {
             sndAddEmitterEx(&yacht->engine, &yacht->pos, &yacht->vel, 10.0f, 0.1f, 0xF, 0x35, 1, 0x6E, 0x28);
         }
         yacht->farTicks = 0;
-        yacht->unk48 = 0;
+        yacht->reserved48 = 0;
         if (yacht->hitPoints <= 0) {
             for (i = 0; i < 6; i++) {
                 spark_arc_actor_spawn(0, arg0->id, 0.6f, 1);

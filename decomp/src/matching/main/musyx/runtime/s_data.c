@@ -27,7 +27,7 @@ typedef struct SdirEntryRS {
     u32 loopStart;
     u32 loopLength;
 } SdirEntryRS;
-typedef struct GroupRS_u3 {
+typedef struct SongGroupRS {
     s32 size;
     u16 groupId;
     u16 type;
@@ -39,24 +39,11 @@ typedef struct GroupRS_u3 {
     s32 normpageOff;
     s32 drumpageOff;
     s32 midiSetupOff;
-} GroupRS_u3;
+} SongGroupRS;
 typedef struct MidiSetupRS {
     u16 songId;
     u8 pad[0x82];
 } MidiSetupRS;
-typedef struct GroupRS_u5 {
-    s32 size;
-    u16 groupId;
-    u16 type;
-    s32 macroList;
-    s32 sdirList;
-    s32 tableList;
-    s32 keymapList;
-    s32 layerList;
-    s32 normpageOff;
-    s32 drumpageOff;
-    s32 midiSetupOff;
-} GroupRS_u5;
 
 extern u8 g_musyx_snd_active;
 extern s16 cast_walk_depth_counter;
@@ -245,10 +232,10 @@ s32 sndCheckGroup(void) {
 }
 
 u32 sndSeqPlay(u16 sgid, u16 sid, void *arrfile, void *para) {
-    extern GroupRS_u3 *cast_owner_record_ptr_tbl[16];
+    extern SongGroupRS *cast_owner_record_ptr_tbl[16];
 
     s32 i;
-    GroupRS_u3 *g;
+    SongGroupRS *g;
     void *norm;
     void *drum;
     MidiSetupRS *midiSetup;
@@ -287,10 +274,10 @@ void dataInitStack(void) {
 }
 
 u32 seqPlaySong(u16 sgid, u16 sid, void *arrfile, void *para, u8 irq_call) {
-    extern GroupRS_u5 *cast_owner_record_ptr_tbl[16];
+    extern SongGroupRS *cast_owner_record_ptr_tbl[16];
 
     s32 i;
-    GroupRS_u5 *g;
+    SongGroupRS *g;
     void *norm;
     void *drum;
     MidiSetupRS *midiSetup;

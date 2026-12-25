@@ -2,22 +2,16 @@
 #include "types.h"
 
 typedef struct {
-    u8 pad0[0xC];
-    s32 fC;
-    s32 f10;
+    u8 pad0[5];
+    u8 controlScheme;
+    u8 pad6[6];
+    s32 cheatFlags;
+    s32 flags;
     u8 pad14[0xC];
-    u8 f20[3];
-    u8 f23;
-} S_121710;
-typedef struct { u16 f0; s8 f2; s8 f3; } Pad4;
+    u8 volume[3];
+    u8 expansionPak;
+} GameInfo;
 typedef struct { f32 f0; s16 f4; s8 f6; s8 f7; } DemoHdr;
-typedef struct {
-    u16 f0;
-    u8 f2;
-    u8 f3;
-    u8 f4;
-    u8 f5;
-} Struct6;
 typedef struct {
     s32 f0;
     u16 f4;
@@ -25,21 +19,9 @@ typedef struct {
     u8 f7;
 } DemoFrame;
 typedef struct {
-    u16 f0;
-    s8 f2;
-    s8 f3;
-    u16 f4;
-} Struct6_u2;
-typedef struct {
-    s32 a;
-    s32 b;
-} Struct8;
-typedef struct {
-    u8 pad0[5];
-    u8 ctrl_mode;
-    u8 pad6[0x10 - 6];
-    s32 flags;
-} GameCfg;
+    s32 x;
+    s32 y;
+} AxisTimers;
 typedef struct {
     u8 pad0[0x298];
     s32 f298;
@@ -52,22 +34,6 @@ typedef struct {
     u8 connected;
     u8 pad5;
 } PadState;
-typedef struct {
-    u8 pad0[0x10];
-    s32 f10;
-    u8 pad14[0xF];
-    u8 f23;
-} S_80121710;
-typedef struct {
-    u8 pad0[5];
-    u8 f5;
-    u8 pad6[6];
-    s32 fC;
-    s32 f10;
-    u8 pad14[0xC];
-    u8 f20[3];
-} S_121710_u8;
-typedef struct { u8 pad[0x10]; s32 f10; } S_121710_u9;
 
 extern s32 g_DemoFrame;
 extern s32 g_DemoSavedCheatFlags;
@@ -95,31 +61,31 @@ extern void *asset_load_file(char *);
 
 void Demo_SaveSettings(void) {
     extern DemoHdr *g_CurrentDemoData;
-    extern S_121710 g_GameInfo;
-    extern Pad4 g_PadStates;
+    extern GameInfo g_GameInfo;
+    extern PadState g_PadStates;
 
-    s32 oldC = g_GameInfo.fC;
-    g_GameInfo.fC = 0x11B;
+    s32 oldC = g_GameInfo.cheatFlags;
+    g_GameInfo.cheatFlags = 0x11B;
     g_DemoSavedCheatFlags = oldC;
-    g_DemoSavedVolume[0] = g_GameInfo.f20[0];
-    g_DemoSavedVolume[1] = g_GameInfo.f20[1];
-    g_DemoSavedVolume[2] = g_GameInfo.f20[2];
+    g_DemoSavedVolume[0] = g_GameInfo.volume[0];
+    g_DemoSavedVolume[1] = g_GameInfo.volume[1];
+    g_DemoSavedVolume[2] = g_GameInfo.volume[2];
     if (oldC & 0x01000000) {
-        g_GameInfo.fC = 0x0100011B;
+        g_GameInfo.cheatFlags = 0x0100011B;
     }
-    g_GameInfo.f10 = 0x10;
-    if (g_GameInfo.f23 != 0) {
-        g_GameInfo.f10 = 0x11;
+    g_GameInfo.flags = 0x10;
+    if (g_GameInfo.expansionPak != 0) {
+        g_GameInfo.flags = 0x11;
     }
-    g_GameInfo.f20[0] = 0x7F;
-    g_GameInfo.f20[1] = 0x7F;
-    g_GameInfo.f20[2] = 0x7F;
+    g_GameInfo.volume[0] = 0x7F;
+    g_GameInfo.volume[1] = 0x7F;
+    g_GameInfo.volume[2] = 0x7F;
     audio_options_apply();
     Rand_Seed(1);
     g_DemoFrame = 0;
-    g_PadStates.f2 = 0;
-    g_PadStates.f3 = 0;
-    g_PadStates.f0 = 0;
+    g_PadStates.stick_x = 0;
+    g_PadStates.stick_y = 0;
+    g_PadStates.buttons = 0;
     g_CurrentDemoData->f6 = 0;
     g_CurrentDemoData->f7 = 0;
     g_CurrentDemoData->f4 = 0;
@@ -127,70 +93,70 @@ void Demo_SaveSettings(void) {
 }
 
 void Demo_ReadFrame(s32 arg0, DemoFrame *arg1) {
-    extern Struct6 g_PadStates[];
+    extern PadState g_PadStates[];
 
-    if (g_DemoFrame == 0x348 || (g_PadStates[arg0].f0 != 0 && g_PadStates[arg0].f4 == 1)) {
+    if (g_DemoFrame == 0x348 || (g_PadStates[arg0].buttons != 0 && g_PadStates[arg0].connected == 1)) {
         g_LoopEvents |= 1;
-        if (g_PadStates[arg0].f0 != 0) {
+        if (g_PadStates[arg0].buttons != 0) {
             g_MissionResult = 5;
         } else {
             g_MissionResult = 4;
         }
     }
     if (g_DemoFrame < 0x384) {
-        g_PadStates[arg0].f2 = arg1[g_DemoFrame].f6;
-        g_PadStates[arg0].f3 = arg1[g_DemoFrame].f7;
-        g_PadStates[arg0].f0 = arg1[g_DemoFrame].f4;
+        g_PadStates[arg0].stick_x = arg1[g_DemoFrame].f6;
+        g_PadStates[arg0].stick_y = arg1[g_DemoFrame].f7;
+        g_PadStates[arg0].buttons = arg1[g_DemoFrame].f4;
         g_DemoFrame++;
     } else {
-        g_PadStates[arg0].f2 = 0;
-        g_PadStates[arg0].f3 = 0;
-        g_PadStates[arg0].f0 = 0;
+        g_PadStates[arg0].stick_x = 0;
+        g_PadStates[arg0].stick_y = 0;
+        g_PadStates[arg0].buttons = 0;
     }
-    g_PadStates[arg0].f4 = 1;
+    g_PadStates[arg0].connected = 1;
 }
 
 void Ctrl_ResetDevice(s32 arg0) {
-    extern Struct8 g_CtrlAxisTimers[];
+    extern AxisTimers g_CtrlAxisTimers[];
     extern s32 g_CtrlHeldTime[][16];
     extern u16 g_CtrlKeyLatch_ovl0[];
-    extern Struct6_u2 g_CtrlPrevJoystick[];
-    extern Struct6_u2 g_PadStates[];
+    extern PadState g_CtrlPrevJoystick[];
+    extern PadState g_PadStates[];
 
     s32 i;
     u16 val;
-    Struct6_u2 *b0 = g_PadStates;
-    Struct6_u2 *p0 = &b0[arg0];
-    Struct6_u2 *p1 = &g_CtrlPrevJoystick[arg0];
+    PadState *b0 = g_PadStates;
+    PadState *p0 = &b0[arg0];
+    PadState *p1 = &g_CtrlPrevJoystick[arg0];
 
-    p0->f2 = 0;
-    p0->f3 = 0;
-    p0->f0 = 0;
+    p0->stick_x = 0;
+    p0->stick_y = 0;
+    p0->buttons = 0;
     val = g_CtrlKeyLatch_ovl0[arg0];
-    p1->f2 = 0;
-    p1->f3 = 0;
-    p1->f0 = val;
+    p1->stick_x = 0;
+    p1->stick_y = 0;
+    p1->buttons = val;
     for (i = 0; i < 16; i++) {
         g_CtrlHeldTime[arg0][i] = 0;
     }
-    g_CtrlAxisTimers[arg0].a = 0;
-    g_CtrlAxisTimers[arg0].b = 0;
+    g_CtrlAxisTimers[arg0].x = 0;
+    g_CtrlAxisTimers[arg0].y = 0;
 }
 
 void shadow_system_init(void) {
     extern u16 g_CtrlKeyLatch_ovl0[];
-    extern GameCfg g_GameInfo;
+    extern GameInfo g_GameInfo;
 
     s32 i;
     s32 j;
     u16 *src;
 
     if ((g_GameInfo.flags & 0x60) != 0) {
-        g_DemoSavedControlScheme = g_GameInfo.ctrl_mode;
-        g_GameInfo.ctrl_mode = 0;
+        g_DemoSavedControlScheme = g_GameInfo.controlScheme;
+        g_GameInfo.controlScheme = 0;
     }
     for (i = 0; i < 4; i++) {
-        s32 mode = g_GameInfo.ctrl_mode;
+        s32 mode = g_GameInfo.controlScheme;
         g_CtrlKeyLatch_ovl0[i] = 0;
         Ctrl_ResetDevice(i);
         src = g_CtrlDefaultBindings[mode];
@@ -308,42 +274,42 @@ s32 Ctrl_ButtonBitIndex(u16 arg0) {
 }
 
 void Demo_UseHighRes(void) {
-    extern S_80121710 g_GameInfo;
+    extern GameInfo g_GameInfo;
 
     s32 temp_v0;
 
-    if (g_GameInfo.f10 & 0x60) {
-        g_DemoSavedFlags = g_GameInfo.f10;
-        if (g_GameInfo.f23 != 0) {
-            g_GameInfo.f10 |= 1;
+    if (g_GameInfo.flags & 0x60) {
+        g_DemoSavedFlags = g_GameInfo.flags;
+        if (g_GameInfo.expansionPak != 0) {
+            g_GameInfo.flags |= 1;
         }
-        temp_v0 = g_GameInfo.f10 & 1;
+        temp_v0 = g_GameInfo.flags & 1;
         g_HudVariant = temp_v0;
         g_OpkgType = temp_v0;
     }
 }
 
 void Demo_RestoreSettings(void) {
-    extern S_121710_u8 g_GameInfo;
+    extern GameInfo g_GameInfo;
 
-    g_GameInfo.fC = g_DemoSavedCheatFlags;
-    g_GameInfo.f10 = g_DemoSavedFlags;
-    g_GameInfo.f5 = g_DemoSavedControlScheme;
-    g_GameInfo.f20[0] = g_DemoSavedVolume[0];
-    g_GameInfo.f20[1] = g_DemoSavedVolume[1];
-    g_GameInfo.f20[2] = g_DemoSavedVolume[2];
+    g_GameInfo.cheatFlags = g_DemoSavedCheatFlags;
+    g_GameInfo.flags = g_DemoSavedFlags;
+    g_GameInfo.controlScheme = g_DemoSavedControlScheme;
+    g_GameInfo.volume[0] = g_DemoSavedVolume[0];
+    g_GameInfo.volume[1] = g_DemoSavedVolume[1];
+    g_GameInfo.volume[2] = g_DemoSavedVolume[2];
     audio_options_apply();
 }
 
 void Demo_Start(s32 arg0) {
     extern void *g_CurrentDemoData;
-    extern S_121710_u9 g_GameInfo;
+    extern GameInfo g_GameInfo;
 
     char buf[0x20];
     sprintf(buf, s_ro_demo_fmt, g_DemoNames[arg0]);
     g_CurrentDemoData = asset_load_file(buf);
     Demo_SaveSettings();
-    g_GameInfo.f10 |= 0x20;
+    g_GameInfo.flags |= 0x20;
 }
 
 f32 Demo_GetFrameTime(f32 arg0) {

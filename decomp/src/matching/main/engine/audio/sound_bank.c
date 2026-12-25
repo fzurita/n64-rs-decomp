@@ -1,9 +1,8 @@
 /* Merged Pure-C TU: main/engine/audio/sound_bank (9 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
-typedef struct { s32 id; void *ptr; } Song_8005ae00;
-typedef struct { s32 id; void *data; } Song_8005afcc;
-typedef struct { s32 id; char *name; } SongName_8005afcc;
+typedef struct { s32 id; void *data; } LoadedSongSlot;
+typedef struct { s32 id; char *name; } SongNameEntry;
 typedef struct {
     f32 x, y, z;
 } Vec3f;
@@ -19,14 +18,12 @@ typedef struct {
     f32 f48;
     Vec3f pos;
 } ListenerCam;
-typedef struct { s32 id; void *ptr; } Song_8005b3b0;
-typedef struct { s32 id; void *ptr; } Song_8005b468;
 
 extern s32 g_sound_samp_handle;
 extern s32 g_data_drive;
 extern s32 g_GameThreadId;
 extern s32 g_sound_listener;
-extern SongName_8005afcc g_songNameTable[];
+extern SongNameEntry g_songNameTable[];
 extern Vec3f g_listener_prev_pos;
 extern Vec3f g_listener_vel;
 extern u8 g_InFrontend;
@@ -49,7 +46,7 @@ extern s32 sndIsIdle();
 void sound_bank_init(void) {
     extern s32 drive_ring_post_open(s32, s32, s32, void *, s32);
     extern void sndPushGroup(void *, s32, s32, void *, void *);
-    extern Song_8005ae00 g_loaded_songs[16];
+    extern LoadedSongSlot g_loaded_songs[16];
     extern void *g_sound_sdir_data;
     extern void *g_sound_pool_data;
     extern void *g_sound_proj_data;
@@ -89,7 +86,7 @@ void sound_listener_init(void) {
 
 s32 sound_load_song_data(s32 thread, s32 songId) {
     extern s32 drive_ring_post_open(s32, s32, s32, char *, s32);
-    extern Song_8005afcc g_loaded_songs[16];
+    extern LoadedSongSlot g_loaded_songs[16];
 
     s32 i;
     for (i = 0; i < 16; i++) {
@@ -193,20 +190,20 @@ s32 Audio_PushGroup(u16 arg0) {
 
 void Audio_FreeSong(s32 arg0) {
     extern void heap_free(void *);
-    extern Song_8005b3b0 g_loaded_songs[16];
+    extern LoadedSongSlot g_loaded_songs[16];
 
     s32 i;
     if (arg0 == -1) {
         for (i = 0; i < 16; i++) {
             if (g_loaded_songs[i].id != -1) {
-                heap_free(g_loaded_songs[i].ptr);
+                heap_free(g_loaded_songs[i].data);
                 g_loaded_songs[i].id = -1;
             }
         }
     } else {
         for (i = 0; i < 16; i++) {
             if (g_loaded_songs[i].id == arg0) {
-                heap_free(g_loaded_songs[i].ptr);
+                heap_free(g_loaded_songs[i].data);
                 g_loaded_songs[i].id = -1;
             }
         }
@@ -214,12 +211,12 @@ void Audio_FreeSong(s32 arg0) {
 }
 
 void *sound_get_song_data(s32 arg0) {
-    extern Song_8005b468 g_loaded_songs[16];
+    extern LoadedSongSlot g_loaded_songs[16];
 
     s32 i;
     for (i = 0; i < 16; i++) {
         if (g_loaded_songs[i].id == arg0) {
-            return g_loaded_songs[i].ptr;
+            return g_loaded_songs[i].data;
         }
     }
     return NULL;

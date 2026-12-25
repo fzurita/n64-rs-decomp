@@ -16,14 +16,6 @@ typedef struct HeapBlockHdr {
     u32 pad8;
     u32 padc;
 } HeapBlockHdr;
-typedef struct HeapBlockHdr_u2 {
-    u16 flags;
-    u8 tag;
-    u8 pad3;
-    u32 size;
-    u32 pad8;
-    u32 padc;
-} HeapBlockHdr_u2;
 typedef struct HeapPinEntry {
     void *block_ptr;
     u32 size;
@@ -43,10 +35,6 @@ typedef struct SysCfg {
     u8 pad[0x44];
     s32 flags;
 } SysCfg;
-typedef struct HeapDesc_u10 {
-    u32 start;
-    u32 size;
-} HeapDesc_u10;
 
 extern u8 g_heap_tertiary_inhibit_flag;
 extern u32 fb0_base_w[4];
@@ -66,7 +54,7 @@ extern void osCreateMesgQueue(void *, void *, s32);
 extern s32 sprintf(char *, const char *, ...);
 extern void mem_fill_byte_fast(void *, s32, u32);
 extern void record_name_field_copy(void *, const char *, u32);
-void heap_region_build_and_reserve_descs(HeapBlockHdr **head_pp, u32 count, HeapDesc_u10 *descs, u32 start, u32 end, u8 init_flag);
+void heap_region_build_and_reserve_descs(HeapBlockHdr **head_pp, u32 count, HeapDesc *descs, u32 start, u32 end, u8 init_flag);
 
 void heap_tertiary_region_lazy_build(void) {
     extern u32 heap_region_tertiary_pp;
@@ -155,10 +143,10 @@ unlock:
     return ret;
 }
 
-static __inline__ u8 heap_free_region(HeapBlockHdr_u2 *cur, HeapBlockHdr_u2 *target) {
-    HeapBlockHdr_u2 *prev = NULL;
+static __inline__ u8 heap_free_region(HeapBlockHdr *cur, HeapBlockHdr *target) {
+    HeapBlockHdr *prev = NULL;
     while (!(cur->flags & 8)) {
-        HeapBlockHdr_u2 *next = (HeapBlockHdr_u2 *)&(((u8 *)cur + cur->size))[0x10];
+        HeapBlockHdr *next = (HeapBlockHdr *)&(((u8 *)cur + cur->size))[0x10];
         if (cur->flags & 2) {
             if (target == cur) {
                 if (!(cur->flags & 4)) {
@@ -181,14 +169,14 @@ static __inline__ u8 heap_free_region(HeapBlockHdr_u2 *cur, HeapBlockHdr_u2 *tar
 }
 
 void heap_free(void *ptr) {
-    extern HeapBlockHdr_u2 *heap_head_cell_p;
-    extern HeapBlockHdr_u2 *g_heap_region_secondary_head;
-    extern HeapBlockHdr_u2 *heap_region_tertiary_pp;
+    extern HeapBlockHdr *heap_head_cell_p;
+    extern HeapBlockHdr *g_heap_region_secondary_head;
+    extern HeapBlockHdr *heap_region_tertiary_pp;
 
     if (ptr != NULL) {
-        HeapBlockHdr_u2 *target;
+        HeapBlockHdr *target;
         osRecvMesg(&heap_mutex, NULL, 1);
-        target = (HeapBlockHdr_u2 *)((u8 *)ptr - 0x10);
+        target = (HeapBlockHdr *)((u8 *)ptr - 0x10);
         if (!heap_free_region(heap_head_cell_p, target)) {
             if (g_heap_region_secondary_head == NULL || !heap_free_region(g_heap_region_secondary_head, target)) {
                 if (heap_region_tertiary_pp != NULL) {
@@ -441,7 +429,7 @@ s32 get_dslot_dev_base_offset(void) {
     return boot_type_flag_w;
 }
 
-void heap_region_build_and_reserve_descs(HeapBlockHdr **head_pp, u32 count, HeapDesc_u10 *descs, u32 start, u32 end, u8 init_flag) {
+void heap_region_build_and_reserve_descs(HeapBlockHdr **head_pp, u32 count, HeapDesc *descs, u32 start, u32 end, u8 init_flag) {
     HeapBlockHdr *blk;
     HeapBlockHdr *cur;
     u32 i;

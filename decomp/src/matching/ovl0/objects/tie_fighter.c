@@ -10,11 +10,11 @@ typedef struct {
     f32 m[12];
 } Mat3x4;
 typedef struct {
-    s16 unk0;
+    s16 type;
     u16 target_id;
     u8 pad4[8];
-    f32 unkC;
-    f32 unk10;
+    f32 scriptVal;
+    f32 shotTurn;
     u8 pad14[12];
 } ShotMsg;
 typedef struct {
@@ -40,9 +40,9 @@ typedef struct {
     Vec3f up;
     Vec3f vel;
     u8 pad30[8];
-    void *unk38;
+    void *ai;
     u8 pad3C[0x84 - 0x3C];
-    u16 unk84;
+    u16 enginePitch;
     u8 pad86;
     u8 state;
     u8 pad88[0x98 - 0x88];
@@ -54,13 +54,13 @@ typedef struct {
     f32 vx;
     f32 vy;
     f32 vz;
-} Mat3x4_u2;
+} BombLaunchMtx;
 typedef struct {
-    s16 f0;
+    s16 type;
     u8 pad2[0x16];
-    f32 f18;
+    f32 value;
     u8 pad1C[0x04];
-} Msg58;
+} BombInitMsg;
 typedef struct {
     u8 pad0[0xE4];
     s32 ammo[4];
@@ -72,15 +72,15 @@ typedef struct {
     f32 vz;
     s32 model;
     AiCfg *cfg;
-    void *unk38;
+    void *ai;
     u8 pad3C[0xA8 - 0x3C];
     f32 timer;
     f32 reload;
-    f32 unkB0;
-    f32 unkB4;
-    s16 unkB8;
-    u8 unkBA;
-    u8 unkBB;
+    f32 bombDamage;
+    f32 bombValue;
+    s16 bombsLeft;
+    u8 bombing;
+    u8 bombsFall;
 } AiObj;
 typedef struct {
     u8 pad0[0x198];
@@ -96,7 +96,7 @@ typedef struct {
     u8 pad3C[4];
     s32 snd_handle;
     u8 pad44[0x86 - 0x44];
-    u8 unk86;
+    u8 engineOn;
     s8 state;
     u8 pad88[2];
     s16 kind;
@@ -105,7 +105,7 @@ typedef struct {
     Vec3f spin_axis;
     f32 spin_speed;
     u8 padA8[0xBC - 0xA8];
-    s8 unkBC;
+    s8 trailing;
 } ShipObj;
 typedef struct {
     Vec3f pos;
@@ -228,7 +228,7 @@ typedef struct {
     u16 enginePitch;
     u8 engineOn;
     u8 state;
-    s16 unk88;
+    s16 resetFlags;
     s16 kind;
     f32 radius;
     u16 objNode;
@@ -254,7 +254,7 @@ typedef struct {
     u8 pad10[4];
     u16 flags;
     u16 id;
-} GameObj_u4;
+} TieGameObj;
 extern s32 kTieSpread;
 extern s32 g_Difficulty;
 extern f32 g_ScriptValue;
@@ -292,8 +292,8 @@ extern void smoke_trail_emitter_spawn(ShipObj *, u16, f32, f32, s32, f32);
 extern void fx_random_dir_toward_camera(void *, Vec3f *, f32, s32, s32, u8);
 extern void sndFXVolume(s32, s32);
 extern void heap_free(void *);
-extern u16 actor_list_add(u16, GameObj_u4 *);
-extern void actor_list_remove(u16, GameObj_u4 *);
+extern u16 actor_list_add(u16, TieGameObj *);
+extern void actor_list_remove(u16, TieGameObj *);
 extern void actor_destroy(u16);
 extern void *Actor_Find(u8 *);
 extern s32 level_obj_in_despawn_range(TieVars *);
@@ -316,18 +316,18 @@ extern void _sndRemoveEmitter(s32 *);
 extern void sndUpdateEmitter(s32 *, Vec3f *, Vec3f *, s32);
 extern void sndFXPitchbend(u32, u16);
 extern void L3d_CheckZone(TieVars *, f32, u8 *);
-extern void actor_ai_create(s32 *, s32, GameObj_u4 *, void (*)(void), void *);
+extern void actor_ai_create(s32 *, s32, TieGameObj *, void (*)(void), void *);
 extern void actor_ai_destroy(s32 *);
 extern void actor_ai_despawn_if_flagged(s32);
 extern void Speech_Stub(s32);
-extern void Ai_ForwardHit(GameObj_u4 *, void *);
+extern void Ai_ForwardHit(TieGameObj *, void *);
 extern void ai_acquire_target(s32, s32, s32, f32);
 extern void Ai_OnDestroyed(s32, s32, TieActor *, s32, s32 *);
 extern s32 ai_get_hp(s32);
 extern s32 ai_sub_hp(s32, u16);
 extern s32 ai_get_faction(s32);
-extern void actor_entry_mark_dead(GameObj_u4 *);
-extern void Ai_CountMode1(GameObj_u4 *);
+extern void actor_entry_mark_dead(TieGameObj *);
+extern void Ai_CountMode1(TieGameObj *);
 extern void AiMove_StartFollow(s32, u8 *, f32, s32, s32);
 extern void ai_path_attach_ex(s32, void *, s32, s32, f32, f32, f32);
 extern void ai_path_set_turbulence(s32, s32, f32, f32);
@@ -352,9 +352,9 @@ s32 Tie_AimGun(GameObj *arg0, s32 arg1) {
     ShotMsg msg;
     ShipVars *sv = arg0->vars;
 
-    msg.unk0 = 0;
+    msg.type = 0;
     msg.target_id = ai_get_target_id(sv->ai);
-    msg.unkC = g_ScriptValue;
+    msg.scriptVal = g_ScriptValue;
     switch (sv->kind) {
     case 0:
     case 2:
@@ -365,7 +365,7 @@ s32 Tie_AimGun(GameObj *arg0, s32 arg1) {
         } else {
             hob_inst_get_hardpoint(sv->model, "a_b", 1, &m0, NULL, 0);
         }
-        msg.unk10 = *(f32 *)((u32)(g_Difficulty * 4) + (u32)sv->cfg + 0xE0);
+        msg.shotTurn = *(f32 *)((u32)(g_Difficulty * 4) + (u32)sv->cfg + 0xE0);
         if (ai_check_line_of_fire(sv->ai, &m0, 0, 0) == 1) {
             actor_send_msg(ai_fire_projectile(sv->ai, 4, &m0, &kTieSpread, 1, 10.0f, -1.0f), 0xA, &msg);
             sndAddEmitter(NULL, sv, &sv->vel, 10.0f, 0.4f, 0, 0xA, 0x6E, 0x3C);
@@ -380,7 +380,7 @@ s32 Tie_AimGun(GameObj *arg0, s32 arg1) {
             hob_inst_get_hardpoint(sv->model, "c_d", 0, &m0, &tmp, 0);
             hob_inst_get_hardpoint(sv->model, "c_d", 1, &m1, &tmp, 1);
         }
-        msg.unk10 = *(f32 *)((u32)(g_Difficulty * 4) + (u32)sv->cfg + 0xE0);
+        msg.shotTurn = *(f32 *)((u32)(g_Difficulty * 4) + (u32)sv->cfg + 0xE0);
         if (ai_check_line_of_fire(sv->ai, &m0, 0, 0) == 1) {
             actor_send_msg(ai_fire_projectile(sv->ai, 4, &m0, &kTieSpread, 1, 10.0f, -1.0f), 0xA, &msg);
             actor_send_msg(ai_fire_projectile(sv->ai, 4, &m1, &kTieSpread, 1, 10.0f, -1.0f), 0xA, &msg);
@@ -412,7 +412,7 @@ void Tie_UpdateDying(FallingObj *arg0, f32 arg1) {
         arg0->pos.x += arg0->vel.x * arg1;
         arg0->pos.y += arg0->vel.y * arg1;
         arg0->pos.z += arg0->vel.z * arg1;
-        if (Ai_FindTargetNear(arg0->unk38, arg1, 100) == 1) {
+        if (Ai_FindTargetNear(arg0->ai, arg1, 100) == 1) {
             arg0->state = 3;
         }
         arg0->vel.y += arg1 * 2.2f;
@@ -426,28 +426,28 @@ void Tie_UpdateDying(FallingObj *arg0, f32 arg1) {
         arg0->fwd = tmp;
         quat_rotate_vector(&q, &arg0->up, &tmp);
         arg0->up = tmp;
-        arg0->unk84 += (u32)(arg1 * 2497.561f);
-        if (arg0->unk84 >= 0x4000) {
-            arg0->unk84 = 0x3FFF;
+        arg0->enginePitch += (u32)(arg1 * 2497.561f);
+        if (arg0->enginePitch >= 0x4000) {
+            arg0->enginePitch = 0x3FFF;
         }
     }
 }
 
 void Tie_UpdateGuns(AiObj *arg0, f32 arg1) {
-    extern void actor_send_msg(u16, s32, Msg58 *);
-    extern void hob_inst_get_hardpoint(s32, void *, s32, Mat3x4_u2 *, s32, s32);
-    extern u16 ai_fire_projectile(void *, s32, Mat3x4_u2 *, void *, s32, f32, f32);
+    extern void actor_send_msg(u16, s32, BombInitMsg *);
+    extern void hob_inst_get_hardpoint(s32, void *, s32, BombLaunchMtx *, s32, s32);
+    extern u16 ai_fire_projectile(void *, s32, BombLaunchMtx *, void *, s32, f32, f32);
     extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
 
-    Mat3x4_u2 mat;
-    Msg58 msg;
+    BombLaunchMtx mat;
+    BombInitMsg msg;
     f32 saved;
     u16 id;
 
-    if (ai_is_target_in_alt_cone(arg0->unk38) == 1) {
-        ai_update_weapon(arg0->unk38, arg1, 0.0f, 0);
+    if (ai_is_target_in_alt_cone(arg0->ai) == 1) {
+        ai_update_weapon(arg0->ai, arg1, 0.0f, 0);
     }
-    if (arg0->unkBA != 0) {
+    if (arg0->bombing != 0) {
         arg0->timer -= arg1;
         if (arg0->timer <= 0.0f) {
             s32 *base = arg0->cfg->ammo;
@@ -456,7 +456,7 @@ void Tie_UpdateGuns(AiObj *arg0, f32 arg1) {
                 (*ammo)--;
                 arg0->timer = arg0->reload;
                 hob_inst_get_hardpoint(arg0->model, "c", 0, &mat, 0, 0);
-                if (arg0->unkBB == 1) {
+                if (arg0->bombsFall == 1) {
                     mat.vx = 0.0f;
                     mat.vz = 0.0f;
                     mat.vy = 4.0f;
@@ -465,20 +465,20 @@ void Tie_UpdateGuns(AiObj *arg0, f32 arg1) {
                     mat.vy = arg0->vy + 4.0f;
                     mat.vz = arg0->vz;
                 }
-                saved = ai_get_weapon_rate_scale(arg0->unk38);
-                ai_set_weapon_rate_scale(arg0->unk38, arg0->unkB0);
-                id = ai_fire_projectile(arg0->unk38, 9, &mat, NULL, 0, 0.0f, -1.0f);
-                ai_set_weapon_rate_scale(arg0->unk38, saved);
-                msg.f0 = 6;
-                msg.f18 = arg0->unkB4;
+                saved = ai_get_weapon_rate_scale(arg0->ai);
+                ai_set_weapon_rate_scale(arg0->ai, arg0->bombDamage);
+                id = ai_fire_projectile(arg0->ai, 9, &mat, NULL, 0, 0.0f, -1.0f);
+                ai_set_weapon_rate_scale(arg0->ai, saved);
+                msg.type = 6;
+                msg.value = arg0->bombValue;
                 actor_send_msg(id, 10, &msg);
                 sndAddEmitter(NULL, arg0, &arg0->vx, 14.0f, 0.8f, 0, 0x2F, 0x6E, 0x3C);
-                arg0->unkB8--;
-                if (arg0->unkB8 <= 0) {
-                    arg0->unkBA = 0;
+                arg0->bombsLeft--;
+                if (arg0->bombsLeft <= 0) {
+                    arg0->bombing = 0;
                 }
             } else {
-                arg0->unkBA = 0;
+                arg0->bombing = 0;
             }
         }
     }
@@ -537,7 +537,7 @@ void Tie_SpawnEffects(ShipObj *arg0, u16 arg1, u16 arg2, s32 arg3) {
         break;
     case 1:
         arg0->state = 2;
-        arg0->unkBC = 1;
+        arg0->trailing = 1;
         switch ((s16)Rand_Next() % 3) {
         case 0:
             dust_cloud_emitter_spawn(arg0, arg0->ai->obj_id, 2.0f, 0.7f, 1.2f, 1.5f);
@@ -553,7 +553,7 @@ void Tie_SpawnEffects(ShipObj *arg0, u16 arg1, u16 arg2, s32 arg3) {
     case 2:
     default:
         arg0->state = 2;
-        arg0->unkBC = 1;
+        arg0->trailing = 1;
         break;
     }
     do {
@@ -563,7 +563,7 @@ void Tie_SpawnEffects(ShipObj *arg0, u16 arg1, u16 arg2, s32 arg3) {
     } while (vec3_length(&arg0->spin_axis) == 0.0f);
     hal_VecNormalize(&arg0->spin_axis);
     arg0->spin_speed = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 6.4f)) + 8.0);
-    if (arg0->kind != 4 && arg0->unk86 != 0) {
+    if (arg0->kind != 4 && arg0->engineOn != 0) {
         sndAddEmitter(NULL, arg0, &arg0->vel, 24.0f, 0.8f, 0, 0, 0x7F, 0x50);
         sndFXVolume(sndEmitterVoiceID(&arg0->snd_handle), 0x7F);
     }
@@ -581,7 +581,7 @@ static __inline__ void start_tie_sfx(TieVars *tie, s16 variant) {
     }
 }
 
-s32 AiMove_SetFlags(GameObj_u4 *arg0, u16 arg1, void *arg2) {
+s32 AiMove_SetFlags(TieGameObj *arg0, u16 arg1, void *arg2) {
     extern s16 Rand_Next(void);
     extern void actor_send_msg(u16, s32, HitMsg *);
     extern Vec3f *Obj_GetFrame(u16);
@@ -960,13 +960,13 @@ s32 AiMove_SetFlags(GameObj_u4 *arg0, u16 arg1, void *arg2) {
 void Tie_OnAiReset(void *arg0) {
     extern void Ai_SetMode();
 
-    TieVars *tie = ((GameObj_u4 *)arg0)->data;
+    TieVars *tie = ((TieGameObj *)arg0)->data;
     TieActor *actor = tie->actor;
     TieActor *diff_actor;
 
     tie->state = 0;
     tie->bombing = 0;
-    tie->unk88 = 0;
+    tie->resetFlags = 0;
     Ai_InitHealth(tie->ai, &tie->actor->health, tie->actor);
     diff_actor = (TieActor *)((s32)g_Difficulty * 4 + (u32)actor);
     ai_target_cone_init(tie->ai, diff_actor->cone, diff_actor->range, diff_actor->playerCone, diff_actor->playerRange);

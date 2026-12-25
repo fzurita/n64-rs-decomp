@@ -8,7 +8,7 @@ typedef struct {
     u16 count;
     u16 *on_table;
     u16 *off_table;
-} PadRamp_u0;
+} PadRampSpec;
 typedef struct {
     u8 pfs[0x68];
     u8 pad_ready;
@@ -17,18 +17,13 @@ typedef struct {
     u8 motor_active;
     u8 state_flags;
     u8 pad6D[3];
-    PadRamp_u0 *ramp;
+    PadRampSpec *ramp;
     f32 phase_timer;
     f32 on_dur;
     f32 off_dur;
     f32 ramp_elapsed;
     s32 sync_latch_id;
-} PadRecord_u0;
-typedef struct {
-    u16 device_type;
-    u8 status_byte;
-    u8 type_byte;
-} PadType_u0;
+} PadMotorRecord;
 typedef struct {
     u16 device_type;
     u8 status_byte;
@@ -42,28 +37,6 @@ typedef struct {
     u8 reserved;
 } PadReplyRecord;
 typedef struct {
-    u8 pad0[0x6B];
-    u8 motor_active;
-    u8 state_flags;
-    u8 pad6D[0x17];
-    s32 sync_latch_id;
-} PadRecord_u2;
-typedef struct {
-    u8 pad0[0x68];
-    u8 pad_ready;
-    u8 pad69;
-    u8 motor_on;
-    u8 motor_active;
-    u8 state_flags;
-    u8 pad6D[0x17];
-    s32 sync_latch_id;
-} PadRecord_u4;
-typedef struct {
-    u16 device_type;
-    u8 status_byte;
-    u8 type_byte;
-} PadType_u4;
-typedef struct {
     u8 pad0[4];
     u8 f4;
     u8 pad5;
@@ -76,13 +49,6 @@ typedef struct {
     u8 f6b;
     u8 pad6c[0x1C];
 } PadRec;
-typedef struct {
-    u16 hdr_word;
-    u8 hdr_byte;
-    u8 flag_byte;
-    s8 pad_rec_type;
-    u8 pad5;
-} PadReplyRecord_u7;
 
 extern volatile u8 pad_gate_open_flag;
 extern volatile s32 pad_press_record_author_msgq;
@@ -101,7 +67,7 @@ extern u8 g_pad_event_stop_requested;
 
 extern f32 vi_time_ratio_sample(void);
 extern s32 ftoi_trunc(f32);
-extern s32 motor_rumble_start(PadRecord_u0 *);
+extern s32 motor_rumble_start(PadMotorRecord *);
 extern s32 osMotorStart(PadRecord *);
 extern void osContInit(void *, void *, void *);
 extern s32 osEepromProbe(void *);
@@ -122,16 +88,16 @@ extern s32 osContGetReadData();
 extern void osSetEventMesg();
 
 void pad_motor_ramp_tick_all_channels(void) {
-    extern s32 osMotorInit(void *, PadRecord_u0 *, s32);
-    extern s32 osMotorStop(PadRecord_u0 *);
-    extern PadRecord_u0 pad_record_entries[4];
+    extern s32 osMotorInit(void *, PadMotorRecord *, s32);
+    extern s32 osMotorStop(PadMotorRecord *);
+    extern PadMotorRecord pad_record_entries[4];
     extern u8 pad_motor_ramp_tick_all_channels_msgq[];
-    extern PadType_u0 pad_type_entries[4];
+    extern PadStatusEntry pad_type_entries[4];
 
     s32 i;
     for (i = 0; i < 4; i++) {
         if (pad_record_entries[i].motor_active != 0) {
-            PadRamp_u0 *ramp = pad_record_entries[i].ramp;
+            PadRampSpec *ramp = pad_record_entries[i].ramp;
             if (pad_record_entries[i].ramp_elapsed < (f32)ramp->duration && !(pad_record_entries[i].state_flags & 2)) {
                 f32 pos = (pad_record_entries[i].ramp_elapsed / (f32)ramp->duration) * (f32)ramp->count;
                 s32 idx = ftoi_trunc(pos);
@@ -231,7 +197,7 @@ s32 pad_press_record_author(u8 pad_idx, s32 ramp_ptr) {
 s32 sync_acquire_release_cycle(s32 sync_id) {
     extern void osRecvMesg(void *, void *, s32);
     extern void osSendMesg(void *, void *, s32);
-    extern PadRecord_u2 pad_record_entries[4];
+    extern PadMotorRecord pad_record_entries[4];
 
     s32 pad_idx;
 
@@ -278,9 +244,9 @@ void pad_controllers_reset_all(void) {
     extern void osRecvMesg(void *, void *, s32);
     extern void osSendMesg(void *, void *, s32);
     extern void osMotorStop(void *);
-    extern PadRecord_u4 pad_record_entries[4];
+    extern PadMotorRecord pad_record_entries[4];
     extern s32 pad_motor_ramp_tick_all_channels_msgq;
-    extern PadType_u4 pad_type_entries[4];
+    extern PadStatusEntry pad_type_entries[4];
 
     s32 i;
     osRecvMesg(&pad_press_record_author_msgq, NULL, 1);
@@ -352,7 +318,7 @@ void pad_records_zero_and_event_service_spawn(void) {
 s32 pad_records_pump(void) {
     extern void osRecvMesg(void *, void *, s32);
     extern void osSendMesg(void *, void *, s32);
-    extern PadReplyRecord_u7 joybus_pad_reply_records[4];
+    extern PadReplyRecord joybus_pad_reply_records[4];
     extern PadStatusEntry pad_type_entries[4];
 
     s32 i;
@@ -363,20 +329,20 @@ s32 pad_records_pump(void) {
             if (((stat_type != 8) && (stat_type != 4)) && (pad_type_entries[i].device_type & 1)) {
                 u8 rec_type = joybus_pad_reply_records[i].pad_rec_type;
                 if ((rec_type != 8) && (rec_type != 4)) {
-                    PadReplyRecord_u7 *dst_hdr_rec = &((PadReplyRecord_u7 *)drive_mount_base_w)[i];
-                    PadReplyRecord_u7 *dst_flag_rec;
-                    PadReplyRecord_u7 *dst_state_rec;
+                    PadReplyRecord *dst_hdr_rec = &((PadReplyRecord *)drive_mount_base_w)[i];
+                    PadReplyRecord *dst_flag_rec;
+                    PadReplyRecord *dst_state_rec;
                     dst_hdr_rec->hdr_word = joybus_pad_reply_records[i].hdr_word;
                     dst_hdr_rec->hdr_byte = joybus_pad_reply_records[i].hdr_byte;
-                    dst_flag_rec = &((PadReplyRecord_u7 *)drive_mount_base_w)[i];
+                    dst_flag_rec = &((PadReplyRecord *)drive_mount_base_w)[i];
                     dst_flag_rec->flag_byte = joybus_pad_reply_records[i].flag_byte;
-                    dst_state_rec = &((PadReplyRecord_u7 *)drive_mount_base_w)[i];
+                    dst_state_rec = &((PadReplyRecord *)drive_mount_base_w)[i];
                     dst_state_rec->pad_rec_type = 1;
                     continue;
                 }
             }
             {
-                PadReplyRecord_u7 *dst_clear_rec = &((PadReplyRecord_u7 *)drive_mount_base_w)[i];
+                PadReplyRecord *dst_clear_rec = &((PadReplyRecord *)drive_mount_base_w)[i];
                 dst_clear_rec->pad_rec_type = 0;
             }
         }

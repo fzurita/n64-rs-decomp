@@ -14,79 +14,6 @@ typedef struct SYNTH_VOICE_RS {
     /* 0x01C */ u32 trapEventAddr;
     /* 0x020 */ u32 trapEventCurAddr;
     /* 0x024 */ u32 cFlags;
-    /* 0x028 */ u32 age;
-    /* 0x02C */ u16 ageSpeed;
-    /* 0x02E */ u8 prio;
-    /* 0x02F */ u8 track;
-    /* 0x030 */ u32 volume;
-    /* 0x034 */ u32 orgVolume;
-    /* 0x038 */ u32 panning;
-    /* 0x03C */ u32 panDelta;
-    /* 0x040 */ s32 sweepOff[2];
-    /* 0x048 */ u8 sweepCnt[2];
-    /* 0x04A */ u8 midi;
-    /* 0x04B */ u8 midiSet;
-    /* 0x04C */ u8 fxFlag;
-    /* 0x04D */ u8 section;
-    /* 0x04E */ u16 orgNote;
-    /* 0x050 */ u16 curNote;
-    /* 0x052 */ struct {
-        u8 vol;
-        u8 pan;
-        u8 midi;
-        u8 midiSet;
-        u8 section;
-        u8 vGroup;
-        u8 pad_58[2];
-    } setup;
-    /* 0x05A */ u16 pad_5a;
-    /* 0x05C */ u32 sAddr;
-    /* 0x060 */ u32 id;
-    /* 0x064 */ u32 sInfo;
-    /* 0x068 */ u16 loop;
-    /* 0x06A */ u16 macroId;
-    /* 0x06C */ u8 pbUpperKeyRange;
-    /* 0x06D */ u8 pbLowerKeyRange;
-    /* 0x06E */ u16 pad_6e;
-    /* 0x070 */ u32 vibCurTime;
-    /* 0x074 */ u32 vibPeriod;
-    /* 0x078 */ s32 vibMod;
-    /* 0x07C */ s8 vibKeyRange;
-    /* 0x07D */ s8 vibCentRange;
-    /* 0x07E */ u8 lfoUsedByInput[2];
-    /* 0x080 */ s32 sweepAdd[2];
-    /* 0x088 */ s32 envDelta;
-    /* 0x08C */ u32 portTime;
-    /* 0x090 */ u32 portDuration;
-    /* 0x094 */ u32 portCurPitch;
-    /* 0x098 */ u8 portType;
-    /* 0x099 */ u8 revVolScale;
-    /* 0x09A */ u8 revVolOffset;
-    /* 0x09B */ u8 pad_9b;
-    /* 0x09C */ u32 pad_9c[8];
-    /* 0x0BC */ u8 timeUsedByInput;
-    /* 0x0BD */ u8 block;
-    /* 0x0BE */ u8 vGroup;
-    /* 0x0BF */ u8 pad_bf;
-    /* 0x0C0 */ s8 curDetune;
-    /* 0x0C1 */ u8 lastNote;
-    /* 0x0C2 */ u16 curOutputVolume;
-    /* 0x0C4 */ CTRL_DEST ctrl[9];
-    /* 0x166 */ u16 pad_166;
-    /* 0x168 */ SYNTH_LFO lfo[2];
-    /* 0x180 */ s16 local_vars[16];
-} SYNTH_VOICE_RS;
-typedef struct SYNTH_VOICE_RS_u3 {
-    /* 0x000 */ u32 addr;
-    /* 0x004 */ u32 curAddr;
-    /* 0x008 */ u32 retAddr;
-    /* 0x00C */ u32 retCurAddr;
-    /* 0x010 */ u32 child;
-    /* 0x014 */ u32 parent;
-    /* 0x018 */ u32 vidList;
-    /* 0x01C */ u32 trapEventAddr;
-    /* 0x020 */ u32 trapEventCurAddr;
-    /* 0x024 */ u32 cFlags;
     /* 0x028 */ s32 age;
     /* 0x02C */ u16 ageSpeed;
     /* 0x02E */ u8 prio;
@@ -146,87 +73,7 @@ typedef struct SYNTH_VOICE_RS_u3 {
     /* 0x166 */ u16 pad_166;
     /* 0x168 */ SYNTH_LFO lfo[2];
     /* 0x180 */ s16 local_vars[16];
-} SYNTH_VOICE_RS_u3;
-typedef struct SYNTH_VOICE_RS_u11 {
-    /* 0x000 */ u32 addr;
-    /* 0x004 */ u32 curAddr;
-    /* 0x008 */ u32 retAddr;
-    /* 0x00C */ u32 retCurAddr;
-    /* 0x010 */ u32 child;
-    /* 0x014 */ u32 parent;
-    /* 0x018 */ u32 vidList;
-    /* 0x01C */ u32 trapEventAddr;
-    /* 0x020 */ u32 trapEventCurAddr;
-    /* 0x024 */ u32 cFlags;
-    /* 0x028 */ u32 age;
-    /* 0x02C */ u16 ageSpeed;
-    /* 0x02E */ u8 prio;
-    /* 0x02F */ u8 track;
-    /* 0x030 */ u32 volume;
-    /* 0x034 */ u32 orgVolume;
-    /* 0x038 */ u32 panning;
-    /* 0x03C */ u32 panDelta;
-    /* 0x040 */ s32 sweepOff[2];
-    /* 0x048 */ u8 sweepNum[2];
-    /* 0x04A */ u8 midi;
-    /* 0x04B */ u8 midiSet;
-    /* 0x04C */ u8 fxFlag;
-    /* 0x04D */ u8 section;
-    /* 0x04E */ u16 orgNote;
-    /* 0x050 */ u16 curNote;
-    /* 0x052 */ u8 setup[8];
-    /* 0x05A */ u16 pad_5a;
-    /* 0x05C */ u32 sAddr;
-    /* 0x060 */ u32 id;
-    /* 0x064 */ u32 sInfo;
-    /* 0x068 */ u16 loop;
-    /* 0x06A */ u16 macroId;
-    /* 0x06C */ u8 pbUpperKeyRange;
-    /* 0x06D */ u8 pbLowerKeyRange;
-    /* 0x06E */ u16 pad_6e;
-    /* 0x070 */ u32 vibCurTime;
-    /* 0x074 */ u32 vibPeriod;
-    /* 0x078 */ s32 vibMod;
-    /* 0x07C */ s8 vibKeyRange;
-    /* 0x07D */ s8 vibCentRange;
-    /* 0x07E */ u8 lfoUsedByInput[2];
-    /* 0x080 */ s32 sweepAdd[2];
-    /* 0x088 */ s32 envDelta;
-    /* 0x08C */ u32 portTime;
-    /* 0x090 */ u32 portDuration;
-    /* 0x094 */ u32 portCurPitch;
-    /* 0x098 */ u8 portType;
-    /* 0x099 */ u8 revVolScale;
-    /* 0x09A */ u8 revVolOffset;
-    /* 0x09B */ u8 pad_9b;
-    /* 0x09C */ u32 pad_9c[8];
-    /* 0x0BC */ u8 timeUsedByInput;
-    /* 0x0BD */ u8 block;
-    /* 0x0BE */ u8 vGroup;
-    /* 0x0BF */ u8 pad_bf;
-    /* 0x0C0 */ s8 curDetune;
-    /* 0x0C1 */ u8 lastNote;
-    /* 0x0C2 */ u16 curOutputVolume;
-    /* 0x0C4 */ CTRL_DEST ctrl[9];
-    /* 0x166 */ u16 pad_166;
-    /* 0x168 */ SYNTH_LFO lfo[2];
-    /* 0x180 */ s16 local_vars[16];
-} SYNTH_VOICE_RS_u11;
-typedef struct SYNTH_VOICE_RS_u19 {
-    /* 0x000 */ u32 pad_00[9];
-    /* 0x024 */ u32 cFlags;
-    /* 0x028 */ u8 pad_28[0x4A - 0x28];
-    /* 0x04A */ u8 midi;
-    /* 0x04B */ u8 midiSet;
-    /* 0x04C */ u8 pad_4c[0x8C - 0x4C];
-    /* 0x08C */ u32 portTime;
-    /* 0x090 */ u32 portDuration;
-    /* 0x094 */ u32 portCurPitch;
-    /* 0x098 */ u8 portType;
-    /* 0x099 */ u8 pad_99[0xC1 - 0x99];
-    /* 0x0C1 */ u8 lastNote;
-    /* 0x0C2 */ u8 pad_c2[0x1A0 - 0xC2];
-} SYNTH_VOICE_RS_u19;
+} SYNTH_VOICE_RS;
 
 extern u8 msx_synthInfo_voiceNum;
 extern u32 cached_block_stride;
@@ -245,7 +92,7 @@ extern u32 synthMidiTime[9];
 extern void inpSetMidiLastNote(u8 midi, u8 midiSet, u8 key);
 extern s16 sndSin(u16 x);
 extern u32 sndGetPitch(u8 note, u32 sInfo);
-extern u16 inpGetReverb(SYNTH_VOICE_RS_u3 *s);
+extern u16 inpGetReverb(SYNTH_VOICE_RS *s);
 extern void seqStop(u32 seqId);
 extern void seqPause(u32 seqId);
 extern void seqMute(u32 seqId, u32 m0, u32 m1);
@@ -307,20 +154,20 @@ extern void vidRemoveVoiceReferences(SYNTH_VOICE_RS *svoice);
 extern void voiceSetLastStarted(SYNTH_VOICE_RS *svoice);
 extern void *dataGetLayer(u16 cid, u16 *n);
 extern void *dataGetKeymap(u16 cid);
-extern void macHandleActive(SYNTH_VOICE_RS_u3 *s);
-extern u16 inpGetPedal(SYNTH_VOICE_RS_u3 *s);
-extern u16 inpGetPortamento(SYNTH_VOICE_RS_u3 *s);
+extern void macHandleActive(SYNTH_VOICE_RS *s);
+extern u16 inpGetPedal(SYNTH_VOICE_RS *s);
+extern u16 inpGetPortamento(SYNTH_VOICE_RS *s);
 extern void inpSetMidiPortState(u8 midi, u8 midiSet, u8 state);
 extern void hwStart(s32 i);
 extern void hwKeyOff(s32 i);
-extern u16 inpGetPitchBend(SYNTH_VOICE_RS_u3 *s);
-extern u16 inpGetModulation(SYNTH_VOICE_RS_u3 *s);
+extern u16 inpGetPitchBend(SYNTH_VOICE_RS *s);
+extern u16 inpGetModulation(SYNTH_VOICE_RS *s);
 extern u16 hwScaleSemitone(u16 x);
-extern u16 inpGetDoppler(SYNTH_VOICE_RS_u3 *s);
+extern u16 inpGetDoppler(SYNTH_VOICE_RS *s);
 extern void hwSetPitch(s32 i, u16 pitch);
-extern u16 inpGetVolume(SYNTH_VOICE_RS_u3 *s);
-extern u16 inpGetPanning(SYNTH_VOICE_RS_u3 *s);
-extern u16 inpGetSurPanning(SYNTH_VOICE_RS_u3 *s);
+extern u16 inpGetVolume(SYNTH_VOICE_RS *s);
+extern u16 inpGetPanning(SYNTH_VOICE_RS *s);
+extern u16 inpGetSurPanning(SYNTH_VOICE_RS *s);
 extern void hwSetVolume(s32 i, s32 vol, s32 pan, s32 span, s32 auxa);
 extern void sndConvertMs(u32 *time);
 extern u32 msx_synthTrackTime[9];
@@ -495,11 +342,11 @@ u32 synthStartSound(u32 id_prio_max, u8 key, u8 vol, u8 panning, u8 midi, u8 mid
 
 #define CLAMP_INV(value, min, max) ((value) < (min) ? (min) : (value) > (max) ? (max) : (value))
 void HandleVoices(void) {
-    extern SYNTH_VOICE_RS_u3 synthVoice[32];
+    extern SYNTH_VOICE_RS synthVoice[32];
     extern u8 hwIsActive(s32 i);
 
     s32 i;
-    SYNTH_VOICE_RS_u3 *s;
+    SYNTH_VOICE_RS *s;
 
     s = synthVoice;
     for (i = 0; i < msx_synthInfo_voiceNum; ++i, ++s) {
@@ -1115,7 +962,7 @@ void synthPauseVolume(u8 volume, u16 time, u8 vGroup) {
 }
 
 void synthInit(u32 mixFrq) {
-    extern SYNTH_VOICE_RS_u11 synthVoice[32];
+    extern SYNTH_VOICE_RS synthVoice[32];
 
     s32 i;
     mix_tscale_den_w = mixFrq;
@@ -1264,7 +1111,7 @@ u32 synthGetTicksPerSec(SYNTH_VOICE *svoice) {
     return synthMidiTime[svoice->midiSet == 0xFF ? 8 : svoice->midiSet];
 }
 
-void synthInitPortamento(SYNTH_VOICE_RS_u19 *svoice) {
+void synthInitPortamento(SYNTH_VOICE_RS *svoice) {
 
     if (!(svoice->cFlags & 0x40000)) {
         if (svoice->portType == 1) {

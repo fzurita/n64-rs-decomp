@@ -25,13 +25,13 @@ typedef struct {
     f32 turnScale;
     f32 bankTurnGain;
     f32 altitude;
-    f32 unk104;
+    f32 baseAltitude;
     f32 hoverHeight;
-    f32 unk10c;
+    f32 hoverGain;
     f32 rollGain;
     f32 pitchGain;
     f32 yawGain;
-    f32 unk11c;
+    f32 turnBias;
     f32 bankLimit;
     f32 pitchLimit;
     f32 deadzoneX;
@@ -47,22 +47,22 @@ typedef struct {
     f32 pitchImpulseDecay;
     f32 pitchImpulseLimit;
     s16 gunIndex;
-    u16 unk15a;
+    u16 pad15a;
     s32 fireMode;
     f32 refireTimer;
     f32 refireDelay;
     f32 refireDelayMulti;
     f32 damageScale;
-    f32 unk170;
-    f32 unk174;
+    f32 secondaryTimer;
+    f32 secondaryRefireDelay;
     u32 secondaryType;
-    f32 unk17c;
+    f32 secondaryCharge;
     s16 statusFlags;
     u8 pad182[0x12];
-    s32 unk194;
+    s32 groundPreset;
     u8 pad198[0x2A0 - 0x198];
 } CraftInitVars;
-typedef struct { u8 pad[0xC]; s32 fC[3]; s32 f18; } S_121710;
+typedef struct { u8 pad[0xC]; s32 cheatFlags[3]; s32 flags; } GameInfo;
 typedef struct {
     f32 x;
     f32 y;
@@ -146,7 +146,7 @@ extern const char k_speeder_node_botrns_r[];
 extern const char k_speeder_node_uptrns_l[];
 extern const char k_speeder_node_uptrns_r[];
 extern u8 g_CameraTracking;
-extern S_121710 g_GameInfo;
+extern GameInfo g_GameInfo;
 extern PadState g_PadStates[];
 extern InputMap g_CtrlBindings[];
 extern CtrlAxes g_CtrlAxes[];
@@ -176,7 +176,7 @@ void craft_cfg_init_gian(SpeederVars *sv, s32 player, s16 status) {
     cv->craftType = 4;
     Craft_InitSpeed(cv);
     health = 150.0f;
-    if (g_GameInfo.f18 & 0x40) {
+    if (g_GameInfo.flags & 0x40) {
         health = 40.0f;
     }
     cv->health = health;
@@ -187,15 +187,15 @@ void craft_cfg_init_gian(SpeederVars *sv, s32 player, s16 status) {
     cv->decelStep = (sv->slow == 0) ? 0.11875f : 0.059375f;
     cv->rollImpulse = 0.0f;
     cv->pitchImpulse = 0.0f;
-    cv->unk11c = 0.0f;
+    cv->turnBias = 0.0f;
     cv->yawRate = 0.0f;
     cv->pitchRate = 0.0f;
     cv->rollRate = 0.0f;
     cv->turnScale = 1.4f;
     cv->bankTurnGain = 1.8f;
-    cv->unk104 = 15.0f;
+    cv->baseAltitude = 15.0f;
     cv->hoverHeight = 10.0f;
-    cv->unk10c = 1.0f;
+    cv->hoverGain = 1.0f;
     cv->rollGain = -40.0f;
     cv->pitchGain = -40.0f;
     cv->yawGain = 35.0f;
@@ -213,18 +213,18 @@ void craft_cfg_init_gian(SpeederVars *sv, s32 player, s16 status) {
     cv->deadzoneY = 0.15f;
     cv->gunIndex = 0;
     cv->refireTimer = 0.0f;
-    cv->unk170 = 0.0f;
+    cv->secondaryTimer = 0.0f;
     cv->refireDelay = 0.137f;
     cv->refireDelayMulti = 0.0f;
-    cv->unk174 = 0.0f;
-    g_GameInfo.fC[player] &= ~0x01000000;
+    cv->secondaryRefireDelay = 0.0f;
+    g_GameInfo.cheatFlags[player] &= ~0x01000000;
     sv->brakeT[0] = 0.0f;
     sv->brakeT[1] = 0.0f;
     sv->partNode[0] = hob_inst_find_node_by_name(cv->inst, k_speeder_node_botrns_l, &sv->partInfo[0]);
     sv->partNode[1] = hob_inst_find_node_by_name(cv->inst, k_speeder_node_botrns_r, &sv->partInfo[1]);
     sv->partNode[2] = hob_inst_find_node_by_name(cv->inst, k_speeder_node_uptrns_l, &sv->partInfo[2]);
     sv->partNode[3] = hob_inst_find_node_by_name(cv->inst, k_speeder_node_uptrns_r, &sv->partInfo[3]);
-    cv->unk194 = 4;
+    cv->groundPreset = 4;
     TowCable_Reset();
     sv->cablesLeft = 0xFF;
     sv->towing = 0;
@@ -262,7 +262,7 @@ static __inline__ void stub_engine(f32 max_s, f32 min_s, f32 cur_s) {
     (void)cur_s;
 }
 
-static __inline__ void call_47084(SpeederVars *v, f32 d, f32 dt) {
+static __inline__ void speeder_update_camera(SpeederVars *v, f32 d, f32 dt) {
     extern CraftVars g_PlayerCraftVars[];
 
     s32 p = v->slow;
@@ -393,6 +393,6 @@ void Speeder_Control(SpeederVars *vars, f32 dt) {
         f32 min_s = MIN_SPD;
         f32 cur_s = cv->speed;
         if (r != max_s && max_s != min_s && cur_s != r && cur_s != max_s) {}
-        call_47084(vars, 0.046875f, dt);
+        speeder_update_camera(vars, 0.046875f, dt);
     }
 }

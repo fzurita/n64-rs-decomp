@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: main/text1/tu_80003ab0 (3 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: main/io/overlay_dma (3 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
 typedef struct {
@@ -8,7 +8,7 @@ typedef struct {
     s32 count;
     void *buf;
     s32 buf_len;
-} Struct3AD0;
+} OverlayDmaDesc;
 
 extern s32 g_overlay_dma_active;
 
@@ -24,7 +24,7 @@ s32 overlay_dma_shutdown(void) {
     return 1;
 }
 
-s32 overlay_dma_load(Struct3AD0 *arg0) {
+s32 overlay_dma_load(OverlayDmaDesc *arg0) {
     s32 i;
     for (i = 0; i < arg0->count; i++) {
         drive_dma_slot_request_then_remainder_pump(arg0->a[i], arg0->b[i], arg0->c[i]);

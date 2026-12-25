@@ -1,4 +1,4 @@
-/* @rodata_f32 0x40000000=ovl0_D_800999d0 */
+/* Object generator handler (ovl0/objects/objgenerator) */
 typedef unsigned char u8;
 typedef signed char s8;
 typedef unsigned short u16;
@@ -17,14 +17,14 @@ typedef struct {
     f32 x;
     f32 y;
     f32 z;
-} Vec3_800de8d0;
+} Vec3f;
 
 typedef struct {
-    Vec3_800de8d0 pos;
-    Vec3_800de8d0 fwd;
-    Vec3_800de8d0 up;
-    Vec3_800de8d0 vel;
-} ObjBody_800de8d0;
+    Vec3f pos;
+    Vec3f fwd;
+    Vec3f up;
+    Vec3f vel;
+} ObjBody;
 
 typedef struct {
     u8 pad0[2];
@@ -32,7 +32,7 @@ typedef struct {
     u8 pad3[3];
     u16 objId;
     u8 pad8[8];
-    Vec3_800de8d0 pos;
+    Vec3f pos;
     u8 pad1C[0xC];
     s32 choice;
     s32 alive;
@@ -47,52 +47,52 @@ typedef struct {
     s32 targetsOfs;
     s32 randomChoice;
     s32 cloneOfs;
-} ObjGenActor_800de8d0;
+} ObjGenActor;
 
 typedef struct {
-    ObjGenActor_800de8d0 *l3dParam;
-    ObjBody_800de8d0 body;
+    ObjGenActor *l3dParam;
+    ObjBody body;
     f32 timer;
     s32 unseen;
-} ObjGenVars_800de8d0;
+} ObjGenVars;
 
 typedef struct {
     u8 pad0[4];
-    ObjGenVars_800de8d0 *data;
+    ObjGenVars *data;
     void *frame;
     u8 padC[0xA];
     u16 id;
-} GameObj_800de8d0;
+} GameObj;
 
 typedef struct {
     char *name;
-    ObjGenActor_800de8d0 *appearObj;
-    Vec3_800de8d0 *appearPos;
+    ObjGenActor *appearObj;
+    Vec3f *appearPos;
     void *l3dCloneParam;
     s32 *killed;
     s32 *alive;
-} SpawnAltParams_800de8d0;
+} SpawnAltParams;
 
-extern s32 actor_list_add(u16, GameObj_800de8d0 *);
+extern s32 actor_list_add(u16, GameObj *);
 extern s32 actor_destroy(u16);
-extern void Map_AllocNode(void *, Vec3_800de8d0 *);
-extern ObjGenActor_800de8d0 *Actor_Find(void *);
-extern s32 level_obj_in_despawn_range(Vec3_800de8d0 *);
-extern s32 Actor_SpawnAlt(SpawnAltParams_800de8d0 *);
-extern s32 Ai_ForwardHit(GameObj_800de8d0 *, void *);
-extern u8 Ai_IsVisible(Vec3_800de8d0 *, f32);
+extern void Map_AllocNode(void *, Vec3f *);
+extern ObjGenActor *Actor_Find(void *);
+extern s32 level_obj_in_despawn_range(Vec3f *);
+extern s32 Actor_SpawnAlt(SpawnAltParams *);
+extern s32 Ai_ForwardHit(GameObj *, void *);
+extern u8 Ai_IsVisible(Vec3f *, f32);
 extern s32 Ai_GetChoice(void *, s32, char *);
 extern s32 Ai_GetRandomChoice(void *, char *);
 extern s32 g_GameCounters[];
 extern u8 g_ScriptFlags[];
 extern u16 g_ObjListIds[];
 
-s32 ObjGen_Handler(GameObj_800de8d0 *obj, u16 msg, void *data) {
-    ObjGenVars_800de8d0 *gen = obj->data;
+s32 ObjGen_Handler(GameObj *obj, u16 msg, void *data) {
+    ObjGenVars *gen = obj->data;
 
     switch (msg) {
     case 1: {
-        ObjGenActor_800de8d0 *a = (ObjGenActor_800de8d0 *)data;
+        ObjGenActor *a = (ObjGenActor *)data;
         gen->l3dParam = a;
         gen->body.pos.x = a->pos.x;
         gen->body.pos.y = a->pos.y;
@@ -131,9 +131,9 @@ s32 ObjGen_Handler(GameObj_800de8d0 *obj, u16 msg, void *data) {
             (gen->l3dParam->alive + gen->l3dParam->killed < gen->l3dParam->maxTotal || gen->l3dParam->maxTotal <= 0)) {
             if (gen->timer <= 0.0f) {
                 char name[256];
-                SpawnAltParams_800de8d0 nm;
+                SpawnAltParams nm;
                 char *targets = (char *)((u32)gen->l3dParam->targetsOfs + (u32)gen->l3dParam);
-                ObjGenActor_800de8d0 *appear;
+                ObjGenActor *appear;
 
                 if (gen->l3dParam->randomChoice != 0) {
                     Ai_GetRandomChoice(targets, name);

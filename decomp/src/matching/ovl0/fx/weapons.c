@@ -25,13 +25,13 @@ typedef struct {
     f32 turnScale;
     f32 bankTurnGain;
     f32 altitude;
-    f32 unk104;
+    f32 altCeiling;
     f32 hoverHeight;
-    f32 unk10C;
+    f32 hoverSlope;
     f32 rollGain;
     f32 pitchGain;
     f32 yawGain;
-    f32 unk11C;
+    f32 extraGain;
     f32 bankLimit;
     f32 pitchLimit;
     f32 deadzoneX;
@@ -53,14 +53,14 @@ typedef struct {
     f32 refireDelay;
     f32 refireDelayMulti;
     f32 damageScale;
-    f32 unk170;
-    f32 unk174;
+    f32 secRefireTimer;
+    f32 secRefireDelay;
     u32 secondaryType;
-    f32 unk17C;
+    f32 secChargeTimer;
     s16 statusFlags;
     u16 pad182;
     f32 invulnTimer;
-    f32 unk188;
+    f32 hitTimer;
     f32 explodeTimer;
     f32 boostTimer;
     u8 pad194[0x2A0 - 0x194];
@@ -129,9 +129,9 @@ typedef struct {
 typedef struct { f32 x, y, z; } Vec3;
 typedef struct { f32 x, y, z, w; } Quat;
 typedef struct { Vec3 p0; Vec3 p1; Vec3 p2; f32 pad[3]; } Mat30;
-typedef struct { s32 f_0x0; u8 pad_0[0x3C]; f32 f_0x40; f32 f_0x44; } ArgA7;
-typedef struct { s32 f_0x0; u8 pad_0[0xB2]; u16 f_0xB6; u8 pad_1[0xB4]; f32 f_0x16C; } S1_A7;
-typedef struct { u8 pad_0[0x4]; void *f_0x4; u8 pad_end[0x13C]; } ElemA7;
+typedef struct { s32 player; u8 pad_0[0x3C]; f32 gunYawL; f32 gunYawR; } AwingLaserVars;
+typedef struct { s32 model; u8 pad_0[0xB2]; u16 objId; u8 pad_1[0xB4]; f32 damageScale; } AwingCraftFireVars;
+typedef struct { u8 pad_0[0x4]; void *cam; u8 pad_end[0x13C]; } AwingViewport;
 typedef struct {
     f32 m[12];
 } Mat3x4;
@@ -172,7 +172,7 @@ typedef struct {
 typedef struct {
     u8 pad0[4];
     CraftVars cv;
-} CraftSlot_u4;
+} AwingPlayerSlot;
 typedef struct {
     s32 player;
     void *flapInfo[2];
@@ -187,11 +187,7 @@ typedef struct {
     f32 gunPitchTarget;
     f32 gunYaw[2];
     u8 secGun;
-} AwingVars_u4;
-typedef struct {
-    u16 cur;
-    u8 pad2[4];
-} PadState_u4;
+} AwingFullVars;
 typedef struct {
     u8 pad0[0x1A];
     u16 fireMask;
@@ -216,7 +212,7 @@ typedef struct {
     void *inst;
     u8 pad10[6];
     u16 id;
-} GameObj_u5;
+} AwingActorObj;
 typedef struct {
     void *inst;
     u8 body[0xB0];
@@ -231,11 +227,11 @@ typedef struct {
     u16 pad182;
     f32 invuln_timer;
     u8 pad188[0x29C - 0x188];
-} CraftSlot_u5;
+} PlayerCraftSlot;
 typedef struct {
     u16 pad0;
     u16 player_obj_id;
-    CraftSlot_u5 craft;
+    PlayerCraftSlot craft;
 } PlayerEntry;
 typedef struct {
     u8 pad0[4];
@@ -285,7 +281,7 @@ extern void quat_rotate_vector(Quat *, Vec3 *, Vec3 *);
 extern void quat_from_unit_axis_angle(Quat *, Vec3 *, f32);
 extern s32 hob_inst_get_hardpoint(s32, const char *, s32, Mat30 *, s32, s32);
 extern s32 weapon_fire_projectile(s32, u16, Mat30 *, void *, u16, f32, f32);
-extern u8 FF_PlayEffect(Mat30 *, Vec3 *, S1_A7 *);
+extern u8 FF_PlayEffect(Mat30 *, Vec3 *, AwingCraftFireVars *);
 extern void hal_MtxTransformPoint(Mat3x4 *, Vec3f *, Vec3f *);
 extern f32 math_scalar_util(f32);
 extern void hal_MtxInverse(Mat3x4 *, Mat3x4 *);
@@ -297,7 +293,7 @@ extern void hud_target_fire(s32, u16, void *, void *, s32, u8, u16);
 extern void craft_contrail_update(s32, f32);
 extern void *heap_alloc(s32, s32);
 extern void heap_free(void *);
-extern void actor_list_add(u16, GameObj_u5 *);
+extern void actor_list_add(u16, AwingActorObj *);
 extern void actor_destroy(u16);
 extern u16 actor_create(void *, void *, s32, s32);
 extern s32 Glow_Handler(void);
@@ -307,23 +303,23 @@ extern s32 Model_Draw(void *, void *, void *, f32);
 extern void hob_inst_release_slot(void *);
 extern void *shadow_mesh_alloc(f32, f32, s32);
 extern void shadow_mesh_submit(void *, void *, void *, void *);
-extern void Craft_PlaceAtStart(CraftSlot_u5 *, void *);
-extern void Craft_OnHit(CraftSlot_u5 *, void *);
-extern void Craft_StopForceEffects(CraftSlot_u5 *);
-extern void Craft_FreeAttached(CraftSlot_u5 *);
+extern void Craft_PlaceAtStart(PlayerCraftSlot *, void *);
+extern void Craft_OnHit(PlayerCraftSlot *, void *);
+extern void Craft_StopForceEffects(PlayerCraftSlot *);
+extern void Craft_FreeAttached(PlayerCraftSlot *);
 extern s32 EngineSound_Handler(void);
 extern void hud_target_reticle_update(s32, void *, void *);
 extern void hud_target_emitter_cleanup(void);
 extern u8 hud_target_craft_state(s32);
 extern void hud_target_entry_reset(void);
-extern void Trails_Create(CraftSlot_u5 *, s32, void *);
+extern void Trails_Create(PlayerCraftSlot *, s32, void *);
 extern void craft_contrail_free(s32);
 extern void craft_contrail_reset(s32);
 
 void Awing_Init(void *arg0, s32 arg1, s16 arg2) {
     extern CraftInitVars g_PlayerCraftVars[];
 
-    AwingVars_u4 *av = (AwingVars_u4 *)arg0;
+    AwingFullVars *av = (AwingFullVars *)arg0;
     CraftInitVars *cv = &g_PlayerCraftVars[arg1];
     f32 health;
 
@@ -339,7 +335,7 @@ void Awing_Init(void *arg0, s32 arg1, s16 arg2) {
     cv->maxHealth = health;
     cv->rollImpulse = 0.0f;
     cv->pitchImpulse = 0.0f;
-    cv->unk11C = 0.0f;
+    cv->extraGain = 0.0f;
     cv->yawRate = 0.0f;
     cv->pitchRate = 0.0f;
     cv->rollRate = 0.0f;
@@ -349,7 +345,7 @@ void Awing_Init(void *arg0, s32 arg1, s16 arg2) {
     cv->decelStep = 0.03125f;
     cv->turnScale = 1.6f;
     cv->bankTurnGain = 1.8f;
-    cv->unk104 = 15.0f;
+    cv->altCeiling = 15.0f;
     cv->hoverHeight = 10.0f;
     cv->rollGain = -40.0f;
     cv->pitchGain = -38.23f;
@@ -371,8 +367,8 @@ void Awing_Init(void *arg0, s32 arg1, s16 arg2) {
     cv->refireTimer = 0.0f;
     cv->refireDelay = 0.1f;
     cv->refireDelayMulti = 0.4f;
-    cv->unk170 = 0.0f;
-    cv->unk174 = 0.1f;
+    cv->secRefireTimer = 0.0f;
+    cv->secRefireDelay = 0.1f;
     av->flapNode[0] = (void *)hob_inst_find_node_by_name(cv->inst, "f_trns_l", &av->flapInfo[0]);
     av->flapNode[1] = (void *)hob_inst_find_node_by_name(cv->inst, "f_trns_r", &av->flapInfo[1]);
     av->engNode[0] = (void *)hob_inst_find_node_by_name(cv->inst, "rot_b", &av->engInfo[0]);
@@ -554,35 +550,35 @@ u16 weapon_find_autoaim_target(ObjBody *arg0, Vec3f *arg1, u16 arg2, f32 arg3, f
     return best_id;
 }
 
-void Awing_FireLasers(ArgA7 *arg0, s32 arg1, Vec3 *arg2) {
+void Awing_FireLasers(AwingLaserVars *arg0, s32 arg1, Vec3 *arg2) {
     extern s32 g_PlayerCraftVars;
-    extern ElemA7 g_Viewports[];
+    extern AwingViewport g_Viewports[];
 
     Mat30 sp20;
     Vec3 sp50;
     Quat sp60;
     f32 var_f4;
-    S1_A7 *temp_s1;
+    AwingCraftFireVars *temp_s1;
     s32 side;
 
-    temp_s1 = (S1_A7 *)((u8 *)&g_PlayerCraftVars + (arg0->f_0x0 * 0x2A0));
+    temp_s1 = (AwingCraftFireVars *)((u8 *)&g_PlayerCraftVars + (arg0->player * 0x2A0));
     if (arg1 & 1) {
-        hob_inst_get_hardpoint(temp_s1->f_0x0, "b", 0, &sp20, 0, 0);
+        hob_inst_get_hardpoint(temp_s1->model, "b", 0, &sp20, 0, 0);
     } else {
-        hob_inst_get_hardpoint(temp_s1->f_0x0, "a", 0, &sp20, 0, 0);
+        hob_inst_get_hardpoint(temp_s1->model, "a", 0, &sp20, 0, 0);
     }
-    if (*(u16 *)((s8 *)g_Viewports[arg0->f_0x0].f_0x4 + 4) == 3) {
+    if (*(u16 *)((s8 *)g_Viewports[arg0->player].cam + 4) == 3) {
         side = arg1 & 1;
         FF_PlayEffect(&sp20, &g_awing_cockpit_gun_offsets[side], temp_s1);
         if (side != 0) {
-            var_f4 = arg0->f_0x44;
+            var_f4 = arg0->gunYawR;
             if (var_f4 > 0.0f && var_f4 < 18.0f) {
                 quat_from_unit_axis_angle(&sp60, &sp20.p2, -var_f4 * 0.8f);
                 sp50 = sp20.p1;
                 quat_rotate_vector(&sp60, &sp50, &sp20.p1);
             }
         } else {
-            var_f4 = arg0->f_0x40;
+            var_f4 = arg0->gunYawL;
             if (var_f4 < 0.0f && var_f4 > -18.0f) {
                 quat_from_unit_axis_angle(&sp60, &sp20.p2, -var_f4 * 0.8f);
                 sp50 = sp20.p1;
@@ -590,7 +586,7 @@ void Awing_FireLasers(ArgA7 *arg0, s32 arg1, Vec3 *arg2) {
             }
         }
     }
-    weapon_fire_projectile(0, temp_s1->f_0xB6, &sp20, &g_awing_laser_params, 1, 15.0f, temp_s1->f_0x16C);
+    weapon_fire_projectile(0, temp_s1->objId, &sp20, &g_awing_laser_params, 1, 15.0f, temp_s1->damageScale);
     *arg2 = sp20.p0;
 }
 
@@ -625,9 +621,9 @@ static __inline__ u16 find_aim_w(void *a, Vec3f *b, u16 c, f32 d, f32 e, f32 f) 
     return weapon_find_autoaim_target(a, b, c, d, e, f, 0);
 }
 
-void Awing_Update(AwingVars_u4 *vars, f32 dt) {
-    extern CraftSlot_u4 g_Players[];
-    extern PadState_u4 g_PadStates[];
+void Awing_Update(AwingFullVars *vars, f32 dt) {
+    extern AwingPlayerSlot g_Players[];
+    extern PadState g_PadStates[];
     extern InputMap g_CtrlBindings[];
     extern Viewport g_Viewports[];
 
@@ -645,7 +641,7 @@ void Awing_Update(AwingVars_u4 *vars, f32 dt) {
     if (g_Players[cv->ownerIdx].cv.statusFlags & 1) {
         if (cv->refireTimer > 0.0f) {
             cv->refireTimer -= dt;
-        } else if (g_PadStates[vars->player].cur & g_CtrlBindings[vars->player].fireMask) {
+        } else if (g_PadStates[vars->player].buttons & g_CtrlBindings[vars->player].fireMask) {
             if (g_Players[vars->player].cv.fireMode == 1) {
                 cv->refireTimer += cv->refireDelayMulti;
                 Awing_FireLasers(vars, cv->gunIndex, &shot);
@@ -661,12 +657,12 @@ void Awing_Update(AwingVars_u4 *vars, f32 dt) {
             }
         }
         if (hud_target_update(0, dt, &cv->pos, cv->inst,
-                g_PadStates[vars->player].cur & g_CtrlBindings[vars->player].secMask,
+                g_PadStates[vars->player].buttons & g_CtrlBindings[vars->player].secMask,
                 &target, cv->objId)) {
             hud_target_fire(0, cv->objId, &cv->pos, cv->inst, cv->secondaryType, vars->secGun, target);
             vars->secGun ^= 1;
         }
-        if (g_PadStates[vars->player].cur & g_CtrlBindings[vars->player].modeMask) {
+        if (g_PadStates[vars->player].buttons & g_CtrlBindings[vars->player].modeMask) {
             cv->fireMode ^= 1;
             cv->gunIndex = 0;
         }
@@ -722,12 +718,12 @@ no_aim:
     craft_contrail_update(0, dt);
 }
 
-s32 Awing_Handler(GameObj_u5 *arg0, u16 arg1, void *arg2) {
+s32 Awing_Handler(AwingActorObj *arg0, u16 arg1, void *arg2) {
     extern PlayerEntry g_Players[];
     extern PlayerView g_Viewports[];
 
     s32 *vars = arg0->vars;
-    CraftSlot_u5 *cv;
+    PlayerCraftSlot *cv;
 
     if (arg1 != 2 && (g_LoopFlags & 4) != 0) {
         return 1;

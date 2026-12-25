@@ -16,40 +16,6 @@ typedef struct {
     f32 q[4];
 } Quat;
 typedef struct {
-    u8 pad0[0x10C];
-    u16 aim_id;
-    u16 pad10E;
-    Vec3f aim_pos;
-} SpeederVars;
-typedef struct {
-    s32 model;
-    Vec3f pos;
-    u8 pad10[0x28 - 0x10];
-    Vec3f vel;
-    u8 pad34[0xB6 - 0x34];
-    u16 obj_id;
-    s32 player;
-    u8 padBC[0x16C - 0xBC];
-    f32 damage_scale;
-} CraftSlot;
-typedef struct {
-    u32 pad0;
-    u16 mode;
-} CamMode;
-typedef struct {
-    u32 pad0;
-    CamMode *cam;
-    u8 pad8[0x144 - 8];
-} PlayerView;
-typedef struct {
-    u16 obj_id;
-    u16 pad2;
-    s32 serial;
-    u8 pad8[0x10];
-    u8 kind;
-    u8 pad19[3];
-} TowMsg;
-typedef struct {
     s32 player;
     u8 pad4[0x28];
     u8 towing;
@@ -73,7 +39,7 @@ typedef struct {
     u16 pad10E;
     Vec3f aim_pos;
     u8 secondary_latch;
-} SpeederVars_u1;
+} SpeederVars;
 typedef struct {
     s32 model;
     Vec3f pos;
@@ -85,19 +51,38 @@ typedef struct {
     u8 padBC[0x160 - 0xBC];
     f32 refire_timer;
     f32 refire_delay;
-    u8 pad168[0x180 - 0x168];
+    u8 pad168[0x16C - 0x168];
+    f32 damage_scale;
+    u8 pad170[0x180 - 0x170];
     u16 status_flags;
     u8 pad182[0x1C8 - 0x182];
     s32 camera_mode;
     u8 pad1CC[0x2A0 - 0x1CC];
-} CraftSlot_u1;
+} CraftSlot;
+typedef struct {
+    u32 pad0;
+    u16 mode;
+} CamMode;
+typedef struct {
+    u32 pad0;
+    CamMode *cam;
+    u8 pad8[0x144 - 8];
+} PlayerView;
+typedef struct {
+    u16 obj_id;
+    u16 pad2;
+    s32 serial;
+    u8 pad8[0x10];
+    u8 kind;
+    u8 pad19[3];
+} TowMsg;
 typedef struct {
     u16 buttons;
     u8 pad2[4];
 } PadState;
 typedef struct {
     f32 m[12];
-} Mat3x4_u2;
+} Mat3x4Flat;
 typedef struct {
     s32 pad0;
     s32 *vars;
@@ -120,21 +105,12 @@ typedef struct {
     u16 pad182;
     f32 invuln_timer;
     u8 pad188[0x29C - 0x188];
-} CraftSlot_u2;
+} PlayerCraftSlot;
 typedef struct {
     u16 pad0;
     u16 player_obj_id;
-    CraftSlot_u2 craft;
+    PlayerCraftSlot craft;
 } PlayerEntry;
-typedef struct {
-    u8 pad0[4];
-    u16 mode;
-} CamMode_u2;
-typedef struct {
-    s32 pad0;
-    CamMode_u2 *cam;
-    u8 pad8[0x13C];
-} PlayerView_u2;
 typedef struct {
     void *view;
     s32 pad4;
@@ -157,7 +133,7 @@ extern u16 g_CtrlBindings[][18];
 extern s32 g_LoopFlags;
 extern u8 g_GameInfo;
 extern PadState g_PadStates[];
-extern CraftSlot_u1 g_PlayerCraftVars[];
+extern CraftSlot g_PlayerCraftVars[];
 extern u8 g_CameraTracking;
 extern s32 g_speeder_trail_params;
 extern PlayerEntry g_Players[];
@@ -185,7 +161,7 @@ extern void TowCable_Attach(Mat3x4 *, void *, u8 *);
 extern void TowCable_Release(void);
 extern void TowCable_Wrap(void);
 extern u8 TowCable_IsIdle(void);
-extern void craft_play_force_effect(CraftSlot_u1 *, s32);
+extern void craft_play_force_effect(CraftSlot *, s32);
 extern void Craft_SayWarning(s32, u16);
 extern void Craft_SayOnce(s32, u16);
 extern void Craft_ResetSayOnce(s32);
@@ -211,16 +187,16 @@ extern void TowCable_Draw(void *);
 extern void TowCable_Create(void);
 extern void TowCable_Free(void);
 extern void TowCable_CheckTarget(s32);
-extern void Craft_PlaceAtStart(CraftSlot_u2 *, void *);
-extern void Craft_OnHit(CraftSlot_u2 *, void *);
-extern void Craft_StopForceEffects(CraftSlot_u2 *);
-extern void Craft_FreeAttached(CraftSlot_u2 *);
+extern void Craft_PlaceAtStart(PlayerCraftSlot *, void *);
+extern void Craft_OnHit(PlayerCraftSlot *, void *);
+extern void Craft_StopForceEffects(PlayerCraftSlot *);
+extern void Craft_FreeAttached(PlayerCraftSlot *);
 extern s32 EngineSound_Handler(void);
 extern void hud_target_reticle_update(s32, void *, void *);
 extern void hud_target_emitter_cleanup(void);
 extern u8 hud_target_craft_state(s32);
 extern void hud_target_entry_reset(void);
-extern void Trails_Create(CraftSlot_u2 *, s32, void *);
+extern void Trails_Create(PlayerCraftSlot *, s32, void *);
 extern void craft_contrail_free(s32);
 extern void craft_contrail_reset(s32);
 extern s32 Player_GetCraftType(s32);
@@ -276,7 +252,7 @@ void camera_slerp_look_at_leveled(SpeederVars *arg0, CraftSlot *arg1, f32 arg2) 
     sndAddEmitter(NULL, &mid, &arg1->vel, 20.0f, 0.2f, 0, 1, 0x5A, 0x28);
 }
 
-void Speeder_Update(SpeederVars_u1 *arg0, f32 arg1) {
+void Speeder_Update(SpeederVars *arg0, f32 arg1) {
     extern void actor_send_msg(u16, s32, TowMsg *);
     extern void hob_inst_get_hardpoint(s32, void *, s32, Mat3x4 *, s32, s32);
     extern void TowCable_Update(Mat3x4 *, Vec3f *, f32);
@@ -285,7 +261,7 @@ void Speeder_Update(SpeederVars_u1 *arg0, f32 arg1) {
     TowMsg msg;
     f32 dist;
     u16 target;
-    CraftSlot_u1 *cv = &g_PlayerCraftVars[arg0->player];
+    CraftSlot *cv = &g_PlayerCraftVars[arg0->player];
 
     if ((*(u16 *)((u32)g_PlayerCraftVars + (u32)(cv->player * 0x2A0) + 0x180) & 1) != 0) {
         if (cv->refire_timer > 0.0f) {
@@ -398,13 +374,13 @@ void Speeder_Update(SpeederVars_u1 *arg0, f32 arg1) {
 }
 
 s32 Speeder_Handler(GameObj *arg0, u16 arg1, void *arg2) {
-    extern void hob_inst_get_hardpoint(void *, void *, s32, Mat3x4_u2 *, s32, s32);
-    extern void TowCable_Update(Mat3x4_u2 *, s32 *, f32);
+    extern void hob_inst_get_hardpoint(void *, void *, s32, Mat3x4Flat *, s32, s32);
+    extern void TowCable_Update(Mat3x4Flat *, s32 *, f32);
     extern s32 *g_SpeederVars;
-    extern PlayerView_u2 g_Viewports[];
+    extern PlayerView g_Viewports[];
 
     s32 *vars = arg0->vars;
-    CraftSlot_u2 *cv;
+    PlayerCraftSlot *cv;
 
     if (g_CameraTracking != 0) {
         switch (arg1) {
@@ -418,7 +394,7 @@ s32 Speeder_Handler(GameObj *arg0, u16 arg1, void *arg2) {
                 TowCable_Free();
                 break;
             case 3: {
-                Mat3x4_u2 mat;
+                Mat3x4Flat mat;
                 cv = &g_Players[*vars].craft;
                 hob_inst_get_hardpoint(cv->inst, "scnd", 0, &mat, 0, 0);
                 TowCable_Update(&mat, vars + 0xC, *(f32 *)arg2);
@@ -534,7 +510,7 @@ s32 Speeder_Handler(GameObj *arg0, u16 arg1, void *arg2) {
 
 void Speeder_NotifyCableCut(void) {
     extern s32 actor_send_msg(u16, s32, Msg20 *);
-    extern SpeederVars_u1 *g_SpeederVars;
+    extern SpeederVars *g_SpeederVars;
 
     Msg20 sp10;
 

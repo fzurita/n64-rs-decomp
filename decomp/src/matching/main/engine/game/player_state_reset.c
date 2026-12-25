@@ -19,10 +19,10 @@ typedef struct {
     u8 pad284[0x14];
     s32 timer;
     s32 timer2;
-} Player_8004cdf0;
+} PlayerState;
 extern void hal_MtxIdentity(void *);
 extern u8 g_PauseActive;
-extern Player_8004cdf0 g_Players[1];
+extern PlayerState g_Players[1];
 extern u8 g_PlayerDying;
 extern u8 g_OpkgResetFlag;
 extern u8 g_LoopResetFlag;

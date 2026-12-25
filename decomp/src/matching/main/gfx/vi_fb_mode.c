@@ -5,7 +5,7 @@
 #include "bfn_constants.h"
 #include "n64_hw.h"
 
-typedef struct FrameRecTbl_u0 {
+typedef struct ViFrameRecTbl {
     u32 addrs[3];
     u16 counters[3];
     u8 states[3];
@@ -14,12 +14,12 @@ typedef struct FrameRecTbl_u0 {
     u8 def_val;
     u32 swap_time;
     u32 frame_dt;
-    u32 unk20;
-    u32 unk24;
-    u32 unk28[3];
-    u32 unk34[3];
-} FrameRecTbl_u0;
-typedef struct ColdTblState_u0 {
+    u32 rdp_time;
+    u32 cpu_time;
+    u32 slot_cpu_times[3];
+    u32 slot_rdp_times[3];
+} ViFrameRecTbl;
+typedef struct ViColdTblState {
     u8 pad00[0x64];
     volatile u8 rsp_task_active;
     volatile u8 f65;
@@ -28,12 +28,12 @@ typedef struct ColdTblState_u0 {
     volatile u8 rsp_task2_pending;
     u8 pad69[3];
     void (*cbs[4])(void);
-} ColdTblState_u0;
-typedef struct EngineMsg8_u0 {
+} ViColdTblState;
+typedef struct ViTaskMsg {
     u8 kind;
     u8 pad[3];
     s32 payload;
-} EngineMsg8_u0;
+} ViTaskMsg;
 typedef struct {
     u32 ctrl;
     u32 width;
@@ -59,12 +59,12 @@ typedef struct {
 } OSViMode;
 typedef struct {
     u32 addrs[3];
-    u8 unk_0C[6];
+    u8 pad_0C[6];
     u8 states[3];
     u8 count;
-    u8 unk_16;
+    u8 pad_16;
     u8 def_val;
-    u8 unk_18[4];
+    u8 pad_18[4];
     s32 limit;
 } ViFrameRecordTable;
 typedef struct HalCtx {
@@ -97,7 +97,7 @@ typedef struct {
     u8 f66;
     u8 pad67[0x29];
     volatile u8 f90;
-} HalCtx_u5;
+} ViTaskHalCtx;
 typedef struct {
     u32 type;
     u32 flags;
@@ -114,33 +114,28 @@ typedef struct {
     u8 kind;
     u8 pad[3];
     void *ptr;
-} EngineMsg8_u5;
+} ViTaskPtrMsg;
 typedef struct SlotState {
     u8 pad[0x12];
     u8 slots[3];
     u8 count;
 } SlotState;
-typedef struct HalCtx_u14 {
+typedef struct ViSealedHalCtx {
     u8 pad[0x90];
     s8 f90;
     s8 f91;
-} HalCtx_u14;
-typedef struct HalCtx_u15 {
+} ViSealedHalCtx;
+typedef struct ViSealedWaitHalCtx {
     u8 pad[0x90];
     volatile u8 f90;
     u8 f91;
-} HalCtx_u15;
-typedef struct HalCtx_u16 {
-    u8 pad[0x90];
-    s8 f90;
-    s8 f91;
-} HalCtx_u16;
-typedef struct SlotState_u18 {
+} ViSealedWaitHalCtx;
+typedef struct ViTimingStats {
     u8 pad[0x1C];
     s32 f1c;
     s32 f20;
     s32 f24;
-} SlotState_u18;
+} ViTimingStats;
 typedef struct {
     u32 origin;
     u32 yScale;
@@ -160,20 +155,13 @@ typedef struct {
     u8 pad2b;
     u8 dup_fb_flag;
     u8 mode_code_u8;
-} HalCtx_u19;
-typedef struct {
-    u8 pad0[0x2A];
-    u8 fb_slot_sel;
-    u8 pad2b;
-    u8 dup_fb_flag;
-    u8 mode_code_u8;
-} HalCtx_u21;
+} ViModeHalCtx;
 typedef struct {
     u8 pad0[0x63];
     volatile u8 f63;
     u8 pad64;
     u8 f65;
-} HalCtx_u23;
+} ViParkHalCtx;
 typedef enum ViFbSlotState {
     VI_SLOT_FREE      = 0,
     VI_SLOT_DRAWING   = 1,
@@ -186,28 +174,12 @@ typedef struct SlotRec {
     u32 dl_word0;
     u32 dl_word1;
 } SlotRec;
-typedef struct ViLatchCfg_u24 {
-    u32 type;
-    u32 flags;
-    u32 ucode_boot;
-    u32 ucode_boot_size;
-    u32 ucode;
-    u32 ucode_size;
-    u32 ucode_data;
-    u32 pad_1c[5];
-    u32 data_ptr;
-} ViLatchCfg_u24;
-typedef struct {
-    u32 type;
-    OSViCommonRegs comRegs;
-    OSViFieldRegs fldRegs[2];
-} OSViMode_u24;
-typedef struct HalCtx_u25 {
+typedef struct ViDimHalCtx {
     s32 w;
     s32 h;
     u8 pad[8];
     s16 depth;
-} HalCtx_u25;
+} ViDimHalCtx;
 
 extern s32 l7_service_gate;
 extern s32 vi_framebuffer_best_slot_msgq_buf;
@@ -260,7 +232,7 @@ extern u8 asys_Sample[];
 extern u32 dl_cursor_snapshot_w;
 extern u32 g_vi_rsp_ucode_ptr;
 extern u32 g_vi_rsp_ucode_data_ptr;
-extern EngineMsg8_u5 g_vi_gfx_task_msg;
+extern ViTaskPtrMsg g_vi_gfx_task_msg;
 extern ViMode vi_mode_block;
 extern s32 rs3d_park_event_msgq;
 extern s32 rs3d_overlay_park_msgq_buf;
@@ -348,8 +320,8 @@ void vi_framebuffer_best_slot_install_loop(void) {
     extern s32 osRecvMesg(void *, void *, s32);
     extern s32 osSendMesg(void *, void *, s32);
     extern s32 audio_cmd_ring_lock;
-    extern FrameRecTbl_u0 vi_frame_record_table;
-    extern ColdTblState_u0 coldtbl_ptr;
+    extern ViFrameRecTbl vi_frame_record_table;
+    extern ViColdTblState coldtbl_ptr;
 
     s32 i;
     s32 j;
@@ -379,8 +351,8 @@ void vi_framebuffer_best_slot_install_loop(void) {
                     if (vi_frame_record_table.states[j] == 5) {
                         vi_frame_record_table.states[j] = 0;
                         vi_frame_record_table.frame_dt = (u32)osGetTime() - vi_frame_record_table.swap_time;
-                        vi_frame_record_table.unk24 = vi_frame_record_table.unk28[i];
-                        vi_frame_record_table.unk20 = vi_frame_record_table.unk34[i];
+                        vi_frame_record_table.cpu_time = vi_frame_record_table.slot_cpu_times[i];
+                        vi_frame_record_table.rdp_time = vi_frame_record_table.slot_rdp_times[i];
                         break;
                     }
                 }
@@ -435,11 +407,11 @@ void ai_done_rsp_task_launch_loop(void) {
     extern s32 osRecvMesg(void *, void *, s32);
     extern s32 osSendMesg(void *, void *, s32);
     extern void osSetEventMesg(s32, void *, void *);
-    extern ColdTblState_u0 coldtbl_ptr;
+    extern ViColdTblState coldtbl_ptr;
     extern s32 g_vi_gfx_task_elapsed_ticks;
     extern s32 vi_latch_cfg_entries;
 
-    EngineMsg8_u0 *msg;
+    ViTaskMsg *msg;
 
     ai_done_rsp_msgq_first = 0x81;
     osCreateMesgQueue(&ai_done_response_ring, &ai_done_rsp_msgq_buf_second, 8);
@@ -900,7 +872,7 @@ void *vi_slot_claim_wait_value(u8 mode) {
 
 void vi_slot_claim_dispatch(void) {
     extern s32 osSendMesg(void *, void *, s32);
-    extern HalCtx_u5 coldtbl_ptr;
+    extern ViTaskHalCtx coldtbl_ptr;
     extern ViLatchCfg vi_latch_cfg_entries;
 
     if (coldtbl_ptr.f90 != 0) {
@@ -980,16 +952,16 @@ void present_head_barrier(void) {
 }
 
 void vi_sealed_frame_arm(void) {
-    extern HalCtx_u14 coldtbl_ptr;
+    extern ViSealedHalCtx coldtbl_ptr;
 
-    HalCtx_u14 *c = &coldtbl_ptr;
+    ViSealedHalCtx *c = &coldtbl_ptr;
     c->f90 = 1;
     c->f91 = 1;
 }
 
 void vi_sealed_frame_wait(void) {
     extern s32 osRecvMesg();
-    extern HalCtx_u15 coldtbl_ptr;
+    extern ViSealedWaitHalCtx coldtbl_ptr;
 
     if (coldtbl_ptr.f91 != 0) {
         while (coldtbl_ptr.f90 != 0) {
@@ -1003,9 +975,9 @@ void vi_sealed_frame_wait(void) {
 }
 
 void vi_sealed_frame_clear(void) {
-    extern HalCtx_u16 coldtbl_ptr;
+    extern ViSealedHalCtx coldtbl_ptr;
 
-    HalCtx_u16 *c = &coldtbl_ptr;
+    ViSealedHalCtx *c = &coldtbl_ptr;
     c->f90 = 0;
     c->f91 = 0;
 }
@@ -1015,9 +987,9 @@ s32 vi_next_field_get(void) {
 }
 
 void vi_frame_timing_stats_get(s32 *arg0, s32 *arg1, s32 *arg2) {
-    extern SlotState_u18 vi_frame_record_table;
+    extern ViTimingStats vi_frame_record_table;
 
-    SlotState_u18 *s = &vi_frame_record_table;
+    ViTimingStats *s = &vi_frame_record_table;
     if (s->f1c == -1) {
         *arg0 = 0;
         *arg1 = 0;
@@ -1031,7 +1003,7 @@ void vi_frame_timing_stats_get(s32 *arg0, s32 *arg1, s32 *arg2) {
 
 void fb_display_mode_reinit_cycle(void) {
     extern void osViSetMode(void *);
-    extern HalCtx_u19 coldtbl_ptr;
+    extern ViModeHalCtx coldtbl_ptr;
     extern ViMode g_vi_configured_modes[4];
 
     ViMode *dst = &vi_mode_block;
@@ -1059,7 +1031,7 @@ void mix_tweak_word_pair_zero(void) {
 
 void vi_mode_blank_and_retrace_wait(void) {
     extern void osViSetMode(void *);
-    extern HalCtx_u21 coldtbl_ptr;
+    extern ViModeHalCtx coldtbl_ptr;
     extern ViMode g_vi_configured_modes[4];
 
     ViMode *dst = &vi_mode_block;
@@ -1090,7 +1062,7 @@ void rs3d_overlay_park_dispatch_daemon(void) {
     extern s32 osRecvMesg(void *, void *, s32);
     extern s32 osSendMesg(void *, void *, s32);
     extern u32 g_vi_gfx_task_elapsed_ticks;
-    extern HalCtx_u23 coldtbl_ptr;
+    extern ViParkHalCtx coldtbl_ptr;
 
     osCreateMesgQueue(&rs3d_park_event_msgq, &rs3d_overlay_park_msgq_buf, 1);
     osSetEventMesg(9, &rs3d_park_event_msgq, 0);
@@ -1140,9 +1112,9 @@ void post_vi_ring_type2_msg(s32 msgPayload) {
 }
 
 s32 coldtbl_wh_frame_size_bytes(void) {
-    extern HalCtx_u25 coldtbl_ptr;
+    extern ViDimHalCtx coldtbl_ptr;
 
-    HalCtx_u25 *c = &coldtbl_ptr;
+    ViDimHalCtx *c = &coldtbl_ptr;
     if (c->depth >= 0x18) {
         return c->w * c->h * 4;
     }

@@ -70,28 +70,20 @@ typedef struct {
     u16 pad02;
     Vec3f pos;
 } DetachLandedMsg;
-typedef struct { f32 m[12]; } Mtx_8006e510;
-typedef struct Node_8006e510 {
-    u32 f0;
-    u32 f4;
-    struct Node_8006e510 *parent;
-    u8 padC[0x10];
-    Mtx_8006e510 local;
-} Node_8006e510;
 typedef struct {
     f32 m[4][3];
 } Mat43;
 typedef struct {
     u8 pad_0[8];
     f32 vel[3];
-    f32 f_0x14;
-    f32 f_0x18;
-    f32 f_0x1c;
-    s32 f_0x20;
-    f32 f_0x24;
-    s32 f_0x28;
-    f32 f_0x2c;
-} Unk6e5e4;
+    f32 gravity;
+    f32 life;
+    f32 bounce;
+    s32 offsetX;
+    f32 offsetY;
+    s32 offsetZ;
+    f32 spin;
+} SfxDetachInitParams;
 
 extern s32 g_HeightCache;
 extern u16 g_ObjListMisc[1];
@@ -319,13 +311,13 @@ s32 SfxObj_DetachHandler(GameObj *obj, u16 msg, void *data) {
     return 1;
 }
 
-void SfxObj_GetWorldMatrix(Node_8006e510 *arg0, Mtx_8006e510 *arg1) {
+void SfxObj_GetWorldMatrix(ModelNode *arg0, Mtx *arg1) {
     extern void c_memcpy(void *, void *, u32);
-    extern void hal_MtxMul(Mtx_8006e510 *, Mtx_8006e510 *, Mtx_8006e510 *);
+    extern void hal_MtxMul(Mtx *, Mtx *, Mtx *);
 
-    Mtx_8006e510 buf[2];
+    Mtx buf[2];
     s32 n = 0;
-    Mtx_8006e510 *acc;
+    Mtx *acc;
     if (arg0->parent == NULL) {
         c_memcpy(arg1, &arg0->local, 0x30);
         return;
@@ -333,7 +325,7 @@ void SfxObj_GetWorldMatrix(Node_8006e510 *arg0, Mtx_8006e510 *arg1) {
     acc = &arg0->local;
     arg0 = arg0->parent;
     do {
-        Mtx_8006e510 *t;
+        Mtx *t;
         if (arg0->parent != NULL) {
             n++;
             t = &buf[n & 1];
@@ -360,18 +352,18 @@ static inline void rand_dir(f32 *arg0, s16 arg1) {
     arg0[2] = -m.m[2][1];
 }
 
-void SfxObj_InitDetachParams(Unk6e5e4 *arg0) {
+void SfxObj_InitDetachParams(SfxDetachInitParams *arg0) {
     rand_dir(arg0->vel, 45);
-    arg0->f_0x14 = 8.0f;
+    arg0->gravity = 8.0f;
     arg0->vel[0] *= 4.0f;
     arg0->vel[1] *= 4.0f;
     arg0->vel[2] *= 4.0f;
-    arg0->f_0x2c = 360.0f;
-    arg0->f_0x1c = 0.5f;
-    arg0->f_0x18 = -2.0f;
-    arg0->f_0x20 = 0;
-    arg0->f_0x24 = -0.05f;
-    arg0->f_0x28 = 0;
+    arg0->spin = 360.0f;
+    arg0->bounce = 0.5f;
+    arg0->life = -2.0f;
+    arg0->offsetX = 0;
+    arg0->offsetY = -0.05f;
+    arg0->offsetZ = 0;
 }
 
 s32 SfxObj_Detach(void *arg0, void *arg1, s32 arg2) {

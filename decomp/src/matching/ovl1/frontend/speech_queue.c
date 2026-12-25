@@ -15,18 +15,18 @@ typedef struct {
     f32 fade;
 } SpeechQueue;
 typedef struct {
-    f32 f00;
-    s32 f04;
-    u16 f08[8];
-    s16 f18;
-    s8 f1A;
-    s8 f1B;
-    s8 f1C;
-    s8 f1D;
-    s8 f1E;
-    s8 f1F;
-    s32 f20;
-} Unk800aaed0;
+    f32 delay;
+    s32 timerRaw;
+    u16 samples[8];
+    s16 count;
+    s8 idx;
+    s8 vol;
+    s8 handle;
+    s8 active;
+    s8 stopping;
+    s8 pad1F;
+    s32 fadeRaw;
+} SpeechQueueInit;
 
 extern s32 heap_free(void *);
 extern u8 speech_play_stream(u16, u8);
@@ -79,27 +79,27 @@ s32 SpeechQueue_Update(SpeechQueue *arg0, f32 arg1) {
     return 0;
 }
 
-Unk800aaed0 *SpeechQueue_Create(u16 *arg0, f32 arg1, s8 arg2) {
+SpeechQueueInit *SpeechQueue_Create(u16 *arg0, f32 arg1, s8 arg2) {
     u16 i;
-    Unk800aaed0 *obj;
+    SpeechQueueInit *obj;
 
-    obj = (Unk800aaed0 *)heap_alloc(0x24, 0);
-    obj->f1B = arg2;
-    obj->f04 = 0;
-    obj->f1A = 0;
-    obj->f1C = 0;
-    obj->f1D = 0;
-    obj->f1E = 0;
-    obj->f20 = 0;
-    obj->f00 = arg1;
+    obj = (SpeechQueueInit *)heap_alloc(0x24, 0);
+    obj->vol = arg2;
+    obj->timerRaw = 0;
+    obj->idx = 0;
+    obj->handle = 0;
+    obj->active = 0;
+    obj->stopping = 0;
+    obj->fadeRaw = 0;
+    obj->delay = arg1;
     speech_set_volume_scale(1.0f);
     for (i = 0; arg0[i] != 0xFFFF; i++) {
-        obj->f08[i] = arg0[i];
+        obj->samples[i] = arg0[i];
     }
-    obj->f18 = i;
+    obj->count = i;
     return obj;
 }
 
-void Scroller_RequestStop(void *arg0) {
-    (*(s8 *)((s8 *)(arg0) + (0x1E))) = 1;
+void Scroller_RequestStop(SpeechQueue *arg0) {
+    arg0->stopping = 1;
 }

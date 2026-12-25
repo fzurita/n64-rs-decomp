@@ -38,21 +38,21 @@
     "symbol_addrs_D_unnamed": 0,
     "symbol_addrs_func_unnamed": 0,
     "inline_g_ro_unnamed": 0,
-    "unk_typedefs_total": 100,
-    "unk_field_tokens_total": 851,
+    "unk_typedefs_total": 0,
+    "unk_field_tokens_total": 0,
     "anon_tu_filenames": 0,
-    "tus_complete": 229,
-    "tus_funcs_done": 64,
+    "tus_complete": 293,
+    "tus_funcs_done": 0,
     "tus_pending": 0,
     "source_files_scanned": 422,
     "source_undefined_type_tokens": 0,
     "source_untyped_ptr_index": 0,
     "source_midfile_externs": 4899,
     "source_goto_block_n": 0,
-    "source_generic_typedef_aliases": 20,
-    "source_address_based_identifiers": 277,
-    "source_address_based_identifier_names": 73,
-    "source_address_based_identifier_files": 24,
+    "source_generic_typedef_aliases": 0,
+    "source_address_based_identifiers": 0,
+    "source_address_based_identifier_names": 0,
+    "source_address_based_identifier_files": 0,
     "source_raw_int_switch_cases": 2074,
     "source_named_switch_cases": 195,
     "source_char_switch_cases": 44,
@@ -84,13 +84,13 @@
       "size": 2872,
       "funcs_named": 10,
       "funcs_unnamed": 0,
-      "d_refs": 1,
+      "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 1,
+      "unk_typedefs": 0,
       "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "main/io/heap",
@@ -147,10 +147,10 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 1,
+      "unk_typedefs": 0,
       "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "main/io/drive_mount",
@@ -222,10 +222,10 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 2,
+      "unk_typedefs": 0,
       "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "main/sys/timer_thread",
@@ -283,9 +283,9 @@
       "func_refs": 0,
       "g_ro": 0,
       "unk_typedefs": 0,
-      "unk_fields": 11,
+      "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "main/gfx/vi_ucode_slot",
@@ -447,10 +447,10 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 2,
-      "unk_fields": 11,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "main/text2/world/world_water",
@@ -463,9 +463,9 @@
       "func_refs": 0,
       "g_ro": 0,
       "unk_typedefs": 0,
-      "unk_fields": 15,
+      "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "main/engine/fx/level_objects",
@@ -477,10 +477,10 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 2,
-      "unk_fields": 31,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "main/engine/game/space_skybox",
@@ -493,9 +493,9 @@
       "func_refs": 0,
       "g_ro": 0,
       "unk_typedefs": 0,
-      "unk_fields": 38,
+      "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "main/engine/terrain/tile_lighting",
@@ -537,10 +537,10 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 1,
-      "unk_fields": 23,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "main/engine/ui/ui_frontend_core",
@@ -567,10 +567,10 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 3,
+      "unk_typedefs": 0,
       "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "main/engine/game/player_state_reset",
@@ -582,10 +582,10 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 1,
+      "unk_typedefs": 0,
       "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "main/engine/fx/string_table",
@@ -597,10 +597,10 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 2,
+      "unk_typedefs": 0,
       "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "main/text2/main/subtitles",
@@ -642,10 +642,10 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 7,
-      "unk_fields": 12,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "main/engine/terrain/sky_weather",
@@ -687,10 +687,10 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 5,
-      "unk_fields": 26,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "main/engine/fx/weapons",
@@ -718,9 +718,9 @@
       "func_refs": 0,
       "g_ro": 0,
       "unk_typedefs": 0,
-      "unk_fields": 4,
+      "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "main/engine/fx/explosions",
@@ -732,10 +732,10 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 5,
-      "unk_fields": 9,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "main/engine/sys/font_mgr",
@@ -807,10 +807,10 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 5,
+      "unk_typedefs": 0,
       "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "main/engine/audio/sound_listener_snap",
@@ -837,10 +837,10 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 2,
+      "unk_typedefs": 0,
       "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "main/engine/sys/collision",
@@ -853,9 +853,9 @@
       "func_refs": 0,
       "g_ro": 0,
       "unk_typedefs": 0,
-      "unk_fields": 8,
+      "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "main/engine/sys/collision_2",
@@ -868,9 +868,9 @@
       "func_refs": 0,
       "g_ro": 0,
       "unk_typedefs": 0,
-      "unk_fields": 8,
+      "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "main/engine/fx/level_config",
@@ -913,9 +913,9 @@
       "func_refs": 0,
       "g_ro": 0,
       "unk_typedefs": 0,
-      "unk_fields": 10,
+      "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "main/text2/frontend/cutscene",
@@ -942,10 +942,10 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 3,
-      "unk_fields": 4,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "main/engine/world/save_eeprom",
@@ -973,9 +973,9 @@
       "func_refs": 0,
       "g_ro": 0,
       "unk_typedefs": 0,
-      "unk_fields": 10,
+      "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "main/engine/game/shockwave_fx",
@@ -988,9 +988,9 @@
       "func_refs": 0,
       "g_ro": 0,
       "unk_typedefs": 0,
-      "unk_fields": 45,
+      "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "main/engine/game/sfx_spawners",
@@ -1017,10 +1017,10 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 4,
-      "unk_fields": 1,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "main/engine/game/water_spray_fx",
@@ -1047,10 +1047,10 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 4,
-      "unk_fields": 23,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "main/engine/gfx/sfx_obj",
@@ -1062,10 +1062,10 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 3,
-      "unk_fields": 14,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "main/engine/ui/pad_input",
@@ -1077,10 +1077,10 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 4,
-      "unk_fields": 11,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "main/engine/sys/hob_tex_downsample",
@@ -1092,10 +1092,10 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 1,
+      "unk_typedefs": 0,
       "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "main/text2/objects/shield",
@@ -1108,9 +1108,9 @@
       "func_refs": 0,
       "g_ro": 0,
       "unk_typedefs": 0,
-      "unk_fields": 3,
+      "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "main/text2/objects/world_devastator_ai",
@@ -1152,10 +1152,10 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 1,
-      "unk_fields": 6,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "main/text2/frontend/cheats_stub",
@@ -1198,9 +1198,9 @@
       "func_refs": 0,
       "g_ro": 0,
       "unk_typedefs": 0,
-      "unk_fields": 2,
+      "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "main/musyx/runtime/seq",
@@ -3253,9 +3253,9 @@
       "func_refs": 0,
       "g_ro": 0,
       "unk_typedefs": 0,
-      "unk_fields": 14,
+      "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl0/rs3d/camera_core",
@@ -3313,9 +3313,9 @@
       "func_refs": 0,
       "g_ro": 0,
       "unk_typedefs": 0,
-      "unk_fields": 11,
+      "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl0/fx/weapons",
@@ -3328,9 +3328,9 @@
       "func_refs": 0,
       "g_ro": 0,
       "unk_typedefs": 0,
-      "unk_fields": 27,
+      "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl0/craft/ywing",
@@ -3342,10 +3342,10 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 1,
-      "unk_fields": 21,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl0/craft/vwing",
@@ -3358,9 +3358,9 @@
       "func_refs": 0,
       "g_ro": 0,
       "unk_typedefs": 0,
-      "unk_fields": 11,
+      "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl0/craft/falcon",
@@ -3372,10 +3372,10 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 1,
-      "unk_fields": 8,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl0/craft/interceptor",
@@ -3388,9 +3388,9 @@
       "func_refs": 0,
       "g_ro": 0,
       "unk_typedefs": 0,
-      "unk_fields": 8,
+      "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl0/craft/t16",
@@ -3403,9 +3403,9 @@
       "func_refs": 0,
       "g_ro": 0,
       "unk_typedefs": 0,
-      "unk_fields": 8,
+      "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl0/craft/koelsch",
@@ -3418,9 +3418,9 @@
       "func_refs": 0,
       "g_ro": 0,
       "unk_typedefs": 0,
-      "unk_fields": 12,
+      "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl0/game/craft_shadow",
@@ -3432,10 +3432,10 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 5,
+      "unk_typedefs": 0,
       "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl0/craft/engine_sound",
@@ -3492,10 +3492,10 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 1,
+      "unk_typedefs": 0,
       "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl0/objects/gunturret",
@@ -3508,9 +3508,9 @@
       "func_refs": 0,
       "g_ro": 0,
       "unk_typedefs": 0,
-      "unk_fields": 33,
+      "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl0/objects/probedroid",
@@ -3523,9 +3523,9 @@
       "func_refs": 0,
       "g_ro": 0,
       "unk_typedefs": 0,
-      "unk_fields": 58,
+      "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl0/actors/actor_droid_fighter",
@@ -3538,9 +3538,9 @@
       "func_refs": 0,
       "g_ro": 0,
       "unk_typedefs": 0,
-      "unk_fields": 21,
+      "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl0/hud/hud_radar_arrow",
@@ -3553,9 +3553,9 @@
       "func_refs": 0,
       "g_ro": 0,
       "unk_typedefs": 0,
-      "unk_fields": 39,
+      "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl0/objects/shuttle",
@@ -3568,9 +3568,9 @@
       "func_refs": 0,
       "g_ro": 0,
       "unk_typedefs": 0,
-      "unk_fields": 35,
+      "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl0/objects/yachts",
@@ -3583,9 +3583,9 @@
       "func_refs": 0,
       "g_ro": 0,
       "unk_typedefs": 0,
-      "unk_fields": 29,
+      "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl0/objects/tankdroid",
@@ -3598,9 +3598,9 @@
       "func_refs": 0,
       "g_ro": 0,
       "unk_typedefs": 0,
-      "unk_fields": 48,
+      "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl0/objects/wingmen",
@@ -3613,9 +3613,9 @@
       "func_refs": 0,
       "g_ro": 0,
       "unk_typedefs": 0,
-      "unk_fields": 32,
+      "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl0/objects/tie_fighter",
@@ -3628,9 +3628,9 @@
       "func_refs": 0,
       "g_ro": 0,
       "unk_typedefs": 0,
-      "unk_fields": 40,
+      "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl0/objects/radardish_move",
@@ -3673,9 +3673,9 @@
       "func_refs": 0,
       "g_ro": 0,
       "unk_typedefs": 0,
-      "unk_fields": 37,
+      "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl0/actors/actor_turret",
@@ -3732,10 +3732,10 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 4,
-      "unk_fields": 13,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl0/objects/stormtrooper_move",
@@ -3747,10 +3747,10 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 4,
+      "unk_typedefs": 0,
       "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl0/objects/stormtrooper",
@@ -3777,10 +3777,10 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 4,
-      "unk_fields": 6,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl0/objects/atpt",
@@ -3849,13 +3849,13 @@
       "size": 824,
       "funcs_named": 1,
       "funcs_unnamed": 0,
-      "d_refs": 1,
+      "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 6,
+      "unk_typedefs": 0,
       "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl0/main/songmgr",
@@ -3882,10 +3882,10 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 1,
+      "unk_typedefs": 0,
       "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl0/math/ai_targeting",
@@ -4317,10 +4317,10 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 2,
-      "unk_fields": 12,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl1/frontend/select_level",
@@ -4329,13 +4329,13 @@
       "size": 14968,
       "funcs_named": 17,
       "funcs_unnamed": 0,
-      "d_refs": 3,
+      "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 1,
+      "unk_typedefs": 0,
       "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl1/ui/ui_backdrop",
@@ -4347,10 +4347,10 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 3,
+      "unk_typedefs": 0,
       "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl1/libjpeg/f5jpeg",
@@ -4377,10 +4377,10 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 2,
-      "unk_fields": 3,
+      "unk_typedefs": 0,
+      "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl1/frontend/speech_queue",
@@ -4392,10 +4392,10 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 1,
+      "unk_typedefs": 0,
       "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl1/world/medal_info",
@@ -4437,10 +4437,10 @@
       "d_refs": 0,
       "func_refs": 0,
       "g_ro": 0,
-      "unk_typedefs": 5,
+      "unk_typedefs": 0,
       "unk_fields": 0,
       "anon_filename": false,
-      "status": "funcs_done"
+      "status": "complete"
     },
     {
       "id": "ovl2/cutscenes",
@@ -4477,9 +4477,9 @@
         "cases_expression": 5
       },
       "naming": {
-        "generic_typedef_aliases": 20,
-        "address_based_identifiers": 277,
-        "address_based_identifier_files": 24
+        "generic_typedef_aliases": 0,
+        "address_based_identifiers": 0,
+        "address_based_identifier_files": 0
       },
       "top_files": {
         "undefined_types": [],
@@ -4548,79 +4548,5 @@
       }
     }
   },
-  "source_audit_residual_names": [
-    "Ai_800da4c0",
-    "Arg_8006dd4c",
-    "Body_800da4c0",
-    "Bomb_800551ac",
-    "D_80001e60",
-    "DmgMsg_800551ac",
-    "Elem_8006274c",
-    "Entry_8003ef00",
-    "Entry_800512e4",
-    "Frame_80051660",
-    "Frame_80051770",
-    "GameObj_800de8d0",
-    "Inst_800677f0",
-    "Iter_800551ac",
-    "Mat34_800d8c40",
-    "Mat34_800d8e00",
-    "MatDesc_8004ccd8",
-    "MatDesc_800677f0",
-    "Msg_80058b64",
-    "Msg_80058ba0",
-    "Msg_80058c38",
-    "Mtx_80051660",
-    "Mtx_8006e510",
-    "Node_800512e4",
-    "Node_800677f0",
-    "Node_8006e510",
-    "ObjBody_800de8d0",
-    "ObjGenActor_800de8d0",
-    "ObjGenVars_800de8d0",
-    "Obj_800551ac",
-    "Obj_8006dd4c",
-    "Obj_800d8c40",
-    "Obj_800d8e00",
-    "Obj_800da4c0",
-    "Pad_8006ea44",
-    "Pad_8006ebb8",
-    "Pad_8006ebf8",
-    "Param_80058bdc",
-    "Player_8004cdf0",
-    "QEntry_8005b934",
-    "QEntry_8005bb58",
-    "Quat_800d8e00",
-    "Rgba_80058988",
-    "S1710_8004cea0",
-    "S_8003ca98",
-    "S_8006274c",
-    "S_801216e0",
-    "S_80121710",
-    "SongName_8005afcc",
-    "Song_8005ae00",
-    "Song_8005afcc",
-    "Song_8005b3b0",
-    "Song_8005b468",
-    "SpawnAltParams_800de8d0",
-    "Spray_800677f0",
-    "Sub_8006dd4c",
-    "TexHdr_8004ccd8",
-    "TexRes_8004ccd8",
-    "Tex_8006edb0",
-    "TextHdr_8004cea0",
-    "Transform_800d8c40",
-    "Vec3_80051660",
-    "Vec3_80051770",
-    "Vec3_800551ac",
-    "Vec3_800d8c40",
-    "Vec3_800d8e00",
-    "Vec3_800da4c0",
-    "Vec3_800de8d0",
-    "World_8003c758",
-    "World_8003ef00",
-    "ovl1_D_80096964",
-    "ovl1_D_80096970",
-    "ovl1_D_80096994"
-  ]
+  "source_audit_residual_names": []
 }

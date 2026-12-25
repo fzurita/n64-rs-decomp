@@ -132,21 +132,18 @@ typedef struct {
     Vec3 pos;
 } LandedMsg;
 typedef struct {
-    f32 x, y, z;
-} Vec3_u1;
-typedef struct {
     u8 c[4];
 } Col4;
 typedef struct {
     u8 pad_0x00[0x104];
-    u16 f_0x104[2];
-    u16 f_0x108[2];
-    Vec3_u1 pts[2];
-    u8 f_0x124;
-} Obj6d96c;
-typedef struct { u8 pad0[0x6C]; s32 unk6C[8]; s32 unk8C; } Sub_8006dd4c;
-typedef struct { u8 pad0[0x68]; Sub_8006dd4c *unk68; s32 unk6C; u8 pad70[0x64]; s32 unkD4[8]; u8 padF4[0x31]; s8 unk125; } Obj_8006dd4c;
-typedef struct { u32 pad; Obj_8006dd4c *obj; } Arg_8006dd4c;
+    u16 flying[2];
+    u16 landed[2];
+    Vec3 landedAt[2];
+    u8 numLanded;
+} PowerGenFxVars;
+typedef struct { u8 pad0[0x6C]; s32 health[8]; s32 side; } PowerGenActorReset;
+typedef struct { u8 pad0[0x68]; PowerGenActorReset *actor; s32 ai; u8 pad70[0x64]; s32 plateHealth[8]; u8 padF4[0x31]; s8 state; } PowerGenResetVars;
+typedef struct { u32 pad; PowerGenResetVars *obj; } PowerGenResetObj;
 
 extern u8 g_InFrontend;
 extern u8 l3d_HideType32;
@@ -202,15 +199,15 @@ extern void Ai_OnDestroyed(void *, s32, PowerGenActor *, s32, s32 *);
 extern s32 ai_get_hp(void *);
 extern void actor_entry_mark_dead(GameObj *);
 extern void Ai_CountMode1(GameObj *);
-extern void random_cone_dir(Vec3_u1 *, Vec3_u1 *, f32, s32, s32, s32);
-extern void vec3_scale_random_range(Vec3_u1 *, f32, f32);
+extern void random_cone_dir(Vec3 *, Vec3 *, f32, s32, s32, s32);
+extern void vec3_scale_random_range(Vec3 *, f32, f32);
 extern s32 Rand_Next(void);
-extern void Sfx_SpawnDebris(Vec3_u1 *, Vec3_u1 *, f32, f32, f32);
+extern void Sfx_SpawnDebris(Vec3 *, Vec3 *, f32, f32, f32);
 extern double fabs(double);
-extern void Ai_InitHealth(s32, s32 *, Sub_8006dd4c *);
+extern void Ai_InitHealth(s32, s32 *, PowerGenActorReset *);
 extern void Ai_SetMode(s32, s32);
-void PowerGen_SpawnEffects(Obj6d96c *obj, u8 idx);
-void PowerGen_OnAiReset(Arg_8006dd4c *arg0);
+void PowerGen_SpawnEffects(PowerGenFxVars *obj, u8 idx);
+void PowerGen_OnAiReset(PowerGenResetObj *arg0);
 
 static __inline__ void Obj_NodeMatrixBegin(Mat34 *m, NodeInfo *info) {
     hal_MtxIdentity(m);
@@ -563,22 +560,22 @@ s32 PowerGen_Handler(GameObj *obj, u16 msg, void *data) {
     return 1;
 }
 
-void PowerGen_SpawnEffects(Obj6d96c *obj, u8 idx) {
-    extern void ion_spark_spawn(Vec3_u1 *, f32);
-    extern void shockwave_spawn(s32, Vec3_u1 *, Vec3_u1 *, Col4 *, f32, f32, f32, f32);
+void PowerGen_SpawnEffects(PowerGenFxVars *obj, u8 idx) {
+    extern void ion_spark_spawn(Vec3 *, f32);
+    extern void shockwave_spawn(s32, Vec3 *, Vec3 *, Col4 *, f32, f32, f32, f32);
 
-    Vec3_u1 v0;
-    Vec3_u1 v1;
-    Vec3_u1 up = {0.0f, 1.0f, 0.0f};
+    Vec3 v0;
+    Vec3 v1;
+    Vec3 up = {0.0f, 1.0f, 0.0f};
     Col4 col = {{0xFF, 0xFF, 0xFF, 0x80}};
     u8 i;
 
     for (i = 0; i < 12; i++) {
         f32 a, b, c;
         random_cone_dir(&v0, &v1, 1.5f, 120, 0, 0);
-        v0.x = (&obj->pts[idx])->x + v0.x;
-        v0.y = (&obj->pts[idx])->y + v0.y;
-        v0.z = (&obj->pts[idx])->z + v0.z;
+        v0.x = (&obj->landedAt[idx])->x + v0.x;
+        v0.y = (&obj->landedAt[idx])->y + v0.y;
+        v0.z = (&obj->landedAt[idx])->z + v0.z;
         vec3_scale_random_range(&v1, 2.0f, 4.0f);
         a = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 12.8f)) + 12.0);
         b = (f32)((fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) * 0.0078125f)) + 1.0) * 3.0 + 6.0);
@@ -587,30 +584,30 @@ void PowerGen_SpawnEffects(Obj6d96c *obj, u8 idx) {
         if (i & 1) {
             random_cone_dir(&v0, &v1, 5.0f, 120, 0, 0);
             vec3_scale_random_range(&v0, 0.25f, 1.5f);
-            v0.x = (&obj->pts[idx])->x + v0.x;
-            v0.y = (&obj->pts[idx])->y + v0.y;
-            v0.z = (&obj->pts[idx])->z + v0.z;
+            v0.x = (&obj->landedAt[idx])->x + v0.x;
+            v0.y = (&obj->landedAt[idx])->y + v0.y;
+            v0.z = (&obj->landedAt[idx])->z + v0.z;
             ion_spark_spawn(&v0, ((f32)(Rand_Next() & 0x7F) - 64.0f) * 0.0625f + 10.0f);
         }
     }
 
-    shockwave_spawn(0, &obj->pts[idx], &up, &col, 0.5f, 15.0f, 1.5f, 0.5f);
-    shockwave_spawn(0, &obj->pts[idx], &up, &col, 0.5f, 14.0f, 1.5f, 1.0f);
-    shockwave_spawn(0, &obj->pts[idx], &up, &col, 0.5f, 13.0f, 1.5f, 1.5f);
-    shockwave_spawn(2, &obj->pts[idx], &up, &col, 0.5f, 12.0f, 0.75f, 0.25f);
-    actor_destroy(obj->f_0x108[idx]);
-    obj->f_0x108[idx] = 0xFFFF;
-    obj->f_0x104[idx] = 0xFFFF;
-    obj->f_0x124++;
+    shockwave_spawn(0, &obj->landedAt[idx], &up, &col, 0.5f, 15.0f, 1.5f, 0.5f);
+    shockwave_spawn(0, &obj->landedAt[idx], &up, &col, 0.5f, 14.0f, 1.5f, 1.0f);
+    shockwave_spawn(0, &obj->landedAt[idx], &up, &col, 0.5f, 13.0f, 1.5f, 1.5f);
+    shockwave_spawn(2, &obj->landedAt[idx], &up, &col, 0.5f, 12.0f, 0.75f, 0.25f);
+    actor_destroy(obj->landed[idx]);
+    obj->landed[idx] = 0xFFFF;
+    obj->flying[idx] = 0xFFFF;
+    obj->numLanded++;
 }
 
-void PowerGen_OnAiReset(Arg_8006dd4c *arg0) {
-    Obj_8006dd4c *s0 = arg0->obj;
+void PowerGen_OnAiReset(PowerGenResetObj *arg0) {
+    PowerGenResetVars *s0 = arg0->obj;
     s32 i;
-    s0->unk125 = 0;
+    s0->state = 0;
     for (i = 0; i < 8; i++) {
-        s0->unkD4[i] = *(s32 *)((u32)(g_Difficulty * 4) + (u32)(s0->unk68) + 0x6C);
+        s0->plateHealth[i] = *(s32 *)((u32)(g_Difficulty * 4) + (u32)(s0->actor) + 0x6C);
     }
-    Ai_InitHealth(s0->unk6C, s0->unk68->unk6C, s0->unk68);
-    Ai_SetMode(s0->unk6C, s0->unk68->unk8C);
+    Ai_InitHealth(s0->ai, s0->actor->health, s0->actor);
+    Ai_SetMode(s0->ai, s0->actor->side);
 }

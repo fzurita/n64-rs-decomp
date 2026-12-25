@@ -27,60 +27,47 @@ typedef struct {
     s32 count;
 } PolyList;
 typedef struct {
-    u8 pad0[0x20];
+    u8 pad0[0xC];
+    u32 flags;
+    u8 pad10[0x10];
     PolyList *polyList;
     Vtx8 *verts;
     Vtx8 *norms;
 } MeshObj;
 typedef struct {
-    u8 pad0[0xC];
-    u32 flags;
-    u8 pad10[0x14];
-    void *verts;
-} MeshObj_u2;
-typedef struct {
     char *name;
+    u8 pad4[0x24];
+    f32 m[3][3];
+    Vec3f pos;
 } ModelInst;
 typedef struct {
-    s16 f0;
-    s16 type;
+    s16 objId;
+    s16 kind;
     ModelInst *inst;
-    MeshObj_u2 **f8;
-    MeshObj_u2 **fC;
-    MeshObj_u2 **f10;
-    MeshObj_u2 **engMesh[2];
+    MeshObj **wnd;
+    MeshObj **crmA;
+    MeshObj **crmB;
+    MeshObj **engMesh[2];
     void *engVerts[2];
     s16 engState[2];
     u8 pad28[4];
-    f32 f2C;
-    f32 f30;
+    f32 minSpeed;
+    f32 maxSpeed;
 } CraftFx;
 typedef struct {
-    u8 pad0[0x24];
-    Vtx8 *verts;
-} MeshObj_u3;
-typedef struct {
-    u8 pad0[0x28];
-    f32 m[3][3];
-    Vec3f pos;
-} ModelInst_u3;
-typedef struct {
-    s32 f0;
-    ModelInst_u3 *f4;
-    void **f8;
-    void **fC;
-    void **f10;
-    MeshObj_u3 **f14;
-    MeshObj_u3 **f18;
-    Vtx8 *f1C;
-    Vtx8 *f20;
+    s32 hdr;
+    ModelInst *inst;
+    MeshObj **wnd;
+    MeshObj **crmA;
+    MeshObj **crmB;
+    MeshObj **engA;
+    MeshObj **engB;
+    Vtx8 *engVertsA;
+    Vtx8 *engVertsB;
     u8 pad24[8];
-    f32 f2C;
-    f32 f30;
-} WaterObj;
-typedef struct {
-    f32 x, y, z;
-} Vec3f_u4;
+    f32 minSpeed;
+    f32 maxSpeed;
+} CraftGlowDraw;
 typedef struct {
     u16 id;
     u8 pad2[0x1A];
@@ -94,32 +81,27 @@ typedef struct {
 } ObjArg;
 typedef struct {
     u8 pad0[4];
-    void *unk4;
-    s32 unk8;
-    void *unkC;
+    void *lodDist;
+    s32 flags;
+    void *inst;
 } EntityObj;
 typedef struct {
     u8 pad0[0x24];
-    Vec3f_u4 vel;
+    Vec3f vel;
 } PhysObj;
 typedef struct {
     u8 pad0[0x4C];
-    Vec3f_u4 pos;
+    Vec3f pos;
 } GlobalShip;
 typedef struct {
-    s16 unk0;
+    s16 flags;
     s16 pad2;
-    f32 unk4;
-    f32 unk8;
-    s32 unkC;
-    s8 unk10;
+    f32 scaleU;
+    f32 scaleV;
+    s32 extraFlags;
+    s8 active;
     u8 pad11[0x28 - 0x11];
-} ObjDesc;
-typedef struct {
-    u8 pad0[4];
-    s16 unk4;
-    s16 unk6;
-} Entry8;
+} HalMaterialDesc;
 
 extern u16 g_GlowNormalKey[16];
 extern u16 g_GlowDirKey[16];
@@ -141,8 +123,8 @@ extern void hal_VecNormalizeTo(Vec3f *, Vec3f *);
 extern s32 string_compare_strlen_bound(const char *, const char *);
 extern void c_memcpy(void *, void *, s32);
 extern s32 sprintf(char *, const char *, ...);
-extern MeshObj_u2 **hob_inst_find_tag_by_name(ModelInst *, const char *);
-extern void hob_mesh_replace_material(MeshObj_u2 *, u16, u16);
+extern MeshObj **hob_inst_find_tag_by_name(ModelInst *, const char *);
+extern void hob_mesh_replace_material(MeshObj *, u16, u16);
 extern s16 Rand_Next(void);
 extern void actor_list_add(u16, ObjArg *);
 extern void actor_destroy(u16);
@@ -152,7 +134,7 @@ extern s32 drive_ring_post_open(s32, s32, s32, s32, s32);
 extern u8 gsys_UnloadResource(s32, s32);
 extern u32 drive_entry_stored_size(s32, s32);
 extern u8 drive_ring_post_read(s32, s32, s32, s32, s32, void *);
-extern u16 hal_MaterialCreateAuto(ObjDesc *, void *, s32);
+extern u16 hal_MaterialCreateAuto(HalMaterialDesc *, void *, s32);
 extern s32 tex_hdr_relocate(void *, void *);
 
 void Glow_MapCanopy(MeshObj *arg0, void *arg1, Vec3f *arg2) {
@@ -338,20 +320,20 @@ void craft_thruster_fx_create(ModelInst *arg0, CraftFx *arg1, u16 arg2) {
         type = 0;
     }
 
-    arg1->type = type;
+    arg1->kind = type;
     if (type < 0) {
         return;
     }
 
     arg1->inst = arg0;
-    arg1->f8 = hob_inst_find_tag_by_name(arg0, "wnd_a");
-    if (arg1->f8 != NULL) {
-        (*arg1->f8)->flags &= ~8;
-        hob_mesh_replace_material(*arg1->f8, 0xFFFF, g_GlowMaterial);
+    arg1->wnd = hob_inst_find_tag_by_name(arg0, "wnd_a");
+    if (arg1->wnd != NULL) {
+        (*arg1->wnd)->flags &= ~8;
+        hob_mesh_replace_material(*arg1->wnd, 0xFFFF, g_GlowMaterial);
     }
 
-    arg1->fC = NULL;
-    arg1->f10 = NULL;
+    arg1->crmA = NULL;
+    arg1->crmB = NULL;
     for (i = 0; i < 2; i++) {
         arg1->engVerts[i] = heap_alloc(0x80, 0);
         sprintf(nameBuf, "eng_%c", i + 'a');
@@ -363,94 +345,94 @@ void craft_thruster_fx_create(ModelInst *arg0, CraftFx *arg1, u16 arg2) {
         arg1->engState[i] = 0;
     }
 
-    switch (arg1->type) {
+    switch (arg1->kind) {
     case 0:
-        arg1->f2C = 3.0f;
-        arg1->f30 = 5.625f;
+        arg1->minSpeed = 3.0f;
+        arg1->maxSpeed = 5.625f;
         break;
     case 1:
-        arg1->f2C = 3.0f;
-        arg1->f30 = 4.5f;
+        arg1->minSpeed = 3.0f;
+        arg1->maxSpeed = 4.5f;
         break;
     case 2:
-        arg1->f2C = 1.875f;
-        arg1->f30 = 3.75f;
+        arg1->minSpeed = 1.875f;
+        arg1->maxSpeed = 3.75f;
         break;
     case 3:
-        arg1->f2C = 2.25f;
-        arg1->f30 = 3.375f;
+        arg1->minSpeed = 2.25f;
+        arg1->maxSpeed = 3.375f;
         break;
     case 4:
-        arg1->f2C = 2.625f;
-        arg1->f30 = 3.5625f;
+        arg1->minSpeed = 2.625f;
+        arg1->maxSpeed = 3.5625f;
         break;
     case 5:
-        arg1->f2C = 2.25f;
-        arg1->f30 = 5.625f;
+        arg1->minSpeed = 2.25f;
+        arg1->maxSpeed = 5.625f;
         break;
     case 6:
-        arg1->f2C = 2.625f;
-        arg1->f30 = 4.5f;
+        arg1->minSpeed = 2.625f;
+        arg1->maxSpeed = 4.5f;
         break;
     case 8:
-        arg1->fC = hob_inst_find_tag_by_name(arg0, "crm_a");
-        if (arg1->fC != NULL) {
-            (*arg1->fC)->flags &= ~8;
+        arg1->crmA = hob_inst_find_tag_by_name(arg0, "crm_a");
+        if (arg1->crmA != NULL) {
+            (*arg1->crmA)->flags &= ~8;
         }
-        arg1->f10 = hob_inst_find_tag_by_name(arg0, "crm_b");
-        if (arg1->f10 != NULL) {
-            (*arg1->f10)->flags &= ~8;
+        arg1->crmB = hob_inst_find_tag_by_name(arg0, "crm_b");
+        if (arg1->crmB != NULL) {
+            (*arg1->crmB)->flags &= ~8;
         }
         /* fallthrough */
     case 7:
-        arg1->f2C = 2.25f;
-        arg1->f30 = 6.0f;
+        arg1->minSpeed = 2.25f;
+        arg1->maxSpeed = 6.0f;
         if (((u32)arg1 << 1) & 1U) {
-            arg1->f0 = i;
+            arg1->objId = i;
         }
         break;
     }
 }
 
-void Glow_Draw(WaterObj *arg0, Vec3f *arg1, f32 arg2) {
+void Glow_Draw(CraftGlowDraw *arg0, Vec3f *arg1, f32 arg2) {
     Vec3f pt;
     f32 t;
     u16 amp;
 
-    t = ((f64)arg2 + 0.5 - (f64)arg0->f2C) / (f64)(arg0->f30 - arg0->f2C);
+    t = ((f64)arg2 + 0.5 - (f64)arg0->minSpeed) / (f64)(arg0->maxSpeed - arg0->minSpeed);
     if (t < 0.0f) {
         t = 0.0f;
     }
     amp = (u16)(t * 1024.0f + 1.0f);
 
-    if (arg0->f8 != NULL) {
-        Glow_MapCanopy(*arg0->f8, arg0->f4->m, arg1);
+    if (arg0->wnd != NULL) {
+        Glow_MapCanopy(*arg0->wnd, arg0->inst->m, arg1);
     }
 
-    if (arg0->fC != NULL) {
+    if (arg0->crmA != NULL) {
         if (g_FrontendActive != 0) {
-            pt.x = arg1->x - arg0->f4->pos.x;
-            pt.y = arg1->y - arg0->f4->pos.y;
-            pt.z = arg1->z - arg0->f4->pos.z;
-            pt.x = arg0->f4->pos.x + pt.x * 0.7f;
-            pt.y = arg0->f4->pos.y + pt.y * 0.7f;
-            pt.z = arg0->f4->pos.z + pt.z * 0.7f;
+            pt.x = arg1->x - arg0->inst->pos.x;
+            pt.y = arg1->y - arg0->inst->pos.y;
+            pt.z = arg1->z - arg0->inst->pos.z;
+            pt.x = arg0->inst->pos.x + pt.x * 0.7f;
+            pt.y = arg0->inst->pos.y + pt.y * 0.7f;
+            pt.z = arg0->inst->pos.z + pt.z * 0.7f;
         } else {
             pt = *arg1;
         }
-        Glow_MapChrome(*arg0->fC, arg0->f4->m, &pt);
-        if (arg0->f10 != NULL) {
-            Glow_MapChrome(*arg0->f10, arg0->f4->m, &pt);
+        Glow_MapChrome(*arg0->crmA, arg0->inst->m, &pt);
+        if (arg0->crmB != NULL) {
+            Glow_MapChrome(*arg0->crmB, arg0->inst->m, &pt);
         }
     }
 
     if (g_RenderFrameCount & 1) {
-        if (arg0->f14 != NULL) {
+        if (arg0->engA != NULL) {
             s32 mod = amp;
-            Vtx8 *base = arg0->f1C;
+            Vtx8 *base = arg0->engVertsA;
             Vtx8 *src = base;
             u16 z = base->z;
-            Vtx8 *dst = (*arg0->f14)->verts;
+            Vtx8 *dst = (*arg0->engA)->verts;
 
             do {
                 src++;
@@ -460,12 +442,12 @@ void Glow_Draw(WaterObj *arg0, Vec3f *arg1, f32 arg2) {
             } while (src->z - base->z < 16);
         }
     } else {
-        if (arg0->f18 != NULL) {
+        if (arg0->engB != NULL) {
             s32 mod = amp;
-            Vtx8 *base = arg0->f20;
+            Vtx8 *base = arg0->engVertsB;
             Vtx8 *src = base;
             u16 z = base->z;
-            Vtx8 *dst = (*arg0->f18)->verts;
+            Vtx8 *dst = (*arg0->engB)->verts;
 
             do {
                 src++;
@@ -486,13 +468,13 @@ s32 Glow_Handler(ObjArg *arg0, u16 arg1, u16 *arg2) {
     switch (arg1) {
         case 1:
             data->id = *arg2;
-            ent = (EntityObj *)Obj_Get(data->id)->unkC;
+            ent = (EntityObj *)Obj_Get(data->id)->inst;
             if (ent == NULL) {
                 actor_destroy(arg0->selfId);
                 return 1;
             }
             craft_thruster_fx_create(ent, data, data->id);
-            ent->unk4 = &k_glow_lod_dists;
+            ent->lodDist = &k_glow_lod_dists;
             actor_list_add(g_ObjListDrawOnly[0], arg0);
             break;
         case 2: {
@@ -503,10 +485,10 @@ s32 Glow_Handler(ObjArg *arg0, u16 arg1, u16 *arg2) {
             break;
         }
         case 4:
-            ent = (EntityObj *)Obj_Get(data->id)->unkC;
+            ent = (EntityObj *)Obj_Get(data->id)->inst;
             if (ent != NULL) {
                 PhysObj *phys = Obj_GetFrame(data->id);
-                Vec3f_u4 pos;
+                Vec3f pos;
                 f32 speed = sqrtf(phys->vel.x * phys->vel.x + phys->vel.y * phys->vel.y + phys->vel.z * phys->vel.z);
                 pos.x = g_ViewCamera->pos.x;
                 pos.y = g_ViewCamera->pos.y;
@@ -522,7 +504,7 @@ u16 Glow_LoadTexture(s32 arg0) {
     extern void *heap_alloc(s32, s32);
     extern void heap_free(void *);
 
-    ObjDesc sp;
+    HalMaterialDesc sp;
     s32 sz;
     s32 handle;
     void *buf;
@@ -535,11 +517,11 @@ u16 Glow_LoadTexture(s32 arg0) {
     gsys_UnloadResource(g_GameThreadId, handle);
     p = (u8 *)buf + 4;
     tex_hdr_relocate(p, p);
-    sp.unk0 = 1;
-    sp.unkC = 0;
-    sp.unk10 = 1;
-    sp.unk4 = 0.2f;
-    sp.unk8 = 1.0f;
+    sp.flags = 1;
+    sp.extraFlags = 0;
+    sp.active = 1;
+    sp.scaleU = 0.2f;
+    sp.scaleV = 1.0f;
     *(u16 *)((u8 *)buf + 0x32) |= 0x300;
     g_GlowMaterial = hal_MaterialCreateAuto(&sp, p, 1);
     heap_free(buf);
@@ -558,18 +540,18 @@ s32 Glow_Create(s32 arg0) {
     return temp_v0;
 }
 
-void Glow_Flicker(Entry8 *arg0, Entry8 *arg1, u16 arg2) {
+void Glow_Flicker(Vtx8 *arg0, Vtx8 *arg1, u16 arg2) {
     s32 mod = arg2;
-    Entry8 *src = arg1;
-    Entry8 *dst = arg0;
-    u16 cur = src->unk4;
+    Vtx8 *src = arg1;
+    Vtx8 *dst = arg0;
+    u16 cur = src->z;
 
     do {
         src++;
-        dst->unk4 = cur - (Rand_Next() % mod);
-        cur = src->unk4;
+        dst->z = cur - (Rand_Next() % mod);
+        cur = src->z;
         dst++;
-    } while ((src->unk4 - arg1->unk4) < 0x10);
+    } while ((src->z - arg1->z) < 0x10);
 }
 
 void Glow_Free(void *arg0) {

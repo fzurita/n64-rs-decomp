@@ -59,11 +59,11 @@ typedef struct {
     f32 vel[3];
     s32 model;
     AiCfg *cfg;
-    void *unk38;
+    void *ai;
     u8 pad3C[0xCF - 0x3C];
-    u8 unkCF;
+    u8 kind;
     u8 padD0[0xDC - 0xD0];
-    f32 unkDC;
+    f32 flash0;
 } AiObj;
 typedef struct {
     s32 pad0;
@@ -74,14 +74,14 @@ typedef struct {
     f32 vel[3];
     s32 model;
     void *cfg;
-    void *unk38;
+    void *ai;
     u8 pad3C[0xE0 - 0x3C];
-    f32 unkE0;
-} AiObj_u3;
+    f32 flash1;
+} ConvoyDualGunVars;
 typedef struct {
     s32 pad0;
-    AiObj_u3 *obj;
-} AiWrap_u3;
+    ConvoyDualGunVars *obj;
+} ConvoyDualGunObj;
 typedef struct {
     f32 x;
     f32 y;
@@ -92,11 +92,11 @@ typedef struct {
     Vec3f fwd;
     Vec3f up;
     Vec3f right;
-} Mat3x4_u5;
+} ConvoyFrame;
 typedef struct {
-    Mat3x4_u5 frame;
+    ConvoyFrame frame;
     u8 pad30[8];
-    void *unk38;
+    void *ai;
     u8 pad3C[0x64 - 0x3C];
     f32 yaw[2];
     f32 pitch[2];
@@ -112,13 +112,13 @@ typedef struct {
 typedef struct {
     u8 pad0[0x1A8];
     SndObj *snd;
-} AiObj_u6;
+} ConvoyMoveAi;
 typedef struct {
     Vec3f pos;
     u8 padC[0x18];
     Vec3f vel;
     u8 pad30[8];
-    AiObj_u6 *ai;
+    ConvoyMoveAi *ai;
     u8 pad3C[0x24];
     f32 scale;
     f32 yaw[2];
@@ -127,7 +127,7 @@ typedef struct {
     u8 kind;
     u8 padD0[4];
     f32 turn_rate;
-} TurretObj_u6;
+} ConvoyMoveVars;
 typedef struct {
     u8 pad0[0x10];
     Vec3f off[2];
@@ -169,7 +169,7 @@ typedef struct {
     u8 type;
     u8 padD0[0xE4 - 0xD0];
     f32 recoil[2];
-} TurretObj_u7;
+} ConvoyDrawVars;
 typedef struct {
     u8 pad0[0x48];
     f32 recoil_scale[2];
@@ -199,7 +199,7 @@ typedef struct {
     void *lodDist;
     u8 pad8[0x20];
     Mat34 local;
-} ModelInst_u8;
+} ConvoyModelInst;
 typedef struct {
     u8 pad0[0x4];
     f32 offsFwd;
@@ -265,7 +265,7 @@ typedef struct {
     Vec3 fwd;
     Vec3 up;
     Vec3 vel;
-    ModelInst_u8 *inst;
+    ConvoyModelInst *inst;
     CraftActor *actor;
     AiRec *ai;
     void *swivel[2];
@@ -297,10 +297,10 @@ typedef struct {
     u8 pad0[4];
     ConvoyVars *data;
     ConvoyVars *frame;
-    ModelInst_u8 *inst;
+    ConvoyModelInst *inst;
     u8 pad10[6];
     u16 id;
-} GameObj_u8;
+} ConvoyGameObj;
 typedef struct {
     void *view;
     u8 pad4[4];
@@ -356,8 +356,8 @@ extern f32 vec3_length(Vec3f *);
 extern f32 hal_VecNormalize(Vec3f *);
 extern void hal_VecNormalizeTo(Vec3f *, Vec3f *);
 extern f32 three_component_dot_product(Vec3f *, Vec3f *);
-extern u8 ai_is_target_in_cone(AiObj_u6 *);
-extern Vec3f *ai_get_target_pose(AiObj_u6 *, Mat3x4 *);
+extern u8 ai_is_target_in_cone(ConvoyMoveAi *);
+extern Vec3f *ai_get_target_pose(ConvoyMoveAi *, Mat3x4 *);
 extern void hal_MtxIdentity(void *);
 extern void matrix_scale_mul(void *, f32, f32, f32);
 extern void quat_to_matrix_convert_b(void *, f32 *);
@@ -367,15 +367,15 @@ extern void c_memcpy(void *, void *, s32);
 extern void rot_matrix_angle_fill(Mat34 *, f32);
 extern void hal_MtxSetScale(Mat34 *, f32, f32, f32);
 extern f32 __sinf(f32);
-extern u16 actor_list_add(u16, GameObj_u8 *);
-extern void actor_list_remove(u16, GameObj_u8 *);
+extern u16 actor_list_add(u16, ConvoyGameObj *);
+extern void actor_list_remove(u16, ConvoyGameObj *);
 extern void actor_destroy(u16);
 extern void *Actor_Find(u8 *);
 extern s32 level_obj_in_despawn_range(ConvoyVars *);
-extern ModelInst_u8 *hob_inst_create(const char *);
-extern void hob_inst_destroy(ModelInst_u8 *);
-extern s32 Model_Draw(void *, ModelInst_u8 *, ConvoyVars *, f32);
-extern void *hob_inst_find_node_by_name(ModelInst_u8 *, void *, void **);
+extern ConvoyModelInst *hob_inst_create(const char *);
+extern void hob_inst_destroy(ConvoyModelInst *);
+extern s32 Model_Draw(void *, ConvoyModelInst *, ConvoyVars *, f32);
+extern void *hob_inst_find_node_by_name(ConvoyModelInst *, void *, void **);
 extern void pose_set_euler(ConvoyVars *, f32, f32, f32);
 extern void ion_spark_spawn(ConvoyVars *, f32);
 extern void Actor_ApplyFlags(s32, s32, s32, s32, s32, s32);
@@ -384,31 +384,31 @@ extern Shadow *shadow_mesh_alloc(f32, f32, u16);
 extern void shadow_mesh_submit(void *, void *, ConvoyVars *, Shadow *);
 extern void shadow_spawn_static_decal(ConvoyVars *, f32, f32, s32);
 extern u16 Player_GetObjId(s32);
-extern void Sfx_AttachCraftGlows(void *, ModelInst_u8 *);
-extern void model_flares_submit(void *, ModelInst_u8 *, void *);
+extern void Sfx_AttachCraftGlows(void *, ConvoyModelInst *);
+extern void model_flares_submit(void *, ConvoyModelInst *, void *);
 extern void random_cone_dir(Vec3 *, Vec3 *, f32, s32, s32, s32);
 extern void vec3_scale_random_range(Vec3 *, f32, f32);
 extern void Sfx_SpawnDebris(Vec3 *, Vec3 *, f32, f32, f32);
 extern void shockwave_spawn_raw(s32, ObjBody *, s32, f32, f32, f32);
-extern void Sfx_FreeGlows(void *, ModelInst_u8 *);
-extern void Sfx_AnimateGlows(void *, ModelInst_u8 *, f32);
+extern void Sfx_FreeGlows(void *, ConvoyModelInst *);
+extern void Sfx_AnimateGlows(void *, ConvoyModelInst *, f32);
 extern void dust_cloud_emitter_spawn(ConvoyVars *, s32, f32, f32, f32, f32);
 extern void weapon_hit_fx_spawn(void *);
 extern void sndUpdateEmitter(void *, ConvoyVars *, Vec3 *, s32);
 extern void L3d_CheckZone(ConvoyVars *, f32, u8 *);
-extern void actor_ai_create(AiRec **, s32, GameObj_u8 *, void (*)(GameObj_u8 *), s32);
+extern void actor_ai_create(AiRec **, s32, ConvoyGameObj *, void (*)(ConvoyGameObj *), s32);
 extern void actor_ai_destroy(AiRec **);
 extern void actor_ai_despawn_if_flagged(AiRec *);
 extern void Speech_Stub(s32);
-extern void Ai_ForwardHit(GameObj_u8 *, void *);
+extern void Ai_ForwardHit(ConvoyGameObj *, void *);
 extern s32 ai_acquire_target(AiRec *, s32, s32, f32);
 extern void Ai_OnDestroyed(AiRec *, s32, CraftActor *, s32, s32 *);
 extern s32 ai_get_hp(AiRec *);
 extern s32 ai_sub_hp(AiRec *, u16);
 extern s32 ai_get_faction(AiRec *);
 extern void ai_clear_target(AiRec *);
-extern void actor_entry_mark_dead(GameObj_u8 *);
-extern void Ai_CountMode1(GameObj_u8 *);
+extern void actor_entry_mark_dead(ConvoyGameObj *);
+extern void Ai_CountMode1(ConvoyGameObj *);
 extern void ai_path_attach_ex(AiRec *, void *, f32, s32, f32, f32, s32);
 extern void ai_path_set_hover_height(AiRec *, s32);
 extern void AiMove_Update(AiRec *, f32);
@@ -416,7 +416,7 @@ extern void ai_path_set_trail_params(AiRec *, f32, u8, u8, u8, s32);
 extern void ai_path_update_flags(AiRec *, s32, s32);
 s32 Convoy_AimGun_A(AiWrap *arg0);
 s32 Convoy_AimGun_B(AiWrap *arg0);
-s32 Convoy_AimGun_C(AiWrap_u3 *arg0);
+s32 Convoy_AimGun_C(ConvoyDualGunObj *arg0);
 s32 Convoy_AimGun_D(AiWrap *arg0);
 
 void Convoy_OnAiReset(GameObj *arg0) {
@@ -472,11 +472,11 @@ s32 Convoy_AimGun_A(AiWrap *arg0) {
     hob_inst_get_hardpoint(obj->model, "a", 0, &mat, 0, 0);
     val = *(f32 *)((u32)(g_Difficulty * 4) + (u32)obj->cfg + 0xDC);
     if (val != 0.0f) {
-        ai_turn_toward_lead_target(obj->unk38, &mat, g_ConvoyGuns[obj->unkCF].fC, val);
+        ai_turn_toward_lead_target(obj->ai, &mat, g_ConvoyGuns[obj->kind].fC, val);
     }
-    if (ai_check_line_of_fire(obj->unk38, &mat, 0, &spd) == 1) {
-        obj->unkDC = 0.0f;
-        ai_fire_projectile(obj->unk38, 0, &mat, &g_ConvoyGuns[obj->unkCF], 1, g_ConvoyGuns[obj->unkCF].fC, spd);
+    if (ai_check_line_of_fire(obj->ai, &mat, 0, &spd) == 1) {
+        obj->flash0 = 0.0f;
+        ai_fire_projectile(obj->ai, 0, &mat, &g_ConvoyGuns[obj->kind], 1, g_ConvoyGuns[obj->kind].fC, spd);
         sndAddEmitter(NULL, obj, obj->vel, 18.0f, 0.5f, 0, 0x47, 0x6E, 0x28);
     }
     return 0;
@@ -495,17 +495,17 @@ s32 Convoy_AimGun_B(AiWrap *arg0) {
     hob_inst_get_hardpoint(obj->model, "a", 0, &mat, 0, 0);
     val = *(f32 *)((u32)(g_Difficulty * 4) + (u32)obj->cfg + 0xDC);
     if (val != 0.0f) {
-        ai_turn_toward_lead_target(obj->unk38, &mat, g_ConvoyGuns[obj->unkCF].fC, val);
+        ai_turn_toward_lead_target(obj->ai, &mat, g_ConvoyGuns[obj->kind].fC, val);
     }
-    if (ai_check_line_of_fire(obj->unk38, &mat, 0, &spd) == 1) {
-        obj->unkDC = 0.0f;
-        ai_fire_projectile(obj->unk38, 2, &mat, &g_ConvoyGuns[obj->unkCF], 1, g_ConvoyGuns[obj->unkCF].fC, spd);
+    if (ai_check_line_of_fire(obj->ai, &mat, 0, &spd) == 1) {
+        obj->flash0 = 0.0f;
+        ai_fire_projectile(obj->ai, 2, &mat, &g_ConvoyGuns[obj->kind], 1, g_ConvoyGuns[obj->kind].fC, spd);
         sndAddEmitter(NULL, obj, obj->vel, 18.0f, 0.4f, 0, 0x47, 0x6E, 0x28);
     }
     return 0;
 }
 
-s32 Convoy_AimGun_C(AiWrap_u3 *arg0) {
+s32 Convoy_AimGun_C(ConvoyDualGunObj *arg0) {
     extern void hob_inst_get_hardpoint(s32, void *, s32, Mat3x4 *, Mat3x4 *, s32);
     extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
 
@@ -513,20 +513,20 @@ s32 Convoy_AimGun_C(AiWrap_u3 *arg0) {
     Mat3x4 mat1;
     Mat3x4 mat2;
     f32 spd;
-    AiObj_u3 *obj = arg0->obj;
+    ConvoyDualGunVars *obj = arg0->obj;
     f32 val;
 
     hob_inst_get_hardpoint(obj->model, "a_b", 0, &mat0, &mat2, 0);
     hob_inst_get_hardpoint(obj->model, "a_b", 1, &mat1, &mat2, 1);
     val = *(f32 *)((u32)(g_Difficulty * 4) + (u32)obj->cfg + 0xDC);
     if (val != 0.0f) {
-        ai_turn_toward_lead_target(obj->unk38, &mat0, g_convoy_gun_c_params.fC, val);
-        ai_turn_toward_lead_target(obj->unk38, &mat1, g_convoy_gun_c_params.fC, val);
+        ai_turn_toward_lead_target(obj->ai, &mat0, g_convoy_gun_c_params.fC, val);
+        ai_turn_toward_lead_target(obj->ai, &mat1, g_convoy_gun_c_params.fC, val);
     }
-    if (ai_check_line_of_fire(obj->unk38, &mat0, 1, &spd) == 1) {
-        obj->unkE0 = 0.0f;
-        ai_fire_projectile(obj->unk38, 0, &mat0, &g_convoy_gun_c_params, 1, g_convoy_gun_c_params.fC, spd);
-        ai_fire_projectile(obj->unk38, 0, &mat1, &g_convoy_gun_c_params, 0, g_convoy_gun_c_params.fC, spd);
+    if (ai_check_line_of_fire(obj->ai, &mat0, 1, &spd) == 1) {
+        obj->flash1 = 0.0f;
+        ai_fire_projectile(obj->ai, 0, &mat0, &g_convoy_gun_c_params, 1, g_convoy_gun_c_params.fC, spd);
+        ai_fire_projectile(obj->ai, 0, &mat1, &g_convoy_gun_c_params, 0, g_convoy_gun_c_params.fC, spd);
         sndAddEmitter(NULL, obj, obj->vel, 18.0f, 0.3f, 0, 0x1C, 0x78, 0x28);
     }
     return 0;
@@ -545,40 +545,40 @@ s32 Convoy_AimGun_D(AiWrap *arg0) {
     hob_inst_get_hardpoint(obj->model, "a", 0, &mat, 0, 0);
     val = *(f32 *)((u32)(g_Difficulty * 4) + (u32)obj->cfg + 0xDC);
     if (val != 0.0f) {
-        ai_turn_toward_lead_target(obj->unk38, &mat, g_ConvoyGuns[obj->unkCF].fC, val);
+        ai_turn_toward_lead_target(obj->ai, &mat, g_ConvoyGuns[obj->kind].fC, val);
     }
-    if (ai_check_line_of_fire(obj->unk38, &mat, 0, &spd) == 1) {
-        obj->unkDC = 0.0f;
-        ai_fire_projectile(obj->unk38, 0, &mat, &g_ConvoyGuns[obj->unkCF], 1, g_ConvoyGuns[obj->unkCF].fC, spd);
+    if (ai_check_line_of_fire(obj->ai, &mat, 0, &spd) == 1) {
+        obj->flash0 = 0.0f;
+        ai_fire_projectile(obj->ai, 0, &mat, &g_ConvoyGuns[obj->kind], 1, g_ConvoyGuns[obj->kind].fC, spd);
         sndAddEmitter(NULL, obj, obj->vel, 19.0f, 0.5f, 0, 0x47, 0x78, 0x28);
     }
     return 0;
 }
 
 void Convoy_UpdateFollowLeader(TurretObj *arg0, f32 arg1) {
-    extern void hal_MtxTransformPoint(Mat3x4_u5 *, Vec3f *, Vec3f *);
-    extern void rot_matrix_angle_neg_call(Mat3x4_u5 *, f32);
-    extern void sincos_rotate_buffer_apply(Mat3x4_u5 *, f32);
+    extern void hal_MtxTransformPoint(ConvoyFrame *, Vec3f *, Vec3f *);
+    extern void rot_matrix_angle_neg_call(ConvoyFrame *, f32);
+    extern void sincos_rotate_buffer_apply(ConvoyFrame *, f32);
     extern u8 ai_has_valid_target(void *);
 
-    Mat3x4_u5 saved;
-    Mat3x4_u5 rot;
+    ConvoyFrame saved;
+    ConvoyFrame rot;
     s32 i;
 
     for (i = 0; i < 2; i++) {
-        if (ai_has_valid_target(arg0->unk38) == 1) {
+        if (ai_has_valid_target(arg0->ai) == 1) {
             saved = arg0->frame;
             sincos_rotate_buffer_apply(&rot, arg0->pitch[i]);
             rot_matrix_angle_neg_call(&rot, arg0->yaw[i]);
             hal_MtxTransformPoint(&rot, &saved.fwd, &arg0->frame.fwd);
             hal_MtxTransformPoint(&rot, &saved.up, &arg0->frame.up);
-            if (ai_is_target_in_alt_cone(arg0->unk38) == 1) {
+            if (ai_is_target_in_alt_cone(arg0->ai) == 1) {
                 switch (i) {
                     case 0:
-                        ai_update_weapon(arg0->unk38, arg1, 0.0f, 0);
+                        ai_update_weapon(arg0->ai, arg1, 0.0f, 0);
                         break;
                     case 1:
-                        ai_update_weapon(arg0->unk38, arg1, 0.0f, 1);
+                        ai_update_weapon(arg0->ai, arg1, 0.0f, 1);
                         break;
                 }
             }
@@ -606,8 +606,8 @@ static __inline__ f32 signed_angle(Vec3f *u, Vec3f *v) {
     return ang;
 }
 
-static __inline__ void start_turret_snd(TurretObj_u6 *arg0) {
-    extern void sndAddEmitterEx(SndObj *, TurretObj_u6 *, Vec3f *, f32, f32, s32, s32, s32, s32, s32);
+static __inline__ void start_turret_snd(ConvoyMoveVars *arg0) {
+    extern void sndAddEmitterEx(SndObj *, ConvoyMoveVars *, Vec3f *, f32, f32, s32, s32, s32, s32, s32);
 
     SndObj *snd = arg0->ai->snd;
     if (snd->snd_active == 0) {
@@ -627,13 +627,13 @@ static __inline__ void start_turret_snd(TurretObj_u6 *arg0) {
     }
 }
 
-void Convoy_UpdateMove(TurretObj_u6 *arg0, f32 arg1) {
+void Convoy_UpdateMove(ConvoyMoveVars *arg0, f32 arg1) {
     extern void hal_MtxTransformPoint(Mat3x4 *, Vec3f *, Vec3f *);
     extern void rot_matrix_angle_neg_call(Mat3x4 *, f32);
     extern void sincos_rotate_buffer_apply(Mat3x4 *, f32);
-    extern void pose_to_mtx34_scaled(Mat3x4 *, TurretObj_u6 *, f32);
+    extern void pose_to_mtx34_scaled(Mat3x4 *, ConvoyMoveVars *, f32);
     extern void _sndRemoveEmitter(SndObj *);
-    extern u8 ai_has_valid_target(AiObj_u6 *);
+    extern u8 ai_has_valid_target(ConvoyMoveAi *);
     extern TurretDef g_ConvoyTurrets[];
 
     Mat3x4 mat;
@@ -772,11 +772,11 @@ void Convoy_UpdateMove(TurretObj_u6 *arg0, f32 arg1) {
     }
 }
 
-void Convoy_UpdateDrawFrames(TurretObj_u7 *arg0, f32 arg1) {
+void Convoy_UpdateDrawFrames(ConvoyDrawVars *arg0, f32 arg1) {
     extern void vec3_add_inplace(void *, f32, f32, f32);
     extern void sincos_rotate_buffer_scaled(void *, f32);
     extern void rot_matrix_angle_neg_call(void *, f32);
-    extern void pose_to_mtx34_scaled(void *, TurretObj_u7 *, s32);
+    extern void pose_to_mtx34_scaled(void *, ConvoyDrawVars *, s32);
     extern TypeRec g_ConvoyTurrets[];
 
     s32 i;
@@ -856,7 +856,7 @@ static inline void Convoy_UpdateSpin(ConvoyVars *convoy, f32 dt) {
     convoy->pos.z += out.z;
 }
 
-s32 Convoy_Handler(GameObj_u8 *obj, u16 msg, void *data) {
+s32 Convoy_Handler(ConvoyGameObj *obj, u16 msg, void *data) {
     extern void vec3_add_inplace(Mat34 *, f32, f32, f32);
     extern void sincos_rotate_buffer_scaled(Mat34 *, f32);
     extern void rot_matrix_angle_neg_call(Mat34 *, f32);

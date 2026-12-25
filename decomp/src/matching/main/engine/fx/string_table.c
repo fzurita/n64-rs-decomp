@@ -1,14 +1,14 @@
 /* Merged Pure-C TU: main/engine/fx/string_table (7 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
-typedef struct { u16 numLangs; u16 numStrings; u32 langOffset[6]; } TextHdr_8004cea0;
-typedef struct { u8 pad[6]; u8 lang; } S1710_8004cea0;
+typedef struct { u16 numLangs; u16 numStrings; u32 langOffset[6]; } StringTableHdr;
+typedef struct { u8 pad[6]; u8 lang; } GameInfoLang;
 
 extern s32 g_string_table_res_handle;
-extern S1710_8004cea0 g_GameInfo;
+extern GameInfoLang g_GameInfo;
 extern s32 g_data_drive;
 extern s32 g_GameThreadId;
-extern TextHdr_8004cea0 g_string_table_hdr;
+extern StringTableHdr g_string_table_hdr;
 extern u16 g_string_table_count;
 
 extern void *heap_alloc(u32, s32);

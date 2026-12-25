@@ -4,8 +4,8 @@
 typedef struct {
     u16 prev;
     u16 next;
-    s32 unk4;
-    s32 unk8;
+    s32 kindCell;
+    s32 data;
 } NodeC;
 typedef struct {
     f32 x;
@@ -97,14 +97,14 @@ typedef struct {
 typedef struct {
     u8 pad0[0x14];
     Vec3f origin;
-} TerrainInfo_u7;
+} TerrainOriginInfo;
 typedef struct {
     u8 pad0[0x20];
     u8 patch;
-} TileObj_u7;
+} TilePatchObj;
 typedef struct {
     u8 pad0[0x14];
-    TileObj_u7 *tile;
+    TilePatchObj *tile;
 } VisibleTile;
 typedef struct {
     u8 pad0[2];
@@ -116,8 +116,8 @@ typedef struct {
     TileInfo *tiles;
     u8 pad8[0x18];
     f32 originX;
-    f32 unk24;
-    f32 unk28;
+    f32 boxMaxX;
+    f32 boxSizeX;
     f32 originZ;
     u8 pad30[8];
     u16 width;
@@ -129,10 +129,10 @@ typedef struct {
     s8 minH;
     s8 maxH;
     s8 h[5][5];
-} TileInfo_u10;
+} HmpTileInfo;
 typedef struct {
-    u16 unk0;
-    u16 unk2;
+    u16 code;
+    u16 material;
 } TexEntry;
 typedef struct {
     Vec3f color;
@@ -156,7 +156,7 @@ typedef struct {
     u32 pad14;
     u16 numTiles;
     u16 numTex;
-    TileInfo_u10 *tiles;
+    HmpTileInfo *tiles;
     WorldLightTable *lightTable;
     u16 width;
     u16 height;
@@ -174,7 +174,7 @@ struct HalLight {
 };
 typedef struct {
     u16 *tileGrid;
-    TileInfo_u10 *tiles;
+    HmpTileInfo *tiles;
     u16 *cellHeads;
     u16 *texTable;
     f32 heightScale;
@@ -212,7 +212,7 @@ struct HalNode {
     HalNode *parent;
     HalNode *children;
     HalObject *objects;
-    s32 unk_14;
+    s32 userFlags;
     u32 pad18;
     Matrix local;
 };
@@ -247,35 +247,34 @@ typedef struct {
 typedef struct {
     u8 pad0[0x10];
     f32 heightScale;
-} TerrainInfo_u11;
+} TerrainScaleInfo;
 typedef struct {
     u8 pad0[2];
     u8 flags;
     s8 minY;
     s8 maxY;
     s8 h[25];
-} TileInfo_u12;
+} FlatTileInfo;
 typedef struct {
     u16 *grid;
-    TileInfo_u12 *tiles;
+    FlatTileInfo *tiles;
     u8 pad8[0x30];
     u16 width;
     u16 height;
-} WorldMap_u12;
+} FlatWorldMap;
 typedef struct {
     u8 pad0[0x18];
     u16 numTiles;
 } WorldHeader;
-typedef struct { u8 pad[0x18]; u16 f18; } World_8003c758;
 typedef struct {
     u8 pad0[0x50];
     f32 y;
 } ShipPos;
 typedef struct {
     u8 pad0[0x28];
-    f32 unk28;
+    f32 zFar;
 } FogOut;
-typedef struct { u8 pad[8]; void *f8; void *fC; } S_8003ca98;
+typedef struct { u8 pad[8]; void *cellHeads; void *texTable; } WorldMapRefs;
 
 extern u16 g_MapNodeFree;
 extern u16 g_MapNodeUsed;
@@ -375,7 +374,7 @@ void World_InitMapNodes(s32 arg0) {
     for (i = 0; i < arg0; i++) {
         map_nodes_pool[i].prev = i - 1;
         map_nodes_pool[i].next = i + 1;
-        map_nodes_pool[i].unk8 = 0;
+        map_nodes_pool[i].data = 0;
     }
     inv = 0xFFFF;
     g_MapNodeUsed = inv;
@@ -927,7 +926,7 @@ s32 World_LinkPatches(SortNode *arg0, DrawPatch **arg1) {
 
 void *World_Draw(Vec3f *centre, void **nearList, f32 fovDeg) {
     extern void hal_VecNormalize(Vec3f *);
-    extern TerrainInfo_u7 world_hmap;
+    extern TerrainOriginInfo world_hmap;
     extern ViewCam *g_ViewCamera;
 
     Matrix m;
@@ -1072,7 +1071,7 @@ s32 World_Load(const s32 arg0, char *arg1, char *arg2) {
     drive_ring_post_read(g_GameThreadId, 0, fd, 0, sz, world_map);
     gsys_UnloadResource(g_GameThreadId, fd);
 
-    world_map->tiles = (TileInfo_u10 *)((u8 *)world_map->tiles + (u32)world_map);
+    world_map->tiles = (HmpTileInfo *)((u8 *)world_map->tiles + (u32)world_map);
     world_map->lightTable = (WorldLightTable *)((u8 *)world_map->lightTable + (u32)world_map);
     world_hmap.tileGrid = world_map->tileGrid;
     world_hmap.tiles = world_map->tiles;
@@ -1235,7 +1234,7 @@ s32 World_Load(const s32 arg0, char *arg1, char *arg2) {
 s32 World_Handler(GameObj *obj, u16 msg, void *arg2) {
     extern void *heap_alloc(s32, s32);
     extern void hal_VecNormalize(Vec3f *);
-    extern TerrainInfo_u11 world_hmap;
+    extern TerrainScaleInfo world_hmap;
     extern u32 g_HalRenderEnableMask;
     extern u32 g_HalRenderDisableMask;
 
@@ -1267,7 +1266,7 @@ s32 World_Handler(GameObj *obj, u16 msg, void *arg2) {
         wv->node.prev = NULL;
         wv->node.next = NULL;
         wv->node.objects = &wv->farObj;
-        wv->node.unk_14 = 0;
+        wv->node.userFlags = 0;
         hal_MtxIdentity(&wv->node.local);
         matrix_scale_mul(&wv->node.local, 1.0f, world_hmap.heightScale * 0.0625f, 1.0f);
         wv->frames = 0;
@@ -1350,7 +1349,7 @@ s32 World_Handler(GameObj *obj, u16 msg, void *arg2) {
 
 void World_FlattenTiles(s32 arg0) {
     extern void *heap_alloc(s32, s32);
-    extern WorldMap_u12 world_hmap;
+    extern FlatWorldMap world_hmap;
     extern WorldHeader *world_map;
 
     u8 *mask;
@@ -1359,7 +1358,7 @@ void World_FlattenTiles(s32 arg0) {
     s32 z;
     s32 m;
     s32 i;
-    TileInfo_u12 *tile;
+    FlatTileInfo *tile;
 
     mask = heap_alloc(world_map->numTiles, 0);
     mem_fill_byte_fast(mask, 0xFF, world_map->numTiles);
@@ -1500,7 +1499,7 @@ void World_Init(s32 arg0) {
     extern s32 sprintf(char *, char *, ...);
     extern u8 world_hmap[];
     extern void *sorted_pool;
-    extern World_8003c758 *world_map;
+    extern WorldHeader *world_map;
     extern s32 g_HalRenderEnableMask;
     extern s32 g_HalRenderDisableMask;
 
@@ -1516,7 +1515,7 @@ void World_Init(s32 arg0) {
     level_objects_load(g_WorldName);
     sprintf(buf, "%s/ref_TM", g_WorldName);
     Glow_LoadTexture(buf);
-    Water_Init(world_hmap, world_map->f18);
+    Water_Init(world_hmap, world_map->numTiles);
     g_WorldFogBase = 0.9f;
     if (g_CurrentLevelId == 2) {
         g_WorldFogBase = 0.3f;
@@ -1562,18 +1561,18 @@ void World_UpdateLod(FogOut *arg0) {
         g_world_patch_min_split_dist_sq = (v * v) * g_WorldDistNear * g_WorldDistNear;
     }
     f = (g_WorldDistNear - g_WorldDistNear * 0.25f) + 1.0f;
-    arg0->unk28 = f + f;
+    arg0->zFar = f + f;
 }
 
 void World_Shutdown(void) {
-    extern S_8003ca98 world_hmap;
+    extern WorldMapRefs world_hmap;
     extern void *sorted_pool;
     extern void *world_map;
     extern void *map_nodes_pool;
 
     if (world_map != NULL) {
-        heap_free(world_hmap.f8);
-        heap_free(world_hmap.fC);
+        heap_free(world_hmap.cellHeads);
+        heap_free(world_hmap.texTable);
         heap_free(world_map);
         world_map = NULL;
     }

@@ -8,7 +8,7 @@ typedef struct {
     u16 h;
     u16 pad_2C;
     u16 flags;
-} Tex_8006edb0;
+} HobTex;
 
 extern void *heap_alloc(s32, s32);
 extern void heap_free(void *);
@@ -48,7 +48,7 @@ void hob_tex_sample_2x2_rgb(u16 *out, u8 *img, s32 stride, f32 x, f32 y) {
     out[2] = (out[2] + 2) >> 2;
 }
 
-s32 hob_tex_downsample_half(Tex_8006edb0 *arg0) {
+s32 hob_tex_downsample_half(HobTex *arg0) {
     u16 rgb[3];
     s32 h16;
     s32 w16;

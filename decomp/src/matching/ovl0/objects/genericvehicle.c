@@ -5,32 +5,27 @@ typedef struct {
     f32 x;
     f32 y;
     f32 z;
-} Vec3_800da4c0;
+} Vec3;
 typedef struct {
-    Vec3_800da4c0 pos;
-    Vec3_800da4c0 dir;
-    Vec3_800da4c0 up;
-    Vec3_800da4c0 vel;
-} Body_800da4c0;
+    Vec3 pos;
+    Vec3 dir;
+    Vec3 up;
+    Vec3 vel;
+} ObjBody;
 typedef struct {
     u8 pad0[0x198];
     u16 myId;
-} Ai_800da4c0;
+} VehicleAi;
 typedef struct {
-    Body_800da4c0 body;
+    ObjBody body;
     s32 inst;
     u8 pad34[4];
-    Ai_800da4c0 *ai;
+    VehicleAi *ai;
     s16 kind;
     u16 pad3E;
     f32 radius;
-    f32 unk44;
-} Obj_800da4c0;
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3;
+    f32 scale;
+} VehicleFxVars;
 typedef struct {
     f32 m[12];
 } Mat34;
@@ -141,7 +136,7 @@ typedef struct {
             u8 flagValue;
         } wait;
         struct {
-            u32 unk0;
+            u32 pad0;
             f32 speed;
             f32 minSpeed;
             f32 blendTime;
@@ -158,15 +153,15 @@ extern VehicleShadowDef g_VehicleShadowDefs[];
 
 extern double fabs(double);
 extern s32 Rand_Next(void);
-extern s32 Shockwave_Spawn(Obj_800da4c0 *);
-extern s32 ion_spark_spawn(Obj_800da4c0 *, f32);
-extern void coll_model_world_center_get(s32, Vec3_800da4c0 *);
-extern s32 shadow_spawn_static_decal(Obj_800da4c0 *, f32, f32, s32);
-extern s32 random_cone_dir(Vec3_800da4c0 *, Vec3_800da4c0 *, f32, s32, s32, s32);
-extern s32 vec3_scale_random_range(Vec3_800da4c0 *, f32, f32);
-extern s32 Sfx_SpawnDebris(Vec3_800da4c0 *, Vec3_800da4c0 *, f32, f32, f32);
-extern s32 shockwave_spawn_raw(s32, Body_800da4c0 *, s32, f32, f32, f32);
-extern void actor_local_to_world_pos(u16, Vec3_800da4c0 *, s32);
+extern s32 Shockwave_Spawn(VehicleFxVars *);
+extern s32 ion_spark_spawn(VehicleFxVars *, f32);
+extern void coll_model_world_center_get(s32, Vec3 *);
+extern s32 shadow_spawn_static_decal(VehicleFxVars *, f32, f32, s32);
+extern s32 random_cone_dir(Vec3 *, Vec3 *, f32, s32, s32, s32);
+extern s32 vec3_scale_random_range(Vec3 *, f32, f32);
+extern s32 Sfx_SpawnDebris(Vec3 *, Vec3 *, f32, f32, f32);
+extern s32 shockwave_spawn_raw(s32, ObjBody *, s32, f32, f32, f32);
+extern void actor_local_to_world_pos(u16, Vec3 *, s32);
 extern void heap_free(void *);
 extern void hal_MtxTransformPoint(Mat34 *, Vec3 *, Vec3 *);
 extern void vec3_add_inplace(Mat34 *, f32, f32, f32);
@@ -214,12 +209,12 @@ extern void ai_path_set_speed(s32, f32, f32, f32, u8);
 extern s32 Ai_InitHealth(s32, void *, void *);
 void Vehicle_InitVars(GameObj *arg0);
 
-void Vehicle_SpawnEffects(Obj_800da4c0 *arg0) {
-    Body_800da4c0 b;
-    Vec3_800da4c0 hitDir;
-    Vec3_800da4c0 center;
-    Vec3_800da4c0 p;
-    Vec3_800da4c0 v;
+void Vehicle_SpawnEffects(VehicleFxVars *arg0) {
+    ObjBody b;
+    Vec3 hitDir;
+    Vec3 center;
+    Vec3 p;
+    Vec3 v;
     s32 i;
     s32 count;
 
@@ -244,7 +239,7 @@ void Vehicle_SpawnEffects(Obj_800da4c0 *arg0) {
             d = fabs(((f32)(Rand_Next() & 0x7F) - 64.0f) / 320.0f) + 0.20000000298023224;
             Sfx_SpawnDebris(&p, &v, a, c, d);
         }
-        shadow_spawn_static_decal(arg0, arg0->unk44, arg0->unk44 * 1.5f, 12);
+        shadow_spawn_static_decal(arg0, arg0->scale, arg0->scale * 1.5f, 12);
         break;
     case 1:
         b.up = arg0->body.up;
@@ -268,7 +263,7 @@ void Vehicle_SpawnEffects(Obj_800da4c0 *arg0) {
             d = fabs(((f32)(Rand_Next() & 0x7F) - 64.0f) / 320.0f) + 0.20000000298023224;
             Sfx_SpawnDebris(&p, &v, a, c, d);
         }
-        shadow_spawn_static_decal(arg0, arg0->unk44 * 6.0f, arg0->unk44 * 10.0f, 12);
+        shadow_spawn_static_decal(arg0, arg0->scale * 6.0f, arg0->scale * 10.0f, 12);
         break;
     case 2:
         ion_spark_spawn(arg0, arg0->radius * 3.0f);

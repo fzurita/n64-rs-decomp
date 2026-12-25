@@ -34,26 +34,17 @@ typedef struct {
     u8 hasSound;
     u8 soundLooping;
     s32 soundHandle;
-} MissileVars;
+} MissileSteerVars;
 typedef struct {
-    f32 x, y, z;
-} Vec3f_u1;
-typedef struct {
-    f32 w, x, y, z;
-} Quat_u1;
-typedef struct {
-    s32 unk0;
-    Vec3f_u1 pos;
-    Vec3f_u1 fwd;
-    Vec3f_u1 up;
-    Vec3f_u1 vel;
+    s32 inst;
+    Vec3f pos;
+    Vec3f fwd;
+    Vec3f up;
+    Vec3f vel;
     u8 pad34[0x24];
     f32 speed;
     f32 fallVel;
 } FallObj;
-typedef struct {
-    f32 x, y, z, w;
-} Quat_u2;
 typedef struct {
     Vec3f pos;
     Vec3f fwd;
@@ -69,7 +60,7 @@ typedef struct {
     f32 damage;
     u8 pad5C[0x67];
     u8 passTarget;
-} MissileVars_u2;
+} MissileSplitVars;
 typedef struct {
     s8 tag[5];
 } Tag5;
@@ -94,7 +85,7 @@ typedef struct {
     f32 turnRate;
     u8 mode;
     u8 pad15[11];
-} MissileModifyMsg;
+} MissileSplitMsg;
 typedef struct {
     f32 x, y, z;
 } Vec3;
@@ -106,7 +97,7 @@ typedef struct {
 typedef struct {
     ObjFrame frame;
     Vec3 vel;
-} ObjBody_u3;
+} ObjFrameBody;
 typedef struct {
     u8 pad00[0x48];
     f32 radiusSq;
@@ -168,13 +159,13 @@ typedef struct {
     u8 mode;           /* +0x14 */
     u8 pad15[3];
     f32 value;         /* +0x18 */
-} MissileModifyMsg_u3;
+} MissileModifyMsg;
 typedef struct {
     u8 raw[0x44];
 } SndEmitter;
 typedef struct {
     ModelInst *inst;   /* +0x00 */
-    ObjBody_u3 body;      /* +0x04..0x33 */
+    ObjFrameBody body;    /* +0x04..0x33 */
     Vec3 scale;        /* +0x34..0x3F */
     f32 age;           /* +0x40 */
     u16 ownerId;       /* +0x44 */
@@ -202,9 +193,9 @@ typedef struct {
     SndEmitter emitter;/* +0x7C..0xBF */
     u8 soundSlot;      /* +0xC0 */
     u8 splits;         /* +0xC1 */
-    u8 unkC2;          /* +0xC2 */
+    u8 isClusterPart;  /* +0xC2 */
     u8 passTarget;     /* +0xC3 */
-} MissileVars_u3;
+} MissileVars;
 
 extern s32 g_HeightCache;
 extern s32 k_cluster_submissile_scale;
@@ -228,7 +219,7 @@ extern f32 hal_VecNormalize(Vec3f *);
 extern f32 hal_VecNormalizeTo(Vec3f *, Vec3f *);
 extern double fabs(double);
 extern void c_memcpy(void *, void *, s32);
-extern void hal_QuatMul(Quat_u2 *, Quat_u2 *, Quat_u2 *);
+extern void hal_QuatMul(Quat *, Quat *, Quat *);
 extern void actor_send_msg(u16, s32, void *);
 extern u16 weapon_fire_projectile(s32, u16, ObjBody *, void *, s32, f32, f32);
 extern s32 spatial_cone_query_entities(PickQuery *);
@@ -244,7 +235,7 @@ extern ModelInst *hob_inst_create(void *);
 extern void hob_inst_destroy(ModelInst *);
 extern void Model_Draw(void *, ModelInst *, ObjFrame *, f32);
 extern void pose_to_mtx34_vec_scale(f32 *, ObjFrame *, Vec3 *);
-extern u16 Weapon_FindTargetNear(ObjBody_u3 *, u16, f32, u16, u16, WorldHit *);
+extern u16 Weapon_FindTargetNear(ObjFrameBody *, u16, f32, u16, u16, WorldHit *);
 extern void Shockwave_Spawn(Vec3 *);
 extern void explosion_spawn(Vec3 *);
 extern void ion_spark_spawn(void *, f32);
@@ -255,7 +246,7 @@ extern u16 ribbon_trail_spawn(u16, f32, s32, Vec3 *, u8 *, s32, s32);
 extern void ribbon_trail_stop(u16);
 extern void sndUpdateEmitter(SndEmitter *, Vec3 *, Vec3 *, s32);
 
-void missile_update_guidance(MissileVars *arg0, Vec3f *arg1, f32 arg2) {
+void missile_update_guidance(MissileSteerVars *arg0, Vec3f *arg1, f32 arg2) {
     extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
     extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
     extern f32 vec3_length(Vec3f *);
@@ -388,16 +379,16 @@ void missile_update_guidance(MissileVars *arg0, Vec3f *arg1, f32 arg2) {
 }
 
 void Missile_Turn(FallObj *arg0, f32 arg1) {
-    extern void hal_VecCross(Vec3f_u1 *, Vec3f_u1 *, Vec3f_u1 *);
-    extern void quat_rotate_vector(Quat_u1 *, Vec3f_u1 *, Vec3f_u1 *);
-    extern void quat_from_unit_axis_angle(Quat_u1 *, Vec3f_u1 *, f32);
-    extern f32 vec3_length(Vec3f_u1 *);
-    extern f32 three_component_dot_product(Vec3f_u1 *, Vec3f_u1 *);
-    extern void basis_orthonormalize(Vec3f_u1 *);
+    extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
+    extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
+    extern void quat_from_unit_axis_angle(Quat *, Vec3f *, f32);
+    extern f32 vec3_length(Vec3f *);
+    extern f32 three_component_dot_product(Vec3f *, Vec3f *);
+    extern void basis_orthonormalize(Vec3f *);
 
-    Vec3f_u1 down = { 0.0f, 1.0f, 0.0f };
-    Quat_u1 q;
-    Vec3f_u1 axis;
+    Vec3f down = { 0.0f, 1.0f, 0.0f };
+    Quat q;
+    Vec3f axis;
     f32 ang;
 
     ang = math_acos_via_asin_complement(three_component_dot_product(&down, &arg0->fwd)) * 57.29578f;
@@ -457,10 +448,10 @@ static inline s32 Missile_PickTarget(ObjBody *body, s32 count, f32 w, f32 h, u16
     return n;
 }
 
-s32 missile_split_cluster_warheads(MissileVars_u2 *arg0, f32 arg1) {
+s32 missile_split_cluster_warheads(MissileSplitVars *arg0, f32 arg1) {
     extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
-    extern void quat_rotate_vector(Quat_u2 *, Vec3f *, Vec3f *);
-    extern void quat_from_unit_axis_angle(Quat_u2 *, Vec3f *, f32);
+    extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
+    extern void quat_from_unit_axis_angle(Quat *, Vec3f *, f32);
 
     u16 targets[7];
 
@@ -469,10 +460,10 @@ s32 missile_split_cluster_warheads(MissileVars_u2 *arg0, f32 arg1) {
     }
 
     {
-        MissileModifyMsg msg;
-        Quat_u2 tilt;
-        Quat_u2 spin;
-        Quat_u2 rot;
+        MissileSplitMsg msg;
+        Quat tilt;
+        Quat spin;
+        Quat rot;
         Vec3f axis;
         ObjBody launch;
         s32 i;
@@ -521,12 +512,12 @@ s32 missile_actor_handler(GameObj *obj, u16 msg, void *data) {
     extern void _sndRemoveEmitter(SndEmitter *);
     extern u8 g_missile_snd_free_slots[];
 
-    MissileVars_u3 *v = (MissileVars_u3 *)obj->data;
+    MissileVars *v = (MissileVars *)obj->data;
     DLightParams lp;
     Vec3 offset;
     WorldHit hit;
     ObjHitMsg m;
-    ObjBody_u3 aim;
+    ObjFrameBody aim;
 
     switch (msg) {
     case 1: {
@@ -573,7 +564,7 @@ s32 missile_actor_handler(GameObj *obj, u16 msg, void *data) {
         if (g_InFrontend != 0) {
             v->burnTime = 0.8f;
         }
-        v->unkC2 = 0;
+        v->isClusterPart = 0;
         v->passTarget = 0;
         v->targetIsPlayer = 0;
         v->soundSlot = 0xFF;
@@ -683,11 +674,11 @@ straight:
                 if (id != 0xFFFF) {
                     GameObj *target = Obj_Get(id);
                     if (target->inst != NULL) {
-                        aim = *(ObjBody_u3 *)target->frame;
+                        aim = *(ObjFrameBody *)target->frame;
                         coll_model_world_center_get(target->inst, &aim.frame.pos);
                         missile_update_guidance(v, &aim, dt);
                     } else {
-                        missile_update_guidance(v, (ObjBody_u3 *)target->frame, dt);
+                        missile_update_guidance(v, (ObjFrameBody *)target->frame, dt);
                     }
                 } else {
                     v->homing = 0;
@@ -760,7 +751,7 @@ explode:
         }
         return 1;
     case 10: {
-        MissileModifyMsg_u3 *mc = (MissileModifyMsg_u3 *)data;
+        MissileModifyMsg *mc = (MissileModifyMsg *)data;
         switch (mc->kind) {
         case 0:
             if (v->type == 14) {
@@ -806,7 +797,7 @@ explode:
             v->homeDelay = mc->value;
             break;
         case 5:
-            v->unkC2 = 1;
+            v->isClusterPart = 1;
             break;
         }
         return 1;

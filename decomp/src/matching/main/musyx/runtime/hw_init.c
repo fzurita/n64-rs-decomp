@@ -26,80 +26,6 @@ typedef struct STUDIO_OBJ_RS {
 } STUDIO_OBJ_RS;
 typedef struct HW_VOICE_RS {
     u8 active;
-    u8 pad_01[0x5F];
-    u8 channel;
-    u8 breakFlag;
-    u8 pad_62[6];
-} HW_VOICE_RS;
-typedef struct HW_VOICE_RS_u5 {
-    u8 active;
-    u8 keyOn;
-    u16 flags;
-    u16 pitch;
-    u16 pad_06;
-    f64 pos;
-    u32 curOff;
-    u32 startOff;
-    s16 old[4];
-    u16 atime;
-    u16 dtime;
-    f32 slevel;
-    u16 rtime;
-    u16 pad_2A;
-    u32 addr;
-    u32 length;
-    u32 loopStart;
-    u32 loopLength;
-    u32 loopMode;
-    s16 new[4];
-    u16 envTime;
-    u16 pad_4A;
-    f32 curLevel;
-    u32 envPos;
-    f32 envTarget;
-    f32 envStart;
-    u8 envState;
-    u8 compType;
-    u8 pad_5E[10];
-} HW_VOICE_RS_u5;
-typedef struct HW_VOICE_RS_u6 {
-    u8 active;
-    u8 keyOn;
-    u16 flags;
-    u16 pitch;
-    u16 pad_06;
-    f64 pos;
-    u32 curOff;
-    u32 startOff;
-    s16 old[4];
-    u16 atime;
-    u16 dtime;
-    f32 slevel;
-    u16 rtime;
-    u16 pad_2A;
-    u32 addr;
-    u32 length;
-    u32 loopStart;
-    u32 loopLength;
-    u32 loopMode;
-    u8 pad_40[0x28];
-} HW_VOICE_RS_u6;
-typedef struct VoiceRtSampleEntry {
-    u32 flags;
-    u32 sample_key;
-    u32 buf_addr;
-} VoiceRtSampleEntry;
-typedef struct HwStreamBlkNode {
-    F5Ptr32 next;
-    F5Ptr32 prev;
-} HwStreamBlkNode;
-typedef struct VOICE_RT_RS {
-    u32 len;
-    u32 src;
-    u32 dst;
-} VOICE_RT_RS;
-typedef struct HW_VOICE_RS_u12 {
-    u8 active;
     u8 keyOn;
     u16 flags;
     u16 pitch;
@@ -131,7 +57,21 @@ typedef struct HW_VOICE_RS_u12 {
     u8 channel;
     u8 breakFlag;
     u8 pad_62[6];
-} HW_VOICE_RS_u12;
+} HW_VOICE_RS;
+typedef struct VoiceRtSampleEntry {
+    u32 flags;
+    u32 sample_key;
+    u32 buf_addr;
+} VoiceRtSampleEntry;
+typedef struct HwStreamBlkNode {
+    F5Ptr32 next;
+    F5Ptr32 prev;
+} HwStreamBlkNode;
+typedef struct VOICE_RT_RS {
+    u32 len;
+    u32 src;
+    u32 dst;
+} VOICE_RT_RS;
 typedef struct VOICE_SUB_RS {
     s32 vol[4];
     s32 delta[4];
@@ -170,70 +110,9 @@ typedef struct VOICE_REC_RS {
     u32 studio_obj;
     VOICE_SUB_RS sub[32];
 } VOICE_REC_RS;
-typedef struct VOICE_SUB_RS_u13 {
-    u8 pad_00[0x2C];
-    u16 src0_len;
-    u8 pad_2E[0x16];
-    u32 out_buf;
-    u8 pad_48[8];
-} VOICE_SUB_RS_u13;
-typedef struct VOICE_REC_RS_u13 {
-    u16 cnt;
-    u16 seal_idx;
-    u32 mask;
-    u32 mix_buf;
-    u32 studio_obj;
-    VOICE_SUB_RS_u13 sub[32];
-} VOICE_REC_RS_u13;
-typedef struct STUDIO_OBJ_RS_u13 {
-    u32 buf_base;
-    u32 num_samples;
-} STUDIO_OBJ_RS_u13;
-typedef struct HW_VOICE_RS_u14 {
-    u8 active;
-    u8 keyOn;
-    u16 flags;
-    u16 pitch;
-    u16 pad_06;
-    f64 pos;
-    u32 curOff;
-    u32 startOff;
-    u8 pad_18[0x50];
-} HW_VOICE_RS_u14;
 typedef struct SynthInfoRS {
     u32 mixFrq; u8 initialized; u8 studioNum; u8 pad_06[0x100]; u8 name[32];
 } SynthInfoRS;
-typedef struct HW_VOICE_RS_u20 {
-    u8 active;
-    u8 keyOn;
-    u16 flags;
-    u16 pitch;
-    u16 pad_06;
-    f64 pos;
-    u32 curOff;
-    u32 startOff;
-    s16 old[4];
-    u16 atime;
-    u16 dtime;
-    f32 slevel;
-    u16 rtime;
-    u16 pad_2A;
-    u32 addr;
-    u32 length;
-    u32 loopStart;
-    u32 loopLength;
-    u32 loopMode;
-    s16 new[4];
-    u16 envTime;
-    u16 pad_4A;
-    f32 curLevel;
-    u32 envPos;
-    f32 envTarget;
-    f32 envStart;
-    u8 envState;
-    u8 compType;
-    u8 pad_5E[10];
-} HW_VOICE_RS_u20;
 typedef struct SAMPLE_INFO_RS {
     u32 info;
     u32 addr;
@@ -244,63 +123,6 @@ typedef struct SAMPLE_INFO_RS {
     u8 compType;
     u8 pad[7];
 } SAMPLE_INFO_RS;
-typedef struct HW_VOICE_RS_u29 {
-    u8 active;
-    u8 keyOn;
-    u8 pad_02[0x1E];
-    u16 atime;
-    u16 dtime;
-    f32 slevel;
-    u16 rtime;
-    u8 pad_2A[0x1E];
-    u16 envTime;
-    u16 pad_4A;
-    f32 curLevel;
-    u32 envPos;
-    f32 envTarget;
-    f32 envStart;
-    u8 envState;
-    u8 pad_5D[4];
-    u8 breakFlag;
-    u8 pad_62[6];
-} HW_VOICE_RS_u29;
-typedef struct HW_VOICE_RS_u30 {
-    u8 active;
-    u8 keyOn;
-    u8 pad_02[0x1E];
-    u16 atime;
-    u16 dtime;
-    f32 slevel;
-    u16 rtime;
-    u8 pad_2A[0x3E];
-} HW_VOICE_RS_u30;
-typedef struct HW_VOICE_RS_u36 {
-    u8 active;
-    u8 keyOn;
-    u8 pad_02[0x5F];
-    u8 breakFlag;
-    u8 pad_62[6];
-} HW_VOICE_RS_u36;
-typedef struct HW_VOICE_RS_u37 {
-    u8 active;
-    u8 keyOn;
-    u8 pad_02[0x1E];
-    u16 atime;
-    u16 dtime;
-    f32 slevel;
-    u16 rtime;
-    u8 pad_2A[0x1E];
-    u16 envTime;
-    u16 pad_4A;
-    f32 curLevel;
-    u32 envPos;
-    f32 envTarget;
-    f32 envStart;
-    u8 envState;
-    u8 pad_5D[4];
-    u8 breakFlag;
-    u8 pad_62[6];
-} HW_VOICE_RS_u37;
 
 typedef struct SAL_HOOKS_RS {
     F5Ptr32 startTask;
@@ -618,7 +440,7 @@ void hwStartRSPTask(void) {
     }
 }
 
-void hwStepVoiceAdsr(HW_VOICE_RS_u5 *v, u16 samples, u8 *activeOut) {
+void hwStepVoiceAdsr(HW_VOICE_RS *v, u16 samples, u8 *activeOut) {
     u32 step = (((u32)samples * 32000) / msx_daem_frq) << 11;
     f32 t;
 
@@ -658,7 +480,7 @@ void hwStepVoiceAdsr(HW_VOICE_RS_u5 *v, u16 samples, u8 *activeOut) {
     v->envPos += step;
 }
 
-void hwAdvanceVoicePos(HW_VOICE_RS_u6 *v, u16 step) {
+void hwAdvanceVoicePos(HW_VOICE_RS *v, u16 step) {
     f64 adv = (f64)(v->pitch * step) * 0.000244140625;
 
     if (v->loopLength != 0 && (v->keyOn != 0 || v->loopMode == 0)) {
@@ -923,7 +745,7 @@ void hwFetchStreamSegments(STREAM_SPLIT_OUT *out, u32 req_start, u32 req_len, u3
     }
 }
 
-void hwBuildVoiceSubRec(HW_VOICE_RS_u12 *hv, u16 offset, u8 ch) {
+void hwBuildVoiceSubRec(HW_VOICE_RS *hv, u16 offset, u8 ch) {
     extern u32 voice_rec_tbl_pp;
 
     u32 src[2];
@@ -1146,7 +968,7 @@ void hwBuildVoiceSubRec(HW_VOICE_RS_u12 *hv, u16 offset, u8 ch) {
     hv->active = active;
 }
 
-#define CUR (((VOICE_REC_RS_u13 *)voice_rec_tbl_pp)[*active_ctr_ptr_pp])
+#define CUR (((VOICE_REC_RS *)voice_rec_tbl_pp)[*active_ctr_ptr_pp])
 void hwBuildMixerRecords(u32 outBuf, u16 offset) {
     extern u32 msx_hw_voice_tbl_pp;
     extern u32 voice_rec_tbl_pp;
@@ -1170,16 +992,16 @@ void hwBuildMixerRecords(u32 outBuf, u16 offset) {
 
     if (CUR.cnt == 0) {
         CUR.sub[0].src0_len = 0;
-        CUR.sub[0].out_buf = outBuf;
+        CUR.sub[0].studio_buf = outBuf;
     } else {
-        CUR.sub[CUR.cnt - 1].out_buf = outBuf;
+        CUR.sub[CUR.cnt - 1].studio_buf = outBuf;
     }
     CUR.mix_buf = mixer_scratch_pp;
     CUR.mask = mask;
     if ((CUR.studio_obj = msx_hw_studio_buf) != 0) {
         CUR.seal_idx = msx_hw_studio_pos / 0xC0;
         msx_hw_studio_pos += 0xC0;
-        if (msx_hw_studio_pos == ((STUDIO_OBJ_RS_u13 *)msx_hw_studio_buf)->num_samples) {
+        if (msx_hw_studio_pos == ((STUDIO_OBJ_RS *)msx_hw_studio_buf)->num_samples) {
             msx_hw_studio_pos = 0;
         }
     }
@@ -1192,7 +1014,7 @@ void hwBuildMixerRecords(u32 outBuf, u16 offset) {
 }
 
 void hwSyncVoicePos(void) {
-    extern HW_VOICE_RS_u14 *msx_hw_voice_tbl_pp;
+    extern HW_VOICE_RS *msx_hw_voice_tbl_pp;
 
     s32 i;
     for (i = 0; i < voice_obj_count_h; i++) {
@@ -1508,7 +1330,7 @@ void hwSuspend(void) {
 static __inline__ void hwResetVoice_rs(u16 v, u16 flags) {
     extern u32 msx_hw_voice_tbl_pp;
 
-    HW_VOICE_RS_u20 *vp = &((HW_VOICE_RS_u20 *)msx_hw_voice_tbl_pp)[v];
+    HW_VOICE_RS *vp = &((HW_VOICE_RS *)msx_hw_voice_tbl_pp)[v];
     vp->active = 0;
     vp->flags = flags;
     vp->pitch = 0x1000;
@@ -1526,17 +1348,17 @@ static __inline__ void hwResetVoice_rs(u16 v, u16 flags) {
 void hwInitSamplePlayback(u32 v, SAMPLE_INFO_RS *smp, u8 set_defadsr) {
     extern u32 msx_hw_voice_tbl_pp;
 
-    HW_VOICE_RS_u20 *vp;
+    HW_VOICE_RS *vp;
     u32 end;
 
     hwResetVoice_rs((u16)v, 0);
     if (set_defadsr != 0) {
-        ((HW_VOICE_RS_u20 *)msx_hw_voice_tbl_pp)[v].atime = 0;
-        ((HW_VOICE_RS_u20 *)msx_hw_voice_tbl_pp)[v].dtime = 0;
-        ((HW_VOICE_RS_u20 *)msx_hw_voice_tbl_pp)[v].slevel = 1.0f;
-        ((HW_VOICE_RS_u20 *)msx_hw_voice_tbl_pp)[v].rtime = 0x14;
+        ((HW_VOICE_RS *)msx_hw_voice_tbl_pp)[v].atime = 0;
+        ((HW_VOICE_RS *)msx_hw_voice_tbl_pp)[v].dtime = 0;
+        ((HW_VOICE_RS *)msx_hw_voice_tbl_pp)[v].slevel = 1.0f;
+        ((HW_VOICE_RS *)msx_hw_voice_tbl_pp)[v].rtime = 0x14;
     }
-    vp = (HW_VOICE_RS_u20 *)(v * sizeof(HW_VOICE_RS_u20) + msx_hw_voice_tbl_pp);
+    vp = (HW_VOICE_RS *)(v * sizeof(HW_VOICE_RS) + msx_hw_voice_tbl_pp);
     vp->addr = smp->addr;
     vp->pos = (f64)smp->offset;
     vp->curOff = vp->startOff = smp->offset;
@@ -1545,13 +1367,13 @@ void hwInitSamplePlayback(u32 v, SAMPLE_INFO_RS *smp, u8 set_defadsr) {
     vp->loopLength = smp->loopLength;
     vp->compType = smp->compType;
 
-    vp = (HW_VOICE_RS_u20 *)(v * sizeof(HW_VOICE_RS_u20) + msx_hw_voice_tbl_pp);
+    vp = (HW_VOICE_RS *)(v * sizeof(HW_VOICE_RS) + msx_hw_voice_tbl_pp);
     if (vp->loopLength == 0 || (end = vp->length - (vp->loopStart + vp->loopLength), vp->loopMode = end, end < 10)) {
         vp->loopMode = 0;
     }
 
     if ((smp->addr & 0xF0000000) != 0x80000000) {
-        ((HW_VOICE_RS_u20 *)msx_hw_voice_tbl_pp)[v].flags |= 1;
+        ((HW_VOICE_RS *)msx_hw_voice_tbl_pp)[v].flags |= 1;
     }
 }
 
@@ -1628,7 +1450,7 @@ s32 hwGlobalActivity(void) {
     return 0;
 }
 
-static __inline__ void hwStopVoice_rs(HW_VOICE_RS_u29 *v) {
+static __inline__ void hwStopVoice_rs(HW_VOICE_RS *v) {
     v->envState = 3;
     v->envTarget = 0.0f;
     v->envPos = 0;
@@ -1640,7 +1462,7 @@ void hwRelease(u32 voice, u8 stopNow) {
     extern u32 msx_hw_voice_tbl_pp;
 
     u32 base = msx_hw_voice_tbl_pp;
-    HW_VOICE_RS_u29 *v = (HW_VOICE_RS_u29 *)((u32)(voice * sizeof(HW_VOICE_RS_u29)) + base);
+    HW_VOICE_RS *v = (HW_VOICE_RS *)((u32)(voice * sizeof(HW_VOICE_RS)) + base);
     v->rtime = 20;
     if (stopNow != 0) {
         hwStopVoice_rs(v);
@@ -1651,7 +1473,7 @@ void hwSetADSR(u32 voice, ADSR_N64 *adsr) {
     extern u32 msx_hw_voice_tbl_pp;
 
     u32 base = msx_hw_voice_tbl_pp;
-    HW_VOICE_RS_u30 *v = (HW_VOICE_RS_u30 *)((u32)(voice * sizeof(HW_VOICE_RS_u30)) + base);
+    HW_VOICE_RS *v = (HW_VOICE_RS *)((u32)(voice * sizeof(HW_VOICE_RS)) + base);
     v->atime = adsr->atime;
     v->dtime = adsr->dtime;
     v->slevel = (f32)((f64)(f32)adsr->slevel * (1.0 / 4096.0));
@@ -1703,7 +1525,7 @@ void hwSetVolume(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 }
 
 void hwBreak(u32 voice) {
-    extern HW_VOICE_RS_u36 *msx_hw_voice_tbl_pp;
+    extern HW_VOICE_RS *msx_hw_voice_tbl_pp;
 
     if (msx_hw_voice_tbl_pp[voice].active != 0) {
         msx_hw_voice_tbl_pp[voice].active = 0;
@@ -1715,7 +1537,7 @@ void hwOff(u32 voice) {
     extern u32 msx_hw_voice_tbl_pp;
 
     u32 base = msx_hw_voice_tbl_pp;
-    HW_VOICE_RS_u37 *v = (HW_VOICE_RS_u37 *)((u32)(voice * sizeof(HW_VOICE_RS_u37)) + base);
+    HW_VOICE_RS *v = (HW_VOICE_RS *)((u32)(voice * sizeof(HW_VOICE_RS)) + base);
     if (v->active != 0) {
         v->rtime = 20;
         if (v->keyOn != 0) {

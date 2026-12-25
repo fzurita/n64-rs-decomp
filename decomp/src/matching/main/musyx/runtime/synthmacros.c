@@ -14,118 +14,6 @@ typedef struct SYNTH_VOICE_RS {
     /* 0x01C */ u32 trapEventAddr;
     /* 0x020 */ u32 trapEventCurAddr;
     /* 0x024 */ u32 cFlags;
-    /* 0x028 */ u8 pad_28[0x60 - 0x28];
-    /* 0x060 */ u32 id;
-    /* 0x064 */ u8 pad_64[0x9C - 0x64];
-    /* 0x09C */ u32 wait;
-    /* 0x0A0 */ u32 waitTime;
-    /* 0x0A4 */ u32 curTime;
-    /* 0x0A8 */ u8 pad_a8[0x1A0 - 0xA8];
-} SYNTH_VOICE_RS;
-typedef struct SYNTH_VOICE_RS_u1 {
-    /* 0x000 */ u32 addr;
-    /* 0x004 */ u32 curAddr;
-    /* 0x008 */ u8 pad_08[0x24 - 0x08];
-    /* 0x024 */ u32 cFlags;
-    /* 0x028 */ u8 pad_28[0x60 - 0x28];
-    /* 0x060 */ u32 id;
-    /* 0x064 */ u32 pad_64;
-    /* 0x068 */ u16 loop;
-    /* 0x06A */ u8 pad_6a[0x1A0 - 0x6A];
-} SYNTH_VOICE_RS_u1;
-typedef struct SYNTH_VOICE_RS_u2 {
-    /* 0x000 */ u32 addr;
-    /* 0x004 */ u32 curAddr;
-    /* 0x008 */ u32 retAddr;
-    /* 0x00C */ u32 retCurAddr;
-    /* 0x010 */ u32 child;
-    /* 0x014 */ u32 parent;
-    /* 0x018 */ u32 vidList;
-    /* 0x01C */ u32 trapEventAddr;
-    /* 0x020 */ u32 trapEventCurAddr;
-    /* 0x024 */ u32 cFlags;
-    /* 0x028 */ u32 age;
-    /* 0x02C */ u16 ageSpeed;
-    /* 0x02E */ u8 prio;
-    /* 0x02F */ u8 section;
-    /* 0x030 */ u32 volume;
-    /* 0x034 */ u32 orgVolume;
-    /* 0x038 */ u32 panning;
-    /* 0x03C */ u32 panDelta;
-    /* 0x040 */ s32 sweepOff[2];
-    /* 0x048 */ u8 sweepNum[2];
-    /* 0x04A */ u8 midi;
-    /* 0x04B */ u8 midiSet;
-    /* 0x04C */ u8 fxFlag;
-    /* 0x04D */ u8 pad_4d;
-    /* 0x04E */ u16 orgNote;
-    /* 0x050 */ u16 curNote;
-    /* 0x052 */ u8 setup[10];
-    /* 0x05C */ u32 sInfo;
-    /* 0x060 */ u32 id;
-    /* 0x064 */ u8 pad_64[0xBA - 0x64];
-    /* 0x0BA */ u16 allocId;
-    /* 0x0BC */ u8 timeUsedByInput;
-    /* 0x0BD */ u8 block;
-    /* 0x0BE */ u8 vGroup;
-    /* 0x0BF */ u8 pad_bf[0x1A0 - 0xBF];
-} SYNTH_VOICE_RS_u2;
-typedef struct SYNTH_VOICE_RS_u4 {
-    /* 0x000 */ u8 pad_00[0x24];
-    /* 0x024 */ u32 cFlags;
-    /* 0x028 */ u8 pad_28[0x30 - 0x28];
-    /* 0x030 */ u32 volume;
-    /* 0x034 */ u8 pad_34[0x58 - 0x34];
-    /* 0x058 */ u32 sAddr;
-    /* 0x05C */ u32 sInfo;
-    /* 0x060 */ u32 id;
-    /* 0x064 */ u8 pad_64[0x1A0 - 0x64];
-} SYNTH_VOICE_RS_u4;
-typedef struct SYNTH_VOICE_RS_u5 {
-    /* 0x000 */ u8 pad_00[0x24];
-    /* 0x024 */ u32 cFlags;
-    /* 0x028 */ u8 pad_28[0x6C - 0x28];
-    /* 0x06C */ u32 vibCurTime;
-    /* 0x070 */ u32 vibPeriod;
-    /* 0x074 */ s32 vibMod;
-    /* 0x078 */ s8 vibKeyRange;
-    /* 0x079 */ s8 vibCentRange;
-    /* 0x07A */ u8 pad_7a[0x1A0 - 0x7A];
-} SYNTH_VOICE_RS_u5;
-typedef struct SYNTH_VOICE_RS_u6 {
-    /* 0x000 */ u8 pad_00[0x24];
-    /* 0x024 */ u32 cFlags;
-    /* 0x028 */ u8 pad_28[0x50 - 0x28];
-    /* 0x050 */ u16 curNote;
-    /* 0x052 */ u8 pad_52[0x5C - 0x52];
-    /* 0x05C */ u32 sInfo;
-    /* 0x060 */ u8 pad_60[0xC0 - 0x60];
-    /* 0x0C0 */ s8 curDetune;
-    /* 0x0C1 */ u8 pad_c1[0x1A0 - 0xC1];
-} SYNTH_VOICE_RS_u6;
-typedef struct SYNTH_VOICE_RS_u7 {
-    /* 0x000 */ u8 pad_00[0x24];
-    /* 0x024 */ u32 cFlags;
-    /* 0x028 */ u8 pad_28[0x30 - 0x28];
-    /* 0x030 */ u32 volume;
-    /* 0x034 */ u8 pad_34[0x84 - 0x34];
-    /* 0x084 */ s32 envDelta;
-    /* 0x088 */ u32 envTarget;
-    /* 0x08C */ u8 pad_8c[0xB4 - 0x8C];
-    /* 0x0B4 */ u32 envTime;
-    /* 0x0B8 */ u8 pad_b8[0x1A0 - 0xB8];
-} SYNTH_VOICE_RS_u7;
-typedef struct SYNTH_VOICE_RS_u11 {
-    /* 0x000 */ u32 addr;
-    /* 0x004 */ u32 curAddr;
-    /* 0x008 */ u32 retAddr;
-    /* 0x00C */ u32 retCurAddr;
-    /* 0x010 */ u32 child;
-    /* 0x014 */ u32 parent;
-    /* 0x018 */ u32 vidList;
-    /* 0x01C */ u32 trapEventAddr;
-    /* 0x020 */ u32 trapEventCurAddr;
-    /* 0x024 */ u32 cFlags;
     /* 0x028 */ u32 age;
     /* 0x02C */ u16 ageSpeed;
     /* 0x02E */ u8 prio;
@@ -203,57 +91,7 @@ typedef struct SYNTH_VOICE_RS_u11 {
     /* 0x166 */ u16 pad_166;
     /* 0x168 */ SYNTH_LFO lfo[2];
     /* 0x180 */ s16 local_vars[16];
-} SYNTH_VOICE_RS_u11;
-typedef struct SYNTH_VOICE_RS_u12 {
-    /* 0x000 */ u32 addr;
-    /* 0x004 */ u32 curAddr;
-    /* 0x008 */ u32 retAddr;
-    /* 0x00C */ u32 retCurAddr;
-    /* 0x010 */ u32 child;
-    /* 0x014 */ u32 parent;
-    /* 0x018 */ u32 vidList;
-    /* 0x01C */ u32 trapEventAddr;
-    /* 0x020 */ u32 trapEventCurAddr;
-    /* 0x024 */ u32 cFlags;
-    /* 0x028 */ u32 age;
-    /* 0x02C */ u16 ageSpeed;
-    /* 0x02E */ u8 prio;
-    /* 0x02F */ u8 section;
-    /* 0x030 */ u32 volume;
-    /* 0x034 */ u32 orgVolume;
-    /* 0x038 */ u32 panning;
-    /* 0x03C */ u32 panDelta;
-    /* 0x040 */ s32 sweepOff[2];
-    /* 0x048 */ u8 sweepNum[2];
-    /* 0x04A */ u8 midi;
-    /* 0x04B */ u8 midiSet;
-    /* 0x04C */ u8 fxFlag;
-    /* 0x04D */ u8 pad_4d;
-    /* 0x04E */ u16 orgNote;
-    /* 0x050 */ u16 curNote;
-    /* 0x052 */ struct {
-        u8 vol;
-        u8 pan;
-        u8 midi;
-        u8 midiSet;
-        u8 section;
-        u8 pad_57;
-    } setup;
-    /* 0x058 */ u32 sAddr;
-    /* 0x05C */ u32 sInfo;
-    /* 0x060 */ u32 id;
-    /* 0x064 */ u16 macroId;
-    /* 0x066 */ u8 pad_66[0x9C - 0x66];
-    /* 0x09C */ u32 wait;
-    /* 0x0A0 */ u8 pad_a0[0xBA - 0xA0];
-    /* 0x0BA */ u16 allocId;
-    /* 0x0BC */ u8 timeUsedByInput;
-    /* 0x0BD */ u8 block;
-    /* 0x0BE */ u8 vGroup;
-    /* 0x0BF */ u8 setupVGroup;
-    /* 0x0C0 */ s8 curDetune;
-    /* 0x0C1 */ u8 pad_c1[0x1A0 - 0xC1];
-} SYNTH_VOICE_RS_u12;
+} SYNTH_VOICE_RS;
 
 extern u8 synth_last_fxstarted[32];
 extern SAMPLE_INFO msx_newsmp;
@@ -338,7 +176,7 @@ u8 mcmdWait(SYNTH_VOICE_RS *svoice, MSTEP *cstep) {
     return 0;
 }
 
-u8 mcmdLoop(SYNTH_VOICE_RS_u1 *svoice, MSTEP *cstep) {
+u8 mcmdLoop(SYNTH_VOICE_RS *svoice, MSTEP *cstep) {
     extern u16 sndRand(void);
     extern u8 hwIsActive(u32 v);
 
@@ -370,8 +208,8 @@ u8 mcmdLoop(SYNTH_VOICE_RS_u1 *svoice, MSTEP *cstep) {
     return 0;
 }
 
-u8 mcmdPlayMacro(SYNTH_VOICE_RS_u2 *svoice, MSTEP *cstep) {
-    extern SYNTH_VOICE_RS_u2 synthVoice[32];
+u8 mcmdPlayMacro(SYNTH_VOICE_RS *svoice, MSTEP *cstep) {
+    extern SYNTH_VOICE_RS synthVoice[32];
 
     s32 key;
     u32 old_child;
@@ -432,7 +270,7 @@ u8 mcmdAddKey(SYNTH_VOICE *svoice, MSTEP *cstep) {
     return mcmdWait(svoice, cstep);
 }
 
-u8 mcmdStartSample(SYNTH_VOICE_RS_u4 *svoice, MSTEP *cstep) {
+u8 mcmdStartSample(SYNTH_VOICE_RS *svoice, MSTEP *cstep) {
     extern s32 dataGetSample(u16 sid, SAMPLE_INFO *newsmp);
     extern void hwInitSamplePlayback(u32 v, SAMPLE_INFO *smp, u32 defAdsr);
 
@@ -469,9 +307,9 @@ u8 mcmdStartSample(SYNTH_VOICE_RS_u4 *svoice, MSTEP *cstep) {
     return 0;
 }
 
-u8 mcmdVibrato(SYNTH_VOICE_RS_u5 *svoice, MSTEP *cstep) {
+u8 mcmdVibrato(SYNTH_VOICE_RS *svoice, MSTEP *cstep) {
     extern void sndConvertMs(u32 *time);
-    extern void sndConvertTicks(u32 *time, SYNTH_VOICE_RS_u5 *svoice);
+    extern void sndConvertTicks(u32 *time, SYNTH_VOICE_RS *svoice);
 
     u32 time;
     s8 kr;
@@ -522,7 +360,7 @@ u8 mcmdVibrato(SYNTH_VOICE_RS_u5 *svoice, MSTEP *cstep) {
     return 0;
 }
 
-u8 mcmdSetPitch(SYNTH_VOICE_RS_u6 *svoice, MSTEP *cstep) {
+u8 mcmdSetPitch(SYNTH_VOICE_RS *svoice, MSTEP *cstep) {
     u32 f, of, frq, ofrq, no;
     u32 i;
     frq = (u16)(cstep->para[0] >> 8);
@@ -587,9 +425,9 @@ static __inline__ u32 _TranslateVolume_n64_u7(u32 volume, u16 curve) {
     return volume;
 }
 
-u8 DoEnvelopeCalculation(SYNTH_VOICE_RS_u7 *svoice, MSTEP *cstep, s32 start_vol) {
+u8 DoEnvelopeCalculation(SYNTH_VOICE_RS *svoice, MSTEP *cstep, s32 start_vol) {
     extern void sndConvertMs(u32 *time);
-    extern void sndConvertTicks(u32 *time, SYNTH_VOICE_RS_u7 *svoice);
+    extern void sndConvertTicks(u32 *time, SYNTH_VOICE_RS *svoice);
 
     u32 tvol;
     s32 mstime;
@@ -765,7 +603,7 @@ u8 mcmdIfVarCompare(SYNTH_VOICE *svoice, MSTEP *cstep, u8 cmp) {
     return 0;
 }
 
-static __inline__ void setLastStarted_u11(SYNTH_VOICE_RS_u11 *svoice) {
+static __inline__ void setLastStarted_u11(SYNTH_VOICE_RS *svoice) {
     extern u8 synth_last_started[8][16];
 
     u8 v;
@@ -779,7 +617,7 @@ static __inline__ void setLastStarted_u11(SYNTH_VOICE_RS_u11 *svoice) {
     }
 }
 
-static __inline__ u8 isLastStarted_u11(SYNTH_VOICE_RS_u11 *svoice) {
+static __inline__ u8 isLastStarted_u11(SYNTH_VOICE_RS *svoice) {
     extern u8 synth_last_started[8][16];
 
     u8 v;
@@ -818,16 +656,16 @@ static __inline__ u32 _TranslateMacroVolume_n64_u11(u32 volume, u16 curve) {
     return volume;
 }
 
-static __inline__ u8 endOfMacro_u11(SYNTH_VOICE_RS_u11 *svoice) {
-    extern void voiceFree(SYNTH_VOICE_RS_u11 *svoice);
-    extern void vidRemoveVoiceReferences(SYNTH_VOICE_RS_u11 *svoice);
+static __inline__ u8 endOfMacro_u11(SYNTH_VOICE_RS *svoice) {
+    extern void voiceFree(SYNTH_VOICE_RS *svoice);
+    extern void vidRemoveVoiceReferences(SYNTH_VOICE_RS *svoice);
 
     vidRemoveVoiceReferences(svoice);
     voiceFree(svoice);
     return 1;
 }
 
-static __inline__ u8 mcmdReturnInline_u11(SYNTH_VOICE_RS_u11 *svoice, MSTEP *cstep) {
+static __inline__ u8 mcmdReturnInline_u11(SYNTH_VOICE_RS *svoice, MSTEP *cstep) {
     if ((u8)(cstep->para[0] >> 8) == 0 || svoice->retAddr == 0) {
         return endOfMacro_u11(svoice);
     }
@@ -836,7 +674,7 @@ static __inline__ u8 mcmdReturnInline_u11(SYNTH_VOICE_RS_u11 *svoice, MSTEP *cst
     return 0;
 }
 
-static __inline__ u8 mcmdIfKey_u11(SYNTH_VOICE_RS_u11 *svoice, MSTEP *cstep) {
+static __inline__ u8 mcmdIfKey_u11(SYNTH_VOICE_RS *svoice, MSTEP *cstep) {
     MSTEP *addr;
     if (svoice->curNote >= ((u8)(cstep->para[0] >> 8))) {
         if ((addr = dataGetMacro((cstep->para[0] >> 0x10))) != 0) {
@@ -847,7 +685,7 @@ static __inline__ u8 mcmdIfKey_u11(SYNTH_VOICE_RS_u11 *svoice, MSTEP *cstep) {
     return 0;
 }
 
-static __inline__ u8 mcmdIfVelocity_u11(SYNTH_VOICE_RS_u11 *svoice, MSTEP *cstep) {
+static __inline__ u8 mcmdIfVelocity_u11(SYNTH_VOICE_RS *svoice, MSTEP *cstep) {
     MSTEP *addr;
     if (((u16)(svoice->volume >> 0x10)) >= (u8)(cstep->para[0] >> 8)) {
         if ((addr = dataGetMacro((cstep->para[0] >> 0x10))) != 0) {
@@ -858,8 +696,8 @@ static __inline__ u8 mcmdIfVelocity_u11(SYNTH_VOICE_RS_u11 *svoice, MSTEP *cstep
     return 0;
 }
 
-static __inline__ u8 mcmdIfModulation_u11(SYNTH_VOICE_RS_u11 *svoice, MSTEP *cstep) {
-    extern u16 inpGetModulation(SYNTH_VOICE_RS_u11 *svoice);
+static __inline__ u8 mcmdIfModulation_u11(SYNTH_VOICE_RS *svoice, MSTEP *cstep) {
+    extern u16 inpGetModulation(SYNTH_VOICE_RS *svoice);
 
     MSTEP *addr;
     u8 mod;
@@ -875,7 +713,7 @@ static __inline__ u8 mcmdIfModulation_u11(SYNTH_VOICE_RS_u11 *svoice, MSTEP *cst
     return 0;
 }
 
-static __inline__ u8 mcmdIfRandom_u11(SYNTH_VOICE_RS_u11 *svoice, MSTEP *cstep) {
+static __inline__ u8 mcmdIfRandom_u11(SYNTH_VOICE_RS *svoice, MSTEP *cstep) {
     extern u16 sndRand(void);
 
     MSTEP *addr;
@@ -888,7 +726,7 @@ static __inline__ u8 mcmdIfRandom_u11(SYNTH_VOICE_RS_u11 *svoice, MSTEP *cstep) 
     return 0;
 }
 
-static __inline__ u8 mcmdScaleVolume_u11(SYNTH_VOICE_RS_u11 *svoice, MSTEP *cstep) {
+static __inline__ u8 mcmdScaleVolume_u11(SYNTH_VOICE_RS *svoice, MSTEP *cstep) {
     u16 curve;
     if ((u8)(cstep->para[1] >> 8) == 0) {
         svoice->volume = (svoice->volume * (u8)(cstep->para[0] >> 8)) >> 7;
@@ -905,15 +743,15 @@ static __inline__ u8 mcmdScaleVolume_u11(SYNTH_VOICE_RS_u11 *svoice, MSTEP *cste
     return 0;
 }
 
-static __inline__ u8 mcmdEnvelopeInline_u11(SYNTH_VOICE_RS_u11 *svoice, MSTEP *cstep) {
+static __inline__ u8 mcmdEnvelopeInline_u11(SYNTH_VOICE_RS *svoice, MSTEP *cstep) {
     return DoEnvelopeCalculation(svoice, cstep, svoice->volume);
 }
 
-static __inline__ u8 mcmdFadeInInline_u11(SYNTH_VOICE_RS_u11 *svoice, MSTEP *cstep) {
+static __inline__ u8 mcmdFadeInInline_u11(SYNTH_VOICE_RS *svoice, MSTEP *cstep) {
     return DoEnvelopeCalculation(svoice, cstep, 0);
 }
 
-static __inline__ u8 DoPanningSetup_u11(SYNTH_VOICE_RS_u11 *svoice, MSTEP *cstep) {
+static __inline__ u8 DoPanningSetup_u11(SYNTH_VOICE_RS *svoice, MSTEP *cstep) {
     extern void sndConvertMs(u32 *time);
 
     u16 w;
@@ -933,7 +771,7 @@ static __inline__ u8 DoPanningSetup_u11(SYNTH_VOICE_RS_u11 *svoice, MSTEP *cstep
     return 0;
 }
 
-static __inline__ u8 mcmdSetupLFO_u11(SYNTH_VOICE_RS_u11 *svoice, MSTEP *cstep) {
+static __inline__ u8 mcmdSetupLFO_u11(SYNTH_VOICE_RS *svoice, MSTEP *cstep) {
     extern void sndConvertMs(u32 *time);
 
     u32 time;
@@ -948,10 +786,10 @@ static __inline__ u8 mcmdSetupLFO_u11(SYNTH_VOICE_RS_u11 *svoice, MSTEP *cstep) 
     return 0;
 }
 
-static __inline__ u8 mcmdPortamento_u11(SYNTH_VOICE_RS_u11 *svoice, MSTEP *cstep) {
+static __inline__ u8 mcmdPortamento_u11(SYNTH_VOICE_RS *svoice, MSTEP *cstep) {
     extern void sndConvertMs(u32 *time);
-    extern void sndConvertTicks(u32 *time, SYNTH_VOICE_RS_u11 *svoice);
-    extern void synthInitPortamento(SYNTH_VOICE_RS_u11 *svoice);
+    extern void sndConvertTicks(u32 *time, SYNTH_VOICE_RS *svoice);
+    extern void synthInitPortamento(SYNTH_VOICE_RS *svoice);
 
     u32 time;
     svoice->portType = cstep->para[0] >> 16;
@@ -979,7 +817,7 @@ static __inline__ u8 mcmdPortamento_u11(SYNTH_VOICE_RS_u11 *svoice, MSTEP *cstep
     return 0;
 }
 
-static __inline__ u8 mcmdGosubInline_u11(SYNTH_VOICE_RS_u11 *svoice, MSTEP *cstep) {
+static __inline__ u8 mcmdGosubInline_u11(SYNTH_VOICE_RS *svoice, MSTEP *cstep) {
     MSTEP *a = dataGetMacro((u16)(cstep->para[0] >> 16));
     if (a != 0) {
         svoice->retAddr = (u32)svoice->addr;
@@ -991,7 +829,7 @@ static __inline__ u8 mcmdGosubInline_u11(SYNTH_VOICE_RS_u11 *svoice, MSTEP *cste
     return endOfMacro_u11(svoice);
 }
 
-static __inline__ u8 _mcmdSetKeyMacro_n64_u11(SYNTH_VOICE_RS_u11 *svoice, MSTEP *cstep) {
+static __inline__ u8 _mcmdSetKeyMacro_n64_u11(SYNTH_VOICE_RS *svoice, MSTEP *cstep) {
     svoice->curNote = (u8)(cstep->para[0] >> 8) & 0x7f;
     svoice->curDetune = (s8)(cstep->para[0] >> 16);
     if (isLastStarted_u11(svoice) != 0) {
@@ -1001,7 +839,7 @@ static __inline__ u8 _mcmdSetKeyMacro_n64_u11(SYNTH_VOICE_RS_u11 *svoice, MSTEP 
     return mcmdWait(svoice, cstep);
 }
 
-static __inline__ u8 mcmdLastKeyInline_u11(SYNTH_VOICE_RS_u11 *svoice, MSTEP *cstep) {
+static __inline__ u8 mcmdLastKeyInline_u11(SYNTH_VOICE_RS *svoice, MSTEP *cstep) {
     svoice->curNote = svoice->lastNote + (s8)(u8)(cstep->para[0] >> 8);
     svoice->curNote = (s16)svoice->curNote < 0 ? 0 : svoice->curNote > 0x7f ? 0x7f : svoice->curNote;
     svoice->curDetune = (s8)(cstep->para[0] >> 16);
@@ -1012,12 +850,12 @@ static __inline__ u8 mcmdLastKeyInline_u11(SYNTH_VOICE_RS_u11 *svoice, MSTEP *cs
     return mcmdWait(svoice, cstep);
 }
 
-static __inline__ u8 waitMsInline_u11(SYNTH_VOICE_RS_u11 *svoice, MSTEP *cstep) {
+static __inline__ u8 waitMsInline_u11(SYNTH_VOICE_RS *svoice, MSTEP *cstep) {
     F5_U32_B2(&cstep->para[1]) = 1;
     return mcmdWait(svoice, cstep);
 }
 
-static __inline__ u8 pitchSweepInline_u11(SYNTH_VOICE_RS_u11 *svoice, MSTEP *cstep, int num) {
+static __inline__ u8 pitchSweepInline_u11(SYNTH_VOICE_RS *svoice, MSTEP *cstep, int num) {
     s32 d;
     svoice->sweepOff[num] = 0;
     svoice->sweepNum[num] = (u8)(cstep->para[0] >> 8);
@@ -1034,7 +872,7 @@ static __inline__ u8 pitchSweepInline_u11(SYNTH_VOICE_RS_u11 *svoice, MSTEP *cst
 }
 
 static __inline__ void sendSingleKeyOff_u11(u32 id) {
-    extern SYNTH_VOICE_RS_u11 synthVoice[32];
+    extern SYNTH_VOICE_RS synthVoice[32];
 
     if (id != INVALID_HANDLE_U32) {
         u32 idx = id & 0xFF;
@@ -1044,8 +882,8 @@ static __inline__ void sendSingleKeyOff_u11(u32 id) {
     }
 }
 
-static __inline__ u8 mcmdSendKeyOff_u11(SYNTH_VOICE_RS_u11 *svoice, MSTEP *cstep) {
-    extern SYNTH_VOICE_RS_u11 synthVoice[32];
+static __inline__ u8 mcmdSendKeyOff_u11(SYNTH_VOICE_RS *svoice, MSTEP *cstep) {
+    extern SYNTH_VOICE_RS synthVoice[32];
 
     u32 voiceid;
     u32 i;
@@ -1058,8 +896,8 @@ static __inline__ u8 mcmdSendKeyOff_u11(SYNTH_VOICE_RS_u11 *svoice, MSTEP *cstep
     return 0;
 }
 
-static __inline__ void _varSet_n64_u11(SYNTH_VOICE_RS_u11 *svoice, u8 ctrl, u8 index, s16 v) {
-    extern void inpSetExCtrl(SYNTH_VOICE_RS_u11 *svoice, u8 ctrl, s16 val);
+static __inline__ void _varSet_n64_u11(SYNTH_VOICE_RS *svoice, u8 ctrl, u8 index, s16 v) {
+    extern void inpSetExCtrl(SYNTH_VOICE_RS *svoice, u8 ctrl, s16 val);
 
     if (ctrl != 0) {
         inpSetExCtrl(svoice, index, v);
@@ -1073,12 +911,12 @@ static __inline__ void _varSet_n64_u11(SYNTH_VOICE_RS_u11 *svoice, u8 ctrl, u8 i
     synthGlobalVariable[index - 16] = v;
 }
 
-static __inline__ u8 mcmdSetVar(SYNTH_VOICE_RS_u11 *svoice, MSTEP *cstep) {
+static __inline__ u8 mcmdSetVar(SYNTH_VOICE_RS *svoice, MSTEP *cstep) {
     _varSet_n64_u11(svoice, cstep->para[0] >> 8, cstep->para[0] >> 16, (s16)cstep->para[1]);
     return 0;
 }
 
-static __inline__ u8 mcmdKeyPanning(SYNTH_VOICE_RS_u11 *svoice, MSTEP *cstep) {
+static __inline__ u8 mcmdKeyPanning(SYNTH_VOICE_RS *svoice, MSTEP *cstep) {
     s32 delta = (svoice->curNote << 16) - (((u8)(cstep->para[0] >> 16)) << 16);
     s32 scale = (s8)(cstep->para[0] >> 8);
     delta = (delta * scale) >> 7;
@@ -1088,7 +926,7 @@ static __inline__ u8 mcmdKeyPanning(SYNTH_VOICE_RS_u11 *svoice, MSTEP *cstep) {
     return 0;
 }
 
-static __inline__ u8 mcmdSetADSR(SYNTH_VOICE_RS_u11 *svoice, MSTEP *cstep) {
+static __inline__ u8 mcmdSetADSR(SYNTH_VOICE_RS *svoice, MSTEP *cstep) {
     u16 *p = (u16 *)dataGetCurve((u16)(cstep->para[0] >> 8));
     if (p != 0) {
         ADSR_N64 adsr;
@@ -1102,7 +940,7 @@ static __inline__ u8 mcmdSetADSR(SYNTH_VOICE_RS_u11 *svoice, MSTEP *cstep) {
     return 0;
 }
 
-static __inline__ u8 mcmdTrapEvent(SYNTH_VOICE_RS_u11 *svoice, MSTEP *cstep) {
+static __inline__ u8 mcmdTrapEvent(SYNTH_VOICE_RS *svoice, MSTEP *cstep) {
     MSTEP *a = dataGetMacro((u16)(cstep->para[0] >> 16));
     if (a != 0) {
         svoice->trapEventAddr = (u32)a;
@@ -1111,7 +949,7 @@ static __inline__ u8 mcmdTrapEvent(SYNTH_VOICE_RS_u11 *svoice, MSTEP *cstep) {
     return 0;
 }
 
-static __inline__ u8 mcmdAddAgeCount(SYNTH_VOICE_RS_u11 *svoice, MSTEP *cstep) {
+static __inline__ u8 mcmdAddAgeCount(SYNTH_VOICE_RS *svoice, MSTEP *cstep) {
     s32 age = (svoice->age >> 15) + (s16)(cstep->para[0] >> 16);
     if (age < 0) {
         svoice->age = 0;
@@ -1123,15 +961,15 @@ static __inline__ u8 mcmdAddAgeCount(SYNTH_VOICE_RS_u11 *svoice, MSTEP *cstep) {
     return 0;
 }
 
-static __inline__ u8 mcmdSetPriority(SYNTH_VOICE_RS_u11 *svoice, MSTEP *cstep) {
-    extern void voiceSetPriority(SYNTH_VOICE_RS_u11 *svoice, u8 prio);
+static __inline__ u8 mcmdSetPriority(SYNTH_VOICE_RS *svoice, MSTEP *cstep) {
+    extern void voiceSetPriority(SYNTH_VOICE_RS *svoice, u8 prio);
 
     voiceSetPriority(svoice, (u8)(cstep->para[0] >> 8));
     return 0;
 }
 
-static __inline__ u8 mcmdAddPriority(SYNTH_VOICE_RS_u11 *svoice, MSTEP *cstep) {
-    extern void voiceSetPriority(SYNTH_VOICE_RS_u11 *svoice, u8 prio);
+static __inline__ u8 mcmdAddPriority(SYNTH_VOICE_RS *svoice, MSTEP *cstep) {
+    extern void voiceSetPriority(SYNTH_VOICE_RS *svoice, u8 prio);
 
     s16 d = (s16)(cstep->para[0] >> 16);
     s16 p = svoice->prio + d;
@@ -1140,7 +978,7 @@ static __inline__ u8 mcmdAddPriority(SYNTH_VOICE_RS_u11 *svoice, MSTEP *cstep) {
     return 0;
 }
 
-static __inline__ u8 mcmdAgeCountSpeed(SYNTH_VOICE_RS_u11 *svoice, MSTEP *cstep) {
+static __inline__ u8 mcmdAgeCountSpeed(SYNTH_VOICE_RS *svoice, MSTEP *cstep) {
     if (cstep->para[1] != 0) {
         svoice->ageSpeed = (svoice->age >> 8) / cstep->para[1];
     } else {
@@ -1149,13 +987,13 @@ static __inline__ u8 mcmdAgeCountSpeed(SYNTH_VOICE_RS_u11 *svoice, MSTEP *cstep)
     return 0;
 }
 
-static __inline__ u8 mcmdAgeCountVel(SYNTH_VOICE_RS_u11 *svoice, MSTEP *cstep) {
+static __inline__ u8 mcmdAgeCountVel(SYNTH_VOICE_RS *svoice, MSTEP *cstep) {
     u32 age = (u16)(cstep->para[0] >> 16) + (((u32)(u16)(svoice->volume >> 16) * (u16)cstep->para[1]) >> 7);
     svoice->age = age > 60000 ? 0x75300000 : (age << 15);
     return 0;
 }
 
-static __inline__ u8 mcmdAddCtrl(SYNTH_VOICE_RS_u11 *svoice, MSTEP *c, CTRL_DEST *dest, u32 flg) {
+static __inline__ u8 mcmdAddCtrl(SYNTH_VOICE_RS *svoice, MSTEP *c, CTRL_DEST *dest, u32 flg) {
     u8 comb = (u8)c->para[1];
     if ((svoice->cFlags & flg) == 0 || comb == 0) {
         svoice->cFlags |= flg;
@@ -1171,10 +1009,10 @@ static __inline__ u8 mcmdAddCtrl(SYNTH_VOICE_RS_u11 *svoice, MSTEP *c, CTRL_DEST
 }
 
 #define ADD_CTRL(svoice, field, flag_val) ex = mcmdAddCtrl(svoice, &staged_param_slot_a, &(svoice)->field, flag_val)
-void macHandleActive(SYNTH_VOICE_RS_u11 *svoice) {
+void macHandleActive(SYNTH_VOICE_RS *svoice) {
     extern u8 hwIsActive(u32 v);
-    extern void inpInit(SYNTH_VOICE_RS_u11 *svoice);
-    extern void voiceFree(SYNTH_VOICE_RS_u11 *svoice);
+    extern void inpInit(SYNTH_VOICE_RS *svoice);
+    extern void voiceFree(SYNTH_VOICE_RS *svoice);
 
     u8 ex;
     if (svoice->cFlags & 3) {
@@ -1483,16 +1321,16 @@ void macHandleActive(SYNTH_VOICE_RS_u11 *svoice) {
 
 u32 macStart(u32 id_prio_max, u16 allocId, u8 key, u8 vol, u8 panning, u8 midi, u8 midiSet,
              u16 step, u16 trackid, u8 new_vid, u8 vGroup) {
-    extern SYNTH_VOICE_RS_u12 synthVoice[32];
-    extern void vidRemoveVoiceReferences(SYNTH_VOICE_RS_u12 *svoice);
+    extern SYNTH_VOICE_RS synthVoice[32];
+    extern void vidRemoveVoiceReferences(SYNTH_VOICE_RS *svoice);
     extern u8 hwIsActive(u32 v);
     extern void inpResetMidiCtrl(u8 ch, u8 set);
-    extern void voiceSetPriority(SYNTH_VOICE_RS_u12 *svoice, u8 prio);
-    extern u32 vidMakeNew(SYNTH_VOICE_RS_u12 *svoice);
+    extern void voiceSetPriority(SYNTH_VOICE_RS *svoice, u8 prio);
+    extern u32 vidMakeNew(SYNTH_VOICE_RS *svoice);
 
     u32 voice;
     MSTEP *addr;
-    SYNTH_VOICE_RS_u12 *svoice;
+    SYNTH_VOICE_RS *svoice;
     u8 priority = (u8)(id_prio_max >> 8);
     u16 macid = id_prio_max >> 16;
     u8 maxVoices = (u8)id_prio_max;

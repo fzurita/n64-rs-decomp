@@ -7,12 +7,12 @@ typedef struct {
 typedef struct {
     u16 prev;
     u16 next;
-    s16 unk4;
+    s16 kind;
     s16 cell;
     s32 obj;
 } NodeC;
 typedef struct {
-    s32 unk0;
+    s32 actors;
     f32 originX;
     f32 originZ;
     u8 padC[8];
@@ -21,42 +21,37 @@ typedef struct {
     u16 *cells;
 } GridState;
 typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3;
-typedef struct {
     u16 baseType;
-    u8 unk_02[2];
+    u8 noHealthPad[2];
     u16 id;
     u16 objId;
-    u32 unk_08;
+    u32 pad08;
     char *name;
-    Vec3 pos;
+    Vec3f pos;
 } ActorRec;
 typedef struct {
     ActorRec rec;
-    Vec3 euler;
-    Vec3 scale;
+    Vec3f euler;
+    Vec3f scale;
     u16 zones[12];
     u32 flags;
-    u32 unk_50;
+    u32 pad50;
     u32 stateFlags;
-    u32 unk_58;
+    u32 pad58;
     char *model;
 } ObjectActor;
 typedef struct {
     ActorRec rec;
     u32 numKeys;
     void *data20;
-    u32 unk_24;
+    u32 pad24;
     u32 count28;
     void *data2c;
 } PathRec;
 typedef struct {
     ActorRec rec;
-    u8 unk_1c[0xC];
-    Vec3 size;
+    u8 pad1C[0xC];
+    Vec3f size;
     u32 flags;
 } AreaRec;
 typedef struct {
@@ -77,30 +72,30 @@ typedef union {
 typedef struct {
     u32 numActors;
     ObjectActor **actors;
-    u32 unk_08[2];
+    u32 pad08[2];
     u32 numPoints;
     ActorRec **points;
     u32 numPaths;
     PathRec **paths;
-    u32 unk_20[4];
+    u32 pad20[4];
     u32 numAreas;
     AreaRec **areas;
     u32 numZones;
     ZoneRec **zones;
-    u32 unk_40;
+    u32 pad40;
     NameEntry **names;
 } LevelFile;
 typedef struct {
-    u8 unk_00[0x20];
+    u8 pad00[0x20];
     f32 boxMinX;
     f32 boxMaxX;
-    f32 unk_28;
+    f32 pad28;
     f32 boxMinZ;
     f32 boxMaxZ;
 } WorldHmap;
 typedef struct {
-    u8 unk_00[0x23];
-    u8 unk_23;
+    u8 pad00[0x23];
+    u8 expansionPak;
 } GameCfg;
 typedef struct {
     LevelFile *actors;
@@ -113,21 +108,20 @@ typedef struct {
     u16 *grid;
 } TrigGrid;
 typedef struct {
-    u8 unk_00[0x44];
+    u8 pad00[0x44];
     f32 sphereScale;
 } ModelDef;
 typedef struct {
     ModelDef *def;
+    u8 pad4[4];
+    u16 flags;
+    u8 padA[0x1E];
+    u8 mtx[0x30];
 } ModelInst;
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3f_u2;
 typedef struct {
     u16 type;
     u8 pad2[0xE];
-    Vec3f_u2 pos;
+    Vec3f pos;
 } TriggerDef;
 typedef struct {
     u16 prev;
@@ -135,35 +129,10 @@ typedef struct {
     u16 kind;
     u16 pad6;
     TriggerDef *def;
-} NodeC_u2;
-typedef struct {
-    u32 pad0;
-    f32 originX;
-    f32 originZ;
-    u8 padC[8];
-    s32 width;
-    s32 height;
-    u16 *cells;
-} GridState_u2;
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3f_u3;
-typedef struct {
-    u8 pad0[0x44];
-    f32 f44;
-} ModelDef_u3;
-typedef struct {
-    ModelDef_u3 *def;
-    u8 pad4[4];
-    u16 flags;
-    u8 padA[0x1E];
-    u8 mtx[0x30];
-} ModelInst_u3;
+} TriggerMapNode;
 typedef struct {
     u8 pad0[0x10];
-    Vec3f_u3 pos;
+    Vec3f pos;
     f32 rx;
     f32 ry;
     f32 rz;
@@ -174,9 +143,9 @@ typedef struct {
     char *modelName;
 } ActorInit;
 typedef struct {
-    ModelInst_u3 *inst;
+    ModelInst *inst;
     ActorInit *init;
-    Vec3f_u3 pos;
+    Vec3f pos;
     u8 pad14[0x24];
     s32 missCount;
     f32 cullRadius;
@@ -186,26 +155,26 @@ typedef struct {
     u8 pad0[4];
     NonDestVars *vars;
     void *frame;
-    ModelInst_u3 *inst;
+    ModelInst *inst;
     u8 pad10[6];
     u16 id;
 } GameObj;
-typedef struct { s32 id; u8 *name; } Entry_8003ef00;
-typedef struct { u8 pad[0x44]; Entry_8003ef00 **buckets; } World_8003ef00;
+typedef struct { s32 id; u8 *name; } ActorNameBucket;
+typedef struct { u8 pad[0x44]; ActorNameBucket **buckets; } LevelActorLookup;
 typedef struct {
     void *val;
     u8 *name;
 } HashEntry;
 typedef struct {
     u8 pad0[0x1C];
-    s32 unk1C;
-    s32 unk20;
-} EntryVal;
+    s32 numKeys;
+    s32 keysOffset;
+} PathHeader;
 typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-} OutInfo;
+    s32 numKeys;
+    s32 keys;
+    s32 times;
+} SplineOut;
 
 extern u16 g_MapNodeFree;
 extern u8 g_InFrontend;
@@ -240,16 +209,16 @@ extern void rot_matrix_angle_fill(void *, f32);
 extern void sincos_rotate_buffer_apply(void *, f32);
 extern void actor_list_add(u16, GameObj *);
 extern void actor_destroy(u16);
-extern s32 Model_Draw(s32, ModelInst_u3 *, Vec3f_u3 *, f32);
+extern s32 Model_Draw(s32, ModelInst *, Vec3f *, f32);
 extern void *Player_GetFrame(s32);
-extern void Sfx_AttachCraftGlows(void *, ModelInst_u3 *);
-extern void model_flares_submit(void *, ModelInst_u3 *, void *);
-extern void Sfx_FreeGlows(void *, ModelInst_u3 *);
-extern void Sfx_AnimateGlows(void *, ModelInst_u3 *, f32);
-extern u8 Cutscene_SpawnTurretActor(char *, char *, Vec3f_u3 *, s32);
+extern void Sfx_AttachCraftGlows(void *, ModelInst *);
+extern void model_flares_submit(void *, ModelInst *, void *);
+extern void Sfx_FreeGlows(void *, ModelInst *);
+extern void Sfx_AnimateGlows(void *, ModelInst *, f32);
+extern u8 Cutscene_SpawnTurretActor(char *, char *, Vec3f *, s32);
 extern void *Cutscene_NoOp(void);
 extern s32 heap_free();
-s32 Actor_FindIn(World_8003ef00 *arg0, u8 *arg1);
+s32 Actor_FindIn(LevelActorLookup *arg0, u8 *arg1);
 s32 L3d_InRange2D(void *arg0, void *arg1);
 
 void Map_AllocNode(s32 arg0, Vec3f *arg1) {
@@ -286,7 +255,7 @@ void Map_AllocNode(s32 arg0, Vec3f *arg1) {
         }
         node->prev = 0xFFFF;
         node->cell = cell;
-        node->unk4 = 3;
+        node->kind = 3;
         node->obj = arg0;
         g_TrigGrid.cells[cell] = id;
     }
@@ -301,8 +270,8 @@ void *level_objects_load(const char *level) {
     extern void Actor_Spawn(void *actor);
 
     char path[40];
-    Vec3 minB;
-    Vec3 maxB;
+    Vec3f minB;
+    Vec3f maxB;
     LevelFile *f;
     s32 i;
 
@@ -357,7 +326,7 @@ void *level_objects_load(const char *level) {
                     break;
                 }
             } else if (g_CurrentLevelId == 3) {
-                if (g_GameInfo.unk_23 == 0 && a->rec.baseType == 0xC) {
+                if (g_GameInfo.expansionPak == 0 && a->rec.baseType == 0xC) {
                     a->rec.baseType = 0x13;
                 }
             }
@@ -596,7 +565,7 @@ void *level_objects_load(const char *level) {
 
     sprintf(path, "%s/opkg", level);
     hob_model_load(path, g_WorldLightObj, 1, 0);
-    if (g_GameInfo.unk_23 != 0) {
+    if (g_GameInfo.expansionPak != 0) {
         sprintf(path, "%s/opkg2", level);
         hob_model_load(path, g_WorldLightObj, 1, 0);
     }
@@ -612,11 +581,11 @@ void *level_objects_load(const char *level) {
     return NULL;
 }
 
-void L3d_UpdateTriggersAt(Vec3f_u2 *arg0) {
+void L3d_UpdateTriggersAt(Vec3f *arg0) {
     extern u16 Actor_Spawn(TriggerDef *);
-    extern NodeC_u2 *map_nodes_pool;
+    extern TriggerMapNode *map_nodes_pool;
     extern TriggerDef **NonGridObjects;
-    extern GridState_u2 g_TrigGrid;
+    extern GridState g_TrigGrid;
 
     f32 gx;
     f32 gz;
@@ -722,8 +691,8 @@ void L3d_UpdateTriggersAt(Vec3f_u2 *arg0) {
 }
 
 s32 NonDestructible_Handler(GameObj *arg0, u16 arg1, void *arg2) {
-    extern ModelInst_u3 *hob_inst_create(char *);
-    extern void hob_inst_destroy(ModelInst_u3 *);
+    extern ModelInst *hob_inst_create(char *);
+    extern void hob_inst_destroy(ModelInst *);
 
     char nameBuf[16];
     NonDestVars *vars = arg0->vars;
@@ -771,7 +740,7 @@ s32 NonDestructible_Handler(GameObj *arg0, u16 arg1, void *arg2) {
         } else {
             maxScale = init->sx;
         }
-        vars->cullRadius = vars->inst->def->f44 * maxScale;
+        vars->cullRadius = vars->inst->def->sphereScale * maxScale;
         Sfx_AttachCraftGlows(vars->anim, vars->inst);
         return 1;
     }
@@ -785,7 +754,7 @@ s32 NonDestructible_Handler(GameObj *arg0, u16 arg1, void *arg2) {
         return 1;
     case 3: {
         void *ref;
-        Vec3f_u3 *pos = &vars->pos;
+        Vec3f *pos = &vars->pos;
         if (g_InFrontend == 0) {
             if (!(g_LoopFlags & 8)) {
                 ref = Player_GetFrame(0);
@@ -839,10 +808,10 @@ void Actor_Find(s32 arg0) {
     Actor_FindIn(g_TrigGrid, arg0);
 }
 
-s32 Actor_FindIn(World_8003ef00 *arg0, u8 *arg1) {
+s32 Actor_FindIn(LevelActorLookup *arg0, u8 *arg1) {
     u8 *p;
     u16 h = 0xFFFF;
-    Entry_8003ef00 *e;
+    ActorNameBucket *e;
 
     for (p = arg1; *p != 0; p++) {
         h = h * 33 + *p;
@@ -869,11 +838,11 @@ s32 Actor_FindIn(World_8003ef00 *arg0, u8 *arg1) {
     return 0;
 }
 
-void *level_spline_find_by_name(void *arg0, OutInfo *arg1, u8 *arg2) {
+void *level_spline_find_by_name(void *arg0, SplineOut *arg1, u8 *arg2) {
     u8 *s;
     u16 hash = 0xFFFF;
     HashEntry *ent;
-    EntryVal *res;
+    PathHeader *res;
 
     for (s = arg2; *s != 0; s++) {
         hash = hash * 33 + *s;
@@ -890,7 +859,7 @@ void *level_spline_find_by_name(void *arg0, OutInfo *arg1, u8 *arg2) {
                 p2++;
             }
             if (*s == 0 && *p2 == 0) {
-                res = (EntryVal *)ent->val;
+                res = (PathHeader *)ent->val;
                 goto found;
             }
             ent++;
@@ -899,9 +868,9 @@ void *level_spline_find_by_name(void *arg0, OutInfo *arg1, u8 *arg2) {
     }
 found:
     if (res != NULL && arg1 != NULL) {
-        arg1->unk0 = res->unk1C;
-        arg1->unk4 = res->unk20;
-        arg1->unk8 = res->unk20 + res->unk1C * 0xC;
+        arg1->numKeys = res->numKeys;
+        arg1->keys = res->keysOffset;
+        arg1->times = res->keysOffset + res->numKeys * 0xC;
     }
     return res;
 }

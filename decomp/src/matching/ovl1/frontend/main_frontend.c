@@ -53,7 +53,8 @@ typedef struct {
     u8 weapon;
     u8 pad04;
     u8 f05;
-    u8 pad06[0xA];
+    u8 pad06[6];
+    s32 cheatFlags;
     u32 flags10;
     u8 demoIdx;
     u8 pad15[3];
@@ -65,36 +66,23 @@ typedef struct {
     u8 f2D;
 } GameInfo;
 typedef struct {
-    u8 pad0[0x20];
+    u8 pad0[0x1F];
+    u8 highestCompleted;
     u8 f20;
     u8 pad21;
     u8 f22;
     u8 f23;
-} Unk801216E0;
+} GameState;
 typedef struct {
     u8 pad0[3];
     u8 defaultCraft;
 } LevelInfo;
-typedef struct {
-    u8 pad0[0xC];
-    s32 f0C;
-    u8 pad10[8];
-    s32 f18;
-} Unk80121710;
 typedef struct StrList8 {
     char *s[8];
 } StrList8;
 typedef struct StrList3 {
     char *s[3];
 } StrList3;
-typedef struct {
-    u8 pad0[0x1F];
-    u8 f1F;
-} Unk801216e0;
-typedef struct {
-    u8 pad0[0xC];
-    s32 f0C;
-} Unk80121710_u5;
 typedef struct {
     u8 pad0[0x1C];
     f32 f1C;
@@ -104,7 +92,7 @@ typedef struct {
 typedef struct {
     s32 pad[3];
     s32 flags[32];
-} Unk80121710_u8;
+} GameInfoFlags;
 
 extern AppDesc g_default_display_cfg;
 extern ScreenMode g_FrontendScreenModes[];
@@ -173,7 +161,7 @@ u8 Frontend_LevelToChapter(u8 arg0);
 
 void Frontend_Run(GameInfo *info, u8 state, s32 arg2) {
     extern LevelInfo g_LevelParams[];
-    extern Unk801216E0 g_GameState;
+    extern GameState g_GameState;
     extern GameInfo g_GameInfo;
 
     g_FrontendState = state;
@@ -319,7 +307,7 @@ void Frontend_Run(GameInfo *info, u8 state, s32 arg2) {
 }
 
 u8 Frontend_SelectLevel(u8 *arg0, s32 arg1) {
-    extern Unk80121710 g_GameInfo;
+    extern GameInfo g_GameInfo;
 
     u32 res;
     u32 maxLv;
@@ -329,16 +317,16 @@ u8 Frontend_SelectLevel(u8 *arg0, s32 arg1) {
     if (maxLv >= 16) {
         maxLv = 15;
     }
-    if (g_GameInfo.f18 & 1) {
+    if (g_GameInfo.flags18 & 1) {
         maxLv = 15;
     }
-    if ((g_GameInfo.f0C & 0x100000) || (g_GameInfo.f18 & 0x04000000)) {
+    if ((g_GameInfo.cheatFlags & 0x100000) || (g_GameInfo.flags18 & 0x04000000)) {
         maxLv = 16;
     }
-    if ((g_GameInfo.f0C & 0x200000) || (g_GameInfo.f18 & 0x08000000)) {
+    if ((g_GameInfo.cheatFlags & 0x200000) || (g_GameInfo.flags18 & 0x08000000)) {
         maxLv = 17;
     }
-    if ((g_GameInfo.f0C & 0x400000) || (g_GameInfo.f18 & 0x10000000)) {
+    if ((g_GameInfo.cheatFlags & 0x400000) || (g_GameInfo.flags18 & 0x10000000)) {
         maxLv = 18;
     }
     startLv = (arg0[0] > maxLv) ? maxLv : arg0[0];
@@ -440,27 +428,27 @@ u32 Frontend_DebugMenu(u8 mode, void *unused1) {
 
 s32 Level_GetCraftMask(u32 arg0) {
     extern s32 g_LevelParams[];
-    extern Unk801216e0 g_GameState;
-    extern Unk80121710 g_GameInfo;
+    extern GameState g_GameState;
+    extern GameInfo g_GameInfo;
 
     s32 mask = 1 << g_LevelParams[arg0];
 
-    if ((g_GameState.f1F >= 5) && (arg0 < g_GameState.f1F) && (mask & 0xD)) {
+    if ((g_GameState.highestCompleted >= 5) && (arg0 < g_GameState.highestCompleted) && (mask & 0xD)) {
         mask |= 4;
     }
-    if ((g_GameState.f1F >= 10) && (arg0 < g_GameState.f1F) && (mask & 0xD)) {
+    if ((g_GameState.highestCompleted >= 10) && (arg0 < g_GameState.highestCompleted) && (mask & 0xD)) {
         mask |= 8;
     }
-    if ((g_GameState.f1F >= 15) && (arg0 < g_GameState.f1F) && (mask & 0xD)) {
+    if ((g_GameState.highestCompleted >= 15) && (arg0 < g_GameState.highestCompleted) && (mask & 0xD)) {
         mask |= 1;
     }
-    if (g_GameInfo.f0C & 0x80000) {
+    if (g_GameInfo.cheatFlags & 0x80000) {
         mask |= 0x7F;
     }
-    if ((g_GameInfo.f18 & 4) || (g_GameInfo.f0C & 0x20000)) {
+    if ((g_GameInfo.flags18 & 4) || (g_GameInfo.cheatFlags & 0x20000)) {
         mask |= 0x20;
     }
-    if ((g_GameInfo.f18 & 8) || (g_GameInfo.f0C & 0x40000)) {
+    if ((g_GameInfo.flags18 & 8) || (g_GameInfo.cheatFlags & 0x40000)) {
         mask |= 0x40;
     }
     if (arg0 < g_HighestLevel) {
@@ -487,20 +475,20 @@ s32 Level_GetCraftMask(u32 arg0) {
 
 s32 Level_GetCraftMaskBasic(s32 arg0) {
     extern s32 g_LevelParams[];
-    extern Unk80121710 g_GameInfo;
+    extern GameInfo g_GameInfo;
 
     s32 mask = 1 << g_LevelParams[arg0];
 
     if (mask & 0xD) {
         mask |= 0xD;
     }
-    if (g_GameInfo.f0C & 0x80000) {
+    if (g_GameInfo.cheatFlags & 0x80000) {
         mask |= 0x7F;
     }
-    if ((g_GameInfo.f18 & 4) || (g_GameInfo.f0C & 0x20000)) {
+    if ((g_GameInfo.flags18 & 4) || (g_GameInfo.cheatFlags & 0x20000)) {
         mask |= 0x20;
     }
-    if ((g_GameInfo.f18 & 8) || (g_GameInfo.f0C & 0x40000)) {
+    if ((g_GameInfo.flags18 & 8) || (g_GameInfo.cheatFlags & 0x40000)) {
         mask |= 0x40;
     }
     if (mask & 1) {
@@ -526,7 +514,7 @@ s32 Level_GetCraftMaskBasic(s32 arg0) {
 }
 
 void Medals_UpdateCheatUnlocks(u8 *arg0) {
-    extern Unk80121710_u5 g_GameInfo;
+    extern GameInfo g_GameInfo;
 
     u8 i;
     u8 unlocked = 0;
@@ -546,22 +534,22 @@ void Medals_UpdateCheatUnlocks(u8 *arg0) {
         }
     }
     if (bronze == 1) {
-        if (!(g_GameInfo.f0C & 0x100000)) {
+        if (!(g_GameInfo.cheatFlags & 0x100000)) {
             unlocked = 1;
         }
-        g_GameInfo.f0C |= 0x100000;
+        g_GameInfo.cheatFlags |= 0x100000;
     }
     if (silver == 1) {
-        if (!(g_GameInfo.f0C & 0x200000)) {
+        if (!(g_GameInfo.cheatFlags & 0x200000)) {
             unlocked = 1;
         }
-        g_GameInfo.f0C |= 0x200000;
+        g_GameInfo.cheatFlags |= 0x200000;
     }
     if (gold == 1) {
-        if (!(g_GameInfo.f0C & 0x400000)) {
+        if (!(g_GameInfo.cheatFlags & 0x400000)) {
             unlocked = 1;
         }
-        g_GameInfo.f0C |= 0x400000;
+        g_GameInfo.cheatFlags |= 0x400000;
     }
     g_FrontendUnlocked = unlocked;
 
@@ -580,13 +568,13 @@ void Medals_UpdateCheatUnlocks(u8 *arg0) {
         }
     }
     if (bronze == 1) {
-        g_GameInfo.f0C |= 0x20000;
+        g_GameInfo.cheatFlags |= 0x20000;
     }
     if (silver == 1) {
-        g_GameInfo.f0C |= 0x40000;
+        g_GameInfo.cheatFlags |= 0x40000;
     }
     if (gold == 1) {
-        g_GameInfo.f0C |= 0x80000;
+        g_GameInfo.cheatFlags |= 0x80000;
     }
 }
 
@@ -620,7 +608,7 @@ s32 Frontend_ReturnZero(s32 unused0) {
 }
 
 s32 Craft_GetSecondaryWeapon(u8 arg0, u8 arg1, u8 arg2) {
-    extern Unk80121710_u8 g_GameInfo;
+    extern GameInfoFlags g_GameInfo;
 
     s32 var_a3;
 

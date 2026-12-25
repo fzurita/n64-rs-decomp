@@ -60,12 +60,12 @@ typedef struct {
 } TrailPair;
 typedef struct {
     u8 r, g, b, a;
-} Color4_u1;
+} Rgba8;
 typedef struct {
     u8 pad00[0x0C];
     s16 idx[4];
     s16 uv[8];
-    Color4_u1 rgba[4];
+    Rgba8 rgba[4];
 } TrailPoly;
 typedef struct TrailNode {
     struct TrailNode *next;
@@ -90,8 +90,8 @@ typedef struct {
     f32 stepRate;        /* 0x18 */
     Vec3 origin;         /* 0x1C */
     Vec3 offset;         /* 0x28 */
-    Color4_u1 color;        /* 0x34 */
-    Color4_u1 *colorRamp;   /* 0x38 */
+    Rgba8 color;         /* 0x34 */
+    Rgba8 *colorRamp;    /* 0x38 */
     /* 0x3C: 0x224 bytes copied from g_sfxTrailTemplate */
     TrailNode *next;     /* 0x3C */
     TrailNode *prev;     /* 0x40 */
@@ -115,7 +115,7 @@ typedef struct {
     TrailData *data;
     u8 pad08[0x0E];
     u16 id;
-} GameObj_u1;
+} TrailGameObj;
 typedef struct {
     u16 ownerId;         /* 0x00 */
     s16 life;            /* 0x02 */
@@ -124,7 +124,7 @@ typedef struct {
     s32 partIdx;         /* 0x08 */
     f32 halfWidth;       /* 0x0C */
     Vec3 *offset;        /* 0x10 */
-    Color4_u1 *color;       /* 0x14 */
+    Rgba8 *color;        /* 0x14 */
     u8 directId;         /* 0x18 */
     u8 useRamp;          /* 0x19 */
 } TrailParams;
@@ -136,30 +136,30 @@ typedef struct {
     u8 c[4];
 } Col4;
 typedef struct LightNode {
-    u8 f_0x00;
-    u8 f_0x01;
-    u16 f_0x02;
-    u8 f_0x04;
-    u8 f_0x05;
-    u8 f_0x06;
+    u8 type;
+    u8 animPhase;
+    u16 animCounter;
+    u8 count;
+    u8 sub;
+    u8 frameSlot;
     u8 pad_0x07;
     struct LightNode *children;
     u8 pad_0x0c[0x0c];
-    s16 f_0x18;
-    u16 f_0x1a;
+    s16 sprFlags;
+    u16 sprMaterial;
     u8 pad_0x1c[0x08];
-    f32 f_0x24;
-    f32 f_0x28;
-    f32 f_0x2c;
-    s16 f_0x30;
-    s16 f_0x32;
-    Col4 f_0x34;
+    f32 sprAngle;
+    f32 sprWidth;
+    f32 sprHeight;
+    s16 sprPivotX;
+    s16 sprPivotY;
+    Col4 sprRgba;
 } LightNode;
 typedef struct {
     Vec3f pos;
     Vec3f fwd;
     f32 pad18[6];
-} ObjFrame_u4;
+} SfxGlowFrame;
 typedef struct SprPrim SprPrim;
 struct SprPrim {
     SprPrim *next;
@@ -187,7 +187,7 @@ struct SfxGlow {
 typedef struct {
     u8 pad00[0x08];
     u16 flags;
-} ModelInst_u4;
+} GlowModelInst;
 typedef struct {
     u8 pad00[0x20];
     SprPrim *prims;
@@ -213,7 +213,7 @@ extern u16 *g_ParticleSprites;
 extern f32 k_sfx_glow_normal_offsets[];
 extern u8 g_glowFreeCount;
 extern u8 *g_glowFreeList;
-extern ObjFrame_u4 *g_glowFrames;
+extern SfxGlowFrame *g_glowFrames;
 
 extern void hal_MtxMul(HalMatrix *, HalMatrix *, HalMatrix *);
 extern void rot_matrix_angle_fill_b(HalMatrix *, f32);
@@ -321,8 +321,8 @@ s32 actor_shockwave_handler(GameObj *obj, u16 msg, void *data) {
     return 1;
 }
 
-s32 actor_ribbon_trail_handler(GameObj_u1 *obj, u16 msg, void *data) {
-    extern void actor_list_add(u16, GameObj_u1 *);
+s32 actor_ribbon_trail_handler(TrailGameObj *obj, u16 msg, void *data) {
+    extern void actor_list_add(u16, TrailGameObj *);
     extern void hob_inst_get_hardpoint_indexed(void *, s32, u8, s32 *, Vec3 *, s32, s32);
     extern u16 g_ObjListMisc[1];
 
@@ -567,7 +567,7 @@ s32 actor_ribbon_trail_handler(GameObj_u1 *obj, u16 msg, void *data) {
             sideBuf[2] = (f32)vp->z * 0.00390625f + t->origin.z + posBuf[2];
             if (frustum_sphere_test(*(void **)args, 0, (Vec3 *)sideBuf, sqrtf(posBuf[0] * posBuf[0] + posBuf[1] * posBuf[1] + posBuf[2] * posBuf[2]), 0)) {
                 u16 du = 0x1000 / i;
-                Color4_u1 *ramp = t->colorRamp;
+                Rgba8 *ramp = t->colorRamp;
                 TrailPoly *poly = t->polys;
 
                 t->numPolys = i;
@@ -633,54 +633,54 @@ s32 Sfx_AttachGlow(LightNode *node, void *arg1, void *arg2, s32 arg3, s32 arg4, 
     count = hob_inst_get_hardpoint_count(arg1, arg2, &sp18);
     if (count > 0) {
         if ((count >= 2 || (arg3 & 0x80)) && arg4 < 0) {
-            if (node->f_0x00 == 0xFF) {
-                node->f_0x00 = 0x80;
-                node->f_0x04 = 0;
+            if (node->type == 0xFF) {
+                node->type = 0x80;
+                node->count = 0;
                 node->children = (LightNode *)heap_alloc(0x2A0, 0);
             }
             sp18 = 0;
-            while (node->f_0x04 < 12 && sp18 < count) {
-                node->children[node->f_0x04].f_0x00 = 0xFF;
-                Sfx_AttachGlow(&node->children[node->f_0x04], arg1, arg2, arg3 & ~0x80, sp18, arg5);
+            while (node->count < 12 && sp18 < count) {
+                node->children[node->count].type = 0xFF;
+                Sfx_AttachGlow(&node->children[node->count], arg1, arg2, arg3 & ~0x80, sp18, arg5);
                 sp18++;
-                node->f_0x04++;
+                node->count++;
             }
             return 1;
         }
 
-        if (node->f_0x00 != 0xFF && (node->f_0x00 & 0x80)) {
-            if (node->f_0x04 >= 12) {
+        if (node->type != 0xFF && (node->type & 0x80)) {
+            if (node->count >= 12) {
                 return 0;
             }
-            node->f_0x04++;
-            node = &node->children[node->f_0x04 - 1];
+            node->count++;
+            node = &node->children[node->count - 1];
         }
 
-        node->f_0x00 = arg3;
-        node->f_0x01 = 0;
-        node->f_0x02 = arg5;
-        node->f_0x04 = (u8)sp18;
+        node->type = arg3;
+        node->animPhase = 0;
+        node->animCounter = arg5;
+        node->count = (u8)sp18;
         if (arg4 >= 0) {
-            node->f_0x05 = (u8)arg4;
+            node->sub = (u8)arg4;
         } else {
-            node->f_0x05 = 0;
+            node->sub = 0;
         }
 
-        node->f_0x18 = 0x301;
-        node->f_0x06 = 0;
-        node->f_0x30 = node->f_0x32 = 0;
-        node->f_0x24 = 45.0f;
+        node->sprFlags = 0x301;
+        node->frameSlot = 0;
+        node->sprPivotX = node->sprPivotY = 0;
+        node->sprAngle = 45.0f;
 
         val = k_sfx_glow_sizes[arg3 & 0x1F];
         if (val <= 0.5f) {
-            node->f_0x28 = node->f_0x2c = val * ((g_GameInfoFlags & 1) ? 1.1f : 1.3f);
+            node->sprWidth = node->sprHeight = val * ((g_GameInfoFlags & 1) ? 1.1f : 1.3f);
         } else {
-            node->f_0x28 = node->f_0x2c = val;
+            node->sprWidth = node->sprHeight = val;
         }
-        node->f_0x34 = k_sfx_glow_colors[arg3 & 0x1F];
-        node->f_0x1a = g_ParticleSprites[0x24 / 2];
+        node->sprRgba = k_sfx_glow_colors[arg3 & 0x1F];
+        node->sprMaterial = g_ParticleSprites[0x24 / 2];
     } else {
-        node->f_0x00 = 0xFF;
+        node->type = 0xFF;
     }
 
     return 0;
@@ -767,12 +767,12 @@ s32 Sfx_AttachCraftGlows(u8 *arg0, void **arg1) {
     return 0;
 }
 
-void model_flares_submit(SfxGlow *glow, ModelInst_u4 *inst, DrawMsgArgs *draw) {
-    extern void hob_inst_get_hardpoint_indexed(ModelInst_u4 *, void *, u8, s32 *, ObjFrame_u4 *, void *, s32);
+void model_flares_submit(SfxGlow *glow, GlowModelInst *inst, DrawMsgArgs *draw) {
+    extern void hob_inst_get_hardpoint_indexed(GlowModelInst *, void *, u8, s32 *, SfxGlowFrame *, void *, s32);
     extern u8 k_sfx_glow_colors[][4];
 
-    ObjFrame_u4 local;
-    ObjFrame_u4 *fr;
+    SfxGlowFrame local;
+    SfxGlowFrame *fr;
     Vec3f nrm;
     Vec3f d;
     s32 idx = glow->count;

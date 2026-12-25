@@ -3,11 +3,11 @@
 
 typedef struct {
     u8 *mips[8];
-    void *f20;
+    void *palette;
     char *name;
     s16 width;
     s16 height;
-    u16 f2C;
+    u16 numMips;
     u16 flags;
 } TexInfo;
 typedef struct {
@@ -15,39 +15,35 @@ typedef struct {
     TexInfo tex;
 } BitmapRes;
 typedef struct {
-    s16 f0;
-    f32 f4;
-    f32 f8;
-    s32 fC;
-    s8 f10;
+    s16 flags;
+    f32 scaleU;
+    f32 scaleV;
+    s32 extraFlags;
+    s8 active;
     u8 pad11[3];
     char name[0x14];
 } HalMaterial;
 typedef struct {
-    s32 size;
-    TexInfo tex;
-} BitmapRes_u1;
-typedef struct {
-    s16 f0;
+    s16 flags;
     u16 pad2;
-    f32 f4;
-    f32 f8;
-    s32 fC;
-    u8 f10;
+    f32 scaleU;
+    f32 scaleV;
+    s32 extraFlags;
+    u8 active;
     u8 pad11[3];
     char name[16];
-} MatDesc_8004ccd8;
+} HalMaterialDesc;
 typedef struct {
     u8 *mips[8];
-    u8 *f20;
-    u8 *f24;
+    u8 *palette;
+    u8 *name;
     u8 pad28[6];
     u16 flags;
-} TexHdr_8004ccd8;
+} TexHeader;
 typedef struct {
     u32 size;
-    TexHdr_8004ccd8 hdr;
-} TexRes_8004ccd8;
+    TexHeader hdr;
+} TexResource;
 
 extern s32 g_data_drive;
 extern s32 g_GameThreadId;
@@ -61,7 +57,7 @@ extern u8 drive_ring_post_read(s32, s32, s32, s32, u32, void *);
 extern u32 drive_entry_size_field_select(s32, char *);
 extern s32 sprintf(char *, const char *, ...);
 extern char *name_table_entry_walk(char *, char *);
-extern TexRes_8004ccd8 *asset_load_file(char *);
+extern TexResource *asset_load_file(char *);
 
 static inline void Bitmap_Fixup(TexInfo *tex, void *base) {
     s32 i;
@@ -70,8 +66,8 @@ static inline void Bitmap_Fixup(TexInfo *tex, void *base) {
             tex->mips[i] = (u8 *)((u32)tex->mips[i] + (u32)base);
         }
     }
-    if (tex->f20 != NULL) {
-        tex->f20 = (void *)((u32)tex->f20 + (u32)base);
+    if (tex->palette != NULL) {
+        tex->palette = (void *)((u32)tex->palette + (u32)base);
     }
     if (tex->name != NULL) {
         tex->name = (char *)((u32)tex->name + (u32)base);
@@ -116,11 +112,11 @@ u16 *tex_load_pack(char *arg0, char *arg1, u16 *arg2, s32 arg3, s32 arg4) {
         ids = (u16 *)heap_alloc((count + 1) * 2, 0);
     }
 
-    mat.f0 = 1;
-    mat.f4 = 0.2f;
-    mat.f8 = 1.0f;
-    mat.fC = 0;
-    mat.f10 = 1;
+    mat.flags = 1;
+    mat.scaleU = 0.2f;
+    mat.scaleV = 1.0f;
+    mat.extraFlags = 0;
+    mat.active = 1;
 
     rec = (BitmapRes *)data;
     off = 0;
@@ -154,14 +150,14 @@ void tex_load_strip_frames(char *arg0, char *arg1, u16 arg2, u16 *arg3, s32 arg4
 
     HalMaterial mat;
     u32 length;
-    BitmapRes_u1 *data;
+    BitmapRes *data;
     s32 slot;
     s32 frames;
     s32 rowBytes;
     s32 i;
 
     length = drive_entry_stored_size(g_data_drive, arg0);
-    data = (BitmapRes_u1 *)heap_alloc(length, 0);
+    data = (BitmapRes *)heap_alloc(length, 0);
     slot = drive_ring_post_open(g_GameThreadId, 0, g_data_drive, arg0, 0);
     drive_ring_post_read(g_GameThreadId, 0, slot, 0, length, data);
     gsys_UnloadResource(g_GameThreadId, slot);
@@ -208,11 +204,11 @@ void tex_load_strip_frames(char *arg0, char *arg1, u16 arg2, u16 *arg3, s32 arg4
 
     rowBytes *= (s32)arg2;
 
-    mat.f0 = 1;
-    mat.f4 = 0.2f;
-    mat.f8 = 1.0f;
-    mat.fC = 0;
-    mat.f10 = 1;
+    mat.flags = 1;
+    mat.scaleU = 0.2f;
+    mat.scaleV = 1.0f;
+    mat.extraFlags = 0;
+    mat.active = 1;
     data->tex.flags |= arg5;
 
     for (i = 0; i < frames; i++) {
@@ -252,40 +248,40 @@ void tex_hdr_relocate(s32 *arg0, s32 arg1) {
     }
 }
 
-static inline void fixup_tex(TexHdr_8004ccd8 *hdr, u32 base) {
+static inline void fixup_tex(TexHeader *hdr, u32 base) {
     s32 i;
     for (i = 0; i < 8; i++) {
         if (hdr->mips[i] != NULL) {
             hdr->mips[i] += base;
         }
     }
-    if (hdr->f20 != NULL) {
-        hdr->f20 += base;
+    if (hdr->palette != NULL) {
+        hdr->palette += base;
     }
-    if (hdr->f24 != NULL) {
-        hdr->f24 += base;
+    if (hdr->name != NULL) {
+        hdr->name += base;
     }
 }
 
 u16 tex_load_single(char *arg0, char *arg1, u16 arg2) {
     extern void record_name_field_copy(char *, char *, s32);
-    extern u16 hal_MaterialCreateAuto(MatDesc_8004ccd8 *, void *, s32);
+    extern u16 hal_MaterialCreateAuto(HalMaterialDesc *, void *, s32);
 
-    MatDesc_8004ccd8 desc;
-    TexRes_8004ccd8 *res = asset_load_file(arg0);
+    HalMaterialDesc desc;
+    TexResource *res = asset_load_file(arg0);
     u16 ret;
     fixup_tex(&res->hdr, (u32)&res->hdr);
-    desc.f0 = 1;
-    desc.fC = 0;
-    desc.f10 = 1;
-    desc.f4 = 0.2f;
-    desc.f8 = 1.0f;
+    desc.flags = 1;
+    desc.extraFlags = 0;
+    desc.active = 1;
+    desc.scaleU = 0.2f;
+    desc.scaleV = 1.0f;
     res->hdr.flags |= arg2;
     if (arg1 != NULL) {
         record_name_field_copy(desc.name, arg1, 16);
-        res->hdr.f24 = (u8 *)desc.name;
+        res->hdr.name = (u8 *)desc.name;
     } else {
-        record_name_field_copy(desc.name, (char *)res->hdr.f24, 16);
+        record_name_field_copy(desc.name, (char *)res->hdr.name, 16);
     }
     ret = hal_MaterialCreateAuto(&desc, &res->hdr, 0);
     heap_free(res);

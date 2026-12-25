@@ -11,19 +11,14 @@ typedef struct {
     f32 near;
     f32 far;
     u8 mtx[0x30];
-} Cam5C;
-typedef struct {
-    u8 pad_0x00[0x20];
-    u8 f_0x20;
-    u8 f_0x21;
-} Unk801216e0;
+} SaveInitCamera;
 typedef struct {
     u8 lives[1];
     u8 rank[1];
     u8 pad02[10];
     u8 medals[19];
     u8 highestLevel;
-    u8 pad20;
+    u8 resetFlag;
     u8 continueMode;
     u8 pad22[2];
     u8 ownerId;
@@ -49,13 +44,21 @@ typedef struct {
     u8 pad11[3];
 } ProfileProgress;
 typedef struct {
+    u8 name0;
+    u8 name1;
+    u8 name2;
+    s8 mission;
+    s16 packedScore;
+    u8 ownerId;
+    u8 pad07;
+} HighScoreEntry;
+typedef struct {
     u8 pad00[0x14];
     ProfileProgress slots[3];
     u8 pad50;
     u8 currentSlot;
+    HighScoreEntry highScores[16];
 } SaveFile;
-typedef struct { u8 f0; u8 f1; u8 f2; s8 f3; s16 f4; u8 f6; u8 f7; } Elem_8006274c;
-typedef struct { u8 pad[0x52]; Elem_8006274c arr[16]; } S_8006274c;
 
 extern void *g_data_drive;
 extern u8 g_eeprom_needs_format;
@@ -98,9 +101,9 @@ extern void eeprom_write_save_ctl(SaveFile *);
 
 void save_system_init(void) {
     extern u8 g_SettingsBlock[];
-    extern Unk801216e0 g_GameState;
+    extern ProfileInfo g_GameState;
 
-    Cam5C cam;
+    SaveInitCamera cam;
     u32 i;
     void *ptr;
 
@@ -146,8 +149,8 @@ void save_system_init(void) {
     g_InFrontend = 0;
     l3d_HideType32 = 0;
     g_MedalCutscene = 0;
-    g_GameState.f_0x20 = 1;
-    g_GameState.f_0x21 = 0;
+    g_GameState.resetFlag = 1;
+    g_GameState.continueMode = 0;
 
     for (i = 0; i < 12; i++) {
         pad_records_pump();
@@ -199,14 +202,14 @@ void save_slot_load(u8 slot) {
 }
 
 void save_highscore_reset_defaults(void) {
-    extern S_8006274c g_SettingsBlock;
+    extern SaveFile g_SettingsBlock;
 
     s8 i;
     for (i = 0; i < 10; i++) {
-        g_SettingsBlock.arr[i].f0 = g_HighScoreDefaultNames[i][0];
-        g_SettingsBlock.arr[i].f1 = g_HighScoreDefaultNames[i][1];
-        g_SettingsBlock.arr[i].f2 = g_HighScoreDefaultNames[i][2];
-        g_SettingsBlock.arr[i].f4 = 9 - i;
-        g_SettingsBlock.arr[i].f3 = 9 - i;
+        g_SettingsBlock.highScores[i].name0 = g_HighScoreDefaultNames[i][0];
+        g_SettingsBlock.highScores[i].name1 = g_HighScoreDefaultNames[i][1];
+        g_SettingsBlock.highScores[i].name2 = g_HighScoreDefaultNames[i][2];
+        g_SettingsBlock.highScores[i].packedScore = 9 - i;
+        g_SettingsBlock.highScores[i].mission = 9 - i;
     }
 }

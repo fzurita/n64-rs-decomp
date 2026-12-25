@@ -12,11 +12,11 @@ typedef struct {
     f32 vel[3];
     s32 model;
     void *cfg;
-    void *unk38;
+    void *ai;
     u8 pad3C[0x64 - 0x3C];
-    s32 unk64;
+    s32 flash;
     s32 pad68;
-    f32 unk6C;
+    f32 gunHeight;
 } AiObj;
 typedef struct {
     s32 pad0;
@@ -70,10 +70,10 @@ typedef struct {
     f32 radius;
     f32 scale;
     u8 pad58[0x80 - 0x58];
-    s32 unk80;
+    s32 animData0;
     u8 pad84[8];
-    s32 unk8C;
-    s32 unk90;
+    s32 animObj;
+    s32 animTrack;
     u8 pad94[0xFA - 0x94];
     s8 state;
 } TargetObj;
@@ -235,7 +235,7 @@ typedef struct {
     u16 sideNode;
     u16 radarNode;
     u16 center;
-    s8 unk7C;
+    s8 animReady;
     u8 pad7D;
     s16 clip;
     void *animData[3];
@@ -267,7 +267,7 @@ typedef struct {
     u8 pad10[4];
     u16 flags;
     u16 id;
-} GameObj_u5;
+} AtstGameObj;
 typedef struct {
     u8 pad00[0xB4];
     s16 craftType;
@@ -291,13 +291,13 @@ typedef struct {
     f32 turnScale;
     f32 bankTurnGain;
     f32 altitude;
-    f32 unk104;
+    f32 ceilingHeight;
     f32 hoverHeight;
-    f32 unk10C;
+    f32 groundFollowScale;
     f32 rollGain;
     f32 pitchGain;
     f32 yawGain;
-    f32 unk11C;
+    f32 turnDamping;
     f32 bankLimit;
     f32 pitchLimit;
     f32 deadzoneX;
@@ -313,7 +313,7 @@ typedef struct {
     f32 pitchImpulseDecay;
     f32 pitchImpulseLimit;
     s16 gunIndex;
-    u16 unk15A;
+    u16 pad15A;
     s32 fireMode;
     f32 refireTimer;
     f32 refireDelay;
@@ -322,48 +322,48 @@ typedef struct {
     f32 secondaryTimer;
     f32 secondaryDelay;
     s32 secondaryType;
-    f32 unk17C;
+    f32 secondaryCharge;
     s16 statusFlags;
-    u16 unk182;
+    u16 pad182;
     f32 invulnTimer;
-    f32 unk188;
+    f32 pad188;
     f32 explodeTimer;
     f32 boostTimer;
     s32 walkerMode;
     u8 pad198[0x2A0 - 0x198];
 } CraftVarsReset;
-typedef struct { u8 pad[0xC]; s32 fC; } S_121710;
+typedef struct { u8 pad[0xC]; s32 fC; } GameInfoFlags;
 typedef struct {
     Vec3f pos;
     Vec3f fwd;
     Vec3f up;
     Vec3f right;
-} Mat3x4_u7;
+} ObjPoseMtx;
 typedef struct {
     Vec3f pos;
     Vec3f fwd;
-    f32 unk18;
-    f32 unk1C;
-    s32 unk20;
+    f32 coneDeg;
+    f32 maxRange;
+    s32 minRange;
     u8 *types;
     u16 self_id;
-    s8 unk2A;
+    s8 skipFlag100;
     u8 pad2B;
     u16 hit_id;
     u8 pad2E[0x70 - 0x2E];
 } SearchQuery;
 typedef struct {
     u8 pad0[8];
-    Mat3x4_u7 *vars;
+    ObjPoseMtx *vars;
     s32 model;
-} GameObj_u7;
+} TargetGameObj;
 typedef struct {
     Vec3f pos;
     u8 padC[0x18];
     Vec3f vel;
     s32 model;
     u8 pad34[0x1C];
-    s32 unk50;
+    s32 recoilT;
     u8 pad54[0x1E];
     u16 obj_id;
 } GunObj;
@@ -449,15 +449,15 @@ typedef struct {
 typedef struct {
     u8 pad0[0x34];
     f32 radius_inv_base;
-} ModelDef_u10;
+} PlayerAtstModelDef;
 typedef struct {
-    ModelDef_u10 *def;
+    PlayerAtstModelDef *def;
     void *cb;
     u8 pad8[0x10];
     s32 skel;
     u8 pad1C[0xC];
     Mat3x4 mat;
-} ModelInst_u10;
+} PlayerAtstModelInst;
 typedef struct {
     u8 pad0[0x1C];
     Mat3x4 mat;
@@ -480,7 +480,7 @@ typedef struct {
 } ShadowCfg;
 typedef struct {
     PhysState phys;
-    ModelInst_u10 *model;
+    PlayerAtstModelInst *model;
     PartInst *part1;
     PartInst *part2;
     PartDef *part1_def;
@@ -518,12 +518,12 @@ typedef struct {
     s8 fAE;
     u8 saved_flag;
     s32 hp;
-} AtstData_u10;
+} PlayerAtstVars;
 typedef struct {
     u8 pad0[4];
-    AtstData_u10 *data;
+    PlayerAtstVars *data;
     PhysState *pos_ptr;
-    ModelInst_u10 *model_ptr;
+    PlayerAtstModelInst *model_ptr;
     u8 pad10[4];
     u16 flags;
     u16 id;
@@ -561,7 +561,7 @@ typedef struct {
     u8 pad8[0x144 - 8];
 } PlayerViewWrap;
 typedef struct {
-    ModelInst_u10 *model;
+    PlayerAtstModelInst *model;
     PhysState phys;
     u8 pad34[0xB6 - 0x34];
     u16 id_b6;
@@ -573,7 +573,7 @@ typedef struct {
 typedef struct {
     u32 pad[0x18];
     f32 speed;
-} AtstVars_u12;
+} PlayerAtstCamVars;
 
 extern f32 g_atst_walk_sfx_times[];
 extern u8 g_atst_walk_sfx_kinds[];
@@ -648,7 +648,7 @@ extern void rot_matrix_angle_fill(Mat3x4 *, f32);
 extern void hal_MtxSetScale(Mat3x4 *, f32, f32, f32);
 extern void quat_to_matrix_convert_b(Mat3x4 *, f32 *);
 extern void c_memcpy(void *, void *, s32);
-extern void actor_list_remove(u16, GameObj_u5 *);
+extern void actor_list_remove(u16, AtstGameObj *);
 extern void actor_destroy(u16);
 extern u16 Attach_CreateOffset(u16, Vec3f *);
 extern void *Actor_Find(u8 *);
@@ -663,11 +663,11 @@ extern void asys_SetTime(s32, f32);
 extern void asys_Apply(s32);
 extern void sndUpdateEmitter(s32 *, Vec3f *, Vec3f *, s32);
 extern void L3d_CheckZone(AtstVars *, f32, u8 *);
-extern void actor_ai_create(s32 *, s32, GameObj_u5 *, void (*)(GameObj_u5 *), void *);
+extern void actor_ai_create(s32 *, s32, AtstGameObj *, void (*)(AtstGameObj *), void *);
 extern void actor_ai_destroy(s32 *);
 extern void actor_ai_despawn_if_flagged(s32);
 extern void Speech_Stub(s32);
-extern void Ai_ForwardHit(GameObj_u5 *, void *);
+extern void Ai_ForwardHit(AtstGameObj *, void *);
 extern u8 ai_acquire_target(s32, s32, s32, f32);
 extern u8 ai_is_target_in_alt_cone(s32);
 extern void Ai_OnDestroyed(s32, s32, AtstActor *, s32, s32 *);
@@ -675,9 +675,9 @@ extern s32 ai_get_hp(s32);
 extern s32 ai_sub_hp(s32, u16);
 extern s32 ai_get_faction(s32);
 extern void ai_clear_target(s32);
-extern void actor_entry_mark_dead(GameObj_u5 *);
+extern void actor_entry_mark_dead(AtstGameObj *);
 extern void ai_update_weapon(s32, f32, f32, s32);
-extern void Ai_CountMode1(GameObj_u5 *);
+extern void Ai_CountMode1(AtstGameObj *);
 extern void ai_path_attach_ex(s32, void *, f32, s32, f32, f32, f32);
 extern void AiMove_Update(s32, f32);
 extern void ai_path_set_trail_params(s32, f32, u8, u8, s32, s32);
@@ -685,10 +685,10 @@ extern void ai_path_update_flags(s32, s32, s32);
 extern void Craft_InitSpeed(void *);
 extern u8 hud_target_craft_state(s32);
 extern void drive_trig_pair_step(Quat *, Vec3f *, f32);
-extern s32 weapon_fire_projectile(s32, u16, Mat3x4_u7 *, Vec3f *, u16, f32, f32);
+extern s32 weapon_fire_projectile(s32, u16, ObjPoseMtx *, Vec3f *, u16, f32, f32);
 extern s32 spatial_cone_query_entities(SearchQuery *);
-extern f32 pose_angle_and_axis_to_point(Mat3x4_u7 *, Mat3x4_u7 *, Vec3f *);
-extern void ai_predict_target_pos(Mat3x4_u7 *, Mat3x4_u7 *, f32, Vec3f *);
+extern f32 pose_angle_and_axis_to_point(ObjPoseMtx *, ObjPoseMtx *, Vec3f *);
+extern void ai_predict_target_pos(ObjPoseMtx *, ObjPoseMtx *, f32, Vec3f *);
 extern u16 List_Next(Iter *);
 extern u16 actor_list_iter_begin(u16, Iter *);
 extern s32 coll_ray_vs_model(void *, Vec3f *, Vec3f *, RayHit *);
@@ -699,7 +699,7 @@ extern void Sfx_SpawnSmokePuff(Vec3f *, f32, f32);
 extern void fx_random_dir_toward_camera(s32, Vec3f *, f32, s32, s32, s32);
 extern void fx_predict_position(s32, s32, Vec3f *, f32);
 extern u16 SfxObj_Detach(FireFxInit *, ObjHandle *, const char *);
-extern void Craft_PlaceAtStart(ModelInst_u10 **, PhysState *);
+extern void Craft_PlaceAtStart(PlayerAtstModelInst **, PhysState *);
 extern void actor_entry_clear_dead(ObjHandle *);
 extern void hud_target_reticle_update(s32, void *, PhysState *);
 extern void hud_target_emitter_cleanup(void);
@@ -707,7 +707,7 @@ extern void hud_target_entry_reset(void);
 extern s32 Ai_InitHealth();
 extern s32 ai_target_cone_init(s32, s32, s32, s32, f32);
 extern s32 ai_set_weapon_slot(s32, s32, s32, s32, f32, s32 *, s32, f32, f32, s32);
-void Atst_OnAiReset(GameObj_u5 *arg0);
+void Atst_OnAiReset(AtstGameObj *arg0);
 
 void Atst_AdvanceAnim(AtstVars *arg0, f32 arg1, u8 arg2) {
     extern s32 sndAddEmitter(s32, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
@@ -763,19 +763,19 @@ s32 Atst_AimGun(AiWrap *arg0, s32 arg1) {
 
     if (arg1 == 0) {
         hob_inst_get_hardpoint(obj->model, "a", 0, &mat, 0, 0);
-        ai_set_weapon_sub_delay(obj->unk38, 1.0f / 15.0f, 0);
-        obj->unk6C = mat.m[1] - obj->y;
-        obj->unk64 = 0;
+        ai_set_weapon_sub_delay(obj->ai, 1.0f / 15.0f, 0);
+        obj->gunHeight = mat.m[1] - obj->y;
+        obj->flash = 0;
     } else {
         hob_inst_get_hardpoint(obj->model, "b", 0, &mat, 0, 0);
     }
     val = *(f32 *)((u32)(g_Difficulty * 4) + (u32)obj->cfg + 0xD8);
     if (val != 0.0f) {
-        ai_turn_toward_lead_target(obj->unk38, &mat, 10.0f, val);
+        ai_turn_toward_lead_target(obj->ai, &mat, 10.0f, val);
     }
-    ai_apply_aim_spread(obj->unk38, &mat, 0);
-    if (ai_check_line_of_fire(obj->unk38, &mat, 0, &spd) == 1) {
-        ai_fire_projectile(obj->unk38, 3, &mat, &g_atst_shot_spread, 1, 10.0f, spd);
+    ai_apply_aim_spread(obj->ai, &mat, 0);
+    if (ai_check_line_of_fire(obj->ai, &mat, 0, &spd) == 1) {
+        ai_fire_projectile(obj->ai, 3, &mat, &g_atst_shot_spread, 1, 10.0f, spd);
         sndAddEmitter(NULL, obj, obj->vel, 20.0f, 0.4f, 0, 12, 120, 40);
     }
     return 0;
@@ -940,10 +940,10 @@ extern u8 g_ExpansionPakPresent;
     s32 i;
     s32 count;
 
-    if (arg0->unk80 != 0) {
-        arg0->unk80 = 0;
-        asys_DisableTrack(arg0->unk90);
-        asys_Free(arg0->unk8C);
+    if (arg0->animData0 != 0) {
+        arg0->animData0 = 0;
+        asys_DisableTrack(arg0->animTrack);
+        asys_Free(arg0->animObj);
     }
     center = arg0->pos;
     if (arg0->cfg->kind == 0) {
@@ -1090,9 +1090,9 @@ static __inline__ void node_mtx_end(Mat3x4 *m, NodeInfo *info) {
     }
 }
 
-s32 Atst_Handler(GameObj_u5 *arg0, u16 arg1, void *arg2) {
+s32 Atst_Handler(AtstGameObj *arg0, u16 arg1, void *arg2) {
     extern s16 Rand_Next(void);
-    extern u16 actor_list_add(u16, GameObj_u5 *);
+    extern u16 actor_list_add(u16, AtstGameObj *);
     extern ModelInst *hob_inst_create(const char *);
     extern void hob_inst_destroy(ModelInst *);
     extern s32 Model_Draw(s32, ModelInst *, AtstVars *, f32);
@@ -1473,7 +1473,7 @@ extern s32 g_atst_lod_dist_hires;
 }
 
 void PlayerAtst_Reset(void *arg0, s16 arg1) {
-    extern S_121710 g_GameInfo;
+    extern GameInfoFlags g_GameInfo;
     extern CraftVarsReset g_PlayerCraftVars[];
 
     CraftVarsReset *cv = &g_PlayerCraftVars[0];
@@ -1484,7 +1484,7 @@ void PlayerAtst_Reset(void *arg0, s16 arg1) {
     cv->maxHealth = 150.0f;
     cv->rollImpulse = 0.0f;
     cv->pitchImpulse = 0.0f;
-    cv->unk11C = 0.0f;
+    cv->turnDamping = 0.0f;
     cv->yawRate = 0.0f;
     cv->pitchRate = 0.0f;
     cv->rollRate = 0.0f;
@@ -1494,9 +1494,9 @@ void PlayerAtst_Reset(void *arg0, s16 arg1) {
     cv->decelStep = 0.11875f;
     cv->turnScale = 1.4f;
     cv->bankTurnGain = 1.8f;
-    cv->unk104 = 15.0f;
+    cv->ceilingHeight = 15.0f;
     cv->hoverHeight = 10.0f;
-    cv->unk10C = 1.0f;
+    cv->groundFollowScale = 1.0f;
     cv->rollGain = -40.0f;
     cv->pitchGain = -40.0f;
     cv->yawGain = 35.0f;
@@ -1524,16 +1524,16 @@ void PlayerAtst_Reset(void *arg0, s16 arg1) {
 }
 
 s32 PlayerAtst_Fire(GunObj *arg0, s32 arg1) {
-    extern GameObj_u7 *Obj_Get(u16);
-    extern void hob_inst_get_hardpoint(s32, void *, s32, Mat3x4_u7 *, s32, s32);
-    extern void coll_model_world_center_get(s32, Mat3x4_u7 *);
+    extern TargetGameObj *Obj_Get(u16);
+    extern void hob_inst_get_hardpoint(s32, void *, s32, ObjPoseMtx *, s32, s32);
+    extern void coll_model_world_center_get(s32, ObjPoseMtx *);
     extern void sndAddEmitter(void *, GunObj *, Vec3f *, f32, f32, s32, s32, s32, s32);
 
-    Mat3x4_u7 mat;
+    ObjPoseMtx mat;
     Vec3f params = { 1.0f, 1.0f, 1.5f };
     SearchQuery query;
     u8 types[2];
-    Mat3x4_u7 target_mat;
+    ObjPoseMtx target_mat;
     Vec3f aim;
     Quat q;
 
@@ -1544,22 +1544,22 @@ s32 PlayerAtst_Fire(GunObj *arg0, s32 arg1) {
     } else {
         hob_inst_get_hardpoint(arg0->model, "b", 0, &mat, 0, 0);
     }
-    arg0->unk50 = 0;
+    arg0->recoilT = 0;
     mat.pos.x -= mat.fwd.x * 0.2f;
     mat.pos.y -= mat.fwd.y * 0.2f;
     mat.pos.z -= mat.fwd.z * 0.2f;
     query.pos = mat.pos;
     query.fwd = mat.fwd;
-    query.unk18 = 6.0f;
-    query.unk1C = 15.0f;
-    query.unk20 = 0;
+    query.coneDeg = 6.0f;
+    query.maxRange = 15.0f;
+    query.minRange = 0;
     query.types = types;
     query.self_id = arg0->obj_id;
-    query.unk2A = 0;
+    query.skipFlag100 = 0;
     if (spatial_cone_query_entities(&query) == 0) {
         weapon_fire_projectile(3, arg0->obj_id, &mat, &params, 1, 10.0f, 1.0f);
     } else {
-        GameObj_u7 *obj = Obj_Get(query.hit_id);
+        TargetGameObj *obj = Obj_Get(query.hit_id);
         f32 max_ang = 3.5f;
         f32 ang;
         if (obj->model == 0) {
@@ -1845,14 +1845,14 @@ static __inline__ void call_47084(s32 a, f32 s, f32 d, f32 *p) {
 s32 PlayerAtst_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
     extern void actor_list_add(u16, ObjHandle *);
     extern Mat3x4 g_PlayerOrientMtx;
-    extern ModelInst_u10 *hob_inst_create(const char *);
-    extern void hob_inst_destroy(ModelInst_u10 *);
-    extern void Model_Draw(s32, ModelInst_u10 *, PhysState *, f32);
-    extern PartInst *hob_inst_find_node_by_name(ModelInst_u10 *, const char *, PartDef **);
-    extern void hob_inst_release_slot(ModelInst_u10 *);
+    extern PlayerAtstModelInst *hob_inst_create(const char *);
+    extern void hob_inst_destroy(PlayerAtstModelInst *);
+    extern void Model_Draw(s32, PlayerAtstModelInst *, PhysState *, f32);
+    extern PartInst *hob_inst_find_node_by_name(PlayerAtstModelInst *, const char *, PartDef **);
+    extern void hob_inst_release_slot(PlayerAtstModelInst *);
     extern void pose_to_mtx34_scaled(Mat3x4 *, PhysState *, f32);
-    extern void Shockwave_Spawn(AtstData_u10 *);
-    extern void coll_model_world_center_get(ModelInst_u10 *, Vec3f *);
+    extern void Shockwave_Spawn(PlayerAtstVars *);
+    extern void coll_model_world_center_get(PlayerAtstModelInst *, Vec3f *);
     extern ShadowCfg *shadow_mesh_alloc(f32, f32, s32);
     extern void shadow_mesh_submit(s32, s32, PhysState *, ShadowCfg *);
     extern void dust_cloud_emitter_spawn(Vec3f *, s32, f32, f32, f32, f32);
@@ -1864,7 +1864,7 @@ s32 PlayerAtst_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
     extern u16 g_PadStates;
     extern Player0Craft g_PlayerCraftVars;
 
-    AtstData_u10 *data = arg0->data;
+    PlayerAtstVars *data = arg0->data;
     Vec3f hit_pos;
     union { FireFxInit fx; Mat3x4 rot; } u;
     Vec3f center;
@@ -2066,7 +2066,7 @@ s32 PlayerAtst_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
     return 1;
 }
 
-void Atst_OnAiReset(GameObj_u5 *arg0) {
+void Atst_OnAiReset(AtstGameObj *arg0) {
     extern s32 Ai_SetMode();
 
     AtstVars *atst;
@@ -2079,7 +2079,7 @@ void Atst_OnAiReset(GameObj_u5 *arg0) {
     atst->recoil = 0.0f;
     if (Ai_InitHealth(atst->ai, actor->health, actor) > 0) {
         atst->state = 0;
-        atst->unk7C = 0;
+        atst->animReady = 0;
         diffActor = (AtstActor *)((u32)(g_Difficulty * 4) + (u32)actor);
         atst->trackingSpeed = diffActor->trackSpeed;
         ai_target_cone_init(atst->ai, diffActor->cone, diffActor->range, diffActor->playerCone, diffActor->playerRange);
@@ -2097,7 +2097,7 @@ static __inline__ void call_47084_c45c8(f32 d1, f32 z, f32 dt) {
     Camera_UpdateCraft(0, d1, d1, &g_PlayerOrientMtx, z, dt);
 }
 
-void PlayerAtst_UpdateCamera(AtstVars_u12 *vars, f32 dt) {
+void PlayerAtst_UpdateCamera(PlayerAtstCamVars *vars, f32 dt) {
     f32 zoom = 1.0f;
 
     if (dt > 0.0f) {

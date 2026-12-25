@@ -31,7 +31,7 @@ typedef struct { f32 m[4][3]; } Mat43;
 typedef struct { f32 x, y, z, pad; } Vec4;
 typedef struct {
     u8 pad_0[16];
-    f32 f_0x0;
+    f32 deltaA;
     u8 pad_14[4];
     s16 dir[3];
     u8 pad_1e[2];
@@ -78,7 +78,7 @@ typedef struct {
 } ShieldRipple;
 typedef struct {
     void *colors;
-    void *unk4;
+    void *mesh;
     ShieldRipple ripples[4];
 } ShieldFx;
 typedef struct {
@@ -160,7 +160,7 @@ typedef struct {
 typedef struct {
     Frame frame;
     Vec3f vel;
-} ObjBody_u4;
+} ShieldFxBody;
 typedef struct {
     u8 pad00[0x34];
     f32 radius;
@@ -168,19 +168,19 @@ typedef struct {
     f32 sphereScale;
     u8 pad48[0x10];
     void *shapes;
-} ModelDef_u4;
+} ShieldModelDef;
 typedef struct ModelNode ModelNode;
 struct ModelNode {
     ModelNode *drawNext;
     ModelNode *drawPrev;
 };
 typedef struct {
-    ModelDef_u4 *def;
+    ShieldModelDef *def;
     u8 pad04[0x08];
     ModelNode node;
     u8 pad14[0x14];
     Mtx local;
-} ModelInst_u4;
+} ShieldModelInst;
 typedef struct {
     u8 color[4];
     f32 delta[4];
@@ -193,27 +193,27 @@ typedef struct {
     f32 age;
     f32 rate;
     f32 fade;
-} ShieldRipple_u4;
+} ShieldFxRipple;
 typedef struct {
     void *fxData;
     u32 pad04;
-    ShieldRipple_u4 ripples[4];
+    ShieldFxRipple ripples[4];
     u32 padF8[2];
-} ShieldFx_u4;
+} ShieldFxState;
 typedef struct {
-    ModelInst_u4 *inst;
+    ShieldModelInst *inst;
     u32 pad04;
-    ObjBody_u4 body;
-    ShieldFx_u4 fx;
+    ShieldFxBody body;
+    ShieldFxState fx;
     f32 radius;
     Vec3f scale;
     Mtx attach;
     u16 parent;
     u16 pad17A;
     s8 state;
-} ShieldVars_u4;
+} ShieldFxVars;
 typedef struct {
-    ObjBody_u4 body;
+    ShieldFxBody body;
     Vec3f scale;
     u16 parent;
     u16 pad3E;
@@ -221,10 +221,10 @@ typedef struct {
 } ShieldFxParams;
 typedef struct {
     u32 f00;
-    ShieldVars_u4 *data;
+    ShieldFxVars *data;
     Frame *frame;
-    ModelInst_u4 *inst;
-} GameObj_u4;
+    ShieldModelInst *inst;
+} ShieldFxObj;
 typedef struct {
     ModelNode *root;
 } HalView;
@@ -262,7 +262,7 @@ extern s32 level_obj_in_despawn_range(Vec3 *);
 extern f64 fabs(f64);
 extern void hal_MtxMul(Mtx *, Mtx *, Mtx *);
 extern void hal_MtxTransformPoint(Mtx *, Vec3f *, Vec3f *);
-extern ObjBody_u4 *Obj_GetFrame(u16);
+extern ShieldFxBody *Obj_GetFrame(u16);
 extern void pose_to_mtx34_vec_scale(Mtx *, Frame *, Vec3f *);
 extern void matrix_scatter_copy_orthonormalize(Frame *, Mtx *);
 extern void * asset_load_file();
@@ -423,7 +423,7 @@ void Shield_FxUpdate(LightSet *arg0, f32 arg1) {
                     l->dir[1] = (s16)(out_v.y / norm);
                     l->dir[2] = (s16)(out_v.z / norm);
                 }
-                l->f_0x0 = l->amp * __sinf(l->t * 3.1415927f);
+                l->deltaA = l->amp * __sinf(l->t * 3.1415927f);
             } else {
                 l->active = 0;
             }
@@ -683,7 +683,7 @@ s32 Shield_Handler(GameObj *obj, u16 msg, void *data) {
     return 1;
 }
 
-static inline ShieldRipple_u4 *find_free_ripple(ShieldFx_u4 *fx) {
+static inline ShieldFxRipple *find_free_ripple(ShieldFxState *fx) {
     s32 i;
     for (i = 0; i < 4; i++) {
         if (fx->ripples[i].flags == 0) {
@@ -693,7 +693,7 @@ static inline ShieldRipple_u4 *find_free_ripple(ShieldFx_u4 *fx) {
     return NULL;
 }
 
-static inline void start_ripple(ShieldRipple_u4 *rip, u8 *colors, s32 count) {
+static inline void start_ripple(ShieldFxRipple *rip, u8 *colors, s32 count) {
     extern void rot_matrix_angle_fill_b(Mtx *, f32);
 
     Mtx m;
@@ -720,33 +720,33 @@ static inline void start_ripple(ShieldRipple_u4 *rip, u8 *colors, s32 count) {
     rip->fade = 128.0f;
 }
 
-s32 Shield_FxHandler(GameObj_u4 *obj, u16 msg, void *data) {
+s32 Shield_FxHandler(ShieldFxObj *obj, u16 msg, void *data) {
     extern void *heap_alloc(s32, s32);
     extern void hal_MtxRotateVector(Mtx *, Vec3f *, Vec3f *);
     extern void hal_MtxInverse(Mtx *, Mtx *);
     extern f32 hal_VecNormalize(Vec3f *);
-    extern void actor_list_add(u16, GameObj_u4 *);
-    extern ModelInst_u4 *hob_inst_create(char *);
-    extern void hob_inst_destroy(ModelInst_u4 *);
-    extern s32 Model_IsVisible(HalView *, ModelInst_u4 *, Frame *, f32);
+    extern void actor_list_add(u16, ShieldFxObj *);
+    extern ShieldModelInst *hob_inst_create(char *);
+    extern void hob_inst_destroy(ShieldModelInst *);
+    extern s32 Model_IsVisible(HalView *, ShieldModelInst *, Frame *, f32);
     extern void pose_to_mtx34_scaled(Mtx *, Frame *, f32);
     extern void ion_flash_spawn(WorldHit *, f32, f32, void *);
     extern void sndAddEmitter(void *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
     extern u8 *shield_col;
 
-    ShieldVars_u4 *shield = obj->data;
+    ShieldFxVars *shield = obj->data;
 
     switch (msg) {
     case 1: {
         ShieldFxParams *d = (ShieldFxParams *)data;
-        ObjBody_u4 *parent;
+        ShieldFxBody *parent;
         Mtx pm, pinv;
         Vec3f rel;
-        ObjBody_u4 local;
+        ShieldFxBody local;
         f32 inv;
         f32 big;
 
-        shield = (ShieldVars_u4 *)heap_alloc(0x180, 0);
+        shield = (ShieldFxVars *)heap_alloc(0x180, 0);
         obj->data = shield;
         obj->frame = &shield->body.frame;
         shield->body = d->body;
@@ -793,7 +793,7 @@ s32 Shield_FxHandler(GameObj_u4 *obj, u16 msg, void *data) {
         break;
     case 3: {
         f32 dt = *(f32 *)data;
-        ObjBody_u4 *parent = Obj_GetFrame(shield->parent);
+        ShieldFxBody *parent = Obj_GetFrame(shield->parent);
         Mtx pm, world;
 
         pose_to_mtx34_scaled(&pm, &parent->frame, 1.0f);
@@ -817,7 +817,7 @@ s32 Shield_FxHandler(GameObj_u4 *obj, u16 msg, void *data) {
                 pose_to_mtx34_vec_scale(&shield->inst->local, &shield->body.frame, &shield->scale);
                 Shield_FxDraw(&shield->fx);
                 {
-                    ModelInst_u4 *inst = shield->inst;
+                    ShieldModelInst *inst = shield->inst;
                     if ((((u32)shield) << 1) & 1U) { shield->state = 1; }
                     if ((inst->node.drawNext = args->view->root) != NULL) {
                         shield->inst->node.drawNext->drawPrev = &shield->inst->node;
@@ -835,7 +835,7 @@ s32 Shield_FxHandler(GameObj_u4 *obj, u16 msg, void *data) {
             s32 palIdx = 0xC;
             if (hit->hit != NULL) {
                 void *color;
-                ShieldRipple_u4 *rip;
+                ShieldFxRipple *rip;
 
                 switch (hit->type) {
                 case 0:

@@ -25,13 +25,13 @@ typedef struct {
     f32 turnScale;
     f32 bankTurnGain;
     f32 altitude;
-    f32 unk104;
+    f32 altCeiling;
     f32 hoverHeight;
-    f32 unk10C;
+    f32 hoverSlope;
     f32 rollGain;
     f32 pitchGain;
     f32 yawGain;
-    f32 unk11C;
+    f32 extraGain;
     f32 bankLimit;
     f32 pitchLimit;
     f32 deadzoneX;
@@ -47,18 +47,18 @@ typedef struct {
     f32 pitchImpulseDecay;
     f32 pitchImpulseLimit;
     s16 gunIndex;
-    u16 unk15A;
+    u16 pad15A;
     s32 fireMode;
     f32 refireTimer;
     f32 refireDelay;
     f32 refireDelayMulti;
     f32 damageScale;
-    f32 unk170;
-    f32 unk174;
+    f32 secRefireTimer;
+    f32 secRefireDelay;
     s32 secondaryType;
-    f32 unk17C;
+    f32 secChargeTimer;
     s16 statusFlags;
-    u16 unk182;
+    u16 pad182;
     u8 pad184[0x2A0 - 0x184];
 } CraftVars;
 typedef struct { u8 pad[0x18]; u16 f18; u8 pad2[0xA]; } Bind24;
@@ -133,7 +133,7 @@ typedef struct {
     u8 padB8[0x16C - 0xB8];
     f32 speed;
     u8 pad170[0x2A0 - 0x170];
-} CraftSlot_u2;
+} NabooFireSlot;
 typedef struct {
     u8 pad0[4];
     u16 mode;
@@ -171,11 +171,11 @@ typedef struct {
     s32 pad17C;
     u16 status_flags;
     u8 pad182[0x29C - 0x182];
-} CraftSlot_u3;
+} NabooUpdateSlot;
 typedef struct {
     u16 pad0;
     u16 player_obj_id;
-    CraftSlot_u3 craft;
+    NabooUpdateSlot craft;
 } PlayerEntry;
 typedef struct {
     s32 pad0;
@@ -199,12 +199,12 @@ typedef struct {
     u16 pad182;
     f32 invuln_timer;
     u8 pad188[0x29C - 0x188];
-} CraftSlot_u4;
+} NabooPlayerSlot;
 typedef struct {
     u16 pad0;
     u16 player_obj_id;
-    CraftSlot_u4 craft;
-} PlayerEntry_u4;
+    NabooPlayerSlot craft;
+} NabooPlayerEntry;
 typedef struct {
     void *view;
     s32 pad4;
@@ -241,7 +241,7 @@ extern f32 hal_VecNormalize(Vec3f *);
 extern f32 three_component_dot_product(Vec3f *, Vec3f *);
 extern void hob_inst_get_hardpoint(s32, void *, s32, Mat3x4 *, s32, s32);
 extern s32 weapon_fire_projectile(s32, u16, Mat3x4 *, void *, u16, f32, f32);
-extern u8 FF_PlayEffect(Mat3x4 *, Vec3f *, CraftSlot_u2 *);
+extern u8 FF_PlayEffect(Mat3x4 *, Vec3f *, NabooFireSlot *);
 extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
 extern u16 Craft_FindAimTargetW(void *, Vec3f *, u16, f32, f32, f32);
 extern u8 hud_target_update(s32, f32, void *, s32, u8, u16 *, u16);
@@ -259,16 +259,16 @@ extern s32 Model_Draw(void *, void *, void *, f32);
 extern void hob_inst_release_slot(void *);
 extern void *shadow_mesh_alloc(f32, f32, s32);
 extern void shadow_mesh_submit(void *, void *, void *, void *);
-extern void Craft_PlaceAtStart(CraftSlot_u4 *, void *);
-extern void Craft_OnHit(CraftSlot_u4 *, void *);
-extern void Craft_StopForceEffects(CraftSlot_u4 *);
-extern void Craft_FreeAttached(CraftSlot_u4 *);
+extern void Craft_PlaceAtStart(NabooPlayerSlot *, void *);
+extern void Craft_OnHit(NabooPlayerSlot *, void *);
+extern void Craft_StopForceEffects(NabooPlayerSlot *);
+extern void Craft_FreeAttached(NabooPlayerSlot *);
 extern s32 EngineSound_Handler(void);
 extern void hud_target_reticle_update(s32, void *, void *);
 extern void hud_target_emitter_cleanup(void);
 extern u8 hud_target_craft_state(s32);
 extern void hud_target_entry_reset(void);
-extern void Trails_Create(CraftSlot_u4 *, s32, void *);
+extern void Trails_Create(NabooPlayerSlot *, s32, void *);
 extern void craft_contrail_free(s32);
 extern void craft_contrail_reset(s32);
 
@@ -296,7 +296,7 @@ void craft_cfg_init_stap(NabooVars *arg0, s32 arg1, s16 arg2) {
     cv->maxHealth = health;
     cv->rollImpulse = 0.0f;
     cv->pitchImpulse = 0.0f;
-    cv->unk11C = 0.0f;
+    cv->extraGain = 0.0f;
     cv->yawRate = 0.0f;
     cv->pitchRate = 0.0f;
     cv->rollRate = 0.0f;
@@ -306,7 +306,7 @@ void craft_cfg_init_stap(NabooVars *arg0, s32 arg1, s16 arg2) {
     cv->decelStep = 0.1f;
     cv->turnScale = 1.6f;
     cv->bankTurnGain = 3.0f;
-    cv->unk104 = 15.0f;
+    cv->altCeiling = 15.0f;
     cv->hoverHeight = 10.0f;
     cv->rollGain = -40.0f;
     cv->pitchGain = -45.0f;
@@ -327,8 +327,8 @@ void craft_cfg_init_stap(NabooVars *arg0, s32 arg1, s16 arg2) {
     cv->refireTimer = 0.0f;
     cv->refireDelay = 0.08f;
     cv->refireDelayMulti = 0.32f;
-    cv->unk170 = 0.0f;
-    cv->unk174 = 0.08f;
+    cv->secRefireTimer = 0.0f;
+    cv->secRefireDelay = 0.08f;
     g_CtrlHeldTime[arg0->craft_idx][Ctrl_ButtonBitIndex(g_CtrlBindings[arg0->craft_idx].f18)] = 0;
     arg0->sec_gun = 0;
     arg0->aim_id = 0xFFFF;
@@ -426,13 +426,13 @@ void Naboo_Control(NabooVars *arg0, f32 arg1) {
 }
 
 void Naboo_FireLasers(LaserArg *arg0, s32 arg1, Vec3f *arg2) {
-    extern CraftSlot_u2 g_PlayerCraftVars[];
+    extern NabooFireSlot g_PlayerCraftVars[];
 
     Mat3x4 mat;
     Vec3f dir;
     Vec3f axis;
     Quat rot;
-    CraftSlot_u2 *c = &g_PlayerCraftVars[arg0->craft_idx];
+    NabooFireSlot *c = &g_PlayerCraftVars[arg0->craft_idx];
     f32 ang;
 
     hob_inst_get_hardpoint(c->model, "a_b", arg1 & 1, &mat, 0, 0);
@@ -470,7 +470,7 @@ void Naboo_Update(CraftObjVars *arg0, f32 arg1) {
 
     Vec3f muzzle;
     u16 target;
-    CraftSlot_u3 *cv = &g_Players[arg0->craft_idx].craft;
+    NabooUpdateSlot *cv = &g_Players[arg0->craft_idx].craft;
 
     if ((g_Players[cv->player].craft.status_flags & 1) != 0) {
         if (cv->refire_timer > 0.0f) {
@@ -507,10 +507,10 @@ void Naboo_Update(CraftObjVars *arg0, f32 arg1) {
 }
 
 s32 Naboo_Handler(GameObj *arg0, u16 arg1, void *arg2) {
-    extern PlayerEntry_u4 g_Players[];
+    extern NabooPlayerEntry g_Players[];
 
     s32 *vars = arg0->vars;
-    CraftSlot_u4 *cv;
+    NabooPlayerSlot *cv;
 
     if (arg1 != 2 && (g_LoopFlags & 4) != 0) {
         return 1;

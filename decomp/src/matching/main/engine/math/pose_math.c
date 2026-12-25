@@ -1,44 +1,37 @@
 /* Merged Pure-C TU: main/engine/math/pose_math (10 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
-typedef struct Node_800512e4 {
-    struct Node_800512e4 *next;
+typedef struct HobNode {
+    struct HobNode *next;
     u32 f4;
     u32 f8;
-    struct Node_800512e4 *child;
-    struct Node_800512e4 *list;
-} Node_800512e4;
-typedef struct { void *key; u32 a; u32 b; } Entry_800512e4;
+    struct HobNode *child;
+    struct HobNode *list;
+} HobNode;
+typedef struct { void *key; u32 a; u32 b; } HobExcludeEntry;
 typedef struct {
     f32 m[3][4];
 } Mtx3x4;
 typedef struct {
     u8 pad0[0xC];
-    f32 unkC;
-    f32 unk10;
-    f32 unk14;
-    f32 unk18;
-    f32 unk1C;
-    f32 unk20;
-} OutObj;
-typedef struct { f32 x, y, z; } Vec3_80051660;
-typedef struct { f32 m[12]; } Mtx_80051660;
-typedef struct { Vec3_80051660 right, up, fwd, pos; } Frame_80051660;
-typedef struct { f32 x, y, z; } Vec3_80051770;
-typedef struct { Vec3_80051770 right; Vec3_80051770 up; Vec3_80051770 fwd; } Frame_80051770;
+    f32 fwdX;
+    f32 fwdY;
+    f32 fwdZ;
+    f32 upX;
+    f32 upY;
+    f32 upZ;
+} PoseEulerTarget;
 typedef struct {
     f32 x, y, z;
 } Vec3f;
+typedef struct { f32 m[12]; } Mtx34Flat;
+typedef struct { Vec3f right, up, fwd, pos; } PoseFrame4;
+typedef struct { Vec3f right; Vec3f up; Vec3f fwd; } PoseFrame3;
 typedef struct {
     u8 pad0[0xC];
     Vec3f fwd;
     Vec3f up;
 } BasisObj;
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3f_u9;
 typedef struct {
     u8 pad0[0x10];
     f32 minX;
@@ -53,11 +46,11 @@ typedef struct {
 extern u32 record_emit_driver(void *, s32, s32);
 extern void rot_matrix_angle_neg_call(Mtx3x4 *, f32);
 extern void rot_matrix_angle_fill(Mtx3x4 *, f32);
-extern void hal_MtxTransformPoint(Mtx_80051660 *, Vec3_80051660 *, Vec3_80051660 *);
+extern void hal_MtxTransformPoint(Mtx34Flat *, Vec3f *, Vec3f *);
 extern f32 math_scalar_util_1(f32, f32);
-extern void rot_matrix_angle_fill_b(Mtx_80051660 *, f32);
+extern void rot_matrix_angle_fill_b(Mtx34Flat *, f32);
 extern double fabs(double);
-void basis_orthonormalize(Frame_80051770 *arg0);
+void basis_orthonormalize(PoseFrame3 *arg0);
 
 void hob_node_tree_set_flags(void *arg0, s32 arg1, s32 arg2) {
     void *temp_a0;
@@ -85,10 +78,10 @@ void hob_node_tree_set_flags(void *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-void hob_node_tree_emit_meshes(Node_800512e4 *arg0, Entry_800512e4 *arg1) {
+void hob_node_tree_emit_meshes(HobNode *arg0, HobExcludeEntry *arg1) {
     while (arg0 != NULL) {
         if (arg0->list != NULL) {
-            Node_800512e4 *cur = arg0->list;
+            HobNode *cur = arg0->list;
             do {
                 s32 i = 0;
                 while (arg1[i].key != NULL && cur != arg1[i].key) {
@@ -147,10 +140,10 @@ void matrix_scatter_copy_orthonormalize(void *arg0, void *arg1) {
     (*(f32 *)((s8 *)(arg0) + (0x18))) = (f32) (*(f32 *)((s8 *)(arg1) + (4)));
     (*(f32 *)((s8 *)(arg0) + (0x1C))) = (f32) (*(f32 *)((s8 *)(arg1) + (0x10)));
     (*(f32 *)((s8 *)(arg0) + (0x20))) = (f32) (*(f32 *)((s8 *)(arg1) + (0x1C)));
-    basis_orthonormalize((Frame_80051770 *)arg0);
+    basis_orthonormalize((PoseFrame3 *)arg0);
 }
 
-void pose_set_euler(OutObj *arg0, s32 arg1, f32 arg2, f32 arg3) {
+void pose_set_euler(PoseEulerTarget *arg0, s32 arg1, f32 arg2, f32 arg3) {
     extern void sincos_rotate_buffer_apply(Mtx3x4 *);
 
     Mtx3x4 mat;
@@ -158,19 +151,19 @@ void pose_set_euler(OutObj *arg0, s32 arg1, f32 arg2, f32 arg3) {
     sincos_rotate_buffer_apply(&mat);
     rot_matrix_angle_neg_call(&mat, arg2);
     rot_matrix_angle_fill(&mat, arg3);
-    arg0->unkC = mat.m[0][2];
-    arg0->unk10 = mat.m[1][1];
-    arg0->unk14 = mat.m[2][0];
-    arg0->unk18 = mat.m[0][1];
-    arg0->unk1C = mat.m[1][0];
-    arg0->unk20 = mat.m[1][3];
+    arg0->fwdX = mat.m[0][2];
+    arg0->fwdY = mat.m[1][1];
+    arg0->fwdZ = mat.m[2][0];
+    arg0->upX = mat.m[0][1];
+    arg0->upY = mat.m[1][0];
+    arg0->upZ = mat.m[1][3];
 }
 
-void Frame_GetEuler(Frame_80051660 *arg0, Vec3_80051660 *arg1) {
-    extern void sincos_rotate_buffer_apply(Mtx_80051660 *, f32);
+void Frame_GetEuler(PoseFrame4 *arg0, Vec3f *arg1) {
+    extern void sincos_rotate_buffer_apply(Mtx34Flat *, f32);
 
-    Vec3_80051660 v1, v2;
-    Mtx_80051660 m;
+    Vec3f v1, v2;
+    Mtx34Flat m;
     arg1->y = math_scalar_util_1(arg0->up.x, arg0->up.z) * 57.29578f;
     rot_matrix_angle_fill_b(&m, -arg1->y);
     hal_MtxTransformPoint(&m, &arg0->up, &v1);
@@ -188,11 +181,11 @@ void Frame_GetEuler(Frame_80051660 *arg0, Vec3_80051660 *arg1) {
     }
 }
 
-void basis_orthonormalize(Frame_80051770 *arg0) {
-    extern void hal_VecCross(Vec3_80051770 *, Vec3_80051770 *, Vec3_80051770 *);
-    extern f32 hal_VecNormalize(Vec3_80051770 *);
+void basis_orthonormalize(PoseFrame3 *arg0) {
+    extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
+    extern f32 hal_VecNormalize(Vec3f *);
 
-    Vec3_80051770 sp10;
+    Vec3f sp10;
     hal_VecNormalize(&arg0->up);
     hal_VecCross(&sp10, &arg0->fwd, &arg0->up);
     hal_VecNormalize(&sp10);
@@ -229,7 +222,7 @@ void pose_orthonormalize_clamp(BasisObj *arg0) {
     }
 }
 
-s32 Box_ContainsPoint(Vec3f_u9 *arg0, Box *arg1, s32 arg2) {
+s32 Box_ContainsPoint(Vec3f *arg0, Box *arg1, s32 arg2) {
     if (arg0->x < arg1->minX) {
         return 0;
     }

@@ -31,7 +31,7 @@ typedef struct {
     u32 f38;
     u8 pad3c[8];
     u32 flags;
-} BootCfg_u1;
+} BootFbCfg;
 typedef struct {
     s32 f0;
     s32 f4;
@@ -49,7 +49,7 @@ typedef struct {
     u16 f40;
     u16 f42;
     u32 f44;
-} BootCfg_u2;
+} BootScreenCfg;
 typedef struct {
     s32 f0;
     s32 f4;
@@ -96,7 +96,7 @@ typedef struct {
     u16 pad1A;
     Cfg2 cfg2;
     Cfg1 cfg1;
-} State18a0;
+} ModeLaunchState;
 typedef struct {
     u32 f00[3];
     u32 f0C;
@@ -119,7 +119,7 @@ extern u32 g_fb_pal_base;
 extern u32 g_fb_xform_stream0_base;
 extern u32 g_fb_xform_stream1_base;
 extern u32 g_fb_texel_base;
-s32 D_80001e60(void);
+s32 boot_asset_task_noop_cb(void);
 extern u8 g_main_bss_size[];
 extern s32 ai_done_rsp_msgq;
 extern u8 g_vi_retrace_thread_stack[0x800];
@@ -148,7 +148,7 @@ extern void osInvalICache(void *, s32);
 extern void osStopThread(void *);
 extern s32 sndInit(s32, u8, u8, u8, u16, s32);
 extern void hwSetHooks(void *);
-extern BootCfg_u2 *display_mode_latch_ff_screen_cfg_ptr_getter(s32);
+extern BootScreenCfg *display_mode_latch_ff_screen_cfg_ptr_getter(s32);
 extern void heap_region_init_reserve_desc_blocks(s32, void *, void *, s32);
 extern void tv_boot_flag_latch_apply(void);
 extern u8 overlay_dma_init(void);
@@ -211,7 +211,7 @@ void mode_starter_task_entry_sndinit_dispatch(s32 *arg0) {
 }
 
 u8 fb_mode_cursor_reserve(u32 *out_hi, u32 *out_lo, s16 w, s16 h, s16 bpp, u8 has_zbuf) {
-    extern BootCfg_u1 *mode_starter_fptr_pp;
+    extern BootFbCfg *mode_starter_fptr_pp;
     extern u32 fb0_base_w[4];
 
     u32 fb_sz;
@@ -326,7 +326,7 @@ void mode_starter_boot_thread_entry(void) {
     extern void osCreateThread(void *, s32, void (*)(void *), void *, void *, s32);
     extern void osStartThread(void *);
     extern u8 g_main_bss_start[];
-    extern BootCfg_u2 *mode_starter_fptr_pp;
+    extern BootScreenCfg *mode_starter_fptr_pp;
     extern MemCfg fb0_base_w;
 
     s32 sp48;
@@ -335,7 +335,7 @@ void mode_starter_boot_thread_entry(void) {
     s16 bpp;
     u16 f40;
     u16 f42;
-    BootCfg_u2 *cfg;
+    BootScreenCfg *cfg;
     s32 a0;
     void *a1;
     s32 a3; u32 base;
@@ -368,7 +368,7 @@ void mode_starter_boot_thread_entry(void) {
     if (!engine_task_roster_and_id_counter_zero()) {
         while (1);
     }
-    if (!spawn_boot_asset_tasks(0, D_80001e60)) {
+    if (!spawn_boot_asset_tasks(0, boot_asset_task_noop_cb)) {
         while (1);
     }
     if (!overlay_dma_init()) {
@@ -388,7 +388,7 @@ void mode_starter_boot_thread_entry(void) {
 
 s32 level_load_core_dispatch(Cfg0 *arg0, Cfg1 *arg1, Cfg2 *arg2) {
     extern u8 g_main_bss_start[];
-    extern State18a0 *mode_starter_fptr_pp;
+    extern ModeLaunchState *mode_starter_fptr_pp;
     extern HalMem fb0_base_w;
 
     s32 sp48;
@@ -465,7 +465,7 @@ s32 vi_retrace_boot_gate_release_thread_entry(void) {
     return 0;
 }
 
-s32 D_80001e60(void) {
+s32 boot_asset_task_noop_cb(void) {
     return 0;
 }
 

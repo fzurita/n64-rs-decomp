@@ -24,22 +24,6 @@ typedef struct {
     u8 data[1];
 } SaveBuf;
 typedef struct {
-    u32 gameCode;
-    u32 f04;
-    u32 dataSize;
-    u16 companyCode;
-    u16 numSlots;
-    u8 gameName[16];
-} SaveCfg_u2;
-typedef struct {
-    u32 gameCode;
-    u32 f04;
-    u32 dataSize;
-    u16 companyCode;
-    u16 numSlots;
-    u8 gameName[16];
-} SaveCfg_u3;
-typedef struct {
     u32 crc0;
     u32 magic0;
     u32 tag0;
@@ -49,30 +33,6 @@ typedef struct {
     u32 verSlots;
     u32 pat1;
 } EepromHdr;
-typedef struct {
-    u32 gameCode;
-    u32 f04;
-    u32 dataSize;
-    u16 companyCode;
-    u16 numSlots;
-    u8 gameName[16];
-} SaveCfg_u7;
-typedef struct {
-    u32 gameCode;
-    u32 f04;
-    u32 dataSize;
-    u16 companyCode;
-    u16 numSlots;
-    u8 gameName[16];
-} SaveCfg_u8;
-typedef struct {
-    u32 gameCode;
-    u32 f04;
-    u32 dataSize;
-    u16 companyCode;
-    u16 numSlots;
-    u8 gameName[16];
-} SaveCfg_u9;
 
 extern void *pak_resp_queue_h_w;
 extern u8 *g_pak_pad_bitmask_ptr;
@@ -302,7 +262,7 @@ ret_init:
 }
 
 s32 pak_mempak_read(s32 chan, s32 slot, void *dst, s32 size) {
-    extern SaveCfg_u2 pak_eeprom_cfg_block;
+    extern SaveCfg pak_eeprom_cfg_block;
     extern s32 (*engine_event_cb_pp)(s32);
     extern SaveBuf *g_pak_io_workbuf_ptr;
 
@@ -379,7 +339,7 @@ ret_init:
 }
 
 void pak_mempak_read_headers(s32 chan, u8 *dst) {
-    extern SaveCfg_u3 pak_eeprom_cfg_block;
+    extern SaveCfg pak_eeprom_cfg_block;
     extern SaveBuf *g_pak_io_workbuf_ptr;
 
     u8 extName[4];
@@ -547,7 +507,7 @@ void set_engine_event_callback(s32 arg0) {
 }
 
 s32 pak_workbuf_write_gated_dispatch(s32 dev, u32 chan, s32 slot, void *hdr, void *data, s32 size) {
-    extern SaveCfg_u7 pak_eeprom_cfg_block;
+    extern SaveCfg pak_eeprom_cfg_block;
     extern SaveBuf *g_pak_io_workbuf_ptr;
 
     s32 ret;
@@ -579,7 +539,7 @@ s32 pak_workbuf_write_gated_dispatch(s32 dev, u32 chan, s32 slot, void *hdr, voi
 }
 
 s32 pak_workbuf_read_gated_dispatch(s32 dev, u32 chan, s32 slot, void *dst, s32 size) {
-    extern SaveCfg_u8 pak_eeprom_cfg_block;
+    extern SaveCfg pak_eeprom_cfg_block;
     extern SaveBuf *g_pak_io_workbuf_ptr;
 
     s32 ret;
@@ -616,7 +576,7 @@ s32 pak_workbuf_read_gated_dispatch(s32 dev, u32 chan, s32 slot, void *dst, s32 
 }
 
 void pak_workbuf_read_headers_gated_dispatch(s32 dev, s32 chan, u8 *dst) {
-    extern SaveCfg_u9 pak_eeprom_cfg_block;
+    extern SaveCfg pak_eeprom_cfg_block;
     extern SaveBuf *g_pak_io_workbuf_ptr;
 
     if (dev == 0) {

@@ -78,8 +78,7 @@ typedef struct {
     Vec3f pos;
     u8 padC[0x30 - 0xC];
 } Corner;
-typedef struct { u8 pad[0x40]; u8 sub[0xB8]; } LinkF8_u4;
-typedef struct { u8 pad[0x40]; u8 f40[0xB8]; } TowElem;
+typedef struct { u8 pad[0x40]; u8 modelInst[0xB8]; } TowElem;
 typedef struct {
     u8 f0;
     u8 f1;
@@ -101,7 +100,7 @@ extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
 extern f32 hal_VecNormalize(Vec3f *);
 extern f32 World_GetHeight(f32, f32, void *, s32);
 extern void Model_Draw(s32, void *, Vec3 *, f32);
-extern LinkF8_u4 *heap_alloc(s32, s32);
+extern TowElem *heap_alloc(s32, s32);
 extern void hob_model_load(const char *, s32, s32, s32);
 extern s32 hob_model_find_simple(const char *);
 extern void hob_inst_create_simple(s32, void *);
@@ -437,7 +436,7 @@ s32 TowCable_CheckWrap(Vec3f *pos, u8 *state, Corner *corners, f32 max_dist, u8 
 }
 
 void TowCable_Create(void) {
-    extern LinkF8_u4 *g_TowCableSegments;
+    extern TowElem *g_TowCableSegments;
 
     s32 model;
     u32 i;
@@ -445,10 +444,10 @@ void TowCable_Create(void) {
     hob_model_load(s_ro_tow_cable, 0, 0, 0);
     model = hob_model_find_simple(s_ro_cable);
     for (i = 0; i < 0x3C; i++) {
-        hob_inst_create_simple(model, g_TowCableSegments[i].sub);
+        hob_inst_create_simple(model, g_TowCableSegments[i].modelInst);
     }
     if (!(g_GameInfoFlags & 1)) {
-        Model_SetDrawFlags(g_TowCableSegments[0].sub, 0, 0x30000000, 0);
+        Model_SetDrawFlags(g_TowCableSegments[0].modelInst, 0, 0x30000000, 0);
     }
     g_TowCableSerial = 0;
 }
@@ -464,7 +463,7 @@ void TowCable_Free(void) {
 
     u32 i;
     for (i = 0; i < 0x3C; i++) {
-        hob_inst_destroy(&g_TowCableSegments[i].f40);
+        hob_inst_destroy(&g_TowCableSegments[i].modelInst);
     }
     heap_free(g_TowCableSegments);
 }

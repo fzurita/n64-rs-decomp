@@ -3,45 +3,21 @@
 
 typedef struct {
     f32 time;
-    u16 f04;
+    u16 score;
     u8 pad6;
-    u8 f07;
+    u8 percent;
     u8 pad8;
-    u8 f09;
+    u8 lives;
     u8 padA;
-    u8 f0B;
-} MedalReq;
+    u8 other;
+} MedalRecord;
 typedef struct {
-    u32 time;
-    u16 f04;
-    u8 f06;
-    u8 f07;
-    u8 f08;
-} MedalCheck;
-typedef struct {
-    f32 time;
-    u16 f04;
-    u8 pad06;
-    u8 f07;
-    u8 pad08;
-    u8 f09;
-    u8 pad0A;
-    u8 f0B;
-} MedalReq_u3;
-typedef struct {
-    u32 time;
-    u16 f04;
-    u8 f06;
-    u8 f07;
-    u8 f08;
-} MedalCur;
-typedef struct {
-    u32 time;
-    u16 kills;
-    u8 accuracy;
-    u8 friendlies;
-    u8 bonuses;
-} MedalReq_u4;
+    u32 maxTime;
+    u16 minScore;
+    u8 minPercent;
+    u8 minLives;
+    u8 minOther;
+} MedalRequirement;
 typedef struct {
     u32 time;
     u32 shotsFired;
@@ -51,7 +27,7 @@ typedef struct {
     u8 bonuses;
 } MedalStats;
 typedef struct StatRec {
-    u32 f00;
+    u32 time;
     u32 denom;
     u32 num;
 } StatRec;
@@ -59,7 +35,7 @@ typedef struct StatRec {
 extern s32 k_str_medal_info;
 
 extern void * asset_load_file();
-u8 medal_eval_criteria_mask(MedalReq_u4 *req, MedalStats *stats);
+u8 medal_eval_criteria_mask(MedalRequirement *req, MedalStats *stats);
 
 void medal_info_load(void) {
     extern s32 g_MedalRawRequirements;
@@ -68,8 +44,8 @@ void medal_info_load(void) {
 }
 
 u8 medal_eval_level_tier(u8 arg0, u8 *arg1) {
-    extern MedalCheck g_MedalReqTemp;
-    extern MedalReq *g_MedalRawRequirements;
+    extern MedalRequirement g_MedalReqTemp;
+    extern MedalRecord *g_MedalRawRequirements;
 
     s32 i;
 
@@ -77,12 +53,12 @@ u8 medal_eval_level_tier(u8 arg0, u8 *arg1) {
         return arg1[0xE];
     }
     for (i = 3; i > 0; i--) {
-        MedalReq *req = &g_MedalRawRequirements[arg0 * 3 + (u8)i - 1];
-        g_MedalReqTemp.time = (u32)(req->time * 60.0f);
-        g_MedalReqTemp.f04 = req->f04;
-        g_MedalReqTemp.f06 = req->f07;
-        g_MedalReqTemp.f07 = req->f09;
-        g_MedalReqTemp.f08 = req->f0B;
+        MedalRecord *req = &g_MedalRawRequirements[arg0 * 3 + (u8)i - 1];
+        g_MedalReqTemp.maxTime = (u32)(req->time * 60.0f);
+        g_MedalReqTemp.minScore = req->score;
+        g_MedalReqTemp.minPercent = req->percent;
+        g_MedalReqTemp.minLives = req->lives;
+        g_MedalReqTemp.minOther = req->other;
         if (medal_eval_criteria_mask(&g_MedalReqTemp, arg1) == 0x1F) {
             return i;
         }
@@ -107,16 +83,16 @@ u8 medal_calc_rank_from_levels(u8 *arg0) {
 }
 
 void medal_load_tier_threshold(u8 arg0, u8 arg1) {
-    extern MedalCur g_MedalReqTemp;
-    extern MedalReq_u3 *g_MedalRawRequirements;
+    extern MedalRequirement g_MedalReqTemp;
+    extern MedalRecord *g_MedalRawRequirements;
 
-    MedalReq_u3 *req = &g_MedalRawRequirements[(arg0 * 3) + arg1 - 1];
+    MedalRecord *req = &g_MedalRawRequirements[(arg0 * 3) + arg1 - 1];
     u8 t;
-    g_MedalReqTemp.time = (u32)(req->time * 60.0f);
-    g_MedalReqTemp.f04 = req->f04;
-    t = req->f07; g_MedalReqTemp.f06 = t;
-    t = req->f09; g_MedalReqTemp.f07 = t;
-    t = req->f0B; g_MedalReqTemp.f08 = t;
+    g_MedalReqTemp.maxTime = (u32)(req->time * 60.0f);
+    g_MedalReqTemp.minScore = req->score;
+    t = req->percent; g_MedalReqTemp.minPercent = t;
+    t = req->lives; g_MedalReqTemp.minLives = t;
+    t = req->other; g_MedalReqTemp.minOther = t;
 }
 
 static inline u8 calc_acc(MedalStats *stats) {
@@ -132,22 +108,22 @@ static inline u8 calc_acc(MedalStats *stats) {
     return acc;
 }
 
-u8 medal_eval_criteria_mask(MedalReq_u4 *req, MedalStats *stats) {
+u8 medal_eval_criteria_mask(MedalRequirement *req, MedalStats *stats) {
     u32 acc = calc_acc(stats);
     u8 res = 0x1F;
-    if (stats->time > req->time) {
+    if (stats->time > req->maxTime) {
         res &= 0xFE;
     }
-    if (stats->kills < req->kills) {
+    if (stats->kills < req->minScore) {
         res &= 0xFD;
     }
-    if (acc < req->accuracy) {
+    if (acc < req->minPercent) {
         res &= 0xFB;
     }
-    if (stats->friendlies < req->friendlies) {
+    if (stats->friendlies < req->minLives) {
         res &= 0xF7;
     }
-    if (stats->bonuses < req->bonuses) {
+    if (stats->bonuses < req->minOther) {
         res &= 0xEF;
     }
     return res;

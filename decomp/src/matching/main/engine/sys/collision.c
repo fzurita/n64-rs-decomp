@@ -61,11 +61,11 @@ typedef struct {
     u8 pad34[0x04];
     u16 width;          /* 0x38 */
     u16 height;         /* 0x3A */
-} WorldMap_u1;
+} WorldHeightMap;
 typedef struct {
     Vec3 pos;
     Vec3 normal;
-} WorldHit_u1;
+} WorldHeightHit;
 typedef struct {
     u8 pad0[5];
     s8 heights[5][5];
@@ -75,10 +75,10 @@ typedef struct {
     s8 maxH;
     u8 pad4;
     s8 h[5][5];
-} TerrainTile_u3;
+} TerrainLosTile;
 typedef struct {
     u16 *grid;          /* 0x00 */
-    TerrainTile_u3 *tiles; /* 0x04 */
+    TerrainLosTile *tiles; /* 0x04 */
     u8 pad08[0x08];
     f32 heightScale;    /* 0x10 */
     u8 pad14[0x04];
@@ -92,13 +92,13 @@ typedef struct {
     u8 pad34[0x04];
     u16 width;          /* 0x38 */
     u16 height;         /* 0x3A */
-} WorldMap_u3;
+} WorldLosMap;
 typedef struct {
     Vec3 pos;           /* 0x00 */
     Vec3 normal;        /* 0x0C */
     f32 t;              /* 0x18 */
     f32 dist;           /* 0x1C */
-} WorldHit_u3;
+} WorldLosHit;
 typedef struct {
     u8 pad_0[2];
     u8 flags;
@@ -109,11 +109,11 @@ typedef struct {
     u16 *grid;
     Tile *tiles;
     u8 pad_8[0x18];
-    f32 f_0x20;
-    f32 f_0x24;
+    f32 boxMinX;
+    f32 boxMaxX;
     u8 pad_28[4];
-    f32 f_0x2c;
-    f32 f_0x30;
+    f32 boxMinZ;
+    f32 boxMaxZ;
     u8 pad_34[4];
     u16 width;
 } World;
@@ -233,8 +233,8 @@ f32 World_GetHeight(f32 x, f32 z, s32 cache, WorldHit *out) {
     return h;
 }
 
-f32 World_GetHeightEx(const f32 x, const f32 z, s32 cache, WorldHit_u1 *out) {
-    extern WorldMap_u1 world_hmap;
+f32 World_GetHeightEx(const f32 x, const f32 z, s32 cache, WorldHeightHit *out) {
+    extern WorldHeightMap world_hmap;
 
         s8 h[4][4];
     Vec3 n[3];
@@ -435,8 +435,8 @@ f32 World_LosStep(f32 x0, f32 y0, f32 z0, f32 dx, f32 dy, f32 dz, TileHeights *t
     return bestT;
 }
 
-s32 World_LineOfSight(Vec3 *from, Vec3 *delta, s32 cache, WorldHit_u3 *out) {
-    extern WorldMap_u3 world_hmap;
+s32 World_LineOfSight(Vec3 *from, Vec3 *delta, s32 cache, WorldLosHit *out) {
+    extern WorldLosMap world_hmap;
 
     f32 x, y, z;
     f32 dx, dy, dz;
@@ -445,7 +445,7 @@ s32 World_LineOfSight(Vec3 *from, Vec3 *delta, s32 cache, WorldHit_u3 *out) {
     f32 tx, tz;
     u16 *cell;
     s32 oob;
-    TerrainTile_u3 *tile;
+    TerrainLosTile *tile;
 
     x = (from->x - world_hmap.minX) * 0.5f;
     t = 0.0f;
@@ -664,10 +664,10 @@ s32 World_GetSurfaceType(f32 x, f32 z) {
 
     s32 ix, iz, subx, subz;
     Tile *tile;
-    x -= world_hmap.f_0x20;
+    x -= world_hmap.boxMinX;
     if (x < 0.0f) {
         x = (x - (f32)(s32)(x * 0.5f) * 2.0f) + 2.0f;
-    } else if (x >= world_hmap.f_0x24) {
+    } else if (x >= world_hmap.boxMaxX) {
         x -= (f32)(s32)(x * 0.5f) * 2.0f;
     }
     x *= 2.0f;
@@ -675,10 +675,10 @@ s32 World_GetSurfaceType(f32 x, f32 z) {
     subx = ix % 4;
     ix /= 4;
 
-    z -= world_hmap.f_0x2c;
+    z -= world_hmap.boxMinZ;
     if (z < 0.0f) {
         z = (z - (f32)(s32)(z * 0.5f) * 2.0f) + 2.0f;
-    } else if (z >= world_hmap.f_0x30) {
+    } else if (z >= world_hmap.boxMaxZ) {
         z -= (f32)(s32)(z * 0.5f) * 2.0f;
     }
     z *= 2.0f;

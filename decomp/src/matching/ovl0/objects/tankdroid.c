@@ -3,28 +3,28 @@
 
 typedef struct {
     u8 pad0[0x6C];
-    u8 unk6C[0x34];
-    s32 unkA0;
+    u8 health[0x34];
+    s32 side;
     u8 padA4[0x0C];
-    s32 unkB0;
-    s32 unkB4;
-    f32 unkB8;
-    s32 unkBC;
-    f32 unkC0;
-    s32 unkC4;
-    s32 unkC8;
-    s32 unkCC;
-    f32 unkD0;
+    s32 cone;
+    s32 range;
+    f32 trackSpeed;
+    s32 playerCone;
+    f32 playerRange;
+    s32 gunPeriod;
+    s32 gunPause;
+    s32 gunShots;
+    f32 gunVariance;
 } AiCfg;
 typedef struct {
     u8 pad0[0x34];
     AiCfg *cfg;
-    void *unk38;
+    void *ai;
     u8 pad3C[0xF3 - 0x3C];
-    s8 unkF3;
-    f32 unkF4;
-    f32 unkF8;
-    s32 unkFC;
+    s8 state;
+    f32 trackingSpeed;
+    f32 flash;
+    s32 recoil;
 } AiObj;
 typedef struct {
     s32 pad0;
@@ -45,14 +45,14 @@ typedef struct {
     f32 vel[3];
     s32 model;
     void *cfg;
-    void *unk38;
+    void *ai;
     u8 pad3C[0xF8 - 0x3C];
-    s32 unkF8;
-} AiObj_u1;
+    s32 flash;
+} TankDroidGunObj;
 typedef struct {
     s32 pad0;
-    AiObj_u1 *obj;
-} AiWrap_u1;
+    TankDroidGunObj *obj;
+} TankDroidGunWrap;
 typedef struct {
     f32 x;
     f32 y;
@@ -276,30 +276,30 @@ void TankDroid_OnAiReset(AiWrap *arg0) {
     AiCfg *cfg = obj->cfg;
     AiCfg *diff_cfg;
 
-    obj->unkF3 = 0;
-    obj->unkF8 = 1.0f;
-    obj->unkFC = 0;
-    obj->unkF4 = ((AiCfg *)((u32)(g_Difficulty * 4) + (u32)obj->cfg))->unkB8;
-    Ai_InitHealth(obj->unk38, obj->cfg->unk6C, obj->cfg);
+    obj->state = 0;
+    obj->flash = 1.0f;
+    obj->recoil = 0;
+    obj->trackingSpeed = ((AiCfg *)((u32)(g_Difficulty * 4) + (u32)obj->cfg))->trackSpeed;
+    Ai_InitHealth(obj->ai, obj->cfg->health, obj->cfg);
     diff_cfg = (AiCfg *)((u32)(g_Difficulty * 4) + (u32)obj->cfg);
-    ai_target_cone_init(obj->unk38, diff_cfg->unkB0, diff_cfg->unkB4, diff_cfg->unkBC, diff_cfg->unkC0);
-    ai_set_weapon_slot(obj->unk38, cfg->unkC4, cfg->unkC8, cfg->unkCC, cfg->unkD0, TankDroid_AimGunCallback0, 0, 10.0f, 15.0f, 0);
-    ai_set_weapon_slot(obj->unk38, cfg->unkC4, cfg->unkC8, cfg->unkCC, cfg->unkD0, TankDroid_AimGunCallback1, 1, 10.0f, 15.0f, 0);
-    Ai_SetMode(obj->unk38, obj->cfg->unkA0);
+    ai_target_cone_init(obj->ai, diff_cfg->cone, diff_cfg->range, diff_cfg->playerCone, diff_cfg->playerRange);
+    ai_set_weapon_slot(obj->ai, cfg->gunPeriod, cfg->gunPause, cfg->gunShots, cfg->gunVariance, TankDroid_AimGunCallback0, 0, 10.0f, 15.0f, 0);
+    ai_set_weapon_slot(obj->ai, cfg->gunPeriod, cfg->gunPause, cfg->gunShots, cfg->gunVariance, TankDroid_AimGunCallback1, 1, 10.0f, 15.0f, 0);
+    Ai_SetMode(obj->ai, obj->cfg->side);
 }
 
-s32 TankDroid_AimGun(AiWrap_u1 *arg0, s32 arg1, s32 arg2) {
+s32 TankDroid_AimGun(TankDroidGunWrap *arg0, s32 arg1, s32 arg2) {
     extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
 
     Mat3x4 mat;
     Msg58 msg;
     f32 spd;
-    AiObj_u1 *obj = arg0->obj;
+    TankDroidGunObj *obj = arg0->obj;
     f32 val;
 
     if (arg2 == 0) {
         hob_inst_get_hardpoint(obj->model, "a", 0, &mat, 0, 0);
-        if (ai_check_line_of_fire(obj->unk38, &mat, 0, &spd) == 1) {
+        if (ai_check_line_of_fire(obj->ai, &mat, 0, &spd) == 1) {
             val = *(f32 *)((u32)(g_Difficulty * 4) + (u32)obj->cfg + 0xC0);
             val += 10.0f;
             val *= 0.25f;
@@ -309,18 +309,18 @@ s32 TankDroid_AimGun(AiWrap_u1 *arg0, s32 arg1, s32 arg2) {
                 msg.f18 = 50.0f;
             }
             msg.f0 = 2;
-            obj->unkF8 = 0;
-            actor_send_msg(ai_fire_projectile(obj->unk38, 2, &mat, &g_tankdroid_cannon_spread, 1, 10.0f, spd), 10, &msg);
+            obj->flash = 0;
+            actor_send_msg(ai_fire_projectile(obj->ai, 2, &mat, &g_tankdroid_cannon_spread, 1, 10.0f, spd), 10, &msg);
             sndAddEmitter(NULL, obj, obj->vel, 10.0f, 0.3f, 0, 0xC, 0x7D, 0x28);
         }
     } else {
         hob_inst_get_hardpoint(obj->model, "b", 0, &mat, 0, 0);
         val = *(f32 *)((u32)(g_Difficulty * 4) + (u32)obj->cfg + 0xD4);
         if (val != 0.0f) {
-            ai_turn_toward_lead_target(obj->unk38, &mat, 10.0f, val);
+            ai_turn_toward_lead_target(obj->ai, &mat, 10.0f, val);
         }
-        if (ai_check_line_of_fire(obj->unk38, &mat, 1, &spd) == 1) {
-            ai_fire_projectile(obj->unk38, 2, &mat, &g_tankdroid_gun_spread, 1, 10.0f, spd);
+        if (ai_check_line_of_fire(obj->ai, &mat, 1, &spd) == 1) {
+            ai_fire_projectile(obj->ai, 2, &mat, &g_tankdroid_gun_spread, 1, 10.0f, spd);
             sndAddEmitter(NULL, obj, obj->vel, 10.0f, 0.1f, 0, 0x1C, 0x78, 0x28);
         }
     }

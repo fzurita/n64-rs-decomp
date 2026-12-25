@@ -173,7 +173,7 @@ struct inflate_codes_state {
     struct {
       F5_PTR_CELL(inflate_huft) tree;
       uInt need;
-    } code;
+    } tree_code;
     uInt lit;
     struct {
       uInt get;
@@ -274,11 +274,11 @@ int r;
           break;
         }
       }
-      c->sub.code.need = c->lbits;
-      c->sub.code.tree = c->ltree;
+      c->sub.tree_code.need = c->lbits;
+      c->sub.tree_code.tree = c->ltree;
       c->mode = LEN;
     case LEN:
-      j = c->sub.code.need;
+      j = c->sub.tree_code.need;
       {
           while(k<(j)){
               {
@@ -307,7 +307,7 @@ int r;
               k+=8;
           }
       }
-      t = F5_PTR_GET(c->sub.code.tree, inflate_huft) + ((uInt)b & inflate_mask[j]);
+      t = F5_PTR_GET(c->sub.tree_code.tree, inflate_huft) + ((uInt)b & inflate_mask[j]);
       {
           b>>=(t->word.what.Bits);
           k-=(t->word.what.Bits);
@@ -329,8 +329,8 @@ int r;
       }
       if ((e & 64) == 0)
       {
-        c->sub.code.need = e;
-        F5_PTR_SET(c->sub.code.tree, inflate_huft, F5_PTR_LOAD(&t->more.Next, inflate_huft));
+        c->sub.tree_code.need = e;
+        F5_PTR_SET(c->sub.tree_code.tree, inflate_huft, F5_PTR_LOAD(&t->more.Next, inflate_huft));
         break;
       }
       if (e & 32)
@@ -394,12 +394,12 @@ int r;
           b>>=(j);
           k-=(j);
       }
-      c->sub.code.need = c->dbits;
-      c->sub.code.tree = c->dtree;
+      c->sub.tree_code.need = c->dbits;
+      c->sub.tree_code.tree = c->dtree;
       ;
       c->mode = DIST;
     case DIST:
-      j = c->sub.code.need;
+      j = c->sub.tree_code.need;
       {
           while(k<(j)){
               {
@@ -428,7 +428,7 @@ int r;
               k+=8;
           }
       }
-      t = F5_PTR_GET(c->sub.code.tree, inflate_huft) + ((uInt)b & inflate_mask[j]);
+      t = F5_PTR_GET(c->sub.tree_code.tree, inflate_huft) + ((uInt)b & inflate_mask[j]);
       {
           b>>=(t->word.what.Bits);
           k-=(t->word.what.Bits);
@@ -443,8 +443,8 @@ int r;
       }
       if ((e & 64) == 0)
       {
-        c->sub.code.need = e;
-        F5_PTR_SET(c->sub.code.tree, inflate_huft, F5_PTR_LOAD(&t->more.Next, inflate_huft));
+        c->sub.tree_code.need = e;
+        F5_PTR_SET(c->sub.tree_code.tree, inflate_huft, F5_PTR_LOAD(&t->more.Next, inflate_huft));
         break;
       }
       c->mode = BADCODE;

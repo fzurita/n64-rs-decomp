@@ -3,10 +3,10 @@
 
 typedef struct {
     u8 pad_0[0x18];
-    s32 f_0x18[2];
-} Unk80121710;
+    s32 progressFlags[2];
+} GameInfo;
 
-extern Unk80121710 g_GameInfo;
+extern GameInfo g_GameInfo;
 extern s32 g_CheatCodeCrc[];
 extern u8 g_CheatSavableList[];
 
@@ -33,23 +33,23 @@ s32 Cheat_Apply(s32 arg0, u8 arg1, u8 *arg2) {
             s32 bit;
             switch (arg1) {
             case 0:
-                g_GameInfo.f_0x18[i >> 5] |= 1 << (i & 31);
+                g_GameInfo.progressFlags[i >> 5] |= 1 << (i & 31);
                 break;
             case 1:
-                g_GameInfo.f_0x18[i >> 5] &= ~(1 << (i & 31));
+                g_GameInfo.progressFlags[i >> 5] &= ~(1 << (i & 31));
                 break;
             default:
                 break;
             }
             found = 1;
-            bit = g_GameInfo.f_0x18[i >> 5] & (1 << (i & 31));
+            bit = g_GameInfo.progressFlags[i >> 5] & (1 << (i & 31));
             enabled = (bit != 0);
             if (bit != 0 && i >= 7 && i < 19) {
                 u8 j;
                 for (j = 7; j < 19; j++) {
-                    g_GameInfo.f_0x18[j >> 5] &= ~(1 << (j & 31));
+                    g_GameInfo.progressFlags[j >> 5] &= ~(1 << (j & 31));
                 }
-                g_GameInfo.f_0x18[i >> 5] |= 1 << (i & 31);
+                g_GameInfo.progressFlags[i >> 5] |= 1 << (i & 31);
             }
             break;
         }

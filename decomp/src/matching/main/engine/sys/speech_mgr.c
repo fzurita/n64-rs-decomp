@@ -1,8 +1,7 @@
 /* Merged Pure-C TU: main/engine/sys/speech_mgr (20 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
-typedef struct { f32 delay; s16 id; s16 flags; s8 vol; u8 pad[3]; } QEntry_8005b934;
-typedef struct { f32 delay; s16 id; s16 flags; s8 vol; u8 pad[3]; } QEntry_8005bb58;
+typedef struct { f32 delay; s16 id; s16 flags; s8 vol; u8 pad[3]; } SpeechQueueEntry;
 typedef struct {
     f32 delay;
     u16 id;
@@ -161,7 +160,7 @@ static inline void stop_handle(u32 h) {
 }
 
 void Speech_Queue(s32 arg0, u8 arg1, f32 arg2, s16 arg3) {
-    extern QEntry_8005b934 g_speech_queue[16];
+    extern SpeechQueueEntry g_speech_queue[16];
 
     if ((arg0 < 0x2F4) && (g_speech_disabled == 0) && ((g_speech_locked == 0) || (arg3 & 0x40)) && ((g_speech_q_free == 0x10) || !(arg3 & 8)) && !(g_GameInfoFlags & 8) && (arg0 != 0x28C)) {
         if (arg3 & 0x10) {
@@ -194,7 +193,7 @@ void Speech_Queue(s32 arg0, u8 arg1, f32 arg2, s16 arg3) {
 }
 
 void speech_queue_front(s32 arg0, s8 arg1, f32 arg2, s16 arg3) {
-    extern QEntry_8005bb58 g_speech_queue[16];
+    extern SpeechQueueEntry g_speech_queue[16];
 
     if ((g_speech_disabled == 0) && ((g_speech_locked == 0) || (arg3 & 0x40)) && ((g_speech_q_free == 0x10) || !(arg3 & 8)) && !(g_GameInfoFlags & 8)) {
         if (arg3 & 0x10) {

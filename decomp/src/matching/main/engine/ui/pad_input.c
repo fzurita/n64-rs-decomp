@@ -3,25 +3,23 @@
 
 typedef struct {
     u16 buttons;
-    u8 pad_2[2];
+    s8 stickX;
+    s8 stickY;
     u8 connected;
-    u8 pad_5;
+    u8 pad5;
 } PadState;
-typedef struct { u8 pad_0[0x4]; u8 f_0x4; u8 pad_end[0x1]; } Pad_8006ea44;
 typedef struct {
-    u8 f_0x0;
-    u8 pad_1[0xf];
-    s32 f_0x10;
-    u8 pad_14[2];
-    u8 f_0x16;
-    u8 pad_17[0xc];
-    u8 f_0x23;
-} Unk80121710;
-typedef struct { u8 pad_0[0x2]; s8 f_0x2; u8 pad_end[0x3]; } Pad_8006ebb8;
-typedef struct { u8 pad_0[0x3]; s8 f_0x3; u8 pad_end[0x2]; } Pad_8006ebf8;
+    u8 level;
+    u8 pad01[0xF];
+    s32 flags;
+    u8 pad14[2];
+    u8 inputLocked;
+    u8 pad17[0xC];
+    u8 expansionPak;
+} GameInfo;
 
 extern u8 g_GameInputLocked;
-extern Unk80121710 g_GameInfo;
+extern GameInfo g_GameInfo;
 
 extern void pad_records_pump(void);
 s32 pad_read_buttons(u8 arg0);
@@ -84,9 +82,9 @@ void pad_button_states_reset(void) {
 }
 
 s32 pad_is_connected(u32 arg0) {
-    extern Pad_8006ea44 g_PadStates[];
+    extern PadState g_PadStates[];
 
-    return g_PadStates[arg0 & 0xFF].f_0x4 == 1;
+    return g_PadStates[arg0 & 0xFF].connected == 1;
 }
 
 s32 pad_read_buttons(u8 arg0) {
@@ -107,7 +105,7 @@ s32 Input_GetMenuKeys(u32 arg0) {
 
 void pad_wait_all_released(u8 arg0) {
     while (1) {
-        u16 r = g_GameInfo.f_0x16 ? 0 : (u16)pad_buttons_and_sticks_read(arg0);
+        u16 r = g_GameInfo.inputLocked ? 0 : (u16)pad_buttons_and_sticks_read(arg0);
         if (!r) break;
         pad_records_pump();
     }
@@ -140,13 +138,13 @@ f32 pad_stick_y_read(u8 arg0) {
 }
 
 f32 pad_stick_x_normalized(u32 arg0) {
-    extern Pad_8006ebb8 g_PadStates[];
+    extern PadState g_PadStates[];
 
-    return (f32) ((f64) (f32) (s32) g_PadStates[arg0 & 0xFF].f_0x2 * 0.0078125);
+    return (f32) ((f64) (f32) (s32) g_PadStates[arg0 & 0xFF].stickX * 0.0078125);
 }
 
 f32 pad_stick_y_normalized(u32 arg0) {
-    extern Pad_8006ebf8 g_PadStates[];
+    extern PadState g_PadStates[];
 
-    return (f32) ((f64) (f32) (s32) g_PadStates[arg0 & 0xFF].f_0x3 * 0.0078125);
+    return (f32) ((f64) (f32) (s32) g_PadStates[arg0 & 0xFF].stickY * 0.0078125);
 }

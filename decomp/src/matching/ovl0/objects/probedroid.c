@@ -17,13 +17,30 @@ typedef struct {
     u8 padC[0x18];
     Vec3f vel;
     u8 pad30[8];
-    void *unk38;
+    void *ai;
 } AiObj;
 typedef struct {
     s32 pad0;
     AiObj *obj;
 } AiWrap;
-typedef struct { f32 f_0x0; f32 f_0x4; f32 f_0x8; u8 pad_0[0x38]; f32 f_0x44; u8 pad_1[0x14]; f32 f_0x5C; f32 f_0x60; f32 f_0x64; f32 f_0x68; f32 f_0x6C; f32 f_0x70; f32 f_0x74; f32 f_0x78; u8 pad_2[0x66]; s16 f_0xE2; } ArgBB;
+typedef struct {
+    f32 posX;
+    f32 posY;
+    f32 posZ;
+    u8 pad_0[0x38];
+    f32 radius;
+    u8 pad_1[0x14];
+    f32 homeX;
+    f32 homeY;
+    f32 homeZ;
+    f32 wanderRange;
+    f32 targetX;
+    f32 targetY;
+    f32 targetZ;
+    f32 speed;
+    u8 pad_2[0x66];
+    s16 state;
+} ProbeWanderVars;
 typedef struct {
     f32 q[4];
 } Quat;
@@ -34,12 +51,12 @@ typedef struct {
     Vec3f vel;
     u8 pad30[8];
     s32 ai;
-    s32 unk3C;
+    s32 shadow;
     u8 pad40[8];
     f32 pulse;
     f32 pulse_cur;
     f32 pulse_mul;
-    s32 unk54;
+    s32 idleTimeBits;
     f32 timer;
     u8 pad5C[0x6C - 0x5C];
     Vec3f goal;
@@ -47,7 +64,7 @@ typedef struct {
     Vec3f spin_axis;
     f32 spin_speed;
     u8 pad8C[0xE1 - 0x8C];
-    s8 unkE1;
+    s8 blast;
     s16 state;
 } ProbeObj;
 typedef struct {
@@ -113,7 +130,7 @@ typedef struct {
     f32 radius;
     f32 bob;
     f32 bobStep;
-    f32 unk50;
+    f32 bobAccel;
     f32 idleTime;
     f32 idleLimit;
     Vec3f home;
@@ -134,7 +151,7 @@ typedef struct {
     u8 glows[0x38];
 } ProbeVars;
 typedef struct {
-    u32 unk0;
+    u32 flags;
     ProbeVars *data;
     void *frame;
     ModelInst *inst;
@@ -272,7 +289,7 @@ s32 ProbeDroid_FollowLeader(AiWrap *arg0) {
     Vec3f *tgt;
 
     obj = arg0->obj;
-    tgt = ai_get_target_pose(obj->unk38, &tmp_mat);
+    tgt = ai_get_target_pose(obj->ai, &tmp_mat);
     fwd.x = tgt->x - obj->pos.x;
     fwd.y = tgt->y - obj->pos.y;
     fwd.z = tgt->z - obj->pos.z;
@@ -284,15 +301,15 @@ s32 ProbeDroid_FollowLeader(AiWrap *arg0) {
     mat.fwd = fwd;
     mat.up = up;
     mat.pos = obj->pos;
-    ai_apply_aim_spread(obj->unk38, &mat, 0);
-    if (ai_check_line_of_fire(obj->unk38, &mat, 0, &spd) == 1) {
-        ai_fire_projectile(obj->unk38, 3, &mat, NULL, 1, 10.0f, spd);
+    ai_apply_aim_spread(obj->ai, &mat, 0);
+    if (ai_check_line_of_fire(obj->ai, &mat, 0, &spd) == 1) {
+        ai_fire_projectile(obj->ai, 3, &mat, NULL, 1, 10.0f, spd);
         sndAddEmitter(NULL, obj, &obj->vel, 20.0f, 0.5f, 0, 0x1C, 0x73, 0);
     }
     return 0;
 }
 
-void ProbeDroid_PickWanderTarget(ArgBB *arg0) {
+void ProbeDroid_PickWanderTarget(ProbeWanderVars *arg0) {
     extern double fabs(double);
     extern s32 Rand_Next(void);
     extern f32 vec3_length(f32 *);
@@ -300,27 +317,27 @@ void ProbeDroid_PickWanderTarget(ArgBB *arg0) {
 
     f32 sp10[3];
     f64 temp_f0;
-    if (arg0->f_0x68 > 0.0f) {
-        sp10[0] = ((f32) (Rand_Next() & 0x7F) - 64.0f) / (64.0f / arg0->f_0x68);
-        sp10[1] = ((f32) (Rand_Next() & 0x7F) - 64.0f) / (64.0f / arg0->f_0x68);
-        sp10[2] = ((f32) (Rand_Next() & 0x7F) - 64.0f) / (64.0f / arg0->f_0x68);
-        if (vec3_length(sp10) > (arg0->f_0x68 - arg0->f_0x44)) {
+    if (arg0->wanderRange > 0.0f) {
+        sp10[0] = ((f32) (Rand_Next() & 0x7F) - 64.0f) / (64.0f / arg0->wanderRange);
+        sp10[1] = ((f32) (Rand_Next() & 0x7F) - 64.0f) / (64.0f / arg0->wanderRange);
+        sp10[2] = ((f32) (Rand_Next() & 0x7F) - 64.0f) / (64.0f / arg0->wanderRange);
+        if (vec3_length(sp10) > (arg0->wanderRange - arg0->radius)) {
             hal_VecNormalize(sp10);
-            sp10[0] *= arg0->f_0x68 - arg0->f_0x44;
-            sp10[1] *= arg0->f_0x68 - arg0->f_0x44;
-            sp10[2] *= arg0->f_0x68 - arg0->f_0x44;
+            sp10[0] *= arg0->wanderRange - arg0->radius;
+            sp10[1] *= arg0->wanderRange - arg0->radius;
+            sp10[2] *= arg0->wanderRange - arg0->radius;
         }
-        arg0->f_0x6C = (f32) (arg0->f_0x5C + sp10[0]);
-        arg0->f_0x70 = (f32) (arg0->f_0x60 + sp10[1]);
-        arg0->f_0x74 = (f32) (arg0->f_0x64 + sp10[2]);
+        arg0->targetX = (f32) (arg0->homeX + sp10[0]);
+        arg0->targetY = (f32) (arg0->homeY + sp10[1]);
+        arg0->targetZ = (f32) (arg0->homeZ + sp10[2]);
     } else {
-        arg0->f_0x6C = (f32) arg0->f_0x0;
-        arg0->f_0x70 = (f32) arg0->f_0x4;
-        arg0->f_0x74 = (f32) arg0->f_0x8;
+        arg0->targetX = (f32) arg0->posX;
+        arg0->targetY = (f32) arg0->posY;
+        arg0->targetZ = (f32) arg0->posZ;
     }
     temp_f0 = fabs((f64) (((f32) (Rand_Next() & 0x7F) - 64.0f) * 0.0078125f)) + 0.25;
-    arg0->f_0xE2 = 1;
-    arg0->f_0x78 = (f32) temp_f0;
+    arg0->state = 1;
+    arg0->speed = (f32) temp_f0;
 }
 
 void ProbeDroid_UpdateMove(ProbeObj *arg0, f32 arg1) {
@@ -368,7 +385,7 @@ void ProbeDroid_UpdateMove(ProbeObj *arg0, f32 arg1) {
         } else {
             f32 t;
             arg0->state = 0;
-            arg0->unk54 = 0;
+            arg0->idleTimeBits = 0;
             t = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) * 0.03125f)) + 1.0);
             arg0->vel.x = 0.0f;
             arg0->vel.y = 0.0f;
@@ -405,7 +422,7 @@ void ProbeDroid_UpdateMove(ProbeObj *arg0, f32 arg1) {
             arg0->vel.y += arg1 * 1.2f;
             arg0->timer -= arg1;
             if (arg0->timer <= 0.0f) {
-                arg0->unkE1 = 1;
+                arg0->blast = 1;
                 goto set_state4;
             }
         } else {
@@ -417,19 +434,19 @@ void ProbeDroid_UpdateMove(ProbeObj *arg0, f32 arg1) {
         if (Ai_FindTargetNear(arg0->ai, arg1, 10) == 1) {
         set_state4:
             arg0->state = 4;
-            if (arg0->unk3C != 0) {
-                heap_free(arg0->unk3C);
-                arg0->unk3C = 0;
+            if (arg0->shadow != 0) {
+                heap_free(arg0->shadow);
+                arg0->shadow = 0;
             }
         } else {
             f = World_GetHeight(arg0->pos.x, arg0->pos.z, &g_HeightCache, NULL);
             if (f < arg0->pos.y) {
-                arg0->unkE1 = 2;
+                arg0->blast = 2;
                 arg0->pos.y = f;
                 arg0->state = (World_GetSurfaceType(arg0->pos.x, arg0->pos.z, &g_HeightCache) == 0) ? 4 : 5;
-                if (arg0->unk3C != 0) {
-                    heap_free(arg0->unk3C);
-                    arg0->unk3C = 0;
+                if (arg0->shadow != 0) {
+                    heap_free(arg0->shadow);
+                    arg0->shadow = 0;
                 }
             }
         }
@@ -524,7 +541,7 @@ s32 ProbeDroid_Handler(GameObj *obj, s16 msg, void *data) {
         case 0:
             droid->idleTime += dt;
             if (droid->idleTime >= droid->idleLimit) {
-                ProbeDroid_PickWanderTarget((ArgBB *)droid);
+                ProbeDroid_PickWanderTarget((ProbeWanderVars *)droid);
             }
             ProbeDroid_UpdateMove((ProbeObj *)droid, dt);
             ai_acquire_target(droid->ai, droid->actor->targetMode1, droid->actor->targetMode2, dt);
