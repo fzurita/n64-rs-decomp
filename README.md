@@ -35,15 +35,19 @@ ROM of *Star Wars: Rogue Squadron* (`NRSE`, `16,777,216 B`,
 The native source-level PC port (`pc_port/`) compiles the matched C decompilation directly to native x86_64 and renders through **RT64** (`gspF5Rogue` microcode HLE) at HD resolution while keeping `decomp/` 100% byte-exact on N64.
 
 ![RS64 PC Port — Level 1 Ambush at Mos Eisley in true 16:9 widescreen at 1280x720 in RT64](docs/images/pc_port_mos_eisley.png)
-*Live **Ambush at Mos Eisley** running natively in true 16:9 widescreen at 1280×720 and 60 FPS with edge-anchored HUD, 1× player-centered 3D radar, seamless sky dome, geomorphing heightmap terrain, and N64-accurate distance fog.*
+*Live **Ambush at Mos Eisley** running natively in true 16:9 widescreen at 1280×720 and 60 FPS with extended terrain/object draw distance (~1.65× `zFar`), boosted terrain LOD radii, reduced horizon fog, edge-anchored HUD, 1× player-centered 3D radar, and seamless sky dome.*
 
 | 3D Craft Selection Hangar | Rendezvous on Barkhesh |
 | :---: | :---: |
 | ![RS64 PC Port — 3D Hangar](docs/images/pc_port_hangar.png) | ![RS64 PC Port — Rendezvous on Barkhesh](docs/images/pc_port_barkhesh.png) |
 
-| Tatooine Homestead & Probe Droids | Raid on Chandrila |
+| Liberation of Gerrard V | Raid on Chandrila |
 | :---: | :---: |
-| ![RS64 PC Port — Tatooine Canyon](docs/images/pc_port_canyon.png) | ![RS64 PC Port — Raid on Chandrila](docs/images/pc_port_chandrila.png) |
+| ![RS64 PC Port — Liberation of Gerrard V](docs/images/pc_port_gerrard_v.png) | ![RS64 PC Port — Raid on Chandrila](docs/images/pc_port_chandrila.png) |
+
+| Battle of Calamari | Moff Seerdon's Revenge (Thyferra) |
+| :---: | :---: |
+| ![RS64 PC Port — Battle of Calamari](docs/images/pc_port_calamari.png) | ![RS64 PC Port — Moff Seerdon's Revenge](docs/images/pc_port_thyferra.png) |
 
 ### Key `pc_port` Features
 
