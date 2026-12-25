@@ -76,8 +76,15 @@ typedef struct {
     s32 modCount;
     s32 modDelta;
     s32 setFlag;
+#ifdef PC_PORT
+    /* Level DAT ActorOutcome.setFlagTo is stored and byte-swapped as a 32-bit word:
+     * on N64 BE its low byte sits at +3, whereas on little-endian PC hosts it sits at +0. */
+    u8 setFlagTo;
+    u8 pad_c[3];
+#else
     u8 pad_c[3];
     u8 setFlagTo;
+#endif
 } ActorOutcome;
 typedef struct {
     u16 baseType;

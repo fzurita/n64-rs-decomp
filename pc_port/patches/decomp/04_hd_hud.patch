@@ -1,0 +1,25 @@
+--- a/main/gfx/coldtbl_tex.c
++++ b/main/gfx/coldtbl_tex.c
+@@ -1244,7 +1244,21 @@
+     }
+ 
+     DL_CHECK(dl);
+-    *dl = pair_table[combIdx];
++    /* [pc_port] I4 font glyphs and HUD alpha masks are anti-aliased alpha masks
++     * tinted by PRIM. The retail combiner (RGB = TEX0*PRIM, A = TEX0*PRIM) with
++     * non-premultiplied G_RM_XLU_SURF double-multiplies edge intensity (I^2),
++     * producing a dark grey fringe around text. Use RGB = PRIM, A = TEX0*PRIM. */
++    if ((tex->flags & 0x1FU) == 4 && (modeFlags & 4) != 0 &&
++        pair_table[combIdx].w0 == 0xFC119623U && pair_table[combIdx].w1 == 0xFF2FFFFFU) {
++        dl->w0 = 0xFCFF97FFU;
++        dl->w1 = 0xFF2DFEFFU;
++    } else if ((tex->flags & 0x1FU) == 4 && (modeFlags & 4) != 0 &&
++               pair_table[combIdx].w0 == 0xFC1197FFU && pair_table[combIdx].w1 == 0xFFFFFE38U) {
++        dl->w0 = 0xFCFF97FFU;
++        dl->w1 = 0xFFFDFE38U;
++    } else {
++        *dl = pair_table[combIdx];
++    }
+     dl++;
+ 
+     DL_CHECK(dl);

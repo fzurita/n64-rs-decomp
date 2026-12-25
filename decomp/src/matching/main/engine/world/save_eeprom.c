@@ -95,6 +95,17 @@ typedef struct {
 } GameInfoFlush;
 typedef struct {
     u8 pad0[0x10];
+#ifdef PC_PORT
+    /* On N64 big-endian, bitfields pack MSB-first (highRes at bit 0, mono at bit 7);
+     * on little-endian PC hosts, reverse declaration order so bit positions match. */
+    u32 highRes : 1;
+    u32 musicOff : 1;
+    u32 sfxOff : 1;
+    u32 speechOff : 1;
+    u32 pad64 : 3;
+    u32 mono : 1;
+    u32 pad_hi : 24;
+#else
     u32 pad_hi : 24;
     u32 mono : 1;
     u32 pad64 : 3;
@@ -102,6 +113,7 @@ typedef struct {
     u32 sfxOff : 1;
     u32 musicOff : 1;
     u32 highRes : 1;
+#endif
     u8 pad14[0xC];
     u8 vol[3];
 } GameInfoAudio;
@@ -195,6 +207,16 @@ typedef struct {
 } GameInfoDefaults;
 typedef struct {
     u8 pad0[0x10];
+#ifdef PC_PORT
+    /* On N64 big-endian, bitfields pack MSB-first; reverse on little-endian PC hosts. */
+    u32 pad10 : 2;
+    u32 sfxOff : 1;
+    u32 speechOff : 1;
+    u32 noSubtitles : 1;
+    u32 pad65 : 2;
+    u32 mono : 1;
+    u32 pad_hi : 24;
+#else
     u32 pad_hi : 24;
     u32 mono : 1;
     u32 pad65 : 2;
@@ -202,6 +224,7 @@ typedef struct {
     u32 speechOff : 1;
     u32 sfxOff : 1;
     u32 pad10 : 2;
+#endif
     u8 pad14[0xC];
     s8 volumeMusic;
     s8 volumeEffects;
@@ -275,6 +298,18 @@ typedef struct {
     union {
         s32 flags;
         struct {
+#ifdef PC_PORT
+            /* On N64 big-endian, bitfields pack MSB-first; reverse on little-endian PC hosts
+             * so bits overlap the same bit positions of s32 flags as retail N64. */
+            u32 highRes : 1;
+            u32 musicOff : 1;
+            u32 sfxOff : 1;
+            u32 speechOff : 1;
+            u32 noSubtitles : 1;
+            u32 pad65 : 2;
+            u32 mono : 1;
+            u32 pad_hi : 24;
+#else
             u32 pad_hi : 24;
             u32 mono : 1;
             u32 pad65 : 2;
@@ -283,6 +318,7 @@ typedef struct {
             u32 sfxOff : 1;
             u32 musicOff : 1;
             u32 highRes : 1;
+#endif
         } bits;
     } opt;
     u8 demoIndex;

@@ -35,6 +35,7 @@
 #include "gbi/rt64_gbi_f3dzex2.h"
 #include "gbi/rt64_gbi_naboo.h"
 #include "gbi/rt64_gbi_rogue.h"
+#include "gbi/rt64_gbi_rogue.h"
 #include "gbi/rt64_gbi_rdp.h"
 
 /* [pcWinDeploy] X11 capture + system zlib are Linux-only surface: the
@@ -1530,11 +1531,13 @@ void pc_gfx_tag_matrix_split(uint32_t phys, uint32_t matrix_id, uint32_t cam_slo
 void pc_gfx_tag_texrect_mode(uint32_t dl_phys, int mode)
 {
     RT64::GBI_F5NABOO::setTexRectMode(dl_phys, (uint8_t)(mode & 3));
+    RT64::GBI_F5ROGUE::setTexRectMode(dl_phys, (uint8_t)(mode & 3));
 }
 
 void pc_gfx_tag_texrect_stretch(uint32_t dl_phys, int stretch)
 {
     RT64::GBI_F5NABOO::setTexRectStretch(dl_phys, stretch != 0);
+    RT64::GBI_F5ROGUE::setTexRectMode(dl_phys, stretch ? 1u : 0u);
 }
 
 /* [ws2Window] Weak no-op for the inspector overlay callback: the

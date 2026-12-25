@@ -22,6 +22,9 @@ int pc_max_fps_cap(void);
 /* Active widescreen state and horizontal frustum expansion scale (>= 1.0f). */
 int pc_widescreen_enabled(void);
 float pc_widescreen_aspect_scale(void);
+float pc_widescreen_rt64_aspect_scale(void);
+/* Sideband TexRect widescreen mode tag (0=4:3, 1=stretch, 2=left, 3=right). */
+void pc_gfx_tag_texrect_mode(unsigned int dl_phys, int mode);
 /* Sideband Naboo matrix identity tag for RT64 high-FPS interpolation. */
 void pc_gfx_tag_matrix(unsigned int phys, unsigned int matrix_id);
 unsigned int pc_gfx_set_camera_segment(unsigned int cam_id, const float *view16, const float *proj16);

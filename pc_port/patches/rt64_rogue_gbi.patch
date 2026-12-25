@@ -8,6 +8,16 @@
      "${PROJECT_SOURCE_DIR}/src/gbi/rt64_gbi_rdp.cpp"
      "${PROJECT_SOURCE_DIR}/src/gbi/rt64_gbi_s2dex.cpp"
      "${PROJECT_SOURCE_DIR}/src/gbi/rt64_gbi_s2dex2.cpp"
+--- a/src/gbi/rt64_gbi.h
++++ b/src/gbi/rt64_gbi.h
+@@ -29,6 +29,7 @@
+         S2DEX2,
+         L3DEX2,
+         F5NABOO,
++        F5ROGUE,
+         Count
+     };
+ 
 --- a/src/gbi/rt64_gbi.cpp
 +++ b/src/gbi/rt64_gbi.cpp
 @@ -17,6 +17,7 @@
@@ -60,19 +70,28 @@
              default:
                  assert(false && "Unknown UCode.");
                  break;
---- a/src/gbi/rt64_gbi.h
-+++ b/src/gbi/rt64_gbi.h
-@@ -29,6 +29,7 @@
-         S2DEX2,
-         L3DEX2,
-         F5NABOO,
-+        F5ROGUE,
-         Count
-     };
- 
---- /dev/null
+--- a/src/gbi/rt64_gbi_rogue.h
++++ b/src/gbi/rt64_gbi_rogue.h
+@@ -0,0 +1,16 @@
++//
++// RT64
++//
++
++#pragma once
++
++#include "rt64_gbi.h"
++
++namespace RT64 {
++    namespace GBI_F5ROGUE {
++        void setup(GBI *gbi);
++        void beginTask(State *state, uint32_t startPhys, DisplayList **dl);
++        bool checkChunkBoundary(State *state, DisplayList **dl);
++        void setTexRectMode(uint32_t dlPhys, uint8_t mode);
++    };
++};
+--- a/src/gbi/rt64_gbi_rogue.cpp
 +++ b/src/gbi/rt64_gbi_rogue.cpp
-@@ -0,0 +1,719 @@
+@@ -0,0 +1,796 @@
 +//
 +// RT64
 +//
@@ -185,6 +204,12 @@
 +            f5dlDepth = 0;
 +            for (auto &v : rogueVerts) v.valid = false;
 +            memset(rogueColors, 0xFF, sizeof(rogueColors));
++            if (state != nullptr && state->rsp != nullptr) {
++                RSP *rsp = state->rsp.get();
++                TransformGroup &tg = rsp->extended.viewProjMatrixIdStack[rsp->extended.viewProjMatrixIdStackSize - 1];
++                tg.aspectMode = G_EX_ASPECT_ADJUST;
++                rsp->extended.viewProjMatrixIdStackChanged = true;
++            }
 +            rogueTexScaleU = 31u << 9;
 +            rogueTexScaleV = 31u << 9;
 +
@@ -340,6 +365,10 @@
 +            hlslpp::float4x4 m = fm->toMatrix4x4();
 +            if (params & state->rsp->projMask) {
 +                m = flipClipY(m);
++                RSP *rsp = state->rsp.get();
++                TransformGroup &tg = rsp->extended.viewProjMatrixIdStack[rsp->extended.viewProjMatrixIdStackSize - 1];
++                tg.aspectMode = G_EX_ASPECT_ADJUST;
++                rsp->extended.viewProjMatrixIdStackChanged = true;
 +            }
 +            state->rsp->matrixCommon(m, phys, params);
 +        }
@@ -716,9 +745,44 @@
 +            state->rdp->setOtherMode(omH, omL);
 +        }
 +
++        // [widescreen] Per-8-byte-slot 2-bit mode table over 8 MiB RDRAM tagging
++        // G_TEXRECT commands for widescreen placement:
++        //   0 = normal (4:3 centered, e.g. world-projected reticles and menus)
++        //   1 = stretch (full-viewport transition fade/wipe tiles)
++        //   2 = left-anchored (top-left craft/weapon/ammo HUD tracks left edge)
++        //   3 = right-anchored (top-right radar bezel/halo/ID track right edge)
++        enum TexRectMode : uint8_t {
++            TEXRECT_MODE_NORMAL       = 0,
++            TEXRECT_MODE_STRETCH      = 1,
++            TEXRECT_MODE_ANCHOR_LEFT  = 2,
++            TEXRECT_MODE_ANCHOR_RIGHT = 3
++        };
++        static constexpr uint32_t TEXRECT_MODE_WORDS = (8u * 1024u * 1024u) / (8u * 16u);
++        static uint32_t texRectModeBits[TEXRECT_MODE_WORDS] = {};
++
++        void setTexRectMode(uint32_t dlPhys, uint8_t mode) {
++            const uint32_t slot = (dlPhys & RDRAM_ADDR_MASK) >> 3;
++            const uint32_t wordIdx = slot >> 4;
++            if (wordIdx >= TEXRECT_MODE_WORDS) return;
++            const uint32_t shift = (slot & 15u) * 2u;
++            texRectModeBits[wordIdx] = (texRectModeBits[wordIdx] & ~(3u << shift)) | (uint32_t(mode & 3u) << shift);
++        }
++
++        static inline uint8_t getTexRectMode(uint32_t dlPhys) {
++            const uint32_t slot = (dlPhys & RDRAM_ADDR_MASK) >> 3;
++            const uint32_t wordIdx = slot >> 4;
++            if (wordIdx >= TEXRECT_MODE_WORDS) return TEXRECT_MODE_NORMAL;
++            const uint32_t shift = (slot & 15u) * 2u;
++            return uint8_t((texRectModeBits[wordIdx] >> shift) & 3u);
++        }
++
 +        // ---- 0xE4 / 0xE5: 2-pair Factor 5 TexRect / TexRectFlip ----
 +        static void rogueTexRectCommon(State *state, DisplayList **dl, bool flip) {
 +            s_cntRect++;
++            const uint32_t dlPhys = (state->RDRAM != nullptr)
++                ? uint32_t(reinterpret_cast<const uint8_t *>(*dl) - state->RDRAM)
++                : 0u;
++            const uint8_t mode = getTexRectMode(dlPhys);
 +            const int32_t ulx = (*dl)->p1(12, 12);
 +            const int32_t uly = (*dl)->p1(0, 12);
 +            const int32_t lrx = (*dl)->p0(12, 12);
@@ -729,7 +793,33 @@
 +            const int16_t ult = static_cast<int16_t>((*dl)->p0(0, 16));
 +            const int16_t dsdx = static_cast<int16_t>((*dl)->p1(16, 16));
 +            const int16_t dtdy = static_cast<int16_t>((*dl)->p1(0, 16));
-+            state->rdp->drawTexRect(ulx, uly, lrx, lry, tile, uls, ult, dsdx, dtdy, flip);
++            if (mode == TEXRECT_MODE_STRETCH) {
++                const uint8_t savedRectAspect = state->rdp->extended.global.rectAspect;
++                const uint8_t savedScissorAspect = state->rdp->extended.global.scissorAspect;
++                state->rdp->extended.global.rectAspect = G_EX_ASPECT_STRETCH;
++                state->rdp->extended.global.scissorAspect = G_EX_ASPECT_STRETCH;
++                state->rdp->drawTexRect(ulx, uly, lrx, lry, tile, uls, ult, dsdx, dtdy, flip);
++                state->rdp->extended.global.rectAspect = savedRectAspect;
++                state->rdp->extended.global.scissorAspect = savedScissorAspect;
++            } else if (mode == TEXRECT_MODE_ANCHOR_LEFT || mode == TEXRECT_MODE_ANCHOR_RIGHT) {
++                ExtendedAlignment align = state->rdp->extended.global.rect;
++                if (mode == TEXRECT_MODE_ANCHOR_LEFT) {
++                    align.leftOrigin = G_EX_ORIGIN_LEFT;
++                    align.rightOrigin = G_EX_ORIGIN_LEFT;
++                } else {
++                    align.leftOrigin = G_EX_ORIGIN_RIGHT;
++                    align.rightOrigin = G_EX_ORIGIN_RIGHT;
++                    const int32_t fbWidthFixed = int32_t(state->rdp->colorImage.width) * 4;
++                    align.leftOffset -= fbWidthFixed;
++                    align.rightOffset -= fbWidthFixed;
++                }
++                const uint8_t savedScissorAspect = state->rdp->extended.global.scissorAspect;
++                state->rdp->extended.global.scissorAspect = G_EX_ASPECT_STRETCH;
++                state->rdp->drawTexRect(ulx, uly, lrx, lry, tile, uls, ult, dsdx, dtdy, flip, align);
++                state->rdp->extended.global.scissorAspect = savedScissorAspect;
++            } else {
++                state->rdp->drawTexRect(ulx, uly, lrx, lry, tile, uls, ult, dsdx, dtdy, flip);
++            }
 +        }
 +
 +        static void rogueTexRect(State *state, DisplayList **dl) {
@@ -758,6 +848,12 @@
 +            f5dlDepth = 0;
 +            for (auto &v : rogueVerts) v.valid = false;
 +            memset(rogueColors, 0xFF, sizeof(rogueColors));
++            if (state != nullptr && state->rsp != nullptr) {
++                RSP *rsp = state->rsp.get();
++                TransformGroup &tg = rsp->extended.viewProjMatrixIdStack[rsp->extended.viewProjMatrixIdStackSize - 1];
++                tg.aspectMode = G_EX_ASPECT_ADJUST;
++                rsp->extended.viewProjMatrixIdStackChanged = true;
++            }
 +        }
 +
 +        void setup(GBI *gbi) {
@@ -792,42 +888,6 @@
 +        }
 +    };
 +};
---- /dev/null
-+++ b/src/gbi/rt64_gbi_rogue.h
-@@ -0,0 +1,15 @@
-+//
-+// RT64
-+//
-+
-+#pragma once
-+
-+#include "rt64_gbi.h"
-+
-+namespace RT64 {
-+    namespace GBI_F5ROGUE {
-+        void setup(GBI *gbi);
-+        void beginTask(State *state, uint32_t startPhys, DisplayList **dl);
-+        bool checkChunkBoundary(State *state, DisplayList **dl);
-+    };
-+};
---- a/src/hle/rt64_framebuffer.cpp
-+++ b/src/hle/rt64_framebuffer.cpp
-@@ -117,7 +117,14 @@
- 
-         uint32_t rowBytes = imageRowBytes(width);
-         const FramebufferStorage::Handle *storageHandle = fbStorage.get(maxFbPairIndex, addressStart + rowBytes * rowStart);
--        if (storageHandle != nullptr) {
-+        if (storageHandle != nullptr && rowBytes > 0) {
-+            const uint32_t maxRows = storageHandle->size / rowBytes;
-+            if (rowCount > maxRows) {
-+                rowCount = maxRows;
-+            }
-+            if (rowCount == 0) {
-+                return nullptr;
-+            }
-             const uint8_t *RDRAM = fbStorage.getRDRAM(*storageHandle);
-             return readChangeFromBytes(worker, fbChangePool, type, fmt, RDRAM, rowStart, rowCount, shaderLibrary);
-         }
 --- a/src/hle/rt64_interpreter.cpp
 +++ b/src/hle/rt64_interpreter.cpp
 @@ -5,6 +5,7 @@

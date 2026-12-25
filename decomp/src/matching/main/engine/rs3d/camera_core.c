@@ -826,7 +826,13 @@ void Camera_UpdateChase(CameraChase *arg0, f32 arg1) {
         }
     }
 
+#ifdef PC_PORT
+    /* On N64 big-endian, u16 flags sits in the high 16 bits of u32 allFlags
+     * (0x04100000); on little-endian PC hosts it sits in u.s.flags (low 16 bits). */
+    if (arg0->aimMode == 0 && !(arg0->u.s.flags & 0x0410)) {
+#else
     if (arg0->aimMode == 0 && !(arg0->u.allFlags & 0x04100000)) {
+#endif
         hal_MtxTransformPoint(F5_PTR_GET(arg0->lookMtx, Mtx3x4), &arg0->lookOffset, &v2);
         diff.x = arg0->pos.x - v2.x;
         diff.y = arg0->pos.y - v2.y;

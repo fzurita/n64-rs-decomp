@@ -1328,7 +1328,7 @@ s32 Wingman_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
             ai_path_set_trail_params(F5_PTR_GET(data->ai, void), ((CmdArg *)arg2)->u.f, ((CmdArg *)arg2)->f9, ((CmdArg *)arg2)->fA, ((CmdArg *)arg2)->f8, *(s32 *)&((CmdArg *)arg2)->f4);
             return 1;
         case NOTE_WEAPON:
-            data->f53 = ((CmdArg *)arg2)->u.b[3];
+            data->f53 = F5_U32_B3(&((CmdArg *)arg2)->u.f0);
             break;
         case NOTE_USER:
             if (((CmdArg *)arg2)->u.f0 == 2 && data->kind == 0) {

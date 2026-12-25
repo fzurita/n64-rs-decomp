@@ -87,8 +87,15 @@ typedef struct {
     s32 ev5;
     s32 side;
     s32 inRadarList;
+#ifdef PC_PORT
+    /* Level DAT DestroyableActor.wreck is stored and byte-swapped as a 32-bit word:
+     * on N64 BE its low byte sits at +3, whereas on little-endian PC hosts it sits at +0. */
+    u8 wreck;
+    u8 pad90[3];
+#else
     u8 pad90[3];
     u8 wreck;
+#endif
     u8 pad94[0x0C];
     s32 playerProof;
     s32 noTarget;

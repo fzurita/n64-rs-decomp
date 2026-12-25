@@ -681,7 +681,13 @@ typedef struct OptDefState {
 } OptDefState;
 typedef struct SaveGlobal {
     u8 pad00[0x0C];
+#ifdef PC_PORT
+    /* On N64 big-endian, byte +7 is the low byte of u32 mask[1]; on little-endian
+     * PC hosts, the low byte of u32 mask[1] sits at byte +4. */
+    union { u32 mask[2]; struct { u8 pad[4]; u8 b; u8 pad2[3]; } s; } u;
+#else
     union { u32 mask[2]; struct { u8 pad[7]; u8 b; } s; } u;
+#endif
 } SaveGlobal;
 typedef struct OptMenu {
     u8 pad00[0x08];
@@ -3479,7 +3485,7 @@ static const char s_cr_95c4[] = "wnd_a";
 
 void RebelLogo_Load(u8 arg0, u8 arg1) {
     u8 i;
-    SubNode **node;
+    F5_PTR_CELL(SubNode) *node;
 
     hob_model_load((char *)s_cr_95a0, 0, 0, 0);
     for (i = 0; i < (arg0 ? 3 : 1); i++) {
@@ -3491,10 +3497,10 @@ void RebelLogo_Load(u8 arg0, u8 arg1) {
     }
     if (arg1 != 0) {
         node = hob_inst_find_tag_by_name(F5_PTR_GET(g_TitleRebelLogoInsts[0], ModelInst), (char *)s_cr_95c4);
-        (*node)->flags &= ~8;
-        (*node)->flags |= 0x01000000;
+        F5_PTR_GET(*node, SubNode)->flags &= ~8;
+        F5_PTR_GET(*node, SubNode)->flags |= 0x01000000;
         {
-            SubNode *tmp = *node;
+            SubNode *tmp = F5_PTR_GET(*node, SubNode);
             F5_PTR_SET(g_TitleRebelRefFaceNode, F5Ptr32, (F5Ptr32 *)node);
             hob_mesh_replace_material(tmp, 0xFFFF, g_TitleRefMat);
         }
@@ -5215,7 +5221,13 @@ void Passcode_Screen(HighScoreRecord *table, HighScoreScreenState *h_state, u8 p
         cols[0][0] = 0;
         row = 0;
         for (i = h_state->first; i < h_state->first + 5; i++, row++) {
+#ifdef PC_PORT
+            /* On N64 BE, score.b[1] is the low byte of u16 score.all (bits 0..7);
+             * on little-endian PC hosts, read score.all & 0x1F directly. */
+            u8 grade = (u8)(((table[i].score.all & 0x1F) + ((table[i].score.all >> 5) & 0x1F) * 2 + ((table[i].score.all >> 10) & 0x1F) * 4) >> 2);
+#else
             u8 grade = (u8)(((table[i].score.b[1] & 0x1F) + ((table[i].score.all >> 5) & 0x1F) * 2 + ((table[i].score.all >> 10) & 0x1F) * 4) >> 2);
+#endif
             if (grade >= 0x10) {
                 grade = 0xF;
             }

@@ -1,0 +1,34 @@
+--- a/main/gfx/vi_fb_mode.c
++++ b/main/gfx/vi_fb_mode.c
+@@ -407,7 +407,9 @@
+         if (best != -1) {
+             for (j = 0; j < vi_frame_record_table.count; j++) {
+                 if (vi_frame_record_table.states[j] == 5) {
+-                    if (vi_frame_record_table.limit < vi_frame_record_table.def_val - 1) {
++                    /* [60fps] Allow 1-VI-field (60 Hz) swaps when 60 FPS physics is enabled,
++                     * falling back to retail def_val (30 Hz) when physics_fps == 30. */
++                    if (vi_frame_record_table.limit < ((pc_physics_fps_mode() >= 60) ? 1U : vi_frame_record_table.def_val) - 1) {
+                         goto skip_swap;
+                     }
+                     break;
+@@ -829,7 +831,8 @@
+             }
+             for (j = 0; j < vi_frame_record_table.count; j++) {
+                 if (vi_frame_record_table.states[j] == 5) {
+-                    if (vi_frame_record_table.limit < vi_frame_record_table.def_val - 1) {
++                    /* [60fps] Allow 1-VI-field (60 Hz) swaps when 60 FPS physics is enabled. */
++                    if (vi_frame_record_table.limit < ((pc_physics_fps_mode() >= 60) ? 1U : vi_frame_record_table.def_val) - 1) {
+                         vi_frame_record_table.states[i] = 3;
+                         vi_frame_record_table.counters[i] = 0;
+                         goto done;
+--- a/ovl0/sys/level_load.c
++++ b/ovl0/sys/level_load.c
+@@ -427,7 +427,7 @@
+             }
+         }
+         if (dt <= zero) {
+-            dt = 0.033333335f;
++            dt = (pc_physics_fps_mode() >= 60) ? 0.016666668f : 0.033333335f;
+         }
+         if (dt > 0.1f) {
+             dt = 0.1f;

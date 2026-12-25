@@ -34,8 +34,8 @@ ROM of *Star Wars: Rogue Squadron* (`NRSE`, `16,777,216 B`,
 
 The native source-level PC port (`pc_port/`) compiles the matched C decompilation directly to native x86_64 and renders through **RT64** (`gspF5Rogue` microcode HLE) at HD resolution while keeping `decomp/` 100% byte-exact on N64.
 
-![RS64 PC Port — Level 1 Ambush at Mos Eisley live combat at 1280x720 in RT64 Vulkan](docs/images/pc_port_mos_eisley.png)
-*Live Level 1 (**Ambush at Mos Eisley**) running natively on Linux Vulkan at 1280×720 with X-Wing chase camera, laser fire, Mos Eisley buildings, heightmap terrain, HUD, and real-time rotating radar.*
+![RS64 PC Port — Level 1 Ambush at Mos Eisley in true 16:9 widescreen at 1280x720 in RT64 Vulkan](docs/images/pc_port_mos_eisley.png)
+*Live Level 1 (**Ambush at Mos Eisley**) running natively on Linux Vulkan in true 16:9 widescreen at 1280×720 and 60 FPS with edge-anchored HUD, dead-center 3D radar, X-Wing chase camera, Mos Eisley buildings, heightmap terrain, and twin suns.*
 
 | 3D Craft Selection Hangar | Tatooine Canyon Flight & Twin Suns |
 | :---: | :---: |
@@ -43,7 +43,11 @@ The native source-level PC port (`pc_port/`) compiles the matched C decompilatio
 
 ### Key `pc_port` Features
 
-- **Custom `gspF5Rogue` RT64 Graphics HLE (Vulkan & D3D12):** Full RT64 microcode interpreter (`pc_port/patches/rt64_rogue_gbi.patch`) supporting Factor 5's `gspF5Rogue` heightmap terrain (`0x05`), HOB/HMT 3D mesh pipelines (`0xB4`/`0xBF`), billboards, software JPEG backdrops, and **8 MiB Expansion Pak Hi-Res (`400×448` / `512×448` / `640×480`) enabled by default**.
+- **Custom `gspF5Rogue` RT64 Graphics HLE (Vulkan & D3D12):** Full RT64 microcode interpreter (`pc_port/patches/rt64_rogue_gbi.patch`) supporting Factor 5's `gspF5Rogue` heightmap terrain (`0x05`), HOB/HMT 3D mesh pipelines (`0xB4`/`0xBF`), billboards, software JPEG backdrops, **true 16:9 widescreen with edge-anchored HUD** (`G_EX_ASPECT_ADJUST` + `setTexRectMode`), and **8 MiB Expansion Pak Hi-Res (`400×448` / `512×448` / `640×480`) enabled by default**.
+- **Non-Invasive PC Enhancement Patches (`pc_port/patches/decomp/`):** Applied at build time while keeping `decomp/src/matching/` 100% byte-exact on N64:
+  - `02_fps60.patch`: 60 FPS smooth gameplay pacing (toggleable back to retail 30 FPS).
+  - `03_widescreen.patch`: True 16:9 widescreen frustum/terrain/skybox expansion, 1-pixel viewport scissor clamp fix, left/right-edge HUD anchoring, and right-anchored 3D radar alignment.
+  - `04_hd_hud.patch`: Anti-aliased I4 font & HUD combiner fix (`RGB = PRIM, A = TEX0*PRIM`) eliminating dark edge fringes.
 - **RS64 MusyX v1 Audio Synthesis HLE:** Native host stereo PCM synthesis for Factor 5's MusyX v1 `VOICE_REC_RS` command stream, output live via SDL3 (`22,050 Hz` stereo) with low-latency preroll buffering.
 - **Interactive SDL3 + Dear ImGui Front-End & Launcher (`rs_launcher`):** DPI-aware launcher with ROM picker and MD5 verification (`2e458d7cc355d7918493b0e0362c9a20`); single-window in-game menu bar (`Game`, `States`, `Help`), fullscreen (`F11`), pause (`P`), volume/mute, keyboard + SDL3 gamepad remapping, and persisted settings (`rs_pc.cfg`).
 - **Deterministic Scheduler & Persistence:** Deterministic `IJIM_TICK_TOKEN` cooperative scheduler, persistent EEPROM/Controller Pak storage, and save-state hooks.

@@ -27,8 +27,15 @@ typedef struct {
     s32 f28;
 } MissionState;
 typedef struct {
+#ifdef PC_PORT
+    /* g_LevelParams is an array of 32-bit words swapped to host endianness: on N64 BE
+     * the low byte sits at +3, whereas on little-endian PC hosts it sits at +0. */
+    u8 craft;
+    u8 pad0[3];
+#else
     u8 pad0[3];
     u8 craft;
+#endif
 } LevelEntry;
 
 extern s32 g_display_cfg[];

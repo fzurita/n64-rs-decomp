@@ -1,0 +1,127 @@
+--- a/main/text2/world/world_load.c
++++ b/main/text2/world/world_load.c
+@@ -954,7 +954,7 @@
+     g_ViewPyramid[0].y = (cam->t.y - world_hmap.origin.y) * 0.5f;
+     g_ViewPyramid[0].z = (cam->t.z - world_hmap.origin.z) * 0.5f;
+ 
+-    v.x = -4.0f * g_ViewScale;
++    v.x = -4.0f * g_ViewScale * pc_widescreen_aspect_scale() * 1.15f;
+     v.y = -3.0f;
+     halfFov = (fovDeg + 4.0f) * 0.5f;
+     rad = (halfFov * 3.1415927f) / 180.0f;
+--- a/main/math/math_lib.c
++++ b/main/math/math_lib.c
+@@ -266,7 +266,7 @@
+                 radius *= k;
+             px = p.x * k;
+             py = p.y * k;
+-            right = ((f32)cam->width / (f32)cam->height) * ((f32)coldtbl_ptr.modeHeight / (f32)coldtbl_ptr.width) * coldtbl_ptr.aspect;
++            right = ((f32)cam->width / (f32)cam->height) * ((f32)coldtbl_ptr.modeHeight / (f32)coldtbl_ptr.width) * coldtbl_ptr.aspect * pc_widescreen_aspect_scale();
+             bottom = -1.0f;
+             top = 1.0f;
+             left = -right;
+@@ -343,7 +343,7 @@
+                 }
+         {
+             f32 aspect;
+-            px = (p.x * k) / (((f32)cam->width / (f32)cam->height) * ((f32)coldtbl_ptr.modeHeight / (f32)coldtbl_ptr.width) * coldtbl_ptr.aspect);
++            px = (p.x * k) / (((f32)cam->width / (f32)cam->height) * ((f32)coldtbl_ptr.modeHeight / (f32)coldtbl_ptr.width) * coldtbl_ptr.aspect * pc_widescreen_aspect_scale());
+             py = p.y * k;
+             {
+                 s32 ret = 0;
+--- a/main/engine/terrain/sky_weather.c
++++ b/main/engine/terrain/sky_weather.c
+@@ -751,7 +751,7 @@
+     s32 i, end, start;
+     SkySegNode *a = arg1->a;
+ 
+-    if (fabs((f64)(*(f32 *)((s8 *)arg0 + 0x10))) > 0.699999988079071) {
++    if (fabs((f64)(*(f32 *)((s8 *)arg0 + 0x10))) > 0.699999988079071 || pc_widescreen_aspect_scale() > 1.01f) {
+         start = 0;
+         end = 7;
+     } else {
+--- a/main/gfx/dl_renderer.c
++++ b/main/gfx/dl_renderer.c
+@@ -4030,7 +4030,9 @@
+         F5_PTR_SET(dl_write_cursor_ptr, Gfx, dl_chunk_new());
+     }
+     {
++        extern s32 g_pc_cur_texrect_mode;
+         Gfx *dl = F5_PTR_GET(dl_write_cursor_ptr, Gfx);
++        pc_gfx_tag_texrect_mode(F5_PTR_ADDR(dl), g_pc_cur_texrect_mode);
+         dl[0].w0 = 0xE4000000 | ((x1 & 0xFFF) << 12) | (y1 & 0xFFF);
+         dl[0].w1 = ((x0 & 0xFFF) << 12) | (y0 & 0xFFF);
+         dl[1].w0 = (s << 21) | ((t << 5) & 0xFFE0);
+@@ -4038,6 +4040,8 @@
+         F5_PTR_SET(dl_write_cursor_ptr, Gfx, dl + 2);
+     }
+ }
++
++s32 g_pc_cur_texrect_mode = 0;
+ 
+ void sprite_layer_tile_dl_emit(HalBitmap *bm, HalViewOrigin *view) {
+     u8 out_a;
+@@ -4061,6 +4065,7 @@
+     u16 w;
+     u16 h;
+ 
++    g_pc_cur_texrect_mode = (s32)((bm->flags >> 30) & 3U);
+     cursor = stamp_tag_sweep();
+     min_mat = 0xFFFF;
+     max_mat = 0;
+@@ -4240,6 +4245,7 @@
+         gp->w0 = 0xB8000000;
+         gp->w1 = 0;
+     }
++    g_pc_cur_texrect_mode = 0;
+ }
+ 
+ void sprite_render_dispatch(Node *arg0, void *arg1, u8 arg2) {
+@@ -4480,8 +4486,10 @@
+         gp->w0 = 0xED000000
+             | ((rec_edge_lo_a >= 0) ? (((s32)((f32)(u16)rec_edge_lo_a * 4.0f) & 0xFFF) << 12) : 0)
+             | ((rec_span_lo_b >= 0) ? ((s32)((f32)(u16)rec_span_lo_b * 4.0f) & 0xFFF) : 0);
+-        gp->w1 = (((s32)((((u16)rec_edge_hi_a < ((HalCtxPass *)&coldtbl_ptr)->w) ? (f32)(u16)rec_edge_hi_a : (f32)(((HalCtxPass *)&coldtbl_ptr)->w - 1)) * 4.0f) & 0xFFF) << 12)
+-            | ((s32)((((u16)rec_span_hi_b < ((HalCtxPass *)&coldtbl_ptr)->h) ? (f32)(u16)rec_span_hi_b : (f32)(((HalCtxPass *)&coldtbl_ptr)->h - 1)) * 4.0f) & 0xFFF);
++        /* [widescreen] Match full-width fbPair scissor (w*4, h*4) rather than clamping to
++         * (w-1)*4 so RT64 recognizes coversWholeWidth and expands 3D passes to 16:9. */
++        gp->w1 = (((s32)((((u16)rec_edge_hi_a + 1U < ((HalCtxPass *)&coldtbl_ptr)->w) ? (f32)(u16)rec_edge_hi_a : (f32)((HalCtxPass *)&coldtbl_ptr)->w) * 4.0f) & 0xFFF) << 12)
++            | ((s32)((((u16)rec_span_hi_b + 1U < ((HalCtxPass *)&coldtbl_ptr)->h) ? (f32)(u16)rec_span_hi_b : (f32)((HalCtxPass *)&coldtbl_ptr)->h) * 4.0f) & 0xFFF);
+     }
+ 
+     {
+--- a/ovl0/hud/hud_craft_overlay.c
++++ b/ovl0/hud/hud_craft_overlay.c
+@@ -1227,6 +1227,10 @@
+                 if (!(g_LoopFlags & 0x180) || !(g_HudAlpha <= 0.0f) || F5_PTR_GET(g_ViewCamera, Camera)->mode == 3) {
+                     if (!inCockpit) {
+                         DrawNode *node = F5_PTR_GET(sv->radarNode, DrawNode);
++                        /* [widescreen] Track the right-anchored 2D radar ring in 3D view space
++                         * (z=0.9, fov=65 deg -> half_w_43 = 0.9 * tan(32.5 deg) * 4/3 = 0.76448). */
++                        *(f32 *)((u8 *)&((RadarState *)F5_PTR_GET(sv->radar, void))->screenMtx + 0x24) =
++                            0.55f + (pc_widescreen_rt64_aspect_scale() - 1.0f) * 0.76448f;
+                         if (F5_PTR_SET(node->next, struct DrawNode, F5_PTR_LOAD(F5_PTR_GET(args->drawListScreen, F5Ptr32), DrawNode)) != NULL) {
+                             F5_PTR_SET(F5_PTR_GET(node->next, struct DrawNode)->prev, struct DrawNode, node);
+                         }
+@@ -1265,10 +1269,13 @@
+                                 break;
+                         }
+                         if (slot >= 0) {
++                            u32 ws_anchor = (slot == HUDSPR_RADAR_FRAME || slot == HUDSPR_PLAYER_ID)
++                                ? 0xC0000000U : 0x80000000U;
+                             sv->spr[i].rgba.c[0] = sv->colour[i].c[0];
+                             sv->spr[i].rgba.c[1] = sv->colour[i].c[1];
+                             sv->spr[i].rgba.c[2] = sv->colour[i].c[2];
+                             sv->spr[i].rgba.c[3] = (u8)(u32)((f32)sv->colour[i].c[3] * g_HudAlpha);
++                            sv->spr[slot].flags = (sv->spr[slot].flags & 0x3FFFFFFFU) | ws_anchor;
+                             if (F5_PTR_SET(sv->spr[slot].next, struct HudSprite, F5_PTR_GET(F5_PTR_GET(args->view, HalView)->bitmaps, HudSprite)) != NULL) {
+                                 F5_PTR_SET(F5_PTR_GET(sv->spr[slot].next, struct HudSprite)->prev, struct HudSprite, &sv->spr[slot]);
+                             }
+@@ -1324,6 +1331,7 @@
+             }
+             if (sv->wipe > 0.0f) {
+                 sv->spr[0].rgba = g_WipeColour;
++                sv->spr[0].flags = (sv->spr[0].flags & 0x3FFFFFFFU) | 0x40000000U;
+                 sv->spr[0].rgba.c[3] = 0xFF;
+                 sv->spr[0].x = (f32)(-F5_PTR_GET(args->view, HalView)->width / 2);
+                 sv->spr[0].y = (f32)(-F5_PTR_GET(args->view, HalView)->height / 2);

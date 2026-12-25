@@ -137,7 +137,8 @@ def classify_c_type_width(ty: str):
     t = " ".join(ty.split())
     if "F5_PTR_CELL" in t or "F5_FPTR_CELL" in t or "*" in t:
         return 4
-    if t in ("char", "unsigned char", "signed char", "u8", "s8", "vu8", "vs8", "bool8"):
+    if t in ("char", "unsigned char", "signed char", "u8", "s8", "vu8", "vs8", "bool8",
+             "Rgba", "Color4", "ColorRGBA", "RgbaBytes"):
         return 1
     if t in ("short", "unsigned short", "signed short", "u16", "s16", "vu16", "vs16"):
         return 2

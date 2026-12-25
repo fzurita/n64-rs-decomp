@@ -201,8 +201,15 @@ typedef union {
     struct {
         u8 pad0[0x1A];
         u16 fireMask;
+#ifdef PC_PORT
+        /* On N64 BE, secMask at +0x1D is the low byte of u16 keys[14];
+         * on little-endian PC hosts, the low byte of keys[14] sits at +0x1C. */
+        u8 secMask;
+        u8 pad1D;
+#else
         u8 pad1C;
         u8 secMask;
+#endif
         u16 modeMask;
         u8 pad20[4];
     } map;
