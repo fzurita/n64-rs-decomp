@@ -191,16 +191,6 @@
       "notes": "0x8003b144 (2416 B): size=2420 ro=32 dw=206 aligned_op_dw=17; exact logic, +4B nop at 0x884 and cyclic s2/s3/s4 + t7/t9 reg shift."
     },
     {
-      "vaddr": "0x8003db14",
-      "name": "func_8003db14",
-      "size": 3044,
-      "section": ".main.text2",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": null,
-      "wip": "decomp/build/sub_main2_lo/hard/func_8003db14.c",
-      "notes": "0x8003db14 (3044 B, L3d_Load): 761 insns, 28 jals, 73 branches, 151 FP ops, 2 jump tables, no m2c draft; parked by Easy Sweeper (ref: rs3d/src/world/l3d.c)"
-    },
-    {
       "vaddr": "0x8003ff7c",
       "name": "func_8003ff7c",
       "size": 1880,
@@ -209,16 +199,6 @@
       "best_dw": null,
       "wip": "decomp/build/sub_main2_lo/hard/func_8003ff7c.c",
       "notes": "0x8003ff7c (1880 B, TileCache_Touch): size=1872/1880 ro=8; exact logic/rodata, only 2 missing insns (0x45c move t1,a1 & 0x518 andi v0,a1,0xffff) + s0<->s1 swap (t vs shared cell/k)"
-    },
-    {
-      "vaddr": "0x800455c8",
-      "name": "func_800455c8",
-      "size": 3176,
-      "section": ".main.text2",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 691,
-      "wip": "decomp/build/sub_main2_lo/hard/func_800455c8.c",
-      "notes": "0x800455c8 (3176 B, Camera_Update): m2c draft size=2928/3176 dw=691 aop=673; 794 insns, 53 jals, 289 FP ops, mixed f32/f64 rodata; parked by Easy Sweeper"
     },
     {
       "vaddr": "0x800475c0",
@@ -249,46 +229,6 @@
       "best_dw": 33,
       "wip": "decomp/build/sub_main2_lo/hard/func_80052d5c.c",
       "notes": "0x80052d5c (1972B, Sky_AddClearRects): size=1972 ro=20 dw=33 op_dw=2; exact except 2-insn sched swap at 0x144/0x148 and a1/a2 reg swap on top/right at 0x32c..0x528"
-    },
-    {
-      "vaddr": "0x800540d4",
-      "name": "func_800540d4",
-      "size": 4312,
-      "section": ".main.text2",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": null,
-      "wip": "decomp/build/sub_main2_lo/hard/func_800540d4.c",
-      "notes": "0x800540d4 (4312 B, Laser_Create): 1078 insns, 45 jals, 77 branches, 272 FP ops, 2 jump tables, no m2c draft; parked by Easy Sweeper (ref: rs3d/src/weapons/weapons.c)"
-    },
-    {
-      "vaddr": "0x80057208",
-      "name": "func_80057208",
-      "size": 3388,
-      "section": ".main.text2",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 753,
-      "wip": "decomp/build/sub_main2_lo/hard/func_80057208.c",
-      "notes": "0x80057208 (3388 B, Missile_Create): m2c draft size=3256/3388 dw=753 aop=737; 847 insns, 48 jals, 181 FP ops, 2 jump tables, 15 gotos; parked by Easy Sweeper"
-    },
-    {
-      "vaddr": "0x8005e530",
-      "name": "func_8005e530",
-      "size": 3672,
-      "section": ".main.text2",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 316,
-      "wip": "decomp/build/sub_main2_hi2/hard/func_8005e530.c",
-      "notes": "0x8005e530 (3672B): hit 10-cycle cap at exact size=3672, ro=0, sp=-240, dw=316, op_dw=41; remaining diffs are s0/s1/s2/s3 perm in 0098..00f0 (parent-chain loop), $f26/$f28 perm, and radSq/topY sched in 09f8..0a44."
-    },
-    {
-      "vaddr": "0x80064b88",
-      "name": "func_80064b88",
-      "size": 4060,
-      "section": ".main.text2",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": null,
-      "wip": "decomp/build/sub_main2_hi2/hard/func_80064b88.c",
-      "notes": "0x80064b88 (Sfx_TrailHandler, 4060B): hit 10-cycle cap at size=4044 (-16B), rodata=48 ro_ok=True (0x800339e0), exact sp=-224 & s0..s5/$f20..$f22; remaining -16B is 0418 move s5,s3, 0e38 andi s4,0xffff, 0e58 move t0,v1, and 1 insn in 05a4..06e8."
     }
   ],
   "handwritten_asm": [

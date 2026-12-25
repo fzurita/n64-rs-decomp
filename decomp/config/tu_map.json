@@ -3323,6 +3323,17 @@
    "text_size": 356
   },
   {
+   "id": "main/text2/func_8003db14",
+   "src": "src/matching/main/text2/func_8003db14.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x8003db14",
+   "text_size": 3044,
+   "rodata_vma": "0x80031718",
+   "rodata_size": 416,
+   "rodata_seg": "main_data1"
+  },
+  {
    "id": "main/text2/func_8003e6f8",
    "src": "src/matching/main/text2/func_8003e6f8.c",
    "profile": "gcc281_o2_nofix4300_asn64",
@@ -3658,6 +3669,14 @@
    "rodata_vma": "0x80031a40",
    "rodata_size": 60,
    "rodata_seg": "main_data1"
+  },
+  {
+   "id": "main/text2/func_800455c8",
+   "src": "src/matching/main/text2/func_800455c8.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x800455c8",
+   "text_size": 3176
   },
   {
    "id": "main/text2/func_80046230",
@@ -4660,6 +4679,17 @@
    "rodata_seg": "main_data1"
   },
   {
+   "id": "main/text2/func_800540d4",
+   "src": "src/matching/main/text2/func_800540d4.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x800540d4",
+   "text_size": 4312,
+   "rodata_vma": "0x80032118",
+   "rodata_size": 192,
+   "rodata_seg": "main_data1"
+  },
+  {
    "id": "main/text2/func_800551ac",
    "src": "src/matching/main/text2/func_800551ac.c",
    "profile": "gcc281_o2_nofix4300_asn64",
@@ -4781,6 +4811,17 @@
    "text_size": 764,
    "rodata_vma": "0x800323c8",
    "rodata_size": 24,
+   "rodata_seg": "main_data1"
+  },
+  {
+   "id": "main/text2/func_80057208",
+   "src": "src/matching/main/text2/func_80057208.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x80057208",
+   "text_size": 3388,
+   "rodata_vma": "0x800323e0",
+   "rodata_size": 144,
    "rodata_seg": "main_data1"
   },
   {
@@ -5364,6 +5405,14 @@
    "rodata_vma": "0x80033630",
    "rodata_size": 24,
    "rodata_seg": "main_data1"
+  },
+  {
+   "id": "main/text2/func_8005e530",
+   "src": "src/matching/main/text2/func_8005e530.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x8005e530",
+   "text_size": 3672
   },
   {
    "id": "main/text2/func_8005f388",
@@ -6062,6 +6111,17 @@
    "section": ".main.text2",
    "text_vma": "0x80064770",
    "text_size": 1048
+  },
+  {
+   "id": "main/text2/func_80064b88",
+   "src": "src/matching/main/text2/func_80064b88.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x80064b88",
+   "text_size": 4060,
+   "rodata_vma": "0x800339e0",
+   "rodata_size": 48,
+   "rodata_seg": "main_data1"
   },
   {
    "id": "main/text2/func_80065b64",
