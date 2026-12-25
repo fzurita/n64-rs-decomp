@@ -31,16 +31,6 @@
       "notes": "HARD T2 improved dw=78->8 (641/649 insns & 148B rodata exact; only 0x00a8..0x00cc guPerspective call sched1; full notes in sub_hard_t2_m1/still_hard/func_80011394.txt)"
     },
     {
-      "vaddr": "0x8003ff7c",
-      "name": "func_8003ff7c",
-      "size": 1880,
-      "section": ".main.text2",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 13,
-      "wip": "decomp/build/sub_hard_t2_m2la/still_hard/func_8003ff7c.c",
-      "notes": "HARD T2 improved size=1880/1880 EXACT, dw=285->13, op_dw=0 (457/470 exact; only 0x450..0x490 regalloc; see sub_hard_t2_m2la/still_hard/func_8003ff7c.txt)"
-    },
-    {
       "vaddr": "0x800475c0",
       "name": "func_800475c0",
       "size": 2492,

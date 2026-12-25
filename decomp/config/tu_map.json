@@ -3469,6 +3469,17 @@
    "text_size": 612
   },
   {
+   "id": "main/text2/func_8003ff7c",
+   "src": "src/matching/main/text2/func_8003ff7c.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x8003ff7c",
+   "text_size": 1880,
+   "rodata_vma": "0x8003190c",
+   "rodata_size": 8,
+   "rodata_seg": "main_data1"
+  },
+  {
    "id": "main/text2/func_800406d4",
    "src": "src/matching/main/text2/func_800406d4.c",
    "profile": "gcc281_o2_nofix4300_asn64",
