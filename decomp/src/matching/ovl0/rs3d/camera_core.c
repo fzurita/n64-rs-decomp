@@ -148,7 +148,7 @@ extern f32 math_acos_via_asin_complement(f32);
 extern void drive_trig_pair_step(Quat *, Vec3f *, f32);
 extern f32 hal_VecNormalize(Vec3f *);
 extern f32 three_component_dot_product(Vec3f *, Vec3f *);
-extern s32 weapon_fire_projectile(s32, u16, Mat3x4 *, void *, u16, f32, f32);
+extern F5_RET_ABI(u16, s32) weapon_fire_projectile(s32, u16, Mat3x4 *, void *, u16, f32, f32);
 extern void sndAddEmitter(void *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
 extern void FF_PlayEffect(void *, void *, void *);
 extern f64 fabs(f64);

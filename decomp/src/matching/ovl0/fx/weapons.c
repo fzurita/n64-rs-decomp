@@ -313,7 +313,7 @@ extern void coll_model_world_center_get(void *, void *);
 extern void quat_rotate_vector(Quat *, Vec3 *, Vec3 *);
 extern void quat_from_unit_axis_angle(Quat *, Vec3 *, f32);
 extern s32 hob_inst_get_hardpoint(void *, void *, s32, void *, void *, s32);
-extern s32 weapon_fire_projectile(s32, u16, Mat30 *, void *, u16, f32, f32);
+extern F5_RET_ABI(u16, s32) weapon_fire_projectile(s32, u16, Mat30 *, void *, u16, f32, f32);
 extern void FF_PlayEffect(void *, void *, void *);
 extern void hal_MtxTransformPoint(Mat3x4 *, Vec3f *, Vec3f *);
 extern f32 math_scalar_util(f32);

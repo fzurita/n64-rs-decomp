@@ -346,7 +346,7 @@ extern s32 Ai_TargetInCone(void *, f32, f32);
 extern s32 Ai_OnDestroyed(void *, u8, void *, u8, void *);
 extern s32 ai_get_hp(void *);
 extern s32 ai_sub_hp(void *, s32);
-extern s32 ai_get_faction(void *);
+extern F5_RET_ABI(s16, s32) ai_get_faction(void *);
 extern void actor_entry_mark_dead(ShuttleGameObj *);
 extern void ai_update_weapon(void *, f32, f32, s32);
 extern void Ai_CountMode1(ShuttleGameObj *);

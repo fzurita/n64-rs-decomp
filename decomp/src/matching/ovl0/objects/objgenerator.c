@@ -62,12 +62,12 @@ typedef struct {
     F5_PTR_CELL(s32) alive;
 } SpawnAltParams;
 
-extern s32 actor_list_add(u16, GameObj *);
+extern F5_RET_ABI(u16, s32) actor_list_add(u16, GameObj *);
 extern void actor_destroy(u16);
 extern void Map_AllocNode(void *, Vec3f *);
 extern ObjGenActor *Actor_Find(void *);
 extern s32 level_obj_in_despawn_range(Vec3f *);
-extern s32 Actor_SpawnAlt(SpawnAltParams *);
+extern F5_RET_ABI(u16, s32) Actor_SpawnAlt(SpawnAltParams *);
 extern s32 Ai_ForwardHit(GameObj *, void *);
 extern u8 Ai_IsVisible(Vec3f *, f32);
 extern s32 Ai_GetChoice(void *, s32, char *);

@@ -179,7 +179,7 @@ extern s32 Ai_OnDestroyed(void *, u8, void *, u8, void *);
 extern void Ai_SaveState(void *, void *);
 extern s32 ai_get_hp(void *);
 extern s32 ai_sub_hp(void *, s32);
-extern s32 ai_get_faction(void *);
+extern F5_RET_ABI(s16, s32) ai_get_faction(void *);
 extern void actor_entry_mark_dead(GameObj *);
 extern void Ai_CountMode1(GameObj *);
 extern void ai_movement_stop(void *);

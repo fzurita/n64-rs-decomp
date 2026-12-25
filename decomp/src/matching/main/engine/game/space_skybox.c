@@ -249,7 +249,7 @@ void TileTexCache_Init(u32 arg0) {
 
     F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[3].prev = 0xFFFF;
     F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[3].next = 5;
-    F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[4].prev = g_TileTexCacheCountLo - 1;
+    F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[4].prev = F5_BE_SUBWORD_U16(g_TileTexCacheCount, g_TileTexCacheCountLo) - 1;
     F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[4].next = 0xFFFF;
 
     buf = (TempTexBuf *)heap_alloc(sizeof(TempTexBuf), 0);

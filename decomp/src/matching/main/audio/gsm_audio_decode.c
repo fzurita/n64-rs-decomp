@@ -129,14 +129,14 @@ void audio_stream_decode_pump(AudStreamU *pAudStream) {
 }
 
 void audio_stream_slot_init(STREAM_SLOT_N64 *st, int gate_val_194, void *store_val_198,
-                 u32 store_val_19c, int gate_val_190) {
+                 u32 store_val_19c, F5_RET_ABI(void *, int) gate_val_190) {
   bzero((u8 *)st, 400);
   st->frame_stride = 0x28;
   st->gate_val_194 = gate_val_194;
   st->stream_buf_ptr = (F5Ptr32)(u32)store_val_198;
   st->stream_buf_len = store_val_19c;
   st->decode_remaining = 0;
-  st->gate_val_190 = gate_val_190;
+  st->gate_val_190 = (int)F5_PTR_ADDR(gate_val_190);
   osCreateMesgQueue(&st->decode_mq, &st->decode_msg_slot, 1);
   if (gate_val_194 == 0 || gate_val_190 == 0) {
     st->decode_state = 0;

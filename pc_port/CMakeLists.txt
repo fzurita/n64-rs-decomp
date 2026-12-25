@@ -355,6 +355,14 @@ if(PC_PORT_MATCHED_SOURCES)
     -Wl,-u,__wrap_asset_load_file
     -Wl,--wrap=drive_ring_post_read
     -Wl,-u,__wrap_drive_ring_post_read
+    -Wl,--wrap=Frontend_Run
+    -Wl,-u,__wrap_Frontend_Run
+    -Wl,--wrap=FettMain_FruteLoop
+    -Wl,-u,__wrap_FettMain_FruteLoop
+    -Wl,--wrap=Obj_Get
+    -Wl,-u,__wrap_Obj_Get
+    -Wl,--wrap=hob_inst_create
+    -Wl,-u,__wrap_hob_inst_create
   )
   if(EXISTS "${_FN_ALIASES_LD}")
     target_link_options(pc_port_boot PRIVATE "${_FN_ALIASES_LD}")

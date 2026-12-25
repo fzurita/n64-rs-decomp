@@ -338,7 +338,7 @@ extern ModelDef *hob_model_find_simple(const char *);
 extern u32 Level_GetSkyDomeFlags(void);
 extern u32 Level_GetSkyStripFlags(void);
 extern void level_config_get_sky_zenith_rgba(Color4 *);
-extern s32 level_config_get_sky_skirt_height(void);
+extern F5_RET_ABI(s16, s32) level_config_get_sky_skirt_height(void);
 extern int abs(int);
 extern f64 fabs(f64);
 extern void hal_MtxTransformPoint(SkyClearMtx *, Vec3f *, Vec3f *);

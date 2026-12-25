@@ -115,6 +115,51 @@ def pat_loop_event_table(count: int):
     return ([1] * 4 + [4] * 4) * count
 
 
+def pat_cs_craft_table(count: int):
+    # CsCraftInfo (92 B): u8 package[32], u8 name[16], f32 lodDist[3], u8 animFile[24], f32 scale, u32 flags
+    return ([1] * 48 + [4] * 12 + [1] * 24 + [4] * 8) * count
+
+
+def pat_cs_shadow_table(count: int):
+    # CsShadowInfo (20 B): u16 pad0, u16 material, f32 width, length, offsetX, offsetZ
+    return ([2] * 4 + [4] * 16) * count
+
+
+def pat_quad_face(count: int):
+    # QuadFace (40 B = 0x28): u32 flags, u32 offsets, u32 mat, u16 vtx[4], s16 uv[8], u8 rgba[4]
+    return ([4] * 12 + [2] * 24 + [1] * 4) * count
+
+
+def pat_gallery_entries(count: int):
+    # GalleryEntry (36 B): u16 textId, pad[2], ptr picture, 14*u16
+    return ([2] * 2 + [1] * 2 + [4] * 4 + [2] * 28) * count
+
+
+def pat_opt_defs(count: int):
+    # OptDef (12 B): u16 offText, u16 onText, u8 global, u8 pad, u16 bit, u16 page, u8 pad, u8 slotMode
+    return ([2] * 4 + [1] * 2 + [2] * 4 + [1] * 2) * count
+
+
+def pat_key_maps(count: int):
+    # KeyMap (8 B): u16 f00, u16 idx, s32 key
+    return ([2] * 4 + [4] * 4) * count
+
+
+def pat_engine_defs(count: int):
+    # EngineDef (24 B): u16 fx_id, u8 prio, u8 vol, 4*f32, u16 speed_bend, u16 pitch_bend
+    return ([2] * 2 + [1] * 2 + [4] * 16 + [2] * 4) * count
+
+
+def pat_shadow_info(count: int):
+    # Convoy/Train/AttackCraft/Vehicle ShadowInfo (28 B): 6*f32, u16 pad18, u16 type
+    return ([4] * 24 + [2] * 4) * count
+
+
+def pat_song_table(count: int):
+    # SongTableEntry (6 B): u16 groupId, u16 songId, u8 volume, u8 priority
+    return ([2] * 4 + [1] * 2) * count
+
+
 def is_printable_ascii(b: int) -> bool:
     return (0x20 <= b <= 0x7E) or b in (0x09, 0x0A, 0x0D)
 
@@ -297,6 +342,29 @@ def main() -> int:
         "g_jpeg_zigzag_order": (0x40, 1),    # ovl1 64-byte JPEG zigzag table (0x80096da0)
         "g_HangarWeaponLineSlot": (0x1C, 1), # ovl1 byte slots + Bridge RGBA8 colors + u8 voice (0x800bda28..0x800bda44)
         "g_TitleBlack": (0x30, 1),           # ovl1 12x RGBA8 title colors (0x800bdc60..0x800bdc90)
+        "k_subtitle_text_color": (4, 1),     # RgbaColor u8[4] (0x80031ec0)
+        "k_font_default_material": (36, [2] * 4 + [4] * 16 + [1] * 16), # HalMaterialDef (0x80034c0c)
+        "k_sfx_glow_colors": (76, 1),        # 19x Col4 u8[4] (0x80093d38)
+        "g_FxGlyphOffset": (24, 2),          # 6x Offset2 {s16 x, s16 y} (0x80094170)
+        "k_CsSongMapTable": (376, 2),        # ovl2 94x Pair16 {u16 key, u16 val} (0x800a0794)
+        "g_CsCraftTable": (len(pat_cs_craft_table(32)), pat_cs_craft_table(32)),
+        "g_CsShadowTable": (len(pat_cs_shadow_table(32)), pat_cs_shadow_table(32)),
+        "g_HangarShadowPolyTemplate": (len(pat_quad_face(4)), pat_quad_face(4)),
+        "g_TitleBiographyDefs": (len(pat_gallery_entries(6)), pat_gallery_entries(6)),
+        "g_TitleMenuOptionDefs": (len(pat_opt_defs(7)), pat_opt_defs(7)),
+        "g_TitleControlButtonIds": (len(pat_key_maps(14)), pat_key_maps(14)),
+        "g_JukeboxSongGroups": (376, 2),     # ovl1 94x SongGroup {u16 song, u16 group} (0x800be420)
+        "g_EngineSoundDefs": (len(pat_engine_defs(18)), pat_engine_defs(18)),
+        "g_hud_menu_main": (0x50, 2),        # ovl0 HudMenuItem {u16 flags, s16 text, s16 arg}
+        "g_hud_menu_options": (0x44, 2),     # ovl0 HudMenuItem
+        "g_HudMenuAudio": (0x84, 2),         # ovl0 HudMenuItem
+        "g_hud_menu_confirm": (0x38, 2),     # ovl0 HudMenuItem
+        "g_ConvoyShadow": (len(pat_shadow_info(3)), pat_shadow_info(3)),
+        "g_TrainShadow": (len(pat_shadow_info(5)), pat_shadow_info(5)),
+        "g_AttackCraftShadow": (len(pat_shadow_info(2)), pat_shadow_info(2)),
+        "g_VehicleShadowDefs": (len(pat_shadow_info(5)), pat_shadow_info(5)),
+        "g_songTable": (len(pat_song_table(50)), pat_song_table(50)),
+        "kLockMarkerAnchor": (12, 1),        # ovl0 6x MarkerAnchor {u8 ax, u8 ay} (0x800fcfe0)
     }
     # Dynamically add all 12 Font structs referenced by g_Fonts (0x80094FF0)
     # plus their u8 charList and widthTable arrays in .main.data2

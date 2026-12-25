@@ -527,6 +527,90 @@ static LONG WINAPI win_crash_veh(EXCEPTION_POINTERS *ep)
 }
 #endif
 
+/* ---------------- Phase 4 inert runtime audit hooks ---------------------- */
+
+extern volatile uint32_t g_pc_audit_unhandled_assets;
+extern uint32_t g_LevelParams[];
+
+static int g_audit_level = -1;
+static int g_audit_craft = -1;
+static int g_audit_4mb = 0;
+static int g_audit_invariants = 0;
+static volatile uint32_t g_audit_oob_obj_get = 0;
+static volatile uint32_t g_audit_null_models = 0;
+
+static void rs_audit_init_env(void)
+{
+    const char *el = getenv("RS_AUDIT_LEVEL");
+    if (el && el[0]) g_audit_level = atoi(el);
+    const char *ec = getenv("RS_AUDIT_CRAFT");
+    if (ec && ec[0]) g_audit_craft = atoi(ec);
+    const char *e4 = getenv("RS_AUDIT_4MB");
+    if (e4 && atoi(e4) != 0) g_audit_4mb = 1;
+    const char *ei = getenv("RS_AUDIT_INVARIANTS");
+    if (ei && atoi(ei) != 0) g_audit_invariants = 1;
+    if (g_audit_level >= 0 || g_audit_invariants || g_audit_4mb) {
+        fprintf(stderr, "[rs_audit] enabled: level=%d craft=%d mem=%s invariants=%d\n",
+                g_audit_level, g_audit_craft, g_audit_4mb ? "4MB" : "8MB", g_audit_invariants);
+    }
+}
+
+extern void __real_Frontend_Run(void *game_info, int32_t a1, int32_t param);
+void __wrap_Frontend_Run(void *game_info, int32_t a1, int32_t param)
+{
+    if (g_audit_level >= 0) {
+        uint8_t *gi = (uint8_t *)game_info;
+        int lvl = g_audit_level;
+        int craft = (g_audit_craft >= 0) ? g_audit_craft
+                    : (lvl < 21 ? (int)(g_LevelParams[lvl] & 0xFFu) : 0);
+        gi[0] = (uint8_t)lvl;   /* g_GameInfo.level */
+        gi[1] = (uint8_t)craft; /* g_GameInfo.craft */
+        uint32_t flags1 = 0;
+        memcpy(&flags1, gi + 0x10, 4);
+        flags1 |= 0x100u; /* skip intro cutscene straight into ovl0 gameplay */
+        if (g_audit_4mb) flags1 &= ~1u; else flags1 |= 1u;
+        memcpy(gi + 0x10, &flags1, 4);
+        /* On boot intro call (a1 == 9), clear showIntro so main_GameStateLoop jumps to level */
+        return;
+    }
+    __real_Frontend_Run(game_info, a1, param);
+}
+
+extern void __real_FettMain_FruteLoop(int32_t a, int32_t b, int32_t c);
+void __wrap_FettMain_FruteLoop(int32_t a, int32_t b, int32_t c)
+{
+    if (g_audit_level >= 0)
+        return;
+    __real_FettMain_FruteLoop(a, b, c);
+}
+
+extern void *__real_Obj_Get(uint16_t idx);
+void *__wrap_Obj_Get(uint16_t idx)
+{
+    if (g_audit_invariants && idx >= 0x800u) {
+        uint32_t n = ++g_audit_oob_obj_get;
+        if (n <= 5) {
+            fprintf(stderr, "[rs_audit] OOB Obj_Get(0x%04x) #%u\n", idx, n);
+        }
+        return NULL;
+    }
+    return __real_Obj_Get(idx);
+}
+
+extern void *__real_hob_inst_create(void *name);
+void *__wrap_hob_inst_create(void *name)
+{
+    void *ret = __real_hob_inst_create(name);
+    if (g_audit_invariants && ret == NULL) {
+        uint32_t n = ++g_audit_null_models;
+        if (n <= 5) {
+            fprintf(stderr, "[rs_audit] NULL hob_inst_create('%s') #%u\n",
+                    name ? (const char *)name : "<null>", n);
+        }
+    }
+    return ret;
+}
+
 int main(int argc, char **argv)
 {
     pc_guestmem_ensure_low_brk(argv);
@@ -570,6 +654,7 @@ int main(int argc, char **argv)
     }
 
     pc_config_init_once();
+    rs_audit_init_env();
 
     if (pc_guestmem_init() != 0) {
         fprintf(stderr, "[rs_boot] pc_guestmem_init failed\n");
@@ -590,9 +675,9 @@ int main(int argc, char **argv)
     }
 
     /* Populate IPL3 hardware detect words in KSEG0 low RAM */
-    REG32(PC_IPL3_TV_TYPE_VA)    = 1u;          /* OS_TV_NTSC */
-    REG32(PC_IPL3_RESET_TYPE_VA) = 0u;          /* cold reset */
-    REG32(PC_IPL3_MEMSIZE_VA)    = 0x00800000u; /* 8 MiB Expansion Pak */
+    REG32(PC_IPL3_TV_TYPE_VA)    = 1u;                                  /* OS_TV_NTSC */
+    REG32(PC_IPL3_RESET_TYPE_VA) = 0u;                                  /* cold reset */
+    REG32(PC_IPL3_MEMSIZE_VA)    = g_audit_4mb ? 0x00400000u : 0x00800000u;
     g_current_overlay_id         = -1;
 
 #ifdef PC_PORT_INTERACTIVE
@@ -614,6 +699,8 @@ int main(int argc, char **argv)
     boot_config_zero_and_aux_pump_spawn();
 
     unsigned cap_seq = 0;
+    uint32_t prev_sp_gfx = 0;
+    uint32_t stagnant_secs = 0;
 #ifdef PC_PORT_INTERACTIVE
     int elapsed_ms = 0;
     while (run_seconds <= 0 || elapsed_ms < run_seconds * 1000) {
@@ -623,6 +710,8 @@ int main(int argc, char **argv)
         elapsed_ms += 4;
         if ((elapsed_ms % 1000) == 0) {
             int s = elapsed_ms / 1000;
+            if (s >= 3 && g_sp_gfx == prev_sp_gfx) stagnant_secs++;
+            prev_sp_gfx = g_sp_gfx;
             fprintf(stderr,
                     "[rs_boot t=%ds] threads=%u/%u ovl=%d vi=%u(posts=%u) pi=%u si=%u sp_gfx=%u sp_aud=%u ai=%u\n",
                     s, pc_hle_threads_started(), pc_hle_threads_created(),
@@ -636,6 +725,8 @@ int main(int argc, char **argv)
 #else
     for (int s = 1; s <= run_seconds; s++) {
         sleep(1);
+        if (s >= 3 && g_sp_gfx == prev_sp_gfx) stagnant_secs++;
+        prev_sp_gfx = g_sp_gfx;
         fprintf(stderr,
                 "[rs_boot t=%ds] threads=%u/%u ovl=%d vi=%u(posts=%u) pi=%u si=%u sp_gfx=%u sp_aud=%u ai=%u\n",
                 s, pc_hle_threads_started(), pc_hle_threads_created(),
@@ -646,6 +737,14 @@ int main(int argc, char **argv)
         }
     }
 #endif
+    if (g_audit_level >= 0 || g_audit_invariants || g_audit_4mb) {
+        fprintf(stderr,
+                "[rs_audit] SUMMARY level=%d craft=%d mem=%s ovl=%d vi=%u sp_gfx=%u sp_aud=%u oob_obj=%u null_models=%u unhandled_assets=%u stagnant=%u\n",
+                g_audit_level, g_audit_craft, g_audit_4mb ? "4MB" : "8MB",
+                pc_loader_active_overlay(), g_vi_ticks, g_sp_gfx, g_sp_aud,
+                g_audit_oob_obj_get, g_audit_null_models,
+                g_pc_audit_unhandled_assets, stagnant_secs);
+    }
 
     g_stop_poller = 1;
     pthread_join(poller_thr, NULL);

@@ -355,7 +355,7 @@ extern s32 ai_acquire_target(void *, s32, s32, f32);
 extern s32 Ai_OnDestroyed(void *, u8, void *, u8, void *);
 extern s32 ai_get_hp(void *);
 extern s32 ai_sub_hp(void *, s32);
-extern s32 ai_get_faction(void *);
+extern F5_RET_ABI(s16, s32) ai_get_faction(void *);
 extern void actor_entry_mark_dead(TieGameObj *);
 extern void Ai_CountMode1(TieGameObj *);
 extern s32 AiMove_StartFollow(void *, const u8 *, f32, f32, s32);

@@ -66,7 +66,7 @@ extern s16 Rand_Next(void);
 extern s32 GameEvents_Add(s32, u8, u8, u8, s32, s32);
 extern s32 GameLoop_AddDeferredCall(s32, f32);
 extern Vec3f *Obj_GetFrame(u16);
-extern s32 Player_GetObjId(s32);
+extern F5_RET_ABI(u16, s32) Player_GetObjId(s32);
 extern Vec3f *Player_GetFrame(s32);
 extern s32 ai_path_attach_ex(void *, void *, f32, f32, f32, f32, f32);
 extern u8 ai_path_attach_keep_state(void *, void *, f32, f32, f32, f32, f32);

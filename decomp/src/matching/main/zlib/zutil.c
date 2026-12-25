@@ -1,7 +1,7 @@
 #include "types.h"
 
 extern void *heap_sized_zero_alloc_with_flag_fallback();
-extern s32 heap_free_forward_arg_thunk();
+extern void heap_free_forward_arg_thunk(void *);
 
 const char *zlibVersion(void) {
     return "f5";

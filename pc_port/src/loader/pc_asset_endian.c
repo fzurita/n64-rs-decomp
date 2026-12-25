@@ -993,14 +993,29 @@ static void swap_level_dat(uint8_t *buf, size_t sz)
                 uint32_t nxt = rd32be(raw + actors_off + (i + 1) * 4);
                 if (nxt > rel && (nxt - rel) < lim) lim = nxt - rel;
             }
+            /* ActorLinks: clamp fixed-field 32-bit swap to lpos+8 so inline ActorLink
+             * {u16 cat, u16 idx} arrays are NEVER word-swapped or double-swapped! */
+            size_t lpos = 0;
+            switch (bt) {
+            case 0x0C: lpos = 0xE4;  break; /* TIE Fighter path link */
+            case 0x0F: lpos = 0xE0;  break; /* AT-AT path link */
+            case 0x12: lpos = 0xE4;  break; /* TIE Interceptor path link */
+            case 0x13: lpos = 0xF4;  break; /* TIE Bomber path link */
+            case 0x2F: lpos = 0x134; break; /* Imperial Train Engine */
+            case 0x30: lpos = 0x11C; break; /* Imperial Train Defense */
+            case 0x31: lpos = 0xC8;  break; /* Imperial Train Container */
+            case 0x34: lpos = 0xD4;  break; /* Rebel Train Engine */
+            case 0x35: lpos = 0xC8;  break; /* Rebel Train Cargo */
+            default:   lpos = 0;     break;
+            }
+            if (lpos && lpos + 8 < lim) {
+                lim = lpos + 8;
+            }
             if (lim > 0x60) {
                 swap32_span(buf, sz, a + 0x60, (lim - 0x60) / 4);
             }
-            /* Train cars carry ActorLinks at +0x134 (defense 0x30) or +0xD4 (others) */
-            if (bt == 0x30 && lim >= 0x13C) {
-                swap_actor_links(raw, buf, vis, sz, a + 0x134);
-            } else if ((bt == 0x2F || bt == 0x31 || bt == 0x34 || bt == 0x35) && lim >= 0xDC) {
-                swap_actor_links(raw, buf, vis, sz, a + 0xD4);
+            if (lpos && a + lpos + 8 <= sz) {
+                swap_actor_links(raw, buf, vis, sz, a + lpos);
             }
         }
     }
@@ -1118,11 +1133,8 @@ static void swap_level_dat(uint8_t *buf, size_t sz)
             default:   fixed_sz = 0x28; break; /* Plain sphere zone (0x11, 0x17, ...) */
             }
             if (fixed_sz < lim) lim = fixed_sz;
-            if (bt == 0x1A && lim >= 0x5C) {
-                swap32_span(buf, sz, a + 0x1C, (0x4C - 0x1C) / 4);
-                /* +0x4C..+0x4F: note.b8[4] raw bytes */
-                swap32_span(buf, sz, a + 0x50, (0x5C - 0x50) / 4);
-            } else if (lim > 0x1C) {
+            /* Note: bt==0x1A PathNoteEv a2 (+0x4C) is f32 across all levels (not u8[4]). */
+            if (lim > 0x1C) {
                 swap32_span(buf, sz, a + 0x1C, (lim - 0x1C) / 4);
             }
         }
@@ -1148,7 +1160,32 @@ static void swap_level_dat(uint8_t *buf, size_t sz)
     free(vis);
 }
 
-/* RS64 AsysData walker skeletal animations (*_walk, *_start, *_stop) */
+/* RS64 demo/*_DEM: array of 8-byte DemoFrame { f32 dt; u16 buttons; s8 sx, sy; } */
+static void swap_demo(uint8_t *buf, size_t sz)
+{
+    for (size_t off = 0; off + 8 <= sz; off += 8) {
+        swap32_at(buf, sz, off + 0); /* f32 dt */
+        swap16_at(buf, sz, off + 4); /* u16 buttons */
+    }
+}
+
+/* Helper: swap count s16/u16s at off, marking every byte in vis[] so shared/adjacent
+ * static or animated keyframe ranges in AsysData are never double-swapped. */
+static void swap16_span_vis(uint8_t *buf, uint8_t *vis, size_t sz, size_t off, size_t count)
+{
+    for (size_t i = 0; i < count; i++) {
+        size_t p = off + i * 2;
+        if (p + 2 > sz) break;
+        if (vis[p]) continue;
+        vis[p] = 1;
+        vis[p + 1] = 1;
+        swap16_at(buf, sz, p);
+    }
+}
+
+/* RS64 AsysData walker skeletal animations (*_walk, *_start, *_stop, imp_stuff/atat_die)
+ * Each AsysNodeAnim has keyFlags (+4): bit0=pos, bit1=scl, bit2=rot, bit3=off animated.
+ * Non-animated channels (and nodes with numKeys==0) still hold 1 static key (3/3/4/3 s16s)! */
 static void swap_asys(uint8_t *buf, size_t sz)
 {
     if (sz < 8) return;
@@ -1171,22 +1208,30 @@ static void swap_asys(uint8_t *buf, size_t sz)
         for (uint32_t j = 0; j < num_nodes; j++) {
             size_t np = nodes_off + (size_t)j * 28;
             uint32_t nk  = rd32be(buf + np + 0);
+            uint32_t flg = rd32be(buf + np + 4);
             uint32_t kt  = rd32be(buf + np + 8);
             uint32_t pos = rd32be(buf + np + 12);
             uint32_t scl = rd32be(buf + np + 16);
             uint32_t rot = rd32be(buf + np + 20);
             uint32_t off = rd32be(buf + np + 24);
             swap32_span(buf, sz, np, 7);
-            if (nk == 0) continue;
-            if (kt  && kt  + nk * 2  <= sz && !vis[kt])  { vis[kt]  = 1; swap16_span(buf, sz, kt,  nk); }
-            if (pos && pos + nk * 6  <= sz && !vis[pos]) { vis[pos] = 1; swap16_span(buf, sz, pos, nk * 3); }
-            if (scl && scl + nk * 6  <= sz && !vis[scl]) { vis[scl] = 1; swap16_span(buf, sz, scl, nk * 3); }
-            if (rot && rot + nk * 8  <= sz && !vis[rot]) { vis[rot] = 1; swap16_span(buf, sz, rot, nk * 4); }
-            if (off && off + nk * 6  <= sz && !vis[off]) { vis[off] = 1; swap16_span(buf, sz, off, nk * 3); }
+            if (kt && nk > 0)
+                swap16_span_vis(buf, vis, sz, kt, nk);
+            if (pos)
+                swap16_span_vis(buf, vis, sz, pos, ((flg & 1u) && nk > 0) ? (size_t)nk * 3u : 3u);
+            if (scl)
+                swap16_span_vis(buf, vis, sz, scl, ((flg & 2u) && nk > 0) ? (size_t)nk * 3u : 3u);
+            if (rot)
+                swap16_span_vis(buf, vis, sz, rot, ((flg & 4u) && nk > 0) ? (size_t)nk * 4u : 4u);
+            if (off)
+                swap16_span_vis(buf, vis, sz, off, ((flg & 8u) && nk > 0) ? (size_t)nk * 3u : 3u);
         }
     }
     free(vis);
 }
+
+/* Phase 4 runtime audit counter (read by boot_main.c when RS_AUDIT_INVARIANTS=1) */
+volatile uint32_t g_pc_audit_unhandled_assets = 0;
 
 static void pc_rs_swap_asset_full(const char *path, uint8_t *buf, size_t sz)
 {
@@ -1222,18 +1267,27 @@ static void pc_rs_swap_asset_full(const char *path, uint8_t *buf, size_t sz)
                ends_with(path, "_ANM") || strstr(path, "_anm") != NULL ||
                starts_with(path, "ov/") || starts_with(path, "blueprints/") ||
                starts_with(path, "weapon_spr/") || strcmp(path, "part_spr") == 0 ||
-               strcmp(path, "pl_crafts/xwng_glw") == 0) {
+               strcmp(path, "pl_crafts/xwng_glw") == 0 ||
+               strcmp(path, "gnrc_stuff/tl_clouds") == 0 ||
+               strcmp(path, "imp_stuff/trainhatch") == 0 ||
+               strcmp(path, "imp_stuff/wrld_vsanim") == 0) {
         swap_tex_pack(buf, sz);
     } else if (starts_with(path, "cuts/id")) {
         swap_cutscene(buf, sz);
-    } else if (ends_with(path, "_walk") || ends_with(path, "_start") || ends_with(path, "_stop")) {
+    } else if (ends_with(path, "_walk") || ends_with(path, "_start") ||
+               ends_with(path, "_stop") || strcmp(path, "imp_stuff/atat_die") == 0) {
         swap_asys(buf, sz);
+    } else if (ends_with(path, "_DEM")) {
+        swap_demo(buf, sz);
     } else if (ends_with(path, "_PAL") || strcmp(path, "part_pal") == 0 ||
-               strcmp(path, "start_CFG") == 0 || strcmp(path, "level/tex") == 0) {
-        /* Raw byte palettes / config / raw CI4+TLUT terrain tiles */
-    } else if (strcmp(path, "dbg_font") == 0) {
-        /* Already handled at PI DMA boundary */
+               strcmp(path, "start_CFG") == 0 || strcmp(path, "level/tex") == 0 ||
+               strcmp(path, "sound/samp_SND") == 0 || ends_with(path, "/gvm")) {
+        /* Raw byte palettes / config / raw CI4+TLUT terrain tiles / raw ADPCM / unused .gvm */
+    } else if (strcmp(path, "dbg_font") == 0 || strcmp(path, "speech") == 0 ||
+               ends_with(path, "_TXT")) {
+        /* Handled at PI DMA boundary or partial drive_ring_post_read */
     } else {
+        g_pc_audit_unhandled_assets++;
         fprintf(stderr, "[rs_asset] UNHANDLED full asset '%s' (%zu B)\n", path, sz);
         return;
     }
@@ -1245,14 +1299,55 @@ static void pc_rs_swap_asset_full(const char *path, uint8_t *buf, size_t sz)
 
 /* ---------------- 4. Linker --wrap hooks --------------------------------- */
 
-static __thread int tl_in_res_load = 0;
+/* Per-guest-fiber res_load nesting depth table keyed by pc_hle_running_thread().
+ * Cooperative N64 fibers share a single host OS thread, so a __thread counter would
+ * leak across fiber switches and silently skip endian conversion on concurrent streams! */
+extern uint32_t pc_hle_running_thread(void);
+
+#define RS_RESLOAD_SLOTS 32
+static struct {
+    uint32_t thr;
+    int      depth;
+} s_resload_depth[RS_RESLOAD_SLOTS];
+
+static int resload_get_depth(void)
+{
+    uint32_t t = pc_hle_running_thread();
+    for (int i = 0; i < RS_RESLOAD_SLOTS; i++) {
+        if (s_resload_depth[i].thr == t && s_resload_depth[i].depth > 0)
+            return s_resload_depth[i].depth;
+    }
+    return 0;
+}
+
+static void resload_add_depth(int delta)
+{
+    uint32_t t = pc_hle_running_thread();
+    int free_idx = -1;
+    for (int i = 0; i < RS_RESLOAD_SLOTS; i++) {
+        if (s_resload_depth[i].thr == t && s_resload_depth[i].depth > 0) {
+            s_resload_depth[i].depth += delta;
+            if (s_resload_depth[i].depth <= 0) {
+                s_resload_depth[i].depth = 0;
+                s_resload_depth[i].thr = 0;
+            }
+            return;
+        }
+        if (free_idx < 0 && s_resload_depth[i].depth == 0)
+            free_idx = i;
+    }
+    if (delta > 0 && free_idx >= 0) {
+        s_resload_depth[free_idx].thr = t;
+        s_resload_depth[free_idx].depth = delta;
+    }
+}
 
 extern void *__real_Data_LoadResourceEx(const char *path, uint16_t flags);
 void *__wrap_Data_LoadResourceEx(const char *path, uint16_t flags)
 {
-    tl_in_res_load++;
+    resload_add_depth(+1);
     void *ptr = __real_Data_LoadResourceEx(path, flags);
-    tl_in_res_load--;
+    resload_add_depth(-1);
     if (ptr && path) {
         uint32_t sz = drive_entry_stored_size(g_data_drive, path);
         pc_rs_swap_asset_full(path, (uint8_t *)ptr, sz);
@@ -1263,9 +1358,9 @@ void *__wrap_Data_LoadResourceEx(const char *path, uint16_t flags)
 extern void *__real_asset_load_file(const char *path);
 void *__wrap_asset_load_file(const char *path)
 {
-    tl_in_res_load++;
+    resload_add_depth(+1);
     void *ptr = __real_asset_load_file(path);
-    tl_in_res_load--;
+    resload_add_depth(-1);
     if (ptr && path) {
         uint32_t sz = drive_entry_stored_size(g_data_drive, path);
         pc_rs_swap_asset_full(path, (uint8_t *)ptr, sz);
@@ -1279,7 +1374,7 @@ int32_t __wrap_drive_ring_post_read(int32_t thread, void *reply, int32_t handle,
                                     int32_t offset, int32_t size, void *buf)
 {
     int32_t ret = __real_drive_ring_post_read(thread, reply, handle, offset, size, buf);
-    if (tl_in_res_load > 0 || !buf || size <= 0)
+    if (resload_get_depth() > 0 || !buf || size <= 0)
         return ret;
 
     char path[96];
@@ -1324,6 +1419,7 @@ int32_t __wrap_drive_ring_post_read(int32_t thread, void *reply, int32_t handle,
     } else if (starts_with(path, "backdrop/")) {
         /* Streamed JPEG chunks are raw BE bytes */
     } else {
+        g_pc_audit_unhandled_assets++;
         fprintf(stderr, "[rs_asset] UNHANDLED partial read '%s' off=0x%x sz=%d\n", path, offset, size);
     }
     return ret;

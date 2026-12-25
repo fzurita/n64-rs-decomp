@@ -6,6 +6,7 @@ extern u32 g_boot_elapsed_prev_count;
 extern u64 g_boot_os_clock_rate;
 extern u8 disk_complete_flag;
 extern u8 osResetType_low_byte;
+extern s32 osResetType;
 extern s32 osTvType;
 
 extern u64 osGetTime(void);
@@ -36,7 +37,13 @@ u32 boot_elapsed_us_sample(void) {
 }
 
 u8 get_os_reset_type_low_byte(void) {
+#ifdef PC_PORT
+    /* On N64 BE, 0x8000030F is the low byte (+3) of s32 osResetType (0x8000030C).
+     * On LE PC_PORT, raw 0x8000030F would read byte +3 (high byte) and bypass guestmem. */
+    return (u8)osResetType;
+#else
     return *(u8 *)0x8000030F;
+#endif
 }
 
 void tv_boot_flag_latch_apply(void) {

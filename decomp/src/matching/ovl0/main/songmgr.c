@@ -239,7 +239,7 @@ extern s16 Rand_Next(void);
 extern u16 sndSeqGetLoopCount(s32);
 extern void *heap_alloc(s32, s32);
 extern void heap_free(void *);
-extern s32 mem_fill_byte_fast(void *, s32, s32);
+extern void mem_fill_byte_fast(void *, s32, s32);
 extern u8 Audio_PushGroup(s16);
 extern u8 sndPushGroup(void *, u16, void *, void *, void *);
 extern u8 sndSeqCrossFadeDone(void *);

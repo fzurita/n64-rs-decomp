@@ -113,7 +113,7 @@ extern void quad_particle_palettes_init(void);
 extern s16 Rand_Next(void);
 extern void sincos_rotate_buffer_apply(Mat43 *, f32);
 extern void rot_matrix_angle_neg_call(Mat43 *, f32);
-extern s32 actor_create(void *, void *, s32, s32);
+extern F5_RET_ABI(u16, s32) actor_create(void *, void *, s32, s32);
 
 extern void hal_MtxMul(Mtx *, Mtx *, Mtx *);
 extern void c_memcpy(void *, void *, u32);

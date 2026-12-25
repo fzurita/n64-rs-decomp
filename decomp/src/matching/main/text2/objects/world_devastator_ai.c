@@ -743,7 +743,7 @@ void Devastator_ShieldGenHandler(DevVars *obj) {
             u32 tag;
             hob_inst_get_hardpoint(F5_PTR_GET(obj->model, void), name, 0, &hpArg.mtx, 0, 0);
             if ((*(u32 *)name << 1) & 1U) { actor_create(Devastator_TurretHandler, hp, 2, 0); }
-            tag = *(u32 *)name & 0xFFFFFF00;
+            tag = F5_BE32(*(u32 *)name) & 0xFFFFFF00;
             if (tag == 0x73707400) {
                 hpArg.type = 3;
                 F5_PTR_SET(hpArg.hpData, void, hpPtrs[4]);

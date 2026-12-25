@@ -249,7 +249,7 @@ extern u16 Obj_MakeRef(u16, u16);
 extern u16 Ref_GetId(u16);
 extern void pose_to_mtx34_scaled(f32 *, ObjFrame *, f32);
 extern u16 Player_GetObjId(s32);
-extern s32 hob_inst_get_hardpoint_count(void *, void *, s32 *);
+extern F5_RET_ABI(u8, s32) hob_inst_get_hardpoint_count(void *, void *, s32 *);
 extern void *heap_alloc(s32, s32);
 extern s32 Rand_Next(void);
 extern f32 hal_VecNormalizeTo(void *, void *);

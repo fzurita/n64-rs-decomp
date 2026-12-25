@@ -237,7 +237,7 @@ extern void drive_trig_pair_step(Quat *, Vec3f *, f32);
 extern void quat_from_unit_axis_angle(Quat *, Vec3f *, f32);
 extern f32 hal_VecNormalize(Vec3f *);
 extern s32 hob_inst_get_hardpoint(void *, void *, s32, void *, void *, s32);
-extern s32 weapon_fire_projectile(s32, u16, Mat3x4 *, void *, u16, f32, f32);
+extern F5_RET_ABI(u16, s32) weapon_fire_projectile(s32, u16, Mat3x4 *, void *, u16, f32, f32);
 extern void FF_PlayEffect(void *, void *, void *);
 extern void Craft_SayWarning(s32, s32);
 extern u16 Craft_FindAimTargetW(void *, Vec3f *, u16, f32, f32, f32);

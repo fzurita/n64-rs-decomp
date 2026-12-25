@@ -8,6 +8,7 @@
 #pragma once
 #ifndef __ASSEMBLER__
 float fabsf(float x);
+double fabs(double x);
 float sqrtf(float x);
 float powf(float x, float y);
 /* Per-host-thread guest identity for os_running_thread reads (pc_hle_os.c). */

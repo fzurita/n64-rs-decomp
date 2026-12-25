@@ -212,7 +212,7 @@ extern u8 ai_is_target_in_alt_cone(AiRec *);
 extern s32 Ai_OnDestroyed(void *, u8, void *, u8, void *);
 extern s32 ai_get_hp(AiRec *);
 extern s32 ai_sub_hp(AiRec *, s32);
-extern s32 ai_get_faction(AiRec *);
+extern F5_RET_ABI(s16, s32) ai_get_faction(AiRec *);
 extern void ai_clear_target(AiRec *);
 extern void actor_entry_mark_dead(GameObj *);
 extern void ai_update_weapon(AiRec *, f32, f32, s32);

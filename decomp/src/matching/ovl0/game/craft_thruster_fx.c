@@ -109,7 +109,7 @@ extern void quat_rotate_vector(void *, void *, void *);
 extern void drive_trig_pair_step(HalQuat *, HalVec3 *, f32);
 extern f32 three_component_dot_product(HalVec3 *, HalVec3 *);
 extern u16 *heap_alloc(s32, s32);
-extern s32 ribbon_trail_spawn_hardpoint(u16, f32, u8, void *, u8, u32 *, s32);
+extern F5_RET_ABI(u16, s32) ribbon_trail_spawn_hardpoint(u16, f32, u8, void *, u8, u32 *, s32);
 extern void ribbon_trail_stop(u16);
 extern u8 Craft_IsBoosting(s32);
 extern void heap_free(void *);

@@ -273,7 +273,7 @@ extern f32 hal_VecNormalize(void *);
 extern ShieldFxBody *Obj_GetFrame(u16);
 extern void *hob_inst_create(const char *);
 extern void hob_inst_destroy(void *);
-extern s32 Model_IsVisible(void *, void *, void *, f32);
+extern F5_RET_ABI(u8, s32) Model_IsVisible(void *, void *, void *, f32);
 extern void pose_to_mtx34_scaled(void *, void *, f32);
 extern void pose_to_mtx34_vec_scale(Mtx *, Frame *, Vec3f *);
 extern void matrix_scatter_copy_orthonormalize(Frame *, Mtx *);

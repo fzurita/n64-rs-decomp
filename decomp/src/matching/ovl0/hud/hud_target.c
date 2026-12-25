@@ -199,7 +199,7 @@ extern f64 fabs(f64);
 extern u8 hal_MaterialFree(u16);
 extern s32 actor_send_msg(u16, u32, void *);
 extern void pose_to_mtx34_scaled(Mat34 *, ObjBody *, f32);
-extern s32 weapon_fire_projectile(s32, u16, ObjBody *, Vec3 *, s32, f32, f32);
+extern F5_RET_ABI(u16, s32) weapon_fire_projectile(s32, u16, ObjBody *, Vec3 *, s32, f32, f32);
 extern void FF_PlayEffect(ObjBody *, Vec3 *, void *);
 
 u8 hud_target_entry_init(u8 slot, u8 type, u8 ammo, u8 upgraded) {

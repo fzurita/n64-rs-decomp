@@ -150,7 +150,7 @@ extern u16 g_ObjListSoundBoxes;
 extern u16 actor_list_iter_begin(u16, ObjListIter *);
 extern ObjFrame *Obj_GetFrame(u16);
 extern u8 SongMgr_EnterBox(SoundBoxSongParams *);
-extern s32 actor_list_add(u16, void *);
+extern F5_RET_ABI(u16, s32) actor_list_add(u16, void *);
 extern void actor_destroy(u16);
 extern s32 actor_send_msg(u16, u32, void *);
 

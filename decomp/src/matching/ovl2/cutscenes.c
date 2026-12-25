@@ -2220,7 +2220,7 @@ u8 Cutscene_ProcessEvent(CsScriptEvents *script, u32 id, u8 a, f32 b, u8 c) {
                 s32 seq = sndSeqPlay((u16)grp, song, sound_get_song_data(song), NULL);
                 if (seq != -1) {
                     g_CsSeqIds[ev->arg[2]] = seq;
-                    sndSeqVolume((ev->arg[1] == 0) ? 0x7F : (u8)ev->arg[1], g_CsMusicFadeLo, g_CsSeqIds[ev->arg[2]], 0);
+                    sndSeqVolume((ev->arg[1] == 0) ? 0x7F : (u8)ev->arg[1], F5_BE_SUBWORD_U16(g_CsMusicFade, g_CsMusicFadeLo), g_CsSeqIds[ev->arg[2]], 0);
                     g_CsMusicVolume = (ev->arg[1] == 0) ? 0x7F : (u8)ev->arg[1];
                 }
             }
@@ -2228,7 +2228,7 @@ u8 Cutscene_ProcessEvent(CsScriptEvents *script, u32 id, u8 a, f32 b, u8 c) {
         case CSEV_MUSIC_STOP:
             ev->arg[0] &= 3;
             if (g_CsSeqIds[ev->arg[0]] != -1) {
-                sndSeqVolume(0, g_CsMusicFadeLo, g_CsSeqIds[ev->arg[0]], 1);
+                sndSeqVolume(0, F5_BE_SUBWORD_U16(g_CsMusicFade, g_CsMusicFadeLo), g_CsSeqIds[ev->arg[0]], 1);
                 g_CsSeqIds[ev->arg[0]] = -1;
             }
             break;

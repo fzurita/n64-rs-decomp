@@ -1673,7 +1673,7 @@ extern double fabs(double);
 extern void *memcpy(void *, const void *, u32);
 extern u8 Frontend_GetLastBiography(u8);
 extern void hal_VecCross(Vec3 *, Vec3 *, Vec3 *);
-extern s32 Font_GetAlphaMaterial(s32, u8);
+extern F5_RET_ABI(u16, s32) Font_GetAlphaMaterial(s32, u8);
 extern s16 Font_GetCharWidth(s32, u8);
 extern void save_slot_delete(u8);
 extern u8 sndSeqGetValid(s32);

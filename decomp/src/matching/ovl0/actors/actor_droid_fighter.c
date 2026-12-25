@@ -453,7 +453,7 @@ extern s32 level_obj_in_despawn_range(Atat *);
 extern ModelInst *hob_inst_create(const char *);
 extern void hob_inst_destroy(ModelInst *);
 extern s32 Model_Draw(void *, void *, void *, f32);
-extern s32 Model_IsVisible(void *, ModelInst *, ObjBody *, f32);
+extern F5_RET_ABI(u8, s32) Model_IsVisible(void *, ModelInst *, ObjBody *, f32);
 extern ModelNode *hob_inst_find_node_by_name(ModelInst *, const char *, void *);
 extern void hob_inst_release_slot(ModelInst *);
 extern void pose_set_euler(ObjBody *, f32, f32, f32);

@@ -549,7 +549,7 @@ extern f32 float_fmod_wrap(f32, f32);
 extern s32 L3d_CheckZone(void *, f32, void *);
 extern void Camera_Setup(s32, s32, s32);
 extern s32 actor_send_msg(u16, s32, Msg20 *);
-extern s32 Sfx_SpawnSmokePuff(Vec3f *, f32, f32);
+extern F5_RET_ABI(u16, s32) Sfx_SpawnSmokePuff(Vec3f *, f32, f32);
 extern void spark_arc_actor_spawn(Vec3f *, u16, f32, u8);
 extern void fx_predict_position(void *, void *, void *, f32);
 extern void Cockpit_HitShake(void *, Vec3f *, f32);

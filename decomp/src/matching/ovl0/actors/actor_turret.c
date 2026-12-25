@@ -433,7 +433,7 @@ extern s32 Ai_ForwardHit(void *, void *);
 extern s32 ai_acquire_target(void *, s32, s32, f32);
 extern s32 Ai_OnDestroyed(void *, u8, void *, u8, void *);
 extern s32 ai_sub_hp(AiRec *, s32);
-extern s32 ai_get_faction(AiRec *);
+extern F5_RET_ABI(s16, s32) ai_get_faction(AiRec *);
 extern void ai_clear_target(AiRec *);
 extern void actor_entry_mark_dead(GameObj *);
 extern void Ai_CountMode1(GameObj *);
