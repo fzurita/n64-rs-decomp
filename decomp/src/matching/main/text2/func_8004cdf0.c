@@ -20,7 +20,7 @@ typedef struct {
     s32 timer;
     s32 timer2;
 } Player_8004cdf0;
-extern void func_80017e0c(void *);
+extern void hal_MtxIdentity(void *);
 extern u8 D_801288c4;
 extern Player_8004cdf0 D_80128988[1];
 extern u8 D_80129408;
@@ -32,7 +32,7 @@ extern u8 D_801294f7;
 void func_8004cdf0(void) {
     s32 i;
     for (i = 0; i < 1; i++) {
-        func_80017e0c(D_80128988[i].orient);
+        hal_MtxIdentity(D_80128988[i].orient);
         D_80128988[i].active = 0;
         D_80128988[i].timer = 0;
         D_80128988[i].timer2 = 0;

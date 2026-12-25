@@ -77,11 +77,11 @@ void hwSetActive(void);
 extern s32 func_800819b4();
 extern s32 func_80081380();
 extern s32 func_800813c8();
-extern s32 func_8008376c();
-extern s32 func_80083a38();
-extern s32 func_8007e170();
-extern s32 func_80086a24();
-extern s32 func_8008a8e4();
+extern s32 synthVolume();
+extern s32 synthPauseVolume();
+extern s32 seqKillAllInstances();
+extern s32 streamKillAll();
+extern s32 synthKillAllVoices();
 
 #pragma pack(2)
 #pragma pack()
@@ -100,7 +100,7 @@ void func_8008d900(void) {
 void func_8008d91c(s32 arg0, s32 arg1, s32 arg2) {
     if (D_80095660 != 0) {
         func_80081380();
-        func_8008376c(arg0 & 0xFF, arg1 & 0xFFFF, arg2 & 0xFF, 0, 0);
+        synthVolume(arg0 & 0xFF, arg1 & 0xFFFF, arg2 & 0xFF, 0, 0);
         func_800813c8();
     }
 }
@@ -109,10 +109,10 @@ void func_8008d988(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     if (D_80095660 != 0) {
         func_80081380();
         if (arg2 & 0xFF) {
-            func_8008376c(arg0 & 0xFF, arg1 & 0xFFFF, 0x15, 0, 0);
+            synthVolume(arg0 & 0xFF, arg1 & 0xFFFF, 0x15, 0, 0);
         }
         if (arg3 & 0xFF) {
-            func_8008376c(arg0 & 0xFF, arg1 & 0xFFFF, 0x16, 0, 0);
+            synthVolume(arg0 & 0xFF, arg1 & 0xFFFF, 0x16, 0, 0);
         }
         func_800813c8();
     }
@@ -125,17 +125,17 @@ void func_8008da28(u8 arg0) {
 void func_8008da34(s32 arg0, s32 arg1, s32 arg2) {
     if (D_80095660 != 0) {
         func_80081380();
-        func_80083a38(arg0 & 0xFF, arg1 & 0xFFFF, arg2 & 0xFF);
+        synthPauseVolume(arg0 & 0xFF, arg1 & 0xFFFF, arg2 & 0xFF);
         func_800813c8();
     }
 }
 
-void func_8008da98(void) {
+void sndSilence(void) {
     if (D_80095660 != 0) {
         func_80081380();
-        func_8007e170();
-        func_80086a24();
-        func_8008a8e4(0);
+        seqKillAllInstances();
+        streamKillAll();
+        synthKillAllVoices(0);
         func_800813c8();
     }
 }

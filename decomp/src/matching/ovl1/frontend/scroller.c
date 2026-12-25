@@ -28,11 +28,11 @@ typedef struct {
     s32 f20;
 } Unk800aaed0;
 
-extern s32 func_8000227c(void *);
+extern s32 heap_free(void *);
 extern u8 func_8005b650(u16, u8);
 extern s32 func_8005b7dc(f32);
-extern u8 func_8005c58c(u8);
-extern s32 func_8005c5e0(u8);
+extern u8 speech_is_slot_active(u8);
+extern s32 speech_stop_slot(u8);
 extern void *func_800020c0(s32, s32);
 
 s32 ovl1_func_800aad70(SpeechQueue *arg0, f32 arg1) {
@@ -47,17 +47,17 @@ s32 ovl1_func_800aad70(SpeechQueue *arg0, f32 arg1) {
             }
             func_8005b7dc(1.0f - arg0->fade);
             if (arg0->fade == 1.0f) {
-                func_8005c5e0(arg0->handle);
+                speech_stop_slot(arg0->handle);
                 return 1;
             }
             return 0;
         }
-        func_8000227c(arg0);
+        heap_free(arg0);
         return 1;
     }
     if (arg0->active != 0) {
         if (arg0->handle != 0) {
-            if (!func_8005c58c(arg0->handle)) {
+            if (!speech_is_slot_active(arg0->handle)) {
                 arg0->handle = 0;
             }
         } else {
@@ -69,7 +69,7 @@ s32 ovl1_func_800aad70(SpeechQueue *arg0, f32 arg1) {
         }
     } else {
         if (arg0->idx == arg0->count) {
-            func_8000227c(arg0);
+            heap_free(arg0);
             return 1;
         }
         arg0->handle = func_8005b650(arg0->samples[arg0->idx], arg0->vol);
@@ -100,6 +100,6 @@ Unk800aaed0 *ovl1_func_800aaed0(u16 *arg0, f32 arg1, s8 arg2) {
     return obj;
 }
 
-void ovl1_func_800aaf9c(void *arg0) {
+void Scroller_RequestStop(void *arg0) {
     (*(s8 *)((s8 *)(arg0) + (0x1E))) = 1;
 }

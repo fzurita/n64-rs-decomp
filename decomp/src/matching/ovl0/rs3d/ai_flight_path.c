@@ -763,17 +763,17 @@ extern void ovl0_func_800e4c30(void *, void *);
 extern float fabsf(float);
 extern s32 func_80003b60(void);
 extern void func_80017578(Quat_800e4fcc *, Quat_800e4fcc *, f32, Quat_800e4fcc *);
-extern f32 func_80017dc0(f32, f32);
-extern f32 func_80017de4(f32);
+extern f32 float_fmod_wrap(f32, f32);
+extern f32 math_acos_via_asin_complement(f32);
 extern f32 __cosf(f32);
-extern void ovl0_func_800e4aac(AiRec_800e57c8 *, s32);
-extern f32 func_80016ce0(f32);
+extern void ai_set_weapon_rate_scale(AiRec_800e57c8 *, s32);
+extern f32 math_scalar_util(f32);
 extern void func_80017edc(Mat_800e5c24 *, f32);
 extern void func_80017f78(Mat_800e5c24 *, f32);
 extern void func_80018240(Mat_800e5c24 *, f32);
 extern f32 __sinf(f32);
 extern void func_8005a480(AiPath_800e5c24 *, Vec3_800e5c24 *, Vec3_800e5c24 *, Vec3_800e5c24 *, f32, f32, f32);
-extern f32 func_8005c7e0(f32, f32, void *, void *);
+extern f32 World_GetHeight(f32, f32, void *, void *);
 extern f32 func_8005cbd0(f32, f32, void *, WorldHit_800e5c24 *);
 extern void func_80007ff0(void *, s32, s32);
 extern f32 ovl0_func_800e3610(Vec3_800e8cb0 *, Vec3_800e8cb0 *, u16, u16 *, f32, f32, f32 *, Vec3_800e8cb0 *, u8, u8 *);
@@ -781,15 +781,14 @@ extern void func_800517d0(ObjBody *);
 extern ObjBody *func_80061320(s32);
 extern ObjBody *func_80061348(s32);
 extern u16 func_800613c4(s32);
-extern f32 func_80016e8c(f32, f32);
-extern f32 func_8002b2e0(f32);
+extern f32 math_scalar_util_1(f32, f32);
 extern s32 func_800562fc(void *, u16, f32, u16, s32, s32);
-extern void func_80007d2c(char *, const char *);
-extern s32 func_80007e08(const char *, const char *);
-extern s32 func_800592ac(const char *);
-extern void func_8007a610(s32);
+extern void name_table_entry_walk(char *, const char *);
+extern s32 string_compare_strlen_bound(const char *, const char *);
+extern s32 asset_load_file(const char *);
+extern void asys_Relocate(s32);
 extern s32 func_8007a2b0(void);
-extern s32 func_8000227c();
+extern s32 heap_free();
 
 static inline u8 check_flag_800e4d80(Ai_800e4d80 *arg0, s32 idx) {
     extern u8 ovl0_func_800e4d44(Ai_800e4d80 *, s32);
@@ -804,7 +803,7 @@ static inline u8 check_flag_800e4d80(Ai_800e4d80 *arg0, s32 idx) {
 }
 
 u8 ovl0_func_800e4d80(Ai_800e4d80 *arg0, PathState_800e4d80 *arg1) {
-    extern PathNode_800e4d80 *func_8003eed8(void *);
+    extern PathNode_800e4d80 *Actor_Find(void *);
 
     u8 nameBuf[0x40];
     PathBranch_800e4d80 *b;
@@ -826,7 +825,7 @@ u8 ovl0_func_800e4d80(Ai_800e4d80 *arg0, PathState_800e4d80 *arg1) {
         case 2:
             if (check_flag_800e4d80(arg0, (s32)b->p0) == (u32)(s32)b->p1) {
                 ovl0_func_800e4b98(target, 0, nameBuf);
-                arg1->next = func_8003eed8(nameBuf);
+                arg1->next = Actor_Find(nameBuf);
                 arg1->unk34 = 0;
                 return 1;
             }
@@ -834,19 +833,19 @@ u8 ovl0_func_800e4d80(Ai_800e4d80 *arg0, PathState_800e4d80 *arg1) {
         case 3:
             if ((s32)b->p0 > 0 && D_80128c30[(s32)b->p0 - 1] >= (s32)b->p1) {
                 ovl0_func_800e4b98(target, 0, nameBuf);
-                arg1->next = func_8003eed8(nameBuf);
+                arg1->next = Actor_Find(nameBuf);
                 arg1->unk34 = 0;
                 return 1;
             }
             break;
         case 4:
             ovl0_func_800e4c30(target, nameBuf);
-            arg1->next = func_8003eed8(nameBuf);
+            arg1->next = Actor_Find(nameBuf);
             arg1->unk34 = 0;
             return 1;
         case 5:
             ovl0_func_800e4b98(target, 0, nameBuf);
-            arg1->next = func_8003eed8(nameBuf);
+            arg1->next = Actor_Find(nameBuf);
             arg1->unk34 = 0;
             return 1;
         case 6:
@@ -856,7 +855,7 @@ u8 ovl0_func_800e4d80(Ai_800e4d80 *arg0, PathState_800e4d80 *arg1) {
             return 0;
         case 7:
             ovl0_func_800e4b98(target, 0, nameBuf);
-            arg1->next = func_8003eed8(nameBuf);
+            arg1->next = Actor_Find(nameBuf);
             arg1->unk34 = 0;
             arg1->unk104 = b->p0;
             if (arg1->next->unk50 == 1) {
@@ -874,16 +873,16 @@ u8 ovl0_func_800e4d80(Ai_800e4d80 *arg0, PathState_800e4d80 *arg1) {
     return 1;
 }
 
-void ovl0_func_800e4fcc(void *arg0, AiPath_800e4fcc *p, ObjBody_800e4fcc *body, f32 dt) {
+void ai_path_update_turbulence(void *arg0, AiPath_800e4fcc *p, ObjBody_800e4fcc *body, f32 dt) {
     extern double fabs(double);
     extern void func_80013f98(Vec3_800e4fcc *, Vec3_800e4fcc *, Vec3_800e4fcc *);
     extern void func_8001721c(Quat_800e4fcc *, Vec3_800e4fcc *, Vec3_800e4fcc *);
-    extern void func_800182cc(Quat_800e4fcc *, s32, f32);
-    extern void func_800184c0(Quat_800e4fcc *, Vec3_800e4fcc *, f32);
-    extern f32 func_800188a4(Vec3_800e4fcc *);
-    extern f32 func_800188d0(Vec3_800e4fcc *);
-    extern f32 func_80018960(Vec3_800e4fcc *, Vec3_800e4fcc *);
-    extern void func_80051770(ObjBody_800e4fcc *);
+    extern void quat_from_cardinal_axis_angle(Quat_800e4fcc *, s32, f32);
+    extern void quat_from_unit_axis_angle(Quat_800e4fcc *, Vec3_800e4fcc *, f32);
+    extern f32 vec3_length(Vec3_800e4fcc *);
+    extern f32 hal_VecNormalize(Vec3_800e4fcc *);
+    extern f32 three_component_dot_product(Vec3_800e4fcc *, Vec3_800e4fcc *);
+    extern void basis_orthonormalize(ObjBody_800e4fcc *);
 
     Quat_800e4fcc q;
     Vec3_800e4fcc d;
@@ -965,14 +964,14 @@ void ovl0_func_800e4fcc(void *arg0, AiPath_800e4fcc *p, ObjBody_800e4fcc *body, 
             delta = -(fabs(((f32)(func_80003b60() & 0x7F) - 64.0f) / 0.3764706f) + ten);
         }
         delta *= p->speed * 0.25f;
-        p->rollGoal = func_80017dc0(p->roll + delta + 360.0f, 360.0f);
+        p->rollGoal = float_fmod_wrap(p->roll + delta + 360.0f, 360.0f);
         p->rollT = 0.0f;
         p->rollFrom = p->roll;
         delta = fabsf(p->rollGoal - p->rollFrom);
         if (delta > 180.0f) {
             delta = 360.0f - delta;
         }
-        end = func_80017dc0(p->rollFrom + delta, 360.0f);
+        end = float_fmod_wrap(p->rollFrom + delta, 360.0f);
         if (end < p->rollGoal - 1.0f || end > p->rollGoal + 1.0f) {
             delta = -delta;
         }
@@ -989,7 +988,7 @@ void ovl0_func_800e4fcc(void *arg0, AiPath_800e4fcc *p, ObjBody_800e4fcc *body, 
     } else {
         p->rollTimer = 0.0f;
     }
-    p->roll = func_80017dc0(p->roll, 360.0f);
+    p->roll = float_fmod_wrap(p->roll, 360.0f);
 
     bob.x = 0.0f;
     bob.y = __cosf(p->bob * 3.1415927f) * p->variance * 0.25f;
@@ -1003,7 +1002,7 @@ void ovl0_func_800e4fcc(void *arg0, AiPath_800e4fcc *p, ObjBody_800e4fcc *body, 
     }
     bob.y *= p->speed * 0.25f;
     bob.z = 0.0f;
-    func_800184c0(&q, &body->fwd, -p->roll);
+    quat_from_unit_axis_angle(&q, &body->fwd, -p->roll);
     func_8001721c(&q, &bob, &d);
     body->pos.x += d.x;
     body->pos.y += d.y;
@@ -1018,18 +1017,18 @@ void ovl0_func_800e4fcc(void *arg0, AiPath_800e4fcc *p, ObjBody_800e4fcc *body, 
     p->prevVel.x = vel.x;
     p->prevVel.y = vel.y;
     p->prevVel.z = vel.z;
-    if (func_800188a4(&vel) > 0.00001f && func_800188a4(&dv) > 0.00001f) {
+    if (vec3_length(&vel) > 0.00001f && vec3_length(&dv) > 0.00001f) {
         Vec3_800e4fcc axis;
         Quat_800e4fcc t;
         Quat_800e4fcc s;
         f32 a;
 
-        func_800188d0(&vel);
-        func_800188d0(&dv);
+        hal_VecNormalize(&vel);
+        hal_VecNormalize(&dv);
         func_80013f98(&axis, &dv, &body->fwd);
-        a = func_80017de4(func_80018960(&vel, &body->fwd)) * 57.29578f;
+        a = math_acos_via_asin_complement(three_component_dot_product(&vel, &body->fwd)) * 57.29578f;
         a *= p->speed * 0.25f;
-        func_800184c0(&t, &axis, -a);
+        quat_from_unit_axis_angle(&t, &axis, -a);
         if (a > p->turnLimit) {
             func_80017578(&p->turn, &t, p->turnLimit / a, &s);
             t = s;
@@ -1039,10 +1038,10 @@ void ovl0_func_800e4fcc(void *arg0, AiPath_800e4fcc *p, ObjBody_800e4fcc *body, 
         body->fwd = dv;
         func_8001721c(&t, &body->up, &dv);
         body->up = dv;
-        func_80051770(body);
+        basis_orthonormalize(body);
     }
     } else {
-        func_800182cc(&p->turn, 2, 0.0f);
+        quat_from_cardinal_axis_angle(&p->turn, 2, 0.0f);
         p->prevVel.x = 0.0f;
         p->prevVel.y = 0.0f;
         p->prevVel.z = 0.0f;
@@ -1059,7 +1058,7 @@ static inline u8 test_flag_800e57c8(AiRec_800e57c8 *ai, s32 flag) {
 }
 
 u8 ovl0_func_800e57c8(AiRec_800e57c8 *arg0, void *arg1) {
-    extern s32 func_80035cac(u16, s32, AiMsg_800e57c8 *);
+    extern s32 actor_send_msg(u16, s32, AiMsg_800e57c8 *);
     extern AiMsg_800e57c8 ovl0_D_800fe070;
 
     AiMsg_800e57c8 m;
@@ -1088,7 +1087,7 @@ u8 ovl0_func_800e57c8(AiRec_800e57c8 *arg0, void *arg1) {
         m.a3 = e->a3;
         m.a4 = e->a4;
         m.a5 = e->a5;
-        func_80035cac(arg0->myId, 9, &m);
+        actor_send_msg(arg0->myId, 9, &m);
         break;
     }
     case 0x1B: {
@@ -1142,7 +1141,7 @@ u8 ovl0_func_800e57c8(AiRec_800e57c8 *arg0, void *arg1) {
         u8 *name;
         arg0->targetMode1 = (u8)e->mode1;
         arg0->targetMode2 = (u8)e->mode2;
-        ovl0_func_800e4aac(arg0, e->damageScale);
+        ai_set_weapon_rate_scale(arg0, e->damageScale);
         name = (u8 *)((u32)e->actorName + (u32)arg1);
         if (*name == 0 || *name == '-') {
             arg0->targetActorName = NULL;
@@ -1153,7 +1152,7 @@ u8 ovl0_func_800e57c8(AiRec_800e57c8 *arg0, void *arg1) {
         m.kind = 4;
         m.a0.i = e->weapon;
         m.a1.f = *(f32 *)&e->damageScale;
-        func_80035cac(arg0->myId, 9, &m);
+        actor_send_msg(arg0->myId, 9, &m);
         break;
     }
     case 0x22: {
@@ -1176,7 +1175,7 @@ u8 ovl0_func_800e57c8(AiRec_800e57c8 *arg0, void *arg1) {
                 m.a1.i = e->count;
             }
             if (m.a0.f != 0.0f || m.a2.b.b8 != 0 || m.a2.b.b9 != 0) {
-                func_80035cac(arg0->myId, 9, &m);
+                actor_send_msg(arg0->myId, 9, &m);
             }
         }
         break;
@@ -1205,40 +1204,40 @@ u8 ovl0_func_800e57c8(AiRec_800e57c8 *arg0, void *arg1) {
 #define FOLLOW_GROUND_800E5C24(sp_, body_, normal_, dt_) { \
     Vec3_800e5c24 v_; \
     Quat_800e5c24 q_; \
-    f32 a_ = func_80017de4(func_80018960(&(sp_)->groundUp, (normal_))) * 57.29578f; \
+    f32 a_ = math_acos_via_asin_complement(three_component_dot_product(&(sp_)->groundUp, (normal_))) * 57.29578f; \
     if (a_ > 0.0001f) { \
         f32 limit_ = (dt_) * 30.0f; \
         if (a_ > limit_) { \
             a_ = limit_; \
         } \
         func_80013f98(&v_, &(sp_)->groundUp, (normal_)); \
-        func_800183d4(&q_, &v_, a_); \
+        drive_trig_pair_step(&q_, &v_, a_); \
         func_8001721c(&q_, &(sp_)->groundUp, &v_); \
         (sp_)->groundUp = v_; \
     } else { \
         (sp_)->groundUp = *(normal_); \
     } \
-    a_ = func_80017de4(func_80018960(&(sp_)->groundUp, &(body_)->up)) * 57.29578f; \
+    a_ = math_acos_via_asin_complement(three_component_dot_product(&(sp_)->groundUp, &(body_)->up)) * 57.29578f; \
     if (a_ > 0.0001f) { \
         func_80013f98(&v_, &(body_)->up, &(sp_)->groundUp); \
-        func_800183d4(&q_, &v_, a_); \
+        drive_trig_pair_step(&q_, &v_, a_); \
         func_8001721c(&q_, &(body_)->fwd, &v_); \
         (body_)->fwd = v_; \
         func_8001721c(&q_, &(body_)->up, &v_); \
         (body_)->up = v_; \
     } \
 }
-s32 ovl0_func_800e5c24(AiRec_800e5c24 *ai, f32 dt) {
+s32 ai_path_update(AiRec_800e5c24 *ai, f32 dt) {
     extern void func_80013f98(Vec3_800e5c24 *, Vec3_800e5c24 *, Vec3_800e5c24 *);
     extern void func_8001721c(Quat_800e5c24 *, Vec3_800e5c24 *, Vec3_800e5c24 *);
-    extern void func_800183d4(Quat_800e5c24 *, Vec3_800e5c24 *, f32);
-    extern void func_800184c0(Quat_800e5c24 *, Vec3_800e5c24 *, f32);
-    extern f32 func_800188d0(Vec3_800e5c24 *);
-    extern f32 func_80018960(Vec3_800e5c24 *, Vec3_800e5c24 *);
-    extern void func_80035cac(u16, s32, void *);
-    extern GameObj_800e5c24 *func_8003750c(u16);
-    extern ObjBody_800e5c24 *func_8003752c(u16);
-    extern void func_8005acf4(AiPath_800e5c24 *, Vec3_800e5c24 *, Vec3_800e5c24 *, Vec3_800e5c24 *, f32);
+    extern void drive_trig_pair_step(Quat_800e5c24 *, Vec3_800e5c24 *, f32);
+    extern void quat_from_unit_axis_angle(Quat_800e5c24 *, Vec3_800e5c24 *, f32);
+    extern f32 hal_VecNormalize(Vec3_800e5c24 *);
+    extern f32 three_component_dot_product(Vec3_800e5c24 *, Vec3_800e5c24 *);
+    extern void actor_send_msg(u16, s32, void *);
+    extern GameObj_800e5c24 *Obj_Get(u16);
+    extern ObjBody_800e5c24 *Obj_GetFrame(u16);
+    extern void Camera_SplineLookAt(AiPath_800e5c24 *, Vec3_800e5c24 *, Vec3_800e5c24 *, Vec3_800e5c24 *, f32);
     extern AiMsg_800e5c24 ovl0_D_800fe070;
     extern s32 D_80128c28;
 
@@ -1246,7 +1245,7 @@ s32 ovl0_func_800e5c24(AiRec_800e5c24 *ai, f32 dt) {
     Vec3_800e5c24 prev;
     AiMsg_800e5c24 msg;
     AiPath_800e5c24 *sp = &ai->path;
-    ObjBody_800e5c24 *body = func_8003752c(ai->myId);
+    ObjBody_800e5c24 *body = Obj_GetFrame(ai->myId);
     u8 holding = 0;
     u8 eventFired = 0;
 
@@ -1273,7 +1272,7 @@ s32 ovl0_func_800e5c24(AiRec_800e5c24 *ai, f32 dt) {
             sp->waitCounter = 0;
             sp->waitFlag = 0;
             msg.kind = 3;
-            func_80035cac(ai->myId, 9, &msg);
+            actor_send_msg(ai->myId, 9, &msg);
         }
     }
 
@@ -1288,7 +1287,7 @@ s32 ovl0_func_800e5c24(AiRec_800e5c24 *ai, f32 dt) {
         if (ai->moveFlags & 1) {
             msg.kind = 2;
             msg.a0 = sp->speed;
-            func_80035cac(ai->myId, 9, &msg);
+            actor_send_msg(ai->myId, 9, &msg);
         }
     }
 
@@ -1315,10 +1314,10 @@ s32 ovl0_func_800e5c24(AiRec_800e5c24 *ai, f32 dt) {
         sp->points = sp->def->points;
         sp->pointsEnd = sp->def->points + sp->nPoints * 0xC;
         roll = sp->angles.z;
-        func_8005acf4(sp, &sp->def->pos, &sp->splinePos, &sp->angles, sp->param);
+        Camera_SplineLookAt(sp, &sp->def->pos, &sp->splinePos, &sp->angles, sp->param);
         sp->angles.z = roll;
-        if (func_8003750c(ai->myId) != NULL) {
-            ModelInst_800e5c24 *inst = func_8003750c(ai->myId)->inst;
+        if (Obj_Get(ai->myId) != NULL) {
+            ModelInst_800e5c24 *inst = Obj_Get(ai->myId)->inst;
             if (inst != NULL) {
                 inst->flags &= 0xFC7F;
             }
@@ -1354,10 +1353,10 @@ after_advance:
 
         func_80013f98(&side, &body->up, &body->fwd);
         func_80013f98(&level, &v, &side);
-        func_800188d0(&level);
+        hal_VecNormalize(&level);
         func_80013f98(&v, &side, &level);
-        func_800188d0(&v);
-        func_800184c0(&q, &side, func_80016ce0(func_80018960(&body->fwd, &v)) * 57.29578f);
+        hal_VecNormalize(&v);
+        quat_from_unit_axis_angle(&q, &side, math_scalar_util(three_component_dot_product(&body->fwd, &v)) * 57.29578f);
         func_8001721c(&q, &body->up, &v);
         body->up = v;
         func_8001721c(&q, &body->fwd, &v);
@@ -1384,7 +1383,7 @@ after_advance:
         v.x = 0.0f;
         v.y = sp->liftDist * 0.25f;
         v.z = 0.0f;
-        func_800184c0(&q, &body->fwd, -sp->liftRoll);
+        quat_from_unit_axis_angle(&q, &body->fwd, -sp->liftRoll);
         func_8001721c(&q, &v, &d);
         body->pos.x = sp->splinePos.x + d.x;
         body->pos.y = sp->splinePos.y + d.y;
@@ -1402,19 +1401,19 @@ after_advance:
             v.z = 0.0f;
             v.x = 0.0f;
             v.y = -sp->offsetLen * (1.0f - (__cosf(2.0f * sp->offsetT * 3.1415927f) + 1.0f) * 0.5f);
-            func_800184c0(&q, &body->fwd, sp->offsetAngle);
+            quat_from_unit_axis_angle(&q, &body->fwd, sp->offsetAngle);
             func_8001721c(&q, &v, &v);
             body->pos.x += v.x;
             body->pos.y += v.y;
             body->pos.z += v.z;
-            if (func_8005c7e0(body->pos.x, body->pos.z, &D_80128c28, NULL) < body->pos.y) {
+            if (World_GetHeight(body->pos.x, body->pos.z, &D_80128c28, NULL) < body->pos.y) {
                 HitMsg_800e5c24 hit;
                 hit.sourceId = 0xFFFF;
                 hit.shooterId = 0xFFFF;
                 hit.type = 7;
                 hit.damage = 0xFFFF;
                 hit.pos = NULL;
-                func_80035cac(ai->myId, 5, &hit);
+                actor_send_msg(ai->myId, 5, &hit);
             }
         } else {
             sp->offsetLen = 0.0f;
@@ -1422,7 +1421,7 @@ after_advance:
     }
 
     if (!holding) {
-        ovl0_func_800e4fcc(ai, sp, body, dt);
+        ai_path_update_turbulence(ai, sp, body, dt);
     }
 
     if (sp->pitch != 0.0f || sp->pitchRate != 0.0f) {
@@ -1444,9 +1443,9 @@ after_advance:
         }
         func_80013f98(&v, &body->up, &body->fwd);
         if (sp->def->reversed == 0) {
-            func_800184c0(&q, &v, func_80017de4(__cosf(sp->pitch * 3.1415927f)) * 57.29578f * 0.5f);
+            quat_from_unit_axis_angle(&q, &v, math_acos_via_asin_complement(__cosf(sp->pitch * 3.1415927f)) * 57.29578f * 0.5f);
         } else {
-            func_800184c0(&q, &v, -func_80017de4(__cosf(sp->pitch * 3.1415927f)) * 57.29578f * 0.5f);
+            quat_from_unit_axis_angle(&q, &v, -math_acos_via_asin_complement(__cosf(sp->pitch * 3.1415927f)) * 57.29578f * 0.5f);
         }
         func_8001721c(&q, &body->fwd, &v);
         body->fwd = v;
@@ -1455,13 +1454,13 @@ after_advance:
     }
 
     if (eventFired != 0) {
-        func_80035cac(ai->myId, 9, &ovl0_D_800fe070);
+        actor_send_msg(ai->myId, 9, &ovl0_D_800fe070);
         return 1;
     }
 
     if (ai->moveFlags & 4) {
         if (!(ai->moveFlags & 0x10)) {
-            body->pos.y = func_8005c7e0(body->pos.x, body->pos.z, &D_80128c28, NULL) - sp->groundHeight * 0.25f;
+            body->pos.y = World_GetHeight(body->pos.x, body->pos.z, &D_80128c28, NULL) - sp->groundHeight * 0.25f;
         } else {
             WorldHit_800e5c24 hit;
             body->pos.y = func_8005cbd0(body->pos.x, body->pos.z, &D_80128c28, &hit) - sp->groundHeight * 0.25f;
@@ -1476,17 +1475,17 @@ after_advance:
     return 0;
 }
 
-void ovl0_func_800e69c4(Ai_800e69c4 *ai, f32 dt) {
+void ai_wander_sphere_update(Ai_800e69c4 *ai, f32 dt) {
     extern double fabs(double);
     extern void func_80013f98(Vec3_800e69c4 *, Vec3_800e69c4 *, Vec3_800e69c4 *);
     extern void func_8001721c(Quat_800e69c4 *, Vec3_800e69c4 *, Vec3_800e69c4 *);
-    extern void func_800183d4(Quat_800e69c4 *, Vec3_800e69c4 *, f32);
-    extern void func_800184c0(Quat_800e69c4 *, Vec3_800e69c4 *, f32);
-    extern f32 func_800188a4(Vec3_800e69c4 *);
-    extern f32 func_800188d0(Vec3_800e69c4 *);
-    extern f32 func_80018960(Vec3_800e69c4 *, Vec3_800e69c4 *);
-    extern ObjBody_800e69c4 *func_8003752c(u16);
-    extern void func_80051770(ObjBody_800e69c4 *);
+    extern void drive_trig_pair_step(Quat_800e69c4 *, Vec3_800e69c4 *, f32);
+    extern void quat_from_unit_axis_angle(Quat_800e69c4 *, Vec3_800e69c4 *, f32);
+    extern f32 vec3_length(Vec3_800e69c4 *);
+    extern f32 hal_VecNormalize(Vec3_800e69c4 *);
+    extern f32 three_component_dot_product(Vec3_800e69c4 *, Vec3_800e69c4 *);
+    extern ObjBody_800e69c4 *Obj_GetFrame(u16);
+    extern void basis_orthonormalize(ObjBody_800e69c4 *);
     extern s32 D_80128c28;
 
     Vec3_800e69c4 off;
@@ -1494,7 +1493,7 @@ void ovl0_func_800e69c4(Ai_800e69c4 *ai, f32 dt) {
     Quat_800e69c4 q;
     Vec3_800e69c4 axis;
     AiRoam_800e69c4 *r = &ai->roam;
-    ObjBody_800e69c4 *body = func_8003752c(ai->myId);
+    ObjBody_800e69c4 *body = Obj_GetFrame(ai->myId);
     f32 len;
     f32 angle;
     f32 maxStep;
@@ -1505,19 +1504,19 @@ void ovl0_func_800e69c4(Ai_800e69c4 *ai, f32 dt) {
         off.y = (body->pos.y + body->vel.y * t) - r->area->pos.y;
         off.z = (body->pos.z + body->vel.z * t) - r->area->pos.z;
     }
-    len = func_800188a4(&off);
+    len = vec3_length(&off);
     if (len == 0.0f) {
         len = 1.0f;
     }
     dir.x = off.x / len;
     dir.y = off.y / len;
     dir.z = off.z / len;
-    angle = func_80017de4(func_80018960(&dir, &body->fwd)) * 57.29578f;
-    len = func_800188a4(&off);
+    angle = math_acos_via_asin_complement(three_component_dot_product(&dir, &body->fwd)) * 57.29578f;
+    len = vec3_length(&off);
     if (len >= r->area->radius) {
         if (r->turning == 0) {
             if (r->aligned == 0) {
-                func_800184c0(&q, &dir, 180.0f);
+                quat_from_unit_axis_angle(&q, &dir, 180.0f);
                 func_8001721c(&q, &body->fwd, &dir);
                 r->goal.x = -dir.x;
                 r->goal.y = -dir.y;
@@ -1527,7 +1526,7 @@ void ovl0_func_800e69c4(Ai_800e69c4 *ai, f32 dt) {
                 r->curTurnRate = r->turnRate;
             } else if (angle < 112.5f) {
                 func_80013f98(&axis, &dir, &body->fwd);
-                func_800183d4(&q, &axis, 180.0f - angle);
+                drive_trig_pair_step(&q, &axis, 180.0f - angle);
                 func_8001721c(&q, &body->fwd, &r->goal);
                 r->turning = 1;
                 r->aligned = 0;
@@ -1543,7 +1542,7 @@ void ovl0_func_800e69c4(Ai_800e69c4 *ai, f32 dt) {
             if (r->turning == 0 && r->timer <= 0.0f) {
                 r->timer = r->waitMin + fabs((((f32)(func_80003b60() & 0x7F) - 64.0f) / (64.0f / r->waitVar)));
                 angle = r->wanderMin + fabs((((f32)(func_80003b60() & 0x7F) - 64.0f) / (64.0f / r->wanderVar)));
-                func_800184c0(&q, &body->up, (func_80003b60() & 1) ? angle : -angle);
+                quat_from_unit_axis_angle(&q, &body->up, (func_80003b60() & 1) ? angle : -angle);
                 func_8001721c(&q, &body->fwd, &r->goal);
                 r->turning = 1;
                 r->curTurnRate = r->wanderTurn;
@@ -1555,21 +1554,21 @@ void ovl0_func_800e69c4(Ai_800e69c4 *ai, f32 dt) {
     maxStep = r->curTurnRate * 30.0f * dt;
     if ((ai->moveFlags & 4) != 0) {
         r->goal.y = 0.0f;
-        func_800188d0(&r->goal);
+        hal_VecNormalize(&r->goal);
     }
     if (r->turning != 0) {
-        angle = func_80017de4(func_80018960(&r->goal, &body->fwd)) * 57.29578f;
+        angle = math_acos_via_asin_complement(three_component_dot_product(&r->goal, &body->fwd)) * 57.29578f;
         if (angle > 0.01f) {
             func_80013f98(&axis, &body->fwd, &r->goal);
             if (angle > maxStep) {
                 angle = maxStep;
             }
-            func_800183d4(&q, &axis, angle);
+            drive_trig_pair_step(&q, &axis, angle);
             func_8001721c(&q, &body->fwd, &dir);
             body->fwd = dir;
             func_8001721c(&q, &body->up, &dir);
             body->up = dir;
-            func_80051770(body);
+            basis_orthonormalize(body);
         } else {
             body->fwd = r->goal;
             r->turning = 0;
@@ -1583,20 +1582,20 @@ void ovl0_func_800e69c4(Ai_800e69c4 *ai, f32 dt) {
     body->pos.y += body->vel.y * dt;
     body->pos.z += body->vel.z * dt;
     if ((ai->moveFlags & 4) != 0) {
-        body->pos.y = func_8005c7e0(body->pos.x, body->pos.z, &D_80128c28, NULL);
+        body->pos.y = World_GetHeight(body->pos.x, body->pos.z, &D_80128c28, NULL);
     }
 }
 
-void ovl0_func_800e6ef4(Ai_800e6ef4 *ai, f32 dt) {
+void ai_wander_box_update(Ai_800e6ef4 *ai, f32 dt) {
     extern double fabs(double);
     extern void func_80013f98(Vec3_800e6ef4 *, Vec3_800e6ef4 *, Vec3_800e6ef4 *);
     extern void func_8001721c(Quat_800e6ef4 *, Vec3_800e6ef4 *, Vec3_800e6ef4 *);
-    extern void func_800183d4(Quat_800e6ef4 *, Vec3_800e6ef4 *, f32);
-    extern void func_800184c0(Quat_800e6ef4 *, Vec3_800e6ef4 *, f32);
-    extern f32 func_800188d0(Vec3_800e6ef4 *);
-    extern f32 func_80018960(Vec3_800e6ef4 *, Vec3_800e6ef4 *);
-    extern ObjBody_800e6ef4 *func_8003752c(u16);
-    extern void func_80051770(ObjBody_800e6ef4 *);
+    extern void drive_trig_pair_step(Quat_800e6ef4 *, Vec3_800e6ef4 *, f32);
+    extern void quat_from_unit_axis_angle(Quat_800e6ef4 *, Vec3_800e6ef4 *, f32);
+    extern f32 hal_VecNormalize(Vec3_800e6ef4 *);
+    extern f32 three_component_dot_product(Vec3_800e6ef4 *, Vec3_800e6ef4 *);
+    extern ObjBody_800e6ef4 *Obj_GetFrame(u16);
+    extern void basis_orthonormalize(ObjBody_800e6ef4 *);
     extern s32 D_80128c28;
 
     Vec3_800e6ef4 off;
@@ -1605,7 +1604,7 @@ void ovl0_func_800e6ef4(Ai_800e6ef4 *ai, f32 dt) {
     Quat_800e6ef4 q;
     Vec3_800e6ef4 axis;
     AiRoam_800e6ef4 *r = &ai->roam;
-    ObjBody_800e6ef4 *body = func_8003752c(ai->myId);
+    ObjBody_800e6ef4 *body = Obj_GetFrame(ai->myId);
     s32 out;
     f32 angle;
     f32 maxStep;
@@ -1619,7 +1618,7 @@ void ovl0_func_800e6ef4(Ai_800e6ef4 *ai, f32 dt) {
     dir.x = body->pos.x - (r->area->corner.x + r->area->size.x * 0.5f);
     dir.y = body->pos.y - (r->area->corner.y + r->area->size.y * 0.5f);
     dir.z = body->pos.z - (r->area->corner.z + r->area->size.z * 0.5f);
-    func_800188d0(&dir);
+    hal_VecNormalize(&dir);
 
     out = 0;
     if (off.x < 0.0f) {
@@ -1669,10 +1668,10 @@ void ovl0_func_800e6ef4(Ai_800e6ef4 *ai, f32 dt) {
             normal.x = -0.70710677f;
             break;
         }
-        angle = func_80017de4(func_80018960(&dir, &body->fwd)) * 57.29578f;
+        angle = math_acos_via_asin_complement(three_component_dot_product(&dir, &body->fwd)) * 57.29578f;
         if (r->turning == 0) {
             if (r->aligned == 0) {
-                func_800184c0(&q, &normal, 180.0f);
+                quat_from_unit_axis_angle(&q, &normal, 180.0f);
                 func_8001721c(&q, &body->fwd, &dir);
                 r->goal.x = -dir.x;
                 r->goal.y = -dir.y;
@@ -1683,7 +1682,7 @@ void ovl0_func_800e6ef4(Ai_800e6ef4 *ai, f32 dt) {
             } else if (angle < 112.5f) {
             reaim:
                 func_80013f98(&axis, &dir, &body->fwd);
-                func_800183d4(&q, &axis, 180.0f - angle);
+                drive_trig_pair_step(&q, &axis, 180.0f - angle);
                 func_8001721c(&q, &body->fwd, &r->goal);
                 r->turning = 1;
                 r->aligned = 0;
@@ -1698,7 +1697,7 @@ void ovl0_func_800e6ef4(Ai_800e6ef4 *ai, f32 dt) {
             if (r->turning == 0 && r->timer <= 0.0f) {
                 r->timer = r->waitMin + fabs((((f32)(func_80003b60() & 0x7F) - 64.0f) / (64.0f / r->waitVar)));
                 angle = r->wanderMin + fabs((((f32)(func_80003b60() & 0x7F) - 64.0f) / (64.0f / r->wanderVar)));
-                func_800184c0(&q, &body->up, (func_80003b60() & 1) ? angle : -angle);
+                quat_from_unit_axis_angle(&q, &body->up, (func_80003b60() & 1) ? angle : -angle);
                 func_8001721c(&q, &body->fwd, &r->goal);
                 r->turning = 1;
                 r->curTurnRate = r->wanderTurn;
@@ -1710,21 +1709,21 @@ void ovl0_func_800e6ef4(Ai_800e6ef4 *ai, f32 dt) {
     maxStep = r->curTurnRate * 30.0f * dt;
     if ((ai->moveFlags & 4) != 0) {
         r->goal.y = 0.0f;
-        func_800188d0(&r->goal);
+        hal_VecNormalize(&r->goal);
     }
     if (r->turning != 0) {
-        angle = func_80017de4(func_80018960(&r->goal, &body->fwd)) * 57.29578f;
+        angle = math_acos_via_asin_complement(three_component_dot_product(&r->goal, &body->fwd)) * 57.29578f;
         if (angle > 0.01f) {
             func_80013f98(&axis, &body->fwd, &r->goal);
             if (angle > maxStep) {
                 angle = maxStep;
             }
-            func_800183d4(&q, &axis, angle);
+            drive_trig_pair_step(&q, &axis, angle);
             func_8001721c(&q, &body->fwd, &dir);
             body->fwd = dir;
             func_8001721c(&q, &body->up, &dir);
             body->up = dir;
-            func_80051770(body);
+            basis_orthonormalize(body);
         } else {
             body->fwd = r->goal;
             r->turning = 0;
@@ -1738,13 +1737,13 @@ void ovl0_func_800e6ef4(Ai_800e6ef4 *ai, f32 dt) {
     body->pos.y += body->vel.y * dt;
     body->pos.z += body->vel.z * dt;
     if ((ai->moveFlags & 4) != 0) {
-        body->pos.y = func_8005c7e0(body->pos.x, body->pos.z, &D_80128c28, NULL);
+        body->pos.y = World_GetHeight(body->pos.x, body->pos.z, &D_80128c28, NULL);
     }
 }
 
 s32 ovl0_func_800e75b0(u8 *arg0, const u8 *arg1, f32 arg2, f32 arg3, s32 arg4) {
-    extern Vec3 *func_8003752c(u16);
-    extern u8 *func_8003eed8(const char *);
+    extern Vec3 *Obj_GetFrame(u16);
+    extern u8 *Actor_Find(const char *);
 
     u8 *s0 = arg0 + 8;
     u8 *s2 = arg0 + 0x50;
@@ -1752,7 +1751,7 @@ s32 ovl0_func_800e75b0(u8 *arg0, const u8 *arg1, f32 arg2, f32 arg3, s32 arg4) {
     f32 scale;
     *(s8 *)(arg0 + 0x112) = 4;
     if (*arg1 != 0) {
-        u8 *act = func_8003eed8(arg1);
+        u8 *act = Actor_Find(arg1);
         if (act != NULL) {
             switch (*(u8 *)(act + 2)) {
             case 6:
@@ -1775,7 +1774,7 @@ s32 ovl0_func_800e75b0(u8 *arg0, const u8 *arg1, f32 arg2, f32 arg3, s32 arg4) {
         }
     }
     {
-        Vec3 *pos = func_8003752c(*(u16 *)(arg0 + 0x198));
+        Vec3 *pos = Obj_GetFrame(*(u16 *)(arg0 + 0x198));
         *(Vec3 *)(s0 + 0xD4) = *pos;
         *(Vec3 *)(s0 + 0xC8) = *(Vec3 *)(s0 + 0xD4);
         *(s16 *)(s0 + 0xEC) = 0;
@@ -1836,7 +1835,7 @@ void ovl0_func_800e78b4(s32 probe, Vec3_800e78b4 *n, f32 dist, AiSense_800e78b4 
     f32 toByte = 255.0f / range;
     f32 k;
 
-    k = (1.0f - (func_80016ce0(n->z) / 1.5707964f)) * dist;
+    k = (1.0f - (math_scalar_util(n->z) / 1.5707964f)) * dist;
     dirs[0] = dist + k;
     if (dirs[0] < 0.0f) {
         dirs[0] = 0.0f;
@@ -1851,7 +1850,7 @@ void ovl0_func_800e78b4(s32 probe, Vec3_800e78b4 *n, f32 dist, AiSense_800e78b4 
     if (dirs[4] > range) {
         dirs[4] = range;
     }
-    k = (func_80016ce0(n->x) / 1.5707964f) * (range - dist);
+    k = (math_scalar_util(n->x) / 1.5707964f) * (range - dist);
     dirs[6] = dist + k;
     dirs[2] = dist - k;
 
@@ -1975,7 +1974,7 @@ void ovl0_func_800e84d4(s32 probe, Vec3_800e84d4 *n, f32 dist, AiSense_800e84d4 
     f32 toByte = 255.0f / range;
     f32 k;
 
-    k = (1.0f - (func_80016ce0(n->z) / 1.5707964f)) * dist;
+    k = (1.0f - (math_scalar_util(n->z) / 1.5707964f)) * dist;
     dirs[0] = dist + k;
     if (dirs[0] < 0.0f) {
         dirs[0] = 0.0f;
@@ -1990,7 +1989,7 @@ void ovl0_func_800e84d4(s32 probe, Vec3_800e84d4 *n, f32 dist, AiSense_800e84d4 
     if (dirs[4] > range) {
         dirs[4] = range;
     }
-    k = (func_80016ce0(n->x) / 1.5707964f) * (range - dist);
+    k = (math_scalar_util(n->x) / 1.5707964f) * (range - dist);
     dirs[6] = dist + k;
     dirs[2] = dist - k;
 
@@ -2053,15 +2052,15 @@ void ovl0_func_800e84d4(s32 probe, Vec3_800e84d4 *n, f32 dist, AiSense_800e84d4 
     }
 }
 
-void ovl0_func_800e8cb0(AiRec_800e8cb0 *ai, f32 dt) {
+void AiMove_Sense(AiRec_800e8cb0 *ai, f32 dt) {
     extern void func_80013ef4(Mat_800e8cb0 *, Vec3_800e8cb0 *, Vec3_800e8cb0 *);
     extern void func_80013f98(Vec3_800e8cb0 *, Vec3_800e8cb0 *, Vec3_800e8cb0 *);
-    extern void func_8001700c(Mat_800e8cb0 *, Mat_800e8cb0 *);
+    extern void hal_MtxInverse(Mat_800e8cb0 *, Mat_800e8cb0 *);
     extern void func_8001721c(Quat_800e8cb0 *, Vec3_800e8cb0 *, Vec3_800e8cb0 *);
-    extern void func_800184c0(Quat_800e8cb0 *, Vec3_800e8cb0 *, f32);
+    extern void quat_from_unit_axis_angle(Quat_800e8cb0 *, Vec3_800e8cb0 *, f32);
     extern void func_8001853c(Quat_800e8cb0 *, Quat_800e8cb0 *, Quat_800e8cb0 *);
-    extern ObjBody_800e8cb0 *func_8003752c(u16);
-    extern void func_800513b0(Mat_800e8cb0 *, ObjBody_800e8cb0 *, f32);
+    extern ObjBody_800e8cb0 *Obj_GetFrame(u16);
+    extern void pose_to_mtx34_scaled(Mat_800e8cb0 *, ObjBody_800e8cb0 *, f32);
 
     Mat_800e8cb0 m;
     Mat_800e8cb0 inv;
@@ -2083,18 +2082,18 @@ void ovl0_func_800e8cb0(AiRec_800e8cb0 *ai, f32 dt) {
     s32 i;
     u8 ptype;
 
-    { ObjBody_800e8cb0 *src = func_8003752c(ai->myId); bp = &b; *bp = *src; }
-    func_800513b0(&m, bp, 1.0f);
-    func_8001700c(&inv, &m);
+    { ObjBody_800e8cb0 *src = Obj_GetFrame(ai->myId); bp = &b; *bp = *src; }
+    pose_to_mtx34_scaled(&m, bp, 1.0f);
+    hal_MtxInverse(&inv, &m);
     func_80007ff0(s->grid, 0xFF, 0x15);
 
     if (!(ai->moveFlags & 0x40)) {
         ptype = 1;
         s->grid[3][1] = (u8)(ovl0_func_800e3610(&bp->pos, &bp->fwd, ai->myId, &hitId, s->range, 0.0f, &dists[0], &normals[0], ptype, &hits[0]) * (255.0f / s->range));
-        func_800184c0(&qLeft, &bp->up, s->yawSpread * -0.6666667f);
+        quat_from_unit_axis_angle(&qLeft, &bp->up, s->yawSpread * -0.6666667f);
         func_8001721c(&qLeft, &bp->fwd, &dir);
         s->grid[1][1] = (u8)(ovl0_func_800e3610(&bp->pos, &dir, ai->myId, &hitId, s->range, 0.0f, &dists[1], &normals[1], ptype, &hits[1]) * (255.0f / s->range));
-        func_800184c0(&qRight, &bp->up, s->yawSpread * 0.6666667f);
+        quat_from_unit_axis_angle(&qRight, &bp->up, s->yawSpread * 0.6666667f);
         func_8001721c(&qRight, &bp->fwd, &dir);
         s->grid[5][1] = (u8)(ovl0_func_800e3610(&bp->pos, &dir, ai->myId, &hitId, s->range, 0.0f, &dists[2], &normals[2], ptype, &hits[2]) * (255.0f / s->range));
 
@@ -2107,7 +2106,7 @@ void ovl0_func_800e8cb0(AiRec_800e8cb0 *ai, f32 dt) {
                     if (!haveSide) {
                         haveSide = 1;
                         func_80013f98(&side, &bp->up, &bp->fwd);
-                        func_800184c0(&qDown, &side, -s->pitchSpread);
+                        quat_from_unit_axis_angle(&qDown, &side, -s->pitchSpread);
                     }
                     func_8001721c(&qDown, &bp->fwd, &dir);
                     s->grid[3][2] = (u8)(ovl0_func_800e3610(&bp->pos, &dir, ai->myId, &hitId, s->range, 0.0f, &dists[0], &normals[0], ptype, &hits[0]) * (255.0f / s->range));
@@ -2116,7 +2115,7 @@ void ovl0_func_800e8cb0(AiRec_800e8cb0 *ai, f32 dt) {
                     if (!haveSide) {
                         haveSide = 1;
                         func_80013f98(&side, &bp->up, &bp->fwd);
-                        func_800184c0(&qDown, &side, -s->pitchSpread);
+                        quat_from_unit_axis_angle(&qDown, &side, -s->pitchSpread);
                     }
                     func_8001853c(&qLeft, &qDown, &q);
                     func_8001721c(&q, &bp->fwd, &dir);
@@ -2126,7 +2125,7 @@ void ovl0_func_800e8cb0(AiRec_800e8cb0 *ai, f32 dt) {
                     if (!haveSide) {
                         haveSide = 1;
                         func_80013f98(&side, &bp->up, &bp->fwd);
-                        func_800184c0(&qDown, &side, -s->pitchSpread);
+                        quat_from_unit_axis_angle(&qDown, &side, -s->pitchSpread);
                     }
                     func_8001853c(&qRight, &qDown, &q);
                     func_8001721c(&q, &bp->fwd, &dir);
@@ -2154,25 +2153,25 @@ void ovl0_func_800e8cb0(AiRec_800e8cb0 *ai, f32 dt) {
         } else {
             c->blockerId = 0xFFFF;
         }
-        func_800184c0(&q, &side, s->pitchSpread);
+        quat_from_unit_axis_angle(&q, &side, s->pitchSpread);
         func_8001721c(&q, &bp->fwd, &dir);
         d = ovl0_func_800e3610(&bp->pos, &dir, ai->myId, &hitId, (f32)s->grid[3][0] * (s->range / 255.0f), 0.0f, NULL, NULL, 2, &hits[0]);
         if (hits[0] & 2) {
             s->grid[3][0] = (u8)(d * (255.0f / s->range));
         }
-        func_800184c0(&q, &side, -s->pitchSpread);
+        quat_from_unit_axis_angle(&q, &side, -s->pitchSpread);
         func_8001721c(&q, &bp->fwd, &dir);
         d = ovl0_func_800e3610(&bp->pos, &dir, ai->myId, &hitId, (f32)s->grid[3][2] * (s->range / 255.0f), 0.0f, NULL, NULL, 2, &hits[0]);
         if (hits[0] & 2) {
             s->grid[3][2] = (u8)(d * (255.0f / s->range));
         }
-        func_800184c0(&q, &bp->up, s->yawSpread * -0.33333334f);
+        quat_from_unit_axis_angle(&q, &bp->up, s->yawSpread * -0.33333334f);
         func_8001721c(&q, &bp->fwd, &dir);
         d = ovl0_func_800e3610(&bp->pos, &dir, ai->myId, &hitId, (f32)s->grid[2][1] * (s->range / 255.0f), 0.0f, NULL, NULL, 2, &hits[0]);
         if (hits[0] & 2) {
             s->grid[2][1] = (u8)(d * (255.0f / s->range));
         }
-        func_800184c0(&q, &bp->up, s->yawSpread * 0.33333334f);
+        quat_from_unit_axis_angle(&q, &bp->up, s->yawSpread * 0.33333334f);
         func_8001721c(&q, &bp->fwd, &dir);
         d = ovl0_func_800e3610(&bp->pos, &dir, ai->myId, &hitId, (f32)s->grid[4][1] * (s->range / 255.0f), 0.0f, NULL, NULL, 2, &hits[0]);
         if (hits[0] & 2) {
@@ -2339,19 +2338,19 @@ s32 ovl0_func_800e97f4(Ai_800e97f4 *ai, f32 dt, f32 *outPitch, f32 *outYaw) {
 }
 
 #define NULL ((void *)0)
-void ovl0_func_800e9f18(AiRec *ai, f32 dt) {
+void AiMove_UpdateFollow(AiRec *ai, f32 dt) {
     extern u8 D_80128c28;
     extern void func_80013f98(Vec3_u11 *, Vec3_u11 *, Vec3_u11 *);
     extern void func_8001721c(Quat *, Vec3_u11 *, Vec3_u11 *);
-    extern void func_800183d4(Quat *, Vec3_u11 *, f32);
-    extern void func_800184c0(Quat *, Vec3_u11 *, f32);
+    extern void drive_trig_pair_step(Quat *, Vec3_u11 *, f32);
+    extern void quat_from_unit_axis_angle(Quat *, Vec3_u11 *, f32);
     extern void func_8001853c(Quat *, Quat *, Quat *);
-    extern f32 func_800188a4(Vec3_u11 *);
-    extern void func_800188d0(Vec3_u11 *);
-    extern f32 func_80018960(Vec3_u11 *, Vec3_u11 *);
-    extern void func_80035cac(u16, s32, void *);
-    extern GameObj *func_8003750c(u16);
-    extern ObjBody *func_8003752c(u16);
+    extern f32 vec3_length(Vec3_u11 *);
+    extern void hal_VecNormalize(Vec3_u11 *);
+    extern f32 three_component_dot_product(Vec3_u11 *, Vec3_u11 *);
+    extern void actor_send_msg(u16, s32, void *);
+    extern GameObj *Obj_Get(u16);
+    extern ObjBody *Obj_GetFrame(u16);
     extern f64 fabs(f64);
 
     Vec3_u11 v1;
@@ -2368,7 +2367,7 @@ void ovl0_func_800e9f18(AiRec *ai, f32 dt) {
     u8 haveTarget;
     AiChase *c = &ai->chase;
     AiSense *s = (AiSense *)((u8 *)ai + 0x50);
-    ObjBody *f = func_8003752c(ai->myId);
+    ObjBody *f = Obj_GetFrame(ai->myId);
     ObjBody *target;
     s32 dir;
     f32 tmp1;
@@ -2377,7 +2376,7 @@ void ovl0_func_800e9f18(AiRec *ai, f32 dt) {
     f32 ground;
     f32 turnK;
 
-    if ((func_8003750c(func_800613c4(0))->flags & 0x10) == 0) {
+    if ((Obj_Get(func_800613c4(0))->flags & 0x10) == 0) {
         c->targetPos = func_80061320(0)->pos;
         target = func_80061348(0);
         haveTarget = 1;
@@ -2387,7 +2386,7 @@ void ovl0_func_800e9f18(AiRec *ai, f32 dt) {
         haveTarget = 0;
     }
 
-    ovl0_func_800e8cb0(ai, dt);
+    AiMove_Sense(ai, dt);
     dir = ovl0_func_800e97f4(ai, dt, &pitch, &yaw);
     dodgeScale = c->skill * 0.4f;
     c->turnRate = c->maxTurn;
@@ -2409,8 +2408,8 @@ do_dodge:
             c->escapePitch = pitch;
             c->escapeYaw = yaw;
             func_80013f98(&v4, &f->up, &f->fwd);
-            func_800184c0(&qp, &v4, pitch);
-            func_800184c0(&qy, &f->up, yaw);
+            quat_from_unit_axis_angle(&qp, &v4, pitch);
+            quat_from_unit_axis_angle(&qy, &f->up, yaw);
             func_8001853c(&qy, &qp, &q);
             func_8001721c(&q, &f->fwd, &v3);
             c->escapePoint.x = f->pos.x + v3.x * c->speed * dodgeScale * c->skill;
@@ -2464,7 +2463,7 @@ do_dodge:
         c->escapeSpeed = 0.0f;
     }
 
-    ground = func_8005c7e0(f->pos.x, f->pos.z, &D_80128c28, NULL);
+    ground = World_GetHeight(f->pos.x, f->pos.z, &D_80128c28, NULL);
     if (f->pos.y + 0.5f >= ground) {
         c->goal.x = f->pos.x;
         c->goal.y = ground - 10.0f;
@@ -2478,7 +2477,7 @@ do_dodge:
                 v3.x = f->pos.x - c->areaPos.x;
                 v3.y = f->pos.y - c->areaPos.y;
                 v3.z = f->pos.z - c->areaPos.z;
-                tmp2 = func_800188a4(&v3);
+                tmp2 = vec3_length(&v3);
                 if (c->returning == 1) {
                     tmp1 = c->areaSize.x - 4.0f;
                     if (tmp1 <= 0.0f) {
@@ -2537,8 +2536,8 @@ do_dodge:
     }
 
     if (haveTarget) {
-        c->targetDist = func_800188a4(&v1);
-        if (func_80018960(&v1, &f->fwd) >= 0.0f) {
+        c->targetDist = vec3_length(&v1);
+        if (three_component_dot_product(&v1, &f->fwd) >= 0.0f) {
             u8 watched;
             turnK = 1.0f;
             tmp1 = s->range + 0.1f;
@@ -2548,7 +2547,7 @@ do_dodge:
                     tmp1 = 3.0f;
                 }
                 if (c->targetDist <= tmp1) {
-                    c->chaseSpeed = func_800188a4(&target->vel);
+                    c->chaseSpeed = vec3_length(&target->vel);
                     if (c->cruiseSpeed + 1.0f < c->chaseSpeed) {
                         c->chaseSpeed = c->cruiseSpeed + 1.0f;
                     }
@@ -2563,7 +2562,7 @@ do_dodge:
                     tmp1 = tmp2;
                 }
                 if (c->targetDist <= tmp1) {
-                    c->chaseSpeed = func_800188a4(&target->vel);
+                    c->chaseSpeed = vec3_length(&target->vel);
                     if (c->closeTimer > 0.0f) {
                         c->chaseSpeed = c->chaseSpeed - c->chaseSpeed / 0.075f;
                     } else {
@@ -2637,16 +2636,16 @@ do_dodge:
     v1.x = c->goal.x - f->pos.x;
     v1.y = c->goal.y - f->pos.y;
     v1.z = c->goal.z - f->pos.z;
-    tmp2 = func_800188a4(&v1);
+    tmp2 = vec3_length(&v1);
     if (tmp2 != 0.0f) {
-        func_800188d0(&v1);
-        tmp1 = func_80017de4(func_80018960(&v1, &f->fwd)) * 57.29578f;
+        hal_VecNormalize(&v1);
+        tmp1 = math_acos_via_asin_complement(three_component_dot_product(&v1, &f->fwd)) * 57.29578f;
         if (tmp1 != 0.0f) {
             if (c->turnRate * turnK * dt < tmp1) {
                 tmp1 = c->turnRate * turnK * dt;
             }
             func_80013f98(&v2, &f->fwd, &v1);
-            func_800183d4(&q, &v2, tmp1);
+            drive_trig_pair_step(&q, &v2, tmp1);
             func_8001721c(&q, &f->fwd, &v2);
             f->fwd = v2;
             func_8001721c(&q, &f->up, &v2);
@@ -2658,7 +2657,7 @@ do_dodge:
             c->straightTime = c->straightTime + dt;
             if (tmp2 > c->lastGoalDist && c->straightTime > 0.5f) {
                 f32 r = (f32)(func_80003b60() & 0x7f) - 64.0f;
-                func_800184c0(&q, &f->up, r / (64.0f / (c->turnRate * dt)));
+                quat_from_unit_axis_angle(&q, &f->up, r / (64.0f / (c->turnRate * dt)));
                 func_8001721c(&q, &f->fwd, &v2);
                 f->fwd = v2;
                 func_8001721c(&q, &f->up, &v2);
@@ -2681,20 +2680,20 @@ do_dodge:
     v1.z = 0.0f;
     func_80013f98(&v3, &f->up, &f->fwd);
     func_80013f98(&v4, &v1, &f->fwd);
-    tmp2 = func_800188a4(&v4);
+    tmp2 = vec3_length(&v4);
     if (tmp2 > 0.000001f) {
         f32 maxRoll;
         v4.x = v4.x / tmp2;
         v4.y = v4.y / tmp2;
         v4.z = v4.z / tmp2;
         func_80013f98(&v1, &f->fwd, &v4);
-        func_800188d0(&v1);
-        tmp1 = -func_80016ce0(func_80018960(&v3, &v1)) * 57.29578f;
+        hal_VecNormalize(&v1);
+        tmp1 = -math_scalar_util(three_component_dot_product(&v3, &v1)) * 57.29578f;
         maxRoll = c->turnRate * dt;
         if (fabs((f64)tmp1) > (f64)maxRoll) {
             tmp1 = maxRoll * (tmp1 < 0.0f ? -1.0f : 1.0f);
         }
-        func_800184c0(&q, &f->fwd, tmp1);
+        quat_from_unit_axis_angle(&q, &f->fwd, tmp1);
         func_8001721c(&q, &f->up, &v4);
         f->up = v4;
     }
@@ -2704,9 +2703,9 @@ crash:
         noteMsg.kind = 6;
         noteMsg.a0 = 0xFFFF;
         noteMsg.a2 = 0xFFFF;
-        func_80035cac(ai->myId, 9, &noteMsg);
+        actor_send_msg(ai->myId, 9, &noteMsg);
     } else if (s->grid_3_1 == 0 && c->blockerId != 0xFFFF) {
-        GameObj *hit = func_8003750c(c->blockerId);
+        GameObj *hit = Obj_Get(c->blockerId);
         ModelDef **inst = (ModelDef **)hit->inst;
         if (inst != NULL) {
             tmp2 = 3.0f - (*inst)->radiusSq;
@@ -2716,7 +2715,7 @@ crash:
                 hitMsg.type = 0;
                 hitMsg.damage = (u16)(u32)(66.666664f * tmp2);
                 hitMsg.pos = NULL;
-                func_80035cac(c->blockerId, 5, &hitMsg);
+                actor_send_msg(c->blockerId, 5, &hitMsg);
             }
         }
         goto crash;
@@ -2727,10 +2726,10 @@ void ovl0_func_800eaffc(void *arg0) {
     (*(s8 *)((s8 *)(arg0) + (0x112))) = 0;
 }
 
-s32 ovl0_func_800eb004(AiRec_u13 *ai, PathActor *def, f32 speed, f32 startFrac, f32 liftDist, f32 liftRoll, f32 tangentSmooth) {
-    extern void func_800182cc(void *, s32, f32);
-    extern Vec3 *func_8003752c(u16);
-    extern void func_8005acf4(AiPath *, Vec3 *, Vec3 *, Vec3 *, f32);
+s32 ai_path_attach_ex(AiRec_u13 *ai, PathActor *def, f32 speed, f32 startFrac, f32 liftDist, f32 liftRoll, f32 tangentSmooth) {
+    extern void quat_from_cardinal_axis_angle(void *, s32, f32);
+    extern Vec3 *Obj_GetFrame(u16);
+    extern void Camera_SplineLookAt(AiPath *, Vec3 *, Vec3 *, Vec3 *, f32);
 
     AiPath *p = &ai->path;
     Vec3 *pos;
@@ -2765,8 +2764,8 @@ s32 ovl0_func_800eb004(AiRec_u13 *ai, PathActor *def, f32 speed, f32 startFrac, 
     p->eventIdx = 0;
     p->tangentSmooth = tangentSmooth;
     p->groundHeight = 0.0f;
-    pos = func_8003752c(ai->myId);
-    func_8005acf4(p, &def->pos, pos, &p->angles, p->param);
+    pos = Obj_GetFrame(ai->myId);
+    Camera_SplineLookAt(p, &def->pos, pos, &p->angles, p->param);
     p->unkA8 = 0.0f;
     p->maxVariance = 0.0f;
     p->varianceOverride = 0.0f;
@@ -2782,7 +2781,7 @@ s32 ovl0_func_800eb004(AiRec_u13 *ai, PathActor *def, f32 speed, f32 startFrac, 
     p->rollStep = 0.022f;
     p->bob = 0.5f;
     p->bobGoal = 0.5f;
-    func_800182cc(p->turn, 2, p->unkA8);
+    quat_from_cardinal_axis_angle(p->turn, 2, p->unkA8);
     p->prevVel.x = 0.0f;
     p->prevVel.y = 0.0f;
     p->prevVel.z = 0.0f;
@@ -2798,8 +2797,8 @@ s32 ovl0_func_800eb004(AiRec_u13 *ai, PathActor *def, f32 speed, f32 startFrac, 
 }
 
 s32 ovl0_func_800eb1fc(Obj_800eb1fc *arg0, Path_800eb1fc *arg1, f32 arg2, f32 arg3, s32 arg4, s32 arg5, f32 arg6) {
-    extern void *func_8003752c(u16);
-    extern void func_8005acf4(void *, void *, void *, void *, f32);
+    extern void *Obj_GetFrame(u16);
+    extern void Camera_SplineLookAt(void *, void *, void *, void *, f32);
 
     Sub_800eb1fc *s0 = &arg0->sub;
     f32 f;
@@ -2835,7 +2834,7 @@ s32 ovl0_func_800eb1fc(Obj_800eb1fc *arg0, Path_800eb1fc *arg1, f32 arg2, f32 ar
     s0->unk3C = 0;
     s0->unk44 = arg6;
     s0->unk38 = 0;
-    func_8005acf4(s0, arg1->unk10, func_8003752c(arg0->unk198), &s0->unkC, s0->unk30);
+    Camera_SplineLookAt(s0, arg1->unk10, Obj_GetFrame(arg0->unk198), &s0->unkC, s0->unk30);
     s0->unkF4 = 0;
     s0->unkF8 = 0;
     return 1;
@@ -2864,7 +2863,7 @@ f32 ovl0_func_800eb37c(void *arg0, f32 arg1) {
 }
 
 s32 ovl0_func_800eb3a4(void *arg0, s32 arg1, f32 arg2, f32 arg3) {
-    extern void *func_8003752c(u16);
+    extern void *Obj_GetFrame(u16);
 
     f32 temp_f0;
     void *temp_s0;
@@ -2872,7 +2871,7 @@ s32 ovl0_func_800eb3a4(void *arg0, s32 arg1, f32 arg2, f32 arg3) {
 
     temp_s0 = (unsigned char *)(arg0) + 8;
     (*(s8 *)((s8 *)(arg0) + (0x112))) = 2;
-    temp_v0 = func_8003752c((*(u16 *)((s8 *)(arg0) + (0x198))));
+    temp_v0 = Obj_GetFrame((*(u16 *)((s8 *)(arg0) + (0x198))));
     *(Vec3 *)((s8 *)arg0 + 8) = *(Vec3 *)((s8 *)temp_v0 + 0xC);
     (*(f32 *)((s8 *)(temp_s0) + (0x18))) = 0.0f;
     temp_f0 = (*(f32 *)((s8 *)(temp_s0) + (0x18)));
@@ -2905,7 +2904,7 @@ s32 ovl0_func_800eb454(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 a
 }
 
 s32 ovl0_func_800eb4a0(void *arg0, s32 arg1, f32 arg2, f32 arg3) {
-    extern void *func_8003752c(u16);
+    extern void *Obj_GetFrame(u16);
 
     f32 temp_f0;
     void *temp_s0;
@@ -2913,7 +2912,7 @@ s32 ovl0_func_800eb4a0(void *arg0, s32 arg1, f32 arg2, f32 arg3) {
 
     temp_s0 = (unsigned char *)(arg0) + 8;
     (*(s8 *)((s8 *)(arg0) + (0x112))) = 3;
-    temp_v0 = func_8003752c((*(u16 *)((s8 *)(arg0) + (0x198))));
+    temp_v0 = Obj_GetFrame((*(u16 *)((s8 *)(arg0) + (0x198))));
     *(Vec3 *)((s8 *)arg0 + 8) = *(Vec3 *)((s8 *)temp_v0 + 0xC);
     (*(f32 *)((s8 *)(temp_s0) + (0x18))) = 0.0f;
     temp_f0 = (*(f32 *)((s8 *)(temp_s0) + (0x18)));
@@ -2945,22 +2944,22 @@ s32 ovl0_func_800eb550(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 a
     return 0;
 }
 
-void ovl0_func_800eb59c(void *arg0, f32 arg1) {
+void AiMove_Update(void *arg0, f32 arg1) {
     u8 temp_v1;
 
     temp_v1 = (*(u8 *)((s8 *)(arg0) + (0x112)));
     switch (temp_v1) {
     case 1:
-        ovl0_func_800e5c24(arg0, arg1);
+        ai_path_update(arg0, arg1);
         return;
     case 2:
-        ovl0_func_800e69c4(arg0, arg1);
+        ai_wander_sphere_update(arg0, arg1);
         return;
     case 3:
-        ovl0_func_800e6ef4(arg0, arg1);
+        ai_wander_box_update(arg0, arg1);
         return;
     case 4:
-        ovl0_func_800e9f18(arg0, arg1);
+        AiMove_UpdateFollow(arg0, arg1);
         return;
     }
 }
@@ -2981,7 +2980,7 @@ void ovl0_func_800eb67c(void *arg0, s32 arg1, s32 arg2) {
     (*(u16 *)((s8 *)(arg0) + (0x110))) = (u16) (((*(u16 *)((s8 *)(arg0) + (0x110))) | arg1) & ~arg2);
 }
 
-void ovl0_func_800eb694(void *arg0) {
+void ai_path_trigger_pitch_up(void *arg0) {
     if ((*(u8 *)((s8 *)(arg0) + (0x112))) == 1) {
         (*(s32 *)((s8 *)(arg0) + (0xFC))) = 0;
         (*(f32 *)((s8 *)(arg0) + (0x100))) = 1.0f;
@@ -3035,29 +3034,29 @@ f32 ovl0_func_800eb774(void *arg0) {
     }
 }
 
-void ovl0_func_800eb7b8(u8 *arg0, void *arg1) {
+void ai_path_apply_impulse(u8 *arg0, void *arg1) {
     extern void func_80013ef4(Mat34 *, void *, Vec3 *);
-    extern void func_8001700c(Mat34 *, Mat34 *);
-    extern f32 func_800188a4(void *);
-    extern void func_800188d0(Vec3 *);
-    extern void *func_8003752c(u16);
-    extern void func_800513b0(Mat34 *, void *, f32);
+    extern void hal_MtxInverse(Mat34 *, Mat34 *);
+    extern f32 vec3_length(void *);
+    extern void hal_VecNormalize(Vec3 *);
+    extern void *Obj_GetFrame(u16);
+    extern void pose_to_mtx34_scaled(Mat34 *, void *, f32);
 
     if (*(u8 *)(arg0 + 0x112) == 1) {
         u8 *sub = arg0 + 8;
         if (*(f32 *)(sub + 0xE8) == 0.0f) {
             Mat34 m1, m2;
             Vec3 v;
-            func_800513b0(&m1, func_8003752c(*(u16 *)(arg0 + 0x198)), 1.0f);
-            func_8001700c(&m2, &m1);
+            pose_to_mtx34_scaled(&m1, Obj_GetFrame(*(u16 *)(arg0 + 0x198)), 1.0f);
+            hal_MtxInverse(&m2, &m1);
             func_80013ef4(&m2, arg1, &v);
             if (v.x != 0.0f || v.y != 0.0f) {
                 f32 ang, s;
-                func_800188d0(&v);
-                ang = func_80016e8c(v.x, v.y);
-                s = func_8002b2e0(ang + ang) * 45.0f;
+                hal_VecNormalize(&v);
+                ang = math_scalar_util_1(v.x, v.y);
+                s = __sinf(ang + ang) * 45.0f;
                 *(f32 *)(sub + 0xE4) = ang * 57.29578f;
-                *(f32 *)(sub + 0xE8) = func_800188a4(arg1);
+                *(f32 *)(sub + 0xE8) = vec3_length(arg1);
                 *(f32 *)(sub + 0xEC) = 0.0f;
                 *(f32 *)(sub + 0xF0) = 0.5f;
                 *(f32 *)(sub + 0x14) += s;
@@ -3067,8 +3066,8 @@ void ovl0_func_800eb7b8(u8 *arg0, void *arg1) {
 }
 
 s32 ovl0_func_800eb8f0(Obj_800eb8f0 *arg0, f32 arg1, s32 arg2) {
-    extern s32 func_80035cac(s32, s32, void *);
-    extern Inst_800eb8f0 *func_8003752c(u16);
+    extern s32 actor_send_msg(s32, s32, void *);
+    extern Inst_800eb8f0 *Obj_GetFrame(u16);
 
     Msg5_800eb8f0 sp18;
     u16 sp28;
@@ -3076,7 +3075,7 @@ s32 ovl0_func_800eb8f0(Obj_800eb8f0 *arg0, f32 arg1, s32 arg2) {
     u16 id;
     s32 ret;
 
-    inst = func_8003752c(arg0->unk198);
+    inst = Obj_GetFrame(arg0->unk198);
     if ((inst->vx * inst->vx) + (inst->vy * inst->vy) + (inst->vz * inst->vz) <= 0.0f) {
         return 0;
     }
@@ -3084,21 +3083,21 @@ s32 ovl0_func_800eb8f0(Obj_800eb8f0 *arg0, f32 arg1, s32 arg2) {
     id = func_800562fc(inst, arg0->unk198, arg1, 0xFFFF, D_8012a14c, 0);
     if (id != 0xFFFF) {
         sp28 = arg0->unk198;
-        func_80035cac(id, 6, &sp28);
+        actor_send_msg(id, 6, &sp28);
         if (arg2 != 0) {
             sp18.unk0 = 0xFFFF;
             sp18.unk2 = 0xFFFF;
             sp18.unk4 = 7;
             sp18.unk6 = arg2;
             sp18.unk8 = 0;
-            func_80035cac(id, 5, &sp18);
+            actor_send_msg(id, 5, &sp18);
         }
         ret = 1;
     }
     return ret;
 }
 
-s32 ovl0_func_800eba00(const char *arg0) {
+s32 AnimSystem_Load(const char *arg0) {
     extern Anim24 ovl0_D_800fe090[16];
 
     s32 i;
@@ -3107,7 +3106,7 @@ s32 ovl0_func_800eba00(const char *arg0) {
     slot = -1;
     for (; i < 16; i++) {
         if (ovl0_D_800fe090[i].ptr != 0) {
-            if (func_80007e08(ovl0_D_800fe090[i].name, arg0) == 0) {
+            if (string_compare_strlen_bound(ovl0_D_800fe090[i].name, arg0) == 0) {
                 return ovl0_D_800fe090[i].ptr;
             }
         } else {
@@ -3117,9 +3116,9 @@ s32 ovl0_func_800eba00(const char *arg0) {
     if (slot == -1) {
         return 0;
     }
-    func_80007d2c(ovl0_D_800fe090[slot].name, arg0);
-    ovl0_D_800fe090[slot].ptr = func_800592ac(arg0);
-    func_8007a610(ovl0_D_800fe090[slot].ptr);
+    name_table_entry_walk(ovl0_D_800fe090[slot].name, arg0);
+    ovl0_D_800fe090[slot].ptr = asset_load_file(arg0);
+    asys_Relocate(ovl0_D_800fe090[slot].ptr);
     return ovl0_D_800fe090[slot].ptr;
 }
 
@@ -3146,7 +3145,7 @@ s32 ovl0_func_800ebb2c(void) {
     do {
         temp_a0 = *var_s0;
         if (temp_a0 != 0) {
-            func_8000227c(temp_a0);
+            heap_free(temp_a0);
         }
         *var_s0 = 0;
         var_s1 += 1;

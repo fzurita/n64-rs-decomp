@@ -64,7 +64,7 @@ extern u8 D_80121756;
 extern s32 D_80092ce0;
 extern f32 D_8012a30c;
 
-extern void func_80035cac(u16, s32, void *);
+extern void actor_send_msg(u16, s32, void *);
 extern void func_8005a334(s32, s32, s32, s32, s32, s32);
 extern s32 ovl0_func_800e3bd8(void *);
 extern s32 func_80061370();
@@ -72,10 +72,10 @@ extern s32 func_8005c388();
 extern s16 func_80003b60(void);
 extern s32 ovl0_func_800ebd1c(s32, u8, u8, u8, s32, s32);
 extern s32 ovl0_func_800ebd9c();
-extern Vec3f *func_8003752c(u16);
+extern Vec3f *Obj_GetFrame(u16);
 extern s32 func_800613c4(s32);
 extern s32 func_80061320();
-extern s32 ovl0_func_800eb004(void *, void *, f32, f32, f32, f32, f32);
+extern s32 ai_path_attach_ex(void *, void *, f32, f32, f32, f32, f32);
 extern u8 ovl0_func_800eb1fc(void *, void *, f32, f32, f32, f32, f32);
 extern f32 ovl0_func_800e3c88(s32);
 extern s32 ovl0_func_800e1230();
@@ -106,12 +106,12 @@ void ovl0_func_800b8c28(void) {
     ovl0_D_800fc040[D_80121740].fc();
 }
 
-s32 ovl0_func_800b8c60(const char *arg0, s32 arg1) {
-    extern ObjWrap *func_8003750c(u16);
-    extern ObjBase *func_8003eed8(const char *);
+s32 Script_DamageActor(const char *arg0, s32 arg1) {
+    extern ObjWrap *Obj_Get(u16);
+    extern ObjBase *Actor_Find(const char *);
 
     s32 res = 0;
-    ObjBase *obj = func_8003eed8(arg0);
+    ObjBase *obj = Actor_Find(arg0);
     if (obj != NULL) {
         if (obj->f6 != 0xFFFF) {
             MsgDmg dmg;
@@ -121,15 +121,15 @@ s32 ovl0_func_800b8c60(const char *arg0, s32 arg1) {
             dmg.f2 = 0xFFFF;
             dmg.f6 = (arg1 <= 0xFFFF) ? (u16)arg1 : 0xFFFF;
             dmg.f8 = 0;
-            func_80035cac(obj->f6, 5, &dmg);
-            w = func_8003750c(obj->f6);
+            actor_send_msg(obj->f6, 5, &dmg);
+            w = Obj_Get(obj->f6);
             if (w->f10 != NULL) {
-                res = ovl0_func_800e3bd8(func_8003750c(obj->f6)->f10);
+                res = ovl0_func_800e3bd8(Obj_Get(obj->f6)->f10);
             } else {
                 MsgHealth h;
                 h.f0 = 0xFFFF;
                 h.f2 = -1;
-                func_80035cac(w->f16, 0xB, &h);
+                actor_send_msg(w->f16, 0xB, &h);
                 if (h.f2 != -1) {
                     res = h.f4;
                 } else {
@@ -160,7 +160,7 @@ void ovl0_func_800b8df0(void) {
     func_80061370(0);
 }
 
-s32 ovl0_func_800b8e0c(s32 arg0, u8 arg1) {
+s32 Script_SetFlag(s32 arg0, u8 arg1) {
     if (arg0 != 0) {
         s32 old = D_80129470[arg0 - 1];
         D_80129470[arg0 - 1] = arg1;
@@ -175,7 +175,7 @@ void ovl0_func_800b8e34(u8 *arg0, s8 arg1) {
     }
 }
 
-s32 ovl0_func_800b8e68(s32 arg0) {
+s32 Script_GetFlag(s32 arg0) {
     if (arg0 != 0) {
         return D_80129470[arg0 - 1];
     }
@@ -191,7 +191,7 @@ s32 ovl0_func_800b8e8c(s32 arg0, s32 arg1) {
     return 0;
 }
 
-s32 ovl0_func_800b8eb8(s32 arg0, s32 arg1) {
+s32 Script_AddCounter(s32 arg0, s32 arg1) {
     if (arg0 != 0) {
         D_80128c30[arg0 - 1] += arg1;
         return D_80128c30[arg0 - 1];
@@ -199,20 +199,20 @@ s32 ovl0_func_800b8eb8(s32 arg0, s32 arg1) {
     return 0;
 }
 
-s32 ovl0_func_800b8ee8(s32 arg0) {
+s32 Script_GetCounter(s32 arg0) {
     if (arg0 != 0) {
         return D_80128c30[arg0 - 1];
     }
     return 0;
 }
 
-s32 ovl0_func_800b8f14(s32 arg0, u8 arg1) {
+s32 Script_SetByte7041c0(s32 arg0, u8 arg1) {
     s32 old = D_8012a598[arg0];
     D_8012a598[arg0] = arg1;
     return old;
 }
 
-void ovl0_func_800b8f2c(s32 arg0, s32 arg1) {
+void Script_SetObjectiveBit(s32 arg0, s32 arg1) {
     extern S_1216e0 D_801216e0;
 
     if (arg1 >= 1 && arg1 <= 8) {
@@ -225,7 +225,7 @@ void ovl0_func_800b8f2c(s32 arg0, s32 arg1) {
     }
 }
 
-void ovl0_func_800b8f7c(s32 arg0) {
+void Script_SetBonusBit(s32 arg0) {
     extern S_801216e0 D_801216e0;
 
     u32 bit = arg0 - 1;
@@ -256,14 +256,14 @@ f32 ovl0_func_800b8ff4(void) {
     return ovl0_D_800fe5d4;
 }
 
-void ovl0_func_800b9004(void) {
+void Script_FailMission(void) {
     if (ovl0_D_800fe610 == 0) {
         ovl0_D_800fe5d0 |= 4;
         func_8005c388();
     }
 }
 
-void ovl0_func_800b9038(void) {
+void Script_WinMission(void) {
     if (ovl0_D_800fe610 == 0) {
         ovl0_D_800fe5d0 |= 8;
         func_8005c388();
@@ -295,27 +295,27 @@ s32 ovl0_func_800b90fc(s32 arg0, u8 arg1, u8 arg2, u8 arg3, s32 arg4) {
     return ovl0_func_800ebd1c(arg0, arg1, arg2, arg3, arg4, 0) & 0xFF;
 }
 
-s32 ovl0_func_800b9130(void) {
+s32 Script_AddDeferredCall(void) {
     return ovl0_func_800ebd9c() & 0xFF;
 }
 
-void ovl0_func_800b9150(s32 arg0) {
+void Script_PlayCutscene(s32 arg0) {
     D_80092ce0 = arg0;
     ovl0_D_800fe5d0 |= 0x40;
 }
 
-f32 ovl0_func_800b916c(void *arg0) {
-    extern ObjRef_u29 *func_8003eed8(void *);
+f32 Script_DistanceToActor(void *arg0) {
+    extern ObjRef_u29 *Actor_Find(void *);
 
     ObjRef_u29 *p;
     Vec3f *a;
     Vec3f *b;
     Vec3f d;
 
-    p = func_8003eed8(arg0);
+    p = Actor_Find(arg0);
     if (p != NULL && p->idx != 0xFFFF) {
-        a = func_8003752c(p->idx);
-        b = func_8003752c((u16)func_800613c4(0));
+        a = Obj_GetFrame(p->idx);
+        b = Obj_GetFrame((u16)func_800613c4(0));
         d.x = a->x - b->x;
         d.y = a->y - b->y;
         d.z = a->z - b->z;
@@ -324,28 +324,28 @@ f32 ovl0_func_800b916c(void *arg0) {
     return 10000000.0f;
 }
 
-f32 ovl0_func_800b9218(void) {
+f32 Script_GetPlayerHeight(void) {
     return (*(f32 *)((s8 *)(func_80061320(0)) + (4))) * 4.0f;
 }
 
 void ovl0_func_800b9244(const char *arg0, f32 arg1, s8 arg2, f32 arg3) {
-    extern ObjRef_u31 *func_8003eed8(const char *);
+    extern ObjRef_u31 *Actor_Find(const char *);
 
     Msg20 msg;
-    ObjRef_u31 *obj = func_8003eed8(arg0);
+    ObjRef_u31 *obj = Actor_Find(arg0);
     if (obj != NULL && obj->f6 != 0xFFFF) {
         msg.f18 = 5;
         msg.f4 = arg1;
         msg.f8 = 0;
         msg.fC = arg3;
         msg.f10 = arg2;
-        func_80035cac(obj->f6, 9, &msg);
+        actor_send_msg(obj->f6, 9, &msg);
     }
 }
 
 s32 ovl0_func_800b92bc(s32 arg0, s32 arg1) {
-    extern s32 func_8003750c();
-    extern s32 func_8003eed8();
+    extern s32 Obj_Get();
+    extern s32 Actor_Find();
 
     f32 var_f2;
     f32 var_f4;
@@ -353,12 +353,12 @@ s32 ovl0_func_800b92bc(s32 arg0, s32 arg1) {
     void *temp_v0;
     void *temp_v0_2;
 
-    temp_v0_2 = func_8003eed8();
+    temp_v0_2 = Actor_Find();
     if (temp_v0_2 != NULL) {
         if ((*(u16 *)((s8 *)(temp_v0_2) + (6))) != 0xFFFF) {
-            temp_v0 = func_8003eed8(arg1);
+            temp_v0 = Actor_Find(arg1);
             if (temp_v0 != NULL) {
-                temp_a0 = (*(s32 **)((s8 *)(func_8003750c((*(u16 *)((s8 *)(temp_v0_2) + (6))))) + (0x10)));
+                temp_a0 = (*(s32 **)((s8 *)(Obj_Get((*(u16 *)((s8 *)(temp_v0_2) + (6))))) + (0x10)));
                 if (temp_a0 != NULL) {
                     if ((*(u8 *)((s8 *)(temp_a0) + (0x112))) == 1) {
                         var_f4 = (*(f32 *)((s8 *)(temp_a0) + (0x4C)));
@@ -367,7 +367,7 @@ s32 ovl0_func_800b92bc(s32 arg0, s32 arg1) {
                         var_f2 = 0.0f;
                         var_f4 = 0.0f;
                     }
-                    return ovl0_func_800eb004(temp_a0, temp_v0, var_f2, 0.0f, 0.0f, 0.0f, var_f4) & 0xFF;
+                    return ai_path_attach_ex(temp_a0, temp_v0, var_f2, 0.0f, 0.0f, 0.0f, var_f4) & 0xFF;
                 }
                 goto block_8;
             }
@@ -378,15 +378,15 @@ block_8:
     return 0;
 }
 
-s32 ovl0_func_800b937c(const char *arg0, const char *arg1) {
-    extern ObjRef_u33 *func_8003eed8(const char *);
-    extern ObjWrap_u33 *func_8003750c(u16);
+s32 Script_ActorFollowPathB(const char *arg0, const char *arg1) {
+    extern ObjRef_u33 *Actor_Find(const char *);
+    extern ObjWrap_u33 *Obj_Get(u16);
 
-    ObjRef_u33 *a = func_8003eed8(arg0);
+    ObjRef_u33 *a = Actor_Find(arg0);
     if (a != NULL && a->f6 != 0xFFFF) {
-        ObjRef_u33 *b = func_8003eed8(arg1);
+        ObjRef_u33 *b = Actor_Find(arg1);
         if (b != NULL) {
-            AiActor *p = func_8003750c(a->f6)->f10;
+            AiActor *p = Obj_Get(a->f6)->f10;
             if (p != NULL && p->f112 == 1) {
                 f32 t = p->f4C;
                 f32 s = p->f50;
@@ -397,21 +397,21 @@ s32 ovl0_func_800b937c(const char *arg0, const char *arg1) {
     return 0;
 }
 
-s32 ovl0_func_800b942c(const char *arg0) {
-    extern ObjRef_u34 *func_8003eed8(const char *);
-    extern ObjWrap_u34 *func_8003750c(u16);
+s32 Script_GetActorHealth(const char *arg0) {
+    extern ObjRef_u34 *Actor_Find(const char *);
+    extern ObjWrap_u34 *Obj_Get(u16);
 
     MsgHealth msg;
-    ObjRef_u34 *obj = func_8003eed8(arg0);
+    ObjRef_u34 *obj = Actor_Find(arg0);
     if (obj != NULL) {
         if (obj->f6 != 0xFFFF) {
-            void *ai = func_8003750c(obj->f6)->f10;
+            void *ai = Obj_Get(obj->f6)->f10;
             if (ai != NULL) {
                 return ovl0_func_800e3bd8(ai);
             }
             msg.f0 = 0xFFFF;
             msg.f2 = -1;
-            func_80035cac(obj->f6, 0xB, &msg);
+            actor_send_msg(obj->f6, 0xB, &msg);
             if (msg.f2 != -1) {
                 return msg.f4;
             }
@@ -425,26 +425,26 @@ s32 ovl0_func_800b942c(const char *arg0) {
 }
 
 f32 ovl0_func_800b94f4(s32 arg0) {
-    extern void *func_8003750c(s32);
-    extern void *func_8003eed8(s32);
+    extern void *Obj_Get(s32);
+    extern void *Actor_Find(s32);
 
-    void *p = func_8003eed8(arg0);
+    void *p = Actor_Find(arg0);
     if (p != NULL && *(u16 *)((s8 *)p + 6) != 0xFFFF) {
-        s32 x = *(s32 *)((s8 *)func_8003750c(*(u16 *)((s8 *)p + 6)) + 0x10);
+        s32 x = *(s32 *)((s8 *)Obj_Get(*(u16 *)((s8 *)p + 6)) + 0x10);
         if (x != 0) return ovl0_func_800e3c88(x);
     }
     return 100.0f;
 }
 
 void ovl0_func_800b9554(const char *arg0, s32 arg1) {
-    extern ObjRef_u36 *func_8003eed8(const char *);
+    extern ObjRef_u36 *Actor_Find(const char *);
 
     Msg20_u36 msg;
-    ObjRef_u36 *obj = func_8003eed8(arg0);
+    ObjRef_u36 *obj = Actor_Find(arg0);
     if (obj != NULL && obj->f6 != 0xFFFF && arg1 >= 0 && arg1 < 3) {
         msg.f18 = 8;
         msg.f0 = arg1;
-        func_80035cac(obj->f6, 9, &msg);
+        actor_send_msg(obj->f6, 9, &msg);
     }
 }
 
@@ -453,22 +453,22 @@ void ovl0_func_800b95b8(f32 arg0) {
 }
 
 void ovl0_func_800b95c4(s32 arg0) {
-    extern void func_8005b934(s32, s32, s32, s32);
+    extern void Speech_Queue(s32, s32, s32, s32);
 
-    func_8005b934(arg0, 0x73, 0, 0x43);
+    Speech_Queue(arg0, 0x73, 0, 0x43);
 }
 
-void ovl0_func_800b95e8(s32 arg0, f32 arg1) {
-    extern s32 func_8005b934(s32, s32, f32, s32);
+void Script_SayDelayed(s32 arg0, f32 arg1) {
+    extern s32 Speech_Queue(s32, s32, f32, s32);
 
-    func_8005b934(arg0, 0x73, arg1, 0x43);
+    Speech_Queue(arg0, 0x73, arg1, 0x43);
 }
 
-void ovl0_func_800b9610(void) {
+void Script_StopSpeech(void) {
     func_8005c388();
 }
 
-void ovl0_func_800b962c(void) {
+void Script_QueueBoxSong(void) {
     ovl0_func_800e1230();
 }
 
@@ -476,6 +476,6 @@ void ovl0_func_800b9648(void) {
     ovl0_func_800e141c();
 }
 
-void ovl0_func_800b9664(void) {
+void Script_PlayJingle(void) {
     ovl0_func_800e1794();
 }

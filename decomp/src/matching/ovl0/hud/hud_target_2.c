@@ -88,25 +88,25 @@ extern char *ovl0_D_800fd0e0[];
 
 extern void func_80013c14(Mat *, Mat *, Mat *);
 extern void func_80013f98(Vec3 *, Vec3 *, Vec3 *);
-extern f32 func_80016ce0(f32);
+extern f32 math_scalar_util(f32);
 extern void func_8001721c(Quat *, Vec3 *, Vec3 *);
-extern f32 func_80017de4(f32);
-extern void func_80017e0c(Mat *);
-extern void func_80018128(Mat *, f32);
-extern void func_800181b4(Mat *, f32);
-extern void func_800183d4(Quat *, Vec3 *, f32);
-extern void func_800188d0(Vec3 *);
-extern f32 func_80018960(Vec3 *, Vec3 *);
-extern void func_80035cac(u16, s32, void *);
-extern u16 func_800362c4(void *);
+extern f32 math_acos_via_asin_complement(f32);
+extern void hal_MtxIdentity(Mat *);
+extern void sincos_rotate_buffer_apply(Mat *, f32);
+extern void rot_matrix_angle_fill_b(Mat *, f32);
+extern void drive_trig_pair_step(Quat *, Vec3 *, f32);
+extern void hal_VecNormalize(Vec3 *);
+extern f32 three_component_dot_product(Vec3 *, Vec3 *);
+extern void actor_send_msg(u16, s32, void *);
+extern u16 List_Next(void *);
 extern u16 func_80036ff8(u16, void *);
-extern GameObj *func_8003750c(u16);
-extern void func_8004fbc4(void *, char *, s32, ObjBody *, s32, s32);
-extern void func_800513b0(Mat *, ObjBody *, f32);
-extern void func_80051578(ObjBody *, Mat *);
-extern f32 func_8005c7e0(f32, f32, void *, WorldHit *);
-extern s32 func_8005d7a0(Vec3 *, Vec3 *, void *, WorldHit *);
-extern s32 func_8005f388(void *, ObjBody *, Vec3 *, WorldHit *);
+extern GameObj *Obj_Get(u16);
+extern void hob_inst_get_hardpoint(void *, char *, s32, ObjBody *, s32, s32);
+extern void pose_to_mtx34_scaled(Mat *, ObjBody *, f32);
+extern void matrix_scatter_copy_orthonormalize(ObjBody *, Mat *);
+extern f32 World_GetHeight(f32, f32, void *, WorldHit *);
+extern s32 World_LineOfSight(Vec3 *, Vec3 *, void *, WorldHit *);
+extern s32 coll_ray_vs_model(void *, ObjBody *, Vec3 *, WorldHit *);
 extern u16 func_800613c4(s32);
 extern f32 ovl0_func_800a5878(void);
 extern f64 fabs(f64);
@@ -119,18 +119,18 @@ static inline u16 Craft_SweepObjects(ObjBody *pt, Vec3 *delta, u16 selfId, f32 d
     (void)dt;
     while (cand != 0xFFFF) {
         if (selfId != cand) {
-            GameObj *obj = func_8003750c(cand);
+            GameObj *obj = Obj_Get(cand);
             if (obj->inst != NULL) {
                 msgB.a2 = -1;
-                func_80035cac(cand, 0xB, &msgB);
+                actor_send_msg(cand, 0xB, &msgB);
                 if (msgB.a2 < 0x1000) {
-                    if (func_8005f388(obj->inst, pt, delta, out) != 0) {
+                    if (coll_ray_vs_model(obj->inst, pt, delta, out) != 0) {
                         return cand;
                     }
                 }
             }
         }
-        cand = func_800362c4(&iter);
+        cand = List_Next(&iter);
     }
     return 0xFFFF;
 }
@@ -172,7 +172,7 @@ u8 ovl0_func_800f0ad0(CraftVars *cv, f32 dt, f32 *pitch, f32 *yaw, f32 *roll, u8
 retry:
                 pts[0] = cv->body;
                 for (i = 1; i < 6; i++) {
-                    func_8004fbc4(cv->inst, ovl0_D_800fd0e0[i - 1], 0, &pts[i], 0, 0);
+                    hob_inst_get_hardpoint(cv->inst, ovl0_D_800fd0e0[i - 1], 0, &pts[i], 0, 0);
                 }
 
                 if (D_801298ec->mode == 3) {
@@ -213,7 +213,7 @@ retry:
                 }
 
                 for (i = 0; i < 6; i++) {
-                    if (func_8005d7a0(&pts[i].pos, &delta, &D_80128c28, &hits[count].info) != 0) {
+                    if (World_LineOfSight(&pts[i].pos, &delta, &D_80128c28, &hits[count].info) != 0) {
                         hits[count].kind = 1;
                         hits[count].point = (u8)i;
                         count++;
@@ -233,14 +233,14 @@ retry:
 
                 switch (hits[best].point) {
                 case 3:
-                    func_800181b4(&rot, dt * 120.0f);
+                    rot_matrix_angle_fill_b(&rot, dt * 120.0f);
                     *yaw -= dt * 120.0f;
                     if (cv->yawRate > 0.0f) {
                         cv->yawRate = 0.0f;
                     }
                     break;
                 case 4:
-                    func_800181b4(&rot, dt * -120.0f);
+                    rot_matrix_angle_fill_b(&rot, dt * -120.0f);
                     *yaw += dt * 120.0f;
                     if (cv->yawRate < 0.0f) {
                         cv->yawRate = 0.0f;
@@ -250,7 +250,7 @@ retry:
                     if (hits[best].kind == 1) {
                         goto groundBump;
                     }
-                    func_80018128(&rot, dt * -180.0f);
+                    sincos_rotate_buffer_apply(&rot, dt * -180.0f);
                     *pitch += dt * 180.0f;
                     if (cv->pitchRate < 0.0f) {
                         cv->pitchRate = 0.0f;
@@ -260,7 +260,7 @@ retry:
                     if (hits[best].kind == 1) {
                         goto groundBump;
                     }
-                    func_80018128(&rot, dt * 180.0f);
+                    sincos_rotate_buffer_apply(&rot, dt * 180.0f);
                     *pitch -= dt * 180.0f;
                     if (cv->pitchRate > 0.0f) {
                         cv->pitchRate = 0.0f;
@@ -268,8 +268,8 @@ retry:
                     break;
                 case 0:
                 case 5:
-                    upAngle = func_80016ce0(func_80018960(&cv->body.up, &hits[best].info.normal)) * 57.2957763671875f;
-                    fwdAngle = func_80017de4(func_80018960(&cv->body.fwd, &hits[best].info.normal)) * 57.2957763671875f;
+                    upAngle = math_scalar_util(three_component_dot_product(&cv->body.up, &hits[best].info.normal)) * 57.2957763671875f;
+                    fwdAngle = math_acos_via_asin_complement(three_component_dot_product(&cv->body.fwd, &hits[best].info.normal)) * 57.2957763671875f;
                     if (fabs((f64)upAngle) < 15.0) {
                         if (fwdAngle < 90.0f) {
                             switch (hits[best].kind) {
@@ -283,11 +283,11 @@ retry:
                                 cv->speed = cv->body.vel.x = cv->body.vel.y = cv->body.vel.z = 0.0f;
                                 goto finish;
                             default:
-                                func_80017e0c(&rot);
+                                hal_MtxIdentity(&rot);
                                 break;
                             }
                         } else {
-                            func_80017e0c(&rot);
+                            hal_MtxIdentity(&rot);
                         }
                         break;
                     }
@@ -296,7 +296,7 @@ steep:
                         if (hits[best].kind == 1) {
                             goto groundBump;
                         }
-                        func_80018128(&rot, dt * -180.0f);
+                        sincos_rotate_buffer_apply(&rot, dt * -180.0f);
                         *pitch += dt * 180.0f;
                         if (cv->pitchRate < 0.0f) {
                             cv->pitchRate = 0.0f;
@@ -308,20 +308,20 @@ groundBump:
                                 cv->body.pos = hits[best].info.pos;
                                 if (fwdAngle < 90.0f) {
                                     func_80013f98(&tmp, &cv->body.up, &hits[best].info.normal);
-                                    func_800183d4(&q, &tmp, (90.0f - fwdAngle) * 1.25f);
+                                    drive_trig_pair_step(&q, &tmp, (90.0f - fwdAngle) * 1.25f);
                                     tmp = cv->body.fwd;
                                     func_8001721c(&q, &tmp, &cv->body.fwd);
                                     tmp = cv->body.up;
                                     func_8001721c(&q, &tmp, &cv->body.up);
                                 }
                             }
-                            func_80018128(&rot, dt * 180.0f);
+                            sincos_rotate_buffer_apply(&rot, dt * 180.0f);
                             *pitch -= dt * 180.0f;
                             if (cv->pitchRate > 0.0f) {
                                 cv->pitchRate = 0.0f;
                             }
                         } else {
-                            func_80018128(&rot, dt * 180.0f);
+                            sincos_rotate_buffer_apply(&rot, dt * 180.0f);
                             *pitch -= dt * 180.0f;
                             if (cv->pitchRate > 0.0f) {
                                 cv->pitchRate = 0.0f;
@@ -333,7 +333,7 @@ groundBump:
 
                 copy = *m;
                 func_80013c14(&copy, &rot, m);
-                func_80051578(&cv->body, m);
+                matrix_scatter_copy_orthonormalize(&cv->body, m);
                 cv->body.vel.x = cv->body.fwd.x * cv->speed;
                 delta.x = cv->body.vel.x * dt;
                 cv->body.vel.y = cv->body.fwd.y * cv->speed;
@@ -350,7 +350,7 @@ done_rounds:
         }
 
         {
-            f32 ground = func_8005c7e0(cv->body.pos.x + delta.x, cv->body.pos.z + delta.z, &D_80128c28, &groundInfo);
+            f32 ground = World_GetHeight(cv->body.pos.x + delta.x, cv->body.pos.z + delta.z, &D_80128c28, &groundInfo);
             if (ground < ovl0_func_800a5878()) {
                 ground = ovl0_func_800a5878();
             }
@@ -361,11 +361,11 @@ done_rounds:
                 dir.x = tmp.x - cv->body.pos.x;
                 dir.y = tmp.y - cv->body.pos.y;
                 dir.z = tmp.z - cv->body.pos.z;
-                func_800188d0(&dir);
+                hal_VecNormalize(&dir);
                 cv->body.pos = tmp;
-                fwdAngle = func_80017de4(func_80018960(&cv->body.fwd, &dir)) * 57.2957763671875f;
+                fwdAngle = math_acos_via_asin_complement(three_component_dot_product(&cv->body.fwd, &dir)) * 57.2957763671875f;
                 func_80013f98(&axis, &cv->body.fwd, &dir);
-                func_800183d4(&q, &axis, fwdAngle);
+                drive_trig_pair_step(&q, &axis, fwdAngle);
                 tmp = cv->body.fwd;
                 func_8001721c(&q, &tmp, &cv->body.fwd);
                 tmp = cv->body.up;
@@ -383,7 +383,7 @@ finish:
                 ContactMsg query;
                 query.objId = func_800613c4(0);
                 query.handled = 0;
-                func_80035cac(hits[best].target, 6, &query);
+                actor_send_msg(hits[best].target, 6, &query);
                 if (query.handled == 0) {
                     ObjHitMsg hitMsg;
                     f32 dmg = (5.0f - hits[best].info.impact) * 8.0f;
@@ -397,12 +397,12 @@ finish:
                     hitMsg.type = 0;
                     hitMsg.damage = (result == 2) ? 500 : (u16)(u32)dmg;
                     hitMsg.pos = NULL;
-                    func_80035cac(hits[best].target, 5, &hitMsg);
+                    actor_send_msg(hits[best].target, 5, &hitMsg);
                 }
             }
         }
 
-        func_800513b0(&D_80128bdc[cv->player].orient, &cv->body, 1.0f);
+        pose_to_mtx34_scaled(&D_80128bdc[cv->player].orient, &cv->body, 1.0f);
     }
     return result;
 }

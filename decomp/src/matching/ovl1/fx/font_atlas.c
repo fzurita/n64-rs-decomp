@@ -292,113 +292,113 @@ extern Pos2 ovl1_D_800bda8c[9][8];
 extern s32 D_8012171c;
 extern u8 D_801216e0[];
 
-extern void func_800129b4(s32);
+extern void Model_InitSystem(s32);
 extern s32 func_800129c4(s32);
 extern s32 func_800129d4(s32);
-extern s32 func_8003db14(void *);
-extern SceneObj *func_8003ef00(s32, char *);
+extern s32 level_objects_load(void *);
+extern SceneObj *Actor_FindIn(s32, char *);
 extern s32 func_8004dbe0(void);
-extern void func_8004dcec(void *, s32, s32, s32);
-extern ModelInst *func_8004e714(void *);
-extern s32 func_80058fec(s32);
-extern s32 func_8005afcc(s32, s32);
+extern void hob_model_load(void *, s32, s32, s32);
+extern ModelInst *hob_inst_create(void *);
+extern s32 LayerPool_Create(s32);
+extern s32 sound_load_song_data(s32, s32);
 extern u8 func_8005b368(s32);
 extern void *func_8005b468(s32);
-extern u8 func_8005b4e0(s32, u8);
+extern u8 Speech_Init(s32, u8);
 extern void func_80077130(s32, s32, s32, s32);
-extern void func_800777f8(s32);
+extern void terrain_tex_cache_init(s32);
 extern s32 func_80078334(s32, char *, s32, s32, s16, s16);
-extern s32 func_800789ec(s32, s32, s32, s16, s16, s32, f32);
-extern void func_800799e0(s32, s32);
-extern void func_80079ba0(s32, s32, s32);
+extern s32 FontGlow_Create(s32, s32, s32, s16, s16, s32, f32);
+extern void Font_AddLayersToPool(s32, s32);
+extern void Font_SetLayoutMode(s32, s32, s32);
 extern void func_8008d91c(s32, s32, s32);
 extern void *ovl1_func_8009f838(char *);
 extern s32 ovl1_func_800a4c2c(char *, s32, s32, s32, s32, s32);
-extern Sprite *ovl1_func_800a4e38(s32);
+extern Sprite *Backdrop_GetLayer(s32);
 extern s32 ovl1_func_800a4fe8(s32);
-extern s32 func_800847e8(s32, s32, void *, s32);
-extern void func_80003724(void);
+extern s32 sndSeqPlay(s32, s32, void *, s32);
+extern void pad_records_pump(void);
 extern void func_800097c4(void);
-extern void func_80009e3c(void);
+extern void dl_frame_seal(void);
 extern void func_8000a3a8(void);
-extern void func_80011394(View *);
+extern void dl_segment_begin(View *);
 extern void func_8001277c(void);
-extern s32 func_80058ea8(s32);
+extern s32 LayerPool_BuildDrawList(s32);
 extern void func_8006e830(void);
 extern void func_80078874(s32, f32, f32);
 extern u8 ovl1_func_800a52bc(s32, View *, f32);
-extern f32 ovl1_func_800bd404(void);
+extern f32 frame_timer_step_dt(void);
 extern void func_800166c8(s32);
-extern void func_8001700c(void *, HalMatrix_u2 *);
+extern void hal_MtxInverse(void *, HalMatrix_u2 *);
 extern void func_80017edc(HalMatrix_u2 *, f32);
-extern f32 func_8002b2e0(f32);
-extern void func_80050e78(s32);
-extern f32 func_8005ad34(f32);
-extern u32 func_8006eaa0(u8);
+extern f32 __sinf(f32);
+extern void Particle_UncacheModel(s32);
+extern f32 math_ease_in_out_quad(f32);
+extern u32 Input_GetMenuKeys(u8);
 extern void func_80078c4c(s32, s32, s32);
 extern u8 func_80079c58(s32);
 extern u8 func_80079d10(s32);
 extern void ovl1_func_800a5078(s32, char *);
 extern u8 ovl1_func_800a512c(u8 *);
-extern u8 ovl1_func_800a53b8(void);
-extern void ovl1_func_800aaf9c(s32);
+extern u8 Fade_IsActive(void);
+extern void Scroller_RequestStop(s32);
 extern void sndFXPitchbend(s32, s32);
 extern void sndSeqVolume(s32, s32, s32, s32);
 extern void func_80013f98(Vec3_u3 *, Vec3_u3 *, Vec3_u3 *);
-extern void func_80018014(void *, f32);
-extern void func_800180f0(void *, f32, f32, f32);
-extern void func_800183d4(Quat *, Vec3_u3 *, f32);
-extern void func_80018768(void *, Quat *);
-extern u32 ovl1_func_800bd158(u8);
+extern void rot_matrix_angle_fill(void *, f32);
+extern void hal_MtxSetScale(void *, f32, f32, f32);
+extern void drive_trig_pair_step(Quat *, Vec3_u3 *, f32);
+extern void quat_to_matrix_convert_b(void *, Quat *);
+extern u32 Level_GetCraftMaskBasic(u8);
 extern void func_80012900(void *);
-extern void func_8000227c(void *);
-extern void func_80007d2c(char *, char *);
+extern void heap_free(void *);
+extern void name_table_entry_walk(char *, char *);
 extern void func_80007ff0(void *, s32, s32);
-extern u16 func_8001d284(HalMat *, void *, s32);
+extern u16 hal_MaterialCreateAuto(HalMat *, void *, s32);
 extern void func_8004cc88(void *, void *);
-extern TexFile *func_800592ac(char *);
+extern TexFile *asset_load_file(char *);
 extern u32 ovl1_func_800bcfb8(u8);
 extern s32 func_8002bca0(const char *);
 extern u8 func_80078de0(s32, f32);
 extern s32 ovl1_func_800aaed0(u16 *, f32, s32);
-extern void func_80059118(s32, void *, s32);
-extern f32 func_80077ca4(u16, u16, f32);
+extern void LayerPool_SetPriority(s32, void *, s32);
+extern f32 Font_CentreLayer(u16, u16, f32);
 extern FontLayer_u13 *func_80079c64(void *);
 extern FontLayer_u13 *func_80079c9c(void *);
 extern u16 func_80079d9c(s32, u8);
-extern s32 func_8000a2a4();
+extern s32 present_barrier_and_frame_record_drain();
 extern s32 func_8005c334();
-extern s32 func_8008da98();
-extern s32 func_8008dae0();
+extern s32 sndSilence();
+extern s32 sndIsIdle();
 extern s32 ovl1_func_800a5030();
 extern s32 ovl1_func_800a53c8();
 extern s32 ovl1_func_800aad70(s32, f32);
 extern s32 func_800166d8(s32);
-extern void ovl1_func_800a519c(s32, void *, f32);
-void ovl1_func_800a072c(void);
+extern void Fade_Begin(s32, void *, f32);
+void Bridge_Update(void);
 void ovl1_func_800a11d0(void);
-void ovl1_func_800a16d8(void);
+void Bridge_CheckExit(void);
 void ovl1_func_800a187c(void);
-void ovl1_func_800a197c(f32 dt);
+void Bridge_UpdateModels(f32 dt);
 void ovl1_func_800a2520(void);
 void ovl1_func_800a274c(s32 pool);
-void ovl1_func_800a28fc(s32 pool, u8 level);
-void ovl1_func_800a2ae0(u8 arg0, s32 unused1);
+void Bridge_ShowCraftInfo(s32 pool, u8 level);
+void Bridge_SetBriefingText(u8 arg0, s32 unused1);
 void ovl1_func_800a2c78(f32 arg0);
 void ovl1_func_800a2e74(s32 unused0);
 void ovl1_func_800a3014(u8 index, u8 slot, f32 alpha);
 void ovl1_func_800a3650(f32 arg0);
 void ovl1_func_800a3694(void);
 
-void ovl1_func_8009fce0(u8 arg0, u32 arg1, u32 arg2) {
-    extern void func_80017e0c(HalMatrix *);
+void Bridge_Init(u8 arg0, u32 arg1, u32 arg2) {
+    extern void hal_MtxIdentity(HalMatrix *);
     extern s32 sprintf(char *, void *, ...);
     extern char *func_8004d09c(u16);
-    extern void func_80050dc0(ModelInst *, s32, s32, s32);
+    extern void Model_SetDrawFlags(ModelInst *, s32, s32, s32);
     extern void func_80058cc0(s32, Sprite *, s32);
-    extern void func_800590cc(s32, Sprite *, s32);
-    extern void *func_80079a70(s32, char *, s32, s16, s16);
-    extern void func_80079bc8(s32, s32, void *);
+    extern void LayerPool_SetVisible(s32, Sprite *, s32);
+    extern void *Font_SetText(s32, char *, s32, s16, s16);
+    extern void Font_SetLayerColour(s32, s32, void *);
     extern s32 func_8008db88(s32, s32, s32);
         extern s32 ovl1_D_800bda38;
     extern u8 ovl1_D_800bee1c;
@@ -437,14 +437,14 @@ void ovl1_func_8009fce0(u8 arg0, u32 arg1, u32 arg2) {
     ovl1_D_800bfa08 = 0.0f;
     ovl1_D_800bee64 = 1.0f;
     ovl1_D_800bee6c = 2.0f;
-    func_8005b4e0(0, D_80121732);
+    Speech_Init(0, D_80121732);
     ovl1_D_800bf310 = 0;
     ovl1_D_800bee1f = 0;
     func_8005b368(3);
-    func_8005afcc(D_801294f0, 5);
+    sound_load_song_data(D_801294f0, 5);
     func_8008d91c(0x74, 0, 0xFD);
     func_8008d91c(0x7F, 0, 0xFE);
-    ovl1_D_800bf040 = func_800847e8(3, 5, func_8005b468(5), 0);
+    ovl1_D_800bf040 = sndSeqPlay(3, 5, func_8005b468(5), 0);
     ovl1_D_800bf044 = func_8008db88(0x2A, 0x3C, 0x40);
     ovl1_D_800bee28 = arg0;
     D_8012946c = 0;
@@ -459,11 +459,11 @@ void ovl1_func_8009fce0(u8 arg0, u32 arg1, u32 arg2) {
     ovl1_D_800befe0.fov = 45.0f;
     ovl1_D_800befe0.nearClip = 0.1171875f;
     ovl1_D_800befe0.farClip = 97.65625f;
-    func_80017e0c(&ovl1_D_800befe0.mtx);
-    func_800129b4(1);
+    hal_MtxIdentity(&ovl1_D_800befe0.mtx);
+    Model_InitSystem(1);
     func_800129c4(1);
     func_800129d4(0);
-    ovl1_D_800bf03c = func_80058fec(0x40);
+    ovl1_D_800bf03c = LayerPool_Create(0x40);
     for (i = 0; i < 4; i++) {
         ovl1_D_800bee80[i].prev = (i == 0) ? NULL : &ovl1_D_800bee80[i - 1];
         ovl1_D_800bee80[i].next = (i < 3) ? &ovl1_D_800bee80[i + 1] : NULL;
@@ -500,47 +500,47 @@ void ovl1_func_8009fce0(u8 arg0, u32 arg1, u32 arg2) {
     ovl1_D_800bee80[3].color.y = 0.8f;
     ovl1_D_800bee80[3].color.z = 0.8f;
     ovl1_D_800bee80[3].range = 250.0f;
-    ovl1_D_800bf048 = func_8003db14("frontend/bridge");
+    ovl1_D_800bf048 = level_objects_load("frontend/bridge");
     ovl1_D_800bf050[0].name = "+bridge";
     ovl1_D_800bf050[1].name = "-console";
     ovl1_D_800bf050[2].name = "-steps";
     ovl1_D_800bf050[3].name = "-lights";
     func_8004dbe0();
-    func_8004dcec("frontend/bridge/bridge", 0, 0, 0);
+    hob_model_load("frontend/bridge/bridge", 0, 0, 0);
     for (i = 0; i < 4; i++) {
         SceneObj *obj;
-        ovl1_D_800bf050[i].inst = func_8004e714(ovl1_func_8009f838(ovl1_D_800bf050[i].name));
-        func_80017e0c(&ovl1_D_800bf050[i].inst->mtx);
-        func_80050dc0(ovl1_D_800bf050[i].inst, 0, 0x14800000, 0);
-        obj = func_8003ef00(ovl1_D_800bf048, ovl1_D_800bf050[i].name + 1);
+        ovl1_D_800bf050[i].inst = hob_inst_create(ovl1_func_8009f838(ovl1_D_800bf050[i].name));
+        hal_MtxIdentity(&ovl1_D_800bf050[i].inst->mtx);
+        Model_SetDrawFlags(ovl1_D_800bf050[i].inst, 0, 0x14800000, 0);
+        obj = Actor_FindIn(ovl1_D_800bf048, ovl1_D_800bf050[i].name + 1);
         ovl1_D_800bf050[i].obj = obj;
         ovl1_D_800bf050[i].pos = obj->pos;
         ovl1_D_800bf050[i].rotPtr = &obj->rot;
         ovl1_D_800bf050[i].scale = obj->scale;
     }
-    func_80050dc0(ovl1_D_800bf050[0].inst, 0, 0x40000, 0);
-    func_800777f8(0);
+    Model_SetDrawFlags(ovl1_D_800bf050[0].inst, 0, 0x40000, 0);
+    terrain_tex_cache_init(0);
     func_80077130(ovl1_D_800bf03c, 0, 0xA, 0x80);
     func_80077130(ovl1_D_800bf03c, 2, 2, 0x80);
     func_80077130(ovl1_D_800bf03c, 6, 1, 0x200);
-    func_80079ba0(2, 0x200, 0);
-    func_800799e0(0, 0xA);
-    func_800799e0(2, 0xA);
-    func_800799e0(6, 0x14);
-    func_80079bc8(0, 0, &ovl1_D_800bda34);
-    func_80079bc8(0, 1, &ovl1_D_800bda34);
-    func_80079bc8(0, 2, &ovl1_D_800bda30);
-    func_80079bc8(0, 3, &ovl1_D_800bda30);
-    ovl1_func_800a2ae0(0, 0);
+    Font_SetLayoutMode(2, 0x200, 0);
+    Font_AddLayersToPool(0, 0xA);
+    Font_AddLayersToPool(2, 0xA);
+    Font_AddLayersToPool(6, 0x14);
+    Font_SetLayerColour(0, 0, &ovl1_D_800bda34);
+    Font_SetLayerColour(0, 1, &ovl1_D_800bda34);
+    Font_SetLayerColour(0, 2, &ovl1_D_800bda30);
+    Font_SetLayerColour(0, 3, &ovl1_D_800bda30);
+    Bridge_SetBriefingText(0, 0);
     ovl1_D_800bf304 = func_80078334(0, func_8004d09c(ovl1_D_800bee21), 0x10, 0, -0x100, 0x75);
     ovl1_D_800bf308 = func_80078334(0, func_8004d09c(0x39), 0x10, 2, -0x100, -0xA3);
-    func_80079bc8(2, 0, &ovl1_D_800bda34);
-    func_80079a70(2, func_8004d09c(0x36), 0, -0x100, 0x97);
-    func_80079bc8(6, 0, &ovl1_D_800bda38);
-    ovl1_D_800bf30c = func_800789ec(6, 0x3C, 0, -0x94, -0x5F, 0x96, 1.35f);
+    Font_SetLayerColour(2, 0, &ovl1_D_800bda34);
+    Font_SetText(2, func_8004d09c(0x36), 0, -0x100, 0x97);
+    Font_SetLayerColour(6, 0, &ovl1_D_800bda38);
+    ovl1_D_800bf30c = FontGlow_Create(6, 0x3C, 0, -0x94, -0x5F, 0x96, 1.35f);
     sprintf(buf, "level%d", ovl1_D_800bee21);
     ovl1_D_800bf0d0 = ovl1_func_800a4c2c(buf, 2, 0x40, 0x14, 4, D_801294f0);
-    ovl1_D_800bf0d4 = ovl1_func_800a4e38(ovl1_D_800bf0d0);
+    ovl1_D_800bf0d4 = Backdrop_GetLayer(ovl1_D_800bf0d0);
     ovl1_D_800bf0d8 = &ovl1_D_800bf0e0;
     ovl1_D_800bf0d4->flags |= 0x09000003;
     *ovl1_D_800bf0d8 = *ovl1_D_800bf0d4;
@@ -549,9 +549,9 @@ void ovl1_func_8009fce0(u8 arg0, u32 arg1, u32 arg2) {
     ovl1_func_800a2e74(ovl1_D_800bee21);
     func_80058cc0(ovl1_D_800bf03c, ovl1_D_800bf0d4, 0xA);
     func_80058cc0(ovl1_D_800bf03c, ovl1_D_800bf0d8, 0xA);
-    func_800590cc(ovl1_D_800bf03c, ovl1_D_800bf0d4, 1);
-    func_800590cc(ovl1_D_800bf03c, ovl1_D_800bf0d8, 1);
-    ovl1_func_800a28fc(ovl1_D_800bf03c, ovl1_D_800bee21);
+    LayerPool_SetVisible(ovl1_D_800bf03c, ovl1_D_800bf0d4, 1);
+    LayerPool_SetVisible(ovl1_D_800bf03c, ovl1_D_800bf0d8, 1);
+    Bridge_ShowCraftInfo(ovl1_D_800bf03c, ovl1_D_800bee21);
     ovl1_func_800a4fe8(5);
     ovl1_D_800bee25 = 0;
     ovl1_D_800bee24 = 0;
@@ -572,13 +572,13 @@ s32 ovl1_func_800a0440(void) {
     extern LevelObj ovl1_D_800bf050[4];
     extern s32 ovl1_D_800bf304;
 
-    ovl1_D_800bee70 = ovl1_func_800bd404();
-    func_80003724();
+    ovl1_D_800bee70 = frame_timer_step_dt();
+    pad_records_pump();
     func_8006e830();
     ovl1_D_800bee74 += ovl1_D_800bee70 * 30.0f;
     func_8001277c();
     ovl1_func_800a2c78(ovl1_D_800bee70);
-    ovl1_func_800a072c();
+    Bridge_Update();
     ovl1_func_800a187c();
     ovl1_func_800a3650(ovl1_D_800bee70);
     func_80078874(ovl1_D_800bf304, ovl1_D_800bee5c, ovl1_D_800bee70);
@@ -592,7 +592,7 @@ s32 ovl1_func_800a0440(void) {
     }
     ovl1_func_800a3014(ovl1_D_800bee21, ovl1_D_800bee23, ovl1_D_800bfa04);
     func_800779e4(2, 0, (u8)(ovl1_D_800bee5c * 255.0f));
-    ovl1_func_800a197c(ovl1_D_800bee70);
+    Bridge_UpdateModels(ovl1_D_800bee70);
     ovl1_D_800befe0.root = NULL;
     ovl1_func_800a11d0();
     LINK_MODEL(ovl1_D_800bf050[3].inst);
@@ -600,11 +600,11 @@ s32 ovl1_func_800a0440(void) {
     LINK_MODEL(ovl1_D_800bf050[2].inst);
     LINK_MODEL(ovl1_D_800bf050[0].inst);
     func_800097c4();
-    ovl1_D_800befe0.f08 = func_80058ea8(ovl1_D_800bf03c);
-    func_80011394(&ovl1_D_800befe0);
-    func_80009e3c();
+    ovl1_D_800befe0.f08 = LayerPool_BuildDrawList(ovl1_D_800bf03c);
+    dl_segment_begin(&ovl1_D_800befe0);
+    dl_frame_seal();
     func_8000a3a8();
-    ovl1_func_800a16d8();
+    Bridge_CheckExit();
     if (ovl1_func_800a52bc(ovl1_D_800bf03c, &ovl1_D_800befe0, ovl1_D_800bee70)) {
         { s32 r = 0xFFFFFE; if (ovl1_D_800bee2c != 0xFFFFFE) r = ovl1_D_800bee2c; return r; }
     }
@@ -613,21 +613,21 @@ s32 ovl1_func_800a0440(void) {
 
 static __inline__ void Bridge_StopGlowText(void) {
     extern void func_80079cf0(s32);
-    extern void func_8008dc34(s32);
+    extern void sndFXKeyOff(s32);
 
     func_80079cf0(ovl1_D_800bf30c);
     if (ovl1_D_800bda40 != -1) {
-        func_8008dc34(ovl1_D_800bda40);
+        sndFXKeyOff(ovl1_D_800bda40);
         ovl1_D_800bda40 = -1;
     }
 }
 
-void ovl1_func_800a072c(void) {
-    extern void func_80017e0c(HalMatrix_u2 *);
-    extern void func_80017e4c(HalMatrix_u2 *, f32, f32, f32);
+void Bridge_Update(void) {
+    extern void hal_MtxIdentity(HalMatrix_u2 *);
+    extern void vec3_add_inplace(HalMatrix_u2 *, f32, f32, f32);
     extern void func_80017f78(HalMatrix_u2 *, f32);
     extern s32 func_8004d09c(s32);
-    extern void func_80050dc0(s32, void *, s32, s32);
+    extern void Model_SetDrawFlags(s32, void *, s32, s32);
     extern void func_800785c4(s32, s32);
     extern s32 func_8008db88(s32, s32, s32);
     extern s32 sprintf(char *, const char *, ...);
@@ -659,10 +659,10 @@ void ovl1_func_800a072c(void) {
         if (ovl1_D_800bee60 > 1.0f) {
             ovl1_D_800bee60 = 1.0f;
         }
-        ovl1_D_800bee50 = 1.0f - func_8005ad34(ovl1_D_800bee60);
+        ovl1_D_800bee50 = 1.0f - math_ease_in_out_quad(ovl1_D_800bee60);
         if (ovl1_D_800bee60 >= 1.0f) {
             if (ovl1_D_800bee19 == 1) {
-                if (!ovl1_func_800a53b8()) {
+                if (!Fade_IsActive()) {
                     ovl1_func_800a3694();
                 }
                 ovl1_D_800bee24 = 4;
@@ -674,7 +674,7 @@ void ovl1_func_800a072c(void) {
                 if (ovl1_D_800bee1a == 0) {
                     sprintf(ovl1_D_800bedf0, "level%d", ovl1_D_800bee22);
                     ovl1_func_800a5078(ovl1_D_800bf0d0, ovl1_D_800bedf0);
-                    ovl1_func_800a28fc(ovl1_D_800bf03c, ovl1_D_800bee22);
+                    Bridge_ShowCraftInfo(ovl1_D_800bf03c, ovl1_D_800bee22);
                 }
             }
         }
@@ -693,9 +693,9 @@ void ovl1_func_800a072c(void) {
         if (ovl1_D_800bee60 > 1.0f) {
             ovl1_D_800bee60 = 1.0f;
         }
-        ovl1_D_800bee50 = s = func_8005ad34(ovl1_D_800bee60);
+        ovl1_D_800bee50 = s = math_ease_in_out_quad(ovl1_D_800bee60);
         if (ovl1_D_800bee18 == 1) {
-            ovl1_D_800bee44 = func_8005ad34(ovl1_D_800bee60) * -300.0f;
+            ovl1_D_800bee44 = math_ease_in_out_quad(ovl1_D_800bee60) * -300.0f;
             ovl1_D_800bee5c = s;
             ovl1_D_800bee3c = (1.0f - s) * -8.0f + s * -1.6f;
             ovl1_D_800bee34 = (1.0f - s) * -6.1f + s * -3.6f;
@@ -704,10 +704,10 @@ void ovl1_func_800a072c(void) {
         if (ovl1_D_800bee60 == 1.0f) {
             if (ovl1_D_800bee18 == 1) {
                 ovl1_D_800bef30 = 0;
-                func_80050dc0(ovl1_D_800bf050[2].inst, NULL, 0x20000000, 0);
-                func_80050dc0(ovl1_D_800bf050[3].inst, NULL, 0x20000000, 0);
-                func_80050e78(ovl1_D_800bf050[2].inst);
-                func_80050e78(ovl1_D_800bf050[3].inst);
+                Model_SetDrawFlags(ovl1_D_800bf050[2].inst, NULL, 0x20000000, 0);
+                Model_SetDrawFlags(ovl1_D_800bf050[3].inst, NULL, 0x20000000, 0);
+                Particle_UncacheModel(ovl1_D_800bf050[2].inst);
+                Particle_UncacheModel(ovl1_D_800bf050[3].inst);
                 func_800166c8(1);
                 ovl1_D_800bee18 = 0;
             }
@@ -721,14 +721,14 @@ void ovl1_func_800a072c(void) {
     }
 
     if ((ovl1_D_800bee24 == 2 || ovl1_D_800bee24 == 3) && ovl1_D_800bee25 == 0 && ovl1_D_800bee20 == 0 &&
-        ((func_8006eaa0(ovl1_D_800bee28) & 0xF) != 0 || ovl1_D_800bee1d != 0)) {
+        ((Input_GetMenuKeys(ovl1_D_800bee28) & 0xF) != 0 || ovl1_D_800bee1d != 0)) {
         ovl1_D_800bee1d = 0;
         if (ovl1_D_800bee1b == 0) {
             if (func_80079d10(ovl1_D_800bf30c)) {
                 ovl1_D_800bee1b = 1;
-                func_80079ba0(5, 0, 0x128);
+                Font_SetLayoutMode(5, 0, 0x128);
                 func_80078c4c(ovl1_D_800bf30c, func_8004d09c(ovl1_D_800bee21 + 0x21), 8);
-                func_80079ba0(2, 0x200, 0);
+                Font_SetLayoutMode(2, 0x200, 0);
                 ovl1_D_800bee20 = -1;
             }
         } else {
@@ -774,7 +774,7 @@ void ovl1_func_800a072c(void) {
         if (ovl1_D_800bee4c >= 0.3f) {
             ovl1_D_800bee4c = 0.3f;
         }
-        if (func_8006eaa0(ovl1_D_800bee28) & 0x800200) {
+        if (Input_GetMenuKeys(ovl1_D_800bee28) & 0x800200) {
             ovl1_D_800bee23 = ovl1_D_800bee21;
             if (ovl1_D_800bee21 > 0) {
                 ovl1_D_800bee21--;
@@ -784,7 +784,7 @@ void ovl1_func_800a072c(void) {
                 func_8008db88(0x16, 0x64, 0x40);
                 func_800785c4(ovl1_D_800bf304, func_8004d09c(ovl1_D_800bee21));
                 if (ovl1_D_800bf310 != 0) {
-                    ovl1_func_800aaf9c(ovl1_D_800bf310);
+                    Scroller_RequestStop(ovl1_D_800bf310);
                 }
                 ovl1_D_800bee6c = 1.0f;
                 if (ovl1_D_800bee1b != 0) {
@@ -794,13 +794,13 @@ void ovl1_func_800a072c(void) {
                     ovl1_D_800bee1d = 1;
                 }
             }
-        } else if (func_8006eaa0(ovl1_D_800bee28) & 0x400100) {
+        } else if (Input_GetMenuKeys(ovl1_D_800bee28) & 0x400100) {
             ovl1_D_800bee23 = ovl1_D_800bee21;
             if ((1 << (ovl1_D_800bee21 + 1)) & ovl1_D_800bee30) {
                 ovl1_D_800bee21++;
             }
             goto check_level;
-        } else if ((func_8006eaa0(ovl1_D_800bee28) & 0x9000) && !func_80079c58(ovl1_D_800bf308) && ovl1_D_800bee25 == 0) {
+        } else if ((Input_GetMenuKeys(ovl1_D_800bee28) & 0x9000) && !func_80079c58(ovl1_D_800bf308) && ovl1_D_800bee25 == 0) {
             if (ovl1_D_800bee1b != 0) {
                 Bridge_StopGlowText();
                 ovl1_D_800bee1b = 0;
@@ -808,15 +808,15 @@ void ovl1_func_800a072c(void) {
             }
             func_8008db88(0x17, 0x5F, 0x40);
             func_800785c4(ovl1_D_800bf308, func_8004d09c(0x3A));
-            ovl1_func_800a2ae0(ovl1_D_800bee21, 0);
-            ovl1_func_800a28fc(ovl1_D_800bf03c, ovl1_D_800bee21);
+            Bridge_SetBriefingText(ovl1_D_800bee21, 0);
+            Bridge_ShowCraftInfo(ovl1_D_800bf03c, ovl1_D_800bee21);
             ovl1_D_800bee24 = 3;
             ovl1_D_800bee27 = 1;
             ovl1_D_800bfa08 = -1.0f;
         }
         break;
     case 3:
-        if ((func_8006eaa0(ovl1_D_800bee28) & 0x9000) && !func_80079c58(ovl1_D_800bf308) && ovl1_D_800bee19 == 0) {
+        if ((Input_GetMenuKeys(ovl1_D_800bee28) & 0x9000) && !func_80079c58(ovl1_D_800bf308) && ovl1_D_800bee19 == 0) {
             if (ovl1_D_800bee1b != 0) {
                 Bridge_StopGlowText();
                 ovl1_D_800bee1b = 0;
@@ -835,11 +835,11 @@ void ovl1_func_800a072c(void) {
         break;
     }
 
-    func_80017e0c(&view);
+    hal_MtxIdentity(&view);
     func_80017edc(&view, ovl1_D_800bee3c);
-    func_80017e4c(&view, 0.0f, ovl1_D_800bee34, ovl1_D_800bee38 + func_8002b2e0(ovl1_D_800bee74 / 10.0f) * ovl1_D_800bee4c * 0.1f + 0.2f);
+    vec3_add_inplace(&view, 0.0f, ovl1_D_800bee34, ovl1_D_800bee38 + __sinf(ovl1_D_800bee74 / 10.0f) * ovl1_D_800bee4c * 0.1f + 0.2f);
     func_80017f78(&view, ovl1_D_800bee40);
-    func_8001700c(&ovl1_D_800bf00c, &view);
+    hal_MtxInverse(&ovl1_D_800bf00c, &view);
 }
 
 #define Bridge_QueueIcon(idx) \
@@ -855,7 +855,7 @@ void ovl1_func_800a072c(void) {
     } while (0)
 void ovl1_func_800a11d0(void) {
     extern s32 func_80003b60(void);
-    extern void func_80017e4c(void *, f32, f32, f32);
+    extern void vec3_add_inplace(void *, f32, f32, f32);
     extern void func_80017f78(void *, f32);
     extern ListNode *ovl1_D_800befe0;
     extern BridgeIcon ovl1_D_800bf320[7];
@@ -868,19 +868,19 @@ void ovl1_func_800a11d0(void) {
     Quat q;
     u8 i;
 
-    func_800180f0(ovl1_D_800bf320[0].local, func_8005ad34(ovl1_D_800bee50) * 11.0f + 1.0f, 4.0f, 8.0f);
+    hal_MtxSetScale(ovl1_D_800bf320[0].local, math_ease_in_out_quad(ovl1_D_800bee50) * 11.0f + 1.0f, 4.0f, 8.0f);
     func_80017f78(ovl1_D_800bf320[0].local, ovl1_D_800bee40);
-    func_80017e4c(ovl1_D_800bf320[0].local, 0.0f, 5.8f, 0.0f);
-    ovl1_D_800bf320[0].alpha = (u8)(u32)(func_8002b2e0(ovl1_D_800bee78 / 8.0f) * 100.0f + 155.0f);
+    vec3_add_inplace(ovl1_D_800bf320[0].local, 0.0f, 5.8f, 0.0f);
+    ovl1_D_800bf320[0].alpha = (u8)(u32)(__sinf(ovl1_D_800bee78 / 8.0f) * 100.0f + 155.0f);
     Bridge_QueueIcon(0);
 
     for (i = 1; i < 4; i++) {
-        func_800180f0(ovl1_D_800bf320[i].local, 0.2f,
+        hal_MtxSetScale(ovl1_D_800bf320[i].local, 0.2f,
             ((1.0f - ovl1_D_800bee50) * 4.0f + 2.5f) + (f32)(func_80003b60() & 0x1F) / 64.0f, 8.0f);
-        func_80018014(ovl1_D_800bf320[i].local,
+        rot_matrix_angle_fill(ovl1_D_800bf320[i].local,
             ((ovl1_D_800bee50 * 0.9f + 0.1f) * (f32)((func_80003b60() & 0x7F) - 0x40)) / 1.3f);
         func_80017f78(ovl1_D_800bf320[i].local, ovl1_D_800bee40);
-        func_80017e4c(ovl1_D_800bf320[i].local, 0.0f, 5.8f, 0.0f);
+        vec3_add_inplace(ovl1_D_800bf320[i].local, 0.0f, 5.8f, 0.0f);
         Bridge_QueueIcon(i);
     }
 
@@ -888,33 +888,33 @@ void ovl1_func_800a11d0(void) {
         f32 s = ovl1_D_800bee50 * 8.0f + 0.1f;
         s32 idx;
 
-        func_800180f0(ovl1_D_800bf320[i].local, s, s, s);
+        hal_MtxSetScale(ovl1_D_800bf320[i].local, s, s, s);
         idx = i - 4;
         func_80017f78(ovl1_D_800bf320[i].local, angles[idx]);
         dir.x = -(spots - 4)[i].x;
         dir.y = -(spots - 4)[i].y;
         dir.z = -(spots - 4)[i].z;
         func_80013f98(&axis, &dir, &upv);
-        func_800183d4(&q, &axis, 40.0f);
-        func_80018768(ovl1_D_800bf320[i].local, &q);
-        func_80017e4c(ovl1_D_800bf320[i].local, spots[idx].x, spots[idx].y, spots[idx].z);
-        ovl1_D_800bf320[i].alpha = (u8)(u32)(func_8002b2e0(ovl1_D_800bee78 / 8.0f) * 40.0f + 95.0f);
+        drive_trig_pair_step(&q, &axis, 40.0f);
+        quat_to_matrix_convert_b(ovl1_D_800bf320[i].local, &q);
+        vec3_add_inplace(ovl1_D_800bf320[i].local, spots[idx].x, spots[idx].y, spots[idx].z);
+        ovl1_D_800bf320[i].alpha = (u8)(u32)(__sinf(ovl1_D_800bee78 / 8.0f) * 40.0f + 95.0f);
         Bridge_QueueIcon(i);
     }
 }
 
-void ovl1_func_800a16d8(void) {
+void Bridge_CheckExit(void) {
     extern void *func_8004d09c(s32);
     extern s32 func_800785c4(s32, void *);
     extern s32 func_80079cf0(s32);
     extern s32 func_8008db88(s32, s32, s32);
-    extern s32 func_8008dc34(s32);
+    extern s32 sndFXKeyOff(s32);
     extern u8 ovl1_D_800bee1c;
 
     u8 cond = 0;
 
     if (((ovl1_D_800bee24 == 2) || (ovl1_D_800bee24 == 3)) && (ovl1_D_800bee25 == 0) && (ovl1_D_800bee20 == 0)) {
-        if ((func_8006eaa0(ovl1_D_800bee28) & 0x4000) && (ovl1_D_800bee1e == 0)) {
+        if ((Input_GetMenuKeys(ovl1_D_800bee28) & 0x4000) && (ovl1_D_800bee1e == 0)) {
             cond = 1;
         }
     }
@@ -922,7 +922,7 @@ void ovl1_func_800a16d8(void) {
         if (ovl1_D_800bee1b != 0) {
             func_80079cf0(ovl1_D_800bf30c);
             if (ovl1_D_800bda40 != -1) {
-                func_8008dc34(ovl1_D_800bda40);
+                sndFXKeyOff(ovl1_D_800bda40);
                 ovl1_D_800bda40 = -1;
             }
             ovl1_D_800bee1b = 0;
@@ -936,7 +936,7 @@ void ovl1_func_800a16d8(void) {
             ovl1_D_800bfa08 = 1.0f;
             return;
         }
-        if (!ovl1_func_800a53b8()) {
+        if (!Fade_IsActive()) {
             ovl1_func_800a3694();
             ovl1_D_800bee24 = 4;
             ovl1_D_800bee25 = 0;
@@ -976,10 +976,10 @@ void ovl1_func_800a187c(void) {
     }
 }
 
-void ovl1_func_800a197c(f32 dt) {
+void Bridge_UpdateModels(f32 dt) {
     extern s16 func_80003b60(void);
-    extern void func_80050dc0(void *, void *, s32, s32);
-    extern void func_800590cc(void *, FontLayer *, s32);
+    extern void Model_SetDrawFlags(void *, void *, s32, s32);
+    extern void LayerPool_SetVisible(void *, FontLayer *, s32);
     extern void func_800779e4(s32, s32, u8);
     extern void func_8008db88(s32, s32, s32);
     extern u32 D_8012946c;
@@ -1019,7 +1019,7 @@ void ovl1_func_800a197c(f32 dt) {
         }
     }
 
-    pulse = func_8002b2e0(ovl1_D_800bee78 / 8.0f) * 0.3f + 0.6f;
+    pulse = __sinf(ovl1_D_800bee78 / 8.0f) * 0.3f + 0.6f;
     if ((ovl1_D_800bee25 == 1 || ovl1_D_800bee25 == 3) && ovl1_D_800bee24 != 4) {
         pulse *= ovl1_D_800bee50;
     }
@@ -1030,29 +1030,29 @@ void ovl1_func_800a197c(f32 dt) {
 
     if (ovl1_D_800bee25 != 2 && ovl1_D_800bee24 != 4) {
         if ((D_8012946c & 1) == 0 || D_8012946c < 2 || ovl1_D_800bee18 == 0) {
-            func_80050dc0(ovl1_D_800bf050[0].inst, NULL, 0x20, 0x100000);
-            func_80050dc0(ovl1_D_800bf050[1].inst, NULL, 0x20, 0x100000);
+            Model_SetDrawFlags(ovl1_D_800bf050[0].inst, NULL, 0x20, 0x100000);
+            Model_SetDrawFlags(ovl1_D_800bf050[1].inst, NULL, 0x20, 0x100000);
         }
         if ((D_8012946c & 1) != 0 || D_8012946c < 2 || ovl1_D_800bee18 == 0) {
-            func_80050dc0(ovl1_D_800bf050[2].inst, NULL, 0x20, 0x100000);
-            func_80050dc0(ovl1_D_800bf050[3].inst, NULL, 0x20, 0x100000);
+            Model_SetDrawFlags(ovl1_D_800bf050[2].inst, NULL, 0x20, 0x100000);
+            Model_SetDrawFlags(ovl1_D_800bf050[3].inst, NULL, 0x20, 0x100000);
         }
         ovl1_D_800bee78 += dt * 30.0f;
     } else {
-        func_80050dc0(ovl1_D_800bf050[0].inst, NULL, 0, 0x20);
-        func_80050dc0(ovl1_D_800bf050[1].inst, NULL, 0, 0x20);
-        func_80050dc0(ovl1_D_800bf050[2].inst, NULL, 0, 0x20);
-        func_80050dc0(ovl1_D_800bf050[3].inst, NULL, 0, 0x20);
+        Model_SetDrawFlags(ovl1_D_800bf050[0].inst, NULL, 0, 0x20);
+        Model_SetDrawFlags(ovl1_D_800bf050[1].inst, NULL, 0, 0x20);
+        Model_SetDrawFlags(ovl1_D_800bf050[2].inst, NULL, 0, 0x20);
+        Model_SetDrawFlags(ovl1_D_800bf050[3].inst, NULL, 0, 0x20);
     }
 
-    c = func_8002b2e0(ovl1_D_800bee74 / 3.0f);
-    base = (func_8005ad34(ovl1_D_800bee50) * 0.85f + 0.15f) * 0.9f;
+    c = __sinf(ovl1_D_800bee74 / 3.0f);
+    base = (math_ease_in_out_quad(ovl1_D_800bee50) * 0.85f + 0.15f) * 0.9f;
     ovl1_D_800bf0d4->rgba[0] = (u8)(u32)(c * 24.0f + 200.0f);
     ovl1_D_800bf0d4->rgba[1] = (u8)(u32)(c * 24.0f + 200.0f);
     ovl1_D_800bf0d4->rgba[2] = (u8)(u32)(c * 25.0f + 230.0f);
 
-    sx = func_8002b2e0(ovl1_D_800bee74 / 13.0f) * 0.03f + base;
-    sy = func_8002b2e0(ovl1_D_800bee74 / 19.0f) * 0.03f + base;
+    sx = __sinf(ovl1_D_800bee74 / 13.0f) * 0.03f + base;
+    sy = __sinf(ovl1_D_800bee74 / 19.0f) * 0.03f + base;
     ovl1_D_800bf0d4->scaleX = sx;
     ovl1_D_800bf0d4->x = sx * -160.0f;
     ovl1_D_800bf0d4->scaleY = sy;
@@ -1087,8 +1087,8 @@ void ovl1_func_800a197c(f32 dt) {
     }
 
     fadeT = ovl1_D_800bee68;
-    ovl1_D_800bf0d4->rgba[3] = (u8)(u32)((f32)ovl1_D_800bf0d4->rgba[3] * ovl1_D_800bee50 * func_8005ad34(ovl1_D_800bee64) * fadeT);
-    ovl1_D_800bf0d8->rgba[3] = (u8)(u32)((f32)ovl1_D_800bf0d8->rgba[3] * ovl1_D_800bee50 * func_8005ad34(ovl1_D_800bee64) * fadeT);
+    ovl1_D_800bf0d4->rgba[3] = (u8)(u32)((f32)ovl1_D_800bf0d4->rgba[3] * ovl1_D_800bee50 * math_ease_in_out_quad(ovl1_D_800bee64) * fadeT);
+    ovl1_D_800bf0d8->rgba[3] = (u8)(u32)((f32)ovl1_D_800bf0d8->rgba[3] * ovl1_D_800bee50 * math_ease_in_out_quad(ovl1_D_800bee64) * fadeT);
 
     pulse = ovl1_D_800bee64;
     if (ovl1_D_800bee27 != 1) {
@@ -1101,7 +1101,7 @@ void ovl1_func_800a197c(f32 dt) {
     }
 
     for (i = 0; i < 9; i++) {
-        u32 mask = ovl1_func_800bd158(ovl1_D_800bee21);
+        u32 mask = Level_GetCraftMaskBasic(ovl1_D_800bee21);
         u32 bit = (1 << i) & ~0x100;
         if (mask & bit) {
             ovl1_D_800bf110[i].rgba[3] = (u8)(u32)c;
@@ -1109,7 +1109,7 @@ void ovl1_func_800a197c(f32 dt) {
             ovl1_D_800bf110[i].scaleY = sy * ovl1_D_800bda68[i];
             ovl1_D_800bf110[i].x = (f32)ovl1_D_800bf2e0[i].x - ((ovl1_D_800bf110[i].scaleX * 64.0f - 64.0f) * 0.5f);
             ovl1_D_800bf110[i].y = (f32)ovl1_D_800bf2e0[i].y - ((ovl1_D_800bf110[i].scaleY * 64.0f - 64.0f) * 0.5f);
-            func_800590cc(ovl1_D_800bf03c, &ovl1_D_800bf110[i], c != 0.0f);
+            LayerPool_SetVisible(ovl1_D_800bf03c, &ovl1_D_800bf110[i], c != 0.0f);
         }
     }
 
@@ -1248,13 +1248,13 @@ void ovl1_func_800a274c(s32 pool) {
         TexInfo *tex;
 
         sprintf(path, "blueprints/%s", names.s[i]);
-        tf = func_800592ac(path);
+        tf = asset_load_file(path);
         tex = &tf->tex;
         func_8004cc88(tex, tex);
         mat.flags = 1;
-        func_80007d2c(mat.name, tex->name);
+        name_table_entry_walk(mat.name, tex->name);
         tex->flags = 0x2004;
-        ovl1_D_800bf2c0[i] = func_8001d284(&mat, tex, 1);
+        ovl1_D_800bf2c0[i] = hal_MaterialCreateAuto(&mat, tex, 1);
         func_80007ff0(&ovl1_D_800bf110[i], 0, 0x30);
         ovl1_D_800bf110[i].tiles = &ovl1_D_800bf2c0[i];
         ovl1_D_800bf110[i].rows = 1;
@@ -1267,12 +1267,12 @@ void ovl1_func_800a274c(s32 pool) {
         ovl1_D_800bf110[i].b = 0;
         ovl1_D_800bf110[i].a = 0xFF;
         func_80058cc0(pool, &ovl1_D_800bf110[i], 0xA);
-        func_8000227c(tf);
+        heap_free(tf);
     }
 }
 
-void ovl1_func_800a28fc(s32 pool, u8 level) {
-    extern void func_800590cc(s32, IconLayer_u9 *, s32);
+void Bridge_ShowCraftInfo(s32 pool, u8 level) {
+    extern void LayerPool_SetVisible(s32, IconLayer_u9 *, s32);
     extern Rgba ovl1_D_800bda38;
     extern IconLayer_u9 ovl1_D_800bf110[];
     extern Pos2 ovl1_D_800bf2e0[];
@@ -1284,7 +1284,7 @@ void ovl1_func_800a28fc(s32 pool, u8 level) {
     s32 slot;
 
     maskA = ovl1_func_800bcfb8(level) & ~0x100;
-    maskB = ovl1_func_800bd158(level) & ~0x100;
+    maskB = Level_GetCraftMaskBasic(level) & ~0x100;
     count = 0;
     for (i = 0; i < 9; i++) {
         if (maskB & (1 << i)) {
@@ -1308,20 +1308,20 @@ void ovl1_func_800a28fc(s32 pool, u8 level) {
         } else {
             ovl1_D_800bf110[i].rgba = ovl1_D_800bda3c;
         }
-        func_800590cc(pool, &ovl1_D_800bf110[i], (maskB & (1 << i)) != 0);
+        LayerPool_SetVisible(pool, &ovl1_D_800bf110[i], (maskB & (1 << i)) != 0);
     }
 }
 
-void ovl1_func_800a2ae0(u8 arg0, s32 unused1) {
+void Bridge_SetBriefingText(u8 arg0, s32 unused1) {
     extern s32 sprintf(char *, void *, ...);
     extern void *func_8004d09c(s32);
-    extern void *func_80079a70(s32, void *, s32, s32, s32);
-    extern void func_80079bc8(s32, s32, void *);
+    extern void *Font_SetText(s32, void *, s32, s32, s32);
+    extern void Font_SetLayerColour(s32, s32, void *);
 
     char buf[256];
     u8 i;
     s32 cnt = 0;
-    u32 mask = ovl1_func_800bd158(arg0) & ~0x100;
+    u32 mask = Level_GetCraftMaskBasic(arg0) & ~0x100;
     u16 y;
 
     for (i = 0; i < 9; i++) {
@@ -1336,13 +1336,13 @@ void ovl1_func_800a2ae0(u8 arg0, s32 unused1) {
     if (cnt == 1) {
         y = 0xFFFD;
     }
-    func_80079a70(2, buf, 1, -0x100, (s16)y);
-    func_80079bc8(2, 1, &ovl1_D_800bda34);
+    Font_SetText(2, buf, 1, -0x100, (s16)y);
+    Font_SetLayerColour(2, 1, &ovl1_D_800bda34);
 }
 
 void ovl1_func_800a2c78(f32 arg0) {
     extern s32 func_8008db88(s32, s32, s32);
-    extern s32 func_8008dc34(s32);
+    extern s32 sndFXKeyOff(s32);
     extern u8 ovl1_D_800bee1f;
 
     u16 sp10[2] = { 0, 0xFFFF };
@@ -1358,14 +1358,14 @@ void ovl1_func_800a2c78(f32 arg0) {
         ovl1_D_800bda40 = func_8008db88(0x42, 0x32, 0x40);
         break;
     case 2:
-        func_8008dc34(ovl1_D_800bda40);
+        sndFXKeyOff(ovl1_D_800bda40);
         ovl1_D_800bda40 = -1;
         break;
     case 3:
         if (ovl1_D_800bf310 != 0) {
-            ovl1_func_800aaf9c(ovl1_D_800bf310);
+            Scroller_RequestStop(ovl1_D_800bf310);
         }
-        func_8008dc34(ovl1_D_800bda40);
+        sndFXKeyOff(ovl1_D_800bda40);
         func_8008db88(0x41, 0x55, 0x40);
         break;
     case 4:
@@ -1385,27 +1385,27 @@ void ovl1_func_800a2c78(f32 arg0) {
 
 void ovl1_func_800a2e74(s32 unused0) {
     extern void func_800779e4(s32, u8, s32);
-    extern void *func_800799b0(s32, s32);
-    extern void *func_80079a70(s32, void *, s32, s32, s32);
-    extern void func_80079bc8(s32, u8, void *);
+    extern void *Font_GetLayer(s32, s32);
+    extern void *Font_SetText(s32, void *, s32, s32, s32);
+    extern void Font_SetLayerColour(s32, u8, void *);
     extern s32 ovl1_D_800bf03c;
 
     u8 i;
 
-    func_80079a70(0, "XX", 6, -0x100, 0x72);
-    func_80079a70(0, "XX", 9, -0x100, 0x72);
-    func_80077ca4(0, 6, 1.0f);
-    func_80077ca4(0, 9, 1.0f);
-    func_80059118(ovl1_D_800bf03c, func_800799b0(0, 6), 0x19);
-    func_80059118(ovl1_D_800bf03c, func_800799b0(0, 9), 0x19);
-    func_80079a70(0, "{", 4, -0x100, 0x76);
-    func_80079a70(0, "{", 7, -0x100, 0x76);
-    func_80079a70(0, "}", 5, -0x100, 0x76);
-    func_80079a70(0, "}", 8, -0x100, 0x76);
+    Font_SetText(0, "XX", 6, -0x100, 0x72);
+    Font_SetText(0, "XX", 9, -0x100, 0x72);
+    Font_CentreLayer(0, 6, 1.0f);
+    Font_CentreLayer(0, 9, 1.0f);
+    LayerPool_SetPriority(ovl1_D_800bf03c, Font_GetLayer(0, 6), 0x19);
+    LayerPool_SetPriority(ovl1_D_800bf03c, Font_GetLayer(0, 9), 0x19);
+    Font_SetText(0, "{", 4, -0x100, 0x76);
+    Font_SetText(0, "{", 7, -0x100, 0x76);
+    Font_SetText(0, "}", 5, -0x100, 0x76);
+    Font_SetText(0, "}", 8, -0x100, 0x76);
     for (i = 4; i < 10; i++) {
         func_800779e4(0, i, 0);
-        func_80079bc8(0, i, &ovl1_D_800bda34);
-        func_80077ca4(0, i, 1.0f);
+        Font_SetLayerColour(0, i, &ovl1_D_800bda34);
+        Font_CentreLayer(0, i, 1.0f);
     }
 }
 
@@ -1414,9 +1414,9 @@ void ovl1_func_800a2e74(s32 unused0) {
         text = (text_expr); \
         left = text->positions[0] - 0x22; \
         right = text->positions[text->cols * 2 - 2] + 0x1C; \
-        func_800799b0(0, (base))->positions[0] = left + 2; \
-        func_800799b0(0, (base) + 1)->positions[0] = right - 2; \
-        mark = func_800799b0(0, (base) + 2); \
+        Font_GetLayer(0, (base))->positions[0] = left + 2; \
+        Font_GetLayer(0, (base) + 1)->positions[0] = right - 2; \
+        mark = Font_GetLayer(0, (base) + 2); \
         { \
             u8 medal = D_801216e0[(markIndex) + 0xC]; \
             u16 *t0 = mark->tiles; u16 *t = (u16 *)((u32)t0 | (((u32)medal << 1) & 1U)); t0[0] = (medal != 0) ? (t[1] = func_80079d9c(0, medal + 1)) : (t[1] = 0xFFFF); \
@@ -1430,14 +1430,14 @@ void ovl1_func_800a2e74(s32 unused0) {
             a = (u8)(u32)((alpha) * 254.0f); \
         } \
         func_800779e4(0, (base) + 2, a); \
-        func_800590cc(ovl1_D_800bf03c, mark, mark->tiles[0] != 0xFFFF); \
-        func_800779e4(0, (base), (arrowL) ? (u8)(u32)((f32)a * (func_8002b2e0(ovl1_D_800bee74 / 9.0f) * 0.5f + 0.5f)) : 0); \
-        func_800779e4(0, (base) + 1, (arrowR) ? (u8)(u32)((f32)a * (func_8002b2e0(ovl1_D_800bee74 / 9.0f) * 0.5f + 0.5f)) : 0); \
+        LayerPool_SetVisible(ovl1_D_800bf03c, mark, mark->tiles[0] != 0xFFFF); \
+        func_800779e4(0, (base), (arrowL) ? (u8)(u32)((f32)a * (__sinf(ovl1_D_800bee74 / 9.0f) * 0.5f + 0.5f)) : 0); \
+        func_800779e4(0, (base) + 1, (arrowR) ? (u8)(u32)((f32)a * (__sinf(ovl1_D_800bee74 / 9.0f) * 0.5f + 0.5f)) : 0); \
     }
 void ovl1_func_800a3014(u8 index, u8 slot, f32 alpha) {
-    extern void func_800590cc(void *, FontLayer_u13 *, s32);
+    extern void LayerPool_SetVisible(void *, FontLayer_u13 *, s32);
     extern void func_800779e4(s32, u16, u8);
-    extern FontLayer_u13 *func_800799b0(s32, u16);
+    extern FontLayer_u13 *Font_GetLayer(s32, u16);
     extern u32 ovl1_D_800bee30;
     extern void *ovl1_D_800bf03c;
     extern void *ovl1_D_800bf304;
@@ -1453,15 +1453,15 @@ void ovl1_func_800a3014(u8 index, u8 slot, f32 alpha) {
     BRIDGE_PLACE_HIGHLIGHT(func_80079c9c(ovl1_D_800bf304), 7, (u8)slot, arrowL, arrowR, alpha)
 }
 
-void ovl1_func_800a35f4(void) {
+void Bridge_Shutdown(void) {
     extern s32 ovl1_D_800befe0;
     extern s32 ovl1_D_800bf03c;
 
-    func_8008da98();
+    sndSilence();
     do {
 
-    } while (!(func_8008dae0() & 0xFF));
-    func_8000a2a4();
+    } while (!(sndIsIdle() & 0xFF));
+    present_barrier_and_frame_record_drain();
     ovl1_func_800a53c8(ovl1_D_800bf03c, &ovl1_D_800befe0);
     ovl1_func_800a5030();
     func_8005c334();
@@ -1474,7 +1474,7 @@ void ovl1_func_800a3650(f32 arg0) {
 }
 
 void ovl1_func_800a3694(void) {
-    extern void func_80050dc0(s32, s32, s32, s32);
+    extern void Model_SetDrawFlags(s32, s32, s32, s32);
     extern s32 ovl1_D_800befe0;
     extern s32 ovl1_D_800bf03c;
     extern Unk800bf050 ovl1_D_800bf050;
@@ -1482,12 +1482,12 @@ void ovl1_func_800a3694(void) {
     sndSeqVolume(0, 0x190, ovl1_D_800bf040, 1);
     func_8008d91c(0, 0x190, 0xFE);
     if (ovl1_D_800bf310 != 0) {
-        ovl1_func_800aaf9c(ovl1_D_800bf310);
+        Scroller_RequestStop(ovl1_D_800bf310);
     }
-    func_80050dc0(ovl1_D_800bf050.f44, 0, 0x10000000, 0);
-    func_80050dc0(ovl1_D_800bf050.f64, 0, 0x10000000, 0);
-    func_80050e78(ovl1_D_800bf050.f44);
-    func_80050e78(ovl1_D_800bf050.f64);
+    Model_SetDrawFlags(ovl1_D_800bf050.f44, 0, 0x10000000, 0);
+    Model_SetDrawFlags(ovl1_D_800bf050.f64, 0, 0x10000000, 0);
+    Particle_UncacheModel(ovl1_D_800bf050.f44);
+    Particle_UncacheModel(ovl1_D_800bf050.f64);
     func_800166d8(1);
-    ovl1_func_800a519c(ovl1_D_800bf03c, &ovl1_D_800befe0, 24.0f);
+    Fade_Begin(ovl1_D_800bf03c, &ovl1_D_800befe0, 24.0f);
 }

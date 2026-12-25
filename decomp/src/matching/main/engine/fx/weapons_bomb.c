@@ -284,38 +284,38 @@ extern u16 D_8012a308[];
 
 extern void func_80013f98(Vec3f *, Vec3f *, Vec3f *);
 extern void func_8001721c(Quat *, Vec3f *, Vec3f *);
-extern f32 func_80017de4(f32);
-extern void func_800183d4(Quat *, Vec3f *, f32);
-extern f32 func_800188d0(Vec3f *);
-extern void func_80051770(Vec3f *);
+extern f32 math_acos_via_asin_complement(f32);
+extern void drive_trig_pair_step(Quat *, Vec3f *, f32);
+extern f32 hal_VecNormalize(Vec3f *);
+extern void basis_orthonormalize(Vec3f *);
 extern void *gsys_malloc(u32 size, s32 flags);
-extern f32 func_80025000(f32 x);
+extern f32 __cosf(f32 x);
 extern u16 func_800359c8(GameObj *obj);
 extern void func_80035ba0(u16 node, GameObj *obj);
-extern u16 func_800373bc(void *handler, void *data, s32 flags, u8 priority);
+extern u16 actor_create(void *handler, void *data, s32 flags, u8 priority);
 extern s32 func_80043a9c(GameObj *obj, s16 msg, void *data);
-extern void func_8004f4f0(void *view, SingleInst *inst, ObjFrame *frame, f32 scale);
+extern void Model_Draw(void *view, SingleInst *inst, ObjFrame *frame, f32 scale);
 extern void func_80050af8(ModelDef *def, SingleInst *inst);
-extern void func_80051484(f32 *mat, ObjFrame *frame, Vec3 *scale);
+extern void pose_to_mtx34_vec_scale(f32 *mat, ObjFrame *frame, Vec3 *scale);
 extern void func_800564c0(Vec3 *pos, s32 type);
 extern void func_80058b64(Vec3 *pos);
-extern u8 func_8006933c(Vec3 *pos, Vec3 *fwd, u16 ownerId, s32 a3);
-extern void func_800866c0(void *em, Vec3 *pos, Vec3 *vel, f32 a3, f32 a4, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9);
+extern u8 weapon_impact_fx_spawn(Vec3 *pos, Vec3 *fwd, u16 ownerId, s32 a3);
+extern void sndAddEmitterEx(void *em, Vec3 *pos, Vec3 *vel, f32 a3, f32 a4, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9);
 extern void func_800868bc(void *em);
-extern void func_80086958(void *em, Vec3 *pos, Vec3 *vel, s32 a3);
+extern void sndUpdateEmitter(void *em, Vec3 *pos, Vec3 *vel, s32 a3);
 extern void *func_800020c0(s32, s32);
 extern void func_80007ff0(void *, s32, s32);
-extern u8 func_8001780c(void *, void *, Vec3f *, f32, void *);
-extern s32 func_8005e338(f32, f32, void *);
-extern void func_8006a0b4(Vec3f *, f32);
-extern void func_8006c388(Vec3f *, f32, f32, f32, f32, f32);
+extern u8 frustum_sphere_test(void *, void *, Vec3f *, f32, void *);
+extern s32 World_GetSurfaceType(f32, f32, void *);
+extern void ground_shockwave_spawn(Vec3f *, f32);
+extern void water_splash_spawn(Vec3f *, f32, f32, f32, f32, f32);
 
-void func_80053e80(LaserObj *arg0, f32 arg1) {
-    extern f32 func_800188a4(Vec3f *);
-    extern f32 func_80018960(Vec3f *, Vec3f *);
+void Laser_Home(LaserObj *arg0, f32 arg1) {
+    extern f32 vec3_length(Vec3f *);
+    extern f32 three_component_dot_product(Vec3f *, Vec3f *);
     extern u16 func_80036ff8(u16, s32);
-    extern TargetObj *func_8003750c(u16);
-    extern void func_8005f6bc(s32, Mtx3x4 *);
+    extern TargetObj *Obj_Get(u16);
+    extern void coll_model_world_center_get(s32, Mtx3x4 *);
 
     Mtx3x4 mtx;
     Vec3f toTarget;
@@ -326,34 +326,34 @@ void func_80053e80(LaserObj *arg0, f32 arg1) {
         u16 handle = func_80036ff8(arg0->targetId, 0);
 
         if (handle != 0xFFFF) {
-            TargetObj *tgt = func_8003750c(handle);
+            TargetObj *tgt = Obj_Get(handle);
             mtx = *tgt->mtx;
             if (tgt->fC != 0) {
-                func_8005f6bc(tgt->fC, &mtx);
+                coll_model_world_center_get(tgt->fC, &mtx);
             }
 
             toTarget.x = mtx.pos.x - arg0->pos.x;
             toTarget.y = mtx.pos.y - arg0->pos.y;
             toTarget.z = mtx.pos.z - arg0->pos.z;
             func_80013f98(&axis, &arg0->dir, &toTarget);
-            if (func_800188a4(&axis) > 0.00001f) {
+            if (vec3_length(&axis) > 0.00001f) {
                 f32 maxAngle = arg0->turnRate * 30.0f * arg1;
                 f32 angle;
 
-                func_800188d0(&toTarget);
-                angle = func_80017de4(func_80018960(&toTarget, &arg0->dir)) * 57.29578f;
+                hal_VecNormalize(&toTarget);
+                angle = math_acos_via_asin_complement(three_component_dot_product(&toTarget, &arg0->dir)) * 57.29578f;
                 if (angle > maxAngle) {
                     angle = maxAngle;
                 } else if (angle < -maxAngle) {
                     angle = -maxAngle;
                 }
-                func_800183d4(&rot, &axis, angle);
+                drive_trig_pair_step(&rot, &axis, angle);
                 func_8001721c(&rot, &arg0->dir, &toTarget);
                 arg0->dir = toTarget;
                 func_8001721c(&rot, &arg0->up, &toTarget);
                 arg0->up = toTarget;
-                func_80051770(&arg0->pos);
-                if (func_80018960(&arg0->initDir, &arg0->dir) <= arg0->maxDot) {
+                basis_orthonormalize(&arg0->pos);
+                if (three_component_dot_product(&arg0->initDir, &arg0->dir) <= arg0->maxDot) {
                     arg0->homing = 0;
                 }
             }
@@ -368,10 +368,10 @@ void func_80053e80(LaserObj *arg0, f32 arg1) {
 
 #define NULL ((void *)0)
 static __inline__ u16 Laser_FindTargetAhead(ObjBody *src, f32 lead, u16 ignoreId, u16 list, WorldHit *out) {
-    extern u16 func_800362c4(void *iter);
+    extern u16 List_Next(void *iter);
     extern u16 func_80036ff8(u16 list, void *iter);
-    extern GameObj *func_8003750c(u16 id);
-    extern s32 func_8005f388(void *inst, ObjFrame *frame, Vec3 *delta, WorldHit *hit);
+    extern GameObj *Obj_Get(u16 id);
+    extern s32 coll_ray_vs_model(void *inst, ObjFrame *frame, Vec3 *delta, WorldHit *hit);
 
     u32 iter[2];
     Vec3 delta;
@@ -386,9 +386,9 @@ static __inline__ u16 Laser_FindTargetAhead(ObjBody *src, f32 lead, u16 ignoreId
     cur = func_80036ff8(list, iter);
     while (cur != 0xFFFF) {
         if (ignoreId == 0xFFFF || ignoreId != cur) {
-            GameObj *t = func_8003750c(cur);
+            GameObj *t = Obj_Get(cur);
             if (t->inst != NULL) {
-                if (func_8005f388(t->inst, &src->frame, &delta, out) != 0) {
+                if (coll_ray_vs_model(t->inst, &src->frame, &delta, out) != 0) {
                     if (out->frac < bestFrac) {
                         bestFrac = out->frac;
                         best = cur;
@@ -396,7 +396,7 @@ static __inline__ u16 Laser_FindTargetAhead(ObjBody *src, f32 lead, u16 ignoreId
                 }
             }
         }
-        cur = func_800362c4(iter);
+        cur = List_Next(iter);
     }
     return best;
 }
@@ -413,20 +413,20 @@ static __inline__ u16 Laser_Probe(LaserVars *v, f32 dt, WorldHit *hit) {
     return Laser_FindTargetAhead(&v->body, lead, ignore, D_8012a14c, hit);
 }
 
-s32 func_800540d4(GameObj *obj, u16 msg, void *data) {
+s32 Laser_Create(GameObj *obj, u16 msg, void *data) {
     extern PlayerStats D_80121748;
     extern u8 D_80128c28[];
     extern u16 D_8012a138;
-    extern f32 func_800188a4(Vec3 *v);
-    extern f32 func_80018960(Vec3 *a, Vec3 *b);
+    extern f32 vec3_length(Vec3 *v);
+    extern f32 three_component_dot_product(Vec3 *a, Vec3 *b);
     extern u16 func_80035a54(u16 list, GameObj *obj);
-    extern void func_80035cac(u16 id, s32 msg, void *data);
+    extern void actor_send_msg(u16 id, s32 msg, void *data);
     extern void func_80036144(u16 id);
     extern u16 func_80036ff8(u16 list, void *iter);
-    extern GameObj *func_8003750c(u16 id);
-    extern f32 func_8005c7e0(f32 x, f32 z, void *cache, void *outNorm);
+    extern GameObj *Obj_Get(u16 id);
+    extern f32 World_GetHeight(f32 x, f32 z, void *cache, void *outNorm);
     extern u16 func_800613c4(s32 player);
-    extern void func_800864bc(void *em, Vec3 *pos, Vec3 *vel, f32 a3, f32 a4, s32 a5, s32 a6, s32 a7, s32 a8);
+    extern void sndAddEmitter(void *em, Vec3 *pos, Vec3 *vel, f32 a3, f32 a4, s32 a5, s32 a6, s32 a7, s32 a8);
 
     LaserVars *v = (LaserVars *)obj->data;
     DLightParams lp;
@@ -511,11 +511,11 @@ s32 func_800540d4(GameObj *obj, u16 msg, void *data) {
             p->flags = 0;
         }
         if (p->flags != 0) {
-            if (v->ownerId != player && func_80018960(&D_80092e1c, &v->body.frame.fwd) <= -0.17364810407161713f) {
+            if (v->ownerId != player && three_component_dot_product(&D_80092e1c, &v->body.frame.fwd) <= -0.17364810407161713f) {
                 QueryMsg query;
                 query.a = 0xFFFF;
                 query.b = -1;
-                func_80035cac(v->ownerId, 11, &query);
+                actor_send_msg(v->ownerId, 11, &query);
                 if (query.b == 13) {
                     func_800564c0(&v->body.frame.pos, 0xB0);
                 }
@@ -530,7 +530,7 @@ s32 func_800540d4(GameObj *obj, u16 msg, void *data) {
                 lp.colour2 = (u8)(D_80092dc0[v->type] + 0x10);
                 lp.rate = 60.0f;
                 lp.flags = 0x100;
-                v->lightId = func_800373bc(func_80043a9c, &lp, 2, (u8)(obj->priority + 10));
+                v->lightId = actor_create(func_80043a9c, &lp, 2, (u8)(obj->priority + 10));
             }
         } else {
             v->lightId = 0xFFFF;
@@ -544,7 +544,7 @@ s32 func_800540d4(GameObj *obj, u16 msg, void *data) {
         case 4:
         case 5:
             if (v->targetList != 0xFFFF && func_80036ff8(v->targetList, NULL) != 0xFFFF) {
-                func_80035ba0(v->targetNode, func_8003750c(v->targetNode));
+                func_80035ba0(v->targetNode, Obj_Get(v->targetNode));
             }
             break;
         }
@@ -640,7 +640,7 @@ s32 func_800540d4(GameObj *obj, u16 msg, void *data) {
                 m.type = v->type & 0x1F;
                 m.damage = v->damage;
                 m.pos = &hit.pos;
-                func_80035cac(hitId, 5, &m);
+                actor_send_msg(hitId, 5, &m);
                 if (m.sourceId == 0xFFFF) {
                     func_80058b64(&hit.pos);
                     goto sound;
@@ -648,7 +648,7 @@ s32 func_800540d4(GameObj *obj, u16 msg, void *data) {
             }
 
             if (!(v->type & 0x80)) {
-                groundHit = (func_8005c7e0(v->body.frame.pos.x, v->body.frame.pos.z, D_80128c28, NULL) <= v->body.frame.pos.y);
+                groundHit = (World_GetHeight(v->body.frame.pos.x, v->body.frame.pos.z, D_80128c28, NULL) <= v->body.frame.pos.y);
             }
         }
 
@@ -658,15 +658,15 @@ s32 func_800540d4(GameObj *obj, u16 msg, void *data) {
             tmp.x = v->body.frame.pos.x - v->body.vel.x * *dtp;
             tmp.y = v->body.frame.pos.y - v->body.vel.y * *dtp;
             tmp.z = v->body.frame.pos.z - v->body.vel.z * *dtp;
-            waterImpact = func_8006933c(&tmp, &v->body.frame.fwd, v->ownerId, 0);
+            waterImpact = weapon_impact_fx_spawn(&tmp, &v->body.frame.fwd, v->ownerId, 0);
         sound:
             tmp.x = 0.0f;
             tmp.y = 0.0f;
             tmp.z = 0.0f;
             if (!waterImpact) {
-                func_800864bc(NULL, &v->body.frame.pos, &tmp, 24.0f, 0.5f, 0, 0xB, 0x78, 0x1E);
+                sndAddEmitter(NULL, &v->body.frame.pos, &tmp, 24.0f, 0.5f, 0, 0xB, 0x78, 0x1E);
             } else {
-                func_800864bc(NULL, &v->body.frame.pos, &tmp, 18.0f, 0.5f, 0, 0x73, 0x78, 0x1E);
+                sndAddEmitter(NULL, &v->body.frame.pos, &tmp, 18.0f, 0.5f, 0, 0x73, 0x78, 0x1E);
             }
             func_80036144(obj->id);
             return 1;
@@ -675,7 +675,7 @@ s32 func_800540d4(GameObj *obj, u16 msg, void *data) {
         {
             u32 t = v->type & 0x1F;
             if (t == 4 || t == 5 || t == 1) {
-                func_80053e80(v, *dtp);
+                Laser_Home(v, *dtp);
             }
         }
 
@@ -689,7 +689,7 @@ s32 func_800540d4(GameObj *obj, u16 msg, void *data) {
             lp.pos.z = v->body.frame.pos.z;
             lp.radius = 1.3f;
             lp.flags = 1;
-            func_80035cac(v->lightId, 0x1000, &lp);
+            actor_send_msg(v->lightId, 0x1000, &lp);
         }
 
         d = v->body.frame.pos.x - D_8012a6f8.x;
@@ -705,18 +705,18 @@ s32 func_800540d4(GameObj *obj, u16 msg, void *data) {
                 D_8012a304[D_8012a300++] = v->soundSlot;
                 v->soundSlot = 0xFF;
             } else {
-                func_80086958(&D_8012a1f0[v->soundSlot], &v->body.frame.pos, &v->body.vel, 0x50);
+                sndUpdateEmitter(&D_8012a1f0[v->soundSlot], &v->body.frame.pos, &v->body.vel, 0x50);
             }
         } else if (D_8012a300 != 0 && dist2 < 2.25f) {
             v->soundSlot = D_8012a304[--D_8012a300];
-            func_800866c0(&D_8012a1f0[v->soundSlot], &v->body.frame.pos, &v->body.vel, 1.5f, 0.5f, 0xF, 0x28, 0xA, 0x50, 0x14);
+            sndAddEmitterEx(&D_8012a1f0[v->soundSlot], &v->body.frame.pos, &v->body.vel, 1.5f, 0.5f, 0xF, 0x28, 0xA, 0x50, 0x14);
         }
         break;
     }
 
     case 4:
-        func_80051484(v->inst.mat, &v->body.frame, &v->size);
-        func_8004f4f0(*(void **)data, &v->inst, &v->body.frame, 1.0f);
+        pose_to_mtx34_vec_scale(v->inst.mat, &v->body.frame, &v->size);
+        Model_Draw(*(void **)data, &v->inst, &v->body.frame, 1.0f);
         break;
 
     case 10: {
@@ -732,7 +732,7 @@ s32 func_800540d4(GameObj *obj, u16 msg, void *data) {
         }
         case 2:
             if (mm->value != 0.0f) {
-                v->lifetime = mm->value / func_800188a4(&v->body.vel);
+                v->lifetime = mm->value / vec3_length(&v->body.vel);
             }
             if (mm->mode != 0) {
                 v->type |= 0x80;
@@ -756,13 +756,13 @@ s32 func_800540d4(GameObj *obj, u16 msg, void *data) {
             if (v->targetList == 0xFFFF) {
                 break;
             }
-            v->targetNode = func_80035a54(v->targetList, func_8003750c(mm->targetId));
+            v->targetNode = func_80035a54(v->targetList, Obj_Get(mm->targetId));
             if (v->targetNode == 0xFFFF) {
                 break;
             }
             v->homing = 1;
             v->homeDir = v->body.frame.fwd;
-            v->homeCone = func_80025000(mm->coneDeg * 0.01745329238474369f);
+            v->homeCone = __cosf(mm->coneDeg * 0.01745329238474369f);
             v->homeRate = mm->turnRate;
             break;
         }
@@ -784,12 +784,12 @@ s32 func_800540d4(GameObj *obj, u16 msg, void *data) {
     return 1;
 }
 
-void func_800551ac(Bomb_800551ac *arg0, u16 arg1) {
-    extern s32 func_80035cac(u16, u32, void *);
-    extern u16 func_800362c4(Iter_800551ac *);
+void Bomb_DamageArea(Bomb_800551ac *arg0, u16 arg1) {
+    extern s32 actor_send_msg(u16, u32, void *);
+    extern u16 List_Next(Iter_800551ac *);
     extern u16 func_80036ff8(u16, Iter_800551ac *);
-    extern Obj_800551ac *func_8003750c(u16);
-    extern void func_8005f6bc(void *, Vec3_800551ac *);
+    extern Obj_800551ac *Obj_Get(u16);
+    extern void coll_model_world_center_get(void *, Vec3_800551ac *);
     extern u16 D_8012a14c;
 
     Iter_800551ac it;
@@ -803,10 +803,10 @@ void func_800551ac(Bomb_800551ac *arg0, u16 arg1) {
     id = func_80036ff8(D_8012a14c, &it);
     while (id != 0xFFFF) {
         if (id != arg1) {
-            void *inst = func_8003750c(id)->inst;
+            void *inst = Obj_Get(id)->inst;
             if (inst != NULL) {
                 f32 r, d2;
-                func_8005f6bc(inst, &delta);
+                coll_model_world_center_get(inst, &delta);
                 delta.x -= arg0->pos.x;
                 delta.y -= arg0->pos.y;
                 delta.z -= arg0->pos.z;
@@ -814,25 +814,25 @@ void func_800551ac(Bomb_800551ac *arg0, u16 arg1) {
                 d2 = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
                 if (d2 <= r * r) {
                     msg.dmg = (u32)((f32)arg0->damage * sqrtf((r - sqrtf(d2)) / r));
-                    func_80035cac(id, 5, &msg);
+                    actor_send_msg(id, 5, &msg);
                 }
             }
         }
-        id = func_800362c4(&it);
+        id = List_Next(&it);
     }
 }
 
-s32 func_80055338(GameObj_u3 *arg0, u16 arg1, void *arg2) {
+s32 bomb_actor_handler(GameObj_u3 *arg0, u16 arg1, void *arg2) {
     extern void func_80035a54(u16, GameObj_u3 *);
-    extern void func_80035cac(u16, s32, void *);
+    extern void actor_send_msg(u16, s32, void *);
     extern void func_80036144(u16);
-    extern u16 func_800362c4(void *);
+    extern u16 List_Next(void *);
     extern u16 func_80036ff8();
-    extern TargetObj_u3 *func_8003750c(u16);
-    extern f32 func_8005c7e0(f32, f32, void *, s32);
-    extern s32 func_8005f388(void *, BombRay *, Vec3f *, HitResult *);
+    extern TargetObj_u3 *Obj_Get(u16);
+    extern f32 World_GetHeight(f32, f32, void *, s32);
+    extern s32 coll_ray_vs_model(void *, BombRay *, Vec3f *, HitResult *);
     extern u16 func_800613c4(s32);
-    extern void func_800864bc(s32, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
+    extern void sndAddEmitter(s32, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
     extern s32 D_80121748[];
     extern s32 D_80128c28;
     extern u16 D_8012a138[];
@@ -894,11 +894,11 @@ s32 func_80055338(GameObj_u3 *arg0, u16 arg1, void *arg2) {
         case 2:
             if (bv->hit != 0) {
                 func_80007ff0(&tmpVec, 0, sizeof(Vec3f));
-                func_8006a0b4(&bv->pos, 1.0f);
+                ground_shockwave_spawn(&bv->pos, 1.0f);
                 if (bv->weaponType == 8) {
-                    func_800864bc(0, &bv->pos, &tmpVec, 24.0f, 0.4f, 0, 0x20, 0x78, 0x50);
+                    sndAddEmitter(0, &bv->pos, &tmpVec, 24.0f, 0.4f, 0, 0x20, 0x78, 0x50);
                 } else {
-                    func_800864bc(0, &bv->pos, &tmpVec, 24.0f, 0.4f, 0, 0x6D, 0x78, 0x50);
+                    sndAddEmitter(0, &bv->pos, &tmpVec, 24.0f, 0.4f, 0, 0x6D, 0x78, 0x50);
                 }
             }
             return 1;
@@ -955,15 +955,15 @@ s32 func_80055338(GameObj_u3 *arg0, u16 arg1, void *arg2) {
             if (curId != 0xFFFF) {
                 do {
                     if (skipId == 0xFFFF || skipId != curId) {
-                        void *col = func_8003750c(curId)->collider;
-                        if (col != NULL && func_8005f388(col, &ray, &msg.iter.delta, pHit) != 0) {
+                        void *col = Obj_Get(curId)->collider;
+                        if (col != NULL && coll_ray_vs_model(col, &ray, &msg.iter.delta, pHit) != 0) {
                             if (pHit->t < bestT) {
                                 bestT = pHit->t;
                                 bestId = curId;
                             }
                         }
                     }
-                    curId = func_800362c4(&msg.iter);
+                    curId = List_Next(&msg.iter);
                 } while (curId != 0xFFFF);
             }
 
@@ -977,20 +977,20 @@ s32 func_80055338(GameObj_u3 *arg0, u16 arg1, void *arg2) {
                 msg.dmg.weaponType = bv->weaponType;
                 msg.dmg.damage = bv->damage;
                 msg.dmg.hit = &hit;
-                func_80035cac(curId, 5, &msg.dmg);
+                actor_send_msg(curId, 5, &msg.dmg);
                 bv->hit = 1;
                 goto explode;
             }
 
-            groundY = func_8005c7e0(bv->pos.x, bv->pos.z, &D_80128c28, 0);
+            groundY = World_GetHeight(bv->pos.x, bv->pos.z, &D_80128c28, 0);
             if (groundY <= bv->pos.y) {
                 bv->pos.y = groundY;
-                if (func_8005e338(bv->pos.x, bv->pos.z, &D_80128c28) == 1) {
-                    func_8006c388(&bv->pos, 0.6f, 1.2f, 1.0f, 2.0f, 0.5f);
+                if (World_GetSurfaceType(bv->pos.x, bv->pos.z, &D_80128c28) == 1) {
+                    water_splash_spawn(&bv->pos, 0.6f, 1.2f, 1.0f, 2.0f, 0.5f);
                 }
             explode:
                 if (bv->blastRadius > 0.0f) {
-                    func_800551ac(bv, curId);
+                    Bomb_DamageArea(bv, curId);
                 }
                 bv->hit = 1;
                 func_80036144(arg0->id);
@@ -1001,7 +1001,7 @@ s32 func_80055338(GameObj_u3 *arg0, u16 arg1, void *arg2) {
 
         case 4: {
             DrawCtx *ctx = (DrawCtx *)arg2;
-            if (func_8001780c(ctx->view, NULL, &bv->pos, 0.5f, NULL)) {
+            if (frustum_sphere_test(ctx->view, NULL, &bv->pos, 0.5f, NULL)) {
                 HalSprite *head;
                 s32 i;
                 bv->spr.pos[0] = (s16)(s32)((bv->pos.x - ctx->camPos.x) * 256.0f);

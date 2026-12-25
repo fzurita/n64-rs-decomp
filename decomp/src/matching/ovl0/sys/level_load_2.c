@@ -28,9 +28,9 @@ extern s32 ovl0_D_800fda08;
 extern u16 ovl0_D_800fdb98;
 
 extern s32 sprintf(char *, const char *, ...);
-extern s16 func_800373bc(void *, void *, s32, s32);
-extern void func_8004dcec(const char *, s32, s32, s32);
-extern u8 func_8004e608(const char *);
+extern s16 actor_create(void *, void *, s32, s32);
+extern void hob_model_load(const char *, s32, s32, s32);
+extern u8 Model_Exists(const char *);
 extern void ovl0_func_800b8150(void);
 extern void ovl0_func_800c3b78(void);
 extern void func_80036fc8(void);
@@ -41,7 +41,7 @@ extern void func_8003ee88(void);
 extern void func_8004c27c(void);
 extern void func_8004d0d4(void);
 extern void func_8004db40(void);
-extern void func_80050a38(void);
+extern void hob_model_shutdown(void);
 extern void func_80056404(void);
 extern void func_8005a32c(void);
 extern void func_8005b2e0(void);
@@ -49,14 +49,14 @@ extern void func_8005b300(void);
 extern void func_8005c270(void);
 extern void func_8005c334(void);
 extern void ovl0_func_800b8bf0(void);
-extern void ovl0_func_800ddfd4(void);
-extern void ovl0_func_800e1600(void);
+extern void actor_ai_pool_shutdown(void);
+extern void SongMgr_Shutdown(void);
 extern void ovl0_func_800ebb2c(void);
-extern s32 func_8005c4d0();
+extern s32 speech_is_idle();
 extern void func_80007ff0(void *, s32, s32);
-extern void ovl0_func_800b58a8(void *, f32);
-extern s32 func_80035cac(u16, s32, s32);
-extern s32 func_8005c3e0(void);
+extern void hud_craft_color_set(void *, f32);
+extern s32 actor_send_msg(u16, s32, s32);
+extern s32 speech_resume(void);
 extern u16 func_800613c4(u8);
 extern void ovl0_func_800b5878(void);
 extern s32 ovl0_func_800b8bb8(void);
@@ -64,7 +64,7 @@ extern void ovl0_func_800de89c(void);
 extern s32 ovl0_func_800e1674(void);
 extern void func_8008d91c(s32, s32, s32);
 
-void ovl0_func_800ed280(s32 *arg0) {
+void GameLoop_CreatePlayerCraft(s32 *arg0) {
     char buf[0x50];
     f32 id[8];
     s32 i;
@@ -74,37 +74,37 @@ void ovl0_func_800ed280(s32 *arg0) {
     if (D_80121740 == 0x14) {
         D_80128988[0].f294 = 0;
         sprintf(buf, "imp_stuff/atst_hi");
-        func_8004dcec(buf, 0, 0, 0);
+        hob_model_load(buf, 0, 0, 0);
         id[0] = 0.0f;
-        func_800373bc((void *)&ovl0_func_800c3b78, id, 2, 0x64);
+        actor_create((void *)&ovl0_func_800c3b78, id, 2, 0x64);
         sprintf(buf, "pl_crafts/%s", ovl0_D_800fbcec[0]);
-        func_8004dcec(buf, 0, 0, 0);
-        D_80128988[0].f292 = func_800373bc((void *)&ovl0_func_800b8150, id, 4, 0x64);
+        hob_model_load(buf, 0, 0, 0);
+        D_80128988[0].f292 = actor_create((void *)&ovl0_func_800b8150, id, 4, 0x64);
         return;
     }
     for (i = 0; i < 1; i++) {
         Player2A0 *p = &D_80128988[i];
         if (p->active != 0) {
             p->f294 = arg0[i];
-            if (!func_8004e608(ovl0_D_800fcf90[p->f294])) {
+            if (!Model_Exists(ovl0_D_800fcf90[p->f294])) {
                 sprintf(buf, "%s/%s", (p->f294 != 6) ? "pl_crafts" : "imp_stuff", ovl0_D_800fcf90[p->f294]);
                 if (p->f294 == 3 && (D_80121710.f18 & 2)) {
                     __builtin_memcpy(buf, "pl_crafts/rmobil", 17);
                 }
-                func_8004dcec(buf, 0, 1, 0x10000);
+                hob_model_load(buf, 0, 1, 0x10000);
             }
             id[0] = (f32)i;
-            func_800373bc(ovl0_D_800fcfb4[p->f294], id, 4, 0x64);
-            if (!func_8004e608(ovl0_D_800fbcec[p->f294])) {
+            actor_create(ovl0_D_800fcfb4[p->f294], id, 4, 0x64);
+            if (!Model_Exists(ovl0_D_800fbcec[p->f294])) {
                 sprintf(buf, "pl_crafts/%s", ovl0_D_800fbcec[p->f294]);
-                func_8004dcec(buf, 0, 1, 0x10000);
+                hob_model_load(buf, 0, 1, 0x10000);
             }
-            p->f292 = func_800373bc((void *)&ovl0_func_800b8150, id, 4, 0x64);
+            p->f292 = actor_create((void *)&ovl0_func_800b8150, id, 4, 0x64);
         }
     }
 }
 
-void ovl0_func_800ed590(void) {
+void level_unload_cleanup(void) {
     extern void ovl0_func_800e0c70(f32);
 
     if ((D_80121748 = (u32)D_80121774) >= 0x1735U) {
@@ -122,18 +122,18 @@ void ovl0_func_800ed590(void) {
     func_8005b2e0();
     func_8005b300();
     func_8004c27c();
-    func_80050a38();
+    hob_model_shutdown();
     func_80036fc8();
     func_8003ee88();
     func_8003ca98();
-    ovl0_func_800e1600();
+    SongMgr_Shutdown();
     ovl0_func_800ebb2c();
     ovl0_func_800b8bf0();
-    ovl0_func_800ddfd4();
+    actor_ai_pool_shutdown();
 }
 
 void ovl0_func_800ed6ac(void) {
-    if ((ovl0_D_800fe5e0 == 0) && (func_8005c4d0() != 0)) {
+    if ((ovl0_D_800fe5e0 == 0) && (speech_is_idle() != 0)) {
         D_801216e4 = 2;
         ovl0_D_800fe5d0 |= 1;
         ovl0_D_800fe5e0 += 1;
@@ -141,7 +141,7 @@ void ovl0_func_800ed6ac(void) {
 }
 
 void ovl0_func_800ed708(void) {
-    if ((ovl0_D_800fe5e0 == 0) && (func_8005c4d0() != 0)) {
+    if ((ovl0_D_800fe5e0 == 0) && (speech_is_idle() != 0)) {
         D_801216e4 = 1;
         ovl0_D_800fe5d0 |= 1;
         ovl0_D_800fe5e0 += 1;
@@ -159,7 +159,7 @@ void ovl0_func_800ed76c(f32 arg0) {
     sp10[3] = 0xFF;
     if (ovl0_D_800fe5dc > 0.5f) {
         if ((ovl0_D_800fe5dc - arg0) <= 0.5f) {
-            ovl0_func_800b58a8(sp10, 2.0f);
+            hud_craft_color_set(sp10, 2.0f);
         }
     }
     ovl0_D_800fe5dc -= arg0;
@@ -174,13 +174,13 @@ void ovl0_func_800ed810(f32 arg0) {
         if (ovl0_D_800fe5dc > 7.0f) { ovl0_D_800fe5e0 = 1; return; }
     }
     if (ovl0_D_800fe5e0 == 1) {
-        func_80035cac(func_800613c4(ovl0_D_800fe608), 0xC, 0);
+        actor_send_msg(func_800613c4(ovl0_D_800fe608), 0xC, 0);
         ovl0_D_800fe5dc = 0.0f;
         ovl0_D_800fe5e0 = 2;
     } else if (ovl0_D_800fe5e0 == 2) {
         if (ovl0_D_800fe5dc >= 1.0f) {
             ovl0_func_800b5878(); ovl0_func_800b8bb8(); ovl0_func_800e1674();
-            ovl0_func_800de89c(); func_8005c270(); func_8005c3e0(); ovl0_D_800fe610 = 0;
+            ovl0_func_800de89c(); func_8005c270(); speech_resume(); ovl0_D_800fe610 = 0;
         }
     }
 }

@@ -185,34 +185,34 @@ extern u16 D_8012a588[];
 extern s32 ovl0_D_800fccac;
 extern s32 D_801288b4;
 
-extern void func_8000227c(void *);
+extern void heap_free(void *);
 extern s32 func_80003b60(void);
-extern void func_80017e4c(Mat34 *, f32, f32, f32);
+extern void vec3_add_inplace(Mat34 *, f32, f32, f32);
 extern void func_80017edc(Mat34 *, f32);
 extern void func_80017f78(Mat34 *, f32);
-extern void func_80018014(Mat34 *, f32);
-extern void func_800180f0(Mat34 *, f32, f32, f32);
-extern f32 func_800188a4(Vec3 *);
-extern void func_800188d0(Vec3 *);
+extern void rot_matrix_angle_fill(Mat34 *, f32);
+extern void hal_MtxSetScale(Mat34 *, f32, f32, f32);
+extern f32 vec3_length(Vec3 *);
+extern void hal_VecNormalize(Vec3 *);
 extern u16 func_80035a54(u16, GameObj *);
 extern void func_80035ba0(u16, GameObj *);
 extern void func_80036144(u16);
-extern GameObj *func_8003750c(u16);
-extern AreaActor *func_8003eed8(const u8 *);
+extern GameObj *Obj_Get(u16);
+extern AreaActor *Actor_Find(const u8 *);
 extern s32 func_8003f0d0(TrooperVars *);
 extern void func_8004c3a0(u16, f32);
 extern s16 func_8004c418(u16);
-extern ModelInst *func_8004e714(const char *);
-extern void func_8004f000(ModelInst *);
-extern void func_8004f4f0(void *, ModelInst *, TrooperVars *, f32);
-extern void func_800513b0(Mat34 *, TrooperVars *, f32);
+extern ModelInst *hob_inst_create(const char *);
+extern void hob_inst_destroy(ModelInst *);
+extern void Model_Draw(void *, ModelInst *, TrooperVars *, f32);
+extern void pose_to_mtx34_scaled(Mat34 *, TrooperVars *, f32);
 extern void func_800515d8(TrooperVars *, f32, f32, f32);
-extern void func_80058ba0(TrooperVars *, f32);
+extern void ion_spark_spawn(TrooperVars *, f32);
 extern void func_8005a334(s32, s32, s32, s32, s32, s32);
-extern f32 func_8005c7e0(f32, f32, void *, s32);
-extern Shadow *func_80060798(f32, f32, s32);
-extern void func_80060948(void *, void *, TrooperVars *, Shadow *);
-extern void func_80061124(TrooperVars *, f32, f32, s32);
+extern f32 World_GetHeight(f32, f32, void *, s32);
+extern Shadow *shadow_mesh_alloc(f32, f32, s32);
+extern void shadow_mesh_submit(void *, void *, TrooperVars *, Shadow *);
+extern void shadow_spawn_static_decal(TrooperVars *, f32, f32, s32);
 extern void ovl0_func_8009b9b0(TrooperVars *, f32, u8 *);
 extern void ovl0_func_800d8c40(TrooperVars *, f32);
 extern void ovl0_func_800d8e00(TrooperVars *, f32);
@@ -224,7 +224,7 @@ extern void ovl0_func_800e1840(GameObj *, void *);
 extern u8 ovl0_func_800e18a0(AiRec *, s32, s32, f32);
 extern u8 ovl0_func_800e217c(AiRec *);
 extern u8 ovl0_func_800e226c(AiRec *);
-extern void ovl0_func_800e3968(AiRec *, s32, TrooperActor *, s32, s32 *);
+extern void Ai_OnDestroyed(AiRec *, s32, TrooperActor *, s32, s32 *);
 extern s32 ovl0_func_800e3bd8(AiRec *);
 extern s32 ovl0_func_800e3c0c(AiRec *, u16);
 extern s32 ovl0_func_800e4368(AiRec *);
@@ -232,12 +232,12 @@ extern void ovl0_func_800e4510(AiRec *);
 extern void ovl0_func_800e4590(GameObj *);
 extern void ovl0_func_800e4824(AiRec *, f32, f32, s32);
 extern void ovl0_func_800e4d4c(GameObj *);
-extern void ovl0_func_800eb004(AiRec *, AreaActor *, f32, s32, f32, f32, s32);
+extern void ai_path_attach_ex(AiRec *, AreaActor *, f32, s32, f32, f32, s32);
 extern void ovl0_func_800eb3a4(AiRec *, AreaActor *, f32, f32);
 extern void ovl0_func_800eb454(AiRec *, f32, f32, f32, f32, f32);
 extern void ovl0_func_800eb4a0(AiRec *, AreaActor *, f32, f32);
 extern void ovl0_func_800eb550(AiRec *, f32, f32, f32, f32, f32);
-extern void ovl0_func_800eb59c(AiRec *, f32);
+extern void AiMove_Update(AiRec *, f32);
 extern void ovl0_func_800eb640(AiRec *, f32, u8, u8, u8, s32);
 extern void ovl0_func_800eb67c(AiRec *, s32, s32);
 extern f64 fabs(f64);
@@ -245,7 +245,7 @@ extern void ovl0_func_800e2a60(void *, void *, f32, f32);
 extern s32 ovl0_func_800e3340(void *, void *, s32, f32 *);
 extern u16 ovl0_func_800e4ab8(void *, s32, void *, void *, s32, f32, f32);
 extern s32 ovl0_func_800e3b5c(s32, void *, void *);
-extern s32 ovl0_func_800e4374(s32, s32, s32, s32, f32);
+extern s32 ai_target_cone_init(s32, s32, s32, s32, f32);
 s32 ovl0_func_800da2b0(Wrapper_800da2b0 *arg0);
 void ovl0_func_800da3d0(Wrapper_800da3d0 *arg0);
 
@@ -260,15 +260,15 @@ static __inline__ void call_4824(TrooperVars *obj, f32 t, f32 x, s32 y) {
 }
 
 static inline void Trooper_SwapModel(TrooperVars *trooper, s32 run) {
-    func_8004f000(trooper->inst);
-    trooper->inst = func_8004e714(run ? "gt_strun" : "gt_stsht");
-    func_8003750c(trooper->ai->myId)->inst = trooper->inst;
-    func_800513b0(&trooper->inst->local, trooper, trooper->scale);
+    hob_inst_destroy(trooper->inst);
+    trooper->inst = hob_inst_create(run ? "gt_strun" : "gt_stsht");
+    Obj_Get(trooper->ai->myId)->inst = trooper->inst;
+    pose_to_mtx34_scaled(&trooper->inst->local, trooper, trooper->scale);
 }
 
-s32 ovl0_func_800d92d0(GameObj *obj, u16 msg, void *data) {
-    extern void func_800864bc(s32, TrooperVars *, Vec3 *, f32, f32, s32, s32, s32, s32);
-    extern void ovl0_func_800e431c(AiRec *, s32);
+s32 Trooper_Handler(GameObj *obj, u16 msg, void *data) {
+    extern void sndAddEmitter(s32, TrooperVars *, Vec3 *, f32, f32, s32, s32, s32, s32);
+    extern void Ai_SetMode(AiRec *, s32);
 
     TrooperVars *trooper = obj->data;
 
@@ -342,16 +342,16 @@ s32 ovl0_func_800d92d0(GameObj *obj, u16 msg, void *data) {
                     func_8004c3a0(D_8012a588[6], animRate * a->splineSpeed);
                     break;
             }
-            trooper->inst = func_8004e714(modelName);
+            trooper->inst = hob_inst_create(modelName);
             func_800515d8(trooper, a->euler.x, a->euler.y, a->euler.z);
             trooper->vel.x = trooper->vel.y = trooper->vel.z = 0.0f;
             inv = 1.0f / trooper->inst->def->radius;
             trooper->scale = inv * a->scale.x;
-            func_800180f0(&trooper->inst->local, inv * a->scale.x, inv * a->scale.y, inv * a->scale.z);
+            hal_MtxSetScale(&trooper->inst->local, inv * a->scale.x, inv * a->scale.y, inv * a->scale.z);
             func_80017edc(&trooper->inst->local, a->euler.x);
             func_80017f78(&trooper->inst->local, a->euler.y);
-            func_80018014(&trooper->inst->local, a->euler.z);
-            func_80017e4c(&trooper->inst->local, trooper->pos.x, trooper->pos.y, trooper->pos.z);
+            rot_matrix_angle_fill(&trooper->inst->local, a->euler.z);
+            vec3_add_inplace(&trooper->inst->local, trooper->pos.x, trooper->pos.y, trooper->pos.z);
             obj->frame = trooper;
             obj->inst = trooper->inst;
             trooper->objNode = func_80035a54(D_8012a130[0xE], obj);
@@ -371,10 +371,10 @@ s32 ovl0_func_800d92d0(GameObj *obj, u16 msg, void *data) {
             trooper->dustTimer = 0.0f;
             ovl0_func_800de048(&trooper->ai, 0, obj, ovl0_func_800da3d0, msg != 1 ? altData : NULL);
             if (*pathName != '-') {
-                AreaActor *linkObj = func_8003eed8(pathName);
+                AreaActor *linkObj = Actor_Find(pathName);
                 switch (linkObj->shape) {
                     case 3:
-                        ovl0_func_800eb004(trooper->ai, linkObj, trooper->moveSpeed, trooper->actor->pathStart, trooper->actor->liftDist, trooper->actor->liftRoll, 0);
+                        ai_path_attach_ex(trooper->ai, linkObj, trooper->moveSpeed, trooper->actor->pathStart, trooper->actor->liftDist, trooper->actor->liftRoll, 0);
                         ovl0_func_800eb67c(trooper->ai, 4, 0);
                         break;
                     case 7:
@@ -390,16 +390,16 @@ s32 ovl0_func_800d92d0(GameObj *obj, u16 msg, void *data) {
                             off.x = trooper->pos.x - linkObj->pos.x;
                             off.y = trooper->pos.y - linkObj->pos.y;
                             off.z = trooper->pos.z - linkObj->pos.z;
-                            len = func_800188a4(&off);
+                            len = vec3_length(&off);
                             if (len > linkObj->radius) {
                                 trooper->pos.x = linkObj->pos.x + (off.x * (linkObj->radius / len));
                                 trooper->pos.z = linkObj->pos.z + (off.z * (linkObj->radius / len));
                             }
-                            trooper->pos.y = func_8005c7e0(trooper->pos.x, trooper->pos.z, &D_80128c28, 0);
+                            trooper->pos.y = World_GetHeight(trooper->pos.x, trooper->pos.z, &D_80128c28, 0);
                             trooper->fwd.x = ((f32)(func_80003b60() & 0x7F) - 64.0f) / 64.0f;
                             trooper->fwd.y = 0.0f;
                             trooper->fwd.z = ((f32)(func_80003b60() & 0x7F) - 64.0f) / 64.0f;
-                            func_800188d0(&trooper->fwd);
+                            hal_VecNormalize(&trooper->fwd);
                         }
                         break;
                     case 6:
@@ -408,11 +408,11 @@ s32 ovl0_func_800d92d0(GameObj *obj, u16 msg, void *data) {
                         if (obj->flags & 0x20) {
                             trooper->pos.x = (f32)((f64)linkObj->pos.x + fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / (64.0f / linkObj->sizeX))));
                             trooper->pos.z = (f32)((f64)linkObj->pos.z + fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / (64.0f / linkObj->sizeZ))));
-                            trooper->pos.y = func_8005c7e0(trooper->pos.x, trooper->pos.z, &D_80128c28, 0);
+                            trooper->pos.y = World_GetHeight(trooper->pos.x, trooper->pos.z, &D_80128c28, 0);
                             trooper->fwd.x = ((f32)(func_80003b60() & 0x7F) - 64.0f) / 64.0f;
                             trooper->fwd.y = 0.0f;
                             trooper->fwd.z = ((f32)(func_80003b60() & 0x7F) - 64.0f) / 64.0f;
-                            func_800188d0(&trooper->fwd);
+                            hal_VecNormalize(&trooper->fwd);
                         }
                         break;
                     default:
@@ -420,7 +420,7 @@ s32 ovl0_func_800d92d0(GameObj *obj, u16 msg, void *data) {
                 }
                 ovl0_func_800eb67c(trooper->ai, 4, 0);
             }
-            trooper->shadow = func_80060798(trooper->scale, trooper->scale, 0xA);
+            trooper->shadow = shadow_mesh_alloc(trooper->scale, trooper->scale, 0xA);
             trooper->shadow->fadeHeight = 1.0f;
             trooper->shadow->heightShift = 0.0f;
             trooper->shadow->maxAlpha = 0.8f;
@@ -428,11 +428,11 @@ s32 ovl0_func_800d92d0(GameObj *obj, u16 msg, void *data) {
         }
         case 2: {
             if (trooper->shadow != NULL) {
-                func_8000227c(trooper->shadow);
+                heap_free(trooper->shadow);
             }
-            ovl0_func_800e3968(trooper->ai, ovl0_func_800e3bd8(trooper->ai) <= 0, trooper->actor, 0, &trooper->actor->ev70);
+            Ai_OnDestroyed(trooper->ai, ovl0_func_800e3bd8(trooper->ai) <= 0, trooper->actor, 0, &trooper->actor->ev70);
             ovl0_func_800de144(&trooper->ai);
-            func_8004f000(trooper->inst);
+            hob_inst_destroy(trooper->inst);
             break;
         }
         case 3: {
@@ -450,7 +450,7 @@ s32 ovl0_func_800d92d0(GameObj *obj, u16 msg, void *data) {
                 case 1:
                     trooper->animFrame = func_8004c418(D_8012a588[trooper->kind * 2]);
                     ovl0_func_8009b9b0(trooper, dt, trooper->actor->zones);
-                    ovl0_func_800eb59c(trooper->ai, dt);
+                    AiMove_Update(trooper->ai, dt);
                     if (trooper->kind == 0) {
                         if (D_80121733 != 0) {
                             if (trooper->animFrame >= 2) {
@@ -481,7 +481,7 @@ s32 ovl0_func_800d92d0(GameObj *obj, u16 msg, void *data) {
                         trooper->hasShot = 0;
                     } else {
                         ovl0_func_8009b9b0(trooper, dt, trooper->actor->zones);
-                        ovl0_func_800eb59c(trooper->ai, dt);
+                        AiMove_Update(trooper->ai, dt);
                     }
                     break;
                 case 4:
@@ -498,8 +498,8 @@ s32 ovl0_func_800d92d0(GameObj *obj, u16 msg, void *data) {
                     }
                     break;
                 case 2:
-                    func_80058ba0(trooper, trooper->radius * 3.0f);
-                    func_800864bc(0, trooper, &trooper->vel, 24.0f, 0.5f, 0, 0x4D, 0x78, 0x3C);
+                    ion_spark_spawn(trooper, trooper->radius * 3.0f);
+                    sndAddEmitter(0, trooper, &trooper->vel, 24.0f, 0.5f, 0, 0x4D, 0x78, 0x3C);
                     func_80036144(obj->id);
                     return 1;
                 default:
@@ -519,17 +519,17 @@ s32 ovl0_func_800d92d0(GameObj *obj, u16 msg, void *data) {
         }
         case 4: {
             DrawMsgArgs *args = (DrawMsgArgs *)data;
-            func_800513b0(&trooper->inst->local, trooper, trooper->scale);
-            func_8004f4f0(args->view, trooper->inst, trooper, trooper->radius);
+            pose_to_mtx34_scaled(&trooper->inst->local, trooper, trooper->scale);
+            Model_Draw(args->view, trooper->inst, trooper, trooper->radius);
             if (trooper->shadow != NULL) {
-                func_80060948(args->drawList, args->view, trooper, trooper->shadow);
+                shadow_mesh_submit(args->drawList, args->view, trooper, trooper->shadow);
             }
             break;
         }
         case 5: {
             HitMsg *hit = (HitMsg *)data;
             if (ovl0_func_800e3bd8(trooper->ai) > 0) {
-                func_800864bc(0, trooper, &trooper->vel, 24.0f, 0.5f, 0, 0xB, 0x78, 0x3C);
+                sndAddEmitter(0, trooper, &trooper->vel, 24.0f, 0.5f, 0, 0xB, 0x78, 0x3C);
                 if (ovl0_func_800e4368(trooper->ai) == 1 && D_80121709 == 0) {
                     ovl0_func_800e182c(0x1F4);
                 }
@@ -571,13 +571,13 @@ s32 ovl0_func_800d92d0(GameObj *obj, u16 msg, void *data) {
                                 trooper->radarNode = func_80035a54(D_8012a130[note->f0 == 1 ? 0xD : 0xC], obj);
                             }
                         }
-                        ovl0_func_800e431c(trooper->ai, note->f0);
+                        Ai_SetMode(trooper->ai, note->f0);
                     }
                     break;
                 case 9:
-                    func_800864bc(0, trooper, &trooper->vel, 24.0f, 0.5f, 0, 0x4D, 0x78, 0x3C);
+                    sndAddEmitter(0, trooper, &trooper->vel, 24.0f, 0.5f, 0, 0x4D, 0x78, 0x3C);
                     func_8005a334(trooper->actor->ev78, trooper->actor->ev7C, trooper->actor->ev70, trooper->actor->ev74, trooper->actor->ev80, trooper->actor->ev84);
-                    func_80061124(trooper, trooper->scale, trooper->scale, 0xC);
+                    shadow_spawn_static_decal(trooper, trooper->scale, trooper->scale, 0xC);
                     func_80036144(obj->id);
                     return 1;
                 default:
@@ -595,7 +595,7 @@ s32 ovl0_func_800d92d0(GameObj *obj, u16 msg, void *data) {
 }
 
 s32 ovl0_func_800da2b0(Wrapper_800da2b0 *arg0) {
-    extern s32 func_800864bc(s32, void *, void *, f32, f32, s32, s32, s32, s32);
+    extern s32 sndAddEmitter(s32, void *, void *, f32, f32, s32, s32, s32, s32);
 
     Obj_800da2b0 *s0 = arg0->unk4;
     Transform_800da2b0 sp28;
@@ -608,13 +608,13 @@ s32 ovl0_func_800da2b0(Wrapper_800da2b0 *arg0) {
     res = ovl0_func_800e3340(s0->unk38, &sp28, 0, &sp58);
     if (res == 1) {
         ovl0_func_800e4ab8(s0->unk38, 6, &sp28, &ovl0_D_800fccac, res, 10.0f, sp58);
-        func_800864bc(0, s0, (u8 *)s0 + 0x24, 12.0f, 0.8f, 0, 0x1C, 0x6E, 0x28);
+        sndAddEmitter(0, s0, (u8 *)s0 + 0x24, 12.0f, 0.8f, 0, 0x1C, 0x6E, 0x28);
     }
     return 0;
 }
 
 void ovl0_func_800da3d0(Wrapper_800da3d0 *arg0) {
-    extern void ovl0_func_800e431c(s32, s32);
+    extern void Ai_SetMode(s32, s32);
     extern s32 ovl0_func_800e4674(s32, f32, f32, f32, f32, void *, s32, f32, f32, f32);
 
     Obj_800da3d0 *s0 = arg0->unk4;
@@ -623,10 +623,10 @@ void ovl0_func_800da3d0(Wrapper_800da3d0 *arg0) {
     s0->unk58 = s0->unk34->unk90;
     s0->unk5C = 10.0f;
     ovl0_func_800e3b5c(s0->unk38, s0->unk34->unk6C, s0->unk34);
-    ovl0_func_800e431c(s0->unk38, s0->unk34->unkA0);
+    Ai_SetMode(s0->unk38, s0->unk34->unkA0);
     if (s0->unk60 == 0) {
         Sub_800da3d0 *p = (Sub_800da3d0 *)((u32)(D_801288b4 * 4) + (u32)s0->unk34);
-        ovl0_func_800e4374(s0->unk38, p->unkAC, p->unkB0, p->unkB4, p->unkB8);
+        ai_target_cone_init(s0->unk38, p->unkAC, p->unkB0, p->unkB4, p->unkB8);
         ovl0_func_800e4674(s0->unk38, 1.0f, 0.0f, 1.0f, 0.0f, (void *)&ovl0_func_800da2b0, 0, 10.0f, 15.0f, 0.0f);
     }
 }

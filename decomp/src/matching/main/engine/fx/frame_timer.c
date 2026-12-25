@@ -23,9 +23,9 @@ typedef struct {
 extern Vec3 D_80092e50[8];
 extern u8 D_80092eb0[12][2];
 
-extern f32 func_80016ce0(f32);
-extern void func_800181b4(HalMatrix *, f32);
-extern f32 func_800188d0(Vec3f *);
+extern f32 math_scalar_util(f32);
+extern void rot_matrix_angle_fill_b(HalMatrix *, f32);
+extern f32 hal_VecNormalize(Vec3f *);
 extern void func_80013c14(Mat43 *, Mat43 *, Mat43 *);
 
 void func_8005a480(void *spline, Vec3f *offset, Vec3f *outPos, Vec3f *angles, f32 smooth, f32 unused, f32 t) {
@@ -57,28 +57,28 @@ void func_8005a480(void *spline, Vec3f *offset, Vec3f *outPos, Vec3f *angles, f3
     *outPos = p1;
     v = dir;
     v.y = 0.0f;
-    func_800188d0(&v);
+    hal_VecNormalize(&v);
     if (v.x < 0.0f && v.z < 0.0f) {
-        angles->y = (f32)(fabs(func_80016ce0(-v.x) * 57.29578f) - 180.0);
+        angles->y = (f32)(fabs(math_scalar_util(-v.x) * 57.29578f) - 180.0);
     } else if (v.x >= 0.0f && v.z < 0.0f) {
-        angles->y = (f32)(-fabs(func_80016ce0(v.x) * 57.29578f) - 180.0);
+        angles->y = (f32)(-fabs(math_scalar_util(v.x) * 57.29578f) - 180.0);
     } else if (v.x < 0.0f && v.z >= 0.0f) {
-        angles->y = (f32)-fabs(func_80016ce0(-v.x) * 57.29578f);
+        angles->y = (f32)-fabs(math_scalar_util(-v.x) * 57.29578f);
     } else {
-        angles->y = (f32)fabs(func_80016ce0(v.x) * 57.29578f);
+        angles->y = (f32)fabs(math_scalar_util(v.x) * 57.29578f);
     }
-    func_800181b4(&rot, -angles->y);
+    rot_matrix_angle_fill_b(&rot, -angles->y);
     func_80013e38(&rot, &dir, &v);
     v.x = 0.0f;
-    func_800188d0(&v);
+    hal_VecNormalize(&v);
     if (v.y < 0.0f && v.z < 0.0f) {
-        angles->x = (f32)(fabs(func_80016ce0(-v.z) * 57.29578f) - 270.0);
+        angles->x = (f32)(fabs(math_scalar_util(-v.z) * 57.29578f) - 270.0);
     } else if (v.y >= 0.0f && v.z < 0.0f) {
-        angles->x = (f32)(-fabs(func_80016ce0(-v.z) * 57.29578f) - 90.0);
+        angles->x = (f32)(-fabs(math_scalar_util(-v.z) * 57.29578f) - 90.0);
     } else if (v.y < 0.0f && v.z >= 0.0f) {
-        angles->x = (f32)(-fabs(func_80016ce0(v.z) * 57.29578f) - 270.0);
+        angles->x = (f32)(-fabs(math_scalar_util(v.z) * 57.29578f) - 270.0);
     } else {
-        angles->x = (f32)(fabs(func_80016ce0(v.z) * 57.29578f) - 90.0);
+        angles->x = (f32)(fabs(math_scalar_util(v.z) * 57.29578f) - 90.0);
     }
     turn = angles->y - prevYaw;
     if (turn > 180.0f) {
@@ -90,7 +90,7 @@ void func_8005a480(void *spline, Vec3f *offset, Vec3f *outPos, Vec3f *angles, f3
     turn = angles->z + turn * smooth; angles->z = turn * 0.9375f;
 }
 
-u32 func_8005a8d4(FrustumView *view, Mat43 *mtx, Vec3 *minPt, Vec3 *maxPt, u8 skipDepth) {
+u32 Frustum_TestBox(FrustumView *view, Mat43 *mtx, Vec3 *minPt, Vec3 *maxPt, u8 skipDepth) {
     extern void func_80013e38(Mat43 *, Vec3 *, Vec3 *);
     extern double fabs(double);
 
@@ -158,12 +158,12 @@ void func_8005ac90(s32 arg0, void *arg1, void *arg2) {
     (*(f32 *)((s8 *)(arg2) + (8))) = (f32) ((*(f32 *)((s8 *)(arg2) + (8))) + (*(f32 *)((s8 *)(arg1) + (8))));
 }
 
-void func_8005acf4(s32 arg0, s32 arg1, s32 arg2, void *arg3, f32 arg4) {
+void Camera_SplineLookAt(s32 arg0, s32 arg1, s32 arg2, void *arg3, f32 arg4) {
     func_8005a480(arg0, arg1, arg2, arg3, 1.0f, 1.0f, arg4);
     *(s32 *)((u8 *)arg3 + 8) = 0;
 }
 
-f32 func_8005ad34(f32 arg0) {
+f32 math_ease_in_out_quad(f32 arg0) {
     if (arg0 < 0.0f) {
         arg0 = 0.0f;
     } else if (arg0 > 1.0f) {

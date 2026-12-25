@@ -610,25 +610,25 @@ extern u8 D_80129470[];
 extern s32 D_80128c30[];
 extern u16 D_80128b0c;
 
-extern f32 func_80025000(f32);
-extern f32 func_8002b2e0(f32);
-extern void func_8000227c(void *);
-extern u16 func_8005fe50(void);
-extern u16 func_8005fe60(void);
-extern void func_8004c6f0(const u8 *, s32, u16 *, s32, s32);
+extern f32 __cosf(f32);
+extern f32 __sinf(f32);
+extern void heap_free(void *);
+extern u16 Subtitles_LayoutWidth(void);
+extern u16 Subtitles_LayoutHeight(void);
+extern void tex_load_pack(const u8 *, s32, u16 *, s32, s32);
 extern s32 func_80061370(s32);
-extern void func_8004c9d8(const u8 *, const char *, s32, u16 *, s32, s32);
-extern void func_8004dcec(const char *, s32, s32, s32);
-extern void *func_8004e714(const char *);
-extern void func_80050dc0(void *, s32, u32, u32);
+extern void tex_load_strip_frames(const u8 *, const char *, s32, u16 *, s32, s32);
+extern void hob_model_load(const char *, s32, s32, s32);
+extern void *hob_inst_create(const char *);
+extern void Model_SetDrawFlags(void *, s32, u32, u32);
 extern void *func_80050d5c(void *, const char *);
 extern void func_80035a54(u16, GameObj *);
 extern s16 func_80003b60(void);
-extern void func_8004f000(void *);
+extern void hob_inst_destroy(void *);
 extern u8 ovl0_func_800f0ac0(void);
-extern void func_800180b0(void *, f32, f32, f32);
+extern void cast_walk_rec_init_triple(void *, f32, f32, f32);
 extern void func_8005bb58(s32, s32, f32, s32);
-extern s32 func_8005c420(s32);
+extern s32 speech_get_current_remaining(s32);
 extern void func_80062c48(void);
 extern void func_80062ef4(void);
 extern void func_8008d91c(s32, s32, s32);
@@ -636,40 +636,38 @@ extern void func_8008db88(s32, s32, s32);
 extern void sndFXAssignVolGroup2FXId(s32, s32);
 extern void func_80077e78(u16, HudSprite_u6 *, s32, const void *, s32, s32);
 extern const char *func_8004d09c(s32);
-extern f32 __sinf(f32);
-extern f32 __cosf(f32);
-extern void func_80051578(ObjFrame *, Matrix3x4 *);
-extern void func_800513b0(Matrix3x4 *, ObjFrame *, f32);
+extern void matrix_scatter_copy_orthonormalize(ObjFrame *, Matrix3x4 *);
+extern void pose_to_mtx34_scaled(Matrix3x4 *, ObjFrame *, f32);
 extern void func_80013944(void *, void *, s32);
 extern void func_80017edc(Matrix3x4 *, f32);
 extern void func_80017f78(Matrix3x4 *, f32);
 extern void func_8004ada0(LogoWndFn *, Matrix3x4 *, Vec3f *);
-extern u16 func_800373bc(void *, s32, s32, s32);
+extern u16 actor_create(void *, s32, s32, s32);
 extern char *strcpy(char *, const char *);
-extern f32 func_80016e8c(f32, f32);
-extern u16 func_8001d284(void *, void *, s32);
+extern f32 math_scalar_util_1(f32, f32);
+extern u16 hal_MaterialCreateAuto(void *, void *, s32);
 extern u16 func_80036ff8(u16, void *);
-extern u16 func_800362c4(void *);
-extern GameObj_u18 *func_8003750c(u16);
-extern Vec3f *func_8003752c(u16);
-extern f32 func_80016ce0(f32);
-extern f32 func_80017dc0(f32, f32);
+extern u16 List_Next(void *);
+extern GameObj_u18 *Obj_Get(u16);
+extern Vec3f *Obj_GetFrame(u16);
+extern f32 math_scalar_util(f32);
+extern f32 float_fmod_wrap(f32, f32);
 extern ObjFrame_u21 *func_80061348(s32);
 extern f32 ovl0_func_800b8af4(void);
 extern void ovl0_func_800b8b30(Mat3x4 *);
 extern u8 ovl0_func_800f0a98(void);
-extern s32 func_8003eed8(u8 *);
+extern s32 Actor_Find(u8 *);
 extern s32 func_80061320();
 void ovl0_func_800b35c8(PauseMenu *arg0, f32 arg1);
-void ovl0_func_800b4218(DrawMsgArgs_u6 *args, Hud_u6 *h);
+void hud_craft_pause_render(DrawMsgArgs_u6 *args, Hud_u6 *h);
 f32 ovl0_func_800b5938(s32 arg0);
-Radar_u16 *ovl0_func_800b5d80(void **arg0, Mat3x4 **arg1);
+Radar_u16 *hud_craft_radar_assets_init(void **arg0, Mat3x4 **arg1);
 void ovl0_func_800b7840(Radar_u21 *r);
 void ovl0_func_800b7c70(void);
 void ovl0_func_800b7d18(void *arg0, f32 arg1);
 u8 ovl0_func_800b7d48(void *arg0);
 
-void ovl0_func_800b0e30(void *arg0, f32 arg1) {
+void hud_craft_gauge_update(void *arg0, f32 arg1) {
     extern CraftB0 D_80128988[];
 
     f32 temp_f0;
@@ -750,14 +748,14 @@ void ovl0_func_800b0e30(void *arg0, f32 arg1) {
     (*(s8 *)((s8 *)(arg0) + (0x212))) = (s8) var_v1_2;
     (*(s8 *)((s8 *)(arg0) + (0x213))) = 0x5C;
     if (temp_f0 < 0.25f) {
-        temp_f0_8 = (f32) (s32) (*(u8 *)((s8 *)(arg0) + (0x20F))) * ((func_80025000(2.0f * ((*(f32 *)((s8 *)(arg0) + (0x238))) * 3.1415927f)) + 1.0f) * 0.5f);
+        temp_f0_8 = (f32) (s32) (*(u8 *)((s8 *)(arg0) + (0x20F))) * ((__cosf(2.0f * ((*(f32 *)((s8 *)(arg0) + (0x238))) * 3.1415927f)) + 1.0f) * 0.5f);
         (*(u8 *)((s8 *)(arg0) + (0x20F))) = (u8) (u32) temp_f0_8;
         var_f20 = (2.0f * var_f20) * arg1;
         (*(f32 *)((s8 *)(arg0) + (0x238))) += var_f20 + arg1;
     }
     temp_f12 = (*(f32 *)((s8 *)(arg0) + (0x23C)));
     if (temp_f12 > 0.0f) {
-        var_f20 = (func_8002b2e0((2.0f * (2.0f * temp_f12 * 3.1415927f)) - 1.5707964f) + 1.0f) * 0.5f;
+        var_f20 = (__sinf((2.0f * (2.0f * temp_f12 * 3.1415927f)) - 1.5707964f) + 1.0f) * 0.5f;
         temp_v1_7 = (*(u8 *)((s8 *)(arg0) + (0x20C)));
         temp_f0_9 = (f32) (s32) temp_v1_7 + ((f32) (0xFF - temp_v1_7) * var_f20);
         var_a0 = (u32) temp_f0_9;
@@ -770,7 +768,7 @@ void ovl0_func_800b0e30(void *arg0, f32 arg1) {
         (*(u8 *)((s8 *)(arg0) + (0x20D))) = (u8) var_a0_2;
         var_v1_4 = (u32) temp_f0_11;
         (*(u8 *)((s8 *)(arg0) + (0x20E))) = (u8) var_v1_4;
-        temp_f0_12 = (f32) (s32) (*(u8 *)((s8 *)(arg0) + (0x20F))) * ((func_80025000(2.0f * (2.0f * (*(f32 *)((s8 *)(arg0) + (0x23C))) * 3.1415927f)) + 1.0f) * 0.5f);
+        temp_f0_12 = (f32) (s32) (*(u8 *)((s8 *)(arg0) + (0x20F))) * ((__cosf(2.0f * (2.0f * (*(f32 *)((s8 *)(arg0) + (0x23C))) * 3.1415927f)) + 1.0f) * 0.5f);
         var_v1_5 = (u32) temp_f0_12;
         temp_f0_13 = (*(f32 *)((s8 *)(arg0) + (0x23C))) - arg1;
         (*(u8 *)((s8 *)(arg0) + (0x20F))) = (u8) var_v1_5;
@@ -891,8 +889,8 @@ void ovl0_func_800b1540(QuadInfo *arg0, Holder *arg1, u8 arg2) {
 static __inline__ void Hud_Layout(Hud *h, s32 slot, u16 *tex, s16 (*pos)[2], s16 x, s16 y, f64 scale, u32 flags) {
     u32 sflags = 0;
     HudSprite *s = &h->spr[slot];
-    f32 sx = (f32)func_8005fe50() / 320.0f;
-    f32 sy = (f32)func_8005fe60() / 224.0f;
+    f32 sx = (f32)Subtitles_LayoutWidth() / 320.0f;
+    f32 sy = (f32)Subtitles_LayoutHeight() / 224.0f;
 
     s->prev = NULL;
     s->next = NULL;
@@ -913,7 +911,7 @@ static __inline__ void Hud_Layout(Hud *h, s32 slot, u16 *tex, s16 (*pos)[2], s16
         s->scaleX *= sx;
         s->scaleY *= sy;
     } else {
-        s->scaleX *= (f32)func_8005fe50() / 512.0f;
+        s->scaleX *= (f32)Subtitles_LayoutWidth() / 512.0f;
     }
     if (!(flags & 2)) {
         s->x *= sx;
@@ -927,14 +925,14 @@ static __inline__ void Hud_Layout(Hud *h, s32 slot, u16 *tex, s16 (*pos)[2], s16
 
 static __inline__ s32 Hud_Resolve(u8 *name, const char *src, s32 lang) {
     extern void *D_801288cc;
-    extern void func_80007d2c(u8 *, const char *);
-    extern s32 func_800057b0(void *, const u8 *);
+    extern void name_table_entry_walk(u8 *, const char *);
+    extern s32 drive_entry_kind_lookup(void *, const u8 *);
 
     s32 i;
     u8 *p;
     u8 saved;
     if (src != NULL) {
-        func_80007d2c(name, src);
+        name_table_entry_walk(name, src);
     }
     i = 0;
     p = name;
@@ -945,7 +943,7 @@ static __inline__ s32 Hud_Resolve(u8 *name, const char *src, s32 lang) {
     }
     saved = *p;
     *p = (u8)(lang + '0');
-    if (func_800057b0(D_801288cc, name) != 1) {
+    if (drive_entry_kind_lookup(D_801288cc, name) != 1) {
         *p = saved;
         return 0;
     }
@@ -962,17 +960,17 @@ static __inline__ void Hud_SetText(CockpitFace *f, u16 tex, Rgba *rgba) {
     }
 }
 
-s32 ovl0_func_800b1724(GameObj *obj, u16 msg, void *data) {
+s32 hud_craft_actor_handler(GameObj *obj, u16 msg, void *data) {
     extern Rgba ovl0_D_800fdbc8;
     extern s32 D_80121720;
     extern s32 D_80121740;
     extern GoalState D_801216e0;
     extern s32 ovl0_D_800fe60c;
     extern void *func_800020c0(s32, s32);
-    extern void func_80007d2c(u8 *, const char *);
-    extern u16 func_8004ccd8(const void *, s32, s32);
-    extern void func_800180f0(void *, f32, f32, f32);
-    extern void func_80017e4c(void *, f32, f32, f32);
+    extern void name_table_entry_walk(u8 *, const char *);
+    extern u16 tex_load_single(const void *, s32, s32);
+    extern void hal_MtxSetScale(void *, f32, f32, f32);
+    extern void vec3_add_inplace(void *, f32, f32, f32);
     extern s32 sprintf(u8 *, const char *, ...);
     extern void *ovl0_func_800b8b04(const char *);
 
@@ -995,7 +993,7 @@ s32 ovl0_func_800b1724(GameObj *obj, u16 msg, void *data) {
             sv->wipeRate = 0.0f;
 
             i = Hud_Resolve(name, "ov/radar", D_801288d0);
-            func_8004c6f0(name, 0, sv->radarTex, 0, 0);
+            tex_load_pack(name, 0, sv->radarTex, 0, 0);
             if (i) {
                 Hud_Layout(sv, 7, sv->radarTex, sv->radarPos, 76, -104, 1.0f, 1);
                 sv->spr[7].rows = 4;
@@ -1013,28 +1011,28 @@ s32 ovl0_func_800b1724(GameObj *obj, u16 msg, void *data) {
 
             Hud_Layout(sv, 8, &sv->playerIdTex, NULL, 106, -73, 1.0f, 0);
             if (D_80121720 & 1) {
-                sv->spr[8].x = (f32)func_8005fe50() * 177.0f / 512.0f;
+                sv->spr[8].x = (f32)Subtitles_LayoutWidth() * 177.0f / 512.0f;
             }
-            sv->playerIdTex = func_8004ccd8("ov/ov_player_id", 0, 0);
+            sv->playerIdTex = tex_load_single("ov/ov_player_id", 0, 0);
             sv->colour[8].c[0] = 0x1F;
             sv->colour[8].c[1] = 0xA5;
             sv->colour[8].c[2] = 0xC;
             sv->spr[8].flags |= 0x02400003;
 
-            sv->radar = ovl0_func_800b5d80(&sv->radarNode, &mtx);
-            func_800180f0(mtx, 0.13f, 0.13f, 0.2f);
-            func_80017e4c(mtx, 0.55f, -0.372f, 0.9f);
+            sv->radar = hud_craft_radar_assets_init(&sv->radarNode, &mtx);
+            hal_MtxSetScale(mtx, 0.13f, 0.13f, 0.2f);
+            vec3_add_inplace(mtx, 0.55f, -0.372f, 0.9f);
 
-            func_80007d2c(name, ovl0_D_800fb8a0[func_80061370(0)]);
+            name_table_entry_walk(name, ovl0_D_800fb8a0[func_80061370(0)]);
             i = Hud_Resolve(name, NULL, D_801288d0);
-            sv->craftTex = func_8004ccd8(name, 0, 0);
+            sv->craftTex = tex_load_single(name, 0, 0);
             Hud_Layout(sv, 2, &sv->craftTex, NULL, -140, -100, 1.0f, i != 0);
             sv->spr[2].flags |= 0x02400003;
             Hud_Layout(sv, 3, &sv->craftTex, NULL, -142, -102, 1.125f, i != 0);
             sv->spr[3].flags |= 0x02400003;
 
             i = Hud_Resolve(name, "ov/ov_font", D_801288d0);
-            func_8004c9d8(name, "o_fn", i ? 0x14 : 0xA, sv->font, 1000, 0);
+            tex_load_strip_frames(name, "o_fn", i ? 0x14 : 0xA, sv->font, 1000, 0);
             Hud_Layout(sv, 1, sv->font, NULL, -128, -88, 1.0f, i != 0);
             sv->colour[1].c[3] = 100;
             sv->spr[1].flags |= 0x02400003;
@@ -1049,14 +1047,14 @@ s32 ovl0_func_800b1724(GameObj *obj, u16 msg, void *data) {
             sprintf(name, "ov/ov_2_%s", ovl0_D_800fb8c4[sv->secIcon]);
             i = Hud_Resolve(name, NULL, D_801288d0);
             Hud_Layout(sv, 5, &sv->secTex, NULL, -140, 70, 1.0f, i != 0);
-            sv->secTex = func_8004ccd8(name, 0, 0);
+            sv->secTex = tex_load_single(name, 0, 0);
             sv->spr[5].flags |= 0x02400003;
             sv->colour[5] = ovl0_D_800fb8e0[sv->secLevel];
 
             sprintf(name, "ov/ov_2_lv%c", sv->secLevel + '1');
             i = Hud_Resolve(name, NULL, D_801288d0);
             Hud_Layout(sv, 6, &sv->secLevelTex, NULL, -140, 70, 1.0f, i != 0);
-            sv->secLevelTex = func_8004ccd8(name, 0, 0);
+            sv->secLevelTex = tex_load_single(name, 0, 0);
             sv->spr[6].flags |= 0x02400003;
             sv->colour[6] = ovl0_D_800fb8d4[sv->secLevel];
 
@@ -1081,20 +1079,20 @@ s32 ovl0_func_800b1724(GameObj *obj, u16 msg, void *data) {
             }
 
             if (1) {
-                func_8004dcec("gnrc_stuff/r_logo_ref", 0, 0, 0);
-                sv->logo = func_8004e714("r_logo_ref");
-                func_80050dc0(sv->logo, 0, 0x30440000, 0x100008);
+                hob_model_load("gnrc_stuff/r_logo_ref", 0, 0, 0);
+                sv->logo = hob_inst_create("r_logo_ref");
+                Model_SetDrawFlags(sv->logo, 0, 0x30440000, 0x100008);
                 if (D_80121720 & 1) {
-                    func_80050dc0(sv->logo, 0, 0x10420000, 0x31C00000);
+                    Model_SetDrawFlags(sv->logo, 0, 0x10420000, 0x31C00000);
                 }
             } else {
-                func_8004dcec("gnrc_stuff/r_logo", 0, 1, 0x30440000);
-                sv->logo = func_8004e714("r_logo_ref");
+                hob_model_load("gnrc_stuff/r_logo", 0, 1, 0x30440000);
+                sv->logo = hob_inst_create("r_logo_ref");
             }
             sv->logoWnd = func_80050d5c(sv->logo, "wnd_a");
             sv->menuState = 0;
-            sv->wipeTex[0] = func_8004ccd8("ov/ov_wb", 0, 0);
-            sv->wipeTex[1] = func_8004ccd8("ov/ov_wp", 0, 0);
+            sv->wipeTex[0] = tex_load_single("ov/ov_wb", 0, 0);
+            sv->wipeTex[1] = tex_load_single("ov/ov_wp", 0, 0);
             ovl0_D_800fdbcc = 1.0f;
             func_80035a54(D_8012a146[0], obj);
             sv->player = 0;
@@ -1113,8 +1111,8 @@ s32 ovl0_func_800b1724(GameObj *obj, u16 msg, void *data) {
             sv->wipeRand = (u8)(func_80003b60() & 1);
             break;
         case 2:
-            func_8004f000(sv->logo);
-            func_8000227c(sv->radar);
+            hob_inst_destroy(sv->logo);
+            heap_free(sv->radar);
             break;
         case 3: {
             f32 *dtp = (f32 *)data;
@@ -1149,7 +1147,7 @@ s32 ovl0_func_800b1724(GameObj *obj, u16 msg, void *data) {
                     }
                 }
             }
-            ovl0_func_800b0e30(sv, *dtp);
+            hud_craft_gauge_update(sv, *dtp);
             ovl0_func_800b35c8(sv, *dtp);
             i = ovl0_func_800f0ac0();
             if (i > 99) {
@@ -1159,11 +1157,11 @@ s32 ovl0_func_800b1724(GameObj *obj, u16 msg, void *data) {
             sv->ammoTex[1] = sv->font[i % 10];
             sv->spr[4].tiles = (i >= 10) ? &sv->ammoTex[0] : &sv->ammoTex[1];
             if ((sv->spr[4].cols = (i >= 10) ? 2 : 1) == 1) {
-                sv->spr[4].x = (f32)func_8005fe50() * -127.0f / 320.0f;
+                sv->spr[4].x = (f32)Subtitles_LayoutWidth() * -127.0f / 320.0f;
             } else if (D_80121720 & 1) {
-                sv->spr[4].x = (f32)func_8005fe50() * -129.0f / 320.0f;
+                sv->spr[4].x = (f32)Subtitles_LayoutWidth() * -129.0f / 320.0f;
             } else {
-                sv->spr[4].x = (f32)func_8005fe50() * -131.0f / 320.0f;
+                sv->spr[4].x = (f32)Subtitles_LayoutWidth() * -131.0f / 320.0f;
             }
             ovl0_func_800b7d18(sv->radar, *dtp);
             if (sv->wipe > 0.0f) {
@@ -1284,7 +1282,7 @@ s32 ovl0_func_800b1724(GameObj *obj, u16 msg, void *data) {
                 }
             }
             if (sv->menuState != 0) {
-                ovl0_func_800b4218(args, sv);
+                hud_craft_pause_render(args, sv);
             }
             if (sv->wipe > 0.0f) {
                 sv->spr[0].rgba = ovl0_D_800fdbc8;
@@ -1369,7 +1367,7 @@ void ovl0_func_800b35c8(PauseMenu *arg0, f32 arg1) {
         arg0->node_obj = &arg0->obj_next;
         arg0->node_unk14 = 0;
         arg0->repeat_t2 = arg0->repeat_t = arg0->anim_t = arg0->blink_t = arg0->spin = arg0->fade = 0.0f;
-        func_800180b0(arg0->node_mtx, 0.0f, 0.0f, 1.0f);
+        cast_walk_rec_init_triple(arg0->node_mtx, 0.0f, 0.0f, 1.0f);
         arg0->obj_flags = 0x02560000;
         arg0->obj_num_verts = 4;
         arg0->obj_prims = &arg0->mesh_next;
@@ -1489,7 +1487,7 @@ void ovl0_func_800b35c8(PauseMenu *arg0, f32 arg1) {
                 }
             }
 
-            if (!(D_80121720 & 8) && arg0->menu_id == 0 && func_8005c420(0) < 0) {
+            if (!(D_80121720 & 8) && arg0->menu_id == 0 && speech_get_current_remaining(0) < 0) {
                 arg0->hint_t -= arg1;
                 if (arg0->hint_t <= 0.0f) {
                     if (ovl0_D_800fb970[D_80121740][arg0->hint_idx] != 0xFF &&
@@ -1664,7 +1662,7 @@ static __inline__ HudMenuItem *Hud_MenuItems(s32 id) {
     return ovl0_D_800fb9c4;
 }
 
-void ovl0_func_800b4218(DrawMsgArgs_u6 *args, Hud_u6 *h) {
+void hud_craft_pause_render(DrawMsgArgs_u6 *args, Hud_u6 *h) {
     extern GameInfo_u6 D_80121710;
     extern HudMenuItem ovl0_D_800fba58[];
     extern u8 ovl0_D_800fb91c[];
@@ -1672,9 +1670,9 @@ void ovl0_func_800b4218(DrawMsgArgs_u6 *args, Hud_u6 *h) {
     extern GoalState_u6 D_801216e0;
     extern s32 ovl0_D_800fe60c;
     extern s32 sprintf(void *, const char *, ...);
-    extern void func_80017e4c(Matrix3x4 *, f32, f32, f32);
-    extern void func_800188d0(Vec3f *);
-    extern void func_800180f0(Matrix3x4 *, f32, f32, f32);
+    extern void vec3_add_inplace(Matrix3x4 *, f32, f32, f32);
+    extern void hal_VecNormalize(Vec3f *);
+    extern void hal_MtxSetScale(Matrix3x4 *, f32, f32, f32);
 
     u8 buf[80];
     ObjFrame f;
@@ -1891,9 +1889,9 @@ void ovl0_func_800b4218(DrawMsgArgs_u6 *args, Hud_u6 *h) {
             func_80077e78(D_80129be4, s, 0x50, buf, 0, 0);
             s->cols -= 2;
             if (it->text == 49) {
-                s->x = (f32)(-(func_8005fe50() * 50) / 320);
+                s->x = (f32)(-(Subtitles_LayoutWidth() * 50) / 320);
             } else if (it->text == 50) {
-                s->x = (f32)((func_8005fe50() * 50) / 320 - s->positions[s->cols][0]);
+                s->x = (f32)((Subtitles_LayoutWidth() * 50) / 320 - s->positions[s->cols][0]);
             } else {
                 s->x = (f32)(-s->positions[s->cols][0] / 2);
             }
@@ -1966,13 +1964,13 @@ void ovl0_func_800b4218(DrawMsgArgs_u6 *args, Hud_u6 *h) {
         args->view->bitmaps = &h->menuSpr[0];
     }
 
-    func_80051578(&f, &D_801298e8.cam0->view);
+    matrix_scatter_copy_orthonormalize(&f, &D_801298e8.cam0->view);
     f.pos.x += f.fwd.x;
     f.pos.y += f.fwd.y;
     f.pos.z += f.fwd.z;
-    func_800513b0(&h->menuNode.local, &f, 1.0f);
+    pose_to_mtx34_scaled(&h->menuNode.local, &f, 1.0f);
     func_80013944(&h->menuNode.local, &D_801298e8.cam0->view, 0x30);
-    func_80017e4c(&h->menuNode.local, h->menuNode.local.m[2], h->menuNode.local.m[5], h->menuNode.local.m[8]);
+    vec3_add_inplace(&h->menuNode.local, h->menuNode.local.m[2], h->menuNode.local.m[5], h->menuNode.local.m[8]);
     scale = h->menuFade / 0.5f;
     if (scale > 1.0f) {
         scale = 1.0f;
@@ -1994,7 +1992,7 @@ void ovl0_func_800b4218(DrawMsgArgs_u6 *args, Hud_u6 *h) {
         ovl0_D_800fbb14.dir.x = __sinf(h->logoSpin);
         ovl0_D_800fbb14.dir.y = __cosf(h->logoSpin);
         ovl0_D_800fbb14.dir.z = 0.0f;
-        func_800188d0(&ovl0_D_800fbb14.dir);
+        hal_VecNormalize(&ovl0_D_800fbb14.dir);
         n = 0;
         if (angle > 90.0f && angle < 270.0f) {
             n = 1;
@@ -2003,10 +2001,10 @@ void ovl0_func_800b4218(DrawMsgArgs_u6 *args, Hud_u6 *h) {
         v.y = angle + (__sinf(h->time * 30.0f / 47.0f) * 2.5f + __sinf(h->time * 30.0f / 53.0f) * 1.1f) * 0.8f;
         v.z = 0.0f;
         node = &h->logo->node;
-        func_800180f0(&node->local, scale, scale, scale);
+        hal_MtxSetScale(&node->local, scale, scale, scale);
         func_80017edc(&node->local, v.x);
         func_80017f78(&node->local, v.y + (n ? 0.0f : 180.0f));
-        func_80017e4c(&node->local, 0.0f, 0.0f, 1.0f);
+        vec3_add_inplace(&node->local, 0.0f, 0.0f, 1.0f);
         if ((h->logo->node.next = *args->drawListScreen) != NULL) {
             h->logo->node.next->prev = &h->logo->node;
         }
@@ -2033,22 +2031,22 @@ void ovl0_func_800b57fc(void) {
         if (ovl0_D_800fb91c[D_80121740][i] != 0) cnt++;
     }
     D_801216e7 = cnt;
-    ovl0_D_800fdbc0 = func_800373bc(&ovl0_func_800b1724, 0, 4, 0x64);
+    ovl0_D_800fdbc0 = actor_create(&hud_craft_actor_handler, 0, 4, 0x64);
 }
 
 void ovl0_func_800b5878(void) {
-    extern s32 func_80035cac();
+    extern s32 actor_send_msg();
 
-    func_80035cac(ovl0_D_800fdbc0, 0xC, 0);
+    actor_send_msg(ovl0_D_800fdbc0, 0xC, 0);
     ovl0_func_800b7c70();
 }
 
-void ovl0_func_800b58a8(Name4 *arg0, s32 arg1) {
-    extern s32 func_80035cac(u16, s32, s32 *);
+void hud_craft_color_set(Name4 *arg0, s32 arg1) {
+    extern s32 actor_send_msg(u16, s32, s32 *);
     extern Name4 ovl0_D_800fdbc8;
 
     ovl0_D_800fdbc8 = *arg0;
-    func_80035cac(ovl0_D_800fdbc0, 5, &arg1);
+    actor_send_msg(ovl0_D_800fdbc0, 5, &arg1);
 }
 
 void ovl0_func_800b58ec(void *arg0, u16 arg1, Name4 *arg2) {
@@ -2072,8 +2070,8 @@ f32 ovl0_func_800b5938(s32 arg0) {
 }
 
 s32 ovl0_func_800b5984(u8 *arg0, u8 *arg1, s32 arg2) {
-    extern void func_80007d2c(u8 *, u8 *);
-    extern s32 func_800057b0(s32, u8 *);
+    extern void name_table_entry_walk(u8 *, u8 *);
+    extern s32 drive_entry_kind_lookup(s32, u8 *);
     extern s32 D_801288cc;
 
     u8 *last;
@@ -2081,7 +2079,7 @@ s32 ovl0_func_800b5984(u8 *arg0, u8 *arg1, s32 arg2) {
     u8 saved;
 
     if (arg1 != NULL) {
-        func_80007d2c(arg0, arg1);
+        name_table_entry_walk(arg0, arg1);
     }
     last = arg0;
     for (i = 0; arg0[i] != '\0'; i++) {
@@ -2091,14 +2089,14 @@ s32 ovl0_func_800b5984(u8 *arg0, u8 *arg1, s32 arg2) {
     }
     saved = *last;
     *last = (u8)(arg2 + '0');
-    if (func_800057b0(D_801288cc, arg0) != 1) {
+    if (drive_entry_kind_lookup(D_801288cc, arg0) != 1) {
         *last = saved;
         return 0;
     }
     return 1;
 }
 
-void ovl0_func_800b5a38(void *arg0, f32 arg1) {
+void hud_craft_layer_update_a(void *arg0, f32 arg1) {
     (*(f32 *)((s8 *)(arg0) + (0x24))) = arg1;
     (*(f32 *)((s8 *)(arg0) + (0x28))) = arg1;
     (*(f32 *)((s8 *)(arg0) + (0x18))) = (f32) ((*(f32 *)((s8 *)(arg0) + (0x18))) * arg1);
@@ -2109,7 +2107,7 @@ static __inline__ u8 radar_texels(const u8 *rec, s32 i) {
     return (u8)((((((s8)rec[i] + 0x80) << 4) / 0x16) & 0xF0) | (((u32)((s32)rec[i + 2] - 0x80) & 0xFFU) / 0x16U));
 }
 
-void ovl0_func_800b5a60(Radar *r, s32 col) {
+void Radar_FillColumn(Radar *r, s32 col) {
     s32 z = r->cell_z - 0x10;
     s32 end = r->cell_z + 0x10;
     s32 max_z = D_80127990.map_height - 1;
@@ -2183,13 +2181,13 @@ void ovl0_func_800b5c0c(Radar *r, s32 row) {
     }
 }
 
-Radar_u16 *ovl0_func_800b5d80(void **arg0, Mat3x4 **arg1) {
+Radar_u16 *hud_craft_radar_assets_init(void **arg0, Mat3x4 **arg1) {
     extern Radar_u16 *func_800020c0(s32, s32);
     extern void func_80012900(HalObj *);
-    extern void func_80017e4c(Mat3x4 *, f32, f32, f32);
-    extern void func_800180f0(Mat3x4 *, f32, f32, f32);
-    extern f32 func_800188d0(Vec3f *);
-    extern u16 func_8004ccd8(const char *, void *, s32);
+    extern void vec3_add_inplace(Mat3x4 *, f32, f32, f32);
+    extern void hal_MtxSetScale(Mat3x4 *, f32, f32, f32);
+    extern f32 hal_VecNormalize(Vec3f *);
+    extern u16 tex_load_single(const char *, void *, s32);
     extern NamedNode *ovl0_func_800b8b04(const char *);
     extern Radar_u16 *ovl0_D_800fdbd0;
     extern u32 ovl0_D_800fe60c;
@@ -2204,7 +2202,7 @@ Radar_u16 *ovl0_func_800b5d80(void **arg0, Mat3x4 **arg1) {
     r->cellZ = 0;
     r->cellX = 0;
     for (i = 0; i < 0x20; i++) {
-        ovl0_func_800b5a60(r, i);
+        Radar_FillColumn(r, i);
     }
 
     r->mat_flags = 1;
@@ -2227,8 +2225,8 @@ Radar_u16 *ovl0_func_800b5d80(void **arg0, Mat3x4 **arg1) {
     r->tex_w = 0x40;
     r->tex_flags = 0x300;
     r->tex_name = r->mat_name;
-    r->material = func_8001d284(&r->mat_flags, &r->tex_mip0, 0);
-    r->dirMaterial = func_8004ccd8("ov/ov_rdir", NULL, 0);
+    r->material = hal_MaterialCreateAuto(&r->mat_flags, &r->tex_mip0, 0);
+    r->dirMaterial = tex_load_single("ov/ov_rdir", NULL, 0);
 
     r->node_children = NULL;
     r->node_parent = NULL;
@@ -2287,8 +2285,8 @@ Radar_u16 *ovl0_func_800b5d80(void **arg0, Mat3x4 **arg1) {
 
     for (i = 0; i < 8; i++) {
         f32 ang = (f32)i * 3.1415927f * 2.0f / 8.0f - 0.3926991f;
-        r->verts[i].x = (s16)(func_8002b2e0(ang) * 256.0f);
-        r->verts[i].y = (s16)(-func_80025000(ang) * 256.0f);
+        r->verts[i].x = (s16)(__sinf(ang) * 256.0f);
+        r->verts[i].y = (s16)(-__cosf(ang) * 256.0f);
         r->verts[i].z = 0;
     }
     r->verts[10].x = 0;
@@ -2352,8 +2350,8 @@ Radar_u16 *ovl0_func_800b5d80(void **arg0, Mat3x4 **arg1) {
                 dv.x = (f32)(ckp->obj->verts[u].x - ckp->obj->verts[centre].x);
                 dv.y = (f32)(ckp->obj->verts[u].y - ckp->obj->verts[centre].y);
                 dv.z = 0.0f;
-                func_800188d0(&dv);
-                a = func_80016e8c(dv.x, -dv.y);
+                hal_VecNormalize(&dv);
+                a = math_scalar_util_1(dv.x, -dv.y);
                 for (at = 0; at < count; at++) {
                     if (a < angles[at]) {
                         break;
@@ -2387,15 +2385,15 @@ Radar_u16 *ovl0_func_800b5d80(void **arg0, Mat3x4 **arg1) {
 
     *arg0 = &r->node_next;
     *arg1 = &r->screenMtx;
-    func_800180f0(&r->screenMtx, 0.2f, 0.2f, 0.2f);
-    func_80017e4c(&r->screenMtx, 0.0f, -0.25f, 1.0f);
+    hal_MtxSetScale(&r->screenMtx, 0.2f, 0.2f, 0.2f);
+    vec3_add_inplace(&r->screenMtx, 0.0f, -0.25f, 1.0f);
     r->numBlips = 0;
     r->marker = -1;
     r->markerFade = 2.0f;
     return r;
 }
 
-void ovl0_func_800b663c(RadarObj *arg0, Vec3f *arg1, f32 arg2, f32 arg3, f32 arg4) {
+void hud_craft_radar_rotate(RadarObj *arg0, Vec3f *arg1, f32 arg2, f32 arg3, f32 arg4) {
     f32 fx;
     s32 cx;
     s32 cz;
@@ -2414,8 +2412,8 @@ void ovl0_func_800b663c(RadarObj *arg0, Vec3f *arg1, f32 arg2, f32 arg3, f32 arg
     fx = 2.0f * (fx - (f32)(s32)fx);
     cz = (((u32)(fx * 4096.0f * 0.015625f) + ((s16)(arg0->tile_z % 32) << 7)) & 0xFFF) | 0x1000;
 
-    s = func_8002b2e0(-0.3926991f);
-    c = func_80025000(-0.3926991f);
+    s = __sinf(-0.3926991f);
+    c = __cosf(-0.3926991f);
     px = (u32)((f32)cx + (s * arg3 + c * arg2) * 0.45f * 4096.0f);
     pz = (u32)((f32)cz - (-(c * arg3 - s * arg2) * 0.45f * 4096.0f));
 
@@ -2429,8 +2427,8 @@ void ovl0_func_800b663c(RadarObj *arg0, Vec3f *arg1, f32 arg2, f32 arg3, f32 arg
         *(s16 *)(tp + i * 36 - 11) = px;
         *(s16 *)(tp + i * 36 - 9) = pz;
         ang = (2.0f * ((f32)(i + 1) * 3.1415927f) * 0.125f) - 0.3926991f;
-        s = func_8002b2e0(ang);
-        c = func_80025000(ang);
+        s = __sinf(ang);
+        c = __cosf(ang);
         nx = (u32)((f32)cx + (s * arg3 + c * arg2) * 0.45f * 4096.0f);
         px = nx;
         *(s16 *)(tp + i * 36 - 7) = nx;
@@ -2441,7 +2439,7 @@ void ovl0_func_800b663c(RadarObj *arg0, Vec3f *arg1, f32 arg2, f32 arg3, f32 arg
     } }
 }
 
-void ovl0_func_800b6a90(Radar_u18 *r, Vec3f *player) {
+void hud_craft_radar_blips_update(Radar_u18 *r, Vec3f *player) {
     extern s16 ovl0_D_800fdbe0[];
 
     s32 minX = (s32)((player->x / 2.0f) * 2.0f - 28.8f);
@@ -2457,8 +2455,8 @@ void ovl0_func_800b6a90(Radar_u18 *r, Vec3f *player) {
         s16 near = 0;
         u16 id;
 
-        for (id = func_80036ff8(D_8012a130[ovl0_D_800fbbd4[i]], it); id != 0xFFFF; id = func_800362c4(it)) {
-            GameObj_u18 *o = func_8003750c(id);
+        for (id = func_80036ff8(D_8012a130[ovl0_D_800fbbd4[i]], it); id != 0xFFFF; id = List_Next(it)) {
+            GameObj_u18 *o = Obj_Get(id);
             Vec3f *pos;
             s32 x;
             s32 z;
@@ -2514,7 +2512,7 @@ void ovl0_func_800b6a90(Radar_u18 *r, Vec3f *player) {
     r->numBlips = n;
 }
 
-void ovl0_func_800b6e30(Radar_u19 *r, Vec3f *pos, Vec3f *fwd, f32 alpha) {
+void hud_craft_radar_object_update(Radar_u19 *r, Vec3f *pos, Vec3f *fwd, f32 alpha) {
     extern MarkerActor *ovl0_D_800fdbf0[];
 
     s32 best = -1;
@@ -2552,7 +2550,7 @@ void ovl0_func_800b6e30(Radar_u19 *r, Vec3f *pos, Vec3f *fwd, f32 alpha) {
             LevelActor *link = a->link;
             if (link != NULL) {
                 if (link->objId != 0xFFFF) {
-                    Vec3f *f = func_8003752c(link->objId);
+                    Vec3f *f = Obj_GetFrame(link->objId);
                     if (f != NULL) {
                         a->pos = *f;
                     } else {
@@ -2603,7 +2601,7 @@ have_marker:
             d = 20.0f;
         }
         d = 1.0f - (d - 8.0f) / 12.0f;
-        r->markerAngle = func_80016e8c(diff.x, diff.z) * 57.29578f;
+        r->markerAngle = math_scalar_util_1(diff.x, diff.z) * 57.29578f;
         r->markerSpread = 145.0f * d + 15.0f;
         r->markerAlpha = (1.0f - d) * alpha;
     } else {
@@ -2611,7 +2609,7 @@ have_marker:
     }
 }
 
-void ovl0_func_800b71c8(HudData *arg0, s32 arg1, f32 arg2, f32 arg3) {
+void hud_craft_shield_update(HudData *arg0, s32 arg1, f32 arg2, f32 arg3) {
     Color4 col;
     RadarTri_u20 *tri = &arg0->tri_base;
     Vtx3s *verts = arg0->verts;
@@ -2627,7 +2625,7 @@ void ovl0_func_800b71c8(HudData *arg0, s32 arg1, f32 arg2, f32 arg3) {
         f32 span;
 
         if (arg0->flash_t < 1.0f) {
-            view_ang = (func_8002b2e0(2.0f * (arg0->flash_t * 3.0f) * 3.1415927f - 1.5707964f) + 1.0f) * 0.5f;
+            view_ang = (__sinf(2.0f * (arg0->flash_t * 3.0f) * 3.1415927f - 1.5707964f) + 1.0f) * 0.5f;
             col.r = (u8)(view_ang * 0.0f + 255.0f);
             col.g = (u8)(view_ang * 77.0f + 143.0f);
             col.b = (u8)(view_ang * 188.0f + 32.0f);
@@ -2646,12 +2644,12 @@ void ovl0_func_800b71c8(HudData *arg0, s32 arg1, f32 arg2, f32 arg3) {
         col.a = (u8)((f32)col.a * arg0->alpha);
 
         if (arg3 > 0.0f) {
-            view_ang = func_80016ce0(arg2);
+            view_ang = math_scalar_util(arg2);
         } else {
-            view_ang = 3.1415927f - func_80016ce0(arg2);
+            view_ang = 3.1415927f - math_scalar_util(arg2);
         }
-        a0 = func_80017dc0((arg0->angle_center - arg0->angle_half) * 0.017453292f + 12.566371f - view_ang, 6.2831855f);
-        a1 = func_80017dc0((arg0->angle_center + arg0->angle_half) * 0.017453292f + 12.566371f - view_ang, 6.2831855f);
+        a0 = float_fmod_wrap((arg0->angle_center - arg0->angle_half) * 0.017453292f + 12.566371f - view_ang, 6.2831855f);
+        a1 = float_fmod_wrap((arg0->angle_center + arg0->angle_half) * 0.017453292f + 12.566371f - view_ang, 6.2831855f);
         if (a1 < a0) {
             a1 += 6.2831855f;
         }
@@ -2732,10 +2730,10 @@ void ovl0_func_800b7840(Radar_u21 *r) {
             r->cellZ++;
         }
         if (cx < r->cellX) {
-            ovl0_func_800b5a60(r, r->cellX - 0x10);
+            Radar_FillColumn(r, r->cellX - 0x10);
             r->cellX--;
         } else if (cx > r->cellX) {
-            ovl0_func_800b5a60(r, r->cellX + 0x10);
+            Radar_FillColumn(r, r->cellX + 0x10);
             r->cellX++;
         }
     }
@@ -2757,10 +2755,10 @@ void ovl0_func_800b7840(Radar_u21 *r) {
         }
     }
 
-    ovl0_func_800b663c(r, f, f->fwd.x / len, f->fwd.z / len, alpha);
-    ovl0_func_800b6e30(r, &f->pos, &f->fwd, alpha);
-    ovl0_func_800b71c8(r, f, f->fwd.x / len, f->fwd.z / len);
-    ovl0_func_800b6a90(r, f);
+    hud_craft_radar_rotate(r, f, f->fwd.x / len, f->fwd.z / len, alpha);
+    hud_craft_radar_object_update(r, &f->pos, &f->fwd, alpha);
+    hud_craft_shield_update(r, f, f->fwd.x / len, f->fwd.z / len);
+    hud_craft_radar_blips_update(r, f);
     func_8001cc38(r->material, r->matTmpl, r->tex, 0);
 }
 
@@ -2802,7 +2800,7 @@ void ovl0_func_800b7bf0(s32 arg0) {
             if (*p == '-') {
                 *(s32 *)((s8 *)arg0 + 0x2C) = 0;
             } else {
-                res = func_8003eed8(p);
+                res = Actor_Find(p);
                 if (res != 0) {
                     *(s32 *)((s8 *)arg0 + 0x2C) = res;
                 } else {
@@ -2827,7 +2825,7 @@ void ovl0_func_800b7c70(void) {
     var_s0 = -0x10;
     (*(s16 *)((s8 *)(temp_s1) + (0x85E))) = (s16) (s32) ((*(f32 *)((s8 *)(temp_v0) + (8))) * 0.5f);
     do {
-        ovl0_func_800b5a60(temp_s1, (*(s16 *)((s8 *)(temp_s1) + (0x85C))) + var_s0);
+        Radar_FillColumn(temp_s1, (*(s16 *)((s8 *)(temp_s1) + (0x85C))) + var_s0);
         var_s0 += 1;
     } while (var_s0 < 0x10);
     (*(s16 *)((s8 *)(temp_s1) + (0xDB8))) = 0;

@@ -13,10 +13,10 @@ extern u16 D_80129a4c;
 
 extern void *func_800020c0(u32, s32);
 extern s32 func_800051dc(s32, s32, s32, void *, s32);
-extern s32 func_8000227c();
+extern s32 heap_free();
 
-s32 func_8004cea0(void *arg0, s32 arg1) {
-    extern u8 func_800053a0(s32, s32);
+s32 string_table_load(void *arg0, s32 arg1) {
+    extern u8 gsys_UnloadResource(s32, s32);
     extern u8 func_800055a0(s32, s32, s32, u32, u32, void *);
     extern u8 *D_80092d70;
     extern void *D_80092d78;
@@ -35,7 +35,7 @@ s32 func_8004cea0(void *arg0, s32 arg1) {
         size = D_80129a30.langOffset[D_80121710.lang + 1] - D_80129a30.langOffset[D_80121710.lang];
         D_80092d70 = func_800020c0(size, 0);
         func_800055a0(D_801294f0, 0, slot, D_80129a30.langOffset[D_80121710.lang], size, D_80092d70);
-        func_800053a0(D_801294f0, slot);
+        gsys_UnloadResource(D_801294f0, slot);
         p = D_80092d70 + D_80129a4c * 2;
         key = 0xF5;
         size -= D_80129a4c * 2;
@@ -54,7 +54,7 @@ s32 func_8004cea0(void *arg0, s32 arg1) {
 }
 
 s32 func_8004d080(void *arg0) {
-    return func_8004cea0(arg0, 0);
+    return string_table_load(arg0, 0);
 }
 
 s32 func_8004d09c(s32 arg0) {
@@ -67,26 +67,26 @@ s32 func_8004d09c(s32 arg0) {
 }
 
 void func_8004d0d4(void) {
-    extern s32 func_800053a0();
+    extern s32 gsys_UnloadResource();
     extern s32 D_80092d70;
     extern s32 D_80092d78;
 
     if (D_80092d70 != 0) {
-        func_8000227c(D_80092d70);
+        heap_free(D_80092d70);
     }
     if (D_80092d78 != 0) {
-        func_8000227c(D_80092d78);
+        heap_free(D_80092d78);
     }
     if (D_80092d74 != -1) {
-        func_800053a0(D_801294f0, D_80092d74);
+        gsys_UnloadResource(D_801294f0, D_80092d74);
         D_80092d74 = -1;
     }
     D_80092d70 = 0;
     D_80092d78 = 0;
 }
 
-s32 func_8004d15c(void *arg0) {
-    return func_8004cea0(arg0, 1);
+s32 TextRes_LoadSay(void *arg0) {
+    return string_table_load(arg0, 1);
 }
 
 void func_8004d178(s32 arg0) {

@@ -29,7 +29,7 @@ extern s32 D_801288b4;
 extern void func_8005a3a0(void *, s32);
 extern void ovl0_func_800b7be4(void);
 extern u16 *func_8006139c(s32);
-extern Actor *func_8003eed8(u8 *);
+extern Actor *Actor_Find(u8 *);
 extern void ovl0_func_800b7bf0(Rec *);
 extern s32 func_8005a1b0(Rec *, s32);
 
@@ -116,7 +116,7 @@ void ovl0_func_8009bb50(Rec **recs, s32 count) {
                     Actor *a;
                     flag = rec->f44;
                     p = (u8 *)(rec->f68 + (u32)rec);
-                    a = func_8003eed8((u8 *)(rec->f80 + (u32)rec));
+                    a = Actor_Find((u8 *)(rec->f80 + (u32)rec));
                     if (a != NULL) {
                         a->flags |= 4;
                     }
@@ -159,7 +159,7 @@ void ovl0_func_8009bb50(Rec **recs, s32 count) {
                                     }
                                 }
                             } else {
-                                act = func_8003eed8(p);
+                                act = Actor_Find(p);
                                 if (act != NULL) {
                                     for (i = 0; i < 0xB; i++) {
                                         if (act->refs[i] == 0xFFFF) {

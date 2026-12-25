@@ -16,17 +16,15 @@ typedef struct {
     f32 c;
 } SinCos;
 
-extern f32 func_80016ce0(f32);
-extern f32 func_80018960(Vec3f *, Vec3f *);
-extern f32 func_80025000(f32);
-extern f32 func_8002b2e0(f32);
-extern double fabs(double);
-extern f32 func_80017dc0(f32, f32);
+extern f32 math_scalar_util(f32);
+extern f32 three_component_dot_product(Vec3f *, Vec3f *);
 extern f32 __cosf(f32);
 extern f32 __sinf(f32);
+extern double fabs(double);
+extern f32 float_fmod_wrap(f32, f32);
 
 void ovl0_func_8009ae20(f32 *mtx, Vec3f *pos, Vec3f *rot) {
-    extern f32 func_800188a4(Vec3f *);
+    extern f32 vec3_length(Vec3f *);
 
     Vec3f fwd;
     Vec3f up;
@@ -56,17 +54,17 @@ void ovl0_func_8009ae20(f32 *mtx, Vec3f *pos, Vec3f *rot) {
     proj.x = fwd.x;
     proj.y = 0.0f;
     proj.z = fwd.z;
-    len = func_800188a4(&proj);
+    len = vec3_length(&proj);
 
     if (len < 0.001f) {
-        dot = 90.0f - func_80016ce0(-right.x) * 57.29578f;
+        dot = 90.0f - math_scalar_util(-right.x) * 57.29578f;
         if ((right.z > 0.0f) == (fwd.y > 0.0f)) {
             dot = -dot;
         }
         rot->z = dot;
         rot->x = 0.0f;
     } else {
-        dot = 90.0f - func_80016ce0(proj.z / len) * 57.29578f;
+        dot = 90.0f - math_scalar_util(proj.z / len) * 57.29578f;
         if (fwd.x > 0.0f) {
             dot = -dot;
         }
@@ -76,11 +74,11 @@ void ovl0_func_8009ae20(f32 *mtx, Vec3f *pos, Vec3f *rot) {
     if (len < 0.001f) {
         rot->y = 90.0f;
     } else {
-        dot = func_80018960(&proj, &fwd) / len;
+        dot = three_component_dot_product(&proj, &fwd) / len;
         if (dot >= 1.0f) {
             rot->y = 0.0f;
         } else {
-            dot = 90.0f - func_80016ce0(dot) * 57.29578f;
+            dot = 90.0f - math_scalar_util(dot) * 57.29578f;
             rot->y = dot;
         }
     }
@@ -92,16 +90,16 @@ void ovl0_func_8009ae20(f32 *mtx, Vec3f *pos, Vec3f *rot) {
     perp.x = proj.z;
     perp.y = 0.0f;
     perp.z = -proj.x;
-    len2 = func_800188a4(&perp);
+    len2 = vec3_length(&perp);
 
     if ((f64)len >= 0.001) {
-        dot = func_80018960(&perp, &right) / len2;
+        dot = three_component_dot_product(&perp, &right) / len2;
         if (dot >= 1.0f) {
             rot->z = 0.0f;
         } else if (dot <= -1.0f) {
             rot->z = 180.0f;
         } else {
-            rot->z = 90.0f - func_80016ce0(dot) * 57.29578f;
+            rot->z = 90.0f - math_scalar_util(dot) * 57.29578f;
         }
         if (right.y > 0.0f) {
             rot->z = -rot->z;
@@ -110,8 +108,8 @@ void ovl0_func_8009ae20(f32 *mtx, Vec3f *pos, Vec3f *rot) {
 }
 
 static __inline__ void f5_sincosf(f32 a, f32 *s, f32 *c) {
-    *c = func_80025000(a);
-    *s = func_8002b2e0(a);
+    *c = __cosf(a);
+    *s = __sinf(a);
 }
 
 void ovl0_func_8009b110(Mat3x4 *arg0, Vec3f *arg1, Vec3f *arg2) {
@@ -177,7 +175,7 @@ static __inline__ f32 lerp_angle(f32 a, f32 b, f32 t) {
             }
         }
     }
-    return func_80017dc0(res + 180.0f, 360.0f) - 180.0f;
+    return float_fmod_wrap(res + 180.0f, 360.0f) - 180.0f;
 }
 
 void ovl0_func_8009b26c(Vec3f *arg0, Vec3f *arg1, f32 arg2, Vec3f *arg3) {
@@ -187,11 +185,11 @@ void ovl0_func_8009b26c(Vec3f *arg0, Vec3f *arg1, f32 arg2, Vec3f *arg3) {
 }
 
 void ovl0_func_8009b62c(Vec3 *arg0) {
-    extern f32 func_800188a4(Vec3 *);
+    extern f32 vec3_length(Vec3 *);
 
     f32 temp_f0;
 
-    temp_f0 = func_800188a4(arg0);
+    temp_f0 = vec3_length(arg0);
     if (temp_f0 >= 0.0001f) {
         arg0->x /= temp_f0;
         arg0->y /= temp_f0;
@@ -260,7 +258,7 @@ void ovl0_func_8009b700(f32 *out, f32 rx, f32 ry, f32 rz) {
     out[7] = m7;
 }
 
-void ovl0_func_8009b84c(Mat3x4 *arg0, f32 arg1, f32 arg2, f32 arg3) {
+void mtx33_from_euler_deg(Mat3x4 *arg0, f32 arg1, f32 arg2, f32 arg3) {
     f32 sx, cx, sy, cy, sz, cz;
     f32 cxcz, cxsz, sxcz, sxsz;
 

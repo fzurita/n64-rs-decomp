@@ -90,12 +90,12 @@ extern OSContStatus pad_type_entries[];
 
 extern s32 osContStartQuery(void *);
 extern void osContGetQuery(OSContStatus *);
-extern s32 func_80028b10(void *, OSPfs *, s32);
+extern s32 osPfsInitPak(void *, OSPfs *, s32);
 extern s32 osPfsRepairId(OSPfs *);
 extern s32 osRecvMesg(void *, void *, s32);
 extern void func_80007ff0(void *, s32, s32);
 extern u32 adler32(u32, void *, u32);
-extern s32 func_800296d0(OSPfs *, s32, u8, s32, s32, void *);
+extern s32 osPfsReadWriteFile(OSPfs *, s32, u8, s32, s32, void *);
 extern s32 osPfsAllocateFile(OSPfs *, u16, u32, u8 *, u8 *, s32, s32 *);
 extern s32 osPfsDeleteFile(OSPfs *, u16, u32, u8 *, u8 *);
 extern void *memcpy(void *, void *, s32);
@@ -108,7 +108,7 @@ extern s32 osEepromLongRead(void *, u8, void *, s32);
 extern s32 osEepromLongWrite(void *, u8, void *, s32);
 extern s32 func_800240c0(void *, void *, s32);
 
-s32 func_80006090(s32 chan) {
+s32 pak_mempak_probe_init(s32 chan) {
     extern s32 (*D_801042e0)(s32);
 
     s32 err;
@@ -117,7 +117,7 @@ retry:
     err = 0;
     if ((*D_801042d4 >> chan) & 1) {
         if ((D_801042d8[chan].type & 5) == 5) {
-            switch (func_80028b10(D_801042d0, &D_80104320[chan], chan)) {
+            switch (osPfsInitPak(D_801042d0, &D_80104320[chan], chan)) {
                 case 1:
                     osContStartQuery(D_801042d0);
                     osRecvMesg(D_801042d0, NULL, 1);
@@ -186,7 +186,7 @@ no_cont:
     return err;
 }
 
-s32 func_800062cc(s32 chan, s32 slot, void *hdr, void *data, s32 size) {
+s32 pak_mempak_write(s32 chan, s32 slot, void *hdr, void *data, s32 size) {
     extern SaveCfg D_801042b0;
     extern s32 (*D_801042e0)(s32);
     extern SaveBuf *D_80104314;
@@ -199,7 +199,7 @@ s32 func_800062cc(s32 chan, s32 slot, void *hdr, void *data, s32 size) {
     s32 res;
 
 retry_init:
-    initErr = func_80006090(chan);
+    initErr = pak_mempak_probe_init(chan);
     if (initErr != 0) {
         goto ret_init;
     }
@@ -281,7 +281,7 @@ retry_alloc:
         memcpy(buf->hdr, hdr, 0x10);
         buf->hdrCrc = adler32(adler32(0, NULL, 0), buf->hdr, 0x10);
         buf->dataCrc = adler32(adler32(0, NULL, 0), buf->data, D_801042b0.dataSize);
-        if (func_800296d0(&D_80104320[chan], fileNo, 1, 0, allocSize, D_80104314) != 0) {
+        if (osPfsReadWriteFile(&D_80104320[chan], fileNo, 1, 0, allocSize, D_80104314) != 0) {
             err = 5;
             if (D_801042e0 != NULL) {
                 res = D_801042e0(err);
@@ -301,7 +301,7 @@ ret_init:
     return initErr;
 }
 
-s32 func_80006648(s32 chan, s32 slot, void *dst, s32 size) {
+s32 pak_mempak_read(s32 chan, s32 slot, void *dst, s32 size) {
     extern SaveCfg_u2 D_801042b0;
     extern s32 (*D_801042e0)(s32);
     extern SaveBuf *D_80104314;
@@ -314,7 +314,7 @@ s32 func_80006648(s32 chan, s32 slot, void *dst, s32 size) {
     s32 res;
 
 retry:
-    initErr = func_80006090(chan);
+    initErr = pak_mempak_probe_init(chan);
     if (initErr != 0) {
         goto ret_init;
     }
@@ -352,7 +352,7 @@ retry:
     if (findErr != 0) {
         return findErr;
     }
-    if (func_800296d0(&D_80104320[chan], fileNo, 0, 0, readSize, D_80104314) != 0) {
+    if (osPfsReadWriteFile(&D_80104320[chan], fileNo, 0, 0, readSize, D_80104314) != 0) {
         findErr = 4;
         if (D_801042e0 != NULL) {
             res = D_801042e0(4);
@@ -388,7 +388,7 @@ void func_800068c8(s32 chan, u8 *dst) {
     SaveBuf *buf;
 
     for (i = 0; i < D_801042b0.numSlots; i++) {
-        if (func_80006090(chan) == 0) {
+        if (pak_mempak_probe_init(chan) == 0) {
             func_80007ff0(extName, 0, 4);
             if (i != 0) {
                 extName[0] = i + 0x11;
@@ -396,7 +396,7 @@ void func_800068c8(s32 chan, u8 *dst) {
                 extName[0] = 0;
             }
             if (osPfsFindFile(&D_80104320[chan], D_801042b0.companyCode, D_801042b0.gameCode, D_801042b0.gameName, extName, &fileNo) == 0 &&
-                func_800296d0(&D_80104320[chan], fileNo, 0, 0, 0x20, D_80104314) == 0) {
+                osPfsReadWriteFile(&D_80104320[chan], fileNo, 0, 0, 0x20, D_80104314) == 0) {
                 buf = D_80104314;
                 if (buf->hdrCrc == adler32(adler32(0, NULL, 0), buf->hdr, 0x10)) {
                     memcpy(dst + i * 0x10, buf->hdr, 0x10);
@@ -410,8 +410,8 @@ void func_800068c8(s32 chan, u8 *dst) {
     }
 }
 
-s32 func_80006a68(SaveCfg *cfg, s32 (*cb)(s32)) {
-    extern void func_8000227c(void *);
+s32 pak_workbuf_eeprom_format_verify(SaveCfg *cfg, s32 (*cb)(s32)) {
+    extern void heap_free(void *);
     extern SaveCfg D_801042b0;
     extern s32 (*D_801042e0)(s32);
     extern SaveBuf *D_80104314;
@@ -517,11 +517,11 @@ s32 func_80006a68(SaveCfg *cfg, s32 (*cb)(s32)) {
                             }
                             D_801042dc = 0;
                             D_80104310 = 2;
-                            func_8000227c(buf);
+                            heap_free(buf);
                             return 0;
                         }
                     }
-                    func_8000227c(buf);
+                    heap_free(buf);
                     goto retry_read;
                 }
                 return 0;
@@ -533,10 +533,10 @@ s32 func_80006a68(SaveCfg *cfg, s32 (*cb)(s32)) {
 }
 
 s32 func_80006e94(void) {
-    extern s32 func_8000227c();
+    extern s32 heap_free();
     extern s32 D_80104314;
 
-    func_8000227c(D_80104314);
+    heap_free(D_80104314);
     return 1;
 }
 
@@ -546,7 +546,7 @@ void func_80006ebc(s32 arg0) {
     D_801042e0 = arg0;
 }
 
-s32 func_80006ec8(s32 dev, u32 chan, s32 slot, void *hdr, void *data, s32 size) {
+s32 pak_workbuf_write_gated_dispatch(s32 dev, u32 chan, s32 slot, void *hdr, void *data, s32 size) {
     extern SaveCfg_u7 D_801042b0;
     extern SaveBuf *D_80104314;
 
@@ -571,14 +571,14 @@ s32 func_80006ec8(s32 dev, u32 chan, s32 slot, void *hdr, void *data, s32 size) 
             if (chan >= 4) {
                 return 10;
             }
-            ret = func_800062cc(chan, slot, hdr, data, size);
+            ret = pak_mempak_write(chan, slot, hdr, data, size);
             break;
     }
     event_gate_reset_start_thread();
     return ret;
 }
 
-s32 func_80007064(s32 dev, u32 chan, s32 slot, void *dst, s32 size) {
+s32 pak_workbuf_read_gated_dispatch(s32 dev, u32 chan, s32 slot, void *dst, s32 size) {
     extern SaveCfg_u8 D_801042b0;
     extern SaveBuf *D_80104314;
 
@@ -608,7 +608,7 @@ s32 func_80007064(s32 dev, u32 chan, s32 slot, void *dst, s32 size) {
             if (chan >= 4) {
                 return 10;
             }
-            ret = func_80006648(chan, slot, dst, size);
+            ret = pak_mempak_read(chan, slot, dst, size);
             break;
     }
     event_gate_reset_start_thread();

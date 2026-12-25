@@ -216,35 +216,35 @@ extern u8 *D_8012b43c;
 extern ObjFrame_u4 *D_8012b440;
 
 extern void func_80013c14(HalMatrix *, HalMatrix *, HalMatrix *);
-extern void func_800181b4(HalMatrix *, f32);
+extern void rot_matrix_angle_fill_b(HalMatrix *, f32);
 extern f32 __sinf(f32);
 extern void func_80036144(u16);
-extern ModelInst *func_8004eb9c(void *);
-extern void func_8004edac(ModelInst *, Color4 *);
-extern void func_8004f000(ModelInst *);
-extern void func_8004f4f0(void *, ModelInst *, ScaledFrame *, f32);
+extern ModelInst *hob_inst_create_cloned_mesh(void *);
+extern void hob_inst_tint_vertex_colors(ModelInst *, Color4 *);
+extern void hob_inst_destroy(ModelInst *);
+extern void Model_Draw(void *, ModelInst *, ScaledFrame *, f32);
 extern void func_80050e04(void *, u16, u16);
-extern void func_80051484(HalMatrix *, ScaledFrame *, Vec3f *);
+extern void pose_to_mtx34_vec_scale(HalMatrix *, ScaledFrame *, Vec3f *);
 extern void *gsys_malloc(s32, s32);
 extern void c_memcpy(void *, void *, s32);
 extern void func_80013e38(f32 *, Vec3 *, Vec3 *);
 extern void func_80013f98(Vec3 *, Vec3 *, Vec3 *);
-extern u8 func_8001780c(void *, s32, Vec3 *, f32, s32);
-extern void func_800180b0(f32 *, f32, f32, f32);
-extern void func_800188d0(Vec3 *);
-extern void func_80036498(u16);
-extern void *func_8003750c(s32);
-extern ObjFrame *func_8003752c(s32);
-extern u16 func_80037558(u16, u16);
-extern u16 func_800375e8(u16);
-extern void func_800513b0(f32 *, ObjFrame *, f32);
+extern u8 frustum_sphere_test(void *, s32, Vec3 *, f32, s32);
+extern void cast_walk_rec_init_triple(f32 *, f32, f32, f32);
+extern void hal_VecNormalize(Vec3 *);
+extern void List_Free(u16);
+extern void *Obj_Get(s32);
+extern ObjFrame *Obj_GetFrame(s32);
+extern u16 Obj_MakeRef(u16, u16);
+extern u16 Ref_GetId(u16);
+extern void pose_to_mtx34_scaled(f32 *, ObjFrame *, f32);
 extern u16 func_800613c4(s32);
 extern s32 func_80050f8c(void *, void *, s32 *);
 extern void *func_800020c0(s32, s32);
 extern s32 func_80003b60();
-extern void func_80018918(Vec3f *, Vec3f *);
+extern void hal_VecNormalizeTo(Vec3f *, Vec3f *);
 
-s32 func_80064770(GameObj *obj, u16 msg, void *data) {
+s32 actor_shockwave_handler(GameObj *obj, u16 msg, void *data) {
     extern void func_80035a54(u16, GameObj *);
     extern u16 D_8012a144;
 
@@ -255,7 +255,7 @@ s32 func_80064770(GameObj *obj, u16 msg, void *data) {
         m->frame = *((SfxShockwaveParams *)data)->frame;
         obj->frame = &m->frame;
         m->type = ((SfxShockwaveParams *)data)->type;
-        m->inst = func_8004eb9c(D_80093c90[m->type & 0xFF]);
+        m->inst = hob_inst_create_cloned_mesh(D_80093c90[m->type & 0xFF]);
         m->inst->flags = (m->inst->flags & 0xF03FFFFFU) | 0x09000000U;
         m->size = ((SfxShockwaveParams *)data)->size;
         m->growth = ((SfxShockwaveParams *)data)->endSize - ((SfxShockwaveParams *)data)->size;
@@ -274,7 +274,7 @@ s32 func_80064770(GameObj *obj, u16 msg, void *data) {
         return 1;
     }
     case 2:
-        func_8004f000(m->inst);
+        hob_inst_destroy(m->inst);
         return 1;
     case 3: {
         f32 dt = *(f32 *)data;
@@ -293,7 +293,7 @@ s32 func_80064770(GameObj *obj, u16 msg, void *data) {
         HalMatrix rot;
 
         m->tint.c[3] = (u8)(u32)(m->left * 255.0f);
-        func_8004edac(m->inst, &m->tint);
+        hob_inst_tint_vertex_colors(m->inst, &m->tint);
         if ((m->type & 0xFF) == 2) {
             func_80050e04(m->inst->node1, 0xFFFF, D_8012a440[(s32)((1.0f - m->left) * 20.0f)]);
         } else if ((m->type & 0xFF) == 3) {
@@ -309,10 +309,10 @@ s32 func_80064770(GameObj *obj, u16 msg, void *data) {
         scale.x = m->frame.scale.x * s;
         scale.y = m->frame.scale.y * s;
         scale.z = m->frame.scale.z * s;
-        func_80051484(&m->inst->local, &m->frame, &scale);
-        func_800181b4(&rot, m->spin);
+        pose_to_mtx34_vec_scale(&m->inst->local, &m->frame, &scale);
+        rot_matrix_angle_fill_b(&rot, m->spin);
         func_80013c14(&m->inst->local, &rot, &m->inst->local);
-        func_8004f4f0(args[0], m->inst, &m->frame, s * 2.0f);
+        Model_Draw(args[0], m->inst, &m->frame, s * 2.0f);
         break;
     }
     default:
@@ -321,9 +321,9 @@ s32 func_80064770(GameObj *obj, u16 msg, void *data) {
     return 1;
 }
 
-s32 func_80064b88(GameObj_u1 *obj, u16 msg, void *data) {
+s32 actor_ribbon_trail_handler(GameObj_u1 *obj, u16 msg, void *data) {
     extern void func_80035a54(u16, GameObj_u1 *);
-    extern void func_8004fde0(void *, s32, u8, s32 *, Vec3 *, s32, s32);
+    extern void hob_inst_get_hardpoint_indexed(void *, s32, u8, s32 *, Vec3 *, s32, s32);
     extern u16 D_8012a144[1];
 
     TrailData *t = obj->data;
@@ -336,7 +336,7 @@ s32 func_80064b88(GameObj_u1 *obj, u16 msg, void *data) {
 
         t = (TrailData *)gsys_malloc(0x2E0, 0);
         obj->data = t;
-        t->ownerHandle = (((TrailParams *)data)->directId == 0) ? func_80037558(0xFFFF, ((TrailParams *)data)->ownerId) : 0xFFFF;
+        t->ownerHandle = (((TrailParams *)data)->directId == 0) ? Obj_MakeRef(0xFFFF, ((TrailParams *)data)->ownerId) : 0xFFFF;
         t->ownerId = ((TrailParams *)data)->ownerId;
         c_memcpy(&t->next, &D_8012b210, 0x224);
         t->objects = (u8 *)t + 0x88;
@@ -378,14 +378,14 @@ s32 func_80064b88(GameObj_u1 *obj, u16 msg, void *data) {
         break;
     }
     case 2:
-        func_80036498(t->ownerHandle);
+        List_Free(t->ownerHandle);
         D_8012b434--;
         break;
     case 12:
         t->fadeRate = 0x80;
         break;
     case 3:
-        if (t->detached != 0 || (t->ownerHandle != 0xFFFF && func_800375e8(t->ownerHandle) == 0xFFFF)) {
+        if (t->detached != 0 || (t->ownerHandle != 0xFFFF && Ref_GetId(t->ownerHandle) == 0xFFFF)) {
             t->maxSegs--;
             if (t->maxSegs == 0) {
                 func_80036144(obj->id);
@@ -428,30 +428,30 @@ s32 func_80064b88(GameObj_u1 *obj, u16 msg, void *data) {
         s32 idx;
 
         if (t->dirty != 0) {
-            if (t->ownerHandle == 0xFFFF || func_800375e8(t->ownerHandle) != 0xFFFF) {
+            if (t->ownerHandle == 0xFFFF || Ref_GetId(t->ownerHandle) != 0xFFFF) {
                 ObjFrame *frame;
-                frame = func_8003752c((t->ownerHandle != 0xFFFF) ? (s32)func_800375e8(t->ownerHandle) : (s32)t->ownerId);
+                frame = Obj_GetFrame((t->ownerHandle != 0xFFFF) ? (s32)Ref_GetId(t->ownerHandle) : (s32)t->ownerId);
                 if (frame != NULL) {
                     if (t->count == 0) {
                         t->origin = frame->pos;
-                        func_800180b0(t->localMtx, t->origin.x, t->origin.y, t->origin.z);
+                        cast_walk_rec_init_triple(t->localMtx, t->origin.x, t->origin.y, t->origin.z);
                     }
                     if (t->partIdx >= 0) {
                         void *owner;
                         void *inst;
-                        do { owner = func_8003750c((t->ownerHandle != 0xFFFF) ? (s32)func_800375e8(t->ownerHandle) : (s32)t->ownerId); } while (0);
+                        do { owner = Obj_Get((t->ownerHandle != 0xFFFF) ? (s32)Ref_GetId(t->ownerHandle) : (s32)t->ownerId); } while (0);
                         inst = *(void **)((u8 *)owner + 0xC);
-                        func_8004fde0(inst, 0, t->nodeIdx, &t->partIdx, pt, 0, 0);
+                        hob_inst_get_hardpoint_indexed(inst, 0, t->nodeIdx, &t->partIdx, pt, 0, 0);
                         func_80013f98((Vec3 *)sideBuf, &pt[1], &pt[2]);
                         *(Vec3 *)posBuf = pt[0];
                     } else {
-                        func_800513b0(mtx, frame, 1.0f);
+                        pose_to_mtx34_scaled(mtx, frame, 1.0f);
                         func_80013e38(mtx, &t->offset, (Vec3 *)posBuf);
                         sideBuf[0] = posBuf[0] - *(f32 *)((u8 *)D_801298ec + 0x4C);
                         sideBuf[1] = posBuf[1] - *(f32 *)((u8 *)D_801298ec + 0x50);
                         sideBuf[2] = posBuf[2] - *(f32 *)((u8 *)D_801298ec + 0x54);
                         func_80013f98((Vec3 *)sideBuf, &frame->fwd, (Vec3 *)sideBuf);
-                        func_800188d0((Vec3 *)sideBuf);
+                        hal_VecNormalize((Vec3 *)sideBuf);
                         if (sideBuf[0] > 0.0f) {
                             sideBuf[0] = -sideBuf[0];
                             sideBuf[1] = -sideBuf[1];
@@ -470,7 +470,7 @@ s32 func_80064b88(GameObj_u1 *obj, u16 msg, void *data) {
                         posBuf[2] -= frame->pos.z - t->origin.z;
                         vp = &t->vertsBuf[0];
                         t->origin = frame->pos;
-                        func_800180b0(t->localMtx, t->origin.x, t->origin.y, t->origin.z);
+                        cast_walk_rec_init_triple(t->localMtx, t->origin.x, t->origin.y, t->origin.z);
                         idx = 16;
                         do {
                             vp->x = (s16)(s32)((f32)vp->x - pt[0].x);
@@ -565,7 +565,7 @@ s32 func_80064b88(GameObj_u1 *obj, u16 msg, void *data) {
             sideBuf[0] = (f32)vp->x * 0.00390625f + t->origin.x + posBuf[0];
             sideBuf[1] = (f32)vp->y * 0.00390625f + t->origin.y + posBuf[1];
             sideBuf[2] = (f32)vp->z * 0.00390625f + t->origin.z + posBuf[2];
-            if (func_8001780c(*(void **)args, 0, (Vec3 *)sideBuf, sqrtf(posBuf[0] * posBuf[0] + posBuf[1] * posBuf[1] + posBuf[2] * posBuf[2]), 0)) {
+            if (frustum_sphere_test(*(void **)args, 0, (Vec3 *)sideBuf, sqrtf(posBuf[0] * posBuf[0] + posBuf[1] * posBuf[1] + posBuf[2] * posBuf[2]), 0)) {
                 u16 du = 0x1000 / i;
                 Color4_u1 *ramp = t->colorRamp;
                 TrailPoly *poly = t->polys;
@@ -600,7 +600,7 @@ s32 func_80064b88(GameObj_u1 *obj, u16 msg, void *data) {
                 }
                 {
                     s32 playerId = func_800613c4(0);
-                    if ((t->ownerHandle != 0xFFFF ? (s32)func_800375e8(t->ownerHandle) == playerId : (s32)t->ownerId == playerId)) {
+                    if ((t->ownerHandle != 0xFFFF ? (s32)Ref_GetId(t->ownerHandle) == playerId : (s32)t->ownerId == playerId)) {
                         if ((D_80128b0c & 0x100) || *(u16 *)((u8 *)D_801298ec + 4) == 3) {
                             return 1;
                         }
@@ -768,7 +768,7 @@ s32 func_80065e08(u8 *arg0, void **arg1) {
 }
 
 void func_80066428(SfxGlow *glow, ModelInst_u4 *inst, DrawMsgArgs *draw) {
-    extern void func_8004fde0(ModelInst_u4 *, void *, u8, s32 *, ObjFrame_u4 *, void *, s32);
+    extern void hob_inst_get_hardpoint_indexed(ModelInst_u4 *, void *, u8, s32 *, ObjFrame_u4 *, void *, s32);
     extern u8 D_80093d38[][4];
 
     ObjFrame_u4 local;
@@ -791,16 +791,16 @@ void func_80066428(SfxGlow *glow, ModelInst_u4 *inst, DrawMsgArgs *draw) {
     } else if ((inst->flags & 0x20) && D_8012b438 > 0) {
         glow->frameSlot = D_8012b43c[--D_8012b438];
         fr = &D_8012b440[glow->frameSlot];
-        func_8004fde0(inst, NULL, glow->sub, &idx, fr, NULL, 0);
+        hob_inst_get_hardpoint_indexed(inst, NULL, glow->sub, &idx, fr, NULL, 0);
     } else {
         fr = &local;
-        func_8004fde0(inst, NULL, glow->sub, &idx, fr, NULL, 0);
+        hob_inst_get_hardpoint_indexed(inst, NULL, glow->sub, &idx, fr, NULL, 0);
     }
 
     d.x = fr->pos.x - draw->camPos.x;
     d.y = fr->pos.y - draw->camPos.y;
     d.z = fr->pos.z - draw->camPos.z;
-    func_80018918(&nrm, &d);
+    hal_VecNormalizeTo(&nrm, &d);
 
     a = -(fr->fwd.x * nrm.x + fr->fwd.y * nrm.y + fr->fwd.z * nrm.z);
     if (!(glow->type & 0x40)) {

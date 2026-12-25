@@ -12,18 +12,18 @@ extern s32 ovl0_D_800fec88;
 extern s32 ovl0_D_800fec8c;
 extern s32 ovl0_D_800fec90;
 
-extern s32 ovl0_func_800b8e0c();
-extern s32 ovl0_func_800b8e68();
-extern s32 ovl0_func_800b8eb8();
-extern s32 ovl0_func_800b8ee8();
-extern s32 ovl0_func_800b8f7c();
-extern s32 ovl0_func_800b9038();
-extern s32 ovl0_func_800b9150();
-extern s32 ovl0_func_800b95e8(s32, f32);
-extern void ovl0_func_800b9664();
+extern s32 Script_SetFlag();
+extern s32 Script_GetFlag();
+extern s32 Script_AddCounter();
+extern s32 Script_GetCounter();
+extern s32 Script_SetBonusBit();
+extern s32 Script_WinMission();
+extern s32 Script_PlayCutscene();
+extern s32 Script_SayDelayed(s32, f32);
+extern void Script_PlayJingle();
 extern s32 ovl0_func_800b95b8(f32);
 
-s32 ovl0_func_800f60d0(void) {
+s32 Mission_KileII_Update(void) {
     s32 temp_v0;
     s32 temp_v0_2;
     s32 temp_v0_3;
@@ -34,107 +34,107 @@ s32 ovl0_func_800f60d0(void) {
     s32 temp_v0_8;
     s32 temp_v0_9;
 
-    temp_v0 = ovl0_func_800b8e68(0x61);
-    if ((temp_v0 == 1) && (ovl0_func_800b8e68(0x62) == 0) && (ovl0_func_800b8e68(0x63) == 0) && (ovl0_D_800fec88 == 0)) {
+    temp_v0 = Script_GetFlag(0x61);
+    if ((temp_v0 == 1) && (Script_GetFlag(0x62) == 0) && (Script_GetFlag(0x63) == 0) && (ovl0_D_800fec88 == 0)) {
         ovl0_D_800fec88 = temp_v0;
-        ovl0_func_800b9150(&ovl0_D_8009aa20);
-        ovl0_func_800b8e0c(0x3D, 1);
-        ovl0_func_800b95e8(0x8A, 0.5f);
-        ovl0_func_800b95e8(0x11A, 0.5f);
+        Script_PlayCutscene(&ovl0_D_8009aa20);
+        Script_SetFlag(0x3D, 1);
+        Script_SayDelayed(0x8A, 0.5f);
+        Script_SayDelayed(0x11A, 0.5f);
     }
-    if (ovl0_func_800b8e68(0x61) == 0) {
-        temp_v0_2 = ovl0_func_800b8e68(0x62);
-        if ((temp_v0_2 == 1) && (ovl0_func_800b8e68(0x63) == 0) && (ovl0_D_800fec80 == 0)) {
+    if (Script_GetFlag(0x61) == 0) {
+        temp_v0_2 = Script_GetFlag(0x62);
+        if ((temp_v0_2 == 1) && (Script_GetFlag(0x63) == 0) && (ovl0_D_800fec80 == 0)) {
             ovl0_D_800fec80 = temp_v0_2;
-            ovl0_func_800b9150(&ovl0_D_8009aa28);
-            ovl0_func_800b8e0c(0x40, 1);
-            ovl0_func_800b95e8(0x2A6, 0.5f);
-            ovl0_func_800b95e8(0x8B, 3.0f);
+            Script_PlayCutscene(&ovl0_D_8009aa28);
+            Script_SetFlag(0x40, 1);
+            Script_SayDelayed(0x2A6, 0.5f);
+            Script_SayDelayed(0x8B, 3.0f);
         }
     }
-    if ((ovl0_func_800b8e68(0x61) == 0) && (ovl0_func_800b8e68(0x62) == 0)) {
-        temp_v0_3 = ovl0_func_800b8e68(0x63);
+    if ((Script_GetFlag(0x61) == 0) && (Script_GetFlag(0x62) == 0)) {
+        temp_v0_3 = Script_GetFlag(0x63);
         if ((temp_v0_3 == 1) && (ovl0_D_800fec84 == 0)) {
             ovl0_D_800fec84 = temp_v0_3;
-            ovl0_func_800b9150(&ovl0_D_8009aa30);
-            ovl0_func_800b8e0c(0x43, 1);
-            ovl0_func_800b95e8(0x2A6, 0.5f);
-            ovl0_func_800b95e8(0x8A, 3.0f);
+            Script_PlayCutscene(&ovl0_D_8009aa30);
+            Script_SetFlag(0x43, 1);
+            Script_SayDelayed(0x2A6, 0.5f);
+            Script_SayDelayed(0x8A, 3.0f);
         }
     }
-    if ((ovl0_func_800b8ee8(0x14) >= 0x15) && (ovl0_func_800b8e68(0x61) == 0)) {
-        ovl0_func_800b8e0c(0x61, 1);
-        ovl0_func_800b8eb8(0x63, 1);
-        ovl0_func_800b8f7c(2);
-        ovl0_func_800b8e0c(0x78, 1);
+    if ((Script_GetCounter(0x14) >= 0x15) && (Script_GetFlag(0x61) == 0)) {
+        Script_SetFlag(0x61, 1);
+        Script_AddCounter(0x63, 1);
+        Script_SetBonusBit(2);
+        Script_SetFlag(0x78, 1);
     }
-    if ((ovl0_func_800b8ee8(0x1E) >= 0xA) && (ovl0_func_800b8e68(0x62) == 0)) {
-        ovl0_func_800b8e0c(0x62, 1);
-        ovl0_func_800b8eb8(0x63, 1);
-        ovl0_func_800b8f7c(1);
-        ovl0_func_800b8e0c(0x79, 1);
+    if ((Script_GetCounter(0x1E) >= 0xA) && (Script_GetFlag(0x62) == 0)) {
+        Script_SetFlag(0x62, 1);
+        Script_AddCounter(0x63, 1);
+        Script_SetBonusBit(1);
+        Script_SetFlag(0x79, 1);
     }
-    if ((ovl0_func_800b8ee8(0x28) >= 6) && (ovl0_func_800b8e68(0x63) == 0)) {
-        ovl0_func_800b8e0c(0x63, 1);
-        ovl0_func_800b8eb8(0x63, 1);
-        ovl0_func_800b8f7c(3);
-        ovl0_func_800b8e0c(0x7A, 1);
+    if ((Script_GetCounter(0x28) >= 6) && (Script_GetFlag(0x63) == 0)) {
+        Script_SetFlag(0x63, 1);
+        Script_AddCounter(0x63, 1);
+        Script_SetBonusBit(3);
+        Script_SetFlag(0x7A, 1);
     }
-    if ((ovl0_func_800b8ee8(0x28) >= 6) && (ovl0_func_800b8ee8(0x1E) >= 0xA) && (ovl0_func_800b8e68(0x6A) == 0) && (ovl0_D_800fec8c == 0)) {
+    if ((Script_GetCounter(0x28) >= 6) && (Script_GetCounter(0x1E) >= 0xA) && (Script_GetFlag(0x6A) == 0) && (ovl0_D_800fec8c == 0)) {
         ovl0_D_800fec8c = 1;
-        ovl0_func_800b8e0c(0x29, 1);
-        ovl0_func_800b9150(&ovl0_D_8009aa38);
-        ovl0_func_800b9664(3);
+        Script_SetFlag(0x29, 1);
+        Script_PlayCutscene(&ovl0_D_8009aa38);
+        Script_PlayJingle(3);
     }
-    if (ovl0_func_800b8ee8(0x14) >= 0x13) {
-        temp_v0_4 = ovl0_func_800b8e68(0x62);
+    if (Script_GetCounter(0x14) >= 0x13) {
+        temp_v0_4 = Script_GetFlag(0x62);
         if (temp_v0_4 == 1) {
-            temp_v0_5 = ovl0_func_800b8e68(0x63);
+            temp_v0_5 = Script_GetFlag(0x63);
             if ((temp_v0_5 == temp_v0_4) && (ovl0_D_800fec90 == 0)) {
                 ovl0_D_800fec90 = temp_v0_5;
-                ovl0_func_800b8e0c(0x32, 1);
-                ovl0_func_800b9150(&ovl0_D_8009aa4c);
-                ovl0_func_800b95e8(0x23D, 0.0f);
-                ovl0_func_800b95e8(0x155, 0.5f);
-                ovl0_func_800b95e8(0x89, 0.0f);
-                ovl0_func_800b95e8(0x103, 0.0f);
-                ovl0_func_800b95e8(0x156, 0.5f);
-                ovl0_func_800b95e8(0x149, 0.5f);
+                Script_SetFlag(0x32, 1);
+                Script_PlayCutscene(&ovl0_D_8009aa4c);
+                Script_SayDelayed(0x23D, 0.0f);
+                Script_SayDelayed(0x155, 0.5f);
+                Script_SayDelayed(0x89, 0.0f);
+                Script_SayDelayed(0x103, 0.0f);
+                Script_SayDelayed(0x156, 0.5f);
+                Script_SayDelayed(0x149, 0.5f);
             }
         }
     }
-    temp_v0_6 = ovl0_func_800b8e68(0x61);
-    if ((temp_v0_6 == 1) && (ovl0_func_800b8ee8(0x1E) >= 8)) {
-        temp_v0_7 = ovl0_func_800b8e68(0x63);
+    temp_v0_6 = Script_GetFlag(0x61);
+    if ((temp_v0_6 == 1) && (Script_GetCounter(0x1E) >= 8)) {
+        temp_v0_7 = Script_GetFlag(0x63);
         if ((temp_v0_7 == temp_v0_6) && (ovl0_D_800fec90 == 0)) {
             ovl0_D_800fec90 = temp_v0_7;
-            ovl0_func_800b8e0c(0x32, 1);
-            ovl0_func_800b9150(&ovl0_D_8009aa4c);
-            ovl0_func_800b95e8(0x23D, 0.0f);
-            ovl0_func_800b95e8(0x155, 0.5f);
-            ovl0_func_800b95e8(0x89, 0.0f);
-            ovl0_func_800b95e8(0x103, 0.0f);
-            ovl0_func_800b95e8(0x156, 0.5f);
-            ovl0_func_800b95e8(0x149, 0.5f);
+            Script_SetFlag(0x32, 1);
+            Script_PlayCutscene(&ovl0_D_8009aa4c);
+            Script_SayDelayed(0x23D, 0.0f);
+            Script_SayDelayed(0x155, 0.5f);
+            Script_SayDelayed(0x89, 0.0f);
+            Script_SayDelayed(0x103, 0.0f);
+            Script_SayDelayed(0x156, 0.5f);
+            Script_SayDelayed(0x149, 0.5f);
         }
     }
-    temp_v0_8 = ovl0_func_800b8e68(0x61);
+    temp_v0_8 = Script_GetFlag(0x61);
     if (temp_v0_8 == 1) {
-        temp_v0_9 = ovl0_func_800b8e68(0x62);
-        if ((temp_v0_9 == temp_v0_8) && (ovl0_func_800b8ee8(0x28) >= 4) && (ovl0_D_800fec90 == 0)) {
+        temp_v0_9 = Script_GetFlag(0x62);
+        if ((temp_v0_9 == temp_v0_8) && (Script_GetCounter(0x28) >= 4) && (ovl0_D_800fec90 == 0)) {
             ovl0_D_800fec90 = temp_v0_9;
-            ovl0_func_800b8e0c(0x32, 1);
-            ovl0_func_800b9150(&ovl0_D_8009aa4c);
-            ovl0_func_800b95e8(0x23D, 0.0f);
-            ovl0_func_800b95e8(0x155, 0.5f);
-            ovl0_func_800b95e8(0x89, 0.0f);
-            ovl0_func_800b95e8(0x103, 0.0f);
-            ovl0_func_800b95e8(0x156, 0.5f);
-            ovl0_func_800b95e8(0x149, 0.5f);
+            Script_SetFlag(0x32, 1);
+            Script_PlayCutscene(&ovl0_D_8009aa4c);
+            Script_SayDelayed(0x23D, 0.0f);
+            Script_SayDelayed(0x155, 0.5f);
+            Script_SayDelayed(0x89, 0.0f);
+            Script_SayDelayed(0x103, 0.0f);
+            Script_SayDelayed(0x156, 0.5f);
+            Script_SayDelayed(0x149, 0.5f);
         }
     }
-    if (ovl0_func_800b8ee8(0x63) >= 3) {
-        ovl0_func_800b9038();
+    if (Script_GetCounter(0x63) >= 3) {
+        Script_WinMission();
     }
     return 0;
 }

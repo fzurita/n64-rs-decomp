@@ -155,43 +155,43 @@ extern s32 D_801288b4;
 
 extern void *memcpy(void *, const void *, u32);
 extern void *func_800020c0(s32, s32);
-extern f32 func_80017dc0(f32, f32);
-extern void func_80017e0c(Mat34 *);
-extern void func_80017e4c(Mat34 *, f32, f32, f32);
+extern f32 float_fmod_wrap(f32, f32);
+extern void hal_MtxIdentity(Mat34 *);
+extern void vec3_add_inplace(Mat34 *, f32, f32, f32);
 extern void func_80017e80(Mat34 *, f32, f32, f32);
 extern void func_80017edc(Mat34 *, f32);
 extern void func_80017f78(Mat34 *, f32);
-extern void func_80018014(Mat34 *, f32);
-extern void func_800180f0(Mat34 *, f32, f32, f32);
-extern void func_80018768(Mat34 *, f32 *);
+extern void rot_matrix_angle_fill(Mat34 *, f32);
+extern void hal_MtxSetScale(Mat34 *, f32, f32, f32);
+extern void quat_to_matrix_convert_b(Mat34 *, f32 *);
 extern s32 sprintf(u8 *, const void *, ...);
 extern u16 func_80035a54(u16, GameObj *);
 extern void func_80035ba0(u16, GameObj *);
-extern void func_80035cac(u16, s32, void *);
+extern void actor_send_msg(u16, s32, void *);
 extern void func_80036144(u16);
-extern u16 func_80036de4(u16, u8 *, void *);
+extern u16 Attach_CreateAtLocator(u16, u8 *, void *);
 extern s32 func_8003f0d0(Vec3 *);
-extern ModelInst *func_8004e714(void *);
-extern void func_8004f000(ModelInst *);
-extern s32 func_8004f4f0(void *, ModelInst *, ObjFrame *, f32);
-extern void func_8004fbc4(ModelInst *, void *, s32, ObjFrame *, s32, s32);
+extern ModelInst *hob_inst_create(void *);
+extern void hob_inst_destroy(ModelInst *);
+extern s32 Model_Draw(void *, ModelInst *, ObjFrame *, f32);
+extern void hob_inst_get_hardpoint(ModelInst *, void *, s32, ObjFrame *, s32, s32);
 extern ModelNode *func_80050c98(ModelInst *, void *, NodeInfo **);
-extern void func_80050dc0(ModelInst *, s32, s32, s32);
-extern void func_800513b0(Mat34 *, ObjFrame *, f32);
-extern void func_80051484(Mat34 *, ObjFrame *, Vec3 *);
+extern void Model_SetDrawFlags(ModelInst *, s32, s32, s32);
+extern void pose_to_mtx34_scaled(Mat34 *, ObjFrame *, f32);
+extern void pose_to_mtx34_vec_scale(Mat34 *, ObjFrame *, Vec3 *);
 extern void func_800515d8(ObjFrame *, f32, f32, f32);
 extern void func_8005a334(s32, s32, s32, s32, s32, s32);
-extern f32 func_8005ad34(f32);
+extern f32 math_ease_in_out_quad(f32);
 extern void func_80065e08(void *, ModelInst *);
 extern void func_80066428(void *, ModelInst *, void *);
-extern void func_800675f8(void *, ModelInst *);
+extern void Sfx_FreeGlows(void *, ModelInst *);
 extern void func_800676e0(void *, ModelInst *, f32);
 extern void func_8006ad68(HitMsg *);
 extern void func_8006ae84(void);
 extern void func_8006e5e4(f32 *);
 extern u16 func_8006e718(f32 *, GameObj *, void *);
-extern void func_800864bc(void *, Vec3 *, Vec3 *, f32, f32, s32, s32, s32, s32);
-extern void func_800866c0(void *, Vec3 *, Vec3 *, f32, f32, s32, s32, s32, s32, s32);
+extern void sndAddEmitter(void *, Vec3 *, Vec3 *, f32, f32, s32, s32, s32, s32);
+extern void sndAddEmitterEx(void *, Vec3 *, Vec3 *, f32, f32, s32, s32, s32, s32, s32);
 extern void func_800868bc(void *);
 extern void sndUpdateEmitter(void *, Vec3 *, Vec3 *, s32);
 extern void func_800de048(void **, s32, GameObj *, void (*)(void), s32);
@@ -203,7 +203,7 @@ extern s32 func_800e3bd8(void *);
 extern void func_800e4590(GameObj *);
 extern void func_800e4d4c(GameObj *);
 extern void func_80066b2c(Vec3_u1 *, Vec3_u1 *, f32, s32, s32, s32);
-extern void func_80066e00(Vec3_u1 *, f32, f32);
+extern void vec3_scale_random_range(Vec3_u1 *, f32, f32);
 extern s32 func_80003b60(void);
 extern void func_80066e84(Vec3_u1 *, Vec3_u1 *, f32, f32, f32);
 extern double fabs(double);
@@ -213,30 +213,30 @@ void func_8006d96c(Obj6d96c *obj, u8 idx);
 void func_8006dd4c(Arg_8006dd4c *arg0);
 
 static __inline__ void Obj_NodeMatrixBegin(Mat34 *m, NodeInfo *info) {
-    func_80017e0c(m);
+    hal_MtxIdentity(m);
     if (info->flags & 1) {
-        func_80017e4c(m, -info->pivot.x, -info->pivot.y, -info->pivot.z);
+        vec3_add_inplace(m, -info->pivot.x, -info->pivot.y, -info->pivot.z);
     }
     if (info->flags & 2) {
         func_80017e80(m, info->scale.x, info->scale.y, info->scale.z);
     }
     if (info->flags & 4) {
-        func_80018768(m, info->rot);
+        quat_to_matrix_convert_b(m, info->rot);
     }
 }
 
 static __inline__ void Obj_NodeMatrixEnd(Mat34 *m, NodeInfo *info) {
     if ((info->flags & 9) == 9) {
-        func_80017e4c(m, info->offset.x + info->pivot.x, info->offset.y + info->pivot.y, info->offset.z + info->pivot.z);
+        vec3_add_inplace(m, info->offset.x + info->pivot.x, info->offset.y + info->pivot.y, info->offset.z + info->pivot.z);
     } else if ((info->flags & 9) == 8) {
-        func_80017e4c(m, info->offset.x, info->offset.y, info->offset.z);
+        vec3_add_inplace(m, info->offset.x, info->offset.y, info->offset.z);
     } else if (info->flags & 1) {
-        func_80017e4c(m, info->pivot.x, info->pivot.y, info->pivot.z);
+        vec3_add_inplace(m, info->pivot.x, info->pivot.y, info->pivot.z);
     }
 }
 
 s32 func_8006c620(GameObj *obj, u16 msg, void *data) {
-    extern void func_80058ba0(Vec3 *, f32);
+    extern void ion_spark_spawn(Vec3 *, f32);
     extern void func_80067184(s32, Vec3 *, s32, void *, f32, f32, f32, f32);
 
     PowerGenVars *pgen = obj->data;
@@ -250,9 +250,9 @@ s32 func_8006c620(GameObj *obj, u16 msg, void *data) {
         obj->data = pgen;
         obj->flags |= 0x100;
         pgen->actor = a;
-        pgen->inst = func_8004e714(a->modelName);
-        pgen->binst = func_8004e714("engybeam");
-        func_80050dc0(pgen->binst, 0, 0x10000, 0);
+        pgen->inst = hob_inst_create(a->modelName);
+        pgen->binst = hob_inst_create("engybeam");
+        Model_SetDrawFlags(pgen->binst, 0, 0x10000, 0);
         pgen->body.frame.pos.x = a->pos.x;
         pgen->body.frame.pos.y = a->pos.y;
         pgen->body.frame.pos.z = a->pos.z;
@@ -260,11 +260,11 @@ s32 func_8006c620(GameObj *obj, u16 msg, void *data) {
         pgen->body.vel.x = pgen->body.vel.y = pgen->body.vel.z = 0.0f;
         inv = 1.0f / pgen->inst->def->radius;
         pgen->scale = inv * a->scale.x;
-        func_800180f0(&pgen->inst->local, inv * a->scale.x, inv * a->scale.y, inv * a->scale.z);
+        hal_MtxSetScale(&pgen->inst->local, inv * a->scale.x, inv * a->scale.y, inv * a->scale.z);
         func_80017edc(&pgen->inst->local, a->euler.x);
         func_80017f78(&pgen->inst->local, a->euler.y);
-        func_80018014(&pgen->inst->local, a->euler.z);
-        func_80017e4c(&pgen->inst->local, pgen->body.frame.pos.x, pgen->body.frame.pos.y, pgen->body.frame.pos.z);
+        rot_matrix_angle_fill(&pgen->inst->local, a->euler.z);
+        vec3_add_inplace(&pgen->inst->local, pgen->body.frame.pos.x, pgen->body.frame.pos.y, pgen->body.frame.pos.z);
         obj->frame = &pgen->body.frame;
         obj->inst = pgen->inst;
         pgen->bottom = func_80050c98(pgen->inst, "base", &pgen->bottomInfo);
@@ -277,10 +277,10 @@ s32 func_8006c620(GameObj *obj, u16 msg, void *data) {
         }
         memcpy(name, "cb1", 4);
         for (i = 0; i < 8; i++) {
-            pgen->plateTarget[i] = func_80036de4(obj->id, name, NULL);
+            pgen->plateTarget[i] = Attach_CreateAtLocator(obj->id, name, NULL);
             name[2]++;
         }
-        func_8004fbc4(pgen->inst, "03", 0, &pgen->beamBody.frame, 0, 0);
+        hob_inst_get_hardpoint(pgen->inst, "03", 0, &pgen->beamBody.frame, 0, 0);
         pgen->beamBody.frame.up.x = -pgen->beamBody.frame.up.x;
         pgen->beamBody.frame.up.y = -pgen->beamBody.frame.up.y;
         pgen->beamBody.frame.up.z = -pgen->beamBody.frame.up.z;
@@ -309,7 +309,7 @@ s32 func_8006c620(GameObj *obj, u16 msg, void *data) {
         pgen->platesGone = 0;
         pgen->farTicks = 0;
         pgen->humOn = 1;
-        func_800866c0(pgen->hum, &pgen->body.frame.pos, &pgen->body.vel, 14.0f, 0.6f, 7, 0x13, 1, 0x7F, 0x3C);
+        sndAddEmitterEx(pgen->hum, &pgen->body.frame.pos, &pgen->body.vel, 14.0f, 0.6f, 7, 0x13, 1, 0x7F, 0x3C);
         if (D_80121709 == 0) {
             func_800de048(&pgen->ai, 0, obj, func_8006dd4c, 0);
         } else {
@@ -347,8 +347,8 @@ s32 func_8006c620(GameObj *obj, u16 msg, void *data) {
             func_800e3968(pgen->ai, pgen->state == 1, pgen->actor, 0, &pgen->actor->evt0);
             func_800de144(&pgen->ai);
         }
-        func_800675f8(&pgen->glowsType, pgen->inst);
-        func_8004f000(pgen->inst);
+        Sfx_FreeGlows(&pgen->glowsType, pgen->inst);
+        hob_inst_destroy(pgen->inst);
         break;
     case 3: {
         f32 dt = *(f32 *)data;
@@ -357,19 +357,19 @@ s32 func_8006c620(GameObj *obj, u16 msg, void *data) {
         switch (pgen->state) {
         case 0:
             rot = pgen->actor->spinSpeed * dt * 30.0f;
-            pgen->bottomAngle = func_80017dc0(pgen->bottomAngle + rot, 360.0f);
-            pgen->middleAngle = func_80017dc0(pgen->middleAngle - rot, 360.0f);
-            pgen->plateAngle = func_80017dc0(pgen->plateAngle + 2.0f * rot, 360.0f);
+            pgen->bottomAngle = float_fmod_wrap(pgen->bottomAngle + rot, 360.0f);
+            pgen->middleAngle = float_fmod_wrap(pgen->middleAngle - rot, 360.0f);
+            pgen->plateAngle = float_fmod_wrap(pgen->plateAngle + 2.0f * rot, 360.0f);
             break;
         case 1:
             pgen->liftTime += dt / 1.5f;
             if (pgen->liftTime > 1.0f) {
                 pgen->liftTime = 1.0f;
             }
-            pgen->lift = func_8005ad34(pgen->liftTime);
+            pgen->lift = math_ease_in_out_quad(pgen->liftTime);
             rot = pgen->actor->spinSpeed * dt * 30.0f * (1.0f - pgen->lift);
-            pgen->bottomAngle = func_80017dc0(pgen->bottomAngle + rot, 360.0f);
-            pgen->middleAngle = func_80017dc0(pgen->middleAngle - rot, 360.0f);
+            pgen->bottomAngle = float_fmod_wrap(pgen->bottomAngle + rot, 360.0f);
+            pgen->middleAngle = float_fmod_wrap(pgen->middleAngle - rot, 360.0f);
             if (pgen->landed[0] != 0xFFFF) {
                 pgen->landedAt[0].y -= 6.0f;
                 func_8006d96c(pgen, 0);
@@ -419,7 +419,7 @@ s32 func_8006c620(GameObj *obj, u16 msg, void *data) {
         m = &pgen->top->local;
         info = pgen->topInfo;
         Obj_NodeMatrixBegin(m, info);
-        func_80017e4c(m, 0.0f, 2.0f * pgen->lift, 0.0f);
+        vec3_add_inplace(m, 0.0f, 2.0f * pgen->lift, 0.0f);
         Obj_NodeMatrixEnd(m, info);
         for (i = 0; i < 8; i++) {
             if (pgen->plateHealth[i] > 0) {
@@ -430,11 +430,11 @@ s32 func_8006c620(GameObj *obj, u16 msg, void *data) {
                 Obj_NodeMatrixEnd(m, info);
             }
         }
-        func_800513b0(&pgen->inst->local, &pgen->body.frame, pgen->scale);
-        if (func_8004f4f0(args->view, pgen->inst, &pgen->body.frame, pgen->radius) != 0 && pgen->glowsType != 0xFF) {
+        pose_to_mtx34_scaled(&pgen->inst->local, &pgen->body.frame, pgen->scale);
+        if (Model_Draw(args->view, pgen->inst, &pgen->body.frame, pgen->radius) != 0 && pgen->glowsType != 0xFF) {
             func_80066428(&pgen->glowsType, pgen->inst, args);
         }
-        func_8004fbc4(pgen->inst, "03", 0, &pgen->beamBody.frame, 0, 0);
+        hob_inst_get_hardpoint(pgen->inst, "03", 0, &pgen->beamBody.frame, 0, 0);
         pgen->beamBody.frame.up.x = -pgen->beamBody.frame.up.x;
         pgen->beamBody.frame.up.y = -pgen->beamBody.frame.up.y;
         pgen->beamBody.frame.up.z = -pgen->beamBody.frame.up.z;
@@ -442,12 +442,12 @@ s32 func_8006c620(GameObj *obj, u16 msg, void *data) {
         beam.y = pgen->beamSize.y * (1.0f - pgen->lift);
         beam.z = pgen->beamSize.z * (1.0f - pgen->lift);
         if (beam.y > 0.0f) {
-            func_80051484(&pgen->binst->local, &pgen->beamBody.frame, &beam);
-            func_8004f4f0(args->view, pgen->binst, &pgen->beamBody.frame, pgen->radius);
+            pose_to_mtx34_vec_scale(&pgen->binst->local, &pgen->beamBody.frame, &beam);
+            Model_Draw(args->view, pgen->binst, &pgen->beamBody.frame, pgen->radius);
         }
         for (i = 0; i < 2; i++) {
             if (pgen->flying[i] != 0xFFFF) {
-                func_80035cac(pgen->flying[i], 0xE, data);
+                actor_send_msg(pgen->flying[i], 0xE, data);
             }
         }
         if (pgen->humOn != 0) {
@@ -470,7 +470,7 @@ s32 func_8006c620(GameObj *obj, u16 msg, void *data) {
             if (hit->pos != NULL && (part = hit->pos->partName) != NULL && part[0] == 'c' && part[1] == 'b' && part[2] == '_') {
                 i = part[7] - '1';
                 if (pgen->plateHealth[i] > 0) {
-                    func_800864bc(NULL, &pgen->body.frame.pos, &pgen->body.vel, 24.0f, 0.4f, 0, 0x29, 0x78, 0x3C);
+                    sndAddEmitter(NULL, &pgen->body.frame.pos, &pgen->body.vel, 24.0f, 0.4f, 0, 0x29, 0x78, 0x3C);
                     pgen->plateHealth[i] -= hit->damage;
                     if (pgen->plateHealth[i] <= 0) {
                         f32 p[12];
@@ -480,12 +480,12 @@ s32 func_8006c620(GameObj *obj, u16 msg, void *data) {
                         locator[1] = 'b';
                         locator[2] = i + '1';
                         locator[3] = 0;
-                        func_8004fbc4(pgen->inst, locator, 0, &at.frame, 0, 0);
+                        hob_inst_get_hardpoint(pgen->inst, locator, 0, &at.frame, 0, 0);
                         func_80067184(2, &at.frame.pos, 0, NULL, pgen->scale * 1.3f, pgen->scale * 1.9f, 0.8f, 0.6f);
                         func_80067184(2, &at.frame.pos, 0, NULL, pgen->scale * 1.1f, pgen->scale * 2.0f, 0.8f, 0.5f);
                         func_80067184(3, &at.frame.pos, 0, NULL, pgen->scale * 0.9f, pgen->scale * 2.2f, 0.8f, 0.45f);
-                        func_80058ba0(&at.frame.pos, pgen->scale * 4.0f);
-                        func_800864bc(NULL, &pgen->body.frame.pos, &pgen->body.vel, 24.0f, 0.6f, 0, 0x22, 0x7D, 0x50);
+                        ion_spark_spawn(&at.frame.pos, pgen->scale * 4.0f);
+                        sndAddEmitter(NULL, &pgen->body.frame.pos, &pgen->body.vel, 24.0f, 0.6f, 0, 0x22, 0x7D, 0x50);
                         if (pgen->plateTarget[i] != 0xFFFF) {
                             func_80036144(pgen->plateTarget[i]);
                         }
@@ -533,7 +533,7 @@ s32 func_8006c620(GameObj *obj, u16 msg, void *data) {
                     }
                 }
             } else {
-                func_800864bc(NULL, &pgen->body.frame.pos, &pgen->body.vel, 18.0f, 0.4f, 0, 0x29, 0x78, 0x3C);
+                sndAddEmitter(NULL, &pgen->body.frame.pos, &pgen->body.vel, 18.0f, 0.4f, 0, 0x29, 0x78, 0x3C);
             }
         }
         if (hit->sourceId != 0xFFFF) {
@@ -564,7 +564,7 @@ s32 func_8006c620(GameObj *obj, u16 msg, void *data) {
 }
 
 void func_8006d96c(Obj6d96c *obj, u8 idx) {
-    extern void func_80058ba0(Vec3_u1 *, f32);
+    extern void ion_spark_spawn(Vec3_u1 *, f32);
     extern void func_80067184(s32, Vec3_u1 *, Vec3_u1 *, Col4 *, f32, f32, f32, f32);
 
     Vec3_u1 v0;
@@ -579,18 +579,18 @@ void func_8006d96c(Obj6d96c *obj, u8 idx) {
         v0.x = (&obj->pts[idx])->x + v0.x;
         v0.y = (&obj->pts[idx])->y + v0.y;
         v0.z = (&obj->pts[idx])->z + v0.z;
-        func_80066e00(&v1, 2.0f, 4.0f);
+        vec3_scale_random_range(&v1, 2.0f, 4.0f);
         a = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 12.8f)) + 12.0);
         b = (f32)((fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) * 0.0078125f)) + 1.0) * 3.0 + 6.0);
         c = (f32)((fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 320.0f)) + (f64)0.6f) * 1.5);
         func_80066e84(&v0, &v1, a, b, c);
         if (i & 1) {
             func_80066b2c(&v0, &v1, 5.0f, 120, 0, 0);
-            func_80066e00(&v0, 0.25f, 1.5f);
+            vec3_scale_random_range(&v0, 0.25f, 1.5f);
             v0.x = (&obj->pts[idx])->x + v0.x;
             v0.y = (&obj->pts[idx])->y + v0.y;
             v0.z = (&obj->pts[idx])->z + v0.z;
-            func_80058ba0(&v0, ((f32)(func_80003b60() & 0x7F) - 64.0f) * 0.0625f + 10.0f);
+            ion_spark_spawn(&v0, ((f32)(func_80003b60() & 0x7F) - 64.0f) * 0.0625f + 10.0f);
         }
     }
 

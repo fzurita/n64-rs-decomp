@@ -164,20 +164,13 @@ extern __inline__ void _sndSeqVolume(u8 vol, u16 time, u32 seqId, u8 mode);
 extern __inline__ void _sndSeqContinue(u32 seqId);
 extern __inline__ void _sndSeqMute(u32 seqId, u32 mask1, u32 mask2);
 extern __inline__ void _sndSeqSpeed(u32 seqId, u16 speedScale);
-void sndSeqStop(u32 wrapped_arg);
 void sndSeqPause(s32 seqIdxWord);
 void sndSeqContinue(s32 seqIdxWord);
 void sndSeqMute(s32 seqIdWord, s32 muteMask1Word, s32 muteMask2Word);
 void sndSeqCrossFade(s32 crossfadeInfoPtrWord, s32 newSeqIdWord);
-s32 seqKillAllInstances(void);
 extern u32 sndSeqPlay(u16 gid, u16 sid, void *arr, SND_PLAYPARA *pp);
-extern s32 func_8007cc48();
 extern s32 func_80081380();
 extern s32 func_800813c8();
-extern s32 func_8007ca48();
-extern s32 func_8007cf60();
-extern s32 func_8007d024();
-extern s32 func_8007d2fc();
 void seqRewindMTrack(s32 deltaTime);
 void seqContinue(u32 seqId);
 void seqMute(u32 seqId, u32 mask1, u32 mask2);
@@ -3362,34 +3355,34 @@ void seqInit(void) {
   chan_claim_count_w = 0;
 }
 
-void func_8007dc6c(s32 arg0) {
+void sndSeqStop(s32 arg0) {
     if (D_80095660 != 0) {
         func_80081380();
-        func_8007cc48(arg0);
+        seqStop(arg0);
         func_800813c8();
     }
 }
 
-void func_8007dcb0(s32 arg0) {
+void sndSeqPause(s32 arg0) {
     if (D_80095660 != 0) {
         func_80081380();
-        func_8007ca48(arg0);
+        seqPause(arg0);
         func_800813c8();
     }
 }
 
-void func_8007dcf4(s32 arg0) {
+void sndSeqContinue(s32 arg0) {
     if (D_80095660 != 0) {
         func_80081380();
-        func_8007cf60(arg0);
+        seqContinue(arg0);
         func_800813c8();
     }
 }
 
-void func_8007dd38(s32 arg0, s32 arg1, s32 arg2) {
+void sndSeqMute(s32 arg0, s32 arg1, s32 arg2) {
     if (D_80095660 != 0) {
         func_80081380();
-        func_8007d024(arg0, arg1, arg2);
+        seqMute(arg0, arg1, arg2);
         func_800813c8();
     }
 }
@@ -5285,10 +5278,10 @@ void sndSeqAssignVolGroup2Track(u32 seqId, u8 track, u8 vGroup) {
   }
 }
 
-void func_8007e0f8(s32 arg0, s32 arg1) {
+void sndSeqCrossFade(s32 arg0, s32 arg1) {
     if (D_80095660 != 0) {
         func_80081380();
-        func_8007d2fc(arg0, arg1, 0);
+        seqCrossFade(arg0, arg1, 0);
         func_800813c8();
     }
 }
@@ -5328,7 +5321,7 @@ s32 sndSeqCrossFadeDone(u32 *new_seq_id_ptr)
   return 1;
 }
 
-void func_8007e170(void) {
+void seqKillAllInstances(void) {
     s32 *var_s0;
     s32 temp_a0;
     u32 var_s1;
@@ -5339,7 +5332,7 @@ void func_8007e170(void) {
         temp_a0 = *var_s0;
         var_s0 += 0x3FE;
         var_s1 += 1;
-        func_8007cc48(temp_a0);
+        seqStop(temp_a0);
     } while (var_s1 < 8U);
 }
 

@@ -58,13 +58,13 @@ typedef struct StatRec {
 
 extern s32 ovl1_D_800972a0;
 
-extern void * func_800592ac();
+extern void * asset_load_file();
 u8 ovl1_func_800ab220(MedalReq_u4 *req, MedalStats *stats);
 
-void ovl1_func_800aafb0(void) {
+void medal_info_load(void) {
     extern s32 ovl1_D_800bfe8c;
 
-    ovl1_D_800bfe8c = func_800592ac(&ovl1_D_800972a0);
+    ovl1_D_800bfe8c = asset_load_file(&ovl1_D_800972a0);
 }
 
 u8 ovl1_func_800aafe0(u8 arg0, u8 *arg1) {

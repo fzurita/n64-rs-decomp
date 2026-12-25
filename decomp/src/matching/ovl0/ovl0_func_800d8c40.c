@@ -43,7 +43,7 @@ typedef struct {
 
 extern void func_80013e38(void *, void *, void *);
 extern s32 func_80017f78(void *, f32);
-extern s32 func_80018128(void *, f32);
+extern s32 sincos_rotate_buffer_apply(void *, f32);
 extern f32 ovl0_func_800da2b0();
 extern u8 ovl0_func_800e217c(s32);
 extern u8 ovl0_func_800e226c(s32);
@@ -63,7 +63,7 @@ void ovl0_func_800d8c40(Obj_800d8c40 *arg0, f32 arg1) {
 
     if (ovl0_func_800e217c(arg0->unk38) == 1) {
         saved = arg0->tf;
-        func_80018128(&mat, arg0->unk4C);
+        sincos_rotate_buffer_apply(&mat, arg0->unk4C);
         func_80017f78(&mat, arg0->unk48);
         func_80013e38(&mat, &saved.dir, &arg0->tf.dir);
         func_80013e38(&mat, &saved.up, &arg0->tf.up);

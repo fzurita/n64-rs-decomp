@@ -71,32 +71,32 @@ extern ProfileProgress D_8012b174[];
 extern u8 *D_80093c64[];
 
 extern void func_80007ff0(void *, s32, s32);
-extern void func_80017e0c(void *);
+extern void hal_MtxIdentity(void *);
 extern void func_80012998(s32, s32, s32);
-extern void func_80003724(void);
+extern void pad_records_pump(void);
 extern void func_8001277c(void);
 extern void func_800097c4(void);
-extern void func_80011394(void *);
-extern void func_80009e3c(void);
+extern void dl_segment_begin(void *);
+extern void dl_frame_seal(void);
 extern void func_8000a3a8(void);
 extern void func_80062fc8(void);
 extern void *func_80004f24(char *);
-extern void *func_800592ac(char *);
-extern u8 func_80006a68(void *, void *);
-extern void func_80063b84(void);
-extern void func_8000227c(void *);
+extern void *asset_load_file(char *);
+extern u8 pak_workbuf_eeprom_format_verify(void *, void *);
+extern void eeprom_format_verify_cb(void);
+extern void heap_free(void *);
 extern void func_80063758(void);
 extern u8 func_80063bd8(void);
 extern u8 func_80063e44(void);
-extern void func_800050c4(void *);
+extern void drive_mount_release(void *);
 extern u8 func_8006ea44(s32);
 extern void func_80062aa4(void);
-extern void func_80007d2c(char *, char *);
+extern void name_table_entry_walk(char *, char *);
 extern void c_memcpy(void *, void *, s32);
 extern void func_800635d4(ProfileProgress *, u8 *);
 extern void func_80063c64(SaveFile *);
 
-void func_80062380(void) {
+void save_system_init(void) {
     extern u8 D_8012b160[];
     extern Unk801216e0 D_801216e0;
 
@@ -112,15 +112,15 @@ void func_80062380(void) {
     cam.fov = 45.0f;
     cam.near = 0.5f;
     cam.far = 10.0f;
-    func_80017e0c(cam.mtx);
+    hal_MtxIdentity(cam.mtx);
     func_80012998(0, 0, 0);
 
     for (i = 0; i < 36; i++) {
-        func_80003724();
+        pad_records_pump();
         func_8001277c();
         func_800097c4();
-        func_80011394(&cam);
-        func_80009e3c();
+        dl_segment_begin(&cam);
+        dl_frame_seal();
         func_8000a3a8();
     }
 
@@ -129,11 +129,11 @@ void func_80062380(void) {
     D_801288cc = func_80004f24("data");
     D_8012b150 = 0;
     D_8012b151 = 0;
-    ptr = func_800592ac("gamesave");
-    if (!func_80006a68(ptr, func_80063b84)) {
+    ptr = asset_load_file("gamesave");
+    if (!pak_workbuf_eeprom_format_verify(ptr, eeprom_format_verify_cb)) {
         D_8012173c = 1;
     }
-    func_8000227c(ptr);
+    heap_free(ptr);
     if (D_8012b150 == 1) {
     clear_save:
         func_80063758();
@@ -141,7 +141,7 @@ void func_80062380(void) {
     } else if (!func_80063bd8() || func_80063e44()) {
         goto clear_save;
     }
-    func_800050c4(D_801288cc);
+    drive_mount_release(D_801288cc);
     D_8012170a = 0;
     D_80121709 = 0;
     D_80121770 = 0;
@@ -150,11 +150,11 @@ void func_80062380(void) {
     D_801216e0.f_0x21 = 0;
 
     for (i = 0; i < 12; i++) {
-        func_80003724();
+        pad_records_pump();
         func_8001277c();
         func_800097c4();
-        func_80011394(&cam);
-        func_80009e3c();
+        dl_segment_begin(&cam);
+        dl_frame_seal();
         func_8000a3a8();
     }
 
@@ -178,7 +178,7 @@ void func_800625ac(u8 slot) {
     p = &D_8012b174[slot];
     for (j = 0; j < 1; j++) {
         D_801216e0.rank[j] = p->rank;
-        func_80007d2c(D_80121710.pilotName[j], p->pilotName);
+        name_table_entry_walk(D_80121710.pilotName[j], p->pilotName);
         D_80121710.cheatFlags[j] = (D_80121710.cheatFlags[j] & ~0x7FFE00U) | (p->progressFlags & 0x7FFE00U);
     }
 

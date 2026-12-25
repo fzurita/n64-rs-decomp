@@ -303,18 +303,18 @@ extern S_1216e0 D_801216e0;
 extern u8 D_801216e2;
 extern u8 ovl0_D_800fe622;
 
-extern u16 func_8004ccd8(void *, s32, s32);
+extern u16 tex_load_single(void *, s32, s32);
 extern s32 func_80061370(s32);
 extern u8 ovl0_func_800a6eec(s32);
-extern void func_80036498(u16);
-extern f32 func_800188a4(Vec3_800ede20 *);
-extern f32 func_80018960(Vec3_800ede20 *, Vec3_800ede20 *);
-extern u16 func_800362c4(void *);
+extern void List_Free(u16);
+extern f32 vec3_length(Vec3_800ede20 *);
+extern f32 three_component_dot_product(Vec3_800ede20 *, Vec3_800ede20 *);
+extern u16 List_Next(void *);
 extern u16 func_80036ff8(u16, void *);
-extern s32 func_8005d7a0(Vec3 *, Vec3 *, void *, HitInfo *);
-extern u16 func_80037558(u16, u16);
-extern u16 func_800375e8(u16);
-extern s32 func_80086458(void *);
+extern s32 World_LineOfSight(Vec3 *, Vec3 *, void *, HitInfo *);
+extern u16 Obj_MakeRef(u16, u16);
+extern u16 Ref_GetId(u16);
+extern s32 sndEmitterVoiceID(void *);
 extern void func_8008db88(s32, s32, s32);
 extern void sndFXPitchbend(s32, u16);
 extern void sndUpdateEmitter(void *, Vec3_u4 *, Vec3_u4 *, s32);
@@ -324,12 +324,12 @@ extern f32 __sinf(f32);
 extern u8 ovl0_func_8009f69c(void);
 extern f64 fabs(f64);
 extern void func_8001ca04(u16);
-extern void func_80035cac(u16, s32, HomingMsg_800f00cc *);
-extern void func_800513b0(Mat_800f00cc *, ObjBody_800f00cc *, f32);
-extern s32 func_80055c10(s32, u16, ObjBody_800f00cc *, Vec3_800f00cc *, s32, f32, f32);
-extern void ovl0_func_800b8a04(ObjBody_800f00cc *, Vec3_800f00cc *, void *);
+extern void actor_send_msg(u16, s32, HomingMsg_800f00cc *);
+extern void pose_to_mtx34_scaled(Mat_800f00cc *, ObjBody_800f00cc *, f32);
+extern s32 weapon_fire_projectile(s32, u16, ObjBody_800f00cc *, Vec3_800f00cc *, s32, f32, f32);
+extern void FF_PlayEffect(ObjBody_800f00cc *, Vec3_800f00cc *, void *);
 
-u8 ovl0_func_800ed9e0(u8 slot, u8 type, u8 ammo, u8 upgraded) {
+u8 hud_target_entry_init(u8 slot, u8 type, u8 ammo, u8 upgraded) {
     extern SecondarySlot_800ed9e0 ovl0_D_800fe620[];
     extern u32 D_8012171c;
 
@@ -343,7 +343,7 @@ u8 ovl0_func_800ed9e0(u8 slot, u8 type, u8 ammo, u8 upgraded) {
     l->cheat100 = (D_8012171c & 0x80) != 0;
     l->fireOnRelease = (ovl0_D_800fe60c & 0x400) != 0;
     for (i = 0; i < 10; i++) {
-        l->mid[i] = func_8004ccd8(ovl0_D_800fd014[i], 0, 0x2000);
+        l->mid[i] = tex_load_single(ovl0_D_800fd014[i], 0, 0x2000);
     }
     l->hudSprites[0].cols = 1;
     l->hudSprites[0].rows = 1;
@@ -413,7 +413,7 @@ void ovl0_func_800edcc8(void) {
         Slot_800edcc8 *slot;
         if (ovl0_D_800fe620[i].type == 3 || ovl0_D_800fe620[i].type == 8) {
             if (ovl0_D_800fe620[i].unk210 != 0) {
-                func_80036498(ovl0_D_800fe620[i].unk212);
+                List_Free(ovl0_D_800fe620[i].unk212);
             }
         }
         slot = &ovl0_D_800fe620[i];
@@ -443,9 +443,9 @@ void ovl0_func_800edcc8(void) {
     }
 }
 
-u16 ovl0_func_800ede20(Frame_800ede20 *body, u16 curTarget, Vec3_800ede20 *outPos, SecondarySlot_800ede20 *slot, u8 *outClass, f32 dt) {
-    extern GameObj_800ede20 *func_8003750c(u16);
-    extern void func_8005f6bc(void *, Vec3_800ede20 *);
+u16 hud_target_raycast(Frame_800ede20 *body, u16 curTarget, Vec3_800ede20 *outPos, SecondarySlot_800ede20 *slot, u8 *outClass, f32 dt) {
+    extern GameObj_800ede20 *Obj_Get(u16);
+    extern void coll_model_world_center_get(void *, Vec3_800ede20 *);
 
     Vec3_800ede20 d;
     Vec3_800ede20 c;
@@ -461,27 +461,27 @@ u16 ovl0_func_800ede20(Frame_800ede20 *body, u16 curTarget, Vec3_800ede20 *outPo
 
     for (cls = 0; ovl0_D_800fd0a4[cls] != 0xFFFF; cls++) {
         u16 id;
-        for (id = func_80036ff8(D_8012a130[ovl0_D_800fd0a4[cls]], it); id != 0xFFFF; id = func_800362c4(it)) {
-            GameObj_800ede20 *obj = func_8003750c(id);
+        for (id = func_80036ff8(D_8012a130[ovl0_D_800fd0a4[cls]], it); id != 0xFFFF; id = List_Next(it)) {
+            GameObj_800ede20 *obj = Obj_Get(id);
             f32 dist;
 
             if ((obj->flags & 0x100) != 0) {
                 continue;
             }
             if (obj->inst != NULL) {
-                func_8005f6bc(obj->inst, &c);
+                coll_model_world_center_get(obj->inst, &c);
             } else {
                 c = *obj->frame;
             }
             d.x = c.x - body->pos.x;
             d.y = c.y - body->pos.y;
             d.z = c.z - body->pos.z;
-            dist = func_800188a4(&d);
+            dist = vec3_length(&d);
             if (dist > 0.0f && dist < 20.0f) {
                 d.x /= dist;
                 d.y /= dist;
                 d.z /= dist;
-                if (func_80018960(&d, &body->dir) > 0.985f) {
+                if (three_component_dot_product(&d, &body->dir) > 0.985f) {
                     if (id == curTarget) {
                         curSeen = 1;
                         curPos = c;
@@ -515,14 +515,14 @@ u16 ovl0_func_800ede20(Frame_800ede20 *body, u16 curTarget, Vec3_800ede20 *outPo
 }
 
 s32 ovl0_func_800ee124(Vec3 *arg0, Body30 *arg1, s32 arg2) {
-    extern void func_8004fbc4(s32, const char *, s32, Body30 *, Mat34 *, s32);
+    extern void hob_inst_get_hardpoint(s32, const char *, s32, Body30 *, Mat34 *, s32);
 
     HitInfo hit;
     Vec3 p0, p1, vel, dir;
     Mat34 mat;
     Body30 launch;
     f32 t;
-    func_8004fbc4(arg2, "a", 0, &launch, &mat, 0);
+    hob_inst_get_hardpoint(arg2, "a", 0, &launch, &mat, 0);
     p0 = launch.pos;
     vel.x = arg1->fwd.x * 4.0f + arg1->vel.x;
     vel.y = arg1->fwd.y * 4.0f + arg1->vel.y + 2.0f;
@@ -535,7 +535,7 @@ s32 ovl0_func_800ee124(Vec3 *arg0, Body30 *arg1, s32 arg2) {
         dir.x = p1.x - p0.x;
         dir.y = p1.y - p0.y;
         dir.z = p1.z - p0.z;
-        if (func_8005d7a0(&p0, &dir, &D_80128c28, &hit) != 0) {
+        if (World_LineOfSight(&p0, &dir, &D_80128c28, &hit) != 0) {
             *arg0 = hit.hit;
             return 1;
         }
@@ -545,12 +545,12 @@ s32 ovl0_func_800ee124(Vec3 *arg0, Body30 *arg1, s32 arg2) {
 }
 
 #define NULL ((void *)0)
-u8 ovl0_func_800ee2e0(u8 slot, f32 dt, ObjBody *body, void *inst, u8 held, u16 *outTarget, u16 objId) {
+u8 hud_target_update(u8 slot, f32 dt, ObjBody *body, void *inst, u8 held, u16 *outTarget, u16 objId) {
     extern u32 D_8012171c;
     extern SecondarySlot ovl0_D_800fe620[];
-    extern GameObj *func_8003750c(u16);
-    extern void func_8005f6bc(void *, Vec3_u4 *);
-    extern void func_800864bc(void *, Vec3_u4 *, Vec3_u4 *, f32, f32, s32, s32, s32, s32);
+    extern GameObj *Obj_Get(u16);
+    extern void coll_model_world_center_get(void *, Vec3_u4 *);
+    extern void sndAddEmitter(void *, Vec3_u4 *, Vec3_u4 *, f32, f32, s32, s32, s32, s32);
     extern void func_800868bc(void *);
 
     Vec3_u4 pos;
@@ -636,7 +636,7 @@ u8 ovl0_func_800ee2e0(u8 slot, f32 dt, ObjBody *body, void *inst, u8 held, u16 *
         case 2:
             if (offline) {
                 if (s->locked) {
-                    func_80036498(s->lockRef);
+                    List_Free(s->lockRef);
                 }
                 s->lockTarget = 0xFFFF;
                 s->locked = 0;
@@ -645,7 +645,7 @@ u8 ovl0_func_800ee2e0(u8 slot, f32 dt, ObjBody *body, void *inst, u8 held, u16 *
                 break;
             }
             {
-                u16 found = ovl0_func_800ede20(body, s->lockTarget, &pos, s, &cls, dt);
+                u16 found = hud_target_raycast(body, s->lockTarget, &pos, s, &cls, dt);
                 if (!s->locked) {
                     if (found != 0xFFFF && found == s->lockTarget) {
                         s->lockTimer -= dt;
@@ -653,7 +653,7 @@ u8 ovl0_func_800ee2e0(u8 slot, f32 dt, ObjBody *body, void *inst, u8 held, u16 *
                             s->locked = 1;
                             s->targetPos = pos;
                             s->lockTimer = 2.5f;
-                            s->lockRef = func_80037558(objId, s->lockTarget);
+                            s->lockRef = Obj_MakeRef(objId, s->lockTarget);
                             if (cls >= 4) {
                                 func_8008db88(0x68, 0x6E, 0xFF);
                             } else {
@@ -668,11 +668,11 @@ u8 ovl0_func_800ee2e0(u8 slot, f32 dt, ObjBody *body, void *inst, u8 held, u16 *
                     if (found != s->lockTarget) {
                         s->lockTimer -= dt;
                         if (s->lockTimer >= 0.0f) {
-                            if (func_800375e8(s->lockRef) != 0xFFFF) {
-                                GameObj *obj = func_8003750c(s->lockTarget);
+                            if (Ref_GetId(s->lockRef) != 0xFFFF) {
+                                GameObj *obj = Obj_Get(s->lockTarget);
                                 if (obj != NULL) {
                                     if (obj->inst != NULL) {
-                                        func_8005f6bc(obj->inst, &s->targetPos);
+                                        coll_model_world_center_get(obj->inst, &s->targetPos);
                                     } else {
                                         s->targetPos = *obj->frame;
                                     }
@@ -686,12 +686,12 @@ reset_lock_timer:
 clear_lock:
                             s->locked = 0;
                             s->lockTarget = 0xFFFF;
-                            func_80036498(s->lockRef);
+                            List_Free(s->lockRef);
                         }
                     } else {
                         s->targetPos = pos;
                         s->lockTimer = 2.5f;
-                        if (func_800375e8(s->lockRef) == 0xFFFF) {
+                        if (Ref_GetId(s->lockRef) == 0xFFFF) {
                             goto reset_lock_timer;
                         }
                     }
@@ -712,7 +712,7 @@ clear_lock:
             if (s->locked) {
                 *outTarget = s->lockTarget;
                 fire = 1;
-                func_80036498(s->lockRef);
+                List_Free(s->lockRef);
             }
             s->lockTarget = 0xFFFF;
             s->locked = 0;
@@ -895,8 +895,8 @@ bomb_cd2:
                 if (s->ammo != 0 && !offline) {
                     s->state = 1;
                     s->charge = 0.0f;
-                    func_800864bc(s->emitter, &body->pos, &body->vel, 18.0f, 0.2f, 7, 0x39, 0x64, 0x3C);
-                    sndFXPitchbend(func_80086458(s->emitter), 0);
+                    sndAddEmitter(s->emitter, &body->pos, &body->vel, 18.0f, 0.2f, 7, 0x39, 0x64, 0x3C);
+                    sndFXPitchbend(sndEmitterVoiceID(s->emitter), 0);
                     s->emitActive = 1;
                 } else {
                     func_8008db88(0x66, 0x5A, 0x40);
@@ -924,7 +924,7 @@ bomb_cd2:
                 }
             } else {
                 sndUpdateEmitter(s->emitter, &body->pos, &body->vel, 0x64);
-                sndFXPitchbend(func_80086458(s->emitter), (u16)(u32)(level * 16383.0f));
+                sndFXPitchbend(sndEmitterVoiceID(s->emitter), (u16)(u32)(level * 16383.0f));
             }
             break;
         }
@@ -976,7 +976,7 @@ static inline void Hud_SetColor(u8 *rgba, u8 gauge, u8 on, u8 armed, u8 bomb, f3
         (sprObj).prev = NULL; \
         (drawArgs)->view->bitmaps = &(sprObj); \
     }
-void ovl0_func_800eeedc(u8 slot, DrawMsgArgs *drawArgs, ObjFrame *frame) {
+void hud_target_reticle_update(u8 slot, DrawMsgArgs *drawArgs, ObjFrame *frame) {
     extern SecondarySlot_u5 ovl0_D_800fe620[];
     extern Viewport D_801298e8[];
 
@@ -1134,7 +1134,7 @@ void ovl0_func_800eeedc(u8 slot, DrawMsgArgs *drawArgs, ObjFrame *frame) {
             s->hudSprites[9].rgba[3] = s->hudSprites[8].rgba[3];
             HUD_PUSH_OBJ(drawArgs, s->hudSprites[9]);
 
-            if (s->locked && func_800375e8(s->lockRef) != 0xFFFF) {
+            if (s->locked && Ref_GetId(s->lockRef) != 0xFFFF) {
                 f32 cot;
                 pt[0] = s->targetPos;
                 cot = drawArgs->view->fovDeg * 0.008726646f;
@@ -1146,7 +1146,7 @@ void ovl0_func_800eeedc(u8 slot, DrawMsgArgs *drawArgs, ObjFrame *frame) {
                      pt[0].z = tmp.z,
                      fabs((f64)pt[0].x) > (f64)1.1f) ||
                     fabs((f64)pt[0].y) > (f64)1.1f) {
-                    func_80036498(s->lockRef);
+                    List_Free(s->lockRef);
                     s->locked = 0;
                     s->lockTarget = 0xFFFF;
                     return;
@@ -1205,7 +1205,7 @@ void ovl0_func_800f0000(void) {
     }
     for (i = 0; i < 2; i++) {
         if ((ovl0_D_800fe620[i].type == 3 || ovl0_D_800fe620[i].type == 8) && ovl0_D_800fe620[i].f210 != 0) {
-            func_80036498(ovl0_D_800fe620[i].f212);
+            List_Free(ovl0_D_800fe620[i].f212);
         }
         if (ovl0_D_800fe620[i].f274 != 0) {
             func_800868bc(ovl0_D_800fe620[i].f230);
@@ -1214,8 +1214,8 @@ void ovl0_func_800f0000(void) {
 }
 
 void ovl0_func_800f00cc(u8 arg0, u16 arg1, ObjBody_800f00cc *arg2, void *arg3, s32 arg4, s32 arg5, u16 arg6) {
-    extern void func_8004fbc4(void *, char *, s32, ObjBody_800f00cc *, Mat_800f00cc *, s32);
-    extern void func_800864bc(s32, ObjBody_800f00cc *, Vec3_800f00cc *, f32, f32, s32, s32, s32, s32);
+    extern void hob_inst_get_hardpoint(void *, char *, s32, ObjBody_800f00cc *, Mat_800f00cc *, s32);
+    extern void sndAddEmitter(s32, ObjBody_800f00cc *, Vec3_800f00cc *, f32, f32, s32, s32, s32, s32);
     extern SecSlot_800f00cc ovl0_D_800fe620[];
     extern Viewport_800f00cc D_801298e8[];
 
@@ -1233,13 +1233,13 @@ void ovl0_func_800f00cc(u8 arg0, u16 arg1, ObjBody_800f00cc *arg2, void *arg3, s
             ovl0_D_800fe620[arg0].quickShot = 0;
             goto unguided;
         } else {
-            func_8004fbc4(arg3, "scnd", arg5, &shot, &locMtx, 0);
+            hob_inst_get_hardpoint(arg3, "scnd", arg5, &shot, &locMtx, 0);
             if (arg4 == 3) {
-                proj = func_80055c10(0xA, arg1, &shot, &ovl0_D_800fd0b0, 1, 4.0f, ovl0_D_800fd06c[ovl0_D_800fe620[arg0].upgraded]);
+                proj = weapon_fire_projectile(0xA, arg1, &shot, &ovl0_D_800fd0b0, 1, 4.0f, ovl0_D_800fd06c[ovl0_D_800fe620[arg0].upgraded]);
                 msg.maxSpeed = ovl0_D_800fd05c[ovl0_D_800fe620[arg0].upgraded];
                 msg.turnRate = ovl0_D_800fd064[ovl0_D_800fe620[arg0].upgraded];
             } else {
-                proj = func_80055c10(0xD, arg1, &shot, &ovl0_D_800fd0b0, 1, 4.0f, ovl0_D_800fd084[ovl0_D_800fe620[arg0].upgraded]);
+                proj = weapon_fire_projectile(0xD, arg1, &shot, &ovl0_D_800fd0b0, 1, 4.0f, ovl0_D_800fd084[ovl0_D_800fe620[arg0].upgraded]);
                 msg.maxSpeed = ovl0_D_800fd074[ovl0_D_800fe620[arg0].upgraded];
                 msg.turnRate = ovl0_D_800fd07c[ovl0_D_800fe620[arg0].upgraded];
             }
@@ -1248,52 +1248,52 @@ void ovl0_func_800f00cc(u8 arg0, u16 arg1, ObjBody_800f00cc *arg2, void *arg3, s
             msg.steerInterval = 0;
             msg.maxActiveTime = 10.0f;
             msg.mode = 0;
-            func_80035cac(proj, 0xA, &msg);
+            actor_send_msg(proj, 0xA, &msg);
             if (arg4 == 3) {
-                func_800864bc(0, arg2, &arg2->vel, 18.0f, 0.2f, 0, 0x45, 0x78, 0);
+                sndAddEmitter(0, arg2, &arg2->vel, 18.0f, 0.2f, 0, 0x45, 0x78, 0);
             } else {
-                func_800864bc(0, arg2, &arg2->vel, 18.0f, 0.2f, 0, 0x45, 0x78, 0);
+                sndAddEmitter(0, arg2, &arg2->vel, 18.0f, 0.2f, 0, 0x45, 0x78, 0);
             }
         }
         break;
     case 4:
-        func_8004fbc4(arg3, "zb", 0, &shot, &locMtx, 0);
+        hob_inst_get_hardpoint(arg3, "zb", 0, &shot, &locMtx, 0);
         shot.vel.x = arg2->fwd.x * 4.0f + arg2->vel.x;
         shot.vel.y = arg2->fwd.y * 4.0f + arg2->vel.y + 2.0f;
         shot.vel.z = arg2->fwd.z * 4.0f + arg2->vel.z;
-        func_80055c10(8, arg1, &shot, NULL, 0, 0.0f, ovl0_D_800fd09c[ovl0_D_800fe620[arg0].upgraded]);
-        func_800864bc(0, arg2, &arg2->vel, 18.0f, 0.2f, 0, 0x46, 0x78, 0);
+        weapon_fire_projectile(8, arg1, &shot, NULL, 0, 0.0f, ovl0_D_800fd09c[ovl0_D_800fe620[arg0].upgraded]);
+        sndAddEmitter(0, arg2, &arg2->vel, 18.0f, 0.2f, 0, 0x46, 0x78, 0);
         break;
     case 2:
     case 5:
     unguided:
-        func_8004fbc4(arg3, "scnd", arg5, &shot, &locMtx, 0);
+        hob_inst_get_hardpoint(arg3, "scnd", arg5, &shot, &locMtx, 0);
         if (arg4 == 2) {
-            func_80055c10(0xA, arg1, &shot, &ovl0_D_800fd0b0, 1, ovl0_D_800fd03c[ovl0_D_800fe620[arg0].upgraded], ovl0_D_800fd044[ovl0_D_800fe620[arg0].upgraded]);
-            func_800864bc(0, arg2, &arg2->vel, 18.0f, 0.2f, 0, 0x45, 0x78, 0);
+            weapon_fire_projectile(0xA, arg1, &shot, &ovl0_D_800fd0b0, 1, ovl0_D_800fd03c[ovl0_D_800fe620[arg0].upgraded], ovl0_D_800fd044[ovl0_D_800fe620[arg0].upgraded]);
+            sndAddEmitter(0, arg2, &arg2->vel, 18.0f, 0.2f, 0, 0x45, 0x78, 0);
         } else {
-            func_80055c10(0xD, arg1, &shot, &ovl0_D_800fd0b0, 1, ovl0_D_800fd04c[ovl0_D_800fe620[arg0].upgraded], ovl0_D_800fd054[ovl0_D_800fe620[arg0].upgraded]);
-            func_800864bc(0, arg2, &arg2->vel, 18.0f, 0.2f, 0, 0x45, 0x78, 0);
+            weapon_fire_projectile(0xD, arg1, &shot, &ovl0_D_800fd0b0, 1, ovl0_D_800fd04c[ovl0_D_800fe620[arg0].upgraded], ovl0_D_800fd054[ovl0_D_800fe620[arg0].upgraded]);
+            sndAddEmitter(0, arg2, &arg2->vel, 18.0f, 0.2f, 0, 0x45, 0x78, 0);
         }
         break;
     case 7:
     case 9:
-        func_8004fbc4(arg3, "scnd", arg5, &shot, &locMtx, 0);
-        proj = func_80055c10(0xE, arg1, &shot, &ovl0_D_800fd0b0, 1, ovl0_D_800fd08c[ovl0_D_800fe620[arg0].upgraded], ovl0_D_800fd094[ovl0_D_800fe620[arg0].upgraded]);
+        hob_inst_get_hardpoint(arg3, "scnd", arg5, &shot, &locMtx, 0);
+        proj = weapon_fire_projectile(0xE, arg1, &shot, &ovl0_D_800fd0b0, 1, ovl0_D_800fd08c[ovl0_D_800fe620[arg0].upgraded], ovl0_D_800fd094[ovl0_D_800fe620[arg0].upgraded]);
         if (arg4 == 9) {
             msg.kind = 0;
-            func_80035cac(proj, 0xA, &msg);
+            actor_send_msg(proj, 0xA, &msg);
         }
-        func_800864bc(0, arg2, &arg2->vel, 18.0f, 0.2f, 0, 0x45, 0x78, 0);
+        sndAddEmitter(0, arg2, &arg2->vel, 18.0f, 0.2f, 0, 0x45, 0x78, 0);
         break;
     case 1: {
         f32 level;
         f32 size;
-        func_8004fbc4(arg3, "scnd", arg5, &shot, &locMtx, 0);
+        hob_inst_get_hardpoint(arg3, "scnd", arg5, &shot, &locMtx, 0);
         if (D_801298e8[D_80128988.player].cam->mode == 3 && D_80128988.craftType == 1) {
-            ovl0_func_800b8a04(&shot, &ovl0_D_800fd0bc, &D_80128988.craft);
+            FF_PlayEffect(&shot, &ovl0_D_800fd0bc, &D_80128988.craft);
         }
-        func_800513b0(&unused, &shot, 1.0f);
+        pose_to_mtx34_scaled(&unused, &shot, 1.0f);
         level = ovl0_D_800fe620[arg0].charge / 3.0f;
         if (level > 1.0f) {
             level = 1.0f;
@@ -1306,8 +1306,8 @@ void ovl0_func_800f00cc(u8 arg0, u16 arg1, ObjBody_800f00cc *arg2, void *arg3, s
         if (level > 1.0f) {
             level = 1.0f;
         }
-        func_80055c10(0xC, arg1, &shot, &params, 1, 10.0f, level * 4.0f);
-        func_800864bc(0, arg2, &arg2->vel, 20.0f, 0.2f, 0, 0x33, 0x78, 0x3C);
+        weapon_fire_projectile(0xC, arg1, &shot, &params, 1, 10.0f, level * 4.0f);
+        sndAddEmitter(0, arg2, &arg2->vel, 20.0f, 0.2f, 0, 0x33, 0x78, 0x3C);
         break;
     }
     }
@@ -1338,7 +1338,7 @@ s32 ovl0_func_800f0864(u8 arg0) {
     } else {
         var_a3 = 0;
     }
-    return ovl0_func_800ed9e0(arg0, D_801216e0.f2, D_801216e0.f3, var_a3);
+    return hud_target_entry_init(arg0, D_801216e0.f2, D_801216e0.f3, var_a3);
 }
 
 void ovl0_func_800f090c(void) {

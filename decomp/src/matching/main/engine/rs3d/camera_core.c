@@ -1102,47 +1102,47 @@ extern Struct2A0_u22 D_8012898c[];
 extern s32 D_80092c90;
 extern GroupB0 D_801288d8[1];
 
-extern f32 func_800188d0(Vec3f *);
+extern f32 hal_VecNormalize(Vec3f *);
 extern f32 __cosf(f32);
 extern f32 __sinf(f32);
-extern f32 func_8005c7e0(f32, f32, void *, Vec3f *);
+extern f32 World_GetHeight(f32, f32, void *, Vec3f *);
 extern void func_8009b6bc(Vec3f *, Vec3f *, f32, Vec3f *);
 extern void func_80013ef4(Mtx3x4 *, Vec3f *, Vec3f *);
-extern f32 func_80017dc0(f32, f32);
+extern f32 float_fmod_wrap(f32, f32);
 extern void func_8001853c(Quat *, Quat *, Quat *);
 extern void func_8001863c(Quat *, Mtx3x4 *);
 extern void func_8005b4a0(void);
-extern u16 func_800362c4(Iter *);
+extern u16 List_Next(Iter *);
 extern u16 func_80036ff8(u16, Iter *);
-extern Vec3f *func_8003752c(u16);
-extern s32 func_8005f388(void *, Vec3f *, Vec3f *, HitInfo *);
+extern Vec3f *Obj_GetFrame(u16);
+extern s32 coll_ray_vs_model(void *, Vec3f *, Vec3f *, HitInfo *);
 extern void func_8009b84c(Mtx3x4 *, f32, f32, f32);
 extern void func_80013f98(Vec3 *, Vec3 *, Vec3 *);
-extern f32 func_80016ce0(f32);
-extern f32 func_80016e8c(f32, f32);
-extern void func_800183d4(Quat *, Vec3 *, f32);
+extern f32 math_scalar_util(f32);
+extern f32 math_scalar_util_1(f32, f32);
+extern void drive_trig_pair_step(Quat *, Vec3 *, f32);
 extern void hal_QuatToMtx(Quat *, Mtx34 *);
-extern void func_80036498(u16);
+extern void List_Free(u16);
 extern void func_8009b26c(f32 *, f32 *, f32, f32 *);
 extern void func_8009b700(Mtx34 *, f32, f32, f32);
 extern f32 func_800b8af4(void);
 extern u8 func_800f0a98(void);
 extern u8 func_800f0ac0(void);
-extern u16 func_800375e8(u16);
-extern u16 func_8005fe50(void);
-extern u16 func_8005fe60(void);
+extern u16 Ref_GetId(u16);
+extern u16 Subtitles_LayoutWidth(void);
+extern u16 Subtitles_LayoutHeight(void);
 extern s32 func_800b099c(u16);
 extern f32 fabsf(f32);
-extern u16 func_80037558(u16, u16);
+extern u16 Obj_MakeRef(u16, u16);
 extern void func_80017edc(Mtx3x4 *, f32);
 extern void func_80017f78(Mtx3x4 *, f32);
-extern void func_80018014(Mtx3x4 *, f32);
+extern void rot_matrix_angle_fill(Mtx3x4 *, f32);
 extern void func_800edcc8(void);
 extern void func_800a12a0(Struct2A0_u22 *, s32);
 extern void func_800f2154(s32);
-extern void func_80011394(void *);
+extern void dl_segment_begin(void *);
 extern void func_800127ac(void);
-extern void func_800129b4(s32);
+extern void Model_InitSystem(s32);
 extern void func_800129c4(s32);
 extern void func_800129d4(s32);
 extern void func_800129e4(void *);
@@ -1150,10 +1150,10 @@ extern void func_800b89e8(f32 *, f32 *);
 void func_80047f7c(s32 arg0);
 void func_8004a23c(s32 arg0, u8 *arg1);
 
-void func_800440d0(ShipObj *arg0) {
+void camera_clamp_above_terrain(ShipObj *arg0) {
     extern void func_80013e38(Mtx3x4 *, Vec3f *, Vec3f *);
-    extern f32 func_800188a4(Vec3f *);
-    extern s32 func_8005d7a0(Vec3f *, Vec3f *, void *, WorldHit *);
+    extern f32 vec3_length(Vec3f *);
+    extern s32 World_LineOfSight(Vec3f *, Vec3f *, void *, WorldHit *);
     extern void func_8009b62c(Vec3f *);
     extern Viewport D_801298e8[];
 
@@ -1183,7 +1183,7 @@ void func_800440d0(ShipObj *arg0) {
             d = ((v->fovDeg + 2.0f) * 0.5f * 3.1415927f) / 180.0f;
             c.z = 120.0f / (__sinf(d) / __cosf(d));
             d = 2.0f * v->zNear;
-            func_800188d0(&c);
+            hal_VecNormalize(&c);
             c.x *= d;
             c.y *= d;
             c.z *= d;
@@ -1198,7 +1198,7 @@ void func_800440d0(ShipObj *arg0) {
                 c.x = (&corner[i])->x - arg0->pos.x;
                 c.y = (&corner[i])->y - arg0->pos.y;
                 c.z = (&corner[i])->z - arg0->pos.z;
-                if (func_8005d7a0(&arg0->pos, &c, &D_80128c28, &hit) != 0) {
+                if (World_LineOfSight(&arg0->pos, &c, &D_80128c28, &hit) != 0) {
                     func_8009b62c(&c);
                     c.x = -c.x;
                     c.y = -c.y;
@@ -1217,12 +1217,12 @@ void func_800440d0(ShipObj *arg0) {
 
     {
 
-        groundY = func_8005c7e0(arg0->view.pos.x, arg0->view.pos.z, &D_80128c28, &groundHit.pos);
+        groundY = World_GetHeight(arg0->view.pos.x, arg0->view.pos.z, &D_80128c28, &groundHit.pos);
         dy = groundY - arg0->view.pos.y;
         diff.x = arg0->pos.x - groundHit.pos.x;
         diff.y = arg0->pos.y - groundHit.pos.y;
         diff.z = arg0->pos.z - groundHit.pos.z;
-        func_800188a4(&diff);
+        vec3_length(&diff);
         if (dy < arg0->groundClearance) {
             f32 newY = groundHit.pos.y - arg0->groundClearance;
             arg0->view.pos.y = newY;
@@ -1233,7 +1233,7 @@ void func_800440d0(ShipObj *arg0) {
 
 void func_80044468(CamObj *arg0, f32 arg1) {
     extern void func_80013e38(Mtx3x4 *, Vec3f *, Vec3f *);
-    extern void func_800182cc(Quat *, s32, f32);
+    extern void quat_from_cardinal_axis_angle(Quat *, s32, f32);
 
     Mtx3x4 mtx;
     Vec3f v40;
@@ -1256,8 +1256,8 @@ void func_80044468(CamObj *arg0, f32 arg1) {
         v40.z = mtx.pos.z;
     }
 
-    func_800182cc(&q1, 1, arg0->fD0);
-    func_800182cc(&q2, 0, arg0->fE0);
+    quat_from_cardinal_axis_angle(&q1, 1, arg0->fD0);
+    quat_from_cardinal_axis_angle(&q2, 0, arg0->fE0);
     func_8001853c(&q1, &q2, &q3);
     func_8001863c(&q3, &mtx);
 
@@ -1285,13 +1285,13 @@ void func_80044468(CamObj *arg0, f32 arg1) {
     arg0->f10 = v50;
 
     arg0->fD0 += arg0->fD8 * arg1;
-    arg0->fD0 = func_80017dc0(arg0->fD0 + 180.0f, 360.0f) - 180.0f;
+    arg0->fD0 = float_fmod_wrap(arg0->fD0 + 180.0f, 360.0f) - 180.0f;
 }
 
-void func_800446b4(Camera *arg0, f32 arg1) {
+void Camera_UpdateChase(Camera *arg0, f32 arg1) {
     extern void func_80013e38(Matrix *, Vec3f *, Vec3f *);
-    extern f32 func_800188a4(Vec3f *);
-    extern f32 func_80018960(Vec3f *, Vec3f *);
+    extern f32 vec3_length(Vec3f *);
+    extern f32 three_component_dot_product(Vec3f *, Vec3f *);
     extern void func_8009ae20(Matrix *, Vec3f *, Vec3f *);
     extern void func_8009b110(Matrix *, Vec3f *, Vec3f *);
     extern void func_8009b62c(Vec3f *);
@@ -1389,7 +1389,7 @@ void func_800446b4(Camera *arg0, f32 arg1) {
             diff.x = v2.x - arg0->pos.x;
             diff.y = v2.y - arg0->pos.y;
             diff.z = v2.z - arg0->pos.z;
-            dist = func_800188a4(&diff);
+            dist = vec3_length(&diff);
             if (dist > 0.01f) {
                 f32 ratio = fabsf(dist - arg0->followDist);
                 f32 dv;
@@ -1482,7 +1482,7 @@ void func_800446b4(Camera *arg0, f32 arg1) {
         v3.z = arg0->mtx.m[2][2];
         v3.y = 0.0f;
         func_8009b62c(&v3);
-        if (func_80018960(&v1, &v3) < 0.0f) {
+        if (three_component_dot_product(&v1, &v3) < 0.0f) {
             arg0->pos = oldPos;
             arg0->mtx.t.x = arg0->pos.x;
             arg0->mtx.t.y = arg0->pos.y;
@@ -1493,7 +1493,7 @@ void func_800446b4(Camera *arg0, f32 arg1) {
             diff.y = arg0->pos.y - v2.y;
             diff.z = arg0->pos.z - v2.z;
             if (diff.x != 0.0f || diff.y != 0.0f || diff.z != 0.0f) {
-                if (func_800188a4(&diff) >= 2.5f) {
+                if (vec3_length(&diff) >= 2.5f) {
                     func_8009b62c(&diff);
                     func_8009b6bc(&arg0->pos, &v2, 2.5f, &diff);
                     arg0->mtx.t.x = arg0->pos.x;
@@ -1510,7 +1510,7 @@ void func_800446b4(Camera *arg0, f32 arg1) {
         diff.y = arg0->pos.y - v2.y;
         diff.z = arg0->pos.z - v2.z;
         if (diff.x != 0.0f || diff.y != 0.0f || diff.z != 0.0f) {
-            if (func_800188a4(&diff) >= 8.75f) {
+            if (vec3_length(&diff) >= 8.75f) {
                 arg0->mtx = *arg0->lookMtx;
                 arg0->pos.x = arg0->mtx.t.x;
                 arg0->pos.y = arg0->mtx.t.y;
@@ -1520,11 +1520,11 @@ void func_800446b4(Camera *arg0, f32 arg1) {
         }
     }
 
-    func_800440d0(arg0);
+    camera_clamp_above_terrain(arg0);
 }
 
 static inline u16 RaycastObjs(Vec3f *origin, Vec3f *dir, HitInfo *hit, s32 vp, u16 listId) {
-    extern ObjNode *func_8003750c(u16);
+    extern ObjNode *Obj_Get(u16);
     extern Craft2A0 D_80128988[];
 
     Iter iter;
@@ -1535,18 +1535,18 @@ static inline u16 RaycastObjs(Vec3f *origin, Vec3f *dir, HitInfo *hit, s32 vp, u
         return 0xFFFF;
     }
     skipHandle = D_80128988[vp].objHandle;
-    for (h = func_80036ff8(listId, &iter); h != 0xFFFF; h = func_800362c4(&iter)) {
-        void *inst = func_8003750c(h)->inst;
-        if (inst != NULL && h != skipHandle && func_8005f388(inst, origin, dir, hit) != 0) {
+    for (h = func_80036ff8(listId, &iter); h != 0xFFFF; h = List_Next(&iter)) {
+        void *inst = Obj_Get(h)->inst;
+        if (inst != NULL && h != skipHandle && coll_ray_vs_model(inst, origin, dir, hit) != 0) {
             return h;
         }
     }
     return 0xFFFF;
 }
 
-void func_80045038(CamObj_u3 *arg0, f32 arg1) {
+void Ai_FindNearest(CamObj_u3 *arg0, f32 arg1) {
     extern void func_80013e38(void *, Vec3f *, Vec3f *);
-    extern s32 func_8005d7a0(Vec3f *, Vec3f *, void *, HitInfo *);
+    extern s32 World_LineOfSight(Vec3f *, Vec3f *, void *, HitInfo *);
 
     Vec3f target;
     Vec3f dir;
@@ -1563,14 +1563,14 @@ void func_80045038(CamObj_u3 *arg0, f32 arg1) {
     dir.y = arg0->pos.y - target.y;
     dir.z = arg0->pos.z - target.z;
 
-    if (func_8005d7a0(&target, &dir, &D_80128c28, &hit) != 0) {
+    if (World_LineOfSight(&target, &dir, &D_80128c28, &hit) != 0) {
         arg0->timer += arg1;
         if (arg0->timer > 0.5f) {
             arg0->pos = hit.pos;
             arg0->viewPos.x = arg0->pos.x;
             arg0->viewPos.y = arg0->pos.y;
             arg0->viewPos.z = arg0->pos.z;
-            func_800440d0(arg0);
+            camera_clamp_above_terrain(arg0);
             func_8005b4a0();
             arg0->timer = 0.0f;
         }
@@ -1579,13 +1579,13 @@ void func_80045038(CamObj_u3 *arg0, f32 arg1) {
         if (hitHandle != 0xFFFF) {
             arg0->timer += arg1;
             if (arg0->timer > 0.5f) {
-                Vec3f *objPos = func_8003752c(hitHandle);
+                Vec3f *objPos = Obj_GetFrame(hitHandle);
                 delta.x = target.x - objPos->x;
                 delta.y = target.y - objPos->y;
                 delta.z = target.z - objPos->z;
                 arg0->pos.y -= arg1;
                 arg0->viewPos.y = arg0->pos.y;
-                func_800440d0(arg0);
+                camera_clamp_above_terrain(arg0);
                 func_8005b4a0();
             }
         } else {
@@ -1666,11 +1666,11 @@ void func_800452d0(CamObj_u4 *arg0, f32 arg1) {
         arg0->view.pos.x = arg0->pos.x;
         arg0->view.pos.z = arg0->pos.z;
     }
-    func_800440d0(arg0);
+    camera_clamp_above_terrain(arg0);
 }
 
 static __inline__ void Camera_LookAt(Mtx34 *view, Mtx34 *target, f32 *euler, f32 roll) {
-    extern f32 func_800188a4(Vec3 *);
+    extern f32 vec3_length(Vec3 *);
 
     Vec3 diff;
     f32 len;
@@ -1678,15 +1678,15 @@ static __inline__ void Camera_LookAt(Mtx34 *view, Mtx34 *target, f32 *euler, f32
     diff.x = target->t.x - view->t.x;
     diff.y = target->t.y - view->t.y;
     diff.z = target->t.z - view->t.z;
-    len = func_800188a4(&diff);
+    len = vec3_length(&diff);
     euler[2] = roll;
     if (len > 0.0001f) {
         f32 inv = 1.0f / len;
         diff.x = inv * diff.x;
         diff.y = inv * diff.y;
         diff.z = inv * diff.z;
-        euler[1] = func_80016ce0(diff.y) * 57.29578f;
-        euler[0] = func_80016e8c(-diff.x, diff.z) * 57.29578f;
+        euler[1] = math_scalar_util(diff.y) * 57.29578f;
+        euler[0] = math_scalar_util_1(-diff.x, diff.z) * 57.29578f;
     }
 }
 
@@ -1695,7 +1695,7 @@ void func_800455c8(Viewport_u5 *mv, Camera_u5 *cam, f32 dt) {
     extern void func_80013c14(Mtx34 *, Mtx34 *, Mtx34 *);
     extern void func_80013e38(Mtx34 *, Vec3 *, Vec3 *);
     extern void func_8001721c(Quat *, Vec3 *, Vec3 *);
-    extern f32 func_80018960(Vec3 *, Vec3 *);
+    extern f32 three_component_dot_product(Vec3 *, Vec3 *);
     extern void func_8009ae20(Mtx34 *, Vec3 *, f32 *);
     extern void func_8009b110(Mtx34 *, Vec3 *, f32 *);
     extern void func_8009b62c(Vec3 *);
@@ -1771,9 +1771,9 @@ void func_800455c8(Viewport_u5 *mv, Camera_u5 *cam, f32 dt) {
             func_8009b62c(&v2);
             func_80013f98(&v3, &v1, &v2);
             func_8009b62c(&v3);
-            angle = 90.0f - func_80016ce0(func_80018960(&v1, &v2)) * 57.29578f;
+            angle = 90.0f - math_scalar_util(three_component_dot_product(&v1, &v2)) * 57.29578f;
             if (fabs((f64)angle) > (f64)0.01f) {
-                func_800183d4(&q, &v3, angle);
+                drive_trig_pair_step(&q, &v3, angle);
                 hal_QuatToMtx(&q, &r);
                 r.t.x = 0.0f;
                 r.t.y = 0.0f;
@@ -1797,8 +1797,8 @@ void func_800455c8(Viewport_u5 *mv, Camera_u5 *cam, f32 dt) {
             func_8009b62c(&v2);
             func_80013f98(&v3, &v2, &v1);
             func_8009b62c(&v3);
-            angle = 90.0f - func_80016ce0(func_80018960(&v1, &v2)) * 57.29578f;
-            func_800183d4(&q, &v3, -angle);
+            angle = 90.0f - math_scalar_util(three_component_dot_product(&v1, &v2)) * 57.29578f;
+            drive_trig_pair_step(&q, &v3, -angle);
 
             v2.x = cam->view.m[0][1];
             v2.y = cam->view.m[1][1];
@@ -1810,13 +1810,13 @@ void func_800455c8(Viewport_u5 *mv, Camera_u5 *cam, f32 dt) {
             v2.y = m.m[1][1];
             v2.z = m.m[2][1];
             func_8009b62c(&v2);
-            angle = 90.0f - func_80016ce0(func_80018960(&v1, &v2)) * 57.29578f;
+            angle = 90.0f - math_scalar_util(three_component_dot_product(&v1, &v2)) * 57.29578f;
             func_80013f98(&v1, &v1, &v2);
             v2.x = m.m[0][2];
             v2.y = m.m[1][2];
             v2.z = m.m[2][2];
             func_8009b62c(&v2);
-            if (func_80018960(&v1, &v2) < 0.0f) {
+            if (three_component_dot_product(&v1, &v2) < 0.0f) {
                 angle = -angle;
             }
 
@@ -1836,7 +1836,7 @@ void func_800455c8(Viewport_u5 *mv, Camera_u5 *cam, f32 dt) {
                 v3.y = cam->view.m[1][2];
                 v3.z = cam->view.m[2][2];
                 func_8009b62c(&v3);
-                func_800183d4(&q, &v3, angle);
+                drive_trig_pair_step(&q, &v3, angle);
                 hal_QuatToMtx(&q, &m);
                 m.t.x = 0.0f;
                 m.t.y = 0.0f;
@@ -1887,7 +1887,7 @@ void func_800455c8(Viewport_u5 *mv, Camera_u5 *cam, f32 dt) {
         } else if (blendT >= 1.0f) {
             cam->flags &= ~1;
             if (cam->targetRef != 0xFFFF) {
-                func_80036498(cam->targetRef);
+                List_Free(cam->targetRef);
                 cam->targetRef = 0xFFFF;
             }
             mv->camera = cam->blendB;
@@ -1895,7 +1895,7 @@ void func_800455c8(Viewport_u5 *mv, Camera_u5 *cam, f32 dt) {
             {
                 Camera_u5 *a = cam->blendA;
                 if (a->targetRef != 0xFFFF) {
-                    func_80036498(a->targetRef);
+                    List_Free(a->targetRef);
                     a->targetRef = 0xFFFF;
                 }
             }
@@ -1942,19 +1942,19 @@ void func_80046230(s32 arg0, s32 arg1, u8 arg2) {
         if (oldObj->type == 4) {
             ShipObj_u6 *sub = oldObj->subA;
             if (sub->unkF4 != 0xFFFF) {
-                func_80036498(sub->unkF4);
+                List_Free(sub->unkF4);
                 sub->unkF4 = 0xFFFF;
             }
             oldObj->subA->flags &= ~1;
             sub = oldObj->subB;
             if (sub->unkF4 != 0xFFFF) {
-                func_80036498(sub->unkF4);
+                List_Free(sub->unkF4);
                 sub->unkF4 = 0xFFFF;
             }
             oldObj->subB->flags &= ~1;
         }
         if (oldObj->unkF4 != 0xFFFF) {
-            func_80036498(oldObj->unkF4);
+            List_Free(oldObj->unkF4);
             oldObj->unkF4 = 0xFFFF;
         }
         D_801298e8[arg0].obj = newObj;
@@ -1967,7 +1967,7 @@ void func_80046230(s32 arg0, s32 arg1, u8 arg2) {
         }
         newObj->unk98 = newObj->unkA0;
         newObj->unk9C = newObj->unkA0;
-        func_800446b4(newObj, 1.0f / 30.0f);
+        Camera_UpdateChase(newObj, 1.0f / 30.0f);
         func_800455c8(&D_801298e8[newObj->slotId], newObj, 1.0f / 30.0f);
         func_8005b4a0();
     }
@@ -1985,19 +1985,19 @@ void func_80046450(s32 arg0, s32 arg1, u8 arg2) {
         if (oldObj->type == 4) {
             ShipObj_u7 *sub = oldObj->subA;
             if (sub->unkF4 != 0xFFFF) {
-                func_80036498(sub->unkF4);
+                List_Free(sub->unkF4);
                 sub->unkF4 = 0xFFFF;
             }
             oldObj->subA->flags &= ~1;
             sub = oldObj->subB;
             if (sub->unkF4 != 0xFFFF) {
-                func_80036498(sub->unkF4);
+                List_Free(sub->unkF4);
                 sub->unkF4 = 0xFFFF;
             }
             oldObj->subB->flags &= ~1;
         }
         if (oldObj->unkF4 != 0xFFFF) {
-            func_80036498(oldObj->unkF4);
+            List_Free(oldObj->unkF4);
             oldObj->unkF4 = 0xFFFF;
         }
         D_801298e8[arg0].obj = newObj;
@@ -2010,7 +2010,7 @@ void func_80046450(s32 arg0, s32 arg1, u8 arg2) {
             newObj->unk98 = newObj->unkA0;
             newObj->unk9C = newObj->unkA0;
         }
-        func_800446b4(newObj, 1.0f / 30.0f);
+        Camera_UpdateChase(newObj, 1.0f / 30.0f);
         func_800455c8(&D_801298e8[newObj->slotId], newObj, 1.0f / 30.0f);
         func_8005b4a0();
     }
@@ -2146,11 +2146,11 @@ void func_80046670(ShipObj_u8 *arg0, f32 arg1) {
 }
 
 static inline void CheckTarget(ShipObj_u9 *cam) {
-    if (cam->targetRef != 0xFFFF && func_800375e8(cam->targetRef) == 0xFFFF) {
+    if (cam->targetRef != 0xFFFF && Ref_GetId(cam->targetRef) == 0xFFFF) {
         cam->type = 0;
         cam->mode = 0;
         if (cam->targetRef != 0xFFFF) {
-            func_80036498(cam->targetRef);
+            List_Free(cam->targetRef);
             cam->targetRef = 0xFFFF;
         }
     }
@@ -2169,7 +2169,7 @@ void func_80046d90(f32 arg0) {
         if (vp->active != 0) {
             if (D_800fe610 == 5) {
                 CheckTarget(vp->cam);
-                func_800446b4(vp->cam, arg0);
+                Camera_UpdateChase(vp->cam, arg0);
                 func_800455c8(vp, vp->cam, arg0);
             } else {
                 for (j = 0; j < 6; j++) {
@@ -2185,7 +2185,7 @@ void func_80046d90(f32 arg0) {
                             cam->blendTime += arg0;
                         }
                         CheckTarget(cam);
-                        func_800446b4(cam, arg0);
+                        Camera_UpdateChase(cam, arg0);
                         func_800455c8(vp, cam, arg0);
                     }
                 }
@@ -2202,7 +2202,7 @@ void func_80046d90(f32 arg0) {
                             cam->blendTime += arg0;
                         }
                         CheckTarget(cam);
-                        func_800446b4(cam, arg0);
+                        Camera_UpdateChase(cam, arg0);
                         func_800455c8(vp, cam, arg0);
                     }
                 }
@@ -2210,7 +2210,7 @@ void func_80046d90(f32 arg0) {
         }
         func_80046670(D_801298e8[i].cam, arg0);
         if (D_801298e8[i].cam->flags & 0x40) {
-            func_80045038(D_801298e8[i].cam, arg0);
+            Ai_FindNearest(D_801298e8[i].cam, arg0);
         }
     }
 }
@@ -2297,8 +2297,8 @@ void func_80047084(s32 arg0, f32 arg1, f32 arg2, void *arg3, f32 arg4, f32 arg5)
     }
 }
 
-void func_8004745c(void) {
-    extern void func_80017e0c(void *);
+void Camera_Init(void) {
+    extern void hal_MtxIdentity(void *);
     extern Target_8004745c D_80128e38[];
     extern Cam_8004745c *D_80129464;
     extern Cam_8004745c D_801298e8[];
@@ -2324,14 +2324,14 @@ void func_8004745c(void) {
         v->fov = 65.0f;
         v->nearP = 0.1171875f;
         v->farP = 93.75f;
-        func_80017e0c(c->view.mtx);
+        hal_MtxIdentity(c->view.mtx);
     }
     D_80129464 = &D_801298e8[0];
     if (D_80128e30 == 1) {
         D_801298e8[0].active = 1;
         v = &D_801298e8[0].view;
-        v->w = func_8005fe50();
-        v->h = func_8005fe60();
+        v->w = Subtitles_LayoutWidth();
+        v->h = Subtitles_LayoutHeight();
         v->cy = (u32)v->h >> 1;
         v->cx = v->w / 2;
     } else {
@@ -2465,14 +2465,14 @@ void func_800475c0(void) {
 }
 
 static inline void Camera_ResetState(ShipObj_u13 *cam) {
-    extern void func_80017e0c(Mtx3x4 *);
+    extern void hal_MtxIdentity(Mtx3x4 *);
     extern s32 D_80092ce4;
     extern ShipObj_u13 D_80128e38[][6];
 
     cam->type = 0;
     cam->mode = 0;
     cam->flags = 0;
-    func_80017e0c(&cam->view);
+    hal_MtxIdentity(&cam->view);
     cam->offset.x = 0.0f;
     cam->offset.y = 0.0f;
     cam->offset.z = 0.0f;
@@ -2522,7 +2522,7 @@ static inline void Camera_ResetState(ShipObj_u13 *cam) {
 }
 
 void func_80047f7c(s32 arg0) {
-    extern void func_80017e0c(Mtx3x4 *);
+    extern void hal_MtxIdentity(Mtx3x4 *);
     extern Mtx3x4 D_80128650;
     extern ShipObj_u13 D_80128e38[][6];
     extern ShipObj_u13 D_80129500[][4];
@@ -2547,7 +2547,7 @@ void func_80047f7c(s32 arg0) {
     func_8005b4a0();
     D_80092c8c = 0;
     D_80092c94 = 0xFFFF;
-    func_80017e0c(&D_80128650);
+    hal_MtxIdentity(&D_80128650);
 }
 
 static inline void Camera_HandOff_u14(s32 v, ShipObj_u14 *src, ShipObj_u14 *dst, void *m, f32 duration, f32 delay) {
@@ -2606,7 +2606,7 @@ void func_800482dc(s32 arg0) {
 
 void func_80048540(CameraDef *arg0, s32 arg1, void *arg2, f32 arg3, s32 arg4) {
     extern void func_80013e38(Mtx3x4 *, Vec3f *, Vec3f *);
-    extern void func_80017e0c(Mtx3x4 *);
+    extern void hal_MtxIdentity(Mtx3x4 *);
     extern void func_8009b690(Vec3f *, f32, Vec3f *);
     extern Mtx3x4 D_80092ce4;
     extern LookLimit_u15 D_800fbd34[];
@@ -2688,25 +2688,25 @@ void func_80048540(CameraDef *arg0, s32 arg1, void *arg2, f32 arg3, s32 arg4) {
                 cam->rollRate = 0.075f;
                 break;
         }
-        func_800440d0(cam);
+        camera_clamp_above_terrain(cam);
         arg0++;
     }
     func_800482dc(arg1);
     func_8005b4a0();
     D_80092c8c = 0;
     D_80092c94 = 0xFFFF;
-    func_80017e0c(&D_80128650);
+    hal_MtxIdentity(&D_80128650);
 }
 
 static inline void Camera_ResetState_u16(ShipObj_u16 *cam) {
-    extern void func_80017e0c(Mtx3x4 *);
+    extern void hal_MtxIdentity(Mtx3x4 *);
     extern s32 D_80092ce4;
     extern ShipObj_u16 D_80128e38[1][6];
 
     cam->type = 0;
     cam->mode = 0;
     cam->flags = 0;
-    func_80017e0c(&cam->view);
+    hal_MtxIdentity(&cam->view);
     cam->follow = &D_80092ce4;
     cam->targetMtx = &D_80092ce4;
     cam->offset.x = 0.0f;
@@ -2755,7 +2755,7 @@ static inline void Camera_ResetState_u16(ShipObj_u16 *cam) {
     cam->timer = 0.0f;
 }
 
-void func_80048958(Craft2A0_u16 *arg0) {
+void Camera_StartExplodeView(Craft2A0_u16 *arg0) {
     extern s16 func_80003b60(void);
     extern double fabs(double);
     extern Craft2A0_u16 D_80128988[];
@@ -2792,7 +2792,7 @@ void func_80048958(Craft2A0_u16 *arg0) {
     cam->pos.x = cam->view.pos.x;
     cam->pos.y = cam->view.pos.y;
     cam->pos.z = cam->view.pos.z;
-    func_800440d0(cam);
+    camera_clamp_above_terrain(cam);
     cam->follow = orient;
     cam->targetMtx = orient;
     cam->targetOffset.x = 0.0f;
@@ -2806,14 +2806,14 @@ void func_80048958(Craft2A0_u16 *arg0) {
 }
 
 static inline void Camera_ResetState_u17(ShipObj_u17 *cam) {
-    extern void func_80017e0c(Mtx3x4 *);
+    extern void hal_MtxIdentity(Mtx3x4 *);
     extern s32 D_80092ce4;
     extern ShipObj_u17 D_80128e38[][6];
 
     cam->type = 0;
     cam->mode = 0;
     cam->flags = 0;
-    func_80017e0c(&cam->view);
+    hal_MtxIdentity(&cam->view);
     cam->follow = &D_80092ce4;
     cam->targetMtx = &D_80092ce4;
     cam->offset.x = 0.0f;
@@ -2866,7 +2866,7 @@ void func_80048cd0(CraftVars_u17 *arg0) {
     extern f64 fabs(f64);
     extern s32 func_80003b60(void);
     extern void func_8001721c(Quat_u17 *, Vec3f *, Vec3f *);
-    extern void func_800182cc(Quat_u17 *, u8, f32);
+    extern void quat_from_cardinal_axis_angle(Quat_u17 *, u8, f32);
     extern void func_8009b62c(Vec3f *);
     extern void func_8009b690(Vec3f *, f32, Vec3f *);
     extern CraftVars_u17 D_80128988[];
@@ -2920,7 +2920,7 @@ void func_80048cd0(CraftVars_u17 *arg0) {
             p.x = d.x + p.x;
             p.y = d.y + p.y;
             p.z = d.z + p.z;
-            func_800182cc(&q, 1, ((f32)(func_80003b60() & 0x7F) - 64.0f) / 0.7111111f);
+            quat_from_cardinal_axis_angle(&q, 1, ((f32)(func_80003b60() & 0x7F) - 64.0f) / 0.7111111f);
             dir.y = 0.0f;
             func_8009b62c(&dir);
             func_8009b690(&dir, (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) * 0.015625f)) + 1.0), &dir);
@@ -2931,7 +2931,7 @@ void func_80048cd0(CraftVars_u17 *arg0) {
             cam->view.pos.x = p.x;
             cam->view.pos.y = p.y;
             cam->view.pos.z = p.z;
-            func_800440d0(cam);
+            camera_clamp_above_terrain(cam);
             break;
         case 1:
             cam->type = 2;
@@ -2999,7 +2999,7 @@ void func_80048cd0(CraftVars_u17 *arg0) {
         cam->pos.z = cam->view.pos.z;
     }
     cam->offsetAlt = cam->offset;
-    func_800440d0(cam);
+    camera_clamp_above_terrain(cam);
     cam->follow = orient;
     cam->targetMtx = orient;
     cam->targetOffset.x = 0.0f;
@@ -3058,14 +3058,14 @@ void func_80049590(s32 arg0, f32 arg1) {
 }
 
 static inline void Camera_ResetState_u19(ShipObj_u19 *cam) {
-    extern void func_80017e0c(Mtx3x4 *);
+    extern void hal_MtxIdentity(Mtx3x4 *);
     extern s32 D_80092ce4;
     extern ShipObj_u19 D_80128e38[1][6];
 
     cam->type = 0;
     cam->mode = 0;
     cam->flags = 0;
-    func_80017e0c(&cam->view);
+    hal_MtxIdentity(&cam->view);
     cam->follow = &D_80092ce4;
     cam->targetMtx = &D_80092ce4;
     cam->blendA = &D_80128e38[0][0];
@@ -3155,7 +3155,7 @@ static inline void Camera_HandOff_u19(s32 v, ShipObj_u19 *src, ShipObj_u19 *dst,
 }
 
 void func_8004975c(s32 arg0, u16 arg1) {
-    extern ObjNode_u19 *func_8003750c(u16);
+    extern ObjNode_u19 *Obj_Get(u16);
     extern void func_8009ae20(Mtx3x4 *, Vec3f *, Vec3f *);
     extern Mtx3x4 D_80128650;
     extern ShipObj_u19 D_80129500[1][4];
@@ -3165,9 +3165,9 @@ void func_8004975c(s32 arg0, u16 arg1) {
     u8 *inst;
 
     Camera_ResetState_u19(cam);
-    inst = func_8003750c(arg1)->inst;
+    inst = Obj_Get(arg1)->inst;
     if (inst != NULL) {
-        cam->targetRef = func_80037558(0xFFFF, arg1);
+        cam->targetRef = Obj_MakeRef(0xFFFF, arg1);
         cam->flags = 0x13;
         cam->targetMtx = inst + 0x28;
         cam->follow = &D_80128650;
@@ -3208,7 +3208,7 @@ void func_8004975c(s32 arg0, u16 arg1) {
 void func_80049c1c(s32 arg0, ShipObj_u20 *arg1) {
     extern s16 func_80003b60(void);
     extern void func_80013e38(void *, Vec3f *, Vec3f *);
-    extern ObjNode_u20 *func_8003750c(u16);
+    extern ObjNode_u20 *Obj_Get(u16);
     extern double fabs(double);
     extern Slot144_u20 D_801298e8[];
 
@@ -3256,7 +3256,7 @@ void func_80049c1c(s32 arg0, ShipObj_u20 *arg1) {
     }
 
     if (D_80092c94 != 0xFFFF) {
-        ModelInst *inst = func_8003750c(D_80092c94)->inst;
+        ModelInst *inst = Obj_Get(D_80092c94)->inst;
         if (inst != NULL) {
             arg1->flags = 0x33;
             arg1->targetMtx = &inst->mtx;
@@ -3267,20 +3267,20 @@ void func_80049c1c(s32 arg0, ShipObj_u20 *arg1) {
             arg1->view.pos.x = arg1->pos.x;
             arg1->view.pos.y = arg1->pos.y;
             arg1->view.pos.z = arg1->pos.z;
-            func_800440d0(arg1);
+            camera_clamp_above_terrain(arg1);
         }
     }
 }
 
 static inline void Camera_ResetState_u21(ShipObj_u21 *cam) {
-    extern void func_80017e0c(Mtx3x4 *);
+    extern void hal_MtxIdentity(Mtx3x4 *);
     extern s32 D_80092ce4;
     extern ShipObj_u21 D_80128e38[1][6];
 
     cam->type = 0;
     cam->mode = 0;
     cam->flags = 0;
-    func_80017e0c(&cam->view);
+    hal_MtxIdentity(&cam->view);
     cam->follow = &D_80092ce4;
     cam->targetMtx = &D_80092ce4;
     cam->offset.x = 0.0f;
@@ -3330,8 +3330,8 @@ static inline void Camera_ResetState_u21(ShipObj_u21 *cam) {
 }
 
 void func_80049f00(s32 arg0, char *arg1) {
-    extern ObjNode_u21 *func_8003750c(u16);
-    extern CutsceneActor *func_8003eed8(char *);
+    extern ObjNode_u21 *Obj_Get(u16);
+    extern CutsceneActor *Actor_Find(char *);
     extern void func_8009ae20(Mtx3x4 *, Vec3f *, Vec3f *);
     extern ShipObj_u21 D_80129500[1][4];
     extern Slot144_u21 D_801298e8[];
@@ -3353,28 +3353,28 @@ void func_80049f00(s32 arg0, char *arg1) {
     cam->flags = 0x33;
 
     if (D_80092c8c == 0) {
-        CutsceneActor *actor = func_8003eed8(arg1);
+        CutsceneActor *actor = Actor_Find(arg1);
         u8 *targetName;
 
         cam->pos = actor->pos;
         func_8009b84c(&cam->view, 0.0f, 0.0f, 0.0f);
         func_80017edc(&cam->view, actor->rx);
         func_80017f78(&cam->view, actor->ry);
-        func_80018014(&cam->view, actor->rz);
+        rot_matrix_angle_fill(&cam->view, actor->rz);
         cam->view.pos.x = cam->pos.x;
         cam->view.pos.y = cam->pos.y;
         cam->view.pos.z = cam->pos.z;
         func_8009ae20(&cam->view, &unusedPos, &cam->euler);
-        func_800440d0(cam);
+        camera_clamp_above_terrain(cam);
         cam->respawnTimer = actor->duration;
 
         targetName = (u8 *)(actor->targetOff + (u32)actor);
         if (*targetName != '-') {
-            CutsceneActor *tgt = func_8003eed8((char *)targetName);
+            CutsceneActor *tgt = Actor_Find((char *)targetName);
             if (tgt != NULL) {
                 u16 handle = tgt->objHandle;
                 if (handle != 0xFFFF) {
-                    u8 *inst = func_8003750c(handle)->inst;
+                    u8 *inst = Obj_Get(handle)->inst;
                     if (inst != NULL) {
                         cam->targetMtx = inst + 0x28;
                         cam->offset.x = 0.0f;
@@ -3388,7 +3388,7 @@ void func_80049f00(s32 arg0, char *arg1) {
                         cam->lerpFrom.z = 0.0f;
                         cam->type = 2;
                         cam->mode = 0;
-                        cam->targetRef = func_80037558(0xFFFF, handle);
+                        cam->targetRef = Obj_MakeRef(0xFFFF, handle);
                     }
                 }
             }
@@ -3402,7 +3402,7 @@ void func_80049f00(s32 arg0, char *arg1) {
 }
 
 void func_8004a23c(s32 arg0, u8 *arg1) {
-    extern ScriptObj *func_8003eed8(u8 *);
+    extern ScriptObj *Actor_Find(u8 *);
     extern u8 *D_80092ce0;
     extern Slot144_u22 D_801298e8[];
 
@@ -3410,14 +3410,14 @@ void func_8004a23c(s32 arg0, u8 *arg1) {
     ShipObj_u22 *obj = D_801298e8[arg0].obj;
 
     if (obj->unkF4 != 0xFFFF) {
-        func_80036498(obj->unkF4);
+        List_Free(obj->unkF4);
         obj->unkF4 = 0xFFFF;
     }
     if (arg1 != NULL) {
-        ScriptObj *sc = func_8003eed8(arg1);
+        ScriptObj *sc = Actor_Find(arg1);
         u8 *nextName = (u8 *)((u32)sc->nameOff + (u32)sc);
         if (*nextName != '-' && *nextName != 0) {
-            ScriptObj *target = func_8003eed8(nextName);
+            ScriptObj *target = Actor_Find(nextName);
             u16 type = target->type;
             switch (type) {
                 case 2:
@@ -3456,14 +3456,14 @@ void func_8004a3b0(s32 arg0) {
     D_801298e8[arg0].target->flags &= 0xFFFE;
     t = D_801298e8[arg0].target;
     if (t->list != 0xFFFF) {
-        func_80036498(t->list);
+        List_Free(t->list);
         t->list = 0xFFFF;
     }
     func_80048540(D_80092c68[D_80128988[arg0].craft], arg0, &D_80128988[arg0].pos, 0.046875f, D_80128988[arg0].f1CC);
 }
 
 void func_8004a484(void) {
-    extern void func_80017e0c(Mtx3x4_u24 *);
+    extern void hal_MtxIdentity(Mtx3x4_u24 *);
     extern Slot144_u24 D_801298e8[];
 
     s32 i;
@@ -3478,17 +3478,17 @@ void func_8004a484(void) {
             Mtx3x4_u24 savedMtx;
 
             if (D_80121740 == 10) {
-                func_800129b4(0);
+                Model_InitSystem(0);
             } else if (slot->f74 == 0) {
                 if (D_80121740 == 7) {
                     func_800129e4(NULL);
-                    func_800129b4(1);
+                    Model_InitSystem(1);
                 } else {
-                    func_800129b4(0);
+                    Model_InitSystem(0);
                 }
             } else {
                 func_800129e4(&slot->f74);
-                func_800129b4(1);
+                Model_InitSystem(1);
             }
 
             saved8 = slot->f8;
@@ -3497,19 +3497,19 @@ void func_8004a484(void) {
             saved14 = slot->f14;
             slot->f14 = 0;
             slot->f10 = 0;
-            func_80011394(&slot->f8);
+            dl_segment_begin(&slot->f8);
             func_800127ac();
-            func_800129b4(0);
+            Model_InitSystem(0);
 
             slot->f8 = slot->f68;
             slot->f14 = 0;
             slot->f10 = 0;
-            func_80011394(&slot->f8);
+            dl_segment_begin(&slot->f8);
             func_800127ac();
-            func_800129b4(0);
+            Model_InitSystem(0);
 
             slot->f8 = saved8;
-            func_80011394(&slot->f8);
+            dl_segment_begin(&slot->f8);
 
             slot->f8 = slot->f6C;
             if (slot->f8 != 0) {
@@ -3520,13 +3520,13 @@ void func_8004a484(void) {
                 saved2C = slot->f2C;
                 saved30 = slot->f30;
                 func_800b89e8(&slot->f2C, &slot->f30);
-                func_800129b4(1);
+                Model_InitSystem(1);
                 func_800129d4(0);
                 func_800129c4(1);
                 func_800129e4(NULL);
-                func_80011394(&slot->f8);
+                dl_segment_begin(&slot->f8);
                 func_800129d4(1);
-                func_800129b4(0);
+                Model_InitSystem(0);
                 slot->f2C = saved2C;
                 slot->f30 = saved30;
             }
@@ -3536,8 +3536,8 @@ void func_8004a484(void) {
             slot->f14 = saved14;
             slot->f8 = slot->f70;
             savedMtx = slot->mtx;
-            func_80017e0c(&slot->mtx);
-            func_80011394(&slot->f8);
+            hal_MtxIdentity(&slot->mtx);
+            dl_segment_begin(&slot->f8);
             slot->mtx = savedMtx;
         }
     }
@@ -3551,7 +3551,7 @@ void func_8004a6ac(s32 arg0, s32 arg1, s32 arg2) {
 }
 
 void func_8004a70c(s32 arg0, void *arg1) {
-    extern void func_8001700c(s32, void *);
+    extern void hal_MtxInverse(s32, void *);
     extern s32 D_80129464;
     extern Elem_8004a70c D_801298e8[];
 
@@ -3560,7 +3560,7 @@ void func_8004a70c(s32 arg0, void *arg1) {
     } else {
         D_801298e8[*(s32 *)((s8 *)(arg1) + 0xC)].unk4 = arg1;
     }
-    func_8001700c(arg0 + 0x2C, (unsigned char *)(arg1) + 0x28);
+    hal_MtxInverse(arg0 + 0x2C, (unsigned char *)(arg1) + 0x28);
 }
 
 void func_8004a778(void *arg0, Vec3_8004a778 *arg1, Vec3_8004a778 *arg2) {
@@ -3572,7 +3572,7 @@ void func_8004a778(void *arg0, Vec3_8004a778 *arg1, Vec3_8004a778 *arg2) {
 }
 
 void func_8004a7e8(Obj_8004a7e8 *arg0, Obj_8004a7e8 *arg1, Vec3_8004a7e8 *arg2, f32 arg3) {
-    extern f32 func_800188a4(f32 *);
+    extern f32 vec3_length(f32 *);
 
     f32 sp10[3];
     f32 len;
@@ -3580,15 +3580,15 @@ void func_8004a7e8(Obj_8004a7e8 *arg0, Obj_8004a7e8 *arg1, Vec3_8004a7e8 *arg2, 
     sp10[0] = arg1->x - arg0->x;
     sp10[1] = arg1->y - arg0->y;
     sp10[2] = arg1->z - arg0->z;
-    len = func_800188a4(sp10);
+    len = vec3_length(sp10);
     arg2->z = arg3;
     if (len > 0.0001f) {
         inv = 1.0f / len;
         sp10[0] = inv * sp10[0];
         sp10[1] = inv * sp10[1];
         sp10[2] = inv * sp10[2];
-        arg2->y = func_80016ce0(sp10[1]) * 57.29578f;
-        arg2->x = func_80016e8c(-sp10[0], sp10[2]) * 57.29578f;
+        arg2->y = math_scalar_util(sp10[1]) * 57.29578f;
+        arg2->x = math_scalar_util_1(-sp10[0], sp10[2]) * 57.29578f;
     }
 }
 
@@ -3693,7 +3693,7 @@ void func_8004ab7c(void) {
 }
 
 void func_8004abf0(f32 arg0) {
-    extern void func_8001700c(void *, void *);
+    extern void hal_MtxInverse(void *, void *);
     extern SingleHolder_u33 *D_80129464;
     extern Slot144_u33 D_801298e8[];
 
@@ -3710,13 +3710,13 @@ void func_8004abf0(f32 arg0) {
             } else {
                 D_801298e8[obj->id].obj = obj;
             }
-            func_8001700c(inn->unk2C, obj->unk28);
+            hal_MtxInverse(inn->unk2C, obj->unk28);
         }
     }
 }
 
 void func_8004acb4(Vec3_8004acb4 *arg0, Vec3_8004acb4 *arg1, Vec3_8004acb4 *arg2, f32 arg3) {
-    extern f32 func_800188a4(f32 *);
+    extern f32 vec3_length(f32 *);
 
     f32 sp10[3];
     f32 len;
@@ -3725,15 +3725,15 @@ void func_8004acb4(Vec3_8004acb4 *arg0, Vec3_8004acb4 *arg1, Vec3_8004acb4 *arg2
     sp10[0] = arg1->x - arg0->x;
     sp10[1] = arg1->y - arg0->y;
     sp10[2] = arg1->z - arg0->z;
-    len = func_800188a4(sp10);
+    len = vec3_length(sp10);
     if (len > 0.0001f) {
         inv = 1.0f / len;
         sp10[0] = inv * sp10[0];
         sp10[1] = inv * sp10[1];
         sp10[2] = inv * sp10[2];
-        pitch = func_80016ce0(sp10[1]) * 57.29578f;
+        pitch = math_scalar_util(sp10[1]) * 57.29578f;
         arg2->z = arg3;
         arg2->y = pitch;
-        arg2->x = func_80016e8c(-sp10[0], sp10[2]) * 57.29578f;
+        arg2->x = math_scalar_util_1(-sp10[0], sp10[2]) * 57.29578f;
     }
 }

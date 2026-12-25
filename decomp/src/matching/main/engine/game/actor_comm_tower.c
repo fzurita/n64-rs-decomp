@@ -452,39 +452,39 @@ extern s32 D_801288b4;
 
 extern f64 fabs(f64);
 extern void *func_800020c0(s32, s32);
-extern void func_80017e4c(Mat34 *, f32, f32, f32);
+extern void vec3_add_inplace(Mat34 *, f32, f32, f32);
 extern void func_80017edc(Mat34 *, f32);
 extern void func_80017f78(Mat34 *, f32);
-extern void func_80018014(Mat34 *, f32);
-extern void func_800180f0(Mat34 *, f32, f32, f32);
-extern f32 func_800188d0(Vec3 *);
-extern f32 func_80018960(Vec3 *, Vec3 *);
-extern f32 func_8002b2e0(f32);
-extern void func_80035cac(u16, s32, void *);
+extern void rot_matrix_angle_fill(Mat34 *, f32);
+extern void hal_MtxSetScale(Mat34 *, f32, f32, f32);
+extern f32 hal_VecNormalize(Vec3 *);
+extern f32 three_component_dot_product(Vec3 *, Vec3 *);
+extern f32 __sinf(f32);
+extern void actor_send_msg(u16, s32, void *);
 extern void func_80036144(u16);
-extern void *func_8003eed8(u8 *);
+extern void *Actor_Find(u8 *);
 extern s32 func_8003f0d0(Vec3 *);
 extern void func_8004c47c(void *, s32, s32, f32, s32);
 extern void func_800515d8(ObjFrame *, f32, f32, f32);
 extern void func_80056438(Vec3 *);
-extern void func_80058c38(Vec3 *, f32, f32, void *);
+extern void ion_flash_spawn(Vec3 *, f32, f32, void *);
 extern void func_8005a334(s32, s32, s32, s32, s32, s32);
-extern void func_8005f6bc(ModelInst *, Vec3 *);
+extern void coll_model_world_center_get(ModelInst *, Vec3 *);
 extern Vec3 *func_80061320(s32);
 extern void func_80065e08(void *, ModelInst *);
 extern void func_80066428(void *, ModelInst *, void *);
-extern void func_800675f8(void *, ModelInst *);
+extern void Sfx_FreeGlows(void *, ModelInst *);
 extern void func_800676e0(void *, ModelInst *, f32);
 extern void func_8006c2b4(WorldHit *, s32, Vec3 *, f32);
 extern void func_8006e510(void *, Mat34 *);
 extern void func_8006e5e4(f32 *);
 extern u16 func_8006e718(f32 *, GameObj *, u8 *);
-extern void func_80071d0c(DevVars *);
+extern void Devastator_ShieldGenHandler(DevVars *);
 extern void func_80071fc0(DevVars *, s32);
 extern void func_8007236c(DevVars *, f32);
 extern void func_80072ca4(DevVars *, f32);
 extern void func_80072eb0(DevVars *, f32);
-extern void func_80073360(DevVars *);
+extern void actor_delayed_fx_handler(DevVars *);
 extern void func_800868bc(void *);
 extern void func_8009b9b0(ObjBody *, f32, void *);
 extern void func_800a577c(s32, Vec3 *);
@@ -495,10 +495,10 @@ extern void func_800eb37c(AiSys *, f32);
 extern void func_800eb59c(AiSys *, f32);
 extern void func_800eb640(AiSys *, f32, u8, u8, s32, s32);
 extern void func_800eb67c(AiSys *, s32, s32);
-extern void func_80017e0c(Mat34 *);
+extern void hal_MtxIdentity(Mat34 *);
 extern void func_80017e80(Mat34 *, f32, f32, f32);
-extern void func_80018128(Mat34 *, f32);
-extern void func_80018768(Mat34 *, f32 *);
+extern void sincos_rotate_buffer_apply(Mat34 *, f32);
+extern void quat_to_matrix_convert_b(Mat34 *, f32 *);
 extern void func_80058b64(Vec3 *);
 extern void func_80070df0(void);
 extern void func_800718d4(WdevGunVars *, f32);
@@ -507,14 +507,14 @@ extern u8 func_800e217c(void *);
 extern u8 func_800e226c(void *);
 extern void func_800e4510(void *);
 extern void func_800e4824(void *, f32, f32, s32);
-extern void func_8006894c(Vec3f *, f32, f32);
+extern void Sfx_SpawnSmokePuff(Vec3f *, f32, f32);
 extern void func_8001721c(Quat *, Vec3f *, Vec3f *);
-extern f32 func_80017dc0(f32, f32);
-extern void func_800184c0(Quat *, Vec3f *, f32);
-extern GameObj_u3 *func_8003750c(u16);
-extern void func_80050dc0(ModelInst_u3 *, void *, u32, s32);
-extern void func_80058bdc(Vec3f *, f32);
-extern f32 func_8005c7e0(f32, f32, void *, void *);
+extern f32 float_fmod_wrap(f32, f32);
+extern void quat_from_unit_axis_angle(Quat *, Vec3f *, f32);
+extern GameObj_u3 *Obj_Get(u16);
+extern void Model_SetDrawFlags(ModelInst_u3 *, void *, u32, s32);
+extern void explosion_spawn_tiny(Vec3f *, f32);
+extern f32 World_GetHeight(f32, f32, void *, void *);
 extern u16 func_8006c320(u16, f32 *);
 extern f32 __cosf(f32);
 void func_80076c7c(ObjArg *arg0);
@@ -522,7 +522,7 @@ void func_80076da8(void *arg0, s32 arg1, s32 arg2);
 
 static __inline__ void Devastator_UpdateSpin(DevVars *wdev, f32 dt) {
     extern void func_80013e38(Mat34 *, Vec3 *, Vec3 *);
-    extern void func_800513b0(Mat34 *, ObjFrame *, f32);
+    extern void pose_to_mtx34_scaled(Mat34 *, ObjFrame *, f32);
 
     Mat34 m;
     Vec3 in;
@@ -531,13 +531,13 @@ static __inline__ void Devastator_UpdateSpin(DevVars *wdev, f32 dt) {
     if (wdev->spinPhase > 1.0f) {
         wdev->spinPhase -= 2.0f;
     }
-    func_800513b0(&m, &wdev->body.frame, 1.0f);
+    pose_to_mtx34_scaled(&m, &wdev->body.frame, 1.0f);
     m.t.z = 0.0f;
     m.t.y = 0.0f;
     m.t.x = 0.0f;
     in.z = 0.0f;
     in.x = 0.0f;
-    in.y = func_8002b2e0(wdev->spinPhase * 3.1415927f) * wdev->actor->spinAmp * 0.25f;
+    in.y = __sinf(wdev->spinPhase * 3.1415927f) * wdev->actor->spinAmp * 0.25f;
     func_80013e38(&m, &in, &out);
     wdev->body.frame.pos.x += out.x;
     wdev->body.frame.pos.y += out.y;
@@ -545,19 +545,19 @@ static __inline__ void Devastator_UpdateSpin(DevVars *wdev, f32 dt) {
 }
 
 static __inline__ void Devastator_UpdateVacuumPull(DevVars *wdev) {
-    extern void func_8004fbc4(ModelInst *, void *, s32, ObjFrame *, s32, s32);
+    extern void hob_inst_get_hardpoint(ModelInst *, void *, s32, ObjFrame *, s32, s32);
 
     ObjBody vent;
     Vec3 diff;
     Vec3 *playerPos;
     f32 dist;
-    func_8004fbc4(wdev->inst, D_80034518, 0, &vent.frame, 0, 0);
+    hob_inst_get_hardpoint(wdev->inst, D_80034518, 0, &vent.frame, 0, 0);
     playerPos = func_80061320(0);
     diff.x = playerPos->x - vent.frame.pos.x;
     diff.y = playerPos->y - vent.frame.pos.y;
     diff.z = playerPos->z - vent.frame.pos.z;
-    dist = func_800188d0(&diff);
-    if (func_80018960(&vent.frame.fwd, &diff) > wdev->vacDotMin) {
+    dist = hal_VecNormalize(&diff);
+    if (three_component_dot_product(&vent.frame.fwd, &diff) > wdev->vacDotMin) {
         if (dist < wdev->vacMaxDist) {
             dist = wdev->vacMaxDist - dist;
             dist *= wdev->vacStrength;
@@ -578,41 +578,41 @@ static __inline__ void Devastator_SendFadeNote(GameObj *obj, DevVars *wdev) {
     note.what = 0;
     for (i = 0; i < 4; i++) {
         if (wdev->vortexIds[i] != 0xFFFF) {
-            func_80035cac(wdev->vortexIds[i], 9, &note);
+            actor_send_msg(wdev->vortexIds[i], 9, &note);
             wdev->vortexIds[i] = 0xFFFF;
         }
     }
 }
 
 static __inline__ void Devastator_UpdateLanded(DevVars *wdev, f32 dt) {
-    extern void func_80051484(Mat34 *, ObjFrame *, Vec3 *);
+    extern void pose_to_mtx34_vec_scale(Mat34 *, ObjFrame *, Vec3 *);
 
     Vec3 scale;
     func_80072eb0(wdev, dt);
     scale.x = scale.z = wdev->scale;
     scale.y = wdev->scaleY;
-    func_80051484(&wdev->inst->local, &wdev->body.frame, &scale);
+    pose_to_mtx34_vec_scale(&wdev->inst->local, &wdev->body.frame, &scale);
 }
 
-s32 func_80073a80(GameObj *obj, u16 msg, void *data) {
+s32 actor_comm_tower_handler(GameObj *obj, u16 msg, void *data) {
     extern s16 func_80003b60(void);
     extern u16 func_80035a54(u16, GameObj *);
     extern void func_80035ba0(u16, GameObj *);
-    extern ObjFrame *func_8003752c(u16);
-    extern ModelInst *func_8004e714(void *);
-    extern void func_8004f000(ModelInst *);
-    extern s32 func_8004f4f0(void *, ModelInst *, ObjFrame *, f32);
-    extern void func_8004fbc4(ModelInst *, void *, s32, ObjFrame *, s32, s32);
+    extern ObjFrame *Obj_GetFrame(u16);
+    extern ModelInst *hob_inst_create(void *);
+    extern void hob_inst_destroy(ModelInst *);
+    extern s32 Model_Draw(void *, ModelInst *, ObjFrame *, f32);
+    extern void hob_inst_get_hardpoint(ModelInst *, void *, s32, ObjFrame *, s32, s32);
     extern void *func_80050c98(ModelInst *, u8 *, s32);
-    extern void func_800513b0(Mat34 *, ObjFrame *, f32);
-    extern void func_80058ba0(Vec3 *, f32);
+    extern void pose_to_mtx34_scaled(Mat34 *, ObjFrame *, f32);
+    extern void ion_spark_spawn(Vec3 *, f32);
     extern void func_80066b2c(Vec3 *, Vec3 *, f32, s32, s32, s32);
-    extern void func_80066e00(Vec3 *, f32, f32);
+    extern void vec3_scale_random_range(Vec3 *, f32, f32);
     extern void func_80066e84(Vec3 *, Vec3 *, f32, f32, f32);
     extern void func_80067184(s32, Vec3 *, s32, void *, f32, f32, f32, f32);
     extern void func_8006ad68(HitMsg *);
-    extern void func_800864bc(void *, Vec3 *, Vec3 *, f32, f32, s32, s32, s32, s32);
-    extern void func_800866c0(void *, Vec3 *, Vec3 *, f32, f32, s32, s32, s32, s32, s32);
+    extern void sndAddEmitter(void *, Vec3 *, Vec3 *, f32, f32, s32, s32, s32, s32);
+    extern void sndAddEmitterEx(void *, Vec3 *, Vec3 *, f32, f32, s32, s32, s32, s32, s32);
     extern void sndUpdateEmitter(void *, Vec3 *, Vec3 *, s32);
     extern void func_800de048(AiSys **, s32, GameObj *, void (*)(void), s32);
     extern void func_800de144(AiSys **);
@@ -631,7 +631,7 @@ s32 func_80073a80(GameObj *obj, u16 msg, void *data) {
         obj->data = wdev;
         obj->flags |= 0x100;
         wdev->actor = a;
-        wdev->inst = func_8004e714("wrld_dvstr");
+        wdev->inst = hob_inst_create("wrld_dvstr");
         if (D_8012b520 == 0) {
             D_8012b520 = 1;
             func_8004c47c("vacuum", 0x80, 0x10, 10.0f, 1);
@@ -646,11 +646,11 @@ s32 func_80073a80(GameObj *obj, u16 msg, void *data) {
         wdev->body.vel.x = wdev->body.vel.y = wdev->body.vel.z = 0.0f;
         inv = 1.0f / wdev->inst->def->radius;
         wdev->scale = inv * a->scale.x;
-        func_800180f0(&wdev->inst->local, inv * a->scale.x, inv * a->scale.y, inv * a->scale.z);
+        hal_MtxSetScale(&wdev->inst->local, inv * a->scale.x, inv * a->scale.y, inv * a->scale.z);
         func_80017edc(&wdev->inst->local, a->euler.x);
         func_80017f78(&wdev->inst->local, a->euler.y);
-        func_80018014(&wdev->inst->local, a->euler.z);
-        func_80017e4c(&wdev->inst->local, wdev->body.frame.pos.x, wdev->body.frame.pos.y, wdev->body.frame.pos.z);
+        rot_matrix_angle_fill(&wdev->inst->local, a->euler.z);
+        vec3_add_inplace(&wdev->inst->local, wdev->body.frame.pos.x, wdev->body.frame.pos.y, wdev->body.frame.pos.z);
         obj->frame = &wdev->body.frame;
         obj->inst = wdev->inst;
         wdev->objNode = func_80035a54(D_8012a130[14], obj);
@@ -664,19 +664,19 @@ s32 func_80073a80(GameObj *obj, u16 msg, void *data) {
         wdev->radius = wdev->inst->def->sphereScale * wdev->scale;
         wdev->farTicks = 0;
         func_800de048(&wdev->ai, 0, obj, func_80076c7c, 0);
-        func_80071d0c(wdev);
+        Devastator_ShieldGenHandler(wdev);
         func_80071fc0(wdev, 0);
         pathName = (u8 *)(a->pathName + (u32)a);
         if (*pathName != '-') {
-            void *spline = func_8003eed8(pathName);
+            void *spline = Actor_Find(pathName);
             func_800eb004(wdev->ai, spline, wdev->actor->moveSpeed, wdev->actor->pathStart, wdev->actor->pathLiftDist, wdev->actor->pathLiftRoll, 0);
             func_800eb37c(wdev->ai, wdev->actor->path_a0);
             func_800eb67c(wdev->ai, 4, 0);
         }
         wdev->engineSoundOn = 1;
-        func_800866c0(&wdev->engineSound, &wdev->body.frame.pos, &wdev->body.vel, 34.0f, 0.8f, 7, 0x37, 1, 0x7F, 0x50);
+        sndAddEmitterEx(&wdev->engineSound, &wdev->body.frame.pos, &wdev->body.vel, 34.0f, 0.8f, 7, 0x37, 1, 0x7F, 0x50);
         wdev->vacuumSoundOn = 1;
-        func_800866c0(&wdev->vacuumSound, &wdev->body.frame.pos, &wdev->body.vel, 14.0f, 0.6f, 7, 0x13, 1, 0x78, 0x28);
+        sndAddEmitterEx(&wdev->vacuumSound, &wdev->body.frame.pos, &wdev->body.vel, 14.0f, 0.6f, 7, 0x13, 1, 0x78, 0x28);
         func_80065e08(&wdev->glowsType, wdev->inst);
         break;
     }
@@ -706,8 +706,8 @@ s32 func_80073a80(GameObj *obj, u16 msg, void *data) {
         }
         func_800e3968(wdev->ai, func_800e3bd8(wdev->ai) <= 0, wdev->actor, 0, &wdev->actor->evt0);
         func_800de144(&wdev->ai);
-        func_800675f8(&wdev->glowsType, wdev->inst);
-        func_8004f000(wdev->inst);
+        Sfx_FreeGlows(&wdev->glowsType, wdev->inst);
+        hob_inst_destroy(wdev->inst);
         break;
     }
     case 3: {
@@ -724,8 +724,8 @@ s32 func_80073a80(GameObj *obj, u16 msg, void *data) {
             wdev->flown = wdev->body;
             func_8007236c(wdev, dt);
             Devastator_UpdateSpin(wdev, dt);
-            func_800513b0(&wdev->inst->local, &wdev->body.frame, wdev->scale);
-            func_80073360(wdev);
+            pose_to_mtx34_scaled(&wdev->inst->local, &wdev->body.frame, wdev->scale);
+            actor_delayed_fx_handler(wdev);
             Devastator_UpdateVacuumPull(wdev);
             if (wdev->breaksUp != 0) {
                 Devastator_SendFadeNote(obj, wdev);
@@ -745,14 +745,14 @@ s32 func_80073a80(GameObj *obj, u16 msg, void *data) {
             func_8009b9b0(&wdev->body, dt, wdev->actor->zones);
             func_80072ca4(wdev, dt);
             func_8007236c(wdev, dt);
-            func_800513b0(&wdev->inst->local, &wdev->body.frame, wdev->scale);
+            pose_to_mtx34_scaled(&wdev->inst->local, &wdev->body.frame, wdev->scale);
             break;
         case 3:
             Devastator_UpdateLanded(wdev, dt);
             break;
         case 4:
-            func_80058ba0(&wdev->body.frame.pos, wdev->radius * 3.0f);
-            func_800864bc(NULL, &wdev->body.frame.pos, &wdev->body.vel, 25.0f, 0.8f, 0, 0x22, 0x7F, 0x64);
+            ion_spark_spawn(&wdev->body.frame.pos, wdev->radius * 3.0f);
+            sndAddEmitter(NULL, &wdev->body.frame.pos, &wdev->body.vel, 25.0f, 0.8f, 0, 0x22, 0x7F, 0x64);
             func_80036144(obj->id);
             return 1;
         default:
@@ -778,20 +778,20 @@ s32 func_80073a80(GameObj *obj, u16 msg, void *data) {
         ObjBody vent;
         Vec3 center;
         s32 i;
-        if (func_8004f4f0(args->view, wdev->inst, &wdev->body.frame, wdev->radius) != 0 && wdev->glowsType != 0xFF) {
+        if (Model_Draw(args->view, wdev->inst, &wdev->body.frame, wdev->radius) != 0 && wdev->glowsType != 0xFF) {
             func_80066428(&wdev->glowsType, wdev->inst, data);
         }
         if (wdev->engineSoundOn != 0) {
-            func_8005f6bc(wdev->inst, &center);
+            coll_model_world_center_get(wdev->inst, &center);
             sndUpdateEmitter(&wdev->engineSound, &center, &wdev->body.vel, 0x7F);
         }
         if (wdev->vacuumSoundOn != 0) {
-            func_8004fbc4(wdev->inst, D_80034518, 0, &vent.frame, 0, 0);
+            hob_inst_get_hardpoint(wdev->inst, D_80034518, 0, &vent.frame, 0, 0);
             sndUpdateEmitter(&wdev->vacuumSound, &vent.frame.pos, &wdev->body.vel, 0x78);
         }
         for (i = 0; i < 4; i++) {
             if (wdev->piece[i] != 0xFFFF) {
-                func_80035cac(wdev->piece[i], 0xE, data);
+                actor_send_msg(wdev->piece[i], 0xE, data);
             }
         }
         break;
@@ -801,12 +801,12 @@ s32 func_80073a80(GameObj *obj, u16 msg, void *data) {
         if (hit->pos != NULL) {
             if (wdev->shielded == 0) {
                 func_8006ad68(hit);
-                func_800864bc(NULL, &wdev->body.frame.pos, &wdev->body.vel, 24.0f, 0.7f, 0, 0x29, 0x7F, 0x50);
+                sndAddEmitter(NULL, &wdev->body.frame.pos, &wdev->body.vel, 24.0f, 0.7f, 0, 0x29, 0x7F, 0x50);
             } else {
                 Vec3 point;
                 func_8006c2b4(hit->pos, 0, &point, 0.2f);
-                func_80058c38(&point, 0.2f, 0.8f, NULL);
-                func_800864bc(NULL, &wdev->body.frame.pos, &wdev->body.vel, 24.0f, 0.3f, 0, 0x34, 0x7F, 0x46);
+                ion_flash_spawn(&point, 0.2f, 0.8f, NULL);
+                sndAddEmitter(NULL, &wdev->body.frame.pos, &wdev->body.vel, 24.0f, 0.3f, 0, 0x34, 0x7F, 0x46);
             }
             if (wdev->state < 3) {
                 u8 *name = hit->pos->partName;
@@ -820,7 +820,7 @@ s32 func_80073a80(GameObj *obj, u16 msg, void *data) {
                                 note.kind = 0x10;
                                 note.id = obj->id;
                                 note.what = 0;
-                                func_80035cac(wdev->vortexIds[which], 9, &note);
+                                actor_send_msg(wdev->vortexIds[which], 9, &note);
                                 wdev->oldVortex[which] = wdev->vortexIds[which];
                                 wdev->vortexIds[which] = 0xFFFF;
                             }
@@ -829,7 +829,7 @@ s32 func_80073a80(GameObj *obj, u16 msg, void *data) {
                                 ObjFrame *piece;
                                 Mat34 world;
                                 func_8006e5e4(params);
-                                piece = func_8003752c(wdev->section[which]);
+                                piece = Obj_GetFrame(wdev->section[which]);
                                 func_8006e510(func_80050c98(wdev->inst, name, 0), &world);
                                 params[8] = piece->pos.x - world.t.x;
                                 params[9] = piece->pos.y - world.t.y;
@@ -875,10 +875,10 @@ s32 func_80073a80(GameObj *obj, u16 msg, void *data) {
                 p0 = landed->pos;
                 big = 4.0f;
                 three = 3.0f;
-                func_80058ba0(&p0, 15.0f);
+                ion_spark_spawn(&p0, 15.0f);
                 count = 0x28;
                 func_80056438(&p0);
-                func_800864bc(NULL, &wdev->body.frame.pos, &wdev->body.vel, 25.0f, 0.8f, 0, 0x22, 0x7F, 0x64);
+                sndAddEmitter(NULL, &wdev->body.frame.pos, &wdev->body.vel, 25.0f, 0.8f, 0, 0x22, 0x7F, 0x64);
                 func_80067184(2, &p0, 0, NULL, 0.75f * three, 1.2f * three, 1.0f, 0.6f);
                 func_80067184(1, &p0, 0, color, 0.75f * three, 1.9f * three, 2.0f, 1.0f);
                 for (k = 0; k < count; k++) {
@@ -887,7 +887,7 @@ s32 func_80073a80(GameObj *obj, u16 msg, void *data) {
                     p.x += p0.x;
                     p.y += p0.y;
                     p.z += p0.z;
-                    func_80066e00(&v, 1.5f, 2.8f);
+                    vec3_scale_random_range(&v, 1.5f, 2.8f);
                     spin = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 12.8f)) + 12.0f);
                     life = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 25.6f)) + 2.8f);
                     scale = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 320.0f)) + 0.2f);
@@ -967,7 +967,7 @@ static __inline__ s32 Devastator_UpdateFollowLeader(WdevGunVars *wgun) {
     if (func_800e217c(wgun->ai) == 1) {
         ObjBody saved = wgun->body;
         Mat34 rot;
-        func_80018128(&rot, wgun->pitch);
+        sincos_rotate_buffer_apply(&rot, wgun->pitch);
         func_80017f78(&rot, wgun->yaw);
         func_80013e38(&rot, &saved.frame.fwd, &wgun->body.frame.fwd);
         func_80013e38(&rot, &saved.frame.up, &wgun->body.frame.up);
@@ -980,45 +980,45 @@ static __inline__ s32 Devastator_UpdateFollowLeader(WdevGunVars *wgun) {
 }
 
 static __inline__ void Obj_NodeMatrixBegin(Mat34 *m, NodeInfo *info) {
-    func_80017e0c(m);
+    hal_MtxIdentity(m);
     if (info->flags & 1) {
-        func_80017e4c(m, -info->pivot.x, -info->pivot.y, -info->pivot.z);
+        vec3_add_inplace(m, -info->pivot.x, -info->pivot.y, -info->pivot.z);
     }
     if (info->flags & 2) {
         func_80017e80(m, info->scale.x, info->scale.y, info->scale.z);
     }
     if (info->flags & 4) {
-        func_80018768(m, info->rot);
+        quat_to_matrix_convert_b(m, info->rot);
     }
 }
 
 static __inline__ void Obj_NodeMatrixEnd(Mat34 *m, NodeInfo *info) {
     if ((info->flags & 9) == 9) {
-        func_80017e4c(m, info->offset.x + info->pivot.x, info->offset.y + info->pivot.y, info->offset.z + info->pivot.z);
+        vec3_add_inplace(m, info->offset.x + info->pivot.x, info->offset.y + info->pivot.y, info->offset.z + info->pivot.z);
     } else if ((info->flags & 9) == 8) {
-        func_80017e4c(m, info->offset.x, info->offset.y, info->offset.z);
+        vec3_add_inplace(m, info->offset.x, info->offset.y, info->offset.z);
     } else if (info->flags & 1) {
-        func_80017e4c(m, info->pivot.x, info->pivot.y, info->pivot.z);
+        vec3_add_inplace(m, info->pivot.x, info->pivot.y, info->pivot.z);
     }
 }
 
-s32 func_80074c34(GameObj_u1 *obj, u16 msg, void *data) {
+s32 Devastator_TurretHandler(GameObj_u1 *obj, u16 msg, void *data) {
     extern s16 func_80003b60(void);
     extern void func_80013c14(Mat34 *, Mat34 *, Mat34 *);
     extern void func_80013e38(Mat34 *, Vec3 *, Vec3 *);
-    extern void func_8001700c(Mat34 *, Mat34 *);
+    extern void hal_MtxInverse(Mat34 *, Mat34 *);
     extern u16 func_80035a54(u16, GameObj_u1 *);
     extern void func_80035ba0(u16, GameObj_u1 *);
-    extern ObjBody *func_8003752c(u16);
-    extern ModelInst *func_8004e714(void *);
-    extern void func_8004f000(ModelInst *);
-    extern s32 func_8004f4f0(void *, ModelInst *, ObjFrame *, f32);
+    extern ObjBody *Obj_GetFrame(u16);
+    extern ModelInst *hob_inst_create(void *);
+    extern void hob_inst_destroy(ModelInst *);
+    extern s32 Model_Draw(void *, ModelInst *, ObjFrame *, f32);
     extern ModelNode *func_80050c98(ModelInst *, void *, NodeInfo **);
-    extern void func_800513b0(Mat34 *, ObjFrame *, f32);
-    extern void func_80051578(ObjFrame *, Mat34 *);
-    extern void func_80058ba0(Vec3 *, f32);
+    extern void pose_to_mtx34_scaled(Mat34 *, ObjFrame *, f32);
+    extern void matrix_scatter_copy_orthonormalize(ObjFrame *, Mat34 *);
+    extern void ion_spark_spawn(Vec3 *, f32);
     extern void func_8006ad68(HitMsg_u1 *);
-    extern void func_800864bc(void *, Vec3 *, Vec3 *, f32, f32, s32, s32, s32, s32);
+    extern void sndAddEmitter(void *, Vec3 *, Vec3 *, f32, f32, s32, s32, s32, s32);
     extern void func_800de048(void **, s32, GameObj_u1 *, void (*)(void), s32);
     extern void func_800de144(void **);
     extern void func_800de180(void *);
@@ -1055,12 +1055,12 @@ s32 func_80074c34(GameObj_u1 *obj, u16 msg, void *data) {
             modelName = "btm";
             break;
         }
-        wgun->inst = func_8004e714(modelName);
+        wgun->inst = hob_inst_create(modelName);
         wgun->kind = init->kind;
         wgun->body = init->body;
         wgun->body.vel.x = wgun->body.vel.y = wgun->body.vel.z = 0.0f;
         wgun->scale = (1.0f / wgun->inst->def->radius) * init->scale;
-        func_800513b0(&wgun->inst->local, &wgun->body.frame, wgun->scale);
+        pose_to_mtx34_scaled(&wgun->inst->local, &wgun->body.frame, wgun->scale);
         obj->frame = &wgun->body.frame;
         obj->inst = wgun->inst;
         wgun->objNode = func_80035a54(D_8012a130[14], obj);
@@ -1073,31 +1073,31 @@ s32 func_80074c34(GameObj_u1 *obj, u16 msg, void *data) {
         wgun->radius = wgun->inst->def->sphereScale * wgun->scale;
         func_800de048(&wgun->ai, 0, obj, func_80070df0, 0);
         wgun->hull = init->owner;
-        hull = func_8003752c(init->owner);
-        func_800513b0(&hullM, &hull->frame, 1.0f);
+        hull = Obj_GetFrame(init->owner);
+        pose_to_mtx34_scaled(&hullM, &hull->frame, 1.0f);
         hullM.t.x = hullM.t.y = hullM.t.z = 0.0f;
-        func_8001700c(&inv2, &hullM);
+        hal_MtxInverse(&inv2, &hullM);
         d.x = wgun->body.frame.pos.x - hull->frame.pos.x;
         d.y = wgun->body.frame.pos.y - hull->frame.pos.y;
         d.z = wgun->body.frame.pos.z - hull->frame.pos.z;
         func_80013e38(&inv2, &d, &rel.frame.pos);
         func_80013e38(&inv2, &wgun->body.frame.fwd, &rel.frame.fwd);
         func_80013e38(&inv2, &wgun->body.frame.up, &rel.frame.up);
-        func_800513b0(&wgun->onHull, &rel.frame, 1.0f);
+        pose_to_mtx34_scaled(&wgun->onHull, &rel.frame, 1.0f);
         break;
     }
     case 2:
         func_800de144(&wgun->ai);
-        func_8004f000(wgun->inst);
+        hob_inst_destroy(wgun->inst);
         break;
     case 3: {
         f32 dt = *(f32 *)data;
-        ObjBody *hull = func_8003752c(wgun->hull);
+        ObjBody *hull = Obj_GetFrame(wgun->hull);
         Mat34 hullM;
         Mat34 world;
-        func_800513b0(&hullM, &hull->frame, 1.0f);
+        pose_to_mtx34_scaled(&hullM, &hull->frame, 1.0f);
         func_80013c14(&hullM, &wgun->onHull, &world);
-        func_80051578(&wgun->body.frame, &world);
+        matrix_scatter_copy_orthonormalize(&wgun->body.frame, &world);
         wgun->body.vel = hull->vel;
         switch (wgun->dying) {
         case 0:
@@ -1114,13 +1114,13 @@ s32 func_80074c34(GameObj_u1 *obj, u16 msg, void *data) {
             if (wgun->explosionTimer <= 0.0f) {
                 wgun->explosionsLeft--;
                 if (wgun->explosionsLeft <= 0) {
-                    func_80058ba0(&wgun->body.frame.pos, wgun->radius * 5.0f);
-                    func_800864bc(NULL, &wgun->body.frame.pos, &wgun->body.vel, 24.0f, 0.6f, 0, 0x21, 0x7D, 0x50);
+                    ion_spark_spawn(&wgun->body.frame.pos, wgun->radius * 5.0f);
+                    sndAddEmitter(NULL, &wgun->body.frame.pos, &wgun->body.vel, 24.0f, 0.6f, 0, 0x21, 0x7D, 0x50);
                     func_80036144(obj->id);
                     return 1;
                 }
                 wgun->explosionTimer = (f32)(func_80003b60() % 3) * 0.033333335f;
-                func_800864bc(NULL, &wgun->body.frame.pos, &wgun->body.vel, 24.0f, 0.4f, 0, 0x29, 0x7E, 0x3C);
+                sndAddEmitter(NULL, &wgun->body.frame.pos, &wgun->body.vel, 24.0f, 0.4f, 0, 0x29, 0x7E, 0x3C);
                 {
                     Vec3 p;
                     p.x = wgun->body.frame.pos.x + ((f32)(func_80003b60() & 0x7F) - 64.0f) / (64.0f / (wgun->radius * 0.5f));
@@ -1138,7 +1138,7 @@ s32 func_80074c34(GameObj_u1 *obj, u16 msg, void *data) {
         DrawMsg *args = (DrawMsg *)data;
         Mat34 *m;
         NodeInfo *info;
-        func_800513b0(&wgun->inst->local, &wgun->body.frame, wgun->scale);
+        pose_to_mtx34_scaled(&wgun->inst->local, &wgun->body.frame, wgun->scale);
         switch (wgun->kind) {
         default:
             m = &wgun->node[0]->local;
@@ -1154,7 +1154,7 @@ s32 func_80074c34(GameObj_u1 *obj, u16 msg, void *data) {
             m = &wgun->node[2]->local;
             info = wgun->nodeInfo[2];
             Obj_NodeMatrixBegin(m, info);
-            func_80017e4c(m, 0.0f, 0.0f, wgun->recoil * D_80093f9c[wgun->kind].recoilDist);
+            vec3_add_inplace(m, 0.0f, 0.0f, wgun->recoil * D_80093f9c[wgun->kind].recoilDist);
             Obj_NodeMatrixEnd(m, info);
             break;
         case 4:
@@ -1184,18 +1184,18 @@ s32 func_80074c34(GameObj_u1 *obj, u16 msg, void *data) {
             m = &wgun->node[2]->local;
             info = wgun->nodeInfo[2];
             Obj_NodeMatrixBegin(m, info);
-            func_80017e4c(m, 0.0f, 0.0f, wgun->recoil * D_80093f9c[wgun->kind].recoilDist);
+            vec3_add_inplace(m, 0.0f, 0.0f, wgun->recoil * D_80093f9c[wgun->kind].recoilDist);
             Obj_NodeMatrixEnd(m, info);
             break;
         }
-        func_8004f4f0(args->view, wgun->inst, &wgun->body.frame, wgun->radius);
+        Model_Draw(args->view, wgun->inst, &wgun->body.frame, wgun->radius);
         break;
     }
     case 5: {
         HitMsg_u1 *hit = (HitMsg_u1 *)data;
         if (func_800e3bd8(wgun->ai) > 0) {
             func_8006ad68(hit);
-            func_800864bc(NULL, &wgun->body.frame.pos, &wgun->body.vel, 24.0f, 0.4f, 0, 0x29, 0x7E, 0x3C);
+            sndAddEmitter(NULL, &wgun->body.frame.pos, &wgun->body.vel, 24.0f, 0.4f, 0, 0x29, 0x7E, 0x3C);
             if (func_800e3c0c(wgun->ai, hit->damage) <= 0) {
                 ActorNote_u1 note;
                 wgun->dying = 1;
@@ -1210,7 +1210,7 @@ s32 func_80074c34(GameObj_u1 *obj, u16 msg, void *data) {
                 note.kind = 0xF;
                 note.id = obj->id;
                 note.what = 0;
-                func_80035cac(wgun->hull, 9, &note);
+                actor_send_msg(wgun->hull, 9, &note);
             }
         }
         if (hit->sourceId != 0xFFFF) {
@@ -1229,23 +1229,23 @@ s32 func_80075ed0(GameObj_u2 *obj, u16 msg, void *data) {
     extern s16 func_80003b60(void);
     extern void func_80013c14(Mtx *, Mtx *, Mtx *);
     extern void func_80013e38(Mtx *, Vec3f *, Vec3f *);
-    extern void func_8001700c(Mtx *, Mtx *);
+    extern void hal_MtxInverse(Mtx *, Mtx *);
     extern u16 func_80035a54(u16, GameObj_u2 *);
     extern void func_80035ba0(u16, GameObj_u2 *);
-    extern ObjBody_u2 *func_8003752c(u16);
-    extern ModelInst_u2 *func_8004e714(char *);
-    extern void func_8004f000(ModelInst_u2 *);
-    extern void func_8004f4f0(void *, ModelInst_u2 *, Frame *, f32);
-    extern void func_800513b0(Mtx *, Frame *, f32);
-    extern void func_80051578(Frame *, Mtx *);
-    extern void func_80058ba0(Vec3f *, f32);
+    extern ObjBody_u2 *Obj_GetFrame(u16);
+    extern ModelInst_u2 *hob_inst_create(char *);
+    extern void hob_inst_destroy(ModelInst_u2 *);
+    extern void Model_Draw(void *, ModelInst_u2 *, Frame *, f32);
+    extern void pose_to_mtx34_scaled(Mtx *, Frame *, f32);
+    extern void matrix_scatter_copy_orthonormalize(Frame *, Mtx *);
+    extern void ion_spark_spawn(Vec3f *, f32);
     extern void func_80066b2c(Vec3f *, Vec3f *, f32, s32, s32, s32);
-    extern void func_80066e00(Vec3f *, f32, f32);
+    extern void vec3_scale_random_range(Vec3f *, f32, f32);
     extern void func_80066e84(Vec3f *, Vec3f *, f32, f32, f32);
     extern void func_80067184(s32, Vec3f *, void *, void *, f32, f32, f32, f32);
     extern void func_8006ad68(ObjHitMsg *);
-    extern void func_800864bc(void *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
-    extern void func_800866c0(void *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32, s32);
+    extern void sndAddEmitter(void *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
+    extern void sndAddEmitterEx(void *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32, s32);
     extern void sndUpdateEmitter(void *, Vec3f *, Vec3f *, s32);
     extern void func_800de048(void **, s32, GameObj_u2 *, void *, void *);
     extern void func_800de144(void **);
@@ -1265,11 +1265,11 @@ s32 func_80075ed0(GameObj_u2 *obj, u16 msg, void *data) {
         Vec3f d;
         ObjBody_u2 rel;
 
-        wgen->inst = func_8004e714("shldgen");
+        wgen->inst = hob_inst_create("shldgen");
         wgen->body = init->body;
         wgen->body.vel.x = wgen->body.vel.y = wgen->body.vel.z = 0.0f;
         wgen->scale = (1.0f / wgen->inst->def->radius) * init->scale;
-        func_800513b0(&wgen->inst->local, &wgen->body.frame, wgen->scale);
+        pose_to_mtx34_scaled(&wgen->inst->local, &wgen->body.frame, wgen->scale);
         obj->frame = &wgen->body.frame;
         obj->inst = wgen->inst;
         wgen->objNode = func_80035a54(D_8012a130[14], obj);
@@ -1277,19 +1277,19 @@ s32 func_80075ed0(GameObj_u2 *obj, u16 msg, void *data) {
         wgen->radius = wgen->inst->def->sphereScale * wgen->scale;
         func_800de048(&wgen->ai, 0, obj, &func_80076da8, init);
         wgen->hull = init->owner;
-        hull = func_8003752c(init->owner);
-        func_800513b0(&hullM, &hull->frame, 1.0f);
+        hull = Obj_GetFrame(init->owner);
+        pose_to_mtx34_scaled(&hullM, &hull->frame, 1.0f);
         hullM.t.x = hullM.t.y = hullM.t.z = 0.0f;
-        func_8001700c(&inv, &hullM);
+        hal_MtxInverse(&inv, &hullM);
         d.x = wgen->body.frame.pos.x - hull->frame.pos.x;
         d.y = wgen->body.frame.pos.y - hull->frame.pos.y;
         d.z = wgen->body.frame.pos.z - hull->frame.pos.z;
         func_80013e38(&inv, &d, &rel.frame.pos);
         func_80013e38(&inv, &wgen->body.frame.fwd, &rel.frame.fwd);
         func_80013e38(&inv, &wgen->body.frame.up, &rel.frame.up);
-        func_800513b0(&wgen->onHull, &rel.frame, 1.0f);
+        pose_to_mtx34_scaled(&wgen->onHull, &rel.frame, 1.0f);
         wgen->soundOn = 1;
-        func_800866c0(wgen->sound, &wgen->body.frame.pos, &wgen->body.vel, 18.0f, 0.6f, 7, 0x65, 1, 0x7D, 0x50);
+        sndAddEmitterEx(wgen->sound, &wgen->body.frame.pos, &wgen->body.vel, 18.0f, 0.6f, 7, 0x65, 1, 0x7D, 0x50);
         return 1;
     }
     case 2:
@@ -1297,15 +1297,15 @@ s32 func_80075ed0(GameObj_u2 *obj, u16 msg, void *data) {
             func_800868bc(wgen->sound);
         }
         func_800de144(&wgen->ai);
-        func_8004f000(wgen->inst);
+        hob_inst_destroy(wgen->inst);
         return 1;
     case 3: {
-        ObjBody_u2 *hull = func_8003752c(wgen->hull);
+        ObjBody_u2 *hull = Obj_GetFrame(wgen->hull);
         Mtx hullM, world;
 
-        func_800513b0(&hullM, &hull->frame, 1.0f);
+        pose_to_mtx34_scaled(&hullM, &hull->frame, 1.0f);
         func_80013c14(&hullM, &wgen->onHull, &world);
-        func_80051578(&wgen->body.frame, &world);
+        matrix_scatter_copy_orthonormalize(&wgen->body.frame, &world);
         wgen->body.vel = hull->vel;
         switch (wgen->destroyed) {
         case 1: {
@@ -1320,17 +1320,17 @@ s32 func_80075ed0(GameObj_u2 *obj, u16 msg, void *data) {
                 p.x += wgen->body.frame.pos.x;
                 p.y += wgen->body.frame.pos.y;
                 p.z += wgen->body.frame.pos.z;
-                func_80066e00(&v, 1.5f, 3.0f);
+                vec3_scale_random_range(&v, 1.5f, 3.0f);
                 spin = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 12.8f)) + 12.0);
                 life = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) * 0.015625f)) + 1.5);
                 scale = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 320.0f)) + 0.20000000298023224);
                 func_80066e84(&p, &v, spin, life, scale);
-                func_8006894c(&p, 0.1f, 2.0f);
+                Sfx_SpawnSmokePuff(&p, 0.1f, 2.0f);
             }
             func_80067184(2, &wgen->body.frame.pos, NULL, NULL, wgen->scale * 25.0f, wgen->scale * 30.0f, 1.0f, 1.0f);
             func_80067184(3, &wgen->body.frame.pos, NULL, NULL, wgen->scale * 22.0f, wgen->scale * 34.0f, 1.0f, 0.8f);
-            func_80058ba0(&wgen->body.frame.pos, wgen->radius * 4.0f);
-            func_800864bc(NULL, &wgen->body.frame.pos, &wgen->body.vel, 24.0f, 0.7f, 0, 0x21, 0x7F, 0x50);
+            ion_spark_spawn(&wgen->body.frame.pos, wgen->radius * 4.0f);
+            sndAddEmitter(NULL, &wgen->body.frame.pos, &wgen->body.vel, 24.0f, 0.7f, 0, 0x21, 0x7F, 0x50);
             func_80036144(obj->id);
             return 1;
         }
@@ -1343,8 +1343,8 @@ s32 func_80075ed0(GameObj_u2 *obj, u16 msg, void *data) {
     case 4: {
         DrawMsgArgs *args = (DrawMsgArgs *)data;
 
-        func_800513b0(&wgen->inst->local, &wgen->body.frame, wgen->scale);
-        func_8004f4f0(args->view, wgen->inst, &wgen->body.frame, wgen->radius);
+        pose_to_mtx34_scaled(&wgen->inst->local, &wgen->body.frame, wgen->scale);
+        Model_Draw(args->view, wgen->inst, &wgen->body.frame, wgen->radius);
         if (wgen->soundOn != 0) {
             sndUpdateEmitter(wgen->sound, &wgen->body.frame.pos, &wgen->body.vel, 0x7D);
             return 1;
@@ -1355,7 +1355,7 @@ s32 func_80075ed0(GameObj_u2 *obj, u16 msg, void *data) {
         ObjHitMsg *hit = (ObjHitMsg *)data;
         if (hit->type != 7 || func_800e3bd8(wgen->ai) >= 0) {
             func_8006ad68(hit);
-            func_800864bc(NULL, &wgen->body.frame.pos, &wgen->body.vel, 20.0f, 0.4f, 0, 0x29, 0x78, 0x3C);
+            sndAddEmitter(NULL, &wgen->body.frame.pos, &wgen->body.vel, 20.0f, 0.4f, 0, 0x29, 0x78, 0x3C);
             if (func_800e3c0c(wgen->ai, hit->damage) <= 0) {
                 ActorNote_u2 note;
                 wgen->destroyed = 1;
@@ -1366,7 +1366,7 @@ s32 func_80075ed0(GameObj_u2 *obj, u16 msg, void *data) {
                 note.kind = 0xF;
                 note.id = obj->id;
                 note.what = 1;
-                func_80035cac(wgen->hull, 9, &note);
+                actor_send_msg(wgen->hull, 9, &note);
                 if (wgen->soundOn == 1) {
                     func_800868bc(wgen->sound);
                 }
@@ -1388,16 +1388,16 @@ s32 func_80075ed0(GameObj_u2 *obj, u16 msg, void *data) {
     return 1;
 }
 
-s32 func_80076648(GameObj_u3 *obj, u16 msg, void *data) {
+s32 Devastator_VortexHandler(GameObj_u3 *obj, u16 msg, void *data) {
     extern u16 func_80035a54(u16, GameObj_u3 *);
-    extern ObjBody_u3 *func_8003752c(u16);
-    extern ModelInst_u3 *func_8004e714(char *);
-    extern void func_8004f000(ModelInst_u3 *);
-    extern void func_8004f4f0(HalView *, ModelInst_u3 *, Frame *, f32);
-    extern void func_8004fbc4(ModelInst_u3 *, char *, s32, Frame *, void *, s32);
-    extern void func_80051484(void *, Frame *, Vec3f *);
-    extern void func_800864bc(void *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
-    extern void func_800866c0(void *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32, s32);
+    extern ObjBody_u3 *Obj_GetFrame(u16);
+    extern ModelInst_u3 *hob_inst_create(char *);
+    extern void hob_inst_destroy(ModelInst_u3 *);
+    extern void Model_Draw(HalView *, ModelInst_u3 *, Frame *, f32);
+    extern void hob_inst_get_hardpoint(ModelInst_u3 *, char *, s32, Frame *, void *, s32);
+    extern void pose_to_mtx34_vec_scale(void *, Frame *, Vec3f *);
+    extern void sndAddEmitter(void *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
+    extern void sndAddEmitterEx(void *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32, s32);
     extern void sndUpdateEmitter(void *, Vec3f *, Vec3f *, s32);
 
     DevVortexVars *vortex = obj->data;
@@ -1411,8 +1411,8 @@ s32 func_80076648(GameObj_u3 *obj, u16 msg, void *data) {
         vortex = (DevVortexVars *)func_800020c0(0xA0, 0);
         obj->data = vortex;
         obj->flags |= 0x100;
-        vortex->inst = func_8004e714("vortex");
-        func_80050dc0(vortex->inst, NULL, 0x10000, 0);
+        vortex->inst = hob_inst_create("vortex");
+        Model_SetDrawFlags(vortex->inst, NULL, 0x10000, 0);
         vortex->body = init->body;
         vortex->body.vel.x = vortex->body.vel.y = vortex->body.vel.z = 0.0f;
         modelScale = vortex->inst->def->radius;
@@ -1420,7 +1420,7 @@ s32 func_80076648(GameObj_u3 *obj, u16 msg, void *data) {
         vortex->scale.x = modelScale * init->scale[0];
         vortex->scale.y = modelScale * init->scale[1];
         vortex->scale.z = modelScale * init->scale[2];
-        func_80051484(&vortex->inst->local, &vortex->body.frame, &vortex->scale);
+        pose_to_mtx34_vec_scale(&vortex->inst->local, &vortex->body.frame, &vortex->scale);
         obj->frame = &vortex->body.frame;
         obj->inst = vortex->inst;
         vortex->objNode = func_80035a54(D_8012a130[14], obj);
@@ -1432,7 +1432,7 @@ s32 func_80076648(GameObj_u3 *obj, u16 msg, void *data) {
         *(u16 *)&vortex->unk52 = init->locator;
         vortex->soundOn = 1;
         vortex->spin = 0.0f;
-        func_800866c0(vortex->sound, &vortex->body.frame.pos, &vortex->body.vel, 10.0f, 0.6f, 15, 0x65, 1, 0x78, 0x28);
+        sndAddEmitterEx(vortex->sound, &vortex->body.frame.pos, &vortex->body.vel, 10.0f, 0.6f, 15, 0x65, 1, 0x78, 0x28);
         dims[0] = vortex->modelScale * 0.9f;
         dims[1] = vortex->modelScale * 0.6f;
         dims[2] = vortex->modelScale * 0.9f;
@@ -1443,7 +1443,7 @@ s32 func_80076648(GameObj_u3 *obj, u16 msg, void *data) {
         if (vortex->soundOn == 1) {
             func_800868bc(vortex->sound);
         }
-        func_8004f000(vortex->inst);
+        hob_inst_destroy(vortex->inst);
         return 1;
     case 3: {
         f32 dt = *(f32 *)data;
@@ -1454,26 +1454,26 @@ s32 func_80076648(GameObj_u3 *obj, u16 msg, void *data) {
         name[0] = '0';
         name[1] = vortex->locator + '1';
         name[2] = '\0';
-        ownerInst = (D_80121709 != 0) ? vortex->hullInst : func_8003750c(vortex->hull)->inst;
-        func_8004fbc4(ownerInst, name, 0, &vortex->body.frame, NULL, 0);
+        ownerInst = (D_80121709 != 0) ? vortex->hullInst : Obj_Get(vortex->hull)->inst;
+        hob_inst_get_hardpoint(ownerInst, name, 0, &vortex->body.frame, NULL, 0);
         vortex->body.frame.up.x = -vortex->body.frame.up.x;
         vortex->body.frame.up.y = -vortex->body.frame.up.y;
         vortex->body.frame.up.z = -vortex->body.frame.up.z;
         if (D_80121709 == 0) {
-            ObjBody_u3 *ownerFrame = func_8003752c(vortex->hull);
+            ObjBody_u3 *ownerFrame = Obj_GetFrame(vortex->hull);
             vortex->body.vel = ownerFrame->vel;
         } else {
             vortex->body.vel.x = 0.0f;
             vortex->body.vel.y = 0.0f;
             vortex->body.vel.z = 0.0f;
         }
-        vortex->spin = func_80017dc0(vortex->spin + 2.0f, 360.0f);
-        func_800184c0(&q, &vortex->body.frame.up, vortex->spin);
+        vortex->spin = float_fmod_wrap(vortex->spin + 2.0f, 360.0f);
+        quat_from_unit_axis_angle(&q, &vortex->body.frame.up, vortex->spin);
         func_8001721c(&q, &vortex->body.frame.fwd, &vortex->body.frame.fwd);
         if (vortex->fading == 0) {
-            vortex->scale.y = (func_8005c7e0(vortex->body.frame.pos.x, vortex->body.frame.pos.z, &D_80128c28, NULL) - vortex->body.frame.pos.y + 0.7f) / vortex->modelScale;
+            vortex->scale.y = (World_GetHeight(vortex->body.frame.pos.x, vortex->body.frame.pos.z, &D_80128c28, NULL) - vortex->body.frame.pos.y + 0.7f) / vortex->modelScale;
             if (D_80121709 != 0) {
-                vortex->scale.y *= func_8002b2e0(D_80121774 * 3.0f) * 0.3f + 2.5f;
+                vortex->scale.y *= __sinf(D_80121774 * 3.0f) * 0.3f + 2.5f;
             }
             if (vortex->scale.y <= 0.0f) {
                 vortex->scale.y = 0.001f;
@@ -1490,7 +1490,7 @@ s32 func_80076648(GameObj_u3 *obj, u16 msg, void *data) {
                     note.kind = 0xF;
                     note.id = obj->id;
                     note.what = 2;
-                    func_80035cac(vortex->hull, 9, &note);
+                    actor_send_msg(vortex->hull, 9, &note);
                 }
                 func_80036144(obj->id);
                 return 1;
@@ -1502,7 +1502,7 @@ s32 func_80076648(GameObj_u3 *obj, u16 msg, void *data) {
     case 4: {
         DrawMsgArgs_u3 *args = (DrawMsgArgs_u3 *)data;
 
-        func_80051484(&vortex->inst->local, &vortex->body.frame, &vortex->scale);
+        pose_to_mtx34_vec_scale(&vortex->inst->local, &vortex->body.frame, &vortex->scale);
         if (D_80121709 != 0) {
             if ((vortex->inst->node.drawNext = args->view->root) != NULL) {
                 vortex->inst->node.drawNext->drawPrev = &vortex->inst->node;
@@ -1510,7 +1510,7 @@ s32 func_80076648(GameObj_u3 *obj, u16 msg, void *data) {
             vortex->inst->node.drawPrev = NULL;
             args->view->root = &vortex->inst->node;
         } else {
-            func_8004f4f0(args->view, vortex->inst, &vortex->body.frame, 100.0f);
+            Model_Draw(args->view, vortex->inst, &vortex->body.frame, 100.0f);
         }
         if (vortex->soundOn != 0) {
             sndUpdateEmitter(vortex->sound, &vortex->body.frame.pos, &vortex->body.vel, 0x78);
@@ -1521,9 +1521,9 @@ s32 func_80076648(GameObj_u3 *obj, u16 msg, void *data) {
     case 5: {
         ObjHitMsg_u3 *hit = (ObjHitMsg_u3 *)data;
         if (hit->pos != NULL) {
-            func_80058bdc(hit->pos, 0.4f);
+            explosion_spawn_tiny(hit->pos, 0.4f);
         }
-        func_800864bc(NULL, &vortex->body.frame.pos, &vortex->body.vel, 20.0f, 0.4f, 0, 0x29, 0x78, 0x50);
+        sndAddEmitter(NULL, &vortex->body.frame.pos, &vortex->body.vel, 20.0f, 0.4f, 0, 0x29, 0x78, 0x50);
         if (hit->sourceId != 0xFFFF) {
             func_80036144(hit->sourceId);
             return 1;

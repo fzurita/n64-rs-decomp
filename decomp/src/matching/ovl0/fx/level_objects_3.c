@@ -155,39 +155,39 @@ extern u8 ovl0_D_800fc1f0[];
 extern u16 D_8012a130[];
 
 extern s32 ovl0_func_800e3b5c();
-extern void ovl0_func_800e431c();
-extern s32 ovl0_func_800e4374(s32, s32, s32, s32, f32);
+extern void Ai_SetMode();
+extern s32 ai_target_cone_init(s32, s32, s32, s32, f32);
 extern s32 ovl0_func_800e4674(s32, s32, s32, s32, f32, void *, s32, f32, f32, f32);
-extern s32 ovl0_func_800e4aac();
+extern s32 ai_set_weapon_rate_scale();
 extern void func_80013f98(Vec3f *, Vec3f *, Vec3f *);
 extern u8 ovl0_func_800e3340(void *, Mat3x4 *, s32, f32 *);
 extern Vec3f *ovl0_func_800e4474(void *, Mat3x4 *);
-extern void ovl0_func_800e48b4(void *, Mat3x4 *, s32);
+extern void ai_apply_aim_spread(void *, Mat3x4 *, s32);
 extern u16 ovl0_func_800e4ab8(void *, s32, Mat3x4 *, void *, s32, f32, f32);
-extern void func_8000227c(s32);
-extern f32 func_80016ce0(f32);
+extern void heap_free(s32);
+extern f32 math_scalar_util(f32);
 extern void func_8001721c(Quat *, Vec3f *, Vec3f *);
-extern void func_800184c0(Quat *, Vec3f *, f32);
-extern void func_80018918(Vec3f *, Vec3f *);
-extern f32 func_80018960(Vec3f *, Vec3f *);
-extern void func_80051770(ProbeObj *);
-extern f32 func_8005c7e0(f32, f32, s32 *, void *);
-extern s32 func_8005e338(f32, f32, s32 *);
+extern void quat_from_unit_axis_angle(Quat *, Vec3f *, f32);
+extern void hal_VecNormalizeTo(Vec3f *, Vec3f *);
+extern f32 three_component_dot_product(Vec3f *, Vec3f *);
+extern void basis_orthonormalize(ProbeObj *);
+extern f32 World_GetHeight(f32, f32, s32 *, void *);
+extern s32 World_GetSurfaceType(f32, f32, s32 *);
 extern u8 ovl0_func_800eb8f0(s32, f32, s32);
 extern void *heap_alloc(s32, s32);
 extern void gsys_free(void *);
-extern ModelInst *func_8004e714(const char *);
-extern void func_8004f000(ModelInst *);
+extern ModelInst *hob_inst_create(const char *);
+extern void hob_inst_destroy(ModelInst *);
 extern s32 func_8004f8cc(void *, ModelInst *, void *, f32, f32);
 extern void func_800515d8(void *, f32, f32, f32);
-extern void func_800513b0(void *, void *, f32);
+extern void pose_to_mtx34_scaled(void *, void *, f32);
 extern u16 func_80035a54(u16, GameObj *);
 extern void func_80035ba0(u16, GameObj *);
-extern void func_80035cac(u16, s32, void *);
+extern void actor_send_msg(u16, s32, void *);
 extern void func_80036144(u16);
 extern u16 func_80036ff8(u16, void *);
-extern Vec3f *func_8003752c(u16);
-extern AreaActor *func_8003eed8(const char *);
+extern Vec3f *Obj_GetFrame(u16);
+extern AreaActor *Actor_Find(const char *);
 extern s32 func_8003f0d0(Vec3f *);
 extern void ovl0_func_800de048(void **, s32, GameObj *, void *, void *);
 extern void func_800de144(void **);
@@ -200,32 +200,32 @@ extern u8 func_800e226c(void *);
 extern void func_800e4824(void *, f32, s32, f32);
 extern void func_800e4d4c(GameObj *);
 extern void func_800e4590(GameObj *);
-extern Shadow *func_80060798(f32, f32, s32);
-extern void func_80060948(void *, void *, void *, Shadow *);
-extern void func_800866c0(void *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32, s32);
+extern Shadow *shadow_mesh_alloc(f32, f32, s32);
+extern void shadow_mesh_submit(void *, void *, void *, Shadow *);
+extern void sndAddEmitterEx(void *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32, s32);
 extern void func_800868bc(void *);
-extern void func_80086958(void *, Vec3f *, Vec3f *, s32);
+extern void sndUpdateEmitter(void *, Vec3f *, Vec3f *, s32);
 extern void func_80065e08(void *, ModelInst *);
-extern void func_800675f8(void *, ModelInst *);
+extern void Sfx_FreeGlows(void *, ModelInst *);
 extern void func_800676e0(void *, ModelInst *, f32);
 extern void func_80066428(void *, ModelInst *, void *);
 extern void ovl0_func_8009b9b0(void *, f32, void *);
 extern void func_800bbe48(ProbeVars *);
 extern void func_800bc010(ProbeVars *, f32);
 extern void func_80066b2c(Vec3f *, Vec3f *, f32, s32, s32, s32);
-extern void func_80066e00(Vec3f *, f32, f32);
+extern void vec3_scale_random_range(Vec3f *, f32, f32);
 extern void func_80066e84(Vec3f *, Vec3f *, f32, f32, f32);
 extern void func_80066f18(Vec3f *, void *, void *, f32, f32);
-extern void func_8006894c(Vec3f *, f32, f32);
-extern void func_8006c388(Vec3f *, f32, f32, f32, f32, f32);
-extern void func_80058ba0(Vec3f *, f32);
+extern void Sfx_SpawnSmokePuff(Vec3f *, f32, f32);
+extern void water_splash_spawn(Vec3f *, f32, f32, f32, f32, f32);
+extern void ion_spark_spawn(Vec3f *, f32);
 extern void func_80058b64(Vec3f *);
 extern void func_80056438(Vec3f *);
 extern void func_8005a334(s32, s32, s32, s32, s32, s32);
 extern void func_8006ad68(void *);
-extern void func_80069d30(void *, Vec3f *, f32, s32, s32, s32);
+extern void fx_random_dir_toward_camera(void *, Vec3f *, f32, s32, s32, s32);
 extern void func_80067184(s32, Vec3f *, Vec3f *, void *, f32, f32, f32, f32);
-extern void func_80068250(Vec3f *, u16, f32, f32, f32, f32);
+extern void dust_cloud_emitter_spawn(Vec3f *, u16, f32, f32, f32, f32);
 extern void func_800686d8(Vec3f *, u16, f32, f32, f32, f32);
 s32 ovl0_func_800bbc8c(AiWrap *arg0);
 
@@ -244,15 +244,15 @@ void ovl0_func_800bbb50(void *arg0) {
     temp_s0 = *(u8 **)(temp_s1 + 0x34);
     ovl0_func_800e3b5c(*(s32 *)(temp_s1 + 0x38), temp_s0 + 0x6C, temp_s0);
     temp_v0 = (u8 *)((s32)D_801288b4 * 4 + (u32)temp_s0);
-    ovl0_func_800e4374(*(s32 *)(temp_s1 + 0x38), *(s32 *)(temp_v0 + 0xA0), *(s32 *)(temp_v0 + 0xA4), *(s32 *)(temp_v0 + 0xA8), *(f32 *)(temp_v0 + 0xAC));
-    ovl0_func_800e431c(*(s32 *)(temp_s1 + 0x38), *(s32 *)(temp_s0 + 0x90));
+    ai_target_cone_init(*(s32 *)(temp_s1 + 0x38), *(s32 *)(temp_v0 + 0xA0), *(s32 *)(temp_v0 + 0xA4), *(s32 *)(temp_v0 + 0xA8), *(f32 *)(temp_v0 + 0xAC));
+    Ai_SetMode(*(s32 *)(temp_s1 + 0x38), *(s32 *)(temp_s0 + 0x90));
     ovl0_func_800e4674(*(s32 *)(temp_s1 + 0x38), *(s32 *)(temp_s0 + 0xB0), *(s32 *)(temp_s0 + 0xB4), *(s32 *)(temp_s0 + 0xB8), *(f32 *)(temp_s0 + 0xBC), &ovl0_func_800bbc8c, 0, 10.0f, 15.0f, *(f32 *)((u8 *)((s32)D_801288b4 * 4 + (u32)temp_s0) + 0xC0));
-    ovl0_func_800e4aac(*(s32 *)(temp_s1 + 0x38), *(s32 *)(temp_s0 + 0xC4));
+    ai_set_weapon_rate_scale(*(s32 *)(temp_s1 + 0x38), *(s32 *)(temp_s0 + 0xC4));
 }
 
 s32 ovl0_func_800bbc8c(AiWrap *arg0) {
-    extern f32 func_800188d0(Vec3f *);
-    extern void func_800864bc(void *, void *, void *, f32, f32, s32, s32, s32, s32);
+    extern f32 hal_VecNormalize(Vec3f *);
+    extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
 
     Vec3f up = { 0.0f, 1.0f, 0.0f };
     Vec3f fwd;
@@ -270,16 +270,16 @@ s32 ovl0_func_800bbc8c(AiWrap *arg0) {
     fwd.z = tgt->z - obj->pos.z;
     func_80013f98(&right, &up, &fwd);
     func_80013f98(&up, &fwd, &right);
-    func_800188d0(&up);
-    func_800188d0(&right);
-    func_800188d0(&fwd);
+    hal_VecNormalize(&up);
+    hal_VecNormalize(&right);
+    hal_VecNormalize(&fwd);
     mat.fwd = fwd;
     mat.up = up;
     mat.pos = obj->pos;
-    ovl0_func_800e48b4(obj->unk38, &mat, 0);
+    ai_apply_aim_spread(obj->unk38, &mat, 0);
     if (ovl0_func_800e3340(obj->unk38, &mat, 0, &spd) == 1) {
         ovl0_func_800e4ab8(obj->unk38, 3, &mat, NULL, 1, 10.0f, spd);
-        func_800864bc(NULL, obj, &obj->vel, 20.0f, 0.5f, 0, 0x1C, 0x73, 0);
+        sndAddEmitter(NULL, obj, &obj->vel, 20.0f, 0.5f, 0, 0x1C, 0x73, 0);
     }
     return 0;
 }
@@ -287,8 +287,8 @@ s32 ovl0_func_800bbc8c(AiWrap *arg0) {
 void ovl0_func_800bbe48(ArgBB *arg0) {
     extern double fabs(double);
     extern s32 func_80003b60(void);
-    extern f32 func_800188a4(f32 *);
-    extern f32 func_800188d0(f32 *);
+    extern f32 vec3_length(f32 *);
+    extern f32 hal_VecNormalize(f32 *);
 
     f32 sp10[3];
     f64 temp_f0;
@@ -296,8 +296,8 @@ void ovl0_func_800bbe48(ArgBB *arg0) {
         sp10[0] = ((f32) (func_80003b60() & 0x7F) - 64.0f) / (64.0f / arg0->f_0x68);
         sp10[1] = ((f32) (func_80003b60() & 0x7F) - 64.0f) / (64.0f / arg0->f_0x68);
         sp10[2] = ((f32) (func_80003b60() & 0x7F) - 64.0f) / (64.0f / arg0->f_0x68);
-        if (func_800188a4(sp10) > (arg0->f_0x68 - arg0->f_0x44)) {
-            func_800188d0(sp10);
+        if (vec3_length(sp10) > (arg0->f_0x68 - arg0->f_0x44)) {
+            hal_VecNormalize(sp10);
             sp10[0] *= arg0->f_0x68 - arg0->f_0x44;
             sp10[1] *= arg0->f_0x68 - arg0->f_0x44;
             sp10[2] *= arg0->f_0x68 - arg0->f_0x44;
@@ -318,8 +318,8 @@ void ovl0_func_800bbe48(ArgBB *arg0) {
 void ovl0_func_800bc010(ProbeObj *arg0, f32 arg1) {
     extern f64 fabs(f64);
     extern s32 func_80003b60(void);
-    extern f32 func_800188a4(Vec3f *);
-    extern f32 func_800188d0(Vec3f *);
+    extern f32 vec3_length(Vec3f *);
+    extern f32 hal_VecNormalize(Vec3f *);
 
     Vec3f diff;
     Vec3f flat_fwd;
@@ -332,24 +332,24 @@ void ovl0_func_800bc010(ProbeObj *arg0, f32 arg1) {
         diff.x = arg0->goal.x - arg0->pos.x;
         diff.y = arg0->goal.y - arg0->pos.y;
         diff.z = arg0->goal.z - arg0->pos.z;
-        func_80018918(&arg0->vel, &diff);
-        if (func_800188a4(&diff) > 0.5f) {
+        hal_VecNormalizeTo(&arg0->vel, &diff);
+        if (vec3_length(&diff) > 0.5f) {
             f32 max_f;
             diff.y = 0.0f;
-            func_800188d0(&diff);
+            hal_VecNormalize(&diff);
             flat_fwd.x = arg0->fwd.x;
             flat_fwd.y = 0.0f;
             flat_fwd.z = arg0->fwd.z;
-            func_800188d0(&flat_fwd);
-            f = -func_80016ce0(func_80018960(&flat_fwd, &diff)) * 57.29578f;
+            hal_VecNormalize(&flat_fwd);
+            f = -math_scalar_util(three_component_dot_product(&flat_fwd, &diff)) * 57.29578f;
             max_f = arg1 * 15.0f;
             if (fabs((f64)f) > (f64)max_f) {
                 f = (f < 0.0f) ? (arg1 * -15.0f) : max_f;
             }
             if (fabs((f64)f) > (f64)0.0001f) {
-                func_800184c0(&q, &arg0->up, f);
+                quat_from_unit_axis_angle(&q, &arg0->up, f);
                 func_8001721c(&q, &arg0->fwd, &arg0->fwd);
-                func_80051770(arg0);
+                basis_orthonormalize(arg0);
             }
             arg0->vel.x *= arg0->speed;
             arg0->vel.y *= arg0->speed;
@@ -390,7 +390,7 @@ void ovl0_func_800bc010(ProbeObj *arg0, f32 arg1) {
         break;
     case 2:
     case 3:
-        func_800184c0(&q2, &arg0->spin_axis, arg0->spin_speed * arg1 * 5.0f);
+        quat_from_unit_axis_angle(&q2, &arg0->spin_axis, arg0->spin_speed * arg1 * 5.0f);
         func_8001721c(&q2, &arg0->fwd, &arg0->fwd);
         func_8001721c(&q2, &arg0->up, &arg0->up);
         if (arg0->state == 3) {
@@ -410,17 +410,17 @@ void ovl0_func_800bc010(ProbeObj *arg0, f32 arg1) {
         set_state4:
             arg0->state = 4;
             if (arg0->unk3C != 0) {
-                func_8000227c(arg0->unk3C);
+                heap_free(arg0->unk3C);
                 arg0->unk3C = 0;
             }
         } else {
-            f = func_8005c7e0(arg0->pos.x, arg0->pos.z, &D_80128c28, NULL);
+            f = World_GetHeight(arg0->pos.x, arg0->pos.z, &D_80128c28, NULL);
             if (f < arg0->pos.y) {
                 arg0->unkE1 = 2;
                 arg0->pos.y = f;
-                arg0->state = (func_8005e338(arg0->pos.x, arg0->pos.z, &D_80128c28) == 0) ? 4 : 5;
+                arg0->state = (World_GetSurfaceType(arg0->pos.x, arg0->pos.z, &D_80128c28) == 0) ? 4 : 5;
                 if (arg0->unk3C != 0) {
-                    func_8000227c(arg0->unk3C);
+                    heap_free(arg0->unk3C);
                     arg0->unk3C = 0;
                 }
             }
@@ -429,10 +429,10 @@ void ovl0_func_800bc010(ProbeObj *arg0, f32 arg1) {
     }
 }
 
-s32 ovl0_func_800bc4d8(GameObj *obj, s16 msg, void *data) {
-    extern void func_800864bc(s32, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
-    extern f32 func_800188a4(Vec3f *);
-    extern void func_800188d0(Vec3f *);
+s32 ProbeDroid_Handler(GameObj *obj, s16 msg, void *data) {
+    extern void sndAddEmitter(s32, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
+    extern f32 vec3_length(Vec3f *);
+    extern void hal_VecNormalize(Vec3f *);
     extern s16 func_80003b60(void);
     extern f64 fabs(f64);
 
@@ -447,7 +447,7 @@ s32 ovl0_func_800bc4d8(GameObj *obj, s16 msg, void *data) {
         droid = (ProbeVars *)heap_alloc(sizeof(ProbeVars), 0);
         obj->data = droid;
         droid->actor = a;
-        droid->inst = func_8004e714("probe_droid");
+        droid->inst = hob_inst_create("probe_droid");
         droid->inst->lodDist = ovl0_D_800fc1f0;
         func_800515d8(droid, a->euler.x, a->euler.y, a->euler.z);
         droid->pos = a->pos;
@@ -461,7 +461,7 @@ s32 ovl0_func_800bc4d8(GameObj *obj, s16 msg, void *data) {
         if (a->scale.z > droid->scale) {
             droid->scale = a->scale.z;
         }
-        func_800513b0(droid->inst->nodes, droid, droid->scale);
+        pose_to_mtx34_scaled(droid->inst->nodes, droid, droid->scale);
         obj->frame = droid;
         obj->inst = droid->inst;
         droid->sideNode = func_80035a54(D_8012a130[a->side == 1 ? 5 : 0], obj);
@@ -478,7 +478,7 @@ s32 ovl0_func_800bc4d8(GameObj *obj, s16 msg, void *data) {
         droid->radius = droid->inst->def->sphereScale * droid->scale;
         ovl0_func_800de048(&droid->ai, 0, obj, (void *)ovl0_func_800bbb50, NULL);
         pathName = (const u8 *)((u32)a->areaName + (u32)a);
-        if (pathName[0] != '-' && (link = func_8003eed8((const char *)pathName)) != NULL) {
+        if (pathName[0] != '-' && (link = Actor_Find((const char *)pathName)) != NULL) {
             droid->home = link->pos;
             droid->wanderRange = link->radius - droid->radius;
             if (droid->wanderRange < 0.0f) {
@@ -488,10 +488,10 @@ s32 ovl0_func_800bc4d8(GameObj *obj, s16 msg, void *data) {
             droid->home = droid->pos;
             droid->wanderRange = 1.0f;
         }
-        droid->shadow = func_80060798(0.2f, 0.2f, 10);
+        droid->shadow = shadow_mesh_alloc(0.2f, 0.2f, 10);
         droid->shadow->fadeHeight = 7.0f;
         droid->shadow->heightShift = 0.2f;
-        func_800866c0(droid->hover, &droid->pos, &droid->vel, 15.0f, 0.8f, 15, 0x1D, 1, 0x6E, 0);
+        sndAddEmitterEx(droid->hover, &droid->pos, &droid->vel, 15.0f, 0.8f, 15, 0x1D, 1, 0x6E, 0);
         droid->hoverOn = 1;
         droid->humTimer = 0.0f;
         func_80065e08(droid->glows, droid->inst);
@@ -505,9 +505,9 @@ s32 ovl0_func_800bc4d8(GameObj *obj, s16 msg, void *data) {
             gsys_free(droid->shadow);
         }
         func_800e3968(droid->ai, droid->state > 1, droid->actor, 0, &droid->actor->destroyed_70);
-        func_800675f8(droid->glows, droid->inst);
+        Sfx_FreeGlows(droid->glows, droid->inst);
         func_800de144(&droid->ai);
-        func_8004f000(droid->inst);
+        hob_inst_destroy(droid->inst);
         break;
     case 3: {
         f32 dt = *(f32 *)data;
@@ -532,13 +532,13 @@ s32 ovl0_func_800bc4d8(GameObj *obj, s16 msg, void *data) {
                 droid->humTimer = 5.0f;
                 player = func_80036ff8(D_8012a130[1], NULL);
                 if (player != 0xFFFF) {
-                    Vec3f *pf = func_8003752c(player);
+                    Vec3f *pf = Obj_GetFrame(player);
                     Vec3f d;
                     d.x = pf->x - droid->pos.x;
                     d.y = pf->y - droid->pos.y;
                     d.z = pf->z - droid->pos.z;
-                    if (func_800188a4(&d) <= 10.0f) {
-                        func_800864bc(0, &droid->pos, &droid->vel, 10.0f, 0.2f, 0, 0x1B, 0x78, 0x50);
+                    if (vec3_length(&d) <= 10.0f) {
+                        sndAddEmitter(0, &droid->pos, &droid->vel, 10.0f, 0.2f, 0, 0x1B, 0x78, 0x50);
                     }
                 }
             }
@@ -565,16 +565,16 @@ s32 ovl0_func_800bc4d8(GameObj *obj, s16 msg, void *data) {
                     pos.x += droid->pos.x;
                     pos.y += droid->pos.y;
                     pos.z += droid->pos.z;
-                    func_80066e00(&vel, 3.0f, 4.0f);
+                    vec3_scale_random_range(&vel, 3.0f, 4.0f);
                     func_80066e84(&pos, &vel, 60.0f, 0.8f, 0.3f);
                 }
                 if (droid->blast == 2) {
                     func_80066f18(&droid->pos, NULL, NULL, 0.5f, 1.0f);
                 }
             }
-            func_80058ba0(&droid->pos, droid->radius * 4.0f);
+            ion_spark_spawn(&droid->pos, droid->radius * 4.0f);
             func_80056438(&droid->pos);
-            func_800864bc(0, &droid->pos, &droid->vel, 24.0f, 0.4f, 0, 0x23, 0x7D, 0x28);
+            sndAddEmitter(0, &droid->pos, &droid->vel, 24.0f, 0.4f, 0, 0x23, 0x7D, 0x28);
             func_80036144(obj->id);
             return 1;
         }
@@ -588,16 +588,16 @@ s32 ovl0_func_800bc4d8(GameObj *obj, s16 msg, void *data) {
                 pos.x += droid->pos.x;
                 pos.y += droid->pos.y;
                 pos.z += droid->pos.z;
-                func_80066e00(&vel, 1.0f, 2.5f);
+                vec3_scale_random_range(&vel, 1.0f, 2.5f);
                 spin = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 12.8f)) + 20.0);
                 life = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 80.0f)) + 0.5);
                 scale = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 320.0f)) + (f64)0.2f);
                 func_80066e84(&pos, &vel, spin, life, scale);
-                func_8006894c(&pos, 0.05f, 0.2f);
+                Sfx_SpawnSmokePuff(&pos, 0.05f, 0.2f);
             }
-            func_8006c388(&droid->pos, 0.05f, 0.8f, 0.8f, 1.0f, 1.0f);
+            water_splash_spawn(&droid->pos, 0.05f, 0.8f, 0.8f, 1.0f, 1.0f);
             func_80056438(&droid->pos);
-            func_800864bc(0, &droid->pos, &droid->vel, 20.0f, 0.4f, 0, 0x72, 0x7D, 0x28);
+            sndAddEmitter(0, &droid->pos, &droid->vel, 20.0f, 0.4f, 0, 0x72, 0x7D, 0x28);
             func_80036144(obj->id);
             return 1;
         }
@@ -627,22 +627,22 @@ s32 ovl0_func_800bc4d8(GameObj *obj, s16 msg, void *data) {
         }
         droid->pos = saved;
         if (droid->shadow != NULL) {
-            func_80060948(args->drawList1, args->view, droid, droid->shadow);
+            shadow_mesh_submit(args->drawList1, args->view, droid, droid->shadow);
         }
         if (droid->hoverOn == 1) {
-            func_80086958(droid->hover, &droid->pos, &droid->vel, 0x6E);
+            sndUpdateEmitter(droid->hover, &droid->pos, &droid->vel, 0x6E);
         }
         break;
     }
     case 6: {
         ContactMsg *cm = (ContactMsg *)data;
         if (droid->state != 2 && cm->otherId != 0xFFFF) {
-            Vec3f *of = func_8003752c(cm->otherId);
+            Vec3f *of = Obj_GetFrame(cm->otherId);
             ObjHitMsg hit;
             droid->vel.x = droid->pos.x - of->x;
             droid->vel.y = droid->pos.y - of->y;
             droid->vel.z = droid->pos.z - of->z;
-            func_800188d0(&droid->vel);
+            hal_VecNormalize(&droid->vel);
             droid->vel.x *= 1.5f;
             droid->vel.y *= 1.5f;
             droid->vel.z *= 1.5f;
@@ -651,11 +651,11 @@ s32 ovl0_func_800bc4d8(GameObj *obj, s16 msg, void *data) {
                 droid->tumbleAxis.x = ((f32)(func_80003b60() & 0x7F) - 64.0f) / 64.0f;
                 droid->tumbleAxis.y = ((f32)(func_80003b60() & 0x7F) - 64.0f) / 64.0f;
                 droid->tumbleAxis.z = ((f32)(func_80003b60() & 0x7F) - 64.0f) / 64.0f;
-            } while (func_800188a4(&droid->tumbleAxis) == 0.0f);
-            func_800188d0(&droid->tumbleAxis);
+            } while (vec3_length(&droid->tumbleAxis) == 0.0f);
+            hal_VecNormalize(&droid->tumbleAxis);
             droid->tumbleRate = ((f32)(func_80003b60() & 0x7F) - 64.0f) / 0.35555556416511536f;
-            func_80058ba0(&droid->pos, 0.5f);
-            func_800864bc(0, &droid->pos, &droid->vel, 24.0f, 0.6f, 0, 0x4E, 0x7D, 0x50);
+            ion_spark_spawn(&droid->pos, 0.5f);
+            sndAddEmitter(0, &droid->pos, &droid->vel, 24.0f, 0.6f, 0, 0x4E, 0x7D, 0x50);
             {
                 s32 *hp = (s32 *)((u32)(D_801288b4 << 2) + (u32)droid->actor) + (0x6C / 4);
                 if (*hp > 0) {
@@ -679,7 +679,7 @@ s32 ovl0_func_800bc4d8(GameObj *obj, s16 msg, void *data) {
             hit.damage = 0x32;
             hit.pos = NULL;
             hit.type = 7;
-            func_80035cac(cm->otherId, 5, &hit);
+            actor_send_msg(cm->otherId, 5, &hit);
         }
         cm->handled = 1;
         break;
@@ -688,7 +688,7 @@ s32 ovl0_func_800bc4d8(GameObj *obj, s16 msg, void *data) {
         ObjHitMsg *hit = (ObjHitMsg *)data;
         if (func_800e3bd8(droid->ai) > 0) {
             func_8006ad68(hit);
-            func_800864bc(0, &droid->pos, &droid->vel, 24.0f, 0.6f, 0, 0x29, 0x7D, 0x50);
+            sndAddEmitter(0, &droid->pos, &droid->vel, 24.0f, 0.6f, 0, 0x29, 0x7D, 0x50);
             if (func_800e3c0c(droid->ai, hit->damage) <= 0) {
                 if (hit->pos != NULL) {
                     droid->vel.x = hit->pos[3] * 1.5f;
@@ -699,8 +699,8 @@ s32 ovl0_func_800bc4d8(GameObj *obj, s16 msg, void *data) {
                     droid->tumbleAxis.x = ((f32)(func_80003b60() & 0x7F) - 64.0f) / 64.0f;
                     droid->tumbleAxis.y = ((f32)(func_80003b60() & 0x7F) - 64.0f) / 64.0f;
                     droid->tumbleAxis.z = ((f32)(func_80003b60() & 0x7F) - 64.0f) / 64.0f;
-                } while (func_800188a4(&droid->tumbleAxis) == 0.0f);
-                func_800188d0(&droid->tumbleAxis);
+                } while (vec3_length(&droid->tumbleAxis) == 0.0f);
+                hal_VecNormalize(&droid->tumbleAxis);
                 droid->tumbleRate = ((f32)(func_80003b60() & 0x7F) - 64.0f) / 0.35555556416511536f;
                 if (droid->hoverOn == 1) {
                     droid->hoverOn = 0;
@@ -712,7 +712,7 @@ s32 ovl0_func_800bc4d8(GameObj *obj, s16 msg, void *data) {
                         Vec3f dir;
                         droid->state = 4;
                         droid->blast = func_80003b60() & 1;
-                        func_80069d30(NULL, &dir, 0.0f, 0, 5, 1);
+                        fx_random_dir_toward_camera(NULL, &dir, 0.0f, 0, 5, 1);
                         func_80067184(1, &droid->pos, &dir, NULL, 0.1f, 0.5f, 0.1f, 1.0f);
                         break;
                     }
@@ -723,24 +723,24 @@ s32 ovl0_func_800bc4d8(GameObj *obj, s16 msg, void *data) {
                         droid->vel.z *= 1.5f;
                         droid->idleLimit = 0.5f;
                         func_80058b64(&droid->pos);
-                        func_800864bc(0, &droid->pos, &droid->vel, 24.0f, 0.4f, 0, 0x23, 0x7D, 0x28);
+                        sndAddEmitter(0, &droid->pos, &droid->vel, 24.0f, 0.4f, 0, 0x23, 0x7D, 0x28);
                         break;
                     case 2:
                         droid->state = 2;
                         func_80058b64(&droid->pos);
-                        func_800864bc(0, &droid->pos, &droid->vel, 24.0f, 0.4f, 0, 0x23, 0x7D, 0x28);
-                        func_80068250(&droid->pos, obj->id, 1.5f, 0.7f, 1.2f, 1.0f);
+                        sndAddEmitter(0, &droid->pos, &droid->vel, 24.0f, 0.4f, 0, 0x23, 0x7D, 0x28);
+                        dust_cloud_emitter_spawn(&droid->pos, obj->id, 1.5f, 0.7f, 1.2f, 1.0f);
                         break;
                     case 3:
                         droid->state = 2;
                         func_80058b64(&droid->pos);
-                        func_800864bc(0, &droid->pos, &droid->vel, 24.0f, 0.4f, 0, 0x23, 0x7D, 0x28);
+                        sndAddEmitter(0, &droid->pos, &droid->vel, 24.0f, 0.4f, 0, 0x23, 0x7D, 0x28);
                         func_800686d8(&droid->pos, obj->id, 1.5f, 0.4f, 1.2f, 1.0f);
                         break;
                     }
                 } else {
                     droid->state = 2;
-                    func_800864bc(0, &droid->pos, &droid->vel, 24.0f, 0.4f, 0, 0x23, 0x7D, 0x28);
+                    sndAddEmitter(0, &droid->pos, &droid->vel, 24.0f, 0.4f, 0, 0x23, 0x7D, 0x28);
                 }
                 func_80035ba0(droid->objNode, obj);
                 func_80035ba0(droid->targetNode, obj);

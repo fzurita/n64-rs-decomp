@@ -13,7 +13,6 @@ u32 sndRand(void);
 void sndConvertMs(int *word_ptr);
 void sndConvertTicks(u32 *outTicksPtrWord, s32 svoicePtrWord);
 u32 sndConvert2Ms(u32 time);
-extern s32 func_800840f0();
 
 #pragma pack(push, 4)
 #pragma pack(pop)
@@ -81,7 +80,7 @@ void func_80087084(s32 *arg0) {
 }
 
 void func_80087094(u32 *arg0, s32 arg1) {
-    *arg0 = (u32) (((u32) (*arg0 << 0x10) / func_800840f0(arg1)) * 0x3E8) >> 5;
+    *arg0 = (u32) (((u32) (*arg0 << 0x10) / synthGetTicksPerSec(arg1)) * 0x3E8) >> 5;
 }
 
 u32 func_800870f4(u32 arg0) {

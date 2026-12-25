@@ -50,60 +50,60 @@ extern u16 D_80129be4;
 extern GlobalFlags D_80121710;
 
 extern void *func_800020c0(u32, s32);
-extern void func_8004d15c(void *);
+extern void TextRes_LoadSay(void *);
 extern void func_80077130(s32, u16, s32, s32);
-extern void func_80079ba0(s32, s32, s32);
-extern void func_80079bc8(u16, s32, U4_8004d230 *);
+extern void Font_SetLayoutMode(s32, s32, s32);
+extern void Font_SetLayerColour(u16, s32, U4_8004d230 *);
 extern u8 *func_8004d220(u16);
 extern u8 *func_8007998c(u8);
-extern f32 func_8008f878(s32, f32 *);
-extern s32 func_8000227c();
+extern f32 speech_player_get_progress(s32, f32 *);
+extern s32 heap_free();
 extern s32 func_80079960();
 void func_8004da40(s16 arg0, s16 arg1);
 
-void func_8004d230(void) {
-    extern u16 func_8005fe50(void);
-    extern u16 func_8005fe60(void);
-    extern void *func_800799b0(u16, s32);
-    extern void *func_80079a70(u16, void *, s32, s32, s32);
+void Subtitles_Init(void) {
+    extern u16 Subtitles_LayoutWidth(void);
+    extern u16 Subtitles_LayoutHeight(void);
+    extern void *Font_GetLayer(u16, s32);
+    extern void *Font_SetText(u16, void *, s32, s32, s32);
     extern s32 D_80129be0;
 
     U4_8004d230 sp18 = D_80031ec0;
     u16 h;
     void *layer;
     D_80129be0 = (s32)func_800020c0(0x20, 0);
-    h = func_8005fe60();
-    if (((f32)h / (f32)func_8005fe50()) < 0.5f) {
+    h = Subtitles_LayoutHeight();
+    if (((f32)h / (f32)Subtitles_LayoutWidth()) < 0.5f) {
         D_80129be4 = 0xA;
     } else {
         D_80129be4 = (D_80121720 & 1) ? 0xB : 4;
     }
     func_80077130(0, D_80129be4, 1, 0x12C);
-    func_80079ba0(1, 0, 0);
-    func_80079bc8(D_80129be4, 0, &sp18);
-    func_80079a70(D_80129be4, &D_80031ec4, 0, -0x64, 0xA);
-    layer = func_800799b0(D_80129be4, 0);
+    Font_SetLayoutMode(1, 0, 0);
+    Font_SetLayerColour(D_80129be4, 0, &sp18);
+    Font_SetText(D_80129be4, &D_80031ec4, 0, -0x64, 0xA);
+    layer = Font_GetLayer(D_80129be4, 0);
     (*(s32 *)((s8 *)layer + 0x14)) |= 0x20;
     (*(u8 *)((s8 *)D_80129be0 + 5)) = (*(u8 *)((*(s8 **)((s8 *)layer + 0x10)) + 7));
-    if ((func_8005fe60() == 0x154) && (func_8005fe50() == 0x140)) {
+    if ((Subtitles_LayoutHeight() == 0x154) && (Subtitles_LayoutWidth() == 0x140)) {
         (*(f32 *)((s8 *)layer + 0x28)) = 2.0f;
     }
-    func_8004d15c(&D_80031ec8);
+    TextRes_LoadSay(&D_80031ec8);
     (*(u16 *)D_80129be0) = 0xFFFFU;
     func_8004da40(0, 0);
 }
 
 void func_8004d3c8(Arg_8004d3c8 *arg0) {
-    extern u16 func_8005fe50(void);
-    extern u16 func_8005fe60(void);
-    extern Layer_8004d3c8 *func_800799b0(u16, s32);
+    extern u16 Subtitles_LayoutWidth(void);
+    extern u16 Subtitles_LayoutHeight(void);
+    extern Layer_8004d3c8 *Font_GetLayer(u16, s32);
     extern Sub_8004d3c8 *D_80129be0;
 
     Layer_8004d3c8 *temp_v0;
     void *temp_v1;
 
     if ((D_80129be0->f_0x0 != 0xFFFF) && (D_80129be0->f_0x3 != 0)) {
-        temp_v0 = func_800799b0(D_80129be4, 0);
+        temp_v0 = Font_GetLayer(D_80129be4, 0);
         temp_v1 = arg0->f_0x8;
         temp_v0->f_0x0 = temp_v1;
         if (temp_v1 != NULL) {
@@ -113,7 +113,7 @@ void func_8004d3c8(Arg_8004d3c8 *arg0) {
         arg0->f_0x8 = temp_v0;
         temp_v0->f_0x18 = (f32)((-arg0->f_0x10 / 2) + D_80129be0->f_0x12);
         temp_v0->f_0x1C = (f32)((arg0->f_0x14 / 2) + D_80129be0->f_0x14 + D_80129be0->f_0xC);
-        if ((func_8005fe60() == 0x154) && (func_8005fe50() == 0x140)) {
+        if ((Subtitles_LayoutHeight() == 0x154) && (Subtitles_LayoutWidth() == 0x140)) {
             temp_v0->f_0x1C += (f32)D_80129be0->f_0xC;
         }
         if ((D_80129be0->f_0x0 == 0x222) || (D_80129be0->f_0x0 == 0x223)) {
@@ -125,9 +125,9 @@ void func_8004d3c8(Arg_8004d3c8 *arg0) {
 
 void func_8004d544(f32 arg0) {
     extern void func_8004d178(u16);
-    extern u16 func_8005fe50(void);
-    extern FontLayer *func_800799b0(u16, s32);
-    extern void func_80079a70(u16, u8 *, s32, s16, s32);
+    extern u16 Subtitles_LayoutWidth(void);
+    extern FontLayer *Font_GetLayer(u16, s32);
+    extern void Font_SetText(u16, u8 *, s32, s16, s32);
     extern SubtitleState *D_80129be0;
 
     s32 maxWidth = D_80129be0->width;
@@ -168,8 +168,8 @@ void func_8004d544(f32 arg0) {
         s32 glyph;
         s32 i;
 
-        func_80079a70(D_80129be4, text, 0, (s16)(-(func_8005fe50() * 100) / 320), 10);
-        layer = func_800799b0(D_80129be4, 0);
+        Font_SetText(D_80129be4, text, 0, (s16)(-(Subtitles_LayoutWidth() * 100) / 320), 10);
+        layer = Font_GetLayer(D_80129be4, 0);
         if (layer->cols == 0) {
             D_80129be0->textIndex = 0xFFFF;
             return;
@@ -212,7 +212,7 @@ void func_8004d544(f32 arg0) {
             D_80129be0->page = 1;
         } else {
             f32 length;
-            if (func_8008f878(D_80129be0->speechId, &length) > 0.0f) {
+            if (speech_player_get_progress(D_80129be0->speechId, &length) > 0.0f) {
                 D_80129be0->timer = 0.0f;
                 D_80129be0->duration = length;
                 D_80129be0->page = 1;
@@ -226,11 +226,11 @@ void func_8004d544(f32 arg0) {
             s32 n;
             s32 lines;
 
-            layer = func_800799b0(D_80129be4, 0);
+            layer = Font_GetLayer(D_80129be4, 0);
 
             if (D_80129be0->glyphsDone >= D_80129be0->glyphsTotal) {
                 D_80129be0->textIndex = 0xFFFF;
-                func_800799b0(D_80129be4, 0);
+                Font_GetLayer(D_80129be4, 0);
                 return;
             }
             if (D_80129be0->page >= 2) {
@@ -263,20 +263,20 @@ void func_8004d544(f32 arg0) {
 }
 
 void func_8004da40(s16 arg0, s16 arg1) {
-    extern s32 func_8005fe50();
-    extern s32 func_8005fe60();
+    extern s32 Subtitles_LayoutWidth();
+    extern s32 Subtitles_LayoutHeight();
     extern s32 D_80129be0;
 
-    (*(u16 *)((s8 *)(D_80129be0) + (0x12))) = (u16) (((arg0 + 0x18) * (func_8005fe50() & 0xFFFF)) / 320);
-    (*(s16 *)((s8 *)(D_80129be0) + (0x14))) = (s16) ((arg1 * (func_8005fe60() & 0xFFFF)) / 224);
-    (*(s16 *)((s8 *)(D_80129be0) + (0x16))) = (s16) ((((func_8005fe50() & 0xFFFF) * 0x128) / 320) - (*(u16 *)((s8 *)(D_80129be0) + (0x12))));
+    (*(u16 *)((s8 *)(D_80129be0) + (0x12))) = (u16) (((arg0 + 0x18) * (Subtitles_LayoutWidth() & 0xFFFF)) / 320);
+    (*(s16 *)((s8 *)(D_80129be0) + (0x14))) = (s16) ((arg1 * (Subtitles_LayoutHeight() & 0xFFFF)) / 224);
+    (*(s16 *)((s8 *)(D_80129be0) + (0x16))) = (s16) ((((Subtitles_LayoutWidth() & 0xFFFF) * 0x128) / 320) - (*(u16 *)((s8 *)(D_80129be0) + (0x12))));
 }
 
 void func_8004db40(void) {
     extern s32 D_80129be0;
 
     func_80079960(D_80129be4);
-    func_8000227c(D_80129be0);
+    heap_free(D_80129be0);
 }
 
 void func_8004db74(s16 arg0, s32 arg1) {

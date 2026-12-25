@@ -92,17 +92,14 @@ extern __inline__ void EmitterShutdown(BfnSndEmitter *em);
 void sndUpdateStreamFade(void);
 extern __inline__ void MakeListenerMatrix(BfnSndListener *li);
 bool sndRemoveListener(BfnSndListener *li);
-SND_VOICEID sndEmitterVoiceID(BfnSndEmitter *em);
 extern __inline__ SND_VOICEID AddEmitter(BfnSndEmitter *em_buffer, SND_FVECTOR *pos, SND_FVECTOR *dir,
                                          f32 maxDis, f32 comp, u32 flags, u16 fxid, u32 groupid,
                                          u8 maxVol, u8 minVol);
 extern __inline__ bool _sndRemoveEmitter(BfnSndEmitter *em);
-bool sndRemoveEmitter(BfnSndEmitter *em);
 void s3dInit(void);
 extern s32 func_80081380();
 extern s32 func_800813c8();
 extern SND_VOICEID sndFXStart(SND_FXID fxid, u8 vol, u8 pan);
-extern s32 func_80083e50();
 
 void CalcEmitter(BfnSndEmitter *em, f32 *vol, f32 *doppler, f32 *xPan, f32 *yPan, f32 *zPan) {
     BfnSndListener *li;
@@ -700,7 +697,7 @@ bool sndUpdateListener(BfnSndListener *li, SND_FVECTOR *pos, SND_FVECTOR *dir, S
     return 0;
 }
 
-s32 func_800863b8(void *arg0) {
+s32 sndRemoveEmitter(void *arg0) {
     void **temp_v1_2;
     void *temp_v1;
 
@@ -729,7 +726,7 @@ bool sndCheckEmitter(BfnSndEmitter *em) {
     return 0;
 }
 
-s32 func_80086458(void *arg0) {
+s32 sndEmitterVoiceID(void *arg0) {
     s32 var_s0;
 
     var_s0 = -1;
@@ -887,7 +884,7 @@ s32 func_800868bc(void *arg0) {
         temp_a0 = (*(s32 *)((s8 *)(arg0) + (0x34)));
         (*(s32 *)((s8 *)(arg0) + (8))) = (s32) (*(u16 *)((s8 *)(arg0) + (0xA)));
         if (temp_a0 != -1) {
-            func_80083e50(temp_a0);
+            synthSendKeyOff(temp_a0);
         }
         func_800813c8();
         return 1;

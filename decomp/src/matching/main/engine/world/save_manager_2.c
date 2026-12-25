@@ -10,7 +10,7 @@ extern Unk80121710 D_80121710;
 extern s32 D_800940d0[];
 extern u8 D_80094144[];
 
-extern void func_8000227c(void *);
+extern void heap_free(void *);
 extern u32 *func_800020c0(u32, s32);
 u8 func_80077014(u8 arg0);
 u32 func_80077054(u32 *arg0, u8 *arg1, u32 arg2);
@@ -54,7 +54,7 @@ s32 func_80076e00(s32 arg0, u8 arg1, u8 *arg2) {
             break;
         }
     }
-    func_8000227c(tbl);
+    heap_free(tbl);
     *arg2 = 0;
     if (found) {
         if (func_80077014(i) != 0) {

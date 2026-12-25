@@ -154,46 +154,46 @@ extern s32 D_80128c28;
 extern u16 D_8012a130[];
 extern u16 D_8012a14c;
 
-extern u32 func_8000548c(s32, char *);
+extern u32 drive_entry_stored_size(s32, char *);
 extern u8 *func_800020c0(u32, s32);
 extern s32 func_800051dc(s32, s32, s32, char *, s32);
 extern u8 func_800055a0(s32, s32, s32, s32, u32, void *);
-extern u8 func_800053a0(s32, s32);
+extern u8 gsys_UnloadResource(s32, s32);
 extern void func_8005fa34(void *, u32, s32);
-extern void func_8000227c(void *);
-extern void func_800180f0(void *, f32, f32, f32);
+extern void heap_free(void *);
+extern void hal_MtxSetScale(void *, f32, f32, f32);
 extern void func_80017edc(void *, f32);
 extern void func_80017f78(void *, f32);
-extern void func_80018014(void *, f32);
-extern void func_80017e4c(void *, f32, f32, f32);
+extern void rot_matrix_angle_fill(void *, f32);
+extern void vec3_add_inplace(void *, f32, f32, f32);
 extern s16 func_80003b60(void);
 extern void c_memcpy(void *, void *, s32);
 extern void func_80035ba0(u16, GameObj *);
 extern void func_80036144(u16);
-extern void func_8003d9b0(DestroyableActor *, Vec3 *);
+extern void Map_AllocNode(DestroyableActor *, Vec3 *);
 extern s32 func_8003f0d0(Vec3 *);
-extern u8 func_8004f4f0(void *, ModelInst_u7 *, Vec3 *, f32);
-extern void func_80051484(f32 *, Vec3 *, Vec3 *);
+extern u8 Model_Draw(void *, ModelInst_u7 *, Vec3 *, f32);
+extern void pose_to_mtx34_vec_scale(f32 *, Vec3 *, Vec3 *);
 extern void func_800515d8(Vec3 *, f32, f32, f32);
-extern void func_80058ba0(Vec3 *, f32);
+extern void ion_spark_spawn(Vec3 *, f32);
 extern void func_8005a334(s32, s32, s32, s32, s32, s32);
-extern f32 func_8005c7e0(f32, f32, void *, void *);
-extern void func_8005f6bc(ModelInst_u7 *, Vec3 *);
+extern f32 World_GetHeight(f32, f32, void *, void *);
+extern void coll_model_world_center_get(ModelInst_u7 *, Vec3 *);
 extern void func_80065e08(u8 *, ModelInst_u7 *);
 extern void func_80066428(u8 *, ModelInst_u7 *, void *);
 extern void func_80066b2c(Vec3 *, Vec3 *, f32, s32, s32, s32);
-extern void func_80066e00(Vec3 *, f32, f32);
+extern void vec3_scale_random_range(Vec3 *, f32, f32);
 extern void func_80066e84(Vec3 *, Vec3 *, f32, f32, f32);
 extern void func_800672c0(s32, f32 *, void *, f32, f32, f32);
-extern void func_800675f8(u8 *, ModelInst_u7 *);
+extern void Sfx_FreeGlows(u8 *, ModelInst_u7 *);
 extern void func_800676e0(u8 *, ModelInst_u7 *, f32);
-extern u16 func_80068250(Vec3 *, u16, f32, f32, f32, f32);
-extern void func_8006894c(Vec3 *, f32, f32);
-extern void func_80069674(u16, f32 *, void *);
-extern void func_80069d30(void *, Vec3 *, f32, s32, s32, u8);
-extern void func_8006c0a0(Vec3 *, u16, f32, s32);
+extern u16 dust_cloud_emitter_spawn(Vec3 *, u16, f32, f32, f32, f32);
+extern void Sfx_SpawnSmokePuff(Vec3 *, f32, f32);
+extern void actor_local_to_world_pos(u16, f32 *, void *);
+extern void fx_random_dir_toward_camera(void *, Vec3 *, f32, s32, s32, u8);
+extern void spark_arc_actor_spawn(Vec3 *, u16, f32, s32);
 extern void func_8006c2b4(Vec3 *, void *, Vec3 *, f32);
-extern void func_800864bc(s32, Vec3 *, Vec3 *, f32, f32, s32, s32, s32, s32);
+extern void sndAddEmitter(s32, Vec3 *, Vec3 *, f32, f32, s32, s32, s32, s32);
 extern u8 func_8009b818(char *, void *, Vec3 *, u8);
 extern void func_800e4590(GameObj *);
 extern void func_800e4d4c(GameObj *);
@@ -208,11 +208,11 @@ s32 func_800611b0(s32 arg0) {
     u16 i;
     s32 res = 0;
 
-    sz = func_8000548c(D_801288cc, D_80033730);
+    sz = drive_entry_stored_size(D_801288cc, D_80033730);
     buf = func_800020c0(sz, 0);
     fh = func_800051dc(D_801294f0, 0, D_801288cc, D_80033730, 0);
     func_800055a0(D_801294f0, 0, fh, 0, sz, buf);
-    func_800053a0(D_801294f0, fh);
+    gsys_UnloadResource(D_801294f0, fh);
     func_8005fa34(buf, sz, arg0);
 
     off = *(u32 *)(buf + 4);
@@ -232,7 +232,7 @@ s32 func_800611b0(s32 arg0) {
             }
         }
     }
-    func_8000227c(buf);
+    heap_free(buf);
     return res;
 }
 
@@ -268,9 +268,9 @@ u16 func_800613c4(s32 arg0) {
     return ((M2cAutoElem_func_800613c4_D_80128988 *)&D_80128988)[arg0].f_0x2;
 }
 
-u8 func_800613f0(UnkArg0 *arg0, Obj613f0 *arg1) {
-    extern void func_8004f000(ModelInst *);
-    extern ModelInst *func_8004e714(char *);
+u8 Cutscene_CreateTurret(UnkArg0 *arg0, Obj613f0 *arg1) {
+    extern void hob_inst_destroy(ModelInst *);
+    extern ModelInst *hob_inst_create(char *);
     extern void func_80035a54(u16, UnkArg0 *);
 
     f32 scale;
@@ -278,7 +278,7 @@ u8 func_800613f0(UnkArg0 *arg0, Obj613f0 *arg1) {
     f32 sx, sy, sz;
 
     scale = arg1->model->def->scale;
-    func_8004f000(arg1->model);
+    hob_inst_destroy(arg1->model);
 
     switch (arg1->vars->destroyType) {
         default:
@@ -302,8 +302,8 @@ u8 func_800613f0(UnkArg0 *arg0, Obj613f0 *arg1) {
     }
 
     arg0->f_0x0c = 0;
-    arg1->model = func_8004e714(name);
-    func_800180f0(
+    arg1->model = hob_inst_create(name);
+    hal_MtxSetScale(
         arg1->model->mtx,
         (arg1->vars->dstSx != 0.0f) ? (arg1->vars->dstSx * 0.25f) : (arg1->vars->sx * scale),
         (arg1->vars->dstSy != 0.0f) ? (arg1->vars->dstSy * 0.25f) : (arg1->vars->sy * scale),
@@ -311,16 +311,16 @@ u8 func_800613f0(UnkArg0 *arg0, Obj613f0 *arg1) {
     );
     func_80017edc(arg1->model->mtx, arg1->vars->rx);
     func_80017f78(arg1->model->mtx, arg1->vars->ry);
-    func_80018014(arg1->model->mtx, arg1->vars->rz);
-    func_80017e4c(arg1->model->mtx, arg1->x, arg1->y, arg1->z);
+    rot_matrix_angle_fill(arg1->model->mtx, arg1->vars->rz);
+    vec3_add_inplace(arg1->model->mtx, arg1->x, arg1->y, arg1->z);
     func_80035a54(D_8012a144, arg0);
     return 1;
 }
 
 s32 func_800615e0(GameObj *obj, u16 msg, void *data) {
     extern u16 func_80035a54(u16, GameObj *);
-    extern ModelInst_u7 *func_8004e714(char *);
-    extern void func_8004f000(ModelInst_u7 *);
+    extern ModelInst_u7 *hob_inst_create(char *);
+    extern void hob_inst_destroy(ModelInst_u7 *);
 
     DestroyableVars *generic = obj->data;
 
@@ -340,7 +340,7 @@ s32 func_800615e0(GameObj *obj, u16 msg, void *data) {
         generic->farTicks = 0;
         generic->isWreck = 0;
         generic->vel.x = generic->vel.y = generic->vel.z = 0.0f;
-        inst = func_8004e714(a->modelName);
+        inst = hob_inst_create(a->modelName);
         generic->inst = inst;
         if (generic->actor->scale.y > generic->actor->scale.x) {
             if (generic->actor->scale.z < generic->actor->scale.y) {
@@ -363,7 +363,7 @@ s32 func_800615e0(GameObj *obj, u16 msg, void *data) {
             swap = (&generic->actor->health)[D_801288b4] <= 0;
         }
         if (swap == 0) {
-            func_80051484(generic->inst->local, &generic->pos, &a->scale);
+            pose_to_mtx34_vec_scale(generic->inst->local, &generic->pos, &a->scale);
             generic->sideNode = func_80035a54(D_8012a130[a->side == 1 ? 6 : 8], obj);
             if (a->noTarget == 0) {
                 generic->targetNode = func_80035a54(D_8012a130[a->side == 1 ? 19 : (a->side == 0 ? 20 : 21)], obj);
@@ -380,7 +380,7 @@ s32 func_800615e0(GameObj *obj, u16 msg, void *data) {
             obj->inst = generic->inst;
             generic->inst->flags |= 0x20;
         } else {
-            func_800613f0(obj, generic);
+            Cutscene_CreateTurret(obj, generic);
         }
         func_80065e08(generic->glows, generic->inst);
         generic->hasGlows = 1;
@@ -389,11 +389,11 @@ s32 func_800615e0(GameObj *obj, u16 msg, void *data) {
     case 2:
         generic->actor->objId = 0xFFFF;
         if (generic->isWreck == 0) {
-            func_8003d9b0(generic->actor, &generic->actor->pos);
+            Map_AllocNode(generic->actor, &generic->actor->pos);
         }
-        func_800675f8(generic->glows, generic->inst);
+        Sfx_FreeGlows(generic->glows, generic->inst);
         if (generic->inst != NULL) {
-            func_8004f000(generic->inst);
+            hob_inst_destroy(generic->inst);
         }
         break;
     case 3:
@@ -411,7 +411,7 @@ s32 func_800615e0(GameObj *obj, u16 msg, void *data) {
         }
         break;
     case 4:
-        generic->hasGlows = func_8004f4f0(*(void **)data, generic->inst, &generic->pos, generic->radius);
+        generic->hasGlows = Model_Draw(*(void **)data, generic->inst, &generic->pos, generic->radius);
         if (generic->hasGlows != 0 && generic->glows[0] != 0xFF) {
             func_80066428(generic->glows, generic->inst, data);
         }
@@ -446,32 +446,32 @@ s32 func_800615e0(GameObj *obj, u16 msg, void *data) {
                 case 9:
                     break;
                 case 12:
-                    func_8006c0a0(&p, 0xFFFF, 0.4f, 0);
+                    spark_arc_actor_spawn(&p, 0xFFFF, 0.4f, 0);
                     break;
                 case 10:
                 case 11:
                 case 13:
                 case 14:
-                    func_80058ba0(&p, 0.6f);
+                    ion_spark_spawn(&p, 0.6f);
                     debris = 1;
                     break;
                 default:
-                    func_80058ba0(&p, 0.2f);
-                    func_8006894c(&p, 0.05f, 0.2f);
+                    ion_spark_spawn(&p, 0.2f);
+                    Sfx_SpawnSmokePuff(&p, 0.05f, 0.2f);
                     debris = 1;
                     break;
                 }
                 if (debris != 0 && (func_80003b60() % 100) < 5) {
                     f32 spin, life, scale;
-                    func_80069d30(NULL, &vel, 0.0f, 0x14, 5, 1);
-                    func_80066e00(&vel, -0.7f, -1.5f);
+                    fx_random_dir_toward_camera(NULL, &vel, 0.0f, 0x14, 5, 1);
+                    vec3_scale_random_range(&vel, -0.7f, -1.5f);
                     spin = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 12.8f)) + 12.0);
                     life = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 128.0f)) + 0.6f);
                     scale = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 320.0f)) + 0.2f);
                     func_80066e84(&p, &vel, spin, life, scale);
                 }
             }
-            func_800864bc(0, &generic->pos, &generic->vel, 24.0f, 0.8f, 0, 11, 0x7F, 0x50);
+            sndAddEmitter(0, &generic->pos, &generic->vel, 24.0f, 0.8f, 0, 11, 0x7F, 0x50);
             if (health[D_801288b4] <= 0) {
                 f32 v;
                 f32 big;
@@ -483,12 +483,12 @@ s32 func_800615e0(GameObj *obj, u16 msg, void *data) {
                 f32 life;
 
                 v = sqrtf(generic->inst->def->radiusSq);
-                func_8005f6bc(generic->inst, &center);
-                func_80058ba0(&center, v);
+                coll_model_world_center_get(generic->inst, &center);
+                ion_spark_spawn(&center, v);
                 v = (hit->pos != NULL) ? ((WorldHit *)hit->pos)->impact : 1.0f;
                 if (v > 3.0f) {
                     c_memcpy(frame, generic, 0x30);
-                    func_80069674(obj->id, &frame[9], NULL);
+                    actor_local_to_world_pos(obj->id, &frame[9], NULL);
                     func_800672c0(2, frame, NULL, 0.8f, 1.0f, 0.4f);
                 }
                 if (v > 6.0f) {
@@ -510,7 +510,7 @@ s32 func_800615e0(GameObj *obj, u16 msg, void *data) {
                     p2.x += generic->pos.x;
                     p2.y += generic->pos.y;
                     p2.z += generic->pos.z;
-                    func_80066e00(&vel, 2.0f, 3.5f);
+                    vec3_scale_random_range(&vel, 2.0f, 3.5f);
                     spin = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 12.8f)) + 12.0);
                     life2 = (f32)((fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 128.0f)) + 1.0) * (f64)big);
                     scale2 = (f32)((fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 320.0f)) + 0.2f) * (f64)half);
@@ -523,12 +523,12 @@ s32 func_800615e0(GameObj *obj, u16 msg, void *data) {
                 if (v > 3.0f) {
                     v = 3.0f;
                 }
-                func_8005f6bc(generic->inst, &center);
-                center.y = func_8005c7e0(center.x, center.z, &D_80128c28, NULL);
+                coll_model_world_center_get(generic->inst, &center);
+                center.y = World_GetHeight(center.x, center.z, &D_80128c28, NULL);
                 life = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 64.0f)) + 1.5);
                 size = (D_80121720 & 1) ? (v / 1.5f) : v;
-                func_80068250(&center, 0xFFFF, size, 0.8f * big, 0.8f * big, life);
-                func_800864bc(0, &generic->pos, &generic->vel, 24.0f, 0.8f, 0, 0x21, 0x7F, 0x50);
+                dust_cloud_emitter_spawn(&center, 0xFFFF, size, 0.8f * big, 0.8f * big, life);
+                sndAddEmitter(0, &generic->pos, &generic->vel, 24.0f, 0.8f, 0, 0x21, 0x7F, 0x50);
                 func_80035ba0(generic->objNode, obj);
                 func_80035ba0(generic->sideNode, obj);
                 if (generic->radarNode != 0xFFFF) {
@@ -542,7 +542,7 @@ s32 func_800615e0(GameObj *obj, u16 msg, void *data) {
                     func_800e4d4c(obj);
                     func_800e4590(obj);
                 }
-                if (func_800613f0(obj, generic) == 0) {
+                if (Cutscene_CreateTurret(obj, generic) == 0) {
                     generic->isWreck = 1;
                     if (hit->sourceId != 0xFFFF) {
                         func_80036144(hit->sourceId);
@@ -550,7 +550,7 @@ s32 func_800615e0(GameObj *obj, u16 msg, void *data) {
                     func_80036144(obj->id);
                     return 1;
                 }
-                func_800675f8(generic->glows, generic->inst);
+                Sfx_FreeGlows(generic->glows, generic->inst);
             }
         }
         if (hit->sourceId != 0xFFFF) {

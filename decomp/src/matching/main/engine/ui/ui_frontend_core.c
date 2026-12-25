@@ -34,10 +34,10 @@ extern s32 D_801294f0;
 extern void func_8001d520(Tex_8004be50 *, void *);
 extern s32 func_8001d728(u16);
 extern s32 func_800051dc(s32, s32, s32, char *, s32);
-extern u8 func_800053a0(s32, s32);
-extern u32 func_8000548c(s32, char *);
+extern u8 gsys_UnloadResource(s32, s32);
+extern u32 drive_entry_stored_size(s32, char *);
 extern u8 func_800055a0(s32, s32, s32, s32, u32, void *);
-extern u32 func_80005864(s32, char *);
+extern u32 drive_entry_size_field_select(s32, char *);
 extern void c_memcpy(void *, void *, u32);
 extern u32 func_8001cf94(void *, void **, void *, s32);
 extern u8 func_8001d474(u16, Lock_8004bfc0 *);
@@ -67,7 +67,7 @@ void func_8004be50(f32 dt) {
 
 u16 func_8004bfc0(char *matName, char *resName) {
     extern void *func_800020c0(u32, s32);
-    extern void func_8000227c(void *);
+    extern void heap_free(void *);
     extern u16 func_8001cda4(char *);
     extern Anim_8004bfc0 *D_80128854;
 
@@ -90,12 +90,12 @@ u16 func_8004bfc0(char *matName, char *resName) {
     ta->flags = 0x8000;
     ta->speed = 0;
     ta->framePos = 0;
-    len = func_8000548c(D_801288cc, resName);
+    len = drive_entry_stored_size(D_801288cc, resName);
     data = func_800020c0(len, 0);
-    size = func_80005864(D_801288cc, resName);
+    size = drive_entry_size_field_select(D_801288cc, resName);
     res = func_800051dc(D_801294f0, 0, D_801288cc, resName, 0);
     func_800055a0(D_801294f0, 0, res, 0, size, data);
-    func_800053a0(D_801294f0, res);
+    gsys_UnloadResource(D_801294f0, res);
     rec = data;
     ta->numFrames = 0;
     end = (u8 *)data + size;
@@ -113,7 +113,7 @@ u16 func_8004bfc0(char *matName, char *resName) {
         func_8001cf94(ta->buf, &dst, &rec->hdr, rec->unk24);
         rec = (Rec_8004bfc0 *)(((u32)((u8 *)rec + rec->size) + 7) & ~3);
     }
-    func_8000227c(data);
+    heap_free(data);
     return slot;
 }
 
@@ -130,7 +130,7 @@ void func_8004c218(s32 arg0) {
 }
 
 void func_8004c27c(void) {
-    extern s32 func_8000227c();
+    extern s32 heap_free();
     extern s32 D_80128854;
 
     s32 var_s0;
@@ -141,12 +141,12 @@ void func_8004c27c(void) {
         do {
             temp_a0 = (var_s0 * 0x10) + D_80128854;
             if ((*(u16 *)((s8 *)(temp_a0) + (6))) & 0x8000) {
-                func_8000227c((*(s32 *)(temp_a0)));
+                heap_free((*(s32 *)(temp_a0)));
             }
             var_s0 += 1;
         } while (var_s0 < D_80128850);
     }
-    func_8000227c(D_80128854);
+    heap_free(D_80128854);
 }
 
 void func_8004c30c(u16 arg0, f32 arg1, u16 arg2) {

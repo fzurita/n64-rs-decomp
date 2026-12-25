@@ -93,16 +93,16 @@ extern s32 ovl0_D_800fd328;
 extern s32 D_80121720;
 
 extern void func_80013f98(Vec3f *, Vec3f *, Vec3f *);
-extern f32 func_800188d0(Vec3f *);
-extern f32 func_8005c7e0(f32, f32, void *, s32);
-extern void func_8004f4f0(s32, void *, Vec3 *, f32);
+extern f32 hal_VecNormalize(Vec3f *);
+extern f32 World_GetHeight(f32, f32, void *, s32);
+extern void Model_Draw(s32, void *, Vec3 *, f32);
 extern LinkF8_u4 *func_800020c0(s32, s32);
-extern void func_8004dcec(const char *, s32, s32, s32);
-extern s32 func_8004f3b0(const char *);
+extern void hob_model_load(const char *, s32, s32, s32);
+extern s32 hob_model_find_simple(const char *);
 extern void func_80050af8(s32, void *);
-extern void func_80050dc0(void *, s32, s32, s32);
-extern void func_8000227c(void *);
-extern void func_8004f000(void *);
+extern void Model_SetDrawFlags(void *, s32, s32, s32);
+extern void heap_free(void *);
+extern void hob_inst_destroy(void *);
 
 static const char s_ro_tow_cable[] = "gnrc_stuff/tow_cable";
 static const char s_ro_cable[] = "cable";
@@ -121,9 +121,9 @@ void ovl0_func_8009e660(Target9e660 *arg0) {
 }
 
 static __inline__ void call_180f0(Mat3x4 *s, f32 w, f32 len) {
-    extern void func_800180f0(Mat3x4 *, f32, f32, f32);
+    extern void hal_MtxSetScale(Mat3x4 *, f32, f32, f32);
 
-    func_800180f0(s, w, w, len);
+    hal_MtxSetScale(s, w, w, len);
 }
 
 static __inline__ void TowCable_SegmentMatrix(TowSegment *seg, Vec3f *d, f32 len, Vec3f *pos, Mat3x4 *m, Mat3x4 *s, Vec3f *r, Vec3f *u) {
@@ -136,7 +136,7 @@ static __inline__ void TowCable_SegmentMatrix(TowSegment *seg, Vec3f *d, f32 len
     m->m[5] = d->y;
     m->m[8] = d->z;
     func_80013f98(r, &ovl0_D_800fb260, d);
-    func_800188d0(r);
+    hal_VecNormalize(r);
     m->m[0] = r->x;
     m->m[3] = r->y;
     m->m[6] = r->z;
@@ -149,7 +149,7 @@ static __inline__ void TowCable_SegmentMatrix(TowSegment *seg, Vec3f *d, f32 len
 }
 
 void ovl0_func_8009e6f8(Vec3f *hook, LegFrame *legs, f32 dt) {
-    extern f32 func_800188a4(Vec3f *);
+    extern f32 vec3_length(Vec3f *);
     extern TowSegment *ovl0_D_800fd2d0;
     extern TowCable ovl0_D_800fd2d8;
 
@@ -174,7 +174,7 @@ void ovl0_func_8009e6f8(Vec3f *hook, LegFrame *legs, f32 dt) {
         d.x = tc->hook.x - hook->x;
         d.y = tc->hook.y - hook->y;
         d.z = tc->hook.z - hook->z;
-        len = func_800188a4(&d);
+        len = vec3_length(&d);
         if (len != 0.0f) {
             d.x /= len;
             d.y /= len;
@@ -196,7 +196,7 @@ void ovl0_func_8009e6f8(Vec3f *hook, LegFrame *legs, f32 dt) {
         d.x = ovl0_D_800fd2d0[tc->head].pos.x - hook->x;
         d.y = ovl0_D_800fd2d0[tc->head].pos.y - hook->y;
         d.z = ovl0_D_800fd2d0[tc->head].pos.z - hook->z;
-        len = func_800188a4(&d);
+        len = vec3_length(&d);
         if (len != 0.0f) {
             ovl0_D_800fd2d0[tc->head].active = 1;
             d.x /= len;
@@ -236,7 +236,7 @@ void ovl0_func_8009e6f8(Vec3f *hook, LegFrame *legs, f32 dt) {
                         d.x = legs[j].pos.x - ovl0_D_800fd2d0[idx].pos.x;
                         d.y = legs[j].pos.y - ovl0_D_800fd2d0[idx].pos.y;
                         d.z = legs[j].pos.z - ovl0_D_800fd2d0[idx].pos.z;
-                        len = func_800188a4(&d);
+                        len = vec3_length(&d);
                         if (len < best) {
                             best = len;
                             bd = d;
@@ -268,7 +268,7 @@ void ovl0_func_8009e6f8(Vec3f *hook, LegFrame *legs, f32 dt) {
                 f32 h;
                 seg->pos.y += seg->fallSpeed * dt;
                 seg->fallSpeed += dt * 0.22f;
-                h = func_8005c7e0(seg->pos.x, seg->pos.z, &D_80128c28, 0);
+                h = World_GetHeight(seg->pos.x, seg->pos.z, &D_80128c28, 0);
                 if (h < seg->pos.y) {
                     ovl0_D_800fd2d0[idx].pos.y = h;
                     ovl0_D_800fd2d0[idx].settled = 1;
@@ -278,7 +278,7 @@ void ovl0_func_8009e6f8(Vec3f *hook, LegFrame *legs, f32 dt) {
         tc->end.y += tc->endFallSpeed * dt;
         tc->endFallSpeed += dt * 0.22f;
         {
-            f32 h = func_8005c7e0(tc->end.x, tc->end.z, &D_80128c28, 0);
+            f32 h = World_GetHeight(tc->end.x, tc->end.z, &D_80128c28, 0);
             if (h < tc->end.y) {
                 tc->end.y = h;
             }
@@ -313,7 +313,7 @@ void ovl0_func_8009e6f8(Vec3f *hook, LegFrame *legs, f32 dt) {
                     d.z = tc->end.z - ovl0_D_800fd2d0[idx].pos.z;
                 }
                 unsettled |= (ovl0_D_800fd2d0[idx].settled == 0);
-                len = func_800188d0(&d);
+                len = hal_VecNormalize(&d);
                 TowCable_SegmentMatrix(&ovl0_D_800fd2d0[idx], &d, len, &ovl0_D_800fd2d0[idx].pos, &m, &s, &r, &u);
             }
         }
@@ -325,8 +325,8 @@ void ovl0_func_8009e6f8(Vec3f *hook, LegFrame *legs, f32 dt) {
 
 void ovl0_func_8009f03c(s32 *arg0) {
     extern void func_80013c14(void *, Mat34 *, void *);
-    extern void func_800180f0(Mat34 *, f32, f32, f32);
-    extern f32 func_800188a4(Vec3 *);
+    extern void hal_MtxSetScale(Mat34 *, f32, f32, f32);
+    extern f32 vec3_length(Vec3 *);
     extern LinkF8 *ovl0_D_800fd2d0;
     extern CableState ovl0_D_800fd2d8;
 
@@ -349,7 +349,7 @@ void ovl0_func_8009f03c(s32 *arg0) {
             d.x = link->pos.x - *(f32 *)(D_801298e8.cam + 0x10);
             d.y = link->pos.y - *(f32 *)(D_801298e8.cam + 0x14);
             d.z = link->pos.z - *(f32 *)(D_801298e8.cam + 0x18);
-            scale = (func_800188a4(&d) - 1.2f) * 6.2f;
+            scale = (vec3_length(&d) - 1.2f) * 6.2f;
             if (scale < 1.0f) {
                 scale = 1.0f;
             } else if (scale > 15.0f) {
@@ -358,15 +358,15 @@ void ovl0_func_8009f03c(s32 *arg0) {
             p.x = link->pos.x + link->vel.x * 0.165f;
             p.y = link->pos.y + link->vel.y * 0.165f;
             p.z = link->pos.z + link->vel.z * 0.165f;
-            func_800180f0(&mat, scale, scale, 1.0f);
+            hal_MtxSetScale(&mat, scale, scale, 1.0f);
             func_80013c14(link->mat10, &mat, link->mat68);
-            func_8004f4f0(*arg0, link->sub40, &p, 0.33f);
+            Model_Draw(*arg0, link->sub40, &p, 0.33f);
         }
     }
 }
 
 s32 ovl0_func_8009f20c(Vec3f *pos, u8 *state, Corner *corners, f32 max_dist, u8 *laps) {
-    extern f32 func_800188a4(Vec3f *);
+    extern f32 vec3_length(Vec3f *);
 
     Vec3f d;
     f32 best_dist = 1000.0f;
@@ -378,7 +378,7 @@ s32 ovl0_func_8009f20c(Vec3f *pos, u8 *state, Corner *corners, f32 max_dist, u8 
         d.x = corners[i].pos.x - pos->x;
         d.y = corners[i].pos.y - pos->y;
         d.z = corners[i].pos.z - pos->z;
-        dist = func_800188a4(&d);
+        dist = vec3_length(&d);
         if (dist < best_dist) {
             best_dist = dist;
             best = i;
@@ -431,19 +431,19 @@ s32 ovl0_func_8009f20c(Vec3f *pos, u8 *state, Corner *corners, f32 max_dist, u8 
     return 0;
 }
 
-void ovl0_func_8009f418(void) {
+void TowCable_Create(void) {
     extern LinkF8_u4 *ovl0_D_800fd2d0;
 
     s32 model;
     u32 i;
     ovl0_D_800fd2d0 = func_800020c0(0x3A20, 0);
-    func_8004dcec(s_ro_tow_cable, 0, 0, 0);
-    model = func_8004f3b0(s_ro_cable);
+    hob_model_load(s_ro_tow_cable, 0, 0, 0);
+    model = hob_model_find_simple(s_ro_cable);
     for (i = 0; i < 0x3C; i++) {
         func_80050af8(model, ovl0_D_800fd2d0[i].sub);
     }
     if (!(D_80121720 & 1)) {
-        func_80050dc0(ovl0_D_800fd2d0[0].sub, 0, 0x30000000, 0);
+        Model_SetDrawFlags(ovl0_D_800fd2d0[0].sub, 0, 0x30000000, 0);
     }
     ovl0_D_800fd328 = 0;
 }
@@ -459,9 +459,9 @@ void ovl0_func_8009f4f8(void) {
 
     u32 i;
     for (i = 0; i < 0x3C; i++) {
-        func_8004f000(&ovl0_D_800fd2d0[i].f40);
+        hob_inst_destroy(&ovl0_D_800fd2d0[i].f40);
     }
-    func_8000227c(ovl0_D_800fd2d0);
+    heap_free(ovl0_D_800fd2d0);
 }
 
 s32 ovl0_func_8009f560(void) {

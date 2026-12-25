@@ -113,7 +113,7 @@ typedef struct {
 
 extern s32 D_80128190;
 
-f32 func_8005c7e0(f32 x, f32 z, s32 cache, WorldHit *out) {
+f32 World_GetHeight(f32 x, f32 z, s32 cache, WorldHit *out) {
     extern WorldMap D_80127990;
 
     f32 fx, fz;
@@ -427,7 +427,7 @@ f32 func_8005d4d4(f32 x0, f32 y0, f32 z0, f32 dx, f32 dy, f32 dz, TileHeights *t
     return bestT;
 }
 
-s32 func_8005d7a0(Vec3 *from, Vec3 *delta, s32 cache, WorldHit_u3 *out) {
+s32 World_LineOfSight(Vec3 *from, Vec3 *delta, s32 cache, WorldHit_u3 *out) {
     extern WorldMap_u3 D_80127990;
 
     f32 x, y, z;
@@ -641,7 +641,7 @@ s32 func_8005d7a0(Vec3 *from, Vec3 *delta, s32 cache, WorldHit_u3 *out) {
     if (t < 1.0f) {
         if (out != NULL) {
             f32 dist;
-            func_8005c7e0(from->x + delta->x * t, from->z + delta->z * t, cache, out);
+            World_GetHeight(from->x + delta->x * t, from->z + delta->z * t, cache, out);
             dist = sqrtf(delta->x * delta->x + delta->y * delta->y + delta->z * delta->z) * t;
             out->t = t;
             out->dist = dist;
@@ -651,7 +651,7 @@ s32 func_8005d7a0(Vec3 *from, Vec3 *delta, s32 cache, WorldHit_u3 *out) {
     return 0;
 }
 
-s32 func_8005e338(f32 x, f32 z) {
+s32 World_GetSurfaceType(f32 x, f32 z) {
     extern World D_80127990;
 
     s32 ix, iz, subx, subz;

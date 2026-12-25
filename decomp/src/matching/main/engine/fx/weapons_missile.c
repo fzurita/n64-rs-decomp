@@ -222,49 +222,49 @@ extern SndEmitter D_8012a320[];
 extern u8 D_8012a430;
 extern Vec3 D_8012a6f8;
 
-extern f32 func_80017de4(f32);
-extern void func_800183d4(Quat *, Vec3f *, f32);
-extern f32 func_800188d0(Vec3f *);
-extern f32 func_80018918(Vec3f *, Vec3f *);
+extern f32 math_acos_via_asin_complement(f32);
+extern void drive_trig_pair_step(Quat *, Vec3f *, f32);
+extern f32 hal_VecNormalize(Vec3f *);
+extern f32 hal_VecNormalizeTo(Vec3f *, Vec3f *);
 extern double fabs(double);
 extern void c_memcpy(void *, void *, s32);
 extern void func_8001853c(Quat_u2 *, Quat_u2 *, Quat_u2 *);
-extern void func_80035cac(u16, s32, void *);
-extern u16 func_80055c10(s32, u16, ObjBody *, void *, s32, f32, f32);
+extern void actor_send_msg(u16, s32, void *);
+extern u16 weapon_fire_projectile(s32, u16, ObjBody *, void *, s32, f32, f32);
 extern s32 func_800e3088(PickQuery *);
 extern u16 func_800359c8(GameObj *);
 extern u16 func_80035a54(u16, GameObj *);
 extern void func_80035ba0(u16, GameObj *);
 extern void func_80036144(u16);
 extern u16 func_80036ff8(u16, void *);
-extern u16 func_800373bc(void *, void *, s32, s32);
-extern GameObj *func_8003750c(u16);
+extern u16 actor_create(void *, void *, s32, s32);
+extern GameObj *Obj_Get(u16);
 extern void func_80043a9c(void);
-extern ModelInst *func_8004e714(void *);
-extern void func_8004f000(ModelInst *);
-extern void func_8004f4f0(void *, ModelInst *, ObjFrame *, f32);
-extern void func_80051484(f32 *, ObjFrame *, Vec3 *);
+extern ModelInst *hob_inst_create(void *);
+extern void hob_inst_destroy(ModelInst *);
+extern void Model_Draw(void *, ModelInst *, ObjFrame *, f32);
+extern void pose_to_mtx34_vec_scale(f32 *, ObjFrame *, Vec3 *);
 extern u16 func_800562fc(ObjBody_u3 *, u16, f32, u16, u16, WorldHit *);
 extern void func_80056438(Vec3 *);
 extern void func_80058b64(Vec3 *);
-extern void func_80058ba0(void *, f32);
-extern void func_8005f6bc(ModelInst *, Vec3 *);
+extern void ion_spark_spawn(void *, f32);
+extern void coll_model_world_center_get(ModelInst *, Vec3 *);
 extern s32 func_80061370(s32);
 extern u16 func_800613c4(s32);
-extern u16 func_80067370(u16, f32, s32, Vec3 *, u8 *, s32, s32);
-extern void func_800675cc(u16);
-extern void func_80086958(SndEmitter *, Vec3 *, Vec3 *, s32);
+extern u16 ribbon_trail_spawn(u16, f32, s32, Vec3 *, u8 *, s32, s32);
+extern void ribbon_trail_stop(u16);
+extern void sndUpdateEmitter(SndEmitter *, Vec3 *, Vec3 *, s32);
 
-void func_800566d0(MissileVars *arg0, Vec3f *arg1, f32 arg2) {
+void missile_update_guidance(MissileVars *arg0, Vec3f *arg1, f32 arg2) {
     extern void func_80013f98(Vec3f *, Vec3f *, Vec3f *);
     extern void func_8001721c(Quat *, Vec3f *, Vec3f *);
-    extern f32 func_800188a4(Vec3f *);
-    extern f32 func_80018960(Vec3f *, Vec3f *);
-    extern void func_80051770(Vec3f *);
-    extern f32 func_8005c7e0(f32, f32, void *, void *);
+    extern f32 vec3_length(Vec3f *);
+    extern f32 three_component_dot_product(Vec3f *, Vec3f *);
+    extern void basis_orthonormalize(Vec3f *);
+    extern f32 World_GetHeight(f32, f32, void *, void *);
     extern void func_800868bc(s32 *);
-    extern void func_800864bc(s32, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
-    extern void func_800866c0(s32 *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32, s32);
+    extern void sndAddEmitter(s32, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
+    extern void sndAddEmitterEx(s32 *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32, s32);
 
     Vec3f toTarget;
     Vec3f dir;
@@ -285,7 +285,7 @@ void func_800566d0(MissileVars *arg0, Vec3f *arg1, f32 arg2) {
 
         if (arg0->hasSound != 0) {
             f32 dist;
-            f32 t = func_800188a4(&toTarget);
+            f32 t = vec3_length(&toTarget);
             dist = t;
             arg0->soundTimer -= arg2;
             if (t > 6.0f) {
@@ -295,44 +295,44 @@ void func_800566d0(MissileVars *arg0, Vec3f *arg1, f32 arg2) {
                         func_800868bc(&arg0->soundHandle);
                     }
                     arg0->soundTimer = dist / 25.0f;
-                    func_800864bc(0, &arg0->pos, &arg0->vel, 24.0f, 0.1f, 0, 0x3F, 0x7F, 0x28);
+                    sndAddEmitter(0, &arg0->pos, &arg0->vel, 24.0f, 0.1f, 0, 0x3F, 0x7F, 0x28);
                 }
             } else {
                 arg0->soundTimer = 0.0f;
                 if (arg0->soundLooping == 0) {
                     arg0->soundLooping = 1;
-                    func_800866c0(&arg0->soundHandle, &arg0->pos, &arg0->vel, 24.0f, 0.1f, 7, 0x40, 1, 0x7F, 0x28);
+                    sndAddEmitterEx(&arg0->soundHandle, &arg0->pos, &arg0->vel, 24.0f, 0.1f, 7, 0x40, 1, 0x7F, 0x28);
                 }
             }
         }
 
-        if (func_800188a4(&toTarget) < 4.0f) {
+        if (vec3_length(&toTarget) < 4.0f) {
             arg0->avoidGround = 0;
         }
 
-        func_80018918(&dir, &toTarget);
+        hal_VecNormalizeTo(&dir, &toTarget);
         func_80013f98(&axis, &arg0->fwd, &dir);
-        if (func_800188a4(&axis) > 0.00001f) {
+        if (vec3_length(&axis) > 0.00001f) {
             f32 maxTurn = arg0->turnRate * 30.0f * arg2;
-            f32 ang = func_80017de4(func_80018960(&dir, &arg0->fwd)) * 57.29578f;
+            f32 ang = math_acos_via_asin_complement(three_component_dot_product(&dir, &arg0->fwd)) * 57.29578f;
             if (ang > maxTurn) {
                 ang = maxTurn;
             } else if (ang < -maxTurn) {
                 ang = -maxTurn;
             }
-            func_800183d4(&q, &axis, ang);
+            drive_trig_pair_step(&q, &axis, ang);
             func_8001721c(&q, &arg0->fwd, &dir);
             arg0->fwd = dir;
             func_8001721c(&q, &arg0->up, &dir);
             arg0->up = dir;
-            func_80051770(&arg0->pos);
+            basis_orthonormalize(&arg0->pos);
         }
 
         if (arg0->avoidGround == 1) {
             probe.x = arg0->pos.x + ((arg0->vel.x != 0.0f) ? (1.0f / arg0->vel.x) * 4.0f : 0.0f) * (arg2 * 30.0f);
             probe.y = arg0->pos.y + ((arg0->vel.y != 0.0f) ? (1.0f / arg0->vel.y) * 4.0f : 0.0f) * (arg2 * 30.0f);
             probe.z = arg0->pos.z + ((arg0->vel.z != 0.0f) ? (1.0f / arg0->vel.z) * 4.0f : 0.0f) * (arg2 * 30.0f);
-            if (func_8005c7e0(probe.x, probe.z, &D_80128c28, NULL) - arg0->pos.y < 0.1f) {
+            if (World_GetHeight(probe.x, probe.z, &D_80128c28, NULL) - arg0->pos.y < 0.1f) {
                 f32 pull = (arg0->turnRate + 2.0f) * arg0->speed * (arg2 * 30.0f);
                 flatFwd.x = arg0->fwd.x;
                 flatFwd.y = 0.0f;
@@ -340,9 +340,9 @@ void func_800566d0(MissileVars *arg0, Vec3f *arg1, f32 arg2) {
                 downAxis.x = 0.0f;
                 downAxis.y = 1.0f;
                 downAxis.z = 0.0f;
-                func_800188d0(&flatFwd);
+                hal_VecNormalize(&flatFwd);
                 func_80013f98(&pitchAxis, &downAxis, &flatFwd);
-                if (func_800188a4(&pitchAxis) > 0.000001f) {
+                if (vec3_length(&pitchAxis) > 0.000001f) {
                     f32 ang;
                     if (pull < 0.0f) {
                         Quat *pq = &q2;
@@ -350,24 +350,24 @@ void func_800566d0(MissileVars *arg0, Vec3f *arg1, f32 arg2) {
                         if (ang < -15.0f) {
                             ang = -15.0f;
                         }
-                        func_800183d4(pq, &pitchAxis, ang);
+                        drive_trig_pair_step(pq, &pitchAxis, ang);
                         func_8001721c(pq, &arg0->fwd, &dir);
                         arg0->fwd = dir;
                         func_8001721c(pq, &arg0->up, &dir);
                         arg0->up = dir;
-                        func_80051770(&arg0->pos);
+                        basis_orthonormalize(&arg0->pos);
                     } else if (pull > 0.0f) {
                         Quat *pq = &q2;
                         ang = pull;
                         if (ang > 15.0f) {
                             ang = 15.0f;
                         }
-                        func_800183d4(pq, &pitchAxis, ang);
+                        drive_trig_pair_step(pq, &pitchAxis, ang);
                         func_8001721c(pq, &arg0->fwd, &dir);
                         arg0->fwd = dir;
                         func_8001721c(pq, &arg0->up, &dir);
                         arg0->up = dir;
-                        func_80051770(&arg0->pos);
+                        basis_orthonormalize(&arg0->pos);
                     }
                 }
             }
@@ -390,30 +390,30 @@ void func_800566d0(MissileVars *arg0, Vec3f *arg1, f32 arg2) {
 void func_80056ce0(FallObj *arg0, f32 arg1) {
     extern void func_80013f98(Vec3f_u1 *, Vec3f_u1 *, Vec3f_u1 *);
     extern void func_8001721c(Quat_u1 *, Vec3f_u1 *, Vec3f_u1 *);
-    extern void func_800184c0(Quat_u1 *, Vec3f_u1 *, f32);
-    extern f32 func_800188a4(Vec3f_u1 *);
-    extern f32 func_80018960(Vec3f_u1 *, Vec3f_u1 *);
-    extern void func_80051770(Vec3f_u1 *);
+    extern void quat_from_unit_axis_angle(Quat_u1 *, Vec3f_u1 *, f32);
+    extern f32 vec3_length(Vec3f_u1 *);
+    extern f32 three_component_dot_product(Vec3f_u1 *, Vec3f_u1 *);
+    extern void basis_orthonormalize(Vec3f_u1 *);
 
     Vec3f_u1 down = { 0.0f, 1.0f, 0.0f };
     Quat_u1 q;
     Vec3f_u1 axis;
     f32 ang;
 
-    ang = func_80017de4(func_80018960(&down, &arg0->fwd)) * 57.29578f;
+    ang = math_acos_via_asin_complement(three_component_dot_product(&down, &arg0->fwd)) * 57.29578f;
     if (fabs((f64)ang) > 1.0) {
         func_80013f98(&axis, &arg0->fwd, &down);
-        if (func_800188a4(&axis) > 0.00001f) {
+        if (vec3_length(&axis) > 0.00001f) {
             if (ang < 0.0f) {
-                func_800184c0(&q, &axis, (ang < -15.0f) ? -15.0f : ang);
+                quat_from_unit_axis_angle(&q, &axis, (ang < -15.0f) ? -15.0f : ang);
             } else if (ang > 0.0f) {
-                func_800184c0(&q, &axis, (ang > 15.0f) ? 15.0f : ang);
+                quat_from_unit_axis_angle(&q, &axis, (ang > 15.0f) ? 15.0f : ang);
             }
             func_8001721c(&q, &arg0->fwd, &axis);
             arg0->fwd = axis;
             func_8001721c(&q, &arg0->up, &axis);
             arg0->up = axis;
-            func_80051770(&arg0->pos);
+            basis_orthonormalize(&arg0->pos);
         }
     }
     {
@@ -457,10 +457,10 @@ static inline s32 Missile_PickTarget(ObjBody *body, s32 count, f32 w, f32 h, u16
     return n;
 }
 
-s32 func_80056f0c(MissileVars_u2 *arg0, f32 arg1) {
+s32 missile_split_cluster_warheads(MissileVars_u2 *arg0, f32 arg1) {
     extern void func_80013f98(Vec3f *, Vec3f *, Vec3f *);
     extern void func_8001721c(Quat_u2 *, Vec3f *, Vec3f *);
-    extern void func_800184c0(Quat_u2 *, Vec3f *, f32);
+    extern void quat_from_unit_axis_angle(Quat_u2 *, Vec3f *, f32);
 
     u16 targets[7];
 
@@ -492,32 +492,32 @@ s32 func_80056f0c(MissileVars_u2 *arg0, f32 arg1) {
                 launch.up = arg0->body.up;
                 launch.vel = launch.fwd;
                 func_80013f98(&axis, &arg0->body.up, &arg0->body.fwd);
-                func_800184c0(&tilt, &axis, 6.25f);
+                quat_from_unit_axis_angle(&tilt, &axis, 6.25f);
             } else {
-                func_800184c0(&spin, &arg0->body.fwd, (f32)i * 60.0f);
+                quat_from_unit_axis_angle(&spin, &arg0->body.fwd, (f32)i * 60.0f);
                 func_8001853c(&spin, &tilt, &rot);
                 func_8001721c(&rot, &arg0->body.fwd, &launch.fwd);
                 func_8001721c(&rot, &arg0->body.up, &launch.up);
                 launch.vel = launch.fwd;
             }
-            id = func_80055c10(10, arg0->ownerId, &launch, &D_80092e34, 0, arg0->damage, 1.0f);
+            id = weapon_fire_projectile(10, arg0->ownerId, &launch, &D_80092e34, 0, arg0->damage, 1.0f);
             if (arg0->passTarget != 0) {
                 msg.msg = 0;
                 msg.target = targets[i];
-                func_80035cac(id, 10, &msg);
+                actor_send_msg(id, 10, &msg);
             }
             msg.msg = 5;
-            func_80035cac(id, 10, &msg);
+            actor_send_msg(id, 10, &msg);
         }
     }
     return 1;
 }
 
-s32 func_80057208(GameObj *obj, u16 msg, void *data) {
-    extern f32 func_800188a4(Vec3 *);
-    extern f32 func_8005c7e0(f32, f32, void *, s32);
-    extern void func_800864bc(void *, Vec3 *, Vec3 *, f32, f32, s32, s32, s32, s32);
-    extern void func_800866c0(SndEmitter *, Vec3 *, Vec3 *, f32, f32, s32, s32, s32, s32, s32);
+s32 missile_actor_handler(GameObj *obj, u16 msg, void *data) {
+    extern f32 vec3_length(Vec3 *);
+    extern f32 World_GetHeight(f32, f32, void *, s32);
+    extern void sndAddEmitter(void *, Vec3 *, Vec3 *, f32, f32, s32, s32, s32, s32);
+    extern void sndAddEmitterEx(SndEmitter *, Vec3 *, Vec3 *, f32, f32, s32, s32, s32, s32, s32);
     extern void func_800868bc(SndEmitter *);
     extern u8 D_8012a434[];
 
@@ -534,7 +534,7 @@ s32 func_80057208(GameObj *obj, u16 msg, void *data) {
         f32 ahead;
         u8 *colours;
 
-        v->inst = func_8004e714(D_80092dd0[((ProjectileParams *)data)->type]);
+        v->inst = hob_inst_create(D_80092dd0[((ProjectileParams *)data)->type]);
         v->inst->lodDist = &D_80092e30;
         obj->frame = &v->body.frame;
         obj->inst = v->inst;
@@ -549,7 +549,7 @@ s32 func_80057208(GameObj *obj, u16 msg, void *data) {
         v->body.frame.pos.x = src->pos.x + src->fwd.x * ahead + v->body.vel.x / 30.0f;
         v->body.frame.pos.y = src->pos.y + src->fwd.y * ahead + v->body.vel.y / 30.0f;
         v->body.frame.pos.z = src->pos.z + src->fwd.z * ahead + v->body.vel.z / 30.0f;
-        v->speed = func_800188a4(&v->body.vel);
+        v->speed = vec3_length(&v->body.vel);
         v->accel = 0.0f;
         v->damage = ((ProjectileParams *)data)->damage;
         v->ownerId = ((ProjectileParams *)data)->ownerId;
@@ -591,7 +591,7 @@ s32 func_80057208(GameObj *obj, u16 msg, void *data) {
         lp.colour2 = D_80092dc0[v->type] + 0x10;
         lp.rate = 60.0f;
         lp.flags = 0x100;
-        v->lightId = func_800373bc((void *)func_80043a9c, &lp, 2, (u8)(obj->priority + 10));
+        v->lightId = actor_create((void *)func_80043a9c, &lp, 2, (u8)(obj->priority + 10));
         switch (v->type) {
         case 10:
         case 14:
@@ -609,7 +609,7 @@ s32 func_80057208(GameObj *obj, u16 msg, void *data) {
                     lp.rate = 60.0f;
                     lp.flags = 0x102;
                     lp.palette = D_8012a310;
-                    func_80035cac(v->lightId, 0x1000, &lp);
+                    actor_send_msg(v->lightId, 0x1000, &lp);
                 }
             }
             break;
@@ -625,7 +625,7 @@ s32 func_80057208(GameObj *obj, u16 msg, void *data) {
             offset.x = z;
             offset.z = -0.1f;
         }
-        v->trailId = func_80067370(obj->id, 0.03f, 0xC, &offset, colours, 0, 1);
+        v->trailId = ribbon_trail_spawn(obj->id, 0.03f, 0xC, &offset, colours, 0, 1);
         return 1;
     }
     case 2:
@@ -641,9 +641,9 @@ s32 func_80057208(GameObj *obj, u16 msg, void *data) {
             D_8012a434[D_8012a430++] = v->soundSlot;
         }
         if (v->homing == 1 && v->targetList != 0xFFFF && func_80036ff8(v->targetList, NULL) != 0xFFFF) {
-            func_80035ba0(v->targetNode, func_8003750c(v->targetNode));
+            func_80035ba0(v->targetNode, Obj_Get(v->targetNode));
         }
-        func_8004f000(v->inst);
+        hob_inst_destroy(v->inst);
         return 1;
     case 3: {
         f32 dt = *(f32 *)data;
@@ -666,10 +666,10 @@ s32 func_80057208(GameObj *obj, u16 msg, void *data) {
                     func_800868bc(&v->emitter);
                 }
                 if (v->trailId != 0xFFFF) {
-                    func_800675cc(v->trailId);
+                    ribbon_trail_stop(v->trailId);
                 }
                 if (v->splits != 0) {
-                    func_80056f0c(v, dt);
+                    missile_split_cluster_warheads(v, dt);
                     goto delete_self;
                 }
             }
@@ -681,13 +681,13 @@ straight:
             } else {
                 u16 id = func_80036ff8(v->targetList, NULL);
                 if (id != 0xFFFF) {
-                    GameObj *target = func_8003750c(id);
+                    GameObj *target = Obj_Get(id);
                     if (target->inst != NULL) {
                         aim = *(ObjBody_u3 *)target->frame;
-                        func_8005f6bc(target->inst, &aim.frame.pos);
-                        func_800566d0(v, &aim, dt);
+                        coll_model_world_center_get(target->inst, &aim.frame.pos);
+                        missile_update_guidance(v, &aim, dt);
                     } else {
-                        func_800566d0(v, (ObjBody_u3 *)target->frame, dt);
+                        missile_update_guidance(v, (ObjBody_u3 *)target->frame, dt);
                     }
                 } else {
                     v->homing = 0;
@@ -704,7 +704,7 @@ straight:
                 m.type = (u16)v->type;
                 m.damage = v->damage;
                 m.pos = &hit;
-                func_80035cac(hitId, 5, &m);
+                actor_send_msg(hitId, 5, &m);
                 if (m.sourceId == 0xFFFF) {
                     goto explode;
                 }
@@ -712,7 +712,7 @@ straight:
         } else {
             func_80056ce0(v, dt);
         }
-        h = func_8005c7e0(v->body.frame.pos.x, v->body.frame.pos.z, &D_80128c28, 0);
+        h = World_GetHeight(v->body.frame.pos.x, v->body.frame.pos.z, &D_80128c28, 0);
         if (h <= v->body.frame.pos.y) {
             v->body.frame.pos.y = h;
 explode:
@@ -720,7 +720,7 @@ explode:
             aim.frame.pos.y = 0.0f;
             aim.frame.pos.z = 0.0f;
             func_80058b64(&v->body.frame.pos);
-            func_800864bc(NULL, &v->body.frame.pos, &aim.frame.pos, 24.0f, 0.5f, 0, 0x20, 0x7D, 0x50);
+            sndAddEmitter(NULL, &v->body.frame.pos, &aim.frame.pos, 24.0f, 0.5f, 0, 0x20, 0x7D, 0x50);
             func_80056438(&v->body.frame.pos);
             goto delete_self;
         }
@@ -730,7 +730,7 @@ explode:
             lp.pos.z = v->body.frame.pos.z;
             lp.radius = 1.3f;
             lp.flags = 1;
-            func_80035cac(v->lightId, 0x1000, &lp);
+            actor_send_msg(v->lightId, 0x1000, &lp);
         }
         d = v->body.frame.pos.x - D_8012a6f8.x;
         distSq = d * d;
@@ -744,19 +744,19 @@ explode:
                 D_8012a434[D_8012a430++] = v->soundSlot;
                 v->soundSlot = 0xFF;
             } else {
-                func_80086958(&D_8012a320[v->soundSlot], &v->body.frame.pos, &v->body.vel, 0x50);
+                sndUpdateEmitter(&D_8012a320[v->soundSlot], &v->body.frame.pos, &v->body.vel, 0x50);
             }
         } else if (D_8012a430 != 0 && distSq < 2.25f) {
             v->soundSlot = D_8012a434[--D_8012a430];
-            func_800866c0(&D_8012a320[v->soundSlot], &v->body.frame.pos, &v->body.vel, 1.5f, 0.5f, 0xF, 0x32, 0xA, 0x50, 0x14);
+            sndAddEmitterEx(&D_8012a320[v->soundSlot], &v->body.frame.pos, &v->body.vel, 1.5f, 0.5f, 0xF, 0x32, 0xA, 0x50, 0x14);
         }
         return 1;
     }
     case 4:
-        func_80051484(v->inst->mtx, &v->body.frame, &v->scale);
-        func_8004f4f0(*(void **)data, v->inst, &v->body.frame, 1.0f);
+        pose_to_mtx34_vec_scale(v->inst->mtx, &v->body.frame, &v->scale);
+        Model_Draw(*(void **)data, v->inst, &v->body.frame, 1.0f);
         if (v->soundOn != 0) {
-            func_80086958(&v->emitter, &v->body.frame.pos, &v->body.vel, 0x28);
+            sndUpdateEmitter(&v->emitter, &v->body.frame.pos, &v->body.vel, 0x28);
         }
         return 1;
     case 10: {
@@ -766,7 +766,7 @@ explode:
             if (v->type == 14) {
                 v->passTarget = 1;
             } else if (mc->targetId != 0xFFFF && (v->targetList != 0xFFFF || (v->targetList = func_800359c8(obj)) != 0xFFFF)) {
-                v->targetNode = func_80035a54(v->targetList, func_8003750c(mc->targetId));
+                v->targetNode = func_80035a54(v->targetList, Obj_Get(mc->targetId));
                 if (v->targetNode != 0xFFFF) {
                     v->hasTarget = 1;
                     v->steerInterval = mc->steerInterval;
@@ -815,9 +815,9 @@ explode:
         if (v->type == 11) {
             ObjHitMsg *hitMsg = (ObjHitMsg *)data;
             if (hitMsg->pos != NULL) {
-                func_80058ba0(hitMsg->pos, 0.4f);
+                ion_spark_spawn(hitMsg->pos, 0.4f);
             }
-            func_800864bc(NULL, &v->body.frame.pos, &v->body.frame.pos, 20.0f, 0.4f, 0, 0x21, 0x78, 0x50);
+            sndAddEmitter(NULL, &v->body.frame.pos, &v->body.frame.pos, 20.0f, 0.4f, 0, 0x21, 0x78, 0x50);
             if (hitMsg->sourceId != 0xFFFF) {
                 func_80036144(hitMsg->sourceId);
             }

@@ -122,8 +122,8 @@ extern s32 D_8012946c;
 
 extern s32 func_80001ac8(void *, void *, void *);
 extern s32 func_80004f24(void *);
-extern u8 func_800050c4(s32);
-extern void func_8000a2a4(void);
+extern u8 drive_mount_release(s32);
+extern void present_barrier_and_frame_record_drain(void);
 extern void c_memcpy(void *, void *, s32);
 extern s32 func_80035290(s32);
 extern s32 func_800352e8(void);
@@ -134,44 +134,44 @@ extern void func_8005b300(void);
 extern s32 func_80063a64(s32);
 extern s32 func_80063aa8(void);
 extern s32 func_8006ea00(void);
-extern void func_8008da98(void);
-extern u8 func_8008dae0(void);
+extern void sndSilence(void);
+extern u8 sndIsIdle(void);
 extern void ovl1_func_800a5174(void);
-extern s32 ovl1_func_800a8b80(s32, u8);
+extern s32 ui_hangar_viewer_run(s32, u8);
 extern s32 ovl1_func_800ab350(s32, u8);
-extern s32 ovl1_func_800b6588(s32, void *, u8, u8);
-extern s32 ovl1_func_800b8098(s32);
-extern s32 ovl1_func_800b966c(s32);
-extern s32 ovl1_func_800b9ea0(s32);
-extern void ovl1_func_8009fce0(s32, s32, s32, u32);
+extern s32 Title_Run(s32, void *, u8, u8);
+extern s32 ui_credits_run(s32);
+extern s32 ui_legal_screen_run(s32);
+extern s32 ui_jukebox_run(s32);
+extern void Bridge_Init(s32, s32, s32, u32);
 extern u32 ovl1_func_800a0440(void);
-extern void ovl1_func_800a35f4(void);
-extern void func_80003724(void);
+extern void Bridge_Shutdown(void);
+extern void pad_records_pump(void);
 extern void func_80003b60(void);
 extern void func_800097c4(void);
-extern void func_80009e3c(void);
+extern void dl_frame_seal(void);
 extern void func_8000a3a8(void);
-extern void func_80011394(void *);
+extern void dl_segment_begin(void *);
 extern void func_8001277c(void);
-extern void func_80017e0c(void *);
+extern void hal_MtxIdentity(void *);
 extern char *func_8004d09c(u32);
 extern void func_8006e830(void);
-extern u32 func_8006eaa0(s32);
+extern u32 Input_GetMenuKeys(s32);
 extern s32 sprintf(char *, char *, ...);
 extern s32 func_80009f70(FrameInfo *);
-extern f32 func_80017dc0(f32, f32);
+extern f32 float_fmod_wrap(f32, f32);
 extern u8 func_8006385c(s32);
-extern void ovl1_func_8009a3f4(u8, u8, u32, u8);
+extern void Hangar_Init(u8, u8, u32, u8);
 extern u32 ovl1_func_8009bdf0(u8);
 extern void ovl1_func_8009f7d4(void);
-u8 ovl1_func_800bcb20(u8 *arg0, s32 arg1);
-u32 ovl1_func_800bcc7c(u8 mode, void *unused1);
+u8 Frontend_SelectLevel(u8 *arg0, s32 arg1);
+u32 Frontend_DebugMenu(u8 mode, void *unused1);
 s32 ovl1_func_800bd4c4(s32 unused0);
 s32 ovl1_func_800bd4cc(u8 arg0, u8 arg1, u8 arg2);
-u8 ovl1_func_800bd60c(u8 *arg0, s32 arg1, s32 arg2);
+u8 Frontend_SelectCraft(u8 *arg0, s32 arg1, s32 arg2);
 u8 ovl1_func_800bd6b8(u8 arg0);
 
-void ovl1_func_800bc620(GameInfo *info, u8 state, s32 arg2) {
+void Frontend_Run(GameInfo *info, u8 state, s32 arg2) {
     extern LevelInfo D_80092d20[];
     extern Unk801216E0 D_801216e0;
     extern GameInfo D_80121710;
@@ -181,8 +181,8 @@ void ovl1_func_800bc620(GameInfo *info, u8 state, s32 arg2) {
     c_memcpy(&ovl1_D_800c1750, &D_8002e4d0, 0x50);
     func_8006ea00();
     do {
-        func_8008da98();
-        while (!func_8008dae0()) {
+        sndSilence();
+        while (!sndIsIdle()) {
         }
         D_8002e4d0.f12 = ovl1_D_800be6c0[ovl1_D_800c1740].f00;
         D_8002e4d0.f14 = ovl1_D_800be6c0[ovl1_D_800c1740].f02;
@@ -215,7 +215,7 @@ void ovl1_func_800bc620(GameInfo *info, u8 state, s32 arg2) {
         ovl1_func_800a5174();
         switch (ovl1_D_800c1740) {
         case 0:
-            if (!ovl1_func_800bd60c(info, 0, info->level)) {
+            if (!Frontend_SelectCraft(info, 0, info->level)) {
                 ovl1_D_800c1740 = 1;
             } else {
             check_chapter:
@@ -227,7 +227,7 @@ void ovl1_func_800bc620(GameInfo *info, u8 state, s32 arg2) {
             }
             break;
         case 1:
-            if (!ovl1_func_800bcb20(info, 0)) {
+            if (!Frontend_SelectLevel(info, 0)) {
                 ovl1_D_800c1740 = 2;
             } else if (info->level == 0x10) {
                 D_80121710.craft = 7;
@@ -237,11 +237,11 @@ void ovl1_func_800bc620(GameInfo *info, u8 state, s32 arg2) {
             }
             break;
         case 4:
-            info->f02 = ovl1_func_800bcc7c(3, "CHOOSE DIFFICULTY:");
+            info->f02 = Frontend_DebugMenu(3, "CHOOSE DIFFICULTY:");
             ovl1_D_800c1740 = 5;
             break;
         case 5:
-            info->f05 = ovl1_func_800bcc7c(4, "CHOOSE CONTROLLER STYLE:");
+            info->f05 = Frontend_DebugMenu(4, "CHOOSE CONTROLLER STYLE:");
             ovl1_D_800c1740 = 0;
             break;
         case 2:
@@ -274,15 +274,15 @@ void ovl1_func_800bc620(GameInfo *info, u8 state, s32 arg2) {
             arg2 = 0;
             break;
         case 6:
-            ovl1_func_800a8b80(0, ovl1_func_800bd6b8(info->level));
+            ui_hangar_viewer_run(0, ovl1_func_800bd6b8(info->level));
             ovl1_D_800c1740 = 0xB;
             break;
         case 3:
-            ovl1_func_800b6588(0, &D_80121748, info->level, arg2);
+            Title_Run(0, &D_80121748, info->level, arg2);
             ovl1_D_800c1740 = 0xC;
             break;
         case 8:
-            ovl1_func_800b8098(0);
+            ui_credits_run(0);
             ovl1_D_800c1740 = 0xC;
             if (D_80121710.flags18 & 0x200000) {
                 D_80121710.flags18 &= ~0x200000;
@@ -290,15 +290,15 @@ void ovl1_func_800bc620(GameInfo *info, u8 state, s32 arg2) {
             }
             break;
         case 9:
-            ovl1_func_800b966c(0);
+            ui_legal_screen_run(0);
             ovl1_D_800c1740 = 0xC;
             break;
         case 7:
-            info->f2D = ovl1_func_800bcc7c(5, "CHOOSE CUTSCENE TYPE:");
+            info->f2D = Frontend_DebugMenu(5, "CHOOSE CUTSCENE TYPE:");
             ovl1_D_800c1740 = 0xB;
             break;
         case 10:
-            ovl1_func_800b9ea0(0);
+            ui_jukebox_run(0);
             ovl1_D_800c1740 = 2;
             D_80121710.flags18 &= ~0x20;
             if (D_80121710.flags10 & 0x400) {
@@ -306,10 +306,10 @@ void ovl1_func_800bc620(GameInfo *info, u8 state, s32 arg2) {
             }
             break;
         }
-        func_8000a2a4();
+        present_barrier_and_frame_record_drain();
         func_8005b300();
         func_8004d0d4();
-        func_800050c4(D_801288cc);
+        drive_mount_release(D_801288cc);
         func_80063aa8();
         func_800352e8();
     } while ((ovl1_D_800c1740 != 0xB) && (ovl1_D_800c1740 != 0xC));
@@ -318,7 +318,7 @@ void ovl1_func_800bc620(GameInfo *info, u8 state, s32 arg2) {
     D_8012170a = 0;
 }
 
-u8 ovl1_func_800bcb20(u8 *arg0, s32 arg1) {
+u8 Frontend_SelectLevel(u8 *arg0, s32 arg1) {
     extern Unk80121710 D_80121710;
 
     u32 res;
@@ -342,11 +342,11 @@ u8 ovl1_func_800bcb20(u8 *arg0, s32 arg1) {
         maxLv = 18;
     }
     startLv = (arg0[0] > maxLv) ? maxLv : arg0[0];
-    ovl1_func_8009fce0(arg1, 1 << startLv, (1 << (maxLv + 1)) - 1, startLv);
+    Bridge_Init(arg1, 1 << startLv, (1 << (maxLv + 1)) - 1, startLv);
     do {
         res = ovl1_func_800a0440();
     } while (res == 0xFFFFFF);
-    ovl1_func_800a35f4();
+    Bridge_Shutdown();
     if (res != 0xFFFFFE) {
         arg0[0] = (u8)res;
         arg0[2] = 0;
@@ -355,7 +355,7 @@ u8 ovl1_func_800bcb20(u8 *arg0, s32 arg1) {
     return 0;
 }
 
-u32 ovl1_func_800bcc7c(u8 mode, void *unused1) {
+u32 Frontend_DebugMenu(u8 mode, void *unused1) {
     extern u8 D_80121710;
 
     char *items[32];
@@ -368,7 +368,7 @@ u32 ovl1_func_800bcc7c(u8 mode, void *unused1) {
     u32 i;
 
 
-    func_80017e0c(ovl1_D_800be848);
+    hal_MtxIdentity(ovl1_D_800be848);
     switch (mode) {
     case 1:
         count = 0x12;
@@ -405,7 +405,7 @@ u32 ovl1_func_800bcc7c(u8 mode, void *unused1) {
 
     for (;;) {
         func_80003b60();
-        func_80003724();
+        pad_records_pump();
         func_8006e830();
         func_8001277c();
         func_800097c4();
@@ -420,21 +420,21 @@ u32 ovl1_func_800bcc7c(u8 mode, void *unused1) {
             sprintf(note, "\nNOTE: HARDWIRED DIFFICULTY FOR\n      %s\n      IS %s", func_8004d09c(D_80121710), func_8004d09c(ovl1_func_800bd4c4(D_80121710) + 0x14));
         }
 
-        if (func_8006eaa0(0) & 0x200800) {
+        if (Input_GetMenuKeys(0) & 0x200800) {
             sel = (sel != 0) ? (sel - 1) : count;
         }
-        if (func_8006eaa0(0) & 0x100400) {
+        if (Input_GetMenuKeys(0) & 0x100400) {
             sel = (sel != count) ? (sel + 1) : 0;
         }
-        if (func_8006eaa0(0) & 0x5000) {
+        if (Input_GetMenuKeys(0) & 0x5000) {
             break;
         }
-        func_80011394(ovl1_D_800be81c);
-        func_80009e3c();
+        dl_segment_begin(ovl1_D_800be81c);
+        dl_frame_seal();
         func_8000a3a8();
     }
 
-    func_8000a2a4();
+    present_barrier_and_frame_record_drain();
     return sel;
 }
 
@@ -485,7 +485,7 @@ s32 ovl1_func_800bcfb8(u32 arg0) {
     return mask;
 }
 
-s32 ovl1_func_800bd158(s32 arg0) {
+s32 Level_GetCraftMaskBasic(s32 arg0) {
     extern s32 D_80092d20[];
     extern Unk80121710 D_80121710;
 
@@ -590,7 +590,7 @@ void ovl1_func_800bd26c(u8 *arg0) {
     }
 }
 
-f32 ovl1_func_800bd404(void) {
+f32 frame_timer_step_dt(void) {
     FrameInfo sp10;
     f32 rem;
     f32 dt;
@@ -598,7 +598,7 @@ f32 ovl1_func_800bd404(void) {
     func_80009f70(&sp10);
     dt = sp10.f20;
     D_8012946c += 1;
-    rem = func_80017dc0(dt, sp10.f1C);
+    rem = float_fmod_wrap(dt, sp10.f1C);
     if (rem > 0.0f) {
         if ((rem / sp10.f1C) < 0.5f) {
             dt -= rem;
@@ -681,12 +681,12 @@ s32 ovl1_func_800bd5dc(void) {
     return ret;
 }
 
-u8 ovl1_func_800bd60c(u8 *arg0, s32 arg1, s32 arg2) {
+u8 Frontend_SelectCraft(u8 *arg0, s32 arg1, s32 arg2) {
     extern s32 D_80092d20[];
 
     u32 res;
 
-    ovl1_func_8009a3f4(arg1, (u8)D_80092d20[arg2], ovl1_func_800bcfb8(arg2), arg2);
+    Hangar_Init(arg1, (u8)D_80092d20[arg2], ovl1_func_800bcfb8(arg2), arg2);
     do {
         res = ovl1_func_8009bdf0(arg2);
     } while (res == 0xFFFFFF);

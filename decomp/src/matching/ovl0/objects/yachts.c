@@ -129,44 +129,44 @@ extern u16 D_8012a144;
 
 extern s32 ovl0_func_800e3b5c();
 extern void func_8001721c(Quat *, Vec3 *, Vec3 *);
-extern void func_800182cc(Quat *, u8, f32);
+extern void quat_from_cardinal_axis_angle(Quat *, u8, f32);
 extern void func_8001853c(Quat *, Quat *, Quat *);
-extern f32 func_8002b2e0(f32);
+extern f32 __sinf(f32);
 extern f64 fabs(f64);
 extern void *func_800020c0(s32, s32);
-extern void func_80017e4c(Mat3x4 *, f32, f32, f32);
+extern void vec3_add_inplace(Mat3x4 *, f32, f32, f32);
 extern void func_80017edc(Mat3x4 *, f32);
 extern void func_80017f78(Mat3x4 *, f32);
-extern void func_80018014(Mat3x4 *, f32);
-extern void func_800180f0(Mat3x4 *, f32, f32, f32);
-extern f32 func_800188a4(Vec3f *);
+extern void rot_matrix_angle_fill(Mat3x4 *, f32);
+extern void hal_MtxSetScale(Mat3x4 *, f32, f32, f32);
+extern f32 vec3_length(Vec3f *);
 extern u16 func_80035a54(u16, GameObj *);
 extern void func_80035ba0(u16, GameObj *);
 extern void func_80036144(u16);
-extern Vec3f *func_8003752c(u16);
-extern void *func_8003eed8(u8 *);
+extern Vec3f *Obj_GetFrame(u16);
+extern void *Actor_Find(u8 *);
 extern s32 func_8003f0d0(YachtVars *);
-extern ModelInst *func_8004e714(const char *);
-extern void func_8004f000(ModelInst *);
-extern s32 func_8004f4f0(s32, ModelInst *, YachtVars *, f32);
-extern void func_80051484(Mat3x4 *, YachtVars *, Vec3f *);
+extern ModelInst *hob_inst_create(const char *);
+extern void hob_inst_destroy(ModelInst *);
+extern s32 Model_Draw(s32, ModelInst *, YachtVars *, f32);
+extern void pose_to_mtx34_vec_scale(Mat3x4 *, YachtVars *, Vec3f *);
 extern void func_800515d8(YachtVars *, f32, f32, f32);
-extern void func_80058ba0(Vec3f *, f32);
-extern void func_80058bdc(Vec3f *, f32);
+extern void ion_spark_spawn(Vec3f *, f32);
+extern void explosion_spawn_tiny(Vec3f *, f32);
 extern void func_8005a334(s32, s32, s32, s32, s32, s32);
 extern void func_80065e08(u8 *, ModelInst *);
 extern void func_80066428(u8 *, ModelInst *, void *);
 extern void func_80066b2c(Vec3f *, Vec3f *, f32, s32, s32, s32);
-extern void func_80066e00(Vec3f *, f32, f32);
+extern void vec3_scale_random_range(Vec3f *, f32, f32);
 extern void func_80066e84(Vec3f *, Vec3f *, f32, f32, f32);
 extern void func_80066f18(Vec3f *, s32, s32, f32, f32);
-extern void func_800675f8(u8 *, ModelInst *);
+extern void Sfx_FreeGlows(u8 *, ModelInst *);
 extern void func_800676e0(u8 *, ModelInst *, f32);
 extern void func_8006ad68(void *);
-extern void func_8006c0a0(s32, u16, f32, s32);
+extern void spark_arc_actor_spawn(s32, u16, f32, s32);
 extern void func_8006c2b4(Vec3f *, s32, Vec3f *, f32);
-extern void func_800864bc(s32, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
-extern void func_800866c0(s32 *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32, s32);
+extern void sndAddEmitter(s32, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
+extern void sndAddEmitterEx(s32 *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32, s32);
 extern void func_800868bc(s32 *);
 extern void sndUpdateEmitter(s32 *, Vec3f *, Vec3f *, s32);
 extern void ovl0_func_8009b9b0(YachtVars *, f32, u8 *);
@@ -175,7 +175,7 @@ extern void ovl0_func_800de144(s32 *);
 extern void ovl0_func_800de180(s32);
 extern void ovl0_func_800e182c(s32);
 extern void ovl0_func_800e1840(GameObj *, void *);
-extern void ovl0_func_800e3968(s32, s32, YachtActor *, s32, s32 *);
+extern void Ai_OnDestroyed(s32, s32, YachtActor *, s32, s32 *);
 extern void ovl0_func_800e3ae0(s32, YachtActor *);
 extern s32 ovl0_func_800e3bd8(s32);
 extern s32 ovl0_func_800e3c0c(s32, u16);
@@ -183,23 +183,23 @@ extern s32 ovl0_func_800e4368(s32);
 extern void ovl0_func_800e4590(GameObj *);
 extern void ovl0_func_800e4d4c(GameObj *);
 extern void ovl0_func_800eaffc(s32);
-extern void ovl0_func_800eb004(s32, void *, s32, s32, f32, f32, f32);
-extern void ovl0_func_800eb59c(s32, f32);
+extern void ai_path_attach_ex(s32, void *, s32, s32, f32, f32, f32);
+extern void AiMove_Update(s32, f32);
 extern void ovl0_func_800eb640(s32, s32, u8, u8, s32, s32);
 extern void ovl0_func_800eb67c(s32, s32, s32);
-extern void ovl0_func_800eb694(s32);
+extern void ai_path_trigger_pitch_up(s32);
 extern void ovl0_func_800eb6bc(s32, f32, f32, f32, s32);
-extern void ovl0_func_800eb7b8(s32, Vec3f *);
+extern void ai_path_apply_impulse(s32, Vec3f *);
 
 void ovl0_func_800c6870(void *arg0, s32 arg1, void *arg2) {
     extern s32 func_80003b60(void);
-    extern void ovl0_func_800e431c();
+    extern void Ai_SetMode();
 
     f32 temp_f0; f32 temp_f0_2; s32 temp_v0; s32 temp_v0_2; s32 temp_v0_3; u8 *temp_s1; u8 *temp_s2;
     temp_s1 = *(u8 **)((s8 *)arg0 + 4);
     temp_s2 = *(u8 **)(temp_s1 + 0x34);
     ovl0_func_800e3b5c(*(s32 *)(temp_s1 + 0x38), temp_s2 + 0x6C, temp_s2);
-    ovl0_func_800e431c(*(s32 *)(temp_s1 + 0x38), *(s32 *)(*(u8 **)(temp_s1 + 0x34) + 0xA4));
+    Ai_SetMode(*(s32 *)(temp_s1 + 0x38), *(s32 *)(*(u8 **)(temp_s1 + 0x34) + 0xA4));
     if (!(*(u16 *)((s8 *)arg0 + 0x14) & 0x20)) {
         temp_v0_2 = *(s32 *)(temp_s2 + 0x58);
         *(s32 *)(temp_s1 + 0x50) = temp_v0_2;
@@ -252,8 +252,8 @@ void ovl0_func_800c6a18(ArgC6 *arg0, f32 arg1) {
     if (temp_f0 > 1.0f) {
         arg0->f_0x68 = 1.0f;
     }
-    func_800182cc(&sp10, 0, func_8002b2e0(arg0->f_0x58 * 3.1415927f) * arg0->f_0x68);
-    func_800182cc(&sp20, 2, func_8002b2e0(arg0->f_0x5C * 3.1415927f) * arg0->f_0x68);
+    quat_from_cardinal_axis_angle(&sp10, 0, __sinf(arg0->f_0x58 * 3.1415927f) * arg0->f_0x68);
+    quat_from_cardinal_axis_angle(&sp20, 2, __sinf(arg0->f_0x5C * 3.1415927f) * arg0->f_0x68);
     func_8001853c(&sp20, &sp10, &sp30);
     func_8001721c(&sp30, &arg0->f_0x6C, &sp40);
     arg0->f_0xC = sp40;
@@ -261,9 +261,9 @@ void ovl0_func_800c6a18(ArgC6 *arg0, f32 arg1) {
     arg0->f_0x18 = sp40;
 }
 
-s32 ovl0_func_800c6ba8(GameObj *arg0, u16 arg1, void *arg2) {
+s32 Yacht_Handler(GameObj *arg0, u16 arg1, void *arg2) {
     extern s16 func_80003b60(void);
-    extern void ovl0_func_800e431c(s32, s32);
+    extern void Ai_SetMode(s32, s32);
 
     YachtVars *yacht = arg0->data;
     Vec3f p;
@@ -298,14 +298,14 @@ s32 ovl0_func_800c6ba8(GameObj *arg0, u16 arg1, void *arg2) {
                 pathName = (u8 *)"-";
             }
         }
-        yacht->inst = func_8004e714(a->model_name);
+        yacht->inst = hob_inst_create(a->model_name);
         func_800515d8(yacht, a->rot.x, a->rot.y, a->rot.z);
         yacht->vel.x = yacht->vel.y = yacht->vel.z = 0.0f;
-        func_800180f0(&yacht->inst->mat, a->scale.x, a->scale.y, a->scale.z);
+        hal_MtxSetScale(&yacht->inst->mat, a->scale.x, a->scale.y, a->scale.z);
         func_80017edc(&yacht->inst->mat, a->rot.x);
         func_80017f78(&yacht->inst->mat, a->rot.y);
-        func_80018014(&yacht->inst->mat, a->rot.z);
-        func_80017e4c(&yacht->inst->mat, yacht->pos.x, yacht->pos.y, yacht->pos.z);
+        rot_matrix_angle_fill(&yacht->inst->mat, a->rot.z);
+        vec3_add_inplace(&yacht->inst->mat, yacht->pos.x, yacht->pos.y, yacht->pos.z);
         arg0->frame = yacht;
         arg0->inst = yacht->inst;
         yacht->objNode = func_80035a54(D_8012a130[0x1C / 2], arg0);
@@ -319,23 +319,23 @@ s32 ovl0_func_800c6ba8(GameObj *arg0, u16 arg1, void *arg2) {
         yacht->radius = yacht->inst->def->bound_radius * yacht->actor->scale.x * 1.25f;
         ovl0_func_800de048(&yacht->ai, 0, arg0, ovl0_func_800c6870, (arg1 != 1) ? (void *)alt : NULL);
         if (yacht->state != 2 && pathName[0] != '-') {
-            void *spline = func_8003eed8(pathName);
-            ovl0_func_800eb004(yacht->ai, spline, yacht->actor->spline_speed, yacht->actor->path_start,
+            void *spline = Actor_Find(pathName);
+            ai_path_attach_ex(yacht->ai, spline, yacht->actor->spline_speed, yacht->actor->path_start,
                                yacht->actor->lift_dist, yacht->actor->lift_roll, 0.5f);
             ovl0_func_800eb67c(yacht->ai, 1, 0);
             ovl0_func_800eb6bc(yacht->ai, (f32)yacht->hitPoints / (f32)yacht->maxHitPoints, 0.0f, 0.0f, 1);
             yacht->state = 1;
             if (a->reset_blend != 0) {
-                ovl0_func_800eb694(yacht->ai);
+                ai_path_trigger_pitch_up(yacht->ai);
             }
             yacht->engineOn = 1;
-            func_800866c0(&yacht->engine, &yacht->pos, &yacht->vel, 10.0f, 0.1f, 0xF, 0x35, 1, 0x6E, 0x28);
+            sndAddEmitterEx(&yacht->engine, &yacht->pos, &yacht->vel, 10.0f, 0.1f, 0xF, 0x35, 1, 0x6E, 0x28);
         }
         yacht->farTicks = 0;
         yacht->unk48 = 0;
         if (yacht->hitPoints <= 0) {
             for (i = 0; i < 6; i++) {
-                func_8006c0a0(0, arg0->id, 0.6f, 1);
+                spark_arc_actor_spawn(0, arg0->id, 0.6f, 1);
             }
         }
         func_80065e08(&yacht->glows, yacht->inst);
@@ -345,10 +345,10 @@ s32 ovl0_func_800c6ba8(GameObj *arg0, u16 arg1, void *arg2) {
         if (yacht->engineOn == 1) {
             func_800868bc(&yacht->engine);
         }
-        ovl0_func_800e3968(yacht->ai, ovl0_func_800e3bd8(yacht->ai) <= 0, yacht->actor, 0, yacht->actor->destroyed);
+        Ai_OnDestroyed(yacht->ai, ovl0_func_800e3bd8(yacht->ai) <= 0, yacht->actor, 0, yacht->actor->destroyed);
         ovl0_func_800de144(&yacht->ai);
-        func_800675f8(&yacht->glows, yacht->inst);
-        func_8004f000(yacht->inst);
+        Sfx_FreeGlows(&yacht->glows, yacht->inst);
+        hob_inst_destroy(yacht->inst);
         break;
     case 3: {
         f32 dt = *(f32 *)arg2;
@@ -357,7 +357,7 @@ s32 ovl0_func_800c6ba8(GameObj *arg0, u16 arg1, void *arg2) {
         case 0:
             break;
         case 1:
-            ovl0_func_800eb59c(yacht->ai, dt);
+            AiMove_Update(yacht->ai, dt);
             break;
         case 3: {
             s32 count = (s16)(func_80003b60() % 5) + 5;
@@ -370,15 +370,15 @@ s32 ovl0_func_800c6ba8(GameObj *arg0, u16 arg1, void *arg2) {
                 p.x += yacht->pos.x;
                 p.y += yacht->pos.y;
                 p.z += yacht->pos.z;
-                func_80066e00(&v, 2.0f, 4.0f);
+                vec3_scale_random_range(&v, 2.0f, 4.0f);
                 spin = (f32)(fabs((f64)((((f32)(func_80003b60() & 0x7F) - 64.0f) / 32.0f) * 5.0f)) + 20.0);
                 life = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 25.6f)) + 2.0);
                 scale = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 213.33333f)) + 0.3f);
                 func_80066e84(&p, &v, spin, life, scale);
             }
             func_80066f18(&yacht->pos, 0, 0, 2.5f, 1.0f);
-            func_80058ba0(&yacht->pos, yacht->radius * 3.0f);
-            func_800864bc(0, &yacht->pos, &yacht->vel, 24.0f, 0.8f, 0, 0x22, 0x7D, 0x50);
+            ion_spark_spawn(&yacht->pos, yacht->radius * 3.0f);
+            sndAddEmitter(0, &yacht->pos, &yacht->vel, 24.0f, 0.8f, 0, 0x22, 0x7D, 0x50);
             func_80036144(arg0->id);
             return 1;
         }
@@ -404,8 +404,8 @@ s32 ovl0_func_800c6ba8(GameObj *arg0, u16 arg1, void *arg2) {
         break;
     }
     case 4:
-        func_80051484(&yacht->inst->mat, yacht, &yacht->actor->scale);
-        if (func_8004f4f0(*(s32 *)arg2, yacht->inst, yacht, yacht->radius) != 0 && yacht->glows != 0xFF) {
+        pose_to_mtx34_vec_scale(&yacht->inst->mat, yacht, &yacht->actor->scale);
+        if (Model_Draw(*(s32 *)arg2, yacht->inst, yacht, yacht->radius) != 0 && yacht->glows != 0xFF) {
             func_80066428(&yacht->glows, yacht->inst, arg2);
         }
         if (yacht->engineOn == 1) {
@@ -415,17 +415,17 @@ s32 ovl0_func_800c6ba8(GameObj *arg0, u16 arg1, void *arg2) {
     case 6: {
         u16 *who = (u16 *)arg2;
         if (*who != 0xFFFF) {
-            Vec3f *other = func_8003752c(*who);
+            Vec3f *other = Obj_GetFrame(*who);
             f32 len;
             p.x = yacht->pos.x - other->x;
             p.y = yacht->pos.y - other->y;
             p.z = yacht->pos.z - other->z;
-            len = func_800188a4(&p);
+            len = vec3_length(&p);
             if (len > 0.0f) {
                 p.x = (p.x / len) * 0.2f;
                 p.y = (p.y / len) * 0.2f;
                 p.z = (p.z / len) * 0.2f;
-                ovl0_func_800eb7b8(yacht->ai, &p);
+                ai_path_apply_impulse(yacht->ai, &p);
             }
         }
         break;
@@ -435,10 +435,10 @@ s32 ovl0_func_800c6ba8(GameObj *arg0, u16 arg1, void *arg2) {
         if (hit->type == 0xC && yacht->actor->fireproof == 0) {
             if (hit->pos != NULL) {
                 func_8006c2b4(hit->pos, 0, &p, 0.2f);
-                func_80058bdc(&p, 0.4f);
+                explosion_spawn_tiny(&p, 0.4f);
             }
             if (yacht->hitPoints > 0) {
-                func_800864bc(0, &yacht->pos, &yacht->vel, 20.0f, 0.3f, 0, 0x34, 0x7D, 0x50);
+                sndAddEmitter(0, &yacht->pos, &yacht->vel, 20.0f, 0.3f, 0, 0x34, 0x7D, 0x50);
                 if (ovl0_func_800e4368(yacht->ai) == 1 && D_80121709 == 0) {
                     ovl0_func_800e182c(0x1F4);
                 }
@@ -450,11 +450,11 @@ s32 ovl0_func_800c6ba8(GameObj *arg0, u16 arg1, void *arg2) {
                         ((YachtActor *)((u32)(D_801288b4 * 4) + (u32)yacht->actor))->hitPoints[0] = 0;
                         ovl0_func_800e3ae0(yacht->ai, yacht->actor);
                     }
-                    func_800864bc(0, &yacht->pos, &yacht->vel, 24.0f, 0.8f, 0, 0x43, 0x7E, 0x5A);
+                    sndAddEmitter(0, &yacht->pos, &yacht->vel, 24.0f, 0.8f, 0, 0x43, 0x7E, 0x5A);
                     func_8005a334(yacht->actor->burnt[2], yacht->actor->burnt[3], yacht->actor->burnt[0],
                                   yacht->actor->burnt[1], yacht->actor->burnt[4], yacht->actor->burnt[5]);
                     for (i = 0; i < 6; i++) {
-                        func_8006c0a0(0, arg0->id, 0.6f, 1);
+                        spark_arc_actor_spawn(0, arg0->id, 0.6f, 1);
                     }
                 }
                 ovl0_func_800eb6bc(yacht->ai, (f32)yacht->hitPoints / (f32)yacht->maxHitPoints,
@@ -462,7 +462,7 @@ s32 ovl0_func_800c6ba8(GameObj *arg0, u16 arg1, void *arg2) {
             }
         } else if (ovl0_func_800e3bd8(yacht->ai) > 0) {
             func_8006ad68(hit);
-            func_800864bc(0, &yacht->pos, &yacht->vel, 18.0f, 0.3f, 0, 0x4E, 0x78, 0x28);
+            sndAddEmitter(0, &yacht->pos, &yacht->vel, 18.0f, 0.3f, 0, 0x4E, 0x78, 0x28);
             if (ovl0_func_800e4368(yacht->ai) == 1 && D_80121709 == 0) {
                 ovl0_func_800e182c(0x1F4);
             }
@@ -512,7 +512,7 @@ s32 ovl0_func_800c6ba8(GameObj *arg0, u16 arg1, void *arg2) {
                         yacht->radarNode = func_80035a54(D_8012a130[(note->u.i == 1) ? (0x1A / 2) : (0x18 / 2)], arg0);
                     }
                 }
-                ovl0_func_800e431c(yacht->ai, note->u.i);
+                Ai_SetMode(yacht->ai, note->u.i);
             }
             break;
         default:

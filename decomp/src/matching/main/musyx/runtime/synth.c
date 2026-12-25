@@ -260,8 +260,6 @@ extern FX_TAB* dataGetFX(u16 fid);
 extern s32 inpFXCopyCtrl();
 u32 synthFXStart(u16 fid, u8 vol, u8 pan, u8 studio);
 void synthFXCloneMidiSetup(u32 destVoicePtrWord,u32 srcVoicePtrWord);
-extern s32 func_800824c4();
-extern s32 func_80089970();
 
 u32 do_voice_portamento(u8 key, u8 midi, u8 midiSet) {
     extern SYNTH_VOICE_RS synthVoice[32];
@@ -1242,7 +1240,7 @@ s32 func_80083fbc(u16 arg0, u8 arg1, u8 arg2) {
     var_s1 = arg1;
     var_s2 = arg2;
     var_s0 = -1;
-    temp_v0 = func_80089970(arg0);
+    temp_v0 = dataGetFX(arg0);
     if (temp_v0 != NULL) {
         if (var_s1 == 0xFF) {
             var_s1 = (*(u8 *)((s8 *)(temp_v0) + (6)));
@@ -1250,7 +1248,7 @@ s32 func_80083fbc(u16 arg0, u8 arg1, u8 arg2) {
         if (var_s2 == 0xFF) {
             var_s2 = (*(u8 *)((s8 *)(temp_v0) + (7)));
         }
-        var_s0 = func_800824c4(((*(u16 *)((s8 *)(temp_v0) + (2))) << 0x10) | ((*(u8 *)((s8 *)(temp_v0) + (5))) << 8) | (*(u8 *)((s8 *)(temp_v0) + (4))), (*(u8 *)((s8 *)(temp_v0) + (8))) | 0x80, var_s1, var_s2, 0xFF, 0xFF, 0, 0xFF, (s32) (*(u8 *)((s8 *)(temp_v0) + (9))), 0);
+        var_s0 = synthStartSound(((*(u16 *)((s8 *)(temp_v0) + (2))) << 0x10) | ((*(u8 *)((s8 *)(temp_v0) + (5))) << 8) | (*(u8 *)((s8 *)(temp_v0) + (4))), (*(u8 *)((s8 *)(temp_v0) + (8))) | 0x80, var_s1, var_s2, 0xFF, 0xFF, 0, 0xFF, (s32) (*(u8 *)((s8 *)(temp_v0) + (9))), 0);
     }
     return var_s0;
 }

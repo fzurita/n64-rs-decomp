@@ -926,10 +926,10 @@ extern s32 D_8002e514;
 extern u8 ovl2_D_800a1918;
 extern f32 ovl2_D_800a2ec8;
 
-extern void func_80003724(void);
+extern void pad_records_pump(void);
 extern void func_800097c4(void);
-extern void func_80009e3c(void);
-extern void func_8000a2a4(void);
+extern void dl_frame_seal(void);
+extern void present_barrier_and_frame_record_drain(void);
 extern void func_8000a3a8(void);
 extern void func_8001277c(void);
 extern void func_800352e8(void);
@@ -940,112 +940,112 @@ extern void func_8004be50(f32);
 extern void func_8004d544(f32);
 extern void func_8005b300(void);
 extern void func_8005b7dc(f32);
-extern void func_8005bd50(f32);
+extern void speech_update(f32);
 extern void func_80062dec(u8);
 extern void func_80062ef4(void);
 extern u8 func_8006385c(u8);
 extern void func_8006e830(void);
-extern u32 func_8006eaa0(u8);
+extern u32 Input_GetMenuKeys(u8);
 extern void *func_800020c0(u32, u32);
 extern s32 sprintf(char *, const void *, ...);
 extern s32 func_8002bca0(const void *);
 extern s32 func_8003f4d4(u32);
-extern void func_8006e5c0(void);
+extern void fb_reinit_then_dc0_lock_sequence(void);
 extern s32 func_80012988();
-extern u16 func_800373bc();
-extern void func_800376e0();
+extern u16 actor_create();
+extern void particles_init();
 extern s32 func_8003bab4();
-extern void func_8003c758();
+extern void World_Init();
 extern s32 func_8003cb3c(f32);
 extern s32 func_8004c218();
 extern s32 func_8004dbe0();
-extern void func_8005604c();
-extern u8 func_8005b4e0();
+extern void weapons_init();
+extern u8 Speech_Init();
 extern s32 func_800610f8();
 extern s32 func_80012900(HalObject *);
-extern u32 func_80011394();
+extern u32 dl_segment_begin();
 extern s32 func_800127ac();
 extern s32 func_80012998();
-extern void func_800129b4();
+extern void Model_InitSystem();
 extern s32 func_800129c4();
 extern s32 func_800129d4();
 extern s32 func_800129e4();
 extern void func_8004d3c8();
-extern void *func_80058ea8();
-extern void func_8001700c(void *, void *);
-extern void func_800183d4(void *, Vec3 *, f32);
+extern void *LayerPool_BuildDrawList();
+extern void hal_MtxInverse(void *, void *);
+extern void drive_trig_pair_step(void *, Vec3 *, f32);
 extern void func_80017e80(void *, f32, f32, f32);
 extern void func_80017f78(void *, f32);
 extern void *func_8004bd04(ModelInst_u9 *);
-extern ModelInst_u9 *func_8004eb9c(const void *);
-extern void func_80050dc0(ModelInst_u9 *, void *, u32, s32);
-extern void func_80050e78(ModelInst_u9 *);
-extern Shadow *func_80060798(f32, f32, u16);
+extern ModelInst_u9 *hob_inst_create_cloned_mesh(const void *);
+extern void Model_SetDrawFlags(ModelInst_u9 *, void *, u32, s32);
+extern void Particle_UncacheModel(ModelInst_u9 *);
+extern Shadow *shadow_mesh_alloc(f32, f32, u16);
 extern s32 func_80065e08(void *, ModelInst_u9 *);
 extern s32 func_80071fc0(void *, ModelInst_u9 *);
-extern s32 func_8007a540(void *, void *);
-extern s32 func_8007a610(void *);
-extern s32 func_8007a858(s32, s32);
-extern s32 func_8007ac98(s32, f32);
-extern u8 func_8001780c(HalView_u10 *, void *, void *, f32, s32 *);
-extern f32 func_80017dc0(f32, f32);
+extern s32 asys_Create(void *, void *);
+extern s32 asys_Relocate(void *);
+extern s32 asys_EnableTrack(s32, s32);
+extern s32 asys_SetLength(s32, f32);
+extern u8 frustum_sphere_test(HalView_u10 *, void *, void *, f32, s32 *);
+extern f32 float_fmod_wrap(f32, f32);
 extern void func_8004b780(void *, void *, f32);
-extern void func_80060948(void *, HalView_u10 *, f32 *, void *);
+extern void shadow_mesh_submit(void *, HalView_u10 *, f32 *, void *);
 extern void func_80066428(void *, ModelInst_u10 *, void *);
 extern void func_800676e0(void *, ModelInst_u10 *, f32);
-extern void func_8007aa48(s32, f32);
-extern void func_8007aea8(s32);
+extern void asys_SetTime(s32, f32);
+extern void asys_Apply(s32);
 extern s16 func_80003b60(void);
-extern s32 func_8004fbc4(void *, const char *, s32, f32 *, void *, s32);
-extern void func_80055c10(s32, s32, f32 *, Vec3 *, u16, f32, f32);
+extern s32 hob_inst_get_hardpoint(void *, const char *, s32, f32 *, void *, s32);
+extern void weapon_fire_projectile(s32, s32, f32 *, Vec3 *, u16, f32, f32);
 extern void func_80056438(Vec3 *);
-extern void func_80058ba0(Vec3 *, f32);
+extern void ion_spark_spawn(Vec3 *, f32);
 extern void *func_8005b468(u16);
-extern void func_8005b934(s32, u8, f32, u16);
-extern void func_8006c0a0(Vec3 *, u16, f32, u8);
-extern void func_8006c388(Vec3 *, f32, f32, f32, f32, f32);
+extern void Speech_Queue(s32, u8, f32, u16);
+extern void spark_arc_actor_spawn(Vec3 *, u16, f32, u8);
+extern void water_splash_spawn(Vec3 *, f32, f32, f32, f32, f32);
 extern void sndSeqVolume(u8, u16, s32, u8);
-extern s32 func_800847e8(u16, u16, void *, void *);
+extern s32 sndSeqPlay(u16, u16, void *, void *);
 extern s32 func_8008db88(u16, u8, u8);
-extern void func_8008dc34(s32);
-extern s32 func_8005afcc(s32, u32);
+extern void sndFXKeyOff(s32);
+extern s32 sound_load_song_data(s32, u32);
 extern u8 func_8005b368(s32);
 extern void func_80013c14(HalMatrix *, HalMatrix *, HalMatrix *);
 extern s32 func_80001ac8();
 extern s32 func_80004f24();
-extern u32 func_80012a50();
+extern u32 hal_SetDefaultRenderMode();
 extern s32 func_80035290();
 extern s32 func_80035930();
-extern s32 func_80037124();
+extern s32 actor_pool_init();
 extern void func_8004d080();
-extern void func_8004d230();
+extern void Subtitles_Init();
 extern void func_8004da40();
 extern s32 func_80053e30();
-extern void *func_80058fec();
+extern void *LayerPool_Create();
 extern void func_8005ae00();
-extern u32 func_800866c0(void *em, Vec3f *pos, Vec3f *dir, f32 maxDis, f32 comp, u32 flags, u16 fxId, u32 groupId, u8 maxVol, u8 minVol);
-extern u32 func_80086074(void *li, Vec3f *pos, Vec3f *dir, Vec3f *heading, Vec3f *up, f32 frontSurDis, f32 backSurDis, f32 soundSpeed, u32 flags, u8 vol);
-extern f32 func_800188a4(Vec3 *);
-extern void func_80086234(void *, Vec3 *, Vec3 *, Vec3 *, Vec3 *, s32);
-extern void func_80086958(void *, Vec3 *, Vec3 *, u8);
-extern f32 func_8005ad34(f32);
+extern u32 sndAddEmitterEx(void *em, Vec3f *pos, Vec3f *dir, f32 maxDis, f32 comp, u32 flags, u16 fxId, u32 groupId, u8 maxVol, u8 minVol);
+extern u32 sndAddListener(void *li, Vec3f *pos, Vec3f *dir, Vec3f *heading, Vec3f *up, f32 frontSurDis, f32 backSurDis, f32 soundSpeed, u32 flags, u8 vol);
+extern f32 vec3_length(Vec3 *);
+extern void sndUpdateListener(void *, Vec3 *, Vec3 *, Vec3 *, Vec3 *, s32);
+extern void sndUpdateEmitter(void *, Vec3 *, Vec3 *, u8);
+extern f32 math_ease_in_out_quad(f32);
 extern f64 fabs(f64);
-extern u16 func_800362c4(void *);
-extern GameObj *func_8003750c(u16);
-extern void func_8006c21c(Vec3_u20 *, u16, f32, f32, f32, f32, f32, f32, f32, f32);
-extern f32 func_8002b2e0(f32);
-extern void func_8004f000(ModelInst_u21 *);
-extern u16 func_80037558(u16, u16);
-extern void func_80038f5c(ParticleEmitterParams *, f32 *, s32);
-extern u16 func_8003908c(ParticleEmitterParams *);
+extern u16 List_Next(void *);
+extern GameObj *Obj_Get(u16);
+extern void glow_pulse_spawn(Vec3_u20 *, u16, f32, f32, f32, f32, f32, f32, f32, f32);
+extern f32 __sinf(f32);
+extern void hob_inst_destroy(ModelInst_u21 *);
+extern u16 Obj_MakeRef(u16, u16);
+extern void particle_emitter_cfg_init(ParticleEmitterParams *, f32 *, s32);
+extern u16 particle_emitter_create(ParticleEmitterParams *);
 extern void func_800390d8(u16, SparkForce *);
-extern f32 func_80025000(f32);
-extern void func_8004edac(void *, u8 *);
+extern f32 __cosf(f32);
+extern void hob_inst_tint_vertex_colors(void *, u8 *);
 extern void func_80013e38(void *, Vec3 *, Vec3 *);
 extern void func_80013ef4(void *, Vec3 *, Vec3 *);
-extern void func_8000227c(void *);
-extern HalImage *func_800592ac(const char *);
-extern s32 func_800050c4();
+extern void heap_free(void *);
+extern HalImage *asset_load_file(const char *);
+extern s32 drive_mount_release();
 extern s32 func_8004d0d4();
 extern void func_8003921c(u16, Vec3 *);
 extern s32 func_800390bc();
@@ -1058,7 +1058,7 @@ extern s32 func_800166d8(s32);
 extern void func_800166c8();
 extern void func_80058de4();
 CsScript_u1 *ovl2_func_800975f0(u8 level, u8 type);
-void ovl2_func_80097cb4(s32 arg0, s32 unused1);
+void FloatBits(s32 arg0, s32 unused1);
 void ovl2_func_80097f90(HalView_u4 *view, void *m);
 void ovl2_func_800980b4(HalView_u5 *view, u8 unused1);
 void ovl2_func_80098188(HalView_u6 *v, u8 flag);
@@ -1076,7 +1076,7 @@ void ovl2_func_8009bc50(CsEvent_u20 *ev);
 void ovl2_func_8009ccec(HalView_u21 *view, f32 dt);
 void ovl2_func_8009d554(void);
 void ovl2_func_8009d73c(u8 id, u8 kind, Vec3 *pos, Vec3 *out);
-void ovl2_func_8009de6c(CsScript_u24 *script, u8 craft);
+void Cutscene_LoadCraftModel(CsScript_u24 *script, u8 craft);
 f32 ovl2_func_8009e204(u32 a);
 void ovl2_func_8009e670(u32 a, f32 unused1);
 void ovl2_func_8009ebd8(HalObject_u27 *a, void *m, f32 *p, f32 scale);
@@ -1087,14 +1087,14 @@ void ovl2_func_8009fb10(void *unused0);
 void ovl2_func_8009fb18(void);
 void ovl2_func_8009fb5c(void);
 void ovl2_func_8009fbb0(u16 arg0, f32 arg1, f32 arg2, f32 arg3);
-void ovl2_func_8009fc28(ModelNode_u39 *nodeA, ModelNode_u39 *nodeB, CsNodeInfo *infoA, CsNodeInfo *infoB, f32 angle);
+void hob_node_build_xform_mtx(ModelNode_u39 *nodeA, ModelNode_u39 *nodeB, CsNodeInfo *infoA, CsNodeInfo *infoB, f32 angle);
 void ovl2_func_8009fdf4(CsScript_u40 *script, f32 unused1);
 void ovl2_func_8009ff10(u8 arg0);
 void ovl2_func_8009ffa8(void);
 void ovl2_func_8009ffd0(s32 arg0);
 s32 ovl2_func_800a001c(u32 arg0);
 void ovl2_func_800a006c(s32 arg0);
-void ovl2_func_800a00cc(u8 arg0, u8 arg1);
+void Cutscene_CreateObject(u8 arg0, u8 arg1);
 void ovl2_func_800a0144(f32 *pos, void *rotMtx);
 void ovl2_func_800a0240(void);
 u8 ovl2_func_800a026c(u8 *arg0, u8 *arg1, u32 arg2);
@@ -1107,8 +1107,8 @@ void ovl2_func_800a05f4(s32 arg0, void *unused1);
 s32 ovl2_func_800a0644(void *arg0);
 f32 ovl2_func_800a0650(void);
 
-void ovl2_func_80096d50(u16 level, u8 type, u8 flag) {
-    extern void func_80035cac(u16, s32, f32 *);
+void FettMain_FruteLoop(u16 level, u8 type, u8 flag) {
+    extern void actor_send_msg(u16, s32, f32 *);
     extern void func_8008d91c(s32, s32, s32);
     extern void *ovl2_D_800a19a0[4];
     extern CsScript *ovl2_D_800a28e4;
@@ -1159,8 +1159,8 @@ void ovl2_func_80096d50(u16 level, u8 type, u8 flag) {
     ovl2_D_800a1afd = 0;
     D_80121774 = 0.0f;
     ovl2_func_8009aa8c(&view, (u8)level, type);
-    ovl2_func_80097cb4(level, type);
-    ovl2_func_800a00cc((u8)level, type);
+    FloatBits(level, type);
+    Cutscene_CreateObject((u8)level, type);
     ovl2_D_800a28e4 = ovl2_func_800975f0((u8)level, type);
     ovl2_func_8009fb5c();
     ovl2_func_8009ffa8();
@@ -1184,7 +1184,7 @@ void ovl2_func_80096d50(u16 level, u8 type, u8 flag) {
         f32 fade;
         u8 skip;
 
-        func_80003724();
+        pad_records_pump();
         func_8006e830();
         ovl2_D_800a1b0c += dt;
         D_80121774 += dt;
@@ -1238,7 +1238,7 @@ void ovl2_func_80096d50(u16 level, u8 type, u8 flag) {
         {
             u8 pressed = 0;
             if (skip) {
-                pressed = (func_8006eaa0(flag) & 0x9000) != 0;
+                pressed = (Input_GetMenuKeys(flag) & 0x9000) != 0;
             }
             skip = pressed;
             if (((D_80121710.flags & 0x400) || (D_80121710.flags & 0x20)) && skip) {
@@ -1262,13 +1262,13 @@ void ovl2_func_80096d50(u16 level, u8 type, u8 flag) {
         ovl2_func_8009ccec(&view, dt);
         ovl2_func_8009fdf4(ovl2_D_800a28e4, dt);
         msgDt = dt;
-        func_80035cac(D_8012a130[6], 3, &msgDt);
-        func_80035cac(D_8012a130[8], 3, &msgDt);
-        func_80035cac(D_8012a130[10], 3, &msgDt);
-        func_80035cac(D_8012a130[3], 3, &msgDt);
-        func_80035cac(D_8012a130[4], 3, &msgDt);
-        func_80035cac(D_8012a130[7], 3, &msgDt);
-        func_80035cac(D_8012a130[27], 3, &msgDt);
+        actor_send_msg(D_8012a130[6], 3, &msgDt);
+        actor_send_msg(D_8012a130[8], 3, &msgDt);
+        actor_send_msg(D_8012a130[10], 3, &msgDt);
+        actor_send_msg(D_8012a130[3], 3, &msgDt);
+        actor_send_msg(D_8012a130[4], 3, &msgDt);
+        actor_send_msg(D_8012a130[7], 3, &msgDt);
+        actor_send_msg(D_8012a130[27], 3, &msgDt);
         func_8003cef0(dt);
         func_8004be50(dt);
         func_8003d814(dt);
@@ -1283,16 +1283,16 @@ void ovl2_func_80096d50(u16 level, u8 type, u8 flag) {
         }
         func_8003e6f8(ovl2_D_800a29e8);
         ovl2_func_800980b4(&view, (u8)level);
-        func_8005bd50(dt);
+        speech_update(dt);
         func_8004d544(dt);
         ovl2_func_8009b184(ovl2_D_800a28e4, ovl2_D_800a2918, dt);
         func_800097c4();
         ovl2_func_80098188(&view, (u8)level);
-        func_80009e3c();
+        dl_frame_seal();
         func_8000a3a8();
     }
 
-    func_8000a2a4();
+    present_barrier_and_frame_record_drain();
     ovl2_func_800a05f4(ovl2_D_800a1adc, &view);
     func_8005b300();
     ovl2_func_8009fb10(ovl2_D_800a28e4);
@@ -1325,10 +1325,10 @@ static const char s_ovl2_612c[] = "pl_crafts/vwing";
 static const char s_ovl2_613c[] = "pl_crafts/t16";
 
 CsScript_u1 *ovl2_func_800975f0(u8 level, u8 type) {
-    extern s32 func_80007e08(const void *, const void *);
+    extern s32 string_compare_strlen_bound(const void *, const void *);
     extern s32 func_80007ff0(void *, s32, u32);
-    extern void func_80017e0c(void *);
-    extern CsScript_u1 *func_80059200(const char *, u32);
+    extern void hal_MtxIdentity(void *);
+    extern CsScript_u1 *Data_LoadResourceEx(const char *, u32);
     extern CsSlot *ovl2_D_800a28e0;
     extern u32 ovl2_D_800a29f0[4];
     extern u32 ovl2_D_800a2a00[4];
@@ -1339,8 +1339,8 @@ CsScript_u1 *ovl2_func_800975f0(u8 level, u8 type) {
     u32 i;
 
     sprintf(name, (char *)s_ovl2_611c, level, ovl2_D_800a0690[type]);
-    script = func_80059200(name, 0x10);
-    ovl2_func_8009de6c(script, D_80121710.craft);
+    script = Data_LoadResourceEx(name, 0x10);
+    Cutscene_LoadCraftModel(script, D_80121710.craft);
     ovl2_D_800a1b00 = 0;
     if (level == 0x13 && (D_80121710.progressFlags & 2)) {
         __builtin_memcpy(script->objects[32].model.w, (char *)s_ovl2_612c, 16);
@@ -1354,10 +1354,10 @@ CsScript_u1 *ovl2_func_800975f0(u8 level, u8 type) {
         ovl2_D_800a28e0[i].hidden = 0;
         ovl2_D_800a28e0[i].animSpeed = 5.0f;
         ovl2_D_800a28e0[i].emitters = 0xFFFF;
-        func_80017e0c(ovl2_D_800a28e0[i].world);
+        hal_MtxIdentity(ovl2_D_800a28e0[i].world);
         k = func_8002bca0(script->objects[i].model.s) - 1;
         ovl2_D_800a28e0[i].nameEnd = k;
-        if (func_80007e08(script->objects[i].model.s, (char *)s_ovl2_613c) != 0 &&
+        if (string_compare_strlen_bound(script->objects[i].model.s, (char *)s_ovl2_613c) != 0 &&
             (u32)(script->objects[i].model.s[k] - '0') < 10) {
             do {
                 k--;
@@ -1368,7 +1368,7 @@ CsScript_u1 *ovl2_func_800975f0(u8 level, u8 type) {
     }
     ovl2_func_8009fa08(script);
     ovl2_func_80098c1c(script, level, 0);
-    func_8006e5c0();
+    fb_reinit_then_dc0_lock_sequence();
     ovl2_func_80098c1c(script, level, 1);
     if (level != 0xA) {
         func_8003f4d4(0x5DC0);
@@ -1439,9 +1439,9 @@ static const char s_ovl2_61d4[] = "nin";
 static const char s_ovl2_61d8[] = "f5";
 static const char s_ovl2_61dc[] = "factor";
 
-void ovl2_func_80097cb4(s32 arg0, s32 unused1) {
+void FloatBits(s32 arg0, s32 unused1) {
     extern s32 func_8003cb48(f32, f32);
-    extern s32 func_8004dcec();
+    extern s32 hob_model_load();
     extern void func_80058cc0();
     extern s32 ovl2_D_800a1ae0;
     extern u8 D_801279e8[];
@@ -1450,10 +1450,10 @@ void ovl2_func_80097cb4(s32 arg0, s32 unused1) {
     D_80127b8c = 0.9f;
     D_80127b7c = 5.0f;
     func_80012988(1);
-    func_8003c758(ovl2_D_800a18ec[arg0]);
+    World_Init(ovl2_D_800a18ec[arg0]);
     func_8003cb48(16.0f, 24.0f);
     func_8003cb3c(1.4117647f);
-    D_80121772 = func_800373bc(&func_8003bab4, 0, 4, 0x64);
+    D_80121772 = actor_create(&func_8003bab4, 0, 4, 0x64);
     switch (arg0) {
     case 2:
         D_80127b8c = 0.3f;
@@ -1469,11 +1469,11 @@ void ovl2_func_80097cb4(s32 arg0, s32 unused1) {
         }
         break;
     case 6:
-        func_8004dcec((char *)s_ovl2_61a0, 0, 1, 0);
-        func_8004dcec((char *)s_ovl2_61b0, 0, 1, 0);
+        hob_model_load((char *)s_ovl2_61a0, 0, 1, 0);
+        hob_model_load((char *)s_ovl2_61b0, 0, 1, 0);
         break;
     case 15:
-        func_8004dcec((char *)s_ovl2_61c0, 0, 0, 0);
+        hob_model_load((char *)s_ovl2_61c0, 0, 0, 0);
         break;
     case 19:
         func_8003cb3c(1.0f);
@@ -1490,16 +1490,16 @@ void ovl2_func_80097cb4(s32 arg0, s32 unused1) {
         D_80127b7c = 5.0f;
         break;
     }
-    func_8005604c();
+    weapons_init();
     func_8004c218(0x10);
     func_800610f8();
-    func_800376e0();
-    func_8005b4e0(0, D_80121732);
+    particles_init();
+    Speech_Init(0, D_80121732);
 }
 
 void ovl2_func_80097f90(HalView_u4 *view, void *m) {
-    extern s32 func_800180b0(void *, f32, f32, f32);
-    extern void func_80051578(void *, void *);
+    extern s32 cast_walk_rec_init_triple(void *, f32, f32, f32);
+    extern void matrix_scatter_copy_orthonormalize(void *, void *);
     extern void *ovl2_D_800a19a0[4];
     extern ClearRectList ovl2_D_800a19b0;
     extern DrawMsgArgs ovl2_D_800a19e0;
@@ -1522,7 +1522,7 @@ void ovl2_func_80097f90(HalView_u4 *view, void *m) {
     ovl2_D_800a19e0.overlay = &ovl2_D_800a1a30;
     ovl2_D_800a19b0.count = 0;
     ovl2_D_800a19b0.rects = ovl2_D_800a19c0;
-    func_80051578(&ovl2_D_800a19e0.camPos, m);
+    matrix_scatter_copy_orthonormalize(&ovl2_D_800a19e0.camPos, m);
     node = &ovl2_D_800a1a90;
     node->children = NULL;
     node->parent = NULL;
@@ -1530,7 +1530,7 @@ void ovl2_func_80097f90(HalView_u4 *view, void *m) {
     node->next = NULL;
     node->unk_14 = 0;
     node->objects = &ovl2_D_800a1a30;
-    func_800180b0(node->local, ovl2_D_800a19e0.camPos.x, ovl2_D_800a19e0.camPos.y, ovl2_D_800a19e0.camPos.z);
+    cast_walk_rec_init_triple(node->local, ovl2_D_800a19e0.camPos.x, ovl2_D_800a19e0.camPos.y, ovl2_D_800a19e0.camPos.z);
     obj = &ovl2_D_800a1a30;
     obj->source = NULL;
     obj->prev = NULL;
@@ -1544,17 +1544,17 @@ void ovl2_func_80097f90(HalView_u4 *view, void *m) {
 }
 
 void ovl2_func_800980b4(HalView_u5 *view, u8 unused1) {
-    extern s32 func_80035cac();
+    extern s32 actor_send_msg();
     extern s32 ovl2_D_800a19e0;
     extern HalNode_u5 ovl2_D_800a1a90;
 
-    func_80035cac(D_8012a130[3], 4, &ovl2_D_800a19e0);
-    func_80035cac(D_8012a130[4], 4, &ovl2_D_800a19e0);
-    func_80035cac(D_8012a130[6], 4, &ovl2_D_800a19e0);
-    func_80035cac(D_8012a130[8], 4, &ovl2_D_800a19e0);
-    func_80035cac(D_8012a130[10], 4, &ovl2_D_800a19e0);
-    func_80035cac(D_8012a130[7], 4, &ovl2_D_800a19e0);
-    func_80035cac(D_80121772, 4, &ovl2_D_800a19e0);
+    actor_send_msg(D_8012a130[3], 4, &ovl2_D_800a19e0);
+    actor_send_msg(D_8012a130[4], 4, &ovl2_D_800a19e0);
+    actor_send_msg(D_8012a130[6], 4, &ovl2_D_800a19e0);
+    actor_send_msg(D_8012a130[8], 4, &ovl2_D_800a19e0);
+    actor_send_msg(D_8012a130[10], 4, &ovl2_D_800a19e0);
+    actor_send_msg(D_8012a130[7], 4, &ovl2_D_800a19e0);
+    actor_send_msg(D_80121772, 4, &ovl2_D_800a19e0);
     do {
         ovl2_D_800a1a90.next = view->root;
         if (ovl2_D_800a1a90.next != NULL) {
@@ -1577,58 +1577,58 @@ void ovl2_func_80098188(HalView_u6 *v, u8 flag) {
     if (ovl2_D_800a1990 > 0) {
         func_80012998(0, 0, 0);
         func_800129e4(NULL);
-        func_800129b4(1);
+        Model_InitSystem(1);
         v->root = NULL;
         v->bitmaps = NULL;
         v->backBitmaps = NULL;
         func_8004d3c8(v);
-        func_80011394(v);
+        dl_segment_begin(v);
         ovl2_D_800a1990--;
         return;
     }
     if (flag != 0x13) {
         if (flag == 10) {
-            func_800129b4(0);
+            Model_InitSystem(0);
         } else if (ovl2_D_800a19b0 == 0) {
-            func_800129b4(0);
+            Model_InitSystem(0);
         } else {
             func_800129e4(&ovl2_D_800a19b0);
-            func_800129b4(1);
+            Model_InitSystem(1);
         }
     } else {
-        func_800129b4(1);
+        Model_InitSystem(1);
     }
     savedList = v->root;
     v->root = ovl2_D_800a19a0[0];
     v->bitmaps = NULL;
-    v->backBitmaps = func_80058ea8(ovl2_D_800a1ae0);
+    v->backBitmaps = LayerPool_BuildDrawList(ovl2_D_800a1ae0);
     func_80012998(D_801279e8[0], D_801279e8[1], D_801279e8[2]);
-    func_80011394(v);
+    dl_segment_begin(v);
     func_800127ac();
-    func_800129b4(0);
+    Model_InitSystem(0);
     v->backBitmaps = NULL;
     v->root = ovl2_D_800a19a0[1];
     if (ovl2_D_800a1afd != 0) {
         v->root = v->root->next;
     }
-    func_80011394(v);
+    dl_segment_begin(v);
     func_800127ac();
     v->root = savedList;
-    v->bitmaps = func_80058ea8(ovl2_D_800a1adc);
+    v->bitmaps = LayerPool_BuildDrawList(ovl2_D_800a1adc);
     func_8004d3c8(v);
-    func_80011394(v);
+    dl_segment_begin(v);
     if (ovl2_D_800a1af8.p != NULL && ovl2_D_800a1af4 != 0) {
         f32 saveA;
         f32 saveB;
         ModelInst *ywing;
 
         func_800127ac();
-        func_80011394(v);
+        dl_segment_begin(v);
         saveA = v->zNear;
         saveB = v->zFar;
         v->zNear = 0.1171875f;
         v->zFar = 27.34375f;
-        func_800129b4(1);
+        Model_InitSystem(1);
         func_800129d4(0);
         func_800129c4(1);
         func_800129e4(NULL);
@@ -1642,18 +1642,18 @@ void ovl2_func_80098188(HalView_u6 *v, u8 flag) {
             ywing->draw.prev = NULL;
             v->root = &ywing->draw;
         } while (0);
-        func_80011394(v);
+        dl_segment_begin(v);
         func_800129d4(1);
-        func_800129b4(0);
+        Model_InitSystem(0);
         v->zNear = saveA;
         v->zFar = saveB;
     }
 }
 
 void *ovl2_func_800983b4(u8 *arg0, CsScript_u7 *arg1, u8 arg2, void *arg3, f32 arg4) {
-    extern void func_80017e4c(void *, f32, f32, f32);
-    extern void func_800180f0(void *, f32, f32, f32);
-    extern void func_80018768(void *, void *);
+    extern void vec3_add_inplace(void *, f32, f32, f32);
+    extern void hal_MtxSetScale(void *, f32, f32, f32);
+    extern void quat_to_matrix_convert_b(void *, void *);
 
     Vec3 target;
     f32 rotMtx[4];
@@ -1673,13 +1673,13 @@ void *ovl2_func_800983b4(u8 *arg0, CsScript_u7 *arg1, u8 arg2, void *arg3, f32 a
     ovl2_D_800a1920.x *= 0.25f;
     ovl2_D_800a1920.y *= 0.25f;
     ovl2_D_800a1920.z *= 0.25f;
-    func_800180f0(arg3, aspect, aspect, 1.0f);
-    func_800183d4(rotMtx, &target, bank);
-    func_80018768(arg3, rotMtx);
-    func_80017e4c(arg3, ovl2_D_800a1920.x, ovl2_D_800a1920.y, ovl2_D_800a1920.z);
+    hal_MtxSetScale(arg3, aspect, aspect, 1.0f);
+    drive_trig_pair_step(rotMtx, &target, bank);
+    quat_to_matrix_convert_b(arg3, rotMtx);
+    vec3_add_inplace(arg3, ovl2_D_800a1920.x, ovl2_D_800a1920.y, ovl2_D_800a1920.z);
     D_801298ec = &ovl2_D_800a28f0;
     ovl2_D_800a28f0.pos = ovl2_D_800a1920;
-    func_8001700c(arg0 + 0x2C, arg3);
+    hal_MtxInverse(arg0 + 0x2C, arg3);
     ovl2_func_800a0144(&ovl2_D_800a1920, rotMtx);
     return &ovl2_D_800a1920;
 }
@@ -1687,9 +1687,9 @@ void *ovl2_func_800983b4(u8 *arg0, CsScript_u7 *arg1, u8 arg2, void *arg3, f32 a
 static const char s_ovl2_6264[] = "l_";
 
 Vec3 *ovl2_func_80098688(CsScript_u8 *script, u8 id, void *m, f32 t) {
-    extern void func_80017e4c(void *, f32, f32, f32);
-    extern void func_800180b0(void *, f32, f32, f32);
-    extern void func_80018768(void *, void *);
+    extern void vec3_add_inplace(void *, f32, f32, f32);
+    extern void cast_walk_rec_init_triple(void *, f32, f32, f32);
+    extern void quat_to_matrix_convert_b(void *, void *);
     extern CraftInfo ovl2_D_800a090c[];
     extern CsSlot_u8 *ovl2_D_800a28e0;
 
@@ -1746,19 +1746,19 @@ Vec3 *ovl2_func_80098688(CsScript_u8 *script, u8 id, void *m, f32 t) {
         scale = 1.0f;
     }
     ovl2_D_800a28e0[id].scale = scale;
-    func_800180b0(m, -pivot[0], -pivot[1], -pivot[2]);
+    cast_walk_rec_init_triple(m, -pivot[0], -pivot[1], -pivot[2]);
     if (ovl2_D_800a28e0[id].craft == 0x1A) {
         func_80017f78(m, 180.0f);
     } else if (ovl2_D_800a28e0[id].craft == 0x1B) {
         func_80017f78(m, 180.0f);
     }
-    func_800183d4(q, (Vec3 *)axis, angle);
-    func_80018768(m, q);
+    drive_trig_pair_step(q, (Vec3 *)axis, angle);
+    quat_to_matrix_convert_b(m, q);
     func_80017e80(m, scale, scale, scale);
     if (ovl2_D_800a28e0[id].craft == 0x1B) {
         func_80017e80(m, ovl2_D_800a1b10, ovl2_D_800a1b10, ovl2_D_800a1b10);
     }
-    func_80017e4c(m, pivot[0] + ovl2_D_800a1930.x, pivot[1] + ovl2_D_800a1930.y, pivot[2] + ovl2_D_800a1930.z);
+    vec3_add_inplace(m, pivot[0] + ovl2_D_800a1930.x, pivot[1] + ovl2_D_800a1930.y, pivot[2] + ovl2_D_800a1930.z);
     return &ovl2_D_800a1930;
 }
 
@@ -1777,11 +1777,11 @@ static const char s_ovl2_627c[] = "***";
 static const char s_ovl2_6280[] = "pl_crafts/rmobil";
 
 void ovl2_func_80098c1c(CsScript_u9 *script, u8 level, u8 pass) {
-    extern s32 func_80007d2c(void *, const void *);
-    extern s32 func_80007e08(const void *, const void *);
-    extern void func_8004dcec(const void *, void *, s32, u32);
-    extern ModelInst_u9 *func_8004e714(const void *);
-    extern void *func_80059200(const void *, u32);
+    extern s32 name_table_entry_walk(void *, const void *);
+    extern s32 string_compare_strlen_bound(const void *, const void *);
+    extern void hob_model_load(const void *, void *, s32, u32);
+    extern ModelInst_u9 *hob_inst_create(const void *);
+    extern void *Data_LoadResourceEx(const void *, u32);
     extern CsCraftInfo ovl2_D_800a090c[];
     extern CsShadowInfo ovl2_D_800a148c[];
     extern CsSlot_u9 *ovl2_D_800a28e0;
@@ -1804,7 +1804,7 @@ void ovl2_func_80098c1c(CsScript_u9 *script, u8 level, u8 pass) {
         if (!(script->objects[i].flags & 0x80)) {
             continue;
         }
-        func_80007d2c(path, script->objects[i].model);
+        name_table_entry_walk(path, script->objects[i].model);
         path[ovl2_D_800a28e0[i].nameEnd + 1] = 0;
         k = func_8002bca0(path) - 1;
         for (; k >= 0; k--) {
@@ -1819,7 +1819,7 @@ void ovl2_func_80098c1c(CsScript_u9 *script, u8 level, u8 pass) {
         if (!bytes_differ((const u8 *)&path[k], (const u8 *)(char *)s_ovl2_6264, 2)) {
             k += 2;
         }
-        func_80007d2c(name, path);
+        name_table_entry_walk(name, path);
         for (j = k; (u32)j < (u32)func_8002bca0(&name[k]); j++) {
             if ((u8)(name[j] - 'A') < 26) {
                 name[j] |= 0x20;
@@ -1827,8 +1827,8 @@ void ovl2_func_80098c1c(CsScript_u9 *script, u8 level, u8 pass) {
             j++;
         }
         lod_index = 0;
-        while (func_80007e08(ovl2_D_800a090c[lod_index].name, (char *)s_ovl2_627c) != 0) {
-            if (func_80007e08(&name[k], ovl2_D_800a090c[lod_index].name) == 0) {
+        while (string_compare_strlen_bound(ovl2_D_800a090c[lod_index].name, (char *)s_ovl2_627c) != 0) {
+            if (string_compare_strlen_bound(&name[k], ovl2_D_800a090c[lod_index].name) == 0) {
                 break;
             }
             lod_index++;
@@ -1838,19 +1838,19 @@ void ovl2_func_80098c1c(CsScript_u9 *script, u8 level, u8 pass) {
             const void *pkg = (func_8002bca0(ovl2_D_800a090c[lod_index].package) != 0) ? (const void *)ovl2_D_800a090c[lod_index].package : (const void *)path;
             u8 q;
 
-            if (level == 0x13 && (D_80121728 & 2) && func_80007e08(pkg, (char *)s_ovl2_612c) == 0) {
+            if (level == 0x13 && (D_80121728 & 2) && string_compare_strlen_bound(pkg, (char *)s_ovl2_612c) == 0) {
                 pkg = (char *)s_ovl2_6280;
             }
             for (q = 0; q < nloaded; q++) {
-                if (func_80007e08(loaded[q], pkg) == 0) {
+                if (string_compare_strlen_bound(loaded[q], pkg) == 0) {
                     found = 1;
                     break;
                 }
             }
             if (!found && pass == 0) {
-                func_8004dcec(pkg, NULL, (ovl2_D_800a090c[lod_index].flags & 0x40) != 0,
+                hob_model_load(pkg, NULL, (ovl2_D_800a090c[lod_index].flags & 0x40) != 0,
                               (ovl2_D_800a090c[lod_index].flags & 0x20) ? 0x10000 : 0);
-                func_80007d2c(loaded[nloaded], pkg);
+                name_table_entry_walk(loaded[nloaded], pkg);
                 nloaded++;
             }
         }
@@ -1860,16 +1860,16 @@ void ovl2_func_80098c1c(CsScript_u9 *script, u8 level, u8 pass) {
         ovl2_D_800a28e0[i].craft = lod_index;
         ovl2_D_800a28e0[i].flags = (u8)ovl2_D_800a090c[lod_index].flags;
         if (ovl2_D_800a28e0[i].flags & 0x10) {
-            ovl2_D_800a28e0[i].simpleInstance = func_8004eb9c(&name[k]);
+            ovl2_D_800a28e0[i].simpleInstance = hob_inst_create_cloned_mesh(&name[k]);
             ovl2_D_800a28e0[i].instance = ovl2_D_800a28e0[i].simpleInstance;
             ovl2_D_800a28e0[i].instance->def->root->objects->flags &= ~8;
             ovl2_D_800a28e0[i].simpleInstance->singleObjFlags &= ~8;
         } else {
-            ovl2_D_800a28e0[i].instance = func_8004e714(&name[k]);
+            ovl2_D_800a28e0[i].instance = hob_inst_create(&name[k]);
             ovl2_D_800a28e0[i].simpleInstance = NULL;
             if (ovl2_D_800a28e0[i].flags & 0x20) {
                 if (!(ovl2_D_800a28e0[i].flags & 0x40)) {
-                    func_80050dc0(ovl2_D_800a28e0[i].instance, NULL, 0x10000, 0);
+                    Model_SetDrawFlags(ovl2_D_800a28e0[i].instance, NULL, 0x10000, 0);
                 }
             }
             func_80065e08(ovl2_D_800a28e0[i].glows, ovl2_D_800a28e0[i].instance);
@@ -1880,7 +1880,7 @@ void ovl2_func_80098c1c(CsScript_u9 *script, u8 level, u8 pass) {
             ovl2_D_800a28e0[i].craftFX = func_8004bd04(ovl2_D_800a28e0[i].instance);
         }
         if (ovl2_D_800a28e0[i].flags & 4) {
-            ovl2_D_800a28e0[i].shadow = func_80060798(ovl2_D_800a148c[lod_index].width,
+            ovl2_D_800a28e0[i].shadow = shadow_mesh_alloc(ovl2_D_800a148c[lod_index].width,
                                                       ovl2_D_800a148c[lod_index].length,
                                                       ovl2_D_800a148c[lod_index].material);
             ovl2_D_800a28e0[i].shadow->fadeHeight = 7.0f;
@@ -1889,16 +1889,16 @@ void ovl2_func_80098c1c(CsScript_u9 *script, u8 level, u8 pass) {
         ovl2_D_800a28e0[i].anim = 0xFFFF;
         if (ovl2_D_800a090c[lod_index].animFile[0] != 0) {
             if (ovl2_D_800a1b20[lod_index] == NULL) {
-                ovl2_D_800a1b20[lod_index] = func_80059200(ovl2_D_800a090c[lod_index].animFile, 0x10);
-                func_8007a610(ovl2_D_800a1b20[lod_index]);
+                ovl2_D_800a1b20[lod_index] = Data_LoadResourceEx(ovl2_D_800a090c[lod_index].animFile, 0x10);
+                asys_Relocate(ovl2_D_800a1b20[lod_index]);
             }
-            ovl2_D_800a28e0[i].anim = func_8007a540(ovl2_D_800a28e0[i].instance->child, ovl2_D_800a1b20[lod_index]);
-            ovl2_D_800a28e0[i].animTrack = func_8007a858(ovl2_D_800a28e0[i].anim, 0);
-            func_8007ac98(ovl2_D_800a28e0[i].anim, 1.0f);
+            ovl2_D_800a28e0[i].anim = asys_Create(ovl2_D_800a28e0[i].instance->child, ovl2_D_800a1b20[lod_index]);
+            ovl2_D_800a28e0[i].animTrack = asys_EnableTrack(ovl2_D_800a28e0[i].anim, 0);
+            asys_SetLength(ovl2_D_800a28e0[i].anim, 1.0f);
         }
         if ((ovl2_D_800a28e0[i].flags & 8) && !(D_80121720 & 1)) {
-            func_80050dc0(ovl2_D_800a28e0[i].instance, NULL, 0x20000000, 0);
-            func_80050e78(ovl2_D_800a28e0[i].instance);
+            Model_SetDrawFlags(ovl2_D_800a28e0[i].instance, NULL, 0x20000000, 0);
+            Particle_UncacheModel(ovl2_D_800a28e0[i].instance);
         }
         if (ovl2_D_800a28e0[i].craft == 0xE) {
             func_80071fc0(NULL, ovl2_D_800a28e0[i].instance);
@@ -1961,7 +1961,7 @@ static inline void unlink_node(CsNode **root, CsNode *node) {
 }
 
 void ovl2_func_800993f0(HalView_u10 *view, CsScript_u10 *script, f32 dt, f32 glowDt) {
-    extern void func_80051578(f32 *, void *);
+    extern void matrix_scatter_copy_orthonormalize(f32 *, void *);
     extern ShadowInfo ovl2_D_800a148c[];
     extern u8 ovl2_D_800a19e0[];
     extern CsSlot_u10 *ovl2_D_800a28e0;
@@ -2010,10 +2010,10 @@ void ovl2_func_800993f0(HalView_u10 *view, CsScript_u10 *script, f32 dt, f32 glo
                 link_node(&ovl2_D_800a28e0[i].instance->nodes[0], &ovl2_D_800a28e0[rec & 0x3F].node);
             }
             if ((ovl2_D_800a28e0[i].flags & 4) && ovl2_D_800a28e0[i].hidden == 0) {
-                func_80051578(frame, ovl2_D_800a28e0[i].world);
+                matrix_scatter_copy_orthonormalize(frame, ovl2_D_800a28e0[i].world);
                 frame[0] += ovl2_D_800a148c[ovl2_D_800a28e0[i].craft].offsetX;
                 frame[2] += ovl2_D_800a148c[ovl2_D_800a28e0[i].craft].offsetZ;
-                func_80060948(ovl2_D_800a19a4, view, frame, ovl2_D_800a28e0[i].shadow);
+                shadow_mesh_submit(ovl2_D_800a19a4, view, frame, ovl2_D_800a28e0[i].shadow);
             }
         } else {
             if ((rec & 0x3F) == 0x3F) {
@@ -2035,14 +2035,14 @@ void ovl2_func_800993f0(HalView_u10 *view, CsScript_u10 *script, f32 dt, f32 glo
     for (i = 0; i < script->numObjects; i++) {
         if (script->objects[i].flags & 0x80) {
             CsSlot_u10 *sl = (CsSlot_u10 *)((u32)(i * sizeof(CsSlot_u10)) + (u32)ovl2_D_800a28e0);
-            if (!func_8001780c(view, view->matrix, sl->pos,
+            if (!frustum_sphere_test(view, view->matrix, sl->pos,
                                sl->instance->def->sphereScale * sl->scale, &depth) ||
                 ovl2_D_800a28e0[i].hidden != 0) {
                 unlink_node(&view->root, &ovl2_D_800a28e0[i].instance->nodes[0]);
             } else {
                 if (ovl2_D_800a28e0[i].anim != 0xFFFF) {
-                    func_8007aa48(ovl2_D_800a28e0[i].anim, func_80017dc0(dt * ovl2_D_800a28e0[i].animSpeed, 1.0f));
-                    func_8007aea8(ovl2_D_800a28e0[i].anim);
+                    asys_SetTime(ovl2_D_800a28e0[i].anim, float_fmod_wrap(dt * ovl2_D_800a28e0[i].animSpeed, 1.0f));
+                    asys_Apply(ovl2_D_800a28e0[i].anim);
                 }
                 if (ovl2_D_800a28e0[i].flags & 1) {
                     func_8004b780(ovl2_D_800a28e0[i].craftFX, ovl2_D_800a29e8, 6.0f);
@@ -2069,11 +2069,11 @@ static const GunNames s_ovl2_62c0 = {{s_ovl2_62b0, s_ovl2_62b4, s_ovl2_62b8, s_o
 static const Vec3 s_ovl2_62d0 = {1.0f, 1.0f, 1.0f};
 
 u8 ovl2_func_80099980(CsScript_u11 *script, u32 id, u8 a, f32 b, u8 c) {
-    extern void func_800188d0(Vec3 *);
+    extern void hal_VecNormalize(Vec3 *);
     extern void func_8003cb48(f32, f32);
-    extern void func_80051578(f32 *, void *);
+    extern void matrix_scatter_copy_orthonormalize(f32 *, void *);
     extern void func_80066b2c(Vec3 *, Vec3 *, f32, s32, s32, s32);
-    extern void func_80066e00(Vec3 *, f32, f32);
+    extern void vec3_scale_random_range(Vec3 *, f32, f32);
     extern void func_80066e84(Vec3 *, Vec3 *, f32, f32, f32);
     extern void func_80067184(s32, Vec3 *, Vec3 *, CsFlashColor *, f32, f32, f32, f32);
     extern void func_8008d91c(u8, u16, s32);
@@ -2106,7 +2106,7 @@ u8 ovl2_func_80099980(CsScript_u11 *script, u32 id, u8 a, f32 b, u8 c) {
         switch (ev->kind) {
         case 0:
             if (c == 0) {
-                func_8005b934(ev->arg[0], (ev->arg[1] == 0) ? 0x7F : (u8)ev->arg[1], 0.0f, 3);
+                Speech_Queue(ev->arg[0], (ev->arg[1] == 0) ? 0x7F : (u8)ev->arg[1], 0.0f, 3);
             }
             break;
         case 4:
@@ -2127,11 +2127,11 @@ u8 ovl2_func_80099980(CsScript_u11 *script, u32 id, u8 a, f32 b, u8 c) {
             f32 scale = (ev->arg[1] == 0) ? 1.0f : ((f32)ev->arg[1] / 500.0f);
             switch (ev->arg[2]) {
             case 0:
-                func_80058ba0(&ovl2_D_800a28e0[ev->arg[0]].pos, scale);
+                ion_spark_spawn(&ovl2_D_800a28e0[ev->arg[0]].pos, scale);
                 func_80056438(&ovl2_D_800a28e0[ev->arg[0]].pos);
                 break;
             case 1:
-                func_8006c0a0(&ovl2_D_800a28e0[ev->arg[0]].pos, 0xFFFF, scale, 0);
+                spark_arc_actor_spawn(&ovl2_D_800a28e0[ev->arg[0]].pos, 0xFFFF, scale, 0);
                 break;
             case 2:
                 func_80067184(0, &ovl2_D_800a28e0[ev->arg[0]].pos, &up, &color, 0.5f, scale, 1.5f, 0.7f);
@@ -2144,7 +2144,7 @@ u8 ovl2_func_80099980(CsScript_u11 *script, u32 id, u8 a, f32 b, u8 c) {
                 for (k = 0; k < 8; k++) {
                     f32 spin, life;
                     func_80066b2c(&dir, &vel, 1.0f, 0xF, 0x4B, k * 0x2D);
-                    func_80066e00(&vel, 0.3f, 0.8f);
+                    vec3_scale_random_range(&vel, 0.3f, 0.8f);
                     spin = (((f32)(func_80003b60() & 0x7F) - 64.0f) / 12.8f) + 14.0f;
                     life = (((f32)(func_80003b60() & 0x7F) - 64.0f) / 256.0f) + 0.7f;
                     func_80066e84(&ovl2_D_800a28e0[ev->arg[0]].pos, &vel, spin, life, 0.8f);
@@ -2152,7 +2152,7 @@ u8 ovl2_func_80099980(CsScript_u11 *script, u32 id, u8 a, f32 b, u8 c) {
                 break;
             }
             case 4:
-                func_8006c388(&ovl2_D_800a28e0[ev->arg[0]].pos, scale / 10.0f, scale, scale / 10.0f, scale, 1.0f);
+                water_splash_spawn(&ovl2_D_800a28e0[ev->arg[0]].pos, scale / 10.0f, scale, scale / 10.0f, scale, 1.0f);
                 break;
             }
             break;
@@ -2171,7 +2171,7 @@ u8 ovl2_func_80099980(CsScript_u11 *script, u32 id, u8 a, f32 b, u8 c) {
             if (ovl2_D_800a29f0[ev->arg[2]] == -1) {
                 u16 song = ovl2_D_800a0794[ev->arg[0] * 2];
                 s32 grp = ovl2_func_800a001c(song);
-                s32 seq = func_800847e8((u16)grp, song, func_8005b468(song), NULL);
+                s32 seq = sndSeqPlay((u16)grp, song, func_8005b468(song), NULL);
                 if (seq != -1) {
                     ovl2_D_800a29f0[ev->arg[2]] = seq;
                     sndSeqVolume((ev->arg[1] == 0) ? 0x7F : (u8)ev->arg[1], ovl2_D_800a069e, ovl2_D_800a29f0[ev->arg[2]], 0);
@@ -2195,14 +2195,14 @@ u8 ovl2_func_80099980(CsScript_u11 *script, u32 id, u8 a, f32 b, u8 c) {
                 if (ovl2_D_800a28e0[ev->arg[0]].instance != NULL) {
                     speed = (ev->arg[2] == 0) ? 2.5f : ((f32)ev->arg[2] / 10.0f);
                     if (ev->arg[1] == 0xD) {
-                        func_80051578(frame, ovl2_D_800a28e0[ev->arg[0]].world);
+                        matrix_scatter_copy_orthonormalize(frame, ovl2_D_800a28e0[ev->arg[0]].world);
                         frame[9] = 0.0f;
                         frame[10] = 0.0f;
                         frame[11] = 0.0f;
                         frame[0] += 0.0f;
                         frame[1] += 0.1f;
                         frame[2] += 0.0f;
-                        func_80055c10(ev->arg[1], 0xFFFF, frame, &params, 1, speed, 1.0f);
+                        weapon_fire_projectile(ev->arg[1], 0xFFFF, frame, &params, 1, speed, 1.0f);
                     } else {
                         if (D_80121740 == 0x13) {
                             params.x *= 2.0f;
@@ -2211,15 +2211,15 @@ u8 ovl2_func_80099980(CsScript_u11 *script, u32 id, u8 a, f32 b, u8 c) {
                         }
                         for (k = 0; k < 8; k++) {
                             if (ovl2_func_800a02b0(ovl2_D_800a28e0[ev->arg[0]].instance, names.names[k >> 1], k & 1) &&
-                                func_8004fbc4(ovl2_D_800a28e0[ev->arg[0]].instance, names.names[k >> 1], k & 1, frame, NULL, 0) != 0) {
+                                hob_inst_get_hardpoint(ovl2_D_800a28e0[ev->arg[0]].instance, names.names[k >> 1], k & 1, frame, NULL, 0) != 0) {
                                 frame[9] = 0.0f;
                                 frame[10] = 0.0f;
                                 frame[11] = 0.0f;
                                 if (ovl2_D_800a28e0[ev->arg[0]].craft == 0xB) {
                                     frame[4] = 0.5f;
-                                    func_800188d0((Vec3 *)&frame[3]);
+                                    hal_VecNormalize((Vec3 *)&frame[3]);
                                 }
-                                func_80055c10(ev->arg[1], 0xFFFF, frame, &params, 1, speed, 1.0f);
+                                weapon_fire_projectile(ev->arg[1], 0xFFFF, frame, &params, 1, speed, 1.0f);
                             }
                         }
                     }
@@ -2247,7 +2247,7 @@ u8 ovl2_func_80099980(CsScript_u11 *script, u32 id, u8 a, f32 b, u8 c) {
             break;
         case 12:
             if (ovl2_D_800a2a00[ev->arg[0]] != -1) {
-                func_8008dc34(ovl2_D_800a2a00[ev->arg[0]]);
+                sndFXKeyOff(ovl2_D_800a2a00[ev->arg[0]]);
                 ovl2_D_800a2a00[ev->arg[0]] = -1;
             }
             break;
@@ -2335,7 +2335,7 @@ void ovl2_func_8009a56c(CsScript_u12 *script) {
             }
             if ((r->arg[0] & 0x20000) != 0x20000) {
                 snd = ovl2_D_800a0794[r->arg[0] & 0xFFFF].key;
-                func_8005afcc(D_801294f0, snd);
+                sound_load_song_data(D_801294f0, snd);
                 ovl2_D_800a2e80[ovl2_D_800a2ec4] = snd;
                 ovl2_D_800a2ec4++;
                 for (j = i + 1; j < script->numEvents; j++) {
@@ -2358,7 +2358,7 @@ void ovl2_func_8009a56c(CsScript_u12 *script) {
 }
 
 void ovl2_func_8009a87c(CsScript_u13 *script) {
-    extern void func_80017e0c(HalMatrix *);
+    extern void hal_MtxIdentity(HalMatrix *);
     extern CsSlot_u13 *ovl2_D_800a28e0;
 
     s16 i;
@@ -2373,7 +2373,7 @@ void ovl2_func_8009a87c(CsScript_u13 *script) {
             ovl2_D_800a28e0[i].pos.x = 0.0f;
             ovl2_D_800a28e0[i].pos.y = 0.0f;
             ovl2_D_800a28e0[i].pos.z = 0.0f;
-            func_80017e0c(&ovl2_D_800a28e0[i].world);
+            hal_MtxIdentity(&ovl2_D_800a28e0[i].world);
             continue;
         }
         node = ovl2_D_800a28e0[i].instance->nodes;
@@ -2382,7 +2382,7 @@ void ovl2_func_8009a87c(CsScript_u13 *script) {
             if (node->parent == NULL) break;
             node = node->parent;
         }
-        func_80017e0c(&ovl2_D_800a28e0[i].world);
+        hal_MtxIdentity(&ovl2_D_800a28e0[i].world);
         for (k = n; k >= 0; k--) {
             HalMatrix tmp = ovl2_D_800a28e0[i].world;
             func_80013c14(&tmp, mats[k], &ovl2_D_800a28e0[i].world);
@@ -2446,11 +2446,11 @@ void ovl2_func_8009aa8c(HalView_u14 *view, u8 level, u8 type) {
     D_801288cc = func_80004f24((char *)s_ovl2_63b8);
     func_80035290(2);
     func_80035930();
-    func_80037124();
+    actor_pool_init();
     func_80053e30();
     func_8005ae00();
     func_8004d080((char *)s_ovl2_63c0);
-    func_8004d230();
+    Subtitles_Init();
     func_8004da40(0, -4);
     view->lights = NULL;
     view->bitmaps = NULL;
@@ -2462,9 +2462,9 @@ void ovl2_func_8009aa8c(HalView_u14 *view, u8 level, u8 type) {
     view->fovDeg = 65.0f;
     view->zNear = 0.1171875f;
     view->zFar = 93.75f;
-    func_80012a50(1);
-    ovl2_D_800a1adc = func_80058fec(4);
-    ovl2_D_800a1ae0 = func_80058fec(4);
+    hal_SetDefaultRenderMode(1);
+    ovl2_D_800a1adc = LayerPool_Create(4);
+    ovl2_D_800a1ae0 = LayerPool_Create(4);
 }
 
 void ovl2_func_8009ad4c(CsScript_u15 *script, f32 *view) {
@@ -2472,7 +2472,7 @@ void ovl2_func_8009ad4c(CsScript_u15 *script, f32 *view) {
     extern Vec3f ovl2_D_800a2a20;
     extern u8 ovl2_D_800a2a30[];
     extern void *func_80007ff0(void *dst, s32 val, u32 n);
-    extern u32 func_800864bc(void *em, Vec3f *pos, Vec3f *dir, f32 maxDis, f32 comp, u32 flags, u16 fxId, u8 maxVol, u8 minVol);
+    extern u32 sndAddEmitter(void *em, Vec3f *pos, Vec3f *dir, f32 maxDis, f32 comp, u32 flags, u16 fxId, u8 maxVol, u8 minVol);
 
     Vec3f eye;
     Vec3f dir;
@@ -2486,48 +2486,48 @@ void ovl2_func_8009ad4c(CsScript_u15 *script, f32 *view) {
             ovl2_D_800a28e0[i].volume = 0;
             switch (ovl2_D_800a28e0[i].craft) {
                 case 0:
-                    func_800864bc(&ovl2_D_800a28e0[i].sound, &ovl2_D_800a28e0[i].pos, &still, 10.0f, 0.3f, 0xF, 0x0E, 0x78, 0);
+                    sndAddEmitter(&ovl2_D_800a28e0[i].sound, &ovl2_D_800a28e0[i].pos, &still, 10.0f, 0.3f, 0xF, 0x0E, 0x78, 0);
                     ovl2_D_800a28e0[i].volume = 0x5A;
                     break;
                 case 4:
-                    func_800864bc(&ovl2_D_800a28e0[i].sound, &ovl2_D_800a28e0[i].pos, &still, 10.0f, 0.0f, 0xF, 0x12, 0x78, 0);
+                    sndAddEmitter(&ovl2_D_800a28e0[i].sound, &ovl2_D_800a28e0[i].pos, &still, 10.0f, 0.0f, 0xF, 0x12, 0x78, 0);
                     ovl2_D_800a28e0[i].volume = 0x5A;
                     break;
                 case 1:
-                    func_800864bc(&ovl2_D_800a28e0[i].sound, &ovl2_D_800a28e0[i].pos, &still, 10.0f, 0.3f, 0xF, 0x11, 0x78, 0);
+                    sndAddEmitter(&ovl2_D_800a28e0[i].sound, &ovl2_D_800a28e0[i].pos, &still, 10.0f, 0.3f, 0xF, 0x11, 0x78, 0);
                     ovl2_D_800a28e0[i].volume = 0x64;
                     break;
                 case 2:
-                    func_800864bc(&ovl2_D_800a28e0[i].sound, &ovl2_D_800a28e0[i].pos, &still, 10.0f, 0.5f, 0xF, 0x0D, 0x78, 0);
+                    sndAddEmitter(&ovl2_D_800a28e0[i].sound, &ovl2_D_800a28e0[i].pos, &still, 10.0f, 0.5f, 0xF, 0x0D, 0x78, 0);
                     ovl2_D_800a28e0[i].volume = 0x64;
                     break;
                 case 3:
-                    func_800864bc(&ovl2_D_800a28e0[i].sound, &ovl2_D_800a28e0[i].pos, &still, 10.0f, 0.3f, 0xF, 0x10, 0x78, 0);
+                    sndAddEmitter(&ovl2_D_800a28e0[i].sound, &ovl2_D_800a28e0[i].pos, &still, 10.0f, 0.3f, 0xF, 0x10, 0x78, 0);
                     ovl2_D_800a28e0[i].volume = 0x64;
                     break;
                 case 5:
-                    func_800864bc(&ovl2_D_800a28e0[i].sound, &ovl2_D_800a28e0[i].pos, &still, 12.0f, 0.6f, 0xF, 0x2D, 0x78, 0);
+                    sndAddEmitter(&ovl2_D_800a28e0[i].sound, &ovl2_D_800a28e0[i].pos, &still, 12.0f, 0.6f, 0xF, 0x2D, 0x78, 0);
                     ovl2_D_800a28e0[i].volume = 0x78;
                     break;
                 case 6:
-                    func_800864bc(&ovl2_D_800a28e0[i].sound, &ovl2_D_800a28e0[i].pos, &still, 10.0f, 0.7f, 0xF, 0x6E, 0x5A, 0);
+                    sndAddEmitter(&ovl2_D_800a28e0[i].sound, &ovl2_D_800a28e0[i].pos, &still, 10.0f, 0.7f, 0xF, 0x6E, 0x5A, 0);
                     ovl2_D_800a28e0[i].volume = 0x6E;
                     break;
                 case 7:
                 case 8:
                 case 9:
                 case 10:
-                    func_800866c0(&ovl2_D_800a28e0[i].sound, &ovl2_D_800a28e0[i].pos, &still, 21.0f, 0.6f, 0xF, 6, 1, 0x7F, 0x28);
+                    sndAddEmitterEx(&ovl2_D_800a28e0[i].sound, &ovl2_D_800a28e0[i].pos, &still, 21.0f, 0.6f, 0xF, 6, 1, 0x7F, 0x28);
                     ovl2_D_800a28e0[i].volume = 0x7F;
                     break;
                 case 15:
                 case 16:
                 case 17:
-                    func_800866c0(&ovl2_D_800a28e0[i].sound, &ovl2_D_800a28e0[i].pos, &still, 10.0f, 0.4f, 0xF, 0x38, 1, 0x5A, 0x28);
+                    sndAddEmitterEx(&ovl2_D_800a28e0[i].sound, &ovl2_D_800a28e0[i].pos, &still, 10.0f, 0.4f, 0xF, 0x38, 1, 0x5A, 0x28);
                     ovl2_D_800a28e0[i].volume = 0x78;
                     break;
                 case 14:
-                    func_800866c0(&ovl2_D_800a28e0[i].sound, &ovl2_D_800a28e0[i].pos, &still, 34.0f, 0.8f, 0xF, 0x37, 1, 0x7F, 0x50);
+                    sndAddEmitterEx(&ovl2_D_800a28e0[i].sound, &ovl2_D_800a28e0[i].pos, &still, 34.0f, 0.8f, 0xF, 0x37, 1, 0x7F, 0x50);
                     ovl2_D_800a28e0[i].volume = 0x7F;
                     break;
             }
@@ -2542,7 +2542,7 @@ void ovl2_func_8009ad4c(CsScript_u15 *script, f32 *view) {
     up.x = -view[1];
     up.y = -view[4];
     up.z = -view[7];
-    func_80086074(ovl2_D_800a2a30, &eye, &dir, &dir, &up, 2.0f, 2.0f, 50.0f, 1, 0x7F);
+    sndAddListener(ovl2_D_800a2a30, &eye, &dir, &dir, &up, 2.0f, 2.0f, 50.0f, 1, 0x7F);
     ovl2_D_800a2a20 = eye;
 }
 
@@ -2572,7 +2572,7 @@ void ovl2_func_8009b184(CsScript_u16 *script, HalMatrix *view, f32 dt) {
         vel.z = 0.0f;
     }
     ovl2_D_800a2a20 = pos;
-    len = func_800188a4(&vel);
+    len = vec3_length(&vel);
     if (len > 50.0f) {
         f32 scale = 50.0f / (len * 1.5f);
         vel.x *= scale;
@@ -2585,7 +2585,7 @@ void ovl2_func_8009b184(CsScript_u16 *script, HalMatrix *view, f32 dt) {
     up.x = -view->m[0][1];
     up.y = -view->m[1][1];
     up.z = -view->m[2][1];
-    func_80086234(ovl2_D_800a2a30, &pos, &vel, &fwd, &up, 0x7F);
+    sndUpdateListener(ovl2_D_800a2a30, &pos, &vel, &fwd, &up, 0x7F);
 
     for (i = 0; i < script->numObjects; i++) {
         if (ovl2_D_800a28e0[i].flags & 2) {
@@ -2602,7 +2602,7 @@ void ovl2_func_8009b184(CsScript_u16 *script, HalMatrix *view, f32 dt) {
                 ev.y *= invDt;
                 ev.z *= invDt;
             }
-            func_80086958(slot->sound, sp, &ev, (u8)(u32)vol);
+            sndUpdateEmitter(slot->sound, sp, &ev, (u8)(u32)vol);
             ovl2_D_800a28e0[i].prevPos = ovl2_D_800a28e0[i].pos;
         }
     }
@@ -2632,7 +2632,7 @@ void ovl2_func_8009b4bc(void) {
                 void *infoB;
                 void *nodeA = func_80050c98(ovl2_D_800a28e0[craft].instance, (char *)s_ovl2_6458, &infoA);
                 void *nodeB = func_80050c98(ovl2_D_800a28e0[craft].instance, (char *)s_ovl2_6464, &infoB);
-                ovl2_func_8009fc28(nodeA, nodeB, infoA, infoB, angle);
+                hob_node_build_xform_mtx(nodeA, nodeB, infoA, infoB, angle);
                 break;
             }
             }
@@ -2658,7 +2658,7 @@ void ovl2_func_8009b620(f32 dt) {
             } else if (k < 0.0f) {
                 k = 0.0f;
             }
-            k = func_8005ad34(k);
+            k = math_ease_in_out_quad(k);
             switch (type) {
             case 2:
             case 15:
@@ -2668,7 +2668,7 @@ void ovl2_func_8009b620(f32 dt) {
                 void *infoB;
                 void *nodeA = func_80050c98(ovl2_D_800a28e0[s->slot].instance, (char *)s_ovl2_6458, &infoA);
                 void *nodeB = func_80050c98(ovl2_D_800a28e0[s->slot].instance, (char *)s_ovl2_6464, &infoB);
-                ovl2_func_8009fc28(nodeA, nodeB, infoA, infoB, angle);
+                hob_node_build_xform_mtx(nodeA, nodeB, infoA, infoB, angle);
                 break;
             }
             default:
@@ -2695,8 +2695,8 @@ static const char s_ovl2_6510[] = "fueltnk_dst";
 
 u8 ovl2_func_8009b818(const char *name, char *dst, void *obj, u8 c) {
     extern u8 D_80121710;
-    extern s32 func_80007e08(const char *a, const char *b);
-    extern void func_80066e00(f32 *v, f32 lo, f32 hi);
+    extern s32 string_compare_strlen_bound(const char *a, const char *b);
+    extern void vec3_scale_random_range(f32 *v, f32 lo, f32 hi);
 
     u8 isTurret;
     u8 isBuilding;
@@ -2705,31 +2705,31 @@ u8 ovl2_func_8009b818(const char *name, char *dst, void *obj, u8 c) {
     isTurret = 0;
     isBuilding = 0;
     if (ovl2_D_800a1b04 != 0) {
-        if (func_80007e08((char *)s_ovl2_647c, name) == 0) {
+        if (string_compare_strlen_bound((char *)s_ovl2_647c, name) == 0) {
             if (dst != NULL) {
                 __builtin_memcpy(dst, (char *)s_ovl2_6488, 13);
             }
             isTurret = 1;
         }
-        if (func_80007e08((char *)s_ovl2_6498, name) == 0) {
+        if (string_compare_strlen_bound((char *)s_ovl2_6498, name) == 0) {
             if (dst != NULL) {
                 __builtin_memcpy(dst, (char *)s_ovl2_6488, 13);
             }
             isTurret = 1;
         }
-        if (func_80007e08((char *)s_ovl2_64a4, name) == 0) {
+        if (string_compare_strlen_bound((char *)s_ovl2_64a4, name) == 0) {
             if (dst != NULL) {
                 __builtin_memcpy(dst, (char *)s_ovl2_64b0, 11);
             }
             isTurret = 1;
         }
-        if (func_80007e08((char *)s_ovl2_64bc, name) == 0) {
+        if (string_compare_strlen_bound((char *)s_ovl2_64bc, name) == 0) {
             if (dst != NULL) {
                 __builtin_memcpy(dst, (char *)s_ovl2_64c8, 10);
             }
             isTurret = 1;
         }
-        if (func_80007e08((char *)s_ovl2_64d4, name) == 0) {
+        if (string_compare_strlen_bound((char *)s_ovl2_64d4, name) == 0) {
             if (dst != NULL) {
                 __builtin_memcpy(dst, (char *)s_ovl2_64e0, 10);
             }
@@ -2780,22 +2780,22 @@ u8 ovl2_func_8009b818(const char *name, char *dst, void *obj, u8 c) {
         v[0] = 0.3f;
         v[1] = 1.0f;
         v[2] = 0.2f;
-        func_80066e00(v, 0.8f, 1.5f);
+        vec3_scale_random_range(v, 0.8f, 1.5f);
         ovl2_func_8009d73c(0, 5, obj, v);
     }
     return isTurret;
 }
 
 static inline GameObj *find_building(const char *targetName, u16 list, u16 *outId) {
-    extern s32 func_80007e08(const char *, const char *);
+    extern s32 string_compare_strlen_bound(const char *, const char *);
     extern u16 func_80036ff8(u16, void *);
 
     u8 iter[8];
     u16 id;
 
-    for (id = func_80036ff8(list, iter); id != 0xFFFF; id = func_800362c4(iter)) {
-        GameObj *obj = func_8003750c(id);
-        if (obj != NULL && obj->meta != NULL && func_80007e08(targetName, obj->meta->name) == 0) {
+    for (id = func_80036ff8(list, iter); id != 0xFFFF; id = List_Next(iter)) {
+        GameObj *obj = Obj_Get(id);
+        if (obj != NULL && obj->meta != NULL && string_compare_strlen_bound(targetName, obj->meta->name) == 0) {
             if (outId != NULL) {
                 *outId = id;
             }
@@ -2813,10 +2813,10 @@ static const char s_ovl2_656c[] = "cb_trns8";
 static const char s_ovl2_6578[] = "b_20sb_hi";
 
 void ovl2_func_8009bc50(CsEvent_u20 *ev) {
-    extern f32 func_800188d0(Vec3_u20 *);
-    extern void func_80035cac(u16, s32, ObjHitMsg *);
+    extern f32 hal_VecNormalize(Vec3_u20 *);
+    extern void actor_send_msg(u16, s32, ObjHitMsg *);
     extern void func_80066b2c(Vec3_u20 *, Vec3_u20 *, f32, s32, s32, s32);
-    extern void func_80066e00(Vec3_u20 *, f32, f32);
+    extern void vec3_scale_random_range(Vec3_u20 *, f32, f32);
     extern void func_80066e84(Vec3_u20 *, Vec3_u20 *, f32, f32, f32);
     extern void func_80067184(s32, Vec3_u20 *, Vec3_u20 *, Color4_u20 *, f32, f32, f32, f32);
     extern CsSlot_u20 *ovl2_D_800a28e0;
@@ -2873,7 +2873,7 @@ void ovl2_func_8009bc50(CsEvent_u20 *ev) {
             func_80067184(0, &msg.pos, &msg.up, &color, 0.5f, 14.0f, 1.5f, 1.4f);
             func_80067184(0, &msg.pos, &msg.up, &color, 0.5f, 13.0f, 1.5f, 2.1f);
             func_80067184(2, &msg.pos, &msg.up, &color, 0.5f, 12.0f, 0.75f, 0.25f);
-            func_80035cac(id, 5, &msg);
+            actor_send_msg(id, 5, &msg);
         }
         /* fall through */
     case 3:
@@ -2891,13 +2891,13 @@ void ovl2_func_8009bc50(CsEvent_u20 *ev) {
                 at.x = msg.pos.x + at.x;
                 at.y = msg.pos.y + at.y;
                 at.z = msg.pos.z + at.z;
-                func_80066e00(&vel, 2.0f, 4.0f);
+                vec3_scale_random_range(&vel, 2.0f, 4.0f);
                 spin = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 12.8f)) + 12.0);
                 life = (f32)((fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) * 0.0078125f)) + 1.0) * 3.0 + 6.0);
                 scale = (f32)((fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 320.0f)) + (f64)0.6f) * 1.5);
                 func_80066e84(&at, &vel, spin, life, scale);
             }
-            func_80035cac(id, 5, &msg);
+            actor_send_msg(id, 5, &msg);
         }
         /* fall through */
     case 4:
@@ -2909,7 +2909,7 @@ void ovl2_func_8009bc50(CsEvent_u20 *ev) {
             func_80067184(0, &msg.pos, &msg.up, &color, 0.5f, 14.0f, 1.5f, 1.4f);
             func_80067184(0, &msg.pos, &msg.up, &color, 0.5f, 13.0f, 1.5f, 2.1f);
             func_80067184(2, &msg.pos, &msg.up, &color, 0.5f, 8.0f, 0.75f, 0.35f);
-            func_80035cac(id, 5, &msg);
+            actor_send_msg(id, 5, &msg);
 
             vel.x = 0.0f;
             vel.y = 1.0f;
@@ -2959,7 +2959,7 @@ void ovl2_func_8009bc50(CsEvent_u20 *ev) {
         for (q = 0; q < 12; q++) {
             f32 spin, life, scale;
             func_80066b2c(&dummyAt, &vel, 2.0f, 0x19, 0x60, -2);
-            func_80066e00(&vel, 2.0f, 8.0f);
+            vec3_scale_random_range(&vel, 2.0f, 8.0f);
             spin = (((f32)(func_80003b60() & 0x7F) - 64.0f) * 0.125f) + 11.0f;
             life = (((f32)(func_80003b60() & 0x7F) - 64.0f) * 0.00390625f) + 1.25f;
             scale = (((f32)(func_80003b60() & 0x7F) - 64.0f) / 320.0f) + 0.6f;
@@ -3010,7 +3010,7 @@ void ovl2_func_8009bc50(CsEvent_u20 *ev) {
         vel.x = 1.0f;
         vel.y = 0.1f;
         vel.z = 0.1f;
-        func_800188d0(&vel);
+        hal_VecNormalize(&vel);
         func_80067184(0, &pos2, &vel, &color, 0.5f, 22.0f, 1.5f, 1.2f);
         func_80067184(0, &pos2, &vel, &color, 0.5f, 21.0f, 1.5f, 2.4f);
         func_80067184(0, &pos2, &vel, &color, 0.5f, 20.0f, 1.5f, 3.6f);
@@ -3021,7 +3021,7 @@ void ovl2_func_8009bc50(CsEvent_u20 *ev) {
         pos2.y = ovl2_D_800a28e0[36].pos.y;
         pos2.z = ovl2_D_800a28e0[36].pos.z + 0.5f;
         pos2.y += 2.9f;
-        func_8006c21c(&pos2, 0xFFFF, 10.0f, 20.0f, 1.0f, 3.0f, 2.0f, 0.45f, 0.5f, 0.2f);
+        glow_pulse_spawn(&pos2, 0xFFFF, 10.0f, 20.0f, 1.0f, 3.0f, 2.0f, 0.45f, 0.5f, 0.2f);
         pos2.y -= 2.9f;
         color.r = 0x8C;
         color.g = 0x1E;
@@ -3080,15 +3080,15 @@ static const Vec3 s_ovl2_67f4 = {0.0f, -1.0f, 0.0f};
 
 void ovl2_func_8009ccec(HalView_u21 *view, f32 dt) {
     extern void func_80007ff0(void *, s32, u32);
-    extern void func_80017e4c(void *, f32, f32, f32);
+    extern void vec3_add_inplace(void *, f32, f32, f32);
     extern void func_80017edc(void *, f32);
-    extern void func_800180f0(void *, f32, f32, f32);
-    extern ModelInst_u21 *func_8004e714(const char *);
+    extern void hal_MtxSetScale(void *, f32, f32, f32);
+    extern ModelInst_u21 *hob_inst_create(const char *);
     extern void func_80066b2c(Vec3 *, Vec3 *, f32, s32, s32, s32);
-    extern void func_80066e00(Vec3 *, f32, f32);
+    extern void vec3_scale_random_range(Vec3 *, f32, f32);
     extern void func_80066e84(Vec3 *, Vec3 *, f32, f32, f32);
     extern void func_80067184(s32, Vec3 *, Vec3 *, CsFlashColor_u21 *, f32, f32, f32, f32);
-    extern void func_800864bc(void *, Vec3 *, Vec3 *, f32, f32, s32, s32, s32, s32);
+    extern void sndAddEmitter(void *, Vec3 *, Vec3 *, f32, f32, s32, s32, s32, s32);
     extern CsMissile_u21 ovl2_D_800a1ce0[0x40];
 
     Vec3 p;
@@ -3118,7 +3118,7 @@ void ovl2_func_8009ccec(HalView_u21 *view, f32 dt) {
                 p.x = m->pos.x + (((f32)(func_80003b60() & 0x7F) - 64.0f) / (64.0f / m->spread.x));
                 p.y = m->pos.y + (((f32)(func_80003b60() & 0x7F) - 64.0f) / (64.0f / m->spread.y));
                 p.z = m->pos.z + (((f32)(func_80003b60() & 0x7F) - 64.0f) / (64.0f / m->spread.z));
-                func_80058ba0(&p, m->scaleBase + (((f32)(func_80003b60() & 0x7F) - 64.0f) / (64.0f / m->scaleSpread)));
+                ion_spark_spawn(&p, m->scaleBase + (((f32)(func_80003b60() & 0x7F) - 64.0f) / (64.0f / m->scaleSpread)));
             }
             break;
         case 2: {
@@ -3128,7 +3128,7 @@ void ovl2_func_8009ccec(HalView_u21 *view, f32 dt) {
                     f32 l = (m->life > 1.0f) ? 1.0f : m->life;
                     f32 spin, life, scale;
                     func_80066b2c(&at, &vel, 2.0f, 0x23, 0x60, -2);
-                    func_80066e00(&vel, 2.0f, 8.0f);
+                    vec3_scale_random_range(&vel, 2.0f, 8.0f);
                     spin = (((f32)(func_80003b60() & 0x7F) - 64.0f) / 12.8f) + 14.0f;
                     life = ((((f32)(func_80003b60() & 0x7F) - 64.0f) / 256.0f) + 1.25f) * l;
                     scale = (((f32)(func_80003b60() & 0x7F) - 64.0f) / 320.0f) + 0.6f;
@@ -3145,7 +3145,7 @@ void ovl2_func_8009ccec(HalView_u21 *view, f32 dt) {
                 at.x = m->pos.x;
                 at.y = m->pos.y;
                 at.z = m->pos.z + (((f32)(func_80003b60() & 0x7F) - 64.0f) / 128.0f * 30.0f);
-                func_8005ad34(m->life / 3.5f);
+                math_ease_in_out_quad(m->life / 3.5f);
                 vel.x = 0.0f;
                 vel.y = 1.0f;
                 vel.z = 0.0f;
@@ -3154,7 +3154,7 @@ void ovl2_func_8009ccec(HalView_u21 *view, f32 dt) {
                     p.x = at.x + (((f32)(func_80003b60() & 0x7F) - 64.0f) / 42.666668f);
                     p.y = at.y;
                     p.z = at.z + (((f32)(func_80003b60() & 0x7F) - 64.0f) / 25.6f);
-                    func_80058ba0(&p, (((f32)(func_80003b60() & 0x7F) - 64.0f) / 28.444445f) + 4.0f);
+                    ion_spark_spawn(&p, (((f32)(func_80003b60() & 0x7F) - 64.0f) / 28.444445f) + 4.0f);
                 }
                 m->spread.x = 0.0f;
             }
@@ -3162,33 +3162,33 @@ void ovl2_func_8009ccec(HalView_u21 *view, f32 dt) {
         case 4:
             switch (m->sub) {
             case 0:
-                m->inst = func_8004e714((char *)s_ovl2_67e8);
+                m->inst = hob_inst_create((char *)s_ovl2_67e8);
                 m->t = 0.0f;
                 m->sub = 1;
                 at.x = m->pos.x;
                 at.y = m->pos.y + 1.5f;
                 at.z = m->pos.z;
                 if (!(func_80003b60() & 1)) {
-                    func_800864bc(NULL, &at, &still, 24.0f, 0.2f, 0, !(func_80003b60() & 1) ? 0x34 : 0x2F, 0x55, 0);
+                    sndAddEmitter(NULL, &at, &still, 24.0f, 0.2f, 0, !(func_80003b60() & 1) ? 0x34 : 0x2F, 0x55, 0);
                 }
                 /* fallthrough */
             case 1:
                 m->t += dt * 1.1f;
                 at.x = m->pos.x;
-                at.y = m->pos.y + func_8002b2e0((1.0f - m->t) * 1.5707964f) * 1.5f;
+                at.y = m->pos.y + __sinf((1.0f - m->t) * 1.5707964f) * 1.5f;
                 at.z = m->pos.z;
                 if (m->t > 1.0f) {
                     down = s_ovl2_67f4;
                     ovl2_func_8009d73c(0, 6, &m->pos, &down);
                     if (!(func_80003b60() & 1)) {
-                        func_800864bc(NULL, &at, &still, 24.0f, 0.2f, 0, 0xB, 0x78, 0);
+                        sndAddEmitter(NULL, &at, &still, 24.0f, 0.2f, 0, 0xB, 0x78, 0);
                     }
                     m->t = 0.0f;
                     m->sub = 2;
                 } else {
-                    func_800180f0(m->inst->nodes[0].local, 0.1f, 0.1f, 0.1f);
+                    hal_MtxSetScale(m->inst->nodes[0].local, 0.1f, 0.1f, 0.1f);
                     func_80017edc(m->inst->nodes[0].local, 90.0f);
-                    func_80017e4c(m->inst->nodes[0].local, at.x, at.y, at.z);
+                    vec3_add_inplace(m->inst->nodes[0].local, at.x, at.y, at.z);
                     {
                         CsNode *n = &m->inst->nodes[0];
                         CsNode *oldRoot = view->root;
@@ -3204,7 +3204,7 @@ void ovl2_func_8009ccec(HalView_u21 *view, f32 dt) {
             case 2:
                 m->t += 1.0f;
                 if (m->t > 3.0f) {
-                    func_8004f000(m->inst);
+                    hob_inst_destroy(m->inst);
                     m->life = 0.0f;
                 }
                 break;
@@ -3275,7 +3275,7 @@ void ovl2_func_8009d554(void) {
 }
 
 void ovl2_func_8009d73c(u8 id, u8 kind, Vec3 *pos, Vec3 *out) {
-    extern void func_80051578(f32 *, void *);
+    extern void matrix_scatter_copy_orthonormalize(f32 *, void *);
     extern CsSlot_u23 *ovl2_D_800a28e0;
     extern void *ovl2_D_800a2ac0[3];
 
@@ -3296,9 +3296,9 @@ void ovl2_func_8009d73c(u8 id, u8 kind, Vec3 *pos, Vec3 *out) {
         frame[10] = 0.0f;
         frame[11] = 0.0f;
     } else {
-        func_80051578(frame, ovl2_D_800a28e0[id].world);
+        matrix_scatter_copy_orthonormalize(frame, ovl2_D_800a28e0[id].world);
     }
-    func_80038f5c(&p, frame, 0);
+    particle_emitter_cfg_init(&p, frame, 0);
     switch (kind) {
     case 0:
         p.frames = D_801217d8 + 0xC;
@@ -3487,7 +3487,7 @@ void ovl2_func_8009d73c(u8 id, u8 kind, Vec3 *pos, Vec3 *out) {
         ovl2_D_800a2ad0.accel[1] = 0.25f;
         ovl2_D_800a2ad0.accel[2] = 0.0f;
         ovl2_D_800a2ad0.isPoint = 0;
-        func_800390d8(func_8003908c(&p), &ovl2_D_800a2ad0);
+        func_800390d8(particle_emitter_create(&p), &ovl2_D_800a2ad0);
         return;
     }
     }
@@ -3496,9 +3496,9 @@ void ovl2_func_8009d73c(u8 id, u8 kind, Vec3 *pos, Vec3 *out) {
         if (ovl2_D_800a28e0[id].emitters != 0xFFFF) {
             ovl2_func_8009ff10(id);
         }
-        ovl2_D_800a28e0[id].emitters = func_80037558(0xFFFF, func_8003908c(&p));
+        ovl2_D_800a28e0[id].emitters = Obj_MakeRef(0xFFFF, particle_emitter_create(&p));
     } else {
-        func_8003908c(&p);
+        particle_emitter_create(&p);
     }
 }
 
@@ -3510,7 +3510,7 @@ static const char s_ovl2_699c[] = "pl_crafts/falcon";
 static const char s_ovl2_69b0[] = "tie_inter";
 static const char s_ovl2_69bc[] = "pl_crafts/koelsch";
 
-void ovl2_func_8009de6c(CsScript_u24 *script, u8 craft) {
+void Cutscene_LoadCraftModel(CsScript_u24 *script, u8 craft) {
 
     u32 i;
 
@@ -3570,7 +3570,7 @@ void ovl2_func_8009de6c(CsScript_u24 *script, u8 craft) {
 
 f32 ovl2_func_8009e204(u32 a) {
     extern void func_8003cb48(f32, f32);
-    extern void func_800590cc(void *, FontLayer *, s32);
+    extern void LayerPool_SetVisible(void *, FontLayer *, s32);
     extern void *ovl2_D_800a1ae0;
     extern s32 D_80121720;
     extern u8 D_801279e8[3];
@@ -3584,7 +3584,7 @@ f32 ovl2_func_8009e204(u32 a) {
     l->x = l->scaleX * -256.0f;
     l->y = (l->scaleY * -48.0f) + 5.0f;
     l->flags |= 0x02400001;
-    func_800590cc(ovl2_D_800a1ae0, l, a > 0x3E3);
+    LayerPool_SetVisible(ovl2_D_800a1ae0, l, a > 0x3E3);
 
     {
         FontLayer *l2 = ovl2_func_800a0644(ovl2_D_800a1ae8);
@@ -3593,7 +3593,7 @@ f32 ovl2_func_8009e204(u32 a) {
         l2->x = l2->scaleX * -96.0f;
         l2->y = l2->scaleY * -128.0f;
         l2->flags |= 0x02400001;
-        func_800590cc(ovl2_D_800a1ae0, l2, a > 0x3E3);
+        LayerPool_SetVisible(ovl2_D_800a1ae0, l2, a > 0x3E3);
     }
 
     l = ovl2_func_800a0644(ovl2_D_800a1ae4);
@@ -3602,7 +3602,7 @@ f32 ovl2_func_8009e204(u32 a) {
     l->x = l->scaleX * -128.0f;
     l->y = l->scaleY * -128.0f;
     l->flags |= 0x02400000;
-    func_800590cc(ovl2_D_800a1ae0, l, a < 0x5F);
+    LayerPool_SetVisible(ovl2_D_800a1ae0, l, a < 0x5F);
 
     if (a >= 0x2E9 && a <= 0x307) {
         f32 x;
@@ -3610,7 +3610,7 @@ f32 ovl2_func_8009e204(u32 a) {
         v = ((f32)a - 745.0f) / 30.0f;
         x = 1.0f;
         x -= v;
-        v = func_8005ad34(x) * 255.0f;
+        v = math_ease_in_out_quad(x) * 255.0f;
         D_801279e8[0] = (u8)v;
         D_801279e8[1] = (u8)v;
         D_801279e8[2] = (u8)v;
@@ -3642,7 +3642,7 @@ f32 ovl2_func_8009e204(u32 a) {
 }
 
 void ovl2_func_8009e670(u32 a, f32 unused1) {
-    extern void func_800590cc(void *, FontLayer_u26 *, s32);
+    extern void LayerPool_SetVisible(void *, FontLayer_u26 *, s32);
     extern void *ovl2_D_800a1ae0;
     extern CsSlot_u26 *ovl2_D_800a28e0;
 
@@ -3655,7 +3655,7 @@ void ovl2_func_8009e670(u32 a, f32 unused1) {
     l->x = l->scaleX * -64.0f + 4.0f;
     l->y = l->scaleY * -64.0f + 5.0f;
     l->flags |= 0x02400003;
-    func_800590cc(ovl2_D_800a1ae0, l, a < (ovl2_D_800a1afe ? 0xC8U : 0x1A4U));
+    LayerPool_SetVisible(ovl2_D_800a1ae0, l, a < (ovl2_D_800a1afe ? 0xC8U : 0x1A4U));
 
     l->rgba[0] = 0xFF;
     l->rgba[1] = 0xFF;
@@ -3678,13 +3678,13 @@ void ovl2_func_8009e670(u32 a, f32 unused1) {
             ovl2_D_800a1b14[0] = (u8)(ovl2_D_800a06a0[ovl2_D_800a1afe - 1][0] * 255.0f / 1.7f);
             ovl2_D_800a1b14[1] = (u8)(ovl2_D_800a06a0[ovl2_D_800a1afe - 1][1] * 255.0f / 1.7f);
             ovl2_D_800a1b14[2] = (u8)(ovl2_D_800a06a0[ovl2_D_800a1afe - 1][2] * 255.0f / 1.7f);
-            func_8004edac(ovl2_D_800a28e0[27].simpleInst, ovl2_D_800a1b14);
+            hob_inst_tint_vertex_colors(ovl2_D_800a28e0[27].simpleInst, ovl2_D_800a1b14);
         }
         if (a >= 0xAB && a <= 0x1A3) {
             f32 pt[3];
-            pt[0] = func_80025000((ovl2_D_800a1b0c * 30.0f * 1.1f * 3.1415927f) / 180.0f) * 50.0f;
-            pt[1] = func_8002b2e0((ovl2_D_800a1b0c * 30.0f * 1.2f * 3.1415927f) / 180.0f) * 50.0f;
-            pt[2] = func_8002b2e0((ovl2_D_800a1b0c * 30.0f * 1.3f * 3.1415927f) / 180.0f) * 10.0f;
+            pt[0] = __cosf((ovl2_D_800a1b0c * 30.0f * 1.1f * 3.1415927f) / 180.0f) * 50.0f;
+            pt[1] = __sinf((ovl2_D_800a1b0c * 30.0f * 1.2f * 3.1415927f) / 180.0f) * 50.0f;
+            pt[2] = __sinf((ovl2_D_800a1b0c * 30.0f * 1.3f * 3.1415927f) / 180.0f) * 10.0f;
             ovl2_func_8009ebd8(ovl2_D_800a28e0[27].simpleInst + 0x58, ovl2_D_800a28e0[27].world, pt, 0.9f);
         }
     }
@@ -3692,7 +3692,7 @@ void ovl2_func_8009e670(u32 a, f32 unused1) {
 }
 
 void ovl2_func_8009ebd8(HalObject_u27 *a, void *m, f32 *p, f32 scale) {
-    extern void func_800188d0(Vec3 *);
+    extern void hal_VecNormalize(Vec3 *);
 
     s32 i;
     HalMesh *mesh;
@@ -3730,7 +3730,7 @@ void ovl2_func_8009ebd8(HalObject_u27 *a, void *m, f32 *p, f32 scale) {
                     in.y = (f32)vp[1];
                     in.z = (f32)vp[2];
                     func_80013ef4(m, &in, out);
-                    func_800188d0(out);
+                    hal_VecNormalize(out);
                 }
                 {
                     s16 *np = (s16 *)((u8 *)a->verts + (*nidx++) * 8);
@@ -3742,7 +3742,7 @@ void ovl2_func_8009ebd8(HalObject_u27 *a, void *m, f32 *p, f32 scale) {
                 t.x -= p[0];
                 t.y -= p[1];
                 t.z -= p[2];
-                func_800188d0(&t);
+                hal_VecNormalize(&t);
                 d = 2.0f * (out->x * t.x + out->y * t.y + out->z * t.z);
                 t.x -= d * out->x;
                 t.y -= d * out->y;
@@ -3764,10 +3764,10 @@ static const char s_ovl2_6b44[] = "Q_____";
 static const char s_ovl2_6b4c[] = "%03ld";
 
 Backdrop *ovl2_func_8009ef54(const char *name, u16 w, u16 h, u8 mode) {
-    extern s32 func_80007d2c(char *, const char *);
+    extern s32 name_table_entry_walk(char *, const char *);
     extern s32 func_80007ff0(void *, s32, u32);
     extern void c_memcpy(void *, const void *, u32);
-    extern u32 func_8001d284(HalMaterial *, HalTexInfo *, s32);
+    extern u32 hal_MaterialCreateAuto(HalMaterial *, HalTexInfo *, s32);
 
     Backdrop *b;
     FontLayer_u28 *l;
@@ -3783,7 +3783,7 @@ Backdrop *ovl2_func_8009ef54(const char *name, u16 w, u16 h, u8 mode) {
     b = func_800020c0(sizeof(Backdrop), 0x10);
     func_80007ff0(b, 0, sizeof(Backdrop));
     sprintf(path, (char *)s_ovl2_6b30, name);
-    b->image = func_800592ac(path);
+    b->image = asset_load_file(path);
     b->flags = 0;
     b->tileW = w;
     b->tileH = h;
@@ -3816,7 +3816,7 @@ Backdrop *ovl2_func_8009ef54(const char *name, u16 w, u16 h, u8 mode) {
     texName.s[1] = 0x41 + b->index;
     func_80007ff0(&mat, 0, sizeof(HalMaterial));
     func_80007ff0(&tex_info, 0, sizeof(HalTexInfo));
-    func_80007d2c(mat.name, matName.s);
+    name_table_entry_walk(mat.name, matName.s);
     tex_info.name = texName.s;
     tex_info.width = b->tileW;
     tex_info.height = b->tileH;
@@ -3847,9 +3847,9 @@ Backdrop *ovl2_func_8009ef54(const char *name, u16 w, u16 h, u8 mode) {
             u8 *src = pixels + (off + ((y * b->image->width * b->mipCount) >> 1));
             c_memcpy(dst, src, ((s32)b->tileW * (s32)b->mipCount) / 2);
         }
-        b->materialIDs[i] = l->tiles[i] = func_8001d284(&mat, &tex_info, 1);
+        b->materialIDs[i] = l->tiles[i] = hal_MaterialCreateAuto(&mat, &tex_info, 1);
     }
-    func_8000227c(tex_info.mip[0]);
+    heap_free(tex_info.mip[0]);
     l->cols = b->image->width / b->tileW;
     l->rows = b->image->height / b->tileH;
     l->scaleX = 1.0f;
@@ -3858,7 +3858,7 @@ Backdrop *ovl2_func_8009ef54(const char *name, u16 w, u16 h, u8 mode) {
     l->rgba[1] = 0xFF;
     l->rgba[2] = 0xFF;
     l->rgba[3] = 0xFF;
-    func_8000227c(b->image);
+    heap_free(b->image);
     b->image = NULL;
     return b;
 }
@@ -3868,7 +3868,7 @@ static const HalTexInfo s_ovl2_6b7c = {{NULL}, NULL, (char *)s_ovl2_6b3c, 0, 0, 
 
 Backdrop_u29 *ovl2_func_8009f4f8(s16 xsize, s16 ysize) {
     extern s32 func_80007ff0(void *, s32, u32);
-    extern u32 func_8001d284(HalMaterial_u29 *, HalTexInfo *, s32);
+    extern u32 hal_MaterialCreateAuto(HalMaterial_u29 *, HalTexInfo *, s32);
 
     HalMaterial_u29 mat;
     HalTexInfo tex_info;
@@ -3901,8 +3901,8 @@ Backdrop_u29 *ovl2_func_8009f4f8(s16 xsize, s16 ysize) {
 
     tex_info.name[1] = ovl2_D_800a06c4 + 0x41;
     mat.name[1] = ovl2_D_800a06c4 + 0x41;
-    l->tiles[0] = b->materialIDs[0] = func_8001d284(&mat, &tex_info, 1);
-    func_8000227c(tex_info.mip[0]);
+    l->tiles[0] = b->materialIDs[0] = hal_MaterialCreateAuto(&mat, &tex_info, 1);
+    heap_free(tex_info.mip[0]);
 
     l->cols = xsize / b->tileW;
     l->rows = ysize / b->tileH;
@@ -3944,7 +3944,7 @@ void ovl2_func_8009f858(u8 *arg0, u8 arg1) {
     if (gold) {
         ovl2_D_800a1afe = 3;
     }
-    ovl2_func_80096d50(3, 2, arg1);
+    FettMain_FruteLoop(3, 2, arg1);
 }
 
 u8 ovl2_func_8009f908(u8 arg0, u8 arg1) {
@@ -3972,7 +3972,7 @@ static const char s_ovl2_6bb4[] = "b_lrsp";
 static const char s_ovl2_6bbc[] = "reb_transport";
 static const char s_ovl2_6bcc[] = "r_combat";
 
-s32 *ovl2_func_8009f96c(u8 arg0) {
+s32 *Frontend_GetTurretModelName(u8 arg0) {
 
     u32 temp_v1;
 
@@ -4043,7 +4043,7 @@ void ovl2_func_8009fb18(void) {
     extern s32 ovl2_D_800a1940;
 
     func_8004d0d4();
-    func_800050c4(D_801288cc);
+    drive_mount_release(D_801288cc);
     c_memcpy(&D_8002e4d0, &ovl2_D_800a1940, 0x50);
 }
 
@@ -4082,11 +4082,11 @@ void ovl2_func_8009fbb0(u16 arg0, f32 arg1, f32 arg2, f32 arg3) {
     }
 }
 
-void ovl2_func_8009fc28(ModelNode_u39 *nodeA, ModelNode_u39 *nodeB, CsNodeInfo *infoA, CsNodeInfo *infoB, f32 angle) {
-    extern void func_80017e0c(void *);
-    extern void func_80017e4c(void *, f32, f32, f32);
-    extern void func_80018014(void *, f32);
-    extern void func_80018768(void *, void *);
+void hob_node_build_xform_mtx(ModelNode_u39 *nodeA, ModelNode_u39 *nodeB, CsNodeInfo *infoA, CsNodeInfo *infoB, f32 angle) {
+    extern void hal_MtxIdentity(void *);
+    extern void vec3_add_inplace(void *, f32, f32, f32);
+    extern void rot_matrix_angle_fill(void *, f32);
+    extern void quat_to_matrix_convert_b(void *, void *);
 
     u16 i;
 
@@ -4098,31 +4098,31 @@ void ovl2_func_8009fc28(ModelNode_u39 *nodeA, ModelNode_u39 *nodeB, CsNodeInfo *
         CsNodeInfo *info = (i == 0 ? infoA : infoB);
         f32 a;
 
-        func_80017e0c(m);
+        hal_MtxIdentity(m);
         if (info->flags & 1) {
-            func_80017e4c(m, -info->pivot.x, -info->pivot.y, -info->pivot.z);
+            vec3_add_inplace(m, -info->pivot.x, -info->pivot.y, -info->pivot.z);
         }
         if (info->flags & 2) {
             func_80017e80(m, info->scale.x, info->scale.y, info->scale.z);
         }
         if (info->flags & 4) {
-            func_80018768(m, info->rot);
+            quat_to_matrix_convert_b(m, info->rot);
         }
         a = (i == 0 ? angle : -angle);
-        func_80018014(m, a);
+        rot_matrix_angle_fill(m, a);
         if ((info->flags & 9) == 9) {
-            func_80017e4c(m, info->offset.x + info->pivot.x, info->offset.y + info->pivot.y, info->offset.z + info->pivot.z);
+            vec3_add_inplace(m, info->offset.x + info->pivot.x, info->offset.y + info->pivot.y, info->offset.z + info->pivot.z);
         } else if ((info->flags & 9) == 8) {
-            func_80017e4c(m, info->offset.x, info->offset.y, info->offset.z);
+            vec3_add_inplace(m, info->offset.x, info->offset.y, info->offset.z);
         } else if (info->flags & 1) {
-            func_80017e4c(m, info->pivot.x, info->pivot.y, info->pivot.z);
+            vec3_add_inplace(m, info->pivot.x, info->pivot.y, info->pivot.z);
         }
     }
 }
 
 void ovl2_func_8009fdf4(CsScript_u40 *script, f32 unused1) {
-    extern void func_80036498(u16);
-    extern u16 func_800375e8(u16);
+    extern void List_Free(u16);
+    extern u16 Ref_GetId(u16);
     extern CsSlot_u40 *ovl2_D_800a28e0;
 
     u32 i;
@@ -4130,7 +4130,7 @@ void ovl2_func_8009fdf4(CsScript_u40 *script, f32 unused1) {
     for (i = 0; i < script->numObjects; i++) {
         u16 list = ovl2_D_800a28e0[i].emitters;
         if (list != 0xFFFF) {
-            u16 emitter = func_800375e8(list);
+            u16 emitter = Ref_GetId(list);
             if (emitter != 0xFFFF) {
                 Vec3 local;
                 Vec3 world;
@@ -4140,7 +4140,7 @@ void ovl2_func_8009fdf4(CsScript_u40 *script, f32 unused1) {
                 func_80013e38(ovl2_D_800a28e0[i].world, &local, &world);
                 func_8003921c(emitter, &world);
             } else {
-                func_80036498(list);
+                List_Free(list);
                 ovl2_D_800a28e0[i].emitters = 0xFFFF;
             }
         }
@@ -4148,17 +4148,17 @@ void ovl2_func_8009fdf4(CsScript_u40 *script, f32 unused1) {
 }
 
 void ovl2_func_8009ff10(u8 arg0) {
-    extern void func_80036498();
-    extern u16 func_800375e8();
+    extern void List_Free();
+    extern u16 Ref_GetId();
     extern CutObj *ovl2_D_800a28e0;
 
     u16 list = ovl2_D_800a28e0[arg0].f_0xB8;
     if (list != 0xFFFF) {
-        u16 id = func_800375e8(ovl2_D_800a28e0[arg0].f_0xB8);
+        u16 id = Ref_GetId(ovl2_D_800a28e0[arg0].f_0xB8);
         if (id != 0xFFFF) {
             func_800390bc(id);
         }
-        func_80036498(list);
+        List_Free(list);
         ovl2_D_800a28e0[arg0].f_0xB8 = 0xFFFF;
     }
 }
@@ -4227,9 +4227,9 @@ void ovl2_func_800a006c(s32 arg0) {
     } while (1);
 }
 
-void ovl2_func_800a00cc(u8 arg0, u8 arg1) {
-    extern s32 func_8004dcec();
-    extern s32 func_8004e714();
+void Cutscene_CreateObject(u8 arg0, u8 arg1) {
+    extern s32 hob_model_load();
+    extern s32 hob_inst_create();
     extern s32 ovl2_D_800a1af8;
 
     s32 temp_a0;
@@ -4237,28 +4237,28 @@ void ovl2_func_800a00cc(u8 arg0, u8 arg1) {
     temp_a0 = arg0;
     ovl2_D_800a1af8 = 0;
     if (((temp_a0 == 4) && (arg1 == 1)) || ((temp_a0 == 7) && !arg1)) {
-        func_8004dcec((char *)s_ovl2_6528, 0, 1, 0x10000);
-        ovl2_D_800a1af8 = func_8004e714((char *)s_ovl2_6544);
+        hob_model_load((char *)s_ovl2_6528, 0, 1, 0x10000);
+        ovl2_D_800a1af8 = hob_inst_create((char *)s_ovl2_6544);
     }
 }
 
 void ovl2_func_800a0144(f32 *pos, void *rotMtx) {
-    extern void func_800180f0(f32 *, f32, f32, f32);
-    extern void func_80018014(f32 *, f32);
+    extern void hal_MtxSetScale(f32 *, f32, f32, f32);
+    extern void rot_matrix_angle_fill(f32 *, f32);
     extern void func_80017edc(f32 *, f32);
-    extern void func_80017e4c(f32 *, f32, f32, f32);
-    extern void func_80018768(f32 *, void *);
+    extern void vec3_add_inplace(f32 *, f32, f32, f32);
+    extern void quat_to_matrix_convert_b(f32 *, void *);
     extern ModelInst_u47 *ovl2_D_800a1af8;
 
     ModelInst_u47 *inst = ovl2_D_800a1af8;
     if (inst != 0) {
         f32 *m = inst->mtx;
-        func_800180f0(m, 0.1f, 0.1f, 0.1f);
-        func_80018014(m, func_8002b2e0(ovl2_D_800a1b0c * 1.2f) * 4.0f);
-        func_80017edc(m, func_8002b2e0(ovl2_D_800a1b0c * 2.0f) * 1.5f);
-        func_80017e4c(m, 0.0f, 0.089999996f, 0.49f);
-        func_80018768(m, rotMtx);
-        func_80017e4c(m, pos[0], pos[1], pos[2]);
+        hal_MtxSetScale(m, 0.1f, 0.1f, 0.1f);
+        rot_matrix_angle_fill(m, __sinf(ovl2_D_800a1b0c * 1.2f) * 4.0f);
+        func_80017edc(m, __sinf(ovl2_D_800a1b0c * 2.0f) * 1.5f);
+        vec3_add_inplace(m, 0.0f, 0.089999996f, 0.49f);
+        quat_to_matrix_convert_b(m, rotMtx);
+        vec3_add_inplace(m, pos[0], pos[1], pos[2]);
     }
 }
 
@@ -4310,7 +4310,7 @@ f32 ovl2_func_800a0348(void) {
     func_80009f70(&timing);
     t = timing.flipTime;
     D_8012946c++;
-    rem = func_80017dc0(t, timing.refreshPeriod);
+    rem = float_fmod_wrap(t, timing.refreshPeriod);
     if (rem > 0.0f) {
         if ((rem / timing.refreshPeriod) < 0.5f) {
             t -= rem;
@@ -4326,7 +4326,7 @@ f32 ovl2_func_800a0348(void) {
 
 void ovl2_func_800a03f0(s32 arg0, HalView_u52 *arg1, f32 arg2) {
     extern void func_80058cc0(s32, FontLayer_u52 *, s32);
-    extern void func_800590cc(s32, FontLayer_u52 *, s32);
+    extern void LayerPool_SetVisible(s32, FontLayer_u52 *, s32);
     extern Backdrop_u52 *ovl2_D_800a1914;
 
     FontLayer_u52 *l;
@@ -4342,7 +4342,7 @@ void ovl2_func_800a03f0(s32 arg0, HalView_u52 *arg1, f32 arg2) {
         l->fog = -100.0f;
         l->flags |= 0x02400003;
         func_80058cc0(arg0, l, 0);
-        func_800590cc(arg0, l, 1);
+        LayerPool_SetVisible(arg0, l, 1);
     }
     if (!(D_8002e514 & 0x80)) {
         func_800166d8(8);

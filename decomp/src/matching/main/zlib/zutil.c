@@ -1,17 +1,17 @@
 #include "types.h"
 
-extern void *func_800059AC();
-extern s32 func_8000598C();
+extern void *heap_sized_zero_alloc_with_flag_fallback();
+extern s32 heap_free_forward_arg_thunk();
 
 const char *zlibVersion(void) {
     return "f5";
 }
 
 void *zcalloc(void *opaque, unsigned int items, unsigned int size) {
-    return func_800059AC(items, size);
+    return heap_sized_zero_alloc_with_flag_fallback(items, size);
 }
 
 void zcfree(void *opaque, void *ptr) {
-    func_8000598C(ptr);
+    heap_free_forward_arg_thunk(ptr);
     return;
 }

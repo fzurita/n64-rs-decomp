@@ -412,30 +412,30 @@ extern const u8 ovl1_D_80096da0[];
 extern const f64 ovl1_D_80096df0[];
 
 extern s32 func_800051dc(s32, s32, s32, s32, s32);
-extern u8 func_800053a0(s32, s32);
-extern s32 func_8000548c(s32, s32);
+extern u8 gsys_UnloadResource(s32, s32);
+extern s32 drive_entry_stored_size(s32, s32);
 extern u8 func_800055a0(s32, s32, s32, s32, s32, u8 *);
-extern void func_8000227c(void *);
+extern void heap_free(void *);
 extern void c_memcpy(void *, void *, s32);
 s32 ovl1_func_800a5bf0(JpegDec_u1 *arg0, void *arg1);
-s32 ovl1_func_800a5f14(JpegDec_u3 *dec);
+s32 get_app0(JpegDec_u3 *dec);
 u8 ovl1_func_800a6060(JpegCtx *ctx);
 s32 ovl1_func_800a63d4(JpegDec_u5 *dec);
 s32 ovl1_func_800a6524(JpegDec_u6 *dec);
 u8 ovl1_func_800a66a8(JpegCtx_u7 *ctx);
-void ovl1_func_800a6b58(JpegDec_u9 *dec, u8 compIdx, s16 *inptr, s32 outX, s32 outY);
+void jpeg_idct_float(JpegDec_u9 *dec, u8 compIdx, s16 *inptr, s32 outX, s32 outY);
 s32 ovl1_func_800a703c(JpegDec_u10 *dec);
-void ovl1_func_800a720c(JpegDec_u11 *dec, u8 ci, s16 *block);
+void decode_mcu_block(JpegDec_u11 *dec, u8 ci, s16 *block);
 s32 ovl1_func_800a73d4(JpegDec_u12 *dec, u8 idx, u8 *bits);
-s32 ovl1_func_800a7510(JpegDec_u13 *dec, u8 idx);
+s32 jpeg_make_d_derived_tbl_code(JpegDec_u13 *dec, u8 idx);
 s32 ovl1_func_800a76b8(JpegDec_u14 *arg0, u8 arg1);
-s32 ovl1_func_800a77a0(JpegDec_u15 *dec, u8 nbits);
-s32 ovl1_func_800a787c(JpegDec_u16 *dec, u8 idx);
+s32 jpeg_get_bits(JpegDec_u15 *dec, u8 nbits);
+s32 jpeg_huff_decode(JpegDec_u16 *dec, u8 idx);
 void ovl1_func_800a7a54(JpegDec_u17 *dec);
 void ovl1_func_800a8a18(JpegDec_u19 *dec);
-void ovl1_func_800a8b1c(Unk800a8b1c *arg0);
+void jpeg_alloc_row_pool(Unk800a8b1c *arg0);
 
-JpegDec *ovl1_func_800a5920(s32 arg0, s32 arg1, u8 *errOut, s32 arg3) {
+JpegDec *jpeg_open(s32 arg0, s32 arg1, u8 *errOut, s32 arg3) {
     extern void *func_800020c0(s32, u32);
     extern s32 func_80007ff0(void *, s32, s32);
 
@@ -454,7 +454,7 @@ JpegDec *ovl1_func_800a5920(s32 arg0, s32 arg1, u8 *errOut, s32 arg3) {
     if (err != 0) {
         goto err_ret;
     }
-    size = func_8000548c(D_801288cc, arg0);
+    size = drive_entry_stored_size(D_801288cc, arg0);
     if (size == 0) {
         goto err_open;
     }
@@ -469,8 +469,8 @@ JpegDec *ovl1_func_800a5920(s32 arg0, s32 arg1, u8 *errOut, s32 arg3) {
     if (func_800055a0(arg3, 0, fh, 0, size, dec->buf)) {
         goto err_read;
     }
-    func_800053a0(arg3, fh);
-    ovl1_func_800a8b1c(dec);
+    gsys_UnloadResource(arg3, fh);
+    jpeg_alloc_row_pool(dec);
     done = 0;
     dec->ptr = dec->buf;
     do {
@@ -483,7 +483,7 @@ JpegDec *ovl1_func_800a5920(s32 arg0, s32 arg1, u8 *errOut, s32 arg3) {
         err = *dec->ptr++;
         switch (err) {
         case 0xD8:
-            err = ovl1_func_800a5f14(dec);
+            err = get_app0(dec);
             goto check_err;
         case 0xC1:
         case 0xC2:
@@ -575,24 +575,24 @@ s32 ovl1_func_800a5bf0(JpegDec_u1 *arg0, void *arg1) {
     }
     if (arg0->f50 != NULL) {
         arg0->f50 -= 0x100;
-        func_8000227c(arg0->f50);
+        heap_free(arg0->f50);
     }
     if (arg0->f54 != NULL) {
         arg0->f54 -= 0x100;
-        func_8000227c(arg0->f54);
+        heap_free(arg0->f54);
     }
     ovl1_func_800a8a18(arg0);
     if (arg0->f7D8 != NULL) {
-        func_8000227c(arg0->f7D8);
+        heap_free(arg0->f7D8);
     }
     if (arg0->f7DC != NULL) {
-        func_8000227c(arg0->f7DC);
+        heap_free(arg0->f7DC);
     }
     if (arg0->f7E0 != NULL) {
-        func_8000227c(arg0->f7E0);
+        heap_free(arg0->f7E0);
     }
     if (arg0->f7E4 != NULL) {
-        func_8000227c(arg0->f7E4);
+        heap_free(arg0->f7E4);
     }
     ovl1_func_800a7a54(arg0);
     if ((arg0->f08 < 2) || (arg0->f08 > 5)) {
@@ -615,43 +615,43 @@ void ovl1_func_800a5d98(JpegDec_u2 *arg0) {
     if (arg0 != NULL) {
         for (i = 0; i < 4; i++) {
             if ((arg0->f48 >> i) & 1) {
-                func_8000227c(arg0->tbl[i].f04);
-                func_8000227c(arg0->tbl[i].f08);
+                heap_free(arg0->tbl[i].f04);
+                heap_free(arg0->tbl[i].f08);
             }
         }
         for (i = 0; i < 3; i++) {
             if (arg0->comps[i].f10 != NULL) {
-                func_8000227c(arg0->comps[i].f10);
+                heap_free(arg0->comps[i].f10);
             }
         }
         if (arg0->f77C != NULL) {
-            func_8000227c(arg0->f77C);
+            heap_free(arg0->f77C);
         }
         if (arg0->f50 != NULL) {
             arg0->f50 -= 0x100;
-            func_8000227c(arg0->f50);
+            heap_free(arg0->f50);
         }
         if (arg0->f54 != NULL) {
             arg0->f54 -= 0x100;
-            func_8000227c(arg0->f54);
+            heap_free(arg0->f54);
         }
         if (arg0->f7D8 != NULL) {
-            func_8000227c(arg0->f7D8);
+            heap_free(arg0->f7D8);
         }
         if (arg0->f7DC != NULL) {
-            func_8000227c(arg0->f7DC);
+            heap_free(arg0->f7DC);
         }
         if (arg0->f7E0 != NULL) {
-            func_8000227c(arg0->f7E0);
+            heap_free(arg0->f7E0);
         }
         if (arg0->f7E4 != NULL) {
-            func_8000227c(arg0->f7E4);
+            heap_free(arg0->f7E4);
         }
         if (arg0->f30 != NULL) {
-            func_8000227c(arg0->f30);
+            heap_free(arg0->f30);
         }
     }
-    func_8000227c(arg0);
+    heap_free(arg0);
 }
 
 static __inline__ u16 read_u16_be(JpegDec_u3 *dec) {
@@ -660,7 +660,7 @@ static __inline__ u16 read_u16_be(JpegDec_u3 *dec) {
     return v;
 }
 
-s32 ovl1_func_800a5f14(JpegDec_u3 *dec) {
+s32 get_app0(JpegDec_u3 *dec) {
     u8 hdr[2] = { 0xFF, 0xE0 };
     u8 jfif[5] = "JFIF";
     u32 i;
@@ -829,7 +829,7 @@ s32 ovl1_func_800a6524(JpegDec_u6 *dec) {
         if (err != 0) {
             return err;
         }
-        err = ovl1_func_800a7510(dec, idx);
+        err = jpeg_make_d_derived_tbl_code(dec, idx);
         if (err != 0) {
             return err;
         }
@@ -898,7 +898,7 @@ u8 ovl1_func_800a66a8(JpegCtx_u7 *ctx) {
     return 0;
 }
 
-s32 ovl1_func_800a6960(JpegDec_u8 *arg0) {
+s32 decompress_onepass(JpegDec_u8 *arg0) {
     u8 i;
     u8 j;
     u8 comp;
@@ -910,7 +910,7 @@ s32 ovl1_func_800a6960(JpegDec_u8 *arg0) {
 
     for (i = 0; i < arg0->f7CC; i++) {
         for (j = 0; j < arg0->f7CE; j++) {
-            ovl1_func_800a720c(arg0, arg0->f7BC[j], arg0->f77C[j]);
+            decode_mcu_block(arg0, arg0->f7BC[j], arg0->f77C[j]);
         }
         blk = 0;
         for (comp = 0; comp < arg0->f4C; comp++) {
@@ -919,7 +919,7 @@ s32 ovl1_func_800a6960(JpegDec_u8 *arg0) {
             for (y = 0; y < c->f18; y++) {
                 sx = i * c->f20;
                 for (x = 0; x < c->f14; x++) {
-                    ovl1_func_800a6b58(arg0, comp, arg0->f77C[blk + x], sx, sy);
+                    jpeg_idct_float(arg0, comp, arg0->f77C[blk + x], sx, sy);
                     sx += 8;
                 }
                 blk += (u8)c->f14;
@@ -932,7 +932,7 @@ s32 ovl1_func_800a6960(JpegDec_u8 *arg0) {
     return arg0->f7D2 >= arg0->f7D0;
 }
 
-void ovl1_func_800a6b58(JpegDec_u9 *dec, u8 compIdx, s16 *inptr, s32 outX, s32 outY) {
+void jpeg_idct_float(JpegDec_u9 *dec, u8 compIdx, s16 *inptr, s32 outX, s32 outY) {
     f32 tmp0, tmp1, tmp2, tmp3, tmp4, tmp5, tmp6, tmp7;
     f32 tmp10, tmp11, tmp12, tmp13;
     f32 z5, z10, z11, z12, z13;
@@ -1094,7 +1094,7 @@ static __inline__ s16 huff_extend(s16 x, s32 s) {
     return x;
 }
 
-void ovl1_func_800a720c(JpegDec_u11 *dec, u8 ci, s16 *block) {
+void decode_mcu_block(JpegDec_u11 *dec, u8 ci, s16 *block) {
     extern void func_80007ff0(void *, s32, s32);
 
     s16 diff;
@@ -1109,10 +1109,10 @@ void ovl1_func_800a720c(JpegDec_u11 *dec, u8 ci, s16 *block) {
     dcTbl = dec->comp[ci].dcTbl * 2;
     acTbl = dec->comp[ci].acTbl * 2 + 1;
 
-    s = ovl1_func_800a787c(dec, dcTbl);
+    s = jpeg_huff_decode(dec, dcTbl);
     if (s != 0) {
         s32 v;
-        r = ovl1_func_800a77a0(dec, s);
+        r = jpeg_get_bits(dec, s);
         if ((s16)r < (1 << (s - 1))) {
             s32 t = r + 1;
             v = t + (-1 << s);
@@ -1126,12 +1126,12 @@ void ovl1_func_800a720c(JpegDec_u11 *dec, u8 ci, s16 *block) {
 
     for (k = 1; k < 64; k++) {
         s32 val;
-        s = ovl1_func_800a787c(dec, acTbl);
+        s = jpeg_huff_decode(dec, acTbl);
         val = s >> 4;
         s &= 0xF;
         if (s != 0) {
             k += val;
-            val = ovl1_func_800a77a0(dec, s);
+            val = jpeg_get_bits(dec, s);
             if (val < (1 << (s - 1))) {
                 if ((((u32)s << 1) & 1U)) { dec->comp[0].id = 0; }
                 val += 1;
@@ -1180,7 +1180,7 @@ s32 ovl1_func_800a73d4(JpegDec_u12 *dec, u8 idx, u8 *bits) {
     return 0;
 }
 
-s32 ovl1_func_800a7510(JpegDec_u13 *dec, u8 idx) {
+s32 jpeg_make_d_derived_tbl_code(JpegDec_u13 *dec, u8 idx) {
     extern void *func_800020c0(s32, s32);
 
     s32 p;
@@ -1249,7 +1249,7 @@ s32 ovl1_func_800a76b8(JpegDec_u14 *arg0, u8 arg1) {
     return 0;
 }
 
-s32 ovl1_func_800a77a0(JpegDec_u15 *dec, u8 nbits) {
+s32 jpeg_get_bits(JpegDec_u15 *dec, u8 nbits) {
     u8 i;
     s32 res = 0;
 
@@ -1285,7 +1285,7 @@ s32 ovl1_func_800a77a0(JpegDec_u15 *dec, u8 nbits) {
     return res;
 }
 
-s32 ovl1_func_800a787c(JpegDec_u16 *dec, u8 idx) {
+s32 jpeg_huff_decode(JpegDec_u16 *dec, u8 idx) {
     s32 l = 1;
     s32 code;
     HuffTbl_u16 *h = &dec->huff[idx];
@@ -1383,7 +1383,7 @@ void ovl1_func_800a7a54(JpegDec_u17 *dec) {
     }
 }
 
-s32 ovl1_func_800a7c0c(JpegDec_u18 *d, u8 *out) {
+s32 jpeg_decode_tile(JpegDec_u18 *d, u8 *out) {
     extern void func_80007ff0(void *, s32, s32);
 
     u8 *lutR;
@@ -1412,7 +1412,7 @@ s32 ovl1_func_800a7c0c(JpegDec_u18 *d, u8 *out) {
             d->rowOffset = 0;
         }
         while (d->rowsReady < d->stripY + d->stripH) {
-            ovl1_func_800a6960(d);
+            decompress_onepass(d);
             d->rowsReady += d->mcuHeight;
         }
     }
@@ -1637,7 +1637,7 @@ void ovl1_func_800a8a18(JpegDec_u19 *dec) {
     dec->rangeLim5 += 0x100;
 }
 
-void ovl1_func_800a8b1c(Unk800a8b1c *arg0) {
+void jpeg_alloc_row_pool(Unk800a8b1c *arg0) {
     extern void *func_800020c0(s32, u16);
 
     u8 *ptr;

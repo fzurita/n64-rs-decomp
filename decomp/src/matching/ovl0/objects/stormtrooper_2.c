@@ -147,11 +147,11 @@ extern u8 D_80129470[];
 extern u16 D_8012a16c;
 
 extern u16 func_80036ff8(u16, Iter_800de1b0 *);
-extern ObjBody_800de1b0 *func_8003752c(u16);
+extern ObjBody_800de1b0 *Obj_GetFrame(u16);
 extern u8 ovl0_func_800e0fd0(SongReq_800de1b0 *);
 extern s32 func_80035a54(u16, void *);
 extern s32 func_80036144(u16);
-extern s32 func_80035cac();
+extern s32 actor_send_msg();
 
 u8 ovl0_func_800de1b0(TrigVars_800de1b0 *arg0, f32 arg1) {
     Iter_800de1b0 iter;
@@ -178,7 +178,7 @@ u8 ovl0_func_800de1b0(TrigVars_800de1b0 *arg0, f32 arg1) {
     maxPt.z = pos->z + arg0->actor->sizeZ;
     id = func_80036ff8(D_8012a130[1], &iter);
     if (id != 0xFFFF) {
-        ObjBody_800de1b0 *body = func_8003752c(id);
+        ObjBody_800de1b0 *body = Obj_GetFrame(id);
         nextPos.x = body->pos.x + body->vel.x * arg1;
         nextPos.y = body->pos.y + body->vel.y * arg1;
         nextPos.z = body->pos.z + body->vel.z * arg1;
@@ -326,5 +326,5 @@ s32 ovl0_func_800de6e8(Obj_800de6e8 *arg0, u16 arg1, void *arg2) {
 }
 
 void ovl0_func_800de89c(void) {
-    func_80035cac(D_8012a16c, 0xC, 0);
+    actor_send_msg(D_8012a16c, 0xC, 0);
 }

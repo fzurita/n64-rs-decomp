@@ -16,9 +16,9 @@ extern u8 fx_portstate[64];
 
 extern s32 func_80080d38(s32 *, u8, u16, s32);
 extern void func_80084908(void);
-extern void func_80089a10(void);
+extern void dataInit(void);
 extern void seqInit(void);
-extern void func_80083cd0(s32);
+extern void synthInit(s32);
 extern void func_800851b0(void);
 extern void func_80086aec(void);
 extern s32 func_80080ea0();
@@ -47,10 +47,10 @@ s32 func_80087100(s32 frq, u8 voiceNum, u8 maxMusic, u8 maxSFX, u16 flags, s32 h
     if (ret == 0) {
         tmp = frq;
         func_80084908();
-        func_80089a10();
+        dataInit();
         seqInit();
         synthIdleWaitActive = 0;
-        func_80083cd0(tmp);
+        synthInit(tmp);
         func_800851b0();
         func_80086aec();
         D_80095660 = 1;
@@ -82,10 +82,10 @@ s32 func_80087214(s32 frq, u8 voiceNum, u8 maxMusic, u8 maxSFX, u16 flags, s32 h
     if (ret == 0) {
         tmp = frq;
         func_80084908();
-        func_80089a10();
+        dataInit();
         seqInit();
         synthIdleWaitActive = 0;
-        func_80083cd0(tmp);
+        synthInit(tmp);
         func_800851b0();
         func_80086aec();
         D_80095660 = 1;

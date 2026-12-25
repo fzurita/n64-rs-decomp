@@ -329,8 +329,8 @@ extern f32 __cosf(f32);
 extern void func_80013e38(Matrix *, Vec3f *, Vec3f *);
 extern void *gsys_malloc(u32, s32);
 extern s32 func_800051dc(s32, s32, s32, char *, s32);
-extern u8 func_800053a0(s32, s32);
-extern u32 func_8000548c(s32, char *);
+extern u8 gsys_UnloadResource(s32, s32);
+extern u32 drive_entry_stored_size(s32, char *);
 extern u8 func_800055a0(s32, s32, s32, s32, u32, void *);
 extern void func_8003d6a0(u16);
 extern s32 func_800425b8(WorldLight *, s32);
@@ -341,22 +341,22 @@ extern void func_80012930(u8, u8, u8, f32, f32);
 extern void func_80012988(s32);
 extern void func_800166c8(u32);
 extern void func_800166d8(u32);
-extern void func_80017e0c(Matrix *);
-extern void func_80017e4c(Matrix *, f32, f32, f32);
+extern void hal_MtxIdentity(Matrix *);
+extern void vec3_add_inplace(Matrix *, f32, f32, f32);
 extern void func_80017e80(Matrix *, f32, f32, f32);
-extern void func_800180f0(Matrix *, f32, f32, f32);
-extern f32 func_80018960(Vec3f *, Vec3f *);
-extern void func_80035cac(u16, s32, void *);
-extern u16 func_800373bc(void *, void *, s32, s32);
-extern s32 func_80053510(void *, u16, void *);
+extern void hal_MtxSetScale(Matrix *, f32, f32, f32);
+extern f32 three_component_dot_product(Vec3f *, Vec3f *);
+extern void actor_send_msg(u16, s32, void *);
+extern u16 actor_create(void *, void *, s32, s32);
+extern s32 sky_weather_actor_handler(void *, u16, void *);
 extern u32 func_8005fe70(void);
 extern u32 func_8005fed8(void);
 extern u8 func_8009f69c(void);
-extern void func_8000227c(void *);
+extern void heap_free(void *);
 extern void func_80007ff0(void *, s32, s32);
 extern void func_80012998(u8, u8, u8);
-extern void func_8003cb60(void *, u16);
-extern void func_8003db14(char *);
+extern void Water_Init(void *, u16);
+extern void level_objects_load(char *);
 extern void func_8003f220(s32);
 extern void func_8004bbf8(char *);
 extern void func_8005ffe8(u8 *);
@@ -433,7 +433,7 @@ s32 func_800394e8(Vec3f *arg0, Vec3f *arg1, s32 arg2) {
 }
 
 void func_80039668(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, f32 arg3) {
-    extern f32 func_800188d0(Vec3f *);
+    extern f32 hal_VecNormalize(Vec3f *);
     extern s8 D_80121980[64][64];
     extern s8 D_80122980[64][64];
 
@@ -463,7 +463,7 @@ void func_80039668(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, f32 arg3) {
     e2.y = v2->y - v0->y;
     e2.z = v2->z - v0->z;
     func_80013f98(&n, &e1, &e2);
-    func_800188d0(&n);
+    hal_VecNormalize(&n);
 
     if ((f64)n.y < 0.2 && (f64)n.y > -0.2) {
         d = e1.z * e2.x - e1.x * e2.z;
@@ -926,7 +926,7 @@ s32 func_8003a54c(SortNode *arg0, DrawPatch **arg1) {
 }
 
 void *func_8003ab80(Vec3f *centre, void **nearList, f32 fovDeg) {
-    extern void func_800188d0(Vec3f *);
+    extern void hal_VecNormalize(Vec3f *);
     extern TerrainInfo_u7 D_80127990;
     extern ViewCam *D_801298ec;
 
@@ -952,7 +952,7 @@ void *func_8003ab80(Vec3f *centre, void **nearList, f32 fovDeg) {
     rad = __sinf(rad) / __cosf(rad);
     v.z = 3.0f / rad;
     D_80091f80 = (D_80091f7c * D_80121820) / __sinf(((90.0f - halfFov) * 3.1415927f) / 180.0f);
-    func_800188d0(&v);
+    hal_VecNormalize(&v);
     v.x *= D_80091f80;
     v.y *= D_80091f80;
     v.z *= D_80091f80;
@@ -1045,8 +1045,8 @@ void func_8003b000(f32 arg0, f32 arg1, f32 arg2, f32 arg3) {
     }
 }
 
-s32 func_8003b144(const s32 arg0, char *arg1, char *arg2) {
-    extern f32 func_800188d0(Vec3f *);
+s32 World_Load(const s32 arg0, char *arg1, char *arg2) {
+    extern f32 hal_VecNormalize(Vec3f *);
     extern s32 sprintf(char *, const char *, ...);
     extern u8 D_80121710[];
     extern WorldMap D_80127990;
@@ -1066,11 +1066,11 @@ s32 func_8003b144(const s32 arg0, char *arg1, char *arg2) {
     s32 numNodes;
 
     sprintf(path, "%s/hmp", arg1);
-    sz = func_8000548c(D_801288cc, path);
+    sz = drive_entry_stored_size(D_801288cc, path);
     D_80127b94 = gsys_malloc(sz, 0);
     fd = func_800051dc(D_801294f0, 0, D_801288cc, path, 0);
     func_800055a0(D_801294f0, 0, fd, 0, sz, D_80127b94);
-    func_800053a0(D_801294f0, fd);
+    gsys_UnloadResource(D_801294f0, fd);
 
     D_80127b94->tiles = (TileInfo_u10 *)((u8 *)D_80127b94->tiles + (u32)D_80127b94);
     D_80127b94->lightTable = (WorldLightTable *)((u8 *)D_80127b94->lightTable + (u32)D_80127b94);
@@ -1120,11 +1120,11 @@ s32 func_8003b144(const s32 arg0, char *arg1, char *arg2) {
     }
 
     sprintf(path, "%s_TEX", arg1);
-    sz = func_8000548c(D_801288cc, path);
+    sz = drive_entry_stored_size(D_801288cc, path);
     D_80127990.texTable = gsys_malloc(sz, 0);
     fd = func_800051dc(D_801294f0, 0, D_801288cc, path, 0);
     func_800055a0(D_801294f0, 0, fd, 0, sz, D_80127990.texTable);
-    func_800053a0(D_801294f0, fd);
+    gsys_UnloadResource(D_801294f0, fd);
 
     for (i = 0; i < D_80127b94->numTex; i++) {
         D_80127990.texTable[(i << 1) | 1] = 0xFFFF;
@@ -1139,7 +1139,7 @@ s32 func_8003b144(const s32 arg0, char *arg1, char *arg2) {
         for (i = 0; i < D_80127b94->lightTable->count; i++) {
             if (D_80127b94->lightTable->lights[i].type == 0) {
                 if ((D_80127b94->lightTable->lights[i].flag1B == 0 || D_80121710[0x23] != 0) && numDir <= 0 && pass == 0) {
-                    func_800188d0(&D_80127b94->lightTable->lights[i].dir);
+                    hal_VecNormalize(&D_80127b94->lightTable->lights[i].dir);
                     if (D_80127b94->lightTable->lights[i].neg != 0) {
                         D_80127b94->lightTable->lights[i].color.x = -D_80127b94->lightTable->lights[i].color.x;
                         D_80127b94->lightTable->lights[i].color.y = -D_80127b94->lightTable->lights[i].color.y;
@@ -1160,7 +1160,7 @@ s32 func_8003b144(const s32 arg0, char *arg1, char *arg2) {
                         normCol.x = D_80127b94->lightTable->lights[i].color.x / 255.0f;
                         normCol.y = D_80127b94->lightTable->lights[i].color.y / 255.0f;
                         normCol.z = D_80127b94->lightTable->lights[i].color.z / 255.0f;
-                        func_800188d0(&normCol);
+                        hal_VecNormalize(&normCol);
                         D_801279f0[numDir].color.x = normCol.x;
                         D_801279f0[numDir].color.y = normCol.y;
                         D_801279f0[numDir].color.z = normCol.z;
@@ -1234,7 +1234,7 @@ s32 func_8003b144(const s32 arg0, char *arg1, char *arg2) {
     } while (0)
 s32 func_8003bab4(GameObj *obj, u16 msg, void *arg2) {
     extern void *func_800020c0(s32, s32);
-    extern void func_800188d0(Vec3f *);
+    extern void hal_VecNormalize(Vec3f *);
     extern TerrainInfo_u11 D_80127990;
     extern u32 D_80129468;
     extern u32 D_801294f8;
@@ -1268,10 +1268,10 @@ s32 func_8003bab4(GameObj *obj, u16 msg, void *arg2) {
         wv->node.next = NULL;
         wv->node.objects = &wv->farObj;
         wv->node.unk_14 = 0;
-        func_80017e0c(&wv->node.local);
+        hal_MtxIdentity(&wv->node.local);
         func_80017e80(&wv->node.local, 1.0f, D_80127990.heightScale * 0.0625f, 1.0f);
         wv->frames = 0;
-        wv->skyObj = func_800373bc((void *)func_80053510, NULL, 4, 100);
+        wv->skyObj = actor_create((void *)sky_weather_actor_handler, NULL, 4, 100);
         break;
     case 4: {
         DrawMsgArgs *data = (DrawMsgArgs *)arg2;
@@ -1304,8 +1304,8 @@ s32 func_8003bab4(GameObj *obj, u16 msg, void *arg2) {
                 dir.x = D_801298e8.cam->view.m[0][2];
                 dir.y = D_801298e8.cam->view.m[1][2];
                 dir.z = D_801298e8.cam->view.m[2][2];
-                func_800188d0(&dir);
-                if (func_80018960(&dir, &wv->lastDir) >= 0.9999f) {
+                hal_VecNormalize(&dir);
+                if (three_component_dot_product(&dir, &wv->lastDir) >= 0.9999f) {
                     D_80129468 |= 0x11;
                     D_801294f8 &= ~0x11;
                     wv->farObj.flags = (wv->farObj.flags & ~0x30000000) | 0x30000000;
@@ -1325,11 +1325,11 @@ s32 func_8003bab4(GameObj *obj, u16 msg, void *arg2) {
         wv->lastDir.x = D_801298e8.cam->view.m[0][2];
         wv->lastDir.y = D_801298e8.cam->view.m[1][2];
         wv->lastDir.z = D_801298e8.cam->view.m[2][2];
-        func_800188d0(&wv->lastDir);
+        hal_VecNormalize(&wv->lastDir);
         if (patches != NULL) {
             wv->farObj.prims = patches;
-            func_800180f0(&wv->node.local, 1.0f, D_80127990.heightScale * 0.0625f, 1.0f);
-            func_80017e4c(&wv->node.local, centre.x, centre.y, centre.z);
+            hal_MtxSetScale(&wv->node.local, 1.0f, D_80127990.heightScale * 0.0625f, 1.0f);
+            vec3_add_inplace(&wv->node.local, centre.x, centre.y, centre.z);
             wv->node.next = *data->drawList1;
             if (wv->node.next != NULL) {
                 wv->node.next->prev = &wv->node;
@@ -1338,7 +1338,7 @@ s32 func_8003bab4(GameObj *obj, u16 msg, void *arg2) {
             wv->node.prev = NULL;
         }
         if (D_80121709 != 1 || D_80121740 != 19) {
-            func_80035cac(wv->skyObj, 4, data);
+            actor_send_msg(wv->skyObj, 4, data);
         }
         func_800166c8(D_80129468);
         func_800166d8(D_801294f8);
@@ -1492,10 +1492,10 @@ void func_8003bf74(s32 arg0) {
         }
     }
 
-    func_8000227c(mask);
+    heap_free(mask);
 }
 
-void func_8003c758(s32 arg0) {
+void World_Init(s32 arg0) {
     extern void *func_800020c0(u32, s32);
     extern s32 sprintf(char *, char *, ...);
     extern u8 D_80127990[];
@@ -1512,11 +1512,11 @@ void func_8003c758(s32 arg0) {
         func_8003f220(arg0);
         D_801279ec = func_800020c0(arg0 * 0x18, 0);
     }
-    func_8003b144(0, D_80127b50, D_80127b50);
-    func_8003db14(D_80127b50);
+    World_Load(0, D_80127b50, D_80127b50);
+    level_objects_load(D_80127b50);
     sprintf(buf, "%s/ref_TM", D_80127b50);
     func_8004bbf8(buf);
-    func_8003cb60(D_80127990, D_80127b94->f18);
+    Water_Init(D_80127990, D_80127b94->f18);
     D_80127b8c = 0.9f;
     if (D_80121740 == 2) {
         D_80127b8c = 0.3f;
@@ -1572,16 +1572,16 @@ void func_8003ca98(void) {
     extern void *D_80127b9c;
 
     if (D_80127b94 != NULL) {
-        func_8000227c(D_80127990.f8);
-        func_8000227c(D_80127990.fC);
-        func_8000227c(D_80127b94);
+        heap_free(D_80127990.f8);
+        heap_free(D_80127990.fC);
+        heap_free(D_80127b94);
         D_80127b94 = NULL;
     }
     if (D_80121740 != 0xA) {
         func_80040980();
         func_8004092c();
-        func_8000227c(D_80127b9c);
-        func_8000227c(D_801279ec);
+        heap_free(D_80127b9c);
+        heap_free(D_801279ec);
     }
 }
 

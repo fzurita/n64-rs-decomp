@@ -327,29 +327,29 @@ extern s32 D_80121798;
 extern GlobalCamCfg D_801217b0;
 extern u16 D_80128a42[1];
 
-extern void *func_8004c6f0(void *, s32, s32, s32, s32);
-extern u8 *func_800592ac(void *);
+extern void *tex_load_pack(void *, s32, s32, s32, s32);
+extern u8 *asset_load_file(void *);
 extern s16 func_80003b60(void);
 extern void func_80012900(HalObject *);
 extern void c_memcpy(void *, void *, s32);
 extern void func_80013e38(Mtx3x4 *, Vec3f *, Vec3f *);
-extern u8 func_8001780c(HalView *, void *, Vec3f *, f32, void *);
-extern void func_800180b0(Mtx3x4 *, f32, f32, f32);
-extern void func_800180f0(Mtx3x4 *, f32, f32, f32);
+extern u8 frustum_sphere_test(HalView *, void *, Vec3f *, f32, void *);
+extern void cast_walk_rec_init_triple(Mtx3x4 *, f32, f32, f32);
+extern void hal_MtxSetScale(Mtx3x4 *, f32, f32, f32);
 extern void func_80035a54(u16, GameObj *);
-extern void func_80036498(u16);
-extern u16 func_800375e8(u16);
-extern void func_800513b0(Mtx3x4 *, ShadowFrame *, f32);
+extern void List_Free(u16);
+extern u16 Ref_GetId(u16);
+extern void pose_to_mtx34_scaled(Mtx3x4 *, ShadowFrame *, f32);
 extern void func_8001721c(Quat *, Vec3f *, Vec3f *);
-extern void func_800182cc(Quat *, s32, f32);
-extern void func_800183d4(Quat *, Vec3f *, f32);
-extern void func_800184c0(Quat *, Vec3f *, f32);
+extern void quat_from_cardinal_axis_angle(Quat *, s32, f32);
+extern void drive_trig_pair_step(Quat *, Vec3f *, f32);
+extern void quat_from_unit_axis_angle(Quat *, Vec3f *, f32);
 extern void func_8001853c(Quat *, Quat *, Quat *);
-extern s32 func_8000227c();
-u16 func_80037d74(ParticleEmitter_u2 *arg0, Vec3f *arg1, u16 *arg2, Vec3f *arg3);
-void func_8003855c(ParticleEmitter_u3 *arg0, f32 arg1, Vec3f *arg2, HalSprite_u3 **arg3, void *arg4);
+extern s32 heap_free();
+u16 particle_spawn(ParticleEmitter_u2 *arg0, Vec3f *arg1, u16 *arg2, Vec3f *arg3);
+void particle_list_update(ParticleEmitter_u3 *arg0, f32 arg1, Vec3f *arg2, HalSprite_u3 **arg3, void *arg4);
 
-void func_800376e0(void) {
+void particles_init(void) {
     extern Part_800376e0 *func_800020c0(u32, s32);
     extern Part_800376e0 *D_801217a0;
     extern u8 *D_801217d4;
@@ -362,18 +362,18 @@ void func_800376e0(void) {
         D_801217a0[i].next = (i != 127) ? (i + 1) : 0xFFFF;
     }
     D_801217a4 = 0;
-    D_801217d8 = func_8004c6f0(D_80031510, 0, 0, 0, 0);
-    D_801217d4 = func_800592ac(D_8003151c);
+    D_801217d8 = tex_load_pack(D_80031510, 0, 0, 0, 0);
+    D_801217d4 = asset_load_file(D_8003151c);
     for (i = 0; i < 128; i++) {
         D_801217d4[i * 4 + 3] = D_801217d4[i * 4 + 0x200];
     }
 }
 
-s32 func_800377bc(GameObj *arg0, u16 arg1, void *arg2) {
+s32 actor_particle_emitter_handler(GameObj *arg0, u16 arg1, void *arg2) {
     extern void *func_800020c0(s32, s32);
     extern void func_80013f98(Vec3f *, Vec3f *, Vec3f *);
     extern void func_80036144(u16);
-    extern ShadowFrame *func_8003752c(u16);
+    extern ShadowFrame *Obj_GetFrame(u16);
 
     ParticleEmitter *vars = arg0->data;
     Vec3f delta;
@@ -412,10 +412,10 @@ s32 func_800377bc(GameObj *arg0, u16 arg1, void *arg2) {
             func_80035a54(D_8012a144, arg0);
             break;
         case 2:
-            func_80036498(vars->attachLink);
+            List_Free(vars->attachLink);
             if (vars->particles != 0xFFFF) {
                 delta.x = delta.y = delta.z = 0.0f;
-                func_8003855c(vars, 10000.0f, &delta, NULL, NULL);
+                particle_list_update(vars, 10000.0f, &delta, NULL, NULL);
             }
             break;
         case 3:
@@ -438,10 +438,10 @@ s32 func_800377bc(GameObj *arg0, u16 arg1, void *arg2) {
                 draw = (DrawMsgArgs *)vars;
             }
             if (vars->attachLink != 0xFFFF && vars->dtAccum > 0.0f) {
-                u16 target = func_800375e8(vars->attachLink);
+                u16 target = Ref_GetId(vars->attachLink);
                 if (target != 0xFFFF) {
-                    ShadowFrame *frame = func_8003752c(target);
-                    func_800513b0(&m, frame, 1.0f);
+                    ShadowFrame *frame = Obj_GetFrame(target);
+                    pose_to_mtx34_scaled(&m, frame, 1.0f);
                     func_80013e38(&m, &vars->attachOffset, &delta);
                     delta.x -= vars->pos.x;
                     vars->pos.x += delta.x;
@@ -471,7 +471,7 @@ s32 func_800377bc(GameObj *arg0, u16 arg1, void *arg2) {
                     off.x = delta.x * t;
                     off.y = delta.y * t;
                     off.z = delta.z * t;
-                    func_80037d74(vars, &vars->vel, &vars->particles, &off);
+                    particle_spawn(vars, &vars->vel, &vars->particles, &off);
                     if (vars->maxParticles != 0) {
                         vars->maxParticles--;
                         if (vars->maxParticles == 0) {
@@ -489,12 +489,12 @@ s32 func_800377bc(GameObj *arg0, u16 arg1, void *arg2) {
             }
 
             vars->obj.prims = NULL;
-            func_8003855c(vars, vars->dtAccum, &delta, &vars->obj.prims, draw);
+            particle_list_update(vars, vars->dtAccum, &delta, &vars->obj.prims, draw);
             vars->dtAccum = 0.0f;
             if (vars->obj.prims != NULL) {
-                func_800180f0(&vars->node.local, 0.25f, 0.25f, 0.25f);
-                func_800180b0(&vars->node.local, vars->pos.x, vars->pos.y, vars->pos.z);
-                if (func_8001780c(draw->view, NULL, &vars->pos, vars->radius, NULL)) {
+                hal_MtxSetScale(&vars->node.local, 0.25f, 0.25f, 0.25f);
+                cast_walk_rec_init_triple(&vars->node.local, vars->pos.x, vars->pos.y, vars->pos.z);
+                if (frustum_sphere_test(draw->view, NULL, &vars->pos, vars->radius, NULL)) {
                     HalNode *head = draw->view->root;
                     vars->node.next = head;
                     if (head != NULL) {
@@ -513,10 +513,10 @@ s32 func_800377bc(GameObj *arg0, u16 arg1, void *arg2) {
     return 1;
 }
 
-u16 func_80037d74(ParticleEmitter_u2 *arg0, Vec3f *arg1, u16 *arg2, Vec3f *arg3) {
+u16 particle_spawn(ParticleEmitter_u2 *arg0, Vec3f *arg1, u16 *arg2, Vec3f *arg3) {
     extern void func_80013f98(Vec3f *, Vec3f *, Vec3f *);
-    extern u16 func_800373bc(void *, ChildCreateMsg *, s32, s32);
-    extern u16 func_80037558(u16, u16);
+    extern u16 actor_create(void *, ChildCreateMsg *, s32, s32);
+    extern u16 Obj_MakeRef(u16, u16);
     extern Particle *D_801217a0;
 
     u16 idx = D_801217a4;
@@ -553,7 +553,7 @@ u16 func_80037d74(ParticleEmitter_u2 *arg0, Vec3f *arg1, u16 *arg2, Vec3f *arg3)
     if (arg0->spawnRadius != 0.0f) {
         f32 r;
         func_80013f98(&v, &arg0->dir, &arg0->side);
-        func_800183d4(&qDir, &v, (f32)(s16)(func_80003b60() % 360));
+        drive_trig_pair_step(&qDir, &v, (f32)(s16)(func_80003b60() % 360));
         func_8001721c(&qDir, &arg0->dir, &v);
         r = (arg0->spawnRadius * (f32)(s16)(func_80003b60() % 100)) / 100.0f;
         pt->pos.x = r * v.x + arg3->x;
@@ -565,16 +565,16 @@ u16 func_80037d74(ParticleEmitter_u2 *arg0, Vec3f *arg1, u16 *arg2, Vec3f *arg3)
 
     if (arg0->spreadDir != 0) {
         s16 m = (u16)func_80003b60() % arg0->spreadDir;
-        func_800184c0(&qDir, &arg0->dir, (f32)(m - arg0->spreadDir / 2));
+        quat_from_unit_axis_angle(&qDir, &arg0->dir, (f32)(m - arg0->spreadDir / 2));
     } else {
-        func_800182cc(&qDir, 0, 0.0f);
+        quat_from_cardinal_axis_angle(&qDir, 0, 0.0f);
     }
 
     if (arg0->spreadSide != 0) {
         s16 m = (u16)func_80003b60() % arg0->spreadSide;
-        func_800184c0(&qSide, &arg0->side, (f32)(m - arg0->spreadSide / 2));
+        quat_from_unit_axis_angle(&qSide, &arg0->side, (f32)(m - arg0->spreadSide / 2));
     } else {
-        func_800182cc(&qSide, 0, 0.0f);
+        quat_from_cardinal_axis_angle(&qSide, 0, 0.0f);
     }
 
     func_8001853c(&qDir, &qSide, &qSpread);
@@ -603,8 +603,8 @@ u16 func_80037d74(ParticleEmitter_u2 *arg0, Vec3f *arg1, u16 *arg2, Vec3f *arg3)
         msg.pt = pt;
         msg.zero0 = 0;
         msg.zero1 = 0;
-        pt->frameCount = func_800373bc(arg0->childHandler, &msg, (arg0->flags & 0x80) ? 2 : 1, 0xF);
-        pt->framePos = func_80037558(0xFFFF, pt->frameCount);
+        pt->frameCount = actor_create(arg0->childHandler, &msg, (arg0->flags & 0x80) ? 2 : 1, 0xF);
+        pt->framePos = Obj_MakeRef(0xFFFF, pt->frameCount);
         return idx;
     }
 
@@ -649,8 +649,8 @@ u16 func_80037d74(ParticleEmitter_u2 *arg0, Vec3f *arg1, u16 *arg2, Vec3f *arg3)
     return idx;
 }
 
-void func_8003855c(ParticleEmitter_u3 *arg0, f32 arg1, Vec3f *arg2, HalSprite_u3 **arg3, void *arg4) {
-    extern void func_80035cac(u16, s32, ChildDrawMsg *);
+void particle_list_update(ParticleEmitter_u3 *arg0, f32 arg1, Vec3f *arg2, HalSprite_u3 **arg3, void *arg4) {
+    extern void actor_send_msg(u16, s32, ChildDrawMsg *);
     extern void func_80036144(u16);
     extern Particle_u3 *D_801217a0;
 
@@ -689,12 +689,12 @@ void func_8003855c(ParticleEmitter_u3 *arg0, f32 arg1, Vec3f *arg2, HalSprite_u3
         numPoint = pt->next;
         pt->life -= arg1;
 
-        if (pt->life < 0.0f || ((pt->flags & 0x40) && func_800375e8(pt->framePos) == 0xFFFF)) {
+        if (pt->life < 0.0f || ((pt->flags & 0x40) && Ref_GetId(pt->framePos) == 0xFFFF)) {
             if (pt->flags & 0x40) {
-                if (func_800375e8(pt->framePos) != 0xFFFF) {
+                if (Ref_GetId(pt->framePos) != 0xFFFF) {
                     func_80036144(pt->frameCount);
                 }
-                func_80036498(pt->framePos);
+                List_Free(pt->framePos);
             }
             if (pt->prev != 0xFFFF) {
                 D_801217a0[pt->prev].next = numPoint;
@@ -767,12 +767,12 @@ void func_8003855c(ParticleEmitter_u3 *arg0, f32 arg1, Vec3f *arg2, HalSprite_u3
         pt->pos.z += gz + arg2->z;
 
         if (pt->flags & 0x40) {
-            if (func_800375e8(pt->framePos) != 0xFFFF) {
+            if (Ref_GetId(pt->framePos) != 0xFFFF) {
                 msg.em = arg0;
                 msg.pt = pt;
                 msg.dt = arg1;
                 msg.drawCtx = arg4;
-                func_80035cac(pt->frameCount, 4, &msg);
+                actor_send_msg(pt->frameCount, 4, &msg);
             }
             continue;
         }
@@ -858,17 +858,17 @@ static __inline__ void init_cam_defaults(CamObj *cam, InitArg *arg1) {
     cam->unk0 = 5.0f;
 }
 
-void func_80038cec(u16 arg0) {
-    extern s32 func_80035cac(s32, s32, CamInst **);
-    extern u16 func_800373bc(void *, CamObj *, s32, s32);
-    extern InitArg *func_8003752c(u16);
-    extern u16 func_80037558(s32, u16);
+void particle_emitter_spawn_test(u16 arg0) {
+    extern s32 actor_send_msg(s32, s32, CamInst **);
+    extern u16 actor_create(void *, CamObj *, s32, s32);
+    extern InitArg *Obj_GetFrame(u16);
+    extern u16 Obj_MakeRef(s32, u16);
     extern s32 D_801217d4;
     extern s32 D_801217d8;
 
     CamObj sp;
     CamInst *inst;
-    InitArg *src = func_8003752c(arg0);
+    InitArg *src = Obj_GetFrame(arg0);
 
     if (src != NULL) {
         u16 target;
@@ -889,7 +889,7 @@ void func_80038cec(u16 arg0) {
         sp.unk10.y = fval;
         sp.unk3C = 0x168;
         sp.unk7C |= 2;
-        id = func_800373bc(&func_800377bc, &sp, 4, 0xF);
+        id = actor_create(&actor_particle_emitter_handler, &sp, 4, 0xF);
         D_801217b0.unk20 = 1;
         D_801217b0.unk4 = 0;
         D_801217b0.unkC = 0;
@@ -903,10 +903,10 @@ void func_80038cec(u16 arg0) {
         inv = 0xFFFF;
         target = D_80128a42[0];
         if (id != inv && target != inv) {
-            func_80035cac(id, 0x1000, &inst);
+            actor_send_msg(id, 0x1000, &inst);
             if (inst != NULL) {
                 if (inst->unk140 == 0xFFFF) {
-                    inst->unk140 = func_80037558(id, target);
+                    inst->unk140 = Obj_MakeRef(id, target);
                 }
                 inst->unk15C = 0;
             }
@@ -919,12 +919,12 @@ void func_80038f18(void) {
     extern s32 D_801217d4;
     extern s32 D_801217d8;
 
-    func_8000227c(D_801217a0);
-    func_8000227c(D_801217d8);
-    func_8000227c(D_801217d4);
+    heap_free(D_801217a0);
+    heap_free(D_801217d8);
+    heap_free(D_801217d4);
 }
 
-void func_80038f5c(CamObj_u6 *arg0, InitArg_u6 *arg1) {
+void particle_emitter_cfg_init(CamObj_u6 *arg0, InitArg_u6 *arg1) {
     extern void func_80013f98(Vec3f_u6 *, Vec3f_u6 *, Vec3f_u6 *);
     extern s32 D_801217d8;
 
@@ -968,10 +968,10 @@ void func_80038f5c(CamObj_u6 *arg0, InitArg_u6 *arg1) {
     arg0->unk0 = 5.0f;
 }
 
-s32 func_8003908c(s32 arg0) {
-    extern s32 func_800373bc();
+s32 particle_emitter_create(s32 arg0) {
+    extern s32 actor_create();
 
-    return func_800373bc(&func_800377bc, arg0, 4, 0xF) & 0xFFFF;
+    return actor_create(&actor_particle_emitter_handler, arg0, 4, 0xF) & 0xFFFF;
 }
 
 void func_800390bc(u16 arg0) {
@@ -981,12 +981,12 @@ void func_800390bc(u16 arg0) {
 }
 
 void func_800390d8(u16 arg0, s32 arg1) {
-    extern s32 func_80035cac(u16, s32, E_800390d8 **);
+    extern s32 actor_send_msg(u16, s32, E_800390d8 **);
 
     E_800390d8 *sp10 = NULL;
     s32 i;
     if (arg0 != 0xFFFF) {
-        func_80035cac(arg0, 0x1000, &sp10);
+        actor_send_msg(arg0, 0x1000, &sp10);
         if (sp10 != NULL) {
             for (i = 0; i < 2; i++) {
                 if (sp10->unk134[i] == 0) {
@@ -999,16 +999,16 @@ void func_800390d8(u16 arg0, s32 arg1) {
     }
 }
 
-void func_8003915c(u16 arg0, u16 arg1, Vec3_8003915c *arg2, f32 arg3) {
-    extern s32 func_80035cac(u16, s32, void **);
-    extern u16 func_80037558(u16, u16);
+void Particle_AttachEmitter(u16 arg0, u16 arg1, Vec3_8003915c *arg2, f32 arg3) {
+    extern s32 actor_send_msg(u16, s32, void **);
+    extern u16 Obj_MakeRef(u16, u16);
 
     void *sp10 = NULL;
     if (arg0 != 0xFFFF && arg1 != 0xFFFF) {
-        func_80035cac(arg0, 0x1000, &sp10);
+        actor_send_msg(arg0, 0x1000, &sp10);
         if (sp10 != NULL) {
             if (*(u16 *)((s8 *)sp10 + 0x140) == 0xFFFF) {
-                *(u16 *)((s8 *)sp10 + 0x140) = func_80037558(arg0, arg1);
+                *(u16 *)((s8 *)sp10 + 0x140) = Obj_MakeRef(arg0, arg1);
             }
             if (arg2 != NULL) {
                 *(Vec3_8003915c *)((s8 *)sp10 + 0x144) = *arg2;
@@ -1019,23 +1019,23 @@ void func_8003915c(u16 arg0, u16 arg1, Vec3_8003915c *arg2, f32 arg3) {
 }
 
 void func_8003921c(u16 arg0, Vec3_8003921c *arg1) {
-    extern s32 func_80035cac(u16, s32, void **);
+    extern s32 actor_send_msg(u16, s32, void **);
 
     void *sp10 = NULL;
     if (arg0 != 0xFFFF) {
-        func_80035cac(arg0, 0x1000, &sp10);
+        actor_send_msg(arg0, 0x1000, &sp10);
         if (sp10 != NULL) {
             *(Vec3_8003921c *)((s8 *)sp10 + 4) = *arg1;
         }
     }
 }
 
-s32 func_8003927c(u16 arg0) {
-    extern s32 func_80035cac(u16, s32, s32 *);
+s32 particle_emitter_get_state(u16 arg0) {
+    extern s32 actor_send_msg(u16, s32, s32 *);
 
     s32 sp10 = 0;
     if (arg0 != 0xFFFF) {
-        func_80035cac(arg0, 0x1000, &sp10);
+        actor_send_msg(arg0, 0x1000, &sp10);
         if (sp10 != 0) {
             return sp10;
         }

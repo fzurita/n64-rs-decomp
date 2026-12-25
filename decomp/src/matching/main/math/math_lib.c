@@ -44,14 +44,12 @@ extern void func_80013e38(void *, void *, Vec3f *);
 extern void func_80013ef4(void *, void *, Vec3f *);
 extern f32 __cosf(f32);
 extern void func_80013c14(void *, void *, void *);
-extern f32 func_80025000(f32);
-extern f32 func_8002b2e0(f32);
 extern void func_80013f98(f32 *, f32 *, f32 *);
 extern f32 func_8002bad0(f32);
 
 #define HALF_PI_F 1.5707963705062866f
 #define INV_SQRT2_F 0.7071067690849304f
-f32 func_80016ce0(f32 x) {
+f32 math_scalar_util(f32 x) {
     f32 orig;
     u8 is_in_range;
     if (x > 0.999999f) {
@@ -90,7 +88,7 @@ f32 func_80016ce0(f32 x) {
 
 #define PI_F 3.1415927410125732f
 #define TWO_PI_F 6.2831854820251465f
-f32 func_80016e8c(f32 x, f32 y) {
+f32 math_scalar_util_1(f32 x, f32 y) {
     f32 len = (x * x) + (y * y);
     f32 out;
     if (len > 0.0f) {
@@ -101,24 +99,24 @@ f32 func_80016e8c(f32 x, f32 y) {
         if (fabs((f64)len) < fabs((f64)ny)) {
             if (len >= 0.0f) {
                 if (ny >= 0.0f) {
-                    return func_80016ce0(len);
+                    return math_scalar_util(len);
                 }
-                out = PI_F - func_80016ce0(len);
+                out = PI_F - math_scalar_util(len);
             } else if (ny >= 0.0f) {
-                out = TWO_PI_F - func_80016ce0(-len);
+                out = TWO_PI_F - math_scalar_util(-len);
             } else {
-                out = func_80016ce0(-len) + PI_F;
+                out = math_scalar_util(-len) + PI_F;
             }
         } else if (len >= 0.0f) {
             if (ny >= 0.0f) {
-                out = HALF_PI_F - func_80016ce0(ny);
+                out = HALF_PI_F - math_scalar_util(ny);
             } else {
-                out = func_80016ce0(-ny) + HALF_PI_F;
+                out = math_scalar_util(-ny) + HALF_PI_F;
             }
         } else if (ny >= 0.0f) {
-            out = func_80016ce0(ny) + 4.712389f;
+            out = math_scalar_util(ny) + 4.712389f;
         } else {
-            out = 4.712389f - func_80016ce0(-ny);
+            out = 4.712389f - math_scalar_util(-ny);
         }
     } else {
         out = 0.0f;
@@ -126,7 +124,7 @@ f32 func_80016e8c(f32 x, f32 y) {
     return out;
 }
 
-void func_8001700c(f32 *dst, f32 *src) {
+void hal_MtxInverse(f32 *dst, f32 *src) {
     f32 c0 = src[4] * src[8] - src[7] * src[5];
     f32 c1 = -(src[3] * src[8] - src[6] * src[5]);
     f32 c2 = src[3] * src[7] - src[6] * src[4];
@@ -160,7 +158,7 @@ void func_8001721c(f32 *q, f32 *v, f32 *out) {
     out[2] = q[0] * tmp[3] - tmp[0] * q[3] + tmp[2] * q[1] - tmp[1] * q[2];
 }
 
-void func_8001739c(F5Mat3x4 *mat, f32 *q) {
+void matrix_to_quat(F5Mat3x4 *mat, f32 *q) {
     f32 tr = mat->m[0][0] + mat->m[1][1] + mat->m[2][2];
     f32 s;
     if (tr > 0.0f) {
@@ -198,7 +196,7 @@ void func_80017578(f32 *q0, f32 *q1, f32 t, f32 *out) {
     f64 sclp, sclq;
     if ((1.0 + cosom) > 0.00001f) {
         if ((1.0 - cosom) > 0.00001f) {
-            f64 omega = 1.5707963705062866f - func_80016ce0((f32)cosom);
+            f64 omega = 1.5707963705062866f - math_scalar_util((f32)cosom);
             f64 sinom = sqrtf(1.0f - (f32)(cosom * cosom));
             sclp = __sinf((f32)((1.0f - t) * omega)) / sinom;
             sclq = __sinf((f32)(t * omega)) / sinom;
@@ -223,7 +221,7 @@ void func_80017578(f32 *q0, f32 *q1, f32 t, f32 *out) {
     }
 }
 
-s32 func_8001780c(HalView *cam, void *m, void *center, f32 radius, f32 *outDepth) {
+s32 frustum_sphere_test(HalView *cam, void *m, void *center, f32 radius, f32 *outDepth) {
     Vec3f p;
     Vec3f axis;
     f32 k;
@@ -350,23 +348,23 @@ s32 func_8001780c(HalView *cam, void *m, void *center, f32 radius, f32 *outDepth
     return 0;
 }
 
-f32 func_80017dc0(f32 arg0, f32 arg1) {
+f32 float_fmod_wrap(f32 arg0, f32 arg1) {
     f32 temp_f0;
 
     temp_f0 = arg0 / arg1;
     return (temp_f0 - (f32) (s32) temp_f0) * arg1;
 }
 
-f32 func_80017de4(f32 x) {
-    return 1.5707964f - func_80016ce0(x);
+f32 math_acos_via_asin_complement(f32 x) {
+    return 1.5707964f - math_scalar_util(x);
 }
 
-void func_80017e0c(f32 *m) {
+void hal_MtxIdentity(f32 *m) {
     m[0] = m[4] = m[8] = 1.0f;
     m[6] = m[7] = m[11] = m[3] = m[5] = m[10] = m[1] = m[2] = m[9] = 0.0f;
 }
 
-void func_80017e4c(void *arg0, f32 arg1, f32 arg2, f32 arg3) {
+void vec3_add_inplace(void *arg0, f32 arg1, f32 arg2, f32 arg3) {
     (*(f32 *)((s8 *)(arg0) + (0x24))) = (f32) ((*(f32 *)((s8 *)(arg0) + (0x24))) + arg1);
     (*(f32 *)((s8 *)(arg0) + (0x28))) = (f32) ((*(f32 *)((s8 *)(arg0) + (0x28))) + arg2);
     (*(f32 *)((s8 *)(arg0) + (0x2C))) = (f32) ((*(f32 *)((s8 *)(arg0) + (0x2C))) + arg3);
@@ -409,7 +407,7 @@ void func_80017f78(f32 *dst, f32 deg) {
     func_80013c14(m, dst, dst);
 }
 
-void func_80018014(f32 *dst, f32 deg) {
+void rot_matrix_angle_fill(f32 *dst, f32 deg) {
     f32 m[12];
     f32 rad = deg * DEG2RAD_F;
     f32 s = __sinf(rad);
@@ -423,7 +421,7 @@ void func_80018014(f32 *dst, f32 deg) {
     func_80013c14(m, dst, dst);
 }
 
-void func_800180b0(f32 *m, f32 x, f32 y, f32 z) {
+void cast_walk_rec_init_triple(f32 *m, f32 x, f32 y, f32 z) {
     m[9] = x;
     m[10] = y;
     m[11] = z;
@@ -431,14 +429,14 @@ void func_800180b0(f32 *m, f32 x, f32 y, f32 z) {
     m[6] = m[7] = m[3] = m[5] = m[1] = m[2] = 0.0f;
 }
 
-void func_800180f0(f32 *m, f32 sx, f32 sy, f32 sz) {
+void hal_MtxSetScale(f32 *m, f32 sx, f32 sy, f32 sz) {
     m[0] = sx;
     m[4] = sy;
     m[8] = sz;
     m[6] = m[7] = m[11] = m[3] = m[5] = m[10] = m[1] = m[2] = m[9] = 0.0f;
 }
 
-void func_80018128(f32 *m, f32 deg) {
+void sincos_rotate_buffer_apply(f32 *m, f32 deg) {
     f32 rad = deg * DEG2RAD_F;
     f32 s = __sinf(rad);
     f32 c = __cosf(rad);
@@ -450,7 +448,7 @@ void func_80018128(f32 *m, f32 deg) {
     m[3] = m[6] = m[10] = m[11] = m[1] = m[2] = m[9] = 0.0f;
 }
 
-void func_800181b4(f32 *m, f32 deg) {
+void rot_matrix_angle_fill_b(f32 *m, f32 deg) {
     f32 rad = deg * DEG2RAD_F;
     f32 s = __sinf(rad);
     f32 c = __cosf(rad);
@@ -474,7 +472,7 @@ void func_80018240(f32 *m, f32 deg) {
     m[6] = m[7] = m[10] = m[11] = m[2] = m[5] = m[9] = 0.0f;
 }
 
-void func_800182cc(f32 *q, u8 axis_idx, f32 deg) {
+void quat_from_cardinal_axis_angle(f32 *q, u8 axis_idx, f32 deg) {
     f32 z = 0.0f;
     f32 half;
     q[3] = z;
@@ -496,7 +494,7 @@ void func_800182cc(f32 *q, u8 axis_idx, f32 deg) {
     q[3] *= half;
 }
 
-void func_800183d4(f32 *q, f32 *axis, f32 angle) {
+void drive_trig_pair_step(f32 *q, f32 *axis, f32 angle) {
     f32 half = angle * 0.008726646f;
     f32 len = sqrtf(axis[0] * axis[0] + axis[1] * axis[1] + axis[2] * axis[2]);
     if (half != 0.0f && len != 0.0f) {
@@ -511,13 +509,13 @@ void func_800183d4(f32 *q, f32 *axis, f32 angle) {
     }
 }
 
-void func_800184c0(void *arg0, void *arg1, f32 arg2) {
+void quat_from_unit_axis_angle(void *arg0, void *arg1, f32 arg2) {
     f32 temp_f0;
     f32 temp_f20;
 
     temp_f20 = arg2 * 0.008726646f;
-    (*(f32 *)(arg0)) = func_80025000(temp_f20);
-    temp_f0 = func_8002b2e0(temp_f20);
+    (*(f32 *)(arg0)) = __cosf(temp_f20);
+    temp_f0 = __sinf(temp_f20);
     (*(f32 *)((s8 *)(arg0) + (4))) = (f32) ((*(f32 *)(arg1)) * temp_f0);
     (*(f32 *)((s8 *)(arg0) + (8))) = (f32) ((*(f32 *)((s8 *)(arg1) + (4))) * temp_f0);
     (*(f32 *)((s8 *)(arg0) + (0xC))) = (f32) ((*(f32 *)((s8 *)(arg1) + (8))) * temp_f0);
@@ -576,13 +574,13 @@ static inline void quat_to_mtx33(Mtx34 *dst, f32 *q) {
     dst->t[0] = dst->t[1] = dst->t[2] = 0.0f;
 }
 
-void func_80018768(void *dst, f32 *q) {
+void quat_to_matrix_convert_b(void *dst, f32 *q) {
     Mtx34 m;
     quat_to_mtx33(&m, q);
     func_80013c14(&m, dst, dst);
 }
 
-f32 func_800188a4(void *arg0) {
+f32 vec3_length(void *arg0) {
     f32 temp_f0;
     f32 temp_f2;
     f32 temp_f4;
@@ -593,7 +591,7 @@ f32 func_800188a4(void *arg0) {
     return sqrtf((temp_f0 * temp_f0) + (temp_f4 * temp_f4) + (temp_f2 * temp_f2));
 }
 
-f32 func_800188d0(f32 *v) {
+f32 hal_VecNormalize(f32 *v) {
     f32 len = sqrtf(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
     v[0] /= len;
     v[1] /= len;
@@ -601,7 +599,7 @@ f32 func_800188d0(f32 *v) {
     return len;
 }
 
-f32 func_80018918(f32 *dst, f32 *src) {
+f32 hal_VecNormalizeTo(f32 *dst, f32 *src) {
     f32 len = sqrtf(src[0] * src[0] + src[1] * src[1] + src[2] * src[2]);
     dst[0] = src[0] / len;
     dst[1] = src[1] / len;
@@ -609,7 +607,7 @@ f32 func_80018918(f32 *dst, f32 *src) {
     return len;
 }
 
-f32 func_80018960(void *arg0, void *arg1) {
+f32 three_component_dot_product(void *arg0, void *arg1) {
     return ((*(f32 *)(arg0)) * (*(f32 *)(arg1))) + ((*(f32 *)((s8 *)(arg0) + (4))) * (*(f32 *)((s8 *)(arg1) + (4)))) + ((*(f32 *)((s8 *)(arg0) + (8))) * (*(f32 *)((s8 *)(arg1) + (8))));
 }
 

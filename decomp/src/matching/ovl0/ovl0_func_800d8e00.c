@@ -42,18 +42,18 @@ typedef struct {
 
 extern void func_80013e38(Mat34_800d8e00 *, Vec3_800d8e00 *, Vec3_800d8e00 *);
 extern void func_80013f98(Vec3_800d8e00 *, Vec3_800d8e00 *, Vec3_800d8e00 *);
-extern void func_8001700c(Mat34_800d8e00 *, Mat34_800d8e00 *);
+extern void hal_MtxInverse(Mat34_800d8e00 *, Mat34_800d8e00 *);
 extern void func_8001721c(Quat_800d8e00 *, Vec3_800d8e00 *, Vec3_800d8e00 *);
-extern f32 func_80017de4(f32);
+extern f32 math_acos_via_asin_complement(f32);
 extern s32 func_80017f78(Mat34_800d8e00 *, f32);
-extern s32 func_80018128(Mat34_800d8e00 *, f32);
-extern void func_800181b4(Mat34_800d8e00 *, f32);
-extern void func_800184c0(Quat_800d8e00 *, Vec3_800d8e00 *, f32);
-extern f32 func_800188a4(Vec3_800d8e00 *);
-extern f32 func_800188d0(Vec3_800d8e00 *);
-extern f32 func_80018918(Vec3_800d8e00 *, Vec3_800d8e00 *);
-extern f32 func_80018960(Vec3_800d8e00 *, Vec3_800d8e00 *);
-extern void func_800513b0(Mat34_800d8e00 *, Obj_800d8e00 *, f32);
+extern s32 sincos_rotate_buffer_apply(Mat34_800d8e00 *, f32);
+extern void rot_matrix_angle_fill_b(Mat34_800d8e00 *, f32);
+extern void quat_from_unit_axis_angle(Quat_800d8e00 *, Vec3_800d8e00 *, f32);
+extern f32 vec3_length(Vec3_800d8e00 *);
+extern f32 hal_VecNormalize(Vec3_800d8e00 *);
+extern f32 hal_VecNormalizeTo(Vec3_800d8e00 *, Vec3_800d8e00 *);
+extern f32 three_component_dot_product(Vec3_800d8e00 *, Vec3_800d8e00 *);
+extern void pose_to_mtx34_scaled(Mat34_800d8e00 *, Obj_800d8e00 *, f32);
 extern u8 ovl0_func_800e217c(s32);
 extern u8 ovl0_func_800e2468(s32);
 extern Vec3_800d8e00 *ovl0_func_800e4474(s32, Mat34_800d8e00 *);
@@ -70,14 +70,14 @@ void ovl0_func_800d8e00(Obj_800d8e00 *arg0, f32 arg1) {
         f32 angle;
 
         tgtPos = ovl0_func_800e4474(arg0->ai, &tgtFrame);
-        func_800513b0(&m0, arg0, 1.0f);
-        func_8001700c(&m1, &m0);
+        pose_to_mtx34_scaled(&m0, arg0, 1.0f);
+        hal_MtxInverse(&m1, &m0);
         func_80013e38(&m1, tgtPos, &cur);
-        func_80018918(&target, &cur);
-        func_80018128(&m0, arg0->pitch);
+        hal_VecNormalizeTo(&target, &cur);
+        sincos_rotate_buffer_apply(&m0, arg0->pitch);
         func_80017f78(&m0, arg0->yaw);
         func_80013e38(&m0, &ovl0_D_800fcca0, &cur);
-        angle = func_80017de4(func_80018960(&cur, &target)) * 57.29578f;
+        angle = math_acos_via_asin_complement(three_component_dot_product(&cur, &target)) * 57.29578f;
         if (angle > 0.001f) {
             struct { Vec3_800d8e00 s; f32 pad; } v_w;
             Quat_800d8e00 q;
@@ -92,13 +92,13 @@ void ovl0_func_800d8e00(Obj_800d8e00 *arg0, f32 arg1) {
                 angle = maxStep;
             }
             func_80013f98(&v_w.s, &cur, &target);
-            func_800188d0(&v_w.s);
-            func_800184c0(&q, &v_w.s, angle);
+            hal_VecNormalize(&v_w.s);
+            quat_from_unit_axis_angle(&q, &v_w.s, angle);
             func_8001721c(&q, &cur, &target);
             v_w.s.x = target.x;
             v_w.s.y = 0.0f;
             v_w.s.z = target.z;
-            yaw = func_80017de4(func_80018960(&ovl0_D_800fcca0, &v_w.s) / (func_800188a4(&ovl0_D_800fcca0) * func_800188a4(&v_w.s))) * 57.29578f;
+            yaw = math_acos_via_asin_complement(three_component_dot_product(&ovl0_D_800fcca0, &v_w.s) / (vec3_length(&ovl0_D_800fcca0) * vec3_length(&v_w.s))) * 57.29578f;
             a_w.s = ovl0_D_800fcca0;
             a_w.s.y = 0.0f;
             b_w.s = v_w.s;
@@ -107,11 +107,11 @@ void ovl0_func_800d8e00(Obj_800d8e00 *arg0, f32 arg1) {
             if (!(cross.y >= 0.0f)) {
                 yaw = -yaw;
             }
-            func_800181b4(&m0, -yaw);
+            rot_matrix_angle_fill_b(&m0, -yaw);
             func_80013e38(&m0, &target, &v_w.s);
             v_w.s.x = 0.0f;
             arg0->yaw = yaw;
-            pitch = func_80017de4(func_80018960(&ovl0_D_800fcca0, &v_w.s) / (func_800188a4(&ovl0_D_800fcca0) * func_800188a4(&v_w.s))) * 57.29578f;
+            pitch = math_acos_via_asin_complement(three_component_dot_product(&ovl0_D_800fcca0, &v_w.s) / (vec3_length(&ovl0_D_800fcca0) * vec3_length(&v_w.s))) * 57.29578f;
             if (!(v_w.s.y <= 0.0f)) {
                 pitch = -pitch;
             }
@@ -123,10 +123,10 @@ void ovl0_func_800d8e00(Obj_800d8e00 *arg0, f32 arg1) {
         Vec3_800d8e00 cur;
         f32 angle;
 
-        func_80018128(&m0, arg0->pitch);
+        sincos_rotate_buffer_apply(&m0, arg0->pitch);
         func_80017f78(&m0, arg0->yaw);
         func_80013e38(&m0, &ovl0_D_800fcca0, &cur);
-        angle = func_80017de4(func_80018960(&ovl0_D_800fcca0, &cur)) * 57.29578f;
+        angle = math_acos_via_asin_complement(three_component_dot_product(&ovl0_D_800fcca0, &cur)) * 57.29578f;
         if (angle > 0.001f) {
             Vec3_800d8e00 v;
             Quat_800d8e00 q;
@@ -141,13 +141,13 @@ void ovl0_func_800d8e00(Obj_800d8e00 *arg0, f32 arg1) {
                 angle = maxStep;
             }
             func_80013f98(&v, &cur, &ovl0_D_800fcca0);
-            func_800188d0(&v);
-            func_800184c0(&q, &v, angle);
+            hal_VecNormalize(&v);
+            quat_from_unit_axis_angle(&q, &v, angle);
             func_8001721c(&q, &cur, &target);
             v.x = target.x;
             v.y = 0.0f;
             v.z = target.z;
-            yaw = func_80017de4(func_80018960(&ovl0_D_800fcca0, &v) / (func_800188a4(&ovl0_D_800fcca0) * func_800188a4(&v))) * 57.29578f;
+            yaw = math_acos_via_asin_complement(three_component_dot_product(&ovl0_D_800fcca0, &v) / (vec3_length(&ovl0_D_800fcca0) * vec3_length(&v))) * 57.29578f;
             a = ovl0_D_800fcca0;
             a.y = 0.0f;
             b = v;
@@ -156,11 +156,11 @@ void ovl0_func_800d8e00(Obj_800d8e00 *arg0, f32 arg1) {
             if (!(cross.y >= 0.0f)) {
                 yaw = -yaw;
             }
-            func_800181b4(&m0, -yaw);
+            rot_matrix_angle_fill_b(&m0, -yaw);
             func_80013e38(&m0, &target, &v);
             v.x = 0.0f;
             arg0->yaw = yaw;
-            pitch = func_80017de4(func_80018960(&ovl0_D_800fcca0, &v) / (func_800188a4(&ovl0_D_800fcca0) * func_800188a4(&v))) * 57.29578f;
+            pitch = math_acos_via_asin_complement(three_component_dot_product(&ovl0_D_800fcca0, &v) / (vec3_length(&ovl0_D_800fcca0) * vec3_length(&v))) * 57.29578f;
             if (!(v.y <= 0.0f)) {
                 pitch = -pitch;
             }

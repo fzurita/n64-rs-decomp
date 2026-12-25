@@ -347,29 +347,29 @@ extern u8 ovl0_D_800fc244[];
 extern s32 ovl0_D_800fe5d0;
 
 extern u16 func_800613c4(s32);
-extern Vec3f *func_8003752c(u16);
-extern f32 func_800188a4(Vec3f *);
-extern GameObj *func_8003750c(u16);
+extern Vec3f *Obj_GetFrame(u16);
+extern f32 vec3_length(Vec3f *);
+extern GameObj *Obj_Get(u16);
 extern s32 ovl0_func_800e3b5c(s32, void *, void *);
-extern void ovl0_func_800e431c(s32, s32);
-extern s32 ovl0_func_800e4374(s32, s32, s32, s32, f32);
+extern void Ai_SetMode(s32, s32);
+extern s32 ai_target_cone_init(s32, s32, s32, s32, f32);
 extern s32 ovl0_func_800e4674(s32, s32, s32, s32, f32, void *, s32, f32, f32, f32);
-extern s32 ovl0_func_800e4aac(s32, s32);
+extern s32 ai_set_weapon_rate_scale(s32, s32);
 extern u8 ovl0_func_800e3340(void *, Mat3x4 *, s32, f32 *);
 extern s16 ovl0_func_800e44ec(void *);
-extern void ovl0_func_800e4860(void *, f32, s32);
+extern void ai_set_weapon_sub_delay(void *, f32, s32);
 extern u16 ovl0_func_800e4ab8(void *, s32, Mat3x4 *, void *, s32, f32, f32);
 extern void func_80013e38(Mat3x4 *, Vec3f *, Vec3f *);
 extern void func_80013f98(Vec3f *, Vec3f *, Vec3f *);
-extern void func_8001700c(Mat3x4 *, Mat3x4 *);
+extern void hal_MtxInverse(Mat3x4 *, Mat3x4 *);
 extern void func_8001721c(Quat *, Vec3f *, Vec3f *);
-extern f32 func_80017de4(f32);
-extern void func_80018128(Mat3x4 *, f32);
-extern void func_800184c0(Quat *, Vec3f *, f32);
-extern f32 func_800188d0(Vec3f *);
-extern void func_80018918(Vec3f *, Vec3f *);
-extern f32 func_80018960(Vec3f *, Vec3f *);
-extern void func_800866c0(s32 *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32, s32);
+extern f32 math_acos_via_asin_complement(f32);
+extern void sincos_rotate_buffer_apply(Mat3x4 *, f32);
+extern void quat_from_unit_axis_angle(Quat *, Vec3f *, f32);
+extern f32 hal_VecNormalize(Vec3f *);
+extern void hal_VecNormalizeTo(Vec3f *, Vec3f *);
+extern f32 three_component_dot_product(Vec3f *, Vec3f *);
+extern void sndAddEmitterEx(s32 *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32, s32);
 extern u8 ovl0_func_800e217c(s32);
 extern u8 ovl0_func_800e2468(s32);
 extern Vec3f *ovl0_func_800e4474(s32, Mat3x4 *);
@@ -377,52 +377,52 @@ extern void ovl0_func_800e45b0(AtAtTurret *, Vec3f *, f32, Vec3f *);
 extern void ovl0_func_800e3ae0();
 extern f64 fabs(f64);
 extern void func_80056438(BigObj *);
-extern void func_80058ba0(Vec3f *, f32);
-extern void func_80061124(Mat3x4_u6 *, f32, f32, s32);
+extern void ion_spark_spawn(Vec3f *, f32);
+extern void shadow_spawn_static_decal(Mat3x4_u6 *, f32, f32, s32);
 extern void func_80066b2c(Vec3f *, Vec3f *, f32, s32, s32, s32);
-extern void func_80066e00(Vec3f *, f32, f32);
+extern void vec3_scale_random_range(Vec3f *, f32, f32);
 extern void func_80066e84(Vec3f *, Vec3f *, f32, f32, f32);
 extern void func_80067184(s32, Vec3f *, void *, void *, f32, f32, f32, f32);
-extern u16 func_80068250(Mat3x4_u6 *, u16, f32, f32, f32, f32);
-extern void func_8006c17c(Vec3f *, u16, f32, f32, f32);
-extern s32 func_8005e338(f32, f32, void *);
-extern void func_8003908c(FxDesc *);
-extern f32 func_8005c7e0(f32, f32, void *, void *);
-extern void func_8006ab44(u16, void *, void *, void *, f32);
+extern u16 dust_cloud_emitter_spawn(Mat3x4_u6 *, u16, f32, f32, f32, f32);
+extern void glow_pulse_spawn_simple(Vec3f *, u16, f32, f32, f32);
+extern s32 World_GetSurfaceType(f32, f32, void *);
+extern void particle_emitter_create(FxDesc *);
+extern f32 World_GetHeight(f32, f32, void *, void *);
+extern void spark_arc_spawn_between(u16, void *, void *, void *, f32);
 extern float fabsf(float);
-extern void func_8000227c(void *);
-extern s32 func_80007e08(const char *, const char *);
+extern void heap_free(void *);
+extern s32 string_compare_strlen_bound(const char *, const char *);
 extern void c_memcpy(void *, const void *, s32);
 extern void func_80013c14(Mat3x4_u9 *, Mat3x4_u9 *, Mat3x4_u9 *);
-extern void func_80017e0c(Mat3x4_u9 *);
-extern void func_80017e4c(Mat3x4_u9 *, f32, f32, f32);
+extern void hal_MtxIdentity(Mat3x4_u9 *);
+extern void vec3_add_inplace(Mat3x4_u9 *, f32, f32, f32);
 extern void func_80017e80(Mat3x4_u9 *, f32, f32, f32);
 extern void func_80017edc(Mat3x4_u9 *, f32);
-extern void func_80018014(Mat3x4_u9 *, f32);
-extern void func_800180f0(Mat3x4_u9 *, f32, f32, f32);
-extern void func_80018768(Mat3x4_u9 *, f32 *);
+extern void rot_matrix_angle_fill(Mat3x4_u9 *, f32);
+extern void hal_MtxSetScale(Mat3x4_u9 *, f32, f32, f32);
+extern void quat_to_matrix_convert_b(Mat3x4_u9 *, f32 *);
 extern u16 func_80035a54(u16, Obj *);
 extern void func_80035ba0(u16, Obj *);
 extern void func_80036144(u16);
-extern u16 func_80036de4(u16, const char *, Vec3f *);
-extern void *func_8003eed8(const char *);
+extern u16 Attach_CreateAtLocator(u16, const char *, Vec3f *);
+extern void *Actor_Find(const char *);
 extern s32 func_8003f0d0(Atat *);
-extern ModelInst *func_8004e714(const char *);
-extern void func_8004f000(ModelInst *);
-extern void func_8004f4f0(void *, ModelInst *, ObjBody *, f32);
+extern ModelInst *hob_inst_create(const char *);
+extern void hob_inst_destroy(ModelInst *);
+extern void Model_Draw(void *, ModelInst *, ObjBody *, f32);
 extern s32 func_80050c70(void *, ModelInst *, ObjBody *, f32);
 extern ModelNode *func_80050c98(ModelInst *, const char *, ModelNodeInfo **);
 extern void func_800511d4(ModelInst *);
 extern void func_800515d8(ObjBody *, f32, f32, f32);
 extern void func_8005a334(s32, s32, s32, s32, s32, s32);
-extern s32 func_8005d7a0(Vec3f *, Vec3f *, u8 *, s32);
-extern Shadow *func_80060798(f32, f32, s32);
-extern void func_80060948(void *, void *, ObjBody *, Shadow *);
+extern s32 World_LineOfSight(Vec3f *, Vec3f *, u8 *, s32);
+extern Shadow *shadow_mesh_alloc(f32, f32, s32);
+extern void shadow_mesh_submit(void *, void *, ObjBody *, Shadow *);
 extern void func_8006ad68(void *);
 extern void func_8006e5e4(SfxDetachParams *);
 extern void func_8006e718(SfxDetachParams *, Obj *, const char *);
-extern void func_8007aa48(s32, f32);
-extern void func_8007aea8(s32);
+extern void asys_SetTime(s32, f32);
+extern void asys_Apply(s32);
 extern void sndUpdateEmitter(void *, Atat *, Vec3f *, s32);
 extern void ovl0_func_8009b9b0(Atat *, f32, u8 *);
 extern void ovl0_func_800de048(s32 *, s32, Obj *, void (*)(void), void *);
@@ -431,25 +431,25 @@ extern void ovl0_func_800de180(s32);
 extern void ovl0_func_800e1840(Obj *, void *);
 extern void ovl0_func_800e18a0(s32, s32, s32, f32);
 extern u8 ovl0_func_800e226c(s32);
-extern void ovl0_func_800e3968(s32, u8, AtatActor *, s32, s32 *);
+extern void Ai_OnDestroyed(s32, u8, AtatActor *, s32, s32 *);
 extern s32 ovl0_func_800e3bd8(s32);
 extern s32 ovl0_func_800e3c0c(s32, s32);
 extern void ovl0_func_800e4510(s32);
 extern void ovl0_func_800e4590(Obj *);
 extern void ovl0_func_800e4824(s32, f32, f32, s32);
 extern void ovl0_func_800e4d4c(Obj *);
-extern void ovl0_func_800eb004(s32, void *, f32, s32, f32, f32, s32);
-extern void ovl0_func_800eb59c(s32, f32);
+extern void ai_path_attach_ex(s32, void *, f32, s32, f32, f32, s32);
+extern void AiMove_Update(s32, f32);
 extern void ovl0_func_800eb67c(s32, s32, s32);
 extern void ovl0_func_800eb6bc(s32, f32, f32, f32, s32);
 extern f32 ovl0_func_800eb774(s32);
-extern s32 ovl0_func_800eba00(const char *);
+extern s32 AnimSystem_Load(const char *);
 s32 ovl0_func_800bda78(AiWrap *arg0, s32 arg1);
 
 u16 ovl0_func_800bd6c0(f32 max_dist, f32 *out_dist, ObjFrame *out_frames, s32 *out_corner) {
     extern u16 func_80036ff8(u16, void *);
-    extern void func_8004fbc4(void *, char *, s32, ObjFrame *, void *, s32);
-    extern u16 func_800362c4(void *);
+    extern void hob_inst_get_hardpoint(void *, char *, s32, ObjFrame *, void *, s32);
+    extern u16 List_Next(void *);
     extern u16 D_8012a150;
 
     u8 iter[8];
@@ -460,26 +460,26 @@ u16 ovl0_func_800bd6c0(f32 max_dist, f32 *out_dist, ObjFrame *out_frames, s32 *o
     Vec3f *player_pos;
     u16 id;
 
-    player_pos = func_8003752c(func_800613c4(0));
+    player_pos = Obj_GetFrame(func_800613c4(0));
     best_id = 0xFFFF;
     *out_dist = 1000000.0f;
 
     id = func_80036ff8(D_8012a150, iter);
     while (id != 0xFFFF) {
-        Vec3f *pos = func_8003752c(id);
+        Vec3f *pos = Obj_GetFrame(id);
         diff.x = player_pos->x - pos->x;
         diff.y = player_pos->y - pos->y;
         diff.z = player_pos->z - pos->z;
-        if (!(func_800188a4(&diff) > max_dist)) {
-            GameObj *obj = func_8003750c(id);
+        if (!(vec3_length(&diff) > max_dist)) {
+            GameObj *obj = Obj_Get(id);
             s32 idx = 0;
             while (ovl0_D_800fc24c[idx] != NULL) {
                 f32 d;
-                func_8004fbc4(obj->model, ovl0_D_800fc24c[idx], 0, &frame, NULL, 0);
+                hob_inst_get_hardpoint(obj->model, ovl0_D_800fc24c[idx], 0, &frame, NULL, 0);
                 diff.x = player_pos->x - frame.pos.x;
                 diff.y = player_pos->y - frame.pos.y;
                 diff.z = player_pos->z - frame.pos.z;
-                d = func_800188a4(&diff);
+                d = vec3_length(&diff);
                 if (!(d > *out_dist)) {
                     best_id = id;
                     *out_dist = d;
@@ -490,7 +490,7 @@ u16 ovl0_func_800bd6c0(f32 max_dist, f32 *out_dist, ObjFrame *out_frames, s32 *o
                 idx++;
             }
         }
-        id = func_800362c4(iter);
+        id = List_Next(iter);
     }
 
     if (best_id != 0xFFFF) {
@@ -502,7 +502,7 @@ u16 ovl0_func_800bd6c0(f32 max_dist, f32 *out_dist, ObjFrame *out_frames, s32 *o
             if ((idx & 3) == 0) {
                 idx = base;
             }
-            func_8004fbc4(best_obj->model, ovl0_D_800fc24c[idx], 0, &out_frames[i], NULL, 0);
+            hob_inst_get_hardpoint(best_obj->model, ovl0_D_800fc24c[idx], 0, &out_frames[i], NULL, 0);
         }
     }
     return best_id;
@@ -512,13 +512,13 @@ void ovl0_func_800bd95c(void *arg0) {
     u8 *temp_s1 = *(u8 **)((u8 *)arg0 + 4);
     u8 *temp_a2 = *(u8 **)(temp_s1 + 0x34);
     s32 temp_s0 = ovl0_func_800e3b5c(*(s32 *)(temp_s1 + 0x38), temp_a2 + 0x6C, temp_a2);
-    ovl0_func_800e431c(*(s32 *)(temp_s1 + 0x38), *(s32 *)(*(u8 **)(temp_s1 + 0x34) + 0xA0));
+    Ai_SetMode(*(s32 *)(temp_s1 + 0x38), *(s32 *)(*(u8 **)(temp_s1 + 0x34) + 0xA0));
     if (temp_s0 > 0) {
         u8 *p = *(u8 **)(temp_s1 + 0x34);
         if (*(s32 *)(p + 0x4C) >= 0) {
             *(s8 *)(temp_s1 + 0xE6) = 0;
             *(f32 *)(temp_s1 + 0xF8) = *(f32 *)(*(u8 **)(temp_s1 + 0x34) + D_801288b4 * 4 + 0xB8) * 3.0f;
-            ovl0_func_800e4374(*(s32 *)(temp_s1 + 0x38),
+            ai_target_cone_init(*(s32 *)(temp_s1 + 0x38),
                 *(s32 *)(p + D_801288b4 * 4 + 0xB0),
                 *(s32 *)(p + D_801288b4 * 4 + 0xB4),
                 *(s32 *)(p + D_801288b4 * 4 + 0xBC),
@@ -526,7 +526,7 @@ void ovl0_func_800bd95c(void *arg0) {
             ovl0_func_800e4674(*(s32 *)(temp_s1 + 0x38),
                 *(s32 *)(p + 0xC4), *(s32 *)(p + 0xC8), *(s32 *)(p + 0xCC),
                 *(f32 *)(p + 0xD0), (void *)&ovl0_func_800bda78, 0, 10.0f, 15.0f, 0.0f);
-            ovl0_func_800e4aac(*(s32 *)(temp_s1 + 0x38), *(s32 *)(p + 0xD8));
+            ai_set_weapon_rate_scale(*(s32 *)(temp_s1 + 0x38), *(s32 *)(p + 0xD8));
         } else {
             *(s8 *)(temp_s1 + 0xE6) = 3;
         }
@@ -536,35 +536,35 @@ void ovl0_func_800bd95c(void *arg0) {
 }
 
 s32 ovl0_func_800bda78(AiWrap *arg0, s32 arg1) {
-    extern void func_80035cac(u16, s32, Msg58 *);
-    extern void func_8004fbc4(s32, void *, s32, Mat3x4 *, s32, s32);
-    extern void func_800864bc(void *, void *, void *, f32, f32, s32, s32, s32, s32);
+    extern void actor_send_msg(u16, s32, Msg58 *);
+    extern void hob_inst_get_hardpoint(s32, void *, s32, Mat3x4 *, s32, s32);
+    extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
 Mat3x4 mat;
     Msg58 msg;
     AiObj *obj = arg0->obj;
 
     if (arg1 == 0) {
-        func_8004fbc4(obj->model, "a", 0, &mat, 0, 0);
-        ovl0_func_800e4860(obj->unk38, 1.0f / 15.0f, 0);
+        hob_inst_get_hardpoint(obj->model, "a", 0, &mat, 0, 0);
+        ai_set_weapon_sub_delay(obj->unk38, 1.0f / 15.0f, 0);
     } else {
-        func_8004fbc4(obj->model, "b", 0, &mat, 0, 0);
+        hob_inst_get_hardpoint(obj->model, "b", 0, &mat, 0, 0);
     }
     if (ovl0_func_800e3340(obj->unk38, &mat, 0, NULL) == 1) {
         msg.f0 = 0;
         msg.f2 = ovl0_func_800e44ec(obj->unk38);
         msg.fC = 5.0f;
         msg.f10 = 10.0f;
-        func_80035cac(ovl0_func_800e4ab8(obj->unk38, 5, &mat, &ovl0_D_800fc214, 1, 10.0f, -1.0f), 10, &msg);
-        func_800864bc(NULL, obj, obj->vel, 20.0f, 0.4f, 0, 12, 120, 40);
+        actor_send_msg(ovl0_func_800e4ab8(obj->unk38, 5, &mat, &ovl0_D_800fc214, 1, 10.0f, -1.0f), 10, &msg);
+        sndAddEmitter(NULL, obj, obj->vel, 20.0f, 0.4f, 0, 12, 120, 40);
     }
     return 0;
 }
 
 static __inline__ f32 signed_angle(Vec3f *u, Vec3f *v) {
-    f32 d = func_80018960(u, v);
-    f32 l1 = func_800188a4(u);
-    f32 l2 = func_800188a4(v);
-    f32 ang = func_80017de4(d / (l1 * l2)) * 57.29578f;
+    f32 d = three_component_dot_product(u, v);
+    f32 l1 = vec3_length(u);
+    f32 l2 = vec3_length(v);
+    f32 ang = math_acos_via_asin_complement(d / (l1 * l2)) * 57.29578f;
     Vec3f cross;
     Vec3f a;
     Vec3f b;
@@ -581,8 +581,8 @@ static __inline__ f32 signed_angle(Vec3f *u, Vec3f *v) {
 
 void ovl0_func_800bdbcc(AtAtTurret *arg0, f32 arg1) {
     extern void func_80017f78(Mat3x4 *, f32);
-    extern void func_800181b4(Mat3x4 *, f32);
-    extern void func_800513b0(Mat3x4 *, AtAtTurret *, f32);
+    extern void rot_matrix_angle_fill_b(Mat3x4 *, f32);
+    extern void pose_to_mtx34_scaled(Mat3x4 *, AtAtTurret *, f32);
     extern void func_800868bc(s32 *);
 
     Mat3x4 mat;
@@ -601,24 +601,24 @@ void ovl0_func_800bdbcc(AtAtTurret *arg0, f32 arg1) {
 
         target = ovl0_func_800e4474(arg0->ai, &dummy_m);
         ovl0_func_800e45b0(arg0, target, 10.0f, &lead);
-        func_800513b0(&mat, arg0, 1.0f);
-        func_8001700c(&inv, &mat);
+        pose_to_mtx34_scaled(&mat, arg0, 1.0f);
+        hal_MtxInverse(&inv, &mat);
         func_80013e38(&inv, &lead, &cur);
         cur.x += arg0->scale * -0.851765f;
         cur.y += arg0->scale * 55.2586f;
         cur.z += arg0->scale * -33.5938f;
-        func_80018918(&dir, &cur);
-        func_80018128(&mat, arg0->pitch);
+        hal_VecNormalizeTo(&dir, &cur);
+        sincos_rotate_buffer_apply(&mat, arg0->pitch);
         func_80017f78(&mat, arg0->yaw);
         func_80013e38(&mat, &ovl0_D_800fc208, &cur);
-        ang = func_80017de4(func_80018960(&cur, &dir)) * 57.29578f;
+        ang = math_acos_via_asin_complement(three_component_dot_product(&cur, &dir)) * 57.29578f;
         if (ang > 0.001f) {
             Vec3f tmp;
             Quat q;
             if (ang > 5.0f) {
                 if (arg0->snd_active == 0) {
                     arg0->snd_active = 1;
-                    func_800866c0(&arg0->snd_handle, &arg0->pos, &arg0->vel, 9.0f, 0.1f, 7, 0x48, 1, 0x6E, 0x28);
+                    sndAddEmitterEx(&arg0->snd_handle, &arg0->pos, &arg0->vel, 9.0f, 0.1f, 7, 0x48, 1, 0x6E, 0x28);
                 }
             } else if (arg0->snd_active == 1) {
                 arg0->snd_active = 0;
@@ -629,18 +629,18 @@ void ovl0_func_800bdbcc(AtAtTurret *arg0, f32 arg1) {
                 ang = max_ang;
             }
             func_80013f98(&tmp, &cur, &dir);
-            func_800188d0(&tmp);
-            func_800184c0(&q, &tmp, ang);
+            hal_VecNormalize(&tmp);
+            quat_from_unit_axis_angle(&q, &tmp, ang);
             func_8001721c(&q, &cur, &dir);
             tmp.x = dir.x;
             tmp.y = 0.0f;
             tmp.z = dir.z;
             yaw = signed_angle(&ovl0_D_800fc208, &tmp);
-            func_800181b4(&mat, -yaw);
+            rot_matrix_angle_fill_b(&mat, -yaw);
             func_80013e38(&mat, &dir, &tmp);
             tmp.x = 0.0f;
             arg0->yaw = yaw;
-            pitch = func_80017de4(func_80018960(&ovl0_D_800fc208, &tmp) / (func_800188a4(&ovl0_D_800fc208) * func_800188a4(&tmp))) * 57.29578f;
+            pitch = math_acos_via_asin_complement(three_component_dot_product(&ovl0_D_800fc208, &tmp) / (vec3_length(&ovl0_D_800fc208) * vec3_length(&tmp))) * 57.29578f;
             if (!(tmp.y <= 0.0f)) {
                 pitch = -pitch;
             }
@@ -670,17 +670,17 @@ void ovl0_func_800bdbcc(AtAtTurret *arg0, f32 arg1) {
         f32 yaw;
         f32 pitch;
 
-        func_80018128(&m2, arg0->pitch);
+        sincos_rotate_buffer_apply(&m2, arg0->pitch);
         func_80017f78(&m2, arg0->yaw);
         func_80013e38(&m2, &ovl0_D_800fc208, &cur2);
-        ang = func_80017de4(func_80018960(&ovl0_D_800fc208, &cur2)) * 57.29578f;
+        ang = math_acos_via_asin_complement(three_component_dot_product(&ovl0_D_800fc208, &cur2)) * 57.29578f;
         if (ang > 0.001f) {
             Vec3f tmp2;
             Quat q2;
             if (ang > 5.0f) {
                 if (arg0->snd_active == 0) {
                     arg0->snd_active = 1;
-                    func_800866c0(&arg0->snd_handle, &arg0->pos, &arg0->vel, 9.0f, 0.1f, 7, 0x48, 1, 0x6E, 0x28);
+                    sndAddEmitterEx(&arg0->snd_handle, &arg0->pos, &arg0->vel, 9.0f, 0.1f, 7, 0x48, 1, 0x6E, 0x28);
                 }
             } else if (arg0->snd_active == 1) {
                 arg0->snd_active = 0;
@@ -691,18 +691,18 @@ void ovl0_func_800bdbcc(AtAtTurret *arg0, f32 arg1) {
                 ang = max_ang;
             }
             func_80013f98(&tmp2, &cur2, &ovl0_D_800fc208);
-            func_800188d0(&tmp2);
-            func_800184c0(&q2, &tmp2, ang);
+            hal_VecNormalize(&tmp2);
+            quat_from_unit_axis_angle(&q2, &tmp2, ang);
             func_8001721c(&q2, &cur2, &dir2);
             tmp2.x = dir2.x;
             tmp2.y = 0.0f;
             tmp2.z = dir2.z;
             yaw = signed_angle(&ovl0_D_800fc208, &tmp2);
-            func_800181b4(&m2, -yaw);
+            rot_matrix_angle_fill_b(&m2, -yaw);
             func_80013e38(&m2, &dir2, &tmp2);
             tmp2.x = 0.0f;
             arg0->yaw = yaw;
-            pitch = func_80017de4(func_80018960(&ovl0_D_800fc208, &tmp2) / (func_800188a4(&ovl0_D_800fc208) * func_800188a4(&tmp2))) * 57.29578f;
+            pitch = math_acos_via_asin_complement(three_component_dot_product(&ovl0_D_800fc208, &tmp2) / (vec3_length(&ovl0_D_800fc208) * vec3_length(&tmp2))) * 57.29578f;
             if (!(tmp2.y <= 0.0f)) {
                 pitch = -pitch;
             }
@@ -717,12 +717,12 @@ void ovl0_func_800bdbcc(AtAtTurret *arg0, f32 arg1) {
 }
 
 void ovl0_func_800be2d8(ArgBE2 *arg0) {
-    extern s32 func_8007a540();
-    extern s32 func_8007a73c();
-    extern s32 func_8007a858();
-    extern s32 func_8007a8e0();
-    extern s32 func_8007ac98(s32, f32);
-    extern s32 func_800864bc(s32, void *, void *, f32, f32, s32, s32, s32, s32);
+    extern s32 asys_Create();
+    extern s32 asys_Free();
+    extern s32 asys_EnableTrack();
+    extern s32 asys_DisableTrack();
+    extern s32 asys_SetLength(s32, f32);
+    extern s32 sndAddEmitter(s32, void *, void *, f32, f32, s32, s32, s32, s32);
     extern f32 ovl0_D_800fc220[1];
 
     f32 temp_f2;
@@ -730,21 +730,21 @@ void ovl0_func_800be2d8(ArgBE2 *arg0) {
     f32 rate;
     s32 temp_v0;
 
-    func_8007a8e0(arg0->f7C);
-    func_8007a73c(arg0->f78);
+    asys_DisableTrack(arg0->f7C);
+    asys_Free(arg0->f78);
     arg0->f6F = 1;
     temp_f2 = arg0->f84 * arg0->f88;
     arg0->f88 = 0.101220004f / arg0->f54;
     arg0->f84 = 1.0f / temp_f2;
-    func_800864bc(0, arg0, arg0->f24, 24.0f, 0.8f, 0, 0x5F, 0x7F, 0x7F);
+    sndAddEmitter(0, arg0, arg0->f24, 24.0f, 0.8f, 0, 0x5F, 0x7F, 0x7F);
     arg0->f6D = 0;
     ovl0_func_800e3ae0(arg0->f38, arg0->f34);
     arg0->f84 = 1.0f / (arg0->f84 * arg0->f88);
-    temp_v0 = func_8007a540(*(s32 *)(arg0->f30 + 0x18), arg0->f70[arg0->f6F]);
+    temp_v0 = asys_Create(*(s32 *)(arg0->f30 + 0x18), arg0->f70[arg0->f6F]);
     arg0->f78 = temp_v0;
-    arg0->f7C = func_8007a858(temp_v0, 0);
+    arg0->f7C = asys_EnableTrack(temp_v0, 0);
     rate = arg0->f84;
-    func_8007ac98(arg0->f78, rate);
+    asys_SetLength(arg0->f78, rate);
     if (arg0->f6F == 0) {
         rate = arg0->f84;
         temp_f2_2 = arg0->fF0 + (10.0f / rate);
@@ -762,10 +762,10 @@ static const char s_ro_sb[] = "sb";
 static const char s_ro_sh[] = "sh";
 
 void ovl0_func_800be43c(ObjBE43C *arg0) {
-    extern void func_80035cac(u16, s32, Msg68 *);
-    extern u16 func_800362c4(Iter *);
+    extern void actor_send_msg(u16, s32, Msg68 *);
+    extern u16 List_Next(Iter *);
     extern u16 func_80036ff8(u16, Iter *);
-    extern void func_8004fbc4(s32, s8 *, s32, Mat3x4_u5 *, s32, s32);
+    extern void hob_inst_get_hardpoint(s32, s8 *, s32, Mat3x4_u5 *, s32, s32);
 
     Mat3x4_u5 mat;
     Iter iter;
@@ -780,9 +780,9 @@ void ovl0_func_800be43c(ObjBE43C *arg0) {
     name[1] = 'f';
     name[2] = arg0->unk6E + '1';
     name[3] = '\0';
-    func_8004fbc4(arg0->model, name, 0, &mat, 0, 0);
-    for (id = func_80036ff8(D_8012a152, &iter); id != 0xFFFF; id = func_800362c4(&iter)) {
-        pos = func_8003752c(id);
+    hob_inst_get_hardpoint(arg0->model, name, 0, &mat, 0, 0);
+    for (id = func_80036ff8(D_8012a152, &iter); id != 0xFFFF; id = List_Next(&iter)) {
+        pos = Obj_GetFrame(id);
         diff.y = pos->y - mat.pos.y;
         if (diff.y < 0.05f) {
             diff.x = pos->x - mat.pos.x;
@@ -790,7 +790,7 @@ void ovl0_func_800be43c(ObjBE43C *arg0) {
             r = (arg0->unk54 / 0.042175f) * 0.3239f;
             if (diff.x * diff.x + diff.z * diff.z <= r * r) {
                 msg.f18 = 9;
-                func_80035cac(id, 9, &msg);
+                actor_send_msg(id, 9, &msg);
             }
         }
     }
@@ -799,8 +799,8 @@ void ovl0_func_800be43c(ObjBE43C *arg0) {
 
 void ovl0_func_800be5b8(BigObj *arg0, s32 arg1) {
     extern s32 func_80003b60(void);
-    extern void func_8004fbc4(s32, void *, s32, Mat3x4_u6 *, s32, s32);
-    extern void func_800864bc(void *, BigObj *, Vec3f *, f32, f32, s32, s32, s32, s32);
+    extern void hob_inst_get_hardpoint(s32, void *, s32, Mat3x4_u6 *, s32, s32);
+    extern void sndAddEmitter(void *, BigObj *, Vec3f *, f32, f32, s32, s32, s32, s32);
 Vec3f p;
     Vec3f v;
     Vec3f center;
@@ -812,13 +812,13 @@ Vec3f p;
 
     switch (arg1) {
     case 0:
-        func_8004fbc4(arg0->model, s_ro_sb, 0, &mat, 0, 0);
+        hob_inst_get_hardpoint(arg0->model, s_ro_sb, 0, &mat, 0, 0);
         center = mat.pos;
         sz = arg0->scale * 23.71073f;
-        func_8006c17c(&center, 0xFFFF, sz * 10.0f, sz * 30.0f, 0.5f);
-        func_80058ba0(&center, arg0->radius * 4.0f);
+        glow_pulse_spawn_simple(&center, 0xFFFF, sz * 10.0f, sz * 30.0f, 0.5f);
+        ion_spark_spawn(&center, arg0->radius * 4.0f);
         func_80056438(arg0);
-        func_800864bc(NULL, arg0, &arg0->vel, 24.0f, 0.6f, 0, 0x20, 0x7D, 0x50);
+        sndAddEmitter(NULL, arg0, &arg0->vel, 24.0f, 0.6f, 0, 0x20, 0x7D, 0x50);
         if (D_80121733 != 0) {
             count = 0x50;
         do_fx:
@@ -846,25 +846,25 @@ Vec3f p;
             p.x += center.x;
             p.y += center.y;
             p.z += center.z;
-            func_80066e00(&v, 1.5f, 3.0f);
+            vec3_scale_random_range(&v, 1.5f, 3.0f);
             a = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 8.0f)) + 15.0);
             b = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 25.6f)) + 2.0);
             c = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 213.33333f)) + (f64)0.3f);
             func_80066e84(&p, &v, a, b, c);
         }
-        func_80061124(&mat, arg0->scale * 38.4f, arg0->scale * 64.0f, 0xC);
-        func_8004fbc4(arg0->model, s_ro_sh, 0, &mat, 0, 0);
-        func_80061124(&mat, arg0->scale * 30.0f, arg0->scale * 35.0f, 0xC);
+        shadow_spawn_static_decal(&mat, arg0->scale * 38.4f, arg0->scale * 64.0f, 0xC);
+        hob_inst_get_hardpoint(arg0->model, s_ro_sh, 0, &mat, 0, 0);
+        shadow_spawn_static_decal(&mat, arg0->scale * 30.0f, arg0->scale * 35.0f, 0xC);
         break;
     case 1:
-        func_8004fbc4(arg0->model, s_ro_sh, 0, &mat, 0, 0);
+        hob_inst_get_hardpoint(arg0->model, s_ro_sh, 0, &mat, 0, 0);
         center = mat.pos;
         sz = arg0->scale * 23.71073f;
-        func_800864bc(NULL, arg0, &arg0->vel, 24.0f, 0.6f, 0, 0x20, 0x7D, 0x50);
+        sndAddEmitter(NULL, arg0, &arg0->vel, 24.0f, 0.6f, 0, 0x20, 0x7D, 0x50);
         center.y -= 0.5f;
-        func_80058ba0(&center, sz * 3.0f);
+        ion_spark_spawn(&center, sz * 3.0f);
         func_80067184(2, &center, NULL, NULL, sz * 0.4f, sz * 0.7f, 1.0f, 1.0f);
-        func_80068250(&mat, 0xFFFF, 2.0f, sz, 0.8f, 0.6f);
+        dust_cloud_emitter_spawn(&mat, 0xFFFF, 2.0f, sz, 0.8f, 0.6f);
         for (i = 0; i < 12; i++) {
             f32 a;
             f32 b;
@@ -873,14 +873,14 @@ Vec3f p;
             p.x += center.x;
             p.y += center.y;
             p.z += center.z;
-            func_80066e00(&v, 1.5f, 3.0f);
+            vec3_scale_random_range(&v, 1.5f, 3.0f);
             a = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 12.8f)) + 12.0);
             b = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 42.666668f)) + 1.0);
             c = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 320.0f)) + (f64)0.3f);
             func_80066e84(&p, &v, a, b, c);
         }
         func_80056438(arg0);
-        func_80061124(&mat, arg0->scale * 30.0f, arg0->scale * 35.0f, 0xC);
+        shadow_spawn_static_decal(&mat, arg0->scale * 30.0f, arg0->scale * 35.0f, 0xC);
         arg0->cfg->flags |= 0x40000000;
         break;
     }
@@ -918,18 +918,18 @@ void ovl0_func_800becd4(Vec3f *pos) {
     fx.f5C = 0.0f;
     fx.f64 = D_801217d8 + 0x1C;
     fx.f6C = 1;
-    fx.f68 = (func_8005e338(pos->x, pos->z, D_80128c28) == 0) ? D_8012a4f0 : D_8012a490;
+    fx.f68 = (World_GetSurfaceType(pos->x, pos->z, D_80128c28) == 0) ? D_8012a4f0 : D_8012a490;
     fx.f6D = 0x10;
     fx.f70 = (u32)(s * 256.0f);
     fx.f72 = (u32)(s2 * 256.0f);
     fx.f74 = 8;
     fx.f78 = 0x09000000U;
     fx.f7C = 1;
-    func_8003908c(&fx);
+    particle_emitter_create(&fx);
 }
 
 void ovl0_func_800beea0(ArgBE *arg0) {
-    extern s32 func_8004fbc4();
+    extern s32 hob_inst_get_hardpoint();
 extern s32 D_80128c28;
 
     f32 sp18[3];
@@ -944,8 +944,8 @@ extern s32 D_80128c28;
     f32 temp_f14_2;
     f32 temp_f20;
     s32 var_s0;
-    func_8004fbc4(arg0->f_0x30, s_ro_sb, 0, sp58, 0, 0);
-    func_8006ab44((*(u16 *)((s8 *)(arg0->f_0x38) + (0x198))), sp18, sp28, sp38, 0.7f);
+    hob_inst_get_hardpoint(arg0->f_0x30, s_ro_sb, 0, sp58, 0, 0);
+    spark_arc_spawn_between((*(u16 *)((s8 *)(arg0->f_0x38) + (0x198))), sp18, sp28, sp38, 0.7f);
     var_s0 = 0;
     sp18[0] = (sp58[0] - (sp28[0] * 0.5f)) - (sp38[0] * 0.5f);
     sp18[1] = (sp58[1] - (sp28[1] * 0.5f)) - (sp38[1] * 0.5f);
@@ -956,34 +956,34 @@ extern s32 D_80128c28;
         temp_f14 = sp18[2] + (sp38[2] * 0.5f * temp_f20);
         sp48[0] = temp_f12;
         sp48[2] = temp_f14;
-        sp48[1] = func_8005c7e0(temp_f12, temp_f14, &D_80128c28, 0);
+        sp48[1] = World_GetHeight(temp_f12, temp_f14, &D_80128c28, 0);
         ovl0_func_800becd4(sp48);
         temp_f12_2 = sp18[0] + sp28[0] + (sp38[0] * 0.5f * temp_f20);
         var_s0 += 1;
         temp_f14_2 = sp18[2] + sp28[2] + (sp38[2] * 0.5f * temp_f20);
         sp48[0] = temp_f12_2;
         sp48[2] = temp_f14_2;
-        sp48[1] = func_8005c7e0(temp_f12_2, temp_f14_2, &D_80128c28, 0);
+        sp48[1] = World_GetHeight(temp_f12_2, temp_f14_2, &D_80128c28, 0);
         ovl0_func_800becd4(sp48);
     } while (var_s0 < 3);
 }
 
-s32 ovl0_func_800bf064(Obj *obj, u16 msg, void *data) {
+s32 Atat_Handler(Obj *obj, u16 msg, void *data) {
     extern u16 D_8012a150[];
     extern u8 D_80128c28[];
     extern f32 ovl0_D_800fc220[];
 extern s16 func_80003b60(void);
     extern void func_80017f78(Mat3x4_u9 *, f32);
-    extern void func_800181b4(Mat3x4_u9 *, f32);
-    extern void func_80035cac(u16, s32, void *);
-    extern void func_8004fbc4(ModelInst *, const char *, s32, ObjBody *, s32, s32);
-    extern void func_800513b0(Mat3x4_u9 *, ObjBody *, f32);
-    extern s32 func_8007a540(s32, s32);
-    extern void func_8007a73c(s32);
-    extern s32 func_8007a858(s32, s32);
-    extern void func_8007a8e0(s32);
-    extern void func_8007ac98(s32, f32);
-    extern void func_800864bc(s32, Atat *, Vec3f *, f32, f32, s32, s32, s32, s32);
+    extern void rot_matrix_angle_fill_b(Mat3x4_u9 *, f32);
+    extern void actor_send_msg(u16, s32, void *);
+    extern void hob_inst_get_hardpoint(ModelInst *, const char *, s32, ObjBody *, s32, s32);
+    extern void pose_to_mtx34_scaled(Mat3x4_u9 *, ObjBody *, f32);
+    extern s32 asys_Create(s32, s32);
+    extern void asys_Free(s32);
+    extern s32 asys_EnableTrack(s32, s32);
+    extern void asys_DisableTrack(s32);
+    extern void asys_SetLength(s32, f32);
+    extern void sndAddEmitter(s32, Atat *, Vec3f *, f32, f32, s32, s32, s32, s32);
     extern void func_800868bc(void *);
 
     Atat *atat;
@@ -1048,17 +1048,17 @@ extern s16 func_80003b60(void);
             }
         }
         health = ((AtatActor *)((D_801288b4 * 4) + (u8 *)atat->l3dParam))->health[0];
-        atat->inst = func_8004e714("atat");
+        atat->inst = hob_inst_create("atat");
         atat->inst->lodDist = &ovl0_D_800fc200;
         func_800515d8(&atat->body, a->euler.x, a->euler.y, a->euler.z);
         atat->body.vel.x = atat->body.vel.y = atat->body.vel.z = 0.0f;
         inv = 1.0f / atat->inst->def->radius;
         atat->scale = inv * a->scale.x;
-        func_800180f0(&atat->inst->local, inv * a->scale.x, inv * a->scale.y, inv * a->scale.z);
+        hal_MtxSetScale(&atat->inst->local, inv * a->scale.x, inv * a->scale.y, inv * a->scale.z);
         func_80017edc(&atat->inst->local, a->euler.x);
         func_80017f78(&atat->inst->local, a->euler.y);
-        func_80018014(&atat->inst->local, a->euler.z);
-        func_80017e4c(&atat->inst->local, atat->body.pos.x, atat->body.pos.y, atat->body.pos.z);
+        rot_matrix_angle_fill(&atat->inst->local, a->euler.z);
+        vec3_add_inplace(&atat->inst->local, atat->body.pos.x, atat->body.pos.y, atat->body.pos.z);
         obj->frame = &atat->body;
         obj->model = atat->inst;
         if (health > 0) {
@@ -1075,9 +1075,9 @@ extern s16 func_80003b60(void);
                 stk.c1.off.z = 0.0f;
                 stk.c1.off.x = 0.0f;
                 stk.c1.off.y = atat->scale * -20.0f;
-                atat->bodyTarget = func_80036de4(obj->id, s_ro_sb, &stk.c1.off);
+                atat->bodyTarget = Attach_CreateAtLocator(obj->id, s_ro_sb, &stk.c1.off);
                 stk.c1.off.y = atat->scale * -5.0f;
-                atat->headTarget = func_80036de4(obj->id, s_ro_sh, &stk.c1.off);
+                atat->headTarget = Attach_CreateAtLocator(obj->id, s_ro_sh, &stk.c1.off);
             } else {
                 atat->bodyTarget = 0xFFFF;
                 atat->headTarget = 0xFFFF;
@@ -1104,7 +1104,7 @@ extern s16 func_80003b60(void);
         atat->foot = 0;
         atat->farTicks = 0;
         atat->turnSoundOn = 0;
-        atat->shadow = func_80060798(atat->scale * 12.0f, atat->scale * 32.0f, 0xB);
+        atat->shadow = shadow_mesh_alloc(atat->scale * 12.0f, atat->scale * 32.0f, 0xB);
         atat->shadow->fadeHeight = 7.0f;
         atat->shadow->offsFwd = atat->scale * 0.0f;
         atat->shadow->heightShift = 0.0f;
@@ -1114,15 +1114,15 @@ extern s16 func_80003b60(void);
         if (health > 0) {
             atat->unkD8 = 0;
             if (atat->l3dParam->saved >= 0 && pathName[0] != '-') {
-                void *spline = func_8003eed8((const char *)pathName);
+                void *spline = Actor_Find((const char *)pathName);
                 AtatActor *act = atat->l3dParam;
-                ovl0_func_800eb004(atat->ai, spline, act->splineSpeed, act->pathStart, act->liftDist, atat->l3dParam->liftRoll, 0);
+                ai_path_attach_ex(atat->ai, spline, act->splineSpeed, act->pathStart, act->liftDist, atat->l3dParam->liftRoll, 0);
                 ovl0_func_800eb67c(atat->ai, 0x24, 0);
             }
         }
         atat->nextClip = 0;
-        atat->animData[0] = ovl0_func_800eba00("imp_stuff/atat_walk");
-        atat->animData[1] = ovl0_func_800eba00("imp_stuff/atat_die");
+        atat->animData[0] = AnimSystem_Load("imp_stuff/atat_walk");
+        atat->animData[1] = AnimSystem_Load("imp_stuff/atat_die");
         if (health > 0 && atat->l3dParam->saved >= 0) {
             atat->clip = 0;
             atat->soundPhase = 0.0f;
@@ -1144,15 +1144,15 @@ extern s16 func_80003b60(void);
             ovl0_func_800e4510(atat->ai);
             ovl0_func_800e4590(obj);
         }
-        atat->animObj = func_8007a540(atat->inst->child, atat->animData[atat->clip]);
-        atat->animHandle = func_8007a858(atat->animObj, 0);
+        atat->animObj = asys_Create(atat->inst->child, atat->animData[atat->clip]);
+        atat->animHandle = asys_EnableTrack(atat->animObj, 0);
         atat->clipLength = 1.0f / (atat->l3dParam->splineSpeed * atat->stride);
         if (atat->state != 4 && !(atat->l3dParam->saved & 0x40000000)) {
-            func_8007ac98(atat->animObj, atat->clipLength);
-            func_8007aa48(atat->animObj, atat->phase);
+            asys_SetLength(atat->animObj, atat->clipLength);
+            asys_SetTime(atat->animObj, atat->phase);
         } else {
-            func_8007ac98(atat->animObj, 1.0f);
-            func_8007aa48(atat->animObj, 1.0f);
+            asys_SetLength(atat->animObj, 1.0f);
+            asys_SetTime(atat->animObj, 1.0f);
             func_8006e5e4(&stk.c1.detach);
             stk.c1.detach.life = 0;
             func_8006e718(&stk.c1.detach, obj, "joint_4");
@@ -1162,14 +1162,14 @@ extern s16 func_80003b60(void);
     case 2:
         if (atat->animData[0] != 0) {
             atat->animData[0] = 0;
-            func_8007a8e0(atat->animHandle);
-            func_8007a73c(atat->animObj);
+            asys_DisableTrack(atat->animHandle);
+            asys_Free(atat->animObj);
         }
         if (atat->turnSoundOn == 1) {
             atat->turnSoundOn = 0;
             func_800868bc(atat->turnSound);
         }
-        func_8000227c(atat->shadow);
+        heap_free(atat->shadow);
         if (atat->bodyTarget != 0xFFFF) {
             func_80036144(atat->bodyTarget);
             atat->bodyTarget = 0xFFFF;
@@ -1178,9 +1178,9 @@ extern s16 func_80003b60(void);
             func_80036144(atat->headTarget);
             atat->headTarget = 0xFFFF;
         }
-        ovl0_func_800e3968(atat->ai, atat->destroyed, atat->l3dParam, 0, &atat->l3dParam->health[1]);
+        Ai_OnDestroyed(atat->ai, atat->destroyed, atat->l3dParam, 0, &atat->l3dParam->health[1]);
         ovl0_func_800de144(&atat->ai);
-        func_8004f000(atat->inst);
+        hob_inst_destroy(atat->inst);
         return 1;
     case 3: {
         f32 dt = *(f32 *)data;
@@ -1192,7 +1192,7 @@ extern s16 func_80003b60(void);
             s32 followOk;
             if (atat->clip == 0) {
                 ovl0_func_8009b9b0(atat, dt, atat->l3dParam->zones);
-                ovl0_func_800eb59c(atat->ai, dt);
+                AiMove_Update(atat->ai, dt);
                 atat->phase += dt / atat->clipLength;
                 if (atat->scriptKill == 1) {
                     atat->phase = 1.0f;
@@ -1204,7 +1204,7 @@ extern s16 func_80003b60(void);
                             stk.c3.note.kind = 0xE;
                             stk.c3.note.u.kill.id = obj->id;
                             stk.c3.note.u.kill.arg = atat->killArg;
-                            func_80035cac(atat->killReceiver, 9, &stk.c3.note);
+                            actor_send_msg(atat->killReceiver, 9, &stk.c3.note);
                         }
                         atat->nextClip = 1;
                         atat->state = 2;
@@ -1224,21 +1224,21 @@ extern s16 func_80003b60(void);
                         atat->nextSound = ovl0_D_800fc220[0];
                     } else if (atat->nextSound <= atat->soundPhase) {
                         if (kinds[atat->soundIndex++] == 0) {
-                            func_800864bc(0, atat, &atat->body.vel, 24.0f, 0.5f, 0, 7, 0x7F, 0x5A);
+                            sndAddEmitter(0, atat, &atat->body.vel, 24.0f, 0.5f, 0, 7, 0x7F, 0x5A);
                         } else {
-                            func_800864bc(0, atat, &atat->body.vel, 15.0f, 0.6f, 0, 8, 0x78, 0x28);
+                            sndAddEmitter(0, atat, &atat->body.vel, 15.0f, 0.6f, 0, 8, 0x78, 0x28);
                         }
                         atat->nextSound = times[atat->soundIndex];
                     }
                 }
             }
             followOk = 0;
-            func_8007aa48(atat->animObj, atat->phase * atat->clipLength);
+            asys_SetTime(atat->animObj, atat->phase * atat->clipLength);
             ovl0_func_800e18a0(atat->ai, atat->l3dParam->targetMode1, atat->l3dParam->targetMode2, dt);
             ovl0_func_800bdbcc(atat, dt);
             if (ovl0_func_800e217c(atat->ai) == 1) {
                 stk.c3.saved = atat->body;
-                func_8004fbc4(atat->inst, "a", 0, &atat->body, 0, 0);
+                hob_inst_get_hardpoint(atat->inst, "a", 0, &atat->body, 0, 0);
                 if (ovl0_func_800e226c(atat->ai) == 1) {
                     followOk = 1;
                 }
@@ -1256,13 +1256,13 @@ extern s16 func_80003b60(void);
             case 0:
                 if (atat->phase > 0.42f) {
                     atat->fallStep++;
-                    func_800864bc(0, atat, &atat->body.vel, 24.0f, 0.8f, 0, 0x60, 0x7F, 0x7F);
+                    sndAddEmitter(0, atat, &atat->body.vel, 24.0f, 0.8f, 0, 0x60, 0x7F, 0x7F);
                 }
                 break;
             case 1:
                 if (atat->phase > 0.68f) {
                     atat->fallStep++;
-                    func_800864bc(0, atat, &atat->body.vel, 24.0f, 0.8f, 0, 0x60, 0x7F, 0x7F);
+                    sndAddEmitter(0, atat, &atat->body.vel, 24.0f, 0.8f, 0, 0x60, 0x7F, 0x7F);
                 }
                 break;
             case 2:
@@ -1274,7 +1274,7 @@ extern s16 func_80003b60(void);
             case 3:
                 if (atat->phase > 0.92f) {
                     atat->fallStep++;
-                    func_800864bc(0, atat, &atat->body.vel, 24.0f, 0.6f, 0, 0x76, 0x7D, 0x7D);
+                    sndAddEmitter(0, atat, &atat->body.vel, 24.0f, 0.6f, 0, 0x76, 0x7D, 0x7D);
                 }
                 break;
             }
@@ -1305,13 +1305,13 @@ extern s16 func_80003b60(void);
                 ovl0_func_800e4d4c(obj);
                 func_80035ba0(atat->targetNode, obj);
             }
-            func_8007aa48(atat->animObj, atat->phase * atat->clipLength);
+            asys_SetTime(atat->animObj, atat->phase * atat->clipLength);
             ovl0_func_800e18a0(atat->ai, 6, 6, dt);
             ovl0_func_800bdbcc(atat, dt);
             break;
         case 3:
-            func_8007ac98(atat->animObj, 1.0f);
-            func_8007aa48(atat->animObj, 1.0f);
+            asys_SetLength(atat->animObj, 1.0f);
+            asys_SetTime(atat->animObj, 1.0f);
             if (ovl0_func_800e3bd8(atat->ai) <= 0) {
                 ovl0_func_800be5b8(atat, 0);
                 func_80036144(obj->id);
@@ -1369,52 +1369,52 @@ extern s16 func_80003b60(void);
                 stk.c4.delta.x = stk.c4.target.x - stk.c4.from.x;
                 stk.c4.delta.y = stk.c4.target.y - stk.c4.from.y;
                 stk.c4.delta.z = stk.c4.target.z - stk.c4.from.z;
-                if (func_8005d7a0(&stk.c4.from, &stk.c4.delta, D_80128c28, 0) == 0) {
-                    func_8007aea8(atat->animObj);
+                if (World_LineOfSight(&stk.c4.from, &stk.c4.delta, D_80128c28, 0) == 0) {
+                    asys_Apply(atat->animObj);
                 }
                 m = &atat->tnodeNeck->local;
                 info = atat->neckInfo;
-                func_80017e4c(m, -info->pivot.x, -info->pivot.y, -info->pivot.z);
+                vec3_add_inplace(m, -info->pivot.x, -info->pivot.y, -info->pivot.z);
                 func_80017edc(m, atat->pitch * 0.5f);
-                func_80017e4c(m, info->pivot.x, info->pivot.y, info->pivot.z);
-                func_800181b4(&stk.c4.rot, atat->yaw * 0.25f);
+                vec3_add_inplace(m, info->pivot.x, info->pivot.y, info->pivot.z);
+                rot_matrix_angle_fill_b(&stk.c4.rot, atat->yaw * 0.25f);
                 c_memcpy(&stk.c4.node, m, 0x30);
                 func_80013c14(&stk.c4.node, &stk.c4.rot, m);
 
                 m = &atat->tnodeHead->local;
                 info = atat->headInfo;
-                func_80017e0c(m);
+                hal_MtxIdentity(m);
                 if (info->flags & 1) {
-                    func_80017e4c(m, -info->pivot.x, -info->pivot.y, -info->pivot.z);
+                    vec3_add_inplace(m, -info->pivot.x, -info->pivot.y, -info->pivot.z);
                 }
                 if (info->flags & 2) {
                     func_80017e80(m, info->scale.x, info->scale.y, info->scale.z);
                 }
                 if (info->flags & 4) {
-                    func_80018768(m, info->rot);
+                    quat_to_matrix_convert_b(m, info->rot);
                 }
                 func_80017edc(m, atat->pitch * 0.5f);
                 func_80017f78(m, atat->yaw);
                 if ((info->flags & 9) == 9) {
-                    func_80017e4c(m, info->trans.x + info->pivot.x, info->trans.y + info->pivot.y, info->trans.z + info->pivot.z);
+                    vec3_add_inplace(m, info->trans.x + info->pivot.x, info->trans.y + info->pivot.y, info->trans.z + info->pivot.z);
                 } else if ((info->flags & 9) == 8) {
-                    func_80017e4c(m, info->trans.x, info->trans.y, info->trans.z);
+                    vec3_add_inplace(m, info->trans.x, info->trans.y, info->trans.z);
                 } else if (info->flags & 1) {
-                    func_80017e4c(m, info->pivot.x, info->pivot.y, info->pivot.z);
+                    vec3_add_inplace(m, info->pivot.x, info->pivot.y, info->pivot.z);
                 }
             }
-            func_800513b0(&atat->inst->local, &atat->body, atat->scale);
-            func_8004f4f0(args->view, atat->inst, &atat->body, atat->radius);
+            pose_to_mtx34_scaled(&atat->inst->local, &atat->body, atat->scale);
+            Model_Draw(args->view, atat->inst, &atat->body, atat->radius);
         } else {
             func_800511d4(atat->inst);
-            func_800513b0(&atat->inst->local, &atat->body, atat->scale);
+            pose_to_mtx34_scaled(&atat->inst->local, &atat->body, atat->scale);
         }
         if (atat->turnSoundOn != 0) {
             sndUpdateEmitter(atat->turnSound, atat, &atat->body.vel, 0x64);
         }
         if (atat->shadow != NULL) {
-            func_8004fbc4(atat->inst, s_ro_sb, 0, &stk.c4.at, 0, 0);
-            func_80060948(args->shadowList, args->view, &stk.c4.at, atat->shadow);
+            hob_inst_get_hardpoint(atat->inst, s_ro_sb, 0, &stk.c4.at, 0, 0);
+            shadow_mesh_submit(args->shadowList, args->view, &stk.c4.at, atat->shadow);
             return 1;
         }
         break;
@@ -1422,19 +1422,19 @@ extern s16 func_80003b60(void);
     case 5: {
         ObjHitMsg *hit = (ObjHitMsg *)data;
         func_8006ad68(data);
-        func_800864bc(0, atat, &atat->body.vel, 20.0f, 0.5f, 0, 0x29, 0x78, 0x50);
+        sndAddEmitter(0, atat, &atat->body.vel, 20.0f, 0.5f, 0, 0x29, 0x78, 0x50);
         if (ovl0_func_800e3bd8(atat->ai) > 0) {
             u8 headHit = 0;
             f32 factor;
             s32 early;
 
             if (hit->pos != NULL && hit->pos->part != NULL) {
-                if (func_80007e08(hit->pos->part, "body") == 0) {
+                if (string_compare_strlen_bound(hit->pos->part, "body") == 0) {
                     factor = atat->state < 2 ? 0.1f : 0.2f;
-                } else if (func_80007e08(hit->pos->part, "head") == 0) {
+                } else if (string_compare_strlen_bound(hit->pos->part, "head") == 0) {
                     factor = 0.6f;
                     headHit = 1;
-                } else if (func_80007e08(hit->pos->part, "neck") == 0) {
+                } else if (string_compare_strlen_bound(hit->pos->part, "neck") == 0) {
                     factor = 1.0f;
                     headHit = 1;
                 } else {
@@ -1527,7 +1527,7 @@ extern s16 func_80003b60(void);
                         atat->radarNode = func_80035a54(D_8012a130[note->u.side == 1 ? 13 : 12], obj);
                     }
                 }
-                ovl0_func_800e431c(atat->ai, note->u.side);
+                Ai_SetMode(atat->ai, note->u.side);
             }
             return 1;
         default:

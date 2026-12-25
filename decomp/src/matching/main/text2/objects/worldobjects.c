@@ -103,22 +103,22 @@ extern void *func_80007ff0(void *, s32, u32);
 extern s32 sprintf(char *, const char *, ...);
 extern u16 func_8004bfc0(const char *, const char *);
 extern void func_8004c30c(u16, f32, u16);
-extern void *func_8004dcec(const char *, const void *, u32, u32);
-extern u8 func_8004e608(const char *);
+extern void *hob_model_load(const char *, const void *, u32, u32);
+extern u8 Model_Exists(const char *);
 extern s32 func_8005fc00(s32);
-extern void func_80060190(s32);
-extern void func_80070dbc(void);
+extern void Shadow_LoadMaterial(s32);
+extern void Shield_LoadPalette(void);
 extern void *func_800eba00(const char *);
-extern u16 func_800373bc(void *, ActorVars *, s32, s32);
-extern void func_80035cac(u16, s32, f32 *);
+extern u16 actor_create(void *, ActorVars *, s32, s32);
+extern void actor_send_msg(u16, s32, f32 *);
 extern void func_800615e0(void);
-extern void func_8006fa48(void);
-extern void func_80073a80(void);
+extern void Shield_Handler(void);
+extern void actor_comm_tower_handler(void);
 extern void func_8006c620(void);
 extern void func_8003eb30(void);
 extern u16 func_8003726c(void *, void *, s32, s32);
 
-s32 func_80059360(void) {
+s32 Actor_LoadModels(void) {
     char path[0x28];
     const void *tint = NULL;
     const char *name = NULL;
@@ -155,7 +155,7 @@ s32 func_80059360(void) {
             name = "tieinter";
             break;
         case 0x13:
-            func_80060190(0xD);
+            Shadow_LoadMaterial(0xD);
             prefix = "imp_stuff/";
             name = "tiebomber";
             break;
@@ -217,7 +217,7 @@ s32 func_80059360(void) {
             whole = 0;
             break;
         case 0x37:
-            func_8004dcec("imp_stuff/wrld_dvfx", tint, 0, 0);
+            hob_model_load("imp_stuff/wrld_dvfx", tint, 0, 0);
             prefix = "imp_stuff/";
             name = "wrld_dvstr";
             break;
@@ -250,7 +250,7 @@ s32 func_80059360(void) {
             name = "cloudcar";
             break;
         case 0x44:
-            func_8004dcec(func_8005fc00(3) ? "imp_stuff/lplatformlo" : "imp_stuff/lplatform", tint, 1, 0x10000);
+            hob_model_load(func_8005fc00(3) ? "imp_stuff/lplatformlo" : "imp_stuff/lplatform", tint, 1, 0x10000);
             continue;
         case 0x4A:
             prefix = "imp_stuff/";
@@ -374,11 +374,11 @@ s32 func_80059360(void) {
                 craft = 6;
                 break;
             }
-            if (!func_8004e608(name)) {
+            if (!Model_Exists(name)) {
                 sprintf(path, "pl_crafts/%s", name);
-                func_8004dcec(path, tint, 1, 0);
+                hob_model_load(path, tint, 1, 0);
             }
-            func_80060190(craft);
+            Shadow_LoadMaterial(craft);
             continue;
         }
         default:
@@ -388,9 +388,9 @@ s32 func_80059360(void) {
         if (name != NULL) {
             sprintf(path, "%s%s", prefix, name);
             if (whole) {
-                func_8004dcec(path, tint, 1, 0);
+                hob_model_load(path, tint, 1, 0);
             } else {
-                func_8004dcec(path, tint, 0, 0);
+                hob_model_load(path, tint, 0, 0);
             }
         }
     }
@@ -402,14 +402,14 @@ s32 func_80059360(void) {
     case 11:
     case 13:
     case 14:
-        func_8004dcec("gnrc_stuff/lamps", tint, 1, 0x10000);
+        hob_model_load("gnrc_stuff/lamps", tint, 1, 0x10000);
         break;
     default:
         break;
     }
 
     if (D_8012a530[0x32] != 0 || D_80121740 == 0xF) {
-        func_80070dbc();
+        Shield_LoadPalette();
     }
     if (D_8012a530[0x3B] != 0) {
         prefix = "imp_stuff/";
@@ -479,114 +479,114 @@ u16 func_80059dd4(ActorVars *vars) {
 
     switch (vars->type) {
         case 0x14:
-            id = func_800373bc(func_800615e0, vars, (((3 - vars->f_0x8a) << 6) | 1) & 0xFFC1, 0x28);
+            id = actor_create(func_800615e0, vars, (((3 - vars->f_0x8a) << 6) | 1) & 0xFFC1, 0x28);
             break;
         case 0x0C:
         case 0x12:
         case 0x13:
         case 0x29:
         case 0x43:
-            id = func_800373bc(D_800ccb04, vars, 2, 0x55);
+            id = actor_create(D_800ccb04, vars, 2, 0x55);
             break;
         case 0x0D:
         case 0x1E:
         case 0x28:
         case 0x41:
         case 0x42:
-            id = func_800373bc(D_800ba850, vars, 2, 0x50);
+            id = actor_create(D_800ba850, vars, 2, 0x50);
             break;
         case 0x0E:
-            id = func_800373bc(D_800bc4d8, vars, 4, 0x55);
+            id = actor_create(D_800bc4d8, vars, 4, 0x55);
             break;
         case 0x0F:
-            id = func_800373bc(D_800bf064, vars, 2, 0x55);
+            id = actor_create(D_800bf064, vars, 2, 0x55);
             break;
         case 0x1F:
-            id = func_800373bc(D_800c17e0, vars, 2, 0x55);
+            id = actor_create(D_800c17e0, vars, 2, 0x55);
             break;
         case 0x47:
-            id = func_800373bc(D_800dc080, vars, 2, 0x55);
+            id = actor_create(D_800dc080, vars, 2, 0x55);
             break;
         case 0x21:
-            id = func_800373bc(D_800c6ba8, vars, 4, 0x55);
+            id = actor_create(D_800c6ba8, vars, 4, 0x55);
             break;
         case 0x24:
         case 0x2C:
         case 0x48:
         case 0x4D:
-            id = func_800373bc(D_800c5220, vars, 2, 0x55);
+            id = actor_create(D_800c5220, vars, 2, 0x55);
             break;
         case 0x25:
-            id = func_800373bc(D_800c8348, vars, 2, 0x55);
+            id = actor_create(D_800c8348, vars, 2, 0x55);
             break;
         case 0x3B:
         case 0x3C:
         case 0x3D:
         case 0x50:
-            id = func_800373bc(D_800d92d0, vars, 2, 0x55);
+            id = actor_create(D_800d92d0, vars, 2, 0x55);
             break;
         case 0x27:
-            id = func_800373bc(D_800cad9c, vars, 2, 0x5A);
+            id = actor_create(D_800cad9c, vars, 2, 0x5A);
             break;
         case 0x2A:
-            id = func_800373bc(D_800ce100, vars, 2, 0x5A);
+            id = actor_create(D_800ce100, vars, 2, 0x5A);
             break;
         case 0x2B:
         case 0x2D:
         case 0x2E:
-            id = func_800373bc(D_800d022c, vars, 2, 0x5A);
+            id = actor_create(D_800d022c, vars, 2, 0x5A);
             break;
         case 0x10:
-            id = func_800373bc(D_800de6e8, vars, 1, 0x64);
+            id = actor_create(D_800de6e8, vars, 1, 0x64);
             break;
         case 0x19:
-            id = func_800373bc(D_800de8d0, vars, 1, 0x64);
+            id = actor_create(D_800de8d0, vars, 1, 0x64);
             break;
         case 0x2F:
         case 0x30:
         case 0x31:
         case 0x34:
         case 0x35:
-            id = func_800373bc(D_800d423c, vars, 2, 0x64);
+            id = actor_create(D_800d423c, vars, 2, 0x64);
             break;
         case 0x32:
-            id = func_800373bc(func_8006fa48, vars, 4, 0x64);
+            id = actor_create(Shield_Handler, vars, 4, 0x64);
             break;
         case 0x33:
         case 0x36:
         case 0x44:
         case 0x4B:
         case 0x4F:
-            id = func_800373bc(D_800d5ac0, vars, 1, 0x28);
+            id = actor_create(D_800d5ac0, vars, 1, 0x28);
             break;
         case 0x3E:
-            id = func_800373bc(D_800d7bc4, vars, 4, 0x55);
+            id = actor_create(D_800d7bc4, vars, 4, 0x55);
             break;
         case 0x40:
-            id = func_800373bc(D_800d7bc4, vars, 4, 0x5A);
+            id = actor_create(D_800d7bc4, vars, 4, 0x5A);
             break;
         case 0x37:
-            id = func_800373bc(func_80073a80, vars, 4, 0x55);
+            id = actor_create(actor_comm_tower_handler, vars, 4, 0x55);
             break;
         case 0x46:
-            id = func_800373bc(D_800da984, vars, 2, 0x28);
+            id = actor_create(D_800da984, vars, 2, 0x28);
             break;
         case 0x4A:
-            id = func_800373bc(func_8006c620, vars, 4, 0x64);
+            id = actor_create(func_8006c620, vars, 4, 0x64);
             break;
         case 0x4C:
-            id = func_800373bc(D_800dd450, vars, 1, 0x64);
+            id = actor_create(D_800dd450, vars, 1, 0x64);
             break;
         case 0x52:
         default:
-            id = func_800373bc(func_8003eb30, vars, 1, 0x28);
+            id = actor_create(func_8003eb30, vars, 1, 0x28);
             break;
     }
 
     dt = 1.0f / 30.0f;
     if (id != 0xFFFF) {
         vars->id = id;
-        func_80035cac(id, 3, &dt);
+        actor_send_msg(id, 3, &dt);
     }
     return id;
 }
@@ -630,7 +630,7 @@ u16 func_8005a0d4(UnkObj *arg0) {
     sp10 = 1.0f / 30.0f;
     if (id != 0xFFFF) {
         arg0->f_0xc->f_0x6 = id;
-        func_80035cac(id, 3, &sp10);
+        actor_send_msg(id, 3, &sp10);
     }
     return id;
 }

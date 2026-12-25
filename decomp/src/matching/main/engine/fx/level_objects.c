@@ -222,37 +222,37 @@ extern s32 D_801281c8;
 extern u16 D_8012a144[1];
 
 extern void *gsys_malloc(u32 size, s32 flags);
-extern f32 func_80017dc0(f32 x, f32 y);
-extern s32 func_8002b650(char *buf, const char *fmt, ...);
+extern f32 float_fmod_wrap(f32 x, f32 y);
+extern s32 sprintf(char *buf, const char *fmt, ...);
 extern void func_8003aebc(f32 x0, f32 x1, f32 z0, f32 z1);
 extern void func_8003b000(f32 x0, f32 x1, f32 z0, f32 z1);
-extern void func_8004dcec(const char *path, void *tint, s32 a2, s32 a3);
-extern LevelFile *func_800592ac(const char *path);
-extern void func_80059360(void);
+extern void hob_model_load(const char *path, void *tint, s32 a2, s32 a3);
+extern LevelFile *asset_load_file(const char *path);
+extern void Actor_LoadModels(void);
 extern s32 func_8005a1b0(void *actor, s32 diff);
 extern void func_8009bb50(ZoneRec **zones, u32 count);
 extern char *func_8009f96c(u8 type);
 extern s32 func_8005a248(TriggerDef *);
-extern void func_80017e4c(void *, f32, f32, f32);
+extern void vec3_add_inplace(void *, f32, f32, f32);
 extern void func_80017e80(void *, f32, f32, f32);
 extern void func_80017f78(void *, f32);
-extern void func_80018014(void *, f32);
-extern void func_80018128(void *, f32);
+extern void rot_matrix_angle_fill(void *, f32);
+extern void sincos_rotate_buffer_apply(void *, f32);
 extern void func_80035a54(u16, GameObj *);
 extern void func_80036144(u16);
-extern s32 func_8004f4f0(s32, ModelInst_u3 *, Vec3f_u3 *, f32);
+extern s32 Model_Draw(s32, ModelInst_u3 *, Vec3f_u3 *, f32);
 extern void *func_80061320(s32);
 extern void func_80065e08(void *, ModelInst_u3 *);
 extern void func_80066428(void *, ModelInst_u3 *, void *);
-extern void func_800675f8(void *, ModelInst_u3 *);
+extern void Sfx_FreeGlows(void *, ModelInst_u3 *);
 extern void func_800676e0(void *, ModelInst_u3 *, f32);
 extern u8 func_8009b818(char *, char *, Vec3f_u3 *, s32);
 extern void *func_8009f9f8(void);
-extern s32 func_8000227c();
-s32 func_8003ef00(World_8003ef00 *arg0, u8 *arg1);
+extern s32 heap_free();
+s32 Actor_FindIn(World_8003ef00 *arg0, u8 *arg1);
 s32 func_8003f13c(void *arg0, void *arg1);
 
-void func_8003d9b0(s32 arg0, Vec3f *arg1) {
+void Map_AllocNode(s32 arg0, Vec3f *arg1) {
     extern NodeC *D_80127b9c;
     extern GridState D_801281a8;
 
@@ -293,11 +293,11 @@ void func_8003d9b0(s32 arg0, Vec3f *arg1) {
 }
 
 #define NULL ((void *)0)
-void *func_8003db14(const char *level) {
+void *level_objects_load(const char *level) {
     extern void **D_801281a0;
     extern TrigGrid D_801281a8;
-    extern ModelInst *func_8004e714(const char *name);
-    extern void func_8004f000(ModelInst *inst);
+    extern ModelInst *hob_inst_create(const char *name);
+    extern void hob_inst_destroy(ModelInst *inst);
     extern void func_80059dd4(void *actor);
 
     char path[40];
@@ -306,8 +306,8 @@ void *func_8003db14(const char *level) {
     LevelFile *f;
     s32 i;
 
-    func_8002b650(path, "%s/dat", level);
-    f = func_800592ac(path);
+    sprintf(path, "%s/dat", level);
+    f = asset_load_file(path);
 
     minB.x = D_80127990.boxMinX;
     minB.z = D_80127990.boxMinZ;
@@ -513,10 +513,10 @@ void *func_8003db14(const char *level) {
 
     D_801281a8.actors = f;
 
-    minB.x = (minB.x < 0.0f) ? (minB.x - 4.0f) - func_80017dc0(minB.x, 4.0f) : minB.x - func_80017dc0(minB.x, 4.0f);
-    minB.z = (minB.z < 0.0f) ? (minB.z - 4.0f) - func_80017dc0(minB.z, 4.0f) : minB.z - func_80017dc0(minB.z, 4.0f);
-    maxB.x = (maxB.x < 0.0f) ? maxB.x - func_80017dc0(maxB.x, 4.0f) : (maxB.x + 4.0f) - func_80017dc0(maxB.x, 4.0f);
-    maxB.z = (maxB.z < 0.0f) ? maxB.z - func_80017dc0(maxB.z, 4.0f) : (maxB.z + 4.0f) - func_80017dc0(maxB.z, 4.0f);
+    minB.x = (minB.x < 0.0f) ? (minB.x - 4.0f) - float_fmod_wrap(minB.x, 4.0f) : minB.x - float_fmod_wrap(minB.x, 4.0f);
+    minB.z = (minB.z < 0.0f) ? (minB.z - 4.0f) - float_fmod_wrap(minB.z, 4.0f) : minB.z - float_fmod_wrap(minB.z, 4.0f);
+    maxB.x = (maxB.x < 0.0f) ? maxB.x - float_fmod_wrap(maxB.x, 4.0f) : (maxB.x + 4.0f) - float_fmod_wrap(maxB.x, 4.0f);
+    maxB.z = (maxB.z < 0.0f) ? maxB.z - float_fmod_wrap(maxB.z, 4.0f) : (maxB.z + 4.0f) - float_fmod_wrap(maxB.z, 4.0f);
 
     D_801281a8.w = (s32)((maxB.x - minB.x) / 4.0f);
     if (D_801281a8.w <= 0) {
@@ -534,7 +534,7 @@ void *func_8003db14(const char *level) {
     if (D_80121709 == 0) {
         func_8009bb50(f->zones, f->numZones);
     }
-    func_80059360();
+    Actor_LoadModels();
 
     if (D_80121709 != 0) {
         for (i = 0; (u32)i < D_801281a8.actors->numActors; i++) {
@@ -559,7 +559,7 @@ void *func_8003db14(const char *level) {
         if ((f->actors[i]->flags & 4) == 0) {
             s32 kind = (D_80121709 == 0) ? func_8005a1b0(f->actors[i], D_801288b4) : 1;
             if (kind == 1) {
-                func_8003d9b0(f->actors[i], &f->actors[i]->rec.pos);
+                Map_AllocNode(f->actors[i], &f->actors[i]->rec.pos);
             } else if (kind == 2) {
                 D_801281a4++;
             }
@@ -584,7 +584,7 @@ void *func_8003db14(const char *level) {
     if (D_80121709 == 0) {
         for (i = 0; (u32)i < f->numZones; i++) {
             if ((f->zones[i]->flags & 4) == 0) {
-                func_8003d9b0(f->zones[i], &f->zones[i]->rec.pos);
+                Map_AllocNode(f->zones[i], &f->zones[i]->rec.pos);
             }
         }
         for (i = 0; (u32)i < f->numAreas; i++) {
@@ -594,18 +594,18 @@ void *func_8003db14(const char *level) {
         }
     }
 
-    func_8002b650(path, "%s/opkg", level);
-    func_8004dcec(path, D_80127b80, 1, 0);
+    sprintf(path, "%s/opkg", level);
+    hob_model_load(path, D_80127b80, 1, 0);
     if (D_80121710.unk_23 != 0) {
-        func_8002b650(path, "%s/opkg2", level);
-        func_8004dcec(path, D_80127b80, 1, 0);
+        sprintf(path, "%s/opkg2", level);
+        hob_model_load(path, D_80127b80, 1, 0);
     }
 
     if (D_80121740 == 10) {
-        ModelInst *inst = func_8004e714("b_tsp_hi");
+        ModelInst *inst = hob_inst_create("b_tsp_hi");
         if (inst != NULL) {
             inst->def->sphereScale *= 1.5f;
-            func_8004f000(inst);
+            hob_inst_destroy(inst);
         }
     }
 
@@ -722,8 +722,8 @@ void func_8003e6f8(Vec3f_u2 *arg0) {
 }
 
 s32 func_8003eb30(GameObj *arg0, u16 arg1, void *arg2) {
-    extern ModelInst_u3 *func_8004e714(char *);
-    extern void func_8004f000(ModelInst_u3 *);
+    extern ModelInst_u3 *hob_inst_create(char *);
+    extern void hob_inst_destroy(ModelInst_u3 *);
 
     char nameBuf[16];
     NonDestVars *vars = arg0->vars;
@@ -737,7 +737,7 @@ s32 func_8003eb30(GameObj *arg0, u16 arg1, void *arg2) {
         if (D_80121709 == 1 && func_8009b818(name, nameBuf, &init->pos, 0)) {
             name = nameBuf;
         }
-        vars->inst = func_8004e714(name);
+        vars->inst = hob_inst_create(name);
         if (vars->inst == NULL) {
             func_80036144(arg0->id);
             return 0;
@@ -746,11 +746,11 @@ s32 func_8003eb30(GameObj *arg0, u16 arg1, void *arg2) {
         vars->pos.x = init->pos.x;
         vars->pos.y = init->pos.y;
         vars->pos.z = init->pos.z;
-        func_80018128(vars->inst->mtx, init->rx);
+        sincos_rotate_buffer_apply(vars->inst->mtx, init->rx);
         func_80017f78(vars->inst->mtx, init->ry);
-        func_80018014(vars->inst->mtx, init->rz);
+        rot_matrix_angle_fill(vars->inst->mtx, init->rz);
         func_80017e80(vars->inst->mtx, init->sx, init->sy, init->sz);
-        func_80017e4c(vars->inst->mtx, vars->pos.x, vars->pos.y, vars->pos.z);
+        vec3_add_inplace(vars->inst->mtx, vars->pos.x, vars->pos.y, vars->pos.z);
         arg0->frame = &vars->pos;
         arg0->inst = vars->inst;
         func_80035a54(D_8012a144[0], arg0);
@@ -777,9 +777,9 @@ s32 func_8003eb30(GameObj *arg0, u16 arg1, void *arg2) {
     }
     case 2:
         if (vars->inst != NULL) {
-            func_8003d9b0(vars->init, &vars->init->pos);
-            func_800675f8(vars->anim, vars->inst);
-            func_8004f000(vars->inst);
+            Map_AllocNode(vars->init, &vars->init->pos);
+            Sfx_FreeGlows(vars->anim, vars->inst);
+            hob_inst_destroy(vars->inst);
         }
         arg0->id = 0xFFFF;
         return 1;
@@ -815,7 +815,7 @@ s32 func_8003eb30(GameObj *arg0, u16 arg1, void *arg2) {
         }
         return 1;
     case 4:
-        if (func_8004f4f0(*(s32 *)arg2, vars->inst, &vars->pos, vars->cullRadius) != 0 && vars->anim[0] != 0xFF) {
+        if (Model_Draw(*(s32 *)arg2, vars->inst, &vars->pos, vars->cullRadius) != 0 && vars->anim[0] != 0xFF) {
             func_80066428(vars->anim, vars->inst, arg2);
         }
         return 1;
@@ -827,19 +827,19 @@ void func_8003ee88(void) {
     extern s32 D_801281a0;
     extern s32 D_801281a8;
 
-    func_8000227c(D_801281a0);
+    heap_free(D_801281a0);
     D_801281a0 = 0;
-    func_8000227c((*(s32 *)(&D_801281a8)));
-    func_8000227c((*(s32 *)((s8 *)(&D_801281a8) + (0x1C))));
+    heap_free((*(s32 *)(&D_801281a8)));
+    heap_free((*(s32 *)((s8 *)(&D_801281a8) + (0x1C))));
 }
 
-void func_8003eed8(s32 arg0) {
+void Actor_Find(s32 arg0) {
     extern s32 D_801281a8;
 
-    func_8003ef00(D_801281a8, arg0);
+    Actor_FindIn(D_801281a8, arg0);
 }
 
-s32 func_8003ef00(World_8003ef00 *arg0, u8 *arg1) {
+s32 Actor_FindIn(World_8003ef00 *arg0, u8 *arg1) {
     u8 *p;
     u16 h = 0xFFFF;
     Entry_8003ef00 *e;
@@ -934,7 +934,7 @@ s32 func_8003f13c(void *arg0, void *arg1) {
     return 1;
 }
 
-void func_8003f1d0(void) {
+void L3d_UpdateTriggers(void) {
     void *var_v0;
     if (!(D_800fe60c & 8)) {
         var_v0 = func_80061320(0);

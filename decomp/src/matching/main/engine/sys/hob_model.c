@@ -409,29 +409,29 @@ extern s32 D_801294f0;
 extern f32 D_80092d80[];
 extern u8 D_80121709;
 
-extern void func_8000227c(void *);
+extern void heap_free(void *);
 extern s32 func_800051dc(s32, s32, s32, const void *, s32);
-extern void func_800053a0(s32, s32);
-extern s32 func_8000548c(s32, const void *);
+extern void gsys_UnloadResource(s32, s32);
+extern s32 drive_entry_stored_size(s32, const void *);
 extern void func_800055a0(s32, s32, s32, s32, s32, void *);
-extern s32 func_800057b0(s32, const void *);
+extern s32 drive_entry_kind_lookup(s32, const void *);
 extern void func_8000fd2c(void *, s32, s32);
-extern u16 func_8001d284(HalMaterial *, HalTexInfo *, void *);
+extern u16 hal_MaterialCreateAuto(HalMaterial *, HalTexInfo *, void *);
 extern s32 sprintf(void *, const char *, ...);
 extern void func_800512e4(void *, ModelNamedObj *);
-extern void func_8006edb0(HalTexInfo *);
-extern void func_800513b0(void *, s32, f32);
+extern void hob_tex_downsample_half(HalTexInfo *);
+extern void pose_to_mtx34_scaled(void *, s32, f32);
 extern void func_80013c14(void *, void *, void *);
 extern void func_80013e38(void *, void *, void *);
 extern void func_80013ef4(void *, void *, void *);
-extern f32 func_800188d0(void *);
-extern void func_80017e0c(void *);
-extern void func_80017e4c(void *, f32, f32, f32);
+extern f32 hal_VecNormalize(void *);
+extern void hal_MtxIdentity(void *);
+extern void vec3_add_inplace(void *, f32, f32, f32);
 extern void func_80017e80(void *, f32, f32, f32);
-extern void func_80018768(void *, void *);
-void func_80050054(Mesh *arg0, s32 arg1, s32 arg2, u16 *arg3, TableC *arg4);
-void func_800501ac(Node *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
-void func_800503a4(HalObj *arg0, ColorScale *arg1);
+extern void quat_to_matrix_convert_b(void *, void *);
+void hob_mesh_list_relocate(Mesh *arg0, s32 arg1, s32 arg2, u16 *arg3, TableC *arg4);
+void hob_node_tree_relocate(Node *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+void hob_mesh_scale_vertex_colors(HalObj *arg0, ColorScale *arg1);
 void func_80050e9c(void *arg0);
 void func_80050f28(Node_80050f28 *arg0, s32 arg1);
 void func_80051224(void *arg0, s32 arg1, s32 arg2);
@@ -472,7 +472,7 @@ void func_8004dbe0(void) {
     D_8012a124 = 0;
 }
 
-void func_8004dcec(char *arg0, void *arg1, u16 arg2, u32 arg3) {
+void hob_model_load(char *arg0, void *arg1, u16 arg2, u32 arg3) {
     extern void *func_800020c0(s32, s32);
     extern void c_memcpy(void *, void *, s32);
     extern void func_80051250(HalNode *, u32, s32);
@@ -512,20 +512,20 @@ void func_8004dcec(char *arg0, void *arg1, u16 arg2, u32 arg3) {
             }
         }
         *variant = (u8)(type + '0');
-        if (func_800057b0(D_801288cc, file) != 1) {
+        if (drive_entry_kind_lookup(D_801288cc, file) != 1) {
             sprintf(file, "%s_HMT", arg0);
             type = 0;
         }
     }
 
-    size = func_8000548c(D_801288cc, file);
+    size = drive_entry_stored_size(D_801288cc, file);
     omat = (HmtFile *)func_800020c0(size, 4);
     if (omat == NULL) {
         omat = (HmtFile *)func_800020c0(size, 0);
     }
     h = func_800051dc(D_801294f0, 0, D_801288cc, file, 0);
     func_800055a0(D_801294f0, 0, h, 0, size, omat);
-    func_800053a0(D_801294f0, h);
+    gsys_UnloadResource(D_801294f0, h);
 
     if (omat->textures != NULL) {
         table = (TexTable *)((u8 *)omat + (u32)omat->textures);
@@ -543,9 +543,9 @@ void func_8004dcec(char *arg0, void *arg1, u16 arg2, u32 arg3) {
                 }
             }
             if (arg2 & 2) {
-                func_8006edb0(&table->tex[i]);
+                hob_tex_downsample_half(&table->tex[i]);
                 if (arg2 & 4) {
-                    func_8006edb0(&table->tex[i]);
+                    hob_tex_downsample_half(&table->tex[i]);
                 }
             }
         }
@@ -561,18 +561,18 @@ void func_8004dcec(char *arg0, void *arg1, u16 arg2, u32 arg3) {
     }
     for (i = 0; i < (s32)omat->numMaterials; i++) {
         if (omat->mat[i].flags & 1) {
-            mat_list[i] = func_8001d284(&omat->mat[i], &table->tex[omat->mat[i].texture], NULL);
+            mat_list[i] = hal_MaterialCreateAuto(&omat->mat[i], &table->tex[omat->mat[i].texture], NULL);
         } else {
-            mat_list[i] = func_8001d284(&omat->mat[i], NULL, NULL);
+            mat_list[i] = hal_MaterialCreateAuto(&omat->mat[i], NULL, NULL);
         }
     }
-    func_8000227c(omat);
+    heap_free(omat);
 
     sprintf(file, "%s_HOB", arg0);
     if (type > 0) {
         *variant = (u8)(type + '0');
     }
-    size = func_8000548c(D_801288cc, file);
+    size = drive_entry_stored_size(D_801288cc, file);
     opkg = (HobFile *)func_800020c0(size, compile ? 4 : 0x10);
     if (opkg == NULL) {
         opkg = (HobFile *)func_800020c0(size, 0x10);
@@ -581,7 +581,7 @@ void func_8004dcec(char *arg0, void *arg1, u16 arg2, u32 arg3) {
     base = (u8 *)opkg;
     h = func_800051dc(D_801294f0, 0, D_801288cc, file, 0);
     func_800055a0(D_801294f0, 0, h, 0, size, opkg);
-    func_800053a0(D_801294f0, h);
+    gsys_UnloadResource(D_801294f0, h);
 
     if (compile) {
         fileBlock = opkg;
@@ -632,9 +632,9 @@ void func_8004dcec(char *arg0, void *arg1, u16 arg2, u32 arg3) {
                         list->obj[k] = (HalObject *)((u8 *)list->obj[k] + (u32)base);
                         if (lod > 0) {
                             list->obj[k]->next = NULL;
-                            func_80050054(list->obj[k], base, srcBase, mat_list, names);
+                            hob_mesh_list_relocate(list->obj[k], base, srcBase, mat_list, names);
                             if (arg1 != NULL) {
-                                func_800503a4(list->obj[k], arg1);
+                                hob_mesh_scale_vertex_colors(list->obj[k], arg1);
                             }
                             if (arg3 != 0) {
                                 func_80051224(list->obj[k], arg3, 0);
@@ -645,7 +645,7 @@ void func_8004dcec(char *arg0, void *arg1, u16 arg2, u32 arg3) {
             }
         }
 
-        func_800501ac(opkg->model[i].root, base, srcBase, mat_list, names);
+        hob_node_tree_relocate(opkg->model[i].root, base, srcBase, mat_list, names);
         if (arg3 != 0) {
             func_80051250(opkg->model[i].root, arg3, 0);
         }
@@ -712,9 +712,9 @@ void func_8004dcec(char *arg0, void *arg1, u16 arg2, u32 arg3) {
     }
 
     if (compile) {
-        func_8000227c(fileBlock);
+        heap_free(fileBlock);
     }
-    func_8000227c(mat_list);
+    heap_free(mat_list);
 }
 
 static inline s32 lookup(u8 *name) {
@@ -747,11 +747,11 @@ static inline s32 lookup(u8 *name) {
     return idx;
 }
 
-s32 func_8004e608(u8 *name) {
+s32 Model_Exists(u8 *name) {
     return lookup(name) != 0xFFFF;
 }
 
-void *func_8004e714(u8 *arg0) {
+void *hob_inst_create(u8 *arg0) {
     extern void *func_800020c0(s32, s32);
     extern void func_80012900(DrawNode *);
     extern void c_memcpy(void *, void *, s32);
@@ -882,7 +882,7 @@ void *func_8004e714(u8 *arg0) {
     return NULL;
 }
 
-ModelInst_8004eb9c *func_8004eb9c(u8 *name) {
+ModelInst_8004eb9c *hob_inst_create_cloned_mesh(u8 *name) {
     extern void *func_800020c0(u32, s32);
     extern void func_80012900(void *);
     extern void c_memcpy(void *, void *, u32);
@@ -939,7 +939,7 @@ ModelInst_8004eb9c *func_8004eb9c(u8 *name) {
     return NULL;
 }
 
-void func_8004edac(void *arg0, void *arg1) {
+void hob_inst_tint_vertex_colors(void *arg0, void *arg1) {
     s32 temp_a1;
     s32 temp_a2;
     s32 temp_t2;
@@ -993,7 +993,7 @@ void func_8004edac(void *arg0, void *arg1) {
     }
 }
 
-void func_8004f000(ModelInst_8004f000 *inst) {
+void hob_inst_destroy(ModelInst_8004f000 *inst) {
     extern u8 func_80012854(HalObj_8004f000 *);
     extern u8 *D_8012a0b8;
     extern u8 D_8012a0c0[];
@@ -1030,7 +1030,7 @@ void func_8004f000(ModelInst_8004f000 *inst) {
         D_8012a0c0[D_8012a120++] = (u8)((u32)((u8 *)inst - D_8012a0b8) / 180U);
         D_8012a124--;
     } else if ((inst->flags & 1) == 0 || (inst->flags & 0x1000) != 0) {
-        func_8000227c(inst);
+        heap_free(inst);
     }
 }
 
@@ -1076,7 +1076,7 @@ void func_8004f1dc(ModelInst_8004f1dc *arg0) {
     }
 }
 
-ModelDef_8004f3b0 *func_8004f3b0(u8 *name) {
+ModelDef_8004f3b0 *hob_model_find_simple(u8 *name) {
     extern DirEntry_8004f3b0 D_80129bf0[];
 
     s32 e = lookup(name);
@@ -1089,8 +1089,8 @@ ModelDef_8004f3b0 *func_8004f3b0(u8 *name) {
     return NULL;
 }
 
-s32 func_8004f4f0(PartNode **arg0, ModelInst_u9 *arg1, void *arg2, f32 arg3) {
-    extern u8 func_8001780c(void *, void *, void *, f32, f32 *);
+s32 Model_Draw(PartNode **arg0, ModelInst_u9 *arg1, void *arg2, f32 arg3) {
+    extern u8 frustum_sphere_test(void *, void *, void *, f32, f32 *);
     extern void func_80051250(s32, s32, s32);
     extern u32 D_8012946c;
     extern u8 D_8012b038[];
@@ -1119,7 +1119,7 @@ s32 func_8004f4f0(PartNode **arg0, ModelInst_u9 *arg1, void *arg2, f32 arg3) {
                         D_8012a0b4++;
                     }
                 }
-                if (func_8001780c(arg0, NULL, arg2, arg3, &dist)) {
+                if (frustum_sphere_test(arg0, NULL, arg2, arg3, &dist)) {
                     lod = 0;
                     arg1->flags |= 0x200;
                 } else {
@@ -1138,7 +1138,7 @@ s32 func_8004f4f0(PartNode **arg0, ModelInst_u9 *arg1, void *arg2, f32 arg3) {
                         D_8012a0b4++;
                     }
                 }
-                if (!func_8001780c(arg0, NULL, arg2, arg3, &dist)) {
+                if (!frustum_sphere_test(arg0, NULL, arg2, arg3, &dist)) {
                     arg1->flags &= ~0x200;
                     return 0;
                 }
@@ -1147,7 +1147,7 @@ s32 func_8004f4f0(PartNode **arg0, ModelInst_u9 *arg1, void *arg2, f32 arg3) {
             }
         }
     } else {
-        if (func_8001780c(arg0, NULL, arg2, arg3, &dist)) {
+        if (frustum_sphere_test(arg0, NULL, arg2, arg3, &dist)) {
             arg1->flags |= 0x200;
         } else {
             arg1->flags &= ~0x200;
@@ -1245,7 +1245,7 @@ s32 func_8004f4f0(PartNode **arg0, ModelInst_u9 *arg1, void *arg2, f32 arg3) {
 }
 
 s32 func_8004f8cc(DrawList *arg0, ModelInst_u10 *arg1, s32 arg2, f32 arg3, f32 arg4) {
-    extern u8 func_8001780c(DrawList *, s32, s32, f32, f32 *);
+    extern u8 frustum_sphere_test(DrawList *, s32, s32, f32, f32 *);
     extern void func_80051250(s32, s32, s32);
     extern u32 D_8012946c;
     extern u8 D_8012b038[];
@@ -1258,7 +1258,7 @@ s32 func_8004f8cc(DrawList *arg0, ModelInst_u10 *arg1, s32 arg2, f32 arg3, f32 a
         arg1->fB = 0;
     }
 
-    if (func_8001780c(arg0, 0, arg2, def->f44 * (arg3 + arg4), &dist)) {
+    if (frustum_sphere_test(arg0, 0, arg2, def->f44 * (arg3 + arg4), &dist)) {
         if (def->lods[1] != NULL) {
             f32 *dists = arg1->lodDists;
             s32 lod = 0;
@@ -1339,7 +1339,7 @@ s32 func_8004f8cc(DrawList *arg0, ModelInst_u10 *arg1, s32 arg2, f32 arg3, f32 a
         } else {
             dist *= arg4;
         }
-        func_800513b0((u8 *)arg1 + 0x28, arg2, arg3 + dist);
+        pose_to_mtx34_scaled((u8 *)arg1 + 0x28, arg2, arg3 + dist);
 
         {
             PartNode_u10 *head = arg0->head;
@@ -1353,11 +1353,11 @@ s32 func_8004f8cc(DrawList *arg0, ModelInst_u10 *arg1, s32 arg2, f32 arg3, f32 a
         return 1;
     }
 
-    func_800513b0((u8 *)arg1 + 0x28, arg2, arg3);
+    pose_to_mtx34_scaled((u8 *)arg1 + 0x28, arg2, arg3);
     return 0;
 }
 
-s32 func_8004fbc4(ModelObj *arg0, u8 *arg1, s32 arg2, u8 *arg3, Mtx3x4 *arg4, s32 arg5) {
+s32 hob_inst_get_hardpoint(ModelObj *arg0, u8 *arg1, s32 arg2, u8 *arg3, Mtx3x4 *arg4, s32 arg5) {
     extern void c_memcpy(void *, void *, s32);
 
     Mtx3x4 tmp[2];
@@ -1410,9 +1410,9 @@ s32 func_8004fbc4(ModelObj *arg0, u8 *arg1, s32 arg2, u8 *arg3, Mtx3x4 *arg4, s3
             }
             func_80013e38(mat, pt, arg3);
             func_80013ef4(mat, pt + 0xC, arg3 + 0xC);
-            func_800188d0(arg3 + 0xC);
+            hal_VecNormalize(arg3 + 0xC);
             func_80013ef4(mat, pt + 0x18, arg3 + 0x18);
-            func_800188d0(arg3 + 0x18);
+            hal_VecNormalize(arg3 + 0x18);
             return 1;
         }
         p = p + p[7] * 0x24 + 8;
@@ -1420,7 +1420,7 @@ s32 func_8004fbc4(ModelObj *arg0, u8 *arg1, s32 arg2, u8 *arg3, Mtx3x4 *arg4, s3
     return 0;
 }
 
-s32 func_8004fde0(ModelObj *arg0, u8 *arg1, s32 arg2, s32 *arg3, u8 *arg4, Mtx3x4 *arg5, s32 arg6) {
+s32 hob_inst_get_hardpoint_indexed(ModelObj *arg0, u8 *arg1, s32 arg2, s32 *arg3, u8 *arg4, Mtx3x4 *arg5, s32 arg6) {
     extern void c_memcpy(void *, void *, s32);
 
     Mtx3x4 tmp[2];
@@ -1483,9 +1483,9 @@ s32 func_8004fde0(ModelObj *arg0, u8 *arg1, s32 arg2, s32 *arg3, u8 *arg4, Mtx3x
             }
             func_80013e38(mat, pt, arg4);
             func_80013ef4(mat, pt + 0xC, arg4 + 0xC);
-            func_800188d0(arg4 + 0xC);
+            hal_VecNormalize(arg4 + 0xC);
             func_80013ef4(mat, pt + 0x18, arg4 + 0x18);
-            func_800188d0(arg4 + 0x18);
+            hal_VecNormalize(arg4 + 0x18);
             if (arg1 != NULL) {
                 *arg3 = idx;
             }
@@ -1497,7 +1497,7 @@ s32 func_8004fde0(ModelObj *arg0, u8 *arg1, s32 arg2, s32 *arg3, u8 *arg4, Mtx3x
     return 0;
 }
 
-void func_80050054(Mesh *arg0, s32 arg1, s32 arg2, u16 *arg3, TableC *arg4) {
+void hob_mesh_list_relocate(Mesh *arg0, s32 arg1, s32 arg2, u16 *arg3, TableC *arg4) {
     while (arg0 != NULL) {
         s32 off = arg2;
         if (arg4->ptr != NULL) {
@@ -1551,7 +1551,7 @@ void func_80050054(Mesh *arg0, s32 arg1, s32 arg2, u16 *arg3, TableC *arg4) {
     }
 }
 
-void func_800501ac(Node *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+void hob_node_tree_relocate(Node *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     while (arg0 != NULL) {
         if (arg0->next != NULL) {
             arg0->next = (Node *)((u8 *)arg0->next + arg1);
@@ -1567,27 +1567,27 @@ void func_800501ac(Node *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         }
         if (arg0->unk10 != 0) {
             arg0->unk10 += arg1;
-            func_80050054(arg0->unk10, arg1, arg2, arg3, arg4);
+            hob_mesh_list_relocate(arg0->unk10, arg1, arg2, arg3, arg4);
         }
         if (arg0->child != NULL) {
-            func_800501ac(arg0->child, arg1, arg2, arg3, arg4);
+            hob_node_tree_relocate(arg0->child, arg1, arg2, arg3, arg4);
         }
-        func_80017e0c(arg0->mtx);
+        hal_MtxIdentity(arg0->mtx);
         if (arg0->flags & 1) {
-            func_80017e4c(arg0->mtx, -arg0->px, -arg0->py, -arg0->pz);
+            vec3_add_inplace(arg0->mtx, -arg0->px, -arg0->py, -arg0->pz);
         }
         if (arg0->flags & 2) {
             func_80017e80(arg0->mtx, arg0->rx, arg0->ry, arg0->rz);
         }
         if (arg0->flags & 4) {
-            func_80018768(arg0->mtx, arg0->unk68);
+            quat_to_matrix_convert_b(arg0->mtx, arg0->unk68);
         }
         if ((arg0->flags & 9) == 9) {
-            func_80017e4c(arg0->mtx, arg0->tx + arg0->px, arg0->ty + arg0->py, arg0->tz + arg0->pz);
+            vec3_add_inplace(arg0->mtx, arg0->tx + arg0->px, arg0->ty + arg0->py, arg0->tz + arg0->pz);
         } else if ((arg0->flags & 9) == 8) {
-            func_80017e4c(arg0->mtx, arg0->tx, arg0->ty, arg0->tz);
+            vec3_add_inplace(arg0->mtx, arg0->tx, arg0->ty, arg0->tz);
         } else if (arg0->flags & 1) {
-            func_80017e4c(arg0->mtx, arg0->px, arg0->py, arg0->pz);
+            vec3_add_inplace(arg0->mtx, arg0->px, arg0->py, arg0->pz);
         }
         arg0 = arg0->next;
     }
@@ -1605,7 +1605,7 @@ static __inline__ u8 scale_ch(u8 c, f32 scale) {
 }
 
 #define SCALE_CH(dst, scale) ((dst) = scale_ch((dst), (scale)))
-void func_800503a4(HalObj *arg0, ColorScale *arg1) {
+void hob_mesh_scale_vertex_colors(HalObj *arg0, ColorScale *arg1) {
     while (arg0 != NULL) {
         if (arg0->meshes != NULL) {
             HalMesh *mesh = arg0->meshes;
@@ -1645,7 +1645,7 @@ void func_800503a4(HalObj *arg0, ColorScale *arg1) {
     }
 }
 
-void func_80050a38(void) {
+void hob_model_shutdown(void) {
     extern NodeC D_80129bf0[];
     extern u16 D_8012a080[25];
 
@@ -1657,7 +1657,7 @@ void func_80050a38(void) {
             NodeC *node = &D_80129bf0[id];
             u16 next;
             if (node->unk8 != NULL) {
-                func_8000227c(node->unk8);
+                heap_free(node->unk8);
             }
             next = node->next;
             D_8012a080[i] = next;
@@ -1764,10 +1764,10 @@ void func_80050b9c(Container *arg0, s32 arg1) {
 }
 
 u8 func_80050c70(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    extern u8 func_8001780c(s32, s32, s32, s32, s32 *);
+    extern u8 frustum_sphere_test(s32, s32, s32, s32, s32 *);
 
     s32 sp18;
-    return func_8001780c(arg0, 0, arg2, arg3, &sp18);
+    return frustum_sphere_test(arg0, 0, arg2, arg3, &sp18);
 }
 
 void *func_80050c98(Container_u20 *arg0, u8 *arg1, s32 *arg2) {
@@ -1818,7 +1818,7 @@ Named_80050d5c *func_80050d5c(Inst_80050d5c *arg0, u8 *arg1) {
     return NULL;
 }
 
-void func_80050dc0(void **arg0, s32 arg1, s32 arg2, s32 arg3) {
+void Model_SetDrawFlags(void **arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern s32 func_80051250();
 
     if (arg0 != NULL) {
@@ -1844,7 +1844,7 @@ void func_80050e04(Obj_80050e04 *arg0, u16 arg1, u32 arg2) {
     }
 }
 
-void func_80050e78(void **arg0) {
+void Particle_UncacheModel(void **arg0) {
     func_80050e9c((*(s32 *)((s8 *)(*arg0) + (0x10))));
 }
 
@@ -1882,7 +1882,7 @@ void func_80050e9c(void *arg0) {
 void func_80050f28(Node_80050f28 *arg0, s32 arg1) {
     while (arg0 != NULL) {
         if (arg0->unk10 != 0) {
-            func_800503a4(arg0->unk10, arg1);
+            hob_mesh_scale_vertex_colors(arg0->unk10, arg1);
         }
         if (arg0->child != NULL) {
             func_80050f28(arg0->child, arg1);
@@ -1938,8 +1938,8 @@ void *func_80051030(void **arg0, u8 *arg1, s32 arg2) {
     return NULL;
 }
 
-s32 func_800510cc(void **arg0, void *arg1) {
-    extern s32 func_80007d2c();
+s32 hob_hardpoint_iter_begin(void **arg0, void *arg1) {
+    extern s32 name_table_entry_walk();
 
     void *temp_s0;
 
@@ -1949,7 +1949,7 @@ s32 func_800510cc(void **arg0, void *arg1) {
     temp_s0 = (*(s32 **)((s8 *)(*arg0) + (0x30)));
     if (temp_s0 != NULL) {
         if ((*(u8 *)(temp_s0)) != 0) {
-            func_80007d2c(arg1, temp_s0);
+            name_table_entry_walk(arg1, temp_s0);
             (*(s16 *)((s8 *)(arg1) + (6))) = (s16) (*(u8 *)((s8 *)(temp_s0) + (7)));
             (*(s32 **)((s8 *)(arg1) + (8))) = (void *) ((unsigned char *)(((unsigned char *)(temp_s0) + ((*(u8 *)((s8 *)(temp_s0) + (7))) * 0x24))) + 8);
             return 1;
@@ -1959,14 +1959,14 @@ s32 func_800510cc(void **arg0, void *arg1) {
     return 0;
 }
 
-s32 func_80051154(void *arg0) {
-    extern s32 func_80007d2c(void *, void *);
+s32 hob_hardpoint_iter_next(void *arg0) {
+    extern s32 name_table_entry_walk(void *, void *);
 
     void *temp_s0;
 
     temp_s0 = (*(s32 **)((s8 *)(arg0) + (8)));
     if ((temp_s0 != NULL) && ((*(u8 *)(temp_s0)) != 0)) {
-        func_80007d2c(arg0, temp_s0);
+        name_table_entry_walk(arg0, temp_s0);
         (*(s16 *)((s8 *)(arg0) + (6))) = (s16) (*(u8 *)((s8 *)(temp_s0) + (7)));
         (*(s32 **)((s8 *)(arg0) + (8))) = (void *) ((unsigned char *)(((unsigned char *)(temp_s0) + ((*(u8 *)((s8 *)(temp_s0) + (7))) * 0x24))) + 8);
         return 1;

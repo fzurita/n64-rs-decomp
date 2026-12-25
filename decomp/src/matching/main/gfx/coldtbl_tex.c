@@ -1761,7 +1761,7 @@ s32 func_8001d13c(u16 arg0, u8 *arg1, u8 arg2, u8 arg3, u8 arg4) {
     return 1;
 }
 
-u16 func_8001d284(s32 arg0, s32 arg1, u8 arg2) {
+u16 hal_MaterialCreateAuto(s32 arg0, s32 arg1, u8 arg2) {
     extern MatSlot_u22 *D_8010c034;
     extern u16 D_8010c4ac;
 
@@ -1848,13 +1848,13 @@ s32 func_8001d474(u16 arg0, OutD474_u27 *arg1) {
 }
 
 s32 func_8001d520(OutD474_u28 *arg0, void *arg1) {
-    extern void func_8000227c(void *);
+    extern void heap_free(void *);
     extern Slot4 *D_8010c034;
 
     if (D_8010c034[arg0->f0].flags & 1) {
         memcpy(arg0->f10, arg1, arg0->fC);
         if (arg0->f2 & 1) {
-            func_8000227c(arg1);
+            heap_free(arg1);
         }
         return 1;
     }
@@ -1932,7 +1932,7 @@ u16 func_8001d794(u16 arg0) {
     return 0xFFFF;
 }
 
-s32 func_8001d7e0(void) {
+s32 get_palette_texel_cursor_gap(void) {
     extern s32 D_8010c3c8;
     extern s32 D_8010c3d0;
 
@@ -1940,12 +1940,12 @@ s32 func_8001d7e0(void) {
 }
 
 void func_8001d7f8(void) {
-    extern s32 func_8000227c();
+    extern s32 heap_free();
     extern s32 D_8011aafc;
     extern s32 D_8011ab08;
 
-    func_8000227c(D_8011ab08);
-    func_8000227c(D_8011aafc);
+    heap_free(D_8011ab08);
+    heap_free(D_8011aafc);
 }
 
 s32 func_8001d82c(u16 arg0) {

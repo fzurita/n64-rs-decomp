@@ -75,8 +75,8 @@ typedef struct {
 
 extern s32 func_80035a54(u16, GameObj_800de8d0 *);
 extern s32 func_80036144(u16);
-extern void func_8003d9b0(void *, Vec3_800de8d0 *);
-extern ObjGenActor_800de8d0 *func_8003eed8(void *);
+extern void Map_AllocNode(void *, Vec3_800de8d0 *);
+extern ObjGenActor_800de8d0 *Actor_Find(void *);
 extern s32 func_8003f0d0(Vec3_800de8d0 *);
 extern s32 func_8005a0d4(SpawnAltParams_800de8d0 *);
 extern s32 ovl0_func_800e1840(GameObj_800de8d0 *, void *);
@@ -108,7 +108,7 @@ s32 ovl0_func_800de8d0(GameObj_800de8d0 *obj, u16 msg, void *data) {
     case 2:
         gen->l3dParam->objId = 0xFFFF;
         if (gen->l3dParam->killed < gen->l3dParam->maxTotal || gen->l3dParam->maxTotal <= 0) {
-            func_8003d9b0(gen->l3dParam, &gen->l3dParam->pos);
+            Map_AllocNode(gen->l3dParam, &gen->l3dParam->pos);
         }
         break;
     case 3: {
@@ -140,7 +140,7 @@ s32 ovl0_func_800de8d0(GameObj_800de8d0 *obj, u16 msg, void *data) {
                 } else {
                     gen->l3dParam->choice = ovl0_func_800e4b98(targets, gen->l3dParam->choice, name);
                 }
-                appear = func_8003eed8(name);
+                appear = Actor_Find(name);
                 switch (appear->category) {
                 case 3:
                     nm.appearObj = appear;
@@ -160,7 +160,7 @@ s32 ovl0_func_800de8d0(GameObj_800de8d0 *obj, u16 msg, void *data) {
                 }
                 if (nm.appearObj != NULL && ovl0_func_800e424c(nm.appearPos, 2.0f) == 0) {
                     nm.name = name;
-                    nm.l3dCloneParam = func_8003eed8((char *)((u32)gen->l3dParam->cloneOfs + (u32)gen->l3dParam));
+                    nm.l3dCloneParam = Actor_Find((char *)((u32)gen->l3dParam->cloneOfs + (u32)gen->l3dParam));
                     nm.killed = &gen->l3dParam->killed;
                     nm.alive = &gen->l3dParam->alive;
                     gen->l3dParam->alive++;

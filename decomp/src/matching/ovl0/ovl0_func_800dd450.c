@@ -117,34 +117,34 @@ typedef struct {
     u8 techPickups;
 } MissionStats_800dd450;
 
-extern f32 func_80017dc0(f32, f32);
-extern void func_80017e0c(void *);
-extern void func_80017e4c(void *, f32, f32, f32);
+extern f32 float_fmod_wrap(f32, f32);
+extern void hal_MtxIdentity(void *);
+extern void vec3_add_inplace(void *, f32, f32, f32);
 extern void func_80017e80(void *, f32, f32, f32);
 extern void func_80017f78(void *, f32);
-extern void func_80018768(void *, f32 *);
+extern void quat_to_matrix_convert_b(void *, f32 *);
 extern f32 __cosf(f32);
 extern f32 __sinf(f32);
 extern void func_80035a54(u16, GameObj_800dd450 *);
 extern void func_80036144(u16);
-extern void func_8003d9b0(TechActor_800dd450 *, f32 *);
+extern void Map_AllocNode(TechActor_800dd450 *, f32 *);
 extern s32 func_8003f0d0(Vec3_800dd450 *);
-extern ModelInst_800dd450 *func_8004e714(char *);
-extern void func_8004f000(ModelInst_800dd450 *);
-extern void func_8004f4f0(s32, ModelInst_800dd450 *, Frame_800dd450 *, f32);
+extern ModelInst_800dd450 *hob_inst_create(char *);
+extern void hob_inst_destroy(ModelInst_800dd450 *);
+extern void Model_Draw(s32, ModelInst_800dd450 *, Frame_800dd450 *, f32);
 extern ModelNode_800dd450 *func_80050c98(ModelInst_800dd450 *, char *, ModelNodeInfo_800dd450 **);
-extern void func_800513b0(void *, Frame_800dd450 *, f32);
+extern void pose_to_mtx34_scaled(void *, Frame_800dd450 *, f32);
 extern void func_800515d8(Frame_800dd450 *, f32, f32, f32);
 extern void func_8005a334(s32, s32, s32, s32, s32, s32);
 extern Frame_800dd450 *func_80061320(s32);
-extern void func_800864bc(s32, Vec3_800dd450 *, Vec3_800dd450 *, f32, f32, s32, s32, s32, s32);
+extern void sndAddEmitter(s32, Vec3_800dd450 *, Vec3_800dd450 *, f32, f32, s32, s32, s32, s32);
 extern char ovl0_D_80099b20[];
 extern char ovl0_D_80099b28[];
 extern GameInfo_800dd450 D_80121710;
 extern MissionStats_800dd450 D_80121748;
 extern u16 D_8012a130[];
 
-s32 ovl0_func_800dd450(GameObj_800dd450 *arg0, u16 arg1, void *arg2) {
+s32 actor_powerup_handler(GameObj_800dd450 *arg0, u16 arg1, void *arg2) {
     TechVars_800dd450 *item = arg0->data;
 
     switch (arg1) {
@@ -161,7 +161,7 @@ s32 ovl0_func_800dd450(GameObj_800dd450 *arg0, u16 arg1, void *arg2) {
         item->body.vel.x = item->body.vel.y = item->body.vel.z = 0.0f;
         item->unseen = 0;
         item->actor = a;
-        item->inst = func_8004e714(ovl0_D_80099b20);
+        item->inst = hob_inst_create(ovl0_D_80099b20);
         item->scale = a->scale[0];
         item->amplitude = a->riseHeight * 0.25f;
         item->riseT = 0.0f;
@@ -172,7 +172,7 @@ s32 ovl0_func_800dd450(GameObj_800dd450 *arg0, u16 arg1, void *arg2) {
         item->spin = 0.0f;
         item->hoverT = 0.0f;
         item->collected = 0;
-        func_800513b0(item->inst->mtx, &item->body.frame, item->scale);
+        pose_to_mtx34_scaled(item->inst->mtx, &item->body.frame, item->scale);
         arg0->inst = item->inst;
 
         if (item->actor->scale[1] > item->actor->scale[0]) {
@@ -197,9 +197,9 @@ s32 ovl0_func_800dd450(GameObj_800dd450 *arg0, u16 arg1, void *arg2) {
     case 2:
         item->actor->objId = 0xFFFF;
         if (item->collected == 0) {
-            func_8003d9b0(item->actor, item->actor->pos);
+            Map_AllocNode(item->actor, item->actor->pos);
         }
-        func_8004f000(item->inst);
+        hob_inst_destroy(item->inst);
         break;
     case 3: {
         f32 dt = *(f32 *)arg2;
@@ -230,7 +230,7 @@ s32 ovl0_func_800dd450(GameObj_800dd450 *arg0, u16 arg1, void *arg2) {
             diff.z = pf->pos.z - item->body.frame.pos.z;
             if (diff.x * diff.x + diff.y * diff.y + diff.z * diff.z <= item->cullRadius * item->cullRadius) {
                 D_80121748.techPickups++;
-                func_800864bc(0, &item->body.frame.pos, &item->body.vel, 18.0f, 0.5f, 0, 0x17, 0x50, 0x14);
+                sndAddEmitter(0, &item->body.frame.pos, &item->body.vel, 18.0f, 0.5f, 0, 0x17, 0x50, 0x14);
                 switch (item->actor->kind) {
                 case 0:
                     D_80121710.cheatFlags |= 0x200;
@@ -269,7 +269,7 @@ s32 ovl0_func_800dd450(GameObj_800dd450 *arg0, u16 arg1, void *arg2) {
             }
         }
         item->spin += dt * 90.0f;
-        item->spin = func_80017dc0(item->spin, 360.0f);
+        item->spin = float_fmod_wrap(item->spin, 360.0f);
         item->hoverT += dt;
         if (item->hoverT >= 1.0f) {
             item->hoverT = 0.0f;
@@ -289,27 +289,27 @@ s32 ovl0_func_800dd450(GameObj_800dd450 *arg0, u16 arg1, void *arg2) {
         void *m = item->tnode->local;
         ModelNodeInfo_800dd450 *info = item->nodeInfo;
 
-        func_80017e0c(m);
+        hal_MtxIdentity(m);
         if (info->flags & 1) {
-            func_80017e4c(m, -info->pivot.x, -info->pivot.y, -info->pivot.z);
+            vec3_add_inplace(m, -info->pivot.x, -info->pivot.y, -info->pivot.z);
         }
         if (info->flags & 2) {
             func_80017e80(m, info->scale.x, info->scale.y, info->scale.z);
         }
         if (info->flags & 4) {
-            func_80018768(m, info->rot);
+            quat_to_matrix_convert_b(m, info->rot);
         }
         func_80017f78(m, item->spin);
-        func_80017e4c(m, 0.0f, __sinf(2.0f * item->hoverT * 3.1415927f) * 0.5f, 0.0f);
+        vec3_add_inplace(m, 0.0f, __sinf(2.0f * item->hoverT * 3.1415927f) * 0.5f, 0.0f);
         if ((info->flags & 8) && (info->flags & 1)) {
-            func_80017e4c(m, info->offset.x + info->pivot.x, info->offset.y + info->pivot.y, info->offset.z + info->pivot.z);
+            vec3_add_inplace(m, info->offset.x + info->pivot.x, info->offset.y + info->pivot.y, info->offset.z + info->pivot.z);
         } else if ((info->flags & 8) && !(info->flags & 1)) {
-            func_80017e4c(m, info->offset.x, info->offset.y, info->offset.z);
+            vec3_add_inplace(m, info->offset.x, info->offset.y, info->offset.z);
         } else if (info->flags & 1) {
-            func_80017e4c(m, info->pivot.x, info->pivot.y, info->pivot.z);
+            vec3_add_inplace(m, info->pivot.x, info->pivot.y, info->pivot.z);
         }
-        func_800513b0(item->inst->mtx, &item->body.frame, item->scale);
-        func_8004f4f0(*(s32 *)arg2, item->inst, &item->body.frame, item->cullRadius);
+        pose_to_mtx34_scaled(item->inst->mtx, &item->body.frame, item->scale);
+        Model_Draw(*(s32 *)arg2, item->inst, &item->body.frame, item->cullRadius);
         break;
     }
     }

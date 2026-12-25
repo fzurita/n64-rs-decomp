@@ -143,7 +143,7 @@ extern s32 D_80107fa0;
 extern void pad_gate_msgq_init(void);
 extern void func_80005dcc(DmaReq *, s32, void *);
 extern void func_80007ab0(s32, s32);
-extern void func_8001e844(s32);
+extern void debug_font_init(s32);
 extern void func_80026140(void *, s32);
 extern void osStopThread(void *);
 extern s32 func_80087100(s32, u8, u8, u8, u16, s32);
@@ -152,13 +152,13 @@ extern BootCfg_u2 *func_80001440(s32);
 extern void func_80002550(s32, void *, void *, s32);
 extern void tv_boot_flag_latch_apply(void);
 extern u8 func_80003ab0(void);
-extern u8 func_80004d18(s32, void *);
+extern u8 spawn_boot_asset_tasks(s32, void *);
 extern u8 func_80007330(void);
 extern s32 func_80007358(s32, s32, s32, void (*)(void));
 extern void func_800074cc(s32);
-extern void func_80012310(s16, s16, u16, u16, s32, void *, s32, s32, s32, void *, s32, s32, s32, s32, u32, s32, s32, s32);
+extern void vi_mode_apply_with_coldtbl(s16, s16, u16, u16, s32, void *, s32, s32, s32, void *, s32, s32, s32, s32, u32, s32, s32, s32);
 extern void func_80002708(s32, void *, void *, s32);
-extern u8 func_800124fc(s16, s16, u16, u16, s16, void *, u32, u32, u32, void *, u32, u32, u32, u32, u32, u8, u16, u16);
+extern u8 vi_mode_reinit_with_coldtbl(s16, s16, u16, u16, s16, void *, u32, u32, u32, void *, u32, u32, u32, u32, u32, u8, u16, u16);
 extern s32 func_80087214(u32, u8, u8, u8, u16, u32);
 extern void func_800872ec(void);
 extern s32 pad_pak_eeprom_reset_all_channels();
@@ -166,12 +166,12 @@ extern void func_80005700();
 extern void osSetEventMesg();
 extern s32 osViBlack();
 extern s32 osViSetMode();
-extern void func_80025e20(void);
+extern void osInitialize(void);
 extern u32 func_8000040c(void *, void *);
 extern s32 osSetThreadPri();
-extern s32 func_8002c1f0();
-s32 func_80001d90(void);
-void func_80001f1c(void);
+extern s32 osCreateViManager();
+s32 vi_retrace_boot_gate_release_thread_entry(void);
+void boot_threads_spawn_then_yield_loop(void);
 
 void func_80001450(s32 *arg0) {
     extern void osCreateMesgQueue(void *, void *, s32);
@@ -182,7 +182,7 @@ void func_80001450(s32 *arg0) {
     s32 sz;
     osStopThread(&D_800fefc0);
     D_800ffbf8 = *arg0;
-    func_8001e844(D_800ffbf8);
+    debug_font_init(D_800ffbf8);
     sz = (s32)(D_800fedf0 - EntryPoint) - 0x100000;
     if (sz > 0) {
         DmaReq req;
@@ -341,7 +341,7 @@ void func_80001844(void) {
     s32 a3; u32 base;
 
     osCreateMesgQueue(&D_800ff170, &D_800ffbc0, 1);
-    osCreateThread(&D_800ff990, 0, func_80001d90, NULL, &D_800ff190[0x800], 0x7F);
+    osCreateThread(&D_800ff990, 0, vi_retrace_boot_gate_release_thread_entry, NULL, &D_800ff190[0x800], 0x7F);
     osStartThread(&D_800ff990);
     cfg = func_80001440(0);
     D_801018a0 = cfg;
@@ -368,14 +368,14 @@ void func_80001844(void) {
     if (!func_80007330()) {
         while (1);
     }
-    if (!func_80004d18(0, D_80001e60)) {
+    if (!spawn_boot_asset_tasks(0, D_80001e60)) {
         while (1);
     }
     if (!func_80003ab0()) {
         while (1);
     }
     tv_boot_flag_latch_apply();
-    func_80012310(w, h, f40, f42, bpp,
+    vi_mode_apply_with_coldtbl(w, h, f40, f42, bpp,
                   &D_80107fc8, D_80107fc8.fC, D_80107fc8.f10, (D_801018a0->f30 + 0xF) & ~0xF,
                   &D_80107fc8.f18, D_80107fc8.f20, (D_801018a0->f38 + 0xF) & ~0xF,
                   D_80107fc8.f14, (D_801018a0->f34 + 0xF) & ~0xF,
@@ -412,7 +412,7 @@ s32 func_80001ac8(Cfg0 *arg0, Cfg1 *arg1, Cfg2 *arg2) {
     } else {
         func_80002708(0, NULL, D_800fedf0 + (u32)D_00046fa0, sp48);
     }
-    if (func_800124fc(w, h, f14, f16, bpp, &D_80107fc8, D_80107fc8.f0C, D_80107fc8.f10,
+    if (vi_mode_reinit_with_coldtbl(w, h, f14, f16, bpp, &D_80107fc8, D_80107fc8.f0C, D_80107fc8.f10,
             (arg1->f04 + 0xF) & ~0xF, D_80107fc8.f18, D_80107fc8.f20,
             (arg1->f0C + 0xF) & ~0xF, D_80107fc8.f14, (arg1->f08 + 0xF) & ~0xF,
             arg1->flags, arg0->f08, arg1->f10, arg1->f12)) {
@@ -438,7 +438,7 @@ u8 func_80001d80(void) {
     return D_8010c0bc;
 }
 
-s32 func_80001d90(void) {
+s32 vi_retrace_boot_gate_release_thread_entry(void) {
     extern s32 osCreateMesgQueue();
     extern s32 osRecvMesg();
 
@@ -475,7 +475,7 @@ void func_80001e68(void) {
     osRecvMesg(&D_8010c3f8, 0, 1);
 }
 
-void func_80001e90(void) {
+void boot_config_zero_and_aux_pump_spawn(void) {
     extern void osCreateThread(void *, s32, void (*)(void *), void *, void *, s32);
     extern void osStartThread(void *);
     extern s32 D_800fedf0;
@@ -483,17 +483,17 @@ void func_80001e90(void) {
     u32 r = func_8000040c(&D_800fedf0, D_0002286b);
     if ((r << 1) & 1U) { D_8010c0bc = 1; } else if ((r << 2) & 1U) { D_8010c0bc = 2; }
     func_8000040c(&D_800fedf0, D_00046fa0);
-    func_80025e20();
+    osInitialize();
     D_8010c0bc = 0;
-    osCreateThread(&D_800fee08, 0, func_80001f1c, NULL, &D_80101ac8, 10);
+    osCreateThread(&D_800fee08, 0, boot_threads_spawn_then_yield_loop, NULL, &D_80101ac8, 10);
     osStartThread(&D_800fee08);
 }
 
-void func_80001f1c(void) {
+void boot_threads_spawn_then_yield_loop(void) {
     extern s32 osCreateThread();
     extern s32 osStartThread();
 
-    func_8002c1f0(0xFE);
+    osCreateViManager(0xFE);
     osViBlack(1);
     osCreateThread(&D_800fefc0, 0, &func_80001844, 0, &D_80107fa0, 9);
     osStartThread(&D_800fefc0);

@@ -78,22 +78,22 @@ typedef struct {
 
 extern void func_80035a54(u16, ObjNode *);
 extern void func_80036144(u16);
-extern void func_8003d9b0(ActorDef *, void *);
+extern void Map_AllocNode(ActorDef *, void *);
 extern s32 func_8003f0d0(void *);
-extern ModelObj *func_8004e714(s32);
-extern void func_8004f000(ModelObj *);
-extern u8 func_8004f4f0(s32, ModelObj *, void *, f32);
-extern void func_80051484(void *, void *, Vec3 *);
+extern ModelObj *hob_inst_create(s32);
+extern void hob_inst_destroy(ModelObj *);
+extern u8 Model_Draw(s32, ModelObj *, void *, f32);
+extern void pose_to_mtx34_vec_scale(void *, void *, Vec3 *);
 extern void func_800515d8(void *, f32, f32, f32);
 extern void func_8005a334(s32, s32, s32, s32, s32, s32);
-extern void func_8005b934(s32, s32, s32, s32);
+extern void Speech_Queue(s32, s32, s32, s32);
 extern u16 func_800613c4(s32);
 extern void func_80065e08(u8 *, ModelObj *);
 extern void func_80066428(u8 *, ModelObj *, void *);
-extern void func_800675f8(u8 *, ModelObj *);
+extern void Sfx_FreeGlows(u8 *, ModelObj *);
 extern void func_800676e0(u8 *, ModelObj *, s32);
 extern void func_8006ad68(void *);
-extern void func_800864bc(s32, void *, void *, f32, f32, s32, s32, s32, s32);
+extern void sndAddEmitter(s32, void *, void *, f32, f32, s32, s32, s32, s32);
 extern ObjLists D_8012a130;
 
 s32 ovl0_func_800d5ac0(ObjNode *arg0, u16 arg1, void *arg2) {
@@ -110,9 +110,9 @@ s32 ovl0_func_800d5ac0(ObjNode *arg0, u16 arg1, void *arg2) {
         s1->f28 = s1->f2C = s1->f30 = 0.0f;
         s1->f3C = 0;
         s1->f34 = def;
-        s1->f0 = func_8004e714(def->f5C);
+        s1->f0 = hob_inst_create(def->f5C);
         s1->f0->f8 |= 0x20;
-        func_80051484(&s1->f0->f28, &s1->f4, &def->f28);
+        pose_to_mtx34_vec_scale(&s1->f0->f28, &s1->f4, &def->f28);
         arg0->fC = s1->f0;
         if (s1->f34->f28.y > s1->f34->f28.x) {
             if (s1->f34->f28.y > s1->f34->f28.z) {
@@ -151,9 +151,9 @@ s32 ovl0_func_800d5ac0(ObjNode *arg0, u16 arg1, void *arg2) {
     }
     case 2:
         s1->f34->f6 = 0xFFFF;
-        func_8003d9b0(s1->f34, &s1->f4);
-        func_800675f8(&s1->f40, s1->f0);
-        func_8004f000(s1->f0);
+        Map_AllocNode(s1->f34, &s1->f4);
+        Sfx_FreeGlows(&s1->f40, s1->f0);
+        hob_inst_destroy(s1->f0);
         return 1;
     case 3:
         if (func_8003f0d0(&s1->f4) != 0) {
@@ -173,7 +173,7 @@ s32 ovl0_func_800d5ac0(ObjNode *arg0, u16 arg1, void *arg2) {
         }
         break;
     case 4:
-        s1->f3F = func_8004f4f0(*(s32 *)arg2, s1->f0, &s1->f4, s1->f38);
+        s1->f3F = Model_Draw(*(s32 *)arg2, s1->f0, &s1->f4, s1->f38);
         if (s1->f3F != 0 && s1->f40 != 0xFF) {
             func_80066428(&s1->f40, s1->f0, arg2);
         }
@@ -186,10 +186,10 @@ s32 ovl0_func_800d5ac0(ObjNode *arg0, u16 arg1, void *arg2) {
                 func_8005a334(def->f7C, def->f80, def->f74, def->f78, def->f84, def->f88);
             } else {
                 func_8006ad68(msg);
-                func_800864bc(0, &s1->f4, &s1->f28, 24.0f, 0.8f, 0, 0xB, 0x7F, 0x50);
+                sndAddEmitter(0, &s1->f4, &s1->f28, 24.0f, 0.8f, 0, 0xB, 0x7F, 0x50);
                 if (s1->f34->f0 == 0x33 && msg->f2 == func_800613c4(0) && s1->f3D == 0) {
                     s1->f3D = 1;
-                    func_8005b934(0x15B, 0x73, 0, 8);
+                    Speech_Queue(0x15B, 0x73, 0, 8);
                 }
             }
         }

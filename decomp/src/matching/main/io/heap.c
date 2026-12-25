@@ -180,7 +180,7 @@ static __inline__ u8 heap_free_region(HeapBlockHdr_u2 *cur, HeapBlockHdr_u2 *tar
     return 0;
 }
 
-void func_8000227c(void *ptr) {
+void heap_free(void *ptr) {
     extern HeapBlockHdr_u2 *D_80101b08;
     extern HeapBlockHdr_u2 *D_80101af0;
     extern HeapBlockHdr_u2 *D_80101aec;

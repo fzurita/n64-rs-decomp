@@ -166,7 +166,7 @@ found:
 }
 
 void ovl0_func_800dde48(Arg_dde48 *arg0) {
-    extern void func_8000227c(void *);
+    extern void heap_free(void *);
     extern Node10 *ovl0_D_800fdcc0;
     extern Node10 *ovl0_D_800fdcc4;
 
@@ -186,7 +186,7 @@ void ovl0_func_800dde48(Arg_dde48 *arg0) {
         if (node == *head) {
             *head = node->next;
         }
-        func_8000227c(node);
+        heap_free(node);
         return;
     }
     was_empty = (cur == 0);
@@ -228,8 +228,8 @@ void ovl0_func_800ddf98(void) {
     func_80076c70();
 }
 
-void ovl0_func_800ddfd4(void) {
-    extern s32 func_8000227c();
+void actor_ai_pool_shutdown(void) {
+    extern s32 heap_free();
     extern s32 ovl0_D_800fdcc0;
     extern s32 ovl0_D_800fdcc4;
 
@@ -240,14 +240,14 @@ void ovl0_func_800ddfd4(void) {
         do {
             temp_a0 = ovl0_D_800fdcc0;
             ovl0_D_800fdcc0 = (*(s32 *)((s8 *)(temp_a0) + (0xC)));
-            func_8000227c(temp_a0);
+            heap_free(temp_a0);
         } while (ovl0_D_800fdcc0 != 0);
     }
     if (ovl0_D_800fdcc4 != 0) {
         do {
             temp_a0_2 = ovl0_D_800fdcc4;
             ovl0_D_800fdcc4 = (*(s32 *)((s8 *)(temp_a0_2) + (0xC)));
-            func_8000227c(temp_a0_2);
+            heap_free(temp_a0_2);
         } while (ovl0_D_800fdcc4 != 0);
     }
 }

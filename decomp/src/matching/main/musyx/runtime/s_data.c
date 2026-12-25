@@ -63,22 +63,20 @@ extern s16 D_80138f40;
 
 extern void dataInsertMacro(u16 id, void *macro);
 extern void *func_80081950(void *);
-extern void func_80088eb0(u16 id, u32 *info, void *data);
+extern void dataInsertSDir(u16 id, u32 *info, void *data);
 extern void dataInsertCurve(u16 id, void *table);
 extern void dataInsertKeymap(u16 id, void *keymap);
 extern void dataInsertLayer(u16 id, void *layer, u16 count);
 extern void dataInsertFX(u16 gid, void *fx, u16 count);
 extern void dataRemoveMacro(u16 id);
-extern void func_80089048(u16 id);
+extern void dataRemoveSDir(u16 id);
 extern void dataRemoveCurve(u16 id);
 extern void dataRemoveKeymap(u16 id);
 extern void dataRemoveLayer(u16 id);
 extern void dataRemoveFX(u16 gid);
 extern void func_80081380(void);
 extern void func_800813c8(void);
-extern u32 func_8007b670(void *, void *, void *, void *, void *);
-extern s32 func_80089594();
-extern s32 func_80089690();
+extern u32 seqStartPlay(void *, void *, void *, void *, void *);
 
 static __inline__ void *PoolFindObject(u16 id, void *chain) {
     PoolObjRS *p = (PoolObjRS *)chain;
@@ -121,7 +119,7 @@ static __inline__ void InsertSDir(u16 *ids, void *samp, SdirEntryRS *sdir) {
     while (*ids != 0xFFFF) {
         info = sdir_Find(*ids, samp, sdir, &data);
         if (info != NULL) {
-            func_80088eb0(*ids, info, data);
+            dataInsertSDir(*ids, info, data);
         }
         ++ids;
     }
@@ -201,7 +199,7 @@ static __inline__ void RemoveSDir(u16 *ids) {
     }
     p--;
     while (p >= ids) {
-        func_80089048(*p--);
+        dataRemoveSDir(*p--);
     }
 }
 
@@ -269,7 +267,7 @@ u32 sndSeqPlay(u16 sgid, u16 sid, void *arrfile, void *para) {
                 while (midiSetup->songId != 0xFFFF) {
                     if (midiSetup->songId == sid) {
                         func_80081380();
-                        seqId = func_8007b670(norm, drum, midiSetup, arrfile, para);
+                        seqId = seqStartPlay(norm, drum, midiSetup, arrfile, para);
                         func_800813c8();
                         return seqId;
                     }
@@ -311,10 +309,10 @@ u32 seqPlaySong(u16 sgid, u16 sid, void *arrfile, void *para, u8 irq_call) {
                 while (midiSetup->songId != 0xFFFF) {
                     if (midiSetup->songId == sid) {
                         if (irq_call != 0) {
-                            seqId = func_8007b670(norm, drum, midiSetup, arrfile, para);
+                            seqId = seqStartPlay(norm, drum, midiSetup, arrfile, para);
                         } else {
                             func_80081380();
-                            seqId = func_8007b670(norm, drum, midiSetup, arrfile, para);
+                            seqId = seqStartPlay(norm, drum, midiSetup, arrfile, para);
                             func_800813c8();
                         }
                         return seqId;
@@ -371,16 +369,16 @@ void func_80084c74(u16 *ids, void *samp, SdirEntryRS *sdir) {
     while (*ids != 0xFFFF) {
         info = sdir_Find(*ids, samp, sdir, &data);
         if (info != NULL) {
-            func_80088eb0(*ids, info, data);
+            dataInsertSDir(*ids, info, data);
         }
         ++ids;
     }
 }
 
 void func_80084d3c(u16 arg0, u16 *arg1) {
-    func_80089594(arg0, arg1 + 2, *arg1);
+    dataInsertFX(arg0, arg1 + 2, *arg1);
 }
 
 void func_80084d60(u16 arg0) {
-    func_80089690(arg0);
+    dataRemoveFX(arg0);
 }

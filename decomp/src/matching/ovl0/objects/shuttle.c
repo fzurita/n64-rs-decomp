@@ -268,57 +268,57 @@ extern u16 D_8012a130[];
 extern u16 D_8012a144;
 
 extern s32 ovl0_func_800e3b5c(void *, void *, void *);
-extern void ovl0_func_800e4374(void *, f32, f32, f32, f32);
+extern void ai_target_cone_init(void *, f32, f32, f32, f32);
 extern void ovl0_func_800e4674(void *, f32, f32, f32, f32, void *, s32, f32, f32, f32);
-extern void func_8004fbc4(s32, void *, s32, Mat3x4 *, s32, s32);
+extern void hob_inst_get_hardpoint(s32, void *, s32, Mat3x4 *, s32, s32);
 extern void ovl0_func_800e2a60(void *, Mat3x4 *, f32, f32);
 extern u8 ovl0_func_800e3340(void *, Mat3x4 *, s32, f32 *);
-extern void ovl0_func_800e4860(void *, f32, s32);
+extern void ai_set_weapon_sub_delay(void *, f32, s32);
 extern u16 ovl0_func_800e4ab8(void *, s32, Mat3x4 *, void *, s32, f32, f32);
 extern s16 ovl0_func_800e44ec(void *);
 extern f64 fabs(f64);
 extern void c_memcpy(void *, void *, s32);
-extern f32 func_800188a4(Vec3f *);
-extern f32 func_800188d0(Vec3f *);
+extern f32 vec3_length(Vec3f *);
+extern f32 hal_VecNormalize(Vec3f *);
 extern void func_80063f90(u16, ShipObj *, f32, f32, f32);
 extern void func_80066b2c(Vec3f *, Vec3f *, f32, s32, s32, s32);
-extern void func_80066e00(Vec3f *, f32, f32);
+extern void vec3_scale_random_range(Vec3f *, f32, f32);
 extern void func_80066e84(Vec3f *, Vec3f *, f32, f32, f32);
 extern void func_800686d8(ShipObj *, u16, f32, f32, s32, f32);
 extern f32 __cosf(f32);
 extern void func_8001721c(Quat *, Vec3f *, Vec3f *);
-extern void func_80017e0c(Mat3x4 *);
-extern void func_80017e4c(Mat3x4 *, f32, f32, f32);
+extern void hal_MtxIdentity(Mat3x4 *);
+extern void vec3_add_inplace(Mat3x4 *, f32, f32, f32);
 extern void func_80017e80(Mat3x4 *, f32, f32, f32);
 extern void func_80017edc(Mat3x4 *, f32);
 extern void func_80017f78(Mat3x4 *, f32);
-extern void func_80018014(Mat3x4 *, f32);
-extern void func_800180f0(Mat3x4 *, f32, f32, f32);
-extern void func_800184c0(Quat *, Vec3f *, f32);
-extern void func_80018768(Mat3x4 *, f32 *);
+extern void rot_matrix_angle_fill(Mat3x4 *, f32);
+extern void hal_MtxSetScale(Mat3x4 *, f32, f32, f32);
+extern void quat_from_unit_axis_angle(Quat *, Vec3f *, f32);
+extern void quat_to_matrix_convert_b(Mat3x4 *, f32 *);
 extern u16 func_80035a54(u16, GameObj_u5 *);
 extern void func_80035ba0(u16, GameObj_u5 *);
 extern void func_80036144(u16);
-extern Vec3f *func_8003752c(u16);
-extern void *func_8003eed8(u8 *);
+extern Vec3f *Obj_GetFrame(u16);
+extern void *Actor_Find(u8 *);
 extern s32 func_8003f0d0(ShuttleVars *);
-extern ModelInst *func_8004e714(const char *);
-extern void func_8004f000(ModelInst *);
-extern s32 func_8004f4f0(s32, ModelInst *, ShuttleVars *, f32);
+extern ModelInst *hob_inst_create(const char *);
+extern void hob_inst_destroy(ModelInst *);
+extern s32 Model_Draw(s32, ModelInst *, ShuttleVars *, f32);
 extern ModelNode *func_80050c98(ModelInst *, const char *, NodeInfo **);
-extern void func_800513b0(Mat3x4 *, ShuttleVars *, f32);
+extern void pose_to_mtx34_scaled(Mat3x4 *, ShuttleVars *, f32);
 extern void func_800515d8(ShuttleVars *, f32, f32, f32);
-extern void func_80058bdc(Vec3f *, f32);
+extern void explosion_spawn_tiny(Vec3f *, f32);
 extern void func_8005a334(s32, s32, s32, s32, s32, s32);
-extern f32 func_8005c7e0(f32, f32, void *, s32);
+extern f32 World_GetHeight(f32, f32, void *, s32);
 extern void func_80065e08(u8 *, ModelInst *);
 extern void func_80066428(u8 *, ModelInst *, void *);
 extern void func_80066f18(Vec3f *, s32, s32, f32, f32);
-extern void func_800675f8(u8 *, ModelInst *);
+extern void Sfx_FreeGlows(u8 *, ModelInst *);
 extern void func_800676e0(u8 *, ModelInst *, f32);
-extern void func_8006894c(Vec3f *, f32, f32);
+extern void Sfx_SpawnSmokePuff(Vec3f *, f32, f32);
 extern void func_8006c2b4(Vec3f *, s32, Vec3f *, f32);
-extern void func_800866c0(s32 *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32, s32);
+extern void sndAddEmitterEx(s32 *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32, s32);
 extern void func_800868bc(s32 *);
 extern void sndUpdateEmitter(s32 *, Vec3f *, Vec3f *, s32);
 extern void ovl0_func_8009b9b0(ShuttleVars *, f32, u8 *);
@@ -330,7 +330,7 @@ extern void ovl0_func_800e1840(GameObj_u5 *, void *);
 extern void ovl0_func_800e18a0(s32, s32, s32, f32);
 extern u8 ovl0_func_800e226c(s32);
 extern u8 ovl0_func_800e2664(s32, f32, f32);
-extern void ovl0_func_800e3968(s32, s32, ShuttleActor *, s32, s32 *);
+extern void Ai_OnDestroyed(s32, s32, ShuttleActor *, s32, s32 *);
 extern s32 ovl0_func_800e3bd8(s32);
 extern s32 ovl0_func_800e3c0c(s32, u16);
 extern s32 ovl0_func_800e4368(s32);
@@ -338,20 +338,20 @@ extern void ovl0_func_800e4590(GameObj_u5 *);
 extern void ovl0_func_800e4824(s32, f32, f32, s32);
 extern void ovl0_func_800e4d4c(GameObj_u5 *);
 extern void ovl0_func_800e75b0(s32, u8 *, f32, s32, s32);
-extern void ovl0_func_800eb004(s32, void *, f32, s32, f32, f32, f32);
-extern void ovl0_func_800eb59c(s32, f32);
+extern void ai_path_attach_ex(s32, void *, f32, s32, f32, f32, f32);
+extern void AiMove_Update(s32, f32);
 extern void ovl0_func_800eb640(s32, f32, u8, u8, s32, s32);
 extern void ovl0_func_800eb67c(s32, u16, u16);
-extern void ovl0_func_800eb694(s32);
+extern void ai_path_trigger_pitch_up(s32);
 extern f32 ovl0_func_800eb774(s32);
-extern void ovl0_func_800eb7b8(s32, Vec3f *);
+extern void ai_path_apply_impulse(s32, Vec3f *);
 extern u8 ovl0_func_800eb8f0(s32, f32, s32);
 s32 ovl0_func_800c4850(AiWrap *arg0, s32 arg1);
 s32 ovl0_func_800c49ec(AiWrap_u2 *arg0, s32 arg1);
 s32 ovl0_func_800c4bb0(AiWrap *arg0);
 
 void ovl0_func_800c4610(GameObj *arg0) {
-    extern void ovl0_func_800e431c(void *, f32);
+    extern void Ai_SetMode(void *, f32);
 
     EnemyData *s = arg0->data;
     Cfg *cfg = s->cfg;
@@ -360,22 +360,22 @@ void ovl0_func_800c4610(GameObj *arg0) {
     s->f5E = 0;
     s->f5C = 0;
     ovl0_func_800e3b5c(s->ai, cfg->f6C, cfg);
-    ovl0_func_800e431c(s->ai, s->cfg->fBC);
+    Ai_SetMode(s->ai, s->cfg->fBC);
 
     switch (s->type) {
         case 0:
             dcfg = (Cfg *)((u32)(D_801288b4 * 4) + (u32)cfg);
-            ovl0_func_800e4374(s->ai, dcfg->fC8, dcfg->fCC, dcfg->fC8, dcfg->fCC);
+            ai_target_cone_init(s->ai, dcfg->fC8, dcfg->fCC, dcfg->fC8, dcfg->fCC);
             ovl0_func_800e4674(s->ai, cfg->fD0, cfg->fD4, cfg->fD8, cfg->fDC, ovl0_func_800c4850, 0, 10.0f, 15.0f, 0.0f);
             break;
         case 1:
             dcfg = (Cfg *)((u32)(D_801288b4 * 4) + (u32)cfg);
-            ovl0_func_800e4374(s->ai, dcfg->fC8, dcfg->fCC, dcfg->fC8, dcfg->fCC);
+            ai_target_cone_init(s->ai, dcfg->fC8, dcfg->fCC, dcfg->fC8, dcfg->fCC);
             ovl0_func_800e4674(s->ai, cfg->fD0, cfg->fD4, cfg->fD8, cfg->fDC, ovl0_func_800c49ec, 0, 10.0f, 15.0f, 0.0f);
             break;
         case 2:
             dcfg = (Cfg *)((u32)(D_801288b4 * 4) + (u32)cfg);
-            ovl0_func_800e4374(s->ai, dcfg->fCC, dcfg->fD0, dcfg->fCC, dcfg->fD0);
+            ai_target_cone_init(s->ai, dcfg->fCC, dcfg->fD0, dcfg->fCC, dcfg->fD0);
             ovl0_func_800e4674(s->ai, cfg->fD4, cfg->fD8, cfg->fDC, cfg->fE0, ovl0_func_800c49ec, 0, 10.0f, 15.0f, 0.0f);
             ovl0_func_800e4674(s->ai, cfg->fF0, cfg->fF4, cfg->fF8, cfg->fFC, ovl0_func_800c4bb0, 1, 5.0f, 50.0f, 0.0f);
             break;
@@ -383,7 +383,7 @@ void ovl0_func_800c4610(GameObj *arg0) {
 }
 
 s32 ovl0_func_800c4850(AiWrap *arg0, s32 arg1) {
-    extern void func_800864bc(void *, void *, void *, f32, f32, s32, s32, s32, s32);
+    extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
 
     Mat3x4 mat;
     f32 spd;
@@ -395,18 +395,18 @@ s32 ovl0_func_800c4850(AiWrap *arg0, s32 arg1) {
     }
     if (obj->unk5C == 0) {
         if (arg1 == 0) {
-            func_8004fbc4(obj->model, "a_c", 0, &mat, 0, 0);
-            ovl0_func_800e4860(obj->unk38, 1.0f / 6.0f, 0);
+            hob_inst_get_hardpoint(obj->model, "a_c", 0, &mat, 0, 0);
+            ai_set_weapon_sub_delay(obj->unk38, 1.0f / 6.0f, 0);
         } else {
-            func_8004fbc4(obj->model, "a_c", 1, &mat, 0, 0);
+            hob_inst_get_hardpoint(obj->model, "a_c", 1, &mat, 0, 0);
             obj->unk5C ^= 1;
         }
     } else {
         if (arg1 == 0) {
-            func_8004fbc4(obj->model, "b_d", 0, &mat, 0, 0);
-            ovl0_func_800e4860(obj->unk38, 1.0f / 6.0f, 0);
+            hob_inst_get_hardpoint(obj->model, "b_d", 0, &mat, 0, 0);
+            ai_set_weapon_sub_delay(obj->unk38, 1.0f / 6.0f, 0);
         } else {
-            func_8004fbc4(obj->model, "b_d", 1, &mat, 0, 0);
+            hob_inst_get_hardpoint(obj->model, "b_d", 1, &mat, 0, 0);
             obj->unk5C ^= 1;
         }
     }
@@ -416,14 +416,14 @@ s32 ovl0_func_800c4850(AiWrap *arg0, s32 arg1) {
     }
     if (ovl0_func_800e3340(obj->unk38, &mat, 0, &spd) == 1) {
         ovl0_func_800e4ab8(obj->unk38, 2, &mat, &ovl0_D_800fc440, 1, 10.0f, spd);
-        func_800864bc(NULL, obj, obj->vel, 18.0f, 0.3f, 0, 0x47, 0x6E, 0x28);
+        sndAddEmitter(NULL, obj, obj->vel, 18.0f, 0.3f, 0, 0x47, 0x6E, 0x28);
         return 0;
     }
     return 0;
 }
 
 s32 ovl0_func_800c49ec(AiWrap_u2 *arg0, s32 arg1) {
-    extern void func_800864bc(void *, void *, void *, f32, f32, s32, s32, s32, s32);
+    extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
 
     Mat3x4 mat;
     f32 spd;
@@ -435,18 +435,18 @@ s32 ovl0_func_800c49ec(AiWrap_u2 *arg0, s32 arg1) {
     }
     if (obj->unk5C == 0) {
         if (arg1 == 0) {
-            func_8004fbc4(obj->model, "a_b", 0, &mat, 0, 0);
-            ovl0_func_800e4860(obj->unk38, 1.0f / 6.0f, 0);
+            hob_inst_get_hardpoint(obj->model, "a_b", 0, &mat, 0, 0);
+            ai_set_weapon_sub_delay(obj->unk38, 1.0f / 6.0f, 0);
         } else {
-            func_8004fbc4(obj->model, "a_b", 1, &mat, 0, 0);
+            hob_inst_get_hardpoint(obj->model, "a_b", 1, &mat, 0, 0);
             obj->unk5C ^= 1;
         }
     } else {
         if (arg1 == 0) {
-            func_8004fbc4(obj->model, "c_d", 0, &mat, 0, 0);
-            ovl0_func_800e4860(obj->unk38, 1.0f / 6.0f, 0);
+            hob_inst_get_hardpoint(obj->model, "c_d", 0, &mat, 0, 0);
+            ai_set_weapon_sub_delay(obj->unk38, 1.0f / 6.0f, 0);
         } else {
-            func_8004fbc4(obj->model, "c_d", 1, &mat, 0, 0);
+            hob_inst_get_hardpoint(obj->model, "c_d", 1, &mat, 0, 0);
             obj->unk5C ^= 1;
         }
     }
@@ -460,15 +460,15 @@ s32 ovl0_func_800c49ec(AiWrap_u2 *arg0, s32 arg1) {
     }
     if (ovl0_func_800e3340(obj->unk38, &mat, 0, &spd) == 1) {
         ovl0_func_800e4ab8(obj->unk38, 2, &mat, &ovl0_D_800fc44c, 1, 10.0f, spd);
-        func_800864bc(NULL, obj, obj->vel, 18.0f, 0.3f, 0, 0x47, 0x6E, 0x28);
+        sndAddEmitter(NULL, obj, obj->vel, 18.0f, 0.3f, 0, 0x47, 0x6E, 0x28);
         return 0;
     }
     return 0;
 }
 
 s32 ovl0_func_800c4bb0(AiWrap *arg0) {
-    extern void func_80035cac(u16, s32, Msg58 *);
-    extern void func_800864bc(void *, void *, void *, f32, f32, s32, s32, s32, s32);
+    extern void actor_send_msg(u16, s32, Msg58 *);
+    extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
 
     Mat3x4 mat;
     Msg58 msg;
@@ -480,7 +480,7 @@ s32 ovl0_func_800c4bb0(AiWrap *arg0) {
     if (obj->unk60 < 70.0f) {
         return 0;
     }
-    func_8004fbc4(obj->model, "scnd", obj->unk5C, &mat, 0, 0);
+    hob_inst_get_hardpoint(obj->model, "scnd", obj->unk5C, &mat, 0, 0);
     obj->unk5C ^= 1;
     val = *(f32 *)((u32)(D_801288b4 * 4) + (u32)obj->cfg + 0x100);
     if (val != 0.0f) {
@@ -495,17 +495,17 @@ s32 ovl0_func_800c4bb0(AiWrap *arg0) {
         msg.f14 = 1;
         msg.f10 = -1.0f;
         msg.f2 = ovl0_func_800e44ec(obj->unk38);
-        func_80035cac(id, 10, &msg);
-        func_800864bc(NULL, obj, obj->vel, 18.0f, 0.3f, 0, 0x2F, 0x78, 0x50);
+        actor_send_msg(id, 10, &msg);
+        sndAddEmitter(NULL, obj, obj->vel, 18.0f, 0.3f, 0, 0x2F, 0x78, 0x50);
     }
     return 0;
 }
 
 void ovl0_func_800c4d3c(ShipObj *arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern s32 func_80003b60(void);
-    extern void func_80058ba0(ShipObj *, f32);
+    extern void ion_spark_spawn(ShipObj *, f32);
     extern void func_800672c0(s32, ObjFrame *, s32, f32, f32, f32);
-    extern u16 func_80068250(ShipObj *, u16, f32, f32, f32, f32);
+    extern u16 dust_cloud_emitter_spawn(ShipObj *, u16, f32, f32, f32, f32);
 
     Vec3f v;
     Vec3f p;
@@ -517,7 +517,7 @@ void ovl0_func_800c4d3c(ShipObj *arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
     switch (mode) {
     case 0:
-        func_80058ba0(arg0, arg0->radius * 4.0f);
+        ion_spark_spawn(arg0, arg0->radius * 4.0f);
         arg0->state = 4;
         c_memcpy(&frame, arg0, 0x30);
         if (arg0->unkC5 == 0) {
@@ -530,7 +530,7 @@ void ovl0_func_800c4d3c(ShipObj *arg0, s32 arg1, s32 arg2, s32 arg3) {
             frame.vel.z = arg0->radius * 0.6f;
         }
         func_800672c0(2, &frame, 0, arg0->radius * 0.8f, arg0->radius * 1.2f, 0.5f);
-        func_80068250(arg0, 0xFFFF, 1.0f, 0.7f, 1.2f, 0.5f);
+        dust_cloud_emitter_spawn(arg0, 0xFFFF, 1.0f, 0.7f, 1.2f, 0.5f);
         {
             s32 count = ((s16)func_80003b60() % 5) + 5;
             for (mode = 0; mode < count; mode++) {
@@ -541,7 +541,7 @@ void ovl0_func_800c4d3c(ShipObj *arg0, s32 arg1, s32 arg2, s32 arg3) {
                 p.x += arg0->pos.x;
                 p.y += arg0->pos.y;
                 p.z += arg0->pos.z;
-                func_80066e00(&v, 3.0f, 4.0f);
+                vec3_scale_random_range(&v, 3.0f, 4.0f);
                 a = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) * 0.03125f * 5.0f)) + 40.0);
                 b = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 128.0f)) + 1.0);
                 c = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 213.33333f)) + (f64)0.3f);
@@ -553,7 +553,7 @@ void ovl0_func_800c4d3c(ShipObj *arg0, s32 arg1, s32 arg2, s32 arg3) {
         arg0->state = 2;
         switch ((s16)func_80003b60() % 3) {
         case 0:
-            func_80068250(arg0, arg0->ai->obj_id, 2.0f, 0.7f, 1.2f, 1.5f);
+            dust_cloud_emitter_spawn(arg0, arg0->ai->obj_id, 2.0f, 0.7f, 1.2f, 1.5f);
             break;
         case 1:
             func_80063f90(arg0->ai->obj_id, arg0, 0.6f, 20.0f, 3.0f);
@@ -572,8 +572,8 @@ void ovl0_func_800c4d3c(ShipObj *arg0, s32 arg1, s32 arg2, s32 arg3) {
         arg0->spin_axis.x = ((f32)(func_80003b60() & 0x7F) - 64.0f) / 64.0f;
         arg0->spin_axis.y = ((f32)(func_80003b60() & 0x7F) - 64.0f) / 64.0f;
         arg0->spin_axis.z = ((f32)(func_80003b60() & 0x7F) - 64.0f) / 64.0f;
-    } while (func_800188a4(&arg0->spin_axis) == 0.0f);
-    func_800188d0(&arg0->spin_axis);
+    } while (vec3_length(&arg0->spin_axis) == 0.0f);
+    hal_VecNormalize(&arg0->spin_axis);
     arg0->spin_speed = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) * 0.0625f)) + 4.0);
 }
 
@@ -596,36 +596,36 @@ static __inline__ void update_wings(ShuttleVars *shuttle, f32 dt) {
 }
 
 static __inline__ void node_mtx_begin(Mat3x4 *m, NodeInfo *info) {
-    func_80017e0c(m);
+    hal_MtxIdentity(m);
     if (info->flags & 1) {
-        func_80017e4c(m, -info->pivot.x, -info->pivot.y, -info->pivot.z);
+        vec3_add_inplace(m, -info->pivot.x, -info->pivot.y, -info->pivot.z);
     }
     if (info->flags & 2) {
         func_80017e80(m, info->scale.x, info->scale.y, info->scale.z);
     }
     if (info->flags & 4) {
-        func_80018768(m, info->quat);
+        quat_to_matrix_convert_b(m, info->quat);
     }
 }
 
 static __inline__ void node_mtx_end(Mat3x4 *m, NodeInfo *info) {
     if ((info->flags & 9) == 9) {
-        func_80017e4c(m, info->trans.x + info->pivot.x, info->trans.y + info->pivot.y, info->trans.z + info->pivot.z);
+        vec3_add_inplace(m, info->trans.x + info->pivot.x, info->trans.y + info->pivot.y, info->trans.z + info->pivot.z);
     } else if ((info->flags & 9) == 8) {
-        func_80017e4c(m, info->trans.x, info->trans.y, info->trans.z);
+        vec3_add_inplace(m, info->trans.x, info->trans.y, info->trans.z);
     } else if (info->flags & 1) {
-        func_80017e4c(m, info->pivot.x, info->pivot.y, info->pivot.z);
+        vec3_add_inplace(m, info->pivot.x, info->pivot.y, info->pivot.z);
     }
 }
 
-s32 ovl0_func_800c5220(GameObj_u5 *arg0, u16 arg1, void *arg2) {
+s32 Shuttle_Handler(GameObj_u5 *arg0, u16 arg1, void *arg2) {
     extern s16 func_80003b60(void);
-    extern void func_80035cac(u16, s32, HitMsg *);
-    extern void func_80058ba0(Vec3f *, f32);
+    extern void actor_send_msg(u16, s32, HitMsg *);
+    extern void ion_spark_spawn(Vec3f *, f32);
     extern void func_800672c0(s32, ObjBody *, s32, f32, f32, f32);
-    extern void func_80068250(Vec3f *, u16, f32, f32, f32, f32);
-    extern void func_800864bc(s32, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
-    extern void ovl0_func_800e431c(s32, s32);
+    extern void dust_cloud_emitter_spawn(Vec3f *, u16, f32, f32, f32, f32);
+    extern void sndAddEmitter(s32, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
+    extern void Ai_SetMode(s32, s32);
 
     ShuttleVars *shuttle = arg0->data;
     union {
@@ -669,19 +669,19 @@ s32 ovl0_func_800c5220(GameObj_u5 *arg0, u16 arg1, void *arg2) {
         switch (a->baseType) {
         case 0x24:
             kind = 0;
-            shuttle->inst = func_8004e714("imp_shuttle");
+            shuttle->inst = hob_inst_create("imp_shuttle");
             break;
         case 0x2C:
             kind = 1;
-            shuttle->inst = func_8004e714("v_hls_hi");
+            shuttle->inst = hob_inst_create("v_hls_hi");
             break;
         case 0x48:
             kind = 2;
-            shuttle->inst = func_8004e714("mshuttle");
+            shuttle->inst = hob_inst_create("mshuttle");
             break;
         case 0x4D:
             kind = 3;
-            shuttle->inst = func_8004e714("raptor");
+            shuttle->inst = hob_inst_create("raptor");
             break;
         default:
             break;
@@ -693,11 +693,11 @@ s32 ovl0_func_800c5220(GameObj_u5 *arg0, u16 arg1, void *arg2) {
         shuttle->body.vel.x = shuttle->body.vel.y = shuttle->body.vel.z = 0.0001f;
         inv = 1.0f / shuttle->inst->def->radius;
         shuttle->scale = inv * a->scale.x;
-        func_800180f0(&shuttle->inst->mat, inv * a->scale.x, inv * a->scale.y, inv * a->scale.z);
+        hal_MtxSetScale(&shuttle->inst->mat, inv * a->scale.x, inv * a->scale.y, inv * a->scale.z);
         func_80017edc(&shuttle->inst->mat, a->rot.x);
         func_80017f78(&shuttle->inst->mat, a->rot.y);
-        func_80018014(&shuttle->inst->mat, a->rot.z);
-        func_80017e4c(&shuttle->inst->mat, shuttle->body.pos.x, shuttle->body.pos.y, shuttle->body.pos.z);
+        rot_matrix_angle_fill(&shuttle->inst->mat, a->rot.z);
+        vec3_add_inplace(&shuttle->inst->mat, shuttle->body.pos.x, shuttle->body.pos.y, shuttle->body.pos.z);
         if (shuttle->kind != 3) {
             shuttle->tnode_Wing1 = func_80050c98(shuttle->inst, "wngrot_a", &shuttle->wing1Info);
             shuttle->tnode_Wing2 = func_80050c98(shuttle->inst, "wngrot_b", &shuttle->wing2Info);
@@ -726,12 +726,12 @@ s32 ovl0_func_800c5220(GameObj_u5 *arg0, u16 arg1, void *arg2) {
             }
             ovl0_func_800eb67c(shuttle->ai, flags, (u16)~flags);
         } else if (pathName[0] != '-') {
-            ovl0_func_800eb004(shuttle->ai, func_8003eed8(pathName), shuttle->actor->splineSpeed,
+            ai_path_attach_ex(shuttle->ai, Actor_Find(pathName), shuttle->actor->splineSpeed,
                                shuttle->actor->pathStart, shuttle->actor->liftDist, shuttle->actor->liftRoll, 0.5f);
             shuttle->state = 1;
             ovl0_func_800eb67c(shuttle->ai, (shuttle->actor->pathFlag != 0) ? 0xA : 2, 0);
             if (a->resetBlend != 0) {
-                ovl0_func_800eb694(shuttle->ai);
+                ai_path_trigger_pitch_up(shuttle->ai);
             }
         }
         shuttle->farTicks = 0;
@@ -748,10 +748,10 @@ s32 ovl0_func_800c5220(GameObj_u5 *arg0, u16 arg1, void *arg2) {
         shuttle->wingRate = 0.0f;
         if (shuttle->kind != 3) {
             shuttle->engineOn = 1;
-            func_800866c0(&shuttle->engine, &shuttle->body.pos, &shuttle->body.vel, 14.0f, 0.4f, 0xF, 0x38, 1, 0x78, 0x28);
+            sndAddEmitterEx(&shuttle->engine, &shuttle->body.pos, &shuttle->body.vel, 14.0f, 0.4f, 0xF, 0x38, 1, 0x78, 0x28);
         } else {
             shuttle->engineOn = 1;
-            func_800866c0(&shuttle->engine, &shuttle->body.pos, &shuttle->body.vel, 18.0f, 0.6f, 0xF, 0x52, 1, 0x7F, 0x28);
+            sndAddEmitterEx(&shuttle->engine, &shuttle->body.pos, &shuttle->body.vel, 18.0f, 0.6f, 0xF, 0x52, 1, 0x7F, 0x28);
         }
         func_80065e08(&shuttle->glows, shuttle->inst);
         if ((kind << 1) & 1U) {
@@ -763,10 +763,10 @@ s32 ovl0_func_800c5220(GameObj_u5 *arg0, u16 arg1, void *arg2) {
         if (shuttle->engineOn == 1) {
             func_800868bc(&shuttle->engine);
         }
-        ovl0_func_800e3968(shuttle->ai, ovl0_func_800e3bd8(shuttle->ai) <= 0, shuttle->actor, 0, shuttle->actor->destroyed);
+        Ai_OnDestroyed(shuttle->ai, ovl0_func_800e3bd8(shuttle->ai) <= 0, shuttle->actor, 0, shuttle->actor->destroyed);
         ovl0_func_800de144(&shuttle->ai);
-        func_800675f8(&shuttle->glows, shuttle->inst);
-        func_8004f000(shuttle->inst);
+        Sfx_FreeGlows(&shuttle->glows, shuttle->inst);
+        hob_inst_destroy(shuttle->inst);
         break;
     case 3: {
         f32 dt = *(f32 *)arg2;
@@ -776,7 +776,7 @@ s32 ovl0_func_800c5220(GameObj_u5 *arg0, u16 arg1, void *arg2) {
             update_wings(shuttle, dt);
             break;
         case 1:
-            ovl0_func_800eb59c(shuttle->ai, dt);
+            AiMove_Update(shuttle->ai, dt);
             update_wings(shuttle, dt);
             switch (shuttle->kind) {
             case 0:
@@ -813,12 +813,12 @@ s32 ovl0_func_800c5220(GameObj_u5 *arg0, u16 arg1, void *arg2) {
                     shuttle->state = 3;
                 }
                 shuttle->body.vel.y += dt * 2.2f;
-                gy = func_8005c7e0(shuttle->body.pos.x, shuttle->body.pos.z, &D_80128c28, 0);
+                gy = World_GetHeight(shuttle->body.pos.x, shuttle->body.pos.z, &D_80128c28, 0);
                 if (gy < shuttle->body.pos.y) {
                     shuttle->body.pos.y = gy;
                     shuttle->state = 3;
                 }
-                func_800184c0(&u28.q, &shuttle->tumbleAxis, -shuttle->tumbleRate);
+                quat_from_unit_axis_angle(&u28.q, &shuttle->tumbleAxis, -shuttle->tumbleRate);
                 func_8001721c(&u28.q, &shuttle->body.fwd, &u38.v);
                 shuttle->body.fwd = u38.v;
                 func_8001721c(&u28.q, &shuttle->body.up, (Vec3f *)((u8 *)&frame - (16U | (((u32)shuttle << 1) & 1U))));
@@ -836,13 +836,13 @@ s32 ovl0_func_800c5220(GameObj_u5 *arg0, u16 arg1, void *arg2) {
                 u28.v.x += shuttle->body.pos.x;
                 u28.v.y += shuttle->body.pos.y;
                 u28.v.z += shuttle->body.pos.z;
-                func_80066e00(&u38.v, 3.0f, 4.0f);
+                vec3_scale_random_range(&u38.v, 3.0f, 4.0f);
                 spin = (f32)(fabs((f64)((((f32)(func_80003b60() & 0x7F) - 64.0f) / 32.0f) * 5.0f)) + 40.0);
                 life = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 128.0f)) + 1.0);
                 scale = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 213.33333f)) + 0.3f);
                 func_80066e84(&u28.v, &u38.v, spin, life, scale);
             }
-            func_80068250(&shuttle->body.pos, 0xFFFF, 2.0f, 1.5f, 1.2f, 0.8f);
+            dust_cloud_emitter_spawn(&shuttle->body.pos, 0xFFFF, 2.0f, 1.5f, 1.2f, 0.8f);
             func_80066f18(&shuttle->body.pos, 0, 0, 2.5f, 1.0f);
             c_memcpy(&frame, &shuttle->body, 0x30);
             if (shuttle->kind == 0) {
@@ -855,11 +855,11 @@ s32 ovl0_func_800c5220(GameObj_u5 *arg0, u16 arg1, void *arg2) {
                 frame.vel.z = shuttle->radius * 0.6f;
             }
             func_800672c0(2, &frame, 0, shuttle->radius * 0.8f, shuttle->radius * 1.2f, 0.5f);
-            func_80058ba0(&shuttle->body.pos, shuttle->radius * 4.0f);
+            ion_spark_spawn(&shuttle->body.pos, shuttle->radius * 4.0f);
             if (shuttle->kind != 3) {
-                func_800864bc(0, &shuttle->body.pos, &shuttle->body.vel, 24.0f, 0.3f, 0, 0x21, 0x7D, 0x50);
+                sndAddEmitter(0, &shuttle->body.pos, &shuttle->body.vel, 24.0f, 0.3f, 0, 0x21, 0x7D, 0x50);
             } else {
-                func_800864bc(0, &shuttle->body.pos, &shuttle->body.vel, 24.0f, 0.8f, 0, 0x21, 0x7F, 0x50);
+                sndAddEmitter(0, &shuttle->body.pos, &shuttle->body.vel, 24.0f, 0.8f, 0, 0x21, 0x7F, 0x50);
             }
             func_80036144(arg0->id);
             return 1;
@@ -891,17 +891,17 @@ s32 ovl0_func_800c5220(GameObj_u5 *arg0, u16 arg1, void *arg2) {
             Mat3x4 *m = &shuttle->tnode_Wing1->mat;
             NodeInfo *info = shuttle->wing1Info;
             node_mtx_begin(m, info);
-            func_80018014(m, shuttle->wingAngle);
+            rot_matrix_angle_fill(m, shuttle->wingAngle);
             node_mtx_end(m, info);
 
             m = &shuttle->tnode_Wing2->mat;
             info = shuttle->wing2Info;
             node_mtx_begin(m, info);
-            func_80018014(m, -shuttle->wingAngle);
+            rot_matrix_angle_fill(m, -shuttle->wingAngle);
             node_mtx_end(m, info);
         }
-        func_800513b0(&shuttle->inst->mat, shuttle, shuttle->scale);
-        if (func_8004f4f0(args->f0, shuttle->inst, shuttle, shuttle->radius) != 0 && shuttle->glows != 0xFF) {
+        pose_to_mtx34_scaled(&shuttle->inst->mat, shuttle, shuttle->scale);
+        if (Model_Draw(args->f0, shuttle->inst, shuttle, shuttle->radius) != 0 && shuttle->glows != 0xFF) {
             func_80066428(&shuttle->glows, shuttle->inst, args);
         }
         if (shuttle->engineOn == 1) {
@@ -912,17 +912,17 @@ s32 ovl0_func_800c5220(GameObj_u5 *arg0, u16 arg1, void *arg2) {
     case 6: {
         u16 *who = (u16 *)arg2;
         if (*who != 0xFFFF) {
-            Vec3f *other = func_8003752c(*who);
+            Vec3f *other = Obj_GetFrame(*who);
             f32 len;
             u28.v.x = shuttle->body.pos.x - other->x;
             u28.v.y = shuttle->body.pos.y - other->y;
             u28.v.z = shuttle->body.pos.z - other->z;
-            len = func_800188a4(&u28.v);
+            len = vec3_length(&u28.v);
             if (len > 0.0f) {
                 u28.v.x = (u28.v.x / len) * 0.2f;
                 u28.v.y = (u28.v.y / len) * 0.2f;
                 u28.v.z = (u28.v.z / len) * 0.2f;
-                ovl0_func_800eb7b8(shuttle->ai, &u28.v);
+                ai_path_apply_impulse(shuttle->ai, &u28.v);
             }
         }
         break;
@@ -933,16 +933,16 @@ s32 ovl0_func_800c5220(GameObj_u5 *arg0, u16 arg1, void *arg2) {
             if (hit->pos != NULL) {
                 func_8006c2b4(hit->pos, 0, &u28.v, 0.2f);
                 if (hit->type != 0xC) {
-                    func_8006894c(&u28.v, 0.05f, 0.2f);
-                    func_80058ba0(&u28.v, 0.2f);
+                    Sfx_SpawnSmokePuff(&u28.v, 0.05f, 0.2f);
+                    ion_spark_spawn(&u28.v, 0.2f);
                 } else {
-                    func_80058bdc(&u28.v, 0.4f);
+                    explosion_spawn_tiny(&u28.v, 0.4f);
                 }
             }
             if (shuttle->kind != 3) {
-                func_800864bc(0, &shuttle->body.pos, &shuttle->body.vel, 18.0f, 0.1f, 0, 0x4E, 0x78, 0x50);
+                sndAddEmitter(0, &shuttle->body.pos, &shuttle->body.vel, 18.0f, 0.1f, 0, 0x4E, 0x78, 0x50);
             } else {
-                func_800864bc(0, &shuttle->body.pos, &shuttle->body.vel, 20.0f, 0.3f, 0, 0x4E, 0x78, 0x50);
+                sndAddEmitter(0, &shuttle->body.pos, &shuttle->body.vel, 20.0f, 0.3f, 0, 0x4E, 0x78, 0x50);
             }
             if (ovl0_func_800e4368(shuttle->ai) == 1 && D_80121709 == 0) {
                 ovl0_func_800e182c(0x1F4);
@@ -975,12 +975,12 @@ s32 ovl0_func_800c5220(GameObj_u5 *arg0, u16 arg1, void *arg2) {
                 if ((s32)ev->p1.f == 0) {
                     shuttle->wingRate = -1.0f / ev->p2.f;
                     if (shuttle->kind != 3) {
-                        func_800864bc(0, &shuttle->body.pos, &shuttle->body.vel, 10.0f, 0.1f, 0, 0x4F, 0x78, 0x28);
+                        sndAddEmitter(0, &shuttle->body.pos, &shuttle->body.vel, 10.0f, 0.1f, 0, 0x4F, 0x78, 0x28);
                     }
                 } else {
                     shuttle->wingRate = 1.0f / ev->p2.f;
                     if (shuttle->kind != 3) {
-                        func_800864bc(0, &shuttle->body.pos, &shuttle->body.vel, 10.0f, 0.1f, 0, 0x4F, 0x78, 0x28);
+                        sndAddEmitter(0, &shuttle->body.pos, &shuttle->body.vel, 10.0f, 0.1f, 0, 0x4F, 0x78, 0x28);
                     }
                 }
             }
@@ -995,7 +995,7 @@ s32 ovl0_func_800c5220(GameObj_u5 *arg0, u16 arg1, void *arg2) {
                 u38.hit.type = 7;
                 u38.hit.damage = ev->u.hit.damage;
                 u38.hit.pos = NULL;
-                func_80035cac(arg0->id, 5, &u38.hit);
+                actor_send_msg(arg0->id, 5, &u38.hit);
             }
             break;
         case 7: {
@@ -1026,7 +1026,7 @@ s32 ovl0_func_800c5220(GameObj_u5 *arg0, u16 arg1, void *arg2) {
                         shuttle->radarNode = func_80035a54(D_8012a130[(ev->u.i == 1) ? (0x1A / 2) : (0x18 / 2)], arg0);
                     }
                 }
-                ovl0_func_800e431c(shuttle->ai, ev->u.i);
+                Ai_SetMode(shuttle->ai, ev->u.i);
             }
             break;
         default:

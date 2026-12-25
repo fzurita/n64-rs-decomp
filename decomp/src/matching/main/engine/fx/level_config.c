@@ -283,11 +283,11 @@ s32 func_8005fc00(u32 arg0) {
     }
 }
 
-u16 func_8005fe50(void) {
+u16 Subtitles_LayoutWidth(void) {
     return D_8002e4e2;
 }
 
-u16 func_8005fe60(void) {
+u16 Subtitles_LayoutHeight(void) {
     return D_8002e4e4;
 }
 
@@ -348,7 +348,7 @@ void func_8005ffe8(u8 *arg0) {
     arg0[2] = D_800937d0[D_80121710].f_0x2a;
 }
 
-void func_8006004c(U4_8006004c *arg0) {
+void level_config_get_sky_zenith_rgba(U4_8006004c *arg0) {
     extern Entry_8006004c D_800937d0[];
     extern u8 D_80121710;
 

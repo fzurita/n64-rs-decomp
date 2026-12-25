@@ -281,57 +281,57 @@ extern u16 D_8012a154;
 extern s32 func_80007ff0();
 extern s32 func_80050c98();
 extern s32 ovl0_func_800e3b5c();
-extern s32 ovl0_func_800e4374(s32, s32, s32, s32, f32);
+extern s32 ai_target_cone_init(s32, s32, s32, s32, f32);
 extern s32 ovl0_func_800e4674(s32, s32, s32, s32, f32, void *, s32, f32, f32, f32);
 extern void ovl0_func_800e2a60(void *, s32, f32, f32);
 extern u8 ovl0_func_800e3340(void *, s32, s32, f32 *);
 extern u16 ovl0_func_800e4ab8(void *, s32, s32, void *, s32, f32, f32);
 extern s16 ovl0_func_800e44ec(void *);
-extern void func_80035cac(u16, s32, Msg28 *);
-extern void ovl0_func_800e4860(void *, f32, s32);
+extern void actor_send_msg(u16, s32, Msg28 *);
+extern void ai_set_weapon_sub_delay(void *, f32, s32);
 extern f64 fabs(f64);
 extern s32 func_80003b60(void);
-extern void func_8005b934(s32, s32, f32, s32);
+extern void Speech_Queue(s32, s32, f32, s32);
 extern f32 ovl0_func_800e3c88(s32);
-extern void func_80038f5c(ParticleCfg *, WingmanObj *, s32);
-extern u16 func_8003908c(ParticleCfg *);
-extern void func_8003915c(u16, u16, Vec3f *, f32);
-extern void func_8000227c(s32);
+extern void particle_emitter_cfg_init(ParticleCfg *, WingmanObj *, s32);
+extern u16 particle_emitter_create(ParticleCfg *);
+extern void Particle_AttachEmitter(u16, u16, Vec3f *, f32);
+extern void heap_free(s32);
 extern void func_80013f98(Vec3f *, Vec3f *, Vec3f *);
 extern void func_8001721c(Quat *, Vec3f *, Vec3f *);
-extern f32 func_80017de4(f32);
-extern void func_800182cc(Quat *, u8, f32);
-extern void func_800183d4(Quat *, Vec3f *, f32);
-extern void func_800184c0(Quat *, Vec3f *, f32);
+extern f32 math_acos_via_asin_complement(f32);
+extern void quat_from_cardinal_axis_angle(Quat *, u8, f32);
+extern void drive_trig_pair_step(Quat *, Vec3f *, f32);
+extern void quat_from_unit_axis_angle(Quat *, Vec3f *, f32);
 extern void func_8001853c(Quat *, Quat *, Quat *);
-extern f32 func_800188a4(Vec3f *);
-extern f32 func_80018960(Vec3f *, Vec3f *);
+extern f32 vec3_length(Vec3f *);
+extern f32 three_component_dot_product(Vec3f *, Vec3f *);
 extern void func_80036144(u16);
-extern void func_80051770(CrashObj *);
-extern f32 func_8005c7e0(f32, f32, s32 *, GroundInfo *);
+extern void basis_orthonormalize(CrashObj *);
+extern f32 World_GetHeight(f32, f32, s32 *, GroundInfo *);
 extern void ovl0_func_800e3ae0(s32, s32);
 extern u8 ovl0_func_800eb8f0(s32, f32, s32);
 extern s32 func_80018240(s32, f32);
-extern f32 func_80025000(f32);
+extern f32 __cosf(f32);
 extern s32 sndUpdateEmitter();
-extern void func_80017e4c(Mat3x4 *, f32, f32, f32);
+extern void vec3_add_inplace(Mat3x4 *, f32, f32, f32);
 extern void func_80017edc(Mat3x4 *, f32);
 extern void func_80017f78(Mat3x4 *, f32);
-extern void func_80018014(Mat3x4 *, f32);
-extern void func_800180f0(Mat3x4 *, f32, f32, f32);
+extern void rot_matrix_angle_fill(Mat3x4 *, f32);
+extern void hal_MtxSetScale(Mat3x4 *, f32, f32, f32);
 extern u16 func_80035a54(u16, ObjHandle *);
 extern void func_80035ba0(u16, ObjHandle *);
-extern s16 func_800373bc(void *, void *, s32, s32);
-extern Vec3f *func_8003752c(u16);
-extern void *func_8003eed8(u8 *);
+extern s16 actor_create(void *, void *, s32, s32);
+extern Vec3f *Obj_GetFrame(u16);
+extern void *Actor_Find(u8 *);
 extern s32 func_8003f0d0(WingmanData *);
-extern ModelInst *func_8004e714(const char *);
-extern void func_8004f000(ModelInst *);
-extern s32 func_8004f4f0(s32, ModelInst *, WingmanData *, f32);
+extern ModelInst *hob_inst_create(const char *);
+extern void hob_inst_destroy(ModelInst *);
+extern s32 Model_Draw(s32, ModelInst *, WingmanData *, f32);
 extern void func_800515d8(WingmanData *, f32, f32, f32);
 extern void func_8005a334(s32, s32, s32, s32, s32, s32);
-extern s32 func_80060798(f32, f32, s32);
-extern void func_80060948(s32, s32, WingmanData *, s32);
+extern s32 shadow_mesh_alloc(f32, f32, s32);
+extern void shadow_mesh_submit(s32, s32, WingmanData *, s32);
 extern u16 func_800613c4(s32);
 extern void func_8006ad68(void *);
 extern void func_800868bc(s32 *);
@@ -343,17 +343,17 @@ extern void ovl0_func_800de180(s32);
 extern void ovl0_func_800e1840(ObjHandle *, void *);
 extern void ovl0_func_800e18a0(s32, s32, s32, f32);
 extern u8 ovl0_func_800e226c(s32);
-extern void ovl0_func_800e3968(s32, s32, WingmanCfg *, s32, s32 *);
+extern void Ai_OnDestroyed(s32, s32, WingmanCfg *, s32, s32 *);
 extern s32 ovl0_func_800e3bd8(s32);
 extern s32 ovl0_func_800e3c0c(s32, u16);
 extern void ovl0_func_800e4590(ObjHandle *);
 extern void ovl0_func_800e4824(s32, f32, s32, f32);
 extern void ovl0_func_800e4d4c(ObjHandle *);
-extern void ovl0_func_800eb004(s32, void *, s32, s32, f32, f32, f32);
+extern void ai_path_attach_ex(s32, void *, s32, s32, f32, f32, f32);
 extern void ovl0_func_800eb33c(s32, s32, f32, f32);
-extern void ovl0_func_800eb59c(s32, f32);
+extern void AiMove_Update(s32, f32);
 extern void ovl0_func_800eb640(s32, s32, u8, u8, s32, s32);
-extern void ovl0_func_800eb7b8(s32, Vec3f *);
+extern void ai_path_apply_impulse(s32, Vec3f *);
 s32 ovl0_func_800c96c8(AiWrap *arg0);
 s32 ovl0_func_800c9890(AiWrap_u4 *arg0, s32 arg1);
 s32 ovl0_func_800cb96c(AiWrap *arg0);
@@ -364,7 +364,7 @@ s32 ovl0_func_800cbd30(void);
 s32 ovl0_func_800cbd38(AiWrap *arg0);
 
 void ovl0_func_800c9220(void *arg0) {
-    extern s32 ovl0_func_800e431c();
+    extern s32 Ai_SetMode();
 
     void *temp_s0;
     void *temp_s1;
@@ -375,8 +375,8 @@ void ovl0_func_800c9220(void *arg0) {
     func_80007ff0((unsigned char *)(temp_s0) + 0x68, 0, 0x30);
     if (ovl0_func_800e3b5c((*(s32 *)((s8 *)(temp_s0) + (0x38))), (unsigned char *)(temp_s1) + 0x6C, temp_s1) > 0) {
         temp_v0 = (void *)((u32)(D_801288b4 * 4) + (u32)(temp_s1));
-        ovl0_func_800e4374((*(s32 *)((s8 *)(temp_s0) + (0x38))), (*(s32 *)((s8 *)(temp_v0) + (0xC0))), (*(s32 *)((s8 *)(temp_v0) + (0xC4))), (*(s32 *)((s8 *)(temp_v0) + (0xC8))), (*(f32 *)((s8 *)(temp_v0) + (0xCC))));
-        ovl0_func_800e431c((*(s32 *)((s8 *)(temp_s0) + (0x38))), (*(s32 *)((s8 *)(temp_s1) + (0xAC))));
+        ai_target_cone_init((*(s32 *)((s8 *)(temp_s0) + (0x38))), (*(s32 *)((s8 *)(temp_v0) + (0xC0))), (*(s32 *)((s8 *)(temp_v0) + (0xC4))), (*(s32 *)((s8 *)(temp_v0) + (0xC8))), (*(f32 *)((s8 *)(temp_v0) + (0xCC))));
+        Ai_SetMode((*(s32 *)((s8 *)(temp_s0) + (0x38))), (*(s32 *)((s8 *)(temp_s1) + (0xAC))));
         (*(s8 *)((s8 *)(temp_s0) + (0x5C))) = 0;
     } else {
         (*(s8 *)((s8 *)(temp_s0) + (0x5C))) = 4;
@@ -421,7 +421,7 @@ void ovl0_func_800c9344(void *arg0) {
 }
 
 u8 ovl0_func_800c943c(ObjData *arg0, s32 arg1, f32 arg2, u32 arg3) {
-    extern void func_800864bc(void *, void *, void *, f32, f32, s32, s32, s32, s32);
+    extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
 
     Msg28 msg;
     f32 sp48;
@@ -441,7 +441,7 @@ u8 ovl0_func_800c943c(ObjData *arg0, s32 arg1, f32 arg2, u32 arg3) {
                 break;
             case 2:
                 ovl0_func_800e4ab8(arg0->ai, 0xA, arg1, NULL, 0, 6.0f, sp48);
-                func_800864bc(NULL, &arg0->pos, &arg0->vel, 18.0f, 0.2f, 0, 0x45, 0x78, 0);
+                sndAddEmitter(NULL, &arg0->pos, &arg0->vel, 18.0f, 0.2f, 0, 0x45, 0x78, 0);
                 break;
             case 3:
                 {
@@ -455,18 +455,18 @@ u8 ovl0_func_800c943c(ObjData *arg0, s32 arg1, f32 arg2, u32 arg3) {
                     msg.f14 = 0;
                     id = ovl0_func_800e4ab8(arg0->ai, 0xA, arg1, NULL, 1, 6.0f, 0.0f);
                     if (id != 0xFFFF) {
-                        func_80035cac(id, 0xA, &msg);
+                        actor_send_msg(id, 0xA, &msg);
                     }
-                    func_800864bc(NULL, &arg0->pos, &arg0->vel, 18.0f, 0.2f, 0, 0x45, 0x78, 0);
+                    sndAddEmitter(NULL, &arg0->pos, &arg0->vel, 18.0f, 0.2f, 0, 0x45, 0x78, 0);
                 }
                 break;
             case 4:
                 ovl0_func_800e4ab8(arg0->ai, 8, arg1, NULL, 0, 0.0f, 0.0f);
-                func_800864bc(NULL, &arg0->pos, &arg0->vel, 18.0f, 0.2f, 0, 0x46, 0x78, 0);
+                sndAddEmitter(NULL, &arg0->pos, &arg0->vel, 18.0f, 0.2f, 0, 0x46, 0x78, 0);
                 break;
             case 5:
                 ovl0_func_800e4ab8(arg0->ai, 0xD, arg1, NULL, 1, 6.0f, sp48);
-                func_800864bc(NULL, &arg0->pos, &arg0->vel, 18.0f, 0.2f, 0, 0x45, 0x78, 0);
+                sndAddEmitter(NULL, &arg0->pos, &arg0->vel, 18.0f, 0.2f, 0, 0x45, 0x78, 0);
                 break;
         }
     }
@@ -474,8 +474,8 @@ u8 ovl0_func_800c943c(ObjData *arg0, s32 arg1, f32 arg2, u32 arg3) {
 }
 
 s32 ovl0_func_800c96c8(AiWrap *arg0) {
-    extern void func_8004fbc4(s32, void *, s32, Mat3x4 *, s32, s32);
-    extern void func_800864bc(void *, void *, void *, f32, f32, s32, s32, s32, s32);
+    extern void hob_inst_get_hardpoint(s32, void *, s32, Mat3x4 *, s32, s32);
+    extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
 
     Mat3x4 mat;
     AiObj *obj = arg0->obj;
@@ -509,26 +509,26 @@ s32 ovl0_func_800c96c8(AiWrap *arg0) {
             break;
     }
     obj->barrel = (obj->barrel + 1) & 3;
-    func_8004fbc4(obj->model, node, idx, &mat, 0, 0);
+    hob_inst_get_hardpoint(obj->model, node, idx, &mat, 0, 0);
     if (ovl0_func_800c943c(obj, &mat, 0.0f, obj->unk53) == 1) {
         if (obj->unk53 == 1) {
-            func_800864bc(NULL, obj, obj->vel, 20.0f, 0.2f, 0, 0x33, 0x78, 0x3C);
+            sndAddEmitter(NULL, obj, obj->vel, 20.0f, 0.2f, 0, 0x33, 0x78, 0x3C);
         } else {
-            func_800864bc(NULL, obj, obj->vel, 20.0f, 0.2f, 0, 1, 0x5A, 0x28);
+            sndAddEmitter(NULL, obj, obj->vel, 20.0f, 0.2f, 0, 1, 0x5A, 0x28);
         }
     }
     goto done;
 c235:
     obj->barrel = (obj->barrel & 1) ^ 1;
-    func_8004fbc4(obj->model, "scnd", obj->barrel, &mat, 0, 0);
+    hob_inst_get_hardpoint(obj->model, "scnd", obj->barrel, &mat, 0, 0);
     ovl0_func_800c943c(obj, &mat, 0.0f, obj->unk53);
 done:
     return 0;
 }
 
 s32 ovl0_func_800c9890(AiWrap_u4 *arg0, s32 arg1) {
-    extern void func_8004fbc4(s32, void *, s32, Mat3x4_u4 *, s32, s32);
-    extern void func_800864bc(void *, void *, void *, f32, f32, s32, s32, s32, s32);
+    extern void hob_inst_get_hardpoint(s32, void *, s32, Mat3x4_u4 *, s32, s32);
+    extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
 Mat3x4_u4 mat;
     u8 type;
     AiObj_u4 *obj;
@@ -550,26 +550,26 @@ Mat3x4_u4 mat;
                     break;
             }
             obj->barrel ^= 1;
-            func_8004fbc4(obj->model, node, idx, &mat, 0, 0);
+            hob_inst_get_hardpoint(obj->model, node, idx, &mat, 0, 0);
             do { type = ovl0_func_800c943c(obj, &mat, 0.0f, obj->unk53); } while (0);
             if (arg1 == 0) {
-                ovl0_func_800e4860(obj->unk38, 1.0f / 30.0f, 0);
+                ai_set_weapon_sub_delay(obj->unk38, 1.0f / 30.0f, 0);
             }
             if (type == 1) {
-                func_800864bc(NULL, obj, &obj->vx, 20.0f, 0.2f, 0, 1, 0x5A, 0x28);
+                sndAddEmitter(NULL, obj, &obj->vx, 20.0f, 0.2f, 0, 1, 0x5A, 0x28);
             }
             break;
         case 1:
             if (obj->barrel == 0) {
                 node = "scnd";
             }
-            func_8004fbc4(obj->model, node, 0, &mat, 0, 0);
+            hob_inst_get_hardpoint(obj->model, node, 0, &mat, 0, 0);
             if (ovl0_func_800c943c(obj, &mat, 0.0f, obj->unk53) == type) {
-                func_800864bc(NULL, obj, &obj->vx, 20.0f, 0.2f, 0, 0x33, 0x78, 0x3C);
+                sndAddEmitter(NULL, obj, &obj->vx, 20.0f, 0.2f, 0, 0x33, 0x78, 0x3C);
             }
             break;
         case 4:
-            func_8004fbc4(obj->model, "zb", 0, &mat, 0, 0);
+            hob_inst_get_hardpoint(obj->model, "zb", 0, &mat, 0, 0);
             mat.vx = obj->vx;
             mat.vy = obj->vy + 4.0f;
             mat.vz = obj->vz;
@@ -709,10 +709,10 @@ void ovl0_func_800c9a84(PilotObj *arg0, f32 arg1, s32 arg2) {
             break;
         }
         if (snd1 != -1) {
-            func_8005b934(snd1, 0x73, delay, 0);
+            Speech_Queue(snd1, 0x73, delay, 0);
         }
         if (snd2 != -1) {
-            func_8005b934(snd2, 0x73, delay, 0);
+            Speech_Queue(snd2, 0x73, delay, 0);
         }
         break;
     case 2:
@@ -731,7 +731,7 @@ void ovl0_func_800c9a84(PilotObj *arg0, f32 arg1, s32 arg2) {
                     break;
                 }
                 if (snd1 != -1) {
-                    func_8005b934(snd1, 0x73, delay, 9);
+                    Speech_Queue(snd1, 0x73, delay, 9);
                 }
             }
         }
@@ -761,7 +761,7 @@ void ovl0_func_800c9a84(PilotObj *arg0, f32 arg1, s32 arg2) {
             break;
         }
         if (snd1 != -1) {
-            func_8005b934(snd1, 0x73, delay, 1);
+            Speech_Queue(snd1, 0x73, delay, 1);
         }
         break;
     case 4:
@@ -795,7 +795,7 @@ void ovl0_func_800c9a84(PilotObj *arg0, f32 arg1, s32 arg2) {
                     break;
                 }
                 if (snd1 != -1) {
-                    func_8005b934(snd1, 0x73, delay, 1);
+                    Speech_Queue(snd1, 0x73, delay, 1);
                 }
             }
         }
@@ -808,7 +808,7 @@ void ovl0_func_800ca364(WingmanObj *arg0) {
     Vec3f off;
     u16 id;
 
-    func_80038f5c(&cfg, arg0, 0);
+    particle_emitter_cfg_init(&cfg, arg0, 0);
     cfg.f64 = D_801217d8 + 0x18;
     cfg.f6C = 2;
     cfg.f6D = 0x10;
@@ -828,13 +828,13 @@ void ovl0_func_800ca364(WingmanObj *arg0) {
     cfg.f40 = 20.0f;
     cfg.f4C = 1.2f;
     cfg.f38 = 0.1f;
-    id = func_8003908c(&cfg);
+    id = particle_emitter_create(&cfg);
     off.x = 0.0f;
     off.z = -0.2f;
     off.y = 0.05f;
-    func_8003915c(id, arg0->ai->id, &off, 0.0f);
+    Particle_AttachEmitter(id, arg0->ai->id, &off, 0.0f);
 
-    func_80038f5c(&cfg, arg0, 0);
+    particle_emitter_cfg_init(&cfg, arg0, 0);
     cfg.f6C = 6;
     cfg.f6D = 0x10;
     cfg.f70 = 4;
@@ -853,13 +853,13 @@ void ovl0_func_800ca364(WingmanObj *arg0) {
     cfg.f68 = D_801217d4;
     cfg.f7C = (cfg.f7C | 2) & ~1;
     cfg.f38 = 0.1f;
-    id = func_8003908c(&cfg);
+    id = particle_emitter_create(&cfg);
     off.x = 0.0f;
     off.z = -0.2f;
     off.y = 0.05f;
-    func_8003915c(id, arg0->ai->id, &off, 0.0f);
+    Particle_AttachEmitter(id, arg0->ai->id, &off, 0.0f);
 
-    func_80038f5c(&cfg, arg0, 0);
+    particle_emitter_cfg_init(&cfg, arg0, 0);
     cfg.f6C = 6;
     cfg.f6D = 0x10;
     cfg.f70 = 8;
@@ -878,16 +878,16 @@ void ovl0_func_800ca364(WingmanObj *arg0) {
     cfg.vel.y = 0.5f;
     cfg.f4C = 0.5f;
     cfg.f38 = 0.1f;
-    id = func_8003908c(&cfg);
+    id = particle_emitter_create(&cfg);
     off.x = 0.0f;
     off.z = -0.2f;
     off.y = 0.05f;
-    func_8003915c(id, arg0->ai->id, &off, 0.0f);
+    Particle_AttachEmitter(id, arg0->ai->id, &off, 0.0f);
 }
 
 s32 ovl0_func_800ca694(CrashObj *arg0, f32 arg1) {
-    extern void func_800513b0(s32, CrashObj *, f32);
-    extern void func_800864bc(void *, CrashObj *, Vec3f *, f32, f32, s32, s32, s32, s32);
+    extern void pose_to_mtx34_scaled(s32, CrashObj *, f32);
+    extern void sndAddEmitter(void *, CrashObj *, Vec3f *, f32, f32, s32, s32, s32, s32);
 
     Vec3f down = { 0.0f, 1.0f, 0.0f };
     GroundInfo ground;
@@ -900,12 +900,12 @@ s32 ovl0_func_800ca694(CrashObj *arg0, f32 arg1) {
     if (arg0->state == 2) {
         f32 ang;
         arg0->vel.y += arg1 * 1.2f;
-        ang = func_80017de4(func_80018960(&down, &arg0->fwd)) * 57.29578f;
+        ang = math_acos_via_asin_complement(three_component_dot_product(&down, &arg0->fwd)) * 57.29578f;
         if (ang > 67.5f) {
             func_80013f98(&axis, &arg0->fwd, &down);
-            if (func_800188a4(&axis) > 0.0001f) {
-                func_800182cc(&q1, 2, 2.0f);
-                func_800183d4(&q2, &axis, (ang > 0.6f) ? 0.6f : ang);
+            if (vec3_length(&axis) > 0.0001f) {
+                quat_from_cardinal_axis_angle(&q1, 2, 2.0f);
+                drive_trig_pair_step(&q2, &axis, (ang > 0.6f) ? 0.6f : ang);
                 func_8001853c(&q2, &q1, &q0);
                 func_8001721c(&q0, &arg0->fwd, &arg0->fwd);
                 func_8001721c(&q0, &arg0->up, &arg0->up);
@@ -915,21 +915,21 @@ s32 ovl0_func_800ca694(CrashObj *arg0, f32 arg1) {
         p->pos.y += p->vel.y * arg1;
         p->pos.z += p->vel.z * arg1;
         ovl0_func_800eb8f0(arg0->ai, arg1, 10);
-        func_80051770(arg0);
-        ang = func_8005c7e0(p->pos.x, p->pos.z, &D_80128c28, &ground);
+        basis_orthonormalize(arg0);
+        ang = World_GetHeight(p->pos.x, p->pos.z, &D_80128c28, &ground);
         if (ang <= p->pos.y - arg0->height_off) {
             arg0->ground_y = ang;
             p->pos.y = ang - arg0->height_off;
             arg0->state = 3;
             arg0->timer = 0.0f;
-            func_800864bc(NULL, arg0, &arg0->vel, 14.0f, 0.2f, 0, 0xB, 0x73, 0x28);
+            sndAddEmitter(NULL, arg0, &arg0->vel, 14.0f, 0.2f, 0, 0xB, 0x73, 0x28);
             arg0->snd_timer = 0.5f;
             if (arg0->unk50 != 0xFFFF) {
                 func_80036144(arg0->unk50);
                 arg0->unk50 = 0xFFFF;
             }
             if (arg0->unk3C != 0) {
-                func_8000227c(arg0->unk3C);
+                heap_free(arg0->unk3C);
                 arg0->unk3C = 0;
             }
         }
@@ -939,13 +939,13 @@ s32 ovl0_func_800ca694(CrashObj *arg0, f32 arg1) {
             f32 ang;
             arg0->pos.x += arg0->vel.x * arg1;
             arg0->pos.z += arg0->vel.z * arg1;
-            arg0->pos.y = func_8005c7e0(arg0->pos.x, arg0->pos.z, &D_80128c28, &ground) - arg0->height_off;
+            arg0->pos.y = World_GetHeight(arg0->pos.x, arg0->pos.z, &D_80128c28, &ground) - arg0->height_off;
             if (arg0->pos.y < arg0->ground_y) {
                 if (arg0->timer < 2.0f) {
-                    func_800184c0(&q0, &arg0->up, 2.0f);
+                    quat_from_unit_axis_angle(&q0, &arg0->up, 2.0f);
                     func_8001721c(&q0, &arg0->fwd, &arg0->fwd);
                     func_8001721c(&q0, &arg0->up, &arg0->up);
-                    func_80051770(arg0);
+                    basis_orthonormalize(arg0);
                 }
                 arg0->ground_y = arg0->pos.y;
                 arg0->vel.x *= 0.9f;
@@ -954,20 +954,20 @@ s32 ovl0_func_800ca694(CrashObj *arg0, f32 arg1) {
                 arg0->vel.x *= 0.96f;
                 arg0->vel.z *= 0.96f;
             }
-            ang = func_80017de4(func_80018960(&ground.normal, &arg0->up)) * 57.29578f;
+            ang = math_acos_via_asin_complement(three_component_dot_product(&ground.normal, &arg0->up)) * 57.29578f;
             if (ang > 2.0f) {
                 func_80013f98((Vec3f *)&q1, &arg0->up, &ground.normal);
-                if (func_800188a4((Vec3f *)&q1) > 0.0001f) {
-                    func_800183d4(&q0, (Vec3f *)&q1, (ang > 5.0f) ? 5.0f : ang);
+                if (vec3_length((Vec3f *)&q1) > 0.0001f) {
+                    drive_trig_pair_step(&q0, (Vec3f *)&q1, (ang > 5.0f) ? 5.0f : ang);
                     func_8001721c(&q0, &arg0->fwd, &arg0->fwd);
                     func_8001721c(&q0, &arg0->up, &arg0->up);
-                    func_80051770(arg0);
+                    basis_orthonormalize(arg0);
                 }
             }
             arg0->snd_timer -= arg1;
             if (arg0->snd_timer <= 0.0f) {
                 arg0->snd_timer = 0.5f;
-                func_800864bc(NULL, arg0, &arg0->vel, 14.0f, 0.2f, 0, 0xB, 0x73, 0x28);
+                sndAddEmitter(NULL, arg0, &arg0->vel, 14.0f, 0.2f, 0, 0xB, 0x73, 0x28);
             }
             if (ovl0_func_800eb8f0(arg0->ai, arg1, 10) == 1) {
                 arg0->timer = 0.0f;
@@ -975,10 +975,10 @@ s32 ovl0_func_800ca694(CrashObj *arg0, f32 arg1) {
         } else {
             ovl0_func_800e3ae0(arg0->ai, arg0->unk34);
             arg0->state = 4;
-            func_800864bc(NULL, arg0, &arg0->vel, 24.0f, 0.5f, 0, 0x21, 0x7E, 0x32);
+            sndAddEmitter(NULL, arg0, &arg0->vel, 24.0f, 0.5f, 0, 0x21, 0x7E, 0x32);
         }
     }
-    func_800513b0(arg0->model + 0x28, arg0, arg0->scale);
+    pose_to_mtx34_scaled(arg0->model + 0x28, arg0, arg0->scale);
     return 0;
 }
 
@@ -999,7 +999,7 @@ void ovl0_func_800cac10(void *arg0, f32 arg1) {
             (*(f32 *)((s8 *)(arg0) + (0xE8))) = 1.0f;
             (*(f32 *)((s8 *)(arg0) + (0xEC))) = 0.0f;
         }
-        (*(f32 *)((s8 *)(arg0) + (0xE4))) = (f32) ((1.0f - ((func_80025000((*(f32 *)((s8 *)(arg0) + (0xE8))) * 3.1415927f) + 1.0f) * 0.5f)) * 10.0f);
+        (*(f32 *)((s8 *)(arg0) + (0xE4))) = (f32) ((1.0f - ((__cosf((*(f32 *)((s8 *)(arg0) + (0xE8))) * 3.1415927f) + 1.0f) * 0.5f)) * 10.0f);
     } else if (temp_f2 < 0.0f) {
         temp_f0_2 = (*(f32 *)((s8 *)(arg0) + (0xE8))) + (temp_f2 * arg1);
         (*(f32 *)((s8 *)(arg0) + (0xE8))) = temp_f0_2;
@@ -1007,7 +1007,7 @@ void ovl0_func_800cac10(void *arg0, f32 arg1) {
             (*(f32 *)((s8 *)(arg0) + (0xE8))) = 0.0f;
             (*(f32 *)((s8 *)(arg0) + (0xEC))) = 0.0f;
         }
-        (*(f32 *)((s8 *)(arg0) + (0xE4))) = (f32) ((1.0f - ((func_80025000((*(f32 *)((s8 *)(arg0) + (0xE8))) * 3.1415927f) + 1.0f) * 0.5f)) * 10.0f);
+        (*(f32 *)((s8 *)(arg0) + (0xE4))) = (f32) ((1.0f - ((__cosf((*(f32 *)((s8 *)(arg0) + (0xE8))) * 3.1415927f) + 1.0f) * 0.5f)) * 10.0f);
     }
     func_80018240((*(s32 *)((s8 *)(arg0) + (0x98))) + 0x1C, (*(f32 *)((s8 *)(arg0) + (0xE4))));
     func_80018240((*(s32 *)((s8 *)(arg0) + (0x9C))) + 0x1C, -(*(f32 *)((s8 *)(arg0) + (0xE4))));
@@ -1021,12 +1021,12 @@ void ovl0_func_800cac10(void *arg0, f32 arg1) {
     }
 }
 
-s32 ovl0_func_800cad9c(ObjHandle *arg0, u16 arg1, void *arg2) {
-    extern void func_8004fbc4(ModelInst *, const char *, s32, Mat3x4 *, s32, s32);
-    extern void func_800513b0(Mat3x4 *, WingmanData *, f32);
-    extern void func_800864bc(s32, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
+s32 Wingman_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
+    extern void hob_inst_get_hardpoint(ModelInst *, const char *, s32, Mat3x4 *, s32, s32);
+    extern void pose_to_mtx34_scaled(Mat3x4 *, WingmanData *, f32);
+    extern void sndAddEmitter(s32, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
     extern u8 sndCheckEmitter(s32 *);
-    extern void ovl0_func_800e431c(s32, s32);
+    extern void Ai_SetMode(s32, s32);
 WingmanData *data = arg0->data;
     IconInit icon;
     Vec3f diff;
@@ -1064,7 +1064,7 @@ WingmanData *data = arg0->data;
             mname = "t16";
             break;
         }
-        data->model = func_8004e714(mname);
+        data->model = hob_inst_create(mname);
         data->cfg = (WingmanCfg *)arg2;
         data->pos.x = ((WingmanCfg *)arg2)->pos.x;
         data->pos.y = ((WingmanCfg *)arg2)->pos.y;
@@ -1073,11 +1073,11 @@ WingmanData *data = arg0->data;
         data->vel.x = data->vel.y = data->vel.z = 0.0f;
         inv_r = 1.0f / data->model->def->radius_inv_base;
         data->scale = inv_r * ((WingmanCfg *)arg2)->scale.x;
-        func_800180f0(&data->model->mat, inv_r * ((WingmanCfg *)arg2)->scale.x, inv_r * ((WingmanCfg *)arg2)->scale.y, inv_r * ((WingmanCfg *)arg2)->scale.z);
+        hal_MtxSetScale(&data->model->mat, inv_r * ((WingmanCfg *)arg2)->scale.x, inv_r * ((WingmanCfg *)arg2)->scale.y, inv_r * ((WingmanCfg *)arg2)->scale.z);
         func_80017edc(&data->model->mat, ((WingmanCfg *)arg2)->rot.x);
         func_80017f78(&data->model->mat, ((WingmanCfg *)arg2)->rot.y);
-        func_80018014(&data->model->mat, ((WingmanCfg *)arg2)->rot.z);
-        func_80017e4c(&data->model->mat, data->pos.x, data->pos.y, data->pos.z);
+        rot_matrix_angle_fill(&data->model->mat, ((WingmanCfg *)arg2)->rot.z);
+        vec3_add_inplace(&data->model->mat, data->pos.x, data->pos.y, data->pos.z);
         arg0->pos_ptr = data;
         arg0->model_ptr = data->model;
         data->bound_r = data->model->def->bound_radius * data->cfg->scale.x;
@@ -1087,7 +1087,7 @@ WingmanData *data = arg0->data;
         if (data->state != 4) {
             u8 *pstr = (u8 *)(((WingmanCfg *)arg2)->path_off + (u32)arg2);
             if (*pstr != '-') {
-                ovl0_func_800eb004(data->ai, func_8003eed8(pstr), data->cfg->f98, data->cfg->fA8, data->cfg->fA0, data->cfg->fA4, 1.5f);
+                ai_path_attach_ex(data->ai, Actor_Find(pstr), data->cfg->f98, data->cfg->fA8, data->cfg->fA0, data->cfg->fA4, 1.5f);
                 ovl0_func_800eb33c(data->ai, data->cfg->f9C, 2.0f, 10.0f);
                 data->state = 1;
             }
@@ -1102,33 +1102,33 @@ WingmanData *data = arg0->data;
             }
             icon.id = arg0->id;
             icon.kind = data->kind + 9;
-            data->icon_id = func_800373bc(ovl0_func_800b0b40, &icon, 1, 0x64);
+            data->icon_id = actor_create(ovl0_func_800b0b40, &icon, 1, 0x64);
         } else {
             func_80035a54(D_8012a154, arg0);
             data->icon_id = 0xFFFF;
         }
         switch (data->kind) {
         case 0:
-            data->shadow = func_80060798(0.25f, 0.25f, 2);
+            data->shadow = shadow_mesh_alloc(0.25f, 0.25f, 2);
             break;
         case 1:
-            data->shadow = func_80060798(0.15f, 0.3f, 3);
+            data->shadow = shadow_mesh_alloc(0.15f, 0.3f, 3);
             break;
         case 2:
-            data->shadow = func_80060798(0.125f, 0.125f, 0);
+            data->shadow = shadow_mesh_alloc(0.125f, 0.125f, 0);
             break;
         case 3:
-            data->shadow = func_80060798(0.2f, 0.15f, 1);
+            data->shadow = shadow_mesh_alloc(0.2f, 0.15f, 1);
             break;
         case 4:
-            data->shadow = func_80060798(0.125f, 0.125f, 4);
+            data->shadow = shadow_mesh_alloc(0.125f, 0.125f, 4);
             break;
         case 5:
         case 6:
             data->shadow = 0;
             break;
         case 7:
-            data->shadow = func_80060798(0.25f, 0.25f, 6);
+            data->shadow = shadow_mesh_alloc(0.25f, 0.25f, 6);
             break;
         }
         data->timer = 0;
@@ -1142,11 +1142,11 @@ WingmanData *data = arg0->data;
             }
         }
         if (data->shadow != 0) {
-            func_8000227c(data->shadow);
+            heap_free(data->shadow);
         }
-        ovl0_func_800e3968(data->ai, 0, data->cfg, 0, &data->cfg->f70);
+        Ai_OnDestroyed(data->ai, 0, data->cfg, 0, &data->cfg->f70);
         ovl0_func_800de144(&data->ai);
-        func_8004f000(data->model);
+        hob_inst_destroy(data->model);
         return 1;
     case 3: {
         f32 dt = *(f32 *)arg2;
@@ -1160,11 +1160,11 @@ WingmanData *data = arg0->data;
         case 0:
             break;
         case 1:
-            ovl0_func_800eb59c(data->ai, dt);
+            AiMove_Update(data->ai, dt);
             if (data->kind == 0) {
                 ovl0_func_800cac10(data, dt);
             }
-            func_800513b0(&data->model->mat, data, data->scale);
+            pose_to_mtx34_scaled(&data->model->mat, data, data->scale);
             ovl0_func_800e18a0(data->ai, data->cfg->fB8, data->cfg->fBC, dt);
             if (ovl0_func_800e226c(data->ai) == 1) {
                 ovl0_func_800e4824(data->ai, dt, 0, 0.0f);
@@ -1200,30 +1200,30 @@ WingmanData *data = arg0->data;
     }
     case 4: {
         DrawArg *da = (DrawArg *)arg2;
-        func_8004f4f0(da->f0, data->model, data, data->bound_r);
+        Model_Draw(da->f0, data->model, data, data->bound_r);
         if (data->shadow != 0) {
-            func_80060948(da->f8, da->f0, data, data->shadow);
+            shadow_mesh_submit(da->f8, da->f0, data, data->shadow);
         }
         return 1;
     }
     case 6: {
         HitArg *hit = (HitArg *)arg2;
         if (hit->obj_id != 0xFFFF) {
-            Vec3f *other = func_8003752c(hit->obj_id);
+            Vec3f *other = Obj_GetFrame(hit->obj_id);
             f32 len;
             diff.x = data->pos.x - other->x;
             diff.y = data->pos.y - other->y;
             diff.z = data->pos.z - other->z;
-            len = func_800188a4(&diff);
+            len = vec3_length(&diff);
             if (len > 0.0f) {
                 diff.x = (diff.x / len) * 0.5f;
                 diff.y = (diff.y / len) * 0.5f;
                 diff.z = (diff.z / len) * 0.5f;
-                ovl0_func_800eb7b8(data->ai, &diff);
+                ai_path_apply_impulse(data->ai, &diff);
             }
         }
         data->hit_flag = 1;
-        func_800864bc(0, &data->pos, &data->vel, 14.0f, 0.4f, 0, 0x3D, 0x7E, 0x5A);
+        sndAddEmitter(0, &data->pos, &data->vel, 14.0f, 0.4f, 0, 0x3D, 0x7E, 0x5A);
         return 1;
     }
     case 5: {
@@ -1231,14 +1231,14 @@ WingmanData *data = arg0->data;
         if (ovl0_func_800e3bd8(data->ai) > 0) {
             func_8006ad68(arg2);
             if (data->hit_flag == 0) {
-                func_800864bc(0, &data->pos, &data->vel, 14.0f, 0.4f, 0, 0x1A, 0x7E, 0x5A);
+                sndAddEmitter(0, &data->pos, &data->vel, 14.0f, 0.4f, 0, 0x1A, 0x7E, 0x5A);
             }
             data->hit_flag = 0;
             if (hit->obj_id != 0xFFFF && hit->src_id != func_800613c4(0)) {
                 ovl0_func_800c9a84(data, 0.0f, 0);
             }
             if (ovl0_func_800e3c0c(data->ai, hit->dmg) <= 0) {
-                func_8004fbc4(data->model, "zb", 0, &pt, 0, 0);
+                hob_inst_get_hardpoint(data->model, "zb", 0, &pt, 0, 0);
                 data->f58 = pt.m[1] - data->pos.y;
                 data->state = 2;
                 ovl0_func_800c9a84(data, 0.0f, 3);
@@ -1275,10 +1275,10 @@ WingmanData *data = arg0->data;
             if (((CmdArg *)arg2)->u.f0 == 2 && data->kind == 0) {
                 if ((s32)((CmdArg *)arg2)->f4 == 0) {
                     data->sfoil_dir = -1.0f;
-                    func_800864bc(0, &data->pos, &data->vel, 20.0f, 0.0f, 0, 0x1F, 0x5A, 0);
+                    sndAddEmitter(0, &data->pos, &data->vel, 20.0f, 0.0f, 0, 0x1F, 0x5A, 0);
                 } else {
                     data->sfoil_dir = 1.0f;
-                    func_800864bc(0, &data->pos, &data->vel, 20.0f, 0.0f, 0, 0x1E, 0x5A, 0);
+                    sndAddEmitter(0, &data->pos, &data->vel, 20.0f, 0.0f, 0, 0x1E, 0x5A, 0);
                 }
             }
             return 1;
@@ -1294,7 +1294,7 @@ WingmanData *data = arg0->data;
                         data->g3 = func_80035a54(D_8012a130[(((CmdArg *)arg2)->u.f0 == 1) ? (0x1A / 2) : (0x18 / 2)], arg0);
                     }
                 }
-                ovl0_func_800e431c(data->ai, ((CmdArg *)arg2)->u.f0);
+                Ai_SetMode(data->ai, ((CmdArg *)arg2)->u.f0);
             }
             return 1;
         }
@@ -1310,8 +1310,8 @@ WingmanData *data = arg0->data;
 }
 
 s32 ovl0_func_800cb96c(AiWrap *arg0) {
-    extern void func_8004fbc4(s32, void *, s32, Mat3x4 *, s32, s32);
-    extern void func_800864bc(void *, void *, void *, f32, f32, s32, s32, s32, s32);
+    extern void hob_inst_get_hardpoint(s32, void *, s32, Mat3x4 *, s32, s32);
+    extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
 
     Mat3x4 mat;
     AiObj *obj = arg0->obj;
@@ -1326,16 +1326,16 @@ s32 ovl0_func_800cb96c(AiWrap *arg0) {
             break;
     }
     obj->barrel ^= 1;
-    func_8004fbc4(obj->model, node, 0, &mat, 0, 0);
+    hob_inst_get_hardpoint(obj->model, node, 0, &mat, 0, 0);
     if (ovl0_func_800c943c(obj, &mat, 0.0f, obj->unk53) == 1) {
-        func_800864bc(NULL, obj, obj->vel, 20.0f, 0.2f, 0, 1, 0x5A, 0x28);
+        sndAddEmitter(NULL, obj, obj->vel, 20.0f, 0.2f, 0, 1, 0x5A, 0x28);
     }
     return 0;
 }
 
 s32 ovl0_func_800cba3c(AiWrap *arg0) {
-    extern void func_8004fbc4(s32, void *, s32, Mat3x4 *, s32, s32);
-    extern void func_800864bc(void *, void *, void *, f32, f32, s32, s32, s32, s32);
+    extern void hob_inst_get_hardpoint(s32, void *, s32, Mat3x4 *, s32, s32);
+    extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
 
     Mat3x4 mat;
     AiObj *obj = arg0->obj;
@@ -1352,34 +1352,34 @@ s32 ovl0_func_800cba3c(AiWrap *arg0) {
             break;
     }
     obj->barrel ^= 1;
-    func_8004fbc4(obj->model, node, idx, &mat, 0, 0);
+    hob_inst_get_hardpoint(obj->model, node, idx, &mat, 0, 0);
     if (ovl0_func_800c943c(obj, &mat, 0.0f, obj->unk53) == 1) {
-        func_800864bc(NULL, obj, obj->vel, 20.0f, 0.2f, 0, 1, 0x5A, 0x28);
+        sndAddEmitter(NULL, obj, obj->vel, 20.0f, 0.2f, 0, 1, 0x5A, 0x28);
     }
     return 0;
 }
 
 s32 ovl0_func_800cbb10(AiWrap *arg0) {
-    extern void func_8004fbc4(s32, void *, s32, Mat3x4 *, s32, s32);
-    extern void func_800864bc(void *, void *, void *, f32, f32, s32, s32, s32, s32);
+    extern void hob_inst_get_hardpoint(s32, void *, s32, Mat3x4 *, s32, s32);
+    extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
 
     Mat3x4 mat;
     AiObj *obj = arg0->obj;
     u8 fired;
 
-    func_8004fbc4(obj->model, s_ro_ab, 0, &mat, 0, 0);
+    hob_inst_get_hardpoint(obj->model, s_ro_ab, 0, &mat, 0, 0);
     fired = ovl0_func_800c943c(obj, &mat, 0.0f, obj->unk53);
-    func_8004fbc4(obj->model, s_ro_ab, 1, &mat, 0, 0);
+    hob_inst_get_hardpoint(obj->model, s_ro_ab, 1, &mat, 0, 0);
     fired |= ovl0_func_800c943c(obj, &mat, 0.0f, obj->unk53);
     if (fired == 1) {
-        func_800864bc(NULL, obj, obj->vel, 20.0f, 0.2f, 0, 1, 0x5A, 0x28);
+        sndAddEmitter(NULL, obj, obj->vel, 20.0f, 0.2f, 0, 1, 0x5A, 0x28);
     }
     return 0;
 }
 
 s32 ovl0_func_800cbc04(AiWrap *arg0) {
-    extern void func_8004fbc4(s32, void *, s32, Mat3x4 *, s32, s32);
-    extern void func_800864bc(void *, void *, void *, f32, f32, s32, s32, s32, s32);
+    extern void hob_inst_get_hardpoint(s32, void *, s32, Mat3x4 *, s32, s32);
+    extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
 
     Mat3x4 mat;
     AiObj *obj = arg0->obj;
@@ -1395,12 +1395,12 @@ s32 ovl0_func_800cbc04(AiWrap *arg0) {
             break;
     }
     obj->barrel ^= 1;
-    func_8004fbc4(obj->model, node, 0, &mat, 0, 0);
+    hob_inst_get_hardpoint(obj->model, node, 0, &mat, 0, 0);
     fired = ovl0_func_800c943c(obj, &mat, 0.0f, obj->unk53);
-    func_8004fbc4(obj->model, node, 1, &mat, 0, 0);
+    hob_inst_get_hardpoint(obj->model, node, 1, &mat, 0, 0);
     fired |= ovl0_func_800c943c(obj, &mat, 0.0f, obj->unk53);
     if (fired == 1) {
-        func_800864bc(NULL, obj, obj->vel, 20.0f, 0.2f, 0, 0x2E, 0x6E, 0x3C);
+        sndAddEmitter(NULL, obj, obj->vel, 20.0f, 0.2f, 0, 0x2E, 0x6E, 0x3C);
     }
     return 0;
 }
@@ -1410,8 +1410,8 @@ s32 ovl0_func_800cbd30(void) {
 }
 
 s32 ovl0_func_800cbd38(AiWrap *arg0) {
-    extern void func_8004fbc4(s32, void *, s32, Mat3x4 *, s32, s32);
-    extern void func_800864bc(void *, void *, void *, f32, f32, s32, s32, s32, s32);
+    extern void hob_inst_get_hardpoint(s32, void *, s32, Mat3x4 *, s32, s32);
+    extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
 
     Mat3x4 mat;
     AiObj *obj = arg0->obj;
@@ -1428,9 +1428,9 @@ s32 ovl0_func_800cbd38(AiWrap *arg0) {
             break;
     }
     obj->barrel ^= 1;
-    func_8004fbc4(obj->model, node, idx, &mat, 0, 0);
+    hob_inst_get_hardpoint(obj->model, node, idx, &mat, 0, 0);
     if (ovl0_func_800c943c(obj, &mat, 0.0f, obj->unk53) == 1) {
-        func_800864bc(NULL, obj, obj->vel, 20.0f, 0.2f, 0, 0x30, 0x64, 0x32);
+        sndAddEmitter(NULL, obj, obj->vel, 20.0f, 0.2f, 0, 0x30, 0x64, 0x32);
     }
     return 0;
 }

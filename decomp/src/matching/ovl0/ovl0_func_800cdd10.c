@@ -46,20 +46,20 @@ typedef struct {
 
 extern void func_80013e38(Mat3x4 *, Vec3f *, Vec3f *);
 extern void func_80013f98(Vec3f *, Vec3f *, Vec3f *);
-extern void func_8001700c(Mat3x4 *, Mat3x4 *);
+extern void hal_MtxInverse(Mat3x4 *, Mat3x4 *);
 extern void func_8001721c(Quat *, Vec3f *, Vec3f *);
-extern f32 func_80017dc0(f32, f32);
-extern f32 func_80017de4(f32);
+extern f32 float_fmod_wrap(f32, f32);
+extern f32 math_acos_via_asin_complement(f32);
 extern void func_80017f78(Mat3x4 *, f32);
-extern void func_80018128(Mat3x4 *, f32);
-extern void func_800181b4(Mat3x4 *, f32);
-extern void func_800184c0(Quat *, Vec3f *, f32);
-extern f32 func_800188a4(Vec3f *);
-extern f32 func_800188d0(Vec3f *);
-extern void func_80018918(Vec3f *, Vec3f *);
-extern f32 func_80018960(Vec3f *, Vec3f *);
-extern void func_800513b0(Mat3x4 *, TurretObj *, f32);
-extern void func_800866c0(s32 *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32, s32);
+extern void sincos_rotate_buffer_apply(Mat3x4 *, f32);
+extern void rot_matrix_angle_fill_b(Mat3x4 *, f32);
+extern void quat_from_unit_axis_angle(Quat *, Vec3f *, f32);
+extern f32 vec3_length(Vec3f *);
+extern f32 hal_VecNormalize(Vec3f *);
+extern void hal_VecNormalizeTo(Vec3f *, Vec3f *);
+extern f32 three_component_dot_product(Vec3f *, Vec3f *);
+extern void pose_to_mtx34_scaled(Mat3x4 *, TurretObj *, f32);
+extern void sndAddEmitterEx(s32 *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32, s32);
 extern void func_800868bc(s32 *);
 extern u8 ovl0_func_800e217c(s32);
 extern u8 ovl0_func_800e2468(s32);
@@ -84,32 +84,32 @@ void ovl0_func_800cdd10(TurretObj *arg0, f32 arg1) {
 
     if (ovl0_func_800e217c(arg0->ai) == 1 && ovl0_func_800e2468(arg0->ai) == 1) {
         target = ovl0_func_800e4474(arg0->ai, 0);
-        func_800513b0(&mat, arg0, 1.0f);
-        func_8001700c(&inv, &mat);
+        pose_to_mtx34_scaled(&mat, arg0, 1.0f);
+        hal_MtxInverse(&inv, &mat);
         func_80013e38(&inv, target, &cur);
         cur.y -= arg0->pivot_y;
-        func_80018918(&dir, &cur);
-        func_80018128(&mat, arg0->pitch);
+        hal_VecNormalizeTo(&dir, &cur);
+        sincos_rotate_buffer_apply(&mat, arg0->pitch);
         func_80017f78(&mat, arg0->yaw);
         func_80013e38(&mat, &ovl0_D_800fc540, &cur);
-        ang = func_80017de4(func_80018960(&cur, &dir)) * 57.29578f;
+        ang = math_acos_via_asin_complement(three_component_dot_product(&cur, &dir)) * 57.29578f;
         if (ang > 0.001f) {
             if (ang > 10.0f && arg0->snd_active == 0) {
                 arg0->snd_active = 1;
-                func_800866c0(&arg0->snd_handle, &arg0->pos, &arg0->vel, 8.0f, 0.1f, 7, 0x4A, 1, 0x64, 0x28);
+                sndAddEmitterEx(&arg0->snd_handle, &arg0->pos, &arg0->vel, 8.0f, 0.1f, 7, 0x4A, 1, 0x64, 0x28);
             }
             max_ang = arg0->turn_rate * (arg1 * 30.0f);
             if (ang > max_ang) {
                 ang = max_ang;
             }
             func_80013f98(&tmp, &cur, &dir);
-            func_800188d0(&tmp);
-            func_800184c0(&q, &tmp, ang);
+            hal_VecNormalize(&tmp);
+            quat_from_unit_axis_angle(&q, &tmp, ang);
             func_8001721c(&q, &cur, &dir);
             tmp.x = dir.x;
             tmp.y = 0.0f;
             tmp.z = dir.z;
-            yaw = func_80017de4(func_80018960(&ovl0_D_800fc540, &tmp) / (func_800188a4(&ovl0_D_800fc540) * func_800188a4(&tmp))) * 57.29578f;
+            yaw = math_acos_via_asin_complement(three_component_dot_product(&ovl0_D_800fc540, &tmp) / (vec3_length(&ovl0_D_800fc540) * vec3_length(&tmp))) * 57.29578f;
             a = ovl0_D_800fc540;
             a.y = 0.0f;
             b = tmp;
@@ -118,11 +118,11 @@ void ovl0_func_800cdd10(TurretObj *arg0, f32 arg1) {
             if (!(cross.y >= 0.0f)) {
                 yaw = -yaw;
             }
-            func_800181b4(&mat, -yaw);
+            rot_matrix_angle_fill_b(&mat, -yaw);
             func_80013e38(&mat, &dir, &tmp);
             tmp.x = 0.0f;
             arg0->yaw = yaw;
-            pitch = func_80017de4(func_80018960(&ovl0_D_800fc540, &tmp) / (func_800188a4(&ovl0_D_800fc540) * func_800188a4(&tmp))) * 57.29578f;
+            pitch = math_acos_via_asin_complement(three_component_dot_product(&ovl0_D_800fc540, &tmp) / (vec3_length(&ovl0_D_800fc540) * vec3_length(&tmp))) * 57.29578f;
             if (!(tmp.y <= 0.0f)) {
                 pitch = -pitch;
             }
@@ -139,6 +139,6 @@ void ovl0_func_800cdd10(TurretObj *arg0, f32 arg1) {
             }
         }
     } else {
-        arg0->yaw = func_80017dc0(arg0->yaw + arg0->turn_rate * (arg1 * 30.0f), 360.0f);
+        arg0->yaw = float_fmod_wrap(arg0->yaw + arg0->turn_rate * (arg1 * 30.0f), 360.0f);
     }
 }

@@ -158,7 +158,7 @@ extern s32 D_80127d10;
 
 extern void *func_800020c0(s32, s32);
 extern void c_memcpy(void *, void *, s32);
-extern WaterObj *func_8003eed8(const char *);
+extern WaterObj *Actor_Find(const char *);
 extern f32 __sinf(f32);
 extern void func_80040be4(CachedTile *, WorldMap_u1 *);
 extern void func_80040f8c(CachedTile *, WorldMap_u1 *);
@@ -166,7 +166,7 @@ extern void func_80041388(CachedTile *, WorldMap_u1 *);
 extern void func_80041e68(CachedTile *);
 extern s32 func_8005fc00(s32);
 
-void func_8003cb60(WorldMap *arg0, s32 arg1) {
+void Water_Init(WorldMap *arg0, s32 arg1) {
     extern void *D_80127d18[2];
     extern WaterQuad D_80127d40[4];
     extern WorldMap D_80128020;
@@ -179,7 +179,7 @@ void func_8003cb60(WorldMap *arg0, s32 arg1) {
     s32 j;
 
     D_80127d20 = 0;
-    water = func_8003eed8("player_StartPosition");
+    water = Actor_Find("player_StartPosition");
     if (water != NULL) {
         if (water->waterHeight != 0) {
             D_80128190 = 0x7F - water->waterHeight;

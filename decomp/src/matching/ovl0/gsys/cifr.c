@@ -150,18 +150,18 @@ extern f64 fabs(f64);
 extern void *func_800020c0(s32, s32);
 extern void func_80013c14(Mat3x4 *, Mat3x4 *, Mat3x4 *);
 extern void func_80013e38(Mat3x4 *, Vec3f *, Vec3f *);
-extern void func_80017e0c(Mat3x4 *);
-extern void func_800180f0(Mat3x4 *, f32, f32, f32);
+extern void hal_MtxIdentity(Mat3x4 *);
+extern void hal_MtxSetScale(Mat3x4 *, f32, f32, f32);
 extern void func_80035a54(u16, ObjHandle *);
-extern ModelInst *func_8004e714(s32);
-extern void func_8004f000(ModelInst *);
-extern void func_80050dc0(ModelInst *, s32, s32, s32);
+extern ModelInst *hob_inst_create(s32);
+extern void hob_inst_destroy(ModelInst *);
+extern void Model_SetDrawFlags(ModelInst *, s32, s32, s32);
 extern s32 func_80061370(s32);
 extern void ovl0_func_8009b690(Vec3f *, f32, Vec3f *);
 extern u8 ovl0_func_800f0a98(s32);
 extern u8 ovl0_func_800f0ac0(void);
-extern f32 func_80018960(void *, void *);
-extern void *func_8003750c(u16);
+extern f32 three_component_dot_product(void *, void *);
+extern void *Obj_Get(u16);
 extern void func_80013f98();
 extern s32 func_80050d5c();
 s32 ovl0_func_800b8b04(s32 arg0);
@@ -251,21 +251,21 @@ s32 ovl0_func_800b8150(ObjHandle *arg0, u16 arg1, void *arg2) {
         data = func_800020c0(0x1E8, 0);
         arg0->data = data;
         data->player = (s32)(*(f32 *)arg2);
-        data->model = func_8004e714(ovl0_D_800fbcec[func_80061370(data->player)]);
-        func_80017e0c(&data->model->mat);
+        data->model = hob_inst_create(ovl0_D_800fbcec[func_80061370(data->player)]);
+        hal_MtxIdentity(&data->model->mat);
         func_80035a54(D_8012a144, arg0);
-        func_80050dc0(data->model, 0, 0x10008, 0);
+        Model_SetDrawFlags(data->model, 0, 0x10008, 0);
         data->timer = 0.0f;
         ovl0_D_800fdc80 = data;
         data->off_x = 0.0f;
         data->off_y = 0.0f;
         data->off_z = 0.0f;
         ovl0_D_800fbdf0 = data->timer;
-        func_80017e0c(&data->model->mat);
+        hal_MtxIdentity(&data->model->mat);
         ovl0_func_800b7d60(data, func_80061370(data->player));
         break;
     case 2:
-        func_8004f000(data->model);
+        hob_inst_destroy(data->model);
         break;
     case 3: {
         Vec3f v1;
@@ -349,7 +349,7 @@ s32 ovl0_func_800b8150(ObjHandle *arg0, u16 arg1, void *arg2) {
         v1.y = data->off_y;
         v1.z = data->off_z;
         func_80013e38(&mat, &v1, &v2);
-        func_800180f0(&smat, scale, scale, scale);
+        hal_MtxSetScale(&smat, scale, scale, scale);
         func_80013c14(&mat, &smat, &mat);
         mat.m[9] = v2.x;
         mat.m[10] = v2.y;
@@ -383,8 +383,8 @@ void ovl0_func_800b88c4(Arg88 *arg0, void *arg1) {
     f32 temp_f4;
     S0_88 *temp_s0;
 
-    temp_s0 = *(S0_88 **)((s8 *)func_8003750c(D_80128988[arg0->f_0xB8].f_0x292) + 4);
-    if (func_80018960(arg1, (u8 *)arg0 + 0x10) > 0.0f) {
+    temp_s0 = *(S0_88 **)((s8 *)Obj_Get(D_80128988[arg0->f_0xB8].f_0x292) + 4);
+    if (three_component_dot_product(arg1, (u8 *)arg0 + 0x10) > 0.0f) {
         temp_s0->f_0x8 -= 0.005f;
     } else {
         temp_s0->f_0x8 += 0.005f;
@@ -402,7 +402,7 @@ void ovl0_func_800b89e8(f32 *arg0, f32 *arg1) {
     *arg1 = ovl0_D_800fbdec;
 }
 
-void ovl0_func_800b8a04(M2cAutoStruct_ovl0_func_800b8a04_arg0 *arg0, M2cAutoStruct_ovl0_func_800b8a04_arg1 *arg1, M2cAutoStruct_ovl0_func_800b8a04_arg2 *arg2) {
+void FF_PlayEffect(M2cAutoStruct_ovl0_func_800b8a04_arg0 *arg0, M2cAutoStruct_ovl0_func_800b8a04_arg1 *arg1, M2cAutoStruct_ovl0_func_800b8a04_arg2 *arg2) {
     f32 sp10[3];
     func_80013f98(sp10, (unsigned char *)(arg2) + 0x1C, (unsigned char *)(arg2) + 0x10);
     arg0->f_0x0 = (f32) (arg0->f_0x0 + ((sp10[0] * arg1->f_0x0) + (arg2->f_0x1C * arg1->f_0x4) + (arg2->f_0x10 * arg1->f_0x8)));

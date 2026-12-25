@@ -23,7 +23,7 @@ typedef struct { u8 pad_0[0x3]; s8 f_0x3; u8 pad_end[0x2]; } Pad_8006ebf8;
 extern u8 D_80121726;
 extern Unk80121710 D_80121710;
 
-extern void func_80003724(void);
+extern void pad_records_pump(void);
 s32 func_8006ea70(u8 arg0);
 f32 func_8006ebb8(u32 arg0);
 f32 func_8006ebf8(u32 arg0);
@@ -99,7 +99,7 @@ s32 func_8006ea70(u8 arg0) {
     return res;
 }
 
-s32 func_8006eaa0(u32 arg0) {
+s32 Input_GetMenuKeys(u32 arg0) {
     extern s32 D_8012b500[];
 
     return D_8012b500[arg0 & 0xFF];
@@ -109,7 +109,7 @@ void func_8006eac0(u8 arg0) {
     while (1) {
         u16 r = D_80121710.f_0x16 ? 0 : (u16)func_8006e8a4(arg0);
         if (!r) break;
-        func_80003724();
+        pad_records_pump();
     }
 }
 

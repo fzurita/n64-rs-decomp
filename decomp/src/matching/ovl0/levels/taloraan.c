@@ -4,11 +4,11 @@
 extern s32 ovl0_func_800b90fc();
 extern s32 ovl0_func_800b95b8(f32);
 extern void ovl0_func_800b95c4();
-extern s32 ovl0_func_800b8eb8();
-extern s32 ovl0_func_800b8ee8();
+extern s32 Script_AddCounter();
+extern s32 Script_GetCounter();
 extern s32 ovl0_func_800b907c();
-extern s32 ovl0_func_800b9004();
-extern s32 ovl0_func_800b9038();
+extern s32 Script_FailMission();
+extern s32 Script_WinMission();
 void ovl0_func_800f7a18(void);
 void ovl0_func_800f7a34(void);
 void ovl0_func_800f7a50(void);
@@ -85,32 +85,32 @@ void ovl0_func_800f7aa4(void) {
 
 void ovl0_func_800f7ac0(void) {
     ovl0_func_800b95c4(0x21E);
-    ovl0_func_800b8eb8(0x63, 1);
+    Script_AddCounter(0x63, 1);
 }
 
 void ovl0_func_800f7ae8(void) {
     ovl0_func_800b95c4(0x21D);
-    ovl0_func_800b8eb8(0x63, 1);
+    Script_AddCounter(0x63, 1);
 }
 
 void ovl0_func_800f7b10(void) {
     ovl0_func_800b95c4(0xE5);
-    ovl0_func_800b8eb8(0x63, 1);
+    Script_AddCounter(0x63, 1);
 }
 
 void ovl0_func_800f7b38(void) {
     ovl0_func_800b95c4(0x21E);
-    ovl0_func_800b8eb8(0x63, 1);
+    Script_AddCounter(0x63, 1);
 }
 
 void ovl0_func_800f7b60(void) {
     ovl0_func_800b95c4(0xB1);
-    ovl0_func_800b8eb8(0x63, 1);
+    Script_AddCounter(0x63, 1);
 }
 
 void ovl0_func_800f7b88(void) {
     ovl0_func_800b95c4(0x21D);
-    ovl0_func_800b8eb8(0x63, 1);
+    Script_AddCounter(0x63, 1);
 }
 
 void ovl0_func_800f7bb0(void) {
@@ -126,9 +126,9 @@ void ovl0_func_800f7be8(void) {
 }
 
 void ovl0_func_800f7c04(void) {
-    extern f32 ovl0_func_800b95e8(s32, f32);
+    extern f32 Script_SayDelayed(s32, f32);
 
-    ovl0_func_800b95e8(0xEE, 1.5f);
+    Script_SayDelayed(0xEE, 1.5f);
 }
 
 void ovl0_func_800f7c24(void) {
@@ -144,23 +144,23 @@ void ovl0_func_800f7c5c(void) {
 }
 
 void ovl0_func_800f7c78(void) {
-    extern f32 ovl0_func_800b95e8(s32, f32);
+    extern f32 Script_SayDelayed(s32, f32);
 
-    ovl0_func_800b95e8(0x244, 0.0f);
-    ovl0_func_800b95e8(0xEB, 0.5f);
+    Script_SayDelayed(0x244, 0.0f);
+    Script_SayDelayed(0xEB, 0.5f);
 }
 
 void ovl0_func_800f7ca4(void) {
-    extern f32 ovl0_func_800b95e8(s32, f32);
+    extern f32 Script_SayDelayed(s32, f32);
 
-    ovl0_func_800b95e8(0x246, 0.0f);
-    ovl0_func_800b95e8(0xED, 0.5f);
+    Script_SayDelayed(0x246, 0.0f);
+    Script_SayDelayed(0xED, 0.5f);
 }
 
 void ovl0_func_800f7cd0(void) {
-    extern f32 ovl0_func_800b95e8();
+    extern f32 Script_SayDelayed();
 
-    ovl0_func_800b95e8(0x159, 0);
+    Script_SayDelayed(0x159, 0);
 }
 
 s32 ovl0_func_800f7cf0(void) {
@@ -168,20 +168,20 @@ s32 ovl0_func_800f7cf0(void) {
 }
 
 s32 ovl0_func_800f7cf8(void) {
-    ovl0_func_800b907c(1 - ovl0_func_800b8ee8(0x73));
+    ovl0_func_800b907c(1 - Script_GetCounter(0x73));
     return 0;
 }
 
-s32 ovl0_func_800f7d24(void) {
-    extern f32 ovl0_func_800b95e8();
+s32 Mission_Taloraan_Update(void) {
+    extern f32 Script_SayDelayed();
 
-    if (ovl0_func_800b8ee8(0x63) >= 6) {
-        ovl0_func_800b9038();
-        ovl0_func_800b95e8(0x21D, 0);
+    if (Script_GetCounter(0x63) >= 6) {
+        Script_WinMission();
+        Script_SayDelayed(0x21D, 0);
     }
-    if (ovl0_func_800b8ee8(0x33) >= 0xA) {
-        ovl0_func_800b9004();
-        ovl0_func_800b95e8(0x55, 0);
+    if (Script_GetCounter(0x33) >= 0xA) {
+        Script_FailMission();
+        Script_SayDelayed(0x55, 0);
     }
     return 0;
 }

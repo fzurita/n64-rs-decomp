@@ -73,8 +73,8 @@ void func_80058de4(Pool_80058de4 *pool, void *layer) {
     pool->numLayers--;
 }
 
-FontLayer_80058ea8 *func_80058ea8(Pool_80058ea8 *pool) {
-    extern void func_8000227c(void *);
+FontLayer_80058ea8 *LayerPool_BuildDrawList(Pool_80058ea8 *pool) {
+    extern void heap_free(void *);
 
     FontLayer_80058ea8 **layers = func_800020c0(0x400, 0);
     FontLayer_80058ea8 *l;
@@ -94,11 +94,11 @@ FontLayer_80058ea8 *func_80058ea8(Pool_80058ea8 *pool) {
         layers[i]->next = (i == n - 1) ? NULL : layers[i + 1];
     }
     l = layers[0];
-    func_8000227c(layers);
+    heap_free(layers);
     return l;
 }
 
-Pool_80058fec *func_80058fec(s16 arg0) {
+Pool_80058fec *LayerPool_Create(s16 arg0) {
     Pool_80058fec *p = func_800020c0(8, 0);
     p->arr = func_800020c0((u16)arg0 * 8, 0);
     p->count = 0;
@@ -107,10 +107,10 @@ Pool_80058fec *func_80058fec(s16 arg0) {
 }
 
 void func_80059048(s32 *arg0) {
-    extern s32 func_8000227c();
+    extern s32 heap_free();
 
-    func_8000227c(*arg0);
-    func_8000227c(arg0);
+    heap_free(*arg0);
+    heap_free(arg0);
 }
 
 u8 func_8005907c(UnkTable *arg0, s32 arg1) {
@@ -123,7 +123,7 @@ u8 func_8005907c(UnkTable *arg0, s32 arg1) {
     return 0;
 }
 
-void func_800590cc(List_800590cc *arg0, s32 arg1, s8 arg2) {
+void LayerPool_SetVisible(List_800590cc *arg0, s32 arg1, s8 arg2) {
     u8 i;
     for (i = 0; i < arg0->count; i++) {
         if (arg0->arr[i].id == arg1) {
@@ -133,7 +133,7 @@ void func_800590cc(List_800590cc *arg0, s32 arg1, s8 arg2) {
     }
 }
 
-void func_80059118(Pool_80059118 *arg0, s32 arg1, u8 arg2) {
+void LayerPool_SetPriority(Pool_80059118 *arg0, s32 arg1, u8 arg2) {
     u8 i;
     for (i = 0; i < arg0->count; i++) {
         if (arg0->arr[i].id == arg1) {

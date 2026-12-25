@@ -113,17 +113,15 @@ extern void osContInit(void *, void *, void *);
 extern s32 osEepromProbe(void *);
 extern void osYieldThread();
 void post_to_event_service_queue_if_active(void);
-extern s32 audio_callback_slot_claim(s32 val);
 extern void osStopThread();
 void pad_motor_ramp_tick_all_channels(void);
 void pad_controllers_reset_all(void);
 void event_gate_service_daemon(void);
 s32 pad_records_pump(void);
-extern s32 func_80024d00();
-extern void func_80012aac(void *);
-void func_80003980(void);
+extern void audio_callback_slot_claim(void *);
+void post_to_event_service_queue_if_active(void);
 
-void func_80002ef0(void) {
+void pad_motor_ramp_tick_all_channels(void) {
     extern s32 osMotorInit(void *, PadRecord_u0 *, s32);
     extern s32 osMotorStop(PadRecord_u0 *);
     extern PadRecord_u0 pad_record_entries[4];
@@ -275,7 +273,7 @@ void pad_pak_eeprom_reset_all_channels(void) {
     }
 }
 
-void func_80003458(void) {
+void pad_controllers_reset_all(void) {
     extern s32 osMotorInit(void *, void *, s32);
     extern void osRecvMesg(void *, void *, s32);
     extern void osSendMesg(void *, void *, s32);
@@ -301,7 +299,7 @@ void func_80003458(void) {
     osSendMesg(&pad_press_record_author_msgq, NULL, 0);
 }
 
-void func_80003540(void) {
+void event_gate_service_daemon(void) {
     extern s32 osContStartQuery();
     extern void osContGetQuery();
     extern s32 osContStartReadData();
@@ -316,7 +314,7 @@ void func_80003540(void) {
 
     osCreateMesgQueue(&pad_motor_ramp_tick_all_channels_msgq, &D_80101b38, 1);
     osSetEventMesg(5, &pad_motor_ramp_tick_all_channels_msgq, 0);
-    func_80024d00(&pad_motor_ramp_tick_all_channels_msgq, &D_80102388, &pad_type_entries);
+    osContInit(&pad_motor_ramp_tick_all_channels_msgq, &D_80102388, &pad_type_entries);
     osCreateMesgQueue(&D_80101b40, &D_80101b58, 1);
     while (1) {
         osRecvMesg(&D_80101b40, 0, 1);
@@ -331,7 +329,7 @@ void func_80003540(void) {
         osRecvMesg(&pad_motor_ramp_tick_all_channels_msgq, 0, 1);
         osYieldThread();
         osContGetReadData(&D_80101b20);
-        func_80002ef0();
+        pad_motor_ramp_tick_all_channels();
         event_service_thread_running_flag = 0;
         osSendMesg(&pad_press_record_author_msgq, 0, 0);
     }
@@ -351,12 +349,12 @@ void pad_records_zero_and_event_service_spawn(void) {
         pad_record_entries[i].f6b = 0;
     }
     event_service_thread_running_flag = 0;
-    osCreateThread(&event_gate_thread, 0, func_80003540, NULL, pad_record_entries, 0x76);
+    osCreateThread(&event_gate_thread, 0, event_gate_service_daemon, NULL, pad_record_entries, 0x76);
     osStartThread(&event_gate_thread);
-    func_80012aac(func_80003980);
+    audio_callback_slot_claim(post_to_event_service_queue_if_active);
 }
 
-s32 func_80003724(void) {
+s32 pad_records_pump(void) {
     extern void osRecvMesg(void *, void *, s32);
     extern void osSendMesg(void *, void *, s32);
     extern PadReplyRecord_u7 D_80101b20[4];
@@ -453,7 +451,7 @@ s32 set_pad_gate_flag_and_release_active_pad_records(u8 gate_closed) {
     return 1;
 }
 
-void func_80003980(void) {
+void post_to_event_service_queue_if_active(void) {
     extern s32 osSendMesg();
 
     if (D_80102332 == 0) {

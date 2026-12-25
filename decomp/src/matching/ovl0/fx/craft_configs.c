@@ -81,18 +81,18 @@ extern CtrlAxes ovl0_D_800fd9c8[];
 
 extern s32 func_80050c98(void *, const char *, void *);
 extern void ovl0_func_8009f4ec(void);
-extern void ovl0_func_800a4e48(void *);
-extern void func_80017e0c(Mat3x4 *);
-extern void func_80017e4c(Mat3x4 *, f32, f32, f32);
+extern void Craft_InitSpeed(void *);
+extern void hal_MtxIdentity(Mat3x4 *);
+extern void vec3_add_inplace(Mat3x4 *, f32, f32, f32);
 extern void func_80017e80(Mat3x4 *, f32, f32, f32);
 extern void func_80017edc(Mat3x4 *, f32);
-extern void func_80018768(Mat3x4 *, f32 *);
-extern f32 func_80018960(Vec3f *, Vec3f *);
-extern f32 func_80025000(f32);
+extern void quat_to_matrix_convert_b(Mat3x4 *, f32 *);
+extern f32 three_component_dot_product(Vec3f *, Vec3f *);
+extern f32 __cosf(f32);
 extern void func_80047084(s32, f32, f32, CraftOrient *, f32, f32);
 extern f32 ovl0_func_800a31e0(CraftVars *, f32);
 
-void ovl0_func_8009bdc0(void *arg0, s32 arg1, s16 arg2) {
+void craft_cfg_init_gian(void *arg0, s32 arg1, s16 arg2) {
     extern Craft2A0 D_8012898c[];
 
     f32 var_f0;
@@ -102,7 +102,7 @@ void ovl0_func_8009bdc0(void *arg0, s32 arg1, s16 arg2) {
     *(s16 *)(temp_s0 + 0x180) = arg2;
     *(s32 *)arg0 = arg1;
     *(s16 *)(temp_s0 + 0xB4) = 4;
-    ovl0_func_800a4e48(temp_s0);
+    Craft_InitSpeed(temp_s0);
     var_f0 = 150.0f;
     if (D_80121710.f18 & 0x40) {
         var_f0 = 40.0f;
@@ -164,23 +164,23 @@ void ovl0_func_8009bdc0(void *arg0, s32 arg1, s16 arg2) {
 
 static __inline__ void Speeder_Flap(PartInst *inst, PartDef *pd, f32 ang) {
     Mat3x4 *pm = &inst->mat;
-    func_80017e0c(pm);
+    hal_MtxIdentity(pm);
     if (pd->flags & 1) {
-        func_80017e4c(pm, -pd->pivot.x, -pd->pivot.y, -pd->pivot.z);
+        vec3_add_inplace(pm, -pd->pivot.x, -pd->pivot.y, -pd->pivot.z);
     }
     if (pd->flags & 2) {
         func_80017e80(pm, pd->scale.x, pd->scale.y, pd->scale.z);
     }
     func_80017edc(pm, ang);
     if (pd->flags & 4) {
-        func_80018768(pm, pd->rot);
+        quat_to_matrix_convert_b(pm, pd->rot);
     }
     if ((pd->flags & 9) == 9) {
-        func_80017e4c(pm, pd->trans.x + pd->pivot.x, pd->trans.y + pd->pivot.y, pd->trans.z + pd->pivot.z);
+        vec3_add_inplace(pm, pd->trans.x + pd->pivot.x, pd->trans.y + pd->pivot.y, pd->trans.z + pd->pivot.z);
     } else if ((pd->flags & 9) == 8) {
-        func_80017e4c(pm, pd->trans.x, pd->trans.y, pd->trans.z);
+        vec3_add_inplace(pm, pd->trans.x, pd->trans.y, pd->trans.z);
     } else if (pd->flags & 1) {
-        func_80017e4c(pm, pd->pivot.x, pd->pivot.y, pd->pivot.z);
+        vec3_add_inplace(pm, pd->pivot.x, pd->pivot.y, pd->pivot.z);
     }
 }
 
@@ -218,7 +218,7 @@ void ovl0_func_8009c0b4(SpeederVars *vars, f32 dt) {
         up.x = 0.0f;
         up.y = -1.0f;
         up.z = 0.0f;
-        if (func_80018960(&right, &up) > 0.0f) {
+        if (three_component_dot_product(&right, &up) > 0.0f) {
             rightWingUp = 1;
         }
         cv->yawGain = 35.0f;
@@ -267,11 +267,11 @@ void ovl0_func_8009c0b4(SpeederVars *vars, f32 dt) {
         if (!(D_80121758[vars->player].cur & ovl0_D_800fda08[vars->player].lookMask)) {
             f32 turn = ovl0_D_800fd9c8[vars->player].turn;
             if (turn < 0.0f) {
-                turn = (1.0f - func_80025000(-turn * 1.5707964f));
+                turn = (1.0f - __cosf(-turn * 1.5707964f));
                 Speeder_Flap(vars->partNode[2], vars->partInfo[2], turn * 45.0f);
                 Speeder_Flap(vars->partNode[3], vars->partInfo[3], 0.0f);
             } else {
-                turn = 1.0f - func_80025000(turn * 1.5707964f);
+                turn = 1.0f - __cosf(turn * 1.5707964f);
                 Speeder_Flap(vars->partNode[2], vars->partInfo[2], 0.0f);
                 Speeder_Flap(vars->partNode[3], vars->partInfo[3], turn * 45.0f);
             }

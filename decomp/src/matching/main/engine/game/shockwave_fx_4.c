@@ -163,27 +163,27 @@ extern u8 *D_8012b43c;
 extern void *D_8012b440;
 extern u16 D_80093ca0[][4];
 
-extern void func_8004dcec(char *, void *, s32, s32);
-extern void func_80017e0c(void *);
+extern void hob_model_load(char *, void *, s32, s32);
+extern void hal_MtxIdentity(void *);
 extern void func_80012900(void *);
-extern u8 func_8004e608(char *);
-extern ModelInst *func_8004e714(char *);
-extern void func_8004f000(ModelInst *);
+extern u8 Model_Exists(char *);
+extern ModelInst *hob_inst_create(char *);
+extern void hob_inst_destroy(ModelInst *);
 extern void *func_800020c0(s32, s32);
-extern void func_80018128(Mat43 *, f32);
+extern void sincos_rotate_buffer_apply(Mat43 *, f32);
 extern void func_80017f78(Mat43 *, f32);
 extern void func_80017edc(Mat43 *, f32);
 extern u32 func_80002a48(void);
-extern void func_80064180(void);
+extern void actor_debris_chunk_handler(void);
 extern s32 func_80012b88(void);
-extern void func_80064770(void);
+extern void actor_shockwave_handler(void);
 extern u16 func_800613c4(s32);
-extern void func_80064b88(void);
-extern s32 func_8004fde0(void *, char *, u8, s32 *, void *, void *, s32);
-extern s32 func_80035cac();
-extern void func_8000227c(void *);
+extern void actor_ribbon_trail_handler(void);
+extern s32 hob_inst_get_hardpoint_indexed(void *, char *, u8, s32 *, void *, void *, s32);
+extern s32 actor_send_msg();
+extern void heap_free(void *);
 
-void func_80066820(void) {
+void Sfx_Init(void) {
     extern u32 D_8012b434;
 
     SfxTrailQuad *q;
@@ -191,11 +191,11 @@ void func_80066820(void) {
     s32 i;
     s32 j;
 
-    func_8004dcec("gnrc_stuff/sfx", NULL, 0, 0);
+    hob_model_load("gnrc_stuff/sfx", NULL, 0, 0);
     D_8012b210.next = D_8012b210.prev = D_8012b210.parent = D_8012b210.children = NULL;
     D_8012b210.objects = &D_8012b210.obj_prev;
     D_8012b210.unk_14 = 0;
-    func_80017e0c(D_8012b210.local);
+    hal_MtxIdentity(D_8012b210.local);
 
     D_8012b210.obj_prev = D_8012b210.obj_next = NULL;
     D_8012b210.obj_source = NULL;
@@ -243,10 +243,10 @@ void func_80066820(void) {
 
     D_8012b434 = 0;
     for (j = 0; D_80093e1c[j].name != NULL; j++) {
-        if (func_8004e608(D_80093e1c[j].name)) {
-            ModelInst *mi = func_8004e714(D_80093e1c[j].name);
+        if (Model_Exists(D_80093e1c[j].name)) {
+            ModelInst *mi = hob_inst_create(D_80093e1c[j].name);
             mi->def->root->glowFlags |= D_80093e1c[j].glows;
-            func_8004f000(mi);
+            hob_inst_destroy(mi);
         }
     }
 
@@ -285,7 +285,7 @@ void func_80066b2c(f32 *arg0, f32 *arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5)
     } else {
         angle = 0.0f;
     }
-    func_80018128(&m, angle);
+    sincos_rotate_buffer_apply(&m, angle);
     func_80017f78(&m, (f32)func_80003b60());
     if (arg4 != 0) {
         func_80017edc(&m, (f32)arg4);
@@ -301,7 +301,7 @@ void func_80066b2c(f32 *arg0, f32 *arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5)
     arg0[2] = arg1[2] * arg2;
 }
 
-void func_80066c8c(f32 *arg0, f32 *arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
+void random_cone_dir_offset(f32 *arg0, f32 *arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
     extern s16 func_80003b60(void);
 
     Mat43 m;
@@ -311,7 +311,7 @@ void func_80066c8c(f32 *arg0, f32 *arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5,
     } else {
         angle = (f32)arg4;
     }
-    func_80018128(&m, angle);
+    sincos_rotate_buffer_apply(&m, angle);
     func_80017f78(&m, (f32)func_80003b60());
     if (arg5 != 0) {
         func_80017edc(&m, (f32)arg5);
@@ -327,7 +327,7 @@ void func_80066c8c(f32 *arg0, f32 *arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5,
     arg0[2] = arg1[2] * arg2;
 }
 
-void func_80066e00(void *arg0, f32 arg1, f32 arg2) {
+void vec3_scale_random_range(void *arg0, f32 arg1, f32 arg2) {
     extern s32 func_80003b60();
 
     f32 temp_f0;
@@ -339,7 +339,7 @@ void func_80066e00(void *arg0, f32 arg1, f32 arg2) {
 }
 
 void func_80066e84(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4) {
-    extern u16 func_800373bc(void *, void *, s32, s32);
+    extern u16 actor_create(void *, void *, s32, s32);
 
     UnkArgs args;
     if (D_80121733 != 0 || func_80002a48() >= 15000U) {
@@ -348,13 +348,13 @@ void func_80066e84(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4) {
         args.f_0x10 = arg3;
         args.f_0xc = arg2;
         args.f_0x8 = arg4;
-        func_800373bc(func_80064180, &args, 1, 15);
+        actor_create(actor_debris_chunk_handler, &args, 1, 15);
     }
 }
 
 void func_80066f18(Vec3 *arg0, Vec3 *arg1, s32 arg2, f32 arg3, f32 arg4) {
-    extern void func_80051770(Box *);
-    extern u16 func_800373bc(void *, void *, s32, s32);
+    extern void basis_orthonormalize(Box *);
+    extern u16 actor_create(void *, void *, s32, s32);
 
     Box box;
     UnkArgs_u5 args;
@@ -373,7 +373,7 @@ void func_80066f18(Vec3 *arg0, Vec3 *arg1, s32 arg2, f32 arg3, f32 arg4) {
     box.min.z = 1.0f - box.max.z;
     box.scale.x = box.scale.y = box.scale.z = 1.0f;
     c = 0.0001f;
-    func_80051770(&box);
+    basis_orthonormalize(&box);
     p = &box;
     if (D_80121733 != 0 || (func_80002a48() >= 15000U && func_80012b88() >= 20000)) {
         args.f_0xc = c;
@@ -382,12 +382,12 @@ void func_80066f18(Vec3 *arg0, Vec3 *arg1, s32 arg2, f32 arg3, f32 arg4) {
         args.f_0x8 = 0;
         args.f_0x14 = arg4;
         args.f_0x10 = arg3;
-        func_800373bc(func_80064770, &args, 1, 15);
+        actor_create(actor_shockwave_handler, &args, 1, 15);
     }
 }
 
 static inline void spawn_shockwave(s32 type, Frame_80067050 *fr, s32 color, f32 s0, f32 s1, f32 life) {
-    extern u16 func_800373bc(void *, void *, s32, u8);
+    extern u16 actor_create(void *, void *, s32, u8);
 
     Param_80067050 p;
     if (D_80121733 != 0 || (func_80002a48() >= 15000U && func_80012b88() >= 20000)) {
@@ -397,12 +397,12 @@ static inline void spawn_shockwave(s32 type, Frame_80067050 *fr, s32 color, f32 
         p.f8 = type;
         p.fC = s0;
         p.f14 = life;
-        func_800373bc(&func_80064770, &p, 1, 15);
+        actor_create(&actor_shockwave_handler, &p, 1, 15);
     }
 }
 
 void func_80067050(Vec3_80067050 *arg0, Vec3_80067050 *arg1, s32 arg2, f32 arg3, f32 arg4, f32 arg5) {
-    extern void func_80051770(Frame_80067050 *);
+    extern void basis_orthonormalize(Frame_80067050 *);
 
     Frame_80067050 frame;
     frame.pos = *arg0;
@@ -419,12 +419,12 @@ void func_80067050(Vec3_80067050 *arg0, Vec3_80067050 *arg1, s32 arg2, f32 arg3,
     frame.scale.z = 1.0f;
     frame.scale.y = 1.0f;
     frame.scale.x = 1.0f;
-    func_80051770(&frame);
+    basis_orthonormalize(&frame);
     spawn_shockwave(0, &frame, arg2, arg3, arg4, arg5);
 }
 
 static inline void spawn_shockwave_u7(s32 type, Frame_80067184 *fr, s32 color, f32 s0, f32 s1, f32 life) {
-    extern u16 func_800373bc(void *, void *, s32, u8);
+    extern u16 actor_create(void *, void *, s32, u8);
 
     Param_80067184 p;
     if (D_80121733 != 0 || (func_80002a48() >= 15000U && func_80012b88() >= 20000)) {
@@ -434,12 +434,12 @@ static inline void spawn_shockwave_u7(s32 type, Frame_80067184 *fr, s32 color, f
         p.f4 = color;
         p.f8 = type;
         p.f14 = life;
-        func_800373bc(&func_80064770, &p, 1, 15);
+        actor_create(&actor_shockwave_handler, &p, 1, 15);
     }
 }
 
 void func_80067184(s32 arg0, Vec3_80067184 *arg1, Vec3_80067184 *arg2, s32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7) {
-    extern void func_80051770(Frame_80067184 *);
+    extern void basis_orthonormalize(Frame_80067184 *);
 
     Frame_80067184 frame;
     frame.pos = *arg1;
@@ -456,12 +456,12 @@ void func_80067184(s32 arg0, Vec3_80067184 *arg1, Vec3_80067184 *arg2, s32 arg3,
     frame.scale.y = arg6;
     frame.scale.x = 1.0f;
     frame.scale.z = 1.0f;
-    func_80051770(&frame);
+    basis_orthonormalize(&frame);
     spawn_shockwave_u7(arg0, &frame, arg3, arg4, arg5, arg7);
 }
 
 void func_800672c0(s32 arg0, s32 arg1, s32 arg2, f32 arg3, f32 arg4, f32 arg5) {
-    extern u16 func_800373bc(void *, void *, s32, s32);
+    extern u16 actor_create(void *, void *, s32, s32);
 
     UnkArgs_u8 args;
     if (D_80121733 != 0 || (func_80002a48() >= 15000U && func_80012b88() >= 20000)) {
@@ -471,17 +471,17 @@ void func_800672c0(s32 arg0, s32 arg1, s32 arg2, f32 arg3, f32 arg4, f32 arg5) {
         args.f_0x8 = arg0;
         args.f_0xc = arg3;
         args.f_0x14 = arg5;
-        func_800373bc(func_80064770, &args, 1, 15);
+        actor_create(actor_shockwave_handler, &args, 1, 15);
     }
 }
 
-u16 func_80067370(u16 arg0, f32 arg1, s32 arg2, s32 arg3, s32 arg4, u8 arg5, u8 arg6) {
-    extern u16 func_800373bc(void *, void *, s32, u8);
-    extern Obj_80067370 *func_8003750c(u16);
+u16 ribbon_trail_spawn(u16 arg0, f32 arg1, s32 arg2, s32 arg3, s32 arg4, u8 arg5, u8 arg6) {
+    extern u16 actor_create(void *, void *, s32, u8);
+    extern Obj_80067370 *Obj_Get(u16);
     extern s32 D_8012b434;
 
     Param_80067370 p;
-    Obj_80067370 *obj = func_8003750c(arg0);
+    Obj_80067370 *obj = Obj_Get(arg0);
     if (obj != NULL) {
         if (D_80121733 == 0) {
             if (arg0 != func_800613c4(0) && D_8012b434 >= 11) {
@@ -499,24 +499,24 @@ u16 func_80067370(u16 arg0, f32 arg1, s32 arg2, s32 arg3, s32 arg4, u8 arg5, u8 
         p.f8 = -1;
         p.fC = arg1;
         p.f14 = arg4;
-        return func_800373bc(&func_80064b88, &p, 4, obj->prio + 1);
+        return actor_create(&actor_ribbon_trail_handler, &p, 4, obj->prio + 1);
     }
     return 0xFFFF;
 }
 
-u16 func_80067488(u16 arg0, f32 arg1, s32 arg2, char *arg3, u8 arg4, s32 arg5, u8 arg6) {
-    extern u16 func_800373bc(void *, void *, s32, u8);
-    extern Obj_80067488 *func_8003750c(u16);
+u16 ribbon_trail_spawn_hardpoint(u16 arg0, f32 arg1, s32 arg2, char *arg3, u8 arg4, s32 arg5, u8 arg6) {
+    extern u16 actor_create(void *, void *, s32, u8);
+    extern Obj_80067488 *Obj_Get(u16);
     extern s32 D_8012b434;
 
     Param_80067488 p;
     u8 loc[0x30];
-    Obj_80067488 *obj = func_8003750c(arg0);
+    Obj_80067488 *obj = Obj_Get(arg0);
     if (obj != NULL) {
         if (D_80121733 == 0 && arg0 != func_800613c4(0) && D_8012b434 >= 11) {
             return 0xFFFF;
         }
-        if (obj->inst != NULL && func_8004fde0(obj->inst, arg3, arg4, &p.f8, loc, NULL, 0) != 0) {
+        if (obj->inst != NULL && hob_inst_get_hardpoint_indexed(obj->inst, arg3, arg4, &p.f8, loc, NULL, 0) != 0) {
             p.f4 = arg4;
             p.f0 = arg0;
             p.f18 = arg6;
@@ -528,22 +528,22 @@ u16 func_80067488(u16 arg0, f32 arg1, s32 arg2, char *arg3, u8 arg4, s32 arg5, u
             }
             p.fC = arg1;
             p.f14 = arg5;
-            return func_800373bc(&func_80064b88, &p, 4, obj->prio + 1);
+            return actor_create(&actor_ribbon_trail_handler, &p, 4, obj->prio + 1);
         }
     }
     return 0xFFFF;
 }
 
-void func_800675cc(u16 arg0) {
+void ribbon_trail_stop(u16 arg0) {
     s32 temp_a0;
 
     temp_a0 = arg0;
     if (temp_a0 != 0xFFFF) {
-        func_80035cac(temp_a0, 0xC, 0);
+        actor_send_msg(temp_a0, 0xC, 0);
     }
 }
 
-void func_800675f8(Glow_800675f8 *glow) {
+void Sfx_FreeGlows(Glow_800675f8 *glow) {
     if (glow->type == 0xFF) return;
     if (glow->type & 0x80) {
         s32 i;
@@ -552,7 +552,7 @@ void func_800675f8(Glow_800675f8 *glow) {
                 D_8012b43c[D_8012b438++] = glow->more[i].frameSlot;
             }
         }
-        func_8000227c(glow->more);
+        heap_free(glow->more);
         glow->type = 0xFF;
     } else if (glow->frameSlot != 0) {
         D_8012b43c[D_8012b438++] = glow->frameSlot;

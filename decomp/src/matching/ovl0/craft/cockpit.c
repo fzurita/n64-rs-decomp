@@ -492,34 +492,34 @@ extern s32 D_801216e8;
 extern u8 D_801294f6;
 extern u16 D_8012a14e;
 
-extern void func_80003458(void);
-extern void func_800038b8(u8);
-extern f32 func_80016ce0(f32);
+extern void pad_controllers_reset_all(void);
+extern void pad_record_flags_clear_by_channel(u8);
+extern f32 math_scalar_util(f32);
 extern f32 fabsf(f32);
-extern f32 func_800188a4(Vec3f *);
+extern f32 vec3_length(Vec3f *);
 extern void func_80007ff0(void *, s32, s32);
-extern void func_80086958(void *, Vec3f *, Vec3f *, s32);
+extern void sndUpdateEmitter(void *, Vec3f *, Vec3f *, s32);
 extern f32 func_8005cbd0(f32, f32, void *, WorldHit *);
 extern void func_8006bd80(u16, Vec3f *, f32, f32, f32, f32, f32, Vec3f *, f32);
 extern void func_80013f98(Vec3f *, Vec3f *, Vec3f *);
-extern f32 func_80017de4(f32);
+extern f32 math_acos_via_asin_complement(f32);
 extern f32 __sinf(f32);
 extern f32 __cosf(f32);
 extern f64 fabs(f64);
 extern void func_80017edc(void *, f32);
 extern void func_80017f78(void *, f32);
-extern void func_80018014(void *, f32);
-extern void *func_8003750c(u16);
-extern SpawnNode *func_8003eed8(void *);
-extern void func_80051578(Vec3f *, OrientSlot *);
+extern void rot_matrix_angle_fill(void *, f32);
+extern void *Obj_Get(u16);
+extern SpawnNode *Actor_Find(void *);
+extern void matrix_scatter_copy_orthonormalize(Vec3f *, OrientSlot *);
 extern void ovl0_func_800e45a0(void *);
-extern void func_80048958(CraftSlot_u9 *);
+extern void Camera_StartExplodeView(CraftSlot_u9 *);
 extern void func_80066b2c(Vec3f *, Vec3f *, f32, s32, s32, s32);
-extern void func_80066e00(Vec3f *, f32, f32);
+extern void vec3_scale_random_range(Vec3f *, f32, f32);
 extern void func_80066e84(Vec3f *, Vec3f *, f32, f32, f32);
 extern void func_80067184(s32, Vec3f *, void *, void *, f32, f32, f32, f32);
-extern void func_8006c17c(Vec3f *, u16, f32, f32, f32);
-extern void func_8006c388(Vec3f *, f32, f32, f32, f32, f32);
+extern void glow_pulse_spawn_simple(Vec3f *, u16, f32, f32, f32);
+extern void water_splash_spawn(Vec3f *, f32, f32, f32, f32, f32);
 extern void ovl0_func_8009e608(void);
 extern void ovl0_func_800e4590(void *);
 extern void ovl0_func_800edcc8(void);
@@ -528,12 +528,12 @@ extern void func_80048cd0(CraftSlot_u10 *);
 extern u16 func_80063f90(u16, Vec3f *, f32, f32, f32);
 extern void ovl0_func_8009b690(Vec3f *, f32, Vec3f *);
 extern void ovl0_func_800f2268(s32);
-extern f32 func_80017dc0(f32, f32);
+extern f32 float_fmod_wrap(f32, f32);
 extern void ovl0_func_8009b9b0(ObjBody *, f32, u8 *);
 extern s32 func_8004a6ac();
-extern s32 func_80035cac(u16, s32, Msg20 *);
-extern s32 func_8006894c(Vec3 *, f32, f32);
-extern s32 func_8006c0a0(Vec3 *, u16, f32, s32);
+extern s32 actor_send_msg(u16, s32, Msg20 *);
+extern s32 Sfx_SpawnSmokePuff(Vec3 *, f32, f32);
+extern s32 spark_arc_actor_spawn(Vec3 *, u16, f32, s32);
 extern s32 func_8006c2b4(Vec3 *, s32, Vec3 *, f32);
 extern void ovl0_func_800b88c4(void *, Vec3 *, f32);
 extern void ovl0_func_800e1824(s32, s32);
@@ -546,8 +546,8 @@ void ovl0_func_8009f6d0(ObjF6D0 *arg0) {
     f32 f1;
     f32 f2;
 
-    func_80003458();
-    func_800038b8(((u8 *)arg0)[0xBB]);
+    pad_controllers_reset_all();
+    pad_record_flags_clear_by_channel(((u8 *)arg0)[0xBB]);
     arg0->unk1C4 = 0;
     arg0->unk1C0 = -1;
 
@@ -569,7 +569,7 @@ void ovl0_func_8009f6d0(ObjF6D0 *arg0) {
 
 void ovl0_func_8009f8a4(CraftF8A4 *arg0, f32 arg1) {
     extern Slot2A0 D_80128bdc[];
-    extern f32 func_80018960(Vec3f *, Vec3f *);
+    extern f32 three_component_dot_product(Vec3f *, Vec3f *);
     extern void ovl0_func_8009b62c(Vec3f *);
 
     Vec3f v1;
@@ -605,9 +605,9 @@ void ovl0_func_8009f8a4(CraftF8A4 *arg0, f32 arg1) {
     v2.z = 0.0f;
     v2.y = -1.0f;
 
-    dot = func_80018960(&v1, &v2);
+    dot = three_component_dot_product(&v1, &v2);
     {
-        f32 tmp = func_80016ce0(dot) * 57.295780181884766f;
+        f32 tmp = math_scalar_util(dot) * 57.295780181884766f;
         do {
             do {
                 ang = fabsf(tmp);
@@ -625,10 +625,10 @@ void ovl0_func_8009f8a4(CraftF8A4 *arg0, f32 arg1) {
         v2 = arg0->fwd;
         v2.y = 0.0f;
         ovl0_func_8009b62c(&v2);
-        dot = func_80018960(&v2, &v1);
+        dot = three_component_dot_product(&v2, &v1);
         cross = v1.x * v2.z - v1.z * v2.x;
         if (dot < 0.9961946f && ang < 10.0f) {
-            f32 diff = 90.0f - func_80016ce0(dot) * 57.295780181884766f;
+            f32 diff = 90.0f - math_scalar_util(dot) * 57.295780181884766f;
             if (cross < 0.0f) {
                 arg0->unkD8 = diff * arg1;
             } else {
@@ -668,7 +668,7 @@ void ovl0_func_8009fb10(void) {
 
 void ovl0_func_8009fc40(void *arg0) {
     extern s32 func_80003b60(void);
-    extern void func_8005b934(s32, u8, f32, u16);
+    extern void Speech_Queue(s32, u8, f32, u16);
     extern u8 D_80121710;
 
     f32 temp_f0;
@@ -702,7 +702,7 @@ void ovl0_func_8009fc40(void *arg0) {
                         var_s0 = (s32)((D_80121710 != 0xF) ? (temp_f0 + 265.0f) : (temp_f0 + 652.0f));
                     } while (var_s0 == ovl0_D_800fb2a4);
                     if ((var_s0 != ovl0_D_800fb2a4) && (var_s0 != 0x28C)) {
-                        func_8005b934(var_s0, 0x73, 0.0f, 0);
+                        Speech_Queue(var_s0, 0x73, 0.0f, 0);
                         ovl0_D_800fb2a4 = var_s0;
                         ovl0_D_800fb2a0 = 5.0f;
                     }
@@ -729,7 +729,7 @@ void ovl0_func_8009fc40(void *arg0) {
             ovl0_D_800fb2a4 = var_s0;
             break;
         }
-        func_8005b934(var_s0, 0x73, 0.0f, 1);
+        Speech_Queue(var_s0, 0x73, 0.0f, 1);
         ovl0_D_800fb2a0 = 5.0f;
     }
 }
@@ -740,7 +740,7 @@ void ovl0_func_8009fc40(void *arg0) {
         if ((D_80121720 & 0x60) == 0 && ovl0_D_800fe610 == 0) { \
             if ((s)->rumble_prio <= prio || get_pad_record_active_flag((u8)(s)->player) == 0) { \
                 if ((s)->rumble_handle != -1) { \
-                    func_800032d8((s)->rumble_handle); \
+                    sync_acquire_release_cycle((s)->rumble_handle); \
                 } \
                 (s)->rumble_handle = pad_press_record_author((u8)(s)->player, &ovl0_D_800fd7c0[prio]); \
                 if ((s)->rumble_handle != -1) { \
@@ -751,7 +751,7 @@ void ovl0_func_8009fc40(void *arg0) {
     } while (0)
 void ovl0_func_8009ffd8(CraftSlot *arg0, f32 arg1) {
     extern u8 get_pad_record_active_flag(u8);
-    extern void func_800032d8(s32);
+    extern void sync_acquire_release_cycle(s32);
     extern s32 pad_press_record_author(u8, RumbleRec *);
     extern u32 D_80121720;
     extern RumbleRec ovl0_D_800fd7c0[];
@@ -763,7 +763,7 @@ void ovl0_func_8009ffd8(CraftSlot *arg0, f32 arg1) {
     arg0->pos.z += arg0->impulse.z * arg1;
 
     if (arg0->impulse.x != 0.0f || arg0->impulse.y != 0.0f || arg0->impulse.z != 0.0f) {
-        len = func_800188a4(&arg0->impulse);
+        len = vec3_length(&arg0->impulse);
         if (len < 10.0f) {
             PLAY_RUMBLE(arg0, 3);
         } else if (len < 20.0f) {
@@ -776,8 +776,8 @@ void ovl0_func_8009ffd8(CraftSlot *arg0, f32 arg1) {
 }
 
 void ovl0_func_800a0238(ObjA0238 *arg0) {
-    extern s32 func_8005e338(f32, f32, void *);
-    extern void func_800864bc(void *, void *, void *, f32, f32, s32, s32, s32, s32);
+    extern s32 World_GetSurfaceType(f32, f32, void *);
+    extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
     extern CraftSlot_u5 D_80128988[];
     extern s32 D_80128c28;
 
@@ -793,27 +793,27 @@ void ovl0_func_800a0238(ObjA0238 *arg0) {
         return;
     }
     arg0->flag24C = 1;
-    surf = func_8005e338(arg0->pos_x, arg0->pos_z, &D_80128c28);
+    surf = World_GetSurfaceType(arg0->pos_x, arg0->pos_z, &D_80128c28);
     switch (surf) {
         case 0:
         default:
-            func_800864bc(arg0->unk208, &arg0->pos_x, &arg0->vel_x, 18.0f, 0.6f, 15, 125, 125, 80);
+            sndAddEmitter(arg0->unk208, &arg0->pos_x, &arg0->vel_x, 18.0f, 0.6f, 15, 125, 125, 80);
             break;
         case 1:
-            func_800864bc(arg0->unk208, &arg0->pos_x, &arg0->vel_x, 18.0f, 0.6f, 15, 126, 125, 80);
+            sndAddEmitter(arg0->unk208, &arg0->pos_x, &arg0->vel_x, 18.0f, 0.6f, 15, 126, 125, 80);
             break;
     }
 }
 
-void ovl0_func_800a0334(CraftVars *cv, f32 dt, f32 *pitch, f32 *yaw, f32 *roll, u8 *autoPitch, u8 *autoLevel) {
+void Craft_LimitAltitude(CraftVars *cv, f32 dt, f32 *pitch, f32 *yaw, f32 *roll, u8 *autoPitch, u8 *autoLevel) {
     extern PlayerCraft D_80128988[];
     extern u8 D_80128c28[];
     extern f32 ovl0_D_800fd9c8;
     extern void func_800868bc(void *);
-    extern f32 func_8005c7e0(f32, f32, void *, s32);
-    extern void func_800188d0(Vec3f *);
-    extern f32 func_80018960(Vec3f *, Vec3f *);
-    extern void func_800183d4(Quat *, Vec3f *, f32);
+    extern f32 World_GetHeight(f32, f32, void *, s32);
+    extern void hal_VecNormalize(Vec3f *);
+    extern f32 three_component_dot_product(Vec3f *, Vec3f *);
+    extern void drive_trig_pair_step(Quat *, Vec3f *, f32);
     extern void func_8001721c(Quat *, Vec3f *, Vec3f *);
 
     WorldHit ground[2];
@@ -836,11 +836,11 @@ void ovl0_func_800a0334(CraftVars *cv, f32 dt, f32 *pitch, f32 *yaw, f32 *roll, 
     func_80007ff0(&zero, 0, sizeof(Vec3f));
     if (cv->scrapeActive != 0) {
         if (ovl0_D_800fe610 == 0 && (D_80128988[cv->player].flags & 1)) {
-            func_80086958(&cv->emitter, &cv->pos, &cv->fwd, 0x7D);
+            sndUpdateEmitter(&cv->emitter, &cv->pos, &cv->fwd, 0x7D);
         }
     }
 
-    clearance = func_8005c7e0(cv->pos.x, cv->pos.z, D_80128c28, 0) - cv->pos.y;
+    clearance = World_GetHeight(cv->pos.x, cv->pos.z, D_80128c28, 0) - cv->pos.y;
     sfxSize = 0.4f;
     sfxScale = 0.7f;
     scrapeHeight = 0.2f;
@@ -944,9 +944,9 @@ flying_alt:
         if (cv->fwd.y < 0.0f && cv->speed > 0.0f) {
             oldFwd = cv->fwd;
             cv->fwd.y *= t;
-            func_800188d0(&cv->fwd);
+            hal_VecNormalize(&cv->fwd);
             func_80013f98(&axis, &oldFwd, &cv->fwd);
-            func_800183d4(&q, &axis, func_80017de4(func_80018960(&oldFwd, &cv->fwd)) * 57.2957763671875f);
+            drive_trig_pair_step(&q, &axis, math_acos_via_asin_complement(three_component_dot_product(&oldFwd, &cv->fwd)) * 57.2957763671875f);
             func_8001721c(&q, &oldFwd, &cv->fwd);
             oldFwd = cv->up;
             func_8001721c(&q, &oldFwd, &cv->up);
@@ -1011,7 +1011,7 @@ flying_alt:
                             cv->groundNormal[i].z = ground[i].normal.z;
                         }
                     }
-                    func_800188d0(&cv->groundNormal[i]);
+                    hal_VecNormalize(&cv->groundNormal[i]);
                 }
             } else {
                 cv->groundNormal[0] = ground[0].normal;
@@ -1023,13 +1023,13 @@ flying_alt:
                 oldFwd.x = __sinf(*yaw * -0.01745329238474369f);
                 oldFwd.y = 0.0f;
                 oldFwd.z = __cosf(*yaw * -0.01745329238474369f);
-                gp[0] = -func_80016ce0(func_80018960(&cv->groundNormal[0], &oldFwd)) * 57.2957763671875f;
-                gp[1] = -func_80016ce0(func_80018960(&cv->groundNormal[1], &oldFwd)) * 57.2957763671875f;
+                gp[0] = -math_scalar_util(three_component_dot_product(&cv->groundNormal[0], &oldFwd)) * 57.2957763671875f;
+                gp[1] = -math_scalar_util(three_component_dot_product(&cv->groundNormal[1], &oldFwd)) * 57.2957763671875f;
                 tmp = oldFwd.z;
                 oldFwd.z = -oldFwd.x;
                 oldFwd.x = tmp;
-                gr[0] = -func_80016ce0(func_80018960(&cv->groundNormal[0], &oldFwd)) * 57.2957763671875f;
-                gr[1] = -func_80016ce0(func_80018960(&cv->groundNormal[1], &oldFwd)) * 57.2957763671875f;
+                gr[0] = -math_scalar_util(three_component_dot_product(&cv->groundNormal[0], &oldFwd)) * 57.2957763671875f;
+                gr[1] = -math_scalar_util(three_component_dot_product(&cv->groundNormal[1], &oldFwd)) * 57.2957763671875f;
                 gp[0] = gp[0] * 0.6f + gp[1] * 0.4f;
                 gr[0] = -(gr[0] * 0.6f + gr[1] * 0.4f);
             }
@@ -1088,9 +1088,9 @@ flying_alt:
             if (cv->fwd.y > 0.0f && cv->speed > 0.0f) {
                 oldFwd = cv->fwd;
                 cv->fwd.y *= t;
-                func_800188d0(&cv->fwd);
+                hal_VecNormalize(&cv->fwd);
                 func_80013f98(&axis, &oldFwd, &cv->fwd);
-                func_800183d4(&q, &axis, func_80017de4(func_80018960(&oldFwd, &cv->fwd)) * 57.2957763671875f);
+                drive_trig_pair_step(&q, &axis, math_acos_via_asin_complement(three_component_dot_product(&oldFwd, &cv->fwd)) * 57.2957763671875f);
                 func_8001721c(&q, &oldFwd, &cv->fwd);
                 oldFwd = cv->up;
                 func_8001721c(&q, &oldFwd, &cv->up);
@@ -1113,9 +1113,9 @@ flying_alt:
             if (cv->fwd.y > 0.0f && cv->speed > 0.0f) {
                 oldFwd = cv->fwd;
                 cv->fwd.y *= t;
-                func_800188d0(&cv->fwd);
+                hal_VecNormalize(&cv->fwd);
                 func_80013f98(&axis, &oldFwd, &cv->fwd);
-                func_800183d4(&q, &axis, func_80017de4(func_80018960(&oldFwd, &cv->fwd)) * 57.2957763671875f);
+                drive_trig_pair_step(&q, &axis, math_acos_via_asin_complement(three_component_dot_product(&oldFwd, &cv->fwd)) * 57.2957763671875f);
                 func_8001721c(&q, &oldFwd, &cv->fwd);
                 oldFwd = cv->up;
                 func_8001721c(&q, &oldFwd, &cv->up);
@@ -1151,7 +1151,7 @@ NodeA1148 *ovl0_func_800a1148(Vec3f *arg0) {
                 diff.x = arg0->x - node->pos.x;
                 diff.y = arg0->y - node->pos.y;
                 diff.z = arg0->z - node->pos.z;
-                d = func_800188a4(&diff);
+                d = vec3_length(&diff);
                 if (d < best_dist) {
                     best_dist = d;
                     best = node;
@@ -1162,10 +1162,10 @@ NodeA1148 *ovl0_func_800a1148(Vec3f *arg0) {
     return best;
 }
 
-void ovl0_func_800a12a0(CraftObj *arg0, s32 arg1) {
-    extern f32 func_8005c7e0(f32, f32, s32 *, s32);
+void Craft_PlaceAtStart(CraftObj *arg0, s32 arg1) {
+    extern f32 World_GetHeight(f32, f32, s32 *, s32);
     extern void ovl0_func_8009ae20(OrientSlot *, Vec3f *, f32 *);
-    extern void ovl0_func_8009b84c(OrientSlot *, f32, f32, f32);
+    extern void mtx33_from_euler_deg(OrientSlot *, f32, f32, f32);
     extern OrientSlot D_80128bdc[];
     extern s32 D_80128c28;
 
@@ -1173,7 +1173,7 @@ void ovl0_func_800a12a0(CraftObj *arg0, s32 arg1) {
     SpawnNode *node;
 
     if (arg1 == 0 || (node = ovl0_func_800a1148(arg1)) == NULL) {
-        SpawnNode *node2 = func_8003eed8("player_StartPosition");
+        SpawnNode *node2 = Actor_Find("player_StartPosition");
         if (node2 != NULL) {
             arg0->pos.x = node2->pos.x;
             arg0->pos.y = node2->pos.y;
@@ -1193,7 +1193,7 @@ void ovl0_func_800a12a0(CraftObj *arg0, s32 arg1) {
         } else {
             arg0->pos.x = D_80127990.min_x + (D_80127990.max_x - D_80127990.min_x) * 0.5f;
             arg0->pos.z = D_80127990.min_z + (D_80127990.max_z - D_80127990.min_z) * 0.5f;
-            arg0->pos.y = func_8005c7e0(arg0->pos.x, arg0->pos.z, &D_80128c28, 0) - 10.0f;
+            arg0->pos.y = World_GetHeight(arg0->pos.x, arg0->pos.z, &D_80128c28, 0) - 10.0f;
             rot.x = 0.0f;
             rot.y = 0.0f;
             rot.z = 1.0f;
@@ -1210,21 +1210,21 @@ void ovl0_func_800a12a0(CraftObj *arg0, s32 arg1) {
         arg0->pos.z = node->pos.z;
         rot = node->rot;
     }
-    ovl0_func_8009b84c(&D_80128bdc[arg0->player], 0.0f, 0.0f, 0.0f);
+    mtx33_from_euler_deg(&D_80128bdc[arg0->player], 0.0f, 0.0f, 0.0f);
     func_80017edc(&D_80128bdc[arg0->player], rot.x);
     func_80017f78(&D_80128bdc[arg0->player], rot.y);
-    func_80018014(&D_80128bdc[arg0->player], rot.z);
+    rot_matrix_angle_fill(&D_80128bdc[arg0->player], rot.z);
     D_80128bdc[arg0->player].pos.x = arg0->pos.x;
     D_80128bdc[arg0->player].pos.y = arg0->pos.y;
     D_80128bdc[arg0->player].pos.z = arg0->pos.z;
-    func_80051578(&arg0->pos, &D_80128bdc[arg0->player]);
+    matrix_scatter_copy_orthonormalize(&arg0->pos, &D_80128bdc[arg0->player]);
     ovl0_func_8009ae20(&D_80128bdc[arg0->player], &rot, &arg0->unkCC);
-    ovl0_func_800e45a0(func_8003750c(arg0->obj_id));
+    ovl0_func_800e45a0(Obj_Get(arg0->obj_id));
 }
 
 static __inline__ void play_force(CraftSlot_u9 *arg0, s32 eff) {
     extern s32 pad_press_record_author(u8, void *);
-    extern void func_800032d8(s32);
+    extern void sync_acquire_release_cycle(s32);
     extern u8 get_pad_record_active_flag(u8);
     extern s32 ovl0_D_800fd7c0[];
     extern s32 D_80121720[1];
@@ -1232,7 +1232,7 @@ static __inline__ void play_force(CraftSlot_u9 *arg0, s32 eff) {
     if ((D_80121720[0] & 0x60) == 0 && ovl0_D_800fe610 == 0 &&
         (arg0->pad_rec_prio <= eff || !get_pad_record_active_flag(arg0->player))) {
         if (arg0->pad_rec != -1) {
-            func_800032d8(arg0->pad_rec);
+            sync_acquire_release_cycle(arg0->pad_rec);
         }
         arg0->pad_rec = pad_press_record_author(arg0->player, (u8 *)ovl0_D_800fd7c0 + eff * 12);
         if (arg0->pad_rec != -1) {
@@ -1245,11 +1245,11 @@ void ovl0_func_800a1638(CraftSlot_u9 *arg0, u8 arg1) {
     extern s32 func_80003b60(void);
     extern u16 func_800359c8(s32);
     extern void func_80036144(u16);
-    extern void func_80036498(u16);
-    extern u16 func_800375e8(u16);
-    extern void func_80058ba0(Vec3f *, f32);
-    extern f32 func_8005c7e0(f32, f32, s32 *, GroundInfo *);
-    extern s32 func_8005e338(f32, f32, s32 *);
+    extern void List_Free(u16);
+    extern u16 Ref_GetId(u16);
+    extern void ion_spark_spawn(Vec3f *, f32);
+    extern f32 World_GetHeight(f32, f32, s32 *, GroundInfo *);
+    extern s32 World_GetSurfaceType(f32, f32, s32 *);
     extern void func_800868bc(s32 *);
     extern PlayerEntry D_80128988[];
     extern s32 D_80128c28;
@@ -1275,10 +1275,10 @@ void ovl0_func_800a1638(CraftSlot_u9 *arg0, u8 arg1) {
         ovl0_func_8009e608();
         if (arg0->attached_list != 0xFFFF) {
             u16 id;
-            while ((id = func_800375e8(arg0->attached_list)) != 0xFFFF) {
+            while ((id = Ref_GetId(arg0->attached_list)) != 0xFFFF) {
                 func_80036144(id);
             }
-            func_80036498(arg0->attached_list);
+            List_Free(arg0->attached_list);
             arg0->attached_list = 0xFFFF;
         }
         if (arg0->snd_active != 0) {
@@ -1286,7 +1286,7 @@ void ovl0_func_800a1638(CraftSlot_u9 *arg0, u8 arg1) {
             func_800868bc(&arg0->snd_handle);
         }
         arg0->attached_list = func_800359c8(0);
-        func_8005c7e0(arg0->pos.x, arg0->pos.z, &D_80128c28, &ground);
+        World_GetHeight(arg0->pos.x, arg0->pos.z, &D_80128c28, &ground);
         if (ground.y <= arg0->pos.y) {
             arg0->pos.y = ground.y - 0.125f;
         }
@@ -1294,26 +1294,26 @@ void ovl0_func_800a1638(CraftSlot_u9 *arg0, u8 arg1) {
         ovl0_D_800fe60c |= 0x100;
         arg0->status_flags = (arg0->status_flags & 0xFFF6) | 0x190;
         arg0->timer = 0.5f;
-        ovl0_func_800e4590(func_8003750c(arg0->obj_id));
+        ovl0_func_800e4590(Obj_Get(arg0->obj_id));
         arg0->roll_rate = 0;
         cam = D_801298e8[arg0->player].cam;
         diff.x = arg0->pos.x - cam->pos.x;
         diff.y = arg0->pos.y - cam->pos.y;
         diff.z = arg0->pos.z - cam->pos.z;
-        dist = func_800188a4(&diff);
+        dist = vec3_length(&diff);
         if (D_801298e8[arg0->player].cam->mode == 3 ||
             ((cam->flags & 0x10) == 0 && cam->mode == 2 && dist < 0.75f)) {
-            func_80048958(arg0);
+            Camera_StartExplodeView(arg0);
         } else if (cam != &D_801295f8[arg0->player]) {
             if ((cam->flags & 0x10) == 0) {
-                func_80048958(arg0);
+                Camera_StartExplodeView(arg0);
             } else if (cam->unk2 != 4 || cam->unkC0 != &D_801295f8[arg0->player]) {
-                func_80048958(arg0);
+                Camera_StartExplodeView(arg0);
             }
         }
         arg0->unkC0 = 0;
         play_force(arg0, 0xC);
-        func_8005c7e0(arg0->pos.x, arg0->pos.z, &D_80128c28, &ground);
+        World_GetHeight(arg0->pos.x, arg0->pos.z, &D_80128c28, &ground);
         if (ground.y <= arg0->pos.y) {
             arg0->pos.y = ground.y - 0.125f;
         }
@@ -1321,16 +1321,16 @@ void ovl0_func_800a1638(CraftSlot_u9 *arg0, u8 arg1) {
             arg0->snd_active = 0;
             func_800868bc(&arg0->snd_handle);
         }
-        if (arg1 == 1 && func_8005e338(arg0->pos.x, arg0->pos.z, &D_80128c28) == 1) {
-            func_8006c388(&arg0->pos, 0.2f, 2.0f, 2.0f, 4.0f, 1.0f);
+        if (arg1 == 1 && World_GetSurfaceType(arg0->pos.x, arg0->pos.z, &D_80128c28) == 1) {
+            water_splash_spawn(&arg0->pos, 0.2f, 2.0f, 2.0f, 4.0f, 1.0f);
         } else {
-            func_8006c17c(&arg0->pos, arg0->obj_id, 1.875f, 5.625f, 0.2f);
+            glow_pulse_spawn_simple(&arg0->pos, arg0->obj_id, 1.875f, 5.625f, 0.2f);
             func_80067184(0x8002, &arg0->pos, NULL, NULL, 0.1875f, 1.875f, 1.0f, 0.6f);
             func_80067184(0x8001, &arg0->pos, NULL, &color, 0.1875f, 1.875f, 1.0f, 0.4f);
             count = ((s16)func_80003b60() % 3) + 2;
             for (i = 0; i < count; i++) {
                 f32 r = fabsf(((f32)(func_80003b60() & 0x7F) - 64.0f) / 21.333334f + 1.0f);
-                func_80058ba0(&arg0->pos, r);
+                ion_spark_spawn(&arg0->pos, r);
             }
         }
         count = ((s16)func_80003b60() % 5) + 10;
@@ -1339,7 +1339,7 @@ void ovl0_func_800a1638(CraftSlot_u9 *arg0, u8 arg1) {
             f32 b;
             f32 c;
             func_80066b2c(&p, &v, 2.0f, 0x3C, 0, 0);
-            func_80066e00(&v, 3.0f, 4.0f);
+            vec3_scale_random_range(&v, 3.0f, 4.0f);
             a = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 12.8f)) + 12.0);
             b = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 128.0f)) + 0.5);
             c = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 320.0f)) + (f64)0.2f);
@@ -1350,11 +1350,11 @@ void ovl0_func_800a1638(CraftSlot_u9 *arg0, u8 arg1) {
 
 void ovl0_func_800a1cb4(CraftSlot_u10 *arg0) {
     extern s32 pad_press_record_author(u8, void *);
-    extern void func_800032d8(s32);
+    extern void sync_acquire_release_cycle(s32);
     extern u8 get_pad_record_active_flag(u8);
     extern s32 func_80003b60(void);
-    extern f32 func_80018960(Vec3f *, Vec3f *);
-    extern void func_8005b934(s32, u8, f32, u16);
+    extern f32 three_component_dot_product(Vec3f *, Vec3f *);
+    extern void Speech_Queue(s32, u8, f32, u16);
     extern void func_800868bc(s32 *);
     extern void ovl0_func_8009b62c(Vec3f *);
     extern s32 ovl0_D_800fd7c0[];
@@ -1383,7 +1383,7 @@ void ovl0_func_800a1cb4(CraftSlot_u10 *arg0) {
         fwd.x = ((f32 *)((u8 *)ob + arg0->player * sizeof(PlayerEntry_u10)))[2];
         fwd.y = ((f32 *)((u8 *)ob + arg0->player * sizeof(PlayerEntry_u10)))[5];
         fwd.z = ((f32 *)((u8 *)ob + arg0->player * sizeof(PlayerEntry_u10)))[8];
-        if (90.0f - func_80016ce0(func_80018960(&horiz, &fwd)) * 57.29578f > 60.0f &&
+        if (90.0f - math_scalar_util(three_component_dot_product(&horiz, &fwd)) * 57.29578f > 60.0f &&
             D_80128988[arg0->player].craft.orient[5] < 0.0f) {
             s32 r;
             ovl0_func_800a1638(arg0, 0);
@@ -1391,7 +1391,7 @@ void ovl0_func_800a1cb4(CraftSlot_u10 *arg0) {
             if (r >= 3) {
                 r = 2;
             }
-            func_8005b934(D_80121710 != 0xF ? r + 0x116 : r + 0x1FE, 0x73, 0.0f, 0x30);
+            Speech_Queue(D_80121710 != 0xF ? r + 0x116 : r + 0x1FE, 0x73, 0.0f, 0x30);
             return;
         }
         ovl0_func_800edcc8();
@@ -1409,21 +1409,21 @@ void ovl0_func_800a1cb4(CraftSlot_u10 *arg0) {
             if (r >= 3) {
                 r = 2;
             }
-            func_8005b934(D_80121710 != 0xF ? r + 0x116 : r + 0x1FE, 0x73, 0.0f, 0x30);
+            Speech_Queue(D_80121710 != 0xF ? r + 0x116 : r + 0x1FE, 0x73, 0.0f, 0x30);
         }
         arg0->unk18C = 6.0f;
         func_80048cd0(arg0);
         fire_id = func_80063f90(arg0->obj_id, &arg0->pos, 1.0f, 20.0f, 3.0f);
         if (fire_id != 0xFFFF) {
-            func_80035a54(arg0->unk1CC, func_8003750c(fire_id));
+            func_80035a54(arg0->unk1CC, Obj_Get(fire_id));
         }
-        ovl0_func_800e4590(func_8003750c(arg0->obj_id));
+        ovl0_func_800e4590(Obj_Get(arg0->obj_id));
         {
             s32 eff = 0xB;
             if ((D_80121720 & 0x60) == 0 && ovl0_D_800fe610 == 0 &&
                 (arg0->pad_rec_prio <= eff || !get_pad_record_active_flag(arg0->player))) {
                 if (arg0->pad_rec != -1) {
-                    func_800032d8(arg0->pad_rec);
+                    sync_acquire_release_cycle(arg0->pad_rec);
                 }
                 arg0->pad_rec = pad_press_record_author(arg0->player, (u8 *)ovl0_D_800fd7c0 + eff * 12);
                 if (arg0->pad_rec != -1) {
@@ -1439,21 +1439,21 @@ void ovl0_func_800a1cb4(CraftSlot_u10 *arg0) {
 }
 
 static __inline__ void set_sc(Mat3x4 *m, f32 s) {
-    extern void func_800180f0(Mat3x4 *, f32, f32, f32);
+    extern void hal_MtxSetScale(Mat3x4 *, f32, f32, f32);
 
-    func_800180f0(m, s, s, s);
+    hal_MtxSetScale(m, s, s, s);
 }
 
-void ovl0_func_800a2080(CraftObj_u11 *arg0, f32 arg1) {
+void Sfx_DebrisHandler(CraftObj_u11 *arg0, f32 arg1) {
     extern void func_80013c14(OrientSlot *, Mat3x4 *, s32);
     extern void func_8001721c(Quat_u11 *, Vec3f *, Vec3f *);
-    extern void func_800183d4(Quat_u11 *, Vec3f *, f32);
-    extern f32 func_800188d0(Vec3f *);
-    extern void func_800513b0(OrientSlot *, Vec3f *, f32);
-    extern void func_80051770(Vec3f *);
-    extern s32 func_8005e338(f32, f32, s32 *);
-    extern void func_80061124(Vec3f *, f32, f32, s32);
-    extern void func_800864bc(void *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
+    extern void drive_trig_pair_step(Quat_u11 *, Vec3f *, f32);
+    extern f32 hal_VecNormalize(Vec3f *);
+    extern void pose_to_mtx34_scaled(OrientSlot *, Vec3f *, f32);
+    extern void basis_orthonormalize(Vec3f *);
+    extern s32 World_GetSurfaceType(f32, f32, s32 *);
+    extern void shadow_spawn_static_decal(Vec3f *, f32, f32, s32);
+    extern void sndAddEmitter(void *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
     extern void ovl0_func_8009ae20(OrientSlot *, Vec3f *, Vec3f *);
     extern void ovl0_func_8009b62c(Vec3f *);
     extern void ovl0_func_8009b6bc(Vec3f *, Vec3f *, f32, Vec3f *);
@@ -1477,11 +1477,11 @@ void ovl0_func_800a2080(CraftObj_u11 *arg0, f32 arg1) {
         arg0->fwd.y = 0.5f;
     }
     ovl0_func_8009b62c(&arg0->fwd);
-    func_800183d4(&q, &arg0->fwd, arg0->roll_rate * arg1);
+    drive_trig_pair_step(&q, &arg0->fwd, arg0->roll_rate * arg1);
     func_8001721c(&q, &arg0->up, &arg0->up);
     ovl0_func_8009b62c(&arg0->up);
-    func_80051770(&arg0->pos);
-    func_800513b0(orient, &arg0->pos, 1.0f);
+    basis_orthonormalize(&arg0->pos);
+    pose_to_mtx34_scaled(orient, &arg0->pos, 1.0f);
     arg0->vel.x = arg0->speed * arg0->fwd.x;
     arg0->vel.y = arg0->speed * arg0->fwd.y;
     arg0->vel.z = arg0->speed * arg0->fwd.z;
@@ -1491,7 +1491,7 @@ void ovl0_func_800a2080(CraftObj_u11 *arg0, f32 arg1) {
     orient->pos.y = arg0->pos.y;
     orient->pos.z = arg0->pos.z;
     ovl0_func_8009ae20(orient, &tmp_eul, &arg0->eul);
-    func_80051578(&arg0->pos, orient);
+    matrix_scatter_copy_orthonormalize(&arg0->pos, orient);
     if (arg0->timer > 0.0f) {
         arg0->timer -= arg1;
         if (arg0->timer < 0.0f) {
@@ -1503,40 +1503,40 @@ void ovl0_func_800a2080(CraftObj_u11 *arg0, f32 arg1) {
     switch (ovl0_func_800f0ad0(arg0, arg1, &arg0->eul.x, &arg0->eul.y, &arg0->eul.z, &hit_ground)) {
     case 1:
         if (hit_ground == 0) {
-            func_800864bc(NULL, &arg0->pos, &arg0->vel, 20.0f, 0.2f, 0, 0x3D, 0x7A, 0x28);
+            sndAddEmitter(NULL, &arg0->pos, &arg0->vel, 20.0f, 0.2f, 0, 0x3D, 0x7A, 0x28);
         } else {
-            func_800864bc(NULL, &arg0->pos, &arg0->vel, 24.0f, 0.2f, 0, 0xB, 0x73, 0x28);
-            if (func_8005e338(arg0->pos.x, arg0->pos.z, &D_80128c28) != 1) {
+            sndAddEmitter(NULL, &arg0->pos, &arg0->vel, 24.0f, 0.2f, 0, 0xB, 0x73, 0x28);
+            if (World_GetSurfaceType(arg0->pos.x, arg0->pos.z, &D_80128c28) != 1) {
                 arg0->fwd.y = 0.0f;
-                func_800188d0(&arg0->fwd);
+                hal_VecNormalize(&arg0->fwd);
                 arg0->up.x = 0.0f;
                 arg0->up.y = 1.0f;
                 arg0->up.z = 0.0f;
-                func_80051770(&arg0->pos);
-                func_800513b0(&D_80128bdc[arg0->player], &arg0->pos, 1.0f);
-                func_80061124(&arg0->pos, 0.375f, 0.46875f, 0xC);
+                basis_orthonormalize(&arg0->pos);
+                pose_to_mtx34_scaled(&D_80128bdc[arg0->player], &arg0->pos, 1.0f);
+                shadow_spawn_static_decal(&arg0->pos, 0.375f, 0.46875f, 0xC);
             }
         }
         ovl0_func_800a1638(arg0, hit_ground);
         break;
     case 2:
         if (hit_ground == 0) {
-            func_800864bc(NULL, &arg0->pos, &arg0->vel, 20.0f, 0.2f, 0, 0x3D, 0x7A, 0x28);
+            sndAddEmitter(NULL, &arg0->pos, &arg0->vel, 20.0f, 0.2f, 0, 0x3D, 0x7A, 0x28);
         } else {
-            func_800864bc(NULL, &arg0->pos, &arg0->vel, 24.0f, 0.2f, 0, 0xB, 0x73, 0x28);
-            if (func_8005e338(arg0->pos.x, arg0->pos.z, &D_80128c28) != 1) {
+            sndAddEmitter(NULL, &arg0->pos, &arg0->vel, 24.0f, 0.2f, 0, 0xB, 0x73, 0x28);
+            if (World_GetSurfaceType(arg0->pos.x, arg0->pos.z, &D_80128c28) != 1) {
                 arg0->fwd.y = 0.0f;
-                func_800188d0(&arg0->fwd);
+                hal_VecNormalize(&arg0->fwd);
                 arg0->up.x = 0.0f;
                 arg0->up.y = 1.0f;
                 arg0->up.z = 0.0f;
-                func_80051770(&arg0->pos);
-                func_800513b0(&D_80128bdc[arg0->player], &arg0->pos, 1.0f);
-                func_80061124(&arg0->pos, 0.375f, 0.46875f, 0xC);
+                basis_orthonormalize(&arg0->pos);
+                pose_to_mtx34_scaled(&D_80128bdc[arg0->player], &arg0->pos, 1.0f);
+                shadow_spawn_static_decal(&arg0->pos, 0.375f, 0.46875f, 0xC);
             }
         }
         ovl0_func_800a1638(arg0, hit_ground);
-        func_80051770(&arg0->pos);
+        basis_orthonormalize(&arg0->pos);
         break;
     default:
         if (arg0->roll_rate > 0.0f) {
@@ -1552,8 +1552,8 @@ void ovl0_func_800a2080(CraftObj_u11 *arg0, f32 arg1) {
         }
         break;
     }
-    func_80051770(&arg0->pos);
-    func_800513b0(orient, &arg0->pos, 1.0f);
+    basis_orthonormalize(&arg0->pos);
+    pose_to_mtx34_scaled(orient, &arg0->pos, 1.0f);
     o2 = &D_80128bdc[arg0->player];
     o2->pos.x = arg0->pos.x;
     o2->pos.y = arg0->pos.y;
@@ -1570,10 +1570,10 @@ void ovl0_func_800a2080(CraftObj_u11 *arg0, f32 arg1) {
 void ovl0_func_800a261c(CraftObj_u12 *arg0, f32 arg1) {
     extern void func_80013c14(OrientSlot_u12 *, Mat3x4 *, s32);
     extern void func_8001721c(Quat_u12 *, Vec3f *, Vec3f *);
-    extern void func_800183d4(Quat_u12 *, Vec3f *, f32);
-    extern void func_800513b0(OrientSlot_u12 *, Vec3f *, f32);
-    extern void func_80051770(Vec3f *);
-    extern f32 func_8005c7e0(f32, f32, s32 *, GroundInfo *);
+    extern void drive_trig_pair_step(Quat_u12 *, Vec3f *, f32);
+    extern void pose_to_mtx34_scaled(OrientSlot_u12 *, Vec3f *, f32);
+    extern void basis_orthonormalize(Vec3f *);
+    extern f32 World_GetHeight(f32, f32, s32 *, GroundInfo *);
     extern void ovl0_func_8009b62c(Vec3f *);
     extern OrientSlot_u12 D_80128bdc[];
     extern s32 D_80128c28;
@@ -1591,8 +1591,8 @@ void ovl0_func_800a261c(CraftObj_u12 *arg0, f32 arg1) {
             arg0->status_flags = (arg0->status_flags & 0xFFE6) | 0x20;
             arg0->speed = 0.0f;
             arg0->timer = 20.0f;
-            func_80051770(&arg0->pos);
-            func_8005c7e0(arg0->pos.x, arg0->pos.z, &D_80128c28, &ground);
+            basis_orthonormalize(&arg0->pos);
+            World_GetHeight(arg0->pos.x, arg0->pos.z, &D_80128c28, &ground);
             if (ground.y <= arg0->pos.y) {
                 arg0->pos.y = ground.y - 0.125f;
             }
@@ -1608,23 +1608,23 @@ void ovl0_func_800a261c(CraftObj_u12 *arg0, f32 arg1) {
             arg0->pos.x += arg0->vel.x * arg1;
             arg0->pos.z += arg0->vel.z * arg1;
             ovl0_func_8009b690(&arg0->vel, 0.75f, &arg0->vel);
-            if (func_800188a4(&arg0->vel) < 0.025f) {
+            if (vec3_length(&arg0->vel) < 0.025f) {
                 arg0->vel.x = 0.0f;
                 arg0->vel.y = 0.0f;
                 arg0->vel.z = 0.0f;
                 arg0->unkE8 = 0.0f;
             }
         }
-        func_8005c7e0(arg0->pos.x, arg0->pos.z, &D_80128c28, &ground);
+        World_GetHeight(arg0->pos.x, arg0->pos.z, &D_80128c28, &ground);
         if (ground.y <= arg0->pos.y) {
             arg0->pos.y = ground.y - 0.125f;
         }
         ovl0_func_8009b62c(&arg0->fwd);
-        func_800183d4(&q, &arg0->fwd, 0.0f);
+        drive_trig_pair_step(&q, &arg0->fwd, 0.0f);
         func_8001721c(&q, &arg0->up, &arg0->up);
         ovl0_func_8009b62c(&arg0->up);
-        func_80051770(&arg0->pos);
-        func_800513b0(orient, &arg0->pos, 1.0f);
+        basis_orthonormalize(&arg0->pos);
+        pose_to_mtx34_scaled(orient, &arg0->pos, 1.0f);
         o2 = &D_80128bdc[arg0->player];
         o2->pos.x = arg0->pos.x;
         o2->pos.y = arg0->pos.y;
@@ -1660,7 +1660,7 @@ static __inline__ s32 pick_snd(s32 a, s32 b) {
 }
 
 static __inline__ u8 play_once(s32 snd, u16 prio) {
-    extern void func_8005b934(s32, u8, f32, u16);
+    extern void Speech_Queue(s32, u8, f32, u16);
     extern s32 ovl0_D_800fd330[14];
     extern u8 ovl0_D_800fd370[14];
     extern u8 D_80121710;
@@ -1680,9 +1680,9 @@ static __inline__ u8 play_once(s32 snd, u16 prio) {
         }
     }
     if ((D_80121710 != 0xF && snd == 0x104) || (D_80121710 == 0xF && snd == 0x28C)) {
-        func_8005b934(snd, 0x78, 0.0f, prio);
+        Speech_Queue(snd, 0x78, 0.0f, prio);
     } else {
-        func_8005b934(snd, 0x73, 0.0f, prio);
+        Speech_Queue(snd, 0x73, 0.0f, prio);
     }
     ovl0_D_800fb2a4 = snd;
     ovl0_D_800fb2a0 = 5.0f;
@@ -1752,13 +1752,13 @@ static __inline__ void Craft_PlayForceEffect(CraftVars_u14 *cv, s32 effect) {
     extern GameInfo D_80121710;
     extern ForceEffect ovl0_D_800fd7c0[];
     extern u8 get_pad_record_active_flag(u8);
-    extern void func_800032d8(s32);
+    extern void sync_acquire_release_cycle(s32);
     extern s32 pad_press_record_author(u8, ForceEffect *);
 
     if (!(D_80121710.flags & 0x60) && ovl0_D_800fe610 == 0) {
         if (cv->ffPrio <= effect || !get_pad_record_active_flag((u8)cv->player)) {
             if (cv->ffHandle != -1) {
-                func_800032d8(cv->ffHandle);
+                sync_acquire_release_cycle(cv->ffHandle);
             }
             cv->ffHandle = pad_press_record_author((u8)cv->player, &ovl0_D_800fd7c0[effect]);
             if (cv->ffHandle != -1) {
@@ -1771,16 +1771,16 @@ static __inline__ void Craft_PlayForceEffect(CraftVars_u14 *cv, s32 effect) {
 static __inline__ void Craft_SayHitComment(void) {
     extern GameInfo D_80121710;
     extern s16 func_80003b60(void);
-    extern void func_8005b934(s32, s32, s32, s32);
+    extern void Speech_Queue(s32, s32, s32, s32);
 
     s32 r = func_80003b60() & 3;
     if (r >= 3) {
         r = 2;
     }
     if (D_80121710.level != 0xF) {
-        func_8005b934(r + 0x116, 0x73, 0, 0x30);
+        Speech_Queue(r + 0x116, 0x73, 0, 0x30);
     } else {
-        func_8005b934(r + 0x1FE, 0x73, 0, 0x30);
+        Speech_Queue(r + 0x1FE, 0x73, 0, 0x30);
     }
 }
 
@@ -1796,25 +1796,25 @@ static __inline__ u8 Craft_InCrashGrace(CraftVars_u14 *cv) {
 }
 
 static __inline__ void Craft_PlayCrashSound(CraftVars_u14 *cv, s32 heavy) {
-    extern void func_800864bc(s32, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
+    extern void sndAddEmitter(s32, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
 
     if (heavy) {
-        func_800864bc(0, &cv->body.pos, &cv->body.vel, 20.0f, 0.2f, 0, 0x3D, 0x7A, 0x28);
+        sndAddEmitter(0, &cv->body.pos, &cv->body.vel, 20.0f, 0.2f, 0, 0x3D, 0x7A, 0x28);
     } else {
-        func_800864bc(0, &cv->body.pos, &cv->body.vel, 24.0f, 0.2f, 0, 0xB, 0x73, 0x28);
+        sndAddEmitter(0, &cv->body.pos, &cv->body.vel, 24.0f, 0.2f, 0, 0xB, 0x73, 0x28);
     }
 }
 
 static __inline__ void Craft_PlayWindSound(CraftVars_u14 *cv) {
-    extern void func_800864bc(s32, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
+    extern void sndAddEmitter(s32, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
 
-    func_800864bc(0, &cv->body.pos, &cv->body.vel, 24.0f, 0.5f, 0, 0x21, 0x7E, 0x32);
+    sndAddEmitter(0, &cv->body.pos, &cv->body.vel, 24.0f, 0.5f, 0, 0x21, 0x7E, 0x32);
 }
 
 static __inline__ void Mtx_SetUniformScale(Matrix3x4 *m, f32 s) {
-    extern void func_800180f0(Matrix3x4 *, f32, f32, f32);
+    extern void hal_MtxSetScale(Matrix3x4 *, f32, f32, f32);
 
-    func_800180f0(m, s, s, s);
+    hal_MtxSetScale(m, s, s, s);
 }
 
 void ovl0_func_800a31e0(CraftVars_u14 *cv, f32 dt) {
@@ -1824,15 +1824,15 @@ void ovl0_func_800a31e0(CraftVars_u14 *cv, f32 dt) {
     extern PlayerCraft_u14 D_80128988[];
     extern CtrlBindings ovl0_D_800fda08[];
     extern s32 D_80128c28;
-    extern f32 func_80018960(Vec3f *, Vec3f *);
-    extern void func_800188d0(Vec3f *);
+    extern f32 three_component_dot_product(Vec3f *, Vec3f *);
+    extern void hal_VecNormalize(Vec3f *);
     extern void ovl0_func_8009b62c(Vec3f *);
     extern u8 ovl0_func_800f0ad0(CraftVars_u14 *, f32, f32 *, f32 *, f32 *, u8 *);
-    extern s32 func_8005e338(f32, f32, s32 *);
-    extern void func_80051770(ObjBody *);
-    extern void func_800513b0(Matrix3x4 *, ObjBody *, f32);
-    extern void func_80061124(ObjBody *, f32, f32, s32);
-    extern void ovl0_func_8009b84c(Matrix3x4 *, f32, f32, f32);
+    extern s32 World_GetSurfaceType(f32, f32, s32 *);
+    extern void basis_orthonormalize(ObjBody *);
+    extern void pose_to_mtx34_scaled(Matrix3x4 *, ObjBody *, f32);
+    extern void shadow_spawn_static_decal(ObjBody *, f32, f32, s32);
+    extern void mtx33_from_euler_deg(Matrix3x4 *, f32, f32, f32);
     extern void func_80013c14(Matrix3x4 *, Matrix3x4 *, Matrix3x4 *);
     extern void ovl0_func_8009b6bc(ObjBody *, ObjBody *, f32, Vec3f *);
 
@@ -1921,7 +1921,7 @@ void ovl0_func_800a31e0(CraftVars_u14 *cv, f32 dt) {
     }
 
     if (D_80128988[cv->player].statusFlags & 8) {
-        ovl0_func_800a2080(cv, dt);
+        Sfx_DebrisHandler(cv, dt);
         return;
     }
     if (D_80128988[cv->player].statusFlags & 0x10) {
@@ -1965,7 +1965,7 @@ void ovl0_func_800a31e0(CraftVars_u14 *cv, f32 dt) {
     b.x = 0.0f;
     b.y = -1.0f;
     b.z = 0.0f;
-    if (func_80018960(&a, &b) > 0.0f) {
+    if (three_component_dot_product(&a, &b) > 0.0f) {
         rightDown = 1;
     }
 
@@ -1997,13 +1997,13 @@ void ovl0_func_800a31e0(CraftVars_u14 *cv, f32 dt) {
                 fwd.y = m->m[5];
                 fwd.z = m->m[8];
                 func_80013f98(&levelLeft, &levelUp, &fwd);
-                func_800188d0(&levelLeft);
+                hal_VecNormalize(&levelLeft);
                 func_80013f98(&levelUp, &fwd, &levelLeft);
-                func_800188d0(&levelUp);
+                hal_VecNormalize(&levelUp);
                 right.x = m->m[0];
                 right.y = m->m[3];
                 right.z = m->m[6];
-                bank = (-func_80016ce0(func_80018960(&right, &levelUp)) * 180.0f) / 3.1415927f;
+                bank = (-math_scalar_util(three_component_dot_product(&right, &levelUp)) * 180.0f) / 3.1415927f;
                 if (fabs(bank) >= cv->bankLimit) {
                     yawRate *= 0.5f;
                 }
@@ -2076,7 +2076,7 @@ void ovl0_func_800a31e0(CraftVars_u14 *cv, f32 dt) {
     b.x = m->m[2];
     b.y = m->m[5];
     b.z = m->m[8];
-    pitchDeg = 90.0f - func_80016ce0(func_80018960(&a, &b)) * 57.29578f;
+    pitchDeg = 90.0f - math_scalar_util(three_component_dot_product(&a, &b)) * 57.29578f;
 
     if (!(D_80121710.playerCtrlFlags[cv->player] & 1)) {
         ovl0_D_800fb2a9 = 0;
@@ -2123,7 +2123,7 @@ void ovl0_func_800a31e0(CraftVars_u14 *cv, f32 dt) {
     cv->pitchRate -= bankPull;
 
     ovl0_func_8009f8a4(cv, dt);
-    ovl0_func_800a0334(cv, dt, &pitch0, &yaw0, &roll0, &ovl0_D_800fb2a9, &autoLevel);
+    Craft_LimitAltitude(cv, dt, &pitch0, &yaw0, &roll0, &ovl0_D_800fb2a9, &autoLevel);
 
     if (D_80128988[cv->player].statusFlags & 2) {
         ovl0_D_800fb2a9 = 1;
@@ -2143,13 +2143,13 @@ void ovl0_func_800a31e0(CraftVars_u14 *cv, f32 dt) {
     fwd.y = m->m[5];
     fwd.z = m->m[8];
     func_80013f98(&levelLeft, &levelUp, &fwd);
-    func_800188d0(&levelLeft);
+    hal_VecNormalize(&levelLeft);
     func_80013f98(&levelUp, &fwd, &levelLeft);
-    func_800188d0(&levelUp);
+    hal_VecNormalize(&levelUp);
     right.x = m->m[0];
     right.y = m->m[3];
     right.z = m->m[6];
-    bank = (-func_80016ce0(func_80018960(&right, &levelUp)) * 180.0f) / 3.1415927f;
+    bank = (-math_scalar_util(three_component_dot_product(&right, &levelUp)) * 180.0f) / 3.1415927f;
 
     ovl0_func_8009ffd8(cv, dt);
 
@@ -2171,7 +2171,7 @@ void ovl0_func_800a31e0(CraftVars_u14 *cv, f32 dt) {
                     Craft_PlayCrashSound(cv, 1);
                     Craft_PlayForceEffect(cv, 7);
                 } else {
-                    f32 d = func_80018960(&a, &cv->body.fwd);
+                    f32 d = three_component_dot_product(&a, &cv->body.fwd);
                     if (d > 0.9961946f) {
                         Craft_PlayForceEffect(cv, 4);
                     } else if (d > 0.9659258f) {
@@ -2191,21 +2191,21 @@ void ovl0_func_800a31e0(CraftVars_u14 *cv, f32 dt) {
                     Craft_PlayCrashSound(cv, 1);
                 } else {
                     Craft_PlayCrashSound(cv, 0);
-                    if (func_8005e338(cv->body.pos.x, cv->body.pos.z, &D_80128c28) != 1) {
+                    if (World_GetSurfaceType(cv->body.pos.x, cv->body.pos.z, &D_80128c28) != 1) {
                         cv->body.fwd.y = 0.0f;
-                        func_800188d0(&cv->body.fwd);
+                        hal_VecNormalize(&cv->body.fwd);
                         cv->body.up.x = 0.0f;
                         cv->body.up.y = 1.0f;
                         cv->body.up.z = 0.0f;
-                        func_80051770(&cv->body);
-                        func_800513b0(&D_80128988[cv->player].orient, &cv->body, 1.0f);
-                        func_80061124(&cv->body, 0.375f, 0.46875f, 0xC);
+                        basis_orthonormalize(&cv->body);
+                        pose_to_mtx34_scaled(&D_80128988[cv->player].orient, &cv->body, 1.0f);
+                        shadow_spawn_static_decal(&cv->body, 0.375f, 0.46875f, 0xC);
                     }
                 }
                 ovl0_func_800a1638(cv, groundHit);
                 Craft_SayHitComment();
                 ovl0_func_800f2268(0);
-                func_80051770(&cv->body);
+                basis_orthonormalize(&cv->body);
             }
             break;
     }
@@ -2233,7 +2233,7 @@ void ovl0_func_800a31e0(CraftVars_u14 *cv, f32 dt) {
         b.x = m->m[2];
         b.y = m->m[5];
         b.z = m->m[8];
-        pitchDeg = 90.0f - func_80016ce0(func_80018960(&a, &b)) * 57.29578f;
+        pitchDeg = 90.0f - math_scalar_util(three_component_dot_product(&a, &b)) * 57.29578f;
         if (cv->body.fwd.y < 0.0f) {
             cv->pitchRate = pitchDeg * cv->pitchRecoverRate * dt;
         } else {
@@ -2290,11 +2290,11 @@ void ovl0_func_800a31e0(CraftVars_u14 *cv, f32 dt) {
     }
 
     cv->angles.x = yaw0 + cv->yawRate;
-    cv->angles.x = func_80017dc0(cv->angles.x + 180.0f, 360.0f) - 180.0f;
+    cv->angles.x = float_fmod_wrap(cv->angles.x + 180.0f, 360.0f) - 180.0f;
     cv->angles.y = pitch0 + cv->pitchRate;
-    cv->angles.y = func_80017dc0(cv->angles.y + 180.0f, 360.0f) - 180.0f;
+    cv->angles.y = float_fmod_wrap(cv->angles.y + 180.0f, 360.0f) - 180.0f;
     cv->angles.z = roll0 + cv->rollRate;
-    cv->angles.z = func_80017dc0(cv->angles.z + 180.0f, 360.0f) - 180.0f;
+    cv->angles.z = float_fmod_wrap(cv->angles.z + 180.0f, 360.0f) - 180.0f;
 
     a.x = m->m[2];
     a.y = m->m[5];
@@ -2303,7 +2303,7 @@ void ovl0_func_800a31e0(CraftVars_u14 *cv, f32 dt) {
     b.y = -1.0f;
     b.z = 0.0f;
     {
-        f32 climb = func_80016ce0(func_80018960(&a, &b)) * 57.29578f;
+        f32 climb = math_scalar_util(three_component_dot_product(&a, &b)) * 57.29578f;
         if (climb > cv->pitchLimit && cv->pitchRate < 0.0f) {
             cv->pitchRate = 0.0f;
             cv->angles.y = pitch0;
@@ -2317,7 +2317,7 @@ void ovl0_func_800a31e0(CraftVars_u14 *cv, f32 dt) {
     switch (cv->craftType) {
         case 3:
         case 4:
-            ovl0_func_8009b84c(m, cv->angles.x, cv->angles.y, 0.0f);
+            mtx33_from_euler_deg(m, cv->angles.x, cv->angles.y, 0.0f);
             break;
         case 0:
         case 1:
@@ -2327,14 +2327,14 @@ void ovl0_func_800a31e0(CraftVars_u14 *cv, f32 dt) {
         case 7:
         case 8:
         default:
-            ovl0_func_8009b84c((Matrix3x4 *)&rot, cv->yawRate, cv->pitchRate, cv->rollRate);
+            mtx33_from_euler_deg((Matrix3x4 *)&rot, cv->yawRate, cv->pitchRate, cv->rollRate);
             func_80013c14(m, (Matrix3x4 *)&rot, m);
             break;
     }
     switch (cv->craftType) {
         case 3:
         case 4:
-            ovl0_func_8009b84c((Matrix3x4 *)&rot, 0.0f, 0.0f, cv->angles.z);
+            mtx33_from_euler_deg((Matrix3x4 *)&rot, 0.0f, 0.0f, cv->angles.z);
             func_80013c14(m, (Matrix3x4 *)&rot, m);
             break;
     }
@@ -2380,11 +2380,11 @@ void ovl0_func_800a4d84(void *arg0) {
     ovl0_D_800fdb98[*(s32 *)((s8 *)arg0 + 0xB8)] |= ovl0_D_800fda08[*(s32 *)((s8 *)arg0 + 0xB8)].f1E;
 }
 
-void ovl0_func_800a4e48(ArgA4 *arg0) {
+void Craft_InitSpeed(ArgA4 *arg0) {
     extern s32 func_800359c8();
     extern s32 func_80036144();
-    extern void func_80036498();
-    extern u16 func_800375e8();
+    extern void List_Free();
+    extern u16 Ref_GetId();
     extern s32 func_800868bc();
     extern S_121710 D_80121710;
     extern ElemA4 D_80128988[];
@@ -2392,7 +2392,7 @@ void ovl0_func_800a4e48(ArgA4 *arg0) {
     f32 var_f0; s32 temp_a0; u16 temp_v1;
     ovl0_D_800fb2a0 = 0.0f; ovl0_D_800fb2a4 = -1; arg0->f_0x28 = 0; arg0->f_0x2C = 0; arg0->f_0x30 = 0; ovl0_D_800fb2a8 = 1;
     if (!(D_80128988[arg0->f_0xB8].f_0x184 & 0x40)) { arg0->f_0x1C8 = 2; arg0->f_0x184 = 0.0f; arg0->f_0x15C = 0; arg0->f_0x1CC = 0xFFFFU; } else { arg0->f_0x184 = 2.0f; }
-    if (arg0->f_0x1CC != 0xFFFF) { do { temp_a0 = func_800375e8(arg0->f_0x1CC) & 0xFFFF; if (temp_a0 == 0xFFFF) break; func_80036144(temp_a0); } while (1); func_80036498(arg0->f_0x1CC); arg0->f_0x1CC = 0xFFFFU; }
+    if (arg0->f_0x1CC != 0xFFFF) { do { temp_a0 = Ref_GetId(arg0->f_0x1CC) & 0xFFFF; if (temp_a0 == 0xFFFF) break; func_80036144(temp_a0); } while (1); List_Free(arg0->f_0x1CC); arg0->f_0x1CC = 0xFFFFU; }
     if (arg0->f_0x24C != 0) { arg0->f_0x24C = 0U; func_800868bc((unsigned char *)(arg0) + 0x208); }
     arg0->f_0x1CC = func_800359c8(0);
     if (D_80121710.fC[arg0->f_0xB8] & 0x200) { arg0->f_0x16C = 2.0f; } else { arg0->f_0x16C = 1.0f; }
@@ -2417,12 +2417,12 @@ void ovl0_func_800a4e48(ArgA4 *arg0) {
 
 void ovl0_func_800a5098(void *arg0, ArgA5 *arg1) {
     extern s32 pad_press_record_author(u8, void *);
-    extern s32 func_800032d8(s32);
+    extern s32 sync_acquire_release_cycle(s32);
     extern u8 get_pad_record_active_flag(u8);
-    extern f32 func_80018960(Vec3 *, void *);
-    extern s32 func_80058ba0(Vec3 *, f32);
+    extern f32 three_component_dot_product(Vec3 *, void *);
+    extern s32 ion_spark_spawn(Vec3 *, f32);
     extern void ovl0_func_8009b62c(Vec3 *);
-    extern s32 func_800864bc(s32, void *, void *, f32, f32, s32, s32, s32, s32);
+    extern s32 sndAddEmitter(s32, void *, void *, f32, f32, s32, s32, s32, s32);
     extern s32 ovl0_D_800fd7c0;
     extern S_121710 D_80121710;
     extern s32 D_80121720;
@@ -2444,7 +2444,7 @@ void ovl0_func_800a5098(void *arg0, ArgA5 *arg1) {
         temp_a0 = *(s32 *)((s8 *)arg0 + 0xB8);
         if (!(D_80121710.fC[temp_a0] & 0x800000) && !(D_80128988[temp_a0].f_0x184 & 0x78)) {
             if (temp_s2 != NULL) {
-                func_800864bc(0, (u8 *)arg0 + 4, (u8 *)arg0 + 0x28, 24.0f, 0.6f, 0, 0x1A, 0x7F, 0x5A);
+                sndAddEmitter(0, (u8 *)arg0 + 4, (u8 *)arg0 + 0x28, 24.0f, 0.6f, 0, 0x1A, 0x7F, 0x5A);
                 switch (*(u16 *)((s8 *)arg0 + 0xB4)) {
                 case 0:
                 case 2:
@@ -2469,15 +2469,15 @@ void ovl0_func_800a5098(void *arg0, ArgA5 *arg1) {
                 case 0xB:
                 case 0xD:
                     func_8006c2b4(temp_s2, 0, &sp58, -0.1f);
-                    func_80058ba0(&sp58, var_f20 * 0.6f);
+                    ion_spark_spawn(&sp58, var_f20 * 0.6f);
                     break;
                 case 0xC:
                     func_8006c2b4(temp_s2, 0, &sp58, -0.1f);
-                    func_8006c0a0(&sp58, 0xFFFF, var_f20 * 0.5f, 0);
+                    spark_arc_actor_spawn(&sp58, 0xFFFF, var_f20 * 0.5f, 0);
                     break;
                 default:
                     func_8006c2b4(temp_s2, 0, &sp58, -0.1f);
-                    func_8006894c(&sp58, var_f20 * 0.04f, 0.02f);
+                    Sfx_SpawnSmokePuff(&sp58, var_f20 * 0.04f, 0.02f);
                     break;
                 }
             }
@@ -2492,7 +2492,7 @@ void ovl0_func_800a5098(void *arg0, ArgA5 *arg1) {
             if (!(D_80121720 & 0x60) && ovl0_D_800fe610 == 0 && (ovl0_D_800fe610 >= *(s32 *)((s8 *)arg0 + 0x1C4) || !get_pad_record_active_flag(*(u8 *)((s8 *)arg0 + 0xBB)))) {
                 temp_a0_2 = *(s32 *)((s8 *)arg0 + 0x1C0);
                 if (temp_a0_2 != -1) {
-                    func_800032d8(temp_a0_2);
+                    sync_acquire_release_cycle(temp_a0_2);
                 }
                 temp_v0 = pad_press_record_author(*(u8 *)((s8 *)arg0 + 0xBB), &ovl0_D_800fd7c0);
                 *(s32 *)((s8 *)arg0 + 0x1C0) = temp_v0;
@@ -2511,7 +2511,7 @@ void ovl0_func_800a5098(void *arg0, ArgA5 *arg1) {
                     *(f32 *)((s8 *)arg0 + 0x14C) -= *(f32 *)((s8 *)arg0 + 0x148) * var_f20_2;
                 }
                 ovl0_func_8009b62c(&sp28);
-                if (func_80018960(&sp28, (u8 *)arg0 + 0x10) > 0.0f) {
+                if (three_component_dot_product(&sp28, (u8 *)arg0 + 0x10) > 0.0f) {
                     *(f32 *)((s8 *)arg0 + 0x13C) += *(f32 *)((s8 *)arg0 + 0x138) * var_f20_2;
                 } else {
                     *(f32 *)((s8 *)arg0 + 0x13C) -= *(f32 *)((s8 *)arg0 + 0x138) * var_f20_2;
@@ -2520,14 +2520,14 @@ void ovl0_func_800a5098(void *arg0, ArgA5 *arg1) {
             }
             ovl0_func_800e1824(0, 0);
             sp38.f18 = 0xB;
-            func_80035cac(D_8012a14e, 9, &sp38);
+            actor_send_msg(D_8012a14e, 9, &sp38);
         }
     }
 }
 
 void ovl0_func_800a54d8(CraftRec *arg0, s32 arg1) {
     extern s32 pad_press_record_author(s32, PadRecEntry *);
-    extern void func_800032d8(s32);
+    extern void sync_acquire_release_cycle(s32);
     extern s32 get_pad_record_active_flag(s32);
     extern PadRecEntry ovl0_D_800fd7c0[];
     extern s32 D_80121720;
@@ -2544,7 +2544,7 @@ void ovl0_func_800a54d8(CraftRec *arg0, s32 arg1) {
         return;
     }
     if (arg0->rec_handle != -1) {
-        func_800032d8(arg0->rec_handle);
+        sync_acquire_release_cycle(arg0->rec_handle);
     }
     res = pad_press_record_author(arg0->pad_idx, &ovl0_D_800fd7c0[arg1]);
     arg0->rec_handle = res;
@@ -2554,29 +2554,29 @@ void ovl0_func_800a54d8(CraftRec *arg0, s32 arg1) {
 }
 
 void ovl0_func_800a5598(void *arg0) {
-    extern s32 func_800032d8();
+    extern s32 sync_acquire_release_cycle();
 
     s32 temp_a0;
 
     temp_a0 = (*(s32 *)((s8 *)(arg0) + (0x1C0)));
     if (temp_a0 != -1) {
-        func_800032d8(temp_a0);
+        sync_acquire_release_cycle(temp_a0);
         (*(s32 *)((s8 *)(arg0) + (0x1C0))) = -1;
     }
 }
 
 void ovl0_func_800a55dc(s32 arg0, s32 arg1) {
-    extern void func_8005b934(s32, s32, s32, s32);
+    extern void Speech_Queue(s32, s32, s32, s32);
 
     if ((arg0 != ovl0_D_800fb2a4) && (arg0 != 0x28C)) {
-        func_8005b934(arg0, 0x73, 0, arg1 & 0xFFFF);
+        Speech_Queue(arg0, 0x73, 0, arg1 & 0xFFFF);
         ovl0_D_800fb2a4 = arg0;
         ovl0_D_800fb2a0 = 5.0f;
     }
 }
 
 s32 ovl0_func_800a5640(s32 arg0, u16 arg1) {
-    extern void func_8005b934(s32, u8, f32, u16);
+    extern void Speech_Queue(s32, u8, f32, u16);
     extern s32 ovl0_D_800fd330[];
     extern u8 ovl0_D_800fd370[];
     extern u8 D_80121710;
@@ -2607,9 +2607,9 @@ loop:
     }
 found:
     if ((D_80121710 != 0xF && arg0 == 0x104) || (D_80121710 == 0xF && arg0 == 0x28C)) {
-        func_8005b934(arg0, 0x78, 0.0f, arg1);
+        Speech_Queue(arg0, 0x78, 0.0f, arg1);
     } else {
-        func_8005b934(arg0, 0x73, 0.0f, arg1);
+        Speech_Queue(arg0, 0x73, 0.0f, arg1);
     }
     ovl0_D_800fb2a4 = arg0;
     ovl0_D_800fb2a0 = 5.0f;
@@ -2649,21 +2649,21 @@ void ovl0_func_800a577c(s32 arg0, Vec3 *arg1) {
 
 void ovl0_func_800a57c0(void *arg0) {
     extern s32 func_80036144();
-    extern s32 func_80036498();
-    extern s32 func_800375e8();
+    extern s32 List_Free();
+    extern s32 Ref_GetId();
     extern s32 func_800868bc();
 
     s32 temp_a0;
 
     if ((*(u16 *)((s8 *)(arg0) + (0x1CC))) != 0xFFFF) {
         do {
-            temp_a0 = func_800375e8((*(u16 *)((s8 *)(arg0) + (0x1CC)))) & 0xFFFF;
+            temp_a0 = Ref_GetId((*(u16 *)((s8 *)(arg0) + (0x1CC)))) & 0xFFFF;
             if (temp_a0 == 0xFFFF) {
                 break;
             }
             func_80036144(temp_a0);
         } while (1);
-        func_80036498((*(u16 *)((s8 *)(arg0) + (0x1CC))));
+        List_Free((*(u16 *)((s8 *)(arg0) + (0x1CC))));
         (*(u16 *)((s8 *)(arg0) + (0x1CC))) = 0xFFFFU;
     }
     if ((*(u8 *)((s8 *)(arg0) + (0x24C))) != 0) {

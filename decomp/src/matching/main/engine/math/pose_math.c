@@ -52,12 +52,12 @@ typedef struct {
 
 extern u32 func_8000fd2c(void *, s32, s32);
 extern void func_80017f78(Mtx3x4 *, f32);
-extern void func_80018014(Mtx3x4 *, f32);
+extern void rot_matrix_angle_fill(Mtx3x4 *, f32);
 extern void func_80013e38(Mtx_80051660 *, Vec3_80051660 *, Vec3_80051660 *);
-extern f32 func_80016e8c(f32, f32);
-extern void func_800181b4(Mtx_80051660 *, f32);
+extern f32 math_scalar_util_1(f32, f32);
+extern void rot_matrix_angle_fill_b(Mtx_80051660 *, f32);
 extern double fabs(double);
-void func_80051770(Frame_80051770 *arg0);
+void basis_orthonormalize(Frame_80051770 *arg0);
 
 void func_80051250(void *arg0, s32 arg1, s32 arg2) {
     void *temp_a0;
@@ -107,7 +107,7 @@ void func_800512e4(Node_800512e4 *arg0, Entry_800512e4 *arg1) {
     }
 }
 
-void func_800513b0(void *arg0, void *arg1, f32 arg2) {
+void pose_to_mtx34_scaled(void *arg0, void *arg1, f32 arg2) {
     (*(f32 *)(arg0)) = (f32) ((((*(f32 *)((s8 *)(arg1) + (0x1C))) * (*(f32 *)((s8 *)(arg1) + (0x14)))) - ((*(f32 *)((s8 *)(arg1) + (0x20))) * (*(f32 *)((s8 *)(arg1) + (0x10))))) * arg2);
     (*(f32 *)((s8 *)(arg0) + (0xC))) = (f32) ((((*(f32 *)((s8 *)(arg1) + (0x20))) * (*(f32 *)((s8 *)(arg1) + (0xC)))) - ((*(f32 *)((s8 *)(arg1) + (0x18))) * (*(f32 *)((s8 *)(arg1) + (0x14))))) * arg2);
     (*(f32 *)((s8 *)(arg0) + (0x18))) = (f32) ((((*(f32 *)((s8 *)(arg1) + (0x18))) * (*(f32 *)((s8 *)(arg1) + (0x10)))) - ((*(f32 *)((s8 *)(arg1) + (0x1C))) * (*(f32 *)((s8 *)(arg1) + (0xC))))) * arg2);
@@ -122,7 +122,7 @@ void func_800513b0(void *arg0, void *arg1, f32 arg2) {
     (*(f32 *)((s8 *)(arg0) + (0x2C))) = (f32) (*(f32 *)((s8 *)(arg1) + (8)));
 }
 
-void func_80051484(void *arg0, void *arg1, void *arg2) {
+void pose_to_mtx34_vec_scale(void *arg0, void *arg1, void *arg2) {
     (*(f32 *)(arg0)) = (f32) ((((*(f32 *)((s8 *)(arg1) + (0x1C))) * (*(f32 *)((s8 *)(arg1) + (0x14)))) - ((*(f32 *)((s8 *)(arg1) + (0x20))) * (*(f32 *)((s8 *)(arg1) + (0x10))))) * (*(f32 *)(arg2)));
     (*(f32 *)((s8 *)(arg0) + (0xC))) = (f32) ((((*(f32 *)((s8 *)(arg1) + (0x20))) * (*(f32 *)((s8 *)(arg1) + (0xC)))) - ((*(f32 *)((s8 *)(arg1) + (0x18))) * (*(f32 *)((s8 *)(arg1) + (0x14))))) * (*(f32 *)(arg2)));
     (*(f32 *)((s8 *)(arg0) + (0x18))) = (f32) ((((*(f32 *)((s8 *)(arg1) + (0x18))) * (*(f32 *)((s8 *)(arg1) + (0x10)))) - ((*(f32 *)((s8 *)(arg1) + (0x1C))) * (*(f32 *)((s8 *)(arg1) + (0xC))))) * (*(f32 *)(arg2)));
@@ -137,7 +137,7 @@ void func_80051484(void *arg0, void *arg1, void *arg2) {
     (*(f32 *)((s8 *)(arg0) + (0x2C))) = (f32) (*(f32 *)((s8 *)(arg1) + (8)));
 }
 
-void func_80051578(void *arg0, void *arg1) {
+void matrix_scatter_copy_orthonormalize(void *arg0, void *arg1) {
     (*(f32 *)(arg0)) = (f32) (*(f32 *)((s8 *)(arg1) + (0x24)));
     (*(f32 *)((s8 *)(arg0) + (4))) = (f32) (*(f32 *)((s8 *)(arg1) + (0x28)));
     (*(f32 *)((s8 *)(arg0) + (8))) = (f32) (*(f32 *)((s8 *)(arg1) + (0x2C)));
@@ -147,17 +147,17 @@ void func_80051578(void *arg0, void *arg1) {
     (*(f32 *)((s8 *)(arg0) + (0x18))) = (f32) (*(f32 *)((s8 *)(arg1) + (4)));
     (*(f32 *)((s8 *)(arg0) + (0x1C))) = (f32) (*(f32 *)((s8 *)(arg1) + (0x10)));
     (*(f32 *)((s8 *)(arg0) + (0x20))) = (f32) (*(f32 *)((s8 *)(arg1) + (0x1C)));
-    func_80051770((Frame_80051770 *)arg0);
+    basis_orthonormalize((Frame_80051770 *)arg0);
 }
 
 void func_800515d8(OutObj *arg0, s32 arg1, f32 arg2, f32 arg3) {
-    extern void func_80018128(Mtx3x4 *);
+    extern void sincos_rotate_buffer_apply(Mtx3x4 *);
 
     Mtx3x4 mat;
 
-    func_80018128(&mat);
+    sincos_rotate_buffer_apply(&mat);
     func_80017f78(&mat, arg2);
-    func_80018014(&mat, arg3);
+    rot_matrix_angle_fill(&mat, arg3);
     arg0->unkC = mat.m[0][2];
     arg0->unk10 = mat.m[1][1];
     arg0->unk14 = mat.m[2][0];
@@ -166,18 +166,18 @@ void func_800515d8(OutObj *arg0, s32 arg1, f32 arg2, f32 arg3) {
     arg0->unk20 = mat.m[1][3];
 }
 
-void func_80051660(Frame_80051660 *arg0, Vec3_80051660 *arg1) {
-    extern void func_80018128(Mtx_80051660 *, f32);
+void Frame_GetEuler(Frame_80051660 *arg0, Vec3_80051660 *arg1) {
+    extern void sincos_rotate_buffer_apply(Mtx_80051660 *, f32);
 
     Vec3_80051660 v1, v2;
     Mtx_80051660 m;
-    arg1->y = func_80016e8c(arg0->up.x, arg0->up.z) * 57.29578f;
-    func_800181b4(&m, -arg1->y);
+    arg1->y = math_scalar_util_1(arg0->up.x, arg0->up.z) * 57.29578f;
+    rot_matrix_angle_fill_b(&m, -arg1->y);
     func_80013e38(&m, &arg0->up, &v1);
     func_80013e38(&m, &arg0->fwd, &v2);
     v1.x = 0.0f;
-    arg1->x = -func_80016e8c(v1.y, v1.z) * 57.29578f;
-    func_80018128(&m, -arg1->x);
+    arg1->x = -math_scalar_util_1(v1.y, v1.z) * 57.29578f;
+    sincos_rotate_buffer_apply(&m, -arg1->x);
     func_80013e38(&m, &v2, &v1);
     if (v1.y >= 0.0f) {
         arg1->z = 0.0f;
@@ -188,26 +188,26 @@ void func_80051660(Frame_80051660 *arg0, Vec3_80051660 *arg1) {
     }
 }
 
-void func_80051770(Frame_80051770 *arg0) {
+void basis_orthonormalize(Frame_80051770 *arg0) {
     extern void func_80013f98(Vec3_80051770 *, Vec3_80051770 *, Vec3_80051770 *);
-    extern f32 func_800188d0(Vec3_80051770 *);
+    extern f32 hal_VecNormalize(Vec3_80051770 *);
 
     Vec3_80051770 sp10;
-    func_800188d0(&arg0->up);
+    hal_VecNormalize(&arg0->up);
     func_80013f98(&sp10, &arg0->fwd, &arg0->up);
-    func_800188d0(&sp10);
+    hal_VecNormalize(&sp10);
     func_80013f98(&arg0->fwd, &arg0->up, &sp10);
 }
 
 void func_800517d0(BasisObj *arg0) {
     extern void func_80013f98(Vec3f *, Vec3f *, Vec3f *);
-    extern f32 func_800188d0(Vec3f *);
+    extern f32 hal_VecNormalize(Vec3f *);
 
     Vec3f right;
 
-    func_800188d0(&arg0->fwd);
+    hal_VecNormalize(&arg0->fwd);
     func_80013f98(&right, &arg0->up, &arg0->fwd);
-    func_800188d0(&right);
+    hal_VecNormalize(&right);
     func_80013f98(&arg0->up, &arg0->fwd, &right);
     if (fabs((f64)arg0->fwd.x) < 1.0000000116860974e-07) {
         arg0->fwd.x = 0.0f;

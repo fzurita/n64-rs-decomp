@@ -97,28 +97,28 @@ extern s32 D_80128c28;
 extern u16 D_8012a144[1];
 
 extern void func_8001721c(Quat *, Vec3f *, Vec3f *);
-extern u8 func_8001780c(HalView *, void *, Vec3f *, f32, void *);
-extern void func_80017e4c(Mtx *, f32, f32, f32);
-extern void func_800184c0(Quat *, Vec3f *, f32);
-extern f32 func_800188d0(Vec3f *);
-extern f32 func_80018918(Vec3f *, Vec3f *);
+extern u8 frustum_sphere_test(HalView *, void *, Vec3f *, f32, void *);
+extern void vec3_add_inplace(Mtx *, f32, f32, f32);
+extern void quat_from_unit_axis_angle(Quat *, Vec3f *, f32);
+extern f32 hal_VecNormalize(Vec3f *);
+extern f32 hal_VecNormalizeTo(Vec3f *, Vec3f *);
 extern void func_80035a54(u16, GameObj *);
-extern void func_80035cac(u16, s32, void *);
+extern void actor_send_msg(u16, s32, void *);
 extern void func_80036144(u16);
-extern void func_80036498(u16);
-extern GameObj *func_8003750c(u16);
-extern u16 func_80037558(u16, u16);
-extern u16 func_800375e8(u16);
+extern void List_Free(u16);
+extern GameObj *Obj_Get(u16);
+extern u16 Obj_MakeRef(u16, u16);
+extern u16 Ref_GetId(u16);
 extern ModelNode *func_80050c98(void *, char *, void *);
-extern void func_800513b0(Mtx *, Frame *, f32);
-extern void func_80051770(Frame *);
-extern f32 func_8005c7e0(f32, f32, void *, f32 *);
-extern s32 func_80066820();
-extern f32 func_800677f0();
+extern void pose_to_mtx34_scaled(Mtx *, Frame *, f32);
+extern void basis_orthonormalize(Frame *);
+extern f32 World_GetHeight(f32, f32, void *, f32 *);
+extern s32 Sfx_Init();
+extern f32 quad_particle_palettes_init();
 extern s16 func_80003b60(void);
-extern void func_80018128(Mat43 *, f32);
+extern void sincos_rotate_buffer_apply(Mat43 *, f32);
 extern void func_80017f78(Mat43 *, f32);
-extern s32 func_800373bc(void *, void *, s32, s32);
+extern s32 actor_create(void *, void *, s32, s32);
 
 static inline void get_world_mtx(ModelNode *node, Mtx *out) {
     extern void c_memcpy(void *, void *, s32);
@@ -153,8 +153,8 @@ s32 func_8006ddd0(GameObj *obj, u16 msg, void *data) {
 
     switch (msg) {
     case 1: {
-        m->node = func_80050c98(func_8003750c(((SfxDetachParams *)data)->objId)->inst, ((SfxDetachParams *)data)->nodeName, NULL);
-        m->ref = func_80037558(obj->id, ((SfxDetachParams *)data)->objId);
+        m->node = func_80050c98(Obj_Get(((SfxDetachParams *)data)->objId)->inst, ((SfxDetachParams *)data)->nodeName, NULL);
+        m->ref = Obj_MakeRef(obj->id, ((SfxDetachParams *)data)->objId);
         get_world_mtx(m->node, &m->world);
         m->offset = ((SfxDetachParams *)data)->offset;
         m->frame.pos.x = m->world.t.x;
@@ -173,7 +173,7 @@ s32 func_8006ddd0(GameObj *obj, u16 msg, void *data) {
         if (m->axis.x == 0.0f && m->axis.z == 0.0f) {
             m->axis.x = 1.0f;
         }
-        func_800188d0(&m->axis);
+        hal_VecNormalize(&m->axis);
         m->spin = ((SfxDetachParams *)data)->spin;
         m->gravity = ((SfxDetachParams *)data)->gravity;
         m->life = ((SfxDetachParams *)data)->life;
@@ -202,11 +202,11 @@ s32 func_8006ddd0(GameObj *obj, u16 msg, void *data) {
         }
         obj->frame = &m->frame;
         func_80035a54(D_8012a144[0], obj);
-        func_80035cac(obj->id, 14, NULL);
+        actor_send_msg(obj->id, 14, NULL);
         break;
     }
     case 2:
-        func_80036498(m->ref);
+        List_Free(m->ref);
         break;
     case 3: {
         f32 dt = *(f32 *)data;
@@ -214,7 +214,7 @@ s32 func_8006ddd0(GameObj *obj, u16 msg, void *data) {
         Quat qt;
         u16 ref;
 
-        if (func_800375e8(m->ref) == 0xFFFF) {
+        if (Ref_GetId(m->ref) == 0xFFFF) {
             func_80036144(obj->id);
             break;
         }
@@ -224,14 +224,14 @@ s32 func_8006ddd0(GameObj *obj, u16 msg, void *data) {
         if (m->life >= 0.0f) {
             m->life -= dt;
             if (m->life < 0.0f) {
-                ref = func_800375e8(m->ref);
+                ref = Ref_GetId(m->ref);
                 if (ref != 0xFFFF) {
                     DetachLandedMsg q;
                     q.id = obj->id;
                     q.pos.x = m->frame.pos.x + m->offset.x;
                     q.pos.y = m->frame.pos.y + m->offset.y;
                     q.pos.z = m->frame.pos.z + m->offset.z;
-                    func_80035cac(ref, 15, &q);
+                    actor_send_msg(ref, 15, &q);
                     if (q.id == 0xFFFF) {
                         obj->frame = NULL;
                     }
@@ -243,8 +243,8 @@ s32 func_8006ddd0(GameObj *obj, u16 msg, void *data) {
             }
         }
         m->age += dt;
-        if (func_8005c7e0(m->frame.pos.x + m->offset.x, m->frame.pos.z + m->offset.z, &D_80128c28, hit) < m->frame.pos.y + m->offset.y + 0.0f) {
-            f32 len = func_80018918(&tmp, &m->vel);
+        if (World_GetHeight(m->frame.pos.x + m->offset.x, m->frame.pos.z + m->offset.z, &D_80128c28, hit) < m->frame.pos.y + m->offset.y + 0.0f) {
+            f32 len = hal_VecNormalizeTo(&tmp, &m->vel);
             f32 dot = 2.0f * (tmp.x * hit[3] + tmp.y * hit[4] + tmp.z * hit[5]);
 
             if (dot > 0.0f) {
@@ -275,7 +275,7 @@ s32 func_8006ddd0(GameObj *obj, u16 msg, void *data) {
                     if (m->axis.x == 0.0f && m->axis.z == 0.0f) {
                         m->axis.x = 1.0f;
                     }
-                    func_800188d0(&m->axis);
+                    hal_VecNormalize(&m->axis);
                     m->spin *= m->bounce;
                 }
             }
@@ -284,12 +284,12 @@ s32 func_8006ddd0(GameObj *obj, u16 msg, void *data) {
         m->frame.pos.y += m->vel.y * dt;
         m->frame.pos.z += m->vel.z * dt;
         m->vel.y += m->gravity * dt;
-        func_800184c0(&qt, &m->axis, m->spin * dt);
+        quat_from_unit_axis_angle(&qt, &m->axis, m->spin * dt);
         tmp = m->frame.fwd;
         func_8001721c(&qt, &tmp, &m->frame.fwd);
         tmp = m->frame.up;
         func_8001721c(&qt, &tmp, &m->frame.up);
-        func_80051770(&m->frame);
+        basis_orthonormalize(&m->frame);
         break;
     }
     case 14: {
@@ -297,15 +297,15 @@ s32 func_8006ddd0(GameObj *obj, u16 msg, void *data) {
         ModelNode *node = m->node;
         Mtx mat;
 
-        func_800513b0(&mat, &m->frame, 1.0f);
-        func_80017e4c(&mat, m->offset.x, m->offset.y, m->offset.z);
+        pose_to_mtx34_scaled(&mat, &m->frame, 1.0f);
+        vec3_add_inplace(&mat, m->offset.x, m->offset.y, m->offset.z);
         func_80013c14(&mat, &m->world, &node->local);
         if (args != NULL) {
             Vec3f pt;
             pt.x = m->frame.pos.x + m->offset.x;
             pt.y = m->frame.pos.y + m->offset.y;
             pt.z = m->frame.pos.z + m->offset.z;
-            if (func_8001780c(args->view, NULL, &pt, 5.0f, NULL)) {
+            if (frustum_sphere_test(args->view, NULL, &pt, 5.0f, NULL)) {
                 node->drawNext = args->view->root;
                 if (node->drawNext != NULL) {
                     node->drawNext->drawPrev = node;
@@ -346,14 +346,14 @@ void func_8006e510(Node_8006e510 *arg0, Mtx_8006e510 *arg1) {
     } while (arg0 != NULL);
 }
 
-void func_8006e5c0(void) {
-    func_80066820();
-    func_800677f0();
+void fb_reinit_then_dc0_lock_sequence(void) {
+    Sfx_Init();
+    quad_particle_palettes_init();
 }
 
 static inline void rand_dir(f32 *arg0, s16 arg1) {
     Mat43 m;
-    func_80018128(&m, (f32)(func_80003b60() % arg1));
+    sincos_rotate_buffer_apply(&m, (f32)(func_80003b60() % arg1));
     func_80017f78(&m, (f32)func_80003b60());
     arg0[0] = -m.m[0][1];
     arg0[1] = -m.m[1][1];
@@ -377,12 +377,12 @@ void func_8006e5e4(Unk6e5e4 *arg0) {
 s32 func_8006e718(void *arg0, void *arg1, s32 arg2) {
     (*(u16 *)(arg0)) = (*(u16 *)((s8 *)(arg1) + 0x16));
     (*(s32 *)((s8 *)(arg0) + 4)) = arg2;
-    return func_800373bc(&func_8006ddd0, arg0, 2, ((*(u8 *)((s8 *)(arg1) + 0x19)) + 1) & 0xFF) & 0xFFFF;
+    return actor_create(&func_8006ddd0, arg0, 2, ((*(u8 *)((s8 *)(arg1) + 0x19)) + 1) & 0xFF) & 0xFFFF;
 }
 
 void func_8006e760(f32 *arg0, s16 arg1) {
     Mat43 m;
-    func_80018128(&m, (f32)(func_80003b60() % arg1));
+    sincos_rotate_buffer_apply(&m, (f32)(func_80003b60() % arg1));
     func_80017f78(&m, (f32)func_80003b60());
     arg0[0] = -m.m[0][1];
     arg0[1] = -m.m[1][1];

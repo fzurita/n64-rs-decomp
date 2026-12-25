@@ -46,10 +46,10 @@ extern void func_80001ac8(void *, void *, void *);
 extern void drive_mount_cells_store(s32, u16 *);
 extern void func_80003b90(s32);
 extern s32 func_80004f24(const char *);
-extern void func_800050c4(s32);
+extern void drive_mount_release(s32);
 extern void func_8001e368(s32);
 extern void func_8005fa80(void);
-extern void func_80062380(void);
+extern void save_system_init(void);
 extern void func_80062dec(s32);
 extern void func_80063504(void);
 extern u8 func_8006385c(s32);
@@ -74,7 +74,7 @@ void func_80035310(s32 *arg0) {
     func_800798cc();
     func_80003b90(1);
     func_800012d0(1);
-    func_80062380();
+    save_system_init();
     D_80121710.f28 = 1;
     {
         s32 f = D_80121710.flags1;
@@ -153,7 +153,7 @@ void func_80035310(s32 *arg0) {
             func_800ebe10();
             func_800ec264();
             func_800ed590();
-            func_800050c4(D_801288cc);
+            drive_mount_release(D_801288cc);
             D_801216e0.inProgress = 0;
             D_80121710.level = 0;
             goto loop_menu;
@@ -180,7 +180,7 @@ void func_80035310(s32 *arg0) {
             func_800ebe10();
             func_800ec264();
             func_800ed590();
-            func_800050c4(D_801288cc);
+            drive_mount_release(D_801288cc);
             if (D_801216e0.status != 4 && D_801216e0.status != 5 && D_801216e0.status != 1) {
                 func_800638a4();
             }

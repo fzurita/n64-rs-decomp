@@ -19,7 +19,7 @@ extern __inline__ f32 lookup_vol(u32 v);
 void salCalcVolume(s16 *outL, s16 *outR, u32 vol, u32 pan, u32 span, s16 *outS, u32 auxVol, s16 *outAux);
 f32 hwPitchLookup(u32 x);
 
-void func_80081a50(s16 *outL, s16 *outR, u32 vol, u32 pan, u32 span, s16 *outS, u32 auxVol, s16 *outAux) {
+void salCalcVolume(s16 *outL, s16 *outR, u32 vol, u32 pan, u32 span, s16 *outS, u32 auxVol, s16 *outAux) {
     f32 v;
     f32 t;
     f32 v0;

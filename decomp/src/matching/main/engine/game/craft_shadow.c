@@ -209,23 +209,23 @@ extern s32 D_8012b0c4;
 extern UnkA164 D_8012a164;
 extern UnkA144 D_8012a144;
 
-extern u8 *func_800592ac(char *);
+extern u8 *asset_load_file(char *);
 extern void func_8004cc88(void *, void *);
-extern u16 func_8001d284(UnkSp10 *, void *, s32);
-extern void func_8000227c(void *);
-extern f32 func_8005c7e0(f32, f32, void *, void *);
+extern u16 hal_MaterialCreateAuto(UnkSp10 *, void *, s32);
+extern void heap_free(void *);
+extern f32 World_GetHeight(f32, f32, void *, void *);
 extern void *func_800020c0(s32, s32);
 extern void func_80012900(void *);
 extern void c_memcpy(void *, void *, s32);
 extern s32 func_80003b60(void);
-extern u8 func_8001780c(void *, void *, Vec3f *, f32, void *);
-extern void func_800180b0(void *, f32, f32, f32);
-extern s32 func_8005d7a0(Vec3f *, Vec3f *, void *, void *);
+extern u8 frustum_sphere_test(void *, void *, Vec3f *, f32, void *);
+extern void cast_walk_rec_init_triple(void *, f32, f32, f32);
+extern s32 World_LineOfSight(Vec3f *, Vec3f *, void *, void *);
 extern void func_80036144(u16);
 extern s32 func_8003f0d0(UnkState *);
-extern u16 func_800373bc(void *, void *, s32, s32);
+extern u16 actor_create(void *, void *, s32, s32);
 
-void func_80060190(s32 arg0) {
+void Shadow_LoadMaterial(s32 arg0) {
     extern u16 D_8012b0c8[];
 
     UnkSp10 sp10;
@@ -233,7 +233,7 @@ void func_80060190(s32 arg0) {
     u8 *p;
     s32 i;
     if (D_8012b0c8[arg0] == 0xFFFF) {
-        buf = func_800592ac("pl_crafts/shadows_TM");
+        buf = asset_load_file("pl_crafts/shadows_TM");
         while (1) {
             p = buf;
             for (i = 0; i < arg0; i++) {
@@ -243,7 +243,7 @@ void func_80060190(s32 arg0) {
             *(u16 *)(p + 0x32) |= 0x2000;
             sp10.f_0x0 = 1;
             sp10.f_0x14 = 0;
-            D_8012b0c8[arg0] = func_8001d284(&sp10, p + 4, 1);
+            D_8012b0c8[arg0] = hal_MaterialCreateAuto(&sp10, p + 4, 1);
             if (D_8012b0c8[9] == 0xFFFF) {
                 arg0 = 9;
                 continue;
@@ -262,7 +262,7 @@ void func_80060190(s32 arg0) {
             }
             break;
         }
-        func_8000227c(buf);
+        heap_free(buf);
     }
 }
 
@@ -291,10 +291,10 @@ void func_800602c4(Vec3 *center, Shadow *sh, ShadowFrame *frame, f32 arg3, f32 a
     v[8].x = -frame->fwd.x * hl + side[0];
     v[8].z = -frame->fwd.z * hl + side[2];
 
-    v[0].y = func_8005c7e0(center->x + v[0].x, center->z + v[0].z, &D_80128c28, NULL) - center->y;
-    v[2].y = func_8005c7e0(center->x + v[2].x, center->z + v[2].z, &D_80128c28, NULL) - center->y;
-    v[6].y = func_8005c7e0(center->x + v[6].x, center->z + v[6].z, &D_80128c28, NULL) - center->y;
-    v[8].y = func_8005c7e0(center->x + v[8].x, center->z + v[8].z, &D_80128c28, NULL) - center->y;
+    v[0].y = World_GetHeight(center->x + v[0].x, center->z + v[0].z, &D_80128c28, NULL) - center->y;
+    v[2].y = World_GetHeight(center->x + v[2].x, center->z + v[2].z, &D_80128c28, NULL) - center->y;
+    v[6].y = World_GetHeight(center->x + v[6].x, center->z + v[6].z, &D_80128c28, NULL) - center->y;
+    v[8].y = World_GetHeight(center->x + v[8].x, center->z + v[8].z, &D_80128c28, NULL) - center->y;
 
     v[1].x = v[0].x + (v[2].x - v[0].x) * 0.5f;
     v[1].z = v[0].z + (v[2].z - v[0].z) * 0.5f;
@@ -307,21 +307,21 @@ void func_800602c4(Vec3 *center, Shadow *sh, ShadowFrame *frame, f32 arg3, f32 a
     v[7].x = v[8].x + (v[6].x - v[8].x) * 0.5f;
     v[7].z = v[8].z + (v[6].z - v[8].z) * 0.5f;
 
-    v[1].y = func_8005c7e0(center->x + v[1].x, center->z + v[1].z, &D_80128c28, NULL) - center->y;
-    v[3].y = func_8005c7e0(center->x + v[3].x, center->z + v[3].z, &D_80128c28, NULL) - center->y;
-    v[4].y = func_8005c7e0(center->x + v[4].x, center->z + v[4].z, &D_80128c28, NULL) - center->y;
-    v[5].y = func_8005c7e0(center->x + v[5].x, center->z + v[5].z, &D_80128c28, NULL) - center->y;
-    v[7].y = func_8005c7e0(center->x + v[7].x, center->z + v[7].z, &D_80128c28, NULL) - center->y;
+    v[1].y = World_GetHeight(center->x + v[1].x, center->z + v[1].z, &D_80128c28, NULL) - center->y;
+    v[3].y = World_GetHeight(center->x + v[3].x, center->z + v[3].z, &D_80128c28, NULL) - center->y;
+    v[4].y = World_GetHeight(center->x + v[4].x, center->z + v[4].z, &D_80128c28, NULL) - center->y;
+    v[5].y = World_GetHeight(center->x + v[5].x, center->z + v[5].z, &D_80128c28, NULL) - center->y;
+    v[7].y = World_GetHeight(center->x + v[7].x, center->z + v[7].z, &D_80128c28, NULL) - center->y;
 }
 
-Unk60798 *func_80060798(f32 arg0, f32 arg1, s32 arg2) {
+Unk60798 *shadow_mesh_alloc(f32 arg0, f32 arg1, s32 arg2) {
     extern u16 D_8012b0c8[];
 
     Unk60798 *obj = (Unk60798 *)func_800020c0(0x1e4, 0);
     u16 mat;
 
     arg2 &= 0xF;
-    func_80060190(arg2);
+    Shadow_LoadMaterial(arg2);
     mat = D_8012b0c8[arg2];
 
     obj->f_0x20 = obj->f_0x24 = obj->f_0x28 = obj->f_0x2c = 0;
@@ -376,7 +376,7 @@ static inline void set_prims_alpha(ShadowPrims *prims, u8 a) {
     }
 }
 
-void func_80060948(HalNode **renderList, void *view, ShadowFrame_u3 *frame, Shadow_u3 *sh) {
+void shadow_mesh_submit(HalNode **renderList, void *view, ShadowFrame_u3 *frame, Shadow_u3 *sh) {
     Vec3f pos;
     Vec3f delta;
     f32 t;
@@ -387,17 +387,17 @@ void func_80060948(HalNode **renderList, void *view, ShadowFrame_u3 *frame, Shad
     if (frame != NULL) {
         pos.x = frame->pos.x + frame->fwd.x * sh->offsFwd + (frame->up.y * frame->fwd.z - frame->up.z * frame->fwd.y) * sh->offsSide;
         pos.z = frame->pos.z + frame->fwd.z * sh->offsFwd + (frame->up.x * frame->fwd.y - frame->up.y * frame->fwd.x) * sh->offsSide;
-        pos.y = func_8005c7e0(pos.x, pos.z, &D_80128c28, NULL);
+        pos.y = World_GetHeight(pos.x, pos.z, &D_80128c28, NULL);
         t = (pos.y - frame->pos.y) * sh->heightShift;
         pos.x += D_801279d8->x * t;
         pos.z += D_801279d8->z * t;
-        pos.y = func_8005c7e0(pos.x, pos.z, &D_80128c28, NULL);
+        pos.y = World_GetHeight(pos.x, pos.z, &D_80128c28, NULL);
     } else {
         pos.x = sh->localT.x;
         pos.y = sh->localT.y;
         pos.z = sh->localT.z;
     }
-    if (renderList != NULL && !func_8001780c(view, NULL, &pos, 1.0f, NULL)) {
+    if (renderList != NULL && !frustum_sphere_test(view, NULL, &pos, 1.0f, NULL)) {
         return;
     }
     if (--sh->losTimer <= 0) {
@@ -410,7 +410,7 @@ void func_80060948(HalNode **renderList, void *view, ShadowFrame_u3 *frame, Shad
             delta.x = D_801298ec->pos.x - pos.x;
             delta.y = D_801298ec->pos.y - pos.y;
             delta.z = D_801298ec->pos.z - pos.z;
-            if (func_8005d7a0(&pos, &delta, &D_80128c28, NULL) != 0) {
+            if (World_LineOfSight(&pos, &delta, &D_80128c28, NULL) != 0) {
                 s16 a = sh->alpha;
                 sh->alpha = -(a < 0 ? -a : a);
             } else if (sh->alpha <= 0) {
@@ -460,7 +460,7 @@ void func_80060948(HalNode **renderList, void *view, ShadowFrame_u3 *frame, Shad
             set_prims_alpha(&sh->prims, (u8)(u32)prod);
         }
         func_800602c4(&pos, sh, frame, 0.5f, 0.5f);
-        func_800180b0(sh->localMtx, pos.x, pos.y, pos.z);
+        cast_walk_rec_init_triple(sh->localMtx, pos.x, pos.y, pos.z);
     }
     if (renderList != NULL) {
         sh->node.next = *renderList;
@@ -479,7 +479,7 @@ s32 func_80060dc8(UnkObj *arg0, u16 arg1, UnkMsg *arg2) {
     Unk60798_u4 *res;
     switch (arg1) {
     case 1:
-        res = func_80060798(arg2->f_0x4, arg2->f_0x8, arg2->f_0xc);
+        res = shadow_mesh_alloc(arg2->f_0x4, arg2->f_0x8, arg2->f_0xc);
         state->f_0xc = res;
         if (res == NULL) {
             func_80036144(arg0->f_0x16);
@@ -487,7 +487,7 @@ s32 func_80060dc8(UnkObj *arg0, u16 arg1, UnkMsg *arg2) {
         }
         res->f_0x10 = 0;
         res->f_0x14 = 100.0f;
-        func_80060948(0, 0, arg2->f_0x0, res);
+        shadow_mesh_submit(0, 0, arg2->f_0x0, res);
         res->f_0x78 = (res->f_0x78 & 0xF1FFFFFF) | 0x08000000;
         state->f_0x0 = res->f_0x60;
         state->f_0x4 = res->f_0x64;
@@ -495,20 +495,20 @@ s32 func_80060dc8(UnkObj *arg0, u16 arg1, UnkMsg *arg2) {
         func_80035a54(D_8012a164.f_0x0, arg0);
         return 1;
     case 2:
-        func_8000227c(state->f_0xc);
+        heap_free(state->f_0xc);
         return 1;
     case 4:
         if (func_8003f0d0(state) == 0) {
             func_80036144(arg0->f_0x16);
             return 1;
         }
-        func_80060948(*(s32 *)&arg2->f_0x8, arg2->f_0x0, 0, state->f_0xc);
+        shadow_mesh_submit(*(s32 *)&arg2->f_0x8, arg2->f_0x0, 0, state->f_0xc);
         break;
     }
     return 1;
 }
 
-s32 func_80060f24(UnkObj_u5 *arg0, u16 arg1, UnkMsg_u5 *arg2) {
+s32 actor_scorch_decal_handler(UnkObj_u5 *arg0, u16 arg1, UnkMsg_u5 *arg2) {
     extern void func_80035a54(u16, UnkObj_u5 *);
 
     UnkSp10_u5 sp10;
@@ -517,7 +517,7 @@ s32 func_80060f24(UnkObj_u5 *arg0, u16 arg1, UnkMsg_u5 *arg2) {
     switch (arg1) {
     case 1:
         state->f_0x10 = 1.0f;
-        res = func_80060798(arg2->f_0x8, arg2->f_0xc, arg2->f_0x10);
+        res = shadow_mesh_alloc(arg2->f_0x8, arg2->f_0xc, arg2->f_0x10);
         state->f_0xc = res;
         if (res == NULL) {
             func_80036144(arg0->f_0x16);
@@ -535,7 +535,7 @@ s32 func_80060f24(UnkObj_u5 *arg0, u16 arg1, UnkMsg_u5 *arg2) {
         sp10.f_0x18 = 0.0f;
         sp10.f_0x1c = 1.0f;
         sp10.f_0x20 = 0.0f;
-        func_80060948(0, 0, &sp10, res);
+        shadow_mesh_submit(0, 0, &sp10, res);
         res->f_0x78 = (res->f_0x78 & 0xF1FFFFFF) | 0x08000000;
         state->f_0x0 = res->f_0x60;
         state->f_0x4 = res->f_0x64;
@@ -543,7 +543,7 @@ s32 func_80060f24(UnkObj_u5 *arg0, u16 arg1, UnkMsg_u5 *arg2) {
         func_80035a54(D_8012a144.f_0x0, arg0);
         return 1;
     case 2:
-        func_8000227c(state->f_0xc);
+        heap_free(state->f_0xc);
         return 1;
     case 3:
         state->f_0x10 -= arg2->f_0x0 * 0.5f;
@@ -554,7 +554,7 @@ s32 func_80060f24(UnkObj_u5 *arg0, u16 arg1, UnkMsg_u5 *arg2) {
         state->f_0xc->f_0x18 = state->f_0x10;
         break;
     case 4:
-        func_80060948(*(s32 *)&arg2->f_0x8, *(s32 *)&arg2->f_0x0, 0, state->f_0xc);
+        shadow_mesh_submit(*(s32 *)&arg2->f_0x8, *(s32 *)&arg2->f_0x0, 0, state->f_0xc);
         break;
     }
     return 1;
@@ -570,11 +570,11 @@ void func_800610f8(void) {
     }
 }
 
-void func_80061124(s32 arg0, s32 arg1, s32 arg2, s16 arg3) {
+void shadow_spawn_static_decal(s32 arg0, s32 arg1, s32 arg2, s16 arg3) {
     Msg_80061124 sp10;
     sp10.a = arg0;
     sp10.b = arg1;
     sp10.c = arg2;
     sp10.d = arg3;
-    func_800373bc(&func_80060dc8, &sp10, 1, 0xA);
+    actor_create(&func_80060dc8, &sp10, 1, 0xA);
 }

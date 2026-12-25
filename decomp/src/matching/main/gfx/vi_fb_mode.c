@@ -256,7 +256,7 @@ extern FbModeBlock D_8011aa40;
 extern volatile u32 D_8011aa90;
 extern volatile u32 D_8011aa94;
 extern u8 func_8007a010[];
-extern u8 func_8007a0e0[];
+extern u8 asys_Sample[];
 extern u32 D_8010c0b0;
 extern u32 D_8002e750;
 extern u32 D_8002e754;
@@ -334,11 +334,11 @@ extern void osViSwapBuffer(void *);
 extern void osYieldThread(void);
 extern void osSpTaskYield(void);
 extern u32 prof_get_time(void);
-extern void func_8002b6e0(s32);
+extern void osSpTaskLoad(s32);
 extern void func_8002b898(s32);
 extern u8 func_80002dfc(void);
 extern void func_80007ff0(void *, s32, s32);
-extern void func_80012b18(void);
+extern void coldtbl_f64_slots_zero_all(void);
 extern void D_80014564(void *);
 extern void osCreateThread(void *, s32, void (*)(void *), void *, void *, s32);
 extern void osStartThread(void *);
@@ -351,12 +351,10 @@ extern void func_8002cc30(void);
 extern void osDpSetStatus(u32);
 extern u32 func_8001e340(void);
 extern u8 get_disk_complete_flag(void);
-extern void coldtbl_f64_slots_zero_all(void);
 extern void mem_zero_dcache(void *, s32);
 extern void os_writeback_dcache(void *, s32);
 extern void heap_tertiary_region_ptr_zero(void);
 extern void frame_time_delta_latch(void);
-extern void osSpTaskLoad(void *);
 extern void osInvalDCache(void);
 extern s32 __osSpDeviceBusy(void);
 extern s32 __osSpRawStartDma(s32, s32, s32, s32);
@@ -377,12 +375,6 @@ void msg_delivery_launch_poll_cycle(void);
 void rs3d_overlay_park_dispatch_daemon(void);
 void dp_event_daemon(void);
 void fb_mode_apply_tweak_words(void);
-void vi_mode_record_setup(
-    s16 width, s16 height, u16 vTop, u16 vBot,
-    u8 fbSlotSelFlag, u8 statusMaskSelB, u8 statusMaskSelC, u8 statusMaskSelD,
-    u8 interlaceFlag, u8 dupFbFlag, u8 fieldSelFlag, F5_PTR_CELL(void) *fbPtrs,
-    u8 fieldOffsetWord, u8 skipThreadSpawnFlag
-);
 void vi_slot_claim_dispatch(void);
 void attract_state_word_set_a(s32 stored_word);
 void attract_state_word_set_b(s32 stored_word);
@@ -392,13 +384,13 @@ s32 coldtbl_wh_frame_size_bytes(void);
 void mix_tweak_word_pair_zero(void);
 void fb_reinit_then_dc0_lock_sequence(void);
 s32 vi_free_slot_wait_value(void);
-void func_800160c0(void);
+void fb_mode_apply_tweak_words(void);
 void func_80016340(void);
 void *func_8001649c(u8 mode);
 void func_800165e0(void);
-void func_80016770(void);
+void dc0_lock_round(void);
 void func_800167b8(void);
-void func_80016ad4(void);
+void rs3d_overlay_park_dispatch_daemon(void);
 
 void func_80014260(void) {
     extern void osCreateMesgQueue(void *, void *, s32);
@@ -426,7 +418,7 @@ void func_80014260(void) {
 
         D_8011a92c = osViGetCurrentField();
         t = osGetTime();
-        func_800160c0();
+        fb_mode_apply_tweak_words();
         osRecvMesg(&D_8011a910, 0, 1);
         D_8011aad8 = (u32)t;
 
@@ -520,7 +512,7 @@ void func_80014568(void) {
                 D_8011a938 = msg->payload;
                 D_8011a944 = 1;
                 D_8010c430.rsp_task_active = 1;
-                func_8002b6e0(D_8011a938);
+                osSpTaskLoad(D_8011a938);
                 func_8002b898(D_8011a938);
                 D_8011a930 = (u32)osGetTime();
             } else {
@@ -537,7 +529,7 @@ void func_80014568(void) {
                     D_8010c430.rsp_task_state = 2;
                     D_8010c430.rsp_task_active = 1;
                     D_8011a878 = prof_get_time();
-                    func_8002b6e0(msg->payload);
+                    osSpTaskLoad(msg->payload);
                     func_8002b898(msg->payload);
                 }
             }
@@ -549,7 +541,7 @@ void func_80014568(void) {
                     res = osSpTaskYielded(&D_8002e758);
                 } while (res >= 2U);
                 D_8011a878 = prof_get_time();
-                func_8002b6e0(D_8011a940);
+                osSpTaskLoad(D_8011a940);
                 func_8002b898(D_8011a940);
                 D_8011a940 = 0;
                 if (res == 0) {
@@ -562,7 +554,7 @@ void func_80014568(void) {
                     D_8010c430.rsp_task2_pending = 0;
                     osSendMesg(&D_8010c3f8, 0, 1);
                     D_8011aae8 = prof_get_time() - D_8011a878;
-                    func_8002b6e0(D_8011a938);
+                    osSpTaskLoad(D_8011a938);
                     func_8002b898(D_8011a938);
                     D_8010c430.rsp_task_state = 0;
                     continue;
@@ -586,7 +578,7 @@ void func_80014568(void) {
                 if (D_8011a93c != 0) {
                     D_8011a938 = D_8011a93c;
                     D_8011a93c = 0;
-                    func_8002b6e0(D_8011a938);
+                    osSpTaskLoad(D_8011a938);
                     func_8002b898(D_8011a938);
                     D_8011a944 = 1;
                     D_8011a930 = (u32)osGetTime();
@@ -599,7 +591,7 @@ void func_80014568(void) {
     }
 }
 
-void func_800148fc(
+void vi_mode_record_setup(
     s16 width, s16 height, u16 vTop, u16 vBot, s16 bpp,
     u8 fbSlotSel, u8 dither, u8 divot, u8 gamma,
     u8 interlace, u8 dupFb, u8 fieldSel, u8 is32bpp,
@@ -644,12 +636,12 @@ void func_800148fc(
     osSendMesg(&D_8011a910, 0, 0);
 
     if (skipThreadSpawn == 0) {
-        func_80012b18();
+        coldtbl_f64_slots_zero_all();
         osCreateThread(&D_8010e920, 0, func_80014260, 0, &D_8010e520, 0x75);
         osStartThread(&D_8010e920);
         osCreateThread(&D_8010f690, 0, D_80014564, 0, &D_8010f090, 0x7A);
         osStartThread(&D_8010f690);
-        osCreateThread(&D_8010ead0, 0, func_80016ad4, 0, &D_8010e920_stack, 0x7A);
+        osCreateThread(&D_8010ead0, 0, rs3d_overlay_park_dispatch_daemon, 0, &D_8010e920_stack, 0x7A);
         osStartThread(&D_8010ead0);
     }
 
@@ -799,7 +791,7 @@ void func_800148fc(
         }
     }
 
-    func_80016770();
+    dc0_lock_round();
     for (i = 0; i < 4; i++) {
         D_8011a950[i] = modes[i];
     }
@@ -817,7 +809,7 @@ void func_800148fc(
     osViSetSpecialFeatures(gamma != 0 ? 1 : 2);
 }
 
-void func_800160c0(void) {
+void fb_mode_apply_tweak_words(void) {
     extern void osViSetMode(void *);
     extern HalCtx D_8010c430;
     extern FbModeBlock D_8011a950[2];
@@ -972,7 +964,7 @@ void func_800165e0(void) {
             func_80012d80();
             func_8002cc30();
             D_8002e758.ucode_boot = (u32)func_8007a010;
-            D_8002e758.ucode_boot_size = (u32)func_8007a0e0 - (u32)func_8007a010;
+            D_8002e758.ucode_boot_size = (u32)asys_Sample - (u32)func_8007a010;
             D_8002e758.data_size = 0;
             D_8002e758.data_ptr = D_8010c0b0 - 8;
             D_8002e758.ucode = D_8002e750;
@@ -1005,21 +997,21 @@ void func_80016704(void) {
     osYieldThread();
 }
 
-void func_80016720(void) {
+void vi_mutex_acquire(void) {
     extern s32 osRecvMesg();
     extern s32 D_8011a910;
 
     osRecvMesg(&D_8011a910, 0, 1);
 }
 
-void func_80016748(void) {
+void sync_release_pair_post_b(void) {
     extern s32 osSendMesg();
     extern s32 D_8011a910;
 
     osSendMesg(&D_8011a910, 0, 0);
 }
 
-void func_80016770(void) {
+void dc0_lock_round(void) {
     extern s32 osRecvMesg();
 
     D_8002e798 = 1;
@@ -1090,7 +1082,7 @@ void func_800168dc(s32 *arg0, s32 *arg1, s32 *arg2) {
     }
 }
 
-void func_80016918(void) {
+void fb_display_mode_reinit_cycle(void) {
     extern void osViSetMode(void *);
     extern HalCtx_u19 D_8010c430;
     extern ViMode D_8011a950[4];
@@ -1139,14 +1131,14 @@ void func_800169f0(void) {
     vstart += 10;
     vstart[1] = vstart[0];
     osViSetMode(&D_8011a890);
-    func_80016770();
+    dc0_lock_round();
 }
 
 void func_80016ab8(void) {
     osYieldThread();
 }
 
-void func_80016ad4(void) {
+void rs3d_overlay_park_dispatch_daemon(void) {
     extern void osCreateMesgQueue(void *, void *, s32);
     extern void osSetEventMesg(s32, void *, s32);
     extern s32 osRecvMesg(void *, void *, s32);

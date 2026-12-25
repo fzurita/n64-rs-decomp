@@ -4,7 +4,7 @@
 extern s32 func_8002bca0(const u8 *);
 extern s32 get_string_length(u8 *);
 extern __inline__ s32 cmp_max(u8 *a, u8 *b, s32 n);
-s32 string_compare_strlen_bound(u8 *str1, u8 *str2);
+s32 string_compare_strlen_bound(const u8 *str1, const u8 *str2);
 u8 *name_table_entry_walk(u8 *arg_passthru_1, u8 *arg_walk_2);
 u8 *dir_name_entry_walk(u8 *dstNamePtr, u8 *srcNamePtr);
 u8 *append_string_to_end_of_dst(u8 *dstStrPtr, u8 *srcStrPtr, s32 copyLimitWord);
@@ -23,7 +23,7 @@ static __inline__ s32 my_strnicmp(const u8 *s1, const u8 *s2, s32 n) {
 
 s32 func_80007c30(const u8 *a, const u8 *b) { s32 l0=func_8002bca0(a), l1=func_8002bca0(b); if (l1<l0) l1=l0; return my_strnicmp(a,b,l1); }
 
-u8 *func_80007d2c(u8 *arg0, u8 *arg1) {
+u8 *name_table_entry_walk(u8 *arg0, u8 *arg1) {
     u8 *var_a1;
     u8 *var_v1;
     u8 temp_v0;
@@ -47,7 +47,7 @@ u8 *record_name_field_copy(u8 *dst, const u8 *src, s32 n) {
     return dst;
 }
 
-u8 *func_80007d8c(u8 *arg0, u8 *arg1) {
+u8 *dir_name_entry_walk(u8 *arg0, u8 *arg1) {
     u8 *var_a1;
     u8 *var_v1;
     u8 temp_v0;
@@ -68,7 +68,7 @@ u8 *func_80007d8c(u8 *arg0, u8 *arg1) {
     return arg0;
 }
 
-u8 *func_80007dc8(u8 *arg0, u8 *arg1, s32 arg2) {
+u8 *append_string_to_end_of_dst(u8 *arg0, u8 *arg1, s32 arg2) {
     u8 *dst = arg0;
     while (*dst != 0) {
         dst++;
@@ -97,7 +97,7 @@ static __inline__ s32 my_strncmp(const u8 *s1, const u8 *s2, s32 n) {
     return 0;
 }
 
-s32 func_80007e08(const u8 *arg0, const u8 *arg1) {
+s32 string_compare_strlen_bound(const u8 *arg0, const u8 *arg1) {
     s32 len0 = func_8002bca0(arg0);
     s32 len1 = func_8002bca0(arg1);
     if (len1 < len0) {

@@ -26,6 +26,6 @@ void func_8002a974(void) {
     osRecvMesg(&D_80120368, &sp10, 1);
 }
 
-void func_8002a9e4(void) {
+void hwIRQLeaveCritical(void) {
     osSendMesg(&D_80120368, 0, 0);
 }

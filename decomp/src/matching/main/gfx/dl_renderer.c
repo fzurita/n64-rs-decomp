@@ -1128,7 +1128,7 @@ extern u32 D_8010c4fc;
 extern s32 D_8010c3e0;
 extern s32 D_8010c410;
 extern u8 func_8007a010[];
-extern u8 func_8007a0e0[];
+extern u8 asys_Sample[];
 extern u32 D_8002e750;
 extern u32 D_8002e754;
 extern EngineMsg8 D_801046d0;
@@ -1171,11 +1171,11 @@ extern f32 D_8010c438;
 
 extern DLChunk *func_8001c560(void);
 extern void func_8001d964(void);
-extern Gfx_u15 *func_8001df30(Gfx_u15 *, void *, s16, u8, u8, u8);
-extern Gfx_u15 *func_8001e380(Gfx_u15 *);
+extern Gfx_u15 *prof_draw(Gfx_u15 *, void *, s16, u8, u8, u8);
+extern Gfx_u15 *debug_font_dl_flush(Gfx_u15 *);
 extern f32 func_80002dd0(void);
-extern void func_80016720(void);
-extern void func_80016748(void);
+extern void vi_mutex_acquire(void);
+extern void sync_release_pair_post_b(void);
 extern void func_800168dc(u32 *, u32 *, u32 *);
 extern u64 osGetTime(void);
 extern void func_80016340(void);
@@ -1193,28 +1193,27 @@ extern void osDpGetCounters(u32 *);
 extern void osDpSetStatus(u32);
 extern s32 osSendMesg(void *, void *, s32);
 extern void func_8002cc30(void);
-extern f32 func_800188a4(f32 *);
-extern f32 func_80025000(f32);
+extern f32 vec3_length(f32 *);
+extern f32 __cosf(f32);
 extern Gfx_u24 *func_8001dbe0(Gfx_u24 *, s32, s32);
 extern Gfx_u25 *func_8001dda4(Gfx_u25 *, s32, s32);
-extern f32 func_80018960(F5Vec3f *, F5Vec3f *);
+extern f32 three_component_dot_product(F5Vec3f *, F5Vec3f *);
 extern f32 func_80018990(F5Vec3f *, F5Vec3f *);
-extern f32 __cosf(f32);
 extern f32 __sinf(f32);
-extern void func_80017e0c(HalMatrix_u37 *);
+extern void hal_MtxIdentity(HalMatrix_u37 *);
 extern void func_800137d0(s32, HalMatrix_u39 *);
-extern void func_800271a0(FixedMtx *, u16 *, f32, f32, f32, f32, f32);
+extern void guPerspective(FixedMtx *, u16 *, f32, f32, f32, f32, f32);
 extern void guScale(FixedMtx *, f32, f32, f32);
 extern void guMtxCatL(FixedMtx *, FixedMtx *, FixedMtx *);
 extern void *func_800020c0(s32, s32);
 extern void func_80007ff0(void *, s32, s32);
 extern void func_80018a80(u16, u16);
-extern u16 func_8001d284(MatTmpl *, s32, s32);
+extern u16 hal_MaterialCreateAuto(MatTmpl *, s32, s32);
 extern void func_8001d924(void);
-extern s32 func_80016918();
+extern s32 fb_display_mode_reinit_cycle();
 extern s32 func_8001d904();
-extern void func_8001e844();
-extern s32 func_8000227c();
+extern void debug_font_init();
+extern s32 heap_free();
 extern s32 func_800169f0();
 extern s32 func_8001d7f8();
 extern s32 func_80002d40();
@@ -1836,7 +1835,7 @@ s32 func_8000993c(void) {
     return 1;
 }
 
-s32 func_80009e3c(void) {
+s32 dl_frame_seal(void) {
     extern Gfx_u15 *D_80107fc4;
     extern u16 D_8010c508;
     extern Gfx_u15 *D_8010f848;
@@ -1844,9 +1843,9 @@ s32 func_80009e3c(void) {
 
     func_8000993c();
     D_8010f850 = D_8010f848;
-    D_8010f850 = func_8001df30(D_8010f850, D_8011aadc, D_8010c508 - 0x2E, 0xFF, 0xFF, 0xFF);
-    D_8010f850 = func_8001df30(D_8010f850, D_8011aae8, D_8010c508 - 0x26, 0xFF, 0, 0xFF);
-    D_8010f850 = func_8001e380(D_8010f850);
+    D_8010f850 = prof_draw(D_8010f850, D_8011aadc, D_8010c508 - 0x2E, 0xFF, 0xFF, 0xFF);
+    D_8010f850 = prof_draw(D_8010f850, D_8011aae8, D_8010c508 - 0x26, 0xFF, 0, 0xFF);
+    D_8010f850 = debug_font_dl_flush(D_8010f850);
     CHECK_DL(D_8010f850);
     {
         Gfx_u15 *g = D_8010f850++;
@@ -1873,7 +1872,7 @@ s32 func_80009f70(TimingInfo *out) {
     u32 now;
     f32 f20;
 
-    func_80016720();
+    vi_mutex_acquire();
     now = osGetTime();
     if ((s32)D_8010c4e8.lastTime == -1) {
         out->f24 = 0.0f;
@@ -1911,12 +1910,12 @@ s32 func_80009f70(TimingInfo *out) {
     }
 
     out->f20 = f20;
-    func_80016748();
+    sync_release_pair_post_b();
     return 1;
 }
 
-void func_8000a2a4(void) {
-    extern void func_80016770(void);
+void present_barrier_and_frame_record_drain(void) {
+    extern void dc0_lock_round(void);
     extern void osRecvMesg(void *, void *, s32);
     extern StructC430 D_8010c430;
     extern StructAA98 D_8011aa98;
@@ -1937,8 +1936,8 @@ void func_8000a2a4(void) {
     D_8010c430.f62 = 0;
     func_80016340();
     do {
-        func_80016770();
-        func_80016720();
+        dc0_lock_round();
+        vi_mutex_acquire();
         for (i = 0; i < D_8011aa98.count; i++) {
             u8 st = D_8011aa98.status[i];
             if (st == 3) {
@@ -1948,7 +1947,7 @@ void func_8000a2a4(void) {
                 break;
             }
         }
-        func_80016748();
+        sync_release_pair_post_b();
     } while (i != D_8011aa98.count);
 }
 
@@ -1997,7 +1996,7 @@ s32 func_8000a3a8(void) {
             }
             func_8002cc30();
             D_8002e758.ucode_boot = (u32)func_8007a010;
-            D_8002e758.ucode_boot_size = (u32)func_8007a0e0 - (u32)func_8007a010;
+            D_8002e758.ucode_boot_size = (u32)asys_Sample - (u32)func_8007a010;
             D_8002e758.data_size = 0;
             D_8002e758.data_ptr = D_8010c0b0 - 8;
             D_8002e758.ucode = D_8002e750;
@@ -2340,17 +2339,17 @@ void func_8000b1b4(Prim *prim, u32 *colDst, u32 *colSrc, Vec3s *vtxDst, Vec3s *v
     }
 }
 
-void func_8000b4c8(Light *arg0, void *arg1) {
+void light_Transform(Light *arg0, void *arg1) {
     extern void func_80013e38(void *, f32 *, f32 *);
     extern void func_80013ef4(void *, f32 *, f32 *);
-    extern f32 func_800188d0(f32 *);
+    extern f32 hal_VecNormalize(f32 *);
 
     f32 sp10[3];
     f32 sp20[3];
     switch (arg0->type) {
     case 1:
         func_80013ef4(arg1, arg0->dir, arg0->xform_dir);
-        func_800188d0(arg0->xform_dir);
+        hal_VecNormalize(arg0->xform_dir);
         return;
     case 2:
         func_80013e38(arg1, arg0->pos, arg0->xform_pos);
@@ -2359,21 +2358,21 @@ void func_8000b4c8(Light *arg0, void *arg1) {
             sp10[2] = 0.0f;
             sp10[1] = 0.0f;
             func_80013ef4(arg1, sp10, sp20);
-            arg0->xform_radius = func_800188a4(sp20);
+            arg0->xform_radius = vec3_length(sp20);
         }
         return;
     case 3:
         func_80013e38(arg1, arg0->pos, arg0->xform_pos);
         func_80013ef4(arg1, arg0->dir, arg0->xform_dir);
-        func_800188d0(arg0->xform_dir);
+        hal_VecNormalize(arg0->xform_dir);
         if (arg0->radius != 0.0f) {
             sp10[0] = arg0->radius;
             sp10[2] = 0.0f;
             sp10[1] = 0.0f;
             func_80013ef4(arg1, sp10, sp20);
-            arg0->xform_radius = func_800188a4(sp20);
+            arg0->xform_radius = vec3_length(sp20);
         }
-        arg0->cos_half_cone = func_80025000(arg0->cone_angle * 0.017453292f * 0.5f);
+        arg0->cos_half_cone = __cosf(arg0->cone_angle * 0.017453292f * 0.5f);
         break;
     }
 }
@@ -2586,7 +2585,7 @@ void func_8000bed0(MeshObj_u27 *obj, Mat34 *mat, s32 arg2, u8 *arg3, u8 *arg4) {
         D_80105ef0[i] = 0;
     }
     for (n = obj->list10; n != NULL; n = n->next) {
-        func_8000b4c8(n, arg2);
+        light_Transform(n, arg2);
     }
 
     pool = func_8000be18();
@@ -2745,7 +2744,7 @@ u8 func_8000c48c(s32 arg0, s32 arg1, MeshObj_u29 *obj, s32 arg3) {
     }
 
     for (node = obj->nodes; node != NULL; node = node->next) {
-        func_8000b4c8(node, arg1);
+        light_Transform(node, arg1);
     }
 
     bank = obj->f2C >> 31;
@@ -3402,7 +3401,7 @@ u8 func_8000dc54(s32 arg0, s32 arg1, HmObj_u32 *obj) {
     return 1;
 }
 
-void func_8000e0a0(ObjArg *arg0, Mat34 *arg1, u8 *arg2, u8 *arg3, u8 *arg4, u8 *arg5, u16 *arg6, u16 *arg7) {
+void walk_sprite_rec_chain(ObjArg *arg0, Mat34 *arg1, u8 *arg2, u8 *arg3, u8 *arg4, u8 *arg5, u16 *arg6, u16 *arg7) {
     extern TexBuckets D_80100498;
     extern DepthBuckets D_801004a0;
     extern MatSlot_u33 *D_8010c034;
@@ -3495,10 +3494,10 @@ static __inline__ Gfx_u34 *emit_vtx(Gfx_u34 *dl, u16 *out_idx, VtxPos_u34 *v) {
     return dl;
 }
 
-Gfx_u34 *func_8000e334(Gfx_u34 *dl, HalSprite *spr, void *mtx) {
+Gfx_u34 *texmat_cell_consumer(Gfx_u34 *dl, HalSprite *spr, void *mtx) {
     extern void func_80013e38(void *, F5Vec3f *, F5Vec3f *);
     extern void func_80013ef4(void *, F5Vec3f *, F5Vec3f *);
-    extern f32 func_800188d0(F5Vec3f *);
+    extern f32 hal_VecNormalize(F5Vec3f *);
     extern Gfx_u34 *D_80107fc4;
 
     F5Vec3f pos_xf;
@@ -3530,11 +3529,11 @@ Gfx_u34 *func_8000e334(Gfx_u34 *dl, HalSprite *spr, void *mtx) {
         if (dir_xf.x == dir_xf.z && dir_xf.y == dir_xf.z) {
             return dl;
         }
-        func_800188d0(&dir_xf);
+        hal_VecNormalize(&dir_xf);
         pos_in.x = 0.0f;
         pos_in.z = 0.0f;
         pos_in.y = -1.0f;
-        cos_a = func_80018960(&pos_in, &dir_xf);
+        cos_a = three_component_dot_product(&pos_in, &dir_xf);
         sin_a = sqrtf(1.0f - cos_a * cos_a);
         if (func_80018990(&pos_in, &dir_xf) > 0.0f) {
             sin_a = -sin_a;
@@ -3732,7 +3731,7 @@ static __inline__ void emit_sprite_quad_inst(HalSprite_u35 *rec, u16 *vtx_idx_p,
     D_8010f850 += 3;
 }
 
-u32 func_8000eab0(HalMatrix_u35 *mtx, void *unused, HalObject *obj, s32 unused2) {
+u32 bucket_record_emit(HalMatrix_u35 *mtx, void *unused, HalObject *obj, s32 unused2) {
     extern u32 func_8001db88(u32);
     extern u32 func_8001dbb0(u32);
     extern u32 D_8010c48c;
@@ -3801,7 +3800,7 @@ u32 func_8000eab0(HalMatrix_u35 *mtx, void *unused, HalObject *obj, s32 unused2)
 
     mode_flags = obj->flags;
     mode_flags |= 0x280000;
-    func_8000e0a0(obj, mtx, &has_b_opaque, &has_b_alpha, &has_a_opaque, &has_a_alpha, &min_bucket, &max_bucket);
+    walk_sprite_rec_chain(obj, mtx, &has_b_opaque, &has_b_alpha, &has_a_opaque, &has_a_alpha, &min_bucket, &max_bucket);
 
     if (has_b_alpha != 0 || has_b_opaque != 0) {
         D_8010f850 = func_80008338();
@@ -3895,7 +3894,7 @@ u32 func_8000eab0(HalMatrix_u35 *mtx, void *unused, HalObject *obj, s32 unused2)
                     do {
                         HalSprite_u35 *r2 = link->rec;
                         if (r2->flags & 3) {
-                            D_8010f850 = func_8000e334(D_8010f850, r2, mtx);
+                            D_8010f850 = texmat_cell_consumer(D_8010f850, r2, mtx);
                         }
                         link = link->next;
                     } while (link != 0);
@@ -4039,7 +4038,7 @@ u32 func_8000eab0(HalMatrix_u35 *mtx, void *unused, HalObject *obj, s32 unused2)
                                 func_8000bb50((u16)i, mode_flags, 0x14, &memo_a);
                                 prev_mat = i;
                             }
-                            D_8010f850 = func_8000e334(D_8010f850, rec, mtx);
+                            D_8010f850 = texmat_cell_consumer(D_8010f850, rec, mtx);
                         }
                         link = link->next;
                     } while (link != 0);
@@ -4081,7 +4080,7 @@ u8 func_8000fc04(s32 arg0, s32 arg1, DrawObj *arg2, s32 arg3) {
         return func_8000d58c(arg0, arg1, arg2, arg3);
     }
     if (arg2->flags & 0x40000000) {
-        return func_8000eab0(arg0, arg1, arg2, arg3);
+        return bucket_record_emit(arg0, arg1, arg2, arg3);
     }
     return func_8000cab4(arg0, arg1, arg2, arg3, 1);
 }
@@ -4100,7 +4099,7 @@ static __inline__ void hal_SetFogDistance(f32 *out, f32 dist) {
 
 s32 func_8000fd2c(HalObject_u37 *obj, HalMatrix_u37 *parent, HalView *view) {
     extern void func_80013c14(HalMatrix_u37 *, HalMatrix_u37 *, HalMatrix_u37 *);
-    extern void func_8001700c(HalMatrix_u37 *, HalMatrix_u37 *);
+    extern void hal_MtxInverse(HalMatrix_u37 *, HalMatrix_u37 *);
 
     HalMatrix_u37 modelView;
     HalMatrix_u37 viewToModel;
@@ -4113,15 +4112,15 @@ s32 func_8000fd2c(HalObject_u37 *obj, HalMatrix_u37 *parent, HalView *view) {
     }
     obj->flags = (obj->flags | 8) & ~0x10;
     if (parent == NULL) {
-        func_80017e0c(&modelView);
+        hal_MtxIdentity(&modelView);
         func_8000cab4(&modelView, NULL, obj, NULL, 0);
     } else {
         LightNode *l;
-        func_8001700c(&viewToModel, parent);
-        func_8001700c(&modelView, &view->matrix);
+        hal_MtxInverse(&viewToModel, parent);
+        hal_MtxInverse(&modelView, &view->matrix);
         func_80013c14(&modelView, parent, &modelView);
         for (l = view->lights; l != NULL; l = l->next) {
-            func_8000b4c8(l, &viewToModel);
+            light_Transform(l, &viewToModel);
         }
         func_8000cab4(&modelView, &viewToModel, obj, view, 0);
     }
@@ -4228,9 +4227,9 @@ queue:
     return func_8000fc04(modelView, viewToModel, obj, view);
 }
 
-u8 func_80010234(SceneNode *node, HalMatrix_u39 *parent_mtx, HalMatrix_u39 *parent_inv, ViewCtx *view) {
+u8 hal_DrawNodeList(SceneNode *node, HalMatrix_u39 *parent_mtx, HalMatrix_u39 *parent_inv, ViewCtx *view) {
     extern void func_80013c14(HalMatrix_u39 *, HalMatrix_u39 *, HalMatrix_u39 *);
-    extern void func_8001700c(HalMatrix_u39 *, HalMatrix_u39 *);
+    extern void hal_MtxInverse(HalMatrix_u39 *, HalMatrix_u39 *);
     extern s32 D_8010f854;
 
     HalMatrix_u39 cur_mtx;
@@ -4239,16 +4238,16 @@ u8 func_80010234(SceneNode *node, HalMatrix_u39 *parent_mtx, HalMatrix_u39 *pare
     do {
         func_80013c14(parent_mtx, &node->mtx, &cur_mtx);
         if (parent_inv != NULL) {
-            func_8001700c(&D_801046e0, &node->mtx);
+            hal_MtxInverse(&D_801046e0, &node->mtx);
             func_80013c14(&D_801046e0, parent_inv, &cur_inv);
         } else {
-            func_8001700c(&cur_inv, &node->mtx);
+            hal_MtxInverse(&cur_inv, &node->mtx);
         }
         if (node->objs != NULL) {
             func_800137d0(D_8010f854, &cur_mtx);
             D_80104714 = view->lights;
             while (D_80104714 != NULL) {
-                func_8000b4c8(D_80104714, &cur_inv);
+                light_Transform(D_80104714, &cur_inv);
                 D_80104714 = D_80104714->next;
             }
             D_80104710 = node->objs;
@@ -4259,7 +4258,7 @@ u8 func_80010234(SceneNode *node, HalMatrix_u39 *parent_mtx, HalMatrix_u39 *pare
             D_8010f854 += 0x40;
         }
         if (node->child != NULL && ok) {
-            ok = func_80010234(node->child, &cur_mtx, &cur_inv, view);
+            ok = hal_DrawNodeList(node->child, &cur_mtx, &cur_inv, view);
         }
         node = node->next;
     } while (node != NULL && ok);
@@ -4577,8 +4576,8 @@ void func_8001121c(Node *arg0, s32 arg1, u8 arg2) {
     }
 }
 
-u8 func_80011394(HalView_u43 *view) {
-    extern void func_8001700c(void *, void *);
+u8 dl_segment_begin(HalView_u43 *view) {
+    extern void hal_MtxInverse(void *, void *);
     extern ColdTblState_u43 D_8010c430;
     extern FixedMtx *D_8010f854;
     extern s16 D_8010c506;
@@ -4608,7 +4607,7 @@ u8 func_80011394(HalView_u43 *view) {
     f64 wd;
     f64 d0;
 
-    func_800271a0(
+    guPerspective(
         D_8010f854,
         &persp_norm,
         view->fov,
@@ -4801,14 +4800,14 @@ u8 func_80011394(HalView_u43 *view) {
     }
 
     if (view->root != 0) {
-        func_8001700c(&D_80105ec0, view->mtx);
-        if (!func_80010234(view->root, view->mtx, 0, view)) {
+        hal_MtxInverse(&D_80105ec0, view->mtx);
+        if (!hal_DrawNodeList(view->root, view->mtx, 0, view)) {
             return 0;
         }
     }
 
     if (((u32)view << 1) & 1U) {
-        func_8001700c(&frame_pad, &frame_pad);
+        hal_MtxInverse(&frame_pad, &frame_pad);
         d0 = (f64)view->fov;
         wd = (f64)view->near_z;
         wf = (f32)(d0 + wd);
@@ -4826,7 +4825,7 @@ u8 func_80011394(HalView_u43 *view) {
     return 1;
 }
 
-u8 func_80011db8(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s32 arg5, s32 arg6, DLChunk_u44 *arg7, u32 arg8, s32 *arg9, s32 arg10, s32 arg11, s32 arg12, s32 arg13, u32 arg14, u8 arg15, u16 arg16, u16 arg17) {
+u8 coldtbl_init_caller(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s32 arg5, s32 arg6, DLChunk_u44 *arg7, u32 arg8, s32 *arg9, s32 arg10, s32 arg11, s32 arg12, s32 arg13, u32 arg14, u8 arg15, u16 arg16, u16 arg17) {
     extern HalDriver D_8002e758;
     extern TexBuckets_u44 D_80100498;
     extern DepthBuckets_u44 D_801004a0;
@@ -4899,7 +4898,7 @@ u8 func_80011db8(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s32 arg5, s32
         typedef struct { u32 a, b, c; } Str12;
         *(Str12 *)tmpl.name = *(const Str12 *)"mat_default";
     }
-    if (func_8001d284(&tmpl, 0, 1) == 0xFFFF) {
+    if (hal_MaterialCreateAuto(&tmpl, 0, 1) == 0xFFFF) {
         return 0;
     }
 
@@ -4988,19 +4987,19 @@ u8 func_80011db8(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s32 arg5, s32
     return 1;
 }
 
-s32 func_80012310(s16 arg0, s16 arg1, u16 arg2, u16 arg3, s16 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10, s32 arg11, s32 arg12, s32 arg13, u32 arg14, u8 arg15, u16 arg16, u16 arg17) {
-    extern void func_800148fc(s16, s16, u16, u16, s16, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8, s32);
+s32 vi_mode_apply_with_coldtbl(s16 arg0, s16 arg1, u16 arg2, u16 arg3, s16 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10, s32 arg11, s32 arg12, s32 arg13, u32 arg14, u8 arg15, u16 arg16, u16 arg17) {
+    extern void vi_mode_record_setup(s16, s16, u16, u16, s16, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8, s32);
     extern void func_800168b8(void);
     extern void func_800169d8(void);
     extern S_8002e758 D_8002e758;
 
     func_800169d8();
     func_800168b8();
-    func_800148fc(arg0, arg1, arg2, arg3, arg4,
+    vi_mode_record_setup(arg0, arg1, arg2, arg3, arg4,
         (arg14 >> 2) & 1, (arg14 >> 3) & 1, (arg14 >> 4) & 1,
         (arg14 >> 5) & 1, (arg14 >> 6) & 1, (arg14 >> 7) & 1,
         (arg14 >> 8) & 1, arg4 >= 0x18, arg5, arg15, 0);
-    if (!func_80011db8(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14, arg15, arg16, arg17)) {
+    if (!coldtbl_init_caller(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14, arg15, arg16, arg17)) {
         return 0;
     }
     func_8001d924();
@@ -5009,24 +5008,24 @@ s32 func_80012310(s16 arg0, s16 arg1, u16 arg2, u16 arg3, s16 arg4, s32 arg5, s3
     return 1;
 }
 
-s32 func_800124fc(s16 arg0, s16 arg1, u16 arg2, u16 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10, s32 arg11, s32 arg12, s32 arg13, u32 arg14, u8 arg15, u16 arg16, u16 arg17) {
-    extern s32 func_800148fc();
-    extern s32 func_80016770();
+s32 vi_mode_reinit_with_coldtbl(s16 arg0, s16 arg1, u16 arg2, u16 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10, s32 arg11, s32 arg12, s32 arg13, u32 arg14, u8 arg15, u16 arg16, u16 arg17) {
+    extern s32 vi_mode_record_setup();
+    extern s32 dc0_lock_round();
     extern s32 func_800168b8();
     extern s32 func_800169d8();
 
     s32 temp_s6;
 
-    func_8000a2a4();
-    func_80016918();
-    func_80016770();
+    present_barrier_and_frame_record_drain();
+    fb_display_mode_reinit_cycle();
+    dc0_lock_round();
     func_800169d8();
     func_800168b8();
     temp_s6 = arg15;
-    func_800148fc(arg0, arg1, arg2, arg3, (s32) (s16) arg4, (arg14 >> 2) & 1, (arg14 >> 3) & 1, (arg14 >> 4) & 1, (arg14 >> 5) & 1, (arg14 >> 6) & 1, (arg14 >> 7) & 1, (arg14 >> 8) & 1, (s16) arg4 >= 0x18, arg5, temp_s6, 1);
-    if (func_80011db8(arg0, arg1, (s16)arg2, (s16)arg3, (s32) (s16) arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14, temp_s6, arg16, arg17) & 0xFF) {
+    vi_mode_record_setup(arg0, arg1, arg2, arg3, (s32) (s16) arg4, (arg14 >> 2) & 1, (arg14 >> 3) & 1, (arg14 >> 4) & 1, (arg14 >> 5) & 1, (arg14 >> 6) & 1, (arg14 >> 7) & 1, (arg14 >> 8) & 1, (s16) arg4 >= 0x18, arg5, temp_s6, 1);
+    if (coldtbl_init_caller(arg0, arg1, (s16)arg2, (s16)arg3, (s32) (s16) arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14, temp_s6, arg16, arg17) & 0xFF) {
         if (func_8001d904() & 0xFF) {
-            func_8001e844(D_800ffbf8);
+            debug_font_init(D_800ffbf8);
             return 1;
         }
         return 0;
@@ -5041,15 +5040,15 @@ s32 func_800126f8(void) {
     extern s32 D_8010c034;
 
     func_8001d7f8();
-    func_8000227c(D_8010c034);
+    heap_free(D_8010c034);
     if (D_80107fa4 != 0) {
-        func_8000227c(D_80107fa4);
+        heap_free(D_80107fa4);
     }
     if (D_80105f9c != 0) {
-        func_8000227c(D_80105f9c);
+        heap_free(D_80105f9c);
     }
-    func_8000227c((*(s32 *)(&D_80100498)));
-    func_8000227c((*(s32 *)((s8 *)(&D_80100498) + (4))));
+    heap_free((*(s32 *)(&D_80100498)));
+    heap_free((*(s32 *)((s8 *)(&D_80100498) + (4))));
     func_800169f0();
     return 1;
 }
@@ -5163,7 +5162,7 @@ s32 func_80012998(s8 arg0, s8 arg1, s8 arg2) {
     return 1;
 }
 
-s32 func_800129b4(u8 arg0) {
+s32 Model_InitSystem(u8 arg0) {
     D_8010c468 = arg0;
     return 1;
 }
@@ -5207,7 +5206,7 @@ s32 func_80012a40(void) {
     return 1;
 }
 
-s32 func_80012a50(s32 arg0) {
+s32 hal_SetDefaultRenderMode(s32 arg0) {
     extern s32 D_8002e6f0[];
     extern s32 D_8010c450;
 
@@ -5215,7 +5214,7 @@ s32 func_80012a50(s32 arg0) {
     return 1;
 }
 
-s32 func_80012a78(s32 arg0) {
+s32 hal_IsRenderReady(s32 arg0) {
     extern s32 D_8002e700[];
     extern s32 D_8010c454;
 
@@ -5227,7 +5226,7 @@ void func_80012aa0(f32 arg0) {
     D_8010c438 = arg0;
 }
 
-s32 func_80012aac(s32 arg0) {
+s32 audio_callback_slot_claim(s32 arg0) {
     extern HalCtx_u66 D_8010c430;
 
     HalCtx_u66 *c = &D_8010c430;
@@ -5254,7 +5253,7 @@ void func_80012ae4(s32 arg0) {
     }
 }
 
-void func_80012b18(void) {
+void coldtbl_f64_slots_zero_all(void) {
     extern HalCtx_u68 D_8010c430;
 
     HalCtx_u68 *c = &D_8010c430;

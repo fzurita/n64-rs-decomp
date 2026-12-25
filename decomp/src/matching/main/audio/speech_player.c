@@ -46,10 +46,10 @@ extern u32 g_speechTickEnd;
 extern u32 g_speechBankRomBase;
 
 extern void *heap_alloc(u32, u32);
-extern void func_8000227c(void *);
+extern void heap_free(void *);
 extern void func_800055a0(s32, s32, void *, s32, u32, void *);
-extern void func_80005930(s32, u32, s32);
-extern u32 func_8000604c(void *);
+extern void drive_dma_slot_request_then_remainder_pump(s32, u32, s32);
+extern u32 drive_handle_position_compute_forward_thunk(void *);
 extern void hal_AddHook(void *);
 extern void hal_RemoveHook(void *);
 extern void osCreateMesgQueue(void *, void *, s32);
@@ -282,18 +282,18 @@ f32 speech_player_get_progress(s32 id, f32 *durationSec) {
 u8 speech_player_set_bank(void *bank, s32 arg1) {
     if (g_speechActive != 0) {
         if (g_speechBankEntries != NULL && g_speechOwnsBank != 0) {
-            func_8000227c(g_speechBankEntries);
+            heap_free(g_speechBankEntries);
         }
         if (((u32)bank & 0xF0000000U) != 0x80000000U) {
             u32 *tmp;
-            g_speechBankRomBase = func_8000604c(bank);
+            g_speechBankRomBase = drive_handle_position_compute_forward_thunk(bank);
             tmp = (u32 *)heap_alloc(4, 8);
             if (tmp == NULL) {
                 return 0;
             }
             func_800055a0(arg1, 0, bank, 0, 4, tmp);
             g_speechBankCount = *tmp;
-            func_8000227c(tmp);
+            heap_free(tmp);
             g_speechBankEntries = (u32 *)heap_alloc(g_speechBankCount * 4, 0);
             if (g_speechBankEntries == NULL) {
                 return 0;
@@ -355,9 +355,9 @@ void speech_player_exit(void) {
     g_speechActive = 0;
     hal_RemoveHook((void *)speech_player_timer_tick);
     if (g_speechBankEntries != NULL && g_speechOwnsBank != 0) {
-        func_8000227c(g_speechBankEntries);
+        heap_free(g_speechBankEntries);
     }
-    func_8000227c(g_speechBuffer);
+    heap_free(g_speechBuffer);
 }
 
 u8 speech_player_stream_callback(s16 *buf1, u32 len1, s16 *buf2, u32 len2, u32 slot) {
@@ -371,6 +371,6 @@ u8 speech_player_stream_callback(s16 *buf1, u32 len1, s16 *buf2, u32 len2, u32 s
 }
 
 void speech_player_dma_callback(s32 arg0, u32 arg1, s32 arg2, void *mq) {
-    func_80005930(arg0, arg1, arg2);
+    drive_dma_slot_request_then_remainder_pump(arg0, arg1, arg2);
     osSendMesg(mq, NULL, 1);
 }

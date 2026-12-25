@@ -26,8 +26,8 @@ extern u32 func_800818c0(s32);
 extern void hwFlushStream(s16 *, u32);
 extern void func_80081380(void);
 extern void func_800813c8(void);
-extern s32 func_8008a6f0(u8);
-extern void func_800811f4(s32, SAMPLE_INFO_RS *, u8);
+extern s32 voiceBlock(u8);
+extern void hwInitSamplePlayback(s32, SAMPLE_INFO_RS *, u8);
 extern void func_800816c4(s32, u16);
 extern void func_80081724(s32, u32, u32, u32, u32);
 extern void func_80081640(s32);
@@ -35,8 +35,6 @@ extern u32 hwGetPos();
 extern void hwSetPitch(int, u16);
 extern void hwEnableIrq();
 extern void hwDisableIrq();
-extern u32 voiceBlock(u8 prio);
-extern void hwInitSamplePlayback(u32, u8, SAMPLE_INFO_N64 *, u8);
 extern void hwSetVolume();
 extern void hwStart(u32);
 extern s32 voiceUnblock();
@@ -87,7 +85,7 @@ s32 sndStreamAlloc(u8 prio, s16 *buf, u32 len, u32 frq, u8 vol, u8 pan, u8 span,
 
     if (D_80095660) {
         func_80081380();
-        if ((v = func_8008a6f0(prio)) != -1) {
+        if ((v = voiceBlock(prio)) != -1) {
             msx_strm_voices[v].buf = (u32)buf;
             msx_strm_voices[v].len = len;
             msx_strm_voices[v].cb = (F5Ptr32)(u32)cb;
@@ -101,7 +99,7 @@ s32 sndStreamAlloc(u8 prio, s16 *buf, u32 len, u32 frq, u8 vol, u8 pan, u8 span,
             smp.loop = 0;
             smp.loopLength = len;
             smp.compType = 0;
-            func_800811f4(v, &smp, 1);
+            hwInitSamplePlayback(v, &smp, 1);
             func_800816c4(v, (u16)(u32)(((f32)frq / (f32)D_80138f0c) * 4096.0f));
             func_80081724(v, vol << 16, pan << 16, span << 16, fx << 16);
             func_80081640(v);

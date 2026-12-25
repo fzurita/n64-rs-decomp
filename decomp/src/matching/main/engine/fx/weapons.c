@@ -107,28 +107,28 @@ extern f32 D_8012a30c;
 extern Vec3f_u8 D_8012a170;
 extern HitInfo_u8 D_8012a180;
 
-extern s32 func_800540d4(void *, u32, void *);
-extern s32 func_80055338(void *, u32, void *);
-extern s32 func_80057208(void *, u32, void *);
+extern s32 Laser_Create(void *, u32, void *);
+extern s32 bomb_actor_handler(void *, u32, void *);
+extern s32 missile_actor_handler(void *, u32, void *);
 extern u16 func_800613c4(s32);
 extern void func_800e182c(s32);
 extern void *func_800020c0(u32, s32);
 extern s32 func_800051dc(s32, s32, s32, void *, s32);
-extern u8 func_800053a0(s32, s32);
+extern u8 gsys_UnloadResource(s32, s32);
 extern u8 func_800055a0(s32, s32, s32, s32, s32, void *);
-extern void func_8004dcec(void *, s32, s32, s32);
-extern Model_8005604c *func_8004f3b0(void *);
+extern void hob_model_load(void *, s32, s32, s32);
+extern Model_8005604c *hob_model_find_simple(void *);
 extern void func_80057f44(void);
-extern void func_80058988(void);
-extern void *func_800592ac(void *);
-extern u16 func_800362c4(Iter *);
+extern void explosions_init(void);
+extern void *asset_load_file(void *);
+extern u16 List_Next(Iter *);
 extern u16 func_80036ff8(u16, Iter *);
-extern Entity *func_8003750c(u16);
-extern s32 func_8000227c();
+extern Entity *Obj_Get(u16);
+extern s32 heap_free();
 extern void func_80043a9c(void);
 
-u16 func_80055c10(s32 arg0, u16 arg1, void *arg2, Vec3f *arg3, s32 arg4, f32 arg5, f32 arg6) {
-    extern s32 func_800373bc(void *, WeaponParams *, s32, s32);
+u16 weapon_fire_projectile(s32 arg0, u16 arg1, void *arg2, Vec3f *arg3, s32 arg4, f32 arg5, f32 arg6) {
+    extern s32 actor_create(void *, WeaponParams *, s32, s32);
     extern u16 *D_8012a1ec;
 
     WeaponParams p;
@@ -231,31 +231,31 @@ u16 func_80055c10(s32 arg0, u16 arg1, void *arg2, Vec3f *arg3, s32 arg4, f32 arg
 
     switch (arg0) {
         case 11:
-            ret = func_800373bc(func_80057208, &p, 2, 0xC);
+            ret = actor_create(missile_actor_handler, &p, 2, 0xC);
             break;
         case 10:
         case 13:
         case 14:
-            ret = func_800373bc(func_80057208, &p, 2, 0x23);
+            ret = actor_create(missile_actor_handler, &p, 2, 0x23);
             break;
         case 9:
-            ret = func_800373bc(func_80055338, &p, 4, 0xC);
+            ret = actor_create(bomb_actor_handler, &p, 4, 0xC);
             break;
         case 8:
-            ret = func_800373bc(func_80055338, &p, 4, 0x23);
+            ret = actor_create(bomb_actor_handler, &p, 4, 0x23);
             break;
         case 12:
-            ret = func_800373bc(func_800540d4, &p, 2, 0x23);
+            ret = actor_create(Laser_Create, &p, 2, 0x23);
             break;
         case 4:
         case 5:
-            ret = func_800373bc(func_800540d4, &p, 4, 0xC);
+            ret = actor_create(Laser_Create, &p, 4, 0xC);
             break;
         case 1:
-            ret = func_800373bc(func_800540d4, &p, 4, 0x23);
+            ret = actor_create(Laser_Create, &p, 4, 0x23);
             break;
         default:
-            ret = func_800373bc(func_800540d4, &p, 2, (arg0 == 0) ? 0x23 : 0xC);
+            ret = actor_create(Laser_Create, &p, 2, (arg0 == 0) ? 0x23 : 0xC);
             break;
     }
     return ret;
@@ -263,29 +263,29 @@ u16 func_80055c10(s32 arg0, u16 arg1, void *arg2, Vec3f *arg3, s32 arg4, f32 arg
 
 static const char sTieBomb[] = "weapon_spr/tie_bomb";
 
-void func_8005604c(void) {
-    extern u16 func_8004ccd8(void *, s32, s32);
+void weapons_init(void) {
+    extern u16 tex_load_single(void *, s32, s32);
     extern void *D_8012a1ec;
     extern void *D_8012a310;
 
     s32 i;
     s32 slot;
     s8 *p;
-    func_8004dcec("weapons", 0, 0, 0);
+    hob_model_load("weapons", 0, 0, 0);
     for (i = 0; i < 15; i++) {
         if (D_80092dd0[i] != NULL) {
-            D_8012a1b0[i] = func_8004f3b0(D_80092dd0[i]);
+            D_8012a1b0[i] = hob_model_find_simple(D_80092dd0[i]);
             D_8012a1b0[i]->root->obj->flags |= 0x10000;
         } else {
             D_8012a1b0[i] = NULL;
         }
     }
-    D_8012a308 = func_8004ccd8(sTieBomb, 0, 0);
-    func_80058988();
+    D_8012a308 = tex_load_single(sTieBomb, 0, 0);
+    explosions_init();
     D_8012a310 = func_800020c0(0x400, 0);
     slot = func_800051dc(D_801294f0, 0, D_801288cc, "lights_PAL", 1);
     func_800055a0(D_801294f0, 0, slot, 0, 0x400, D_8012a310);
-    func_800053a0(D_801294f0, slot);
+    gsys_UnloadResource(D_801294f0, slot);
     i = 3;
     p = D_8012a304 + i;
     do {
@@ -296,13 +296,13 @@ void func_8005604c(void) {
     i = 4;
     D_8012a300 = i;
     func_80057f44();
-    D_8012a1ec = func_800592ac("weapon_info");
+    D_8012a1ec = asset_load_file("weapon_info");
     D_8012a30a = 0;
     D_8012a30c = 0.5f;
 }
 
 u16 func_800561dc(RaySrc *arg0, f32 arg1, u16 arg2, u16 arg3, HitInfo *arg4) {
-    extern s32 func_8005f388(void *, RaySrc *, Vec3f_u2 *, HitInfo *);
+    extern s32 coll_ray_vs_model(void *, RaySrc *, Vec3f_u2 *, HitInfo *);
 
     Iter iter;
     Vec3f_u2 scaled;
@@ -315,10 +315,10 @@ u16 func_800561dc(RaySrc *arg0, f32 arg1, u16 arg2, u16 arg3, HitInfo *arg4) {
     best = 0xFFFF;
     bestDist = 2.0f;
     scaled.z = arg0->dir.z * arg1;
-    for (cur = func_80036ff8(arg3, &iter); cur != 0xFFFF; cur = func_800362c4(&iter)) {
+    for (cur = func_80036ff8(arg3, &iter); cur != 0xFFFF; cur = List_Next(&iter)) {
         if (arg2 == 0xFFFF || arg2 != cur) {
-            void *col = func_8003750c(cur)->unkC;
-            if (col != NULL && func_8005f388(col, arg0, &scaled, arg4) != 0) {
+            void *col = Obj_Get(cur)->unkC;
+            if (col != NULL && coll_ray_vs_model(col, arg0, &scaled, arg4) != 0) {
                 if (arg4->dist < bestDist) {
                     bestDist = arg4->dist;
                     best = cur;
@@ -330,7 +330,7 @@ u16 func_800561dc(RaySrc *arg0, f32 arg1, u16 arg2, u16 arg3, HitInfo *arg4) {
 }
 
 u16 func_800562fc(RaySrc_u3 *arg0, u16 arg1, f32 arg2, u16 arg3, u16 arg4, void *arg5) {
-    extern s32 func_8005f388(void *, RaySrc_u3 *, Vec3f_u3 *, void *);
+    extern s32 coll_ray_vs_model(void *, RaySrc_u3 *, Vec3f_u3 *, void *);
 
     Iter iter;
     Vec3f_u3 scaled;
@@ -339,10 +339,10 @@ u16 func_800562fc(RaySrc_u3 *arg0, u16 arg1, f32 arg2, u16 arg3, u16 arg4, void 
     scaled.x = arg0->dir.x * arg2;
     scaled.y = arg0->dir.y * arg2;
     scaled.z = arg0->dir.z * arg2;
-    for (cur = func_80036ff8(arg4, &iter); cur != 0xFFFF; cur = func_800362c4(&iter)) {
+    for (cur = func_80036ff8(arg4, &iter); cur != 0xFFFF; cur = List_Next(&iter)) {
         if (cur != arg1 && (arg3 == 0xFFFF || arg3 != cur)) {
-            void *col = func_8003750c(cur)->unkC;
-            if (col != NULL && func_8005f388(col, arg0, &scaled, arg5) != 0) {
+            void *col = Obj_Get(cur)->unkC;
+            if (col != NULL && coll_ray_vs_model(col, arg0, &scaled, arg5) != 0) {
                 return cur;
             }
         }
@@ -354,12 +354,12 @@ void func_80056404(void) {
     extern s32 D_8012a1ec;
     extern s32 D_8012a310;
 
-    func_8000227c(D_8012a1ec);
-    func_8000227c(D_8012a310);
+    heap_free(D_8012a1ec);
+    heap_free(D_8012a310);
 }
 
 void func_80056438(Vec3f_u5 *arg0) {
-    extern void func_800373bc(void *, void *, s32, s32);
+    extern void actor_create(void *, void *, s32, s32);
     extern s32 D_8012a310;
 
     SpawnParams sp;
@@ -372,11 +372,11 @@ void func_80056438(Vec3f_u5 *arg0) {
     sp.unk18 = 0;
     sp.unk10 = 0x300;
     sp.unk1C = 20.0f;
-    func_800373bc(&func_80043a9c, &sp, 2, 0xF);
+    actor_create(&func_80043a9c, &sp, 2, 0xF);
 }
 
 void func_800564c0(Vec3f_u6 *arg0, s8 arg1) {
-    extern void func_800373bc(void *, void *, s32, s32);
+    extern void actor_create(void *, void *, s32, s32);
     extern s32 D_8012a310;
 
     SpawnParams sp;
@@ -389,17 +389,17 @@ void func_800564c0(Vec3f_u6 *arg0, s8 arg1) {
     sp.unkC = 6.0f;
     sp.unk10 = 0x300;
     sp.unk1C = 20.0f;
-    func_800373bc(&func_80043a9c, &sp, 2, 0xF);
+    actor_create(&func_80043a9c, &sp, 2, 0xF);
 }
 
-void func_80056548(void) {
-    extern u16 func_8004ccd8();
+void weapon_reload_bomb_sprite(void) {
+    extern u16 tex_load_single();
 
-    D_8012a308 = func_8004ccd8(sTieBomb, 0, 0);
+    D_8012a308 = tex_load_single(sTieBomb, 0, 0);
 }
 
 s32 func_80056578(Mover *arg0, s32 arg1, Vec3f_u8 *arg2, u16 arg3) {
-    extern s32 func_8005f388(void *, Vec3f_u8 *, Vec3f_u8 *, HitInfo_u8 *);
+    extern s32 coll_ray_vs_model(void *, Vec3f_u8 *, Vec3f_u8 *, HitInfo_u8 *);
 
     Iter iter;
     u16 cur;
@@ -410,10 +410,10 @@ s32 func_80056578(Mover *arg0, s32 arg1, Vec3f_u8 *arg2, u16 arg3) {
     if (D_8012a170.x == 0.0f && D_8012a170.y == 0.0f && D_8012a170.z == 0.0f) {
         return 0;
     }
-    for (cur = func_80036ff8(arg3, &iter); cur != 0xFFFF; cur = func_800362c4(&iter)) {
+    for (cur = func_80036ff8(arg3, &iter); cur != 0xFFFF; cur = List_Next(&iter)) {
         if (arg0->selfId != cur) {
-            void *col = func_8003750c(cur)->unkC;
-            if (col != NULL && func_8005f388(col, &arg0->pos, &D_8012a170, &D_8012a180) != 0) {
+            void *col = Obj_Get(cur)->unkC;
+            if (col != NULL && coll_ray_vs_model(col, &arg0->pos, &D_8012a170, &D_8012a180) != 0) {
                 arg2->x = D_8012a180.hitPos.x;
                 arg2->y = D_8012a180.hitPos.y;
                 arg2->z = D_8012a180.hitPos.z;

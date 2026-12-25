@@ -11,7 +11,7 @@ typedef struct {
 } Tex_8006edb0;
 
 extern void *func_800020c0(s32, s32);
-extern void func_8000227c(void *);
+extern void heap_free(void *);
 extern void c_memcpy(void *, void *, s32);
 
 void func_8006ec40(u16 *out, u8 *img, s32 stride, f32 x, f32 y) {
@@ -48,7 +48,7 @@ void func_8006ec40(u16 *out, u8 *img, s32 stride, f32 x, f32 y) {
     out[2] = (out[2] + 2) >> 2;
 }
 
-s32 func_8006edb0(Tex_8006edb0 *arg0) {
+s32 hob_tex_downsample_half(Tex_8006edb0 *arg0) {
     u16 rgb[3];
     s32 h16;
     s32 w16;
@@ -147,7 +147,7 @@ s32 func_8006edb0(Tex_8006edb0 *arg0) {
                 dst[idx++] = (u8)rgb[1];
                 dst[idx] = (u8)rgb[2];
 
-                func_8000227c(src);
+                heap_free(src);
             } else {
                 arg0->w = new_w;
                 arg0->h = new_h;

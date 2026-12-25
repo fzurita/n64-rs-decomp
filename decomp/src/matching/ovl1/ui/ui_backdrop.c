@@ -378,16 +378,16 @@ extern u8 ovl1_D_800bdba0;
 extern f32 ovl1_D_800bfa54;
 extern char ovl1_D_800bfa10[];
 
-extern JpegDec *ovl1_func_800a5920(char *, JpegInfo *, char *, u32);
+extern JpegDec *jpeg_open(char *, JpegInfo *, char *, u32);
 extern s32 sprintf(char *, char *, ...);
 extern void *memcpy(void *, const void *, u32);
 extern void c_memcpy(void *, void *, s32);
-extern ImgHdr *func_800592ac(char *);
+extern ImgHdr *asset_load_file(char *);
 extern LoadReq *func_80007654(s32);
 extern void func_800079dc(s32);
 extern u16 func_8001cc38(s32, void *, void *, s32);
-extern void ovl1_func_800a7c0c(void *, void *);
-extern f32 func_8005ad34(f32);
+extern void jpeg_decode_tile(void *, void *);
+extern f32 math_ease_in_out_quad(f32);
 extern s32 func_80007358();
 extern s32 func_800074cc();
 extern s32 func_800075f4();
@@ -397,20 +397,20 @@ extern void func_800166c8(s32);
 extern void func_80058de4(s32, s32);
 extern u32 func_8002bca0(const char *);
 extern u8 func_8005907c(void *, Layer *);
-void ovl1_func_800a4e44(Backdrop_u11 *bd, BdLoadState *st, u16 count);
+void backdrop_jpeg_decode_tiles(Backdrop_u11 *bd, BdLoadState *st, u16 count);
 void ovl1_func_800a4f8c(void *arg0, void *arg1);
 ObjA5 *ovl1_func_800a5428(s32 arg0, s16 arg1, s16 arg2, s32 arg3);
-char *ovl1_func_800a5548(const char *arg0);
-void ovl1_func_800a5640(s32 arg0, void *arg1, s32 arg2, u16 arg3, s32 arg4, f32 arg5, u8 arg6);
+char *Backdrop_MakeAlphaName(const char *arg0);
+void ui_layer_shadow_create(s32 arg0, void *arg1, s32 arg2, u16 arg3, s32 arg4, f32 arg5, u8 arg6);
 void ovl1_func_800a576c(void *arg0, void *pool, Shadow *sh, f32 offset);
 
 static const char s_bd_fmt[] = "backdrop/%s";
 static const char s_p_name[] = "P____";
 static const char s_q_name[] = "Q_____";
 
-void ovl1_func_800a3760(Backdrop *bd, LoadState *st, char *name, u32 threadId) {
+void Backdrop_OpenImages(Backdrop *bd, LoadState *st, char *name, u32 threadId) {
     extern void *func_800020c0(s32, s32);
-    extern void func_80007d2c(char *, void *);
+    extern void name_table_entry_walk(char *, void *);
     extern void func_80007ff0(void *, s32, s32);
 
     char path[0x30];
@@ -431,7 +431,7 @@ void ovl1_func_800a3760(Backdrop *bd, LoadState *st, char *name, u32 threadId) {
     }
 
     sprintf(path, (char *)s_bd_fmt, name);
-    st->dec = ovl1_func_800a5920(path, &ji, err, threadId);
+    st->dec = jpeg_open(path, &ji, err, threadId);
     if (bd->fmt->w == 0) {
         TileSurf *surf;
         u32 i;
@@ -480,7 +480,7 @@ void ovl1_func_800a3760(Backdrop *bd, LoadState *st, char *name, u32 threadId) {
     ((char *)st->texName)[1] = bd->id + 'A';
     func_80007ff0(st->mat, 0, 0x24);
     func_80007ff0(&st->texData, 0, 0x34);
-    func_80007d2c(st->matStr, &st->matName);
+    name_table_entry_walk(st->matStr, &st->matName);
     st->texNamePtr = &st->texName;
     st->w = bd->tileW;
     st->h = bd->tileH;
@@ -499,7 +499,7 @@ void ovl1_func_800a3760(Backdrop *bd, LoadState *st, char *name, u32 threadId) {
         ji.tileW = bd->tileW >> 1;
         ji.tileH = bd->tileH >> 1;
         st->f65 = 1;
-        st->alphaDec = ovl1_func_800a5920(ovl1_func_800a5548(path), &ji, err, threadId);
+        st->alphaDec = jpeg_open(Backdrop_MakeAlphaName(path), &ji, err, threadId);
     }
 
     pixelCount = bd->tileW * bd->tileH;
@@ -580,12 +580,12 @@ Backdrop_u1 *ovl1_func_800a3bc8(Backdrop_u1 *src, u16 w, u16 h, s32 flags, s16 o
     return bd;
 }
 
-Backdrop_u2 *ovl1_func_800a3e80(char *name, u16 tileW, u16 tileH, u8 arg3) {
+Backdrop_u2 *backdrop_load_tiled(char *name, u16 tileW, u16 tileH, u8 arg3) {
     extern void *func_800020c0(s32, s32);
-    extern void func_8000227c(void *);
-    extern void func_80007d2c(char *, void *);
+    extern void heap_free(void *);
+    extern void name_table_entry_walk(char *, void *);
     extern void func_80007ff0(void *, s32, s32);
-    extern u16 func_8001d284(MatDef *, TexDef *, s32);
+    extern u16 hal_MaterialCreateAuto(MatDef *, TexDef *, s32);
 
     u32 matName[2];
     u32 texName[2];
@@ -602,7 +602,7 @@ Backdrop_u2 *ovl1_func_800a3e80(char *name, u16 tileW, u16 tileH, u8 arg3) {
     bd = func_800020c0(0x38, 0);
     func_80007ff0(bd, 0, 0x38);
     sprintf(path, (char *)s_bd_fmt, name);
-    bd->img = func_800592ac(path);
+    bd->img = asset_load_file(path);
     bd->flags = 0;
     bd->tileW = tileW;
     bd->tileH = tileH;
@@ -639,7 +639,7 @@ Backdrop_u2 *ovl1_func_800a3e80(char *name, u16 tileW, u16 tileH, u8 arg3) {
     ((char *)texName)[1] = bd->id + 'A';
     func_80007ff0(&mat, 0, 0x24);
     func_80007ff0(&tex, 0, 0x34);
-    func_80007d2c(mat.name, matName);
+    name_table_entry_walk(mat.name, matName);
     tex.namePtr = (char *)texName;
     tex.w = bd->tileW;
     tex.h = bd->tileH;
@@ -667,10 +667,10 @@ Backdrop_u2 *ovl1_func_800a3e80(char *name, u16 tileW, u16 tileH, u8 arg3) {
         for (y = 0; y < bd->tileH; y++) {
             c_memcpy(tex.data + ((y * bd->tileW * bd->bpp) >> 1), pixels + (s32)(baseOff + ((y * bd->img->w * bd->bpp) >> 1)), (bd->tileW * bd->bpp) / 2);
         }
-        bd->aux[i] = surf->tiles[i] = func_8001d284(&mat, &tex, 1);
+        bd->aux[i] = surf->tiles[i] = hal_MaterialCreateAuto(&mat, &tex, 1);
     }
 
-    func_8000227c(tex.data);
+    heap_free(tex.data);
     surf->cols = bd->img->w / bd->tileW;
     surf->rows = bd->img->h / bd->tileH;
     surf->scaleX = 1.0f;
@@ -679,7 +679,7 @@ Backdrop_u2 *ovl1_func_800a3e80(char *name, u16 tileW, u16 tileH, u8 arg3) {
     surf->g = 0xFF;
     surf->b = 0xFF;
     surf->a = 0xFF;
-    func_8000227c(bd->img);
+    heap_free(bd->img);
     bd->img = NULL;
     return bd;
 }
@@ -690,9 +690,9 @@ static const TexDef_u3 s_tex_a4424 = {NULL, {0}, (u8 *)s_p_name, 0, 0, 1, 0, {0,
 
 Backdrop_u3 *ovl1_func_800a4424(s16 w, s16 h) {
     extern void *func_800020c0(s32, s32);
-    extern void func_8000227c(void *);
+    extern void heap_free(void *);
     extern void func_80007ff0(void *, s32, s32);
-    extern u16 func_8001d284(MatDef_u3 *, TexDef_u3 *, s32);
+    extern u16 hal_MaterialCreateAuto(MatDef_u3 *, TexDef_u3 *, s32);
 
     MatDef_u3 mat;
     TexDef_u3 tex;
@@ -728,8 +728,8 @@ Backdrop_u3 *ovl1_func_800a4424(s16 w, s16 h) {
 
     tex.namePtr[1] = ovl1_D_800bdb90 + 'A';
     mat.nameChar = ovl1_D_800bdb90 + 'A';
-    surf->tiles[0] = bd->aux[0] = func_8001d284(&mat, &tex, 1);
-    func_8000227c(tex.data);
+    surf->tiles[0] = bd->aux[0] = hal_MaterialCreateAuto(&mat, &tex, 1);
+    heap_free(tex.data);
 
     surf->cols = w / (s32)bd->tileW;
     surf->rows = h / (s32)bd->tileH;
@@ -745,21 +745,21 @@ Backdrop_u3 *ovl1_func_800a4424(s16 w, s16 h) {
     return bd;
 }
 
-static __inline__ void Backdrop_DecodeTiles(Backdrop_u4 *bd, LoadState_u4 *st, u16 numTiles) {
-    extern u16 func_8001d284(void *, void *, s32);
+static __inline__ void Backdrop_DecodeTiles_inline(Backdrop_u4 *bd, LoadState_u4 *st, u16 numTiles) {
+    extern u16 hal_MaterialCreateAuto(void *, void *, s32);
 
     u32 i;
     for (i = 0; i < numTiles; i++) {
         sprintf(&st->matStr[2], (char *)s_fmt_03ld, st->tileIdx);
         sprintf(&st->texNamePtr[2], (char *)s_fmt_03ld, st->tileIdx);
-        ovl1_func_800a7c0c(st->dec, st->texData);
+        jpeg_decode_tile(st->dec, st->texData);
         if (bd->flags & 6) {
-            ovl1_func_800a7c0c(st->alphaDec, st->alphaData);
+            jpeg_decode_tile(st->alphaDec, st->alphaData);
         }
         {
             u16 *slot = (u16 *)((u32)(st->tileIdx * 2) + (u32)bd->aux);
             *slot = (*slot == 0xFFFF)
-                ? func_8001d284(st->mat, &st->texData, 0)
+                ? hal_MaterialCreateAuto(st->mat, &st->texData, 0)
                 : func_8001cc38(*slot, st->mat, &st->texData, 0);
         }
         bd->surf->tiles[st->tileIdx] = bd->aux[st->tileIdx];
@@ -768,19 +768,19 @@ static __inline__ void Backdrop_DecodeTiles(Backdrop_u4 *bd, LoadState_u4 *st, u
 }
 
 static __inline__ void Backdrop_CloseImages(Backdrop_u4 *bd, LoadState_u4 *st) {
-    extern void func_8000227c(void *);
+    extern void heap_free(void *);
     extern void ovl1_func_800a5d98(void *);
 
     if (bd->flags & 6) {
-        func_8000227c(st->alphaData);
+        heap_free(st->alphaData);
         ovl1_func_800a5d98(st->alphaDec);
     }
-    func_8000227c(st->texData);
+    heap_free(st->texData);
     ovl1_func_800a5d98(st->dec);
 }
 
-void ovl1_func_800a4780(s32 *threadId) {
-    extern void func_8000227c(void *);
+void Backdrop_DecodeTiles(s32 *threadId) {
+    extern void heap_free(void *);
     extern void func_800076a8(s32, s32, ReplyMsg *, s32);
 
     ReplyMsg msg;
@@ -790,15 +790,15 @@ void ovl1_func_800a4780(s32 *threadId) {
 
     for (;;) {
         req = func_80007654(*threadId);
-        ovl1_func_800a3760(req->bd, &st, req->name, *threadId);
+        Backdrop_OpenImages(req->bd, &st, req->name, *threadId);
         for (i = 0; i < req->bd->numTiles; i++) {
-            Backdrop_DecodeTiles(req->bd, &st, 1);
+            Backdrop_DecodeTiles_inline(req->bd, &st, 1);
             func_800079dc(*threadId);
         }
         Backdrop_CloseImages(req->bd, &st);
         msg.val = req->replyVal;
         func_800076a8(*threadId, req->replyQueue, &msg, 0);
-        func_8000227c(req);
+        heap_free(req);
     }
 }
 
@@ -809,8 +809,8 @@ static const TexDef_u5 s_tex_lr = {{NULL, NULL}, {0}, s_grad1a, {0x00400008, 0x0
 static const char s_grad2a[] = "GRAD2A";
 static const TexDef_u5 s_tex_td = {{NULL, NULL}, {0}, s_grad2a, {0x00080040, 0x01000405, 0}};
 
-void ovl1_func_800a4954(f32 scale) {
-    extern u16 func_8001d284(MatDef_u5 *, TexDef_u5 *, s32);
+void backdrop_gradient_tex_init(f32 scale) {
+    extern u16 hal_MaterialCreateAuto(MatDef_u5 *, TexDef_u5 *, s32);
     extern u16 ovl1_D_800bfa50;
 
     u8 opaque[512];
@@ -832,7 +832,7 @@ void ovl1_func_800a4954(f32 scale) {
         for (j = 0; j < 8; j++) {
             f32 v;
             opaque[i * 8 + j] = 0xFF;
-            v = func_8005ad34((f32)i / 64.0f) * 1746.0f;
+            v = math_ease_in_out_quad((f32)i / 64.0f) * 1746.0f;
             if (scale < v) {
                 v = scale;
             }
@@ -846,8 +846,8 @@ void ovl1_func_800a4954(f32 scale) {
     texLR.mip[0] = opaque;
     texLR.mip[1] = alphaLR;
 
-    ovl1_D_800bfa50 = func_8001d284(&matLR, &texLR, 1);
-    ovl1_D_800bfa52 = func_8001d284(&matTD, &texTD, 1);
+    ovl1_D_800bfa50 = hal_MaterialCreateAuto(&matLR, &texLR, 1);
+    ovl1_D_800bfa52 = hal_MaterialCreateAuto(&matTD, &texTD, 1);
 }
 
 Backdrop_u6 *ovl1_func_800a4c2c(s32 arg0, s32 arg1, s16 arg2, s16 arg3, s32 arg4, s32 arg5) {
@@ -857,8 +857,8 @@ Backdrop_u6 *ovl1_func_800a4c2c(s32 arg0, s32 arg1, s16 arg2, s16 arg3, s32 arg4
     u32 i;
 
     bd = ovl1_func_800a5428(arg1, arg2, arg3, arg4);
-    ovl1_func_800a3760(bd, &ctx, arg0, arg5);
-    ovl1_func_800a4e44(bd, &ctx, (u16)bd->count);
+    Backdrop_OpenImages(bd, &ctx, arg0, arg5);
+    backdrop_jpeg_decode_tiles(bd, &ctx, (u16)bd->count);
     s = bd->sprite;
     s->cols = ctx.jpeg->w / arg2;
     s->rows = ctx.jpeg->h / arg3;
@@ -878,8 +878,8 @@ Backdrop_u6 *ovl1_func_800a4c2c(s32 arg0, s32 arg1, s16 arg2, s16 arg3, s32 arg4
 void ovl1_func_800a4da0(void *arg0, s32 arg1, s32 arg2) {
     u8 sp10[120];
 
-    ovl1_func_800a3760(arg0, sp10, arg1, arg2);
-    ovl1_func_800a4e44(arg0, sp10, *(u16 *)((s8 *)arg0 + 0xA));
+    Backdrop_OpenImages(arg0, sp10, arg1, arg2);
+    backdrop_jpeg_decode_tiles(arg0, sp10, *(u16 *)((s8 *)arg0 + 0xA));
     ovl1_func_800a4f8c(arg0, sp10);
 }
 
@@ -892,25 +892,25 @@ void ovl1_func_800a4e04(void *arg0, s16 arg1, s16 arg2) {
     (*(f32 *)((s8 *)((*(s32 **)((s8 *)(arg0) + (0xC)))) + (0x1C))) = (f32) arg2;
 }
 
-s32 ovl1_func_800a4e38(void *arg0) {
+s32 Backdrop_GetLayer(void *arg0) {
     return (*(s32 *)((s8 *)(arg0) + (0xC)));
 }
 
-void ovl1_func_800a4e44(Backdrop_u11 *bd, BdLoadState *st, u16 count) {
-    extern u16 func_8001d284(void *, void *, s32);
+void backdrop_jpeg_decode_tiles(Backdrop_u11 *bd, BdLoadState *st, u16 count) {
+    extern u16 hal_MaterialCreateAuto(void *, void *, s32);
 
     u32 i;
     for (i = 0; i < count; i++) {
         sprintf(st->name2A, (char *)s_fmt_03ld, st->tileIdx);
         sprintf(st->str5C + 2, (char *)s_fmt_03ld, st->tileIdx);
-        ovl1_func_800a7c0c(st->dec6C, st->mip38);
+        jpeg_decode_tile(st->dec6C, st->mip38);
         if (bd->flags & 6) {
-            ovl1_func_800a7c0c(st->dec70, st->mip3C);
+            jpeg_decode_tile(st->dec70, st->mip3C);
         }
         {
             u16 *slot = (u16 *)((u32)(st->tileIdx * 2) + (u32)bd->ids);
             *slot = (*slot == 0xFFFF)
-                ? func_8001d284(st->info14, &st->mip38, 0)
+                ? hal_MaterialCreateAuto(st->info14, &st->mip38, 0)
                 : func_8001cc38(*slot, st->info14, &st->mip38, 0);
         }
         bd->map->tiles[st->tileIdx] = bd->ids[st->tileIdx];
@@ -919,14 +919,14 @@ void ovl1_func_800a4e44(Backdrop_u11 *bd, BdLoadState *st, u16 count) {
 }
 
 void ovl1_func_800a4f8c(void *arg0, void *arg1) {
-    extern s32 func_8000227c();
+    extern s32 heap_free();
     extern s32 ovl1_func_800a5d98();
 
     if ((*(s32 *)((s8 *)(arg0) + (0x1C))) & 6) {
-        func_8000227c((*(s32 *)((s8 *)(arg1) + (0x3C))));
+        heap_free((*(s32 *)((s8 *)(arg1) + (0x3C))));
         ovl1_func_800a5d98((*(s32 *)((s8 *)(arg1) + (0x70))));
     }
-    func_8000227c((*(s32 *)((s8 *)(arg1) + (0x38))));
+    heap_free((*(s32 *)((s8 *)(arg1) + (0x38))));
     ovl1_func_800a5d98((*(s32 *)((s8 *)(arg1) + (0x6C))));
 }
 
@@ -934,7 +934,7 @@ void ovl1_func_800a4fe8(u8 arg0) {
     s32 temp_v0;
 
     ovl1_D_800bdb94 = 1;
-    temp_v0 = func_80007358(8, 0x800, arg0, &ovl1_func_800a4780);
+    temp_v0 = func_80007358(8, 0x800, arg0, &Backdrop_DecodeTiles);
     ovl1_D_800bdb98 = temp_v0;
     func_800074cc(temp_v0);
 }
@@ -950,7 +950,7 @@ void ovl1_func_800a5030(void) {
 u8 ovl1_func_800a5078(s32 arg0, char *arg1) {
     extern void *func_800020c0(s32, s32);
     extern s32 func_800076a8(s32, s32, Obj5078 *, s32);
-    extern s32 func_80007d2c(char *, char *);
+    extern s32 name_table_entry_walk(char *, char *);
     extern s32 func_80007ff0(void *, s32, s32);
 
     Obj5078 *obj = (Obj5078 *)func_800020c0(0x60, 0);
@@ -959,7 +959,7 @@ u8 ovl1_func_800a5078(s32 arg0, char *arg1) {
     obj->f14 = arg0;
     obj->f58 = D_801294f0;
     obj->id = ovl1_D_800bdb94;
-    func_80007d2c(obj->name, arg1);
+    name_table_entry_walk(obj->name, arg1);
     func_800076a8(D_801294f0, ovl1_D_800bdb98, obj, 0);
     ovl1_D_800bdb94++;
     return (u8)obj->id;
@@ -981,9 +981,9 @@ void ovl1_func_800a5174(void) {
     ovl1_D_800bdba4 = ovl1_func_800a4424(0x40, 0x10);
 }
 
-void ovl1_func_800a519c(s32 arg0, HalView *arg1, f32 arg2) {
+void Fade_Begin(s32 arg0, HalView *arg1, f32 arg2) {
     extern void func_80058cc0(s32, FontLayer *, s32);
-    extern void func_800590cc(s32, FontLayer *, s32);
+    extern void LayerPool_SetVisible(s32, FontLayer *, s32);
     extern FadeObj *ovl1_D_800bdb9c;
     extern FadeObj *ovl1_D_800bdba4;
 
@@ -999,7 +999,7 @@ void ovl1_func_800a519c(s32 arg0, HalView *arg1, f32 arg2) {
         l->fog = -100.0f;
         l->flags |= 0x02400003;
         func_80058cc0(arg0, l, 0);
-        func_800590cc(arg0, l, 1);
+        LayerPool_SetVisible(arg0, l, 1);
     }
     if (!(D_8002e514 & 0x80)) {
         func_800166d8(8);
@@ -1036,7 +1036,7 @@ f32 ovl1_func_800a5378(void) {
     return var_f4;
 }
 
-s32 ovl1_func_800a53b8(void) {
+s32 Fade_IsActive(void) {
     extern s32 ovl1_D_800bdb9c;
 
     return ovl1_D_800bdb9c != 0;
@@ -1083,14 +1083,14 @@ void ovl1_func_800a54e0(SpriteWrap *dst, SpriteWrap *src, u16 offset) {
     }
 }
 
-char *ovl1_func_800a5548(const char *arg0) {
-    extern s32 func_80007d2c(char *, const char *);
+char *Backdrop_MakeAlphaName(const char *arg0) {
+    extern s32 name_table_entry_walk(char *, const char *);
 
     const char *ext = s_alpha_ext;
     s32 len;
     u32 i;
 
-    func_80007d2c(ovl1_D_800bfa10, arg0);
+    name_table_entry_walk(ovl1_D_800bfa10, arg0);
     len = func_8002bca0(ovl1_D_800bfa10);
     for (i = 0; i < func_8002bca0(ext) + 1; i++) {
         ovl1_D_800bfa10[len + i] = ext[i];
@@ -1102,14 +1102,14 @@ void ovl1_func_800a55e0(s32 arg0, Unk800a55e0 *arg1, f32 arg2, u8 arg3) {
     Unk800a55e0Sub *sub = arg1->f10;
     s32 f0c = arg1->f0C;
 
-    ovl1_func_800a5640(arg0, &arg1->f20, f0c, sub->f04, sub->f06, arg2, arg3);
+    ui_layer_shadow_create(arg0, &arg1->f20, f0c, sub->f04, sub->f06, arg2, arg3);
 }
 
-void ovl1_func_800a5624(s32 arg0, s32 arg1, s32 arg2, f32 arg3) {
+void backdrop_shadow_update(s32 arg0, s32 arg1, s32 arg2, f32 arg3) {
     ovl1_func_800a576c(arg0, arg1, (Shadow *)(arg2 + 0x20), arg3);
 }
 
-void ovl1_func_800a5640(s32 arg0, void *arg1, s32 arg2, u16 arg3, s32 arg4, f32 arg5, u8 arg6) {
+void ui_layer_shadow_create(s32 arg0, void *arg1, s32 arg2, u16 arg3, s32 arg4, f32 arg5, u8 arg6) {
     extern s32 func_800020c0();
     extern s32 func_80007ff0();
     extern s32 func_80058cc0();
@@ -1143,7 +1143,7 @@ void ovl1_func_800a5640(s32 arg0, void *arg1, s32 arg2, u16 arg3, s32 arg4, f32 
 }
 
 void ovl1_func_800a576c(void *arg0, void *pool, Shadow *sh, f32 offset) {
-    extern void func_800590cc(void *, Layer *, u8);
+    extern void LayerPool_SetVisible(void *, Layer *, u8);
 
     Layer *l0 = sh->l0;
     Layer *l1 = sh->l1;
@@ -1168,6 +1168,6 @@ void ovl1_func_800a576c(void *arg0, void *pool, Shadow *sh, f32 offset) {
     l1->alpha = src->alpha;
     l0->alpha = l1->alpha;
     vis = (l0->alpha != 0) ? func_8005907c(arg0, src) : 0;
-    func_800590cc(pool, l0, vis);
-    func_800590cc(pool, l1, vis);
+    LayerPool_SetVisible(pool, l0, vis);
+    LayerPool_SetVisible(pool, l1, vis);
 }

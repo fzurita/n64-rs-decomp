@@ -49,7 +49,6 @@ extern s32 sprintf(char *dst, const char *fmt, ...);
 extern void dbg_font_draw_str(char *str);
 extern f32 vi_time_ratio_sample(void);
 u32 prof_end(u8 id);
-Gfx *prof_draw(Gfx *dl_head, u16 x, u16 y);
 extern __inline__ void prof_set_color_inline(u8 id, u8 r, u8 g, u8 b);
 extern __inline__ void prof_set_rate_inline(u8 id, f32 rate);
 void prof_init(void);
@@ -68,7 +67,7 @@ void prof_set_enabled(u8 enabled);
 #define CHECK_DL(p) if ((p) >= D_80107fc4) { (p)->w0 = 0xB5000000; (p)->w1 = 0; (p) = func_80008338(); }
 #define EMIT_GFX(p, hi, lo) { Gfx_u0 *_g = (p)++; _g->w0 = (hi); _g->w1 = (lo); }
 #define GPACK_RGBA5551(r, g, b, a) ((((r) << 8) & 0xF800) | (((g) << 3) & 0x7C0) | (((b) >> 2) & 0x3E) | ((a) & 1))
-Gfx_u0 *func_8001df30(Gfx_u0 *dl, u32 cycles, s16 y, u8 r, u8 g, u8 b) {
+Gfx_u0 *prof_draw(Gfx_u0 *dl, u32 cycles, s16 y, u8 r, u8 g, u8 b) {
     u32 w;
 
     if (D_8002fc70 != 0) {

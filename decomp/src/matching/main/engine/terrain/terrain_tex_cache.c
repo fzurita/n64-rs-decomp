@@ -531,19 +531,19 @@ extern Offset2 D_80094170[];
 extern u8 D_8012b530;
 extern s16 D_8012b534;
 
-extern void func_8000227c(void *);
+extern void heap_free(void *);
 extern s32 func_800051dc(s32, s32, s32, char *, s32);
-extern u8 func_800053a0(s32, s32);
-extern u32 func_8000548c(s32, char *);
+extern u8 gsys_UnloadResource(s32, s32);
+extern u32 drive_entry_stored_size(s32, char *);
 extern u8 func_800055a0(s32, s32, s32, s32, u32, u8 *);
 extern void func_80007ff0(void *, s32, s32);
 extern void c_memcpy(void *, void *, u32);
 extern s32 sprintf(char *, const char *, ...);
-extern HalImage *func_800592ac(char *);
+extern HalImage *asset_load_file(char *);
 void func_80078874(void *arg0, f32 arg1, f32 arg2);
-GlowLayer *func_80079638(s16 xsize, s16 ysize);
+GlowLayer *FontGlow_CreateGlowLayer(s16 xsize, s16 ysize);
 s16 func_800797dc(u16 arg0, u16 arg1);
-void *func_800799b0(u32 arg0, u16 arg1);
+void *Font_GetLayer(u32 arg0, u16 arg1);
 s16 func_80079fbc(s16 arg0);
 
 static inline void build_char_map(u8 font_id) {
@@ -573,7 +573,7 @@ static inline void build_char_map(u8 font_id) {
 
 void func_80077130(void *pool, u16 font_id, u16 num_layers, u16 maxChars) {
     extern void *func_800020c0(u32, s32);
-    extern u16 func_8001d284(HalMaterial *, HalTexInfo *, s32);
+    extern u16 hal_MaterialCreateAuto(HalMaterial *, HalTexInfo *, s32);
     extern Font *D_80094ff0[];
 
     char name[64];
@@ -600,14 +600,14 @@ void func_80077130(void *pool, u16 font_id, u16 num_layers, u16 maxChars) {
             sprintf(suffix, "_mm%ld", i);
         }
         sprintf(name, "fonts/%s%s", f->fileName, suffix);
-        len = func_8000548c(-1, name);
+        len = drive_entry_stored_size(-1, name);
         if (len == 0xFFFFFFFFU || len == 0) {
             break;
         }
         fontMem[i] = (u8 *)func_800020c0(len, 0);
         slot = func_800051dc(D_801294f0, 0, D_801288cc, name, 0);
         func_800055a0(D_801294f0, 0, slot, 0, len, fontMem[i]);
-        func_800053a0(D_801294f0, slot);
+        gsys_UnloadResource(D_801294f0, slot);
         mipmap_level = i + 1;
     }
     tex.colorKey[0] = fontMem[0][8];
@@ -646,7 +646,7 @@ void func_80077130(void *pool, u16 font_id, u16 num_layers, u16 maxChars) {
             mat.name[2] = 'S';
             tex.name[2] = 'S';
             tex.flags = 0x4004;
-            f->matSolid[i] = func_8001d284(&mat, &tex, 0);
+            f->matSolid[i] = hal_MaterialCreateAuto(&mat, &tex, 0);
         } else {
             f->matSolid[i] = 0xFFFF;
         }
@@ -654,14 +654,14 @@ void func_80077130(void *pool, u16 font_id, u16 num_layers, u16 maxChars) {
             mat.name[2] = 'A';
             tex.name[2] = 'A';
             tex.flags = 0x2004;
-            f->matAlpha[i] = func_8001d284(&mat, &tex, 0);
+            f->matAlpha[i] = hal_MaterialCreateAuto(&mat, &tex, 0);
         } else {
             f->matAlpha[i] = 0xFFFF;
         }
     }
     for (i = 0; i < 8; i++) {
         if (fontMem[i] != NULL) {
-            func_8000227c(fontMem[i]);
+            heap_free(fontMem[i]);
             fontMem[i] = NULL;
         }
     }
@@ -695,8 +695,8 @@ void func_80077130(void *pool, u16 font_id, u16 num_layers, u16 maxChars) {
     f->useSolid = f->hasSolid;
 }
 
-void func_800777f8(u8 skipSolid) {
-    extern u16 func_8001d284(HalMaterial_u1 *, HalTexInfo_u1 *, s32);
+void terrain_tex_cache_init(u8 skipSolid) {
+    extern u16 hal_MaterialCreateAuto(HalMaterial_u1 *, HalTexInfo_u1 *, s32);
 
     char path[64];
     HalMaterial_u1 mat = D_80034c0c;
@@ -709,7 +709,7 @@ void func_800777f8(u8 skipSolid) {
     for (i = 0; i < 6; i++) {
         HalImage *img;
         sprintf(path, "fonts/%s", D_80094150[i]);
-        img = func_800592ac(path);
+        img = asset_load_file(path);
         tex.colourKey[0] = img->colourKey[0];
         tex.colourKey[1] = img->colourKey[1];
         tex.colourKey[2] = img->colourKey[2];
@@ -723,22 +723,22 @@ void func_800777f8(u8 skipSolid) {
         mat.name[2] = 'A';
         tex.name[2] = 'A';
         tex.flags = 0x8002;
-        D_8012b550[i] = func_8001d284(&mat, &tex, 0);
+        D_8012b550[i] = hal_MaterialCreateAuto(&mat, &tex, 0);
         if (skipSolid == 0) {
             mat.name[2] = 'S';
             tex.name[2] = 'S';
             tex.flags = 0x4002;
-            D_8012b540[i] = func_8001d284(&mat, &tex, 0);
+            D_8012b540[i] = hal_MaterialCreateAuto(&mat, &tex, 0);
         } else {
             D_8012b540[i] = D_8012b550[i];
         }
-        func_8000227c(img);
+        heap_free(img);
     }
 }
 
 void func_800779e4(u16 font_id, u16 layer, u8 alpha) {
     extern Font_u2 *D_80094ff0[];
-    extern void func_800590cc(void *, FontLayer_u2 *, s32);
+    extern void LayerPool_SetVisible(void *, FontLayer_u2 *, s32);
 
     Font_u2 *f = D_80094ff0[font_id];
     FontLayer_u2 *l;
@@ -746,7 +746,7 @@ void func_800779e4(u16 font_id, u16 layer, u8 alpha) {
     if ((f->visibleMask & (1u << layer)) == 0) {
         return;
     }
-    l = func_800799b0(font_id, layer);
+    l = Font_GetLayer(font_id, layer);
     if (alpha == 0xFF && f->hasSolid == 0) {
         alpha = 0xFE;
     }
@@ -791,11 +791,11 @@ void func_800779e4(u16 font_id, u16 layer, u8 alpha) {
     }
     l->rgba[3] = alpha;
     if (f->pool != NULL) {
-        func_800590cc(f->pool, l, (alpha != 0 && l->cols != 0));
+        LayerPool_SetVisible(f->pool, l, (alpha != 0 && l->cols != 0));
     }
 }
 
-f32 func_80077ca4(u16 font_id, u16 layer_id, f32 scale) {
+f32 Font_CentreLayer(u16 font_id, u16 layer_id, f32 scale) {
     extern Font_u3 *D_80094ff0[];
 
     Font_u3 *f = D_80094ff0[font_id];
@@ -941,9 +941,9 @@ done:
     }
 }
 
-static inline FontLayer_u5 *Font_SetText(u16 font_id, char *text, u16 layer_num, s16 x, s16 y) {
+static inline FontLayer_u5 *Font_SetText_u5(u16 font_id, char *text, u16 layer_num, s16 x, s16 y) {
     extern Font_u5 *D_80094ff0[];
-    extern void func_800590cc(void *, void *, s32);
+    extern void LayerPool_SetVisible(void *, void *, s32);
 
     Font_u5 *f = D_80094ff0[font_id];
     FontLayer_u5 *l;
@@ -955,7 +955,7 @@ static inline FontLayer_u5 *Font_SetText(u16 font_id, char *text, u16 layer_num,
     l->tiles = f->materialPool + (u32)f->maxChars * layer_num;
     func_80077e78(font_id, l, f->maxChars, text, x, y);
     if (f->pool != NULL) {
-        func_800590cc(f->pool, f->layers[layer_num], l->cols != 0);
+        LayerPool_SetVisible(f->pool, f->layers[layer_num], l->cols != 0);
     }
     if (f->hasSolidMaterials == 0) {
         l->flags |= 1;
@@ -972,8 +972,8 @@ FontFade *func_80078334(u16 font_id, char *text, u16 rate, u16 layer, s16 x, s16
     Font_u5 *f = D_80094ff0[font_id];
     FontFade *fi;
 
-    Font_SetText(font_id, text, layer, x, y);
-    Font_SetText(font_id, text, (u16)(layer + 1), x, y);
+    Font_SetText_u5(font_id, text, layer, x, y);
+    Font_SetText_u5(font_id, text, (u16)(layer + 1), x, y);
     fi = (FontFade *)func_800020c0(0x18, 0);
     fi->front = 0;
     fi->direction = 0;
@@ -991,7 +991,7 @@ FontFade *func_80078334(u16 font_id, char *text, u16 rate, u16 layer, s16 x, s16
 
 static inline FontLayer_u6 *Font_SetText_u6(u16 font_id, char *text, u16 layer_num, s16 x, s16 y) {
     extern Font_u6 *D_80094ff0[];
-    extern void func_800590cc(void *, void *, s32);
+    extern void LayerPool_SetVisible(void *, void *, s32);
 
     Font_u6 *f = D_80094ff0[font_id];
     FontLayer_u6 *l;
@@ -1003,7 +1003,7 @@ static inline FontLayer_u6 *Font_SetText_u6(u16 font_id, char *text, u16 layer_n
     l->tiles = f->materialPool + (u32)f->maxChars * layer_num;
     func_80077e78(font_id, l, f->maxChars, text, x, y);
     if (f->pool != NULL) {
-        func_800590cc(f->pool, f->layers[layer_num], l->cols != 0);
+        LayerPool_SetVisible(f->pool, f->layers[layer_num], l->cols != 0);
     }
     if (f->hasSolidMaterials == 0) {
         l->flags |= 1;
@@ -1050,7 +1050,7 @@ void func_80078874(void *arg0, f32 arg1, f32 arg2) {
 
 static inline FontLayer_u8 *Font_SetText_u8(u16 font_id, char *text, u16 layer_num, s16 x, s16 y) {
     extern Font_u8 *D_80094ff0[];
-    extern void func_800590cc(void *, void *, s32);
+    extern void LayerPool_SetVisible(void *, void *, s32);
 
     Font_u8 *f = D_80094ff0[font_id];
     FontLayer_u8 *l;
@@ -1062,7 +1062,7 @@ static inline FontLayer_u8 *Font_SetText_u8(u16 font_id, char *text, u16 layer_n
     l->tiles = f->materialPool + (u32)f->maxChars * layer_num;
     func_80077e78(font_id, l, f->maxChars, text, x, y);
     if (f->pool != NULL) {
-        func_800590cc(f->pool, f->layers[layer_num], l->cols != 0);
+        LayerPool_SetVisible(f->pool, f->layers[layer_num], l->cols != 0);
     }
     if (f->hasSolidMaterials == 0) {
         l->flags |= 1;
@@ -1072,11 +1072,11 @@ static inline FontLayer_u8 *Font_SetText_u8(u16 font_id, char *text, u16 layer_n
     return f->layers[layer_num];
 }
 
-FontGlow *func_800789ec(u16 font_id, u8 rate, u16 layer, s16 x, s16 y, u8 alpha, f32 scale) {
+FontGlow *FontGlow_Create(u16 font_id, u8 rate, u16 layer, s16 x, s16 y, u8 alpha, f32 scale) {
     extern Font_u8 *D_80094ff0[];
     extern void *func_800020c0(s32, s32);
     extern void func_80058cc0(void *, void *, s32);
-    extern void func_800590cc(void *, void *, s32);
+    extern void LayerPool_SetVisible(void *, void *, s32);
 
     Font_u8 *f = D_80094ff0[font_id];
     FontGlow *gl = (FontGlow *)func_800020c0(0x458, 0);
@@ -1091,7 +1091,7 @@ FontGlow *func_800789ec(u16 font_id, u8 rate, u16 layer, s16 x, s16 y, u8 alpha,
     gl->scale = scale;
     gl->rate = rate;
     gl->pool = f->pool;
-    gl->glowLayer = func_80079638(f->glyphWidth, f->textureHeight);
+    gl->glowLayer = FontGlow_CreateGlowLayer(f->glyphWidth, f->textureHeight);
     gl->glowLayer->rgba[3] = 0;
     asLayer = &gl->header;
     asLayer->scaleX = 1.0f;
@@ -1105,8 +1105,8 @@ FontGlow *func_800789ec(u16 font_id, u8 rate, u16 layer, s16 x, s16 y, u8 alpha,
     if (f->pool != NULL) {
         func_80058cc0(f->pool, asLayer, 10);
         func_80058cc0(f->pool, gl->glowLayer, 10);
-        func_800590cc(f->pool, asLayer, 0);
-        func_800590cc(f->pool, gl->glowLayer, 0);
+        LayerPool_SetVisible(f->pool, asLayer, 0);
+        LayerPool_SetVisible(f->pool, gl->glowLayer, 0);
     }
     Font_SetText_u8(gl->font, "", gl->layer, gl->x, gl->y);
     return gl;
@@ -1114,7 +1114,7 @@ FontGlow *func_800789ec(u16 font_id, u8 rate, u16 layer, s16 x, s16 y, u8 alpha,
 
 void func_80078c4c(TextBox *arg0, s32 arg1, u8 arg2) {
     extern Font_u9 *D_80094ff0[];
-    extern void func_800590cc(s32, FontLayer_u9 *, s32);
+    extern void LayerPool_SetVisible(s32, FontLayer_u9 *, s32);
 
     Font_u9 *font;
     FontLayer_u9 *layer;
@@ -1143,7 +1143,7 @@ void func_80078c4c(TextBox *arg0, s32 arg1, u8 arg2) {
     layer->f_0xc = font->f_0xf0 + font->f_0xe8 * layer_id * 2;
     func_80077e78(font_id, layer, font->f_0xe8, arg1, x, y);
     if (font->f_0xf4 != 0) {
-        func_800590cc(font->f_0xf4, font->layers[layer_id], layer->f_0x8 != 0);
+        LayerPool_SetVisible(font->f_0xf4, font->layers[layer_id], layer->f_0x8 != 0);
     }
     if (font->f_0x1f == 0) {
         layer->f_0x14 |= 1;
@@ -1152,14 +1152,14 @@ void func_80078c4c(TextBox *arg0, s32 arg1, u8 arg2) {
     font->pos[layer_id].y = y;
     {
         FontLayer_u9 *layer2 = D_80094ff0[arg0->f_0x3c]->layers[arg0->f_0x3d];
-        func_800590cc(arg0->f_0x450, layer2, 0);
+        LayerPool_SetVisible(arg0->f_0x450, layer2, 0);
         arg0->f_0x44 = layer2->f_0x8;
         arg0->f_0x456 = 1;
     }
 }
 
 u8 func_80078de0(FontGlow_u10 *g, f32 dt) {
-    extern void func_800590cc(void *, FontLayer_u10 *, u8);
+    extern void LayerPool_SetVisible(void *, FontLayer_u10 *, u8);
     extern Font_u10 *D_80094ff0[];
 
     u8 event = 0;
@@ -1197,9 +1197,9 @@ u8 func_80078de0(FontGlow_u10 *g, f32 dt) {
             if (text->cols == i) {
                 g->erasing = 0;
                 if (g->pool != NULL) {
-                    func_800590cc(g->pool, D_80094ff0[g->font]->layers[g->layer], 0);
-                    func_800590cc(g->pool, glow, 0);
-                    func_800590cc(g->pool, &g->header, 0);
+                    LayerPool_SetVisible(g->pool, D_80094ff0[g->font]->layers[g->layer], 0);
+                    LayerPool_SetVisible(g->pool, glow, 0);
+                    LayerPool_SetVisible(g->pool, &g->header, 0);
                 }
                 return 5;
             }
@@ -1306,14 +1306,14 @@ u8 func_80078de0(FontGlow_u10 *g, f32 dt) {
     glow->rgba[3] = (g->erasing != 0) ? 0 : 0x80;
 
     if (g->pool != NULL) {
-        func_800590cc(g->pool, glow, glow->rgba[3] != 0);
-        func_800590cc(g->pool, &g->header, hdr->cols != 0);
-        func_800590cc(g->pool, text, g->shown != 0);
+        LayerPool_SetVisible(g->pool, glow, glow->rgba[3] != 0);
+        LayerPool_SetVisible(g->pool, &g->header, hdr->cols != 0);
+        LayerPool_SetVisible(g->pool, text, g->shown != 0);
     }
 
     if (g->erasing == 0 && (s32)g->shown == (s32)g->total) {
         if (g->pool != NULL) {
-            func_800590cc(g->pool, glow, 0);
+            LayerPool_SetVisible(g->pool, glow, 0);
         }
         if (g->endReported == 0) {
             g->endReported = 1;
@@ -1333,9 +1333,9 @@ done:
     return event;
 }
 
-GlowLayer *func_80079638(s16 xsize, s16 ysize) {
+GlowLayer *FontGlow_CreateGlowLayer(s16 xsize, s16 ysize) {
     extern void *func_800020c0(s32, s32);
-    extern u16 func_8001d284(HalMaterial_u11 *, HalTexInfo_u11 *, s32);
+    extern u16 hal_MaterialCreateAuto(HalMaterial_u11 *, HalTexInfo_u11 *, s32);
 
     HalMaterial_u11 mat = { 1, 0, 1.0f, 1.0f, 0, 0, "ZA_fnt" };
     HalTexInfo_u11 tex_info = { { NULL }, "ZA_fnt", 0, 0, 1, { 0, 0 }, 5, 0 };
@@ -1346,8 +1346,8 @@ GlowLayer *func_80079638(s16 xsize, s16 ysize) {
     tex_info.height = ysize;
     tex_info.mip[0] = func_800020c0(xsize * ysize, 0);
     func_80007ff0(tex_info.mip[0], 0xFF, xsize * ysize);
-    b->matID = func_8001d284(&mat, &tex_info, 0);
-    func_8000227c(tex_info.mip[0]);
+    b->matID = hal_MaterialCreateAuto(&mat, &tex_info, 0);
+    heap_free(tex_info.mip[0]);
     b->prev = b->next = NULL;
     b->rows = b->cols = 1;
     b->x = b->y = 0.0f;
@@ -1426,13 +1426,13 @@ s32 func_8007998c(u32 arg0) {
     return (*(s32 *)((s8 *)(D_80094ff0[arg0 & 0xFF]) + 0x20));
 }
 
-void *func_800799b0(u32 arg0, u16 arg1) {
+void *Font_GetLayer(u32 arg0, u16 arg1) {
     extern Font_800799b0 *D_80094ff0[];
 
     return D_80094ff0[arg0 & 0xFFFF]->layers[arg1];
 }
 
-void func_800799e0(u32 arg0, u8 arg1) {
+void Font_AddLayersToPool(u32 arg0, u8 arg1) {
     extern void func_80058cc0(void *, void *, u8);
     extern Font_800799e0 *D_80094ff0[];
 
@@ -1445,8 +1445,8 @@ void func_800799e0(u32 arg0, u8 arg1) {
     }
 }
 
-TextObj_80079a70 *func_80079a70(u16 arg0, char *arg1, u16 arg2, s16 arg3, s16 arg4) {
-    extern void func_800590cc(void *, void *, s32);
+TextObj_80079a70 *Font_SetText(u16 arg0, char *arg1, u16 arg2, s16 arg3, s16 arg4) {
+    extern void LayerPool_SetVisible(void *, void *, s32);
     extern Font_80079a70 *D_80094ff0[];
 
     Font_80079a70 *f = D_80094ff0[arg0];
@@ -1458,7 +1458,7 @@ TextObj_80079a70 *func_80079a70(u16 arg0, char *arg1, u16 arg2, s16 arg3, s16 ar
     o->idx = f->idxBuf + f->maxChars * arg2;
     func_80077e78(arg0, o, f->maxChars, arg1, arg3, arg4);
     if (f->layer != NULL) {
-        func_800590cc(f->layer, f->objs[arg2], o->count != 0);
+        LayerPool_SetVisible(f->layer, f->objs[arg2], o->count != 0);
     }
     if (f->f1F == 0) {
         o->flags |= 1;
@@ -1468,7 +1468,7 @@ TextObj_80079a70 *func_80079a70(u16 arg0, char *arg1, u16 arg2, s16 arg3, s16 ar
     return f->objs[arg2];
 }
 
-void func_80079ba0(u8 arg0, u16 arg1, s16 arg2) {
+void Font_SetLayoutMode(u8 arg0, u16 arg1, s16 arg2) {
     extern u16 D_8012b532;
 
     D_8012b530 = arg0;
@@ -1482,7 +1482,7 @@ void func_80079bbc(s32 arg0) {
     D_8012b538 = arg0;
 }
 
-void func_80079bc8(u32 arg0, u16 arg1, u8 *arg2) {
+void Font_SetLayerColour(u32 arg0, u16 arg1, u8 *arg2) {
     extern Font_80079bc8 *D_80094ff0[];
 
     u8 *temp_v1 = (u8 *)D_80094ff0[arg0 & 0xFFFF]->layers[arg1];

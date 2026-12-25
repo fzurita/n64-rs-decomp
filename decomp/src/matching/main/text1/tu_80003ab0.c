@@ -12,7 +12,7 @@ typedef struct {
 
 extern s32 D_8002e5c0;
 
-extern void func_80005930(s32, s32, s32);
+extern void drive_dma_slot_request_then_remainder_pump(s32, s32, s32);
 extern void func_80007ff0(void *, s32, s32);
 
 void func_80003ab0(void) {
@@ -27,7 +27,7 @@ s32 func_80003ac0(void) {
 s32 func_80003ad0(Struct3AD0 *arg0) {
     s32 i;
     for (i = 0; i < arg0->count; i++) {
-        func_80005930(arg0->a[i], arg0->b[i], arg0->c[i]);
+        drive_dma_slot_request_then_remainder_pump(arg0->a[i], arg0->b[i], arg0->c[i]);
     }
     if (arg0->buf != NULL) {
         func_80007ff0(arg0->buf, 0, arg0->buf_len);

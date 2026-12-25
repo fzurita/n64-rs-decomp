@@ -7,13 +7,13 @@ extern s32 ovl0_D_8009ac1c;
 
 extern s32 ovl0_func_800b90fc();
 extern s32 ovl0_func_800b95b8(f32);
-extern s32 ovl0_func_800b8ee8(s32);
-extern s32 ovl0_func_800b8f7c(s32);
-extern s32 ovl0_func_800b9038(void);
-extern s32 ovl0_func_800b9150(void *);
-extern f32 ovl0_func_800b95e8(s32, f32);
-extern void ovl0_func_800b962c(void *, s32);
-extern void ovl0_func_800b9664(s32);
+extern s32 Script_GetCounter(s32);
+extern s32 Script_SetBonusBit(s32);
+extern s32 Script_WinMission(void);
+extern s32 Script_PlayCutscene(void *);
+extern f32 Script_SayDelayed(s32, f32);
+extern void Script_QueueBoxSong(void *, s32);
+extern void Script_PlayJingle(s32);
 extern void ovl0_func_800b95c4();
 void ovl0_func_800f8f28(void);
 void ovl0_func_800f8f44(void);
@@ -34,18 +34,18 @@ s32 ovl0_func_800f8e88(void) {
     return 0;
 }
 
-s32 ovl0_func_800f8e90(void) {
-    if (ovl0_func_800b8ee8(0x3C) > 0) {
-        ovl0_func_800b9038();
+s32 Mission_Sullust_Update(void) {
+    if (Script_GetCounter(0x3C) > 0) {
+        Script_WinMission();
     }
-    if ((ovl0_func_800b8ee8(0x32) == 0xC) && (ovl0_D_800fed40 == 0)) {
+    if ((Script_GetCounter(0x32) == 0xC) && (ovl0_D_800fed40 == 0)) {
         ovl0_D_800fed40 = 1;
-        ovl0_func_800b9150(&ovl0_D_8009ac10);
-        ovl0_func_800b8f7c(1);
-        ovl0_func_800b95e8(0xF5, 0.0f);
-        ovl0_func_800b95e8(0x172, 0.5f);
-        ovl0_func_800b962c(&ovl0_D_8009ac1c, 0);
-        ovl0_func_800b9664(3);
+        Script_PlayCutscene(&ovl0_D_8009ac10);
+        Script_SetBonusBit(1);
+        Script_SayDelayed(0xF5, 0.0f);
+        Script_SayDelayed(0x172, 0.5f);
+        Script_QueueBoxSong(&ovl0_D_8009ac1c, 0);
+        Script_PlayJingle(3);
     }
     return 0;
 }

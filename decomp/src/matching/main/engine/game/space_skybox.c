@@ -228,12 +228,12 @@ extern void *func_800020c0(s32, s32);
 extern s32 func_800051dc(s32, s32, s32, const char *, s32);
 extern s32 func_80007358(s32, s32, s32, void *);
 extern void func_800074cc(s32);
-extern u16 func_8001d284(void *, void *, s32);
+extern u16 hal_MaterialCreateAuto(void *, void *, s32);
 extern u16 func_8001d794(u16);
-extern u32 func_8001d7e0(void);
+extern u32 get_palette_texel_cursor_gap(void);
 extern s32 sprintf(char *, const char *, ...);
 extern void func_800076a8(void *, void *, DmaReq *, s32);
-extern s32 func_800053a0();
+extern s32 gsys_UnloadResource();
 extern s32 func_800077ec();
 extern u8 func_800055a0(s32, s32, s32, s32, s32, void *);
 extern ReqItem *func_80007654(s32);
@@ -322,7 +322,7 @@ void func_8003f220(s32 arg0) {
 }
 
 void func_8003f4d4(u32 arg0) {
-    extern void func_8000227c(void *);
+    extern void heap_free(void *);
     extern TexSlot *D_801281e4;
     extern CacheReq D_801281f0[32];
     extern u8 D_801285f0[32];
@@ -332,7 +332,7 @@ void func_8003f4d4(u32 arg0) {
     s32 i;
     TempTexBuf *buf;
 
-    D_80128614 = ((func_8001d7e0() - arg0) / 2112U) + 4;
+    D_80128614 = ((get_palette_texel_cursor_gap() - arg0) / 2112U) + 4;
     D_801281e4 = (TexSlot *)func_800020c0(D_80128614 * sizeof(TexSlot), 0);
 
     for (i = 5; i < D_80128614; i++) {
@@ -379,12 +379,12 @@ void func_8003f4d4(u32 arg0) {
 
     for (i = 5; i < D_80128614; i++) {
         sprintf(buf->nameBuf, "ltex_cache_%d", i);
-        D_801281e4[i].matId = func_8001d284(&buf->matF0, buf, 0);
+        D_801281e4[i].matId = hal_MaterialCreateAuto(&buf->matF0, buf, 0);
         D_801281e4[i].texId = func_8001d794(D_801281e4[i].matId);
         D_801281e4[i].f8 = 0xFFFF;
     }
 
-    func_8000227c(buf);
+    heap_free(buf);
     D_80128618 = func_800051dc(D_801294f0, 0, D_801288cc, "level/tex", 0);
 
     for (i = 0; i < 32; i++) {
@@ -394,7 +394,7 @@ void func_8003f4d4(u32 arg0) {
 
     D_80128610 = func_80007358(0x42, 0x800, 10, func_800409cc);
     func_800074cc(D_80128610);
-    func_8001d7e0();
+    get_palette_texel_cursor_gap();
 }
 
 void func_8003f804(void) {
@@ -811,27 +811,27 @@ void func_800406d4(void) {
 }
 
 void func_8004092c(void) {
-    extern s32 func_8000227c();
+    extern s32 heap_free();
     extern s32 D_8012861c;
     extern s32 D_80128624;
     extern s32 D_8012862c;
     extern s32 D_80128638;
 
-    func_8000227c(D_8012862c);
-    func_8000227c(D_80128624);
-    func_8000227c(D_8012861c);
-    func_8000227c(D_80128638);
+    heap_free(D_8012862c);
+    heap_free(D_80128624);
+    heap_free(D_8012861c);
+    heap_free(D_80128638);
 }
 
 void func_80040980(void) {
-    extern s32 func_8000227c();
+    extern s32 heap_free();
     extern s32 D_801281e4;
     extern s32 D_80128610;
     extern s32 D_801294f0;
 
-    func_8000227c(D_801281e4);
+    heap_free(D_801281e4);
     func_800077ec(D_80128610);
-    func_800053a0(D_801294f0, D_80128618);
+    gsys_UnloadResource(D_801294f0, D_80128618);
 }
 
 void func_800409cc(s32 *arg0) {

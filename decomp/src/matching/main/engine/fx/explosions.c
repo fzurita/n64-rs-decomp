@@ -154,13 +154,13 @@ extern Rgba_80058988 D_8012a4f0[16];
 extern s32 func_80003b60(void);
 extern void func_80036144(u16);
 extern f64 fabs(f64);
-extern void func_8000227c(void *);
-extern void func_8004c6f0(void *, void *, void *, s32, s32);
-extern u8 *func_800592ac(void *);
+extern void heap_free(void *);
+extern void tex_load_pack(void *, void *, void *, s32, s32);
+extern u8 *asset_load_file(void *);
 extern s32 func_8005fc00(s32);
 
 s32 func_80057f80(ObjArg *arg0, u16 arg1, void *arg2) {
-    extern u8 func_8001780c(void *, s32, Vec3f *, f32, s32);
+    extern u8 frustum_sphere_test(void *, s32, Vec3f *, f32, s32);
     extern void func_80035a54(u16, ObjArg *);
     extern u8 D_80121733[1];
     extern u16 D_8012a144[1];
@@ -194,7 +194,7 @@ s32 func_80057f80(ObjArg *arg0, u16 arg1, void *arg2) {
             return 1;
         case 4: {
             RenderCtx *ctx = (RenderCtx *)arg2;
-            if (func_8001780c(ctx->cam, 0, &p->pos, 1.0f, 0)) {
+            if (frustum_sphere_test(ctx->cam, 0, &p->pos, 1.0f, 0)) {
                 p->texId = D_8012a440[(s32)p->frame];
                 if (D_80121733[0] != 0) {
                     s32 idx = (s32)p->frame;
@@ -218,8 +218,8 @@ s32 func_80057f80(ObjArg *arg0, u16 arg1, void *arg2) {
     return 1;
 }
 
-s32 func_800581f0(GameObj *obj, u16 msg, void *data) {
-    extern u8 func_8001780c(void *, s32, Vec3 *, f32, s32);
+s32 ion_spark_actor_handler(GameObj *obj, u16 msg, void *data) {
+    extern u8 frustum_sphere_test(void *, s32, Vec3 *, f32, s32);
     extern void func_80035a54(u16, GameObj *);
     extern u16 D_8012a144[];
     extern u16 D_8012a4d0[];
@@ -295,7 +295,7 @@ s32 func_800581f0(GameObj *obj, u16 msg, void *data) {
         break;
     case 4: {
         RenderCtx_u1 *rc = (RenderCtx_u1 *)data;
-        if (func_8001780c(rc->cam, 0, &p->pos, 1.0f, 0)) {
+        if (frustum_sphere_test(rc->cam, 0, &p->pos, 1.0f, 0)) {
             Particle_u1 *head;
             switch (p->type) {
             case 0:
@@ -323,10 +323,10 @@ s32 func_800581f0(GameObj *obj, u16 msg, void *data) {
     return 1;
 }
 
-s32 func_80058688(ActorArg *arg0, u16 msg, void *arg2) {
+s32 smoke_puff_actor_handler(ActorArg *arg0, u16 msg, void *arg2) {
     extern U16Wrap D_8012a144;
     extern void func_80035a54(u16, ActorArg *);
-    extern u8 func_8001780c(void *, s32, Vec3 *, f32, s32);
+    extern u8 frustum_sphere_test(void *, s32, Vec3 *, f32, s32);
 
     SpriteNode *obj = arg0->obj;
 
@@ -371,7 +371,7 @@ s32 func_80058688(ActorArg *arg0, u16 msg, void *arg2) {
         }
         case 4: {
             DrawArg *d = (DrawArg *)arg2;
-            if (!func_8001780c(d->cam, 0, &obj->pos, 1.0f, 0)) {
+            if (!frustum_sphere_test(d->cam, 0, &obj->pos, 1.0f, 0)) {
                 return 1;
             }
             obj->sx = (s16)((obj->pos.x - d->camPos.x) * 256.0f);
@@ -389,7 +389,7 @@ s32 func_80058688(ActorArg *arg0, u16 msg, void *arg2) {
     return 1;
 }
 
-void func_80058988(void) {
+void explosions_init(void) {
     extern u8 D_80121733;
     extern s32 D_8012a440;
     extern s32 D_8012a468;
@@ -399,15 +399,15 @@ void func_80058988(void) {
     u8 *pal;
     s32 i;
     if (D_80121733 == 0) {
-        func_8004c6f0("explo2_IMGS", "explo_tex", &D_8012a440, 0, func_8005fc00(5) ? 0 : 3);
+        tex_load_pack("explo2_IMGS", "explo_tex", &D_8012a440, 0, func_8005fc00(5) ? 0 : 3);
     } else {
-        func_8004c6f0("explo2_IMGS", "explo_tex", &D_8012a440, 0, 0);
-        func_8004c6f0("explo2hi_IMGS", "explh_tex", &D_8012a468, 0, 0);
+        tex_load_pack("explo2_IMGS", "explo_tex", &D_8012a440, 0, 0);
+        tex_load_pack("explo2hi_IMGS", "explh_tex", &D_8012a468, 0, 0);
     }
-    func_8004c6f0("ionexp_IMGS", "iexplo_tx", &D_8012a4d0, 0, 0);
-    func_8004c6f0("ionex2_IMGS", "iexpl2_tx", &D_8012a4e0, 0, 0);
-    func_8004c6f0("smkexp_IMGS", "sexplo_tx", &D_8012a4dc, 0, 0);
-    pal = func_800592ac("smkexp_PAL");
+    tex_load_pack("ionexp_IMGS", "iexplo_tx", &D_8012a4d0, 0, 0);
+    tex_load_pack("ionex2_IMGS", "iexpl2_tx", &D_8012a4e0, 0, 0);
+    tex_load_pack("smkexp_IMGS", "sexplo_tx", &D_8012a4dc, 0, 0);
+    pal = asset_load_file("smkexp_PAL");
     for (i = 0; i < 16; i++) {
         D_8012a4f0[i].r = pal[D_80121740 * 4 + 0];
         D_8012a4f0[i].g = pal[D_80121740 * 4 + 1];
@@ -418,30 +418,30 @@ void func_80058988(void) {
         D_8012a490[i].b = pal[D_80121740 * 4 + 0x82];
         D_8012a490[i].a = (u8)(0xFF - (i << 4));
     }
-    func_8000227c(pal);
+    heap_free(pal);
 }
 
 void func_80058b64(s32 arg0) {
-    extern u16 func_800373bc(void *, void *, s32, s32);
+    extern u16 actor_create(void *, void *, s32, s32);
 
     Msg_80058b64 sp10;
     sp10.a = arg0;
     sp10.c = 1.0f;
-    func_800373bc(&func_80057f80, &sp10, 1, 0xA);
+    actor_create(&func_80057f80, &sp10, 1, 0xA);
 }
 
-void func_80058ba0(s32 arg0, f32 arg1) {
-    extern u16 func_800373bc(void *, void *, s32, s32);
+void ion_spark_spawn(s32 arg0, f32 arg1) {
+    extern u16 actor_create(void *, void *, s32, s32);
 
     Msg_80058ba0 sp10;
     sp10.a = arg0;
     sp10.c = arg1;
     sp10.d = arg1;
-    func_800373bc(&func_80057f80, &sp10, 1, 0xA);
+    actor_create(&func_80057f80, &sp10, 1, 0xA);
 }
 
-void func_80058bdc(void *arg0, f32 arg1) {
-    extern u16 func_800373bc(void *, void *, s32, s8);
+void explosion_spawn_tiny(void *arg0, f32 arg1) {
+    extern u16 actor_create(void *, void *, s32, s8);
 
     Param_80058bdc p;
     p.f0 = arg0;
@@ -449,11 +449,11 @@ void func_80058bdc(void *arg0, f32 arg1) {
     p.f4 = 0;
     p.f8 = arg1 * 0.4f;
     p.fC = arg1 * 0.85f;
-    func_800373bc(&func_800581f0, &p, 1, 10);
+    actor_create(&ion_spark_actor_handler, &p, 1, 10);
 }
 
-void func_80058c38(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    extern u16 func_800373bc(void *, void *, s32, s32);
+void ion_flash_spawn(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    extern u16 actor_create(void *, void *, s32, s32);
 
     Msg_80058c38 sp10;
     sp10.a = arg0;
@@ -461,15 +461,15 @@ void func_80058c38(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     sp10.d = arg2;
     sp10.b = arg3;
     sp10.e = 1;
-    func_800373bc(&func_800581f0, &sp10, 1, 0xA);
+    actor_create(&ion_spark_actor_handler, &sp10, 1, 0xA);
 }
 
-void func_80058c7c(s32 arg0, s32 arg1, s32 arg2) {
-    extern s32 func_800373bc();
+void smoke_puff_spawn(s32 arg0, s32 arg1, s32 arg2) {
+    extern s32 actor_create();
 
     s32 sp10[3];
     sp10[0] = arg0;
     sp10[1] = arg1;
     sp10[2] = arg2;
-    func_800373bc(&func_80058688, sp10, 1, 0xA);
+    actor_create(&smoke_puff_actor_handler, sp10, 1, 0xA);
 }

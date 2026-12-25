@@ -283,8 +283,8 @@ extern s32 D_801294f0;
 extern u8 D_8012b202;
 
 extern u8 func_80077014(u8);
-extern u8 func_80006ec8(s32, s32, s32, void *, void *, s32);
-extern void func_8005c54c(u8);
+extern u8 pak_workbuf_write_gated_dispatch(s32, s32, s32, void *, void *, s32);
+extern void speech_set_master_volume(u8);
 extern void func_8008d988(u8, s32, s32, s32);
 extern void func_8008da28(u8);
 extern u32 func_80002b44(void);
@@ -295,11 +295,11 @@ extern void c_memcpy(void *, void *, s32);
 extern s32 func_80007358();
 extern s32 func_800074cc();
 extern s32 func_80002dfc();
-extern u8 func_80007064(s32, s32, s32, void *, s32);
+extern u8 pak_workbuf_read_gated_dispatch(s32, s32, s32, void *, s32);
 extern s32 func_800020c0();
 extern s32 func_800076a8();
 extern s32 func_80007654(s32);
-extern void func_8000227c(s32);
+extern void heap_free(s32);
 void func_80062c48(void);
 void func_80063504(void);
 SaveSlot *func_80063538(u8 arg0);
@@ -308,7 +308,7 @@ u8 func_800636a8(void);
 void func_80063960(SaveSlot_u25 *arg0, u8 arg1);
 void func_80063c64(void);
 void func_80063d30(void);
-void func_80063d88(s32 *arg0);
+void eeprom_async_task_main(s32 *arg0);
 void func_80063e58(u8 arg0, u16 arg1, u8 arg2);
 s32 func_80063ea4(u8 arg0);
 s32 func_80063ef4(u16 arg0);
@@ -420,10 +420,10 @@ static inline void save_flush(void) {
     D_8012b160.f_0xa9 = D_80121710.f_0x23;
     D_8012b160.f_0xac = D_80121710.f_0x28;
     if (D_80093c60 == -1) {
-        if (func_80006ec8(1, 0, 0, buf, &D_8012b160, 0xB0) == 0) {
+        if (pak_workbuf_write_gated_dispatch(1, 0, 0, buf, &D_8012b160, 0xB0) == 0) {
             D_80121710.f_0x2c = 1;
         }
-        if (func_80006ec8(1, 0, 1, buf, &D_8012b160, 0xB0) == 0) {
+        if (pak_workbuf_write_gated_dispatch(1, 0, 1, buf, &D_8012b160, 0xB0) == 0) {
             D_80121710.f_0x2c = 1;
         }
     } else {
@@ -471,10 +471,10 @@ void func_80062dec(u8 arg0) {
         D_8012b160.f_0xa2 = 0x6C;
         D_8012b160.f_0xa9 = D_80121710.f_0x23;
         D_8012b160.f_0xac = D_80121710.f_0x28;
-        if (func_80006ec8(1, 0, 0, buf, &D_8012b160, 0xB0) == 0) {
+        if (pak_workbuf_write_gated_dispatch(1, 0, 0, buf, &D_8012b160, 0xB0) == 0) {
             D_80121710.f_0x2c = 1;
         }
-        if (func_80006ec8(1, 0, 1, buf, &D_8012b160, 0xB0) == 0) {
+        if (pak_workbuf_write_gated_dispatch(1, 0, 1, buf, &D_8012b160, 0xB0) == 0) {
             D_80121710.f_0x2c = 1;
         }
     }
@@ -494,7 +494,7 @@ void func_80062ef4(void) {
     if (speech == 0) D_80121710.b3 = 1;
     func_8008d988(music, 0, 1, 0);
     func_8008d988(effects, 0, 0, 1);
-    func_8005c54c(speech);
+    speech_set_master_volume(speech);
     func_8008da28(D_80121710.b7 ? 0x80 : 0);
 }
 
@@ -527,7 +527,7 @@ void func_80062fc8(void) {
     D_80121710.f_0x10 |= 0x10;
 }
 
-char *func_800630c4(u8 which) {
+char *Cheat_GetUnlockMessage(u8 which) {
     extern u32 D_801216e8;
     extern u32 D_8012171c;
 
@@ -577,7 +577,7 @@ u8 func_80063348(void) {
 }
 
 void func_80063358(s32 arg0, s8 arg1) {
-    extern s32 func_80007d2c(void *, s32);
+    extern s32 name_table_entry_walk(void *, s32);
     extern s32 func_80007ff0(void *, s32, s32);
     extern S16e0_80063358 D_801216e0;
     extern S1710_80063358 D_80121710;
@@ -586,7 +586,7 @@ void func_80063358(s32 arg0, s8 arg1) {
     func_80063504();
     for (i = 0; i < 1; i++) {
         D_801216e0.f1[i] = 0;
-        func_80007d2c((u8 *)&D_80121710 + 7 + i * 4, arg0);
+        name_table_entry_walk((u8 *)&D_80121710 + 7 + i * 4, arg0);
         D_80121710.fC[i] &= 0xFF8001FF;
     }
     D_801216e0.f1F = 0;
@@ -630,9 +630,9 @@ void func_80063504(void) {
 SaveSlot *func_80063538(u8 arg0) {
     extern Unk801216e0 D_801216e0;
     extern Unk80121710_u12 D_80121710;
-    extern void func_80007d2c(void *, void *);
+    extern void name_table_entry_walk(void *, void *);
 
-    func_80007d2c(&D_8012b0f0, D_80121710.f_0x7);
+    name_table_entry_walk(&D_8012b0f0, D_80121710.f_0x7);
     D_8012b0f0.f_0x4 = D_801216e0.f_0x1;
     D_8012b0f0.f_0x5 = D_801216e0.f_0x1f;
     D_8012b0f0.f_0xc = D_80121710.f_0xc & 0x7FFE00;
@@ -803,7 +803,7 @@ void func_800639f8(u8 arg0) {
 void func_80063a64(u8 arg0) {
     s32 temp_v0;
 
-    temp_v0 = func_80007358(4, 0x800, arg0, &func_80063d88);
+    temp_v0 = func_80007358(4, 0x800, arg0, &eeprom_async_task_main);
     D_80093c60 = temp_v0;
     func_800074cc(temp_v0);
     D_8012b151 = 0;
@@ -836,7 +836,7 @@ void func_80063b10(void) {
     }
 }
 
-s32 func_80063b84(s32 arg0) {
+s32 eeprom_format_verify_cb(s32 arg0) {
     switch (arg0) {
     case 6:
     case 9:
@@ -856,9 +856,9 @@ s32 func_80063bd8(void) {
     if (D_8012173c != 0) {
         return 0;
     }
-    err = func_80007064(1, 0, 0, &D_8012b160, 0xB0);
+    err = pak_workbuf_read_gated_dispatch(1, 0, 0, &D_8012b160, 0xB0);
     if (err != 0) {
-        err = func_80007064(1, 0, 1, &D_8012b160, 0xB0);
+        err = pak_workbuf_read_gated_dispatch(1, 0, 1, &D_8012b160, 0xB0);
     }
     return err == 0;
 }
@@ -872,10 +872,10 @@ void func_80063c64(void) {
     D_8012b160.f_0xa9 = D_80121710.f_0x23;
     D_8012b160.f_0xac = D_80121710.f_0x28;
     if (D_80093c60 == -1) {
-        if (func_80006ec8(1, 0, 0, buf, &D_8012b160, 0xB0) == 0) {
+        if (pak_workbuf_write_gated_dispatch(1, 0, 0, buf, &D_8012b160, 0xB0) == 0) {
             D_80121710.f_0x2c = 1;
         }
-        if (func_80006ec8(1, 0, 1, buf, &D_8012b160, 0xB0) == 0) {
+        if (pak_workbuf_write_gated_dispatch(1, 0, 1, buf, &D_8012b160, 0xB0) == 0) {
             D_80121710.f_0x2c = 1;
         }
     } else {
@@ -893,7 +893,7 @@ void func_80063d30(void) {
     func_800076a8(D_801294f0, D_80093c60, temp_v0, 0);
 }
 
-void func_80063d88(s32 *arg0) {
+void eeprom_async_task_main(s32 *arg0) {
     extern Unk80121710_u35 D_80121710;
     extern s32 D_8012b160;
     extern void func_80007ff0(void *, s32, s32);
@@ -903,13 +903,13 @@ void func_80063d88(s32 *arg0) {
     func_80007ff0(buf, 0, 0x10);
     while (1) {
         msg = func_80007654(*arg0);
-        if (func_80006ec8(1, 0, 0, buf, &D_8012b160, 0xB0) == 0) {
+        if (pak_workbuf_write_gated_dispatch(1, 0, 0, buf, &D_8012b160, 0xB0) == 0) {
             D_80121710.f_0x2c = 1;
         }
-        if (func_80006ec8(1, 0, 1, buf, &D_8012b160, 0xB0) == 0) {
+        if (pak_workbuf_write_gated_dispatch(1, 0, 1, buf, &D_8012b160, 0xB0) == 0) {
             D_80121710.f_0x2c = 1;
         }
-        func_8000227c(msg);
+        heap_free(msg);
     }
 }
 

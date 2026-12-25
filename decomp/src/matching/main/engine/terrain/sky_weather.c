@@ -315,45 +315,44 @@ extern u8 D_80121733;
 extern TerrainInfo D_80127990;
 extern ViewCam *D_801298ec;
 
-extern u16 *func_8004c6f0(const char *, void *, void *, s32, s32);
+extern u16 *tex_load_pack(const char *, void *, void *, s32, s32);
 extern s16 func_80003b60(void);
 extern void func_80013c14(Matrix *, Matrix *, Matrix *);
-extern f32 func_80016ce0(f32);
-extern u8 func_8001780c(void *, void *, Vec3f *, f32, void *);
-extern f32 func_80017dc0(f32, f32);
-extern void func_800180f0(Matrix *, f32, f32, f32);
-extern void func_800184c0(Quat *, Vec3f *, f32);
+extern f32 math_scalar_util(f32);
+extern u8 frustum_sphere_test(void *, void *, Vec3f *, f32, void *);
+extern f32 float_fmod_wrap(f32, f32);
+extern void hal_MtxSetScale(Matrix *, f32, f32, f32);
+extern void quat_from_unit_axis_angle(Quat *, Vec3f *, f32);
 extern void func_8001863c(Quat *, Matrix *);
-extern f32 func_8002b2e0(f32);
-extern void func_8000227c(void *);
+extern f32 __sinf(f32);
+extern void heap_free(void *);
 extern void c_memcpy(void *, void *, u32);
-extern f32 func_80016e8c(f32, f32);
+extern f32 math_scalar_util_1(f32, f32);
 extern void func_8001cda4(const char *);
-extern ModelDef *func_8004f3b0(const char *);
+extern ModelDef *hob_model_find_simple(const char *);
 extern u32 func_8005ff38(void);
 extern u32 func_8005ff64(void);
-extern void func_8006004c(Color4 *);
+extern void level_config_get_sky_zenith_rgba(Color4 *);
 extern s32 func_80060084(void);
 extern int abs(int);
 extern f64 fabs(f64);
 extern void func_80013e38(Matrix_u4 *, Vec3f *, Vec3f *);
-extern void func_800181b4(Matrix_u4 *, f32);
+extern void rot_matrix_angle_fill_b(Matrix_u4 *, f32);
 extern f32 __cosf(f32);
-extern f32 __sinf(f32);
-extern u16 func_8005fe50(void);
-extern u16 func_8005fe60(void);
+extern u16 Subtitles_LayoutWidth(void);
+extern u16 Subtitles_LayoutHeight(void);
 extern void func_80013ef4(Matrix *, Vec3f *, Vec3f *);
 extern void func_80017edc(Matrix *, f32);
 extern void func_80017f78(Matrix *, f32);
-extern void func_80018014(Matrix *, f32);
+extern void rot_matrix_angle_fill(Matrix *, f32);
 extern s32 sprintf(char *, const char *, ...);
-extern void func_8004dcec(const char *, void *, s32, s32);
-extern ModelInst *func_8004e714(const char *);
-extern void func_8004f000(ModelInst *);
-extern void func_80050dc0(ModelInst *, void *, s32, s32);
-extern void func_800513b0(Matrix *, ObjFrame_u5 *, f32);
-extern void func_80051578(ObjFrame_u5 *, Matrix *);
-extern void func_80051770(ObjFrame_u5 *);
+extern void hob_model_load(const char *, void *, s32, s32);
+extern ModelInst *hob_inst_create(const char *);
+extern void hob_inst_destroy(ModelInst *);
+extern void Model_SetDrawFlags(ModelInst *, void *, s32, s32);
+extern void pose_to_mtx34_scaled(Matrix *, ObjFrame_u5 *, f32);
+extern void matrix_scatter_copy_orthonormalize(ObjFrame_u5 *, Matrix *);
+extern void basis_orthonormalize(ObjFrame_u5 *);
 extern s32 func_8005fc00(s32);
 extern f32 func_8005ff90(void);
 extern f32 func_8005ffbc(void);
@@ -365,7 +364,7 @@ static inline void InitMesh(HalMesh *m, void *polys, s32 n) {
     m->numPolys = n;
 }
 
-void func_800519a0(SkyVars *arg0) {
+void Sky_LoadClouds(SkyVars *arg0) {
     extern void *func_800020c0(s32, s32);
     extern void func_80012900(HalObject *);
 
@@ -374,7 +373,7 @@ void func_800519a0(SkyVars *arg0) {
     s32 l;
 
     arg0->clouds = cv;
-    cv->c_mat = func_8004c6f0("gnrc_stuff/tl_clouds", NULL, NULL, 0, 0);
+    cv->c_mat = tex_load_pack("gnrc_stuff/tl_clouds", NULL, NULL, 0, 0);
 
     for (i = 0; i < 50; i++) {
         cv->nodes[i].children = NULL;
@@ -461,8 +460,8 @@ void func_800519a0(SkyVars *arg0) {
 }
 
 void func_80051d34(HalNode_u1 **arg0, void *arg1, SkyVars_u1 *arg2, ObjFrame *arg3, Vec3f *arg4) {
-    extern void func_80017e4c(Matrix *, f32, f32, f32);
-    extern f32 func_800188d0(Vec3f *);
+    extern void vec3_add_inplace(Matrix *, f32, f32, f32);
+    extern f32 hal_VecNormalize(Vec3f *);
 
     CloudVars_u1 *cv = arg2->clouds;
     HalShape *shapes = cv->shapes;
@@ -489,7 +488,7 @@ void func_80051d34(HalNode_u1 **arg0, void *arg1, SkyVars_u1 *arg2, ObjFrame *ar
         off = layer->offX + (arg4->x * layer->speed - layer->lastX);
         layer->offX = off;
         if (off < 0.0f) {
-            layer->offX = 30.0f - func_80017dc0(-off, 30.0f);
+            layer->offX = 30.0f - float_fmod_wrap(-off, 30.0f);
             for (z = 0; z < 4; z++) {
                 for (i = 3; i > 0; i--) {
                     layer->cells[z][i] = layer->cells[z][i - 1];
@@ -497,7 +496,7 @@ void func_80051d34(HalNode_u1 **arg0, void *arg1, SkyVars_u1 *arg2, ObjFrame *ar
                 layer->cells[z][0] = 0xFF;
             }
         } else if (off > 30.0f) {
-            layer->offX = func_80017dc0(off, 30.0f);
+            layer->offX = float_fmod_wrap(off, 30.0f);
             for (z = 0; z < 4; z++) {
                 for (i = 1; i < 4; i++) {
                     layer->cells[z][i - 1] = layer->cells[z][i];
@@ -510,7 +509,7 @@ void func_80051d34(HalNode_u1 **arg0, void *arg1, SkyVars_u1 *arg2, ObjFrame *ar
         off = layer->offZ + (arg4->z * layer->speed - layer->lastZ);
         layer->offZ = off;
         if (off < 0.0f) {
-            layer->offZ = 30.0f - func_80017dc0(-off, 30.0f);
+            layer->offZ = 30.0f - float_fmod_wrap(-off, 30.0f);
             for (z = 3; z > 0; z--) {
                 for (i = 0; i < 4; i++) {
                     layer->cells[z][i] = layer->cells[z - 1][i];
@@ -520,7 +519,7 @@ void func_80051d34(HalNode_u1 **arg0, void *arg1, SkyVars_u1 *arg2, ObjFrame *ar
                 layer->cells[0][i] = 0xFF;
             }
         } else if (off > 30.0f) {
-            layer->offZ = func_80017dc0(off, 30.0f);
+            layer->offZ = float_fmod_wrap(off, 30.0f);
             for (z = 1; z < 4; z++) {
                 for (i = 0; i < 4; i++) {
                     layer->cells[z - 1][i] = layer->cells[z][i];
@@ -535,18 +534,18 @@ void func_80051d34(HalNode_u1 **arg0, void *arg1, SkyVars_u1 *arg2, ObjFrame *ar
             off = fabsf(arg3->fwd.y);
         }
         if (off < 0.999f) {
-            tilt = 1.0f - (func_80016ce0(off) * 0.63661975f);
-            tilt = (1.0f - func_8002b2e0((0.5f - tilt) * 3.1415927f)) * 0.5f;
+            tilt = 1.0f - (math_scalar_util(off) * 0.63661975f);
+            tilt = (1.0f - __sinf((0.5f - tilt) * 3.1415927f)) * 0.5f;
             dir.x = arg3->fwd.x;
             dir.y = 0.0f;
             dir.z = arg3->fwd.z;
-            func_800188d0(&dir);
+            hal_VecNormalize(&dir);
             axis.x = dir.z;
             axis.y = 0.0f;
             axis.z = -dir.x;
-            func_800184c0(&q, &axis, D_80092db0[l] * tilt);
+            quat_from_unit_axis_angle(&q, &axis, D_80092db0[l] * tilt);
             func_8001863c(&q, &lean);
-            func_80017e4c(&lean, arg3->pos.x, arg3->pos.y, arg3->pos.z);
+            vec3_add_inplace(&lean, arg3->pos.x, arg3->pos.y, arg3->pos.z);
         } else {
             tilt = 0.0f;
         }
@@ -560,14 +559,14 @@ void func_80051d34(HalNode_u1 **arg0, void *arg1, SkyVars_u1 *arg2, ObjFrame *ar
                 }
                 pos.x = (arg4->x - layer->offX) + cellX;
                 pos.z = (arg4->z - layer->offZ) + cellZ;
-                if (func_8001780c(arg1, NULL, &pos, 30.0f, NULL)) {
+                if (frustum_sphere_test(arg1, NULL, &pos, 30.0f, NULL)) {
                     HalNode_u1 *node = &cv->nodes[used];
                     HalNode_u1 *head;
                     cv->objs[used].source = &shapes[(l >= 3) ? (layer->cells[0][i] + 7) : layer->cells[0][i]];
-                    func_800180f0(&node->local, 30.0f, 1.0f, 30.0f);
-                    func_80017e4c(&node->local, pos.x, pos.y, pos.z);
+                    hal_MtxSetScale(&node->local, 30.0f, 1.0f, 30.0f);
+                    vec3_add_inplace(&node->local, pos.x, pos.y, pos.z);
                     if (tilt != 0.0f) {
-                        func_80017e4c(&node->local, -arg3->pos.x, -arg3->pos.y, -arg3->pos.z);
+                        vec3_add_inplace(&node->local, -arg3->pos.x, -arg3->pos.y, -arg3->pos.z);
                         func_80013c14(&lean, &node->local, &node->local);
                     }
                     head = *arg0;
@@ -587,7 +586,7 @@ void func_80051d34(HalNode_u1 **arg0, void *arg1, SkyVars_u1 *arg2, ObjFrame *ar
     }
 }
 
-void func_800523b4(SkyVars_u2 *arg0) {
+void sky_dome_build_octants(SkyVars_u2 *arg0) {
     extern void *func_800020c0(u32, s32);
     extern void func_80012900(HalObject_u2 *);
 
@@ -613,8 +612,8 @@ void func_800523b4(SkyVars_u2 *arg0) {
 
     domeFlags = func_8005ff38() | 0x3D0008;
     stripFlags = func_8005ff64() | 0x3D0008;
-    func_8006004c(&horizonColor);
-    def = func_8004f3b0("sky");
+    level_config_get_sky_zenith_rgba(&horizonColor);
+    def = hob_model_find_simple("sky");
     mesh = def->root->objects->prims;
     verts = def->root->objects->verts;
     func_8001cda4("sky_horizon");
@@ -650,7 +649,7 @@ void func_800523b4(SkyVars_u2 *arg0) {
         idx = (u16 *)((u8 *)poly + ((poly[1] & 0xFC0000) >> 16));
         mid.x = verts[idx[0]].x + ((verts[idx[1]].x + verts[idx[2]].x) - verts[idx[0]].x * 2) / 2;
         mid.z = verts[idx[0]].z + ((verts[idx[1]].z + verts[idx[2]].z) - verts[idx[0]].z * 2) / 2;
-        j = (s32)(func_80016e8c((f32)mid.x, (f32)mid.z) / 0.7853982f) & 7;
+        j = (s32)(math_scalar_util_1((f32)mid.x, (f32)mid.z) / 0.7853982f) & 7;
         pie_faces[j][count[j]] = ofs;
         count[j]++;
         if ((poly[0] & 8) && n < 30) {
@@ -741,9 +740,9 @@ void func_800523b4(SkyVars_u2 *arg0) {
         }
     }
 
-    func_8000227c(nf);
+    heap_free(nf);
     for (i = 0; i < 16; i++) {
-        func_8000227c(pie_faces[i]);
+        heap_free(pie_faces[i]);
     }
 }
 
@@ -755,7 +754,7 @@ void func_80052be4(void *arg0, S_80052be4 *arg1) {
         start = 0;
         end = 7;
     } else {
-        s32 dir = (s32)(func_80016e8c(*(f32 *)((s8 *)arg0 + 0xC), *(f32 *)((s8 *)arg0 + 0x14)) / 0.7853982f) & 7;
+        s32 dir = (s32)(math_scalar_util_1(*(f32 *)((s8 *)arg0 + 0xC), *(f32 *)((s8 *)arg0 + 0x14)) / 0.7853982f) & 7;
         start = dir - 2;
         end = dir + 2;
     }
@@ -785,8 +784,8 @@ static inline s32 s_max(s32 a, s32 b) {
 #include "f5_fpu_intrinsics.h"
 
 void func_80052d5c(DrawMsgArgs *arg0, SkyVars_u4 *arg1, ObjFrame_u4 *arg2) {
-    extern void func_80017e4c(Matrix_u4 *, f32, f32, f32);
-    extern f32 func_800188d0(Vec3f *);
+    extern void vec3_add_inplace(Matrix_u4 *, f32, f32, f32);
+    extern f32 hal_VecNormalize(Vec3f *);
 
     Vec3f dir;
     Vec3f world;
@@ -807,8 +806,8 @@ void func_80052d5c(DrawMsgArgs *arg0, SkyVars_u4 *arg1, ObjFrame_u4 *arg2) {
     s32 x;
     s32 y;
 
-    marginY = (u16)(func_8005fe60() / 30);
-    marginX = (u16)(func_8005fe50() / 20);
+    marginY = (u16)(Subtitles_LayoutHeight() / 30);
+    marginX = (u16)(Subtitles_LayoutWidth() / 20);
     radius = sqrtf(arg1->horizonR * arg1->horizonR + arg1->horizonY * arg1->horizonY) * arg1->domeScale;
 
     dir.x = arg2->fwd.x;
@@ -822,7 +821,7 @@ void func_80052d5c(DrawMsgArgs *arg0, SkyVars_u4 *arg1, ObjFrame_u4 *arg2) {
     dir.x /= len;
     dir.y = (arg1->horizonY / arg1->horizonR) / len;
     dir.z /= len;
-    func_800188d0(&dir);
+    hal_VecNormalize(&dir);
     dir.x *= radius;
     dir.y *= radius;
     dir.z *= radius;
@@ -831,8 +830,8 @@ void func_80052d5c(DrawMsgArgs *arg0, SkyVars_u4 *arg1, ObjFrame_u4 *arg2) {
     len = __cosf(radius) / __sinf(radius);
 
     for (i = 0; i < 3; i++) {
-        func_800181b4(&m, (i == 0) ? -25.0f : (i == 2) ? 25.0f : 0.0f);
-        func_80017e4c(&m, arg1->inst->t.x, arg1->inst->t.y, arg1->inst->t.z);
+        rot_matrix_angle_fill_b(&m, (i == 0) ? -25.0f : (i == 2) ? 25.0f : 0.0f);
+        vec3_add_inplace(&m, arg1->inst->t.x, arg1->inst->t.y, arg1->inst->t.z);
         func_80013e38(&m, &dir, &world);
         func_80013e38(&arg0->view->matrix, &world, &v);
         p[i].x = ((v.x * len) / v.z) * 0.75f;
@@ -959,7 +958,7 @@ void func_80052d5c(DrawMsgArgs *arg0, SkyVars_u4 *arg1, ObjFrame_u4 *arg2) {
 }
 
 static __inline__ void setup_sun(Vec3f *out, f32 div, f32 rx, f32 ry, f32 rz) {
-    extern void func_800188d0(Vec3f *);
+    extern void hal_VecNormalize(Vec3f *);
 
     Vec3f dir;
     Matrix mtx;
@@ -969,17 +968,17 @@ static __inline__ void setup_sun(Vec3f *out, f32 div, f32 rx, f32 ry, f32 rz) {
         dir.x = 1.0f;
     }
     dir.y = -sqrtf(dir.x * dir.x + dir.z * dir.z) / div;
-    func_800188d0(&dir);
-    func_800180f0(&mtx, 18.0f, 18.0f, 18.0f);
+    hal_VecNormalize(&dir);
+    hal_MtxSetScale(&mtx, 18.0f, 18.0f, 18.0f);
     func_80017edc(&mtx, rx);
-    func_80018014(&mtx, rz);
+    rot_matrix_angle_fill(&mtx, rz);
     func_80017f78(&mtx, ry);
     func_80013ef4(&mtx, &dir, out);
 }
 
-s32 func_80053510(GameObj *arg0, u16 arg1, void *arg2) {
+s32 sky_weather_actor_handler(GameObj *arg0, u16 arg1, void *arg2) {
     extern void *func_800020c0(s32, s32);
-    extern void func_80017e4c(Matrix *, f32, f32, f32);
+    extern void vec3_add_inplace(Matrix *, f32, f32, f32);
 
     SkyVars_u5 *sv = arg0->data;
     s32 i;
@@ -1014,9 +1013,9 @@ s32 func_80053510(GameObj *arg0, u16 arg1, void *arg2) {
             break;
         }
         sprintf(buf, "level/sky_%c", i < 10 ? i + '0' : i + 'a' - 10);
-        func_8004dcec(buf, NULL, (func_8005fc00(0) != 0) * 2, 0);
-        sv->inst = func_8004e714("sky");
-        func_800523b4(sv);
+        hob_model_load(buf, NULL, (func_8005fc00(0) != 0) * 2, 0);
+        sv->inst = hob_inst_create("sky");
+        sky_dome_build_octants(sv);
         if (D_80121709 != 0 && D_80121708 != 0) {
             sv->heightOfs = 7.0f;
             sv->heightDiv = 1.5f;
@@ -1029,7 +1028,7 @@ s32 func_80053510(GameObj *arg0, u16 arg1, void *arg2) {
         sv->clouds = NULL;
         switch (D_80121740) {
         case 10:
-            func_800519a0(sv);
+            Sky_LoadClouds(sv);
             break;
         case 5: {
             const char *pkg;
@@ -1038,33 +1037,33 @@ s32 func_80053510(GameObj *arg0, u16 arg1, void *arg2) {
             } else {
                 pkg = "gnrc_stuff/jade_moon";
             }
-            func_8004dcec(pkg, NULL, 0, 0);
-            sv->moons[0] = func_8004e714("jade_moon");
+            hob_model_load(pkg, NULL, 0, 0);
+            sv->moons[0] = hob_inst_create("jade_moon");
             setup_sun(&sv->moonDir[0], 2.0f, 0.0f, 0.0f, 13.0f);
             sv->moonScale[0] = 2.0f;
-            func_80050dc0(sv->moons[0], NULL, 0x00470000, 0);
+            Model_SetDrawFlags(sv->moons[0], NULL, 0x00470000, 0);
             sv->numMoons = 1;
             break;
         }
         case 0:
         case 16:
-            func_8004dcec("gnrc_stuff/tat_sun", NULL, 0, 0);
-            sv->moons[0] = func_8004e714("tat_sun");
+            hob_model_load("gnrc_stuff/tat_sun", NULL, 0, 0);
+            sv->moons[0] = hob_inst_create("tat_sun");
             setup_sun(&sv->moonDir[0], 1.8f, 0.0f, 0.0f, 0.0f);
             sv->moonScale[0] = 1.4f;
-            func_80050dc0(sv->moons[0], NULL, 0x09070000, 0);
-            sv->moons[1] = func_8004e714("tat_sun2");
+            Model_SetDrawFlags(sv->moons[0], NULL, 0x09070000, 0);
+            sv->moons[1] = hob_inst_create("tat_sun2");
             setup_sun(&sv->moonDir[1], 1.8f, -10.0f, 15.0f, 0.0f);
             sv->moonScale[1] = 1.5f;
-            func_80050dc0(sv->moons[1], NULL, 0x09070000, 0);
+            Model_SetDrawFlags(sv->moons[1], NULL, 0x09070000, 0);
             sv->numMoons = 2;
             break;
         case 1:
-            func_8004dcec("gnrc_stuff/bark_moon", NULL, 0, 0);
-            sv->moons[0] = func_8004e714("moon");
+            hob_model_load("gnrc_stuff/bark_moon", NULL, 0, 0);
+            sv->moons[0] = hob_inst_create("moon");
             setup_sun(&sv->moonDir[0], 1.8f, 5.0f, 30.0f, 0.0f);
             sv->moonScale[0] = 1.0f;
-            func_80050dc0(sv->moons[0], NULL, 0x00070000, 0);
+            Model_SetDrawFlags(sv->moons[0], NULL, 0x00070000, 0);
             sv->numMoons = 1;
             break;
         }
@@ -1074,12 +1073,12 @@ s32 func_80053510(GameObj *arg0, u16 arg1, void *arg2) {
     }
     case 2: {
         for (i = 0; i < sv->numMoons; i++) {
-            func_8004f000(sv->moons[i]);
+            hob_inst_destroy(sv->moons[i]);
         }
-        func_8004f000(sv->inst);
+        hob_inst_destroy(sv->inst);
         if (sv->clouds != NULL) {
-            func_8000227c(sv->clouds->c_mat);
-            func_8000227c(sv->clouds);
+            heap_free(sv->clouds->c_mat);
+            heap_free(sv->clouds);
         }
         break;
     }
@@ -1087,7 +1086,7 @@ s32 func_80053510(GameObj *arg0, u16 arg1, void *arg2) {
         DrawMsgArgs_u5 *msg = (DrawMsgArgs_u5 *)arg2;
         Vec3f centre;
         ObjFrame_u5 cam;
-        func_80051578(&cam, &D_801298ec->view);
+        matrix_scatter_copy_orthonormalize(&cam, &D_801298ec->view);
         if (sv->inst != NULL) {
             HalNode_u5_2 *node;
             sv->domeScale = 18.0f;
@@ -1115,8 +1114,8 @@ s32 func_80053510(GameObj *arg0, u16 arg1, void *arg2) {
                     moon.up.z = 0.0f;
                     moon.up.y = 1.0f;
                 }
-                func_80051770(&moon);
-                func_800513b0(&node->local, &moon, sv->moonScale[i]);
+                basis_orthonormalize(&moon);
+                pose_to_mtx34_scaled(&node->local, &moon, sv->moonScale[i]);
                 node->next = *msg->drawList;
                 if (node->next != NULL) {
                     node->next->prev = node;
@@ -1128,8 +1127,8 @@ s32 func_80053510(GameObj *arg0, u16 arg1, void *arg2) {
                 func_80051d34(msg->drawList, msg->view, sv, &cam, &centre);
             }
             node = &sv->inst->node;
-            func_800180f0(&node->local, sv->domeScale, sv->domeScale, sv->domeScale);
-            func_80017e4c(&node->local, centre.x, centre.y, centre.z);
+            hal_MtxSetScale(&node->local, sv->domeScale, sv->domeScale, sv->domeScale);
+            vec3_add_inplace(&node->local, centre.x, centre.y, centre.z);
             func_80052be4(&cam, sv);
             if (D_80121740 != 10) {
                 func_80052d5c(msg, sv, &cam);

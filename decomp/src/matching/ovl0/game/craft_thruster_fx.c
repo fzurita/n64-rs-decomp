@@ -159,15 +159,15 @@ extern u32 D_80121740;
 extern GlowEntry_800f19c0 *func_80050d5c(s32, void *);
 extern void func_80013f98(Vec3_800f1d88 *, Vec3_800f1d88 *, Vec3_800f1d88 *);
 extern s32 func_8001721c(Quat_800f1d88 *, Vec3_800f1d88 *, Vec3_800f1d88 *);
-extern void func_800183d4(Quat_800f1d88 *, Vec3_800f1d88 *, f32);
-extern f32 func_80018960(Vec3_800f1d88 *, Vec3_800f1d88 *);
+extern void drive_trig_pair_step(Quat_800f1d88 *, Vec3_800f1d88 *, f32);
+extern f32 three_component_dot_product(Vec3_800f1d88 *, Vec3_800f1d88 *);
 extern u16 *func_800020c0(s32, s32);
-extern s32 func_80067488(u16, f32, u8, void *, u8, u32 *, s32);
-extern void func_800675cc(u16);
+extern s32 ribbon_trail_spawn_hardpoint(u16, f32, u8, void *, u8, u32 *, s32);
+extern void ribbon_trail_stop(u16);
 extern u8 ovl0_func_800a6eec(s32);
-extern void func_8000227c(void *);
+extern void heap_free(void *);
 
-void ovl0_func_800f19c0(CraftVars_800f19c0 *cv) {
+void Trails_SetupGlow(CraftVars_800f19c0 *cv) {
     extern GlowState_800f19c0 ovl0_D_800feb28;
 
     u8 g;
@@ -224,7 +224,7 @@ void ovl0_func_800f19c0(CraftVars_800f19c0 *cv) {
     ovl0_D_800feb28.glowScale = 1.0f;
 }
 
-void ovl0_func_800f1d88(CraftVars_800f1d88 *cv, f32 dt) {
+void craft_thruster_glow_update(CraftVars_800f1d88 *cv, f32 dt) {
     extern GlowState_800f1d88 ovl0_D_800feb28;
 
     Quat_800f1d88 rot;
@@ -278,9 +278,9 @@ void ovl0_func_800f1d88(CraftVars_800f1d88 *cv, f32 dt) {
             off[v].y = (f32)(ovl0_D_800feb28.rest[q][v].y - c->y) * target;
             off[v].z = (f32)(ovl0_D_800feb28.rest[q][v].z - c->z) * target;
         }
-        angle = func_80018960(&ovl0_D_800fd268, &cv->up) * 90.0f;
+        angle = three_component_dot_product(&ovl0_D_800fd268, &cv->up) * 90.0f;
         func_80013f98(&tmp, &off[0], &off[1]);
-        func_800183d4(&rot, &tmp, angle);
+        drive_trig_pair_step(&rot, &tmp, angle);
         for (v = 0; v < 4; v++) {
             func_8001721c(&rot, &off[v], &tmp);
             ovl0_D_800feb28.verts[q][v]->x = c->x + (u16)(u32)tmp.x;
@@ -325,7 +325,7 @@ void ovl0_func_800f2268(u8 arg0) {
     }
 }
 
-void ovl0_func_800f2380(CraftE8 *arg0, u8 arg1, u8 *arg2) {
+void Trails_Create(CraftE8 *arg0, u8 arg1, u8 *arg2) {
     extern Trail18_u4 ovl0_D_800feb10[];
     extern S_feb28 ovl0_D_800feb28;
 
@@ -348,10 +348,10 @@ void ovl0_func_800f2380(CraftE8 *arg0, u8 arg1, u8 *arg2) {
         ovl0_D_800feb28.fF4 = ovl0_D_800feb10[arg1].f0->fE8;
         ovl0_D_800feb28.fF8 = 1.0f;
     }
-    ovl0_func_800f19c0(arg0);
+    Trails_SetupGlow(arg0);
 }
 
-void ovl0_func_800f2510(u8 arg0, f32 arg1) {
+void craft_contrail_update(u8 arg0, f32 arg1) {
     extern TrailSet_800f2510 ovl0_D_800feb10[];
 
     u8 enabled;
@@ -371,9 +371,9 @@ void ovl0_func_800f2510(u8 arg0, f32 arg1) {
                 for (i = 0; i < t->params->count; i++) {
                     if ((t->params->defs[i].flags & 1) && (enabled || (t->params->defs[i].flags & 0xF0))) {
                         if (t->sfoilSet == 1) {
-                            t->loc[0][i] = func_80067488(t->cv->objId, t->params->defs[i].width * 0.0035f, (u8)(t->params->defs[i].life * 6.0f), t->params->defs[i].node, t->params->defs[i].sub, &ovl0_D_800fd104[(t->params->defs[i].flags & 0xF0) >> 4], 1);
+                            t->loc[0][i] = ribbon_trail_spawn_hardpoint(t->cv->objId, t->params->defs[i].width * 0.0035f, (u8)(t->params->defs[i].life * 6.0f), t->params->defs[i].node, t->params->defs[i].sub, &ovl0_D_800fd104[(t->params->defs[i].flags & 0xF0) >> 4], 1);
                         } else {
-                            t->loc[0][i] = func_80067488(t->cv->objId, t->params->defs[i].width * 0.0035f, (u8)(t->params->defs[i].life * 7.0f), t->params->defs[i].node, t->params->defs[i].sub, &ovl0_D_800fd114[(t->params->defs[i].flags & 0xF0) >> 4], 1);
+                            t->loc[0][i] = ribbon_trail_spawn_hardpoint(t->cv->objId, t->params->defs[i].width * 0.0035f, (u8)(t->params->defs[i].life * 7.0f), t->params->defs[i].node, t->params->defs[i].sub, &ovl0_D_800fd114[(t->params->defs[i].flags & 0xF0) >> 4], 1);
                         }
                     }
                 }
@@ -393,7 +393,7 @@ void ovl0_func_800f2510(u8 arg0, f32 arg1) {
             kill:
                 for (i = 0; i < t->params->count; i++) {
                     if ((t->params->defs[i].flags & 1) && t->loc[0][i] != 0xFFFF) {
-                        func_800675cc(t->loc[0][i]);
+                        ribbon_trail_stop(t->loc[0][i]);
                         t->loc[0][i] = 0xFFFF;
                     }
                 }
@@ -431,7 +431,7 @@ void ovl0_func_800f2510(u8 arg0, f32 arg1) {
                 if (!t->boostOn) {
                     for (i = 0; i < t->params->count; i++) {
                         if (t->params->defs[i].flags & 2) {
-                            t->loc[1][i] = func_80067488(t->cv->objId, t->params->defs[i].width * 0.008f, (u8)(t->params->defs[i].life * 3.0f), t->params->defs[i].node, t->params->defs[i].sub, &ovl0_D_800fd100, 1);
+                            t->loc[1][i] = ribbon_trail_spawn_hardpoint(t->cv->objId, t->params->defs[i].width * 0.008f, (u8)(t->params->defs[i].life * 3.0f), t->params->defs[i].node, t->params->defs[i].sub, &ovl0_D_800fd100, 1);
                         }
                     }
                     t->boostOn = 1;
@@ -439,7 +439,7 @@ void ovl0_func_800f2510(u8 arg0, f32 arg1) {
             } else if (t->boostOn) {
                 for (i = 0; i < t->params->count; i++) {
                     if ((t->params->defs[i].flags & 2) && t->loc[1][i] != 0xFFFF) {
-                        func_800675cc(t->loc[1][i]);
+                        ribbon_trail_stop(t->loc[1][i]);
                         t->loc[1][i] = 0xFFFF;
                     }
                 }
@@ -447,7 +447,7 @@ void ovl0_func_800f2510(u8 arg0, f32 arg1) {
             }
         }
     }
-    ovl0_func_800f1d88(t->cv, arg1);
+    craft_thruster_glow_update(t->cv, arg1);
 }
 
 void ovl0_func_800f2b00(s32 arg0) {
@@ -455,8 +455,8 @@ void ovl0_func_800f2b00(s32 arg0) {
 
     if (*ovl0_D_800feb10[(u8)arg0].f4 != 0) {
         ovl0_func_800f2154(arg0);
-        func_8000227c(ovl0_D_800feb10[(u8)arg0].f8);
-        func_8000227c(ovl0_D_800feb10[(u8)arg0].fC);
+        heap_free(ovl0_D_800feb10[(u8)arg0].f8);
+        heap_free(ovl0_D_800feb10[(u8)arg0].fC);
     }
 }
 

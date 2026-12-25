@@ -75,7 +75,6 @@ void synthAddStudioCallback(u8 forwarded_studio_arg, void *cb);
 void synthRemoveStudioCallback(u8 forwarded_studio_arg, void *cb);
 void synthAddStudioInput(u8 studioByteForward, void *in);
 void synthRemoveStudioInput(u8 studioByteForward);
-extern s32 func_80083e50();
 extern void func_80081868();
 extern s32 func_80081884();
 
@@ -137,13 +136,13 @@ SND_VOICEID sndFXCheck(SND_VOICEID vid) {
   return -1;
 }
 
-s32 func_8008dc34(s32 arg0) {
+s32 sndFXKeyOff(s32 arg0) {
     s32 var_s0;
 
     var_s0 = -1;
     if (D_80095660 != 0) {
         func_80081380();
-        var_s0 = func_80083e50(arg0);
+        var_s0 = synthSendKeyOff(arg0);
         func_800813c8();
     }
     return var_s0;

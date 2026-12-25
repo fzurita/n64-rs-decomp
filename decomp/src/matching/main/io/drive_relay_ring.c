@@ -41,7 +41,7 @@ extern u8 func_80005a6c(void);
 extern s32 func_80007358();
 extern s32 func_800074cc();
 extern s32 osCreateMesgQueue();
-extern s32 func_80005a24();
+extern s32 drive_handle_position_compute();
 
 void func_80005ca0(void) {
     extern DmaReq D_80102ea0[];
@@ -106,7 +106,7 @@ s32 func_80005dcc(SrcItem *items, s32 count, void *tail_mq) {
     return 1;
 }
 
-s32 func_80005f80(void)
+s32 secondary_task_bootstrap(void)
 {
   s32 (*tmp0)();
   s32 temp_v0;
@@ -127,7 +127,7 @@ s32 func_80005f80(void)
   return 1;
 }
 
-s32 func_80005ff0(void) {
+s32 drive_dma_completion_release_cycle(void) {
     extern s32 func_800076a8();
 
     s32 sp10[6];
@@ -141,8 +141,8 @@ s32 func_80005ff0(void) {
     return 0;
 }
 
-void func_8000604c(void) {
-    func_80005a24();
+void drive_handle_position_compute_forward_thunk(void) {
+    drive_handle_position_compute();
 }
 
 s32 func_80006068(s32 arg0) {

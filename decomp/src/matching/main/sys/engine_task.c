@@ -102,7 +102,7 @@ extern EngineTaskRec *func_800020c0(u32, u16);
 extern void osCreateMesgQueue(void *, void *, s32);
 extern void osCreateThread(void *, s32, void *, void *, void *, s32);
 extern s32 osStartThread();
-extern void func_8000227c(void *);
+extern void heap_free(void *);
 extern s32 osDestroyThread();
 extern s32 osSetThreadPri();
 extern void osYieldThread();
@@ -292,7 +292,7 @@ s32 func_800077ec(s32 arg0) {
     } else {
         prev->next = cur->next;
     }
-    func_8000227c(cur);
+    heap_free(cur);
     return 1;
 }
 

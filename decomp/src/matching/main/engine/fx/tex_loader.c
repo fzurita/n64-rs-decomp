@@ -53,15 +53,15 @@ extern s32 D_801288cc;
 extern s32 D_801294f0;
 
 extern void *func_800020c0(s32, s32);
-extern void func_8000227c(void *);
+extern void heap_free(void *);
 extern s32 func_800051dc(s32, s32, s32, char *, s32);
-extern u8 func_800053a0(s32, s32);
-extern u32 func_8000548c(s32, char *);
+extern u8 gsys_UnloadResource(s32, s32);
+extern u32 drive_entry_stored_size(s32, char *);
 extern u8 func_800055a0(s32, s32, s32, s32, u32, void *);
-extern u32 func_80005864(s32, char *);
+extern u32 drive_entry_size_field_select(s32, char *);
 extern s32 sprintf(char *, const char *, ...);
-extern char *func_80007d2c(char *, char *);
-extern TexRes_8004ccd8 *func_800592ac(char *);
+extern char *name_table_entry_walk(char *, char *);
+extern TexRes_8004ccd8 *asset_load_file(char *);
 
 static inline void Bitmap_Fixup(TexInfo *tex, void *base) {
     s32 i;
@@ -78,9 +78,9 @@ static inline void Bitmap_Fixup(TexInfo *tex, void *base) {
     }
 }
 
-u16 *func_8004c6f0(char *arg0, char *arg1, u16 *arg2, s32 arg3, s32 arg4) {
+u16 *tex_load_pack(char *arg0, char *arg1, u16 *arg2, s32 arg3, s32 arg4) {
     extern char *record_name_field_copy(char *, char *, s32);
-    extern u32 func_8001d284(HalMaterial *, TexInfo *, s32);
+    extern u32 hal_MaterialCreateAuto(HalMaterial *, TexInfo *, s32);
 
     HalMaterial mat;
     u8 *data;
@@ -92,15 +92,15 @@ u16 *func_8004c6f0(char *arg0, char *arg1, u16 *arg2, s32 arg3, s32 arg4) {
     u16 *ids;
     s32 i;
 
-    size = func_8000548c(D_801288cc, arg0);
+    size = drive_entry_stored_size(D_801288cc, arg0);
     data = (u8 *)func_800020c0(size, 4);
     if (data == NULL) {
         data = (u8 *)func_800020c0(size, 0);
     }
-    size = func_80005864(D_801288cc, arg0);
+    size = drive_entry_size_field_select(D_801288cc, arg0);
     slot = func_800051dc(D_801294f0, 0, D_801288cc, arg0, 0);
     func_800055a0(D_801294f0, 0, slot, 0, size, data);
-    func_800053a0(D_801294f0, slot);
+    gsys_UnloadResource(D_801294f0, slot);
 
     rec = (BitmapRes *)data;
     off = 0;
@@ -134,7 +134,7 @@ u16 *func_8004c6f0(char *arg0, char *arg1, u16 *arg2, s32 arg3, s32 arg4) {
             } else {
                 record_name_field_copy(mat.name, rec->tex.name, 0x10);
             }
-            ids[i] = func_8001d284(&mat, &rec->tex, 0);
+            ids[i] = hal_MaterialCreateAuto(&mat, &rec->tex, 0);
         } else {
             ids[i] = ids[i - (i % arg4)];
         }
@@ -145,12 +145,12 @@ u16 *func_8004c6f0(char *arg0, char *arg1, u16 *arg2, s32 arg3, s32 arg4) {
     if (arg2 == NULL) {
         ids[i] = 0xFFFF;
     }
-    func_8000227c(data);
+    heap_free(data);
     return ids;
 }
 
-void func_8004c9d8(char *arg0, char *arg1, u16 arg2, u16 *arg3, s32 arg4, s32 arg5) {
-    extern u32 func_8001d284(HalMaterial *, TexInfo *, s32);
+void tex_load_strip_frames(char *arg0, char *arg1, u16 arg2, u16 *arg3, s32 arg4, s32 arg5) {
+    extern u32 hal_MaterialCreateAuto(HalMaterial *, TexInfo *, s32);
 
     HalMaterial mat;
     u32 length;
@@ -160,11 +160,11 @@ void func_8004c9d8(char *arg0, char *arg1, u16 arg2, u16 *arg3, s32 arg4, s32 ar
     s32 rowBytes;
     s32 i;
 
-    length = func_8000548c(D_801288cc, arg0);
+    length = drive_entry_stored_size(D_801288cc, arg0);
     data = (BitmapRes_u1 *)func_800020c0(length, 0);
     slot = func_800051dc(D_801294f0, 0, D_801288cc, arg0, 0);
     func_800055a0(D_801294f0, 0, slot, 0, length, data);
-    func_800053a0(D_801294f0, slot);
+    gsys_UnloadResource(D_801294f0, slot);
 
     Bitmap_Fixup(&data->tex, &data->tex);
 
@@ -217,12 +217,12 @@ void func_8004c9d8(char *arg0, char *arg1, u16 arg2, u16 *arg3, s32 arg4, s32 ar
 
     for (i = 0; i < frames; i++) {
         sprintf(mat.name, "%s_%d", arg1, i);
-        func_80007d2c(data->tex.name, mat.name);
-        *arg3 = func_8001d284(&mat, &data->tex, 0);
+        name_table_entry_walk(data->tex.name, mat.name);
+        *arg3 = hal_MaterialCreateAuto(&mat, &data->tex, 0);
         data->tex.mips[0] += rowBytes;
         arg3++;
     }
-    func_8000227c(data);
+    heap_free(data);
 }
 
 void func_8004cc88(s32 *arg0, s32 arg1) {
@@ -267,12 +267,12 @@ static inline void fixup_tex(TexHdr_8004ccd8 *hdr, u32 base) {
     }
 }
 
-u16 func_8004ccd8(char *arg0, char *arg1, u16 arg2) {
+u16 tex_load_single(char *arg0, char *arg1, u16 arg2) {
     extern void record_name_field_copy(char *, char *, s32);
-    extern u16 func_8001d284(MatDesc_8004ccd8 *, void *, s32);
+    extern u16 hal_MaterialCreateAuto(MatDesc_8004ccd8 *, void *, s32);
 
     MatDesc_8004ccd8 desc;
-    TexRes_8004ccd8 *res = func_800592ac(arg0);
+    TexRes_8004ccd8 *res = asset_load_file(arg0);
     u16 ret;
     fixup_tex(&res->hdr, (u32)&res->hdr);
     desc.f0 = 1;
@@ -287,7 +287,7 @@ u16 func_8004ccd8(char *arg0, char *arg1, u16 arg2) {
     } else {
         record_name_field_copy(desc.name, (char *)res->hdr.f24, 16);
     }
-    ret = func_8001d284(&desc, &res->hdr, 0);
-    func_8000227c(res);
+    ret = hal_MaterialCreateAuto(&desc, &res->hdr, 0);
+    heap_free(res);
     return ret;
 }

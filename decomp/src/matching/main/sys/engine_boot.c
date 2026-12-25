@@ -124,32 +124,26 @@ extern s16 g_dbg_font_cursor_y;
 
 extern Gfx_u0 *func_80008338(void);
 extern Gfx_u0 *func_8001c8c4(Gfx_u0 *, u16, s32);
-extern char *func_8002bcc4(const char *, s32);
+extern char *strchr(const char *, s32);
 extern s32 func_80004f24(const char *);
-extern u32 func_8000548c(s32, const char *);
+extern u32 drive_entry_stored_size(s32, const char *);
 extern FontImg *func_800020c0(u32, u16);
 extern s32 func_800051dc(s32, void *, s32, const char *, u16);
 extern volatile unsigned short func_800055a0(s32, void *, s32, s32, u32, void *);
-extern unsigned short func_800053a0(s32, s32);
-extern u16 func_8001d284(MatDesc *, TexDesc *, s32);
-extern void func_8000227c(void *);
-extern s32 func_800050c4(s32);
+extern unsigned short gsys_UnloadResource(s32, s32);
+extern u16 hal_MaterialCreateAuto(MatDesc *, TexDesc *, s32);
+extern void heap_free(void *);
 extern Gfx *dl_chunk_new(Gfx **end_out);
 extern Gfx *dl_instance_material_state_emit(Gfx *, u16, u32, u32, Gfx **, s32);
-extern char *strchr(const char *, int);
 extern s32 drive_mount_load(const char *name);
-extern s32 drive_entry_stored_size(s32 drive, const char *name);
 extern void *heap_alloc(u32 size, u32 flags);
-extern void heap_free(void *ptr);
 extern s32 drive_ring_post_open(void *async_reply, s32 drive_idx, const char *name, u16 flags);
 extern u8 drive_ring_post_read(void *async_reply, s32 fd, s32 offset, s32 size, void *buf);
 extern void drive_ring_post_close(s32 fd);
 extern void drive_mount_release(s32 drive);
 extern u16 tex_desc_relay(TexRelayArg *relay, TexDesc_u3 *desc);
-Gfx *debug_font_dl_flush(Gfx *dl);
 extern __inline__ void dbg_putchar_inline(s16 x, s16 y, u8 ch);
 void debug_font_puts(u8 *str);
-void debug_font_init(void);
 void debug_font_set_cursor(s16 col, s16 row);
 
 #define DL_CHECK(dl) \
@@ -164,7 +158,7 @@ void debug_font_set_cursor(s16 col, s16 row);
         _g->w0 = (a); \
         _g->w1 = (b); \
     }
-Gfx_u0 *func_8001e380(Gfx_u0 *dl) {
+Gfx_u0 *debug_font_dl_flush(Gfx_u0 *dl) {
     extern DbgChar g_dbg_font_chars[];
 
     if (g_dbg_font_char_count != 0) {
@@ -193,7 +187,7 @@ Gfx_u0 *func_8001e380(Gfx_u0 *dl) {
             if (ch >= 'a' && ch <= 'z') {
                 ch -= 0x20;
             }
-            found = func_8002bcc4(D_8002fc80, ch);
+            found = strchr(D_8002fc80, ch);
             if (found != NULL) {
                 u8 row;
                 s32 col, ty;
@@ -256,7 +250,7 @@ void func_8001e73c(u8 *s) {
     D_8011db2a = 0x28;
 }
 
-void func_8001e844(s32 arg0)
+void debug_font_init(s32 arg0)
 {
   MatDesc mat;
   TexDesc tex;
@@ -272,11 +266,11 @@ void func_8001e844(s32 arg0)
   drive = func_80004f24(D_80000a0c);
   if (drive != (-1))
   {
-    sz = func_8000548c(drive, D_80000a18);
+    sz = drive_entry_stored_size(drive, D_80000a18);
     buf = func_800020c0(sz, 8);
     fd = func_800051dc(arg0, (void *) 0, drive, D_80000a18, 0);
     func_800055a0(arg0, (void *) 0, fd, 0, sz, buf);
-    func_800053a0(arg0, fd);
+    gsys_UnloadResource(arg0, fd);
     tex.pixels = buf->pixels;
     tex.pal = buf->pal;
     tex.name = (void *) D_80000a24;
@@ -289,9 +283,9 @@ void func_8001e844(s32 arg0)
     tex.f31 = 0;
     tex.f32 = 0;
     mat.v = D_80000a30;
-    D_8011ab22 = func_8001d284(&mat, &tex, 1);
-    func_8000227c(buf);
-    func_800050c4(drive);
+    D_8011ab22 = hal_MaterialCreateAuto(&mat, &tex, 1);
+    heap_free(buf);
+    drive_mount_release(drive);
     D_8011db2a = 0x28;
     D_8011db2c = 0x10;
     g_dbg_font_ready = 1;

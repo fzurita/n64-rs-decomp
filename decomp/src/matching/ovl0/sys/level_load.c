@@ -198,37 +198,37 @@ extern Craft_180 D_8012898c;
 extern void func_80003b90(s32);
 extern void func_80007ff0(void *, s32, s32);
 extern void func_80012988(s32);
-extern void func_80012a50(s32);
-extern void func_80012a78(s32);
+extern void hal_SetDefaultRenderMode(s32);
+extern void hal_IsRenderReady(s32);
 extern void func_80035930(void);
-extern void func_80037124(void);
-extern s16 func_800373bc(void *, void *, s32, s32);
-extern void func_800376e0(void);
+extern void actor_pool_init(void);
+extern s16 actor_create(void *, void *, s32, s32);
+extern void particles_init(void);
 extern void func_8003bab4(void);
-extern void func_8003c758(s32);
+extern void World_Init(s32);
 extern void func_8003f4d4(s32);
-extern void func_8004745c(void);
+extern void Camera_Init(void);
 extern void func_8004a778(void *, void *, void *);
 extern void func_8004aafc(void);
 extern void func_8004c218(s32);
 extern void func_8004c454(void);
 extern void func_8004cdf0(void);
 extern void func_8004d080(const char *);
-extern void func_8004d230(void);
+extern void Subtitles_Init(void);
 extern void func_8004da40(s32, s32);
 extern void func_8004dbe0(void);
 extern void func_80053e30(void);
-extern void func_8005604c(void);
+extern void weapons_init(void);
 extern void func_8005ae00(void);
-extern void func_8005af08(void);
-extern void func_8005b4e0(s32, u8);
+extern void sound_listener_init(void);
+extern void Speech_Init(s32, u8);
 extern s32 func_800600b0(void);
 extern void func_800610f8(void);
 extern void func_80063470(void);
 extern void func_80063884(void);
-extern void func_8006e5c0(void);
+extern void fb_reinit_then_dc0_lock_sequence(void);
 extern void func_8008d91c(s32, s32, s32);
-extern void ovl0_func_800b054c(void);
+extern void shadow_system_init(void);
 extern void ovl0_func_800b57fc(void);
 extern void ovl0_func_800b5878(void);
 extern void ovl0_func_800b8b80(void);
@@ -237,25 +237,25 @@ extern void ovl0_func_800e0b08(void);
 extern void ovl0_func_800e1654(void);
 extern void ovl0_func_800ebaec(void);
 extern void ovl0_func_800ebcf4(void);
-extern void ovl0_func_800ed280(s32 *);
-extern void func_80003724(void);
+extern void GameLoop_CreatePlayerCraft(s32 *);
+extern void pad_records_pump(void);
 extern void func_800097c4(void);
-extern void func_80009e3c(void);
+extern void dl_frame_seal(void);
 extern void func_80009f70(HalFrameTiming *);
-extern void func_8000a2a4(void);
+extern void present_barrier_and_frame_record_drain(void);
 extern void func_8000a3a8(void);
-extern void func_80011394(HalView *);
+extern void dl_segment_begin(HalView *);
 extern void func_8001277c(void);
 extern void func_80012900(HalObject *);
 extern void func_80012998(u8, u8, u8);
-extern void func_800129b4(s32);
+extern void Model_InitSystem(s32);
 extern void func_800129e4(s32);
-extern f32 func_80017dc0(f32, f32);
-extern void func_800180b0(f32 *, f32, f32, f32);
-extern void func_80035cac(u16, s32, void *);
+extern f32 float_fmod_wrap(f32, f32);
+extern void cast_walk_rec_init_triple(f32 *, f32, f32, f32);
+extern void actor_send_msg(u16, s32, void *);
 extern void func_8003cef0(f32);
 extern void func_8003d814(f32);
-extern void func_8003f1d0(void);
+extern void L3d_UpdateTriggers(void);
 extern void func_800475c0(void);
 extern void func_8004a484(void);
 extern void func_8004ab7c(void);
@@ -264,14 +264,14 @@ extern void func_8004be50(f32);
 extern void func_8004c5c8(f32);
 extern void func_8004d3c8(HalView *);
 extern void func_8004d544(f32);
-extern void func_80051578(Vec3 *, void *);
+extern void matrix_scatter_copy_orthonormalize(Vec3 *, void *);
 extern void func_8005b12c(f32);
-extern void func_8005bd50(f32);
+extern void speech_update(f32);
 extern void ovl0_func_800b065c(f32);
-extern void ovl0_func_800b0ab0(u8);
+extern void Demo_Start(u8);
 extern f32 ovl0_func_800b0b10(f32);
 extern void ovl0_func_800b8c28(f32);
-extern void ovl0_func_800e0db8(f32);
+extern void SongMgr_Update(f32);
 extern void ovl0_func_800ebb90(f32);
 extern void ovl0_func_800ed6ac(f32);
 extern void ovl0_func_800ed708(f32);
@@ -279,9 +279,9 @@ extern void ovl0_func_800ed764(f32);
 extern void ovl0_func_800ed76c(f32);
 extern void ovl0_func_800ed810(f32);
 extern s32 sprintf(char *, const char *, ...);
-extern s32 func_80003458(void);
+extern s32 pad_controllers_reset_all(void);
 extern s32 func_80012b88(void);
-extern s32 func_8005c3f4(void);
+extern s32 speech_pause(void);
 extern s32 func_8008da34(s32, s32, s32);
 extern s32 pad_record_flags_clear_by_channel(u8);
 extern s32 func_8005c414(void);
@@ -292,17 +292,17 @@ extern void func_8003cb3c(f32);
 extern void func_8003f804(void);
 extern void func_80049f00(s32, const char *);
 extern void func_8004f1dc(s32);
-extern u16 func_8005fe50(void);
-extern u16 func_8005fe60(void);
+extern u16 Subtitles_LayoutWidth(void);
+extern u16 Subtitles_LayoutHeight(void);
 extern void ovl0_func_800f2154(s32);
 extern void func_80012a40(void);
 extern void func_8004a3b0(s32);
-extern void ovl0_func_800a12a0(void *, void *);
+extern void Craft_PlaceAtStart(void *, void *);
 extern void ovl0_func_800f090c(void);
 void ovl0_func_800ec9ac(f32 arg0);
 
-void ovl0_func_800ebe10(void) {
-    extern void func_8003eed8(const char *);
+void level_load_init(void) {
+    extern void Actor_Find(const char *);
     extern Bind24 ovl0_D_800fda08[];
     extern s32 ovl0_D_800fe5d0;
     extern s32 ovl0_D_800fe5e8[8];
@@ -321,7 +321,7 @@ void ovl0_func_800ebe10(void) {
         func_80003b90(1);
     }
     func_80035930();
-    func_80037124();
+    actor_pool_init();
     func_80053e30();
     func_8004dbe0();
     func_80012988(1);
@@ -331,15 +331,15 @@ void ovl0_func_800ebe10(void) {
     ovl0_func_800ebaec();
     ovl0_func_800ddf98();
     ovl0_func_800ebcf4();
-    func_800376e0();
+    particles_init();
     func_800610f8();
-    func_80012a50(1);
+    hal_SetDefaultRenderMode(1);
     if (D_8002e4e6 >= 0x11) {
-        func_80012a50(0);
-        func_80012a78(0);
+        hal_SetDefaultRenderMode(0);
+        hal_IsRenderReady(0);
     }
     func_8004d080("game_TXT");
-    func_8004d230();
+    Subtitles_Init();
     func_8004da40((D_80121710.f1 != 4) ? 0x24 : 0, -10);
     ovl0_D_800fe610 = 0;
     ovl0_D_800fe60c = 0;
@@ -372,7 +372,7 @@ void ovl0_func_800ebe10(void) {
     func_80007ff0(&D_80128c30, 0, 0x200);
     func_80007ff0(&D_80129470, 0, 0x80);
     func_8004cdf0();
-    ovl0_func_800b054c();
+    shadow_system_init();
     for (i = 0; i < 1; i++) {
         ovl0_D_800fdb98[i] |= ovl0_D_800fda08[i].f0;
         ovl0_D_800fdb98[i] |= ovl0_D_800fda08[i].f4;
@@ -383,7 +383,7 @@ void ovl0_func_800ebe10(void) {
         }
     }
     func_8004aafc();
-    func_8004745c();
+    Camera_Init();
     for (i = 0; i < 1; i++) {
         if (D_801298e8[i].active != 0) {
             D_80128e38[i].f0 &= ~1;
@@ -392,16 +392,16 @@ void ovl0_func_800ebe10(void) {
             D_80128e38[i].f2 = 2;
         }
     }
-    func_8005604c();
-    func_8003c758(func_800600b0());
-    D_80121772 = func_800373bc((void *)&func_8003bab4, NULL, 4, 0x64);
+    weapons_init();
+    World_Init(func_800600b0());
+    D_80121772 = actor_create((void *)&func_8003bab4, NULL, 4, 0x64);
     for (i = 0; i < 1; i++) {
         crafts[i] = D_80121710.f1;
     }
-    ovl0_func_800ed280(crafts);
+    GameLoop_CreatePlayerCraft(crafts);
     ovl0_func_800b57fc();
-    func_8005b4e0(0, D_80121732);
-    func_8005af08();
+    Speech_Init(0, D_80121732);
+    sound_listener_init();
     ovl0_func_800e0b08();
     ovl0_func_800e1654();
     func_8008d91c(0x7A, 0x3E8, 0xFE);
@@ -417,9 +417,9 @@ void ovl0_func_800ebe10(void) {
     D_80121748.fE = 0;
     D_80121748.fF = 0;
     ovl0_func_800b5878();
-    func_8003eed8("player_StartPosition");
+    Actor_Find("player_StartPosition");
     ovl0_func_800b8b80();
-    func_8006e5c0();
+    fb_reinit_then_dc0_lock_sequence();
     if (D_80121740 != 0xA) {
         func_8003f4d4(0x1000);
     }
@@ -438,7 +438,7 @@ void ovl0_func_800ec264(void) {
     f32 upd;
     ovl0_D_800fe5d8 = 3;
     if (D_80121710.f10 & 0x20) {
-        ovl0_func_800b0ab0(D_80121710.f14);
+        Demo_Start(D_80121710.f14);
     }
     while (!(ovl0_D_800fe60c & 0x40)) {
         f32 dt;
@@ -447,7 +447,7 @@ void ovl0_func_800ec264(void) {
         s32 i;
         func_80009f70(&timing);
         dt = timing.sinceLastCall;
-        rem = func_80017dc0(dt, timing.frameStep);
+        rem = float_fmod_wrap(dt, timing.frameStep);
         if (rem > zero) {
             if ((rem / timing.frameStep) < 0.5f) {
                 dt -= rem;
@@ -465,7 +465,7 @@ void ovl0_func_800ec264(void) {
             dt = ovl0_func_800b0b10(dt);
         }
         upd = dt;
-        func_80003724();
+        pad_records_pump();
         ovl0_func_800b065c(dt);
         for (i = 0; ovl0_D_800fcf40[i].id != 0xFF; i++) {
             u8 id = ovl0_D_800fcf40[i].id;
@@ -502,33 +502,33 @@ void ovl0_func_800ec264(void) {
             if (ovl0_D_800fe610 == 0) {
                 ovl0_func_800b8c28(dt);
             }
-            func_80035cac(D_8012a130.f6, 3, &upd);
-            func_80035cac(D_8012a130.f8, 3, &upd);
-            func_80035cac(D_8012a130.f2, 3, &upd);
-            func_80035cac(D_8012a130.f14, 3, &upd);
-            func_80035cac(D_8012a130.fA, 3, &upd);
-            func_80035cac(D_8012a130.f0, 3, &upd);
-            func_80035cac(D_8012a130.fC, 3, &upd);
-            func_80035cac(D_8012a130.f10, 3, &upd);
-            func_80035cac(D_8012a130.fE, 3, &upd);
-            func_80035cac(D_8012a130.f12, 3, &upd);
-            func_80035cac(D_8012a130.f3E, 3, &upd);
-            func_80035cac(D_8012a130.f36, 3, &upd);
-            func_80035cac(D_8012a130.f38, 3, &upd);
-            func_80035cac(D_8012a130.f3C, 3, &upd);
+            actor_send_msg(D_8012a130.f6, 3, &upd);
+            actor_send_msg(D_8012a130.f8, 3, &upd);
+            actor_send_msg(D_8012a130.f2, 3, &upd);
+            actor_send_msg(D_8012a130.f14, 3, &upd);
+            actor_send_msg(D_8012a130.fA, 3, &upd);
+            actor_send_msg(D_8012a130.f0, 3, &upd);
+            actor_send_msg(D_8012a130.fC, 3, &upd);
+            actor_send_msg(D_8012a130.f10, 3, &upd);
+            actor_send_msg(D_8012a130.fE, 3, &upd);
+            actor_send_msg(D_8012a130.f12, 3, &upd);
+            actor_send_msg(D_8012a130.f3E, 3, &upd);
+            actor_send_msg(D_8012a130.f36, 3, &upd);
+            actor_send_msg(D_8012a130.f38, 3, &upd);
+            actor_send_msg(D_8012a130.f3C, 3, &upd);
             func_8003cef0(dt);
             ovl0_func_800ebb90(dt);
         } else {
             func_8003cef0(0.0f);
         }
-        func_8005bd50(dt);
+        speech_update(dt);
         func_8004d544(dt);
-        func_80035cac(D_8012a130.f16, 3, &upd);
+        actor_send_msg(D_8012a130.f16, 3, &upd);
         func_800475c0();
         func_8004abf0(dt);
         func_8005b12c(dt);
-        ovl0_func_800e0db8(dt);
-        func_8003f1d0();
+        SongMgr_Update(dt);
+        L3d_UpdateTriggers();
         D_801298e0++;
         func_8001277c();
         func_800097c4();
@@ -545,14 +545,14 @@ void ovl0_func_800ec264(void) {
                 draw.clear = &vp->clearCount;
                 vp->clearCount = 0;
                 vp->clearRectsPtr = vp->clearRects;
-                func_80051578(&draw.camPos, &vp->camera->f28);
+                matrix_scatter_copy_orthonormalize(&draw.camPos, &vp->camera->f28);
                 vp->overlayNode.children = NULL;
                 vp->overlayNode.parent = NULL;
                 vp->overlayNode.prev = NULL;
                 vp->overlayNode.next = NULL;
                 vp->overlayNode.unk14 = 0;
                 vp->overlayNode.objects = &vp->overlayObj;
-                func_800180b0(vp->overlayNode.local, draw.camPos.x, draw.camPos.y, draw.camPos.z);
+                cast_walk_rec_init_triple(vp->overlayNode.local, draw.camPos.x, draw.camPos.y, draw.camPos.z);
                 vp->overlayObj.next = NULL;
                 vp->overlayObj.prev = NULL;
                 vp->overlayObj.source = NULL;
@@ -563,20 +563,20 @@ void ovl0_func_800ec264(void) {
                 vp->overlayObj.prims = NULL;
                 func_80012900(&vp->overlayObj);
                 draw.overlay = &vp->overlayObj;
-                func_80035cac(D_8012a130.f6, 4, &draw);
-                func_80035cac(D_8012a130.f8, 4, &draw);
-                func_80035cac(D_8012a130.f2, 4, &draw);
-                func_80035cac(D_8012a130.fA, 4, &draw);
-                func_80035cac(D_8012a130.f0, 4, &draw);
-                func_80035cac(D_8012a130.fC, 4, &draw);
-                func_80035cac(D_8012a130.f10, 4, &draw);
-                func_80035cac(D_8012a130.fE, 4, &draw);
-                func_80035cac(D_8012a130.f12, 4, &draw);
-                func_80035cac(D_8012a130.f14, 4, &draw);
-                func_80035cac(D_8012a130.f34, 4, &draw);
-                func_80035cac(D_8012a130.f16, 4, &draw);
+                actor_send_msg(D_8012a130.f6, 4, &draw);
+                actor_send_msg(D_8012a130.f8, 4, &draw);
+                actor_send_msg(D_8012a130.f2, 4, &draw);
+                actor_send_msg(D_8012a130.fA, 4, &draw);
+                actor_send_msg(D_8012a130.f0, 4, &draw);
+                actor_send_msg(D_8012a130.fC, 4, &draw);
+                actor_send_msg(D_8012a130.f10, 4, &draw);
+                actor_send_msg(D_8012a130.fE, 4, &draw);
+                actor_send_msg(D_8012a130.f12, 4, &draw);
+                actor_send_msg(D_8012a130.f14, 4, &draw);
+                actor_send_msg(D_8012a130.f34, 4, &draw);
+                actor_send_msg(D_8012a130.f16, 4, &draw);
                 if (D_80128e30 == 1 && D_80121772 != 0xFFFF) {
-                    func_80035cac(D_80121772, 4, &draw);
+                    actor_send_msg(D_80121772, 4, &draw);
                 }
                 func_8004d3c8(&vp->view);
                 head = vp->view.root;
@@ -605,11 +605,11 @@ void ovl0_func_800ec264(void) {
                     vp->clearCount = 0;
                     vp->clearRectsPtr = vp->clearRects;
                     func_800129e4(0);
-                    func_800129b4(1);
+                    Model_InitSystem(1);
                     vp->view.root = NULL;
                     vp->view.backBitmaps = NULL;
                     vp->view.bitmaps = NULL;
-                    func_80011394(&vp->view);
+                    dl_segment_begin(&vp->view);
                 }
             }
             ovl0_D_800fe5d8--;
@@ -618,10 +618,10 @@ void ovl0_func_800ec264(void) {
             func_8004a484();
         }
         D_8012946c++;
-        func_80009e3c();
+        dl_frame_seal();
         func_8000a3a8();
     }
-    func_8000a2a4();
+    present_barrier_and_frame_record_drain();
 }
 
 void ovl0_func_800ec9ac(f32 arg0) {
@@ -670,10 +670,10 @@ s32 ovl0_func_800ecacc(void) {
         ovl0_D_800fe60c |= 1;
         ovl0_D_800fe5e1 = ((ovl0_D_800fe60c & 0x100) == 0);
         ovl0_D_800fe60c |= 0x100;
-        func_80003458();
+        pad_controllers_reset_all();
         func_8008da34(0x32, 0x1F4, 0xFD);
         func_8008da34(0, 0x1F4, 0xFE);
-        func_8005c3f4();
+        speech_pause();
         D_8012a82f = 0;
         for (i = 0; i < 1; i++) {
             if (D_80128988[i].unk0 != 0 && (D_80121758[i].unk0 & ovl0_D_800fda08[i].unk0) && D_801288c4 == 0 && D_80129408 == 0) {
@@ -757,7 +757,7 @@ s32 ovl0_func_800ecd50(s32 arg0) {
 }
 
 s32 ovl0_func_800eceb8(void) {
-    extern Actor_eceb8 *func_8003eed8(const char *);
+    extern Actor_eceb8 *Actor_Find(const char *);
     extern s32 ovl0_D_800fe60c;
 
     Cam_801298f0 *view;
@@ -766,18 +766,18 @@ s32 ovl0_func_800eceb8(void) {
         return 0;
     }
     if (D_80092ce0 != D_80092c90) {
-        Actor_eceb8 *actor = func_8003eed8(D_80092ce0);
+        Actor_eceb8 *actor = Actor_Find(D_80092ce0);
         D_801281c8 = actor->pos;
         ovl0_D_800fe60c |= 8;
-        func_8003f1d0();
+        L3d_UpdateTriggers();
     }
     func_80049f00(0, D_80092ce0);
     view = &D_801298f0;
     func_8003cb3c(1.3176471f);
     view->f20 = 49.330357f;
-    view->f14 = ((s32)func_8005fe60() * 0xAA) / 224;
-    y0 = ((s32)func_8005fe60() - view->f14) / 2;
-    func_800129f4(0, 0, (u16)y0, func_8005fe50(), (u16)(func_8005fe60() - 1 - y0), 0, 0, 0);
+    view->f14 = ((s32)Subtitles_LayoutHeight() * 0xAA) / 224;
+    y0 = ((s32)Subtitles_LayoutHeight() - view->f14) / 2;
+    func_800129f4(0, 0, (u16)y0, Subtitles_LayoutWidth(), (u16)(Subtitles_LayoutHeight() - 1 - y0), 0, 0, 0);
     func_8004da40(0, -4);
     ovl0_D_800fe60c |= 4;
     ovl0_D_800fe60c |= 0x100;
@@ -816,11 +816,11 @@ s32 ovl0_func_800ed070(void) {
     ovl0_D_800fe60c &= ~8;
     ovl0_func_800f090c();
     ovl0_func_800f2154(0);
-    ovl0_func_800a12a0(&D_8012898c, (u8 *)&D_8012898c + 4);
+    Craft_PlaceAtStart(&D_8012898c, (u8 *)&D_8012898c + 4);
     func_8004a3b0(0);
     view = &D_801298f0;
     func_8003cb3c(1.0f);
-    view->f14 = func_8005fe60();
+    view->f14 = Subtitles_LayoutHeight();
     view->f20 = 65.0f;
     func_80012a40();
     func_8004da40((D_80121711 != 4) ? 0x24 : 0, -10);

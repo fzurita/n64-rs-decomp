@@ -88,24 +88,24 @@ extern u8 *D_801217d4;
 extern s32 D_80128c28;
 extern u16 D_8012a144[1];
 
-extern void func_80038f5c(SfxEmitterParams *, void *, s32);
-extern u16 func_8003908c(SfxEmitterParams *);
-extern void func_8003915c(u16, u16, Vec3 *, f32);
+extern void particle_emitter_cfg_init(SfxEmitterParams *, void *, s32);
+extern u16 particle_emitter_create(SfxEmitterParams *);
+extern void Particle_AttachEmitter(u16, u16, Vec3 *, f32);
 extern s32 func_80003b60(void);
 extern void func_8001721c(Quat *, Vec3f *, Vec3f *);
-extern void func_800184c0(Quat *, Vec3f *, f32);
-extern f32 func_800188d0(Vec3f *);
-extern f32 func_80018918(Vec3f *, Vec3f *);
+extern void quat_from_unit_axis_angle(Quat *, Vec3f *, f32);
+extern f32 hal_VecNormalize(Vec3f *);
+extern f32 hal_VecNormalizeTo(Vec3f *, Vec3f *);
 extern void func_80035a54(u16, GameObj *);
 extern void func_80036144(u16);
-extern ModelInst *func_8004e714(char *);
-extern void func_8004f000(ModelInst *);
-extern void func_8004f4f0(void *, ModelInst *, Frame *, f32);
-extern void func_800513b0(void *, Frame *, f32);
-extern void func_80051770(Frame *);
-extern f32 func_8005c7e0(f32, f32, void *, f32 *);
-extern s32 func_8005e338(f32, f32, void *);
-extern void func_8006933c(Vec3f *, Vec3f *, u16, s32);
+extern ModelInst *hob_inst_create(char *);
+extern void hob_inst_destroy(ModelInst *);
+extern void Model_Draw(void *, ModelInst *, Frame *, f32);
+extern void pose_to_mtx34_scaled(void *, Frame *, f32);
+extern void basis_orthonormalize(Frame *);
+extern f32 World_GetHeight(f32, f32, void *, f32 *);
+extern s32 World_GetSurfaceType(f32, f32, void *);
+extern void weapon_impact_fx_spawn(Vec3f *, Vec3f *, u16, s32);
 
 u16 func_80063f90(u16 arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4) {
     SfxEmitterParams p;
@@ -113,7 +113,7 @@ u16 func_80063f90(u16 arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4) {
     u16 id;
     f32 zero;
 
-    func_80038f5c(&p, arg1, 0);
+    particle_emitter_cfg_init(&p, arg1, 0);
     p.frames = D_8012a440;
     p.numFrames = 11;
     p.pad6e = 0x1E00;
@@ -145,17 +145,17 @@ u16 func_80063f90(u16 arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4) {
     p.drag = 0.8f;
     p.meshFlags |= 0x09000000;
 
-    id = func_8003908c(&p);
+    id = particle_emitter_create(&p);
     if (arg0 != 0xFFFF) {
         offset.x = zero;
         offset.z = zero;
         offset.y = zero;
-        func_8003915c(id, arg0, &offset, zero);
+        Particle_AttachEmitter(id, arg0, &offset, zero);
     }
     return id;
 }
 
-s32 func_80064180(GameObj *obj, u16 msg, void *data) {
+s32 actor_debris_chunk_handler(GameObj *obj, u16 msg, void *data) {
     SfxDebris *m = obj->data;
 
     switch (msg) {
@@ -173,7 +173,7 @@ s32 func_80064180(GameObj *obj, u16 msg, void *data) {
             m->frame.fwd.z = 1.0f;
             m->spin = 360.0f;
         } else {
-            m->spin = func_800188d0(&m->frame.fwd) * 360.0f;
+            m->spin = hal_VecNormalize(&m->frame.fwd) * 360.0f;
         }
         m->frame.up.x = 0.0f;
         m->frame.up.z = 0.0f;
@@ -185,7 +185,7 @@ s32 func_80064180(GameObj *obj, u16 msg, void *data) {
         if (m->axis.x == 0.0f && m->axis.z == 0.0f) {
             m->axis.x = 1.0f;
         }
-        func_800188d0(&m->axis);
+        hal_VecNormalize(&m->axis);
         m->gravity = 4.0f;
         m->drag = 0.0f;
         m->bounce = 0.5f;
@@ -201,7 +201,7 @@ s32 func_80064180(GameObj *obj, u16 msg, void *data) {
             m->inst = NULL;
             m->life = m->life * 0.5f;
         } else {
-            m->inst = func_8004e714("debris1");
+            m->inst = hob_inst_create("debris1");
         }
         func_80035a54(D_8012a144[0], obj);
         m->smoke = func_80063f90(obj->id, obj->frame, (m->inst != NULL) ? p->smokeA : -p->smokeA, p->smokeB, p->scale);
@@ -209,7 +209,7 @@ s32 func_80064180(GameObj *obj, u16 msg, void *data) {
     }
     case 2:
         if (m->inst != NULL) {
-            func_8004f000(m->inst);
+            hob_inst_destroy(m->inst);
         }
         return 1;
     case 3: {
@@ -226,14 +226,14 @@ s32 func_80064180(GameObj *obj, u16 msg, void *data) {
             }
         }
         m->age += dt;
-        if (func_8005c7e0(m->frame.pos.x, m->frame.pos.z, &D_80128c28, hit) < m->frame.pos.y) {
-            if (func_8005e338(m->frame.pos.x, m->frame.pos.z, NULL) == 1) {
-                func_8006933c(&m->frame.pos, &m->frame.fwd, 0xFFFF, 0);
+        if (World_GetHeight(m->frame.pos.x, m->frame.pos.z, &D_80128c28, hit) < m->frame.pos.y) {
+            if (World_GetSurfaceType(m->frame.pos.x, m->frame.pos.z, NULL) == 1) {
+                weapon_impact_fx_spawn(&m->frame.pos, &m->frame.fwd, 0xFFFF, 0);
                 m->life = 0.0f;
                 return 1;
             }
             {
-                f32 len = func_80018918(&tmp, &m->vel);
+                f32 len = hal_VecNormalizeTo(&tmp, &m->vel);
                 f32 dot = 2.0f * (tmp.x * hit[3] + tmp.y * hit[4] + tmp.z * hit[5]);
 
                 if (dot > 0.0f) {
@@ -268,20 +268,20 @@ s32 func_80064180(GameObj *obj, u16 msg, void *data) {
         m->vel.x -= m->vel.x * m->drag * dt;
         m->vel.y -= m->vel.y * m->drag * dt;
         m->vel.z -= m->vel.z * m->drag * dt;
-        func_800184c0(&q, &m->axis, m->spin * dt);
+        quat_from_unit_axis_angle(&q, &m->axis, m->spin * dt);
         tmp = m->frame.fwd;
         func_8001721c(&q, &tmp, &m->frame.fwd);
         tmp = m->frame.up;
         func_8001721c(&q, &tmp, &m->frame.up);
-        func_80051770(&m->frame);
+        basis_orthonormalize(&m->frame);
         return 1;
     }
     case 4: {
         DrawMsgArgs *args = (DrawMsgArgs *)data;
 
         if (m->inst != NULL) {
-            func_800513b0(&m->inst->local, &m->frame, m->scale);
-            func_8004f4f0(args->view, m->inst, &m->frame, 1.0f);
+            pose_to_mtx34_scaled(&m->inst->local, &m->frame, m->scale);
+            Model_Draw(args->view, m->inst, &m->frame, 1.0f);
         }
         break;
     }

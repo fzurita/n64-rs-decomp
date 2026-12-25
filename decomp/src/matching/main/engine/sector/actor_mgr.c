@@ -257,9 +257,9 @@ extern u16 D_8012a16e[];
 extern void c_memcpy(void *, void *, s32);
 extern void func_80013c14(Matrix *, Matrix *, Matrix *);
 extern void func_80013e38(Matrix *, Vec3f *, Vec3f *);
-extern void func_8001700c(Matrix *, Matrix *);
-extern void func_800513b0(Matrix *, ObjFrame *, f32);
-extern void func_80051578(ObjFrame *, Matrix *);
+extern void hal_MtxInverse(Matrix *, Matrix *);
+extern void pose_to_mtx34_scaled(Matrix *, ObjFrame *, f32);
+extern void matrix_scatter_copy_orthonormalize(ObjFrame *, Matrix *);
 void func_80036144(u16 arg0);
 void func_8003765c(void);
 
@@ -382,7 +382,7 @@ void func_80035ba0(u16 arg0, Holder *arg1) {
     }
 }
 
-s32 func_80035cac(u16 list, u32 msg, void *data) {
+s32 actor_send_msg(u16 list, u32 msg, void *data) {
     extern Node_80035cac *D_80121780;
 
     u16 node = list;
@@ -416,7 +416,7 @@ s32 func_80035cac(u16 list, u32 msg, void *data) {
     return 1;
 }
 
-void func_80035e1c(ObjNode_u5 *arg0) {
+void actor_buf_alloc(ObjNode_u5 *arg0) {
     extern void *func_800020c0(s32, s32);
     extern Slab *D_80121790;
     extern Slab *D_80121794;
@@ -482,7 +482,7 @@ void func_80035e1c(ObjNode_u5 *arg0) {
 }
 
 void func_80035fe0(M2cAutoStruct_func_80035fe0_arg0 *arg0) {
-    extern void func_8000227c();
+    extern void heap_free();
     extern s32 D_80121790;
     extern s32 D_80121794;
 
@@ -501,7 +501,7 @@ void func_80035fe0(M2cAutoStruct_func_80035fe0_arg0 *arg0) {
     if (temp_v1 & 4) {
         temp_a0 = arg0->f_0x4;
         if (temp_a0 != 0) {
-            func_8000227c(temp_a0);
+            heap_free(temp_a0);
         }
     } else {
         if (temp_v1 & 1) {
@@ -596,7 +596,7 @@ void func_80036144(u16 arg0) {
     }
 }
 
-u16 func_800362c4(Iter_800362c4 *it) {
+u16 List_Next(Iter_800362c4 *it) {
     extern Node_800362c4 *D_80121780;
 
     u16 node = it->next;
@@ -650,7 +650,7 @@ s32 func_800363ac(Iter *arg0) {
     return 0;
 }
 
-void func_80036498(u16 node) {
+void List_Free(u16 node) {
     extern Node_80036498 *D_80121780;
 
     while (node != 0xFFFF) {
@@ -684,7 +684,7 @@ static inline u16 ref_get_id(u16 ref) {
 }
 
 s32 func_800365a0(GameObj *arg0, u32 arg1, void *arg2) {
-    extern void func_8004fde0(void *, s32, s32, s32 *, ObjFrame *, s32, s32);
+    extern void hob_inst_get_hardpoint_indexed(void *, s32, s32, s32 *, ObjFrame *, s32, s32);
     extern RefEntry *D_80121780;
 
     AttachVars *vars = arg0->vars;
@@ -720,16 +720,16 @@ s32 func_800365a0(GameObj *arg0, u32 arg1, void *arg2) {
                 case 0:
                     pf = GET_OBJ_FRAME(p->parentId);
 
-                    func_800513b0(&pm, pf, 1.0f);
+                    pose_to_mtx34_scaled(&pm, pf, 1.0f);
                     pm.t.x = pm.t.y = pm.t.z = 0.0f;
-                    func_8001700c(&inv, &pm);
+                    hal_MtxInverse(&inv, &pm);
                     diff.x = vars->frame.pos.x - pf->pos.x;
                     diff.y = vars->frame.pos.y - pf->pos.y;
                     diff.z = vars->frame.pos.z - pf->pos.z;
                     func_80013e38(&inv, &diff, &rel.pos);
                     func_80013e38(&inv, &vars->frame.fwd, &rel.fwd);
                     func_80013e38(&inv, &vars->frame.up, &rel.up);
-                    func_800513b0(&vars->relMtx, &rel, 1.0f);
+                    pose_to_mtx34_scaled(&vars->relMtx, &rel, 1.0f);
                     break;
                 case 1:
                     if (vars->flags & 1) {
@@ -759,7 +759,7 @@ s32 func_800365a0(GameObj *arg0, u32 arg1, void *arg2) {
 
         case 2:
             if (vars->refNode != 0xFFFF) {
-                func_80036498(vars->refNode);
+                List_Free(vars->refNode);
                 return 1;
             }
             return 1;
@@ -772,14 +772,14 @@ s32 func_800365a0(GameObj *arg0, u32 arg1, void *arg2) {
                     switch (vars->mode) {
                         case 0:
                             pf = GET_OBJ_FRAME(id);
-                            func_800513b0(&pm2, pf, 1.0f);
+                            pose_to_mtx34_scaled(&pm2, pf, 1.0f);
                             func_80013c14(&pm2, &vars->relMtx, &wm);
-                            func_80051578(&vars->frame, &wm);
+                            matrix_scatter_copy_orthonormalize(&vars->frame, &wm);
                             vars->frame.vel = pf->vel;
                             break;
                         case 1:
                             part = vars->partIdx;
-                            func_8004fde0(vars->model, 0, 0, &part, &vars->frame, 0, 0);
+                            hob_inst_get_hardpoint_indexed(vars->model, 0, 0, &part, &vars->frame, 0, 0);
                             if (vars->flags & 1) {
                                 vars->frame.pos.x += vars->frame.fwd.x * vars->offset.x;
                                 vars->frame.pos.y += vars->frame.fwd.y * vars->offset.y;
@@ -790,7 +790,7 @@ s32 func_800365a0(GameObj *arg0, u32 arg1, void *arg2) {
                             break;
                         case 2:
                             pf = GET_OBJ_FRAME(id);
-                            func_800513b0(&pm2, pf, 1.0f);
+                            pose_to_mtx34_scaled(&pm2, pf, 1.0f);
                             func_80013e38(&pm2, &vars->offset, &vars->frame.pos);
                             vars->frame.fwd = pf->fwd;
                             vars->frame.up = pf->up;
@@ -837,8 +837,8 @@ static inline u16 obj_create(void *handler, void *params, s32 flags, s8 prio) {
     obj->id = func_800359c8(obj);
     D_80121780[obj->id].obj = obj;
     func_80035a54(0, obj);
-    func_80035e1c(obj);
-    func_80035cac(obj->id, 1, params);
+    actor_buf_alloc(obj);
+    actor_send_msg(obj->id, 1, params);
     return obj->id;
 }
 
@@ -855,7 +855,7 @@ u16 func_80036ab4(u16 parentId, void *offset) {
     id = obj_create(&func_800365a0, &p, 1, D_80121780[parentId].obj->prio + 1);
     if (id != 0xFFFF) {
         f32 dt = 1.0f / 30.0f;
-        func_80035cac(id, 3, &dt);
+        actor_send_msg(id, 3, &dt);
     }
     return id;
 }
@@ -872,7 +872,7 @@ u16 func_80036c50(u16 parentId, void *frame) {
     id = obj_create(&func_800365a0, &p, 1, D_80121780[parentId].obj->prio + 1);
     if (id != 0xFFFF) {
         f32 dt = 1.0f / 30.0f;
-        func_80035cac(id, 3, &dt);
+        actor_send_msg(id, 3, &dt);
     }
     return id;
 }
@@ -905,13 +905,13 @@ static inline u16 obj_create_u14(void *handler, void *params, s32 flags, s8 prio
     obj->id = func_800359c8(obj);
     D_80121780[obj->id].obj = obj;
     func_80035a54(0, obj);
-    func_80035e1c(obj);
-    func_80035cac(obj->id, 1, params);
+    actor_buf_alloc(obj);
+    actor_send_msg(obj->id, 1, params);
     return obj->id;
 }
 
-u16 func_80036de4(u16 parentId, char *name, void *offset) {
-    extern void func_8004fde0(void *, char *, s32, s32 *, void *, void *, s32);
+u16 Attach_CreateAtLocator(u16 parentId, char *name, void *offset) {
+    extern void hob_inst_get_hardpoint_indexed(void *, char *, s32, s32 *, void *, void *, s32);
     extern Node_80036de4 *D_80121780;
 
     GameObj_80036de4 *parent = D_80121780[parentId].obj;
@@ -919,7 +919,7 @@ u16 func_80036de4(u16 parentId, char *name, void *offset) {
     u8 frame[0x30];
     s32 index;
     u16 id;
-    func_8004fde0(parent->inst, name, 0, &index, frame, NULL, 0);
+    hob_inst_get_hardpoint_indexed(parent->inst, name, 0, &index, frame, NULL, 0);
     p.mode = 1;
     p.parentId = parentId;
     p.inst = parent->inst;
@@ -934,16 +934,16 @@ u16 func_80036de4(u16 parentId, char *name, void *offset) {
     id = obj_create_u14(&func_800365a0, &p, 1, parent->prio + 1);
     if (id != 0xFFFF) {
         f32 dt = 1.0f / 30.0f;
-        func_80035cac(id, 3, &dt);
+        actor_send_msg(id, 3, &dt);
     }
     return id;
 }
 
 void func_80036fc8(void) {
-    extern s32 func_8000227c();
+    extern s32 heap_free();
     extern s32 D_80121780;
 
-    func_8000227c(D_80121780);
+    heap_free(D_80121780);
     D_80121780 = 0;
 }
 
@@ -990,7 +990,7 @@ s32 func_8003708c(u16 arg0, Iter *arg1) {
     return 0;
 }
 
-void func_80037124(void) {
+void actor_pool_init(void) {
     extern s32 func_800020c0();
     extern s32 D_80121788;
     extern s32 D_8012178c;
@@ -1020,7 +1020,7 @@ void func_80037124(void) {
 }
 
 void func_800371a8(void) {
-    extern void func_8000227c(void *);
+    extern void heap_free(void *);
     extern void *D_80121788;
     extern void *D_8012178c;
     extern Node *D_80121790;
@@ -1033,14 +1033,14 @@ void func_800371a8(void) {
     }
     while ((p = D_80121790) != NULL) {
         D_80121790 = p->next;
-        func_8000227c(p);
+        heap_free(p);
     }
     while ((p = D_80121794) != NULL) {
         D_80121794 = p->next;
-        func_8000227c(p);
+        heap_free(p);
     }
-    func_8000227c(D_8012178c);
-    func_8000227c(D_80121788);
+    heap_free(D_8012178c);
+    heap_free(D_80121788);
     D_8012178c = NULL;
     D_80121788 = NULL;
 }
@@ -1075,8 +1075,8 @@ u16 func_8003726c(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     obj->unk16 = func_800359c8(obj);
     D_80121780[obj->unk16].obj = obj;
     func_80035a54(0, obj);
-    func_80035e1c(obj);
-    func_80035cac(obj->unk16, 8, arg1);
+    actor_buf_alloc(obj);
+    actor_send_msg(obj->unk16, 8, arg1);
     if (((u32)obj << 1) & 1U) {
         do {
             obj->unk19 = arg3;
@@ -1085,7 +1085,7 @@ u16 func_8003726c(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     return obj->unk16;
 }
 
-u16 func_800373bc(void *handler, void *params, s32 flags, s8 prio) {
+u16 actor_create(void *handler, void *params, s32 flags, s8 prio) {
     extern Node_800373bc *D_80121780;
     extern GameObj_800373bc **D_8012178c;
 
@@ -1113,18 +1113,18 @@ u16 func_800373bc(void *handler, void *params, s32 flags, s8 prio) {
     obj->id = func_800359c8(obj);
     D_80121780[obj->id].obj = obj;
     func_80035a54(0, obj);
-    func_80035e1c(obj);
-    func_80035cac(obj->id, 1, params);
+    actor_buf_alloc(obj);
+    actor_send_msg(obj->id, 1, params);
     return obj->id;
 }
 
-s32 func_8003750c(u16 arg0) {
+s32 Obj_Get(u16 arg0) {
     extern s32 D_80121780;
 
     return (*(s32 *)(((arg0 * 8) + D_80121780)));
 }
 
-s32 func_8003752c(u16 arg0) {
+s32 Obj_GetFrame(u16 arg0) {
     extern s32 D_80121780;
 
     s32 var_v0;
@@ -1138,7 +1138,7 @@ s32 func_8003752c(u16 arg0) {
     return var_v0;
 }
 
-u16 func_80037558(s32 arg0, u16 arg1) {
+u16 Obj_MakeRef(s32 arg0, u16 arg1) {
     extern Ref_80037558 *D_80121780;
 
     u16 res = 0xFFFF;
@@ -1153,7 +1153,7 @@ u16 func_80037558(s32 arg0, u16 arg1) {
     return res;
 }
 
-u16 func_800375e8(u16 arg0)
+u16 Ref_GetId(u16 arg0)
 {
     extern Ref_800375e8 *D_80121780;
 

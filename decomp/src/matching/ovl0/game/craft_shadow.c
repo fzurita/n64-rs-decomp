@@ -91,7 +91,7 @@ extern void func_80003b90(s32);
 extern void func_80062ef4(void);
 extern f64 fabs(f64);
 extern s32 sprintf(char *, const char *, ...);
-extern void *func_800592ac(char *);
+extern void *asset_load_file(char *);
 
 void ovl0_func_800b02a0(void) {
     extern DemoHdr *ovl0_D_800fd890;
@@ -177,7 +177,7 @@ void ovl0_func_800b04b8(s32 arg0) {
     ovl0_D_800fd9e8[arg0].b = 0;
 }
 
-void ovl0_func_800b054c(void) {
+void shadow_system_init(void) {
     extern u16 ovl0_D_800fdb98[];
     extern GameCfg D_80121710;
 
@@ -335,13 +335,13 @@ void ovl0_func_800b0a4c(void) {
     func_80062ef4();
 }
 
-void ovl0_func_800b0ab0(s32 arg0) {
+void Demo_Start(s32 arg0) {
     extern void *ovl0_D_800fd890;
     extern S_121710_u9 D_80121710;
 
     char buf[0x20];
     sprintf(buf, s_ro_demo_fmt, ovl0_D_800fb6d4[arg0]);
-    ovl0_D_800fd890 = func_800592ac(buf);
+    ovl0_D_800fd890 = asset_load_file(buf);
     ovl0_func_800b02a0();
     D_80121710.f10 |= 0x20;
 }

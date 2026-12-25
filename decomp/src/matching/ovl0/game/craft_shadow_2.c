@@ -50,17 +50,17 @@ extern u32 D_80121728;
 extern u16 D_8012a168;
 extern u16 D_80128b0c;
 
-extern ObjBody *func_8003752c(u16);
+extern ObjBody *Obj_GetFrame(u16);
 extern void func_80036144(u16);
-extern u16 func_80037558(u16, u16);
+extern u16 Obj_MakeRef(u16, u16);
 extern u16 func_800613c4(s32);
-extern void func_800864bc(void *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
+extern void sndAddEmitter(void *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
 extern void func_80035a54(u16, GameObj *);
-extern void func_80036498(u16);
+extern void List_Free(u16);
 extern void func_800868bc(void *);
-extern u16 func_800375e8(u16);
+extern u16 Ref_GetId(u16);
 extern void sndUpdateEmitter(void *, Vec3f *, Vec3f *, s32);
-extern s32 func_80086458(void *);
+extern s32 sndEmitterVoiceID(void *);
 extern void sndFXPitchbend(s32, u16);
 
 s32 ovl0_func_800b0b40(GameObj *arg0, u16 msg, CreateMsg *arg2) {
@@ -79,30 +79,30 @@ s32 ovl0_func_800b0b40(GameObj *arg0, u16 msg, CreateMsg *arg2) {
                 s->f6 = 0;
                 def = &ovl0_D_800fb6f0[s->def_idx];
                 s->def = def;
-                body = func_8003752c(s->target_id);
+                body = Obj_GetFrame(s->target_id);
                 if (body == NULL) {
                     func_80036144(arg0->id);
                     return 1;
                 }
                 do {
-                    s->link_id = func_80037558(arg0->id, s->target_id);
+                    s->link_id = Obj_MakeRef(arg0->id, s->target_id);
                 } while (0);
                 fx_id = ((D_80121728 & 2) != 0 && s->def_idx == 3 && s->target_id == func_800613c4(0)) ? 0x77 : def->fx_id;
-                func_800864bc(s->emitter, &body->pos, &body->vel, def->f8, def->max_dist, 0xF, fx_id, def->vol, def->prio);
+                sndAddEmitter(s->emitter, &body->pos, &body->vel, def->f8, def->max_dist, 0xF, fx_id, def->vol, def->prio);
                 func_80035a54(D_8012a168, arg0);
             }
             break;
         case 2:
-            func_80036498(s->link_id);
+            List_Free(s->link_id);
             func_800868bc(s->emitter);
             break;
         case 3:
-            owner = func_800375e8(s->link_id);
+            owner = Ref_GetId(s->link_id);
             if (owner == 0xFFFF) {
                 func_80036144(arg0->id);
                 return 1;
             }
-            body = func_8003752c(owner);
+            body = Obj_GetFrame(owner);
             if (body == NULL) {
                 func_80036144(arg0->id);
                 return 1;
@@ -115,7 +115,7 @@ s32 ovl0_func_800b0b40(GameObj *arg0, u16 msg, CreateMsg *arg2) {
             bend = (s32)(-body->f10 * (f32)def->pitch_bend + 8192.0f);
             bend = (s32)((f32)bend + ((sqrtf(body->vel.x * body->vel.x + body->vel.y * body->vel.y + body->vel.z * body->vel.z) + 0.5f) - def->min_speed) / (def->max_speed - def->min_speed) * (f32)def->speed_bend);
             bend = (bend < 0) ? 0 : ((bend >= 0x4000) ? 0x3FFF : bend);
-            sndFXPitchbend(func_80086458(s->emitter), (u16)bend);
+            sndFXPitchbend(sndEmitterVoiceID(s->emitter), (u16)bend);
             break;
     }
     return 1;

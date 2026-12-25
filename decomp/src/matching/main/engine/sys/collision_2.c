@@ -49,8 +49,8 @@ typedef struct { f32 x, y, z, r2; } Sphere_u2;
 typedef struct { u8 *f_0x0; } UnkObj;
 
 extern void func_80013c14(Mtx34 *, Mtx34 *, Mtx34 *);
-extern void func_800188d0(Vec3 *);
-extern void func_80018918(Vec3 *, Vec3 *);
+extern void hal_VecNormalize(Vec3 *);
+extern void hal_VecNormalizeTo(Vec3 *, Vec3 *);
 
 static __inline__ Mtx34 *Object_GetWorldMatrix(ColNode *n, Mtx34 *scratch) {
     u32 depth = 0;
@@ -69,7 +69,7 @@ static __inline__ Mtx34 *Object_GetWorldMatrix(ColNode *n, Mtx34 *scratch) {
     return out;
 }
 
-s32 func_8005e530(ModelInst *inst, Vec3 *origin, Vec3 *dir, RayHit *hit) {
+s32 coll_ray_vs_model_prims(ModelInst *inst, Vec3 *origin, Vec3 *dir, RayHit *hit) {
     extern void func_80013e38(Mtx34 *, Vec3 *, Vec3 *);
 
     Mtx34 mtxBuf[2];
@@ -202,7 +202,7 @@ s32 func_8005e530(ModelInst *inst, Vec3 *origin, Vec3 *dir, RayHit *hit) {
             if (hit != NULL) {
                 if (tMin < 0.0f) {
                     tMin = 0.0f;
-                    func_80018918(&hit->normal, dir);
+                    hal_VecNormalizeTo(&hit->normal, dir);
                     hit->hitPos = *origin;
                     hit->dist = 0.0f;
                     hit->t = 0.0f;
@@ -299,7 +299,7 @@ find_part:
                     hit->normal.x = pMin[0];
                     hit->normal.z = pMin[2];
                     hit->normal.y = 0.0f;
-                    func_800188d0(&hit->normal);
+                    hal_VecNormalize(&hit->normal);
                     hit->volume = az * 3.1415927f * (ay - pMin[1]);
                     goto find_part;
                 }
@@ -331,7 +331,7 @@ find_part:
                     hit->normal.x = pMax[0] - hit->hitPos.x;
                     hit->normal.y = 0.0f;
                     hit->normal.z = pMax[2] - hit->hitPos.z;
-                    func_800188d0(&hit->normal);
+                    hal_VecNormalize(&hit->normal);
                     hit->dist = v * sqrtf(dir->x * dir->x + dir->y * dir->y + dir->z * dir->z);
 cyl_vol:
                     hit->volume = az * 3.1415927f * shape->max.x * sqrtf(mtx->m[0][1] * mtx->m[0][1] + mtx->m[1][1] * mtx->m[1][1] + mtx->m[2][1] * mtx->m[2][1]);
@@ -348,7 +348,7 @@ next_shape:
     return 0;
 }
 
-s32 func_8005f388(ColObj *arg0, Vec3 *arg1, Vec3 *arg2, HitResult *arg3) {
+s32 coll_ray_vs_model(ColObj *arg0, Vec3 *arg1, Vec3 *arg2, HitResult *arg3) {
     extern Sphere *func_8005f898(ColObj *, void *, Vec3 *, Vec3 *);
 
     Sphere *s;
@@ -378,7 +378,7 @@ s32 func_8005f388(ColObj *arg0, Vec3 *arg1, Vec3 *arg2, HitResult *arg3) {
                 arg3->norm.x = s->center.x - arg3->hit.x;
                 arg3->norm.y = s->center.y - arg3->hit.y;
                 arg3->norm.z = s->center.z - arg3->hit.z;
-                func_800188d0(&arg3->norm);
+                hal_VecNormalize(&arg3->norm);
 
                 arg3->dist = sqrtf((arg2->x * arg2->x + arg2->y * arg2->y + arg2->z * arg2->z) * arg3->t * arg3->t);
                 arg3->vol = s->r2 * 4.1887903f * sqrtf(s->r2);
@@ -386,7 +386,7 @@ s32 func_8005f388(ColObj *arg0, Vec3 *arg1, Vec3 *arg2, HitResult *arg3) {
             }
             return 1;
         } else {
-            if (func_8005e530(arg0, arg1, arg2, arg3) != 0) {
+            if (coll_ray_vs_model_prims(arg0, arg1, arg2, arg3) != 0) {
                 return 1;
             }
         }
@@ -394,7 +394,7 @@ s32 func_8005f388(ColObj *arg0, Vec3 *arg1, Vec3 *arg2, HitResult *arg3) {
     return 0;
 }
 
-f32 func_8005f5b8(UnkObj *arg0, Vec3 *arg1, Vec3 *arg2) {
+f32 coll_ray_vs_model_sphere_t(UnkObj *arg0, Vec3 *arg1, Vec3 *arg2) {
     extern Sphere_u2 *func_8005f898(UnkObj *, u8 *, Vec3 *, Vec3 *);
 
     Sphere_u2 *s = func_8005f898(arg0, arg0->f_0x0 + 0x48, arg1, arg2);
@@ -430,7 +430,7 @@ f32 func_8005f5b8(UnkObj *arg0, Vec3 *arg1, Vec3 *arg2) {
     return ret;
 }
 
-void func_8005f6bc(s32 *arg0, s32 arg1) {
+void coll_model_world_center_get(s32 *arg0, s32 arg1) {
     extern f32 func_80013e38();
 
     func_80013e38(arg0 + 0xA, *arg0 + 0x4C, arg1);
