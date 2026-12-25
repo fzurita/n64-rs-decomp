@@ -688,7 +688,7 @@ typedef struct {
     f32 wanderPeriod;
     f32 wanderPeriodVar;
     f32 wanderTurnRate;
-    s32 area;
+    void *area;
     s8 turning;
     s8 aligned;
     u8 pad36[2];
@@ -781,7 +781,7 @@ typedef struct {
     s32 pos;
 } ObjRamHitMsg;
 typedef struct {
-    s32 ptr;
+    void *ptr;
     char name[0x20];
 } Anim24;
 typedef struct { s32 f0; u8 pad[0x20]; } ElemBA;
@@ -862,10 +862,10 @@ extern f32 math_scalar_util_1(f32, f32);
 extern s32 Weapon_FindTargetNear(void *, u16, f32, u16, s32, s32);
 extern void name_table_entry_walk(char *, const char *);
 extern s32 string_compare_strlen_bound(const char *, const char *);
-extern s32 asset_load_file(const char *);
-extern void asys_Relocate(s32);
+extern void *asset_load_file(const char *);
+extern void asys_Relocate(void *);
 extern s32 asys_Init(void);
-extern s32 heap_free();
+extern void heap_free(void *);
 
 extern void hal_VecCross(Vec3 *, Vec3 *, Vec3 *);
 extern void quat_rotate_vector(Quat *, Vec3 *, Vec3 *);
@@ -2809,7 +2809,7 @@ s32 ai_path_attach_ex(AiPathAttachExRec *ai, PathActor *def, f32 speed, f32 star
     return 1;
 }
 
-s32 ai_path_attach_keep_state(AiPathAttachRawRec *arg0, PathActorRaw *arg1, f32 arg2, f32 arg3, s32 arg4, s32 arg5, f32 arg6) {
+u8 ai_path_attach_keep_state(AiPathAttachRawRec *arg0, PathActorRaw *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6) {
     AiPathRaw *s0 = &arg0->sub;
     f32 f;
 
@@ -2872,7 +2872,7 @@ f32 ai_path_set_hover_height(AiMoveRec *arg0, f32 arg1) {
     return var_f0;
 }
 
-s32 ai_wander_sphere_init(AiMoveRec *arg0, s32 arg1, f32 arg2, f32 arg3) {
+u8 ai_wander_sphere_init(AiMoveRec *arg0, void *arg1, f32 arg2, f32 arg3) {
     f32 temp_f0;
     AiRoamFull *temp_s0;
     ObjBodyFull *temp_v0;
@@ -2911,7 +2911,7 @@ s32 ai_wander_sphere_set_random(AiMoveRec *arg0, f32 arg1, f32 arg2, f32 arg3, f
     return 0;
 }
 
-s32 ai_wander_box_init(AiMoveRec *arg0, s32 arg1, f32 arg2, f32 arg3) {
+u8 ai_wander_box_init(AiMoveRec *arg0, void *arg1, f32 arg2, f32 arg3) {
     f32 temp_f0;
     AiRoamFull *temp_s0;
     ObjBodyFull *temp_v0;
@@ -3093,13 +3093,13 @@ s32 Ai_FindTargetNear(AiTargetRec *arg0, f32 arg1, s32 arg2) {
     return ret;
 }
 
-s32 AnimSystem_Load(const char *arg0) {
+void *AnimSystem_Load(const char *arg0) {
     s32 i;
     s32 slot;
     i = 0;
     slot = -1;
     for (; i < 16; i++) {
-        if (g_AnimHandles[i].ptr != 0) {
+        if (g_AnimHandles[i].ptr != NULL) {
             if (string_compare_strlen_bound(g_AnimHandles[i].name, arg0) == 0) {
                 return g_AnimHandles[i].ptr;
             }
@@ -3108,7 +3108,7 @@ s32 AnimSystem_Load(const char *arg0) {
         }
     }
     if (slot == -1) {
-        return 0;
+        return NULL;
     }
     name_table_entry_walk(g_AnimHandles[slot].name, arg0);
     g_AnimHandles[slot].ptr = asset_load_file(arg0);
@@ -3120,26 +3120,26 @@ s32 AnimSystem_Init(void) {
     s32 i;
     asys_Init();
     for (i = 0xF; i >= 0; i--) {
-        g_AnimHandles[i].ptr = 0;
+        g_AnimHandles[i].ptr = NULL;
     }
     return 1;
 }
 
 s32 AnimSystem_Shutdown(void) {
-    s32 *var_s0;
-    s32 temp_a0;
+    Anim24 *var_s0;
+    void *temp_a0;
     s32 var_s1;
 
     var_s1 = 0;
-    var_s0 = &g_AnimHandles[0].ptr;
+    var_s0 = g_AnimHandles;
     do {
-        temp_a0 = *var_s0;
-        if (temp_a0 != 0) {
+        temp_a0 = var_s0->ptr;
+        if (temp_a0 != NULL) {
             heap_free(temp_a0);
         }
-        *var_s0 = 0;
+        var_s0->ptr = NULL;
         var_s1 += 1;
-        var_s0 += 9;
+        var_s0 += 1;
     } while (var_s1 < 0x10);
     asys_Init();
     return 1;

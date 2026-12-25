@@ -3,11 +3,11 @@
 
 #include "f5_main_types.h"
 extern s32 msgq_ptr_slot;
-void osCreateMesgQueue(MsgQ *mq, s32 queueField14Word, s32 queueField10Word) {
+void osCreateMesgQueue(MsgQ *mq, void *msg, s32 count) {
     mq->mtqueue = (F5Ptr32)(u32)&msgq_ptr_slot;
     mq->fullqueue = (F5Ptr32)(u32)&msgq_ptr_slot;
     mq->validCount = 0;
     mq->first = 0;
-    mq->msgCount = queueField10Word;
-    mq->msg = (F5Ptr32)queueField14Word;
+    mq->msgCount = count;
+    mq->msg = (F5Ptr32)(u32)msg;
 }

@@ -198,7 +198,7 @@ void drive_dma_remainder_chunk_pump(s32 slot);
 void drive_task_ring_worker_loop(s32 *pQueueWord);
 s32 drive_handle_position_compute(s32 handleIdx);
 void msgq_sync_init_pair(u32 queue_base);
-u8 spawn_boot_asset_tasks(s32 arg0);
+u8 spawn_boot_asset_tasks(s32 arg0, void *arg1);
 u8 drive_dma_single_chunk_step(s32 slot);
 GsysResEntry *dir_tree_find_entry_by_name(s32 dirIdx, u8 *name, s32 unused);
 s32 drive_task_ring_stage_by_kind(GsysResRequest *arg0);
@@ -210,9 +210,9 @@ extern __inline__ void *find_drive_entry(s32 *drive_idx, char *name);
 s32 drive_ring_post_open(s32 arg0, GsysResReply *arg1, s32 arg2, u8 *arg3, u16 arg4);
 void drive_ring_post_close(s32 fd);
 s32 drive_ring_post_read(s32 arg0, u16 *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
-s32 drive_entry_kind_lookup(u32 arg0, u32 arg1);
+s32 drive_entry_kind_lookup(s32 arg0, const char *arg1);
 u32 drive_entry_stored_size(s32 drive_idx, u8 *name);
-s32 drive_entry_size_field_select(u32 arg0, u32 arg1);
+u32 drive_entry_size_field_select(s32 arg0, const char *arg1);
 void rom_block_read_wait(s32 romHandle, s32 romOffsetBytes, s32 byteCount, u32 dstAddr);
 void drive_dma_slot_request_then_remainder_pump(u32 slotCmdWord, u8 *pBuf, u32 byteCountWord);
 void heap_free_forward_arg_thunk(s32 arg0);
@@ -677,7 +677,7 @@ void drive_task_ring_worker_loop(s32 *arg0) {
     }
 }
 
-u8 spawn_boot_asset_tasks(s32 arg0) {
+u8 spawn_boot_asset_tasks(s32 arg0, void *arg1) {
     u32 i;
     drive_max_chunk_w = 0x4000;
     for (i = 0; (s32)i < 8; i++) {
@@ -957,12 +957,12 @@ s32 drive_mount_set_dir(s32 arg0, u8 *arg1) {
     return 1;
 }
 
-static __inline__ GsysResEntry *find_res_entry_dir(u32 *slot, u32 id, s32 searchMode) {
-    if (*slot == -1U) {
+static __inline__ GsysResEntry *find_res_entry_dir(s32 *slot, const char *name, s32 searchMode) {
+    if (*slot == -1) {
         u32 i;
         for (i = 0; i < 4; i++) {
             if (drive_slot_entries[i].active) {
-                GsysResEntry *e = dir_tree_find_entry_by_name(i, (u8 *)id, searchMode);
+                GsysResEntry *e = dir_tree_find_entry_by_name(i, (u8 *)name, searchMode);
                 if (e != NULL) {
                     *slot = i;
                     return e;
@@ -971,10 +971,10 @@ static __inline__ GsysResEntry *find_res_entry_dir(u32 *slot, u32 id, s32 search
         }
         return NULL;
     }
-    return dir_tree_find_entry_by_name(*slot, (u8 *)id, searchMode);
+    return dir_tree_find_entry_by_name(*slot, (u8 *)name, searchMode);
 }
 
-s32 drive_entry_kind_lookup(u32 arg0, u32 arg1) {
+s32 drive_entry_kind_lookup(s32 arg0, const char *arg1) {
     GsysResEntry *e = find_res_entry_dir(&arg0, arg1, 1);
     if (e == NULL) {
         return 0;
@@ -985,13 +985,13 @@ s32 drive_entry_kind_lookup(u32 arg0, u32 arg1) {
     return 1;
 }
 
-s32 drive_entry_size_field_select(u32 arg0, u32 arg1) {
+u32 drive_entry_size_field_select(s32 arg0, const char *arg1) {
     GsysResEntry *e = find_res_entry_dir(&arg0, arg1, 0);
     if (e != NULL) {
         if (e->flags & 4) {
-            return e->packedSize;
+            return (u32)e->packedSize;
         }
-        return (s32)e->size;
+        return e->size;
     }
     return 0;
 }

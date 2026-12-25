@@ -227,30 +227,19 @@ void tex_load_strip_frames(char *arg0, char *arg1, u16 arg2, u16 *arg3, s32 arg4
     heap_free(data);
 }
 
-void tex_hdr_relocate(s32 *arg0, s32 arg1) {
-    s32 *var_v1;
-    s32 temp_v0;
-    s32 temp_v0_2;
-    s32 temp_v0_3;
-    s32 var_a2;
+void tex_hdr_relocate(TexHeader *arg0, void *arg1) {
+    s32 i;
 
-    var_a2 = 0;
-    var_v1 = arg0;
-    do {
-        temp_v0 = *var_v1;
-        var_a2 += 1;
-        if (temp_v0 != 0) {
-            *var_v1 = temp_v0 + arg1;
+    for (i = 0; i < 8; i++) {
+        if (arg0->mips[i] != NULL) {
+            arg0->mips[i] += (u32)arg1;
         }
-        var_v1 += 1;
-    } while (var_a2 < 8);
-    temp_v0_2 = (*(s32 *)((s8 *)(arg0) + (0x20)));
-    if (temp_v0_2 != 0) {
-        (*(s32 *)((s8 *)(arg0) + (0x20))) = (s32) (temp_v0_2 + arg1);
     }
-    temp_v0_3 = (*(s32 *)((s8 *)(arg0) + (0x24)));
-    if (temp_v0_3 != 0) {
-        (*(s32 *)((s8 *)(arg0) + (0x24))) = (s32) (temp_v0_3 + arg1);
+    if (arg0->palette != NULL) {
+        arg0->palette += (u32)arg1;
+    }
+    if (arg0->name != NULL) {
+        arg0->name += (u32)arg1;
     }
 }
 

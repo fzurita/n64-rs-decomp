@@ -1255,8 +1255,8 @@ void Font_Detach(u32 arg0) {
     f->visibleMask = 0;
 }
 
-s32 Font_GetCharMap(u32 arg0) {
-    return (s32)g_Fonts[arg0 & 0xFF]->mapping;
+u8 *Font_GetCharMap(u32 arg0) {
+    return g_Fonts[arg0 & 0xFF]->mapping;
 }
 
 void *Font_GetLayer(u32 arg0, u16 arg1) {
@@ -1299,7 +1299,7 @@ void Font_SetLayoutMode(u8 arg0, u16 arg1, s16 arg2) {
     g_font_wrap_width = arg2;
 }
 
-void Font_SetLineOffsetFn(s32 arg0) {
+void Font_SetLineOffsetFn(void *arg0) {
     g_FontLineOffsetFn = (s16 (*)(s16))arg0;
 }
 
@@ -1310,9 +1310,9 @@ void Font_SetLayerColour(u32 arg0, u16 arg1, u8 *arg2) {
     l->rgba[2] = arg2[2];
 }
 
-void Font_SetTabStops(u32 arg0, s32 arg1, u8 arg2) {
+void Font_SetTabStops(u32 arg0, s16 *arg1, u8 arg2) {
     Font *f = g_Fonts[arg0 & 0xFFFF];
-    f->tabStops = (s16 *)arg1;
+    f->tabStops = arg1;
     f->numTabStops = (s16)arg2;
 }
 
@@ -1326,14 +1326,14 @@ s32 FontFade_IsBusy(void *arg0) {
     return (*(s8 *)((s8 *)(arg0) + (1))) != 0;
 }
 
-s32 FontFade_GetFront(FontFadeArg *arg0) {
-    return (s32)g_Fonts[arg0->font]->layers[arg0->front + arg0->layer];
+FontLayer *FontFade_GetFront(FontFadeArg *arg0) {
+    return g_Fonts[arg0->font]->layers[arg0->front + arg0->layer];
 }
 
-s32 FontFade_GetBack(FontFadeArg *arg0) {
+FontLayer *FontFade_GetBack(FontFadeArg *arg0) {
     s32 a = arg0->front - 1;
     u16 idx = arg0->layer - a;
-    return (s32)g_Fonts[arg0->font]->layers[idx];
+    return g_Fonts[arg0->font]->layers[idx];
 }
 
 s32 FontGlow_NoOp(s32 arg0) {

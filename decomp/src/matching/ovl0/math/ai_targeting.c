@@ -183,7 +183,7 @@ extern void Frame_GetEuler(Vec3 *, Vec3 *);
 extern u8 frustum_sphere_test(void *, s32, void *, f32, void *);
 extern void quat_from_unit_axis_angle(Quat *, Vec3 *, f32);
 extern void hal_QuatMul(Quat *, Quat *, Quat *);
-extern u16 weapon_fire_projectile(s32, u16, s32, s32, u8, f32, f32);
+extern u16 weapon_fire_projectile(s32, u16, void *, void *, u8, f32, f32);
 extern void actor_send_msg(u16, s32, void *);
 s32 actor_get_faction(u16 arg0);
 void ai_predict_target_pos(Body30 *arg0, Body30 *arg1, f32 arg2, Vec3 *arg3);
@@ -1267,15 +1267,15 @@ void ai_target_cone_init(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
     (*(f32 *)((s8 *)(arg0) + (0x124))) = temp_f0;
 }
 
-s32 ai_get_target_pose(void *arg0, s32 arg1) {
-    void *temp_s0;
+Body30 *ai_get_target_pose(AiRec *arg0, Body30 *arg1) {
+    GameObj *temp_s0;
 
-    temp_s0 = Obj_Get(actor_list_iter_begin((*(u16 *)((s8 *)(arg0) + (0x130))), 0) & 0xFFFF);
-    if ((arg1 == 0) || ((*(s32 *)((s8 *)(temp_s0) + (0xC))) == 0)) {
-        return (*(s32 *)((s8 *)(temp_s0) + (8)));
+    temp_s0 = Obj_Get(actor_list_iter_begin(arg0->target.group, NULL) & 0xFFFF);
+    if ((arg1 == NULL) || (temp_s0->inst == NULL)) {
+        return temp_s0->frame;
     }
-    c_memcpy((void *)arg1, (void *)(*(s32 *)((s8 *)(temp_s0) + (8))), 0x30);
-    coll_model_world_center_get((void *)(*(s32 *)((s8 *)(temp_s0) + (0xC))), (void *)arg1);
+    c_memcpy(arg1, temp_s0->frame, sizeof(Body30));
+    coll_model_world_center_get(temp_s0->inst, arg1);
     return arg1;
 }
 
@@ -1283,17 +1283,17 @@ s32 ai_get_target_id(void *arg0) {
     return actor_list_iter_begin((*(u16 *)((s8 *)(arg0) + (0x130))), 0) & 0xFFFF;
 }
 
-void ai_clear_target(s32 arg0) {
-    void *temp_s0;
+void ai_clear_target(AiRec *arg0) {
+    AiTarget *temp_s0;
 
-    temp_s0 = arg0 + 0x114;
-    if (((*(u8 *)((s8 *)(temp_s0) + (0x20))) == 1) && ((*(u16 *)((s8 *)(temp_s0) + (0x1A))) != 0xFFFF)) {
-        if ((actor_list_iter_begin((*(u16 *)((s8 *)(temp_s0) + (0x1C))), 0) & 0xFFFF) != 0xFFFF) {
-            actor_list_remove((*(u16 *)((s8 *)(temp_s0) + (0x1E))), Obj_Get((*(u16 *)((s8 *)(temp_s0) + (0x1E)))));
+    temp_s0 = &arg0->target;
+    if ((temp_s0->active == 1) && (temp_s0->id != 0xFFFF)) {
+        if ((actor_list_iter_begin(temp_s0->group, NULL) & 0xFFFF) != 0xFFFF) {
+            actor_list_remove(temp_s0->node, Obj_Get(temp_s0->node));
         }
-        (*(u16 *)((s8 *)(temp_s0) + (0x1A))) = 0xFFFFU;
-        (*(u16 *)((s8 *)(temp_s0) + (0x1E))) = 0xFFFFU;
-        (*(u8 *)((s8 *)(temp_s0) + (0x20))) = 0U;
+        temp_s0->id = 0xFFFFU;
+        temp_s0->node = 0xFFFFU;
+        temp_s0->active = 0U;
     }
 }
 
@@ -1323,93 +1323,93 @@ void ai_predict_target_pos(Body30 *arg0, Body30 *arg1, f32 arg2, Vec3 *arg3) {
     arg3->z = arg1->pos.z + arg1->vel.z * t;
 }
 
-void ai_set_weapon_slot(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5, s32 arg6, f32 arg7, f32 arg8, f32 arg9) {
+void ai_set_weapon_slot(AiRec *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, void *arg5, s32 arg6, f32 arg7, f32 arg8, f32 arg9) {
     f32 var_f8;
     s32 temp_f10;
-    void *var_a0;
+    AiGun *var_a0;
 
     if (arg6 == 0) {
-        var_a0 = (void *)(arg0 + 0x138);
+        var_a0 = &arg0->guns[0];
     } else {
-        var_a0 = (void *)(arg0 + 0x164);
+        var_a0 = &arg0->guns[1];
     }
     temp_f10 = (s32) arg3;
     var_f8 = arg9;
-    (*(f32 *)(var_a0)) = arg1;
-    (*(f32 *)((s8 *)(var_a0) + (4))) = arg2;
-    (*(s16 *)((s8 *)(var_a0) + (0x1C))) = (s16) temp_f10;
+    var_a0->period = arg1;
+    var_a0->pause = arg2;
+    var_a0->shots = (s16) temp_f10;
     if ((temp_f10 << 0x10) == 0) {
-        (*(s16 *)((s8 *)(var_a0) + (0x1C))) = (s16) (temp_f10 + 1);
+        var_a0->shots = (s16) (temp_f10 + 1);
     }
-    (*(f32 *)((s8 *)(var_a0) + (8))) = arg4;
-    (*(s32 *)((s8 *)(var_a0) + (0x18))) = arg5;
-    (*(s32 *)((s8 *)(var_a0) + (0xC))) = 0;
-    (*(s8 *)((s8 *)(var_a0) + (0x2B))) = 1;
-    (*(s16 *)((s8 *)(var_a0) + (0x1E))) = 0;
-    (*(s32 *)((s8 *)(var_a0) + (0x10))) = 0;
-    (*(s8 *)((s8 *)(var_a0) + (0x28))) = 0;
-    (*(f32 *)((s8 *)(var_a0) + (0x14))) = 1.0f;
-    (*(s16 *)((s8 *)(var_a0) + (0x24))) = (s16) (s32) (arg8 * 100.0f);
-    (*(s16 *)((s8 *)(var_a0) + (0x26))) = (s16) (s32) (arg7 * 100.0f);
+    var_a0->variance = arg4;
+    var_a0->callback = (s32 (*)(s32, s8))arg5;
+    var_a0->timer = 0.0f;
+    var_a0->armed = 1;
+    var_a0->shot = 0;
+    var_a0->delay = 0.0f;
+    var_a0->burst = 0;
+    var_a0->damageScale = 1.0f;
+    var_a0->rangeX100 = (s16) (s32) (arg8 * 100.0f);
+    var_a0->projSpeedX100 = (s16) (s32) (arg7 * 100.0f);
     if (var_f8 > 45.0f) {
         var_f8 = 45.0f;
     }
-    (*(s8 *)((s8 *)(var_a0) + (0x29))) = 0;
-    (*(s32 *)((s8 *)(var_a0) + (0x20))) = 0;
-    (*(s8 *)((s8 *)(var_a0) + (0x2A))) = (s8) (s32) (var_f8 * 2.8222222f);
+    var_a0->blocked = 0;
+    var_a0->fireRange = 0.0f;
+    var_a0->cone = (s8) (s32) (var_f8 * 2.8222222f);
 }
 
-void ai_weapon_slot_init(void *arg0, s32 arg1, s32 arg2, f32 arg3, f32 arg4, s32 arg5, f32 arg6, f32 arg7, f32 arg8) {
+void ai_weapon_slot_init(AiGun *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, void *arg5, f32 arg6, f32 arg7, f32 arg8) {
     f32 var_f8;
     s32 temp_f10;
 
     var_f8 = arg8;
-    (*(s32 *)(arg0)) = arg1;
-    (*(s32 *)((s8 *)(arg0) + (4))) = arg2;
+    arg0->period = arg1;
+    arg0->pause = arg2;
     temp_f10 = (s32) arg3;
-    (*(s16 *)((s8 *)(arg0) + (0x1C))) = (s16) temp_f10;
+    arg0->shots = (s16) temp_f10;
     if ((temp_f10 << 0x10) == 0) {
-        (*(s16 *)((s8 *)(arg0) + (0x1C))) = (s16) (temp_f10 + 1);
+        arg0->shots = (s16) (temp_f10 + 1);
     }
-    (*(f32 *)((s8 *)(arg0) + (8))) = arg4;
-    (*(s32 *)((s8 *)(arg0) + (0x18))) = arg5;
-    (*(s32 *)((s8 *)(arg0) + (0xC))) = 0;
-    (*(s8 *)((s8 *)(arg0) + (0x2B))) = 1;
-    (*(s16 *)((s8 *)(arg0) + (0x1E))) = 0;
-    (*(s32 *)((s8 *)(arg0) + (0x10))) = 0;
-    (*(s8 *)((s8 *)(arg0) + (0x28))) = 0;
-    (*(f32 *)((s8 *)(arg0) + (0x14))) = 1.0f;
-    (*(s16 *)((s8 *)(arg0) + (0x24))) = (s16) (s32) (arg7 * 100.0f);
-    (*(s16 *)((s8 *)(arg0) + (0x26))) = (s16) (s32) (arg6 * 100.0f);
+    arg0->variance = arg4;
+    arg0->callback = (s32 (*)(s32, s8))arg5;
+    arg0->timer = 0.0f;
+    arg0->armed = 1;
+    arg0->shot = 0;
+    arg0->delay = 0.0f;
+    arg0->burst = 0;
+    arg0->damageScale = 1.0f;
+    arg0->rangeX100 = (s16) (s32) (arg7 * 100.0f);
+    arg0->projSpeedX100 = (s16) (s32) (arg6 * 100.0f);
     if (var_f8 > 45.0f) {
         var_f8 = 45.0f;
     }
-    (*(s8 *)((s8 *)(arg0) + (0x29))) = 0;
-    (*(s32 *)((s8 *)(arg0) + (0x20))) = 0;
-    (*(s8 *)((s8 *)(arg0) + (0x2A))) = (s8) (s32) (var_f8 * 2.8222222f);
+    arg0->blocked = 0;
+    arg0->fireRange = 0.0f;
+    arg0->cone = (s8) (s32) (var_f8 * 2.8222222f);
 }
 
-void ai_update_weapon(s32 arg0, f32 arg1, f32 arg2, s32 arg3) {
-    s32 var_a1;
+void ai_update_weapon(AiRec *arg0, f32 arg1, f32 arg2, s32 arg3) {
+    AiGun *var_a1;
 
     if (arg3 == 0) {
-        var_a1 = arg0 + 0x138;
+        var_a1 = &arg0->guns[0];
     } else {
-        var_a1 = arg0 + 0x164;
+        var_a1 = &arg0->guns[1];
     }
-    ai_weapon_burst_update((AiRec *)arg0, (AiGun *)var_a1, arg1, arg2);
+    ai_weapon_burst_update(arg0, var_a1, arg1, arg2);
 }
 
-void ai_set_weapon_sub_delay(s32 arg0, f32 arg1, s32 arg2) {
-    void *var_a0;
+void ai_set_weapon_sub_delay(AiRec *arg0, f32 arg1, s32 arg2) {
+    AiGun *var_a0;
 
     if (arg2 == 0) {
-        var_a0 = (void *)(arg0 + 0x138);
+        var_a0 = &arg0->guns[0];
     } else {
-        var_a0 = (void *)(arg0 + 0x164);
+        var_a0 = &arg0->guns[1];
     }
-    if (((*(s32 *)((s8 *)(var_a0) + (0x18))) != 0) && ((*(u8 *)((s8 *)(var_a0) + (0x2B))) != 0)) {
-        (*(f32 *)((s8 *)(var_a0) + (0x10))) = arg1;
+    if ((var_a0->callback != NULL) && (var_a0->armed != 0)) {
+        var_a0->delay = arg1;
     }
 }
 
@@ -1442,7 +1442,7 @@ void ai_apply_aim_spread(AiRec *arg0, ObjFrame *arg1, u8 arg2) {
     }
 }
 
-u8 ai_check_line_of_fire_offset(s32 arg0, void *arg1, f32 arg2, s32 arg3, s32 arg4) {
+u8 ai_check_line_of_fire_offset(AiRec *arg0, void *arg1, f32 arg2, s32 arg3, f32 *arg4) {
 
     Body30 sp10;
 
@@ -1450,7 +1450,7 @@ u8 ai_check_line_of_fire_offset(s32 arg0, void *arg1, f32 arg2, s32 arg3, s32 ar
     sp10.pos.x += sp10.fwd.x * arg2;
     sp10.pos.y += sp10.fwd.y * arg2;
     sp10.pos.z += sp10.fwd.z * arg2;
-    return ai_check_line_of_fire((AiRec *)arg0, &sp10, (AiGun *)arg3, (f32 *)arg4);
+    return ai_check_line_of_fire(arg0, &sp10, (AiGun *)arg3, arg4);
 }
 
 f32 ai_get_weapon_rate_scale(void *arg0) {
@@ -1462,10 +1462,10 @@ s32 ai_set_weapon_rate_scale(void *arg0, s32 arg1) {
     return 1;
 }
 
-u16 ai_fire_projectile(void *arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4, f32 arg5, f32 arg6) {
+u16 ai_fire_projectile(AiRec *arg0, s32 arg1, void *arg2, void *arg3, u8 arg4, f32 arg5, f32 arg6) {
     MsgFire msg;
     u16 id;
-    id = weapon_fire_projectile(arg1, *(u16 *)((u8 *)arg0 + 0x198), arg2, arg3, arg4, arg5, ai_get_weapon_rate_scale(arg0));
+    id = weapon_fire_projectile(arg1, arg0->myId, arg2, arg3, arg4, arg5, ai_get_weapon_rate_scale(arg0));
     if (arg6 >= 0.0f) {
         msg.f18 = arg6;
         msg.f1C = (arg6 == 0.0f) ? 2 : 1;
@@ -1548,7 +1548,7 @@ done:
     return 0;
 }
 
-s32 Ai_ReturnFalse(void) {
+u8 Ai_ReturnFalse(void *arg0, s32 arg1) {
     return 0;
 }
 

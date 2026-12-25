@@ -151,7 +151,7 @@ extern LightDef *g_CockpitLights[];
 extern CockpitData *g_Cockpit;
 extern PlayerCraft g_Players[];
 
-extern s32 Hud_SetupFace(void *, s32, s32);
+extern s32 Hud_SetupFace(void *, void *, s32);
 extern void hud_set_cockpit_face_tex(LightSlot *, u16, u8 *);
 extern f64 fabs(f64);
 extern void *heap_alloc(s32, s32);
@@ -170,18 +170,18 @@ extern u8 Secondary_GetAmmo(void);
 extern f32 three_component_dot_product(void *, void *);
 extern void *Obj_Get(u16);
 extern void hal_VecCross();
-extern s32 hob_inst_find_tag_by_name();
-s32 Cockpit_FindNamed(s32 arg0);
+extern void *hob_inst_find_tag_by_name();
+void *Cockpit_FindNamed(const char *arg0);
 
 void Cockpit_InitLights(CockpitLightInit *arg0, u8 arg1) {
     u8 i;
-    s32 v;
+    void *v;
 
     if (g_CockpitLights[(u8)arg1] != NULL) {
         arg0->count = 0;
         for (i = 0; g_CockpitLights[(u8)arg1][i].name != NULL; i++) {
-            v = Cockpit_FindNamed((s32)g_CockpitLights[(u8)arg1][i].name);
-            if (v != 0) {
+            v = Cockpit_FindNamed((const char *)g_CockpitLights[(u8)arg1][i].name);
+            if (v != NULL) {
                 Hud_SetupFace(&arg0->slots[arg0->count], v, 1);
                 arg0->timer[arg0->count] = g_CockpitBlink[g_CockpitLights[(u8)arg1][arg0->count].pattern][0];
                 arg0->phase[arg0->count] = 0;
@@ -375,7 +375,7 @@ s32 Cockpit_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
     return 1;
 }
 
-void Cockpit_HitShake(CraftShakeVars *arg0, void *arg1) {
+void Cockpit_HitShake(CraftShakeVars *arg0, Vec3f *arg1, f32 arg2) {
     f32 temp_f4;
     CockpitSway *temp_s0;
 
@@ -385,7 +385,7 @@ void Cockpit_HitShake(CraftShakeVars *arg0, void *arg1) {
     } else {
         temp_s0->swayX += 0.005f;
     }
-    temp_f4 = *(f32 *)((s8 *)arg1 + 4);
+    temp_f4 = arg1->y;
     if ((temp_f4 > 0.0f && arg0->upY > 0.0f) || (temp_f4 < 0.0f && arg0->upY < 0.0f)) {
         temp_s0->swayY += 0.005f;
     } else {
@@ -410,7 +410,7 @@ f32 Cockpit_GetHideTimer(void) {
     return g_CockpitHideTimer;
 }
 
-s32 Cockpit_FindNamed(s32 arg0) {
+void *Cockpit_FindNamed(const char *arg0) {
     return hob_inst_find_tag_by_name(g_Cockpit->model, arg0);
 }
 

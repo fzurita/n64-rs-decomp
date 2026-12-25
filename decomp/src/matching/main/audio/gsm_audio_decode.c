@@ -164,29 +164,29 @@ void audio_stream_slot_stop_decode(STREAM_SLOT_N64 *slot) {
   slot->decode_state = 4;
 }
 
-s32 consume_stream_counter_clamped_by_remaining(s32 streamCtxPtrWord, u32 consumeCountWord) {
+s32 consume_stream_counter_clamped_by_remaining(STREAM_SLOT_N64 *slot, u32 consumeCountWord) {
     s32 streamCounterValue;
     s32 streamCounterAfterConsume;
     u32 rem;
     u32 clampedCount;
 
-    if (F5_PTR(STREAM_SLOT_N64, streamCtxPtrWord)->decode_state == 3) {
-        streamCounterValue = F5_PTR(STREAM_SLOT_N64, streamCtxPtrWord)->decode_remaining;
+    if (slot->decode_state == 3) {
+        streamCounterValue = slot->decode_remaining;
         if (streamCounterValue > 0) {
             streamCounterAfterConsume = streamCounterValue - (s32)consumeCountWord;
-            F5_PTR(STREAM_SLOT_N64, streamCtxPtrWord)->decode_remaining = streamCounterAfterConsume;
+            slot->decode_remaining = streamCounterAfterConsume;
             if (streamCounterAfterConsume <= 0) {
-                F5_PTR(STREAM_SLOT_N64, streamCtxPtrWord)->decode_state = 4;
-                F5_PTR(STREAM_SLOT_N64, streamCtxPtrWord)->decode_remaining = 0;
+                slot->decode_state = 4;
+                slot->decode_remaining = 0;
             }
         }
-        rem = F5_PTR(STREAM_SLOT_N64, streamCtxPtrWord)->decode_write_pos - F5_PTR(STREAM_SLOT_N64, streamCtxPtrWord)->decode_read_pos;
+        rem = slot->decode_write_pos - slot->decode_read_pos;
         if (consumeCountWord < rem) {
             clampedCount = consumeCountWord;
         } else {
             clampedCount = rem;
         }
-        F5_PTR(STREAM_SLOT_N64, streamCtxPtrWord)->decode_read_pos += clampedCount;
+        slot->decode_read_pos += clampedCount;
         return clampedCount;
     }
     return 0;

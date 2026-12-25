@@ -80,7 +80,7 @@ u8 medal_calc_rank_from_levels(u8 *arg0) {
     return acc;
 }
 
-void medal_load_tier_threshold(u8 arg0, u8 arg1) {
+MedalRequirement *medal_load_tier_threshold(u8 arg0, u8 arg1) {
     MedalRecord *req = &g_MedalRawRequirements[(arg0 * 3) + arg1 - 1];
     u8 t;
     g_MedalReqTemp.maxTime = (u32)(req->time * 60.0f);
@@ -88,6 +88,7 @@ void medal_load_tier_threshold(u8 arg0, u8 arg1) {
     t = req->percent; g_MedalReqTemp.minPercent = t;
     t = req->lives; g_MedalReqTemp.minLives = t;
     t = req->other; g_MedalReqTemp.minOther = t;
+    return &g_MedalReqTemp;
 }
 
 static inline u8 calc_acc(MedalStats *stats) {

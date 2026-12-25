@@ -131,7 +131,7 @@ void level_unload_cleanup(void) {
     actor_ai_pool_shutdown();
 }
 
-void GameLoop_ModeEndingLose(void) {
+void GameLoop_ModeEndingLose(f32 arg0) {
     if ((g_LoopSubState == 0) && (speech_is_idle() != 0)) {
         g_MissionResult = 2;
         g_LoopEvents |= 1;
@@ -139,7 +139,7 @@ void GameLoop_ModeEndingLose(void) {
     }
 }
 
-void GameLoop_ModeEndingWin(void) {
+void GameLoop_ModeEndingWin(f32 arg0) {
     if ((g_LoopSubState == 0) && (speech_is_idle() != 0)) {
         g_MissionResult = 1;
         g_LoopEvents |= 1;
@@ -147,7 +147,7 @@ void GameLoop_ModeEndingWin(void) {
     }
 }
 
-void GameLoop_ModeNop(void) {
+void GameLoop_ModeNop(f32 arg0) {
 
 }
 

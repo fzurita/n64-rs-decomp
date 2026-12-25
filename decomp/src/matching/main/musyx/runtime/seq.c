@@ -184,7 +184,7 @@ extern __inline__ void _sndSeqSpeed(u32 seqId, u16 speedScale);
 void sndSeqPause(s32 seqIdxWord);
 void sndSeqContinue(s32 seqIdxWord);
 void sndSeqMute(s32 seqIdWord, s32 muteMask1Word, s32 muteMask2Word);
-void sndSeqCrossFade(s32 crossfadeInfoPtrWord, s32 newSeqIdWord);
+void sndSeqCrossFade(SND_CROSSFADE *crossfadeInfoPtrWord, u32 *newSeqIdWord);
 extern u32 sndSeqPlay(u16 gid, u16 sid, void *arr, SND_PLAYPARA *pp);
 void seqRewindMTrack(s32 deltaTime);
 void seqContinue(u32 seqId);
@@ -4880,7 +4880,7 @@ void sndSeqAssignVolGroup2Track(u32 seqId, u8 track, u8 vGroup) {
   }
 }
 
-void sndSeqCrossFade(s32 arg0, s32 arg1) {
+void sndSeqCrossFade(SND_CROSSFADE *arg0, u32 *arg1) {
     if (g_musyx_snd_active != 0) {
         hwDisableIrq();
         seqCrossFade(arg0, arg1, 0);

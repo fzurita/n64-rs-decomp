@@ -1275,7 +1275,7 @@ void free_list_pair_push(void) {
     inst_node_pool_pp[i - 1].next = NULL;
 }
 
-s32 coldtbl_reclaim_one(void) {
+DLChunk *coldtbl_reclaim_one(void) {
     u32 i;
     TexCacheNode *best = NULL;
     for (i = 0; i < inst_rec_count; i++) {
@@ -1302,9 +1302,9 @@ s32 coldtbl_reclaim_one(void) {
             inst_node_freelist_pp->prev = best;
         }
         inst_node_freelist_pp = best;
-        return (s32)best->chunk;
+        return best->chunk;
     }
-    return 0;
+    return NULL;
 }
 
 static __inline__ TexCacheNode *alloc_cache_node(u16 tex_id) {
@@ -1329,7 +1329,7 @@ Gfx *inst_bucket_insert(Gfx *dl, u16 tex_id, u32 flags) {
     if (g_dl_lane_head_ptr_slots == &g_dl_parity_chunk_heads[g_dl_frame_parity]) {
         TexCacheNode *node = alloc_cache_node(tex_id);
         if (node == NULL) {
-            void *blk = (void *)coldtbl_reclaim_one();
+            void *blk = coldtbl_reclaim_one();
             if (blk != NULL) {
                 free_list_pair_unlink(blk);
                 node = alloc_cache_node(tex_id);
@@ -1617,11 +1617,11 @@ s32 hal_PaletteRead(u16 arg0, u8 *arg1, u8 arg2, u8 arg3, u8 arg4) {
     return 1;
 }
 
-u16 hal_MaterialCreateAuto(s32 arg0, s32 arg1, u8 arg2) {
+u16 hal_MaterialCreateAuto(HalMaterial *arg0, HalTexInfo *arg1, u8 arg2) {
     s32 i;
     for (i = 0; i < g_dl_mat_slot_capacity[0] && texmat_table[i].flags != 0; i++) {
     }
-    return tex_record_alloc_gate(i, (HalMaterial *)arg0, (HalTexInfo *)arg1, arg2, 0);
+    return tex_record_alloc_gate(i, arg0, arg1, arg2, 0);
 }
 
 u16 hal_PaletteCreate(s32 arg0, u8 arg1, u8 arg2, s32 arg3) {
@@ -1733,19 +1733,19 @@ s32 hal_TexRotatePalette(u16 arg0, u8 arg1, u8 arg2, s8 arg3) {
 
 }
 
-s32 hal_MaterialLockTexels(u16 arg0) {
-    return (s32)inst_rec_tbl[texmat_table[arg0].texIdx].ptr;
+void *hal_MaterialLockTexels(u16 arg0) {
+    return inst_rec_tbl[texmat_table[arg0].texIdx].ptr;
 }
 
-s32 hal_MaterialUnlockTexels(void) {
+s32 hal_MaterialUnlockTexels(u16 arg0, void *arg1) {
     return 1;
 }
 
-s32 hal_PaletteLock(u16 arg0) {
-    return (s32)palette_table[arg0];
+void *hal_PaletteLock(u16 arg0) {
+    return palette_table[arg0];
 }
 
-s32 hal_PaletteUnlock(void) {
+s32 hal_PaletteUnlock(u16 arg0, void *arg1) {
     return 1;
 }
 

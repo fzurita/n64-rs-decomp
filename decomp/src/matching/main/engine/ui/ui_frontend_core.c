@@ -1,7 +1,7 @@
 /* Merged Pure-C TU: main/engine/ui/ui_frontend_core (10 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
-typedef struct { u16 matIdx; u8 pad2[0xA]; s32 bufferSize; s32 texels; } HalTexLock;
+typedef struct { u16 matIdx; u8 pad2[0xA]; s32 bufferSize; void *texels; } HalTexLock;
 typedef struct { HalTexLock *tex; s16 numFrames; u16 flags; u32 framePos; u32 speed; } TexAnim;
 typedef struct { u32 f0, f4, f8, bufferSize, f10; } HalTexLockRaw;
 typedef struct { void *buf; s16 numFrames; u16 flags; u32 framePos; u32 speed; } TexAnimLoadSlot;
@@ -36,7 +36,7 @@ extern void heap_free(void *);
 extern u16 hal_MaterialFind(const char *);
 
 extern void hal_TexAnimUpload(HalTexLock *, void *);
-extern s32 hal_MaterialLockTexels(u16);
+extern void *hal_MaterialLockTexels(u16);
 extern s32 drive_ring_post_open(s32, s32, s32, char *, s32);
 extern u8 gsys_UnloadResource(s32, s32);
 extern u32 drive_entry_stored_size(s32, char *);
@@ -163,13 +163,13 @@ void TexAnim_ClearSlots(void) {
     }
 }
 
-u16 TexAnim_Add(s32 arg0, s8 arg1, s8 arg2, f32 arg3, u16 arg4) {
+u16 TexAnim_Add(const char *arg0, s8 arg1, s8 arg2, f32 arg3, u16 arg4) {
     s32 i;
     PalAnimSlot *slot;
 
     for (i = 0, slot = (PalAnimSlot *)g_texAnims; i < 8; i++, slot++) {
         if (slot->flags == 0) {
-            u16 tex = hal_MaterialFind((const char *)arg0);
+            u16 tex = hal_MaterialFind(arg0);
             if (tex != 0xFFFF) {
                 u16 h = hal_TexGetPalette(tex);
                 if (h != 0xFFFF) {

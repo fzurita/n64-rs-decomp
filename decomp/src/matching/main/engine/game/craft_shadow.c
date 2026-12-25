@@ -106,7 +106,7 @@ typedef struct {
     u16 id;
 } ShadowGameObj;
 typedef struct {
-    s32 frame;
+    ShadowFrame *frame;
     f32 halfWidth;
     f32 halfLength;
     u16 type;
@@ -128,9 +128,9 @@ typedef struct {
     u16 id;
 } ObjListRef;
 typedef struct {
-    s32 frame;
-    s32 halfWidth;
-    s32 halfLength;
+    ShadowFrame *frame;
+    f32 halfWidth;
+    f32 halfLength;
     s16 type;
 } ShadowSpawnMsg;
 
@@ -421,7 +421,7 @@ s32 actor_static_decal_handler(ShadowGameObj *arg0, u16 arg1, void *arg2) {
         }
         res->heightShift.i = 0;
         res->fadeHeight = 100.0f;
-        shadow_mesh_submit(0, 0, (ShadowFrame *)in->frame, res);
+        shadow_mesh_submit(0, 0, in->frame, res);
         res->objFlags = (res->objFlags & 0xF1FFFFFF) | 0x08000000;
         state->pos.x = res->localT.x;
         state->pos.y = res->localT.y;
@@ -508,7 +508,7 @@ void shadow_tex_table_init(void) {
     }
 }
 
-void shadow_spawn_static_decal(s32 arg0, s32 arg1, s32 arg2, s16 arg3) {
+void shadow_spawn_static_decal(ShadowFrame *arg0, f32 arg1, f32 arg2, s16 arg3) {
     ShadowSpawnMsg sp10;
     sp10.frame = arg0;
     sp10.halfWidth = arg1;

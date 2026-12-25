@@ -32,7 +32,7 @@ extern s32 synthFXDoppler();
 extern s32 synthFXVolume();
 extern u8 *dataGetFX(u16);
 extern void synthSetMusicVolumeType(u8, s32);
-extern void hwAddInput();
+extern void hwAddInput(void *);
 extern void hwRemoveInput();
 extern s32 hwInitStudioVolume();
 extern s32 hwSetStudioVolume();
@@ -58,7 +58,7 @@ sndFXStartEx
           (u16 table_entry_key,u8 arg_flag_2,u8 arg_flag_3,
           u8 entry_option_byte);
 s32 sndFXKeyOff(s32 voiceIdWord);
-void sndAddStudioInput(void);
+void sndAddStudioInput(void *in);
 void sndRemoveStudioInput(void);
 void sndChangeStudioMasterMix(u8 studioIdxByte, u8 mixVolumeByte);
 void sndSetStudioVolume(u8 studioIdxByte, u8 studioVolumeByte);
@@ -355,9 +355,9 @@ s16 sndWriteFlag(u8 num, s16 value) {
   return old;
 }
 
-void sndAddStudioInput(void) {
+void sndAddStudioInput(void *in) {
     if (g_musyx_snd_active != 0) {
-        hwAddInput();
+        hwAddInput(in);
     }
 }
 

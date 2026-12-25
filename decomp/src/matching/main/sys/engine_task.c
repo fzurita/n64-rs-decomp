@@ -35,7 +35,7 @@ typedef struct TaskRec {
     u8 pad1c[4];
     u8 thread[0x1B0];
     u8 mq[0x18];
-    s32 msg;
+    void *msg;
 } TaskRec;
 typedef struct TaskRpcRec {
     s32 id;
@@ -148,18 +148,18 @@ s32 engine_task_has_pending_msg(s32 arg0) {
     return 0;
 }
 
-s32 queue_sync_acquire_gate(s32 arg0) {
+void *queue_sync_acquire_gate(s32 arg0) {
     TaskRec *cur = engine_task_roster;
     while (cur != NULL && cur->id != arg0) {
         cur = cur->next;
     }
     if (osRecvMesg(cur->mq, &cur->msg, 0) == -1) {
-        return 0;
+        return NULL;
     }
     return cur->msg;
 }
 
-s32 drive_sync_wait_result(s32 arg0) {
+void *drive_sync_wait_result(s32 arg0) {
     TaskRec *cur = engine_task_roster;
     while (cur != NULL && cur->id != arg0) {
         cur = cur->next;
@@ -197,12 +197,12 @@ s32 packet_flag40_mark_and_queue_send(void *arg0) {
     return 1;
 }
 
-s32 gsys_PutbackMsg(s32 arg0, s32 arg1) {
+s32 gsys_PutbackMsg(s32 arg0, void *arg1) {
     TaskRec *cur = engine_task_roster;
     while (cur != NULL && cur->id != arg0) {
         cur = cur->next;
     }
-    osSendMesg(cur->mq, (void *)arg1, 1);
+    osSendMesg(cur->mq, arg1, 1);
     return 1;
 }
 
@@ -262,7 +262,7 @@ s32 engine_task_set_priority(s32 arg0, u8 arg1) {
     return 1;
 }
 
-s32 engine_task_yield(void) {
+s32 engine_task_yield(s32 arg0) {
     osYieldThread();
     return 1;
 }

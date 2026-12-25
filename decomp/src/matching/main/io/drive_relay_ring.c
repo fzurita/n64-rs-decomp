@@ -42,7 +42,7 @@ extern u8 get_drive_dma_busy_flag(void);
 extern s32 engine_task_alloc();
 extern s32 engine_task_start();
 extern s32 osCreateMesgQueue();
-extern s32 drive_handle_position_compute();
+extern s32 drive_handle_position_compute(s32);
 extern s32 drive_completion_release(s32, s32, void *, s32);
 
 void drive_result_relay_ring_daemon(void) {
@@ -124,9 +124,10 @@ s32 secondary_task_bootstrap(void)
   return 1;
 }
 
-s32 drive_dma_completion_release_cycle(void) {
+s32 drive_dma_completion_release_cycle(s32 arg0) {
     s32 sp10[6];
 
+    (void)arg0;
     if (g_drive_relay_ring_head_idx != g_drive_relay_ring_tail_idx) {
         if (async_ring_worker_busy_b == 0) {
             drive_completion_release(secondary_task_handle_w, secondary_task_handle_w, sp10, 0);
@@ -136,8 +137,8 @@ s32 drive_dma_completion_release_cycle(void) {
     return 0;
 }
 
-void drive_handle_position_compute_forward_thunk(void) {
-    drive_handle_position_compute();
+s32 drive_handle_position_compute_forward_thunk(s32 arg0) {
+    return drive_handle_position_compute(arg0);
 }
 
 s32 set_drive_max_chunk_aligned16(s32 arg0) {

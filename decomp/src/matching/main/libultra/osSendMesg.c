@@ -12,30 +12,44 @@ typedef double f64;
 #define NULL ((void *)0)
 #endif
 
-extern void os_thread_suspend_park();
-extern s32 os_thread_pop();
-extern s32 __osDisableInt();
-extern void __osRestoreInt();
-extern s32 osStartThread();
-extern s32 os_running_thread;
-s32 osSendMesg(void *arg0, s32 arg1, s32 arg2) {
+typedef struct OSThread_s {
+    struct OSThread_s *next;
+    u8 pad04[0x0C];
+    s16 state;
+} OSThread;
+
+typedef struct OSMesgQueue_s {
+    OSThread *mtqueue;
+    OSThread *fullqueue;
+    s32 validCount;
+    s32 first;
+    s32 msgCount;
+    void **msg;
+} OSMesgQueue;
+
+extern void os_thread_suspend_park(OSThread **);
+extern OSThread *os_thread_pop(OSThread **);
+extern s32 __osDisableInt(void);
+extern void __osRestoreInt(s32);
+extern s32 osStartThread(OSThread *);
+extern OSThread *os_running_thread;
+
+s32 osSendMesg(OSMesgQueue *mq, void *msg, s32 flags) {
     s32 temp_s1;
 
     temp_s1 = __osDisableInt();
-    if ((*(s32 *)((s8 *)(arg0) + (8))) >= (*(s32 *)((s8 *)(arg0) + (0x10)))) {
-        do {
-            if (arg2 != 1) {
-                __osRestoreInt(temp_s1);
-                return -1;
-            }
-            (*(s16 *)((s8 *)(os_running_thread) + (0x10))) = 8;
-            os_thread_suspend_park((unsigned char *)(arg0) + 4);
-        } while ((*(s32 *)((s8 *)(arg0) + (8))) >= (*(s32 *)((s8 *)(arg0) + (0x10))));
+    while (mq->validCount >= mq->msgCount) {
+        if (flags != 1) {
+            __osRestoreInt(temp_s1);
+            return -1;
+        }
+        os_running_thread->state = 8;
+        os_thread_suspend_park(&mq->fullqueue);
     }
-    (*(s32 *)(((((s32) ((*(s32 *)((s8 *)(arg0) + (0xC))) + (*(s32 *)((s8 *)(arg0) + (8)))) % (s32) (*(s32 *)((s8 *)(arg0) + (0x10)))) * 4) + (*(s32 *)((s8 *)(arg0) + (0x14)))))) = arg1;
-    (*(s32 *)((s8 *)(arg0) + (8))) = (s32) ((*(s32 *)((s8 *)(arg0) + (8))) + 1);
-    if (*(*(s32 **)(arg0)) != 0) {
-        osStartThread(os_thread_pop(arg0));
+    mq->msg[(mq->first + mq->validCount) % mq->msgCount] = msg;
+    mq->validCount++;
+    if (mq->mtqueue->next != NULL) {
+        osStartThread(os_thread_pop(&mq->mtqueue));
     }
     __osRestoreInt(temp_s1);
     return 0;

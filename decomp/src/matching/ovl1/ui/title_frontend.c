@@ -5410,7 +5410,7 @@ void Slider_SetStyle(u8 arg0, f32 arg1) {
 
 static const Songs4 s_cr_9ac8 = {{0x35, 0x36, 0x36, 0x37}};
 
-void Title_Run(u8 pad, s32 stats, u8 level, u8 mode) {
+void Title_Run(u8 pad, MedalStats *stats, u8 level, u8 mode) {
     char buf[16];
     Songs4 songs;
     u8 done;
@@ -5908,7 +5908,7 @@ u8 Tally_BuildText(MedalStats *stats, u8 level, u8 mode) {
 
 static const char s_cr_9c9c[] = "credits";
 
-void ui_credits_run(void) {
+void ui_credits_run(u8 pad) {
     u8 musicStarted;
     u8 done;
     u32 state;
@@ -6444,7 +6444,7 @@ void Frontend_ProjectPoint(MeshObj *obj, void *mtx, Vec3 *cam, f32 scale) {
 static const char s_cr_9ee8[] = "frontend/mempak/mempak";
 static const char s_cr_9f00[] = "mempak";
 
-void ui_legal_screen_run(void) {
+void ui_legal_screen_run(u8 pad) {
     f32 holdTime;
     f32 alpha;
     f32 wobble;

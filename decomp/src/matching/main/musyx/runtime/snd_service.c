@@ -7,10 +7,10 @@ extern s32 last_rnd;
 extern void (*global_alloc_fptr_w)(void *, s32);
 extern s32 msx_hw_hooks_freeFn;
 
-extern s32 synthGetTicksPerSec();
+extern u32 synthGetTicksPerSec(SYNTH_VOICE *);
 s32 sndRand(void);
 void sndConvertMs(int *word_ptr);
-void sndConvertTicks(u32 *outTicksPtrWord, s32 svoicePtrWord);
+void sndConvertTicks(u32 *outTicksPtrWord, SYNTH_VOICE *svoice);
 u32 sndConvert2Ms(u32 time);
 
 #pragma pack(push, 4)
@@ -78,7 +78,7 @@ void sndConvertMs(s32 *arg0) {
     *arg0 <<= 8;
 }
 
-void sndConvertTicks(u32 *arg0, s32 arg1) {
+void sndConvertTicks(u32 *arg0, SYNTH_VOICE *arg1) {
     *arg0 = (u32) (((u32) (*arg0 << 0x10) / synthGetTicksPerSec(arg1)) * 0x3E8) >> 5;
 }
 

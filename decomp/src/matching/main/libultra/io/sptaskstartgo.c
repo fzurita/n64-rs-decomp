@@ -14,7 +14,7 @@ typedef double f64;
 
 extern s32 __osSpDeviceBusy();
 extern s32 __osSpSetStatus();
-void osSpTaskStartGo(void) {
+void osSpTaskStartGo(void *tp) {
     do {
 
     } while (__osSpDeviceBusy() != 0);

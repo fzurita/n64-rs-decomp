@@ -208,7 +208,7 @@ extern s32 (*msx_hw_hooks_freeFn)(s32);
 extern u32 obj_rec_tbl_pp;
 extern SYNTH_INFO_N64 synth_global_info_block;
 extern u8 sndActive;
-extern s32 (*msx_hw_hooks_transAddr)();
+extern void *(*msx_hw_hooks_transAddr)(void *);
 extern u32 msx_hw_ai_dma_buf_ptrs[24];
 extern s32 msx_hw_studio_pos;
 extern u32 msx_hw_studio_buf;
@@ -274,7 +274,7 @@ void hwRelease(u32 v, u8 flag);
 void hwSetADSR(u32 v, ADSR_N64 *_adsr);
 void hwKeyOff(int slot_idx);
 void hwChangeStudio(u32 voiceIdWord, u8 destStudioByte);
-s32 hwTransAddr(s32 sampleAddrWord);
+void *hwTransAddr(void *sampleAddr);
 void hwSetActive(void);
 void hwInitSampleCache(s32 count);
 void hwInitStreamCache(u16 count);
@@ -1521,14 +1521,14 @@ void hwCopyStreamVoiceState(u16 *src_ptr, int dstByteOffset)
   return;
 }
 
-s32 hwTransAddr(s32 arg0) {
-    s32 temp_v1;
-    s32 var_a0;
+void *hwTransAddr(void *arg0) {
+    u32 temp_v1;
+    void *var_a0;
 
     var_a0 = arg0;
-    temp_v1 = var_a0 & 0xFF000000;
+    temp_v1 = (u32)var_a0 & 0xFF000000;
     if ((temp_v1 != 0x80000000) && (temp_v1 != 0xB0000000)) {
-        var_a0 = msx_hw_hooks_transAddr();
+        var_a0 = msx_hw_hooks_transAddr(var_a0);
     }
     return var_a0;
 }
@@ -1537,11 +1537,11 @@ void hwInitSampleMem(void) {
 
 }
 
-void hwPrepareSample(void) {
+void hwPrepareSample(void **sdir_info, void **smp_data) {
 
 }
 
-void hwRemoveSample(void) {
+void hwRemoveSample(void *sdir_info, void *smp_data) {
 
 }
 

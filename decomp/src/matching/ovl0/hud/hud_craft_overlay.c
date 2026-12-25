@@ -712,7 +712,7 @@ extern RadarPlayerFrame *Player_GetFrame2(s32);
 extern f32 Cockpit_GetHideTimer(void);
 extern void Cockpit_GetMatrix(Mat3x4 *);
 extern u8 Secondary_IsType4Active(void);
-extern s32 Actor_Find(u8 *);
+extern LevelActor *Actor_Find(u8 *);
 extern s32 Player_GetFrame();
 void hud_craft_pause_init(PauseMenu *arg0, f32 arg1);
 void hud_craft_pause_render(HudMenuDrawArgs *args, HudMenuState *h);
@@ -2046,7 +2046,7 @@ void hud_craft_actor_message(void) {
     hud_craft_radar_clear();
 }
 
-void hud_craft_color_set(Name4 *arg0, s32 arg1) {
+void hud_craft_color_set(Name4 *arg0, f32 arg1) {
     Rgba *col = (Rgba *)arg0;
 
     g_WipeColour = *col;
@@ -2760,27 +2760,27 @@ void hud_craft_script_a(void) {
     g_RadarMarkerCount = 0;
 }
 
-void hud_craft_script_b(s32 arg0) {
-    s32 off;
-    s32 res;
+void hud_craft_script_b(MarkerActor *arg0) {
+    u8 *off;
+    LevelActor *res;
     u16 cnt;
     u8 *p;
 
     cnt = (u16)g_RadarMarkerCount;
     if (g_RadarMarkerCount < 0x20) {
-        g_RadarMarkers[g_RadarMarkerCount] = (MarkerActor *)arg0;
-        off = *(s32 *)((s8 *)arg0 + 0x2C);
+        g_RadarMarkers[g_RadarMarkerCount] = arg0;
+        off = (u8 *)arg0->link;
         g_RadarMarkerCount = cnt + 1;
-        if (off != 0) {
-            p = (u8 *)(off + arg0);
+        if (off != NULL) {
+            p = off + (ulong)arg0;
             if (*p == '-') {
-                *(s32 *)((s8 *)arg0 + 0x2C) = 0;
+                arg0->link = NULL;
             } else {
                 res = Actor_Find(p);
-                if (res != 0) {
-                    *(s32 *)((s8 *)arg0 + 0x2C) = res;
+                if (res != NULL) {
+                    arg0->link = res;
                 } else {
-                    *(s32 *)((s8 *)arg0 + 0x2C) = 0;
+                    arg0->link = NULL;
                 }
             }
         }

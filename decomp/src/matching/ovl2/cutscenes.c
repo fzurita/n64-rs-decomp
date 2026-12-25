@@ -3954,8 +3954,8 @@ s32 *Frontend_GetTurretModelName(u8 arg0) {
     }
 }
 
-s32 Cutscene_NoOp(void) {
-    return (s32)g_CsLastInst;
+void *Cutscene_NoOp(void) {
+    return g_CsLastInst;
 }
 
 void Cutscene_UpdateExtraObjects(CsScriptExtra *script) {

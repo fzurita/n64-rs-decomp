@@ -631,12 +631,12 @@ u8 save_active_slot_idx_get(void) {
     return g_CurrentSaveSlot;
 }
 
-void save_slot_new_game(s32 arg0, s8 arg1) {
+void save_slot_new_game(char *arg0, s8 arg1) {
     u32 i;
     Save_ResetLives();
     for (i = 0; i < 1; i++) {
         g_GameState.rank[i] = 0;
-        name_table_entry_walk((u8 *)&g_GameInfo + 7 + i * 4, (void *)arg0);
+        name_table_entry_walk((u8 *)&g_GameInfo + 7 + i * 4, arg0);
         g_GameInfo.cheatFlags[i] &= 0xFF8001FF;
     }
     g_GameState.missionsCompleted = 0;

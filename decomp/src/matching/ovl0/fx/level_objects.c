@@ -10,7 +10,7 @@ typedef struct {
     void (*f0)(void);
     void (*f4)(void);
     void (*f8)(void);
-    void (*fc)(void);
+    void (*fc)(f32);
 } LevelFuncs;
 typedef struct { u16 f0; u16 f2; s16 f4; u16 f6; s32 f8; u8 pad[4]; } MsgDmg;
 typedef struct { u16 f0; s16 f2; s32 f4; } MsgHealth;
@@ -50,7 +50,7 @@ extern s32 g_LoopEvents;
 extern s32 g_LoopMode;
 extern u8 g_FirstAttempt;
 extern u8 g_ScriptMissionByte;
-extern s32 cut_scene_camera_name;
+extern const char *cut_scene_camera_name;
 extern f32 g_ScriptValue;
 extern LevelFuncs g_LevelFuncs[];
 extern f32 g_LevelTimers[];
@@ -62,16 +62,16 @@ extern s32 Player_GetCraftType();
 extern s32 speech_fade_out_and_lock();
 extern s16 Rand_Next(void);
 extern s32 GameEvents_Add(s32, u8, u8, u8, s32, s32);
-extern s32 GameLoop_AddDeferredCall();
+extern s32 GameLoop_AddDeferredCall(void *, f32);
 extern Vec3f *Obj_GetFrame(u16);
 extern s32 Player_GetObjId(s32);
 extern Vec3f *Player_GetFrame(s32);
 extern s32 ai_path_attach_ex(void *, void *, f32, f32, f32, f32, f32);
 extern u8 ai_path_attach_keep_state(void *, void *, f32, f32, f32, f32, f32);
 extern f32 ai_get_hp_percent(s32);
-extern s32 SongMgr_QueueBoxSong();
+extern void SongMgr_QueueBoxSong(const char *, s32);
 extern s32 SongMgr_ForceBoxSong();
-extern s32 SongMgr_PlayJingle();
+extern void SongMgr_PlayJingle(s32);
 extern ObjWrap *Obj_Get(u16);
 extern void *Actor_Find(const void *);
 extern void Speech_Queue(s32, u8, f32, s16);
@@ -90,8 +90,8 @@ void Level_CallEnd(void) {
     g_LevelFuncs[g_CurrentLevelId].f8();
 }
 
-void Level_CallUpdate(void) {
-    g_LevelFuncs[g_CurrentLevelId].fc();
+void Level_CallUpdate(f32 arg0) {
+    g_LevelFuncs[g_CurrentLevelId].fc(arg0);
 }
 
 s32 Script_DamageActor(const char *arg0, s32 arg1) {
@@ -274,11 +274,11 @@ s32 Script_AddEvent(s32 arg0, u8 arg1, u8 arg2, u8 arg3, s32 arg4) {
     return GameEvents_Add(arg0, arg1, arg2, arg3, arg4, 0) & 0xFF;
 }
 
-s32 Script_AddDeferredCall(void) {
-    return GameLoop_AddDeferredCall() & 0xFF;
+s32 Script_AddDeferredCall(void *arg0, f32 arg1) {
+    return GameLoop_AddDeferredCall(arg0, arg1) & 0xFF;
 }
 
-void Script_PlayCutscene(s32 arg0) {
+void Script_PlayCutscene(const char *arg0) {
     cut_scene_camera_name = arg0;
     g_LoopEvents |= 0x40;
 }
@@ -422,14 +422,14 @@ void Script_StopSpeech(void) {
     speech_fade_out_and_lock();
 }
 
-void Script_QueueBoxSong(void) {
-    SongMgr_QueueBoxSong();
+void Script_QueueBoxSong(const char *arg0, s32 arg1) {
+    SongMgr_QueueBoxSong(arg0, arg1);
 }
 
 void Script_ForceBoxSong(void) {
     SongMgr_ForceBoxSong();
 }
 
-void Script_PlayJingle(void) {
-    SongMgr_PlayJingle();
+void Script_PlayJingle(s32 arg0) {
+    SongMgr_PlayJingle(arg0);
 }

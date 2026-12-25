@@ -60,7 +60,7 @@ typedef struct {
 extern s32 g_WaterSampleLevel;
 extern WorldMap world_hmap;
 
-f32 World_GetHeight(f32 x, f32 z, s32 cache, WorldHit *out) {
+f32 World_GetHeight(f32 x, f32 z, void *cache, WorldHit *out) {
     f32 fx, fz;
     s32 ix, iz;
     s32 qx, qz;
@@ -171,7 +171,7 @@ f32 World_GetHeight(f32 x, f32 z, s32 cache, WorldHit *out) {
     return h;
 }
 
-f32 World_GetHeightEx(const f32 x, const f32 z, s32 cache, WorldHeightHit *out) {
+f32 World_GetHeightEx(const f32 x, const f32 z, void *cache, WorldHeightHit *out) {
         s8 h[4][4];
     Vec3 n[3];
     f32 rx, rz, scaleY, invScale, invScaleSq;
@@ -371,7 +371,7 @@ f32 World_LosStep(f32 x0, f32 y0, f32 z0, f32 dx, f32 dy, f32 dz, WorldTile *til
     return bestT;
 }
 
-s32 World_LineOfSight(Vec3 *from, Vec3 *delta, s32 cache, WorldLosHit *out) {
+s32 World_LineOfSight(Vec3 *from, Vec3 *delta, void *cache, WorldLosHit *out) {
     f32 x, y, z;
     f32 dx, dy, dz;
     f32 t;
@@ -593,7 +593,7 @@ s32 World_LineOfSight(Vec3 *from, Vec3 *delta, s32 cache, WorldLosHit *out) {
     return 0;
 }
 
-s32 World_GetSurfaceType(f32 x, f32 z) {
+s32 World_GetSurfaceType(f32 x, f32 z, void *cache) {
     s32 ix, iz, subx, subz;
     WorldTile *tile;
     x -= world_hmap.minX;

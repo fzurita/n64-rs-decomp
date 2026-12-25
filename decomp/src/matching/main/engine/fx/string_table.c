@@ -57,12 +57,12 @@ s32 TextRes_LoadGame(void *arg0) {
     return string_table_load(arg0, 0);
 }
 
-s32 string_table_get(s32 arg0) {
+char *string_table_get(s32 arg0) {
     if ((arg0 >= 0) && (arg0 < (s32) g_string_table_count)) {
         u16 *offs = (u16 *)g_string_table_buf;
-        return (s32)(g_string_table_buf + offs[arg0]);
+        return (char *)(g_string_table_buf + offs[arg0]);
     }
-    return 0;
+    return NULL;
 }
 
 void string_table_free(void) {
@@ -106,6 +106,6 @@ void TextRes_DecodeSay(s32 arg0) {
     }
 }
 
-s32 *TextRes_GetSayString(void) {
-    return (s32 *)g_subtitleText;
+u8 *TextRes_GetSayString(u16 arg0) {
+    return g_subtitleText;
 }

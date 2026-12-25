@@ -313,7 +313,7 @@ typedef struct {
     s32 meshFlags;
     s16 flags;
 } ParticleEmitterInitParams;
-typedef struct { u8 pad[0x134]; s32 forces[2]; } ParticleEmitterForces;
+typedef struct { u8 pad[0x134]; void *forces[2]; } ParticleEmitterForces;
 
 extern u8 k_str_part_spr[];
 extern u8 k_str_part_pal[];
@@ -938,24 +938,24 @@ void particle_emitter_cfg_init(ParticleEmitterInitParams *arg0, ParticleOriginFr
     arg0->radius = 5.0f;
 }
 
-s32 particle_emitter_create(s32 arg0) {
-    return actor_create(&actor_particle_emitter_handler, (void *)arg0, 4, 0xF) & 0xFFFF;
+u16 particle_emitter_create(void *arg0) {
+    return actor_create(&actor_particle_emitter_handler, arg0, 4, 0xF) & 0xFFFF;
 }
 
 void particle_emitter_destroy(u16 arg0) {
     actor_destroy(arg0);
 }
 
-void particle_emitter_add_force_field(u16 arg0, s32 arg1) {
+void particle_emitter_add_force_field(u16 arg0, void *arg1) {
     ParticleEmitterForces *sp10 = NULL;
     s32 i;
     if (arg0 != 0xFFFF) {
         actor_send_msg(arg0, 0x1000, &sp10);
         if (sp10 != NULL) {
             for (i = 0; i < 2; i++) {
-                if (sp10->forces[i] == 0) {
+                if (sp10->forces[i] == NULL) {
                     sp10->forces[i] = arg1;
-                    sp10->forces[i + 1] = 0;
+                    sp10->forces[i + 1] = NULL;
                     return;
                 }
             }

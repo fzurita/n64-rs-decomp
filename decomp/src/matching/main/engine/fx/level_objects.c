@@ -160,7 +160,7 @@ typedef struct {
     u8 pad10[6];
     u16 id;
 } GameObj;
-typedef struct { s32 id; u8 *name; } ActorNameBucket;
+typedef struct { void *actor; u8 *name; } ActorNameBucket;
 typedef struct { u8 pad[0x44]; ActorNameBucket **buckets; } LevelActorLookup;
 typedef struct {
     void *val;
@@ -225,10 +225,10 @@ extern void Sfx_AnimateGlows(void *, ModelInst *, f32);
 extern u8 Cutscene_SpawnTurretActor(char *, char *, Vec3f *, s32);
 extern void *Cutscene_NoOp(void);
 extern s32 heap_free();
-s32 Actor_FindIn(LevelActorLookup *arg0, u8 *arg1);
+void *Actor_FindIn(LevelActorLookup *arg0, const u8 *arg1);
 s32 L3d_InRange2D(void *arg0, void *arg1);
 
-void Map_AllocNode(s32 arg0, Vec3f *arg1) {
+void Map_AllocNode(void *arg0, Vec3f *arg1) {
     s32 gx = (s32)((arg1->x - g_TrigGrid.minX) * 0.25f);
     s32 gz;
     s32 cell;
@@ -789,12 +789,12 @@ void level_objects_unload(void) {
     heap_free(g_TrigGrid.grid);
 }
 
-void Actor_Find(s32 arg0) {
-    Actor_FindIn((LevelActorLookup *)g_TrigGrid.actors, (u8 *)arg0);
+void *Actor_Find(const char *arg0) {
+    return Actor_FindIn((LevelActorLookup *)g_TrigGrid.actors, (const u8 *)arg0);
 }
 
-s32 Actor_FindIn(LevelActorLookup *arg0, u8 *arg1) {
-    u8 *p;
+void *Actor_FindIn(LevelActorLookup *arg0, const u8 *arg1) {
+    const u8 *p;
     u16 h = 0xFFFF;
     ActorNameBucket *e;
 
@@ -803,9 +803,9 @@ s32 Actor_FindIn(LevelActorLookup *arg0, u8 *arg1) {
     }
     e = arg0->buckets[h & 0xFF];
     if (e == NULL) {
-        return 0;
+        return NULL;
     }
-    while (e->id != -1) {
+    while (e->actor != (void *)-1) {
         u8 *b = e->name;
         p = arg1;
         while (*p == *b) {
@@ -816,11 +816,11 @@ s32 Actor_FindIn(LevelActorLookup *arg0, u8 *arg1) {
             b++;
         }
         if (*p == 0 && *b == 0) {
-            return e->id;
+            return e->actor;
         }
         e++;
     }
-    return 0;
+    return NULL;
 }
 
 void *level_spline_find_by_name(void *arg0, SplineOut *arg1, u8 *arg2) {
@@ -860,7 +860,7 @@ found:
     return res;
 }
 
-s32 level_obj_in_despawn_range(s32 arg0) {
+s32 level_obj_in_despawn_range(void *arg0) {
     void *var_a0;
     if (g_InFrontend == 0) {
         if (!(g_LoopFlags & 8)) {

@@ -95,12 +95,6 @@ typedef struct {
     u8 sfoil;
     f32 sfoilTime;
 } TrailSet;
-typedef struct {
-    u8 pad[0x12];
-    s8 sfoilSet;
-    u8 sfoil;
-    s32 sfoilTimeBits;
-} TrailSetTrigger;
 
 extern TrailGlowTuning g_TrailGlowTuning[];
 extern HalVec3 g_TrailWorldUp;
@@ -412,11 +406,9 @@ void craft_contrail_reset(u8 arg0) {
     g_TrailGlowState.glowScale = 1.0f;
 }
 
-void craft_contrail_set_trigger(s32 arg0, s8 arg1, s32 arg2) {
-    TrailSetTrigger *trails = (TrailSetTrigger *)g_CraftTrails;
-
-    trails[(u8)arg0].sfoilSet = arg1;
-    trails[(u8)arg0].sfoilTimeBits = arg2;
+void craft_contrail_set_trigger(s32 arg0, s8 arg1, f32 arg2) {
+    g_CraftTrails[(u8)arg0].sfoilSet = arg1;
+    g_CraftTrails[(u8)arg0].sfoilTime = arg2;
 }
 
 u8 craft_contrail_get_prev_trigger(s32 arg0) {

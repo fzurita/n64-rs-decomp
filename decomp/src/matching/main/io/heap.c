@@ -382,9 +382,9 @@ u32 heap_largest_free_cell_size(void) {
     return best;
 }
 
-s32 heap_role_region_build_from_base_size(s32 arg0, s32 arg1) {
-    if ((arg0 != 0) && (arg1 != 0)) {
-        heap_region_build_and_reserve_descs(&g_heap_region_secondary_head, 0, 0, arg0, arg0 + arg1, 1);
+s32 heap_role_region_build_from_base_size(void *arg0, s32 arg1) {
+    if ((arg0 != NULL) && (arg1 != 0)) {
+        heap_region_build_and_reserve_descs(&g_heap_region_secondary_head, 0, 0, (u32)arg0, (u32)arg0 + arg1, 1);
     } else {
         g_heap_region_secondary_head = NULL;
     }

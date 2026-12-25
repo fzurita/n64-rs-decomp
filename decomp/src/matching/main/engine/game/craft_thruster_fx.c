@@ -143,9 +143,9 @@ extern void actor_list_add(u16, ObjArg *);
 extern void actor_destroy(u16);
 extern EntityObj *Obj_Get(u16);
 extern PhysObj *Obj_GetFrame(u16);
-extern s32 drive_ring_post_open(s32, s32, s32, s32, s32);
+extern s32 drive_ring_post_open(s32, s32, s32, const char *, s32);
 extern u8 gsys_UnloadResource(s32, s32);
-extern u32 drive_entry_stored_size(s32, s32);
+extern u32 drive_entry_stored_size(s32, const char *);
 extern u8 drive_ring_post_read(s32, s32, s32, s32, s32, void *);
 extern u16 hal_MaterialCreateAuto(HalMaterialDesc *, void *, s32);
 extern s32 tex_hdr_relocate(void *, void *);
@@ -511,7 +511,7 @@ s32 Glow_Handler(ObjArg *arg0, u16 arg1, u16 *arg2) {
     return 1;
 }
 
-u16 Glow_LoadTexture(s32 arg0) {
+u16 Glow_LoadTexture(const char *arg0) {
     HalMaterialDesc sp;
     s32 sz;
     s32 handle;
@@ -536,14 +536,14 @@ u16 Glow_LoadTexture(s32 arg0) {
     return g_GlowMaterial;
 }
 
-s32 Glow_Create(s32 arg0) {
+CraftFx *Glow_Create(ModelInst *arg0) {
     void *temp_v0;
 
     temp_v0 = heap_alloc(0x34, 0);
     if (temp_v0 != NULL) {
-        craft_thruster_fx_create((ModelInst *)arg0, (CraftFx *)temp_v0, 0xFFFF);
+        craft_thruster_fx_create(arg0, (CraftFx *)temp_v0, 0xFFFF);
     }
-    return (s32)temp_v0;
+    return (CraftFx *)temp_v0;
 }
 
 void Glow_Flicker(Vtx8 *arg0, Vtx8 *arg1, u16 arg2) {

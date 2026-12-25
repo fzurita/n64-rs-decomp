@@ -675,7 +675,7 @@ s32 Craft_GetSecondaryWeapon(u8 arg0, u8 arg1, u8 arg2) {
     return var_a3;
 }
 
-s32 Frontend_GetLastBiography(void) {
+u8 Frontend_GetLastBiography(u8 arg0) {
     s32 ret;
     u8 ok = save_unlock_flag_get(0x26);
     ret = 4;

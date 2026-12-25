@@ -427,7 +427,7 @@ typedef struct {
     s16 objId;
 } SparkArcParams;
 typedef struct {
-    s32 pos;
+    Vec3 *pos;
     f32 size;
     f32 endSize;
     f32 rate;
@@ -458,9 +458,9 @@ typedef struct {
 } WaterSplashParams;
 typedef struct {
     u8 *frame;
-    s32 vel;
+    Vec3 *vel;
     u8 *colA;
-    s32 colB;
+    void *colB;
     f32 halfSize;
     f32 c;
     f32 a;
@@ -1826,7 +1826,7 @@ f32 fx_dist_to_camera(Vec3 *arg0) {
     return vec3_length(sp10);
 }
 
-static inline u16 helper(s32 arg0, s16 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9) {
+static inline u16 helper(Vec3 *arg0, s16 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9) {
     GlowPulseParams args;
     args.pos = arg0;
     args.rate = 1.0f;
@@ -1844,11 +1844,11 @@ static inline u16 helper(s32 arg0, s16 arg1, f32 arg2, f32 arg3, f32 arg4, f32 a
     return actor_create(actor_glow_pulse_handler, &args, 1, 100);
 }
 
-u16 glow_pulse_spawn_simple(s32 arg0, s16 arg1, f32 arg2, f32 arg3, f32 arg4) {
+u16 glow_pulse_spawn_simple(Vec3 *arg0, s16 arg1, f32 arg2, f32 arg3, f32 arg4) {
     return helper(arg0, arg1, arg2, arg3, 4.0f / 3.0f, 1.0f, 1.0f, 3.0f, 0.5f, arg4);
 }
 
-u16 glow_pulse_spawn(s32 arg0, s16 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9) {
+u16 glow_pulse_spawn(Vec3 *arg0, s16 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9) {
     GlowPulseParams args;
     args.pos = arg0;
     args.rate = 1.0f;
@@ -1866,7 +1866,7 @@ u16 glow_pulse_spawn(s32 arg0, s16 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5,
     return actor_create(actor_glow_pulse_handler, &args, 1, 100);
 }
 
-void fx_predict_position(void *arg0, s32 arg1, void *arg2, f32 arg3) {
+void fx_predict_position(void *arg0, void *arg1, void *arg2, f32 arg3) {
     (*(f32 *)(arg2)) = (f32) ((*(f32 *)(arg0)) - ((*(f32 *)((s8 *)(arg0) + (0xC))) * arg3));
     (*(f32 *)((s8 *)(arg2) + (4))) = (f32) ((*(f32 *)((s8 *)(arg0) + (4))) - ((*(f32 *)((s8 *)(arg0) + (0x10))) * arg3));
     (*(f32 *)((s8 *)(arg2) + (8))) = (f32) ((*(f32 *)((s8 *)(arg0) + (8))) - ((*(f32 *)((s8 *)(arg0) + (0x14))) * arg3));
@@ -1910,14 +1910,14 @@ void water_splash_spawn(Vec3 *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 
     }
 }
 
-void craft_wake_spawn(s16 arg0, u8 *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, s32 arg7, f32 arg8) {
+void craft_wake_spawn(s16 arg0, u8 *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, Vec3 *arg7, f32 arg8) {
     CraftWakeSpawnParams args;
     if (g_sfxWaterSpray != 0 && arg5 > 0.0f && vec3_length(arg1 + 0x24) > 0.0f) {
         args.frame = arg1;
         args.c = arg5;
         args.a = arg3;
         args.objId = arg0;
-        args.colB = 0;
+        args.colB = NULL;
         args.b = arg4;
         args.invLife = 1.0f / arg6;
         args.vel = arg7;

@@ -15,15 +15,15 @@ typedef double f64;
 typedef struct {
     f32 x;
     f32 z;
-    s32 halfWidth;
-    s32 halfLength;
+    f32 halfWidth;
+    f32 halfLength;
     s16 type;
 } ScorchDecalParams;
 
 extern u16 actor_create(void *, void *, s32, s32);
 extern void actor_scorch_decal_handler(void);
 
-u16 debris_chunk_spawn(f32 arg0, f32 arg1, s32 arg2, s32 arg3, s16 arg4) {
+u16 debris_chunk_spawn(f32 arg0, f32 arg1, f32 arg2, f32 arg3, s16 arg4) {
     ScorchDecalParams args;
     args.x = arg0;
     args.z = arg1;

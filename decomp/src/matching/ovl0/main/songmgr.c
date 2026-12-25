@@ -1253,10 +1253,10 @@ u8 SongMgr_GetCurrentVolume(void) {
     return g_smCurrentSongVolume;
 }
 
-void SongMgr_Stub2(void) {
+void SongMgr_Stub2(s32 arg0, s32 arg1) {
 
 }
 
-void Speech_Stub(void) {
+void Speech_Stub(s32 arg0) {
 
 }

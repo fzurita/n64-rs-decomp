@@ -1185,11 +1185,11 @@ NodeA1148 *Craft_FindCheckpoint(Vec3f *arg0) {
     return best;
 }
 
-void Craft_PlaceAtStart(CraftStartObj *arg0, s32 arg1) {
+void Craft_PlaceAtStart(CraftStartObj *arg0, Vec3f *arg1) {
     Vec3f rot;
     SpawnNode *node;
 
-    if (arg1 == 0 || (node = Craft_FindCheckpoint(arg1)) == NULL) {
+    if (arg1 == NULL || (node = Craft_FindCheckpoint(arg1)) == NULL) {
         SpawnNode *node2 = Actor_Find("player_StartPosition");
         if (node2 != NULL) {
             arg0->pos.x = node2->pos.x;

@@ -168,7 +168,7 @@ typedef struct MemPageLink {
     struct MemPageLink *next;
 } MemPageLink;
 typedef struct {
-    s32 handler;
+    void *handler;
     s32 data;
     s32 frame;
     s32 inst;
@@ -920,7 +920,7 @@ void actor_pool_shutdown(void) {
     obj_pool = NULL;
 }
 
-u16 Obj_CreateAlt(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+u16 Obj_CreateAlt(void *arg0, void *arg1, s32 arg2, s32 arg3) {
     AltGameObj *obj;
 
     if (next_free_obj < 0) {
@@ -948,7 +948,7 @@ u16 Obj_CreateAlt(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     nodes_pool[obj->id].obj = obj;
     actor_list_add(0, (ObjNode *)obj);
     actor_buf_alloc((MemGameObj *)obj);
-    actor_send_msg(obj->id, 8, (void *)arg1);
+    actor_send_msg(obj->id, 8, arg1);
     if (((u32)obj << 1) & 1U) {
         do {
             obj->prio = arg3;
@@ -987,16 +987,16 @@ u16 actor_create(void *handler, void *params, s32 flags, s8 prio) {
     return obj->id;
 }
 
-s32 Obj_Get(u16 arg0) {
-    return (s32)nodes_pool[arg0].obj;
+void *Obj_Get(u16 arg0) {
+    return nodes_pool[arg0].obj;
 }
 
-s32 Obj_GetFrame(u16 arg0) {
-    s32 var_v0;
-    FrameGameObj *temp_a0;
+ObjFrame *Obj_GetFrame(u16 arg0) {
+    ObjFrame *var_v0;
+    GameObj *temp_a0;
 
     temp_a0 = nodes_pool[arg0].obj;
-    var_v0 = 0;
+    var_v0 = NULL;
     if (temp_a0 != NULL) {
         var_v0 = temp_a0->frame;
     }

@@ -126,21 +126,21 @@ void ui_layer_list_destroy(s32 *arg0) {
     heap_free(arg0);
 }
 
-u8 ui_layer_list_is_visible(LayerIdTable *arg0, s32 arg1) {
+u8 ui_layer_list_is_visible(LayerPool *arg0, void *arg1) {
     u8 i;
-    for (i = 0; i < arg0->count; i++) {
-        if (arg0->entries[i].id == arg1) {
-            return arg0->entries[i].visible;
+    for (i = 0; i < arg0->numLayers; i++) {
+        if (arg0->items[i].layer == arg1) {
+            return arg0->items[i].visible;
         }
     }
     return 0;
 }
 
-void LayerPool_SetVisible(LayerIdTable *arg0, s32 arg1, s8 arg2) {
+void LayerPool_SetVisible(LayerPool *arg0, void *arg1, s8 arg2) {
     u8 i;
-    for (i = 0; i < arg0->count; i++) {
-        if (arg0->entries[i].id == arg1) {
-            arg0->entries[i].visible = (u8)arg2;
+    for (i = 0; i < arg0->numLayers; i++) {
+        if (arg0->items[i].layer == arg1) {
+            arg0->items[i].visible = (u8)arg2;
             return;
         }
     }

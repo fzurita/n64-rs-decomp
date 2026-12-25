@@ -1023,7 +1023,7 @@ typedef struct HalCtxClipColor {
 } HalCtxClipColor;
 typedef struct HalCtxSlots {
     u8 pad[0x6C];
-    s32 arr[4];
+    void *arr[4];
 } HalCtxSlots;
 typedef struct DLChunkLink {
     struct DLChunkLink *next;
@@ -1247,7 +1247,7 @@ extern void mix_tweak_word_pair_zero(void);
 extern s32 osRecvMesg(void *, void *, s32);
 extern u16 tex_rec_get_height(u16);
 extern u16 tex_rec_get_width(u16);
-extern void vi_mode_record_setup(s16, s16, u16, u16, s16, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8, s32);
+extern void vi_mode_record_setup(s16, s16, u16, u16, s16, s32, s32, s32, s32, s32, s32, s32, s32, void *, u8, s32);
 extern void vi_sealed_frame_clear(void);
 
 void dl_parity_buffer_set_activate(void) {
@@ -4522,7 +4522,7 @@ u8 dl_segment_begin(HalViewPass *view) {
     return 1;
 }
 
-u8 coldtbl_init_caller(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s32 arg5, s32 arg6, DLChunkBuf *arg7, u32 arg8, s32 *arg9, s32 arg10, s32 arg11, s32 arg12, s32 arg13, u32 arg14, u8 arg15, u16 arg16, u16 arg17) {
+u8 coldtbl_init_caller(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, void *arg5, s32 arg6, DLChunkBuf *arg7, u32 arg8, s32 *arg9, s32 arg10, s32 arg11, s32 arg12, s32 arg13, u32 arg14, u8 arg15, u16 arg16, u16 arg17) {
     MatTmpl tmpl;
     s32 i;
     u32 u;
@@ -4664,7 +4664,7 @@ u8 coldtbl_init_caller(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s32 arg
     return 1;
 }
 
-s32 vi_mode_apply_with_coldtbl(s16 arg0, s16 arg1, u16 arg2, u16 arg3, s16 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10, s32 arg11, s32 arg12, s32 arg13, u32 arg14, u8 arg15, u16 arg16, u16 arg17) {
+s32 vi_mode_apply_with_coldtbl(s16 arg0, s16 arg1, u16 arg2, u16 arg3, s16 arg4, void *arg5, s32 arg6, s32 arg7, s32 arg8, s32 *arg9, s32 arg10, s32 arg11, s32 arg12, s32 arg13, u32 arg14, u8 arg15, u16 arg16, u16 arg17) {
     mix_tweak_word_pair_zero();
     vi_sealed_frame_clear();
     vi_mode_record_setup(arg0, arg1, arg2, arg3, arg4,
@@ -4680,7 +4680,7 @@ s32 vi_mode_apply_with_coldtbl(s16 arg0, s16 arg1, u16 arg2, u16 arg3, s16 arg4,
     return 1;
 }
 
-s32 vi_mode_reinit_with_coldtbl(s16 arg0, s16 arg1, u16 arg2, u16 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10, s32 arg11, s32 arg12, s32 arg13, u32 arg14, u8 arg15, u16 arg16, u16 arg17) {
+s32 vi_mode_reinit_with_coldtbl(s16 arg0, s16 arg1, u16 arg2, u16 arg3, s32 arg4, void *arg5, s32 arg6, s32 arg7, s32 arg8, s32 *arg9, s32 arg10, s32 arg11, s32 arg12, s32 arg13, u32 arg14, u8 arg15, u16 arg16, u16 arg17) {
     s32 temp_s6;
 
     present_barrier_and_frame_record_drain();
@@ -4824,8 +4824,8 @@ s32 dl_append_rect_arg_a_set(u8 arg0) {
     return 1;
 }
 
-s32 dl_ushort_table_ptr_set(s32 arg0) {
-    ushort_tbl_p = (ClearRectList *)arg0;
+s32 dl_ushort_table_ptr_set(ClearRectList *arg0) {
+    ushort_tbl_p = arg0;
     return 1;
 }
 
@@ -4863,11 +4863,11 @@ void dl_aspect_ratio_set(f32 arg0) {
     g_dl_aspect_ratio = arg0;
 }
 
-s32 audio_callback_slot_claim(s32 arg0) {
+s32 audio_callback_slot_claim(void *arg0) {
     HalCtxSlots *c = (HalCtxSlots *)&coldtbl_ptr;
     s32 i;
     for (i = 0; i < 4; i++) {
-        if (c->arr[i] == 0) {
+        if (c->arr[i] == NULL) {
             c->arr[i] = arg0;
             return 1;
         }
@@ -4875,12 +4875,12 @@ s32 audio_callback_slot_claim(s32 arg0) {
     return 0;
 }
 
-void coldtbl_f64_slots_zero_first_match(s32 arg0) {
+void coldtbl_f64_slots_zero_first_match(void *arg0) {
     HalCtxSlots *c = (HalCtxSlots *)&coldtbl_ptr;
     s32 i;
     for (i = 0; i < 4; i++) {
         if (c->arr[i] == arg0) {
-            c->arr[i] = 0;
+            c->arr[i] = NULL;
             return;
         }
     }
@@ -4890,7 +4890,7 @@ void coldtbl_f64_slots_zero_all(void) {
     HalCtxSlots *c = (HalCtxSlots *)&coldtbl_ptr;
     s32 i;
     for (i = 3; i >= 0; i--) {
-        c->arr[i] = 0;
+        c->arr[i] = NULL;
     }
 }
 

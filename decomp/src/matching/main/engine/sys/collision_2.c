@@ -425,6 +425,6 @@ f32 coll_ray_vs_model_sphere_t(ColInstRaw *arg0, Vec3 *arg1, Vec3 *arg2) {
     return ret;
 }
 
-void coll_model_world_center_get(s32 *arg0, s32 arg1) {
-    hal_MtxTransformPoint(arg0 + 0xA, (void *)(*arg0 + 0x4C), (void *)arg1);
+void coll_model_world_center_get(ModelInst *arg0, Vec3 *arg1) {
+    hal_MtxTransformPoint(&arg0->nodes[0].local, ((ColDef *)arg0->def)->boundSphere + 4, arg1);
 }

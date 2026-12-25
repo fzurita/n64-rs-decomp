@@ -434,7 +434,7 @@ extern u16 hal_MaterialCreateAuto(HalMaterial *, HalTexInfo *, void *);
 extern s32 sprintf(void *, const char *, ...);
 extern void hob_node_tree_emit_meshes(void *, ModelNamedObj *);
 extern void hob_tex_downsample_half(HalTexInfo *);
-extern void pose_to_mtx34_scaled(void *, s32, f32);
+extern void pose_to_mtx34_scaled(void *, void *, f32);
 extern void hal_MtxMul(void *, void *, void *);
 extern void hal_MtxTransformPoint(void *, void *, void *);
 extern void hal_MtxRotateVector(void *, void *, void *);
@@ -1210,7 +1210,7 @@ s32 Model_Draw(PartNode **arg0, DrawModelInst *arg1, void *arg2, f32 arg3) {
     return 0;
 }
 
-s32 hob_inst_submit_scaled_visible(DrawList *arg0, ScaledModelInst *arg1, s32 arg2, f32 arg3, f32 arg4) {
+s32 hob_inst_submit_scaled_visible(DrawList *arg0, ScaledModelInst *arg1, void *arg2, f32 arg3, f32 arg4) {
     f32 dist;
     ScaledModelDef *def = arg1->def;
 
@@ -1219,7 +1219,7 @@ s32 hob_inst_submit_scaled_visible(DrawList *arg0, ScaledModelInst *arg1, s32 ar
         arg1->fB = 0;
     }
 
-    if (frustum_sphere_test(arg0, NULL, (void *)arg2, def->f44 * (arg3 + arg4), &dist)) {
+    if (frustum_sphere_test(arg0, NULL, arg2, def->f44 * (arg3 + arg4), &dist)) {
         if (def->lods[1] != NULL) {
             f32 *dists = arg1->lodDists;
             s32 lod = 0;
@@ -1767,12 +1767,12 @@ ModelTagEntry *hob_inst_find_tag_by_name(TagModelInst *arg0, u8 *arg1) {
     return NULL;
 }
 
-void Model_SetDrawFlags(void **arg0, s32 arg1, s32 arg2, s32 arg3) {
+void Model_SetDrawFlags(void **arg0, void *arg1, s32 arg2, s32 arg3) {
     if (arg0 != NULL) {
         hob_node_tree_set_flags(*(void **)((s8 *)(*arg0) + (0x10)), arg2, arg3);
         return;
     }
-    hob_mesh_list_set_flags((void *)arg1, arg2, arg3);
+    hob_mesh_list_set_flags(arg1, arg2, arg3);
 }
 
 void hob_mesh_replace_material(MatHalObj *arg0, u16 arg1, u32 arg2) {

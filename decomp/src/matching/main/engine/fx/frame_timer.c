@@ -145,16 +145,16 @@ u32 Frustum_TestBox(FrustumView *view, Mat43 *mtx, Vec3 *minPt, Vec3 *maxPt, u8 
     return 0;
 }
 
-void Spline_EvalOffset(s32 arg0, void *arg1, void *arg2) {
-    hal_SplineEval((void *)arg0, 0.0f, arg2);
-    (*(f32 *)(arg2)) = (f32) ((*(f32 *)(arg2)) + (*(f32 *)(arg1)));
-    (*(f32 *)((s8 *)(arg2) + (4))) = (f32) ((*(f32 *)((s8 *)(arg2) + (4))) + (*(f32 *)((s8 *)(arg1) + (4))));
-    (*(f32 *)((s8 *)(arg2) + (8))) = (f32) ((*(f32 *)((s8 *)(arg2) + (8))) + (*(f32 *)((s8 *)(arg1) + (8))));
+void Spline_EvalOffset(void *arg0, Vec3f *arg1, Vec3f *arg2) {
+    hal_SplineEval(arg0, 0.0f, arg2);
+    arg2->x = arg2->x + arg1->x;
+    arg2->y = arg2->y + arg1->y;
+    arg2->z = arg2->z + arg1->z;
 }
 
-void Camera_SplineLookAt(s32 arg0, s32 arg1, s32 arg2, void *arg3, f32 arg4) {
+void Camera_SplineLookAt(void *arg0, Vec3f *arg1, Vec3f *arg2, Vec3f *arg3, f32 arg4) {
     Camera_SplineLookAtEx(arg0, arg1, arg2, arg3, 1.0f, 1.0f, arg4);
-    *(s32 *)((u8 *)arg3 + 8) = 0;
+    arg3->z = 0.0f;
 }
 
 f32 math_ease_in_out_quad(f32 arg0) {

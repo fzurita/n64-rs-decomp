@@ -59,6 +59,8 @@ typedef struct {
     void *inst;
     u8 pad10[0x06];
     u16 id;
+    u8 pad18;
+    u8 priority;
 } GameObj;
 typedef struct {
     ModelNode *root;
@@ -363,10 +365,10 @@ void SfxObj_InitDetachParams(SfxDetachInitParams *arg0) {
     arg0->offsetZ = 0;
 }
 
-s32 SfxObj_Detach(void *arg0, void *arg1, s32 arg2) {
-    (*(u16 *)(arg0)) = (*(u16 *)((s8 *)(arg1) + 0x16));
-    (*(s32 *)((s8 *)(arg0) + 4)) = arg2;
-    return actor_create(&SfxObj_DetachHandler, arg0, 2, ((*(u8 *)((s8 *)(arg1) + 0x19)) + 1) & 0xFF) & 0xFFFF;
+u16 SfxObj_Detach(SfxDetachParams *arg0, GameObj *arg1, const char *arg2) {
+    arg0->objId = arg1->id;
+    arg0->nodeName = (char *)arg2;
+    return actor_create(&SfxObj_DetachHandler, arg0, 2, (arg1->priority + 1) & 0xFF);
 }
 
 void SfxObj_RandomDir(f32 *arg0, s16 arg1) {

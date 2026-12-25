@@ -75,6 +75,6 @@ void overlay_load_by_id(s32 ovl) {
     }
 }
 
-s32 *display_mode_latch_ff_screen_cfg_ptr_getter(void) {
+s32 *display_mode_latch_ff_screen_cfg_ptr_getter(s32 arg0) {
     return &g_default_display_cfg;
 }

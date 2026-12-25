@@ -66,8 +66,8 @@ typedef struct {
     u8 *rgba;
 } SpawnArg;
 typedef struct { u8 r, g, b, a; } DustRgba;
-typedef struct { s32 pos; s32 colour; f32 size; s32 growth; s32 kind; } ExplosionSpawnParams;
-typedef struct { s32 pos; s32 colour; f32 size; f32 growth; s32 kind; } IonSparkSpawnParams;
+typedef struct { Vec3f *pos; s32 colour; f32 size; s32 growth; s32 kind; } ExplosionSpawnParams;
+typedef struct { Vec3f *pos; s32 colour; f32 size; f32 growth; s32 kind; } IonSparkSpawnParams;
 typedef struct {
     void *pos;
     s32 colour;
@@ -75,7 +75,7 @@ typedef struct {
     f32 endSize;
     u8 type;
 } FireballSpawnParams;
-typedef struct { s32 pos; s32 colour; s32 startSize; s32 endSize; s8 type; s32 pad; } IonFlashSpawnParams;
+typedef struct { Vec3f *pos; u8 *colour; f32 startSize; f32 endSize; s8 type; s32 pad; } IonFlashSpawnParams;
 
 extern u16 g_smoke_exp_texmat_id;
 extern s32 g_CurrentLevelId;
@@ -338,14 +338,14 @@ void explosions_init(void) {
     heap_free(pal);
 }
 
-void explosion_spawn(s32 arg0) {
+void explosion_spawn(Vec3f *arg0) {
     ExplosionSpawnParams sp10;
     sp10.pos = arg0;
     sp10.size = 1.0f;
     actor_create(&explosion_sprite_actor_handler, &sp10, 1, 0xA);
 }
 
-void ion_spark_spawn(s32 arg0, f32 arg1) {
+void ion_spark_spawn(Vec3f *arg0, f32 arg1) {
     IonSparkSpawnParams sp10;
     sp10.pos = arg0;
     sp10.size = arg1;
@@ -363,7 +363,7 @@ void explosion_spawn_tiny(void *arg0, f32 arg1) {
     actor_create(&ion_spark_actor_handler, &p, 1, 10);
 }
 
-void ion_flash_spawn(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+void ion_flash_spawn(Vec3f *arg0, f32 arg1, f32 arg2, u8 *arg3) {
     IonFlashSpawnParams sp10;
     sp10.pos = arg0;
     sp10.startSize = arg1;
@@ -373,10 +373,10 @@ void ion_flash_spawn(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     actor_create(&ion_spark_actor_handler, &sp10, 1, 0xA);
 }
 
-void smoke_puff_spawn(s32 arg0, s32 arg1, s32 arg2) {
-    s32 sp10[3];
-    sp10[0] = arg0;
-    sp10[1] = arg1;
-    sp10[2] = arg2;
-    actor_create(&smoke_puff_actor_handler, sp10, 1, 0xA);
+void smoke_puff_spawn(Vec3f *arg0, f32 arg1, u8 *arg2) {
+    SpawnArg sp10;
+    sp10.pos = arg0;
+    sp10.size = arg1;
+    sp10.rgba = arg2;
+    actor_create(&smoke_puff_actor_handler, &sp10, 1, 0xA);
 }
