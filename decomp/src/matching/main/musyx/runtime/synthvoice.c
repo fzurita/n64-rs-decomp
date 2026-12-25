@@ -30,6 +30,9 @@ void voiceFree(SYNTH_VOICE *svoice);
 #pragma pack()
 #pragma pack(push, 4)
 #pragma pack(pop)
+extern u8 hwIsActive(u32 voice);
+extern void hwBreak(u32 voice);
+
 void vidRemoveVoiceReferences(SYNTH_VOICE *svoice) {
     extern SYNTH_VOICE synthVoice[32];
 
@@ -603,8 +606,6 @@ void synthInitAllocationAids(void) {
 }
 
 u32 voiceBlock(u8 prio) {
-    extern u8 hwIsActive(u32 voice);
-    extern void hwBreak(u32 voice);
     extern SYNTH_VOICE synthVoice[64];
 
     u32 voice;

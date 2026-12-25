@@ -5,202 +5,36 @@
 
 typedef struct {
     u8 raw[0x18];
-} MsgQ_u0;
+} GsysMsgQ;
 typedef struct {
-    u8 raw[0x18];
-} MsgQ_u1;
-typedef struct {
-    u8 raw[0x18];
-} MsgQ_u2;
-typedef struct DirNode_u3 {
-    u32 file_off;
-    u32 uncomp_size;
-    u32 stored_size;
+    u32 offset;
+    u32 size;
+    s32 packedSize;
     u8 flags;
     u8 pad_d;
-    u16 size;
+    u16 dirSize;
     u8 name[16];
-} DirNode_u3;
-typedef struct DriveSlot_u3 {
-    u8 f0[0x20];
-    u8 f20[0x20];
-    DirNode_u3 *image_buf;
-    u32 blob_base;
-    s32 node_count;
-    u16 read_inhibit;
+} GsysResEntry;
+typedef struct {
+    u8 groupName[0x20];
+    u8 dirPrefix[0x20];
+    GsysResEntry *imageBuf;
+    u32 baseOffset;
+    s32 nodeCount;
+    u16 readInhibit;
     u8 active;
     u8 pad4f;
-} DriveSlot_u3;
-typedef struct {
-    u8 pad0;
-    u8 kind;
-} TaskArg_u4;
-typedef struct {
-    u8 kind;
-    u8 active;
-    u16 seq;
-    TaskArg_u4 *req;
-    u16 flags;
-    u8 padA[0x3E];
-    u32 buf48;
-    u8 pad4c[0x28];
-} DriveRingSlot_u4;
+} GsysResGroup;
 typedef struct {
     u8 active;
     u8 pad1[3];
-    u32 file;
-    u32 f8;
+    GsysResEntry *file;
+    u32 reserved08;
     u16 flags;
     u16 pad_e;
-    u32 slot_idx;
-    u32 f14;
-} DriveHandle_u5;
-typedef struct {
-    u8 pad0[0x18];
-    u32 entry;
-    u32 drive_idx;
-    u16 flags;
-} DriveRingReq_u5;
-typedef struct {
-    u8 pad0[4];
-    DriveRingReq_u5 *req;
-    u8 pad8[0x6C];
-} DriveRingSlot_u5;
-typedef struct {
-    u32 file_off;
-    u32 f04;
-    s32 stored_size;
-    u8 flags;
-} DriveFile_u6;
-typedef struct {
-    u32 f00;
-    DriveFile_u6 *file;
-    u32 f08;
-    u32 f0C;
-    s32 slot_idx;
-    s32 f14;
-} DriveHandle_u6;
-typedef struct {
-    u8 pad00[0x44];
-    u32 blob_base;
-    u32 f48;
-    u16 read_inhibit;
-    u16 pad4E;
-} DriveSlot_u6;
-typedef struct {
-    s32 handle_idx;
-    u32 arg_word;
-    u32 len;
-    u8 *buf;
-} DriveReqPart_u6;
-typedef struct {
-    u8 pad00[0x18];
-    DriveReqPart_u6 part;
-} DriveRingReq_u6;
-typedef struct {
-    u32 f00;
-    DriveRingReq_u6 *req;
-    u16 flags;
-    u16 pad0A;
-    s32 dma_slot;
-    u8 *next_in;
-    u32 avail_in;
-    u32 total_in;
-    u8 *next_out;
-    u32 avail_out;
-    u32 total_out;
-    void *msg;
-    void *state;
-    void *zalloc;
-    void *zfree;
-    void *z_opaque;
-    s32 data_type;
-    u32 adler;
-    u32 reserved;
-    void *buf48;
-    u32 f4C;
-    u32 rom_pos;
-    s32 dma_off;
-    u32 dma_rem;
-    u32 last_dma;
-    u32 out_pos;
-    u32 chunk_len;
-    u32 prev_total_out;
-    u32 out_rem;
-    u8 odd_flag;
-    u8 pad71[3];
-} DriveRingSlot_u6;
-typedef struct {
-    u8 pad0[0xC];
-    s32 result;
-} DriveReply_u7;
-typedef struct {
-    u8 pad0[0x10];
-    DriveReply_u7 *reply;
-    s32 task;
-    s32 handle_idx;
-} DriveRingReq_u7;
-typedef struct {
-    u8 kind;
-    u8 active;
-    u16 seq;
-    DriveRingReq_u7 *req;
-    u8 pad8[0x40];
-    void *buf48;
-    u8 pad4c[0x28];
-} DriveRingSlot_u7;
-typedef struct {
-    u8 active;
-    u8 pad1[0x17];
-} DriveHandle_u7;
-typedef struct OSMesgQueue { u8 pad[0x18]; } OSMesgQueue;
-typedef struct DriveSlot_u8 { u8 pad[0x4E]; u8 active; u8 pad4f; } DriveSlot_u8;
-typedef struct FileHandle { u8 active; u8 pad[0x17]; } FileHandle;
-typedef struct SysCfg { u8 pad[0x31]; u8 flag31; } SysCfg;
-typedef struct {
-    u8 name[0x18];
-    s32 entry_state;
-    u32 blob_off;
-} DriveDirEntry_u9;
-typedef struct {
-    u8 f0[0x20];
-    u8 f20[0x20];
-    void *image_buf;
-    u32 blob_base;
-    u32 node_count;
-    u16 read_inhibit;
-    u8 active;
-    u8 pad4f;
-} DriveSlot_u9;
-typedef struct DriveSlot_u10 {
-    u8 pad0[0x40];
-    void *buf;
-    u8 pad44[0xA];
-    u8 active;
-    u8 pad4f;
-} DriveSlot_u10;
-typedef struct FileHandle_u10 {
-    u8 active;
-    u8 pad1[0xF];
-    u32 drive;
-    s32 f14;
-} FileHandle_u10;
-typedef struct {
-    u8 pad0[0x4E];
-    u8 active;
-    u8 pad4f;
-} DriveSlot_u11;
-typedef struct {
-    u16 op;
-    u8 pad2[0xE];
-    void *reply;
-    s32 task;
-    void *entry;
-    s32 drive_idx;
-    u16 flags;
-    u16 pad22;
-    u32 pad24;
-} ResMsg;
+    s32 groupIdx;
+    s32 cacheData;
+} GsysResSlot;
 typedef struct {
     u16 status;
     u16 pad2;
@@ -208,66 +42,83 @@ typedef struct {
     u32 pad8;
     s32 result;
     u32 pad10;
-} DriveReply_u11;
-typedef struct ResMsg_u12
-{
-  u16 type;
-  u8 pad2[0xE];
-  u16 *reply;
-  s32 task;
-  s32 handle;
-  u8 pad1c[0xC];
-} ResMsg_u12;
+} GsysResReply;
 typedef struct {
-    u32 file_off;
-    u32 uncomp_size;
-    u32 stored_size;
-    u8 flags;
-} DirNode_u13;
+    s32 handleIdx;
+    u32 offset;
+    u32 len;
+    u8 *buf;
+} GsysResReadPart;
 typedef struct {
-    u8 pad0[0x4C];
-    u16 read_inhibit;
-    u8 active;
-    u8 pad4f;
-} DriveSlot_u13;
-typedef struct ResMsg_u14 {
-    u16 type;
-    u8 pad2[0xE];
-    u16 *reply;
+    union {
+        u16 op;
+        struct {
+            u8 pad0;
+            u8 kind;
+        } bytes;
+    } hdr;
+    u8 pad2[0x0E];
+    GsysResReply *reply;
     s32 task;
-    s32 f18;
-    s32 f1c;
-    s32 f20;
-    s32 f24;
-} ResMsg_u14;
-typedef struct DriveSlot_u19 {
-    u8 pad0[0x20];
-    u8 name[0x30];
-} DriveSlot_u19;
+    union {
+        struct {
+            GsysResEntry *entry;
+            s32 driveIdx;
+            u16 flags;
+            u16 pad22;
+            u32 pad24;
+        } open;
+        struct {
+            s32 handleIdx;
+            u8 pad1c[0x0C];
+        } close;
+        GsysResReadPart read;
+    } body;
+} GsysResRequest;
 typedef struct {
-    u8 pad0[0x4E];
+    u8 kind;
     u8 active;
-    u8 pad4F;
-} Slot80;
+    u16 seq;
+    GsysResRequest *req;
+    u16 flags;
+    u16 pad0A;
+    s32 dmaSlot;
+    u8 *nextIn;
+    u32 availIn;
+    u32 totalIn;
+    u8 *nextOut;
+    u32 availOut;
+    u32 totalOut;
+    void *msg;
+    void *state;
+    void *zalloc;
+    void *zfree;
+    void *zOpaque;
+    s32 dataType;
+    u32 adler;
+    u32 reserved;
+    void *dmaBuf;
+    u32 pad4C;
+    u32 romPos;
+    s32 dmaOff;
+    u32 dmaRem;
+    u32 lastDma;
+    u32 outPos;
+    u32 chunkLen;
+    u32 prevTotalOut;
+    u32 outRem;
+    u8 oddFlag;
+    u8 pad71[3];
+} GsysResJob;
 typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    u8 unkC;
-} ResEntry;
-typedef struct ElemA {
-    s32 f0;
-    s32 *f4;
-    s32 f8;
-    s32 fc;
-    s32 f10;
-    s32 f14;
-} ElemA;
-typedef struct ElemB {
-    u8 pad0[0x44];
-    s32 f44;
-    u8 pad48[0x8];
-} ElemB;
+    u8 pad[0x31];
+    u8 flag31;
+} SysCfg;
+typedef struct {
+    u8 name[0x18];
+    s32 entryState;
+    u32 blobOff;
+} GsysRootDirEntry;
 
 extern s32 boot_asset_task_msgq;
 extern s32 boot_asset_idx;
@@ -329,7 +180,7 @@ extern s32 engine_task_destroy();
 extern void * heap_alloc(u32, u16);
 extern s32 engine_task_alloc_thunk(s32, s32, s32, void (*)(void *), void *);
 extern s32 engine_task_start(s32);
-extern void name_table_entry_walk(u8 *, DriveSlot *);
+extern void name_table_entry_walk(u8 *, u8 *);
 extern s32 get_string_length(u8 *);
 extern u8 *str_char_search(u8 *, s32);
 extern void heap_free();
@@ -343,14 +194,14 @@ s32 drive_handle_position_compute(s32 handleIdx);
 void msgq_sync_init_pair(u32 queue_base);
 u8 spawn_boot_asset_tasks(s32 arg0);
 u8 drive_dma_single_chunk_step(s32 slot);
-DirNode_u3 *dir_tree_find_entry_by_name(s32 dirIdx, u8 *name, s32 unused);
-s32 drive_task_ring_stage_by_kind(TaskArg_u4 *arg0);
+GsysResEntry *dir_tree_find_entry_by_name(s32 dirIdx, u8 *name, s32 unused);
+s32 drive_task_ring_stage_by_kind(GsysResRequest *arg0);
 s32 drive_handle_slot_allocate(s32 *arg0);
 s32 inst_rec_table_author_family(s8 *pStatus);
 s32 drive_mount_load(u8 *mountEntryName);
 s32 drive_mount_release(s32 mountIdx);
 extern __inline__ void *find_drive_entry(s32 *drive_idx, char *name);
-s32 drive_ring_post_open(s32 arg0, DriveReply_u11 *arg1, s32 arg2, u8 *arg3, u16 arg4);
+s32 drive_ring_post_open(s32 arg0, GsysResReply *arg1, s32 arg2, u8 *arg3, u16 arg4);
 void drive_ring_post_close(s32 fd);
 s32 drive_ring_post_read(s32 arg0, u16 *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 s32 drive_entry_kind_lookup(u32 arg0, u32 arg1);
@@ -365,6 +216,8 @@ int engine_mutex_create(void);
 extern void mem_fill_byte_fast(void *, s32, s32);
 extern s32 engine_task_set_priority();
 
+extern void inflateInit_(void *, const char *, s32);
+
 static __inline__ u32 min_u32(u32 a, u32 b) {
     if (a < b) {
         return a;
@@ -374,8 +227,8 @@ static __inline__ u32 min_u32(u32 a, u32 b) {
 
 s32 drive_dma_read_slot_request(u32 rom_addr, u8 *buf, u32 len) {
     extern s32 osSendMesg(void *, void *, s32);
-    extern MsgQ_u0 msg_q_table[8];
-    extern MsgQ_u0 spawn_boot_asset_tasks_msgq[8];
+    extern GsysMsgQ msg_q_table[8];
+    extern GsysMsgQ spawn_boot_asset_tasks_msgq[8];
     extern u32 drive_max_chunk_w;
 
     s32 slot;
@@ -408,8 +261,8 @@ s32 drive_dma_read_slot_request(u32 rom_addr, u8 *buf, u32 len) {
 }
 
 void drive_dma_remainder_chunk_pump(s32 slot) {
-    extern MsgQ_u1 msg_q_table[8];
-    extern MsgQ_u1 spawn_boot_asset_tasks_msgq[8];
+    extern GsysMsgQ msg_q_table[8];
+    extern GsysMsgQ spawn_boot_asset_tasks_msgq[8];
     extern u32 drive_max_chunk_w;
 
     do {
@@ -446,8 +299,8 @@ void drive_dma_remainder_chunk_pump(s32 slot) {
 }
 
 u8 drive_dma_single_chunk_step(s32 slot) {
-    extern MsgQ_u2 msg_q_table[8];
-    extern MsgQ_u2 spawn_boot_asset_tasks_msgq[8];
+    extern GsysMsgQ msg_q_table[8];
+    extern GsysMsgQ spawn_boot_asset_tasks_msgq[8];
     extern u32 drive_max_chunk_w;
 
     if (osRecvMesg(&spawn_boot_asset_tasks_msgq[slot], NULL, 1) != -1) {
@@ -483,25 +336,25 @@ u8 drive_dma_single_chunk_step(s32 slot) {
     return 0;
 }
 
-DirNode_u3 *dir_tree_find_entry_by_name(s32 dirIdx, u8 *name, s32 unused) {
-    extern DriveSlot_u3 drive_slot_entries[4];
+GsysResEntry *dir_tree_find_entry_by_name(s32 dirIdx, u8 *name, s32 unused) {
+    extern GsysResGroup drive_slot_entries[4];
 
     u8 buf[256];
     u8 part[24];
-    DirNode_u3 *dir;
+    GsysResEntry *dir;
     s32 rem;
     u8 *cur;
     u8 *slash;
 
-    name_table_entry_walk(buf, drive_slot_entries[dirIdx].f20);
+    name_table_entry_walk(buf, drive_slot_entries[dirIdx].dirPrefix);
     if (buf[0] != 0 && buf[strlen(buf) - 1] != '/') {
         dir_name_entry_walk(buf, dir_tree_entry_name_byte_buffer);
     }
     dir_name_entry_walk(buf, name);
     dir_name_entry_walk(buf, dir_tree_entry_name_byte_buffer);
 
-    dir = drive_slot_entries[dirIdx].image_buf;
-    rem = drive_slot_entries[dirIdx].node_count;
+    dir = drive_slot_entries[dirIdx].imageBuf;
+    rem = drive_slot_entries[dirIdx].nodeCount;
     cur = buf;
     slash = strchr(cur, '/');
     record_name_field_copy(part, cur, slash - cur);
@@ -511,7 +364,7 @@ DirNode_u3 *dir_tree_find_entry_by_name(s32 dirIdx, u8 *name, s32 unused) {
     do {
         if (string_compare_max_len_bound(part, dir->name, 16) != 0) {
             if (dir->flags & 0x80) {
-                u32 skip = dir->size >> 5;
+                u32 skip = dir->dirSize >> 5;
                 dir += skip;
                 rem -= skip;
             } else {
@@ -520,7 +373,7 @@ DirNode_u3 *dir_tree_find_entry_by_name(s32 dirIdx, u8 *name, s32 unused) {
             }
         } else {
             if (dir->flags & 0x80) {
-                rem = dir->size >> 5;
+                rem = dir->dirSize >> 5;
                 slash = strchr(cur, '/');
                 dir++;
                 record_name_field_copy(part, cur, slash - cur);
@@ -535,8 +388,8 @@ DirNode_u3 *dir_tree_find_entry_by_name(s32 dirIdx, u8 *name, s32 unused) {
     return NULL;
 }
 
-s32 drive_task_ring_stage_by_kind(TaskArg_u4 *arg0) {
-    extern DriveRingSlot_u4 g_drive_task_ring_slots[8];
+s32 drive_task_ring_stage_by_kind(GsysResRequest *arg0) {
+    extern GsysResJob g_drive_task_ring_slots[8];
 
     s32 idx = g_drive_task_ring_tail_idx;
 
@@ -545,7 +398,7 @@ s32 drive_task_ring_stage_by_kind(TaskArg_u4 *arg0) {
     g_drive_task_ring_slots[idx].seq = 0;
     g_drive_task_ring_slots[idx].req = arg0;
     g_drive_task_ring_slots[idx].active = 1;
-    switch (arg0->kind) {
+    switch (arg0->hdr.bytes.kind) {
     case 0:
         g_drive_task_ring_slots[idx].kind = 0;
         break;
@@ -555,15 +408,15 @@ s32 drive_task_ring_stage_by_kind(TaskArg_u4 *arg0) {
     case 2:
         g_drive_task_ring_slots[idx].kind = 2;
         g_drive_task_ring_slots[idx].flags = 0;
-        g_drive_task_ring_slots[idx].buf48 = 0;
+        g_drive_task_ring_slots[idx].dmaBuf = NULL;
         break;
     }
     return 1;
 }
 
 s32 drive_handle_slot_allocate(s32 *arg0) {
-    extern DriveHandle_u5 drive_handle_table[16];
-    extern DriveRingSlot_u5 g_drive_task_ring_slots[8];
+    extern GsysResSlot drive_handle_table[16];
+    extern GsysResJob g_drive_task_ring_slots[8];
 
     s32 i;
     for (i = 0; i < 16; i++) {
@@ -573,42 +426,41 @@ s32 drive_handle_slot_allocate(s32 *arg0) {
     }
     if (drive_handle_table[i].active == 0) {
         drive_handle_table[i].active = 1;
-        drive_handle_table[i].file = g_drive_task_ring_slots[drive_worker_head_index].req->entry;
-        drive_handle_table[i].flags = g_drive_task_ring_slots[drive_worker_head_index].req->flags;
-        drive_handle_table[i].f8 = 0;
-        drive_handle_table[i].slot_idx = g_drive_task_ring_slots[drive_worker_head_index].req->drive_idx;
-        drive_handle_table[i].f14 = 0;
+        drive_handle_table[i].file = g_drive_task_ring_slots[drive_worker_head_index].req->body.open.entry;
+        drive_handle_table[i].flags = g_drive_task_ring_slots[drive_worker_head_index].req->body.open.flags;
+        drive_handle_table[i].reserved08 = 0;
+        drive_handle_table[i].groupIdx = g_drive_task_ring_slots[drive_worker_head_index].req->body.open.driveIdx;
+        drive_handle_table[i].cacheData = 0;
         *arg0 = i;
     }
     return 1;
 }
 
 s32 inst_rec_table_author_family(s8 *pStatus) {
-    extern void inflateInit_(void *, const char *, s32);
-    extern DriveSlot_u6 drive_slot_entries[];
-    extern DriveHandle_u6 drive_handle_table[];
-    extern DriveRingSlot_u6 g_drive_task_ring_slots[];
+    extern GsysResGroup drive_slot_entries[];
+    extern GsysResSlot drive_handle_table[];
+    extern GsysResJob g_drive_task_ring_slots[];
 
-    DriveRingReq_u6 *req = g_drive_task_ring_slots[drive_worker_head_index].req;
-    DriveReqPart_u6 *req_part = &req->part;
-    DriveHandle_u6 *handle = &drive_handle_table[req->part.handle_idx];
-    DriveRingSlot_u6 *slot = &g_drive_task_ring_slots[drive_worker_head_index];
+    GsysResRequest *req = g_drive_task_ring_slots[drive_worker_head_index].req;
+    GsysResReadPart *req_part = &req->body.read;
+    GsysResSlot *handle = &drive_handle_table[req->body.read.handleIdx];
+    GsysResJob *slot = &g_drive_task_ring_slots[drive_worker_head_index];
     *pStatus = 0;
-    if (handle->f14 != 0) return 0;
+    if (handle->cacheData != 0) return 0;
 
-    if (handle->file->stored_size == -1 || (handle->file->flags & 4)) {
-        if (drive_slot_entries[handle->slot_idx].read_inhibit != 0) {
+    if (handle->file->packedSize == -1 || (handle->file->flags & 4)) {
+        if (drive_slot_entries[handle->groupIdx].readInhibit != 0) {
             return 0;
         }
         if (slot->flags & 0x8000) {
-            if (drive_dma_single_chunk_step(slot->dma_slot) == 1) {
-                if (slot->odd_flag == 0) {
+            if (drive_dma_single_chunk_step(slot->dmaSlot) == 1) {
+                if (slot->oddFlag == 0) {
                     return 1;
                 }
                 if (slot->flags & 0x0400) {
-                    memcpy(req_part->buf, slot->buf48, 1);
-                    heap_free(slot->buf48);
-                    slot->buf48 = NULL;
+                    memcpy(req_part->buf, slot->dmaBuf, 1);
+                    heap_free(slot->dmaBuf);
+                    slot->dmaBuf = NULL;
                     return 1;
                 }
                 slot->flags = (slot->flags & 0x7FFF) | 0x0800;
@@ -617,93 +469,93 @@ s32 inst_rec_table_author_family(s8 *pStatus) {
             return 0;
         }
         if (slot->flags & 0x0800) {
-            slot->buf48 = heap_alloc(0x10, 9);
+            slot->dmaBuf = heap_alloc(0x10, 9);
             slot->flags |= 0x8400;
-            req_part->arg_word += req_part->len - 1;
+            req_part->offset += req_part->len - 1;
             req_part->buf += req_part->len - 1;
-            slot->dma_slot = drive_dma_read_slot_request(
-                drive_slot_entries[handle->slot_idx].blob_base + handle->file->file_off + req_part->arg_word,
-                slot->buf48, 8);
+            slot->dmaSlot = drive_dma_read_slot_request(
+                drive_slot_entries[handle->groupIdx].baseOffset + handle->file->offset + req_part->offset,
+                slot->dmaBuf, 8);
         } else {
-            slot->odd_flag = req_part->len & 1;
+            slot->oddFlag = req_part->len & 1;
             if (req_part->len == 1) {
-                slot->buf48 = heap_alloc(0x10, 9);
+                slot->dmaBuf = heap_alloc(0x10, 9);
                 slot->flags |= 0x8400;
-                slot->dma_slot = drive_dma_read_slot_request(
-                    drive_slot_entries[handle->slot_idx].blob_base + handle->file->file_off + req_part->arg_word,
-                    slot->buf48, 8);
+                slot->dmaSlot = drive_dma_read_slot_request(
+                    drive_slot_entries[handle->groupIdx].baseOffset + handle->file->offset + req_part->offset,
+                    slot->dmaBuf, 8);
             } else {
                 slot->flags |= 0x8000;
-                slot->dma_slot = drive_dma_read_slot_request(
-                    drive_slot_entries[handle->slot_idx].blob_base + handle->file->file_off + req_part->arg_word,
-                    req_part->buf, req_part->len - slot->odd_flag);
+                slot->dmaSlot = drive_dma_read_slot_request(
+                    drive_slot_entries[handle->groupIdx].baseOffset + handle->file->offset + req_part->offset,
+                    req_part->buf, req_part->len - slot->oddFlag);
             }
         }
         return 0;
     }
 
-    if (drive_slot_entries[handle->slot_idx].read_inhibit != 0) {
+    if (drive_slot_entries[handle->groupIdx].readInhibit != 0) {
         return 0;
     }
 
     if (!(slot->flags & 0x4000)) {
         s32 odd;
         slot->flags |= 0x4000;
-        slot->buf48 = heap_alloc(0x1000, 9);
-        slot->rom_pos = drive_slot_entries[handle->slot_idx].blob_base + handle->file->file_off;
-        slot->dma_off = 0;
-        odd = handle->file->stored_size & 1;
-        slot->odd_flag = odd;
-        slot->dma_rem = (((u32)(handle->file->stored_size + 1)) >> 1) * 2;
-        slot->last_dma = 0;
-        slot->out_pos = 0;
-        slot->prev_total_out = 0;
-        slot->out_rem = slot->req->part.len;
-        if (req_part->arg_word != 0) {
+        slot->dmaBuf = heap_alloc(0x1000, 9);
+        slot->romPos = drive_slot_entries[handle->groupIdx].baseOffset + handle->file->offset;
+        slot->dmaOff = 0;
+        odd = handle->file->packedSize & 1;
+        slot->oddFlag = odd;
+        slot->dmaRem = (((u32)(handle->file->packedSize + 1)) >> 1) * 2;
+        slot->lastDma = 0;
+        slot->outPos = 0;
+        slot->prevTotalOut = 0;
+        slot->outRem = slot->req->body.read.len;
+        if (req_part->offset != 0) {
             slot->flags |= 0x1000;
         } else {
             slot->flags |= 0x0200;
         }
         slot->zalloc = NULL;
         slot->zfree = NULL;
-        slot->z_opaque = NULL;
-        inflateInit_(&slot->next_in, inst_rec_table_author_ptr_value, 0x38);
+        slot->zOpaque = NULL;
+        inflateInit_(&slot->nextIn, inst_rec_table_author_ptr_value, 0x38);
     }
 
     if (slot->flags & 0x2000) {
-        DriveRingReq_u6 *r2 = slot->req;
-        u32 out_pos = slot->out_pos;
-        u32 target = r2->part.arg_word;
-        u32 req_len = r2->part.len;
+        GsysResRequest *r2 = slot->req;
+        u32 out_pos = slot->outPos;
+        u32 target = r2->body.read.offset;
+        u32 req_len = r2->body.read.len;
         if (out_pos < target) {
             s32 ok;
             if (!(slot->flags & 0x0800)) {
-u32 diff = target - out_pos; u32 rem; if (diff > req_len) rem = req_len; else rem = diff; slot->chunk_len = rem; if (rem >= 0x1001U) slot->chunk_len = 0x1000U;
-                slot->next_out = slot->req->part.buf;
-                slot->avail_out = slot->chunk_len;
+u32 diff = target - out_pos; u32 rem; if (diff > req_len) rem = req_len; else rem = diff; slot->chunkLen = rem; if (rem >= 0x1001U) slot->chunkLen = 0x1000U;
+                slot->nextOut = slot->req->body.read.buf;
+                slot->availOut = slot->chunkLen;
             } else {
                 slot->flags &= 0xF7FF;
             }
             if (slot->flags & 0x0400) {
                 slot->flags &= 0xFBFF;
-                slot->next_out = slot->req->part.buf;
-                slot->avail_out = slot->chunk_len;
+                slot->nextOut = slot->req->body.read.buf;
+                slot->availOut = slot->chunkLen;
             }
-            ok = (u32)inflate(&slot->next_in, 1) < 2U;
-            slot->out_pos += slot->total_out - slot->prev_total_out;
-            slot->prev_total_out = slot->total_out;
+            ok = (u32)inflate(&slot->nextIn, 1) < 2U;
+            slot->outPos += slot->totalOut - slot->prevTotalOut;
+            slot->prevTotalOut = slot->totalOut;
             if (ok) {
-                if (slot->avail_in == 0) {
-                    if (slot->avail_out != 0) {
+                if (slot->availIn == 0) {
+                    if (slot->availOut != 0) {
                         slot->flags |= 0x0800;
                     }
                     slot->flags &= 0xDFFF;
                 }
-                if (slot->avail_out == 0) {
-                    slot->next_out = slot->req->part.buf;
-                    slot->avail_out = slot->chunk_len;
+                if (slot->availOut == 0) {
+                    slot->nextOut = slot->req->body.read.buf;
+                    slot->availOut = slot->chunkLen;
                 }
-                if (slot->out_pos >= target) {
+                if (slot->outPos >= target) {
                     slot->flags |= 0x0200;
                 }
                 return 0;
@@ -712,25 +564,25 @@ u32 diff = target - out_pos; u32 rem; if (diff > req_len) rem = req_len; else re
             s32 zret;
             if (slot->flags & 0x0200) {
                 slot->flags &= 0xFDFF;
-                slot->next_out = slot->req->part.buf;
+                slot->nextOut = slot->req->body.read.buf;
             }
-            if (slot->avail_out == 0) {
-                u32 rem = slot->out_rem;
+            if (slot->availOut == 0) {
+                u32 rem = slot->outRem;
                 if (rem >= 0x1001U) {
                     rem = 0x1000U;
                 }
-                slot->avail_out = rem;
+                slot->availOut = rem;
             }
-            zret = inflate(&slot->next_in, 1);
-            slot->out_rem -= slot->total_out - slot->prev_total_out;
-            slot->out_pos += slot->total_out - slot->prev_total_out;
-            slot->prev_total_out = slot->total_out;
+            zret = inflate(&slot->nextIn, 1);
+            slot->outRem -= slot->totalOut - slot->prevTotalOut;
+            slot->outPos += slot->totalOut - slot->prevTotalOut;
+            slot->prevTotalOut = slot->totalOut;
             if ((u32)zret < 2U) {
-                if (slot->avail_in == 0) {
+                if (slot->availIn == 0) {
                     slot->flags &= 0xDFFF;
                 }
                 if (zret != 0) {
-                    inflateEnd(&slot->next_in);
+                    inflateEnd(&slot->nextIn);
                     return 1;
                 }
                 return 0;
@@ -739,22 +591,22 @@ u32 diff = target - out_pos; u32 rem; if (diff > req_len) rem = req_len; else re
     }
 
     if (!(slot->flags & 0x8000)) {
-        u32 rem = slot->dma_rem;
+        u32 rem = slot->dmaRem;
         slot->flags |= 0x8000;
         if (rem >= 0x1000U) {
-            slot->last_dma = 0x1000U;
+            slot->lastDma = 0x1000U;
         } else {
-            slot->last_dma = rem;
+            slot->lastDma = rem;
         }
-        slot->dma_slot = drive_dma_read_slot_request(slot->rom_pos + slot->dma_off, slot->buf48, slot->last_dma);
-        slot->dma_rem -= slot->last_dma;
-        if (slot->dma_rem == 0 && slot->odd_flag != 0) {
-            slot->last_dma -= 1;
+        slot->dmaSlot = drive_dma_read_slot_request(slot->romPos + slot->dmaOff, slot->dmaBuf, slot->lastDma);
+        slot->dmaRem -= slot->lastDma;
+        if (slot->dmaRem == 0 && slot->oddFlag != 0) {
+            slot->lastDma -= 1;
         }
-        slot->dma_off += slot->last_dma;
-        slot->next_in = (u8 *)slot->buf48;
-        slot->avail_in = slot->last_dma;
-    } else if (drive_dma_single_chunk_step(slot->dma_slot) == 1) {
+        slot->dmaOff += slot->lastDma;
+        slot->nextIn = (u8 *)slot->dmaBuf;
+        slot->availIn = slot->lastDma;
+    } else if (drive_dma_single_chunk_step(slot->dmaSlot) == 1) {
         slot->flags = (slot->flags & 0x7FFF) | 0x2000;
     }
     return 0;
@@ -762,9 +614,9 @@ u32 diff = target - out_pos; u32 rem; if (diff > req_len) rem = req_len; else re
 
 void drive_task_ring_worker_loop(s32 *arg0) {
     extern void *drive_sync_wait_result(s32);
-    extern s32 drive_completion_release(s32, s32, DriveReply_u7 *, s32);
-    extern DriveRingSlot_u7 g_drive_task_ring_slots[8];
-    extern DriveHandle_u7 drive_handle_table[16];
+    extern s32 drive_completion_release(s32, s32, GsysResReply *, s32);
+    extern GsysResJob g_drive_task_ring_slots[8];
+    extern GsysResSlot drive_handle_table[16];
 
     s32 i;
     u8 busy;
@@ -793,7 +645,7 @@ void drive_task_ring_worker_loop(s32 *arg0) {
                 busy = 1;
             }
             {
-                DriveRingSlot_u7 *slot = &g_drive_task_ring_slots[drive_worker_head_index];
+                GsysResJob *slot = &g_drive_task_ring_slots[drive_worker_head_index];
                 if (slot->active == 1) {
                     switch (slot->kind) {
                     case 0:
@@ -804,12 +656,12 @@ void drive_task_ring_worker_loop(s32 *arg0) {
                         break;
                     case 1:
                         done = 1;
-                        drive_handle_table[slot->req->handle_idx].active = 0;
+                        drive_handle_table[slot->req->body.close.handleIdx].active = 0;
                         break;
                     case 2:
                         done = inst_rec_table_author_family(&read_status);
                         if ((u8)done == 1) {
-                            heap_free(slot->buf48);
+                            heap_free(slot->dmaBuf);
                             slot->req->reply->result = read_status;
                         }
                         break;
@@ -833,10 +685,10 @@ void drive_task_ring_worker_loop(s32 *arg0) {
 
 u8 spawn_boot_asset_tasks(s32 arg0) {
     extern void osSendMesg(void *, s32, s32);
-    extern OSMesgQueue spawn_boot_asset_tasks_msgq[8];
+    extern GsysMsgQ spawn_boot_asset_tasks_msgq[8];
     extern void *drive_dir_table_base;
-    extern DriveSlot_u8 drive_slot_entries[4];
-    extern FileHandle drive_handle_table[16];
+    extern GsysResGroup drive_slot_entries[4];
+    extern GsysResSlot drive_handle_table[16];
     extern u32 drive_dir_entry_count;
     extern s32 drive_blob_data_base;
     extern void *g_drive_cache_arena_base;
@@ -883,8 +735,8 @@ u8 spawn_boot_asset_tasks(s32 arg0) {
 
 s32 drive_mount_load(u8 *arg0) {
     extern s32 drive_dir_entry_count;
-    extern DriveDirEntry_u9 *drive_dir_table_base;
-    extern DriveSlot_u9 drive_slot_entries[4];
+    extern GsysRootDirEntry *drive_dir_table_base;
+    extern GsysResGroup drive_slot_entries[4];
     extern u32 drive_blob_data_base;
 
     s32 i;
@@ -896,14 +748,14 @@ s32 drive_mount_load(u8 *arg0) {
     void *buf;
     s32 req;
     u32 base;
-    DriveSlot_u9 *ds;
+    GsysResGroup *ds;
 
     for (i = 0; i < drive_dir_entry_count; i++) {
         if (string_compare_strlen_bound(drive_dir_table_base[i].name, arg0) == 0) {
             break;
         }
     }
-    off = drive_dir_table_base[i].blob_off;
+    off = drive_dir_table_base[i].blobOff;
     for (slot = 0; slot < 4; slot++) {
         if (drive_slot_entries[slot].active == 0) {
             break;
@@ -911,28 +763,28 @@ s32 drive_mount_load(u8 *arg0) {
     }
     hdr = (u32 *)heap_alloc(8, 9);
     ds = &drive_slot_entries[slot];
-    if (drive_dir_table_base[i].entry_state == 0) {
+    if (drive_dir_table_base[i].entryState == 0) {
         req = drive_dma_read_slot_request(drive_blob_data_base + off, hdr, 8);
         drive_dma_remainder_chunk_pump(req);
         d_off = hdr[0];
         d_sz = hdr[1] & 0x7FFFFFFF;
         heap_free(hdr);
-        ds->image_buf = heap_alloc(d_sz, 9);
+        ds->imageBuf = heap_alloc(d_sz, 9);
         ds->active = 1;
-        ds->blob_base = drive_blob_data_base + off;
-        ds->f0[0] = 0;
-        ds->f20[0] = 0;
-        ds->node_count = d_sz >> 5;
-        ds->read_inhibit = 0;
-        req = drive_dma_read_slot_request(drive_blob_data_base + off + d_off, ds->image_buf, d_sz);
+        ds->baseOffset = drive_blob_data_base + off;
+        ds->groupName[0] = 0;
+        ds->dirPrefix[0] = 0;
+        ds->nodeCount = d_sz >> 5;
+        ds->readInhibit = 0;
+        req = drive_dma_read_slot_request(drive_blob_data_base + off + d_off, ds->imageBuf, d_sz);
         drive_dma_remainder_chunk_pump(req);
     }
     return slot;
 }
 
 s32 drive_mount_release(s32 arg0) {
-    extern DriveSlot_u10 drive_slot_entries[4];
-    extern FileHandle_u10 drive_handle_table[16];
+    extern GsysResGroup drive_slot_entries[4];
+    extern GsysResSlot drive_handle_table[16];
 
     u32 j;
     if (arg0 == -1) {
@@ -940,35 +792,35 @@ s32 drive_mount_release(s32 arg0) {
         for (i = 0; i < 4; i++) {
             if (drive_slot_entries[i].active == 1) {
                 for (j = 0; j < 16; j++) {
-                    if (drive_handle_table[j].active == 1 && drive_handle_table[j].drive == i) {
+                    if (drive_handle_table[j].active == 1 && (u32)drive_handle_table[j].groupIdx == i) {
                         drive_handle_table[j].active = 0;
                     }
                 }
-                heap_free(drive_slot_entries[i].buf);
+                heap_free(drive_slot_entries[i].imageBuf);
                 drive_slot_entries[i].active = 0;
             }
         }
     } else {
-        DriveSlot_u10 *m = &drive_slot_entries[arg0];
+        GsysResGroup *m = &drive_slot_entries[arg0];
         for (j = 0; j < 16; j++) {
-            if (drive_handle_table[j].active == 1 && drive_handle_table[j].drive == (u32)arg0) {
+            if (drive_handle_table[j].active == 1 && (u32)drive_handle_table[j].groupIdx == (u32)arg0) {
                 drive_handle_table[j].active = 0;
             }
         }
-        heap_free(m->buf);
+        heap_free(m->imageBuf);
         m->active = 0;
     }
     return 1;
 }
 
-static __inline__ void *find_drive_entry_u11(s32 *drive_idx, u8 *name) {
-    extern DriveSlot_u11 drive_slot_entries[4];
+static __inline__ GsysResEntry *find_res_entry(s32 *drive_idx, u8 *name) {
+    extern GsysResGroup drive_slot_entries[4];
 
     if (*drive_idx == -1) {
         u32 i;
         for (i = 0; i < 4; i++) {
             if (drive_slot_entries[i].active) {
-                void *ent = dir_tree_find_entry_by_name(i, name, 0);
+                GsysResEntry *ent = dir_tree_find_entry_by_name(i, name, 0);
                 if (ent != NULL) {
                     *drive_idx = i;
                     return ent;
@@ -980,29 +832,29 @@ static __inline__ void *find_drive_entry_u11(s32 *drive_idx, u8 *name) {
     return dir_tree_find_entry_by_name(*drive_idx, name, 0);
 }
 
-s32 drive_ring_post_open(s32 arg0, DriveReply_u11 *arg1, s32 arg2, u8 *arg3, u16 arg4) {
-    extern DriveReply_u11 *drive_sync_wait_result(s32);
-    extern s32 drive_completion_release(s32, s32, ResMsg *, s32);
-    extern s32 gsys_PutbackMsg(s32, DriveReply_u11 *);
-    extern ResMsg drive_cmd_stage_records_tbl[];
+s32 drive_ring_post_open(s32 arg0, GsysResReply *arg1, s32 arg2, u8 *arg3, u16 arg4) {
+    extern GsysResReply *drive_sync_wait_result(s32);
+    extern s32 drive_completion_release(s32, s32, GsysResRequest *, s32);
+    extern s32 gsys_PutbackMsg(s32, GsysResReply *);
+    extern GsysResRequest drive_cmd_stage_records_tbl[];
 
-    DriveReply_u11 reply;
-    void *ent;
+    GsysResReply reply;
+    GsysResEntry *ent;
     s32 idx;
-    DriveReply_u11 *recv;
+    GsysResReply *recv;
 
-    ent = find_drive_entry_u11(&arg2, arg3);
+    ent = find_res_entry(&arg2, arg3);
     if (ent == NULL) {
         return 0;
     }
     idx = drive_cmd_slot_index_w;
     drive_cmd_slot_index_w = (drive_cmd_slot_index_w + 1) % 8;
     drive_free_slot_count--;
-    (&drive_cmd_stage_records_tbl[idx])->op = 0x8000;
+    (&drive_cmd_stage_records_tbl[idx])->hdr.op = 0x8000;
     (&drive_cmd_stage_records_tbl[idx])->task = arg0;
-    (&drive_cmd_stage_records_tbl[idx])->entry = ent;
-    (&drive_cmd_stage_records_tbl[idx])->flags = arg4;
-    (&drive_cmd_stage_records_tbl[idx])->drive_idx = arg2;
+    (&drive_cmd_stage_records_tbl[idx])->body.open.entry = ent;
+    (&drive_cmd_stage_records_tbl[idx])->body.open.flags = arg4;
+    (&drive_cmd_stage_records_tbl[idx])->body.open.driveIdx = arg2;
     if (arg1 == NULL) {
         (&drive_cmd_stage_records_tbl[idx])->reply = &reply;
         reply.status = 0x80FF;
@@ -1025,21 +877,20 @@ s32 drive_ring_post_open(s32 arg0, DriveReply_u11 *arg1, s32 arg2, u8 *arg3, u16
 s32 gsys_UnloadResource(s32 arg0, s32 arg1)
 {
     extern u16 *drive_sync_wait_result(s32);
-    extern s32 drive_completion_release(s32, s32, ResMsg_u12 *, s32);
+    extern s32 drive_completion_release(s32, s32, GsysResRequest *, s32);
     extern s32 gsys_PutbackMsg(s32, u16 *);
-    extern ResMsg_u12 drive_cmd_stage_records_tbl[];
+    extern GsysResRequest drive_cmd_stage_records_tbl[];
 
   u16 reply[10];
-  ResMsg_u12 *msg;
   u16 *recv;
   s32 idx;
   idx = drive_cmd_slot_index_w;
   drive_cmd_slot_index_w = (drive_cmd_slot_index_w + 1) % 8;
   ;
-  (&drive_cmd_stage_records_tbl[idx])->type = 0x8001;
-  (&drive_cmd_stage_records_tbl[idx])->reply = reply;
+  (&drive_cmd_stage_records_tbl[idx])->hdr.op = 0x8001;
+  (&drive_cmd_stage_records_tbl[idx])->reply = (GsysResReply *)reply;
   (&drive_cmd_stage_records_tbl[idx])->task = arg0;
-  (&drive_cmd_stage_records_tbl[idx])->handle = arg1;
+  (&drive_cmd_stage_records_tbl[idx])->body.close.handleIdx = arg1;
   reply[0] = 0x80FF;
   drive_free_slot_count--;
   drive_completion_release(arg0, drive_ring_handle, &drive_cmd_stage_records_tbl[idx], 1);
@@ -1056,50 +907,31 @@ s32 gsys_UnloadResource(s32 arg0, s32 arg1)
   return 1;
 }
 
-static __inline__ DirNode_u13 *find_drive_entry_u13(s32 *drive_idx, u8 *name) {
-    extern DriveSlot_u13 drive_slot_entries[4];
-
-    if (*drive_idx == -1) {
-        u32 i;
-        for (i = 0; i < 4; i++) {
-            if (drive_slot_entries[i].active) {
-                DirNode_u13 *ent = dir_tree_find_entry_by_name(i, name, 0);
-                if (ent != NULL) {
-                    *drive_idx = i;
-                    return ent;
-                }
-            }
-        }
-        return NULL;
-    }
-    return dir_tree_find_entry_by_name(*drive_idx, name, 0);
-}
-
 u32 drive_entry_stored_size(s32 drive_idx, u8 *name) {
-    extern DriveSlot_u13 drive_slot_entries[4];
+    extern GsysResGroup drive_slot_entries[4];
 
-    DirNode_u13 *ent = find_drive_entry_u13(&drive_idx, name);
+    GsysResEntry *ent = find_res_entry(&drive_idx, name);
     u32 pad;
     if (ent == NULL) {
         return 0;
     }
     pad = 0;
-    if (drive_slot_entries[drive_idx].read_inhibit != 0) {
-        if (ent->stored_size != 0xFFFFFFFFU) {
+    if (drive_slot_entries[drive_idx].readInhibit != 0) {
+        if ((u32)ent->packedSize != 0xFFFFFFFFU) {
             pad = ((ent->flags & 0x44) == 0) << 6;
         }
     }
     if (!(ent->flags & 4)) {
-        return ent->uncomp_size + pad;
+        return ent->size + pad;
     }
-    return ent->stored_size + pad;
+    return (u32)ent->packedSize + pad;
 }
 
 s32 drive_ring_post_read(s32 arg0, u16 *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     extern u16 *drive_sync_wait_result(s32);
-    extern s32 drive_completion_release(s32, s32, ResMsg_u14 *, s32);
+    extern s32 drive_completion_release(s32, s32, GsysResRequest *, s32);
     extern s32 gsys_PutbackMsg(s32, u16 *);
-    extern ResMsg_u14 drive_cmd_stage_records_tbl[];
+    extern GsysResRequest drive_cmd_stage_records_tbl[];
 
     u16 reply[10];
     s32 idx;
@@ -1108,14 +940,14 @@ s32 drive_ring_post_read(s32 arg0, u16 *arg1, s32 arg2, s32 arg3, s32 arg4, s32 
     idx = drive_cmd_slot_index_w;
     drive_cmd_slot_index_w = (drive_cmd_slot_index_w + 1) % 8;
     drive_free_slot_count--;
-    (&drive_cmd_stage_records_tbl[idx])->type = 0x8002;
+    (&drive_cmd_stage_records_tbl[idx])->hdr.op = 0x8002;
     (&drive_cmd_stage_records_tbl[idx])->task = arg0;
-    (&drive_cmd_stage_records_tbl[idx])->f18 = arg2;
-    (&drive_cmd_stage_records_tbl[idx])->f1c = arg3;
-    (&drive_cmd_stage_records_tbl[idx])->f20 = arg4;
-    (&drive_cmd_stage_records_tbl[idx])->f24 = arg5;
+    (&drive_cmd_stage_records_tbl[idx])->body.read.handleIdx = arg2;
+    (&drive_cmd_stage_records_tbl[idx])->body.read.offset = (u32)arg3;
+    (&drive_cmd_stage_records_tbl[idx])->body.read.len = (u32)arg4;
+    (&drive_cmd_stage_records_tbl[idx])->body.read.buf = (u8 *)arg5;
     if (arg1 == NULL) {
-        (&drive_cmd_stage_records_tbl[idx])->reply = reply;
+        (&drive_cmd_stage_records_tbl[idx])->reply = (GsysResReply *)reply;
         reply[0] = 0x80FF;
         drive_completion_release(arg0, drive_ring_handle, &drive_cmd_stage_records_tbl[idx], 1);
         do {
@@ -1131,7 +963,7 @@ s32 drive_ring_post_read(s32 arg0, u16 *arg1, s32 arg2, s32 arg3, s32 arg4, s32 
     {
         s32 dst = drive_ring_handle;
         *arg1 = 0xFFFF;
-        (&drive_cmd_stage_records_tbl[idx])->reply = arg1;
+        (&drive_cmd_stage_records_tbl[idx])->reply = (GsysResReply *)arg1;
         drive_completion_release(arg0, dst, &drive_cmd_stage_records_tbl[idx], 1);
     }
     return 0;
@@ -1159,27 +991,27 @@ s32 gsys_ShutdownResourceManager(void) {
 }
 
 s32 drive_mount_set_dir(s32 arg0, u8 *arg1) {
-    extern DriveSlot_u19 drive_slot_entries[];
+    extern GsysResGroup drive_slot_entries[];
 
     if (arg0 == -1) {
         return 0;
     }
     if (arg1 != NULL) {
-        name_table_entry_walk(drive_slot_entries[arg0].name, arg1);
+        name_table_entry_walk(drive_slot_entries[arg0].dirPrefix, arg1);
     } else {
-        drive_slot_entries[arg0].name[0] = 0;
+        drive_slot_entries[arg0].dirPrefix[0] = 0;
     }
     return 1;
 }
 
-static __inline__ ResEntry *find_res(u32 *slot, u32 id) {
-    extern Slot80 drive_slot_entries[4];
+static __inline__ GsysResEntry *find_res_entry_dir(u32 *slot, u32 id, s32 searchMode) {
+    extern GsysResGroup drive_slot_entries[4];
 
     if (*slot == -1U) {
         u32 i;
         for (i = 0; i < 4; i++) {
             if (drive_slot_entries[i].active) {
-                ResEntry *e = dir_tree_find_entry_by_name(i, id, 1);
+                GsysResEntry *e = dir_tree_find_entry_by_name(i, (u8 *)id, searchMode);
                 if (e != NULL) {
                     *slot = i;
                     return e;
@@ -1188,46 +1020,27 @@ static __inline__ ResEntry *find_res(u32 *slot, u32 id) {
         }
         return NULL;
     }
-    return dir_tree_find_entry_by_name(*slot, id, 1);
+    return dir_tree_find_entry_by_name(*slot, (u8 *)id, searchMode);
 }
 
 s32 drive_entry_kind_lookup(u32 arg0, u32 arg1) {
-    ResEntry *e = find_res(&arg0, arg1);
+    GsysResEntry *e = find_res_entry_dir(&arg0, arg1, 1);
     if (e == NULL) {
         return 0;
     }
-    if (e->unkC & 0x80) {
+    if (e->flags & 0x80) {
         return 2;
     }
     return 1;
 }
 
-static __inline__ ResEntry *find_res_u21(u32 *slot, u32 id) {
-    extern Slot80 drive_slot_entries[4];
-
-    if (*slot == -1U) {
-        u32 i;
-        for (i = 0; i < 4; i++) {
-            if (drive_slot_entries[i].active) {
-                ResEntry *e = dir_tree_find_entry_by_name(i, id, 0);
-                if (e != NULL) {
-                    *slot = i;
-                    return e;
-                }
-            }
-        }
-        return NULL;
-    }
-    return dir_tree_find_entry_by_name(*slot, id, 0);
-}
-
 s32 drive_entry_size_field_select(u32 arg0, u32 arg1) {
-    ResEntry *e = find_res_u21(&arg0, arg1);
+    GsysResEntry *e = find_res_entry_dir(&arg0, arg1, 0);
     if (e != NULL) {
-        if (e->unkC & 4) {
-            return e->unk8;
+        if (e->flags & 4) {
+            return e->packedSize;
         }
-        return e->unk4;
+        return (s32)e->size;
     }
     return 0;
 }
@@ -1323,10 +1136,10 @@ s32 drive_stub_return_zero(void) {
 }
 
 s32 drive_handle_position_compute(s32 arg0) {
-    extern ElemB drive_slot_entries[];
-    extern ElemA drive_handle_table[];
+    extern GsysResGroup drive_slot_entries[];
+    extern GsysResSlot drive_handle_table[];
 
-    return drive_slot_entries[drive_handle_table[arg0].f10].f44 + *drive_handle_table[arg0].f4;
+    return drive_slot_entries[drive_handle_table[arg0].groupIdx].baseOffset + drive_handle_table[arg0].file->offset;
 }
 
 u8 get_drive_dma_busy_flag(void) {

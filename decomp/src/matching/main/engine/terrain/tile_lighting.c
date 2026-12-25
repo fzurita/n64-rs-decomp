@@ -1,219 +1,12 @@
-/* Merged Pure-C TU: main/text2/tu_80040ad0 (12 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: main/engine/terrain/tile_lighting (12 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "f5_fpu_intrinsics.h"
 
-typedef struct {
-    u16 unk0;
-    u16 next;
-    u16 unk4;
-    u16 unk6;
-    u16 unk8;
-    u16 items[5];
-    u16 flags;
-    u16 state;
-    u8 pad18[0xB8 - 0x18];
-} ThingB8;
 typedef struct {
     f32 x;
     f32 y;
     f32 z;
 } Vec3f;
-typedef struct {
-    u16 f0;
-    u8 flags;
-    s8 minH;
-    s8 maxH;
-    s8 h[25];
-} Tile1E;
-typedef struct {
-    u8 pad0[0xA];
-    u16 normIdx;
-    u8 padC[8];
-    u16 flags;
-    u16 f16;
-    s16 tx;
-    s16 ty;
-} ThingB8_u1;
-typedef struct {
-    u16 *map;
-    Tile1E *tiles;
-    u8 pad8[8];
-    f32 scale;
-    u8 pad14[0x24];
-    u16 width;
-    u16 height;
-} MapState;
-typedef struct {
-    u8 pad0[5];
-    s8 h[25];
-} TileInfo;
-typedef struct {
-    u16 *grid;
-    TileInfo *tiles;
-    u8 pad8[8];
-    f32 scaleY;
-    u8 pad14[0x24];
-    u16 width;
-    u16 height;
-} WorldMap;
-typedef struct {
-    u8 pad0[0xC];
-    u16 normSlot;
-    u8 padE[6];
-    u16 flags;
-    u16 pad16;
-    s16 tx;
-    s16 tz;
-} CacheTile;
-typedef struct {
-    u8 pad0[0xA];
-    u16 normSlot[5];
-    u16 flags;
-    u16 pad16;
-    s16 tx;
-    s16 tz;
-} CacheTile_u3;
-typedef struct {
-    u8 r;
-    u8 g;
-    u8 b;
-    u8 a;
-} Color;
-typedef struct {
-    f32 r;
-    f32 g;
-    f32 b;
-    u8 padC[2];
-    u8 isBox;
-    u8 padF;
-    Vec3f pos;
-    f32 radius;
-} Light;
-typedef struct {
-    u8 pad0[0x3C];
-    f32 ambR;
-    f32 ambG;
-    f32 ambB;
-    Light *sun;
-} WorldMap_u4;
-typedef struct {
-    u16 prev;
-    u16 next;
-    u16 kind;
-    u16 pad6;
-    void *ptr;
-} LinkNode;
-typedef struct {
-    u8 pad0[8];
-    u16 *cells;
-    u8 padC[4];
-    f32 scaleY;
-    u8 pad14[0x24];
-    u16 width;
-    u16 height;
-} WorldMap_u5;
-typedef struct {
-    u8 pad0[0xA];
-    u16 normSlot[5];
-    u16 flags;
-    u16 pad16;
-    s16 tx;
-    s16 tz;
-    u8 pad1C[0x14];
-    u8 lod;
-    u8 pad31[0x13];
-    s8 *heights;
-    Color *colorPtr;
-    u8 pad4C[8];
-    Color colors[25];
-} CacheTile_u5;
-typedef struct {
-    u8 pad0[3];
-    s8 minH;
-    s8 maxH;
-    u8 pad5[0x19];
-} TileInfo_u6;
-typedef struct {
-    u16 *tileGrid;
-    TileInfo_u6 *tiles;
-    u16 *cellHeads;
-    u32 padC;
-    f32 heightScale;
-    u8 pad14[0x24];
-    u16 width;
-    u16 height;
-} WorldMap_u6;
-typedef struct {
-    u16 prev;
-    u16 next;
-    u16 type;
-    s16 cell;
-    void *obj;
-} LightNode;
-typedef struct {
-    u8 pad0[0xE];
-    u8 isBox;
-    u8 padF;
-    f32 x;
-    f32 y;
-    f32 z;
-    f32 radius;
-} LightObj;
-typedef struct {
-    f32 r;
-    f32 g;
-    f32 b;
-    f32 fC;
-    f32 x;
-    f32 y;
-    f32 z;
-    f32 radius;
-} Light_u7;
-typedef struct {
-    u8 pad0[0x10];
-    f32 scaleY;
-} WorldMap_u8;
-typedef struct {
-    u8 pad0[8];
-    u16 parentIdx;
-    u16 normSlot[5];
-    u16 flags;
-    u16 pad16;
-    s16 tx;
-    s16 tz;
-    u16 pad1C;
-    u16 linkIdx;
-    u8 pad20[0x10];
-    u8 lod;
-    u8 pad31[0x13];
-    s8 *heights;
-    Color *colorPtr;
-    u8 pad4C[8];
-    Color colors[25];
-} CacheTile_u8;
-typedef struct {
-    u8 pad0[3];
-    s8 minH;
-    s8 maxH;
-    u8 pad5[0x19];
-} TileInfo_u9;
-typedef struct {
-    u16 *tileGrid;
-    TileInfo_u9 *tiles;
-    u16 *cellHeads;
-    u32 padC;
-    f32 heightScale;
-    u8 pad14[0x24];
-    u16 width;
-    u16 height;
-} WorldMap_u9;
-typedef struct {
-    u8 pad0[0x10];
-    f32 x;
-    f32 y;
-    f32 z;
-    f32 radius;
-} LightObj_u9;
 typedef struct {
     u8 r;
     u8 g;
@@ -221,18 +14,66 @@ typedef struct {
     u8 a;
 } Color4;
 typedef struct {
+    u16 anim;
+    u8 flags;
+    s8 minH;
+    s8 maxH;
+    s8 h[25];
+} TileRec;
+typedef struct {
+    f32 r;
+    f32 g;
+    f32 b;
+    u8 type;
+    u8 negative;
+    u8 isBox;
+    u8 padF;
+    Vec3f pos;
+    f32 radius;
+} TileLight;
+typedef struct {
+    u16 *tiles;
+    TileRec *recs;
+    u16 *cellHeads;
+    u32 tcache;
+    f32 heightScale;
+    Vec3f origin;
+    u8 pad20[0x18];
+    u16 width;
+    u16 height;
+    f32 ambR;
+    f32 ambG;
+    f32 ambB;
+    TileLight *sun;
+} WorldMap;
+typedef struct {
     u16 prev;
     u16 next;
-    u16 pad4;
+    u16 kind;
     u16 cell;
-    u32 pad8;
-} LightNode_u10;
+    void *ptr;
+} MapNode;
 typedef struct {
-    u8 pad0[8];
-    u16 *cellHeads;
-    u8 padC[8];
-    Vec3f origin;
-} WorldMap_u10;
+    u16 prev;
+    u16 next;
+    u16 prevCopy;
+    u16 nextCopy;
+    u16 owner;
+    u16 norm[5];
+    u16 flags;
+    u16 index;
+    s16 tx;
+    s16 tz;
+    u16 anim;
+    u16 mapNode;
+    u8 pad20[0x10];
+    u8 lod;
+    u8 pad31[0x13];
+    s8 *heights;
+    Color4 *colorPtr;
+    u8 pad4C[8];
+    Color4 colors[25];
+} CachedTile;
 typedef struct {
     Vec3f pos;
     f32 radius;
@@ -249,9 +90,9 @@ typedef struct {
 } LightParams;
 typedef struct {
     Vec3f color;
-    u8 unkC;
+    u8 type;
     u8 padD;
-    u8 unkE;
+    u8 isBox;
     u8 padF;
     Vec3f pos;
     f32 radius;
@@ -270,24 +111,12 @@ typedef struct {
     u8 pad8[0xE];
     u16 id;
 } GameObj;
-typedef struct {
-    u8 pad0[8];
-    u16 unk8;
-    u8 padA[0xA];
-    u16 flags;
-    u8 pad16[0x1A];
-    u8 unk30;
-    u8 pad31[0x17];
-    void *unk48;
-    u8 pad4C[8];
-    u8 unk54[0xB8 - 0x54];
-} ThingB8_u11;
 
 extern u16 *cnorm_free;
 extern u16 g_CnormFreeCount;
 extern Vec3f *cnorm_pool;
 extern u16 g_MapNodeFree;
-extern Color (*g_DynColorBuf)[25];
+extern Color4 (*g_DynColorBuf)[25];
 extern s32 g_DynColorFree;
 extern u16 g_ObjListLights;
 
@@ -295,22 +124,22 @@ extern void actor_list_add(u16, GameObj *);
 extern void actor_destroy(u16);
 
 s32 TileNorm_Reclaim(void) {
-    extern ThingB8 *cached_tiles_pool;
+    extern CachedTile *cached_tiles_pool;
 
-    ThingB8 *cur = &cached_tiles_pool[cached_tiles_pool[3].next];
+    CachedTile *cur = &cached_tiles_pool[cached_tiles_pool[3].next];
 
     while (g_CnormFreeCount < 10) {
-        if (cur->state == 4) {
+        if (cur->index == 4) {
             return 0;
         }
-        if ((cur->unk6 == 0xFFFF || cur->unk8 != 0xFFFF) && !(cur->flags & 0x40) && cur->items[0] != 0) {
+        if ((cur->nextCopy == 0xFFFF || cur->owner != 0xFFFF) && !(cur->flags & 0x40) && cur->norm[0] != 0) {
             s32 i;
-            for (i = 0; cur->items[i] != 0; i++) {
+            for (i = 0; cur->norm[i] != 0; i++) {
                 if (i >= 5) {
                     break;
                 }
-                cnorm_free[g_CnormFreeCount++] = cur->items[i];
-                cur->items[i] = 0;
+                cnorm_free[g_CnormFreeCount++] = cur->norm[i];
+                cur->norm[i] = 0;
             }
             cur->flags |= 3;
         }
@@ -319,20 +148,20 @@ s32 TileNorm_Reclaim(void) {
     return 1;
 }
 
-void TileNorm_Corners(ThingB8_u1 *arg0, MapState *arg1) {
-    s32 cell = arg0->tx + arg0->ty * arg1->width;
-    s8 *center = arg1->tiles[arg1->map[cell] & 0x1FFF].h;
-    f32 ny = 256.0f / arg1->scale;
+void TileNorm_Corners(CachedTile *arg0, WorldMap *arg1) {
+    s32 cell = arg0->tx + arg0->tz * arg1->width;
+    s8 *center = arg1->recs[arg1->tiles[cell] & 0x1FFF].h;
+    f32 ny = 256.0f / arg1->heightScale;
 
-    if (arg0->normIdx == 0) {
+    if (arg0->norm[0] == 0) {
         if (g_CnormFreeCount == 0 && !TileNorm_Reclaim()) {
             return;
         }
-        arg0->normIdx = cnorm_free[--g_CnormFreeCount];
+        arg0->norm[0] = cnorm_free[--g_CnormFreeCount];
     }
 
     {
-        Vec3f *out = &cnorm_pool[arg0->normIdx];
+        Vec3f *out = &cnorm_pool[arg0->norm[0]];
         s8 *left;
         s8 *right;
         s8 *up;
@@ -343,24 +172,24 @@ void TileNorm_Corners(ThingB8_u1 *arg0, MapState *arg1) {
         f32 len;
 
         if (arg0->tx > 0) {
-            left = arg1->tiles[arg1->map[cell - 1] & 0x1FFF].h;
+            left = arg1->recs[arg1->tiles[cell - 1] & 0x1FFF].h;
         } else {
-            left = arg1->tiles[arg1->map[cell] & 0x1FFF].h;
+            left = arg1->recs[arg1->tiles[cell] & 0x1FFF].h;
         }
         if (arg0->tx < arg1->width - 1) {
-            right = arg1->tiles[arg1->map[cell + 1] & 0x1FFF].h;
+            right = arg1->recs[arg1->tiles[cell + 1] & 0x1FFF].h;
         } else {
-            right = arg1->tiles[arg1->map[cell] & 0x1FFF].h;
+            right = arg1->recs[arg1->tiles[cell] & 0x1FFF].h;
         }
-        if (arg0->ty > 0) {
-            up = arg1->tiles[arg1->map[cell - arg1->width] & 0x1FFF].h;
+        if (arg0->tz > 0) {
+            up = arg1->recs[arg1->tiles[cell - arg1->width] & 0x1FFF].h;
         } else {
-            up = arg1->tiles[arg1->map[cell] & 0x1FFF].h;
+            up = arg1->recs[arg1->tiles[cell] & 0x1FFF].h;
         }
-        if (arg0->ty < arg1->height - 1) {
-            down = arg1->tiles[arg1->map[cell + arg1->width] & 0x1FFF].h;
+        if (arg0->tz < arg1->height - 1) {
+            down = arg1->recs[arg1->tiles[cell + arg1->width] & 0x1FFF].h;
         } else {
-            down = arg1->tiles[arg1->map[cell] & 0x1FFF].h;
+            down = arg1->recs[arg1->tiles[cell] & 0x1FFF].h;
         }
 
         ny2 = ny * ny;
@@ -397,10 +226,10 @@ void TileNorm_Corners(ThingB8_u1 *arg0, MapState *arg1) {
     }
 }
 
-void TileNorm_Middles(CacheTile *arg0, WorldMap *arg1) {
+void TileNorm_Middles(CachedTile *arg0, WorldMap *arg1) {
     s32 cellIdx = arg0->tx + arg0->tz * arg1->width;
-    s8 *center = arg1->tiles[arg1->grid[cellIdx] & 0x1FFF].h;
-    f32 dy = 256.0f / arg1->scaleY;
+    s8 *center = arg1->recs[arg1->tiles[cellIdx] & 0x1FFF].h;
+    f32 dy = 256.0f / arg1->heightScale;
     Vec3f *out;
     s8 *left;
     s8 *right;
@@ -411,33 +240,33 @@ void TileNorm_Middles(CacheTile *arg0, WorldMap *arg1) {
     f32 nz;
     f32 len;
 
-    if (arg0->normSlot == 0) {
+    if (arg0->norm[1] == 0) {
         if (g_CnormFreeCount == 0 && TileNorm_Reclaim() == 0) {
             return;
         }
-        arg0->normSlot = cnorm_free[--g_CnormFreeCount];
+        arg0->norm[1] = cnorm_free[--g_CnormFreeCount];
     }
 
-    out = &cnorm_pool[arg0->normSlot];
+    out = &cnorm_pool[arg0->norm[1]];
     if (arg0->tx > 0) {
-        left = arg1->tiles[arg1->grid[cellIdx - 1] & 0x1FFF].h;
+        left = arg1->recs[arg1->tiles[cellIdx - 1] & 0x1FFF].h;
     } else {
-        left = arg1->tiles[arg1->grid[cellIdx] & 0x1FFF].h;
+        left = arg1->recs[arg1->tiles[cellIdx] & 0x1FFF].h;
     }
     if (arg0->tx < arg1->width - 1) {
-        right = arg1->tiles[arg1->grid[cellIdx + 1] & 0x1FFF].h;
+        right = arg1->recs[arg1->tiles[cellIdx + 1] & 0x1FFF].h;
     } else {
-        right = arg1->tiles[arg1->grid[cellIdx] & 0x1FFF].h;
+        right = arg1->recs[arg1->tiles[cellIdx] & 0x1FFF].h;
     }
     if (arg0->tz > 0) {
-        up = arg1->tiles[arg1->grid[cellIdx - arg1->width] & 0x1FFF].h;
+        up = arg1->recs[arg1->tiles[cellIdx - arg1->width] & 0x1FFF].h;
     } else {
-        up = arg1->tiles[arg1->grid[cellIdx] & 0x1FFF].h;
+        up = arg1->recs[arg1->tiles[cellIdx] & 0x1FFF].h;
     }
     if (arg0->tz < arg1->height - 1) {
-        down = arg1->tiles[arg1->grid[cellIdx + arg1->width] & 0x1FFF].h;
+        down = arg1->recs[arg1->tiles[cellIdx + arg1->width] & 0x1FFF].h;
     } else {
-        down = arg1->tiles[arg1->grid[cellIdx] & 0x1FFF].h;
+        down = arg1->recs[arg1->tiles[cellIdx] & 0x1FFF].h;
     }
 
     dy2 = dy * dy;
@@ -480,10 +309,10 @@ void TileNorm_Middles(CacheTile *arg0, WorldMap *arg1) {
     arg0->flags = (arg0->flags & 0xFFFC) | 1;
 }
 
-void TileNorm_Rest(CacheTile_u3 *arg0, WorldMap *arg1) {
+void TileNorm_Rest(CachedTile *arg0, WorldMap *arg1) {
     s32 cellIdx = arg0->tx + arg0->tz * arg1->width;
-    s8 *center = arg1->tiles[arg1->grid[cellIdx] & 0x1FFF].h;
-    f32 dy = 256.0f / arg1->scaleY;
+    s8 *center = arg1->recs[arg1->tiles[cellIdx] & 0x1FFF].h;
+    f32 dy = 256.0f / arg1->heightScale;
     s8 *left;
     s8 *right;
     s8 *up;
@@ -494,37 +323,37 @@ void TileNorm_Rest(CacheTile_u3 *arg0, WorldMap *arg1) {
     f32 nz;
     f32 len;
 
-    if (arg0->normSlot[2] == 0) {
+    if (arg0->norm[2] == 0) {
         if (g_CnormFreeCount < 3 && TileNorm_Reclaim() == 0) {
             return;
         }
-        arg0->normSlot[2] = cnorm_free[--g_CnormFreeCount];
-        arg0->normSlot[3] = cnorm_free[--g_CnormFreeCount];
-        arg0->normSlot[4] = cnorm_free[--g_CnormFreeCount];
+        arg0->norm[2] = cnorm_free[--g_CnormFreeCount];
+        arg0->norm[3] = cnorm_free[--g_CnormFreeCount];
+        arg0->norm[4] = cnorm_free[--g_CnormFreeCount];
     }
 
     if (arg0->tx > 0) {
-        left = arg1->tiles[arg1->grid[cellIdx - 1] & 0x1FFF].h;
+        left = arg1->recs[arg1->tiles[cellIdx - 1] & 0x1FFF].h;
     } else {
-        left = arg1->tiles[arg1->grid[cellIdx] & 0x1FFF].h;
+        left = arg1->recs[arg1->tiles[cellIdx] & 0x1FFF].h;
     }
     if (arg0->tx < arg1->width - 1) {
-        right = arg1->tiles[arg1->grid[cellIdx + 1] & 0x1FFF].h;
+        right = arg1->recs[arg1->tiles[cellIdx + 1] & 0x1FFF].h;
     } else {
-        right = arg1->tiles[arg1->grid[cellIdx] & 0x1FFF].h;
+        right = arg1->recs[arg1->tiles[cellIdx] & 0x1FFF].h;
     }
     if (arg0->tz > 0) {
-        up = arg1->tiles[arg1->grid[cellIdx - arg1->width] & 0x1FFF].h;
+        up = arg1->recs[arg1->tiles[cellIdx - arg1->width] & 0x1FFF].h;
     } else {
-        up = arg1->tiles[arg1->grid[cellIdx] & 0x1FFF].h;
+        up = arg1->recs[arg1->tiles[cellIdx] & 0x1FFF].h;
     }
     if (arg0->tz < arg1->height - 1) {
-        down = arg1->tiles[arg1->grid[cellIdx + arg1->width] & 0x1FFF].h;
+        down = arg1->recs[arg1->tiles[cellIdx + arg1->width] & 0x1FFF].h;
     } else {
-        down = arg1->tiles[arg1->grid[cellIdx] & 0x1FFF].h;
+        down = arg1->recs[arg1->tiles[cellIdx] & 0x1FFF].h;
     }
 
-    out = &cnorm_pool[arg0->normSlot[2]];
+    out = &cnorm_pool[arg0->norm[2]];
     nx = (f32)(left[8] - center[6]);
     nz = (f32)(center[0] - center[10]);
     len = sqrtf(nx * nx + dy * dy + nz * nz);
@@ -548,7 +377,7 @@ void TileNorm_Rest(CacheTile_u3 *arg0, WorldMap *arg1) {
     out[4].y = dy / len;
     out[4].z = nz / len;
 
-    out = &cnorm_pool[arg0->normSlot[3]];
+    out = &cnorm_pool[arg0->norm[3]];
     nx = (f32)(left[18] - center[16]);
     nz = (f32)(center[10] - center[20]);
     len = sqrtf(nx * nx + dy * dy + nz * nz);
@@ -572,7 +401,7 @@ void TileNorm_Rest(CacheTile_u3 *arg0, WorldMap *arg1) {
     out[4].y = dy / len;
     out[4].z = nz / len;
 
-    out = &cnorm_pool[arg0->normSlot[4]];
+    out = &cnorm_pool[arg0->norm[4]];
     nx = (f32)(center[0] - center[2]);
     nz = (f32)(up[16] - center[6]);
     len = sqrtf(nx * nx + dy * dy + nz * nz);
@@ -608,7 +437,7 @@ void TileNorm_Rest(CacheTile_u3 *arg0, WorldMap *arg1) {
     out[4].y = dy / len;
     out[4].z = nz / len;
 
-    out = &cnorm_pool[arg0->normSlot[0]];
+    out = &cnorm_pool[arg0->norm[0]];
     nx = (f32)(center[22] - center[24]);
     nz = (f32)(center[18] - down[8]);
     len = sqrtf(nx * nx + dy * dy + nz * nz);
@@ -619,15 +448,15 @@ void TileNorm_Rest(CacheTile_u3 *arg0, WorldMap *arg1) {
     arg0->flags &= 0xFFFC;
 }
 
-void TileLight_BakeVertex(Color *arg0, Vec3f *arg1, Light **arg2, f32 arg3, f32 arg4, f32 arg5) {
-    extern WorldMap_u4 world_hmap;
+void TileLight_BakeVertex(Color4 *arg0, Vec3f *arg1, TileLight **arg2, f32 arg3, f32 arg4, f32 arg5) {
+    extern WorldMap world_hmap;
 
     f32 r;
     f32 g;
     f32 b;
     f32 dist2;
     f32 atten;
-    Light *light;
+    TileLight *light;
 
     atten = arg1->x * world_hmap.sun->pos.x + arg1->y * world_hmap.sun->pos.y + arg1->z * world_hmap.sun->pos.z;
     if (atten > 0.0f) {
@@ -716,9 +545,9 @@ void TileLight_BakeVertex(Color *arg0, Vec3f *arg1, Light **arg2, f32 arg3, f32 
     }
 }
 
-void TileLight_Bake(CacheTile_u5 *arg0) {
-    extern WorldMap_u5 world_hmap;
-    extern LinkNode *map_nodes_pool;
+void TileLight_Bake(CachedTile *arg0) {
+    extern WorldMap world_hmap;
+    extern MapNode *map_nodes_pool;
 
     void *lights[10];
     u16 idx;
@@ -729,8 +558,8 @@ void TileLight_Bake(CacheTile_u5 *arg0) {
     f32 scaleY;
     Vec3f *norm;
 
-    if (world_hmap.cells != NULL) {
-        idx = world_hmap.cells[arg0->tx + arg0->tz * world_hmap.width];
+    if (world_hmap.cellHeads != NULL) {
+        idx = world_hmap.cellHeads[arg0->tx + arg0->tz * world_hmap.width];
         if (idx != 0xFFFF) {
             idx = map_nodes_pool[idx & 0x7FFF].next;
             if (idx != 0xFFFF) {
@@ -751,52 +580,52 @@ void TileLight_Bake(CacheTile_u5 *arg0) {
     h = arg0->heights;
     baseX = (f32)arg0->tx;
     baseZ = (f32)arg0->tz;
-    scaleY = world_hmap.scaleY * 0.00390625f * 0.5f;
+    scaleY = world_hmap.heightScale * 0.00390625f * 0.5f;
 
-    norm = &cnorm_pool[arg0->normSlot[0]];
-    TileLight_BakeVertex(&arg0->colors[0], norm++, lights, baseX + 0.0f, (f32)h[0] * scaleY, baseZ + 0.0f);
-    TileLight_BakeVertex(&arg0->colors[4], norm++, lights, baseX + 1.0f, (f32)h[4] * scaleY, baseZ + 0.0f);
-    TileLight_BakeVertex(&arg0->colors[20], norm++, lights, baseX + 0.0f, (f32)h[20] * scaleY, baseZ + 1.0f);
-    TileLight_BakeVertex(&arg0->colors[24], norm++, lights, baseX + 1.0f, (f32)h[24] * scaleY, baseZ + 1.0f);
+    norm = &cnorm_pool[arg0->norm[0]];
+    TileLight_BakeVertex(&arg0->colors[0], norm++, (TileLight **)lights, baseX + 0.0f, (f32)h[0] * scaleY, baseZ + 0.0f);
+    TileLight_BakeVertex(&arg0->colors[4], norm++, (TileLight **)lights, baseX + 1.0f, (f32)h[4] * scaleY, baseZ + 0.0f);
+    TileLight_BakeVertex(&arg0->colors[20], norm++, (TileLight **)lights, baseX + 0.0f, (f32)h[20] * scaleY, baseZ + 1.0f);
+    TileLight_BakeVertex(&arg0->colors[24], norm++, (TileLight **)lights, baseX + 1.0f, (f32)h[24] * scaleY, baseZ + 1.0f);
 
     if (arg0->lod < 2) {
-        norm = &cnorm_pool[arg0->normSlot[1]];
-        TileLight_BakeVertex(&arg0->colors[2], norm++, lights, baseX + 0.5f, (f32)h[2] * scaleY, baseZ + 0.0f);
-        TileLight_BakeVertex(&arg0->colors[10], norm++, lights, baseX + 0.0f, (f32)h[10] * scaleY, baseZ + 0.5f);
-        TileLight_BakeVertex(&arg0->colors[12], norm++, lights, baseX + 0.5f, (f32)h[12] * scaleY, baseZ + 0.5f);
-        TileLight_BakeVertex(&arg0->colors[14], norm++, lights, baseX + 1.0f, (f32)h[14] * scaleY, baseZ + 0.5f);
-        TileLight_BakeVertex(&arg0->colors[22], norm++, lights, baseX + 0.5f, (f32)h[22] * scaleY, baseZ + 1.0f);
+        norm = &cnorm_pool[arg0->norm[1]];
+        TileLight_BakeVertex(&arg0->colors[2], norm++, (TileLight **)lights, baseX + 0.5f, (f32)h[2] * scaleY, baseZ + 0.0f);
+        TileLight_BakeVertex(&arg0->colors[10], norm++, (TileLight **)lights, baseX + 0.0f, (f32)h[10] * scaleY, baseZ + 0.5f);
+        TileLight_BakeVertex(&arg0->colors[12], norm++, (TileLight **)lights, baseX + 0.5f, (f32)h[12] * scaleY, baseZ + 0.5f);
+        TileLight_BakeVertex(&arg0->colors[14], norm++, (TileLight **)lights, baseX + 1.0f, (f32)h[14] * scaleY, baseZ + 0.5f);
+        TileLight_BakeVertex(&arg0->colors[22], norm++, (TileLight **)lights, baseX + 0.5f, (f32)h[22] * scaleY, baseZ + 1.0f);
 
         if (arg0->lod == 0) {
-            norm = &cnorm_pool[arg0->normSlot[2]];
-            TileLight_BakeVertex(&arg0->colors[5], norm++, lights, baseX + 0.0f, (f32)h[5] * scaleY, baseZ + 0.25f);
-            TileLight_BakeVertex(&arg0->colors[6], norm++, lights, baseX + 0.25f, (f32)h[6] * scaleY, baseZ + 0.25f);
-            TileLight_BakeVertex(&arg0->colors[7], norm++, lights, baseX + 0.5f, (f32)h[7] * scaleY, baseZ + 0.25f);
-            TileLight_BakeVertex(&arg0->colors[8], norm++, lights, baseX + 0.75f, (f32)h[8] * scaleY, baseZ + 0.25f);
-            TileLight_BakeVertex(&arg0->colors[9], norm++, lights, baseX + 1.0f, (f32)h[9] * scaleY, baseZ + 0.25f);
+            norm = &cnorm_pool[arg0->norm[2]];
+            TileLight_BakeVertex(&arg0->colors[5], norm++, (TileLight **)lights, baseX + 0.0f, (f32)h[5] * scaleY, baseZ + 0.25f);
+            TileLight_BakeVertex(&arg0->colors[6], norm++, (TileLight **)lights, baseX + 0.25f, (f32)h[6] * scaleY, baseZ + 0.25f);
+            TileLight_BakeVertex(&arg0->colors[7], norm++, (TileLight **)lights, baseX + 0.5f, (f32)h[7] * scaleY, baseZ + 0.25f);
+            TileLight_BakeVertex(&arg0->colors[8], norm++, (TileLight **)lights, baseX + 0.75f, (f32)h[8] * scaleY, baseZ + 0.25f);
+            TileLight_BakeVertex(&arg0->colors[9], norm++, (TileLight **)lights, baseX + 1.0f, (f32)h[9] * scaleY, baseZ + 0.25f);
 
-            norm = &cnorm_pool[arg0->normSlot[3]];
-            TileLight_BakeVertex(&arg0->colors[15], norm++, lights, baseX + 0.0f, (f32)h[15] * scaleY, baseZ + 0.75f);
-            TileLight_BakeVertex(&arg0->colors[16], norm++, lights, baseX + 0.25f, (f32)h[16] * scaleY, baseZ + 0.75f);
-            TileLight_BakeVertex(&arg0->colors[17], norm++, lights, baseX + 0.5f, (f32)h[17] * scaleY, baseZ + 0.75f);
-            TileLight_BakeVertex(&arg0->colors[18], norm++, lights, baseX + 0.75f, (f32)h[18] * scaleY, baseZ + 0.75f);
-            TileLight_BakeVertex(&arg0->colors[19], norm++, lights, baseX + 1.0f, (f32)h[19] * scaleY, baseZ + 0.75f);
+            norm = &cnorm_pool[arg0->norm[3]];
+            TileLight_BakeVertex(&arg0->colors[15], norm++, (TileLight **)lights, baseX + 0.0f, (f32)h[15] * scaleY, baseZ + 0.75f);
+            TileLight_BakeVertex(&arg0->colors[16], norm++, (TileLight **)lights, baseX + 0.25f, (f32)h[16] * scaleY, baseZ + 0.75f);
+            TileLight_BakeVertex(&arg0->colors[17], norm++, (TileLight **)lights, baseX + 0.5f, (f32)h[17] * scaleY, baseZ + 0.75f);
+            TileLight_BakeVertex(&arg0->colors[18], norm++, (TileLight **)lights, baseX + 0.75f, (f32)h[18] * scaleY, baseZ + 0.75f);
+            TileLight_BakeVertex(&arg0->colors[19], norm++, (TileLight **)lights, baseX + 1.0f, (f32)h[19] * scaleY, baseZ + 0.75f);
 
-            norm = &cnorm_pool[arg0->normSlot[4]];
-            TileLight_BakeVertex(&arg0->colors[1], norm++, lights, baseX + 0.25f, (f32)h[1] * scaleY, baseZ + 0.0f);
-            TileLight_BakeVertex(&arg0->colors[3], norm++, lights, baseX + 0.75f, (f32)h[3] * scaleY, baseZ + 0.0f);
-            TileLight_BakeVertex(&arg0->colors[11], norm++, lights, baseX + 0.25f, (f32)h[11] * scaleY, baseZ + 0.5f);
-            TileLight_BakeVertex(&arg0->colors[13], norm++, lights, baseX + 0.75f, (f32)h[13] * scaleY, baseZ + 0.5f);
-            TileLight_BakeVertex(&arg0->colors[21], norm++, lights, baseX + 0.25f, (f32)h[21] * scaleY, baseZ + 1.0f);
-            norm = &cnorm_pool[arg0->normSlot[0]];
-            TileLight_BakeVertex(&arg0->colors[23], norm + 4, lights, baseX + 0.75f, (f32)h[23] * scaleY, baseZ + 1.0f);
+            norm = &cnorm_pool[arg0->norm[4]];
+            TileLight_BakeVertex(&arg0->colors[1], norm++, (TileLight **)lights, baseX + 0.25f, (f32)h[1] * scaleY, baseZ + 0.0f);
+            TileLight_BakeVertex(&arg0->colors[3], norm++, (TileLight **)lights, baseX + 0.75f, (f32)h[3] * scaleY, baseZ + 0.0f);
+            TileLight_BakeVertex(&arg0->colors[11], norm++, (TileLight **)lights, baseX + 0.25f, (f32)h[11] * scaleY, baseZ + 0.5f);
+            TileLight_BakeVertex(&arg0->colors[13], norm++, (TileLight **)lights, baseX + 0.75f, (f32)h[13] * scaleY, baseZ + 0.5f);
+            TileLight_BakeVertex(&arg0->colors[21], norm++, (TileLight **)lights, baseX + 0.25f, (f32)h[21] * scaleY, baseZ + 1.0f);
+            norm = &cnorm_pool[arg0->norm[0]];
+            TileLight_BakeVertex(&arg0->colors[23], norm + 4, (TileLight **)lights, baseX + 0.75f, (f32)h[23] * scaleY, baseZ + 1.0f);
         }
     }
 }
 
-s32 TileLight_AddToMap(LightObj *arg0, s32 arg1) {
-    extern WorldMap_u6 world_hmap;
-    extern LightNode *map_nodes_pool;
+s32 TileLight_AddToMap(TileLight *arg0, s32 arg1) {
+    extern WorldMap world_hmap;
+    extern MapNode *map_nodes_pool;
 
     f32 r;
     f32 rSq;
@@ -806,38 +635,38 @@ s32 TileLight_AddToMap(LightObj *arg0, s32 arg1) {
     s32 xMax;
     s32 count;
 
-    arg0->x *= 0.5f;
-    arg0->y *= 0.5f;
-    arg0->z *= 0.5f;
+    arg0->pos.x *= 0.5f;
+    arg0->pos.y *= 0.5f;
+    arg0->pos.z *= 0.5f;
     r = arg0->radius * 0.5f;
     rSq = r * r;
     arg0->radius = r;
 
-    z = (s32)(arg0->z - r);
+    z = (s32)(arg0->pos.z - r);
     hScale = world_hmap.heightScale * 0.00390625f * 0.5f;
     count = 0;
     if (z < 0) {
         z = 0;
     }
-    zMax = (s32)(arg0->z + r);
+    zMax = (s32)(arg0->pos.z + r);
     if (zMax >= world_hmap.height) {
         zMax = world_hmap.height - 1;
     }
-    xMax = (s32)(arg0->x + r);
+    xMax = (s32)(arg0->pos.x + r);
     if (xMax >= world_hmap.width) {
         xMax = world_hmap.width - 1;
     }
 
     for (; z <= zMax; z++) {
-        s32 x = (s32)(arg0->x - arg0->radius);
+        s32 x = (s32)(arg0->pos.x - arg0->radius);
         s32 cellIdx;
         if (x < 0) {
             x = 0;
         }
         cellIdx = x + z * world_hmap.width;
         for (; x <= xMax; x++) {
-            f32 dz = arg0->z - (f32)z;
-            TileInfo_u6 *tile = &world_hmap.tiles[world_hmap.tileGrid[cellIdx] & 0x1FFF];
+            f32 dz = arg0->pos.z - (f32)z;
+            TileRec *tile = &world_hmap.recs[world_hmap.tiles[cellIdx] & 0x1FFF];
             f32 dx;
             f32 dy;
 
@@ -846,13 +675,13 @@ s32 TileLight_AddToMap(LightObj *arg0, s32 arg1) {
             if (dz > 0.0f) {
                 dz -= 1.0f;
             }
-            dx = arg0->x - (f32)x;
+            dx = arg0->pos.x - (f32)x;
             if (dx > 0.0f) {
                 dx -= 1.0f;
             }
-            dy = (f32)tile->minH * hScale - arg0->y;
+            dy = (f32)tile->minH * hScale - arg0->pos.y;
             if (dy < 0.0f) {
-                dy = arg0->y - (f32)tile->maxH * hScale;
+                dy = arg0->pos.y - (f32)tile->maxH * hScale;
                 if (dy < 0.0f) {
                     dy = 0.0f;
                 }
@@ -882,7 +711,7 @@ s32 TileLight_AddToMap(LightObj *arg0, s32 arg1) {
                     cur = world_hmap.cellHeads[cellIdx];
                     if (cur != 0xFFFF) {
                         cur &= 0x7FFF;
-                        while (map_nodes_pool[cur].type != 2) {
+                        while (map_nodes_pool[cur].kind != 2) {
                             if (map_nodes_pool[cur].next == 0xFFFF) {
                                 map_nodes_pool[cur].next = idx;
                                 map_nodes_pool[idx].prev = cur;
@@ -906,9 +735,9 @@ s32 TileLight_AddToMap(LightObj *arg0, s32 arg1) {
                         map_nodes_pool[idx].next = cur;
                         world_hmap.cellHeads[cellIdx] = idx;
                     }
-                    map_nodes_pool[idx].type = 2;
+                    map_nodes_pool[idx].kind = 2;
                     map_nodes_pool[idx].cell = cellIdx;
-                    map_nodes_pool[idx].obj = arg0;
+                    map_nodes_pool[idx].ptr = arg0;
                 }
             }
             cellIdx++;
@@ -916,16 +745,16 @@ s32 TileLight_AddToMap(LightObj *arg0, s32 arg1) {
     }
 
     if (arg1 == 0) {
-        arg0->x = 2.0f * arg0->x;
-        arg0->y = 2.0f * arg0->y;
-        arg0->z = 2.0f * arg0->z;
+        arg0->pos.x = 2.0f * arg0->pos.x;
+        arg0->pos.y = 2.0f * arg0->pos.y;
+        arg0->pos.z = 2.0f * arg0->pos.z;
         arg0->radius = 2.0f * arg0->radius;
     }
     return count;
 }
 
-void TileLight_AddLights(u8 *arg0, Vec3f *arg1, Light_u7 **arg2, u8 *arg3, f32 arg4, f32 arg5, f32 arg6) {
-    Light_u7 *light;
+void TileLight_AddLights(u8 *arg0, Vec3f *arg1, TileLight **arg2, u8 *arg3, f32 arg4, f32 arg5, f32 arg6) {
+    TileLight *light;
     f32 r;
     f32 g;
     f32 b;
@@ -939,15 +768,15 @@ void TileLight_AddLights(u8 *arg0, Vec3f *arg1, Light_u7 **arg2, u8 *arg3, f32 a
         f32 dot;
         f32 d;
 
-        distSq = arg4 - light->x;
+        distSq = arg4 - light->pos.x;
         dot = arg1->x * distSq;
         distSq = distSq * distSq;
 
-        d = arg5 - light->y;
+        d = arg5 - light->pos.y;
         dot += arg1->y * d;
         distSq += d * d;
 
-        d = arg6 - light->z;
+        d = arg6 - light->pos.z;
         dot += arg1->z * d;
         distSq += d * d;
 
@@ -993,15 +822,15 @@ void TileLight_AddLights(u8 *arg0, Vec3f *arg1, Light_u7 **arg2, u8 *arg3, f32 a
     }
 }
 
-void TileLight_UpdateTile(CacheTile_u8 *arg0) {
-    extern Color *Water_TileLevel(CacheTile_u8 *);
-    extern WorldMap_u8 world_hmap;
-    extern LinkNode *map_nodes_pool;
-    extern CacheTile_u8 *cached_tiles_pool;
+void TileLight_UpdateTile(CachedTile *arg0) {
+    extern Color4 *Water_TileLevel(CachedTile *);
+    extern WorldMap world_hmap;
+    extern MapNode *map_nodes_pool;
+    extern CachedTile *cached_tiles_pool;
 
     void *lights[10];
-    Color *baseColors;
-    Color *dstColors;
+    Color4 *baseColors;
+    Color4 *dstColors;
     s32 idx;
     s32 count;
     s8 *h;
@@ -1016,7 +845,7 @@ void TileLight_UpdateTile(CacheTile_u8 *arg0) {
             return;
         }
         {
-            CacheTile_u8 *parent = &cached_tiles_pool[arg0->parentIdx];
+            CachedTile *parent = &cached_tiles_pool[arg0->owner];
             if (!(parent->flags & 0x40)) {
                 if ((parent->flags & 3) == 0) {
                     arg0->colorPtr = parent->colors;
@@ -1059,7 +888,7 @@ void TileLight_UpdateTile(CacheTile_u8 *arg0) {
         baseColors = Water_TileLevel(arg0);
     }
 
-    idx = map_nodes_pool[arg0->linkIdx].next;
+    idx = map_nodes_pool[arg0->mapNode].next;
     if (idx == 0xFFFF || map_nodes_pool[idx].kind != 1) {
         arg0->colorPtr = baseColors;
         return;
@@ -1084,58 +913,58 @@ void TileLight_UpdateTile(CacheTile_u8 *arg0) {
     baseX = (f32)arg0->tx;
     h = arg0->heights;
     baseZ = (f32)arg0->tz;
-    scaleY = world_hmap.scaleY * 0.00390625f * 0.5f;
+    scaleY = world_hmap.heightScale * 0.00390625f * 0.5f;
 
-    norm = &cnorm_pool[arg0->normSlot[0]];
-    TileLight_AddLights(&dstColors[0], norm++, lights, &baseColors[0], baseX + 0.0f, (f32)h[0] * scaleY, baseZ + 0.0f);
-    TileLight_AddLights(&dstColors[4], norm++, lights, &baseColors[4], baseX + 1.0f, (f32)h[4] * scaleY, baseZ + 0.0f);
-    TileLight_AddLights(&dstColors[20], norm++, lights, &baseColors[20], baseX + 0.0f, (f32)h[20] * scaleY, baseZ + 1.0f);
-    TileLight_AddLights(&dstColors[24], norm++, lights, &baseColors[24], baseX + 1.0f, (f32)h[24] * scaleY, baseZ + 1.0f);
+    norm = &cnorm_pool[arg0->norm[0]];
+    TileLight_AddLights((u8 *)&dstColors[0], norm++, (TileLight **)lights, (u8 *)&baseColors[0], baseX + 0.0f, (f32)h[0] * scaleY, baseZ + 0.0f);
+    TileLight_AddLights((u8 *)&dstColors[4], norm++, (TileLight **)lights, (u8 *)&baseColors[4], baseX + 1.0f, (f32)h[4] * scaleY, baseZ + 0.0f);
+    TileLight_AddLights((u8 *)&dstColors[20], norm++, (TileLight **)lights, (u8 *)&baseColors[20], baseX + 0.0f, (f32)h[20] * scaleY, baseZ + 1.0f);
+    TileLight_AddLights((u8 *)&dstColors[24], norm++, (TileLight **)lights, (u8 *)&baseColors[24], baseX + 1.0f, (f32)h[24] * scaleY, baseZ + 1.0f);
 
     if (arg0->lod < 2) {
-        norm = &cnorm_pool[arg0->normSlot[1]];
-        TileLight_AddLights(&dstColors[2], norm++, lights, &baseColors[2], baseX + 0.5f, (f32)h[2] * scaleY, baseZ + 0.0f);
-        TileLight_AddLights(&dstColors[10], norm++, lights, &baseColors[10], baseX + 0.0f, (f32)h[10] * scaleY, baseZ + 0.5f);
-        TileLight_AddLights(&dstColors[12], norm++, lights, &baseColors[12], baseX + 0.5f, (f32)h[12] * scaleY, baseZ + 0.5f);
-        TileLight_AddLights(&dstColors[14], norm++, lights, &baseColors[14], baseX + 1.0f, (f32)h[14] * scaleY, baseZ + 0.5f);
-        TileLight_AddLights(&dstColors[22], norm++, lights, &baseColors[22], baseX + 0.5f, (f32)h[22] * scaleY, baseZ + 1.0f);
+        norm = &cnorm_pool[arg0->norm[1]];
+        TileLight_AddLights((u8 *)&dstColors[2], norm++, (TileLight **)lights, (u8 *)&baseColors[2], baseX + 0.5f, (f32)h[2] * scaleY, baseZ + 0.0f);
+        TileLight_AddLights((u8 *)&dstColors[10], norm++, (TileLight **)lights, (u8 *)&baseColors[10], baseX + 0.0f, (f32)h[10] * scaleY, baseZ + 0.5f);
+        TileLight_AddLights((u8 *)&dstColors[12], norm++, (TileLight **)lights, (u8 *)&baseColors[12], baseX + 0.5f, (f32)h[12] * scaleY, baseZ + 0.5f);
+        TileLight_AddLights((u8 *)&dstColors[14], norm++, (TileLight **)lights, (u8 *)&baseColors[14], baseX + 1.0f, (f32)h[14] * scaleY, baseZ + 0.5f);
+        TileLight_AddLights((u8 *)&dstColors[22], norm++, (TileLight **)lights, (u8 *)&baseColors[22], baseX + 0.5f, (f32)h[22] * scaleY, baseZ + 1.0f);
 
         if (arg0->lod == 0) {
-            norm = &cnorm_pool[arg0->normSlot[2]];
-            TileLight_AddLights(&dstColors[5], norm++, lights, &baseColors[5], baseX + 0.0f, (f32)h[5] * scaleY, baseZ + 0.25f);
-            TileLight_AddLights(&dstColors[6], norm++, lights, &baseColors[6], baseX + 0.25f, (f32)h[6] * scaleY, baseZ + 0.25f);
-            TileLight_AddLights(&dstColors[7], norm++, lights, &baseColors[7], baseX + 0.5f, (f32)h[7] * scaleY, baseZ + 0.25f);
-            TileLight_AddLights(&dstColors[8], norm++, lights, &baseColors[8], baseX + 0.75f, (f32)h[8] * scaleY, baseZ + 0.25f);
-            TileLight_AddLights(&dstColors[9], norm++, lights, &baseColors[9], baseX + 1.0f, (f32)h[9] * scaleY, baseZ + 0.25f);
+            norm = &cnorm_pool[arg0->norm[2]];
+            TileLight_AddLights((u8 *)&dstColors[5], norm++, (TileLight **)lights, (u8 *)&baseColors[5], baseX + 0.0f, (f32)h[5] * scaleY, baseZ + 0.25f);
+            TileLight_AddLights((u8 *)&dstColors[6], norm++, (TileLight **)lights, (u8 *)&baseColors[6], baseX + 0.25f, (f32)h[6] * scaleY, baseZ + 0.25f);
+            TileLight_AddLights((u8 *)&dstColors[7], norm++, (TileLight **)lights, (u8 *)&baseColors[7], baseX + 0.5f, (f32)h[7] * scaleY, baseZ + 0.25f);
+            TileLight_AddLights((u8 *)&dstColors[8], norm++, (TileLight **)lights, (u8 *)&baseColors[8], baseX + 0.75f, (f32)h[8] * scaleY, baseZ + 0.25f);
+            TileLight_AddLights((u8 *)&dstColors[9], norm++, (TileLight **)lights, (u8 *)&baseColors[9], baseX + 1.0f, (f32)h[9] * scaleY, baseZ + 0.25f);
 
-            norm = &cnorm_pool[arg0->normSlot[3]];
-            TileLight_AddLights(&dstColors[15], norm++, lights, &baseColors[15], baseX + 0.0f, (f32)h[15] * scaleY, baseZ + 0.75f);
-            TileLight_AddLights(&dstColors[16], norm++, lights, &baseColors[16], baseX + 0.25f, (f32)h[16] * scaleY, baseZ + 0.75f);
-            TileLight_AddLights(&dstColors[17], norm++, lights, &baseColors[17], baseX + 0.5f, (f32)h[17] * scaleY, baseZ + 0.75f);
-            TileLight_AddLights(&dstColors[18], norm++, lights, &baseColors[18], baseX + 0.75f, (f32)h[18] * scaleY, baseZ + 0.75f);
-            TileLight_AddLights(&dstColors[19], norm++, lights, &baseColors[19], baseX + 1.0f, (f32)h[19] * scaleY, baseZ + 0.75f);
+            norm = &cnorm_pool[arg0->norm[3]];
+            TileLight_AddLights((u8 *)&dstColors[15], norm++, (TileLight **)lights, (u8 *)&baseColors[15], baseX + 0.0f, (f32)h[15] * scaleY, baseZ + 0.75f);
+            TileLight_AddLights((u8 *)&dstColors[16], norm++, (TileLight **)lights, (u8 *)&baseColors[16], baseX + 0.25f, (f32)h[16] * scaleY, baseZ + 0.75f);
+            TileLight_AddLights((u8 *)&dstColors[17], norm++, (TileLight **)lights, (u8 *)&baseColors[17], baseX + 0.5f, (f32)h[17] * scaleY, baseZ + 0.75f);
+            TileLight_AddLights((u8 *)&dstColors[18], norm++, (TileLight **)lights, (u8 *)&baseColors[18], baseX + 0.75f, (f32)h[18] * scaleY, baseZ + 0.75f);
+            TileLight_AddLights((u8 *)&dstColors[19], norm++, (TileLight **)lights, (u8 *)&baseColors[19], baseX + 1.0f, (f32)h[19] * scaleY, baseZ + 0.75f);
 
-            norm = &cnorm_pool[arg0->normSlot[4]];
-            TileLight_AddLights(&dstColors[1], norm++, lights, &baseColors[1], baseX + 0.25f, (f32)h[1] * scaleY, baseZ + 0.0f);
-            TileLight_AddLights(&dstColors[3], norm++, lights, &baseColors[3], baseX + 0.75f, (f32)h[3] * scaleY, baseZ + 0.0f);
-            TileLight_AddLights(&dstColors[11], norm++, lights, &baseColors[11], baseX + 0.25f, (f32)h[11] * scaleY, baseZ + 0.5f);
-            TileLight_AddLights(&dstColors[13], norm++, lights, &baseColors[13], baseX + 0.75f, (f32)h[13] * scaleY, baseZ + 0.5f);
-            TileLight_AddLights(&dstColors[21], norm++, lights, &baseColors[21], baseX + 0.25f, (f32)h[21] * scaleY, baseZ + 1.0f);
-            norm = &cnorm_pool[arg0->normSlot[0]];
-            TileLight_AddLights(&dstColors[23], norm + 4, lights, &baseColors[23], baseX + 0.75f, (f32)h[23] * scaleY, baseZ + 1.0f);
+            norm = &cnorm_pool[arg0->norm[4]];
+            TileLight_AddLights((u8 *)&dstColors[1], norm++, (TileLight **)lights, (u8 *)&baseColors[1], baseX + 0.25f, (f32)h[1] * scaleY, baseZ + 0.0f);
+            TileLight_AddLights((u8 *)&dstColors[3], norm++, (TileLight **)lights, (u8 *)&baseColors[3], baseX + 0.75f, (f32)h[3] * scaleY, baseZ + 0.0f);
+            TileLight_AddLights((u8 *)&dstColors[11], norm++, (TileLight **)lights, (u8 *)&baseColors[11], baseX + 0.25f, (f32)h[11] * scaleY, baseZ + 0.5f);
+            TileLight_AddLights((u8 *)&dstColors[13], norm++, (TileLight **)lights, (u8 *)&baseColors[13], baseX + 0.75f, (f32)h[13] * scaleY, baseZ + 0.5f);
+            TileLight_AddLights((u8 *)&dstColors[21], norm++, (TileLight **)lights, (u8 *)&baseColors[21], baseX + 0.25f, (f32)h[21] * scaleY, baseZ + 1.0f);
+            norm = &cnorm_pool[arg0->norm[0]];
+            TileLight_AddLights((u8 *)&dstColors[23], norm + 4, (TileLight **)lights, (u8 *)&baseColors[23], baseX + 0.75f, (f32)h[23] * scaleY, baseZ + 1.0f);
         }
     }
 }
 
-void DLight_AddToMap(LightObj_u9 *arg0, u16 *arg1) {
-    extern WorldMap_u9 world_hmap;
-    extern LightNode *map_nodes_pool;
+void DLight_AddToMap(TileLight *arg0, u16 *arg1) {
+    extern WorldMap world_hmap;
+    extern MapNode *map_nodes_pool;
 
     f32 hScale = world_hmap.heightScale * 0.00390625f * 0.5f;
     f32 r = arg0->radius;
-    f32 cz = arg0->z;
-    f32 cx = arg0->x;
-    f32 cy = arg0->y;
+    f32 cz = arg0->pos.z;
+    f32 cx = arg0->pos.x;
+    f32 cy = arg0->pos.y;
     s32 zMin = (s32)(cz - r);
     s32 zMax;
     s32 xMax;
@@ -1166,7 +995,7 @@ void DLight_AddToMap(LightObj_u9 *arg0, u16 *arg1) {
     r *= r;
     xMax -= xMin;
     remaining = 0x40;
-    tilePtr = &world_hmap.tileGrid[cellIdx];
+    tilePtr = &world_hmap.tiles[cellIdx];
     headPtr = &world_hmap.cellHeads[cellIdx];
     xMin = (world_hmap.width - xMax) - 1;
 
@@ -1186,16 +1015,16 @@ void DLight_AddToMap(LightObj_u9 *arg0, u16 *arg1) {
             distSq = dz + dx * dx;
             if (distSq < r) {
                 s32 tid = *tilePtr & 0x1FFF;
-                f32 dy = (f32)world_hmap.tiles[tid].minH * hScale - cy;
+                f32 dy = (f32)world_hmap.recs[tid].minH * hScale - cy;
                 if (dy < 0.0f) {
-                    dy = cy - (f32)world_hmap.tiles[tid].maxH * hScale;
+                    dy = cy - (f32)world_hmap.recs[tid].maxH * hScale;
                     if (dy < 0.0f) {
                         dy = 0.0f;
                     }
                 }
                 if (distSq + dy * dy < r) {
                     s32 cur;
-                    LightNode *node;
+                    MapNode *node;
                     if (g_MapNodeFree == 0xFFFF) {
                         *arg1 = 0xFFFF;
                         return;
@@ -1205,7 +1034,7 @@ void DLight_AddToMap(LightObj_u9 *arg0, u16 *arg1) {
                     cur = *headPtr;
                     if (cur != 0xFFFF) {
                         cur &= 0x7FFF;
-                        while (map_nodes_pool[cur].type == 0) {
+                        while (map_nodes_pool[cur].kind == 0) {
                             if (map_nodes_pool[cur].next != 0xFFFF) {
                                 cur = map_nodes_pool[cur].next;
                             } else {
@@ -1234,9 +1063,9 @@ void DLight_AddToMap(LightObj_u9 *arg0, u16 *arg1) {
                         node->next = 0xFFFF;
                     }
                     remaining--;
-                    node->type = 1;
+                    node->kind = 1;
                     node->cell = cellIdx;
-                    node->obj = arg0;
+                    node->ptr = arg0;
                     if (remaining == 0) {
                         if (g_MapNodeFree != 0xFFFF) {
                             map_nodes_pool[g_MapNodeFree].prev = 0xFFFF;
@@ -1261,8 +1090,8 @@ void DLight_AddToMap(LightObj_u9 *arg0, u16 *arg1) {
 }
 
 s32 DLight_Handler(GameObj *arg0, u32 arg1, void *arg2) {
-    extern WorldMap_u10 world_hmap;
-    extern LightNode_u10 *map_nodes_pool;
+    extern WorldMap world_hmap;
+    extern MapNode *map_nodes_pool;
 
     LightVars *vars = arg0->vars;
     u16 msg = (u16)arg1;
@@ -1276,8 +1105,8 @@ s32 DLight_Handler(GameObj *arg0, u32 arg1, void *arg2) {
             actor_list_add(g_ObjListLights, arg0);
             vars->flags = 0;
             vars->nodes[0] = 0xFFFF;
-            vars->unkC = 1;
-            vars->unkE = 0;
+            vars->type = 1;
+            vars->isBox = 0;
             if (arg2 != NULL) {
                 LightParams *p = (LightParams *)arg2;
                 p->flags |= 3;
@@ -1384,7 +1213,7 @@ s32 DLight_Handler(GameObj *arg0, u32 arg1, void *arg2) {
                     g_MapNodeFree = idx;
                 }
                 map_nodes_pool[g_MapNodeFree].prev = 0xFFFF;
-                DLight_AddToMap(vars, vars->nodes);
+                DLight_AddToMap((TileLight *)vars, vars->nodes);
             }
             break;
 
@@ -1397,27 +1226,27 @@ s32 DLight_Handler(GameObj *arg0, u32 arg1, void *arg2) {
     return 1;
 }
 
-void TileLight_UpdateCopy(ThingB8_u11 *arg0) {
-    extern void *Water_TileLevel(ThingB8_u11 *);
-    extern s32 world_hmap;
-    extern ThingB8_u11 *cached_tiles_pool;
+void TileLight_UpdateCopy(CachedTile *arg0) {
+    extern Color4 *Water_TileLevel(CachedTile *);
+    extern WorldMap world_hmap;
+    extern CachedTile *cached_tiles_pool;
 
     if (arg0->flags & 0x40) {
-        arg0->unk48 = Water_TileLevel(arg0);
+        arg0->colorPtr = Water_TileLevel(arg0);
     } else {
-        ThingB8_u11 *p = &cached_tiles_pool[arg0->unk8];
+        CachedTile *p = &cached_tiles_pool[arg0->owner];
         if (!(p->flags & 0x40) && (p->flags & 3) != 0) {
-            if (p->unk30 < 3 && (p->flags & 3) == 3) {
+            if (p->lod < 3 && (p->flags & 3) == 3) {
                 TileNorm_Corners(p, &world_hmap);
             }
-            if (p->unk30 < 2 && (p->flags & 3) == 2) {
+            if (p->lod < 2 && (p->flags & 3) == 2) {
                 TileNorm_Middles(p, &world_hmap);
             }
-            if (p->unk30 == 0) {
+            if (p->lod == 0) {
                 TileNorm_Rest(p, &world_hmap);
             }
             TileLight_Bake(p);
         }
-        arg0->unk48 = p->unk54;
+        arg0->colorPtr = p->colors;
     }
 }

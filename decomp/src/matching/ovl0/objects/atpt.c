@@ -2,121 +2,16 @@
 #include "types.h"
 
 typedef struct {
-    u8 pad0[0x6C];
-    u8 unk6C[0x34];
-    s32 unkA0;
-    u8 padA4[0x10];
-    s32 unkB4;
-    s32 unkB8;
-    f32 unkBC;
-    s32 unkC0;
-    f32 unkC4;
-    s32 unkC8;
-    s32 unkCC;
-    s32 unkD0;
-    f32 unkD4;
-} Sub_800db580;
-typedef struct {
-    u8 pad0[0x34];
-    Sub_800db580 *unk34;
-    s32 unk38;
-    u8 pad3C[0x1C];
-    f32 unk58;
-    f32 unk5C;
-    s32 unk60;
-    u8 pad64[8];
-    s16 unk6C;
-    s16 unk6E;
-} Obj_800db580;
-typedef struct {
-    u8 pad0[4];
-    Obj_800db580 *unk4;
-} Wrapper_800db580;
-typedef struct {
-    u8 pad0[0x24];
-    u8 unk24[0x4C];
-    f32 unk70;
-    f32 unk74;
-    s16 unk78;
-    u8 pad7A[0xA];
-    s16 unk84;
-    u8 pad86[0x16];
-    f32 unk9C;
-    f32 unkA0;
-} Obj_800db694;
-typedef struct {
-    u8 data[0x30];
-} Transform_800db814;
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    u8 pad4[8];
-    f32 unkC;
-    f32 unk10;
-    u8 pad14[0xC];
-} Msg10_800db814;
-typedef struct {
-    u8 pad0[0xD8];
-    f32 unkD8;
-} Sub_800db814;
-typedef struct {
-    u8 pad0[0x24];
-    u8 unk24[0xC];
-    s32 unk30;
-    Sub_800db814 *unk34;
-    s32 unk38;
-    u8 pad3C[0x20];
-    f32 unk5C;
-} Obj_800db814;
-typedef struct {
-    u8 pad0[4];
-    Obj_800db814 *unk4;
-} Wrapper_800db814;
-typedef struct {
-    f32 x, y, z;
-} Vec3_800db964;
-typedef struct {
-    f32 x, y, z, w;
-} Quat_800db964;
-typedef struct {
-    f32 m[12];
-} Mat_800db964;
-typedef struct {
-    u8 pad0[0x38];
-    s32 f_0x38;
-    u8 pad3C[0x18];
-    f32 f_0x54;
-    f32 f_0x58;
-    u8 pad5C[0x08];
-    f32 yaw;
-    f32 pitch;
-} Obj_800db964;
-typedef struct {
-    u8 pad0[0x18];
-    s32 unk18;
-} Model_800dbf10;
-typedef struct {
-    u8 pad0[0x30];
-    Model_800dbf10 *unk30;
-    u8 pad34[0x20];
-    f32 unk54;
-    u8 pad58[0x2C];
-    s16 unk84;
-    u8 pad86[2];
-    s32 unk88[3];
-    s32 unk94;
-    s32 unk98;
-    s32 unk9C;
-    f32 unkA0;
-    f32 unkA4;
-    u8 padA8[0xB];
-    u8 unkB3;
-} Obj_800dbf10;
-typedef struct {
     f32 x;
     f32 y;
     f32 z;
 } Vec3;
+typedef struct {
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 w;
+} Quat;
 typedef struct {
     f32 m[12];
 } Mat34;
@@ -126,6 +21,17 @@ typedef struct {
     Vec3 up;
     Vec3 vel;
 } ObjBody;
+typedef struct {
+    u8 data[0x30];
+} GunLocatorFrame;
+typedef struct {
+    s16 kind;
+    s16 leader;
+    u8 pad4[8];
+    f32 speed;
+    f32 shotTurn;
+    u8 pad14[0xC];
+} PtShotInit;
 typedef struct {
     u8 pad0[0x34];
     f32 radius;
@@ -165,7 +71,8 @@ typedef struct {
     Vec3 pos;
     Vec3 euler;
     Vec3 scale;
-    u8 zones[0x3C];
+    u8 zones[0x38];
+    s32 health;
     s32 ev70;
     s32 ev74;
     s32 ev78;
@@ -183,6 +90,16 @@ typedef struct {
     s32 inRadarList;
     s32 targetMode1;
     s32 targetMode2;
+    s32 cone;
+    s32 range;
+    f32 trackSpeed;
+    s32 playerCone;
+    f32 playerRange;
+    s32 gunPeriod;
+    s32 gunPause;
+    s32 gunShots;
+    f32 gunVariance;
+    f32 shotTurn;
 } AtptActor;
 typedef struct {
     u8 *name;
@@ -202,13 +119,16 @@ typedef struct {
     Shadow *shadow;
     f32 radius;
     f32 scale;
-    u8 pad58[4];
+    f32 trackingSpeed;
     f32 recoilTimer;
-    f32 recoil;
+    union {
+        f32 f;
+        s32 raw;
+    } recoil;
     f32 yaw;
     f32 pitch;
     s16 state;
-    u8 pad6E[2];
+    s16 reserved6E;
     f32 soundPhase;
     f32 nextSound;
     s16 soundIndex;
@@ -222,7 +142,10 @@ typedef struct {
     void *animData[3];
     s32 animObj;
     s32 animTrack;
-    f32 phase;
+    union {
+        f32 f;
+        s32 raw;
+    } phase;
     f32 clipLength;
     f32 stride;
     f32 waitTime;
@@ -279,7 +202,7 @@ extern u8 g_atpt_start_sfx_kinds[];
 extern f32 g_atpt_stop_sfx_times[];
 extern u8 g_atpt_stop_sfx_kinds[];
 extern s32 g_atpt_shot_spread;
-extern Vec3_800db964 g_atpt_forward;
+extern Vec3 g_atpt_forward;
 extern u8 g_ExpansionPakPresent[];
 extern s32 g_CurrentLevelId;
 extern f32 g_MissionTime;
@@ -295,25 +218,25 @@ extern void Ai_SetMode(s32, s32);
 extern s32 ai_target_cone_init(s32, s32, s32, s32, f32);
 extern s32 ai_set_weapon_slot(s32, s32, s32, s32, f32, void *, s32, f32, f32, s32);
 extern s32 actor_send_msg(u16, s32, void *);
-extern s32 hob_inst_get_hardpoint(s32, void *, s32, void *, s32, s32);
+extern s32 hob_inst_get_hardpoint(ModelInst *, void *, s32, void *, s32, s32);
 extern s32 ai_check_line_of_fire(s32, void *, s32, void *);
 extern s16 ai_get_target_id(s32);
 extern f32 ai_set_weapon_sub_delay(s32, f32, s32);
 extern u16 ai_fire_projectile(s32, s32, void *, void *, s32, f32, f32);
-extern void hal_VecCross(Vec3_800db964 *, Vec3_800db964 *, Vec3_800db964 *);
-extern void hal_MtxInverse(Mat_800db964 *, Mat_800db964 *);
-extern void quat_rotate_vector(Quat_800db964 *, Vec3_800db964 *, Vec3_800db964 *);
+extern void hal_VecCross(Vec3 *, Vec3 *, Vec3 *);
+extern void hal_MtxInverse(Mat34 *, Mat34 *);
+extern void quat_rotate_vector(Quat *, Vec3 *, Vec3 *);
 extern f32 math_acos_via_asin_complement(f32);
-extern void rot_matrix_angle_fill_b(Mat_800db964 *, f32);
-extern void quat_from_unit_axis_angle(Quat_800db964 *, Vec3_800db964 *, f32);
-extern f32 vec3_length(Vec3_800db964 *);
-extern void hal_VecNormalize(Vec3_800db964 *);
-extern void hal_VecNormalizeTo(Vec3_800db964 *, Vec3_800db964 *);
-extern f32 three_component_dot_product(Vec3_800db964 *, Vec3_800db964 *);
+extern void rot_matrix_angle_fill_b(Mat34 *, f32);
+extern void quat_from_unit_axis_angle(Quat *, Vec3 *, f32);
+extern f32 vec3_length(Vec3 *);
+extern void hal_VecNormalize(Vec3 *);
+extern void hal_VecNormalizeTo(Vec3 *, Vec3 *);
+extern f32 three_component_dot_product(Vec3 *, Vec3 *);
 extern u8 ai_has_valid_target(s32);
 extern u8 ai_is_target_in_cone(s32);
 extern void *ai_get_target_pose(s32, void *);
-extern void ai_predict_target_pos(Obj_800db964 *, void *, f32, Vec3_800db964 *);
+extern void ai_predict_target_pos(AtptVars *, void *, f32, Vec3 *);
 extern s32 asys_EnableTrack(s32, s32);
 extern void heap_free(void *);
 extern s32 Rand_Next(void);
@@ -376,42 +299,42 @@ extern void ai_path_update_flags(s32, s32, s32);
 extern void *AnimSystem_Load(const char *);
 extern f64 fabs(f64);
 extern f32 fabsf(f32);
-s32 Atpt_AimGun(Wrapper_800db814 *arg0, s32 arg1);
+s32 Atpt_AimGun(GameObj *arg0, s32 arg1);
 
-void Atpt_OnAiReset(Wrapper_800db580 *arg0) {
-    Obj_800db580 *s1 = arg0->unk4;
+void Atpt_OnAiReset(GameObj *arg0) {
+    AtptVars *s1 = arg0->data;
 
-    if (Ai_InitHealth(s1->unk38, s1->unk34->unk6C, s1->unk34) > 0) {
+    if (Ai_InitHealth(s1->ai, &s1->actor->health, s1->actor) > 0) {
         s32 off;
-        Sub_800db580 *sub;
-        Sub_800db580 *p;
+        AtptActor *sub;
+        AtptActor *p;
         void *tmp;
 
-        s1->unk6C = 0;
-        s1->unk60 = 0;
-        s1->unk6E = 0;
-        s1->unk5C = 1.0f;
+        s1->state = 0;
+        s1->recoil.raw = 0;
+        s1->reserved6E = 0;
+        s1->recoilTimer = 1.0f;
         off = g_Difficulty * 4;
-        s1->unk58 = ((Sub_800db580 *)((u32)off + (u32)s1->unk34))->unkBC * 10.0f;
-        tmp = s1->unk34;
-        p = (Sub_800db580 *)((u32)off + (u32)tmp);
-        sub = (Sub_800db580 *)tmp;
-        ai_target_cone_init(s1->unk38, p->unkB4, p->unkB8, p->unkC0, p->unkC4);
+        s1->trackingSpeed = ((AtptActor *)((u32)off + (u32)s1->actor))->trackSpeed * 10.0f;
+        tmp = s1->actor;
+        p = (AtptActor *)((u32)off + (u32)tmp);
+        sub = (AtptActor *)tmp;
+        ai_target_cone_init(s1->ai, p->cone, p->range, p->playerCone, p->playerRange);
         tmp = (void *)&Atpt_AimGun;
-        ai_set_weapon_slot(s1->unk38, sub->unkC8, sub->unkCC, sub->unkD0, sub->unkD4, tmp, 0, 10.0f, 15.0f, 0);
-        Ai_SetMode(s1->unk38, s1->unk34->unkA0);
+        ai_set_weapon_slot(s1->ai, sub->gunPeriod, sub->gunPause, sub->gunShots, sub->gunVariance, tmp, 0, 10.0f, 15.0f, 0);
+        Ai_SetMode(s1->ai, s1->actor->side);
     } else {
-        s1->unk6C = 3;
+        s1->state = 3;
     }
 }
 
-void Atpt_AdvanceAnim(Obj_800db694 *arg0, f32 arg1, u8 arg2) {
+void Atpt_AdvanceAnim(AtptVars *arg0, f32 arg1, u8 arg2) {
     extern s32 sndAddEmitter(s32, void *, void *, f32, f32, s32, s32, s32, s32);
 
     f32 *times;
     u8 *kinds;
 
-    switch (arg0->unk84) {
+    switch (arg0->clip) {
     case 0:
         times = g_atpt_walk_sfx_times;
         kinds = g_atpt_walk_sfx_kinds;
@@ -428,88 +351,88 @@ void Atpt_AdvanceAnim(Obj_800db694 *arg0, f32 arg1, u8 arg2) {
         return;
     }
 
-    arg0->unk70 += arg1 / arg0->unkA0;
-    if (arg0->unk70 > 1.0f) {
-        arg0->unk78 = 0;
-        arg0->unk70 = arg0->unk9C;
-        arg0->unk74 = times[0];
+    arg0->soundPhase += arg1 / arg0->clipLength;
+    if (arg0->soundPhase > 1.0f) {
+        arg0->soundIndex = 0;
+        arg0->soundPhase = arg0->phase.f;
+        arg0->nextSound = times[0];
         return;
     }
-    if (!arg2 && arg0->unk74 <= arg0->unk70) {
-        s16 idx = arg0->unk78;
-        arg0->unk78 = idx + 1;
+    if (!arg2 && arg0->nextSound <= arg0->soundPhase) {
+        s16 idx = arg0->soundIndex;
+        arg0->soundIndex = idx + 1;
         if (kinds[idx] == 0) {
-            sndAddEmitter(0, arg0, arg0->unk24, 12.0f, 0.3f, 0, 0x61, 120, 40);
+            sndAddEmitter(0, arg0, &arg0->body.vel, 12.0f, 0.3f, 0, 0x61, 120, 40);
         } else {
-            sndAddEmitter(0, arg0, arg0->unk24, 12.0f, 0.3f, 0, 0x62, 120, 40);
+            sndAddEmitter(0, arg0, &arg0->body.vel, 12.0f, 0.3f, 0, 0x62, 120, 40);
         }
-        arg0->unk74 = times[arg0->unk78];
+        arg0->nextSound = times[arg0->soundIndex];
     }
 }
 
-s32 Atpt_AimGun(Wrapper_800db814 *arg0, s32 arg1) {
+s32 Atpt_AimGun(GameObj *arg0, s32 arg1) {
     extern s32 sndAddEmitter(s32, void *, void *, f32, f32, s32, s32, s32, s32);
 
-    Obj_800db814 *s1 = arg0->unk4;
-    Transform_800db814 sp28;
-    Msg10_800db814 sp58;
+    AtptVars *s1 = arg0->data;
+    GunLocatorFrame sp28;
+    PtShotInit sp58;
     u8 res;
 
-    hob_inst_get_hardpoint(s1->unk30, "a_b", arg1, &sp28, 0, 0);
+    hob_inst_get_hardpoint(s1->inst, "a_b", arg1, &sp28, 0, 0);
     if (arg1 == 0) {
-        ai_set_weapon_sub_delay(s1->unk38, 1.0f / 15.0f, 0);
-        s1->unk5C = 0.0f;
+        ai_set_weapon_sub_delay(s1->ai, 1.0f / 15.0f, 0);
+        s1->recoilTimer = 0.0f;
     }
-    res = ai_check_line_of_fire(s1->unk38, &sp28, 0, NULL);
+    res = ai_check_line_of_fire(s1->ai, &sp28, 0, NULL);
     if (res == 1) {
-        sp58.unk0 = 0;
-        sp58.unk2 = ai_get_target_id(s1->unk38);
-        sp58.unkC = 5.0f;
-        sp58.unk10 = ((Sub_800db814 *)((u32)(g_Difficulty * 4) + (u32)s1->unk34))->unkD8;
-        actor_send_msg(ai_fire_projectile(s1->unk38, 4, &sp28, &g_atpt_shot_spread, res, 10.0f, -1.0f), 10, &sp58);
-        sndAddEmitter(0, s1, s1->unk24, 20.0f, 0.4f, 0, 12, 120, 40);
+        sp58.kind = 0;
+        sp58.leader = ai_get_target_id(s1->ai);
+        sp58.speed = 5.0f;
+        sp58.shotTurn = ((AtptActor *)((u32)(g_Difficulty * 4) + (u32)s1->actor))->shotTurn;
+        actor_send_msg(ai_fire_projectile(s1->ai, 4, &sp28, &g_atpt_shot_spread, res, 10.0f, -1.0f), 10, &sp58);
+        sndAddEmitter(0, s1, &s1->body.vel, 20.0f, 0.4f, 0, 12, 120, 40);
     }
     return 0;
 }
 
-void Atpt_UpdateMove(Obj_800db964 *arg0, f32 arg1) {
-    extern void hal_MtxTransformPoint(Mat_800db964 *, Vec3_800db964 *, Vec3_800db964 *);
-    extern void rot_matrix_angle_neg_call(Mat_800db964 *, f32);
-    extern void sincos_rotate_buffer_apply(Mat_800db964 *, f32);
-    extern void pose_to_mtx34_scaled(Mat_800db964 *, Obj_800db964 *, f32);
+void Atpt_UpdateMove(AtptVars *arg0, f32 arg1) {
+    extern void hal_MtxTransformPoint(Mat34 *, Vec3 *, Vec3 *);
+    extern void rot_matrix_angle_neg_call(Mat34 *, f32);
+    extern void sincos_rotate_buffer_apply(Mat34 *, f32);
+    extern void pose_to_mtx34_scaled(Mat34 *, AtptVars *, f32);
 
-    if (ai_has_valid_target(arg0->f_0x38) == 1 && ai_is_target_in_cone(arg0->f_0x38) == 1) {
-        Mat_800db964 mat;
-        Mat_800db964 inv;
-        Vec3_800db964 target;
-        Vec3_800db964 cur;
-        Vec3_800db964 aim;
+    if (ai_has_valid_target(arg0->ai) == 1 && ai_is_target_in_cone(arg0->ai) == 1) {
+        Mat34 mat;
+        Mat34 inv;
+        Vec3 target;
+        Vec3 cur;
+        Vec3 aim;
         u8 tmp[0x30];
         f32 ang;
 
-        ai_predict_target_pos(arg0, ai_get_target_pose(arg0->f_0x38, tmp), 10.0f, &aim);
+        ai_predict_target_pos(arg0, ai_get_target_pose(arg0->ai, tmp), 10.0f, &aim);
         pose_to_mtx34_scaled(&mat, arg0, 1.0f);
         hal_MtxInverse(&inv, &mat);
         hal_MtxTransformPoint(&inv, &aim, &cur);
-        cur.x += arg0->f_0x54 * -0.033912f;
-        cur.y += arg0->f_0x54 * 13.6147f;
-        cur.z += arg0->f_0x54 * -6.70809f;
+        cur.x += arg0->scale * -0.033912f;
+        cur.y += arg0->scale * 13.6147f;
+        cur.z += arg0->scale * -6.70809f;
         hal_VecNormalizeTo(&target, &cur);
         sincos_rotate_buffer_apply(&mat, arg0->pitch);
         rot_matrix_angle_neg_call(&mat, arg0->yaw);
         hal_MtxTransformPoint(&mat, &g_atpt_forward, &cur);
         ang = math_acos_via_asin_complement(three_component_dot_product(&cur, &target)) * 57.29578f;
         if (ang > 0.001f) {
-            struct { Vec3_800db964 s; f32 pad; } axis_w;
-            Quat_800db964 q;
-            Vec3_800db964 cross;
-            struct { Vec3_800db964 s; f32 pad; } a_w;
-            struct { Vec3_800db964 s; f32 pad; } b_w;
+            struct { Vec3 s; f32 pad; } axis_w;
+            Quat q;
+            Vec3 cross;
+            struct { Vec3 s; f32 pad; } a_w;
+            struct { Vec3 s; f32 pad; } b_w;
             f32 yaw;
             f32 pitch;
 
-            if (arg0->f_0x58 * arg1 < ang) {
-                ang = arg0->f_0x58 * arg1;
+            if (arg0->trackingSpeed * arg1 < ang) {
+                ang = arg0->trackingSpeed * arg1;
             }
             hal_VecCross(&axis_w.s, &cur, &target);
             hal_VecNormalize(&axis_w.s);
@@ -548,9 +471,9 @@ void Atpt_UpdateMove(Obj_800db964 *arg0, f32 arg1) {
             }
         }
     } else {
-        Mat_800db964 mat;
-        Vec3_800db964 target;
-        Vec3_800db964 cur;
+        Mat34 mat;
+        Vec3 target;
+        Vec3 cur;
         f32 ang;
 
         sincos_rotate_buffer_apply(&mat, arg0->pitch);
@@ -558,16 +481,16 @@ void Atpt_UpdateMove(Obj_800db964 *arg0, f32 arg1) {
         hal_MtxTransformPoint(&mat, &g_atpt_forward, &cur);
         ang = math_acos_via_asin_complement(three_component_dot_product(&g_atpt_forward, &cur)) * 57.29578f;
         if (ang > 0.001f) {
-            Vec3_800db964 axis;
-            Quat_800db964 q;
-            Vec3_800db964 cross;
-            Vec3_800db964 a;
-            Vec3_800db964 b;
+            Vec3 axis;
+            Quat q;
+            Vec3 cross;
+            Vec3 a;
+            Vec3 b;
             f32 yaw;
             f32 pitch;
 
-            if (arg0->f_0x58 * (arg1 * 30.0f) < ang) {
-                ang = arg0->f_0x58 * (arg1 * 30.0f);
+            if (arg0->trackingSpeed * (arg1 * 30.0f) < ang) {
+                ang = arg0->trackingSpeed * (arg1 * 30.0f);
             }
             hal_VecCross(&axis, &cur, &g_atpt_forward);
             hal_VecNormalize(&axis);
@@ -598,40 +521,40 @@ void Atpt_UpdateMove(Obj_800db964 *arg0, f32 arg1) {
     }
 }
 
-void Atpt_SwitchAnim(Obj_800dbf10 *arg0) {
-    extern s32 asys_Create(s32, s32);
+void Atpt_SwitchAnim(AtptVars *arg0) {
+    extern s32 asys_Create(void *, void *);
     extern s32 asys_Free(s32);
     extern s32 asys_DisableTrack(s32);
     extern s32 asys_SetLength(s32, f32);
 
-    asys_DisableTrack(arg0->unk98);
-    asys_Free(arg0->unk94);
-    switch (arg0->unkB3) {
+    asys_DisableTrack(arg0->animTrack);
+    asys_Free(arg0->animObj);
+    switch (arg0->request) {
     case 1:
-        arg0->unk84 = 2;
-        arg0->unkA0 = 1.0f / (arg0->unkA0 * arg0->unkA4);
-        arg0->unkA4 = 0.14400001f / arg0->unk54;
+        arg0->clip = 2;
+        arg0->clipLength = 1.0f / (arg0->clipLength * arg0->stride);
+        arg0->stride = 0.14400001f / arg0->scale;
         break;
     case 2:
-        arg0->unk9C = 0;
-        arg0->unk84 = 1;
-        arg0->unkA0 = 1.0f / (arg0->unkA0 * arg0->unkA4);
-        arg0->unkA4 = 0.074999996f / arg0->unk54;
+        arg0->phase.raw = 0;
+        arg0->clip = 1;
+        arg0->clipLength = 1.0f / (arg0->clipLength * arg0->stride);
+        arg0->stride = 0.074999996f / arg0->scale;
         break;
     case 3:
-        arg0->unk84 = 0;
-        arg0->unkA0 = 1.0f / (arg0->unkA0 * arg0->unkA4);
-        arg0->unkA4 = 0.06f / arg0->unk54;
+        arg0->clip = 0;
+        arg0->clipLength = 1.0f / (arg0->clipLength * arg0->stride);
+        arg0->stride = 0.06f / arg0->scale;
         break;
     default:
         return;
     }
-    arg0->unkA0 = 1.0f / (arg0->unkA0 * arg0->unkA4);
-    arg0->unk94 = asys_Create(arg0->unk30->unk18, arg0->unk88[arg0->unk84]);
-    arg0->unk98 = asys_EnableTrack(arg0->unk94, 0);
-    asys_SetLength(arg0->unk94, arg0->unkA0);
+    arg0->clipLength = 1.0f / (arg0->clipLength * arg0->stride);
+    arg0->animObj = asys_Create(arg0->inst->child, arg0->animData[arg0->clip]);
+    arg0->animTrack = asys_EnableTrack(arg0->animObj, 0);
+    asys_SetLength(arg0->animObj, arg0->clipLength);
     Atpt_AdvanceAnim(arg0, 10.0f, 1);
-    arg0->unkB3 = 0;
+    arg0->request = 0;
 }
 
 static inline s32 Atpt_UpdateFollowLeader(AtptVars *atpt) {
@@ -743,7 +666,7 @@ s32 Atpt_Handler(GameObj *obj, u16 msg, void *data) {
             atpt->animData[2] = AnimSystem_Load("reb_stuff/atpt_stop");
             atpt->animObj = asys_Create(atpt->inst->child, atpt->animData[atpt->clip]);
             atpt->animTrack = asys_EnableTrack(atpt->animObj, 0);
-            atpt->phase = fabsf(((f32)(Rand_Next() & 0x7F) - 64.0f) * 0.015625f);
+            atpt->phase.f = fabsf(((f32)(Rand_Next() & 0x7F) - 64.0f) * 0.015625f);
             atpt->clipLength = 1.0f / (atpt->actor->splineSpeed * atpt->stride);
             asys_SetLength(atpt->animObj, atpt->clipLength);
             asys_SetTime(atpt->animObj, 0.0f);
@@ -768,11 +691,11 @@ s32 Atpt_Handler(GameObj *obj, u16 msg, void *data) {
                 atpt->recoilTimer += step;
                 if (atpt->recoilTimer > 1.0f) {
                     atpt->recoilTimer = 1.0f;
-                    atpt->recoil = 0.0f;
+                    atpt->recoil.f = 0.0f;
                 } else if (atpt->recoilTimer < 0.2f) {
-                    atpt->recoil = atpt->recoilTimer * 5.0f;
+                    atpt->recoil.f = atpt->recoilTimer * 5.0f;
                 } else {
-                    atpt->recoil = 1.0f - (atpt->recoilTimer - 0.2f) * 1.25f;
+                    atpt->recoil.f = 1.0f - (atpt->recoilTimer - 0.2f) * 1.25f;
                 }
             }
             switch (atpt->state) {
@@ -783,9 +706,9 @@ s32 Atpt_Handler(GameObj *obj, u16 msg, void *data) {
                         case 0:
                             L3d_CheckZone(atpt, dt, atpt->actor->zones);
                             AiMove_Update(atpt->ai, dt);
-                            atpt->phase += dt / atpt->clipLength;
-                            if (atpt->phase >= 1.0f) {
-                                atpt->phase -= 1.0f;
+                            atpt->phase.f += dt / atpt->clipLength;
+                            if (atpt->phase.f >= 1.0f) {
+                                atpt->phase.f -= 1.0f;
                                 if (atpt->request != 0) {
                                     Atpt_SwitchAnim(atpt);
                                 }
@@ -795,19 +718,19 @@ s32 Atpt_Handler(GameObj *obj, u16 msg, void *data) {
                         case 1:
                             L3d_CheckZone(atpt, dt, atpt->actor->zones);
                             AiMove_Update(atpt->ai, dt);
-                            atpt->phase += dt / atpt->clipLength;
-                            if (atpt->phase >= 1.0f) {
-                                atpt->phase -= 1.0f;
+                            atpt->phase.f += dt / atpt->clipLength;
+                            if (atpt->phase.f >= 1.0f) {
+                                atpt->phase.f -= 1.0f;
                                 atpt->request = 3;
                                 Atpt_SwitchAnim(atpt);
                             }
                             Atpt_AdvanceAnim(atpt, dt, 0);
                             break;
                         case 2:
-                            if (atpt->phase < 1.0f) {
-                                atpt->phase += dt / atpt->clipLength;
-                                if (atpt->phase >= 1.0f) {
-                                    atpt->phase = 1.0f;
+                            if (atpt->phase.f < 1.0f) {
+                                atpt->phase.f += dt / atpt->clipLength;
+                                if (atpt->phase.f >= 1.0f) {
+                                    atpt->phase.f = 1.0f;
                                     ai_path_set_trail_params(atpt->ai, atpt->waitTime, atpt->waitFlag, atpt->waitFlagValue, atpt->waitCounter, atpt->waitCount);
                                 } else {
                                     L3d_CheckZone(atpt, dt, atpt->actor->zones);
@@ -824,7 +747,7 @@ s32 Atpt_Handler(GameObj *obj, u16 msg, void *data) {
                         default:
                             break;
                     }
-                    asys_SetTime(atpt->animObj, atpt->phase * atpt->clipLength);
+                    asys_SetTime(atpt->animObj, atpt->phase.f * atpt->clipLength);
                     if (ai_acquire_target(atpt->ai, atpt->actor->targetMode1, atpt->actor->targetMode2, dt) != 0) {
                         atpt->state = 1;
                     }
@@ -942,7 +865,7 @@ s32 Atpt_Handler(GameObj *obj, u16 msg, void *data) {
                     if (info->flags & 4) {
                         quat_to_matrix_convert_b(m, info->rot);
                     }
-                    vec3_add_inplace(m, 0.0f, 0.0f, atpt->recoil * -2.0f);
+                    vec3_add_inplace(m, 0.0f, 0.0f, atpt->recoil.f * -2.0f);
                     if ((info->flags & 9) == 9) {
                         vec3_add_inplace(m, info->trans.x + info->pivot.x, info->trans.y + info->pivot.y, info->trans.z + info->pivot.z);
                     } else if ((info->flags & 9) == 8) {

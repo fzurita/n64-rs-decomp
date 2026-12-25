@@ -2,14 +2,17 @@
 #include "types.h"
 
 typedef struct {
-    u8 f0;
-    u8 f1;
-    u8 f2;
+    u8 level;
+    u8 craft;
+    u8 difficulty;
     u8 pad3[9];
-    s32 fC;
-    s32 f10;
-    u8 pad14[0xE];
-    s16 f22;
+    s32 cheatFlags;
+    s32 flags;
+    u8 demoIndex;
+    u8 pad15[3];
+    s32 progressFlags;
+    u8 pad1C[6];
+    s16 field22;
     u8 pad24[0x14];
     s32 f38;
     s32 f3C;
@@ -17,26 +20,23 @@ typedef struct {
     s16 f44;
     s8 f46;
     s8 f47;
-} S_121710;
+} GameInfo;
 typedef struct {
-    u16 f0;
+    u16 pauseMask;
     u16 f2;
     u16 f4;
-    u8 pad6[0x18];
+    u8 pad6[0x14];
+    u16 fireMask;
+    u8 pad1C[2];
     u16 f1E;
     u16 f20;
     u16 f22;
-} Bind24;
-typedef struct { u8 pad[0x2A0]; } Craft2A0;
-typedef struct { u16 f0; s16 f2; u8 pad4[0x70]; void *f74; u8 pad78[0x558]; } Cam5D0;
-typedef struct { u8 active; u8 pad[0x143]; } Vp144;
-typedef struct { s32 f0; s32 f4; s32 f8; s16 fC; s8 fE; s8 fF; } Stats10;
+} CtrlBindings;
+typedef struct { u8 pad[0x2A0]; } CraftOrientMtx;
+typedef struct { u16 f0; s16 f2; u8 pad4[0x70]; void *f74; u8 pad78[0x558]; } CameraSlot;
+typedef struct { u8 active; u8 pad[0x143]; } ViewportSlot;
+typedef struct { s32 f0; s32 f4; s32 f8; s16 fC; s8 fE; s8 fF; } MissionStats;
 typedef struct { f32 x, y, z; } Vec3;
-typedef struct {
-    u8 pad0[0x10];
-    s32 f10;
-    u8 f14;
-} S_121710_u1;
 typedef struct {
     u8 id;
     u8 pad[3];
@@ -53,8 +53,8 @@ struct HalNode {
     HalNode *parent;
     HalNode *children;
     void *objects;
-    s32 unk14;
-    s32 unk18;
+    s32 nodeFlags;
+    s32 glowFlags;
     f32 local[12];
 };
 typedef struct {
@@ -65,12 +65,12 @@ typedef struct {
     void *lights;
     s32 numNormals;
     s32 numVerts;
-    s32 unk1C;
+    s32 fogDist;
     void *prims;
 } HalObject;
 typedef struct {
     HalNode *root;
-    void *unk4;
+    void *lights;
     void *bitmaps;
     void *backBitmaps;
     u8 pad10[0x4C];
@@ -107,51 +107,24 @@ typedef struct {
     HalObject *overlay;
 } DrawMsgArgs;
 typedef struct {
-    u8 unk0;
+    u8 active;
     u8 pad1[0x277];
-    f32 unk278;
-    f32 unk27C;
-    f32 unk280;
+    f32 posX;
+    f32 posY;
+    f32 posZ;
     u8 pad284[0x14];
-    s32 unk298;
-    s32 unk29C;
-} Player_800ec9ac;
+    s32 fireTimer;
+    s32 fireCooldown;
+} PlayerState;
 typedef struct {
-    u16 unk0;
-    u8 pad2[0x18];
-    u16 unk1A;
-    u8 pad1C[8];
-} Cfg_800ec9ac;
-typedef struct {
-    u16 unk0;
-    u16 unk2;
-    u16 unk4;
-} Pad_800ec9ac;
-typedef struct {
-    u8 unk0;
-    u8 pad1[0x297];
-    s32 unk298;
-    s32 unk29C;
-} Player_800ecacc;
-typedef struct {
-    u16 unk0;
-    u8 pad2[0x18];
-    u16 unk1A;
-    u8 pad1C[8];
-} Cfg_800ecacc;
-typedef struct {
-    u16 unk0;
-    u16 unk2;
-    u16 unk4;
-} Pad_800ecacc;
-typedef struct { u8 pad0[0x1A]; u16 f1A; u8 pad1[8]; } BindEC;
-typedef struct { u8 f0; u8 pad[0x29F]; } CraftEC;
-typedef struct { s8 f0[4]; u8 f4; } S_1216e0;
-typedef struct { u8 pad[0x10]; s32 f10; s32 f14; s32 f18; } S_121710_u5;
-typedef struct { u8 pad[0x10]; Vec3 pos; } Actor_eceb8;
-typedef struct { u8 pad[0x14]; s32 f14; u8 pad2[8]; f32 f20; } Cam_801298f0;
-typedef struct { s8 f0[4]; s8 f4; } S_1216e0_u7;
-typedef struct { u8 pad[0x180]; s32 f180; } Craft_180;
+    u16 buttons;
+    u16 prevButtons;
+    u16 pressed;
+} PadState;
+typedef struct { s8 lives[4]; u8 result; } GameState;
+typedef struct { u8 pad[0x10]; Vec3 pos; } ActorPos;
+typedef struct { u8 pad[0x14]; s32 viewHeight; u8 pad2[8]; f32 fov; } ViewportView;
+typedef struct { u8 pad[0x180]; s32 statusFlags; } PlayerCraftVars;
 
 extern s16 g_screen_bpp;
 extern s32 k_cam_zero_vec;
@@ -161,12 +134,12 @@ extern s32 g_BlankFrames;
 extern s32 g_LoopMode;
 extern u8 g_SpeechVolume;
 extern s32 g_CurrentLevelId;
-extern Stats10 g_MissionStats;
+extern MissionStats g_MissionStats;
 extern f32 g_MissionTime;
 extern s32 g_Difficulty;
-extern Craft2A0 g_PlayerOrientMtx[];
+extern CraftOrientMtx g_PlayerOrientMtx[];
 extern s32 g_GameCounters;
-extern Cam5D0 g_Cameras[];
+extern CameraSlot g_Cameras[];
 extern s8 g_OpkgResetFlag;
 extern s8 g_LoopResetFlag;
 extern s32 g_RenderFrameCount;
@@ -191,9 +164,9 @@ extern const char *g_CableCamName;
 extern const char *cut_scene_camera_name;
 extern f32 g_HudAlpha;
 extern Vec3 g_FixedCamPos;
-extern Cam_801298f0 g_Viewport0View;
+extern ViewportView g_Viewport0View;
 extern u8 g_SelectedCraft;
-extern Craft_180 g_PlayerCraftVars;
+extern PlayerCraftVars g_PlayerCraftVars;
 
 extern void Rand_Seed(s32);
 extern void mem_fill_byte_fast(void *, s32, s32);
@@ -303,21 +276,21 @@ void GameLoop_ModePlay(f32 arg0);
 
 void level_load_init(void) {
     extern void Actor_Find(const char *);
-    extern Bind24 g_CtrlBindings[];
+    extern CtrlBindings g_CtrlBindings[];
     extern s32 g_LoopEvents;
     extern s32 g_LevelTimers[8];
     extern s32 g_LoopFlags;
-    extern S_121710 g_GameInfo;
+    extern GameInfo g_GameInfo;
     extern s16 world_node_id;
     extern s8 g_PauseActive;
     extern s8 g_PlayerDying;
     extern s8 g_PauseRequested;
-    extern Vp144 g_Viewports[];
+    extern ViewportSlot g_Viewports[];
 
     char unused[0x50];
     s32 crafts[1];
     s32 i;
-    if (g_GameInfo.f10 & 0x60) {
+    if (g_GameInfo.flags & 0x60) {
         Rand_Seed(1);
     }
     actor_list_init();
@@ -340,13 +313,13 @@ void level_load_init(void) {
     }
     TextRes_LoadGame("game_TXT");
     Subtitles_Init();
-    Subtitles_SetPosition((g_GameInfo.f1 != 4) ? 0x24 : 0, -10);
+    Subtitles_SetPosition((g_GameInfo.craft != 4) ? 0x24 : 0, -10);
     g_LoopMode = 0;
     g_LoopFlags = 0;
     g_LoopEvents = 0;
     g_BlankFrames = 0;
-    g_Difficulty = g_GameInfo.f2;
-    g_CurrentLevelId = g_GameInfo.f0;
+    g_Difficulty = g_GameInfo.difficulty;
+    g_CurrentLevelId = g_GameInfo.level;
     Save_ResetMission();
     Cheat_SaveSessionFlags();
     if (g_CurrentLevelId == 0xA) {
@@ -355,7 +328,7 @@ void level_load_init(void) {
     if (g_CurrentLevelId == 0x14) {
         g_LoopFlags |= 0x800;
     }
-    if (g_GameInfo.fC & 8) {
+    if (g_GameInfo.cheatFlags & 8) {
         g_LoopFlags &= ~0x80;
     } else {
         g_LoopFlags |= 0x80;
@@ -374,11 +347,11 @@ void level_load_init(void) {
     GameLoop_ResetPlayerState();
     shadow_system_init();
     for (i = 0; i < 1; i++) {
-        g_CtrlKeyLatch_ovl0[i] |= g_CtrlBindings[i].f0;
+        g_CtrlKeyLatch_ovl0[i] |= g_CtrlBindings[i].pauseMask;
         g_CtrlKeyLatch_ovl0[i] |= g_CtrlBindings[i].f4;
         g_CtrlKeyLatch_ovl0[i] |= g_CtrlBindings[i].f2;
         g_CtrlKeyLatch_ovl0[i] |= g_CtrlBindings[i].f1E;
-        if (g_GameInfo.f1 != 1) {
+        if (g_GameInfo.craft != 1) {
             g_CtrlKeyLatch_ovl0[i] |= g_CtrlBindings[i].f22;
         }
     }
@@ -396,7 +369,7 @@ void level_load_init(void) {
     World_Init(level_config_get_tile_cache_size());
     world_node_id = actor_create((void *)&World_Handler, NULL, 4, 0x64);
     for (i = 0; i < 1; i++) {
-        crafts[i] = g_GameInfo.f1;
+        crafts[i] = g_GameInfo.craft;
     }
     GameLoop_CreatePlayerCraft(crafts);
     hud_craft_actor_create();
@@ -429,7 +402,7 @@ void level_run_main_loop(void) {
     extern u32 g_LoopEvents;
     extern f32 g_LevelTimers[8];
     extern s32 g_LoopFlags;
-    extern S_121710_u1 g_GameInfo;
+    extern GameInfo g_GameInfo;
     extern u16 world_node_id;
     extern Viewport g_Viewports[];
 
@@ -437,8 +410,8 @@ void level_run_main_loop(void) {
     DrawMsgArgs draw;
     f32 upd;
     g_BlankFrames = 3;
-    if (g_GameInfo.f10 & 0x20) {
-        Demo_Start(g_GameInfo.f14);
+    if (g_GameInfo.flags & 0x20) {
+        Demo_Start(g_GameInfo.demoIndex);
     }
     while (!(g_LoopFlags & 0x40)) {
         f32 dt;
@@ -550,7 +523,7 @@ void level_run_main_loop(void) {
                 vp->overlayNode.parent = NULL;
                 vp->overlayNode.prev = NULL;
                 vp->overlayNode.next = NULL;
-                vp->overlayNode.unk14 = 0;
+                vp->overlayNode.nodeFlags = 0;
                 vp->overlayNode.objects = &vp->overlayObj;
                 cast_walk_rec_init_triple(vp->overlayNode.local, draw.camPos.x, draw.camPos.y, draw.camPos.z);
                 vp->overlayObj.next = NULL;
@@ -625,9 +598,9 @@ void level_run_main_loop(void) {
 }
 
 void GameLoop_ModePlay(f32 arg0) {
-    extern Cfg_800ec9ac g_CtrlBindings[];
-    extern Pad_800ec9ac g_PadStates[];
-    extern Player_800ec9ac g_Players[];
+    extern CtrlBindings g_CtrlBindings[];
+    extern PadState g_PadStates[];
+    extern PlayerState g_Players[];
     extern u8 g_PauseActive;
     extern u8 g_PlayerDying;
     extern u8 g_PauseRequested;
@@ -636,25 +609,25 @@ void GameLoop_ModePlay(f32 arg0) {
     s32 i;
 
     for (i = 0; i < 1; i++) {
-        if (g_Players[i].unk0 != 0 && (g_PadStates[i].unk0 & g_CtrlBindings[i].unk0) && g_PauseActive == 0 && g_PlayerDying == 0) {
+        if (g_Players[i].active != 0 && (g_PadStates[i].buttons & g_CtrlBindings[i].pauseMask) && g_PauseActive == 0 && g_PlayerDying == 0) {
             g_LoopEvents |= 0x10;
             g_PauseRequested = 1;
-            g_Players[i].unk298 = 0;
-            g_Players[i].unk29C = 0x1D;
-            g_CtrlKeyLatch_ovl0[i] |= g_CtrlBindings[i].unk1A;
+            g_Players[i].fireTimer = 0;
+            g_Players[i].fireCooldown = 0x1D;
+            g_CtrlKeyLatch_ovl0[i] |= g_CtrlBindings[i].fireMask;
         }
     }
     if (g_PlayerCtrlFlags & 0x04000000) {
-        sprintf(g_DebugPosText, "\nX %.3f Y %.3f Z %.3f\n", (f64)g_Players[0].unk278, (f64)g_Players[0].unk27C, (f64)g_Players[0].unk280);
+        sprintf(g_DebugPosText, "\nX %.3f Y %.3f Z %.3f\n", (f64)g_Players[0].posX, (f64)g_Players[0].posY, (f64)g_Players[0].posZ);
     }
 }
 
 s32 level_pause_enter(void) {
-    extern Cfg_800ecacc g_CtrlBindings[];
+    extern CtrlBindings g_CtrlBindings[];
     extern u32 g_LoopFlags;
-    extern Pad_800ecacc g_PadStates[];
+    extern PadState g_PadStates[];
     extern u8 g_PauseActive;
-    extern Player_800ecacc g_Players[];
+    extern PlayerState g_Players[];
     extern u8 g_PlayerDying;
     extern u8 g_PauseRequested;
 
@@ -676,10 +649,10 @@ s32 level_pause_enter(void) {
         speech_pause();
         g_speech_ducking_active = 0;
         for (i = 0; i < 1; i++) {
-            if (g_Players[i].unk0 != 0 && (g_PadStates[i].unk0 & g_CtrlBindings[i].unk0) && g_PauseActive == 0 && g_PlayerDying == 0) {
-                g_Players[i].unk298 = 0;
-                g_Players[i].unk29C = 0x1D;
-                g_CtrlKeyLatch_ovl0[i] |= g_CtrlBindings[i].unk1A;
+            if (g_Players[i].active != 0 && (g_PadStates[i].buttons & g_CtrlBindings[i].pauseMask) && g_PauseActive == 0 && g_PlayerDying == 0) {
+                g_Players[i].fireTimer = 0;
+                g_Players[i].fireCooldown = 0x1D;
+                g_CtrlKeyLatch_ovl0[i] |= g_CtrlBindings[i].fireMask;
             }
         }
     }
@@ -687,10 +660,10 @@ s32 level_pause_enter(void) {
 }
 
 s32 level_pause_exit(void) {
-    extern BindEC g_CtrlBindings[];
+    extern CtrlBindings g_CtrlBindings[];
     extern s32 g_LoopFlags;
     extern u8 g_PauseActive;
-    extern CraftEC g_Players[];
+    extern PlayerState g_Players[];
     extern u8 g_PlayerDying;
     extern u8 g_PauseRequested;
 
@@ -708,8 +681,8 @@ s32 level_pause_exit(void) {
         sndPauseVolume(0x7F, 0x1F4, 0xFE);
         Speech_EndHold();
         for (i = 0; i < 1; i++) {
-            if (g_Players[i].f0 != 0 && g_PauseActive == 0 && g_PlayerDying == 0) {
-                g_CtrlKeyLatch_ovl0[i] &= ~g_CtrlBindings[i].f1A;
+            if (g_Players[i].active != 0 && g_PauseActive == 0 && g_PlayerDying == 0) {
+                g_CtrlKeyLatch_ovl0[i] &= ~g_CtrlBindings[i].fireMask;
             }
             pad_record_flags_clear_by_channel(i);
         }
@@ -719,8 +692,8 @@ s32 level_pause_exit(void) {
 
 s32 GameLoop_OnMissionEnd(s32 arg0) {
     extern s32 g_LoopEvents;
-    extern S_1216e0 g_GameState;
-    extern S_121710_u5 g_GameInfo;
+    extern GameState g_GameState;
+    extern GameInfo g_GameInfo;
 
     if (g_LoopMode != 0) {
         return 0;
@@ -730,7 +703,7 @@ s32 GameLoop_OnMissionEnd(s32 arg0) {
     } else if (arg0 == 2) {
         g_LoopMode = 4;
     } else {
-        if (g_GameInfo.f10 & 0x20) {
+        if (g_GameInfo.flags & 0x20) {
             g_LoopEvents |= 1;
             g_MissionResult = 4;
             return 1;
@@ -740,11 +713,11 @@ s32 GameLoop_OnMissionEnd(s32 arg0) {
             g_LoopEvents |= 4;
             return 1;
         }
-        if (g_GameInfo.f18 & 0x400000) {
-            g_GameState.f0[g_CurPlayer]++;
+        if (g_GameInfo.progressFlags & 0x400000) {
+            g_GameState.lives[g_CurPlayer]++;
         }
-        if (--g_GameState.f0[g_CurPlayer] == 0) {
-            g_GameState.f4 = 3;
+        if (--g_GameState.lives[g_CurPlayer] == 0) {
+            g_GameState.result = 3;
             g_LoopEvents |= 1;
         } else {
             SongMgr_PlayJingleSong(0x1D, 0x37, 0, 1);
@@ -757,16 +730,16 @@ s32 GameLoop_OnMissionEnd(s32 arg0) {
 }
 
 s32 GameLoop_OnCutscene(void) {
-    extern Actor_eceb8 *Actor_Find(const char *);
+    extern ActorPos *Actor_Find(const char *);
     extern s32 g_LoopFlags;
 
-    Cam_801298f0 *view;
+    ViewportView *view;
     s32 y0;
     if (g_LoopMode != 7 && g_LoopMode != 0) {
         return 0;
     }
     if (cut_scene_camera_name != g_CableCamName) {
-        Actor_eceb8 *actor = Actor_Find(cut_scene_camera_name);
+        ActorPos *actor = Actor_Find(cut_scene_camera_name);
         g_FixedCamPos = actor->pos;
         g_LoopFlags |= 8;
         L3d_UpdateTriggers();
@@ -774,9 +747,9 @@ s32 GameLoop_OnCutscene(void) {
     Camera_StartCutscene(0, cut_scene_camera_name);
     view = &g_Viewport0View;
     World_SetViewAspect(1.3176471f);
-    view->f20 = 49.330357f;
-    view->f14 = ((s32)Subtitles_LayoutHeight() * 0xAA) / 224;
-    y0 = ((s32)Subtitles_LayoutHeight() - view->f14) / 2;
+    view->fov = 49.330357f;
+    view->viewHeight = ((s32)Subtitles_LayoutHeight() * 0xAA) / 224;
+    y0 = ((s32)Subtitles_LayoutHeight() - view->viewHeight) / 2;
     hal_SetClearRect(0, 0, (u16)y0, Subtitles_LayoutWidth(), (u16)(Subtitles_LayoutHeight() - 1 - y0), 0, 0, 0);
     Subtitles_SetPosition(0, -4);
     g_LoopFlags |= 4;
@@ -795,12 +768,12 @@ s32 GameLoop_OnCutscene(void) {
 s32 GameLoop_OnRespawn(void) {
     extern s32 g_LoopEvents;
     extern s32 g_LoopFlags;
-    extern S_1216e0_u7 g_GameState;
+    extern GameState g_GameState;
 
-    Cam_801298f0 *view;
-    if (g_PlayerCraftVars.f180 & 0x380000) {
-        if (--g_GameState.f0[g_CurPlayer] == 0) {
-            g_GameState.f4 = 3;
+    ViewportView *view;
+    if (g_PlayerCraftVars.statusFlags & 0x380000) {
+        if (--g_GameState.lives[g_CurPlayer] == 0) {
+            g_GameState.result = 3;
             g_LoopEvents |= 1;
             return 1;
         }
@@ -820,8 +793,8 @@ s32 GameLoop_OnRespawn(void) {
     Camera_OnRespawn(0);
     view = &g_Viewport0View;
     World_SetViewAspect(1.0f);
-    view->f14 = Subtitles_LayoutHeight();
-    view->f20 = 65.0f;
+    view->viewHeight = Subtitles_LayoutHeight();
+    view->fov = 65.0f;
     hal_ClearRectOff();
     Subtitles_SetPosition((g_SelectedCraft != 4) ? 0x24 : 0, -10);
     g_LoopFlags &= ~4;
@@ -832,7 +805,7 @@ s32 GameLoop_OnRespawn(void) {
     g_BlankFrames = 3;
     TileTexCache_Reset();
     hob_model_evict_chunks(0);
-    if (g_PlayerCraftVars.f180 & 0x780000) {
+    if (g_PlayerCraftVars.statusFlags & 0x780000) {
         hud_target_entry_update();
         g_LoopMode = 1;
         g_LoopSubState = 1;

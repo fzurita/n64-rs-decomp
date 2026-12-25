@@ -10,10 +10,10 @@ typedef struct DLChunk {
     struct DLChunk *next;
     struct DLChunk *prev;
 } DLChunk;
-typedef struct HalCtx_u1 {
+typedef struct HalCtxParity {
     u8 pad[0x61];
     u8 parity;
-} HalCtx_u1;
+} HalCtxParity;
 typedef struct BlockNode {
     struct BlockNode *next;
     struct BlockNode *prev;
@@ -25,22 +25,22 @@ typedef struct {
     BlockNode *f14;
     BlockNode *f18;
 } UncacheSlot;
-typedef struct BlockNode_u8 {
-    struct BlockNode_u8 *next;
-    struct BlockNode_u8 *prev;
+typedef struct DataBlockNode {
+    struct DataBlockNode *next;
+    struct DataBlockNode *prev;
     u32 data[64];
-} BlockNode_u8;
+} DataBlockNode;
 typedef struct {
     u8 pad0[0xC];
     u32 flags;
     u8 pad10[0x1C];
     u32 f2C;
     u8 pad30[0x14];
-    BlockNode_u8 *f44[2];
-    BlockNode_u8 *f4C[2];
+    DataBlockNode *f44[2];
+    DataBlockNode *f4C[2];
     u8 pad54[4];
-    BlockNode_u8 *f58;
-} Obj8890;
+    DataBlockNode *f58;
+} CachedMeshObj;
 typedef struct {
     u32 w0;
     u32 w1;
@@ -62,7 +62,7 @@ typedef struct {
     Gfx *dl;
     u32 f4;
     u8 count;
-} VtxBatch_u10;
+} GfxVtxBatch;
 typedef struct {
     u16 idx;
     u16 stamp;
@@ -87,12 +87,8 @@ typedef struct {
     u8 clearR;
     u8 clearG;
     u8 clearB;
-} HalCtx_u11;
-typedef struct Gfx_u12 {
-    u32 w0;
-    u32 w1;
-} Gfx_u12;
-typedef struct HalCtx_u12 {
+} HalCtxClear;
+typedef struct HalCtxScissor {
     u32 w;
     u32 h;
     u8 pad8[8];
@@ -105,8 +101,8 @@ typedef struct HalCtx_u12 {
     u8 r;
     u8 g;
     u8 b;
-} HalCtx_u12;
-typedef struct HalCtx_u13 {
+} HalCtxScissor;
+typedef struct HalCtxFb {
     u16 w_hi;
     u16 w;
     u16 h_hi;
@@ -119,7 +115,7 @@ typedef struct HalCtx_u13 {
     u8 f61;
     u8 pad62[0x26];
     s32 f88[2];
-} HalCtx_u13;
+} HalCtxFb;
 typedef struct Slot {
     s32 a[0x40];
     s32 b[0x20];
@@ -146,10 +142,6 @@ typedef struct {
     TransEntry *trans[0x40];
     TransEntry *ovl[0x20];
 } ViewBuckets;
-typedef struct Gfx_u15 {
-    u32 w0;
-    u32 w1;
-} Gfx_u15;
 typedef struct {
     s32 frameCur;
     s32 framePrev;
@@ -168,7 +160,7 @@ typedef struct {
     u8 pad5C[0x34];
     u8 f90;
     u8 f91;
-} HalCtx_u16;
+} HalCtxTiming;
 typedef struct {
     u32 lastTime;
     f32 count;
@@ -205,7 +197,7 @@ typedef struct {
     volatile u8 f65;
     volatile u8 f66;
     u8 pad67[0x2D];
-} HalCtx_u18;
+} HalCtxSync;
 typedef struct {
     u32 type;
     u32 flags;
@@ -228,7 +220,7 @@ typedef struct {
     u8 pad04[0xC];
     s32 f10;
     s32 f14;
-} HalTimer_u18;
+} HalTimerSlot;
 typedef struct {
     GfxCmd *dl;
     u32 f4;
@@ -284,9 +276,6 @@ typedef struct {
     u16 matIdx;
 } Prim;
 typedef struct {
-    f32 x, y, z;
-} Vec3f_u21;
-typedef struct {
     s16 x, y, z, pad;
 } Vec3s;
 typedef struct {
@@ -294,7 +283,7 @@ typedef struct {
     u32 flags;
     u8 pad10[0x14];
     void *verts;
-} MeshObj_u21;
+} MeshVertObj;
 typedef struct Light {
     u8 pad_0[0x8];
     u8 type;
@@ -314,38 +303,30 @@ typedef struct {
     u8 f28;
     u8 f29;
 } HalState;
-typedef struct Gfx_u24 {
-    u32 w0;
-    u32 w1;
-} Gfx_u24;
 typedef struct MatSlot {
     u16 flags;
     u16 idx;
 } MatSlot;
-typedef struct Gfx_u25 {
-    u32 w0;
-    u32 w1;
-} Gfx_u25;
 typedef struct {
     u8 pad0[0x80];
-    s32 unk80;
-    u32 unk84;
-} StructC430_u26;
+    s32 numTexBuckets;
+    u32 texBucketClearCount;
+} HalCtxBucketClear;
 typedef struct {
-    s32 unk0;
-    u8 *unk4;
-} Struct0498;
+    s32 heads;
+    u8 *stamps;
+} TexBucketTags;
 typedef struct {
     u8 pad0[0x1000];
     u8 buf[0x400];
-} Struct04A0;
+} DepthBucketTags;
 typedef struct SortEntry {
     struct SortEntry *next;
     void *item;
 } SortEntry;
-typedef struct Node10 {
-    struct Node10 *next;
-} Node10;
+typedef struct NodeLink {
+    struct NodeLink *next;
+} NodeLink;
 typedef struct Group20 {
     struct Group20 *next;
     u32 f04;
@@ -355,18 +336,15 @@ typedef struct Group20 {
 typedef struct {
     u8 pad00[0xC];
     u32 flags;
-    Node10 *list10;
+    NodeLink *list10;
     u8 pad14[0xC];
     Group20 *groups;
     void *verts;
-} MeshObj_u27;
+} MeshGroupObj;
 typedef struct {
     f32 m[3][3];
     f32 tx, ty, tz;
 } Mat34;
-typedef struct {
-    f32 x, y, z;
-} Vec3f_u27;
 typedef struct {
     u32 flags;
     union {
@@ -375,11 +353,11 @@ typedef struct {
     } u;
     u16 pad06;
     u16 matIdx;
-} Prim_u27;
+} PrimRef;
 typedef struct {
     u16 flags;
     u16 texIdx;
-} MatSlot_u27;
+} MatSlotTex;
 typedef struct {
     SortEntry **heads;
     u8 *stamps;
@@ -396,9 +374,6 @@ typedef struct {
     u16 vtx;
     u16 stamp;
 } VtxCacheEntry;
-typedef struct NodeLink {
-    struct NodeLink *next;
-} NodeLink;
 typedef struct PolyBlock {
     struct PolyBlock *prev;
     struct PolyBlock *next;
@@ -420,27 +395,27 @@ typedef struct {
     BufChunk *vtxChunks[2];
     BufChunk *colChunks[2];
     PolyBlock *blocks;
-} MeshObj_u29;
+} MeshChunkObj;
 typedef struct {
     u8 pad00[0x61];
     u8 bufIdx;
-} HalCtx_u29;
+} HalCtxBufIdx;
 typedef struct {
     u32 flags;
     u32 offsets;
     u16 matIdx;
     u16 flags2;
-} PolyHdr_u30;
-typedef struct SortEntry_u30 {
-    struct SortEntry_u30 *next;
-    PolyHdr_u30 *poly;
-} SortEntry_u30;
+} PolyMatHdr;
+typedef struct PolySortEntry {
+    struct PolySortEntry *next;
+    PolyMatHdr *poly;
+} PolySortEntry;
 typedef struct {
-    SortEntry_u30 **heads;
+    PolySortEntry **heads;
     u8 *gen;
 } SolidBuckets;
 typedef struct {
-    SortEntry_u30 *heads[0x400];
+    PolySortEntry *heads[0x400];
     u8 gen[0x400];
 } TransBuckets;
 typedef struct {
@@ -451,19 +426,19 @@ typedef struct {
     Gfx *dl;
     u32 mat;
     void *obj;
-} SolidEntry_u30;
-typedef struct TransEntry_u30 {
-    struct TransEntry_u30 *next;
+} SolidDlEntry;
+typedef struct TransPolyEntry {
+    struct TransPolyEntry *next;
     Gfx *dl;
     u32 mat;
     void *obj;
     u8 onlyTrans;
     u8 pad11[3];
-} TransEntry_u30;
+} TransPolyEntry;
 typedef struct {
-    TransEntry_u30 *trans[0x40];
-    TransEntry_u30 *ovl[0x20];
-} ViewBuckets_u30;
+    TransPolyEntry *trans[0x40];
+    TransPolyEntry *ovl[0x20];
+} ViewPolyBuckets;
 typedef struct {
     Gfx *cmd;
     void *buf;
@@ -472,7 +447,7 @@ typedef struct {
 typedef struct {
     u8 pad00[0x80];
     u32 numTexBuckets;
-} HalCtx_u30;
+} HalCtxTexBucketCount;
 typedef struct {
     f32 m[4][4];
 } HalMatrix;
@@ -492,16 +467,11 @@ typedef struct {
     u32 f50;
     u32 f54;
     u32 f58;
-} MeshObj_u30;
+} MeshDlObj;
 typedef struct {
     u16 flags;
     u16 texId;
 } TexEntry;
-typedef struct {
-    Gfx *dl;
-    u32 mat;
-    void *obj;
-} SolidEntry_u31;
 typedef struct HmTile {
     struct HmTile *next;
     u32 f04;
@@ -563,7 +533,7 @@ typedef struct {
     u32 lastFrame;
     u8 pad34[0x20];
     HmBlock *blocks;
-} HmObj_u32;
+} HmBlockObj;
 typedef struct PrimItem {
     struct PrimItem *next;
     u32 pad04;
@@ -581,28 +551,20 @@ typedef struct {
 typedef struct {
     f32 x, y, z;
 } Vec3;
-typedef struct {
-    u16 flags;
-    u16 texIdx;
-} MatSlot_u33;
-typedef struct Gfx_u34 {
-    u32 w0;
-    u32 w1;
-} Gfx_u34;
 typedef struct F5Vec3f {
     f32 x;
     f32 y;
     f32 z;
 } F5Vec3f;
-typedef struct VtxPos_u34 {
+typedef struct SpriteVtxPos {
     s16 pos_x;
     s16 pos_y;
     s16 pos_z;
     s16 pad;
-} VtxPos_u34;
+} SpriteVtxPos;
 typedef struct VtxBufState {
-    u32 unk0;
-    VtxPos_u34 *buf;
+    u32 cmd;
+    SpriteVtxPos *buf;
     u8 count;
 } VtxBufState;
 typedef struct HalSprite {
@@ -627,31 +589,15 @@ typedef struct HalSprite {
     u8 blue;
     u8 alpha;
 } HalSprite;
-typedef struct Gfx_u35 {
-    u32 w0;
-    u32 w1;
-} Gfx_u35;
-typedef struct VtxPos_u35 {
-    s16 x;
-    s16 y;
-    s16 z;
-    s16 pad;
-} VtxPos_u35;
-typedef struct VtxBufState_u35 {
-    Gfx_u35 *group_gfx;
-    VtxPos_u35 *buf;
+typedef struct SpriteVtxBatch {
+    Gfx *group_gfx;
+    VtxPos *buf;
     u8 count;
-} VtxBufState_u35;
-typedef struct HalMatrix_u35 {
-    f32 m[3][3];
-    f32 tx;
-    f32 ty;
-    f32 tz;
-} HalMatrix_u35;
-typedef struct HalSprite_u35 {
-    struct HalSprite_u35 *next;
+} SpriteVtxBatch;
+typedef struct HalSpriteNode {
+    struct HalSpriteNode *next;
     u32 pad04;
-    VtxPos_u35 vtx;
+    VtxPos vtx;
     u16 flags;
     u16 mat_idx;
     u8 pad14[0x0c];
@@ -662,27 +608,27 @@ typedef struct HalSprite_u35 {
     u8 g;
     u8 b;
     u8 a;
-} HalSprite_u35;
+} HalSpriteNode;
 typedef struct HalObject {
     u8 pad00[0x0c];
     u32 flags;
     u8 pad10[0x1c];
-    u32 unk2c;
+    u32 cacheFlags;
     u32 frame_id;
-    Gfx_u35 *solid_dl;
-    Gfx_u35 *trans_dl;
-    u32 unk3c;
-    u32 unk40;
-    u32 unk44;
-    u32 unk48;
-    u32 unk4c;
-    u32 unk50;
-    u32 unk54;
-    u32 unk58;
+    Gfx *solid_dl;
+    Gfx *trans_dl;
+    u32 dlHead;
+    u32 dlTail;
+    u32 vtxHead0;
+    u32 vtxHead1;
+    u32 colHead0;
+    u32 colHead1;
+    u32 polyHead;
+    u32 patchHead;
 } HalObject;
 typedef struct StampLink {
     struct StampLink *next;
-    HalSprite_u35 *rec;
+    HalSpriteNode *rec;
 } StampLink;
 typedef struct StampTable {
     StampLink **heads;
@@ -696,19 +642,19 @@ typedef struct TexMatEntry {
     u16 flags;
     u16 mat_id;
 } TexMatEntry;
-typedef struct SolidEntry_u35 {
-    Gfx_u35 *dl;
+typedef struct SolidSpriteEntry {
+    Gfx *dl;
     void *mtx;
     HalObject *obj;
-} SolidEntry_u35;
-typedef struct TransEntry_u35 {
-    struct TransEntry_u35 *next;
-    Gfx_u35 *dl;
+} SolidSpriteEntry;
+typedef struct TransSpriteEntry {
+    struct TransSpriteEntry *next;
+    Gfx *dl;
     void *mtx;
     HalObject *obj;
     u8 no_solid;
     u8 pad[3];
-} TransEntry_u35;
+} TransSpriteEntry;
 typedef struct ColdTblState {
     u8 pad00[0x3b];
     u8 fog_r;
@@ -727,7 +673,7 @@ typedef struct DrawObj {
 } DrawObj;
 typedef struct {
     f32 m[12];
-} HalMatrix_u37;
+} Mat34Flat;
 typedef struct LightNode {
     struct LightNode *next;
 } LightNode;
@@ -735,72 +681,61 @@ typedef struct {
     u32 pad0;
     LightNode *lights;
     u8 pad8[0x24];
-    HalMatrix_u37 matrix;
+    Mat34Flat matrix;
 } HalView;
 typedef struct {
     u8 pad0[0xC];
     u32 flags;
     u8 pad10[0xC];
     f32 fogDist;
-} HalObject_u37;
-typedef struct {
-    f32 m[3][3];
-    f32 tx, ty, tz;
-} HalMatrix_u38;
-typedef struct HalObject_u38 {
+} HalFogObj;
+typedef struct HalCachedObj {
     u32 f00;
     u32 f04;
-    struct HalObject_u38 *source;
+    struct HalCachedObj *source;
     u32 flags;
     u8 pad10[0x1C];
     u32 flags2;
     u32 viewStamp;
     s32 solidDL;
     s32 transDL;
-} HalObject_u38;
+} HalCachedObj;
 typedef struct {
     s32 dl;
     void *mat;
-    HalObject_u38 *obj;
-} SolidEntry_u38;
-typedef struct TransEntry_u38 {
-    struct TransEntry_u38 *next;
+    HalCachedObj *obj;
+} SolidCachedEntry;
+typedef struct TransCachedEntry {
+    struct TransCachedEntry *next;
     s32 dl;
     void *mat;
-    HalObject_u38 *obj;
+    HalCachedObj *obj;
     u8 noSolid;
-} TransEntry_u38;
+} TransCachedEntry;
 typedef struct { u32 stamp; } StampBox;
-typedef struct { TransEntry_u38 *b[0x60]; } BucketLayer;
-typedef struct HalMatrix_u39 {
-    f32 m[12];
-} HalMatrix_u39;
-typedef struct Light_u39 {
-    struct Light_u39 *next;
-} Light_u39;
-typedef struct DrawObj_u39 {
-    struct DrawObj_u39 *next;
-} DrawObj_u39;
+typedef struct { TransCachedEntry *b[0x60]; } BucketLayer;
+typedef struct SceneLightLink {
+    struct SceneLightLink *next;
+} SceneLightLink;
+typedef struct SceneDrawLink {
+    struct SceneDrawLink *next;
+} SceneDrawLink;
 typedef struct SceneNode {
     struct SceneNode *next;
     u8 pad4[8];
     struct SceneNode *child;
-    DrawObj_u39 *objs;
+    SceneDrawLink *objs;
     u8 pad14[8];
-    HalMatrix_u39 mtx;
+    Mat34Flat mtx;
 } SceneNode;
 typedef struct ViewCtx {
     u32 f0;
-    Light_u39 *lights;
+    SceneLightLink *lights;
 } ViewCtx;
 typedef struct {
     u32 w;
     u32 h;
 } HalDim;
-typedef struct Gfx_u41 {
-    u32 w0;
-    u32 w1;
-} Gfx_u41;
 typedef struct CoordPair {
     s16 x;
     s16 y;
@@ -822,23 +757,23 @@ typedef struct HalBitmap {
     u8 b;
     u8 a;
 } HalBitmap;
-typedef struct HalView_u41 {
+typedef struct HalViewOrigin {
     u8 pad00[0x18];
     s32 origin_x;
     s32 origin_y;
-} HalView_u41;
+} HalViewOrigin;
 typedef struct StampNode {
     struct StampNode *next;
     u16 x;
     u16 y;
 } StampNode;
-typedef struct StampTable_u41 {
+typedef struct BitmapStampTable {
     StampNode **heads;
     u8 *tags;
-} StampTable_u41;
+} BitmapStampTable;
 typedef struct BitmapNode {
     struct BitmapNode *next;
-    Gfx_u41 *dl;
+    Gfx *dl;
 } BitmapNode;
 typedef struct TransBucketView {
     void *pad[0x40];
@@ -854,10 +789,6 @@ typedef struct ViewSlot {
     u16 f8;
     u16 fA;
 } ViewSlot;
-typedef struct Gfx_u43 {
-    u32 w0;
-    u32 w1;
-} Gfx_u43;
 typedef struct FixedMtx {
     s16 i[4][4];
     u16 f[4][4];
@@ -866,19 +797,19 @@ typedef struct Vp_t {
     s16 vscale[4];
     s16 vtrans[4];
 } Vp_t;
-typedef struct SolidEntry_u43 {
-    Gfx_u43 *dl;
+typedef struct SolidPassEntry {
+    Gfx *dl;
     void *m1;
     void *m2;
-} SolidEntry_u43;
+} SolidPassEntry;
 typedef struct ViewRec {
     u16 first_solid;
     u16 end_solid;
     u16 pad[4];
 } ViewRec;
-typedef struct HalView_u43 {
+typedef struct HalViewPass {
     void *root;
-    u32 unk04;
+    u32 lights;
     void *bm1;
     void *bm0;
     s32 width;
@@ -891,8 +822,8 @@ typedef struct HalView_u43 {
     f32 near_z;
     f32 far_z;
     u8 mtx[0x34];
-} HalView_u43;
-typedef struct ColdTblState_u43 {
+} HalViewPass;
+typedef struct HalCtxPass {
     u32 w;
     u32 h;
     f32 aspect;
@@ -919,7 +850,7 @@ typedef struct ColdTblState_u43 {
     f32 fog_end;
     u8 pad48[0x14];
     u32 frame_counter;
-} ColdTblState_u43;
+} HalCtxPass;
 typedef struct {
     s32 width;        /* 0x00 */
     s32 height;       /* 0x04 */
@@ -975,7 +906,7 @@ typedef struct {
     s32 f84;          /* 0x84 */
     volatile s32 f88; /* 0x88 */
     s32 f8C;          /* 0x8C */
-} HalCtx_u44;
+} HalCtxInit;
 typedef struct {
     u8 pad00[0x28];
     s32 f28;
@@ -984,37 +915,27 @@ typedef struct {
 typedef struct {
     void *heads;
     u8 *stamps;
-} TexBuckets_u44;
+} TexBucketMem;
 typedef struct {
     void *heads[0x400];
     u8 stamps[0x400];
-} DepthBuckets_u44;
-typedef struct {
-    u16 flags;
-    u16 texIdx;
-} MatSlot_u44;
-typedef struct DLChunk_u44 {
-    struct DLChunk_u44 *next;
-    struct DLChunk_u44 *prev;
+} DepthBucketMem;
+typedef struct DLChunkBuf {
+    struct DLChunkBuf *next;
+    struct DLChunkBuf *prev;
     u8 data[0x100];
-} DLChunk_u44;
+} DLChunkBuf;
 typedef struct {
     s16 flags;
     u8 pad02[0x12];
     char name[16];
 } MatTmpl;
-typedef struct {
-    s32 f00;
-    u8 pad04[0xC];
-    s32 f10;
-    s32 f14;
-} HalTimer_u44;
 typedef volatile u8 vu8;
 typedef struct {
     u8 pad00[0x38];
     void *f38;
     s32 f3C;
-} S_8002e758;
+} ViLatchEntry;
 typedef struct {
     s32 f0;
     s32 f4;
@@ -1023,7 +944,7 @@ typedef struct {
     s32 f10;
     s32 f14;
     s32 f18;
-} UncacheSlot_u50;
+} UncacheSlotWords;
 typedef struct {
     u8 pad0[0xC];
     u32 flags;
@@ -1037,7 +958,7 @@ typedef struct {
     s32 f54;
     s32 f58;
 } HalObj;
-typedef struct HalCtx_u53 {
+typedef struct HalCtxFogRange {
     u8 pad[0x3B];
     s8 r;
     s8 g;
@@ -1045,20 +966,20 @@ typedef struct HalCtx_u53 {
     u8 pad3e[2];
     f32 f40;
     f32 f44;
-} HalCtx_u53;
-typedef struct HalCtx_u54 {
+} HalCtxFogRange;
+typedef struct HalCtxFogColor {
     u8 pad[0x3B];
     s8 r;
     s8 g;
     s8 b;
-} HalCtx_u54;
-typedef struct HalCtx_u56 {
+} HalCtxFogColor;
+typedef struct HalCtxClearColor {
     u8 pad[0x34];
     s8 r;
     s8 g;
     s8 b;
-} HalCtx_u56;
-typedef struct HalCtx_u61 {
+} HalCtxClearColor;
+typedef struct HalCtxClipColor {
     u8 pad[0x48];
     s16 f48;
     s16 f4a;
@@ -1071,41 +992,29 @@ typedef struct HalCtx_u61 {
     s8 f54;
     s8 f55;
     s8 f56;
-} HalCtx_u61;
-typedef struct HalCtx_u66 {
+} HalCtxClipColor;
+typedef struct HalCtxSlots {
     u8 pad[0x6C];
     s32 arr[4];
-} HalCtx_u66;
-typedef struct HalCtx_u67 {
-    u8 pad[0x6C];
-    s32 arr[4];
-} HalCtx_u67;
-typedef struct HalCtx_u68 {
-    u8 pad[0x6C];
-    s32 arr[4];
-} HalCtx_u68;
-typedef struct DLChunk_u70 {
-    struct DLChunk_u70 *next;
-} DLChunk_u70;
+} HalCtxSlots;
+typedef struct DLChunkLink {
+    struct DLChunkLink *next;
+} DLChunkLink;
 typedef struct SegPool { s32 *buf; u8 cnt; } SegPool;
-typedef struct Gfx_u73 {
-    u32 w0;
-    u32 w1;
-} Gfx_u73;
 typedef struct TimerCtx {
     u8 pad[0x10];
     s32 f10;
     s32 f14;
 } TimerCtx;
 typedef struct {
-    s32 unk0;
-    s32 unk4;
-    u8 unk8;
-} StructC028;
-typedef struct HalCtx_u80 {
+    s32 dl;
+    s32 buf;
+    u8 count;
+} ColorBatchState;
+typedef struct HalCtxBucketLimit {
     u8 pad[0x80];
     u32 f80;
-} HalCtx_u80;
+} HalCtxBucketLimit;
 typedef struct BufInfo {
     s32 f0;
     u8 *f4;
@@ -1158,9 +1067,9 @@ extern f32 g_dl_persp_z_coef;
 extern f32 g_dl_persp_z_bias;
 extern u8 g_dl_poly_batch_count[1];
 extern u8 k_dl_identity_rsp_mtx;
-extern HalMatrix_u39 g_dl_node_inv_mtx;
-extern DrawObj_u39 *g_dl_cur_draw_obj;
-extern Light_u39 *g_dl_segment_light_list;
+extern Mat34Flat g_dl_node_inv_mtx;
+extern SceneDrawLink *g_dl_cur_draw_obj;
+extern SceneLightLink *g_dl_segment_light_list;
 extern BitmapNode g_dl_xlu_sprite_draw_nodes[];
 extern u16 g_dl_renderer_table_cursor_lo;
 extern f32 g_dl_cam_far_z;
@@ -1176,8 +1085,8 @@ extern f32 g_dl_aspect_ratio;
 
 extern DLChunk *coldtbl_reclaim_one(void);
 extern void coldtbl_age_pump(void);
-extern Gfx_u15 *prof_draw(Gfx_u15 *, void *, s16, u8, u8, u8);
-extern Gfx_u15 *debug_font_dl_flush(Gfx_u15 *);
+extern Gfx *prof_draw(Gfx *, void *, s16, u8, u8, u8);
+extern Gfx *debug_font_dl_flush(Gfx *);
 extern f32 vi_time_ratio_sample(void);
 extern void vi_mutex_acquire(void);
 extern void sync_release_pair_post_b(void);
@@ -1200,13 +1109,13 @@ extern s32 osSendMesg(void *, void *, s32);
 extern void osWritebackDCacheAll(void);
 extern f32 vec3_length(f32 *);
 extern f32 __cosf(f32);
-extern Gfx_u24 *rsp_othermode_cond_write(Gfx_u24 *, s32, s32);
-extern Gfx_u25 *rsp_othermode_state_write(Gfx_u25 *, s32, s32);
+extern Gfx *rsp_othermode_cond_write(Gfx *, s32, s32);
+extern Gfx *rsp_othermode_state_write(Gfx *, s32, s32);
 extern f32 three_component_dot_product(F5Vec3f *, F5Vec3f *);
 extern f32 hal_VecCross2D(F5Vec3f *, F5Vec3f *);
 extern f32 __sinf(f32);
-extern void hal_MtxIdentity(HalMatrix_u37 *);
-extern void rsp_matrix_pack(s32, HalMatrix_u39 *);
+extern void hal_MtxIdentity(Mat34Flat *);
+extern void rsp_matrix_pack(s32, Mat34Flat *);
 extern void guPerspective(FixedMtx *, u16 *, f32, f32, f32, f32, f32);
 extern void guScale(FixedMtx *, f32, f32, f32);
 extern void guMtxCatL(FixedMtx *, FixedMtx *, FixedMtx *);
@@ -1274,7 +1183,7 @@ void cblift_guarded_deref_host(void) {
     extern DLChunk *g_dl_poly_chunk_heads[2];
     extern DLChunk *g_dl_patch_chunk_heads[2];
     extern DLChunk *g_dl_vtx_chunk_heads[2];
-    extern HalCtx_u1 coldtbl_ptr;
+    extern HalCtxParity coldtbl_ptr;
 
     prepend_chain(g_dl_parity_chunk_heads[coldtbl_ptr.parity]);
     prepend_chain(g_dl_vtx_chunk_heads[coldtbl_ptr.parity]);
@@ -1418,11 +1327,11 @@ void dl_inflight_batch_freelist_drain(void) {
     g_dl_uncache_slot_count = 0;
 }
 
-void dl_cached_obj_patch_buffers(Obj8890 *arg0) {
+void dl_cached_obj_patch_buffers(CachedMeshObj *arg0) {
     if ((arg0->flags & 0x10) && (arg0->flags & 0x60)) {
-        BlockNode_u8 *p2;
-        BlockNode_u8 *p1;
-        BlockNode_u8 *pt;
+        DataBlockNode *p2;
+        DataBlockNode *p1;
+        DataBlockNode *pt;
         s32 i;
 
         arg0->flags &= ~0x60;
@@ -1502,7 +1411,7 @@ GfxCmd *dl_vtx_batch_flush_and_open(GfxCmd *arg0, s32 arg1) {
 Gfx *dl_vertex_slot_hash_lookup(Gfx *dl, u32 *outOffs, u8 *outIdx, u8 count, u16 *vtxIds, s32 flags) {
     extern VtxCacheSlot dl_vertex_slot_hash_hash_entries[32];
     extern u8 g_dl_vtx_slot_hash_tbl[];
-    extern VtxBatch_u10 g_dl_vtx_batch;
+    extern GfxVtxBatch g_dl_vtx_batch;
 
     u8 cached[4];
     u8 miss = 0;
@@ -1567,7 +1476,7 @@ void dl_cmd_append(u8 clearColor, u8 clearDepth) {
     extern Gfx *g_dl_fb_patch_cmd_ptrs[];
     extern ClearRectList *ushort_tbl_p;
     extern Gfx *dl_capacity_watermark;
-    extern HalCtx_u11 coldtbl_ptr;
+    extern HalCtxClear coldtbl_ptr;
     extern u16 rec_edge_hi_a;
     extern u16 rec_span_hi_b;
     extern Gfx *dl_write_cursor_ptr;
@@ -1664,13 +1573,13 @@ void dl_cmd_append(u8 clearColor, u8 clearDepth) {
 }
 
 #undef EMIT_GFX
-#define EMIT_GFX(p, hi, lo) { Gfx_u12 *_g = (p)++; _g->w0 = (hi); _g->w1 = (lo); }
+#define EMIT_GFX(p, hi, lo) { Gfx *_g = (p)++; _g->w0 = (hi); _g->w1 = (lo); }
 #define FILLRECT_HI(x, y) (0xF6000000U | (((x) & 0x3FF) << 14) | (((y) & 0x3FF) << 2))
 #define FILLRECT_LO(x, y) ((((x) & 0x3FF) << 14) | (((y) & 0x3FF) << 2))
 void frame_bucket_splicer(void) {
-    extern Gfx_u12 *dl_capacity_watermark;
-    extern HalCtx_u12 coldtbl_ptr;
-    extern Gfx_u12 *dl_write_cursor_ptr;
+    extern Gfx *dl_capacity_watermark;
+    extern HalCtxScissor coldtbl_ptr;
+    extern Gfx *dl_write_cursor_ptr;
 
     u8 r = coldtbl_ptr.r;
     u8 g = coldtbl_ptr.g;
@@ -1711,7 +1620,7 @@ s32 ring_cursor_zeroer(void) {
     extern s32 frame_seg_counter;
     extern s32 g_dl_renderer_table_cursor;
     extern s32 stamp_index;
-    extern HalCtx_u13 coldtbl_ptr;
+    extern HalCtxFb coldtbl_ptr;
     extern u16 rec_edge_hi_a;
     extern u16 rec_span_hi_b;
     extern Slot g_dl_seg_buckets[4];
@@ -1841,10 +1750,10 @@ s32 dl_frame_consume(void) {
 }
 
 s32 dl_frame_seal(void) {
-    extern Gfx_u15 *dl_capacity_watermark;
+    extern Gfx *dl_capacity_watermark;
     extern u16 rec_span_hi_b;
-    extern Gfx_u15 *dl_cursor_snapshot;
-    extern Gfx_u15 *dl_write_cursor_ptr;
+    extern Gfx *dl_cursor_snapshot;
+    extern Gfx *dl_write_cursor_ptr;
 
     dl_frame_consume();
     dl_write_cursor_ptr = dl_cursor_snapshot;
@@ -1853,13 +1762,13 @@ s32 dl_frame_seal(void) {
     dl_write_cursor_ptr = debug_font_dl_flush(dl_write_cursor_ptr);
     CHECK_DL(dl_write_cursor_ptr);
     {
-        Gfx_u15 *g = dl_write_cursor_ptr++;
+        Gfx *g = dl_write_cursor_ptr++;
         g->w0 = 0xE9000000;
         g->w1 = 0;
     }
     CHECK_DL(dl_write_cursor_ptr);
     {
-        Gfx_u15 *g = dl_write_cursor_ptr++;
+        Gfx *g = dl_write_cursor_ptr++;
         g->w0 = 0xB8000000;
         g->w1 = 0;
     }
@@ -1867,7 +1776,7 @@ s32 dl_frame_seal(void) {
 }
 
 s32 sample_frame_time_ratios(TimingInfo *out) {
-    extern HalCtx_u16 coldtbl_ptr;
+    extern HalCtxTiming coldtbl_ptr;
     extern HalTimer g_vi_prev_timestamp;
     extern AudioState vi_frame_record_table;
     extern u32 g_vi_retrace_timestamp;
@@ -1965,8 +1874,8 @@ s32 frame_post_seal_gc(void) {
     extern VtxCacheSlot dl_vertex_slot_hash_hash_entries[32];
     extern s32 g_dl_parity_chunk_heads[2];
     extern u32 dl_cursor_snapshot_w;
-    extern HalCtx_u18 coldtbl_ptr;
-    extern HalTimer_u18 g_vi_prev_timestamp;
+    extern HalCtxSync coldtbl_ptr;
+    extern HalTimerSlot g_vi_prev_timestamp;
     extern s32 g_vi_retrace_timestamp;
 
     u32 counters[4];
@@ -2270,8 +2179,8 @@ u32 dl_mesh_prim_emit(PolyHdr *poly, MeshObj *obj, u32 prevFlags, s32 lightArg) 
     return flags;
 }
 
-void dl_cached_prim_update(Prim *prim, u32 *colDst, u32 *colSrc, Vec3s *vtxDst, Vec3s *vtxSrc, s32 arg5, MeshObj_u21 *obj, u8 mask, u8 count) {
-    extern void hal_ShadePolyVertsAsm(void *, u16 *, void *, void *, u32, void *, s32, MeshObj_u21 *);
+void dl_cached_prim_update(Prim *prim, u32 *colDst, u32 *colSrc, Vec3s *vtxDst, Vec3s *vtxSrc, s32 arg5, MeshVertObj *obj, u8 mask, u8 count) {
+    extern void hal_ShadePolyVertsAsm(void *, u16 *, void *, void *, u32, void *, s32, MeshVertObj *);
     extern u8 *g_dl_mat_props_table;
 
     u32 offsets = prim->offsets;
@@ -2285,12 +2194,12 @@ void dl_cached_prim_update(Prim *prim, u32 *colDst, u32 *colSrc, Vec3s *vtxDst, 
         s32 n = (pflags & 8) ? 4 : 3;
         s32 bit;
         if (oflags & 1) {
-            Vec3f_u21 *fv = (Vec3f_u21 *)obj->verts;
+            Vec3f *fv = (Vec3f *)obj->verts;
             s32 j = 0;
             bit = 1;
             for (i = 0; i < n; i++, bit <<= 1) {
                 if (mask & bit) {
-                    Vec3f_u21 *p = &fv[indices[i]];
+                    Vec3f *p = &fv[indices[i]];
                     vtxDst[j].x = (s16)(s32)(p->x * 256.0f);
                     vtxDst[j].y = (s16)(s32)(p->y * 256.0f);
                     vtxDst[j].z = (s16)(s32)(p->z * 256.0f);
@@ -2475,12 +2384,12 @@ Gfx *rsp_render_state_block_build(Gfx *dl, u32 flags, u8 *arg2, u8 *arg3) {
 }
 
 #undef EMIT_GFX
-#define EMIT_GFX(p, hi, lo) { Gfx_u24 *_g = (p)++; _g->w0 = (hi); _g->w1 = (lo); }
+#define EMIT_GFX(p, hi, lo) { Gfx *_g = (p)++; _g->w0 = (hi); _g->w1 = (lo); }
 void bucket_dl_emit(u16 arg0, s32 arg1, s32 arg2, u8 *arg3, u8 *arg4) {
-    extern Gfx_u24 *dl_instance_material_state_emit(Gfx_u24 *, u16, s32);
-    extern Gfx_u24 *dl_capacity_watermark;
+    extern Gfx *dl_instance_material_state_emit(Gfx *, u16, s32);
+    extern Gfx *dl_capacity_watermark;
     extern MatSlot *texmat_table;
-    extern Gfx_u24 *dl_write_cursor_ptr;
+    extern Gfx *dl_write_cursor_ptr;
 
     if ((texmat_table[arg0].flags & 1) && !(arg2 & 8)) {
         CHECK_DL(dl_write_cursor_ptr);
@@ -2510,12 +2419,12 @@ void bucket_dl_emit(u16 arg0, s32 arg1, s32 arg2, u8 *arg3, u8 *arg4) {
 }
 
 #undef EMIT_GFX
-#define EMIT_GFX(p, hi, lo) { Gfx_u25 *_g = (p)++; _g->w0 = (hi); _g->w1 = (lo); }
+#define EMIT_GFX(p, hi, lo) { Gfx *_g = (p)++; _g->w0 = (hi); _g->w1 = (lo); }
 void material_stamp_pair_emit(u16 arg0, s32 arg1, s32 arg2, u8 *arg3) {
-    extern Gfx_u25 *dl_instance_material_state_emit(Gfx_u25 *, u16, s32);
-    extern Gfx_u25 *dl_capacity_watermark;
+    extern Gfx *dl_instance_material_state_emit(Gfx *, u16, s32);
+    extern Gfx *dl_capacity_watermark;
     extern MatSlot *texmat_table;
-    extern Gfx_u25 *dl_write_cursor_ptr;
+    extern Gfx *dl_write_cursor_ptr;
 
     arg2 |= 1;
     if ((texmat_table[arg0].flags & 1) && !(arg2 & 8)) {
@@ -2550,10 +2459,10 @@ void material_stamp_pair_emit(u16 arg0, s32 arg1, s32 arg2, u8 *arg3) {
 }
 
 s32 *stamp_tag_sweep(void) {
-    extern Struct0498 g_dl_tex_sort_buckets;
-    extern Struct04A0 g_dl_depth_sort_buckets;
+    extern TexBucketTags g_dl_tex_sort_buckets;
+    extern DepthBucketTags g_dl_depth_sort_buckets;
     extern u8 g_dl_stamp_gen_tag;
-    extern StructC430_u26 coldtbl_ptr;
+    extern HalCtxBucketClear coldtbl_ptr;
 
     u32 i;
 
@@ -2561,9 +2470,9 @@ s32 *stamp_tag_sweep(void) {
     if (g_dl_stamp_gen_tag == 0) {
         g_dl_stamp_gen_tag = 1;
     }
-    for (i = 0; i < coldtbl_ptr.unk84; i++) {
-        g_dl_tex_sort_buckets.unk4[stamp_tag_cursor_a++] = 0;
-        if (stamp_tag_cursor_a == coldtbl_ptr.unk80) {
+    for (i = 0; i < coldtbl_ptr.texBucketClearCount; i++) {
+        g_dl_tex_sort_buckets.stamps[stamp_tag_cursor_a++] = 0;
+        if (stamp_tag_cursor_a == coldtbl_ptr.numTexBuckets) {
             stamp_tag_cursor_a = 0;
         }
         g_dl_depth_sort_buckets.buf[stamp_tag_cursor_b++] = 0;
@@ -2574,15 +2483,15 @@ s32 *stamp_tag_sweep(void) {
     return &g_dl_stamp_sort_pool;
 }
 
-void stamp_bucket_writer(MeshObj_u27 *obj, Mat34 *mat, s32 arg2, u8 *arg3, u8 *arg4) {
+void stamp_bucket_writer(MeshGroupObj *obj, Mat34 *mat, s32 arg2, u8 *arg3, u8 *arg4) {
     extern TexBuckets g_dl_tex_sort_buckets;
     extern DepthBuckets g_dl_depth_sort_buckets;
     extern s32 g_dl_light_slot_flags[32];
-    extern MatSlot_u27 *texmat_table;
+    extern MatSlotTex *texmat_table;
     extern u8 g_dl_stamp_gen_tag;
 
     s32 i;
-    Node10 *n;
+    NodeLink *n;
     SortEntry *pool;
     Group20 *g;
 
@@ -2598,7 +2507,7 @@ void stamp_bucket_writer(MeshObj_u27 *obj, Mat34 *mat, s32 arg2, u8 *arg3, u8 *a
     *arg4 = 0;
 
     for (g = obj->groups; g != NULL; g = g->next) {
-        Prim_u27 *p = g->prims;
+        PrimRef *p = g->prims;
         u32 j;
         for (j = 0; j < g->count; j++) {
             if (!(p->flags & 0x100)) {
@@ -2609,7 +2518,7 @@ void stamp_bucket_writer(MeshObj_u27 *obj, Mat34 *mat, s32 arg2, u8 *arg3, u8 *a
                     *arg4 = 1;
                     vIdx = *(u16 *)((p->u.off & 0xFC) + (u32)p);
                     if (obj->flags & 1) {
-                        Vec3f_u27 *v = (Vec3f_u27 *)((vIdx * 0xC) + (u32)obj->verts);
+                        Vec3f *v = (Vec3f *)((vIdx * 0xC) + (u32)obj->verts);
                         z = (s32)(mat->m[2][0] * v->x + mat->m[2][1] * v->y + mat->m[2][2] * v->z + mat->tz);
                     } else {
                         f32 pos[3];
@@ -2633,10 +2542,10 @@ void stamp_bucket_writer(MeshObj_u27 *obj, Mat34 *mat, s32 arg2, u8 *arg3, u8 *a
                     }
                     g_dl_depth_sort_buckets.heads[i] = e;
                 } else {
-                    MatSlot_u27 *ms;
+                    MatSlotTex *ms;
                     *arg3 = 1;
                     i = p->matIdx;
-                    ms = (MatSlot_u27 *)((i * 4) + (u32)texmat_table);
+                    ms = (MatSlotTex *)((i * 4) + (u32)texmat_table);
                     if ((ms->flags & 1) && (p->flags & 4)) {
                         i = (ms->texIdx + 1) * 2;
                     } else {
@@ -2656,7 +2565,7 @@ void stamp_bucket_writer(MeshObj_u27 *obj, Mat34 *mat, s32 arg2, u8 *arg3, u8 *a
                     g_dl_tex_sort_buckets.heads[i] = e;
                 }
             }
-            p = (Prim_u27 *)((u8 *)p + (p->u.f04 & 0x3F) * 4);
+            p = (PrimRef *)((u8 *)p + (p->u.f04 & 0x3F) * 4);
         }
     }
 }
@@ -2720,13 +2629,13 @@ s32 dl_vtx_cache_miss_mask(PrimHdr *prim, u8 *mask, u8 cachePos) {
     }
 }
 
-u8 dl_cached_mesh_update(s32 arg0, s32 arg1, MeshObj_u29 *obj, s32 arg3) {
+u8 dl_cached_mesh_update(s32 arg0, s32 arg1, MeshChunkObj *obj, s32 arg3) {
     extern u32 g_dl_light_slot_flags[32];
     extern BufChunk *g_dl_col_chunk_heads[];
     extern BufChunk **g_dl_cur_col_chunk_head_ptr;
     extern BufChunk *g_dl_vtx_chunk_heads[];
     extern BufChunk **g_dl_cur_vtx_chunk_head_ptr;
-    extern HalCtx_u29 coldtbl_ptr;
+    extern HalCtxBufIdx coldtbl_ptr;
     extern u32 commit_generation_counter;
 
     u8 mask;
@@ -2964,26 +2873,26 @@ static inline void end_col_batch(void) {
     dl->w1 = (u32)g_dl_col_batch.buf;
 }
 
-s32 tile_stream_emit(HalMatrix *modelView, s32 viewToModel, MeshObj_u30 *obj, s32 lightArg, u8 addToLists) {
+s32 tile_stream_emit(HalMatrix *modelView, s32 viewToModel, MeshDlObj *obj, s32 lightArg, u8 addToLists) {
     extern SolidBuckets g_dl_tex_sort_buckets;
     extern TransBuckets g_dl_depth_sort_buckets;
     extern s32 child_link_frame_count;
     extern PolyQueue g_dl_poly_batch;
     extern Gfx *dl_capacity_watermark;
     extern u32 *g_dl_lane_head_ptr_slots;
-    extern SolidEntry_u30 g_dl_seg_records[];
+    extern SolidDlEntry g_dl_seg_records[];
     extern s32 frame_seg_counter;
-    extern TransEntry_u30 child_link_walk_entries[];
+    extern TransPolyEntry child_link_walk_entries[];
     extern u8 g_dl_stamp_gen_tag;
     extern u32 *g_dl_cur_col_chunk_head_ptr;
     extern u32 *g_dl_cur_poly_chunk_head_ptr;
     extern u32 *g_dl_cur_patch_chunk_head_ptr;
     extern u32 *g_dl_cur_vtx_chunk_head_ptr;
     extern u32 *g_dl_lane_tail_ptr_slots;
-    extern HalCtx_u30 coldtbl_ptr;
+    extern HalCtxTexBucketCount coldtbl_ptr;
     extern u32 commit_generation_counter;
     extern PatchQueue g_dl_patch_batch;
-    extern ViewBuckets_u30 g_dl_seg_buckets[];
+    extern ViewPolyBuckets g_dl_seg_buckets[];
     extern Gfx *dl_write_cursor_ptr;
     extern u32 ring_write_cursor;
     extern s32 dl_segment_count;
@@ -2995,13 +2904,13 @@ s32 tile_stream_emit(HalMatrix *modelView, s32 viewToModel, MeshObj_u30 *obj, s3
     u32 objFlags;
     s32 prevMat;
     u32 prevFlags;
-    SortEntry_u30 *e;
+    PolySortEntry *e;
     u32 i;
     s32 b;
 
-    MeshObj_u30 *o1;
+    MeshDlObj *o1;
     obj->lastFrame = commit_generation_counter;
-    o1 = (MeshObj_u30 *)((u32)obj | (((u32)obj << 1) & 1U));
+    o1 = (MeshDlObj *)((u32)obj | (((u32)obj << 1) & 1U));
     if (o1->flags & 8) {
         g_dl_lane_head_ptr_slots = &o1->f3C;
         g_dl_lane_tail_ptr_slots = &o1->f40;
@@ -3085,7 +2994,7 @@ s32 tile_stream_emit(HalMatrix *modelView, s32 viewToModel, MeshObj_u30 *obj, s3
         if (addToLists != 0) {
             s32 bucket;
             s32 idx;
-            TransEntry_u30 *te;
+            TransPolyEntry *te;
             b = (s32)(modelView->m[2][3] * 256.0f * 0.001953125f);
             if (b >= 0) {
                 bucket = 63;
@@ -3096,7 +3005,7 @@ s32 tile_stream_emit(HalMatrix *modelView, s32 viewToModel, MeshObj_u30 *obj, s3
                 bucket = 0;
             }
             {
-                TransEntry_u30 *arr = child_link_walk_entries;
+                TransPolyEntry *arr = child_link_walk_entries;
                 idx = child_link_frame_count;
                 child_link_frame_count = idx + 1;
                 te = &arr[idx];
@@ -3169,7 +3078,7 @@ s32 tile_stream_emit(HalMatrix *modelView, s32 viewToModel, MeshObj_u30 *obj, s3
             u32 cs4;
             u32 cs5;
             u32 cs6;
-            obj = (MeshObj_u30 *)dl_chunk_new();
+            obj = (MeshDlObj *)dl_chunk_new();
             cs0 = (u32)dl_chunk_new();
             cs1 = (u32)dl_chunk_new();
             cs2 = (u32)dl_chunk_new();
@@ -3189,7 +3098,7 @@ s32 hal_BuildHeightmapDL(u32 arg0, s32 arg1, HmObj *obj, s32 unused) {
     extern PolyQueue g_dl_poly_batch;
     extern Gfx *dl_capacity_watermark;
     extern u32 *g_dl_lane_head_ptr_slots;
-    extern SolidEntry_u31 g_dl_seg_records[];
+    extern SolidDlEntry g_dl_seg_records[];
     extern u32 texmat_table;
     extern u32 *g_dl_cur_col_chunk_head_ptr;
     extern u32 *g_dl_cur_poly_chunk_head_ptr;
@@ -3328,7 +3237,7 @@ s32 hal_BuildHeightmapDL(u32 arg0, s32 arg1, HmObj *obj, s32 unused) {
     return 1;
 }
 
-u8 hal_UpdateHeightmapDL(s32 arg0, s32 arg1, HmObj_u32 *obj) {
+u8 hal_UpdateHeightmapDL(s32 arg0, s32 arg1, HmBlockObj *obj) {
     extern u16 tex_rec_get_width(u16);
     extern u32 texmat_table;
     extern u32 commit_generation_counter;
@@ -3409,7 +3318,7 @@ u8 hal_UpdateHeightmapDL(s32 arg0, s32 arg1, HmObj_u32 *obj) {
 void walk_sprite_rec_chain(ObjArg *arg0, Mat34 *arg1, u8 *arg2, u8 *arg3, u8 *arg4, u8 *arg5, u16 *arg6, u16 *arg7) {
     extern TexBuckets g_dl_tex_sort_buckets;
     extern DepthBuckets g_dl_depth_sort_buckets;
-    extern MatSlot_u33 *texmat_table;
+    extern MatSlotTex *texmat_table;
     extern u8 g_dl_stamp_gen_tag;
 
     SortEntry *pool = stamp_tag_sweep();
@@ -3459,7 +3368,7 @@ void walk_sprite_rec_chain(ObjArg *arg0, Mat34 *arg1, u8 *arg2, u8 *arg3, u8 *ar
             }
             headPtr = &g_dl_depth_sort_buckets.heads[idx];
         } else {
-            MatSlot_u33 *mat;
+            MatSlotTex *mat;
 
             if ((flags & 3) != 0) {
                 *arg3 = 1;
@@ -3467,7 +3376,7 @@ void walk_sprite_rec_chain(ObjArg *arg0, Mat34 *arg1, u8 *arg2, u8 *arg3, u8 *ar
                 *arg2 = 1;
             }
             idx = item->matIdx;
-            mat = (MatSlot_u33 *)((idx * 4) + (u32)texmat_table);
+            mat = (MatSlotTex *)((idx * 4) + (u32)texmat_table);
             if (mat->flags & 1) {
                 idx = (mat->texIdx + 1) * 2;
             } else {
@@ -3488,7 +3397,7 @@ void walk_sprite_rec_chain(ObjArg *arg0, Mat34 *arg1, u8 *arg2, u8 *arg3, u8 *ar
     }
 }
 
-static __inline__ Gfx_u34 *emit_vtx(Gfx_u34 *dl, u16 *out_idx, VtxPos_u34 *v) {
+static __inline__ Gfx *emit_vtx(Gfx *dl, u16 *out_idx, SpriteVtxPos *v) {
     extern VtxBufState g_dl_vtx_batch;
 
     if (32 - g_dl_vtx_batch.count <= 0) {
@@ -3499,17 +3408,17 @@ static __inline__ Gfx_u34 *emit_vtx(Gfx_u34 *dl, u16 *out_idx, VtxPos_u34 *v) {
     return dl;
 }
 
-Gfx_u34 *texmat_cell_consumer(Gfx_u34 *dl, HalSprite *spr, void *mtx) {
+Gfx *texmat_cell_consumer(Gfx *dl, HalSprite *spr, void *mtx) {
     extern void hal_MtxTransformPoint(void *, F5Vec3f *, F5Vec3f *);
     extern void hal_MtxRotateVector(void *, F5Vec3f *, F5Vec3f *);
     extern f32 hal_VecNormalize(F5Vec3f *);
-    extern Gfx_u34 *dl_capacity_watermark;
+    extern Gfx *dl_capacity_watermark;
 
     F5Vec3f pos_xf;
     F5Vec3f pos_in;
     F5Vec3f dir_xf;
     F5Vec3f dir_in;
-    VtxPos_u34 vtx;
+    SpriteVtxPos vtx;
     u16 idx[4];
     f32 cos_a;
     f32 sin_a;
@@ -3584,11 +3493,11 @@ Gfx_u34 *texmat_cell_consumer(Gfx_u34 *dl, HalSprite *spr, void *mtx) {
     }
 
     if (spr->flags & 0x200) {
-        Gfx_u34 *gp = dl++;
+        Gfx *gp = dl++;
         gp->w0 = 0xFA008000;
         gp->w1 = ((u32)spr->red << 24) | ((u32)spr->green << 16) | ((u32)spr->blue << 8) | (u32)spr->alpha;
     } else {
-        Gfx_u34 *gp = dl++;
+        Gfx *gp = dl++;
         gp->w0 = 0xFA008000;
         gp->w1 = 0xFFFFFFFF;
     }
@@ -3600,7 +3509,7 @@ Gfx_u34 *texmat_cell_consumer(Gfx_u34 *dl, HalSprite *spr, void *mtx) {
     }
 
     {
-        Gfx_u34 *gp = dl++;
+        Gfx *gp = dl++;
         f32 z_scaled;
         gp->w0 = 0xEE000000;
         if (pos_xf.z <= g_dl_cam_near_z) {
@@ -3629,8 +3538,8 @@ Gfx_u34 *texmat_cell_consumer(Gfx_u34 *dl, HalSprite *spr, void *mtx) {
     return dl;
 }
 
-static __inline__ Gfx_u35 *emit_vtx_u35(Gfx_u35 *dl, u16 *out_idx, VtxPos_u35 *v) {
-    extern VtxBufState_u35 g_dl_vtx_batch;
+static __inline__ Gfx *emit_vtx_u35(Gfx *dl, u16 *out_idx, VtxPos *v) {
+    extern SpriteVtxBatch g_dl_vtx_batch;
 
     if (32 - g_dl_vtx_batch.count <= 0) {
         dl = dl_vtx_batch_flush_and_open(dl, 0);
@@ -3641,11 +3550,11 @@ static __inline__ Gfx_u35 *emit_vtx_u35(Gfx_u35 *dl, u16 *out_idx, VtxPos_u35 *v
 }
 
 static __inline__ void vtx_open(void) {
-    extern Gfx_u35 *dl_write_cursor_ptr;
-    extern Gfx_u35 *dl_capacity_watermark;
-    extern VtxBufState_u35 g_dl_vtx_batch;
+    extern Gfx *dl_write_cursor_ptr;
+    extern Gfx *dl_capacity_watermark;
+    extern SpriteVtxBatch g_dl_vtx_batch;
 
-    Gfx_u35 *p = dl_write_cursor_ptr;
+    Gfx *p = dl_write_cursor_ptr;
     if (p >= dl_capacity_watermark) {
         p->w0 = 0xB5000000;
         p->w1 = 0;
@@ -3658,9 +3567,9 @@ static __inline__ void vtx_open(void) {
 }
 
 static __inline__ void vtx_flush(void) {
-    extern VtxBufState_u35 g_dl_vtx_batch;
+    extern SpriteVtxBatch g_dl_vtx_batch;
 
-    Gfx_u35 *p = g_dl_vtx_batch.group_gfx;
+    Gfx *p = g_dl_vtx_batch.group_gfx;
     u8 cnt = g_dl_vtx_batch.count;
     p->w0 = 0x04000000 | (((cnt << 10) | ((((cnt * 8) + 15) & 0xFFF0) - 1)) & 0xFFFF);
     p->w1 = (u32)g_dl_vtx_batch.buf;
@@ -3670,10 +3579,10 @@ static __inline__ void vtx_flush(void) {
     }
 }
 
-static __inline__ void emit_sprite_quad_dim(HalSprite_u35 *rec, u16 *vtx_idx_p, u32 tex_dim, u8 tri_flags) {
+static __inline__ void emit_sprite_quad_dim(HalSpriteNode *rec, u16 *vtx_idx_p, u32 tex_dim, u8 tri_flags) {
     extern ColdTblState coldtbl_ptr;
-    extern Gfx_u35 *dl_write_cursor_ptr;
-    extern Gfx_u35 *dl_capacity_watermark;
+    extern Gfx *dl_write_cursor_ptr;
+    extern Gfx *dl_capacity_watermark;
 
     u32 tf;
     if (dl_write_cursor_ptr + 3 > dl_capacity_watermark) {
@@ -3683,7 +3592,7 @@ static __inline__ void emit_sprite_quad_dim(HalSprite_u35 *rec, u16 *vtx_idx_p, 
     }
     tf = tri_flags;
     if (rec->flags & 0x200) {
-        Gfx_u35 *out = dl_write_cursor_ptr;
+        Gfx *out = dl_write_cursor_ptr;
         { u32 _v = (*vtx_idx_p) * 5; u32 _bd; _v &= 0xFF; _v <<= 8; if (((u32)out << 1) & 1U) { _v = 0; _bd = 0; } _bd = 0xBD000000; tf |= _bd; _v |= tf; out[0].w0 = _v; }
         out[0].w1 = ((u32)rec->r << 24) | ((u32)rec->g << 16) | ((u32)rec->b << 8) | rec->a;
         out[1].w0 = ((u32)coldtbl_ptr.fog_r << 24) | ((u32)coldtbl_ptr.fog_g << 16) | ((u32)coldtbl_ptr.fog_b << 8);
@@ -3691,7 +3600,7 @@ static __inline__ void emit_sprite_quad_dim(HalSprite_u35 *rec, u16 *vtx_idx_p, 
         out[2].w0 = tex_dim;
         out[2].w1 = 0;
     } else {
-        Gfx_u35 *out = dl_write_cursor_ptr;
+        Gfx *out = dl_write_cursor_ptr;
         { u32 _v = (*vtx_idx_p) * 5; u32 _bd; _v &= 0xFF; _v <<= 8; if (((u32)out << 1) & 1U) { _v = 0; _bd = 0; } _bd = 0xBD000000; tf |= _bd; _v |= tf; out[0].w0 = _v; }
         out[0].w1 = 0xFFFFFFFF;
         out[1].w0 = ((u32)coldtbl_ptr.fog_r << 24) | ((u32)coldtbl_ptr.fog_g << 16) | ((u32)coldtbl_ptr.fog_b << 8);
@@ -3702,12 +3611,12 @@ static __inline__ void emit_sprite_quad_dim(HalSprite_u35 *rec, u16 *vtx_idx_p, 
     dl_write_cursor_ptr += 3;
 }
 
-static __inline__ void emit_sprite_quad_inst(HalSprite_u35 *rec, u16 *vtx_idx_p, u16 inst_idx, u8 tri_flags) {
+static __inline__ void emit_sprite_quad_inst(HalSpriteNode *rec, u16 *vtx_idx_p, u16 inst_idx, u8 tri_flags) {
     extern u32 tex_rec_get_width(u32);
     extern u32 tex_rec_get_height(u32);
     extern ColdTblState coldtbl_ptr;
-    extern Gfx_u35 *dl_write_cursor_ptr;
-    extern Gfx_u35 *dl_capacity_watermark;
+    extern Gfx *dl_write_cursor_ptr;
+    extern Gfx *dl_capacity_watermark;
 
     u32 tf;
     if (dl_write_cursor_ptr + 3 > dl_capacity_watermark) {
@@ -3717,7 +3626,7 @@ static __inline__ void emit_sprite_quad_inst(HalSprite_u35 *rec, u16 *vtx_idx_p,
     }
     tf = tri_flags;
     if (rec->flags & 0x200) {
-        Gfx_u35 *out = dl_write_cursor_ptr;
+        Gfx *out = dl_write_cursor_ptr;
         { u32 _v = (*vtx_idx_p) * 5; _v &= 0xFF; _v <<= 8; if (((u32)out << 1) & 1U) { _v = 0; } tf |= 0xBD000000; _v |= tf; out[0].w0 = _v; }
         out[0].w1 = ((u32)rec->r << 24) | ((u32)rec->g << 16) | ((u32)rec->b << 8) | rec->a;
         out[1].w0 = ((u32)coldtbl_ptr.fog_r << 24) | ((u32)coldtbl_ptr.fog_g << 16) | ((u32)coldtbl_ptr.fog_b << 8);
@@ -3725,7 +3634,7 @@ static __inline__ void emit_sprite_quad_inst(HalSprite_u35 *rec, u16 *vtx_idx_p,
         out[2].w0 = (tex_rec_get_width((u16)inst_idx) << 21) | ((tex_rec_get_height((u16)inst_idx) << 5) & 0xFFE0);
         out[2].w1 = 0;
     } else {
-        Gfx_u35 *out = dl_write_cursor_ptr;
+        Gfx *out = dl_write_cursor_ptr;
         { u32 _v = (*vtx_idx_p) * 5; _v &= 0xFF; _v <<= 8; if (((u32)out << 1) & 1U) { _v = 0; } tf |= 0xBD000000; _v |= tf; out[0].w0 = _v; }
         out[0].w1 = 0xFFFFFFFF;
         out[1].w0 = ((u32)coldtbl_ptr.fog_r << 24) | ((u32)coldtbl_ptr.fog_g << 16) | ((u32)coldtbl_ptr.fog_b << 8);
@@ -3736,7 +3645,7 @@ static __inline__ void emit_sprite_quad_inst(HalSprite_u35 *rec, u16 *vtx_idx_p,
     dl_write_cursor_ptr += 3;
 }
 
-u32 bucket_record_emit(HalMatrix_u35 *mtx, void *unused, HalObject *obj, s32 unused2) {
+u32 bucket_record_emit(Mat34 *mtx, void *unused, HalObject *obj, s32 unused2) {
     extern u32 tex_rec_get_width(u32);
     extern u32 tex_rec_get_height(u32);
     extern u32 commit_generation_counter;
@@ -3748,18 +3657,18 @@ u32 bucket_record_emit(HalMatrix_u35 *mtx, void *unused, HalObject *obj, s32 unu
     extern void *g_dl_cur_patch_chunk_head_ptr;
     extern void *g_dl_cur_poly_chunk_head_ptr;
     extern u8 g_dl_patch_batch_count[1];
-    extern Gfx_u35 *dl_write_cursor_ptr;
-    extern Gfx_u35 *dl_capacity_watermark;
+    extern Gfx *dl_write_cursor_ptr;
+    extern Gfx *dl_capacity_watermark;
     extern void *ring_write_cursor;
-    extern SolidEntry_u35 g_dl_seg_records[];
+    extern SolidSpriteEntry g_dl_seg_records[];
     extern u32 dl_segment_count;
-    extern VtxBufState_u35 g_dl_vtx_batch;
+    extern SpriteVtxBatch g_dl_vtx_batch;
     extern StampTable g_dl_tex_sort_buckets;
     extern StampTableB g_dl_depth_sort_buckets;
     extern u8 g_dl_stamp_gen_tag;
     extern u32 child_link_frame_count;
-    extern TransEntry_u35 child_link_walk_entries[];
-    extern TransEntry_u35 *g_dl_seg_buckets[][0x60];
+    extern TransSpriteEntry child_link_walk_entries[];
+    extern TransSpriteEntry *g_dl_seg_buckets[][0x60];
     extern u32 frame_seg_counter;
     extern TexMatEntry *texmat_table;
 
@@ -3778,29 +3687,29 @@ u32 bucket_record_emit(HalMatrix_u35 *mtx, void *unused, HalObject *obj, s32 unu
     s32 prev_mat;
     u16 inst_idx;
     StampLink *link;
-    HalSprite_u35 *rec;
+    HalSpriteNode *rec;
 
     obj->frame_id = commit_generation_counter;
     if (obj->flags & 8) {
-        g_dl_lane_head_ptr_slots = &obj->unk3c;
-        g_dl_lane_tail_ptr_slots = &obj->unk40;
-        g_dl_cur_vtx_chunk_head_ptr = &obj->unk44;
-        g_dl_cur_col_chunk_head_ptr = &obj->unk4c;
-        g_dl_cur_patch_chunk_head_ptr = &obj->unk58;
-        g_dl_cur_poly_chunk_head_ptr = &obj->unk54;
-        obj->unk3c = 0;
-        obj->unk44 = 0;
-        obj->unk48 = 0;
-        obj->unk4c = 0;
-        obj->unk50 = 0;
-        obj->unk54 = 0;
-        obj->unk58 = 0;
+        g_dl_lane_head_ptr_slots = &obj->dlHead;
+        g_dl_lane_tail_ptr_slots = &obj->dlTail;
+        g_dl_cur_vtx_chunk_head_ptr = &obj->vtxHead0;
+        g_dl_cur_col_chunk_head_ptr = &obj->colHead0;
+        g_dl_cur_patch_chunk_head_ptr = &obj->patchHead;
+        g_dl_cur_poly_chunk_head_ptr = &obj->polyHead;
+        obj->dlHead = 0;
+        obj->vtxHead0 = 0;
+        obj->vtxHead1 = 0;
+        obj->colHead0 = 0;
+        obj->colHead1 = 0;
+        obj->polyHead = 0;
+        obj->patchHead = 0;
         g_dl_patch_batch_count[0] = 0x40;
         g_dl_poly_batch_count[0] = 0x40;
-        obj->unk2c |= 0xC0000000;
+        obj->cacheFlags |= 0xC0000000;
         obj->flags |= 0x10;
     } else {
-        obj->unk2c &= ~0x40000000;
+        obj->cacheFlags &= ~0x40000000;
     }
 
     mode_flags = obj->flags;
@@ -3822,7 +3731,7 @@ u32 bucket_record_emit(HalMatrix_u35 *mtx, void *unused, HalObject *obj, s32 unu
             dl_write_cursor_ptr = dl_chunk_new();
         }
         {
-            Gfx_u35 *gp = dl_write_cursor_ptr++;
+            Gfx *gp = dl_write_cursor_ptr++;
             gp->w0 = 0xB6000000;
             gp->w1 = 0x2200;
         }
@@ -3839,7 +3748,7 @@ u32 bucket_record_emit(HalMatrix_u35 *mtx, void *unused, HalObject *obj, s32 unu
                         dl_write_cursor_ptr = dl_chunk_new();
                     }
                     {
-                        Gfx_u35 *gp = dl_write_cursor_ptr++;
+                        Gfx *gp = dl_write_cursor_ptr++;
                         gp->w0 = 0xE7000000;
                         gp->w1 = 0;
                     }
@@ -3877,7 +3786,7 @@ u32 bucket_record_emit(HalMatrix_u35 *mtx, void *unused, HalObject *obj, s32 unu
                 dl_write_cursor_ptr = dl_chunk_new();
             }
             {
-                Gfx_u35 *gp = dl_write_cursor_ptr++;
+                Gfx *gp = dl_write_cursor_ptr++;
                 gp->w0 = 0x01020040;
                 gp->w1 = (u32)&k_dl_identity_rsp_mtx;
             }
@@ -3891,13 +3800,13 @@ u32 bucket_record_emit(HalMatrix_u35 *mtx, void *unused, HalObject *obj, s32 unu
                         dl_write_cursor_ptr = dl_chunk_new();
                     }
                     {
-                        Gfx_u35 *gp = dl_write_cursor_ptr++;
+                        Gfx *gp = dl_write_cursor_ptr++;
                         gp->w0 = 0xE7000000;
                         gp->w1 = 0;
                     }
                     bucket_dl_emit(link->rec->mat_idx, mode_flags, 0x14, &memo_a, &memo_b);
                     do {
-                        HalSprite_u35 *r2 = link->rec;
+                        HalSpriteNode *r2 = link->rec;
                         if (r2->flags & 3) {
                             dl_write_cursor_ptr = texmat_cell_consumer(dl_write_cursor_ptr, r2, mtx);
                         }
@@ -3914,7 +3823,7 @@ u32 bucket_record_emit(HalMatrix_u35 *mtx, void *unused, HalObject *obj, s32 unu
             dl_write_cursor_ptr = dl_chunk_new();
         }
         {
-            Gfx_u35 *gp = dl_write_cursor_ptr++;
+            Gfx *gp = dl_write_cursor_ptr++;
             gp->w0 = 0xB8000000;
             gp->w1 = 0;
         }
@@ -3924,9 +3833,9 @@ u32 bucket_record_emit(HalMatrix_u35 *mtx, void *unused, HalObject *obj, s32 unu
 
     if (has_a_alpha != 0 || has_a_opaque != 0) {
         s32 b;
-        TransEntry_u35 *te;
+        TransSpriteEntry *te;
         {
-            Gfx_u35 *dl = dl_chunk_new();
+            Gfx *dl = dl_chunk_new();
             obj->trans_dl = dl;
             dl_write_cursor_ptr = dl;
         }
@@ -3949,7 +3858,7 @@ u32 bucket_record_emit(HalMatrix_u35 *mtx, void *unused, HalObject *obj, s32 unu
             dl_write_cursor_ptr = dl_chunk_new();
         }
         {
-            Gfx_u35 *gp = dl_write_cursor_ptr++;
+            Gfx *gp = dl_write_cursor_ptr++;
             gp->w0 = 0xB6000000;
             gp->w1 = 0x2200;
         }
@@ -3964,7 +3873,7 @@ u32 bucket_record_emit(HalMatrix_u35 *mtx, void *unused, HalObject *obj, s32 unu
                         rec = link->rec;
                         if (!(rec->flags & 3)) {
                                     u8 tri_flags;
-                            Gfx_u35 *dl;
+                            Gfx *dl;
                             i = rec->mat_idx;
                             if ((s32)i != prev_mat) {
                                 if (dl_write_cursor_ptr >= dl_capacity_watermark) {
@@ -3973,7 +3882,7 @@ u32 bucket_record_emit(HalMatrix_u35 *mtx, void *unused, HalObject *obj, s32 unu
                                     dl_write_cursor_ptr = dl_chunk_new();
                                 }
                                 {
-                                    Gfx_u35 *gp = dl_write_cursor_ptr++;
+                                    Gfx *gp = dl_write_cursor_ptr++;
                                     gp->w0 = 0xE7000000;
                                     gp->w1 = 0;
                                 }
@@ -3981,7 +3890,7 @@ u32 bucket_record_emit(HalMatrix_u35 *mtx, void *unused, HalObject *obj, s32 unu
                                 prev_mat = i;
                             }
                             {
-                                Gfx_u35 *dl = dl_write_cursor_ptr;
+                                Gfx *dl = dl_write_cursor_ptr;
                                 if (32 - g_dl_vtx_batch.count <= 0) {
                                     dl = dl_vtx_batch_flush_and_open(dl, 0);
                                 }
@@ -4016,7 +3925,7 @@ u32 bucket_record_emit(HalMatrix_u35 *mtx, void *unused, HalObject *obj, s32 unu
                 dl_write_cursor_ptr = dl_chunk_new();
             }
             {
-                Gfx_u35 *gp = dl_write_cursor_ptr++;
+                Gfx *gp = dl_write_cursor_ptr++;
                 gp->w0 = 0x01020040;
                 gp->w1 = (u32)&k_dl_identity_rsp_mtx;
             }
@@ -4036,7 +3945,7 @@ u32 bucket_record_emit(HalMatrix_u35 *mtx, void *unused, HalObject *obj, s32 unu
                                     dl_write_cursor_ptr = dl_chunk_new();
                                 }
                                 {
-                                    Gfx_u35 *gp = dl_write_cursor_ptr++;
+                                    Gfx *gp = dl_write_cursor_ptr++;
                                     gp->w0 = 0xE7000000;
                                     gp->w1 = 0;
                                 }
@@ -4058,7 +3967,7 @@ u32 bucket_record_emit(HalMatrix_u35 *mtx, void *unused, HalObject *obj, s32 unu
             dl_write_cursor_ptr = dl_chunk_new();
         }
         {
-            Gfx_u35 *gp = dl_write_cursor_ptr++;
+            Gfx *gp = dl_write_cursor_ptr++;
             gp->w0 = 0xB8000000;
             gp->w1 = 0;
         }
@@ -4102,12 +4011,12 @@ static __inline__ void hal_SetFogDistance(f32 *out, f32 dist) {
     *out = (f32)val;
 }
 
-s32 record_emit_driver(HalObject_u37 *obj, HalMatrix_u37 *parent, HalView *view) {
-    extern void hal_MtxMul(HalMatrix_u37 *, HalMatrix_u37 *, HalMatrix_u37 *);
-    extern void hal_MtxInverse(HalMatrix_u37 *, HalMatrix_u37 *);
+s32 record_emit_driver(HalFogObj *obj, Mat34Flat *parent, HalView *view) {
+    extern void hal_MtxMul(Mat34Flat *, Mat34Flat *, Mat34Flat *);
+    extern void hal_MtxInverse(Mat34Flat *, Mat34Flat *);
 
-    HalMatrix_u37 modelView;
-    HalMatrix_u37 viewToModel;
+    Mat34Flat modelView;
+    Mat34Flat viewToModel;
 
     if (obj->flags & 0x80000) {
         hal_SetFogDistance(&g_dl_prim_depth_word, obj->fogDist);
@@ -4132,18 +4041,18 @@ s32 record_emit_driver(HalObject_u37 *obj, HalMatrix_u37 *parent, HalView *view)
     return 1;
 }
 
-u8 thng_build_dispatch(HalMatrix_u38 *modelView, s32 viewToModel, HalObject_u38 *obj, void *view) {
-    extern HalObject_u38 *g_dl_cached_obj_patch_ptrs[];
+u8 thng_build_dispatch(Mat34 *modelView, s32 viewToModel, HalCachedObj *obj, void *view) {
+    extern HalCachedObj *g_dl_cached_obj_patch_ptrs[];
     extern s32 child_link_frame_count;
-    extern SolidEntry_u38 g_dl_seg_records[];
+    extern SolidCachedEntry g_dl_seg_records[];
     extern s32 frame_seg_counter;
-    extern TransEntry_u38 child_link_walk_entries[];
+    extern TransCachedEntry child_link_walk_entries[];
     extern StampBox commit_generation_counter;
     extern BucketLayer g_dl_seg_buckets[];
     extern void *ring_write_cursor;
     extern s32 dl_segment_count;
 
-    HalObject_u38 *src;
+    HalCachedObj *src;
     u8 ok = 1;
 
     if (obj->flags & 4) {
@@ -4159,8 +4068,8 @@ queue:
             if (src->transDL != 0) {
                 s32 z = (s32)(modelView->tz * 256.0f) / 512;
                 s32 bucket = (z < 0) ? 0 : ((z >= 0x40) ? 0x3F : z);
-                TransEntry_u38 *arr = child_link_walk_entries;
-                TransEntry_u38 *te = &arr[child_link_frame_count];
+                TransCachedEntry *arr = child_link_walk_entries;
+                TransCachedEntry *te = &arr[child_link_frame_count];
                 te->next = g_dl_seg_buckets[frame_seg_counter].b[bucket];
                 g_dl_seg_buckets[frame_seg_counter].b[bucket] = te;
                 te->dl = src->transDL;
@@ -4232,13 +4141,13 @@ queue:
     return hal_BuildObjectDL(modelView, viewToModel, obj, view);
 }
 
-u8 hal_DrawNodeList(SceneNode *node, HalMatrix_u39 *parent_mtx, HalMatrix_u39 *parent_inv, ViewCtx *view) {
-    extern void hal_MtxMul(HalMatrix_u39 *, HalMatrix_u39 *, HalMatrix_u39 *);
-    extern void hal_MtxInverse(HalMatrix_u39 *, HalMatrix_u39 *);
+u8 hal_DrawNodeList(SceneNode *node, Mat34Flat *parent_mtx, Mat34Flat *parent_inv, ViewCtx *view) {
+    extern void hal_MtxMul(Mat34Flat *, Mat34Flat *, Mat34Flat *);
+    extern void hal_MtxInverse(Mat34Flat *, Mat34Flat *);
     extern s32 ring_write_cursor;
 
-    HalMatrix_u39 cur_mtx;
-    HalMatrix_u39 cur_inv;
+    Mat34Flat cur_mtx;
+    Mat34Flat cur_inv;
     u8 ok = 1;
     do {
         hal_MtxMul(parent_mtx, &node->mtx, &cur_mtx);
@@ -4315,16 +4224,16 @@ void dl_quad_emit(s32 arg0, s16 x0, s16 y0, s16 x1, s16 y1, u16 dsdx, u16 dtdy) 
     }
 }
 
-void sprite_layer_tile_dl_emit(HalBitmap *bm, HalView_u41 *view) {
+void sprite_layer_tile_dl_emit(HalBitmap *bm, HalViewOrigin *view) {
     extern u16 tex_rec_get_width(u32);
     extern u16 tex_rec_get_height(u32);
     extern TexMatEntry *texmat_table;
-    extern StampTable_u41 g_dl_tex_sort_buckets;
+    extern BitmapStampTable g_dl_tex_sort_buckets;
     extern u8 g_dl_stamp_gen_tag;
-    extern Gfx_u41 *dl_write_cursor_ptr;
-    extern Gfx_u41 *dl_capacity_watermark;
+    extern Gfx *dl_write_cursor_ptr;
+    extern Gfx *dl_capacity_watermark;
     extern u32 g_dl_renderer_table_cursor;
-    extern Gfx_u41 *dl_renderer_table[];
+    extern Gfx *dl_renderer_table[];
     extern u32 stamp_index;
     extern TransBucketView g_dl_seg_buckets[];
     extern u32 frame_seg_counter;
@@ -4335,7 +4244,7 @@ void sprite_layer_tile_dl_emit(HalBitmap *bm, HalView_u41 *view) {
     u16 dtdy;
     u16 max_mat;
     u16 tile;
-    Gfx_u41 *dl_start;
+    Gfx *dl_start;
     StampNode *node;
     u16 min_mat;
     u16 row;
@@ -4425,11 +4334,11 @@ void sprite_layer_tile_dl_emit(HalBitmap *bm, HalView_u41 *view) {
     }
 
     if (bm->flags & 2) {
-        Gfx_u41 *gp = dl_write_cursor_ptr++;
+        Gfx *gp = dl_write_cursor_ptr++;
         gp->w0 = 0xFA008000;
         gp->w1 = ((u32)bm->r << 24) | ((u32)bm->g << 16) | ((u32)bm->b << 8) | (u32)bm->a;
     } else {
-        Gfx_u41 *gp = dl_write_cursor_ptr++;
+        Gfx *gp = dl_write_cursor_ptr++;
         gp->w0 = 0xFA008000;
         gp->w1 = 0xFFFFFFFF;
     }
@@ -4465,7 +4374,7 @@ void sprite_layer_tile_dl_emit(HalBitmap *bm, HalView_u41 *view) {
                     dl_write_cursor_ptr = dl_chunk_new();
                 }
                 {
-                    Gfx_u41 *gp = dl_write_cursor_ptr++;
+                    Gfx *gp = dl_write_cursor_ptr++;
                     gp->w0 = 0xE7000000;
                     gp->w1 = 0;
                 }
@@ -4513,7 +4422,7 @@ void sprite_layer_tile_dl_emit(HalBitmap *bm, HalView_u41 *view) {
                     dl_write_cursor_ptr = dl_chunk_new();
                 }
                 {
-                    Gfx_u41 *gp = dl_write_cursor_ptr++;
+                    Gfx *gp = dl_write_cursor_ptr++;
                     gp->w0 = 0xE7000000;
                     gp->w1 = 0;
                 }
@@ -4545,7 +4454,7 @@ void sprite_layer_tile_dl_emit(HalBitmap *bm, HalView_u41 *view) {
         dl_write_cursor_ptr = dl_chunk_new();
     }
     {
-        Gfx_u41 *gp = dl_write_cursor_ptr++;
+        Gfx *gp = dl_write_cursor_ptr++;
         gp->w0 = 0xB8000000;
         gp->w1 = 0;
     }
@@ -4581,20 +4490,20 @@ void sprite_render_dispatch(Node *arg0, s32 arg1, u8 arg2) {
     }
 }
 
-u8 dl_segment_begin(HalView_u43 *view) {
+u8 dl_segment_begin(HalViewPass *view) {
     extern void hal_MtxInverse(void *, void *);
-    extern ColdTblState_u43 coldtbl_ptr;
+    extern HalCtxPass coldtbl_ptr;
     extern FixedMtx *ring_write_cursor;
     extern s16 rec_edge_hi_a;
     extern s16 rec_span_hi_b;
     extern ViewRec dl_seg_record_table[];
     extern u32 frame_seg_counter;
     extern u32 dl_segment_count;
-    extern Gfx_u43 *dl_write_cursor_ptr;
-    extern SolidEntry_u43 g_dl_seg_records[];
-    extern Gfx_u43 *dl_segment_addr_stack[];
-    extern Gfx_u43 *g_dl_fb_patch_cmd_ptrs[];
-    extern Gfx_u43 *dl_capacity_watermark;
+    extern Gfx *dl_write_cursor_ptr;
+    extern SolidPassEntry g_dl_seg_records[];
+    extern Gfx *dl_segment_addr_stack[];
+    extern Gfx *g_dl_fb_patch_cmd_ptrs[];
+    extern Gfx *dl_capacity_watermark;
 
     FixedMtx scale_mtx;
     Vp_t vp;
@@ -4658,7 +4567,7 @@ u8 dl_segment_begin(HalView_u43 *view) {
     dl_segment_count++;
 
     {
-        Gfx_u43 *gp;
+        Gfx *gp;
         gp = dl_write_cursor_ptr++;
         gp->w0 = 0xE7000000;
         gp->w1 = 0;
@@ -4721,7 +4630,7 @@ u8 dl_segment_begin(HalView_u43 *view) {
     diff = fog_far - fog_near;
 
     {
-        Gfx_u43 *gp;
+        Gfx *gp;
         gp = dl_write_cursor_ptr++;
         gp->w0 = 0xBC000008;
         gp->w1 = (s32)((0.5f / diff) * 65536.0f);
@@ -4740,7 +4649,7 @@ u8 dl_segment_begin(HalView_u43 *view) {
     }
 
     {
-        Gfx_u43 *gp = dl_write_cursor_ptr++;
+        Gfx *gp = dl_write_cursor_ptr++;
         gp->w0 = 0xED000000;
         gp->w1 = (((s32)((f32)coldtbl_ptr.w * 4.0f) & 0xFFF) << 12) | ((s32)((f32)coldtbl_ptr.h * 4.0f) & 0xFFF);
     }
@@ -4748,17 +4657,17 @@ u8 dl_segment_begin(HalView_u43 *view) {
     if (coldtbl_ptr.clear.fields.clear_en != 0 && (coldtbl_ptr.clear.clear_flags & 0x00FFFF00) != 0) {
         dl_cmd_append(coldtbl_ptr.clear.fields.clear_color, coldtbl_ptr.clear.fields.clear_depth);
     } else {
-        Gfx_u43 *gp = dl_write_cursor_ptr++;
+        Gfx *gp = dl_write_cursor_ptr++;
         gp->w0 = 0xFE000000;
         gp->w1 = coldtbl_ptr.zbuf + 0x80000000;
 
         g_dl_fb_patch_cmd_ptrs[g_dl_fb_patch_cmd_count++] = dl_write_cursor_ptr;
         if (coldtbl_ptr.bpp >= 24) {
-            Gfx_u43 *gp2 = dl_write_cursor_ptr++;
+            Gfx *gp2 = dl_write_cursor_ptr++;
             gp2->w0 = 0xFF180000 | ((coldtbl_ptr.w - 1) & 0xFFF);
             gp2->w1 = 0;
         } else {
-            Gfx_u43 *gp2 = dl_write_cursor_ptr++;
+            Gfx *gp2 = dl_write_cursor_ptr++;
             gp2->w0 = 0xFF100000 | ((coldtbl_ptr.w - 1) & 0xFFF);
             gp2->w1 = 0;
         }
@@ -4775,7 +4684,7 @@ u8 dl_segment_begin(HalView_u43 *view) {
         dl_write_cursor_ptr = dl_chunk_new();
     }
     {
-        Gfx_u43 *gp = dl_write_cursor_ptr++;
+        Gfx *gp = dl_write_cursor_ptr++;
         gp->w0 = 0xE7000000;
         gp->w1 = 0;
     }
@@ -4790,7 +4699,7 @@ u8 dl_segment_begin(HalView_u43 *view) {
     }
 
     {
-        Gfx_u43 *gp = dl_write_cursor_ptr++;
+        Gfx *gp = dl_write_cursor_ptr++;
         gp->w0 = 0xED000000
             | ((rec_edge_lo_a >= 0) ? (((s32)((f32)(u16)rec_edge_lo_a * 4.0f) & 0xFFF) << 12) : 0)
             | ((rec_span_lo_b >= 0) ? ((s32)((f32)(u16)rec_span_lo_b * 4.0f) & 0xFFF) : 0);
@@ -4799,7 +4708,7 @@ u8 dl_segment_begin(HalView_u43 *view) {
     }
 
     {
-        Gfx_u43 *gp = dl_write_cursor_ptr++;
+        Gfx *gp = dl_write_cursor_ptr++;
         gp->w0 = 0xB8000000;
         gp->w1 = 0;
     }
@@ -4830,33 +4739,33 @@ u8 dl_segment_begin(HalView_u43 *view) {
     return 1;
 }
 
-u8 coldtbl_init_caller(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s32 arg5, s32 arg6, DLChunk_u44 *arg7, u32 arg8, s32 *arg9, s32 arg10, s32 arg11, s32 arg12, s32 arg13, u32 arg14, u8 arg15, u16 arg16, u16 arg17) {
+u8 coldtbl_init_caller(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s32 arg5, s32 arg6, DLChunkBuf *arg7, u32 arg8, s32 *arg9, s32 arg10, s32 arg11, s32 arg12, s32 arg13, u32 arg14, u8 arg15, u16 arg16, u16 arg17) {
     extern HalDriver vi_latch_cfg_entries;
-    extern TexBuckets_u44 g_dl_tex_sort_buckets;
-    extern DepthBuckets_u44 g_dl_depth_sort_buckets;
+    extern TexBucketMem g_dl_tex_sort_buckets;
+    extern DepthBucketMem g_dl_depth_sort_buckets;
     extern VtxCacheSlot dl_vertex_slot_hash_hash_entries[32];
     extern u8 g_dl_vtx_slot_hash_tbl[0x1000];
     extern s32 ushort_tbl_p;
     extern void *g_dl_mat_name_table;
-    extern DLChunk_u44 *dl_arena_freelist_pp;
+    extern DLChunkBuf *dl_arena_freelist_pp;
     extern void *g_dl_mat_props_table;
     extern s32 g_dl_parity_chunk_heads[2];
-    extern MatSlot_u44 *texmat_table;
+    extern MatSlotTex *texmat_table;
     extern vu8 g_dl_stamp_gen_tag;
     extern s32 g_dl_col_chunk_heads[2];
     extern s32 g_dl_poly_chunk_heads[2];
     extern s32 g_dl_patch_chunk_heads[2];
     extern s32 g_dl_vtx_chunk_heads[2];
-    extern HalCtx_u44 coldtbl_ptr;
+    extern HalCtxInit coldtbl_ptr;
     extern s32 commit_generation_counter;
-    extern HalTimer_u44 g_vi_prev_timestamp;
+    extern HalTimerSlot g_vi_prev_timestamp;
 
     MatTmpl tmpl;
     s32 i;
     u32 u;
-    DLChunk_u44 *chunk;
-    DLChunk_u44 *prev;
-    DLChunk_u44 *end;
+    DLChunkBuf *chunk;
+    DLChunkBuf *prev;
+    DLChunkBuf *end;
 
     coldtbl_ptr.width = arg0;
     coldtbl_ptr.height = arg1;
@@ -4955,7 +4864,7 @@ u8 coldtbl_init_caller(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s32 arg
     coldtbl_init(arg17, arg17);
 
     chunk = arg7;
-    end = arg7 + (arg8 / sizeof(DLChunk_u44));
+    end = arg7 + (arg8 / sizeof(DLChunkBuf));
     prev = NULL;
     while (chunk < end) {
         chunk->prev = prev;
@@ -4996,7 +4905,7 @@ s32 vi_mode_apply_with_coldtbl(s16 arg0, s16 arg1, u16 arg2, u16 arg3, s16 arg4,
     extern void vi_mode_record_setup(s16, s16, u16, u16, s16, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8, s32);
     extern void vi_sealed_frame_clear(void);
     extern void mix_tweak_word_pair_zero(void);
-    extern S_8002e758 vi_latch_cfg_entries;
+    extern ViLatchEntry vi_latch_cfg_entries;
 
     mix_tweak_word_pair_zero();
     vi_sealed_frame_clear();
@@ -5091,8 +5000,8 @@ s32 frame_counter_reset(void) {
     return 1;
 }
 
-static __inline__ UncacheSlot_u50 *alloc_slot(void) {
-    extern UncacheSlot_u50 g_dl_uncache_slots[0x40];
+static __inline__ UncacheSlotWords *alloc_slot(void) {
+    extern UncacheSlotWords g_dl_uncache_slots[0x40];
 
     if (g_dl_uncache_slot_count < 0x40) {
         return &g_dl_uncache_slots[g_dl_uncache_slot_count++];
@@ -5101,7 +5010,7 @@ static __inline__ UncacheSlot_u50 *alloc_slot(void) {
 }
 
 s32 desc_chunk_list_append(HalObj *arg0) {
-    UncacheSlot_u50 *slot;
+    UncacheSlotWords *slot;
     if (arg0->flags & 0x10) {
         slot = alloc_slot();
         if (slot != NULL) {
@@ -5131,9 +5040,9 @@ s32 dl_tex_cache_flush(void) {
 }
 
 s32 dl_color_store_and_coldtbl_gradient_set(s8 arg0, s8 arg1, s8 arg2, f32 arg3, f32 arg4) {
-    extern HalCtx_u53 coldtbl_ptr;
+    extern HalCtxFogRange coldtbl_ptr;
 
-    HalCtx_u53 *c = &coldtbl_ptr;
+    HalCtxFogRange *c = &coldtbl_ptr;
     c->r = arg0;
     c->g = arg1;
     c->b = arg2;
@@ -5143,9 +5052,9 @@ s32 dl_color_store_and_coldtbl_gradient_set(s8 arg0, s8 arg1, s8 arg2, f32 arg3,
 }
 
 s32 dl_color_bytes_store(s8 arg0, s8 arg1, s8 arg2) {
-    extern HalCtx_u54 coldtbl_ptr;
+    extern HalCtxFogColor coldtbl_ptr;
 
-    HalCtx_u54 *c = &coldtbl_ptr;
+    HalCtxFogColor *c = &coldtbl_ptr;
     c->r = arg0;
     c->g = arg1;
     c->b = arg2;
@@ -5158,9 +5067,9 @@ s32 tex_alt_state_flag_set(u8 arg0) {
 }
 
 s32 color_rgb_bytes_store(s8 arg0, s8 arg1, s8 arg2) {
-    extern HalCtx_u56 coldtbl_ptr;
+    extern HalCtxClearColor coldtbl_ptr;
 
-    HalCtx_u56 *c = &coldtbl_ptr;
+    HalCtxClearColor *c = &coldtbl_ptr;
     c->r = arg0;
     c->g = arg1;
     c->b = arg2;
@@ -5190,9 +5099,9 @@ s32 dl_ushort_table_ptr_set(s32 arg0) {
 }
 
 s32 hal_SetClearRect(s8 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s8 arg5, s8 arg6, s8 arg7) {
-    extern HalCtx_u61 coldtbl_ptr;
+    extern HalCtxClipColor coldtbl_ptr;
 
-    HalCtx_u61 *c = &coldtbl_ptr;
+    HalCtxClipColor *c = &coldtbl_ptr;
     c->f54 = 1;
     c->f48 = arg1;
     c->f4a = arg2;
@@ -5232,9 +5141,9 @@ void dl_aspect_ratio_set(f32 arg0) {
 }
 
 s32 audio_callback_slot_claim(s32 arg0) {
-    extern HalCtx_u66 coldtbl_ptr;
+    extern HalCtxSlots coldtbl_ptr;
 
-    HalCtx_u66 *c = &coldtbl_ptr;
+    HalCtxSlots *c = &coldtbl_ptr;
     s32 i;
     for (i = 0; i < 4; i++) {
         if (c->arr[i] == 0) {
@@ -5246,9 +5155,9 @@ s32 audio_callback_slot_claim(s32 arg0) {
 }
 
 void coldtbl_f64_slots_zero_first_match(s32 arg0) {
-    extern HalCtx_u67 coldtbl_ptr;
+    extern HalCtxSlots coldtbl_ptr;
 
-    HalCtx_u67 *c = &coldtbl_ptr;
+    HalCtxSlots *c = &coldtbl_ptr;
     s32 i;
     for (i = 0; i < 4; i++) {
         if (c->arr[i] == arg0) {
@@ -5259,9 +5168,9 @@ void coldtbl_f64_slots_zero_first_match(s32 arg0) {
 }
 
 void coldtbl_f64_slots_zero_all(void) {
-    extern HalCtx_u68 coldtbl_ptr;
+    extern HalCtxSlots coldtbl_ptr;
 
-    HalCtx_u68 *c = &coldtbl_ptr;
+    HalCtxSlots *c = &coldtbl_ptr;
     s32 i;
     for (i = 3; i >= 0; i--) {
         c->arr[i] = 0;
@@ -5289,9 +5198,9 @@ void free_list_pair_unlink(DLChunk *arg0) {
 }
 
 s32 coldtbl_record_bytes_total(void) {
-    extern DLChunk_u70 *dl_arena_freelist_pp;
+    extern DLChunkLink *dl_arena_freelist_pp;
 
-    DLChunk_u70 *cur = dl_arena_freelist_pp;
+    DLChunkLink *cur = dl_arena_freelist_pp;
     s32 total = 0;
     while (cur != NULL) {
         total += 0x108;
@@ -5328,8 +5237,8 @@ void dl_patch_list_append(s32 arg0, s32 arg1, u8 arg2) {
 }
 
 void dl_fb_and_scissor_patch(u32 arg0, u8 arg1) {
-    extern Gfx_u73 *dl_segment_addr_stack[];
-    extern Gfx_u73 *g_dl_fb_patch_cmd_ptrs[];
+    extern Gfx *dl_segment_addr_stack[];
+    extern Gfx *g_dl_fb_patch_cmd_ptrs[];
 
     s32 i;
     u32 mask;
@@ -5405,14 +5314,14 @@ void dl_tile_queue_terminate(s32 arg0) {
 }
 
 s32 dl_color_batch_alloc(s32 arg0, u8 *arg1, u8 arg2, s32 *arg3, s32 arg4) {
-    extern StructC028 g_dl_col_batch;
+    extern ColorBatchState g_dl_col_batch;
 
     u8 base;
 
-    if (g_dl_col_batch.unk8 + arg2 >= 0x41) {
+    if (g_dl_col_batch.count + arg2 >= 0x41) {
         arg0 = dl_col_batch_flush_and_open(arg0, arg4);
     }
-    base = g_dl_col_batch.unk8 * 4;
+    base = g_dl_col_batch.count * 4;
     arg1[1] = base;
     if (arg2 == 1) {
         arg1[0] = base;
@@ -5427,8 +5336,8 @@ s32 dl_color_batch_alloc(s32 arg0, u8 *arg1, u8 arg2, s32 *arg3, s32 arg4) {
             arg1[0] = base + 0xC;
         }
     }
-    *arg3 = g_dl_col_batch.unk4 + (g_dl_col_batch.unk8 * 4);
-    g_dl_col_batch.unk8 += arg2;
+    *arg3 = g_dl_col_batch.buf + (g_dl_col_batch.count * 4);
+    g_dl_col_batch.count += arg2;
     return arg0;
 }
 
@@ -5436,7 +5345,7 @@ void reset_stamp_table_heads_and_cursors(void) {
     extern BufInfo g_dl_tex_sort_buckets;
     extern PoolBuf g_dl_depth_sort_buckets;
     extern u8 g_dl_stamp_gen_tag;
-    extern HalCtx_u80 coldtbl_ptr;
+    extern HalCtxBucketLimit coldtbl_ptr;
 
     u32 i;
     g_dl_stamp_gen_tag = 1;

@@ -152,10 +152,20 @@ def main():
 
     # 4. Audit counts
     sys.path.insert(0, str(DECOMP / "tools/matching_kit"))
+    import re
+    import naming_status as ns
     import decomp_audit as da
     txt = p.read_text(errors="ignore")
     counts = {k: len(rx.findall(txt)) for k, rx in da.PATTERNS.items()}
-    print(f"AUDIT: ptr={counts['untyped_ptr_index']} tbaa={counts['tbaa_field_cast']} pad={counts['pad_field_access']} goto={counts['goto_block_n']} mid_ext={counts['midfile_externs']}")
+    tds = set(re.findall(r'\}\s*([A-Za-z_][A-Za-z0-9_]*)\s*;', txt))
+    tds |= set(re.findall(r'typedef\s+struct\s+([A-Za-z_][A-Za-z0-9_]*)\s*\{', txt))
+    n_unk_td = sum(1 for tn in tds if ns.UNK_TYPEDEF_RE.search(tn) or da.GENERIC_TYPEDEF_RE.fullmatch(tn))
+    n_u_td = sum(1 for tn in tds if re.search(r'_u\d+$', tn))
+    n_unk_fld = len(ns.UNK_FIELD_RE.findall(txt))
+    toks = set(re.findall(r'\b[A-Za-z_][A-Za-z0-9_]*\b', txt))
+    n_addr = sum(1 for t in toks if (da.ADDR_GLOBAL_RE.fullmatch(t) or da.ADDR_LEGACY_RE.fullmatch(t) or
+        da.ADDR_HELPER_RE.fullmatch(t) or da.ADDR_LABEL_RE.fullmatch(t) or da.ADDR_TYPE_RE.fullmatch(t)))
+    print(f"AUDIT: ptr={counts['untyped_ptr_index']} tbaa={counts['tbaa_field_cast']} pad={counts['pad_field_access']} goto={counts['goto_block_n']} unk_td={n_unk_td} _uN={n_u_td} addr_id={n_addr} unk_fld={n_unk_fld} mid_ext={counts['midfile_externs']}")
 
     sys.exit(0 if ok else 1)
 

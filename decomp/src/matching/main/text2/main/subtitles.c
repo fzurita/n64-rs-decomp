@@ -1,10 +1,8 @@
 /* Merged Pure-C TU: main/text2/main/subtitles (7 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
-typedef struct { u8 b[4]; } U4_8004d230;
-typedef struct { u8 pad_0[0x8]; void *f_0x8; u8 pad_1[0x4]; s32 f_0x10; s32 f_0x14; } Arg_8004d3c8;
-typedef struct { void *f_0x0; s32 f_0x4; u16 f_0x8; u8 pad_0[0x6]; void *f_0x10; u8 pad_1[0x4]; f32 f_0x18; f32 f_0x1C; } Layer_8004d3c8;
-typedef struct { u16 f_0x0; u8 f_0x2; u8 f_0x3; u8 pad[8]; s16 f_0xC; u8 pad2[4]; s16 f_0x12; s16 f_0x14; } Sub_8004d3c8;
+typedef struct { u8 b[4]; } RgbaColor;
+typedef struct { u8 pad_0[0x8]; void *bitmaps; u8 pad_1[0x4]; s32 width; s32 height; } HalView;
 typedef struct {
     u8 pad0[0x10];
     u32 flags10;
@@ -12,11 +10,15 @@ typedef struct {
     u8 flag16;
 } GlobalFlags;
 typedef struct {
-    u8 pad0[8];
+    void *next;
+    void *prev;
     u16 cols;
     u16 padA;
     u16 *tiles;
     s16 *positions;
+    u32 flags;
+    f32 x;
+    f32 y;
 } FontLayer;
 typedef struct {
     u16 textIndex;
@@ -29,20 +31,14 @@ typedef struct {
     s16 yOffset;
     u16 glyphsDone;
     u16 glyphsTotal;
-    u8 pad12[4];
+    s16 x;
+    s16 y;
     s16 width;
     f32 timer;
     f32 duration;
 } SubtitleState;
-typedef struct {
-    u16 unk0;
-    u8 unk2;
-    u8 unk3;
-    u32 unk4;
-    s32 unk8;
-} Sub_8004db74;
 
-extern U4_8004d230 k_subtitle_text_color;
+extern RgbaColor k_subtitle_text_color;
 extern s32 k_str_subtitle_measure_sample;
 extern s32 k_str_voice_txt;
 extern s32 g_GameInfoFlags;
@@ -53,7 +49,7 @@ extern void *heap_alloc(u32, s32);
 extern void TextRes_LoadSay(void *);
 extern void Font_Load(s32, u16, s32, s32);
 extern void Font_SetLayoutMode(s32, s32, s32);
-extern void Font_SetLayerColour(u16, s32, U4_8004d230 *);
+extern void Font_SetLayerColour(u16, s32, RgbaColor *);
 extern u8 *TextRes_GetSayString(u16);
 extern u8 *Font_GetCharMap(u8);
 extern f32 speech_player_get_progress(s32, f32 *);
@@ -68,7 +64,7 @@ void Subtitles_Init(void) {
     extern void *Font_SetText(u16, void *, s32, s32, s32);
     extern s32 g_subtitle;
 
-    U4_8004d230 sp18 = k_subtitle_text_color;
+    RgbaColor sp18 = k_subtitle_text_color;
     u16 h;
     void *layer;
     g_subtitle = (s32)heap_alloc(0x20, 0);
@@ -93,32 +89,32 @@ void Subtitles_Init(void) {
     Subtitles_SetPosition(0, 0);
 }
 
-void Subtitles_Draw(Arg_8004d3c8 *arg0) {
+void Subtitles_Draw(HalView *arg0) {
     extern u16 Subtitles_LayoutWidth(void);
     extern u16 Subtitles_LayoutHeight(void);
-    extern Layer_8004d3c8 *Font_GetLayer(u16, s32);
-    extern Sub_8004d3c8 *g_subtitle;
+    extern FontLayer *Font_GetLayer(u16, s32);
+    extern SubtitleState *g_subtitle;
 
-    Layer_8004d3c8 *temp_v0;
+    FontLayer *temp_v0;
     void *temp_v1;
 
-    if ((g_subtitle->f_0x0 != 0xFFFF) && (g_subtitle->f_0x3 != 0)) {
+    if ((g_subtitle->textIndex != 0xFFFF) && (g_subtitle->page != 0)) {
         temp_v0 = Font_GetLayer(g_subtitleWindow, 0);
-        temp_v1 = arg0->f_0x8;
-        temp_v0->f_0x0 = temp_v1;
+        temp_v1 = arg0->bitmaps;
+        temp_v0->next = temp_v1;
         if (temp_v1 != NULL) {
             (*(void **)((s8 *)(temp_v1) + 4)) = temp_v0;
         }
-        temp_v0->f_0x4 = 0;
-        arg0->f_0x8 = temp_v0;
-        temp_v0->f_0x18 = (f32)((-arg0->f_0x10 / 2) + g_subtitle->f_0x12);
-        temp_v0->f_0x1C = (f32)((arg0->f_0x14 / 2) + g_subtitle->f_0x14 + g_subtitle->f_0xC);
+        temp_v0->prev = NULL;
+        arg0->bitmaps = temp_v0;
+        temp_v0->x = (f32)((-arg0->width / 2) + g_subtitle->x);
+        temp_v0->y = (f32)((arg0->height / 2) + g_subtitle->y + g_subtitle->yOffset);
         if ((Subtitles_LayoutHeight() == 0x154) && (Subtitles_LayoutWidth() == 0x140)) {
-            temp_v0->f_0x1C += (f32)g_subtitle->f_0xC;
+            temp_v0->y += (f32)g_subtitle->yOffset;
         }
-        if ((g_subtitle->f_0x0 == 0x222) || (g_subtitle->f_0x0 == 0x223)) {
-            void *a = temp_v0->f_0x10;
-            temp_v0->f_0x18 = (f32)(((arg0->f_0x10 / 2) - *(s16 *)((s8 *)a + temp_v0->f_0x8 * 4 - 4)) - (*(s16 *)((s8 *)a + 4) * 5));
+        if ((g_subtitle->textIndex == 0x222) || (g_subtitle->textIndex == 0x223)) {
+            void *a = temp_v0->positions;
+            temp_v0->x = (f32)(((arg0->width / 2) - *(s16 *)((s8 *)a + temp_v0->cols * 4 - 4)) - (*(s16 *)((s8 *)a + 4) * 5));
         }
     }
 }
@@ -281,16 +277,16 @@ void Subtitles_Shutdown(void) {
 
 void Subtitles_Show(s16 arg0, s32 arg1) {
     extern s32 TextRes_DecodeSay(u32);
-    extern Sub_8004db74 *g_subtitle;
+    extern SubtitleState *g_subtitle;
 
-    Sub_8004db74 *p;
+    SubtitleState *p;
 
-    g_subtitle->unk0 = arg0;
+    g_subtitle->textIndex = arg0;
     TextRes_DecodeSay(arg0 & 0xFFFF);
     p = g_subtitle;
-    p->unk3 = 0;
-    p->unk8 = arg1;
-    g_subtitle->unk2 = 0;
+    p->page = 0;
+    p->speechId = arg1;
+    g_subtitle->laidOut = 0;
 }
 
 void Subtitles_Clear(void) {

@@ -55,7 +55,7 @@ typedef struct HudSprite {
 typedef struct {
     u8 pad0[0x20];
     s32 flags;
-    u32 unk24;
+    u32 offsets;
     u32 texShift;
     u8 pad2C[0x18];
     Rgba rgba;
@@ -65,22 +65,22 @@ typedef struct DrawNode {
     struct DrawNode *prev;
 } DrawNode;
 typedef struct {
-    u32 unk0;
+    u32 root;
     void *lights;
     HudSprite *bitmaps;
-    u32 unkC;
+    u32 backBitmaps;
     s32 width;
     s32 height;
 } HalView;
 typedef struct {
     HalView *view;
-    void *unk4;
-    void *unk8;
+    void *drawListWorld;
+    void *drawListFx;
     DrawNode **drawListCockpit;
     DrawNode **drawListScreen;
 } DrawMsgArgs;
 typedef struct {
-    u32 unk0;
+    u32 handler;
     void *data;
 } GameObj;
 typedef struct {
@@ -109,7 +109,7 @@ typedef struct {
     f32 pulse;
     f32 flash;
     f32 lastHealth;
-    f32 unk244;
+    f32 healthFlash;
     f32 wipeRate;
     f32 wipe;
     void *logo;
@@ -240,9 +240,9 @@ typedef struct {
     s16 text;
     s16 arg;
 } HudMenuItem;
-typedef struct HudSprite_u6 {
-    struct HudSprite_u6 *next;
-    struct HudSprite_u6 *prev;
+typedef struct HudMenuSprite {
+    struct HudMenuSprite *next;
+    struct HudMenuSprite *prev;
     u16 cols;
     s16 rows;
     u16 *tiles;
@@ -254,26 +254,26 @@ typedef struct HudSprite_u6 {
     f32 scaleX;
     f32 scaleY;
     u8 rgba[4];
-} HudSprite_u6;
+} HudMenuSprite;
 typedef struct {
-    u32 unk0;
+    u32 root;
     void *lights;
-    HudSprite_u6 *bitmaps;
-    u32 unkC;
-    u32 unk10;
+    HudMenuSprite *bitmaps;
+    u32 backBitmaps;
+    u32 width;
     s32 height;
     u8 pad18[0xC];
     f32 zNear;
-} HalView_u6;
-typedef struct DrawNode_u6 {
-    struct DrawNode_u6 *next;
-    struct DrawNode_u6 *prev;
+} HudMenuView;
+typedef struct HudMenuNode {
+    struct HudMenuNode *next;
+    struct HudMenuNode *prev;
     u8 pad8[0x14];
     Matrix3x4 local;
-} DrawNode_u6;
+} HudMenuNode;
 typedef struct {
     u8 pad0[0xC];
-    DrawNode_u6 node;
+    HudMenuNode node;
 } LogoModelInst;
 typedef struct {
     u8 pad0[0x10];
@@ -283,26 +283,26 @@ typedef struct {
     LogoWndFn *fn;
 } LogoWnd;
 typedef struct {
-    HalView_u6 *view;
-    void *unk4;
-    void *unk8;
-    DrawNode_u6 **drawListCockpit;
-    DrawNode_u6 **drawListScreen;
-} DrawMsgArgs_u6;
+    HudMenuView *view;
+    void *drawListWorld;
+    void *drawListFx;
+    HudMenuNode **drawListCockpit;
+    HudMenuNode **drawListScreen;
+} HudMenuDrawArgs;
 typedef struct {
     u8 pad0[0xC];
     s32 playerCtrlFlags[1];
     s32 flags;
     u8 pad14[0xC];
     u8 volume[3];
-} GameInfo_u6;
+} HudMenuGameInfo;
 typedef struct {
     u8 pad0[0x28];
     Matrix3x4 view;
-} Camera_u6;
+} HudMenuCamera;
 typedef struct {
-    u32 unk0;
-    Camera_u6 *cam0;
+    u32 active;
+    HudMenuCamera *cam0;
 } Viewport;
 typedef struct {
     u8 pad0[0x70];
@@ -320,13 +320,13 @@ typedef struct {
     u8 pad259[3];
     f32 menuFade;
     f32 logoSpin;
-    HudSprite_u6 menuSpr[16];
+    HudMenuSprite menuSpr[16];
     u16 menuTex[304];
     u8 pad7C4;
     u8 speakingGoal;
     s16 menuPos[300][2];
     u8 padC76[2];
-    DrawNode_u6 menuNode;
+    HudMenuNode menuNode;
     u8 padCC4[0x83];
     u8 menuRgba3;
     u8 padD48[0x20];
@@ -335,12 +335,12 @@ typedef struct {
     u8 padD6B[5];
     f32 blink;
     f32 time;
-} Hud_u6;
+} HudMenuState;
 typedef struct {
     u8 pad0[5];
     u8 goalsDone;
     u8 goalsHidden;
-} GoalState_u6;
+} HudMenuGoalState;
 typedef struct { u8 c[4]; } Name4;
 typedef struct {
     u8 pad0[0xC4];
@@ -447,7 +447,7 @@ typedef struct {
     f32 markerFade;
     s8 hasCockpitRim;
     u8 padDD1[3];
-} Radar_u16;
+} RadarState;
 typedef struct {
     u8 pad0[0x14];
     s16 x0;
@@ -458,18 +458,18 @@ typedef struct {
     s16 y2;
     u8 pad20[3];
     u8 alpha;
-} RadarTri_u17;
+} RadarRimTri;
 typedef struct {
     u8 pad0[0x85C];
     s16 tile_x;
     s16 tile_z;
     u8 pad860[0xB18 - 0x860];
-    RadarTri_u17 tris[8];
+    RadarRimTri tris[8];
 } RadarObj;
 typedef struct {
     u8 pad0[8];
     Vec3f *pos;
-} GameObj_u18;
+} RadarTargetObj;
 typedef struct {
     u16 ofs;
     u8 saved[4];
@@ -479,7 +479,7 @@ typedef struct {
     u8 pad800[0x438];
     RadarBlip blips[0x40];
     u16 numBlips;
-} Radar_u18;
+} RadarBlipState;
 typedef struct {
     u8 pad0[6];
     u16 objId;
@@ -506,7 +506,7 @@ typedef struct {
     s16 marker;
     u16 padDCA;
     f32 markerFade;
-} Radar_u19;
+} RadarMarkerState;
 typedef struct {
     u8 r;
     u8 g;
@@ -523,15 +523,15 @@ typedef struct {
     u16 u1;
     u16 pad1E;
     Color4 col;
-} RadarTri_u20;
+} RadarArrowTri;
 typedef struct {
     u8 pad0[0x900];
     Vtx3s *verts;
     u8 pad904[0x3C];
-    RadarTri_u20 *tri_ptr;
+    RadarArrowTri *tri_ptr;
     s32 tri_cnt;
     u8 pad948[0xAF4 - 0x948];
-    RadarTri_u20 tri_base;
+    RadarArrowTri tri_base;
     u8 padB18[0xDBC - 0xB18];
     f32 angle_center;
     f32 angle_half;
@@ -542,7 +542,7 @@ typedef struct {
 typedef struct {
     Vec3f pos;
     Vec3f fwd;
-} ObjFrame_u21;
+} RadarPlayerFrame;
 typedef struct {
     u8 image[0x800];
     u8 matTmpl[0x24];
@@ -563,7 +563,7 @@ typedef struct {
     u16 numBlips;
     u8 padDBA[0x16];
     u8 hasCockpitRim;
-} Radar_u21;
+} RadarResetState;
 typedef struct {
     u8 pad0[0xC];
     u32 flags;
@@ -634,7 +634,7 @@ extern void audio_options_apply(void);
 extern void sndVolume(s32, s32, s32);
 extern void sndFXStart(s32, s32, s32);
 extern void sndFXAssignVolGroup2FXId(s32, s32);
-extern void Font_Layout(u16, HudSprite_u6 *, s32, const void *, s32, s32);
+extern void Font_Layout(u16, HudMenuSprite *, s32, const void *, s32, s32);
 extern const char *string_table_get(s32);
 extern void matrix_scatter_copy_orthonormalize(ObjFrame *, Matrix3x4 *);
 extern void pose_to_mtx34_scaled(Matrix3x4 *, ObjFrame *, f32);
@@ -648,21 +648,21 @@ extern f32 math_scalar_util_1(f32, f32);
 extern u16 hal_MaterialCreateAuto(void *, void *, s32);
 extern u16 actor_list_iter_begin(u16, void *);
 extern u16 List_Next(void *);
-extern GameObj_u18 *Obj_Get(u16);
+extern RadarTargetObj *Obj_Get(u16);
 extern Vec3f *Obj_GetFrame(u16);
 extern f32 math_scalar_util(f32);
 extern f32 float_fmod_wrap(f32, f32);
-extern ObjFrame_u21 *Player_GetFrame2(s32);
+extern RadarPlayerFrame *Player_GetFrame2(s32);
 extern f32 Cockpit_GetHideTimer(void);
 extern void Cockpit_GetMatrix(Mat3x4 *);
 extern u8 Secondary_IsType4Active(void);
 extern s32 Actor_Find(u8 *);
 extern s32 Player_GetFrame();
 void hud_craft_pause_init(PauseMenu *arg0, f32 arg1);
-void hud_craft_pause_render(DrawMsgArgs_u6 *args, Hud_u6 *h);
+void hud_craft_pause_render(HudMenuDrawArgs *args, HudMenuState *h);
 f32 hud_craft_player_bit(s32 arg0);
-Radar_u16 *hud_craft_radar_assets_init(void **arg0, Mat3x4 **arg1);
-void hud_craft_radar_reset(Radar_u21 *r);
+RadarState *hud_craft_radar_assets_init(void **arg0, Mat3x4 **arg1);
+void hud_craft_radar_reset(RadarResetState *r);
 void hud_craft_radar_clear(void);
 void hud_craft_radar_emit_update(void *arg0, f32 arg1);
 u8 hud_craft_radar_flags_b(void *arg0);
@@ -1060,7 +1060,7 @@ s32 hud_craft_actor_handler(GameObj *obj, u16 msg, void *data) {
 
             sv->introTime = 0;
             sv->pulse = 0.0f;
-            sv->unk244 = 1.0f;
+            sv->healthFlash = 1.0f;
             o = Cockpit_FindNamed("ckp_sy");
             if (o != NULL) {
                 Hud_SetupFace(&sv->faces[0], o, 1);
@@ -1662,12 +1662,12 @@ static __inline__ HudMenuItem *Hud_MenuItems(s32 id) {
     return g_hud_menu_main;
 }
 
-void hud_craft_pause_render(DrawMsgArgs_u6 *args, Hud_u6 *h) {
-    extern GameInfo_u6 g_GameInfo;
+void hud_craft_pause_render(HudMenuDrawArgs *args, HudMenuState *h) {
+    extern HudMenuGameInfo g_GameInfo;
     extern HudMenuItem g_HudMenuAudio[];
     extern u8 g_LevelGoalSlots[];
     extern const s32 g_CurrentLevelId;
-    extern GoalState_u6 g_GameState;
+    extern HudMenuGoalState g_GameState;
     extern s32 g_LoopFlags;
     extern s32 sprintf(void *, const char *, ...);
     extern void vec3_add_inplace(Matrix3x4 *, f32, f32, f32);
@@ -1686,7 +1686,7 @@ void hud_craft_pause_render(DrawMsgArgs_u6 *args, Hud_u6 *h) {
     s32 valW = 0;
     s32 goalEnd = 0;
     HudMenuItem *it;
-    HudSprite_u6 *s;
+    HudMenuSprite *s;
     s32 y;
     s32 n;
     s32 j;
@@ -1987,7 +1987,7 @@ void hud_craft_pause_render(DrawMsgArgs_u6 *args, Hud_u6 *h) {
     scale = (1.0f - (__cosf(h->menuFade * 3.1415927f) + 1.0f) * 0.5f) * 0.18f;
     angle = (1.0f - (__cosf(h->menuFade * 3.1415927f) + 1.0f) * 0.5f) * 360.0f;
     if (scale > 0.01f) {
-        DrawNode_u6 *node;
+        HudMenuNode *node;
 
         g_LogoLights.dir.x = __sinf(h->logoSpin);
         g_LogoLights.dir.y = __cosf(h->logoSpin);
@@ -2181,24 +2181,24 @@ void hud_craft_radar_init(Radar *r, s32 row) {
     }
 }
 
-Radar_u16 *hud_craft_radar_assets_init(void **arg0, Mat3x4 **arg1) {
-    extern Radar_u16 *heap_alloc(s32, s32);
+RadarState *hud_craft_radar_assets_init(void **arg0, Mat3x4 **arg1) {
+    extern RadarState *heap_alloc(s32, s32);
     extern void node_pending_pair_clear(HalObj *);
     extern void vec3_add_inplace(Mat3x4 *, f32, f32, f32);
     extern void hal_MtxSetScale(Mat3x4 *, f32, f32, f32);
     extern f32 hal_VecNormalize(Vec3f *);
     extern u16 tex_load_single(const char *, void *, s32);
     extern NamedNode *Cockpit_FindNamed(const char *);
-    extern Radar_u16 *g_Radar;
+    extern RadarState *g_Radar;
     extern u32 g_LoopFlags;
     extern s32 g_CurrentLevelId;
 
-    Radar_u16 *r;
+    RadarState *r;
     s32 i;
     RadarTri *t;
     NamedNode *ckp;
 
-    g_Radar = r = heap_alloc(sizeof(Radar_u16), 0);
+    g_Radar = r = heap_alloc(sizeof(RadarState), 0);
     r->cellZ = 0;
     r->cellX = 0;
     for (i = 0; i < 0x20; i++) {
@@ -2402,7 +2402,7 @@ void hud_craft_radar_rotate(RadarObj *arg0, Vec3f *arg1, f32 arg2, f32 arg3, f32
     s16 px;
     s16 pz;
     s32 i;
-    RadarTri_u17 *tris = arg0->tris;
+    RadarRimTri *tris = arg0->tris;
 
     fx = arg1->x * 0.5f;
     fx = 2.0f * (fx - (f32)(s32)fx);
@@ -2439,7 +2439,7 @@ void hud_craft_radar_rotate(RadarObj *arg0, Vec3f *arg1, f32 arg2, f32 arg3, f32
     } }
 }
 
-void hud_craft_radar_blips_update(Radar_u18 *r, Vec3f *player) {
+void hud_craft_radar_blips_update(RadarBlipState *r, Vec3f *player) {
     extern s16 g_RadarNearCounts[];
 
     s32 minX = (s32)((player->x / 2.0f) * 2.0f - 28.8f);
@@ -2456,7 +2456,7 @@ void hud_craft_radar_blips_update(Radar_u18 *r, Vec3f *player) {
         u16 id;
 
         for (id = actor_list_iter_begin(g_ObjListIds[g_RadarLists[i]], it); id != 0xFFFF; id = List_Next(it)) {
-            GameObj_u18 *o = Obj_Get(id);
+            RadarTargetObj *o = Obj_Get(id);
             Vec3f *pos;
             s32 x;
             s32 z;
@@ -2512,7 +2512,7 @@ void hud_craft_radar_blips_update(Radar_u18 *r, Vec3f *player) {
     r->numBlips = n;
 }
 
-void hud_craft_radar_object_update(Radar_u19 *r, Vec3f *pos, Vec3f *fwd, f32 alpha) {
+void hud_craft_radar_object_update(RadarMarkerState *r, Vec3f *pos, Vec3f *fwd, f32 alpha) {
     extern MarkerActor *g_RadarMarkers[];
 
     s32 best = -1;
@@ -2611,7 +2611,7 @@ have_marker:
 
 void hud_craft_shield_update(HudData *arg0, s32 arg1, f32 arg2, f32 arg3) {
     Color4 col;
-    RadarTri_u20 *tri = &arg0->tri_base;
+    RadarArrowTri *tri = &arg0->tri_base;
     Vtx3s *verts = arg0->verts;
     s32 count = 0;
 
@@ -2699,11 +2699,11 @@ void hud_craft_shield_update(HudData *arg0, s32 arg1, f32 arg2, f32 arg3) {
     arg0->tri_cnt = count + 8;
 }
 
-void hud_craft_radar_reset(Radar_u21 *r) {
+void hud_craft_radar_reset(RadarResetState *r) {
     extern void hal_MaterialReload(u16, void *, void *, s32);
     extern CtrlInfo g_GameInfo;
 
-    ObjFrame_u21 *f = Player_GetFrame2(0);
+    RadarPlayerFrame *f = Player_GetFrame2(0);
     s32 i;
     s32 cx;
     s32 cz;

@@ -2,18 +2,6 @@
 #include "types.h"
 
 typedef struct {
-    s32 unk0;
-    u16 unk4;
-    u16 unk6;
-} Info_800fdcd0;
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s8 unkC;
-    u8 pad[3];
-} Entry_800fde60;
-typedef struct {
     s32 handle;     /* 0x00 */
     u16 groupId;    /* 0x04 */
     u16 songId;     /* 0x06 */
@@ -51,42 +39,6 @@ typedef struct {
     u8 pad_27;      /* 0x27 */
 } XFadeParams;
 typedef struct {
-    u16 unk0;
-    u16 unk2;
-    u8 unk4;
-    u8 pad5;
-} SongTableEntry_800df750;
-typedef struct {
-    s32 unk0;
-    u16 unk4;
-    u16 unk6;
-    u8 unk8;
-    u8 pad9;
-    u16 unkA;
-    u8 unkC;
-    u8 unkD;
-    u8 unkE;
-    u8 unkF;
-    u8 pad10[0x14];
-} SongReq_800df750;
-typedef struct {
-    s32 sid;
-    u16 groupId;
-    u16 songId;
-    u8 pad8[0x1C];
-} SongEntry;
-typedef struct {
-    s32 key;
-    s32 sid;
-    s32 pad8[2];
-} CacheEntry;
-typedef struct {
-    s32 sid;
-    u16 groupId;
-    u16 songId;
-    u8 pad8[0x14];
-} StackEntry;
-typedef struct {
     s32 sid;
     u16 groupId;
     u16 songId;
@@ -100,8 +52,19 @@ typedef struct {
     s16 fadeOut;
     s16 fadeIn;
     s32 pad14[4];
-} SongEntry_u5;
-typedef struct { u16 groupId; u16 songId; u8 volume; u8 pad5; } SongTableEntry;
+} SongEntry;
+typedef struct {
+    s32 sid;
+    u16 groupId;
+    u16 songId;
+    u8 pad8[0x14];
+} StackEntry;
+typedef struct {
+    u16 groupId;
+    u16 songId;
+    u8 volume;
+    u8 priority;
+} SongTableEntry;
 typedef struct {
     f32 enterDelay;
     f32 leaveDelay;
@@ -110,63 +73,16 @@ typedef struct {
     s32 maxLoops;
     u16 fallbackSong;
     u16 choiceSong;
-    u16 unk26;
-    u8 pad26;
-    u8 unk27;
+    u16 defaultFlag;
+    u8 isEnterFlag;
+    u8 interruptLoops;
     u8 active;
-    u8 condA;
-    u8 condB;
-    u8 condC;
-    s32 condD;
+    u8 condFlagIdx;
+    u8 condFlagVal;
+    u8 condCounterIdx;
+    s32 condCounterVal;
 } BoxState;
-typedef struct { s32 w[9]; } SongEntry_u6;
-typedef struct {
-    s32 f0;
-    u16 f4;
-    u16 f6;
-    u8 f8;
-    u8 pad9;
-    u16 fA;
-} S_fdff0;
-typedef struct {
-    s32 f0;
-    u16 f4;
-    u16 f6;
-    u16 f8;
-    u8 fA;
-    u8 padB[0x11];
-} S_fdf10;
-typedef struct {
-    s32 f0;
-    u16 f4;
-    u16 f6;
-    u8 f8;
-    u8 pad9;
-    u16 fA;
-} S_fdd60;
-typedef struct {
-    u16 resId;
-    u16 unk2;
-    u8 unk4;
-    u8 prio;
-} ResEntry_800e0514;
-typedef struct {
-    s16 idx;
-    s16 prio;
-    u16 resId;
-    s16 next;
-} SortNode_800e0514;
-typedef struct {
-    u8 pad0[0x34];
-    s32 flags;
-    u8 pad38[4];
-    u32 deps[4];
-} LevelObj_800e0514;
-typedef struct {
-    u8 pad0[0x30];
-    u32 count;
-    LevelObj_800e0514 **objs;
-} LevelData_800e0514;
+typedef struct { s32 w[9]; } SongRawWords;
 typedef struct {
     s32 sid;
     u16 groupId;
@@ -174,60 +90,32 @@ typedef struct {
     u8 volume;
     u8 pad9;
     u16 songIndex;
-    s8 stopOld;
-    s8 muteOld;
-    s8 resumeCached;
-    s8 startMuted;
-    s16 fadeOut;
-    s16 fadeIn;
-    s32 pad14[4];
-} SongEntry_u10;
+} SavedSongEntry;
 typedef struct {
-    f32 enterDelay;
-    s32 pad4;
-    s32 loops;
-    s32 maxLoops;
-    u8 pad10[0x10];
-    u16 enterSong;
-    u16 fallbackSong;
-    u16 choiceSong;
-    u16 unk26;
-    u8 pad28[8];
-    u8 unk30;
-    u8 interruptLoops;
-} MusicBoxParams;
+    s32 sid;
+    u16 groupId;
+    u16 songId;
+    u16 songIndex;
+    u8 volume;
+    u8 padB[0x11];
+} SongStackSlot;
 typedef struct {
-    f32 enterDelay;
-    u8 pad4[0x14];
-    s32 loops;
-    s32 maxLoops;
-    u16 fallbackSong;
-    u16 choiceSong;
-    u16 unk26;
-    u8 unk30;
-    u8 interruptLoops;
-} InitBoxState;
-typedef struct { s32 f0; s32 f4; s32 f8; s32 fc; } SongSlot;
-typedef struct { s32 w[9]; } SongEntry_u14;
+    s16 idx;
+    s16 prio;
+    u16 resId;
+    s16 next;
+} SongSortNode;
 typedef struct {
-    f32 enterDelay;
-    s32 pad4;
-    s32 loops;
-    s32 maxLoops;
-    u8 pad10[0x10];
-    u16 enterSong;
-    u16 fallbackSong;
-    u16 choiceSong;
-    u16 unk26;
-    u16 unk28;
-    u16 unk2A;
-    u16 unk2C;
-    s8 unk2E;
-    s8 unk2F;
-    s8 unk30;
-    s8 interruptLoops;
-    u8 pad32[0xA];
-} MusicBoxParams_u14;
+    u8 pad0[0x34];
+    s32 flags;
+    u8 pad38[4];
+    u32 deps[4];
+} LevelSongObj;
+typedef struct {
+    u8 pad0[0x30];
+    u32 count;
+    LevelSongObj **objs;
+} LevelSongTable;
 typedef struct {
     f32 enterDelay;
     f32 choiceDelay;
@@ -237,13 +125,13 @@ typedef struct {
     u16 enterSong;
     u16 fallbackSong;
     u16 choiceSong;
-    u16 unk26;
+    u16 defaultFlag;
     u16 fadeIn;
     u16 fadeOut;
-    u8 pad2C[2];
+    u16 savedIndex;
     u8 pushCurrent;
     u8 stopOld;
-    u8 unk30;
+    u8 isEnterFlag;
     u8 interruptLoops;
     u8 startMuted;
     u8 condFlagIdx;
@@ -251,60 +139,8 @@ typedef struct {
     u8 condCounterIdx;
     u8 pad36[2];
     s32 condCounterVal;
-} MusicBox_800e0fd0;
-typedef struct {
-    u16 groupId;
-    u16 songId;
-    u8 volume;
-    u8 pad5;
-} SongTableEntry_800e0fd0;
-typedef struct {
-    s32 sid;
-    u16 groupId;
-    u16 songId;
-    u8 volume;
-    u8 pad9;
-    u16 songIdx;
-    u8 stopOld;
-    u8 unkD;
-    u8 unkE;
-    u8 startMuted;
-    u16 fadeOut;
-    u16 fadeIn;
-    u8 pad14[0x10];
-} SongReq_800e0fd0;
-typedef struct {
-    f32 enterDelay;
-    f32 choiceDelay;
-    u8 pad8[0x10];
-    s32 loops;
-    s32 maxLoops;
-    u16 fallbackSong;
-    u16 choiceSong;
-    u16 unk24;
-    u8 unk26;
-    u8 interruptLoops;
-    u8 pushCurrent;
-    u8 condFlagIdx;
-    u8 condFlagVal;
-    u8 condCounterIdx;
-    s32 condCounterVal;
-} BoxState_800e0fd0;
-typedef struct {
-    s32 sid;
-    u16 groupId;
-    u16 songId;
-    u8 volume;
-    u8 pad9;
-    u16 songIndex;
-    s8 stopOld;
-    s8 muteOld;
-    s8 resumeCached;
-    s8 startMuted;
-    u16 fadeOut;
-    u16 fadeIn;
-    s32 pad14[4];
-} SongEntry_u16;
+} MusicBoxParams;
+typedef struct { s32 key; s32 handle; s32 age; s32 muted; } SongSlot;
 typedef struct {
     u8 pad0[0x3C];
     s32 songs[4];
@@ -314,47 +150,17 @@ typedef struct {
 } TriggerBox;
 typedef struct {
     s32 sid;
-    u16 groupId;
+    s16 groupId;
     u16 songId;
-    u8 volume;
+    s8 volume;
     u8 pad9;
-    u16 songIndex;
+    s16 songIndex;
     s8 stopOld;
     s8 muteOld;
     s8 resumeCached;
     s8 startMuted;
-    u16 fadeOut;
-    u16 fadeIn;
-    s32 pad14[4];
-} SongEntry_u17;
-typedef struct { s32 w[9]; } SongEntry_u20;
-typedef struct {
-    s32 f0;
-    s16 f4;
-    s16 f6;
-    s8 f8;
-    u8 f9;
-    s16 fA;
-    s8 fC;
-    s8 fD;
-    s8 fE;
-    s8 fF;
-    s16 f10;
-    s16 f12;
-} S_fddf0;
-typedef struct {
-    s32 f0;
-    s16 f4;
-    u16 f6;
-    s8 f8;
-    u8 pad9;
-    s16 fA;
-    s8 fC;
-    s8 fD;
-    s8 fE;
-    s8 fF;
-    s16 f10;
-    s16 f12;
+    s16 fadeOut;
+    s16 fadeIn;
 } SongReq;
 
 extern u8 g_smCrossfading;
@@ -393,9 +199,9 @@ extern s32 g_LoopEvents;
 extern u8 g_smStackPtr;
 extern u8 g_levelSongId[];
 extern s32 g_CurrentLevelId;
-extern LevelData_800e0514 *g_TrigGrid;
+extern LevelSongTable *g_TrigGrid;
 extern s32 g_GameThreadId;
-extern InitBoxState g_smInitBoxInfo;
+extern BoxState g_smInitBoxInfo;
 extern f32 g_RadarNearDist;
 extern u8 g_smResetStateA;
 extern u8 g_smResetStateB;
@@ -429,29 +235,29 @@ extern TriggerBox *Actor_Find(const char *);
 extern s32 Audio_FreeSong();
 
 void SongMgr_CacheCurrent(s32 arg0) {
-    extern Info_800fdcd0 g_smCurrentSong;
-    extern Entry_800fde60 g_smCache[8];
+    extern SongInfo g_smCurrentSong;
+    extern SongCache g_smCache[8];
 
     s32 i;
 
     for (i = 0; i < 8; i++) {
-        s32 cur = g_smCache[i].unk0;
-        if (cur == ((g_smCurrentSong.unk4 << 16) | g_smCurrentSong.unk6)) {
+        s32 cur = g_smCache[i].key;
+        if (cur == ((g_smCurrentSong.groupId << 16) | g_smCurrentSong.songId)) {
             if (((u32)&g_smCache[i] << 1) & 1U) {
                 do { arg0 = cur; } while (0);
             }
-            g_smCache[i].unk4 = g_smCurrentSong.unk0;
-            g_smCache[i].unkC = arg0;
-            g_smCache[i].unk8 = 0;
+            g_smCache[i].handle = g_smCurrentSong.handle;
+            g_smCache[i].paused = arg0;
+            g_smCache[i].age = 0;
             return;
         }
     }
     for (i = 0; i < 8; i++) {
-        if (g_smCache[i].unk0 == -1) {
-            g_smCache[i].unk0 = (g_smCurrentSong.unk4 << 16) | g_smCurrentSong.unk6;
-            g_smCache[i].unk4 = g_smCurrentSong.unk0;
-            g_smCache[i].unkC = arg0;
-            g_smCache[i].unk8 = 0;
+        if (g_smCache[i].key == -1) {
+            g_smCache[i].key = (g_smCurrentSong.groupId << 16) | g_smCurrentSong.songId;
+            g_smCache[i].handle = g_smCurrentSong.handle;
+            g_smCache[i].paused = arg0;
+            g_smCache[i].age = 0;
             return;
         }
     }
@@ -682,9 +488,9 @@ check7:
 }
 
 u8 SongMgr_TryChoice(void) {
-    extern SongTableEntry_800df750 g_songTable[];
-    extern SongReq_800df750 g_smCurrentSong;
-    extern SongReq_800df750 g_smBoxSong;
+    extern SongTableEntry g_songTable[];
+    extern SongEntry g_smCurrentSong;
+    extern SongEntry g_smBoxSong;
 
     u8 cond = SongMgr_CheckChoice();
 
@@ -699,14 +505,14 @@ u8 SongMgr_TryChoice(void) {
             g_smBoxSong = g_smCurrentSong;
             return 1;
         }
-        g_smBoxSong.unkA = song;
-        g_smBoxSong.unk4 = g_songTable[song - 2].unk0;
-        g_smBoxSong.unk6 = g_songTable[song - 2].unk2;
-        g_smBoxSong.unk8 = g_songTable[song - 2].unk4;
-        g_smBoxSong.unkE = 0;
-        g_smBoxSong.unkC = 0;
-        g_smBoxSong.unkD = 0;
-        g_smBoxSong.unkF = 0;
+        g_smBoxSong.songIndex = song;
+        g_smBoxSong.groupId = g_songTable[song - 2].groupId;
+        g_smBoxSong.songId = g_songTable[song - 2].songId;
+        g_smBoxSong.volume = g_songTable[song - 2].volume;
+        g_smBoxSong.resumeCached = 0;
+        g_smBoxSong.stopOld = 0;
+        g_smBoxSong.muteOld = 0;
+        g_smBoxSong.startMuted = 0;
         return 1;
     }
     return 0;
@@ -717,13 +523,13 @@ void SongMgr_ApplyOverride(u8 arg0) {
     extern SongEntry g_smPending;
     extern SongEntry g_smInitial;
     extern SongEntry g_smOverride;
-    extern CacheEntry g_smCache[8];
+    extern SongCache g_smCache[8];
     extern StackEntry g_smStack[8];
     extern SongEntry g_smSaved;
 
     s32 i, j;
-    CacheEntry *found;
-    CacheEntry *p;
+    SongCache *found;
+    SongCache *p;
     i = 0;
     p = g_smCache;
     for (; i < 8; i++, p++) {
@@ -735,7 +541,7 @@ void SongMgr_ApplyOverride(u8 arg0) {
     found = NULL;
 got_it:
     if (found != NULL) {
-        sndSeqStop(found->sid);
+        sndSeqStop(found->handle);
         found->key = -1;
     }
     for (j = 0; j < 8; j++) {
@@ -754,13 +560,13 @@ got_it:
 
 void SongMgr_SelectNext(void) {
     extern SongTableEntry g_songTable[];
-    extern SongEntry_u5 g_smCurrentSong;
-    extern SongEntry_u5 g_smPending;
-    extern SongEntry_u5 g_smBoxSong;
-    extern SongEntry_u5 g_smInitial;
-    extern SongEntry_u5 g_smJingle;
+    extern SongEntry g_smCurrentSong;
+    extern SongEntry g_smPending;
+    extern SongEntry g_smBoxSong;
+    extern SongEntry g_smInitial;
+    extern SongEntry g_smJingle;
     extern BoxState g_smBoxInfo;
-    extern SongEntry_u5 g_smSaved;
+    extern SongEntry g_smSaved;
 
     if (g_smJinglePending == 1) {
         if (g_smJinglePlaying == 0 && g_smJingleStarting == 0) {
@@ -797,11 +603,11 @@ void SongMgr_SelectNext(void) {
                 g_smChoicePrev = 0;
                 g_smChoiceActive = 0;
                 g_smChoiceEnabled = 1;
-                g_smCondFlagIdx = g_smBoxInfo.condA;
-                g_smCondFlagVal = g_smBoxInfo.condB;
-                g_smCondCounterIdx = g_smBoxInfo.condC;
-                g_smCondCounterVal = g_smBoxInfo.condD;
-                if (g_smBoxInfo.unk27 == 1) {
+                g_smCondFlagIdx = g_smBoxInfo.condFlagIdx;
+                g_smCondFlagVal = g_smBoxInfo.condFlagVal;
+                g_smCondCounterIdx = g_smBoxInfo.condCounterIdx;
+                g_smCondCounterVal = g_smBoxInfo.condCounterVal;
+                if (g_smBoxInfo.interruptLoops == 1) {
                     g_smLoopCounting = 0;
                     g_smDelayActive = 0;
                 }
@@ -865,7 +671,7 @@ void SongMgr_SelectNext(void) {
                 s32 song = g_smBoxFallbackSong;
                 g_smLoopBase = -1;
                 if (song >= 2) {
-                    SongEntry_u5 tmp = g_smCurrentSong;
+                    SongEntry tmp = g_smCurrentSong;
                     tmp.songIndex = song;
                     tmp.groupId = g_songTable[song - 2].groupId;
                     tmp.songId = g_songTable[song - 2].songId;
@@ -891,8 +697,8 @@ void SongMgr_SelectNext(void) {
 
 void SongMgr_UpdateLogic(f32 arg0) {
     extern s32 g_smCurrentSong;
-    extern SongEntry_u6 g_smPending;
-    extern SongEntry_u6 g_smNext;
+    extern SongRawWords g_smPending;
+    extern SongRawWords g_smNext;
 
     if (g_smDelayActive == 1) {
         g_smDelayTimer += arg0;
@@ -942,32 +748,32 @@ void SongMgr_UpdateLogic(f32 arg0) {
 }
 
 void SongMgr_PushSong(void) {
-    extern S_fdf10 g_smStack[];
-    extern S_fdff0 g_smSaved;
+    extern SongStackSlot g_smStack[];
+    extern SavedSongEntry g_smSaved;
 
-    g_smStack[g_smStackPtr].f0 = g_smSaved.f0;
-    g_smStack[g_smStackPtr].f4 = g_smSaved.f4;
-    g_smStack[g_smStackPtr].f6 = g_smSaved.f6;
-    g_smStack[g_smStackPtr].fA = g_smSaved.f8;
-    g_smStack[g_smStackPtr].f8 = g_smSaved.fA;
+    g_smStack[g_smStackPtr].sid = g_smSaved.sid;
+    g_smStack[g_smStackPtr].groupId = g_smSaved.groupId;
+    g_smStack[g_smStackPtr].songId = g_smSaved.songId;
+    g_smStack[g_smStackPtr].volume = g_smSaved.volume;
+    g_smStack[g_smStackPtr].songIndex = g_smSaved.songIndex;
     g_smStackPtr++;
 }
 
 void SongMgr_PopSong(void) {
-    extern S_fdd60 g_smBoxSong;
-    extern S_fdf10 g_smStack[];
+    extern SavedSongEntry g_smBoxSong;
+    extern SongStackSlot g_smStack[];
 
     g_smStackPtr--;
-    g_smBoxSong.f0 = g_smStack[g_smStackPtr].f0;
-    g_smBoxSong.f4 = g_smStack[g_smStackPtr].f4;
-    g_smBoxSong.f6 = g_smStack[g_smStackPtr].f6;
-    g_smBoxSong.f8 = g_smStack[g_smStackPtr].fA;
-    g_smBoxSong.fA = g_smStack[g_smStackPtr].f8;
+    g_smBoxSong.sid = g_smStack[g_smStackPtr].sid;
+    g_smBoxSong.groupId = g_smStack[g_smStackPtr].groupId;
+    g_smBoxSong.songId = g_smStack[g_smStackPtr].songId;
+    g_smBoxSong.volume = g_smStack[g_smStackPtr].volume;
+    g_smBoxSong.songIndex = g_smStack[g_smStackPtr].songIndex;
 }
 
 void SongMgr_LoadLevelSongs(void) {
     extern s32 sound_load_song_data(s32, u16);
-    extern ResEntry_800e0514 g_songTable[];
+    extern SongTableEntry g_songTable[];
 
     s32 total;
     u8 *used;
@@ -976,13 +782,13 @@ void SongMgr_LoadLevelSongs(void) {
     s32 usedCount;
 
     total = 0;
-    while (g_songTable[total].resId != 0xFFFF) {
+    while (g_songTable[total].groupId != 0xFFFF) {
         total++;
     }
     used = heap_alloc(total, 0);
     mem_fill_byte_fast(used, 0, total);
     for (i = 0; (u32)i < g_TrigGrid->count; i++) {
-        LevelObj_800e0514 *obj = g_TrigGrid->objs[i];
+        LevelSongObj *obj = g_TrigGrid->objs[i];
         if ((obj->flags & 0x80) != 0) {
             if (obj->deps[0] >= 2) {
                 used[obj->deps[0] - 2] = 1;
@@ -1001,7 +807,7 @@ void SongMgr_LoadLevelSongs(void) {
     {
         s32 craftIdx = g_CurrentLevelId;
         s32 idx = 0;
-        while (g_songTable[idx].unk2 != g_levelSongId[craftIdx]) {
+        while (g_songTable[idx].songId != g_levelSongId[craftIdx]) {
             idx++;
         }
         used[idx] = 1;
@@ -1013,9 +819,9 @@ void SongMgr_LoadLevelSongs(void) {
         }
     }
     if (usedCount > 0) {
-        SortNode_800e0514 *nodes = heap_alloc((usedCount + 1) * sizeof(SortNode_800e0514), 0);
+        SongSortNode *nodes = heap_alloc((usedCount + 1) * sizeof(SongSortNode), 0);
         s32 nextFree = 1;
-        SortNode_800e0514 *cur;
+        SongSortNode *cur;
 
         nodes[0].prio = -1;
         nodes[0].next = -1;
@@ -1024,13 +830,13 @@ void SongMgr_LoadLevelSongs(void) {
         }
         for (i = 0; i < total; i++) {
             if (used[i] != 0) {
-                SortNode_800e0514 *n = &nodes[nextFree++];
+                SongSortNode *n = &nodes[nextFree++];
                 cur = &nodes[0];
 
-                n->prio = g_songTable[i].prio;
-                n->resId = g_songTable[i].resId;
+                n->prio = g_songTable[i].priority;
+                n->resId = g_songTable[i].groupId;
                 while (cur->next != -1) {
-                    SortNode_800e0514 *nxt = (SortNode_800e0514 *)((u32)(cur->next * 8) + (u32)nodes);
+                    SongSortNode *nxt = (SongSortNode *)((u32)(cur->next * 8) + (u32)nodes);
                     if (n->prio < nxt->prio) {
                         break;
                     }
@@ -1047,7 +853,7 @@ void SongMgr_LoadLevelSongs(void) {
         }
         for (i = 0; i < total; i++) {
             if (used[i] != 0) {
-                sound_load_song_data(g_GameThreadId, g_songTable[i].unk2);
+                sound_load_song_data(g_GameThreadId, g_songTable[i].songId);
             }
         }
         heap_free(nodes);
@@ -1058,9 +864,9 @@ void SongMgr_LoadLevelSongs(void) {
 void SongMgr_PlayInitial(MusicBoxParams *arg0) {
     extern SongTableEntry g_songTable[];
     extern s32 g_smCurrentSong;
-    extern SongEntry_u10 g_smNext;
-    extern SongEntry_u10 g_smInitial;
-    extern SongEntry_u10 g_smSaved;
+    extern SongEntry g_smNext;
+    extern SongEntry g_smInitial;
+    extern SongEntry g_smSaved;
 
     g_smInitial.sid = -1;
     g_smInitial.songIndex = arg0->enterSong;
@@ -1084,8 +890,8 @@ void SongMgr_PlayInitial(MusicBoxParams *arg0) {
     g_smInitBoxInfo.maxLoops = arg0->maxLoops;
     g_smInitBoxInfo.fallbackSong = arg0->fallbackSong;
     g_smInitBoxInfo.choiceSong = arg0->choiceSong;
-    g_smInitBoxInfo.unk26 = arg0->unk26;
-    g_smInitBoxInfo.unk30 = arg0->unk30;
+    g_smInitBoxInfo.defaultFlag = arg0->defaultFlag;
+    g_smInitBoxInfo.isEnterFlag = arg0->isEnterFlag;
     g_smInitBoxInfo.interruptLoops = arg0->interruptLoops;
     g_smNext = g_smInitial;
     SongMgr_StartNext();
@@ -1127,8 +933,8 @@ void SongMgr_Reset(u8 arg0) {
     g_smChoicePrev = 0;
     g_smChoiceActive = 0;
     for (i = 0; i < 8; i++) {
-        g_smCache[i].f0 = -1;
-        g_smCache[i].f8 = 0;
+        g_smCache[i].key = -1;
+        g_smCache[i].age = 0;
     }
     g_smStackPtr = 0;
     g_smLoopBase = -1;
@@ -1180,9 +986,9 @@ void SongMgr_FadeOutAll(f32 arg0) {
 
     s32 i;
     for (i = 0; i < 8; i++) {
-        if (g_smCache[i].f0 != -1) {
-            g_smCache[i].f0 = -1;
-            sndSeqStop(g_smCache[i].f4);
+        if (g_smCache[i].key != -1) {
+            g_smCache[i].key = -1;
+            sndSeqStop(g_smCache[i].handle);
         }
     }
     if (g_smCrossfading != 0) {
@@ -1196,11 +1002,11 @@ void SongMgr_FadeOutAll(f32 arg0) {
 
 void SongMgr_Update(f32 arg0) {
     extern SongTableEntry g_songTable[];
-    extern SongEntry_u14 g_smCurrentSong;
-    extern SongEntry_u14 g_smNext;
+    extern SongRawWords g_smCurrentSong;
+    extern SongRawWords g_smNext;
 
     if (g_smStarted == 0) {
-        MusicBoxParams_u14 p;
+        MusicBoxParams p;
         s32 level = g_CurrentLevelId;
         s32 i = 0;
         p.enterDelay = 0.0f;
@@ -1211,14 +1017,14 @@ void SongMgr_Update(f32 arg0) {
         }
         p.enterSong = i + 2;
         p.fallbackSong = 1;
-        p.unk2C = 0xFFFF;
+        p.savedIndex = 0xFFFF;
         p.choiceSong = 1;
-        p.unk26 = 1;
-        p.unk28 = 0;
-        p.unk2A = 0;
-        p.unk2E = 1;
-        p.unk2F = 1;
-        p.unk30 = 0;
+        p.defaultFlag = 1;
+        p.fadeIn = 0;
+        p.fadeOut = 0;
+        p.pushCurrent = 1;
+        p.stopOld = 1;
+        p.isEnterFlag = 0;
         p.interruptLoops = 0;
         g_smStarted = 1;
         SongMgr_PlayInitial(&p);
@@ -1248,11 +1054,11 @@ void SongMgr_Update(f32 arg0) {
     }
 }
 
-s32 SongMgr_EnterBox(MusicBox_800e0fd0 *arg0) {
-    extern SongTableEntry_800e0fd0 g_songTable[];
-    extern SongReq_800e0fd0 g_smBoxSong;
-    extern BoxState_800e0fd0 g_smBoxInfo;
-    extern SongReq_800e0fd0 g_smSaved;
+s32 SongMgr_EnterBox(MusicBoxParams *arg0) {
+    extern SongTableEntry g_songTable[];
+    extern SongEntry g_smBoxSong;
+    extern BoxState g_smBoxInfo;
+    extern SongEntry g_smSaved;
 
     if (g_LoopMode != 0) {
         return 0;
@@ -1261,12 +1067,12 @@ s32 SongMgr_EnterBox(MusicBox_800e0fd0 *arg0) {
         SongMgr_PushSong();
         switch (arg0->enterSong) {
         case 0:
-            g_smBoxSong.songIdx = 0;
+            g_smBoxSong.songIndex = 0;
             g_smBoxSong.songId = 0xFFFF;
             g_smBoxSong.groupId = 0xFFFF;
             break;
         case 1:
-            g_smBoxSong.songIdx = 1;
+            g_smBoxSong.songIndex = 1;
             g_smBoxSong.groupId = g_smSaved.groupId;
             g_smBoxSong.songId = g_smSaved.songId;
             g_smBoxSong.volume = g_smSaved.volume;
@@ -1275,41 +1081,41 @@ s32 SongMgr_EnterBox(MusicBox_800e0fd0 *arg0) {
             g_smBoxSong.groupId = g_songTable[arg0->enterSong - 2].groupId;
             g_smBoxSong.songId = g_songTable[arg0->enterSong - 2].songId;
             g_smBoxSong.volume = g_songTable[arg0->enterSong - 2].volume;
-            g_smBoxSong.songIdx = arg0->enterSong;
+            g_smBoxSong.songIndex = arg0->enterSong;
             break;
         }
     } else {
         SongMgr_PopSong();
         if (arg0->enterSong == 0) {
-            g_smBoxSong.songIdx = 0;
+            g_smBoxSong.songIndex = 0;
             g_smBoxSong.songId = 0xFFFF;
             g_smBoxSong.groupId = 0xFFFF;
         } else if (arg0->enterSong == 1) {
-            g_smBoxSong.songIdx = 1;
+            g_smBoxSong.songIndex = 1;
         } else {
             g_smBoxSong.groupId = g_songTable[arg0->enterSong - 2].groupId;
             g_smBoxSong.songId = g_songTable[arg0->enterSong - 2].songId;
             g_smBoxSong.volume = g_songTable[arg0->enterSong - 2].volume;
-            g_smBoxSong.songIdx = arg0->enterSong;
+            g_smBoxSong.songIndex = arg0->enterSong;
         }
     }
     g_smBoxSong.stopOld = arg0->stopOld;
-    g_smBoxSong.unkD = 0;
-    g_smBoxSong.unkE = ((s16)g_smBoxSong.songIdx == 1);
+    g_smBoxSong.muteOld = 0;
+    g_smBoxSong.resumeCached = ((s16)g_smBoxSong.songIndex == 1);
     g_smBoxSong.startMuted = arg0->startMuted;
     g_smBoxSong.fadeOut = arg0->fadeOut;
     g_smBoxEntering = 1;
     g_smBoxSong.fadeIn = arg0->fadeIn;
     g_smSaved = g_smBoxSong;
-    g_smBoxInfo.pushCurrent = arg0->pushCurrent;
+    g_smBoxInfo.active = arg0->pushCurrent;
     g_smBoxInfo.enterDelay = arg0->enterDelay;
-    g_smBoxInfo.choiceDelay = arg0->choiceDelay;
+    g_smBoxInfo.leaveDelay = arg0->choiceDelay;
     g_smBoxInfo.loops = arg0->loops;
     g_smBoxInfo.maxLoops = arg0->maxLoops;
     g_smBoxInfo.fallbackSong = arg0->fallbackSong;
     g_smBoxInfo.choiceSong = arg0->choiceSong;
-    g_smBoxInfo.unk24 = arg0->unk26;
-    g_smBoxInfo.unk26 = arg0->unk30;
+    g_smBoxInfo.defaultFlag = arg0->defaultFlag;
+    g_smBoxInfo.isEnterFlag = arg0->isEnterFlag;
     g_smBoxInfo.condFlagIdx = arg0->condFlagIdx;
     g_smBoxInfo.condFlagVal = arg0->condFlagVal;
     g_smBoxInfo.condCounterIdx = arg0->condCounterIdx;
@@ -1321,7 +1127,7 @@ s32 SongMgr_EnterBox(MusicBox_800e0fd0 *arg0) {
 
 void SongMgr_QueueBoxSong(const char *arg0, s32 arg1) {
     extern SongTableEntry g_songTable[];
-    extern SongEntry_u16 g_smOverride;
+    extern SongEntry g_smOverride;
 
     TriggerBox *box;
     s32 idx;
@@ -1377,7 +1183,7 @@ void SongMgr_QueueBoxSong(const char *arg0, s32 arg1) {
 
 void SongMgr_ForceBoxSong(const char *arg0, s32 arg1) {
     extern SongTableEntry g_songTable[];
-    extern SongEntry_u17 g_smOverride;
+    extern SongEntry g_smOverride;
 
     TriggerBox *box = Actor_Find(arg0);
     s32 idx;
@@ -1449,9 +1255,9 @@ s32 SongMgr_LoadLevel(void) {
 
 s32 SongMgr_Restart(void) {
     extern s32 g_smCurrentSong;
-    extern SongEntry_u20 g_smNext;
-    extern SongEntry_u20 g_smInitial;
-    extern SongEntry_u20 g_smSaved;
+    extern SongRawWords g_smNext;
+    extern SongRawWords g_smInitial;
+    extern SongRawWords g_smSaved;
 
     if (g_smStarted == 0) {
         return 0;
@@ -1464,18 +1270,18 @@ s32 SongMgr_Restart(void) {
 }
 
 void SongMgr_PlayJingleSong(s16 arg0, s16 arg1) {
-    extern S_fddf0 g_smJingle;
+    extern SongReq g_smJingle;
 
-    g_smJingle.fA = 1;
-    g_smJingle.f8 = 0x7F;
-    g_smJingle.f4 = arg0;
-    g_smJingle.f6 = arg1;
-    g_smJingle.fF = 0;
-    g_smJingle.f10 = 0x64;
-    g_smJingle.f12 = 0x64;
-    g_smJingle.fC = 0;
-    g_smJingle.fD = 0;
-    g_smJingle.fE = 0;
+    g_smJingle.songIndex = 1;
+    g_smJingle.volume = 0x7F;
+    g_smJingle.groupId = arg0;
+    g_smJingle.songId = arg1;
+    g_smJingle.startMuted = 0;
+    g_smJingle.fadeOut = 0x64;
+    g_smJingle.fadeIn = 0x64;
+    g_smJingle.stopOld = 0;
+    g_smJingle.muteOld = 0;
+    g_smJingle.resumeCached = 0;
     g_smJinglePending = 1;
     g_smSelectRequest = 1;
 }
@@ -1486,16 +1292,16 @@ void SongMgr_PlayJingle(u32 arg0) {
     if (arg0 < 8U) {
         s16 g = (arg0 == 3) ? 0x1E : 0x1D;
         u16 s = g_jingleSongs[arg0];
-        g_smJingle.fA = 1;
-        g_smJingle.f4 = g;
-        g_smJingle.f6 = s;
-        g_smJingle.f8 = 0x7F;
-        g_smJingle.fF = 0;
-        g_smJingle.f10 = 0x64;
-        g_smJingle.f12 = 0x64;
-        g_smJingle.fC = 0;
-        g_smJingle.fD = 0;
-        g_smJingle.fE = 0;
+        g_smJingle.songIndex = 1;
+        g_smJingle.groupId = g;
+        g_smJingle.songId = s;
+        g_smJingle.volume = 0x7F;
+        g_smJingle.startMuted = 0;
+        g_smJingle.fadeOut = 0x64;
+        g_smJingle.fadeIn = 0x64;
+        g_smJingle.stopOld = 0;
+        g_smJingle.muteOld = 0;
+        g_smJingle.resumeCached = 0;
         g_smJinglePending = 1;
         g_smSelectRequest = 1;
     }

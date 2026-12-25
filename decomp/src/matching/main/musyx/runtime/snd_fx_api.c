@@ -73,9 +73,10 @@ void synthRemoveStudioCallback(u8 forwarded_studio_arg, void *cb);
 void synthAddStudioInput(u8 studioByteForward, void *in);
 void synthRemoveStudioInput(u8 studioByteForward);
 
+extern u8 hwGlobalActivity(void);
+extern u8 hwIsActive(u32 v);
+
 bool sndIsIdle(void) {
-    extern u8 hwGlobalActivity(void);
-    extern u8 hwIsActive(u32 v);
 
     u8 res;
     s32 i;

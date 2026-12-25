@@ -2,20 +2,52 @@
 #include "types.h"
 
 typedef struct {
+    f32 x;
+    f32 y;
+    f32 z;
+} Vec3;
+typedef struct {
+    Vec3 pos;
+    Vec3 dir;
+} TargetAimRay;
+typedef struct {
+    Vec3 pos;
+    Vec3 fwd;
+    Vec3 up;
+} ObjFrame;
+typedef struct {
+    Vec3 pos;       /* 0x00 */
+    Vec3 fwd;       /* 0x0C */
+    Vec3 up;        /* 0x18 (up.y = 0x1C) */
+    Vec3 vel;       /* 0x24 */
+} ObjBody;
+typedef struct { f32 m[3][4]; } Mat34;
+typedef struct { Vec3 hit; u8 pad[0x1C]; } HitInfo;
+typedef struct {
     u8 pad0[8];
-    s16 cols;
-    s16 rows;
-    u16 *tiles;
+    Vec3 *frame;
+    void *inst;
     u8 pad10[4];
-    s32 flags;
-    u8 pad18[8];
-    s32 fog;
-    u8 pad24[8];
-    u8 rgba[4];
-} HudSprite_800ed9e0;
+    u16 flags;
+} GameObj;
+typedef struct HudSprite {
+    struct HudSprite *next; /* 0x00 */
+    struct HudSprite *prev; /* 0x04 */
+    s16 cols;               /* 0x08 */
+    s16 rows;               /* 0x0A */
+    u16 *tiles;             /* 0x0C */
+    u8 pad10[4];            /* 0x10 */
+    s32 flags;              /* 0x14 */
+    f32 x;                  /* 0x18 */
+    f32 y;                  /* 0x1C */
+    s32 fog;                /* 0x20 */
+    f32 scaleX;             /* 0x24 */
+    f32 scaleY;             /* 0x28 */
+    u8 rgba[4];             /* 0x2C..0x2F */
+} HudSprite;
 typedef struct {
     u8 type;
-    u8 unk1;
+    u8 state;
     u8 ammo;
     u8 initialAmmo;
     u8 upgraded;
@@ -24,64 +56,33 @@ typedef struct {
     u8 pad7[3];
     u16 mid[10];
     u8 pad1E[6];
-    f32 unk24;
-    HudSprite_800ed9e0 hudSprites[10];
-    u8 unk208[8];
-    u8 unk210;
-    u8 unk211;
+    f32 power;
+    HudSprite hudSprites[10];
+    u8 lockTargetBuf[8];
+    u8 locked;
+    u8 quickShot;
     u8 pad212[0x62];
     u8 emitterActive;
     u8 pad275[3];
-} SecondarySlot_800ed9e0;
+} SecondarySlotInit;
 typedef struct {
     u8 type;
-    u8 unk1;
+    u8 state;
     u8 pad2[0x22];
-    f32 unk24;
+    f32 power;
     u8 pad28[0x1E8];
-    u8 unk210;
-    u8 unk211;
-    u16 unk212;
+    u8 locked;
+    u8 quickShot;
+    u16 lockRef;
     u8 pad214[0x1C];
-    u8 unk230[0x44];
-    u8 unk274;
+    u8 emitter[0x44];
+    u8 emitterActive;
     u8 pad275[3];
-} Slot_800edcc8;
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3_800ede20;
-typedef struct {
-    Vec3_800ede20 pos;
-    Vec3_800ede20 dir;
-} Frame_800ede20;
-typedef struct {
-    u8 pad0[8];
-    Vec3_800ede20 *frame;
-    void *inst;
-    u8 pad10[4];
-    u16 flags;
-} GameObj_800ede20;
+} SecondarySlotVis;
 typedef struct {
     u8 pad0[0x214];
     f32 lockSwitchTime;
-} SecondarySlot_800ede20;
-typedef struct { f32 x, y, z; } Vec3;
-typedef struct { Vec3 pos; Vec3 fwd; Vec3 up; Vec3 vel; } Body30;
-typedef struct { f32 m[3][4]; } Mat34;
-typedef struct { Vec3 hit; u8 pad[0x1C]; } HitInfo;
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3_u4;
-typedef struct {
-    Vec3_u4 pos;       /* 0x00 */
-    Vec3_u4 fwd;       /* 0x0C */
-    Vec3_u4 up;        /* 0x18 (up.y = 0x1C) */
-    Vec3_u4 vel;       /* 0x24 */
-} ObjBody;
+} SecondarySlotLock;
 typedef struct {
     u8 type;        /* 0x00 */
     u8 state;       /* 0x01 */
@@ -103,7 +104,7 @@ typedef struct {
     u16 lockRef;    /* 0x212 */
     u8 pad_214[4];  /* 0x214 */
     f32 holdTime;   /* 0x218 */
-    Vec3_u4 targetPos; /* 0x21C */
+    Vec3 targetPos; /* 0x21C */
     s8 launchPt;    /* 0x228 */
     u8 pad_229[3];  /* 0x229 */
     f32 charge;     /* 0x22C */
@@ -111,32 +112,6 @@ typedef struct {
     s8 emitActive;  /* 0x274 */
     u8 pad_275[3];  /* 0x275..0x277 */
 } SecondarySlot;
-typedef struct {
-    u8 pad_0[0x8];
-    Vec3_u4 *frame;    /* 0x08 */
-    void *inst;     /* 0x0C */
-} GameObj;
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3_u5;
-typedef struct {
-    Vec3_u5 pos;
-    Vec3_u5 fwd;
-    Vec3_u5 up;
-} ObjFrame;
-typedef struct HudSprite {
-    struct HudSprite *next; /* 0x00 */
-    struct HudSprite *prev; /* 0x04 */
-    u8 pad_8[0x10];         /* 0x08..0x17 */
-    f32 x;                  /* 0x18 */
-    f32 y;                  /* 0x1C */
-    u8 pad_20[0x4];         /* 0x20 */
-    f32 scaleX;             /* 0x24 */
-    f32 scaleY;             /* 0x28 */
-    u8 rgba[4];             /* 0x2C..0x2F */
-} HudSprite;
 typedef struct {
     u8 type;                /* 0x00 */
     u8 state;               /* 0x01 */
@@ -153,10 +128,10 @@ typedef struct {
     u8 pad_211;             /* 0x211 */
     u16 lockRef;            /* 0x212 */
     u8 pad_214[0x8];        /* 0x214..0x21B */
-    Vec3_u5 targetPos;         /* 0x21C */
+    Vec3 targetPos;         /* 0x21C */
     u8 launchPoint;         /* 0x228 */
     u8 pad_229[0x4F];       /* 0x229..0x277 */
-} SecondarySlot_u5;
+} SecondarySlotReticle;
 typedef struct {
     u8 pad_0[0x8];
     HudSprite *bitmaps;     /* 0x08 */
@@ -174,7 +149,7 @@ typedef struct {
 } DrawMsgArgs;
 typedef struct {
     u8 pad_0[0x24];
-    Vec3_u5 eye;               /* 0x24..0x2F (cam + 0x4C) */
+    Vec3 eye;               /* 0x24..0x2F (cam + 0x4C) */
 } CamView;
 typedef struct {
     u8 pad_0[0x4];
@@ -210,18 +185,6 @@ typedef struct {
     u8 pad275[3];
 } Sec278;
 typedef struct {
-    f32 x, y, z;
-} Vec3_800f00cc;
-typedef struct {
-    Vec3_800f00cc pos;
-    Vec3_800f00cc fwd;
-    Vec3_800f00cc up;
-    Vec3_800f00cc vel;
-} ObjBody_800f00cc;
-typedef struct {
-    f32 m[12];
-} Mat_800f00cc;
-typedef struct {
     u16 kind;
     u16 target;
     s32 steerInterval;
@@ -230,7 +193,7 @@ typedef struct {
     f32 turnRate;
     u8 mode;
     u8 pad15[0x0B];
-} HomingMsg_800f00cc;
+} HomingMsg;
 typedef struct {
     u8 pad0[4];
     u8 upgraded;
@@ -239,23 +202,14 @@ typedef struct {
     u8 pad212[0x1A];
     f32 charge;
     u8 pad230[0x48];
-} SecSlot_800f00cc;
-typedef struct {
-    u8 pad0[4];
-    u16 mode;
-} Cam_800f00cc;
-typedef struct {
-    u8 pad0[4];
-    Cam_800f00cc *cam;
-    u8 pad8[0x13C];
-} Viewport_800f00cc;
+} SecondarySlotFire;
 typedef struct {
     u8 pad0[4];
     u8 craft[0xB4];
     u16 craftType;
     u16 objId;
     s32 player;
-} PlayerRec_800f00cc;
+} PlayerRec;
 typedef struct { u8 f0; u8 f1; u8 f2; u8 f3; } S_1216e0;
 typedef struct {
     u8 f0;
@@ -266,8 +220,8 @@ typedef struct {
     s8 f210;
     s8 f211;
     u8 pad212[0x66];
-} ElemF0;
-typedef struct { u8 f0; u8 f1; u8 f2; u8 f3; u8 pad[0x274]; } ElemF0_u10;
+} SecondarySlotReset;
+typedef struct { u8 f0; u8 f1; u8 f2; u8 f3; u8 pad[0x274]; } SecondarySlotAmmo;
 typedef struct {
     u8 f0;
     u8 f1;
@@ -296,9 +250,9 @@ extern f32 g_SecDamageType8[];
 extern f32 g_SecSpeedType7[];
 extern f32 g_SecDamageType7[];
 extern f32 g_SecDamageBomb[];
-extern Vec3_800f00cc g_SecParamsOne;
-extern Vec3_800f00cc g_SecCockpitOffset;
-extern PlayerRec_800f00cc g_Players;
+extern Vec3 g_SecParamsOne;
+extern Vec3 g_SecCockpitOffset;
+extern PlayerRec g_Players;
 extern S_1216e0 g_GameState;
 extern u8 g_ProfileSecondary;
 extern u8 g_SecondaryAmmo;
@@ -307,8 +261,8 @@ extern u16 tex_load_single(void *, s32, s32);
 extern s32 Player_GetCraftType(s32);
 extern u8 Craft_IsBoosting(s32);
 extern void List_Free(u16);
-extern f32 vec3_length(Vec3_800ede20 *);
-extern f32 three_component_dot_product(Vec3_800ede20 *, Vec3_800ede20 *);
+extern f32 vec3_length(Vec3 *);
+extern f32 three_component_dot_product(Vec3 *, Vec3 *);
 extern u16 List_Next(void *);
 extern u16 actor_list_iter_begin(u16, void *);
 extern s32 World_LineOfSight(Vec3 *, Vec3 *, void *, HitInfo *);
@@ -317,23 +271,23 @@ extern u16 Ref_GetId(u16);
 extern s32 sndEmitterVoiceID(void *);
 extern void sndFXStart(s32, s32, s32);
 extern void sndFXPitchbend(s32, u16);
-extern void sndUpdateEmitter(void *, Vec3_u4 *, Vec3_u4 *, s32);
-extern void hal_MtxTransformPoint(void *, Vec3_u5 *, Vec3_u5 *);
+extern void sndUpdateEmitter(void *, Vec3 *, Vec3 *, s32);
+extern void hal_MtxTransformPoint(void *, Vec3 *, Vec3 *);
 extern f32 __cosf(f32);
 extern f32 __sinf(f32);
 extern u8 TowCable_IsIdle(void);
 extern f64 fabs(f64);
 extern void hal_MaterialFree(u16);
-extern void actor_send_msg(u16, s32, HomingMsg_800f00cc *);
-extern void pose_to_mtx34_scaled(Mat_800f00cc *, ObjBody_800f00cc *, f32);
-extern s32 weapon_fire_projectile(s32, u16, ObjBody_800f00cc *, Vec3_800f00cc *, s32, f32, f32);
-extern void FF_PlayEffect(ObjBody_800f00cc *, Vec3_800f00cc *, void *);
+extern void actor_send_msg(u16, s32, HomingMsg *);
+extern void pose_to_mtx34_scaled(Mat34 *, ObjBody *, f32);
+extern s32 weapon_fire_projectile(s32, u16, ObjBody *, Vec3 *, s32, f32, f32);
+extern void FF_PlayEffect(ObjBody *, Vec3 *, void *);
 
 u8 hud_target_entry_init(u8 slot, u8 type, u8 ammo, u8 upgraded) {
-    extern SecondarySlot_800ed9e0 g_Secondary[];
+    extern SecondarySlotInit g_Secondary[];
     extern u32 g_PlayerCtrlFlags;
 
-    SecondarySlot_800ed9e0 *l = &g_Secondary[slot];
+    SecondarySlotInit *l = &g_Secondary[slot];
     u32 i;
 
     l->type = type;
@@ -381,21 +335,21 @@ u8 hud_target_entry_init(u8 slot, u8 type, u8 ammo, u8 upgraded) {
     switch (l->type) {
     case 3:
     case 8:
-        l->unk1 = 0;
-        l->unk210 = 0;
-        l->unk211 = 0;
+        l->state = 0;
+        l->locked = 0;
+        l->quickShot = 0;
         break;
     case 1:
     case 2:
     case 4:
     case 5:
-        l->unk1 = 0;
+        l->state = 0;
         break;
     }
     if (Player_GetCraftType(0) == 0 && Craft_IsBoosting(0) == 0) {
-        l->unk24 = 0.0f;
+        l->power = 0.0f;
     } else {
-        l->unk24 = 1.0f;
+        l->power = 1.0f;
     }
     for (i = 0; i < 2; i++) {
         g_Secondary[i].emitterActive = 0;
@@ -405,52 +359,52 @@ u8 hud_target_entry_init(u8 slot, u8 type, u8 ammo, u8 upgraded) {
 
 void hud_target_visibility(void) {
     extern s32 _sndRemoveEmitter(void *);
-    extern Slot_800edcc8 g_Secondary[2];
+    extern SecondarySlotVis g_Secondary[2];
 
     u8 i;
 
     for (i = 0; i < 2; i++) {
-        Slot_800edcc8 *slot;
+        SecondarySlotVis *slot;
         if (g_Secondary[i].type == 3 || g_Secondary[i].type == 8) {
-            if (g_Secondary[i].unk210 != 0) {
-                List_Free(g_Secondary[i].unk212);
+            if (g_Secondary[i].locked != 0) {
+                List_Free(g_Secondary[i].lockRef);
             }
         }
         slot = &g_Secondary[i];
-        if (slot->unk274 != 0) {
-            _sndRemoveEmitter(g_Secondary[i].unk230);
-            slot->unk274 = 0;
+        if (slot->emitterActive != 0) {
+            _sndRemoveEmitter(g_Secondary[i].emitter);
+            slot->emitterActive = 0;
         }
         switch (slot->type) {
         case 3:
         case 8:
-            slot->unk1 = 0;
-            slot->unk210 = 0;
-            slot->unk211 = 0;
+            slot->state = 0;
+            slot->locked = 0;
+            slot->quickShot = 0;
             break;
         case 1:
         case 2:
         case 4:
         case 5:
-            slot->unk1 = 0;
+            slot->state = 0;
             break;
         }
         if (Player_GetCraftType(0) == 0 && Craft_IsBoosting(0) == 0) {
-            slot->unk24 = 0.0f;
+            slot->power = 0.0f;
         } else {
-            slot->unk24 = 1.0f;
+            slot->power = 1.0f;
         }
     }
 }
 
-u16 hud_target_raycast(Frame_800ede20 *body, u16 curTarget, Vec3_800ede20 *outPos, SecondarySlot_800ede20 *slot, u8 *outClass, f32 dt) {
-    extern GameObj_800ede20 *Obj_Get(u16);
-    extern void coll_model_world_center_get(void *, Vec3_800ede20 *);
+u16 hud_target_raycast(TargetAimRay *body, u16 curTarget, Vec3 *outPos, SecondarySlotLock *slot, u8 *outClass, f32 dt) {
+    extern GameObj *Obj_Get(u16);
+    extern void coll_model_world_center_get(void *, Vec3 *);
 
-    Vec3_800ede20 d;
-    Vec3_800ede20 c;
-    Vec3_800ede20 curPos;
-    Vec3_800ede20 bestPos;
+    Vec3 d;
+    Vec3 c;
+    Vec3 curPos;
+    Vec3 bestPos;
     s32 it[2];
     u8 bestClass;
     u8 curClass;
@@ -462,7 +416,7 @@ u16 hud_target_raycast(Frame_800ede20 *body, u16 curTarget, Vec3_800ede20 *outPo
     for (cls = 0; g_LockLists[cls] != 0xFFFF; cls++) {
         u16 id;
         for (id = actor_list_iter_begin(g_ObjListIds[g_LockLists[cls]], it); id != 0xFFFF; id = List_Next(it)) {
-            GameObj_800ede20 *obj = Obj_Get(id);
+            GameObj *obj = Obj_Get(id);
             f32 dist;
 
             if ((obj->flags & 0x100) != 0) {
@@ -514,13 +468,13 @@ u16 hud_target_raycast(Frame_800ede20 *body, u16 curTarget, Vec3_800ede20 *outPo
     return best;
 }
 
-s32 hud_target_weapon_raycast(Vec3 *arg0, Body30 *arg1, s32 arg2) {
-    extern void hob_inst_get_hardpoint(s32, const char *, s32, Body30 *, Mat34 *, s32);
+s32 hud_target_weapon_raycast(Vec3 *arg0, ObjBody *arg1, s32 arg2) {
+    extern void hob_inst_get_hardpoint(s32, const char *, s32, ObjBody *, Mat34 *, s32);
 
     HitInfo hit;
     Vec3 p0, p1, vel, dir;
     Mat34 mat;
-    Body30 launch;
+    ObjBody launch;
     f32 t;
     hob_inst_get_hardpoint(arg2, "a", 0, &launch, &mat, 0);
     p0 = launch.pos;
@@ -549,11 +503,11 @@ u8 hud_target_update(u8 slot, f32 dt, ObjBody *body, void *inst, u8 held, u16 *o
     extern u32 g_PlayerCtrlFlags;
     extern SecondarySlot g_Secondary[];
     extern GameObj *Obj_Get(u16);
-    extern void coll_model_world_center_get(void *, Vec3_u4 *);
-    extern void sndAddEmitter(void *, Vec3_u4 *, Vec3_u4 *, f32, f32, s32, s32, s32, s32);
+    extern void coll_model_world_center_get(void *, Vec3 *);
+    extern void sndAddEmitter(void *, Vec3 *, Vec3 *, f32, f32, s32, s32, s32, s32);
     extern void _sndRemoveEmitter(void *);
 
-    Vec3_u4 pos;
+    Vec3 pos;
     u8 cls;
     SecondarySlot *s = &g_Secondary[slot];
     u8 fire = 0;
@@ -977,13 +931,13 @@ static inline void Hud_SetColor(u8 *rgba, u8 gauge, u8 on, u8 armed, u8 bomb, f3
         (drawArgs)->view->bitmaps = &(sprObj); \
     }
 void hud_target_reticle_update(u8 slot, DrawMsgArgs *drawArgs, ObjFrame *frame) {
-    extern SecondarySlot_u5 g_Secondary[];
+    extern SecondarySlotReticle g_Secondary[];
     extern Viewport g_Viewports[];
 
-    Vec3_u5 pt[2];
-    Vec3_u5 padVec;
-    Vec3_u5 tmp;
-    SecondarySlot_u5 *s;
+    Vec3 pt[2];
+    Vec3 padVec;
+    Vec3 tmp;
+    SecondarySlotReticle *s;
     f32 sx;
     f32 sy;
     CamView *camView;
@@ -1213,17 +1167,17 @@ void hud_target_emitter_cleanup(void) {
     }
 }
 
-void hud_target_fire(u8 arg0, u16 arg1, ObjBody_800f00cc *arg2, void *arg3, s32 arg4, s32 arg5, u16 arg6) {
-    extern void hob_inst_get_hardpoint(void *, char *, s32, ObjBody_800f00cc *, Mat_800f00cc *, s32);
-    extern void sndAddEmitter(s32, ObjBody_800f00cc *, Vec3_800f00cc *, f32, f32, s32, s32, s32, s32);
-    extern SecSlot_800f00cc g_Secondary[];
-    extern Viewport_800f00cc g_Viewports[];
+void hud_target_fire(u8 arg0, u16 arg1, ObjBody *arg2, void *arg3, s32 arg4, s32 arg5, u16 arg6) {
+    extern void hob_inst_get_hardpoint(void *, char *, s32, ObjBody *, Mat34 *, s32);
+    extern void sndAddEmitter(s32, ObjBody *, Vec3 *, f32, f32, s32, s32, s32, s32);
+    extern SecondarySlotFire g_Secondary[];
+    extern Viewport g_Viewports[];
 
-    ObjBody_800f00cc shot;
-    Mat_800f00cc locMtx;
-    Mat_800f00cc unused;
-    HomingMsg_800f00cc msg;
-    Vec3_800f00cc params;
+    ObjBody shot;
+    Mat34 locMtx;
+    Mat34 unused;
+    HomingMsg msg;
+    Vec3 params;
     u16 proj;
 
     switch (arg4) {
@@ -1342,11 +1296,11 @@ s32 hud_target_craft_state(u8 arg0) {
 }
 
 void hud_target_entry_reset(void) {
-    extern ElemF0 g_Secondary[];
+    extern SecondarySlotReset g_Secondary[];
 
     u8 i;
     for (i = 0; i < 2; i++) {
-        ElemF0 *e = &g_Secondary[i];
+        SecondarySlotReset *e = &g_Secondary[i];
         switch (e->f0) {
         case 3:
         case 8:
@@ -1370,7 +1324,7 @@ void hud_target_entry_reset(void) {
 }
 
 void hud_target_entry_update(void) {
-    extern ElemF0_u10 g_Secondary[];
+    extern SecondarySlotAmmo g_Secondary[];
 
     u8 i;
     for (i = 0; i < 2; i++) {

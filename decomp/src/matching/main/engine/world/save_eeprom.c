@@ -14,257 +14,246 @@ typedef struct {
 } HighScoreTable;
 typedef struct {
     u8 pad_0[5];
-    u8 f_0x5;
-    u8 f_0x6;
+    u8 controlScheme;
+    u8 language;
     u8 pad_7[5];
-    s32 f_0xc[1];
-    s32 f_0x10;
+    s32 cheatFlags[1];
+    s32 flags;
     u8 pad_14[4];
-    s32 f_0x18[2];
-    u8 f_0x20;
-    u8 f_0x21;
-    u8 f_0x22;
-    u8 f_0x23;
-} Unk80121710;
+    s32 progressFlags[2];
+    u8 volumeMusic;
+    u8 volumeEffects;
+    u8 volumeSpeech;
+    u8 expansionPak;
+} GameInfoLoad;
 typedef struct {
-    s32 f_0x0;
-    s32 f_0x4;
-    s32 f_0x8[2];
-    u8 f_0x10;
-    u8 f_0x11;
-    u8 f_0x12;
-    u8 f_0x13;
+    s32 flags;
+    s32 cheatFlags;
+    s32 progressFlags[2];
+    u8 volumeMusic;
+    u8 volumeEffects;
+    u8 volumeSpeech;
+    u8 controlScheme;
     u8 pad_14[0x94];
-    u8 f_0xa8;
-    u8 f_0xa9;
+    u8 language;
+    u8 expansionPak;
 } SaveData;
 typedef struct {
     u8 pad_0[5];
-    u8 f_0x5;
-    u8 f_0x6;
+    u8 controlScheme;
+    u8 language;
     u8 pad_7[5];
-    s32 f_0xc;
-    s32 f_0x10;
+    s32 cheatFlags;
+    s32 flags;
     u8 pad_14[4];
-    s32 f_0x18[2];
-    u8 f_0x20;
-    u8 f_0x21;
-    u8 f_0x22;
-    u8 f_0x23;
+    s32 progressFlags[2];
+    u8 volumeMusic;
+    u8 volumeEffects;
+    u8 volumeSpeech;
+    u8 expansionPak;
     u8 pad_24[4];
-    s32 f_0x28;
-    u8 f_0x2c;
-} Unk80121710_u2;
+    s32 nabooKey;
+    u8 eepromError;
+} GameInfoCommit;
 typedef struct {
-    s32 f_0x0;
-    s32 f_0x4;
-    s32 f_0x8[2];
-    u8 f_0x10;
-    u8 f_0x11;
-    u8 f_0x12;
-    u8 f_0x13;
+    s32 flags;
+    s32 cheatFlags;
+    s32 progressFlags[2];
+    u8 volumeMusic;
+    u8 volumeEffects;
+    u8 volumeSpeech;
+    u8 controlScheme;
     u8 pad_14[0x8e];
-    u8 f_0xa2;
+    u8 magic;
     u8 pad_a3[5];
-    u8 f_0xa8;
-    u8 f_0xa9;
+    u8 language;
+    u8 expansionPak;
     u8 pad_aa[2];
-    s32 f_0xac;
-} SaveData_u2;
+    s32 nabooKey;
+} SaveDataCommit;
 typedef struct {
     u8 pad_0[0xa2];
-    u8 f_0xa2;
-    u8 f_0xa3[6];
-    u8 f_0xa9;
+    u8 magic;
+    u8 seenBits[6];
+    u8 expansionPak;
     u8 pad_aa[2];
-    s32 f_0xac;
-} SaveData_u3;
+    s32 nabooKey;
+} SaveDataUnlock;
 typedef struct {
     u8 pad_0[0x23];
-    u8 f_0x23;
+    u8 expansionPak;
     u8 pad_24[4];
-    s32 f_0x28;
-    u8 f_0x2c;
-} Unk80121710_u3;
+    s32 nabooKey;
+    u8 eepromError;
+} GameInfoFlush;
 typedef struct {
     u8 pad0[0x10];
     u32 pad_hi : 24;
-    u32 b7 : 1;
+    u32 mono : 1;
     u32 pad64 : 3;
-    u32 b3 : 1;
-    u32 b2 : 1;
-    u32 b1 : 1;
-    u32 b0 : 1;
+    u32 speechOff : 1;
+    u32 sfxOff : 1;
+    u32 musicOff : 1;
+    u32 highRes : 1;
     u8 pad14[0xC];
     u8 vol[3];
-} S1710_80062ef4;
+} GameInfoAudio;
 typedef struct {
     u8 pad_0[0xc];
-    s32 f_0xc[1];
-    s32 f_0x10;
+    s32 cheatFlags[1];
+    s32 flags;
     u8 pad_14[0xc];
-    u8 f_0x20;
-    u8 f_0x21;
-    u8 f_0x22;
-    u8 f_0x23;
+    u8 volumeMusic;
+    u8 volumeEffects;
+    u8 volumeSpeech;
+    u8 expansionPak;
     u8 pad_24[8];
-    u8 f_0x2c;
+    u8 eepromError;
     u8 pad_2d[3];
-} Unk80121710_u5;
+} GameInfoInit;
 typedef struct {
-    u8 f0;
-    u8 f1[1];
+    u8 lives;
+    u8 rank[1];
     u8 pad2[0xA];
-    u8 fC[0x13];
-    s8 f1F;
+    u8 medals[0x13];
+    s8 missionsCompleted;
     u8 pad20;
-    s8 f21;
+    s8 isNewGame;
     u8 pad22[2];
-    s8 f24;
-} S16e0_80063358;
+    s8 ownerId;
+} GameStateNew;
 typedef struct {
-    u8 f0;
+    u8 level;
     u8 pad1[3];
-    s8 f4;
+    s8 saveSlot;
     u8 pad5[2];
-    u8 f7[4];
+    u8 pilotName[4];
     u8 padB;
-    u32 fC[1];
+    u32 cheatFlags[1];
     u8 pad10[8];
-    u32 f18;
-} S1710_80063358;
-typedef struct { u8 f0; u8 f1; u8 f2; u8 f3; } S1710_80063470;
-typedef struct { u8 pad[2]; u8 f2[1]; u8 f3[1]; u8 pad4; s8 f5; s8 f6; s8 f7; } S16e0_80063470;
+    u32 progressFlags;
+} GameInfoNew;
+typedef struct { u8 level; u8 craft; u8 difficulty; u8 secondaryWeapon; } GameInfoMission;
+typedef struct { u8 pad[2]; u8 secondaryWeapon[1]; u8 secondaryAmmo[1]; u8 pad4; s8 goalsDone; s8 goalsHidden; s8 hudNumGoals; } GameStateMission;
 typedef struct {
-    u8 f_0x0[4];
-    u8 f_0x4;
-    u8 f_0x5;
-    u8 f_0x6[5];
+    u8 pilotName[4];
+    u8 rank;
+    u8 missionsCompleted;
+    u8 medals[5];
     u8 pad_b;
-    s32 f_0xc;
-    u8 f_0x10;
+    s32 progressFlags;
+    u8 ownerId;
     u8 pad_11[3];
 } SaveSlot;
 typedef struct {
     u8 pad_0;
-    u8 f_0x1;
+    u8 rank;
     u8 pad_2[0xa];
-    u8 f_0xc[0x13];
-    u8 f_0x1f;
+    u8 medals[0x13];
+    u8 missionsCompleted;
     u8 pad_20[4];
-    u8 f_0x24;
-} Unk801216e0;
+    u8 ownerId;
+} GameStateSave;
 typedef struct {
     u8 pad_0[7];
-    u8 f_0x7[5];
-    s32 f_0xc;
-} Unk80121710_u12;
-typedef struct { u8 pad[6]; u8 bits[8]; } Save_800635d4;
+    u8 pilotName[5];
+    s32 cheatFlags;
+} GameInfoSave;
+typedef struct { u8 pad[6]; u8 bits[8]; } SaveSlotMedalUnpack;
 typedef struct {
     u8 pad_0[6];
-    u8 f_0x6[5];
-} SaveSlot_u14;
+    u8 medals[5];
+} SaveSlotMedalPack;
 typedef struct {
     u8 pad_0[0x10];
-    u8 f_0x10;
+    u8 ownerId;
     u8 pad_11[3];
-} SaveSlot_u16;
+} SaveSlotUid;
 typedef struct {
-    u8 f_0x0;
+    u8 ownerId;
     u8 pad_1[7];
 } SaveScore;
 typedef struct {
     u8 pad_0[0x14];
-    SaveSlot_u16 slots[3];
+    SaveSlotUid slots[3];
     u8 pad_50[8];
     SaveScore scores[10];
-} SaveData_u16;
+} SaveDataUid;
 typedef struct {
     u8 pad_0[0xc];
-    s32 f_0xc[1];
-    s32 f_0x10;
+    s32 cheatFlags[1];
+    s32 flags;
     u8 pad_14[0xf];
-    u8 f_0x23;
-} Unk80121710_u18;
+    u8 expansionPak;
+} GameInfoDefaults;
 typedef struct {
     u8 pad0[0x10];
     u32 pad_hi : 24;
-    u32 b7 : 1;
+    u32 mono : 1;
     u32 pad65 : 2;
-    u32 b4 : 1;
-    u32 b3 : 1;
-    u32 b2 : 1;
+    u32 noSubtitles : 1;
+    u32 speechOff : 1;
+    u32 sfxOff : 1;
     u32 pad10 : 2;
     u8 pad14[0xC];
-    s8 f20;
-    s8 f21;
-    s8 f22;
-} S_8006381c;
-typedef struct { u8 pad[0xA3]; u8 bits[32]; } S_8006385c;
+    s8 volumeMusic;
+    s8 volumeEffects;
+    s8 volumeSpeech;
+} GameInfoAudioDefaults;
+typedef struct { u8 pad[0xA3]; u8 bits[32]; } SaveDataSeenBits;
 typedef struct {
     u32 pad_0x00[3];
-    u32 f_0x0c;
-} Unk80121710_u22;
-typedef struct { u8 pad[0xC]; u32 unkC; } S_800638e0;
+    u32 cheatFlags;
+} GameInfoCheatFlags;
 typedef struct {
     u8 pad_0[5];
-    u8 f_0x5;
+    u8 missionsCompleted;
     u8 pad_6[0xe];
-} SaveSlot_u25;
+} SaveSlotWrite;
 typedef struct {
     u8 pad_0[0x14];
-    SaveSlot_u25 slots[3];
-    u8 f_0x50;
-    u8 f_0x51;
-} SaveData_u25;
+    SaveSlotWrite slots[3];
+    u8 slotUsedMask;
+    u8 currentSlot;
+} SaveDataWrite;
 typedef struct {
     u8 pad_0[0x14];
-    u8 f_0x14;
-    u8 f_0x15;
-} Unk80121710_u30;
+    u8 demoIndex;
+    u8 demoSet;
+} GameInfoDemo;
 typedef struct {
     u8 pad_0[0xa2];
-    u8 f_0xa2;
+    u8 magic;
     u8 pad_a3[6];
-    u8 f_0xa9;
+    u8 expansionPak;
     u8 pad_aa[2];
-    s32 f_0xac;
-} SaveData_u33;
-typedef struct {
-    u8 pad_0[0x23];
-    u8 f_0x23;
-    u8 pad_24[4];
-    s32 f_0x28;
-    u8 f_0x2c;
-} Unk80121710_u33;
+    s32 nabooKey;
+} SaveDataFlush;
 typedef struct {
     u8 pad_0[0x2c];
-    u8 f_0x2c;
-} Unk80121710_u35;
-typedef struct 
-{
-  u8 pad[7];
-  u8 f7;
-  u8 f8;
-  u8 f9;
-} S1710_80063e58;
-typedef struct 
-{
-  u8 f0;
-  u8 f1;
-  u8 f2;
-  s8 f3;
-  s16 f4;
-  u8 f6;
-  u8 f7;
-} Elem_80063e58;
-typedef struct 
-{
-  u8 pad[0x52];
-  Elem_80063e58 arr[16];
-} S_80063e58;
-typedef struct { u8 pad[4]; u16 unk4; u8 unk6; u8 unk7; } Elem_80063ea4;
-typedef struct { u8 pad[0x52]; Elem_80063ea4 arr[16]; } S_80063ea4;
+    u8 eepromError;
+} GameInfoAsync;
+typedef struct {
+    u8 pad[7];
+    u8 name0;
+    u8 name1;
+    u8 name2;
+} GameInfoPilotInitials;
+typedef struct {
+    u8 name0;
+    u8 name1;
+    u8 name2;
+    s8 mission;
+    s16 packedScore;
+    u8 ownerId;
+    u8 pad7;
+} HighScoreSetEntry;
+typedef struct {
+    u8 pad[0x52];
+    HighScoreSetEntry arr[16];
+} SaveDataHighScoreSet;
+typedef struct { u8 pad[4]; u16 packedScore; u8 ownerId; u8 pad7; } HighScoreScoreEntry;
+typedef struct { u8 pad[0x52]; HighScoreScoreEntry arr[16]; } SaveDataHighScoreRank;
 
 extern u8 g_HighScoreRank;
 extern u8 g_ProfileOwnerId;
@@ -303,9 +292,9 @@ extern void heap_free(s32);
 void save_options_commit(void);
 void Save_ResetLives(void);
 SaveSlot *save_slot_save(u8 arg0);
-void save_medals_pack(SaveSlot_u14 *arg0, u8 *arg1);
+void save_medals_pack(SaveSlotMedalPack *arg0, u8 *arg1);
 u8 save_alloc_slot_uid(void);
-void save_slot_write(SaveSlot_u25 *arg0, u8 arg1);
+void save_slot_write(SaveSlotWrite *arg0, u8 arg1);
 void eeprom_write_save_ctl(void);
 void eeprom_async_request_write(void);
 void eeprom_async_task_main(s32 *arg0);
@@ -377,54 +366,54 @@ void save_highscore_submit(u8 arg0) {
 }
 
 void save_options_load(void) {
-    extern Unk80121710 g_GameInfo;
+    extern GameInfoLoad g_GameInfo;
     extern SaveData g_SettingsBlock;
 
     u8 i;
-    g_GameInfo.f_0x10 = g_SettingsBlock.f_0x0;
+    g_GameInfo.flags = g_SettingsBlock.flags;
     for (i = 0; i < 1; i++) {
-        g_GameInfo.f_0xc[i] = (g_GameInfo.f_0xc[i] & ~0xAB) | (g_SettingsBlock.f_0x4 & 0xAB);
+        g_GameInfo.cheatFlags[i] = (g_GameInfo.cheatFlags[i] & ~0xAB) | (g_SettingsBlock.cheatFlags & 0xAB);
     }
-    g_GameInfo.f_0x18[0] = 0;
-    g_GameInfo.f_0x18[1] = 0;
-    g_GameInfo.f_0x20 = g_SettingsBlock.f_0x10;
-    g_GameInfo.f_0x21 = g_SettingsBlock.f_0x11;
-    g_GameInfo.f_0x22 = g_SettingsBlock.f_0x12;
-    g_GameInfo.f_0x5 = g_SettingsBlock.f_0x13;
-    g_GameInfo.f_0x6 = g_SettingsBlock.f_0xa8;
+    g_GameInfo.progressFlags[0] = 0;
+    g_GameInfo.progressFlags[1] = 0;
+    g_GameInfo.volumeMusic = g_SettingsBlock.volumeMusic;
+    g_GameInfo.volumeEffects = g_SettingsBlock.volumeEffects;
+    g_GameInfo.volumeSpeech = g_SettingsBlock.volumeSpeech;
+    g_GameInfo.controlScheme = g_SettingsBlock.controlScheme;
+    g_GameInfo.language = g_SettingsBlock.language;
     for (i = 0; i < 29; i++) {
         u32 mask;
-        if (g_SettingsBlock.f_0x8[i >> 5] & (mask = 1 << (i & 31))) {
+        if (g_SettingsBlock.progressFlags[i >> 5] & (mask = 1 << (i & 31))) {
             if (Cheat_IsSavable(i) != 0) {
-                g_GameInfo.f_0x18[i >> 5] |= mask;
+                g_GameInfo.progressFlags[i >> 5] |= mask;
             }
         }
     }
-    if (g_GameInfo.f_0x23 == 0) {
-        g_GameInfo.f_0x10 &= ~1;
+    if (g_GameInfo.expansionPak == 0) {
+        g_GameInfo.flags &= ~1;
         if (g_SavedExpansionPak == 1) {
             save_options_commit();
         }
     } else if (g_SavedExpansionPak == 0) {
-        g_GameInfo.f_0x10 |= 1;
+        g_GameInfo.flags |= 1;
         save_options_commit();
     }
 }
 
 static inline void save_flush(void) {
-    extern Unk80121710_u2 g_GameInfo;
-    extern SaveData_u2 g_SettingsBlock;
+    extern GameInfoCommit g_GameInfo;
+    extern SaveDataCommit g_SettingsBlock;
 
     u8 buf[0x10];
-    g_SettingsBlock.f_0xa2 = 0x6C;
-    g_SettingsBlock.f_0xa9 = g_GameInfo.f_0x23;
-    g_SettingsBlock.f_0xac = g_GameInfo.f_0x28;
+    g_SettingsBlock.magic = 0x6C;
+    g_SettingsBlock.expansionPak = g_GameInfo.expansionPak;
+    g_SettingsBlock.nabooKey = g_GameInfo.nabooKey;
     if (g_eeprom_async_task == -1) {
         if (pak_workbuf_write_gated_dispatch(1, 0, 0, buf, &g_SettingsBlock, 0xB0) == 0) {
-            g_GameInfo.f_0x2c = 1;
+            g_GameInfo.eepromError = 1;
         }
         if (pak_workbuf_write_gated_dispatch(1, 0, 1, buf, &g_SettingsBlock, 0xB0) == 0) {
-            g_GameInfo.f_0x2c = 1;
+            g_GameInfo.eepromError = 1;
         }
     } else {
         eeprom_async_request_write();
@@ -432,24 +421,24 @@ static inline void save_flush(void) {
 }
 
 void save_options_commit(void) {
-    extern Unk80121710_u2 g_GameInfo;
-    extern SaveData_u2 g_SettingsBlock;
+    extern GameInfoCommit g_GameInfo;
+    extern SaveDataCommit g_SettingsBlock;
 
     u8 i;
-    g_SettingsBlock.f_0x0 = g_GameInfo.f_0x10;
-    g_SettingsBlock.f_0x4 = g_GameInfo.f_0xc & 0xAB;
-    g_SettingsBlock.f_0x8[0] = 0;
-    g_SettingsBlock.f_0x8[1] = 0;
-    g_SettingsBlock.f_0x10 = g_GameInfo.f_0x20;
-    g_SettingsBlock.f_0x11 = g_GameInfo.f_0x21;
-    g_SettingsBlock.f_0x12 = g_GameInfo.f_0x22;
-    g_SettingsBlock.f_0x13 = g_GameInfo.f_0x5;
-    g_SettingsBlock.f_0xa8 = g_GameInfo.f_0x6;
+    g_SettingsBlock.flags = g_GameInfo.flags;
+    g_SettingsBlock.cheatFlags = g_GameInfo.cheatFlags & 0xAB;
+    g_SettingsBlock.progressFlags[0] = 0;
+    g_SettingsBlock.progressFlags[1] = 0;
+    g_SettingsBlock.volumeMusic = g_GameInfo.volumeMusic;
+    g_SettingsBlock.volumeEffects = g_GameInfo.volumeEffects;
+    g_SettingsBlock.volumeSpeech = g_GameInfo.volumeSpeech;
+    g_SettingsBlock.controlScheme = g_GameInfo.controlScheme;
+    g_SettingsBlock.language = g_GameInfo.language;
     for (i = 0; i < 29; i++) {
         u32 mask;
-        if (g_GameInfo.f_0x18[i >> 5] & (mask = 1 << (i & 31))) {
+        if (g_GameInfo.progressFlags[i >> 5] & (mask = 1 << (i & 31))) {
             if (Cheat_IsSavable(i) != 0) {
-                g_SettingsBlock.f_0x8[i >> 5] |= mask;
+                g_SettingsBlock.progressFlags[i >> 5] |= mask;
             }
         }
     }
@@ -457,49 +446,49 @@ void save_options_commit(void) {
 }
 
 void save_unlock_flag_set(u8 arg0) {
-    extern SaveData_u3 g_SettingsBlock;
-    extern Unk80121710_u3 g_GameInfo;
+    extern SaveDataUnlock g_SettingsBlock;
+    extern GameInfoFlush g_GameInfo;
     extern void engine_task_destroy(s32);
 
     u8 buf[0x10];
-    if (((g_SettingsBlock.f_0xa3[arg0 / 8] >> (arg0 & 7)) & 1) == 0) {
-        g_SettingsBlock.f_0xa3[arg0 / 8] |= 1 << (arg0 & 7);
+    if (((g_SettingsBlock.seenBits[arg0 / 8] >> (arg0 & 7)) & 1) == 0) {
+        g_SettingsBlock.seenBits[arg0 / 8] |= 1 << (arg0 & 7);
         if (g_eeprom_async_task != -1) {
             engine_task_destroy(g_eeprom_async_task);
         }
         g_eeprom_async_task = -1;
-        g_SettingsBlock.f_0xa2 = 0x6C;
-        g_SettingsBlock.f_0xa9 = g_GameInfo.f_0x23;
-        g_SettingsBlock.f_0xac = g_GameInfo.f_0x28;
+        g_SettingsBlock.magic = 0x6C;
+        g_SettingsBlock.expansionPak = g_GameInfo.expansionPak;
+        g_SettingsBlock.nabooKey = g_GameInfo.nabooKey;
         if (pak_workbuf_write_gated_dispatch(1, 0, 0, buf, &g_SettingsBlock, 0xB0) == 0) {
-            g_GameInfo.f_0x2c = 1;
+            g_GameInfo.eepromError = 1;
         }
         if (pak_workbuf_write_gated_dispatch(1, 0, 1, buf, &g_SettingsBlock, 0xB0) == 0) {
-            g_GameInfo.f_0x2c = 1;
+            g_GameInfo.eepromError = 1;
         }
     }
 }
 
 void audio_options_apply(void) {
-    extern S1710_80062ef4 g_GameInfo;
+    extern GameInfoAudio g_GameInfo;
 
     u8 music = g_GameInfo.vol[0];
     u8 effects = g_GameInfo.vol[1];
     u8 speech = g_GameInfo.vol[2];
-    g_GameInfo.b1 = 0;
-    g_GameInfo.b2 = 0;
-    g_GameInfo.b3 = 0;
-    if (music == 0) g_GameInfo.b1 = 1;
-    if (effects == 0) g_GameInfo.b2 = 1;
-    if (speech == 0) g_GameInfo.b3 = 1;
+    g_GameInfo.musicOff = 0;
+    g_GameInfo.sfxOff = 0;
+    g_GameInfo.speechOff = 0;
+    if (music == 0) g_GameInfo.musicOff = 1;
+    if (effects == 0) g_GameInfo.sfxOff = 1;
+    if (speech == 0) g_GameInfo.speechOff = 1;
     sndMasterVolume(music, 0, 1, 0);
     sndMasterVolume(effects, 0, 0, 1);
     speech_set_master_volume(speech);
-    sndOutputMode(g_GameInfo.b7 ? 0x80 : 0);
+    sndOutputMode(g_GameInfo.mono ? 0x80 : 0);
 }
 
 void save_game_ctx_init(void) {
-    extern Unk80121710_u5 g_GameInfo;
+    extern GameInfoInit g_GameInfo;
     extern u8 g_GameState[0x28];
     extern u8 g_MissionStats[0x10];
     extern void mem_fill_byte_fast(void *, s32, s32);
@@ -508,23 +497,23 @@ void save_game_ctx_init(void) {
     mem_fill_byte_fast(&g_GameInfo, 0, 0x30);
     mem_fill_byte_fast(g_GameState, 0, 0x28);
     mem_fill_byte_fast(g_MissionStats, 0, 0x10);
-    g_GameInfo.f_0x10 = 0x10;
-    g_GameInfo.f_0x2c = 0;
+    g_GameInfo.flags = 0x10;
+    g_GameInfo.eepromError = 0;
     for (i = 0; i < 1; i++) {
-        g_GameInfo.f_0xc[i] = 0x19B;
+        g_GameInfo.cheatFlags[i] = 0x19B;
     }
-    g_GameInfo.f_0x23 = (get_dslot_dev_base_offset() > 0x400000U);
-    g_GameInfo.f_0x10 &= ~1;
-    if (g_GameInfo.f_0x23) {
-        g_GameInfo.f_0x10 |= 1;
+    g_GameInfo.expansionPak = (get_dslot_dev_base_offset() > 0x400000U);
+    g_GameInfo.flags &= ~1;
+    if (g_GameInfo.expansionPak) {
+        g_GameInfo.flags |= 1;
     }
-    g_GameInfo.f_0x20 = 0x7F;
-    g_GameInfo.f_0x21 = 0x7F;
-    g_GameInfo.f_0x22 = 0x7F;
-    g_GameInfo.f_0x10 &= ~0x80;
-    g_GameInfo.f_0x10 &= ~0x04;
-    g_GameInfo.f_0x10 &= ~0x08;
-    g_GameInfo.f_0x10 |= 0x10;
+    g_GameInfo.volumeMusic = 0x7F;
+    g_GameInfo.volumeEffects = 0x7F;
+    g_GameInfo.volumeSpeech = 0x7F;
+    g_GameInfo.flags &= ~0x80;
+    g_GameInfo.flags &= ~0x04;
+    g_GameInfo.flags &= ~0x08;
+    g_GameInfo.flags |= 0x10;
 }
 
 char *Cheat_GetUnlockMessage(u8 which) {
@@ -579,42 +568,42 @@ u8 save_active_slot_idx_get(void) {
 void save_slot_new_game(s32 arg0, s8 arg1) {
     extern s32 name_table_entry_walk(void *, s32);
     extern s32 mem_fill_byte_fast(void *, s32, s32);
-    extern S16e0_80063358 g_GameState;
-    extern S1710_80063358 g_GameInfo;
+    extern GameStateNew g_GameState;
+    extern GameInfoNew g_GameInfo;
 
     u32 i;
     Save_ResetLives();
     for (i = 0; i < 1; i++) {
-        g_GameState.f1[i] = 0;
+        g_GameState.rank[i] = 0;
         name_table_entry_walk((u8 *)&g_GameInfo + 7 + i * 4, arg0);
-        g_GameInfo.fC[i] &= 0xFF8001FF;
+        g_GameInfo.cheatFlags[i] &= 0xFF8001FF;
     }
-    g_GameState.f1F = 0;
-    mem_fill_byte_fast(g_GameState.fC, 0, 0x13);
-    g_GameInfo.f0 = 0;
-    g_GameInfo.f4 = arg1;
-    g_GameState.f21 = 1;
-    if (g_GameInfo.f18 & 0x01000000) {
-        g_GameInfo.fC[0] |= 0x1FE00;
+    g_GameState.missionsCompleted = 0;
+    mem_fill_byte_fast(g_GameState.medals, 0, 0x13);
+    g_GameInfo.level = 0;
+    g_GameInfo.saveSlot = arg1;
+    g_GameState.isNewGame = 1;
+    if (g_GameInfo.progressFlags & 0x01000000) {
+        g_GameInfo.cheatFlags[0] |= 0x1FE00;
     }
-    g_GameState.f24 = save_alloc_slot_uid();
+    g_GameState.ownerId = save_alloc_slot_uid();
     save_slot_save(arg1);
 }
 
 void Save_ResetMission(void) {
     extern s32 mem_fill_byte_fast(void *, s32, s32);
-    extern S16e0_80063470 g_GameState;
-    extern S1710_80063470 g_GameInfo;
+    extern GameStateMission g_GameState;
+    extern GameInfoMission g_GameInfo;
     extern u8 g_MissionStats[];
 
     u32 i;
     for (i = 0; i < 1; i++) {
-        g_GameState.f2[i] = g_GameInfo.f3;
-        g_GameState.f3[i] = Craft_GetSecondaryAmmo(g_GameInfo.f1, g_GameInfo.f3);
+        g_GameState.secondaryWeapon[i] = g_GameInfo.secondaryWeapon;
+        g_GameState.secondaryAmmo[i] = Craft_GetSecondaryAmmo(g_GameInfo.craft, g_GameInfo.secondaryWeapon);
     }
-    g_GameState.f5 = 0;
-    g_GameState.f6 = 0;
-    g_GameState.f7 = 0;
+    g_GameState.goalsDone = 0;
+    g_GameState.goalsHidden = 0;
+    g_GameState.hudNumGoals = 0;
     mem_fill_byte_fast(g_MissionStats, 0, 0x10);
 }
 
@@ -628,34 +617,34 @@ void Save_ResetLives(void) {
 }
 
 SaveSlot *save_slot_save(u8 arg0) {
-    extern Unk801216e0 g_GameState;
-    extern Unk80121710_u12 g_GameInfo;
+    extern GameStateSave g_GameState;
+    extern GameInfoSave g_GameInfo;
     extern void name_table_entry_walk(void *, void *);
 
-    name_table_entry_walk(&g_SaveSlotScratch, g_GameInfo.f_0x7);
-    g_SaveSlotScratch.f_0x4 = g_GameState.f_0x1;
-    g_SaveSlotScratch.f_0x5 = g_GameState.f_0x1f;
-    g_SaveSlotScratch.f_0xc = g_GameInfo.f_0xc & 0x7FFE00;
-    g_SaveSlotScratch.f_0x10 = g_GameState.f_0x24;
-    save_medals_pack(&g_SaveSlotScratch, g_GameState.f_0xc);
+    name_table_entry_walk(&g_SaveSlotScratch, g_GameInfo.pilotName);
+    g_SaveSlotScratch.rank = g_GameState.rank;
+    g_SaveSlotScratch.missionsCompleted = g_GameState.missionsCompleted;
+    g_SaveSlotScratch.progressFlags = g_GameInfo.cheatFlags & 0x7FFE00;
+    g_SaveSlotScratch.ownerId = g_GameState.ownerId;
+    save_medals_pack(&g_SaveSlotScratch, g_GameState.medals);
     save_slot_write(&g_SaveSlotScratch, arg0);
     return &g_SaveSlotScratch;
 }
 
-void save_medals_unpack(Save_800635d4 *arg0, u8 *arg1) {
+void save_medals_unpack(SaveSlotMedalUnpack *arg0, u8 *arg1) {
     u8 i;
     for (i = 0; i < 19; i++) {
         arg1[i] = (arg0->bits[i >> 2] >> ((i & 3) * 2)) & 3;
     }
 }
 
-void save_medals_pack(SaveSlot_u14 *arg0, u8 *arg1) {
+void save_medals_pack(SaveSlotMedalPack *arg0, u8 *arg1) {
     u8 i;
     for (i = 0; i < 5; i++) {
-        arg0->f_0x6[i] = 0;
+        arg0->medals[i] = 0;
     }
     for (i = 0; i < 19; i++) {
-        arg0->f_0x6[i >> 2] |= (arg1[i] & 3) << ((i & 3) << 1);
+        arg0->medals[i >> 2] |= (arg1[i] & 3) << ((i & 3) << 1);
     }
 }
 
@@ -664,7 +653,7 @@ s32 *save_highscores_get_ptr(void) {
 }
 
 u8 save_alloc_slot_uid(void) {
-    extern SaveData_u16 g_SettingsBlock;
+    extern SaveDataUid g_SettingsBlock;
 
     u8 id;
     u8 i;
@@ -672,13 +661,13 @@ u8 save_alloc_slot_uid(void) {
     for (id = 1; id < 255; id++) {
         used = 0;
         for (i = 0; i < 3; i++) {
-            if (g_SettingsBlock.slots[i].f_0x10 == id) {
+            if (g_SettingsBlock.slots[i].ownerId == id) {
                 used = 1;
                 break;
             }
         }
         for (i = 0; i < 10; i++) {
-            if (g_SettingsBlock.scores[i].f_0x0 == id) {
+            if (g_SettingsBlock.scores[i].ownerId == id) {
                 used = 1;
                 break;
             }
@@ -702,34 +691,34 @@ void save_factory_reset(void) {
 }
 
 void game_options_reset_defaults(void) {
-    extern Unk80121710_u18 g_GameInfo;
+    extern GameInfoDefaults g_GameInfo;
 
     u8 i;
     for (i = 0; i < 1; i++) {
-        g_GameInfo.f_0xc[i] = 0x19B;
+        g_GameInfo.cheatFlags[i] = 0x19B;
     }
-    g_GameInfo.f_0x23 = (get_dslot_dev_base_offset() > 0x400000U);
-    g_GameInfo.f_0x10 &= ~1;
-    if (g_GameInfo.f_0x23) {
-        g_GameInfo.f_0x10 |= 1;
+    g_GameInfo.expansionPak = (get_dslot_dev_base_offset() > 0x400000U);
+    g_GameInfo.flags &= ~1;
+    if (g_GameInfo.expansionPak) {
+        g_GameInfo.flags |= 1;
     }
 }
 
 void audio_options_reset_defaults(void) {
-    extern S_8006381c g_GameInfo;
+    extern GameInfoAudioDefaults g_GameInfo;
 
-    S_8006381c *p = &g_GameInfo;
-    p->f20 = 0x7F;
-    p->f21 = 0x7F;
-    p->f22 = 0x7F;
-    p->b7 = 0;
-    p->b2 = 0;
-    p->b3 = 0;
-    p->b4 = 1;
+    GameInfoAudioDefaults *p = &g_GameInfo;
+    p->volumeMusic = 0x7F;
+    p->volumeEffects = 0x7F;
+    p->volumeSpeech = 0x7F;
+    p->mono = 0;
+    p->sfxOff = 0;
+    p->speechOff = 0;
+    p->noSubtitles = 1;
 }
 
 s32 save_unlock_flag_get(u32 arg0) {
-    extern S_8006385c g_SettingsBlock;
+    extern SaveDataSeenBits g_SettingsBlock;
 
     return ((s32)g_SettingsBlock.bits[(arg0 & 0xFF) >> 3] >> (arg0 & 7)) & 1;
 }
@@ -742,24 +731,24 @@ void Cheat_SaveSessionFlags(void) {
 }
 
 void Cheat_RestoreSessionFlags(void) {
-    extern Unk80121710_u22 g_GameInfo;
+    extern GameInfoCheatFlags g_GameInfo;
     extern u32 g_SavedCheatFlags;
 
-    u32 v = g_GameInfo.f_0x0c;
+    u32 v = g_GameInfo.cheatFlags;
     u32 a = v & 0x007FFE00;
 
     a &= g_SavedCheatFlags;
-    g_GameInfo.f_0x0c = a | (v & 0xFF8001FF);
+    g_GameInfo.cheatFlags = a | (v & 0xFF8001FF);
 }
 
 void Cheat_NoteUnlock(u8 arg0) {
-    extern S_800638e0 g_GameInfo;
+    extern GameInfoCheatFlags g_GameInfo;
 
     if (arg0 == 4) {
-        g_GameInfo.unkC |= 0x1000;
+        g_GameInfo.cheatFlags |= 0x1000;
     }
     if (arg0 == 9) {
-        g_GameInfo.unkC |= 0x400;
+        g_GameInfo.cheatFlags |= 0x400;
     }
 }
 
@@ -773,17 +762,17 @@ void *save_slot_get_ptr(u8 arg0) {
     return temp_v1;
 }
 
-void save_slot_write(SaveSlot_u25 *arg0, u8 arg1) {
-    extern SaveData_u25 g_SettingsBlock;
+void save_slot_write(SaveSlotWrite *arg0, u8 arg1) {
+    extern SaveDataWrite g_SettingsBlock;
 
-    if (arg0->f_0x5 > 16) {
-        arg0->f_0x5 = 16;
+    if (arg0->missionsCompleted > 16) {
+        arg0->missionsCompleted = 16;
     }
     if (arg0 != &g_SettingsBlock.slots[arg1]) {
-        c_memcpy(&g_SettingsBlock.slots[arg1], arg0, sizeof(SaveSlot_u25));
+        c_memcpy(&g_SettingsBlock.slots[arg1], arg0, sizeof(SaveSlotWrite));
     }
-    g_SettingsBlock.f_0x51 = arg1;
-    g_SettingsBlock.f_0x50 |= 1 << arg1;
+    g_SettingsBlock.currentSlot = arg1;
+    g_SettingsBlock.slotUsedMask |= 1 << arg1;
     eeprom_write_save_ctl();
 }
 
@@ -823,15 +812,15 @@ s32 Frontend_IsLowMemory(void) {
 }
 
 void Demo_NextIndex(void) {
-    extern Unk80121710_u30 g_GameInfo;
+    extern GameInfoDemo g_GameInfo;
 
-    g_GameInfo.f_0x14 = (g_GameInfo.f_0x14 + 1) % 6;
-    if (g_GameInfo.f_0x14 == 5) {
-        if (g_GameInfo.f_0x15 < 4) {
-            g_GameInfo.f_0x15++;
-            g_GameInfo.f_0x14 = 0;
+    g_GameInfo.demoIndex = (g_GameInfo.demoIndex + 1) % 6;
+    if (g_GameInfo.demoIndex == 5) {
+        if (g_GameInfo.demoSet < 4) {
+            g_GameInfo.demoSet++;
+            g_GameInfo.demoIndex = 0;
         } else {
-            g_GameInfo.f_0x15 = 0;
+            g_GameInfo.demoSet = 0;
         }
     }
 }
@@ -864,19 +853,19 @@ s32 eeprom_read_save_ctl(void) {
 }
 
 void eeprom_write_save_ctl(void) {
-    extern SaveData_u33 g_SettingsBlock;
-    extern Unk80121710_u33 g_GameInfo;
+    extern SaveDataFlush g_SettingsBlock;
+    extern GameInfoFlush g_GameInfo;
 
     u8 buf[0x10];
-    g_SettingsBlock.f_0xa2 = 0x6C;
-    g_SettingsBlock.f_0xa9 = g_GameInfo.f_0x23;
-    g_SettingsBlock.f_0xac = g_GameInfo.f_0x28;
+    g_SettingsBlock.magic = 0x6C;
+    g_SettingsBlock.expansionPak = g_GameInfo.expansionPak;
+    g_SettingsBlock.nabooKey = g_GameInfo.nabooKey;
     if (g_eeprom_async_task == -1) {
         if (pak_workbuf_write_gated_dispatch(1, 0, 0, buf, &g_SettingsBlock, 0xB0) == 0) {
-            g_GameInfo.f_0x2c = 1;
+            g_GameInfo.eepromError = 1;
         }
         if (pak_workbuf_write_gated_dispatch(1, 0, 1, buf, &g_SettingsBlock, 0xB0) == 0) {
-            g_GameInfo.f_0x2c = 1;
+            g_GameInfo.eepromError = 1;
         }
     } else {
         eeprom_async_request_write();
@@ -894,7 +883,7 @@ void eeprom_async_request_write(void) {
 }
 
 void eeprom_async_task_main(s32 *arg0) {
-    extern Unk80121710_u35 g_GameInfo;
+    extern GameInfoAsync g_GameInfo;
     extern s32 g_SettingsBlock;
     extern void mem_fill_byte_fast(void *, s32, s32);
 
@@ -904,10 +893,10 @@ void eeprom_async_task_main(s32 *arg0) {
     while (1) {
         msg = drive_sync_wait_result(*arg0);
         if (pak_workbuf_write_gated_dispatch(1, 0, 0, buf, &g_SettingsBlock, 0xB0) == 0) {
-            g_GameInfo.f_0x2c = 1;
+            g_GameInfo.eepromError = 1;
         }
         if (pak_workbuf_write_gated_dispatch(1, 0, 1, buf, &g_SettingsBlock, 0xB0) == 0) {
-            g_GameInfo.f_0x2c = 1;
+            g_GameInfo.eepromError = 1;
         }
         heap_free(msg);
     }
@@ -919,25 +908,25 @@ s32 eeprom_save_magic_invalid(void) {
 
 void save_highscore_set_entry(u8 arg0, u16 arg1, u8 arg2)
 {
-    extern S1710_80063e58 g_GameInfo;
-    extern S_80063e58 g_SettingsBlock;
+    extern GameInfoPilotInitials g_GameInfo;
+    extern SaveDataHighScoreSet g_SettingsBlock;
 
   u8 t;
-  g_SettingsBlock.arr[arg0 & 0xFF].f0 = g_GameInfo.f7;
-  g_SettingsBlock.arr[arg0 & 0xFF].f1 = g_GameInfo.f8;
-  t = g_GameInfo.f9;
-  g_SettingsBlock.arr[arg0 & 0xFF].f3 = arg2;
-  g_SettingsBlock.arr[arg0 & 0xFF].f4 = arg1;
- do { g_SettingsBlock.arr[arg0 & 0xFF].f2 = t; } while (0);
-  g_SettingsBlock.arr[arg0 & 0xFF].f6 = g_ProfileOwnerId;
+  g_SettingsBlock.arr[arg0 & 0xFF].name0 = g_GameInfo.name0;
+  g_SettingsBlock.arr[arg0 & 0xFF].name1 = g_GameInfo.name1;
+  t = g_GameInfo.name2;
+  g_SettingsBlock.arr[arg0 & 0xFF].mission = arg2;
+  g_SettingsBlock.arr[arg0 & 0xFF].packedScore = arg1;
+ do { g_SettingsBlock.arr[arg0 & 0xFF].name2 = t; } while (0);
+  g_SettingsBlock.arr[arg0 & 0xFF].ownerId = g_ProfileOwnerId;
 }
 
 s32 save_highscore_weighted_score(u8 arg0) {
-    extern S_80063ea4 g_SettingsBlock;
+    extern SaveDataHighScoreRank g_SettingsBlock;
 
     s32 var_v0;
-    var_v0 = save_medals_weighted_score(g_SettingsBlock.arr[arg0 & 0xFF].unk4);
-    if (g_SettingsBlock.arr[arg0 & 0xFF].unk6 == g_ProfileOwnerId) {
+    var_v0 = save_medals_weighted_score(g_SettingsBlock.arr[arg0 & 0xFF].packedScore);
+    if (g_SettingsBlock.arr[arg0 & 0xFF].ownerId == g_ProfileOwnerId) {
         var_v0 += 1;
     }
     return var_v0;

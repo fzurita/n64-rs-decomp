@@ -340,9 +340,11 @@ void dc0_lock_round(void);
 void present_head_barrier(void);
 void rs3d_overlay_park_dispatch_daemon(void);
 
+extern void osCreateMesgQueue(void *, void *, s32);
+extern void osViSetEvent(void *, void *, u32);
+extern u32 osSpTaskYielded(void *);
+
 void vi_framebuffer_best_slot_install_loop(void) {
-    extern void osCreateMesgQueue(void *, void *, s32);
-    extern void osViSetEvent(void *, void *, u32);
     extern s32 osRecvMesg(void *, void *, s32);
     extern s32 osSendMesg(void *, void *, s32);
     extern s32 audio_cmd_ring_lock;
@@ -430,11 +432,9 @@ void vi_framebuffer_best_slot_install_loop(void) {
 }
 
 void ai_done_rsp_task_launch_loop(void) {
-    extern void osCreateMesgQueue(void *, void *, s32);
     extern s32 osRecvMesg(void *, void *, s32);
     extern s32 osSendMesg(void *, void *, s32);
     extern void osSetEventMesg(s32, void *, void *);
-    extern u32 osSpTaskYielded(void *);
     extern ColdTblState_u0 coldtbl_ptr;
     extern s32 g_vi_gfx_task_elapsed_ticks;
     extern s32 vi_latch_cfg_entries;
@@ -545,7 +545,6 @@ void vi_mode_record_setup(
     u8 interlace, u8 dupFb, u8 fieldSel, u8 is32bpp,
     u32 *fbPtrs, u8 defVal, u8 skipThreadSpawn
 ) {
-    extern void osCreateMesgQueue(void *, void *, s32);
     extern s32 osSendMesg(void *, void *, s32);
     extern void osViSetMode(OSViMode *);
     extern u8 audio_cmd_ring_lock[];
@@ -1087,7 +1086,6 @@ void vi_thread_yield(void) {
 }
 
 void rs3d_overlay_park_dispatch_daemon(void) {
-    extern void osCreateMesgQueue(void *, void *, s32);
     extern void osSetEventMesg(s32, void *, s32);
     extern s32 osRecvMesg(void *, void *, s32);
     extern s32 osSendMesg(void *, void *, s32);

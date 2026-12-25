@@ -190,6 +190,9 @@ void seqVolume(u8 volume, u16 time, u32 seqId, u8 mode);
 void seqCrossFade(SND_CROSSFADE *ci, u32 *new_seqId, u8 irq_call);
 void seqSpeed(u32 seqId, u16 speedScale);
 
+extern u32 synthStartSound(u32 id_prio_max, u8 key, u8 vol, u8 panning, u8 midi, u8 midiSet, u16 step, u16 trackid, u8 vGroup, s16 prioOffset);
+extern u32 seqPlaySong(u16 gid, u16 sid, void *arr, SND_PLAYPARA *pp, u8 irq);
+
 static __inline__ void BuildTransTab_n64_u0(u8 *tab, RS_PAGE_N64 *page) {
   u8 i;
   u8 *t = tab;
@@ -425,7 +428,6 @@ static __inline__ void DoPrgChange_n64_u1(RS_SEQ_INST_N64 *seq, u8 prg, u8 midi)
 
 u8 seqHandlePatterns(void) {
     extern RS_SEQ_INST_N64 *unseeded_ptr_cell;
-    extern u32 synthStartSound(u32 id_prio_max, u8 key, u8 vol, u8 panning, u8 midi, u8 midiSet, u16 step, u16 trackid, u8 vGroup, s16 prioOffset);
 
   s32 i;
   u8 active = 0;
@@ -2828,7 +2830,6 @@ static __inline__ void _sndSeqMute_u14(u32 seqId, u32 mask1, u32 mask2) {
 
 void seqCrossFade(SND_CROSSFADE *ci, u32 *new_seqId, u8 irq_call) {
     extern SEQ_INST_N64 msx_seq_instances[8];
-    extern u32 seqPlaySong(u16 gid, u16 sid, void *arr, SND_PLAYPARA *pp, u8 irq);
 
   SND_PLAYPARA pp;
   u32 seqId;

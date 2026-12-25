@@ -21,7 +21,7 @@ typedef struct {
     void *parent;
     void *children;
     void *objects;
-    u32 unk_14;
+    u32 nodeFlags;
     u8 pad_0x18[4];
     u8 local[0x30];
     void *obj_prev;
@@ -59,104 +59,56 @@ typedef struct {
 } ModelInst;
 typedef struct { f32 m[4][3]; } Mat43;
 typedef struct {
-    s32 f_0x0;
-    s32 f_0x4;
-    f32 f_0x8;
-    f32 f_0xc;
-    f32 f_0x10;
-} UnkArgs;
-typedef struct { f32 x, y, z; } Vec3;
-typedef struct { Vec3 pos; Vec3 min; Vec3 max; Vec3 scale; } Box;
+    s32 pos;
+    s32 vel;
+    f32 scale;
+    f32 spin;
+    f32 life;
+} DebrisSpawnParams;
+typedef struct { f32 x, y, z; } Vec3f;
 typedef struct {
-    Box *f_0x0;
-    s32 f_0x4;
-    s32 f_0x8;
-    f32 f_0xc;
-    f32 f_0x10;
-    f32 f_0x14;
-} UnkArgs_u5;
-typedef struct { f32 x, y, z; } Vec3_80067050;
+    Vec3f pos;
+    Vec3f fwd;
+    Vec3f up;
+    Vec3f scale;
+} SfxFrame;
 typedef struct {
-    Vec3_80067050 pos;
-    Vec3_80067050 right;
-    Vec3_80067050 up;
-    Vec3_80067050 scale;
-} Frame_80067050;
+    SfxFrame *frame;
+    s32 color;
+    s32 type;
+    f32 startScale;
+    f32 endScale;
+    f32 life;
+} ShockwaveParams;
 typedef struct {
-    Frame_80067050 *frame;
-    s32 f4;
-    s32 f8;
-    f32 fC;
-    f32 f10;
-    f32 f14;
-} Param_80067050;
-typedef struct { f32 x, y, z; } Vec3_80067184;
-typedef struct {
-    Vec3_80067184 pos;
-    Vec3_80067184 right;
-    Vec3_80067184 up;
-    Vec3_80067184 scale;
-} Frame_80067184;
-typedef struct {
-    Frame_80067184 *frame;
-    s32 f4;
-    s32 f8;
-    f32 fC;
-    f32 f10;
-    f32 f14;
-} Param_80067184;
-typedef struct {
-    s32 f_0x0;
-    s32 f_0x4;
-    s32 f_0x8;
-    f32 f_0xc;
-    f32 f_0x10;
-    f32 f_0x14;
-} UnkArgs_u8;
-typedef struct {
-    u16 f0;
-    s16 f2;
-    u32 f4;
-    s32 f8;
-    f32 fC;
-    s32 f10;
-    s32 f14;
-    u8 f18;
-    u8 f19;
-} Param_80067370;
-typedef struct { u8 pad[0x19]; u8 prio; } Obj_80067370;
-typedef struct {
-    u16 f0;
-    s16 f2;
-    u8 f4;
+    u16 parent;
+    s16 count;
+    u8 sub;
     u8 pad5[3];
-    s32 f8;
-    f32 fC;
-    s32 f10;
-    s32 f14;
-    u8 f18;
-    u8 f19;
-} Param_80067488;
-typedef struct { u8 pad[0xC]; void *inst; u8 pad10[9]; u8 prio; } Obj_80067488;
-typedef struct Glow_800675f8 {
+    s32 index;
+    f32 width;
+    s32 offset;
+    s32 colors;
+    u8 parentCantDie;
+    u8 flagB;
+} TrailNewMsg;
+typedef struct {
+    u8 pad[0xC];
+    void *inst;
+    u8 pad10[9];
+    u8 prio;
+} TrailParentObj;
+typedef struct SfxGlow {
     u8 type;
-    u8 pad1[3];
+    u8 animPhase;
+    s16 animCounter;
     u8 count;
-    u8 pad5;
+    u8 sub;
     u8 frameSlot;
     u8 pad7;
-    struct Glow_800675f8 *more;
+    struct SfxGlow *more;
     u8 padC[0x2C];
-} Glow_800675f8;
-typedef struct UnkNode {
-    u8 f_0x0;
-    u8 f_0x1;
-    s16 f_0x2;
-    u8 f_0x4;
-    u8 pad_5[3];
-    struct UnkNode *f_0x8;
-    u8 pad_c[0x2c];
-} UnkNode;
+} SfxGlow;
 
 extern SfxTrailBody g_sfxTrailTemplate;
 extern u16 *g_ParticleSprites;
@@ -199,7 +151,7 @@ void Sfx_Init(void) {
     hob_model_load("gnrc_stuff/sfx", NULL, 0, 0);
     g_sfxTrailTemplate.next = g_sfxTrailTemplate.prev = g_sfxTrailTemplate.parent = g_sfxTrailTemplate.children = NULL;
     g_sfxTrailTemplate.objects = &g_sfxTrailTemplate.obj_prev;
-    g_sfxTrailTemplate.unk_14 = 0;
+    g_sfxTrailTemplate.nodeFlags = 0;
     hal_MtxIdentity(g_sfxTrailTemplate.local);
 
     g_sfxTrailTemplate.obj_prev = g_sfxTrailTemplate.obj_next = NULL;
@@ -332,7 +284,7 @@ void random_cone_dir_offset(f32 *arg0, f32 *arg1, f32 arg2, s32 arg3, s32 arg4, 
     arg0[2] = arg1[2] * arg2;
 }
 
-void vec3_scale_random_range(Vec3 *arg0, f32 arg1, f32 arg2) {
+void vec3_scale_random_range(Vec3f *arg0, f32 arg1, f32 arg2) {
     extern s32 Rand_Next();
 
     f32 temp_f0;
@@ -346,70 +298,25 @@ void vec3_scale_random_range(Vec3 *arg0, f32 arg1, f32 arg2) {
 void Sfx_SpawnDebris(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4) {
     extern u16 actor_create(void *, void *, s32, s32);
 
-    UnkArgs args;
+    DebrisSpawnParams args;
     if (g_ExpansionPakPresent != 0 || heap_largest_free_cell_size() >= 15000U) {
-        args.f_0x0 = arg0;
-        args.f_0x4 = arg1;
-        args.f_0x10 = arg3;
-        args.f_0xc = arg2;
-        args.f_0x8 = arg4;
+        args.pos = arg0;
+        args.vel = arg1;
+        args.life = arg3;
+        args.spin = arg2;
+        args.scale = arg4;
         actor_create(actor_debris_chunk_handler, &args, 1, 15);
     }
 }
 
-void shockwave_spawn_flat(Vec3 *arg0, Vec3 *arg1, s32 arg2, f32 arg3, f32 arg4) {
-    extern void basis_orthonormalize(Box *);
+void shockwave_spawn_flat(Vec3f *arg0, Vec3f *arg1, s32 arg2, f32 arg3, f32 arg4) {
+    extern void basis_orthonormalize(SfxFrame *);
     extern u16 actor_create(void *, void *, s32, s32);
 
-    Box box;
-    UnkArgs_u5 args;
-    Box *p;
+    SfxFrame frame;
+    ShockwaveParams args;
+    SfxFrame *p;
     f32 c;
-    box.pos = *arg0;
-    if (arg1 != NULL) {
-        box.max = *arg1;
-    } else {
-        box.max.x = 0.0f;
-        box.max.z = 0.0f;
-        box.max.y = 1.0f;
-    }
-    box.min.x = 1.0f - box.max.x;
-    box.min.y = 1.0f - box.max.y;
-    box.min.z = 1.0f - box.max.z;
-    box.scale.x = box.scale.y = box.scale.z = 1.0f;
-    c = 0.0001f;
-    basis_orthonormalize(&box);
-    p = &box;
-    if (g_ExpansionPakPresent != 0 || (heap_largest_free_cell_size() >= 15000U && coldtbl_record_bytes_total() >= 20000)) {
-        args.f_0xc = c;
-        args.f_0x0 = p;
-        args.f_0x4 = arg2;
-        args.f_0x8 = 0;
-        args.f_0x14 = arg4;
-        args.f_0x10 = arg3;
-        actor_create(actor_shockwave_handler, &args, 1, 15);
-    }
-}
-
-static inline void spawn_shockwave(s32 type, Frame_80067050 *fr, s32 color, f32 s0, f32 s1, f32 life) {
-    extern u16 actor_create(void *, void *, s32, u8);
-
-    Param_80067050 p;
-    if (g_ExpansionPakPresent != 0 || (heap_largest_free_cell_size() >= 15000U && coldtbl_record_bytes_total() >= 20000)) {
-        p.f10 = s1;
-        p.frame = fr;
-        p.f4 = color;
-        p.f8 = type;
-        p.fC = s0;
-        p.f14 = life;
-        actor_create(&actor_shockwave_handler, &p, 1, 15);
-    }
-}
-
-void shockwave_spawn_oriented(Vec3_80067050 *arg0, Vec3_80067050 *arg1, s32 arg2, f32 arg3, f32 arg4, f32 arg5) {
-    extern void basis_orthonormalize(Frame_80067050 *);
-
-    Frame_80067050 frame;
     frame.pos = *arg0;
     if (arg1 != NULL) {
         frame.up = *arg1;
@@ -418,35 +325,80 @@ void shockwave_spawn_oriented(Vec3_80067050 *arg0, Vec3_80067050 *arg1, s32 arg2
         frame.up.z = 0.0f;
         frame.up.y = 1.0f;
     }
-    frame.right.x = 1.0f - frame.up.x;
-    frame.right.y = 1.0f - frame.up.y;
-    frame.right.z = 1.0f - frame.up.z;
-    frame.scale.z = 1.0f;
-    frame.scale.y = 1.0f;
-    frame.scale.x = 1.0f;
+    frame.fwd.x = 1.0f - frame.up.x;
+    frame.fwd.y = 1.0f - frame.up.y;
+    frame.fwd.z = 1.0f - frame.up.z;
+    frame.scale.x = frame.scale.y = frame.scale.z = 1.0f;
+    c = 0.0001f;
     basis_orthonormalize(&frame);
-    spawn_shockwave(0, &frame, arg2, arg3, arg4, arg5);
+    p = &frame;
+    if (g_ExpansionPakPresent != 0 || (heap_largest_free_cell_size() >= 15000U && coldtbl_record_bytes_total() >= 20000)) {
+        args.startScale = c;
+        args.frame = p;
+        args.color = arg2;
+        args.type = 0;
+        args.life = arg4;
+        args.endScale = arg3;
+        actor_create(actor_shockwave_handler, &args, 1, 15);
+    }
 }
 
-static inline void spawn_shockwave_u7(s32 type, Frame_80067184 *fr, s32 color, f32 s0, f32 s1, f32 life) {
+static inline void spawn_shockwave_oriented(s32 type, SfxFrame *fr, s32 color, f32 s0, f32 s1, f32 life) {
     extern u16 actor_create(void *, void *, s32, u8);
 
-    Param_80067184 p;
+    ShockwaveParams p;
     if (g_ExpansionPakPresent != 0 || (heap_largest_free_cell_size() >= 15000U && coldtbl_record_bytes_total() >= 20000)) {
-        p.fC = s0;
-        p.f10 = s1;
+        p.endScale = s1;
         p.frame = fr;
-        p.f4 = color;
-        p.f8 = type;
-        p.f14 = life;
+        p.color = color;
+        p.type = type;
+        p.startScale = s0;
+        p.life = life;
         actor_create(&actor_shockwave_handler, &p, 1, 15);
     }
 }
 
-void shockwave_spawn(s32 arg0, Vec3_80067184 *arg1, Vec3_80067184 *arg2, s32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7) {
-    extern void basis_orthonormalize(Frame_80067184 *);
+void shockwave_spawn_oriented(Vec3f *arg0, Vec3f *arg1, s32 arg2, f32 arg3, f32 arg4, f32 arg5) {
+    extern void basis_orthonormalize(SfxFrame *);
 
-    Frame_80067184 frame;
+    SfxFrame frame;
+    frame.pos = *arg0;
+    if (arg1 != NULL) {
+        frame.up = *arg1;
+    } else {
+        frame.up.x = 0.0f;
+        frame.up.z = 0.0f;
+        frame.up.y = 1.0f;
+    }
+    frame.fwd.x = 1.0f - frame.up.x;
+    frame.fwd.y = 1.0f - frame.up.y;
+    frame.fwd.z = 1.0f - frame.up.z;
+    frame.scale.z = 1.0f;
+    frame.scale.y = 1.0f;
+    frame.scale.x = 1.0f;
+    basis_orthonormalize(&frame);
+    spawn_shockwave_oriented(0, &frame, arg2, arg3, arg4, arg5);
+}
+
+static inline void spawn_shockwave_typed(s32 type, SfxFrame *fr, s32 color, f32 s0, f32 s1, f32 life) {
+    extern u16 actor_create(void *, void *, s32, u8);
+
+    ShockwaveParams p;
+    if (g_ExpansionPakPresent != 0 || (heap_largest_free_cell_size() >= 15000U && coldtbl_record_bytes_total() >= 20000)) {
+        p.startScale = s0;
+        p.endScale = s1;
+        p.frame = fr;
+        p.color = color;
+        p.type = type;
+        p.life = life;
+        actor_create(&actor_shockwave_handler, &p, 1, 15);
+    }
+}
+
+void shockwave_spawn(s32 arg0, Vec3f *arg1, Vec3f *arg2, s32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7) {
+    extern void basis_orthonormalize(SfxFrame *);
+
+    SfxFrame frame;
     frame.pos = *arg1;
     if (arg2 != NULL) {
         frame.up = *arg2;
@@ -455,55 +407,55 @@ void shockwave_spawn(s32 arg0, Vec3_80067184 *arg1, Vec3_80067184 *arg2, s32 arg
         frame.up.z = 0.0f;
         frame.up.y = 1.0f;
     }
-    frame.right.x = 1.0f - frame.up.x;
-    frame.right.y = 1.0f - frame.up.y;
-    frame.right.z = 1.0f - frame.up.z;
+    frame.fwd.x = 1.0f - frame.up.x;
+    frame.fwd.y = 1.0f - frame.up.y;
+    frame.fwd.z = 1.0f - frame.up.z;
     frame.scale.y = arg6;
     frame.scale.x = 1.0f;
     frame.scale.z = 1.0f;
     basis_orthonormalize(&frame);
-    spawn_shockwave_u7(arg0, &frame, arg3, arg4, arg5, arg7);
+    spawn_shockwave_typed(arg0, &frame, arg3, arg4, arg5, arg7);
 }
 
 void shockwave_spawn_raw(s32 arg0, s32 arg1, s32 arg2, f32 arg3, f32 arg4, f32 arg5) {
     extern u16 actor_create(void *, void *, s32, s32);
 
-    UnkArgs_u8 args;
+    ShockwaveParams args;
     if (g_ExpansionPakPresent != 0 || (heap_largest_free_cell_size() >= 15000U && coldtbl_record_bytes_total() >= 20000)) {
-        args.f_0x10 = arg4;
-        args.f_0x0 = arg1;
-        args.f_0x4 = arg2;
-        args.f_0x8 = arg0;
-        args.f_0xc = arg3;
-        args.f_0x14 = arg5;
+        args.endScale = arg4;
+        args.frame = (SfxFrame *)arg1;
+        args.color = arg2;
+        args.type = arg0;
+        args.startScale = arg3;
+        args.life = arg5;
         actor_create(actor_shockwave_handler, &args, 1, 15);
     }
 }
 
 u16 ribbon_trail_spawn(u16 arg0, f32 arg1, s32 arg2, s32 arg3, s32 arg4, u8 arg5, u8 arg6) {
     extern u16 actor_create(void *, void *, s32, u8);
-    extern Obj_80067370 *Obj_Get(u16);
+    extern TrailParentObj *Obj_Get(u16);
     extern s32 g_sfxTrailCount;
 
-    Param_80067370 p;
-    Obj_80067370 *obj = Obj_Get(arg0);
+    TrailNewMsg p;
+    TrailParentObj *obj = Obj_Get(arg0);
     if (obj != NULL) {
         if (g_ExpansionPakPresent == 0) {
             if (arg0 != Player_GetObjId(0) && g_sfxTrailCount >= 11) {
                 return 0xFFFF;
             }
         }
-        p.f0 = arg0;
-        p.f18 = arg5;
-        p.f19 = arg6;
-        p.f10 = arg3;
-        p.f2 = arg2;
+        p.parent = arg0;
+        p.parentCantDie = arg5;
+        p.flagB = arg6;
+        p.offset = arg3;
+        p.count = arg2;
         if ((s16)arg2 <= 0) {
-            p.f2 = 1;
+            p.count = 1;
         }
-        p.f8 = -1;
-        p.fC = arg1;
-        p.f14 = arg4;
+        p.index = -1;
+        p.width = arg1;
+        p.colors = arg4;
         return actor_create(&actor_ribbon_trail_handler, &p, 4, obj->prio + 1);
     }
     return 0xFFFF;
@@ -511,28 +463,28 @@ u16 ribbon_trail_spawn(u16 arg0, f32 arg1, s32 arg2, s32 arg3, s32 arg4, u8 arg5
 
 u16 ribbon_trail_spawn_hardpoint(u16 arg0, f32 arg1, s32 arg2, char *arg3, u8 arg4, s32 arg5, u8 arg6) {
     extern u16 actor_create(void *, void *, s32, u8);
-    extern Obj_80067488 *Obj_Get(u16);
+    extern TrailParentObj *Obj_Get(u16);
     extern s32 g_sfxTrailCount;
 
-    Param_80067488 p;
+    TrailNewMsg p;
     u8 loc[0x30];
-    Obj_80067488 *obj = Obj_Get(arg0);
+    TrailParentObj *obj = Obj_Get(arg0);
     if (obj != NULL) {
         if (g_ExpansionPakPresent == 0 && arg0 != Player_GetObjId(0) && g_sfxTrailCount >= 11) {
             return 0xFFFF;
         }
-        if (obj->inst != NULL && hob_inst_get_hardpoint_indexed(obj->inst, arg3, arg4, &p.f8, loc, NULL, 0) != 0) {
-            p.f4 = arg4;
-            p.f0 = arg0;
-            p.f18 = arg6;
-            p.f19 = 0;
-            p.f10 = 0;
-            p.f2 = arg2;
+        if (obj->inst != NULL && hob_inst_get_hardpoint_indexed(obj->inst, arg3, arg4, &p.index, loc, NULL, 0) != 0) {
+            p.sub = arg4;
+            p.parent = arg0;
+            p.parentCantDie = arg6;
+            p.flagB = 0;
+            p.offset = 0;
+            p.count = arg2;
             if ((s16)arg2 <= 0) {
-                p.f2 = 1;
+                p.count = 1;
             }
-            p.fC = arg1;
-            p.f14 = arg5;
+            p.width = arg1;
+            p.colors = arg5;
             return actor_create(&actor_ribbon_trail_handler, &p, 4, obj->prio + 1);
         }
     }
@@ -548,7 +500,7 @@ void ribbon_trail_stop(u16 arg0) {
     }
 }
 
-void Sfx_FreeGlows(Glow_800675f8 *glow) {
+void Sfx_FreeGlows(SfxGlow *glow) {
     if (glow->type == 0xFF) return;
     if (glow->type & 0x80) {
         s32 i;
@@ -564,17 +516,17 @@ void Sfx_FreeGlows(Glow_800675f8 *glow) {
     }
 }
 
-void Sfx_AnimateGlows(UnkNode *arg0, s32 arg1, f32 arg2) {
+void Sfx_AnimateGlows(SfxGlow *arg0, s32 arg1, f32 arg2) {
     s32 i;
-    if (arg0->f_0x0 & 0x80) {
-        for (i = 0; i < arg0->f_0x4; i++) {
-            Sfx_AnimateGlows(&arg0->f_0x8[i], arg1, arg2);
+    if (arg0->type & 0x80) {
+        for (i = 0; i < arg0->count; i++) {
+            Sfx_AnimateGlows(&arg0->more[i], arg1, arg2);
         }
     } else {
-        arg0->f_0x2 = (s16)((f32)arg0->f_0x2 + (f32)k_sfx_glow_anim_speeds[arg0->f_0x0 & 0x1F][arg0->f_0x1] * arg2);
-        if (arg0->f_0x2 > 0x100) {
-            arg0->f_0x2 = 0;
-            arg0->f_0x1 = (arg0->f_0x1 + 1) & 3;
+        arg0->animCounter = (s16)((f32)arg0->animCounter + (f32)k_sfx_glow_anim_speeds[arg0->type & 0x1F][arg0->animPhase] * arg2);
+        if (arg0->animCounter > 0x100) {
+            arg0->animCounter = 0;
+            arg0->animPhase = (arg0->animPhase + 1) & 3;
         }
     }
 }

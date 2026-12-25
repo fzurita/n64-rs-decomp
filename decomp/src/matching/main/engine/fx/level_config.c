@@ -1,188 +1,60 @@
 /* Merged Pure-C TU: main/engine/fx/level_config (15 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
-typedef struct { u8 pad_0[4]; u16 f_0x4; u16 f_0x6; u16 f_0x8; u8 pad_a[0x26]; } Unk800937d0;
-typedef struct { u8 f_0x0; u8 pad_1[0xf]; s32 f_0x10; u8 pad_14[0xf]; u8 f_0x23; } Unk80121710;
 typedef struct {
-    u8 pad_0[0x12]; s16 f_0x12; s16 f_0x14; s16 f_0x16;
-    u8 pad_18[0x10]; s32 f_0x28; u8 pad_2c[4];
-    s32 f_0x30; s32 f_0x34; s32 f_0x38; s16 f_0x3c; s16 f_0x3e;
-    u8 pad_40[4]; s32 f_0x44;
-} Unk8002e4d0;
-typedef struct { s32 flags; u8 pad[0x2C]; } Entry_8005fc00;
-typedef struct { u8 f0; u8 pad[0x22]; u8 f23; } S1710_8005fc00;
-typedef struct {
-    u8 pad_0[0xc];
-    s32 f_0xc;
-    s32 f_0x10;
-    s32 f_0x14;
-    s32 f_0x18;
-    f32 f_0x1c;
-    f32 f_0x20;
-    u8 pad_24[4];
-    u8 f_0x28;
-    u8 f_0x29;
-    u8 f_0x2a;
-    u8 pad_2b;
-    s16 f_0x2c;
-    u8 pad_2e[2];
-} Unk800937d0_u4;
-typedef struct {
-    u8 f_0x0;
-    u8 pad_1[0xf];
-    s32 f_0x10;
-    u8 pad_14[2];
-    u8 f_0x16;
-    u8 pad_17[0xc];
-    u8 f_0x23;
-} Unk80121710_u4;
-typedef struct {
-    u8 pad_0[0xc];
-    s32 f_0xc;
-    s32 f_0x10;
-    s32 f_0x14;
-    s32 f_0x18;
-    f32 f_0x1c;
-    f32 f_0x20;
-    u8 pad_24[4];
-    u8 f_0x28;
-    u8 f_0x29;
-    u8 f_0x2a;
-    u8 pad_2b;
-    s16 f_0x2c;
-    u8 pad_2e[2];
-} Unk800937d0_u5;
-typedef struct {
-    u8 f_0x0;
-    u8 pad_1[0xf];
-    s32 f_0x10;
-    u8 pad_14[2];
-    u8 f_0x16;
-    u8 pad_17[0xc];
-    u8 f_0x23;
-} Unk80121710_u5;
-typedef struct {
-    u8 pad_0[0x14];
-    s32 f_0x14;
-    s32 f_0x18;
-    f32 f_0x1c;
-    f32 f_0x20;
-    u8 pad_24[4];
-    u8 f_0x28;
-    u8 f_0x29;
-    u8 f_0x2a;
-    u8 pad_2b;
-    s16 f_0x2c;
-    u8 pad_2e[2];
-} Unk800937d0_u6;
-typedef struct {
-    u8 pad_0[0x14];
-    s32 f_0x14;
-    s32 f_0x18;
-    f32 f_0x1c;
-    f32 f_0x20;
-    u8 pad_24[4];
-    u8 f_0x28;
-    u8 f_0x29;
-    u8 f_0x2a;
-    u8 pad_2b;
-    s16 f_0x2c;
-    u8 pad_2e[2];
-} Unk800937d0_u7;
-typedef struct {
-    u8 pad_0[0x14];
-    s32 f_0x14;
-    s32 f_0x18;
-    f32 f_0x1c;
-    f32 f_0x20;
-    u8 pad_24[4];
-    u8 f_0x28;
-    u8 f_0x29;
-    u8 f_0x2a;
-    u8 pad_2b;
-    s16 f_0x2c;
-    u8 pad_2e[2];
-} Unk800937d0_u8;
-typedef struct {
-    u8 pad_0[0x14];
-    s32 f_0x14;
-    s32 f_0x18;
-    f32 f_0x1c;
-    f32 f_0x20;
-    u8 pad_24[4];
-    u8 f_0x28;
-    u8 f_0x29;
-    u8 f_0x2a;
-    u8 pad_2b;
-    s16 f_0x2c;
-    u8 pad_2e[2];
-} Unk800937d0_u9;
-typedef struct {
-    u8 pad_0[0x14];
-    s32 f_0x14;
-    s32 f_0x18;
-    f32 f_0x1c;
-    f32 f_0x20;
-    u8 pad_24[4];
-    u8 f_0x28;
-    u8 f_0x29;
-    u8 f_0x2a;
-    u8 pad_2b;
-    s16 f_0x2c;
-    u8 pad_2e[2];
-} Unk800937d0_u10;
-typedef struct { u8 b[4]; } U4_8006004c;
-typedef struct { u8 pad[0x24]; U4_8006004c unk24; u8 pad2[8]; } Entry_8006004c;
-typedef struct {
-    u8 pad_0[0x14];
-    s32 f_0x14;
-    s32 f_0x18;
-    f32 f_0x1c;
-    f32 f_0x20;
-    u8 pad_24[4];
-    u8 f_0x28;
-    u8 f_0x29;
-    u8 f_0x2a;
-    u8 pad_2b;
-    s16 f_0x2c;
-    u8 pad_2e[2];
-} Unk800937d0_u12;
-typedef struct {
-    u8 f_0x0;
-    u8 pad_1[0xf];
-    s32 f_0x10;
-    u8 pad_14[2];
-    u8 f_0x16;
-    u8 pad_17[0xc];
-    u8 f_0x23;
-} Unk80121710_u13;
-typedef struct {
-    u8 pad_0[0xc];
-    s32 f_0xc;
-    s32 f_0x10;
-    s32 f_0x14;
-    s32 f_0x18;
-    f32 f_0x1c;
-    f32 f_0x20;
-    u8 pad_24[4];
-    u8 f_0x28;
-    u8 f_0x29;
-    u8 f_0x2a;
-    u8 pad_2b;
-    s16 f_0x2c;
-    u8 pad_2e[2];
-} Unk800937d0_u14;
-typedef struct {
-    u8 f_0x0;
-    u8 pad_1[0xf];
-    s32 f_0x10;
-    u8 pad_14[2];
-    u8 f_0x16;
-    u8 pad_17[0xc];
-    u8 f_0x23;
-} Unk80121710_u14;
+    u8 bytes[4];
+} LevelRgbaBytes;
 
-extern Unk8002e4d0 g_default_display_cfg;
+typedef struct {
+    s32 flags;
+    u16 dlPoolAKb;
+    u16 dlPoolBKb;
+    u16 dlPoolCKb;
+    u16 pad_0a;
+    s32 terrainFlags;
+    s32 extraFlags;
+    s32 skyDomeFlags;
+    s32 skyStripFlags;
+    f32 skyYOff;
+    f32 skyYDiv;
+    LevelRgbaBytes skyZenithRgba;
+    u8 skyHorizonR;
+    u8 skyHorizonG;
+    u8 skyHorizonB;
+    u8 pad_2b;
+    s16 skySkirtHeight;
+    u8 pad_2e[2];
+} LevelConfigEntry;
+
+typedef struct {
+    u8 levelId;
+    u8 pad_01[0xf];
+    s32 flags;
+    u8 pad_14[2];
+    u8 modeByte;
+    u8 pad_17[0xc];
+    u8 expansionPak;
+} GameInfoState;
+
+typedef struct {
+    u8 pad_0[0x12];
+    s16 screenWidth;
+    s16 screenHeight;
+    s16 borderHeight;
+    u8 pad_18[0x10];
+    s32 extraPoolSize;
+    u8 pad_2c[4];
+    s32 dlPoolA;
+    s32 dlPoolC;
+    s32 dlPoolB;
+    s16 vtxCapA;
+    s16 vtxCapB;
+    u8 pad_40[4];
+    s32 renderFlags;
+} LevelDisplayCfg;
+
+extern LevelDisplayCfg g_default_display_cfg;
+extern LevelConfigEntry k_level_configs[];
 extern u8 g_InFrontend;
 extern u16 g_screen_dim;
 extern u16 g_screen_height;
@@ -190,92 +62,90 @@ extern u16 g_screen_height;
 s32 level_config_get_flag(u32 arg0);
 
 void level_config_apply_display(void) {
-    extern Unk800937d0 k_level_configs[];
-    extern Unk80121710 g_GameInfo;
+    extern GameInfoState g_GameInfo;
 
-    g_default_display_cfg.f_0x30 = k_level_configs[g_GameInfo.f_0x0].f_0x4 << 10;
-    g_default_display_cfg.f_0x38 = k_level_configs[g_GameInfo.f_0x0].f_0x6 << 10;
-    g_default_display_cfg.f_0x34 = k_level_configs[g_GameInfo.f_0x0].f_0x8 << 10;
-    g_default_display_cfg.f_0x44 = 0;
-    if (g_GameInfo.f_0x10 & 1) {
-        g_default_display_cfg.f_0x12 = 400;
-        g_default_display_cfg.f_0x14 = 448;
-        g_default_display_cfg.f_0x44 = 0x40;
-        g_default_display_cfg.f_0x16 = 16;
+    g_default_display_cfg.dlPoolA = k_level_configs[g_GameInfo.levelId].dlPoolAKb << 10;
+    g_default_display_cfg.dlPoolB = k_level_configs[g_GameInfo.levelId].dlPoolBKb << 10;
+    g_default_display_cfg.dlPoolC = k_level_configs[g_GameInfo.levelId].dlPoolCKb << 10;
+    g_default_display_cfg.renderFlags = 0;
+    if (g_GameInfo.flags & 1) {
+        g_default_display_cfg.screenWidth = 400;
+        g_default_display_cfg.screenHeight = 448;
+        g_default_display_cfg.renderFlags = 0x40;
+        g_default_display_cfg.borderHeight = 16;
     } else {
-        g_default_display_cfg.f_0x12 = 320;
-        g_default_display_cfg.f_0x14 = 224;
-        g_default_display_cfg.f_0x44 = 0;
-        if (g_GameInfo.f_0x23) {
-            g_default_display_cfg.f_0x16 = 16;
+        g_default_display_cfg.screenWidth = 320;
+        g_default_display_cfg.screenHeight = 224;
+        g_default_display_cfg.renderFlags = 0;
+        if (g_GameInfo.expansionPak) {
+            g_default_display_cfg.borderHeight = 16;
         }
     }
-    if (g_GameInfo.f_0x23) {
-        g_default_display_cfg.f_0x34 = 0x40000;
-        g_default_display_cfg.f_0x38 = 0x100000;
-        g_default_display_cfg.f_0x28 = 0x40000;
-        g_default_display_cfg.f_0x3c = 2000;
-        g_default_display_cfg.f_0x3e = 2000;
-        g_default_display_cfg.f_0x30 += 0x4B000;
+    if (g_GameInfo.expansionPak) {
+        g_default_display_cfg.dlPoolC = 0x40000;
+        g_default_display_cfg.dlPoolB = 0x100000;
+        g_default_display_cfg.extraPoolSize = 0x40000;
+        g_default_display_cfg.vtxCapA = 2000;
+        g_default_display_cfg.vtxCapB = 2000;
+        g_default_display_cfg.dlPoolA += 0x4B000;
         return;
     }
     if (level_config_get_flag(5) == 0) {
-        g_default_display_cfg.f_0x38 -= 0xB400;
+        g_default_display_cfg.dlPoolB -= 0xB400;
     }
-    g_default_display_cfg.f_0x28 = 0;
-    switch (g_GameInfo.f_0x0) {
+    g_default_display_cfg.extraPoolSize = 0;
+    switch (g_GameInfo.levelId) {
     case 3:
     case 6:
     case 9:
     case 12:
-        g_default_display_cfg.f_0x28 = 0x80000;
+        g_default_display_cfg.extraPoolSize = 0x80000;
         break;
     }
 }
 
 s32 level_config_get_flag(u32 arg0) {
-    extern Entry_8005fc00 k_level_configs[];
-    extern S1710_8005fc00 g_GameInfo;
+    extern GameInfoState g_GameInfo;
 
     switch (arg0) {
     case 0:
-        if ((g_GameInfo.f23 == 0) && (g_InFrontend == 0)) {
-            return k_level_configs[g_GameInfo.f0].flags & 1;
+        if ((g_GameInfo.expansionPak == 0) && (g_InFrontend == 0)) {
+            return k_level_configs[g_GameInfo.levelId].flags & 1;
         }
         return 0;
     case 1:
-        if ((g_GameInfo.f23 == 0) && (g_InFrontend == 0)) {
-            return k_level_configs[g_GameInfo.f0].flags & 2;
+        if ((g_GameInfo.expansionPak == 0) && (g_InFrontend == 0)) {
+            return k_level_configs[g_GameInfo.levelId].flags & 2;
         }
         return 1;
     case 2:
-        if (g_GameInfo.f23 == 0) {
-            return k_level_configs[g_GameInfo.f0].flags & 4;
+        if (g_GameInfo.expansionPak == 0) {
+            return k_level_configs[g_GameInfo.levelId].flags & 4;
         }
         return 1;
     case 5:
-        if ((g_GameInfo.f23 == 0) && (g_InFrontend == 0)) {
-            return k_level_configs[g_GameInfo.f0].flags & 0x20;
+        if ((g_GameInfo.expansionPak == 0) && (g_InFrontend == 0)) {
+            return k_level_configs[g_GameInfo.levelId].flags & 0x20;
         }
         return 1;
     case 6:
-        if ((g_GameInfo.f23 == 0) && (g_InFrontend == 0)) {
-            return k_level_configs[g_GameInfo.f0].flags & 0x40;
+        if ((g_GameInfo.expansionPak == 0) && (g_InFrontend == 0)) {
+            return k_level_configs[g_GameInfo.levelId].flags & 0x40;
         }
         return 0;
     case 7:
-        if ((g_GameInfo.f23 == 0) && (g_InFrontend == 0)) {
-            return k_level_configs[g_GameInfo.f0].flags & 0x80;
+        if ((g_GameInfo.expansionPak == 0) && (g_InFrontend == 0)) {
+            return k_level_configs[g_GameInfo.levelId].flags & 0x80;
         }
         return 0;
     case 3:
-        if ((g_GameInfo.f23 == 0) && (g_InFrontend == 0)) {
-            return k_level_configs[g_GameInfo.f0].flags & 8;
+        if ((g_GameInfo.expansionPak == 0) && (g_InFrontend == 0)) {
+            return k_level_configs[g_GameInfo.levelId].flags & 8;
         }
         return 0;
     case 4:
-        if ((g_GameInfo.f23 == 0) && (g_InFrontend == 0)) {
-            return k_level_configs[g_GameInfo.f0].flags & 0x10;
+        if ((g_GameInfo.expansionPak == 0) && (g_InFrontend == 0)) {
+            return k_level_configs[g_GameInfo.levelId].flags & 0x10;
         }
         return 0;
     default:
@@ -292,94 +162,85 @@ u16 Subtitles_LayoutHeight(void) {
 }
 
 s32 Level_GetFarTerrainFlags(void) {
-    extern Unk800937d0_u4 k_level_configs[];
-    extern Unk80121710_u4 g_GameInfo;
+    extern GameInfoState g_GameInfo;
 
-    if ((g_GameInfo.f_0x10 & 1) && (g_GameInfo.f_0x0 == 13 || g_GameInfo.f_0x0 == 6 || g_GameInfo.f_0x0 == 7)) {
+    if ((g_GameInfo.flags & 1) && (g_GameInfo.levelId == 13 || g_GameInfo.levelId == 6 || g_GameInfo.levelId == 7)) {
         return 0;
     }
-    return k_level_configs[g_GameInfo.f_0x0].f_0xc;
+    return k_level_configs[g_GameInfo.levelId].terrainFlags;
 }
 
 s32 Level_GetNearTerrainFlags(void) {
-    extern Unk800937d0_u5 k_level_configs[];
-    extern Unk80121710_u5 g_GameInfo;
+    extern GameInfoState g_GameInfo;
 
-    if ((g_GameInfo.f_0x10 & 1) && (g_GameInfo.f_0x0 == 13 || g_GameInfo.f_0x0 == 6)) {
+    if ((g_GameInfo.flags & 1) && (g_GameInfo.levelId == 13 || g_GameInfo.levelId == 6)) {
         return 0;
     }
-    return k_level_configs[g_GameInfo.f_0x0].f_0xc;
+    return k_level_configs[g_GameInfo.levelId].terrainFlags;
 }
 
 s32 Level_GetSkyDomeFlags(void) {
-    extern Unk800937d0_u6 k_level_configs[];
-    extern u8 g_GameInfo;
+    extern GameInfoState g_GameInfo;
 
-    return k_level_configs[g_GameInfo].f_0x14;
+    return k_level_configs[g_GameInfo.levelId].skyDomeFlags;
 }
 
 s32 Level_GetSkyStripFlags(void) {
-    extern Unk800937d0_u7 k_level_configs[];
-    extern u8 g_GameInfo;
+    extern GameInfoState g_GameInfo;
 
-    return k_level_configs[g_GameInfo].f_0x18;
+    return k_level_configs[g_GameInfo.levelId].skyStripFlags;
 }
 
 f32 level_config_get_sky_y_off(void) {
-    extern Unk800937d0_u8 k_level_configs[];
-    extern u8 g_GameInfo;
+    extern GameInfoState g_GameInfo;
 
-    return k_level_configs[g_GameInfo].f_0x1c;
+    return k_level_configs[g_GameInfo.levelId].skyYOff;
 }
 
 f32 level_config_get_sky_y_div(void) {
-    extern Unk800937d0_u9 k_level_configs[];
-    extern u8 g_GameInfo;
+    extern GameInfoState g_GameInfo;
 
-    return k_level_configs[g_GameInfo].f_0x20;
+    return k_level_configs[g_GameInfo.levelId].skyYDiv;
 }
 
 void level_config_get_sky_horizon_rgb(u8 *arg0) {
-    extern Unk800937d0_u10 k_level_configs[];
-    extern u8 g_GameInfo;
+    extern GameInfoState g_GameInfo;
 
-    arg0[0] = k_level_configs[g_GameInfo].f_0x28;
-    arg0[1] = k_level_configs[g_GameInfo].f_0x29;
-    arg0[2] = k_level_configs[g_GameInfo].f_0x2a;
+    arg0[0] = k_level_configs[g_GameInfo.levelId].skyHorizonR;
+    arg0[1] = k_level_configs[g_GameInfo.levelId].skyHorizonG;
+    arg0[2] = k_level_configs[g_GameInfo.levelId].skyHorizonB;
 }
 
-void level_config_get_sky_zenith_rgba(U4_8006004c *arg0) {
-    extern Entry_8006004c k_level_configs[];
-    extern u8 g_GameInfo;
+void level_config_get_sky_zenith_rgba(LevelRgbaBytes *arg0) {
+    extern GameInfoState g_GameInfo;
 
-    *arg0 = k_level_configs[g_GameInfo].unk24;
+    *arg0 = k_level_configs[g_GameInfo.levelId].skyZenithRgba;
 }
 
 s16 level_config_get_sky_skirt_height(void) {
-    extern Unk800937d0_u12 k_level_configs[];
-    extern u8 g_GameInfo;
+    extern GameInfoState g_GameInfo;
 
-    return k_level_configs[g_GameInfo].f_0x2c;
+    return k_level_configs[g_GameInfo.levelId].skySkirtHeight;
 }
 
 s32 level_config_get_tile_cache_size(void) {
-    extern Unk80121710_u13 g_GameInfo;
+    extern GameInfoState g_GameInfo;
 
-    if (g_GameInfo.f_0x23 != 0) return 0x800;
-    if (g_GameInfo.f_0x0 == 3) return 400;
-    if (g_GameInfo.f_0x0 == 7) return 625;
-    if (g_GameInfo.f_0x0 == 5) return 600;
-    if (g_GameInfo.f_0x0 == 14) return 600;
+    if (g_GameInfo.expansionPak != 0) return 0x800;
+    if (g_GameInfo.levelId == 3) return 400;
+    if (g_GameInfo.levelId == 7) return 625;
+    if (g_GameInfo.levelId == 5) return 600;
+    if (g_GameInfo.levelId == 14) return 600;
     return 500;
 }
 
 s32 level_config_get_extra_map_nodes(void) {
-    extern Unk80121710_u14 g_GameInfo;
+    extern GameInfoState g_GameInfo;
 
-    if (g_GameInfo.f_0x23 != 0) {
+    if (g_GameInfo.expansionPak != 0) {
         return 2000;
     }
-    switch (g_GameInfo.f_0x0) {
+    switch (g_GameInfo.levelId) {
     case 4:
     case 9:
     case 13:

@@ -119,14 +119,11 @@ typedef struct HighScoreState {
     u8 phase;
 } HighScoreState;
 typedef struct {
-    u8 r, g, b, a;
-} Color4_u1;
-typedef struct {
     u8 pad0[0x24];
     f32 scaleX;
     f32 scaleY;
-    Color4_u1 color;
-} FontLayer_u1;
+    Color4 color;
+} FontLayerScaleColor;
 typedef struct {
     u8 pad0[8];
     u16 cols;
@@ -144,7 +141,7 @@ typedef struct {
 typedef struct {
     u8 pad0[0x18];
     u32 f18;
-} Unk80121710;
+} GameInfoProgress;
 typedef struct {
     u8 pad0[4];
     u8 f04;
@@ -163,7 +160,7 @@ typedef struct {
     f32 f18;
     f32 f1C;
     u8 pad20[0x28];
-} SaveSlot_u3;
+} SaveSlotState;
 typedef struct Layer {
     u8 pad00[0x14];
     u32 flags;
@@ -197,27 +194,27 @@ typedef struct SaveMenu {
     char *s2;
     char *s3;
 } SaveMenu;
-typedef struct Layer_u8 {
+typedef struct SaveCardLayer {
     u8 pad00[0x18];
     f32 x;
     f32 y;
     u8 pad20[0x04];
     f32 sx;
     f32 sy;
-} Layer_u8;
-typedef struct SaveCard_u8 {
+} SaveCardLayer;
+typedef struct SaveCardLayout {
     void *bd;
     s16 x;
     s16 y;
     f32 scale;
     u8 pad0C[0x3C];
-} SaveCard_u8;
+} SaveCardLayout;
 typedef struct {
     s32 f00, f04, f08, f0C;
     s32 f10, f14, f18, f1C;
     f32 f20, f24, f28;
     s32 f2C;
-} HalView_u10;
+} HalViewInit;
 typedef struct {
     s32 pad[3];
     s32 flags;
@@ -225,15 +222,15 @@ typedef struct {
 typedef struct {
     f32 m[12];
 } HalMatrix;
-typedef struct Node_u12 {
-    struct Node_u12 *next;
-    struct Node_u12 *prev;
+typedef struct HalMtxNode {
+    struct HalMtxNode *next;
+    struct HalMtxNode *prev;
     u8 pad08[0x14];
     HalMatrix mtx;
-} Node_u12;
+} HalMtxNode;
 typedef struct {
-    Node_u12 *root;
-} HalView_u12;
+    HalMtxNode *root;
+} HalViewMtx;
 typedef struct Mtx {
     f32 m[12];
 } Mtx;
@@ -271,7 +268,7 @@ typedef struct {
     Node node;
     u8 pad14[0x14];
     s32 mtx[16];
-} ModelInst_u15;
+} ModelInstMtx;
 typedef struct {
     u8 pad0[4];
     s16 x;
@@ -284,8 +281,8 @@ typedef struct {
     f32 f1C;
     u8 pad20[0x24];
     f32 rot;
-} SaveSlot_u15;
-typedef struct MenuPage_u16 {
+} SaveSlotScroll;
+typedef struct MenuPageLayout {
     char *title;
     u8 pageId;
     u8 backPage;
@@ -304,27 +301,27 @@ typedef struct MenuPage_u16 {
     u8 pad9A[2];
     f32 scrollY;
     u8 padA0[4];
-    s32 unkA4;
+    s32 fadeTimer;
     u8 padA8[4];
-    s32 unkAC;
+    s32 hintText;
     u8 padB0[0x40];
     f32 titleX;
     f32 titleY;
-} MenuPage_u16;
-typedef struct FontLayer_u16 {
+} MenuPageLayout;
+typedef struct FontLayerPos {
     u8 pad00[0x18];
     f32 x;
     f32 y;
-} FontLayer_u16;
-typedef struct GalleryEntry_u16 {
+} FontLayerPos;
+typedef struct GalleryEntryTitle {
     u16 textId;
     u8 pad02[0xE];
     s16 titleOffX;
     u8 pad12[0x12];
-} GalleryEntry_u16;
+} GalleryEntryTitle;
 typedef struct CodeEntry {
     char *name;
-    u32 unk04;
+    u32 cheatFlag;
 } CodeEntry;
 typedef struct {
     u16 f00;
@@ -335,13 +332,13 @@ typedef struct {
     u16 f08;
     u8 f0A;
     u8 f0B;
-} OptDef_u17;
+} OptDefFind;
 typedef struct {
     u8 pad0[0xC];
     u32 flags[4];
     u8 pad1C[7];
     u8 f23;
-} Unk80121710_u17;
+} GameInfoFlags;
 typedef struct {
     u8 pad0[8];
     void *text[8];
@@ -349,15 +346,15 @@ typedef struct {
     u8 pad30[0x44];
     u32 idx[8];
 } Menu;
-typedef struct FontLayer_u18 {
+typedef struct FontLayerMenu {
     u8 pad00[0x14];
     u32 flags;
     f32 x;
     f32 y;
     u8 pad20[0xC];
     u8 rgba[4];
-} FontLayer_u18;
-typedef struct Menu_u18 {
+} FontLayerMenu;
+typedef struct MenuUpdateState {
     u32 pad00;
     u8 screen;
     u8 pad05[0x23];
@@ -372,13 +369,7 @@ typedef struct Menu_u18 {
     u8 padA4[0xC];
     f32 itemX[16];
     f32 titleX;
-} Menu_u18;
-typedef struct 
-{
-  u8 pad0[0x18];
-  f32 x;
-  f32 y;
-} FontLayer_u20;
+} MenuUpdateState;
 typedef struct 
 {
   u8 pad0[8];
@@ -401,12 +392,7 @@ typedef struct
   u8 padA0[0x10];
   f32 posX[8];
   f32 posY[8];
-} Menu_u20;
-typedef struct {
-    u8 pad0[0x18];
-    f32 x;
-    f32 y;
-} FontLayer_u21;
+} MenuConfirmState;
 typedef struct {
     u8 pad0[8];
     void *text[8];
@@ -425,12 +411,7 @@ typedef struct {
     f32 posX[8];
     f32 posY[8];
     u8 padF0[8];
-} Menu_u21;
-typedef struct {
-    u8 pad0[0x18];
-    f32 x;
-    f32 y;
-} FontLayer_u22;
+} MenuSetupState;
 typedef struct {
     u8 pad0[8];
     void *text[8];
@@ -452,15 +433,15 @@ typedef struct {
     u8 padA0[0x10];
     f32 posX[8];
     f32 posY[8];
-} Menu_u22;
-typedef struct OptDef_u23 {
+} MenuDiffState;
+typedef struct OptDefState {
     u16 offText;
     u16 onText;
     u8 kind;
     u8 pad05;
     u16 bit;
     u32 f08;
-} OptDef_u23;
+} OptDefState;
 typedef struct SaveGlobal {
     u8 pad00[0x0C];
     union { u32 mask[2]; struct { u8 pad[7]; u8 b; } s; } u;
@@ -496,9 +477,6 @@ typedef struct WipeState {
     s32 lastCol;
 } WipeState;
 typedef struct {
-    u8 r, g, b, a;
-} Color4_u25;
-typedef struct {
     s32 f00;
     s32 f04;
     s32 f08;
@@ -511,7 +489,7 @@ typedef struct {
     s16 f1E;
     s16 pad20;
     s16 f22;
-    Color4_u25 c[4];
+    Color4 c[4];
 } QuadPrim;
 typedef struct {
     u8 pad0[0x14];
@@ -532,19 +510,16 @@ typedef struct {
     QuadPrim prims[48];
     u8 fA7C[0x900];
 } StarField;
-typedef struct Vec3_u26 {
-    f32 x, y, z;
-} Vec3_u26;
 typedef struct TileSurf {
     u8 pad00[8];
     u16 cols;
     u16 rows;
     u16 *tiles;
 } TileSurf;
-typedef struct Backdrop_u26 {
+typedef struct StarBackdrop {
     u8 pad00[0xC];
     TileSurf *surf;
-} Backdrop_u26;
+} StarBackdrop;
 typedef struct TitleQuad {
     u8 pad00[8];
     u32 material;
@@ -552,22 +527,22 @@ typedef struct TitleQuad {
     u16 uv[4][2];
     u8 rgba[4][4];
 } TitleQuad;
-typedef struct StarMesh_u26 {
+typedef struct StarfieldMesh {
     u16 numTiles;
     u8 pad02[0x62];
     u32 numVerts;
     u8 pad68[0x50];
     u32 numPolys;
     TitleQuad tiles[48];
-    Vec3_u26 verts[192];
-} StarMesh_u26;
+    Vec3 verts[192];
+} StarfieldMesh;
 typedef struct Star {
     f32 time;
-    Backdrop_u26 *shown;
-    Backdrop_u26 *next;
+    StarBackdrop *shown;
+    StarBackdrop *next;
     u8 mode;
     u8 pad0D[7];
-    StarMesh_u26 *mesh;
+    StarfieldMesh *mesh;
 } Star;
 typedef struct Rgba {
     u8 r, g, b, a;
@@ -637,7 +612,7 @@ typedef struct {
     s16 x;
     s16 y;
 } Pos16;
-typedef struct Quad34_u29 {
+typedef struct CtrlBtnQuadAlpha {
     u8 pad00[0x27];
     u8 a0;
     u8 pad28[3];
@@ -646,17 +621,17 @@ typedef struct Quad34_u29 {
     u8 a2;
     u8 pad30[3];
     u8 a3;
-} Quad34_u29;
-typedef struct CtrlBtn_u29 {
+} CtrlBtnQuadAlpha;
+typedef struct CtrlBtnFade {
     u8 pad00[0x38];
     ListNode node;
     u8 pad40[0x50];
     u32 flags;
     u8 pad94[0x5C];
-    Quad34_u29 q0;
-    Quad34_u29 q1;
+    CtrlBtnQuadAlpha q0;
+    CtrlBtnQuadAlpha q1;
     u8 pad158[0x60];
-} CtrlBtn_u29;
+} CtrlBtnFade;
 typedef struct Quad38 {
     u32 f00;
     u32 f04;
@@ -676,7 +651,7 @@ typedef struct Quad38 {
     s16 f34;
     u16 pad36;
 } Quad38;
-typedef struct Obj1504 {
+typedef struct PasscodeWheelObj {
     u8 pad00[0x10];
     void *f10;
     u8 pad14[0x8];
@@ -714,7 +689,7 @@ typedef struct Obj1504 {
     Quad38 qB[29];
     u8 fE20[0x570];
     u8 f1390[0x174];
-} Obj1504;
+} PasscodeWheelObj;
 typedef struct RingObj {
     u8 pad00[0xA4];
     u32 flags;
@@ -736,7 +711,7 @@ typedef struct {
 typedef struct {
     Node *root;
     HalLight *lights;
-} HalView_u32;
+} WheelHalView;
 typedef struct {
     u8 pad0[0x27];
     u8 a0;
@@ -768,14 +743,14 @@ typedef struct {
     f32 posY;
     f32 tiltX;
     u8 sel;
-} WheelObj_u32;
+} PasscodeWheelState;
 typedef struct {
     u8 pad0[0x18];
     f32 x;
     f32 y;
     u8 pad20[0xF];
     u8 alpha;
-} FontLayer_u33;
+} FontLayerAlpha;
 typedef struct {
     u8 pad0[8];
     char *text[8];
@@ -796,7 +771,7 @@ typedef struct {
     char *msg;
     f32 posX[8];
     f32 posY[8];
-} Menu_u33;
+} MenuConfirmPrompt;
 typedef struct {
     s32 f00;
     u8 pad04[8];
@@ -807,7 +782,7 @@ typedef struct {
     f32 f18;
     f32 f1C;
     u8 pad20[0x28];
-} SaveSlot_u33;
+} SaveSlotConfirm;
 typedef struct HighScoreRecord {
     u8 name[3];
     u8 mission;
@@ -817,7 +792,7 @@ typedef struct HighScoreRecord {
     } score;
     u16 pad06;
 } HighScoreRecord;
-typedef struct HighScoreState_u34 {
+typedef struct HighScoreScreenState {
     u8 phase;
     s8 first;
     s8 dir;
@@ -825,11 +800,11 @@ typedef struct HighScoreState_u34 {
     f32 time;
     f32 posX[20];
     f32 posY[20];
-} HighScoreState_u34;
-typedef struct Rgba_u34 {
+} HighScoreScreenState;
+typedef struct RgbaBytes {
     u8 c[4];
-} Rgba_u34;
-typedef struct FontLayer_u34 {
+} RgbaBytes;
+typedef struct FontLayerFull {
     u8 pad00[0x14];
     u32 flags;
     f32 x;
@@ -838,7 +813,7 @@ typedef struct FontLayer_u34 {
     f32 scaleX;
     f32 scaleY;
     u8 rgba[4];
-} FontLayer_u34;
+} FontLayerFull;
 typedef struct SaveStruct {
     u8 pad00[0x24];
     u8 rank;
@@ -851,13 +826,13 @@ typedef struct {
     f32 scaleX;
     f32 scaleY;
     u8 r, g, b, a;
-} Sprite_u36;
+} TallySprite;
 typedef struct {
     void *root;
     s32 f04;
     void *bitmaps;
     void *backBitmaps;
-} HalView_u36;
+} TallyHalView;
 typedef struct {
     s32 a[4];
 } Songs4;
@@ -870,34 +845,25 @@ typedef struct {
     NodeMid *mid;
 } NodeOuter;
 typedef struct {
-    f32 x, y, z;
-} Vec3_u38;
-typedef struct Node_u38 {
-    struct Node_u38 *next;
-    struct Node_u38 *prev;
-    u8 pad08[0x14];
-    HalMatrix mtx;
-} Node_u38;
-typedef struct {
     u8 pad0[0x18];
-    Vec3_u38 dir;
+    Vec3 dir;
     u8 pad24[0x34];
-} HalLight_u38;
+} MedalHalLight;
 typedef struct {
-    Node_u38 *root;
-    HalLight_u38 *lights;
-} HalView_u38;
+    HalMtxNode *root;
+    MedalHalLight *lights;
+} MedalHalView;
 typedef struct {
     u8 pad0[0x28];
     HalMatrix mtx;
-} ModelInst_u38;
+} MedalModelInst;
 typedef struct {
     u8 pad0[0x24];
     f32 f24, f28, f2C;
     u8 pad30[0x4C];
     f32 f7C, f80, f84;
-} UnkLight;
-typedef struct Layer_u40 {
+} TitleLightPair;
+typedef struct MedalLayer {
     u8 pad00[0x14];
     u32 flags;
     u8 pad18[0x14];
@@ -905,10 +871,7 @@ typedef struct Layer_u40 {
     u8 g;
     u8 b;
     u8 a;
-} Layer_u40;
-typedef struct {
-    u8 r, g, b, a;
-} Color4_u41;
+} MedalLayer;
 typedef struct {
     u8 pad0[0x14];
     s32 flags;
@@ -917,12 +880,12 @@ typedef struct {
     f32 z;
     f32 scaleX;
     f32 scaleY;
-    Color4_u41 color;
-} Sprite_u41;
+    Color4 color;
+} ResultSprite;
 typedef struct {
     u8 pad0[6];
     u8 f06;
-} Unk80121710_u41;
+} GameInfoLang;
 typedef struct {
     const char *v[4];
 } StrArr4;
@@ -965,27 +928,13 @@ typedef struct {
     f32 scaleX;
     f32 scaleY;
     u8 r, g, b, a;
-} Sprite_u43;
+} MedalBarSprite;
 typedef struct {
     void *root;
     s32 f04;
     void *bitmaps;
     s32 f0C;
-} HalView_u43;
-typedef struct {
-    s32 f00;
-    s32 f04;
-    s32 f08;
-    s32 f0C;
-    s32 f10;
-    s32 f14;
-    s32 f18;
-    s32 f1C;
-    f32 f20;
-    f32 f24;
-    f32 f28;
-    s32 f2C;
-} HalView_u44;
+} ResultHalView;
 typedef struct {
     u8 *ptr;
     s32 f04;
@@ -997,7 +946,7 @@ typedef struct {
     u8 pad16[0x4A];
     u8 endFlag;
 } CreditsCtx;
-typedef struct FontLayer_u46 {
+typedef struct FontLayerCredits {
     u8 pad00[8];
     u16 cols;
     u16 rows;
@@ -1007,7 +956,7 @@ typedef struct FontLayer_u46 {
     f32 y;
     u8 pad20[8];
     f32 scaleY;
-} FontLayer_u46;
+} FontLayerCredits;
 typedef struct Credits {
     u8 *text;
     u8 *script;
@@ -1017,12 +966,12 @@ typedef struct Credits {
     u8 pad16[0x4A];
     u8 isLast;
 } Credits;
-typedef struct Layer_u47 {
+typedef struct LayerScale {
     u8 pad00[0x24];
     f32 scaleX;
     f32 scaleY;
-} Layer_u47;
-typedef struct Credits_u47 {
+} LayerScale;
+typedef struct CreditsScrollState {
     u8 *text;
     u8 pad04[0xC];
     u32 mask;
@@ -1034,7 +983,7 @@ typedef struct Credits_u47 {
     u8 *centerBufs[14];
     f32 scroll;
     f32 speed;
-} Credits_u47;
+} CreditsScrollState;
 typedef struct S16Vec {
     s16 x;
     s16 y;
@@ -1061,23 +1010,11 @@ typedef struct MeshObj {
     S16Vec *norms;
 } MeshObj;
 typedef struct {
-    u8 pad0[0xC];
-    Node node;
-    u8 pad14[0x14];
-    s32 mtx[16];
-} ModelInst_u49;
-typedef struct {
     Node *root;
     s32 f04;
     void *bitmaps;
     s32 f0C;
-} HalView_u49;
-typedef struct {
-    s32 f00, f04, f08, f0C;
-    s32 f10, f14, f18, f1C;
-    f32 f20, f24, f28;
-    s32 f2C;
-} HalView_u50;
+} IntroHalView;
 typedef struct ScaleTab14 {
     f32 v[14];
 } ScaleTab14;
@@ -1097,23 +1034,13 @@ typedef struct {
     void *lights;
     void *bitmaps;
     void *backBitmaps;
-} HalView_u52;
-typedef struct {
-    u8 pad00[0x14];
-    u32 flags;
-    f32 x;
-    f32 y;
-    u8 pad20[4];
-    f32 scaleX;
-    f32 scaleY;
-    u8 rgba[4];
-} FontLayer_u52;
+} JukeboxHalView;
 typedef struct {
     s16 x;
     s16 y;
 } MenuPos;
 typedef struct {
-    u32 unk00;
+    u32 titlePtr;
     u8 screen;
     u8 back;
     u8 pad06[2];
@@ -1133,7 +1060,7 @@ typedef struct {
     u8 padA4[0x0C];
     f32 layerX[8];
     f32 layerY[8];
-} Menu_u52;
+} JukeboxMenu;
 typedef struct {
     u8 *name;
     s32 song;
@@ -1151,24 +1078,15 @@ typedef struct {
 typedef struct {
     u8 pad00[0x10];
     u32 flags;
-    u32 unk14;
+    u32 pad14;
     u32 progressFlags;
-} GameInfo_u52;
-typedef struct {
-    s32 f00, f04, f08, f0C;
-    s32 f10, f14, f18, f1C;
-    f32 f20, f24, f28;
-    s32 f2C;
-} HalView_u53;
-typedef struct {
-    f32 x, y, z;
-} Vec3_u54;
+} GameInfoJukebox;
 typedef struct {
     u8 pad0[0xC];
     Node node;
     u8 pad14[0x14];
     HalMatrix mtx;
-} ModelInst_u54;
+} EndingModelInst;
 typedef struct {
     s16 f00;
     s16 count;
@@ -1180,7 +1098,7 @@ typedef struct {
     f32 timer;
     f32 alpha;
     f32 rot;
-    ModelInst_u54 *inst;
+    EndingModelInst *inst;
     GlowObj *glow;
     u8 anim[8];
 } EndingRec;
@@ -1192,12 +1110,12 @@ typedef struct {
 } EndingModel;
 typedef struct {
     Node *root;
-} HalView_u54;
+} EndingHalView;
 typedef struct {
-    HalView_u54 *view;
+    EndingHalView *view;
     s32 *ptrs[4];
     u8 pad14[4];
-    Vec3_u54 camPos;
+    Vec3 camPos;
     u8 pad24[0x24];
     void *obj;
 } EndingDraw;
@@ -1241,17 +1159,12 @@ typedef struct {
     u8 pad[5];
     u8 f05;
     u8 f06;
-} Unk80121710_u61;
-typedef struct Entry48 {
+} GameInfoCtrlLang;
+typedef struct SaveSlotFadeRec {
     u8 pad00[0x1C];
     f32 f1C;
     u8 pad20[0x28];
-} Entry48;
-typedef struct {
-    u8 pad0[0x18];
-    f32 x;
-    f32 y;
-} FontLayer_u66;
+} SaveSlotFadeRec;
 typedef struct {
     u8 pad0[8];
     void *text[8];
@@ -1265,14 +1178,14 @@ typedef struct {
     u8 pad98[0x18];
     f32 posX[8];
     f32 posY[8];
-} Menu_u66;
+} MenuSimpleLayout;
 typedef struct 
 {
   u8 pad0[0x14];
   u16 f14;
   u16 f16;
   u8 pad18[0xC];
-} Unk800bdc90;
+} BiographyDef;
 typedef struct {
     u8 pad0[8];
     s16 f08;
@@ -1289,7 +1202,7 @@ typedef struct {
     u8 f2D;
     u8 f2E;
     u8 f2F;
-} Sprite_u74;
+} FadeSprite;
 typedef struct {
     u8 pad0[0xC];
     s32 f0C;
@@ -1310,7 +1223,7 @@ typedef struct {
     s8 f15;
     u8 pad16[0x4A];
     s8 f60;
-} Unk800bc084;
+} CreditsAllocObj;
 typedef struct {
     u8 pad0[0x18];
     void *f18;
@@ -1318,18 +1231,13 @@ typedef struct {
     void *arr[14];
     s32 f58;
     f32 f5C;
-} Unk800bc158;
+} CreditsScrollBufs;
 typedef struct {
     u8 pad[0x18];
     void *f18;
     void *f1C;
     void *arr[14];
-} Unk800bc1fc;
-typedef struct {
-    u8 pad0[0x24];
-    f32 scaleX;
-    f32 scaleY;
-} Sprite_u80;
+} CreditsFreeBufs;
 typedef struct Shuttle {
     u8 f00;
     s8 f01;
@@ -1340,10 +1248,10 @@ typedef struct Shuttle {
     s32 f10;
     u8 pad14[0x3C];
 } Shuttle;
-typedef struct Entry10 {
+typedef struct EndingShuttleDef {
     s32 f00;
     u8 pad04[0x0C];
-} Entry10;
+} EndingShuttleDef;
 
 extern u8 g_GameVolume[];
 extern s32 g_GameThreadId;
@@ -1383,10 +1291,10 @@ extern u32 g_GameProgressFlags;
 extern char k_str_title_empty[];
 extern u16 g_TitleLanguageText[];
 extern char g_TitleEraseTitleText[];
-extern MenuPage_u16 g_TitleMenuLayout;
+extern MenuPageLayout g_TitleMenuLayout;
 extern u8 g_JukeboxSelectedIndex;
 extern u8 g_TitleDarkGold[4];
-extern Menu_u21 g_TitleMenuCopy;
+extern MenuSetupState g_TitleMenuCopy;
 extern CtrlDef g_TitleControlGeom[14];
 extern u16 *g_TitleControlSchemes[];
 extern u16 g_TitleControlOrder[];
@@ -1403,7 +1311,7 @@ extern u8 g_TitleHsCursorColour[4];
 extern char g_TitleHsLineBuf[];
 extern u8 g_GameInputLocked;
 extern s32 g_TitleMedalShadowBackdrop;
-extern Color4_u41 g_TitleAmber;
+extern Color4 g_TitleAmber;
 extern s32 g_TitleGreen;
 extern s32 g_TitleRed;
 extern u16 g_TallyResultText[];
@@ -1525,13 +1433,13 @@ extern s32 ObjLists_Create(void);
 extern void heap_free(void *);
 extern s32 node_pending_pair_clear(EndingObj *);
 extern s32 cast_walk_rec_init_triple(HalMatrix *, f32, f32, f32);
-extern s32 Glow_Draw(GlowObj *, Vec3_u54 *, f32);
-extern GlowObj *Glow_Create(ModelInst_u54 *);
-extern void hob_inst_destroy(ModelInst_u54 *);
-extern void matrix_scatter_copy_orthonormalize(Vec3_u54 *, HalMatrix *);
-extern s32 Sfx_AttachCraftGlows(void *, ModelInst_u54 *);
-extern void model_flares_submit(void *, ModelInst_u54 *, EndingDraw *);
-extern s32 Sfx_AnimateGlows(void *, ModelInst_u54 *, f32);
+extern s32 Glow_Draw(GlowObj *, Vec3 *, f32);
+extern GlowObj *Glow_Create(EndingModelInst *);
+extern void hob_inst_destroy(EndingModelInst *);
+extern void matrix_scatter_copy_orthonormalize(Vec3 *, HalMatrix *);
+extern s32 Sfx_AttachCraftGlows(void *, EndingModelInst *);
+extern void model_flares_submit(void *, EndingModelInst *, EndingDraw *);
+extern s32 Sfx_AnimateGlows(void *, EndingModelInst *, f32);
 extern s32 Bridge_ApplyTransform(s32, s32, s32, s32, f32);
 extern s32 sndAddStudioInput(StarCfg *);
 extern u8 Cheat_Apply(s32, s32, u8 *);
@@ -1555,27 +1463,27 @@ void Title_FormatMedals(u8 *arg0);
 void Title_InitGoldMedals(void);
 void ui_screen_controller_model_update(ObjNode **head, f32 arg1, f32 arg2, f32 arg3);
 void Title_UpdateLogoFade(void *arg0, f32 arg1, f32 unused2);
-MenuPage_u16 *DeviceText(u8 page, u8 arg1, u8 arg2);
+MenuPageLayout *DeviceText(u8 page, u8 arg1, u8 arg2);
 u8 Menu_FindItem(u8 arg0, Menu *arg1, u8 arg2, u8 arg3, u8 arg4);
-void Menu_Update(Menu_u18 *m, f32 dt, f32 b, u8 c, u8 d);
+void Menu_Update(MenuUpdateState *m, f32 dt, f32 b, u8 c, u8 d);
 void Menu_UpdatePending(void *arg0, f32 arg1);
-void Menu_SetupConfirm(Menu_u20 *arg0, unsigned short arg1, u8 arg2);
-Menu_u21 *Menu_Setup(Menu_u21 *arg0);
-void Menu_SetupDifficulty(Menu_u22 *arg0);
+void Menu_SetupConfirm(MenuConfirmState *arg0, unsigned short arg1, u8 arg2);
+MenuSetupState *Menu_Setup(MenuSetupState *arg0);
+void Menu_SetupDifficulty(MenuDiffState *arg0);
 void Menu_SetItemStates(OptMenu *m, u8 slot);
 s32 Star_Update(WipeState *st, f32 dt);
 void Starfield_BuildMesh(Star *s);
 CtrlBtn *ui_screen_controller_items_init(void);
 void ControlDiagram_SetLabels(KeyEntry *entries, u8 preset);
-void ui_screen_controller_fade_nodes(ListNode **head, CtrlBtn_u29 *btns, f32 t);
-Obj1504 *ui_passcode_wheel_init(void);
+void ui_screen_controller_fade_nodes(ListNode **head, CtrlBtnFade *btns, f32 t);
+PasscodeWheelObj *ui_passcode_wheel_init(void);
 void ui_passcode_glyph_update(RingObj *obj, u8 idx, f32 scale);
-u8 ui_passcode_wheel_update(HalView_u32 *view, WheelObj_u32 *w, u8 pad, f32 alpha, f32 dt, u8 active, u16 menuId, u8 pulse);
-u16 Title_StepConfirm(u8 reset, u16 retVal, f32 dt, Menu_u33 *menu, f32 fade, u8 pad);
-void Passcode_Screen(HighScoreRecord *table, HighScoreState_u34 *h_state, u8 player, f32 dt, f32 fade, u8 keys);
+u8 ui_passcode_wheel_update(WheelHalView *view, PasscodeWheelState *w, u8 pad, f32 alpha, f32 dt, u8 active, u16 menuId, u8 pulse);
+u16 Title_StepConfirm(u8 reset, u16 retVal, f32 dt, MenuConfirmPrompt *menu, f32 fade, u8 pad);
+void Passcode_Screen(HighScoreRecord *table, HighScoreScreenState *h_state, u8 player, f32 dt, f32 fade, u8 keys);
 void Slider_SetStyle(u8 arg0, f32 arg1);
 void Medal_LoadModel(void *unused0);
-void Medal_Update(HalView_u38 *view, f32 alpha, f32 t, f32 phase);
+void Medal_Update(MedalHalView *view, f32 alpha, f32 t, f32 phase);
 void craft_cfg_init_default(s32 arg0, u8 arg1);
 void Medal_SetShadow(u8 arg0);
 void Tally_ShowResult(u8 arg0);
@@ -1583,12 +1491,12 @@ u8 Tally_BuildText(MedalStats *stats, u8 level, u8 mode);
 void Credits_InitState(void);
 void credits_update(CreditsCtx *ctx, f32 fade, f32 dt);
 u32 credits_layout_page(Credits *c);
-u8 credits_scroll_step(Credits_u47 *c, f32 dt);
+u8 credits_scroll_step(CreditsScrollState *c, f32 dt);
 void Frontend_ProjectPoint(MeshObj *obj, void *mtx, Vec3 *cam, f32 scale);
 void Intro_InitState(void);
 void Intro_InitView(void);
 void Ending_LoadLevel(void);
-void actor_mission_obj_update_special(HalView_u54 *view, EndingRec *rec, f32 fade, f32 dt);
+void actor_mission_obj_update_special(EndingHalView *view, EndingRec *rec, f32 fade, f32 dt);
 void Title_Shutdown(s32 arg0);
 void Title_StartMusic(void);
 void Tally_StartMusic(void);
@@ -1599,7 +1507,7 @@ void SaveSlots_SetColours(f32 arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4);
 void option_Get(void *unused0);
 void TitleText_LoadModel(void);
 void Menu_Reset(void *arg0);
-void Menu_ShowItems(Menu_u66 *arg0, u32 arg1, u8 arg2);
+void Menu_ShowItems(MenuSimpleLayout *arg0, u32 arg1, u8 arg2);
 void *Star_Alloc(void);
 void Star_Init(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 void ui_passcode_wheel_config(void *arg0, f32 arg1, f32 arg2);
@@ -1607,12 +1515,12 @@ void Passcode_Submit(s32 arg0);
 s16 Title_GetTextWidth(s32 arg0);
 void *Passcode_Reset(void);
 void ui_screen_options_slider_create(s32 arg0, u8 arg1);
-Sprite_u74 *ui_screen_options_slider_alloc(s32 arg0, s16 arg1, s16 arg2);
+FadeSprite *ui_screen_options_slider_alloc(s32 arg0, s16 arg1, s16 arg2);
 void ui_screen_options_slider_update(s32 arg0, f32 arg1, f32 arg2, u8 arg3);
 void Tally_SetFontAlpha(f32 arg0, f32 unused1);
-Unk800bc084 *Credits_Alloc(void);
-void credits_scroll_buffers_alloc(Unk800bc158 *arg0);
-void Credits_Free(Unk800bc1fc *arg0);
+CreditsAllocObj *Credits_Alloc(void);
+void credits_scroll_buffers_alloc(CreditsScrollBufs *arg0);
+void Credits_Free(CreditsFreeBufs *arg0);
 void Medal_UpdateFade(f32 arg0, u8 arg1);
 void Title_SetFontAlpha(f32 arg0);
 void Menu_SetPending(void *arg0, s32 arg1);
@@ -2912,16 +2820,16 @@ static const char s_cr_942c[] = "\x06";
 void Title_UpdateTransition(u8 *arg0, f32 arg1) {
     extern void Font_SetLayerAlpha(s32, s32, u8);
     extern f32 Font_CentreLayer(u16, u16, f32);
-    extern FontLayer_u1 *Font_GetLayer(s32, s32);
+    extern FontLayerScaleColor *Font_GetLayer(s32, s32);
     extern void *Font_SetText(s32, void *, s32, s32, s32);
-    extern Color4_u1 g_TitleBlack;
-    extern Color4_u1 g_TitlePale;
+    extern Color4 g_TitleBlack;
+    extern Color4 g_TitlePale;
 
     u8 isPal = Frontend_IsLowMemory();
 
     if (arg0[4] == 0) {
-        FontLayer_u1 *l1;
-        FontLayer_u1 *l2;
+        FontLayerScaleColor *l1;
+        FontLayerScaleColor *l2;
         Font_SetText(8, isPal ? (char *)s_cr_9428 : (char *)s_cr_942c, 1, isPal ? -0x41 : -0x4B, isPal ? -0xBE : -0xC1);
         Font_SetText(8, (char *)s_cr_9428, 2, -0x46, -0x93);
         l1 = Font_GetLayer(8, 1);
@@ -2954,7 +2862,7 @@ void Title_CreateLogo(void) {
     extern s32 g_TitleLogoBackdrop;
     extern s32 g_TitleSkywalkerHead;
     extern Sprite g_TitleLogoShadowLayer;
-    extern Unk80121710 g_GameInfo;
+    extern GameInfoProgress g_GameInfo;
 
     char buf[16];
     Sprite *s;
@@ -3014,7 +2922,7 @@ void SaveSlots_Load(void) {
     extern s32 Backdrop_CopyTileIds(s32, s32, u16);
     extern s32 g_TitleSheetBackdrop;
     extern s8 g_TitleCardSel;
-    extern SaveSlot_u3 g_TitleSaveSlots[3];
+    extern SaveSlotState g_TitleSaveSlots[3];
 
     char buf[0x20];
     u8 info[0x18];
@@ -3231,17 +3139,17 @@ u8 SaveSlots_GetSlotIndex(SaveMenu *m) {
 }
 
 void SaveSlots_Update(f32 arg0) {
-    extern Layer_u8 *Backdrop_GetLayer(void *);
-    extern SaveCard_u8 g_TitleSaveSlots[3];
+    extern SaveCardLayer *Backdrop_GetLayer(void *);
+    extern SaveCardLayout g_TitleSaveSlots[3];
 
     u32 i;
-    SaveCard_u8 *c;
+    SaveCardLayout *c;
 
     if (g_TitleCardSpeed > 0.0f) {
         arg0 -= 0.33333334f;
     }
     for (i = 0; i < 3; i++) {
-        Layer_u8 *l;
+        SaveCardLayer *l;
         f32 ang;
 
         c = &g_TitleSaveSlots[i];
@@ -3314,7 +3222,7 @@ void Title_InitGoldMedals(void) {
     extern s32 g_TitleFrontendPool;
     extern s32 g_TitleFrontendPool2;
     extern s32 g_TitleHsHiddenPool;
-    extern HalView_u10 g_TitleView;
+    extern HalViewInit g_TitleView;
     extern s32 g_TitleSpeechQueue;
     extern s32 g_TitleInfoGlow;
 
@@ -3405,15 +3313,15 @@ static const char s_cr_95e4[] = "helmet";
 static const char s_cr_95ec[] = "layer_0";
 static const char s_cr_95f4[] = "layer_%d";
 
-void TitleText_Draw(HalView_u12 *view, f32 alpha) {
-    extern u32 dl_segment_begin(HalView_u12 *);
+void TitleText_Draw(HalViewMtx *view, f32 alpha) {
+    extern u32 dl_segment_begin(HalViewMtx *);
     extern s32 frame_counter_reset(void);
     extern s32 vec3_add_inplace(HalMatrix *, f32, f32, f32);
     extern s32 sincos_rotate_buffer_scaled(HalMatrix *, f32);
     extern s32 rot_matrix_angle_neg_call(HalMatrix *, f32);
     extern s32 hal_MtxSetScale(HalMatrix *, f32, f32, f32);
     extern s32 sprintf(char *, void *, ...);
-    extern Node_u12 *hob_inst_find_node_by_name(s32, char *, s32);
+    extern HalMtxNode *hob_inst_find_node_by_name(s32, char *, s32);
 
     char name[16];
     HalMatrix mtx;
@@ -3428,7 +3336,7 @@ void TitleText_Draw(HalView_u12 *view, f32 alpha) {
         rot_matrix_angle_neg_call(&mtx, __sinf(g_TitleFrontendTimer / 35.0f) * 4.5f);
         vec3_add_inplace(&mtx, 0.0f, 0.1f, 2.41421008f);
         for (i = 0; i < 2; i++) {
-            Node_u12 *node;
+            HalMtxNode *node;
             sprintf(name, (char *)s_cr_95f4, 1 - i);
             node = hob_inst_find_node_by_name(g_TitleHelmetInst, name, 0);
             node->mtx = mtx;
@@ -3445,7 +3353,7 @@ void TitleText_Draw(HalView_u12 *view, f32 alpha) {
         frame_counter_reset();
         view->root = NULL;
         for (i = 0; i < 2; i++) {
-            Node_u12 *node;
+            HalMtxNode *node;
             sprintf(name, (char *)s_cr_95f4, 3 - i);
             node = hob_inst_find_node_by_name(g_TitleHelmetInst, name, 0);
             node->mtx = mtx;
@@ -3557,20 +3465,20 @@ void Title_UpdateLogoFade(void *arg0, f32 arg1, f32 unused2) {
     extern s32 rot_matrix_angle_neg_call(void *, f32);
     extern s32 rot_matrix_angle_fill(void *, f32);
     extern s32 hal_MtxSetScale(void *, f32, f32, f32);
-    extern ModelInst_u15 *g_TitleRebelLogoInsts[];
-    extern SaveSlot_u15 g_TitleSaveSlots[];
+    extern ModelInstMtx *g_TitleRebelLogoInsts[];
+    extern SaveSlotScroll g_TitleSaveSlots[];
 
     u8 i;
 
     if (arg1 > 0.05f) {
         for (i = 0; i < 3; i++) {
-            SaveSlot_u15 *s = &g_TitleSaveSlots[i];
+            SaveSlotScroll *s = &g_TitleSaveSlots[i];
             if (s->active != 0) {
                 f32 sc = arg1 * 0.4f * s->f08 * s->f18 * s->f1C;
                 if (sc > 0.005f) {
                     f32 tx = ((f32)s->x + 128.0f) * 0.0352f;
                     f32 ty = (((f32)s->y + 160.0f) * 0.02842f) - 2.3f;
-                    ModelInst_u15 *inst = g_TitleRebelLogoInsts[i];
+                    ModelInstMtx *inst = g_TitleRebelLogoInsts[i];
                     void *mtx = inst->mtx;
                     Node *n;
                     f32 ang;
@@ -3596,17 +3504,17 @@ void Title_UpdateLogoFade(void *arg0, f32 arg1, f32 unused2) {
     }
 }
 
-MenuPage_u16 *DeviceText(u8 page, u8 arg1, u8 arg2) {
+MenuPageLayout *DeviceText(u8 page, u8 arg1, u8 arg2) {
     extern void name_table_entry_walk(char *, char *);
     extern s32 strlen(const char *);
     extern char *string_table_get(u16);
     extern void Font_SetLayerAlpha(s32, s32, s32);
-    extern FontLayer_u16 *Font_GetLayer(s32, s32);
+    extern FontLayerPos *Font_GetLayer(s32, s32);
     extern void Font_SetText(s32, const char *, s32, s16, s16);
     extern void Font_SetLayerColour(s32, s32, void *);
     extern s32 sprintf(char *, const char *, ...);
     extern u8 g_TitleGold[];
-    extern GalleryEntry_u16 g_TitleBiographyDefs[];
+    extern GalleryEntryTitle g_TitleBiographyDefs[];
     extern CodeEntry g_JukeboxSongs[];
 
     u8 i;
@@ -3614,8 +3522,8 @@ MenuPage_u16 *DeviceText(u8 page, u8 arg1, u8 arg2) {
     g_TitleMenuLayout.backPage = page;
     g_TitleMenuLayout.pageId = page;
     g_TitleMenuLayout.baseY = 0x28;
-    g_TitleMenuLayout.unkA4 = 0;
-    g_TitleMenuLayout.unkAC = 0;
+    g_TitleMenuLayout.fadeTimer = 0;
+    g_TitleMenuLayout.hintText = 0;
     for (i = 0; i < 8; i++) {
         g_TitleMenuLayout.offset[i].x = 0;
         g_TitleMenuLayout.offset[i].y = 0;
@@ -3974,7 +3882,7 @@ MenuPage_u16 *DeviceText(u8 page, u8 arg1, u8 arg2) {
     Font_SetText(5, g_TitleMenuLayout.title, 9, g_TitleMenuLayout.titleOffX - 0x100, (s16)(g_TitleMenuLayout.baseY - 0x48) - g_TitleMenuLayout.count * 0x12 + g_TitleMenuLayout.titleOffY);
     Font_SetLayerColour(5, 9, g_TitleGold);
     {
-        FontLayer_u16 *l = Font_GetLayer(5, 9);
+        FontLayerPos *l = Font_GetLayer(5, 9);
         g_TitleMenuLayout.titleX = l->x;
         g_TitleMenuLayout.titleY = l->y;
     }
@@ -3988,8 +3896,8 @@ MenuPage_u16 *DeviceText(u8 page, u8 arg1, u8 arg2) {
 
 u8 Menu_FindItem(u8 arg0, Menu *arg1, u8 arg2, u8 arg3, u8 arg4) {
     extern void *string_table_get(u16);
-    extern OptDef_u17 g_TitleMenuOptionDefs[7];
-    extern Unk80121710_u17 g_GameInfo;
+    extern OptDefFind g_TitleMenuOptionDefs[7];
+    extern GameInfoFlags g_GameInfo;
 
     u32 i;
     u8 out = arg3;
@@ -4020,12 +3928,12 @@ u8 Menu_FindItem(u8 arg0, Menu *arg1, u8 arg2, u8 arg3, u8 arg4) {
     return out;
 }
 
-void Menu_Update(Menu_u18 *m, f32 dt, f32 b, u8 c, u8 d) {
+void Menu_Update(MenuUpdateState *m, f32 dt, f32 b, u8 c, u8 d) {
     extern void c_memcpy(void *, void *, u32);
     extern void Font_SetLayerAlpha(s32, u16, u8);
-    extern FontLayer_u18 *Font_GetLayer(s32, u16);
+    extern FontLayerMenu *Font_GetLayer(s32, u16);
     extern void Font_SetLayerColour(s32, u16, u8 *);
-    extern FontLayer_u18 *Backdrop_GetLayer(void *);
+    extern FontLayerMenu *Backdrop_GetLayer(void *);
     extern u8 g_TitleBlack[4];
     extern u8 g_TitleGold[4];
     extern void *g_TitleBackdrop;
@@ -4036,7 +3944,7 @@ void Menu_Update(Menu_u18 *m, f32 dt, f32 b, u8 c, u8 d) {
     f32 slide;
     u8 alpha;
     u16 i;
-    FontLayer_u18 *l;
+    FontLayerMenu *l;
 
     m->phase += 2.0f * dt;
     r = (s16)(s32)((f32)g_TitleGold[0] + b * __sinf(m->phase * 3.1415927f + 3.1415927f) * 20.0f - 20.0f);
@@ -4062,7 +3970,7 @@ void Menu_Update(Menu_u18 *m, f32 dt, f32 b, u8 c, u8 d) {
         slide += 50.0f;
         if (m->screen == 8) {
             f32 v;
-            FontLayer_u18 *bl2;
+            FontLayerMenu *bl2;
             v = (1.0f - math_ease_in_out_quad((g_TitleBiographyTurning != 0) ? 1.0f : b) / 1.75f) * 255.0f;
             bl2 = Backdrop_GetLayer(g_TitleBackdrop);
             bl2->flags |= 2;
@@ -4101,8 +4009,8 @@ void Menu_Update(Menu_u18 *m, f32 dt, f32 b, u8 c, u8 d) {
     }
 
     if (m->shadow < 5.0f || b < 1.0f) {
-        FontLayer_u18 *dst;
-        FontLayer_u18 *src;
+        FontLayerMenu *dst;
+        FontLayerMenu *src;
         f32 off;
 
         m->shadow += dt * 14.0f;
@@ -4111,8 +4019,8 @@ void Menu_Update(Menu_u18 *m, f32 dt, f32 b, u8 c, u8 d) {
         }
         dst = Font_GetLayer(5, 10);
         src = Font_GetLayer(5, 9);
-        c_memcpy(dst, src, sizeof(FontLayer_u18));
-        do { do { if (((u32)dst << 1) & 1U) dst = (FontLayer_u18 *)0; } while (0); } while (0);
+        c_memcpy(dst, src, sizeof(FontLayerMenu));
+        do { do { if (((u32)dst << 1) & 1U) dst = (FontLayerMenu *)0; } while (0); } while (0);
         off = b * 5.0f;
         dst->x = src->x + off;
         dst->y = src->y + off;
@@ -4120,7 +4028,7 @@ void Menu_Update(Menu_u18 *m, f32 dt, f32 b, u8 c, u8 d) {
 
         dst = Font_GetLayer(5, 8);
         src = Font_GetLayer(5, m->selected);
-        c_memcpy(dst, src, sizeof(FontLayer_u18));
+        c_memcpy(dst, src, sizeof(FontLayerMenu));
         dst->x = src->x + m->shadow;
         dst->y = src->y + m->shadow;
         memcpy(dst->rgba, g_TitleBlack, 4);
@@ -4192,11 +4100,11 @@ void Menu_UpdatePending(void *arg0, f32 arg1) {
     }
 }
 
-void Menu_SetupConfirm(Menu_u20 *arg0, unsigned short arg1, u8 arg2)
+void Menu_SetupConfirm(MenuConfirmState *arg0, unsigned short arg1, u8 arg2)
 {
     extern void *string_table_get(s32);
     extern f32 Font_CentreLayer(s32, u16, f32);
-    extern FontLayer_u20 *Font_GetLayer(s32, u16);
+    extern FontLayerPos *Font_GetLayer(s32, u16);
     extern void *Font_SetText(s32, void *, u16, s16, s16);
 
   u32 i;
@@ -4222,7 +4130,7 @@ void Menu_SetupConfirm(Menu_u20 *arg0, unsigned short arg1, u8 arg2)
   {
     if (0x1C & ((u8) (1 << i)))
     {
-      FontLayer_u20 *l;
+      FontLayerPos *l;
       Font_SetText(5, arg0->text[i], i, arg0->pos[i].x - 0x100, arg0->pos[i].y + (arg0->baseY + (((s32) (i * 0x24)) - (arg0->count * 0x12))));
       Font_CentreLayer(5, i, arg0->scale[i]);
       l = Font_GetLayer(5, i);
@@ -4234,12 +4142,12 @@ void Menu_SetupConfirm(Menu_u20 *arg0, unsigned short arg1, u8 arg2)
   arg0->f9C = 0;
 }
 
-Menu_u21 *Menu_Setup(Menu_u21 *arg0) {
+MenuSetupState *Menu_Setup(MenuSetupState *arg0) {
     extern void c_memcpy(void *, void *, s32);
     extern void *string_table_get(s32);
     extern void Font_SetLayerAlpha(s32, u16, s32);
     extern f32 Font_CentreLayer(s32, u16, f32);
-    extern FontLayer_u21 *Font_GetLayer(s32, u16);
+    extern FontLayerPos *Font_GetLayer(s32, u16);
     extern void *Font_SetText(s32, void *, u16, s16, s16);
 
     u32 i;
@@ -4266,7 +4174,7 @@ Menu_u21 *Menu_Setup(Menu_u21 *arg0) {
     m = 7;
     for (i = 0; i < arg0->count; i++) {
         if (m & (1 << i)) {
-            FontLayer_u21 *l;
+            FontLayerPos *l;
             Font_SetText(5, arg0->text[i], i, arg0->pos[i].x - 0x100, arg0->pos[i].y + (arg0->baseY + ((s32)(i * 0x24) - (arg0->count * 0x12))));
             Font_CentreLayer(5, i, arg0->scale[i]);
             Font_SetLayerAlpha(5, i, 0);
@@ -4279,10 +4187,10 @@ Menu_u21 *Menu_Setup(Menu_u21 *arg0) {
     return &g_TitleMenuCopy;
 }
 
-void Menu_SetupDifficulty(Menu_u22 *arg0) {
+void Menu_SetupDifficulty(MenuDiffState *arg0) {
     extern void *string_table_get(s32);
     extern f32 Font_CentreLayer(s32, u16, f32);
-    extern FontLayer_u22 *Font_GetLayer(s32, u16);
+    extern FontLayerPos *Font_GetLayer(s32, u16);
     extern void *Font_SetText(s32, void *, u16, s16, s16);
 
     u32 i;
@@ -4305,7 +4213,7 @@ void Menu_SetupDifficulty(Menu_u22 *arg0) {
     arg0->scale[4] = 1.0f;
     for (i = 0; i < arg0->count; i++) {
         if ((u8)(1 << i) & 0x1F) {
-            FontLayer_u22 *l;
+            FontLayerPos *l;
             Font_SetText(5, arg0->text[i], i, arg0->pos[i].x - 0x100, arg0->pos[i].y + (arg0->baseY + ((s32)(i * 0x24) - (arg0->count * 0x12))));
             Font_CentreLayer(5, i, arg0->scale[i]);
             l = Font_GetLayer(5, i);
@@ -4319,7 +4227,7 @@ void Menu_SetupDifficulty(Menu_u22 *arg0) {
 void Menu_SetItemStates(OptMenu *m, u8 slot) {
     extern void *string_table_get(u16);
     extern void Font_SetText(s32, void *, u16, s32, s16);
-    extern OptDef_u23 g_TitleMenuOptionDefs[];
+    extern OptDefState g_TitleMenuOptionDefs[];
     extern SaveGlobal g_GameInfo;
 
     u32 i;
@@ -4409,7 +4317,7 @@ StarField *Starfield_Create(void) {
     extern void *heap_alloc(s32, s32);
     extern s32 mem_fill_byte_fast(void *, s32, s32);
     extern void hal_MtxIdentity(void *);
-    extern Color4_u25 g_TitleWhite;
+    extern Color4 g_TitleWhite;
 
     StarField *sf;
     u32 i;
@@ -4446,7 +4354,7 @@ void Starfield_BuildMesh(Star *s) {
     s32 startCol = 0;
     s32 step = 0;
     u32 numTiles = 0;
-    StarMesh_u26 *m = s->mesh;
+    StarfieldMesh *m = s->mesh;
     TileSurf *shown = s->shown->surf;
     TileSurf *next = s->next->surf;
     f32 x0 = 0.0f;
@@ -4811,7 +4719,7 @@ void ControlDiagram_SetLabels(KeyEntry *entries, u8 preset) {
     Font_SetLayoutMode(2, 0x200, 0);
 }
 
-void ui_screen_controller_fade_nodes(ListNode **head, CtrlBtn_u29 *btns, f32 t) {
+void ui_screen_controller_fade_nodes(ListNode **head, CtrlBtnFade *btns, f32 t) {
     extern void Font_SetLayerAlpha(s32, s32, u8);
 
     u32 i;
@@ -4820,7 +4728,7 @@ void ui_screen_controller_fade_nodes(ListNode **head, CtrlBtn_u29 *btns, f32 t) 
         u8 alphaB = (u8)((math_ease_in_out_quad(t) * 0.35f) * 255.0f);
         u8 alphaA = (u8)((math_ease_in_out_quad(t) * 0.65f) * 255.0f);
         for (i = 0; i < 14; i++) {
-            Quad34_u29 *q = &btns[i].q1;
+            CtrlBtnQuadAlpha *q = &btns[i].q1;
             q->a0 = q->a1 = q->a2 = q->a3 = alphaB;
             q = &btns[i].q0;
             q->a0 = q->a1 = q->a2 = q->a3 = alphaA;
@@ -4843,7 +4751,7 @@ void ui_screen_controller_fade_nodes(ListNode **head, CtrlBtn_u29 *btns, f32 t) 
     Font_SetLayerAlpha(8, 0, (u8)(t * 254.0f));
 }
 
-Obj1504 *ui_passcode_wheel_init(void) {
+PasscodeWheelObj *ui_passcode_wheel_init(void) {
     extern void *heap_alloc(s32, s32);
     extern void mem_fill_byte_fast(void *, s32, s32);
     extern void hal_MtxIdentity(void *);
@@ -4851,7 +4759,7 @@ Obj1504 *ui_passcode_wheel_init(void) {
     extern Rgba g_TitleLightBlue;
     extern u8 *g_TitleWheelLetters;
 
-    Obj1504 *obj;
+    PasscodeWheelObj *obj;
     s32 i;
 
     obj = heap_alloc(0x1504, 0);
@@ -4986,7 +4894,7 @@ void ui_passcode_glyph_update(RingObj *obj, u8 idx, f32 scale) {
     obj->flags |= 0x40;
 }
 
-u8 ui_passcode_wheel_update(HalView_u32 *view, WheelObj_u32 *w, u8 pad, f32 alpha, f32 dt, u8 active, u16 menuId, u8 pulse) {
+u8 ui_passcode_wheel_update(WheelHalView *view, PasscodeWheelState *w, u8 pad, f32 alpha, f32 dt, u8 active, u16 menuId, u8 pulse) {
     extern void c_memcpy(void *, void *, s32);
     extern s32 vec3_add_inplace(HalMatrix *, f32, f32, f32);
     extern s32 sincos_rotate_buffer_scaled(HalMatrix *, f32);
@@ -5115,17 +5023,17 @@ u8 ui_passcode_wheel_update(HalView_u32 *view, WheelObj_u32 *w, u8 pad, f32 alph
     return idx;
 }
 
-u16 Title_StepConfirm(u8 reset, u16 retVal, f32 dt, Menu_u33 *menu, f32 fade, u8 pad) {
+u16 Title_StepConfirm(u8 reset, u16 retVal, f32 dt, MenuConfirmPrompt *menu, f32 fade, u8 pad) {
     extern char *string_table_get(u16);
     extern u32 Input_GetMenuKeys(u8);
     extern s32 pad_button_states_clear(u8, s32);
     extern void Font_SetLayerAlpha(u16, u8, u8);
     extern f32 Font_CentreLayer(u16, u16, f32);
-    extern FontLayer_u33 *Font_GetLayer(u16, u16);
+    extern FontLayerAlpha *Font_GetLayer(u16, u16);
     extern void *Font_SetText(u16, char *, u16, s16, s16);
     extern s32 sndFXStart(s32, s32, s32);
     extern s8 g_TitleCardSel;
-    extern SaveSlot_u33 g_TitleSaveSlots[3];
+    extern SaveSlotConfirm g_TitleSaveSlots[3];
 
     u8 i;
 
@@ -5164,7 +5072,7 @@ u16 Title_StepConfirm(u8 reset, u16 retVal, f32 dt, Menu_u33 *menu, f32 fade, u8
                 menu->scale[2] = 1.2f;
                 for (j = 0; j < menu->count; j++) {
                     if ((u8)(1 << j) & 4) {
-                        FontLayer_u33 *fl;
+                        FontLayerAlpha *fl;
                         Font_SetText(5, menu->text[j], j, menu->pos[j].x - 0x100, (s16)(menu->pos[j].y + (menu->baseY + ((j * 0x24) - (menu->count * 0x12)))));
                         Font_CentreLayer(5, j, menu->scale[j]);
                         fl = Font_GetLayer(5, j);
@@ -5233,22 +5141,22 @@ u16 Title_StepConfirm(u8 reset, u16 retVal, f32 dt, Menu_u33 *menu, f32 fade, u8
     return retVal;
 }
 
-void Passcode_Screen(HighScoreRecord *table, HighScoreState_u34 *h_state, u8 player, f32 dt, f32 fade, u8 keys) {
+void Passcode_Screen(HighScoreRecord *table, HighScoreScreenState *h_state, u8 player, f32 dt, f32 fade, u8 keys) {
     extern s32 strlen(const char *);
     extern char *string_table_get(s32);
-    extern void LayerPool_SetVisible(s32, FontLayer_u34 *, s32);
-    extern void LayerPool_SetPriority(s32, FontLayer_u34 *, s32);
+    extern void LayerPool_SetVisible(s32, FontLayerFull *, s32);
+    extern void LayerPool_SetPriority(s32, FontLayerFull *, s32);
     extern u32 Input_GetMenuKeys(u8);
     extern void Font_SetLayerAlpha(s32, u16, s32);
     extern void Font_CentreLayer(s32, u16, f32);
-    extern FontLayer_u34 *Font_GetLayer(s32, u16);
+    extern FontLayerFull *Font_GetLayer(s32, u16);
     extern void Font_SetText(s32, const char *, u16, s16, s16);
     extern void Font_SetLayoutMode(s32, s32, s32);
     extern void Font_SetLayerColour(s32, u16, u8 *);
     extern void Font_SetTabStops(s32, u16 *, s32);
     extern void Font_ClearTabStops(s32);
     extern void sndFXStart(s32, s32, s32);
-    extern FontLayer_u34 *Backdrop_GetLayer(s32);
+    extern FontLayerFull *Backdrop_GetLayer(s32);
     extern s32 sprintf(char *, const char *, ...);
     extern SaveStruct g_GameInfo;
     extern u8 g_TitlePale[];
@@ -5329,7 +5237,7 @@ void Passcode_Screen(HighScoreRecord *table, HighScoreState_u34 *h_state, u8 pla
         Font_ClearTabStops(8);
         Font_ClearTabStops(5);
         for (k = 0; k < 5; k++) {
-            FontLayer_u34 *l = Font_GetLayer(0xB, k + 1);
+            FontLayerFull *l = Font_GetLayer(0xB, k + 1);
             h_state->posX[k] = l->x;
             h_state->posY[k] = l->y;
             l = Font_GetLayer(5, k + 2);
@@ -5401,7 +5309,7 @@ void Passcode_Screen(HighScoreRecord *table, HighScoreState_u34 *h_state, u8 pla
 
     for (k = 0; k < 5; k++) {
         f32 off = math_ease_in_out_quad(1.0f - (amp * fade) / 254.0f) * 350.0f;
-        FontLayer_u34 *l;
+        FontLayerFull *l;
         if (h_state->phase == 3) {
             off = -off;
         }
@@ -5428,7 +5336,7 @@ void Passcode_Screen(HighScoreRecord *table, HighScoreState_u34 *h_state, u8 pla
     }
 
     if (g_GameInfo.rank != 0) {
-        FontLayer_u34 *l = Backdrop_GetLayer(g_TitleHsCursor);
+        FontLayerFull *l = Backdrop_GetLayer(g_TitleHsCursor);
         s32 row = g_GameInfo.rank - 1;
         if (row >= h_state->first && row < h_state->first + 5) {
             l->flags |= 3;
@@ -5489,14 +5397,14 @@ void Title_Run(u8 pad, s32 stats, u8 level, u8 mode) {
     extern s32 ring_cursor_zeroer(void);
     extern s32 dl_frame_seal(void);
     extern s32 frame_post_seal_gc(void);
-    extern u32 dl_segment_begin(HalView_u36 *);
+    extern u32 dl_segment_begin(TallyHalView *);
     extern s32 dc0_retry_wait(void);
     extern s32 frame_counter_reset(void);
     extern s32 attract_state_word_set_b(s32);
     extern s32 sprintf(char *, void *, ...);
-    extern void ui_layer_list_insert_sorted(s32, Sprite_u36 *, s32);
+    extern void ui_layer_list_insert_sorted(s32, TallySprite *, s32);
     extern void *LayerPool_BuildDrawList(s32);
-    extern s32 LayerPool_SetVisible(s32, Sprite_u36 *, s32);
+    extern s32 LayerPool_SetVisible(s32, TallySprite *, s32);
     extern s32 speech_shutdown(void);
     extern s32 pad_button_states_update(void);
     extern u32 Input_GetMenuKeys(u8);
@@ -5504,7 +5412,7 @@ void Title_Run(u8 pad, s32 stats, u8 level, u8 mode) {
     extern s32 sndFXStart(s32, s32, s32);
     extern s32 backdrop_jpeg_create(char *, s32, s32, s32, s32, s32);
     extern void Backdrop_SetPosition(s32, s16, s16);
-    extern Sprite_u36 *Backdrop_GetLayer(s32);
+    extern TallySprite *Backdrop_GetLayer(s32);
     extern void jpeg_stream_stop(void);
     extern u8 SpeechQueue_Update(s32, f32);
     extern void Scroller_RequestStop(s32);
@@ -5512,12 +5420,12 @@ void Title_Run(u8 pad, s32 stats, u8 level, u8 mode) {
     extern s32 g_TitleSongSeq;
     extern s32 g_TitleFrontendPool;
     extern s32 g_TitleFrontendPool2;
-    extern HalView_u36 g_TitleView;
+    extern TallyHalView g_TitleView;
     extern s32 g_TitleMedalInst;
     extern s32 g_TitleBackdrop;
     extern s32 g_TitleSpeechQueue;
-    extern Sprite_u36 *g_TitleMedalShadow2Layer;
-    extern Sprite_u36 *g_TallyResultLayer;
+    extern TallySprite *g_TitleMedalShadow2Layer;
+    extern TallySprite *g_TallyResultLayer;
 
     char buf[16];
     Songs4 songs;
@@ -5713,23 +5621,23 @@ void Medal_LoadModel(void *unused0) {
     RebelLogo_Load(0, 1);
 }
 
-void Medal_Update(HalView_u38 *view, f32 alpha, f32 t, f32 phase) {
+void Medal_Update(MedalHalView *view, f32 alpha, f32 t, f32 phase) {
     extern s32 vec3_add_inplace(HalMatrix *, f32, f32, f32);
     extern s32 matrix_scale_mul(HalMatrix *, f32, f32, f32);
     extern s32 sincos_rotate_buffer_scaled(HalMatrix *, f32);
     extern s32 rot_matrix_angle_neg_call(HalMatrix *, f32);
     extern s32 rot_matrix_angle_fill(HalMatrix *, f32);
     extern s32 hal_MtxSetScale(HalMatrix *, f32, f32, f32);
-    extern f32 hal_VecNormalize(Vec3_u38 *);
+    extern f32 hal_VecNormalize(Vec3 *);
     extern s32 sprintf(char *, void *, ...);
-    extern Node_u38 *hob_inst_find_node_by_name(ModelInst_u38 *, char *, s32);
-    extern void Model_SetDrawFlags(ModelInst_u38 *, s32, s32, s32);
-    extern HalLight_u38 g_TitleMedalLights[2];
-    extern ModelInst_u38 *g_TitleMedalInst;
+    extern HalMtxNode *hob_inst_find_node_by_name(MedalModelInst *, char *, s32);
+    extern void Model_SetDrawFlags(MedalModelInst *, s32, s32, s32);
+    extern MedalHalLight g_TitleMedalLights[2];
+    extern MedalModelInst *g_TitleMedalInst;
     extern s32 g_TitleMedalLayerObj[3];
 
     char name[16];
-    Vec3_u38 pos;
+    Vec3 pos;
     HalMatrix mtx;
     f32 s;
     u8 i;
@@ -5762,7 +5670,7 @@ void Medal_Update(HalView_u38 *view, f32 alpha, f32 t, f32 phase) {
         rot_matrix_angle_fill(&mtx, math_ease_in_out_quad(phase) * 360.0f);
         vec3_add_inplace(&mtx, 0.0f, 0.0f, 15.0f);
         for (i = 0; i < 3; i++) {
-            Node_u38 *node;
+            HalMtxNode *node;
             sprintf(name, (char *)s_cr_95f4, 2 - i);
             node = hob_inst_find_node_by_name(g_TitleMedalInst, name, 0);
             node->mtx = mtx;
@@ -5779,8 +5687,8 @@ void Medal_Update(HalView_u38 *view, f32 alpha, f32 t, f32 phase) {
 }
 
 void craft_cfg_init_default(s32 arg0, u8 arg1) {
-    extern UnkLight g_TitleRebelLights;
-    extern UnkLight g_TitleMedalLights;
+    extern TitleLightPair g_TitleRebelLights;
+    extern TitleLightPair g_TitleMedalLights;
 
     switch (arg1) {
     case 0:
@@ -5822,13 +5730,13 @@ static const char s_cr_9bd0[] = "rebel_sh";
 static const char s_cr_9bdc[] = "medal_sh";
 
 void Medal_SetShadow(u8 arg0) {
-    extern void ui_layer_list_insert_sorted(s32, Layer_u40 *, s32);
+    extern void ui_layer_list_insert_sorted(s32, MedalLayer *, s32);
     extern s32 backdrop_load_tiled(char *, s32, s32, s32);
-    extern Layer_u40 *Backdrop_GetLayer(s32);
+    extern MedalLayer *Backdrop_GetLayer(s32);
     extern s32 g_TitleFrontendPool;
     extern s32 g_TitleFrontendPool2;
-    extern Layer_u40 *g_TitleMedalShadowLayer;
-    extern Layer_u40 *g_TitleMedalShadow2Layer;
+    extern MedalLayer *g_TitleMedalShadowLayer;
+    extern MedalLayer *g_TitleMedalShadow2Layer;
 
     g_TitleMedalShadowBackdrop = backdrop_load_tiled(arg0 ? (char *)s_cr_9bd0 : (char *)s_cr_9bdc, 0x40, 0x40, 1);
     g_TitleMedalShadowLayer = Backdrop_GetLayer(g_TitleMedalShadowBackdrop);
@@ -5859,13 +5767,13 @@ static const char s_cr_9c30[] = "%s_f";
 void Tally_ShowResult(u8 arg0) {
     extern s32 name_table_entry_walk(char *, const char *);
     extern s32 sprintf(char *, void *, ...);
-    extern void ui_layer_list_insert_sorted(s32, Sprite_u41 *, s32);
-    extern void LayerPool_SetVisible(s32, Sprite_u41 *, s32);
+    extern void ui_layer_list_insert_sorted(s32, ResultSprite *, s32);
+    extern void LayerPool_SetVisible(s32, ResultSprite *, s32);
     extern s32 backdrop_load_tiled(char *, s32, s32, s32);
-    extern Sprite_u41 *Backdrop_GetLayer(s32);
+    extern ResultSprite *Backdrop_GetLayer(s32);
     extern s32 g_TitleFrontendPool;
-    extern Sprite_u41 *g_TallyResultLayer;
-    extern Unk80121710_u41 g_GameInfo;
+    extern ResultSprite *g_TallyResultLayer;
+    extern GameInfoLang g_GameInfo;
 
     char buf[32];
     StrArr4 names = s_cr_9c08;
@@ -6082,30 +5990,30 @@ void ui_credits_run(void) {
     extern s32 ring_cursor_zeroer(void);
     extern s32 dl_frame_seal(void);
     extern s32 frame_post_seal_gc(void);
-    extern u32 dl_segment_begin(HalView_u43 *);
+    extern u32 dl_segment_begin(ResultHalView *);
     extern s32 dc0_retry_wait(void);
     extern s32 frame_counter_reset(void);
-    extern void ui_layer_list_insert_sorted(s32, Sprite_u43 *, s32);
+    extern void ui_layer_list_insert_sorted(s32, MedalBarSprite *, s32);
     extern void *LayerPool_BuildDrawList(s32);
-    extern void LayerPool_SetVisible(s32, Sprite_u43 *, s32);
+    extern void LayerPool_SetVisible(s32, MedalBarSprite *, s32);
     extern s32 pad_button_states_update(void);
     extern void sndSeqVolume(s32, s32, s32, s32);
     extern s32 sndRemoveStudioInput(void);
     extern s32 backdrop_load_tiled(void *, s32, s32, s32);
     extern s32 backdrop_jpeg_create(void *, s32, s32, s32, s32, s32);
     extern void Backdrop_SetPosition(s32, s16, s16);
-    extern Sprite_u43 *Backdrop_GetLayer(s32);
+    extern MedalBarSprite *Backdrop_GetLayer(s32);
     extern void jpeg_stream_stop(void);
-    extern void Fade_Begin(s32, HalView_u43 *, f32);
-    extern u8 Fade_Update(s32, HalView_u43 *, f32);
-    extern void Fade_End(s32, HalView_u43 *);
+    extern void Fade_Begin(s32, ResultHalView *, f32);
+    extern u8 Fade_Update(s32, ResultHalView *, f32);
+    extern void Fade_End(s32, ResultHalView *);
     extern s32 sndSeqPlay(s32, s32, void *, s32);
     extern s32 g_TitleSongSeq;
     extern s32 g_TitleFrontendPool;
     extern s32 g_TitleFrontendPool2;
-    extern HalView_u43 g_TitleView;
+    extern ResultHalView g_TitleView;
     extern s32 g_TitleBackdrop;
-    extern Sprite_u43 *g_TitleMedalShadow2Layer;
+    extern MedalBarSprite *g_TitleMedalShadow2Layer;
 
     u8 musicStarted;
     u8 done;
@@ -6212,7 +6120,7 @@ void Credits_InitState(void) {
     extern void hal_MtxIdentity(void *);
     extern s32 g_TitleFrontendPool;
     extern s32 g_TitleFrontendPool2;
-    extern HalView_u44 g_TitleView;
+    extern HalViewInit g_TitleView;
 
     g_TitleView.f10 = 0x280;
     g_TitleView.f14 = 0x12C;
@@ -6309,7 +6217,7 @@ void credits_update(CreditsCtx *ctx, f32 fade, f32 dt) {
 
 u32 credits_layout_page(Credits *c) {
     extern f32 Font_CentreLayer(s32, u16, f32);
-    extern FontLayer_u46 *Font_GetLayer(s32, u16);
+    extern FontLayerCredits *Font_GetLayer(s32, u16);
     extern void Font_SetText(s32, u8 *, u16, s16, s16);
     extern void Font_SetLayoutMode(s32, s32, s32);
 
@@ -6328,7 +6236,7 @@ u32 credits_layout_page(Credits *c) {
     f32 minY;
     f32 maxY;
     u32 i;
-    FontLayer_u46 *l;
+    FontLayerCredits *l;
     u8 ch;
 
     Font_SetLayoutMode(2, 0x280, 0);
@@ -6476,10 +6384,10 @@ u32 credits_layout_page(Credits *c) {
     return mask;
 }
 
-u8 credits_scroll_step(Credits_u47 *c, f32 dt) {
-    extern void LayerPool_SetVisible(void *, Layer_u47 *, s32);
+u8 credits_scroll_step(CreditsScrollState *c, f32 dt) {
+    extern void LayerPool_SetVisible(void *, LayerScale *, s32);
     extern void Font_CentreLayer(s32, u8, f32);
-    extern Layer_u47 *Font_GetLayer(s32, u8);
+    extern LayerScale *Font_GetLayer(s32, u8);
     extern void Font_SetText(s32, u8 *, u8, s16, s16);
     extern void Font_SetLayoutMode(s32, s32, s32);
     extern void *g_TitleFrontendPool;
@@ -6573,13 +6481,13 @@ u8 credits_scroll_step(Credits_u47 *c, f32 dt) {
     Font_SetLayoutMode(0x10, 0, 0);
     Font_SetText(9, c->leftBuf, 0, -7, (s16)firstY);
     {
-        Layer_u47 *l = Font_GetLayer(9, 0);
+        LayerScale *l = Font_GetLayer(9, 0);
         l->scaleX = l->scaleY = 0.5f;
     }
     Font_SetLayoutMode(1, 0, 0);
     Font_SetText(9, c->rightBuf, 1, 7, (s16)firstY);
     {
-        Layer_u47 *l = Font_GetLayer(9, 1);
+        LayerScale *l = Font_GetLayer(9, 1);
         l->scaleX = l->scaleY = 0.5f;
     }
     Font_SetLayoutMode(2, 0x280, 0);
@@ -6671,27 +6579,27 @@ void ui_legal_screen_run(void) {
     extern s32 ring_cursor_zeroer(void);
     extern s32 dl_frame_seal(void);
     extern s32 frame_post_seal_gc(void);
-    extern u32 dl_segment_begin(HalView_u49 *);
+    extern u32 dl_segment_begin(IntroHalView *);
     extern s32 dc0_retry_wait(void);
     extern s32 vec3_add_inplace(void *, f32, f32, f32);
     extern s32 sincos_rotate_buffer_scaled(void *, f32);
     extern s32 rot_matrix_angle_neg_call(void *, f32);
     extern s32 hal_MtxSetScale(void *, f32, f32, f32);
     extern void hob_model_load(void *, s32, s32, s32);
-    extern ModelInst_u49 *hob_inst_create(void *);
-    extern void Model_SetDrawFlags(ModelInst_u49 *, s32, s32, s32);
+    extern ModelInstMtx *hob_inst_create(void *);
+    extern void Model_SetDrawFlags(ModelInstMtx *, s32, s32, s32);
     extern void *LayerPool_BuildDrawList(s32);
     extern s32 pad_button_states_update(void);
     extern void Font_SetLayerAlpha(s32, u8, u8);
     extern s32 g_TitleFrontendPool;
-    extern HalView_u49 g_TitleView;
+    extern IntroHalView g_TitleView;
 
     f32 holdTime;
     f32 alpha;
     f32 wobble;
     f32 timer;
     f32 dt;
-    ModelInst_u49 *inst;
+    ModelInstMtx *inst;
     u8 state;
     u8 done;
     u8 i;
@@ -6807,7 +6715,7 @@ void ui_legal_screen_run(void) {
 void Intro_InitState(void) {
     extern void hal_MtxIdentity(void *);
     extern s32 g_TitleFrontendPool;
-    extern HalView_u50 g_TitleView;
+    extern HalViewInit g_TitleView;
 
     g_TitleView.f10 = 0x280;
     g_TitleView.f14 = 0x1E0;
@@ -6880,18 +6788,18 @@ void ui_jukebox_run(u8 pad) {
     extern void ring_cursor_zeroer(void);
     extern void dl_frame_seal(void);
     extern void frame_post_seal_gc(void);
-    extern void dl_segment_begin(HalView_u52 *);
+    extern void dl_segment_begin(JukeboxHalView *);
     extern void dc0_retry_wait(void);
     extern void frame_counter_reset(void);
     extern void attract_state_word_set_b(s32);
-    extern void ui_layer_list_insert_sorted(void *, FontLayer_u52 *, s32);
+    extern void ui_layer_list_insert_sorted(void *, FontLayerFull *, s32);
     extern void *LayerPool_BuildDrawList(void *);
-    extern void LayerPool_SetVisible(void *, FontLayer_u52 *, s32);
+    extern void LayerPool_SetVisible(void *, FontLayerFull *, s32);
     extern void speech_shutdown(void);
     extern void pad_button_states_update(void);
     extern u32 Input_GetMenuKeys(u8);
     extern void Font_CentreLayer(s32, u16, f32);
-    extern FontLayer_u52 *Font_GetLayer(s32, u16);
+    extern FontLayerFull *Font_GetLayer(s32, u16);
     extern void *Font_SetText(s32, char *, u16, s16, s16);
     extern void Font_SetLayerColour(s32, s32, u8 *);
     extern void sndSeqVolume(s32, s32, s32, s32);
@@ -6900,18 +6808,18 @@ void ui_jukebox_run(u8 pad) {
     extern void *backdrop_load_tiled(char *, s32, s32, s32);
     extern void *backdrop_jpeg_create(char *, s32, s32, s32, void *, s32);
     extern void Backdrop_SetPosition(void *, s16, s16);
-    extern FontLayer_u52 *Backdrop_GetLayer(void *);
+    extern FontLayerFull *Backdrop_GetLayer(void *);
     extern void jpeg_stream_stop(void);
     extern u8 g_TitlePale[3];
     extern SongEntry g_JukeboxSongs[];
     extern s32 g_TitleSongSeq;
     extern void *g_TitleFrontendPool;
     extern void *g_TitleFrontendPool2;
-    extern HalView_u52 g_TitleView;
+    extern JukeboxHalView g_TitleView;
     extern void *g_TitleBackdrop;
-    extern FontLayer_u52 *g_TitleMedalShadow2Layer;
+    extern FontLayerFull *g_TitleMedalShadow2Layer;
     extern HalNode g_EndingNode;
-    extern GameInfo_u52 g_GameInfo;
+    extern GameInfoJukebox g_GameInfo;
 
     u8 done;
     u8 songArmed;
@@ -6922,7 +6830,7 @@ void ui_jukebox_run(u8 pad) {
     f32 delay;
     f32 prevT;
     void *shuttle;
-    Menu_u52 *menu;
+    JukeboxMenu *menu;
     s32 pending;
     u32 songState;
     f32 t;
@@ -6973,7 +6881,7 @@ void ui_jukebox_run(u8 pad) {
         pad_button_states_update();
         g_TitleFrontendTimer += dt;
         if (!bgDone) {
-            FontLayer_u52 *bg;
+            FontLayerFull *bg;
             bgFade += dt * 3.0f;
             if (bgFade > 1.0f) {
                 bgFade = 1.0f;
@@ -7089,7 +6997,7 @@ void ui_jukebox_run(u8 pad) {
                         name_table_entry_walk(menu->items[1], g_JukeboxSongs[g_JukeboxSelectedIndex].name);
                         for (i = 0; i < menu->count; i++) {
                             if (((u8)(1 << i)) & 2) {
-                                FontLayer_u52 *l;
+                                FontLayerFull *l;
                                 Font_SetText(5, menu->items[i], (u16)i, (s16)(menu->pos[i].x - 0x100), (s16)(menu->pos[i].y + (menu->baseY + ((i * 0x24) - (menu->count * 0x12)))));
                                 Font_CentreLayer(5, (u16)i, menu->scale[i]);
                                 l = Font_GetLayer(5, (u16)i);
@@ -7243,7 +7151,7 @@ void Ending_LoadLevel(void) {
     extern void Font_SetLayoutMode(s32, s32, s32);
     extern s32 g_TitleFrontendPool;
     extern s32 g_TitleFrontendPool2;
-    extern HalView_u53 g_TitleView;
+    extern HalViewInit g_TitleView;
 
     g_TitleView.f10 = 0x200;
     g_TitleView.f14 = 0x12C;
@@ -7284,7 +7192,7 @@ void Ending_LoadLevel(void) {
 static const char s_cr_a0bc[] = "wngrot_a";
 static const char s_cr_a0c8[] = "wngrot_b";
 
-void actor_mission_obj_update_special(HalView_u54 *view, EndingRec *rec, f32 fade, f32 dt) {
+void actor_mission_obj_update_special(EndingHalView *view, EndingRec *rec, f32 fade, f32 dt) {
     extern s32 Rand_Next(void);
     extern s32 string_compare_strlen_bound(void *, char *);
     extern void hal_MtxIdentity(HalMatrix *);
@@ -7293,8 +7201,8 @@ void actor_mission_obj_update_special(HalView_u54 *view, EndingRec *rec, f32 fad
     extern s32 rot_matrix_angle_neg_call(HalMatrix *, f32);
     extern s32 rot_matrix_angle_fill(HalMatrix *, f32);
     extern s32 hal_MtxSetScale(HalMatrix *, f32, f32, f32);
-    extern ModelInst_u54 *hob_inst_create(char *);
-    extern s32 hob_inst_find_node_by_name(ModelInst_u54 *, void *, s32 *);
+    extern EndingModelInst *hob_inst_create(char *);
+    extern s32 hob_inst_find_node_by_name(EndingModelInst *, void *, s32 *);
     extern u32 Input_GetMenuKeys(s32);
     extern EndingModel g_EndingShuttleDefs[];
     extern EndingNode g_EndingNode;
@@ -7336,7 +7244,7 @@ void actor_mission_obj_update_special(HalView_u54 *view, EndingRec *rec, f32 fad
         break;
     case 1:
         if (rec->glow != NULL) {
-            Vec3_u54 pos;
+            Vec3 pos;
             pos.x = __cosf((g_TitleFrontendTimer * 1.1f * 3.1415927f) / 180.0f) * 0.4f;
             pos.y = __sinf((g_TitleFrontendTimer * 1.3f * 3.1415927f) / 180.0f) * 0.4f;
             pos.z = (__sinf((g_TitleFrontendTimer * 3.1415927f) / 180.0f) * 0.1f) + 8.0f;
@@ -7499,7 +7407,7 @@ void Credits_InitView(void) {
 void Frontend_FormatTitle(s32 arg0) {
     extern s32 sprintf(s32, void *, void *, void *);
     extern void *string_table_get(s32);
-    extern Unk80121710_u61 g_GameInfo;
+    extern GameInfoCtrlLang g_GameInfo;
 
     if (g_GameInfo.f06 == 2) {
         sprintf(arg0, "%s %s", string_table_get(0xC7), string_table_get(g_GameInfo.f05 + 0x93));
@@ -7511,7 +7419,7 @@ void Frontend_FormatTitle(s32 arg0) {
 void SaveSlots_SetColours(f32 arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4) {
     extern void Font_SetLayerAlpha(s32, u8, u8);
     extern s8 g_TitleCardSel;
-    extern Entry48 g_TitleSaveSlots[];
+    extern SaveSlotFadeRec g_TitleSaveSlots[];
 
     u8 i;
 
@@ -7574,17 +7482,17 @@ void Menu_Reset(void *arg0) {
     (*(s16 *)((s8 *)(arg0) + (0x98))) = 0;
 }
 
-void Menu_ShowItems(Menu_u66 *arg0, u32 arg1, u8 arg2) {
+void Menu_ShowItems(MenuSimpleLayout *arg0, u32 arg1, u8 arg2) {
     extern void Font_SetLayerAlpha(s32, u16, s32);
     extern f32 Font_CentreLayer(s32, u16, f32);
-    extern FontLayer_u66 *Font_GetLayer(s32, u16);
+    extern FontLayerPos *Font_GetLayer(s32, u16);
     extern void *Font_SetText(s32, void *, u16, s16, s16);
 
     u32 i;
 
     for (i = 0; i < arg0->count; i++) {
         if (arg1 & (1 << i)) {
-            FontLayer_u66 *l;
+            FontLayerPos *l;
             Font_SetText(5, arg0->text[i], i, arg0->pos[i].x - 0x100, arg0->pos[i].y + (arg0->baseY + ((s32)(i * 0x24) - (arg0->count * 0x12))));
             Font_CentreLayer(5, i, arg0->scale[i]);
             if (arg2 == 1) {
@@ -7646,7 +7554,7 @@ void Passcode_Submit(s32 arg0) {
 
 s16 Title_GetTextWidth(s32 arg0)
 {
-    extern Unk800bdc90 g_TitleBiographyDefs[];
+    extern BiographyDef g_TitleBiographyDefs[];
 
   u16 res = 0;
   u16 tmp0;
@@ -7676,16 +7584,16 @@ void ui_screen_options_slider_create(s32 arg0, u8 arg1) {
     (*(s8 *)((s8 *)(g_TitleSlider) + 0x74)) = 0;
 }
 
-Sprite_u74 *ui_screen_options_slider_alloc(s32 arg0, s16 arg1, s16 arg2) {
+FadeSprite *ui_screen_options_slider_alloc(s32 arg0, s16 arg1, s16 arg2) {
     extern void *heap_alloc(s32, s32);
     extern s32 mem_fill_byte_fast(void *, s32, s32);
     extern TexObj *Backdrop_GetLayer(s32);
 
-    Sprite_u74 *s;
-    Sprite_u74 *s1;
+    FadeSprite *s;
+    FadeSprite *s1;
     TexObj *tex;
 
-    s = (Sprite_u74 *)heap_alloc(0x78, 0);
+    s = (FadeSprite *)heap_alloc(0x78, 0);
     mem_fill_byte_fast(s, 0, 0x78);
     tex = Backdrop_GetLayer(arg0);
     s1 = s + 1;
@@ -7741,7 +7649,7 @@ void Tally_SetFontAlpha(f32 arg0, f32 unused1) {
     }
 }
 
-Unk800bc084 *Credits_Alloc(void) {
+CreditsAllocObj *Credits_Alloc(void) {
     extern void *heap_alloc(s32, s32);
     extern s32 mem_fill_byte_fast(void *, s32, s32);
     extern void *Font_GetLayer(s32, u8);
@@ -7750,10 +7658,10 @@ Unk800bc084 *Credits_Alloc(void) {
     extern s32 g_TitleFrontendPool;
 
     u8 i;
-    Unk800bc084 *obj;
+    CreditsAllocObj *obj;
     s32 v;
 
-    obj = (Unk800bc084 *)heap_alloc(0x64, 0);
+    obj = (CreditsAllocObj *)heap_alloc(0x64, 0);
     mem_fill_byte_fast(obj, 0, 0x64);
     Font_Load(g_TitleFrontendPool, 9, 0x12, 0x1000);
     Font_AddLayersToPool(9, 0x14);
@@ -7770,7 +7678,7 @@ Unk800bc084 *Credits_Alloc(void) {
     return obj;
 }
 
-void credits_scroll_buffers_alloc(Unk800bc158 *arg0) {
+void credits_scroll_buffers_alloc(CreditsScrollBufs *arg0) {
     extern void *heap_alloc(s32, s32);
 
     u8 i;
@@ -7786,7 +7694,7 @@ void credits_scroll_buffers_alloc(Unk800bc158 *arg0) {
     arg0->f5C = 18.5f;
 }
 
-void Credits_Free(Unk800bc1fc *arg0) {
+void Credits_Free(CreditsFreeBufs *arg0) {
     u8 i;
 
     heap_free(arg0->f18);
@@ -7797,10 +7705,10 @@ void Credits_Free(Unk800bc1fc *arg0) {
 }
 
 void Medal_UpdateFade(f32 arg0, u8 arg1) {
-    extern void LayerPool_SetVisible(s32, Sprite_u80 *, s32);
+    extern void LayerPool_SetVisible(s32, LayerScale *, s32);
     extern void Backdrop_SetPosition(s32, s16, s16);
     extern s32 g_TitleFrontendPool2;
-    extern Sprite_u80 *g_TitleMedalShadowLayer;
+    extern LayerScale *g_TitleMedalShadowLayer;
 
     if (arg0 > 0.05f) {
         f32 s = arg0 * 1.675f;
@@ -7849,7 +7757,7 @@ Shuttle *Ending_CreateShuttle(void) {
     extern s16 Rand_Next(void);
     extern void mem_fill_byte_fast(void *, s32, s32);
     extern void hob_model_load(s32, s32, s32, s32);
-    extern Entry10 g_EndingShuttleDefs[];
+    extern EndingShuttleDef g_EndingShuttleDefs[];
 
     Shuttle *s;
     u8 i;

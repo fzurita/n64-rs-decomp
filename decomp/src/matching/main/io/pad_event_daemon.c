@@ -115,6 +115,12 @@ s32 pad_records_pump(void);
 extern void audio_callback_slot_claim(void *);
 void post_to_event_service_queue_if_active(void);
 
+extern s32 osContStartQuery();
+extern void osContGetQuery();
+extern s32 osContStartReadData();
+extern s32 osContGetReadData();
+extern void osSetEventMesg();
+
 void pad_motor_ramp_tick_all_channels(void) {
     extern s32 osMotorInit(void *, PadRecord_u0 *, s32);
     extern s32 osMotorStop(PadRecord_u0 *);
@@ -294,14 +300,9 @@ void pad_controllers_reset_all(void) {
 }
 
 void event_gate_service_daemon(void) {
-    extern s32 osContStartQuery();
-    extern void osContGetQuery();
-    extern s32 osContStartReadData();
-    extern s32 osContGetReadData();
     extern s32 osCreateMesgQueue();
     extern s32 osRecvMesg();
     extern s32 osSendMesg();
-    extern void osSetEventMesg();
     extern s32 joybus_pad_reply_records;
     extern s32 pad_motor_ramp_tick_all_channels_msgq;
     extern s32 pad_type_entries;

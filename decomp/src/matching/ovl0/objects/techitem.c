@@ -1,4 +1,4 @@
-/* @rodata_f32 0x3e800000=k_techitem_rise_amp_scale,k_techitem_bob_amp_scale 0x3f800000=k_techitem_rise_t_max,k_techitem_bob_phase_max,k_techitem_hover_period 0x40490fdb=k_techitem_rise_pi,k_techitem_bob_pi,k_techitem_hover_pi 0x3f000000=k_techitem_rise_half,k_techitem_pickup_snd_min_dist,k_techitem_collect_shrink_scale,k_techitem_hover_bob_height 0x40000000=k_techitem_bob_phase_wrap,ovl0_D_80099b54 0x42b40000=k_techitem_spin_deg_per_sec 0x43b40000=k_techitem_spin_wrap_deg */
+/* @rodata_f32 0x3e800000=k_techitem_rise_amp_scale,k_techitem_bob_amp_scale 0x3f800000=k_techitem_rise_t_max,k_techitem_bob_phase_max,k_techitem_hover_period 0x40490fdb=k_techitem_rise_pi,k_techitem_bob_pi,k_techitem_hover_pi 0x3f000000=k_techitem_rise_half,k_techitem_pickup_snd_min_dist,k_techitem_collect_shrink_scale,k_techitem_hover_bob_height 0x40000000=k_techitem_bob_phase_wrap 0x42b40000=k_techitem_spin_deg_per_sec 0x43b40000=k_techitem_spin_wrap_deg */
 typedef unsigned char u8;
 typedef signed char s8;
 typedef unsigned short u16;
@@ -15,45 +15,45 @@ typedef double f64;
 
 typedef struct {
     f32 x, y, z;
-} Vec3_800dd450;
+} Vec3f;
 
 typedef struct {
-    Vec3_800dd450 pos;
-    Vec3_800dd450 fwd;
-    Vec3_800dd450 up;
-} Frame_800dd450;
+    Vec3f pos;
+    Vec3f fwd;
+    Vec3f up;
+} ObjFrame;
 
 typedef struct {
-    Frame_800dd450 frame;
-    Vec3_800dd450 vel;
-} Body_800dd450;
+    ObjFrame frame;
+    Vec3f vel;
+} ObjBody;
 
 typedef struct {
     u8 pad0[0x44];
     f32 sphereScale;
-} ModelDef_800dd450;
+} ModelDef;
 
 typedef struct {
-    ModelDef_800dd450 *def;
+    ModelDef *def;
     u8 pad4[0x04];
     u16 flags;
     u8 padA[0x1E];
     u8 mtx[0x30];
-} ModelInst_800dd450;
+} ModelInst;
 
 typedef struct {
     u8 pad0[0x1C];
     u8 local[0x30];
-} ModelNode_800dd450;
+} ModelNode;
 
 typedef struct {
     u8 pad0[0x4C];
     s32 flags;
-    Vec3_800dd450 pivot;
-    Vec3_800dd450 scale;
+    Vec3f pivot;
+    Vec3f scale;
     f32 rot[4];
-    Vec3_800dd450 offset;
-} ModelNodeInfo_800dd450;
+    Vec3f offset;
+} ModelNodeInfo;
 
 typedef struct {
     u16 type;
@@ -74,14 +74,14 @@ typedef struct {
     s32 collectDelta;
     s32 collectFlag;
     s32 collectState;
-} TechActor_800dd450;
+} TechActor;
 
 typedef struct {
-    ModelInst_800dd450 *inst;
-    TechActor_800dd450 *actor;
-    Body_800dd450 body;
-    ModelNode_800dd450 *tnode;
-    ModelNodeInfo_800dd450 *nodeInfo;
+    ModelInst *inst;
+    TechActor *actor;
+    ObjBody body;
+    ModelNode *tnode;
+    ModelNodeInfo *nodeInfo;
     f32 cullRadius;
     f32 scale;
     f32 amplitude;
@@ -95,27 +95,27 @@ typedef struct {
     f32 shrinkRate;
     s8 unseen;
     u8 collected;
-} TechVars_800dd450;
+} TechVars;
 
 typedef struct {
     u8 pad0[4];
-    TechVars_800dd450 *data;
-    Frame_800dd450 *frame;
-    ModelInst_800dd450 *inst;
+    TechVars *data;
+    ObjFrame *frame;
+    ModelInst *inst;
     u8 pad10[4];
     u16 flags;
     u16 id;
-} GameObj_800dd450;
+} GameObj;
 
 typedef struct {
     u8 pad0[0x0C];
     s32 cheatFlags;
-} GameInfo_800dd450;
+} GameInfo;
 
 typedef struct {
     u8 pad0[0x0F];
     u8 techPickups;
-} MissionStats_800dd450;
+} MissionStats;
 
 extern f32 float_fmod_wrap(f32, f32);
 extern void hal_MtxIdentity(void *);
@@ -125,31 +125,31 @@ extern void rot_matrix_angle_neg_call(void *, f32);
 extern void quat_to_matrix_convert_b(void *, f32 *);
 extern f32 __cosf(f32);
 extern f32 __sinf(f32);
-extern void actor_list_add(u16, GameObj_800dd450 *);
+extern void actor_list_add(u16, GameObj *);
 extern void actor_destroy(u16);
-extern void Map_AllocNode(TechActor_800dd450 *, f32 *);
-extern s32 level_obj_in_despawn_range(Vec3_800dd450 *);
-extern ModelInst_800dd450 *hob_inst_create(char *);
-extern void hob_inst_destroy(ModelInst_800dd450 *);
-extern void Model_Draw(s32, ModelInst_800dd450 *, Frame_800dd450 *, f32);
-extern ModelNode_800dd450 *hob_inst_find_node_by_name(ModelInst_800dd450 *, char *, ModelNodeInfo_800dd450 **);
-extern void pose_to_mtx34_scaled(void *, Frame_800dd450 *, f32);
-extern void pose_set_euler(Frame_800dd450 *, f32, f32, f32);
+extern void Map_AllocNode(TechActor *, f32 *);
+extern s32 level_obj_in_despawn_range(Vec3f *);
+extern ModelInst *hob_inst_create(char *);
+extern void hob_inst_destroy(ModelInst *);
+extern void Model_Draw(s32, ModelInst *, ObjFrame *, f32);
+extern ModelNode *hob_inst_find_node_by_name(ModelInst *, char *, ModelNodeInfo **);
+extern void pose_to_mtx34_scaled(void *, ObjFrame *, f32);
+extern void pose_set_euler(ObjFrame *, f32, f32, f32);
 extern void Actor_ApplyFlags(s32, s32, s32, s32, s32, s32);
-extern Frame_800dd450 *Player_GetFrame(s32);
-extern void sndAddEmitter(s32, Vec3_800dd450 *, Vec3_800dd450 *, f32, f32, s32, s32, s32, s32);
+extern ObjFrame *Player_GetFrame(s32);
+extern void sndAddEmitter(s32, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
 extern char k_techitem_model_name[];
 extern char k_techitem_node_rot_a[];
-extern GameInfo_800dd450 g_GameInfo;
-extern MissionStats_800dd450 g_MissionStats;
+extern GameInfo g_GameInfo;
+extern MissionStats g_MissionStats;
 extern u16 g_ObjListIds[];
 
-s32 actor_powerup_handler(GameObj_800dd450 *arg0, u16 arg1, void *arg2) {
-    TechVars_800dd450 *item = arg0->data;
+s32 actor_powerup_handler(GameObj *arg0, u16 arg1, void *arg2) {
+    TechVars *item = arg0->data;
 
     switch (arg1) {
     case 1: {
-        TechActor_800dd450 *a = (TechActor_800dd450 *)arg2;
+        TechActor *a = (TechActor *)arg2;
         f32 largest;
 
         arg0->flags |= 0x110;
@@ -206,8 +206,8 @@ s32 actor_powerup_handler(GameObj_800dd450 *arg0, u16 arg1, void *arg2) {
 
         if (item->collected == 0) {
             f32 lift = 0.0f;
-            Frame_800dd450 *pf;
-            Vec3_800dd450 diff;
+            ObjFrame *pf;
+            Vec3f diff;
 
             if (item->amplitude != 0.0f) {
                 item->riseT += dt * item->riseRate;
@@ -287,7 +287,7 @@ s32 actor_powerup_handler(GameObj_800dd450 *arg0, u16 arg1, void *arg2) {
     }
     case 4: {
         void *m = item->tnode->local;
-        ModelNodeInfo_800dd450 *info = item->nodeInfo;
+        ModelNodeInfo *info = item->nodeInfo;
 
         hal_MtxIdentity(m);
         if (info->flags & 1) {

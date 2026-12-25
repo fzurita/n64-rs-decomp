@@ -471,6 +471,9 @@ void hwInitSampleCache(s32 count);
 void hwInitStreamCache(u16 count);
 void vi_mutex_static_init(void);
 
+extern void osYieldThread(void);
+extern int os_writeback_dcache();
+
 void hwDaemonThread(void *arg) {
     extern u32 msx_hw_ai_dma_buf_ptrs[24];
     extern s32 osRecvMesg(void *, void *, s32);
@@ -1212,7 +1215,6 @@ void hwSyncVoicePos(void) {
     cnt++;
 static __inline__ void hwWaitRspDone_rs(void) {
     extern s32 osRecvMesg(void *, void *, s32);
-    extern void osYieldThread(void);
 
     if (msx_hw_rsp_busy != 0) {
         osRecvMesg(msx_hw_rsp_done_msgq, 0, 1);
@@ -1263,7 +1265,6 @@ static __inline__ void hwSelectVoiceRecBuf_rs(u8 i) {
 }
 
 static __inline__ void hwYieldWait_rs(void) {
-    extern void osYieldThread(void);
 
     if (msx_hw_task_started != 0) {
         ((void (*)(void))hw_yield_ptr_value)();
@@ -1425,7 +1426,6 @@ static __inline__ void hwFrameDone_rs(void) {
 }
 
 static __inline__ void hwYieldWait_rs_u18(void) {
-    extern void osYieldThread(void);
 
     if (msx_hw_task_started != 0) {
         ((void (*)(void))msx_hw_hooks.waitTask)();
@@ -1470,7 +1470,6 @@ void hwExit(void) {
 }
 
 static __inline__ void hwYieldWait_rs_u19(void) {
-    extern void osYieldThread(void);
 
     if (msx_hw_task_started != 0) {
         ((void (*)(void))msx_hw_hooks.waitTask)();
@@ -1765,7 +1764,6 @@ s32 hwGetPos(s32 arg0) {
 void hwFlushStream(u32 flushBufPtr,int word_count)
 
 {
-    extern int os_writeback_dcache();
 
   os_writeback_dcache(flushBufPtr,word_count << 1);
   return;
@@ -1779,7 +1777,6 @@ void hwFlushStream(u32 flushBufPtr,int word_count)
 #pragma pack()
 void hwCopyStreamVoiceState(u16 *src_ptr, int dstByteOffset)
 {
-    extern int os_writeback_dcache();
 
   u16 *srcPtr;
   u16 *dstPtr;

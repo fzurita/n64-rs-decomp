@@ -2,16 +2,8 @@
 /* Merged Pure-C TU: ovl0/gsys/cifr (9 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
-typedef struct { s32 f0; u8 f4; u8 pad[3]; } ElemB7;
-typedef struct { f32 f0; u8 pad[12]; } RowDF4;
-typedef struct { u8 d[0x48]; } Item48;
-typedef struct {
-    u8 pad0[0x18];
-    Item48 items[6];
-    f32 f1C8[6];
-    u8 f1E0;
-    s8 f1E1[6];
-} ArgB7;
+typedef struct { s32 name; u8 blink; u8 pad[3]; } CockpitLightEntry;
+typedef struct { f32 first; u8 pad[12]; } CockpitBlinkRow;
 typedef struct {
     u8 *name;
     u8 pattern;
@@ -20,6 +12,13 @@ typedef struct {
 typedef struct {
     u8 data[0x48];
 } LightSlot;
+typedef struct {
+    u8 pad0[0x18];
+    LightSlot slots[6];
+    f32 timer[6];
+    u8 count;
+    s8 phase[6];
+} CockpitLightInit;
 typedef struct {
     u8 pad0[0x18];
     LightSlot slots[6];
@@ -103,21 +102,19 @@ typedef struct {
     u8 pad0[0xC];
     s32 flags[4];
 } GlobalFlags;
-typedef struct { f32 v; } F32Box_800b8150;
+typedef struct { f32 v; } FloatBox;
 typedef struct {
     u16 held;
     u16 pad2;
     u16 pad4;
 } PadState;
-typedef struct { u8 pad_0[0x20]; f32 f_0x20; u8 pad_1[0x94]; s32 f_0xB8; } Arg88;
-typedef struct { u8 pad_0[0x8]; f32 f_0x8; f32 f_0xC; } S0_88;
-typedef struct { u8 pad_0[0x292]; u16 f_0x292; u8 pad_end[0xC]; } Elem88;
-typedef struct M2cAutoStruct_ovl0_func_800b8a04_arg0 { f32 f_0x0; f32 f_0x4; f32 f_0x8; } M2cAutoStruct_ovl0_func_800b8a04_arg0;
-typedef struct M2cAutoStruct_ovl0_func_800b8a04_arg1 { f32 f_0x0; f32 f_0x4; f32 f_0x8; } M2cAutoStruct_ovl0_func_800b8a04_arg1;
-typedef struct M2cAutoStruct_ovl0_func_800b8a04_arg2 { u8 pad_0[0x10]; f32 f_0x10; f32 f_0x14; f32 f_0x18; f32 f_0x1C; f32 f_0x20; f32 f_0x24; } M2cAutoStruct_ovl0_func_800b8a04_arg2;
+typedef struct { u8 pad_0[0x20]; f32 upY; u8 pad_1[0x94]; s32 player; } CraftShakeVars;
+typedef struct { u8 pad_0[0x8]; f32 swayX; f32 swayY; } CockpitSway;
+typedef struct { u8 pad_0[0x292]; u16 cockpitId; u8 pad_end[0xC]; } PlayerCockpitSlot;
+typedef struct { u8 pad_0[0x10]; f32 fwdX; f32 fwdY; f32 fwdZ; f32 upX; f32 upY; f32 upZ; } FrameAxes;
 typedef struct { s32 w[12]; } Mat34;
-typedef struct { u8 pad[0x28]; Mat34 f28; } Obj58;
-typedef struct { Obj58 *f0; } Holder_fdc80;
+typedef struct { u8 pad[0x28]; Mat34 mat; } CockpitModelMat;
+typedef struct { CockpitModelMat *model; } CockpitModelHolder;
 
 extern u8 g_CockpitWhite[4];
 extern u8 g_CockpitGreen[4];
@@ -162,22 +159,22 @@ extern void hal_VecCross();
 extern s32 hob_inst_find_tag_by_name();
 s32 Cockpit_FindNamed(s32 arg0);
 
-void Cockpit_InitLights(ArgB7 *arg0, u8 arg1) {
-    extern RowDF4 g_CockpitBlink[];
-    extern ElemB7 *g_CockpitLights[];
+void Cockpit_InitLights(CockpitLightInit *arg0, u8 arg1) {
+    extern CockpitBlinkRow g_CockpitBlink[];
+    extern CockpitLightEntry *g_CockpitLights[];
 
     u8 i;
     s32 v;
 
     if (g_CockpitLights[(u8)arg1] != NULL) {
-        arg0->f1E0 = 0;
-        for (i = 0; g_CockpitLights[(u8)arg1][i].f0 != 0; i++) {
-            v = Cockpit_FindNamed(g_CockpitLights[(u8)arg1][i].f0);
+        arg0->count = 0;
+        for (i = 0; g_CockpitLights[(u8)arg1][i].name != 0; i++) {
+            v = Cockpit_FindNamed(g_CockpitLights[(u8)arg1][i].name);
             if (v != 0) {
-                Hud_SetupFace(&arg0->items[arg0->f1E0], v, 1);
-                arg0->f1C8[arg0->f1E0] = g_CockpitBlink[g_CockpitLights[(u8)arg1][arg0->f1E0].f4].f0;
-                arg0->f1E1[arg0->f1E0] = 0;
-                arg0->f1E0++;
+                Hud_SetupFace(&arg0->slots[arg0->count], v, 1);
+                arg0->timer[arg0->count] = g_CockpitBlink[g_CockpitLights[(u8)arg1][arg0->count].blink].first;
+                arg0->phase[arg0->count] = 0;
+                arg0->count++;
             }
         }
     }
@@ -334,7 +331,7 @@ s32 Cockpit_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
         } else {
             data->timer = 0.0f;
         }
-        ((F32Box_800b8150 *)&g_CockpitHideTimer)->v = data->timer;
+        ((FloatBox *)&g_CockpitHideTimer)->v = data->timer;
         {
             PlayerCam *cam = &g_Cameras[data->player];
             cam->offset.x = v1.x;
@@ -373,23 +370,23 @@ s32 Cockpit_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
     return 1;
 }
 
-void Cockpit_HitShake(Arg88 *arg0, void *arg1) {
-    extern Elem88 g_Players[];
+void Cockpit_HitShake(CraftShakeVars *arg0, void *arg1) {
+    extern PlayerCockpitSlot g_Players[];
 
     f32 temp_f4;
-    S0_88 *temp_s0;
+    CockpitSway *temp_s0;
 
-    temp_s0 = *(S0_88 **)((s8 *)Obj_Get(g_Players[arg0->f_0xB8].f_0x292) + 4);
+    temp_s0 = *(CockpitSway **)((s8 *)Obj_Get(g_Players[arg0->player].cockpitId) + 4);
     if (three_component_dot_product(arg1, (u8 *)arg0 + 0x10) > 0.0f) {
-        temp_s0->f_0x8 -= 0.005f;
+        temp_s0->swayX -= 0.005f;
     } else {
-        temp_s0->f_0x8 += 0.005f;
+        temp_s0->swayX += 0.005f;
     }
     temp_f4 = *(f32 *)((s8 *)arg1 + 4);
-    if ((temp_f4 > 0.0f && arg0->f_0x20 > 0.0f) || (temp_f4 < 0.0f && arg0->f_0x20 < 0.0f)) {
-        temp_s0->f_0xC += 0.005f;
+    if ((temp_f4 > 0.0f && arg0->upY > 0.0f) || (temp_f4 < 0.0f && arg0->upY < 0.0f)) {
+        temp_s0->swayY += 0.005f;
     } else {
-        temp_s0->f_0xC -= 0.005f;
+        temp_s0->swayY -= 0.005f;
     }
 }
 
@@ -398,12 +395,12 @@ void Cockpit_GetClipRange(f32 *arg0, f32 *arg1) {
     *arg1 = g_CockpitClipFar;
 }
 
-void FF_PlayEffect(M2cAutoStruct_ovl0_func_800b8a04_arg0 *arg0, M2cAutoStruct_ovl0_func_800b8a04_arg1 *arg1, M2cAutoStruct_ovl0_func_800b8a04_arg2 *arg2) {
+void FF_PlayEffect(Vec3f *arg0, Vec3f *arg1, FrameAxes *arg2) {
     f32 sp10[3];
     hal_VecCross(sp10, (unsigned char *)(arg2) + 0x1C, (unsigned char *)(arg2) + 0x10);
-    arg0->f_0x0 = (f32) (arg0->f_0x0 + ((sp10[0] * arg1->f_0x0) + (arg2->f_0x1C * arg1->f_0x4) + (arg2->f_0x10 * arg1->f_0x8)));
-    arg0->f_0x4 = (f32) (arg0->f_0x4 + ((sp10[1] * arg1->f_0x0) + (arg2->f_0x20 * arg1->f_0x4) + (arg2->f_0x14 * arg1->f_0x8)));
-    arg0->f_0x8 = (f32) (arg0->f_0x8 + ((sp10[2] * arg1->f_0x0) + (arg2->f_0x24 * arg1->f_0x4) + (arg2->f_0x18 * arg1->f_0x8)));
+    arg0->x = (f32) (arg0->x + ((sp10[0] * arg1->x) + (arg2->upX * arg1->y) + (arg2->fwdX * arg1->z)));
+    arg0->y = (f32) (arg0->y + ((sp10[1] * arg1->x) + (arg2->upY * arg1->y) + (arg2->fwdY * arg1->z)));
+    arg0->z = (f32) (arg0->z + ((sp10[2] * arg1->x) + (arg2->upZ * arg1->y) + (arg2->fwdZ * arg1->z)));
 }
 
 f32 Cockpit_GetHideTimer(void) {
@@ -417,7 +414,7 @@ s32 Cockpit_FindNamed(s32 arg0) {
 }
 
 void Cockpit_GetMatrix(Mat34 *arg0) {
-    extern Holder_fdc80 *g_Cockpit;
+    extern CockpitModelHolder *g_Cockpit;
 
-    *arg0 = g_Cockpit->f0->f28;
+    *arg0 = g_Cockpit->model->mat;
 }

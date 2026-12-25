@@ -3,21 +3,40 @@
 #include "f5_fpu_intrinsics.h"
 
 typedef struct {
-    f32 x, y, z;
-} Vec3_800e18a0;
+    f32 x;
+    f32 y;
+    f32 z;
+} Vec3;
 typedef struct {
-    Vec3_800e18a0 pos;
-    Vec3_800e18a0 fwd;
-    Vec3_800e18a0 up;
-} Frame_800e18a0;
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 w;
+} Quat;
+typedef struct {
+    Vec3 pos;
+    Vec3 fwd;
+} Frame18;
+typedef struct {
+    Vec3 pos;
+    Vec3 fwd;
+    Vec3 up;
+} ObjFrame;
+typedef struct {
+    Vec3 pos;
+    Vec3 fwd;
+    Vec3 up;
+    Vec3 vel;
+} Body30;
 typedef struct {
     u8 pad0[0x06];
     u16 objId;
-} Actor_800e18a0;
-typedef struct {
-    u8 pad0[0x14];
-    u16 flags;
-} GameObj_800e18a0;
+    u8 pad8[0x08];
+    Vec3 pos;
+    Vec3 euler;
+    u8 pad28[0x2C];
+    s32 savedHealth;
+} LevelActor;
 typedef struct {
     f32 cosLimit;
     f32 range;
@@ -32,110 +51,9 @@ typedef struct {
     u16 node;
     u8 active;
     u8 enabled;
-    s8 idleOnly;
+    u8 idleOnly;
     u8 playerLock;
-} AiTarget_800e18a0;
-typedef struct {
-    u8 pad0[0x114];
-    AiTarget_800e18a0 target;
-    u8 pad138[0x60];
-    u16 myId;
-    s16 side;
-} AiRec_800e18a0;
-typedef struct {
-    s32 a, b;
-} Iter_800e18a0;
-typedef struct {
-    u8 pad0[0x1A];
-    u16 unk1A;
-    u16 unk1C;
-    u16 unk1E;
-    u8 unk20;
-    u8 unk21;
-} Sub_800e217c;
-typedef struct {
-    u8 pad0[0x14];
-    u16 unk14;
-} Node_800e217c;
-typedef struct { f32 x, y, z; } Vec3;
-typedef struct { Vec3 pos; Vec3 fwd; } Frame18;
-typedef struct { u8 pad[0x14]; u16 flags; } GameObj;
-typedef struct {
-    u8 pad0[8];
-    f32 cosLimit;
-    f32 range;
-    u8 pad10[0xA];
-    u16 f1A;
-    u16 f1C;
-    u16 f1E;
-    u8 f20;
-    u8 f21;
-} TargetSub;
-typedef struct {
-    u8 pad0[0x114];
-    TargetSub target;
-    u8 pad138[0x60];
-    u16 myId;
-} AiRec;
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3_800e2468;
-typedef struct {
-    Vec3_800e2468 pos;
-    Vec3_800e2468 dir;
-} Frame_800e2468;
-typedef struct {
-    u8 pad0[0x14];
-    u16 flags;
-} Node_800e2468;
-typedef struct {
-    f32 cosLimit;
-    f32 range;
-    u8 pad8[0x12];
-    u16 unk1A;
-    u16 unk1C;
-    u16 unk1E;
-    u8 unk20;
-    u8 unk21;
-} TargetInfo_800e2468;
-typedef struct {
-    u8 pad0[0x114];
-    TargetInfo_800e2468 info;
-    u8 pad138[0x60];
-    u16 myId;
-} Ai_800e2468;
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3_800e2664;
-typedef struct {
-    Vec3_800e2664 pos;
-    Vec3_800e2664 dir;
-} Frame_800e2664;
-typedef struct {
-    u8 pad0[0x14];
-    u16 flags;
-} Node_800e2664;
-typedef struct {
-    u8 pad0[0x1A];
-    u16 unk1A;
-    u16 unk1C;
-    u16 unk1E;
-    u8 unk20;
-    u8 unk21;
-} TargetInfo_800e2664;
-typedef struct {
-    u8 pad0[0x114];
-    TargetInfo_800e2664 info;
-    u8 pad136[0x62];
-    u16 myId;
-} Ai_800e2664;
-typedef struct { Vec3 pos; Vec3 fwd; Vec3 up; Vec3 vel; } Body30;
-typedef struct { f32 x, y, z, w; } Quat;
-typedef struct { u8 pad[8]; Body30 *frame; void *inst; } GameObj_u6;
+} AiTarget;
 typedef struct {
     f32 period;
     f32 pause;
@@ -148,32 +66,50 @@ typedef struct {
     s16 shot;
     f32 fireRange;
     s16 rangeX100;
-    s16 unk26;
+    s16 projSpeedX100;
     u8 burst;
-    u8 blocked;
-    u8 cone;
+    s8 blocked;
+    s8 cone;
     u8 armed;
 } AiGun;
 typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3_800e2de0;
+    u8 pad0[0x114];
+    AiTarget target;
+    AiGun guns[2];
+    s32 health;
+    s32 maxHealth;
+    u16 myId;
+    s16 side;
+    s32 *aliveCount;
+    s32 *deadCount;
+    u8 despawnFlag;
+    u8 applyFlags;
+    u8 noRespawn;
+    u8 isClone;
+} AiRec;
 typedef struct {
-    Vec3_800e2de0 pos;
-    Vec3_800e2de0 dir;
-} Frame_800e2de0;
-typedef struct {
-    u8 pad0[0xC];
+    u8 pad0[8];
+    Body30 *frame;
     void *inst;
-} GameObj_800e2de0;
+    AiRec *ai;
+    union {
+        u16 flags;
+        struct {
+            u8 hi;
+            u8 lo;
+        } bytes;
+    } f;
+} GameObj;
 typedef struct {
-    Vec3_800e2de0 hitPos;
-    u8 padC[0xC];
-    f32 hitT;
-    f32 hitDist;
+    s32 a, b;
+} ObjListIter;
+typedef struct {
+    Vec3 pos;
+    Vec3 normal;
+    f32 frac;
+    f32 dist;
     u8 pad20[8];
-} RayHit_800e2de0;
+} WorldHit;
 typedef struct {
     s16 count;
     u16 ids[8];
@@ -184,24 +120,12 @@ typedef struct {
     f32 curHit;
     f32 dists[8];
     s32 iter[2];
-    Vec3_800e2de0 rayDir;
-    Vec3_800e2de0 rayPos;
-} RayQuery_800e2de0;
+    Vec3 rayDir;
+    Vec3 rayPos;
+} AiRayQuery;
 typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3_800e3088;
-typedef struct {
-    u8 pad0[8];
-    Vec3_800e3088 *frame;
-    void *inst;
-    u8 pad10[4];
-    u16 flags;
-} GameObj_800e3088;
-typedef struct {
-    Vec3_800e3088 pos;
-    Vec3_800e3088 dir;
+    Vec3 pos;
+    Vec3 dir;
     f32 coneDeg;
     f32 maxRange;
     f32 minRange;
@@ -210,143 +134,13 @@ typedef struct {
     u8 skipFlag100;
     u8 pad2B;
     u16 ids[32];
-} AiConeQuery_800e3088;
-typedef struct {
-    s16 count;
-    u16 ids[8];
-    u16 pad12;
-    f32 range;
-    u8 pad18[0x48];
-} RayQuery_800e3340;
-typedef struct {
-    u8 pad0[0x136];
-    u8 unk136;
-    u8 pad137[0x21];
-    f32 unk158;
-    s16 unk15C;
-    u8 pad15E[3];
-    s8 unk161;
-    u8 pad162[0x22];
-    f32 unk184;
-    s16 unk188;
-    u8 pad18A[3];
-    s8 unk18D;
-    u8 pad18E[0xA];
-    u16 myId;
-    s16 side;
-} Ai_800e3340;
-typedef struct {
-    u8 pad0[0x20];
-    f32 unk20;
-    s16 unk24;
-    u8 pad26[3];
-    s8 unk29;
-} Gun_800e3340;
-typedef struct {
-    u8 pad0[0x10];
-    Ai_800e3340 *ai;
-    u8 unk14;
-    u8 unk15;
-} GameObj_800e3340;
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3_800e3610;
-typedef struct {
-    Vec3_800e3610 pos;
-    Vec3_800e3610 normal;
-    f32 frac;
-    f32 dist;
-    u8 pad20[8];
-} WorldHit_800e3610;
-typedef struct {
-    u8 pad0[0xC];
-    void *inst;
-} GameObj_800e3610;
+} AiConeQuery;
 typedef struct {
     u8 listIdx;
     u8 sphere;
-} ProbeList_800e3610;
-typedef struct { u8 pad[6]; u16 f6; u8 pad8[8]; Vec3 pos; } ActorRef;
-typedef struct {
-    u8 pad0[0x198];
-    u16 f198;
-    u16 pad19A;
-    s32 *f19C;
-    s32 *f1A0;
-    u8 f1A4;
-    u8 f1A5;
-    u8 f1A6;
-    u8 f1A7;
-} AiRec_u12;
+} AiProbeList;
 typedef struct { s32 a, b, c, d, e, f; } Params6;
-typedef struct { u8 pad_0[0x198]; u16 f_0x198; u8 pad_1[0xD]; u8 f_0x1A7; } ArgE3;
-typedef struct { u8 pad_0[0x10]; Vec3 f_0x10; Vec3 f_0x1C; } ArgE3_1;
-typedef struct {
-    u8 pad0[0x190];
-    s32 f190;
-    s32 f194;
-    u8 pad198[0xF];
-    u8 f1A7;
-} AiRec_u14;
-typedef struct {
-    u8 pad0[0x54];
-    s32 f54;
-} Actor58;
-typedef struct M2cAutoStruct_ovl0_func_800e3cf4_arg0 { f32 f_0x0; f32 f_0x4; f32 f_0x8; } M2cAutoStruct_ovl0_func_800e3cf4_arg0;
-typedef struct M2cAutoStruct_ovl0_func_800e3cf4_arg3 { f32 f_0x0; f32 f_0x4; f32 f_0x8; } M2cAutoStruct_ovl0_func_800e3cf4_arg3;
-typedef struct M2cAutoStruct_ovl0_func_800e3dfc_arg0 { f32 f_0x0; f32 f_0x4; f32 f_0x8; } M2cAutoStruct_ovl0_func_800e3dfc_arg0;
-typedef struct M2cAutoStruct_ovl0_func_800e3dfc_arg3 { f32 f_0x0; f32 f_0x4; f32 f_0x8; } M2cAutoStruct_ovl0_func_800e3dfc_arg3;
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3_800e3ee4;
-typedef struct {
-    Vec3_800e3ee4 pos;
-    Vec3_800e3ee4 dir;
-} Ray_800e3ee4;
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3_800e4134;
-typedef struct {
-    Vec3_800e4134 pos;
-    Vec3_800e4134 dir;
-} Ray_800e4134;
 typedef struct { u8 active; u8 pad[7]; s32 view; u8 pad2[0x138]; } Viewport144;
-typedef struct { Vec3 pos; u8 pad[0x18]; Vec3 vel; } Body30_u34;
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3_800e48b4;
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-    f32 w;
-} Quat_800e48b4;
-typedef struct {
-    Vec3_800e48b4 pos;
-    Vec3_800e48b4 dir;
-    Vec3_800e48b4 up;
-} Frame_800e48b4;
-typedef struct {
-    u8 pad0[0x162];
-    s8 unk162;
-} Obj_800e48b4;
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-    f32 vx;
-    f32 vy;
-    f32 vz;
-    u8 pad[0x18];
-} Obj48_800e49fc;
 typedef struct {
     s16 f0;
     u8 pad2[0x16];
@@ -354,7 +148,7 @@ typedef struct {
     s8 f1C;
     u8 pad1D[3];
 } MsgFire;
-typedef struct { u8 pad[0xC]; u16 f_c; } S_80121748;
+typedef struct { u8 pad[0xC]; u16 f_c; } MissionStats;
 
 extern s32 g_AiPlayerPickChance[];
 extern s32 g_AiPlayerFirstChance[];
@@ -362,36 +156,36 @@ extern s32 g_Difficulty;
 extern u16 g_ObjListIds[];
 extern s32 g_HeightCache;
 extern u16 g_ObjListSolid;
-extern ProbeList_800e3610 g_AiProbeLists[];
+extern AiProbeList g_AiProbeLists[];
 extern Viewport144 g_Viewports[];
 extern f32 g_AiWobblePitch;
 extern f32 g_AiWobbleRoll;
-extern S_80121748 g_MissionStats;
+extern MissionStats g_MissionStats;
 
-extern u16 actor_list_add(u16, GameObj_800e18a0 *);
-extern Actor_800e18a0 *Actor_Find(char *);
+extern u16 actor_list_add(u16, GameObj *);
+extern LevelActor *Actor_Find(char *);
 extern u16 Player_GetObjId(s32);
 extern f32 __cosf(f32);
 extern void c_memcpy(void *, void *, s32);
 extern f32 math_acos_via_asin_complement(f32);
 extern void drive_trig_pair_step(Quat *, Vec3 *, f32);
-extern s32 World_GetHeightEx(f32, f32, void *, WorldHit_800e3610 *);
-extern f32 coll_ray_vs_model_sphere_t(void *, Vec3_800e3610 *, Vec3_800e3610 *);
-extern void Map_AllocNode(ActorRef *, Vec3 *);
+extern s32 World_GetHeightEx(f32, f32, void *, WorldHit *);
+extern f32 coll_ray_vs_model_sphere_t(void *, Vec3 *, Vec3 *);
+extern void Map_AllocNode(LevelActor *, Vec3 *);
 extern void Actor_ApplyFlags(s32, s32, s32, s32, s32, s32);
 extern void Frame_GetEuler(Vec3 *, Vec3 *);
 extern u8 frustum_sphere_test(void *, s32, void *, f32, void *);
-extern void quat_from_unit_axis_angle(Quat_800e48b4 *, Vec3_800e48b4 *, f32);
-extern void hal_QuatMul(Quat_800e48b4 *, Quat_800e48b4 *, Quat_800e48b4 *);
+extern void quat_from_unit_axis_angle(Quat *, Vec3 *, f32);
+extern void hal_QuatMul(Quat *, Quat *, Quat *);
 extern u16 weapon_fire_projectile(s32, u16, s32, s32, u8, f32, f32);
 extern void actor_send_msg(u16, s32, void *);
 s32 actor_get_faction(u16 arg0);
-void ai_predict_target_pos(Body30_u34 *arg0, Body30_u34 *arg1, f32 arg2, Vec3 *arg3);
+void ai_predict_target_pos(Body30 *arg0, Body30 *arg1, f32 arg2, Vec3 *arg3);
 
-static inline void link_clear_800e18a0(AiTarget_800e18a0 *t) {
-    extern void actor_list_remove(u16, GameObj_800e18a0 *);
-    extern u16 actor_list_iter_begin(u16, Iter_800e18a0 *);
-    extern GameObj_800e18a0 *Obj_Get(u16);
+static inline void ai_target_link_clear(AiTarget *t) {
+    extern void actor_list_remove(u16, GameObj *);
+    extern u16 actor_list_iter_begin(u16, ObjListIter *);
+    extern GameObj *Obj_Get(u16);
 
     if (t->active == 1 && t->id != 0xFFFF) {
         if (actor_list_iter_begin(t->group, NULL) != 0xFFFF) {
@@ -403,8 +197,8 @@ static inline void link_clear_800e18a0(AiTarget_800e18a0 *t) {
     }
 }
 
-static inline u8 link_set_800e18a0(AiTarget_800e18a0 *t, u16 id) {
-    extern GameObj_800e18a0 *Obj_Get(u16);
+static inline u8 ai_target_link_set(AiTarget *t, u16 id) {
+    extern GameObj *Obj_Get(u16);
 
     if (id != 0xFFFF) {
         t->node = actor_list_add(t->group, Obj_Get(id));
@@ -419,11 +213,11 @@ static inline u8 link_set_800e18a0(AiTarget_800e18a0 *t, u16 id) {
     return 0;
 }
 
-static inline u8 in_range_ex_800e18a0(Frame_800e18a0 *f, f32 range, f32 cosLimit, Frame_800e18a0 *tf, f32 *outDist) {
-    extern f32 vec3_length(Vec3_800e18a0 *);
-    extern f32 three_component_dot_product(Vec3_800e18a0 *, Vec3_800e18a0 *);
+static inline u8 ai_target_in_range_ex(ObjFrame *f, f32 range, f32 cosLimit, ObjFrame *tf, f32 *outDist) {
+    extern f32 vec3_length(Vec3 *);
+    extern f32 three_component_dot_product(Vec3 *, Vec3 *);
 
-    Vec3_800e18a0 d;
+    Vec3 d;
     d.x = tf->pos.x - f->pos.x;
     d.y = tf->pos.y - f->pos.y;
     d.z = tf->pos.z - f->pos.z;
@@ -437,15 +231,15 @@ static inline u8 in_range_ex_800e18a0(Frame_800e18a0 *f, f32 range, f32 cosLimit
     return 1;
 }
 
-s32 ai_acquire_target(AiRec_800e18a0 *ai, s32 mode1, s32 mode2, f32 dt) {
+s32 ai_acquire_target(AiRec *ai, s32 mode1, s32 mode2, f32 dt) {
     extern s32 Rand_Next(void);
-    extern u16 List_Next(Iter_800e18a0 *);
-    extern u16 actor_list_iter_begin(u16, Iter_800e18a0 *);
-    extern GameObj_800e18a0 *Obj_Get(u16);
-    extern Frame_800e18a0 *Obj_GetFrame(u16);
+    extern u16 List_Next(ObjListIter *);
+    extern u16 actor_list_iter_begin(u16, ObjListIter *);
+    extern GameObj *Obj_Get(u16);
+    extern ObjFrame *Obj_GetFrame(u16);
 
-    AiTarget_800e18a0 *t = &ai->target;
-    Iter_800e18a0 it;
+    AiTarget *t = &ai->target;
+    ObjListIter it;
     u16 lists[8];
     s32 count;
     u8 noPlayerRoll;
@@ -460,10 +254,10 @@ s32 ai_acquire_target(AiRec_800e18a0 *ai, s32 mode1, s32 mode2, f32 dt) {
         if (!(t->timer > 0.0f)) {
         t->timer = 1.0f;
     if (t->actorName != NULL) {
-        Actor_800e18a0 *a = Actor_Find(t->actorName);
-        if (a != NULL && a->objId != 0xFFFF && !(Obj_Get(a->objId)->flags & 0x10)) {
-            link_clear_800e18a0(t);
-            if (link_set_800e18a0(t, a->objId) == 1) {
+        LevelActor *a = Actor_Find(t->actorName);
+        if (a != NULL && a->objId != 0xFFFF && !(Obj_Get(a->objId)->f.flags & 0x10)) {
+            ai_target_link_clear(t);
+            if (ai_target_link_set(t, a->objId) == 1) {
                 return 1;
             }
         }
@@ -539,7 +333,7 @@ s32 ai_acquire_target(AiRec_800e18a0 *ai, s32 mode1, s32 mode2, f32 dt) {
             }
             break;
         case 6:
-            link_clear_800e18a0(t);
+            ai_target_link_clear(t);
             return 0;
         }
 
@@ -547,11 +341,11 @@ s32 ai_acquire_target(AiRec_800e18a0 *ai, s32 mode1, s32 mode2, f32 dt) {
         bestDist = 0.0f;
         for (i = 0; i < count; i++) {
             u16 id = actor_list_iter_begin(g_ObjListIds[lists[i]], &it);
-            while (id != 0xFFFF && !(Obj_Get(id)->flags & 0x10)) {
+            while (id != 0xFFFF && !(Obj_Get(id)->f.flags & 0x10)) {
                 if (!idleOnly || actor_get_faction(id) == 0) {
-                    Frame_800e18a0 *f = Obj_GetFrame(ai->myId);
-                    Frame_800e18a0 *tf = Obj_GetFrame(id);
-                    if (in_range_ex_800e18a0(f, t->range, t->cosLimit, tf, &dist) == 1) {
+                    ObjFrame *f = Obj_GetFrame(ai->myId);
+                    ObjFrame *tf = Obj_GetFrame(id);
+                    if (ai_target_in_range_ex(f, t->range, t->cosLimit, tf, &dist) == 1) {
                         if (best == 0xFFFF || dist < bestDist) {
                             bestDist = dist;
                             best = id;
@@ -585,10 +379,10 @@ s32 ai_acquire_target(AiRec_800e18a0 *ai, s32 mode1, s32 mode2, f32 dt) {
         }
         if (roll == 1) {
             u16 id = actor_list_iter_begin(g_ObjListIds[1], &it);
-            while (id != 0xFFFF && !(Obj_Get(id)->flags & 0x10)) {
-                Frame_800e18a0 *f = Obj_GetFrame(ai->myId);
-                Frame_800e18a0 *tf = Obj_GetFrame(id);
-                if (in_range_ex_800e18a0(f, range, cosLimit, tf, &dist) == 1) {
+            while (id != 0xFFFF && !(Obj_Get(id)->f.flags & 0x10)) {
+                ObjFrame *f = Obj_GetFrame(ai->myId);
+                ObjFrame *tf = Obj_GetFrame(id);
+                if (ai_target_in_range_ex(f, range, cosLimit, tf, &dist) == 1) {
                     if (playerFirst == 1) {
                         playerFirst = 0;
                         best = 0xFFFF;
@@ -609,42 +403,42 @@ s32 ai_acquire_target(AiRec_800e18a0 *ai, s32 mode1, s32 mode2, f32 dt) {
         t->timer = 5.0f;
     }
     t->idleOnly = idleOnly;
-    link_clear_800e18a0(t);
+    ai_target_link_clear(t);
     if (best == 0xFFFF) {
         return 0;
     }
-    return link_set_800e18a0(t, best);
+    return ai_target_link_set(t, best);
         }
     }
     return 0;
 }
 
-s32 ai_has_valid_target(u8 *arg0) {
+s32 ai_has_valid_target(AiRec *arg0) {
     extern s32 actor_list_remove(u16, void *);
     extern u16 actor_list_iter_begin(u16, s32);
-    extern Node_800e217c *Obj_Get(u16);
+    extern GameObj *Obj_Get(u16);
 
-    Sub_800e217c *s0 = (Sub_800e217c *)(arg0 + 0x114);
-    if (s0->unk21 == 0) return 0;
-    if (s0->unk20 == 0) return 0;
+    AiTarget *s0 = &arg0->target;
+    if (s0->enabled == 0) return 0;
+    if (s0->active == 0) return 0;
     {
         s32 inv = 0xFFFF;
-        if (s0->unk1C == 0xFFFF) return 0;
-        if (s0->unk1E == inv) return 0;
-        if (s0->unk1A == inv) return 0;
+        if (s0->group == 0xFFFF) return 0;
+        if (s0->node == inv) return 0;
+        if (s0->id == inv) return 0;
         {
-            u16 id = actor_list_iter_begin(s0->unk1C, 0);
-            if (id != inv && (Obj_Get(id)->unk14 & 0x10) == 0) {
+            u16 id = actor_list_iter_begin(s0->group, 0);
+            if (id != inv && (Obj_Get(id)->f.flags & 0x10) == 0) {
                 return 1;
             }
         }
-        if (s0->unk20 == 1 && s0->unk1A != inv) {
-            if (actor_list_iter_begin(s0->unk1C, 0) != inv) {
-                actor_list_remove(s0->unk1E, Obj_Get(s0->unk1E));
+        if (s0->active == 1 && s0->id != inv) {
+            if (actor_list_iter_begin(s0->group, 0) != inv) {
+                actor_list_remove(s0->node, Obj_Get(s0->node));
             }
-            s0->unk1A = inv;
-            s0->unk1E = inv;
-            s0->unk20 = 0;
+            s0->id = inv;
+            s0->node = inv;
+            s0->active = 0;
         }
     }
     return 0;
@@ -658,26 +452,26 @@ s32 ai_is_target_in_alt_cone(AiRec *arg0) {
     extern GameObj *Obj_Get(u16);
     extern Frame18 *Obj_GetFrame(u16);
 
-    TargetSub *t = &arg0->target;
-    if (t->f21 == 0) {
+    AiTarget *t = &arg0->target;
+    if (t->enabled == 0) {
         return 0;
     }
-    if (t->f20 == 0) {
+    if (t->active == 0) {
         return 0;
     }
-    if (t->f1C == 0xFFFF || t->f1E == 0xFFFF || t->f1A == 0xFFFF) {
+    if (t->group == 0xFFFF || t->node == 0xFFFF || t->id == 0xFFFF) {
         return 0;
     }
     {
-        u16 id = actor_list_iter_begin(t->f1C, 0);
-        if (id == 0xFFFF || (Obj_Get(id)->flags & 0x10)) {
-            if (t->f20 == 1 && t->f1A != 0xFFFF) {
-                if (actor_list_iter_begin(t->f1C, 0) != 0xFFFF) {
-                    actor_list_remove(t->f1E, Obj_Get(t->f1E));
+        u16 id = actor_list_iter_begin(t->group, 0);
+        if (id == 0xFFFF || (Obj_Get(id)->f.flags & 0x10)) {
+            if (t->active == 1 && t->id != 0xFFFF) {
+                if (actor_list_iter_begin(t->group, 0) != 0xFFFF) {
+                    actor_list_remove(t->node, Obj_Get(t->node));
                 }
-                t->f1A = 0xFFFF;
-                t->f1E = 0xFFFF;
-                t->f20 = 0;
+                t->id = 0xFFFF;
+                t->node = 0xFFFF;
+                t->active = 0;
             }
             return 0;
         }
@@ -686,8 +480,8 @@ s32 ai_is_target_in_alt_cone(AiRec *arg0) {
             Frame18 *them = Obj_GetFrame(id);
             Vec3 d;
             f32 dist2, dot, cosVal;
-            f32 range = t->range;
-            f32 cosLim = t->cosLimit;
+            f32 range = t->playerRange;
+            f32 cosLim = t->playerCosLimit;
             d.x = them->pos.x - me->pos.x;
             d.y = them->pos.y - me->pos.y;
             d.z = them->pos.z - me->pos.z;
@@ -708,11 +502,11 @@ s32 ai_is_target_in_alt_cone(AiRec *arg0) {
     return 0;
 }
 
-static inline u8 Ai_InRangeXZ_800e2468(Frame_800e2468 *myFrame, f32 radius, f32 cosLimit, Frame_800e2468 *tgtFrame) {
-    extern f32 vec3_length(Vec3_800e2468 *);
-    extern f32 three_component_dot_product(Vec3_800e2468 *, Vec3_800e2468 *);
+static inline u8 ai_target_in_range_xz(Frame18 *myFrame, f32 radius, f32 cosLimit, Frame18 *tgtFrame) {
+    extern f32 vec3_length(Vec3 *);
+    extern f32 three_component_dot_product(Vec3 *, Vec3 *);
 
-    Vec3_800e2468 d;
+    Vec3 d;
     f32 dist2;
     f32 dot;
     f32 len;
@@ -725,8 +519,8 @@ static inline u8 Ai_InRangeXZ_800e2468(Frame_800e2468 *myFrame, f32 radius, f32 
     if (radius * radius < dist2) {
         return 0;
     }
-    dot = three_component_dot_product(&myFrame->dir, &d);
-    len = vec3_length(&myFrame->dir);
+    dot = three_component_dot_product(&myFrame->fwd, &d);
+    len = vec3_length(&myFrame->fwd);
     cosA = dot / (len * vec3_length(&d));
     if (dist2 < 1.0f && cosA >= 0.0f) {
         return 1;
@@ -737,95 +531,66 @@ static inline u8 Ai_InRangeXZ_800e2468(Frame_800e2468 *myFrame, f32 radius, f32 
     return 1;
 }
 
-s32 ai_is_target_in_cone(Ai_800e2468 *arg0) {
+s32 ai_is_target_in_cone(AiRec *arg0) {
     extern s32 actor_list_remove(u16, void *);
     extern u16 actor_list_iter_begin(u16, s32);
-    extern Node_800e2468 *Obj_Get(u16);
-    extern Frame_800e2468 *Obj_GetFrame(u16);
+    extern GameObj *Obj_Get(u16);
+    extern Frame18 *Obj_GetFrame(u16);
 
-    TargetInfo_800e2468 *s0 = &arg0->info;
+    AiTarget *s0 = &arg0->target;
     u16 id;
 
-    if (s0->unk21 == 0 || s0->unk20 == 0 || s0->unk1C == 0xFFFF || s0->unk1E == 0xFFFF || s0->unk1A == 0xFFFF) {
+    if (s0->enabled == 0 || s0->active == 0 || s0->group == 0xFFFF || s0->node == 0xFFFF || s0->id == 0xFFFF) {
         return 0;
     }
-    id = actor_list_iter_begin(s0->unk1C, 0);
-    if (id == 0xFFFF || (Obj_Get(id)->flags & 0x10) != 0) {
-        if (s0->unk20 == 1 && s0->unk1A != 0xFFFF) {
-            if (actor_list_iter_begin(s0->unk1C, 0) != 0xFFFF) {
-                actor_list_remove(s0->unk1E, Obj_Get(s0->unk1E));
+    id = actor_list_iter_begin(s0->group, 0);
+    if (id == 0xFFFF || (Obj_Get(id)->f.flags & 0x10) != 0) {
+        if (s0->active == 1 && s0->id != 0xFFFF) {
+            if (actor_list_iter_begin(s0->group, 0) != 0xFFFF) {
+                actor_list_remove(s0->node, Obj_Get(s0->node));
             }
-            s0->unk1A = 0xFFFF;
-            s0->unk1E = 0xFFFF;
-            s0->unk20 = 0;
+            s0->id = 0xFFFF;
+            s0->node = 0xFFFF;
+            s0->active = 0;
         }
         return 0;
     }
     {
-        Frame_800e2468 *myFrame = Obj_GetFrame(arg0->myId);
-        Frame_800e2468 *tgtFrame = Obj_GetFrame(id);
+        Frame18 *myFrame = Obj_GetFrame(arg0->myId);
+        Frame18 *tgtFrame = Obj_GetFrame(id);
 
-        return Ai_InRangeXZ_800e2468(myFrame, s0->range, s0->cosLimit, tgtFrame) == 1 ? 1 : 0;
+        return ai_target_in_range_xz(myFrame, s0->range, s0->cosLimit, tgtFrame) == 1 ? 1 : 0;
     }
 }
 
-static inline u8 Ai_InRangeXZ_800e2664(Frame_800e2664 *myFrame, f32 radius, f32 cosLimit, Frame_800e2664 *tgtFrame) {
-    extern f32 vec3_length(Vec3_800e2664 *);
-    extern f32 three_component_dot_product(Vec3_800e2664 *, Vec3_800e2664 *);
-
-    Vec3_800e2664 d;
-    f32 dist2;
-    f32 dot;
-    f32 len;
-    f32 cosA;
-
-    d.x = tgtFrame->pos.x - myFrame->pos.x;
-    d.y = tgtFrame->pos.y - myFrame->pos.y;
-    d.z = tgtFrame->pos.z - myFrame->pos.z;
-    dist2 = d.x * d.x + d.z * d.z;
-    if (radius * radius < dist2) {
-        return 0;
-    }
-    dot = three_component_dot_product(&myFrame->dir, &d);
-    len = vec3_length(&myFrame->dir);
-    cosA = dot / (len * vec3_length(&d));
-    if (dist2 < 1.0f && cosA >= 0.0f) {
-        return 1;
-    }
-    if (cosA < cosLimit) {
-        return 0;
-    }
-    return 1;
-}
-
-s32 Ai_TargetInCone(Ai_800e2664 *arg0, f32 arg1, f32 arg2) {
+s32 Ai_TargetInCone(AiRec *arg0, f32 arg1, f32 arg2) {
     extern s32 actor_list_remove(u16, void *);
     extern u16 actor_list_iter_begin(u16, s32);
-    extern Node_800e2664 *Obj_Get(u16);
-    extern Frame_800e2664 *Obj_GetFrame(u16);
+    extern GameObj *Obj_Get(u16);
+    extern Frame18 *Obj_GetFrame(u16);
 
-    TargetInfo_800e2664 *s0 = &arg0->info;
+    AiTarget *s0 = &arg0->target;
     u16 id;
 
-    if (s0->unk21 == 0 || s0->unk20 == 0 || s0->unk1C == 0xFFFF || s0->unk1E == 0xFFFF || s0->unk1A == 0xFFFF) {
+    if (s0->enabled == 0 || s0->active == 0 || s0->group == 0xFFFF || s0->node == 0xFFFF || s0->id == 0xFFFF) {
         return 0;
     }
-    id = actor_list_iter_begin(s0->unk1C, 0);
-    if (id == 0xFFFF || (Obj_Get(id)->flags & 0x10) != 0) {
-        if (s0->unk20 == 1 && s0->unk1A != 0xFFFF) {
-            if (actor_list_iter_begin(s0->unk1C, 0) != 0xFFFF) {
-                actor_list_remove(s0->unk1E, Obj_Get(s0->unk1E));
+    id = actor_list_iter_begin(s0->group, 0);
+    if (id == 0xFFFF || (Obj_Get(id)->f.flags & 0x10) != 0) {
+        if (s0->active == 1 && s0->id != 0xFFFF) {
+            if (actor_list_iter_begin(s0->group, 0) != 0xFFFF) {
+                actor_list_remove(s0->node, Obj_Get(s0->node));
             }
-            s0->unk1A = 0xFFFF;
-            s0->unk1E = 0xFFFF;
-            s0->unk20 = 0;
+            s0->id = 0xFFFF;
+            s0->node = 0xFFFF;
+            s0->active = 0;
         }
         return 0;
     }
-    return Ai_InRangeXZ_800e2664(Obj_GetFrame(arg0->myId), arg1 * 0.25f, __cosf(arg2 * 0.017453292f), Obj_GetFrame(id)) == 1 ? 1 : 0;
+    return ai_target_in_range_xz(Obj_GetFrame(arg0->myId), arg1 * 0.25f, __cosf(arg2 * 0.017453292f), Obj_GetFrame(id)) == 1 ? 1 : 0;
 }
 
-void ai_weapon_burst_update(AiRec_800e18a0 *ai, AiGun *gun, f32 arg2, f32 arg3) {
+void ai_weapon_burst_update(AiRec *ai, AiGun *gun, f32 arg2, f32 arg3) {
     extern s32 Rand_Next(void);
     extern s32 Obj_Get(u16);
 
@@ -891,12 +656,12 @@ static inline f32 calc_ang(Body30 *arg1, Vec3 *target, Vec3 *outAxis) {
     return ang;
 }
 
-static inline Body30 *get_target_frame(AiRec_800e18a0 *arg0, Body30 *buf) {
+static inline Body30 *get_target_frame(AiRec *arg0, Body30 *buf) {
     extern u16 actor_list_iter_begin(u16, s32);
-    extern GameObj_u6 *Obj_Get(u16);
+    extern GameObj *Obj_Get(u16);
     extern void coll_model_world_center_get(void *, Body30 *);
 
-    GameObj_u6 *obj = Obj_Get(actor_list_iter_begin(arg0->target.group, 0));
+    GameObj *obj = Obj_Get(actor_list_iter_begin(arg0->target.group, 0));
     if (obj->inst == NULL) {
         return obj->frame;
     }
@@ -905,7 +670,7 @@ static inline Body30 *get_target_frame(AiRec_800e18a0 *arg0, Body30 *buf) {
     return buf;
 }
 
-void ai_turn_toward_lead_target(AiRec_800e18a0 *arg0, Body30 *arg1, f32 arg2, f32 arg3) {
+void ai_turn_toward_lead_target(AiRec *arg0, Body30 *arg1, f32 arg2, f32 arg3) {
     extern void quat_rotate_vector(Quat *, Vec3 *, Vec3 *);
 
     Body30 tmpBody;
@@ -960,14 +725,14 @@ void quicksort_f32_s32_pairs(f32 *keys, u16 *ids, s32 lo, s32 hi) {
     quicksort_f32_s32_pairs(keys, ids, last + 1, hi);
 }
 
-s32 spatial_raycast_entity_list(Frame_800e2de0 *arg0, u16 arg1, RayQuery_800e2de0 *arg2) {
+s32 spatial_raycast_entity_list(Frame18 *arg0, u16 arg1, AiRayQuery *arg2) {
     extern u16 List_Next(void *);
     extern u16 actor_list_iter_begin(u16, void *);
-    extern GameObj_800e2de0 *Obj_Get(u16);
-    extern s32 World_LineOfSight(Vec3_800e2de0 *, Vec3_800e2de0 *, void *, RayHit_800e2de0 *);
-    extern s32 coll_ray_vs_model(void *, Vec3_800e2de0 *, Vec3_800e2de0 *, RayHit_800e2de0 *);
+    extern GameObj *Obj_Get(u16);
+    extern s32 World_LineOfSight(Vec3 *, Vec3 *, void *, WorldHit *);
+    extern s32 coll_ray_vs_model(void *, Vec3 *, Vec3 *, WorldHit *);
 
-    RayHit_800e2de0 hit;
+    WorldHit hit;
     s32 id;
     u16 cur;
 
@@ -975,20 +740,20 @@ s32 spatial_raycast_entity_list(Frame_800e2de0 *arg0, u16 arg1, RayQuery_800e2de
     arg2->rayPos = arg0->pos;
     arg2->curHit = 0.0f;
     arg2->count = 0;
-    arg2->rayDir.x = arg0->dir.x * arg2->range;
-    arg2->rayDir.y = arg0->dir.y * arg2->range;
-    arg2->rayDir.z = arg0->dir.z * arg2->range;
+    arg2->rayDir.x = arg0->fwd.x * arg2->range;
+    arg2->rayDir.y = arg0->fwd.y * arg2->range;
+    arg2->rayDir.z = arg0->fwd.z * arg2->range;
     if (World_LineOfSight(&arg2->rayPos, &arg2->rayDir, &g_HeightCache, &hit) != 0) {
-        arg2->rayDir.x = hit.hitPos.x - arg2->rayPos.x;
-        arg2->rayDir.y = hit.hitPos.y - arg2->rayPos.y;
-        arg2->rayDir.z = hit.hitPos.z - arg2->rayPos.z;
-        arg2->range = hit.hitDist;
+        arg2->rayDir.x = hit.pos.x - arg2->rayPos.x;
+        arg2->rayDir.y = hit.pos.y - arg2->rayPos.y;
+        arg2->rayDir.z = hit.pos.z - arg2->rayPos.z;
+        arg2->range = hit.dist;
     }
 
     cur = actor_list_iter_begin(arg1, arg2->iter);
     while (cur != 0xFFFF) {
         if (coll_ray_vs_model(Obj_Get(cur)->inst, &arg2->rayPos, &arg2->rayDir, &hit) != 0) {
-            arg2->curHit = hit.hitT;
+            arg2->curHit = hit.frac;
             id = cur;
             goto loop_start;
         }
@@ -1007,7 +772,7 @@ loop_start:
             cur = List_Next(arg2->iter);
             while (cur != 0xFFFF) {
                 if (coll_ray_vs_model(Obj_Get(cur)->inst, &arg2->rayPos, &arg2->rayDir, &hit) != 0) {
-                    arg2->curHit = hit.hitT;
+                    arg2->curHit = hit.frac;
                     id = cur;
                     goto next_iter;
                 }
@@ -1033,16 +798,16 @@ next_iter:
     return arg2->count;
 }
 
-s32 spatial_cone_query_entities(AiConeQuery_800e3088 *q) {
-    extern f32 vec3_length(Vec3_800e3088 *);
-    extern f32 three_component_dot_product(Vec3_800e3088 *, Vec3_800e3088 *);
+s32 spatial_cone_query_entities(AiConeQuery *q) {
+    extern f32 vec3_length(Vec3 *);
+    extern f32 three_component_dot_product(Vec3 *, Vec3 *);
     extern u16 List_Next(void *);
     extern u16 actor_list_iter_begin(u16, void *);
-    extern GameObj_800e3088 *Obj_Get(u16);
-    extern void coll_model_world_center_get(void *, Vec3_800e3088 *);
+    extern GameObj *Obj_Get(u16);
+    extern void coll_model_world_center_get(void *, Vec3 *);
 
     s32 it[2];
-    Vec3_800e3088 d;
+    Vec3 d;
     f32 keys[32];
     s32 n;
     f32 cosLimit;
@@ -1054,8 +819,8 @@ s32 spatial_cone_query_entities(AiConeQuery_800e3088 *q) {
     for (i = 0; q->lists[i] != 0xFF; i++) {
         u16 id;
         for (id = actor_list_iter_begin(g_ObjListIds[q->lists[i]], it); id != 0xFFFF; id = List_Next(it)) {
-            GameObj_800e3088 *obj;
-            Vec3_800e3088 *p;
+            GameObj *obj;
+            Vec3 *p;
             f32 d2;
             f32 dot;
             f32 c;
@@ -1064,14 +829,14 @@ s32 spatial_cone_query_entities(AiConeQuery_800e3088 *q) {
                 continue;
             }
             obj = Obj_Get(id);
-            if (q->skipFlag100 != 0 && (obj->flags & 0x100) != 0) {
+            if (q->skipFlag100 != 0 && (obj->f.flags & 0x100) != 0) {
                 continue;
             }
             if (obj->inst != NULL) {
                 coll_model_world_center_get(obj->inst, &d);
                 p = &d;
             } else if (obj->frame != NULL) {
-                p = obj->frame;
+                p = &obj->frame->pos;
             } else {
                 continue;
             }
@@ -1107,18 +872,18 @@ sort:
     return n;
 }
 
-static inline s32 get_side_800e3340(u16 id) {
-    extern GameObj_800e3340 *Obj_Get(u16);
+static inline s32 ai_obj_get_side(u16 id) {
+    extern GameObj *Obj_Get(u16);
 
-    GameObj_800e3340 *obj = Obj_Get(id);
+    GameObj *obj = Obj_Get(id);
     if (obj->ai != NULL) {
         return obj->ai->side;
     }
-    return 3 - (obj->unk15 >> 6);
+    return 3 - (obj->f.bytes.lo >> 6);
 }
 
-s32 ai_check_line_of_fire(Ai_800e3340 *arg0, void *arg1, Gun_800e3340 *arg2, f32 *arg3) {
-    RayQuery_800e3340 q;
+s32 ai_check_line_of_fire(AiRec *arg0, void *arg1, AiGun *arg2, f32 *arg3) {
+    AiRayQuery q;
     f32 maxRange;
     s8 hitTerrain;
     s32 n;
@@ -1127,13 +892,13 @@ s32 ai_check_line_of_fire(Ai_800e3340 *arg0, void *arg1, Gun_800e3340 *arg2, f32
 
     switch ((s32)arg2) {
     case 0:
-        maxRange = (f32)arg0->unk15C / 100.0f;
+        maxRange = (f32)arg0->guns[0].rangeX100 / 100.0f;
         break;
     case 1:
-        maxRange = (f32)arg0->unk188 / 100.0f;
+        maxRange = (f32)arg0->guns[1].rangeX100 / 100.0f;
         break;
     default:
-        maxRange = (f32)arg2->unk24 / 100.0f;
+        maxRange = (f32)arg2->rangeX100 / 100.0f;
         break;
     }
     hitTerrain = 0;
@@ -1149,16 +914,16 @@ s32 ai_check_line_of_fire(Ai_800e3340 *arg0, void *arg1, Gun_800e3340 *arg2, f32
     }
     switch ((s32)arg2) {
     case 0:
-        arg0->unk161 = hitTerrain;
-        arg0->unk158 = q.range;
+        arg0->guns[0].blocked = hitTerrain;
+        arg0->guns[0].fireRange = q.range;
         break;
     case 1:
-        arg0->unk18D = hitTerrain;
-        arg0->unk184 = q.range;
+        arg0->guns[1].blocked = hitTerrain;
+        arg0->guns[1].fireRange = q.range;
         break;
     default:
-        arg2->unk29 = hitTerrain;
-        arg2->unk20 = q.range;
+        arg2->blocked = hitTerrain;
+        arg2->fireRange = q.range;
         break;
     }
     if (n == 0) {
@@ -1166,14 +931,14 @@ s32 ai_check_line_of_fire(Ai_800e3340 *arg0, void *arg1, Gun_800e3340 *arg2, f32
     }
     {
         if (arg0->side == 1) {
-            if (arg0->unk136 == 0) {
+            if (arg0->target.idleOnly == 0) {
                 for (i = 0; i < n; i++) {
                     if (q.ids[i] == arg0->myId) {
                         if (i + 1 == n) {
                             return 1;
                         }
                     } else {
-                        if (get_side_800e3340(q.ids[i]) != 1) {
+                        if (ai_obj_get_side(q.ids[i]) != 1) {
                             return 1;
                         }
                         break;
@@ -1186,7 +951,7 @@ s32 ai_check_line_of_fire(Ai_800e3340 *arg0, void *arg1, Gun_800e3340 *arg2, f32
                             return 1;
                         }
                     } else {
-                        if (get_side_800e3340(q.ids[i]) == 0) {
+                        if (ai_obj_get_side(q.ids[i]) == 0) {
                             return 1;
                         }
                         break;
@@ -1200,7 +965,7 @@ s32 ai_check_line_of_fire(Ai_800e3340 *arg0, void *arg1, Gun_800e3340 *arg2, f32
                         return 1;
                     }
                 } else {
-                    if (get_side_800e3340(q.ids[i]) == 1) {
+                    if (ai_obj_get_side(q.ids[i]) == 1) {
                         return 1;
                     }
                     break;
@@ -1211,17 +976,17 @@ s32 ai_check_line_of_fire(Ai_800e3340 *arg0, void *arg1, Gun_800e3340 *arg2, f32
     }
 }
 
-f32 AiMove_AvoidTerrain(Vec3_800e3610 *origin, Vec3_800e3610 *dir, u16 selfId, u16 *outId, f32 range, f32 stopDist,
-                       f32 *outDist, Vec3_800e3610 *outNormal, u8 flags, u8 *outHits) {
+f32 AiMove_AvoidTerrain(Vec3 *origin, Vec3 *dir, u16 selfId, u16 *outId, f32 range, f32 stopDist,
+                       f32 *outDist, Vec3 *outNormal, u8 flags, u8 *outHits) {
     extern u16 List_Next(void *);
     extern u16 actor_list_iter_begin(u16, void *);
-    extern GameObj_800e3610 *Obj_Get(u16);
-    extern s32 World_LineOfSight(Vec3_800e3610 *, Vec3_800e3610 *, void *, WorldHit_800e3610 *);
-    extern s32 coll_ray_vs_model(void *, Vec3_800e3610 *, Vec3_800e3610 *, WorldHit_800e3610 *);
+    extern GameObj *Obj_Get(u16);
+    extern s32 World_LineOfSight(Vec3 *, Vec3 *, void *, WorldHit *);
+    extern s32 coll_ray_vs_model(void *, Vec3 *, Vec3 *, WorldHit *);
 
-    WorldHit_800e3610 hit;
+    WorldHit hit;
     s32 it[2];
-    Vec3_800e3610 delta;
+    Vec3 delta;
     f32 best = range;
     s32 i;
 
@@ -1288,65 +1053,65 @@ f32 AiMove_AvoidTerrain(Vec3_800e3610 *origin, Vec3_800e3610 *dir, u16 selfId, u
     return best;
 }
 
-s32 Ai_OnDestroyed(AiRec_u12 *arg0, u8 arg1, ActorRef *arg2, u8 arg3, void *arg4) {
+s32 Ai_OnDestroyed(AiRec *arg0, u8 arg1, LevelActor *arg2, u8 arg3, void *arg4) {
     extern Vec3 *Obj_GetFrame(u16);
 
     Params6 *f = (Params6 *)arg4;
-    if (arg0->f1A7 == 0) {
-        arg2->f6 = 0xFFFF;
-        if (arg1 == 0 && arg0->f1A4 == 0 && arg0->f1A6 == 0) {
+    if (arg0->isClone == 0) {
+        arg2->objId = 0xFFFF;
+        if (arg1 == 0 && arg0->despawnFlag == 0 && arg0->noRespawn == 0) {
             if (arg3 == 1) {
-                arg2->pos = *Obj_GetFrame(arg0->f198);
+                arg2->pos = *Obj_GetFrame(arg0->myId);
             }
             Map_AllocNode(arg2, &arg2->pos);
         }
     } else {
-        if (arg2->f6 == arg0->f198) {
-            arg2->f6 = 0xFFFF;
+        if (arg2->objId == arg0->myId) {
+            arg2->objId = 0xFFFF;
         }
-        if (arg1 == 0 && arg0->f1A4 == 0 && arg0->f1A6 == 0) {
-            if (arg0->f19C != NULL) {
-                (*arg0->f19C)--;
+        if (arg1 == 0 && arg0->despawnFlag == 0 && arg0->noRespawn == 0) {
+            if (arg0->aliveCount != NULL) {
+                (*arg0->aliveCount)--;
             }
         } else {
-            if (arg0->f19C != NULL) {
-                (*arg0->f19C)--;
+            if (arg0->aliveCount != NULL) {
+                (*arg0->aliveCount)--;
             }
-            if (arg0->f1A0 != NULL) {
-                (*arg0->f1A0)++;
+            if (arg0->deadCount != NULL) {
+                (*arg0->deadCount)++;
             }
         }
     }
-    if (arg0->f1A5 != 0 && arg4 != NULL) {
+    if (arg0->applyFlags != 0 && arg4 != NULL) {
         Actor_ApplyFlags(f->a, f->b, f->c, f->d, f->e, f->f);
     }
     return 1;
 }
 
-void Ai_SaveState(ArgE3 *arg0, ArgE3_1 *arg1) {
+void Ai_SaveState(AiRec *arg0, LevelActor *arg1) {
     extern Vec3 *Obj_GetFrame(u16);
 
     Vec3 sp10;
     Vec3 *temp_v0;
-    if (arg0->f_0x1A7 == 0) {
-        temp_v0 = Obj_GetFrame(arg0->f_0x198);
+    if (arg0->isClone == 0) {
+        temp_v0 = Obj_GetFrame(arg0->myId);
         Frame_GetEuler(temp_v0, &sp10);
-        arg1->f_0x10 = *temp_v0;
-        arg1->f_0x1C = sp10;
+        arg1->pos = *temp_v0;
+        arg1->euler = sp10;
     }
 }
 
-s32 Ai_InitHealth(AiRec_u14 *arg0, s32 *arg1, void *arg2) {
-    Actor58 *a = (Actor58 *)arg2;
-    if (arg0->f1A7 == 0) {
-        arg0->f190 = (s32)arg1;
-        if (((Actor58 *)arg2)->f54 == (s32)0x80000000) {
-            ((Actor58 *)arg2)->f54 = arg1[g_Difficulty];
+s32 Ai_InitHealth(AiRec *arg0, s32 *arg1, void *arg2) {
+    LevelActor *a = (LevelActor *)arg2;
+    if (arg0->isClone == 0) {
+        arg0->health = (s32)arg1;
+        if (((LevelActor *)arg2)->savedHealth == (s32)0x80000000) {
+            ((LevelActor *)arg2)->savedHealth = arg1[g_Difficulty];
         }
-        arg0->f194 = a->f54;
+        arg0->maxHealth = a->savedHealth;
     } else {
-        arg0->f190 = arg1[g_Difficulty];
-        arg0->f194 = arg1[g_Difficulty];
+        arg0->health = arg1[g_Difficulty];
+        arg0->maxHealth = arg1[g_Difficulty];
     }
     return arg1[g_Difficulty];
 }
@@ -1383,7 +1148,7 @@ f32 ai_get_hp_percent(void *arg0) {
     return ((f32)((*(s32 **)((s8 *)arg0 + 0x190))[g_Difficulty]) / (f32)(*(s32 *)((s8 *)arg0 + 0x194))) * 100.0f;
 }
 
-s32 pose_point_in_xz_cone(M2cAutoStruct_ovl0_func_800e3cf4_arg0 *arg0, f32 arg1, f32 arg2, M2cAutoStruct_ovl0_func_800e3cf4_arg3 *arg3) {
+s32 pose_point_in_xz_cone(Vec3 *arg0, f32 arg1, f32 arg2, Vec3 *arg3) {
     extern f32 vec3_length();
     extern f32 three_component_dot_product();
 
@@ -1396,10 +1161,10 @@ s32 pose_point_in_xz_cone(M2cAutoStruct_ovl0_func_800e3cf4_arg0 *arg0, f32 arg1,
     f32 temp_f24;
     f32 temp_f4;
     s32 var_v0;
-    temp_f4 = arg3->f_0x0 - arg0->f_0x0;
+    temp_f4 = arg3->x - arg0->x;
     sp10[0] = temp_f4;
-    sp10[1] = arg3->f_0x4 - arg0->f_0x4;
-    temp_f0 = arg3->f_0x8 - arg0->f_0x8;
+    sp10[1] = arg3->y - arg0->y;
+    temp_f0 = arg3->z - arg0->z;
     temp_f24 = (temp_f4 * temp_f4) + (temp_f0 * temp_f0);
     sp10[2] = temp_f0;
     if ((arg1 * arg1) < temp_f24) {
@@ -1418,7 +1183,7 @@ s32 pose_point_in_xz_cone(M2cAutoStruct_ovl0_func_800e3cf4_arg0 *arg0, f32 arg1,
     return var_v0;
 }
 
-s32 ray_point_in_cone(M2cAutoStruct_ovl0_func_800e3dfc_arg0 *arg0, f32 arg1, f32 arg2, M2cAutoStruct_ovl0_func_800e3dfc_arg3 *arg3, f32 *arg4) {
+s32 ray_point_in_cone(Vec3 *arg0, f32 arg1, f32 arg2, Vec3 *arg3, f32 *arg4) {
     extern f32 vec3_length();
     extern f32 three_component_dot_product();
 
@@ -1428,10 +1193,10 @@ s32 ray_point_in_cone(M2cAutoStruct_ovl0_func_800e3dfc_arg0 *arg0, f32 arg1, f32
     f32 temp_f20;
     f32 temp_f22;
     f32 temp_f4;
-    temp_f4 = arg3->f_0x0 - arg0->f_0x0;
+    temp_f4 = arg3->x - arg0->x;
     sp10[0] = temp_f4;
-    sp10[1] = arg3->f_0x4 - arg0->f_0x4;
-    temp_f0 = arg3->f_0x8 - arg0->f_0x8;
+    sp10[1] = arg3->y - arg0->y;
+    temp_f0 = arg3->z - arg0->z;
     sp10[2] = temp_f0;
     if (!((arg1 * arg1) < ((temp_f4 * temp_f4) + (temp_f0 * temp_f0)))) {
         temp_s0 = (unsigned char *)(arg0) + 0xC;
@@ -1445,14 +1210,14 @@ s32 ray_point_in_cone(M2cAutoStruct_ovl0_func_800e3dfc_arg0 *arg0, f32 arg1, f32
     return 0;
 }
 
-s32 ray_point_in_xz_cone_axis(Ray_800e3ee4 *arg0, f32 arg1, f32 arg2, Vec3_800e3ee4 *arg3, s32 arg4, Vec3_800e3ee4 *arg5) {
-    extern void hal_VecCross(Vec3_800e3ee4 *, Vec3_800e3ee4 *, Vec3_800e3ee4 *);
-    extern f32 vec3_length(Vec3_800e3ee4 *);
-    extern f32 hal_VecNormalize(Vec3_800e3ee4 *);
-    extern f32 three_component_dot_product(Vec3_800e3ee4 *, Vec3_800e3ee4 *);
+s32 ray_point_in_xz_cone_axis(Frame18 *arg0, f32 arg1, f32 arg2, Vec3 *arg3, s32 arg4, Vec3 *arg5) {
+    extern void hal_VecCross(Vec3 *, Vec3 *, Vec3 *);
+    extern f32 vec3_length(Vec3 *);
+    extern f32 hal_VecNormalize(Vec3 *);
+    extern f32 three_component_dot_product(Vec3 *, Vec3 *);
 
-    Vec3_800e3ee4 sp10;
-    Vec3_800e3ee4 sp20;
+    Vec3 sp10;
+    Vec3 sp20;
     f32 dot;
     f32 len;
     f32 cosA;
@@ -1464,14 +1229,14 @@ s32 ray_point_in_xz_cone_axis(Ray_800e3ee4 *arg0, f32 arg1, f32 arg2, Vec3_800e3
         return 0;
     }
     hal_VecNormalize(&sp10);
-    dot = three_component_dot_product(&arg0->dir, &sp10);
-    len = vec3_length(&arg0->dir);
+    dot = three_component_dot_product(&arg0->fwd, &sp10);
+    len = vec3_length(&arg0->fwd);
     cosA = dot / (len * vec3_length(&sp10));
     if (cosA < arg2) {
         return 0;
     }
     math_acos_via_asin_complement(cosA);
-    hal_VecCross(&sp20, &arg0->dir, &sp10);
+    hal_VecCross(&sp20, &arg0->fwd, &sp10);
     if (vec3_length(&sp20) != 0.0f) {
         hal_VecNormalize(&sp20);
     }
@@ -1502,14 +1267,14 @@ f32 pose_angle_and_axis_to_point(Frame18 *arg0, Vec3 *arg1, Vec3 *arg2) {
     return ang;
 }
 
-f32 pose_angle_axis_dist_to_point(Ray_800e4134 *arg0, Vec3_800e4134 *arg1, Vec3_800e4134 *arg2, f32 *arg3) {
-    extern void hal_VecCross(Vec3_800e4134 *, Vec3_800e4134 *, Vec3_800e4134 *);
-    extern f32 vec3_length(Vec3_800e4134 *);
-    extern f32 hal_VecNormalize(Vec3_800e4134 *);
-    extern f32 three_component_dot_product(Vec3_800e4134 *, Vec3_800e4134 *);
+f32 pose_angle_axis_dist_to_point(Frame18 *arg0, Vec3 *arg1, Vec3 *arg2, f32 *arg3) {
+    extern void hal_VecCross(Vec3 *, Vec3 *, Vec3 *);
+    extern f32 vec3_length(Vec3 *);
+    extern f32 hal_VecNormalize(Vec3 *);
+    extern f32 three_component_dot_product(Vec3 *, Vec3 *);
 
-    Vec3_800e4134 sp10;
-    Vec3_800e4134 sp20;
+    Vec3 sp10;
+    Vec3 sp20;
     f32 dot;
     f32 len;
     f32 angle;
@@ -1518,10 +1283,10 @@ f32 pose_angle_axis_dist_to_point(Ray_800e4134 *arg0, Vec3_800e4134 *arg1, Vec3_
     sp10.y = arg1->y - arg0->pos.y;
     sp10.z = arg1->z - arg0->pos.z;
     *arg3 = vec3_length(&sp10);
-    dot = three_component_dot_product(&arg0->dir, &sp10);
-    len = vec3_length(&arg0->dir);
+    dot = three_component_dot_product(&arg0->fwd, &sp10);
+    len = vec3_length(&arg0->fwd);
     angle = math_acos_via_asin_complement(dot / (len * vec3_length(&sp10))) * 57.29578f;
-    hal_VecCross(&sp20, &arg0->dir, &sp10);
+    hal_VecCross(&sp20, &arg0->fwd, &sp10);
     if (vec3_length(&sp20) != 0.0f) {
         hal_VecNormalize(&sp20);
     }
@@ -1633,7 +1398,7 @@ void actor_entry_clear_dead(void *arg0) {
     (*(u16 *)((s8 *)(arg0) + (0x14))) = (u16) ((*(u16 *)((s8 *)(arg0) + (0x14))) & 0xFFEF);
 }
 
-void ai_predict_target_pos(Body30_u34 *arg0, Body30_u34 *arg1, f32 arg2, Vec3 *arg3) {
+void ai_predict_target_pos(Body30 *arg0, Body30 *arg1, f32 arg2, Vec3 *arg3) {
     extern f32 vec3_length(Vec3 *);
 
     Vec3 diff;
@@ -1727,7 +1492,7 @@ void ai_update_weapon(s32 arg0, f32 arg1, f32 arg2, s32 arg3) {
     } else {
         var_a1 = arg0 + 0x164;
     }
-    ai_weapon_burst_update((AiRec_800e18a0 *)arg0, (AiGun *)var_a1, arg1, arg2);
+    ai_weapon_burst_update((AiRec *)arg0, (AiGun *)var_a1, arg1, arg2);
 }
 
 void ai_set_weapon_sub_delay(s32 arg0, f32 arg1, s32 arg2) {
@@ -1749,20 +1514,20 @@ void ai_weapon_slot_set_sub_delay(void *arg0, f32 arg1) {
     }
 }
 
-void ai_apply_aim_spread(Obj_800e48b4 *arg0, Frame_800e48b4 *arg1, u8 arg2) {
+void ai_apply_aim_spread(AiRec *arg0, ObjFrame *arg1, u8 arg2) {
     extern s32 Rand_Next(void);
-    extern void hal_VecCross(Vec3_800e48b4 *, Vec3_800e48b4 *, Vec3_800e48b4 *);
-    extern void quat_rotate_vector(Quat_800e48b4 *, Vec3_800e48b4 *, Vec3_800e48b4 *);
+    extern void hal_VecCross(Vec3 *, Vec3 *, Vec3 *);
+    extern void quat_rotate_vector(Quat *, Vec3 *, Vec3 *);
 
-    Vec3_800e48b4 sp10;
-    Quat_800e48b4 sp20;
-    Quat_800e48b4 sp30;
-    Quat_800e48b4 sp40;
+    Vec3 sp10;
+    Quat sp20;
+    Quat sp30;
+    Quat sp40;
 
-    if (arg0->unk162 != 0) {
-        hal_VecCross(&sp10, &arg1->up, &arg1->dir);
+    if (arg0->guns[0].cone != 0) {
+        hal_VecCross(&sp10, &arg1->up, &arg1->fwd);
         if (arg2 == 0) {
-            f32 spread = (f32)arg0->unk162 * 0.35433072f;
+            f32 spread = (f32)arg0->guns[0].cone * 0.35433072f;
             f32 r = (f32)(Rand_Next() & 0x7F);
             f32 div = 64.0f / spread;
             g_AiWobblePitch = (r - 64.0f) / div;
@@ -1771,21 +1536,20 @@ void ai_apply_aim_spread(Obj_800e48b4 *arg0, Frame_800e48b4 *arg1, u8 arg2) {
         quat_from_unit_axis_angle(&sp30, &sp10, g_AiWobblePitch);
         quat_from_unit_axis_angle(&sp40, &arg1->up, g_AiWobbleRoll);
         hal_QuatMul(&sp40, &sp30, &sp20);
-        quat_rotate_vector(&sp20, &arg1->dir, &arg1->dir);
+        quat_rotate_vector(&sp20, &arg1->fwd, &arg1->fwd);
         quat_rotate_vector(&sp20, &arg1->up, &arg1->up);
     }
 }
 
 u8 ai_check_line_of_fire_offset(s32 arg0, void *arg1, f32 arg2, s32 arg3, s32 arg4) {
-    extern void c_memcpy(void *, void *, s32);
 
-    Obj48_800e49fc sp10;
+    Body30 sp10;
 
-    c_memcpy(&sp10, arg1, sizeof(Obj48_800e49fc));
-    sp10.x += sp10.vx * arg2;
-    sp10.y += sp10.vy * arg2;
-    sp10.z += sp10.vz * arg2;
-    return ai_check_line_of_fire(arg0, &sp10, arg3, arg4);
+    c_memcpy(&sp10, arg1, sizeof(Body30));
+    sp10.pos.x += sp10.fwd.x * arg2;
+    sp10.pos.y += sp10.fwd.y * arg2;
+    sp10.pos.z += sp10.fwd.z * arg2;
+    return ai_check_line_of_fire((AiRec *)arg0, &sp10, (AiGun *)arg3, (f32 *)arg4);
 }
 
 f32 ai_get_weapon_rate_scale(void *arg0) {

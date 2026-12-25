@@ -227,55 +227,21 @@ typedef struct {
     u32 pad10;
     u16 flags;
     u16 id;
-} GameObj_u1;
+} DevTurretObj;
 typedef struct {
     u16 sourceId;
     u16 pad2;
     u16 pad4;
     u16 damage;
     void *pos;
-} HitMsg_u1;
+} TurretHitMsg;
 typedef struct {
-    u16 id;
-    s16 what;
-    u8 pad4[0x14];
-    u8 kind;
-    u8 pad19[0x3];
-} ActorNote_u1;
-typedef struct {
-    f32 x, y, z;
-} Vec3f;
-typedef struct {
-    f32 m[3][3];
-    Vec3f t;
-} Mtx;
-typedef struct {
-    Vec3f pos;
-    Vec3f fwd;
-    Vec3f up;
-} Frame;
-typedef struct {
-    Frame frame;
-    Vec3f vel;
-} ObjBody_u2;
-typedef struct {
-    u8 pad00[0x34];
-    f32 radius;
-    u8 pad38[0x0C];
-    f32 sphereScale;
-} ModelDef_u2;
-typedef struct {
-    ModelDef_u2 *def;
-    u8 pad04[0x24];
-    Mtx local;
-} ModelInst_u2;
-typedef struct {
-    ObjBody_u2 body;
-    ModelInst_u2 *inst;
+    ObjBody body;
+    ModelInst *inst;
     void *ai;
     f32 radius;
     f32 scale;
-    Mtx onHull;
+    Mat34 onHull;
     u16 hull;
     u8 pad72[6];
     u16 objNode;
@@ -286,7 +252,7 @@ typedef struct {
     u8 soundOn;
 } ShieldGenVars;
 typedef struct {
-    ObjBody_u2 body;
+    ObjBody body;
     f32 scale;
     u8 pad34[0x10];
     u16 owner;
@@ -294,11 +260,11 @@ typedef struct {
 typedef struct {
     u32 f00;
     ShieldGenVars *data;
-    Frame *frame;
-    ModelInst_u2 *inst;
+    ObjFrame *frame;
+    ModelInst *inst;
     u8 pad10[6];
     u16 id;
-} GameObj_u2;
+} DevShieldGenObj;
 typedef struct {
     void *view;
 } DrawMsgArgs;
@@ -313,37 +279,27 @@ typedef struct {
     s16 what;
     u8 pad04[0x14];
     u8 kind;
-} ActorNote_u2;
+} ChildGoneNote;
 typedef struct {
     f32 x, y, z, w;
 } Quat;
-typedef struct {
-    Frame frame;
-    Vec3f vel;
-} ObjBody_u3;
-typedef struct {
-    u8 pad00[0x34];
-    f32 radius;
-    u8 pad38[0x0C];
-    f32 sphereScale;
-} ModelDef_u3;
-typedef struct ModelNode_u3 ModelNode_u3;
-struct ModelNode_u3 {
-    ModelNode_u3 *drawNext;
-    ModelNode_u3 *drawPrev;
+typedef struct HalDrawNode HalDrawNode;
+struct HalDrawNode {
+    HalDrawNode *drawNext;
+    HalDrawNode *drawPrev;
 };
 typedef struct {
-    ModelDef_u3 *def;
+    ModelDef *def;
     u8 pad04[0x08];
-    ModelNode_u3 node;
+    HalDrawNode node;
     u8 pad14[0x14];
     u32 local;
-} ModelInst_u3;
+} VortexModelInst;
 typedef struct {
-    ObjBody_u3 body;
-    ModelInst_u3 *inst;
+    ObjBody body;
+    VortexModelInst *inst;
     f32 modelScale;
-    Vec3f scale;
+    Vec3 scale;
     f32 radius;
     f32 spin;
     u16 hull;
@@ -354,92 +310,86 @@ typedef struct {
     u8 soundOn;
     u8 fading;
     u16 spray;
-    ModelInst_u3 *hullInst;
+    VortexModelInst *hullInst;
 } DevVortexVars;
 typedef struct {
-    ObjBody_u3 body;
+    ObjBody body;
     f32 scale[3];
     u16 owner;
     u16 locator;
-    ModelInst_u3 *ownerInst;
+    VortexModelInst *ownerInst;
 } DevVortexInit;
 typedef struct {
     u32 f00;
     DevVortexVars *data;
-    Frame *frame;
-    ModelInst_u3 *inst;
+    ObjFrame *frame;
+    VortexModelInst *inst;
     u32 pad10;
     u16 flags;
     u16 id;
-} GameObj_u3;
+} DevVortexObj;
 typedef struct {
-    ModelNode_u3 *root;
+    HalDrawNode *root;
 } HalView;
 typedef struct {
     HalView *view;
-} DrawMsgArgs_u3;
+} VortexDrawMsgArgs;
 typedef struct {
     u16 sourceId;
     u16 pad02;
     u16 type;
     u16 pad06;
-    Vec3f *pos;
-} ObjHitMsg_u3;
-typedef struct {
-    u16 id;
-    s16 what;
-    u8 pad04[0x14];
-    u8 kind;
-} ActorNote_u3;
+    Vec3 *pos;
+} VortexHitMsg;
 typedef struct {
     u8 pad_0[0x6C];
-    u8 f_0x6C[0x3C];
-    f32 f_0xA8;
-    f32 f_0xAC;
-    f32 f_0xB0;
-    s32 f_0xB4;
+    u8 healthRec[0x3C];
+    f32 hoverRate;
+    f32 tiltAngle;
+    f32 damageTiltTime;
+    s32 side;
     u8 pad_B8[0x20];
-    f32 f_0xD8[1];
-    f32 f_0xDC[1];
-    f32 f_0xE0[1];
-} UnkA2;
+    f32 pullRange[1];
+    f32 pullCone[1];
+    f32 pullForce[1];
+} DevActorResetInfo;
 typedef struct {
     u8 pad_0[0x34];
-    UnkA2 *f_0x34;
-    s32 f_0x38;
+    DevActorResetInfo *actor;
+    s32 ai;
     u8 pad_1[0x18];
-    f32 f_0x54;
-    f32 f_0x58;
-    f32 f_0x5C;
-    f32 f_0x60;
-    f32 f_0x64;
-    f32 f_0x68;
-    f32 f_0x6C;
+    f32 hoverPhase;
+    f32 hoverRate;
+    f32 tilt;
+    f32 tiltPhase;
+    f32 tiltRate;
+    f32 tiltAngle;
+    f32 tiltBlend;
     u8 pad_2[0x68];
-    s8 f_0xD8;
-    s8 f_0xD9;
+    s8 firstGone;
+    s8 breaksUp;
     u8 pad_3[0x2];
-    f32 f_0xDC;
-    f32 f_0xE0;
-    f32 f_0xE4;
-    s32 f_0xE8;
-    s32 f_0xEC;
-    s32 f_0xF0;
-    s32 f_0xF4;
-    s8 f_0xF8;
-    s8 f_0xF9;
-    s16 f_0xFA;
+    f32 pullCone;
+    f32 pullRange;
+    f32 pullForce;
+    s32 sectionHealth0;
+    s32 sectionHealth1;
+    s32 sectionHealth2;
+    s32 sectionHealth3;
+    s8 shielded;
+    s8 sectionsGone;
+    s16 numGone;
     u8 pad_4[0xB6];
-    s16 f_0x1B2;
+    s16 state;
     u8 pad_5[0x104];
-    s32 f_0x2B8;
-} UnkS0;
+    s32 smokeTimerBits;
+} DevVarsReset;
 typedef struct {
     u32 f0;
-    UnkS0 *inst;
+    DevVarsReset *inst;
 } ObjArg;
 
-extern u8 D_80034518[];
+extern u8 k_str_vacu0[];
 extern u16 g_ObjListIds[];
 extern u8 g_DevastatorLevelState;
 extern DevKindInfo g_DevKinds[];
@@ -506,13 +456,13 @@ extern u8 ai_has_valid_target(void *);
 extern u8 ai_is_target_in_alt_cone(void *);
 extern void ai_clear_target(void *);
 extern void ai_update_weapon(void *, f32, f32, s32);
-extern void Sfx_SpawnSmokePuff(Vec3f *, f32, f32);
-extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
+extern void Sfx_SpawnSmokePuff(Vec3 *, f32, f32);
+extern void quat_rotate_vector(Quat *, Vec3 *, Vec3 *);
 extern f32 float_fmod_wrap(f32, f32);
-extern void quat_from_unit_axis_angle(Quat *, Vec3f *, f32);
-extern GameObj_u3 *Obj_Get(u16);
-extern void Model_SetDrawFlags(ModelInst_u3 *, void *, u32, s32);
-extern void explosion_spawn_tiny(Vec3f *, f32);
+extern void quat_from_unit_axis_angle(Quat *, Vec3 *, f32);
+extern DevVortexObj *Obj_Get(u16);
+extern void Model_SetDrawFlags(VortexModelInst *, void *, u32, s32);
+extern void explosion_spawn_tiny(Vec3 *, f32);
 extern f32 World_GetHeight(f32, f32, void *, void *);
 extern u16 water_spray_spawn_at_actor(u16, f32 *);
 extern f32 __cosf(f32);
@@ -550,7 +500,7 @@ static __inline__ void Devastator_UpdateVacuumPull(DevVars *wdev) {
     Vec3 diff;
     Vec3 *playerPos;
     f32 dist;
-    hob_inst_get_hardpoint(wdev->inst, D_80034518, 0, &vent.frame, 0, 0);
+    hob_inst_get_hardpoint(wdev->inst, k_str_vacu0, 0, &vent.frame, 0, 0);
     playerPos = Player_GetFrame(0);
     diff.x = playerPos->x - vent.frame.pos.x;
     diff.y = playerPos->y - vent.frame.pos.y;
@@ -785,7 +735,7 @@ s32 actor_comm_tower_handler(GameObj *obj, u16 msg, void *data) {
             sndUpdateEmitter(&wdev->engineSound, &center, &wdev->body.vel, 0x7F);
         }
         if (wdev->vacuumSoundOn != 0) {
-            hob_inst_get_hardpoint(wdev->inst, D_80034518, 0, &vent.frame, 0, 0);
+            hob_inst_get_hardpoint(wdev->inst, k_str_vacu0, 0, &vent.frame, 0, 0);
             sndUpdateEmitter(&wdev->vacuumSound, &vent.frame.pos, &wdev->body.vel, 0x78);
         }
         for (i = 0; i < 4; i++) {
@@ -1001,13 +951,13 @@ static __inline__ void Obj_NodeMatrixEnd(Mat34 *m, NodeInfo *info) {
     }
 }
 
-s32 Devastator_TurretHandler(GameObj_u1 *obj, u16 msg, void *data) {
+s32 Devastator_TurretHandler(DevTurretObj *obj, u16 msg, void *data) {
     extern s16 Rand_Next(void);
     extern void hal_MtxMul(Mat34 *, Mat34 *, Mat34 *);
     extern void hal_MtxTransformPoint(Mat34 *, Vec3 *, Vec3 *);
     extern void hal_MtxInverse(Mat34 *, Mat34 *);
-    extern u16 actor_list_add(u16, GameObj_u1 *);
-    extern void actor_list_remove(u16, GameObj_u1 *);
+    extern u16 actor_list_add(u16, DevTurretObj *);
+    extern void actor_list_remove(u16, DevTurretObj *);
     extern ObjBody *Obj_GetFrame(u16);
     extern ModelInst *hob_inst_create(void *);
     extern void hob_inst_destroy(ModelInst *);
@@ -1016,15 +966,15 @@ s32 Devastator_TurretHandler(GameObj_u1 *obj, u16 msg, void *data) {
     extern void pose_to_mtx34_scaled(Mat34 *, ObjFrame *, f32);
     extern void matrix_scatter_copy_orthonormalize(ObjFrame *, Mat34 *);
     extern void ion_spark_spawn(Vec3 *, f32);
-    extern void weapon_hit_fx_spawn(HitMsg_u1 *);
+    extern void weapon_hit_fx_spawn(TurretHitMsg *);
     extern void sndAddEmitter(void *, Vec3 *, Vec3 *, f32, f32, s32, s32, s32, s32);
-    extern void actor_ai_create(void **, s32, GameObj_u1 *, void (*)(void), s32);
+    extern void actor_ai_create(void **, s32, DevTurretObj *, void (*)(void), s32);
     extern void actor_ai_destroy(void **);
     extern void actor_ai_despawn_if_flagged(void *);
-    extern void Ai_ForwardHit(GameObj_u1 *, void *);
+    extern void Ai_ForwardHit(DevTurretObj *, void *);
     extern s32 ai_get_hp(void *);
     extern s32 ai_sub_hp(void *, s32);
-    extern void actor_entry_mark_dead(GameObj_u1 *);
+    extern void actor_entry_mark_dead(DevTurretObj *);
 
     WdevGunVars *wgun = obj->data;
     switch (msg) {
@@ -1191,12 +1141,12 @@ s32 Devastator_TurretHandler(GameObj_u1 *obj, u16 msg, void *data) {
         break;
     }
     case 5: {
-        HitMsg_u1 *hit = (HitMsg_u1 *)data;
+        TurretHitMsg *hit = (TurretHitMsg *)data;
         if (ai_get_hp(wgun->ai) > 0) {
             weapon_hit_fx_spawn(hit);
             sndAddEmitter(NULL, &wgun->body.frame.pos, &wgun->body.vel, 24.0f, 0.4f, 0, 0x29, 0x7E, 0x3C);
             if (ai_sub_hp(wgun->ai, hit->damage) <= 0) {
-                ActorNote_u1 note;
+                ActorNote note;
                 wgun->dying = 1;
                 wgun->explosionsLeft = 3;
                 wgun->explosionTimer = 0.0f;
@@ -1224,45 +1174,45 @@ s32 Devastator_TurretHandler(GameObj_u1 *obj, u16 msg, void *data) {
     return 1;
 }
 
-s32 Devastator_ShieldGenActorHandler(GameObj_u2 *obj, u16 msg, void *data) {
+s32 Devastator_ShieldGenActorHandler(DevShieldGenObj *obj, u16 msg, void *data) {
     extern s16 Rand_Next(void);
-    extern void hal_MtxMul(Mtx *, Mtx *, Mtx *);
-    extern void hal_MtxTransformPoint(Mtx *, Vec3f *, Vec3f *);
-    extern void hal_MtxInverse(Mtx *, Mtx *);
-    extern u16 actor_list_add(u16, GameObj_u2 *);
-    extern void actor_list_remove(u16, GameObj_u2 *);
-    extern ObjBody_u2 *Obj_GetFrame(u16);
-    extern ModelInst_u2 *hob_inst_create(char *);
-    extern void hob_inst_destroy(ModelInst_u2 *);
-    extern void Model_Draw(void *, ModelInst_u2 *, Frame *, f32);
-    extern void pose_to_mtx34_scaled(Mtx *, Frame *, f32);
-    extern void matrix_scatter_copy_orthonormalize(Frame *, Mtx *);
-    extern void ion_spark_spawn(Vec3f *, f32);
-    extern void random_cone_dir(Vec3f *, Vec3f *, f32, s32, s32, s32);
-    extern void vec3_scale_random_range(Vec3f *, f32, f32);
-    extern void Sfx_SpawnDebris(Vec3f *, Vec3f *, f32, f32, f32);
-    extern void shockwave_spawn(s32, Vec3f *, void *, void *, f32, f32, f32, f32);
+    extern void hal_MtxMul(Mat34 *, Mat34 *, Mat34 *);
+    extern void hal_MtxTransformPoint(Mat34 *, Vec3 *, Vec3 *);
+    extern void hal_MtxInverse(Mat34 *, Mat34 *);
+    extern u16 actor_list_add(u16, DevShieldGenObj *);
+    extern void actor_list_remove(u16, DevShieldGenObj *);
+    extern ObjBody *Obj_GetFrame(u16);
+    extern ModelInst *hob_inst_create(char *);
+    extern void hob_inst_destroy(ModelInst *);
+    extern void Model_Draw(void *, ModelInst *, ObjFrame *, f32);
+    extern void pose_to_mtx34_scaled(Mat34 *, ObjFrame *, f32);
+    extern void matrix_scatter_copy_orthonormalize(ObjFrame *, Mat34 *);
+    extern void ion_spark_spawn(Vec3 *, f32);
+    extern void random_cone_dir(Vec3 *, Vec3 *, f32, s32, s32, s32);
+    extern void vec3_scale_random_range(Vec3 *, f32, f32);
+    extern void Sfx_SpawnDebris(Vec3 *, Vec3 *, f32, f32, f32);
+    extern void shockwave_spawn(s32, Vec3 *, void *, void *, f32, f32, f32, f32);
     extern void weapon_hit_fx_spawn(ObjHitMsg *);
-    extern void sndAddEmitter(void *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
-    extern void sndAddEmitterEx(void *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32, s32);
-    extern void sndUpdateEmitter(void *, Vec3f *, Vec3f *, s32);
-    extern void actor_ai_create(void **, s32, GameObj_u2 *, void *, void *);
+    extern void sndAddEmitter(void *, Vec3 *, Vec3 *, f32, f32, s32, s32, s32, s32);
+    extern void sndAddEmitterEx(void *, Vec3 *, Vec3 *, f32, f32, s32, s32, s32, s32, s32);
+    extern void sndUpdateEmitter(void *, Vec3 *, Vec3 *, s32);
+    extern void actor_ai_create(void **, s32, DevShieldGenObj *, void *, void *);
     extern void actor_ai_destroy(void **);
     extern void actor_ai_despawn_if_flagged(void *);
-    extern void Ai_ForwardHit(GameObj_u2 *, void *);
+    extern void Ai_ForwardHit(DevShieldGenObj *, void *);
     extern s32 ai_get_hp(void *);
     extern s32 ai_sub_hp(void *, u16);
-    extern void actor_entry_mark_dead(GameObj_u2 *);
+    extern void actor_entry_mark_dead(DevShieldGenObj *);
 
     ShieldGenVars *wgen = obj->data;
 
     switch (msg) {
     case 1: {
         ShieldGenInit *init = (ShieldGenInit *)data;
-        ObjBody_u2 *hull;
-        Mtx hullM, inv;
-        Vec3f d;
-        ObjBody_u2 rel;
+        ObjBody *hull;
+        Mat34 hullM, inv;
+        Vec3 d;
+        ObjBody rel;
 
         wgen->inst = hob_inst_create("shldgen");
         wgen->body = init->body;
@@ -1299,8 +1249,8 @@ s32 Devastator_ShieldGenActorHandler(GameObj_u2 *obj, u16 msg, void *data) {
         hob_inst_destroy(wgen->inst);
         return 1;
     case 3: {
-        ObjBody_u2 *hull = Obj_GetFrame(wgen->hull);
-        Mtx hullM, world;
+        ObjBody *hull = Obj_GetFrame(wgen->hull);
+        Mat34 hullM, world;
 
         pose_to_mtx34_scaled(&hullM, &hull->frame, 1.0f);
         hal_MtxMul(&hullM, &wgen->onHull, &world);
@@ -1312,7 +1262,7 @@ s32 Devastator_ShieldGenActorHandler(GameObj_u2 *obj, u16 msg, void *data) {
             s32 pieces = (s16)(Rand_Next() % 3) + 7;
 
             for (i = 0; i < pieces; i++) {
-                Vec3f p, v;
+                Vec3 p, v;
                 f32 spin, life, scale;
 
                 random_cone_dir(&p, &v, wgen->radius / 3.0f, 0x3C, 0, 0);
@@ -1356,7 +1306,7 @@ s32 Devastator_ShieldGenActorHandler(GameObj_u2 *obj, u16 msg, void *data) {
             weapon_hit_fx_spawn(hit);
             sndAddEmitter(NULL, &wgen->body.frame.pos, &wgen->body.vel, 20.0f, 0.4f, 0, 0x29, 0x78, 0x3C);
             if (ai_sub_hp(wgen->ai, hit->damage) <= 0) {
-                ActorNote_u2 note;
+                ChildGoneNote note;
                 wgen->destroyed = 1;
                 actor_list_remove(wgen->objNode, obj);
                 actor_list_remove(wgen->groupNode, obj);
@@ -1387,17 +1337,17 @@ s32 Devastator_ShieldGenActorHandler(GameObj_u2 *obj, u16 msg, void *data) {
     return 1;
 }
 
-s32 Devastator_VortexHandler(GameObj_u3 *obj, u16 msg, void *data) {
-    extern u16 actor_list_add(u16, GameObj_u3 *);
-    extern ObjBody_u3 *Obj_GetFrame(u16);
-    extern ModelInst_u3 *hob_inst_create(char *);
-    extern void hob_inst_destroy(ModelInst_u3 *);
-    extern void Model_Draw(HalView *, ModelInst_u3 *, Frame *, f32);
-    extern void hob_inst_get_hardpoint(ModelInst_u3 *, char *, s32, Frame *, void *, s32);
-    extern void pose_to_mtx34_vec_scale(void *, Frame *, Vec3f *);
-    extern void sndAddEmitter(void *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
-    extern void sndAddEmitterEx(void *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32, s32);
-    extern void sndUpdateEmitter(void *, Vec3f *, Vec3f *, s32);
+s32 Devastator_VortexHandler(DevVortexObj *obj, u16 msg, void *data) {
+    extern u16 actor_list_add(u16, DevVortexObj *);
+    extern ObjBody *Obj_GetFrame(u16);
+    extern VortexModelInst *hob_inst_create(char *);
+    extern void hob_inst_destroy(VortexModelInst *);
+    extern void Model_Draw(HalView *, VortexModelInst *, ObjFrame *, f32);
+    extern void hob_inst_get_hardpoint(VortexModelInst *, char *, s32, ObjFrame *, void *, s32);
+    extern void pose_to_mtx34_vec_scale(void *, ObjFrame *, Vec3 *);
+    extern void sndAddEmitter(void *, Vec3 *, Vec3 *, f32, f32, s32, s32, s32, s32);
+    extern void sndAddEmitterEx(void *, Vec3 *, Vec3 *, f32, f32, s32, s32, s32, s32, s32);
+    extern void sndUpdateEmitter(void *, Vec3 *, Vec3 *, s32);
 
     DevVortexVars *vortex = obj->data;
 
@@ -1448,7 +1398,7 @@ s32 Devastator_VortexHandler(GameObj_u3 *obj, u16 msg, void *data) {
         f32 dt = *(f32 *)data;
         char name[3];
         Quat q;
-        ModelInst_u3 *ownerInst;
+        VortexModelInst *ownerInst;
 
         name[0] = '0';
         name[1] = vortex->locator + '1';
@@ -1459,7 +1409,7 @@ s32 Devastator_VortexHandler(GameObj_u3 *obj, u16 msg, void *data) {
         vortex->body.frame.up.y = -vortex->body.frame.up.y;
         vortex->body.frame.up.z = -vortex->body.frame.up.z;
         if (g_InFrontend == 0) {
-            ObjBody_u3 *ownerFrame = Obj_GetFrame(vortex->hull);
+            ObjBody *ownerFrame = Obj_GetFrame(vortex->hull);
             vortex->body.vel = ownerFrame->vel;
         } else {
             vortex->body.vel.x = 0.0f;
@@ -1485,7 +1435,7 @@ s32 Devastator_VortexHandler(GameObj_u3 *obj, u16 msg, void *data) {
             vortex->scale.y -= dt * 3.0f;
             if (vortex->scale.y <= 0.0f) {
                 if (g_InFrontend == 0) {
-                    ActorNote_u3 note;
+                    ChildGoneNote note;
                     note.kind = 0xF;
                     note.id = obj->id;
                     note.what = 2;
@@ -1499,7 +1449,7 @@ s32 Devastator_VortexHandler(GameObj_u3 *obj, u16 msg, void *data) {
         break;
     }
     case 4: {
-        DrawMsgArgs_u3 *args = (DrawMsgArgs_u3 *)data;
+        VortexDrawMsgArgs *args = (VortexDrawMsgArgs *)data;
 
         pose_to_mtx34_vec_scale(&vortex->inst->local, &vortex->body.frame, &vortex->scale);
         if (g_InFrontend != 0) {
@@ -1518,7 +1468,7 @@ s32 Devastator_VortexHandler(GameObj_u3 *obj, u16 msg, void *data) {
         break;
     }
     case 5: {
-        ObjHitMsg_u3 *hit = (ObjHitMsg_u3 *)data;
+        VortexHitMsg *hit = (VortexHitMsg *)data;
         if (hit->pos != NULL) {
             explosion_spawn_tiny(hit->pos, 0.4f);
         }
@@ -1530,7 +1480,7 @@ s32 Devastator_VortexHandler(GameObj_u3 *obj, u16 msg, void *data) {
         return 1;
     }
     case 9:
-        if (((ActorNote_u3 *)data)->kind == 0x10) {
+        if (((ChildGoneNote *)data)->kind == 0x10) {
             vortex->fading = 1;
         }
         return 1;
@@ -1546,40 +1496,40 @@ void Devastator_ResetLevel(void) {
 
 void Devastator_OnAiReset_A(ObjArg *arg0) {
     extern s32 Rand_Next(void);
-    extern s32 Ai_InitHealth(s32, void *, UnkA2 *);
+    extern s32 Ai_InitHealth(s32, void *, DevActorResetInfo *);
     extern void Ai_SetMode(s32, s32);
 
-    UnkS0 *s0 = arg0->inst;
-    UnkA2 *s1;
+    DevVarsReset *s0 = arg0->inst;
+    DevActorResetInfo *s1;
     s32 v;
 
-    s1 = s0->f_0x34;
-    s0->f_0x1B2 = 0;
-    v = Ai_InitHealth(s0->f_0x38, s0->f_0x34->f_0x6C, s0->f_0x34);
-    s0->f_0xF4 = v;
-    s0->f_0xF0 = v;
-    s0->f_0xEC = v;
-    s0->f_0xE8 = v;
-    s0->f_0xF9 = 0;
-    s0->f_0xFA = 0;
-    s0->f_0xF8 = 1;
-    s0->f_0x54 = ((f32)(Rand_Next() & 0x7F) - 64.0f) / 64.064064f;
-    s0->f_0x58 = s1->f_0xA8;
-    s0->f_0x5C = 0.0f;
-    s0->f_0x60 = 0.0f;
-    s0->f_0x64 = 1.0f / s1->f_0xB0;
-    s0->f_0x68 = s1->f_0xAC;
-    s0->f_0xD8 = 0;
-    s0->f_0xD9 = 0;
-    s0->f_0x6C = 0.0f;
-    s0->f_0x2B8 = 0;
-    s0->f_0xDC = __cosf(((UnkA2 *)((u32)(g_Difficulty * 4) + (u32)s1))->f_0xDC[0] * 0.017453292f);
+    s1 = s0->actor;
+    s0->state = 0;
+    v = Ai_InitHealth(s0->ai, s0->actor->healthRec, s0->actor);
+    s0->sectionHealth3 = v;
+    s0->sectionHealth2 = v;
+    s0->sectionHealth1 = v;
+    s0->sectionHealth0 = v;
+    s0->sectionsGone = 0;
+    s0->numGone = 0;
+    s0->shielded = 1;
+    s0->hoverPhase = ((f32)(Rand_Next() & 0x7F) - 64.0f) / 64.064064f;
+    s0->hoverRate = s1->hoverRate;
+    s0->tilt = 0.0f;
+    s0->tiltPhase = 0.0f;
+    s0->tiltRate = 1.0f / s1->damageTiltTime;
+    s0->tiltAngle = s1->tiltAngle;
+    s0->firstGone = 0;
+    s0->breaksUp = 0;
+    s0->tiltBlend = 0.0f;
+    s0->smokeTimerBits = 0;
+    s0->pullCone = __cosf(((DevActorResetInfo *)((u32)(g_Difficulty * 4) + (u32)s1))->pullCone[0] * 0.017453292f);
     {
-        UnkA2 *p = (UnkA2 *)((u32)(g_Difficulty * 4) + (u32)s1);
-        s0->f_0xE0 = p->f_0xD8[0];
-        s0->f_0xE4 = p->f_0xE0[0];
+        DevActorResetInfo *p = (DevActorResetInfo *)((u32)(g_Difficulty * 4) + (u32)s1);
+        s0->pullRange = p->pullRange[0];
+        s0->pullForce = p->pullForce[0];
     }
-    Ai_SetMode(s0->f_0x38, s0->f_0x34->f_0xB4);
+    Ai_SetMode(s0->ai, s0->actor->side);
 }
 
 void Devastator_OnTurretAiReset(void *arg0, s32 arg1, s32 arg2) {

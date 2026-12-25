@@ -1,41 +1,57 @@
 /* Merged Pure-C TU: main/engine/sys/font_mgr (8 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
-typedef struct { void *layer; u8 priority; u8 visible; u16 pad; } Item_80058cc0;
-typedef struct { Item_80058cc0 *items; u16 numLayers; u16 maxLayers; } Pool_80058cc0;
-typedef struct { void *layer; u8 priority; u8 visible; u16 pad; } Item_80058de4;
-typedef struct { Item_80058de4 *items; u16 numLayers; u16 maxLayers; } Pool_80058de4;
-typedef struct FontLayer_80058ea8 {
-    struct FontLayer_80058ea8 *next;
-    struct FontLayer_80058ea8 *prev;
+typedef struct FontLayer {
+    struct FontLayer *next;
+    struct FontLayer *prev;
     u16 cols;
     u16 rows;
     u8 padC[8];
     u32 flags;
     u8 pad18[0x14];
     u8 rgba[4];
-} FontLayer_80058ea8;
-typedef struct { FontLayer_80058ea8 *layer; u8 priority; u8 visible; u16 pad; } Item_80058ea8;
-typedef struct { Item_80058ea8 *items; u16 numLayers; u16 maxLayers; } Pool_80058ea8;
-typedef struct { void *arr; s16 count; s16 cap; } Pool_80058fec;
+} FontLayer;
 typedef struct {
-    s32 f_0x0;
-    u8 f_0x4;
-    u8 f_0x5;
-    u8 pad_6[2];
-} UnkEntry;
+    void *layer;
+    u8 priority;
+    u8 visible;
+    u16 pad;
+} LayerPoolItem;
 typedef struct {
-    UnkEntry *entries;
+    LayerPoolItem *items;
+    u16 numLayers;
+    u16 maxLayers;
+} LayerPool;
+typedef struct {
+    FontLayer *layer;
+    u8 priority;
+    u8 visible;
+    u16 pad;
+} FontLayerItem;
+typedef struct {
+    FontLayerItem *items;
+    u16 numLayers;
+    u16 maxLayers;
+} FontLayerPool;
+typedef struct {
+    void *arr;
+    s16 count;
+    s16 cap;
+} LayerPoolAlloc;
+typedef struct {
+    s32 id;
+    u8 priority;
+    u8 visible;
+    u16 pad;
+} LayerIdItem;
+typedef struct {
+    LayerIdItem *entries;
     u16 count;
-} UnkTable;
-typedef struct { s32 id; u8 unk4; s8 unk5; u16 unk6; } Entry_800590cc;
-typedef struct { Entry_800590cc *arr; u16 count; } List_800590cc;
-typedef struct { s32 id; u8 unk4; u8 vis; u16 unk6; } Entry_80059118;
-typedef struct { Entry_80059118 *arr; u16 count; } Pool_80059118;
+} LayerIdTable;
 
 extern void *heap_alloc(u32, s32);
 
-void ui_layer_list_insert_sorted(Pool_80058cc0 *pool, void *layer, u8 priority) {
+void ui_layer_list_insert_sorted(LayerPool *pool, void *layer, u8 priority) {
     u8 i, j;
     for (i = 0; i < pool->numLayers; i++) {
         if (pool->items[i].layer == layer) return;
@@ -55,7 +71,7 @@ void ui_layer_list_insert_sorted(Pool_80058cc0 *pool, void *layer, u8 priority) 
     pool->numLayers++;
 }
 
-void ui_layer_list_remove(Pool_80058de4 *pool, void *layer) {
+void ui_layer_list_remove(LayerPool *pool, void *layer) {
     u8 i;
     if (pool->numLayers == 0) return;
     i = 0;
@@ -73,11 +89,11 @@ void ui_layer_list_remove(Pool_80058de4 *pool, void *layer) {
     pool->numLayers--;
 }
 
-FontLayer_80058ea8 *LayerPool_BuildDrawList(Pool_80058ea8 *pool) {
+FontLayer *LayerPool_BuildDrawList(FontLayerPool *pool) {
     extern void heap_free(void *);
 
-    FontLayer_80058ea8 **layers = heap_alloc(0x400, 0);
-    FontLayer_80058ea8 *l;
+    FontLayer **layers = heap_alloc(0x400, 0);
+    FontLayer *l;
     u8 n = 0;
     u8 i;
     layers[0] = NULL;
@@ -98,8 +114,8 @@ FontLayer_80058ea8 *LayerPool_BuildDrawList(Pool_80058ea8 *pool) {
     return l;
 }
 
-Pool_80058fec *LayerPool_Create(s16 arg0) {
-    Pool_80058fec *p = heap_alloc(8, 0);
+LayerPoolAlloc *LayerPool_Create(s16 arg0) {
+    LayerPoolAlloc *p = heap_alloc(8, 0);
     p->arr = heap_alloc((u16)arg0 * 8, 0);
     p->count = 0;
     p->cap = arg0;
@@ -113,36 +129,36 @@ void ui_layer_list_destroy(s32 *arg0) {
     heap_free(arg0);
 }
 
-u8 ui_layer_list_is_visible(UnkTable *arg0, s32 arg1) {
+u8 ui_layer_list_is_visible(LayerIdTable *arg0, s32 arg1) {
     u8 i;
     for (i = 0; i < arg0->count; i++) {
-        if (arg0->entries[i].f_0x0 == arg1) {
-            return arg0->entries[i].f_0x5;
+        if (arg0->entries[i].id == arg1) {
+            return arg0->entries[i].visible;
         }
     }
     return 0;
 }
 
-void LayerPool_SetVisible(List_800590cc *arg0, s32 arg1, s8 arg2) {
+void LayerPool_SetVisible(LayerIdTable *arg0, s32 arg1, s8 arg2) {
     u8 i;
     for (i = 0; i < arg0->count; i++) {
-        if (arg0->arr[i].id == arg1) {
-            arg0->arr[i].unk5 = arg2;
+        if (arg0->entries[i].id == arg1) {
+            arg0->entries[i].visible = (u8)arg2;
             return;
         }
     }
 }
 
-void LayerPool_SetPriority(Pool_80059118 *arg0, s32 arg1, u8 arg2) {
+void LayerPool_SetPriority(LayerIdTable *arg0, s32 arg1, u8 arg2) {
     u8 i;
     for (i = 0; i < arg0->count; i++) {
-        if (arg0->arr[i].id == arg1) {
-            u8 vis = arg0->arr[i].vis;
-            ui_layer_list_remove(arg0, arg1);
-            ui_layer_list_insert_sorted(arg0, arg1, arg2);
+        if (arg0->entries[i].id == arg1) {
+            u8 vis = arg0->entries[i].visible;
+            ui_layer_list_remove((LayerPool *)arg0, (void *)arg1);
+            ui_layer_list_insert_sorted((LayerPool *)arg0, (void *)arg1, arg2);
             for (i = 0; i < arg0->count; i++) {
-                if (arg0->arr[i].id == arg1) {
-                    arg0->arr[i].vis = vis;
+                if (arg0->entries[i].id == arg1) {
+                    arg0->entries[i].visible = vis;
                     return;
                 }
             }

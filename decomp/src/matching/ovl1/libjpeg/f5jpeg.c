@@ -1,309 +1,7 @@
 /* Merged Pure-C TU: ovl1/libjpeg/f5jpeg (21 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
-typedef struct {
-    u8 pad0[0xE];
-    u16 memFlags;
-    u8 pad10[0x20];
-    u8 *buf;
-    u8 *ptr;
-    u8 *scanPtr;
-} JpegDec;
-typedef struct {
-    u16 f00;
-    u16 f02;
-    u16 f04;
-    u16 f06;
-    s32 f08;
-    s32 f0C;
-    s16 f10;
-    s16 f12;
-    s16 f14;
-    u8 pad16[0x1E];
-    void *f34;
-    void *f38;
-    u8 pad3C[0xA];
-    s16 f46;
-    u8 pad48[5];
-    u8 f4D;
-    u8 pad4E[2];
-    u8 *f50;
-    u8 *f54;
-    u8 pad58[0x77A];
-    s16 f7D2;
-    u8 pad7D4[4];
-    void *f7D8;
-    void *f7DC;
-    void *f7E0;
-    void *f7E4;
-    s16 f7E8;
-    s16 f7EA;
-    s16 f7EC;
-    s16 f7EE;
-} JpegDec_u1;
-typedef struct {
-    u8 pad0[4];
-    void *f04;
-    void *f08;
-    u8 padC[0x9C];
-} HuffTbl;
-typedef struct {
-    u8 pad0[0x10];
-    void *f10;
-    u8 pad14[0x18];
-} JpegComp;
-typedef struct {
-    u8 pad0[0x30];
-    void *f30;
-    u8 pad34[0x14];
-    u8 f48;
-    u8 pad49[7];
-    u8 *f50;
-    u8 *f54;
-    HuffTbl tbl[4];
-    u8 pad2F8[0x400];
-    JpegComp comps[3];
-    void *f77C;
-    u8 pad780[0x58];
-    void *f7D8;
-    void *f7DC;
-    void *f7E0;
-    void *f7E4;
-} JpegDec_u2;
-typedef struct JpegDec_u3 {
-    u8 pad00[0x30];
-    u8 *base;
-    u8 *ptr;
-} JpegDec_u3;
-typedef struct JpegComp_u4 {
-    u8 id;
-    u8 hSamp;
-    u8 vSamp;
-    u8 qTab;
-    u8 pad04[4];
-    s32 compW;
-    s32 compH;
-    u8 pad10[0x1C];
-} JpegComp_u4;
-typedef struct JpegCtx {
-    u16 tileW;
-    u16 tileH;
-    u16 flags;
-    u8 pad06[0x2E];
-    u8 *ptr;
-    u8 pad38[4];
-    u16 imgW;
-    u16 imgH;
-    u8 pad40[0xA];
-    u8 maxH;
-    u8 maxV;
-    u8 numComps;
-    u8 pad4D[0x6AB];
-    JpegComp_u4 comps[4];
-    u8 pad7A8[0x2C];
-    u16 mcuH;
-} JpegCtx;
-typedef struct JpegDec_u5 {
-    u8 pad00[0x34];
-    u8 *ptr;
-    u8 pad38[0x11];
-    u8 qtMask;
-    u8 pad4A[0x2AE];
-    f32 qtables[4][64];
-} JpegDec_u5;
-typedef struct HuffTbl_u6 {
-    u8 *bits;
-    s8 *huffsize;
-    s32 *huffcode;
-    u16 numSyms;
-    u16 pad0E;
-    u8 *huffval;
-    u8 pad14[0x94];
-} HuffTbl_u6;
-typedef struct JpegDec_u6 {
-    u8 pad00[0x34];
-    u8 *ptr;
-    u8 pad38[0x10];
-    u8 htMask;
-    u8 pad49[0x0F];
-    HuffTbl_u6 huff[4];
-} JpegDec_u6;
-typedef struct JpegComp_u7 {
-    u8 pad00[2];
-    u8 shift;
-    u8 pad03;
-    u8 dcTab;
-    u8 acTab;
-    u8 pad06[4];
-    u16 stride;
-    u8 pad0C[4];
-    void *buf;
-    u8 pad14[0x18];
-} JpegComp_u7;
-typedef struct JpegCtx_u7 {
-    u16 w;
-    u16 h;
-    u16 flags;
-    u16 pad06;
-    u8 pad08[6];
-    u16 memTag;
-    u8 pad10[0x18];
-    u16 fullW;
-    u16 fullH;
-    u8 pad2C[8];
-    u8 *ptr;
-    u8 pad38[4];
-    u16 scaleW;
-    u16 scaleH;
-    u16 outW;
-    u16 outH;
-    u8 pad44[4];
-    u8 huffMask;
-    u8 pad49[2];
-    u8 maxShift;
-    u8 numComps;
-    u8 pad4D[0x6AB];
-    JpegComp_u7 comps[4];
-    u8 pad7A8[0x2C];
-    u16 mcuH;
-} JpegCtx_u7;
-typedef struct {
-    u8 pad0[2];
-    u8 f02;
-    u8 pad3[0x11];
-    s32 f14;
-    s32 f18;
-    s32 f1C;
-    s32 f20;
-    u8 pad24[8];
-} JpegComp_u8;
-typedef struct {
-    u8 pad0[0x4B];
-    u8 f4B;
-    u8 f4C;
-    u8 pad4D[0x6AB];
-    JpegComp_u8 comps[3];
-    s32 f77C[16];
-    u8 f7BC[16];
-    u16 f7CC;
-    u16 f7CE;
-    u16 f7D0;
-    u16 f7D2;
-    u16 f7D4;
-    u8 pad7D6[0x16];
-    u16 f7EC;
-} JpegDec_u8;
-typedef struct JpegComp_u9 {
-    u8 pad00[3];
-    u8 quantIdx;
-    u32 pad04;
-    u32 rowStride;
-    u32 pad0C;
-    u8 *outBuf;
-    u8 pad14[0x18];
-} JpegComp_u9;
-typedef struct JpegDec_u9 {
-    u8 pad00[0x50];
-    u8 *rangeLimit;
-    u8 pad54[0x2A4];
-    f32 quantTbl[4][64];
-    JpegComp_u9 comps[4];
-} JpegDec_u9;
-typedef struct CompInfo {
-    u8 id;
-    u8 hSamp;
-    u8 vSamp;
-    u8 qtIdx;
-    u8 dcTbl;
-    u8 acTbl;
-    s16 lastDc;
-    u8 pad08[0x0C];
-    s32 mcuWidth;
-    s32 mcuHeight;
-    s32 mcuBlocks;
-    s32 mcuSampleW;
-    s32 downSampleH;
-    s32 downSampleW;
-} CompInfo;
-typedef struct JpegDec_u10 {
-    u8 pad00[0x3C];
-    u16 width;
-    u16 height;
-    u8 pad40[0x0A];
-    u8 maxH;
-    u8 maxV;
-    u8 numComp;
-    u8 pad4D[0x6AB];
-    CompInfo comp[4];
-    u8 pad7A8[0x14];
-    u8 mcuMembership[16];
-    u16 mcuCols;
-    u16 blocksInMcu;
-    u16 mcuRows;
-} JpegDec_u10;
-typedef struct CompInfo_u11 {
-    u8 id;
-    u8 hSamp;
-    u8 vSamp;
-    u8 qtIdx;
-    u8 dcTbl;
-    u8 acTbl;
-    s16 lastDc;
-    u8 pad08[0x24];
-} CompInfo_u11;
-typedef struct JpegDec_u11 {
-    u8 pad00[0x6F8];
-    CompInfo_u11 comp[4];
-} JpegDec_u11;
-typedef struct HuffTbl_u12 {
-    u8 *huffsize;
-    u8 pad04[0x9C];
-    s32 lastp;
-    u8 padA4[4];
-} HuffTbl_u12;
-typedef struct JpegDec_u12 {
-    u8 pad00[0x0E];
-    u16 memFlags;
-    u8 pad10[0x4C];
-    HuffTbl_u12 huff[4];
-} JpegDec_u12;
-typedef struct HuffTbl_u13 {
-    u8 *bits;
-    s8 *huffsize;
-    s32 *huffcode;
-    u8 pad0C[0x9C];
-} HuffTbl_u13;
-typedef struct JpegDec_u13 {
-    u8 pad00[0x0E];
-    u16 memFlags;
-    u8 pad10[0x48];
-    HuffTbl_u13 huff[4];
-} JpegDec_u13;
-typedef struct {
-    u8 *bits;
-    s32 f04;
-    s32 *huffcode;
-    s32 f0C;
-    u8 *huffval;
-    s32 maxcode[18];
-    s32 valoffset[17];
-    s32 fA0;
-    u32 numsyms;
-} HuffTbl_u14;
-typedef struct {
-    u8 pad[0x58];
-    HuffTbl_u14 tbl[4];
-} JpegDec_u14;
-typedef struct JpegDec_u15 {
-    u8 pad00[0x34];
-    u8 *ptr;
-    u8 pad38[0x0C];
-    u16 bitbuf;
-    u16 bitcnt;
-    u8 pad48[0x05];
-    u8 eoi;
-} JpegDec_u15;
-typedef struct HuffTbl_u16 {
+typedef struct HuffTbl {
     u8 *bits;
     s8 *huffsize;
     s32 *huffcode;
@@ -312,76 +10,87 @@ typedef struct HuffTbl_u16 {
     u8 *huffval;
     s32 maxcode[18];
     s32 valoffset[18];
-    u8 padA4[4];
-} HuffTbl_u16;
-typedef struct JpegDec_u16 {
-    u8 pad00[0x34];
-    u8 *ptr;
-    u8 pad38[0x0C];
-    u16 bitbuf;
-    u16 bitcnt;
-    u8 pad48[0x05];
-    u8 eoi;
-    u8 pad4E[0x0A];
-    HuffTbl_u16 huff[4];
-} JpegDec_u16;
-typedef struct JpegDec_u17 {
-    u8 pad00[0x04];
-    u16 flags;
-    u8 pad06[0x08];
-    u16 memFlags;
-    u8 pad10[0x08];
-    f32 ycc[4];
-    u8 pad28[0x7B0];
-    s32 *crR;
-    s32 *cbB;
-    s32 *crG;
-    s32 *cbG;
-} JpegDec_u17;
-typedef struct JpegComp_u18 {
+    u32 lastk;
+} HuffTbl;
+
+typedef struct JpegComp {
     u8 id;
-    u8 h;
-    u8 v;
-    u8 q;
-    u8 dc;
-    u8 ac;
-    u8 pad06[2];
-    s32 width;
+    u8 hSamp;
+    u8 vSamp;
+    u8 qTab;
+    u8 dcTab;
+    u8 acTab;
+    s16 lastDc;
+    union {
+        s32 width;
+        struct {
+            u16 hi;
+            u16 stride;
+        } u16w;
+    } w;
     s32 height;
-    u8 *image;
-    u8 pad14[0x18];
-} JpegComp_u18;
+    u8 *buf;
+    s32 mcuWidth;
+    s32 mcuHeight;
+    s32 mcuBlocks;
+    s32 mcuSampleW;
+    s32 downSampleH;
+    s32 downSampleW;
+} JpegComp;
+
 typedef struct JpegDither {
     u8 r;
     u8 g;
     u8 b;
 } JpegDither;
-typedef struct JpegDec_u18 {
+
+typedef struct JpegDec {
     u16 tileW;
     u16 tileH;
     u16 flags;
     u16 pad06;
     s32 mode;
-    u8 pad0C[4];
+    union {
+        s32 allocFlags;
+        struct {
+            u16 hi;
+            u16 memFlags;
+        } u16f;
+    } mem;
     s16 bias[3];
-    u8 pad16[0x12];
-    u16 offX;
-    u16 offY;
-    u8 pad2C[0x10];
-    u16 width;
-    u16 height;
+    u16 pad16;
+    f32 ycc[4];
+    u16 fullW;
+    u16 fullH;
+    u8 pad2C[4];
+    u8 *buf;
+    u8 *ptr;
+    u8 *scanPtr;
+    u16 imgW;
+    u16 imgH;
     u16 stripW;
     u16 stripH;
-    u8 pad44[6];
-    u8 sampH;
-    u8 sampV;
-    u8 ncomp;
-    u8 pad4D[3];
+    u16 bitbuf;
+    u16 bitcnt;
+    u8 htMask;
+    u8 qtMask;
+    u8 maxH;
+    u8 maxV;
+    u8 numComps;
+    u8 eoi;
+    u16 pad4E;
     u8 *rangeLimit;
-    u8 pad54[0x6A4];
-    JpegComp_u18 comps[4];
-    u8 pad7A8[0x2C];
-    u16 mcuHeight;
+    u8 *rangeLimit5;
+    HuffTbl huff[4];
+    f32 quantTbl[4][64];
+    JpegComp comps[3];
+    s16 *rowPtrs[16];
+    u8 mcuMembership[16];
+    u16 mcuCols;
+    u16 blocksInMcu;
+    u16 mcuRows;
+    u16 mcuRowIdx;
+    u16 mcuH;
     u16 pad7D6;
     s32 *crToR;
     s32 *cbToB;
@@ -392,20 +101,7 @@ typedef struct JpegDec_u18 {
     u16 rowOffset;
     u16 rowsReady;
     JpegDither dither[0x800];
-} JpegDec_u18;
-typedef struct JpegDec_u19 {
-    u8 pad00[0x0E];
-    u16 memFlags;
-    u8 pad10[0x40];
-    u8 *rangeLim;
-    u8 *rangeLim5;
-} JpegDec_u19;
-typedef struct {
-    u8 pad0[0xE];
-    u16 f0E;
-    u8 pad10[0x76C];
-    s32 f77C[16];
-} Unk800a8b1c;
+} JpegDec;
 
 extern s32 g_data_drive;
 extern const u8 g_jpeg_zigzag_order[];
@@ -417,23 +113,23 @@ extern s32 drive_entry_stored_size(s32, s32);
 extern u8 drive_ring_post_read(s32, s32, s32, s32, s32, u8 *);
 extern void heap_free(void *);
 extern void c_memcpy(void *, void *, s32);
-s32 jpeg_reset_params(JpegDec_u1 *arg0, void *arg1);
-s32 get_app0(JpegDec_u3 *dec);
-u8 get_sof(JpegCtx *ctx);
-s32 get_dqt(JpegDec_u5 *dec);
-s32 get_dht(JpegDec_u6 *dec);
-u8 get_sos(JpegCtx_u7 *ctx);
-void jpeg_idct_float(JpegDec_u9 *dec, u8 compIdx, s16 *inptr, s32 outX, s32 outY);
-s32 initial_setup(JpegDec_u10 *dec);
-void decode_mcu_block(JpegDec_u11 *dec, u8 ci, s16 *block);
-s32 jpeg_make_d_derived_tbl_size(JpegDec_u12 *dec, u8 idx, u8 *bits);
-s32 jpeg_make_d_derived_tbl_code(JpegDec_u13 *dec, u8 idx);
-s32 jpeg_make_d_derived_tbl_bounds(JpegDec_u14 *arg0, u8 arg1);
-s32 jpeg_get_bits(JpegDec_u15 *dec, u8 nbits);
-s32 jpeg_huff_decode(JpegDec_u16 *dec, u8 idx);
-void build_ycc_rgb_table(JpegDec_u17 *dec);
-void prepare_range_limit_table(JpegDec_u19 *dec);
-void jpeg_alloc_row_pool(Unk800a8b1c *arg0);
+s32 jpeg_reset_params(JpegDec *arg0, void *arg1);
+s32 get_app0(JpegDec *dec);
+u8 get_sof(JpegDec *ctx);
+s32 get_dqt(JpegDec *dec);
+s32 get_dht(JpegDec *dec);
+u8 get_sos(JpegDec *ctx);
+void jpeg_idct_float(JpegDec *dec, u8 compIdx, s16 *inptr, s32 outX, s32 outY);
+s32 initial_setup(JpegDec *dec);
+void decode_mcu_block(JpegDec *dec, u8 ci, s16 *block);
+s32 jpeg_make_d_derived_tbl_size(JpegDec *dec, u8 idx, u8 *bits);
+s32 jpeg_make_d_derived_tbl_code(JpegDec *dec, u8 idx);
+s32 jpeg_make_d_derived_tbl_bounds(JpegDec *arg0, u8 arg1);
+s32 jpeg_get_bits(JpegDec *dec, u8 nbits);
+s32 jpeg_huff_decode(JpegDec *dec, u8 idx);
+void build_ycc_rgb_table(JpegDec *dec);
+void prepare_range_limit_table(JpegDec *dec);
+void jpeg_alloc_row_pool(JpegDec *arg0);
 
 JpegDec *jpeg_open(s32 arg0, s32 arg1, u8 *errOut, s32 arg3) {
     extern void *heap_alloc(s32, u32);
@@ -461,7 +157,7 @@ JpegDec *jpeg_open(s32 arg0, s32 arg1, u8 *errOut, s32 arg3) {
     if (size == -1) {
         goto err_open;
     }
-    dec->buf = (u8 *)heap_alloc(size, dec->memFlags);
+    dec->buf = (u8 *)heap_alloc(size, dec->mem.u16f.memFlags);
     if (dec->buf == NULL) {
         goto err_mem;
     }
@@ -556,111 +252,111 @@ err_ret:
     return NULL;
 }
 
-s32 jpeg_reset_params(JpegDec_u1 *arg0, void *arg1) {
+s32 jpeg_reset_params(JpegDec *arg0, void *arg1) {
     c_memcpy(arg0, arg1, 0x30);
-    if ((arg0->f04 & 1) && ((arg0->f10 < -0x100) || (arg0->f10 > 0x100))) {
+    if ((arg0->flags & 1) && ((arg0->bias[0] < -0x100) || (arg0->bias[0] > 0x100))) {
         return 0x12;
     }
-    if ((arg0->f04 & 2) && ((arg0->f12 < -0x100) || (arg0->f12 > 0x100))) {
+    if ((arg0->flags & 2) && ((arg0->bias[1] < -0x100) || (arg0->bias[1] > 0x100))) {
         return 0x12;
     }
-    if ((arg0->f04 & 4) && ((arg0->f14 < -0x100) || (arg0->f14 > 0x100))) {
+    if ((arg0->flags & 4) && ((arg0->bias[2] < -0x100) || (arg0->bias[2] > 0x100))) {
         return 0x12;
     }
-    if ((arg0->f0C != 0) && (arg0->f0C != 4)) {
+    if ((arg0->mem.allocFlags != 0) && (arg0->mem.allocFlags != 4)) {
         return 0x12;
     }
-    if ((arg0->f04 & 0x100) && ((arg0->f00 * arg0->f02) > 0x800)) {
+    if ((arg0->flags & 0x100) && ((arg0->tileW * arg0->tileH) > 0x800)) {
         return 0x12;
     }
-    if (arg0->f50 != NULL) {
-        arg0->f50 -= 0x100;
-        heap_free(arg0->f50);
+    if (arg0->rangeLimit != NULL) {
+        arg0->rangeLimit -= 0x100;
+        heap_free(arg0->rangeLimit);
     }
-    if (arg0->f54 != NULL) {
-        arg0->f54 -= 0x100;
-        heap_free(arg0->f54);
+    if (arg0->rangeLimit5 != NULL) {
+        arg0->rangeLimit5 -= 0x100;
+        heap_free(arg0->rangeLimit5);
     }
     prepare_range_limit_table(arg0);
-    if (arg0->f7D8 != NULL) {
-        heap_free(arg0->f7D8);
+    if (arg0->crToR != NULL) {
+        heap_free(arg0->crToR);
     }
-    if (arg0->f7DC != NULL) {
-        heap_free(arg0->f7DC);
+    if (arg0->cbToB != NULL) {
+        heap_free(arg0->cbToB);
     }
-    if (arg0->f7E0 != NULL) {
-        heap_free(arg0->f7E0);
+    if (arg0->crToG != NULL) {
+        heap_free(arg0->crToG);
     }
-    if (arg0->f7E4 != NULL) {
-        heap_free(arg0->f7E4);
+    if (arg0->cbToG != NULL) {
+        heap_free(arg0->cbToG);
     }
     build_ycc_rgb_table(arg0);
-    if ((arg0->f08 < 2) || (arg0->f08 > 5)) {
+    if ((arg0->mode < 2) || (arg0->mode > 5)) {
         return 0x16;
     }
-    arg0->f46 = 0;
-    arg0->f7EC = 0;
-    arg0->f7EE = 0;
-    arg0->f7D2 = 0;
-    arg0->f7E8 = 0;
-    arg0->f7EA = 0;
-    arg0->f4D = 0;
-    arg0->f34 = arg0->f38;
+    arg0->bitcnt = 0;
+    arg0->rowOffset = 0;
+    arg0->rowsReady = 0;
+    arg0->mcuRowIdx = 0;
+    arg0->stripX = 0;
+    arg0->stripY = 0;
+    arg0->eoi = 0;
+    arg0->ptr = arg0->scanPtr;
     return 0;
 }
 
-void jpeg_destroy_context(JpegDec_u2 *arg0) {
+void jpeg_destroy_context(JpegDec *arg0) {
     u8 i;
 
     if (arg0 != NULL) {
         for (i = 0; i < 4; i++) {
-            if ((arg0->f48 >> i) & 1) {
-                heap_free(arg0->tbl[i].f04);
-                heap_free(arg0->tbl[i].f08);
+            if ((arg0->htMask >> i) & 1) {
+                heap_free(arg0->huff[i].huffsize);
+                heap_free(arg0->huff[i].huffcode);
             }
         }
         for (i = 0; i < 3; i++) {
-            if (arg0->comps[i].f10 != NULL) {
-                heap_free(arg0->comps[i].f10);
+            if (arg0->comps[i].buf != NULL) {
+                heap_free(arg0->comps[i].buf);
             }
         }
-        if (arg0->f77C != NULL) {
-            heap_free(arg0->f77C);
+        if (arg0->rowPtrs[0] != NULL) {
+            heap_free(arg0->rowPtrs[0]);
         }
-        if (arg0->f50 != NULL) {
-            arg0->f50 -= 0x100;
-            heap_free(arg0->f50);
+        if (arg0->rangeLimit != NULL) {
+            arg0->rangeLimit -= 0x100;
+            heap_free(arg0->rangeLimit);
         }
-        if (arg0->f54 != NULL) {
-            arg0->f54 -= 0x100;
-            heap_free(arg0->f54);
+        if (arg0->rangeLimit5 != NULL) {
+            arg0->rangeLimit5 -= 0x100;
+            heap_free(arg0->rangeLimit5);
         }
-        if (arg0->f7D8 != NULL) {
-            heap_free(arg0->f7D8);
+        if (arg0->crToR != NULL) {
+            heap_free(arg0->crToR);
         }
-        if (arg0->f7DC != NULL) {
-            heap_free(arg0->f7DC);
+        if (arg0->cbToB != NULL) {
+            heap_free(arg0->cbToB);
         }
-        if (arg0->f7E0 != NULL) {
-            heap_free(arg0->f7E0);
+        if (arg0->crToG != NULL) {
+            heap_free(arg0->crToG);
         }
-        if (arg0->f7E4 != NULL) {
-            heap_free(arg0->f7E4);
+        if (arg0->cbToG != NULL) {
+            heap_free(arg0->cbToG);
         }
-        if (arg0->f30 != NULL) {
-            heap_free(arg0->f30);
+        if (arg0->buf != NULL) {
+            heap_free(arg0->buf);
         }
     }
     heap_free(arg0);
 }
 
-static __inline__ u16 read_u16_be(JpegDec_u3 *dec) {
+static __inline__ u16 read_u16_be(JpegDec *dec) {
     u16 v = (dec->ptr[0] << 8) | dec->ptr[1];
     dec->ptr += 2;
     return v;
 }
 
-s32 get_app0(JpegDec_u3 *dec) {
+s32 get_app0(JpegDec *dec) {
     u8 hdr[2] = { 0xFF, 0xE0 };
     u8 jfif[5] = "JFIF";
     u32 i;
@@ -692,19 +388,19 @@ s32 get_app0(JpegDec_u3 *dec) {
     if (tw != 0 || th != 0) {
         return 7;
     }
-    if ((u32)(dec->ptr - dec->base) != (u32)(len + 4)) {
+    if ((u32)(dec->ptr - dec->buf) != (u32)(len + 4)) {
         return 8;
     }
     return 0;
 }
 
-u8 get_sof(JpegCtx *ctx) {
+u8 get_sof(JpegDec *ctx) {
     u8 i;
     u8 prec;
     s32 h1;
     s32 v8;
     s32 mcuRows;
-    JpegComp_u4 *comp;
+    JpegComp *comp;
 
     ctx->ptr += 2;
     prec = *ctx->ptr++;
@@ -754,14 +450,14 @@ u8 get_sof(JpegCtx *ctx) {
 
     for (i = 0; i < ctx->numComps; i++) {
         comp = &ctx->comps[i];
-        comp->compW = (ctx->imgW * comp->hSamp + (ctx->maxH - 1)) / ctx->maxH;
-        comp->compH = (ctx->imgH * comp->vSamp + (ctx->maxV - 1)) / ctx->maxV;
+        comp->w.width = (ctx->imgW * comp->hSamp + (ctx->maxH - 1)) / ctx->maxH;
+        comp->height = (ctx->imgH * comp->vSamp + (ctx->maxV - 1)) / ctx->maxV;
     }
 
     return 0;
 }
 
-s32 get_dqt(JpegDec_u5 *dec) {
+s32 get_dqt(JpegDec *dec) {
     f32 tmp[64];
     u16 rem;
     u16 id;
@@ -785,7 +481,7 @@ s32 get_dqt(JpegDec_u5 *dec) {
         i = 0;
         for (row = 0; row < 8; row++) {
             for (col = 0; col < 8; col++) {
-                dec->qtables[id][i] = (f32)((f64)tmp[i] * g_jpeg_aan_idct_scales[row] * g_jpeg_aan_idct_scales[col]);
+                dec->quantTbl[id][i] = (f32)((f64)tmp[i] * g_jpeg_aan_idct_scales[row] * g_jpeg_aan_idct_scales[col]);
                 i++;
             }
         }
@@ -794,7 +490,7 @@ s32 get_dqt(JpegDec_u5 *dec) {
     return 0;
 }
 
-s32 get_dht(JpegDec_u6 *dec) {
+s32 get_dht(JpegDec *dec) {
     u16 rem;
     u8 tc;
     u8 th;
@@ -841,7 +537,7 @@ s32 get_dht(JpegDec_u6 *dec) {
     return 0;
 }
 
-u8 get_sos(JpegCtx_u7 *ctx) {
+u8 get_sos(JpegDec *ctx) {
     extern void *heap_alloc(s32, u16);
 
     u8 ns;
@@ -864,24 +560,24 @@ u8 get_sos(JpegCtx_u7 *ctx) {
         tdTa = *ctx->ptr++;
         ctx->comps[i].dcTab = tdTa >> 4;
         ctx->comps[i].acTab = tdTa & 0xF;
-        if (!((ctx->huffMask >> (tdTa >> 4)) & 1)) {
+        if (!((ctx->htMask >> (tdTa >> 4)) & 1)) {
             return 0xF;
         }
-        if (!((ctx->huffMask >> ((tdTa & 0xF) + 1)) & 1)) {
+        if (!((ctx->htMask >> ((tdTa & 0xF) + 1)) & 1)) {
             return 0xF;
         }
-        ctx->outW = ctx->w;
-        ctx->outH = ctx->h;
+        ctx->stripW = ctx->tileW;
+        ctx->stripH = ctx->tileH;
         if (ctx->flags & 0x80) {
-            ctx->outW = (ctx->scaleW * ctx->w) / ctx->fullW;
-            ctx->outH = (ctx->scaleH * ctx->h) / ctx->fullH;
+            ctx->stripW = (ctx->imgW * ctx->tileW) / ctx->fullW;
+            ctx->stripH = (ctx->imgH * ctx->tileH) / ctx->fullH;
         }
         {
-            u16 rows = (ctx->outH + (ctx->mcuH - 1)) / ctx->mcuH;
-            rows += (ctx->outH % ctx->mcuH) != 0;
+            u16 rows = (ctx->stripH + (ctx->mcuH - 1)) / ctx->mcuH;
+            rows += (ctx->stripH % ctx->mcuH) != 0;
             rows *= ctx->mcuH;
-            rows >>= (ctx->maxShift - ctx->comps[i].shift);
-            ctx->comps[i].buf = heap_alloc(ctx->comps[i].stride * rows, ctx->memTag);
+            rows >>= (ctx->maxV - ctx->comps[i].vSamp);
+            ctx->comps[i].buf = heap_alloc(ctx->comps[i].w.u16w.stride * rows, ctx->mem.u16f.memFlags);
         }
     }
 
@@ -898,7 +594,7 @@ u8 get_sos(JpegCtx_u7 *ctx) {
     return 0;
 }
 
-s32 decompress_onepass(JpegDec_u8 *arg0) {
+s32 decompress_onepass(JpegDec *arg0) {
     u8 i;
     u8 j;
     u8 comp;
@@ -908,31 +604,31 @@ s32 decompress_onepass(JpegDec_u8 *arg0) {
     s32 sy;
     s32 sx;
 
-    for (i = 0; i < arg0->f7CC; i++) {
-        for (j = 0; j < arg0->f7CE; j++) {
-            decode_mcu_block(arg0, arg0->f7BC[j], arg0->f77C[j]);
+    for (i = 0; i < arg0->mcuCols; i++) {
+        for (j = 0; j < arg0->blocksInMcu; j++) {
+            decode_mcu_block(arg0, arg0->mcuMembership[j], arg0->rowPtrs[j]);
         }
         blk = 0;
-        for (comp = 0; comp < arg0->f4C; comp++) {
-            JpegComp_u8 *c = &arg0->comps[comp];
-            sy = arg0->f7EC >> (arg0->f4B - c->f02);
-            for (y = 0; y < c->f18; y++) {
-                sx = i * c->f20;
-                for (x = 0; x < c->f14; x++) {
-                    jpeg_idct_float(arg0, comp, arg0->f77C[blk + x], sx, sy);
+        for (comp = 0; comp < arg0->numComps; comp++) {
+            JpegComp *c = &arg0->comps[comp];
+            sy = arg0->rowOffset >> (arg0->maxV - c->vSamp);
+            for (y = 0; y < c->mcuHeight; y++) {
+                sx = i * c->mcuSampleW;
+                for (x = 0; x < c->mcuWidth; x++) {
+                    jpeg_idct_float(arg0, comp, arg0->rowPtrs[blk + x], sx, sy);
                     sx += 8;
                 }
-                blk += (u8)c->f14;
+                blk += (u8)c->mcuWidth;
                 sy += 8;
             }
         }
     }
-    arg0->f7D2 += 1;
-    arg0->f7EC += arg0->f7D4;
-    return arg0->f7D2 >= arg0->f7D0;
+    arg0->mcuRowIdx += 1;
+    arg0->rowOffset += arg0->mcuH;
+    return arg0->mcuRowIdx >= arg0->mcuRows;
 }
 
-void jpeg_idct_float(JpegDec_u9 *dec, u8 compIdx, s16 *inptr, s32 outX, s32 outY) {
+void jpeg_idct_float(JpegDec *dec, u8 compIdx, s16 *inptr, s32 outX, s32 outY) {
     f32 tmp0, tmp1, tmp2, tmp3, tmp4, tmp5, tmp6, tmp7;
     f32 tmp10, tmp11, tmp12, tmp13;
     f32 z5, z10, z11, z12, z13;
@@ -943,7 +639,7 @@ void jpeg_idct_float(JpegDec_u9 *dec, u8 compIdx, s16 *inptr, s32 outX, s32 outY
     u32 ctr;
     f32 workspace[64];
 
-    quantptr = dec->quantTbl[dec->comps[compIdx].quantIdx];
+    quantptr = dec->quantTbl[dec->comps[compIdx].qTab];
     rangeLimit = dec->rangeLimit + 128;
     wsptr = workspace;
     for (ctr = 8; ctr > 0; ctr--) {
@@ -1015,7 +711,7 @@ void jpeg_idct_float(JpegDec_u9 *dec, u8 compIdx, s16 *inptr, s32 outX, s32 outY
 
     wsptr = workspace;
     for (ctr = 0; ctr < 8; ctr++) {
-        outptr = &dec->comps[compIdx].outBuf[outX + (outY + ctr) * dec->comps[compIdx].rowStride];
+        outptr = &dec->comps[compIdx].buf[outX + (outY + ctr) * (u32)dec->comps[compIdx].w.width];
 
         tmp10 = wsptr[0] + wsptr[4];
         tmp11 = wsptr[0] - wsptr[4];
@@ -1055,18 +751,18 @@ void jpeg_idct_float(JpegDec_u9 *dec, u8 compIdx, s16 *inptr, s32 outX, s32 outY
     }
 }
 
-s32 initial_setup(JpegDec_u10 *dec) {
+s32 initial_setup(JpegDec *dec) {
     u32 ci;
     s32 i;
 
-    { s32 a = dec->width - 1; s32 b = dec->maxH * 8; dec->mcuCols = (a + b) / b; }
-    { s32 a = dec->height - 1; s32 b = dec->maxV * 8; dec->mcuRows = (a + b) / b; }
+    { s32 a = dec->imgW - 1; s32 b = dec->maxH * 8; dec->mcuCols = (a + b) / b; }
+    { s32 a = dec->imgH - 1; s32 b = dec->maxV * 8; dec->mcuRows = (a + b) / b; }
     dec->blocksInMcu = 0;
 
-    for (ci = 0; ci < dec->numComp; ci++) {
-        CompInfo *c = &dec->comp[ci];
-        { s32 a = dec->width * c->hSamp - 1; s32 b = dec->maxH * 8; c->downSampleW = (a + b) / b; }
-        { s32 a = dec->height * c->vSamp - 1; s32 b = dec->maxV * 8; c->downSampleH = (a + b) / b; }
+    for (ci = 0; ci < dec->numComps; ci++) {
+        JpegComp *c = &dec->comps[ci];
+        { s32 a = dec->imgW * c->hSamp - 1; s32 b = dec->maxH * 8; c->downSampleW = (a + b) / b; }
+        { s32 a = dec->imgH * c->vSamp - 1; s32 b = dec->maxV * 8; c->downSampleH = (a + b) / b; }
         {
             s32 h = c->hSamp;
             s32 v = c->vSamp;
@@ -1094,7 +790,7 @@ static __inline__ s16 huff_extend(s16 x, s32 s) {
     return x;
 }
 
-void decode_mcu_block(JpegDec_u11 *dec, u8 ci, s16 *block) {
+void decode_mcu_block(JpegDec *dec, u8 ci, s16 *block) {
     extern void mem_fill_byte_fast(void *, s32, s32);
 
     s16 diff;
@@ -1106,8 +802,8 @@ void decode_mcu_block(JpegDec_u11 *dec, u8 ci, s16 *block) {
 
     mem_fill_byte_fast(block, 0, 0x80);
     diff = 0;
-    dcTbl = dec->comp[ci].dcTbl * 2;
-    acTbl = dec->comp[ci].acTbl * 2 + 1;
+    dcTbl = dec->comps[ci].dcTab * 2;
+    acTbl = dec->comps[ci].acTab * 2 + 1;
 
     s = jpeg_huff_decode(dec, dcTbl);
     if (s != 0) {
@@ -1121,8 +817,8 @@ void decode_mcu_block(JpegDec_u11 *dec, u8 ci, s16 *block) {
         }
         diff = v;
     }
-    dec->comp[ci].lastDc += diff;
-    block[0] = dec->comp[ci].lastDc;
+    dec->comps[ci].lastDc += diff;
+    block[0] = dec->comps[ci].lastDc;
 
     for (k = 1; k < 64; k++) {
         s32 val;
@@ -1133,7 +829,7 @@ void decode_mcu_block(JpegDec_u11 *dec, u8 ci, s16 *block) {
             k += val;
             val = jpeg_get_bits(dec, s);
             if (val < (1 << (s - 1))) {
-                if ((((u32)s << 1) & 1U)) { dec->comp[0].id = 0; }
+                if ((((u32)s << 1) & 1U)) { dec->comps[0].id = 0; }
                 val += 1;
                 val += (-1 << s);
             }
@@ -1147,7 +843,7 @@ void decode_mcu_block(JpegDec_u11 *dec, u8 ci, s16 *block) {
     }
 }
 
-s32 jpeg_make_d_derived_tbl_size(JpegDec_u12 *dec, u8 idx, u8 *bits) {
+s32 jpeg_make_d_derived_tbl_size(JpegDec *dec, u8 idx, u8 *bits) {
     extern void *heap_alloc(s32, s32);
 
     s32 p;
@@ -1164,7 +860,7 @@ s32 jpeg_make_d_derived_tbl_size(JpegDec_u12 *dec, u8 idx, u8 *bits) {
             p++;
         }
     }
-    dec->huff[idx].huffsize = heap_alloc(p + 1, dec->memFlags);
+    dec->huff[idx].huffsize = heap_alloc(p + 1, dec->mem.u16f.memFlags);
     if (dec->huff[idx].huffsize == NULL) {
         return 6;
     }
@@ -1176,11 +872,11 @@ s32 jpeg_make_d_derived_tbl_size(JpegDec_u12 *dec, u8 idx, u8 *bits) {
         }
     }
     dec->huff[idx].huffsize[p] = 0;
-    dec->huff[idx].lastp = p;
+    dec->huff[idx].lastk = p;
     return 0;
 }
 
-s32 jpeg_make_d_derived_tbl_code(JpegDec_u13 *dec, u8 idx) {
+s32 jpeg_make_d_derived_tbl_code(JpegDec *dec, u8 idx) {
     extern void *heap_alloc(s32, s32);
 
     s32 p;
@@ -1202,7 +898,7 @@ s32 jpeg_make_d_derived_tbl_code(JpegDec_u13 *dec, u8 idx) {
         si++;
     }
 
-    dec->huff[idx].huffcode = heap_alloc(p * 4, dec->memFlags);
+    dec->huff[idx].huffcode = heap_alloc(p * 4, dec->mem.u16f.memFlags);
     if (dec->huff[idx].huffcode == NULL) {
         return 6;
     }
@@ -1222,8 +918,8 @@ s32 jpeg_make_d_derived_tbl_code(JpegDec_u13 *dec, u8 idx) {
     return 0;
 }
 
-s32 jpeg_make_d_derived_tbl_bounds(JpegDec_u14 *arg0, u8 arg1) {
-    HuffTbl_u14 *t = &arg0->tbl[arg1];
+s32 jpeg_make_d_derived_tbl_bounds(JpegDec *arg0, u8 arg1) {
+    HuffTbl *t = &arg0->huff[arg1];
     s32 p = 0;
     s32 l;
     u32 i;
@@ -1240,7 +936,7 @@ s32 jpeg_make_d_derived_tbl_bounds(JpegDec_u14 *arg0, u8 arg1) {
     }
     t->maxcode[17] = 0xFFFFF;
     if (!(arg1 & 1)) {
-        for (i = 0; i <= t->numsyms; i++) {
+        for (i = 0; i <= t->lastk; i++) {
             if (t->huffval[i] >= 16) {
                 return 16;
             }
@@ -1249,7 +945,7 @@ s32 jpeg_make_d_derived_tbl_bounds(JpegDec_u14 *arg0, u8 arg1) {
     return 0;
 }
 
-s32 jpeg_get_bits(JpegDec_u15 *dec, u8 nbits) {
+s32 jpeg_get_bits(JpegDec *dec, u8 nbits) {
     u8 i;
     s32 res = 0;
 
@@ -1285,10 +981,10 @@ s32 jpeg_get_bits(JpegDec_u15 *dec, u8 nbits) {
     return res;
 }
 
-s32 jpeg_huff_decode(JpegDec_u16 *dec, u8 idx) {
+s32 jpeg_huff_decode(JpegDec *dec, u8 idx) {
     s32 l = 1;
     s32 code;
-    HuffTbl_u16 *h = &dec->huff[idx];
+    HuffTbl *h = &dec->huff[idx];
 
     if (dec->bitcnt == 0) {
         u8 b;
@@ -1354,7 +1050,7 @@ s32 jpeg_huff_decode(JpegDec_u16 *dec, u8 idx) {
     return h->huffval[code + h->valoffset[l]];
 }
 
-void build_ycc_rgb_table(JpegDec_u17 *dec) {
+void build_ycc_rgb_table(JpegDec *dec) {
     extern void *heap_alloc(s32, s32);
 
     f32 c[4];
@@ -1371,19 +1067,19 @@ void build_ycc_rgb_table(JpegDec_u17 *dec) {
         c[2] = 0.71414f;
         c[3] = 0.34414f;
     }
-    dec->crR = heap_alloc(0x400, dec->memFlags);
-    dec->cbB = heap_alloc(0x400, dec->memFlags);
-    dec->crG = heap_alloc(0x400, dec->memFlags);
-    dec->cbG = heap_alloc(0x400, dec->memFlags);
+    dec->crToR = heap_alloc(0x400, dec->mem.u16f.memFlags);
+    dec->cbToB = heap_alloc(0x400, dec->mem.u16f.memFlags);
+    dec->crToG = heap_alloc(0x400, dec->mem.u16f.memFlags);
+    dec->cbToG = heap_alloc(0x400, dec->mem.u16f.memFlags);
     for (i = 0, x = -128; i < 256; i++, x++) {
-        dec->crR[i] = ((s32)(c[0] * 65536.0f + 0.5f) * x + 0x8000) >> 16;
-        dec->cbB[i] = ((s32)(c[1] * 65536.0f + 0.5f) * x + 0x8000) >> 16;
-        dec->crG[i] = -(s32)(c[2] * 65536.0f + 0.5f) * x;
-        dec->cbG[i] = -(s32)(c[3] * 65536.0f + 0.5f) * x + 0x8000;
+        dec->crToR[i] = ((s32)(c[0] * 65536.0f + 0.5f) * x + 0x8000) >> 16;
+        dec->cbToB[i] = ((s32)(c[1] * 65536.0f + 0.5f) * x + 0x8000) >> 16;
+        dec->crToG[i] = -(s32)(c[2] * 65536.0f + 0.5f) * x;
+        dec->cbToG[i] = -(s32)(c[3] * 65536.0f + 0.5f) * x + 0x8000;
     }
 }
 
-s32 jpeg_decode_tile(JpegDec_u18 *d, u8 *out) {
+s32 jpeg_decode_tile(JpegDec *d, u8 *out) {
     extern void mem_fill_byte_fast(void *, s32, s32);
 
     u8 *lutR;
@@ -1396,7 +1092,7 @@ s32 jpeg_decode_tile(JpegDec_u18 *d, u8 *out) {
     u16 yy;
     u16 px;
 
-    if (d->stripX == d->width && d->stripY == d->height) {
+    if (d->stripX == d->imgW && d->stripY == d->imgH) {
         return 0;
     }
 
@@ -1404,8 +1100,8 @@ s32 jpeg_decode_tile(JpegDec_u18 *d, u8 *out) {
         s16 keep = d->rowsReady - d->stripY;
         if (keep > 0) {
             s16 i;
-            for (i = 0; i < d->ncomp; i++) {
-                c_memcpy(d->comps[i].image, d->comps[i].image + d->comps[i].width * d->stripH, keep * d->comps[i].width);
+            for (i = 0; i < d->numComps; i++) {
+                c_memcpy(d->comps[i].buf, d->comps[i].buf + d->comps[i].w.width * d->stripH, keep * d->comps[i].w.width);
             }
             d->rowOffset = keep;
         } else {
@@ -1413,7 +1109,7 @@ s32 jpeg_decode_tile(JpegDec_u18 *d, u8 *out) {
         }
         while (d->rowsReady < d->stripY + d->stripH) {
             decompress_onepass(d);
-            d->rowsReady += d->mcuHeight;
+            d->rowsReady += d->mcuH;
         }
     }
 
@@ -1430,13 +1126,13 @@ s32 jpeg_decode_tile(JpegDec_u18 *d, u8 *out) {
         lutB += d->bias[2];
     }
 
-    pitch = d->comps[0].width;
+    pitch = d->comps[0].w.width;
     idx = 0;
     if (d->mode == 4 || d->mode == 5) {
         if (d->mode == 4) {
             for (y = 0; y < d->tileH; y++) {
                 for (x = d->stripX; x < d->stripX + d->tileW; x++) {
-                    yy = d->comps[0].image[x + y * pitch];
+                    yy = d->comps[0].buf[x + y * pitch];
                     if (x & 1) {
                         out[idx++] |= yy & 0xF0;
                     } else {
@@ -1447,14 +1143,14 @@ s32 jpeg_decode_tile(JpegDec_u18 *d, u8 *out) {
         } else {
             for (y = 0; y < d->tileH; y++) {
                 for (x = d->stripX; x < d->stripX + d->tileW; x++) {
-                    out[idx++] = d->comps[0].image[x + y * pitch];
+                    out[idx++] = d->comps[0].buf[x + y * pitch];
                 }
             }
         }
     } else {
-        s32 cpitch = d->comps[1].width;
-        u8 shX = d->sampH - d->comps[1].h;
-        u8 shY = d->sampV - d->comps[1].v;
+        s32 cpitch = d->comps[1].w.width;
+        u8 shX = d->maxH - d->comps[1].hSamp;
+        u8 shY = d->maxV - d->comps[1].vSamp;
         u16 r, g, b;
         s16 dx;
         s32 cOff;
@@ -1466,12 +1162,12 @@ s32 jpeg_decode_tile(JpegDec_u18 *d, u8 *out) {
                         u16 py;
                         s32 cidx;
                         u8 cr, cb;
-                        py = (y * d->height) / d->offY;
-                        px = d->stripX + (x * d->width) / d->offX;
-                        yy = d->comps[0].image[px + py * pitch];
+                        py = (y * d->imgH) / d->fullH;
+                        px = d->stripX + (x * d->imgW) / d->fullW;
+                        yy = d->comps[0].buf[px + py * pitch];
                         cidx = (px >> shX) + (py >> shY) * cpitch;
-                        cr = d->comps[2].image[cidx];
-                        cb = d->comps[1].image[cidx];
+                        cr = d->comps[2].buf[cidx];
+                        cb = d->comps[1].buf[cidx];
                         r = lutR[yy + d->crToR[cr]];
                         g = lutG[yy + ((d->cbToG[cb] + d->crToG[cr]) >> 16)];
                         b = lutB[yy + d->cbToB[cb]];
@@ -1483,10 +1179,10 @@ s32 jpeg_decode_tile(JpegDec_u18 *d, u8 *out) {
                     for (x = d->stripX; x < d->stripX + d->tileW; x++) {
                         s32 cidx;
                         u8 cb, cr;
-                        yy = d->comps[0].image[x + y * pitch];
+                        yy = d->comps[0].buf[x + y * pitch];
                         cidx = (x >> shX) + (y >> shY) * cpitch;
-                        cb = d->comps[1].image[cidx];
-                        cr = d->comps[2].image[cidx];
+                        cb = d->comps[1].buf[cidx];
+                        cr = d->comps[2].buf[cidx];
                         r = lutR[yy + d->crToR[cr]];
                         g = lutG[yy + ((d->cbToG[cb] + d->crToG[cr]) >> 16)];
                         b = lutB[yy + d->cbToB[cb]];
@@ -1508,27 +1204,27 @@ s32 jpeg_decode_tile(JpegDec_u18 *d, u8 *out) {
                     u16 er, eg, eb;
 
                     if (d->flags & 0x80) {
-                        u16 py = (y * d->height) / d->offY;
-                        px = d->stripX + (x * d->width) / d->offX;
-                        yy = d->comps[0].image[px + py * pitch];
+                        u16 py = (y * d->imgH) / d->fullH;
+                        px = d->stripX + (x * d->imgW) / d->fullW;
+                        yy = d->comps[0].buf[px + py * pitch];
                         cOff = (px >> shX) + (py >> shY) * cpitch;
                     } else {
                         px = x + d->stripX;
-                        yy = d->comps[0].image[px + y * pitch];
+                        yy = d->comps[0].buf[px + y * pitch];
                         cOff = (px >> shX) + (y >> shY) * cpitch;
                     }
                     dx = 0;
-                    if (px != 0 && px < d->width - 1) {
+                    if (px != 0 && px < d->imgW - 1) {
                         dx = (x & 1) ? 1 : -1;
                     }
                     {
-                        u32 cb0 = d->comps[1].image[cOff] * 10, cr0 = d->comps[2].image[cOff] * 10;
+                        u32 cb0 = d->comps[1].buf[cOff] * 10, cr0 = d->comps[2].buf[cOff] * 10;
                         cOff += dx;
-                        cb0 += d->comps[1].image[cOff] * 3;
-                        cr0 += d->comps[2].image[cOff] * 3;
+                        cb0 += d->comps[1].buf[cOff] * 3;
+                        cr0 += d->comps[2].buf[cOff] * 3;
                         cOff += dy * cpitch;
-                        cb = (cb0 + d->comps[1].image[cOff] * 3) >> 4;
-                        cr = (cr0 + d->comps[2].image[cOff] * 3) >> 4;
+                        cb = (cb0 + d->comps[1].buf[cOff] * 3) >> 4;
+                        cr = (cr0 + d->comps[2].buf[cOff] * 3) >> 4;
                     }
 
                     r = lutR[yy + d->crToR[cr]];
@@ -1570,11 +1266,11 @@ s32 jpeg_decode_tile(JpegDec_u18 *d, u8 *out) {
                 }
                 for (x = d->stripX; x < d->stripX + d->tileW; x++) {
                     u32 cb, cr;
-                    yy = d->comps[0].image[x + y * pitch];
+                    yy = d->comps[0].buf[x + y * pitch];
                     if ((d->flags & 0x18) == 8) {
                         s32 cidx = (x >> shX) + (y >> shY) * cpitch;
-                        cb = d->comps[1].image[cidx];
-                        cr = d->comps[2].image[cidx];
+                        cb = d->comps[1].buf[cidx];
+                        cr = d->comps[2].buf[cidx];
                     } else {
                         cOff = (x >> shX) + (y >> shY) * cpitch;
                         if (x != 0 && x != d->tileW - 1) {
@@ -1583,13 +1279,13 @@ s32 jpeg_decode_tile(JpegDec_u18 *d, u8 *out) {
                             dx = 0;
                         }
                         {
-                            u32 cb0 = d->comps[1].image[cOff] * 10, cr0 = d->comps[2].image[cOff] * 10;
+                            u32 cb0 = d->comps[1].buf[cOff] * 10, cr0 = d->comps[2].buf[cOff] * 10;
                             cOff += dx;
-                            cb0 += d->comps[1].image[cOff] * 3;
-                            cr0 += d->comps[2].image[cOff] * 3;
+                            cb0 += d->comps[1].buf[cOff] * 3;
+                            cr0 += d->comps[2].buf[cOff] * 3;
                             cOff += dy * cpitch;
-                            cb = (cb0 + d->comps[1].image[cOff] * 3) >> 4;
-                            cr = (cr0 + d->comps[2].image[cOff] * 3) >> 4;
+                            cb = (cb0 + d->comps[1].buf[cOff] * 3) >> 4;
+                            cr = (cr0 + d->comps[2].buf[cOff] * 3) >> 4;
                         }
                     }
                     out[idx++] = lutR[yy + d->crToR[cr]];
@@ -1601,14 +1297,14 @@ s32 jpeg_decode_tile(JpegDec_u18 *d, u8 *out) {
     }
 
     d->stripX += d->stripW;
-    if (d->stripX == d->width) {
+    if (d->stripX == d->imgW) {
         d->stripX = 0;
         d->stripY += d->stripH;
     }
     return 1;
 }
 
-void prepare_range_limit_table(JpegDec_u19 *dec) {
+void prepare_range_limit_table(JpegDec *dec) {
     extern void *heap_alloc(s32, s32);
     extern void mem_fill_byte_fast(void *, s32, s32);
 
@@ -1617,34 +1313,34 @@ void prepare_range_limit_table(JpegDec_u19 *dec) {
     s32 i;
     s32 sz = 0x580;
 
-    tbl = heap_alloc(sz, dec->memFlags);
+    tbl = heap_alloc(sz, dec->mem.u16f.memFlags);
     mem_fill_byte_fast(tbl, 0, sz);
     p = tbl + 0x100;
-    dec->rangeLim = p;
+    dec->rangeLimit = p;
     for (i = 0; i < 0x100; i++) {
-        dec->rangeLim[i] = i;
+        dec->rangeLimit[i] = i;
     }
     p += 0x80;
     for (i = 0x80; i < 0x200; i++) {
         p[i] = 0xFF;
     }
-    c_memcpy(p + 0x380, dec->rangeLim, 0x80);
-    dec->rangeLim5 = heap_alloc(sz, dec->memFlags);
-    c_memcpy(dec->rangeLim5, tbl, sz);
+    c_memcpy(p + 0x380, dec->rangeLimit, 0x80);
+    dec->rangeLimit5 = heap_alloc(sz, dec->mem.u16f.memFlags);
+    c_memcpy(dec->rangeLimit5, tbl, sz);
     for (i = 0; i < sz; i++) {
-        dec->rangeLim5[i] >>= 3;
+        dec->rangeLimit5[i] >>= 3;
     }
-    dec->rangeLim5 += 0x100;
+    dec->rangeLimit5 += 0x100;
 }
 
-void jpeg_alloc_row_pool(Unk800a8b1c *arg0) {
+void jpeg_alloc_row_pool(JpegDec *arg0) {
     extern void *heap_alloc(s32, u16);
 
     u8 *ptr;
     u8 i;
 
-    ptr = (u8 *)heap_alloc(0x800, arg0->f0E);
+    ptr = (u8 *)heap_alloc(0x800, arg0->mem.u16f.memFlags);
     for (i = 0; i < 16; i++) {
-        arg0->f77C[i] = (s32)(ptr + (i << 7));
+        arg0->rowPtrs[i] = (s16 *)(ptr + (i << 7));
     }
 }

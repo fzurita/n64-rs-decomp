@@ -264,9 +264,7 @@ void synthFXCloneMidiSetup(u32 destVoicePtrWord,u32 srcVoicePtrWord);
 u32 do_voice_portamento(u8 key, u8 midi, u8 midiSet) {
     extern SYNTH_VOICE_RS synthVoice[32];
     extern u8 hwIsActive(u32 i);
-    extern void vidRemoveVoiceReferences(SYNTH_VOICE_RS *svoice);
     extern u32 vidMakeNew(SYNTH_VOICE_RS *svoice);
-    extern void voiceSetLastStarted(SYNTH_VOICE_RS *svoice);
 
     u32 i;
     u32 vid = INVALID_HANDLE_U32;
@@ -305,6 +303,28 @@ u32 do_voice_portamento(u8 key, u8 midi, u8 midiSet) {
     return vid;
 }
 
+extern void vidRemoveVoiceReferences(SYNTH_VOICE_RS *svoice);
+extern void voiceSetLastStarted(SYNTH_VOICE_RS *svoice);
+extern void *dataGetLayer(u16 cid, u16 *n);
+extern void *dataGetKeymap(u16 cid);
+extern void macHandleActive(SYNTH_VOICE_RS_u3 *s);
+extern u16 inpGetPedal(SYNTH_VOICE_RS_u3 *s);
+extern u16 inpGetPortamento(SYNTH_VOICE_RS_u3 *s);
+extern void inpSetMidiPortState(u8 midi, u8 midiSet, u8 state);
+extern void hwStart(s32 i);
+extern void hwKeyOff(s32 i);
+extern u16 inpGetPitchBend(SYNTH_VOICE_RS_u3 *s);
+extern u16 inpGetModulation(SYNTH_VOICE_RS_u3 *s);
+extern u16 hwScaleSemitone(u16 x);
+extern u16 inpGetDoppler(SYNTH_VOICE_RS_u3 *s);
+extern void hwSetPitch(s32 i, u16 pitch);
+extern u16 inpGetVolume(SYNTH_VOICE_RS_u3 *s);
+extern u16 inpGetPanning(SYNTH_VOICE_RS_u3 *s);
+extern u16 inpGetSurPanning(SYNTH_VOICE_RS_u3 *s);
+extern void hwSetVolume(s32 i, s32 vol, s32 pan, s32 span, s32 auxa);
+extern void sndConvertMs(u32 *time);
+extern u32 msx_synthTrackTime[9];
+
 static __inline__ u32 _check_port_n64_u1(u8 key, u8 midi, u8 midiSet) {
     extern u8 inpGetMidiPortState(u8 midi, u8 midiSet);
 
@@ -320,7 +340,6 @@ static __inline__ u32 _check_port_n64_u1(u8 key, u8 midi, u8 midiSet) {
 u32 StartLayer(u32 id_prio_max, u16 layerID, u8 key, u8 vol, u8 panning,
                u8 midi, u8 midiSet, u16 step, u16 trackid, u8 vGroup) {
     extern SYNTH_VOICE synthVoice[32];
-    extern void *dataGetLayer(u16 cid, u16 *n);
     extern u32 macStart(u32 id_prio_max, u16 allocId, u8 key, u8 vol, u8 panning,
                     u8 midi, u8 midiSet, u16 step, u16 trackid, u8 new_vid, u8 vGroup);
     extern u32 vidMakeNew(SYNTH_VOICE *svoice);
@@ -410,7 +429,6 @@ static __inline__ u32 _check_port_n64_u2(u8 key, u8 midi, u8 midiSet) {
 
 u32 synthStartSound(u32 id_prio_max, u8 key, u8 vol, u8 panning, u8 midi, u8 midiSet,
                     u16 step, u16 trackid, u8 vGroup, s16 prioOffset) {
-    extern void *dataGetKeymap(u16 cid);
     extern u32 macStart(u32 id_prio_max, u16 allocId, u8 key, u8 vol, u8 panning,
                     u8 midi, u8 midiSet, u16 step, u16 trackid, u8 new_vid, u8 vGroup);
 
@@ -478,22 +496,7 @@ u32 synthStartSound(u32 id_prio_max, u8 key, u8 vol, u8 panning, u8 midi, u8 mid
 #define CLAMP_INV(value, min, max) ((value) < (min) ? (min) : (value) > (max) ? (max) : (value))
 void HandleVoices(void) {
     extern SYNTH_VOICE_RS_u3 synthVoice[32];
-    extern void macHandleActive(SYNTH_VOICE_RS_u3 *s);
     extern u8 hwIsActive(s32 i);
-    extern u16 inpGetPedal(SYNTH_VOICE_RS_u3 *s);
-    extern u16 inpGetPortamento(SYNTH_VOICE_RS_u3 *s);
-    extern void inpSetMidiPortState(u8 midi, u8 midiSet, u8 state);
-    extern void hwStart(s32 i);
-    extern void hwKeyOff(s32 i);
-    extern u16 inpGetPitchBend(SYNTH_VOICE_RS_u3 *s);
-    extern u16 inpGetModulation(SYNTH_VOICE_RS_u3 *s);
-    extern u16 hwScaleSemitone(u16 x);
-    extern u16 inpGetDoppler(SYNTH_VOICE_RS_u3 *s);
-    extern void hwSetPitch(s32 i, u16 pitch);
-    extern u16 inpGetVolume(SYNTH_VOICE_RS_u3 *s);
-    extern u16 inpGetPanning(SYNTH_VOICE_RS_u3 *s);
-    extern u16 inpGetSurPanning(SYNTH_VOICE_RS_u3 *s);
-    extern void hwSetVolume(s32 i, s32 vol, s32 pan, s32 span, s32 auxa);
 
     s32 i;
     SYNTH_VOICE_RS_u3 *s;
@@ -991,7 +994,6 @@ s32 synthFXVolume(u32 vid, u8 vol) {
 }
 
 void synthVolume(u8 volume, u16 time, u8 vGroup, u8 seqMode, u32 seqId) {
-    extern void sndConvertMs(u32 *time);
 
     u32 i;
     u32 ltime;
@@ -1055,7 +1057,6 @@ void synthVolume(u8 volume, u16 time, u8 vGroup, u8 seqMode, u32 seqId) {
 }
 
 void synthPauseVolume(u8 volume, u16 time, u8 vGroup) {
-    extern void sndConvertMs(u32 *time);
 
     u32 i;
     u32 ltime;
@@ -1115,7 +1116,6 @@ void synthPauseVolume(u8 volume, u16 time, u8 vGroup) {
 
 void synthInit(u32 mixFrq) {
     extern SYNTH_VOICE_RS_u11 synthVoice[32];
-    extern u32 msx_synthTrackTime[9];
 
     s32 i;
     mix_tscale_den_w = mixFrq;
@@ -1265,7 +1265,6 @@ u32 synthGetTicksPerSec(SYNTH_VOICE *svoice) {
 }
 
 void synthInitPortamento(SYNTH_VOICE_RS_u19 *svoice) {
-    extern void inpSetMidiPortState(u8 midi, u8 midiSet, u8 state);
 
     if (!(svoice->cFlags & 0x40000)) {
         if (svoice->portType == 1) {

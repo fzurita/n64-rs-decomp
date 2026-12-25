@@ -98,6 +98,8 @@ extern __inline__ SND_VOICEID AddEmitter(BfnSndEmitter *em_buffer, SND_FVECTOR *
 void s3dInit(void);
 extern SND_VOICEID sndFXStart(SND_FXID fxid, u8 vol, u8 pan);
 
+extern SND_VOICEID synthFXStart(SND_FXID fxid, u8 vol, u8 pan);
+
 void CalcEmitter(BfnSndEmitter *em, f32 *vol, f32 *doppler, f32 *xPan, f32 *yPan, f32 *zPan) {
     BfnSndListener *li;
     SND_FVECTOR d;
@@ -280,7 +282,6 @@ u8 AddStartingEmitter(BfnSndEmitter *em, f32 vol, f32 xPan, f32 yPan, f32 zPan, 
 }
 
 void StartContinousEmitters(void) {
-    extern SND_VOICEID synthFXStart(SND_FXID fxid, u8 vol, u8 pan);
 
     long i;
     BfnStartList *sl;
@@ -339,7 +340,6 @@ static __inline__ void EmitterShutdown_u5(BfnSndEmitter *em) {
 }
 
 void s3dHandle(void) {
-    extern SND_VOICEID synthFXStart(SND_FXID fxid, u8 vol, u8 pan);
 
     BfnSndEmitter *em;
     BfnSndEmitter *nem;

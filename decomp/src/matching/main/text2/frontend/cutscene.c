@@ -3,24 +3,34 @@
 #include "f5_fpu_intrinsics.h"
 
 typedef struct {
-    u32 f_0x0;
+    u32 nameOffset;
     u8 pad_4[0x20];
-    u32 f_0x24;
+    u32 dataOffset;
     u8 pad_28[0xc];
-} UnkEntry;
-typedef struct { u32 unk0; f32 unk4[3]; u8 pad[0x290]; } Viewer_80061320;
-typedef struct { u32 unk0; f32 unk4[3]; u8 pad[0x290]; } Viewer_80061348;
-typedef struct M2cAutoElem_func_80061370_D_80128988 { u8 pad_0[0x294]; s32 f_0x294; u8 pad_end[0x8]; } M2cAutoElem_func_80061370_D_80128988;
-typedef struct { u8 pad0[0x34]; f32 unk34[3]; u8 pad1[0x260]; } Viewer_8006139c;
-typedef struct M2cAutoElem_func_800613c4_D_80128988 { u8 pad_0[0x2]; u16 f_0x2; u8 pad_end[0x29C]; } M2cAutoElem_func_800613c4_D_80128988;
+} KoelschHmtEntry;
+typedef struct {
+    u16 flags;
+    u16 objId;
+    f32 frame[3];
+    u8 pad_10[0x24];
+    f32 zoneList[3];
+    u8 pad_40[0x254];
+    s32 craftType;
+    u8 pad_298[0x8];
+} PlayerCraftVars;
 typedef struct {
     u8 pad_0x00[0x34];
     f32 scale;
+    u8 pad_0x38[0x0c];
+    f32 sphereScale;
+    f32 radiusSq;
 } ModelDef;
 typedef struct {
     ModelDef *def;
-    u8 pad_0x04[0x24];
-    u8 mtx[0x30];
+    u32 pad04;
+    u16 flags;
+    u8 pad0A[0x1E];
+    f32 local[12];
 } ModelInst;
 typedef struct {
     u8 pad_0x00[0x1c];
@@ -45,26 +55,10 @@ typedef struct {
     u8 pad_0x0c[0x24];
     ModelInst *model;
     ObjVars *vars;
-} Obj613f0;
-typedef struct {
-    u8 pad_0x00[0x0c];
-    u32 f_0x0c;
-} UnkArg0;
+} DestroyableModelObj;
 typedef struct {
     f32 x, y, z;
 } Vec3;
-typedef struct {
-    u8 pad00[0x44];
-    f32 sphereScale;
-    f32 radiusSq;
-} ModelDef_u7;
-typedef struct {
-    ModelDef_u7 *def;
-    u32 pad04;
-    u16 flags;
-    u8 pad0A[0x1E];
-    f32 local[12];
-} ModelInst_u7;
 typedef struct {
     u8 pad00[0x06];
     u16 objId;
@@ -94,7 +88,7 @@ typedef struct {
     Vec3 pos;
     u8 pad0C[0x18];
     Vec3 vel;
-    ModelInst_u7 *inst;
+    ModelInst *inst;
     DestroyableActor *actor;
     f32 radius;
     u16 objNode;
@@ -111,7 +105,7 @@ typedef struct {
     u32 pad00;
     DestroyableVars *data;
     void *frame;
-    ModelInst_u7 *inst;
+    ModelInst *inst;
     u32 pad10;
     u16 flags;
     u16 id;
@@ -172,21 +166,21 @@ extern void actor_list_remove(u16, GameObj *);
 extern void actor_destroy(u16);
 extern void Map_AllocNode(DestroyableActor *, Vec3 *);
 extern s32 level_obj_in_despawn_range(Vec3 *);
-extern u8 Model_Draw(void *, ModelInst_u7 *, Vec3 *, f32);
+extern u8 Model_Draw(void *, ModelInst *, Vec3 *, f32);
 extern void pose_to_mtx34_vec_scale(f32 *, Vec3 *, Vec3 *);
 extern void pose_set_euler(Vec3 *, f32, f32, f32);
 extern void ion_spark_spawn(Vec3 *, f32);
 extern void Actor_ApplyFlags(s32, s32, s32, s32, s32, s32);
 extern f32 World_GetHeight(f32, f32, void *, void *);
-extern void coll_model_world_center_get(ModelInst_u7 *, Vec3 *);
-extern void Sfx_AttachCraftGlows(u8 *, ModelInst_u7 *);
-extern void model_flares_submit(u8 *, ModelInst_u7 *, void *);
+extern void coll_model_world_center_get(ModelInst *, Vec3 *);
+extern void Sfx_AttachCraftGlows(u8 *, ModelInst *);
+extern void model_flares_submit(u8 *, ModelInst *, void *);
 extern void random_cone_dir(Vec3 *, Vec3 *, f32, s32, s32, s32);
 extern void vec3_scale_random_range(Vec3 *, f32, f32);
 extern void Sfx_SpawnDebris(Vec3 *, Vec3 *, f32, f32, f32);
 extern void shockwave_spawn_raw(s32, f32 *, void *, f32, f32, f32);
-extern void Sfx_FreeGlows(u8 *, ModelInst_u7 *);
-extern void Sfx_AnimateGlows(u8 *, ModelInst_u7 *, f32);
+extern void Sfx_FreeGlows(u8 *, ModelInst *);
+extern void Sfx_AnimateGlows(u8 *, ModelInst *, f32);
 extern u16 dust_cloud_emitter_spawn(Vec3 *, u16, f32, f32, f32, f32);
 extern void Sfx_SpawnSmokePuff(Vec3 *, f32, f32);
 extern void actor_local_to_world_pos(u16, f32 *, void *);
@@ -220,11 +214,11 @@ s32 AddCraft_LoadKoelsch(s32 arg0) {
         cnt = *(u16 *)(buf + off);
         if (cnt < 0x29) {
             for (i = 0; i < cnt; i++) {
-                UnkEntry *e;
+                KoelschHmtEntry *e;
                 if (off >= sz) break;
-                e = (UnkEntry *)((u8 *)(off + (u32)buf) + 4);
-                if (e->f_0x0 == 0 || (e->f_0x0 & 3) != 0 || e->f_0x0 > sz) break;
-                if (e->f_0x24 == 0 || (e->f_0x24 & 3) != 0 || e->f_0x24 > sz) break;
+                e = (KoelschHmtEntry *)((u8 *)(off + (u32)buf) + 4);
+                if (e->nameOffset == 0 || (e->nameOffset & 3) != 0 || e->nameOffset > sz) break;
+                if (e->dataOffset == 0 || (e->dataOffset & 3) != 0 || e->dataOffset > sz) break;
                 off += 0x34;
             }
             if (i == cnt) {
@@ -236,42 +230,40 @@ s32 AddCraft_LoadKoelsch(s32 arg0) {
     return res;
 }
 
-static inline void *get_f4(Viewer_80061320 *p) { return &p->unk4; }
+static inline void *get_player_frame(PlayerCraftVars *p) { return &p->frame; }
 
 void *Player_GetFrame(s32 arg0) {
-    extern Viewer_80061320 g_PlayerCraftVars[];
+    extern PlayerCraftVars g_PlayerCraftVars[];
 
-    return get_f4(&g_PlayerCraftVars[arg0]);
+    return get_player_frame(&g_PlayerCraftVars[arg0]);
 }
 
-static inline void *get_f4_u2(Viewer_80061348 *p) { return &p->unk4; }
-
 void *Player_GetFrame2(s32 arg0) {
-    extern Viewer_80061348 g_PlayerCraftVars[];
+    extern PlayerCraftVars g_PlayerCraftVars[];
 
-    return get_f4_u2(&g_PlayerCraftVars[arg0]);
+    return get_player_frame(&g_PlayerCraftVars[arg0]);
 }
 
 s32 Player_GetCraftType(s32 arg0) {
-    return ((M2cAutoElem_func_80061370_D_80128988 *)&g_Players)[arg0].f_0x294;
+    return ((PlayerCraftVars *)&g_Players)[arg0].craftType;
 }
 
-static inline void *get_f34(Viewer_8006139c *p) { return &p->unk34; }
+static inline void *get_player_zone_list(PlayerCraftVars *p) { return &p->zoneList; }
 
 void *Player_GetZoneList(s32 arg0) {
-    extern Viewer_8006139c g_PlayerCraftVars[];
+    extern PlayerCraftVars g_PlayerCraftVars[];
 
-    return get_f34(&g_PlayerCraftVars[arg0]);
+    return get_player_zone_list(&g_PlayerCraftVars[arg0]);
 }
 
 u16 Player_GetObjId(s32 arg0) {
-    return ((M2cAutoElem_func_800613c4_D_80128988 *)&g_Players)[arg0].f_0x2;
+    return ((PlayerCraftVars *)&g_Players)[arg0].objId;
 }
 
-u8 Cutscene_CreateTurret(UnkArg0 *arg0, Obj613f0 *arg1) {
+u8 Cutscene_CreateTurret(GameObj *arg0, DestroyableModelObj *arg1) {
     extern void hob_inst_destroy(ModelInst *);
     extern ModelInst *hob_inst_create(char *);
-    extern void actor_list_add(u16, UnkArg0 *);
+    extern void actor_list_add(u16, GameObj *);
 
     f32 scale;
     char *name;
@@ -301,33 +293,33 @@ u8 Cutscene_CreateTurret(UnkArg0 *arg0, Obj613f0 *arg1) {
             return 0;
     }
 
-    arg0->f_0x0c = 0;
+    arg0->inst = NULL;
     arg1->model = hob_inst_create(name);
     hal_MtxSetScale(
-        arg1->model->mtx,
+        arg1->model->local,
         (arg1->vars->dstSx != 0.0f) ? (arg1->vars->dstSx * 0.25f) : (arg1->vars->sx * scale),
         (arg1->vars->dstSy != 0.0f) ? (arg1->vars->dstSy * 0.25f) : (arg1->vars->sy * scale),
         (arg1->vars->dstSz != 0.0f) ? (arg1->vars->dstSz * 0.25f) : (arg1->vars->sz * scale)
     );
-    sincos_rotate_buffer_scaled(arg1->model->mtx, arg1->vars->rx);
-    rot_matrix_angle_neg_call(arg1->model->mtx, arg1->vars->ry);
-    rot_matrix_angle_fill(arg1->model->mtx, arg1->vars->rz);
-    vec3_add_inplace(arg1->model->mtx, arg1->x, arg1->y, arg1->z);
+    sincos_rotate_buffer_scaled(arg1->model->local, arg1->vars->rx);
+    rot_matrix_angle_neg_call(arg1->model->local, arg1->vars->ry);
+    rot_matrix_angle_fill(arg1->model->local, arg1->vars->rz);
+    vec3_add_inplace(arg1->model->local, arg1->x, arg1->y, arg1->z);
     actor_list_add(g_ObjListMisc, arg0);
     return 1;
 }
 
 s32 Destroyable_Handler(GameObj *obj, u16 msg, void *data) {
     extern u16 actor_list_add(u16, GameObj *);
-    extern ModelInst_u7 *hob_inst_create(char *);
-    extern void hob_inst_destroy(ModelInst_u7 *);
+    extern ModelInst *hob_inst_create(char *);
+    extern void hob_inst_destroy(ModelInst *);
 
     DestroyableVars *generic = obj->data;
 
     switch (msg) {
     case 1: {
         DestroyableActor *a = (DestroyableActor *)data;
-        ModelInst_u7 *inst;
+        ModelInst *inst;
         f32 big;
         u8 swap;
 
@@ -380,7 +372,7 @@ s32 Destroyable_Handler(GameObj *obj, u16 msg, void *data) {
             obj->inst = generic->inst;
             generic->inst->flags |= 0x20;
         } else {
-            Cutscene_CreateTurret(obj, generic);
+            Cutscene_CreateTurret(obj, (DestroyableModelObj *)generic);
         }
         Sfx_AttachCraftGlows(generic->glows, generic->inst);
         generic->hasGlows = 1;
@@ -542,7 +534,7 @@ s32 Destroyable_Handler(GameObj *obj, u16 msg, void *data) {
                     Ai_CountMode1(obj);
                     actor_entry_mark_dead(obj);
                 }
-                if (Cutscene_CreateTurret(obj, generic) == 0) {
+                if (Cutscene_CreateTurret(obj, (DestroyableModelObj *)generic) == 0) {
                     generic->isWreck = 1;
                     if (hit->sourceId != 0xFFFF) {
                         actor_destroy(hit->sourceId);

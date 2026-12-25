@@ -49,13 +49,13 @@ typedef struct {
     u16 numObjects;
     u8 pad1[0x138C];
     CsObject objects[1];
-} CsScript_u1;
+} CsScriptLoad;
 typedef struct {
     u8 pad0;
     u8 craft;
     u8 pad2[0x16];
     u32 progressFlags;
-} GameInfo_u1;
+} GameInfoCraft;
 typedef struct {
     f32 val;
     f32 slope;
@@ -64,7 +64,7 @@ typedef struct {
 typedef struct {
     u8 pad0[0x44];
     u32 numFrames;
-} CsScript_u2;
+} CsScriptFrames;
 typedef struct {
     f32 x, y, z;
 } Vec3;
@@ -80,7 +80,7 @@ typedef struct {
     void *lights;
     s32 numVerts;
     s32 numNormals;
-    s32 unk_1c;
+    s32 fogDist;
     void *prims;
 } HalObject;
 typedef struct {
@@ -89,8 +89,8 @@ typedef struct {
     void *parent;
     void *children;
     HalObject *objects;
-    s32 unk_14;
-    s32 unk_18;
+    s32 nodeFlags;
+    s32 glowFlags;
     u8 local[0x40];
 } HalNode;
 typedef struct {
@@ -103,56 +103,49 @@ typedef struct {
 } DrawMsgArgs;
 typedef struct {
     void *root;
-} HalView_u4;
-typedef struct HalNode_u5 {
-    struct HalNode_u5 *next;
-    struct HalNode_u5 *prev;
-} HalNode_u5;
-typedef struct HalView_u5 {
-    HalNode_u5 *root;
-} HalView_u5;
-typedef struct HalNode_u6 {
-    struct HalNode_u6 *next;
-    struct HalNode_u6 *prev;
-} HalNode_u6;
+} RootHalView;
+typedef struct HalDrawNode {
+    struct HalDrawNode *next;
+    struct HalDrawNode *prev;
+} HalDrawNode;
+typedef struct DrawHalView {
+    HalDrawNode *root;
+} DrawHalView;
 typedef struct {
-    HalNode_u6 *root;
-    s32 unk_4;
+    HalDrawNode *root;
+    s32 lights;
     void *bitmaps;
     void *backBitmaps;
     u8 pad[0x14];
     f32 zNear;
     f32 zFar;
-} HalView_u6;
+} RenderHalView;
 typedef struct {
     u8 pad[0xC];
-    HalNode_u6 draw;
+    HalDrawNode draw;
 } ModelInst;
 typedef struct {
     ModelInst *p;
 } ModelInstSlot;
 typedef struct {
     u32 d[3];
-} CsKey_u7;
+} CsKeyRaw;
 typedef struct {
     s32 pos[3];
     s32 axis[3];
     s32 angle;
     s32 fov;
-} CsCamera_u7;
+} CsCameraTrack;
 typedef struct {
     u8 pad0[0x1318];
-    CsCamera_u7 cameras[0x94];
+    CsCameraTrack cameras[0x94];
     u8 pad2598[0x14];
-    CsKey_u7 keys[1];
-} CsScript_u7;
+    CsKeyRaw keys[1];
+} CsScriptCam;
 typedef struct {
     u8 pad0[0x10];
     Vec3 pos;
 } CsCamObj;
-typedef struct {
-    u32 d[3];
-} CsKey_u8;
 typedef union {
     s32 track;
     f32 value;
@@ -165,20 +158,20 @@ typedef struct {
     CsValue axis[3];
     CsValue angle;
     CsValue pivot[3];
-} CsObject_u8;
+} CsObjectTrack;
 typedef struct {
     u8 pad0[0x13D8];
-    CsObject_u8 objects[0x3C];
+    CsObjectTrack objects[0x3C];
     u8 pad25A8[4];
-    CsKey_u8 keys[1];
-} CsScript_u8;
+    CsKeyRaw keys[1];
+} CsScriptAttach;
 typedef struct {
     u8 pad0[2];
     u8 craft;
     u8 pad3[0x61];
     f32 scale;
     u8 pad68[0xD4];
-} CsSlot_u8;
+} CsSlotScale;
 typedef struct {
     u8 pad0[0x54];
     f32 scale;
@@ -187,14 +180,14 @@ typedef struct {
 typedef struct {
     u8 pad0[0xC];
     u32 flags;
-} HalObject_u9;
+} CraftHalObject;
 typedef struct {
     u8 pad0[0x10];
-    HalObject_u9 *objects;
-} HalNode_u9;
+    CraftHalObject *objects;
+} CraftHalNode;
 typedef struct {
     u8 pad0[0x10];
-    HalNode_u9 *root;
+    CraftHalNode *root;
 } ModelDef;
 typedef struct {
     ModelDef *def;
@@ -203,7 +196,7 @@ typedef struct {
     void *child;
     u8 pad1C[0x48];
     u32 singleObjFlags;
-} ModelInst_u9;
+} CraftModelInst;
 typedef struct {
     u8 pad0[0x10];
     f32 heightShift;
@@ -215,8 +208,8 @@ typedef struct {
     u8 craft;
     u8 flags;
     u8 pad4[0x4C];
-    ModelInst_u9 *instance;
-    ModelInst_u9 *simpleInstance;
+    CraftModelInst *instance;
+    CraftModelInst *simpleInstance;
     s32 anim;
     s32 animTrack;
     void *craftFX;
@@ -224,18 +217,18 @@ typedef struct {
     Shadow *shadow;
     u8 pad70[0x94];
     u8 glows[0x38];
-} CsSlot_u9;
+} CsSlotCraft;
 typedef struct {
     char model[0x1F];
     u8 flags;
     u8 pad20[0x2C];
-} CsObject_u9;
+} CsObjectCraft;
 typedef struct {
     u8 pad0[0x4A];
     u16 numObjects;
     u8 pad1[0x138C];
-    CsObject_u9 objects[1];
-} CsScript_u9;
+    CsObjectCraft objects[1];
+} CsScriptCrafts;
 typedef struct {
     u8 package[0x20];
     u8 name[0x10];
@@ -261,30 +254,30 @@ typedef struct CsNode {
 typedef struct {
     f32 pad0[17];
     f32 sphereScale;
-} ModelDef_u10;
+} SphereModelDef;
 typedef struct {
-    ModelDef_u10 *def;
+    SphereModelDef *def;
     u8 pad4[8];
     CsNode nodes[1];
-} ModelInst_u10;
+} TrackModelInst;
 typedef struct {
     u8 pad0[0x1F];
     u8 flags;
     u8 pad20[0x2C];
-} CsObject_u10;
+} CsObjectFlags;
 typedef struct {
     u8 pad0[0x4A];
     u16 numObjects;
     u8 pad4C[0x138C];
-    CsObject_u10 objects[1];
-} CsScript_u10;
+    CsObjectFlags objects[1];
+} CsScriptTracks;
 typedef struct {
     u8 hidden;
     u8 pad1;
     u8 craft;
     u8 flags;
     CsNode node;
-    ModelInst_u10 *instance;
+    TrackModelInst *instance;
     void *simpleInst;
     s32 anim;
     u8 pad5C[4];
@@ -298,12 +291,12 @@ typedef struct {
     u8 padB8[0x4C];
     u8 glowsType;
     u8 pad105[0x37];
-} CsSlot_u10;
+} CsSlotTrack;
 typedef struct {
     CsNode *root;
     u8 pad4[0x28];
     u8 matrix[0x30];
-} HalView_u10;
+} TrackHalView;
 typedef struct {
     u8 pad0[0xC];
     f32 offsetX;
@@ -329,7 +322,7 @@ typedef struct {
     f32 seconds;
     f32 fps;
     CsEvent events[200];
-} CsScript_u11;
+} CsScriptEvents;
 typedef struct {
     u8 hidden;
     u8 pad1;
@@ -344,7 +337,7 @@ typedef struct {
     Vec3 prevPos;
     u8 world[0x30];
     u8 padB8[0x84];
-} CsSlot_u11;
+} CsSlotEvent;
 typedef struct {
     const char *names[4];
 } GunNames;
@@ -357,7 +350,7 @@ typedef struct {
     u16 numEvents;
     u8 pad1[0x8];
     CsEvent events[1];
-} CsScript_u12;
+} CsScriptReset;
 typedef struct {
     f32 m[3][3];
     Vec3 t;
@@ -372,27 +365,22 @@ typedef struct ModelNode {
 typedef struct {
     u8 pad[0xC];
     ModelNode nodes[1];
-} ModelInst_u13;
+} TimerModelInst;
 typedef struct {
     u8 pad0[0x50];
-    ModelInst_u13 *instance;
+    TimerModelInst *instance;
     u8 pad1[0x1C];
     Vec3 pos;
     u8 pad2[0xC];
     HalMatrix world;
     u8 pad3[0x84];
-} CsSlot_u13;
-typedef struct {
-    u8 pad[0x1F];
-    u8 flags;
-    u8 pad2[0x2C];
-} CsObject_u13;
+} CsSlotTimer;
 typedef struct {
     u8 pad0[0x4A];
     u16 numObjects;
     u8 pad1[0x138C];
-    CsObject_u13 objects[1];
-} CsScript_u13;
+    CsObjectFlags objects[1];
+} CsScriptTimers;
 typedef struct {
     u8 pad0[0x10];
     u16 video_unk10;
@@ -442,7 +430,7 @@ typedef struct {
     f32 fovDeg;
     f32 zNear;
     f32 zFar;
-} HalView_u14;
+} DisplayHalView;
 typedef struct {
     f32 x;
     f32 y;
@@ -451,7 +439,7 @@ typedef struct {
 typedef struct {
     u8 pad00[0x4A];
     u16 numObjects;
-} CsScript_u15;
+} CsScriptCount;
 typedef struct {
     u8 pad00[2];
     u8 craft;
@@ -462,11 +450,7 @@ typedef struct {
     u8 sound[0x44];  /* 0xBC */
     u8 volume;       /* 0x100 */
     u8 pad101[0x3B];
-} CsSlot_u15;
-typedef struct {
-    u8 pad0[0x4A];
-    u16 numObjects;
-} CsScript_u16;
+} CsSlotListener;
 typedef struct {
     u8 hidden;
     u8 pad1[2];
@@ -478,29 +462,29 @@ typedef struct {
     u8 sound[0x44];
     u8 volume;
     u8 pad101[0x3B];
-} CsSlot_u16;
+} CsSlotSound;
 typedef struct {
     u8 pad0[2];
     u8 craft;
     u8 pad1[0x4D];
     void *instance;
     u8 pad2[0xE8];
-} CsSlot_u17;
+} CsWingSlot;
 typedef struct {
     u32 kind;
     u32 frame;
-    u16 unk8;
+    u16 slotIdx;
     u16 craft;
     u32 angle;
     u32 arg2;
     u32 arg3;
-} CsEvent_u17;
+} CsWingEvent;
 typedef struct {
     u8 pad[0x4E];
     u16 numEvents;
     u8 pad2[0x8];
-    CsEvent_u17 events[1];
-} CsScript_u17;
+    CsWingEvent events[1];
+} CsScriptWings;
 typedef struct {
     f32 from;
     f32 to;
@@ -511,38 +495,20 @@ typedef struct {
     u8 pad13;
 } CsWingRot;
 typedef struct {
-    u8 pad0[2];
-    u8 craft;
-    u8 pad3[0x4D];
-    void *instance;
-    u8 pad54[0xE8];
-} CsSlot_u18;
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3_u20;
-typedef struct {
-    u8 r;
-    u8 g;
-    u8 b;
-    u8 a;
-} Color4_u20;
-typedef struct {
     u8 pad0[0x48];
     f32 radiusSq;
-} ModelDef_u20;
+} RadiusModelDef;
 typedef struct {
-    ModelDef_u20 *def;
-} ModelInst_u20;
+    RadiusModelDef *def;
+} RadiusModelInst;
 typedef struct {
     u8 pad0[0x28];
     f32 scale;
 } ActorInfo;
 typedef struct {
-    Vec3_u20 pos;
+    Vec3 pos;
     u8 padC[0x24];
-    ModelInst_u20 *inst;
+    RadiusModelInst *inst;
     ActorInfo *actor;
 } BuildingVars;
 typedef struct {
@@ -551,7 +517,7 @@ typedef struct {
 typedef struct {
     u8 pad0[4];
     BuildingVars *data;
-    Vec3_u20 *frame;
+    Vec3 *frame;
     ObjMeta *meta;
 } GameObj;
 typedef struct {
@@ -559,10 +525,10 @@ typedef struct {
     u16 shooterId;
     s16 type;
     s16 damage;
-    Vec3_u20 *posPtr;
+    Vec3 *posPtr;
     u32 padC;
-    Vec3_u20 pos;
-    Vec3_u20 up;
+    Vec3 pos;
+    Vec3 up;
     s32 field28;
     f32 field2C;
     f32 field30;
@@ -571,8 +537,8 @@ typedef struct {
 typedef struct {
     s16 state;
     s16 sub;
-    Vec3_u20 pos;
-    Vec3_u20 spread;
+    Vec3 pos;
+    Vec3 spread;
     f32 scaleBase;
     f32 scaleSpread;
     f32 life;
@@ -581,16 +547,16 @@ typedef struct {
 typedef struct {
     u8 pad0[8];
     u32 scene;
-} CsEvent_u20;
+} CsSceneEvent;
 typedef struct {
     u8 pad0[0x70];
-    Vec3_u20 pos;
+    Vec3 pos;
     u8 pad7C[0xC0];
-} CsSlot_u20;
+} CsSlotPos;
 typedef struct {
     u8 pad0[0xC];
     CsNode nodes[1];
-} ModelInst_u21;
+} MissileModelInst;
 typedef struct {
     u16 state;
     u16 sub;
@@ -600,21 +566,21 @@ typedef struct {
     f32 scaleSpread;
     f32 life;
     f32 t;
-    ModelInst_u21 *inst;
-} CsMissile_u21;
+    MissileModelInst *inst;
+} CsMissileInst;
 typedef struct {
     Color4 rgba;
     f32 intensity;
-} CsFlashColor_u21;
+} CsFlashColorF;
 typedef struct {
     CsNode *root;
-} HalView_u21;
+} MissileHalView;
 typedef struct {
     u8 pad0[0x88];
     u8 world[0x30];
     u16 emitters;
     u8 padBA[0x82];
-} CsSlot_u23;
+} CsEmitterSlot;
 typedef struct {
     u8 pad0[0x10];
     f32 vel[3];
@@ -630,7 +596,7 @@ typedef struct {
     f32 life;
     u32 pad50;
     f32 drag;
-    f32 unk58;
+    f32 alphaScale;
     u8 pad5C[8];
     void *frames;
     void *colors;
@@ -655,14 +621,14 @@ typedef struct {
 typedef struct {
     u32 model[8];
     u8 pad[0x2C];
-} CsObject_u24;
+} CsObjectModel;
 typedef struct {
     u8 pad0[0x4E];
     u16 numEvents;
     u8 pad1[0x8];
     CsEvent events[208];
-    CsObject_u24 objects[1];
-} CsScript_u24;
+    CsObjectModel objects[1];
+} CsScriptModels;
 typedef struct {
     u8 pad0[0x14];
     u32 flags;
@@ -681,14 +647,14 @@ typedef struct {
     f32 scaleX;
     f32 scaleY;
     u8 rgba[4];
-} FontLayer_u26;
+} FontLayerRgba;
 typedef struct {
     u8 pad0[0x54];
     u8 *simpleInst;
     u8 pad58[0x30];
     u8 world[0x30];
     u8 padB8[0x84];
-} CsSlot_u26;
+} CsSlotSimple;
 typedef struct {
     u8 pad0[8];
     u32 *polys;
@@ -699,7 +665,7 @@ typedef struct {
     HalMesh *prims;
     void *verts;
     void *normals;
-} HalObject_u27;
+} ProjHalObject;
 typedef struct {
     u16 kind;
     u16 pad2;
@@ -717,14 +683,14 @@ typedef struct {
     f32 scaleX;
     f32 scaleY;
     u8 rgba[4];
-} FontLayer_u28;
+} BackdropFontLayer;
 typedef struct {
     u16 tileW;
     u16 tileH;
     u16 mipCount;
     u16 pad6;
     u32 numTiles;
-    FontLayer_u28 *layer;
+    BackdropFontLayer *layer;
     HalImage *image;
     u16 *materialIDs;
     u8 index;
@@ -749,44 +715,34 @@ typedef struct {
     char name[0x10];
 } HalMaterial;
 typedef struct {
-    u8 pad0[8];
-    u16 cols;
-    u16 rows;
-    u16 *tiles;
-    u8 pad10[0x14];
-    f32 scaleX;
-    f32 scaleY;
-    u8 rgba[4];
-} FontLayer_u29;
-typedef struct {
     u16 tileW;
     u16 tileH;
     u16 mipCount;
     u16 pad6;
     u32 numTiles;
-    FontLayer_u29 *layer;
+    BackdropFontLayer *layer;
     void *image;
     u16 *materialIDs;
     u8 index;
     u8 pad19[3];
     u32 flags;
     u8 pad20[0x18];
-} Backdrop_u29;
+} FadeBackdrop;
 typedef struct {
     u32 w[5];
     char name[0x10];
-} HalMaterial_u29;
+} HalMaterialWords;
 typedef struct {
     u32 kind;
     u32 frame;
     u32 args[4];
-} CsEvent_u34;
+} CsExtraEvent;
 typedef struct {
     u8 pad[0x4E];
     u16 numEvents;
     u8 pad2[0x8];
-    CsEvent_u34 events[1];
-} CsScript_u34;
+    CsExtraEvent events[1];
+} CsScriptExtra;
 typedef struct {
     s32 f0;
     f32 f4;
@@ -799,7 +755,7 @@ typedef struct {
 typedef struct {
     u8 pad[0x1C];
     u8 local[0x40];
-} ModelNode_u39;
+} XformModelNode;
 typedef struct {
     u8 pad[0x4C];
     u32 flags;
@@ -809,18 +765,8 @@ typedef struct {
     Vec3 offset;
 } CsNodeInfo;
 typedef struct {
-    u8 pad0[0x88];
-    u8 world[0x30];
-    u16 emitters;
-    u8 pad1[0x82];
-} CsSlot_u40;
-typedef struct {
-    u8 pad[0x4A];
-    u16 numObjects;
-} CsScript_u40;
-typedef struct {
     u8 pad_0[0xB8];
-    u16 f_0xB8;
+    u16 emitters;
     u8 pad_end[0x82];
 } CutObj;
 typedef struct {
@@ -830,23 +776,23 @@ typedef struct {
 typedef struct {
     u8 pad0[0x28];
     f32 mtx[16];
-} ModelInst_u47;
+} MtxModelInst;
 typedef struct {
     u8 pad[0x30];
     u8 *locators;
-} ModelDef_u50;
+} LocatorModelDef;
 typedef struct {
-    ModelDef_u50 *def;
-} ModelInst_u50;
+    LocatorModelDef *def;
+} LocatorModelInst;
 typedef struct {
     u8 pad[0x1C];
     f32 refreshPeriod;
     f32 flipTime;
     u8 pad2[0x4];
 } HalFrameTiming;
-typedef struct { u8 pad0[0x14]; u32 flags; f32 x; f32 y; f32 fog; f32 scaleX; f32 scaleY; } FontLayer_u52;
-typedef struct { u8 pad0[0xC]; FontLayer_u52 *layer; } Backdrop_u52;
-typedef struct { u8 pad0[0x10]; s32 width; s32 height; } HalView_u52;
+typedef struct { u8 pad0[0x14]; u32 flags; f32 x; f32 y; f32 fog; f32 scaleX; f32 scaleY; } FadeFontLayer;
+typedef struct { u8 pad0[0xC]; FadeFontLayer *layer; } FadeBeginBackdrop;
+typedef struct { u8 pad0[0x10]; s32 width; s32 height; } FadeHalView;
 typedef struct {
     u8 pad[0x2F];
     u8 alpha;
@@ -854,7 +800,7 @@ typedef struct {
 typedef struct {
     u8 pad[0xC];
     Layer *layer;
-} Backdrop_u54;
+} FadeUpdateBackdrop;
 
 extern u8 g_CsBlankFrames;
 extern void *g_CsFadePool;
@@ -976,23 +922,23 @@ extern void hal_MtxInverse(void *, void *);
 extern void drive_trig_pair_step(void *, Vec3 *, f32);
 extern void matrix_scale_mul(void *, f32, f32, f32);
 extern void rot_matrix_angle_neg_call(void *, f32);
-extern void *Glow_Create(ModelInst_u9 *);
-extern ModelInst_u9 *hob_inst_create_cloned_mesh(const void *);
-extern void Model_SetDrawFlags(ModelInst_u9 *, void *, u32, s32);
-extern void Particle_UncacheModel(ModelInst_u9 *);
+extern void *Glow_Create(CraftModelInst *);
+extern CraftModelInst *hob_inst_create_cloned_mesh(const void *);
+extern void Model_SetDrawFlags(CraftModelInst *, void *, u32, s32);
+extern void Particle_UncacheModel(CraftModelInst *);
 extern Shadow *shadow_mesh_alloc(f32, f32, u16);
-extern s32 Sfx_AttachCraftGlows(void *, ModelInst_u9 *);
-extern s32 Devastator_SplitDebris(void *, ModelInst_u9 *);
+extern s32 Sfx_AttachCraftGlows(void *, CraftModelInst *);
+extern s32 Devastator_SplitDebris(void *, CraftModelInst *);
 extern s32 asys_Create(void *, void *);
 extern s32 asys_Relocate(void *);
 extern s32 asys_EnableTrack(s32, s32);
 extern s32 asys_SetLength(s32, f32);
-extern u8 frustum_sphere_test(HalView_u10 *, void *, void *, f32, s32 *);
+extern u8 frustum_sphere_test(TrackHalView *, void *, void *, f32, s32 *);
 extern f32 float_fmod_wrap(f32, f32);
 extern void Glow_Draw(void *, void *, f32);
-extern void shadow_mesh_submit(void *, HalView_u10 *, f32 *, void *);
-extern void model_flares_submit(void *, ModelInst_u10 *, void *);
-extern void Sfx_AnimateGlows(void *, ModelInst_u10 *, f32);
+extern void shadow_mesh_submit(void *, TrackHalView *, f32 *, void *);
+extern void model_flares_submit(void *, TrackModelInst *, void *);
+extern void Sfx_AnimateGlows(void *, TrackModelInst *, f32);
 extern void asys_SetTime(s32, f32);
 extern void asys_Apply(s32);
 extern s16 Rand_Next(void);
@@ -1032,9 +978,9 @@ extern f32 math_ease_in_out_quad(f32);
 extern f64 fabs(f64);
 extern u16 List_Next(void *);
 extern GameObj *Obj_Get(u16);
-extern void glow_pulse_spawn(Vec3_u20 *, u16, f32, f32, f32, f32, f32, f32, f32, f32);
+extern void glow_pulse_spawn(Vec3 *, u16, f32, f32, f32, f32, f32, f32, f32, f32);
 extern f32 __sinf(f32);
-extern void hob_inst_destroy(ModelInst_u21 *);
+extern void hob_inst_destroy(MissileModelInst *);
 extern u16 Obj_MakeRef(u16, u16);
 extern void particle_emitter_cfg_init(ParticleEmitterParams *, f32 *, s32);
 extern u16 particle_emitter_create(ParticleEmitterParams *);
@@ -1057,38 +1003,38 @@ extern s32 sample_frame_time_ratios(HalFrameTiming *);
 extern s32 attract_state_word_set_b(s32);
 extern void attract_state_word_set_a();
 extern void ui_layer_list_remove();
-CsScript_u1 *Cutscene_LoadScript(u8 level, u8 type);
+CsScriptLoad *Cutscene_LoadScript(u8 level, u8 type);
 void FloatBits(s32 arg0, s32 unused1);
-void Cutscene_InitNodeMatrices(HalView_u4 *view, void *m);
-void Cutscene_SendDrawMessages(HalView_u5 *view, u8 unused1);
-void Cutscene_RenderView(HalView_u6 *v, u8 flag);
-void *Cutscene_CreateInstance(u8 *arg0, CsScript_u7 *arg1, u8 arg2, void *arg3, f32 arg4);
-void Cutscene_CreateCrafts(CsScript_u9 *script, u8 level, u8 pass);
-void Cutscene_UpdateTracks(HalView_u10 *view, CsScript_u10 *script, f32 dt, f32 glowDt);
-u8 Cutscene_ProcessEvent(CsScript_u11 *script, u32 id, u8 a, f32 b, u8 c);
-void Cutscene_ResetState(CsScript_u12 *script);
-void Cutscene_UpdateTimers(CsScript_u13 *script);
-void Cutscene_InitDisplay(HalView_u14 *view, u8 level, u8 type);
-void Cutscene_UpdateListener(CsScript_u15 *script, f32 *view);
-void Cutscene_UpdateSound3D(CsScript_u16 *script, HalMatrix *view, f32 dt);
+void Cutscene_InitNodeMatrices(RootHalView *view, void *m);
+void Cutscene_SendDrawMessages(DrawHalView *view, u8 unused1);
+void Cutscene_RenderView(RenderHalView *v, u8 flag);
+void *Cutscene_CreateInstance(u8 *arg0, CsScriptCam *arg1, u8 arg2, void *arg3, f32 arg4);
+void Cutscene_CreateCrafts(CsScriptCrafts *script, u8 level, u8 pass);
+void Cutscene_UpdateTracks(TrackHalView *view, CsScriptTracks *script, f32 dt, f32 glowDt);
+u8 Cutscene_ProcessEvent(CsScriptEvents *script, u32 id, u8 a, f32 b, u8 c);
+void Cutscene_ResetState(CsScriptReset *script);
+void Cutscene_UpdateTimers(CsScriptTimers *script);
+void Cutscene_InitDisplay(DisplayHalView *view, u8 level, u8 type);
+void Cutscene_UpdateListener(CsScriptCount *script, f32 *view);
+void Cutscene_UpdateSound3D(CsScriptCount *script, HalMatrix *view, f32 dt);
 void Cutscene_UpdateWingRot(f32 dt);
-void Cutscene_BuildScene(CsEvent_u20 *ev);
-void Cutscene_UpdateMissiles(HalView_u21 *view, f32 dt);
+void Cutscene_BuildScene(CsSceneEvent *ev);
+void Cutscene_UpdateMissiles(MissileHalView *view, f32 dt);
 void Cutscene_InitFire(void);
 void Cutscene_UpdateObject(u8 id, u8 kind, Vec3 *pos, Vec3 *out);
-void Cutscene_LoadCraftModel(CsScript_u24 *script, u8 craft);
+void Cutscene_LoadCraftModel(CsScriptModels *script, u8 craft);
 f32 Cutscene_SetFovA(u32 a);
 void Cutscene_SetFovB(u32 a, f32 unused1);
-void Cutscene_ProjectPoint(HalObject_u27 *a, void *m, f32 *p, f32 scale);
+void Cutscene_ProjectPoint(ProjHalObject *a, void *m, f32 *p, f32 scale);
 Backdrop *Cutscene_CreateBackdrop(const char *name, u16 w, u16 h, u8 mode);
 u8 Cutscene_IsPlayable(u8 arg0, u8 arg1);
-void Cutscene_UpdateExtraObjects(CsScript_u34 *script);
+void Cutscene_UpdateExtraObjects(CsScriptExtra *script);
 void Cutscene_NoOp2(void *unused0);
 void Cutscene_ReleaseResources(void);
 void Cutscene_ClearSlots(void);
 void Cutscene_AllocSlot(u16 arg0, f32 arg1, f32 arg2, f32 arg3);
-void hob_node_build_xform_mtx(ModelNode_u39 *nodeA, ModelNode_u39 *nodeB, CsNodeInfo *infoA, CsNodeInfo *infoB, f32 angle);
-void Cutscene_ComputeBounds(CsScript_u40 *script, f32 unused1);
+void hob_node_build_xform_mtx(XformModelNode *nodeA, XformModelNode *nodeB, CsNodeInfo *infoA, CsNodeInfo *infoB, f32 angle);
+void Cutscene_ComputeBounds(CsScriptCount *script, f32 unused1);
 void Cutscene_SendListMessage(u8 arg0);
 void Cutscene_ClearMissiles(void);
 void Cutscene_FindFreeMissile(s32 arg0);
@@ -1098,9 +1044,9 @@ void Cutscene_CreateObject(u8 arg0, u8 arg1);
 void Cutscene_UpdateYWing(f32 *pos, void *rotMtx);
 void Cutscene_ShutdownWorld(void);
 u8 Cutscene_BytesDiffer(u8 *arg0, u8 *arg1, u32 arg2);
-u8 Cutscene_FindNode(ModelInst_u50 *model, const u8 *name, s32 flag);
+u8 Cutscene_FindNode(LocatorModelInst *model, const u8 *name, s32 flag);
 f32 Cutscene_GetFrameTime(void);
-void Cutscene_FadeBegin(s32 arg0, HalView_u52 *arg1, f32 arg2);
+void Cutscene_FadeBegin(s32 arg0, FadeHalView *arg1, f32 arg2);
 u8 Cutscene_FadeIsActive(void);
 u8 Cutscene_FadeUpdate(s32 arg0, s32 arg1, f32 arg2);
 void Cutscene_FadeEnd(s32 arg0, void *unused1);
@@ -1324,18 +1270,18 @@ static const char s_ovl2_611c[] = "cuts/id%d_%s";
 static const char s_ovl2_612c[] = "pl_crafts/vwing";
 static const char s_ovl2_613c[] = "pl_crafts/t16";
 
-CsScript_u1 *Cutscene_LoadScript(u8 level, u8 type) {
+CsScriptLoad *Cutscene_LoadScript(u8 level, u8 type) {
     extern s32 string_compare_strlen_bound(const void *, const void *);
     extern s32 mem_fill_byte_fast(void *, s32, u32);
     extern void hal_MtxIdentity(void *);
-    extern CsScript_u1 *Data_LoadResourceEx(const char *, u32);
+    extern CsScriptLoad *Data_LoadResourceEx(const char *, u32);
     extern CsSlot *g_CsObjects;
     extern u32 g_CsSeqIds[4];
     extern u32 g_CsFxIds[4];
-    extern GameInfo_u1 g_GameInfo;
+    extern GameInfoCraft g_GameInfo;
 
     char name[0x20];
-    CsScript_u1 *script;
+    CsScriptLoad *script;
     u32 i;
 
     sprintf(name, (char *)s_ovl2_611c, level, k_CsScriptSuffixes[type]);
@@ -1394,7 +1340,7 @@ static inline u16 Cutscene_FindKeyframe(const CsKey *a, f32 *out, f32 t) {
 }
 
 void Cutscene_PlaceObject(const CsKey *a, f32 *out, f32 t, f32 c, u8 d) {
-    extern CsScript_u2 *g_CsScript;
+    extern CsScriptFrames *g_CsScript;
 
     u16 idxs[4];
     f32 v[4];
@@ -1497,7 +1443,7 @@ void FloatBits(s32 arg0, s32 unused1) {
     Speech_Init(0, g_SpeechVolume);
 }
 
-void Cutscene_InitNodeMatrices(HalView_u4 *view, void *m) {
+void Cutscene_InitNodeMatrices(RootHalView *view, void *m) {
     extern s32 cast_walk_rec_init_triple(void *, f32, f32, f32);
     extern void matrix_scatter_copy_orthonormalize(void *, void *);
     extern void *g_CsDrawLists[4];
@@ -1528,7 +1474,7 @@ void Cutscene_InitNodeMatrices(HalView_u4 *view, void *m) {
     node->parent = NULL;
     node->prev = NULL;
     node->next = NULL;
-    node->unk_14 = 0;
+    node->nodeFlags = 0;
     node->objects = &g_CsOverlayObj;
     cast_walk_rec_init_triple(node->local, g_CsDraw.camPos.x, g_CsDraw.camPos.y, g_CsDraw.camPos.z);
     obj = &g_CsOverlayObj;
@@ -1543,10 +1489,10 @@ void Cutscene_InitNodeMatrices(HalView_u4 *view, void *m) {
     node_pending_pair_clear(obj);
 }
 
-void Cutscene_SendDrawMessages(HalView_u5 *view, u8 unused1) {
+void Cutscene_SendDrawMessages(DrawHalView *view, u8 unused1) {
     extern s32 actor_send_msg();
     extern s32 g_CsDraw;
-    extern HalNode_u5 g_CsOverlayNode;
+    extern HalDrawNode g_CsOverlayNode;
 
     actor_send_msg(g_ObjListIds[3], 4, &g_CsDraw);
     actor_send_msg(g_ObjListIds[4], 4, &g_CsDraw);
@@ -1565,14 +1511,14 @@ void Cutscene_SendDrawMessages(HalView_u5 *view, u8 unused1) {
     } while (0);
 }
 
-void Cutscene_RenderView(HalView_u6 *v, u8 flag) {
-    extern HalNode_u6 *g_CsDrawLists[4];
+void Cutscene_RenderView(RenderHalView *v, u8 flag) {
+    extern HalDrawNode *g_CsDrawLists[4];
     extern s32 g_CsClear;
     extern void *g_CsLayerPool;
     extern ModelInstSlot g_CsYWingInst;
     extern u8 g_WorldFogColor[];
 
-    HalNode_u6 *savedList;
+    HalDrawNode *savedList;
 
     if (g_CsBlankFrames > 0) {
         color_rgb_bytes_store(0, 0, 0);
@@ -1650,7 +1596,7 @@ void Cutscene_RenderView(HalView_u6 *v, u8 flag) {
     }
 }
 
-void *Cutscene_CreateInstance(u8 *arg0, CsScript_u7 *arg1, u8 arg2, void *arg3, f32 arg4) {
+void *Cutscene_CreateInstance(u8 *arg0, CsScriptCam *arg1, u8 arg2, void *arg3, f32 arg4) {
     extern void vec3_add_inplace(void *, f32, f32, f32);
     extern void hal_MtxSetScale(void *, f32, f32, f32);
     extern void quat_to_matrix_convert_b(void *, void *);
@@ -1659,7 +1605,7 @@ void *Cutscene_CreateInstance(u8 *arg0, CsScript_u7 *arg1, u8 arg2, void *arg3, 
     f32 rotMtx[4];
     f32 bank;
     f32 aspect;
-    CsCamera_u7 *cam;
+    CsCameraTrack *cam;
 
     Cutscene_PlaceObject(&arg1->keys[arg1->cameras[arg2].fov], (f32 *)(arg0 + 0x20), arg4, 8.0f, 1);
     Cutscene_PlaceObject(&arg1->keys[arg1->cameras[arg2].pos[0]], &g_CsCamPos.x, arg4, 8.0f, 0);
@@ -1686,19 +1632,19 @@ void *Cutscene_CreateInstance(u8 *arg0, CsScript_u7 *arg1, u8 arg2, void *arg3, 
 
 static const char s_ovl2_6264[] = "l_";
 
-Vec3 *Cutscene_AttachObject(CsScript_u8 *script, u8 id, void *m, f32 t) {
+Vec3 *Cutscene_AttachObject(CsScriptAttach *script, u8 id, void *m, f32 t) {
     extern void vec3_add_inplace(void *, f32, f32, f32);
     extern void cast_walk_rec_init_triple(void *, f32, f32, f32);
     extern void quat_to_matrix_convert_b(void *, void *);
     extern CraftInfo g_CsCraftTable[];
-    extern CsSlot_u8 *g_CsObjects;
+    extern CsSlotScale *g_CsObjects;
 
     f32 axis[3];
     f32 pivot[3];
     f32 q[4];
     f32 scale;
     f32 angle;
-    CsObject_u8 *rec = &script->objects[id];
+    CsObjectTrack *rec = &script->objects[id];
 
     if (rec->flags & 0x40) {
         Cutscene_PlaceObject(&script->keys[rec->pos[0].track], &g_CsAttachPos.x, t, 6.0f, 0);
@@ -1776,15 +1722,15 @@ static __inline__ u8 bytes_differ(const u8 *a, const u8 *b, u32 len) {
 static const char s_ovl2_627c[] = "***";
 static const char s_ovl2_6280[] = "pl_crafts/rmobil";
 
-void Cutscene_CreateCrafts(CsScript_u9 *script, u8 level, u8 pass) {
+void Cutscene_CreateCrafts(CsScriptCrafts *script, u8 level, u8 pass) {
     extern s32 name_table_entry_walk(void *, const void *);
     extern s32 string_compare_strlen_bound(const void *, const void *);
     extern void hob_model_load(const void *, void *, s32, u32);
-    extern ModelInst_u9 *hob_inst_create(const void *);
+    extern CraftModelInst *hob_inst_create(const void *);
     extern void *Data_LoadResourceEx(const void *, u32);
     extern CsCraftInfo g_CsCraftTable[];
     extern CsShadowInfo g_CsShadowTable[];
-    extern CsSlot_u9 *g_CsObjects;
+    extern CsSlotCraft *g_CsObjects;
     extern u32 g_GameInfoFlags;
 
     u8 path[0x40];
@@ -1960,11 +1906,11 @@ static inline void unlink_node(CsNode **root, CsNode *node) {
     }
 }
 
-void Cutscene_UpdateTracks(HalView_u10 *view, CsScript_u10 *script, f32 dt, f32 glowDt) {
+void Cutscene_UpdateTracks(TrackHalView *view, CsScriptTracks *script, f32 dt, f32 glowDt) {
     extern void matrix_scatter_copy_orthonormalize(f32 *, void *);
     extern ShadowInfo g_CsShadowTable[];
     extern u8 g_CsDraw[];
-    extern CsSlot_u10 *g_CsObjects;
+    extern CsSlotTrack *g_CsObjects;
     extern void *g_CsLastInst;
 
     u32 i;
@@ -1982,7 +1928,7 @@ void Cutscene_UpdateTracks(HalView_u10 *view, CsScript_u10 *script, f32 dt, f32 
     Cutscene_UpdateTimers(script);
     if (((u32)view << 1) & 1U) { view->root = (CsNode *)((u32)view->root ^ (u32)view); }
     for (i = 0; i < script->numObjects; i++) {
-        ModelInst_u10 *inst = g_CsObjects[i].instance;
+        TrackModelInst *inst = g_CsObjects[i].instance;
         if (inst != NULL) {
             inst->nodes[0].prev = NULL;
             inst->nodes[0].next = NULL;
@@ -2017,13 +1963,13 @@ void Cutscene_UpdateTracks(HalView_u10 *view, CsScript_u10 *script, f32 dt, f32 
             }
         } else {
             if ((rec & 0x3F) == 0x3F) {
-                CsNode *n = &((CsSlot_u10 *)((u32)(i * sizeof(CsSlot_u10)) + (u32)g_CsObjects))->node;
+                CsNode *n = &((CsSlotTrack *)((u32)(i * sizeof(CsSlotTrack)) + (u32)g_CsObjects))->node;
                 n->next = view->root;
                 if (n->next != NULL) {
                     n->next->prev = n;
                 }
                 {
-                    CsNode *n2 = &((CsSlot_u10 *)((u32)(i * sizeof(CsSlot_u10)) + (u32)g_CsObjects))->node;
+                    CsNode *n2 = &((CsSlotTrack *)((u32)(i * sizeof(CsSlotTrack)) + (u32)g_CsObjects))->node;
                     n2->prev = NULL;
                     view->root = n2;
                 }
@@ -2034,7 +1980,7 @@ void Cutscene_UpdateTracks(HalView_u10 *view, CsScript_u10 *script, f32 dt, f32 
     }
     for (i = 0; i < script->numObjects; i++) {
         if (script->objects[i].flags & 0x80) {
-            CsSlot_u10 *sl = (CsSlot_u10 *)((u32)(i * sizeof(CsSlot_u10)) + (u32)g_CsObjects);
+            CsSlotTrack *sl = (CsSlotTrack *)((u32)(i * sizeof(CsSlotTrack)) + (u32)g_CsObjects);
             if (!frustum_sphere_test(view, view->matrix, sl->pos,
                                sl->instance->def->sphereScale * sl->scale, &depth) ||
                 g_CsObjects[i].hidden != 0) {
@@ -2068,7 +2014,7 @@ static const char s_ovl2_62bc[] = "c_d";
 static const GunNames s_ovl2_62c0 = {{s_ovl2_62b0, s_ovl2_62b4, s_ovl2_62b8, s_ovl2_62bc}};
 static const Vec3 s_ovl2_62d0 = {1.0f, 1.0f, 1.0f};
 
-u8 Cutscene_ProcessEvent(CsScript_u11 *script, u32 id, u8 a, f32 b, u8 c) {
+u8 Cutscene_ProcessEvent(CsScriptEvents *script, u32 id, u8 a, f32 b, u8 c) {
     extern void hal_VecNormalize(Vec3 *);
     extern void World_SetDetail(f32, f32);
     extern void matrix_scatter_copy_orthonormalize(f32 *, void *);
@@ -2078,7 +2024,7 @@ u8 Cutscene_ProcessEvent(CsScript_u11 *script, u32 id, u8 a, f32 b, u8 c) {
     extern void shockwave_spawn(s32, Vec3 *, Vec3 *, CsFlashColor *, f32, f32, f32, f32);
     extern void sndVolume(u8, u16, s32);
     extern u16 k_CsSongMapTable[];
-    extern CsSlot_u11 *g_CsObjects;
+    extern CsSlotEvent *g_CsObjects;
     extern s32 g_CsSeqIds[4];
     extern s32 g_CsFxIds[4];
     extern s32 g_CurrentLevelId;
@@ -2302,7 +2248,7 @@ static __inline__ s32 find_group(u32 id) {
     return ret;
 }
 
-void Cutscene_ResetState(CsScript_u12 *script) {
+void Cutscene_ResetState(CsScriptReset *script) {
     extern void sndVolume(u8, u16, u8);
     extern Pair16 k_CsSongMapTable[];
 
@@ -2357,9 +2303,9 @@ void Cutscene_ResetState(CsScript_u12 *script) {
     }
 }
 
-void Cutscene_UpdateTimers(CsScript_u13 *script) {
+void Cutscene_UpdateTimers(CsScriptTimers *script) {
     extern void hal_MtxIdentity(HalMatrix *);
-    extern CsSlot_u13 *g_CsObjects;
+    extern CsSlotTimer *g_CsObjects;
 
     s16 i;
 
@@ -2396,7 +2342,7 @@ void Cutscene_UpdateTimers(CsScript_u13 *script) {
 static const char s_ovl2_63b8[] = "data";
 static const char s_ovl2_63c0[] = "game_TXT";
 
-void Cutscene_InitDisplay(HalView_u14 *view, u8 level, u8 type) {
+void Cutscene_InitDisplay(DisplayHalView *view, u8 level, u8 type) {
     extern void c_memcpy();
     extern AppDescriptor g_default_display_cfg;
     extern AppDescriptor g_CsSavedApp;
@@ -2467,8 +2413,8 @@ void Cutscene_InitDisplay(HalView_u14 *view, u8 level, u8 type) {
     g_CsLayerPool = LayerPool_Create(4);
 }
 
-void Cutscene_UpdateListener(CsScript_u15 *script, f32 *view) {
-    extern CsSlot_u15 *g_CsObjects;
+void Cutscene_UpdateListener(CsScriptCount *script, f32 *view) {
+    extern CsSlotListener *g_CsObjects;
     extern Vec3f g_CsListenerPos;
     extern u8 g_CsListener[];
     extern void *mem_fill_byte_fast(void *dst, s32 val, u32 n);
@@ -2546,8 +2492,8 @@ void Cutscene_UpdateListener(CsScript_u15 *script, f32 *view) {
     g_CsListenerPos = eye;
 }
 
-void Cutscene_UpdateSound3D(CsScript_u16 *script, HalMatrix *view, f32 dt) {
-    extern CsSlot_u16 *g_CsObjects;
+void Cutscene_UpdateSound3D(CsScriptCount *script, HalMatrix *view, f32 dt) {
+    extern CsSlotSound *g_CsObjects;
     extern Vec3 g_CsListenerPos;
     extern u8 g_CsListener[0x88];
 
@@ -2590,7 +2536,7 @@ void Cutscene_UpdateSound3D(CsScript_u16 *script, HalMatrix *view, f32 dt) {
     for (i = 0; i < script->numObjects; i++) {
         if (g_CsObjects[i].flags & 2) {
             f32 vol = (g_CsObjects[i].hidden == 1) ? 0.0f : (f32)g_CsObjects[i].volume;
-            CsSlot_u16 *slot = (CsSlot_u16 *)((u32)(i * sizeof(CsSlot_u16)) + (u32)g_CsObjects);
+            CsSlotSound *slot = (CsSlotSound *)((u32)(i * sizeof(CsSlotSound)) + (u32)g_CsObjects);
             Vec3 *sp = &slot->pos;
             Vec3 *sprev = &slot->prevPos;
             ev.x = sp->x - sprev->x;
@@ -2613,8 +2559,8 @@ static const char s_ovl2_6464[] = "wngrot_b";
 
 void Cutscene_StartWingRot(void) {
     extern void *hob_inst_find_node_by_name(void *, void *, void **);
-    extern CsSlot_u17 *g_CsObjects;
-    extern CsScript_u17 *g_CsScript;
+    extern CsWingSlot *g_CsObjects;
+    extern CsScriptWings *g_CsScript;
 
     u16 i;
 
@@ -2643,7 +2589,7 @@ void Cutscene_StartWingRot(void) {
 void Cutscene_UpdateWingRot(f32 dt) {
     extern void *hob_inst_find_node_by_name(void *, const char *, void **);
     extern CsWingRot g_CsWingRots[16];
-    extern CsSlot_u18 *g_CsObjects;
+    extern CsWingSlot *g_CsObjects;
 
     u16 i;
     for (i = 0; i < 0x10; i++) {
@@ -2812,20 +2758,20 @@ static const char s_ovl2_655c[] = "b_pwrtran_hi";
 static const char s_ovl2_656c[] = "cb_trns8";
 static const char s_ovl2_6578[] = "b_20sb_hi";
 
-void Cutscene_BuildScene(CsEvent_u20 *ev) {
-    extern f32 hal_VecNormalize(Vec3_u20 *);
+void Cutscene_BuildScene(CsSceneEvent *ev) {
+    extern f32 hal_VecNormalize(Vec3 *);
     extern void actor_send_msg(u16, s32, ObjHitMsg *);
-    extern void random_cone_dir(Vec3_u20 *, Vec3_u20 *, f32, s32, s32, s32);
-    extern void vec3_scale_random_range(Vec3_u20 *, f32, f32);
-    extern void Sfx_SpawnDebris(Vec3_u20 *, Vec3_u20 *, f32, f32, f32);
-    extern void shockwave_spawn(s32, Vec3_u20 *, Vec3_u20 *, Color4_u20 *, f32, f32, f32, f32);
-    extern CsSlot_u20 *g_CsObjects;
+    extern void random_cone_dir(Vec3 *, Vec3 *, f32, s32, s32, s32);
+    extern void vec3_scale_random_range(Vec3 *, f32, f32);
+    extern void Sfx_SpawnDebris(Vec3 *, Vec3 *, f32, f32, f32);
+    extern void shockwave_spawn(s32, Vec3 *, Vec3 *, Color4 *, f32, f32, f32, f32);
+    extern CsSlotPos *g_CsObjects;
 
-    Color4_u20 color = *(const Color4_u20 *)&s_ovl2_62ac;
-    Vec3_u20 at;
-    Vec3_u20 vel;
+    Color4 color = *(const Color4 *)&s_ovl2_62ac;
+    Vec3 at;
+    Vec3 vel;
     ObjHitMsg msg;
-    Vec3_u20 pos2;
+    Vec3 pos2;
     CsMissile rec;
     u16 id;
     u16 q;
@@ -2949,7 +2895,7 @@ void Cutscene_BuildScene(CsEvent_u20 *ev) {
         }
         break;
     case 5: {
-        Vec3_u20 dummyAt;
+        Vec3 dummyAt;
         pos2.x = 191.93f;
         pos2.y = 4.04f;
         pos2.z = 152.96f;
@@ -3062,14 +3008,14 @@ void Cutscene_BuildScene(CsEvent_u20 *ev) {
     }
 }
 
-static inline void find_free_missile(CsMissile_u21 *rec) {
+static inline void find_free_missile(CsMissileInst *rec) {
     extern void c_memcpy(void *, const void *, u32);
-    extern CsMissile_u21 g_CsMissiles[0x40];
+    extern CsMissileInst g_CsMissiles[0x40];
 
     u32 k;
     for (k = 0; k < 0x40; k++) {
         if (g_CsMissiles[k].state == 0) {
-            c_memcpy(&g_CsMissiles[k], rec, sizeof(CsMissile_u21));
+            c_memcpy(&g_CsMissiles[k], rec, sizeof(CsMissileInst));
             return;
         }
     }
@@ -3078,31 +3024,31 @@ static inline void find_free_missile(CsMissile_u21 *rec) {
 static const char s_ovl2_67e8[] = "i_missile";
 static const Vec3 s_ovl2_67f4 = {0.0f, -1.0f, 0.0f};
 
-void Cutscene_UpdateMissiles(HalView_u21 *view, f32 dt) {
+void Cutscene_UpdateMissiles(MissileHalView *view, f32 dt) {
     extern void mem_fill_byte_fast(void *, s32, u32);
     extern void vec3_add_inplace(void *, f32, f32, f32);
     extern void sincos_rotate_buffer_scaled(void *, f32);
     extern void hal_MtxSetScale(void *, f32, f32, f32);
-    extern ModelInst_u21 *hob_inst_create(const char *);
+    extern MissileModelInst *hob_inst_create(const char *);
     extern void random_cone_dir(Vec3 *, Vec3 *, f32, s32, s32, s32);
     extern void vec3_scale_random_range(Vec3 *, f32, f32);
     extern void Sfx_SpawnDebris(Vec3 *, Vec3 *, f32, f32, f32);
-    extern void shockwave_spawn(s32, Vec3 *, Vec3 *, CsFlashColor_u21 *, f32, f32, f32, f32);
+    extern void shockwave_spawn(s32, Vec3 *, Vec3 *, CsFlashColorF *, f32, f32, f32, f32);
     extern void sndAddEmitter(void *, Vec3 *, Vec3 *, f32, f32, s32, s32, s32, s32);
-    extern CsMissile_u21 g_CsMissiles[0x40];
+    extern CsMissileInst g_CsMissiles[0x40];
 
     Vec3 p;
     Vec3 at;
     Vec3 vel;
     Vec3 still;
-    CsMissile_u21 rec;
-    CsFlashColor_u21 color;
+    CsMissileInst rec;
+    CsFlashColorF color;
     Vec3 down;
     u32 i;
 
     mem_fill_byte_fast(&still, 0, sizeof(Vec3));
     for (i = 0; i < 0x40; i++) {
-        CsMissile_u21 *m = &g_CsMissiles[i];
+        CsMissileInst *m = &g_CsMissiles[i];
         if (m->state != 0) {
             m->life -= dt;
             if (m->life < 0.0f) {
@@ -3276,7 +3222,7 @@ void Cutscene_InitFire(void) {
 
 void Cutscene_UpdateObject(u8 id, u8 kind, Vec3 *pos, Vec3 *out) {
     extern void matrix_scatter_copy_orthonormalize(f32 *, void *);
-    extern CsSlot_u23 *g_CsObjects;
+    extern CsEmitterSlot *g_CsObjects;
     extern void *g_CsFireColors[3];
 
     f32 frame[12];
@@ -3307,7 +3253,7 @@ void Cutscene_UpdateObject(u8 id, u8 kind, Vec3 *pos, Vec3 *out) {
         p.numColors = 0x10;
         p.sizeStart = 0xC;
         p.sizeEnd = 0x55;
-        p.unk58 = 1.0f;
+        p.alphaScale = 1.0f;
         p.flags |= 8;
         p.spreadDir = 0xF;
         p.spreadSide = 0xF;
@@ -3327,7 +3273,7 @@ void Cutscene_UpdateObject(u8 id, u8 kind, Vec3 *pos, Vec3 *out) {
         p.numColors = 0x10;
         p.sizeStart = 0xC;
         p.sizeEnd = 0x55;
-        p.unk58 = 1.0f;
+        p.alphaScale = 1.0f;
         p.flags |= 8;
         p.spreadDir = 0xF;
         p.spreadSide = 0xF;
@@ -3352,7 +3298,7 @@ void Cutscene_UpdateObject(u8 id, u8 kind, Vec3 *pos, Vec3 *out) {
         p.flags |= 0x18;
         p.sizeStart = 0x40;
         p.sizeEnd = 0x55;
-        p.unk58 = 1.0f;
+        p.alphaScale = 1.0f;
         p.vel[0] = 0.0f;
         p.vel[1] = 0.0f;
         p.vel[2] = 0.0f;
@@ -3380,7 +3326,7 @@ void Cutscene_UpdateObject(u8 id, u8 kind, Vec3 *pos, Vec3 *out) {
         p.flags |= 0x18;
         p.sizeStart = 0x2C0;
         p.sizeEnd = 0xB00;
-        p.unk58 = 1.0f;
+        p.alphaScale = 1.0f;
         p.vel[0] = 0.0f;
         p.vel[1] = 0.0f;
         p.vel[2] = 0.0f;
@@ -3408,7 +3354,7 @@ void Cutscene_UpdateObject(u8 id, u8 kind, Vec3 *pos, Vec3 *out) {
         p.flags |= 0x18;
         p.sizeStart = 0x230;
         p.sizeEnd = 0x8C0;
-        p.unk58 = 1.0f;
+        p.alphaScale = 1.0f;
         p.vel[0] = 0.0f;
         p.vel[1] = 0.0f;
         p.vel[2] = 0.0f;
@@ -3436,7 +3382,7 @@ void Cutscene_UpdateObject(u8 id, u8 kind, Vec3 *pos, Vec3 *out) {
         p.flags |= 8;
         p.sizeStart = 0x40;
         p.sizeEnd = 0x55;
-        p.unk58 = 1.0f;
+        p.alphaScale = 1.0f;
         p.vel[0] = 0.0f;
         p.vel[1] = 0.0f;
         p.vel[2] = 0.0f;
@@ -3465,7 +3411,7 @@ void Cutscene_UpdateObject(u8 id, u8 kind, Vec3 *pos, Vec3 *out) {
         p.flags |= 8;
         p.sizeStart = 0x1E;
         p.sizeEnd = 1;
-        p.unk58 = 1.0f;
+        p.alphaScale = 1.0f;
         p.drag = 0.0f;
         p.meshFlags |= 0x09000000;
         p.rate = 80.0f;
@@ -3510,7 +3456,7 @@ static const char s_ovl2_699c[] = "pl_crafts/falcon";
 static const char s_ovl2_69b0[] = "tie_inter";
 static const char s_ovl2_69bc[] = "pl_crafts/koelsch";
 
-void Cutscene_LoadCraftModel(CsScript_u24 *script, u8 craft) {
+void Cutscene_LoadCraftModel(CsScriptModels *script, u8 craft) {
 
     u32 i;
 
@@ -3642,11 +3588,11 @@ f32 Cutscene_SetFovA(u32 a) {
 }
 
 void Cutscene_SetFovB(u32 a, f32 unused1) {
-    extern void LayerPool_SetVisible(void *, FontLayer_u26 *, s32);
+    extern void LayerPool_SetVisible(void *, FontLayerRgba *, s32);
     extern void *g_CsLayerPool;
-    extern CsSlot_u26 *g_CsObjects;
+    extern CsSlotSimple *g_CsObjects;
 
-    FontLayer_u26 *l;
+    FontLayerRgba *l;
     f32 f;
 
     l = Cutscene_GetBackdropLayer(g_CsLogoBackdrop);
@@ -3691,7 +3637,7 @@ void Cutscene_SetFovB(u32 a, f32 unused1) {
     g_CsSkipListHead = a < 0x1A4U;
 }
 
-void Cutscene_ProjectPoint(HalObject_u27 *a, void *m, f32 *p, f32 scale) {
+void Cutscene_ProjectPoint(ProjHalObject *a, void *m, f32 *p, f32 scale) {
     extern void hal_VecNormalize(Vec3 *);
 
     s32 i;
@@ -3770,7 +3716,7 @@ Backdrop *Cutscene_CreateBackdrop(const char *name, u16 w, u16 h, u8 mode) {
     extern u32 hal_MaterialCreateAuto(HalMaterial *, HalTexInfo *, s32);
 
     Backdrop *b;
-    FontLayer_u28 *l;
+    BackdropFontLayer *l;
     s32 palEntries;
     u32 i, y;
     u8 *pixels;
@@ -3806,9 +3752,9 @@ Backdrop *Cutscene_CreateBackdrop(const char *name, u16 w, u16 h, u8 mode) {
     for (i = 0; i < b->numTiles; i++) {
         b->materialIDs[i] = 0xFFFF;
     }
-    l = heap_alloc(sizeof(FontLayer_u28), 0x10);
+    l = heap_alloc(sizeof(BackdropFontLayer), 0x10);
     b->layer = l;
-    mem_fill_byte_fast(b->layer, 0, sizeof(FontLayer_u28));
+    mem_fill_byte_fast(b->layer, 0, sizeof(BackdropFontLayer));
     b->layer->tiles = heap_alloc(b->numTiles * 2, 0x10);
     __builtin_memcpy(matName.w, (char *)s_ovl2_6b3c, 6);
     __builtin_memcpy(texName.w, (char *)s_ovl2_6b44, 7);
@@ -3863,34 +3809,34 @@ Backdrop *Cutscene_CreateBackdrop(const char *name, u16 w, u16 h, u8 mode) {
     return b;
 }
 
-static const HalMaterial_u29 s_ovl2_6b58 = {{0x00010000, 0x3f800000, 0x3f800000, 0, 0}, "P____"};
+static const HalMaterialWords s_ovl2_6b58 = {{0x00010000, 0x3f800000, 0x3f800000, 0, 0}, "P____"};
 static const HalTexInfo s_ovl2_6b7c = {{NULL}, NULL, (char *)s_ovl2_6b3c, 0, 0, 1, 0, 2, 0, 0};
 
-Backdrop_u29 *Cutscene_CreateFadeLayer(s16 xsize, s16 ysize) {
+FadeBackdrop *Cutscene_CreateFadeLayer(s16 xsize, s16 ysize) {
     extern s32 mem_fill_byte_fast(void *, s32, u32);
-    extern u32 hal_MaterialCreateAuto(HalMaterial_u29 *, HalTexInfo *, s32);
+    extern u32 hal_MaterialCreateAuto(HalMaterialWords *, HalTexInfo *, s32);
 
-    HalMaterial_u29 mat;
+    HalMaterialWords mat;
     HalTexInfo tex_info;
-    Backdrop_u29 *b;
-    FontLayer_u29 *l;
+    FadeBackdrop *b;
+    BackdropFontLayer *l;
     s32 blockSize;
     u32 i;
 
     mat = s_ovl2_6b58;
     tex_info = s_ovl2_6b7c;
 
-    b = heap_alloc(sizeof(Backdrop_u29), 0x10);
-    mem_fill_byte_fast(b, 0, sizeof(Backdrop_u29));
+    b = heap_alloc(sizeof(FadeBackdrop), 0x10);
+    mem_fill_byte_fast(b, 0, sizeof(FadeBackdrop));
     b->tileW = 0x40;
     b->tileH = 0x10;
     b->mipCount = 4;
     b->numTiles = ((s32)xsize + b->tileW - 1) / (s32)b->tileW;
     b->numTiles *= ((s32)ysize + b->tileH - 1) / (s32)b->tileH;
     b->materialIDs = heap_alloc(b->numTiles * 2, 0x10);
-    l = heap_alloc(sizeof(FontLayer_u29), 0x10);
+    l = heap_alloc(sizeof(BackdropFontLayer), 0x10);
     b->layer = l;
-    mem_fill_byte_fast(l, 0, sizeof(FontLayer_u29));
+    mem_fill_byte_fast(l, 0, sizeof(BackdropFontLayer));
     l->tiles = heap_alloc(b->numTiles * 2, 0x10);
 
     blockSize = ((s32)b->tileW * (s32)b->tileH * (s32)b->mipCount) / 2;
@@ -4011,23 +3957,23 @@ s32 Cutscene_NoOp(void) {
     return g_CsLastInst;
 }
 
-void Cutscene_UpdateExtraObjects(CsScript_u34 *script) {
+void Cutscene_UpdateExtraObjects(CsScriptExtra *script) {
     extern void c_memcpy(void *, const void *, u32);
 
     u16 i, j;
-    CsEvent_u34 tmp;
+    CsExtraEvent tmp;
 
     if (script->numEvents <= 1) {
         return;
     }
     for (i = 0; i < script->numEvents; i++) {
         for (j = i + 1; j < script->numEvents; j++) {
-            CsEvent_u34 *a = &script->events[i];
-            CsEvent_u34 *b = &script->events[j];
+            CsExtraEvent *a = &script->events[i];
+            CsExtraEvent *b = &script->events[j];
             if (a->frame > b->frame) {
-                c_memcpy(&tmp, a, sizeof(CsEvent_u34));
-                c_memcpy(a, b, sizeof(CsEvent_u34));
-                c_memcpy(b, &tmp, sizeof(CsEvent_u34));
+                c_memcpy(&tmp, a, sizeof(CsExtraEvent));
+                c_memcpy(a, b, sizeof(CsExtraEvent));
+                c_memcpy(b, &tmp, sizeof(CsExtraEvent));
             }
         }
     }
@@ -4082,7 +4028,7 @@ void Cutscene_AllocSlot(u16 arg0, f32 arg1, f32 arg2, f32 arg3) {
     }
 }
 
-void hob_node_build_xform_mtx(ModelNode_u39 *nodeA, ModelNode_u39 *nodeB, CsNodeInfo *infoA, CsNodeInfo *infoB, f32 angle) {
+void hob_node_build_xform_mtx(XformModelNode *nodeA, XformModelNode *nodeB, CsNodeInfo *infoA, CsNodeInfo *infoB, f32 angle) {
     extern void hal_MtxIdentity(void *);
     extern void vec3_add_inplace(void *, f32, f32, f32);
     extern void rot_matrix_angle_fill(void *, f32);
@@ -4120,10 +4066,10 @@ void hob_node_build_xform_mtx(ModelNode_u39 *nodeA, ModelNode_u39 *nodeB, CsNode
     }
 }
 
-void Cutscene_ComputeBounds(CsScript_u40 *script, f32 unused1) {
+void Cutscene_ComputeBounds(CsScriptCount *script, f32 unused1) {
     extern void List_Free(u16);
     extern u16 Ref_GetId(u16);
-    extern CsSlot_u40 *g_CsObjects;
+    extern CsEmitterSlot *g_CsObjects;
 
     u32 i;
 
@@ -4152,14 +4098,14 @@ void Cutscene_SendListMessage(u8 arg0) {
     extern u16 Ref_GetId();
     extern CutObj *g_CsObjects;
 
-    u16 list = g_CsObjects[arg0].f_0xB8;
+    u16 list = g_CsObjects[arg0].emitters;
     if (list != 0xFFFF) {
-        u16 id = Ref_GetId(g_CsObjects[arg0].f_0xB8);
+        u16 id = Ref_GetId(g_CsObjects[arg0].emitters);
         if (id != 0xFFFF) {
             particle_emitter_destroy(id);
         }
         List_Free(list);
-        g_CsObjects[arg0].f_0xB8 = 0xFFFF;
+        g_CsObjects[arg0].emitters = 0xFFFF;
     }
 }
 
@@ -4248,9 +4194,9 @@ void Cutscene_UpdateYWing(f32 *pos, void *rotMtx) {
     extern void sincos_rotate_buffer_scaled(f32 *, f32);
     extern void vec3_add_inplace(f32 *, f32, f32, f32);
     extern void quat_to_matrix_convert_b(f32 *, void *);
-    extern ModelInst_u47 *g_CsYWingInst;
+    extern MtxModelInst *g_CsYWingInst;
 
-    ModelInst_u47 *inst = g_CsYWingInst;
+    MtxModelInst *inst = g_CsYWingInst;
     if (inst != 0) {
         f32 *m = inst->mtx;
         hal_MtxSetScale(m, 0.1f, 0.1f, 0.1f);
@@ -4279,7 +4225,7 @@ u8 Cutscene_BytesDiffer(u8 *arg0, u8 *arg1, u32 arg2) {
     return 0;
 }
 
-u8 Cutscene_FindNode(ModelInst_u50 *model, const u8 *name, s32 flag) {
+u8 Cutscene_FindNode(LocatorModelInst *model, const u8 *name, s32 flag) {
     const u8 *rec = model->def->locators;
 
     while (*rec != 0) {
@@ -4324,12 +4270,12 @@ f32 Cutscene_GetFrameTime(void) {
     return t;
 }
 
-void Cutscene_FadeBegin(s32 arg0, HalView_u52 *arg1, f32 arg2) {
-    extern void ui_layer_list_insert_sorted(s32, FontLayer_u52 *, s32);
-    extern void LayerPool_SetVisible(s32, FontLayer_u52 *, s32);
-    extern Backdrop_u52 *g_CutsceneFade;
+void Cutscene_FadeBegin(s32 arg0, FadeHalView *arg1, f32 arg2) {
+    extern void ui_layer_list_insert_sorted(s32, FadeFontLayer *, s32);
+    extern void LayerPool_SetVisible(s32, FadeFontLayer *, s32);
+    extern FadeBeginBackdrop *g_CutsceneFade;
 
-    FontLayer_u52 *l;
+    FadeFontLayer *l;
     if (g_CutsceneFade == 0) {
         g_CutsceneFadeFull = 0;
         g_CutsceneFadeRate = arg2 * 30.0f;
@@ -4356,7 +4302,7 @@ u8 Cutscene_FadeIsActive(void) {
 }
 
 u8 Cutscene_FadeUpdate(s32 arg0, s32 arg1, f32 arg2) {
-    extern Backdrop_u54 *g_CutsceneFade;
+    extern FadeUpdateBackdrop *g_CutsceneFade;
 
     if (g_CutsceneFade) {
         f32 a = g_CutsceneFadeRate * arg2 + (f32)g_CutsceneFade->layer->alpha;

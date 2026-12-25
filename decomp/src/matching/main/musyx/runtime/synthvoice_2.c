@@ -72,6 +72,9 @@ void synthKillAllVoices(u8 musiconly);
 #pragma pack()
 #pragma pack(push, 4)
 #pragma pack(pop)
+extern u8 hwIsActive(u32 v);
+extern void hwBreak(u32 v);
+
 void vidInit() {
   int i;
   VID_LIST *lvl;
@@ -239,8 +242,6 @@ u32 vidGetInternalId(u32 vid) {
 }
 
 void voiceUnblock(u32 voice) {
-    extern u8 hwIsActive(u32 v);
-    extern void hwBreak(u32 v);
     extern void voiceFree(SYNTH_VOICE *svoice);
 
     if (voice != INVALID_HANDLE_U32) {

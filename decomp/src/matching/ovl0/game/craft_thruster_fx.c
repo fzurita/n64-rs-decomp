@@ -2,61 +2,48 @@
 #include "types.h"
 
 typedef struct {
-    s16 x;
-    s16 y;
-    s16 z;
-    s16 pad;
-} GlowVert_800f19c0;
-typedef struct {
-    u8 pad0[8];
-    u8 *polys;
-    u32 numPolys;
-} HalMesh_800f19c0;
-typedef struct {
-    u8 pad0[0xC];
-    u32 flags;
-    u8 pad10[0x10];
-    HalMesh_800f19c0 *prims;
-    GlowVert_800f19c0 *verts;
-} HalObj_800f19c0;
-typedef struct {
-    HalObj_800f19c0 *fn;
-} GlowEntry_800f19c0;
-typedef struct {
-    GlowEntry_800f19c0 *entries[4];
-    u8 count;
-    u8 quads;
-    u8 pad12[2];
-    GlowVert_800f19c0 *verts[4][4];
-    GlowVert_800f19c0 rest[4][4];
-    GlowVert_800f19c0 center[4];
-    f32 prevSpeed;
-    f32 glowScale;
-} GlowState_800f19c0;
-typedef struct {
-    s32 inst;
-    u8 pad4[0xB0];
-    u16 craftType;
-    u8 padB6[0x32];
-    f32 speed;
-} CraftVars_800f19c0;
-typedef struct {
     f32 x;
     f32 y;
     f32 z;
-} Vec3_800f1d88;
+} HalVec3;
 typedef struct {
     f32 x;
     f32 y;
     f32 z;
     f32 w;
-} Quat_800f1d88;
+} HalQuat;
 typedef struct {
     s16 x;
     s16 y;
     s16 z;
     s16 pad;
-} GlowVert_800f1d88;
+} TrailGlowVert;
+typedef struct {
+    u8 pad0[8];
+    u8 *polys;
+    u32 numPolys;
+} HalMesh;
+typedef struct {
+    u8 pad0[0xC];
+    u32 flags;
+    u8 pad10[0x10];
+    HalMesh *prims;
+    TrailGlowVert *verts;
+} HalObject;
+typedef struct {
+    HalObject *fn;
+} ModelNamedObj;
+typedef struct {
+    ModelNamedObj *entries[4];
+    u8 count;
+    u8 quads;
+    u8 pad12[2];
+    TrailGlowVert *verts[4][4];
+    TrailGlowVert rest[4][4];
+    TrailGlowVert center[4];
+    f32 prevSpeed;
+    f32 glowScale;
+} TrailGlowState;
 typedef struct {
     f32 minSpeed;
     f32 maxSpeed;
@@ -67,52 +54,17 @@ typedef struct {
     f32 growRate;
     f32 shrinkRate;
     f32 maxAccel;
-} GlowTuning_800f1d88;
+} TrailGlowTuning;
 typedef struct {
-    void *entries[4];
-    u8 count;
-    u8 quads;
-    u8 pad12[2];
-    GlowVert_800f1d88 *verts[4][4];
-    GlowVert_800f1d88 rest[4][4];
-    GlowVert_800f1d88 center[4];
-    f32 prevSpeed;
-    f32 glowScale;
-} GlowState_800f1d88;
-typedef struct {
-    u8 pad0[0x1C];
-    Vec3_800f1d88 up;
+    s32 inst;
+    u8 pad4[0x18];
+    HalVec3 up;
     u8 pad28[0x8C];
     u16 craftType;
-    u8 padB6[0x32];
+    u16 objId;
+    u8 padB8[0x30];
     f32 speed;
-} CraftVars_800f1d88;
-typedef struct {
-    void *f0;
-    u8 *count;
-    u16 *ids[2];
-    s8 f10;
-    u8 pad[7];
-} Trail18;
-typedef struct {
-    s32 unk0;
-    u8 *countPtr;
-    u16 *ids[2];
-    u8 state;
-    u8 pad[7];
-} Trail_800f2268;
-typedef struct { u8 pad[0xE8]; f32 fE8; } CraftE8;
-typedef struct {
-    CraftE8 *f0;
-    u8 *count;
-    u16 *ids[2];
-    s8 f10;
-    s8 f11;
-    s8 f12;
-    s8 f13;
-    u8 pad[4];
-} Trail18_u4;
-typedef struct { u8 pad[0xF4]; f32 fF4; f32 fF8; } S_feb28;
+} CraftVars;
 typedef struct {
     void *node;
     u8 sub;
@@ -120,55 +72,49 @@ typedef struct {
     u16 pad6;
     f32 width;
     f32 life;
-} TrailDef_800f2510;
+} TrailDef;
 typedef struct {
     u8 count;
     u8 pad1[3];
-    TrailDef_800f2510 *defs;
-} TrailParams_800f2510;
+    TrailDef *defs;
+} TrailParams;
 typedef struct {
-    u8 pad0[0xB4];
-    u16 craftType;
-    u16 objId;
-    u8 padB8[0x30];
-    f32 speed;
-} CraftVars_800f2510;
-typedef struct {
-    CraftVars_800f2510 *cv;
-    TrailParams_800f2510 *params;
+    CraftVars *cv;
+    TrailParams *params;
     u16 *loc[2];
     u8 state;
     u8 boostOn;
     u8 sfoilSet;
     u8 sfoil;
     f32 sfoilTime;
-} TrailSet_800f2510;
-typedef struct { u32 f0; u8 *f4; void *f8; void *fC; u8 pad[8]; } Elem2b00;
-typedef struct { CraftE8 *f0; u8 pad[0xC]; u8 f10; u8 f11; u8 f12; u8 f13; u8 pad2[4]; } S_feb10;
-typedef struct { u8 pad[0x12]; s8 f12; u8 f13; s32 f14; } Elem2bd8;
-typedef struct { u8 pad_0[0x13]; u8 f_0x13; u8 pad_end[0x4]; } Elem2c00;
-typedef struct { u8 pad_0[0x14]; f32 f_0x14; } Elem2c28;
+} TrailSet;
+typedef struct {
+    u8 pad[0x12];
+    s8 sfoilSet;
+    u8 sfoil;
+    s32 sfoilTimeBits;
+} TrailSetTrigger;
 
-extern GlowTuning_800f1d88 g_TrailGlowTuning[];
-extern Vec3_800f1d88 g_TrailWorldUp;
+extern TrailGlowTuning g_TrailGlowTuning[];
+extern HalVec3 g_TrailWorldUp;
 extern u32 g_TrailBoostColour;
 extern u32 g_TrailColoursA[];
 extern u32 g_TrailColoursB[];
 extern u32 g_CurrentLevelId;
 
-extern GlowEntry_800f19c0 *hob_inst_find_tag_by_name(s32, void *);
-extern void hal_VecCross(Vec3_800f1d88 *, Vec3_800f1d88 *, Vec3_800f1d88 *);
-extern s32 quat_rotate_vector(Quat_800f1d88 *, Vec3_800f1d88 *, Vec3_800f1d88 *);
-extern void drive_trig_pair_step(Quat_800f1d88 *, Vec3_800f1d88 *, f32);
-extern f32 three_component_dot_product(Vec3_800f1d88 *, Vec3_800f1d88 *);
+extern ModelNamedObj *hob_inst_find_tag_by_name(s32, void *);
+extern void hal_VecCross(HalVec3 *, HalVec3 *, HalVec3 *);
+extern s32 quat_rotate_vector(HalQuat *, HalVec3 *, HalVec3 *);
+extern void drive_trig_pair_step(HalQuat *, HalVec3 *, f32);
+extern f32 three_component_dot_product(HalVec3 *, HalVec3 *);
 extern u16 *heap_alloc(s32, s32);
 extern s32 ribbon_trail_spawn_hardpoint(u16, f32, u8, void *, u8, u32 *, s32);
 extern void ribbon_trail_stop(u16);
 extern u8 Craft_IsBoosting(s32);
 extern void heap_free(void *);
 
-void Trails_SetupGlow(CraftVars_800f19c0 *cv) {
-    extern GlowState_800f19c0 g_TrailGlowState;
+void Trails_SetupGlow(CraftVars *cv) {
+    extern TrailGlowState g_TrailGlowState;
 
     u8 g;
 
@@ -192,7 +138,7 @@ void Trails_SetupGlow(CraftVars_800f19c0 *cv) {
 
     g_TrailGlowState.quads = 0;
     for (g = 0; g < g_TrailGlowState.count; g++) {
-        HalObj_800f19c0 *obj = g_TrailGlowState.entries[g]->fn;
+        HalObject *obj = g_TrailGlowState.entries[g]->fn;
         u8 *poly;
         u32 p;
 
@@ -224,13 +170,13 @@ void Trails_SetupGlow(CraftVars_800f19c0 *cv) {
     g_TrailGlowState.glowScale = 1.0f;
 }
 
-void craft_thruster_glow_update(CraftVars_800f1d88 *cv, f32 dt) {
-    extern GlowState_800f1d88 g_TrailGlowState;
+void craft_thruster_glow_update(CraftVars *cv, f32 dt) {
+    extern TrailGlowState g_TrailGlowState;
 
-    Quat_800f1d88 rot;
-    Vec3_800f1d88 off[4];
-    Vec3_800f1d88 tmp;
-    GlowTuning_800f1d88 *k;
+    HalQuat rot;
+    HalVec3 off[4];
+    HalVec3 tmp;
+    TrailGlowTuning *k;
     f32 base;
     f32 target;
     u32 q;
@@ -271,7 +217,7 @@ void craft_thruster_glow_update(CraftVars_800f1d88 *cv, f32 dt) {
     target = (g_TrailGlowState.glowScale < 2.2f) ? g_TrailGlowState.glowScale : 2.2f;
 
     for (q = 0; q < g_TrailGlowState.quads; q++) {
-        GlowVert_800f1d88 *c = &g_TrailGlowState.center[q];
+        TrailGlowVert *c = &g_TrailGlowState.center[q];
         f32 angle;
         for (v = 0; v < 4; v++) {
             off[v].x = (f32)(g_TrailGlowState.rest[q][v].x - c->x) * target;
@@ -293,15 +239,15 @@ void craft_thruster_glow_update(CraftVars_800f1d88 *cv, f32 dt) {
 
 void craft_contrail_stop_all(u8 arg0) {
     extern void actor_destroy(u16);
-    extern Trail18 g_CraftTrails[];
+    extern TrailSet g_CraftTrails[];
 
     u8 i, j;
-    g_CraftTrails[arg0].f10 = 0;
+    g_CraftTrails[arg0].state = 0;
     for (i = 0; i < 2; i++) {
-        for (j = 0; j < *g_CraftTrails[arg0].count; j++) {
-            if (g_CraftTrails[arg0].ids[i][j] != 0xFFFF) {
-                actor_destroy(g_CraftTrails[arg0].ids[i][j]);
-                g_CraftTrails[arg0].ids[i][j] = 0xFFFF;
+        for (j = 0; j < g_CraftTrails[arg0].params->count; j++) {
+            if (g_CraftTrails[arg0].loc[i][j] != 0xFFFF) {
+                actor_destroy(g_CraftTrails[arg0].loc[i][j]);
+                g_CraftTrails[arg0].loc[i][j] = 0xFFFF;
             }
         }
     }
@@ -309,53 +255,53 @@ void craft_contrail_stop_all(u8 arg0) {
 
 void craft_contrail_disable(u8 arg0) {
     extern s32 actor_destroy(u16);
-    extern Trail_800f2268 g_CraftTrails[];
+    extern TrailSet g_CraftTrails[];
 
     u8 i;
     u8 j;
 
     g_CraftTrails[arg0].state = 2;
     for (i = 0; i < 2; i++) {
-        for (j = 0; j < *g_CraftTrails[arg0].countPtr; j++) {
-            if (g_CraftTrails[arg0].ids[i][j] != 0xFFFF) {
-                actor_destroy(g_CraftTrails[arg0].ids[i][j]);
-                g_CraftTrails[arg0].ids[i][j] = 0xFFFF;
+        for (j = 0; j < g_CraftTrails[arg0].params->count; j++) {
+            if (g_CraftTrails[arg0].loc[i][j] != 0xFFFF) {
+                actor_destroy(g_CraftTrails[arg0].loc[i][j]);
+                g_CraftTrails[arg0].loc[i][j] = 0xFFFF;
             }
         }
     }
 }
 
-void Trails_Create(CraftE8 *arg0, u8 arg1, u8 *arg2) {
-    extern Trail18_u4 g_CraftTrails[];
-    extern S_feb28 g_TrailGlowState;
+void Trails_Create(CraftVars *arg0, u8 arg1, TrailParams *arg2) {
+    extern TrailSet g_CraftTrails[];
+    extern TrailGlowState g_TrailGlowState;
 
-    g_CraftTrails[arg1].count = arg2;
-    g_CraftTrails[arg1].f0 = arg0;
-    if (*arg2 != 0) {
+    g_CraftTrails[arg1].params = arg2;
+    g_CraftTrails[arg1].cv = arg0;
+    if (arg2->count != 0) {
         u8 i, j;
-        g_CraftTrails[arg1].ids[0] = heap_alloc(*arg2 * 2, 0);
-        g_CraftTrails[arg1].ids[1] = heap_alloc(*arg2 * 2, 0);
+        g_CraftTrails[arg1].loc[0] = heap_alloc(arg2->count * 2, 0);
+        g_CraftTrails[arg1].loc[1] = heap_alloc(arg2->count * 2, 0);
         for (i = 0; i < 2; i++) {
-            for (j = 0; j < *g_CraftTrails[arg1].count; j++) {
-                g_CraftTrails[arg1].ids[i][j] = 0xFFFF;
+            for (j = 0; j < g_CraftTrails[arg1].params->count; j++) {
+                g_CraftTrails[arg1].loc[i][j] = 0xFFFF;
             }
         }
         craft_contrail_stop_all(arg1);
-        g_CraftTrails[arg1].f10 = 0;
-        g_CraftTrails[arg1].f11 = 0;
-        g_CraftTrails[arg1].f12 = 0;
-        g_CraftTrails[arg1].f13 = 0;
-        g_TrailGlowState.fF4 = g_CraftTrails[arg1].f0->fE8;
-        g_TrailGlowState.fF8 = 1.0f;
+        g_CraftTrails[arg1].state = 0;
+        g_CraftTrails[arg1].boostOn = 0;
+        g_CraftTrails[arg1].sfoilSet = 0;
+        g_CraftTrails[arg1].sfoil = 0;
+        g_TrailGlowState.prevSpeed = g_CraftTrails[arg1].cv->speed;
+        g_TrailGlowState.glowScale = 1.0f;
     }
     Trails_SetupGlow(arg0);
 }
 
 void craft_contrail_update(u8 arg0, f32 arg1) {
-    extern TrailSet_800f2510 g_CraftTrails[];
+    extern TrailSet g_CraftTrails[];
 
     u8 enabled;
-    TrailSet_800f2510 *t;
+    TrailSet *t;
     u8 i;
 
     if (g_CurrentLevelId == 5 || g_CurrentLevelId == 0x11) {
@@ -451,43 +397,43 @@ void craft_contrail_update(u8 arg0, f32 arg1) {
 }
 
 void craft_contrail_free(s32 arg0) {
-    extern Elem2b00 g_CraftTrails[];
+    extern TrailSet g_CraftTrails[];
 
-    if (*g_CraftTrails[(u8)arg0].f4 != 0) {
+    if (g_CraftTrails[(u8)arg0].params->count != 0) {
         craft_contrail_stop_all(arg0);
-        heap_free(g_CraftTrails[(u8)arg0].f8);
-        heap_free(g_CraftTrails[(u8)arg0].fC);
+        heap_free(g_CraftTrails[(u8)arg0].loc[0]);
+        heap_free(g_CraftTrails[(u8)arg0].loc[1]);
     }
 }
 
 void craft_contrail_reset(u8 arg0) {
-    extern S_feb10 g_CraftTrails[];
-    extern S_feb28 g_TrailGlowState;
+    extern TrailSet g_CraftTrails[];
+    extern TrailGlowState g_TrailGlowState;
 
     craft_contrail_stop_all(arg0);
-    g_CraftTrails[arg0].f10 = 0;
-    g_CraftTrails[arg0].f11 = 0;
-    g_CraftTrails[arg0].f12 = 0;
-    g_CraftTrails[arg0].f13 = 0;
-    g_TrailGlowState.fF4 = g_CraftTrails[arg0].f0->fE8;
-    g_TrailGlowState.fF8 = 1.0f;
+    g_CraftTrails[arg0].state = 0;
+    g_CraftTrails[arg0].boostOn = 0;
+    g_CraftTrails[arg0].sfoilSet = 0;
+    g_CraftTrails[arg0].sfoil = 0;
+    g_TrailGlowState.prevSpeed = g_CraftTrails[arg0].cv->speed;
+    g_TrailGlowState.glowScale = 1.0f;
 }
 
 void craft_contrail_set_trigger(s32 arg0, s8 arg1, s32 arg2) {
-    extern Elem2bd8 g_CraftTrails[];
+    extern TrailSetTrigger g_CraftTrails[];
 
-    g_CraftTrails[(u8)arg0].f12 = arg1;
-    g_CraftTrails[(u8)arg0].f14 = arg2;
+    g_CraftTrails[(u8)arg0].sfoilSet = arg1;
+    g_CraftTrails[(u8)arg0].sfoilTimeBits = arg2;
 }
 
 u8 craft_contrail_get_prev_trigger(s32 arg0) {
-    extern Elem2c00 g_CraftTrails[];
+    extern TrailSet g_CraftTrails[];
 
-    return g_CraftTrails[(u8)arg0].f_0x13;
+    return g_CraftTrails[(u8)arg0].sfoil;
 }
 
 f32 craft_contrail_get_timer(s32 arg0) {
-    extern Elem2c28 g_CraftTrails[];
+    extern TrailSet g_CraftTrails[];
 
-    return g_CraftTrails[(u8)arg0].f_0x14;
+    return g_CraftTrails[(u8)arg0].sfoilTime;
 }

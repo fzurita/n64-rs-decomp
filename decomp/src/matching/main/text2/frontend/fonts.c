@@ -5,8 +5,8 @@ typedef struct {
     u32 flags;
     f32 scaleU;
     f32 scaleV;
-    u32 unk0C;
-    u32 unk10;
+    u32 texHandle;
+    u32 palHandle;
     char name[16];
 } HalMaterial;
 typedef struct {
@@ -78,7 +78,7 @@ typedef struct {
     s32 pad_c;
     s32 pad_10;
     char name[16];
-} HalMaterial_u1;
+} HalMaterialDef;
 typedef struct {
     void *mip[9];
     char *name;
@@ -89,7 +89,7 @@ typedef struct {
     u16 flags;
     u8 colourKey[3];
     u8 pad_33;
-} HalTexInfo_u1;
+} HalFxTexInfo;
 typedef struct {
     u8 pad_0[4];
     u16 width;
@@ -107,7 +107,7 @@ typedef struct {
     s32 flags;
     u8 pad_18[0x14];
     u8 rgba[4];
-} FontLayer_u2;
+} FontAlphaLayer;
 typedef struct {
     u16 numGlyphs;
     u8 pad_2[0x1c];
@@ -118,11 +118,11 @@ typedef struct {
     u16 *matSolid;
     u8 pad_2c[4];
     u32 visibleMask;
-    FontLayer_u2 *layers[20];
+    FontAlphaLayer *layers[20];
     u8 solidState[20];
     u8 pad_98[0x5c];
     void *pool;
-} Font_u2;
+} FontAlphaInfo;
 typedef struct {
     u8 pad_0[8];
     u16 cols;
@@ -135,15 +135,15 @@ typedef struct {
     u8 pad_20[4];
     f32 scaleX;
     f32 scaleY;
-} FontLayer_u3;
+} FontCentreLayer;
 typedef struct {
     u8 pad_0[6];
     u16 textureHeight;
     u8 pad_8[0x2c];
-    FontLayer_u3 *layers[20];
+    FontCentreLayer *layers[20];
     u8 pad_84[0x14];
     struct { s16 x; s16 y; } pos[20];
-} Font_u3;
+} FontCentreInfo;
 typedef struct {
     s16 x;
     s16 y;
@@ -157,7 +157,7 @@ typedef struct {
     u32 pad14;
     f32 x;
     f32 y;
-} FontLayer_u4;
+} FontLayoutLayer;
 typedef struct {
     u16 numGlyphs;
     u16 glyphWidth;
@@ -179,7 +179,7 @@ typedef struct {
     s16 *tabStops;
     s16 numTabStops;
     u8 useSolid;
-} Font_u4;
+} FontLayoutInfo;
 typedef struct {
     u8 pad_0x00[8];
     u16 cols;
@@ -194,7 +194,7 @@ typedef struct {
     f32 scaleY;
     u8 rgba[4];
     u8 pad_0x30[8];
-} FontLayer_u5;
+} FontTextLayer;
 typedef struct {
     u16 pad_0x00;
     s16 glyphWidth;
@@ -204,7 +204,7 @@ typedef struct {
     u8 hasSolidMaterials;
     u8 pad_0x20[0x10];
     u32 visibleMask;
-    FontLayer_u5 *layers[20];
+    FontTextLayer *layers[20];
     u8 solidState[20];
     s16 layerOrigin[20][2];
     u16 maxChars;
@@ -212,7 +212,7 @@ typedef struct {
     s16 *offsetPool;
     u16 *materialPool;
     void *pool;
-} Font_u5;
+} FontTextInfo;
 typedef struct {
     u8 front;
     u8 direction;
@@ -228,39 +228,6 @@ typedef struct {
     void *pool;
 } FontFade;
 typedef struct {
-    u8 pad_0x00[8];
-    u16 cols;
-    u16 rows;
-    u16 *tiles;
-    s16 *positions;
-    u32 flags;
-    f32 x;
-    f32 y;
-    f32 z;
-    f32 scaleX;
-    f32 scaleY;
-    u8 rgba[4];
-    u8 pad_0x30[8];
-} FontLayer_u6;
-typedef struct {
-    u16 pad_0x00;
-    s16 glyphWidth;
-    u16 pad_0x04;
-    s16 textureHeight;
-    u8 pad_0x08[0x17];
-    u8 hasSolidMaterials;
-    u8 pad_0x20[0x10];
-    u32 visibleMask;
-    FontLayer_u6 *layers[20];
-    u8 solidState[20];
-    s16 layerOrigin[20][2];
-    u16 maxChars;
-    u16 pad_0xea;
-    s16 *offsetPool;
-    u16 *materialPool;
-    void *pool;
-} Font_u6;
-typedef struct {
     u8 front;
     s8 direction;
     u8 pad_0x02[2];
@@ -273,42 +240,9 @@ typedef struct {
     u8 pad_0x0f;
     char *text;
     void *pool;
-} FontFade_u6;
+} FontFadeState;
 typedef struct {
-    u8 pad_0x00[8];
-    u16 cols;
-    u16 rows;
-    u16 *tiles;
-    s16 *positions;
-    u32 flags;
-    f32 x;
-    f32 y;
-    f32 z;
-    f32 scaleX;
-    f32 scaleY;
-    u8 rgba[4];
-    u8 pad_0x30[8];
-} FontLayer_u8;
-typedef struct {
-    u16 pad_0x00;
-    s16 glyphWidth;
-    u16 pad_0x04;
-    s16 textureHeight;
-    u8 pad_0x08[0x17];
-    u8 hasSolidMaterials;
-    u8 pad_0x20[0x10];
-    u32 visibleMask;
-    FontLayer_u8 *layers[20];
-    u8 solidState[20];
-    s16 layerOrigin[20][2];
-    u16 maxChars;
-    u16 pad_0xea;
-    s16 *offsetPool;
-    u16 *materialPool;
-    void *pool;
-} Font_u8;
-typedef struct {
-    FontLayer_u8 header;
+    FontTextLayer header;
     f32 scale;
     u8 font;
     u8 layer;
@@ -320,50 +254,50 @@ typedef struct {
     u8 pad_0x47;
     u8 alpha;
     u8 pad_0x49[0x403];
-    FontLayer_u8 *glowLayer;
+    FontTextLayer *glowLayer;
     void *pool;
     u8 pad_0x454[4];
 } FontGlow;
 typedef struct {
     u8 pad_0[8];
-    u16 f_0x8;
+    u16 cols;
     u8 pad_a[2];
-    void *f_0xc;
-    void *f_0x10;
-    s32 f_0x14;
-} FontLayer_u9;
+    void *tiles;
+    void *positions;
+    s32 flags;
+} FontStartLayer;
 typedef struct {
     u8 pad_0[0x1f];
-    u8 f_0x1f;
+    u8 hasSolid;
     u8 pad_20[0x10];
-    s32 f_0x30;
-    FontLayer_u9 *layers[20];
-    u8 f_0x84[20];
+    s32 visibleMask;
+    FontStartLayer *layers[20];
+    u8 solidState[20];
     struct { s16 x; s16 y; } pos[20];
-    u16 f_0xe8;
+    u16 maxChars;
     u8 pad_ea[2];
-    u8 *f_0xec;
-    u8 *f_0xf0;
-    s32 f_0xf4;
-} Font_u9;
+    u8 *offsetPool;
+    u8 *materialPool;
+    s32 pool;
+} FontStartInfo;
 typedef struct {
     u8 pad_0[0x30];
-    s32 f_0x30;
-    s32 f_0x34;
+    s32 timerBits;
+    s32 trailTimerBits;
     u8 pad_38[4];
-    u8 f_0x3c;
-    u8 f_0x3d;
+    u8 font;
+    u8 layer;
     u8 pad_3e[2];
-    s16 f_0x40;
-    s16 f_0x42;
-    u16 f_0x44;
+    s16 x;
+    s16 y;
+    u16 total;
     u8 pad_46;
-    u8 f_0x47;
+    u8 glowLen;
     u8 pad_48[0x408];
-    s32 f_0x450;
-    u8 f_0x454;
-    u8 f_0x455;
-    u8 f_0x456;
+    s32 pool;
+    u8 erasing;
+    u8 endReported;
+    u8 started;
 } TextBox;
 typedef struct {
     u8 pad_0[0x8];
@@ -378,17 +312,17 @@ typedef struct {
     f32 scaleX;
     f32 scaleY;
     u8 rgba[4];
-} FontLayer_u10;
+} FontGlowHeader;
 typedef struct {
     u16 pad_0;
     u16 glyphWidth;
     u16 pad_4;
     u16 textureHeight;
     u8 pad_8[0x2C];
-    FontLayer_u10 *layers[1];
-} Font_u10;
+    FontGlowHeader *layers[1];
+} FontGlowFont;
 typedef struct {
-    FontLayer_u10 header;
+    FontGlowHeader header;
     f32 timer;
     f32 trailTimer;
     f32 scale;
@@ -403,21 +337,12 @@ typedef struct {
     u8 pad_49;
     s16 glowOffsets[256][2];
     u8 pad_44A[0x2];
-    FontLayer_u10 *glowLayer;
+    FontGlowHeader *glowLayer;
     void *pool;
     u8 erasing;
     u8 endReported;
     u8 started;
-} FontGlow_u10;
-typedef struct {
-    u16 flags;
-    u16 pad_2;
-    f32 scaleU;
-    f32 scaleV;
-    s32 pad_c;
-    s32 pad_10;
-    char name[16];
-} HalMaterial_u11;
+} FontGlowState;
 typedef struct {
     void *mip[9];
     const char *name;
@@ -427,7 +352,7 @@ typedef struct {
     u8 pad_2d[2];
     u8 flags;
     s32 pad_30;
-} HalTexInfo_u11;
+} HalGlowTexInfo;
 typedef struct {
     void *prev;
     void *next;
@@ -455,25 +380,25 @@ typedef struct {
     u8 pad1C[8];
     u16 *mat1;
     u16 *mat2;
-} Font_800797dc;
+} FontWidthInfo;
 typedef struct {
     u8 pad0[0x20];
-    s32 unk20;
-    s32 unk24;
-    s32 unk28;
-    s16 unk2C;
-    s32 unk30;
-    s32 unk34[20];
-    u8 unk84[20];
+    s32 mapping;
+    s32 matAlpha;
+    s32 matSolid;
+    s16 maxLayers;
+    s32 visibleMask;
+    s32 layers[20];
+    u8 solidState[20];
     u8 pad98[0x54];
-    s32 unkEC;
-    s32 unkF0;
-    s32 unkF4;
-    s8 unkF8;
-    s32 unkFC;
-} Font_800798cc;
-typedef struct { u8 pad[0x34]; void *layers[20]; } Font_800799b0;
-typedef struct { u8 pad0[0x2C]; u16 count; u8 pad2E[6]; void *layers[20]; u8 pad84[0x70]; void *pool; } Font_800799e0;
+    s32 offsetPool;
+    s32 matPool;
+    s32 pool;
+    s8 idChar;
+    s32 tabStops;
+} FontInitInfo;
+typedef struct { u8 pad[0x34]; void *layers[20]; } FontLayersRef;
+typedef struct { u8 pad0[0x2C]; u16 count; u8 pad2E[6]; void *layers[20]; u8 pad84[0x70]; void *pool; } FontPoolInfo;
 typedef struct {
     u8 pad0[8];
     u16 count;
@@ -481,26 +406,23 @@ typedef struct {
     u16 *idx;
     u32 *verts;
     u32 flags;
-} TextObj_80079a70;
+} FontSetTextLayer;
 typedef struct {
     u8 pad0[0x1F];
-    u8 f1F;
+    u8 hasSolid;
     u8 pad20[0x10];
     u32 mask;
-    TextObj_80079a70 *objs[20];
-    u8 pad84[0x14];
+    FontSetTextLayer *objs[20];
+    u8 solidState[0x14];
     s16 pos[20][2];
     u16 maxChars;
     u16 padEA;
     u32 *vertBuf;
     u16 *idxBuf;
     void *layer;
-} Font_80079a70;
-typedef struct { u8 pad[0x34]; void *layers[20]; } Font_80079bc8;
-typedef struct { u8 pad[0x34]; s32 layers[20]; } Font_80079c64;
-typedef struct { u8 f0; u8 pad[7]; u8 f8; u8 f9; } Arg_80079c64;
-typedef struct { u8 pad[0x34]; s32 layers[20]; } Font_80079c9c;
-typedef struct { u8 f0; u8 pad[7]; u8 f8; u8 f9; } Arg_80079c9c;
+} FontSetTextInfo;
+typedef struct { u8 pad[0x34]; s32 layers[20]; } FontFadeLayers;
+typedef struct { u8 front; u8 pad[7]; u8 font; u8 layer; } FontFadeArg;
 typedef struct {
     u16 count;
     u8 pad_2[0xa];
@@ -516,12 +438,12 @@ typedef struct {
     u8 *chars;
     u8 pad_10[0x14];
     u16 *glyphs_24;
-} FontData_u32;
-typedef struct { u8 pad[6]; u16 unk6; u8 pad2[0x2C]; void *layers[20]; } Font_80079eec;
+} FontAlphaMatInfo;
+typedef struct { u8 pad[6]; u16 textureHeight; u8 pad2[0x2C]; void *layers[20]; } FontHeightInfo;
 
 extern s32 g_data_drive;
 extern s32 g_GameThreadId;
-extern const HalMaterial_u1 k_font_default_material;
+extern const HalMaterialDef k_font_default_material;
 extern char k_str_font_placeholder[];
 extern char *s_fxBitmapNames[];
 extern u16 FONTS_FX_MatIDs_ALPHA[];
@@ -696,14 +618,14 @@ void Font_Load(void *pool, u16 font_id, u16 num_layers, u16 maxChars) {
 }
 
 void terrain_tex_cache_init(u8 skipSolid) {
-    extern u16 hal_MaterialCreateAuto(HalMaterial_u1 *, HalTexInfo_u1 *, s32);
+    extern u16 hal_MaterialCreateAuto(HalMaterialDef *, HalFxTexInfo *, s32);
 
     char path[64];
-    HalMaterial_u1 mat = k_font_default_material;
-    HalTexInfo_u1 tex;
+    HalMaterialDef mat = k_font_default_material;
+    HalFxTexInfo tex;
     u32 i;
 
-    mem_fill_byte_fast(&tex, 0, sizeof(HalTexInfo_u1));
+    mem_fill_byte_fast(&tex, 0, sizeof(HalFxTexInfo));
     tex.name = k_str_font_placeholder;
     tex.mipCount = 1;
     for (i = 0; i < 6; i++) {
@@ -737,11 +659,11 @@ void terrain_tex_cache_init(u8 skipSolid) {
 }
 
 void Font_SetLayerAlpha(u16 font_id, u16 layer, u8 alpha) {
-    extern Font_u2 *g_Fonts[];
-    extern void LayerPool_SetVisible(void *, FontLayer_u2 *, s32);
+    extern FontAlphaInfo *g_Fonts[];
+    extern void LayerPool_SetVisible(void *, FontAlphaLayer *, s32);
 
-    Font_u2 *f = g_Fonts[font_id];
-    FontLayer_u2 *l;
+    FontAlphaInfo *f = g_Fonts[font_id];
+    FontAlphaLayer *l;
     u32 i, j;
     if ((f->visibleMask & (1u << layer)) == 0) {
         return;
@@ -796,10 +718,10 @@ void Font_SetLayerAlpha(u16 font_id, u16 layer, u8 alpha) {
 }
 
 f32 Font_CentreLayer(u16 font_id, u16 layer_id, f32 scale) {
-    extern Font_u3 *g_Fonts[];
+    extern FontCentreInfo *g_Fonts[];
 
-    Font_u3 *f = g_Fonts[font_id];
-    FontLayer_u3 *l = f->layers[layer_id];
+    FontCentreInfo *f = g_Fonts[font_id];
+    FontCentreLayer *l = f->layers[layer_id];
     s16 minX = 10000;
     s16 maxX = -10000;
     s16 i;
@@ -826,11 +748,11 @@ f32 Font_CentreLayer(u16 font_id, u16 layer_id, f32 scale) {
     return dy;
 }
 
-void Font_Layout(u16 font_id, FontLayer_u4 *l, u32 max_len, u8 *text, s16 x, s16 y) {
-    extern Font_u4 *g_Fonts[];
+void Font_Layout(u16 font_id, FontLayoutLayer *l, u32 max_len, u8 *text, s16 x, s16 y) {
+    extern FontLayoutInfo *g_Fonts[];
     extern s16 g_font_align_width;
 
-    Font_u4 *f;
+    FontLayoutInfo *f;
     u16 *materials;
     Offset2 *offsets;
     u8 tab = 0;
@@ -941,12 +863,12 @@ done:
     }
 }
 
-static inline FontLayer_u5 *Font_SetText_u5(u16 font_id, char *text, u16 layer_num, s16 x, s16 y) {
-    extern Font_u5 *g_Fonts[];
+static inline FontTextLayer *Font_SetTextInline(u16 font_id, char *text, u16 layer_num, s16 x, s16 y) {
+    extern FontTextInfo *g_Fonts[];
     extern void LayerPool_SetVisible(void *, void *, s32);
 
-    Font_u5 *f = g_Fonts[font_id];
-    FontLayer_u5 *l;
+    FontTextInfo *f = g_Fonts[font_id];
+    FontTextLayer *l;
 
     f->visibleMask |= 1u << layer_num;
     f->solidState[layer_num] = f->hasSolidMaterials;
@@ -966,14 +888,14 @@ static inline FontLayer_u5 *Font_SetText_u5(u16 font_id, char *text, u16 layer_n
 }
 
 FontFade *FontFade_Create(u16 font_id, char *text, u16 rate, u16 layer, s16 x, s16 y) {
-    extern Font_u5 *g_Fonts[];
+    extern FontTextInfo *g_Fonts[];
     extern void *heap_alloc(s32, s32);
 
-    Font_u5 *f = g_Fonts[font_id];
+    FontTextInfo *f = g_Fonts[font_id];
     FontFade *fi;
 
-    Font_SetText_u5(font_id, text, layer, x, y);
-    Font_SetText_u5(font_id, text, (u16)(layer + 1), x, y);
+    Font_SetTextInline(font_id, text, layer, x, y);
+    Font_SetTextInline(font_id, text, (u16)(layer + 1), x, y);
     fi = (FontFade *)heap_alloc(0x18, 0);
     fi->front = 0;
     fi->direction = 0;
@@ -989,34 +911,10 @@ FontFade *FontFade_Create(u16 font_id, char *text, u16 rate, u16 layer, s16 x, s
     return fi;
 }
 
-static inline FontLayer_u6 *Font_SetText_u6(u16 font_id, char *text, u16 layer_num, s16 x, s16 y) {
-    extern Font_u6 *g_Fonts[];
-    extern void LayerPool_SetVisible(void *, void *, s32);
-
-    Font_u6 *f = g_Fonts[font_id];
-    FontLayer_u6 *l;
-
-    f->visibleMask |= 1u << layer_num;
-    f->solidState[layer_num] = f->hasSolidMaterials;
-    l = f->layers[layer_num];
-    l->positions = f->offsetPool + (u32)f->maxChars * layer_num * 2;
-    l->tiles = f->materialPool + (u32)f->maxChars * layer_num;
-    Font_Layout(font_id, l, f->maxChars, text, x, y);
-    if (f->pool != NULL) {
-        LayerPool_SetVisible(f->pool, f->layers[layer_num], l->cols != 0);
-    }
-    if (f->hasSolidMaterials == 0) {
-        l->flags |= 1;
-    }
-    f->layerOrigin[layer_num][0] = x;
-    f->layerOrigin[layer_num][1] = y;
-    return f->layers[layer_num];
-}
-
-u8 FontFade_SetText(FontFade_u6 *fade, char *text) {
+u8 FontFade_SetText(FontFadeState *fade, char *text) {
     fade->front = (u8)(1 - fade->front);
-    Font_SetText_u6(fade->font, text, (u16)(fade->front + fade->layer), fade->x, fade->y);
-    Font_SetText_u6(fade->font, fade->text, (u16)(fade->layer + 1 - fade->front), fade->x, fade->y);
+    Font_SetTextInline(fade->font, text, (u16)(fade->front + fade->layer), fade->x, fade->y);
+    Font_SetTextInline(fade->font, fade->text, (u16)(fade->layer + 1 - fade->front), fade->x, fade->y);
     if (fade->direction != 0) {
         fade->alpha = (fade->direction != -1) ? 255.0f : 0.0f;
     }
@@ -1048,39 +946,15 @@ void FontFade_Update(void *arg0, f32 arg1, f32 arg2) {
     Font_SetLayerAlpha((*(u8 *)((s8 *)(arg0) + 8)), (*(u8 *)((s8 *)(arg0) + 9)) + 1, (u8)(u32)(arg1 * (*(f32 *)((s8 *)(arg0) + 4))));
 }
 
-static inline FontLayer_u8 *Font_SetText_u8(u16 font_id, char *text, u16 layer_num, s16 x, s16 y) {
-    extern Font_u8 *g_Fonts[];
-    extern void LayerPool_SetVisible(void *, void *, s32);
-
-    Font_u8 *f = g_Fonts[font_id];
-    FontLayer_u8 *l;
-
-    f->visibleMask |= 1u << layer_num;
-    f->solidState[layer_num] = f->hasSolidMaterials;
-    l = f->layers[layer_num];
-    l->positions = f->offsetPool + (u32)f->maxChars * layer_num * 2;
-    l->tiles = f->materialPool + (u32)f->maxChars * layer_num;
-    Font_Layout(font_id, l, f->maxChars, text, x, y);
-    if (f->pool != NULL) {
-        LayerPool_SetVisible(f->pool, f->layers[layer_num], l->cols != 0);
-    }
-    if (f->hasSolidMaterials == 0) {
-        l->flags |= 1;
-    }
-    f->layerOrigin[layer_num][0] = x;
-    f->layerOrigin[layer_num][1] = y;
-    return f->layers[layer_num];
-}
-
 FontGlow *FontGlow_Create(u16 font_id, u8 rate, u16 layer, s16 x, s16 y, u8 alpha, f32 scale) {
-    extern Font_u8 *g_Fonts[];
+    extern FontTextInfo *g_Fonts[];
     extern void *heap_alloc(s32, s32);
     extern void ui_layer_list_insert_sorted(void *, void *, s32);
     extern void LayerPool_SetVisible(void *, void *, s32);
 
-    Font_u8 *f = g_Fonts[font_id];
+    FontTextInfo *f = g_Fonts[font_id];
     FontGlow *gl = (FontGlow *)heap_alloc(0x458, 0);
-    FontLayer_u8 *asLayer;
+    FontTextLayer *asLayer;
 
     mem_fill_byte_fast(gl, 0, 0x458);
     gl->font = (u8)font_id;
@@ -1108,65 +982,65 @@ FontGlow *FontGlow_Create(u16 font_id, u8 rate, u16 layer, s16 x, s16 y, u8 alph
         LayerPool_SetVisible(f->pool, asLayer, 0);
         LayerPool_SetVisible(f->pool, gl->glowLayer, 0);
     }
-    Font_SetText_u8(gl->font, "", gl->layer, gl->x, gl->y);
+    Font_SetTextInline(gl->font, "", gl->layer, gl->x, gl->y);
     return gl;
 }
 
 void FontGlow_Start(TextBox *arg0, s32 arg1, u8 arg2) {
-    extern Font_u9 *g_Fonts[];
-    extern void LayerPool_SetVisible(s32, FontLayer_u9 *, s32);
+    extern FontStartInfo *g_Fonts[];
+    extern void LayerPool_SetVisible(s32, FontStartLayer *, s32);
 
-    Font_u9 *font;
-    FontLayer_u9 *layer;
+    FontStartInfo *font;
+    FontStartLayer *layer;
     s32 font_id;
     s32 layer_id;
     s16 x, y;
-    if (arg0->f_0x454 != 0) {
+    if (arg0->erasing != 0) {
         return;
     }
-    font_id = arg0->f_0x3c;
-    layer_id = arg0->f_0x3d;
-    x = arg0->f_0x40;
-    arg0->f_0x30 = 0;
-    arg0->f_0x34 = 0;
-    arg0->f_0x47 = arg2;
-    arg0->f_0x455 = 0;
+    font_id = arg0->font;
+    layer_id = arg0->layer;
+    x = arg0->x;
+    arg0->timerBits = 0;
+    arg0->trailTimerBits = 0;
+    arg0->glowLen = arg2;
+    arg0->endReported = 0;
     font = g_Fonts[font_id];
-    y = arg0->f_0x42;
-    font->f_0x30 |= 1 << layer_id;
-    font->f_0x84[layer_id] = font->f_0x1f;
+    y = arg0->y;
+    font->visibleMask |= 1 << layer_id;
+    font->solidState[layer_id] = font->hasSolid;
     {
-        void *tmp = font->f_0xec + font->f_0xe8 * layer_id * 4;
+        void *tmp = font->offsetPool + font->maxChars * layer_id * 4;
         layer = font->layers[layer_id];
-        layer->f_0x10 = tmp;
+        layer->positions = tmp;
     }
-    layer->f_0xc = font->f_0xf0 + font->f_0xe8 * layer_id * 2;
-    Font_Layout(font_id, layer, font->f_0xe8, arg1, x, y);
-    if (font->f_0xf4 != 0) {
-        LayerPool_SetVisible(font->f_0xf4, font->layers[layer_id], layer->f_0x8 != 0);
+    layer->tiles = font->materialPool + font->maxChars * layer_id * 2;
+    Font_Layout(font_id, layer, font->maxChars, arg1, x, y);
+    if (font->pool != 0) {
+        LayerPool_SetVisible(font->pool, font->layers[layer_id], layer->cols != 0);
     }
-    if (font->f_0x1f == 0) {
-        layer->f_0x14 |= 1;
+    if (font->hasSolid == 0) {
+        layer->flags |= 1;
     }
     font->pos[layer_id].x = x;
     font->pos[layer_id].y = y;
     {
-        FontLayer_u9 *layer2 = g_Fonts[arg0->f_0x3c]->layers[arg0->f_0x3d];
-        LayerPool_SetVisible(arg0->f_0x450, layer2, 0);
-        arg0->f_0x44 = layer2->f_0x8;
-        arg0->f_0x456 = 1;
+        FontStartLayer *layer2 = g_Fonts[arg0->font]->layers[arg0->layer];
+        LayerPool_SetVisible(arg0->pool, layer2, 0);
+        arg0->total = layer2->cols;
+        arg0->started = 1;
     }
 }
 
-u8 FontGlow_Update(FontGlow_u10 *g, f32 dt) {
-    extern void LayerPool_SetVisible(void *, FontLayer_u10 *, u8);
-    extern Font_u10 *g_Fonts[];
+u8 FontGlow_Update(FontGlowState *g, f32 dt) {
+    extern void LayerPool_SetVisible(void *, FontGlowHeader *, u8);
+    extern FontGlowFont *g_Fonts[];
 
     u8 event = 0;
-    FontLayer_u10 *glow = g->glowLayer;
-    FontLayer_u10 *hdr;
-    FontLayer_u10 *text;
-    Font_u10 *f;
+    FontGlowHeader *glow = g->glowLayer;
+    FontGlowHeader *hdr;
+    FontGlowHeader *text;
+    FontGlowFont *f;
     f32 scale;
     f32 offX;
     f32 offY;
@@ -1335,10 +1209,10 @@ done:
 
 GlowLayer *FontGlow_CreateGlowLayer(s16 xsize, s16 ysize) {
     extern void *heap_alloc(s32, s32);
-    extern u16 hal_MaterialCreateAuto(HalMaterial_u11 *, HalTexInfo_u11 *, s32);
+    extern u16 hal_MaterialCreateAuto(HalMaterialDef *, HalGlowTexInfo *, s32);
 
-    HalMaterial_u11 mat = { 1, 0, 1.0f, 1.0f, 0, 0, "ZA_fnt" };
-    HalTexInfo_u11 tex_info = { { NULL }, "ZA_fnt", 0, 0, 1, { 0, 0 }, 5, 0 };
+    HalMaterialDef mat = { 1, 0, 1.0f, 1.0f, 0, 0, "ZA_fnt" };
+    HalGlowTexInfo tex_info = { { NULL }, "ZA_fnt", 0, 0, 1, { 0, 0 }, 5, 0 };
     GlowLayer *b;
     b = heap_alloc(sizeof(GlowLayer), 0);
     mem_fill_byte_fast(b, 0, sizeof(GlowLayer));
@@ -1361,9 +1235,9 @@ GlowLayer *FontGlow_CreateGlowLayer(s16 xsize, s16 ysize) {
 }
 
 s16 Font_GetMaterialWidth(u16 arg0, u16 arg1) {
-    extern Font_800797dc *g_Fonts[];
+    extern FontWidthInfo *g_Fonts[];
 
-    Font_800797dc *f = g_Fonts[arg0];
+    FontWidthInfo *f = g_Fonts[arg0];
     u16 i, j;
     for (i = 0; i < f->count; i++) {
         if (f->mat1[i] == arg1 || f->mat2[i] == arg1) {
@@ -1382,26 +1256,26 @@ s16 Font_GetMaterialWidth(u16 arg0, u16 arg1) {
 }
 
 void Font_InitAll(void) {
-    extern Font_800798cc *g_Fonts[];
+    extern FontInitInfo *g_Fonts[];
     extern u16 g_font_align_width;
 
     u32 i, j;
     for (i = 0; i < 12; i++) {
-        Font_800798cc *f = g_Fonts[i];
-        f->unk20 = 0;
-        f->unk24 = 0;
-        f->unk28 = 0;
-        f->unk2C = 0;
-        f->unk30 = 0;
+        FontInitInfo *f = g_Fonts[i];
+        f->mapping = 0;
+        f->matAlpha = 0;
+        f->matSolid = 0;
+        f->maxLayers = 0;
+        f->visibleMask = 0;
         for (j = 0; j < 20; j++) {
-            f->unk34[j] = 0;
-            f->unk84[j] = 0;
+            f->layers[j] = 0;
+            f->solidState[j] = 0;
         }
-        f->unkF8 = i + 'A';
-        f->unkEC = 0;
-        f->unkF0 = 0;
-        f->unkF4 = 0;
-        f->unkFC = 0;
+        f->idChar = i + 'A';
+        f->offsetPool = 0;
+        f->matPool = 0;
+        f->pool = 0;
+        f->tabStops = 0;
     }
     g_font_layout_flags = 1;
     g_font_align_width = 0x140;
@@ -1427,16 +1301,16 @@ s32 Font_GetCharMap(u32 arg0) {
 }
 
 void *Font_GetLayer(u32 arg0, u16 arg1) {
-    extern Font_800799b0 *g_Fonts[];
+    extern FontLayersRef *g_Fonts[];
 
     return g_Fonts[arg0 & 0xFFFF]->layers[arg1];
 }
 
 void Font_AddLayersToPool(u32 arg0, u8 arg1) {
     extern void ui_layer_list_insert_sorted(void *, void *, u8);
-    extern Font_800799e0 *g_Fonts[];
+    extern FontPoolInfo *g_Fonts[];
 
-    Font_800799e0 *f = g_Fonts[arg0 & 0xFFFF];
+    FontPoolInfo *f = g_Fonts[arg0 & 0xFFFF];
     u32 i;
     if (f->pool != NULL) {
         for (i = 0; i < f->count; i++) {
@@ -1445,14 +1319,14 @@ void Font_AddLayersToPool(u32 arg0, u8 arg1) {
     }
 }
 
-TextObj_80079a70 *Font_SetText(u16 arg0, char *arg1, u16 arg2, s16 arg3, s16 arg4) {
+FontSetTextLayer *Font_SetText(u16 arg0, char *arg1, u16 arg2, s16 arg3, s16 arg4) {
     extern void LayerPool_SetVisible(void *, void *, s32);
-    extern Font_80079a70 *g_Fonts[];
+    extern FontSetTextInfo *g_Fonts[];
 
-    Font_80079a70 *f = g_Fonts[arg0];
-    TextObj_80079a70 *o;
+    FontSetTextInfo *f = g_Fonts[arg0];
+    FontSetTextLayer *o;
     f->mask |= 1 << arg2;
-    f->pad84[arg2] = f->f1F;
+    f->solidState[arg2] = f->hasSolid;
     o = f->objs[arg2];
     o->verts = f->vertBuf + f->maxChars * arg2;
     o->idx = f->idxBuf + f->maxChars * arg2;
@@ -1460,7 +1334,7 @@ TextObj_80079a70 *Font_SetText(u16 arg0, char *arg1, u16 arg2, s16 arg3, s16 arg
     if (f->layer != NULL) {
         LayerPool_SetVisible(f->layer, f->objs[arg2], o->count != 0);
     }
-    if (f->f1F == 0) {
+    if (f->hasSolid == 0) {
         o->flags |= 1;
     }
     f->pos[arg2][0] = arg3;
@@ -1483,7 +1357,7 @@ void Font_SetLineOffsetFn(s32 arg0) {
 }
 
 void Font_SetLayerColour(u32 arg0, u16 arg1, u8 *arg2) {
-    extern Font_80079bc8 *g_Fonts[];
+    extern FontLayersRef *g_Fonts[];
 
     u8 *temp_v1 = (u8 *)g_Fonts[arg0 & 0xFFFF]->layers[arg1];
     temp_v1[0x2C] = arg2[0];
@@ -1515,18 +1389,18 @@ s32 FontFade_IsBusy(void *arg0) {
     return (*(s8 *)((s8 *)(arg0) + (1))) != 0;
 }
 
-s32 FontFade_GetFront(Arg_80079c64 *arg0) {
-    extern Font_80079c64 *g_Fonts[];
+s32 FontFade_GetFront(FontFadeArg *arg0) {
+    extern FontFadeLayers *g_Fonts[];
 
-    return g_Fonts[arg0->f8]->layers[arg0->f0 + arg0->f9];
+    return g_Fonts[arg0->font]->layers[arg0->front + arg0->layer];
 }
 
-s32 FontFade_GetBack(Arg_80079c9c *arg0) {
-    extern Font_80079c9c *g_Fonts[];
+s32 FontFade_GetBack(FontFadeArg *arg0) {
+    extern FontFadeLayers *g_Fonts[];
 
-    s32 a = arg0->f0 - 1;
-    u16 idx = arg0->f9 - a;
-    return g_Fonts[arg0->f8]->layers[idx];
+    s32 a = arg0->front - 1;
+    u16 idx = arg0->layer - a;
+    return g_Fonts[arg0->font]->layers[idx];
 }
 
 s32 FontGlow_NoOp(s32 arg0) {
@@ -1563,9 +1437,9 @@ u16 Font_GetSolidMaterial(u16 arg0, u8 arg1) {
 }
 
 u16 Font_GetAlphaMaterial(u16 arg0, u8 arg1) {
-    extern FontData_u32 *g_Fonts[];
+    extern FontAlphaMatInfo *g_Fonts[];
 
-    FontData_u32 *f = g_Fonts[arg0];
+    FontAlphaMatInfo *f = g_Fonts[arg0];
     u16 i;
     for (i = 0; i < 6; i++) {
         if (arg1 == (u8)(i + 1)) {
@@ -1600,12 +1474,12 @@ s16 Font_GetHeight(u32 arg0) {
 }
 
 s16 Font_GetLayerHeight(u32 arg0, u16 arg1) {
-    extern Font_80079eec *g_Fonts[];
+    extern FontHeightInfo *g_Fonts[];
 
-    Font_80079eec *temp_a2 = g_Fonts[arg0 & 0xFFFF];
+    FontHeightInfo *temp_a2 = g_Fonts[arg0 & 0xFFFF];
     void *temp_a1 = temp_a2->layers[arg1];
     void *temp_a0 = *(void **)((s8 *)temp_a1 + 0x10);
-    return (s16)(s32)((f32)(s16)(temp_a2->unk6 + (*(u16 *)((s8 *)temp_a0 + (*(u16 *)((s8 *)temp_a1 + 8)) * 4 - 2) - *(u16 *)((s8 *)temp_a0 + 2))) * (*(f32 *)((s8 *)temp_a1 + 0x28)));
+    return (s16)(s32)((f32)(s16)(temp_a2->textureHeight + (*(u16 *)((s8 *)temp_a0 + (*(u16 *)((s8 *)temp_a1 + 8)) * 4 - 2) - *(u16 *)((s8 *)temp_a0 + 2))) * (*(f32 *)((s8 *)temp_a1 + 0x28)));
 }
 
 s16 Font_GetLineAdvance(u32 arg0) {

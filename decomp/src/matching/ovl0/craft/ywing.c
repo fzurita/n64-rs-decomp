@@ -260,8 +260,9 @@ extern void Trails_Create(CraftSlot_u4 *, s32, void *);
 extern void craft_contrail_free(s32);
 extern void craft_contrail_reset(s32);
 
+extern CraftVars g_PlayerCraftVars[];
+
 void Ywing_Init(TurretVars *arg0, s32 arg1, s16 arg2) {
-    extern CraftVars g_PlayerCraftVars[];
 
     f32 health;
     CraftVars *cv;
@@ -321,7 +322,6 @@ void Ywing_Init(TurretVars *arg0, s32 arg1, s16 arg2) {
 void Ywing_Control(s32 *arg0, f32 arg1) {
     extern Bind24 g_CtrlBindings[];
     extern Pad6 g_PadStates[];
-    extern CraftVars g_PlayerCraftVars[];
 
     f32 accelStep;
     f32 speed;
@@ -629,7 +629,6 @@ void Ywing_FireLasers(s32 *arg0, s32 arg1, Vec3 *arg2) {
     extern s32 weapon_fire_projectile(s32, u16, void *, void *, u16, f32, f32);
     extern u8 FF_PlayEffect();
 extern Vec3 g_ywing_cockpit_gun_offsets[];
-    extern CraftVars g_PlayerCraftVars[];
     extern PlayerView g_Viewports[];
 
     Vec3 sp20;

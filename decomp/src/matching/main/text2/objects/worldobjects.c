@@ -3,8 +3,8 @@
 
 typedef struct {
     u16 baseType;
-    u8 f02;
-    u8 unk_03;
+    u8 flags;
+    u8 hiResOnly;
     u8 pad04[0x6C];
     s32 modelH;
     u8 pad74[0x18];
@@ -17,64 +17,64 @@ typedef struct {
 typedef struct {
     u8 pad00[0x23];
     u8 hiRes;
-} GameInfo_59360;
+} GameInfo;
 typedef struct {
     u16 type;
     u16 pad_0x02[2];
     u16 id;
     u8 pad_0x08[0x82];
-    u16 f_0x8a;
+    u16 side;
 } ActorVars;
 typedef struct {
-    u16 f_0x0;
+    u16 baseType;
     u8 pad_2[4];
-    u16 f_0x6;
-} UnkInner;
+    u16 objId;
+} SpawnAltActor;
 typedef struct {
     u8 pad_0[0xc];
-    UnkInner *f_0xc;
-} UnkObj;
+    SpawnAltActor *cloneParam;
+} SpawnAltParams;
 typedef struct {
-    u16 f_0x0;
+    u16 baseType;
     u8 pad_2;
-    u8 f_0x3;
+    u8 hiResOnly;
     u8 pad_4[0x3c];
-    s32 f_0x40;
+    s32 genStageFlag;
     u8 pad_44[0x28];
-    s32 f_0x6c;
+    s32 shieldRemoveWhenFar;
     u8 pad_70[0x18];
-    s32 f_0x88;
-} UnkObj_u3;
+    s32 removeWhenFar;
+} ActorStageInfo;
 typedef struct {
-    u16 f_0x0;
+    u16 baseType;
     u8 pad_2[0x32];
-    s32 f_0x34;
-    s32 f_0x38;
-    s32 f_0x3c;
+    s32 genValidateFlag;
+    s32 genValidateCounter;
+    s32 genCounterMin;
     u8 pad_40[0x20];
-    s32 f_0x60;
-    s32 f_0x64;
-    s32 f_0x68;
-} UnkObj_u4;
+    s32 validateFlag;
+    s32 validateCounter;
+    s32 counterMin;
+} ActorSpawnCond;
 typedef struct {
-    s32 f_0x0;
-    s32 f_0x4;
-    s32 f_0x8;
+    s32 modCount;
+    s32 modDelta;
+    s32 setFlag;
     u8 pad_c[3];
-    u8 f_0xf;
-} Action;
+    u8 setFlagTo;
+} ActorOutcome;
 typedef struct {
-    u16 f_0x0;
+    u16 baseType;
     u8 pad_2[0x26];
-    s32 f_0x28;
-    s32 f_0x2c;
-    s32 f_0x30;
+    s32 validateFlag;
+    s32 validateCounter;
+    s32 counterMin;
     u8 pad_34[4];
-    Action act[3];
-} UnkObj_u7;
+    ActorOutcome outcomes[3];
+} ActorEventData;
 
 extern s32 k_world_obj_level6_tint;
-extern GameInfo_59360 g_GameInfo;
+extern GameInfo g_GameInfo;
 extern s32 g_CurrentLevelId;
 extern LevelActorTable *g_TrigGrid;
 extern u8 g_ActorModelLoaded[0x53];
@@ -134,7 +134,7 @@ s32 Actor_LoadModels(void) {
         u8 whole;
         u32 type;
 
-        if (rec->unk_03 != 0 && !g_GameInfo.hiRes) {
+        if (rec->hiResOnly != 0 && !g_GameInfo.hiRes) {
             continue;
         }
         tint = NULL;
@@ -479,7 +479,7 @@ u16 Actor_Spawn(ActorVars *vars) {
 
     switch (vars->type) {
         case 0x14:
-            id = actor_create(Destroyable_Handler, vars, (((3 - vars->f_0x8a) << 6) | 1) & 0xFFC1, 0x28);
+            id = actor_create(Destroyable_Handler, vars, (((3 - vars->side) << 6) | 1) & 0xFFC1, 0x28);
             break;
         case 0x0C:
         case 0x12:
@@ -591,7 +591,7 @@ u16 Actor_Spawn(ActorVars *vars) {
     return id;
 }
 
-u16 Actor_SpawnAlt(UnkObj *arg0) {
+u16 Actor_SpawnAlt(SpawnAltParams *arg0) {
     extern s32 ovl0_TieFighter_Handler_ref;
     extern s32 ovl0_Shuttle_Handler_ref;
     extern s32 ovl0_Yacht_Handler_ref;
@@ -600,7 +600,7 @@ u16 Actor_SpawnAlt(UnkObj *arg0) {
 
     f32 sp10;
     u16 id = 0xFFFF;
-    switch (arg0->f_0xc->f_0x0) {
+    switch (arg0->cloneParam->baseType) {
     case 0x0c:
     case 0x12:
     case 0x13:
@@ -629,17 +629,17 @@ u16 Actor_SpawnAlt(UnkObj *arg0) {
     }
     sp10 = 1.0f / 30.0f;
     if (id != 0xFFFF) {
-        arg0->f_0xc->f_0x6 = id;
+        arg0->cloneParam->objId = id;
         actor_send_msg(id, 3, &sp10);
     }
     return id;
 }
 
-s32 Actor_GetStageCount(UnkObj_u3 *arg0) {
-    if (g_ExpansionPakPresent == 0 && arg0->f_0x3 != 0) {
+s32 Actor_GetStageCount(ActorStageInfo *arg0) {
+    if (g_ExpansionPakPresent == 0 && arg0->hiResOnly != 0) {
         return 0;
     }
-    switch (arg0->f_0x0) {
+    switch (arg0->baseType) {
     case 0x00:
     case 0x14:
     case 0x18:
@@ -685,24 +685,24 @@ s32 Actor_GetStageCount(UnkObj_u3 *arg0) {
     case 0x4a:
     case 0x4d:
     case 0x50:
-        return (arg0->f_0x88 != 0) ? 1 : 2;
+        return (arg0->removeWhenFar != 0) ? 1 : 2;
     case 0x33:
     case 0x36:
     case 0x44:
     case 0x4b:
     case 0x4f:
-        return (arg0->f_0x6c != 0) ? 1 : 2;
+        return (arg0->shieldRemoveWhenFar != 0) ? 1 : 2;
     case 0x32:
-        return (arg0->f_0x6c != 0) ? 1 : 2;
+        return (arg0->shieldRemoveWhenFar != 0) ? 1 : 2;
     case 0x19:
-        return (arg0->f_0x40 != 0) ? 1 : 2;
+        return (arg0->genStageFlag != 0) ? 1 : 2;
     default:
         return 0;
     }
 }
 
-s32 level_obj_check_spawn_cond(UnkObj_u4 *arg0) {
-    switch (arg0->f_0x0) {
+s32 level_obj_check_spawn_cond(ActorSpawnCond *arg0) {
+    switch (arg0->baseType) {
     case 0x0c:
     case 0x0d:
     case 0x0e:
@@ -751,18 +751,18 @@ s32 level_obj_check_spawn_cond(UnkObj_u4 *arg0) {
     case 0x4f:
     case 0x50:
     case 0x52:
-        if (arg0->f_0x60 != 0 && g_ScriptFlags[arg0->f_0x60 - 1] == 0) {
+        if (arg0->validateFlag != 0 && g_ScriptFlags[arg0->validateFlag - 1] == 0) {
             return 0;
         }
-        if (arg0->f_0x64 != 0 && g_GameCounters[arg0->f_0x64 - 1] < arg0->f_0x68) {
+        if (arg0->validateCounter != 0 && g_GameCounters[arg0->validateCounter - 1] < arg0->counterMin) {
             return 0;
         }
         return 1;
     case 0x19:
-        if (arg0->f_0x34 != 0 && g_ScriptFlags[arg0->f_0x34 - 1] == 0) {
+        if (arg0->genValidateFlag != 0 && g_ScriptFlags[arg0->genValidateFlag - 1] == 0) {
             return 0;
         }
-        if (arg0->f_0x38 != 0 && g_GameCounters[arg0->f_0x38 - 1] < arg0->f_0x3c) {
+        if (arg0->genValidateCounter != 0 && g_GameCounters[arg0->genValidateCounter - 1] < arg0->genCounterMin) {
             return 0;
         }
         return 1;
@@ -787,20 +787,20 @@ void Actor_ApplyFlags(s32 arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5)
     }
 }
 
-void Actor_ApplyEventResult(UnkObj_u7 *arg0, u8 arg1) {
-    Action *act;
-    switch (arg0->f_0x0) {
+void Actor_ApplyEventResult(ActorEventData *arg0, u8 arg1) {
+    ActorOutcome *act;
+    switch (arg0->baseType) {
     case 0x18:
-        act = &arg0->act[0];
-        if (arg0->f_0x28 != 0 && g_ScriptFlags[arg0->f_0x28 - 1] == 0) {
+        act = &arg0->outcomes[0];
+        if (arg0->validateFlag != 0 && g_ScriptFlags[arg0->validateFlag - 1] == 0) {
             return;
         }
-        if (arg0->f_0x2c != 0 && g_GameCounters[arg0->f_0x2c - 1] < arg0->f_0x30) {
+        if (arg0->validateCounter != 0 && g_GameCounters[arg0->validateCounter - 1] < arg0->counterMin) {
             return;
         }
         break;
     case 0x19:
-        act = &arg0->act[1];
+        act = &arg0->outcomes[1];
         break;
     default:
         return;
@@ -808,10 +808,10 @@ void Actor_ApplyEventResult(UnkObj_u7 *arg0, u8 arg1) {
     if (arg1 != 1) {
         act++;
     }
-    if (act->f_0x0 != 0) {
-        g_GameCounters[act->f_0x0 - 1] += act->f_0x4;
+    if (act->modCount != 0) {
+        g_GameCounters[act->modCount - 1] += act->modDelta;
     }
-    if (act->f_0x8 != 0) {
-        g_ScriptFlags[act->f_0x8 - 1] = act->f_0xf;
+    if (act->setFlag != 0) {
+        g_ScriptFlags[act->setFlag - 1] = act->setFlagTo;
     }
 }

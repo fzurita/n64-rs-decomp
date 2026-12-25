@@ -40,7 +40,7 @@ typedef struct {
     s32 condFlag;
     s32 condCounter;
     s32 condCount;
-    u8 pad6C[4];
+    s32 health;
     s32 ev70;
     s32 ev74;
     s32 ev78;
@@ -56,6 +56,10 @@ typedef struct {
     s32 side;
     s32 inRadarList;
     s32 targetMode;
+    s32 cone;
+    s32 range;
+    s32 playerCone;
+    f32 playerRange;
 } TrooperActor;
 typedef struct {
     u8 *name;
@@ -92,7 +96,7 @@ typedef struct {
     u16 sideNode;
     u16 radarNode;
     f32 moveSpeed;
-    u8 pad5C[4];
+    f32 trackSpeed;
     s16 kind;
     s16 animFrame;
     s16 state;
@@ -137,45 +141,14 @@ typedef struct {
     f32 y;
     f32 z;
     u8 pad[0x24];
-} Transform_800da2b0;
+} TrooperGunFrame;
 typedef struct {
-    Transform_800da2b0 tf;
+    TrooperGunFrame tf;
     u8 pad30[8];
-    void *unk38;
+    AiRec *ai;
     u8 pad3C[8];
-    f32 unk44;
-} Obj_800da2b0;
-typedef struct {
-    u8 pad0[4];
-    Obj_800da2b0 *unk4;
-} Wrapper_800da2b0;
-typedef struct {
-    u8 pad0[0x6C];
-    u8 unk6C[0x24];
-    f32 unk90;
-    u8 pad94[0x0C];
-    s32 unkA0;
-    u8 padA4[0x08];
-    s32 unkAC;
-    s32 unkB0;
-    s32 unkB4;
-    f32 unkB8;
-} Sub_800da3d0;
-typedef struct {
-    u8 pad0[0x34];
-    Sub_800da3d0 *unk34;
-    s32 unk38;
-    u8 pad3C[0x1C];
-    f32 unk58;
-    f32 unk5C;
-    s16 unk60;
-    u8 pad62[2];
-    s16 unk64;
-} Obj_800da3d0;
-typedef struct {
-    u8 pad0[4];
-    Obj_800da3d0 *unk4;
-} Wrapper_800da3d0;
+    f32 scale;
+} TrooperGunVars;
 
 extern u8 g_InFrontend;
 extern u8 g_ExpansionPakPresent;
@@ -247,10 +220,10 @@ extern f64 fabs(f64);
 extern void ai_turn_toward_lead_target(void *, void *, f32, f32);
 extern s32 ai_check_line_of_fire(void *, void *, s32, f32 *);
 extern u16 ai_fire_projectile(void *, s32, void *, void *, s32, f32, f32);
-extern s32 Ai_InitHealth(s32, void *, void *);
-extern s32 ai_target_cone_init(s32, s32, s32, s32, f32);
-s32 Trooper_GunCallback(Wrapper_800da2b0 *arg0);
-void Trooper_OnAiReset(Wrapper_800da3d0 *arg0);
+extern s32 Ai_InitHealth(AiRec *, void *, void *);
+extern s32 ai_target_cone_init(AiRec *, s32, s32, s32, f32);
+s32 Trooper_GunCallback(GameObj *arg0);
+void Trooper_OnAiReset(GameObj *arg0);
 
 static __inline__ void call_4674(TrooperVars *obj, f32 a, f32 b, f32 c, f32 d, s32 (*fn)(GameObj *), s32 e, f32 f, f32 g, f32 k) {
     extern void ai_set_weapon_slot(AiRec *, f32, f32, f32, f32, s32 (*)(GameObj *), s32, f32, f32, f32);
@@ -597,39 +570,39 @@ s32 Trooper_Handler(GameObj *obj, u16 msg, void *data) {
     return 1;
 }
 
-s32 Trooper_GunCallback(Wrapper_800da2b0 *arg0) {
+s32 Trooper_GunCallback(GameObj *arg0) {
     extern s32 sndAddEmitter(s32, void *, void *, f32, f32, s32, s32, s32, s32);
 
-    Obj_800da2b0 *s0 = arg0->unk4;
-    Transform_800da2b0 sp28;
+    TrooperGunVars *s0 = (TrooperGunVars *)arg0->data;
+    TrooperGunFrame sp28;
     f32 sp58;
     u8 res;
 
     sp28 = s0->tf;
-    sp28.y -= s0->unk44 * 2.4f;
-    ai_turn_toward_lead_target(s0->unk38, &sp28, 10.0f, 45.0f);
-    res = ai_check_line_of_fire(s0->unk38, &sp28, 0, &sp58);
+    sp28.y -= s0->scale * 2.4f;
+    ai_turn_toward_lead_target(s0->ai, &sp28, 10.0f, 45.0f);
+    res = ai_check_line_of_fire(s0->ai, &sp28, 0, &sp58);
     if (res == 1) {
-        ai_fire_projectile(s0->unk38, 6, &sp28, &g_trooper_shot_spread, res, 10.0f, sp58);
+        ai_fire_projectile(s0->ai, 6, &sp28, &g_trooper_shot_spread, res, 10.0f, sp58);
         sndAddEmitter(0, s0, (u8 *)s0 + 0x24, 12.0f, 0.8f, 0, 0x1C, 0x6E, 0x28);
     }
     return 0;
 }
 
-void Trooper_OnAiReset(Wrapper_800da3d0 *arg0) {
-    extern void Ai_SetMode(s32, s32);
-    extern s32 ai_set_weapon_slot(s32, f32, f32, f32, f32, void *, s32, f32, f32, f32);
+void Trooper_OnAiReset(GameObj *arg0) {
+    extern void Ai_SetMode(AiRec *, s32);
+    extern s32 ai_set_weapon_slot(AiRec *, f32, f32, f32, f32, void *, s32, f32, f32, f32);
 
-    Obj_800da3d0 *s0 = arg0->unk4;
+    TrooperVars *s0 = arg0->data;
 
-    s0->unk64 = 0;
-    s0->unk58 = s0->unk34->unk90;
-    s0->unk5C = 10.0f;
-    Ai_InitHealth(s0->unk38, s0->unk34->unk6C, s0->unk34);
-    Ai_SetMode(s0->unk38, s0->unk34->unkA0);
-    if (s0->unk60 == 0) {
-        Sub_800da3d0 *p = (Sub_800da3d0 *)((u32)(g_Difficulty * 4) + (u32)s0->unk34);
-        ai_target_cone_init(s0->unk38, p->unkAC, p->unkB0, p->unkB4, p->unkB8);
-        ai_set_weapon_slot(s0->unk38, 1.0f, 0.0f, 1.0f, 0.0f, (void *)&Trooper_GunCallback, 0, 10.0f, 15.0f, 0.0f);
+    s0->state = 0;
+    s0->moveSpeed = s0->actor->splineSpeed;
+    s0->trackSpeed = 10.0f;
+    Ai_InitHealth(s0->ai, &s0->actor->health, s0->actor);
+    Ai_SetMode(s0->ai, s0->actor->side);
+    if (s0->kind == 0) {
+        TrooperActor *p = (TrooperActor *)((u32)(g_Difficulty * 4) + (u32)s0->actor);
+        ai_target_cone_init(s0->ai, p->cone, p->range, p->playerCone, p->playerRange);
+        ai_set_weapon_slot(s0->ai, 1.0f, 0.0f, 1.0f, 0.0f, (void *)&Trooper_GunCallback, 0, 10.0f, 15.0f, 0.0f);
     }
 }

@@ -22,6 +22,8 @@ extern OSIoMesg viRetraceMsg;
 extern OSIoMesg viCounterMsg;
 
 static void viMgrMain(void* arg);
+extern u16 __osViRetrace;
+
 void osCreateViManager(OSPri pri) {
     u32 savedMask;
     OSPri oldPri;
@@ -80,7 +82,6 @@ static void viMgrMain(void* arg) {
     __OSViContext* vc;
     OSDevMgr* dm;
     OSIoMesg* mb;
-    extern u16 __osViRetrace;
     s32 first;
     u32 count;
 

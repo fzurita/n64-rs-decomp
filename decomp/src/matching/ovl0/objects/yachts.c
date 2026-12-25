@@ -197,9 +197,10 @@ extern void ai_path_trigger_pitch_up(s32);
 extern void ai_path_set_speed(s32, f32, f32, f32, s32);
 extern void ai_path_apply_impulse(s32, Vec3f *);
 
+extern void Ai_SetMode(s32, s32);
+
 void Yacht_OnAiReset(GameObj *arg0, s32 arg1, SpawnAltParams *arg2) {
     extern s32 Rand_Next(void);
-    extern void Ai_SetMode(s32, s32);
 
     YachtVars *vars = arg0->data;
     YachtActor *actor = vars->actor;
@@ -276,7 +277,6 @@ void Yacht_UpdateBob(ArgC6 *arg0, f32 arg1) {
 
 s32 Yacht_Handler(GameObj *arg0, u16 arg1, void *arg2) {
     extern s16 Rand_Next(void);
-    extern void Ai_SetMode(s32, s32);
 
     YachtVars *yacht = arg0->data;
     Vec3f p;

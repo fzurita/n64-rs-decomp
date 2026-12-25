@@ -4,8 +4,8 @@
 typedef struct {
     u16 next;
     u16 prev;
-    s32 unk4;
-    void *unk8;
+    s32 def;
+    void *block;
 } NodeC;
 typedef struct {
     void *mip[8];
@@ -86,8 +86,8 @@ typedef struct {
     ModelDef *def;
     HobFile *block;
 } ModelDirEntry;
-typedef struct { u8 name[0x38]; u16 flags; } ModelDef_8004e608;
-typedef struct { u16 next; u16 pad; ModelDef_8004e608 *def; u32 unk8; } DirEntry_8004e608;
+typedef struct { u8 name[0x38]; u16 flags; } ModelDefLookup;
+typedef struct { u16 next; u16 pad; ModelDefLookup *def; u32 block; } DirEntryLookup;
 typedef struct DrawNode DrawNode;
 struct DrawNode {
     DrawNode *next;
@@ -103,8 +103,8 @@ struct InstNode {
     InstNode *sibling;
     InstNode *next;
     DrawNode *draws;
-    s32 unk14;
-    s32 unk18;
+    s32 flags;
+    s32 extra;
     f32 local[12];
 };
 typedef struct {
@@ -134,54 +134,50 @@ typedef struct {
     ModelAsset *asset;
     u32 pad4;
     u16 flags;
-    u8 unkA;
-    u8 unkB;
+    u8 lod;
+    u8 sphereSlot;
 } ModelInst;
-typedef struct { u8 pad0[8]; void *polys; } HalMesh_8004eb9c;
+typedef struct { u8 pad0[8]; void *polys; } CloneHalMesh;
 typedef struct {
     void *prev;
     void *next;
     u32 f8;
     u32 flags;
     u8 pad10[0x10];
-    HalMesh_8004eb9c *prims;
-} HalObj_8004eb9c;
+    CloneHalMesh *prims;
+} CloneHalObj;
 typedef struct {
     void *next;
     void *prev;
     void *parent;
     void *children;
-    HalObj_8004eb9c *objects;
-    u32 unk14;
+    CloneHalObj *objects;
+    u32 flags;
     u8 pad18[0x34];
-} HalNode_8004eb9c;
-typedef struct { u16 numNodes; u16 pad; HalObj_8004eb9c *obj[1]; } Lod_8004eb9c;
-typedef struct { u8 name[0x18]; Lod_8004eb9c *lod[4]; u8 pad28[0x10]; u16 flags; } ModelDef_8004eb9c;
+} CloneHalNode;
+typedef struct { u16 numNodes; u16 pad; CloneHalObj *obj[1]; } CloneLodList;
+typedef struct { u8 name[0x18]; CloneLodList *lod[4]; u8 pad28[0x10]; u16 flags; } CloneModelDef;
 typedef struct {
-    ModelDef_8004eb9c *def;
+    CloneModelDef *def;
     void *lodDist;
     u16 flags;
     u8 lod;
     u8 sphereSlot;
-    HalNode_8004eb9c node;
-    HalObj_8004eb9c obj;
-} ModelInst_8004eb9c;
-typedef struct { u16 next; u16 pad; ModelDef_8004eb9c *def; u32 unk8; } DirEntry_8004eb9c;
-typedef struct { u8 pad[0xC]; u32 flags; } HalObj_8004f000;
-typedef struct { u16 numNodes; u16 pad; HalObj_8004f000 *obj[1]; } Lod_8004f000;
-typedef struct { u8 pad0[0x18]; Lod_8004f000 *lod[4]; u8 pad28[0x12]; u16 refCount; } ModelDef_8004f000;
-typedef struct { ModelDef_8004f000 *def; void *lodDist; u16 flags; u8 lod; u8 sphereSlot; } ModelInst_8004f000;
-typedef struct { u8 pad[0xC]; u32 flags; } HalObj_8004f1dc;
-typedef struct { u16 numNodes; u16 pad; HalObj_8004f1dc *obj[1]; } Lod_8004f1dc;
-typedef struct { u8 pad0[0x18]; Lod_8004f1dc *lod[4]; u8 pad28[0x10]; u16 flags; } ModelDef_8004f1dc;
-typedef struct { ModelDef_8004f1dc *def; } ModelInst_8004f1dc;
-typedef struct { u16 next; u16 pad; ModelDef_8004f1dc *def; u32 unk8; } DirEntry_8004f1dc;
-typedef struct { u8 name[0x38]; u16 flags; } ModelDef_8004f3b0;
-typedef struct { u16 next; u16 pad; ModelDef_8004f3b0 *def; u32 unk8; } DirEntry_8004f3b0;
-typedef struct DrawNode_u9 DrawNode_u9;
-struct DrawNode_u9 {
-    DrawNode_u9 *next;
-    DrawNode_u9 *prev;
+    CloneHalNode node;
+    CloneHalObj obj;
+} CloneModelInst;
+typedef struct { u16 next; u16 pad; CloneModelDef *def; u32 block; } CloneDirEntry;
+typedef struct { u8 pad[0xC]; u32 flags; } ChunkHalObj;
+typedef struct { u16 numNodes; u16 pad; ChunkHalObj *obj[1]; } ChunkLodList;
+typedef struct { u8 pad0[0x18]; ChunkLodList *lod[4]; u8 pad28[0x12]; u16 refCount; } DestroyModelDef;
+typedef struct { DestroyModelDef *def; void *lodDist; u16 flags; u8 lod; u8 sphereSlot; } DestroyModelInst;
+typedef struct { u8 pad0[0x18]; ChunkLodList *lod[4]; u8 pad28[0x10]; u16 flags; } EvictModelDef;
+typedef struct { EvictModelDef *def; } EvictModelInst;
+typedef struct { u16 next; u16 pad; EvictModelDef *def; u32 block; } EvictDirEntry;
+typedef struct LodDrawNode LodDrawNode;
+struct LodDrawNode {
+    LodDrawNode *next;
+    LodDrawNode *prev;
     void *data;
     u8 padC[0x50];
 };
@@ -190,7 +186,7 @@ struct PartNode {
     PartNode *next;
     PartNode *prev;
     u8 pad8[8];
-    DrawNode_u9 *draws;
+    LodDrawNode *draws;
     u8 pad14[0x38];
 };
 typedef struct {
@@ -206,15 +202,15 @@ typedef struct {
     u16 flags;
     u16 pad3A;
     u32 frame;
-} ModelDef_u9;
+} DrawModelDef;
 typedef struct {
-    ModelDef_u9 *def;
+    DrawModelDef *def;
     f32 *lodDists;
     u16 flags;
     u8 lod;
     u8 slot;
     PartNode parts[1];
-} ModelInst_u9;
+} DrawModelInst;
 typedef struct {
     u16 count;
     u16 maxMeshes;
@@ -231,76 +227,76 @@ typedef struct {
     u32 f3C;
     u32 f40;
     f32 f44;
-} ModelDef_u10;
+} ScaledModelDef;
 typedef struct MeshNode {
     struct MeshNode *next;
     struct MeshNode *prev;
     s32 mesh;
     u8 padC[0x50];
 } MeshNode;
-typedef struct PartNode_u10 {
-    struct PartNode_u10 *next;
-    struct PartNode_u10 *prev;
+typedef struct ScaledPartNode {
+    struct ScaledPartNode *next;
+    struct ScaledPartNode *prev;
     u8 pad8[8];
     MeshNode *meshes;
     u8 pad14[0x38];
-} PartNode_u10;
+} ScaledPartNode;
 typedef struct {
-    ModelDef_u10 *def;
+    ScaledModelDef *def;
     f32 *lodDists;
     u16 flags;
     u8 lod;
     u8 fB;
-    PartNode_u10 parts[1];
-} ModelInst_u10;
+    ScaledPartNode parts[1];
+} ScaledModelInst;
 typedef struct {
-    PartNode_u10 *head;
+    ScaledPartNode *head;
     u8 pad4[0x24];
     f32 f28;
 } DrawList;
 typedef struct {
     f32 m[12];
 } Mtx3x4;
-typedef struct Node4C {
+typedef struct HardpointNode {
     u8 pad0[8];
-    struct Node4C *parent;
+    struct HardpointNode *parent;
     u8 padC[0x10];
     Mtx3x4 mtx;
-} Node4C;
-typedef struct { void *hdr; u8 pad4[8]; Node4C nodes[1]; } ModelObj;
+} HardpointNode;
+typedef struct { void *hdr; u8 pad4[8]; HardpointNode nodes[1]; } ModelObj;
 typedef struct {
     void *ptr;
-    s32 unk4;
-    s32 unk8;
+    s32 name0;
+    s32 name1;
 } TableC;
 typedef struct SubMesh {
     struct SubMesh *next;
-    u8 *unk4;
-    u8 *unk8;
+    u8 *prev;
+    u8 *polys;
     u32 count;
 } SubMesh;
 typedef struct Mesh {
     struct Mesh *next;
-    u8 *unk4;
-    s32 unk8;
+    u8 *prev;
+    s32 parent;
     u32 flags;
     u8 pad10[0x10];
     SubMesh *sub;
-    u8 *unk24;
-    u8 *unk28;
+    u8 *verts;
+    u8 *normals;
 } Mesh;
 typedef struct Node {
     struct Node *next;
-    u32 unk4;
-    u32 unk8;
+    u32 prev;
+    u32 parent;
     struct Node *child;
-    u32 unk10;
+    u32 objects;
     u8 pad14[8];
     u8 mtx[0x30];
     u32 flags;
     f32 px, py, pz;
     f32 rx, ry, rz;
-    u8 unk68[0x10];
+    u8 quat[0x10];
     f32 tx, ty, tz;
 } Node;
 typedef struct {
@@ -363,18 +359,18 @@ typedef struct {
 } EntryA;
 typedef struct {
     u8 pad0[0x14];
-    s32 *unk14;
+    s32 *skeleton;
     u8 pad18[0x10];
-    EntryA *unk28;
+    EntryA *nodeNames;
 } Header;
 typedef struct {
     Header *hdr;
     u8 pad4[8];
     u8 slots[1][0x4C];
-} Container_u20;
-typedef struct { s32 id; u8 name[8]; } Named_80050d5c;
-typedef struct { u8 pad[0x2C]; Named_80050d5c *list; } Def_80050d5c;
-typedef struct { Def_80050d5c *def; } Inst_80050d5c;
+} NodeLookupInst;
+typedef struct { s32 id; u8 name[8]; } ModelTagEntry;
+typedef struct { u8 pad[0x2C]; ModelTagEntry *list; } TagModelDef;
+typedef struct { TagModelDef *def; } TagModelInst;
 typedef struct {
     u32 f0;
     u32 f4;
@@ -385,21 +381,21 @@ typedef struct {
         } parts;
         u32 word;
     } matWord;
-} Poly_80050e04;
-typedef struct Mesh_80050e04 {
-    struct Mesh_80050e04 *next;
+} MatHalPoly;
+typedef struct MatHalMesh {
+    struct MatHalMesh *next;
     u32 f4;
-    Poly_80050e04 *polys;
+    MatHalPoly *polys;
     s32 count;
-} Mesh_80050e04;
-typedef struct { u8 pad[0x20]; Mesh_80050e04 *mesh; } Obj_80050e04;
-typedef struct Node_80050f28 {
-    struct Node_80050f28 *next;
-    u32 unk4;
-    u32 unk8;
-    struct Node_80050f28 *child;
-    s32 unk10;
-} Node_80050f28;
+} MatHalMesh;
+typedef struct { u8 pad[0x20]; MatHalMesh *mesh; } MatHalObj;
+typedef struct ColorHalNode {
+    struct ColorHalNode *next;
+    u32 prev;
+    u32 parent;
+    struct ColorHalNode *child;
+    s32 objects;
+} ColorHalNode;
 
 extern u16 g_hob_hash_tail_next;
 extern u16 g_hob_hash_free_head;
@@ -438,7 +434,7 @@ void hob_mesh_list_relocate(Mesh *arg0, s32 arg1, s32 arg2, u16 *arg3, TableC *a
 void hob_node_tree_relocate(Node *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 void hob_mesh_scale_vertex_colors(HalObj *arg0, ColorScale *arg1);
 void Particle_UncacheModelNodes(void *arg0);
-void hob_node_tree_scale_colors(Node_80050f28 *arg0, s32 arg1);
+void hob_node_tree_scale_colors(ColorHalNode *arg0, s32 arg1);
 void hob_mesh_list_set_flags(void *arg0, s32 arg1, s32 arg2);
 
 void hob_model_init(void) {
@@ -723,7 +719,7 @@ void hob_model_load(char *arg0, void *arg1, u16 arg2, u32 arg3) {
 }
 
 static inline s32 lookup(u8 *name) {
-    extern DirEntry_8004e608 g_hob_hash_nodes[];
+    extern DirEntryLookup g_hob_hash_nodes[];
     extern u16 g_hob_hash_buckets[25];
 
     s32 sum = 0;
@@ -822,8 +818,8 @@ void *hob_inst_create(u8 *arg0) {
         g_hob_hash_nodes[idx].asset->refCount++;
         inst->asset = g_hob_hash_nodes[idx].asset;
         inst->pad4 = 0;
-        inst->unkA = 0;
-        inst->unkB = 0;
+        inst->lod = 0;
+        inst->sphereSlot = 0;
 
         nodes = (InstNode *)(inst + 1);
         draws = (DrawNode *)(nodes + tree->numNodes);
@@ -860,8 +856,8 @@ void *hob_inst_create(u8 *arg0) {
             }
 
             src = tree->nodes[i].src;
-            nodes[i].unk14 = src->unk14;
-            nodes[i].unk18 = src->unk18;
+            nodes[i].flags = src->flags;
+            nodes[i].extra = src->extra;
             c_memcpy(nodes[i].local, src->local, 0x30);
 
             if (*drawSrc != NULL) {
@@ -887,11 +883,11 @@ void *hob_inst_create(u8 *arg0) {
     return NULL;
 }
 
-ModelInst_8004eb9c *hob_inst_create_cloned_mesh(u8 *name) {
+CloneModelInst *hob_inst_create_cloned_mesh(u8 *name) {
     extern void *heap_alloc(u32, s32);
     extern void node_pending_pair_clear(void *);
     extern void c_memcpy(void *, void *, u32);
-    extern DirEntry_8004eb9c g_hob_hash_nodes[];
+    extern CloneDirEntry g_hob_hash_nodes[];
     extern u16 g_hob_hash_buckets[25];
 
     s32 sum = 0;
@@ -919,8 +915,8 @@ ModelInst_8004eb9c *hob_inst_create_cloned_mesh(u8 *name) {
     }
     if (e != 0xFFFF) {
         u8 *src = (u8 *)g_hob_hash_nodes[e].def->lod[0]->obj[0];
-        ModelInst_8004eb9c *in = heap_alloc(((u32 *)src)[-1] + 0x58, 0);
-        HalObj_8004eb9c *obj = &in->obj;
+        CloneModelInst *in = heap_alloc(((u32 *)src)[-1] + 0x58, 0);
+        CloneHalObj *obj = &in->obj;
         c_memcpy(obj, src, ((u32 *)src)[-1]);
         in->def = g_hob_hash_nodes[e].def;
         in->obj.flags &= ~8;
@@ -933,10 +929,10 @@ ModelInst_8004eb9c *hob_inst_create_cloned_mesh(u8 *name) {
         in->node.next = NULL;
         in->node.prev = NULL;
         in->node.objects = obj;
-        in->node.unk14 = 0;
+        in->node.flags = 0;
         in->obj.next = NULL;
         in->obj.prev = NULL;
-        in->obj.prims = (HalMesh_8004eb9c *)((u8 *)&in->obj + ((u8 *)in->obj.prims - src));
+        in->obj.prims = (CloneHalMesh *)((u8 *)&in->obj + ((u8 *)in->obj.prims - src));
         in->obj.prims->polys = (void *)((u8 *)&in->obj + ((u8 *)in->obj.prims->polys - src));
         node_pending_pair_clear(obj);
         return in;
@@ -998,22 +994,22 @@ void hob_inst_tint_vertex_colors(void *arg0, void *arg1) {
     }
 }
 
-void hob_inst_destroy(ModelInst_8004f000 *inst) {
-    extern u8 desc_chunk_list_append(HalObj_8004f000 *);
+void hob_inst_destroy(DestroyModelInst *inst) {
+    extern u8 desc_chunk_list_append(ChunkHalObj *);
     extern u8 *g_hob_inst_pool;
     extern u8 g_hob_inst_free_stack[];
     extern u8 g_hob_slot_free_stack[];
 
-    ModelDef_8004f000 *def = inst->def;
+    DestroyModelDef *def = inst->def;
     if ((inst->flags & 0x1000) == 0) {
         def->refCount--;
         if (def->refCount == 0) {
             s32 lod;
             for (lod = 0; lod < 4 && def->lod[lod] != NULL; lod++) {
-                HalObj_8004f000 **entry = def->lod[lod]->obj;
+                ChunkHalObj **entry = def->lod[lod]->obj;
                 s32 n;
                 for (n = def->lod[lod]->numNodes; n > 0; n--) {
-                    HalObj_8004f000 *obj;
+                    ChunkHalObj *obj;
                     while ((obj = *entry) != NULL) {
                         if (obj->flags & 0x10) {
                             desc_chunk_list_append(obj);
@@ -1039,15 +1035,15 @@ void hob_inst_destroy(ModelInst_8004f000 *inst) {
     }
 }
 
-static inline void uncache_def(ModelDef_8004f1dc *def) {
-    extern u8 desc_chunk_list_append(HalObj_8004f1dc *);
+static inline void uncache_def(EvictModelDef *def) {
+    extern u8 desc_chunk_list_append(ChunkHalObj *);
 
     s32 lod;
     for (lod = 0; lod < 4 && def->lod[lod] != NULL; lod++) {
-        HalObj_8004f1dc **entry = def->lod[lod]->obj;
+        ChunkHalObj **entry = def->lod[lod]->obj;
         s32 n;
         for (n = def->lod[lod]->numNodes; n > 0; n--) {
-            HalObj_8004f1dc *obj;
+            ChunkHalObj *obj;
             while ((obj = *entry) != NULL) {
                 if (obj->flags & 0x10) {
                     desc_chunk_list_append(obj);
@@ -1060,8 +1056,8 @@ static inline void uncache_def(ModelDef_8004f1dc *def) {
     }
 }
 
-void hob_model_evict_chunks(ModelInst_8004f1dc *arg0) {
-    extern DirEntry_8004f1dc g_hob_hash_nodes[];
+void hob_model_evict_chunks(EvictModelInst *arg0) {
+    extern EvictDirEntry g_hob_hash_nodes[];
     extern u16 g_hob_hash_buckets[25];
 
     if (arg0 == NULL) {
@@ -1069,7 +1065,7 @@ void hob_model_evict_chunks(ModelInst_8004f1dc *arg0) {
         for (b = 0; b < 25; b++) {
             s32 e = g_hob_hash_buckets[b];
             while (e != 0xFFFF) {
-                ModelDef_8004f1dc *def = g_hob_hash_nodes[e].def;
+                EvictModelDef *def = g_hob_hash_nodes[e].def;
                 if ((def->flags & 2) == 0) {
                     uncache_def(def);
                 }
@@ -1081,12 +1077,12 @@ void hob_model_evict_chunks(ModelInst_8004f1dc *arg0) {
     }
 }
 
-ModelDef_8004f3b0 *hob_model_find_simple(u8 *name) {
-    extern DirEntry_8004f3b0 g_hob_hash_nodes[];
+ModelDefLookup *hob_model_find_simple(u8 *name) {
+    extern DirEntryLookup g_hob_hash_nodes[];
 
     s32 e = lookup(name);
     if (e != 0xFFFF) {
-        ModelDef_8004f3b0 *def = g_hob_hash_nodes[e].def;
+        ModelDefLookup *def = g_hob_hash_nodes[e].def;
         if (def->flags & 1) {
             return def;
         }
@@ -1094,14 +1090,14 @@ ModelDef_8004f3b0 *hob_model_find_simple(u8 *name) {
     return NULL;
 }
 
-s32 Model_Draw(PartNode **arg0, ModelInst_u9 *arg1, void *arg2, f32 arg3) {
+s32 Model_Draw(PartNode **arg0, DrawModelInst *arg1, void *arg2, f32 arg3) {
     extern u8 frustum_sphere_test(void *, void *, void *, f32, f32 *);
     extern void hob_node_tree_set_flags(s32, s32, s32);
     extern u32 g_RenderFrameCount;
     extern u8 g_hob_slot_free_stack[];
 
     f32 dist;
-    ModelDef_u9 *def = arg1->def;
+    DrawModelDef *def = arg1->def;
     s32 lod = -1;
 
     if (arg1->slot != 0) {
@@ -1175,19 +1171,19 @@ s32 Model_Draw(PartNode **arg0, ModelInst_u9 *arg1, void *arg2, f32 arg3) {
                 lod++;
             }
             if (lod != arg1->lod) {
-                ModelDef_u9 *mdef = arg1->def;
+                DrawModelDef *mdef = arg1->def;
                 LodInfo *newLod = mdef->lods[lod];
                 if (newLod != NULL) {
                     LodInfo *baseLod = mdef->baseLod;
                     if (baseLod->maxDraws >= newLod->maxDraws) {
                         void **src = (void **)((u8 *)newLod + 4);
                         s32 count = baseLod->count;
-                        DrawNode_u9 *dst = (DrawNode_u9 *)&arg1->parts[count];
+                        LodDrawNode *dst = (LodDrawNode *)&arg1->parts[count];
                         PartNode *part = arg1->parts;
                         s32 i;
 
                         for (i = 0; i < count; i++, part++, src++) {
-                            DrawNode_u9 *prev = NULL;
+                            LodDrawNode *prev = NULL;
                             if (*src != NULL) {
                                 part->draws = dst;
                             draw_loop:
@@ -1249,14 +1245,14 @@ s32 Model_Draw(PartNode **arg0, ModelInst_u9 *arg1, void *arg2, f32 arg3) {
     return 0;
 }
 
-s32 hob_inst_submit_scaled_visible(DrawList *arg0, ModelInst_u10 *arg1, s32 arg2, f32 arg3, f32 arg4) {
+s32 hob_inst_submit_scaled_visible(DrawList *arg0, ScaledModelInst *arg1, s32 arg2, f32 arg3, f32 arg4) {
     extern u8 frustum_sphere_test(DrawList *, s32, s32, f32, f32 *);
     extern void hob_node_tree_set_flags(s32, s32, s32);
     extern u32 g_RenderFrameCount;
     extern u8 g_hob_slot_free_stack[];
 
     f32 dist;
-    ModelDef_u10 *def = arg1->def;
+    ScaledModelDef *def = arg1->def;
 
     if (arg1->fB != 0 && !(arg1->flags & 0x20)) {
         g_hob_slot_free_stack[++g_hob_slot_free_top] = arg1->fB;
@@ -1278,14 +1274,14 @@ s32 hob_inst_submit_scaled_visible(DrawList *arg0, ModelInst_u10 *arg1, s32 arg2
                 lod++;
             } while (lod < 4);
             if (lod != arg1->lod) {
-                ModelDef_u10 *d = arg1->def;
+                ScaledModelDef *d = arg1->def;
                 LodTable *tbl = d->lods[lod];
                 if (tbl != NULL && d->baseLod->maxMeshes >= tbl->maxMeshes) {
                     s32 *item = tbl->items;
                     s32 numParts = d->baseLod->count;
                     MeshNode *mesh = (MeshNode *)&arg1->parts[numParts];
                     s32 i;
-                    PartNode_u10 *part = arg1->parts;
+                    ScaledPartNode *part = arg1->parts;
 
                     for (i = 0; i < numParts; ) {
                         MeshNode *prev = NULL;
@@ -1347,7 +1343,7 @@ s32 hob_inst_submit_scaled_visible(DrawList *arg0, ModelInst_u10 *arg1, s32 arg2
         pose_to_mtx34_scaled((u8 *)arg1 + 0x28, arg2, arg3 + dist);
 
         {
-            PartNode_u10 *head = arg0->head;
+            ScaledPartNode *head = arg0->head;
             arg1->parts[0].next = head;
             if (head != NULL) {
                 head->prev = &arg1->parts[0];
@@ -1389,7 +1385,7 @@ s32 hob_inst_get_hardpoint(ModelObj *arg0, u8 *arg1, s32 arg2, u8 *arg3, Mtx3x4 
             if (arg4 != NULL && arg5 != 0) {
                 mat = arg4;
             } else {
-                Node4C *node = &arg0->nodes[p[6]];
+                HardpointNode *node = &arg0->nodes[p[6]];
                 if (node->parent == NULL) {
                     if (arg4 != NULL) {
                         mat = arg4;
@@ -1462,7 +1458,7 @@ s32 hob_inst_get_hardpoint_indexed(ModelObj *arg0, u8 *arg1, s32 arg2, s32 *arg3
             if (arg5 != NULL && arg6 != 0) {
                 mat = arg5;
             } else {
-                Node4C *node = &arg0->nodes[p[6]];
+                HardpointNode *node = &arg0->nodes[p[6]];
                 if (node->parent == NULL) {
                     if (arg5 != NULL) {
                         mat = arg5;
@@ -1520,8 +1516,8 @@ void hob_mesh_list_relocate(Mesh *arg0, s32 arg1, s32 arg2, u16 *arg3, TableC *a
         if (arg0->next != NULL) {
             arg0->next = (Mesh *)((u8 *)arg0->next + arg1);
         }
-        if (arg0->unk4 != NULL) {
-            arg0->unk4 += arg1;
+        if (arg0->prev != NULL) {
+            arg0->prev += arg1;
         }
         if (arg0->sub != NULL) {
             SubMesh *sm;
@@ -1530,14 +1526,14 @@ void hob_mesh_list_relocate(Mesh *arg0, s32 arg1, s32 arg2, u16 *arg3, TableC *a
                 if (sm->next != NULL) {
                     sm->next = (SubMesh *)((u8 *)sm->next + off);
                 }
-                if (sm->unk4 != NULL) {
-                    sm->unk4 += off;
+                if (sm->prev != NULL) {
+                    sm->prev += off;
                 }
-                if (sm->unk8 != NULL && arg3 != NULL) {
+                if (sm->polys != NULL && arg3 != NULL) {
                     u8 *p;
                     u32 i;
-                    sm->unk8 += off;
-                    p = sm->unk8;
+                    sm->polys += off;
+                    p = sm->polys;
                     for (i = 0; i < sm->count; i++) {
                         u32 stride = (*(u32 *)(p + 4) & 0x3F000000) >> 22;
                         *(u32 *)(p + 8) = arg3[*(u16 *)(p + 8)] << 16;
@@ -1546,11 +1542,11 @@ void hob_mesh_list_relocate(Mesh *arg0, s32 arg1, s32 arg2, u16 *arg3, TableC *a
                 }
             }
         }
-        if (arg0->unk24 != NULL) {
-            arg0->unk24 += off;
+        if (arg0->verts != NULL) {
+            arg0->verts += off;
         }
-        if (arg0->unk28 != NULL) {
-            arg0->unk28 += off;
+        if (arg0->normals != NULL) {
+            arg0->normals += off;
         }
         arg0 = arg0->next;
     }
@@ -1561,18 +1557,18 @@ void hob_node_tree_relocate(Node *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) 
         if (arg0->next != NULL) {
             arg0->next = (Node *)((u8 *)arg0->next + arg1);
         }
-        if (arg0->unk4 != 0) {
-            arg0->unk4 += arg1;
+        if (arg0->prev != 0) {
+            arg0->prev += arg1;
         }
-        if (arg0->unk8 != 0) {
-            arg0->unk8 += arg1;
+        if (arg0->parent != 0) {
+            arg0->parent += arg1;
         }
         if (arg0->child != NULL) {
             arg0->child = (Node *)((u8 *)arg0->child + arg1);
         }
-        if (arg0->unk10 != 0) {
-            arg0->unk10 += arg1;
-            hob_mesh_list_relocate(arg0->unk10, arg1, arg2, arg3, arg4);
+        if (arg0->objects != 0) {
+            arg0->objects += arg1;
+            hob_mesh_list_relocate(arg0->objects, arg1, arg2, arg3, arg4);
         }
         if (arg0->child != NULL) {
             hob_node_tree_relocate(arg0->child, arg1, arg2, arg3, arg4);
@@ -1585,7 +1581,7 @@ void hob_node_tree_relocate(Node *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) 
             matrix_scale_mul(arg0->mtx, arg0->rx, arg0->ry, arg0->rz);
         }
         if (arg0->flags & 4) {
-            quat_to_matrix_convert_b(arg0->mtx, arg0->unk68);
+            quat_to_matrix_convert_b(arg0->mtx, arg0->quat);
         }
         if ((arg0->flags & 9) == 9) {
             vec3_add_inplace(arg0->mtx, arg0->tx + arg0->px, arg0->ty + arg0->py, arg0->tz + arg0->pz);
@@ -1661,8 +1657,8 @@ void hob_model_shutdown(void) {
         while (id != 0xFFFF) {
             NodeC *node = &g_hob_hash_nodes[id];
             u16 next;
-            if (node->unk8 != NULL) {
-                heap_free(node->unk8);
+            if (node->block != NULL) {
+                heap_free(node->block);
             }
             next = node->next;
             g_hob_hash_buckets[i] = next;
@@ -1775,8 +1771,8 @@ u8 Model_IsVisible(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     return frustum_sphere_test(arg0, 0, arg2, arg3, &sp18);
 }
 
-void *hob_inst_find_node_by_name(Container_u20 *arg0, u8 *arg1, s32 *arg2) {
-    EntryA *p = arg0->hdr->unk28;
+void *hob_inst_find_node_by_name(NodeLookupInst *arg0, u8 *arg1, s32 *arg2) {
+    EntryA *p = arg0->hdr->nodeNames;
 
     if (p == NULL) {
         return NULL;
@@ -1789,7 +1785,7 @@ void *hob_inst_find_node_by_name(Container_u20 *arg0, u8 *arg1, s32 *arg2) {
             }
             if (p->name[i] == 0) {
                 if (arg2 != NULL) {
-                    *arg2 = *(s32 *)((u8 *)arg0->hdr->unk14 + (p->idx << 3) + 8);
+                    *arg2 = *(s32 *)((u8 *)arg0->hdr->skeleton + (p->idx << 3) + 8);
                 }
                 return &arg0->slots[p->idx];
             }
@@ -1803,8 +1799,8 @@ f32 hob_inst_get_bounding_radius(void **arg0) {
     return (*(f32 *)((s8 *)(*arg0) + (0x34)));
 }
 
-Named_80050d5c *hob_inst_find_tag_by_name(Inst_80050d5c *arg0, u8 *arg1) {
-    Named_80050d5c *cur = arg0->def->list;
+ModelTagEntry *hob_inst_find_tag_by_name(TagModelInst *arg0, u8 *arg1) {
+    ModelTagEntry *cur = arg0->def->list;
     if (cur == NULL) {
         return NULL;
     }
@@ -1833,17 +1829,17 @@ void Model_SetDrawFlags(void **arg0, s32 arg1, s32 arg2, s32 arg3) {
     hob_mesh_list_set_flags(arg1, arg2, arg3);
 }
 
-void hob_mesh_replace_material(Obj_80050e04 *arg0, u16 arg1, u32 arg2) {
-    Mesh_80050e04 *m = arg0->mesh;
+void hob_mesh_replace_material(MatHalObj *arg0, u16 arg1, u32 arg2) {
+    MatHalMesh *m = arg0->mesh;
     while (m != NULL) {
         s32 n = m->count;
-        Poly_80050e04 *p = m->polys;
+        MatHalPoly *p = m->polys;
         while (n > 0) {
             if (arg1 == 0xFFFF || p->matWord.parts.mat == arg1) {
                 p->matWord.word = p->matWord.parts.rest | (arg2 << 16);
             }
             n--;
-            p = (Poly_80050e04 *)((u8 *)p + ((p->f4 & 0x3F000000U) >> 22));
+            p = (MatHalPoly *)((u8 *)p + ((p->f4 & 0x3F000000U) >> 22));
         }
         m = m->next;
     }
@@ -1884,10 +1880,10 @@ void Particle_UncacheModelNodes(void *arg0) {
     }
 }
 
-void hob_node_tree_scale_colors(Node_80050f28 *arg0, s32 arg1) {
+void hob_node_tree_scale_colors(ColorHalNode *arg0, s32 arg1) {
     while (arg0 != NULL) {
-        if (arg0->unk10 != 0) {
-            hob_mesh_scale_vertex_colors(arg0->unk10, arg1);
+        if (arg0->objects != 0) {
+            hob_mesh_scale_vertex_colors(arg0->objects, arg1);
         }
         if (arg0->child != NULL) {
             hob_node_tree_scale_colors(arg0->child, arg1);

@@ -44,6 +44,16 @@ extern void hwPrepareSample(void **sdir_info, void **smp_data);
 extern void hwRemoveSample(u32 data, u32 base);
 extern void hwInitSampleMem(void);
 
+extern SDIR_ENTRY_RS dataSmpSDirs[256];
+extern s32 maccmp(void *first_cmp_rec_ptr, void *second_cmp_rec_ptr);
+extern s32 smpcmp(void *a, void *b);
+extern SDIR_ENTRY_RS msx_st_dataGetSample_key;
+extern SDIR_ENTRY_RS *msx_st_dataGetSample_result;
+extern SAMPLE_HEADER *msx_st_dataGetSample_sheader;
+extern s32 curvecmp(void *first_cmp_rec_ptr, void *second_cmp_rec_ptr);
+extern s32 layercmp(void *first_cmp_rec_ptr, void *second_cmp_rec_ptr);
+extern int fxcmp(u16 *first_cmp_entry_ptr,u16 *second_cmp_entry_ptr);
+
 bool dataInsertKeymap(u16 cid, void *keymapdata) {
     long i;
     long j;
@@ -207,7 +217,6 @@ bool dataRemoveCurve(u16 sid) {
 }
 
 bool dataInsertSDir(u16 sid, void *sdir_info, void *smp_data) {
-    extern SDIR_ENTRY_RS dataSmpSDirs[256];
 
     long i;
     long j;
@@ -246,7 +255,6 @@ bool dataInsertSDir(u16 sid, void *sdir_info, void *smp_data) {
 }
 
 bool dataRemoveSDir(u16 sid) {
-    extern SDIR_ENTRY_RS dataSmpSDirs[256];
 
     long i;
     long j;
@@ -343,7 +351,6 @@ bool dataRemoveMacro(u16 mid) {
 
 MSTEP *dataGetMacro(u16 mid) {
     extern void* sndBSearch(void* key, void* base, s32 num, s32 len, SND_COMPARE cmp);
-    extern s32 maccmp(void *first_cmp_rec_ptr, void *second_cmp_rec_ptr);
 
 
 
@@ -399,11 +406,6 @@ bool dataRemoveFX(u16 gid) {
 
 s32 dataGetSample(u16 sid, SAMPLE_INFO *newsmp) {
     extern void *sndBSearch(void *key, void *base, s32 num, s32 len, SND_COMPARE cmp);
-    extern s32 smpcmp(void *a, void *b);
-    extern SDIR_ENTRY_RS dataSmpSDirs[256];
-    extern SDIR_ENTRY_RS msx_st_dataGetSample_key;
-    extern SDIR_ENTRY_RS *msx_st_dataGetSample_result;
-    extern SAMPLE_HEADER *msx_st_dataGetSample_sheader;
 
     msx_st_dataGetSample_key.id = sid;
     if ((msx_st_dataGetSample_result = (SDIR_ENTRY_RS *)sndBSearch(
@@ -423,7 +425,6 @@ s32 dataGetSample(u16 sid, SAMPLE_INFO *newsmp) {
 
 void *dataGetCurve(u16 cid) {
     extern void* sndBSearch(void* key, void* base, s32 num, s32 len, SND_COMPARE cmp);
-    extern s32 curvecmp(void *first_cmp_rec_ptr, void *second_cmp_rec_ptr);
 
 
 
@@ -437,7 +438,6 @@ void *dataGetCurve(u16 cid) {
 
 void *dataGetKeymap(u16 cid) {
     extern void* sndBSearch(void* key, void* base, s32 num, s32 len, SND_COMPARE cmp);
-    extern s32 curvecmp(void *first_cmp_rec_ptr, void *second_cmp_rec_ptr);
 
 
 
@@ -451,7 +451,6 @@ void *dataGetKeymap(u16 cid) {
 
 void *dataGetLayer(u16 cid, u16 *n) {
     extern void* sndBSearch(void* key, void* base, s32 num, s32 len, SND_COMPARE cmp);
-    extern s32 layercmp(void *first_cmp_rec_ptr, void *second_cmp_rec_ptr);
 
 
 
@@ -466,7 +465,6 @@ void *dataGetLayer(u16 cid, u16 *n) {
 
 FX_TAB *dataGetFX(u16 fid) {
     extern void* sndBSearch(void* key, void* base, s32 num, s32 len, SND_COMPARE cmp);
-    extern int fxcmp(u16 *first_cmp_entry_ptr,u16 *second_cmp_entry_ptr);
 
 
   FX_TAB *ret;

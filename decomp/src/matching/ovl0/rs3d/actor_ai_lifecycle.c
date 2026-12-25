@@ -1,74 +1,74 @@
 /* Merged Pure-C TU: ovl0/rs3d/actor_ai_lifecycle (7 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
-typedef struct Slab_800ddbd0 Slab_800ddbd0;
+typedef struct AiVarsPage AiVarsPage;
 typedef struct {
-    Slab_800ddbd0 *slab;
+    AiVarsPage *page;
     s8 count;
     s8 slot;
     u8 data[422];
-} Slot_800ddbd0;
-struct Slab_800ddbd0 {
+} AiVarsSlot;
+struct AiVarsPage {
     u8 freeCount;
-    u8 freeSlot[4];
+    u8 slotFree[4];
     u8 pad5[3];
-    Slab_800ddbd0 *prev;
-    Slab_800ddbd0 *next;
-    Slot_800ddbd0 slots[4];
+    AiVarsPage *prev;
+    AiVarsPage *next;
+    AiVarsSlot slots[4];
 };
-typedef struct Node10 {
-    u8 f0;
-    s8 f1[7];
-    struct Node10 *prev;
-    struct Node10 *next;
-} Node10;
-typedef struct Arg_dde48 {
-    Node10 *node;
+typedef struct AiVarsPageNode {
+    u8 freeCount;
+    s8 slotFree[7];
+    struct AiVarsPageNode *prev;
+    struct AiVarsPageNode *next;
+} AiVarsPageNode;
+typedef struct AiVarsHdr {
+    AiVarsPageNode *page;
     u8 count;
-    u8 off;
-} Arg_dde48;
+    u8 slot;
+} AiVarsHdr;
 typedef struct {
     u8 pad0[0x110];
-    s16 unk110;
-    s8 unk112;
+    s16 moveFlags;
+    s8 moveMode;
     u8 pad113[0x15];
-    s32 unk128;
-    s8 unk12C;
-    s8 unk12D;
+    s32 targetActorName;
+    s8 targetMode1;
+    s8 targetMode2;
     u8 pad12E[2];
-    s16 unk130;
+    s16 targetGroup;
     u8 pad132[2];
-    s8 unk134;
-    s8 unk135;
+    s8 targetActive;
+    s8 targetEnabled;
     u8 pad136[0x1A];
-    s32 unk150;
+    s32 gun0Callback;
     u8 pad154[0x28];
-    s32 unk17C;
+    s32 gun1Callback;
     u8 pad180[0x18];
-    u16 unk198;
-    s16 unk19A;
-    s32 unk19C;
-    s32 unk1A0;
-    s8 unk1A4;
-    s8 unk1A5;
-    s8 unk1A6;
-    s8 unk1A7;
-    void *unk1A8;
-    u8 unk1AC[4];
-} Obj_800de048;
+    u16 myId;
+    s16 mode;
+    s32 groupCount;
+    s32 groupCount2;
+    s8 ownsObject;
+    s8 applyFlags;
+    s8 leftByPath;
+    s8 healthIsValue;
+    void *vars;
+    u8 varsData[4];
+} AiRec;
 typedef struct {
     u8 pad0[0x10];
-    void *unk10;
+    void *ai;
     u8 pad14[2];
-    u16 unk16;
-} Arg2_800de048;
+    u16 id;
+} AiGameObj;
 typedef struct {
     u8 pad0[0x10];
-    s32 unk10;
-    s32 unk14;
-} Arg4_800de048;
+    s32 killed;
+    s32 alive;
+} AiSpawnParams;
 
-extern Slab_800ddbd0 *heap_alloc(s32, s32);
+extern AiVarsPage *heap_alloc(s32, s32);
 extern s32 Devastator_ResetLevel();
 extern s32 Convoy_ResetLevel();
 extern s32 Atpt_ResetLevel();
@@ -77,18 +77,18 @@ extern s32 ai_clear_target();
 extern s32 actor_destroy();
 
 void *actor_ai_pool_alloc(u32 size) {
-    extern Slab_800ddbd0 *g_AiFreePages;
-    extern Slab_800ddbd0 *g_AiFullPages;
+    extern AiVarsPage *g_AiFreePages;
+    extern AiVarsPage *g_AiFullPages;
 
     s32 i;
     s32 need;
-    Slab_800ddbd0 *cur;
-    Slab_800ddbd0 *prev;
+    AiVarsPage *cur;
+    AiVarsPage *prev;
     s32 start;
-    Slot_800ddbd0 *res;
+    AiVarsSlot *res;
 
     if (g_AiFreePages == NULL) {
-        g_AiFreePages = heap_alloc(sizeof(Slab_800ddbd0), 1);
+        g_AiFreePages = heap_alloc(sizeof(AiVarsPage), 1);
         if (g_AiFreePages == NULL) {
             return NULL;
         }
@@ -96,7 +96,7 @@ void *actor_ai_pool_alloc(u32 size) {
         g_AiFreePages->next = NULL;
         g_AiFreePages->freeCount = 4;
         for (need = 0; need < 4; need++) {
-            g_AiFreePages->freeSlot[need] = 1;
+            g_AiFreePages->slotFree[need] = 1;
         }
     }
 
@@ -106,12 +106,12 @@ void *actor_ai_pool_alloc(u32 size) {
     while (cur != NULL) {
         if (cur->freeCount >= need) {
             for (start = 0; start < 4 - need; start++) {
-                if (cur->freeSlot[start] != 0) {
+                if (cur->slotFree[start] != 0) {
                     s32 cnt;
                     i = start;
                     cnt = 0;
                     for (; i < start + need; i++) {
-                        if (cur->freeSlot[i] == 1) {
+                        if (cur->slotFree[i] == 1) {
                             cnt++;
                         }
                     }
@@ -125,9 +125,9 @@ void *actor_ai_pool_alloc(u32 size) {
         cur = cur->next;
     }
 
-    cur = heap_alloc(sizeof(Slab_800ddbd0), 1);
+    cur = heap_alloc(sizeof(AiVarsPage), 1);
     cur->freeCount = 4;
-    for (i = 0; i < 4; i++) { cur->freeSlot[i] = 1; }
+    for (i = 0; i < 4; i++) { cur->slotFree[i] = 1; }
     start = 0;
     cur->next = NULL;
     cur->prev = prev;
@@ -135,7 +135,7 @@ void *actor_ai_pool_alloc(u32 size) {
 
 found:
     for (i = start; i < start + need; i++) {
-        cur->freeSlot[i] = 0;
+        cur->slotFree[i] = 0;
     }
     cur->freeCount -= need;
     if (cur->freeCount == 0) {
@@ -159,24 +159,24 @@ found:
     }
 
     res = &cur->slots[start];
-    res->slab = cur;
+    res->page = cur;
     res->count = need;
     res->slot = start;
     return res;
 }
 
-void actor_ai_pool_free(Arg_dde48 *arg0) {
+void actor_ai_pool_free(AiVarsHdr *arg0) {
     extern void heap_free(void *);
-    extern Node10 *g_AiFreePages;
-    extern Node10 *g_AiFullPages;
+    extern AiVarsPageNode *g_AiFreePages;
+    extern AiVarsPageNode *g_AiFullPages;
 
-    Node10 *node = arg0->node;
+    AiVarsPageNode *node = arg0->page;
     s32 count = arg0->count;
-    s32 cur = node->f0;
+    s32 cur = node->freeCount;
     s32 i;
     u8 was_empty;
     if (cur + count == 4) {
-        Node10 **head = (cur == 0) ? &g_AiFullPages : &g_AiFreePages;
+        AiVarsPageNode **head = (cur == 0) ? &g_AiFullPages : &g_AiFreePages;
         if (node->prev != NULL) {
             node->prev->next = node->next;
         }
@@ -191,9 +191,9 @@ void actor_ai_pool_free(Arg_dde48 *arg0) {
     }
     was_empty = (cur == 0);
     for (i = 0; i < arg0->count; i++) {
-        node->f1[arg0->off + i] = 1;
+        node->slotFree[arg0->slot + i] = 1;
     }
-    node->f0 += arg0->count;
+    node->freeCount += arg0->count;
     if (was_empty == 1) {
         if (node->prev != NULL) {
             node->prev->next = node->next;
@@ -252,39 +252,39 @@ void actor_ai_pool_shutdown(void) {
     }
 }
 
-s32 actor_ai_create(Obj_800de048 **arg0, s32 arg1, Arg2_800de048 *arg2, void (*arg3)(void *, void *, void *), Arg4_800de048 *arg4) {
-    Obj_800de048 *obj = actor_ai_pool_alloc(arg1 + 0x1AC);
+s32 actor_ai_create(AiRec **arg0, s32 arg1, AiGameObj *arg2, void (*arg3)(void *, void *, void *), AiSpawnParams *arg4) {
+    AiRec *obj = actor_ai_pool_alloc(arg1 + 0x1AC);
 
     if (obj != NULL) {
         u16 id;
         *arg0 = obj;
-        id = arg2->unk16;
-        obj->unk1A4 = 0;
-        obj->unk1A6 = 0;
-        obj->unk1A5 = 0;
-        obj->unk19A = 3;
-        obj->unk198 = id;
+        id = arg2->id;
+        obj->ownsObject = 0;
+        obj->leftByPath = 0;
+        obj->applyFlags = 0;
+        obj->mode = 3;
+        obj->myId = id;
         if (arg4 == NULL) {
-            obj->unk1A7 = 0;
+            obj->healthIsValue = 0;
         } else {
-            obj->unk1A7 = 1;
-            obj->unk19C = arg4->unk14;
-            obj->unk1A0 = arg4->unk10;
+            obj->healthIsValue = 1;
+            obj->groupCount = arg4->alive;
+            obj->groupCount2 = arg4->killed;
         }
-        obj->unk112 = 0;
-        obj->unk110 = 0;
-        obj->unk134 = 0;
-        obj->unk135 = 0;
-        obj->unk128 = 0;
-        obj->unk12C = 6;
-        obj->unk12D = 6;
-        obj->unk130 = actor_list_alloc_node(arg2);
-        obj->unk150 = 0;
-        obj->unk17C = 0;
-        arg2->unk10 = obj;
-        obj->unk1A8 = obj->unk1AC;
+        obj->moveMode = 0;
+        obj->moveFlags = 0;
+        obj->targetActive = 0;
+        obj->targetEnabled = 0;
+        obj->targetActorName = 0;
+        obj->targetMode1 = 6;
+        obj->targetMode2 = 6;
+        obj->targetGroup = actor_list_alloc_node(arg2);
+        obj->gun0Callback = 0;
+        obj->gun1Callback = 0;
+        arg2->ai = obj;
+        obj->vars = obj->varsData;
         if (arg3 != NULL) {
-            arg3(arg2, obj->unk1AC, arg4);
+            arg3(arg2, obj->varsData, arg4);
         }
         return 1;
     }
