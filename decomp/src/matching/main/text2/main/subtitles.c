@@ -1,0 +1,300 @@
+/* Merged Pure-C TU: main/text2/main/subtitles (7 TUs, profile=gcc281_o2_nofix4300_asn64) */
+#include "types.h"
+
+typedef struct { u8 b[4]; } U4_8004d230;
+typedef struct { u8 pad_0[0x8]; void *f_0x8; u8 pad_1[0x4]; s32 f_0x10; s32 f_0x14; } Arg_8004d3c8;
+typedef struct { void *f_0x0; s32 f_0x4; u16 f_0x8; u8 pad_0[0x6]; void *f_0x10; u8 pad_1[0x4]; f32 f_0x18; f32 f_0x1C; } Layer_8004d3c8;
+typedef struct { u16 f_0x0; u8 f_0x2; u8 f_0x3; u8 pad[8]; s16 f_0xC; u8 pad2[4]; s16 f_0x12; s16 f_0x14; } Sub_8004d3c8;
+typedef struct {
+    u8 pad0[0x10];
+    u32 flags10;
+    u8 pad14[2];
+    u8 flag16;
+} GlobalFlags;
+typedef struct {
+    u8 pad0[8];
+    u16 cols;
+    u16 padA;
+    u16 *tiles;
+    s16 *positions;
+} FontLayer;
+typedef struct {
+    u16 textIndex;
+    u8 laidOut;
+    u8 page;
+    u8 lineCount;
+    u8 lineHeight;
+    u8 pad6[2];
+    s32 speechId;
+    s16 yOffset;
+    u16 glyphsDone;
+    u16 glyphsTotal;
+    u8 pad12[4];
+    s16 width;
+    f32 timer;
+    f32 duration;
+} SubtitleState;
+typedef struct {
+    u16 unk0;
+    u8 unk2;
+    u8 unk3;
+    u32 unk4;
+    s32 unk8;
+} Sub_8004db74;
+
+extern U4_8004d230 D_80031ec0;
+extern s32 D_80031ec4;
+extern s32 D_80031ec8;
+extern s32 D_80121720;
+extern u16 D_80129be4;
+extern GlobalFlags D_80121710;
+
+extern void *func_800020c0(u32, s32);
+extern void func_8004d15c(void *);
+extern void func_80077130(s32, u16, s32, s32);
+extern void func_80079ba0(s32, s32, s32);
+extern void func_80079bc8(u16, s32, U4_8004d230 *);
+extern u8 *func_8004d220(u16);
+extern u8 *func_8007998c(u8);
+extern f32 func_8008f878(s32, f32 *);
+extern s32 func_8000227c();
+extern s32 func_80079960();
+void func_8004da40(s16 arg0, s16 arg1);
+
+void func_8004d230(void) {
+    extern u16 func_8005fe50(void);
+    extern u16 func_8005fe60(void);
+    extern void *func_800799b0(u16, s32);
+    extern void *func_80079a70(u16, void *, s32, s32, s32);
+    extern s32 D_80129be0;
+
+    U4_8004d230 sp18 = D_80031ec0;
+    u16 h;
+    void *layer;
+    D_80129be0 = (s32)func_800020c0(0x20, 0);
+    h = func_8005fe60();
+    if (((f32)h / (f32)func_8005fe50()) < 0.5f) {
+        D_80129be4 = 0xA;
+    } else {
+        D_80129be4 = (D_80121720 & 1) ? 0xB : 4;
+    }
+    func_80077130(0, D_80129be4, 1, 0x12C);
+    func_80079ba0(1, 0, 0);
+    func_80079bc8(D_80129be4, 0, &sp18);
+    func_80079a70(D_80129be4, &D_80031ec4, 0, -0x64, 0xA);
+    layer = func_800799b0(D_80129be4, 0);
+    (*(s32 *)((s8 *)layer + 0x14)) |= 0x20;
+    (*(u8 *)((s8 *)D_80129be0 + 5)) = (*(u8 *)((*(s8 **)((s8 *)layer + 0x10)) + 7));
+    if ((func_8005fe60() == 0x154) && (func_8005fe50() == 0x140)) {
+        (*(f32 *)((s8 *)layer + 0x28)) = 2.0f;
+    }
+    func_8004d15c(&D_80031ec8);
+    (*(u16 *)D_80129be0) = 0xFFFFU;
+    func_8004da40(0, 0);
+}
+
+void func_8004d3c8(Arg_8004d3c8 *arg0) {
+    extern u16 func_8005fe50(void);
+    extern u16 func_8005fe60(void);
+    extern Layer_8004d3c8 *func_800799b0(u16, s32);
+    extern Sub_8004d3c8 *D_80129be0;
+
+    Layer_8004d3c8 *temp_v0;
+    void *temp_v1;
+
+    if ((D_80129be0->f_0x0 != 0xFFFF) && (D_80129be0->f_0x3 != 0)) {
+        temp_v0 = func_800799b0(D_80129be4, 0);
+        temp_v1 = arg0->f_0x8;
+        temp_v0->f_0x0 = temp_v1;
+        if (temp_v1 != NULL) {
+            (*(void **)((s8 *)(temp_v1) + 4)) = temp_v0;
+        }
+        temp_v0->f_0x4 = 0;
+        arg0->f_0x8 = temp_v0;
+        temp_v0->f_0x18 = (f32)((-arg0->f_0x10 / 2) + D_80129be0->f_0x12);
+        temp_v0->f_0x1C = (f32)((arg0->f_0x14 / 2) + D_80129be0->f_0x14 + D_80129be0->f_0xC);
+        if ((func_8005fe60() == 0x154) && (func_8005fe50() == 0x140)) {
+            temp_v0->f_0x1C += (f32)D_80129be0->f_0xC;
+        }
+        if ((D_80129be0->f_0x0 == 0x222) || (D_80129be0->f_0x0 == 0x223)) {
+            void *a = temp_v0->f_0x10;
+            temp_v0->f_0x18 = (f32)(((arg0->f_0x10 / 2) - *(s16 *)((s8 *)a + temp_v0->f_0x8 * 4 - 4)) - (*(s16 *)((s8 *)a + 4) * 5));
+        }
+    }
+}
+
+void func_8004d544(f32 arg0) {
+    extern void func_8004d178(u16);
+    extern u16 func_8005fe50(void);
+    extern FontLayer *func_800799b0(u16, s32);
+    extern void func_80079a70(u16, u8 *, s32, s16, s32);
+    extern SubtitleState *D_80129be0;
+
+    s32 maxWidth = D_80129be0->width;
+    u8 *text;
+    FontLayer *layer;
+    s32 lineY;
+
+    if (D_80121710.flag16 != 0) {
+        if (D_80129be0->textIndex != 0x222) {
+            D_80129be0->textIndex = 0x222;
+            func_8004d178(0x222);
+            D_80129be0->speechId = -1;
+            D_80129be0->page = 0;
+            D_80129be0->laidOut = 0;
+        }
+    } else if (D_80121710.flags10 & 0x20) {
+        if (D_80129be0->textIndex != 0x223) {
+            D_80129be0->textIndex = 0x223;
+            func_8004d178(0x223);
+            D_80129be0->speechId = -1;
+            D_80129be0->page = 0;
+            D_80129be0->laidOut = 0;
+        }
+    }
+
+    if (D_80129be0->textIndex == 0xFFFF) {
+        return;
+    }
+    text = func_8004d220(D_80129be0->textIndex);
+    if (text == NULL) {
+        return;
+    }
+
+    if (D_80129be0->laidOut == 0) {
+        s16 *off;
+        s32 shift;
+        s32 lastSpace;
+        s32 glyph;
+        s32 i;
+
+        func_80079a70(D_80129be4, text, 0, (s16)(-(func_8005fe50() * 100) / 320), 10);
+        layer = func_800799b0(D_80129be4, 0);
+        if (layer->cols == 0) {
+            D_80129be0->textIndex = 0xFFFF;
+            return;
+        }
+        shift = 0;
+        lineY = 0;
+        lastSpace = 0;
+        D_80129be0->laidOut = 1;
+        D_80129be0->glyphsDone = 0;
+        off = layer->positions;
+        glyph = 0;
+        for (i = 0; text[i] != 0; i++) {
+            if (text[i] == ' ') {
+                lastSpace = glyph;
+            }
+            if (func_8007998c((u8)D_80129be4)[text[i]] != 0xFF) {
+                off[glyph * 2] -= shift;
+                if (off[glyph * 2] > maxWidth) {
+                    s32 j;
+                    lineY += D_80129be0->lineHeight;
+                    shift += off[lastSpace * 2];
+                    for (j = glyph; j >= lastSpace; j--) {
+                        off[j * 2] -= off[lastSpace * 2];
+                        off[j * 2 + 1] = lineY;
+                    }
+                }
+                off[glyph * 2 + 1] = lineY;
+                glyph++;
+            }
+        }
+        D_80129be0->lineCount = (u8)((lineY / D_80129be0->lineHeight) + 1);
+        D_80129be0->glyphsTotal = layer->cols;
+        D_80129be0->page = 0;
+    }
+
+    if (D_80129be0->page == 0) {
+        if (D_80129be0->textIndex == 0x222 || D_80129be0->textIndex == 0x223) {
+            D_80129be0->timer = 0.0f;
+            D_80129be0->duration = 2000000.0f;
+            D_80129be0->page = 1;
+        } else {
+            f32 length;
+            if (func_8008f878(D_80129be0->speechId, &length) > 0.0f) {
+                D_80129be0->timer = 0.0f;
+                D_80129be0->duration = length;
+                D_80129be0->page = 1;
+            }
+        }
+    }
+
+    if (D_80129be0->page != 0) {
+        D_80129be0->timer -= arg0;
+        if (D_80129be0->timer <= 0.0f) {
+            s32 n;
+            s32 lines;
+
+            layer = func_800799b0(D_80129be4, 0);
+
+            if (D_80129be0->glyphsDone >= D_80129be0->glyphsTotal) {
+                D_80129be0->textIndex = 0xFFFF;
+                func_800799b0(D_80129be4, 0);
+                return;
+            }
+            if (D_80129be0->page >= 2) {
+                layer->tiles += layer->cols;
+                layer->positions += layer->cols * 2;
+            }
+            lineY = layer->positions[1];
+            n = 1;
+            lines = 1;
+            for (; n + D_80129be0->glyphsDone < D_80129be0->glyphsTotal; n++) {
+                if (layer->positions[n * 2 + 1] > lineY) {
+                    if (lines >= 3) {
+                        break;
+                    }
+                    lineY = layer->positions[n * 2 + 1];
+                    lines++;
+                }
+            }
+            D_80129be0->glyphsDone += n;
+            layer->cols = n;
+            D_80129be0->yOffset = -(D_80129be0->lineHeight + lineY);
+            if (D_80129be0->glyphsDone >= D_80129be0->glyphsTotal) {
+                D_80129be0->timer += 0.5f;
+            } else {
+                D_80129be0->page++;
+            }
+            D_80129be0->timer = (D_80129be0->duration * (f32)lines) / (f32)D_80129be0->lineCount;
+        }
+    }
+}
+
+void func_8004da40(s16 arg0, s16 arg1) {
+    extern s32 func_8005fe50();
+    extern s32 func_8005fe60();
+    extern s32 D_80129be0;
+
+    (*(u16 *)((s8 *)(D_80129be0) + (0x12))) = (u16) (((arg0 + 0x18) * (func_8005fe50() & 0xFFFF)) / 320);
+    (*(s16 *)((s8 *)(D_80129be0) + (0x14))) = (s16) ((arg1 * (func_8005fe60() & 0xFFFF)) / 224);
+    (*(s16 *)((s8 *)(D_80129be0) + (0x16))) = (s16) ((((func_8005fe50() & 0xFFFF) * 0x128) / 320) - (*(u16 *)((s8 *)(D_80129be0) + (0x12))));
+}
+
+void func_8004db40(void) {
+    extern s32 D_80129be0;
+
+    func_80079960(D_80129be4);
+    func_8000227c(D_80129be0);
+}
+
+void func_8004db74(s16 arg0, s32 arg1) {
+    extern s32 func_8004d178(u32);
+    extern Sub_8004db74 *D_80129be0;
+
+    Sub_8004db74 *p;
+
+    D_80129be0->unk0 = arg0;
+    func_8004d178(arg0 & 0xFFFF);
+    p = D_80129be0;
+    p->unk3 = 0;
+    p->unk8 = arg1;
+    D_80129be0->unk2 = 0;
+}
+
+void func_8004dbc4(void) {
+    extern u16 *D_80129be0;
+
+    *D_80129be0 = 0xFFFFU;
+}

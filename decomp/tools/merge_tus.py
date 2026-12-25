@@ -465,7 +465,7 @@ def collect_header_symbols(hdr_list):
     return hdr_typedefs, hdr_tags, hdr_enums, hdr_funcs
 
 
-def merge_c_sources(tu_paths, tu_ids, target_id, profile, inject_before=None, inject_after=None):
+def merge_c_sources(tu_paths, tu_ids, target_id, profile, inject_before=None, inject_after=None, keep_directives=False):
     inject_before = inject_before or {}
     inject_after = inject_after or {}
     parsed = []
@@ -697,7 +697,7 @@ def merge_c_sources(tu_paths, tu_ids, target_id, profile, inject_before=None, in
     out_lines.append(f"/* Merged Pure-C TU: {target_id} ({len(tu_ids)} TUs, profile={profile}) */")
     if keep_directives:
         seen_dir = set()
-        for sp in src_paths:
+        for sp in tu_paths:
             for m in re.finditer(r"/\*\s*@rodata_[A-Za-z0-9_]+[^*]*\*/", pathlib.Path(sp).read_text(errors="replace")):
                 d = m.group(0).strip()
                 if d not in seen_dir:
@@ -1093,17 +1093,11 @@ def main():
 
     merged_code = merge_c_sources(src_paths, args.src_tus, args.target, args.profile, inject_before=inject_before, inject_after=inject_after, keep_directives=args.keep_directives)
 
-    if args.out:
-        out_c = args.out
-    elif args.apply:
-        out_c = os.path.join(DECOMP_DIR, "src", "matching", args.target + ".c")
-    else:
-        tmp_dir = os.path.join(DECOMP_DIR, "build", "rs_merge")
-        os.makedirs(tmp_dir, exist_ok=True)
-        out_c = os.path.join(tmp_dir, args.target.replace("/", "_") + ".c")
-
-    os.makedirs(os.path.dirname(out_c), exist_ok=True)
-    pathlib.Path(out_c).write_text(merged_code)
+    tmp_dir = os.path.join(DECOMP_DIR, "build", "rs_merge")
+    os.makedirs(tmp_dir, exist_ok=True)
+    stage_c = args.out if args.out else os.path.join(tmp_dir, args.target.replace("/", "_") + ".c")
+    os.makedirs(os.path.dirname(stage_c), exist_ok=True)
+    pathlib.Path(stage_c).write_text(merged_code)
 
     sym_ld_path = os.path.join(DECOMP_DIR, "linker", "symbol_addrs.ld")
     existing_syms = {}
@@ -1113,6 +1107,9 @@ def main():
             existing_syms[m.group(1)] = int(m.group(2), 16)
 
     absorbed = set(args.src_tus)
+    for t in tu_map["tus"]:
+        if t["id"] == args.target and t["id"] not in absorbed:
+            sys.exit(f"ERROR: target TU {args.target} already exists in tu_map.json and is not in src_tus!")
     all_other_defs = {}
     for t in tu_map["tus"]:
         if t["id"] in absorbed:
@@ -1130,7 +1127,7 @@ def main():
                         all_other_defs[s["name"]] = int(t["rodata_vma"], 0) + s["value"]
 
     ok, msg, res = verify_merged_tu(
-        out_c, args.target, args.profile, args.section,
+        stage_c, args.target, args.profile, args.section,
         exp_vma, exp_size, exp_ro_vma, exp_ro_size, exp_ro_seg,
         absorbed, rom, segs, tu_map, existing_syms, all_other_defs,
     )
@@ -1142,6 +1139,9 @@ def main():
     print(f"PASS {args.target} ({len(args.src_tus)} TUs -> 1, {hex(exp_vma)} {exp_size}B{ro_s}, dw=0, hygiene=PASS)")
 
     if args.apply:
+        out_c = args.out if args.out else os.path.join(DECOMP_DIR, "src", "matching", args.target + ".c")
+        os.makedirs(os.path.dirname(out_c), exist_ok=True)
+        pathlib.Path(out_c).write_text(merged_code)
         target_c_abs = os.path.abspath(out_c)
         for p in src_paths:
             if os.path.abspath(p) != target_c_abs and os.path.exists(p):

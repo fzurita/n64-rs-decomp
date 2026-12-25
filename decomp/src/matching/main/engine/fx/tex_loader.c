@@ -1,0 +1,293 @@
+/* Merged Pure-C TU: main/engine/fx/tex_loader (4 TUs, profile=gcc281_o2_nofix4300_asn64) */
+#include "types.h"
+
+typedef struct {
+    u8 *mips[8];
+    void *f20;
+    char *name;
+    s16 width;
+    s16 height;
+    u16 f2C;
+    u16 flags;
+} TexInfo;
+typedef struct {
+    u32 size;
+    TexInfo tex;
+} BitmapRes;
+typedef struct {
+    s16 f0;
+    f32 f4;
+    f32 f8;
+    s32 fC;
+    s8 f10;
+    u8 pad11[3];
+    char name[0x14];
+} HalMaterial;
+typedef struct {
+    s32 size;
+    TexInfo tex;
+} BitmapRes_u1;
+typedef struct {
+    s16 f0;
+    u16 pad2;
+    f32 f4;
+    f32 f8;
+    s32 fC;
+    u8 f10;
+    u8 pad11[3];
+    char name[16];
+} MatDesc_8004ccd8;
+typedef struct {
+    u8 *mips[8];
+    u8 *f20;
+    u8 *f24;
+    u8 pad28[6];
+    u16 flags;
+} TexHdr_8004ccd8;
+typedef struct {
+    u32 size;
+    TexHdr_8004ccd8 hdr;
+} TexRes_8004ccd8;
+
+extern s32 D_801288cc;
+extern s32 D_801294f0;
+
+extern void *func_800020c0(s32, s32);
+extern void func_8000227c(void *);
+extern s32 func_800051dc(s32, s32, s32, char *, s32);
+extern u8 func_800053a0(s32, s32);
+extern u32 func_8000548c(s32, char *);
+extern u8 func_800055a0(s32, s32, s32, s32, u32, void *);
+extern u32 func_80005864(s32, char *);
+extern s32 sprintf(char *, const char *, ...);
+extern char *func_80007d2c(char *, char *);
+extern TexRes_8004ccd8 *func_800592ac(char *);
+
+static inline void Bitmap_Fixup(TexInfo *tex, void *base) {
+    s32 i;
+    for (i = 0; i < 8; i++) {
+        if (tex->mips[i] != NULL) {
+            tex->mips[i] = (u8 *)((u32)tex->mips[i] + (u32)base);
+        }
+    }
+    if (tex->f20 != NULL) {
+        tex->f20 = (void *)((u32)tex->f20 + (u32)base);
+    }
+    if (tex->name != NULL) {
+        tex->name = (char *)((u32)tex->name + (u32)base);
+    }
+}
+
+u16 *func_8004c6f0(char *arg0, char *arg1, u16 *arg2, s32 arg3, s32 arg4) {
+    extern char *record_name_field_copy(char *, char *, s32);
+    extern u32 func_8001d284(HalMaterial *, TexInfo *, s32);
+
+    HalMaterial mat;
+    u8 *data;
+    u32 size;
+    s32 slot;
+    BitmapRes *rec;
+    u32 off;
+    s32 count;
+    u16 *ids;
+    s32 i;
+
+    size = func_8000548c(D_801288cc, arg0);
+    data = (u8 *)func_800020c0(size, 4);
+    if (data == NULL) {
+        data = (u8 *)func_800020c0(size, 0);
+    }
+    size = func_80005864(D_801288cc, arg0);
+    slot = func_800051dc(D_801294f0, 0, D_801288cc, arg0, 0);
+    func_800055a0(D_801294f0, 0, slot, 0, size, data);
+    func_800053a0(D_801294f0, slot);
+
+    rec = (BitmapRes *)data;
+    off = 0;
+    count = 0;
+    while (off < size - 0x10) {
+        off += (rec->size + 7) & ~3;
+        rec = (BitmapRes *)(data + off);
+        count++;
+    }
+
+    ids = arg2;
+    if (ids == NULL) {
+        ids = (u16 *)func_800020c0((count + 1) * 2, 0);
+    }
+
+    mat.f0 = 1;
+    mat.f4 = 0.2f;
+    mat.f8 = 1.0f;
+    mat.fC = 0;
+    mat.f10 = 1;
+
+    rec = (BitmapRes *)data;
+    off = 0;
+    for (i = 0; i < count; i++) {
+        Bitmap_Fixup(&rec->tex, &rec->tex);
+        if (arg4 == 0 || i % arg4 == 0) {
+            rec->tex.flags |= arg3;
+            if (arg1 != NULL) {
+                sprintf(mat.name, "%s%d", arg1, i);
+                rec->tex.name = mat.name;
+            } else {
+                record_name_field_copy(mat.name, rec->tex.name, 0x10);
+            }
+            ids[i] = func_8001d284(&mat, &rec->tex, 0);
+        } else {
+            ids[i] = ids[i - (i % arg4)];
+        }
+        off += (rec->size + 7) & ~3;
+        rec = (BitmapRes *)(data + off);
+    }
+
+    if (arg2 == NULL) {
+        ids[i] = 0xFFFF;
+    }
+    func_8000227c(data);
+    return ids;
+}
+
+void func_8004c9d8(char *arg0, char *arg1, u16 arg2, u16 *arg3, s32 arg4, s32 arg5) {
+    extern u32 func_8001d284(HalMaterial *, TexInfo *, s32);
+
+    HalMaterial mat;
+    u32 length;
+    BitmapRes_u1 *data;
+    s32 slot;
+    s32 frames;
+    s32 rowBytes;
+    s32 i;
+
+    length = func_8000548c(D_801288cc, arg0);
+    data = (BitmapRes_u1 *)func_800020c0(length, 0);
+    slot = func_800051dc(D_801294f0, 0, D_801288cc, arg0, 0);
+    func_800055a0(D_801294f0, 0, slot, 0, length, data);
+    func_800053a0(D_801294f0, slot);
+
+    Bitmap_Fixup(&data->tex, &data->tex);
+
+    frames = data->tex.height / (s32)arg2;
+    if (frames > arg4) {
+        frames = arg4;
+    }
+    data->tex.height = arg2;
+
+    switch (data->tex.flags & 0xF) {
+    case 0:
+        rowBytes = (data->tex.width + 1) >> 1;
+        break;
+    case 1:
+        rowBytes = data->tex.width;
+        break;
+    case 2:
+        rowBytes = data->tex.width * 2;
+        break;
+    case 3:
+        if (data->tex.flags & 0x8000) {
+            rowBytes = data->tex.width * 4;
+        } else {
+            rowBytes = data->tex.width * 3;
+        }
+        break;
+    case 4:
+        if (data->tex.flags & 0x8000) {
+            rowBytes = data->tex.width;
+        } else {
+            rowBytes = (data->tex.width + 1) >> 1;
+        }
+        break;
+    case 5:
+        rowBytes = data->tex.width;
+        break;
+    default:
+        rowBytes = 0;
+        break;
+    }
+
+    rowBytes *= (s32)arg2;
+
+    mat.f0 = 1;
+    mat.f4 = 0.2f;
+    mat.f8 = 1.0f;
+    mat.fC = 0;
+    mat.f10 = 1;
+    data->tex.flags |= arg5;
+
+    for (i = 0; i < frames; i++) {
+        sprintf(mat.name, "%s_%d", arg1, i);
+        func_80007d2c(data->tex.name, mat.name);
+        *arg3 = func_8001d284(&mat, &data->tex, 0);
+        data->tex.mips[0] += rowBytes;
+        arg3++;
+    }
+    func_8000227c(data);
+}
+
+void func_8004cc88(s32 *arg0, s32 arg1) {
+    s32 *var_v1;
+    s32 temp_v0;
+    s32 temp_v0_2;
+    s32 temp_v0_3;
+    s32 var_a2;
+
+    var_a2 = 0;
+    var_v1 = arg0;
+    do {
+        temp_v0 = *var_v1;
+        var_a2 += 1;
+        if (temp_v0 != 0) {
+            *var_v1 = temp_v0 + arg1;
+        }
+        var_v1 += 1;
+    } while (var_a2 < 8);
+    temp_v0_2 = (*(s32 *)((s8 *)(arg0) + (0x20)));
+    if (temp_v0_2 != 0) {
+        (*(s32 *)((s8 *)(arg0) + (0x20))) = (s32) (temp_v0_2 + arg1);
+    }
+    temp_v0_3 = (*(s32 *)((s8 *)(arg0) + (0x24)));
+    if (temp_v0_3 != 0) {
+        (*(s32 *)((s8 *)(arg0) + (0x24))) = (s32) (temp_v0_3 + arg1);
+    }
+}
+
+static inline void fixup_tex(TexHdr_8004ccd8 *hdr, u32 base) {
+    s32 i;
+    for (i = 0; i < 8; i++) {
+        if (hdr->mips[i] != NULL) {
+            hdr->mips[i] += base;
+        }
+    }
+    if (hdr->f20 != NULL) {
+        hdr->f20 += base;
+    }
+    if (hdr->f24 != NULL) {
+        hdr->f24 += base;
+    }
+}
+
+u16 func_8004ccd8(char *arg0, char *arg1, u16 arg2) {
+    extern void record_name_field_copy(char *, char *, s32);
+    extern u16 func_8001d284(MatDesc_8004ccd8 *, void *, s32);
+
+    MatDesc_8004ccd8 desc;
+    TexRes_8004ccd8 *res = func_800592ac(arg0);
+    u16 ret;
+    fixup_tex(&res->hdr, (u32)&res->hdr);
+    desc.f0 = 1;
+    desc.fC = 0;
+    desc.f10 = 1;
+    desc.f4 = 0.2f;
+    desc.f8 = 1.0f;
+    res->hdr.flags |= arg2;
+    if (arg1 != NULL) {
+        record_name_field_copy(desc.name, arg1, 16);
+        res->hdr.f24 = (u8 *)desc.name;
+    } else {
+        record_name_field_copy(desc.name, (char *)res->hdr.f24, 16);
+    }
+    ret = func_8001d284(&desc, &res->hdr, 0);
+    func_8000227c(res);
+    return ret;
+}
