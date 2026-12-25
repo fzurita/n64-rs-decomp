@@ -1,0 +1,1173 @@
+/* Merged Pure-C TU: ovl1/ui/ui_backdrop (30 TUs, profile=gcc281_o2_nofix4300_asn64) */
+#include "types.h"
+
+typedef struct ImgFmt {
+    u16 fmt;
+    u16 pad02;
+    u16 w;
+    u16 h;
+} ImgFmt;
+typedef struct TileSurf {
+    u8 pad00[8];
+    u16 cols;
+    u16 rows;
+    u16 *tiles;
+    u8 pad10[0x14];
+    f32 scaleX;
+    f32 scaleY;
+    u8 r, g, b, a;
+} TileSurf;
+typedef struct Backdrop {
+    u16 tileW;
+    u16 tileH;
+    u16 bpp;
+    u16 pad06;
+    u32 numTiles;
+    TileSurf *surf;
+    ImgFmt *fmt;
+    u16 *aux;
+    u8 id;
+    u8 pad19[3];
+    u32 flags;
+    u8 pad20[0x14];
+    u16 offX;
+    u16 offY;
+} Backdrop;
+typedef struct JpegDec {
+    u8 pad00[0x3C];
+    u16 imgW;
+    u16 imgH;
+} JpegDec;
+typedef struct JpegInfo {
+    u16 tileW;
+    u16 tileH;
+    u16 flags;
+    u16 pad06;
+    s32 fmt;
+    s32 pad0C;
+    u8 pad10[0x18];
+    u16 offX;
+    u16 offY;
+} JpegInfo;
+typedef struct LoadState {
+    u32 matName[2];
+    u32 texName[2];
+    u32 f10;
+    u8 mat[0x14];
+    char matStr[0x10];
+    void *texData;
+    void *alphaData;
+    u8 pad40[0x1C];
+    void *texNamePtr;
+    u16 w;
+    u16 h;
+    u8 f64;
+    u8 f65;
+    u16 texFmt;
+    u8 pad68[4];
+    JpegDec *dec;
+    JpegDec *alphaDec;
+} LoadState;
+typedef struct ImgFmt_u1 {
+    u16 fmt;
+    u16 pad02;
+    u16 w;
+    u16 h;
+    u8 pad08[8];
+} ImgFmt_u1;
+typedef struct TileSurf_u1 {
+    u8 pad00[8];
+    u16 cols;
+    u16 rows;
+    u16 *tiles;
+    u8 pad10[0x14];
+    f32 scaleX;
+    f32 scaleY;
+    u8 r;
+    u8 g;
+    u8 b;
+    u8 a;
+} TileSurf_u1;
+typedef struct Backdrop_u1 {
+    u16 tileW;
+    u16 tileH;
+    u16 bpp;
+    u16 pad06;
+    s32 numTiles;
+    TileSurf_u1 *surf;
+    ImgFmt_u1 *fmt;
+    u16 *aux;
+    u8 id;
+    u8 pad19[3];
+    s32 flags;
+    u8 pad20[0x14];
+    s16 offX;
+    s16 offY;
+} Backdrop_u1;
+typedef struct ImgHdr {
+    u16 fmt;
+    u16 pad02;
+    u16 w;
+    u16 h;
+    u8 pad08[4];
+    u8 data[1];
+} ImgHdr;
+typedef struct Backdrop_u2 {
+    u16 tileW;
+    u16 tileH;
+    u16 bpp;
+    u16 pad06;
+    u32 numTiles;
+    TileSurf *surf;
+    ImgHdr *img;
+    u16 *aux;
+    u8 id;
+    u8 pad19[3];
+    u32 flags;
+    u8 pad20[0x18];
+} Backdrop_u2;
+typedef struct MatDef {
+    u8 pad00[0x14];
+    char name[0x10];
+} MatDef;
+typedef struct TexDef {
+    u8 *data;
+    u8 pad04[0x1C];
+    u8 *pal;
+    char *namePtr;
+    u16 w;
+    u16 h;
+    u8 f2C;
+    u8 pad2D;
+    u16 fmt;
+    u8 pad30[4];
+} TexDef;
+typedef struct MatDef_u3 {
+    u32 words[5];
+    u8 f14;
+    u8 nameChar;
+    u8 pad16[0xE];
+} MatDef_u3;
+typedef struct TexDef_u3 {
+    void *data;
+    u32 words[8];
+    u8 *namePtr;
+    u16 w;
+    u16 h;
+    u8 f2C;
+    u8 f2D;
+    u8 pad2E[6];
+} TexDef_u3;
+typedef struct TileSurf_u3 {
+    u8 pad00[8];
+    u16 cols;
+    u16 rows;
+    u16 *tiles;
+    u8 pad10[0x14];
+    f32 scaleX;
+    f32 scaleY;
+    u8 pad2C[4];
+} TileSurf_u3;
+typedef struct Backdrop_u3 {
+    u16 tileW;
+    u16 tileH;
+    u16 bpp;
+    u16 pad06;
+    u32 numTiles;
+    TileSurf_u3 *surf;
+    void *fmt;
+    u16 *aux;
+    u8 id;
+    u8 pad19[0x1F];
+} Backdrop_u3;
+typedef struct TileSurf_u4 {
+    u8 pad00[0xC];
+    u16 *tiles;
+} TileSurf_u4;
+typedef struct Backdrop_u4 {
+    u8 pad00[8];
+    u32 numTiles;
+    TileSurf_u4 *surf;
+    void *fmt;
+    u16 *aux;
+    u8 pad18[4];
+    u32 flags;
+} Backdrop_u4;
+typedef struct LoadReq {
+    u8 pad00[0x14];
+    Backdrop_u4 *bd;
+    char name[0x40];
+    s32 replyQueue;
+    s32 replyVal;
+} LoadReq;
+typedef struct ReplyMsg {
+    u8 pad00[0x14];
+    s32 val;
+} ReplyMsg;
+typedef struct LoadState_u4 {
+    char matName[8];
+    char texName[8];
+    u32 tileIdx;
+    u8 mat[0x14];
+    char matStr[0x10];
+    void *texData;
+    void *alphaData;
+    u8 pad40[0x1C];
+    char *texNamePtr;
+    u8 pad60[0xC];
+    void *dec;
+    void *alphaDec;
+} LoadState_u4;
+typedef struct MatDef_u5 {
+    u32 words[9];
+} MatDef_u5;
+typedef struct TexDef_u5 {
+    u8 *mip[2];
+    u32 words[7];
+    const char *name;
+    u32 tail[3];
+} TexDef_u5;
+typedef struct {
+    u8 pad0[0x3C];
+    u16 w;
+    u16 h;
+} JpegHdr;
+typedef struct {
+    u8 pad0[0x6C];
+    JpegHdr *jpeg;
+    u8 pad70[8];
+} LoadCtx;
+typedef struct {
+    u8 pad0[8];
+    s16 cols;
+    s16 rows;
+    u16 *mats;
+    u8 pad10[0x14];
+    f32 scaleX;
+    f32 scaleY;
+    u8 r, g, b, a;
+} Sprite;
+typedef struct {
+    u8 pad0[8];
+    u32 count;
+    Sprite *sprite;
+    u8 pad10[4];
+    u16 *mats;
+} Backdrop_u6;
+typedef struct BdMap {
+    u8 pad00[0x0C];
+    u16 *tiles;
+} BdMap;
+typedef struct Backdrop_u11 {
+    u8 pad00[0x0C];
+    BdMap *map;
+    u8 pad10[0x04];
+    u16 *ids;
+    u8 pad18[0x04];
+    u32 flags;
+} Backdrop_u11;
+typedef struct BdLoadState {
+    u8 pad00[0x10];
+    s32 tileIdx;
+    u8 info14[0x16];
+    char name2A[0x0E];
+    void *mip38;
+    void *mip3C;
+    u8 pad40[0x1C];
+    char *str5C;
+    u8 pad60[0x0C];
+    void *dec6C;
+    void *dec70;
+} BdLoadState;
+typedef struct {
+    u8 pad0[0x14];
+    s32 f14;
+    char name[0x40];
+    s32 f58;
+    s32 id;
+} Obj5078;
+typedef struct {
+    u8 pad0[0x10];
+    s32 width;
+    s32 height;
+} HalView;
+typedef struct {
+    u8 pad0[0x14];
+    s32 flags;
+    f32 x;
+    f32 y;
+    f32 fog;
+    f32 scaleX;
+    f32 scaleY;
+} FontLayer;
+typedef struct {
+    u8 pad0[0xC];
+    FontLayer *layer;
+} FadeObj;
+typedef struct FadeSub {
+    u8 pad00[0x2F];
+    u8 alpha;
+} FadeSub;
+typedef struct FadeObj_u19 {
+    u8 pad00[0x0C];
+    FadeSub *sub;
+} FadeObj_u19;
+typedef struct {
+    s16 f00;
+    u8 pad02[0xE];
+} SubA5;
+typedef struct {
+    s16 f00;
+    s16 f02;
+    u8 pad04[0xC];
+    SubA5 *f10;
+    u8 pad14[4];
+    u8 f18;
+    u8 pad19[3];
+    s32 f1C;
+} ObjA5;
+typedef struct {
+    u8 pad0[0xC];
+    u16 *mats;
+} SpriteInner;
+typedef struct {
+    u8 pad0[8];
+    u32 count;
+    SpriteInner *sprite;
+    u8 pad10[4];
+    u16 *mats;
+} SpriteWrap;
+typedef struct {
+    u8 pad[4];
+    u16 f04;
+    u16 f06;
+} Unk800a55e0Sub;
+typedef struct {
+    u8 pad0[0xC];
+    s32 f0C;
+    Unk800a55e0Sub *f10;
+    u8 pad14[0xC];
+    s32 f20;
+} Unk800a55e0;
+typedef struct Layer {
+    u8 pad00[0x18];
+    f32 x;
+    f32 y;
+    u8 pad20[0x04];
+    f32 sx;
+    f32 sy;
+    u8 pad2C[0x03];
+    u8 alpha;
+} Layer;
+typedef struct Shadow {
+    Layer *l0;
+    Layer *l1;
+    Layer *src;
+    f32 size;
+    u16 w;
+    u16 h;
+} Shadow;
+
+extern u8 ovl1_D_800bdb90;
+extern u16 ovl1_D_800bfa52;
+extern s32 ovl1_D_800bdb94;
+extern s32 ovl1_D_800bdb98;
+extern s32 D_801294f0;
+extern s32 D_8002e514;
+extern u8 ovl1_D_800bdba0;
+extern f32 ovl1_D_800bfa54;
+extern char ovl1_D_800bfa10[];
+
+extern JpegDec *ovl1_func_800a5920(char *, JpegInfo *, char *, u32);
+extern s32 sprintf(char *, char *, ...);
+extern void *memcpy(void *, const void *, u32);
+extern void c_memcpy(void *, void *, s32);
+extern ImgHdr *func_800592ac(char *);
+extern LoadReq *func_80007654(s32);
+extern void func_800079dc(s32);
+extern u16 func_8001cc38(s32, void *, void *, s32);
+extern void ovl1_func_800a7c0c(void *, void *);
+extern f32 func_8005ad34(f32);
+extern s32 func_80007358();
+extern s32 func_800074cc();
+extern s32 func_800075f4();
+extern s32 func_800077ec();
+extern s32 func_800166d8(s32);
+extern void func_800166c8(s32);
+extern void func_80058de4(s32, s32);
+extern u32 func_8002bca0(const char *);
+extern u8 func_8005907c(void *, Layer *);
+void ovl1_func_800a4e44(Backdrop_u11 *bd, BdLoadState *st, u16 count);
+void ovl1_func_800a4f8c(void *arg0, void *arg1);
+ObjA5 *ovl1_func_800a5428(s32 arg0, s16 arg1, s16 arg2, s32 arg3);
+char *ovl1_func_800a5548(const char *arg0);
+void ovl1_func_800a5640(s32 arg0, void *arg1, s32 arg2, u16 arg3, s32 arg4, f32 arg5, u8 arg6);
+void ovl1_func_800a576c(void *arg0, void *pool, Shadow *sh, f32 offset);
+
+static const char s_bd_fmt[] = "backdrop/%s";
+static const char s_p_name[] = "P____";
+static const char s_q_name[] = "Q_____";
+
+void ovl1_func_800a3760(Backdrop *bd, LoadState *st, char *name, u32 threadId) {
+    extern void *func_800020c0(s32, s32);
+    extern void func_80007d2c(char *, void *);
+    extern void func_80007ff0(void *, s32, s32);
+
+    char path[0x30];
+    JpegInfo ji;
+    char err[4];
+    s32 alphaSz;
+    s32 pixelCount;
+
+    ji.tileW = bd->tileW;
+    ji.tileH = bd->tileH;
+    ji.offX = bd->offX;
+    ji.offY = bd->offY;
+    ji.fmt = bd->fmt->fmt;
+    ji.pad0C = 0;
+    ji.flags = 0x150;
+    if (bd->offX != 0 && bd->offY != 0) {
+        ji.flags = 0x1D0;
+    }
+
+    sprintf(path, (char *)s_bd_fmt, name);
+    st->dec = ovl1_func_800a5920(path, &ji, err, threadId);
+    if (bd->fmt->w == 0) {
+        TileSurf *surf;
+        u32 i;
+
+        bd->fmt->w = st->dec->imgW;
+        bd->fmt->h = st->dec->imgH;
+        switch (bd->fmt->fmt) {
+        case 2:
+            bd->bpp = 4;
+            break;
+        case 3:
+            bd->bpp = 8;
+            break;
+        case 5:
+            bd->bpp = 2;
+            break;
+        case 4:
+            bd->bpp = 1;
+            break;
+        }
+        bd->numTiles = (((bd->fmt->w + bd->tileW) - 1) / (s32)bd->tileW) *
+                       (((bd->fmt->h + bd->tileH) - 1) / (s32)bd->tileH);
+        bd->aux = func_800020c0(bd->numTiles * 2, 0);
+        for (i = 0; i < bd->numTiles; i++) {
+            bd->aux[i] = 0xFFFF;
+        }
+        if (bd->surf == NULL) {
+            bd->surf = func_800020c0(0x30, 0);
+            func_80007ff0(bd->surf, 0, 0x30);
+        }
+        surf = bd->surf;
+        surf->tiles = func_800020c0(bd->numTiles * 2, 0);
+        surf->cols = st->dec->imgW / bd->tileW;
+        surf->rows = st->dec->imgH / bd->tileH;
+        surf->scaleX = 1.0f;
+        surf->scaleY = 1.0f;
+        surf->r = 0xFF;
+        surf->g = 0xFF;
+        surf->b = 0xFF;
+        surf->a = 0xFF;
+    }
+
+    memcpy(st->matName, s_p_name, 6);
+    memcpy(st->texName, s_q_name, 7);
+    ((char *)st->matName)[1] = bd->id + 'A';
+    ((char *)st->texName)[1] = bd->id + 'A';
+    func_80007ff0(st->mat, 0, 0x24);
+    func_80007ff0(&st->texData, 0, 0x34);
+    func_80007d2c(st->matStr, &st->matName);
+    st->texNamePtr = &st->texName;
+    st->w = bd->tileW;
+    st->h = bd->tileH;
+    st->f64 = 1;
+    st->texFmt = bd->fmt->fmt;
+
+    if (bd->flags & 6) {
+        if (bd->flags & 2) {
+            st->texFmt |= 0x800;
+            ji.fmt = 4;
+        }
+        if (bd->flags & 4) {
+            st->texFmt |= 0x400;
+            ji.fmt = 5;
+        }
+        ji.tileW = bd->tileW >> 1;
+        ji.tileH = bd->tileH >> 1;
+        st->f65 = 1;
+        st->alphaDec = ovl1_func_800a5920(ovl1_func_800a5548(path), &ji, err, threadId);
+    }
+
+    pixelCount = bd->tileW * bd->tileH;
+    {
+        s32 texSz = (pixelCount * bd->bpp) / 2;
+        alphaSz = (bd->flags & 6) ? (pixelCount / 4) : 0;
+        st->texData = func_800020c0(texSz, 0);
+    }
+    if (bd->flags & 6) {
+        st->alphaData = func_800020c0(alphaSz, 0);
+    }
+    st->f10 = 0;
+}
+
+static __inline__ Backdrop_u1 *Backdrop_Alloc(u16 fmt, s16 tileW, s16 tileH, u32 flags) {
+    extern void *func_800020c0(s32, s32);
+    extern void func_80007ff0(void *, s32, s32);
+
+    Backdrop_u1 *bd = func_800020c0(0x38, 0);
+    func_80007ff0(bd, 0, 0x38);
+    bd->fmt = func_800020c0(0x10, 0);
+    func_80007ff0(bd->fmt, 0, 0x10);
+    bd->fmt->fmt = fmt;
+    bd->id = ovl1_D_800bdb90++;
+    bd->flags = flags;
+    bd->tileW = tileW;
+    bd->tileH = tileH;
+    return bd;
+}
+
+static const char s_fmt_03ld[] = "%03ld";
+
+Backdrop_u1 *ovl1_func_800a3bc8(Backdrop_u1 *src, u16 w, u16 h, s32 flags, s16 offX, s16 offY) {
+    extern void *func_800020c0(s32, s32);
+    extern void func_80007ff0(void *, s32, s32);
+
+    Backdrop_u1 *bd;
+    TileSurf_u1 *surf;
+
+    bd = Backdrop_Alloc(src->fmt->fmt, src->tileW, src->tileH, flags);
+    ovl1_D_800bdb90--;
+    bd->id = src->id;
+    bd->fmt->w = w;
+    bd->fmt->h = h;
+    bd->offX = offX;
+    bd->offY = offY;
+
+    switch (bd->fmt->fmt) {
+    case 2:
+        bd->bpp = 4;
+        break;
+    case 3:
+        bd->bpp = 8;
+        break;
+    case 5:
+        bd->bpp = 2;
+        break;
+    case 4:
+        bd->bpp = 1;
+        break;
+    }
+
+    bd->numTiles = (((bd->fmt->w + bd->tileW) - 1) / (s32)bd->tileW) *
+                   (((bd->fmt->h + bd->tileH) - 1) / (s32)bd->tileH);
+    bd->aux = func_800020c0(bd->numTiles * 2, 0);
+    bd->surf = func_800020c0(0x30, 0);
+    func_80007ff0(bd->surf, 0, 0x30);
+    surf = bd->surf;
+    surf->tiles = func_800020c0(bd->numTiles * 2, 0);
+    surf->cols = (u16)((u32)w / (u32)bd->tileW);
+    surf->rows = (u16)((u32)h / (u32)bd->tileH);
+    surf->scaleX = 1.0f;
+    surf->scaleY = 1.0f;
+    surf->r = 0xFF;
+    surf->g = 0xFF;
+    surf->b = 0xFF;
+    surf->a = 0xFF;
+    return bd;
+}
+
+Backdrop_u2 *ovl1_func_800a3e80(char *name, u16 tileW, u16 tileH, u8 arg3) {
+    extern void *func_800020c0(s32, s32);
+    extern void func_8000227c(void *);
+    extern void func_80007d2c(char *, void *);
+    extern void func_80007ff0(void *, s32, s32);
+    extern u16 func_8001d284(MatDef *, TexDef *, s32);
+
+    u32 matName[2];
+    u32 texName[2];
+    char path[0x40];
+    TexDef tex;
+    MatDef mat;
+    Backdrop_u2 *bd;
+    TileSurf *surf;
+    s32 palEntries;
+    u8 *pixels;
+    u32 i;
+    u32 y;
+
+    bd = func_800020c0(0x38, 0);
+    func_80007ff0(bd, 0, 0x38);
+    sprintf(path, (char *)s_bd_fmt, name);
+    bd->img = func_800592ac(path);
+    bd->flags = 0;
+    bd->tileW = tileW;
+    bd->tileH = tileH;
+    bd->bpp = 2;
+    bd->id = ovl1_D_800bdb90++;
+
+    palEntries = 0x100;
+    if ((bd->img->fmt & 0xF) == 0) {
+        bd->bpp = 1;
+        palEntries = 0x10;
+    }
+    if ((bd->img->fmt & 0xF) == 2) {
+        bd->bpp = 4;
+    }
+    if ((bd->img->fmt & 0xF) == 3) {
+        bd->bpp = 8;
+    }
+
+    bd->numTiles = ((bd->img->w + bd->tileW) - 1) / (s32)bd->tileW;
+    bd->numTiles *= ((bd->img->h + bd->tileH) - 1) / (s32)bd->tileH;
+    bd->aux = func_800020c0(bd->numTiles * 2, 0);
+    for (i = 0; i < bd->numTiles; i++) {
+        bd->aux[i] = 0xFFFF;
+    }
+
+    surf = func_800020c0(0x30, 0);
+    bd->surf = surf;
+    func_80007ff0(surf, 0, 0x30);
+    bd->surf->tiles = func_800020c0(bd->numTiles * 2, 0);
+
+    memcpy(matName, s_p_name, 6);
+    memcpy(texName, s_q_name, 7);
+    ((char *)matName)[1] = bd->id + 'A';
+    ((char *)texName)[1] = bd->id + 'A';
+    func_80007ff0(&mat, 0, 0x24);
+    func_80007ff0(&tex, 0, 0x34);
+    func_80007d2c(mat.name, matName);
+    tex.namePtr = (char *)texName;
+    tex.w = bd->tileW;
+    tex.h = bd->tileH;
+    tex.f2C = 1;
+    tex.fmt = bd->img->fmt | (arg3 != 0 ? 0x2000 : 0);
+    tex.pal = bd->img->data;
+    tex.data = func_800020c0((bd->tileW * bd->tileH * bd->bpp) / 2, 0);
+
+    pixels = bd->img->data + ((bd->img->fmt & 0x8000) ? (palEntries * 4) : (palEntries * 3));
+    if ((bd->img->fmt & 0xF) == 4 || (bd->img->fmt & 0xF) == 5 || (bd->img->fmt & 0xF) == 2 || (bd->img->fmt & 0xF) == 3) {
+        pixels = bd->img->data;
+    }
+
+    for (i = 0; i < bd->numTiles; i++) {
+        u32 cols;
+        u32 baseOff;
+
+        sprintf(&mat.name[2], (char *)s_fmt_03ld, i);
+        sprintf(&tex.namePtr[2], (char *)s_fmt_03ld, i);
+        cols = bd->img->w / bd->tileW;
+        baseOff = (i % cols) * bd->tileW;
+        baseOff += (i / cols) * bd->tileH * bd->img->w;
+        baseOff *= bd->bpp;
+        baseOff >>= 1;
+        for (y = 0; y < bd->tileH; y++) {
+            c_memcpy(tex.data + ((y * bd->tileW * bd->bpp) >> 1), pixels + (s32)(baseOff + ((y * bd->img->w * bd->bpp) >> 1)), (bd->tileW * bd->bpp) / 2);
+        }
+        bd->aux[i] = surf->tiles[i] = func_8001d284(&mat, &tex, 1);
+    }
+
+    func_8000227c(tex.data);
+    surf->cols = bd->img->w / bd->tileW;
+    surf->rows = bd->img->h / bd->tileH;
+    surf->scaleX = 1.0f;
+    surf->scaleY = 1.0f;
+    surf->r = 0xFF;
+    surf->g = 0xFF;
+    surf->b = 0xFF;
+    surf->a = 0xFF;
+    func_8000227c(bd->img);
+    bd->img = NULL;
+    return bd;
+}
+
+static const char s_alpha_ext[] = "alpha";
+static const MatDef_u3 s_mat_a4424 = {{0x00010000, 0x3f800000, 0x3f800000, 0, 0}, 'P', '_', {'_', '_', '_', 0}};
+static const TexDef_u3 s_tex_a4424 = {NULL, {0}, (u8 *)s_p_name, 0, 0, 1, 0, {0, 4, 0, 0, 0, 0}};
+
+Backdrop_u3 *ovl1_func_800a4424(s16 w, s16 h) {
+    extern void *func_800020c0(s32, s32);
+    extern void func_8000227c(void *);
+    extern void func_80007ff0(void *, s32, s32);
+    extern u16 func_8001d284(MatDef_u3 *, TexDef_u3 *, s32);
+
+    MatDef_u3 mat;
+    TexDef_u3 tex;
+    Backdrop_u3 *bd;
+    TileSurf_u3 *surf;
+    s32 bufSz;
+    u16 matId;
+    u32 i;
+
+    mat = s_mat_a4424;
+    tex = s_tex_a4424;
+
+    bd = func_800020c0(0x38, 0);
+    func_80007ff0(bd, 0, 0x38);
+    bd->tileW = 0x40;
+    bd->tileH = 0x10;
+    bd->bpp = 1;
+    bd->numTiles = w / (s32)bd->tileW;
+    bd->numTiles *= h / (s32)bd->tileH;
+    bd->aux = func_800020c0(bd->numTiles * 2, 0);
+    surf = func_800020c0(0x30, 0);
+    bd->surf = surf;
+    func_80007ff0(surf, 0, 0x30);
+    surf->tiles = func_800020c0(bd->numTiles * 2, 0);
+
+    bufSz = (s32)(bd->tileW * bd->tileH * bd->bpp) / 2;
+    tex.w = bd->tileW;
+    tex.h = bd->tileH;
+    tex.f2C = 1;
+    tex.f2D = 0;
+    tex.data = func_800020c0(bufSz, 0);
+    func_80007ff0(tex.data, 0xFF, bufSz);
+
+    tex.namePtr[1] = ovl1_D_800bdb90 + 'A';
+    mat.nameChar = ovl1_D_800bdb90 + 'A';
+    surf->tiles[0] = bd->aux[0] = func_8001d284(&mat, &tex, 1);
+    func_8000227c(tex.data);
+
+    surf->cols = w / (s32)bd->tileW;
+    surf->rows = h / (s32)bd->tileH;
+    surf->scaleY = 1.0f;
+    surf->scaleX = 1.0f;
+
+    for (i = 1; i < bd->numTiles; i++) {
+        surf->tiles[i] = surf->tiles[0];
+        bd->aux[i] = 0xFFFF;
+    }
+
+    bd->id = ovl1_D_800bdb90++;
+    return bd;
+}
+
+static __inline__ void Backdrop_DecodeTiles(Backdrop_u4 *bd, LoadState_u4 *st, u16 numTiles) {
+    extern u16 func_8001d284(void *, void *, s32);
+
+    u32 i;
+    for (i = 0; i < numTiles; i++) {
+        sprintf(&st->matStr[2], (char *)s_fmt_03ld, st->tileIdx);
+        sprintf(&st->texNamePtr[2], (char *)s_fmt_03ld, st->tileIdx);
+        ovl1_func_800a7c0c(st->dec, st->texData);
+        if (bd->flags & 6) {
+            ovl1_func_800a7c0c(st->alphaDec, st->alphaData);
+        }
+        {
+            u16 *slot = (u16 *)((u32)(st->tileIdx * 2) + (u32)bd->aux);
+            *slot = (*slot == 0xFFFF)
+                ? func_8001d284(st->mat, &st->texData, 0)
+                : func_8001cc38(*slot, st->mat, &st->texData, 0);
+        }
+        bd->surf->tiles[st->tileIdx] = bd->aux[st->tileIdx];
+        st->tileIdx++;
+    }
+}
+
+static __inline__ void Backdrop_CloseImages(Backdrop_u4 *bd, LoadState_u4 *st) {
+    extern void func_8000227c(void *);
+    extern void ovl1_func_800a5d98(void *);
+
+    if (bd->flags & 6) {
+        func_8000227c(st->alphaData);
+        ovl1_func_800a5d98(st->alphaDec);
+    }
+    func_8000227c(st->texData);
+    ovl1_func_800a5d98(st->dec);
+}
+
+void ovl1_func_800a4780(s32 *threadId) {
+    extern void func_8000227c(void *);
+    extern void func_800076a8(s32, s32, ReplyMsg *, s32);
+
+    ReplyMsg msg;
+    LoadState_u4 st;
+    LoadReq *req;
+    u32 i;
+
+    for (;;) {
+        req = func_80007654(*threadId);
+        ovl1_func_800a3760(req->bd, &st, req->name, *threadId);
+        for (i = 0; i < req->bd->numTiles; i++) {
+            Backdrop_DecodeTiles(req->bd, &st, 1);
+            func_800079dc(*threadId);
+        }
+        Backdrop_CloseImages(req->bd, &st);
+        msg.val = req->replyVal;
+        func_800076a8(*threadId, req->replyQueue, &msg, 0);
+        func_8000227c(req);
+    }
+}
+
+static const MatDef_u5 s_mat_lr = {{0x00010000, 0x3f800000, 0x3f800000, 0, 0, 0x47524144, 0x31000000, 0, 0}};
+static const MatDef_u5 s_mat_td = {{0x00010000, 0x3f800000, 0x3f800000, 0, 0, 0x47524144, 0x32000000, 0, 0}};
+static const char s_grad1a[] = "GRAD1A";
+static const TexDef_u5 s_tex_lr = {{NULL, NULL}, {0}, s_grad1a, {0x00400008, 0x01000405, 0}};
+static const char s_grad2a[] = "GRAD2A";
+static const TexDef_u5 s_tex_td = {{NULL, NULL}, {0}, s_grad2a, {0x00080040, 0x01000405, 0}};
+
+void ovl1_func_800a4954(f32 scale) {
+    extern u16 func_8001d284(MatDef_u5 *, TexDef_u5 *, s32);
+    extern u16 ovl1_D_800bfa50;
+
+    u8 opaque[512];
+    u8 alphaTD[512];
+    u8 alphaLR[512];
+    MatDef_u5 matLR;
+    MatDef_u5 matTD;
+    TexDef_u5 texLR;
+    TexDef_u5 texTD;
+    u32 i;
+    u32 j;
+
+    matLR = s_mat_lr;
+    matTD = s_mat_td;
+    texLR = s_tex_lr;
+    texTD = s_tex_td;
+
+    for (i = 0; i < 64; i++) {
+        for (j = 0; j < 8; j++) {
+            f32 v;
+            opaque[i * 8 + j] = 0xFF;
+            v = func_8005ad34((f32)i / 64.0f) * 1746.0f;
+            if (scale < v) {
+                v = scale;
+            }
+            alphaTD[i * 8 + j] = (u8)(u32)v;
+            alphaLR[j * 64 + i] = (u8)(u32)v;
+        }
+    }
+
+    texTD.mip[0] = opaque;
+    texTD.mip[1] = alphaTD;
+    texLR.mip[0] = opaque;
+    texLR.mip[1] = alphaLR;
+
+    ovl1_D_800bfa50 = func_8001d284(&matLR, &texLR, 1);
+    ovl1_D_800bfa52 = func_8001d284(&matTD, &texTD, 1);
+}
+
+Backdrop_u6 *ovl1_func_800a4c2c(s32 arg0, s32 arg1, s16 arg2, s16 arg3, s32 arg4, s32 arg5) {
+    LoadCtx ctx;
+    Backdrop_u6 *bd;
+    Sprite *s;
+    u32 i;
+
+    bd = ovl1_func_800a5428(arg1, arg2, arg3, arg4);
+    ovl1_func_800a3760(bd, &ctx, arg0, arg5);
+    ovl1_func_800a4e44(bd, &ctx, (u16)bd->count);
+    s = bd->sprite;
+    s->cols = ctx.jpeg->w / arg2;
+    s->rows = ctx.jpeg->h / arg3;
+    s->scaleX = 1.0f;
+    s->scaleY = 1.0f;
+    s->r = 0xFF;
+    s->g = 0xFF;
+    s->b = 0xFF;
+    s->a = 0xFF;
+    for (i = 0; i < bd->count; i++) {
+        s->mats[i] = bd->mats[i];
+    }
+    ovl1_func_800a4f8c(bd, &ctx);
+    return bd;
+}
+
+void ovl1_func_800a4da0(void *arg0, s32 arg1, s32 arg2) {
+    u8 sp10[120];
+
+    ovl1_func_800a3760(arg0, sp10, arg1, arg2);
+    ovl1_func_800a4e44(arg0, sp10, *(u16 *)((s8 *)arg0 + 0xA));
+    ovl1_func_800a4f8c(arg0, sp10);
+}
+
+void ovl1_func_800a4df0(void) {
+    ovl1_D_800bdb90 -= 1;
+}
+
+void ovl1_func_800a4e04(void *arg0, s16 arg1, s16 arg2) {
+    (*(f32 *)((s8 *)((*(s32 **)((s8 *)(arg0) + (0xC)))) + (0x18))) = (f32) arg1;
+    (*(f32 *)((s8 *)((*(s32 **)((s8 *)(arg0) + (0xC)))) + (0x1C))) = (f32) arg2;
+}
+
+s32 ovl1_func_800a4e38(void *arg0) {
+    return (*(s32 *)((s8 *)(arg0) + (0xC)));
+}
+
+void ovl1_func_800a4e44(Backdrop_u11 *bd, BdLoadState *st, u16 count) {
+    extern u16 func_8001d284(void *, void *, s32);
+
+    u32 i;
+    for (i = 0; i < count; i++) {
+        sprintf(st->name2A, (char *)s_fmt_03ld, st->tileIdx);
+        sprintf(st->str5C + 2, (char *)s_fmt_03ld, st->tileIdx);
+        ovl1_func_800a7c0c(st->dec6C, st->mip38);
+        if (bd->flags & 6) {
+            ovl1_func_800a7c0c(st->dec70, st->mip3C);
+        }
+        {
+            u16 *slot = (u16 *)((u32)(st->tileIdx * 2) + (u32)bd->ids);
+            *slot = (*slot == 0xFFFF)
+                ? func_8001d284(st->info14, &st->mip38, 0)
+                : func_8001cc38(*slot, st->info14, &st->mip38, 0);
+        }
+        bd->map->tiles[st->tileIdx] = bd->ids[st->tileIdx];
+        st->tileIdx++;
+    }
+}
+
+void ovl1_func_800a4f8c(void *arg0, void *arg1) {
+    extern s32 func_8000227c();
+    extern s32 ovl1_func_800a5d98();
+
+    if ((*(s32 *)((s8 *)(arg0) + (0x1C))) & 6) {
+        func_8000227c((*(s32 *)((s8 *)(arg1) + (0x3C))));
+        ovl1_func_800a5d98((*(s32 *)((s8 *)(arg1) + (0x70))));
+    }
+    func_8000227c((*(s32 *)((s8 *)(arg1) + (0x38))));
+    ovl1_func_800a5d98((*(s32 *)((s8 *)(arg1) + (0x6C))));
+}
+
+void ovl1_func_800a4fe8(u8 arg0) {
+    s32 temp_v0;
+
+    ovl1_D_800bdb94 = 1;
+    temp_v0 = func_80007358(8, 0x800, arg0, &ovl1_func_800a4780);
+    ovl1_D_800bdb98 = temp_v0;
+    func_800074cc(temp_v0);
+}
+
+void ovl1_func_800a5030(void) {
+    func_800077ec(ovl1_D_800bdb98);
+    do {
+
+    } while (func_800075f4(D_801294f0) != 0);
+    ovl1_D_800bdb98 = -1;
+}
+
+u8 ovl1_func_800a5078(s32 arg0, char *arg1) {
+    extern void *func_800020c0(s32, s32);
+    extern s32 func_800076a8(s32, s32, Obj5078 *, s32);
+    extern s32 func_80007d2c(char *, char *);
+    extern s32 func_80007ff0(void *, s32, s32);
+
+    Obj5078 *obj = (Obj5078 *)func_800020c0(0x60, 0);
+
+    func_80007ff0(obj, 0, 0x60);
+    obj->f14 = arg0;
+    obj->f58 = D_801294f0;
+    obj->id = ovl1_D_800bdb94;
+    func_80007d2c(obj->name, arg1);
+    func_800076a8(D_801294f0, ovl1_D_800bdb98, obj, 0);
+    ovl1_D_800bdb94++;
+    return (u8)obj->id;
+}
+
+s32 ovl1_func_800a512c(u8 *arg0) {
+    void *temp_v0;
+
+    temp_v0 = func_800075f4(D_801294f0);
+    if (temp_v0 != NULL) {
+        *arg0 = (*(u8 *)((s8 *)(temp_v0) + (0x17)));
+    }
+    return temp_v0 != NULL;
+}
+
+void ovl1_func_800a5174(void) {
+    extern Backdrop_u3 *ovl1_D_800bdba4;
+
+    ovl1_D_800bdba4 = ovl1_func_800a4424(0x40, 0x10);
+}
+
+void ovl1_func_800a519c(s32 arg0, HalView *arg1, f32 arg2) {
+    extern void func_80058cc0(s32, FontLayer *, s32);
+    extern void func_800590cc(s32, FontLayer *, s32);
+    extern FadeObj *ovl1_D_800bdb9c;
+    extern FadeObj *ovl1_D_800bdba4;
+
+    if (ovl1_D_800bdb9c == NULL) {
+        FontLayer *l = ovl1_D_800bdba4->layer;
+        ovl1_D_800bdba0 = 0;
+        ovl1_D_800bfa54 = arg2 * 30.0f;
+        ovl1_D_800bdb9c = ovl1_D_800bdba4;
+        l->scaleX = (f32)arg1->width / 64.0f;
+        l->scaleY = (f32)arg1->height / 16.0f;
+        l->x = -((f32)arg1->width / 2.0f);
+        l->y = -((f32)arg1->height / 2.0f);
+        l->fog = -100.0f;
+        l->flags |= 0x02400003;
+        func_80058cc0(arg0, l, 0);
+        func_800590cc(arg0, l, 1);
+    }
+    if (!(D_8002e514 & 0x80)) {
+        func_800166d8(8);
+    }
+}
+
+s32 ovl1_func_800a52bc(s32 arg0, s32 arg1, f32 arg2) {
+    extern FadeObj_u19 *ovl1_D_800bdb9c;
+
+    if (ovl1_D_800bdb9c != NULL) {
+        f32 val = (ovl1_D_800bfa54 * arg2) + (f32)ovl1_D_800bdb9c->sub->alpha;
+        if (val >= 255.0f) {
+            ovl1_D_800bdb9c->sub->alpha = 255;
+            ovl1_D_800bdba0++;
+            if (ovl1_D_800bdba0 >= 7) {
+                return 1;
+            }
+        } else {
+            ovl1_D_800bdb9c->sub->alpha = (u8)val;
+        }
+    }
+    return 0;
+}
+
+f32 ovl1_func_800a5378(void) {
+    extern s32 ovl1_D_800bdb9c;
+
+    f32 var_f4;
+
+    var_f4 = 1.0f;
+    if (ovl1_D_800bdb9c != 0) {
+        var_f4 = 1.0f - ((f32) (s32) (*(u8 *)((s8 *)((*(s32 **)((s8 *)(ovl1_D_800bdb9c) + (0xC)))) + (0x2F))) / 255.0f);
+    }
+    return var_f4;
+}
+
+s32 ovl1_func_800a53b8(void) {
+    extern s32 ovl1_D_800bdb9c;
+
+    return ovl1_D_800bdb9c != 0;
+}
+
+void ovl1_func_800a53c8(s32 arg0) {
+    extern s32 ovl1_D_800bdb9c;
+
+    if (ovl1_D_800bdb9c != 0) {
+        func_80058de4(arg0, (*(s32 *)((s8 *)(ovl1_D_800bdb9c) + 0xC)));
+        ovl1_D_800bdb9c = 0;
+        ovl1_D_800bdb90 -= 1;
+        if (!(D_8002e514 & 0x80)) {
+            func_800166c8(8);
+        }
+    }
+}
+
+ObjA5 *ovl1_func_800a5428(s32 arg0, s16 arg1, s16 arg2, s32 arg3) {
+    extern void *func_800020c0(s32, s32);
+    extern s32 func_80007ff0(void *, s32, s32);
+
+    ObjA5 *obj;
+    SubA5 *sub;
+
+    obj = func_800020c0(0x38, 0);
+    func_80007ff0(obj, 0, 0x38);
+    sub = func_800020c0(0x10, 0);
+    obj->f10 = sub;
+    func_80007ff0(sub, 0, 0x10);
+    obj->f10->f00 = arg0;
+    obj->f1C = arg3;
+    obj->f00 = arg1;
+    obj->f02 = arg2;
+    obj->f18 = ovl1_D_800bdb90++;
+    return obj;
+}
+
+void ovl1_func_800a54e0(SpriteWrap *dst, SpriteWrap *src, u16 offset) {
+    u32 i;
+
+    for (i = 0; i < dst->count; i++) {
+        dst->sprite->mats[i] = dst->mats[i] = src->mats[i + offset];
+    }
+}
+
+char *ovl1_func_800a5548(const char *arg0) {
+    extern s32 func_80007d2c(char *, const char *);
+
+    const char *ext = s_alpha_ext;
+    s32 len;
+    u32 i;
+
+    func_80007d2c(ovl1_D_800bfa10, arg0);
+    len = func_8002bca0(ovl1_D_800bfa10);
+    for (i = 0; i < func_8002bca0(ext) + 1; i++) {
+        ovl1_D_800bfa10[len + i] = ext[i];
+    }
+    return ovl1_D_800bfa10;
+}
+
+void ovl1_func_800a55e0(s32 arg0, Unk800a55e0 *arg1, f32 arg2, u8 arg3) {
+    Unk800a55e0Sub *sub = arg1->f10;
+    s32 f0c = arg1->f0C;
+
+    ovl1_func_800a5640(arg0, &arg1->f20, f0c, sub->f04, sub->f06, arg2, arg3);
+}
+
+void ovl1_func_800a5624(s32 arg0, s32 arg1, s32 arg2, f32 arg3) {
+    ovl1_func_800a576c(arg0, arg1, (Shadow *)(arg2 + 0x20), arg3);
+}
+
+void ovl1_func_800a5640(s32 arg0, void *arg1, s32 arg2, u16 arg3, s32 arg4, f32 arg5, u8 arg6) {
+    extern s32 func_800020c0();
+    extern s32 func_80007ff0();
+    extern s32 func_80058cc0();
+    extern s32 ovl1_D_800bfa50;
+
+    s32 temp_s3;
+    void *temp_v0;
+    void *temp_v0_2;
+
+    temp_v0 = func_800020c0(0x30, 0);
+    (*(s32 **)(arg1)) = temp_v0;
+    temp_v0_2 = func_800020c0(0x30, 0);
+    (*(s32 **)((s8 *)(arg1) + (4))) = temp_v0_2;
+    func_80007ff0(temp_v0, 0, 0x30);
+    func_80007ff0(temp_v0_2, 0, 0x30);
+    (*(s32 *)((s8 *)(arg1) + (8))) = arg2;
+    (*(s16 *)((s8 *)(arg1) + (0x10))) = arg3;
+    temp_s3 = arg6;
+    (*(f32 *)((s8 *)(arg1) + (0xC))) = arg5;
+    (*(s16 *)((s8 *)(arg1) + (0x12))) = (s16) arg4;
+    (*(s32 **)((s8 *)(temp_v0) + (0xC))) = &ovl1_D_800bfa50;
+    (*(u16 **)((s8 *)(temp_v0_2) + (0xC))) = &ovl1_D_800bfa52;
+    (*(s16 *)((s8 *)(temp_v0_2) + (0xA))) = 1;
+    (*(s16 *)((s8 *)(temp_v0_2) + (8))) = 1;
+    (*(s16 *)((s8 *)(temp_v0) + (0xA))) = 1;
+    (*(s16 *)((s8 *)(temp_v0) + (8))) = 1;
+    (*(s32 *)((s8 *)(temp_v0_2) + (0x14))) = 0x23;
+    (*(s32 *)((s8 *)(temp_v0) + (0x14))) = 0x23;
+    func_80058cc0(arg0, temp_v0, temp_s3);
+    func_80058cc0(arg0, temp_v0_2, temp_s3);
+}
+
+void ovl1_func_800a576c(void *arg0, void *pool, Shadow *sh, f32 offset) {
+    extern void func_800590cc(void *, Layer *, u8);
+
+    Layer *l0 = sh->l0;
+    Layer *l1 = sh->l1;
+    Layer *src = sh->src;
+    u8 vis;
+
+    l0->sx = ((f32)sh->w + sh->size) * 0.015625f;
+    l0->sy = (sh->size * 0.125f) * 1.25f;
+    l1->sx = sh->size * 0.125f;
+    l1->sy = ((f32)sh->h + ((sh->size * 0.0f) * 0.5f)) * 0.015625f;
+
+    l0->sx *= src->sx;
+    l1->sx *= src->sx;
+    l0->sy *= src->sy;
+    l1->sy *= src->sy;
+
+    l0->x = src->x + offset;
+    l0->y = (src->y + offset) + ((f32)sh->h * src->sy);
+    l1->x = (src->x + offset) + ((f32)sh->w * src->sx);
+    l1->y = src->y + offset;
+
+    l1->alpha = src->alpha;
+    l0->alpha = l1->alpha;
+    vis = (l0->alpha != 0) ? func_8005907c(arg0, src) : 0;
+    func_800590cc(pool, l0, vis);
+    func_800590cc(pool, l1, vis);
+}
