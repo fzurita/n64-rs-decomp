@@ -1301,6 +1301,14 @@
    "text_size": 1576
   },
   {
+   "id": "main/text1/func_8000cab4",
+   "src": "src/matching/main/text1/func_8000cab4.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text1",
+   "text_vma": "0x8000cab4",
+   "text_size": 2776
+  },
+  {
    "id": "main/text1/func_8000d58c",
    "src": "src/matching/main/text1/func_8000d58c.c",
    "profile": "gcc281_o2_nofix4300_asn64",
@@ -1407,6 +1415,17 @@
    "section": ".main.text1",
    "text_vma": "0x8001121c",
    "text_size": 376
+  },
+  {
+   "id": "main/text1/func_80011394",
+   "src": "src/matching/main/text1/func_80011394.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text1",
+   "text_vma": "0x80011394",
+   "text_size": 2596,
+   "rodata_vma": "0x80000710",
+   "rodata_size": 148,
+   "rodata_seg": "main_rodata1"
   },
   {
    "id": "main/text1/func_80011db8",

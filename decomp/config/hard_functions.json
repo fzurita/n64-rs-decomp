@@ -1,16 +1,6 @@
 {
   "hard_functions": [
     {
-      "vaddr": "0x8000cab4",
-      "name": "func_8000cab4",
-      "size": 2776,
-      "section": ".main.text1",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 5,
-      "wip": "decomp/build/sub_hard_t2_m1/still_hard/func_8000cab4.c",
-      "notes": "HARD T2 improved dw=46->5 (671/671 body insns exact; only prologue 0x0000..0x0058 sw 48(s7) vs lw 12(s7) sched1 order; full notes in sub_hard_t2_m1/still_hard/func_8000cab4.txt)"
-    },
-    {
       "vaddr": "0x800a7c0c",
       "name": "ovl1_func_800a7c0c",
       "size": 3596,
@@ -19,16 +9,6 @@
       "best_dw": 387,
       "wip": "decomp/build/sub_hard_t2_ovl1/still_hard/ovl1_func_800a7c0c.c",
       "notes": "HARD T2 improved size=3596 EXACT, dw=538->387, op_dw=449->264; see sub_hard_t2_ovl1/still_hard/ovl1_func_800a7c0c.txt AND BFN libjpeg/f5jpeg.c!"
-    },
-    {
-      "vaddr": "0x80011394",
-      "name": "hal_RenderView",
-      "size": 2596,
-      "section": ".main.text1",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 8,
-      "wip": "decomp/build/sub_hard_t2_m1/still_hard/func_80011394.c",
-      "notes": "HARD T2 improved dw=78->8 (641/649 insns & 148B rodata exact; only 0x00a8..0x00cc guPerspective call sched1; full notes in sub_hard_t2_m1/still_hard/func_80011394.txt)"
     }
   ],
   "handwritten_asm": [
