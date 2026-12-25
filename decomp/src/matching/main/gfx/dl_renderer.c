@@ -4330,8 +4330,18 @@ u8 dl_segment_begin(HalViewPass *view) {
     rec_span_lo_b = view->center_y - view->height / 2;
     rec_edge_hi_a = view->center_x + view->width / 2 - 1;
 
+#ifdef PC_PORT
+    /* On N64 BE, guMtxF2L packs column pairs (c0,c1) and (c2,c3) into 32-bit
+     * words so FixedMtx->i[r][2]/f[r][2] hold column 2 (the upper halfword).
+     * On PC LE, the upper halfword of each packed u32 pair sits at index c^1
+     * (i[r][3]/f[r][3]); reading [2] read m[2][3]/m[3][3] instead of z_coef
+     * and z_bias, collapsing fog_near == fog_far and disabling all distance fog. */
+    g_dl_persp_z_coef = (f32)(((s32)F5_PTR_GET(ring_write_cursor, FixedMtx)->i[2][3] << 16) | F5_PTR_GET(ring_write_cursor, FixedMtx)->f[2][3]) * (1.0f / 65536.0f);
+    g_dl_persp_z_bias = (f32)(((s32)F5_PTR_GET(ring_write_cursor, FixedMtx)->i[3][3] << 16) | F5_PTR_GET(ring_write_cursor, FixedMtx)->f[3][3]) * (1.0f / 65536.0f);
+#else
     g_dl_persp_z_coef = (f32)(((s32)F5_PTR_GET(ring_write_cursor, FixedMtx)->i[2][2] << 16) | F5_PTR_GET(ring_write_cursor, FixedMtx)->f[2][2]) * (1.0f / 65536.0f);
     g_dl_persp_z_bias = (f32)(((s32)F5_PTR_GET(ring_write_cursor, FixedMtx)->i[3][2] << 16) | F5_PTR_GET(ring_write_cursor, FixedMtx)->f[3][2]) * (1.0f / 65536.0f);
+#endif
     rec_span_hi_b = view->center_y + view->height / 2 - 1;
 
     dl_seg_record_table[frame_seg_counter].solidStart = (u16)dl_segment_count;

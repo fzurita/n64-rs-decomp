@@ -95,7 +95,7 @@
 +};
 --- a/src/gbi/rt64_gbi_rogue.cpp
 +++ b/src/gbi/rt64_gbi_rogue.cpp
-@@ -0,0 +1,946 @@
+@@ -0,0 +1,1037 @@
 +//
 +// RT64
 +//
@@ -597,6 +597,7 @@
 +            DrawData &dd = workload.drawData;
 +
 +            const bool diagFlip = (cmd[0] & 0x0100u) != 0;
++            const float uvDiv = (state->rdp->otherMode.textPersp() != 0) ? 32.0f : 16.0f;
 +            const float bx = float(static_cast<int16_t>(cmd[8] >> 16));
 +            const float by = float(static_cast<int16_t>(cmd[8] & 0xFFFFu));
 +            const float bz = float(static_cast<int16_t>(cmd[9] >> 16));
@@ -608,7 +609,7 @@
 +                const float h01 = float(static_cast<int16_t>(cmd[2] >> 16));
 +                const float h11 = float(static_cast<int16_t>(cmd[2] & 0xFFFFu));
 +                const uint32_t cols[4] = { cmd[3], cmd[4], cmd[5], cmd[6] };
-+                const float uvMax = float(cmd[7] & 0xFFFFu) / 32.0f;
++                const float uvMax = float(cmd[7] & 0xFFFFu) / uvDiv;
 +                const float span = float(static_cast<int16_t>(cmd[9] & 0xFFFFu));
 +
 +                const RogueVertex rv[4] = {
@@ -638,7 +639,7 @@
 +                    state->rsp->drawIndexedTri(gIdx[1], gIdx[3], gIdx[2], true);
 +                }
 +            } else {
-+                // Subdivided grid
++                // Subdivided grid with LOD edge stitching (cmd[1]) and geomorphing (cmd[5..7])
 +                const uint32_t gs = (cmd[0] >> 16) & 0xFFu;
 +                const uint32_t lod = cmd[0] & 0x0Fu;
 +                const uint32_t step = 1u << lod;
@@ -650,26 +651,111 @@
 +
 +                const int8_t *heights = reinterpret_cast<const int8_t *>(state->fromRDRAM(hPhys));
 +                const uint8_t *colors = reinterpret_cast<const uint8_t *>(state->fromRDRAM(cPhys));
-+                const float uvStep = float(cmd[7] & 0xFFFFu) / 32.0f;
++                const float uvStep = float(cmd[7] & 0xFFFFu) / uvDiv;
 +                const float quadSpan = float(static_cast<int16_t>(cmd[9] & 0xFFFFu));
 +
 +                const uint32_t cells = (gs - 1u) / step;
 +                if (cells == 0 || cells > 16u) return;
 +
-+                uint32_t gridIdx[17][17];
++                // Neighbor edge LODs & morph weights (0..65535 -> 0.0..1.0):
++                //   [0]=interior, [1]=-X (ci==0), [2]=+X (ci==cells), [3]=-Z (ri==0), [4]=+Z (ri==cells)
++                const uint32_t edgeLod[5] = {
++                    lod,
++                    (cmd[1] >> 24) & 0xFFu,
++                    (cmd[1] >> 16) & 0xFFu,
++                    (cmd[1] >> 8)  & 0xFFu,
++                    (cmd[1])       & 0xFFu
++                };
++                const float edgeMorph[5] = {
++                    float((cmd[5] >> 16) & 0xFFFFu) * (1.0f / 65535.0f),
++                    float((cmd[5])       & 0xFFFFu) * (1.0f / 65535.0f),
++                    float((cmd[6] >> 16) & 0xFFFFu) * (1.0f / 65535.0f),
++                    float((cmd[6])       & 0xFFFFu) * (1.0f / 65535.0f),
++                    float((cmd[7] >> 16) & 0xFFFFu) * (1.0f / 65535.0f)
++                };
++
++                // Populate base heights & RGBA per grid vertex so edge stitching / geomorphing
++                // can blend odd vertices smoothly onto their coarse-LOD neighbor midpoints.
++                float gridH[17][17];
++                float gridC[17][17][4];
 +                for (uint32_t ri = 0; ri <= cells; ++ri) {
 +                    const uint32_t r = ri * step;
-+                    const float z = bz + float(ri) * quadSpan;
-+                    const float tv = float(cells - ri) * uvStep;
 +                    for (uint32_t ci = 0; ci <= cells; ++ci) {
 +                        const uint32_t c = ci * step;
 +                        const uint32_t idx = r * gs + c;
-+                        const float x = bx + float(ci) * quadSpan;
-+                        const float y = by + float(int16_t(heights[idx]) << 4);
-+                        const float su = float(ci) * uvStep;
++                        gridH[ri][ci] = float(int16_t(heights[idx]) << 4);
 +                        const uint8_t *cp = colors + idx * 4u;
++                        gridC[ri][ci][0] = float(cp[0]);
++                        gridC[ri][ci][1] = float(cp[1]);
++                        gridC[ri][ci][2] = float(cp[2]);
++                        gridC[ri][ci][3] = float(cp[3]);
++                    }
++                }
++
++                if ((cells & 1u) == 0u && cells >= 2u) {
++                    // If a coarser neighbor on a shared edge is itself morphing (edgeLod == lod+1 && edgeMorph > 0),
++                    // morph our level-(lod+1) edge midpoint first so our snapped odd vertices track it exactly.
++                    if ((cells & 3u) == 0u && cells >= 4u) {
++                        auto morphEdgeCoarse = [&](uint32_t rM, uint32_t cM, uint32_t rA, uint32_t cA, uint32_t rB, uint32_t cB, float t) {
++                            gridH[rM][cM] += t * (0.5f * (gridH[rA][cA] + gridH[rB][cB]) - gridH[rM][cM]);
++                            for (int k = 0; k < 4; ++k)
++                                gridC[rM][cM][k] += t * (0.5f * (gridC[rA][cA][k] + gridC[rB][cB][k]) - gridC[rM][cM][k]);
++                        };
++                        if (edgeLod[1] > lod && edgeMorph[1] > 0.0f)
++                            for (uint32_t ri = 2; ri < cells; ri += 4) morphEdgeCoarse(ri, 0, ri - 2, 0, ri + 2, 0, edgeMorph[1]);
++                        if (edgeLod[2] > lod && edgeMorph[2] > 0.0f)
++                            for (uint32_t ri = 2; ri < cells; ri += 4) morphEdgeCoarse(ri, cells, ri - 2, cells, ri + 2, cells, edgeMorph[2]);
++                        if (edgeLod[3] > lod && edgeMorph[3] > 0.0f)
++                            for (uint32_t ci = 2; ci < cells; ci += 4) morphEdgeCoarse(0, ci, 0, ci - 2, 0, ci + 2, edgeMorph[3]);
++                        if (edgeLod[4] > lod && edgeMorph[4] > 0.0f)
++                            for (uint32_t ci = 2; ci < cells; ci += 4) morphEdgeCoarse(cells, ci, cells, ci - 2, cells, ci + 2, edgeMorph[4]);
++                    }
++
++                    for (uint32_t ri = 0; ri <= cells; ++ri) {
++                        for (uint32_t ci = 0; ci <= cells; ++ci) {
++                            const bool oddR = (ri & 1u) != 0u;
++                            const bool oddC = (ci & 1u) != 0u;
++                            if (!oddR && !oddC) continue;
++
++                            float t = edgeMorph[0];
++                            if (ci == 0u)          t = (edgeLod[1] > lod) ? 1.0f : edgeMorph[1];
++                            else if (ci == cells)  t = (edgeLod[2] > lod) ? 1.0f : edgeMorph[2];
++                            else if (ri == 0u)     t = (edgeLod[3] > lod) ? 1.0f : edgeMorph[3];
++                            else if (ri == cells)  t = (edgeLod[4] > lod) ? 1.0f : edgeMorph[4];
++                            if (t <= 0.0f) continue;
++
++                            uint32_t rA, cA, rB, cB;
++                            if (oddR && !oddC) {
++                                rA = ri - 1u; cA = ci; rB = ri + 1u; cB = ci;
++                            } else if (!oddR && oddC) {
++                                rA = ri; cA = ci - 1u; rB = ri; cB = ci + 1u;
++                            } else if (diagFlip) {
++                                rA = ri - 1u; cA = ci - 1u; rB = ri + 1u; cB = ci + 1u;
++                            } else {
++                                rA = ri - 1u; cA = ci + 1u; rB = ri + 1u; cB = ci - 1u;
++                            }
++                            gridH[ri][ci] += t * (0.5f * (gridH[rA][cA] + gridH[rB][cB]) - gridH[ri][ci]);
++                            for (int k = 0; k < 4; ++k) {
++                                gridC[ri][ci][k] += t * (0.5f * (gridC[rA][cA][k] + gridC[rB][cB][k]) - gridC[ri][ci][k]);
++                            }
++                        }
++                    }
++                }
++
++                uint32_t gridIdx[17][17];
++                for (uint32_t ri = 0; ri <= cells; ++ri) {
++                    const float z = bz + float(ri) * quadSpan;
++                    const float tv = float(cells - ri) * uvStep;
++                    for (uint32_t ci = 0; ci <= cells; ++ci) {
++                        const float x = bx + float(ci) * quadSpan;
++                        const float y = by + gridH[ri][ci];
++                        const float su = float(ci) * uvStep;
++                        const uint8_t cr = static_cast<uint8_t>(std::clamp(int(gridC[ri][ci][0] + 0.5f), 0, 255));
++                        const uint8_t cg = static_cast<uint8_t>(std::clamp(int(gridC[ri][ci][1] + 0.5f), 0, 255));
++                        const uint8_t cb = static_cast<uint8_t>(std::clamp(int(gridC[ri][ci][2] + 0.5f), 0, 255));
++                        const uint8_t ca = static_cast<uint8_t>(std::clamp(int(gridC[ri][ci][3] + 0.5f), 0, 255));
 +                        const RogueVertex rv = transformPoint(state, x, y, z);
-+                        gridIdx[ri][ci] = emitDrawDataVertex(dd, rv, cp[0], cp[1], cp[2], cp[3], su, tv, fogIdx);
++                        gridIdx[ri][ci] = emitDrawDataVertex(dd, rv, cr, cg, cb, ca, su, tv, fogIdx);
 +                    }
 +                }
 +                for (uint32_t ri = 0; ri < cells; ++ri) {
@@ -748,8 +834,12 @@
 +            Workload &workload = state->ext.workloadQueue->workloads[workloadCursor];
 +            DrawData &dd = workload.drawData;
 +
-+            const float scaleS = float(rogueTexScaleU) / 2097152.0f;
-+            const float scaleT = float(rogueTexScaleV) / 2097152.0f;
++            // RT64's TextureSampler.hlsli multiplies non-rect UVs by 0.5 when G_TP_PERSP
++            // is clear (matching N64 non-perspective RDP sampling). gspF5Rogue skips the /2
++            // prescale in non-perspective mode (sky dome, etc.), so double UVs here.
++            const float perspMul = (state->rdp->otherMode.textPersp() != 0) ? 1.0f : 2.0f;
++            const float scaleS = float(rogueTexScaleU) * (perspMul / 2097152.0f);
++            const float scaleT = float(rogueTexScaleV) * (perspMul / 2097152.0f);
 +            const uint32_t uvWords[4] = { gp[2].w0, gp[2].w1, gp[3].w0, gp[3].w1 };
 +            // All poly/HOB/CPU-built/sprite UVs are stored as host-LE { s16 u, s16 v }
 +            // (lo16 = u, hi16 = v) so ROM meshes, CPU-built meshes, and sprites match.
@@ -835,8 +925,9 @@
 +
 +            const float halfW = float((sizeW >> 16) & 0xFFFFu) * 0.5f;
 +            const float halfH = float(sizeW & 0xFFFFu) * 0.5f;
-+            const float texW = float((texDim >> 16) & 0xFFFFu) / 32.0f;
-+            const float texH = float(texDim & 0xFFFFu) / 32.0f;
++            const float uvDiv = (state->rdp->otherMode.textPersp() != 0) ? 32.0f : 16.0f;
++            const float texW = float((texDim >> 16) & 0xFFFFu) / uvDiv;
++            const float texH = float(texDim & 0xFFFFu) / uvDiv;
 +
 +            RSP *rsp = state->rsp.get();
 +            const hlslpp::float4x4 &proj = rsp->projMatrixStack[rsp->projectionMatrixStackSize - 1];

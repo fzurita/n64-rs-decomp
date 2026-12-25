@@ -1,14 +1,17 @@
 --- a/main/text2/world/world_load.c
 +++ b/main/text2/world/world_load.c
-@@ -954,7 +954,7 @@
-     g_ViewPyramid[0].y = (cam->t.y - world_hmap.origin.y) * 0.5f;
-     g_ViewPyramid[0].z = (cam->t.z - world_hmap.origin.z) * 0.5f;
- 
--    v.x = -4.0f * g_ViewScale;
-+    v.x = -4.0f * g_ViewScale * pc_widescreen_aspect_scale() * 1.25f;
-     v.y = -3.0f;
-     halfFov = (fovDeg + 4.0f) * 0.5f;
-     rad = (halfFov * 3.1415927f) / 180.0f;
+@@ -961,7 +961,10 @@
+     rad = __sinf(rad) / __cosf(rad);
+     v.z = 3.0f / rad;
+     g_WorldViewDist = (g_WorldDistNear * g_ViewScale) / __sinf(((90.0f - halfFov) * 3.1415927f) / 180.0f);
+     hal_VecNormalize(&v);
+-    v.x *= g_WorldViewDist;
++    /* [widescreen] Widen X AFTER normalizing v so v.z stays at the exact N64
++     * 4:3 far plane (matching zFar and distance fog start/end) instead of
++     * pulling the terrain cutoff inward before fog begins. */
++    v.x *= g_WorldViewDist * pc_widescreen_aspect_scale() * 1.10f;
+     v.y *= g_WorldViewDist;
+     v.z *= g_WorldViewDist;
 --- a/main/math/math_lib.c
 +++ b/main/math/math_lib.c
 @@ -266,7 +266,7 @@
@@ -53,7 +56,38 @@
  
      EMIT_GFX_CUR(0xB900031D, 0x0F0A4000);
      EMIT_GFX_CUR(0xBA001402, 0x00300000);
-@@ -1636,6 +1640,12 @@
+@@ -1615,6 +1619,30 @@
+     }
+ 
+     r = F5_PTR_GET(list->rects, ClearRect);
++    if (pc_widescreen_enabled() && list->count > 1) {
++        /* [widescreen] Sky_AddClearRects splits the screen clear into two
++         * side-by-side half-width rects. Neither rect spans [0..width], so
++         * RT64 refuses to expand G_CYC_FILL to 16:9 (leaving a 4:3 clear box
++         * and uncleared 16:9 side wings). Merge into one full-width rect. */
++        u16 my0 = 0xFFFF;
++        u16 my1 = 0;
++        for (i = 0; i < list->count; i++) {
++            if (r[i].y0 < my0) {
++                my0 = r[i].y0;
++            }
++            if (r[i].y1 > my1) {
++                my1 = r[i].y1;
++            }
++        }
++        defaultList.count = 1;
++        F5_PTR_SET(defaultList.rects, ClearRect, &defaultRect);
++        defaultRect.x0 = rec_edge_lo_a;
++        defaultRect.x1 = rec_edge_hi_a;
++        defaultRect.y0 = my0;
++        defaultRect.y1 = my1;
++        list = &defaultList;
++        r = &defaultRect;
++    }
+     for (i = 0; i < list->count; i++) {
+         u16 x0;
+         u16 y0;
+@@ -1636,6 +1663,12 @@
          if (r[i].y1 < y1) {
              y1 = r[i].y1;
          }
