@@ -43,7 +43,7 @@ typedef struct {
 } SoundBoxActor;
 typedef struct {
     u8 pad0[4];
-    SoundBoxActor *actor;
+    F5_PTR_CELL(SoundBoxActor) actor;
     Vec3f pos;
     u8 pad14[0x24];
     f32 innerLeft;
@@ -96,7 +96,7 @@ typedef struct {
 } SoundBoxArea;
 typedef struct {
     u8 pad0[0x34];
-    SoundBoxArea **areas;
+    F5_PTR_CELL(F5Ptr32) areas;
 } LevelActors;
 typedef struct {
     u16 cat;
@@ -118,7 +118,7 @@ typedef struct {
 } SoundBoxDef;
 typedef struct {
     s32 state;
-    SoundBoxDef *def;
+    F5_PTR_CELL(SoundBoxDef) def;
     f32 x;
     f32 y;
     f32 z;
@@ -135,8 +135,8 @@ typedef struct {
 } SoundBoxInst;
 typedef struct {
     u8 pad0[4];
-    SoundBoxInst *vars;
-    void *frame;
+    F5_PTR_CELL(SoundBoxInst) vars;
+    F5_PTR_CELL(void) frame;
     u8 padC[0xA];
     u16 id;
 } SoundBoxObj;
@@ -166,7 +166,7 @@ u8 SoundBox_UpdateTrigger(SoundBoxVars *arg0, f32 arg1) {
 
     if (arg0->timerActive != 0) {
         arg0->timer += arg1;
-        if (arg0->timer >= arg0->actor->cooldown) {
+        if (arg0->timer >= F5_PTR_GET(arg0->actor, SoundBoxActor)->cooldown) {
             arg0->timer = 0.0f;
             arg0->timerActive = 0;
         } else {
@@ -175,8 +175,8 @@ u8 SoundBox_UpdateTrigger(SoundBoxVars *arg0, f32 arg1) {
     }
 
     pos = &arg0->pos;
-    maxPt.x = pos->x + arg0->actor->sizeX;
-    maxPt.z = pos->z + arg0->actor->sizeZ;
+    maxPt.x = pos->x + F5_PTR_GET(arg0->actor, SoundBoxActor)->sizeX;
+    maxPt.z = pos->z + F5_PTR_GET(arg0->actor, SoundBoxActor)->sizeZ;
     id = actor_list_iter_begin(g_ObjListIds[1], &iter);
     if (id != 0xFFFF) {
         ObjFrame *body = Obj_GetFrame(id);
@@ -187,11 +187,11 @@ u8 SoundBox_UpdateTrigger(SoundBoxVars *arg0, f32 arg1) {
             if (arg0->inside == 1) {
                 SoundBoxActor *a;
                 arg0->inside = 0;
-                if (arg0->actor->cooldown != 0.0f) {
+                if (F5_PTR_GET(arg0->actor, SoundBoxActor)->cooldown != 0.0f) {
                     arg0->timerActive = 1;
                     arg0->timer = 0.0f;
                 }
-                a = arg0->actor;
+                a = F5_PTR_GET(arg0->actor, SoundBoxActor);
                 req.enterSong = a->leaveMusic;
                 req.choiceSong = a->choice1;
                 req.songFlag26 = 1;
@@ -216,8 +216,8 @@ u8 SoundBox_UpdateTrigger(SoundBoxVars *arg0, f32 arg1) {
                 req.condCounter = a->condCounter;
                 req.condCounterValue = a->condCounterValue;
                 req.enterFlag = 0;
-                if (arg0->actor->leaveCountdown != 0) {
-                    if (--arg0->actor->leaveCountdown == 0) {
+                if (F5_PTR_GET(arg0->actor, SoundBoxActor)->leaveCountdown != 0) {
+                    if (--F5_PTR_GET(arg0->actor, SoundBoxActor)->leaveCountdown == 0) {
                         ret = 1;
                         req.stopOld = 1;
                     }
@@ -228,11 +228,11 @@ u8 SoundBox_UpdateTrigger(SoundBoxVars *arg0, f32 arg1) {
             }
         } else {
             if (arg0->hasInner == 0) {
-                f32 s = arg0->actor->innerScale;
-                minPt.x = pos->x + (arg0->actor->sizeX - arg0->actor->sizeX * s) * 0.5f;
-                minPt.z = pos->z + (arg0->actor->sizeX - arg0->actor->sizeX * s) * 0.5f;
-                maxPt.x = pos->x + arg0->actor->sizeX * s;
-                maxPt.z = pos->z + arg0->actor->sizeZ * s;
+                f32 s = F5_PTR_GET(arg0->actor, SoundBoxActor)->innerScale;
+                minPt.x = pos->x + (F5_PTR_GET(arg0->actor, SoundBoxActor)->sizeX - F5_PTR_GET(arg0->actor, SoundBoxActor)->sizeX * s) * 0.5f;
+                minPt.z = pos->z + (F5_PTR_GET(arg0->actor, SoundBoxActor)->sizeX - F5_PTR_GET(arg0->actor, SoundBoxActor)->sizeX * s) * 0.5f;
+                maxPt.x = pos->x + F5_PTR_GET(arg0->actor, SoundBoxActor)->sizeX * s;
+                maxPt.z = pos->z + F5_PTR_GET(arg0->actor, SoundBoxActor)->sizeZ * s;
             } else {
                 minPt.x = arg0->innerLeft;
                 minPt.z = arg0->innerBottom;
@@ -241,7 +241,7 @@ u8 SoundBox_UpdateTrigger(SoundBoxVars *arg0, f32 arg1) {
             }
             if (body->pos.x >= minPt.x && body->pos.x <= maxPt.x && body->pos.z >= minPt.z && body->pos.z <= maxPt.z) {
                 if (arg0->inside == 0) {
-                    SoundBoxActor *a = arg0->actor;
+                    SoundBoxActor *a = F5_PTR_GET(arg0->actor, SoundBoxActor);
                     arg0->inside = 1;
                     req.enterSong = a->enterMusic;
                     req.choiceSong = a->choice1;
@@ -274,13 +274,13 @@ u8 SoundBox_UpdateTrigger(SoundBoxVars *arg0, f32 arg1) {
 }
 
 s32 SoundBox_Handler(SoundBoxObj *arg0, u16 arg1, void *arg2) {
-    SoundBoxInst *gen = arg0->vars;
+    SoundBoxInst *gen = F5_PTR_GET(arg0->vars, SoundBoxInst);
 
     switch (arg1) {
     case MSG_CREATE: {
         SoundBoxDef *def = (SoundBoxDef *)arg2;
-        arg0->frame = &gen->x;
-        gen->def = def;
+        F5_PTR_SET(arg0->frame, void, &gen->x);
+        F5_PTR_SET(gen->def, SoundBoxDef, def);
         gen->x = def->x;
         gen->y = def->y;
         gen->z = def->z;
@@ -288,9 +288,9 @@ s32 SoundBox_Handler(SoundBoxObj *arg0, u16 arg1, void *arg2) {
         gen->timerBits = 0;
         gen->timerActive = 0;
         gen->state = 0;
-        if (gen->def->linkCount != 0) {
-            ActorLink *ref = (ActorLink *)((u32)gen->def->linkOffset + (u32)gen->def + 0xA4);
-            SoundBoxArea *box = F5_PTR_GET(g_TrigGrid, LevelActors)->areas[ref->actor];
+        if (F5_PTR_GET(gen->def, SoundBoxDef)->linkCount != 0) {
+            ActorLink *ref = F5_PTR(ActorLink, (u32)F5_PTR_GET(gen->def, SoundBoxDef)->linkOffset + F5_PTR_ADDR(F5_PTR_GET(gen->def, SoundBoxDef)) + 0xA4);
+            SoundBoxArea *box = F5_PTR_IDX_LOAD(F5_PTR_GET(F5_PTR_GET(g_TrigGrid, LevelActors)->areas, F5Ptr32), ref->actor, SoundBoxArea);
             gen->innerLeft = box->posX;
             gen->innerBottom = box->posZ;
             gen->innerRight = gen->innerLeft + box->scaleX;
@@ -305,7 +305,7 @@ s32 SoundBox_Handler(SoundBoxObj *arg0, u16 arg1, void *arg2) {
     case MSG_DESTROY:
         break;
     case MSG_UPDATE: {
-        SoundBoxDef *def = gen->def;
+        SoundBoxDef *def = F5_PTR_GET(gen->def, SoundBoxDef);
         f32 dt = *(f32 *)arg2;
         if ((def->flagIdx == 0 || g_ScriptFlags[def->flagIdx - 1] == def->flagVal) &&
             (def->cntIdx == 0 || g_GameCounters[def->cntIdx - 1] >= def->cntVal)) {

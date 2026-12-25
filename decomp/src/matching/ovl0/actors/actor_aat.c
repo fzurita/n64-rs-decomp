@@ -23,7 +23,7 @@ typedef struct {
     f32 bound_radius;
 } ModelDef;
 typedef struct {
-    ModelDef *def;
+    F5_PTR_CELL(ModelDef) def;
     u8 pad4[0x24];
     Mat3x4 mat;
 } ModelInst;
@@ -71,13 +71,13 @@ typedef struct {
     Vec3f pos;
     u8 padC[0x18];
     Vec3f vel;
-    ModelInst *model;
-    SpawnCfg *cfg;
-    void *ai;
-    PartInst *part1;
-    PartInst *part2;
-    PartDef *part1_def;
-    PartDef *part2_def;
+    F5_PTR_CELL(ModelInst) model;
+    F5_PTR_CELL(SpawnCfg) cfg;
+    F5_PTR_CELL(void) ai;
+    F5_PTR_CELL(PartInst) part1;
+    F5_PTR_CELL(PartInst) part2;
+    F5_PTR_CELL(PartDef) part1_def;
+    F5_PTR_CELL(PartDef) part2_def;
     f32 bound_r;
     f32 scale;
     f32 yaw;
@@ -97,9 +97,9 @@ typedef struct {
 } TurretData;
 typedef struct {
     u8 pad0[4];
-    TurretData *data;
-    TurretData *pos_ptr;
-    ModelInst *model_ptr;
+    F5_PTR_CELL(TurretData) data;
+    F5_PTR_CELL(TurretData) pos_ptr;
+    F5_PTR_CELL(ModelInst) model_ptr;
     u8 pad10[6];
     u16 id;
 } ObjHandle;
@@ -130,7 +130,7 @@ extern s32 level_obj_in_despawn_range(TurretData *);
 extern ModelInst *hob_inst_create(const char *);
 extern void hob_inst_destroy(ModelInst *);
 extern s32 Model_Draw(void *, void *, void *, f32);
-extern PartInst *hob_inst_find_node_by_name(ModelInst *, const char *, PartDef **);
+extern PartInst *hob_inst_find_node_by_name(ModelInst *, const char *, void *);
 extern void pose_to_mtx34_scaled(Mat3x4 *, TurretData *, f32);
 extern void pose_set_euler(TurretData *, f32, f32, f32);
 extern void Shockwave_Spawn(TurretData *);
@@ -171,46 +171,46 @@ extern void ai_target_cone_init(void *, f32, f32, f32, f32);
 void RadarDish_InitVars(ObjHandle *arg0);
 
 s32 RadarDish_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
-    TurretData *data = arg0->data;
+    TurretData *data = F5_PTR_GET(arg0->data, TurretData);
 
     switch (arg1) {
     case MSG_CREATE: {
         SpawnCfg *cfg = (SpawnCfg *)arg2;
         f32 inv_r;
-        data->cfg = cfg;
-        data->model = hob_inst_create(k_radardish_model_name);
+        F5_PTR_SET(data->cfg, SpawnCfg, cfg);
+        F5_PTR_SET(data->model, ModelInst, hob_inst_create(k_radardish_model_name));
         data->pos.x = cfg->pos.x;
         data->pos.y = cfg->pos.y;
         data->pos.z = cfg->pos.z;
         pose_set_euler(data, cfg->rot.x, cfg->rot.y + 180.0f, cfg->rot.z);
         data->vel.x = data->vel.y = data->vel.z = 0.0f;
-        inv_r = 1.0f / data->model->def->radius_inv_base;
+        inv_r = 1.0f / F5_PTR_GET(F5_PTR_GET(data->model, ModelInst)->def, ModelDef)->radius_inv_base;
         data->scale = inv_r * cfg->scale.x;
-        hal_MtxSetScale(&data->model->mat, inv_r * cfg->scale.x, inv_r * cfg->scale.y, inv_r * cfg->scale.z);
-        sincos_rotate_buffer_scaled(&data->model->mat, cfg->rot.x);
-        rot_matrix_angle_neg_call(&data->model->mat, cfg->rot.y + 180.0f);
-        rot_matrix_angle_fill(&data->model->mat, cfg->rot.z);
-        vec3_add_inplace(&data->model->mat, data->pos.x, data->pos.y, data->pos.z);
-        arg0->pos_ptr = data;
-        arg0->model_ptr = data->model;
+        hal_MtxSetScale(&F5_PTR_GET(data->model, ModelInst)->mat, inv_r * cfg->scale.x, inv_r * cfg->scale.y, inv_r * cfg->scale.z);
+        sincos_rotate_buffer_scaled(&F5_PTR_GET(data->model, ModelInst)->mat, cfg->rot.x);
+        rot_matrix_angle_neg_call(&F5_PTR_GET(data->model, ModelInst)->mat, cfg->rot.y + 180.0f);
+        rot_matrix_angle_fill(&F5_PTR_GET(data->model, ModelInst)->mat, cfg->rot.z);
+        vec3_add_inplace(&F5_PTR_GET(data->model, ModelInst)->mat, data->pos.x, data->pos.y, data->pos.z);
+        F5_PTR_SET(arg0->pos_ptr, TurretData, data);
+        F5_PTR_SET(arg0->model_ptr, ModelInst, F5_PTR_GET(data->model, ModelInst));
         data->g0 = actor_list_add(g_ObjListIds[0x1C / 2], arg0);
         data->g1 = actor_list_add(g_ObjListIds[(cfg->team == 1) ? (0x26 / 2) : ((cfg->team == 0) ? (0x28 / 2) : (0x2A / 2))], arg0);
         data->f5C = (data->scale / 0.05f) * -4.0f;
-        data->part1 = hob_inst_find_node_by_name(data->model, k_radardish_node_top_tran, &data->part1_def);
-        data->part2 = hob_inst_find_node_by_name(data->model, k_radardish_node_dish, &data->part2_def);
+        F5_PTR_SET(data->part1, PartInst, hob_inst_find_node_by_name(F5_PTR_GET(data->model, ModelInst), k_radardish_node_top_tran, &data->part1_def));
+        F5_PTR_SET(data->part2, PartInst, hob_inst_find_node_by_name(F5_PTR_GET(data->model, ModelInst), k_radardish_node_dish, &data->part2_def));
         data->g2 = actor_list_add(g_ObjListIds[(cfg->team == 1) ? (0xE / 2) : (0x12 / 2)], arg0);
         if (cfg->f90 != 0) {
             data->g3 = actor_list_add(g_ObjListIds[(cfg->team == 1) ? (0x1A / 2) : (0x18 / 2)], arg0);
         } else {
             data->g3 = 0xFFFF;
         }
-        data->bound_r = data->model->def->bound_radius * data->scale;
+        data->bound_r = F5_PTR_GET(F5_PTR_GET(data->model, ModelInst)->def, ModelDef)->bound_radius * data->scale;
         data->yaw = 0.0f;
         data->pitch = 0.0f;
         data->timer = 0;
         data->snd_active = 0;
         actor_ai_create(&data->ai, 0, arg0, RadarDish_InitVars, 0);
-        Sfx_AttachCraftGlows(data->fire_fx, data->model);
+        Sfx_AttachCraftGlows(data->fire_fx, F5_PTR_GET(data->model, ModelInst));
         return 1;
     }
     case MSG_DESTROY:
@@ -218,10 +218,10 @@ s32 RadarDish_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
             data->snd_active = 0;
             _sndRemoveEmitter(&data->snd_handle);
         }
-        Ai_OnDestroyed(data->ai, ai_get_hp(data->ai) <= 0, data->cfg, 0, &data->cfg->f70);
+        Ai_OnDestroyed(F5_PTR_GET(data->ai, void), ai_get_hp(F5_PTR_GET(data->ai, void)) <= 0, F5_PTR_GET(data->cfg, SpawnCfg), 0, &F5_PTR_GET(data->cfg, SpawnCfg)->f70);
         actor_ai_destroy(&data->ai);
-        Sfx_FreeGlows(data->fire_fx, data->model);
-        hob_inst_destroy(data->model);
+        Sfx_FreeGlows(data->fire_fx, F5_PTR_GET(data->model, ModelInst));
+        hob_inst_destroy(F5_PTR_GET(data->model, ModelInst));
         return 1;
     case MSG_UPDATE: {
         f32 dt = *(f32 *)arg2;
@@ -230,10 +230,10 @@ s32 RadarDish_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
             break;
         case DISH_ALIVE:
             if (g_ScriptByteTurret3 == 1) {
-                if (data->cfg->spin_mode != 0) {
+                if (F5_PTR_GET(data->cfg, SpawnCfg)->spin_mode != 0) {
                     data->yaw = float_fmod_wrap(data->yaw + data->spin_speed * (dt * 30.0f), 360.0f);
                 } else {
-                    ai_acquire_target(data->ai, data->cfg->target_arg, 6, dt);
+                    ai_acquire_target(F5_PTR_GET(data->ai, void), F5_PTR_GET(data->cfg, SpawnCfg)->target_arg, 6, dt);
                     RadarDish_UpdateMove(data, dt);
                 }
             }
@@ -245,7 +245,7 @@ s32 RadarDish_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
             f32 sc20;
             s32 i;
             s32 n;
-            coll_model_world_center_get(data->model, &center);
+            coll_model_world_center_get(F5_PTR_GET(data->model, ModelInst), &center);
             sc20 = data->scale * 20.0f;
             ion_spark_spawn(&center, data->bound_r * 3.0f);
             Shockwave_Spawn(data);
@@ -279,9 +279,9 @@ s32 RadarDish_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
                 return 1;
             }
         }
-        actor_ai_despawn_if_flagged(data->ai);
+        actor_ai_despawn_if_flagged(F5_PTR_GET(data->ai, void));
         if (data->fire_fx[0] != 0xFF) {
-            Sfx_AnimateGlows(data->fire_fx, data->model, *(f32 *)arg2);
+            Sfx_AnimateGlows(data->fire_fx, F5_PTR_GET(data->model, ModelInst), *(f32 *)arg2);
         }
         return 1;
     }
@@ -289,8 +289,8 @@ s32 RadarDish_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
         PartDef *pd;
         Mat3x4 *pm;
 
-        pd = data->part1_def;
-        pm = &data->part1->mat;
+        pd = F5_PTR_GET(data->part1_def, PartDef);
+        pm = &F5_PTR_GET(data->part1, PartInst)->mat;
         hal_MtxIdentity(pm);
         if (pd->flags & 1) {
             vec3_add_inplace(pm, -pd->pivot.x, -pd->pivot.y, -pd->pivot.z);
@@ -310,8 +310,8 @@ s32 RadarDish_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
             vec3_add_inplace(pm, pd->pivot.x, pd->pivot.y, pd->pivot.z);
         }
 
-        pd = data->part2_def;
-        pm = &data->part2->mat;
+        pd = F5_PTR_GET(data->part2_def, PartDef);
+        pm = &F5_PTR_GET(data->part2, PartInst)->mat;
         hal_MtxIdentity(pm);
         if (pd->flags & 1) {
             vec3_add_inplace(pm, -pd->pivot.x, -pd->pivot.y, -pd->pivot.z);
@@ -331,9 +331,9 @@ s32 RadarDish_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
             vec3_add_inplace(pm, pd->pivot.x, pd->pivot.y, pd->pivot.z);
         }
 
-        pose_to_mtx34_scaled(&data->model->mat, data, data->scale);
-        if (Model_Draw(*(s32 *)arg2, data->model, data, data->bound_r) != 0 && data->fire_fx[0] != 0xFF) {
-            model_flares_submit(data->fire_fx, data->model, arg2);
+        pose_to_mtx34_scaled(&F5_PTR_GET(data->model, ModelInst)->mat, data, data->scale);
+        if (Model_Draw(F5_PTR_LOAD(arg2, void), F5_PTR_GET(data->model, ModelInst), data, data->bound_r) != 0 && data->fire_fx[0] != 0xFF) {
+            model_flares_submit(data->fire_fx, F5_PTR_GET(data->model, ModelInst), arg2);
         }
         if (data->snd_active != 0) {
             sndUpdateEmitter(&data->snd_handle, &data->pos, &data->vel, 0x64);
@@ -342,13 +342,13 @@ s32 RadarDish_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
     }
     case MSG_HIT: {
         HitArg *hit = (HitArg *)arg2;
-        if (ai_get_hp(data->ai) > 0) {
+        if (ai_get_hp(F5_PTR_GET(data->ai, void)) > 0) {
             weapon_hit_fx_spawn(arg2);
             sndAddEmitter(0, &data->pos, &data->vel, 20.0f, 0.5f, 0, 0x29, 0x7F, 0x50);
-            if (ai_get_faction(data->ai) == 1 && g_InFrontend == 0) {
+            if (ai_get_faction(F5_PTR_GET(data->ai, void)) == 1 && g_InFrontend == 0) {
                 Speech_Stub(0x1F4);
             }
-            if (ai_sub_hp(data->ai, hit->dmg) <= 0) {
+            if (ai_sub_hp(F5_PTR_GET(data->ai, void), hit->dmg) <= 0) {
                 data->state = 2;
                 actor_list_remove(data->g0, arg0);
                 actor_list_remove(data->g1, arg0);
@@ -357,9 +357,9 @@ s32 RadarDish_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
                     actor_list_remove(data->g3, arg0);
                 }
                 actor_list_add(g_ObjListMisc, arg0);
-                Actor_ApplyFlags(data->cfg->f78, data->cfg->f7C, data->cfg->f70, data->cfg->f74, data->cfg->f80, data->cfg->f84);
+                Actor_ApplyFlags(F5_PTR_GET(data->cfg, SpawnCfg)->f78, F5_PTR_GET(data->cfg, SpawnCfg)->f7C, F5_PTR_GET(data->cfg, SpawnCfg)->f70, F5_PTR_GET(data->cfg, SpawnCfg)->f74, F5_PTR_GET(data->cfg, SpawnCfg)->f80, F5_PTR_GET(data->cfg, SpawnCfg)->f84);
                 Ai_CountMode1(arg0);
-                ai_clear_target(data->ai);
+                ai_clear_target(F5_PTR_GET(data->ai, void));
                 actor_entry_mark_dead(arg0);
                 if (data->snd_active == 1) {
                     data->snd_active = 0;
@@ -380,10 +380,10 @@ s32 RadarDish_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
 }
 
 void RadarDish_InitVars(ObjHandle *arg0) {
-    TurretData *rdish = arg0->data;
+    TurretData *rdish = F5_PTR_GET(arg0->data, TurretData);
     rdish->state = 1;
-    rdish->spin_speed = rdish->cfg->track_speed;
-    Ai_InitHealth(rdish->ai, &rdish->cfg->health, rdish->cfg);
-    ai_target_cone_init(rdish->ai, rdish->cfg->cone, rdish->cfg->range, 0.0f, 0.0f);
-    Ai_SetMode(rdish->ai, rdish->cfg->team);
+    rdish->spin_speed = F5_PTR_GET(rdish->cfg, SpawnCfg)->track_speed;
+    Ai_InitHealth(F5_PTR_GET(rdish->ai, void), &F5_PTR_GET(rdish->cfg, SpawnCfg)->health, F5_PTR_GET(rdish->cfg, SpawnCfg));
+    ai_target_cone_init(F5_PTR_GET(rdish->ai, void), F5_PTR_GET(rdish->cfg, SpawnCfg)->cone, F5_PTR_GET(rdish->cfg, SpawnCfg)->range, 0.0f, 0.0f);
+    Ai_SetMode(F5_PTR_GET(rdish->ai, void), F5_PTR_GET(rdish->cfg, SpawnCfg)->team);
 }

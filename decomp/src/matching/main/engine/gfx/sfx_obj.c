@@ -19,17 +19,17 @@ typedef struct {
 } Frame;
 typedef struct ModelNode ModelNode;
 struct ModelNode {
-    ModelNode *drawNext;
-    ModelNode *drawPrev;
-    ModelNode *parent;
-    ModelNode *child;
+    F5_PTR_CELL(ModelNode) drawNext;
+    F5_PTR_CELL(ModelNode) drawPrev;
+    F5_PTR_CELL(ModelNode) parent;
+    F5_PTR_CELL(ModelNode) child;
     u8 pad10[0x0C];
     Mtx local;
 };
 typedef struct {
     u16 ref;
     u16 pad02;
-    ModelNode *node;
+    F5_PTR_CELL(ModelNode) node;
     Frame frame;
     Vec3f vel;
     f32 gravity;
@@ -44,7 +44,7 @@ typedef struct {
 typedef struct {
     u16 objId;
     u16 pad02;
-    char *nodeName;
+    F5_PTR_CELL(char) nodeName;
     Vec3f vel;
     f32 gravity;
     f32 life;
@@ -54,19 +54,19 @@ typedef struct {
 } SfxDetachParams;
 typedef struct {
     u32 f00;
-    SfxDetach *data;
-    Frame *frame;
-    void *inst;
+    F5_PTR_CELL(SfxDetach) data;
+    F5_PTR_CELL(Frame) frame;
+    F5_PTR_CELL(void) inst;
     u8 pad10[0x06];
     u16 id;
     u8 pad18;
     u8 priority;
 } GameObj;
 typedef struct {
-    ModelNode *root;
+    F5_PTR_CELL(ModelNode) root;
 } HalView;
 typedef struct {
-    HalView *view;
+    F5_PTR_CELL(HalView) view;
 } DrawMsgArgs;
 typedef struct {
     u16 id;
@@ -122,19 +122,19 @@ static inline void get_world_mtx(ModelNode *node, Mtx *out) {
     Mtx tmpMtx[2];
     s32 idx = 0;
 
-    if (node->parent == NULL) {
+    if (F5_PTR_GET(node->parent, ModelNode) == NULL) {
         c_memcpy(out, &node->local, sizeof(Mtx));
     } else {
         Mtx *src = &node->local;
-        node = node->parent;
+        node = F5_PTR_GET(node->parent, ModelNode);
         do {
             Mtx *dst = out;
-            if (node->parent != NULL) {
+            if (F5_PTR_GET(node->parent, ModelNode) != NULL) {
                 idx++;
                 dst = &tmpMtx[idx & 1];
             }
             hal_MtxMul(&node->local, src, dst);
-            node = node->parent;
+            node = F5_PTR_GET(node->parent, ModelNode);
             src = dst;
         } while (node != NULL);
     }
@@ -142,14 +142,14 @@ static inline void get_world_mtx(ModelNode *node, Mtx *out) {
 
 s32 SfxObj_DetachHandler(GameObj *obj, u16 msg, void *data) {
 
-    SfxDetach *m = obj->data;
+    SfxDetach *m = F5_PTR_GET(obj->data, SfxDetach);
     Vec3f tmp;
 
     switch (msg) {
     case MSG_CREATE: {
-        m->node = hob_inst_find_node_by_name(Obj_Get(((SfxDetachParams *)data)->objId)->inst, ((SfxDetachParams *)data)->nodeName, NULL);
+        F5_PTR_SET(m->node, ModelNode, hob_inst_find_node_by_name(F5_PTR_GET(Obj_Get(((SfxDetachParams *)data)->objId)->inst, void), F5_PTR_GET(((SfxDetachParams *)data)->nodeName, char), NULL));
         m->ref = Obj_MakeRef(obj->id, ((SfxDetachParams *)data)->objId);
-        get_world_mtx(m->node, &m->world);
+        get_world_mtx(F5_PTR_GET(m->node, ModelNode), &m->world);
         m->offset = ((SfxDetachParams *)data)->offset;
         m->frame.pos.x = m->world.t.x;
         m->frame.pos.y = m->world.t.y;
@@ -174,27 +174,27 @@ s32 SfxObj_DetachHandler(GameObj *obj, u16 msg, void *data) {
         m->bounce = ((SfxDetachParams *)data)->bounce;
         m->age = 0.0f;
 
-        if (m->node->drawPrev == NULL) {
-            if (m->node->drawNext != NULL) {
-                m->node->drawNext->drawPrev = NULL;
-                m->node->parent->child = m->node->drawNext;
+        if (F5_PTR_GET(F5_PTR_GET(m->node, ModelNode)->drawPrev, ModelNode) == NULL) {
+            if (F5_PTR_GET(F5_PTR_GET(m->node, ModelNode)->drawNext, ModelNode) != NULL) {
+                F5_PTR_SET(F5_PTR_GET(F5_PTR_GET(m->node, ModelNode)->drawNext, ModelNode)->drawPrev, ModelNode, NULL);
+                F5_PTR_SET(F5_PTR_GET(F5_PTR_GET(m->node, ModelNode)->parent, ModelNode)->child, ModelNode, F5_PTR_GET(F5_PTR_GET(m->node, ModelNode)->drawNext, ModelNode));
             } else {
-                m->node->parent->child = NULL;
+                F5_PTR_SET(F5_PTR_GET(F5_PTR_GET(m->node, ModelNode)->parent, ModelNode)->child, ModelNode, NULL);
             }
         } else {
-            ModelNode *next = m->node->drawNext;
-            m->node->drawPrev->drawNext = next;
+            ModelNode *next = F5_PTR_GET(F5_PTR_GET(m->node, ModelNode)->drawNext, ModelNode);
+            F5_PTR_SET(F5_PTR_GET(F5_PTR_GET(m->node, ModelNode)->drawPrev, ModelNode)->drawNext, ModelNode, next);
             if (next != NULL) {
-                m->node->drawNext->drawPrev = m->node->drawPrev;
+                F5_PTR_SET(F5_PTR_GET(F5_PTR_GET(m->node, ModelNode)->drawNext, ModelNode)->drawPrev, ModelNode, F5_PTR_GET(F5_PTR_GET(m->node, ModelNode)->drawPrev, ModelNode));
             }
         }
-        m->node->parent = NULL;
+        F5_PTR_SET(F5_PTR_GET(m->node, ModelNode)->parent, ModelNode, NULL);
         {
-            ModelNode *node = m->node;
-            node->drawPrev = NULL;
-            node->drawNext = NULL;
+            ModelNode *node = F5_PTR_GET(m->node, ModelNode);
+            F5_PTR_SET(node->drawPrev, ModelNode, NULL);
+            F5_PTR_SET(node->drawNext, ModelNode, NULL);
         }
-        obj->frame = &m->frame;
+        F5_PTR_SET(obj->frame, Frame, &m->frame);
         actor_list_add(g_ObjListMisc[0], obj);
         actor_send_msg(obj->id, 14, NULL);
         break;
@@ -212,7 +212,7 @@ s32 SfxObj_DetachHandler(GameObj *obj, u16 msg, void *data) {
             actor_destroy(obj->id);
             break;
         }
-        if (obj->frame == NULL) {
+        if (F5_PTR_GET(obj->frame, Frame) == NULL) {
             break;
         }
         if (m->life >= 0.0f) {
@@ -227,10 +227,10 @@ s32 SfxObj_DetachHandler(GameObj *obj, u16 msg, void *data) {
                     q.pos.z = m->frame.pos.z + m->offset.z;
                     actor_send_msg(ref, 15, &q);
                     if (q.id == 0xFFFF) {
-                        obj->frame = NULL;
+                        F5_PTR_SET(obj->frame, Frame, NULL);
                     }
                 }
-                if (obj->frame != NULL) {
+                if (F5_PTR_GET(obj->frame, Frame) != NULL) {
                     actor_destroy(obj->id);
                 }
                 break;
@@ -288,7 +288,7 @@ s32 SfxObj_DetachHandler(GameObj *obj, u16 msg, void *data) {
     }
     case MSG_DRAW_CHILD: {
         DrawMsgArgs *args = (DrawMsgArgs *)data;
-        ModelNode *node = m->node;
+        ModelNode *node = F5_PTR_GET(m->node, ModelNode);
         Mtx mat;
 
         pose_to_mtx34_scaled(&mat, &m->frame, 1.0f);
@@ -299,12 +299,12 @@ s32 SfxObj_DetachHandler(GameObj *obj, u16 msg, void *data) {
             pt.x = m->frame.pos.x + m->offset.x;
             pt.y = m->frame.pos.y + m->offset.y;
             pt.z = m->frame.pos.z + m->offset.z;
-            if (frustum_sphere_test(args->view, NULL, &pt, 5.0f, NULL)) {
-                node->drawNext = args->view->root;
-                if (node->drawNext != NULL) {
-                    node->drawNext->drawPrev = node;
+            if (frustum_sphere_test(F5_PTR_GET(args->view, HalView), NULL, &pt, 5.0f, NULL)) {
+                F5_PTR_SET(node->drawNext, ModelNode, F5_PTR_GET(F5_PTR_GET(args->view, HalView)->root, ModelNode));
+                if (F5_PTR_GET(node->drawNext, ModelNode) != NULL) {
+                    F5_PTR_SET(F5_PTR_GET(node->drawNext, ModelNode)->drawPrev, ModelNode, node);
                 }
-                args->view->root = node;
+                F5_PTR_SET(F5_PTR_GET(args->view, HalView)->root, ModelNode, node);
             }
         }
         break;
@@ -317,15 +317,15 @@ void SfxObj_GetWorldMatrix(ModelNode *arg0, Mtx *arg1) {
     Mtx buf[2];
     s32 n = 0;
     Mtx *acc;
-    if (arg0->parent == NULL) {
+    if (F5_PTR_GET(arg0->parent, ModelNode) == NULL) {
         c_memcpy(arg1, &arg0->local, 0x30);
         return;
     }
     acc = &arg0->local;
-    arg0 = arg0->parent;
+    arg0 = F5_PTR_GET(arg0->parent, ModelNode);
     do {
         Mtx *t;
-        if (arg0->parent != NULL) {
+        if (F5_PTR_GET(arg0->parent, ModelNode) != NULL) {
             n++;
             t = &buf[n & 1];
         } else {
@@ -333,7 +333,7 @@ void SfxObj_GetWorldMatrix(ModelNode *arg0, Mtx *arg1) {
         }
         hal_MtxMul(&arg0->local, acc, t);
         acc = t;
-        arg0 = arg0->parent;
+        arg0 = F5_PTR_GET(arg0->parent, ModelNode);
     } while (arg0 != NULL);
 }
 
@@ -367,7 +367,7 @@ void SfxObj_InitDetachParams(SfxDetachInitParams *arg0) {
 
 u16 SfxObj_Detach(SfxDetachParams *arg0, GameObj *arg1, const char *arg2) {
     arg0->objId = arg1->id;
-    arg0->nodeName = (char *)arg2;
+    F5_PTR_SET(arg0->nodeName, char, (char *)arg2);
     return actor_create(&SfxObj_DetachHandler, arg0, 2, (arg1->priority + 1) & 0xFF);
 }
 

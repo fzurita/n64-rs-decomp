@@ -5,12 +5,12 @@ typedef struct {
     f32 m[12];
 } Mat3x4;
 typedef struct {
-    void *inst;
+    F5_PTR_CELL(void) inst;
     u8 pad04[0xB0];
     s16 craftType;
     u16 objId;
     s32 player;
-    void *shadow;
+    F5_PTR_CELL(void) shadow;
     f32 health;
     f32 maxHealth;
     f32 crashGrace;
@@ -112,8 +112,8 @@ typedef struct {
 typedef struct {
     s32 player;
     f32 brakeT[2];
-    PartInst *partNode[4];
-    PartDef *partInfo[4];
+    F5_PTR_CELL(PartInst) partNode[4];
+    F5_PTR_CELL(PartDef) partInfo[4];
     u8 towing;
     u8 slow;
     u8 wrapSaid;
@@ -154,7 +154,7 @@ extern InputMap g_CtrlBindings[];
 extern CtrlAxes g_CtrlAxes[];
 extern CraftVars g_PlayerCraftVars[];
 
-extern PartInst *hob_inst_find_node_by_name(void *, const char *, PartDef **);
+extern PartInst *hob_inst_find_node_by_name(void *, const char *, void *);
 extern void TowCable_Reset(void);
 extern void Craft_InitSpeed(void *);
 extern void hal_MtxIdentity(Mat3x4 *);
@@ -221,10 +221,10 @@ void craft_cfg_init_gian(SpeederVars *sv, s32 player, s16 status) {
     g_GameInfo.cheatFlags[player] &= ~0x01000000;
     sv->brakeT[0] = 0.0f;
     sv->brakeT[1] = 0.0f;
-    sv->partNode[0] = hob_inst_find_node_by_name(cv->inst, k_speeder_node_botrns_l, &sv->partInfo[0]);
-    sv->partNode[1] = hob_inst_find_node_by_name(cv->inst, k_speeder_node_botrns_r, &sv->partInfo[1]);
-    sv->partNode[2] = hob_inst_find_node_by_name(cv->inst, k_speeder_node_uptrns_l, &sv->partInfo[2]);
-    sv->partNode[3] = hob_inst_find_node_by_name(cv->inst, k_speeder_node_uptrns_r, &sv->partInfo[3]);
+    F5_PTR_SET(sv->partNode[0], PartInst, hob_inst_find_node_by_name(F5_PTR_GET(cv->inst, void), k_speeder_node_botrns_l, &sv->partInfo[0]));
+    F5_PTR_SET(sv->partNode[1], PartInst, hob_inst_find_node_by_name(F5_PTR_GET(cv->inst, void), k_speeder_node_botrns_r, &sv->partInfo[1]));
+    F5_PTR_SET(sv->partNode[2], PartInst, hob_inst_find_node_by_name(F5_PTR_GET(cv->inst, void), k_speeder_node_uptrns_l, &sv->partInfo[2]));
+    F5_PTR_SET(sv->partNode[3], PartInst, hob_inst_find_node_by_name(F5_PTR_GET(cv->inst, void), k_speeder_node_uptrns_r, &sv->partInfo[3]));
     cv->groundPreset = 4;
     TowCable_Reset();
     sv->cablesLeft = 0xFF;
@@ -332,23 +332,23 @@ void Speeder_Control(SpeederVars *vars, f32 dt) {
             target = MIN_SPD;
         }
 
-        Speeder_Flap(vars->partNode[0], vars->partInfo[0], (vars->brakeT[0] / 0.5f) * -90.0f);
-        Speeder_Flap(vars->partNode[1], vars->partInfo[1], (vars->brakeT[1] / 0.5f) * -90.0f);
+        Speeder_Flap(F5_PTR_GET(vars->partNode[0], PartInst), F5_PTR_GET(vars->partInfo[0], PartDef), (vars->brakeT[0] / 0.5f) * -90.0f);
+        Speeder_Flap(F5_PTR_GET(vars->partNode[1], PartInst), F5_PTR_GET(vars->partInfo[1], PartDef), (vars->brakeT[1] / 0.5f) * -90.0f);
 
         if (!(g_PadStates[vars->player].cur & g_CtrlBindings[vars->player].lookMask)) {
             f32 turn = g_CtrlAxes[vars->player].turn;
             if (turn < 0.0f) {
                 turn = (1.0f - __cosf(-turn * 1.5707964f));
-                Speeder_Flap(vars->partNode[2], vars->partInfo[2], turn * 45.0f);
-                Speeder_Flap(vars->partNode[3], vars->partInfo[3], 0.0f);
+                Speeder_Flap(F5_PTR_GET(vars->partNode[2], PartInst), F5_PTR_GET(vars->partInfo[2], PartDef), turn * 45.0f);
+                Speeder_Flap(F5_PTR_GET(vars->partNode[3], PartInst), F5_PTR_GET(vars->partInfo[3], PartDef), 0.0f);
             } else {
                 turn = 1.0f - __cosf(turn * 1.5707964f);
-                Speeder_Flap(vars->partNode[2], vars->partInfo[2], 0.0f);
-                Speeder_Flap(vars->partNode[3], vars->partInfo[3], turn * 45.0f);
+                Speeder_Flap(F5_PTR_GET(vars->partNode[2], PartInst), F5_PTR_GET(vars->partInfo[2], PartDef), 0.0f);
+                Speeder_Flap(F5_PTR_GET(vars->partNode[3], PartInst), F5_PTR_GET(vars->partInfo[3], PartDef), turn * 45.0f);
             }
         } else {
-            Speeder_Flap(vars->partNode[2], vars->partInfo[2], 0.0f);
-            Speeder_Flap(vars->partNode[3], vars->partInfo[3], 0.0f);
+            Speeder_Flap(F5_PTR_GET(vars->partNode[2], PartInst), F5_PTR_GET(vars->partInfo[2], PartDef), 0.0f);
+            Speeder_Flap(F5_PTR_GET(vars->partNode[3], PartInst), F5_PTR_GET(vars->partInfo[3], PartDef), 0.0f);
         }
 
         if (g_PadStates[vars->player].cur & g_CtrlBindings[vars->player].boostMask) {
@@ -379,10 +379,10 @@ void Speeder_Control(SpeederVars *vars, f32 dt) {
             cv->speed = target;
         }
     } else {
-        Speeder_Flap(vars->partNode[0], vars->partInfo[0], 0.0f);
-        Speeder_Flap(vars->partNode[1], vars->partInfo[1], 0.0f);
-        Speeder_Flap(vars->partNode[2], vars->partInfo[2], 0.0f);
-        Speeder_Flap(vars->partNode[3], vars->partInfo[3], 0.0f);
+        Speeder_Flap(F5_PTR_GET(vars->partNode[0], PartInst), F5_PTR_GET(vars->partInfo[0], PartDef), 0.0f);
+        Speeder_Flap(F5_PTR_GET(vars->partNode[1], PartInst), F5_PTR_GET(vars->partInfo[1], PartDef), 0.0f);
+        Speeder_Flap(F5_PTR_GET(vars->partNode[2], PartInst), F5_PTR_GET(vars->partInfo[2], PartDef), 0.0f);
+        Speeder_Flap(F5_PTR_GET(vars->partNode[3], PartInst), F5_PTR_GET(vars->partInfo[3], PartDef), 0.0f);
     }
 
     {

@@ -19,7 +19,7 @@ typedef struct {
     u8 padC[8];
     s32 width;
     s32 height;
-    u16 *cells;
+    F5_PTR_CELL(u16) cells;
 } GridState;
 typedef struct {
     u16 baseType;
@@ -27,7 +27,7 @@ typedef struct {
     u16 id;
     u16 objId;
     u32 pad08;
-    char *name;
+    F5_PTR_CELL(char) name;
     Vec3f pos;
 } ActorRec;
 typedef struct {
@@ -39,15 +39,15 @@ typedef struct {
     u32 pad50;
     u32 stateFlags;
     u32 pad58;
-    char *model;
+    F5_PTR_CELL(char) model;
 } ObjectActor;
 typedef struct {
     ActorRec rec;
     u32 numKeys;
-    void *data20;
+    F5_PTR_CELL(void) data20;
     u32 pad24;
     u32 count28;
-    void *data2c;
+    F5_PTR_CELL(void) data2c;
 } PathRec;
 typedef struct {
     ActorRec rec;
@@ -66,25 +66,25 @@ typedef union {
         u32 index;
     } file;
     struct {
-        ActorRec *actor;
-        char *name;
+        F5_PTR_CELL(ActorRec) actor;
+        F5_PTR_CELL(char) name;
     } mem;
 } NameEntry;
 typedef struct {
     u32 numActors;
-    F5_PTR_CELL(ObjectActor) *actors;
+    F5_PTR_CELL(F5Ptr32) actors;
     u32 pad08[2];
     u32 numPoints;
-    F5_PTR_CELL(ActorRec) *points;
+    F5_PTR_CELL(F5Ptr32) points;
     u32 numPaths;
-    F5_PTR_CELL(PathRec) *paths;
+    F5_PTR_CELL(F5Ptr32) paths;
     u32 pad20[4];
     u32 numAreas;
-    F5_PTR_CELL(AreaRec) *areas;
+    F5_PTR_CELL(F5Ptr32) areas;
     u32 numZones;
-    F5_PTR_CELL(ZoneRec) *zones;
+    F5_PTR_CELL(F5Ptr32) zones;
     u32 pad40;
-    F5_PTR_CELL(NameEntry) *names;
+    F5_PTR_CELL(F5Ptr32) names;
 } LevelFile;
 typedef struct {
     u8 pad00[0x20];
@@ -99,21 +99,21 @@ typedef struct {
     u8 expansionPak;
 } GameCfg;
 typedef struct {
-    LevelFile *actors;
+    F5_PTR_CELL(LevelFile) actors;
     f32 minX;
     f32 minZ;
     f32 maxX;
     f32 maxZ;
     s32 w;
     s32 h;
-    u16 *grid;
+    F5_PTR_CELL(u16) grid;
 } TrigGrid;
 typedef struct {
     u8 pad00[0x44];
     f32 sphereScale;
 } ModelDef;
 typedef struct {
-    ModelDef *def;
+    F5_PTR_CELL(ModelDef) def;
     u8 pad4[4];
     u16 flags;
     u8 padA[0x1E];
@@ -129,7 +129,7 @@ typedef struct {
     u16 next;
     u16 kind;
     s16 cell;
-    TriggerDef *def;
+    F5_PTR_CELL(TriggerDef) def;
 } TriggerMapNode;
 typedef struct {
     u8 pad0[0x10];
@@ -141,11 +141,11 @@ typedef struct {
     f32 sy;
     f32 sz;
     u8 pad34[0x28];
-    char *modelName;
+    F5_PTR_CELL(char) modelName;
 } ActorInit;
 typedef struct {
-    ModelInst *inst;
-    ActorInit *init;
+    F5_PTR_CELL(ModelInst) inst;
+    F5_PTR_CELL(ActorInit) init;
     Vec3f pos;
     u8 pad14[0x24];
     s32 missCount;
@@ -154,17 +154,17 @@ typedef struct {
 } NonDestVars;
 typedef struct {
     u8 pad0[4];
-    NonDestVars *vars;
-    void *frame;
-    ModelInst *inst;
+    F5_PTR_CELL(NonDestVars) vars;
+    F5_PTR_CELL(void) frame;
+    F5_PTR_CELL(ModelInst) inst;
     u8 pad10[6];
     u16 id;
 } GameObj;
-typedef struct { void *actor; u8 *name; } ActorNameBucket;
-typedef struct { u8 pad[0x44]; ActorNameBucket **buckets; } LevelActorLookup;
+typedef struct { F5_PTR_CELL(void) actor; F5_PTR_CELL(u8) name; } ActorNameBucket;
+typedef struct { u8 pad[0x44]; F5_PTR_CELL(F5Ptr32) buckets; } LevelActorLookup;
 typedef struct {
-    void *val;
-    u8 *name;
+    F5_PTR_CELL(void) val;
+    F5_PTR_CELL(u8) name;
 } HashEntry;
 typedef struct {
     u8 pad0[0x1C];
@@ -206,7 +206,7 @@ extern LevelFile *asset_load_file(const char *path);
 extern s32 Actor_LoadModels(void);
 extern u16 Actor_Spawn(void *actor);
 extern s32 Actor_GetStageCount(void *actor, s32 diff);
-extern void L3d_LinkZones(F5_PTR_CELL(ZoneRec) *zones, u32 count);
+extern void L3d_LinkZones(F5Ptr32 *zones, u32 count);
 extern char *Frontend_GetTurretModelName(u8 type);
 extern s32 level_obj_check_spawn_cond(TriggerDef *);
 extern void vec3_add_inplace(void *, f32, f32, f32);
@@ -253,15 +253,15 @@ void Map_AllocNode(void *arg0, Vec3f *arg1) {
         if (g_MapNodeFree != 0xFFFF) {
             F5_PTR_GET(map_nodes_pool, TriggerMapNode)[g_MapNodeFree].prev = 0xFFFF;
         }
-        node->next = g_TrigGrid.grid[cell];
+        node->next = F5_PTR_GET(g_TrigGrid.grid, u16)[cell];
         if (node->next != 0xFFFF) {
             F5_PTR_GET(map_nodes_pool, TriggerMapNode)[node->next].prev = id;
         }
         node->prev = 0xFFFF;
         node->cell = cell;
         node->kind = 3;
-        node->def = (TriggerDef *)arg0;
-        g_TrigGrid.grid[cell] = id;
+        F5_PTR_SET(node->def, TriggerDef, (TriggerDef *)arg0);
+        F5_PTR_GET(g_TrigGrid.grid, u16)[cell] = id;
     }
 }
 
@@ -283,19 +283,19 @@ void *level_objects_load(const char *level) {
     minB.y = maxB.y = 0.0f;
 
     if (f->numActors != 0) {
-        F5_PTR_CELL(ObjectActor) *table = (F5_PTR_CELL(ObjectActor) *)((u32)f + (u32)f->actors);
-        f->actors = table;
+        F5_PTR_CELL(ObjectActor) *table = (F5_PTR_CELL(ObjectActor) *)((u32)f + F5_PTR_ADDR(F5_PTR_GET(f->actors, F5Ptr32)));
+        F5_PTR_SET(f->actors, F5Ptr32, (F5Ptr32 *)table);
         for (i = 0; (u32)i < f->numActors; i++) {
-            ObjectActor *a = (ObjectActor *)((u32)table + (u32)F5_PTR_GET(table[i], ObjectActor));
+            ObjectActor *a = (ObjectActor *)((u32)table + F5_PTR_ADDR(F5_PTR_GET(table[i], ObjectActor)));
             F5_PTR_SET(table[i], ObjectActor, a);
-            if (a->rec.name != NULL) {
-                a->rec.name = (char *)((u32)a + (u32)a->rec.name);
+            if (F5_PTR_GET(a->rec.name, char) != NULL) {
+                F5_PTR_SET(a->rec.name, char, (char *)((u32)a + F5_PTR_ADDR(F5_PTR_GET(a->rec.name, char))));
                 a->zones[0] = 0xFFFF;
                 a->rec.objId = 0xFFFF;
                 a->stateFlags = 0x80000000;
             }
-            if ((a->flags & 2) == 0 && a->model != NULL) {
-                a->model = (char *)((u32)a + (u32)a->model);
+            if ((a->flags & 2) == 0 && F5_PTR_GET(a->model, char) != NULL) {
+                F5_PTR_SET(a->model, char, (char *)((u32)a + F5_PTR_ADDR(F5_PTR_GET(a->model, char))));
             }
             if (g_InFrontend != 0) {
                 switch (a->rec.baseType) {
@@ -345,17 +345,17 @@ void *level_objects_load(const char *level) {
             }
         }
     } else {
-        f->actors = NULL;
+        F5_PTR_SET(f->actors, F5Ptr32, NULL);
     }
 
     if (f->numPoints != 0) {
-        F5_PTR_CELL(ActorRec) *table = (F5_PTR_CELL(ActorRec) *)((u32)f + (u32)f->points);
-        f->points = table;
+        F5_PTR_CELL(ActorRec) *table = (F5_PTR_CELL(ActorRec) *)((u32)f + F5_PTR_ADDR(F5_PTR_GET(f->points, F5Ptr32)));
+        F5_PTR_SET(f->points, F5Ptr32, (F5Ptr32 *)table);
         for (i = 0; (u32)i < f->numPoints; i++) {
-            ActorRec *a = (ActorRec *)((u32)table + (u32)F5_PTR_GET(table[i], ActorRec));
+            ActorRec *a = (ActorRec *)((u32)table + F5_PTR_ADDR(F5_PTR_GET(table[i], ActorRec)));
             F5_PTR_SET(table[i], ActorRec, a);
-            if (a->name != NULL) {
-                a->name = (char *)((u32)a + (u32)a->name);
+            if (F5_PTR_GET(a->name, char) != NULL) {
+                F5_PTR_SET(a->name, char, (char *)((u32)a + F5_PTR_ADDR(F5_PTR_GET(a->name, char))));
             }
             if (a->pos.x < minB.x) {
                 minB.x = a->pos.x;
@@ -374,37 +374,37 @@ void *level_objects_load(const char *level) {
             }
         }
     } else {
-        f->points = NULL;
+        F5_PTR_SET(f->points, F5Ptr32, NULL);
     }
 
     if (f->numPaths != 0) {
-        F5_PTR_CELL(PathRec) *table = (F5_PTR_CELL(PathRec) *)((u32)f + (u32)f->paths);
-        f->paths = table;
+        F5_PTR_CELL(PathRec) *table = (F5_PTR_CELL(PathRec) *)((u32)f + F5_PTR_ADDR(F5_PTR_GET(f->paths, F5Ptr32)));
+        F5_PTR_SET(f->paths, F5Ptr32, (F5Ptr32 *)table);
         for (i = 0; (u32)i < f->numPaths; i++) {
-            PathRec *a = (PathRec *)((u32)table + (u32)F5_PTR_GET(table[i], PathRec));
+            PathRec *a = (PathRec *)((u32)table + F5_PTR_ADDR(F5_PTR_GET(table[i], PathRec)));
             F5_PTR_SET(table[i], PathRec, a);
-            if (a->rec.name != NULL) {
-                a->rec.name = (char *)((u32)a + (u32)a->rec.name);
+            if (F5_PTR_GET(a->rec.name, char) != NULL) {
+                F5_PTR_SET(a->rec.name, char, (char *)((u32)a + F5_PTR_ADDR(F5_PTR_GET(a->rec.name, char))));
             }
-            if (a->data20 != NULL) {
-                a->data20 = (void *)((u32)a + (u32)a->data20);
+            if (F5_PTR_GET(a->data20, void) != NULL) {
+                F5_PTR_SET(a->data20, void, (void *)((u32)a + F5_PTR_ADDR(F5_PTR_GET(a->data20, void))));
             }
             if (a->count28 != 0) {
-                a->data2c = (void *)((u32)a + (u32)a->data2c);
+                F5_PTR_SET(a->data2c, void, (void *)((u32)a + F5_PTR_ADDR(F5_PTR_GET(a->data2c, void))));
             }
         }
     } else {
-        f->paths = NULL;
+        F5_PTR_SET(f->paths, F5Ptr32, NULL);
     }
 
     if (f->numAreas != 0) {
-        F5_PTR_CELL(AreaRec) *table = (F5_PTR_CELL(AreaRec) *)((u32)f + (u32)f->areas);
-        f->areas = table;
+        F5_PTR_CELL(AreaRec) *table = (F5_PTR_CELL(AreaRec) *)((u32)f + F5_PTR_ADDR(F5_PTR_GET(f->areas, F5Ptr32)));
+        F5_PTR_SET(f->areas, F5Ptr32, (F5Ptr32 *)table);
         for (i = 0; (u32)i < f->numAreas; i++) {
-            AreaRec *a = (AreaRec *)((u32)table + (u32)F5_PTR_GET(table[i], AreaRec));
+            AreaRec *a = (AreaRec *)((u32)table + F5_PTR_ADDR(F5_PTR_GET(table[i], AreaRec)));
             F5_PTR_SET(table[i], AreaRec, a);
-            if (a->rec.name != NULL) {
-                a->rec.name = (char *)((u32)a + (u32)a->rec.name);
+            if (F5_PTR_GET(a->rec.name, char) != NULL) {
+                F5_PTR_SET(a->rec.name, char, (char *)((u32)a + F5_PTR_ADDR(F5_PTR_GET(a->rec.name, char))));
                 a->rec.objId = 0xFFFF;
             }
             switch (a->rec.baseType) {
@@ -417,55 +417,55 @@ void *level_objects_load(const char *level) {
             }
         }
     } else {
-        f->areas = NULL;
+        F5_PTR_SET(f->areas, F5Ptr32, NULL);
     }
 
     if (f->numZones != 0) {
-        F5_PTR_CELL(ZoneRec) *table = (F5_PTR_CELL(ZoneRec) *)((u32)f + (u32)f->zones);
-        f->zones = table;
+        F5_PTR_CELL(ZoneRec) *table = (F5_PTR_CELL(ZoneRec) *)((u32)f + F5_PTR_ADDR(F5_PTR_GET(f->zones, F5Ptr32)));
+        F5_PTR_SET(f->zones, F5Ptr32, (F5Ptr32 *)table);
         for (i = 0; (u32)i < f->numZones; i++) {
-            ZoneRec *a = (ZoneRec *)((u32)table + (u32)F5_PTR_GET(table[i], ZoneRec));
+            ZoneRec *a = (ZoneRec *)((u32)table + F5_PTR_ADDR(F5_PTR_GET(table[i], ZoneRec)));
             F5_PTR_SET(table[i], ZoneRec, a);
-            if (a->rec.name != NULL) {
-                a->rec.name = (char *)((u32)a + (u32)a->rec.name);
+            if (F5_PTR_GET(a->rec.name, char) != NULL) {
+                F5_PTR_SET(a->rec.name, char, (char *)((u32)a + F5_PTR_ADDR(F5_PTR_GET(a->rec.name, char))));
                 a->rec.objId = 0xFFFF;
             }
         }
     } else {
-        f->zones = NULL;
+        F5_PTR_SET(f->zones, F5Ptr32, NULL);
     }
 
-    if (f->names != NULL) {
-        f->names = (F5_PTR_CELL(NameEntry) *)((u32)f->names + (u32)f);
+    if (F5_PTR_GET(f->names, F5Ptr32) != NULL) {
+        F5_PTR_SET(f->names, F5Ptr32, (F5Ptr32 *)(F5_PTR_ADDR(F5_PTR_GET(f->names, F5Ptr32)) + (u32)f));
         for (i = 0; i < 256; i++) {
-            if (F5_PTR_GET(f->names[i], NameEntry) != NULL) {
-                NameEntry *e = (NameEntry *)((u32)F5_PTR_GET(f->names[i], NameEntry) + (u32)f->names);
-                F5_PTR_SET(f->names[i], NameEntry, e);
+            if (F5_PTR_IDX_LOAD(F5_PTR_GET(f->names, F5Ptr32), i, NameEntry) != NULL) {
+                NameEntry *e = (NameEntry *)(F5_PTR_ADDR(F5_PTR_IDX_LOAD(F5_PTR_GET(f->names, F5Ptr32), i, NameEntry)) + F5_PTR_ADDR(F5_PTR_GET(f->names, F5Ptr32)));
+                F5_PTR_IDX_STORE(F5_PTR_GET(f->names, F5Ptr32), i, NameEntry, e);
                 while (e->file.kind != -1) {
                     switch (e->file.kind) {
                     case ACTORCAT_GEOMETRY:
-                        e->mem.actor = (ActorRec *)F5_PTR_GET(f->actors[e->file.index], ObjectActor);
-                        e->mem.name = e->mem.actor->name;
+                        F5_PTR_SET(e->mem.actor, ActorRec, (ActorRec *)F5_PTR_IDX_LOAD(F5_PTR_GET(f->actors, F5Ptr32), e->file.index, ObjectActor));
+                        F5_PTR_SET(e->mem.name, char, F5_PTR_GET(F5_PTR_GET(e->mem.actor, ActorRec)->name, char));
                         break;
                     case ACTORCAT_POINT:
-                        e->mem.actor = F5_PTR_GET(f->points[e->file.index], ActorRec);
-                        e->mem.name = e->mem.actor->name;
+                        F5_PTR_SET(e->mem.actor, ActorRec, F5_PTR_IDX_LOAD(F5_PTR_GET(f->points, F5Ptr32), e->file.index, ActorRec));
+                        F5_PTR_SET(e->mem.name, char, F5_PTR_GET(F5_PTR_GET(e->mem.actor, ActorRec)->name, char));
                         break;
                     case ACTORCAT_PATH:
-                        e->mem.actor = (ActorRec *)F5_PTR_GET(f->paths[e->file.index], PathRec);
-                        e->mem.name = e->mem.actor->name;
+                        F5_PTR_SET(e->mem.actor, ActorRec, (ActorRec *)F5_PTR_IDX_LOAD(F5_PTR_GET(f->paths, F5Ptr32), e->file.index, PathRec));
+                        F5_PTR_SET(e->mem.name, char, F5_PTR_GET(F5_PTR_GET(e->mem.actor, ActorRec)->name, char));
                         break;
                     case ACTORCAT_BOX:
-                        e->mem.actor = (ActorRec *)F5_PTR_GET(f->areas[e->file.index], AreaRec);
-                        e->mem.name = e->mem.actor->name;
+                        F5_PTR_SET(e->mem.actor, ActorRec, (ActorRec *)F5_PTR_IDX_LOAD(F5_PTR_GET(f->areas, F5Ptr32), e->file.index, AreaRec));
+                        F5_PTR_SET(e->mem.name, char, F5_PTR_GET(F5_PTR_GET(e->mem.actor, ActorRec)->name, char));
                         break;
                     case ACTORCAT_SPHERE:
-                        e->mem.actor = (ActorRec *)F5_PTR_GET(f->zones[e->file.index], ZoneRec);
-                        e->mem.name = e->mem.actor->name;
+                        F5_PTR_SET(e->mem.actor, ActorRec, (ActorRec *)F5_PTR_IDX_LOAD(F5_PTR_GET(f->zones, F5Ptr32), e->file.index, ZoneRec));
+                        F5_PTR_SET(e->mem.name, char, F5_PTR_GET(F5_PTR_GET(e->mem.actor, ActorRec)->name, char));
                         break;
                     default:
-                        e->mem.actor = NULL;
-                        e->mem.name = NULL;
+                        F5_PTR_SET(e->mem.actor, ActorRec, NULL);
+                        F5_PTR_SET(e->mem.name, char, NULL);
                         break;
                     }
                     e++;
@@ -478,7 +478,7 @@ void *level_objects_load(const char *level) {
         return f;
     }
 
-    g_TrigGrid.actors = f;
+    F5_PTR_SET(g_TrigGrid.actors, LevelFile, f);
 
     minB.x = (minB.x < 0.0f) ? (minB.x - 4.0f) - float_fmod_wrap(minB.x, 4.0f) : minB.x - float_fmod_wrap(minB.x, 4.0f);
     minB.z = (minB.z < 0.0f) ? (minB.z - 4.0f) - float_fmod_wrap(minB.z, 4.0f) : minB.z - float_fmod_wrap(minB.z, 4.0f);
@@ -499,34 +499,34 @@ void *level_objects_load(const char *level) {
     g_TrigGrid.maxZ = maxB.z;
 
     if (g_InFrontend == 0) {
-        L3d_LinkZones(f->zones, f->numZones);
+        L3d_LinkZones(F5_PTR_GET(f->zones, F5Ptr32), f->numZones);
     }
     Actor_LoadModels();
 
     if (g_InFrontend != 0) {
-        for (i = 0; (u32)i < g_TrigGrid.actors->numActors; i++) {
-            ObjectActor *a = F5_PTR_GET(g_TrigGrid.actors->actors[i], ObjectActor);
+        for (i = 0; (u32)i < F5_PTR_GET(g_TrigGrid.actors, LevelFile)->numActors; i++) {
+            ObjectActor *a = F5_PTR_IDX_LOAD(F5_PTR_GET(F5_PTR_GET(g_TrigGrid.actors, LevelFile)->actors, F5Ptr32), i, ObjectActor);
             u16 type = a->rec.baseType;
             if (type != 0xFFFF && type != 20 && type != 50 && type != 74) {
-                if (a->model == NULL) {
-                    a->model = Frontend_GetTurretModelName((u8)type);
+                if (F5_PTR_GET(a->model, char) == NULL) {
+                    F5_PTR_SET(a->model, char, Frontend_GetTurretModelName((u8)type));
                 }
                 a->rec.baseType = 0;
             }
         }
     }
 
-    g_TrigGrid.grid = (u16 *)gsys_malloc((u32)(g_TrigGrid.w * g_TrigGrid.h) * 2, 0);
+    F5_PTR_SET(g_TrigGrid.grid, u16, (u16 *)gsys_malloc((u32)(g_TrigGrid.w * g_TrigGrid.h) * 2, 0));
     for (i = 0; i < g_TrigGrid.w * g_TrigGrid.h; i++) {
-        g_TrigGrid.grid[i] = 0xFFFF;
+        F5_PTR_GET(g_TrigGrid.grid, u16)[i] = 0xFFFF;
     }
 
     g_PendingCount = 0;
     for (i = 0; (u32)i < f->numActors; i++) {
-        if ((F5_PTR_GET(f->actors[i], ObjectActor)->flags & 4) == 0) {
-            s32 kind = (g_InFrontend == 0) ? Actor_GetStageCount(F5_PTR_GET(f->actors[i], ObjectActor), g_Difficulty) : 1;
+        if ((F5_PTR_IDX_LOAD(F5_PTR_GET(f->actors, F5Ptr32), i, ObjectActor)->flags & 4) == 0) {
+            s32 kind = (g_InFrontend == 0) ? Actor_GetStageCount(F5_PTR_IDX_LOAD(F5_PTR_GET(f->actors, F5Ptr32), i, ObjectActor), g_Difficulty) : 1;
             if (kind == 1) {
-                Map_AllocNode(F5_PTR_GET(f->actors[i], ObjectActor), &F5_PTR_GET(f->actors[i], ObjectActor)->rec.pos);
+                Map_AllocNode(F5_PTR_IDX_LOAD(F5_PTR_GET(f->actors, F5Ptr32), i, ObjectActor), &F5_PTR_IDX_LOAD(F5_PTR_GET(f->actors, F5Ptr32), i, ObjectActor)->rec.pos);
             } else if (kind == 2) {
                 g_PendingCount++;
             }
@@ -538,9 +538,9 @@ void *level_objects_load(const char *level) {
         F5_PTR_SET(NonGridObjects, F5Ptr32, (F5Ptr32 *)gsys_malloc((u32)g_PendingCount * 4, 0));
         n = 0;
         for (i = 0; (u32)i < f->numActors; i++) {
-            if ((F5_PTR_GET(f->actors[i], ObjectActor)->flags & 4) == 0) {
-                if (Actor_GetStageCount(F5_PTR_GET(f->actors[i], ObjectActor), g_Difficulty) == 2) {
-                    F5_PTR_IDX_STORE(F5_PTR_GET(NonGridObjects, F5Ptr32), n++, TriggerDef, (TriggerDef *)F5_PTR_GET(f->actors[i], ObjectActor));
+            if ((F5_PTR_IDX_LOAD(F5_PTR_GET(f->actors, F5Ptr32), i, ObjectActor)->flags & 4) == 0) {
+                if (Actor_GetStageCount(F5_PTR_IDX_LOAD(F5_PTR_GET(f->actors, F5Ptr32), i, ObjectActor), g_Difficulty) == 2) {
+                    F5_PTR_IDX_STORE(F5_PTR_GET(NonGridObjects, F5Ptr32), n++, TriggerDef, (TriggerDef *)F5_PTR_IDX_LOAD(F5_PTR_GET(f->actors, F5Ptr32), i, ObjectActor));
                 }
             }
         }
@@ -550,13 +550,13 @@ void *level_objects_load(const char *level) {
 
     if (g_InFrontend == 0) {
         for (i = 0; (u32)i < f->numZones; i++) {
-            if ((F5_PTR_GET(f->zones[i], ZoneRec)->flags & 4) == 0) {
-                Map_AllocNode(F5_PTR_GET(f->zones[i], ZoneRec), &F5_PTR_GET(f->zones[i], ZoneRec)->rec.pos);
+            if ((F5_PTR_IDX_LOAD(F5_PTR_GET(f->zones, F5Ptr32), i, ZoneRec)->flags & 4) == 0) {
+                Map_AllocNode(F5_PTR_IDX_LOAD(F5_PTR_GET(f->zones, F5Ptr32), i, ZoneRec), &F5_PTR_IDX_LOAD(F5_PTR_GET(f->zones, F5Ptr32), i, ZoneRec)->rec.pos);
             }
         }
         for (i = 0; (u32)i < f->numAreas; i++) {
-            if (F5_PTR_GET(f->areas[i], AreaRec)->flags & 0x80) {
-                Actor_Spawn(F5_PTR_GET(f->areas[i], AreaRec));
+            if (F5_PTR_IDX_LOAD(F5_PTR_GET(f->areas, F5Ptr32), i, AreaRec)->flags & 0x80) {
+                Actor_Spawn(F5_PTR_IDX_LOAD(F5_PTR_GET(f->areas, F5Ptr32), i, AreaRec));
             }
         }
     }
@@ -571,7 +571,7 @@ void *level_objects_load(const char *level) {
     if (g_CurrentLevelId == 10) {
         ModelInst *inst = hob_inst_create("b_tsp_hi");
         if (inst != NULL) {
-            inst->def->sphereScale *= 1.5f;
+            F5_PTR_GET(inst->def, ModelDef)->sphereScale *= 1.5f;
             hob_inst_destroy(inst);
         }
     }
@@ -626,16 +626,16 @@ void L3d_UpdateTriggersAt(Vec3f *arg0) {
         x = minX;
         cell = x + z * g_TrigGrid.w;
         for (; x < maxX; x++, cell++) {
-            u16 idx = g_TrigGrid.grid[(u16)cell];
+            u16 idx = F5_PTR_GET(g_TrigGrid.grid, u16)[(u16)cell];
             while (idx != 0xFFFF) {
-                TriggerDef *def = F5_PTR_GET(map_nodes_pool, TriggerMapNode)[idx].def;
+                TriggerDef *def = F5_PTR_GET(F5_PTR_GET(map_nodes_pool, TriggerMapNode)[idx].def, TriggerDef);
                 s32 type = def->type;
                 u8 fire;
 
                 if (g_InFrontend == 0) {
                     fire = 0;
                     if (F5_PTR_GET(map_nodes_pool, TriggerMapNode)[idx].kind == 3 && L3d_InRange2D(arg0, &def->pos) != 0) {
-                        fire = level_obj_check_spawn_cond(F5_PTR_GET(map_nodes_pool, TriggerMapNode)[idx].def) != 0;
+                        fire = level_obj_check_spawn_cond(F5_PTR_GET(F5_PTR_GET(map_nodes_pool, TriggerMapNode)[idx].def, TriggerDef)) != 0;
                     }
                 } else {
                     fire = 0;
@@ -654,11 +654,11 @@ void L3d_UpdateTriggersAt(Vec3f *arg0) {
                     if (prev != 0xFFFF) {
                         F5_PTR_GET(map_nodes_pool, TriggerMapNode)[prev].next = next;
                     } else {
-                        g_TrigGrid.grid[(u16)cell] = next;
+                        F5_PTR_GET(g_TrigGrid.grid, u16)[(u16)cell] = next;
                     }
 
                     if (type != 0xFFFF) {
-                        Actor_Spawn(F5_PTR_GET(map_nodes_pool, TriggerMapNode)[idx].def);
+                        Actor_Spawn(F5_PTR_GET(F5_PTR_GET(map_nodes_pool, TriggerMapNode)[idx].def, TriggerDef));
                     }
 
                     F5_PTR_GET(map_nodes_pool, TriggerMapNode)[idx].next = g_MapNodeFree;
@@ -685,60 +685,60 @@ void L3d_UpdateTriggersAt(Vec3f *arg0) {
 
 s32 NonDestructible_Handler(GameObj *arg0, u16 arg1, void *arg2) {
     char nameBuf[16];
-    NonDestVars *vars = arg0->vars;
+    NonDestVars *vars = F5_PTR_GET(arg0->vars, NonDestVars);
 
     switch (arg1) {
     case MSG_CREATE: {
         ActorInit *init = (ActorInit *)arg2;
-        char *name = init->modelName;
+        char *name = F5_PTR_GET(init->modelName, char);
         f32 maxScale;
 
         if (g_InFrontend == 1 && Cutscene_SpawnTurretActor(name, nameBuf, &init->pos, 0)) {
             name = nameBuf;
         }
-        vars->inst = hob_inst_create(name);
-        if (vars->inst == NULL) {
+        F5_PTR_SET(vars->inst, ModelInst, hob_inst_create(name));
+        if (F5_PTR_GET(vars->inst, ModelInst) == NULL) {
             actor_destroy(arg0->id);
             return 0;
         }
-        vars->inst->flags |= 0x20;
+        F5_PTR_GET(vars->inst, ModelInst)->flags |= 0x20;
         vars->pos.x = init->pos.x;
         vars->pos.y = init->pos.y;
         vars->pos.z = init->pos.z;
-        sincos_rotate_buffer_apply(vars->inst->mtx, init->rx);
-        rot_matrix_angle_neg_call(vars->inst->mtx, init->ry);
-        rot_matrix_angle_fill(vars->inst->mtx, init->rz);
-        matrix_scale_mul(vars->inst->mtx, init->sx, init->sy, init->sz);
-        vec3_add_inplace(vars->inst->mtx, vars->pos.x, vars->pos.y, vars->pos.z);
-        arg0->frame = &vars->pos;
-        arg0->inst = vars->inst;
+        sincos_rotate_buffer_apply(F5_PTR_GET(vars->inst, ModelInst)->mtx, init->rx);
+        rot_matrix_angle_neg_call(F5_PTR_GET(vars->inst, ModelInst)->mtx, init->ry);
+        rot_matrix_angle_fill(F5_PTR_GET(vars->inst, ModelInst)->mtx, init->rz);
+        matrix_scale_mul(F5_PTR_GET(vars->inst, ModelInst)->mtx, init->sx, init->sy, init->sz);
+        vec3_add_inplace(F5_PTR_GET(vars->inst, ModelInst)->mtx, vars->pos.x, vars->pos.y, vars->pos.z);
+        F5_PTR_SET(arg0->frame, void, &vars->pos);
+        F5_PTR_SET(arg0->inst, ModelInst, F5_PTR_GET(vars->inst, ModelInst));
         actor_list_add(g_ObjListMisc[0], arg0);
         vars->missCount = 0;
-        vars->init = init;
+        F5_PTR_SET(vars->init, ActorInit, init);
 
         if (init->sy > init->sx) {
             if (init->sy > init->sz) {
-                vars->inst->flags |= 0x400;
-                maxScale = vars->init->sy;
+                F5_PTR_GET(vars->inst, ModelInst)->flags |= 0x400;
+                maxScale = F5_PTR_GET(vars->init, ActorInit)->sy;
             } else {
-                vars->inst->flags |= 0x800;
-                maxScale = vars->init->sz;
+                F5_PTR_GET(vars->inst, ModelInst)->flags |= 0x800;
+                maxScale = F5_PTR_GET(vars->init, ActorInit)->sz;
             }
         } else if (init->sx < init->sz) {
-            vars->inst->flags |= 0x800;
-            maxScale = vars->init->sz;
+            F5_PTR_GET(vars->inst, ModelInst)->flags |= 0x800;
+            maxScale = F5_PTR_GET(vars->init, ActorInit)->sz;
         } else {
             maxScale = init->sx;
         }
-        vars->cullRadius = vars->inst->def->sphereScale * maxScale;
-        Sfx_AttachCraftGlows(vars->anim, vars->inst);
+        vars->cullRadius = F5_PTR_GET(F5_PTR_GET(vars->inst, ModelInst)->def, ModelDef)->sphereScale * maxScale;
+        Sfx_AttachCraftGlows(vars->anim, F5_PTR_GET(vars->inst, ModelInst));
         return 1;
     }
     case MSG_DESTROY:
-        if (vars->inst != NULL) {
-            Map_AllocNode(vars->init, &vars->init->pos);
-            Sfx_FreeGlows(vars->anim, vars->inst);
-            hob_inst_destroy(vars->inst);
+        if (F5_PTR_GET(vars->inst, ModelInst) != NULL) {
+            Map_AllocNode(F5_PTR_GET(vars->init, ActorInit), &F5_PTR_GET(vars->init, ActorInit)->pos);
+            Sfx_FreeGlows(vars->anim, F5_PTR_GET(vars->inst, ModelInst));
+            hob_inst_destroy(F5_PTR_GET(vars->inst, ModelInst));
         }
         arg0->id = 0xFFFF;
         return 1;
@@ -764,7 +764,7 @@ s32 NonDestructible_Handler(GameObj *arg0, u16 arg1, void *arg2) {
             }
         }
         if (vars->anim[0] != 0xFF) {
-            Sfx_AnimateGlows(vars->anim, vars->inst, *(f32 *)arg2);
+            Sfx_AnimateGlows(vars->anim, F5_PTR_GET(vars->inst, ModelInst), *(f32 *)arg2);
         }
         return 1;
     }
@@ -774,8 +774,8 @@ s32 NonDestructible_Handler(GameObj *arg0, u16 arg1, void *arg2) {
         }
         return 1;
     case MSG_DRAW:
-        if (Model_Draw(*(s32 *)arg2, vars->inst, &vars->pos, vars->cullRadius) != 0 && vars->anim[0] != 0xFF) {
-            model_flares_submit(vars->anim, vars->inst, arg2);
+        if (Model_Draw(*(s32 *)arg2, F5_PTR_GET(vars->inst, ModelInst), &vars->pos, vars->cullRadius) != 0 && vars->anim[0] != 0xFF) {
+            model_flares_submit(vars->anim, F5_PTR_GET(vars->inst, ModelInst), arg2);
         }
         return 1;
     }
@@ -785,12 +785,12 @@ s32 NonDestructible_Handler(GameObj *arg0, u16 arg1, void *arg2) {
 void level_objects_unload(void) {
     heap_free(F5_PTR_GET(NonGridObjects, F5Ptr32));
     F5_PTR_SET(NonGridObjects, F5Ptr32, NULL);
-    heap_free(g_TrigGrid.actors);
-    heap_free(g_TrigGrid.grid);
+    heap_free(F5_PTR_GET(g_TrigGrid.actors, LevelFile));
+    heap_free(F5_PTR_GET(g_TrigGrid.grid, u16));
 }
 
 void *Actor_Find(const char *arg0) {
-    return Actor_FindIn((LevelActorLookup *)g_TrigGrid.actors, (const u8 *)arg0);
+    return Actor_FindIn((LevelActorLookup *)F5_PTR_GET(g_TrigGrid.actors, LevelFile), (const u8 *)arg0);
 }
 
 void *Actor_FindIn(LevelActorLookup *arg0, const u8 *arg1) {
@@ -801,12 +801,12 @@ void *Actor_FindIn(LevelActorLookup *arg0, const u8 *arg1) {
     for (p = arg1; *p != 0; p++) {
         h = h * 33 + *p;
     }
-    e = arg0->buckets[h & 0xFF];
+    e = F5_PTR_IDX_LOAD(F5_PTR_GET(arg0->buckets, F5Ptr32), h & 0xFF, ActorNameBucket);
     if (e == NULL) {
         return NULL;
     }
-    while (e->actor != (void *)-1) {
-        u8 *b = e->name;
+    while (F5_PTR_GET(e->actor, void) != F5_PTR(void, -1)) {
+        u8 *b = F5_PTR_GET(e->name, u8);
         p = arg1;
         while (*p == *b) {
             if (*p == 0) {
@@ -816,7 +816,7 @@ void *Actor_FindIn(LevelActorLookup *arg0, const u8 *arg1) {
             b++;
         }
         if (*p == 0 && *b == 0) {
-            return e->actor;
+            return F5_PTR_GET(e->actor, void);
         }
         e++;
     }
@@ -836,15 +836,15 @@ void *level_spline_find_by_name(void *arg0, SplineOut *arg1, u8 *arg2) {
     if (ent == NULL) {
         res = NULL;
     } else {
-        while (ent->val != (void *)-1) {
-            u8 *p2 = ent->name;
+        while (F5_PTR_GET(ent->val, void) != F5_PTR(void, -1)) {
+            u8 *p2 = F5_PTR_GET(ent->name, u8);
             s = arg2;
             while (*s == *p2 && *s != 0) {
                 s++;
                 p2++;
             }
             if (*s == 0 && *p2 == 0) {
-                res = (PathHeader *)ent->val;
+                res = (PathHeader *)F5_PTR_GET(ent->val, void);
                 goto found;
             }
             ent++;

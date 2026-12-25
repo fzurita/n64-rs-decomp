@@ -3,12 +3,12 @@
 
 typedef struct {
     s32 f0;
-    void *stack;
+    F5_PTR_CELL(void) stack;
     u32 interval;
     u32 padC;
     u8 timer[0x20];
     u8 mq[0x18];
-    void *msgbuf[2];
+    F5_PTR_CELL(void) msgbuf[2];
     u8 thread[0x1B0];
 } TimerCtx;
 
@@ -27,8 +27,8 @@ void timer_thread_entry(void);
 void timer_thread_start(s32 arg0, u32 arg1) {
     u32 ticks;
     osCreateMesgQueue(&g_timer_thread_ctx.mq, &g_timer_thread_ctx.msgbuf, 2);
-    g_timer_thread_ctx.stack = heap_alloc(0x2000, 0x80);
-    osCreateThread(&g_timer_thread_ctx.thread, 0, timer_thread_entry, NULL, (u8 *)g_timer_thread_ctx.stack + 0x400, 0x14);
+    F5_PTR_SET(g_timer_thread_ctx.stack, void, heap_alloc(0x2000, 0x80));
+    osCreateThread(&g_timer_thread_ctx.thread, 0, timer_thread_entry, NULL, (u8 *)F5_PTR_GET(g_timer_thread_ctx.stack, void) + 0x400, 0x14);
     osStartThread(&g_timer_thread_ctx.thread);
     ticks = arg1 * 0xB71B;
     g_timer_thread_ctx.f0 = arg0;

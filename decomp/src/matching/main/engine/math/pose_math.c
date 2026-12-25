@@ -2,13 +2,13 @@
 #include "types.h"
 
 typedef struct HobNode {
-    struct HobNode *next;
+    F5_PTR_CELL(struct HobNode) next;
     u32 f4;
     u32 f8;
-    struct HobNode *child;
-    struct HobNode *list;
+    F5_PTR_CELL(struct HobNode) child;
+    F5_PTR_CELL(struct HobNode) list;
 } HobNode;
-typedef struct { void *key; u32 a; u32 b; } HobExcludeEntry;
+typedef struct { F5_PTR_CELL(void) key; u32 a; u32 b; } HobExcludeEntry;
 typedef struct {
     f32 m[3][4];
 } Mtx3x4;
@@ -84,23 +84,23 @@ void hob_node_tree_set_flags(void *arg0, s32 arg1, s32 arg2) {
 
 void hob_node_tree_emit_meshes(HobNode *arg0, HobExcludeEntry *arg1) {
     while (arg0 != NULL) {
-        if (arg0->list != NULL) {
-            HobNode *cur = arg0->list;
+        if (F5_PTR_GET(arg0->list, HobNode) != NULL) {
+            HobNode *cur = F5_PTR_GET(arg0->list, HobNode);
             do {
                 s32 i = 0;
-                while (arg1[i].key != NULL && cur != arg1[i].key) {
+                while (F5_PTR_GET(arg1[i].key, void) != NULL && cur != F5_PTR_GET(arg1[i].key, void)) {
                     i++;
                 }
-                if (arg1[i].key == NULL) {
+                if (F5_PTR_GET(arg1[i].key, void) == NULL) {
                     record_emit_driver(cur, 0, 0);
                 }
-                cur = cur->next;
+                cur = F5_PTR_GET(cur->next, HobNode);
             } while (cur != NULL);
         }
-        if (arg0->child != NULL) {
-            hob_node_tree_emit_meshes(arg0->child, arg1);
+        if (F5_PTR_GET(arg0->child, HobNode) != NULL) {
+            hob_node_tree_emit_meshes(F5_PTR_GET(arg0->child, HobNode), arg1);
         }
-        arg0 = arg0->next;
+        arg0 = F5_PTR_GET(arg0->next, HobNode);
     }
 }
 

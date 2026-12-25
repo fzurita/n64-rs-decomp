@@ -24,7 +24,7 @@ typedef struct {
 typedef struct {
     u8 groupName[0x20];
     u8 dirPrefix[0x20];
-    GsysResEntry *imageBuf;
+    F5_PTR_CELL(GsysResEntry) imageBuf;
     u32 baseOffset;
     s32 nodeCount;
     u16 readInhibit;
@@ -34,7 +34,7 @@ typedef struct {
 typedef struct {
     u8 active;
     u8 pad1[3];
-    GsysResEntry *file;
+    F5_PTR_CELL(GsysResEntry) file;
     u32 reserved08;
     u16 flags;
     u16 pad_e;
@@ -53,7 +53,7 @@ typedef struct {
     s32 handleIdx;
     u32 offset;
     u32 len;
-    u8 *buf;
+    F5_PTR_CELL(u8) buf;
 } GsysResReadPart;
 typedef struct {
     union {
@@ -64,11 +64,11 @@ typedef struct {
         } bytes;
     } hdr;
     u8 pad2[0x0E];
-    GsysResReply *reply;
+    F5_PTR_CELL(GsysResReply) reply;
     s32 task;
     union {
         struct {
-            GsysResEntry *entry;
+            F5_PTR_CELL(GsysResEntry) entry;
             s32 driveIdx;
             u16 flags;
             u16 pad22;
@@ -85,25 +85,25 @@ typedef struct {
     u8 kind;
     u8 active;
     u16 seq;
-    GsysResRequest *req;
+    F5_PTR_CELL(GsysResRequest) req;
     u16 flags;
     u16 pad0A;
     s32 dmaSlot;
-    u8 *nextIn;
+    F5_PTR_CELL(u8) nextIn;
     u32 availIn;
     u32 totalIn;
-    u8 *nextOut;
+    F5_PTR_CELL(u8) nextOut;
     u32 availOut;
     u32 totalOut;
-    void *msg;
-    void *state;
-    void *zalloc;
-    void *zfree;
-    void *zOpaque;
+    F5_PTR_CELL(void) msg;
+    F5_PTR_CELL(void) state;
+    F5_PTR_CELL(void) zalloc;
+    F5_PTR_CELL(void) zfree;
+    F5_PTR_CELL(void) zOpaque;
     s32 dataType;
     u32 adler;
     u32 reserved;
-    void *dmaBuf;
+    F5_PTR_CELL(void) dmaBuf;
     u32 pad4C;
     u32 romPos;
     s32 dmaOff;
@@ -361,7 +361,7 @@ GsysResEntry *dir_tree_find_entry_by_name(s32 dirIdx, u8 *name, s32 unused) {
     dir_name_entry_walk(buf, name);
     dir_name_entry_walk(buf, dir_tree_entry_name_byte_buffer);
 
-    dir = drive_slot_entries[dirIdx].imageBuf;
+    dir = F5_PTR_GET(drive_slot_entries[dirIdx].imageBuf, GsysResEntry);
     rem = drive_slot_entries[dirIdx].nodeCount;
     cur = buf;
     slash = strchr(cur, '/');
@@ -402,7 +402,7 @@ s32 drive_task_ring_stage_by_kind(GsysResRequest *arg0) {
     g_drive_task_ring_tail_idx = (g_drive_task_ring_tail_idx + 1) % 8;
     drive_dispatch_counter--;
     g_drive_task_ring_slots[idx].seq = 0;
-    g_drive_task_ring_slots[idx].req = arg0;
+    F5_PTR_SET(g_drive_task_ring_slots[idx].req, GsysResRequest, arg0);
     g_drive_task_ring_slots[idx].active = 1;
     switch (arg0->hdr.bytes.kind) {
     case RESJOB_LOAD:
@@ -414,7 +414,7 @@ s32 drive_task_ring_stage_by_kind(GsysResRequest *arg0) {
     case RESJOB_GET_DATA:
         g_drive_task_ring_slots[idx].kind = RESJOB_GET_DATA;
         g_drive_task_ring_slots[idx].flags = 0;
-        g_drive_task_ring_slots[idx].dmaBuf = NULL;
+        F5_PTR_SET(g_drive_task_ring_slots[idx].dmaBuf, void, NULL);
         break;
     }
     return 1;
@@ -429,10 +429,10 @@ s32 drive_handle_slot_allocate(s32 *arg0) {
     }
     if (drive_handle_table[i].active == 0) {
         drive_handle_table[i].active = 1;
-        drive_handle_table[i].file = g_drive_task_ring_slots[drive_worker_head_index].req->body.open.entry;
-        drive_handle_table[i].flags = g_drive_task_ring_slots[drive_worker_head_index].req->body.open.flags;
+        F5_PTR_SET(drive_handle_table[i].file, GsysResEntry, F5_PTR_GET(F5_PTR_GET(g_drive_task_ring_slots[drive_worker_head_index].req, GsysResRequest)->body.open.entry, GsysResEntry));
+        drive_handle_table[i].flags = F5_PTR_GET(g_drive_task_ring_slots[drive_worker_head_index].req, GsysResRequest)->body.open.flags;
         drive_handle_table[i].reserved08 = 0;
-        drive_handle_table[i].groupIdx = g_drive_task_ring_slots[drive_worker_head_index].req->body.open.driveIdx;
+        drive_handle_table[i].groupIdx = F5_PTR_GET(g_drive_task_ring_slots[drive_worker_head_index].req, GsysResRequest)->body.open.driveIdx;
         drive_handle_table[i].cacheData = 0;
         *arg0 = i;
     }
@@ -440,14 +440,14 @@ s32 drive_handle_slot_allocate(s32 *arg0) {
 }
 
 s32 inst_rec_table_author_family(s8 *pStatus) {
-    GsysResRequest *req = g_drive_task_ring_slots[drive_worker_head_index].req;
+    GsysResRequest *req = F5_PTR_GET(g_drive_task_ring_slots[drive_worker_head_index].req, GsysResRequest);
     GsysResReadPart *req_part = &req->body.read;
     GsysResSlot *handle = &drive_handle_table[req->body.read.handleIdx];
     GsysResJob *slot = &g_drive_task_ring_slots[drive_worker_head_index];
     *pStatus = 0;
     if (handle->cacheData != 0) return 0;
 
-    if (handle->file->packedSize == -1 || (handle->file->flags & 4)) {
+    if (F5_PTR_GET(handle->file, GsysResEntry)->packedSize == -1 || (F5_PTR_GET(handle->file, GsysResEntry)->flags & 4)) {
         if (drive_slot_entries[handle->groupIdx].readInhibit != 0) {
             return 0;
         }
@@ -457,9 +457,9 @@ s32 inst_rec_table_author_family(s8 *pStatus) {
                     return 1;
                 }
                 if (slot->flags & 0x0400) {
-                    memcpy(req_part->buf, slot->dmaBuf, 1);
-                    heap_free(slot->dmaBuf);
-                    slot->dmaBuf = NULL;
+                    memcpy(F5_PTR_GET(req_part->buf, u8), F5_PTR_GET(slot->dmaBuf, void), 1);
+                    heap_free(F5_PTR_GET(slot->dmaBuf, void));
+                    F5_PTR_SET(slot->dmaBuf, void, NULL);
                     return 1;
                 }
                 slot->flags = (slot->flags & 0x7FFF) | 0x0800;
@@ -468,26 +468,26 @@ s32 inst_rec_table_author_family(s8 *pStatus) {
             return 0;
         }
         if (slot->flags & 0x0800) {
-            slot->dmaBuf = heap_alloc(0x10, 9);
+            F5_PTR_SET(slot->dmaBuf, void, heap_alloc(0x10, 9));
             slot->flags |= 0x8400;
             req_part->offset += req_part->len - 1;
-            req_part->buf += req_part->len - 1;
+            F5_PTR_ADD(req_part->buf, u8, req_part->len - 1);
             slot->dmaSlot = drive_dma_read_slot_request(
-                drive_slot_entries[handle->groupIdx].baseOffset + handle->file->offset + req_part->offset,
-                slot->dmaBuf, 8);
+                drive_slot_entries[handle->groupIdx].baseOffset + F5_PTR_GET(handle->file, GsysResEntry)->offset + req_part->offset,
+                F5_PTR_GET(slot->dmaBuf, void), 8);
         } else {
             slot->oddFlag = req_part->len & 1;
             if (req_part->len == 1) {
-                slot->dmaBuf = heap_alloc(0x10, 9);
+                F5_PTR_SET(slot->dmaBuf, void, heap_alloc(0x10, 9));
                 slot->flags |= 0x8400;
                 slot->dmaSlot = drive_dma_read_slot_request(
-                    drive_slot_entries[handle->groupIdx].baseOffset + handle->file->offset + req_part->offset,
-                    slot->dmaBuf, 8);
+                    drive_slot_entries[handle->groupIdx].baseOffset + F5_PTR_GET(handle->file, GsysResEntry)->offset + req_part->offset,
+                    F5_PTR_GET(slot->dmaBuf, void), 8);
             } else {
                 slot->flags |= 0x8000;
                 slot->dmaSlot = drive_dma_read_slot_request(
-                    drive_slot_entries[handle->groupIdx].baseOffset + handle->file->offset + req_part->offset,
-                    req_part->buf, req_part->len - slot->oddFlag);
+                    drive_slot_entries[handle->groupIdx].baseOffset + F5_PTR_GET(handle->file, GsysResEntry)->offset + req_part->offset,
+                    F5_PTR_GET(req_part->buf, u8), req_part->len - slot->oddFlag);
             }
         }
         return 0;
@@ -500,29 +500,29 @@ s32 inst_rec_table_author_family(s8 *pStatus) {
     if (!(slot->flags & 0x4000)) {
         s32 odd;
         slot->flags |= 0x4000;
-        slot->dmaBuf = heap_alloc(0x1000, 9);
-        slot->romPos = drive_slot_entries[handle->groupIdx].baseOffset + handle->file->offset;
+        F5_PTR_SET(slot->dmaBuf, void, heap_alloc(0x1000, 9));
+        slot->romPos = drive_slot_entries[handle->groupIdx].baseOffset + F5_PTR_GET(handle->file, GsysResEntry)->offset;
         slot->dmaOff = 0;
-        odd = handle->file->packedSize & 1;
+        odd = F5_PTR_GET(handle->file, GsysResEntry)->packedSize & 1;
         slot->oddFlag = odd;
-        slot->dmaRem = (((u32)(handle->file->packedSize + 1)) >> 1) * 2;
+        slot->dmaRem = (((u32)(F5_PTR_GET(handle->file, GsysResEntry)->packedSize + 1)) >> 1) * 2;
         slot->lastDma = 0;
         slot->outPos = 0;
         slot->prevTotalOut = 0;
-        slot->outRem = slot->req->body.read.len;
+        slot->outRem = F5_PTR_GET(slot->req, GsysResRequest)->body.read.len;
         if (req_part->offset != 0) {
             slot->flags |= 0x1000;
         } else {
             slot->flags |= 0x0200;
         }
-        slot->zalloc = NULL;
-        slot->zfree = NULL;
-        slot->zOpaque = NULL;
+        F5_PTR_SET(slot->zalloc, void, NULL);
+        F5_PTR_SET(slot->zfree, void, NULL);
+        F5_PTR_SET(slot->zOpaque, void, NULL);
         inflateInit_(&slot->nextIn, inst_rec_table_author_ptr_value, 0x38);
     }
 
     if (slot->flags & 0x2000) {
-        GsysResRequest *r2 = slot->req;
+        GsysResRequest *r2 = F5_PTR_GET(slot->req, GsysResRequest);
         u32 out_pos = slot->outPos;
         u32 target = r2->body.read.offset;
         u32 req_len = r2->body.read.len;
@@ -530,14 +530,14 @@ s32 inst_rec_table_author_family(s8 *pStatus) {
             s32 ok;
             if (!(slot->flags & 0x0800)) {
 u32 diff = target - out_pos; u32 rem; if (diff > req_len) rem = req_len; else rem = diff; slot->chunkLen = rem; if (rem >= 0x1001U) slot->chunkLen = 0x1000U;
-                slot->nextOut = slot->req->body.read.buf;
+                F5_PTR_SET(slot->nextOut, u8, F5_PTR_GET(F5_PTR_GET(slot->req, GsysResRequest)->body.read.buf, u8));
                 slot->availOut = slot->chunkLen;
             } else {
                 slot->flags &= 0xF7FF;
             }
             if (slot->flags & 0x0400) {
                 slot->flags &= 0xFBFF;
-                slot->nextOut = slot->req->body.read.buf;
+                F5_PTR_SET(slot->nextOut, u8, F5_PTR_GET(F5_PTR_GET(slot->req, GsysResRequest)->body.read.buf, u8));
                 slot->availOut = slot->chunkLen;
             }
             ok = (u32)inflate(&slot->nextIn, 1) < 2U;
@@ -551,7 +551,7 @@ u32 diff = target - out_pos; u32 rem; if (diff > req_len) rem = req_len; else re
                     slot->flags &= 0xDFFF;
                 }
                 if (slot->availOut == 0) {
-                    slot->nextOut = slot->req->body.read.buf;
+                    F5_PTR_SET(slot->nextOut, u8, F5_PTR_GET(F5_PTR_GET(slot->req, GsysResRequest)->body.read.buf, u8));
                     slot->availOut = slot->chunkLen;
                 }
                 if (slot->outPos >= target) {
@@ -563,7 +563,7 @@ u32 diff = target - out_pos; u32 rem; if (diff > req_len) rem = req_len; else re
             s32 zret;
             if (slot->flags & 0x0200) {
                 slot->flags &= 0xFDFF;
-                slot->nextOut = slot->req->body.read.buf;
+                F5_PTR_SET(slot->nextOut, u8, F5_PTR_GET(F5_PTR_GET(slot->req, GsysResRequest)->body.read.buf, u8));
             }
             if (slot->availOut == 0) {
                 u32 rem = slot->outRem;
@@ -597,13 +597,13 @@ u32 diff = target - out_pos; u32 rem; if (diff > req_len) rem = req_len; else re
         } else {
             slot->lastDma = rem;
         }
-        slot->dmaSlot = drive_dma_read_slot_request(slot->romPos + slot->dmaOff, slot->dmaBuf, slot->lastDma);
+        slot->dmaSlot = drive_dma_read_slot_request(slot->romPos + slot->dmaOff, F5_PTR_GET(slot->dmaBuf, void), slot->lastDma);
         slot->dmaRem -= slot->lastDma;
         if (slot->dmaRem == 0 && slot->oddFlag != 0) {
             slot->lastDma -= 1;
         }
         slot->dmaOff += slot->lastDma;
-        slot->nextIn = (u8 *)slot->dmaBuf;
+        F5_PTR_SET(slot->nextIn, u8, (u8 *)F5_PTR_GET(slot->dmaBuf, void));
         slot->availIn = slot->lastDma;
     } else if (drive_dma_single_chunk_step(slot->dmaSlot) == 1) {
         slot->flags = (slot->flags & 0x7FFF) | 0x2000;
@@ -645,23 +645,23 @@ void drive_task_ring_worker_loop(s32 *arg0) {
                     case RESJOB_LOAD:
                         done = drive_handle_slot_allocate(&open_handle);
                         if ((u8)done == 1) {
-                            slot->req->reply->result = open_handle;
+                            F5_PTR_GET(F5_PTR_GET(slot->req, GsysResRequest)->reply, GsysResReply)->result = open_handle;
                         }
                         break;
                     case RESJOB_UNLOAD:
                         done = 1;
-                        drive_handle_table[slot->req->body.close.handleIdx].active = 0;
+                        drive_handle_table[F5_PTR_GET(slot->req, GsysResRequest)->body.close.handleIdx].active = 0;
                         break;
                     case RESJOB_GET_DATA:
                         done = inst_rec_table_author_family(&read_status);
                         if ((u8)done == 1) {
-                            heap_free(slot->dmaBuf);
-                            slot->req->reply->result = read_status;
+                            heap_free(F5_PTR_GET(slot->dmaBuf, void));
+                            F5_PTR_GET(F5_PTR_GET(slot->req, GsysResRequest)->reply, GsysResReply)->result = read_status;
                         }
                         break;
                     }
                     if ((u8)done == 1) {
-                        drive_completion_release(drive_ring_handle, slot->req->task, slot->req->reply, 1);
+                        drive_completion_release(drive_ring_handle, F5_PTR_GET(slot->req, GsysResRequest)->task, F5_PTR_GET(F5_PTR_GET(slot->req, GsysResRequest)->reply, GsysResReply), 1);
                         g_drive_task_ring_slots[drive_worker_head_index].active = 0;
                         drive_worker_head_index = (drive_worker_head_index + 1) % 8;
                         drive_free_slot_count++;
@@ -748,14 +748,14 @@ s32 drive_mount_load(u8 *arg0) {
         d_off = hdr[0];
         d_sz = hdr[1] & 0x7FFFFFFF;
         heap_free(hdr);
-        ds->imageBuf = heap_alloc(d_sz, 9);
+        F5_PTR_SET(ds->imageBuf, GsysResEntry, heap_alloc(d_sz, 9));
         ds->active = 1;
         ds->baseOffset = drive_blob_data_base + off;
         ds->groupName[0] = 0;
         ds->dirPrefix[0] = 0;
         ds->nodeCount = d_sz >> 5;
         ds->readInhibit = 0;
-        req = drive_dma_read_slot_request(drive_blob_data_base + off + d_off, ds->imageBuf, d_sz);
+        req = drive_dma_read_slot_request(drive_blob_data_base + off + d_off, (u8 *)F5_PTR_GET(ds->imageBuf, GsysResEntry), d_sz);
         drive_dma_remainder_chunk_pump(req);
     }
     return slot;
@@ -772,7 +772,7 @@ s32 drive_mount_release(s32 arg0) {
                         drive_handle_table[j].active = 0;
                     }
                 }
-                heap_free(drive_slot_entries[i].imageBuf);
+                heap_free(F5_PTR_GET(drive_slot_entries[i].imageBuf, GsysResEntry));
                 drive_slot_entries[i].active = 0;
             }
         }
@@ -783,7 +783,7 @@ s32 drive_mount_release(s32 arg0) {
                 drive_handle_table[j].active = 0;
             }
         }
-        heap_free(m->imageBuf);
+        heap_free(F5_PTR_GET(m->imageBuf, GsysResEntry));
         m->active = 0;
     }
     return 1;
@@ -821,11 +821,11 @@ s32 drive_ring_post_open(s32 arg0, GsysResReply *arg1, s32 arg2, u8 *arg3, u16 a
     drive_free_slot_count--;
     (&drive_cmd_stage_records_tbl[idx])->hdr.op = 0x8000;
     (&drive_cmd_stage_records_tbl[idx])->task = arg0;
-    (&drive_cmd_stage_records_tbl[idx])->body.open.entry = ent;
+    F5_PTR_SET((&drive_cmd_stage_records_tbl[idx])->body.open.entry, GsysResEntry, ent);
     (&drive_cmd_stage_records_tbl[idx])->body.open.flags = arg4;
     (&drive_cmd_stage_records_tbl[idx])->body.open.driveIdx = arg2;
     if (arg1 == NULL) {
-        (&drive_cmd_stage_records_tbl[idx])->reply = &reply;
+        F5_PTR_SET((&drive_cmd_stage_records_tbl[idx])->reply, GsysResReply, &reply);
         reply.status = 0x80FF;
         drive_completion_release(arg0, drive_ring_handle, &drive_cmd_stage_records_tbl[idx], 1);
         do {
@@ -838,7 +838,7 @@ s32 drive_ring_post_open(s32 arg0, GsysResReply *arg1, s32 arg2, u8 *arg3, u16 a
         return recv->result;
     }
     arg1->status = 0xFFFF;
-    (&drive_cmd_stage_records_tbl[idx])->reply = arg1;
+    F5_PTR_SET((&drive_cmd_stage_records_tbl[idx])->reply, GsysResReply, arg1);
     drive_completion_release(arg0, drive_ring_handle, &drive_cmd_stage_records_tbl[idx], 1);
     return -1;
 }
@@ -852,7 +852,7 @@ s32 gsys_UnloadResource(s32 arg0, s32 arg1)
   drive_cmd_slot_index_w = (drive_cmd_slot_index_w + 1) % 8;
   ;
   (&drive_cmd_stage_records_tbl[idx])->hdr.op = 0x8001;
-  (&drive_cmd_stage_records_tbl[idx])->reply = (GsysResReply *)reply;
+  F5_PTR_SET((&drive_cmd_stage_records_tbl[idx])->reply, GsysResReply, (GsysResReply *)reply);
   (&drive_cmd_stage_records_tbl[idx])->task = arg0;
   (&drive_cmd_stage_records_tbl[idx])->body.close.handleIdx = arg1;
   reply[0] = 0x80FF;
@@ -902,9 +902,9 @@ s32 drive_ring_post_read(s32 arg0, u16 *arg1, s32 arg2, s32 arg3, s32 arg4, void
     (&drive_cmd_stage_records_tbl[idx])->body.read.handleIdx = arg2;
     (&drive_cmd_stage_records_tbl[idx])->body.read.offset = (u32)arg3;
     (&drive_cmd_stage_records_tbl[idx])->body.read.len = (u32)arg4;
-    (&drive_cmd_stage_records_tbl[idx])->body.read.buf = (u8 *)arg5;
+    F5_PTR_SET((&drive_cmd_stage_records_tbl[idx])->body.read.buf, u8, (u8 *)arg5);
     if (arg1 == NULL) {
-        (&drive_cmd_stage_records_tbl[idx])->reply = (GsysResReply *)reply;
+        F5_PTR_SET((&drive_cmd_stage_records_tbl[idx])->reply, GsysResReply, (GsysResReply *)reply);
         reply[0] = 0x80FF;
         drive_completion_release(arg0, drive_ring_handle, &drive_cmd_stage_records_tbl[idx], 1);
         do {
@@ -920,7 +920,7 @@ s32 drive_ring_post_read(s32 arg0, u16 *arg1, s32 arg2, s32 arg3, s32 arg4, void
     {
         s32 dst = drive_ring_handle;
         *arg1 = 0xFFFF;
-        (&drive_cmd_stage_records_tbl[idx])->reply = (GsysResReply *)arg1;
+        F5_PTR_SET((&drive_cmd_stage_records_tbl[idx])->reply, GsysResReply, (GsysResReply *)arg1);
         drive_completion_release(arg0, dst, &drive_cmd_stage_records_tbl[idx], 1);
     }
     return 0;
@@ -1087,7 +1087,7 @@ s32 drive_stub_return_zero(void) {
 }
 
 s32 drive_handle_position_compute(s32 arg0) {
-    return drive_slot_entries[drive_handle_table[arg0].groupIdx].baseOffset + drive_handle_table[arg0].file->offset;
+    return drive_slot_entries[drive_handle_table[arg0].groupIdx].baseOffset + F5_PTR_GET(drive_handle_table[arg0].file, GsysResEntry)->offset;
 }
 
 u8 get_drive_dma_busy_flag(void) {

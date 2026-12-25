@@ -2,7 +2,7 @@
 #include "types.h"
 
 typedef struct {
-    u8 *data;
+    F5_PTR_CELL(u8) data;
     u8 pad_4[0x24];
     u16 w;
     u16 h;
@@ -79,7 +79,7 @@ s32 hob_tex_downsample_half(HobTex *arg0) {
                 sz = w * h * 3;
                 new_w = w16 >> 17;
                 new_h = h16 >> 17;
-                dst = arg0->data;
+                dst = F5_PTR_GET(arg0->data, u8);
                 src = heap_alloc(sz, 0);
                 c_memcpy(src, dst, sz);
                 dx = (f32)(w - 2) / (f32)(new_w - 2);

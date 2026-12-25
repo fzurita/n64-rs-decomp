@@ -52,7 +52,7 @@ typedef struct {
     WorldHit info;  /* 0x04..0x2B */
 } CollideHit;
 typedef struct {
-    void *inst;     /* 0x00 */
+    F5_PTR_CELL(void) inst;     /* 0x00 */
     ObjBody body;   /* 0x04..0x33 */
     u8 pad_34[0x80];/* 0x34..0xB3 */
     u16 craftType;  /* 0xB4 */
@@ -74,7 +74,7 @@ typedef struct {
 } Camera;
 typedef struct {
     u8 pad_0[0xC];
-    void *inst;
+    F5_PTR_CELL(void) inst;
 } GameObj;
 typedef struct {
     u16 objId;
@@ -91,7 +91,7 @@ typedef struct {
     u16 shooterId;
     u16 type;
     u16 damage;
-    void *pos;
+    F5_PTR_CELL(void) pos;
 } ObjHitMsg;
 
 extern F5_PTR_CELL(Camera) g_ViewCamera;
@@ -135,11 +135,11 @@ static inline u16 Craft_SweepObjects(ObjBody *pt, Vec3 *delta, u16 selfId, f32 d
     while (cand != 0xFFFF) {
         if (selfId != cand) {
             GameObj *obj = Obj_Get(cand);
-            if (obj->inst != NULL) {
+            if (F5_PTR_GET(obj->inst, void) != NULL) {
                 msgB.a2 = -1;
                 actor_send_msg(cand, 0xB, &msgB);
                 if (msgB.a2 < 0x1000) {
-                    if (coll_ray_vs_model(obj->inst, pt, delta, out) != 0) {
+                    if (coll_ray_vs_model(F5_PTR_GET(obj->inst, void), pt, delta, out) != 0) {
                         return cand;
                     }
                 }
@@ -187,7 +187,7 @@ u8 Craft_Collide(CraftVars *cv, f32 dt, f32 *pitch, f32 *yaw, f32 *roll, u8 *gro
 retry:
                 pts[0] = cv->body;
                 for (i = 1; i < 6; i++) {
-                    hob_inst_get_hardpoint(cv->inst, F5_PTR_GET(g_CollideLocators[i - 1], char), 0, &pts[i], 0, 0);
+                    hob_inst_get_hardpoint(F5_PTR_GET(cv->inst, void), F5_PTR_GET(g_CollideLocators[i - 1], char), 0, &pts[i], 0, 0);
                 }
 
                 if (F5_PTR_GET(g_ViewCamera, Camera)->mode == 3) {
@@ -411,7 +411,7 @@ finish:
                     hitMsg.shooterId = 0xFFFF;
                     hitMsg.type = 0;
                     hitMsg.damage = (result == 2) ? 500 : (u16)(u32)dmg;
-                    hitMsg.pos = NULL;
+                    F5_PTR_SET(hitMsg.pos, void, NULL);
                     actor_send_msg(hits[best].target, 5, &hitMsg);
                 }
             }

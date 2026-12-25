@@ -31,25 +31,25 @@ typedef struct { f32 m[3][4]; } Mat34;
 typedef struct { Vec3 hit; u8 pad[0x1C]; } HitInfo;
 typedef struct {
     u8 pad0[8];
-    Vec3 *frame;
-    void *inst;
+    F5_PTR_CELL(Vec3) frame;
+    F5_PTR_CELL(void) inst;
     u8 pad10[4];
     u16 flags;
 } GameObj;
 typedef struct HudSprite {
-    struct HudSprite *next; /* 0x00 */
-    struct HudSprite *prev; /* 0x04 */
-    s16 cols;               /* 0x08 */
-    s16 rows;               /* 0x0A */
-    u16 *tiles;             /* 0x0C */
-    u8 pad10[4];            /* 0x10 */
-    s32 flags;              /* 0x14 */
-    f32 x;                  /* 0x18 */
-    f32 y;                  /* 0x1C */
-    s32 fog;                /* 0x20 */
-    f32 scaleX;             /* 0x24 */
-    f32 scaleY;             /* 0x28 */
-    u8 rgba[4];             /* 0x2C..0x2F */
+    F5_PTR_CELL(struct HudSprite) next; /* 0x00 */
+    F5_PTR_CELL(struct HudSprite) prev; /* 0x04 */
+    s16 cols;                           /* 0x08 */
+    s16 rows;                           /* 0x0A */
+    F5_PTR_CELL(u16) tiles;             /* 0x0C */
+    u8 pad10[4];                        /* 0x10 */
+    s32 flags;                          /* 0x14 */
+    f32 x;                              /* 0x18 */
+    f32 y;                              /* 0x1C */
+    s32 fog;                            /* 0x20 */
+    f32 scaleX;                         /* 0x24 */
+    f32 scaleY;                         /* 0x28 */
+    u8 rgba[4];                         /* 0x2C..0x2F */
 } HudSprite;
 typedef struct {
     u8 type;                  /* 0x00 */
@@ -85,18 +85,18 @@ typedef struct {
 } SecondarySlot;
 typedef struct {
     u8 pad_0[0x8];
-    HudSprite *bitmaps;     /* 0x08 */
+    F5_PTR_CELL(HudSprite) bitmaps; /* 0x08 */
     u8 pad_c[0x4];
-    s32 width;              /* 0x10 */
-    s32 height;             /* 0x14 */
+    s32 width;                      /* 0x10 */
+    s32 height;                     /* 0x14 */
     u8 pad_18[0x8];
-    f32 fovDeg;             /* 0x20 */
-    f32 zNear;              /* 0x24 */
-    f32 zFar;               /* 0x28 */
-    u8 matrix[0x30];        /* 0x2C */
+    f32 fovDeg;                     /* 0x20 */
+    f32 zNear;                      /* 0x24 */
+    f32 zFar;                       /* 0x28 */
+    u8 matrix[0x30];                /* 0x2C */
 } HalView;
 typedef struct {
-    HalView *view;
+    F5_PTR_CELL(HalView) view;
 } DrawMsgArgs;
 typedef struct {
     u8 pad_0[0x24];
@@ -111,7 +111,7 @@ typedef struct {
 typedef struct {
     u8 active;              /* 0x00 */
     u8 pad_1[3];
-    Camera *cam;            /* 0x04 */
+    F5_PTR_CELL(Camera) cam; /* 0x04 */
     u8 pad_8[0x13C];
 } Viewport;
 typedef struct {
@@ -219,16 +219,16 @@ u8 hud_target_entry_init(u8 slot, u8 type, u8 ammo, u8 upgraded) {
     l->hudSprites[0].rows = 1;
     l->hudSprites[0].flags = 3;
     l->hudSprites[0].fog = 0;
-    l->hudSprites[0].tiles = &l->mid[0];
+    F5_PTR_SET(l->hudSprites[0].tiles, u16, &l->mid[0]);
     l->hudSprites[1] = l->hudSprites[0];
-    l->hudSprites[1].tiles = &l->mid[1];
+    F5_PTR_SET(l->hudSprites[1].tiles, u16, &l->mid[1]);
     l->hudSprites[8] = l->hudSprites[0];
-    l->hudSprites[8].tiles = &l->mid[8];
+    F5_PTR_SET(l->hudSprites[8].tiles, u16, &l->mid[8]);
     l->hudSprites[8].rgba[0] = 0xFF;
     l->hudSprites[8].rgba[1] = 0xD2;
     l->hudSprites[8].rgba[2] = 0;
     l->hudSprites[9] = l->hudSprites[8];
-    l->hudSprites[9].tiles = &l->mid[9];
+    F5_PTR_SET(l->hudSprites[9].tiles, u16, &l->mid[9]);
     l->hudSprites[2].cols = 1;
     l->hudSprites[2].rows = 1;
     l->hudSprites[2].flags = 3;
@@ -236,7 +236,7 @@ u8 hud_target_entry_init(u8 slot, u8 type, u8 ammo, u8 upgraded) {
     l->hudSprites[2].rgba[1] = 0xD2;
     l->hudSprites[2].fog = 0;
     l->hudSprites[2].rgba[2] = 0;
-    l->hudSprites[2].tiles = &l->mid[2];
+    F5_PTR_SET(l->hudSprites[2].tiles, u16, &l->mid[2]);
     for (i = 0; i < 5; i++) {
         l->hudSprites[3 + i].cols = 1;
         l->hudSprites[3 + i].rows = 1;
@@ -246,7 +246,7 @@ u8 hud_target_entry_init(u8 slot, u8 type, u8 ammo, u8 upgraded) {
         l->hudSprites[3 + i].rgba[1] = 0;
         l->hudSprites[3 + i].rgba[2] = 0;
         l->hudSprites[3 + i].rgba[3] = 0xBE;
-        l->hudSprites[3 + i].tiles = &l->mid[3 + i];
+        F5_PTR_SET(l->hudSprites[3 + i].tiles, u16, &l->mid[3 + i]);
     }
     switch (l->type) {
     case SECONDARY_HOMING_MISSILE:
@@ -333,10 +333,10 @@ u16 hud_target_raycast(TargetAimRay *body, u16 curTarget, Vec3 *outPos, Secondar
             if ((obj->flags & 0x100) != 0) {
                 continue;
             }
-            if (obj->inst != NULL) {
-                coll_model_world_center_get(obj->inst, &c);
+            if (F5_PTR_GET(obj->inst, void) != NULL) {
+                coll_model_world_center_get(F5_PTR_GET(obj->inst, void), &c);
             } else {
-                c = *obj->frame;
+                c = *F5_PTR_GET(obj->frame, Vec3);
             }
             d.x = c.x - body->pos.x;
             d.y = c.y - body->pos.y;
@@ -527,10 +527,10 @@ u8 hud_target_update(u8 slot, f32 dt, ObjBody *body, void *inst, u8 held, u16 *o
                             if (Ref_GetId(s->lockRef) != 0xFFFF) {
                                 GameObj *obj = Obj_Get(s->lockTarget);
                                 if (obj != NULL) {
-                                    if (obj->inst != NULL) {
-                                        coll_model_world_center_get(obj->inst, &s->targetPos);
+                                    if (F5_PTR_GET(obj->inst, void) != NULL) {
+                                        coll_model_world_center_get(F5_PTR_GET(obj->inst, void), &s->targetPos);
                                     } else {
-                                        s->targetPos = *obj->frame;
+                                        s->targetPos = *F5_PTR_GET(obj->frame, Vec3);
                                     }
                                 }
                             } else {
@@ -825,12 +825,12 @@ static inline void Hud_SetColor(u8 *rgba, u8 gauge, u8 on, u8 armed, u8 bomb, f3
 
 #define HUD_PUSH_OBJ(drawArgs, sprObj) \
     { \
-        (sprObj).next = (drawArgs)->view->bitmaps; \
-        if ((sprObj).next != NULL) { \
-            (drawArgs)->view->bitmaps->prev = &(sprObj); \
+        F5_PTR_SET((sprObj).next, struct HudSprite, F5_PTR_GET(F5_PTR_GET((drawArgs)->view, HalView)->bitmaps, HudSprite)); \
+        if (F5_PTR_GET((sprObj).next, struct HudSprite) != NULL) { \
+            F5_PTR_SET(F5_PTR_GET(F5_PTR_GET((drawArgs)->view, HalView)->bitmaps, HudSprite)->prev, struct HudSprite, &(sprObj)); \
         } \
-        (sprObj).prev = NULL; \
-        (drawArgs)->view->bitmaps = &(sprObj); \
+        F5_PTR_SET((sprObj).prev, struct HudSprite, NULL); \
+        F5_PTR_SET(F5_PTR_GET((drawArgs)->view, HalView)->bitmaps, HudSprite, &(sprObj)); \
     }
 void hud_target_reticle_update(u8 slot, DrawMsgArgs *drawArgs, ObjFrame *frame) {
     Vec3 pt[2];
@@ -851,8 +851,8 @@ void hud_target_reticle_update(u8 slot, DrawMsgArgs *drawArgs, ObjFrame *frame) 
         return;
     }
 
-    sx = (f32)drawArgs->view->width / 320.0f;
-    sy = (f32)drawArgs->view->height / 240.0f;
+    sx = (f32)F5_PTR_GET(drawArgs->view, HalView)->width / 320.0f;
+    sy = (f32)F5_PTR_GET(drawArgs->view, HalView)->height / 240.0f;
 
     if (s->cheat100 || ((s->type == 3 || s->type == 8) && s->state != 0)) {
         if (Player_GetCraftType(0) == 4) {
@@ -870,7 +870,7 @@ void hud_target_reticle_update(u8 slot, DrawMsgArgs *drawArgs, ObjFrame *frame) 
             tmp.x = z;
         }
 
-        if (g_Viewports[0].cam->mode != 3) {
+        if (F5_PTR_GET(g_Viewports[0].cam, Camera)->mode != 3) {
             pt[0].x = frame->pos.x + tmp.x * 0.3f + frame->fwd.x * 2.0f;
             pt[0].y = frame->pos.y + tmp.y * 0.3f + frame->fwd.y * 2.0f;
             pt[0].z = frame->pos.z + tmp.z * 0.3f + frame->fwd.z * 2.0f;
@@ -880,7 +880,7 @@ void hud_target_reticle_update(u8 slot, DrawMsgArgs *drawArgs, ObjFrame *frame) 
         } else {
             for (i = 0; i < 1; i++) {
                 if (g_Viewports[i].active) {
-                    camView = &g_Viewports[i].cam->view;
+                    camView = &F5_PTR_GET(g_Viewports[i].cam, Camera)->view;
                     break;
                 }
             }
@@ -902,27 +902,27 @@ void hud_target_reticle_update(u8 slot, DrawMsgArgs *drawArgs, ObjFrame *frame) 
         }
 
         {
-            f32 cot = drawArgs->view->fovDeg * 0.008726646f;
+            f32 cot = F5_PTR_GET(drawArgs->view, HalView)->fovDeg * 0.008726646f;
             cot = __cosf(cot) / __sinf(cot);
             for (i = 0; i < 2; i++) {
-                hal_MtxTransformPoint(drawArgs->view->matrix, &pt[i], &tmp);
+                hal_MtxTransformPoint(F5_PTR_GET(drawArgs->view, HalView)->matrix, &pt[i], &tmp);
                 pt[i].x = tmp.x * cot / tmp.z * 0.75f;
                 pt[i].y = tmp.y * cot / tmp.z;
                 pt[i].z = tmp.z;
             }
         }
 
-        s->hudSprites[0].x = (f32)(drawArgs->view->width / 2) * pt[0].x - sx * 16.0f;
-        s->hudSprites[0].y = (f32)(drawArgs->view->height / 2) * pt[0].y - sy * 16.0f;
-        s->hudSprites[0].scaleX = (f32)drawArgs->view->width * 0.003125f;
-        s->hudSprites[0].scaleY = (f32)drawArgs->view->height * 0.004166667f;
+        s->hudSprites[0].x = (f32)(F5_PTR_GET(drawArgs->view, HalView)->width / 2) * pt[0].x - sx * 16.0f;
+        s->hudSprites[0].y = (f32)(F5_PTR_GET(drawArgs->view, HalView)->height / 2) * pt[0].y - sy * 16.0f;
+        s->hudSprites[0].scaleX = (f32)F5_PTR_GET(drawArgs->view, HalView)->width * 0.003125f;
+        s->hudSprites[0].scaleY = (f32)F5_PTR_GET(drawArgs->view, HalView)->height * 0.004166667f;
         Hud_SetColor(s->hudSprites[0].rgba, s->gauge, s->cheat100, s->state != 0, s->type == 4 && s->state != 0, s->power);
         HUD_PUSH_OBJ(drawArgs, s->hudSprites[0]);
 
-        s->hudSprites[1].x = (f32)(drawArgs->view->width / 2) * pt[1].x - sx * 8.0f;
-        s->hudSprites[1].y = (f32)(drawArgs->view->height / 2) * pt[1].y - sy * 8.0f;
-        s->hudSprites[1].scaleX = (f32)drawArgs->view->width * 0.003125f;
-        s->hudSprites[1].scaleY = (f32)drawArgs->view->height * 0.004166667f;
+        s->hudSprites[1].x = (f32)(F5_PTR_GET(drawArgs->view, HalView)->width / 2) * pt[1].x - sx * 8.0f;
+        s->hudSprites[1].y = (f32)(F5_PTR_GET(drawArgs->view, HalView)->height / 2) * pt[1].y - sy * 8.0f;
+        s->hudSprites[1].scaleX = (f32)F5_PTR_GET(drawArgs->view, HalView)->width * 0.003125f;
+        s->hudSprites[1].scaleY = (f32)F5_PTR_GET(drawArgs->view, HalView)->height * 0.004166667f;
         Hud_SetColor(s->hudSprites[1].rgba, s->gauge, s->cheat100, s->state != 0, s->type == 4 && s->state != 0, s->power);
         HUD_PUSH_OBJ(drawArgs, s->hudSprites[1]);
     }
@@ -931,7 +931,7 @@ void hud_target_reticle_update(u8 slot, DrawMsgArgs *drawArgs, ObjFrame *frame) 
     case SECONDARY_HOMING_MISSILE:
     case SECONDARY_HOMING_TORPEDO:
         if (s->state != 0) {
-                if (g_Viewports[0].cam->mode != 3) {
+                if (F5_PTR_GET(g_Viewports[0].cam, Camera)->mode != 3) {
                 pt[0].x = frame->pos.x + frame->fwd.x * 2.0f;
                 pt[0].y = frame->pos.y + frame->fwd.y * 2.0f;
                 pt[0].z = frame->pos.z + frame->fwd.z * 2.0f;
@@ -941,7 +941,7 @@ void hud_target_reticle_update(u8 slot, DrawMsgArgs *drawArgs, ObjFrame *frame) 
             } else {
                 for (i = 0; i < 1; i++) {
                     if (g_Viewports[i].active) {
-                        camView = &g_Viewports[i].cam->view;
+                        camView = &F5_PTR_GET(g_Viewports[i].cam, Camera)->view;
                         break;
                     }
                 }
@@ -963,36 +963,36 @@ void hud_target_reticle_update(u8 slot, DrawMsgArgs *drawArgs, ObjFrame *frame) 
             }
 
             {
-                f32 cot = drawArgs->view->fovDeg * 0.008726646f;
+                f32 cot = F5_PTR_GET(drawArgs->view, HalView)->fovDeg * 0.008726646f;
             cot = __cosf(cot) / __sinf(cot);
                 for (i = 0; i < 2; i++) {
-                    hal_MtxTransformPoint(drawArgs->view->matrix, &pt[i], &tmp);
+                    hal_MtxTransformPoint(F5_PTR_GET(drawArgs->view, HalView)->matrix, &pt[i], &tmp);
                     pt[i].x = tmp.x * cot / tmp.z * 0.75f;
                     pt[i].y = tmp.y * cot / tmp.z;
                     pt[i].z = tmp.z;
                 }
             }
 
-            s->hudSprites[8].x = (f32)(drawArgs->view->width / 2) * pt[0].x - sx * 16.0f;
-            s->hudSprites[8].y = (f32)(drawArgs->view->height / 2) * pt[0].y - sy * 16.0f;
-            s->hudSprites[8].scaleX = (f32)drawArgs->view->width * 0.003125f;
-            s->hudSprites[8].scaleY = (f32)drawArgs->view->height * 0.004166667f;
+            s->hudSprites[8].x = (f32)(F5_PTR_GET(drawArgs->view, HalView)->width / 2) * pt[0].x - sx * 16.0f;
+            s->hudSprites[8].y = (f32)(F5_PTR_GET(drawArgs->view, HalView)->height / 2) * pt[0].y - sy * 16.0f;
+            s->hudSprites[8].scaleX = (f32)F5_PTR_GET(drawArgs->view, HalView)->width * 0.003125f;
+            s->hudSprites[8].scaleY = (f32)F5_PTR_GET(drawArgs->view, HalView)->height * 0.004166667f;
             s->hudSprites[8].rgba[3] = (u8)(u32)((f32)s->gauge * s->power);
             HUD_PUSH_OBJ(drawArgs, s->hudSprites[8]);
 
-            s->hudSprites[9].x = (f32)(drawArgs->view->width / 2) * pt[1].x - sx * 8.0f;
-            s->hudSprites[9].y = (f32)(drawArgs->view->height / 2) * pt[1].y - sy * 8.0f;
-            s->hudSprites[9].scaleX = (f32)drawArgs->view->width * 0.003125f;
-            s->hudSprites[9].scaleY = (f32)drawArgs->view->height * 0.004166667f;
+            s->hudSprites[9].x = (f32)(F5_PTR_GET(drawArgs->view, HalView)->width / 2) * pt[1].x - sx * 8.0f;
+            s->hudSprites[9].y = (f32)(F5_PTR_GET(drawArgs->view, HalView)->height / 2) * pt[1].y - sy * 8.0f;
+            s->hudSprites[9].scaleX = (f32)F5_PTR_GET(drawArgs->view, HalView)->width * 0.003125f;
+            s->hudSprites[9].scaleY = (f32)F5_PTR_GET(drawArgs->view, HalView)->height * 0.004166667f;
             s->hudSprites[9].rgba[3] = s->hudSprites[8].rgba[3];
             HUD_PUSH_OBJ(drawArgs, s->hudSprites[9]);
 
             if (s->locked && Ref_GetId(s->lockRef) != 0xFFFF) {
                 f32 cot;
                 pt[0] = s->targetPos;
-                cot = drawArgs->view->fovDeg * 0.008726646f;
+                cot = F5_PTR_GET(drawArgs->view, HalView)->fovDeg * 0.008726646f;
                 cot = __cosf(cot) / __sinf(cot);
-                hal_MtxTransformPoint(drawArgs->view->matrix, &pt[0], &tmp);
+                hal_MtxTransformPoint(F5_PTR_GET(drawArgs->view, HalView)->matrix, &pt[0], &tmp);
                 if (tmp.z < 0.1f ||
                     (pt[0].x = tmp.x * cot / tmp.z * 0.75f,
                      pt[0].y = tmp.y * cot / tmp.z,
@@ -1009,14 +1009,14 @@ void hud_target_reticle_update(u8 slot, DrawMsgArgs *drawArgs, ObjFrame *frame) 
                     f32 ky;
                     HalView *v;
                     k = (k < 1.0f) ? 1.0f : ((k > 5.0f) ? 5.0f : k);
-                    v = drawArgs->view;
+                    v = F5_PTR_GET(drawArgs->view, HalView);
                     ky = (k * (f32)v->height) / 240.0f;
                     k = k * ((f32)v->width / 320.0f);
                     for (i = 0; i < 5; i++) {
-                        s->hudSprites[3 + i].x = (f32)(drawArgs->view->width / 2) * pt[0].x + kLockMarkerOfs[i].ox * k - (f32)kLockMarkerAnchor[i].ax * sx;
-                        s->hudSprites[3 + i].y = (f32)(drawArgs->view->height / 2) * pt[0].y + kLockMarkerOfs[i].oy * ky - (f32)kLockMarkerAnchor[i].ay * sy;
-                        s->hudSprites[3 + i].scaleX = (f32)drawArgs->view->width * 0.003125f;
-                        s->hudSprites[3 + i].scaleY = (f32)drawArgs->view->height * 0.004166667f;
+                        s->hudSprites[3 + i].x = (f32)(F5_PTR_GET(drawArgs->view, HalView)->width / 2) * pt[0].x + kLockMarkerOfs[i].ox * k - (f32)kLockMarkerAnchor[i].ax * sx;
+                        s->hudSprites[3 + i].y = (f32)(F5_PTR_GET(drawArgs->view, HalView)->height / 2) * pt[0].y + kLockMarkerOfs[i].oy * ky - (f32)kLockMarkerAnchor[i].ay * sy;
+                        s->hudSprites[3 + i].scaleX = (f32)F5_PTR_GET(drawArgs->view, HalView)->width * 0.003125f;
+                        s->hudSprites[3 + i].scaleY = (f32)F5_PTR_GET(drawArgs->view, HalView)->height * 0.004166667f;
                         HUD_PUSH_OBJ(drawArgs, s->hudSprites[3 + i]);
                     }
                 }
@@ -1027,18 +1027,18 @@ void hud_target_reticle_update(u8 slot, DrawMsgArgs *drawArgs, ObjFrame *frame) 
         if (s->state != 0 && s->launchPoint != 0) {
             f32 cot;
             HalView *v;
-            cot = drawArgs->view->fovDeg * 0.008726646f;
+            cot = F5_PTR_GET(drawArgs->view, HalView)->fovDeg * 0.008726646f;
             cot = __cosf(cot) / __sinf(cot);
-            hal_MtxTransformPoint(drawArgs->view->matrix, &s->targetPos, &pt[0]);
-            v = drawArgs->view;
+            hal_MtxTransformPoint(F5_PTR_GET(drawArgs->view, HalView)->matrix, &s->targetPos, &pt[0]);
+            v = F5_PTR_GET(drawArgs->view, HalView);
             if (pt[0].z > v->zNear && pt[0].z < v->zFar) {
                 pt[0].x = pt[0].x * cot / pt[0].z * 0.75f;
                 pt[0].y = pt[0].y * cot / pt[0].z;
                 if (fabs((f64)pt[0].x) < (f64)1.1f && fabs((f64)pt[0].y) < (f64)1.1f) {
-                    s->hudSprites[2].x = (f32)(drawArgs->view->width / 2) * pt[0].x - sx * 10.0f;
-                    s->hudSprites[2].y = (f32)(drawArgs->view->height / 2) * pt[0].y - sy * 10.0f;
-                    s->hudSprites[2].scaleX = (f32)drawArgs->view->width * 0.003125f;
-                    s->hudSprites[2].scaleY = (f32)drawArgs->view->height * 0.004166667f;
+                    s->hudSprites[2].x = (f32)(F5_PTR_GET(drawArgs->view, HalView)->width / 2) * pt[0].x - sx * 10.0f;
+                    s->hudSprites[2].y = (f32)(F5_PTR_GET(drawArgs->view, HalView)->height / 2) * pt[0].y - sy * 10.0f;
+                    s->hudSprites[2].scaleX = (f32)F5_PTR_GET(drawArgs->view, HalView)->width * 0.003125f;
+                    s->hudSprites[2].scaleY = (f32)F5_PTR_GET(drawArgs->view, HalView)->height * 0.004166667f;
                     s->hudSprites[2].rgba[3] = s->gauge;
                     HUD_PUSH_OBJ(drawArgs, s->hudSprites[2]);
                 }
@@ -1135,7 +1135,7 @@ void hud_target_fire(u8 arg0, u16 arg1, ObjBody *arg2, void *arg3, s32 arg4, s32
         f32 level;
         f32 size;
         hob_inst_get_hardpoint(arg3, "scnd", arg5, &shot, &locMtx, 0);
-        if (g_Viewports[g_Players.player].cam->mode == 3 && g_Players.craftType == 1) {
+        if (F5_PTR_GET(g_Viewports[g_Players.player].cam, Camera)->mode == 3 && g_Players.craftType == 1) {
             FF_PlayEffect(&shot, &g_SecCockpitOffset, &g_Players.craft);
         }
         pose_to_mtx34_scaled(&unused, &shot, 1.0f);

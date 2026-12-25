@@ -35,7 +35,7 @@ typedef struct {
     ObjBody body;
     s32 inst;
     u8 pad34[4];
-    VehicleAi *ai;
+    F5_PTR_CELL(VehicleAi) ai;
     s16 kind;
     u16 pad3E;
     f32 radius;
@@ -49,7 +49,7 @@ typedef struct {
     f32 sphereScale;
 } ModelDef;
 typedef struct {
-    ModelDef *def;
+    F5_PTR_CELL(ModelDef) def;
     u8 pad4[0x24];
     Mat34 local;
 } ModelInst;
@@ -103,9 +103,9 @@ typedef struct {
     Vec3 pos;
     u8 padC[0x18];
     Vec3 vel;
-    ModelInst *inst;
-    VehicleActor *actor;
-    void *ai;
+    F5_PTR_CELL(ModelInst) inst;
+    F5_PTR_CELL(VehicleActor) actor;
+    F5_PTR_CELL(void) ai;
     s16 kind;
     s16 state;
     f32 radius;
@@ -113,7 +113,7 @@ typedef struct {
     f32 hoverPhase;
     f32 hoverRate;
     f32 moveSpeed;
-    Shadow *shadow;
+    F5_PTR_CELL(Shadow) shadow;
     u16 objNode;
     u16 targetNode;
     u16 sideNode;
@@ -125,14 +125,14 @@ typedef struct {
 } GenvVars;
 typedef struct {
     u8 pad0[4];
-    GenvVars *data;
-    GenvVars *frame;
-    ModelInst *inst;
+    F5_PTR_CELL(GenvVars) data;
+    F5_PTR_CELL(GenvVars) frame;
+    F5_PTR_CELL(ModelInst) inst;
     u8 pad10[6];
     u16 id;
 } GameObj;
 typedef struct {
-    void *view;
+    F5_PTR_CELL(void) view;
     u8 pad4[4];
     s32 drawList;
 } DrawMsgArgs;
@@ -233,7 +233,7 @@ void Vehicle_SpawnEffects(VehicleFxVars *arg0) {
     s32 i;
     s32 count;
 
-    actor_local_to_world_pos(arg0->ai->myId, &hitDir, 0);
+    actor_local_to_world_pos(F5_PTR_GET(arg0->ai, VehicleAi)->myId, &hitDir, 0);
     coll_model_world_center_get(arg0->inst, &center);
     switch (arg0->kind) {
     case VEHICLE_LIGHT:
@@ -293,7 +293,7 @@ void Vehicle_SpawnEffects(VehicleFxVars *arg0) {
 }
 
 s32 Vehicle_Handler(GameObj *obj, u16 msg, void *data) {
-    GenvVars *genv = obj->data;
+    GenvVars *genv = F5_PTR_GET(obj->data, GenvVars);
 
     switch (msg) {
         case MSG_CREATE: {
@@ -301,8 +301,8 @@ s32 Vehicle_Handler(GameObj *obj, u16 msg, void *data) {
             u8 *pathName;
             VehicleShadowDef *sd;
 
-            genv->actor = a;
-            genv->inst = hob_inst_create(a->modelName);
+            F5_PTR_SET(genv->actor, VehicleActor, a);
+            F5_PTR_SET(genv->inst, ModelInst, hob_inst_create(a->modelName));
             genv->kind = a->kind;
             genv->pos.x = a->pos.x;
             genv->pos.y = a->pos.y;
@@ -310,14 +310,14 @@ s32 Vehicle_Handler(GameObj *obj, u16 msg, void *data) {
             pose_set_euler(genv, a->euler.x, a->euler.y, a->euler.z);
             genv->vel.x = genv->vel.y = genv->vel.z = 0.0f;
             genv->scale = a->scale.x;
-            hal_MtxSetScale(&genv->inst->local, a->scale.x, a->scale.y, a->scale.z);
-            sincos_rotate_buffer_scaled(&genv->inst->local, a->euler.x);
-            rot_matrix_angle_neg_call(&genv->inst->local, a->euler.y);
-            rot_matrix_angle_fill(&genv->inst->local, a->euler.z);
-            vec3_add_inplace(&genv->inst->local, genv->pos.x, genv->pos.y, genv->pos.z);
-            genv->radius = genv->inst->def->sphereScale * genv->scale;
-            obj->frame = genv;
-            obj->inst = genv->inst;
+            hal_MtxSetScale(&F5_PTR_GET(genv->inst, ModelInst)->local, a->scale.x, a->scale.y, a->scale.z);
+            sincos_rotate_buffer_scaled(&F5_PTR_GET(genv->inst, ModelInst)->local, a->euler.x);
+            rot_matrix_angle_neg_call(&F5_PTR_GET(genv->inst, ModelInst)->local, a->euler.y);
+            rot_matrix_angle_fill(&F5_PTR_GET(genv->inst, ModelInst)->local, a->euler.z);
+            vec3_add_inplace(&F5_PTR_GET(genv->inst, ModelInst)->local, genv->pos.x, genv->pos.y, genv->pos.z);
+            genv->radius = F5_PTR_GET(F5_PTR_GET(genv->inst, ModelInst)->def, ModelDef)->sphereScale * genv->scale;
+            F5_PTR_SET(obj->frame, GenvVars, genv);
+            F5_PTR_SET(obj->inst, ModelInst, F5_PTR_GET(genv->inst, ModelInst));
             genv->farTicks = 0;
             genv->hoverPhase = ((f32)(Rand_Next() & 0x7F) - 64.0f) / 64.064064f;
             genv->hoverRate = 1.0f;
@@ -333,14 +333,14 @@ s32 Vehicle_Handler(GameObj *obj, u16 msg, void *data) {
             genv->engineOn = 0;
             pathName = (u8 *)(a->pathNameOfs + (u32)a);
             if (*pathName != '-') {
-                ai_path_attach_ex(genv->ai, Actor_Find(pathName), genv->moveSpeed, genv->actor->pathStart, genv->actor->liftDist, genv->actor->liftRoll, 0.0f);
+                ai_path_attach_ex(F5_PTR_GET(genv->ai, void), Actor_Find(pathName), genv->moveSpeed, F5_PTR_GET(genv->actor, VehicleActor)->pathStart, F5_PTR_GET(genv->actor, VehicleActor)->liftDist, F5_PTR_GET(genv->actor, VehicleActor)->liftRoll, 0.0f);
                 switch (genv->kind) {
                     case VEHICLE_LIGHT:
                     case VEHICLE_HEAVY:
                     case VEHICLE_HOVER:
                     case VEHICLE_LARGE:
-                        ai_path_update_flags(genv->ai, 0x14, 0);
-                        ai_path_set_hover_height(genv->ai, genv->actor->pathA4);
+                        ai_path_update_flags(F5_PTR_GET(genv->ai, void), 0x14, 0);
+                        ai_path_set_hover_height(F5_PTR_GET(genv->ai, void), F5_PTR_GET(genv->actor, VehicleActor)->pathA4);
                         break;
                     default:
                         break;
@@ -372,13 +372,13 @@ s32 Vehicle_Handler(GameObj *obj, u16 msg, void *data) {
             }
             sd = g_VehicleShadowDefs;
             if (sd[genv->kind].enable != 0.0f) {
-                genv->shadow = shadow_mesh_alloc(sd[genv->kind].width * genv->scale, sd[genv->kind].length * genv->scale, sd[genv->kind].type);
-                genv->shadow->fadeHeight = sd[genv->kind].enable;
-                genv->shadow->offsFwd = sd[genv->kind].depth * genv->scale;
-                genv->shadow->heightShift = sd[genv->kind].heightShift;
-                genv->shadow->maxAlpha = sd[genv->kind].maxAlpha;
+                F5_PTR_SET(genv->shadow, Shadow, shadow_mesh_alloc(sd[genv->kind].width * genv->scale, sd[genv->kind].length * genv->scale, sd[genv->kind].type));
+                F5_PTR_GET(genv->shadow, Shadow)->fadeHeight = sd[genv->kind].enable;
+                F5_PTR_GET(genv->shadow, Shadow)->offsFwd = sd[genv->kind].depth * genv->scale;
+                F5_PTR_GET(genv->shadow, Shadow)->heightShift = sd[genv->kind].heightShift;
+                F5_PTR_GET(genv->shadow, Shadow)->maxAlpha = sd[genv->kind].maxAlpha;
             } else {
-                genv->shadow = NULL;
+                F5_PTR_SET(genv->shadow, Shadow, NULL);
             }
             break;
         }
@@ -387,12 +387,12 @@ s32 Vehicle_Handler(GameObj *obj, u16 msg, void *data) {
                 genv->engineOn = 0;
                 _sndRemoveEmitter(genv->engine);
             }
-            if (genv->shadow != NULL) {
-                heap_free(genv->shadow);
+            if (F5_PTR_GET(genv->shadow, Shadow) != NULL) {
+                heap_free(F5_PTR_GET(genv->shadow, Shadow));
             }
-            Ai_OnDestroyed(genv->ai, ai_get_hp(genv->ai) <= 0, genv->actor, 0, &genv->actor->ev70);
+            Ai_OnDestroyed(F5_PTR_GET(genv->ai, void), ai_get_hp(F5_PTR_GET(genv->ai, void)) <= 0, F5_PTR_GET(genv->actor, VehicleActor), 0, &F5_PTR_GET(genv->actor, VehicleActor)->ev70);
             actor_ai_destroy(&genv->ai);
-            hob_inst_destroy(genv->inst);
+            hob_inst_destroy(F5_PTR_GET(genv->inst, ModelInst));
             break;
         }
         case MSG_UPDATE: {
@@ -405,9 +405,9 @@ s32 Vehicle_Handler(GameObj *obj, u16 msg, void *data) {
                     Vec3 ofs;
                     Vec3 out;
 
-                    L3d_CheckZone(genv, dt, genv->actor->zones);
-                    AiMove_Update(genv->ai, dt);
-                    pose_to_mtx34_scaled(&genv->inst->local, genv, genv->scale);
+                    L3d_CheckZone(genv, dt, F5_PTR_GET(genv->actor, VehicleActor)->zones);
+                    AiMove_Update(F5_PTR_GET(genv->ai, void), dt);
+                    pose_to_mtx34_scaled(&F5_PTR_GET(genv->inst, ModelInst)->local, genv, genv->scale);
                     genv->hoverPhase += dt * genv->hoverRate;
                     if (genv->hoverPhase > 1.0f) {
                         genv->hoverPhase -= 2.0f;
@@ -418,7 +418,7 @@ s32 Vehicle_Handler(GameObj *obj, u16 msg, void *data) {
                     m.m[9] = 0.0f;
                     ofs.z = 0.0f;
                     ofs.x = 0.0f;
-                    ofs.y = __sinf(genv->hoverPhase * 3.1415927f) * genv->actor->hoverHeight * 0.25f;
+                    ofs.y = __sinf(genv->hoverPhase * 3.1415927f) * F5_PTR_GET(genv->actor, VehicleActor)->hoverHeight * 0.25f;
                     hal_MtxTransformPoint(&m, &ofs, &out);
                     genv->pos.x += out.x;
                     genv->pos.y += out.y;
@@ -451,7 +451,7 @@ s32 Vehicle_Handler(GameObj *obj, u16 msg, void *data) {
                 default:
                     break;
             }
-            if (genv->actor->removeWhenFar == 0 || level_obj_in_despawn_range(genv) != 0) {
+            if (F5_PTR_GET(genv->actor, VehicleActor)->removeWhenFar == 0 || level_obj_in_despawn_range(genv) != 0) {
                 genv->farTicks = 0;
             } else {
                 genv->farTicks++;
@@ -460,7 +460,7 @@ s32 Vehicle_Handler(GameObj *obj, u16 msg, void *data) {
                     return 1;
                 }
             }
-            actor_ai_despawn_if_flagged(genv->ai);
+            actor_ai_despawn_if_flagged(F5_PTR_GET(genv->ai, void));
             break;
         }
         case MSG_DRAW: {
@@ -468,15 +468,15 @@ s32 Vehicle_Handler(GameObj *obj, u16 msg, void *data) {
             if (genv->engineOn != 0) {
                 sndUpdateEmitter(genv->engine, genv, &genv->vel, genv->engineVolume);
             }
-            Model_Draw(args->view, genv->inst, genv, genv->radius);
-            if (genv->shadow != NULL) {
-                shadow_mesh_submit(args->drawList, args->view, genv, genv->shadow);
+            Model_Draw(F5_PTR_GET(args->view, void), F5_PTR_GET(genv->inst, ModelInst), genv, genv->radius);
+            if (F5_PTR_GET(genv->shadow, Shadow) != NULL) {
+                shadow_mesh_submit(args->drawList, F5_PTR_GET(args->view, void), genv, F5_PTR_GET(genv->shadow, Shadow));
             }
             break;
         }
         case MSG_HIT: {
             HitMsg *hit = (HitMsg *)data;
-            if (ai_get_hp(genv->ai) > 0) {
+            if (ai_get_hp(F5_PTR_GET(genv->ai, void)) > 0) {
                 weapon_hit_fx_spawn(data);
                 switch (genv->kind) {
                     case VEHICLE_HEAVY:
@@ -493,15 +493,15 @@ s32 Vehicle_Handler(GameObj *obj, u16 msg, void *data) {
                     default:
                         break;
                 }
-                if (ai_sub_hp(genv->ai, hit->damage) <= 0) {
+                if (ai_sub_hp(F5_PTR_GET(genv->ai, void), hit->damage) <= 0) {
                     genv->state = 2;
                     actor_list_remove(genv->objNode, obj);
                     if (genv->radarNode != 0xFFFF) {
                         actor_list_remove(genv->radarNode, obj);
                     }
-                    Actor_ApplyFlags(genv->actor->ev78, genv->actor->ev7C, genv->actor->ev70, genv->actor->ev74, genv->actor->ev80, genv->actor->ev84);
+                    Actor_ApplyFlags(F5_PTR_GET(genv->actor, VehicleActor)->ev78, F5_PTR_GET(genv->actor, VehicleActor)->ev7C, F5_PTR_GET(genv->actor, VehicleActor)->ev70, F5_PTR_GET(genv->actor, VehicleActor)->ev74, F5_PTR_GET(genv->actor, VehicleActor)->ev80, F5_PTR_GET(genv->actor, VehicleActor)->ev84);
                     Ai_CountMode1(obj);
-                    ai_clear_target(genv->ai);
+                    ai_clear_target(F5_PTR_GET(genv->ai, void));
                     actor_entry_mark_dead(obj);
                     if (genv->engineOn == 1) {
                         genv->engineOn = 0;
@@ -518,24 +518,24 @@ s32 Vehicle_Handler(GameObj *obj, u16 msg, void *data) {
             NoteMsg *note = (NoteMsg *)data;
             switch (note->kind) {
                 case NOTE_PATH_WAIT:
-                    ai_path_set_trail_params(genv->ai, note->u.wait.waitTime, note->u.wait.flag, note->u.wait.flagValue, note->u.wait.counter, note->u.wait.count);
+                    ai_path_set_trail_params(F5_PTR_GET(genv->ai, void), note->u.wait.waitTime, note->u.wait.flag, note->u.wait.flagValue, note->u.wait.counter, note->u.wait.count);
                     break;
                 case NOTE_SPEED:
-                    ai_path_set_speed(genv->ai, note->u.speed.speed, note->u.speed.minSpeed, note->u.speed.blendTime, note->u.speed.relative);
+                    ai_path_set_speed(F5_PTR_GET(genv->ai, void), note->u.speed.speed, note->u.speed.minSpeed, note->u.speed.blendTime, note->u.speed.relative);
                     break;
                 case NOTE_SIDE:
-                    if (ai_get_hp(genv->ai) > 0) {
+                    if (ai_get_hp(F5_PTR_GET(genv->ai, void)) > 0) {
                         actor_list_remove(genv->targetNode, obj);
                         genv->targetNode = actor_list_add(g_ObjListIds[note->u.side == 1 ? 0x17 : 0x16], obj);
                         actor_list_remove(genv->sideNode, obj);
                         genv->sideNode = actor_list_add(g_ObjListIds[note->u.side == 1 ? 7 : 9], obj);
                         if (genv->radarNode != 0xFFFF) {
                             actor_list_remove(genv->radarNode, obj);
-                            if (genv->actor->inRadarList != 0) {
+                            if (F5_PTR_GET(genv->actor, VehicleActor)->inRadarList != 0) {
                                 genv->radarNode = actor_list_add(g_ObjListIds[note->u.side == 1 ? 0xD : 0xC], obj);
                             }
                         }
-                        Ai_SetMode(genv->ai, note->u.side);
+                        Ai_SetMode(F5_PTR_GET(genv->ai, void), note->u.side);
                     }
                     break;
                 default:
@@ -553,9 +553,9 @@ s32 Vehicle_Handler(GameObj *obj, u16 msg, void *data) {
 }
 
 void Vehicle_InitVars(GameObj *arg0) {
-    GenvVars *genv = arg0->data;
+    GenvVars *genv = F5_PTR_GET(arg0->data, GenvVars);
     genv->state = 0;
-    genv->moveSpeed = genv->actor->splineSpeed;
-    Ai_InitHealth(genv->ai, &genv->actor->health, genv->actor);
-    Ai_SetMode(genv->ai, genv->actor->side);
+    genv->moveSpeed = F5_PTR_GET(genv->actor, VehicleActor)->splineSpeed;
+    Ai_InitHealth(F5_PTR_GET(genv->ai, void), &F5_PTR_GET(genv->actor, VehicleActor)->health, F5_PTR_GET(genv->actor, VehicleActor));
+    Ai_SetMode(F5_PTR_GET(genv->ai, void), F5_PTR_GET(genv->actor, VehicleActor)->side);
 }

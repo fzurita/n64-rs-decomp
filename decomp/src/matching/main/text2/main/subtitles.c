@@ -2,7 +2,7 @@
 #include "types.h"
 
 typedef struct { u8 b[4]; } RgbaColor;
-typedef struct { u8 pad_0[0x8]; void *bitmaps; u8 pad_1[0x4]; s32 width; s32 height; } HalView;
+typedef struct { u8 pad_0[0x8]; F5_PTR_CELL(void) bitmaps; u8 pad_1[0x4]; s32 width; s32 height; } HalView;
 typedef struct {
     u8 pad0[0x10];
     u32 flags10;
@@ -10,12 +10,12 @@ typedef struct {
     u8 flag16;
 } GlobalFlags;
 typedef struct {
-    void *next;
-    void *prev;
+    F5_PTR_CELL(void) next;
+    F5_PTR_CELL(void) prev;
     u16 cols;
     u16 padA;
-    u16 *tiles;
-    s16 *positions;
+    F5_PTR_CELL(u16) tiles;
+    F5_PTR_CELL(s16) positions;
     u32 flags;
     f32 x;
     f32 y;
@@ -95,20 +95,20 @@ void Subtitles_Draw(HalView *arg0) {
 
     if ((F5_PTR_GET(g_subtitle, SubtitleState)->textIndex != 0xFFFF) && (F5_PTR_GET(g_subtitle, SubtitleState)->page != 0)) {
         temp_v0 = Font_GetLayer(g_subtitleWindow, 0);
-        temp_v1 = arg0->bitmaps;
-        temp_v0->next = temp_v1;
+        temp_v1 = F5_PTR_GET(arg0->bitmaps, void);
+        F5_PTR_SET(temp_v0->next, void, temp_v1);
         if (temp_v1 != NULL) {
             F5_PTR_STORE((s8 *)(temp_v1) + 4, void, temp_v0);
         }
-        temp_v0->prev = NULL;
-        arg0->bitmaps = temp_v0;
+        F5_PTR_SET(temp_v0->prev, void, NULL);
+        F5_PTR_SET(arg0->bitmaps, void, temp_v0);
         temp_v0->x = (f32)((-arg0->width / 2) + F5_PTR_GET(g_subtitle, SubtitleState)->x);
         temp_v0->y = (f32)((arg0->height / 2) + F5_PTR_GET(g_subtitle, SubtitleState)->y + F5_PTR_GET(g_subtitle, SubtitleState)->yOffset);
         if ((Subtitles_LayoutHeight() == 0x154) && (Subtitles_LayoutWidth() == 0x140)) {
             temp_v0->y += (f32)F5_PTR_GET(g_subtitle, SubtitleState)->yOffset;
         }
         if ((F5_PTR_GET(g_subtitle, SubtitleState)->textIndex == 0x222) || (F5_PTR_GET(g_subtitle, SubtitleState)->textIndex == 0x223)) {
-            void *a = temp_v0->positions;
+            void *a = F5_PTR_GET(temp_v0->positions, s16);
             temp_v0->x = (f32)(((arg0->width / 2) - *(s16 *)((s8 *)a + temp_v0->cols * 4 - 4)) - (*(s16 *)((s8 *)a + 4) * 5));
         }
     }
@@ -164,7 +164,7 @@ void Subtitles_Update(f32 arg0) {
         lastSpace = 0;
         F5_PTR_GET(g_subtitle, SubtitleState)->laidOut = 1;
         F5_PTR_GET(g_subtitle, SubtitleState)->glyphsDone = 0;
-        off = layer->positions;
+        off = F5_PTR_GET(layer->positions, s16);
         glyph = 0;
         for (i = 0; text[i] != 0; i++) {
             if (text[i] == ' ') {
@@ -219,18 +219,18 @@ void Subtitles_Update(f32 arg0) {
                 return;
             }
             if (F5_PTR_GET(g_subtitle, SubtitleState)->page >= 2) {
-                layer->tiles += layer->cols;
-                layer->positions += layer->cols * 2;
+                F5_PTR_ADD(layer->tiles, u16, layer->cols);
+                F5_PTR_ADD(layer->positions, s16, layer->cols * 2);
             }
-            lineY = layer->positions[1];
+            lineY = F5_PTR_GET(layer->positions, s16)[1];
             n = 1;
             lines = 1;
             for (; n + F5_PTR_GET(g_subtitle, SubtitleState)->glyphsDone < F5_PTR_GET(g_subtitle, SubtitleState)->glyphsTotal; n++) {
-                if (layer->positions[n * 2 + 1] > lineY) {
+                if (F5_PTR_GET(layer->positions, s16)[n * 2 + 1] > lineY) {
                     if (lines >= 3) {
                         break;
                     }
-                    lineY = layer->positions[n * 2 + 1];
+                    lineY = F5_PTR_GET(layer->positions, s16)[n * 2 + 1];
                     lines++;
                 }
             }

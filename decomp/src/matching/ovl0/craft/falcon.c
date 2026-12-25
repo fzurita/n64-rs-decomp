@@ -10,7 +10,7 @@ typedef struct {
     s16 craftType;
     u16 objId;
     s32 player;
-    void *shadow;
+    F5_PTR_CELL(void) shadow;
     f32 health;
     f32 maxHealth;
     f32 crashGrace;
@@ -110,7 +110,7 @@ typedef struct {
 } Mat3x4;
 typedef struct ModelNode {
     u8 pad0[8];
-    struct ModelNode *parent;
+    F5_PTR_CELL(struct ModelNode) parent;
     u8 padC[0x1C - 0xC];
     Mat3x4 local;
 } ModelNode;
@@ -124,13 +124,13 @@ typedef struct {
     Vec3f pivot;
 } NodeAnimInfo;
 typedef struct {
-    ModelInst *inst;
+    F5_PTR_CELL(ModelInst) inst;
 } CraftVars;
 typedef struct {
     s32 player;
     f32 speed_scale;
-    NodeAnimInfo *info[4];
-    ModelNode *node[4];
+    F5_PTR_CELL(NodeAnimInfo) info[4];
+    F5_PTR_CELL(ModelNode) node[4];
     u16 target[2];
     Mat3x4 base_mtx[2];
     Vec3f pivot[2];
@@ -156,13 +156,13 @@ typedef struct {
     Vec3f trans;
 } PartDef;
 typedef struct {
-    TurretModelInst *model;
+    F5_PTR_CELL(TurretModelInst) model;
     u8 phys[0x30];
 } CraftObj;
 typedef struct {
     u8 pad0[8];
-    PartDef *pdef[4];
-    PartInst *pinst[4];
+    F5_PTR_CELL(PartDef) pdef[4];
+    F5_PTR_CELL(PartInst) pinst[4];
     u16 target_id[2];
     Mat3x4 turret_mat[2];
     Vec3f turret_off[2];
@@ -174,19 +174,19 @@ typedef struct {
 typedef struct { u8 pad0[0x1A]; u16 f1A; u8 f1C; u8 f1D; u16 f1E; u8 pad20[4]; } CtrlFireBind;
 typedef struct {
     s32 pad0;
-    s32 *vars;
-    void *frame;
-    void *inst;
+    F5_PTR_CELL(s32) vars;
+    F5_PTR_CELL(void) frame;
+    F5_PTR_CELL(void) inst;
     u8 pad10[6];
     u16 id;
 } GameObj;
 typedef struct {
-    void *inst;
+    F5_PTR_CELL(void) inst;
     u8 body[0xB0];
     u16 craft_type;
     u16 obj_id;
     s32 player;
-    void *shadow;
+    F5_PTR_CELL(void) shadow;
     u8 padC0[0x178 - 0xC0];
     s32 secondary_type;
     s32 pad17C;
@@ -206,13 +206,13 @@ typedef struct {
 } CamMode;
 typedef struct {
     s32 pad0;
-    CamMode *cam;
+    F5_PTR_CELL(CamMode) cam;
     u8 pad8[0x13C];
 } PlayerView;
 typedef struct {
-    void *view;
+    F5_PTR_CELL(void) view;
     s32 pad4;
-    void *draw_list;
+    F5_PTR_CELL(void) draw_list;
 } DrawArgs;
 typedef struct {
     u16 source_id;
@@ -243,7 +243,7 @@ extern s32 hob_inst_get_hardpoint(void *, void *, s32, void *, void *, s32);
 extern u16 weapon_fire_projectile(s32, u16, void *, void *, s32, f32, f32);
 extern s32 sndAddEmitter(s32, void *, void *, f32, f32, s32, s32, s32, s32);
 extern s32 Craft_SayOnce(s32, u16);
-extern ModelNode *hob_inst_find_node_by_name(ModelInst *, char *, NodeAnimInfo **);
+extern ModelNode *hob_inst_find_node_by_name(ModelInst *, char *, F5_PTR_CELL(NodeAnimInfo) *);
 extern void hal_MtxIdentity(Mat3x4 *);
 extern void hal_MtxMul(Mat3x4 *, Mat3x4 *, Mat3x4 *);
 extern void hal_MtxTransformPoint(Mat3x4 *, Vec3f *, Vec3f *);
@@ -427,29 +427,29 @@ void Falcon_FireLasers(FalconVars *arg0, u8 arg1) {
 static __inline__ void init_turret(Mat3x4 *out, ModelNode *node, ModelNode *root) {
     ModelNode *n;
     hal_MtxIdentity(out);
-    for (n = node->parent; n != NULL && n != root; n = n->parent) {
+    for (n = F5_PTR_GET(node->parent, ModelNode); n != NULL && n != root; n = F5_PTR_GET(n->parent, ModelNode)) {
         Mat3x4 prev = *out;
         hal_MtxMul(&n->local, &prev, out);
     }
 }
 
 void Falcon_FindNodes(CraftVars *cv, FalconVars *fv) {
-    fv->node[0] = hob_inst_find_node_by_name(cv->inst, "top_trns", &fv->info[0]);
-    fv->node[1] = hob_inst_find_node_by_name(cv->inst, "rohr_t_1", &fv->info[1]);
-    fv->node[2] = hob_inst_find_node_by_name(cv->inst, "top_tr_2", &fv->info[2]);
-    fv->node[3] = hob_inst_find_node_by_name(cv->inst, "rohr_t_2", &fv->info[3]);
+    F5_PTR_SET(fv->node[0], ModelNode, hob_inst_find_node_by_name(F5_PTR_GET(cv->inst, ModelInst), "top_trns", &fv->info[0]));
+    F5_PTR_SET(fv->node[1], ModelNode, hob_inst_find_node_by_name(F5_PTR_GET(cv->inst, ModelInst), "rohr_t_1", &fv->info[1]));
+    F5_PTR_SET(fv->node[2], ModelNode, hob_inst_find_node_by_name(F5_PTR_GET(cv->inst, ModelInst), "top_tr_2", &fv->info[2]));
+    F5_PTR_SET(fv->node[3], ModelNode, hob_inst_find_node_by_name(F5_PTR_GET(cv->inst, ModelInst), "rohr_t_2", &fv->info[3]));
 
-    init_turret(&fv->base_mtx[0], fv->node[0], &cv->inst->nodes[0]);
-    init_turret(&fv->base_mtx[1], fv->node[2], &cv->inst->nodes[0]);
+    init_turret(&fv->base_mtx[0], F5_PTR_GET(fv->node[0], ModelNode), &F5_PTR_GET(cv->inst, ModelInst)->nodes[0]);
+    init_turret(&fv->base_mtx[1], F5_PTR_GET(fv->node[2], ModelNode), &F5_PTR_GET(cv->inst, ModelInst)->nodes[0]);
 
-    if ((fv->info[0]->flags & 1) != 0) {
-        fv->pivot[0] = fv->info[0]->pivot;
+    if ((F5_PTR_GET(fv->info[0], NodeAnimInfo)->flags & 1) != 0) {
+        fv->pivot[0] = F5_PTR_GET(fv->info[0], NodeAnimInfo)->pivot;
     } else {
         fv->pivot[0].x = fv->pivot[0].y = fv->pivot[0].z = 0.0f;
     }
 
-    if ((fv->info[2]->flags & 1) != 0) {
-        fv->pivot[1] = fv->info[2]->pivot;
+    if ((F5_PTR_GET(fv->info[2], NodeAnimInfo)->flags & 1) != 0) {
+        fv->pivot[1] = F5_PTR_GET(fv->info[2], NodeAnimInfo)->pivot;
     } else {
         fv->pivot[1].x = fv->pivot[1].y = fv->pivot[1].z = 0.0f;
     }
@@ -539,7 +539,7 @@ void Falcon_AimTurrets(CraftObj *arg0, FalconData *arg1, f32 arg2) {
             f32 yaw;
 
             arg1->target_id[i] = tid;
-            hal_MtxMul(&arg0->model->mat, &arg1->turret_mat[i], &world_m);
+            hal_MtxMul(&F5_PTR_GET(arg0->model, TurretModelInst)->mat, &arg1->turret_mat[i], &world_m);
             hal_MtxInverse(&inv_m, &world_m);
             hal_MtxTransformPoint(&inv_m, &target_pos, &local_pos);
             dir.x = local_pos.x - arg1->turret_off[i].x;
@@ -568,10 +568,10 @@ void Falcon_AimTurrets(CraftObj *arg0, FalconData *arg1, f32 arg2) {
         arg1->cur_pitch[i] = Falcon_TurretAngle(arg1->cur_pitch[i], arg1->aim_pitch[i], arg2);
     }
 
-    apply_part_y(arg1->pinst[0], arg1->pdef[0], arg1->cur_yaw[0]);
-    apply_part_x(arg1->pinst[1], arg1->pdef[1], arg1->cur_pitch[0]);
-    apply_part_y(arg1->pinst[2], arg1->pdef[2], arg1->cur_yaw[1]);
-    apply_part_x(arg1->pinst[3], arg1->pdef[3], -arg1->cur_pitch[1]);
+    apply_part_y(F5_PTR_GET(arg1->pinst[0], PartInst), F5_PTR_GET(arg1->pdef[0], PartDef), arg1->cur_yaw[0]);
+    apply_part_x(F5_PTR_GET(arg1->pinst[1], PartInst), F5_PTR_GET(arg1->pdef[1], PartDef), arg1->cur_pitch[0]);
+    apply_part_y(F5_PTR_GET(arg1->pinst[2], PartInst), F5_PTR_GET(arg1->pdef[2], PartDef), arg1->cur_yaw[1]);
+    apply_part_x(F5_PTR_GET(arg1->pinst[3], PartInst), F5_PTR_GET(arg1->pdef[3], PartDef), -arg1->cur_pitch[1]);
 }
 
 void Falcon_Update(FalconVars *arg0, f32 arg1) {
@@ -608,7 +608,7 @@ void Falcon_Update(FalconVars *arg0, f32 arg1) {
 }
 
 s32 Falcon_Handler(GameObj *arg0, u16 arg1, void *arg2) {
-    s32 *vars = arg0->vars;
+    s32 *vars = F5_PTR_GET(arg0->vars, s32);
     CraftHandlerSlot *cv;
 
     if (arg1 != 2 && (g_LoopFlags & 4) != 0) {
@@ -621,12 +621,12 @@ s32 Falcon_Handler(GameObj *arg0, u16 arg1, void *arg2) {
             f32 *params = (f32 *)arg2;
 
             vars = (s32 *)heap_alloc(0xC4, 0);
-            arg0->vars = vars;
+            F5_PTR_SET(arg0->vars, s32, vars);
             cv = &g_Players[(s32)params[0]].craft;
-            cv->inst = hob_inst_create("falcon");
+            F5_PTR_SET(cv->inst, void, hob_inst_create("falcon"));
             cv->obj_id = arg0->id;
-            arg0->inst = cv->inst;
-            arg0->frame = cv->body;
+            F5_PTR_SET(arg0->inst, void, F5_PTR_GET(cv->inst, void));
+            F5_PTR_SET(arg0->frame, void, cv->body);
             if (params[0] >= 0.0f) {
                 g_Players[(s32)params[0]].player_obj_id = arg0->id;
                 cv->player = (s32)params[0];
@@ -635,12 +635,12 @@ s32 Falcon_Handler(GameObj *arg0, u16 arg1, void *arg2) {
                 status = 0;
             }
             Craft_PlaceAtStart(cv, NULL);
-            Falcon_Init(vars, (s32)params[0], status);
+            Falcon_Init((FalconVars *)vars, (s32)params[0], status);
             cv->secondary_type = hud_target_craft_state(0);
             Trails_Create(cv, 0, &g_falcon_trail_params);
             actor_list_add(g_ObjListIds[1], arg0);
             actor_list_add(g_ObjListIds[14], arg0);
-            cv->shadow = shadow_mesh_alloc(0.6125f, 0.6125f, 5);
+            F5_PTR_SET(cv->shadow, void, shadow_mesh_alloc(0.6125f, 0.6125f, 5));
             sound_params[0] = arg0->id;
             sound_params[1] = cv->craft_type;
             actor_create(EngineSound_Handler, sound_params, 1, 100);
@@ -652,7 +652,7 @@ s32 Falcon_Handler(GameObj *arg0, u16 arg1, void *arg2) {
             cv->invuln_timer = 2.0f;
             cv->status_flags = (cv->status_flags & ~0x20) | 0x40;
             Craft_PlaceAtStart(cv, cv->body);
-            Falcon_Init(vars, cv->player, 0x40);
+            Falcon_Init((FalconVars *)vars, cv->player, 0x40);
             hud_target_entry_reset();
             craft_contrail_reset(0);
             break;
@@ -660,14 +660,14 @@ s32 Falcon_Handler(GameObj *arg0, u16 arg1, void *arg2) {
             cv = &g_Players[*vars].craft;
             Craft_FreeAttached(cv);
             Craft_StopForceEffects(cv);
-            heap_free(cv->shadow);
-            hob_inst_destroy(cv->inst);
+            heap_free(F5_PTR_GET(cv->shadow, void));
+            hob_inst_destroy(F5_PTR_GET(cv->inst, void));
             hud_target_emitter_cleanup();
             craft_contrail_free(0);
             break;
         case MSG_UPDATE:
-            Falcon_Control(vars, *(f32 *)arg2);
-            Falcon_Update(vars, *(f32 *)arg2);
+            Falcon_Control((CtrlVars *)vars, *(f32 *)arg2);
+            Falcon_Update((FalconVars *)vars, *(f32 *)arg2);
             break;
         case MSG_HIT: {
             HitMsg *hit = (HitMsg *)arg2;
@@ -680,12 +680,12 @@ s32 Falcon_Handler(GameObj *arg0, u16 arg1, void *arg2) {
         case MSG_DRAW: {
             DrawArgs *da = (DrawArgs *)arg2;
             cv = &g_Players[*vars].craft;
-            hob_inst_release_slot(cv->inst);
+            hob_inst_release_slot(F5_PTR_GET(cv->inst, void));
             if ((cv->status_flags & 0x100) == 0) {
-                if (g_Viewports[cv->player].cam->mode != 3) {
-                    Model_Draw(da->view, cv->inst, cv->body, 1.0f);
+                if (F5_PTR_GET(g_Viewports[cv->player].cam, CamMode)->mode != 3) {
+                    Model_Draw(F5_PTR_GET(da->view, void), F5_PTR_GET(cv->inst, void), cv->body, 1.0f);
                     if ((cv->status_flags & 0x80) == 0) {
-                        shadow_mesh_submit(da->draw_list, da->view, cv->body, cv->shadow);
+                        shadow_mesh_submit(F5_PTR_GET(da->draw_list, void), F5_PTR_GET(da->view, void), cv->body, F5_PTR_GET(cv->shadow, void));
                     }
                 }
                 hud_target_reticle_update(0, da, cv->body);

@@ -17,14 +17,14 @@ typedef struct HeapBlockHdr {
     u32 padc;
 } HeapBlockHdr;
 typedef struct HeapPinEntry {
-    void *block_ptr;
+    F5_PTR_CELL(void) block_ptr;
     u32 size;
 } HeapPinEntry;
 typedef struct HeapSaveState {
-    HeapPinEntry *entries;
+    F5_PTR_CELL(HeapPinEntry) entries;
     u32 count;
-    HeapBlockHdr *start;
-    HeapBlockHdr *end;
+    F5_PTR_CELL(HeapBlockHdr) start;
+    F5_PTR_CELL(HeapBlockHdr) end;
 } HeapSaveState;
 typedef struct HeapHdr {
     u16 flags;
@@ -207,7 +207,7 @@ static __inline__ void heap_inline_desc_init(F5_PTR_CELL(HeapBlockHdr) *head_pp,
     end[-1].size = 0;
 
     for (i = 0; i < count; i++) {
-        HeapBlockHdr *target = (HeapBlockHdr *)((u8 *)descs[i].block_ptr - 0x10);
+        HeapBlockHdr *target = (HeapBlockHdr *)((u8 *)F5_PTR_GET(descs[i].block_ptr, void) - 0x10);
         u32 sz;
         cur = F5_PTR_GET(*head_pp, HeapBlockHdr);
         sz = (descs[i].size + 0xF) & ~0xF;
@@ -242,10 +242,10 @@ static __inline__ void heap_inline_desc_init(F5_PTR_CELL(HeapBlockHdr) *head_pp,
 
 void heap_region_init_reserve_desc_blocks(u32 count, HeapPinEntry *descs, HeapBlockHdr *start, HeapBlockHdr *end) {
     u8 e_slot[4]; (void)e_slot;
-    heap_desc_array_p.entries = descs;
+    F5_PTR_SET(heap_desc_array_p.entries, HeapPinEntry, descs);
     heap_desc_array_p.count = count;
-    heap_desc_array_p.start = start;
-    heap_desc_array_p.end = end;
+    F5_PTR_SET(heap_desc_array_p.start, HeapBlockHdr, start);
+    F5_PTR_SET(heap_desc_array_p.end, HeapBlockHdr, end);
     heap_inline_desc_init(&heap_head_cell_p, count, descs, start, end, 1);
     F5_PTR_SET(g_heap_region_secondary_head, HeapBlockHdr, NULL);
     F5_PTR_SET(heap_region_tertiary_pp, HeapBlockHdr, NULL);
@@ -280,10 +280,10 @@ void heap_region_reinit_and_reserve_descs(u32 count, HeapPinEntry *descs, HeapBl
     F5_PTR_CELL(HeapBlockHdr) *head_pp;
     (void)e_slot;
 
-    heap_desc_array_p.entries = descs;
+    F5_PTR_SET(heap_desc_array_p.entries, HeapPinEntry, descs);
     heap_desc_array_p.count = count;
-    heap_desc_array_p.start = start;
-    heap_desc_array_p.end = end;
+    F5_PTR_SET(heap_desc_array_p.start, HeapBlockHdr, start);
+    F5_PTR_SET(heap_desc_array_p.end, HeapBlockHdr, end);
     {
         HeapBlockHdr *c1 = F5_PTR_GET(heap_head_cell_p, HeapBlockHdr);
         while (!(c1->flags & 8)) {
@@ -309,7 +309,7 @@ void heap_region_reinit_and_reserve_descs(u32 count, HeapPinEntry *descs, HeapBl
     for (i = 0; i < count; i++) {
         u32 sz;
         cur = F5_PTR_GET(*head_pp, HeapBlockHdr);
-        last = (HeapBlockHdr *)((u8 *)descs[i].block_ptr - 0x10);
+        last = (HeapBlockHdr *)((u8 *)F5_PTR_GET(descs[i].block_ptr, void) - 0x10);
         sz = (descs[i].size + 0xF) & ~0xF;
         while (!(cur->flags & 8)) {
             HeapBlockHdr *next = (HeapBlockHdr *)&(((u8 *)cur + cur->size))[0x10];

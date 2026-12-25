@@ -34,11 +34,11 @@ typedef struct {
     u8 padC[0x18];
     Vec3f vel;
     u8 pad30[8];
-    void *ai;
+    F5_PTR_CELL(void) ai;
 } AiObj;
 typedef struct {
     s32 pad0;
-    AiObj *obj;
+    F5_PTR_CELL(AiObj) obj;
 } AiWrap;
 typedef struct {
     f32 posX;
@@ -67,7 +67,7 @@ typedef struct {
     Vec3f up;
     Vec3f vel;
     u8 pad30[8];
-    void *ai;
+    F5_PTR_CELL(void) ai;
     s32 shadow;
     u8 pad40[8];
     f32 pulse;
@@ -89,8 +89,8 @@ typedef struct {
     f32 sphereScale;
 } ModelDef;
 typedef struct {
-    ModelDef *def;
-    void *lodDist;
+    F5_PTR_CELL(ModelDef) def;
+    F5_PTR_CELL(void) lodDist;
     u8 pad8[0x20];
     u8 nodes[1];
 } ModelInst;
@@ -139,10 +139,10 @@ typedef struct {
     Vec3f fwd;
     Vec3f up;
     Vec3f vel;
-    ModelInst *inst;
-    ProbeActor *actor;
-    void *ai;
-    Shadow *shadow;
+    F5_PTR_CELL(ModelInst) inst;
+    F5_PTR_CELL(ProbeActor) actor;
+    F5_PTR_CELL(void) ai;
+    F5_PTR_CELL(Shadow) shadow;
     f32 scale;
     f32 radius;
     f32 bob;
@@ -169,23 +169,23 @@ typedef struct {
 } ProbeVars;
 typedef struct {
     u32 flags;
-    ProbeVars *data;
-    void *frame;
-    ModelInst *inst;
+    F5_PTR_CELL(ProbeVars) data;
+    F5_PTR_CELL(void) frame;
+    F5_PTR_CELL(ModelInst) inst;
     u8 pad10[6];
     u16 id;
 } GameObj;
 typedef struct {
-    void *view;
-    void *drawList0;
-    void *drawList1;
+    F5_PTR_CELL(void) view;
+    F5_PTR_CELL(void) drawList0;
+    F5_PTR_CELL(void) drawList1;
 } DrawMsgArgs;
 typedef struct {
     u16 sourceId;
     u16 shooterId;
     u16 type;
     u16 damage;
-    f32 *pos;
+    F5_PTR_CELL(f32) pos;
 } ObjHitMsg;
 typedef struct {
     u16 otherId;
@@ -281,17 +281,17 @@ void ProbeDroid_OnAiReset(GameObj *arg0) {
     ProbeVars *droid;
     ProbeActor *diffActor;
 
-    droid = arg0->data;
+    droid = F5_PTR_GET(arg0->data, ProbeVars);
     droid->state = 0;
     droid->idleTime = 0.0f;
     droid->idleLimit = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) * 0.03125f)) + 1.0);
-    actor = droid->actor;
-    Ai_InitHealth(droid->ai, actor->health, actor);
+    actor = F5_PTR_GET(droid->actor, ProbeActor);
+    Ai_InitHealth(F5_PTR_GET(droid->ai, void), actor->health, actor);
     diffActor = (ProbeActor *)((s32)g_Difficulty * 4 + (u32)actor);
-    ai_target_cone_init(droid->ai, diffActor->cone, diffActor->range, diffActor->playerCone, diffActor->playerRange);
-    Ai_SetMode(droid->ai, actor->side);
-    ai_set_weapon_slot(droid->ai, actor->gunPeriod, actor->gunPause, actor->gunShots, actor->gunVariance, &ProbeDroid_FollowLeader, 0, 10.0f, 15.0f, ((ProbeActor *)((s32)g_Difficulty * 4 + (u32)actor))->aimSpread);
-    ai_set_weapon_rate_scale(droid->ai, actor->weaponRateScale);
+    ai_target_cone_init(F5_PTR_GET(droid->ai, void), diffActor->cone, diffActor->range, diffActor->playerCone, diffActor->playerRange);
+    Ai_SetMode(F5_PTR_GET(droid->ai, void), actor->side);
+    ai_set_weapon_slot(F5_PTR_GET(droid->ai, void), actor->gunPeriod, actor->gunPause, actor->gunShots, actor->gunVariance, &ProbeDroid_FollowLeader, 0, 10.0f, 15.0f, ((ProbeActor *)((s32)g_Difficulty * 4 + (u32)actor))->aimSpread);
+    ai_set_weapon_rate_scale(F5_PTR_GET(droid->ai, void), actor->weaponRateScale);
 }
 
 s32 ProbeDroid_FollowLeader(AiWrap *arg0) {
@@ -304,8 +304,8 @@ s32 ProbeDroid_FollowLeader(AiWrap *arg0) {
     AiObj *obj;
     Vec3f *tgt;
 
-    obj = arg0->obj;
-    tgt = ai_get_target_pose(obj->ai, &tmp_mat);
+    obj = F5_PTR_GET(arg0->obj, AiObj);
+    tgt = ai_get_target_pose(F5_PTR_GET(obj->ai, void), &tmp_mat);
     fwd.x = tgt->x - obj->pos.x;
     fwd.y = tgt->y - obj->pos.y;
     fwd.z = tgt->z - obj->pos.z;
@@ -317,9 +317,9 @@ s32 ProbeDroid_FollowLeader(AiWrap *arg0) {
     mat.fwd = fwd;
     mat.up = up;
     mat.pos = obj->pos;
-    ai_apply_aim_spread(obj->ai, &mat, 0);
-    if (ai_check_line_of_fire(obj->ai, &mat, NULL, &spd) == 1) {
-        ai_fire_projectile(obj->ai, 3, &mat, NULL, 1, 10.0f, spd);
+    ai_apply_aim_spread(F5_PTR_GET(obj->ai, void), &mat, 0);
+    if (ai_check_line_of_fire(F5_PTR_GET(obj->ai, void), &mat, NULL, &spd) == 1) {
+        ai_fire_projectile(F5_PTR_GET(obj->ai, void), 3, &mat, NULL, 1, 10.0f, spd);
         sndAddEmitter(NULL, obj, &obj->vel, 20.0f, 0.5f, 0, 0x1C, 0x73, 0);
     }
     return 0;
@@ -437,7 +437,7 @@ void ProbeDroid_UpdateMove(ProbeObj *arg0, f32 arg1) {
         arg0->pos.y += arg0->vel.y * arg1;
         arg0->pos.x += arg0->vel.x * arg1;
         arg0->pos.z += arg0->vel.z * arg1;
-        if (Ai_FindTargetNear(arg0->ai, arg1, 10) == 1) {
+        if (Ai_FindTargetNear(F5_PTR_GET(arg0->ai, void), arg1, 10) == 1) {
         set_state4:
             arg0->state = 4;
             if (arg0->shadow != 0) {
@@ -461,7 +461,7 @@ void ProbeDroid_UpdateMove(ProbeObj *arg0, f32 arg1) {
 }
 
 s32 ProbeDroid_Handler(GameObj *obj, s16 msg, void *data) {
-    ProbeVars *droid = obj->data;
+    ProbeVars *droid = F5_PTR_GET(obj->data, ProbeVars);
 
     switch ((u16)msg) {
     case MSG_CREATE: {
@@ -470,10 +470,10 @@ s32 ProbeDroid_Handler(GameObj *obj, s16 msg, void *data) {
         AreaActor *link;
 
         droid = (ProbeVars *)heap_alloc(sizeof(ProbeVars), 0);
-        obj->data = droid;
-        droid->actor = a;
-        droid->inst = hob_inst_create("probe_droid");
-        droid->inst->lodDist = g_probedroid_lod_dist;
+        F5_PTR_SET(obj->data, ProbeVars, droid);
+        F5_PTR_SET(droid->actor, ProbeActor, a);
+        F5_PTR_SET(droid->inst, ModelInst, hob_inst_create("probe_droid"));
+        F5_PTR_SET(F5_PTR_GET(droid->inst, ModelInst)->lodDist, void, g_probedroid_lod_dist);
         pose_set_euler(droid, a->euler.x, a->euler.y, a->euler.z);
         droid->pos = a->pos;
         droid->vel.z = 0.0001f;
@@ -486,9 +486,9 @@ s32 ProbeDroid_Handler(GameObj *obj, s16 msg, void *data) {
         if (a->scale.z > droid->scale) {
             droid->scale = a->scale.z;
         }
-        pose_to_mtx34_scaled(droid->inst->nodes, droid, droid->scale);
-        obj->frame = droid;
-        obj->inst = droid->inst;
+        pose_to_mtx34_scaled(F5_PTR_GET(droid->inst, ModelInst)->nodes, droid, droid->scale);
+        F5_PTR_SET(obj->frame, void, droid);
+        F5_PTR_SET(obj->inst, ModelInst, F5_PTR_GET(droid->inst, ModelInst));
         droid->sideNode = actor_list_add(g_ObjListIds[a->side == 1 ? 5 : 0], obj);
         if (a->inRadarList != 0) {
             droid->radarNode = actor_list_add(g_ObjListIds[a->side == 1 ? 13 : 12], obj);
@@ -500,7 +500,7 @@ s32 ProbeDroid_Handler(GameObj *obj, s16 msg, void *data) {
         droid->bobStep = 0.0f;
         droid->farTicks = 0;
         droid->bob = 1.0f;
-        droid->radius = droid->inst->def->sphereScale * droid->scale;
+        droid->radius = F5_PTR_GET(F5_PTR_GET(droid->inst, ModelInst)->def, ModelDef)->sphereScale * droid->scale;
         actor_ai_create(&droid->ai, 0, obj, (void *)ProbeDroid_OnAiReset, NULL);
         pathName = (const u8 *)((u32)a->areaName + (u32)a);
         if (pathName[0] != '-' && (link = Actor_Find((const char *)pathName)) != NULL) {
@@ -513,30 +513,30 @@ s32 ProbeDroid_Handler(GameObj *obj, s16 msg, void *data) {
             droid->home = droid->pos;
             droid->wanderRange = 1.0f;
         }
-        droid->shadow = shadow_mesh_alloc(0.2f, 0.2f, 10);
-        droid->shadow->fadeHeight = 7.0f;
-        droid->shadow->heightShift = 0.2f;
+        F5_PTR_SET(droid->shadow, Shadow, shadow_mesh_alloc(0.2f, 0.2f, 10));
+        F5_PTR_GET(droid->shadow, Shadow)->fadeHeight = 7.0f;
+        F5_PTR_GET(droid->shadow, Shadow)->heightShift = 0.2f;
         sndAddEmitterEx(droid->hover, &droid->pos, &droid->vel, 15.0f, 0.8f, 15, 0x1D, 1, 0x6E, 0);
         droid->hoverOn = 1;
         droid->humTimer = 0.0f;
-        Sfx_AttachCraftGlows(droid->glows, droid->inst);
+        Sfx_AttachCraftGlows(droid->glows, F5_PTR_GET(droid->inst, ModelInst));
         break;
     }
     case MSG_DESTROY:
         if (droid->hoverOn == 1) {
             _sndRemoveEmitter(droid->hover);
         }
-        if (droid->shadow != NULL) {
-            gsys_free(droid->shadow);
+        if (F5_PTR_GET(droid->shadow, Shadow) != NULL) {
+            gsys_free(F5_PTR_GET(droid->shadow, Shadow));
         }
-        Ai_OnDestroyed(droid->ai, droid->state > 1, droid->actor, 0, &droid->actor->destroyed_70);
-        Sfx_FreeGlows(droid->glows, droid->inst);
+        Ai_OnDestroyed(F5_PTR_GET(droid->ai, void), droid->state > 1, F5_PTR_GET(droid->actor, ProbeActor), 0, &F5_PTR_GET(droid->actor, ProbeActor)->destroyed_70);
+        Sfx_FreeGlows(droid->glows, F5_PTR_GET(droid->inst, ModelInst));
         actor_ai_destroy(&droid->ai);
-        hob_inst_destroy(droid->inst);
+        hob_inst_destroy(F5_PTR_GET(droid->inst, ModelInst));
         break;
     case MSG_UPDATE: {
         f32 dt = *(f32 *)data;
-        L3d_CheckZone(droid, dt, droid->actor->zones);
+        L3d_CheckZone(droid, dt, F5_PTR_GET(droid->actor, ProbeActor)->zones);
         switch (droid->state) {
         case PROBE_STATE_IDLE:
             droid->idleTime += dt;
@@ -544,9 +544,9 @@ s32 ProbeDroid_Handler(GameObj *obj, s16 msg, void *data) {
                 ProbeDroid_PickWanderTarget((ProbeWanderVars *)droid);
             }
             ProbeDroid_UpdateMove((ProbeObj *)droid, dt);
-            ai_acquire_target(droid->ai, droid->actor->targetMode1, droid->actor->targetMode2, dt);
-            if (ai_is_target_in_alt_cone(droid->ai) != 0) {
-                ai_update_weapon(droid->ai, dt, 0, 0.0f);
+            ai_acquire_target(F5_PTR_GET(droid->ai, void), F5_PTR_GET(droid->actor, ProbeActor)->targetMode1, F5_PTR_GET(droid->actor, ProbeActor)->targetMode2, dt);
+            if (ai_is_target_in_alt_cone(F5_PTR_GET(droid->ai, void)) != 0) {
+                ai_update_weapon(F5_PTR_GET(droid->ai, void), dt, 0, 0.0f);
             }
             break;
         case PROBE_STATE_WANDER:
@@ -567,9 +567,9 @@ s32 ProbeDroid_Handler(GameObj *obj, s16 msg, void *data) {
                     }
                 }
             }
-            ai_acquire_target(droid->ai, droid->actor->targetMode1, droid->actor->targetMode2, dt);
-            if (ai_is_target_in_alt_cone(droid->ai) != 0) {
-                ai_update_weapon(droid->ai, dt, 0, 0.0f);
+            ai_acquire_target(F5_PTR_GET(droid->ai, void), F5_PTR_GET(droid->actor, ProbeActor)->targetMode1, F5_PTR_GET(droid->actor, ProbeActor)->targetMode2, dt);
+            if (ai_is_target_in_alt_cone(F5_PTR_GET(droid->ai, void)) != 0) {
+                ai_update_weapon(F5_PTR_GET(droid->ai, void), dt, 0, 0.0f);
             }
             break;
         case PROBE_STATE_FALLING:
@@ -636,9 +636,9 @@ s32 ProbeDroid_Handler(GameObj *obj, s16 msg, void *data) {
                 return 1;
             }
         }
-        actor_ai_despawn_if_flagged(droid->ai);
+        actor_ai_despawn_if_flagged(F5_PTR_GET(droid->ai, void));
         if (droid->glows[0] != 0xFF) {
-            Sfx_AnimateGlows(droid->glows, droid->inst, *(f32 *)data);
+            Sfx_AnimateGlows(droid->glows, F5_PTR_GET(droid->inst, ModelInst), *(f32 *)data);
         }
         break;
     }
@@ -646,13 +646,13 @@ s32 ProbeDroid_Handler(GameObj *obj, s16 msg, void *data) {
         DrawMsgArgs *args = (DrawMsgArgs *)data;
         Vec3f saved = droid->pos;
         droid->pos.y += (droid->bob - 0.5f) * -0.08f;
-        if (hob_inst_submit_scaled_visible(args->view, droid->inst, droid, droid->actor->scale.x, 0.02f) != 0 &&
+        if (hob_inst_submit_scaled_visible(F5_PTR_GET(args->view, void), F5_PTR_GET(droid->inst, ModelInst), droid, F5_PTR_GET(droid->actor, ProbeActor)->scale.x, 0.02f) != 0 &&
             droid->glows[0] != 0xFF) {
-            model_flares_submit(droid->glows, droid->inst, data);
+            model_flares_submit(droid->glows, F5_PTR_GET(droid->inst, ModelInst), data);
         }
         droid->pos = saved;
-        if (droid->shadow != NULL) {
-            shadow_mesh_submit(args->drawList1, args->view, droid, droid->shadow);
+        if (F5_PTR_GET(droid->shadow, Shadow) != NULL) {
+            shadow_mesh_submit(F5_PTR_GET(args->drawList1, void), F5_PTR_GET(args->view, void), droid, F5_PTR_GET(droid->shadow, Shadow));
         }
         if (droid->hoverOn == 1) {
             sndUpdateEmitter(droid->hover, &droid->pos, &droid->vel, 0x6E);
@@ -682,7 +682,7 @@ s32 ProbeDroid_Handler(GameObj *obj, s16 msg, void *data) {
             ion_spark_spawn(&droid->pos, 0.5f);
             sndAddEmitter(0, &droid->pos, &droid->vel, 24.0f, 0.6f, 0, 0x4E, 0x7D, 0x50);
             {
-                s32 *hp = (s32 *)((u32)(g_Difficulty << 2) + (u32)droid->actor) + (0x6C / 4);
+                s32 *hp = (s32 *)((u32)(g_Difficulty << 2) + (u32)F5_PTR_GET(droid->actor, ProbeActor)) + (0x6C / 4);
                 if (*hp > 0) {
                     *hp = 0;
                 actor_list_remove(droid->objNode, obj);
@@ -692,9 +692,9 @@ s32 ProbeDroid_Handler(GameObj *obj, s16 msg, void *data) {
                     actor_list_remove(droid->radarNode, obj);
                 }
                 actor_list_add(g_ObjListIds[10], obj);
-                Actor_ApplyFlags(droid->actor->destroyed_78, droid->actor->destroyed_7C,
-                              droid->actor->destroyed_70, droid->actor->destroyed_74,
-                              droid->actor->destroyed_80, droid->actor->destroyed_84);
+                Actor_ApplyFlags(F5_PTR_GET(droid->actor, ProbeActor)->destroyed_78, F5_PTR_GET(droid->actor, ProbeActor)->destroyed_7C,
+                              F5_PTR_GET(droid->actor, ProbeActor)->destroyed_70, F5_PTR_GET(droid->actor, ProbeActor)->destroyed_74,
+                              F5_PTR_GET(droid->actor, ProbeActor)->destroyed_80, F5_PTR_GET(droid->actor, ProbeActor)->destroyed_84);
                 Ai_CountMode1(obj);
                 actor_entry_mark_dead(obj);
                 }
@@ -702,7 +702,7 @@ s32 ProbeDroid_Handler(GameObj *obj, s16 msg, void *data) {
             hit.sourceId = 0xFFFF;
             hit.shooterId = 0xFFFF;
             hit.damage = 0x32;
-            hit.pos = NULL;
+            F5_PTR_SET(hit.pos, f32, NULL);
             hit.type = 7;
             actor_send_msg(cm->otherId, 5, &hit);
         }
@@ -711,14 +711,14 @@ s32 ProbeDroid_Handler(GameObj *obj, s16 msg, void *data) {
     }
     case MSG_HIT: {
         ObjHitMsg *hit = (ObjHitMsg *)data;
-        if (ai_get_hp(droid->ai) > 0) {
+        if (ai_get_hp(F5_PTR_GET(droid->ai, void)) > 0) {
             weapon_hit_fx_spawn(hit);
             sndAddEmitter(0, &droid->pos, &droid->vel, 24.0f, 0.6f, 0, 0x29, 0x7D, 0x50);
-            if (ai_sub_hp(droid->ai, hit->damage) <= 0) {
-                if (hit->pos != NULL) {
-                    droid->vel.x = hit->pos[3] * 1.5f;
-                    droid->vel.y = hit->pos[4] * 1.5f;
-                    droid->vel.z = hit->pos[5] * 1.5f;
+            if (ai_sub_hp(F5_PTR_GET(droid->ai, void), hit->damage) <= 0) {
+                if (F5_PTR_GET(hit->pos, f32) != NULL) {
+                    droid->vel.x = F5_PTR_GET(hit->pos, f32)[3] * 1.5f;
+                    droid->vel.y = F5_PTR_GET(hit->pos, f32)[4] * 1.5f;
+                    droid->vel.z = F5_PTR_GET(hit->pos, f32)[5] * 1.5f;
                 }
                 do {
                     droid->tumbleAxis.x = ((f32)(Rand_Next() & 0x7F) - 64.0f) / 64.0f;
@@ -774,9 +774,9 @@ s32 ProbeDroid_Handler(GameObj *obj, s16 msg, void *data) {
                     actor_list_remove(droid->radarNode, obj);
                 }
                 actor_list_add(g_ObjListIds[10], obj);
-                Actor_ApplyFlags(droid->actor->destroyed_78, droid->actor->destroyed_7C,
-                              droid->actor->destroyed_70, droid->actor->destroyed_74,
-                              droid->actor->destroyed_80, droid->actor->destroyed_84);
+                Actor_ApplyFlags(F5_PTR_GET(droid->actor, ProbeActor)->destroyed_78, F5_PTR_GET(droid->actor, ProbeActor)->destroyed_7C,
+                              F5_PTR_GET(droid->actor, ProbeActor)->destroyed_70, F5_PTR_GET(droid->actor, ProbeActor)->destroyed_74,
+                              F5_PTR_GET(droid->actor, ProbeActor)->destroyed_80, F5_PTR_GET(droid->actor, ProbeActor)->destroyed_84);
                 Ai_CountMode1(obj);
                 actor_entry_mark_dead(obj);
             }

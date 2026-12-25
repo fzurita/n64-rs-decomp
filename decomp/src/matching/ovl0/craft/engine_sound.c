@@ -33,11 +33,11 @@ typedef struct {
     u8 f6;
     u8 pad7;
     u8 emitter[0x44];
-    EngineDef *def;
+    F5_PTR_CELL(EngineDef) def;
 } EngineData;
 typedef struct {
     u32 pad0;
-    EngineData *data;
+    F5_PTR_CELL(EngineData) data;
     u8 pad8[0x16 - 8];
     u16 id;
 } GameObj;
@@ -65,8 +65,8 @@ extern s32 sndEmitterVoiceID(void *);
 extern void sndFXPitchbend(s32, u16);
 
 s32 EngineSound_Handler(GameObj *arg0, u16 msg, CreateMsg *arg2) {
-    EngineData *s = arg0->data;
-    EngineDef *def = s->def;
+    EngineData *s = F5_PTR_GET(arg0->data, EngineData);
+    EngineDef *def = F5_PTR_GET(s->def, EngineDef);
     ObjBody *body;
     u16 owner;
     s32 bend;
@@ -79,7 +79,7 @@ s32 EngineSound_Handler(GameObj *arg0, u16 msg, CreateMsg *arg2) {
                 s->def_idx = arg2->def_idx;
                 s->f6 = 0;
                 def = &g_EngineSoundDefs[s->def_idx];
-                s->def = def;
+                F5_PTR_SET(s->def, EngineDef, def);
                 body = Obj_GetFrame(s->target_id);
                 if (body == NULL) {
                     actor_destroy(arg0->id);

@@ -3,8 +3,8 @@
 
 typedef struct DmaReq {
     s32 len;
-    void *src;
-    void *dst;
+    F5_PTR_CELL(void) src;
+    F5_PTR_CELL(void) dst;
 } DmaReq;
 typedef struct {
     u16 f00;
@@ -35,9 +35,10 @@ typedef struct {
     u16 f0A;
     u32 f0C;
 } Cfg2;
+typedef void (*BootEntryFn)(s32 *);
 typedef struct BootCfg {
     s32 f0;
-    void (*entry)(s32 *);
+    F5_FPTR_CELL(BootEntryFn) entry;
     s32 timer_cb;
     s32 timer_ms;
     Cfg0 cfg0;
@@ -139,11 +140,11 @@ void mode_starter_task_entry_sndinit_dispatch(s32 *arg0) {
         s32 mq_buf[2];
         osCreateMesgQueue(mq, mq_buf, 1);
         req.len = (sz + 0xF) & ~0xF;
-        req.src = g_boot_tail_rom_start;
-        req.dst = g_boot_high_code_ram_dst;
+        F5_PTR_SET(req.src, void, g_boot_tail_rom_start);
+        F5_PTR_SET(req.dst, void, g_boot_high_code_ram_dst);
         src_item_ring_enqueue_batch(&req, 1, mq);
         osRecvMesg(mq, 0, 1);
-        osInvalICache(req.dst, req.len);
+        osInvalICache(F5_PTR_GET(req.dst, void), req.len);
     }
     pad_gate_msgq_init();
     if (F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->timer_cb != 0) {
@@ -156,7 +157,7 @@ void mode_starter_task_entry_sndinit_dispatch(s32 *arg0) {
             g_boot_snd_initialized = 1;
         }
     }
-    F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->entry(arg0);
+    F5_FPTR_GET(F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->entry, BootEntryFn)(arg0);
 }
 
 u8 fb_mode_cursor_reserve(u32 *out_hi, u32 *out_lo, s16 w, s16 h, s16 bpp, u8 has_zbuf) {
@@ -319,7 +320,7 @@ void mode_starter_boot_thread_entry(void) {
                   fb0_base_w.f18, fb0_base_w.f20, (F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg1.f0C + 0xF) & ~0xF,
                   fb0_base_w.f14, (F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg1.f08 + 0xF) & ~0xF,
                   F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg1.flags, F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg0.f08, F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg1.f10, F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg1.f12);
-    if (F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->entry != 0) {
+    if (F5_FPTR_GET(F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->entry, BootEntryFn) != NULL) {
         engine_task_start(engine_task_alloc(8, 0x2000, 0xA, mode_starter_task_entry_sndinit_dispatch));
     }
     while (1);

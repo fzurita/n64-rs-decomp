@@ -108,12 +108,6 @@ typedef union {
         u8 defaultCraft;
     } s;
 } LevelInfo;
-typedef struct StrList8 {
-    char *s[8];
-} StrList8;
-typedef struct StrList3 {
-    char *s[3];
-} StrList3;
 typedef struct {
     u8 pad0[0x1C];
     f32 f1C;
@@ -375,8 +369,8 @@ u8 Frontend_SelectLevel(u8 *arg0, s32 arg1) {
 u32 Frontend_DebugMenu(u8 mode, void *unused1) {
     char *items[32];
     char line[128];
-    StrList8 list4 = {{"ALPHA", "BETA", "GAMMA", "DELTA", NULL, NULL, NULL, NULL}};
-    StrList3 list5 = {{"INTRO", "EXTRO", "SPECIAL"}};
+    char *list4[8] = {"ALPHA", "BETA", "GAMMA", "DELTA", NULL, NULL, NULL, NULL};
+    char *list5[3] = {"INTRO", "EXTRO", "SPECIAL"};
     char note[128];
     u32 count = 0;
     u32 sel = 0;
@@ -407,13 +401,13 @@ u32 Frontend_DebugMenu(u8 mode, void *unused1) {
     case FE_DBG_CONTROLLER:
         count = 3;
         for (i = 0; i <= count; i++) {
-            items[i] = list4.s[i];
+            items[i] = list4[i];
         }
         break;
     case FE_DBG_CUTSCENE:
         count = 2;
         for (i = 0; i <= count; i++) {
-            items[i] = list5.s[i];
+            items[i] = list5[i];
         }
         break;
     }

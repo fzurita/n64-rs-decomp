@@ -1,17 +1,5 @@
 /* @rodata_f32 0x3e800000=k_techitem_rise_amp_scale,k_techitem_bob_amp_scale 0x3f800000=k_techitem_rise_t_max,k_techitem_bob_phase_max,k_techitem_hover_period 0x40490fdb=k_techitem_rise_pi,k_techitem_bob_pi,k_techitem_hover_pi 0x3f000000=k_techitem_rise_half,k_techitem_pickup_snd_min_dist,k_techitem_collect_shrink_scale,k_techitem_hover_bob_height 0x40000000=k_techitem_bob_phase_wrap 0x42b40000=k_techitem_spin_deg_per_sec 0x43b40000=k_techitem_spin_wrap_deg */
-typedef unsigned char u8;
-typedef signed char s8;
-typedef unsigned short u16;
-typedef short s16;
-typedef unsigned int u32;
-typedef int s32;
-typedef unsigned long long u64;
-typedef long long s64;
-typedef float f32;
-typedef double f64;
-#ifndef NULL
-#define NULL ((void *)0)
-#endif
+#include "types.h"
 #include "rs_enums.h"
 
 typedef enum TechItemKind {
@@ -46,7 +34,7 @@ typedef struct {
 } ModelDef;
 
 typedef struct {
-    ModelDef *def;
+    F5_PTR_CELL(ModelDef) def;
     u8 pad4[0x04];
     u16 flags;
     u8 padA[0x1E];
@@ -89,11 +77,11 @@ typedef struct {
 } TechActor;
 
 typedef struct {
-    ModelInst *inst;
-    TechActor *actor;
+    F5_PTR_CELL(ModelInst) inst;
+    F5_PTR_CELL(TechActor) actor;
     ObjBody body;
-    ModelNode *tnode;
-    ModelNodeInfo *nodeInfo;
+    F5_PTR_CELL(ModelNode) tnode;
+    F5_PTR_CELL(ModelNodeInfo) nodeInfo;
     f32 cullRadius;
     f32 scale;
     f32 amplitude;
@@ -111,9 +99,9 @@ typedef struct {
 
 typedef struct {
     u8 pad0[4];
-    TechVars *data;
-    ObjFrame *frame;
-    ModelInst *inst;
+    F5_PTR_CELL(TechVars) data;
+    F5_PTR_CELL(ObjFrame) frame;
+    F5_PTR_CELL(ModelInst) inst;
     u8 pad10[4];
     u16 flags;
     u16 id;
@@ -144,7 +132,7 @@ extern s32 level_obj_in_despawn_range(Vec3f *);
 extern ModelInst *hob_inst_create(char *);
 extern void hob_inst_destroy(ModelInst *);
 extern s32 Model_Draw(void *, void *, void *, f32);
-extern ModelNode *hob_inst_find_node_by_name(ModelInst *, char *, ModelNodeInfo **);
+extern ModelNode *hob_inst_find_node_by_name(ModelInst *, char *, F5_PTR_CELL(ModelNodeInfo) *);
 extern void pose_to_mtx34_scaled(void *, ObjFrame *, f32);
 extern void pose_set_euler(ObjFrame *, f32, f32, f32);
 extern void Actor_ApplyFlags(s32, s32, s32, s32, s32, s32);
@@ -157,7 +145,7 @@ extern MissionStats g_MissionStats;
 extern u16 g_ObjListIds[];
 
 s32 actor_powerup_handler(GameObj *arg0, u16 arg1, void *arg2) {
-    TechVars *item = arg0->data;
+    TechVars *item = F5_PTR_GET(arg0->data, TechVars);
 
     switch (arg1) {
     case MSG_CREATE: {
@@ -165,15 +153,15 @@ s32 actor_powerup_handler(GameObj *arg0, u16 arg1, void *arg2) {
         f32 largest;
 
         arg0->flags |= 0x110;
-        arg0->frame = &item->body.frame;
+        F5_PTR_SET(arg0->frame, ObjFrame, &item->body.frame);
         pose_set_euler(&item->body.frame, a->rot[0], a->rot[1], a->rot[2]);
         item->body.frame.pos.x = a->pos[0];
         item->body.frame.pos.y = a->pos[1];
         item->body.frame.pos.z = a->pos[2];
         item->body.vel.x = item->body.vel.y = item->body.vel.z = 0.0f;
         item->unseen = 0;
-        item->actor = a;
-        item->inst = hob_inst_create(k_techitem_model_name);
+        F5_PTR_SET(item->actor, TechActor, a);
+        F5_PTR_SET(item->inst, ModelInst, hob_inst_create(k_techitem_model_name));
         item->scale = a->scale[0];
         item->amplitude = a->riseHeight * 0.25f;
         item->riseT = 0.0f;
@@ -184,34 +172,34 @@ s32 actor_powerup_handler(GameObj *arg0, u16 arg1, void *arg2) {
         item->spin = 0.0f;
         item->hoverT = 0.0f;
         item->collected = 0;
-        pose_to_mtx34_scaled(item->inst->mtx, &item->body.frame, item->scale);
-        arg0->inst = item->inst;
+        pose_to_mtx34_scaled(F5_PTR_GET(item->inst, ModelInst)->mtx, &item->body.frame, item->scale);
+        F5_PTR_SET(arg0->inst, ModelInst, F5_PTR_GET(item->inst, ModelInst));
 
-        if (item->actor->scale[1] > item->actor->scale[0]) {
-            if (item->actor->scale[1] > item->actor->scale[2]) {
-                item->inst->flags |= 0x400;
-                largest = item->actor->scale[1];
+        if (F5_PTR_GET(item->actor, TechActor)->scale[1] > F5_PTR_GET(item->actor, TechActor)->scale[0]) {
+            if (F5_PTR_GET(item->actor, TechActor)->scale[1] > F5_PTR_GET(item->actor, TechActor)->scale[2]) {
+                F5_PTR_GET(item->inst, ModelInst)->flags |= 0x400;
+                largest = F5_PTR_GET(item->actor, TechActor)->scale[1];
             } else {
-                item->inst->flags |= 0x800;
-                largest = item->actor->scale[2];
+                F5_PTR_GET(item->inst, ModelInst)->flags |= 0x800;
+                largest = F5_PTR_GET(item->actor, TechActor)->scale[2];
             }
-        } else if (item->actor->scale[0] < item->actor->scale[2]) {
-            item->inst->flags |= 0x800;
-            largest = item->actor->scale[2];
+        } else if (F5_PTR_GET(item->actor, TechActor)->scale[0] < F5_PTR_GET(item->actor, TechActor)->scale[2]) {
+            F5_PTR_GET(item->inst, ModelInst)->flags |= 0x800;
+            largest = F5_PTR_GET(item->actor, TechActor)->scale[2];
         } else {
-            largest = item->actor->scale[0];
+            largest = F5_PTR_GET(item->actor, TechActor)->scale[0];
         }
-        item->cullRadius = item->inst->def->sphereScale * largest;
+        item->cullRadius = F5_PTR_GET(F5_PTR_GET(item->inst, ModelInst)->def, ModelDef)->sphereScale * largest;
         actor_list_add(g_ObjListIds[10], arg0);
-        item->tnode = hob_inst_find_node_by_name(item->inst, k_techitem_node_rot_a, &item->nodeInfo);
+        F5_PTR_SET(item->tnode, ModelNode, hob_inst_find_node_by_name(F5_PTR_GET(item->inst, ModelInst), k_techitem_node_rot_a, &item->nodeInfo));
         break;
     }
     case MSG_DESTROY:
-        item->actor->objId = 0xFFFF;
+        F5_PTR_GET(item->actor, TechActor)->objId = 0xFFFF;
         if (item->collected == 0) {
-            Map_AllocNode(item->actor, item->actor->pos);
+            Map_AllocNode(F5_PTR_GET(item->actor, TechActor), F5_PTR_GET(item->actor, TechActor)->pos);
         }
-        hob_inst_destroy(item->inst);
+        hob_inst_destroy(F5_PTR_GET(item->inst, ModelInst));
         break;
     case MSG_UPDATE: {
         f32 dt = *(f32 *)arg2;
@@ -225,7 +213,7 @@ s32 actor_powerup_handler(GameObj *arg0, u16 arg1, void *arg2) {
                 item->riseT += dt * item->riseRate;
                 if (item->riseT > 1.0f) {
                     item->riseT = 1.0f;
-                    item->bobRate = item->actor->bobRate;
+                    item->bobRate = F5_PTR_GET(item->actor, TechActor)->bobRate;
                 }
                 item->riseOffset = (1.0f - __cosf(item->riseT * 3.1415927f * 0.5f)) * item->amplitude;
                 lift += item->riseOffset;
@@ -234,8 +222,8 @@ s32 actor_powerup_handler(GameObj *arg0, u16 arg1, void *arg2) {
             if (item->bobPhase > 1.0f) {
                 item->bobPhase -= 2.0f;
             }
-            lift += __sinf(item->bobPhase * 3.1415927f) * (item->actor->bobAmplitude * 0.25f);
-            item->body.frame.pos.y = item->actor->pos[1] - lift;
+            lift += __sinf(item->bobPhase * 3.1415927f) * (F5_PTR_GET(item->actor, TechActor)->bobAmplitude * 0.25f);
+            item->body.frame.pos.y = F5_PTR_GET(item->actor, TechActor)->pos[1] - lift;
             pf = Player_GetFrame(0);
             diff.x = pf->pos.x - item->body.frame.pos.x;
             diff.y = pf->pos.y - item->body.frame.pos.y;
@@ -243,7 +231,7 @@ s32 actor_powerup_handler(GameObj *arg0, u16 arg1, void *arg2) {
             if (diff.x * diff.x + diff.y * diff.y + diff.z * diff.z <= item->cullRadius * item->cullRadius) {
                 g_MissionStats.techPickups++;
                 sndAddEmitter(0, &item->body.frame.pos, &item->body.vel, 18.0f, 0.5f, 0, 0x17, 0x50, 0x14);
-                switch (item->actor->kind) {
+                switch (F5_PTR_GET(item->actor, TechActor)->kind) {
                 case TECH_ADV_BLASTERS:
                     g_GameInfo.cheatFlags |= 0x200;
                     break;
@@ -271,7 +259,7 @@ s32 actor_powerup_handler(GameObj *arg0, u16 arg1, void *arg2) {
                 }
                 item->collected = 1;
                 item->shrinkRate = item->scale * 0.5f;
-                Actor_ApplyFlags(item->actor->collectFlag, item->actor->collectState, item->actor->collectCounter, item->actor->collectDelta, 0, 0);
+                Actor_ApplyFlags(F5_PTR_GET(item->actor, TechActor)->collectFlag, F5_PTR_GET(item->actor, TechActor)->collectState, F5_PTR_GET(item->actor, TechActor)->collectCounter, F5_PTR_GET(item->actor, TechActor)->collectDelta, 0, 0);
             }
         } else {
             item->scale -= item->shrinkRate;
@@ -298,8 +286,8 @@ s32 actor_powerup_handler(GameObj *arg0, u16 arg1, void *arg2) {
         break;
     }
     case MSG_DRAW: {
-        void *m = item->tnode->local;
-        ModelNodeInfo *info = item->nodeInfo;
+        void *m = F5_PTR_GET(item->tnode, ModelNode)->local;
+        ModelNodeInfo *info = F5_PTR_GET(item->nodeInfo, ModelNodeInfo);
 
         hal_MtxIdentity(m);
         if (info->flags & 1) {
@@ -320,8 +308,8 @@ s32 actor_powerup_handler(GameObj *arg0, u16 arg1, void *arg2) {
         } else if (info->flags & 1) {
             vec3_add_inplace(m, info->pivot.x, info->pivot.y, info->pivot.z);
         }
-        pose_to_mtx34_scaled(item->inst->mtx, &item->body.frame, item->scale);
-        Model_Draw(*(s32 *)arg2, item->inst, &item->body.frame, item->cullRadius);
+        pose_to_mtx34_scaled(F5_PTR_GET(item->inst, ModelInst)->mtx, &item->body.frame, item->scale);
+        Model_Draw(F5_PTR_LOAD(arg2, void), F5_PTR_GET(item->inst, ModelInst), &item->body.frame, item->cullRadius);
         break;
     }
     }

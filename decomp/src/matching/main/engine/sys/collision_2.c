@@ -11,7 +11,7 @@ typedef struct {
 } Mtx34;
 typedef struct ColNode {
     u32 pad00[2];
-    struct ColNode *parent;
+    F5_PTR_CELL(struct ColNode) parent;
     u32 pad0C[4];
     Mtx34 local; /* +0x1C */
 } ColNode;
@@ -24,12 +24,12 @@ typedef struct {
 } ColShape;
 typedef struct {
     u8 pad00[0x28];
-    u8 *parts;
+    F5_PTR_CELL(u8) parts;
     u8 pad2C[0x2C];
-    ColShape *shapes;
+    F5_PTR_CELL(ColShape) shapes;
 } ModelDef;
 typedef struct {
-    ModelDef *def;
+    F5_PTR_CELL(ModelDef) def;
     u8 pad04[0x08];
     ColNode nodes[1]; /* +0x0C, nodes[0].local at +0x28 */
 } ModelInst;
@@ -39,13 +39,13 @@ typedef struct {
     f32 t;         /* 0x18 */
     f32 dist;      /* 0x1C */
     f32 volume;    /* 0x20 */
-    u8 *partName;  /* 0x24 */
+    F5_PTR_CELL(u8) partName;  /* 0x24 */
 } RayHit;
 typedef struct { Vec3 center; f32 r2; } Sphere;
-typedef struct { u8 pad_0x00[0x48]; u8 boundSphere[0x10]; void *shapes; } ColDef;
-typedef struct { ColDef *def; } ColObj;
+typedef struct { u8 pad_0x00[0x48]; u8 boundSphere[0x10]; F5_PTR_CELL(void) shapes; } ColDef;
+typedef struct { F5_PTR_CELL(ColDef) def; } ColObj;
 typedef struct { f32 x, y, z, r2; } ColSphere;
-typedef struct { u8 *def; } ColInstRaw;
+typedef struct { F5_PTR_CELL(u8) def; } ColInstRaw;
 
 extern void hal_MtxMul(Mtx34 *, Mtx34 *, Mtx34 *);
 extern void hal_MtxTransformPoint(void *, void *, void *);
@@ -57,11 +57,11 @@ static __inline__ Mtx34 *Object_GetWorldMatrix(ColNode *n, Mtx34 *scratch) {
     u32 depth = 0;
     Mtx34 *acc;
     Mtx34 *out;
-    if (n->parent == NULL) {
+    if (F5_PTR_GET(n->parent, struct ColNode) == NULL) {
         return &n->local;
     }
     acc = &n->local;
-    while ((n = n->parent) != NULL) {
+    while ((n = F5_PTR_GET(n->parent, struct ColNode)) != NULL) {
         depth++;
         out = scratch + (depth & 1);
         hal_MtxMul(&n->local, acc, out);
@@ -75,7 +75,7 @@ s32 coll_ray_vs_model_prims(ModelInst *inst, Vec3 *origin, Vec3 *dir, RayHit *hi
     f32 pMin[4];
     f32 pMax[4];
     s32 curNode = 0;
-    ColShape *shape = inst->def->shapes;
+    ColShape *shape = F5_PTR_GET(F5_PTR_GET(inst->def, ModelDef)->shapes, ColShape);
     Mtx34 *mtx = &inst->nodes[0].local;
     f32 ax, ay, az;
     f32 d, tMin, tMax, v;
@@ -226,13 +226,13 @@ s32 coll_ray_vs_model_prims(ModelInst *inst, Vec3 *origin, Vec3 *dir, RayHit *hi
                 pMin[2] = (shape->max.z - shape->min.z) * sqrtf(mtx->m[0][2] * mtx->m[0][2] + mtx->m[1][2] * mtx->m[1][2] + mtx->m[2][2] * mtx->m[2][2]);
                 hit->volume = pMin[0] * pMin[1] * pMin[2];
 find_part:
-                hit->partName = NULL;
+                F5_PTR_SET(hit->partName, u8, NULL);
                 {
-                    u8 *p = inst->def->parts;
+                    u8 *p = F5_PTR_GET(F5_PTR_GET(inst->def, ModelDef)->parts, u8);
                     if (p != NULL) {
                         while (*p != 0) {
                             if (p[9] == curNode) {
-                                hit->partName = p;
+                                F5_PTR_SET(hit->partName, u8, p);
                                 break;
                             }
                             p += 0xA;
@@ -353,9 +353,9 @@ s32 coll_ray_vs_model(ColObj *arg0, Vec3 *arg1, Vec3 *arg2, RayHit *arg3) {
     f32 dot, dd, aa;
     f32 len;
 
-    s = coll_SphereRayAsm(arg0, arg0->def->boundSphere, arg1, arg2);
+    s = coll_SphereRayAsm(arg0, F5_PTR_GET(arg0->def, ColDef)->boundSphere, arg1, arg2);
     if (s != NULL) {
-        if (arg0->def->shapes == NULL) {
+        if (F5_PTR_GET(F5_PTR_GET(arg0->def, ColDef)->shapes, void) == NULL) {
             if (arg3 != NULL) {
                 dx = s->center.x - arg1->x;
                 dy = s->center.y - arg1->y;
@@ -379,7 +379,7 @@ s32 coll_ray_vs_model(ColObj *arg0, Vec3 *arg1, Vec3 *arg2, RayHit *arg3) {
 
                 arg3->dist = sqrtf((arg2->x * arg2->x + arg2->y * arg2->y + arg2->z * arg2->z) * arg3->t * arg3->t);
                 arg3->volume = s->r2 * 4.1887903f * sqrtf(s->r2);
-                arg3->partName = NULL;
+                F5_PTR_SET(arg3->partName, u8, NULL);
             }
             return 1;
         } else {
@@ -392,7 +392,7 @@ s32 coll_ray_vs_model(ColObj *arg0, Vec3 *arg1, Vec3 *arg2, RayHit *arg3) {
 }
 
 f32 coll_ray_vs_model_sphere_t(ColInstRaw *arg0, Vec3 *arg1, Vec3 *arg2) {
-    ColSphere *s = coll_SphereRayAsm(arg0, arg0->def + 0x48, arg1, arg2);
+    ColSphere *s = coll_SphereRayAsm(arg0, F5_PTR_GET(arg0->def, u8) + 0x48, arg1, arg2);
     f32 dx, dy, dz;
     f32 dotx, doty, dotz, dot;
     f32 dx2, dy2, dz2, d2;
@@ -426,5 +426,5 @@ f32 coll_ray_vs_model_sphere_t(ColInstRaw *arg0, Vec3 *arg1, Vec3 *arg2) {
 }
 
 void coll_model_world_center_get(ModelInst *arg0, Vec3 *arg1) {
-    hal_MtxTransformPoint(&arg0->nodes[0].local, ((ColDef *)arg0->def)->boundSphere + 4, arg1);
+    hal_MtxTransformPoint(&arg0->nodes[0].local, ((ColDef *)F5_PTR_GET(arg0->def, ModelDef))->boundSphere + 4, arg1);
 }

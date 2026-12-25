@@ -49,7 +49,7 @@ typedef struct {
     f32 playerCosLimit;
     f32 playerRange;
     f32 timer;
-    char *actorName;
+    F5_PTR_CELL(char) actorName;
     s8 mode1;
     s8 mode2;
     u16 id;
@@ -60,6 +60,7 @@ typedef struct {
     u8 idleOnly;
     u8 playerLock;
 } AiTarget;
+typedef s32 (*AiGunCallback)(s32, s8);
 typedef struct {
     f32 period;
     f32 pause;
@@ -67,7 +68,7 @@ typedef struct {
     f32 timer;
     f32 delay;
     f32 damageScale;
-    s32 (*callback)(s32, s8);
+    F5_FPTR_CELL(AiGunCallback) callback;
     s16 shots;
     s16 shot;
     f32 fireRange;
@@ -86,8 +87,8 @@ typedef struct {
     s32 maxHealth;
     u16 myId;
     s16 side;
-    s32 *aliveCount;
-    s32 *deadCount;
+    F5_PTR_CELL(s32) aliveCount;
+    F5_PTR_CELL(s32) deadCount;
     u8 despawnFlag;
     u8 applyFlags;
     u8 noRespawn;
@@ -95,9 +96,9 @@ typedef struct {
 } AiRec;
 typedef struct {
     u8 pad0[8];
-    Body30 *frame;
-    void *inst;
-    AiRec *ai;
+    F5_PTR_CELL(Body30) frame;
+    F5_PTR_CELL(void) inst;
+    F5_PTR_CELL(AiRec) ai;
     union {
         u16 flags;
         struct {
@@ -135,7 +136,7 @@ typedef struct {
     f32 coneDeg;
     f32 maxRange;
     f32 minRange;
-    u8 *lists;
+    F5_PTR_CELL(u8) lists;
     u16 ignoreId;
     u8 skipFlag100;
     u8 pad2B;
@@ -259,8 +260,8 @@ s32 ai_acquire_target(AiRec *ai, s32 mode1, s32 mode2, f32 dt) {
         t->timer -= dt;
         if (!(t->timer > 0.0f)) {
         t->timer = 1.0f;
-    if (t->actorName != NULL) {
-        LevelActor *a = Actor_Find(t->actorName);
+    if (F5_PTR_GET(t->actorName, char) != NULL) {
+        LevelActor *a = Actor_Find(F5_PTR_GET(t->actorName, char));
         if (a != NULL && a->objId != 0xFFFF && !(Obj_Get(a->objId)->f.flags & 0x10)) {
             ai_target_link_clear(t);
             if (ai_target_link_set(t, a->objId) == 1) {
@@ -573,21 +574,21 @@ s32 Ai_TargetInCone(AiRec *arg0, f32 arg1, f32 arg2) {
 }
 
 void ai_weapon_burst_update(AiRec *ai, AiGun *gun, f32 arg2, f32 arg3) {
-    if (gun->callback != NULL && ((gun->timer -= arg2) <= 0.0f || gun->delay > 0.0f)) {
+    if (F5_FPTR_GET(gun->callback, AiGunCallback) != NULL && ((gun->timer -= arg2) <= 0.0f || gun->delay > 0.0f)) {
         if (gun->delay > 0.0f) {
             gun->delay -= arg2;
             if (gun->delay <= 0.0f && gun->armed != 0) {
                 gun->delay = 0.0f;
                 gun->burst++;
-                if (gun->callback((s32)Obj_Get(ai->myId), (s8)gun->burst) != 0) {
-                    gun->callback = NULL;
+                if (F5_FPTR_GET(gun->callback, AiGunCallback)((s32)Obj_Get(ai->myId), (s8)gun->burst) != 0) {
+                    F5_FPTR_SET(gun->callback, AiGunCallback, NULL);
                 }
             }
         } else if (gun->armed != 0) {
             gun->delay = 0.0f;
             gun->burst = 0;
-            if (gun->callback((s32)Obj_Get(ai->myId), 0) != 0) {
-                gun->callback = NULL;
+            if (F5_FPTR_GET(gun->callback, AiGunCallback)((s32)Obj_Get(ai->myId), 0) != 0) {
+                F5_FPTR_SET(gun->callback, AiGunCallback, NULL);
             }
             gun->shot++;
             if (gun->shot >= gun->shots) {
@@ -632,11 +633,11 @@ static inline f32 calc_ang(Body30 *arg1, Vec3 *target, Vec3 *outAxis) {
 
 static inline Body30 *get_target_frame(AiRec *arg0, Body30 *buf) {
     GameObj *obj = Obj_Get(actor_list_iter_begin(arg0->target.group, 0));
-    if (obj->inst == NULL) {
-        return obj->frame;
+    if (F5_PTR_GET(obj->inst, void) == NULL) {
+        return F5_PTR_GET(obj->frame, Body30);
     }
-    c_memcpy(buf, obj->frame, 0x30);
-    coll_model_world_center_get(obj->inst, buf);
+    c_memcpy(buf, F5_PTR_GET(obj->frame, Body30), 0x30);
+    coll_model_world_center_get(F5_PTR_GET(obj->inst, void), buf);
     return buf;
 }
 
@@ -715,7 +716,7 @@ s32 spatial_raycast_entity_list(Frame18 *arg0, u16 arg1, AiRayQuery *arg2) {
 
     cur = actor_list_iter_begin(arg1, arg2->iter);
     while (cur != 0xFFFF) {
-        if (coll_ray_vs_model(Obj_Get(cur)->inst, &arg2->rayPos, &arg2->rayDir, &hit) != 0) {
+        if (coll_ray_vs_model(F5_PTR_GET(Obj_Get(cur)->inst, void), &arg2->rayPos, &arg2->rayDir, &hit) != 0) {
             arg2->curHit = hit.frac;
             id = cur;
             goto loop_start;
@@ -734,7 +735,7 @@ loop_start:
         if (arg2->done == 0) {
             cur = List_Next(arg2->iter);
             while (cur != 0xFFFF) {
-                if (coll_ray_vs_model(Obj_Get(cur)->inst, &arg2->rayPos, &arg2->rayDir, &hit) != 0) {
+                if (coll_ray_vs_model(F5_PTR_GET(Obj_Get(cur)->inst, void), &arg2->rayPos, &arg2->rayDir, &hit) != 0) {
                     arg2->curHit = hit.frac;
                     id = cur;
                     goto next_iter;
@@ -772,9 +773,9 @@ s32 spatial_cone_query_entities(AiConeQuery *q) {
     n = 0;
     cosLimit = __cosf(q->coneDeg * 0.017453292f);
     q->ids[0] = 0xFFFF;
-    for (i = 0; q->lists[i] != 0xFF; i++) {
+    for (i = 0; F5_PTR_GET(q->lists, u8)[i] != 0xFF; i++) {
         u16 id;
-        for (id = actor_list_iter_begin(g_ObjListIds[q->lists[i]], it); id != 0xFFFF; id = List_Next(it)) {
+        for (id = actor_list_iter_begin(g_ObjListIds[F5_PTR_GET(q->lists, u8)[i]], it); id != 0xFFFF; id = List_Next(it)) {
             GameObj *obj;
             Vec3 *p;
             f32 d2;
@@ -788,11 +789,11 @@ s32 spatial_cone_query_entities(AiConeQuery *q) {
             if (q->skipFlag100 != 0 && (obj->f.flags & 0x100) != 0) {
                 continue;
             }
-            if (obj->inst != NULL) {
-                coll_model_world_center_get(obj->inst, &d);
+            if (F5_PTR_GET(obj->inst, void) != NULL) {
+                coll_model_world_center_get(F5_PTR_GET(obj->inst, void), &d);
                 p = &d;
-            } else if (obj->frame != NULL) {
-                p = &obj->frame->pos;
+            } else if (F5_PTR_GET(obj->frame, Body30) != NULL) {
+                p = &F5_PTR_GET(obj->frame, Body30)->pos;
             } else {
                 continue;
             }
@@ -830,8 +831,8 @@ sort:
 
 static inline s32 ai_obj_get_side(u16 id) {
     GameObj *obj = Obj_Get(id);
-    if (obj->ai != NULL) {
-        return obj->ai->side;
+    if (F5_PTR_GET(obj->ai, AiRec) != NULL) {
+        return F5_PTR_GET(obj->ai, AiRec)->side;
     }
     return 3 - (obj->f.bytes.lo >> 6);
 }
@@ -970,7 +971,7 @@ f32 AiMove_AvoidTerrain(Vec3 *origin, Vec3 *dir, u16 selfId, u16 *outId, f32 ran
             u16 id;
             if (g_AiProbeLists[i].sphere == 0) {
                 for (id = actor_list_iter_begin(g_ObjListIds[g_AiProbeLists[i].listIdx], it); id != 0xFFFF && id != selfId; id = List_Next(it)) {
-                    void *inst = Obj_Get(id)->inst;
+                    void *inst = F5_PTR_GET(Obj_Get(id)->inst, void);
                     if (inst != NULL && coll_ray_vs_model(inst, origin, &delta, &hit) != 0 && hit.dist < best) {
                         best = hit.dist;
                         *outId = id;
@@ -982,7 +983,7 @@ f32 AiMove_AvoidTerrain(Vec3 *origin, Vec3 *dir, u16 selfId, u16 *outId, f32 ran
                 }
             } else {
                 for (id = actor_list_iter_begin(g_ObjListIds[g_AiProbeLists[i].listIdx], it); id != 0xFFFF && id != selfId; id = List_Next(it)) {
-                    void *inst = Obj_Get(id)->inst;
+                    void *inst = F5_PTR_GET(Obj_Get(id)->inst, void);
                     if (inst != NULL) {
                         f32 t = coll_ray_vs_model_sphere_t(inst, origin, &delta);
                         if (t > 0.0f && t < best) {
@@ -1016,15 +1017,15 @@ s32 Ai_OnDestroyed(AiRec *arg0, u8 arg1, LevelActor *arg2, u8 arg3, void *arg4) 
             arg2->objId = 0xFFFF;
         }
         if (arg1 == 0 && arg0->despawnFlag == 0 && arg0->noRespawn == 0) {
-            if (arg0->aliveCount != NULL) {
-                (*arg0->aliveCount)--;
+            if (F5_PTR_GET(arg0->aliveCount, s32) != NULL) {
+                (*F5_PTR_GET(arg0->aliveCount, s32))--;
             }
         } else {
-            if (arg0->aliveCount != NULL) {
-                (*arg0->aliveCount)--;
+            if (F5_PTR_GET(arg0->aliveCount, s32) != NULL) {
+                (*F5_PTR_GET(arg0->aliveCount, s32))--;
             }
-            if (arg0->deadCount != NULL) {
-                (*arg0->deadCount)++;
+            if (F5_PTR_GET(arg0->deadCount, s32) != NULL) {
+                (*F5_PTR_GET(arg0->deadCount, s32))++;
             }
         }
     }
@@ -1267,11 +1268,11 @@ Body30 *ai_get_target_pose(AiRec *arg0, Body30 *arg1) {
     GameObj *temp_s0;
 
     temp_s0 = Obj_Get(actor_list_iter_begin(arg0->target.group, NULL) & 0xFFFF);
-    if ((arg1 == NULL) || (temp_s0->inst == NULL)) {
-        return temp_s0->frame;
+    if ((arg1 == NULL) || (F5_PTR_GET(temp_s0->inst, void) == NULL)) {
+        return F5_PTR_GET(temp_s0->frame, Body30);
     }
-    c_memcpy(arg1, temp_s0->frame, sizeof(Body30));
-    coll_model_world_center_get(temp_s0->inst, arg1);
+    c_memcpy(arg1, F5_PTR_GET(temp_s0->frame, Body30), sizeof(Body30));
+    coll_model_world_center_get(F5_PTR_GET(temp_s0->inst, void), arg1);
     return arg1;
 }
 
@@ -1338,7 +1339,7 @@ void ai_set_weapon_slot(AiRec *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, voi
         var_a0->shots = (s16) (temp_f10 + 1);
     }
     var_a0->variance = arg4;
-    var_a0->callback = (s32 (*)(s32, s8))arg5;
+    F5_FPTR_SET(var_a0->callback, AiGunCallback, (AiGunCallback)arg5);
     var_a0->timer = 0.0f;
     var_a0->armed = 1;
     var_a0->shot = 0;
@@ -1368,7 +1369,7 @@ void ai_weapon_slot_init(AiGun *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, vo
         arg0->shots = (s16) (temp_f10 + 1);
     }
     arg0->variance = arg4;
-    arg0->callback = (s32 (*)(s32, s8))arg5;
+    F5_FPTR_SET(arg0->callback, AiGunCallback, (AiGunCallback)arg5);
     arg0->timer = 0.0f;
     arg0->armed = 1;
     arg0->shot = 0;
@@ -1404,7 +1405,7 @@ void ai_set_weapon_sub_delay(AiRec *arg0, f32 arg1, s32 arg2) {
     } else {
         var_a0 = &arg0->guns[1];
     }
-    if ((var_a0->callback != NULL) && (var_a0->armed != 0)) {
+    if ((F5_FPTR_GET(var_a0->callback, AiGunCallback) != NULL) && (var_a0->armed != 0)) {
         var_a0->delay = arg1;
     }
 }

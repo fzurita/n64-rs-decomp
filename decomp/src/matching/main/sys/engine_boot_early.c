@@ -2,11 +2,11 @@
 #include "types.h"
 
 typedef struct {
-    void *rom[8];
-    void *ram[8];
+    F5_PTR_CELL(void) rom[8];
+    F5_PTR_CELL(void) ram[8];
     u32 size[8];
     s32 count;
-    void *bss;
+    F5_PTR_CELL(void) bss;
     u32 bssSize;
 } OvlLoad;
 
@@ -43,27 +43,27 @@ void overlay_load_by_id(s32 ovl) {
     if (ovl != g_current_overlay_id) {
         switch (ovl) {
             case OVERLAY_GAME:
-                desc.rom[0] = g_ovl0_rom_start;
-                desc.ram[0] = g_overlay_ram_start;
+                F5_PTR_SET(desc.rom[0], void, g_ovl0_rom_start);
+                F5_PTR_SET(desc.ram[0], void, g_overlay_ram_start);
                 desc.size[0] = (u32)g_ovl0_segment_size;
                 desc.count = 1;
-                desc.bss = g_ovl0_bss_start;
+                F5_PTR_SET(desc.bss, void, g_ovl0_bss_start);
                 desc.bssSize = (u32)g_ovl0_bss_size;
                 break;
             case OVERLAY_FRONTEND:
-                desc.rom[0] = g_ovl1_rom_start;
-                desc.ram[0] = g_overlay_ram_start;
+                F5_PTR_SET(desc.rom[0], void, g_ovl1_rom_start);
+                F5_PTR_SET(desc.ram[0], void, g_overlay_ram_start);
                 desc.size[0] = (u32)g_ovl1_segment_size;
                 desc.count = 1;
-                desc.bss = g_ovl1_bss_start;
+                F5_PTR_SET(desc.bss, void, g_ovl1_bss_start);
                 desc.bssSize = (u32)g_ovl1_bss_size;
                 break;
             case OVERLAY_CUTSCENE:
-                desc.rom[0] = g_ovl2_rom_start;
-                desc.ram[0] = g_overlay_ram_start;
+                F5_PTR_SET(desc.rom[0], void, g_ovl2_rom_start);
+                F5_PTR_SET(desc.ram[0], void, g_overlay_ram_start);
                 desc.size[0] = (u32)g_ovl2_segment_size;
                 desc.count = 1;
-                desc.bss = g_ovl2_bss_start;
+                F5_PTR_SET(desc.bss, void, g_ovl2_bss_start);
                 desc.bssSize = (u32)g_ovl2_bss_size;
                 break;
         }

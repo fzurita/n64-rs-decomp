@@ -1,23 +1,11 @@
 /* @rodata_f32 0x3f4ccccd=k_nondest_hit_snd_min_dist */
+#include "types.h"
 #include "rs_enums.h"
-typedef unsigned char u8;
-typedef signed char s8;
-typedef unsigned short u16;
-typedef short s16;
-typedef unsigned int u32;
-typedef int s32;
-typedef unsigned long long u64;
-typedef long long s64;
-typedef float f32;
-typedef double f64;
-#ifndef NULL
-#define NULL ((void *)0)
-#endif
 
 typedef struct { f32 x, y, z; } Vec3;
 typedef struct { u8 pad0[0x44]; f32 f44; } ModelSrc;
 typedef struct {
-    ModelSrc *f0;
+    F5_PTR_CELL(ModelSrc) f0;
     u8 pad4[4];
     u16 f8;
     u8 padA[0x1E];
@@ -38,11 +26,11 @@ typedef struct {
     s32 f74, f78, f7C, f80, f84, f88;
 } ActorDef;
 typedef struct {
-    ModelObj *f0;
+    F5_PTR_CELL(ModelObj) f0;
     f32 f4, f8, fC;
     u8 pad10[0x18];
     f32 f28, f2C, f30;
-    ActorDef *f34;
+    F5_PTR_CELL(ActorDef) f34;
     f32 f38;
     u8 f3C;
     u8 f3D;
@@ -52,9 +40,9 @@ typedef struct {
 } NonDest;
 typedef struct {
     u8 pad0[4];
-    NonDest *f4;
-    void *f8;
-    ModelObj *fC;
+    F5_PTR_CELL(NonDest) f4;
+    F5_PTR_CELL(void) f8;
+    F5_PTR_CELL(ModelObj) fC;
     u8 pad10[4];
     u16 f14;
     u16 f16;
@@ -98,38 +86,38 @@ extern void sndAddEmitter(s32, void *, void *, f32, f32, s32, s32, s32, s32);
 extern ObjLists g_ObjListIds;
 
 s32 NonDestructible_Handler_ovl0(ObjNode *arg0, u16 arg1, void *arg2) {
-    NonDest *s1 = arg0->f4;
+    NonDest *s1 = F5_PTR_GET(arg0->f4, NonDest);
     switch (arg1) {
     case MSG_CREATE: {
         ActorDef *def = (ActorDef *)arg2;
         f32 maxScale;
-        arg0->f8 = &s1->f4;
+        F5_PTR_SET(arg0->f8, void, &s1->f4);
         pose_set_euler(&s1->f4, def->f1C, def->f20, def->f24);
         s1->f4 = def->f10;
         s1->f8 = def->f14;
         s1->fC = def->f18;
         s1->f28 = s1->f2C = s1->f30 = 0.0f;
         s1->f3C = 0;
-        s1->f34 = def;
-        s1->f0 = hob_inst_create(def->f5C);
-        s1->f0->f8 |= 0x20;
-        pose_to_mtx34_vec_scale(&s1->f0->f28, &s1->f4, &def->f28);
-        arg0->fC = s1->f0;
-        if (s1->f34->f28.y > s1->f34->f28.x) {
-            if (s1->f34->f28.y > s1->f34->f28.z) {
-                s1->f0->f8 |= 0x400;
-                maxScale = s1->f34->f28.y;
+        F5_PTR_SET(s1->f34, ActorDef, def);
+        F5_PTR_SET(s1->f0, ModelObj, (ModelObj *)hob_inst_create(def->f5C));
+        F5_PTR_GET(s1->f0, ModelObj)->f8 |= 0x20;
+        pose_to_mtx34_vec_scale(&F5_PTR_GET(s1->f0, ModelObj)->f28, &s1->f4, &def->f28);
+        F5_PTR_SET(arg0->fC, ModelObj, F5_PTR_GET(s1->f0, ModelObj));
+        if (F5_PTR_GET(s1->f34, ActorDef)->f28.y > F5_PTR_GET(s1->f34, ActorDef)->f28.x) {
+            if (F5_PTR_GET(s1->f34, ActorDef)->f28.y > F5_PTR_GET(s1->f34, ActorDef)->f28.z) {
+                F5_PTR_GET(s1->f0, ModelObj)->f8 |= 0x400;
+                maxScale = F5_PTR_GET(s1->f34, ActorDef)->f28.y;
             } else {
                 goto use_z;
             }
-        } else if (s1->f34->f28.z > s1->f34->f28.x) {
+        } else if (F5_PTR_GET(s1->f34, ActorDef)->f28.z > F5_PTR_GET(s1->f34, ActorDef)->f28.x) {
         use_z:
-            s1->f0->f8 |= 0x800;
-            maxScale = s1->f34->f28.z;
+            F5_PTR_GET(s1->f0, ModelObj)->f8 |= 0x800;
+            maxScale = F5_PTR_GET(s1->f34, ActorDef)->f28.z;
         } else {
-            maxScale = s1->f34->f28.x;
+            maxScale = F5_PTR_GET(s1->f34, ActorDef)->f28.x;
         }
-        s1->f38 = s1->f0->f0->f44 * maxScale;
+        s1->f38 = F5_PTR_GET(F5_PTR_GET(s1->f0, ModelObj)->f0, ModelSrc)->f44 * maxScale;
         actor_list_add(g_ObjListIds.f1C, arg0);
         if (def->f0 != 0x4F) {
             arg0->f14 |= 0x100;
@@ -145,16 +133,16 @@ s32 NonDestructible_Handler_ovl0(ObjNode *arg0, u16 arg1, void *arg2) {
             }
             actor_list_add(g_ObjListIds.fC, arg0);
         }
-        Sfx_AttachCraftGlows(&s1->f40, s1->f0);
+        Sfx_AttachCraftGlows(&s1->f40, F5_PTR_GET(s1->f0, ModelObj));
         s1->f3F = 1;
         s1->f3D = 0;
         break;
     }
     case MSG_DESTROY:
-        s1->f34->f6 = 0xFFFF;
-        Map_AllocNode(s1->f34, &s1->f4);
-        Sfx_FreeGlows(&s1->f40, s1->f0);
-        hob_inst_destroy(s1->f0);
+        F5_PTR_GET(s1->f34, ActorDef)->f6 = 0xFFFF;
+        Map_AllocNode(F5_PTR_GET(s1->f34, ActorDef), &s1->f4);
+        Sfx_FreeGlows(&s1->f40, F5_PTR_GET(s1->f0, ModelObj));
+        hob_inst_destroy(F5_PTR_GET(s1->f0, ModelObj));
         return 1;
     case MSG_UPDATE:
         if (level_obj_in_despawn_range(&s1->f4) != 0) {
@@ -168,27 +156,27 @@ s32 NonDestructible_Handler_ovl0(ObjNode *arg0, u16 arg1, void *arg2) {
         }
         if (s1->f3F != 0) {
             if (s1->f40 != 0xFF) {
-                Sfx_AnimateGlows(&s1->f40, s1->f0, *(f32 *)arg2);
+                Sfx_AnimateGlows(&s1->f40, F5_PTR_GET(s1->f0, ModelObj), *(f32 *)arg2);
             }
             return 1;
         }
         break;
     case MSG_DRAW:
-        s1->f3F = Model_Draw(*(s32 *)arg2, s1->f0, &s1->f4, s1->f38);
+        s1->f3F = Model_Draw(*(s32 *)arg2, F5_PTR_GET(s1->f0, ModelObj), &s1->f4, s1->f38);
         if (s1->f3F != 0 && s1->f40 != 0xFF) {
-            model_flares_submit(&s1->f40, s1->f0, arg2);
+            model_flares_submit(&s1->f40, F5_PTR_GET(s1->f0, ModelObj), arg2);
         }
         break;
     case MSG_HIT: {
         MsgArg *msg = (MsgArg *)arg2;
         if (msg->f4 != 7) {
             if (msg->f4 == 0xD && s1->f3E == 1) {
-                ActorDef *def = s1->f34;
+                ActorDef *def = F5_PTR_GET(s1->f34, ActorDef);
                 Actor_ApplyFlags(def->f7C, def->f80, def->f74, def->f78, def->f84, def->f88);
             } else {
                 weapon_hit_fx_spawn(msg);
                 sndAddEmitter(0, &s1->f4, &s1->f28, 24.0f, 0.8f, 0, 0xB, 0x7F, 0x50);
-                if (s1->f34->f0 == 0x33 && msg->f2 == Player_GetObjId(0) && s1->f3D == 0) {
+                if (F5_PTR_GET(s1->f34, ActorDef)->f0 == 0x33 && msg->f2 == Player_GetObjId(0) && s1->f3D == 0) {
                     s1->f3D = 1;
                     Speech_Queue(0x15B, 0x73, 0, 8);
                 }

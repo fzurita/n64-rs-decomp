@@ -42,7 +42,7 @@ typedef struct {
     u8 secondary_latch;
 } SpeederVars;
 typedef struct {
-    void *model;
+    F5_PTR_CELL(void) model;
     Vec3f pos;
     u8 pad10[0x28 - 0x10];
     Vec3f vel;
@@ -66,7 +66,7 @@ typedef struct {
 } CamMode;
 typedef struct {
     u32 pad0;
-    CamMode *cam;
+    F5_PTR_CELL(CamMode) cam;
     u8 pad8[0x144 - 8];
 } PlayerView;
 typedef struct {
@@ -86,19 +86,19 @@ typedef struct {
 } Mat3x4Flat;
 typedef struct {
     s32 pad0;
-    s32 *vars;
-    void *frame;
-    void *inst;
+    F5_PTR_CELL(s32) vars;
+    F5_PTR_CELL(void) frame;
+    F5_PTR_CELL(void) inst;
     u8 pad10[6];
     u16 id;
 } GameObj;
 typedef struct {
-    void *inst;
+    F5_PTR_CELL(void) inst;
     u8 body[0xB0];
     u16 craft_type;
     u16 obj_id;
     s32 player;
-    void *shadow;
+    F5_PTR_CELL(void) shadow;
     u8 padC0[0x178 - 0xC0];
     s32 secondary_type;
     s32 pad17C;
@@ -113,9 +113,9 @@ typedef struct {
     PlayerCraftSlot craft;
 } PlayerEntry;
 typedef struct {
-    void *view;
+    F5_PTR_CELL(void) view;
     s32 pad4;
-    void *draw_list;
+    F5_PTR_CELL(void) draw_list;
 } DrawArgs;
 typedef struct {
     u16 source_id;
@@ -232,21 +232,21 @@ void camera_slerp_look_at_leveled(SpeederVars *arg0, CraftSlot *arg1, f32 arg2) 
     Mat3x4 mtx;
     Vec3f mid;
 
-    if (g_Viewports[arg1->player].cam->mode == 3) {
-        hob_inst_get_hardpoint(arg1->model, "ab", 0, &shot, &mtx, 0);
+    if (F5_PTR_GET(g_Viewports[arg1->player].cam, CamMode)->mode == 3) {
+        hob_inst_get_hardpoint(F5_PTR_GET(arg1->model, void), "ab", 0, &shot, &mtx, 0);
         FF_PlayEffect(&shot, &g_speeder_cockpit_gun_offsets[0], arg1);
         speeder_aim_dir(arg0, &shot);
         weapon_fire_projectile(0, arg1->obj_id, &shot, &g_speeder_laser_params, 1, 12.5f, arg1->damage_scale);
         mid = shot.pos;
-        hob_inst_get_hardpoint(arg1->model, "ab", 1, &shot, &mtx, 1);
+        hob_inst_get_hardpoint(F5_PTR_GET(arg1->model, void), "ab", 1, &shot, &mtx, 1);
         FF_PlayEffect(&shot, &g_speeder_cockpit_gun_offsets[1], arg1);
         speeder_aim_dir(arg0, &shot);
         weapon_fire_projectile(0, arg1->obj_id, &shot, &g_speeder_laser_params, 1, 12.5f, arg1->damage_scale);
     } else {
-        hob_inst_get_hardpoint(arg1->model, "ab", 0, &shot, &mtx, 0);
+        hob_inst_get_hardpoint(F5_PTR_GET(arg1->model, void), "ab", 0, &shot, &mtx, 0);
         weapon_fire_projectile(0, arg1->obj_id, &shot, &g_speeder_laser_params, 1, 12.5f, arg1->damage_scale);
         mid = shot.pos;
-        hob_inst_get_hardpoint(arg1->model, "ab", 1, &shot, &mtx, 1);
+        hob_inst_get_hardpoint(F5_PTR_GET(arg1->model, void), "ab", 1, &shot, &mtx, 1);
         weapon_fire_projectile(0, arg1->obj_id, &shot, &g_speeder_laser_params, 1, 12.5f, arg1->damage_scale);
     }
     mid.x = (shot.pos.x + mid.x) * 0.5f;
@@ -269,7 +269,7 @@ void Speeder_Update(SpeederVars *arg0, f32 arg1) {
             cv->refire_timer += cv->refire_delay;
             camera_slerp_look_at_leveled(arg0, cv, cv->refire_delay);
         }
-        hob_inst_get_hardpoint(cv->model, "scnd", 0, &hook, 0, 0);
+        hob_inst_get_hardpoint(F5_PTR_GET(cv->model, void), "scnd", 0, &hook, 0, 0);
         if (arg0->towing == 0 && g_WarningTimer <= 0.0f) {
             arg0->leg_id = TowCable_FindNearestLeg(2.5f, &dist, &arg0->anchor, &arg0->leg_corner);
             if (arg0->leg_id != 0xFFFF) {
@@ -362,7 +362,7 @@ void Speeder_Update(SpeederVars *arg0, f32 arg1) {
             }
         }
     }
-    hud_target_update(0, arg1, &cv->pos, cv->model, 0, &target, cv->obj_id);
+    hud_target_update(0, arg1, &cv->pos, F5_PTR_GET(cv->model, void), 0, &target, cv->obj_id);
     target = Craft_FindAimTargetW(&cv->pos, &arg0->aim_pos, arg0->aim_id, 10.0f, 0.987f, 12.5f);
     if (target != 0xFFFF) {
         arg0->aim_id = target;
@@ -373,7 +373,7 @@ void Speeder_Update(SpeederVars *arg0, f32 arg1) {
 }
 
 s32 Speeder_Handler(GameObj *arg0, u16 arg1, void *arg2) {
-    s32 *vars = arg0->vars;
+    s32 *vars = F5_PTR_GET(arg0->vars, s32);
     PlayerCraftSlot *cv;
 
     if (g_CameraTracking != 0) {
@@ -381,8 +381,8 @@ s32 Speeder_Handler(GameObj *arg0, u16 arg1, void *arg2) {
             case MSG_DESTROY:
                 cv = &g_Players[*vars].craft;
                 Craft_FreeAttached(cv);
-                heap_free(cv->shadow);
-                hob_inst_destroy(cv->inst);
+                heap_free(F5_PTR_GET(cv->shadow, void));
+                hob_inst_destroy(F5_PTR_GET(cv->inst, void));
                 hud_target_emitter_cleanup();
                 craft_contrail_free(0);
                 TowCable_Free();
@@ -390,14 +390,14 @@ s32 Speeder_Handler(GameObj *arg0, u16 arg1, void *arg2) {
             case MSG_UPDATE: {
                 Mat3x4Flat mat;
                 cv = &g_Players[*vars].craft;
-                hob_inst_get_hardpoint(cv->inst, "scnd", 0, &mat, 0, 0);
+                hob_inst_get_hardpoint(F5_PTR_GET(cv->inst, void), "scnd", 0, &mat, 0, 0);
                 TowCable_Update(&mat, vars + 0xC, *(f32 *)arg2);
                 craft_contrail_update(0, *(f32 *)arg2);
                 break;
             }
             case MSG_DRAW:
                 cv = &g_Players[*vars].craft;
-                hob_inst_release_slot(cv->inst);
+                hob_inst_release_slot(F5_PTR_GET(cv->inst, void));
                 TowCable_Draw(arg2);
                 break;
             case MSG_NOTE:
@@ -417,13 +417,13 @@ s32 Speeder_Handler(GameObj *arg0, u16 arg1, void *arg2) {
             f32 *params = (f32 *)arg2;
 
             vars = (s32 *)heap_alloc(0x120, 0);
-            arg0->vars = vars;
+            F5_PTR_SET(arg0->vars, s32, vars);
             cv = &g_Players[(s32)params[0]].craft;
             F5_PTR_SET(g_SpeederVars, SpeederVars, (SpeederVars *)vars);
-            cv->inst = hob_inst_create("snowspeeder");
+            F5_PTR_SET(cv->inst, void, hob_inst_create("snowspeeder"));
             cv->obj_id = arg0->id;
-            arg0->inst = cv->inst;
-            arg0->frame = cv->body;
+            F5_PTR_SET(arg0->inst, void, F5_PTR_GET(cv->inst, void));
+            F5_PTR_SET(arg0->frame, void, cv->body);
             if (params[0] >= 0.0f) {
                 g_Players[(s32)params[0]].player_obj_id = arg0->id;
                 cv->player = (s32)params[0];
@@ -438,7 +438,7 @@ s32 Speeder_Handler(GameObj *arg0, u16 arg1, void *arg2) {
             Trails_Create(cv, 0, &g_speeder_trail_params);
             actor_list_add(g_ObjListIds[1], arg0);
             actor_list_add(g_ObjListIds[14], arg0);
-            cv->shadow = shadow_mesh_alloc(0.125f, 0.125f, 4);
+            F5_PTR_SET(cv->shadow, void, shadow_mesh_alloc(0.125f, 0.125f, 4));
             sound_params[0] = arg0->id;
             sound_params[1] = cv->craft_type;
             actor_create(EngineSound_Handler, sound_params, 1, 100);
@@ -458,8 +458,8 @@ s32 Speeder_Handler(GameObj *arg0, u16 arg1, void *arg2) {
             cv = &g_Players[*vars].craft;
             Craft_StopForceEffects(cv);
             Craft_FreeAttached(cv);
-            heap_free(cv->shadow);
-            hob_inst_destroy(cv->inst);
+            heap_free(F5_PTR_GET(cv->shadow, void));
+            hob_inst_destroy(F5_PTR_GET(cv->inst, void));
             hud_target_emitter_cleanup();
             craft_contrail_free(0);
             TowCable_Free();
@@ -484,12 +484,12 @@ s32 Speeder_Handler(GameObj *arg0, u16 arg1, void *arg2) {
         case MSG_DRAW: {
             DrawArgs *da = (DrawArgs *)arg2;
             cv = &g_Players[*vars].craft;
-            hob_inst_release_slot(cv->inst);
+            hob_inst_release_slot(F5_PTR_GET(cv->inst, void));
             if ((cv->status_flags & 0x100) == 0) {
-                if (g_Viewports[cv->player].cam->mode != 3) {
-                    Model_Draw(da->view, cv->inst, cv->body, 1.0f);
+                if (F5_PTR_GET(g_Viewports[cv->player].cam, CamMode)->mode != 3) {
+                    Model_Draw(F5_PTR_GET(da->view, void), F5_PTR_GET(cv->inst, void), cv->body, 1.0f);
                     if ((cv->status_flags & 0x80) == 0) {
-                        shadow_mesh_submit(da->draw_list, da->view, cv->body, cv->shadow);
+                        shadow_mesh_submit(F5_PTR_GET(da->draw_list, void), F5_PTR_GET(da->view, void), cv->body, F5_PTR_GET(cv->shadow, void));
                     }
                 }
                 hud_target_reticle_update(0, da, cv->body);

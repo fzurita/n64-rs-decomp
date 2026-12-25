@@ -1,17 +1,5 @@
 /* @rodata_f32 0x42652ee1=k_trooper_rad_to_deg_track,k_trooper_rad_to_deg_idle 0x3a83126f=k_trooper_aim_eps_track,k_trooper_aim_eps_idle 0x41f00000=k_trooper_turn_fps_track,k_trooper_turn_fps_idle */
-typedef unsigned char u8;
-typedef signed char s8;
-typedef unsigned short u16;
-typedef short s16;
-typedef unsigned int u32;
-typedef int s32;
-typedef unsigned long long u64;
-typedef long long s64;
-typedef float f32;
-typedef double f64;
-#ifndef NULL
-#define NULL ((void *)0)
-#endif
+#include "types.h"
 
 typedef struct {
     f32 x;
@@ -32,7 +20,7 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0x38];
-    void *ai;
+    F5_PTR_CELL(void) ai;
     u8 pad3C[0xC];
     f32 yaw;
     f32 pitch;
@@ -60,7 +48,7 @@ extern void * ai_get_target_pose(void *, void *);
 extern Vec3f g_trooper_forward;
 
 void Trooper_UpdateMove(TrooperObj *arg0, f32 arg1) {
-    if (ai_has_valid_target(arg0->ai) == 1 && ai_is_target_in_cone(arg0->ai) == 1) {
+    if (ai_has_valid_target(F5_PTR_GET(arg0->ai, void)) == 1 && ai_is_target_in_cone(F5_PTR_GET(arg0->ai, void)) == 1) {
         Mat34f m0;
         Mat34f m1;
         Vec3f target;
@@ -69,7 +57,7 @@ void Trooper_UpdateMove(TrooperObj *arg0, f32 arg1) {
         Vec3f *tgtPos;
         f32 angle;
 
-        tgtPos = ai_get_target_pose(arg0->ai, &tgtFrame);
+        tgtPos = ai_get_target_pose(F5_PTR_GET(arg0->ai, void), &tgtFrame);
         pose_to_mtx34_scaled(&m0, arg0, 1.0f);
         hal_MtxInverse(&m1, &m0);
         hal_MtxTransformPoint(&m1, tgtPos, &cur);

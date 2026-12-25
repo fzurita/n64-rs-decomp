@@ -28,7 +28,7 @@ typedef struct {
 } LevelActor;
 typedef struct {
     u32 numActors;
-    LevelActor **actors;
+    F5_PTR_CELL(F5Ptr32) actors;
 } LevelActorTable;
 typedef struct {
     u8 pad00[0x23];
@@ -48,7 +48,7 @@ typedef struct {
 } SpawnAltActor;
 typedef struct {
     u8 pad_0[0xc];
-    SpawnAltActor *cloneParam;
+    F5_PTR_CELL(SpawnAltActor) cloneParam;
 } SpawnAltParams;
 typedef struct {
     u16 baseType;
@@ -151,7 +151,7 @@ s32 Actor_LoadModels(void) {
     mem_fill_byte_fast(g_TrooperAnimIds, 0xFF, 0x10);
 
     for (n = 0; n < F5_PTR_GET(g_TrigGrid, LevelActorTable)->numActors; n++) {
-        LevelActor *rec = F5_PTR_GET(g_TrigGrid, LevelActorTable)->actors[n];
+        LevelActor *rec = F5_PTR_IDX_LOAD(F5_PTR_GET(F5_PTR_GET(g_TrigGrid, LevelActorTable)->actors, F5Ptr32), n, LevelActor);
         u8 whole;
         u32 type;
 
@@ -234,7 +234,7 @@ s32 Actor_LoadModels(void) {
             break;
         case ACTORTYPE_SHIELD:
             prefix = "gnrc_stuff/";
-            name = F5_PTR_GET(g_TrigGrid, LevelActorTable)->actors[n]->modelH ? "shield_h" : "shield";
+            name = F5_PTR_IDX_LOAD(F5_PTR_GET(F5_PTR_GET(g_TrigGrid, LevelActorTable)->actors, F5Ptr32), n, LevelActor)->modelH ? "shield_h" : "shield";
             whole = 0;
             break;
         case ACTORTYPE_DEVASTATOR:
@@ -360,7 +360,7 @@ s32 Actor_LoadModels(void) {
         case ACTORTYPE_WINGMAN: {
             s32 craft;
             g_ActorModelLoaded[type] = 0;
-            switch (F5_PTR_GET(g_TrigGrid, LevelActorTable)->actors[n]->wingmanKind) {
+            switch (F5_PTR_IDX_LOAD(F5_PTR_GET(F5_PTR_GET(g_TrigGrid, LevelActorTable)->actors, F5Ptr32), n, LevelActor)->wingmanKind) {
             case WINGMAN_X:
             default:
                 name = "wmxwng";
@@ -609,7 +609,7 @@ u16 Actor_Spawn(ActorVars *vars) {
 u16 Actor_SpawnAlt(SpawnAltParams *arg0) {
     f32 sp10;
     u16 id = 0xFFFF;
-    switch (arg0->cloneParam->baseType) {
+    switch (F5_PTR_GET(arg0->cloneParam, SpawnAltActor)->baseType) {
     case ACTORTYPE_TIE_FIGHTER:
     case ACTORTYPE_TIE_INTERCEPTOR:
     case ACTORTYPE_TIE_BOMBER:
@@ -638,7 +638,7 @@ u16 Actor_SpawnAlt(SpawnAltParams *arg0) {
     }
     sp10 = 1.0f / 30.0f;
     if (id != 0xFFFF) {
-        arg0->cloneParam->objId = id;
+        F5_PTR_GET(arg0->cloneParam, SpawnAltActor)->objId = id;
         actor_send_msg(id, 3, &sp10);
     }
     return id;

@@ -69,8 +69,8 @@ typedef struct {
     u8 padC[0x24 - 0xC];
     Vec3f vel;
     u8 pad30[0x34 - 0x30];
-    Cfg *cfg;
-    void *ai;
+    F5_PTR_CELL(Cfg) cfg;
+    F5_PTR_CELL(void) ai;
     u8 pad3C[0x5D - 0x3C];
     u8 f5D;
 } ObjData;
@@ -101,7 +101,7 @@ typedef struct {
 } AiObj;
 typedef struct {
     s32 pad0;
-    AiObj *obj;
+    F5_PTR_CELL(AiObj) obj;
 } AiWrap;
 typedef struct {
     f32 m[9];
@@ -116,7 +116,7 @@ typedef struct {
     f32 vz;
     s32 model;
     s32 pad34;
-    void *ai;
+    F5_PTR_CELL(void) ai;
     u8 pad3C[0x53 - 0x3C];
     u8 weapon;
     u8 pad54[0x5E - 0x54];
@@ -124,7 +124,7 @@ typedef struct {
 } WingmanAimObj;
 typedef struct {
     s32 pad0;
-    WingmanAimObj *obj;
+    F5_PTR_CELL(WingmanAimObj) obj;
 } WingmanAimWrap;
 typedef struct {
     u8 pad0[0x90];
@@ -144,8 +144,8 @@ typedef struct {
 } SpeechState;
 typedef struct {
     u8 pad0[0x34];
-    SpeechCfg *cfg;
-    void *ai;
+    F5_PTR_CELL(SpeechCfg) cfg;
+    F5_PTR_CELL(void) ai;
     u8 pad3C[0x68 - 0x3C];
     SpeechState sp;
 } PilotObj;
@@ -182,7 +182,7 @@ typedef struct {
 } WingmanAiRec;
 typedef struct {
     u8 pad0[0x38];
-    WingmanAiRec *ai;
+    F5_PTR_CELL(WingmanAiRec) ai;
 } WingmanObj;
 typedef struct {
     f32 q[4];
@@ -199,7 +199,7 @@ typedef struct {
     Vec3f vel;
     s32 model;
     s32 actor;
-    void *ai;
+    F5_PTR_CELL(void) ai;
     s32 shadow;
     s32 radius;
     f32 scale;
@@ -220,7 +220,7 @@ typedef struct {
     f32 bound_radius;
 } ModelDef;
 typedef struct {
-    ModelDef *def;
+    F5_PTR_CELL(ModelDef) def;
     u8 pad4[0x24];
     Mat3x4 mat;
 } ModelInst;
@@ -296,9 +296,9 @@ typedef struct {
     Vec3f pos;
     u8 padC[0x18];
     Vec3f vel;
-    ModelInst *model;
-    WingmanCfg *cfg;
-    void *ai;
+    F5_PTR_CELL(ModelInst) model;
+    F5_PTR_CELL(WingmanCfg) cfg;
+    F5_PTR_CELL(void) ai;
     s32 shadow;
     f32 bound_r;
     f32 scale;
@@ -334,9 +334,9 @@ typedef struct {
 } WingmanData;
 typedef struct {
     u8 pad0[4];
-    WingmanData *data;
-    WingmanData *pos_ptr;
-    ModelInst *model_ptr;
+    F5_PTR_CELL(WingmanData) data;
+    F5_PTR_CELL(WingmanData) pos_ptr;
+    F5_PTR_CELL(ModelInst) model_ptr;
     u8 pad10[6];
     u16 id;
 } ObjHandle;
@@ -448,13 +448,13 @@ void Wingman_OnAiReset(ObjHandle *arg0) {
     WingmanCfg *cfg;
     WingmanCfg *diffCfg;
 
-    data = arg0->data;
-    cfg = data->cfg;
+    data = F5_PTR_GET(arg0->data, WingmanData);
+    cfg = F5_PTR_GET(data->cfg, WingmanCfg);
     mem_fill_byte_fast(data->speech, 0, 0x30);
-    if (Ai_InitHealth(data->ai, &cfg->health, cfg) > 0) {
+    if (Ai_InitHealth(F5_PTR_GET(data->ai, void), &cfg->health, cfg) > 0) {
         diffCfg = (WingmanCfg *)((u32)(g_Difficulty * 4) + (u32)cfg);
-        ai_target_cone_init(data->ai, diffCfg->cone, diffCfg->range, diffCfg->playerCone, diffCfg->playerRange);
-        Ai_SetMode(data->ai, cfg->team);
+        ai_target_cone_init(F5_PTR_GET(data->ai, void), diffCfg->cone, diffCfg->range, diffCfg->playerCone, diffCfg->playerRange);
+        Ai_SetMode(F5_PTR_GET(data->ai, void), cfg->team);
         data->state = 0;
     } else {
         data->state = 4;
@@ -471,8 +471,8 @@ void Wingman_OnAiReset(ObjHandle *arg0) {
             data->wingPhase = 1.0f;
         }
         data->sfoil_dir = 0.0f;
-        data->wing1 = hob_inst_find_node_by_name(data->model, "wngrot_a", 0);
-        data->wing2 = hob_inst_find_node_by_name(data->model, "wngrot_b", 0);
+        data->wing1 = hob_inst_find_node_by_name(F5_PTR_GET(data->model, ModelInst), "wngrot_a", 0);
+        data->wing2 = hob_inst_find_node_by_name(F5_PTR_GET(data->model, ModelInst), "wngrot_b", 0);
         data->snd_active = 0;
     }
 }
@@ -481,7 +481,7 @@ void Wingman_SetupGun(WingmanData *arg0) {
     void *fn;
     WingmanCfg *cfg;
 
-    cfg = arg0->cfg;
+    cfg = F5_PTR_GET(arg0->cfg, WingmanCfg);
     arg0->barrel = 0;
     arg0->gun_flags = 0;
     switch (arg0->kind) {
@@ -495,41 +495,41 @@ void Wingman_SetupGun(WingmanData *arg0) {
     case WINGMAN_T16: fn = &Wingman_GunCallback_F; break;
     default: return;
     }
-    ai_set_weapon_slot(arg0->ai, cfg->gunPeriod, cfg->gunPause, cfg->gunShots, cfg->gunVariance, fn, 0, k_wingGunRanges[arg0->kind], 15.0f, 0.0f);
+    ai_set_weapon_slot(F5_PTR_GET(arg0->ai, void), cfg->gunPeriod, cfg->gunPause, cfg->gunShots, cfg->gunVariance, fn, 0, k_wingGunRanges[arg0->kind], 15.0f, 0.0f);
 }
 
 u8 Wingman_PlaySfx_46_47(ObjData *arg0, void *arg1, f32 arg2, u32 arg3) {
     Msg28 msg;
     f32 sp48;
     s32 ret = 0;
-    f32 f2 = *(f32 *)((u32)(g_Difficulty * 4) + (u32)arg0->cfg + 0xE0);
+    f32 f2 = *F5_PTR(f32, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(arg0->cfg, Cfg)) + 0xE0);
 
     if (f2 != 0.0f) {
-        ai_turn_toward_lead_target(arg0->ai, arg1, k_wingGunRanges[arg0->f5D], f2);
+        ai_turn_toward_lead_target(F5_PTR_GET(arg0->ai, void), arg1, k_wingGunRanges[arg0->f5D], f2);
     }
-    if (ai_check_line_of_fire(arg0->ai, arg1, NULL, &sp48) == 1) {
+    if (ai_check_line_of_fire(F5_PTR_GET(arg0->ai, void), arg1, NULL, &sp48) == 1) {
         ret = 1;
         switch (arg3) {
             case WINGWPN_LASER:
             case WINGWPN_ION:
             default:
-                ai_fire_projectile(arg0->ai, arg3 == 1 ? 0xC : 0, arg1, &kWingSpread[arg0->f5D], 1, k_wingGunRanges[arg0->f5D], sp48);
+                ai_fire_projectile(F5_PTR_GET(arg0->ai, void), arg3 == 1 ? 0xC : 0, arg1, &kWingSpread[arg0->f5D], 1, k_wingGunRanges[arg0->f5D], sp48);
                 break;
             case WINGWPN_MISSILE:
-                ai_fire_projectile(arg0->ai, 0xA, arg1, NULL, 0, 6.0f, sp48);
+                ai_fire_projectile(F5_PTR_GET(arg0->ai, void), 0xA, arg1, NULL, 0, 6.0f, sp48);
                 sndAddEmitter(NULL, &arg0->pos, &arg0->vel, 18.0f, 0.2f, 0, 0x45, 0x78, 0);
                 break;
             case WINGWPN_HOMING_MISSILE:
                 {
                     u16 id;
                     msg.f0 = 0;
-                    msg.f2 = ai_get_target_id(arg0->ai);
+                    msg.f2 = ai_get_target_id(F5_PTR_GET(arg0->ai, void));
                     msg.f4 = 0;
                     msg.f8 = 10.0f;
                     msg.fC = 6.0f;
                     msg.f10 = -1.0f;
                     msg.f14 = 0;
-                    id = ai_fire_projectile(arg0->ai, 0xA, arg1, NULL, 1, 6.0f, 0.0f);
+                    id = ai_fire_projectile(F5_PTR_GET(arg0->ai, void), 0xA, arg1, NULL, 1, 6.0f, 0.0f);
                     if (id != 0xFFFF) {
                         actor_send_msg(id, 0xA, &msg);
                     }
@@ -537,11 +537,11 @@ u8 Wingman_PlaySfx_46_47(ObjData *arg0, void *arg1, f32 arg2, u32 arg3) {
                 }
                 break;
             case WINGWPN_BOMB:
-                ai_fire_projectile(arg0->ai, 8, arg1, NULL, 0, 0.0f, 0.0f);
+                ai_fire_projectile(F5_PTR_GET(arg0->ai, void), 8, arg1, NULL, 0, 0.0f, 0.0f);
                 sndAddEmitter(NULL, &arg0->pos, &arg0->vel, 18.0f, 0.2f, 0, 0x46, 0x78, 0);
                 break;
             case WINGWPN_TORPEDO:
-                ai_fire_projectile(arg0->ai, 0xD, arg1, NULL, 1, 6.0f, sp48);
+                ai_fire_projectile(F5_PTR_GET(arg0->ai, void), 0xD, arg1, NULL, 1, 6.0f, sp48);
                 sndAddEmitter(NULL, &arg0->pos, &arg0->vel, 18.0f, 0.2f, 0, 0x45, 0x78, 0);
                 break;
         }
@@ -551,7 +551,7 @@ u8 Wingman_PlaySfx_46_47(ObjData *arg0, void *arg1, f32 arg2, u32 arg3) {
 
 s32 Wingman_GunCallback_A(AiWrap *arg0) {
     Mat3x4 mat;
-    AiObj *obj = arg0->obj;
+    AiObj *obj = F5_PTR_GET(arg0->obj, AiObj);
     const char *node = NULL;
     s32 idx = 0;
 
@@ -606,7 +606,7 @@ s32 Wingman_AimGun(WingmanAimWrap *arg0, s32 arg1) {
     const char *node = NULL;
     s32 idx = 0;
 
-    obj = arg0->obj;
+    obj = F5_PTR_GET(arg0->obj, WingmanAimObj);
     type = obj->weapon;
     switch (type) {
         case WINGWPN_LASER:
@@ -624,7 +624,7 @@ s32 Wingman_AimGun(WingmanAimWrap *arg0, s32 arg1) {
             hob_inst_get_hardpoint((void *)obj->model, node, idx, &mat, 0, 0);
             do { type = Wingman_PlaySfx_46_47(obj, &mat, 0.0f, obj->weapon); } while (0);
             if (arg1 == 0) {
-                ai_set_weapon_sub_delay(obj->ai, 1.0f / 30.0f, 0);
+                ai_set_weapon_sub_delay(F5_PTR_GET(obj->ai, void), 1.0f / 30.0f, 0);
             }
             if (type == 1) {
                 sndAddEmitter(NULL, obj, &obj->vx, 20.0f, 0.2f, 0, 1, 0x5A, 0x28);
@@ -664,7 +664,7 @@ void Wingman_PlaySpeech(PilotObj *arg0, f32 arg1, s32 arg2) {
         return;
     }
     snd1 = -1;
-    if (arg0->cfg->type == 7) {
+    if (F5_PTR_GET(arg0->cfg, SpeechCfg)->type == 7) {
         return;
     }
     delay = 0.0f;
@@ -672,7 +672,7 @@ void Wingman_PlaySpeech(PilotObj *arg0, f32 arg1, s32 arg2) {
     switch (arg2) {
     case WINGSAY_CHATTER:
         snd2 = -1;
-        switch (arg0->cfg->type) {
+        switch (F5_PTR_GET(arg0->cfg, SpeechCfg)->type) {
         case WINGPILOT_VOICE_0:
             if (sp->t0 == 0.0f) {
                 snd1 = 0x1E4;
@@ -683,7 +683,7 @@ void Wingman_PlaySpeech(PilotObj *arg0, f32 arg1, s32 arg2) {
                 sp->t0 = g_MissionTime;
                 sp->t1 = 1000000.0f;
             }
-            if (sp->flag0 == 0 && ai_get_hp_percent(arg0->ai) <= 50.0f) {
+            if (sp->flag0 == 0 && ai_get_hp_percent(F5_PTR_GET(arg0->ai, void)) <= 50.0f) {
                 sp->flag0 = 1;
                 snd2 = 0x1EE;
             }
@@ -698,7 +698,7 @@ void Wingman_PlaySpeech(PilotObj *arg0, f32 arg1, s32 arg2) {
                 sp->t0 = g_MissionTime;
                 sp->t1 = 1000000.0f;
             }
-            if (sp->flag0 == 0 && ai_get_hp_percent(arg0->ai) <= 50.0f) {
+            if (sp->flag0 == 0 && ai_get_hp_percent(F5_PTR_GET(arg0->ai, void)) <= 50.0f) {
                 sp->flag0 = 1;
                 snd2 = 0x29;
             }
@@ -713,7 +713,7 @@ void Wingman_PlaySpeech(PilotObj *arg0, f32 arg1, s32 arg2) {
                 sp->t0 = g_MissionTime;
                 sp->t1 = 1000000.0f;
             }
-            if (sp->flag0 == 0 && ai_get_hp_percent(arg0->ai) <= 50.0f) {
+            if (sp->flag0 == 0 && ai_get_hp_percent(F5_PTR_GET(arg0->ai, void)) <= 50.0f) {
                 sp->flag0 = 1;
                 snd2 = 0x25A;
             }
@@ -728,7 +728,7 @@ void Wingman_PlaySpeech(PilotObj *arg0, f32 arg1, s32 arg2) {
                 sp->t0 = g_MissionTime;
                 sp->t1 = 1000000.0f;
             }
-            if (sp->flag0 == 0 && ai_get_hp_percent(arg0->ai) <= 50.0f) {
+            if (sp->flag0 == 0 && ai_get_hp_percent(F5_PTR_GET(arg0->ai, void)) <= 50.0f) {
                 sp->flag0 = 1;
                 snd2 = 0x99;
             }
@@ -743,7 +743,7 @@ void Wingman_PlaySpeech(PilotObj *arg0, f32 arg1, s32 arg2) {
                 sp->t0 = g_MissionTime;
                 sp->t1 = 1000000.0f;
             }
-            if (sp->flag0 == 0 && ai_get_hp_percent(arg0->ai) <= 50.0f) {
+            if (sp->flag0 == 0 && ai_get_hp_percent(F5_PTR_GET(arg0->ai, void)) <= 50.0f) {
                 sp->flag0 = 1;
                 snd2 = 0xCB;
             }
@@ -758,7 +758,7 @@ void Wingman_PlaySpeech(PilotObj *arg0, f32 arg1, s32 arg2) {
                 sp->t0 = g_MissionTime;
                 sp->t1 = 1000000.0f;
             }
-            if (sp->flag0 == 0 && ai_get_hp_percent(arg0->ai) <= 50.0f) {
+            if (sp->flag0 == 0 && ai_get_hp_percent(F5_PTR_GET(arg0->ai, void)) <= 50.0f) {
                 sp->flag0 = 1;
                 snd2 = 0x41;
             }
@@ -773,7 +773,7 @@ void Wingman_PlaySpeech(PilotObj *arg0, f32 arg1, s32 arg2) {
                 sp->t0 = g_MissionTime;
                 sp->t1 = 1000000.0f;
             }
-            if (sp->flag0 == 0 && ai_get_hp_percent(arg0->ai) <= 50.0f) {
+            if (sp->flag0 == 0 && ai_get_hp_percent(F5_PTR_GET(arg0->ai, void)) <= 50.0f) {
                 sp->flag0 = 1;
                 snd2 = 0x1B2;
             }
@@ -793,7 +793,7 @@ void Wingman_PlaySpeech(PilotObj *arg0, f32 arg1, s32 arg2) {
             }
             if (g_MissionTime >= sp->t2) {
                 sp->flag1 = 1;
-                switch (arg0->cfg->type) {
+                switch (F5_PTR_GET(arg0->cfg, SpeechCfg)->type) {
                 case WINGPILOT_VOICE_0:
                     snd1 = 0x1EA;
                     break;
@@ -808,7 +808,7 @@ void Wingman_PlaySpeech(PilotObj *arg0, f32 arg1, s32 arg2) {
         }
         break;
     case WINGSAY_SHOT_DOWN:
-        switch (arg0->cfg->type) {
+        switch (F5_PTR_GET(arg0->cfg, SpeechCfg)->type) {
         case WINGPILOT_VOICE_0:
             snd1 = (s16)Rand_Next() % 6 + 0x1FD;
             break;
@@ -842,7 +842,7 @@ void Wingman_PlaySpeech(PilotObj *arg0, f32 arg1, s32 arg2) {
             }
             if (g_MissionTime >= sp->t3) {
                 sp->flag2 = 1;
-                switch (arg0->cfg->type) {
+                switch (F5_PTR_GET(arg0->cfg, SpeechCfg)->type) {
                 case WINGPILOT_VOICE_0:
                     snd1 = 0x1E7;
                     break;
@@ -903,7 +903,7 @@ void Wingman_SpawnEffects(WingmanObj *arg0) {
     off.x = 0.0f;
     off.z = -0.2f;
     off.y = 0.05f;
-    Particle_AttachEmitter(id, arg0->ai->id, &off, 0.0f);
+    Particle_AttachEmitter(id, F5_PTR_GET(arg0->ai, WingmanAiRec)->id, &off, 0.0f);
 
     particle_emitter_cfg_init(&cfg, arg0, 0);
     cfg.f6C = 6;
@@ -928,7 +928,7 @@ void Wingman_SpawnEffects(WingmanObj *arg0) {
     off.x = 0.0f;
     off.z = -0.2f;
     off.y = 0.05f;
-    Particle_AttachEmitter(id, arg0->ai->id, &off, 0.0f);
+    Particle_AttachEmitter(id, F5_PTR_GET(arg0->ai, WingmanAiRec)->id, &off, 0.0f);
 
     particle_emitter_cfg_init(&cfg, arg0, 0);
     cfg.f6C = 6;
@@ -953,7 +953,7 @@ void Wingman_SpawnEffects(WingmanObj *arg0) {
     off.x = 0.0f;
     off.z = -0.2f;
     off.y = 0.05f;
-    Particle_AttachEmitter(id, arg0->ai->id, &off, 0.0f);
+    Particle_AttachEmitter(id, F5_PTR_GET(arg0->ai, WingmanAiRec)->id, &off, 0.0f);
 }
 
 s32 Wingman_UpdateMove(CrashObj *arg0, f32 arg1) {
@@ -982,7 +982,7 @@ s32 Wingman_UpdateMove(CrashObj *arg0, f32 arg1) {
         p->pos.x += p->vel.x * arg1;
         p->pos.y += p->vel.y * arg1;
         p->pos.z += p->vel.z * arg1;
-        Ai_FindTargetNear(arg0->ai, arg1, 10);
+        Ai_FindTargetNear(F5_PTR_GET(arg0->ai, void), arg1, 10);
         basis_orthonormalize(arg0);
         ang = World_GetHeight(p->pos.x, p->pos.z, &g_HeightCache, &ground);
         if (ang <= p->pos.y - arg0->height_off) {
@@ -1037,11 +1037,11 @@ s32 Wingman_UpdateMove(CrashObj *arg0, f32 arg1) {
                 arg0->snd_timer = 0.5f;
                 sndAddEmitter(NULL, arg0, &arg0->vel, 14.0f, 0.2f, 0, 0xB, 0x73, 0x28);
             }
-            if (Ai_FindTargetNear(arg0->ai, arg1, 10) == 1) {
+            if (Ai_FindTargetNear(F5_PTR_GET(arg0->ai, void), arg1, 10) == 1) {
                 arg0->timer = 0.0f;
             }
         } else {
-            Ai_SaveState(arg0->ai, arg0->actor);
+            Ai_SaveState(F5_PTR_GET(arg0->ai, void), arg0->actor);
             arg0->state = 4;
             sndAddEmitter(NULL, arg0, &arg0->vel, 24.0f, 0.5f, 0, 0x21, 0x7E, 0x32);
         }
@@ -1086,7 +1086,7 @@ void Wingman_UpdateBank(WingmanData *arg0, f32 arg1) {
 }
 
 s32 Wingman_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
-    WingmanData *data = arg0->data;
+    WingmanData *data = F5_PTR_GET(arg0->data, WingmanData);
     IconInit icon;
     Vec3f diff;
     Mat3x4 pt;
@@ -1123,31 +1123,31 @@ s32 Wingman_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
             mname = "t16";
             break;
         }
-        data->model = hob_inst_create(mname);
-        data->cfg = (WingmanCfg *)arg2;
+        F5_PTR_SET(data->model, ModelInst, hob_inst_create(mname));
+        F5_PTR_SET(data->cfg, WingmanCfg, (WingmanCfg *)arg2);
         data->pos.x = ((WingmanCfg *)arg2)->pos.x;
         data->pos.y = ((WingmanCfg *)arg2)->pos.y;
         data->pos.z = ((WingmanCfg *)arg2)->pos.z;
         pose_set_euler(data, ((WingmanCfg *)arg2)->rot.x, ((WingmanCfg *)arg2)->rot.y, ((WingmanCfg *)arg2)->rot.z);
         data->vel.x = data->vel.y = data->vel.z = 0.0f;
-        inv_r = 1.0f / data->model->def->radius_inv_base;
+        inv_r = 1.0f / F5_PTR_GET(F5_PTR_GET(data->model, ModelInst)->def, ModelDef)->radius_inv_base;
         data->scale = inv_r * ((WingmanCfg *)arg2)->scale.x;
-        hal_MtxSetScale(&data->model->mat, inv_r * ((WingmanCfg *)arg2)->scale.x, inv_r * ((WingmanCfg *)arg2)->scale.y, inv_r * ((WingmanCfg *)arg2)->scale.z);
-        sincos_rotate_buffer_scaled(&data->model->mat, ((WingmanCfg *)arg2)->rot.x);
-        rot_matrix_angle_neg_call(&data->model->mat, ((WingmanCfg *)arg2)->rot.y);
-        rot_matrix_angle_fill(&data->model->mat, ((WingmanCfg *)arg2)->rot.z);
-        vec3_add_inplace(&data->model->mat, data->pos.x, data->pos.y, data->pos.z);
-        arg0->pos_ptr = data;
-        arg0->model_ptr = data->model;
-        data->bound_r = data->model->def->bound_radius * data->cfg->scale.x;
+        hal_MtxSetScale(&F5_PTR_GET(data->model, ModelInst)->mat, inv_r * ((WingmanCfg *)arg2)->scale.x, inv_r * ((WingmanCfg *)arg2)->scale.y, inv_r * ((WingmanCfg *)arg2)->scale.z);
+        sincos_rotate_buffer_scaled(&F5_PTR_GET(data->model, ModelInst)->mat, ((WingmanCfg *)arg2)->rot.x);
+        rot_matrix_angle_neg_call(&F5_PTR_GET(data->model, ModelInst)->mat, ((WingmanCfg *)arg2)->rot.y);
+        rot_matrix_angle_fill(&F5_PTR_GET(data->model, ModelInst)->mat, ((WingmanCfg *)arg2)->rot.z);
+        vec3_add_inplace(&F5_PTR_GET(data->model, ModelInst)->mat, data->pos.x, data->pos.y, data->pos.z);
+        F5_PTR_SET(arg0->pos_ptr, WingmanData, data);
+        F5_PTR_SET(arg0->model_ptr, ModelInst, F5_PTR_GET(data->model, ModelInst));
+        data->bound_r = F5_PTR_GET(F5_PTR_GET(data->model, ModelInst)->def, ModelDef)->bound_radius * F5_PTR_GET(data->cfg, WingmanCfg)->scale.x;
         actor_ai_create(&data->ai, 0, arg0, Wingman_OnAiReset, (arg1 == 1) ? NULL : p);
         data->kind = ((WingmanCfg *)arg2)->model_type;
         Wingman_SetupGun(data);
         if (data->state != 4) {
             u8 *pstr = (u8 *)(((WingmanCfg *)arg2)->path_off + (u32)arg2);
             if (*pstr != '-') {
-                ai_path_attach_ex(data->ai, Actor_Find(pstr), data->cfg->f98, data->cfg->fA8, data->cfg->fA0, data->cfg->fA4, 1.5f);
-                ai_path_set_turbulence(data->ai, data->cfg->f9C, 2.0f, 10.0f);
+                ai_path_attach_ex(F5_PTR_GET(data->ai, void), Actor_Find(pstr), F5_PTR_GET(data->cfg, WingmanCfg)->f98, F5_PTR_GET(data->cfg, WingmanCfg)->fA8, F5_PTR_GET(data->cfg, WingmanCfg)->fA0, F5_PTR_GET(data->cfg, WingmanCfg)->fA4, 1.5f);
+                ai_path_set_turbulence(F5_PTR_GET(data->ai, void), F5_PTR_GET(data->cfg, WingmanCfg)->f9C, 2.0f, 10.0f);
                 data->state = 1;
             }
             data->g0 = actor_list_add(g_ObjListIds[0x1C / 2], arg0);
@@ -1203,30 +1203,30 @@ s32 Wingman_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
         if (data->shadow != 0) {
             heap_free(data->shadow);
         }
-        Ai_OnDestroyed(data->ai, 0, data->cfg, 0, &data->cfg->f70);
+        Ai_OnDestroyed(F5_PTR_GET(data->ai, void), 0, F5_PTR_GET(data->cfg, WingmanCfg), 0, &F5_PTR_GET(data->cfg, WingmanCfg)->f70);
         actor_ai_destroy(&data->ai);
-        hob_inst_destroy(data->model);
+        hob_inst_destroy(F5_PTR_GET(data->model, ModelInst));
         return 1;
     case MSG_UPDATE: {
         f32 dt = *(f32 *)arg2;
-        if ((data->cfg->f60 != 0 && g_ScriptFlags[data->cfg->f60 - 1] == 0) ||
-            (data->cfg->f64 != 0 && g_GameCounters[data->cfg->f64 - 1] < data->cfg->f68)) {
+        if ((F5_PTR_GET(data->cfg, WingmanCfg)->f60 != 0 && g_ScriptFlags[F5_PTR_GET(data->cfg, WingmanCfg)->f60 - 1] == 0) ||
+            (F5_PTR_GET(data->cfg, WingmanCfg)->f64 != 0 && g_GameCounters[F5_PTR_GET(data->cfg, WingmanCfg)->f64 - 1] < F5_PTR_GET(data->cfg, WingmanCfg)->f68)) {
             actor_destroy(arg0->id);
             return 1;
         }
-        L3d_CheckZone(data, dt, data->cfg->f34);
+        L3d_CheckZone(data, dt, F5_PTR_GET(data->cfg, WingmanCfg)->f34);
         switch (data->state) {
         case WINGMAN_NEW:
             break;
         case WINGMAN_FLYING:
-            AiMove_Update(data->ai, dt);
+            AiMove_Update(F5_PTR_GET(data->ai, void), dt);
             if (data->kind == 0) {
                 Wingman_UpdateBank(data, dt);
             }
-            pose_to_mtx34_scaled(&data->model->mat, data, data->scale);
-            ai_acquire_target(data->ai, data->cfg->fB8, data->cfg->fBC, dt);
-            if (ai_is_target_in_alt_cone(data->ai) == 1) {
-                ai_update_weapon(data->ai, dt, 0, 0.0f);
+            pose_to_mtx34_scaled(&F5_PTR_GET(data->model, ModelInst)->mat, data, data->scale);
+            ai_acquire_target(F5_PTR_GET(data->ai, void), F5_PTR_GET(data->cfg, WingmanCfg)->fB8, F5_PTR_GET(data->cfg, WingmanCfg)->fBC, dt);
+            if (ai_is_target_in_alt_cone(F5_PTR_GET(data->ai, void)) == 1) {
+                ai_update_weapon(F5_PTR_GET(data->ai, void), dt, 0, 0.0f);
             }
             Wingman_PlaySpeech(data, dt, 2);
             break;
@@ -1238,7 +1238,7 @@ s32 Wingman_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
             Wingman_PlaySpeech(data, dt, 4);
             break;
         }
-        if (data->cfg->f88 != 0) {
+        if (F5_PTR_GET(data->cfg, WingmanCfg)->f88 != 0) {
             if (data->state == 1 || data->state == 4) {
                 if (level_obj_in_despawn_range(data) != 0) {
                     data->timer = 0;
@@ -1249,17 +1249,17 @@ s32 Wingman_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
                         return 1;
                     }
                 }
-                actor_ai_despawn_if_flagged(data->ai);
+                actor_ai_despawn_if_flagged(F5_PTR_GET(data->ai, void));
             }
             return 1;
         }
         data->timer = 0;
-        actor_ai_despawn_if_flagged(data->ai);
+        actor_ai_despawn_if_flagged(F5_PTR_GET(data->ai, void));
         return 1;
     }
     case MSG_DRAW: {
         DrawArg *da = (DrawArg *)arg2;
-        Model_Draw(da->f0, data->model, data, data->bound_r);
+        Model_Draw(da->f0, F5_PTR_GET(data->model, ModelInst), data, data->bound_r);
         if (data->shadow != 0) {
             shadow_mesh_submit(da->f8, da->f0, data, data->shadow);
         }
@@ -1278,7 +1278,7 @@ s32 Wingman_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
                 diff.x = (diff.x / len) * 0.5f;
                 diff.y = (diff.y / len) * 0.5f;
                 diff.z = (diff.z / len) * 0.5f;
-                ai_path_apply_impulse(data->ai, &diff);
+                ai_path_apply_impulse(F5_PTR_GET(data->ai, void), &diff);
             }
         }
         data->hit_flag = 1;
@@ -1287,7 +1287,7 @@ s32 Wingman_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
     }
     case MSG_HIT: {
         HitArg *hit = (HitArg *)arg2;
-        if (ai_get_hp(data->ai) > 0) {
+        if (ai_get_hp(F5_PTR_GET(data->ai, void)) > 0) {
             weapon_hit_fx_spawn(arg2);
             if (data->hit_flag == 0) {
                 sndAddEmitter(0, &data->pos, &data->vel, 14.0f, 0.4f, 0, 0x1A, 0x7E, 0x5A);
@@ -1296,8 +1296,8 @@ s32 Wingman_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
             if (hit->obj_id != 0xFFFF && hit->src_id != Player_GetObjId(0)) {
                 Wingman_PlaySpeech(data, 0.0f, 0);
             }
-            if (ai_sub_hp(data->ai, hit->dmg) <= 0) {
-                hob_inst_get_hardpoint(data->model, "zb", 0, &pt, 0, 0);
+            if (ai_sub_hp(F5_PTR_GET(data->ai, void), hit->dmg) <= 0) {
+                hob_inst_get_hardpoint(F5_PTR_GET(data->model, ModelInst), "zb", 0, &pt, 0, 0);
                 data->f58 = pt.m[1] - data->pos.y;
                 data->state = 2;
                 Wingman_PlaySpeech(data, 0.0f, 3);
@@ -1309,7 +1309,7 @@ s32 Wingman_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
                     actor_list_remove(data->g3, arg0);
                 }
                 actor_list_add(g_ObjListMisc, arg0);
-                Actor_ApplyFlags(data->cfg->f78, data->cfg->f7C, data->cfg->f70, data->cfg->f74, data->cfg->f80, data->cfg->f84);
+                Actor_ApplyFlags(F5_PTR_GET(data->cfg, WingmanCfg)->f78, F5_PTR_GET(data->cfg, WingmanCfg)->f7C, F5_PTR_GET(data->cfg, WingmanCfg)->f70, F5_PTR_GET(data->cfg, WingmanCfg)->f74, F5_PTR_GET(data->cfg, WingmanCfg)->f80, F5_PTR_GET(data->cfg, WingmanCfg)->f84);
                 Ai_CountMode1(arg0);
                 actor_entry_mark_dead(arg0);
             }
@@ -1325,7 +1325,7 @@ s32 Wingman_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
             Wingman_PlaySpeech(data, 0.0f, 5);
             return 1;
         case NOTE_PATH_WAIT:
-            ai_path_set_trail_params(data->ai, ((CmdArg *)arg2)->u.f, ((CmdArg *)arg2)->f9, ((CmdArg *)arg2)->fA, ((CmdArg *)arg2)->f8, *(s32 *)&((CmdArg *)arg2)->f4);
+            ai_path_set_trail_params(F5_PTR_GET(data->ai, void), ((CmdArg *)arg2)->u.f, ((CmdArg *)arg2)->f9, ((CmdArg *)arg2)->fA, ((CmdArg *)arg2)->f8, *(s32 *)&((CmdArg *)arg2)->f4);
             return 1;
         case NOTE_WEAPON:
             data->f53 = ((CmdArg *)arg2)->u.b[3];
@@ -1342,18 +1342,18 @@ s32 Wingman_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
             }
             return 1;
         case NOTE_SIDE:
-            if (ai_get_hp(data->ai) > 0) {
+            if (ai_get_hp(F5_PTR_GET(data->ai, void)) > 0) {
                 actor_list_remove(data->g1, arg0);
                 data->g1 = actor_list_add(g_ObjListIds[(((CmdArg *)arg2)->u.f0 == 1) ? (0x2E / 2) : (0x2C / 2)], arg0);
                 actor_list_remove(data->g2, arg0);
                 data->g2 = actor_list_add(g_ObjListIds[(((CmdArg *)arg2)->u.f0 == 1) ? (0xE / 2) : (0x12 / 2)], arg0);
                 if (data->g3 != 0xFFFF) {
                     actor_list_remove(data->g3, arg0);
-                    if (data->cfg->fB0 != 0) {
+                    if (F5_PTR_GET(data->cfg, WingmanCfg)->fB0 != 0) {
                         data->g3 = actor_list_add(g_ObjListIds[(((CmdArg *)arg2)->u.f0 == 1) ? (0x1A / 2) : (0x18 / 2)], arg0);
                     }
                 }
-                Ai_SetMode(data->ai, ((CmdArg *)arg2)->u.f0);
+                Ai_SetMode(F5_PTR_GET(data->ai, void), ((CmdArg *)arg2)->u.f0);
             }
             return 1;
         }
@@ -1370,7 +1370,7 @@ s32 Wingman_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
 
 s32 Wingman_GunCallback_B(AiWrap *arg0) {
     Mat3x4 mat;
-    AiObj *obj = arg0->obj;
+    AiObj *obj = F5_PTR_GET(arg0->obj, AiObj);
     const char *node = NULL;
 
     switch (obj->barrel) {
@@ -1391,7 +1391,7 @@ s32 Wingman_GunCallback_B(AiWrap *arg0) {
 
 s32 Wingman_GunCallback_C(AiWrap *arg0) {
     Mat3x4 mat;
-    AiObj *obj = arg0->obj;
+    AiObj *obj = F5_PTR_GET(arg0->obj, AiObj);
     const char *node = NULL;
     s32 idx = 0;
 
@@ -1414,7 +1414,7 @@ s32 Wingman_GunCallback_C(AiWrap *arg0) {
 
 s32 Wingman_GunCallback_D(AiWrap *arg0) {
     Mat3x4 mat;
-    AiObj *obj = arg0->obj;
+    AiObj *obj = F5_PTR_GET(arg0->obj, AiObj);
     u8 fired;
 
     hob_inst_get_hardpoint((void *)obj->model, s_ro_ab, 0, &mat, 0, 0);
@@ -1429,7 +1429,7 @@ s32 Wingman_GunCallback_D(AiWrap *arg0) {
 
 s32 Wingman_GunCallback_E(AiWrap *arg0) {
     Mat3x4 mat;
-    AiObj *obj = arg0->obj;
+    AiObj *obj = F5_PTR_GET(arg0->obj, AiObj);
     const char *node = NULL;
     u8 fired;
 
@@ -1458,7 +1458,7 @@ s32 Wingman_ReturnTrue(void) {
 
 s32 Wingman_GunCallback_F(AiWrap *arg0) {
     Mat3x4 mat;
-    AiObj *obj = arg0->obj;
+    AiObj *obj = F5_PTR_GET(arg0->obj, AiObj);
     const char *node = NULL;
     s32 idx = 0;
 

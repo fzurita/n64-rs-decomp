@@ -20,8 +20,8 @@ typedef struct {
     u8 pad11[3];
     u32 name[4];
 } HalMaterialDesc;
-typedef struct { u8 pad[8]; void *obj; } ModelNode;
-typedef struct { u8 pad[0x1C]; ModelNode *node; } ModelInstRoot;
+typedef struct { u8 pad[8]; F5_PTR_CELL(void) obj; } ModelNode;
+typedef struct { u8 pad[0x1C]; F5_PTR_CELL(ModelNode) node; } ModelInstRoot;
 typedef struct {
     f32 x, y, z;
 } Vec3f;
@@ -39,13 +39,13 @@ typedef struct {
     f32 sphereScale;
 } ModelDef;
 typedef struct {
-    ModelDef *def;
+    F5_PTR_CELL(ModelDef) def;
     u8 pad04[0x24];
     u32 local;
 } ModelInst;
 typedef struct {
     SfxFrame frame;
-    ModelInst *inst;
+    F5_PTR_CELL(ModelInst) inst;
     Vec3f size;
     Color4 tint;
     f32 radius;
@@ -62,9 +62,9 @@ typedef struct {
     u8 flag;
 } SfxSpray;
 typedef struct {
-    Vec3f *dims;
-    Vec3f *pos;
-    Color4 *dir;
+    F5_PTR_CELL(Vec3f) dims;
+    F5_PTR_CELL(Vec3f) pos;
+    F5_PTR_CELL(Color4) dir;
     f32 grow;
     f32 invLife;
     f32 reserved14;
@@ -74,12 +74,12 @@ typedef struct {
 } SfxSprayParams;
 typedef struct {
     u32 f00;
-    SfxSpray *data;
+    F5_PTR_CELL(SfxSpray) data;
     u8 pad08[0x0E];
     u16 id;
 } GameObj;
 typedef struct {
-    void *view;
+    F5_PTR_CELL(void) view;
 } DrawMsgArgs;
 
 extern char k_str_gnrc_wtrspray[];
@@ -163,7 +163,7 @@ void quad_particle_palettes_init(void) {
     tex_hdr_relocate(data + 4, data + 4);
     newMat = hal_MaterialCreateAuto(&desc, data + 4, 0);
     heap_free(data);
-    hob_mesh_replace_material(inst->node->obj, mat, newMat);
+    hob_mesh_replace_material(F5_PTR_GET(F5_PTR_GET(inst->node, ModelNode)->obj, void), mat, newMat);
     hob_inst_destroy(inst);
     TexAnim_Play(TexAnim_Load(&k_str_waterwhite_1, k_str_gnrc_wtrspray_anm), 12.0f, 0);
     g_sfxWaterSpray = 1;
@@ -172,7 +172,7 @@ void quad_particle_palettes_init(void) {
 }
 
 s32 actor_water_spray_handler(GameObj *obj, u16 msg, void *data) {
-    SfxSpray *water = obj->data;
+    SfxSpray *water = F5_PTR_GET(obj->data, SfxSpray);
 
     switch (msg) {
     case MSG_CREATE: {
@@ -181,12 +181,12 @@ s32 actor_water_spray_handler(GameObj *obj, u16 msg, void *data) {
 
         if (g_ExpansionPakPresent == 0 && p->parentObj == 0xFFFF && (heap_largest_free_cell_size() < 0x4E20U || coldtbl_record_bytes_total() < 0x7530)) {
             water->ref = 0xFFFF;
-            water->inst = NULL;
+            F5_PTR_SET(water->inst, ModelInst, NULL);
             actor_destroy(obj->id);
             return 1;
         }
         water->objId = p->parentObj;
-        water->size = *p->dims;
+        water->size = *F5_PTR_GET(p->dims, Vec3f);
         big = water->size.x > water->size.y ? water->size.x : water->size.y;
         if (water->size.z > big) {
             big = water->size.z;
@@ -194,8 +194,8 @@ s32 actor_water_spray_handler(GameObj *obj, u16 msg, void *data) {
         water->type = (u8)p->type;
         switch (water->type) {
         case SFX_SPRAY_ATTACHED:
-            water->inst = hob_inst_create(k_str_wtrspray);
-            Model_SetDrawFlags(water->inst, NULL, 0x09010000, 0);
+            F5_PTR_SET(water->inst, ModelInst, hob_inst_create(k_str_wtrspray));
+            Model_SetDrawFlags(F5_PTR_GET(water->inst, ModelInst), NULL, 0x09010000, 0);
             water->frame = *Obj_GetFrame(water->objId);
             water->frame.pos.y = World_GetHeight(water->frame.pos.x, water->frame.pos.z, &g_HeightCache, NULL);
             water->frame.vel.x = water->frame.vel.y = water->frame.vel.z = 0.0f;
@@ -204,7 +204,7 @@ s32 actor_water_spray_handler(GameObj *obj, u16 msg, void *data) {
                 actor_destroy(obj->id);
                 return 1;
             }
-            water->radius = water->inst->def->sphereScale * big;
+            water->radius = F5_PTR_GET(F5_PTR_GET(water->inst, ModelInst)->def, ModelDef)->sphereScale * big;
             water->arc = (f32)fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) * 0.015625f));
             water->arcSpeed = water->size.y;
             water->arcHeight = (f32)fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) * 0.015625f));
@@ -214,9 +214,9 @@ s32 actor_water_spray_handler(GameObj *obj, u16 msg, void *data) {
         case SFX_SPRAY_RING:
         case SFX_SPRAY_SPLASH:
         case SFX_SPRAY_COLUMN:
-            water->inst = hob_inst_create_cloned_mesh(k_str_wtrspray);
-            Model_SetDrawFlags(water->inst, NULL, 0x09010000, 0);
-            water->frame.pos = *p->pos;
+            F5_PTR_SET(water->inst, ModelInst, hob_inst_create_cloned_mesh(k_str_wtrspray));
+            Model_SetDrawFlags(F5_PTR_GET(water->inst, ModelInst), NULL, 0x09010000, 0);
+            water->frame.pos = *F5_PTR_GET(p->pos, Vec3f);
             water->frame.fwd.x = 0.0f;
             water->frame.fwd.y = 0.0f;
             water->frame.fwd.z = 1.0f;
@@ -228,16 +228,16 @@ s32 actor_water_spray_handler(GameObj *obj, u16 msg, void *data) {
             water->rate = p->invLife;
             water->age = 0.0f;
             if (water->type == 3) {
-                water->tint = *p->dir;
+                water->tint = *F5_PTR_GET(p->dir, Color4);
             } else {
                 water->tint.c[0] = 0xFF;
                 water->tint.c[1] = 0xFF;
                 water->tint.c[2] = 0xFF;
                 water->tint.c[3] = 0xFF;
             }
-            hob_inst_tint_vertex_colors(water->inst, &water->tint);
+            hob_inst_tint_vertex_colors(F5_PTR_GET(water->inst, ModelInst), &water->tint);
             water->ref = 0xFFFF;
-            water->radius = water->inst->def->sphereScale * big;
+            water->radius = F5_PTR_GET(F5_PTR_GET(water->inst, ModelInst)->def, ModelDef)->sphereScale * big;
             if (water->type == 2 || water->type == 3) {
                 water->arcHeight = p->extra;
                 water->arc = math_scalar_util(water->size.y / water->arcHeight);
@@ -254,15 +254,15 @@ s32 actor_water_spray_handler(GameObj *obj, u16 msg, void *data) {
         if (water->ref != 0xFFFF) {
             List_Free(water->ref);
         }
-        if (water->inst != NULL) {
+        if (F5_PTR_GET(water->inst, ModelInst) != NULL) {
             switch (water->type) {
             case SFX_SPRAY_ATTACHED:
-                hob_inst_destroy(water->inst);
+                hob_inst_destroy(F5_PTR_GET(water->inst, ModelInst));
                 break;
             case SFX_SPRAY_RING:
             case SFX_SPRAY_SPLASH:
             case SFX_SPRAY_COLUMN:
-                hob_inst_destroy(water->inst);
+                hob_inst_destroy(F5_PTR_GET(water->inst, ModelInst));
                 break;
             }
         }
@@ -317,7 +317,7 @@ s32 actor_water_spray_handler(GameObj *obj, u16 msg, void *data) {
                 water->size.x += water->growth * water->rate * dt;
                 water->size.z += water->growth * water->rate * dt;
                 water->tint.c[3] = (u8)(255.0f - water->age * 255.0f);
-                hob_inst_tint_vertex_colors(water->inst, &water->tint);
+                hob_inst_tint_vertex_colors(F5_PTR_GET(water->inst, ModelInst), &water->tint);
                 if (water->type == 2 || water->type == 3) {
                     water->arc += water->arcSpeed * water->rate * dt;
                     water->size.y = __sinf(water->arc) * water->arcHeight;
@@ -353,16 +353,16 @@ s32 actor_water_spray_handler(GameObj *obj, u16 msg, void *data) {
             v.y = water->size.y * water->strength;
             v.z = water->size.z;
             if (water->strength > 0.0f) {
-                pose_to_mtx34_vec_scale(&water->inst->local, &water->frame, &v);
-                Model_Draw(args->view, water->inst, &water->frame, water->radius);
+                pose_to_mtx34_vec_scale(&F5_PTR_GET(water->inst, ModelInst)->local, &water->frame, &v);
+                Model_Draw(F5_PTR_GET(args->view, void), F5_PTR_GET(water->inst, ModelInst), &water->frame, water->radius);
             }
             break;
         }
         case SFX_SPRAY_RING:
         case SFX_SPRAY_SPLASH:
         case SFX_SPRAY_COLUMN:
-            pose_to_mtx34_vec_scale(&water->inst->local, &water->frame, &water->size);
-            Model_Draw(args->view, water->inst, &water->frame, water->radius);
+            pose_to_mtx34_vec_scale(&F5_PTR_GET(water->inst, ModelInst)->local, &water->frame, &water->size);
+            Model_Draw(F5_PTR_GET(args->view, void), F5_PTR_GET(water->inst, ModelInst), &water->frame, water->radius);
             break;
         }
         return 1;

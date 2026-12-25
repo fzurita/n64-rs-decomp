@@ -19,7 +19,7 @@ typedef struct SpeechSlot {
     u8 decState;
     u8 dec_pad2[0x2];
     u8 dmaQueue[0x18];
-    void *dmaMesgBuf[2];
+    F5_PTR_CELL(void) dmaMesgBuf[2];
     volatile u8 state;
     u8 vol;
     u8 pan;
@@ -28,7 +28,7 @@ typedef struct SpeechSlot {
     u8 pad_1205[3];
     u32 rate;
     s32 streamId;
-    s16 *buffer;
+    F5_PTR_CELL(s16) buffer;
     u32 bufferSamples;
     u8 stopCountdown;
     u8 auxVol;
@@ -135,13 +135,13 @@ s32 speech_player_play(u32 index, u32 rate, u32 prio, u8 vol, u8 pan, u8 span, u
                 s->span = span;
                 s->auxVol = auxVol;
                 s->rate = rate;
-                s->buffer = F5_PTR_GET(g_speechBuffer, s16);
+                F5_PTR_SET(s->buffer, s16, F5_PTR_GET(g_speechBuffer, s16));
                 s->bufferSamples = (((rate * 8) / 30 + 159) / 160) * 160;
                 osRecvMesg(&g_speechSem, NULL, 1);
                 audio_stream_slot_init(
                     s,
                     (F5_PTR_GET(g_speechBankEntries, u32)[index] & 0x00FFFFFFU) + g_speechBankRomBase,
-                    s->buffer,
+                    F5_PTR_GET(s->buffer, s16),
                     s->bufferSamples,
                     (void *)speech_player_dma_callback
                 );
@@ -228,7 +228,7 @@ void speech_player_timer_tick(void) {
                     gsm_start_playback(&g_speechSlots[i]);
                     if ((g_speechSlots[i].streamId = sndStreamAlloc(
                         g_speechSlots[i].prio,
-                        g_speechSlots[i].buffer,
+                        F5_PTR_GET(g_speechSlots[i].buffer, s16),
                         g_speechSlots[i].bufferSamples,
                         g_speechSlots[i].rate,
                         g_speechSlots[i].vol,

@@ -19,6 +19,7 @@ typedef struct ViFrameRecTbl {
     u32 slot_cpu_times[3];
     u32 slot_rdp_times[3];
 } ViFrameRecTbl;
+typedef void (*ViCbFn)(void);
 typedef struct ViColdTblState {
     s32 w;
     s32 h;
@@ -42,7 +43,7 @@ typedef struct ViColdTblState {
     volatile u8 rsp_task_state;
     volatile u8 rsp_task2_pending;
     u8 pad69[3];
-    void (*cbs[4])(void);
+    F5_FPTR_CELL(ViCbFn) cbs[4];
     u8 pad7c[0x14];
     volatile u8 f90;
     u8 f91;
@@ -99,7 +100,7 @@ typedef struct FbModeBlock {
     u32 words[0x14];
 } FbModeBlock;
 typedef struct {
-    void *fb[3];
+    F5_PTR_CELL(void) fb[3];
     u16 f0C[3];
     u8 state[3];
     u8 numBufs;
@@ -131,7 +132,7 @@ typedef struct {
 typedef struct {
     u8 kind;
     u8 pad[3];
-    void *ptr;
+    F5_PTR_CELL(void) ptr;
 } ViTaskPtrMsg;
 typedef struct SlotState {
     u8 pad[0x12];
@@ -424,8 +425,8 @@ void vi_framebuffer_best_slot_install_loop(void) {
         osYieldThread();
         g_vi_callback_start_time = (u32)osGetTime();
         for (i = 0; i < 4; i++) {
-            if (coldtbl_ptr.cbs[i] != 0) {
-                coldtbl_ptr.cbs[i]();
+            if (F5_FPTR_GET(coldtbl_ptr.cbs[i], ViCbFn) != NULL) {
+                F5_FPTR_GET(coldtbl_ptr.cbs[i], ViCbFn)();
             }
         }
         g_vi_callback_elapsed_ticks = (u32)osGetTime() - g_vi_callback_start_time;
@@ -890,7 +891,7 @@ void vi_slot_claim_dispatch(void) {
             coldtbl_ptr.f66 = 1;
             coldtbl_ptr.f65 = 1;
             g_vi_gfx_task_msg.kind = 1;
-            g_vi_gfx_task_msg.ptr = &vi_latch_cfg_entries;
+            F5_PTR_SET(g_vi_gfx_task_msg.ptr, void, &vi_latch_cfg_entries);
             osSendMesg(&ai_done_response_ring, &g_vi_gfx_task_msg, 0);
         }
     }
@@ -1043,9 +1044,6 @@ void rs3d_overlay_park_dispatch_daemon(void) {
     }
 }
 
-#ifdef PC_PORT
-#include "pc_gfx.h"
-#endif
 #define VI_TWEAK_FB_SLOT_SEL      0x01
 #define VI_TWEAK_GAMMA            0x02
 #define VI_TWEAK_DITHER_FILTER    0x04

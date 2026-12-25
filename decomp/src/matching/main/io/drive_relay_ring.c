@@ -12,13 +12,13 @@ typedef struct DmaReq {
 typedef struct {
     u32 transfer_size;
     s32 src_addr;
-    void *dst_addr;
+    F5_PTR_CELL(void) dst_addr;
 } SrcItem;
 typedef struct {
     u32 size;
     s32 src_addr;
-    void *dst_addr;
-    void *tail_mq;
+    F5_PTR_CELL(void) dst_addr;
+    F5_PTR_CELL(void) tail_mq;
     u8 is_tail;
     u8 pad11[3];
 } DriveRelayEntry;
@@ -86,13 +86,13 @@ s32 src_item_ring_enqueue_batch(SrcItem *items, s32 count, void *tail_mq) {
     for (i = 0; i < count; i++) {
         drive_relay_entry_entries[g_drive_relay_ring_tail_idx].size = items->transfer_size;
         drive_relay_entry_entries[g_drive_relay_ring_tail_idx].src_addr = items->src_addr;
-        drive_relay_entry_entries[g_drive_relay_ring_tail_idx].dst_addr = items->dst_addr;
+        F5_PTR_SET(drive_relay_entry_entries[g_drive_relay_ring_tail_idx].dst_addr, void, F5_PTR_GET(items->dst_addr, void));
         drive_relay_entry_entries[g_drive_relay_ring_tail_idx].is_tail = 0;
         g_drive_relay_ring_tail_idx = (g_drive_relay_ring_tail_idx + 1) % 256;
         items++;
     }
     drive_relay_entry_entries[g_drive_relay_ring_tail_idx].is_tail = 1;
-    drive_relay_entry_entries[g_drive_relay_ring_tail_idx].tail_mq = tail_mq;
+    F5_PTR_SET(drive_relay_entry_entries[g_drive_relay_ring_tail_idx].tail_mq, void, tail_mq);
     g_drive_relay_ring_tail_idx = (g_drive_relay_ring_tail_idx + 1) % 256;
 
     if (get_drive_dma_busy_flag() == 0) {

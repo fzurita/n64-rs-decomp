@@ -6,7 +6,7 @@ typedef struct {
     s32 b[8];
     s32 c[8];
     s32 count;
-    void *buf;
+    F5_PTR_CELL(void) buf;
     s32 buf_len;
 } OverlayDmaDesc;
 
@@ -30,8 +30,8 @@ s32 overlay_dma_load(OverlayDmaDesc *arg0) {
     for (i = 0; i < arg0->count; i++) {
         drive_dma_slot_request_then_remainder_pump(arg0->a[i], arg0->b[i], arg0->c[i]);
     }
-    if (arg0->buf != NULL) {
-        mem_fill_byte_fast(arg0->buf, 0, arg0->buf_len);
+    if (F5_PTR_GET(arg0->buf, void) != NULL) {
+        mem_fill_byte_fast(F5_PTR_GET(arg0->buf, void), 0, arg0->buf_len);
     }
     return 1;
 }

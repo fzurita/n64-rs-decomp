@@ -36,19 +36,19 @@ typedef struct {
 } Poly;
 typedef struct {
     u8 pad0[8];
-    Poly *polys;
+    F5_PTR_CELL(Poly) polys;
     s32 count;
 } PolyList;
 typedef struct {
     u8 pad0[0xC];
     u32 flags;
     u8 pad10[0x10];
-    PolyList *polyList;
-    Vtx8 *verts;
-    Vtx8 *norms;
+    F5_PTR_CELL(PolyList) polyList;
+    F5_PTR_CELL(Vtx8) verts;
+    F5_PTR_CELL(Vtx8) norms;
 } MeshObj;
 typedef struct {
-    char *name;
+    F5_PTR_CELL(char) name;
     u8 pad4[0x24];
     f32 m[3][3];
     Vec3f pos;
@@ -56,12 +56,12 @@ typedef struct {
 typedef struct {
     s16 objId;
     s16 kind;
-    ModelInst *inst;
-    MeshObj **wnd;
-    MeshObj **crmA;
-    MeshObj **crmB;
-    MeshObj **engMesh[2];
-    void *engVerts[2];
+    F5_PTR_CELL(ModelInst) inst;
+    F5_PTR_CELL(F5Ptr32) wnd;
+    F5_PTR_CELL(F5Ptr32) crmA;
+    F5_PTR_CELL(F5Ptr32) crmB;
+    F5_PTR_CELL(F5Ptr32) engMesh[2];
+    F5_PTR_CELL(void) engVerts[2];
     s16 engState[2];
     u8 pad28[4];
     f32 minSpeed;
@@ -69,14 +69,14 @@ typedef struct {
 } CraftFx;
 typedef struct {
     s32 hdr;
-    ModelInst *inst;
-    MeshObj **wnd;
-    MeshObj **crmA;
-    MeshObj **crmB;
-    MeshObj **engA;
-    MeshObj **engB;
-    Vtx8 *engVertsA;
-    Vtx8 *engVertsB;
+    F5_PTR_CELL(ModelInst) inst;
+    F5_PTR_CELL(F5Ptr32) wnd;
+    F5_PTR_CELL(F5Ptr32) crmA;
+    F5_PTR_CELL(F5Ptr32) crmB;
+    F5_PTR_CELL(F5Ptr32) engA;
+    F5_PTR_CELL(F5Ptr32) engB;
+    F5_PTR_CELL(Vtx8) engVertsA;
+    F5_PTR_CELL(Vtx8) engVertsB;
     u8 pad24[8];
     f32 minSpeed;
     f32 maxSpeed;
@@ -84,19 +84,19 @@ typedef struct {
 typedef struct {
     u16 id;
     u8 pad2[0x1A];
-    void *ptrs[2];
+    F5_PTR_CELL(void) ptrs[2];
 } CompData;
 typedef struct {
     u8 pad0[4];
-    CompData *data;
+    F5_PTR_CELL(CompData) data;
     u8 pad8[0xE];
     u16 selfId;
 } ObjArg;
 typedef struct {
     u8 pad0[4];
-    void *lodDist;
+    F5_PTR_CELL(void) lodDist;
     s32 flags;
-    void *inst;
+    F5_PTR_CELL(void) inst;
 } EntityObj;
 typedef struct {
     u8 pad0[0x24];
@@ -136,7 +136,7 @@ extern f32 hal_VecNormalizeTo(void *, void *);
 extern s32 string_compare_strlen_bound(const char *, const char *);
 extern void c_memcpy(void *, void *, s32);
 extern s32 sprintf(char *, const char *, ...);
-extern MeshObj **hob_inst_find_tag_by_name(ModelInst *, const char *);
+extern F5Ptr32 *hob_inst_find_tag_by_name(ModelInst *, const char *);
 extern void hob_mesh_replace_material(MeshObj *, u16, u16);
 extern s16 Rand_Next(void);
 extern u16 actor_list_add(u16, void *);
@@ -163,8 +163,8 @@ void Glow_MapCanopy(MeshObj *arg0, void *arg1, Vec3f *arg2) {
         g_GlowNormalKey[i] = 0xFFFF;
     }
 
-    count = arg0->polyList->count;
-    poly = arg0->polyList->polys;
+    count = F5_PTR_GET(arg0->polyList, PolyList)->count;
+    poly = F5_PTR_GET(F5_PTR_GET(arg0->polyList, PolyList)->polys, Poly);
     while (count > 0) {
         u32 info = poly->info;
         s32 n = 2;
@@ -186,7 +186,7 @@ void Glow_MapCanopy(MeshObj *arg0, void *arg1, Vec3f *arg2) {
             if (g_GlowNormalKey[nslot] != ni) {
                 Vtx8 *nrm;
                 g_GlowNormalKey[nslot] = ni;
-                nrm = &arg0->norms[ni];
+                nrm = &F5_PTR_GET(arg0->norms, Vtx8)[ni];
                 tmp.x = nrm->x;
                 tmp.y = nrm->y;
                 tmp.z = nrm->z;
@@ -200,7 +200,7 @@ void Glow_MapCanopy(MeshObj *arg0, void *arg1, Vec3f *arg2) {
             if (g_GlowDirKey[vslot] != vi) {
                 Vtx8 *vtx;
                 g_GlowDirKey[vslot] = vi;
-                vtx = &arg0->verts[vi];
+                vtx = &F5_PTR_GET(arg0->verts, Vtx8)[vi];
                 tmp.x = vtx->x * 0.00390625f;
                 tmp.y = vtx->y * 0.00390625f;
                 tmp.z = vtx->z * 0.00390625f;
@@ -238,8 +238,8 @@ void Glow_MapChrome(MeshObj *arg0, void *arg1, Vec3f *arg2) {
         g_GlowNormalKey[i] = 0xFFFF;
     }
 
-    count = arg0->polyList->count;
-    poly = arg0->polyList->polys;
+    count = F5_PTR_GET(arg0->polyList, PolyList)->count;
+    poly = F5_PTR_GET(F5_PTR_GET(arg0->polyList, PolyList)->polys, Poly);
     while (count > 0) {
         u32 info = poly->info;
         s32 n = 2;
@@ -251,8 +251,8 @@ void Glow_MapChrome(MeshObj *arg0, void *arg1, Vec3f *arg2) {
             n = 3;
         }
         while (n >= 0) {
-            Vtx8 *vtx = &arg0->verts[*vtxIdx];
-            Vtx8 *nrm = &arg0->norms[*normIdx];
+            Vtx8 *vtx = &F5_PTR_GET(arg0->verts, Vtx8)[*vtxIdx];
+            Vtx8 *nrm = &F5_PTR_GET(arg0->norms, Vtx8)[*normIdx];
             f32 dot2;
 
             v10.x = vtx->x * 0.00390625f;
@@ -291,7 +291,7 @@ void Glow_MapChrome(MeshObj *arg0, void *arg1, Vec3f *arg2) {
 
 void craft_thruster_fx_create(ModelInst *arg0, CraftFx *arg1, u16 arg2) {
     char nameBuf[16];
-    char *name = arg0->name;
+    char *name = F5_PTR_GET(arg0->name, char);
     s16 type;
     s32 i;
 
@@ -338,22 +338,22 @@ void craft_thruster_fx_create(ModelInst *arg0, CraftFx *arg1, u16 arg2) {
         return;
     }
 
-    arg1->inst = arg0;
-    arg1->wnd = hob_inst_find_tag_by_name(arg0, "wnd_a");
-    if (arg1->wnd != NULL) {
-        (*arg1->wnd)->flags &= ~8;
-        hob_mesh_replace_material(*arg1->wnd, 0xFFFF, g_GlowMaterial);
+    F5_PTR_SET(arg1->inst, ModelInst, arg0);
+    F5_PTR_SET(arg1->wnd, F5Ptr32, hob_inst_find_tag_by_name(arg0, "wnd_a"));
+    if (F5_PTR_GET(arg1->wnd, F5Ptr32) != NULL) {
+        F5_PTR_LOAD(F5_PTR_GET(arg1->wnd, F5Ptr32), MeshObj)->flags &= ~8;
+        hob_mesh_replace_material(F5_PTR_LOAD(F5_PTR_GET(arg1->wnd, F5Ptr32), MeshObj), 0xFFFF, g_GlowMaterial);
     }
 
-    arg1->crmA = NULL;
-    arg1->crmB = NULL;
+    F5_PTR_SET(arg1->crmA, F5Ptr32, NULL);
+    F5_PTR_SET(arg1->crmB, F5Ptr32, NULL);
     for (i = 0; i < 2; i++) {
-        arg1->engVerts[i] = heap_alloc(0x80, 0);
+        F5_PTR_SET(arg1->engVerts[i], void, heap_alloc(0x80, 0));
         sprintf(nameBuf, "eng_%c", i + 'a');
-        arg1->engMesh[i] = hob_inst_find_tag_by_name(arg0, nameBuf);
-        if (arg1->engMesh[i] != NULL) {
-            (*arg1->engMesh[i])->flags &= ~8;
-            c_memcpy(arg1->engVerts[i], (*arg1->engMesh[i])->verts, 0x80);
+        F5_PTR_SET(arg1->engMesh[i], F5Ptr32, hob_inst_find_tag_by_name(arg0, nameBuf));
+        if (F5_PTR_GET(arg1->engMesh[i], F5Ptr32) != NULL) {
+            F5_PTR_LOAD(F5_PTR_GET(arg1->engMesh[i], F5Ptr32), MeshObj)->flags &= ~8;
+            c_memcpy(F5_PTR_GET(arg1->engVerts[i], void), F5_PTR_GET(F5_PTR_LOAD(F5_PTR_GET(arg1->engMesh[i], F5Ptr32), MeshObj)->verts, Vtx8), 0x80);
         }
         arg1->engState[i] = 0;
     }
@@ -388,13 +388,13 @@ void craft_thruster_fx_create(ModelInst *arg0, CraftFx *arg1, u16 arg2) {
         arg1->maxSpeed = 4.5f;
         break;
     case GLOWCRAFT_KOELSCH:
-        arg1->crmA = hob_inst_find_tag_by_name(arg0, "crm_a");
-        if (arg1->crmA != NULL) {
-            (*arg1->crmA)->flags &= ~8;
+        F5_PTR_SET(arg1->crmA, F5Ptr32, hob_inst_find_tag_by_name(arg0, "crm_a"));
+        if (F5_PTR_GET(arg1->crmA, F5Ptr32) != NULL) {
+            F5_PTR_LOAD(F5_PTR_GET(arg1->crmA, F5Ptr32), MeshObj)->flags &= ~8;
         }
-        arg1->crmB = hob_inst_find_tag_by_name(arg0, "crm_b");
-        if (arg1->crmB != NULL) {
-            (*arg1->crmB)->flags &= ~8;
+        F5_PTR_SET(arg1->crmB, F5Ptr32, hob_inst_find_tag_by_name(arg0, "crm_b"));
+        if (F5_PTR_GET(arg1->crmB, F5Ptr32) != NULL) {
+            F5_PTR_LOAD(F5_PTR_GET(arg1->crmB, F5Ptr32), MeshObj)->flags &= ~8;
         }
         /* fallthrough */
     case GLOWCRAFT_T16:
@@ -418,34 +418,34 @@ void Glow_Draw(CraftGlowDraw *arg0, Vec3f *arg1, f32 arg2) {
     }
     amp = (u16)(t * 1024.0f + 1.0f);
 
-    if (arg0->wnd != NULL) {
-        Glow_MapCanopy(*arg0->wnd, arg0->inst->m, arg1);
+    if (F5_PTR_GET(arg0->wnd, F5Ptr32) != NULL) {
+        Glow_MapCanopy(F5_PTR_LOAD(F5_PTR_GET(arg0->wnd, F5Ptr32), MeshObj), F5_PTR_GET(arg0->inst, ModelInst)->m, arg1);
     }
 
-    if (arg0->crmA != NULL) {
+    if (F5_PTR_GET(arg0->crmA, F5Ptr32) != NULL) {
         if (g_FrontendActive != 0) {
-            pt.x = arg1->x - arg0->inst->pos.x;
-            pt.y = arg1->y - arg0->inst->pos.y;
-            pt.z = arg1->z - arg0->inst->pos.z;
-            pt.x = arg0->inst->pos.x + pt.x * 0.7f;
-            pt.y = arg0->inst->pos.y + pt.y * 0.7f;
-            pt.z = arg0->inst->pos.z + pt.z * 0.7f;
+            pt.x = arg1->x - F5_PTR_GET(arg0->inst, ModelInst)->pos.x;
+            pt.y = arg1->y - F5_PTR_GET(arg0->inst, ModelInst)->pos.y;
+            pt.z = arg1->z - F5_PTR_GET(arg0->inst, ModelInst)->pos.z;
+            pt.x = F5_PTR_GET(arg0->inst, ModelInst)->pos.x + pt.x * 0.7f;
+            pt.y = F5_PTR_GET(arg0->inst, ModelInst)->pos.y + pt.y * 0.7f;
+            pt.z = F5_PTR_GET(arg0->inst, ModelInst)->pos.z + pt.z * 0.7f;
         } else {
             pt = *arg1;
         }
-        Glow_MapChrome(*arg0->crmA, arg0->inst->m, &pt);
-        if (arg0->crmB != NULL) {
-            Glow_MapChrome(*arg0->crmB, arg0->inst->m, &pt);
+        Glow_MapChrome(F5_PTR_LOAD(F5_PTR_GET(arg0->crmA, F5Ptr32), MeshObj), F5_PTR_GET(arg0->inst, ModelInst)->m, &pt);
+        if (F5_PTR_GET(arg0->crmB, F5Ptr32) != NULL) {
+            Glow_MapChrome(F5_PTR_LOAD(F5_PTR_GET(arg0->crmB, F5Ptr32), MeshObj), F5_PTR_GET(arg0->inst, ModelInst)->m, &pt);
         }
     }
 
     if (g_RenderFrameCount & 1) {
-        if (arg0->engA != NULL) {
+        if (F5_PTR_GET(arg0->engA, F5Ptr32) != NULL) {
             s32 mod = amp;
-            Vtx8 *base = arg0->engVertsA;
+            Vtx8 *base = F5_PTR_GET(arg0->engVertsA, Vtx8);
             Vtx8 *src = base;
             u16 z = base->z;
-            Vtx8 *dst = (*arg0->engA)->verts;
+            Vtx8 *dst = F5_PTR_GET(F5_PTR_LOAD(F5_PTR_GET(arg0->engA, F5Ptr32), MeshObj)->verts, Vtx8);
 
             do {
                 src++;
@@ -455,12 +455,12 @@ void Glow_Draw(CraftGlowDraw *arg0, Vec3f *arg1, f32 arg2) {
             } while (src->z - base->z < 16);
         }
     } else {
-        if (arg0->engB != NULL) {
+        if (F5_PTR_GET(arg0->engB, F5Ptr32) != NULL) {
             s32 mod = amp;
-            Vtx8 *base = arg0->engVertsB;
+            Vtx8 *base = F5_PTR_GET(arg0->engVertsB, Vtx8);
             Vtx8 *src = base;
             u16 z = base->z;
-            Vtx8 *dst = (*arg0->engB)->verts;
+            Vtx8 *dst = F5_PTR_GET(F5_PTR_LOAD(F5_PTR_GET(arg0->engB, F5Ptr32), MeshObj)->verts, Vtx8);
 
             do {
                 src++;
@@ -473,30 +473,30 @@ void Glow_Draw(CraftGlowDraw *arg0, Vec3f *arg1, f32 arg2) {
 }
 
 s32 Glow_Handler(ObjArg *arg0, u16 arg1, u16 *arg2) {
-    CompData *data = arg0->data;
+    CompData *data = F5_PTR_GET(arg0->data, CompData);
     EntityObj *ent;
 
     switch (arg1) {
         case MSG_CREATE:
             data->id = *arg2;
-            ent = (EntityObj *)Obj_Get(data->id)->inst;
+            ent = (EntityObj *)F5_PTR_GET(Obj_Get(data->id)->inst, void);
             if (ent == NULL) {
                 actor_destroy(arg0->selfId);
                 return 1;
             }
-            craft_thruster_fx_create(ent, data, data->id);
-            ent->lodDist = &k_glow_lod_dists;
+            craft_thruster_fx_create((ModelInst *)ent, (CraftFx *)data, data->id);
+            F5_PTR_SET(ent->lodDist, void, &k_glow_lod_dists);
             actor_list_add(g_ObjListDrawOnly[0], arg0);
             break;
         case MSG_DESTROY: {
             s32 i;
             for (i = 0; i < 2; i++) {
-                heap_free(data->ptrs[i]);
+                heap_free(F5_PTR_GET(data->ptrs[i], void));
             }
             break;
         }
         case MSG_DRAW:
-            ent = (EntityObj *)Obj_Get(data->id)->inst;
+            ent = (EntityObj *)F5_PTR_GET(Obj_Get(data->id)->inst, void);
             if (ent != NULL) {
                 PhysObj *phys = Obj_GetFrame(data->id);
                 Vec3f pos;
@@ -504,7 +504,7 @@ s32 Glow_Handler(ObjArg *arg0, u16 arg1, u16 *arg2) {
                 pos.x = F5_PTR_GET(g_ViewCamera, GlobalShip)->pos.x;
                 pos.y = F5_PTR_GET(g_ViewCamera, GlobalShip)->pos.y;
                 pos.z = F5_PTR_GET(g_ViewCamera, GlobalShip)->pos.z;
-                Glow_Draw(data, &pos, speed);
+                Glow_Draw((CraftGlowDraw *)data, &pos, speed);
             }
             break;
     }

@@ -35,7 +35,7 @@ typedef struct {
     f32 radiusSq;
 } ModelDef;
 typedef struct {
-    ModelDef *def;
+    F5_PTR_CELL(ModelDef) def;
     u32 pad04;
     u16 flags;
     u8 pad0A[0x1E];
@@ -50,7 +50,7 @@ typedef struct {
     f32 sy;
     f32 sz;
     u8 pad_0x34[0x28];
-    char *modelName;
+    F5_PTR_CELL(char) modelName;
     u8 pad_0x60[0x30];
     s32 destroyType;
     f32 dstSx;
@@ -62,8 +62,8 @@ typedef struct {
     f32 y;
     f32 z;
     u8 pad_0x0c[0x24];
-    ModelInst *model;
-    ObjVars *vars;
+    F5_PTR_CELL(ModelInst) model;
+    F5_PTR_CELL(ObjVars) vars;
 } DestroyableModelObj;
 typedef struct {
     f32 x, y, z;
@@ -76,7 +76,7 @@ typedef struct {
     Vec3 euler;
     Vec3 scale;
     u8 pad34[0x28];
-    char *modelName;
+    F5_PTR_CELL(char) modelName;
     u8 pad60[0x0C];
     s32 health;
     s32 ev2;
@@ -97,8 +97,8 @@ typedef struct {
     Vec3 pos;
     u8 pad0C[0x18];
     Vec3 vel;
-    ModelInst *inst;
-    DestroyableActor *actor;
+    F5_PTR_CELL(ModelInst) inst;
+    F5_PTR_CELL(DestroyableActor) actor;
     f32 radius;
     u16 objNode;
     u16 targetNode;
@@ -112,9 +112,9 @@ typedef struct {
 } DestroyableVars;
 typedef struct {
     u32 pad00;
-    DestroyableVars *data;
-    void *frame;
-    ModelInst *inst;
+    F5_PTR_CELL(DestroyableVars) data;
+    F5_PTR_CELL(void) frame;
+    F5_PTR_CELL(ModelInst) inst;
     u32 pad10;
     u16 flags;
     u16 id;
@@ -124,7 +124,7 @@ typedef struct {
     u16 shooterId;
     u16 type;
     u16 damage;
-    Vec3 *pos;
+    F5_PTR_CELL(Vec3) pos;
 } ObjHitMsg;
 typedef struct {
     Vec3 pos;
@@ -275,12 +275,12 @@ u8 Cutscene_CreateTurret(GameObj *arg0, DestroyableModelObj *arg1) {
     char *name;
     f32 sx, sy, sz;
 
-    scale = arg1->model->def->scale;
-    hob_inst_destroy(arg1->model);
+    scale = F5_PTR_GET(F5_PTR_GET(arg1->model, ModelInst)->def, ModelDef)->scale;
+    hob_inst_destroy(F5_PTR_GET(arg1->model, ModelInst));
 
-    switch (arg1->vars->destroyType) {
+    switch (F5_PTR_GET(arg1->vars, ObjVars)->destroyType) {
         default:
-            name = arg1->vars->modelName;
+            name = F5_PTR_GET(F5_PTR_GET(arg1->vars, ObjVars)->modelName, char);
             break;
         case WRECK_BLD_A:
             name = "bld_a_dst";
@@ -295,28 +295,28 @@ u8 Cutscene_CreateTurret(GameObj *arg0, DestroyableModelObj *arg1) {
             name = "fueltnk_dst";
             break;
         case WRECK_NONE:
-            arg1->model = NULL;
+            F5_PTR_SET(arg1->model, ModelInst, NULL);
             return 0;
     }
 
-    arg0->inst = NULL;
-    arg1->model = hob_inst_create(name);
+    F5_PTR_SET(arg0->inst, ModelInst, NULL);
+    F5_PTR_SET(arg1->model, ModelInst, hob_inst_create(name));
     hal_MtxSetScale(
-        arg1->model->local,
-        (arg1->vars->dstSx != 0.0f) ? (arg1->vars->dstSx * 0.25f) : (arg1->vars->sx * scale),
-        (arg1->vars->dstSy != 0.0f) ? (arg1->vars->dstSy * 0.25f) : (arg1->vars->sy * scale),
-        (arg1->vars->dstSz != 0.0f) ? (arg1->vars->dstSz * 0.25f) : (arg1->vars->sz * scale)
+        F5_PTR_GET(arg1->model, ModelInst)->local,
+        (F5_PTR_GET(arg1->vars, ObjVars)->dstSx != 0.0f) ? (F5_PTR_GET(arg1->vars, ObjVars)->dstSx * 0.25f) : (F5_PTR_GET(arg1->vars, ObjVars)->sx * scale),
+        (F5_PTR_GET(arg1->vars, ObjVars)->dstSy != 0.0f) ? (F5_PTR_GET(arg1->vars, ObjVars)->dstSy * 0.25f) : (F5_PTR_GET(arg1->vars, ObjVars)->sy * scale),
+        (F5_PTR_GET(arg1->vars, ObjVars)->dstSz != 0.0f) ? (F5_PTR_GET(arg1->vars, ObjVars)->dstSz * 0.25f) : (F5_PTR_GET(arg1->vars, ObjVars)->sz * scale)
     );
-    sincos_rotate_buffer_scaled(arg1->model->local, arg1->vars->rx);
-    rot_matrix_angle_neg_call(arg1->model->local, arg1->vars->ry);
-    rot_matrix_angle_fill(arg1->model->local, arg1->vars->rz);
-    vec3_add_inplace(arg1->model->local, arg1->x, arg1->y, arg1->z);
+    sincos_rotate_buffer_scaled(F5_PTR_GET(arg1->model, ModelInst)->local, F5_PTR_GET(arg1->vars, ObjVars)->rx);
+    rot_matrix_angle_neg_call(F5_PTR_GET(arg1->model, ModelInst)->local, F5_PTR_GET(arg1->vars, ObjVars)->ry);
+    rot_matrix_angle_fill(F5_PTR_GET(arg1->model, ModelInst)->local, F5_PTR_GET(arg1->vars, ObjVars)->rz);
+    vec3_add_inplace(F5_PTR_GET(arg1->model, ModelInst)->local, arg1->x, arg1->y, arg1->z);
     actor_list_add(g_ObjListMisc, arg0);
     return 1;
 }
 
 s32 Destroyable_Handler(GameObj *obj, u16 msg, void *data) {
-    DestroyableVars *generic = obj->data;
+    DestroyableVars *generic = F5_PTR_GET(obj->data, DestroyableVars);
 
     switch (msg) {
     case MSG_CREATE: {
@@ -325,8 +325,8 @@ s32 Destroyable_Handler(GameObj *obj, u16 msg, void *data) {
         f32 big;
         u8 swap;
 
-        obj->frame = generic;
-        generic->actor = a;
+        F5_PTR_SET(obj->frame, void, generic);
+        F5_PTR_SET(generic->actor, DestroyableActor, a);
         generic->pos.x = a->pos.x;
         generic->pos.y = a->pos.y;
         generic->pos.z = a->pos.z;
@@ -334,30 +334,30 @@ s32 Destroyable_Handler(GameObj *obj, u16 msg, void *data) {
         generic->farTicks = 0;
         generic->isWreck = 0;
         generic->vel.x = generic->vel.y = generic->vel.z = 0.0f;
-        inst = hob_inst_create(a->modelName);
-        generic->inst = inst;
-        if (generic->actor->scale.y > generic->actor->scale.x) {
-            if (generic->actor->scale.z < generic->actor->scale.y) {
+        inst = hob_inst_create(F5_PTR_GET(a->modelName, char));
+        F5_PTR_SET(generic->inst, ModelInst, inst);
+        if (F5_PTR_GET(generic->actor, DestroyableActor)->scale.y > F5_PTR_GET(generic->actor, DestroyableActor)->scale.x) {
+            if (F5_PTR_GET(generic->actor, DestroyableActor)->scale.z < F5_PTR_GET(generic->actor, DestroyableActor)->scale.y) {
                 inst->flags |= 0x400;
-                big = generic->actor->scale.y;
+                big = F5_PTR_GET(generic->actor, DestroyableActor)->scale.y;
             } else {
                 inst->flags |= 0x800;
-                big = generic->actor->scale.z;
+                big = F5_PTR_GET(generic->actor, DestroyableActor)->scale.z;
             }
-        } else if (generic->actor->scale.x < generic->actor->scale.z) {
+        } else if (F5_PTR_GET(generic->actor, DestroyableActor)->scale.x < F5_PTR_GET(generic->actor, DestroyableActor)->scale.z) {
             inst->flags |= 0x800;
-            big = generic->actor->scale.z;
+            big = F5_PTR_GET(generic->actor, DestroyableActor)->scale.z;
         } else {
-            big = generic->actor->scale.x;
+            big = F5_PTR_GET(generic->actor, DestroyableActor)->scale.x;
         }
-        generic->radius = generic->inst->def->sphereScale * big;
+        generic->radius = F5_PTR_GET(F5_PTR_GET(generic->inst, ModelInst)->def, ModelDef)->sphereScale * big;
         if (g_InFrontend != 0) {
-            swap = Cutscene_SpawnTurretActor(a->modelName, NULL, &a->pos, generic->actor->wreck);
+            swap = Cutscene_SpawnTurretActor(F5_PTR_GET(a->modelName, char), NULL, &a->pos, F5_PTR_GET(generic->actor, DestroyableActor)->wreck);
         } else {
-            swap = (&generic->actor->health)[g_Difficulty] <= 0;
+            swap = (&F5_PTR_GET(generic->actor, DestroyableActor)->health)[g_Difficulty] <= 0;
         }
         if (swap == 0) {
-            pose_to_mtx34_vec_scale(generic->inst->local, &generic->pos, &a->scale);
+            pose_to_mtx34_vec_scale(F5_PTR_GET(generic->inst, ModelInst)->local, &generic->pos, &a->scale);
             generic->sideNode = actor_list_add(g_ObjListIds[a->side == 1 ? 6 : 8], obj);
             if (a->noTarget == 0) {
                 generic->targetNode = actor_list_add(g_ObjListIds[a->side == 1 ? 19 : (a->side == 0 ? 20 : 21)], obj);
@@ -371,23 +371,23 @@ s32 Destroyable_Handler(GameObj *obj, u16 msg, void *data) {
                 generic->radarNode = 0xFFFF;
             }
             generic->objNode = actor_list_add(g_ObjListSolid, obj);
-            obj->inst = generic->inst;
-            generic->inst->flags |= 0x20;
+            F5_PTR_SET(obj->inst, ModelInst, F5_PTR_GET(generic->inst, ModelInst));
+            F5_PTR_GET(generic->inst, ModelInst)->flags |= 0x20;
         } else {
             Cutscene_CreateTurret(obj, (DestroyableModelObj *)generic);
         }
-        Sfx_AttachCraftGlows(generic->glows, generic->inst);
+        Sfx_AttachCraftGlows(generic->glows, F5_PTR_GET(generic->inst, ModelInst));
         generic->hasGlows = 1;
         break;
     }
     case MSG_DESTROY:
-        generic->actor->objId = 0xFFFF;
+        F5_PTR_GET(generic->actor, DestroyableActor)->objId = 0xFFFF;
         if (generic->isWreck == 0) {
-            Map_AllocNode(generic->actor, &generic->actor->pos);
+            Map_AllocNode(F5_PTR_GET(generic->actor, DestroyableActor), &F5_PTR_GET(generic->actor, DestroyableActor)->pos);
         }
-        Sfx_FreeGlows(generic->glows, generic->inst);
-        if (generic->inst != NULL) {
-            hob_inst_destroy(generic->inst);
+        Sfx_FreeGlows(generic->glows, F5_PTR_GET(generic->inst, ModelInst));
+        if (F5_PTR_GET(generic->inst, ModelInst) != NULL) {
+            hob_inst_destroy(F5_PTR_GET(generic->inst, ModelInst));
         }
         break;
     case MSG_UPDATE:
@@ -401,18 +401,18 @@ s32 Destroyable_Handler(GameObj *obj, u16 msg, void *data) {
             }
         }
         if (generic->hasGlows != 0 && generic->glows[0] != 0xFF) {
-            Sfx_AnimateGlows(generic->glows, generic->inst, *(f32 *)data);
+            Sfx_AnimateGlows(generic->glows, F5_PTR_GET(generic->inst, ModelInst), *(f32 *)data);
         }
         break;
     case MSG_DRAW:
-        generic->hasGlows = Model_Draw(F5_PTR_LOAD(data, void), generic->inst, &generic->pos, generic->radius);
+        generic->hasGlows = Model_Draw(F5_PTR_LOAD(data, void), F5_PTR_GET(generic->inst, ModelInst), &generic->pos, generic->radius);
         if (generic->hasGlows != 0 && generic->glows[0] != 0xFF) {
-            model_flares_submit(generic->glows, generic->inst, data);
+            model_flares_submit(generic->glows, F5_PTR_GET(generic->inst, ModelInst), data);
         }
         break;
     case MSG_HIT: {
         ObjHitMsg *hit = (ObjHitMsg *)data;
-        DestroyableActor *a = generic->actor;
+        DestroyableActor *a = F5_PTR_GET(generic->actor, DestroyableActor);
         s32 *health = &a->health;
         Vec3 p;
         Vec3 p2;
@@ -424,16 +424,16 @@ s32 Destroyable_Handler(GameObj *obj, u16 msg, void *data) {
             if (a->playerProof == 0 || hit->shooterId != Player_GetObjId(0)) {
                 health[g_Difficulty] -= hit->damage;
             }
-            if (hit->pos != NULL) {
+            if (F5_PTR_GET(hit->pos, Vec3) != NULL) {
                 u8 debris = 0;
                 if (g_InFrontend == 0) {
                     if (g_LoopMode == 0) {
-                        fx_predict_position(hit->pos, NULL, &p, 0.2f);
+                        fx_predict_position(F5_PTR_GET(hit->pos, Vec3), NULL, &p, 0.2f);
                     } else {
-                        p = *hit->pos;
+                        p = *F5_PTR_GET(hit->pos, Vec3);
                     }
                 } else {
-                    p = *hit->pos;
+                    p = *F5_PTR_GET(hit->pos, Vec3);
                 }
                 switch (hit->type) {
                 case SHOT_BOMB:
@@ -476,10 +476,10 @@ s32 Destroyable_Handler(GameObj *obj, u16 msg, void *data) {
                 f32 size;
                 f32 life;
 
-                v = sqrtf(generic->inst->def->radiusSq);
-                coll_model_world_center_get(generic->inst, &center);
+                v = sqrtf(F5_PTR_GET(F5_PTR_GET(generic->inst, ModelInst)->def, ModelDef)->radiusSq);
+                coll_model_world_center_get(F5_PTR_GET(generic->inst, ModelInst), &center);
                 ion_spark_spawn(&center, v);
-                v = (hit->pos != NULL) ? ((WorldHit *)hit->pos)->impact : 1.0f;
+                v = (F5_PTR_GET(hit->pos, Vec3) != NULL) ? ((WorldHit *)F5_PTR_GET(hit->pos, Vec3))->impact : 1.0f;
                 if (v > 3.0f) {
                     c_memcpy(frame, generic, 0x30);
                     actor_local_to_world_pos(obj->id, &frame[9], NULL);
@@ -517,7 +517,7 @@ s32 Destroyable_Handler(GameObj *obj, u16 msg, void *data) {
                 if (v > 3.0f) {
                     v = 3.0f;
                 }
-                coll_model_world_center_get(generic->inst, &center);
+                coll_model_world_center_get(F5_PTR_GET(generic->inst, ModelInst), &center);
                 center.y = World_GetHeight(center.x, center.z, &g_HeightCache, NULL);
                 life = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 64.0f)) + 1.5);
                 size = (g_GameInfoFlags & 1) ? (v / 1.5f) : v;
@@ -532,7 +532,7 @@ s32 Destroyable_Handler(GameObj *obj, u16 msg, void *data) {
                     actor_list_remove(generic->targetNode, obj);
                 }
                 if (g_InFrontend == 0) {
-                    Actor_ApplyFlags(generic->actor->ev0, generic->actor->ev1, generic->actor->ev2, generic->actor->ev3, generic->actor->ev4, generic->actor->ev5);
+                    Actor_ApplyFlags(F5_PTR_GET(generic->actor, DestroyableActor)->ev0, F5_PTR_GET(generic->actor, DestroyableActor)->ev1, F5_PTR_GET(generic->actor, DestroyableActor)->ev2, F5_PTR_GET(generic->actor, DestroyableActor)->ev3, F5_PTR_GET(generic->actor, DestroyableActor)->ev4, F5_PTR_GET(generic->actor, DestroyableActor)->ev5);
                     Ai_CountMode1(obj);
                     actor_entry_mark_dead(obj);
                 }
@@ -544,7 +544,7 @@ s32 Destroyable_Handler(GameObj *obj, u16 msg, void *data) {
                     actor_destroy(obj->id);
                     return 1;
                 }
-                Sfx_FreeGlows(generic->glows, generic->inst);
+                Sfx_FreeGlows(generic->glows, F5_PTR_GET(generic->inst, ModelInst));
             }
         }
         if (hit->sourceId != 0xFFFF) {
@@ -554,18 +554,18 @@ s32 Destroyable_Handler(GameObj *obj, u16 msg, void *data) {
     }
     case MSG_NOTE: {
         ActorNote *note = (ActorNote *)data;
-        if ((u8)note->kind == 8 && (&generic->actor->health)[g_Difficulty] > 0) {
+        if ((u8)note->kind == 8 && (&F5_PTR_GET(generic->actor, DestroyableActor)->health)[g_Difficulty] > 0) {
             if (generic->targetNode != 0xFFFF) {
                 actor_list_remove(generic->targetNode, obj);
             }
-            if (generic->actor->noTarget == 0) {
+            if (F5_PTR_GET(generic->actor, DestroyableActor)->noTarget == 0) {
                 generic->targetNode = actor_list_add(g_ObjListIds[note->side == 1 ? 23 : 22], obj);
             }
             actor_list_remove(generic->sideNode, obj);
             generic->sideNode = actor_list_add(g_ObjListIds[note->side == 1 ? 7 : 9], obj);
             if (generic->radarNode != 0xFFFF) {
                 actor_list_remove(generic->radarNode, obj);
-                if (generic->actor->inRadarList != 0) {
+                if (F5_PTR_GET(generic->actor, DestroyableActor)->inRadarList != 0) {
                     generic->radarNode = actor_list_add(g_ObjListIds[note->side == 1 ? 13 : 12], obj);
                 }
             }
@@ -574,7 +574,7 @@ s32 Destroyable_Handler(GameObj *obj, u16 msg, void *data) {
     }
     case MSG_QUERY:
         ((ActorQuery *)data)->type = 0x14;
-        ((ActorQuery *)data)->health = (&generic->actor->health)[g_Difficulty];
+        ((ActorQuery *)data)->health = (&F5_PTR_GET(generic->actor, DestroyableActor)->health)[g_Difficulty];
         return 1;
     }
     return 1;

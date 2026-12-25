@@ -15,8 +15,8 @@ typedef enum CraftCollisionResult {
 typedef struct {
     u16 duration;
     u16 stepCount;
-    u16 *onPulse;
-    u16 *offPulse;
+    F5_PTR_CELL(u16) onPulse;
+    F5_PTR_CELL(u16) offPulse;
 } RumbleParams;
 typedef struct {
     f32 x;
@@ -127,14 +127,14 @@ typedef struct {
     u8 pad6[0x10 - 6];
     Vec3f pos;
     u8 pad1C[0xC0 - 0x1C];
-    void *targetCam;
+    F5_PTR_CELL(void) targetCam;
     u8 padC4[0xD8 - 0xC4];
     f32 rollOffset;
     u8 padDC[0x3E0 - 0xDC];
 } CamState;
 typedef struct {
     u32 id;
-    CamState *cam;
+    F5_PTR_CELL(CamState) cam;
     u8 pad8[0x144 - 8];
 } Viewport;
 typedef struct {
@@ -172,7 +172,7 @@ typedef struct {
 } NodeA1148;
 typedef struct {
     u32 count;
-    NodeA1148 **items;
+    F5_PTR_CELL(F5Ptr32) items;
 } NodeList;
 typedef struct {
     u8 pad0[0x10];
@@ -327,7 +327,7 @@ typedef struct {
     f32 shield_t;
 } CraftDamageVars;
 typedef struct {
-    CraftModel *model;
+    F5_PTR_CELL(CraftModel) model;
     ObjBody body;
     u8 zones[0x80];
     u16 craftType;
@@ -445,7 +445,7 @@ typedef struct {
     u8 pad_0[0x4];
     u16 shotType;
     u16 damage;
-    Vec3f *hitPos;
+    F5_PTR_CELL(Vec3f) hitPos;
 } CraftHitMsg;
 typedef struct {
     s32 a;
@@ -610,8 +610,8 @@ void craft_rumble_effects_init(CraftRumbleInit *arg0) {
     for (i = 0; i < 13; i++) {
         g_CraftFFParams[i].duration = g_craft_rumble_duration[arg0->player];
         g_CraftFFParams[i].stepCount = g_craft_rumble_step_count[arg0->player];
-        g_CraftFFParams[i].onPulse = g_CraftRumbleOnTable[i];
-        g_CraftFFParams[i].offPulse = g_CraftRumbleOffTable[i];
+        F5_PTR_SET(g_CraftFFParams[i].onPulse, u16, g_CraftRumbleOnTable[i]);
+        F5_PTR_SET(g_CraftFFParams[i].offPulse, u16, g_CraftRumbleOffTable[i]);
         f1 = g_craft_rumble_on_pulse[i];
         f2 = g_craft_rumble_off_pulse[i];
         for (j = 0; j < g_craft_rumble_step_count[arg0->player]; j++) {
@@ -1167,7 +1167,7 @@ NodeA1148 *Craft_FindCheckpoint(Vec3f *arg0) {
     f32 d;
 
     for (i = 0; i < F5_PTR_GET(g_TrigGrid, NodeList)->count; i++) {
-        node = F5_PTR_GET(g_TrigGrid, NodeList)->items[i];
+        node = F5_PTR_IDX_LOAD(F5_PTR_GET(F5_PTR_GET(g_TrigGrid, NodeList)->items, F5Ptr32), i, NodeA1148);
         if (node->type == 2) {
             if ((node->f60 == 0 || g_ScriptFlags[node->f60 - 1] != 0) &&
                 (node->f64 == 0 || g_GameCounters[node->f64 - 1] >= node->f68)) {
@@ -1294,18 +1294,18 @@ void Craft_Explode(CraftExplodeSlot *arg0, u8 arg1) {
         arg0->timer = 0.5f;
         actor_entry_mark_dead(Obj_Get(arg0->obj_id));
         arg0->roll_rate = 0;
-        cam = g_Viewports[arg0->player].cam;
+        cam = F5_PTR_GET(g_Viewports[arg0->player].cam, CamState);
         diff.x = arg0->pos.x - cam->pos.x;
         diff.y = arg0->pos.y - cam->pos.y;
         diff.z = arg0->pos.z - cam->pos.z;
         dist = vec3_length(&diff);
-        if (g_Viewports[arg0->player].cam->mode == 3 ||
+        if (F5_PTR_GET(g_Viewports[arg0->player].cam, CamState)->mode == 3 ||
             ((cam->flags & 0x10) == 0 && cam->mode == 2 && dist < 0.75f)) {
             Camera_StartExplodeView(arg0);
         } else if (cam != &g_TrackCameraDeath[arg0->player]) {
             if ((cam->flags & 0x10) == 0) {
                 Camera_StartExplodeView(arg0);
-            } else if (cam->camType != 4 || cam->targetCam != &g_TrackCameraDeath[arg0->player]) {
+            } else if (cam->camType != 4 || F5_PTR_GET(cam->targetCam, void) != &g_TrackCameraDeath[arg0->player]) {
                 Camera_StartExplodeView(arg0);
             }
         }
@@ -1589,17 +1589,17 @@ void Craft_UpdateCrashed(CraftCrashedObj *arg0, f32 arg1) {
         if (arg0->craft_type == 5) { set_sc(&scale, 0.021875f); } else { set_sc(&scale, 0.0125f); }
         hal_MtxMul(o2, &scale, (void *)(arg0->model + 0x28));
         g_PlayerEulerAngles[arg0->player].euler = arg0->angles;
-        cam = g_Viewports[arg0->player].cam;
+        cam = F5_PTR_GET(g_Viewports[arg0->player].cam, CamState);
         if (cam->mode == 4) {
             if (cam->rollOffset < 0.0f) {
                 cam->rollOffset += 0.5f;
                 if (cam->rollOffset > 0.0f) {
-                    g_Viewports[arg0->player].cam->rollOffset = 0.0f;
+                    F5_PTR_GET(g_Viewports[arg0->player].cam, CamState)->rollOffset = 0.0f;
                 }
             } else {
                 cam->rollOffset -= 0.5f;
                 if (cam->rollOffset < 0.0f) {
-                    g_Viewports[arg0->player].cam->rollOffset = 0.0f;
+                    F5_PTR_GET(g_Viewports[arg0->player].cam, CamState)->rollOffset = 0.0f;
                 }
             }
         }
@@ -1808,7 +1808,7 @@ void Craft_Fly(CraftVars *cv, f32 dt) {
         pitchIn = 0.0f;
     }
 
-    if (g_Viewports[cv->player].cam->mode == 2 || g_Viewports[cv->player].cam->mode == 3) {
+    if (F5_PTR_GET(g_Viewports[cv->player].cam, CamState)->mode == 2 || F5_PTR_GET(g_Viewports[cv->player].cam, CamState)->mode == 3) {
         turnIn *= 0.85f;
         pitchIn *= 0.85f;
     }
@@ -1829,7 +1829,7 @@ void Craft_Fly(CraftVars *cv, f32 dt) {
         g_WarningTimer -= dt;
     }
 
-    if (g_PlayerDying != 0 && (g_Viewports[cv->player].cam->flags & 0x80)) {
+    if (g_PlayerDying != 0 && (F5_PTR_GET(g_Viewports[cv->player].cam, CamState)->flags & 0x80)) {
         return;
     }
 
@@ -2276,7 +2276,7 @@ void Craft_Fly(CraftVars *cv, f32 dt) {
         } else {
             Mtx_SetUniformScale(&scaleMtx, 0.0125f);
         }
-        hal_MtxMul(om, &scaleMtx, &cv->model->local);
+        hal_MtxMul(om, &scaleMtx, &F5_PTR_GET(cv->model, CraftModel)->local);
         {
             u8 *base = (u8 *)&g_Players[0].angles;
             *(Vec3f *)(base + cv->player * (s32)sizeof(PlayerCraft)) = cv->angles;
@@ -2330,7 +2330,7 @@ void Craft_OnHit(void *arg0, CraftHitMsg *arg1) {
     s32 temp_v0;
     Vec3f *temp_s2;
 
-    temp_s2 = arg1->hitPos;
+    temp_s2 = F5_PTR_GET(arg1->hitPos, Vec3f);
     if (g_PlayerDying == 0 && g_MissionOver == 0) {
         temp_a0 = *(s32 *)((s8 *)arg0 + 0xB8);
         if (!(g_GameInfo.playerCtrlFlags[temp_a0] & 0x800000) && !(g_Players[temp_a0].statusFlags & 0x78)) {

@@ -6,8 +6,8 @@
 typedef struct {
     u16 duration;
     u16 count;
-    u16 *on_table;
-    u16 *off_table;
+    F5_PTR_CELL(u16) on_table;
+    F5_PTR_CELL(u16) off_table;
 } PadRampSpec;
 typedef struct {
     u8 pfs[0x68];
@@ -17,7 +17,7 @@ typedef struct {
     u8 motor_active;
     u8 state_flags;
     u8 pad6D[3];
-    PadRampSpec *ramp;
+    F5_PTR_CELL(PadRampSpec) ramp;
     f32 phase_timer;
     f32 on_dur;
     f32 off_dur;
@@ -101,19 +101,19 @@ void pad_motor_ramp_tick_all_channels(void) {
     s32 i;
     for (i = 0; i < 4; i++) {
         if (pad_record_entries[i].motor_active != 0) {
-            PadRampSpec *ramp = pad_record_entries[i].ramp;
+            PadRampSpec *ramp = F5_PTR_GET(pad_record_entries[i].ramp, PadRampSpec);
             if (pad_record_entries[i].ramp_elapsed < (f32)ramp->duration && !(pad_record_entries[i].state_flags & 2)) {
                 f32 pos = (pad_record_entries[i].ramp_elapsed / (f32)ramp->duration) * (f32)ramp->count;
                 s32 idx = ftoi_trunc(pos);
                 s32 last;
                 f32 frac = pos - (f32)idx;
-                last = pad_record_entries[i].ramp->count - 1;
+                last = F5_PTR_GET(pad_record_entries[i].ramp, PadRampSpec)->count - 1;
                 if (idx >= last) {
-                    pad_record_entries[i].on_dur = (f32)pad_record_entries[i].ramp->on_table[last];
-                    pad_record_entries[i].off_dur = (f32)pad_record_entries[i].ramp->off_table[last];
+                    pad_record_entries[i].on_dur = (f32)F5_PTR_GET(F5_PTR_GET(pad_record_entries[i].ramp, PadRampSpec)->on_table, u16)[last];
+                    pad_record_entries[i].off_dur = (f32)F5_PTR_GET(F5_PTR_GET(pad_record_entries[i].ramp, PadRampSpec)->off_table, u16)[last];
                 } else {
-                    pad_record_entries[i].on_dur = (f32)pad_record_entries[i].ramp->on_table[idx] * (1.0f - frac) + (f32)pad_record_entries[i].ramp->on_table[idx + 1] * frac;
-                    pad_record_entries[i].off_dur = (f32)pad_record_entries[i].ramp->off_table[idx] * (1.0f - frac) + (f32)pad_record_entries[i].ramp->off_table[idx + 1] * frac;
+                    pad_record_entries[i].on_dur = (f32)F5_PTR_GET(F5_PTR_GET(pad_record_entries[i].ramp, PadRampSpec)->on_table, u16)[idx] * (1.0f - frac) + (f32)F5_PTR_GET(F5_PTR_GET(pad_record_entries[i].ramp, PadRampSpec)->on_table, u16)[idx + 1] * frac;
+                    pad_record_entries[i].off_dur = (f32)F5_PTR_GET(F5_PTR_GET(pad_record_entries[i].ramp, PadRampSpec)->off_table, u16)[idx] * (1.0f - frac) + (f32)F5_PTR_GET(F5_PTR_GET(pad_record_entries[i].ramp, PadRampSpec)->off_table, u16)[idx + 1] * frac;
                 }
                 pad_record_entries[i].ramp_elapsed += vi_time_ratio_sample();
             } else {
@@ -183,7 +183,7 @@ s32 pad_press_record_author(u8 pad_idx, void *ramp_ptr) {
         recs = pad_record_entries;
         recs[pad_idx].motor_active = 1;
         recs[pad_idx].state_flags = 1;
-        recs[pad_idx].ramp = (PadRampSpec *)ramp_ptr;
+        F5_PTR_SET(recs[pad_idx].ramp, PadRampSpec, (PadRampSpec *)ramp_ptr);
         recs[pad_idx].phase_timer = 0;
         recs[pad_idx].ramp_elapsed = 0;
         recs[pad_idx].sync_latch_id = (*(s32 *)(&g_pad_motor_seq_id_counter))++;

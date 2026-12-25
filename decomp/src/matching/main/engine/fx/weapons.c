@@ -9,7 +9,7 @@ typedef struct {
 } Vec3f;
 typedef struct {
     Vec3f scale;
-    void *frame;
+    F5_PTR_CELL(void) frame;
     f32 speed;
     s32 type;
     u16 owner;
@@ -32,8 +32,8 @@ typedef struct {
     u16 laserPlayer[4];
 } DamageTable;
 typedef struct { u8 pad[0xC]; u32 flags; } WeaponHalObject;
-typedef struct { u8 pad[0x10]; WeaponHalObject *obj; } WeaponModelRoot;
-typedef struct { u8 pad[0x10]; WeaponModelRoot *root; } WeaponModelDef;
+typedef struct { u8 pad[0x10]; F5_PTR_CELL(WeaponHalObject) obj; } WeaponModelRoot;
+typedef struct { u8 pad[0x10]; F5_PTR_CELL(WeaponModelRoot) root; } WeaponModelDef;
 typedef struct {
     u16 listId;
     u16 node;
@@ -45,7 +45,7 @@ typedef struct {
 } RaySrc;
 typedef struct {
     u8 pad0[0xC];
-    void *model;
+    F5_PTR_CELL(void) model;
 } Entity;
 typedef struct {
     u8 pad0[0xC];
@@ -57,7 +57,7 @@ typedef struct {
     f32 radius;
     s16 flags;
     s16 pad12;
-    void *palette;
+    F5_PTR_CELL(void) palette;
     s8 colour;
     s8 colour2;
     s16 pad1A;
@@ -120,7 +120,7 @@ u16 weapon_fire_projectile(s32 arg0, u16 arg1, void *arg2, Vec3f *arg3, s32 arg4
     }
 
     p.speed = arg5;
-    p.frame = arg2;
+    F5_PTR_SET(p.frame, void, arg2);
     p.type = arg0;
     p.owner = arg1;
     p.target = arg4;
@@ -252,7 +252,7 @@ void weapons_init(void) {
     for (i = 0; i < 15; i++) {
         if (F5_PTR_GET(k_weapon_model_names[i], void) != NULL) {
             F5_PTR_SET(g_weapon_models[i], WeaponModelDef, hob_model_find_simple(F5_PTR_GET(k_weapon_model_names[i], void)));
-            F5_PTR_GET(g_weapon_models[i], WeaponModelDef)->root->obj->flags |= 0x10000;
+            F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(g_weapon_models[i], WeaponModelDef)->root, WeaponModelRoot)->obj, WeaponHalObject)->flags |= 0x10000;
         } else {
             F5_PTR_SET(g_weapon_models[i], WeaponModelDef, NULL);
         }
@@ -292,7 +292,7 @@ u16 Weapon_FindTargetAhead(RaySrc *arg0, f32 arg1, u16 arg2, u16 arg3, WorldHit 
     scaled.z = arg0->dir.z * arg1;
     for (cur = actor_list_iter_begin(arg3, &iter); cur != 0xFFFF; cur = List_Next(&iter)) {
         if (arg2 == 0xFFFF || arg2 != cur) {
-            void *col = Obj_Get(cur)->model;
+            void *col = F5_PTR_GET(Obj_Get(cur)->model, void);
             if (col != NULL && coll_ray_vs_model(col, arg0, &scaled, arg4) != 0) {
                 if (arg4->dist < bestDist) {
                     bestDist = arg4->dist;
@@ -314,7 +314,7 @@ u16 Weapon_FindTargetNear(RaySrc *arg0, u16 arg1, f32 arg2, u16 arg3, u16 arg4, 
     scaled.z = arg0->dir.z * arg2;
     for (cur = actor_list_iter_begin(arg4, &iter); cur != 0xFFFF; cur = List_Next(&iter)) {
         if (cur != arg1 && (arg3 == 0xFFFF || arg3 != cur)) {
-            void *col = Obj_Get(cur)->model;
+            void *col = F5_PTR_GET(Obj_Get(cur)->model, void);
             if (col != NULL && coll_ray_vs_model(col, arg0, &scaled, arg5) != 0) {
                 return cur;
             }
@@ -333,7 +333,7 @@ void Shockwave_Spawn(Vec3f *arg0) {
     sp.x = arg0->x;
     sp.y = arg0->y - 1.0f;
     sp.z = arg0->z;
-    sp.palette = F5_PTR_GET(g_weapon_lights_pal, void);
+    F5_PTR_SET(sp.palette, void, F5_PTR_GET(g_weapon_lights_pal, void));
     sp.colour2 = 0x10;
     sp.radius = 6.0f;
     sp.colour = 0;
@@ -348,7 +348,7 @@ void Shockwave_SpawnType(Vec3f *arg0, s8 arg1) {
     sp.y = arg0->y - 1.0f;
     sp.z = arg0->z;
     sp.colour = arg1;
-    sp.palette = F5_PTR_GET(g_weapon_lights_pal, void);
+    F5_PTR_SET(sp.palette, void, F5_PTR_GET(g_weapon_lights_pal, void));
     sp.colour2 = arg1 + 0x10;
     sp.radius = 6.0f;
     sp.flags = 0x300;
@@ -372,7 +372,7 @@ s32 Missile_FindTarget(Mover *arg0, s32 arg1, Vec3f *arg2, u16 arg3) {
     }
     for (cur = actor_list_iter_begin(arg3, &iter); cur != 0xFFFF; cur = List_Next(&iter)) {
         if (arg0->selfId != cur) {
-            void *col = Obj_Get(cur)->model;
+            void *col = F5_PTR_GET(Obj_Get(cur)->model, void);
             if (col != NULL && coll_ray_vs_model(col, &arg0->pos, &g_MissileRayDelta, &g_MissileRayHit) != 0) {
                 arg2->x = g_MissileRayHit.hitPos.x;
                 arg2->y = g_MissileRayHit.hitPos.y;

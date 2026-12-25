@@ -2,15 +2,17 @@
 #include "types.h"
 #include "f5_fpu_intrinsics.h"
 
+typedef void (*LevelVoidFn)(void);
+typedef void (*LevelUpdateFn)(f32);
 typedef struct {
-    void (*fn)(void);
+    F5_FPTR_CELL(LevelVoidFn) fn;
     u8 pad[0x0C];
 } FnEntry;
 typedef struct {
-    void (*f0)(void);
-    void (*f4)(void);
-    void (*f8)(void);
-    void (*fc)(f32);
+    F5_FPTR_CELL(LevelVoidFn) f0;
+    F5_FPTR_CELL(LevelVoidFn) f4;
+    F5_FPTR_CELL(LevelVoidFn) f8;
+    F5_FPTR_CELL(LevelUpdateFn) fc;
 } LevelFuncs;
 typedef struct { u16 f0; u16 f2; s16 f4; u16 f6; s32 f8; u8 pad[4]; } MsgDmg;
 typedef struct { u16 f0; s16 f2; s32 f4; } MsgHealth;
@@ -29,7 +31,7 @@ typedef struct {
 } ObjRef;
 typedef struct { u8 pad[6]; u16 f6; } ObjBase;
 typedef struct { u8 pad[0x4C]; f32 f4C; f32 f50; u8 pad2[0xBE]; u8 f112; } AiActor;
-typedef struct { u8 pad[0x10]; AiActor *f10; u8 pad14[2]; u16 f16; } ObjWrap;
+typedef struct { u8 pad[0x10]; F5_PTR_CELL(AiActor) f10; u8 pad14[2]; u16 f16; } ObjWrap;
 typedef struct { u8 pad[5]; u8 bonusBits; u8 objectiveBits; } MissionGameState;
 typedef struct {
     f32 x;
@@ -79,19 +81,19 @@ extern void Speech_Queue(s32, u8, f32, s16);
 extern MissionGameState g_GameState;
 
 void Level_CallInit(void) {
-    g_LevelFuncs[g_CurrentLevelId].f0();
+    F5_FPTR_GET(g_LevelFuncs[g_CurrentLevelId].f0, LevelVoidFn)();
 }
 
 void Level_CallStart(void) {
-    g_LevelFuncs[g_CurrentLevelId].f4();
+    F5_FPTR_GET(g_LevelFuncs[g_CurrentLevelId].f4, LevelVoidFn)();
 }
 
 void Level_CallEnd(void) {
-    g_LevelFuncs[g_CurrentLevelId].f8();
+    F5_FPTR_GET(g_LevelFuncs[g_CurrentLevelId].f8, LevelVoidFn)();
 }
 
 void Level_CallUpdate(f32 arg0) {
-    g_LevelFuncs[g_CurrentLevelId].fc(arg0);
+    F5_FPTR_GET(g_LevelFuncs[g_CurrentLevelId].fc, LevelUpdateFn)(arg0);
 }
 
 s32 Script_DamageActor(const char *arg0, s32 arg1) {
@@ -108,8 +110,8 @@ s32 Script_DamageActor(const char *arg0, s32 arg1) {
             dmg.f8 = 0;
             actor_send_msg(obj->f6, 5, &dmg);
             w = Obj_Get(obj->f6);
-            if (w->f10 != NULL) {
-                res = ai_get_hp(Obj_Get(obj->f6)->f10);
+            if (F5_PTR_GET(w->f10, AiActor) != NULL) {
+                res = ai_get_hp(F5_PTR_GET(Obj_Get(obj->f6)->f10, AiActor));
             } else {
                 MsgHealth h;
                 h.f0 = 0xFFFF;
@@ -329,7 +331,7 @@ s32 Script_ActorFollowPathA(s32 arg0, s32 arg1) {
     if (temp_v0_2 != NULL && temp_v0_2->f6 != 0xFFFF) {
         temp_v0 = Actor_Find((const void *)arg1);
         if (temp_v0 != NULL) {
-            temp_a0 = Obj_Get(temp_v0_2->f6)->f10;
+            temp_a0 = F5_PTR_GET(Obj_Get(temp_v0_2->f6)->f10, AiActor);
             if (temp_a0 != NULL) {
                 if (temp_a0->f112 == 1) {
                     var_f4 = temp_a0->f4C;
@@ -350,7 +352,7 @@ s32 Script_ActorFollowPathB(const char *arg0, const char *arg1) {
     if (a != NULL && a->f6 != 0xFFFF) {
         ObjBase *b = Actor_Find(arg1);
         if (b != NULL) {
-            AiActor *p = Obj_Get(a->f6)->f10;
+            AiActor *p = F5_PTR_GET(Obj_Get(a->f6)->f10, AiActor);
             if (p != NULL && p->f112 == 1) {
                 f32 t = p->f4C;
                 f32 s = p->f50;
@@ -366,7 +368,7 @@ s32 Script_GetActorHealth(const char *arg0) {
     ActorHealthRef *obj = Actor_Find(arg0);
     if (obj != NULL) {
         if (obj->f6 != 0xFFFF) {
-            void *ai = Obj_Get(obj->f6)->f10;
+            void *ai = F5_PTR_GET(Obj_Get(obj->f6)->f10, AiActor);
             if (ai != NULL) {
                 return ai_get_hp(ai);
             }
@@ -388,7 +390,7 @@ s32 Script_GetActorHealth(const char *arg0) {
 f32 Script_GetActorAiValue(s32 arg0) {
     ObjBase *p = Actor_Find((const void *)arg0);
     if (p != NULL && p->f6 != 0xFFFF) {
-        void *ai = Obj_Get(p->f6)->f10;
+        void *ai = F5_PTR_GET(Obj_Get(p->f6)->f10, AiActor);
         if (ai != NULL) {
             return ai_get_hp_percent((s32)ai);
         }

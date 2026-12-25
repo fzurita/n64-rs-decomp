@@ -24,8 +24,8 @@ typedef struct {
     f32 gravityScale;
     f32 bounceScale;
     s32 childHandler;
-    void *frames;
-    void *colors;
+    F5_PTR_CELL(void) frames;
+    F5_PTR_CELL(void) colors;
     u8 numFrames;
     u8 numColors;
     u16 pad6e;
@@ -55,7 +55,7 @@ typedef struct {
 typedef struct {
     Frame frame;
     Vec3f vel;
-    ModelInst *inst;
+    F5_PTR_CELL(ModelInst) inst;
     Vec3f axis;
     f32 spin;
     f32 age;
@@ -67,21 +67,21 @@ typedef struct {
     s16 smoke;
 } SfxDebris;
 typedef struct {
-    Vec3f *pos;
-    Vec3f *vel;
+    F5_PTR_CELL(Vec3f) pos;
+    F5_PTR_CELL(Vec3f) vel;
     f32 smokeA;
     f32 smokeB;
     f32 scale;
 } SfxDebrisParams;
 typedef struct {
     u32 f00;
-    SfxDebris *data;
-    Frame *frame;
+    F5_PTR_CELL(SfxDebris) data;
+    F5_PTR_CELL(Frame) frame;
     u8 pad0C[0x0A];
     u16 id;
 } GameObj;
 typedef struct {
-    void *view;
+    F5_PTR_CELL(void) view;
 } DrawMsgArgs;
 
 extern u8 g_explo_texmat_ids[];
@@ -115,18 +115,18 @@ u16 debris_trail_emitter_create(u16 arg0, void *arg1, f32 arg2, f32 arg3, f32 ar
     f32 zero;
 
     particle_emitter_cfg_init(&p, arg1, 0);
-    p.frames = g_explo_texmat_ids;
+    F5_PTR_SET(p.frames, void, g_explo_texmat_ids);
     p.numFrames = 11;
     p.pad6e = 0x1E00;
     p.numColors = 16;
-    p.colors = F5_PTR_GET(particle_colors, u8) + 0x40;
+    F5_PTR_SET(p.colors, void, F5_PTR_GET(particle_colors, u8) + 0x40);
     p.flags |= 0x18;
 
     if (arg2 < 0.0f) {
         arg2 = -arg2;
         p.numFrames = 20;
         p.pad6e = 0;
-        p.colors = NULL;
+        F5_PTR_SET(p.colors, void, NULL);
         p.numColors = 0;
         p.flags &= ~0x10;
     }
@@ -157,15 +157,15 @@ u16 debris_trail_emitter_create(u16 arg0, void *arg1, f32 arg2, f32 arg3, f32 ar
 }
 
 s32 actor_debris_chunk_handler(GameObj *obj, u16 msg, void *data) {
-    SfxDebris *m = obj->data;
+    SfxDebris *m = F5_PTR_GET(obj->data, SfxDebris);
 
     switch (msg) {
     case MSG_CREATE: {
         SfxDebrisParams *p = (SfxDebrisParams *)data;
         f32 a;
 
-        m->frame.pos = *p->pos;
-        m->vel = *p->vel;
+        m->frame.pos = *F5_PTR_GET(p->pos, Vec3f);
+        m->vel = *F5_PTR_GET(p->vel, Vec3f);
         m->frame.fwd = m->vel;
         m->frame.fwd.z = 0.0f;
         if (m->frame.fwd.x == 0.0f && m->frame.fwd.z == 0.0f) {
@@ -179,7 +179,7 @@ s32 actor_debris_chunk_handler(GameObj *obj, u16 msg, void *data) {
         m->frame.up.x = 0.0f;
         m->frame.up.z = 0.0f;
         m->frame.up.y = 1.0f;
-        obj->frame = &m->frame;
+        F5_PTR_SET(obj->frame, Frame, &m->frame);
         m->axis.x = -m->vel.z;
         m->axis.y = 0.0f;
         m->axis.z = m->vel.x;
@@ -199,18 +199,18 @@ s32 actor_debris_chunk_handler(GameObj *obj, u16 msg, void *data) {
             }
             m->gravity = 0.0f;
             m->drag = 0.8f;
-            m->inst = NULL;
+            F5_PTR_SET(m->inst, ModelInst, NULL);
             m->life = m->life * 0.5f;
         } else {
-            m->inst = hob_inst_create("debris1");
+            F5_PTR_SET(m->inst, ModelInst, hob_inst_create("debris1"));
         }
         actor_list_add(g_ObjListMisc[0], obj);
-        m->smoke = debris_trail_emitter_create(obj->id, obj->frame, (m->inst != NULL) ? p->smokeA : -p->smokeA, p->smokeB, p->scale);
+        m->smoke = debris_trail_emitter_create(obj->id, F5_PTR_GET(obj->frame, Frame), (F5_PTR_GET(m->inst, ModelInst) != NULL) ? p->smokeA : -p->smokeA, p->smokeB, p->scale);
         break;
     }
     case MSG_DESTROY:
-        if (m->inst != NULL) {
-            hob_inst_destroy(m->inst);
+        if (F5_PTR_GET(m->inst, ModelInst) != NULL) {
+            hob_inst_destroy(F5_PTR_GET(m->inst, ModelInst));
         }
         return 1;
     case MSG_UPDATE: {
@@ -280,9 +280,9 @@ s32 actor_debris_chunk_handler(GameObj *obj, u16 msg, void *data) {
     case MSG_DRAW: {
         DrawMsgArgs *args = (DrawMsgArgs *)data;
 
-        if (m->inst != NULL) {
-            pose_to_mtx34_scaled(&m->inst->local, &m->frame, m->scale);
-            Model_Draw(args->view, m->inst, &m->frame, 1.0f);
+        if (F5_PTR_GET(m->inst, ModelInst) != NULL) {
+            pose_to_mtx34_scaled(&F5_PTR_GET(m->inst, ModelInst)->local, &m->frame, m->scale);
+            Model_Draw(F5_PTR_GET(args->view, void), F5_PTR_GET(m->inst, ModelInst), &m->frame, 1.0f);
         }
         break;
     }
