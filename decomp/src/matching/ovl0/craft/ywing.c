@@ -1,0 +1,553 @@
+/* Merged Pure-C TU: ovl0/craft/ywing (6 TUs, profile=gcc281_o2_nofix4300_asn64) */
+#include "types.h"
+
+typedef struct { u8 pad[0x2A0]; } Craft2A0;
+typedef struct { u16 f0; u16 f2; u16 f4; } Pad6;
+typedef struct { u8 pad0[0x12]; u16 f12; u8 pad14[4]; u16 f18; u8 pad1A[0xA]; } Bind24;
+typedef struct {
+    f32 x;
+    f32 y;
+    f32 z;
+} Vec3f;
+typedef struct {
+    f32 m[12];
+} Mat3x4;
+typedef struct {
+    u8 pad0[0x4C];
+    s32 flags;
+    Vec3f pivot;
+    Vec3f scale;
+    f32 rot[4];
+    Vec3f trans;
+} NodeAnimInfo;
+typedef struct {
+    u8 pad0[0x1C];
+    Mat3x4 mat;
+} AnimNode;
+typedef struct {
+    s32 player;
+    u16 target_id;
+    u16 pad6;
+    f32 target_yaw;
+    f32 cur_yaw;
+    NodeAnimInfo *node_info;
+    AnimNode *node;
+} TurretVars;
+typedef struct {
+    u8 pad0[4];
+    u16 mode;
+} CamMode;
+typedef struct {
+    s32 pad0;
+    CamMode *cam;
+    u8 pad8[0x13C];
+} PlayerView;
+typedef struct {
+    Vec3f pos;
+    Vec3f fwd;
+    Vec3f up;
+    Vec3f right;
+} Mat3x4_u3;
+typedef struct {
+    s32 model;
+    Vec3f pos;
+    u8 pad10[0x28 - 0x10];
+    Vec3f vel;
+    u8 pad34[0xB6 - 0x34];
+    u16 obj_id;
+    s32 player;
+    u8 padBC[0x158 - 0xBC];
+    u16 gun_idx;
+    u16 pad15A;
+    s32 fire_mode;
+    f32 refire_timer;
+    f32 refire_delay;
+    f32 refire_delay_multi;
+    f32 damage_scale;
+    u8 pad170[8];
+    s32 secondary_type;
+    s32 pad17C;
+    u16 status_flags;
+    u8 pad182[0x28E - 0x182];
+    u16 cockpit_id;
+    u8 pad290[0x29C - 0x290];
+} CraftSlot;
+typedef struct {
+    u16 pad0;
+    u16 player_obj_id;
+    CraftSlot craft;
+} PlayerEntry;
+typedef struct {
+    u8 pad0[0x14];
+    f32 unk14;
+} CockpitVars;
+typedef struct {
+    u8 pad0[4];
+    CockpitVars *vars;
+} CockpitObj;
+typedef struct {
+    u16 buttons;
+    u8 f2;
+    u8 f3;
+    u16 f4;
+} PadState;
+typedef struct {
+    u32 pad0;
+    u16 mode;
+} CamMode_u3;
+typedef struct {
+    u32 pad0;
+    CamMode_u3 *cam;
+    u8 pad8[0x144 - 8];
+} PlayerView_u3;
+typedef struct {
+    s32 pad0;
+    s32 *vars;
+    void *frame;
+    void *inst;
+    u8 pad10[6];
+    u16 id;
+} GameObj;
+typedef struct {
+    void *inst;
+    u8 body[0xB0];
+    u16 craft_type;
+    u16 obj_id;
+    s32 player;
+    void *shadow;
+    u8 padC0[0x178 - 0xC0];
+    s32 secondary_type;
+    s32 pad17C;
+    u16 status_flags;
+    u16 pad182;
+    f32 invuln_timer;
+    u8 pad188[0x29C - 0x188];
+} CraftSlot_u4;
+typedef struct {
+    u16 pad0;
+    u16 player_obj_id;
+    CraftSlot_u4 craft;
+} PlayerEntry_u4;
+typedef struct {
+    void *view;
+    s32 pad4;
+    void *draw_list;
+} DrawArgs;
+typedef struct {
+    u16 source_id;
+} HitMsg;
+typedef struct { s32 f_0x0; s32 f_0x4; s32 f_0x8; } Vec3;
+typedef struct { s32 f_0x0; u8 pad_0[0xB2]; u16 f_0xB6; u8 pad_1[0xB4]; f32 f_0x16C; } S1_A9;
+typedef struct { u8 pad_0[0x4]; void *f_0x4; u8 pad_end[0x13C]; } ElemA9;
+extern s32 D_80121728;
+extern Craft2A0 D_80128bdc[];
+extern Vec3f ovl0_D_800fb4ec;
+extern s32 ovl0_D_800fb4f8;
+extern s32 ovl0_D_800fb4a0;
+extern s32 ovl0_D_800fb4cc;
+extern s32 ovl0_D_800fe60c;
+extern u16 D_8012a130[];
+
+extern s32 func_80050c98(void *, const char *, void *);
+extern void ovl0_func_800a4e48(void *);
+extern s32 func_80047084(s32, f32, f32, void *, f32, f32);
+extern s32 ovl0_func_800a31e0(void *, f32);
+extern void ovl0_func_800f2bd8(s32, s8, f32);
+extern u8 ovl0_func_800f2c00(s32);
+extern f32 ovl0_func_800f2c28(s32);
+extern void func_80013e38(Mat3x4 *, Vec3f *, Vec3f *);
+extern f32 func_80016ce0(f32);
+extern void func_8001700c(Mat3x4 *, Mat3x4 *);
+extern f32 func_80017de4(f32);
+extern void func_80017e0c(Mat3x4 *);
+extern void func_80017e4c(Mat3x4 *, f32, f32, f32);
+extern void func_80017e80(Mat3x4 *, f32, f32, f32);
+extern void func_80017edc(Mat3x4 *, f32);
+extern void func_80017f78(Mat3x4 *, f32);
+extern void func_80018768(Mat3x4 *, f32 *);
+extern f32 func_800188d0(Vec3f *);
+extern f32 func_80018960(Vec3f *, Vec3f *);
+extern void func_800513b0(Mat3x4 *, void *, f32);
+extern u16 ovl0_func_800a8c18(void *, Vec3f *, u16, f32, f32, f32);
+extern CockpitObj *func_8003750c(u16);
+extern void func_800864bc(void *, void *, void *, f32, f32, s32, s32, s32, s32);
+extern u8 ovl0_func_800ee2e0(s32, f32, void *, s32, u8, u16 *, u16);
+extern void ovl0_func_800f00cc(s32, u16, void *, s32, s32, u16, u16);
+extern void ovl0_func_800f2510(s32, f32);
+extern void *func_800020c0(s32, s32);
+extern void func_8000227c(void *);
+extern void func_80035a54(u16, GameObj *);
+extern void func_80036144(u16);
+extern u16 func_800373bc(void *, void *, s32, s32);
+extern s32 func_8004ba80(void);
+extern void *func_8004e714(void *);
+extern void func_8004f000(void *);
+extern s32 func_8004f4f0(void *, void *, void *, f32);
+extern void func_800511d4(void *);
+extern void *func_80060798(f32, f32, s32);
+extern void func_80060948(void *, void *, void *, void *);
+extern void ovl0_func_800a12a0(CraftSlot_u4 *, void *);
+extern void ovl0_func_800a5098(CraftSlot_u4 *, void *);
+extern void ovl0_func_800a5598(CraftSlot_u4 *);
+extern void ovl0_func_800a57c0(CraftSlot_u4 *);
+extern s32 ovl0_func_800b0b40(void);
+extern u8 ovl0_func_800ed9e0(s32, s32, s32, s32);
+extern void ovl0_func_800eeedc(s32, void *, void *);
+extern void ovl0_func_800f0000(void);
+extern u8 ovl0_func_800f0864(s32);
+extern void ovl0_func_800f090c(void);
+extern void ovl0_func_800f2380(CraftSlot_u4 *, s32, void *);
+extern void ovl0_func_800f2b00(s32);
+extern void ovl0_func_800f2b68(s32);
+
+void ovl0_func_800a8c50(void *arg0, s32 arg1, s16 arg2) {
+    extern Craft2A0 D_8012898c[];
+
+    f32 var_f30;
+    u8 *temp_s0;
+
+    temp_s0 = (u8 *)&D_8012898c[arg1];
+    *(s16 *)(temp_s0 + 0x180) = arg2;
+    *(s32 *)arg0 = arg1;
+    *(s16 *)(temp_s0 + 0xB4) = 1;
+    ovl0_func_800a4e48(temp_s0);
+    var_f30 = 350.0f;
+    if (D_80121728 & 0x40) {
+        var_f30 = 40.0f;
+    }
+    *(f32 *)(temp_s0 + 0xC0) = var_f30;
+    *(f32 *)(temp_s0 + 0xC4) = var_f30;
+    *(s32 *)(temp_s0 + 0x13C) = 0;
+    *(s32 *)(temp_s0 + 0x14C) = 0;
+    *(s32 *)(temp_s0 + 0x11C) = 0;
+    *(s32 *)(temp_s0 + 0xD8) = 0;
+    *(s32 *)(temp_s0 + 0xDC) = 0;
+    *(s32 *)(temp_s0 + 0xE0) = 0;
+    *(f32 *)(temp_s0 + 0xF0) = 0.025f;
+    *(f32 *)(temp_s0 + 0xE8) = 2.25f;
+    *(f32 *)(temp_s0 + 0xEC) = 2.25f;
+    *(f32 *)(temp_s0 + 0xF4) = 0.112500004f;
+    *(f32 *)(temp_s0 + 0xF8) = 1.3f;
+    *(f32 *)(temp_s0 + 0xFC) = 2.0f;
+    *(f32 *)(temp_s0 + 0x104) = 15.0f;
+    *(f32 *)(temp_s0 + 0x108) = 10.0f;
+    *(f32 *)(temp_s0 + 0x110) = -40.0f;
+    *(f32 *)(temp_s0 + 0x114) = -35.0f;
+    *(f32 *)(temp_s0 + 0x118) = 60.0f;
+    *(f32 *)(temp_s0 + 0x120) = 60.0f;
+    *(f32 *)(temp_s0 + 0x124) = 180.0f;
+    *(f32 *)(temp_s0 + 0x130) = 0.75f;
+    *(f32 *)(temp_s0 + 0x134) = 2.0f;
+    *(f32 *)(temp_s0 + 0x138) = 10.0f;
+    *(f32 *)(temp_s0 + 0x140) = 5.0f;
+    *(f32 *)(temp_s0 + 0x144) = 40.0f;
+    *(f32 *)(temp_s0 + 0x148) = 5.0f;
+    *(f32 *)(temp_s0 + 0x150) = 5.0f;
+    *(f32 *)(temp_s0 + 0x154) = 40.0f;
+    *(f32 *)(temp_s0 + 0x128) = 0.1f;
+    *(f32 *)(temp_s0 + 0x12C) = 0.15f;
+    *(s16 *)(temp_s0 + 0x158) = 0;
+    *(s32 *)(temp_s0 + 0x160) = 0;
+    *(f32 *)(temp_s0 + 0x164) = 0.25f;
+    *(f32 *)(temp_s0 + 0x168) = 0.5f;
+    *(s32 *)(temp_s0 + 0x170) = 0;
+    *(f32 *)(temp_s0 + 0x174) = 0.25f;
+    *(u16 *)((s8 *)arg0 + 4) = 0xFFFF;
+    *(s32 *)((s8 *)arg0 + 8) = 0;
+    *(s32 *)((s8 *)arg0 + 0xC) = 0;
+    *(s32 *)((s8 *)arg0 + 0x14) = func_80050c98(*(void **)temp_s0, "tpgn_trn", (u8 *)arg0 + 0x10);
+}
+
+void ovl0_func_800a8e50(s32 *arg0, f32 arg1) {
+    extern Bind24 ovl0_D_800fda08[];
+    extern Pad6 D_80121758[];
+    extern Craft2A0 D_8012898c[];
+
+    f32 temp_f2; f32 temp_f4; f32 temp_f4_2; f32 temp_f6; f32 var_f20; s32 temp_a1; u16 temp_v1; u8 *temp_s0;
+    temp_a1 = *arg0; temp_s0 = (u8 *)&D_8012898c[temp_a1];
+    if ((*(u16 *)((u8 *)&D_8012898c[*(s32 *)(temp_s0 + 0xB8)] + 0x180)) & 1) {
+        temp_v1 = D_80121758[temp_a1].f0; var_f20 = *(f32 *)(temp_s0 + 0xEC);
+        if ((temp_v1 & ovl0_D_800fda08[temp_a1].f12) && !(temp_v1 & ovl0_D_800fda08[temp_a1].f18)) var_f20 -= 0.112500004f;
+        if (var_f20 < 1.6875f) var_f20 = 1.6875f;
+        if (D_80121758[*arg0].f0 & ovl0_D_800fda08[*arg0].f18) {
+            var_f20 += 0.075f;
+            if (!ovl0_func_800f2c00(0)) ovl0_func_800f2bd8(0, 1, 0.0f);
+        } else if (ovl0_func_800f2c00(0) == 1 && ovl0_func_800f2c28(0) == 0.0f) {
+            ovl0_func_800f2bd8(0, 1, 0.5f);
+        }
+        if (var_f20 > 3.375f) var_f20 = 3.375f;
+        temp_f4 = *(f32 *)(temp_s0 + 0xE8); temp_f2 = *(f32 *)(temp_s0 + 0xF0); *(f32 *)(temp_s0 + 0xEC) = var_f20;
+        if ((var_f20 - temp_f4) > temp_f2) *(f32 *)(temp_s0 + 0xE8) = temp_f4 + temp_f2; else *(f32 *)(temp_s0 + 0xE8) = var_f20;
+        temp_f6 = *(f32 *)(temp_s0 + 0xE8); temp_f4_2 = *(f32 *)(temp_s0 + 0xF4);
+        if ((var_f20 - temp_f6) < -temp_f4_2) *(f32 *)(temp_s0 + 0xE8) = temp_f6 - temp_f4_2; else *(f32 *)(temp_s0 + 0xE8) = var_f20;
+    }
+    ovl0_func_800a31e0(temp_s0, arg1);
+    { f32 one = 1.0f; func_80047084(*arg0, 0.28125f, 0.28125f, &D_80128bdc[*arg0], one, arg1); }
+}
+
+static const char s_ro_a[] = "a";
+
+void ovl0_func_800a90cc(s32 *arg0, TurretVars *arg1, f32 arg2) {
+    extern void func_8004fbc4(s32, void *, s32, Mat3x4 *, s32, s32);
+    extern u8 ovl0_func_800b8a04(Mat3x4 *, void *, void *);
+    extern PlayerView D_801298e8[];
+
+    Mat3x4 m1;
+    Mat3x4 inv;
+    Vec3f dir;
+    Vec3f aim_pos;
+    Vec3f gun_pos;
+    Mat3x4 gun_mat;
+    u16 tid;
+    f32 pitch;
+    NodeAnimInfo *info;
+    Mat3x4 *nm;
+
+    tid = ovl0_func_800a8c18(arg0 + 1, &aim_pos, arg1->target_id, 11.0f, 0.965f, 10.0f);
+    if (tid != 0xFFFF) {
+        f32 y;
+        f32 len;
+        arg1->target_id = tid;
+        func_800513b0(&m1, arg0 + 1, 1.0f);
+        func_8001700c(&inv, &m1);
+        func_8004fbc4(*arg0, "scnd", 0, &gun_mat, 0, 0);
+        if (D_801298e8[arg1->player].cam->mode == 3) {
+            ovl0_func_800b8a04(&gun_mat, &ovl0_D_800fb4f8, arg0);
+        }
+        func_80013e38(&inv, &aim_pos, &dir);
+        func_80013e38(&inv, (Vec3f *)&gun_mat, &gun_pos);
+        dir.x -= gun_pos.x;
+        dir.y -= gun_pos.y;
+        dir.z -= gun_pos.z;
+        func_800188d0(&dir);
+        y = dir.y;
+        dir.y = 0.0f;
+        len = func_800188d0(&dir);
+        arg1->target_yaw = func_80016ce0(func_80018960(&dir, &ovl0_D_800fb4ec)) * 57.295776f;
+        if (y < 0.0f) {
+            pitch = func_80017de4(len) * 57.295776f;
+            if (pitch > 22.5f) {
+                pitch = 22.5f;
+            }
+        } else {
+            pitch = 0.0f;
+        }
+    } else {
+        arg1->target_yaw = 0.0f;
+        pitch = 0.0f;
+    }
+
+    if (arg1->cur_yaw < arg1->target_yaw) {
+        arg1->cur_yaw += arg2 * 15.0f;
+        if (arg1->cur_yaw > arg1->target_yaw) {
+            arg1->cur_yaw = arg1->target_yaw;
+        }
+    } else {
+        arg1->cur_yaw -= arg2 * 15.0f;
+        if (arg1->cur_yaw < arg1->target_yaw) {
+            arg1->cur_yaw = arg1->target_yaw;
+        }
+    }
+
+    info = arg1->node_info;
+    nm = &arg1->node->mat;
+    {
+        f32 yaw = arg1->cur_yaw;
+        func_80017e0c(nm);
+        if (info->flags & 1) {
+            func_80017e4c(nm, -info->pivot.x, -info->pivot.y, -info->pivot.z);
+        }
+        if (info->flags & 2) {
+            func_80017e80(nm, info->scale.x, info->scale.y, info->scale.z);
+        }
+        if (info->flags & 4) {
+            func_80018768(nm, info->rot);
+        }
+        func_80017edc(nm, pitch);
+        func_80017f78(nm, yaw);
+        if ((info->flags & 9) == 9) {
+            func_80017e4c(nm, info->trans.x + info->pivot.x, info->trans.y + info->pivot.y, info->trans.z + info->pivot.z);
+        } else if ((info->flags & 9) == 8) {
+            func_80017e4c(nm, info->trans.x, info->trans.y, info->trans.z);
+        } else if (info->flags & 1) {
+            func_80017e4c(nm, info->pivot.x, info->pivot.y, info->pivot.z);
+        }
+    }
+}
+
+static __inline__ void ywing_fire_laser(s32 *arg0, s32 gun, Vec3f *out_pos) {
+    extern void func_8004fbc4(s32, void *, s32, Mat3x4_u3 *, s32, s32);
+    extern s32 func_80055c10(s32, u16, Mat3x4_u3 *, void *, u16, f32, f32);
+    extern u8 ovl0_func_800b8a04(Mat3x4_u3 *, Vec3f *, CraftSlot *);
+extern Vec3f ovl0_D_800fb4d4[];
+    extern PlayerEntry D_80128988[];
+    extern PlayerView_u3 D_801298e8[];
+
+    Mat3x4_u3 mat;
+    CraftSlot *c = &D_80128988[*arg0].craft;
+
+    func_8004fbc4(c->model, s_ro_a, gun & 1, &mat, 0, 0);
+    if (D_801298e8[*arg0].cam->mode == 3) {
+        ovl0_func_800b8a04(&mat, &ovl0_D_800fb4d4[gun & 1], c);
+    }
+    func_80055c10(0, c->obj_id, &mat, &ovl0_D_800fb4a0, 1, 12.5f, c->damage_scale);
+    *out_pos = mat.pos;
+}
+
+void ovl0_func_800a947c(s32 *arg0, f32 arg1) {
+    extern u16 ovl0_D_800fda08[][18];
+    extern PadState D_80121758[];
+    extern PlayerEntry D_80128988[];
+    extern PlayerView_u3 D_801298e8[];
+
+    Vec3f muzzle;
+    u16 target;
+    CraftSlot *cv = &D_80128988[*arg0].craft;
+    CockpitVars *cockpit = func_8003750c(D_80128988[cv->player].craft.cockpit_id)->vars;
+
+    if ((D_80128988[cv->player].craft.status_flags & 1) != 0) {
+        if (cv->refire_timer > 0.0f) {
+            cv->refire_timer -= arg1;
+        } else if ((D_80121758[*arg0].buttons & ovl0_D_800fda08[*arg0][13]) != 0) {
+            if (D_80128988[*arg0].craft.fire_mode == 1) {
+                cv->refire_timer += cv->refire_delay_multi;
+                ywing_fire_laser(arg0, cv->gun_idx, &muzzle);
+                ywing_fire_laser(arg0, cv->gun_idx + 1, &muzzle);
+                cv->gun_idx ^= 2;
+            } else {
+                cv->refire_timer += cv->refire_delay;
+                ywing_fire_laser(arg0, cv->gun_idx, &muzzle);
+                cv->gun_idx = (cv->gun_idx + 1) & 1;
+            }
+            func_800864bc(NULL, &muzzle, &cv->vel, 20.0f, 0.2f, 0, 1, 0x5A, 0x28);
+        }
+        if (ovl0_func_800ee2e0(0, arg1, &cv->pos, cv->model, D_80121758[*arg0].buttons & ovl0_D_800fda08[*arg0][14], &target, cv->obj_id) != 0) {
+            ovl0_func_800f00cc(0, cv->obj_id, &cv->pos, cv->model, cv->secondary_type, cv->gun_idx, target);
+            if (D_801298e8[cv->player].cam->mode == 3) {
+                cockpit->unk14 = 2.0f;
+            }
+        }
+        if (ovl0_func_800ee2e0(1, arg1, &cv->pos, cv->model, D_80121758[*arg0].buttons & ovl0_D_800fda08[*arg0][17], &target, cv->obj_id) != 0) {
+            ovl0_func_800f00cc(1, cv->obj_id, &cv->pos, cv->model, 1, cv->gun_idx, target);
+        }
+        if ((D_80121758[*arg0].buttons & ovl0_D_800fda08[*arg0][15]) != 0) {
+            cv->gun_idx = 0;
+            cv->fire_mode ^= 1;
+        }
+    }
+    ovl0_func_800a90cc(cv, arg0, arg1);
+    ovl0_func_800f2510(0, arg1);
+}
+
+s32 ovl0_func_800a9b08(GameObj *arg0, u16 arg1, void *arg2) {
+    extern PlayerEntry_u4 D_80128988[];
+    extern PlayerView D_801298e8[];
+
+    s32 *vars = arg0->vars;
+    CraftSlot_u4 *cv;
+
+    if (arg1 != 2 && (ovl0_D_800fe60c & 4) != 0) {
+        return 1;
+    }
+    switch (arg1) {
+        case 1: {
+            u16 sound_params[2];
+            u16 status;
+            f32 *params = (f32 *)arg2;
+
+            vars = (s32 *)func_800020c0(0x18, 0);
+            arg0->vars = vars;
+            cv = &D_80128988[(s32)params[0]].craft;
+            cv->inst = func_8004e714("ywing");
+            cv->obj_id = arg0->id;
+            arg0->inst = cv->inst;
+            arg0->frame = cv->body;
+            if (params[0] >= 0.0f) {
+                D_80128988[(s32)params[0]].player_obj_id = arg0->id;
+                cv->player = (s32)params[0];
+                status = 1;
+            } else {
+                status = 0;
+            }
+            ovl0_func_800a12a0(cv, NULL);
+            ovl0_func_800a8c50(vars, (s32)params[0], status);
+            ovl0_func_800ed9e0(1, 1, 0xFF, 0);
+            cv->secondary_type = ovl0_func_800f0864(0);
+            ovl0_func_800f2380(cv, 0, &ovl0_D_800fb4cc);
+            func_80035a54(D_8012a130[1], arg0);
+            func_80035a54(D_8012a130[14], arg0);
+            cv->shadow = func_80060798(0.15f, 0.3f, 3);
+            sound_params[0] = arg0->id;
+            sound_params[1] = cv->craft_type;
+            func_800373bc(ovl0_func_800b0b40, sound_params, 1, 100);
+            func_800373bc(func_8004ba80, &arg0->id, 1, 100);
+            break;
+        }
+        case 12:
+            cv = &D_80128988[*vars].craft;
+            cv->invuln_timer = 2.0f;
+            cv->status_flags = (cv->status_flags & ~0x20) | 0x40;
+            ovl0_func_800a12a0(cv, cv->body);
+            ovl0_func_800a8c50(vars, cv->player, 0x40);
+            ovl0_func_800f090c();
+            ovl0_func_800f2b68(0);
+            break;
+        case 2:
+            cv = &D_80128988[*vars].craft;
+            ovl0_func_800a5598(cv);
+            ovl0_func_800a57c0(cv);
+            func_8000227c(cv->shadow);
+            func_8004f000(cv->inst);
+            ovl0_func_800f0000();
+            ovl0_func_800f2b00(0);
+            break;
+        case 3:
+            ovl0_func_800a8e50(vars, *(f32 *)arg2);
+            ovl0_func_800a947c(vars, *(f32 *)arg2);
+            break;
+        case 5: {
+            HitMsg *hit = (HitMsg *)arg2;
+            ovl0_func_800a5098(&D_80128988[*vars].craft, hit);
+            if (hit->source_id != 0xFFFF) {
+                func_80036144(hit->source_id);
+            }
+            break;
+        }
+        case 4: {
+            DrawArgs *da = (DrawArgs *)arg2;
+            cv = &D_80128988[*vars].craft;
+            func_800511d4(cv->inst);
+            if ((cv->status_flags & 0x100) == 0) {
+                if (D_801298e8[cv->player].cam->mode != 3) {
+                    func_8004f4f0(da->view, cv->inst, cv->body, 1.0f);
+                    if ((cv->status_flags & 0x80) == 0) {
+                        func_80060948(da->draw_list, da->view, cv->body, cv->shadow);
+                    }
+                }
+                ovl0_func_800eeedc(0, da, cv->body);
+            }
+            break;
+        }
+    }
+    return 1;
+}
+
+void ovl0_func_800a9f48(s32 *arg0, s32 arg1, Vec3 *arg2) {
+    extern s32 func_8004fbc4(s32, const char *, s32, Vec3 *, s32, s32);
+    extern s32 func_80055c10(s32, u16, void *, void *, u16, f32, f32);
+    extern u8 ovl0_func_800b8a04();
+extern Vec3 ovl0_D_800fb4d4[];
+    extern s32 D_8012898c;
+    extern ElemA9 D_801298e8[];
+
+    Vec3 sp20;
+    f32 unused[8];
+    S1_A9 *temp_s1;
+    temp_s1 = (S1_A9 *)((unsigned char *)&D_8012898c + (*arg0 * 0x2A0));
+    func_8004fbc4(temp_s1->f_0x0, s_ro_a, arg1 & 1, &sp20, 0, 0);
+    if ((*(u16 *)((s8 *)(D_801298e8[*arg0].f_0x4) + 4)) == 3) {
+        ovl0_func_800b8a04(&sp20, &ovl0_D_800fb4d4[arg1 & 1], temp_s1);
+    }
+    func_80055c10(0, temp_s1->f_0xB6, &sp20, &ovl0_D_800fb4a0, 1, 12.5f, temp_s1->f_0x16C);
+    *arg2 = sp20;
+}

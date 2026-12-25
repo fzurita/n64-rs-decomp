@@ -1,0 +1,685 @@
+/* Merged Pure-C TU: ovl0/craft/vwing (5 TUs, profile=gcc281_o2_nofix4300_asn64) */
+#include "types.h"
+
+typedef struct { u8 pad[0x2A0]; } Craft2A0;
+typedef struct {
+    f32 x;
+    f32 y;
+    f32 z;
+} Vec3f;
+typedef struct {
+    u8 pad0[0x1C];
+    f32 local[12];
+} ModelNode;
+typedef struct {
+    u8 pad0[0x4C];
+    s32 flags;
+    Vec3f pivot;
+    Vec3f scale;
+    f32 rot[4];
+    Vec3f trans;
+} NodeAnimInfo;
+typedef struct {
+    s32 craft_idx;
+    NodeAnimInfo *flap_info[2];
+    ModelNode *flap_node[2];
+} VwingVars;
+typedef struct {
+    u8 pad0[0xB8];
+    s32 player;
+    u8 padBC[0xE8 - 0xBC];
+    f32 speed;
+    f32 target_speed;
+    f32 accel_step;
+    f32 decel_step;
+    u8 padF8[0x118 - 0xF8];
+    f32 yaw_gain;
+    u8 pad11C[0x180 - 0x11C];
+    u16 status_flags;
+    u8 pad182[0x190 - 0x182];
+    f32 boost_timer;
+    u8 pad194[0x250 - 0x194];
+    f32 orient[12];
+    u8 pad280[0x2A0 - 0x280];
+} CraftSlot;
+typedef struct {
+    u16 buttons;
+    u8 f2;
+    u8 f3;
+    u16 f4;
+} PadState;
+typedef struct {
+    Vec3f pos;
+    Vec3f fwd;
+    Vec3f up;
+    Vec3f right;
+} Mat3x4;
+typedef struct {
+    f32 q[4];
+} Quat;
+typedef struct {
+    s32 craft_idx;
+    u8 pad4[0x1C];
+    u16 target_id;
+    Vec3f target_pos;
+} VwingVars_u2;
+typedef struct {
+    s32 model;
+    u8 pad4[0xB2];
+    u16 obj_id;
+    u8 padB8[0x15C - 0xB8];
+    s32 fire_mode;
+    u8 pad160[0x16C - 0x160];
+    f32 damage_scale;
+    u8 pad170[0x2A0 - 0x170];
+} CraftSlot_u2;
+typedef struct {
+    u8 pad0[0x160];
+    s32 fire_mode;
+    u8 pad164[0x2A0 - 0x164];
+} CraftSlotM4;
+typedef struct {
+    u8 pad0[4];
+    u16 mode;
+} CamMode;
+typedef struct {
+    s32 pad0;
+    CamMode *cam;
+    u8 pad8[0x13C];
+} PlayerView;
+typedef struct {
+    s32 craft_idx;
+    void *flap_info[2];
+    void *flap_node[2];
+    f32 spin;
+    f32 heat;
+    u8 overheated;
+    u8 wait_release;
+    u8 shot_count;
+    u8 pad1F;
+    u16 aim_id;
+    u16 pad22;
+    Vec3f aim_pos;
+} VwingVars_u3;
+typedef struct {
+    s32 model;
+    Vec3f pos;
+    u8 pad10[0x28 - 0x10];
+    Vec3f vel;
+    u8 pad34[0xB6 - 0x34];
+    u16 obj_id;
+    s32 player;
+    u8 padBC[0x158 - 0xBC];
+    u16 gun_idx;
+    u16 pad15A;
+    s32 fire_mode;
+    f32 refire_timer;
+    f32 refire_delay;
+    f32 refire_delay_multi;
+    f32 damage_scale;
+    u8 pad170[8];
+    s32 secondary_type;
+    s32 pad17C;
+    u16 status_flags;
+    u8 pad182[0x29C - 0x182];
+} CraftSlot_u3;
+typedef struct {
+    u16 pad0;
+    u16 player_obj_id;
+    CraftSlot_u3 craft;
+} PlayerEntry;
+typedef struct {
+    f32 m[12];
+} Mat3x4_u4;
+typedef struct {
+    s32 pad0;
+    s32 *vars;
+    void *frame;
+    void *inst;
+    u8 pad10[6];
+    u16 id;
+} GameObj;
+typedef struct {
+    void *inst;
+    u8 body[0xB0];
+    u16 craft_type;
+    u16 obj_id;
+    s32 player;
+    void *shadow;
+    u8 padC0[0x178 - 0xC0];
+    s32 secondary_type;
+    s32 pad17C;
+    u16 status_flags;
+    u16 pad182;
+    f32 invuln_timer;
+    u8 pad188[0x29C - 0x188];
+} CraftSlot_u4;
+typedef struct {
+    u16 pad0;
+    u16 player_obj_id;
+    CraftSlot_u4 craft;
+} PlayerEntry_u4;
+typedef struct {
+    void *view;
+    s32 pad4;
+    void *draw_list;
+} DrawArgs;
+typedef struct {
+    u16 source_id;
+} HitMsg;
+extern s32 D_80121728;
+extern PadState D_80121758[];
+extern u16 ovl0_D_800fda08[][18];
+extern f32 ovl0_D_800fd9c8[][2];
+extern u8 D_80121710;
+extern s32 ovl0_D_800fb510;
+extern Vec3f ovl0_D_800fb564[];
+extern PlayerView D_801298e8[];
+extern s32 ovl0_D_800fb55c;
+extern s32 ovl0_D_800fe60c;
+extern u16 D_8012a130[];
+
+extern s32 func_80050c98(void *, const char *, void *);
+extern void ovl0_func_800a4e48(void *);
+extern f32 func_80018960(Vec3f *, Vec3f *);
+extern void func_80013e38(f32 *, Vec3f *, Vec3f *);
+extern void func_800864bc(void *, void *, void *, f32, f32, s32, s32, s32, s32);
+extern void ovl0_func_800a5640(s32, s32);
+extern void ovl0_func_800a54d8(CraftSlot *, s32);
+extern u8 ovl0_func_800f2c00(s32);
+extern f32 ovl0_func_800f2c28(s32);
+extern void ovl0_func_800f2bd8(s32, s32, f32);
+extern void ovl0_func_800a31e0(CraftSlot *, f32);
+extern void func_80047084(s32, f32, f32, void *, f32, f32);
+extern void func_80017e0c(void *);
+extern void func_80017e4c(void *, f32, f32, f32);
+extern void func_80017e80(void *, f32, f32, f32);
+extern void func_80017edc(void *, f32);
+extern void func_80018768(void *, f32 *);
+extern void func_80013f98(Vec3f *, Vec3f *, Vec3f *);
+extern void func_8001721c(Quat *, Vec3f *, Vec3f *);
+extern f32 func_80017de4(f32);
+extern void func_800183d4(Quat *, Vec3f *, f32);
+extern void func_800184c0(Quat *, Vec3f *, f32);
+extern f32 func_800188d0(Vec3f *);
+extern void func_8004fbc4(s32, void *, s32, Mat3x4 *, s32, s32);
+extern s32 func_80055c10(s32, u16, Mat3x4 *, void *, u16, f32, f32);
+extern u8 ovl0_func_800b8a04(Mat3x4 *, Vec3f *, CraftSlot_u2 *);
+extern void ovl0_func_800a55dc(s32, s32);
+extern u16 ovl0_func_800a8c18(void *, Vec3f *, u16, f32, f32, f32);
+extern u8 ovl0_func_800ee2e0(s32, f32, void *, s32, u8, u16 *, u16);
+extern void ovl0_func_800f00cc(s32, u16, void *, s32, s32, u16, u16);
+extern void ovl0_func_800f2510(s32, f32);
+extern void *func_800020c0(s32, s32);
+extern void func_8000227c(void *);
+extern void func_80013c14(void *, Mat3x4_u4 *, void *);
+extern void func_800180f0(Mat3x4_u4 *, f32, f32, f32);
+extern void func_80035a54(u16, GameObj *);
+extern void func_80036144(u16);
+extern u16 func_800373bc(void *, void *, s32, s32);
+extern s32 func_8004ba80(void);
+extern void *func_8004e714(void *);
+extern void func_8004f000(void *);
+extern s32 func_8004f4f0(void *, void *, void *, f32);
+extern void func_800511d4(void *);
+extern void *func_80060798(f32, f32, s32);
+extern void func_80060948(void *, void *, void *, void *);
+extern void ovl0_func_800a12a0(CraftSlot_u4 *, void *);
+extern void ovl0_func_800a5098(CraftSlot_u4 *, void *);
+extern void ovl0_func_800a5598(CraftSlot_u4 *);
+extern void ovl0_func_800a57c0(CraftSlot_u4 *);
+extern s32 ovl0_func_800b0b40(void);
+extern void ovl0_func_800eeedc(s32, void *, void *);
+extern void ovl0_func_800f0000(void);
+extern u8 ovl0_func_800f0864(s32);
+extern void ovl0_func_800f090c(void);
+extern void ovl0_func_800f2380(CraftSlot_u4 *, s32, void *);
+extern void ovl0_func_800f2b00(s32);
+extern void ovl0_func_800f2b68(s32);
+
+static const char s_ro_glwa[] = "glwa";
+static const char s_ro_trl[] = "trl";
+
+void ovl0_func_800aa080(void *arg0, s32 arg1, s16 arg2) {
+    extern Craft2A0 D_8012898c[];
+
+    f32 var_f30;
+    u8 *temp_s0;
+
+    temp_s0 = (u8 *)&D_8012898c[arg1];
+    *(s16 *)(temp_s0 + 0x180) = arg2;
+    *(s32 *)arg0 = arg1;
+    *(s16 *)(temp_s0 + 0xB4) = 3;
+    ovl0_func_800a4e48(temp_s0);
+    var_f30 = 150.0f;
+    if (D_80121728 & 0x40) {
+        var_f30 = 40.0f;
+    }
+    *(f32 *)(temp_s0 + 0xC0) = var_f30;
+    *(f32 *)(temp_s0 + 0xC4) = var_f30;
+    *(s32 *)(temp_s0 + 0x13C) = 0;
+    *(s32 *)(temp_s0 + 0x14C) = 0;
+    *(s32 *)(temp_s0 + 0x11C) = 0;
+    *(s32 *)(temp_s0 + 0xD8) = 0;
+    *(s32 *)(temp_s0 + 0xDC) = 0;
+    *(s32 *)(temp_s0 + 0xE0) = 0;
+    *(f32 *)(temp_s0 + 0xF0) = 0.14999999f;
+    *(f32 *)(temp_s0 + 0xE8) = 3.0f;
+    *(f32 *)(temp_s0 + 0xEC) = 3.0f;
+    *(f32 *)(temp_s0 + 0xF4) = 0.33333334f;
+    *(f32 *)(temp_s0 + 0xF8) = 1.6f;
+    *(f32 *)(temp_s0 + 0xFC) = 1.5f;
+    *(f32 *)(temp_s0 + 0x104) = 15.0f;
+    *(f32 *)(temp_s0 + 0x108) = 20.0f;
+    *(f32 *)(temp_s0 + 0x110) = -40.0f;
+    *(f32 *)(temp_s0 + 0x114) = -45.0f;
+    *(f32 *)(temp_s0 + 0x118) = 50.0f;
+    *(f32 *)(temp_s0 + 0x120) = 45.0f;
+    *(f32 *)(temp_s0 + 0x124) = 75.0f;
+    *(f32 *)(temp_s0 + 0x138) = 20.0f;
+    *(f32 *)(temp_s0 + 0x140) = 10.0f;
+    *(f32 *)(temp_s0 + 0x148) = 10.0f;
+    *(f32 *)(temp_s0 + 0x154) = 50.0f;
+    *(f32 *)(temp_s0 + 0x128) = 0.25f;
+    *(f32 *)(temp_s0 + 0x12C) = 0.25f;
+    *(f32 *)(temp_s0 + 0x130) = 0.75f;
+    *(f32 *)(temp_s0 + 0x134) = 1.75f;
+    *(f32 *)(temp_s0 + 0x144) = 60.0f;
+    *(f32 *)(temp_s0 + 0x150) = 5.0f;
+    *(s16 *)(temp_s0 + 0x158) = 0;
+    *(s32 *)(temp_s0 + 0x160) = 0;
+    *(f32 *)(temp_s0 + 0x164) = 0.2f;
+    *(f32 *)(temp_s0 + 0x168) = 0.05f;
+    *(s32 *)((s8 *)arg0 + 0x18) = 0;
+    *(s8 *)((s8 *)arg0 + 0x1C) = 0;
+    *(s8 *)((s8 *)arg0 + 0x1D) = 0;
+    *(s32 *)(temp_s0 + 0x170) = 0;
+    *(f32 *)(temp_s0 + 0x174) = 0.2f;
+    *(s32 *)(temp_s0 + 0x190) = 0;
+    *(s32 *)((s8 *)arg0 + 0xC) = func_80050c98(*(void **)temp_s0, "f_trns_l", (u8 *)arg0 + 4);
+    *(s32 *)((s8 *)arg0 + 0x10) = func_80050c98(*(void **)temp_s0, "f_trns_r", (u8 *)arg0 + 8);
+    *(u16 *)((s8 *)arg0 + 0x20) = 0xFFFF;
+}
+
+static __inline__ void anim_flap_x(ModelNode *node, NodeAnimInfo *info, f32 pitch) {
+    f32 *m = node->local;
+    func_80017e0c(m);
+    if ((info->flags & 1) != 0) {
+        func_80017e4c(m, -info->pivot.x, -info->pivot.y, -info->pivot.z);
+    }
+    if ((info->flags & 2) != 0) {
+        func_80017e80(m, info->scale.x, info->scale.y, info->scale.z);
+    }
+    if ((info->flags & 4) != 0) {
+        func_80018768(m, info->rot);
+    }
+    func_80017edc(m, pitch);
+    if ((info->flags & 9) == 9) {
+        func_80017e4c(m, info->trans.x + info->pivot.x, info->trans.y + info->pivot.y, info->trans.z + info->pivot.z);
+    } else if ((info->flags & 9) == 8) {
+        func_80017e4c(m, info->trans.x, info->trans.y, info->trans.z);
+    } else if ((info->flags & 1) != 0) {
+        func_80017e4c(m, info->pivot.x, info->pivot.y, info->pivot.z);
+    }
+}
+
+void ovl0_func_800aa2b0(VwingVars *arg0, f32 arg1) {
+    extern CraftSlot D_8012898c[];
+
+    CraftSlot *cv = &D_8012898c[arg0->craft_idx]; f32 cam_dist = 0.375f;
+
+    if ((*(u16 *)((u8 *)D_8012898c + (u32)(cv->player * sizeof(CraftSlot)) + 0x180) & 1) != 0) {
+        Vec3f pos;
+        Vec3f v;
+        Vec3f side;
+        Vec3f up;
+        f32 target = cv->target_speed;
+
+        f32 *ob = D_8012898c[0].orient; side.x = ((f32 *)((u8 *)ob + cv->player * sizeof(CraftSlot)))[0];
+        side.y = ((f32 *)((u8 *)ob + cv->player * sizeof(CraftSlot)))[3];
+        side.z = ((f32 *)((u8 *)ob + cv->player * sizeof(CraftSlot)))[6];
+        up.x = 0.0f;
+        up.y = -1.0f;
+        up.z = 0.0f;
+        func_80018960(&side, &up);
+
+        if (((D_80121758[arg0->craft_idx].buttons & ovl0_D_800fda08[arg0->craft_idx][9]) != 0) &&
+            ((D_80121758[arg0->craft_idx].buttons & ovl0_D_800fda08[arg0->craft_idx][12]) == 0) &&
+            (cv->boost_timer == 0.0f)) {
+            target -= 1.0f;
+            cv->yaw_gain = 90.0f;
+        } else {
+            cv->yaw_gain = 50.0f;
+        }
+        if (cv->boost_timer > 0.0f) {
+            cv->yaw_gain = 30.0f;
+        }
+        if (target < 2.25f) {
+            target = 2.25f;
+        }
+        if (((D_80121758[arg0->craft_idx].buttons & ovl0_D_800fda08[arg0->craft_idx][12]) != 0) &&
+            ((D_80121758[arg0->craft_idx].buttons & ovl0_D_800fda08[arg0->craft_idx][9]) == 0) &&
+            (cv->boost_timer == 0.0f)) {
+            target += 0.45f;
+        }
+        if (((D_80121758[arg0->craft_idx].buttons & ovl0_D_800fda08[arg0->craft_idx][12]) != 0) &&
+            (cv->boost_timer == 0.0f)) {
+            if (ovl0_func_800f2c00(0) == 0) {
+                ovl0_func_800f2bd8(0, 1, 0.0f);
+            }
+        } else if ((ovl0_func_800f2c00(0) == 1) && (ovl0_func_800f2c28(0) == 0.0f)) {
+            ovl0_func_800f2bd8(0, 1, 0.5f);
+        }
+
+        if (((D_80121758[arg0->craft_idx].buttons & ovl0_D_800fda08[arg0->craft_idx][9]) == 0) &&
+            ((D_80121758[arg0->craft_idx].buttons & ovl0_D_800fda08[arg0->craft_idx][12]) == 0) &&
+            (cv->speed < 3.0f) &&
+            (cv->boost_timer == 0.0f)) {
+            target += 1.0f;
+            if (target > 3.0f) {
+                target = 3.0f;
+            }
+        }
+        if (target > 4.5f) {
+            target = 4.5f;
+        }
+
+        if (cv->boost_timer > 0.0f) {
+            if (cv->boost_timer > 6.0f) {
+                target = 6.0f;
+            } else if (target > 3.0f) {
+                target = 3.0f;
+            }
+            cv->boost_timer -= arg1;
+            if (cv->boost_timer < 0.0f) {
+                cv->boost_timer = 0.0f;
+            }
+            if ((D_80121758[arg0->craft_idx].buttons & ovl0_D_800fda08[arg0->craft_idx][17]) != 0) {
+                ovl0_func_800a5640(D_80121710 != 0xF ? 0x130 : 0x214, 9);
+            }
+        } else if ((D_80121758[arg0->craft_idx].buttons & ovl0_D_800fda08[arg0->craft_idx][17]) != 0) {
+            f32 *m;
+            cv->boost_timer = 12.0f;
+
+            m = D_8012898c[arg0->craft_idx].orient;
+            v.x = 0.0f;
+            v.y = 0.0f;
+            v.z = -1.0f;
+            func_80013e38(m, &v, &pos);
+            v.x = m[2];
+            v.y = m[5];
+            v.z = m[8];
+            func_800864bc(NULL, &pos, &v, 20.0f, 0.0f, 0, 0x24, 0x78, 0);
+
+            m = D_8012898c[arg0->craft_idx].orient;
+            v.x = 0.0f;
+            v.y = 0.0f;
+            v.z = -1.0f;
+            func_80013e38(m, &v, &pos);
+            v.x = m[2];
+            v.y = m[5];
+            v.z = m[8];
+            func_800864bc(NULL, &pos, &v, 20.0f, 0.0f, 0, 0x24, 0x78, 0);
+
+            ovl0_func_800a5640(D_80121710 != 0xF ? 0x12B : 0x20F, 9);
+            ovl0_func_800a54d8(cv, 8);
+            ovl0_func_800f2bd8(0, 2, 10.799999f);
+        }
+
+        cv->target_speed = target;
+        if (target - cv->speed > cv->accel_step) {
+            cv->speed = cv->speed + cv->accel_step;
+        } else {
+            cv->speed = target;
+        }
+        if (-cv->decel_step > target - cv->speed) {
+            cv->speed = cv->speed - cv->decel_step;
+        } else {
+            cv->speed = target;
+        }
+    }
+    ovl0_func_800a31e0(cv, arg1);
+    {
+        f32 zoom = 1.0f;
+        func_80047084(arg0->craft_idx, cam_dist, 0.375f, D_8012898c[arg0->craft_idx].orient, zoom, arg1);
+    }
+    anim_flap_x(arg0->flap_node[0], arg0->flap_info[0], ovl0_D_800fd9c8[cv->player][0] * 45.0f);
+    anim_flap_x(arg0->flap_node[1], arg0->flap_info[1], ovl0_D_800fd9c8[cv->player][0] * -45.0f);
+}
+
+void ovl0_func_800aac60(VwingVars_u2 *arg0, u32 arg1, f32 arg2, u8 arg3, Vec3f *arg4) {
+    extern CraftSlot_u2 D_8012898c[];
+
+    Mat3x4 mat;
+    Vec3f v;
+    Quat rot;
+    Vec3f dir;
+    Vec3f axis;
+    CraftSlot_u2 *c = &D_8012898c[arg0->craft_idx];
+
+    func_8004fbc4(c->model, "a_b", arg1 & 1, &mat, 0, 0);
+    if (D_801298e8[arg0->craft_idx].cam->mode == 3) {
+        ovl0_func_800b8a04(&mat, &ovl0_D_800fb564[arg1 & 1], c);
+    }
+    if (((CraftSlotM4 *)((u8 *)D_8012898c - 4))[arg0->craft_idx].fire_mode == 1) {
+        func_800184c0(&rot, &mat.fwd, arg2);
+        func_8001721c(&rot, &mat.up, &v);
+        mat.pos.x += v.x * 0.015f;
+        mat.pos.y += v.y * 0.015f;
+        mat.pos.z += v.z * 0.015f;
+        if (D_801298e8[arg0->craft_idx].cam->mode != 3) {
+            goto fire;
+        }
+    }
+    if (arg0->target_id != 0xFFFF) {
+        f32 ang;
+        dir.x = arg0->target_pos.x - mat.pos.x;
+        dir.y = arg0->target_pos.y - mat.pos.y;
+        dir.z = arg0->target_pos.z - mat.pos.z;
+        func_800188d0(&dir);
+        ang = func_80017de4(func_80018960(&mat.fwd, &dir)) * 57.295776f;
+        func_80013f98(&axis, &mat.fwd, &dir);
+        if (D_801298e8[arg0->craft_idx].cam->mode != 3) {
+            ang *= 0.4f;
+            func_800183d4(&rot, &axis, ang);
+        } else if (((CraftSlotM4 *)((u8 *)D_8012898c - 4))[arg0->craft_idx].fire_mode != 1) {
+            ang *= 0.8f;
+            func_800183d4(&rot, &axis, ang);
+        } else {
+            ang *= 0.6f;
+            func_800183d4(&rot, &axis, ang);
+        }
+        dir = mat.fwd;
+        func_8001721c(&rot, &dir, &mat.fwd);
+        dir = mat.up;
+        func_8001721c(&rot, &dir, &mat.up);
+    }
+fire:
+    func_80055c10(0, c->obj_id, &mat, &ovl0_D_800fb510, arg3, 12.5f, c->damage_scale);
+    *arg4 = mat.pos;
+}
+
+static __inline__ void vwing_cool(VwingVars_u3 *arg0, f32 dt) {
+    if (arg0->heat > 0.0f) {
+        arg0->heat -= dt * 20.0f;
+        if (arg0->heat < 0.0f) {
+            arg0->heat = 0.0f;
+        }
+    }
+}
+
+void ovl0_func_800aafd0(VwingVars_u3 *arg0, f32 arg1) {
+    extern PlayerEntry D_80128988[];
+
+    Vec3f muzzle;
+    u16 target;
+    CraftSlot_u3 *cv = &D_80128988[arg0->craft_idx].craft;
+
+    if ((D_80128988[cv->player].craft.status_flags & 1) != 0) {
+        if (cv->refire_timer > 0.0f) {
+            cv->refire_timer -= arg1;
+            goto aim;
+        }
+        if ((D_80121758[arg0->craft_idx].buttons & ovl0_D_800fda08[arg0->craft_idx][13]) != 0) {
+            if (D_80128988[arg0->craft_idx].craft.fire_mode == 1) {
+                if (arg0->heat < 30.0f || arg0->overheated == 0) {
+                    arg0->overheated = 0;
+                    if (arg0->wait_release == 0) {
+                        cv->refire_timer += cv->refire_delay_multi;
+                        ovl0_func_800aac60(arg0, 0, arg0->spin, (u8)(arg0->shot_count % 6) == 0, &muzzle);
+                        arg0->shot_count++;
+                        ovl0_func_800aac60(arg0, 1, -arg0->spin, (u8)(arg0->shot_count % 6) == 0, &muzzle);
+                        arg0->shot_count++;
+                        arg0->spin += arg1 * 800.0f;
+                        if (arg0->spin > 360.0f) {
+                            arg0->spin -= 360.0f;
+                        }
+                        arg0->heat += arg1 * 100.0f;
+                        if (arg0->heat > 100.0f) {
+                            arg0->overheated = 1;
+                            ovl0_func_800a5640(D_80121710 != 0xF ? 0x12E : 0x212, 1);
+                            ovl0_func_800a5640(D_80121710 != 0xF ? 0x12F : 0x213, 1);
+                        }
+                        func_800864bc(NULL, &muzzle, &cv->vel, 20.0f, 0.2f, 0, 1, 0x5A, 0x28);
+                    }
+                } else {
+                    vwing_cool(arg0, arg1);
+                    arg0->wait_release = 1;
+                    ovl0_func_800a5640(D_80121710 != 0xF ? 0x12D : 0x211, 1);
+                }
+            } else {
+                if (arg0->heat < 30.0f || arg0->overheated == 0) {
+                    arg0->overheated = 0;
+                    if (arg0->wait_release == 0) {
+                        cv->refire_timer += cv->refire_delay;
+                        ovl0_func_800aac60(arg0, cv->gun_idx, 0.0f, 1, &muzzle);
+                        cv->gun_idx ^= 1;
+                        func_800864bc(NULL, &muzzle, &cv->vel, 20.0f, 0.2f, 0, 1, 0x5A, 0x28);
+                    }
+                } else {
+                    vwing_cool(arg0, arg1);
+                    arg0->wait_release = 1;
+                }
+            }
+        } else {
+            vwing_cool(arg0, arg1);
+            arg0->wait_release = 0;
+        }
+        if (ovl0_func_800ee2e0(0, arg1, &cv->pos, cv->model, D_80121758[arg0->craft_idx].buttons & ovl0_D_800fda08[arg0->craft_idx][14], &target, cv->obj_id) != 0) {
+            ovl0_func_800f00cc(0, cv->obj_id, &cv->pos, cv->model, cv->secondary_type, cv->gun_idx, target);
+        }
+        if ((D_80121758[arg0->craft_idx].buttons & ovl0_D_800fda08[arg0->craft_idx][15]) != 0) {
+            cv->fire_mode ^= 1;
+            cv->gun_idx = 0;
+            arg0->spin = 0.0f;
+            arg0->shot_count = 0;
+            if (D_80128988[arg0->craft_idx].craft.fire_mode == 1) {
+                ovl0_func_800a55dc(D_80121710 != 0xF ? 0x12C : 0x210, 9);
+            }
+        }
+    }
+aim:
+    target = ovl0_func_800a8c18(&cv->pos, &arg0->aim_pos, arg0->aim_id, 10.0f, 0.987f, 12.5f);
+    if (target != 0xFFFF) {
+        arg0->aim_id = target;
+    } else {
+        arg0->aim_id = 0xFFFF;
+    }
+    ovl0_func_800f2510(0, arg1);
+}
+
+s32 ovl0_func_800ab5c8(GameObj *arg0, u16 arg1, void *arg2) {
+    extern PlayerEntry_u4 D_80128988[];
+
+    s32 *vars = arg0->vars;
+    CraftSlot_u4 *cv;
+
+    if (arg1 != 2 && (ovl0_D_800fe60c & 4) != 0) {
+        return 1;
+    }
+    switch (arg1) {
+        case 1: {
+            u16 sound_params[2];
+            u16 status;
+            f32 *params = (f32 *)arg2;
+
+            vars = (s32 *)func_800020c0(0x30, 0);
+            arg0->vars = vars;
+            cv = &D_80128988[(s32)params[0]].craft;
+            cv->inst = func_8004e714("vwing");
+            cv->obj_id = arg0->id;
+            arg0->inst = cv->inst;
+            arg0->frame = cv->body;
+            if (params[0] >= 0.0f) {
+                D_80128988[(s32)params[0]].player_obj_id = arg0->id;
+                cv->player = (s32)params[0];
+                status = 1;
+            } else {
+                status = 0;
+            }
+            ovl0_func_800a12a0(cv, NULL);
+            ovl0_func_800aa080(vars, (s32)params[0], status);
+            cv->secondary_type = ovl0_func_800f0864(0);
+            ovl0_func_800f2380(cv, 0, &ovl0_D_800fb55c);
+            func_80035a54(D_8012a130[1], arg0);
+            func_80035a54(D_8012a130[14], arg0);
+            cv->shadow = ((D_80121728 & 2) != 0) ? func_80060798(0.13f, 0.26f, 11) : func_80060798(0.2f, 0.15f, 1);
+            sound_params[0] = arg0->id;
+            sound_params[1] = cv->craft_type;
+            func_800373bc(ovl0_func_800b0b40, sound_params, 1, 100);
+            func_800373bc(func_8004ba80, &arg0->id, 1, 100);
+            break;
+        }
+        case 12:
+            cv = &D_80128988[*vars].craft;
+            cv->invuln_timer = 2.0f;
+            cv->status_flags = (cv->status_flags & ~0x20) | 0x40;
+            ovl0_func_800a12a0(cv, cv->body);
+            ovl0_func_800aa080(vars, cv->player, 0x40);
+            ovl0_func_800f090c();
+            ovl0_func_800f2b68(0);
+            break;
+        case 2:
+            cv = &D_80128988[*vars].craft;
+            ovl0_func_800a5598(cv);
+            ovl0_func_800a57c0(cv);
+            func_8000227c(cv->shadow);
+            func_8004f000(cv->inst);
+            ovl0_func_800f0000();
+            ovl0_func_800f2b00(0);
+            break;
+        case 3:
+            ovl0_func_800aa2b0(vars, *(f32 *)arg2);
+            ovl0_func_800aafd0(vars, *(f32 *)arg2);
+            break;
+        case 5: {
+            HitMsg *hit = (HitMsg *)arg2;
+            ovl0_func_800a5098(&D_80128988[*vars].craft, hit);
+            if (hit->source_id != 0xFFFF) {
+                func_80036144(hit->source_id);
+            }
+            break;
+        }
+        case 4: {
+            DrawArgs *da = (DrawArgs *)arg2;
+            cv = &D_80128988[*vars].craft;
+            func_800511d4(cv->inst);
+            if ((cv->status_flags & 0x100) == 0) {
+                if (D_801298e8[cv->player].cam->mode != 3) {
+                    if ((D_80121728 & 2) != 0 && (ovl0_D_800fe60c & 1) == 0) {
+                        Mat3x4_u4 mat;
+                        func_800180f0(&mat, 1.4f, 1.4f, 1.4f);
+                        func_80013c14((u8 *)cv->inst + 0x28, &mat, (u8 *)cv->inst + 0x28);
+                    }
+                    func_8004f4f0(da->view, cv->inst, cv->body, 1.0f);
+                    if ((cv->status_flags & 0x80) == 0) {
+                        func_80060948(da->draw_list, da->view, cv->body, cv->shadow);
+                    }
+                }
+                ovl0_func_800eeedc(0, da, cv->body);
+            }
+            break;
+        }
+    }
+    return 1;
+}

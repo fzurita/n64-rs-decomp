@@ -1,0 +1,1436 @@
+/* Merged Pure-C TU: ovl0/objects/wingmen (16 TUs, profile=gcc281_o2_nofix4300_asn64) */
+#include "types.h"
+
+typedef struct {
+    f32 x;
+    f32 y;
+    f32 z;
+} Vec3f;
+typedef struct {
+    u8 pad0[0xE0];
+    f32 fE0;
+} Cfg;
+typedef struct {
+    Vec3f pos;
+    u8 padC[0x24 - 0xC];
+    Vec3f vel;
+    u8 pad30[0x34 - 0x30];
+    Cfg *cfg;
+    void *ai;
+    u8 pad3C[0x5D - 0x3C];
+    u8 f5D;
+} ObjData;
+typedef struct {
+    s16 f0;
+    s16 f2;
+    s32 f4;
+    f32 f8;
+    f32 fC;
+    f32 f10;
+    u8 f14;
+    u8 pad15[0x20 - 0x15];
+} Msg28;
+typedef struct {
+    f32 m[3];
+} Vec3Item;
+typedef struct {
+    f32 m[12];
+} Mat3x4;
+typedef struct {
+    u8 pad0[0x24];
+    f32 vel[3];
+    s32 model;
+    u8 pad34[0x53 - 0x34];
+    u8 unk53;
+    u8 pad54[0x5E - 0x54];
+    u8 barrel;
+} AiObj;
+typedef struct {
+    s32 pad0;
+    AiObj *obj;
+} AiWrap;
+typedef struct {
+    f32 m[9];
+    f32 vx;
+    f32 vy;
+    f32 vz;
+} Mat3x4_u4;
+typedef struct {
+    u8 pad0[0x24];
+    f32 vx;
+    f32 vy;
+    f32 vz;
+    s32 model;
+    s32 pad34;
+    void *unk38;
+    u8 pad3C[0x53 - 0x3C];
+    u8 unk53;
+    u8 pad54[0x5E - 0x54];
+    u8 barrel;
+} AiObj_u4;
+typedef struct {
+    s32 pad0;
+    AiObj_u4 *obj;
+} AiWrap_u4;
+typedef struct {
+    u8 pad0[0x90];
+    u32 type;
+} SpeechCfg;
+typedef struct {
+    f32 t0;
+    f32 t1;
+    u8 pad8[4];
+    u8 flag0;
+    u8 padD[3];
+    f32 t2;
+    u8 flag1;
+    u8 pad15[3];
+    f32 t3;
+    u8 flag2;
+} SpeechState;
+typedef struct {
+    u8 pad0[0x34];
+    SpeechCfg *cfg;
+    s32 ai;
+    u8 pad3C[0x68 - 0x3C];
+    SpeechState sp;
+} PilotObj;
+typedef struct {
+    u8 pad0[0x10];
+    Vec3f vel;
+    u8 pad1C[0x38 - 0x1C];
+    f32 f38;
+    s16 f3C;
+    s16 f3E;
+    f32 f40;
+    u8 pad44[8];
+    f32 f4C;
+    u8 pad50[4];
+    f32 f54;
+    f32 f58;
+    u8 pad5C[8];
+    s32 f64;
+    s32 f68;
+    s8 f6C;
+    s8 f6D;
+    u8 pad6E[2];
+    s16 f70;
+    s16 f72;
+    s16 f74;
+    u8 pad76[2];
+    u32 f78;
+    u16 f7C;
+    u8 pad7E[2];
+} ParticleCfg;
+typedef struct {
+    u8 pad0[0x198];
+    u16 id;
+} AiObj_u6;
+typedef struct {
+    u8 pad0[0x38];
+    AiObj_u6 *ai;
+} WingmanObj;
+typedef struct {
+    f32 q[4];
+} Quat;
+typedef struct {
+    Vec3f pos;
+    Vec3f normal;
+    u8 pad18[0x28 - 0x18];
+} GroundInfo;
+typedef struct {
+    Vec3f pos;
+    Vec3f fwd;
+    Vec3f up;
+    Vec3f vel;
+    s32 model;
+    s32 unk34;
+    s32 ai;
+    s32 unk3C;
+    s32 unk40;
+    f32 scale;
+    u8 pad48[8];
+    u16 unk50;
+    u16 pad52;
+    f32 timer;
+    f32 height_off;
+    u8 state;
+    u8 pad5D[3];
+    f32 snd_timer;
+    f32 ground_y;
+} CrashObj;
+typedef struct {
+    u8 pad0[0x34];
+    f32 radius_inv_base;
+    u8 pad38[0xC];
+    f32 bound_radius;
+} ModelDef;
+typedef struct {
+    ModelDef *def;
+    u8 pad4[0x24];
+    Mat3x4 mat;
+} ModelInst;
+typedef struct {
+    u8 pad0[0x10];
+    Vec3f pos;
+    Vec3f rot;
+    Vec3f scale;
+    u8 f34[0x2C];
+    s32 f60;
+    s32 f64;
+    s32 f68;
+    u8 pad6C[4];
+    s32 f70;
+    s32 f74;
+    s32 f78;
+    s32 f7C;
+    s32 f80;
+    s32 f84;
+    s32 f88;
+    u32 model_type;
+    u8 pad90[4];
+    s32 path_off;
+    s32 f98;
+    s32 f9C;
+    f32 fA0;
+    f32 fA4;
+    s32 fA8;
+    s32 team;
+    s32 fB0;
+    u8 padB4[4];
+    s32 fB8;
+    s32 fBC;
+} WingmanCfg;
+typedef struct {
+    u16 obj_id;
+    u16 src_id;
+    u16 pad4;
+    u16 dmg;
+} HitArg;
+typedef struct {
+    union {
+        s32 f0;
+        u8 b[4];
+    } u;
+    f32 f4;
+    u8 f8;
+    u8 f9;
+    u8 fA;
+    u8 padB[0x18 - 0xB];
+    u8 kind;
+} CmdArg;
+typedef struct {
+    s32 f0;
+    s32 f4;
+    s32 f8;
+} DrawArg;
+typedef struct {
+    u16 id;
+    s16 kind;
+} IconInit;
+typedef struct {
+    Vec3f pos;
+    u8 padC[0x18];
+    Vec3f vel;
+    ModelInst *model;
+    WingmanCfg *cfg;
+    s32 ai;
+    s32 shadow;
+    f32 bound_r;
+    f32 scale;
+    u16 g0;
+    u16 g1;
+    u16 g2;
+    u16 g3;
+    u16 icon_id;
+    u8 timer;
+    u8 f53;
+    u8 pad54[4];
+    f32 f58;
+    u8 state;
+    u8 kind;
+    u8 pad5E[0xA0 - 0x5E];
+    s32 snd_handle;
+    u8 padA4[0xEC - 0xA4];
+    f32 sfoil_dir;
+    u8 snd_active;
+    u8 padF1[3];
+    u8 hit_flag;
+} WingmanData;
+typedef struct {
+    u8 pad0[4];
+    WingmanData *data;
+    WingmanData *pos_ptr;
+    ModelInst *model_ptr;
+    u8 pad10[6];
+    u16 id;
+} ObjHandle;
+extern s32 D_801288b4;
+extern f32 ovl0_D_800fc500[];
+extern Vec3Item ovl0_D_800fc4a0[];
+extern s32 ovl0_D_800fe610;
+extern f32 D_80121774;
+extern s32 D_801217d4;
+extern s32 D_801217d8;
+extern s32 D_80128c28;
+extern s32 D_80128c30[];
+extern u8 D_80129470[];
+extern u16 D_8012a130[];
+extern u16 D_8012a144;
+extern u16 D_8012a154;
+extern s32 func_80007ff0();
+extern s32 func_80050c98();
+extern s32 ovl0_func_800e3b5c();
+extern s32 ovl0_func_800e4374(s32, s32, s32, s32, f32);
+extern s32 ovl0_func_800e4674(s32, s32, s32, s32, f32, void *, s32, f32, f32, f32);
+extern void ovl0_func_800e2a60(void *, s32, f32, f32);
+extern u8 ovl0_func_800e3340(void *, s32, s32, f32 *);
+extern u16 ovl0_func_800e4ab8(void *, s32, s32, void *, s32, f32, f32);
+extern s16 ovl0_func_800e44ec(void *);
+extern void func_80035cac(u16, s32, Msg28 *);
+extern void ovl0_func_800e4860(void *, f32, s32);
+extern f64 fabs(f64);
+extern s32 func_80003b60(void);
+extern void func_8005b934(s32, s32, f32, s32);
+extern f32 ovl0_func_800e3c88(s32);
+extern void func_80038f5c(ParticleCfg *, WingmanObj *, s32);
+extern u16 func_8003908c(ParticleCfg *);
+extern void func_8003915c(u16, u16, Vec3f *, f32);
+extern void func_8000227c(s32);
+extern void func_80013f98(Vec3f *, Vec3f *, Vec3f *);
+extern void func_8001721c(Quat *, Vec3f *, Vec3f *);
+extern f32 func_80017de4(f32);
+extern void func_800182cc(Quat *, u8, f32);
+extern void func_800183d4(Quat *, Vec3f *, f32);
+extern void func_800184c0(Quat *, Vec3f *, f32);
+extern void func_8001853c(Quat *, Quat *, Quat *);
+extern f32 func_800188a4(Vec3f *);
+extern f32 func_80018960(Vec3f *, Vec3f *);
+extern void func_80036144(u16);
+extern void func_80051770(CrashObj *);
+extern f32 func_8005c7e0(f32, f32, s32 *, GroundInfo *);
+extern void ovl0_func_800e3ae0(s32, s32);
+extern u8 ovl0_func_800eb8f0(s32, f32, s32);
+extern s32 func_80018240(s32, f32);
+extern f32 func_80025000(f32);
+extern s32 sndUpdateEmitter();
+extern void func_80017e4c(Mat3x4 *, f32, f32, f32);
+extern void func_80017edc(Mat3x4 *, f32);
+extern void func_80017f78(Mat3x4 *, f32);
+extern void func_80018014(Mat3x4 *, f32);
+extern void func_800180f0(Mat3x4 *, f32, f32, f32);
+extern u16 func_80035a54(u16, ObjHandle *);
+extern void func_80035ba0(u16, ObjHandle *);
+extern s16 func_800373bc(void *, void *, s32, s32);
+extern Vec3f *func_8003752c(u16);
+extern void *func_8003eed8(u8 *);
+extern s32 func_8003f0d0(WingmanData *);
+extern ModelInst *func_8004e714(const char *);
+extern void func_8004f000(ModelInst *);
+extern s32 func_8004f4f0(s32, ModelInst *, WingmanData *, f32);
+extern void func_800515d8(WingmanData *, f32, f32, f32);
+extern void func_8005a334(s32, s32, s32, s32, s32, s32);
+extern s32 func_80060798(f32, f32, s32);
+extern void func_80060948(s32, s32, WingmanData *, s32);
+extern u16 func_800613c4(s32);
+extern void func_8006ad68(void *);
+extern void func_800868bc(s32 *);
+extern void ovl0_func_8009b9b0(WingmanData *, f32, u8 *);
+extern void ovl0_func_800b0b40(void);
+extern void ovl0_func_800de048(s32 *, s32, ObjHandle *, void (*)(void), void *);
+extern void ovl0_func_800de144(s32 *);
+extern void ovl0_func_800de180(s32);
+extern void ovl0_func_800e1840(ObjHandle *, void *);
+extern void ovl0_func_800e18a0(s32, s32, s32, f32);
+extern u8 ovl0_func_800e226c(s32);
+extern void ovl0_func_800e3968(s32, s32, WingmanCfg *, s32, s32 *);
+extern s32 ovl0_func_800e3bd8(s32);
+extern s32 ovl0_func_800e3c0c(s32, u16);
+extern void ovl0_func_800e4590(ObjHandle *);
+extern void ovl0_func_800e4824(s32, f32, s32, f32);
+extern void ovl0_func_800e4d4c(ObjHandle *);
+extern void ovl0_func_800eb004(s32, void *, s32, s32, f32, f32, f32);
+extern void ovl0_func_800eb33c(s32, s32, f32, f32);
+extern void ovl0_func_800eb59c(s32, f32);
+extern void ovl0_func_800eb640(s32, s32, u8, u8, s32, s32);
+extern void ovl0_func_800eb7b8(s32, Vec3f *);
+s32 ovl0_func_800c96c8(AiWrap *arg0);
+s32 ovl0_func_800c9890(AiWrap_u4 *arg0, s32 arg1);
+s32 ovl0_func_800cb96c(AiWrap *arg0);
+s32 ovl0_func_800cba3c(AiWrap *arg0);
+s32 ovl0_func_800cbb10(AiWrap *arg0);
+s32 ovl0_func_800cbc04(AiWrap *arg0);
+s32 ovl0_func_800cbd30(void);
+s32 ovl0_func_800cbd38(AiWrap *arg0);
+
+void ovl0_func_800c9220(void *arg0) {
+    extern s32 ovl0_func_800e431c();
+
+    void *temp_s0;
+    void *temp_s1;
+    void *temp_v0;
+
+    temp_s0 = (*(s32 **)((s8 *)(arg0) + (4)));
+    temp_s1 = (*(s32 **)((s8 *)(temp_s0) + (0x34)));
+    func_80007ff0((unsigned char *)(temp_s0) + 0x68, 0, 0x30);
+    if (ovl0_func_800e3b5c((*(s32 *)((s8 *)(temp_s0) + (0x38))), (unsigned char *)(temp_s1) + 0x6C, temp_s1) > 0) {
+        temp_v0 = (void *)((u32)(D_801288b4 * 4) + (u32)(temp_s1));
+        ovl0_func_800e4374((*(s32 *)((s8 *)(temp_s0) + (0x38))), (*(s32 *)((s8 *)(temp_v0) + (0xC0))), (*(s32 *)((s8 *)(temp_v0) + (0xC4))), (*(s32 *)((s8 *)(temp_v0) + (0xC8))), (*(f32 *)((s8 *)(temp_v0) + (0xCC))));
+        ovl0_func_800e431c((*(s32 *)((s8 *)(temp_s0) + (0x38))), (*(s32 *)((s8 *)(temp_s1) + (0xAC))));
+        (*(s8 *)((s8 *)(temp_s0) + (0x5C))) = 0;
+    } else {
+        (*(s8 *)((s8 *)(temp_s0) + (0x5C))) = 4;
+        (*(s8 *)((s8 *)(temp_s0) + (0x84))) = 1;
+    }
+    (*(s8 *)((s8 *)(temp_s0) + (0x53))) = 0;
+    (*(s8 *)((s8 *)(temp_s0) + (0xF4))) = 0;
+    if ((*(s32 *)((s8 *)(temp_s1) + (0x8C))) == 0) {
+        if ((*(s32 *)((s8 *)(temp_s1) + (0xB4))) == 0) {
+            (*(f32 *)((s8 *)(temp_s0) + (0xE4))) = 0.0f;
+            (*(f32 *)((s8 *)(temp_s0) + (0xE8))) = 0.0f;
+        } else {
+            (*(f32 *)((s8 *)(temp_s0) + (0xE4))) = 10.0f;
+            (*(f32 *)((s8 *)(temp_s0) + (0xE8))) = 1.0f;
+        }
+        (*(s32 *)((s8 *)(temp_s0) + (0xEC))) = 0;
+        (*(s32 *)((s8 *)(temp_s0) + (0x98))) = func_80050c98((*(s32 *)((s8 *)(temp_s0) + (0x30))), "wngrot_a", 0);
+        (*(s32 *)((s8 *)(temp_s0) + (0x9C))) = func_80050c98((*(s32 *)((s8 *)(temp_s0) + (0x30))), "wngrot_b", 0);
+        (*(s8 *)((s8 *)(temp_s0) + (0xF0))) = 0;
+    }
+}
+
+void ovl0_func_800c9344(void *arg0) {
+    void *fn;
+    u8 *temp_a3;
+
+    temp_a3 = *(u8 **)((s8 *)arg0 + 0x34);
+    *(s8 *)((s8 *)arg0 + 0x5E) = 0;
+    *(s8 *)((s8 *)arg0 + 0x5F) = 0;
+    switch (*(u8 *)((s8 *)arg0 + 0x5D)) {
+    case 0: fn = &ovl0_func_800c96c8; break;
+    case 1: fn = &ovl0_func_800c9890; break;
+    case 2: fn = &ovl0_func_800cb96c; break;
+    case 3: fn = &ovl0_func_800cba3c; break;
+    case 4: fn = &ovl0_func_800cbb10; break;
+    case 5: fn = &ovl0_func_800cbc04; break;
+    case 6: fn = &ovl0_func_800cbd30; break;
+    case 7: fn = &ovl0_func_800cbd38; break;
+    default: return;
+    }
+    ovl0_func_800e4674(*(s32 *)((s8 *)arg0 + 0x38), *(s32 *)(temp_a3 + 0xD0), *(s32 *)(temp_a3 + 0xD4), *(s32 *)(temp_a3 + 0xD8), *(f32 *)(temp_a3 + 0xDC), fn, 0, ovl0_D_800fc500[*(u8 *)((s8 *)arg0 + 0x5D)], 15.0f, 0.0f);
+}
+
+u8 ovl0_func_800c943c(ObjData *arg0, s32 arg1, f32 arg2, u32 arg3) {
+    extern void func_800864bc(void *, void *, void *, f32, f32, s32, s32, s32, s32);
+
+    Msg28 msg;
+    f32 sp48;
+    s32 ret = 0;
+    f32 f2 = *(f32 *)((u32)(D_801288b4 * 4) + (u32)arg0->cfg + 0xE0);
+
+    if (f2 != 0.0f) {
+        ovl0_func_800e2a60(arg0->ai, arg1, ovl0_D_800fc500[arg0->f5D], f2);
+    }
+    if (ovl0_func_800e3340(arg0->ai, arg1, 0, &sp48) == 1) {
+        ret = 1;
+        switch (arg3) {
+            case 0:
+            case 1:
+            default:
+                ovl0_func_800e4ab8(arg0->ai, arg3 == 1 ? 0xC : 0, arg1, &ovl0_D_800fc4a0[arg0->f5D], 1, ovl0_D_800fc500[arg0->f5D], sp48);
+                break;
+            case 2:
+                ovl0_func_800e4ab8(arg0->ai, 0xA, arg1, NULL, 0, 6.0f, sp48);
+                func_800864bc(NULL, &arg0->pos, &arg0->vel, 18.0f, 0.2f, 0, 0x45, 0x78, 0);
+                break;
+            case 3:
+                {
+                    u16 id;
+                    msg.f0 = 0;
+                    msg.f2 = ovl0_func_800e44ec(arg0->ai);
+                    msg.f4 = 0;
+                    msg.f8 = 10.0f;
+                    msg.fC = 6.0f;
+                    msg.f10 = -1.0f;
+                    msg.f14 = 0;
+                    id = ovl0_func_800e4ab8(arg0->ai, 0xA, arg1, NULL, 1, 6.0f, 0.0f);
+                    if (id != 0xFFFF) {
+                        func_80035cac(id, 0xA, &msg);
+                    }
+                    func_800864bc(NULL, &arg0->pos, &arg0->vel, 18.0f, 0.2f, 0, 0x45, 0x78, 0);
+                }
+                break;
+            case 4:
+                ovl0_func_800e4ab8(arg0->ai, 8, arg1, NULL, 0, 0.0f, 0.0f);
+                func_800864bc(NULL, &arg0->pos, &arg0->vel, 18.0f, 0.2f, 0, 0x46, 0x78, 0);
+                break;
+            case 5:
+                ovl0_func_800e4ab8(arg0->ai, 0xD, arg1, NULL, 1, 6.0f, sp48);
+                func_800864bc(NULL, &arg0->pos, &arg0->vel, 18.0f, 0.2f, 0, 0x45, 0x78, 0);
+                break;
+        }
+    }
+    return ret;
+}
+
+s32 ovl0_func_800c96c8(AiWrap *arg0) {
+    extern void func_8004fbc4(s32, void *, s32, Mat3x4 *, s32, s32);
+    extern void func_800864bc(void *, void *, void *, f32, f32, s32, s32, s32, s32);
+
+    Mat3x4 mat;
+    AiObj *obj = arg0->obj;
+    void *node = NULL;
+    s32 idx = 0;
+
+    {
+        s32 t = obj->unk53;
+        if (t < 4) {
+            if (t >= 2) goto c235;
+        } else if (t == 5) {
+            goto c235;
+        }
+    }
+    switch (obj->barrel) {
+        case 0:
+            node = "a";
+            idx = 0;
+            break;
+        case 1:
+            node = "a";
+            idx = 1;
+            break;
+        case 2:
+            node = "b";
+            idx = 0;
+            break;
+        case 3:
+            node = "b";
+            idx = 1;
+            break;
+    }
+    obj->barrel = (obj->barrel + 1) & 3;
+    func_8004fbc4(obj->model, node, idx, &mat, 0, 0);
+    if (ovl0_func_800c943c(obj, &mat, 0.0f, obj->unk53) == 1) {
+        if (obj->unk53 == 1) {
+            func_800864bc(NULL, obj, obj->vel, 20.0f, 0.2f, 0, 0x33, 0x78, 0x3C);
+        } else {
+            func_800864bc(NULL, obj, obj->vel, 20.0f, 0.2f, 0, 1, 0x5A, 0x28);
+        }
+    }
+    goto done;
+c235:
+    obj->barrel = (obj->barrel & 1) ^ 1;
+    func_8004fbc4(obj->model, "scnd", obj->barrel, &mat, 0, 0);
+    ovl0_func_800c943c(obj, &mat, 0.0f, obj->unk53);
+done:
+    return 0;
+}
+
+s32 ovl0_func_800c9890(AiWrap_u4 *arg0, s32 arg1) {
+    extern void func_8004fbc4(s32, void *, s32, Mat3x4_u4 *, s32, s32);
+    extern void func_800864bc(void *, void *, void *, f32, f32, s32, s32, s32, s32);
+Mat3x4_u4 mat;
+    u8 type;
+    AiObj_u4 *obj;
+    void *node = NULL;
+    s32 idx = 0;
+
+    obj = arg0->obj;
+    type = obj->unk53;
+    switch (type) {
+        case 0:
+        default:
+            switch (obj->barrel) {
+                case 0:
+                    node = "a";
+                    break;
+                case 1:
+                    node = "a";
+                    idx = 1;
+                    break;
+            }
+            obj->barrel ^= 1;
+            func_8004fbc4(obj->model, node, idx, &mat, 0, 0);
+            do { type = ovl0_func_800c943c(obj, &mat, 0.0f, obj->unk53); } while (0);
+            if (arg1 == 0) {
+                ovl0_func_800e4860(obj->unk38, 1.0f / 30.0f, 0);
+            }
+            if (type == 1) {
+                func_800864bc(NULL, obj, &obj->vx, 20.0f, 0.2f, 0, 1, 0x5A, 0x28);
+            }
+            break;
+        case 1:
+            if (obj->barrel == 0) {
+                node = "scnd";
+            }
+            func_8004fbc4(obj->model, node, 0, &mat, 0, 0);
+            if (ovl0_func_800c943c(obj, &mat, 0.0f, obj->unk53) == type) {
+                func_800864bc(NULL, obj, &obj->vx, 20.0f, 0.2f, 0, 0x33, 0x78, 0x3C);
+            }
+            break;
+        case 4:
+            func_8004fbc4(obj->model, "zb", 0, &mat, 0, 0);
+            mat.vx = obj->vx;
+            mat.vy = obj->vy + 4.0f;
+            mat.vz = obj->vz;
+            ovl0_func_800c943c(obj, &mat, 0.0f, obj->unk53);
+            break;
+    }
+    return 0;
+}
+
+static const char s_ro_a_b[] = "a_b";
+static const char s_ro_ab[] = "ab";
+static const char s_ro_c_d[] = "c_d";
+
+void ovl0_func_800c9a84(PilotObj *arg0, f32 arg1, s32 arg2) {
+    SpeechState *sp;
+    s32 snd1;
+    s32 snd2;
+    f32 delay;
+
+    if (ovl0_D_800fe610 != 0) {
+        return;
+    }
+    snd1 = -1;
+    if (arg0->cfg->type == 7) {
+        return;
+    }
+    delay = 0.0f;
+    sp = &arg0->sp;
+    switch (arg2) {
+    case 0:
+        snd2 = -1;
+        switch (arg0->cfg->type) {
+        case 0:
+            if (sp->t0 == 0.0f) {
+                snd1 = 0x1E4;
+                sp->t0 = D_80121774;
+                sp->t1 = 30.0f;
+            } else if (D_80121774 - sp->t0 >= sp->t1) {
+                snd1 = 0x221;
+                sp->t0 = D_80121774;
+                sp->t1 = 1000000.0f;
+            }
+            if (sp->flag0 == 0 && ovl0_func_800e3c88(arg0->ai) <= 50.0f) {
+                sp->flag0 = 1;
+                snd2 = 0x1EE;
+            }
+            break;
+        case 1:
+            if (sp->t0 == 0.0f) {
+                snd1 = 0x26;
+                sp->t0 = D_80121774;
+                sp->t1 = 30.0f;
+            } else if (D_80121774 - sp->t0 >= sp->t1) {
+                snd1 = 0x23;
+                sp->t0 = D_80121774;
+                sp->t1 = 1000000.0f;
+            }
+            if (sp->flag0 == 0 && ovl0_func_800e3c88(arg0->ai) <= 50.0f) {
+                sp->flag0 = 1;
+                snd2 = 0x29;
+            }
+            break;
+        case 2:
+            if (sp->t0 == 0.0f) {
+                snd1 = 0x257;
+                sp->t0 = D_80121774;
+                sp->t1 = 30.0f;
+            } else if (D_80121774 - sp->t0 >= sp->t1) {
+                snd1 = 0x254;
+                sp->t0 = D_80121774;
+                sp->t1 = 1000000.0f;
+            }
+            if (sp->flag0 == 0 && ovl0_func_800e3c88(arg0->ai) <= 50.0f) {
+                sp->flag0 = 1;
+                snd2 = 0x25A;
+            }
+            break;
+        case 3:
+            if (sp->t0 == 0.0f) {
+                snd1 = 0x96;
+                sp->t0 = D_80121774;
+                sp->t1 = 30.0f;
+            } else if (D_80121774 - sp->t0 >= sp->t1) {
+                snd1 = 0x93;
+                sp->t0 = D_80121774;
+                sp->t1 = 1000000.0f;
+            }
+            if (sp->flag0 == 0 && ovl0_func_800e3c88(arg0->ai) <= 50.0f) {
+                sp->flag0 = 1;
+                snd2 = 0x99;
+            }
+            break;
+        case 4:
+            if (sp->t0 == 0.0f) {
+                snd1 = 0xBC;
+                sp->t0 = D_80121774;
+                sp->t1 = 30.0f;
+            } else if (D_80121774 - sp->t0 >= sp->t1) {
+                snd1 = 0xB5;
+                sp->t0 = D_80121774;
+                sp->t1 = 1000000.0f;
+            }
+            if (sp->flag0 == 0 && ovl0_func_800e3c88(arg0->ai) <= 50.0f) {
+                sp->flag0 = 1;
+                snd2 = 0xCB;
+            }
+            break;
+        case 6:
+            if (sp->t0 == 0.0f) {
+                snd1 = 0x3B;
+                sp->t0 = D_80121774;
+                sp->t1 = 30.0f;
+            } else if (D_80121774 - sp->t0 >= sp->t1) {
+                snd1 = 0x3E;
+                sp->t0 = D_80121774;
+                sp->t1 = 1000000.0f;
+            }
+            if (sp->flag0 == 0 && ovl0_func_800e3c88(arg0->ai) <= 50.0f) {
+                sp->flag0 = 1;
+                snd2 = 0x41;
+            }
+            break;
+        case 5:
+            if (sp->t0 == 0.0f) {
+                snd1 = 0x1AF;
+                sp->t0 = D_80121774;
+                sp->t1 = 30.0f;
+            } else if (D_80121774 - sp->t0 >= sp->t1) {
+                snd1 = 0x1AC;
+                sp->t0 = D_80121774;
+                sp->t1 = 1000000.0f;
+            }
+            if (sp->flag0 == 0 && ovl0_func_800e3c88(arg0->ai) <= 50.0f) {
+                sp->flag0 = 1;
+                snd2 = 0x1B2;
+            }
+            break;
+        }
+        if (snd1 != -1) {
+            func_8005b934(snd1, 0x73, delay, 0);
+        }
+        if (snd2 != -1) {
+            func_8005b934(snd2, 0x73, delay, 0);
+        }
+        break;
+    case 2:
+        if (sp->flag1 == 0) {
+            if (sp->t2 == 0.0f) {
+                sp->t2 = D_80121774 + 5.0f + (f32)((s16)func_80003b60() % 8) * 3.5f;
+            }
+            if (D_80121774 >= sp->t2) {
+                sp->flag1 = 1;
+                switch (arg0->cfg->type) {
+                case 0:
+                    snd1 = 0x1EA;
+                    break;
+                case 4:
+                    snd1 = 0xCC;
+                    break;
+                }
+                if (snd1 != -1) {
+                    func_8005b934(snd1, 0x73, delay, 9);
+                }
+            }
+        }
+        break;
+    case 3:
+        switch (arg0->cfg->type) {
+        case 0:
+            snd1 = (s16)func_80003b60() % 6 + 0x1FD;
+            break;
+        case 1:
+            snd1 = (s16)func_80003b60() % 5 + 0x1E;
+            break;
+        case 2:
+            snd1 = (s16)func_80003b60() % 3 + 0x260;
+            break;
+        case 3:
+            snd1 = 0x9F;
+            break;
+        case 4:
+            snd1 = (s16)func_80003b60() % 4 + 0xD1;
+            break;
+        case 6:
+            snd1 = 0x47;
+            break;
+        case 5:
+            snd1 = (s16)func_80003b60() % 6 + 0x1B8;
+            break;
+        }
+        if (snd1 != -1) {
+            func_8005b934(snd1, 0x73, delay, 1);
+        }
+        break;
+    case 4:
+        if (sp->flag2 == 0) {
+            if (sp->t3 == 0.0f) {
+                sp->t3 = (f32)((f64)D_80121774 + fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) * 0.03125f)) + 3.0);
+            }
+            if (D_80121774 >= sp->t3) {
+                sp->flag2 = 1;
+                switch (arg0->cfg->type) {
+                case 0:
+                    snd1 = 0x1E7;
+                    break;
+                case 1:
+                    snd1 = 0x24;
+                    break;
+                case 2:
+                    snd1 = 0x255;
+                    break;
+                case 3:
+                    snd1 = 0x94;
+                    break;
+                case 4:
+                    snd1 = 0xBB;
+                    break;
+                case 6:
+                    snd1 = 0x3C;
+                    break;
+                case 5:
+                    snd1 = 0x1AD;
+                    break;
+                }
+                if (snd1 != -1) {
+                    func_8005b934(snd1, 0x73, delay, 1);
+                }
+            }
+        }
+        break;
+    }
+}
+
+void ovl0_func_800ca364(WingmanObj *arg0) {
+    ParticleCfg cfg;
+    Vec3f off;
+    u16 id;
+
+    func_80038f5c(&cfg, arg0, 0);
+    cfg.f64 = D_801217d8 + 0x18;
+    cfg.f6C = 2;
+    cfg.f6D = 0x10;
+    cfg.f70 = 0x55;
+    cfg.f72 = 0x100;
+    cfg.f58 = 1.0f;
+    cfg.f3C = 5;
+    cfg.f3E = 5;
+    cfg.f74 = 0x50;
+    cfg.f68 = D_801217d4;
+    cfg.f7C |= 2;
+    cfg.vel.z = -1.0f;
+    cfg.vel.x = -1.0f;
+    cfg.vel.y = -0.4f;
+    cfg.f54 = 0.8f;
+    cfg.f78 |= 0x09000000;
+    cfg.f40 = 20.0f;
+    cfg.f4C = 1.2f;
+    cfg.f38 = 0.1f;
+    id = func_8003908c(&cfg);
+    off.x = 0.0f;
+    off.z = -0.2f;
+    off.y = 0.05f;
+    func_8003915c(id, arg0->ai->id, &off, 0.0f);
+
+    func_80038f5c(&cfg, arg0, 0);
+    cfg.f6C = 6;
+    cfg.f6D = 0x10;
+    cfg.f70 = 4;
+    cfg.f72 = 4;
+    cfg.vel.z = -1.0f;
+    cfg.vel.x = -1.0f;
+    cfg.vel.y = -0.4f;
+    cfg.f3C = 5;
+    cfg.f3E = 5;
+    cfg.f54 = 0.8f;
+    cfg.f40 = 20.0f;
+    cfg.f4C = 1.2f;
+    cfg.f74 = 0x50;
+    cfg.f58 = 1.0f;
+    cfg.f64 = D_801217d8 + 0xC;
+    cfg.f68 = D_801217d4;
+    cfg.f7C = (cfg.f7C | 2) & ~1;
+    cfg.f38 = 0.1f;
+    id = func_8003908c(&cfg);
+    off.x = 0.0f;
+    off.z = -0.2f;
+    off.y = 0.05f;
+    func_8003915c(id, arg0->ai->id, &off, 0.0f);
+
+    func_80038f5c(&cfg, arg0, 0);
+    cfg.f6C = 6;
+    cfg.f6D = 0x10;
+    cfg.f70 = 8;
+    cfg.f72 = 0x15;
+    cfg.vel.z = 0.0f;
+    cfg.vel.x = 0.0f;
+    cfg.f3C = 5;
+    cfg.f3E = 5;
+    cfg.f54 = 0.0f;
+    cfg.f40 = 20.0f;
+    cfg.f58 = 1.0f;
+    cfg.f74 = 0x14;
+    cfg.f64 = D_801217d8;
+    cfg.f68 = D_801217d4;
+    cfg.f7C = (cfg.f7C | 2) & ~1;
+    cfg.vel.y = 0.5f;
+    cfg.f4C = 0.5f;
+    cfg.f38 = 0.1f;
+    id = func_8003908c(&cfg);
+    off.x = 0.0f;
+    off.z = -0.2f;
+    off.y = 0.05f;
+    func_8003915c(id, arg0->ai->id, &off, 0.0f);
+}
+
+s32 ovl0_func_800ca694(CrashObj *arg0, f32 arg1) {
+    extern void func_800513b0(s32, CrashObj *, f32);
+    extern void func_800864bc(void *, CrashObj *, Vec3f *, f32, f32, s32, s32, s32, s32);
+
+    Vec3f down = { 0.0f, 1.0f, 0.0f };
+    GroundInfo ground;
+    Quat q0;
+    Vec3f axis;
+    Quat q1;
+    Quat q2;
+
+    CrashObj *p = arg0;
+    if (arg0->state == 2) {
+        f32 ang;
+        arg0->vel.y += arg1 * 1.2f;
+        ang = func_80017de4(func_80018960(&down, &arg0->fwd)) * 57.29578f;
+        if (ang > 67.5f) {
+            func_80013f98(&axis, &arg0->fwd, &down);
+            if (func_800188a4(&axis) > 0.0001f) {
+                func_800182cc(&q1, 2, 2.0f);
+                func_800183d4(&q2, &axis, (ang > 0.6f) ? 0.6f : ang);
+                func_8001853c(&q2, &q1, &q0);
+                func_8001721c(&q0, &arg0->fwd, &arg0->fwd);
+                func_8001721c(&q0, &arg0->up, &arg0->up);
+            }
+        }
+        p->pos.x += p->vel.x * arg1;
+        p->pos.y += p->vel.y * arg1;
+        p->pos.z += p->vel.z * arg1;
+        ovl0_func_800eb8f0(arg0->ai, arg1, 10);
+        func_80051770(arg0);
+        ang = func_8005c7e0(p->pos.x, p->pos.z, &D_80128c28, &ground);
+        if (ang <= p->pos.y - arg0->height_off) {
+            arg0->ground_y = ang;
+            p->pos.y = ang - arg0->height_off;
+            arg0->state = 3;
+            arg0->timer = 0.0f;
+            func_800864bc(NULL, arg0, &arg0->vel, 14.0f, 0.2f, 0, 0xB, 0x73, 0x28);
+            arg0->snd_timer = 0.5f;
+            if (arg0->unk50 != 0xFFFF) {
+                func_80036144(arg0->unk50);
+                arg0->unk50 = 0xFFFF;
+            }
+            if (arg0->unk3C != 0) {
+                func_8000227c(arg0->unk3C);
+                arg0->unk3C = 0;
+            }
+        }
+    } else {
+        arg0->timer += arg1;
+        if (arg0->timer < 3.0f) {
+            f32 ang;
+            arg0->pos.x += arg0->vel.x * arg1;
+            arg0->pos.z += arg0->vel.z * arg1;
+            arg0->pos.y = func_8005c7e0(arg0->pos.x, arg0->pos.z, &D_80128c28, &ground) - arg0->height_off;
+            if (arg0->pos.y < arg0->ground_y) {
+                if (arg0->timer < 2.0f) {
+                    func_800184c0(&q0, &arg0->up, 2.0f);
+                    func_8001721c(&q0, &arg0->fwd, &arg0->fwd);
+                    func_8001721c(&q0, &arg0->up, &arg0->up);
+                    func_80051770(arg0);
+                }
+                arg0->ground_y = arg0->pos.y;
+                arg0->vel.x *= 0.9f;
+                arg0->vel.z *= 0.9f;
+            } else {
+                arg0->vel.x *= 0.96f;
+                arg0->vel.z *= 0.96f;
+            }
+            ang = func_80017de4(func_80018960(&ground.normal, &arg0->up)) * 57.29578f;
+            if (ang > 2.0f) {
+                func_80013f98((Vec3f *)&q1, &arg0->up, &ground.normal);
+                if (func_800188a4((Vec3f *)&q1) > 0.0001f) {
+                    func_800183d4(&q0, (Vec3f *)&q1, (ang > 5.0f) ? 5.0f : ang);
+                    func_8001721c(&q0, &arg0->fwd, &arg0->fwd);
+                    func_8001721c(&q0, &arg0->up, &arg0->up);
+                    func_80051770(arg0);
+                }
+            }
+            arg0->snd_timer -= arg1;
+            if (arg0->snd_timer <= 0.0f) {
+                arg0->snd_timer = 0.5f;
+                func_800864bc(NULL, arg0, &arg0->vel, 14.0f, 0.2f, 0, 0xB, 0x73, 0x28);
+            }
+            if (ovl0_func_800eb8f0(arg0->ai, arg1, 10) == 1) {
+                arg0->timer = 0.0f;
+            }
+        } else {
+            ovl0_func_800e3ae0(arg0->ai, arg0->unk34);
+            arg0->state = 4;
+            func_800864bc(NULL, arg0, &arg0->vel, 24.0f, 0.5f, 0, 0x21, 0x7E, 0x32);
+        }
+    }
+    func_800513b0(arg0->model + 0x28, arg0, arg0->scale);
+    return 0;
+}
+
+void ovl0_func_800cac10(void *arg0, f32 arg1) {
+    extern u32 sndCheckEmitter();
+
+    f32 temp_f0;
+    f32 temp_f0_2;
+    f32 temp_f2;
+    u8 temp_v0;
+    void *temp_s1;
+
+    temp_f2 = (*(f32 *)((s8 *)(arg0) + (0xEC)));
+    if (temp_f2 > 0.0f) {
+        temp_f0 = (*(f32 *)((s8 *)(arg0) + (0xE8))) + (temp_f2 * arg1);
+        (*(f32 *)((s8 *)(arg0) + (0xE8))) = temp_f0;
+        if (temp_f0 > 1.0f) {
+            (*(f32 *)((s8 *)(arg0) + (0xE8))) = 1.0f;
+            (*(f32 *)((s8 *)(arg0) + (0xEC))) = 0.0f;
+        }
+        (*(f32 *)((s8 *)(arg0) + (0xE4))) = (f32) ((1.0f - ((func_80025000((*(f32 *)((s8 *)(arg0) + (0xE8))) * 3.1415927f) + 1.0f) * 0.5f)) * 10.0f);
+    } else if (temp_f2 < 0.0f) {
+        temp_f0_2 = (*(f32 *)((s8 *)(arg0) + (0xE8))) + (temp_f2 * arg1);
+        (*(f32 *)((s8 *)(arg0) + (0xE8))) = temp_f0_2;
+        if (temp_f0_2 < 0.0f) {
+            (*(f32 *)((s8 *)(arg0) + (0xE8))) = 0.0f;
+            (*(f32 *)((s8 *)(arg0) + (0xEC))) = 0.0f;
+        }
+        (*(f32 *)((s8 *)(arg0) + (0xE4))) = (f32) ((1.0f - ((func_80025000((*(f32 *)((s8 *)(arg0) + (0xE8))) * 3.1415927f) + 1.0f) * 0.5f)) * 10.0f);
+    }
+    func_80018240((*(s32 *)((s8 *)(arg0) + (0x98))) + 0x1C, (*(f32 *)((s8 *)(arg0) + (0xE4))));
+    func_80018240((*(s32 *)((s8 *)(arg0) + (0x9C))) + 0x1C, -(*(f32 *)((s8 *)(arg0) + (0xE4))));
+    temp_s1 = (unsigned char *)(arg0) + 0xA0;
+    if ((*(u8 *)((s8 *)(arg0) + (0xF0))) != 0) {
+        temp_v0 = sndCheckEmitter(temp_s1);
+        (*(u8 *)((s8 *)(arg0) + (0xF0))) = temp_v0;
+        if (temp_v0) {
+            sndUpdateEmitter(temp_s1, arg0, (unsigned char *)(arg0) + 0x24, (*(u8 *)((s8 *)(arg0) + (0xF1))));
+        }
+    }
+}
+
+s32 ovl0_func_800cad9c(ObjHandle *arg0, u16 arg1, void *arg2) {
+    extern void func_8004fbc4(ModelInst *, const char *, s32, Mat3x4 *, s32, s32);
+    extern void func_800513b0(Mat3x4 *, WingmanData *, f32);
+    extern void func_800864bc(s32, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
+    extern u8 sndCheckEmitter(s32 *);
+    extern void ovl0_func_800e431c(s32, s32);
+WingmanData *data = arg0->data;
+    IconInit icon;
+    Vec3f diff;
+    Mat3x4 pt;
+
+    switch (arg1) {
+    case 1: {
+        void *p = arg2;
+        const char *mname;
+        f32 inv_r;
+        switch (((WingmanCfg *)arg2)->model_type) {
+        case 0:
+        default:
+            mname = "wmxwng";
+            break;
+        case 1:
+            mname = "wmywng";
+            break;
+        case 2:
+            mname = "wmawng";
+            break;
+        case 3:
+            mname = "wmvwng";
+            break;
+        case 4:
+            mname = "wmspdr";
+            break;
+        case 5:
+            mname = "wmfalc";
+            break;
+        case 6:
+            mname = "tie";
+            break;
+        case 7:
+            mname = "t16";
+            break;
+        }
+        data->model = func_8004e714(mname);
+        data->cfg = (WingmanCfg *)arg2;
+        data->pos.x = ((WingmanCfg *)arg2)->pos.x;
+        data->pos.y = ((WingmanCfg *)arg2)->pos.y;
+        data->pos.z = ((WingmanCfg *)arg2)->pos.z;
+        func_800515d8(data, ((WingmanCfg *)arg2)->rot.x, ((WingmanCfg *)arg2)->rot.y, ((WingmanCfg *)arg2)->rot.z);
+        data->vel.x = data->vel.y = data->vel.z = 0.0f;
+        inv_r = 1.0f / data->model->def->radius_inv_base;
+        data->scale = inv_r * ((WingmanCfg *)arg2)->scale.x;
+        func_800180f0(&data->model->mat, inv_r * ((WingmanCfg *)arg2)->scale.x, inv_r * ((WingmanCfg *)arg2)->scale.y, inv_r * ((WingmanCfg *)arg2)->scale.z);
+        func_80017edc(&data->model->mat, ((WingmanCfg *)arg2)->rot.x);
+        func_80017f78(&data->model->mat, ((WingmanCfg *)arg2)->rot.y);
+        func_80018014(&data->model->mat, ((WingmanCfg *)arg2)->rot.z);
+        func_80017e4c(&data->model->mat, data->pos.x, data->pos.y, data->pos.z);
+        arg0->pos_ptr = data;
+        arg0->model_ptr = data->model;
+        data->bound_r = data->model->def->bound_radius * data->cfg->scale.x;
+        ovl0_func_800de048(&data->ai, 0, arg0, ovl0_func_800c9220, (arg1 == 1) ? NULL : p);
+        data->kind = ((WingmanCfg *)arg2)->model_type;
+        ovl0_func_800c9344(data);
+        if (data->state != 4) {
+            u8 *pstr = (u8 *)(((WingmanCfg *)arg2)->path_off + (u32)arg2);
+            if (*pstr != '-') {
+                ovl0_func_800eb004(data->ai, func_8003eed8(pstr), data->cfg->f98, data->cfg->fA8, data->cfg->fA0, data->cfg->fA4, 1.5f);
+                ovl0_func_800eb33c(data->ai, data->cfg->f9C, 2.0f, 10.0f);
+                data->state = 1;
+            }
+            data->g0 = func_80035a54(D_8012a130[0x1C / 2], arg0);
+            data->g1 = func_80035a54(D_8012a130[0x24 / 2], arg0);
+            data->g2 = func_80035a54(D_8012a130[(((WingmanCfg *)arg2)->team == 1) ? (0xA / 2) : 0], arg0);
+            func_80035a54(D_8012a130[0x1E / 2], arg0);
+            if (((WingmanCfg *)arg2)->fB0 != 0) {
+                data->g3 = func_80035a54(D_8012a130[(((WingmanCfg *)arg2)->team == 1) ? (0x1A / 2) : (0x18 / 2)], arg0);
+            } else {
+                data->g3 = 0xFFFF;
+            }
+            icon.id = arg0->id;
+            icon.kind = data->kind + 9;
+            data->icon_id = func_800373bc(ovl0_func_800b0b40, &icon, 1, 0x64);
+        } else {
+            func_80035a54(D_8012a154, arg0);
+            data->icon_id = 0xFFFF;
+        }
+        switch (data->kind) {
+        case 0:
+            data->shadow = func_80060798(0.25f, 0.25f, 2);
+            break;
+        case 1:
+            data->shadow = func_80060798(0.15f, 0.3f, 3);
+            break;
+        case 2:
+            data->shadow = func_80060798(0.125f, 0.125f, 0);
+            break;
+        case 3:
+            data->shadow = func_80060798(0.2f, 0.15f, 1);
+            break;
+        case 4:
+            data->shadow = func_80060798(0.125f, 0.125f, 4);
+            break;
+        case 5:
+        case 6:
+            data->shadow = 0;
+            break;
+        case 7:
+            data->shadow = func_80060798(0.25f, 0.25f, 6);
+            break;
+        }
+        data->timer = 0;
+        return 1;
+    }
+    case 2:
+        if (data->kind == 0) {
+            if (data->snd_active != 0 && sndCheckEmitter(&data->snd_handle)) {
+                data->snd_active = 0;
+                func_800868bc(&data->snd_handle);
+            }
+        }
+        if (data->shadow != 0) {
+            func_8000227c(data->shadow);
+        }
+        ovl0_func_800e3968(data->ai, 0, data->cfg, 0, &data->cfg->f70);
+        ovl0_func_800de144(&data->ai);
+        func_8004f000(data->model);
+        return 1;
+    case 3: {
+        f32 dt = *(f32 *)arg2;
+        if ((data->cfg->f60 != 0 && D_80129470[data->cfg->f60 - 1] == 0) ||
+            (data->cfg->f64 != 0 && D_80128c30[data->cfg->f64 - 1] < data->cfg->f68)) {
+            func_80036144(arg0->id);
+            return 1;
+        }
+        ovl0_func_8009b9b0(data, dt, data->cfg->f34);
+        switch (data->state) {
+        case 0:
+            break;
+        case 1:
+            ovl0_func_800eb59c(data->ai, dt);
+            if (data->kind == 0) {
+                ovl0_func_800cac10(data, dt);
+            }
+            func_800513b0(&data->model->mat, data, data->scale);
+            ovl0_func_800e18a0(data->ai, data->cfg->fB8, data->cfg->fBC, dt);
+            if (ovl0_func_800e226c(data->ai) == 1) {
+                ovl0_func_800e4824(data->ai, dt, 0, 0.0f);
+            }
+            ovl0_func_800c9a84(data, dt, 2);
+            break;
+        case 2:
+        case 3:
+            ovl0_func_800ca694(data, dt);
+            break;
+        case 4:
+            ovl0_func_800c9a84(data, dt, 4);
+            break;
+        }
+        if (data->cfg->f88 != 0) {
+            if (data->state == 1 || data->state == 4) {
+                if (func_8003f0d0(data) != 0) {
+                    data->timer = 0;
+                } else {
+                    data->timer++;
+                    if ((s8)data->timer >= 0x15) {
+                        func_80036144(arg0->id);
+                        return 1;
+                    }
+                }
+                ovl0_func_800de180(data->ai);
+            }
+            return 1;
+        }
+        data->timer = 0;
+        ovl0_func_800de180(data->ai);
+        return 1;
+    }
+    case 4: {
+        DrawArg *da = (DrawArg *)arg2;
+        func_8004f4f0(da->f0, data->model, data, data->bound_r);
+        if (data->shadow != 0) {
+            func_80060948(da->f8, da->f0, data, data->shadow);
+        }
+        return 1;
+    }
+    case 6: {
+        HitArg *hit = (HitArg *)arg2;
+        if (hit->obj_id != 0xFFFF) {
+            Vec3f *other = func_8003752c(hit->obj_id);
+            f32 len;
+            diff.x = data->pos.x - other->x;
+            diff.y = data->pos.y - other->y;
+            diff.z = data->pos.z - other->z;
+            len = func_800188a4(&diff);
+            if (len > 0.0f) {
+                diff.x = (diff.x / len) * 0.5f;
+                diff.y = (diff.y / len) * 0.5f;
+                diff.z = (diff.z / len) * 0.5f;
+                ovl0_func_800eb7b8(data->ai, &diff);
+            }
+        }
+        data->hit_flag = 1;
+        func_800864bc(0, &data->pos, &data->vel, 14.0f, 0.4f, 0, 0x3D, 0x7E, 0x5A);
+        return 1;
+    }
+    case 5: {
+        HitArg *hit = (HitArg *)arg2;
+        if (ovl0_func_800e3bd8(data->ai) > 0) {
+            func_8006ad68(arg2);
+            if (data->hit_flag == 0) {
+                func_800864bc(0, &data->pos, &data->vel, 14.0f, 0.4f, 0, 0x1A, 0x7E, 0x5A);
+            }
+            data->hit_flag = 0;
+            if (hit->obj_id != 0xFFFF && hit->src_id != func_800613c4(0)) {
+                ovl0_func_800c9a84(data, 0.0f, 0);
+            }
+            if (ovl0_func_800e3c0c(data->ai, hit->dmg) <= 0) {
+                func_8004fbc4(data->model, "zb", 0, &pt, 0, 0);
+                data->f58 = pt.m[1] - data->pos.y;
+                data->state = 2;
+                ovl0_func_800c9a84(data, 0.0f, 3);
+                ovl0_func_800ca364(data);
+                func_80035ba0(data->g0, arg0);
+                func_80035ba0(data->g1, arg0);
+                func_80035ba0(data->g2, arg0);
+                if (data->g3 != 0xFFFF) {
+                    func_80035ba0(data->g3, arg0);
+                }
+                func_80035a54(D_8012a144, arg0);
+                func_8005a334(data->cfg->f78, data->cfg->f7C, data->cfg->f70, data->cfg->f74, data->cfg->f80, data->cfg->f84);
+                ovl0_func_800e4d4c(arg0);
+                ovl0_func_800e4590(arg0);
+            }
+        }
+        if (hit->obj_id != 0xFFFF) {
+            func_80036144(hit->obj_id);
+        }
+        return 1;
+    }
+    case 9:
+        switch (((CmdArg *)arg2)->kind) {
+        case 11:
+            ovl0_func_800c9a84(data, 0.0f, 5);
+            return 1;
+        case 1:
+            ovl0_func_800eb640(data->ai, ((CmdArg *)arg2)->u.f0, ((CmdArg *)arg2)->f9, ((CmdArg *)arg2)->fA, ((CmdArg *)arg2)->f8, *(s32 *)&((CmdArg *)arg2)->f4);
+            return 1;
+        case 4:
+            data->f53 = ((CmdArg *)arg2)->u.b[3];
+            break;
+        case 0:
+            if (((CmdArg *)arg2)->u.f0 == 2 && data->kind == 0) {
+                if ((s32)((CmdArg *)arg2)->f4 == 0) {
+                    data->sfoil_dir = -1.0f;
+                    func_800864bc(0, &data->pos, &data->vel, 20.0f, 0.0f, 0, 0x1F, 0x5A, 0);
+                } else {
+                    data->sfoil_dir = 1.0f;
+                    func_800864bc(0, &data->pos, &data->vel, 20.0f, 0.0f, 0, 0x1E, 0x5A, 0);
+                }
+            }
+            return 1;
+        case 8:
+            if (ovl0_func_800e3bd8(data->ai) > 0) {
+                func_80035ba0(data->g1, arg0);
+                data->g1 = func_80035a54(D_8012a130[(((CmdArg *)arg2)->u.f0 == 1) ? (0x2E / 2) : (0x2C / 2)], arg0);
+                func_80035ba0(data->g2, arg0);
+                data->g2 = func_80035a54(D_8012a130[(((CmdArg *)arg2)->u.f0 == 1) ? (0xE / 2) : (0x12 / 2)], arg0);
+                if (data->g3 != 0xFFFF) {
+                    func_80035ba0(data->g3, arg0);
+                    if (data->cfg->fB0 != 0) {
+                        data->g3 = func_80035a54(D_8012a130[(((CmdArg *)arg2)->u.f0 == 1) ? (0x1A / 2) : (0x18 / 2)], arg0);
+                    }
+                }
+                ovl0_func_800e431c(data->ai, ((CmdArg *)arg2)->u.f0);
+            }
+            return 1;
+        }
+        break;
+    case 7:
+        ovl0_func_800e1840(arg0, arg2);
+        return 1;
+    case 11:
+        ((u16 *)arg2)[1] = 0x27;
+        break;
+    }
+    return 1;
+}
+
+s32 ovl0_func_800cb96c(AiWrap *arg0) {
+    extern void func_8004fbc4(s32, void *, s32, Mat3x4 *, s32, s32);
+    extern void func_800864bc(void *, void *, void *, f32, f32, s32, s32, s32, s32);
+
+    Mat3x4 mat;
+    AiObj *obj = arg0->obj;
+    void *node = NULL;
+
+    switch (obj->barrel) {
+        case 0:
+            node = "a";
+            break;
+        case 1:
+            node = "b";
+            break;
+    }
+    obj->barrel ^= 1;
+    func_8004fbc4(obj->model, node, 0, &mat, 0, 0);
+    if (ovl0_func_800c943c(obj, &mat, 0.0f, obj->unk53) == 1) {
+        func_800864bc(NULL, obj, obj->vel, 20.0f, 0.2f, 0, 1, 0x5A, 0x28);
+    }
+    return 0;
+}
+
+s32 ovl0_func_800cba3c(AiWrap *arg0) {
+    extern void func_8004fbc4(s32, void *, s32, Mat3x4 *, s32, s32);
+    extern void func_800864bc(void *, void *, void *, f32, f32, s32, s32, s32, s32);
+
+    Mat3x4 mat;
+    AiObj *obj = arg0->obj;
+    void *node = NULL;
+    s32 idx = 0;
+
+    switch (obj->barrel) {
+        case 0:
+            node = s_ro_a_b;
+            break;
+        case 1:
+            node = s_ro_a_b;
+            idx = 1;
+            break;
+    }
+    obj->barrel ^= 1;
+    func_8004fbc4(obj->model, node, idx, &mat, 0, 0);
+    if (ovl0_func_800c943c(obj, &mat, 0.0f, obj->unk53) == 1) {
+        func_800864bc(NULL, obj, obj->vel, 20.0f, 0.2f, 0, 1, 0x5A, 0x28);
+    }
+    return 0;
+}
+
+s32 ovl0_func_800cbb10(AiWrap *arg0) {
+    extern void func_8004fbc4(s32, void *, s32, Mat3x4 *, s32, s32);
+    extern void func_800864bc(void *, void *, void *, f32, f32, s32, s32, s32, s32);
+
+    Mat3x4 mat;
+    AiObj *obj = arg0->obj;
+    u8 fired;
+
+    func_8004fbc4(obj->model, s_ro_ab, 0, &mat, 0, 0);
+    fired = ovl0_func_800c943c(obj, &mat, 0.0f, obj->unk53);
+    func_8004fbc4(obj->model, s_ro_ab, 1, &mat, 0, 0);
+    fired |= ovl0_func_800c943c(obj, &mat, 0.0f, obj->unk53);
+    if (fired == 1) {
+        func_800864bc(NULL, obj, obj->vel, 20.0f, 0.2f, 0, 1, 0x5A, 0x28);
+    }
+    return 0;
+}
+
+s32 ovl0_func_800cbc04(AiWrap *arg0) {
+    extern void func_8004fbc4(s32, void *, s32, Mat3x4 *, s32, s32);
+    extern void func_800864bc(void *, void *, void *, f32, f32, s32, s32, s32, s32);
+
+    Mat3x4 mat;
+    AiObj *obj = arg0->obj;
+    void *node = NULL;
+    u8 fired;
+
+    switch (obj->barrel) {
+        case 0:
+            node = s_ro_a_b;
+            break;
+        case 1:
+            node = s_ro_c_d;
+            break;
+    }
+    obj->barrel ^= 1;
+    func_8004fbc4(obj->model, node, 0, &mat, 0, 0);
+    fired = ovl0_func_800c943c(obj, &mat, 0.0f, obj->unk53);
+    func_8004fbc4(obj->model, node, 1, &mat, 0, 0);
+    fired |= ovl0_func_800c943c(obj, &mat, 0.0f, obj->unk53);
+    if (fired == 1) {
+        func_800864bc(NULL, obj, obj->vel, 20.0f, 0.2f, 0, 0x2E, 0x6E, 0x3C);
+    }
+    return 0;
+}
+
+s32 ovl0_func_800cbd30(void) {
+    return 1;
+}
+
+s32 ovl0_func_800cbd38(AiWrap *arg0) {
+    extern void func_8004fbc4(s32, void *, s32, Mat3x4 *, s32, s32);
+    extern void func_800864bc(void *, void *, void *, f32, f32, s32, s32, s32, s32);
+
+    Mat3x4 mat;
+    AiObj *obj = arg0->obj;
+    void *node = NULL;
+    s32 idx = 0;
+
+    switch (obj->barrel) {
+        case 0:
+            node = s_ro_a_b;
+            break;
+        case 1:
+            node = s_ro_a_b;
+            idx = 1;
+            break;
+    }
+    obj->barrel ^= 1;
+    func_8004fbc4(obj->model, node, idx, &mat, 0, 0);
+    if (ovl0_func_800c943c(obj, &mat, 0.0f, obj->unk53) == 1) {
+        func_800864bc(NULL, obj, obj->vel, 20.0f, 0.2f, 0, 0x30, 0x64, 0x32);
+    }
+    return 0;
+}

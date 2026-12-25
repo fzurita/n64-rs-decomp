@@ -45,7 +45,7 @@ disasm:
 hygiene:
 	$(PYTHON) tools/asm_hygiene_check.py --strict
 
-GAME_OBJS := build/main/main_boot_000.o build/main/main_rodata1_000.o build/matching/main/sys/boot_flags.o build/main/main_rodata1_001.o build/matching/main/io/pad_event_daemon.o build/main/main_rodata1_002.o build/matching/main/io/pak_workbuf.o build/main/main_rodata1_003.o build/matching/main/gfx/dl_renderer.o build/matching/main/gfx/vi_fb_mode.o build/main/main_rodata1_004.o build/matching/main/math/math_lib.o build/main/main_rodata1_005.o build/matching/main/gfx/coldtbl_tex.o build/main/main_rodata1_006.o build/matching/main/zlib/inflate.o build/main/main_rodata1_007.o build/matching/main/zlib/infblock.o build/main/main_rodata1_008.o build/matching/main/zlib/infcodes.o build/main/main_rodata1_009.o build/matching/main/zlib/zutil.o build/main/main_rodata1_010.o build/matching/main/libultra/ul20i/aisetfreq.o build/main/main_rodata1_011.o build/matching/main/libultra/gu/cosf.o build/main/main_rodata1_012.o build/matching/main/libultra/ul20i/guMtxIdent.o build/matching/main/libultra/ul20i/guMtxIdentF.o build/matching/main/libultra/ul20i/guMtxF2L.o build/matching/main/libultra/ul20i/guMtxL2F.o build/main/main_rodata1_013.o build/matching/main/libultra/ul20i/guPerspective.o build/matching/main/libultra/ul20i/perspective_f.o build/matching/main/libultra/io/devmgr.o build/main/main_rodata1_014.o build/matching/main/libultra/ul20i/epirawread.o build/main/main_rodata1_015.o build/matching/main/libultra/ul20i/pirawread.o build/main/main_rodata1_016.o build/matching/main/libultra/gu/scale.o build/main/main_rodata1_017.o build/matching/main/libultra/gu/sinf.o build/main/main_rodata1_018.o build/matching/main/libultra/ul20i/sirawread.o build/main/main_rodata1_019.o build/matching/main/libultra/ul20i/sprawdma.o build/main/main_rodata1_020.o build/matching/main/libultra/ul20i/viswapcontext.o build/main/main_rodata1_021.o build/matching/main/libultra/ul20i/xprintf.o build/main/main_rodata1_022.o build/matching/main/libultra/ul20i/xldtob.o build/main/main_rodata1_023.o build/matching/main/text1/tu_800012d0.o build/main/main_text1_000.o build/matching/main/sys/mode_launch.o build/main/main_text1_001.o build/matching/main/io/heap.o build/main/main_text1_002.o build/main/main_text1_003.o build/matching/main/text1/tu_80003ab0.o build/main/main_text1_004.o build/matching/main/io/drive_mount.o build/main/main_text1_005.o build/matching/main/text1/tu_80005ab0.o build/main/main_text1_006.o build/matching/main/io/drive_relay_ring.o build/main/main_text1_007.o build/main/main_text1_008.o build/matching/main/sys/engine_task.o build/main/main_text1_009.o build/matching/main/text1/tu_80007ab0.o build/main/main_text1_010.o build/matching/main/math/math_perspective_string.o build/main/main_text1_011.o build/main/main_text1_012.o build/matching/main/text1/tu_80016c20.o build/main/main_text1_013.o build/main/main_text1_014.o build/matching/main/text1/tu_8001dbe0.o build/main/main_text1_015.o build/matching/main/sys/profiler.o build/main/main_text1_016.o build/matching/main/sys/engine_boot.o build/main/main_text1_017.o build/main/rsp_gfx_ucode_000.o build/matching/main/zlib/adler32.o build/main/main_text_lib_000.o build/main/main_text_lib_001.o build/main/main_text_lib_002.o build/matching/main/zlib/inffast.o build/main/main_text_lib_003.o build/matching/main/zlib/inftrees.o build/main/main_text_lib_004.o build/matching/main/zlib/infutil.o build/main/main_text_lib_005.o build/main/main_text_lib_006.o build/matching/main/libultra/ul20i/aisetnextbuf.o build/main/main_text_lib_007.o build/matching/main/libultra/io/ai.o build/main/main_text_lib_008.o build/matching/main/libultra/io/conteeplongread.o build/matching/main/libultra/io/conteeplongwrite.o build/main/main_text_lib_009.o build/matching/main/libultra/io/conteepprobe.o build/main/main_text_lib_010.o build/matching/main/libultra/io/conteepread.o build/matching/main/libultra/io/conteepwrite.o build/main/main_text_lib_011.o build/matching/main/libultra/io/contquery.o build/main/main_text_lib_012.o build/matching/main/libultra/io/contreaddata.o build/main/main_text_lib_013.o build/matching/main/libultra/ul20i/controller.o build/main/main_text_lib_014.o build/matching/main/libultra/os/createmesgqueue.o build/main/main_text_lib_015.o build/matching/main/libultra/os/createthread.o build/matching/main/libultra/os/destroythread.o build/main/main_text_lib_016.o build/matching/main/libultra/io/dpctr.o build/main/main_text_lib_017.o build/matching/main/libultra/io/dpsetstat.o build/main/main_text_lib_018.o build/matching/main/libultra/os/gettime.o build/main/main_text_lib_019.o build/matching/main/libultra/ul20i/initialize.o build/main/main_text_lib_020.o build/matching/main/libultra/ul20i/jammesg.o build/main/main_text_lib_021.o build/matching/main/libultra/io/motor.o build/main/main_text_lib_022.o build/matching/main/libultra/io/contramread.o build/main/main_text_lib_023.o build/matching/main/libultra/io/crc.o build/main/main_text_lib_024.o build/matching/main/libultra/gu/mtxcatl.o build/matching/main/libultra/mgu/mtxxfml.o build/matching/main/libultra/ul20i/mtxcatf.o build/matching/main/libultra/guMtxXFMF.o build/main/main_text_lib_025.o build/main/main_text_lib_026.o build/matching/main/libultra/io/pfsallocatefile.o build/main/main_text_lib_027.o build/matching/main/libultra/ul20i/contpfs.o build/main/main_text_lib_028.o build/matching/main/libultra/io/contramwrite.o build/main/main_text_lib_029.o build/matching/main/libultra/io/pfsdeletefile.o build/main/main_text_lib_030.o build/matching/main/libultra/io/pfsfreeblocks.o build/main/main_text_lib_031.o build/matching/main/libultra/io/pfsgetstatus.o build/main/main_text_lib_032.o build/matching/main/libultra/ul20i/pfsinitpak.o build/main/main_text_lib_033.o build/matching/main/libultra/ul20i/pfschecker.o build/matching/main/libultra/io/pfsisplug.o build/main/main_text_lib_034.o build/matching/main/libultra/ul20i/pfsreadwritefile.o build/main/main_text_lib_035.o build/matching/main/libultra/io/pfsrepairid.o build/main/main_text_lib_036.o build/matching/main/libultra/ul20i/pfssearchfile.o build/main/main_text_lib_037.o build/matching/main/libultra/io/pfsselectbank.o build/main/main_text_lib_038.o build/matching/main/libultra/io/pidma.o build/main/main_text_lib_039.o build/matching/main/libultra/io/pigetcmdq.o build/main/main_text_lib_040.o build/matching/main/libultra/ul20i/pimgr.o build/main/main_text_lib_041.o build/matching/main/libultra/io/epirawdma.o build/main/main_text_lib_042.o build/main/main_text_lib_043.o build/matching/main/libultra/func_8002a7a0.o build/main/main_text_lib_044.o build/matching/main/libultra/io/epirawwrite.o build/main/main_text_lib_045.o build/matching/main/libultra/os/getthreadpri.o build/main/main_text_lib_046.o build/matching/main/libultra/io/piacs.o build/main/main_text_lib_047.o build/matching/main/libultra/io/pirawdma.o build/main/main_text_lib_048.o build/main/main_text_lib_049.o build/matching/main/libultra/osRecvMesg.o build/main/main_text_lib_050.o build/matching/main/libultra/os/resetglobalintmask.o build/main/main_text_lib_051.o build/main/main_text_lib_052.o build/matching/main/libultra/osSendMesg.o build/main/main_text_lib_053.o build/matching/main/libultra/os/seteventmesg.o build/main/main_text_lib_054.o build/matching/main/libultra/os/setglobalintmask.o build/main/main_text_lib_055.o build/matching/main/libultra/os/setthreadpri.o build/matching/main/libultra/os/settimer.o build/main/main_text_lib_056.o build/matching/main/libultra/io/siacs.o build/matching/main/libultra/__osSiRelAccess.o build/main/main_text_lib_057.o build/main/main_text_lib_058.o build/matching/main/libultra/io/sirawdma.o build/main/main_text_lib_059.o build/main/main_text_lib_060.o build/matching/main/libultra/io/si.o build/main/main_text_lib_061.o build/matching/main/libultra/func_8002b5e0.o build/main/main_text_lib_062.o build/matching/main/libultra/libc/sprintf.o build/matching/main/libultra/ul20i/sptask.o build/matching/main/libultra/func_8002b898.o build/main/main_text_lib_063.o build/matching/main/libultra/io/sp.o build/main/main_text_lib_064.o build/main/main_text_lib_065.o build/matching/main/libultra/io/spsetpc.o build/main/main_text_lib_066.o build/matching/main/libultra/io/spsetstat.o build/main/main_text_lib_067.o build/matching/main/libultra/io/sptaskyield.o build/main/main_text_lib_068.o build/matching/main/libultra/io/sptaskyielded.o build/main/main_text_lib_069.o build/matching/main/libultra/io/spgetstat.o build/main/main_text_lib_070.o build/matching/main/libultra/os/startthread.o build/matching/main/libultra/os/stopthread.o build/matching/main/libultra/libc/strlen.o build/matching/main/libultra/ul20i/strchr.o build/matching/main/libultra/memcpy.o build/main/main_text_lib_071.o build/matching/main/libultra/os/thread.o build/main/main_text_lib_072.o build/matching/main/libultra/ul20i/timerintr.o build/main/main_text_lib_073.o build/matching/main/libultra/io/viblack.o build/main/main_text_lib_074.o build/matching/main/libultra/io/vi.o build/main/main_text_lib_075.o build/matching/main/libultra/io/vigetfield.o build/main/main_text_lib_076.o build/matching/main/libultra/io/vimgr.o build/main/main_text_lib_077.o build/matching/main/libultra/io/pigetstat.o build/matching/main/libultra/os/virtualtophysical.o build/main/main_text_lib_078.o build/matching/main/libultra/io/visetevent.o build/main/main_text_lib_079.o build/matching/main/libultra/io/visetmode.o build/main/main_text_lib_080.o build/matching/main/libultra/io/visetspecial.o build/main/main_text_lib_081.o build/matching/main/libultra/io/viswapbuf.o build/main/main_text_lib_082.o build/main/main_text_lib_083.o build/main/main_text_lib_084.o build/main/main_text_lib_085.o build/matching/main/libultra/ul20i/ldiv.o build/main/main_text_lib_086.o build/matching/main/libultra/libc/xlitob.o build/main/main_text_lib_087.o build/matching/main/libultra/os/yieldthread.o build/main/main_text_lib_088.o build/main/main_data1_000.o build/matching/main/engine/io/motor_rumble.o build/matching/main/engine/sector/actor_mgr.o build/main/main_data1_001.o build/matching/main/engine/game/particles.o build/main/main_data1_002.o build/matching/main/text2/world/world_load.o build/matching/main/text2/world/world_water.o build/main/main_data1_003.o build/matching/main/engine/fx/level_objects.o build/matching/main/engine/game/space_skybox.o build/main/main_data1_004.o build/matching/main/text2/tu_80040ad0.o build/main/main_data1_005.o build/matching/main/engine/rs3d/camera_core.o build/main/main_data1_006.o build/matching/main/engine/game/craft_thruster_fx.o build/matching/main/engine/ui/ui_frontend_core.o build/main/main_data1_007.o build/matching/main/engine/fx/tex_loader.o build/main/main_data1_008.o build/matching/main/text2/main/subtitles.o build/main/main_data1_009.o build/matching/main/engine/sys/hob_model.o build/main/main_data1_010.o build/matching/main/engine/math/pose_math.o build/matching/main/engine/terrain/sky_weather.o build/main/main_data1_011.o build/matching/main/engine/fx/weapons_bomb.o build/matching/main/engine/fx/weapons.o build/matching/main/engine/fx/weapons_missile.o build/matching/main/engine/fx/explosions.o build/main/main_data1_012.o build/matching/main/text2/objects/worldobjects.o build/main/main_data1_013.o build/matching/main/engine/fx/frame_timer.o build/main/main_data1_014.o build/matching/main/engine/audio/sound_bank.o build/main/main_data1_015.o build/matching/main/engine/sys/speech_mgr.o build/main/main_data1_016.o build/matching/main/engine/sys/collision.o build/main/main_data1_017.o build/matching/main/engine/sys/collision_2.o build/main/main_data1_018.o build/matching/main/engine/fx/level_config.o build/main/main_data1_019.o build/matching/main/engine/game/craft_shadow.o build/main/main_data1_020.o build/matching/main/text2/frontend/cutscene.o build/matching/main/engine/world/save_manager.o build/main/main_data1_021.o build/matching/main/engine/world/save_manager_3.o build/main/main_data1_022.o build/matching/main/engine/game/shockwave_fx_2.o build/main/main_data1_023.o build/matching/main/engine/game/shockwave_fx_3.o build/main/main_data1_024.o build/matching/main/engine/game/shockwave_fx_4.o build/main/main_data1_025.o build/matching/main/engine/game/quad_particles.o build/matching/main/engine/game/water_spray_fx.o build/main/main_data1_026.o build/matching/main/engine/game/water_spray_fx_3.o build/matching/main/engine/gfx/light_fx.o build/matching/main/engine/ui/pad_input.o build/matching/main/engine/sys/hob_model_2.o build/main/main_data1_027.o build/matching/main/text2/objects/shield.o build/main/main_data1_028.o build/matching/main/engine/game/water_spray_fx_2.o build/matching/main/engine/game/actor_comm_tower.o build/main/main_data1_029.o build/matching/main/engine/terrain/terrain_tex_cache.o build/main/main_data1_030.o build/matching/main/text2/hal/asys.o build/matching/main/musyx/runtime/hw_init.o build/main/main_data1_031.o build/matching/main/musyx/func_800819d0.o build/matching/main/musyx/runtime/hw_pitch.o build/main/main_data1_032.o build/matching/main/musyx/runtime/synth.o build/matching/main/musyx/runtime/stream_core.o build/matching/main/musyx/runtime/s_3d.o build/main/main_data1_033.o build/matching/main/musyx/runtime/snd_math.o build/main/main_data1_034.o build/matching/main/musyx/runtime/snd_midictrl.o build/main/main_data1_035.o build/matching/main/musyx/runtime/synthmacros.o build/matching/main/audio/speech_player.o build/matching/main/text2/tu_80035290.o build/main/main_text2_000.o build/main/main_text2_001.o build/main/main_text2_002.o build/main/main_text2_003.o build/main/main_text2_004.o build/main/main_text2_005.o build/main/main_text2_006.o build/main/main_text2_007.o build/main/main_text2_008.o build/main/main_text2_009.o build/main/main_text2_010.o build/main/main_text2_011.o build/main/main_text2_012.o build/matching/main/text2/func_8004cdf0.o build/main/main_text2_013.o build/matching/main/engine/fx/string_table.o build/main/main_text2_014.o build/main/main_text2_015.o build/main/main_text2_016.o build/main/main_text2_017.o build/matching/main/text2/func_80053e30.o build/main/main_text2_018.o build/main/main_text2_019.o build/main/main_text2_020.o build/main/main_text2_021.o build/matching/main/engine/sys/font_mgr.o build/matching/main/engine/fx/asset_load.o build/main/main_text2_022.o build/main/main_text2_023.o build/matching/main/text2/func_8005b4a0.o build/main/main_text2_024.o build/main/main_text2_025.o build/main/main_text2_026.o build/matching/main/text2/func_80061160.o build/main/main_text2_027.o build/main/main_text2_028.o build/main/main_text2_029.o build/main/main_text2_030.o build/main/main_text2_031.o build/main/main_text2_032.o build/main/main_text2_033.o build/main/main_text2_034.o build/main/main_text2_035.o build/main/main_text2_036.o build/matching/main/engine/world/save_manager_2.o build/main/main_text2_037.o build/matching/main/text2/func_80077120.o build/main/main_text2_038.o build/main/main_text2_039.o build/main/main_text2_040.o build/matching/main/musyx/runtime/seq.o build/main/main_text2_041.o build/main/main_text2_042.o build/main/main_text2_043.o build/matching/main/musyx/runtime/s_data.o build/main/main_text2_044.o build/main/main_text2_045.o build/main/main_text2_046.o build/matching/main/musyx/runtime/snd_service.o build/main/main_text2_047.o build/main/main_text2_048.o build/matching/main/musyx/runtime/synthdata.o build/matching/main/musyx/runtime/synthvoice.o build/matching/main/musyx/runtime/synthvoice_2.o build/main/main_text2_049.o build/main/main_text2_050.o build/matching/main/musyx/runtime/snd_synthapi_2.o build/matching/main/musyx/runtime/snd_synthapi_3.o build/matching/main/musyx/runtime/snd_synthapi_4.o build/main/main_text2_051.o build/main/rsp_asp_ucode_000.o build/matching/main/audio/gsm_audio_decode.o build/main/main_text3_000.o build/main/main_data2_000.o build/ovl0/ovl0_rodata_000.o build/matching/ovl0/rs3d/camera_modes.o build/ovl0/ovl0_rodata_001.o build/matching/ovl0/tu_8009b9b0.o build/ovl0/ovl0_rodata_002.o build/matching/ovl0/fx/craft_configs.o build/ovl0/ovl0_rodata_003.o build/matching/ovl0/ovl0_func_8009e084.o build/ovl0/ovl0_rodata_004.o build/matching/ovl0/ovl0_func_8009e6f8.o build/ovl0/ovl0_rodata_005.o build/matching/ovl0/ovl0_func_8009f6d0.o build/matching/ovl0/ovl0_func_8009f8a4.o build/ovl0/ovl0_rodata_006.o build/matching/ovl0/ovl0_func_800a0334.o build/ovl0/ovl0_rodata_007.o build/matching/ovl0/ovl0_func_800a29d8.o build/matching/ovl0/ovl0_func_800a31e0.o build/ovl0/ovl0_rodata_008.o build/matching/ovl0/ovl0_func_800a5098.o build/ovl0/ovl0_rodata_009.o build/matching/ovl0/ovl0_func_800a6ac4.o build/ovl0/ovl0_rodata_010.o build/matching/ovl0/ovl0_func_800a8020.o build/ovl0/ovl0_rodata_011.o build/matching/ovl0/ovl0_func_800a87f0.o build/ovl0/ovl0_rodata_012.o build/matching/ovl0/ovl0_func_800a9b08.o build/ovl0/ovl0_rodata_013.o build/matching/ovl0/ovl0_func_800ab5c8.o build/ovl0/ovl0_rodata_014.o build/matching/ovl0/ovl0_func_800ac45c.o build/ovl0/ovl0_rodata_015.o build/matching/ovl0/ovl0_func_800acec8.o build/ovl0/ovl0_rodata_016.o build/matching/ovl0/ovl0_func_800adeb0.o build/ovl0/ovl0_rodata_017.o build/matching/ovl0/ovl0_func_800aebd0.o build/ovl0/ovl0_rodata_018.o build/matching/ovl0/ovl0_func_800afe70.o build/ovl0/ovl0_rodata_019.o build/matching/ovl0/ovl0_func_800b1464.o build/matching/ovl0/ovl0_func_800b1724.o build/ovl0/ovl0_rodata_020.o build/matching/ovl0/ovl0_func_800b33f0.o build/ovl0/ovl0_rodata_021.o build/matching/ovl0/ovl0_func_800b35c8.o build/matching/ovl0/ovl0_func_800b4218.o build/matching/ovl0/ovl0_func_800b5d80.o build/ovl0/ovl0_rodata_022.o build/matching/ovl0/ovl0_func_800b6a90.o build/matching/ovl0/ovl0_func_800b6e30.o build/matching/ovl0/ovl0_func_800b71c8.o build/matching/ovl0/ovl0_func_800b7840.o build/ovl0/ovl0_rodata_023.o build/matching/ovl0/ovl0_func_800b8150.o build/ovl0/ovl0_rodata_024.o build/matching/ovl0/ovl0_func_800ba238.o build/ovl0/ovl0_rodata_025.o build/matching/ovl0/ovl0_func_800ba850.o build/ovl0/ovl0_rodata_026.o build/matching/ovl0/ovl0_func_800bc4d8.o build/ovl0/ovl0_rodata_027.o build/matching/ovl0/ovl0_func_800bdbcc.o build/ovl0/ovl0_rodata_028.o build/matching/ovl0/ovl0_func_800bf064.o build/ovl0/ovl0_rodata_029.o build/matching/ovl0/ovl0_func_800c0b5c.o build/ovl0/ovl0_rodata_030.o build/matching/ovl0/ovl0_func_800c17e0.o build/ovl0/ovl0_rodata_031.o build/matching/ovl0/ovl0_func_800c3098.o build/ovl0/ovl0_rodata_032.o build/matching/ovl0/ovl0_func_800c3b78.o build/ovl0/ovl0_rodata_033.o build/matching/ovl0/ovl0_func_800c5220.o build/ovl0/ovl0_rodata_034.o build/matching/ovl0/objects/yachts.o build/ovl0/ovl0_rodata_035.o build/matching/ovl0/ovl0_func_800c8348.o build/ovl0/ovl0_rodata_036.o build/matching/ovl0/ovl0_func_800c9344.o build/ovl0/ovl0_rodata_037.o build/matching/ovl0/ovl0_func_800c943c.o build/ovl0/ovl0_rodata_038.o build/matching/ovl0/ovl0_func_800c9a84.o build/matching/ovl0/ovl0_func_800ca364.o build/ovl0/ovl0_rodata_039.o build/matching/ovl0/ovl0_func_800cad9c.o build/ovl0/ovl0_rodata_040.o build/matching/ovl0/ovl0_func_800cbe10.o build/ovl0/ovl0_rodata_041.o build/matching/ovl0/ovl0_func_800ccb04.o build/ovl0/ovl0_rodata_042.o build/matching/ovl0/actors/actor_aat.o build/ovl0/ovl0_rodata_043.o build/matching/ovl0/ovl0_func_800cf610.o build/matching/ovl0/ovl0_func_800d022c.o build/ovl0/ovl0_rodata_044.o build/matching/ovl0/actors/actor_turret.o build/ovl0/ovl0_rodata_045.o build/matching/ovl0/ovl0_func_800d5ac0.o build/ovl0/ovl0_rodata_046.o build/matching/ovl0/fx/craft_collision.o build/ovl0/ovl0_rodata_047.o build/matching/ovl0/objects/stormtrooper.o build/matching/ovl0/objects/genericvehicle.o build/ovl0/ovl0_rodata_048.o build/matching/ovl0/objects/genericvehicle_2.o build/ovl0/ovl0_rodata_049.o build/matching/ovl0/ovl0_func_800dd450.o build/ovl0/ovl0_rodata_050.o build/matching/ovl0/objects/stormtrooper_2.o build/ovl0/ovl0_rodata_051.o build/matching/ovl0/main/songmgr.o build/ovl0/ovl0_rodata_052.o build/matching/ovl0/math/ai_targeting.o build/ovl0/ovl0_rodata_053.o build/matching/ovl0/rs3d/ai_flight_path.o build/ovl0/ovl0_rodata_054.o build/matching/ovl0/sys/level_load.o build/ovl0/ovl0_rodata_055.o build/matching/ovl0/sys/level_load_2.o build/ovl0/ovl0_rodata_056.o build/matching/ovl0/hud/hud_target.o build/ovl0/ovl0_rodata_057.o build/matching/ovl0/hud/hud_target_2.o build/matching/ovl0/game/craft_thruster_fx.o build/ovl0/ovl0_rodata_058.o build/matching/ovl0/game/craft_thruster_fx_2.o build/ovl0/ovl0_rodata_059.o build/matching/ovl0/game/craft_thruster_fx_3.o build/ovl0/ovl0_rodata_060.o build/matching/ovl0/levels/nonnah.o build/matching/ovl0/levels/corellia.o build/ovl0/ovl0_rodata_061.o build/matching/ovl0/levels/jademoon.o build/ovl0/ovl0_rodata_062.o build/matching/ovl0/levels/constructionyards.o build/ovl0/ovl0_rodata_063.o build/matching/ovl0/levels/kileii.o build/ovl0/ovl0_rodata_064.o build/matching/ovl0/levels/kessel1.o build/ovl0/ovl0_rodata_065.o build/matching/ovl0/levels/kessel2.o build/ovl0/ovl0_rodata_066.o build/matching/ovl0/levels/taloraan.o build/ovl0/ovl0_rodata_067.o build/matching/ovl0/levels/fest.o build/ovl0/ovl0_rodata_068.o build/matching/ovl0/levels/chandrila.o build/ovl0/ovl0_rodata_069.o build/matching/ovl0/levels/sullust.o build/ovl0/ovl0_rodata_070.o build/matching/ovl0/levels/moffseerdon.o build/ovl0/ovl0_rodata_071.o build/matching/ovl0/levels/calamari.o build/ovl0/ovl0_rodata_072.o build/matching/ovl0/levels/calamari_2.o build/ovl0/ovl0_rodata_073.o build/matching/ovl0/levels/bonus2.o build/ovl0/ovl0_rodata_074.o build/ovl0/ovl0_text_000.o build/ovl0/ovl0_text_001.o build/matching/ovl0/ovl0_func_8009d610.o build/matching/ovl0/ovl0_func_8009da94.o build/matching/ovl0/ovl0_func_8009e608.o build/matching/ovl0/ovl0_func_8009e660.o build/matching/ovl0/ovl0_func_8009f03c.o build/matching/ovl0/ovl0_func_8009f20c.o build/matching/ovl0/ovl0_func_8009f418.o build/matching/ovl0/ovl0_func_8009f4ec.o build/matching/ovl0/ovl0_func_8009f4f8.o build/matching/ovl0/ovl0_func_8009f560.o build/matching/ovl0/ovl0_func_8009f570.o build/matching/ovl0/ovl0_func_8009f600.o build/matching/ovl0/ovl0_func_8009f638.o build/matching/ovl0/ovl0_func_8009f670.o build/matching/ovl0/ovl0_func_8009f69c.o build/ovl0/ovl0_text_002.o build/matching/ovl0/ovl0_func_8009fb10.o build/matching/ovl0/ovl0_func_8009fc40.o build/matching/ovl0/ovl0_func_8009ffd8.o build/matching/ovl0/ovl0_func_800a0238.o build/matching/ovl0/ovl0_func_800a1148.o build/matching/ovl0/ovl0_func_800a12a0.o build/matching/ovl0/ovl0_func_800a1638.o build/matching/ovl0/ovl0_func_800a1cb4.o build/matching/ovl0/ovl0_func_800a2080.o build/matching/ovl0/ovl0_func_800a261c.o build/matching/ovl0/ovl0_func_800a4d84.o build/matching/ovl0/ovl0_func_800a4e48.o build/matching/ovl0/ovl0_func_800a54d8.o build/matching/ovl0/ovl0_func_800a5598.o build/matching/ovl0/ovl0_func_800a55dc.o build/matching/ovl0/ovl0_func_800a5640.o build/matching/ovl0/ovl0_func_800a572c.o build/matching/ovl0/ovl0_func_800a577c.o build/matching/ovl0/ovl0_func_800a57c0.o build/matching/ovl0/ovl0_func_800a5848.o build/matching/ovl0/ovl0_func_800a5878.o build/matching/ovl0/ovl0_func_800a5888.o build/ovl0/ovl0_text_003.o build/matching/ovl0/ovl0_func_800a5950.o build/matching/ovl0/ovl0_func_800a5c18.o build/matching/ovl0/ovl0_func_800a6350.o build/matching/ovl0/ovl0_func_800a65e4.o build/matching/ovl0/ovl0_func_800a6eec.o build/ovl0/ovl0_text_004.o build/matching/ovl0/ovl0_func_800a6f50.o build/matching/ovl0/ovl0_func_800a71dc.o build/matching/ovl0/ovl0_func_800a7a58.o build/matching/ovl0/ovl0_func_800a7e30.o build/matching/ovl0/ovl0_func_800a8c18.o build/ovl0/ovl0_text_005.o build/matching/ovl0/ovl0_func_800a8c50.o build/matching/ovl0/ovl0_func_800a8e50.o build/matching/ovl0/ovl0_func_800a90cc.o build/matching/ovl0/ovl0_func_800a947c.o build/matching/ovl0/ovl0_func_800a9f48.o build/ovl0/ovl0_text_006.o build/matching/ovl0/ovl0_func_800aa080.o build/matching/ovl0/ovl0_func_800aa2b0.o build/matching/ovl0/ovl0_func_800aac60.o build/matching/ovl0/ovl0_func_800aafd0.o build/ovl0/ovl0_text_007.o build/matching/ovl0/ovl0_func_800aba80.o build/matching/ovl0/ovl0_func_800abcb0.o build/matching/ovl0/ovl0_func_800ac090.o build/matching/ovl0/ovl0_func_800ac200.o build/matching/ovl0/ovl0_func_800acca0.o build/matching/ovl0/ovl0_func_800ad2f0.o build/ovl0/ovl0_text_008.o build/matching/ovl0/ovl0_func_800ad3d0.o build/matching/ovl0/ovl0_func_800ad60c.o build/matching/ovl0/ovl0_func_800ad930.o build/matching/ovl0/ovl0_func_800adb98.o build/ovl0/ovl0_text_009.o build/matching/ovl0/ovl0_func_800ae2e0.o build/matching/ovl0/ovl0_func_800ae514.o build/matching/ovl0/ovl0_func_800ae8f4.o build/matching/ovl0/ovl0_func_800aeff8.o build/matching/ovl0/ovl0_func_800af0f0.o build/matching/ovl0/ovl0_func_800af33c.o build/matching/ovl0/ovl0_func_800af8c8.o build/matching/ovl0/ovl0_func_800afb48.o build/ovl0/ovl0_text_010.o build/matching/ovl0/ovl0_func_800b02a0.o build/matching/ovl0/ovl0_func_800b037c.o build/matching/ovl0/ovl0_func_800b04b8.o build/matching/ovl0/ovl0_func_800b054c.o build/matching/ovl0/ovl0_func_800b065c.o build/matching/ovl0/ovl0_func_800b090c.o build/matching/ovl0/ovl0_func_800b099c.o build/matching/ovl0/ovl0_func_800b0a00.o build/matching/ovl0/ovl0_func_800b0a4c.o build/matching/ovl0/ovl0_func_800b0ab0.o build/matching/ovl0/ovl0_func_800b0b10.o build/matching/ovl0/ovl0_func_800b0b40.o build/ovl0/ovl0_text_011.o build/matching/ovl0/ovl0_func_800b0e30.o build/matching/ovl0/ovl0_func_800b1540.o build/matching/ovl0/ovl0_func_800b57fc.o build/matching/ovl0/ovl0_func_800b5878.o build/matching/ovl0/ovl0_func_800b58a8.o build/matching/ovl0/ovl0_func_800b58ec.o build/matching/ovl0/ovl0_func_800b5938.o build/matching/ovl0/ovl0_func_800b5984.o build/matching/ovl0/ovl0_func_800b5a38.o build/matching/ovl0/ovl0_func_800b5a60.o build/matching/ovl0/ovl0_func_800b5c0c.o build/matching/ovl0/ovl0_func_800b663c.o build/matching/ovl0/ovl0_func_800b7b74.o build/matching/ovl0/ovl0_func_800b7be4.o build/matching/ovl0/ovl0_func_800b7bf0.o build/matching/ovl0/ovl0_func_800b7c70.o build/matching/ovl0/ovl0_func_800b7d18.o build/matching/ovl0/ovl0_func_800b7d48.o build/ovl0/ovl0_text_012.o build/matching/ovl0/ovl0_func_800b7d60.o build/matching/ovl0/ovl0_func_800b7e7c.o build/matching/ovl0/ovl0_func_800b88c4.o build/matching/ovl0/ovl0_func_800b89e8.o build/matching/ovl0/ovl0_func_800b8a04.o build/matching/ovl0/ovl0_func_800b8af4.o build/matching/ovl0/ovl0_func_800b8b04.o build/matching/ovl0/ovl0_func_800b8b30.o build/ovl0/ovl0_text_013.o build/matching/ovl0/ovl0_func_800b8b80.o build/matching/ovl0/ovl0_func_800b8bb8.o build/matching/ovl0/ovl0_func_800b8bf0.o build/matching/ovl0/ovl0_func_800b8c28.o build/matching/ovl0/ovl0_func_800b8c60.o build/matching/ovl0/ovl0_func_800b8dd0.o build/matching/ovl0/ovl0_func_800b8de0.o build/matching/ovl0/ovl0_func_800b8df0.o build/matching/ovl0/ovl0_func_800b8e0c.o build/matching/ovl0/ovl0_func_800b8e34.o build/matching/ovl0/ovl0_func_800b8e68.o build/matching/ovl0/ovl0_func_800b8e8c.o build/matching/ovl0/ovl0_func_800b8eb8.o build/matching/ovl0/ovl0_func_800b8ee8.o build/matching/ovl0/ovl0_func_800b8f14.o build/matching/ovl0/ovl0_func_800b8f2c.o build/matching/ovl0/ovl0_func_800b8f7c.o build/matching/ovl0/ovl0_func_800b8fac.o build/matching/ovl0/ovl0_func_800b8fc8.o build/matching/ovl0/ovl0_func_800b8fe4.o build/matching/ovl0/ovl0_func_800b8ff4.o build/matching/ovl0/ovl0_func_800b9004.o build/matching/ovl0/ovl0_func_800b9038.o build/matching/ovl0/ovl0_func_800b906c.o build/matching/ovl0/ovl0_func_800b907c.o build/matching/ovl0/ovl0_func_800b909c.o build/matching/ovl0/ovl0_func_800b90fc.o build/matching/ovl0/ovl0_func_800b9130.o build/matching/ovl0/ovl0_func_800b9150.o build/matching/ovl0/ovl0_func_800b916c.o build/matching/ovl0/ovl0_func_800b9218.o build/matching/ovl0/ovl0_func_800b9244.o build/matching/ovl0/ovl0_func_800b92bc.o build/matching/ovl0/ovl0_func_800b937c.o build/matching/ovl0/ovl0_func_800b942c.o build/matching/ovl0/ovl0_func_800b94f4.o build/matching/ovl0/ovl0_func_800b9554.o build/matching/ovl0/ovl0_func_800b95b8.o build/matching/ovl0/ovl0_func_800b95c4.o build/matching/ovl0/ovl0_func_800b95e8.o build/matching/ovl0/ovl0_func_800b9610.o build/matching/ovl0/ovl0_func_800b962c.o build/matching/ovl0/ovl0_func_800b9648.o build/matching/ovl0/ovl0_func_800b9664.o build/matching/ovl0/ovl0_func_800b9680.o build/matching/ovl0/ovl0_func_800b98b8.o build/matching/ovl0/ovl0_func_800b9a38.o build/matching/ovl0/ovl0_func_800b9dc4.o build/matching/ovl0/ovl0_func_800ba750.o build/matching/ovl0/ovl0_func_800bba70.o build/matching/ovl0/ovl0_func_800bbb50.o build/matching/ovl0/ovl0_func_800bbc8c.o build/matching/ovl0/ovl0_func_800bbe48.o build/matching/ovl0/ovl0_func_800bc010.o build/ovl0/ovl0_text_014.o build/matching/ovl0/ovl0_func_800bd6c0.o build/matching/ovl0/ovl0_func_800bd95c.o build/matching/ovl0/ovl0_func_800bda78.o build/matching/ovl0/ovl0_func_800be2d8.o build/matching/ovl0/ovl0_func_800be43c.o build/matching/ovl0/ovl0_func_800be5b8.o build/matching/ovl0/ovl0_func_800becd4.o build/matching/ovl0/ovl0_func_800beea0.o build/ovl0/ovl0_text_015.o build/matching/ovl0/ovl0_func_800c0870.o build/matching/ovl0/ovl0_func_800c09ec.o build/matching/ovl0/ovl0_func_800c11e8.o build/matching/ovl0/ovl0_func_800c1670.o build/matching/ovl0/ovl0_func_800c29ec.o build/matching/ovl0/ovl0_func_800c2bac.o build/matching/ovl0/ovl0_func_800c2ee0.o build/matching/ovl0/ovl0_func_800c44cc.o build/matching/ovl0/ovl0_func_800c45c8.o build/ovl0/ovl0_text_016.o build/matching/ovl0/ovl0_func_800c4610.o build/matching/ovl0/ovl0_func_800c4850.o build/matching/ovl0/ovl0_func_800c49ec.o build/matching/ovl0/ovl0_func_800c4bb0.o build/matching/ovl0/ovl0_func_800c4d3c.o build/ovl0/ovl0_text_017.o build/ovl0/ovl0_text_018.o build/matching/ovl0/ovl0_func_800c7990.o build/matching/ovl0/ovl0_func_800c7ae4.o build/matching/ovl0/ovl0_func_800c7cfc.o build/matching/ovl0/ovl0_func_800c91dc.o build/matching/ovl0/ovl0_func_800c91f8.o build/ovl0/ovl0_text_019.o build/matching/ovl0/ovl0_func_800c9220.o build/matching/ovl0/ovl0_func_800c96c8.o build/matching/ovl0/ovl0_func_800c9890.o build/matching/ovl0/ovl0_func_800ca694.o build/matching/ovl0/ovl0_func_800cac10.o build/matching/ovl0/ovl0_func_800cb96c.o build/matching/ovl0/ovl0_func_800cba3c.o build/matching/ovl0/ovl0_func_800cbb10.o build/matching/ovl0/ovl0_func_800cbc04.o build/matching/ovl0/ovl0_func_800cbd30.o build/matching/ovl0/ovl0_func_800cbd38.o build/matching/ovl0/ovl0_func_800cc1a8.o build/matching/ovl0/ovl0_func_800cc380.o build/matching/ovl0/ovl0_func_800cc568.o build/matching/ovl0/ovl0_func_800cdc38.o build/matching/ovl0/ovl0_func_800cdd10.o build/ovl0/ovl0_text_020.o build/matching/ovl0/ovl0_func_800cecf0.o build/matching/ovl0/ovl0_func_800cef2c.o build/matching/ovl0/ovl0_func_800cf06c.o build/matching/ovl0/ovl0_func_800cf1ac.o build/matching/ovl0/ovl0_func_800cf350.o build/matching/ovl0/ovl0_func_800cf490.o build/matching/ovl0/ovl0_func_800cff0c.o build/matching/ovl0/ovl0_func_800d1598.o build/ovl0/ovl0_text_021.o build/ovl0/ovl0_text_022.o build/ovl0/ovl0_text_023.o build/matching/ovl0/ovl0_func_800d8c40.o build/matching/ovl0/ovl0_func_800d8e00.o build/ovl0/ovl0_text_024.o build/ovl0/ovl0_text_025.o build/ovl0/ovl0_text_026.o build/matching/ovl0/rs3d/actor_ai_lifecycle.o build/ovl0/ovl0_text_027.o build/ovl0/ovl0_text_028.o build/matching/ovl0/ovl0_func_800de8d0.o build/ovl0/ovl0_text_029.o build/ovl0/ovl0_text_030.o build/matching/ovl0/ovl0_func_800e1840.o build/ovl0/ovl0_text_031.o build/ovl0/ovl0_text_032.o build/ovl0/ovl0_text_033.o build/ovl0/ovl0_text_034.o build/ovl0/ovl0_text_035.o build/ovl0/ovl0_text_036.o build/ovl0/ovl0_text_037.o build/ovl0/ovl0_text_038.o build/matching/ovl0/levels/gerrardv.o build/ovl0/ovl0_text_039.o build/ovl0/ovl0_text_040.o build/ovl0/ovl0_text_041.o build/ovl0/ovl0_text_042.o build/ovl0/ovl0_text_043.o build/ovl0/ovl0_text_044.o build/ovl0/ovl0_text_045.o build/ovl0/ovl0_text_046.o build/ovl0/ovl0_text_047.o build/matching/ovl0/levels/bonus3.o build/ovl0/ovl0_text_048.o build/matching/ovl0/levels/bonus3_2.o build/ovl0/ovl0_text_049.o build/matching/ovl0/tu_800fb210.o build/ovl0/ovl0_data_000.o build/ovl1/ovl1_rodata_000.o build/matching/ovl1/ovl1_func_8009a3f4.o build/ovl1/ovl1_rodata_001.o build/matching/ovl1/ovl1_func_8009c6ac.o build/ovl1/ovl1_rodata_002.o build/matching/ovl1/ovl1_func_800a072c.o build/matching/ovl1/ovl1_func_800a11d0.o build/ovl1/ovl1_rodata_003.o build/matching/ovl1/ovl1_func_800a5920.o build/matching/ovl1/ovl1_func_800a5f14.o build/ovl1/ovl1_rodata_004.o build/matching/ovl1/ovl1_func_800a8b80.o build/ovl1/ovl1_rodata_005.o build/matching/ovl1/ovl1_func_800a9d48.o build/ovl1/ovl1_rodata_006.o build/matching/ovl1/ovl1_func_800aa928.o build/ovl1/ovl1_rodata_007.o build/matching/ovl1/frontend/scroller.o build/ovl1/ovl1_rodata_008.o build/matching/ovl1/world/medal_info.o build/ovl1/ovl1_rodata_009.o build/matching/ovl1/ovl1_func_800ab350.o build/ovl1/ovl1_rodata_010.o build/matching/ovl1/ovl1_func_800af450.o build/ovl1/ovl1_rodata_011.o build/matching/ovl1/ovl1_func_800b0d04.o build/ovl1/ovl1_rodata_012.o build/matching/ovl1/ovl1_func_800b56f8.o build/ovl1/ovl1_rodata_013.o build/matching/ovl1/ovl1_func_800b6588.o build/ovl1/ovl1_rodata_014.o build/matching/ovl1/ovl1_func_800b75ec.o build/ovl1/ovl1_rodata_015.o build/matching/ovl1/ovl1_func_800b85f4.o build/ovl1/ovl1_rodata_016.o build/matching/ovl1/ovl1_func_800b88cc.o build/ovl1/ovl1_rodata_017.o build/matching/ovl1/ovl1_func_800b9ea0.o build/ovl1/ovl1_rodata_018.o build/matching/ovl1/ovl1_func_800bc620.o build/ovl1/ovl1_rodata_019.o build/matching/ovl1/ovl1_func_800bcc7c.o build/ovl1/ovl1_rodata_020.o build/matching/ovl1/ovl1_func_800bd4cc.o build/ovl1/ovl1_rodata_021.o build/matching/ovl1/ovl1_func_8009a300.o build/matching/ovl1/ovl1_func_8009bdf0.o build/matching/ovl1/ovl1_func_8009c21c.o build/matching/ovl1/ovl1_func_8009ebf8.o build/matching/ovl1/ovl1_func_8009f110.o build/matching/ovl1/ovl1_func_8009f2ec.o build/matching/ovl1/ovl1_func_8009f474.o build/matching/ovl1/ovl1_func_8009f5b8.o build/matching/ovl1/ovl1_func_8009f7d4.o build/matching/ovl1/ovl1_func_8009f838.o build/matching/ovl1/ovl1_func_8009f89c.o build/matching/ovl1/ovl1_func_8009fa68.o build/matching/ovl1/ovl1_func_8009fb48.o build/matching/ovl1/ovl1_func_8009fb78.o build/matching/ovl1/ovl1_func_8009fbd0.o build/matching/ovl1/ovl1_func_8009fc60.o build/ovl1/ovl1_text_000.o build/matching/ovl1/ovl1_func_8009fce0.o build/matching/ovl1/ovl1_func_800a0440.o build/matching/ovl1/ovl1_func_800a16d8.o build/matching/ovl1/ovl1_func_800a187c.o build/matching/ovl1/ovl1_func_800a197c.o build/matching/ovl1/ovl1_func_800a2520.o build/matching/ovl1/ovl1_func_800a274c.o build/matching/ovl1/ovl1_func_800a28fc.o build/matching/ovl1/ovl1_func_800a2ae0.o build/matching/ovl1/ovl1_func_800a2c78.o build/matching/ovl1/ovl1_func_800a2e74.o build/matching/ovl1/ovl1_func_800a3014.o build/matching/ovl1/ovl1_func_800a35f4.o build/matching/ovl1/ovl1_func_800a3650.o build/matching/ovl1/ovl1_func_800a3694.o build/ovl1/ovl1_text_001.o build/matching/ovl1/ovl1_func_800a3760.o build/matching/ovl1/ovl1_func_800a3bc8.o build/matching/ovl1/ovl1_func_800a3e80.o build/matching/ovl1/ovl1_func_800a4424.o build/matching/ovl1/ovl1_func_800a4780.o build/matching/ovl1/ovl1_func_800a4954.o build/matching/ovl1/ovl1_func_800a4c2c.o build/matching/ovl1/ovl1_func_800a4da0.o build/matching/ovl1/ovl1_func_800a4df0.o build/matching/ovl1/ovl1_func_800a4e04.o build/matching/ovl1/ovl1_func_800a4e38.o build/matching/ovl1/ovl1_func_800a4e44.o build/matching/ovl1/ovl1_func_800a4f8c.o build/matching/ovl1/ovl1_func_800a4fe8.o build/matching/ovl1/ovl1_func_800a5030.o build/matching/ovl1/ovl1_func_800a5078.o build/matching/ovl1/ovl1_func_800a512c.o build/matching/ovl1/ovl1_func_800a5174.o build/matching/ovl1/ovl1_func_800a519c.o build/matching/ovl1/ovl1_func_800a52bc.o build/matching/ovl1/ovl1_func_800a5378.o build/matching/ovl1/ovl1_func_800a53b8.o build/matching/ovl1/ovl1_func_800a53c8.o build/matching/ovl1/ovl1_func_800a5428.o build/matching/ovl1/ovl1_func_800a54e0.o build/matching/ovl1/ovl1_func_800a5548.o build/matching/ovl1/ovl1_func_800a55e0.o build/matching/ovl1/ovl1_func_800a5624.o build/matching/ovl1/ovl1_func_800a5640.o build/matching/ovl1/ovl1_func_800a576c.o build/ovl1/ovl1_text_002.o build/matching/ovl1/ovl1_func_800a5bf0.o build/matching/ovl1/ovl1_func_800a5d98.o build/matching/ovl1/ovl1_func_800a6060.o build/matching/ovl1/ovl1_func_800a63d4.o build/matching/ovl1/ovl1_func_800a6524.o build/matching/ovl1/ovl1_func_800a66a8.o build/matching/ovl1/ovl1_func_800a6960.o build/matching/ovl1/ovl1_func_800a6b58.o build/matching/ovl1/ovl1_func_800a703c.o build/matching/ovl1/ovl1_func_800a720c.o build/matching/ovl1/ovl1_func_800a73d4.o build/matching/ovl1/ovl1_func_800a7510.o build/matching/ovl1/ovl1_func_800a76b8.o build/matching/ovl1/ovl1_func_800a77a0.o build/matching/ovl1/ovl1_func_800a787c.o build/matching/ovl1/ovl1_func_800a7a54.o build/matching/ovl1/ovl1_func_800a7c0c.o build/matching/ovl1/ovl1_func_800a8a18.o build/matching/ovl1/ovl1_func_800a8b1c.o build/ovl1/ovl1_text_003.o build/matching/ovl1/ovl1_func_800a95c8.o build/matching/ovl1/ovl1_func_800a96a4.o build/matching/ovl1/ovl1_func_800aa278.o build/matching/ovl1/ovl1_func_800aa570.o build/matching/ovl1/ovl1_func_800aaa9c.o build/matching/ovl1/ovl1_func_800aaae8.o build/matching/ovl1/ovl1_func_800aab24.o build/matching/ovl1/ovl1_func_800aab90.o build/matching/ovl1/ovl1_func_800aac60.o build/matching/ovl1/ovl1_func_800aacd8.o build/matching/ovl1/ovl1_func_800aacf4.o build/matching/ovl1/ovl1_func_800aad30.o build/ovl1/ovl1_text_004.o build/ovl1/ovl1_text_005.o build/ovl1/ovl1_text_006.o build/matching/ovl1/ovl1_func_800aecc8.o build/matching/ovl1/ovl1_func_800aeeec.o build/matching/ovl1/ovl1_func_800af1c8.o build/matching/ovl1/ovl1_func_800af3d0.o build/matching/ovl1/ovl1_func_800af81c.o build/matching/ovl1/ovl1_func_800afa1c.o build/matching/ovl1/ovl1_func_800afb64.o build/matching/ovl1/ovl1_func_800afdac.o build/matching/ovl1/ovl1_func_800aff68.o build/matching/ovl1/ovl1_func_800b01e8.o build/matching/ovl1/ovl1_func_800b033c.o build/matching/ovl1/ovl1_func_800b05a8.o build/matching/ovl1/ovl1_func_800b07f8.o build/matching/ovl1/ovl1_func_800b0aac.o build/matching/ovl1/ovl1_func_800b1f18.o build/matching/ovl1/ovl1_func_800b2078.o build/matching/ovl1/ovl1_func_800b2740.o build/matching/ovl1/ovl1_func_800b2ab4.o build/matching/ovl1/ovl1_func_800b2c64.o build/matching/ovl1/ovl1_func_800b2e30.o build/matching/ovl1/ovl1_func_800b2fac.o build/matching/ovl1/ovl1_func_800b3150.o build/matching/ovl1/ovl1_func_800b33d4.o build/matching/ovl1/ovl1_func_800b3518.o build/matching/ovl1/ovl1_func_800b3b14.o build/matching/ovl1/ovl1_func_800b3f5c.o build/matching/ovl1/ovl1_func_800b42f4.o build/matching/ovl1/ovl1_func_800b4514.o build/matching/ovl1/ovl1_func_800b47d4.o build/matching/ovl1/ovl1_func_800b49e0.o build/matching/ovl1/ovl1_func_800b50e0.o build/matching/ovl1/ovl1_func_800b63dc.o build/matching/ovl1/ovl1_func_800b6d0c.o build/matching/ovl1/ovl1_func_800b6e28.o build/matching/ovl1/ovl1_func_800b71b0.o build/matching/ovl1/ovl1_func_800b72f0.o build/matching/ovl1/ovl1_func_800b7420.o build/matching/ovl1/ovl1_func_800b8098.o build/matching/ovl1/ovl1_func_800b8530.o build/matching/ovl1/ovl1_func_800b8e5c.o build/matching/ovl1/ovl1_func_800b92f0.o build/matching/ovl1/ovl1_func_800b966c.o build/matching/ovl1/ovl1_func_800b9b6c.o build/matching/ovl1/ovl1_func_800b9c60.o build/matching/ovl1/ovl1_func_800bad64.o build/matching/ovl1/ovl1_func_800baf08.o build/matching/ovl1/ovl1_func_800bb484.o build/matching/ovl1/ovl1_func_800bb4a0.o build/matching/ovl1/ovl1_func_800bb4d8.o build/matching/ovl1/ovl1_func_800bb57c.o build/matching/ovl1/ovl1_func_800bb5fc.o build/matching/ovl1/ovl1_func_800bb6a0.o build/matching/ovl1/ovl1_func_800bb740.o build/matching/ovl1/ovl1_func_800bb7c8.o build/matching/ovl1/ovl1_func_800bb914.o build/matching/ovl1/ovl1_func_800bb97c.o build/matching/ovl1/ovl1_func_800bba04.o build/matching/ovl1/ovl1_func_800bba10.o build/matching/ovl1/ovl1_func_800bbb3c.o build/matching/ovl1/ovl1_func_800bbb74.o build/matching/ovl1/ovl1_func_800bbbd4.o build/matching/ovl1/ovl1_func_800bbbf0.o build/matching/ovl1/ovl1_func_800bbc5c.o build/matching/ovl1/ovl1_func_800bbca4.o build/matching/ovl1/ovl1_func_800bbcbc.o build/matching/ovl1/ovl1_func_800bbd78.o build/matching/ovl1/ovl1_func_800bbe9c.o build/matching/ovl1/ovl1_func_800bbfc8.o build/matching/ovl1/ovl1_func_800bc084.o build/matching/ovl1/ovl1_func_800bc158.o build/matching/ovl1/ovl1_func_800bc1fc.o build/matching/ovl1/ovl1_func_800bc268.o build/matching/ovl1/ovl1_func_800bc394.o build/matching/ovl1/ovl1_func_800bc428.o build/matching/ovl1/ovl1_func_800bc448.o build/matching/ovl1/ovl1_func_800bc468.o build/matching/ovl1/ovl1_func_800bc550.o build/matching/ovl1/ovl1_func_800bc58c.o build/matching/ovl1/ovl1_func_800bc5b8.o build/ovl1/ovl1_text_007.o build/matching/ovl1/ovl1_func_800bcb20.o build/matching/ovl1/ovl1_func_800bcfb8.o build/matching/ovl1/ovl1_func_800bd158.o build/matching/ovl1/ovl1_func_800bd26c.o build/matching/ovl1/ovl1_func_800bd404.o build/matching/ovl1/ovl1_func_800bd4c4.o build/matching/ovl1/ovl1_func_800bd5dc.o build/matching/ovl1/ovl1_func_800bd60c.o build/matching/ovl1/ovl1_func_800bd6b8.o build/ovl1/ovl1_data_000.o build/ovl2/ovl2_rodata_000.o build/matching/ovl2/ovl2_func_80097cb4.o build/ovl2/ovl2_rodata_001.o build/matching/ovl2/ovl2_func_80099980.o build/ovl2/ovl2_rodata_002.o build/matching/ovl2/ovl2_func_8009ad4c.o build/ovl2/ovl2_rodata_003.o build/matching/ovl2/ovl2_func_8009bc50.o build/ovl2/ovl2_rodata_004.o build/matching/ovl2/ovl2_func_8009ccec.o build/ovl2/ovl2_rodata_005.o build/matching/ovl2/ovl2_func_8009d73c.o build/ovl2/ovl2_rodata_006.o build/matching/ovl2/ovl2_func_8009de6c.o build/ovl2/ovl2_rodata_007.o build/matching/ovl2/ovl2_func_8009f96c.o build/ovl2/ovl2_rodata_008.o build/matching/ovl2/ovl2_func_80096d50.o build/matching/ovl2/ovl2_func_800975f0.o build/matching/ovl2/ovl2_func_800978d4.o build/matching/ovl2/ovl2_func_80097f90.o build/matching/ovl2/ovl2_func_800980b4.o build/matching/ovl2/ovl2_func_80098188.o build/matching/ovl2/ovl2_func_800983b4.o build/matching/ovl2/ovl2_func_80098688.o build/matching/ovl2/ovl2_func_80098c1c.o build/matching/ovl2/ovl2_func_800993f0.o build/matching/ovl2/ovl2_func_8009a56c.o build/matching/ovl2/ovl2_func_8009a87c.o build/matching/ovl2/ovl2_func_8009aa8c.o build/matching/ovl2/ovl2_func_8009b184.o build/matching/ovl2/ovl2_func_8009b4bc.o build/matching/ovl2/ovl2_func_8009b620.o build/matching/ovl2/ovl2_func_8009b818.o build/matching/ovl2/ovl2_func_8009d554.o build/matching/ovl2/ovl2_func_8009e204.o build/matching/ovl2/ovl2_func_8009e670.o build/matching/ovl2/ovl2_func_8009ebd8.o build/matching/ovl2/ovl2_func_8009ef54.o build/matching/ovl2/ovl2_func_8009f4f8.o build/matching/ovl2/ovl2_func_8009f858.o build/matching/ovl2/ovl2_func_8009f908.o build/matching/ovl2/ovl2_func_8009f9f8.o build/matching/ovl2/ovl2_func_8009fa08.o build/matching/ovl2/ovl2_func_8009fb10.o build/matching/ovl2/ovl2_func_8009fb18.o build/matching/ovl2/ovl2_func_8009fb5c.o build/matching/ovl2/ovl2_func_8009fbb0.o build/matching/ovl2/ovl2_func_8009fc28.o build/matching/ovl2/ovl2_func_8009fdf4.o build/matching/ovl2/ovl2_func_8009ff10.o build/matching/ovl2/ovl2_func_8009ffa8.o build/matching/ovl2/ovl2_func_8009ffd0.o build/matching/ovl2/ovl2_func_800a001c.o build/matching/ovl2/ovl2_func_800a006c.o build/matching/ovl2/ovl2_func_800a00cc.o build/matching/ovl2/ovl2_func_800a0144.o build/matching/ovl2/ovl2_func_800a0240.o build/matching/ovl2/ovl2_func_800a026c.o build/matching/ovl2/ovl2_func_800a02b0.o build/matching/ovl2/ovl2_func_800a0348.o build/matching/ovl2/ovl2_func_800a03f0.o build/matching/ovl2/ovl2_func_800a0528.o build/matching/ovl2/ovl2_func_800a0538.o build/matching/ovl2/ovl2_func_800a05f4.o build/matching/ovl2/ovl2_func_800a0644.o build/matching/ovl2/ovl2_func_800a0650.o build/ovl2/ovl2_data_000.o
+GAME_OBJS := build/main/main_boot_000.o build/main/main_rodata1_000.o build/matching/main/sys/boot_flags.o build/main/main_rodata1_001.o build/matching/main/io/pad_event_daemon.o build/main/main_rodata1_002.o build/matching/main/io/pak_workbuf.o build/main/main_rodata1_003.o build/matching/main/gfx/dl_renderer.o build/matching/main/gfx/vi_fb_mode.o build/main/main_rodata1_004.o build/matching/main/math/math_lib.o build/main/main_rodata1_005.o build/matching/main/gfx/coldtbl_tex.o build/main/main_rodata1_006.o build/matching/main/zlib/inflate.o build/main/main_rodata1_007.o build/matching/main/zlib/infblock.o build/main/main_rodata1_008.o build/matching/main/zlib/infcodes.o build/main/main_rodata1_009.o build/matching/main/zlib/zutil.o build/main/main_rodata1_010.o build/matching/main/libultra/ul20i/aisetfreq.o build/main/main_rodata1_011.o build/matching/main/libultra/gu/cosf.o build/main/main_rodata1_012.o build/matching/main/libultra/ul20i/guMtxIdent.o build/matching/main/libultra/ul20i/guMtxIdentF.o build/matching/main/libultra/ul20i/guMtxF2L.o build/matching/main/libultra/ul20i/guMtxL2F.o build/main/main_rodata1_013.o build/matching/main/libultra/ul20i/guPerspective.o build/matching/main/libultra/ul20i/perspective_f.o build/matching/main/libultra/io/devmgr.o build/main/main_rodata1_014.o build/matching/main/libultra/ul20i/epirawread.o build/main/main_rodata1_015.o build/matching/main/libultra/ul20i/pirawread.o build/main/main_rodata1_016.o build/matching/main/libultra/gu/scale.o build/main/main_rodata1_017.o build/matching/main/libultra/gu/sinf.o build/main/main_rodata1_018.o build/matching/main/libultra/ul20i/sirawread.o build/main/main_rodata1_019.o build/matching/main/libultra/ul20i/sprawdma.o build/main/main_rodata1_020.o build/matching/main/libultra/ul20i/viswapcontext.o build/main/main_rodata1_021.o build/matching/main/libultra/ul20i/xprintf.o build/main/main_rodata1_022.o build/matching/main/libultra/ul20i/xldtob.o build/main/main_rodata1_023.o build/matching/main/text1/tu_800012d0.o build/main/main_text1_000.o build/matching/main/sys/mode_launch.o build/main/main_text1_001.o build/matching/main/io/heap.o build/main/main_text1_002.o build/main/main_text1_003.o build/matching/main/text1/tu_80003ab0.o build/main/main_text1_004.o build/matching/main/io/drive_mount.o build/main/main_text1_005.o build/matching/main/text1/tu_80005ab0.o build/main/main_text1_006.o build/matching/main/io/drive_relay_ring.o build/main/main_text1_007.o build/main/main_text1_008.o build/matching/main/sys/engine_task.o build/main/main_text1_009.o build/matching/main/text1/tu_80007ab0.o build/main/main_text1_010.o build/matching/main/math/math_perspective_string.o build/main/main_text1_011.o build/main/main_text1_012.o build/matching/main/text1/tu_80016c20.o build/main/main_text1_013.o build/main/main_text1_014.o build/matching/main/text1/tu_8001dbe0.o build/main/main_text1_015.o build/matching/main/sys/profiler.o build/main/main_text1_016.o build/matching/main/sys/engine_boot.o build/main/main_text1_017.o build/main/rsp_gfx_ucode_000.o build/matching/main/zlib/adler32.o build/main/main_text_lib_000.o build/main/main_text_lib_001.o build/main/main_text_lib_002.o build/matching/main/zlib/inffast.o build/main/main_text_lib_003.o build/matching/main/zlib/inftrees.o build/main/main_text_lib_004.o build/matching/main/zlib/infutil.o build/main/main_text_lib_005.o build/main/main_text_lib_006.o build/matching/main/libultra/ul20i/aisetnextbuf.o build/main/main_text_lib_007.o build/matching/main/libultra/io/ai.o build/main/main_text_lib_008.o build/matching/main/libultra/io/conteeplongread.o build/matching/main/libultra/io/conteeplongwrite.o build/main/main_text_lib_009.o build/matching/main/libultra/io/conteepprobe.o build/main/main_text_lib_010.o build/matching/main/libultra/io/conteepread.o build/matching/main/libultra/io/conteepwrite.o build/main/main_text_lib_011.o build/matching/main/libultra/io/contquery.o build/main/main_text_lib_012.o build/matching/main/libultra/io/contreaddata.o build/main/main_text_lib_013.o build/matching/main/libultra/ul20i/controller.o build/main/main_text_lib_014.o build/matching/main/libultra/os/createmesgqueue.o build/main/main_text_lib_015.o build/matching/main/libultra/os/createthread.o build/matching/main/libultra/os/destroythread.o build/main/main_text_lib_016.o build/matching/main/libultra/io/dpctr.o build/main/main_text_lib_017.o build/matching/main/libultra/io/dpsetstat.o build/main/main_text_lib_018.o build/matching/main/libultra/os/gettime.o build/main/main_text_lib_019.o build/matching/main/libultra/ul20i/initialize.o build/main/main_text_lib_020.o build/matching/main/libultra/ul20i/jammesg.o build/main/main_text_lib_021.o build/matching/main/libultra/io/motor.o build/main/main_text_lib_022.o build/matching/main/libultra/io/contramread.o build/main/main_text_lib_023.o build/matching/main/libultra/io/crc.o build/main/main_text_lib_024.o build/matching/main/libultra/gu/mtxcatl.o build/matching/main/libultra/mgu/mtxxfml.o build/matching/main/libultra/ul20i/mtxcatf.o build/matching/main/libultra/guMtxXFMF.o build/main/main_text_lib_025.o build/main/main_text_lib_026.o build/matching/main/libultra/io/pfsallocatefile.o build/main/main_text_lib_027.o build/matching/main/libultra/ul20i/contpfs.o build/main/main_text_lib_028.o build/matching/main/libultra/io/contramwrite.o build/main/main_text_lib_029.o build/matching/main/libultra/io/pfsdeletefile.o build/main/main_text_lib_030.o build/matching/main/libultra/io/pfsfreeblocks.o build/main/main_text_lib_031.o build/matching/main/libultra/io/pfsgetstatus.o build/main/main_text_lib_032.o build/matching/main/libultra/ul20i/pfsinitpak.o build/main/main_text_lib_033.o build/matching/main/libultra/ul20i/pfschecker.o build/matching/main/libultra/io/pfsisplug.o build/main/main_text_lib_034.o build/matching/main/libultra/ul20i/pfsreadwritefile.o build/main/main_text_lib_035.o build/matching/main/libultra/io/pfsrepairid.o build/main/main_text_lib_036.o build/matching/main/libultra/ul20i/pfssearchfile.o build/main/main_text_lib_037.o build/matching/main/libultra/io/pfsselectbank.o build/main/main_text_lib_038.o build/matching/main/libultra/io/pidma.o build/main/main_text_lib_039.o build/matching/main/libultra/io/pigetcmdq.o build/main/main_text_lib_040.o build/matching/main/libultra/ul20i/pimgr.o build/main/main_text_lib_041.o build/matching/main/libultra/io/epirawdma.o build/main/main_text_lib_042.o build/main/main_text_lib_043.o build/matching/main/libultra/func_8002a7a0.o build/main/main_text_lib_044.o build/matching/main/libultra/io/epirawwrite.o build/main/main_text_lib_045.o build/matching/main/libultra/os/getthreadpri.o build/main/main_text_lib_046.o build/matching/main/libultra/io/piacs.o build/main/main_text_lib_047.o build/matching/main/libultra/io/pirawdma.o build/main/main_text_lib_048.o build/main/main_text_lib_049.o build/matching/main/libultra/osRecvMesg.o build/main/main_text_lib_050.o build/matching/main/libultra/os/resetglobalintmask.o build/main/main_text_lib_051.o build/main/main_text_lib_052.o build/matching/main/libultra/osSendMesg.o build/main/main_text_lib_053.o build/matching/main/libultra/os/seteventmesg.o build/main/main_text_lib_054.o build/matching/main/libultra/os/setglobalintmask.o build/main/main_text_lib_055.o build/matching/main/libultra/os/setthreadpri.o build/matching/main/libultra/os/settimer.o build/main/main_text_lib_056.o build/matching/main/libultra/io/siacs.o build/matching/main/libultra/__osSiRelAccess.o build/main/main_text_lib_057.o build/main/main_text_lib_058.o build/matching/main/libultra/io/sirawdma.o build/main/main_text_lib_059.o build/main/main_text_lib_060.o build/matching/main/libultra/io/si.o build/main/main_text_lib_061.o build/matching/main/libultra/func_8002b5e0.o build/main/main_text_lib_062.o build/matching/main/libultra/libc/sprintf.o build/matching/main/libultra/ul20i/sptask.o build/matching/main/libultra/func_8002b898.o build/main/main_text_lib_063.o build/matching/main/libultra/io/sp.o build/main/main_text_lib_064.o build/main/main_text_lib_065.o build/matching/main/libultra/io/spsetpc.o build/main/main_text_lib_066.o build/matching/main/libultra/io/spsetstat.o build/main/main_text_lib_067.o build/matching/main/libultra/io/sptaskyield.o build/main/main_text_lib_068.o build/matching/main/libultra/io/sptaskyielded.o build/main/main_text_lib_069.o build/matching/main/libultra/io/spgetstat.o build/main/main_text_lib_070.o build/matching/main/libultra/os/startthread.o build/matching/main/libultra/os/stopthread.o build/matching/main/libultra/libc/strlen.o build/matching/main/libultra/ul20i/strchr.o build/matching/main/libultra/memcpy.o build/main/main_text_lib_071.o build/matching/main/libultra/os/thread.o build/main/main_text_lib_072.o build/matching/main/libultra/ul20i/timerintr.o build/main/main_text_lib_073.o build/matching/main/libultra/io/viblack.o build/main/main_text_lib_074.o build/matching/main/libultra/io/vi.o build/main/main_text_lib_075.o build/matching/main/libultra/io/vigetfield.o build/main/main_text_lib_076.o build/matching/main/libultra/io/vimgr.o build/main/main_text_lib_077.o build/matching/main/libultra/io/pigetstat.o build/matching/main/libultra/os/virtualtophysical.o build/main/main_text_lib_078.o build/matching/main/libultra/io/visetevent.o build/main/main_text_lib_079.o build/matching/main/libultra/io/visetmode.o build/main/main_text_lib_080.o build/matching/main/libultra/io/visetspecial.o build/main/main_text_lib_081.o build/matching/main/libultra/io/viswapbuf.o build/main/main_text_lib_082.o build/main/main_text_lib_083.o build/main/main_text_lib_084.o build/main/main_text_lib_085.o build/matching/main/libultra/ul20i/ldiv.o build/main/main_text_lib_086.o build/matching/main/libultra/libc/xlitob.o build/main/main_text_lib_087.o build/matching/main/libultra/os/yieldthread.o build/main/main_text_lib_088.o build/main/main_data1_000.o build/matching/main/engine/io/motor_rumble.o build/matching/main/engine/sector/actor_mgr.o build/main/main_data1_001.o build/matching/main/engine/game/particles.o build/main/main_data1_002.o build/matching/main/text2/world/world_load.o build/matching/main/text2/world/world_water.o build/main/main_data1_003.o build/matching/main/engine/fx/level_objects.o build/matching/main/engine/game/space_skybox.o build/main/main_data1_004.o build/matching/main/text2/tu_80040ad0.o build/main/main_data1_005.o build/matching/main/engine/rs3d/camera_core.o build/main/main_data1_006.o build/matching/main/engine/game/craft_thruster_fx.o build/matching/main/engine/ui/ui_frontend_core.o build/main/main_data1_007.o build/matching/main/engine/fx/tex_loader.o build/main/main_data1_008.o build/matching/main/text2/main/subtitles.o build/main/main_data1_009.o build/matching/main/engine/sys/hob_model.o build/main/main_data1_010.o build/matching/main/engine/math/pose_math.o build/matching/main/engine/terrain/sky_weather.o build/main/main_data1_011.o build/matching/main/engine/fx/weapons_bomb.o build/matching/main/engine/fx/weapons.o build/matching/main/engine/fx/weapons_missile.o build/matching/main/engine/fx/explosions.o build/main/main_data1_012.o build/matching/main/text2/objects/worldobjects.o build/main/main_data1_013.o build/matching/main/engine/fx/frame_timer.o build/main/main_data1_014.o build/matching/main/engine/audio/sound_bank.o build/main/main_data1_015.o build/matching/main/engine/sys/speech_mgr.o build/main/main_data1_016.o build/matching/main/engine/sys/collision.o build/main/main_data1_017.o build/matching/main/engine/sys/collision_2.o build/main/main_data1_018.o build/matching/main/engine/fx/level_config.o build/main/main_data1_019.o build/matching/main/engine/game/craft_shadow.o build/main/main_data1_020.o build/matching/main/text2/frontend/cutscene.o build/matching/main/engine/world/save_manager.o build/main/main_data1_021.o build/matching/main/engine/world/save_manager_3.o build/main/main_data1_022.o build/matching/main/engine/game/shockwave_fx_2.o build/main/main_data1_023.o build/matching/main/engine/game/shockwave_fx_3.o build/main/main_data1_024.o build/matching/main/engine/game/shockwave_fx_4.o build/main/main_data1_025.o build/matching/main/engine/game/quad_particles.o build/matching/main/engine/game/water_spray_fx.o build/main/main_data1_026.o build/matching/main/engine/game/water_spray_fx_3.o build/matching/main/engine/gfx/light_fx.o build/matching/main/engine/ui/pad_input.o build/matching/main/engine/sys/hob_model_2.o build/main/main_data1_027.o build/matching/main/text2/objects/shield.o build/main/main_data1_028.o build/matching/main/engine/game/water_spray_fx_2.o build/matching/main/engine/game/actor_comm_tower.o build/main/main_data1_029.o build/matching/main/engine/terrain/terrain_tex_cache.o build/main/main_data1_030.o build/matching/main/text2/hal/asys.o build/matching/main/musyx/runtime/hw_init.o build/main/main_data1_031.o build/matching/main/musyx/func_800819d0.o build/matching/main/musyx/runtime/hw_pitch.o build/main/main_data1_032.o build/matching/main/musyx/runtime/synth.o build/matching/main/musyx/runtime/stream_core.o build/matching/main/musyx/runtime/s_3d.o build/main/main_data1_033.o build/matching/main/musyx/runtime/snd_math.o build/main/main_data1_034.o build/matching/main/musyx/runtime/snd_midictrl.o build/main/main_data1_035.o build/matching/main/musyx/runtime/synthmacros.o build/matching/main/audio/speech_player.o build/matching/main/text2/tu_80035290.o build/main/main_text2_000.o build/main/main_text2_001.o build/main/main_text2_002.o build/main/main_text2_003.o build/main/main_text2_004.o build/main/main_text2_005.o build/main/main_text2_006.o build/main/main_text2_007.o build/main/main_text2_008.o build/main/main_text2_009.o build/main/main_text2_010.o build/main/main_text2_011.o build/main/main_text2_012.o build/matching/main/text2/func_8004cdf0.o build/main/main_text2_013.o build/matching/main/engine/fx/string_table.o build/main/main_text2_014.o build/main/main_text2_015.o build/main/main_text2_016.o build/main/main_text2_017.o build/matching/main/text2/func_80053e30.o build/main/main_text2_018.o build/main/main_text2_019.o build/main/main_text2_020.o build/main/main_text2_021.o build/matching/main/engine/sys/font_mgr.o build/matching/main/engine/fx/asset_load.o build/main/main_text2_022.o build/main/main_text2_023.o build/matching/main/text2/func_8005b4a0.o build/main/main_text2_024.o build/main/main_text2_025.o build/main/main_text2_026.o build/matching/main/text2/func_80061160.o build/main/main_text2_027.o build/main/main_text2_028.o build/main/main_text2_029.o build/main/main_text2_030.o build/main/main_text2_031.o build/main/main_text2_032.o build/main/main_text2_033.o build/main/main_text2_034.o build/main/main_text2_035.o build/main/main_text2_036.o build/matching/main/engine/world/save_manager_2.o build/main/main_text2_037.o build/matching/main/text2/func_80077120.o build/main/main_text2_038.o build/main/main_text2_039.o build/main/main_text2_040.o build/matching/main/musyx/runtime/seq.o build/main/main_text2_041.o build/main/main_text2_042.o build/main/main_text2_043.o build/matching/main/musyx/runtime/s_data.o build/main/main_text2_044.o build/main/main_text2_045.o build/main/main_text2_046.o build/matching/main/musyx/runtime/snd_service.o build/main/main_text2_047.o build/main/main_text2_048.o build/matching/main/musyx/runtime/synthdata.o build/matching/main/musyx/runtime/synthvoice.o build/matching/main/musyx/runtime/synthvoice_2.o build/main/main_text2_049.o build/main/main_text2_050.o build/matching/main/musyx/runtime/snd_synthapi_2.o build/matching/main/musyx/runtime/snd_synthapi_3.o build/matching/main/musyx/runtime/snd_synthapi_4.o build/main/main_text2_051.o build/main/rsp_asp_ucode_000.o build/matching/main/audio/gsm_audio_decode.o build/main/main_text3_000.o build/main/main_data2_000.o build/ovl0/ovl0_rodata_000.o build/matching/ovl0/rs3d/camera_modes.o build/ovl0/ovl0_rodata_001.o build/matching/ovl0/tu_8009b9b0.o build/ovl0/ovl0_rodata_002.o build/matching/ovl0/fx/craft_configs.o build/matching/ovl0/rs3d/camera_core.o build/ovl0/ovl0_rodata_003.o build/matching/ovl0/rs3d/camera_core_2.o build/matching/ovl0/craft/cockpit.o build/ovl0/ovl0_rodata_004.o build/matching/ovl0/craft/xwing.o build/ovl0/ovl0_rodata_005.o build/matching/ovl0/fx/weapons.o build/ovl0/ovl0_rodata_006.o build/matching/ovl0/craft/ywing.o build/ovl0/ovl0_rodata_007.o build/matching/ovl0/craft/vwing.o build/matching/ovl0/craft/falcon.o build/ovl0/ovl0_rodata_008.o build/matching/ovl0/tu_800ad3d0.o build/ovl0/ovl0_rodata_009.o build/matching/ovl0/fx/craft_configs_2.o build/ovl0/ovl0_rodata_010.o build/matching/ovl0/fx/craft_configs_2_2.o build/ovl0/ovl0_rodata_011.o build/matching/ovl0/game/craft_shadow.o build/ovl0/ovl0_rodata_012.o build/matching/ovl0/game/craft_shadow_2.o build/ovl0/ovl0_rodata_013.o build/matching/ovl0/hud/hud_craft_overlay.o build/ovl0/ovl0_rodata_014.o build/matching/ovl0/gsys/cifr.o build/ovl0/ovl0_rodata_015.o build/matching/ovl0/fx/level_objects.o build/ovl0/ovl0_rodata_016.o build/matching/ovl0/fx/level_objects_2.o build/ovl0/ovl0_rodata_017.o build/matching/ovl0/fx/level_objects_3.o build/ovl0/ovl0_rodata_018.o build/matching/ovl0/actors/actor_droid_fighter.o build/matching/ovl0/hud/hud_radar_arrow.o build/ovl0/ovl0_rodata_019.o build/matching/ovl0/objects/shuttle.o build/ovl0/ovl0_rodata_020.o build/matching/ovl0/objects/yachts.o build/ovl0/ovl0_rodata_021.o build/matching/ovl0/objects/tankdroid.o build/ovl0/ovl0_rodata_022.o build/matching/ovl0/objects/wingmen.o build/ovl0/ovl0_rodata_023.o build/matching/ovl0/objects/wingmen_2.o build/ovl0/ovl0_rodata_024.o build/matching/ovl0/actors/actor_aat.o build/ovl0/ovl0_rodata_025.o build/matching/ovl0/actors/actor_bdroid.o build/ovl0/ovl0_rodata_026.o build/matching/ovl0/actors/actor_turret.o build/ovl0/ovl0_rodata_027.o build/matching/ovl0/ovl0_func_800d5ac0.o build/ovl0/ovl0_rodata_028.o build/matching/ovl0/fx/craft_collision.o build/ovl0/ovl0_rodata_029.o build/matching/ovl0/objects/stormtrooper.o build/matching/ovl0/objects/genericvehicle.o build/ovl0/ovl0_rodata_030.o build/matching/ovl0/objects/genericvehicle_2.o build/ovl0/ovl0_rodata_031.o build/matching/ovl0/ovl0_func_800dd450.o build/ovl0/ovl0_rodata_032.o build/matching/ovl0/objects/stormtrooper_2.o build/ovl0/ovl0_rodata_033.o build/matching/ovl0/main/songmgr.o build/ovl0/ovl0_rodata_034.o build/matching/ovl0/math/ai_targeting.o build/ovl0/ovl0_rodata_035.o build/matching/ovl0/rs3d/ai_flight_path.o build/ovl0/ovl0_rodata_036.o build/matching/ovl0/sys/level_load.o build/ovl0/ovl0_rodata_037.o build/matching/ovl0/sys/level_load_2.o build/ovl0/ovl0_rodata_038.o build/matching/ovl0/hud/hud_target.o build/ovl0/ovl0_rodata_039.o build/matching/ovl0/hud/hud_target_2.o build/matching/ovl0/game/craft_thruster_fx.o build/ovl0/ovl0_rodata_040.o build/matching/ovl0/game/craft_thruster_fx_2.o build/ovl0/ovl0_rodata_041.o build/matching/ovl0/game/craft_thruster_fx_3.o build/ovl0/ovl0_rodata_042.o build/matching/ovl0/levels/nonnah.o build/matching/ovl0/levels/corellia.o build/ovl0/ovl0_rodata_043.o build/matching/ovl0/levels/jademoon.o build/ovl0/ovl0_rodata_044.o build/matching/ovl0/levels/constructionyards.o build/ovl0/ovl0_rodata_045.o build/matching/ovl0/levels/kileii.o build/ovl0/ovl0_rodata_046.o build/matching/ovl0/levels/kessel1.o build/ovl0/ovl0_rodata_047.o build/matching/ovl0/levels/kessel2.o build/ovl0/ovl0_rodata_048.o build/matching/ovl0/levels/taloraan.o build/ovl0/ovl0_rodata_049.o build/matching/ovl0/levels/fest.o build/ovl0/ovl0_rodata_050.o build/matching/ovl0/levels/chandrila.o build/ovl0/ovl0_rodata_051.o build/matching/ovl0/levels/sullust.o build/ovl0/ovl0_rodata_052.o build/matching/ovl0/levels/moffseerdon.o build/ovl0/ovl0_rodata_053.o build/matching/ovl0/levels/calamari.o build/ovl0/ovl0_rodata_054.o build/matching/ovl0/levels/calamari_2.o build/ovl0/ovl0_rodata_055.o build/matching/ovl0/levels/bonus2.o build/ovl0/ovl0_rodata_056.o build/ovl0/ovl0_text_000.o build/ovl0/ovl0_text_001.o build/ovl0/ovl0_text_002.o build/ovl0/ovl0_text_003.o build/ovl0/ovl0_text_004.o build/ovl0/ovl0_text_005.o build/ovl0/ovl0_text_006.o build/ovl0/ovl0_text_007.o build/ovl0/ovl0_text_008.o build/ovl0/ovl0_text_009.o build/ovl0/ovl0_text_010.o build/ovl0/ovl0_text_011.o build/ovl0/ovl0_text_012.o build/ovl0/ovl0_text_013.o build/ovl0/ovl0_text_014.o build/ovl0/ovl0_text_015.o build/ovl0/ovl0_text_016.o build/ovl0/ovl0_text_017.o build/ovl0/ovl0_text_018.o build/ovl0/ovl0_text_019.o build/matching/ovl0/ovl0_func_800cdd10.o build/ovl0/ovl0_text_020.o build/ovl0/ovl0_text_021.o build/ovl0/ovl0_text_022.o build/ovl0/ovl0_text_023.o build/matching/ovl0/ovl0_func_800d8c40.o build/matching/ovl0/ovl0_func_800d8e00.o build/ovl0/ovl0_text_024.o build/ovl0/ovl0_text_025.o build/ovl0/ovl0_text_026.o build/matching/ovl0/rs3d/actor_ai_lifecycle.o build/ovl0/ovl0_text_027.o build/ovl0/ovl0_text_028.o build/matching/ovl0/ovl0_func_800de8d0.o build/ovl0/ovl0_text_029.o build/ovl0/ovl0_text_030.o build/matching/ovl0/ovl0_func_800e1840.o build/ovl0/ovl0_text_031.o build/ovl0/ovl0_text_032.o build/ovl0/ovl0_text_033.o build/ovl0/ovl0_text_034.o build/ovl0/ovl0_text_035.o build/ovl0/ovl0_text_036.o build/ovl0/ovl0_text_037.o build/ovl0/ovl0_text_038.o build/matching/ovl0/levels/gerrardv.o build/ovl0/ovl0_text_039.o build/ovl0/ovl0_text_040.o build/ovl0/ovl0_text_041.o build/ovl0/ovl0_text_042.o build/ovl0/ovl0_text_043.o build/ovl0/ovl0_text_044.o build/ovl0/ovl0_text_045.o build/ovl0/ovl0_text_046.o build/ovl0/ovl0_text_047.o build/matching/ovl0/levels/bonus3.o build/ovl0/ovl0_text_048.o build/matching/ovl0/levels/bonus3_2.o build/ovl0/ovl0_text_049.o build/matching/ovl0/tu_800fb210.o build/ovl0/ovl0_data_000.o build/ovl1/ovl1_rodata_000.o build/matching/ovl1/ovl1_func_8009a3f4.o build/ovl1/ovl1_rodata_001.o build/matching/ovl1/ovl1_func_8009c6ac.o build/ovl1/ovl1_rodata_002.o build/matching/ovl1/ovl1_func_800a072c.o build/matching/ovl1/ovl1_func_800a11d0.o build/ovl1/ovl1_rodata_003.o build/matching/ovl1/ovl1_func_800a5920.o build/matching/ovl1/ovl1_func_800a5f14.o build/ovl1/ovl1_rodata_004.o build/matching/ovl1/ovl1_func_800a8b80.o build/ovl1/ovl1_rodata_005.o build/matching/ovl1/ovl1_func_800a9d48.o build/ovl1/ovl1_rodata_006.o build/matching/ovl1/ovl1_func_800aa928.o build/ovl1/ovl1_rodata_007.o build/matching/ovl1/frontend/scroller.o build/ovl1/ovl1_rodata_008.o build/matching/ovl1/world/medal_info.o build/ovl1/ovl1_rodata_009.o build/matching/ovl1/ovl1_func_800ab350.o build/ovl1/ovl1_rodata_010.o build/matching/ovl1/ovl1_func_800af450.o build/ovl1/ovl1_rodata_011.o build/matching/ovl1/ovl1_func_800b0d04.o build/ovl1/ovl1_rodata_012.o build/matching/ovl1/ovl1_func_800b56f8.o build/ovl1/ovl1_rodata_013.o build/matching/ovl1/ovl1_func_800b6588.o build/ovl1/ovl1_rodata_014.o build/matching/ovl1/ovl1_func_800b75ec.o build/ovl1/ovl1_rodata_015.o build/matching/ovl1/ovl1_func_800b85f4.o build/ovl1/ovl1_rodata_016.o build/matching/ovl1/ovl1_func_800b88cc.o build/ovl1/ovl1_rodata_017.o build/matching/ovl1/ovl1_func_800b9ea0.o build/ovl1/ovl1_rodata_018.o build/matching/ovl1/ovl1_func_800bc620.o build/ovl1/ovl1_rodata_019.o build/matching/ovl1/ovl1_func_800bcc7c.o build/ovl1/ovl1_rodata_020.o build/matching/ovl1/ovl1_func_800bd4cc.o build/ovl1/ovl1_rodata_021.o build/matching/ovl1/ovl1_func_8009a300.o build/matching/ovl1/ovl1_func_8009bdf0.o build/matching/ovl1/ovl1_func_8009c21c.o build/matching/ovl1/ovl1_func_8009ebf8.o build/matching/ovl1/ovl1_func_8009f110.o build/matching/ovl1/ovl1_func_8009f2ec.o build/matching/ovl1/ovl1_func_8009f474.o build/matching/ovl1/ovl1_func_8009f5b8.o build/matching/ovl1/ovl1_func_8009f7d4.o build/matching/ovl1/ovl1_func_8009f838.o build/matching/ovl1/ovl1_func_8009f89c.o build/matching/ovl1/ovl1_func_8009fa68.o build/matching/ovl1/ovl1_func_8009fb48.o build/matching/ovl1/ovl1_func_8009fb78.o build/matching/ovl1/ovl1_func_8009fbd0.o build/matching/ovl1/ovl1_func_8009fc60.o build/ovl1/ovl1_text_000.o build/matching/ovl1/ovl1_func_8009fce0.o build/matching/ovl1/ovl1_func_800a0440.o build/matching/ovl1/ovl1_func_800a16d8.o build/matching/ovl1/ovl1_func_800a187c.o build/matching/ovl1/ovl1_func_800a197c.o build/matching/ovl1/ovl1_func_800a2520.o build/matching/ovl1/ovl1_func_800a274c.o build/matching/ovl1/ovl1_func_800a28fc.o build/matching/ovl1/ovl1_func_800a2ae0.o build/matching/ovl1/ovl1_func_800a2c78.o build/matching/ovl1/ovl1_func_800a2e74.o build/matching/ovl1/ovl1_func_800a3014.o build/matching/ovl1/ovl1_func_800a35f4.o build/matching/ovl1/ovl1_func_800a3650.o build/matching/ovl1/ovl1_func_800a3694.o build/ovl1/ovl1_text_001.o build/matching/ovl1/ovl1_func_800a3760.o build/matching/ovl1/ovl1_func_800a3bc8.o build/matching/ovl1/ovl1_func_800a3e80.o build/matching/ovl1/ovl1_func_800a4424.o build/matching/ovl1/ovl1_func_800a4780.o build/matching/ovl1/ovl1_func_800a4954.o build/matching/ovl1/ovl1_func_800a4c2c.o build/matching/ovl1/ovl1_func_800a4da0.o build/matching/ovl1/ovl1_func_800a4df0.o build/matching/ovl1/ovl1_func_800a4e04.o build/matching/ovl1/ovl1_func_800a4e38.o build/matching/ovl1/ovl1_func_800a4e44.o build/matching/ovl1/ovl1_func_800a4f8c.o build/matching/ovl1/ovl1_func_800a4fe8.o build/matching/ovl1/ovl1_func_800a5030.o build/matching/ovl1/ovl1_func_800a5078.o build/matching/ovl1/ovl1_func_800a512c.o build/matching/ovl1/ovl1_func_800a5174.o build/matching/ovl1/ovl1_func_800a519c.o build/matching/ovl1/ovl1_func_800a52bc.o build/matching/ovl1/ovl1_func_800a5378.o build/matching/ovl1/ovl1_func_800a53b8.o build/matching/ovl1/ovl1_func_800a53c8.o build/matching/ovl1/ovl1_func_800a5428.o build/matching/ovl1/ovl1_func_800a54e0.o build/matching/ovl1/ovl1_func_800a5548.o build/matching/ovl1/ovl1_func_800a55e0.o build/matching/ovl1/ovl1_func_800a5624.o build/matching/ovl1/ovl1_func_800a5640.o build/matching/ovl1/ovl1_func_800a576c.o build/ovl1/ovl1_text_002.o build/matching/ovl1/ovl1_func_800a5bf0.o build/matching/ovl1/ovl1_func_800a5d98.o build/matching/ovl1/ovl1_func_800a6060.o build/matching/ovl1/ovl1_func_800a63d4.o build/matching/ovl1/ovl1_func_800a6524.o build/matching/ovl1/ovl1_func_800a66a8.o build/matching/ovl1/ovl1_func_800a6960.o build/matching/ovl1/ovl1_func_800a6b58.o build/matching/ovl1/ovl1_func_800a703c.o build/matching/ovl1/ovl1_func_800a720c.o build/matching/ovl1/ovl1_func_800a73d4.o build/matching/ovl1/ovl1_func_800a7510.o build/matching/ovl1/ovl1_func_800a76b8.o build/matching/ovl1/ovl1_func_800a77a0.o build/matching/ovl1/ovl1_func_800a787c.o build/matching/ovl1/ovl1_func_800a7a54.o build/matching/ovl1/ovl1_func_800a7c0c.o build/matching/ovl1/ovl1_func_800a8a18.o build/matching/ovl1/ovl1_func_800a8b1c.o build/ovl1/ovl1_text_003.o build/matching/ovl1/ovl1_func_800a95c8.o build/matching/ovl1/ovl1_func_800a96a4.o build/matching/ovl1/ovl1_func_800aa278.o build/matching/ovl1/ovl1_func_800aa570.o build/matching/ovl1/ovl1_func_800aaa9c.o build/matching/ovl1/ovl1_func_800aaae8.o build/matching/ovl1/ovl1_func_800aab24.o build/matching/ovl1/ovl1_func_800aab90.o build/matching/ovl1/ovl1_func_800aac60.o build/matching/ovl1/ovl1_func_800aacd8.o build/matching/ovl1/ovl1_func_800aacf4.o build/matching/ovl1/ovl1_func_800aad30.o build/ovl1/ovl1_text_004.o build/ovl1/ovl1_text_005.o build/ovl1/ovl1_text_006.o build/matching/ovl1/ovl1_func_800aecc8.o build/matching/ovl1/ovl1_func_800aeeec.o build/matching/ovl1/ovl1_func_800af1c8.o build/matching/ovl1/ovl1_func_800af3d0.o build/matching/ovl1/ovl1_func_800af81c.o build/matching/ovl1/ovl1_func_800afa1c.o build/matching/ovl1/ovl1_func_800afb64.o build/matching/ovl1/ovl1_func_800afdac.o build/matching/ovl1/ovl1_func_800aff68.o build/matching/ovl1/ovl1_func_800b01e8.o build/matching/ovl1/ovl1_func_800b033c.o build/matching/ovl1/ovl1_func_800b05a8.o build/matching/ovl1/ovl1_func_800b07f8.o build/matching/ovl1/ovl1_func_800b0aac.o build/matching/ovl1/ovl1_func_800b1f18.o build/matching/ovl1/ovl1_func_800b2078.o build/matching/ovl1/ovl1_func_800b2740.o build/matching/ovl1/ovl1_func_800b2ab4.o build/matching/ovl1/ovl1_func_800b2c64.o build/matching/ovl1/ovl1_func_800b2e30.o build/matching/ovl1/ovl1_func_800b2fac.o build/matching/ovl1/ovl1_func_800b3150.o build/matching/ovl1/ovl1_func_800b33d4.o build/matching/ovl1/ovl1_func_800b3518.o build/matching/ovl1/ovl1_func_800b3b14.o build/matching/ovl1/ovl1_func_800b3f5c.o build/matching/ovl1/ovl1_func_800b42f4.o build/matching/ovl1/ovl1_func_800b4514.o build/matching/ovl1/ovl1_func_800b47d4.o build/matching/ovl1/ovl1_func_800b49e0.o build/matching/ovl1/ovl1_func_800b50e0.o build/matching/ovl1/ovl1_func_800b63dc.o build/matching/ovl1/ovl1_func_800b6d0c.o build/matching/ovl1/ovl1_func_800b6e28.o build/matching/ovl1/ovl1_func_800b71b0.o build/matching/ovl1/ovl1_func_800b72f0.o build/matching/ovl1/ovl1_func_800b7420.o build/matching/ovl1/ovl1_func_800b8098.o build/matching/ovl1/ovl1_func_800b8530.o build/matching/ovl1/ovl1_func_800b8e5c.o build/matching/ovl1/ovl1_func_800b92f0.o build/matching/ovl1/ovl1_func_800b966c.o build/matching/ovl1/ovl1_func_800b9b6c.o build/matching/ovl1/ovl1_func_800b9c60.o build/matching/ovl1/ovl1_func_800bad64.o build/matching/ovl1/ovl1_func_800baf08.o build/matching/ovl1/ovl1_func_800bb484.o build/matching/ovl1/ovl1_func_800bb4a0.o build/matching/ovl1/ovl1_func_800bb4d8.o build/matching/ovl1/ovl1_func_800bb57c.o build/matching/ovl1/ovl1_func_800bb5fc.o build/matching/ovl1/ovl1_func_800bb6a0.o build/matching/ovl1/ovl1_func_800bb740.o build/matching/ovl1/ovl1_func_800bb7c8.o build/matching/ovl1/ovl1_func_800bb914.o build/matching/ovl1/ovl1_func_800bb97c.o build/matching/ovl1/ovl1_func_800bba04.o build/matching/ovl1/ovl1_func_800bba10.o build/matching/ovl1/ovl1_func_800bbb3c.o build/matching/ovl1/ovl1_func_800bbb74.o build/matching/ovl1/ovl1_func_800bbbd4.o build/matching/ovl1/ovl1_func_800bbbf0.o build/matching/ovl1/ovl1_func_800bbc5c.o build/matching/ovl1/ovl1_func_800bbca4.o build/matching/ovl1/ovl1_func_800bbcbc.o build/matching/ovl1/ovl1_func_800bbd78.o build/matching/ovl1/ovl1_func_800bbe9c.o build/matching/ovl1/ovl1_func_800bbfc8.o build/matching/ovl1/ovl1_func_800bc084.o build/matching/ovl1/ovl1_func_800bc158.o build/matching/ovl1/ovl1_func_800bc1fc.o build/matching/ovl1/ovl1_func_800bc268.o build/matching/ovl1/ovl1_func_800bc394.o build/matching/ovl1/ovl1_func_800bc428.o build/matching/ovl1/ovl1_func_800bc448.o build/matching/ovl1/ovl1_func_800bc468.o build/matching/ovl1/ovl1_func_800bc550.o build/matching/ovl1/ovl1_func_800bc58c.o build/matching/ovl1/ovl1_func_800bc5b8.o build/ovl1/ovl1_text_007.o build/matching/ovl1/ovl1_func_800bcb20.o build/matching/ovl1/ovl1_func_800bcfb8.o build/matching/ovl1/ovl1_func_800bd158.o build/matching/ovl1/ovl1_func_800bd26c.o build/matching/ovl1/ovl1_func_800bd404.o build/matching/ovl1/ovl1_func_800bd4c4.o build/matching/ovl1/ovl1_func_800bd5dc.o build/matching/ovl1/ovl1_func_800bd60c.o build/matching/ovl1/ovl1_func_800bd6b8.o build/ovl1/ovl1_data_000.o build/ovl2/ovl2_rodata_000.o build/matching/ovl2/ovl2_func_80097cb4.o build/ovl2/ovl2_rodata_001.o build/matching/ovl2/ovl2_func_80099980.o build/ovl2/ovl2_rodata_002.o build/matching/ovl2/ovl2_func_8009ad4c.o build/ovl2/ovl2_rodata_003.o build/matching/ovl2/ovl2_func_8009bc50.o build/ovl2/ovl2_rodata_004.o build/matching/ovl2/ovl2_func_8009ccec.o build/ovl2/ovl2_rodata_005.o build/matching/ovl2/ovl2_func_8009d73c.o build/ovl2/ovl2_rodata_006.o build/matching/ovl2/ovl2_func_8009de6c.o build/ovl2/ovl2_rodata_007.o build/matching/ovl2/ovl2_func_8009f96c.o build/ovl2/ovl2_rodata_008.o build/matching/ovl2/ovl2_func_80096d50.o build/matching/ovl2/ovl2_func_800975f0.o build/matching/ovl2/ovl2_func_800978d4.o build/matching/ovl2/ovl2_func_80097f90.o build/matching/ovl2/ovl2_func_800980b4.o build/matching/ovl2/ovl2_func_80098188.o build/matching/ovl2/ovl2_func_800983b4.o build/matching/ovl2/ovl2_func_80098688.o build/matching/ovl2/ovl2_func_80098c1c.o build/matching/ovl2/ovl2_func_800993f0.o build/matching/ovl2/ovl2_func_8009a56c.o build/matching/ovl2/ovl2_func_8009a87c.o build/matching/ovl2/ovl2_func_8009aa8c.o build/matching/ovl2/ovl2_func_8009b184.o build/matching/ovl2/ovl2_func_8009b4bc.o build/matching/ovl2/ovl2_func_8009b620.o build/matching/ovl2/ovl2_func_8009b818.o build/matching/ovl2/ovl2_func_8009d554.o build/matching/ovl2/ovl2_func_8009e204.o build/matching/ovl2/ovl2_func_8009e670.o build/matching/ovl2/ovl2_func_8009ebd8.o build/matching/ovl2/ovl2_func_8009ef54.o build/matching/ovl2/ovl2_func_8009f4f8.o build/matching/ovl2/ovl2_func_8009f858.o build/matching/ovl2/ovl2_func_8009f908.o build/matching/ovl2/ovl2_func_8009f9f8.o build/matching/ovl2/ovl2_func_8009fa08.o build/matching/ovl2/ovl2_func_8009fb10.o build/matching/ovl2/ovl2_func_8009fb18.o build/matching/ovl2/ovl2_func_8009fb5c.o build/matching/ovl2/ovl2_func_8009fbb0.o build/matching/ovl2/ovl2_func_8009fc28.o build/matching/ovl2/ovl2_func_8009fdf4.o build/matching/ovl2/ovl2_func_8009ff10.o build/matching/ovl2/ovl2_func_8009ffa8.o build/matching/ovl2/ovl2_func_8009ffd0.o build/matching/ovl2/ovl2_func_800a001c.o build/matching/ovl2/ovl2_func_800a006c.o build/matching/ovl2/ovl2_func_800a00cc.o build/matching/ovl2/ovl2_func_800a0144.o build/matching/ovl2/ovl2_func_800a0240.o build/matching/ovl2/ovl2_func_800a026c.o build/matching/ovl2/ovl2_func_800a02b0.o build/matching/ovl2/ovl2_func_800a0348.o build/matching/ovl2/ovl2_func_800a03f0.o build/matching/ovl2/ovl2_func_800a0528.o build/matching/ovl2/ovl2_func_800a0538.o build/matching/ovl2/ovl2_func_800a05f4.o build/matching/ovl2/ovl2_func_800a0644.o build/matching/ovl2/ovl2_func_800a0650.o build/ovl2/ovl2_data_000.o
 
 $(BUILD)/rs_game.elf: $(GAME_OBJS) linker/rs_rom.ld linker/symbol_addrs.ld
 	@mkdir -p $(dir $@)
@@ -908,60 +908,6 @@ $(BUILD)/ovl0/ovl0_rodata_055.o: $(EXTRACTED)/data/ovl0/ovl0_rodata_055.s
 	@mkdir -p $(dir $@)
 	$(AS) -EB -march=vr4300 -mtune=vr4300 -mips3 -32 -no-pad-sections -o $@ $<
 $(BUILD)/ovl0/ovl0_rodata_056.o: $(EXTRACTED)/data/ovl0/ovl0_rodata_056.s
-	@mkdir -p $(dir $@)
-	$(AS) -EB -march=vr4300 -mtune=vr4300 -mips3 -32 -no-pad-sections -o $@ $<
-$(BUILD)/ovl0/ovl0_rodata_057.o: $(EXTRACTED)/data/ovl0/ovl0_rodata_057.s
-	@mkdir -p $(dir $@)
-	$(AS) -EB -march=vr4300 -mtune=vr4300 -mips3 -32 -no-pad-sections -o $@ $<
-$(BUILD)/ovl0/ovl0_rodata_058.o: $(EXTRACTED)/data/ovl0/ovl0_rodata_058.s
-	@mkdir -p $(dir $@)
-	$(AS) -EB -march=vr4300 -mtune=vr4300 -mips3 -32 -no-pad-sections -o $@ $<
-$(BUILD)/ovl0/ovl0_rodata_059.o: $(EXTRACTED)/data/ovl0/ovl0_rodata_059.s
-	@mkdir -p $(dir $@)
-	$(AS) -EB -march=vr4300 -mtune=vr4300 -mips3 -32 -no-pad-sections -o $@ $<
-$(BUILD)/ovl0/ovl0_rodata_060.o: $(EXTRACTED)/data/ovl0/ovl0_rodata_060.s
-	@mkdir -p $(dir $@)
-	$(AS) -EB -march=vr4300 -mtune=vr4300 -mips3 -32 -no-pad-sections -o $@ $<
-$(BUILD)/ovl0/ovl0_rodata_061.o: $(EXTRACTED)/data/ovl0/ovl0_rodata_061.s
-	@mkdir -p $(dir $@)
-	$(AS) -EB -march=vr4300 -mtune=vr4300 -mips3 -32 -no-pad-sections -o $@ $<
-$(BUILD)/ovl0/ovl0_rodata_062.o: $(EXTRACTED)/data/ovl0/ovl0_rodata_062.s
-	@mkdir -p $(dir $@)
-	$(AS) -EB -march=vr4300 -mtune=vr4300 -mips3 -32 -no-pad-sections -o $@ $<
-$(BUILD)/ovl0/ovl0_rodata_063.o: $(EXTRACTED)/data/ovl0/ovl0_rodata_063.s
-	@mkdir -p $(dir $@)
-	$(AS) -EB -march=vr4300 -mtune=vr4300 -mips3 -32 -no-pad-sections -o $@ $<
-$(BUILD)/ovl0/ovl0_rodata_064.o: $(EXTRACTED)/data/ovl0/ovl0_rodata_064.s
-	@mkdir -p $(dir $@)
-	$(AS) -EB -march=vr4300 -mtune=vr4300 -mips3 -32 -no-pad-sections -o $@ $<
-$(BUILD)/ovl0/ovl0_rodata_065.o: $(EXTRACTED)/data/ovl0/ovl0_rodata_065.s
-	@mkdir -p $(dir $@)
-	$(AS) -EB -march=vr4300 -mtune=vr4300 -mips3 -32 -no-pad-sections -o $@ $<
-$(BUILD)/ovl0/ovl0_rodata_066.o: $(EXTRACTED)/data/ovl0/ovl0_rodata_066.s
-	@mkdir -p $(dir $@)
-	$(AS) -EB -march=vr4300 -mtune=vr4300 -mips3 -32 -no-pad-sections -o $@ $<
-$(BUILD)/ovl0/ovl0_rodata_067.o: $(EXTRACTED)/data/ovl0/ovl0_rodata_067.s
-	@mkdir -p $(dir $@)
-	$(AS) -EB -march=vr4300 -mtune=vr4300 -mips3 -32 -no-pad-sections -o $@ $<
-$(BUILD)/ovl0/ovl0_rodata_068.o: $(EXTRACTED)/data/ovl0/ovl0_rodata_068.s
-	@mkdir -p $(dir $@)
-	$(AS) -EB -march=vr4300 -mtune=vr4300 -mips3 -32 -no-pad-sections -o $@ $<
-$(BUILD)/ovl0/ovl0_rodata_069.o: $(EXTRACTED)/data/ovl0/ovl0_rodata_069.s
-	@mkdir -p $(dir $@)
-	$(AS) -EB -march=vr4300 -mtune=vr4300 -mips3 -32 -no-pad-sections -o $@ $<
-$(BUILD)/ovl0/ovl0_rodata_070.o: $(EXTRACTED)/data/ovl0/ovl0_rodata_070.s
-	@mkdir -p $(dir $@)
-	$(AS) -EB -march=vr4300 -mtune=vr4300 -mips3 -32 -no-pad-sections -o $@ $<
-$(BUILD)/ovl0/ovl0_rodata_071.o: $(EXTRACTED)/data/ovl0/ovl0_rodata_071.s
-	@mkdir -p $(dir $@)
-	$(AS) -EB -march=vr4300 -mtune=vr4300 -mips3 -32 -no-pad-sections -o $@ $<
-$(BUILD)/ovl0/ovl0_rodata_072.o: $(EXTRACTED)/data/ovl0/ovl0_rodata_072.s
-	@mkdir -p $(dir $@)
-	$(AS) -EB -march=vr4300 -mtune=vr4300 -mips3 -32 -no-pad-sections -o $@ $<
-$(BUILD)/ovl0/ovl0_rodata_073.o: $(EXTRACTED)/data/ovl0/ovl0_rodata_073.s
-	@mkdir -p $(dir $@)
-	$(AS) -EB -march=vr4300 -mtune=vr4300 -mips3 -32 -no-pad-sections -o $@ $<
-$(BUILD)/ovl0/ovl0_rodata_074.o: $(EXTRACTED)/data/ovl0/ovl0_rodata_074.s
 	@mkdir -p $(dir $@)
 	$(AS) -EB -march=vr4300 -mtune=vr4300 -mips3 -32 -no-pad-sections -o $@ $<
 $(BUILD)/ovl0/ovl0_text_000.o: $(EXTRACTED)/asm/ovl0/ovl0_text_000.s
@@ -1881,772 +1827,79 @@ $(BUILD)/matching/ovl0/tu_8009b9b0.o: src/matching/ovl0/tu_8009b9b0.c
 $(BUILD)/matching/ovl0/fx/craft_configs.o: src/matching/ovl0/fx/craft_configs.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_8009d610.o: src/matching/ovl0/ovl0_func_8009d610.c
+$(BUILD)/matching/ovl0/rs3d/camera_core.o: src/matching/ovl0/rs3d/camera_core.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_8009da94.o: src/matching/ovl0/ovl0_func_8009da94.c
+$(BUILD)/matching/ovl0/rs3d/camera_core_2.o: src/matching/ovl0/rs3d/camera_core_2.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_8009e084.o: src/matching/ovl0/ovl0_func_8009e084.c
+$(BUILD)/matching/ovl0/craft/cockpit.o: src/matching/ovl0/craft/cockpit.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_8009e608.o: src/matching/ovl0/ovl0_func_8009e608.c
+$(BUILD)/matching/ovl0/craft/xwing.o: src/matching/ovl0/craft/xwing.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_8009e660.o: src/matching/ovl0/ovl0_func_8009e660.c
+$(BUILD)/matching/ovl0/fx/weapons.o: src/matching/ovl0/fx/weapons.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_8009e6f8.o: src/matching/ovl0/ovl0_func_8009e6f8.c
+$(BUILD)/matching/ovl0/craft/ywing.o: src/matching/ovl0/craft/ywing.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_8009f03c.o: src/matching/ovl0/ovl0_func_8009f03c.c
+$(BUILD)/matching/ovl0/craft/vwing.o: src/matching/ovl0/craft/vwing.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_8009f20c.o: src/matching/ovl0/ovl0_func_8009f20c.c
+$(BUILD)/matching/ovl0/craft/falcon.o: src/matching/ovl0/craft/falcon.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_8009f418.o: src/matching/ovl0/ovl0_func_8009f418.c
+$(BUILD)/matching/ovl0/tu_800ad3d0.o: src/matching/ovl0/tu_800ad3d0.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_8009f4ec.o: src/matching/ovl0/ovl0_func_8009f4ec.c
+$(BUILD)/matching/ovl0/fx/craft_configs_2.o: src/matching/ovl0/fx/craft_configs_2.c
 	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_8009f4f8.o: src/matching/ovl0/ovl0_func_8009f4f8.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_8009f560.o: src/matching/ovl0/ovl0_func_8009f560.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_8009f570.o: src/matching/ovl0/ovl0_func_8009f570.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_8009f600.o: src/matching/ovl0/ovl0_func_8009f600.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_8009f638.o: src/matching/ovl0/ovl0_func_8009f638.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_8009f670.o: src/matching/ovl0/ovl0_func_8009f670.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_8009f69c.o: src/matching/ovl0/ovl0_func_8009f69c.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_8009f6d0.o: src/matching/ovl0/ovl0_func_8009f6d0.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_8009f8a4.o: src/matching/ovl0/ovl0_func_8009f8a4.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_8009fb10.o: src/matching/ovl0/ovl0_func_8009fb10.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_8009fc40.o: src/matching/ovl0/ovl0_func_8009fc40.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_8009ffd8.o: src/matching/ovl0/ovl0_func_8009ffd8.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800a0238.o: src/matching/ovl0/ovl0_func_800a0238.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800a0334.o: src/matching/ovl0/ovl0_func_800a0334.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800a1148.o: src/matching/ovl0/ovl0_func_800a1148.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800a12a0.o: src/matching/ovl0/ovl0_func_800a12a0.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800a1638.o: src/matching/ovl0/ovl0_func_800a1638.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800a1cb4.o: src/matching/ovl0/ovl0_func_800a1cb4.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800a2080.o: src/matching/ovl0/ovl0_func_800a2080.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800a261c.o: src/matching/ovl0/ovl0_func_800a261c.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800a29d8.o: src/matching/ovl0/ovl0_func_800a29d8.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800a31e0.o: src/matching/ovl0/ovl0_func_800a31e0.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800a4d84.o: src/matching/ovl0/ovl0_func_800a4d84.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800a4e48.o: src/matching/ovl0/ovl0_func_800a4e48.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800a5098.o: src/matching/ovl0/ovl0_func_800a5098.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800a54d8.o: src/matching/ovl0/ovl0_func_800a54d8.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800a5598.o: src/matching/ovl0/ovl0_func_800a5598.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800a55dc.o: src/matching/ovl0/ovl0_func_800a55dc.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800a5640.o: src/matching/ovl0/ovl0_func_800a5640.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800a572c.o: src/matching/ovl0/ovl0_func_800a572c.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800a577c.o: src/matching/ovl0/ovl0_func_800a577c.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800a57c0.o: src/matching/ovl0/ovl0_func_800a57c0.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800a5848.o: src/matching/ovl0/ovl0_func_800a5848.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800a5878.o: src/matching/ovl0/ovl0_func_800a5878.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800a5888.o: src/matching/ovl0/ovl0_func_800a5888.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800a5950.o: src/matching/ovl0/ovl0_func_800a5950.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800a5c18.o: src/matching/ovl0/ovl0_func_800a5c18.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800a6350.o: src/matching/ovl0/ovl0_func_800a6350.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800a65e4.o: src/matching/ovl0/ovl0_func_800a65e4.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800a6ac4.o: src/matching/ovl0/ovl0_func_800a6ac4.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800a6eec.o: src/matching/ovl0/ovl0_func_800a6eec.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800a6f50.o: src/matching/ovl0/ovl0_func_800a6f50.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800a71dc.o: src/matching/ovl0/ovl0_func_800a71dc.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800a7a58.o: src/matching/ovl0/ovl0_func_800a7a58.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800a7e30.o: src/matching/ovl0/ovl0_func_800a7e30.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800a8020.o: src/matching/ovl0/ovl0_func_800a8020.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800a87f0.o: src/matching/ovl0/ovl0_func_800a87f0.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800a8c18.o: src/matching/ovl0/ovl0_func_800a8c18.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800a8c50.o: src/matching/ovl0/ovl0_func_800a8c50.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800a8e50.o: src/matching/ovl0/ovl0_func_800a8e50.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800a90cc.o: src/matching/ovl0/ovl0_func_800a90cc.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800a947c.o: src/matching/ovl0/ovl0_func_800a947c.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800a9b08.o: src/matching/ovl0/ovl0_func_800a9b08.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800a9f48.o: src/matching/ovl0/ovl0_func_800a9f48.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800aa080.o: src/matching/ovl0/ovl0_func_800aa080.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800aa2b0.o: src/matching/ovl0/ovl0_func_800aa2b0.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800aac60.o: src/matching/ovl0/ovl0_func_800aac60.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800aafd0.o: src/matching/ovl0/ovl0_func_800aafd0.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800ab5c8.o: src/matching/ovl0/ovl0_func_800ab5c8.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800aba80.o: src/matching/ovl0/ovl0_func_800aba80.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800abcb0.o: src/matching/ovl0/ovl0_func_800abcb0.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800ac090.o: src/matching/ovl0/ovl0_func_800ac090.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800ac200.o: src/matching/ovl0/ovl0_func_800ac200.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800ac45c.o: src/matching/ovl0/ovl0_func_800ac45c.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800acca0.o: src/matching/ovl0/ovl0_func_800acca0.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800acec8.o: src/matching/ovl0/ovl0_func_800acec8.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800ad2f0.o: src/matching/ovl0/ovl0_func_800ad2f0.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800ad3d0.o: src/matching/ovl0/ovl0_func_800ad3d0.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800ad60c.o: src/matching/ovl0/ovl0_func_800ad60c.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800ad930.o: src/matching/ovl0/ovl0_func_800ad930.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800adb98.o: src/matching/ovl0/ovl0_func_800adb98.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800adeb0.o: src/matching/ovl0/ovl0_func_800adeb0.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800ae2e0.o: src/matching/ovl0/ovl0_func_800ae2e0.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800ae514.o: src/matching/ovl0/ovl0_func_800ae514.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800ae8f4.o: src/matching/ovl0/ovl0_func_800ae8f4.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800aebd0.o: src/matching/ovl0/ovl0_func_800aebd0.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800aeff8.o: src/matching/ovl0/ovl0_func_800aeff8.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800af0f0.o: src/matching/ovl0/ovl0_func_800af0f0.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800af33c.o: src/matching/ovl0/ovl0_func_800af33c.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800af8c8.o: src/matching/ovl0/ovl0_func_800af8c8.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800afb48.o: src/matching/ovl0/ovl0_func_800afb48.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800afe70.o: src/matching/ovl0/ovl0_func_800afe70.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b02a0.o: src/matching/ovl0/ovl0_func_800b02a0.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b037c.o: src/matching/ovl0/ovl0_func_800b037c.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b04b8.o: src/matching/ovl0/ovl0_func_800b04b8.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b054c.o: src/matching/ovl0/ovl0_func_800b054c.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b065c.o: src/matching/ovl0/ovl0_func_800b065c.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b090c.o: src/matching/ovl0/ovl0_func_800b090c.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b099c.o: src/matching/ovl0/ovl0_func_800b099c.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b0a00.o: src/matching/ovl0/ovl0_func_800b0a00.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b0a4c.o: src/matching/ovl0/ovl0_func_800b0a4c.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b0ab0.o: src/matching/ovl0/ovl0_func_800b0ab0.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b0b10.o: src/matching/ovl0/ovl0_func_800b0b10.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b0b40.o: src/matching/ovl0/ovl0_func_800b0b40.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b0e30.o: src/matching/ovl0/ovl0_func_800b0e30.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b1464.o: src/matching/ovl0/ovl0_func_800b1464.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b1540.o: src/matching/ovl0/ovl0_func_800b1540.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b1724.o: src/matching/ovl0/ovl0_func_800b1724.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b33f0.o: src/matching/ovl0/ovl0_func_800b33f0.c
-	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b35c8.o: src/matching/ovl0/ovl0_func_800b35c8.c
+$(BUILD)/matching/ovl0/fx/craft_configs_2_2.o: src/matching/ovl0/fx/craft_configs_2_2.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b4218.o: src/matching/ovl0/ovl0_func_800b4218.c
+$(BUILD)/matching/ovl0/game/craft_shadow.o: src/matching/ovl0/game/craft_shadow.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b57fc.o: src/matching/ovl0/ovl0_func_800b57fc.c
+$(BUILD)/matching/ovl0/game/craft_shadow_2.o: src/matching/ovl0/game/craft_shadow_2.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b5878.o: src/matching/ovl0/ovl0_func_800b5878.c
+$(BUILD)/matching/ovl0/hud/hud_craft_overlay.o: src/matching/ovl0/hud/hud_craft_overlay.c
 	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b58a8.o: src/matching/ovl0/ovl0_func_800b58a8.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b58ec.o: src/matching/ovl0/ovl0_func_800b58ec.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b5938.o: src/matching/ovl0/ovl0_func_800b5938.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b5984.o: src/matching/ovl0/ovl0_func_800b5984.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b5a38.o: src/matching/ovl0/ovl0_func_800b5a38.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b5a60.o: src/matching/ovl0/ovl0_func_800b5a60.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b5c0c.o: src/matching/ovl0/ovl0_func_800b5c0c.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b5d80.o: src/matching/ovl0/ovl0_func_800b5d80.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b663c.o: src/matching/ovl0/ovl0_func_800b663c.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b6a90.o: src/matching/ovl0/ovl0_func_800b6a90.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b6e30.o: src/matching/ovl0/ovl0_func_800b6e30.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b71c8.o: src/matching/ovl0/ovl0_func_800b71c8.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b7840.o: src/matching/ovl0/ovl0_func_800b7840.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b7b74.o: src/matching/ovl0/ovl0_func_800b7b74.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b7be4.o: src/matching/ovl0/ovl0_func_800b7be4.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b7bf0.o: src/matching/ovl0/ovl0_func_800b7bf0.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b7c70.o: src/matching/ovl0/ovl0_func_800b7c70.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b7d18.o: src/matching/ovl0/ovl0_func_800b7d18.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b7d48.o: src/matching/ovl0/ovl0_func_800b7d48.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b7d60.o: src/matching/ovl0/ovl0_func_800b7d60.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b7e7c.o: src/matching/ovl0/ovl0_func_800b7e7c.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b8150.o: src/matching/ovl0/ovl0_func_800b8150.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b88c4.o: src/matching/ovl0/ovl0_func_800b88c4.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b89e8.o: src/matching/ovl0/ovl0_func_800b89e8.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b8a04.o: src/matching/ovl0/ovl0_func_800b8a04.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b8af4.o: src/matching/ovl0/ovl0_func_800b8af4.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b8b04.o: src/matching/ovl0/ovl0_func_800b8b04.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b8b30.o: src/matching/ovl0/ovl0_func_800b8b30.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b8b80.o: src/matching/ovl0/ovl0_func_800b8b80.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b8bb8.o: src/matching/ovl0/ovl0_func_800b8bb8.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b8bf0.o: src/matching/ovl0/ovl0_func_800b8bf0.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b8c28.o: src/matching/ovl0/ovl0_func_800b8c28.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b8c60.o: src/matching/ovl0/ovl0_func_800b8c60.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b8dd0.o: src/matching/ovl0/ovl0_func_800b8dd0.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b8de0.o: src/matching/ovl0/ovl0_func_800b8de0.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b8df0.o: src/matching/ovl0/ovl0_func_800b8df0.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b8e0c.o: src/matching/ovl0/ovl0_func_800b8e0c.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b8e34.o: src/matching/ovl0/ovl0_func_800b8e34.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b8e68.o: src/matching/ovl0/ovl0_func_800b8e68.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b8e8c.o: src/matching/ovl0/ovl0_func_800b8e8c.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b8eb8.o: src/matching/ovl0/ovl0_func_800b8eb8.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b8ee8.o: src/matching/ovl0/ovl0_func_800b8ee8.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b8f14.o: src/matching/ovl0/ovl0_func_800b8f14.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b8f2c.o: src/matching/ovl0/ovl0_func_800b8f2c.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b8f7c.o: src/matching/ovl0/ovl0_func_800b8f7c.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b8fac.o: src/matching/ovl0/ovl0_func_800b8fac.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b8fc8.o: src/matching/ovl0/ovl0_func_800b8fc8.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b8fe4.o: src/matching/ovl0/ovl0_func_800b8fe4.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b8ff4.o: src/matching/ovl0/ovl0_func_800b8ff4.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b9004.o: src/matching/ovl0/ovl0_func_800b9004.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b9038.o: src/matching/ovl0/ovl0_func_800b9038.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b906c.o: src/matching/ovl0/ovl0_func_800b906c.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b907c.o: src/matching/ovl0/ovl0_func_800b907c.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b909c.o: src/matching/ovl0/ovl0_func_800b909c.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b90fc.o: src/matching/ovl0/ovl0_func_800b90fc.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b9130.o: src/matching/ovl0/ovl0_func_800b9130.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b9150.o: src/matching/ovl0/ovl0_func_800b9150.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b916c.o: src/matching/ovl0/ovl0_func_800b916c.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b9218.o: src/matching/ovl0/ovl0_func_800b9218.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b9244.o: src/matching/ovl0/ovl0_func_800b9244.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b92bc.o: src/matching/ovl0/ovl0_func_800b92bc.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b937c.o: src/matching/ovl0/ovl0_func_800b937c.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b942c.o: src/matching/ovl0/ovl0_func_800b942c.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b94f4.o: src/matching/ovl0/ovl0_func_800b94f4.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b9554.o: src/matching/ovl0/ovl0_func_800b9554.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b95b8.o: src/matching/ovl0/ovl0_func_800b95b8.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b95c4.o: src/matching/ovl0/ovl0_func_800b95c4.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b95e8.o: src/matching/ovl0/ovl0_func_800b95e8.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b9610.o: src/matching/ovl0/ovl0_func_800b9610.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b962c.o: src/matching/ovl0/ovl0_func_800b962c.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b9648.o: src/matching/ovl0/ovl0_func_800b9648.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b9664.o: src/matching/ovl0/ovl0_func_800b9664.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b9680.o: src/matching/ovl0/ovl0_func_800b9680.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b98b8.o: src/matching/ovl0/ovl0_func_800b98b8.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b9a38.o: src/matching/ovl0/ovl0_func_800b9a38.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800b9dc4.o: src/matching/ovl0/ovl0_func_800b9dc4.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800ba238.o: src/matching/ovl0/ovl0_func_800ba238.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800ba750.o: src/matching/ovl0/ovl0_func_800ba750.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800ba850.o: src/matching/ovl0/ovl0_func_800ba850.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800bba70.o: src/matching/ovl0/ovl0_func_800bba70.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800bbb50.o: src/matching/ovl0/ovl0_func_800bbb50.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800bbc8c.o: src/matching/ovl0/ovl0_func_800bbc8c.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800bbe48.o: src/matching/ovl0/ovl0_func_800bbe48.c
-	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800bc010.o: src/matching/ovl0/ovl0_func_800bc010.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800bc4d8.o: src/matching/ovl0/ovl0_func_800bc4d8.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800bd6c0.o: src/matching/ovl0/ovl0_func_800bd6c0.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800bd95c.o: src/matching/ovl0/ovl0_func_800bd95c.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800bda78.o: src/matching/ovl0/ovl0_func_800bda78.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800bdbcc.o: src/matching/ovl0/ovl0_func_800bdbcc.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800be2d8.o: src/matching/ovl0/ovl0_func_800be2d8.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800be43c.o: src/matching/ovl0/ovl0_func_800be43c.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800be5b8.o: src/matching/ovl0/ovl0_func_800be5b8.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800becd4.o: src/matching/ovl0/ovl0_func_800becd4.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800beea0.o: src/matching/ovl0/ovl0_func_800beea0.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800bf064.o: src/matching/ovl0/ovl0_func_800bf064.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800c0870.o: src/matching/ovl0/ovl0_func_800c0870.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800c09ec.o: src/matching/ovl0/ovl0_func_800c09ec.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800c0b5c.o: src/matching/ovl0/ovl0_func_800c0b5c.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800c11e8.o: src/matching/ovl0/ovl0_func_800c11e8.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800c1670.o: src/matching/ovl0/ovl0_func_800c1670.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800c17e0.o: src/matching/ovl0/ovl0_func_800c17e0.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800c29ec.o: src/matching/ovl0/ovl0_func_800c29ec.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800c2bac.o: src/matching/ovl0/ovl0_func_800c2bac.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800c2ee0.o: src/matching/ovl0/ovl0_func_800c2ee0.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800c3098.o: src/matching/ovl0/ovl0_func_800c3098.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800c3b78.o: src/matching/ovl0/ovl0_func_800c3b78.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800c44cc.o: src/matching/ovl0/ovl0_func_800c44cc.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800c45c8.o: src/matching/ovl0/ovl0_func_800c45c8.c
+$(BUILD)/matching/ovl0/gsys/cifr.o: src/matching/ovl0/gsys/cifr.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800c4610.o: src/matching/ovl0/ovl0_func_800c4610.c
+$(BUILD)/matching/ovl0/fx/level_objects.o: src/matching/ovl0/fx/level_objects.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800c4850.o: src/matching/ovl0/ovl0_func_800c4850.c
+$(BUILD)/matching/ovl0/fx/level_objects_2.o: src/matching/ovl0/fx/level_objects_2.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800c49ec.o: src/matching/ovl0/ovl0_func_800c49ec.c
+$(BUILD)/matching/ovl0/fx/level_objects_3.o: src/matching/ovl0/fx/level_objects_3.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800c4bb0.o: src/matching/ovl0/ovl0_func_800c4bb0.c
+$(BUILD)/matching/ovl0/actors/actor_droid_fighter.o: src/matching/ovl0/actors/actor_droid_fighter.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800c4d3c.o: src/matching/ovl0/ovl0_func_800c4d3c.c
+$(BUILD)/matching/ovl0/hud/hud_radar_arrow.o: src/matching/ovl0/hud/hud_radar_arrow.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800c5220.o: src/matching/ovl0/ovl0_func_800c5220.c
+$(BUILD)/matching/ovl0/objects/shuttle.o: src/matching/ovl0/objects/shuttle.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
 $(BUILD)/matching/ovl0/objects/yachts.o: src/matching/ovl0/objects/yachts.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800c7990.o: src/matching/ovl0/ovl0_func_800c7990.c
+$(BUILD)/matching/ovl0/objects/tankdroid.o: src/matching/ovl0/objects/tankdroid.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800c7ae4.o: src/matching/ovl0/ovl0_func_800c7ae4.c
+$(BUILD)/matching/ovl0/objects/wingmen.o: src/matching/ovl0/objects/wingmen.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800c7cfc.o: src/matching/ovl0/ovl0_func_800c7cfc.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800c8348.o: src/matching/ovl0/ovl0_func_800c8348.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800c91dc.o: src/matching/ovl0/ovl0_func_800c91dc.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800c91f8.o: src/matching/ovl0/ovl0_func_800c91f8.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800c9220.o: src/matching/ovl0/ovl0_func_800c9220.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800c9344.o: src/matching/ovl0/ovl0_func_800c9344.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800c943c.o: src/matching/ovl0/ovl0_func_800c943c.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800c96c8.o: src/matching/ovl0/ovl0_func_800c96c8.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800c9890.o: src/matching/ovl0/ovl0_func_800c9890.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800c9a84.o: src/matching/ovl0/ovl0_func_800c9a84.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800ca364.o: src/matching/ovl0/ovl0_func_800ca364.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800ca694.o: src/matching/ovl0/ovl0_func_800ca694.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800cac10.o: src/matching/ovl0/ovl0_func_800cac10.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800cad9c.o: src/matching/ovl0/ovl0_func_800cad9c.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800cb96c.o: src/matching/ovl0/ovl0_func_800cb96c.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800cba3c.o: src/matching/ovl0/ovl0_func_800cba3c.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800cbb10.o: src/matching/ovl0/ovl0_func_800cbb10.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800cbc04.o: src/matching/ovl0/ovl0_func_800cbc04.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800cbd30.o: src/matching/ovl0/ovl0_func_800cbd30.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800cbd38.o: src/matching/ovl0/ovl0_func_800cbd38.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800cbe10.o: src/matching/ovl0/ovl0_func_800cbe10.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800cc1a8.o: src/matching/ovl0/ovl0_func_800cc1a8.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800cc380.o: src/matching/ovl0/ovl0_func_800cc380.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800cc568.o: src/matching/ovl0/ovl0_func_800cc568.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800ccb04.o: src/matching/ovl0/ovl0_func_800ccb04.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800cdc38.o: src/matching/ovl0/ovl0_func_800cdc38.c
+$(BUILD)/matching/ovl0/objects/wingmen_2.o: src/matching/ovl0/objects/wingmen_2.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
 $(BUILD)/matching/ovl0/ovl0_func_800cdd10.o: src/matching/ovl0/ovl0_func_800cdd10.c
@@ -2655,36 +1908,9 @@ $(BUILD)/matching/ovl0/ovl0_func_800cdd10.o: src/matching/ovl0/ovl0_func_800cdd1
 $(BUILD)/matching/ovl0/actors/actor_aat.o: src/matching/ovl0/actors/actor_aat.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800cecf0.o: src/matching/ovl0/ovl0_func_800cecf0.c
+$(BUILD)/matching/ovl0/actors/actor_bdroid.o: src/matching/ovl0/actors/actor_bdroid.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800cef2c.o: src/matching/ovl0/ovl0_func_800cef2c.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800cf06c.o: src/matching/ovl0/ovl0_func_800cf06c.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800cf1ac.o: src/matching/ovl0/ovl0_func_800cf1ac.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800cf350.o: src/matching/ovl0/ovl0_func_800cf350.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800cf490.o: src/matching/ovl0/ovl0_func_800cf490.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800cf610.o: src/matching/ovl0/ovl0_func_800cf610.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800cff0c.o: src/matching/ovl0/ovl0_func_800cff0c.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800d022c.o: src/matching/ovl0/ovl0_func_800d022c.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/ovl0_func_800d1598.o: src/matching/ovl0/ovl0_func_800d1598.c
-	@mkdir -p $(dir $@)
-	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
 $(BUILD)/matching/ovl0/actors/actor_turret.o: src/matching/ovl0/actors/actor_turret.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@

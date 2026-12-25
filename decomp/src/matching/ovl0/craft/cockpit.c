@@ -1,0 +1,2709 @@
+/* Merged Pure-C TU: ovl0/craft/cockpit (28 TUs, profile=gcc281_o2_nofix4300_asn64) */
+#include "types.h"
+
+typedef struct {
+    u16 unk0;
+    u16 unk2;
+    u16 *unk4;
+    u16 *unk8;
+} EntryC;
+typedef struct {
+    u8 pad0[0xB8];
+    s32 unkB8;
+    u8 padBC[0x104];
+    s32 unk1C0;
+    s32 unk1C4;
+} ObjF6D0;
+typedef struct {
+    f32 x;
+    f32 y;
+    f32 z;
+} Vec3f;
+typedef struct {
+    f32 unk0[3];
+    f32 unkC[3];
+    f32 unk18[3];
+    u8 pad24[0x27C];
+} Slot2A0;
+typedef struct {
+    u8 pad0[4];
+    Vec3f pos;
+    Vec3f fwd;
+    u8 pad1C[0x9C];
+    s32 unkB8;
+    u8 padBC[0x1C];
+    f32 unkD8;
+    u8 padDC[0xA4];
+    u16 unk180;
+} CraftF8A4;
+typedef struct {
+    u32 pad0;
+    Vec3f pos;
+    u8 pad10[0xB8 - 0x10];
+    s32 player;
+    u8 padBC[0x198 - 0xBC];
+    Vec3f impulse;
+    u8 pad1A4[0x1C0 - 0x1A4];
+    s32 rumble_handle;
+    s32 rumble_prio;
+} CraftSlot;
+typedef struct {
+    u8 data[0xC];
+} RumbleRec;
+typedef struct {
+    u8 pad0[0x184];
+    u16 flags;
+    u8 pad186[0x2A0 - 0x186];
+} CraftSlot_u5;
+typedef struct {
+    u8 pad0[4];
+    f32 pos_x;
+    f32 pos_y;
+    f32 pos_z;
+    u8 pad10[0x18];
+    f32 vel_x;
+    u8 pad2C[0xB8 - 0x2C];
+    s32 craft_idx;
+    u8 padBC[0x208 - 0xBC];
+    u8 unk208[0x44];
+    u8 flag24C;
+} ObjA0238;
+typedef struct {
+    f32 w;
+    f32 x;
+    f32 y;
+    f32 z;
+} Quat;
+typedef struct {
+    u8 pad0[0xC];
+    Vec3f normal;
+    u8 pad18[0x10];
+} WorldHit;
+typedef struct {
+    u8 pad0[0x184];
+    u16 flags;
+    u8 pad186[0xF2];
+    Vec3f orient_t;
+    u8 pad284[0x1C];
+} PlayerCraft;
+typedef struct {
+    u8 pad0[4];
+    u16 mode;
+} CamState;
+typedef struct {
+    u8 pad0[4];
+    Vec3f pos;
+    Vec3f fwd;
+    Vec3f up;
+    u8 pad28[0x8C];
+    u16 craftType;
+    u16 objId;
+    s32 player;
+    u8 padBC[0x20];
+    f32 pitchRate;
+    u8 padE0[8];
+    f32 speed;
+    u8 padEC[0x14];
+    f32 altitude;
+    u8 pad104[4];
+    f32 hoverHeight;
+    u8 pad10C[0x98];
+    Vec3f groundNormal[2];
+    u8 groundNormalValid;
+    u8 pad1BD[0x4B];
+    u8 emitter[0x44];
+    u8 scrapeActive;
+} CraftVars;
+typedef struct {
+    u16 type;
+    u8 pad2[0x0E];
+    Vec3f pos;
+    u8 pad1C[0x60 - 0x1C];
+    s32 f60;
+    s32 f64;
+    s32 f68;
+} NodeA1148;
+typedef struct {
+    u32 count;
+    NodeA1148 **items;
+} NodeList;
+typedef struct {
+    u8 pad0[0x10];
+    Vec3f pos;
+    Vec3f rot;
+    u8 pad28[0x84 - 0x28];
+    f32 min_y;
+    f32 max_y;
+    f32 margin;
+} SpawnNode;
+typedef struct {
+    u8 pad0[4];
+    Vec3f pos;
+    u8 pad10[0xB6 - 0x10];
+    u16 obj_id;
+    s32 player;
+    u8 padBC[0xCC - 0xBC];
+    f32 unkCC;
+} CraftObj;
+typedef struct {
+    u8 pad0[0x20];
+    f32 min_x;
+    f32 max_x;
+    f32 unk28;
+    f32 min_z;
+    f32 max_z;
+} WorldBounds;
+typedef struct {
+    f32 m[9];
+    Vec3f pos;
+    u8 pad30[0x2A0 - 0x30];
+} OrientSlot;
+typedef struct {
+    u8 r;
+    u8 g;
+    u8 b;
+    u8 a;
+} Color4;
+typedef struct {
+    f32 x;
+    f32 y;
+    f32 z;
+    u8 padC[0x28 - 0xC];
+} GroundInfo;
+typedef struct {
+    u16 flags;
+    u16 unk2;
+    u16 mode;
+    u8 pad6[0x10 - 6];
+    Vec3f pos;
+    u8 pad1C[0xC0 - 0x1C];
+    void *unkC0;
+    u8 padC4[0x3E0 - 0xC4];
+} CamState_u9;
+typedef struct {
+    u32 pad0;
+    CamState_u9 *cam;
+    u8 pad8[0x144 - 8];
+} PlayerView;
+typedef struct {
+    s32 model;
+    Vec3f pos;
+    u8 pad10[0x2C - 0x10];
+    s32 vel_y;
+    u8 pad30[0xB6 - 0x30];
+    u16 obj_id;
+    s32 player;
+    u8 padBC[4];
+    s32 unkC0;
+    u8 padC4[0x140 - 0xC4];
+    s32 roll_rate;
+    u8 pad144[0x180 - 0x144];
+    u16 status_flags;
+    u16 pad182;
+    f32 timer;
+    u8 pad188[0x1C0 - 0x188];
+    s32 pad_rec;
+    s32 pad_rec_prio;
+    u8 pad1C8[4];
+    u16 attached_list;
+    u8 pad1CE[0x208 - 0x1CE];
+    s32 snd_handle;
+    u8 pad20C[0x24C - 0x20C];
+    u8 snd_active;
+    u8 pad24D[0x29C - 0x24D];
+} CraftSlot_u9;
+typedef struct {
+    u32 pad0;
+    CraftSlot_u9 craft;
+} PlayerEntry;
+typedef struct {
+    s32 model;
+    Vec3f pos;
+    u8 pad10[0xB6 - 0x10];
+    u16 obj_id;
+    s32 player;
+    u8 padBC[4];
+    s32 unkC0;
+    u8 padC4[0x140 - 0xC4];
+    f32 unk140;
+    u8 pad144[0x180 - 0x144];
+    u16 status_flags;
+    u8 pad182[0x18C - 0x182];
+    f32 unk18C;
+    u8 pad190[0x1C0 - 0x190];
+    s32 pad_rec;
+    s32 pad_rec_prio;
+    u8 pad1C8[4];
+    u16 unk1CC;
+    u8 pad1CE[0x208 - 0x1CE];
+    s32 snd_handle;
+    u8 pad20C[0x24C - 0x20C];
+    u8 snd_active;
+    u8 pad24D[3];
+    f32 orient[12];
+    u8 pad280[0x29C - 0x280];
+} CraftSlot_u10;
+typedef struct {
+    u32 pad0;
+    CraftSlot_u10 craft;
+} PlayerEntry_u10;
+typedef struct {
+    f32 m[12];
+} Mat3x4;
+typedef struct {
+    f32 q[4];
+} Quat_u11;
+typedef struct {
+    s32 model;
+    Vec3f pos;
+    Vec3f fwd;
+    Vec3f up;
+    Vec3f vel;
+    u8 pad34[0xB4 - 0x34];
+    u16 craft_type;
+    u16 obj_id;
+    s32 player;
+    u8 padBC[0xCC - 0xBC];
+    Vec3f eul;
+    u8 padD8[0xE8 - 0xD8];
+    f32 speed;
+    u8 padEC[0x140 - 0xEC];
+    f32 roll_rate;
+    u8 pad144[0x18C - 0x144];
+    f32 timer;
+} CraftObj_u11;
+typedef struct {
+    Vec3f unk0;
+    u8 padC[0x2A0 - 0xC];
+} Vec3fSlot;
+typedef struct {
+    f32 q[4];
+} Quat_u12;
+typedef struct {
+    s32 model;
+    Vec3f pos;
+    Vec3f fwd;
+    Vec3f up;
+    Vec3f vel;
+    u8 pad34[0xB4 - 0x34];
+    u16 craft_type;
+    u16 obj_id;
+    s32 player;
+    u8 padBC[4];
+    f32 speed;
+    u8 padC4[0xCC - 0xC4];
+    Vec3f unkCC;
+    u8 padD8[0xE8 - 0xD8];
+    f32 unkE8;
+    u8 padEC[0x180 - 0xEC];
+    u16 status_flags;
+    u16 pad182;
+    f32 timer;
+} CraftObj_u12;
+typedef struct {
+    f32 m[9];
+    Vec3f pos;
+    Vec3f unk30;
+    u8 pad3C[0x2A0 - 0x3C];
+} OrientSlot_u12;
+typedef struct {
+    u8 pad0[4];
+    u16 mode;
+    u8 pad6[0xD8 - 6];
+    f32 unkD8;
+} CamState_u12;
+typedef struct {
+    u32 pad0;
+    CamState_u12 *cam;
+    u8 pad8[0x144 - 8];
+} PlayerView_u12;
+typedef struct {
+    u8 pad0[0xB4];
+    u16 craft_id;
+    u8 padB6[0xA];
+    f32 hp;
+    f32 max_hp;
+    f32 shield_t;
+} PlayerCraft_u13;
+typedef struct {
+    Vec3f pos;
+    Vec3f fwd;
+    Vec3f up;
+    Vec3f vel;
+} ObjBody;
+typedef struct {
+    f32 m[12];
+} Matrix3x4;
+typedef struct {
+    f32 m[16];
+} Matrix4x4;
+typedef struct {
+    u8 pad0[0x28];
+    Matrix3x4 local;
+} CraftModel;
+typedef struct {
+    CraftModel *model;
+    ObjBody body;
+    u8 zones[0x80];
+    u16 craftType;
+    u8 padB6[2];
+    s32 player;
+    u8 padBC[3];
+    u8 padPort;
+    f32 health;
+    f32 maxHealth;
+    f32 crashGrace;
+    Vec3f angles;
+    f32 yawRate;
+    f32 pitchRate;
+    f32 rollRate;
+    u8 padE4[4];
+    f32 speed;
+    u8 padEC[0xC];
+    f32 turnScale;
+    f32 bankTurnGain;
+    u8 pad100[0x10];
+    f32 rollGain;
+    f32 pitchGain;
+    f32 yawGain;
+    u8 pad11C[4];
+    f32 bankLimit;
+    f32 pitchLimit;
+    f32 deadzoneX;
+    f32 deadzoneY;
+    f32 pitchRecoverRate;
+    f32 levelRate;
+    u8 pad138[4];
+    f32 rollImpulse;
+    f32 rollImpulseDecay;
+    u8 pad144[8];
+    f32 pitchImpulse;
+    f32 pitchImpulseDecay;
+    u8 pad154[0x2C];
+    s16 invulnDone;
+    u8 pad182[2];
+    f32 invulnTimer;
+    u8 pad188[0x38];
+    s32 ffHandle;
+    s32 ffPrio;
+} CraftVars_u14;
+typedef struct {
+    u16 flags;
+    u16 pad2;
+    u16 mode;
+} Camera;
+typedef struct {
+    u32 unk0;
+    Camera *cam0;
+    u8 pad8[0x13C];
+} Viewport;
+typedef struct {
+    u8 level;
+    u8 pad1[0xB];
+    s32 playerCtrlFlags[1];
+    s32 flags;
+} GameInfo;
+typedef struct {
+    u8 pad0[0x184];
+    u16 statusFlags;
+    u8 pad186[0xCE];
+    Matrix3x4 orient;
+    Vec3f angles;
+    u8 pad290[0x10];
+} PlayerCraft_u14;
+typedef struct {
+    u8 pad0[6];
+    u16 lookMask;
+    u8 pad8[0x18];
+    u16 viewMask;
+    u16 pad22;
+} CtrlBindings;
+typedef struct {
+    u8 pad0[0xC];
+} ForceEffect;
+typedef struct { u16 f0; u16 f2; u16 f4; u8 pad[0x18]; u16 f1E; u8 pad2[4]; } BindA4;
+typedef struct { u8 pad_0[0x28]; s32 f_0x28; s32 f_0x2C; s32 f_0x30; u8 pad_1[0x80]; u16 f_0xB4; u8 pad_2[0x2]; s32 f_0xB8; u8 pad_3[0xC]; f32 f_0xC8; u8 pad_4[0x90]; s32 f_0x15C; u8 pad_5[0xC]; f32 f_0x16C; u8 pad_6[0xC]; s32 f_0x17C; u8 pad_7[0x4]; f32 f_0x184; s32 f_0x188; s32 f_0x18C; u8 pad_8[0x8]; s32 f_0x198; s32 f_0x19C; s32 f_0x1A0; u8 pad_9[0x18]; s8 f_0x1BC; u8 pad_A[0xB]; s32 f_0x1C8; u16 f_0x1CC; u8 pad_B[0x7E]; u8 f_0x24C; } ArgA4;
+typedef struct { u8 pad_0[0x184]; u16 f_0x184; u8 pad_end[0x11A]; } ElemA4;
+typedef struct { u8 pad[0xC]; s32 fC[4]; } S_121710;
+typedef struct { f32 x, y, z; } Vec3;
+typedef struct { u8 pad[0x18]; s8 f18; u8 pad2[7]; } Msg20;
+typedef struct { u8 pad_0[0x4]; u16 f_0x4; u16 f_0x6; Vec3 *f_0x8; } ArgA5;
+typedef struct { u8 pad_0[0x184]; u16 f_0x184; u8 pad_end[0x11A]; } ElemA5;
+typedef struct {
+    s32 a;
+    s32 b;
+    s32 c;
+} PadRecEntry;
+typedef struct {
+    u8 pad0[0xBB];
+    u8 pad_idx;
+    u8 padBC[0x1C0 - 0xBC];
+    s32 rec_handle;
+    s32 rec_prio;
+} CraftRec;
+typedef struct { u8 pad0[0x19C]; Vec3 f19C; u8 pad1[0x2A0 - 0x1A8]; } CraftA5;
+typedef struct {
+    u8 pad0[0xB4];
+    u16 type;
+    u8 padB6[0x0A];
+    f32 cur;
+    f32 max;
+} CraftShield;
+
+extern u16 ovl0_D_800fb2ac[];
+extern u16 ovl0_D_800fb2c8[];
+extern u16 ovl0_D_800fb2e4[];
+extern u16 ovl0_D_800fb300[];
+extern u16 ovl0_D_800fd3a0[13][20];
+extern u16 ovl0_D_800fd5b0[13][20];
+extern f32 ovl0_D_800fd380;
+extern f32 ovl0_D_800fd384;
+extern f32 ovl0_D_800fd388;
+extern f32 ovl0_D_800fd38c;
+extern Vec3f D_801288b8;
+extern s32 ovl0_D_800fb270[];
+extern s32 ovl0_D_800fb288[];
+extern f32 ovl0_D_800fb2a0;
+extern s32 ovl0_D_800fb2a4;
+extern u8 ovl0_D_800fb2a8;
+extern s32 ovl0_D_800fe610;
+extern CamState *D_801298ec;
+extern f32 ovl0_D_800fd390;
+extern f32 ovl0_D_800fd394;
+extern f32 ovl0_D_800fd9cc;
+extern f32 ovl0_D_800fd85c;
+extern f32 ovl0_D_800fd860;
+extern s32 D_80121740;
+extern NodeList *D_801281a8;
+extern s32 D_80128c30[];
+extern u8 D_80129470[];
+extern WorldBounds D_80127990;
+extern s32 ovl0_D_800fe60c;
+extern CamState_u9 D_801295f8[];
+extern Vec3fSlot D_80128c0c[];
+extern s32 ovl0_D_800fe5d0;
+extern u8 ovl0_D_800fe608;
+extern u8 D_80129408;
+extern s32 D_801288b4;
+extern u8 ovl0_D_800fb2a9;
+extern u16 D_80121758[][3];
+extern u16 ovl0_D_800fdb98[];
+extern s32 D_801216e8;
+extern u8 D_801294f6;
+extern u16 D_8012a14e;
+
+extern void func_80003458(void);
+extern void func_800038b8(u8);
+extern f32 func_80016ce0(f32);
+extern f32 fabsf(f32);
+extern f32 func_800188a4(Vec3f *);
+extern void func_80007ff0(void *, s32, s32);
+extern void func_80086958(void *, Vec3f *, Vec3f *, s32);
+extern f32 func_8005cbd0(f32, f32, void *, WorldHit *);
+extern void func_8006bd80(u16, Vec3f *, f32, f32, f32, f32, f32, Vec3f *, f32);
+extern void func_80013f98(Vec3f *, Vec3f *, Vec3f *);
+extern f32 func_80017de4(f32);
+extern f32 __sinf(f32);
+extern f32 __cosf(f32);
+extern f64 fabs(f64);
+extern void func_80017edc(void *, f32);
+extern void func_80017f78(void *, f32);
+extern void func_80018014(void *, f32);
+extern void *func_8003750c(u16);
+extern SpawnNode *func_8003eed8(void *);
+extern void func_80051578(Vec3f *, OrientSlot *);
+extern void ovl0_func_800e45a0(void *);
+extern void func_80048958(CraftSlot_u9 *);
+extern void func_80066b2c(Vec3f *, Vec3f *, f32, s32, s32, s32);
+extern void func_80066e00(Vec3f *, f32, f32);
+extern void func_80066e84(Vec3f *, Vec3f *, f32, f32, f32);
+extern void func_80067184(s32, Vec3f *, void *, void *, f32, f32, f32, f32);
+extern void func_8006c17c(Vec3f *, u16, f32, f32, f32);
+extern void func_8006c388(Vec3f *, f32, f32, f32, f32, f32);
+extern void ovl0_func_8009e608(void);
+extern void ovl0_func_800e4590(void *);
+extern void ovl0_func_800edcc8(void);
+extern void func_80035a54(u16, void *);
+extern void func_80048cd0(CraftSlot_u10 *);
+extern u16 func_80063f90(u16, Vec3f *, f32, f32, f32);
+extern void ovl0_func_8009b690(Vec3f *, f32, Vec3f *);
+extern void ovl0_func_800f2268(s32);
+extern f32 func_80017dc0(f32, f32);
+extern void ovl0_func_8009b9b0(ObjBody *, f32, u8 *);
+extern s32 func_8004a6ac();
+extern s32 func_80035cac(u16, s32, Msg20 *);
+extern s32 func_8006894c(Vec3 *, f32, f32);
+extern s32 func_8006c0a0(Vec3 *, u16, f32, s32);
+extern s32 func_8006c2b4(Vec3 *, s32, Vec3 *, f32);
+extern void ovl0_func_800b88c4(void *, Vec3 *, f32);
+extern void ovl0_func_800e1824(s32, s32);
+
+void ovl0_func_8009f6d0(ObjF6D0 *arg0) {
+    extern EntryC ovl0_D_800fd7c0[13];
+
+    s32 i;
+    s32 j;
+    f32 f1;
+    f32 f2;
+
+    func_80003458();
+    func_800038b8(((u8 *)arg0)[0xBB]);
+    arg0->unk1C4 = 0;
+    arg0->unk1C0 = -1;
+
+    for (i = 0; i < 13; i++) {
+        ovl0_D_800fd7c0[i].unk0 = ovl0_D_800fb2ac[arg0->unkB8];
+        ovl0_D_800fd7c0[i].unk2 = ovl0_D_800fb2c8[arg0->unkB8];
+        ovl0_D_800fd7c0[i].unk4 = ovl0_D_800fd3a0[i];
+        ovl0_D_800fd7c0[i].unk8 = ovl0_D_800fd5b0[i];
+        f1 = ovl0_D_800fb2e4[i];
+        f2 = ovl0_D_800fb300[i];
+        for (j = 0; j < ovl0_D_800fb2c8[arg0->unkB8]; j++) {
+            ovl0_D_800fd3a0[i][j] = (u16)(u32)f1;
+            ovl0_D_800fd5b0[i][j] = (u16)(u32)f2;
+            f1 *= 1.1f;
+            f2 *= 0.9f;
+        }
+    }
+}
+
+void ovl0_func_8009f8a4(CraftF8A4 *arg0, f32 arg1) {
+    extern Slot2A0 D_80128bdc[];
+    extern f32 func_80018960(Vec3f *, Vec3f *);
+    extern void ovl0_func_8009b62c(Vec3f *);
+
+    Vec3f v1;
+    Vec3f v2;
+    Vec3f *pos;
+    Slot2A0 *slot;
+    f32 dist;
+    f32 dot;
+    f32 ang;
+    f32 cross;
+
+    pos = &arg0->pos;
+    dist = 0.0f;
+    if (pos->x < ovl0_D_800fd380) {
+        dist = ovl0_D_800fd380 - pos->x;
+    }
+    if (pos->x > ovl0_D_800fd384) {
+        dist = pos->x - ovl0_D_800fd384;
+    }
+    if (pos->z < ovl0_D_800fd388) {
+        dist = ovl0_D_800fd388 - pos->z;
+    }
+    if (pos->z > ovl0_D_800fd38c) {
+        dist = pos->z - ovl0_D_800fd38c;
+    }
+
+    slot = &D_80128bdc[arg0->unkB8];
+    v1.x = slot->unk0[0];
+    v1.y = slot->unkC[0];
+    v1.z = slot->unk18[0];
+
+    v2.x = 0.0f;
+    v2.z = 0.0f;
+    v2.y = -1.0f;
+
+    dot = func_80018960(&v1, &v2);
+    {
+        f32 tmp = func_80016ce0(dot) * 57.295780181884766f;
+        do {
+            do {
+                ang = fabsf(tmp);
+            } while (0);
+        } while (0);
+    }
+
+    if (dist > 0.0f) {
+        arg0->unk180 |= 2;
+        v1.x = D_801288b8.x - pos->x;
+        v1.y = D_801288b8.y - pos->y;
+        v1.z = D_801288b8.z - pos->z;
+        v1.y = 0.0f;
+        ovl0_func_8009b62c(&v1);
+        v2 = arg0->fwd;
+        v2.y = 0.0f;
+        ovl0_func_8009b62c(&v2);
+        dot = func_80018960(&v2, &v1);
+        cross = v1.x * v2.z - v1.z * v2.x;
+        if (dot < 0.9961946f && ang < 10.0f) {
+            f32 diff = 90.0f - func_80016ce0(dot) * 57.295780181884766f;
+            if (cross < 0.0f) {
+                arg0->unkD8 = diff * arg1;
+            } else {
+                arg0->unkD8 = -(diff * arg1);
+            }
+        }
+    } else {
+        arg0->unk180 &= ~2;
+    }
+}
+
+void ovl0_func_8009fb10(void) {
+    extern s32 ovl0_D_800fd330[];
+    extern u8 ovl0_D_800fd370[];
+    extern u8 D_80121710;
+
+    s32 i;
+
+    for (i = 0; i < 14; i++) {
+        ovl0_D_800fd370[i] = 0;
+    }
+    ovl0_D_800fd330[0] = (D_80121710 != 0xF) ? 0x104 : 0x28C;
+    ovl0_D_800fd330[1] = (D_80121710 != 0xF) ? 0x272 : 0x28C;
+    ovl0_D_800fd330[2] = (D_80121710 != 0xF) ? 0x134 : 0x28C;
+    ovl0_D_800fd330[3] = (D_80121710 != 0xF) ? 0x122 : 0x206;
+    ovl0_D_800fd330[4] = (D_80121710 != 0xF) ? 0x123 : 0x207;
+    ovl0_D_800fd330[5] = (D_80121710 != 0xF) ? 0x124 : 0x208;
+    ovl0_D_800fd330[6] = (D_80121710 != 0xF) ? 0x12B : 0x20F;
+    ovl0_D_800fd330[7] = (D_80121710 != 0xF) ? 0x12E : 0x212;
+    ovl0_D_800fd330[8] = (D_80121710 != 0xF) ? 0x12F : 0x213;
+    ovl0_D_800fd330[9] = (D_80121710 != 0xF) ? 0x12D : 0x211;
+    ovl0_D_800fd330[10] = (D_80121710 != 0xF) ? 0x130 : 0x214;
+    ovl0_D_800fd330[11] = (D_80121710 != 0xF) ? 0x131 : 0x28C;
+    ovl0_D_800fd330[12] = (D_80121710 != 0xF) ? 0x132 : 0x28C;
+    ovl0_D_800fd330[13] = (D_80121710 != 0xF) ? 0x133 : 0x28C;
+}
+
+void ovl0_func_8009fc40(void *arg0) {
+    extern s32 func_80003b60(void);
+    extern void func_8005b934(s32, u8, f32, u16);
+    extern u8 D_80121710;
+
+    f32 temp_f0;
+    f32 temp_f2;
+    f32 var_f0;
+    f32 var_f0_2;
+    s32 var_s0;
+
+    var_s0 = ovl0_D_800fb2a4;
+    if (!(ovl0_D_800fb2a0 > 0.0f) && !(((f32) (func_80003b60() & 0x3F) * 0.015625f) >= 0.5f)) {
+        while (var_s0 == ovl0_D_800fb2a4) {
+            if (D_80121710 != 0xF) {
+                var_s0 = ovl0_D_800fb270[(s32) ((f32) (func_80003b60() & 0x3F) / 10.666667f)];
+            } else {
+                var_s0 = ovl0_D_800fb288[(s32) ((f32) (func_80003b60() & 0x3F) / 10.666667f)];
+            }
+        }
+        switch (*(u16 *)((s8 *)(arg0) + (0xB4))) {
+        case 0:
+        case 1:
+        case 8:
+            if (ovl0_D_800fb2a8 == 1) {
+                if ((((f32) (func_80003b60() & 0x3F) * 0.015625f) < 0.2f) && (ovl0_D_800fb2a4 != 0x112) && (((*(f32 *)((s8 *)(arg0) + (0xC0))) / (*(f32 *)((s8 *)(arg0) + (0xC4)))) > 0.25f)) {
+                    var_s0 = 0x112;
+                    ovl0_D_800fb2a4 = 0x112;
+                    break;
+                }
+                if (((f32) (func_80003b60() & 0x3F) * 0.015625f) < 0.1f) {
+                    do {
+                        temp_f0 = (f32) (func_80003b60() & 0x3F) * 0.03125f;
+                        var_s0 = (s32)((D_80121710 != 0xF) ? (temp_f0 + 265.0f) : (temp_f0 + 652.0f));
+                    } while (var_s0 == ovl0_D_800fb2a4);
+                    if ((var_s0 != ovl0_D_800fb2a4) && (var_s0 != 0x28C)) {
+                        func_8005b934(var_s0, 0x73, 0.0f, 0);
+                        ovl0_D_800fb2a4 = var_s0;
+                        ovl0_D_800fb2a0 = 5.0f;
+                    }
+                    ovl0_D_800fb2a4 = var_s0;
+                    temp_f2 = (f32) (func_80003b60() & 0x3F) * 0.03125f;
+                    if (D_80121710 != 0xF) {
+                        var_f0_2 = temp_f2 + 620.0f;
+                    } else {
+                        var_f0_2 = temp_f2 + 652.0f;
+                    }
+                    var_s0 = (s32) var_f0_2;
+                    break;
+                } else if (((f32) (func_80003b60() & 0x3F) * 0.015625f) < 0.1f) {
+                    var_s0 = 0x28C;
+                    if (D_80121710 != 0xF) {
+                        var_s0 = 0x102;
+                    }
+                    ovl0_D_800fb2a4 = var_s0;
+                    break;
+                }
+                break;
+            }
+        default:
+            ovl0_D_800fb2a4 = var_s0;
+            break;
+        }
+        func_8005b934(var_s0, 0x73, 0.0f, 1);
+        ovl0_D_800fb2a0 = 5.0f;
+    }
+}
+
+#define PLAY_RUMBLE(s, prio_val) \
+    do { \
+        s32 prio = (prio_val); \
+        if ((D_80121720 & 0x60) == 0 && ovl0_D_800fe610 == 0) { \
+            if ((s)->rumble_prio <= prio || get_pad_record_active_flag((u8)(s)->player) == 0) { \
+                if ((s)->rumble_handle != -1) { \
+                    func_800032d8((s)->rumble_handle); \
+                } \
+                (s)->rumble_handle = pad_press_record_author((u8)(s)->player, &ovl0_D_800fd7c0[prio]); \
+                if ((s)->rumble_handle != -1) { \
+                    (s)->rumble_prio = prio; \
+                } \
+            } \
+        } \
+    } while (0)
+void ovl0_func_8009ffd8(CraftSlot *arg0, f32 arg1) {
+    extern u8 get_pad_record_active_flag(u8);
+    extern void func_800032d8(s32);
+    extern s32 pad_press_record_author(u8, RumbleRec *);
+    extern u32 D_80121720;
+    extern RumbleRec ovl0_D_800fd7c0[];
+
+    f32 len;
+
+    arg0->pos.x += arg0->impulse.x * arg1;
+    arg0->pos.y += arg0->impulse.y * arg1;
+    arg0->pos.z += arg0->impulse.z * arg1;
+
+    if (arg0->impulse.x != 0.0f || arg0->impulse.y != 0.0f || arg0->impulse.z != 0.0f) {
+        len = func_800188a4(&arg0->impulse);
+        if (len < 10.0f) {
+            PLAY_RUMBLE(arg0, 3);
+        } else if (len < 20.0f) {
+            PLAY_RUMBLE(arg0, 2);
+        } else {
+            PLAY_RUMBLE(arg0, 1);
+        }
+    }
+    arg0->impulse.x = arg0->impulse.y = arg0->impulse.z = 0.0f;
+}
+
+void ovl0_func_800a0238(ObjA0238 *arg0) {
+    extern s32 func_8005e338(f32, f32, void *);
+    extern void func_800864bc(void *, void *, void *, f32, f32, s32, s32, s32, s32);
+    extern CraftSlot_u5 D_80128988[];
+    extern s32 D_80128c28;
+
+    s32 surf;
+
+    if (arg0->flag24C != 0) {
+        return;
+    }
+    if (ovl0_D_800fe610 != 0) {
+        return;
+    }
+    if ((D_80128988[arg0->craft_idx].flags & 1) == 0) {
+        return;
+    }
+    arg0->flag24C = 1;
+    surf = func_8005e338(arg0->pos_x, arg0->pos_z, &D_80128c28);
+    switch (surf) {
+        case 0:
+        default:
+            func_800864bc(arg0->unk208, &arg0->pos_x, &arg0->vel_x, 18.0f, 0.6f, 15, 125, 125, 80);
+            break;
+        case 1:
+            func_800864bc(arg0->unk208, &arg0->pos_x, &arg0->vel_x, 18.0f, 0.6f, 15, 126, 125, 80);
+            break;
+    }
+}
+
+void ovl0_func_800a0334(CraftVars *cv, f32 dt, f32 *pitch, f32 *yaw, f32 *roll, u8 *autoPitch, u8 *autoLevel) {
+    extern PlayerCraft D_80128988[];
+    extern u8 D_80128c28[];
+    extern f32 ovl0_D_800fd9c8;
+    extern void func_800868bc(void *);
+    extern f32 func_8005c7e0(f32, f32, void *, s32);
+    extern void func_800188d0(Vec3f *);
+    extern f32 func_80018960(Vec3f *, Vec3f *);
+    extern void func_800183d4(Quat *, Vec3f *, f32);
+    extern void func_8001721c(Quat *, Vec3f *, Vec3f *);
+
+    WorldHit ground[2];
+    f32 gp[2];
+    f32 gr[2];
+    Vec3f oldFwd;
+    Vec3f probePos;
+    Vec3f axis;
+    Quat q;
+    Vec3f zero;
+    f32 sfxSize;
+    f32 sfxScale;
+    f32 scrapeHeight;
+    f32 clearance;
+    f32 groundAhead;
+    f32 ceiling;
+    f32 floorAlt;
+    f32 t;
+
+    func_80007ff0(&zero, 0, sizeof(Vec3f));
+    if (cv->scrapeActive != 0) {
+        if (ovl0_D_800fe610 == 0 && (D_80128988[cv->player].flags & 1)) {
+            func_80086958(&cv->emitter, &cv->pos, &cv->fwd, 0x7D);
+        }
+    }
+
+    clearance = func_8005c7e0(cv->pos.x, cv->pos.z, D_80128c28, 0) - cv->pos.y;
+    sfxSize = 0.4f;
+    sfxScale = 0.7f;
+    scrapeHeight = 0.2f;
+
+    switch (cv->craftType) {
+    case 0:
+    case 1:
+        break;
+    case 2:
+        sfxSize = 0.2f;
+        break;
+    case 3:
+        scrapeHeight = 0.3f;
+        break;
+    case 4:
+        scrapeHeight = 0.25f;
+        sfxSize = -0.2f;
+        sfxScale = 0.2f;
+        if (clearance < scrapeHeight) {
+            if (D_801298ec->mode != 3) {
+                func_8006bd80(cv->objId, &cv->pos, sfxSize, 4.0f, -85.0f, 0.05f, 0.2f, &zero, sfxScale);
+            }
+            ovl0_func_800a0238(cv);
+        } else {
+            if (cv->scrapeActive != 0) {
+                cv->scrapeActive = 0;
+                func_800868bc(&cv->emitter);
+            }
+        }
+        scrapeHeight = -10.0f;
+        break;
+    case 5:
+        scrapeHeight = 0.4f;
+        sfxSize = 1.0f;
+        sfxScale = 1.8f;
+        break;
+    case 6:
+        sfxSize = 0.2f;
+        sfxScale = 0.5f;
+        break;
+    case 7:
+        sfxSize = 0.5f;
+        scrapeHeight = 0.4f;
+        sfxScale = 1.0f;
+        break;
+    case 8:
+        sfxSize = 0.2f;
+        sfxScale = 0.2f;
+        break;
+    }
+
+    if (clearance < scrapeHeight) {
+        if (D_801298ec->mode != 3) {
+            func_8006bd80(cv->objId, &cv->pos, sfxSize, 10.0f, 60.0f, 0.2f, 0.5f, &zero, sfxScale);
+        }
+        ovl0_func_800a0238(cv);
+    } else {
+        if (cv->scrapeActive != 0) {
+            cv->scrapeActive = 0;
+            func_800868bc(&cv->emitter);
+        }
+    }
+
+    {
+        s32 ct = cv->craftType;
+        if (ct < 5) {
+            if (ct >= 3) {
+            t = cv->speed * dt;
+            probePos.x = cv->pos.x + cv->fwd.x * t;
+            probePos.y = cv->pos.y + cv->fwd.y * t;
+            probePos.z = cv->pos.z + cv->fwd.z * t;
+            groundAhead = -func_8005cbd0(probePos.x, probePos.z, D_80128c28, &ground[0]);
+            ceiling = cv->hoverHeight + groundAhead;
+            floorAlt = -ovl0_D_800fd394;
+            if (ceiling > -ovl0_D_800fd390) {
+                ceiling = -ovl0_D_800fd390;
+            }
+            cv->altitude = -cv->pos.y;
+            t = cv->speed * dt * 10.0f;
+            probePos.x = cv->pos.x + cv->fwd.x * t;
+            probePos.y = cv->pos.y + cv->fwd.y * t;
+            probePos.z = cv->pos.z + cv->fwd.z * t;
+            func_8005cbd0(probePos.x, probePos.z, D_80128c28, &ground[1]);
+        } else {
+            goto flying_alt;
+        }
+    } else {
+flying_alt:
+        cv->altitude = -cv->pos.y;
+        floorAlt = -ovl0_D_800fd394;
+        ceiling = -ovl0_D_800fd390;
+    }
+    }
+
+    if (cv->altitude >= ceiling - 2.5f) {
+        if (cv->altitude < ceiling) {
+            t = 1.0f - (cv->altitude - (ceiling - 2.5f)) / 2.5f;
+        } else {
+            t = 0.0f;
+        }
+        if (cv->fwd.y < 0.0f && cv->speed > 0.0f) {
+            oldFwd = cv->fwd;
+            cv->fwd.y *= t;
+            func_800188d0(&cv->fwd);
+            func_80013f98(&axis, &oldFwd, &cv->fwd);
+            func_800183d4(&q, &axis, func_80017de4(func_80018960(&oldFwd, &cv->fwd)) * 57.2957763671875f);
+            func_8001721c(&q, &oldFwd, &cv->fwd);
+            oldFwd = cv->up;
+            func_8001721c(&q, &oldFwd, &cv->up);
+            *pitch *= t;
+            if (cv->pitchRate < 0.0f) {
+                cv->pitchRate *= t;
+            }
+        }
+        if (t == 0.0f) {
+            cv->pos.y += (cv->altitude - ceiling) * 0.5f;
+        }
+    } else if (cv->craftType == 3 || cv->craftType == 4) {
+        f32 above = -groundAhead - cv->pos.y;
+        f32 far;
+        f32 near;
+        if (cv->craftType == 4) {
+            far = 0.5f;
+            near = 0.25f;
+        } else {
+            far = 0.7f;
+            near = 0.35f;
+        }
+        if (above <= far) {
+            if (above > near) {
+                t = (far - above) / (far - near);
+            } else {
+                t = 1.0f;
+            }
+            if (cv->groundNormalValid != 0) {
+                u32 i;
+                for (i = 0; i < 2; i++) {
+                    if (cv->groundNormal[i].x < ground[i].normal.x) {
+                        cv->groundNormal[i].x += dt * 0.5f;
+                        if (cv->groundNormal[i].x > ground[i].normal.x) {
+                            cv->groundNormal[i].x = ground[i].normal.x;
+                        }
+                    } else if (cv->groundNormal[i].x > ground[i].normal.x) {
+                        cv->groundNormal[i].x -= dt * 0.5f;
+                        if (cv->groundNormal[i].x < ground[i].normal.x) {
+                            cv->groundNormal[i].x = ground[i].normal.x;
+                        }
+                    }
+                    if (cv->groundNormal[i].y < ground[i].normal.y) {
+                        cv->groundNormal[i].y += dt * 0.5f;
+                        if (cv->groundNormal[i].y > ground[i].normal.y) {
+                            cv->groundNormal[i].y = ground[i].normal.y;
+                        }
+                    } else if (cv->groundNormal[i].y > ground[i].normal.y) {
+                        cv->groundNormal[i].y -= dt * 0.5f;
+                        if (cv->groundNormal[i].y < ground[i].normal.y) {
+                            cv->groundNormal[i].y = ground[i].normal.y;
+                        }
+                    }
+                    if (cv->groundNormal[i].z < ground[i].normal.z) {
+                        cv->groundNormal[i].z += dt * 0.5f;
+                        if (cv->groundNormal[i].z > ground[i].normal.z) {
+                            cv->groundNormal[i].z = ground[i].normal.z;
+                        }
+                    } else if (cv->groundNormal[i].z > ground[i].normal.z) {
+                        cv->groundNormal[i].z -= dt * 0.5f;
+                        if (cv->groundNormal[i].z < ground[i].normal.z) {
+                            cv->groundNormal[i].z = ground[i].normal.z;
+                        }
+                    }
+                    func_800188d0(&cv->groundNormal[i]);
+                }
+            } else {
+                cv->groundNormal[0] = ground[0].normal;
+                cv->groundNormal[1] = ground[1].normal;
+                cv->groundNormalValid = 1;
+            }
+            {
+                f32 tmp;
+                oldFwd.x = __sinf(*yaw * -0.01745329238474369f);
+                oldFwd.y = 0.0f;
+                oldFwd.z = __cosf(*yaw * -0.01745329238474369f);
+                gp[0] = -func_80016ce0(func_80018960(&cv->groundNormal[0], &oldFwd)) * 57.2957763671875f;
+                gp[1] = -func_80016ce0(func_80018960(&cv->groundNormal[1], &oldFwd)) * 57.2957763671875f;
+                tmp = oldFwd.z;
+                oldFwd.z = -oldFwd.x;
+                oldFwd.x = tmp;
+                gr[0] = -func_80016ce0(func_80018960(&cv->groundNormal[0], &oldFwd)) * 57.2957763671875f;
+                gr[1] = -func_80016ce0(func_80018960(&cv->groundNormal[1], &oldFwd)) * 57.2957763671875f;
+                gp[0] = gp[0] * 0.6f + gp[1] * 0.4f;
+                gr[0] = -(gr[0] * 0.6f + gr[1] * 0.4f);
+            }
+            if (cv->pitchRate > 0.0f) {
+                cv->pitchRate = 0.0f;
+            }
+            if (ovl0_D_800fd9cc < -0.2f) {
+                ovl0_D_800fd85c = 0.0f;
+            } else {
+                if (ovl0_D_800fd85c != t) {
+                    if (ovl0_D_800fd85c < t) {
+                        ovl0_D_800fd85c += dt * 1.25f;
+                        if (ovl0_D_800fd85c > t) {
+                            ovl0_D_800fd85c = t;
+                        }
+                    } else {
+                        ovl0_D_800fd85c -= dt * 1.25f;
+                        if (ovl0_D_800fd85c < t) {
+                            ovl0_D_800fd85c = t;
+                        }
+                    }
+                }
+                *autoPitch = 0;
+                *pitch = (1.0f - ovl0_D_800fd85c) * *pitch + gp[0] * ovl0_D_800fd85c;
+            }
+            if (fabs((f64)ovl0_D_800fd9c8) > (f64)0.2f) {
+                ovl0_D_800fd860 = 0.0f;
+            } else {
+                if (ovl0_D_800fd860 != t) {
+                    if (ovl0_D_800fd860 < t) {
+                        ovl0_D_800fd860 += dt;
+                        if (ovl0_D_800fd860 > t) {
+                            ovl0_D_800fd860 = t;
+                        }
+                    } else {
+                        ovl0_D_800fd860 -= dt;
+                        if (ovl0_D_800fd860 < t) {
+                            ovl0_D_800fd860 = t;
+                        }
+                    }
+                }
+                *autoLevel = 0;
+                *roll = (1.0f - ovl0_D_800fd860) * *roll + gr[0] * ovl0_D_800fd860;
+            }
+            if (t == 1.0f) {
+                cv->pos.y -= (near - above) * 0.5f;
+            }
+        }
+    } else if (D_80121740 != 10) {
+        if (cv->altitude < floorAlt - 2.5f) {
+            if (cv->altitude < floorAlt) {
+                t = 1.0f - (floorAlt - cv->altitude) / 2.5f;
+            } else {
+                t = 0.0f;
+            }
+            if (cv->fwd.y > 0.0f && cv->speed > 0.0f) {
+                oldFwd = cv->fwd;
+                cv->fwd.y *= t;
+                func_800188d0(&cv->fwd);
+                func_80013f98(&axis, &oldFwd, &cv->fwd);
+                func_800183d4(&q, &axis, func_80017de4(func_80018960(&oldFwd, &cv->fwd)) * 57.2957763671875f);
+                func_8001721c(&q, &oldFwd, &cv->fwd);
+                oldFwd = cv->up;
+                func_8001721c(&q, &oldFwd, &cv->up);
+                *pitch *= t;
+                if (cv->pitchRate > 0.0f) {
+                    cv->pitchRate *= t;
+                }
+            }
+            if (t == 0.0f) {
+                cv->pos.y -= (cv->altitude - floorAlt) * 0.5f;
+            }
+        }
+    } else {
+        if (cv->altitude < floorAlt + 2.5f) {
+            if (cv->altitude > floorAlt) {
+                t = (cv->altitude - floorAlt) / 2.5f;
+            } else {
+                t = 0.0f;
+            }
+            if (cv->fwd.y > 0.0f && cv->speed > 0.0f) {
+                oldFwd = cv->fwd;
+                cv->fwd.y *= t;
+                func_800188d0(&cv->fwd);
+                func_80013f98(&axis, &oldFwd, &cv->fwd);
+                func_800183d4(&q, &axis, func_80017de4(func_80018960(&oldFwd, &cv->fwd)) * 57.2957763671875f);
+                func_8001721c(&q, &oldFwd, &cv->fwd);
+                oldFwd = cv->up;
+                func_8001721c(&q, &oldFwd, &cv->up);
+                *pitch *= t;
+                if (cv->pitchRate > 0.0f) {
+                    cv->pitchRate *= t;
+                }
+            }
+            if (t == 0.0f) {
+                cv->pos.y -= (floorAlt - cv->altitude) * 0.5f;
+            }
+        }
+    }
+
+    D_80128988[cv->player].orient_t.x = cv->pos.x;
+    D_80128988[cv->player].orient_t.y = cv->pos.y;
+    D_80128988[cv->player].orient_t.z = cv->pos.z;
+}
+
+NodeA1148 *ovl0_func_800a1148(Vec3f *arg0) {
+    Vec3f diff;
+    f32 best_dist = 10000000.0f;
+    NodeA1148 *best = NULL;
+    u32 i;
+    NodeA1148 *node;
+    f32 d;
+
+    for (i = 0; i < D_801281a8->count; i++) {
+        node = D_801281a8->items[i];
+        if (node->type == 2) {
+            if ((node->f60 == 0 || D_80129470[node->f60 - 1] != 0) &&
+                (node->f64 == 0 || D_80128c30[node->f64 - 1] >= node->f68)) {
+                diff.x = arg0->x - node->pos.x;
+                diff.y = arg0->y - node->pos.y;
+                diff.z = arg0->z - node->pos.z;
+                d = func_800188a4(&diff);
+                if (d < best_dist) {
+                    best_dist = d;
+                    best = node;
+                }
+            }
+        }
+    }
+    return best;
+}
+
+void ovl0_func_800a12a0(CraftObj *arg0, s32 arg1) {
+    extern f32 func_8005c7e0(f32, f32, s32 *, s32);
+    extern void ovl0_func_8009ae20(OrientSlot *, Vec3f *, f32 *);
+    extern void ovl0_func_8009b84c(OrientSlot *, f32, f32, f32);
+    extern OrientSlot D_80128bdc[];
+    extern s32 D_80128c28;
+
+    Vec3f rot;
+    SpawnNode *node;
+
+    if (arg1 == 0 || (node = ovl0_func_800a1148(arg1)) == NULL) {
+        SpawnNode *node2 = func_8003eed8("player_StartPosition");
+        if (node2 != NULL) {
+            arg0->pos.x = node2->pos.x;
+            arg0->pos.y = node2->pos.y;
+            arg0->pos.z = node2->pos.z;
+            rot = node2->rot;
+            ovl0_D_800fd380 = D_80127990.min_x + node2->margin;
+            ovl0_D_800fd384 = D_80127990.max_x - node2->margin;
+            ovl0_D_800fd388 = D_80127990.min_z + node2->margin;
+            ovl0_D_800fd38c = D_80127990.max_z - node2->margin;
+            if (node2->min_y < node2->max_y) {
+                ovl0_D_800fd390 = node2->min_y;
+                ovl0_D_800fd394 = node2->max_y;
+            } else {
+                ovl0_D_800fd390 = -15.0f;
+                ovl0_D_800fd394 = 15.0f;
+            }
+        } else {
+            arg0->pos.x = D_80127990.min_x + (D_80127990.max_x - D_80127990.min_x) * 0.5f;
+            arg0->pos.z = D_80127990.min_z + (D_80127990.max_z - D_80127990.min_z) * 0.5f;
+            arg0->pos.y = func_8005c7e0(arg0->pos.x, arg0->pos.z, &D_80128c28, 0) - 10.0f;
+            rot.x = 0.0f;
+            rot.y = 0.0f;
+            rot.z = 1.0f;
+            ovl0_D_800fd380 = D_80127990.min_x + 15.0f;
+            ovl0_D_800fd384 = D_80127990.max_x - 15.0f;
+            ovl0_D_800fd388 = D_80127990.min_z + 15.0f;
+            ovl0_D_800fd38c = D_80127990.max_z - 15.0f;
+            ovl0_D_800fd390 = -15.0f;
+            ovl0_D_800fd394 = 15.0f;
+        }
+    } else {
+        arg0->pos.x = node->pos.x;
+        arg0->pos.y = node->pos.y;
+        arg0->pos.z = node->pos.z;
+        rot = node->rot;
+    }
+    ovl0_func_8009b84c(&D_80128bdc[arg0->player], 0.0f, 0.0f, 0.0f);
+    func_80017edc(&D_80128bdc[arg0->player], rot.x);
+    func_80017f78(&D_80128bdc[arg0->player], rot.y);
+    func_80018014(&D_80128bdc[arg0->player], rot.z);
+    D_80128bdc[arg0->player].pos.x = arg0->pos.x;
+    D_80128bdc[arg0->player].pos.y = arg0->pos.y;
+    D_80128bdc[arg0->player].pos.z = arg0->pos.z;
+    func_80051578(&arg0->pos, &D_80128bdc[arg0->player]);
+    ovl0_func_8009ae20(&D_80128bdc[arg0->player], &rot, &arg0->unkCC);
+    ovl0_func_800e45a0(func_8003750c(arg0->obj_id));
+}
+
+static __inline__ void play_force(CraftSlot_u9 *arg0, s32 eff) {
+    extern s32 pad_press_record_author(u8, void *);
+    extern void func_800032d8(s32);
+    extern u8 get_pad_record_active_flag(u8);
+    extern s32 ovl0_D_800fd7c0[];
+    extern s32 D_80121720[1];
+
+    if ((D_80121720[0] & 0x60) == 0 && ovl0_D_800fe610 == 0 &&
+        (arg0->pad_rec_prio <= eff || !get_pad_record_active_flag(arg0->player))) {
+        if (arg0->pad_rec != -1) {
+            func_800032d8(arg0->pad_rec);
+        }
+        arg0->pad_rec = pad_press_record_author(arg0->player, (u8 *)ovl0_D_800fd7c0 + eff * 12);
+        if (arg0->pad_rec != -1) {
+            arg0->pad_rec_prio = eff;
+        }
+    }
+}
+
+void ovl0_func_800a1638(CraftSlot_u9 *arg0, u8 arg1) {
+    extern s32 func_80003b60(void);
+    extern u16 func_800359c8(s32);
+    extern void func_80036144(u16);
+    extern void func_80036498(u16);
+    extern u16 func_800375e8(u16);
+    extern void func_80058ba0(Vec3f *, f32);
+    extern f32 func_8005c7e0(f32, f32, s32 *, GroundInfo *);
+    extern s32 func_8005e338(f32, f32, s32 *);
+    extern void func_800868bc(s32 *);
+    extern PlayerEntry D_80128988[];
+    extern s32 D_80128c28;
+    extern PlayerView D_801298e8[];
+
+    Vec3f diff;
+    Vec3f v;
+    Vec3f p;
+    Color4 color = { 0x9C, 0x52, 0x10, 0xFF };
+    GroundInfo ground;
+    u16 flags = D_80128988[arg0->player].craft.status_flags;
+
+    if ((flags & 0x10) != 0) {
+        return;
+    }
+    if ((flags & 0x20) == 0) {
+        CamState_u9 *cam;
+        f32 dist;
+        s32 i;
+        s32 count;
+
+        ovl0_func_800edcc8();
+        ovl0_func_8009e608();
+        if (arg0->attached_list != 0xFFFF) {
+            u16 id;
+            while ((id = func_800375e8(arg0->attached_list)) != 0xFFFF) {
+                func_80036144(id);
+            }
+            func_80036498(arg0->attached_list);
+            arg0->attached_list = 0xFFFF;
+        }
+        if (arg0->snd_active != 0) {
+            arg0->snd_active = 0;
+            func_800868bc(&arg0->snd_handle);
+        }
+        arg0->attached_list = func_800359c8(0);
+        func_8005c7e0(arg0->pos.x, arg0->pos.z, &D_80128c28, &ground);
+        if (ground.y <= arg0->pos.y) {
+            arg0->pos.y = ground.y - 0.125f;
+        }
+        arg0->vel_y = 0;
+        ovl0_D_800fe60c |= 0x100;
+        arg0->status_flags = (arg0->status_flags & 0xFFF6) | 0x190;
+        arg0->timer = 0.5f;
+        ovl0_func_800e4590(func_8003750c(arg0->obj_id));
+        arg0->roll_rate = 0;
+        cam = D_801298e8[arg0->player].cam;
+        diff.x = arg0->pos.x - cam->pos.x;
+        diff.y = arg0->pos.y - cam->pos.y;
+        diff.z = arg0->pos.z - cam->pos.z;
+        dist = func_800188a4(&diff);
+        if (D_801298e8[arg0->player].cam->mode == 3 ||
+            ((cam->flags & 0x10) == 0 && cam->mode == 2 && dist < 0.75f)) {
+            func_80048958(arg0);
+        } else if (cam != &D_801295f8[arg0->player]) {
+            if ((cam->flags & 0x10) == 0) {
+                func_80048958(arg0);
+            } else if (cam->unk2 != 4 || cam->unkC0 != &D_801295f8[arg0->player]) {
+                func_80048958(arg0);
+            }
+        }
+        arg0->unkC0 = 0;
+        play_force(arg0, 0xC);
+        func_8005c7e0(arg0->pos.x, arg0->pos.z, &D_80128c28, &ground);
+        if (ground.y <= arg0->pos.y) {
+            arg0->pos.y = ground.y - 0.125f;
+        }
+        if (arg0->snd_active != 0) {
+            arg0->snd_active = 0;
+            func_800868bc(&arg0->snd_handle);
+        }
+        if (arg1 == 1 && func_8005e338(arg0->pos.x, arg0->pos.z, &D_80128c28) == 1) {
+            func_8006c388(&arg0->pos, 0.2f, 2.0f, 2.0f, 4.0f, 1.0f);
+        } else {
+            func_8006c17c(&arg0->pos, arg0->obj_id, 1.875f, 5.625f, 0.2f);
+            func_80067184(0x8002, &arg0->pos, NULL, NULL, 0.1875f, 1.875f, 1.0f, 0.6f);
+            func_80067184(0x8001, &arg0->pos, NULL, &color, 0.1875f, 1.875f, 1.0f, 0.4f);
+            count = ((s16)func_80003b60() % 3) + 2;
+            for (i = 0; i < count; i++) {
+                f32 r = fabsf(((f32)(func_80003b60() & 0x7F) - 64.0f) / 21.333334f + 1.0f);
+                func_80058ba0(&arg0->pos, r);
+            }
+        }
+        count = ((s16)func_80003b60() % 5) + 10;
+        for (i = 0; i < count; i++) {
+            f32 a;
+            f32 b;
+            f32 c;
+            func_80066b2c(&p, &v, 2.0f, 0x3C, 0, 0);
+            func_80066e00(&v, 3.0f, 4.0f);
+            a = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 12.8f)) + 12.0);
+            b = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 128.0f)) + 0.5);
+            c = (f32)(fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) / 320.0f)) + (f64)0.2f);
+            func_80066e84(&arg0->pos, &v, a, b, c);
+        }
+    }
+}
+
+void ovl0_func_800a1cb4(CraftSlot_u10 *arg0) {
+    extern s32 pad_press_record_author(u8, void *);
+    extern void func_800032d8(s32);
+    extern u8 get_pad_record_active_flag(u8);
+    extern s32 func_80003b60(void);
+    extern f32 func_80018960(Vec3f *, Vec3f *);
+    extern void func_8005b934(s32, u8, f32, u16);
+    extern void func_800868bc(s32 *);
+    extern void ovl0_func_8009b62c(Vec3f *);
+    extern s32 ovl0_D_800fd7c0[];
+    extern u8 D_80121710;
+    extern s32 D_80121720;
+    extern PlayerEntry_u10 D_80128988[];
+
+    Vec3f horiz;
+    Vec3f fwd;
+    u16 flags = D_80128988[arg0->player].craft.status_flags;
+
+    if ((flags & 8) != 0) {
+        return;
+    }
+    if ((flags & 0x10) != 0) {
+        return;
+    }
+    if ((flags & 0x20) == 0) {
+        f32 *ob = D_80128988[0].craft.orient;
+        u16 fire_id;
+        horiz.x = ((f32 *)((u8 *)ob + arg0->player * sizeof(PlayerEntry_u10)))[2];
+        horiz.y = ((f32 *)((u8 *)ob + arg0->player * sizeof(PlayerEntry_u10)))[5];
+        horiz.z = ((f32 *)((u8 *)ob + arg0->player * sizeof(PlayerEntry_u10)))[8];
+        horiz.y = 0.0f;
+        ovl0_func_8009b62c(&horiz);
+        fwd.x = ((f32 *)((u8 *)ob + arg0->player * sizeof(PlayerEntry_u10)))[2];
+        fwd.y = ((f32 *)((u8 *)ob + arg0->player * sizeof(PlayerEntry_u10)))[5];
+        fwd.z = ((f32 *)((u8 *)ob + arg0->player * sizeof(PlayerEntry_u10)))[8];
+        if (90.0f - func_80016ce0(func_80018960(&horiz, &fwd)) * 57.29578f > 60.0f &&
+            D_80128988[arg0->player].craft.orient[5] < 0.0f) {
+            s32 r;
+            ovl0_func_800a1638(arg0, 0);
+            r = func_80003b60() & 3;
+            if (r >= 3) {
+                r = 2;
+            }
+            func_8005b934(D_80121710 != 0xF ? r + 0x116 : r + 0x1FE, 0x73, 0.0f, 0x30);
+            return;
+        }
+        ovl0_func_800edcc8();
+        ovl0_func_8009e608();
+        ovl0_D_800fe60c |= 0x100;
+        arg0->status_flags = (arg0->status_flags & ~1) | 8;
+        if ((f32)(func_80003b60() & 0x3F) / 64.0f < 0.5f) {
+            arg0->unk140 = -60.0f;
+        } else {
+            arg0->unk140 = 60.0f;
+        }
+        arg0->unkC0 = 0;
+        {
+            s32 r = func_80003b60() & 3;
+            if (r >= 3) {
+                r = 2;
+            }
+            func_8005b934(D_80121710 != 0xF ? r + 0x116 : r + 0x1FE, 0x73, 0.0f, 0x30);
+        }
+        arg0->unk18C = 6.0f;
+        func_80048cd0(arg0);
+        fire_id = func_80063f90(arg0->obj_id, &arg0->pos, 1.0f, 20.0f, 3.0f);
+        if (fire_id != 0xFFFF) {
+            func_80035a54(arg0->unk1CC, func_8003750c(fire_id));
+        }
+        ovl0_func_800e4590(func_8003750c(arg0->obj_id));
+        {
+            s32 eff = 0xB;
+            if ((D_80121720 & 0x60) == 0 && ovl0_D_800fe610 == 0 &&
+                (arg0->pad_rec_prio <= eff || !get_pad_record_active_flag(arg0->player))) {
+                if (arg0->pad_rec != -1) {
+                    func_800032d8(arg0->pad_rec);
+                }
+                arg0->pad_rec = pad_press_record_author(arg0->player, (u8 *)ovl0_D_800fd7c0 + eff * 12);
+                if (arg0->pad_rec != -1) {
+                    arg0->pad_rec_prio = eff;
+                }
+            }
+        }
+        if (arg0->snd_active != 0) {
+            arg0->snd_active = 0;
+            func_800868bc(&arg0->snd_handle);
+        }
+    }
+}
+
+static __inline__ void set_sc(Mat3x4 *m, f32 s) {
+    extern void func_800180f0(Mat3x4 *, f32, f32, f32);
+
+    func_800180f0(m, s, s, s);
+}
+
+void ovl0_func_800a2080(CraftObj_u11 *arg0, f32 arg1) {
+    extern void func_80013c14(OrientSlot *, Mat3x4 *, s32);
+    extern void func_8001721c(Quat_u11 *, Vec3f *, Vec3f *);
+    extern void func_800183d4(Quat_u11 *, Vec3f *, f32);
+    extern f32 func_800188d0(Vec3f *);
+    extern void func_800513b0(OrientSlot *, Vec3f *, f32);
+    extern void func_80051770(Vec3f *);
+    extern s32 func_8005e338(f32, f32, s32 *);
+    extern void func_80061124(Vec3f *, f32, f32, s32);
+    extern void func_800864bc(void *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
+    extern void ovl0_func_8009ae20(OrientSlot *, Vec3f *, Vec3f *);
+    extern void ovl0_func_8009b62c(Vec3f *);
+    extern void ovl0_func_8009b6bc(Vec3f *, Vec3f *, f32, Vec3f *);
+    extern u8 ovl0_func_800f0ad0(CraftObj_u11 *, f32, f32 *, f32 *, f32 *, u8 *);
+    extern OrientSlot D_80128bdc[];
+    extern s32 D_80128c28;
+
+    Quat_u11 q;
+    Vec3f tmp_eul;
+    Mat3x4 scale;
+    u8 hit_ground;
+    OrientSlot *orient = &D_80128bdc[arg0->player];
+    OrientSlot *o2;
+
+    if (arg0->fwd.y < 0.0f) {
+        arg0->fwd.y += arg1 * 0.5f;
+    } else {
+        arg0->fwd.y += arg1 * 0.25f;
+    }
+    if (arg0->fwd.y > 0.5f) {
+        arg0->fwd.y = 0.5f;
+    }
+    ovl0_func_8009b62c(&arg0->fwd);
+    func_800183d4(&q, &arg0->fwd, arg0->roll_rate * arg1);
+    func_8001721c(&q, &arg0->up, &arg0->up);
+    ovl0_func_8009b62c(&arg0->up);
+    func_80051770(&arg0->pos);
+    func_800513b0(orient, &arg0->pos, 1.0f);
+    arg0->vel.x = arg0->speed * arg0->fwd.x;
+    arg0->vel.y = arg0->speed * arg0->fwd.y;
+    arg0->vel.z = arg0->speed * arg0->fwd.z;
+    arg0->speed *= 1.01f;
+    ovl0_func_8009b6bc(&arg0->pos, &arg0->pos, arg1, &arg0->vel);
+    orient->pos.x = arg0->pos.x;
+    orient->pos.y = arg0->pos.y;
+    orient->pos.z = arg0->pos.z;
+    ovl0_func_8009ae20(orient, &tmp_eul, &arg0->eul);
+    func_80051578(&arg0->pos, orient);
+    if (arg0->timer > 0.0f) {
+        arg0->timer -= arg1;
+        if (arg0->timer < 0.0f) {
+            arg0->timer = 0.0f;
+            ovl0_func_800a1638(arg0, 0);
+        }
+    }
+    ovl0_func_8009ffd8(arg0, arg1);
+    switch (ovl0_func_800f0ad0(arg0, arg1, &arg0->eul.x, &arg0->eul.y, &arg0->eul.z, &hit_ground)) {
+    case 1:
+        if (hit_ground == 0) {
+            func_800864bc(NULL, &arg0->pos, &arg0->vel, 20.0f, 0.2f, 0, 0x3D, 0x7A, 0x28);
+        } else {
+            func_800864bc(NULL, &arg0->pos, &arg0->vel, 24.0f, 0.2f, 0, 0xB, 0x73, 0x28);
+            if (func_8005e338(arg0->pos.x, arg0->pos.z, &D_80128c28) != 1) {
+                arg0->fwd.y = 0.0f;
+                func_800188d0(&arg0->fwd);
+                arg0->up.x = 0.0f;
+                arg0->up.y = 1.0f;
+                arg0->up.z = 0.0f;
+                func_80051770(&arg0->pos);
+                func_800513b0(&D_80128bdc[arg0->player], &arg0->pos, 1.0f);
+                func_80061124(&arg0->pos, 0.375f, 0.46875f, 0xC);
+            }
+        }
+        ovl0_func_800a1638(arg0, hit_ground);
+        break;
+    case 2:
+        if (hit_ground == 0) {
+            func_800864bc(NULL, &arg0->pos, &arg0->vel, 20.0f, 0.2f, 0, 0x3D, 0x7A, 0x28);
+        } else {
+            func_800864bc(NULL, &arg0->pos, &arg0->vel, 24.0f, 0.2f, 0, 0xB, 0x73, 0x28);
+            if (func_8005e338(arg0->pos.x, arg0->pos.z, &D_80128c28) != 1) {
+                arg0->fwd.y = 0.0f;
+                func_800188d0(&arg0->fwd);
+                arg0->up.x = 0.0f;
+                arg0->up.y = 1.0f;
+                arg0->up.z = 0.0f;
+                func_80051770(&arg0->pos);
+                func_800513b0(&D_80128bdc[arg0->player], &arg0->pos, 1.0f);
+                func_80061124(&arg0->pos, 0.375f, 0.46875f, 0xC);
+            }
+        }
+        ovl0_func_800a1638(arg0, hit_ground);
+        func_80051770(&arg0->pos);
+        break;
+    default:
+        if (arg0->roll_rate > 0.0f) {
+            arg0->roll_rate += 2.0f;
+            if (arg0->roll_rate > 180.0f) {
+                arg0->roll_rate = 180.0f;
+            }
+        } else {
+            arg0->roll_rate -= 2.0f;
+            if (arg0->roll_rate < -180.0f) {
+                arg0->roll_rate = -180.0f;
+            }
+        }
+        break;
+    }
+    func_80051770(&arg0->pos);
+    func_800513b0(orient, &arg0->pos, 1.0f);
+    o2 = &D_80128bdc[arg0->player];
+    o2->pos.x = arg0->pos.x;
+    o2->pos.y = arg0->pos.y;
+    o2->pos.z = arg0->pos.z;
+    if (arg0->craft_type == 5) {
+        set_sc(&scale, 0.021875f);
+    } else {
+        set_sc(&scale, 0.0125f);
+    }
+    func_80013c14(o2, &scale, arg0->model + 0x28);
+    D_80128c0c[arg0->player].unk0 = arg0->eul;
+}
+
+void ovl0_func_800a261c(CraftObj_u12 *arg0, f32 arg1) {
+    extern void func_80013c14(OrientSlot_u12 *, Mat3x4 *, s32);
+    extern void func_8001721c(Quat_u12 *, Vec3f *, Vec3f *);
+    extern void func_800183d4(Quat_u12 *, Vec3f *, f32);
+    extern void func_800513b0(OrientSlot_u12 *, Vec3f *, f32);
+    extern void func_80051770(Vec3f *);
+    extern f32 func_8005c7e0(f32, f32, s32 *, GroundInfo *);
+    extern void ovl0_func_8009b62c(Vec3f *);
+    extern OrientSlot_u12 D_80128bdc[];
+    extern s32 D_80128c28;
+    extern PlayerView_u12 D_801298e8[];
+
+    Quat_u12 q;
+    GroundInfo ground;
+    Mat3x4 scale;
+    OrientSlot_u12 *orient = &D_80128bdc[arg0->player];
+
+    arg0->timer -= arg1;
+    if (arg0->timer <= 0.0f) {
+        arg0->status_flags |= 0x100;
+        if ((*(u16 *)((u8 *)&D_80128bdc[arg0->player] - 0xD0) & 0x20) == 0) {
+            arg0->status_flags = (arg0->status_flags & 0xFFE6) | 0x20;
+            arg0->speed = 0.0f;
+            arg0->timer = 20.0f;
+            func_80051770(&arg0->pos);
+            func_8005c7e0(arg0->pos.x, arg0->pos.z, &D_80128c28, &ground);
+            if (ground.y <= arg0->pos.y) {
+                arg0->pos.y = ground.y - 0.125f;
+            }
+            if (ovl0_D_800fe610 == 0) {
+                ovl0_D_800fe608 = arg0->player;
+                ovl0_D_800fe5d0 |= 2;
+            }
+        }
+    } else {
+        OrientSlot_u12 *o2;
+        CamState_u12 *cam;
+        if (arg0->vel.x > 0.0f || arg0->vel.z > 0.0f) {
+            arg0->pos.x += arg0->vel.x * arg1;
+            arg0->pos.z += arg0->vel.z * arg1;
+            ovl0_func_8009b690(&arg0->vel, 0.75f, &arg0->vel);
+            if (func_800188a4(&arg0->vel) < 0.025f) {
+                arg0->vel.x = 0.0f;
+                arg0->vel.y = 0.0f;
+                arg0->vel.z = 0.0f;
+                arg0->unkE8 = 0.0f;
+            }
+        }
+        func_8005c7e0(arg0->pos.x, arg0->pos.z, &D_80128c28, &ground);
+        if (ground.y <= arg0->pos.y) {
+            arg0->pos.y = ground.y - 0.125f;
+        }
+        ovl0_func_8009b62c(&arg0->fwd);
+        func_800183d4(&q, &arg0->fwd, 0.0f);
+        func_8001721c(&q, &arg0->up, &arg0->up);
+        ovl0_func_8009b62c(&arg0->up);
+        func_80051770(&arg0->pos);
+        func_800513b0(orient, &arg0->pos, 1.0f);
+        o2 = &D_80128bdc[arg0->player];
+        o2->pos.x = arg0->pos.x;
+        o2->pos.y = arg0->pos.y;
+        o2->pos.z = arg0->pos.z;
+        if (arg0->craft_type == 5) { set_sc(&scale, 0.021875f); } else { set_sc(&scale, 0.0125f); }
+        func_80013c14(o2, &scale, arg0->model + 0x28);
+        D_80128c0c[arg0->player].unk0 = arg0->unkCC;
+        cam = D_801298e8[arg0->player].cam;
+        if (cam->mode == 4) {
+            if (cam->unkD8 < 0.0f) {
+                cam->unkD8 += 0.5f;
+                if (cam->unkD8 > 0.0f) {
+                    D_801298e8[arg0->player].cam->unkD8 = 0.0f;
+                }
+            } else {
+                cam->unkD8 -= 0.5f;
+                if (cam->unkD8 < 0.0f) {
+                    D_801298e8[arg0->player].cam->unkD8 = 0.0f;
+                }
+            }
+        }
+    }
+}
+
+static __inline__ s32 pick_snd(s32 a, s32 b) {
+    extern u8 D_80121710;
+
+    if (D_80121710 != 0xF) {
+        return b;
+    } else {
+        return a;
+    }
+}
+
+static __inline__ u8 play_once(s32 snd, u16 prio) {
+    extern void func_8005b934(s32, u8, f32, u16);
+    extern s32 ovl0_D_800fd330[14];
+    extern u8 ovl0_D_800fd370[14];
+    extern u8 D_80121710;
+
+    s32 i;
+    if (snd == 0x28C) {
+        return 0;
+    }
+    for (i = 0; i < 0xE; i++) {
+        if (ovl0_D_800fd330[i] == snd) {
+            if (ovl0_D_800fd370[i] != 0) {
+                return 0;
+            }
+            ovl0_D_800fd370[i] = 1;
+            i = 0xE;
+            break;
+        }
+    }
+    if ((D_80121710 != 0xF && snd == 0x104) || (D_80121710 == 0xF && snd == 0x28C)) {
+        func_8005b934(snd, 0x78, 0.0f, prio);
+    } else {
+        func_8005b934(snd, 0x73, 0.0f, prio);
+    }
+    ovl0_D_800fb2a4 = snd;
+    ovl0_D_800fb2a0 = 5.0f;
+    return 1;
+}
+
+static __inline__ u8 check_shield(PlayerCraft_u13 *p) {
+    if (p->shield_t > 0.0f) {
+        if (p->shield_t == 1.0f) {
+            p->shield_t -= 0.01f;
+        }
+        return 1;
+    }
+    return 0;
+}
+
+s32 ovl0_func_800a29d8(PlayerCraft_u13 *arg0, f32 arg1) {
+    arg0->hp -= check_shield(arg0) ? 0.0f : arg1;
+    if (arg0->hp <= 0.0f) {
+        ovl0_func_800a1cb4(arg0);
+        ovl0_func_800f2268(0);
+        return 1;
+    }
+
+    switch (arg0->craft_id) {
+    case 0:
+    case 8:
+        if (ovl0_D_800fb2a8 != 0 && (arg0->hp / arg0->max_hp) < 0.25f) {
+                        play_once(pick_snd(0x28C, 0x272), 0);
+                        play_once(pick_snd(0x28C, 0x104), 1);
+            ovl0_D_800fb2a8 = 0;
+        } else {
+            ovl0_func_8009fc40(arg0);
+        }
+        break;
+    case 1:
+                if (!play_once(pick_snd(0x206, 0x122), 1)) {
+                        if (!play_once(pick_snd(0x207, 0x123), 1)) {
+                if (ovl0_D_800fb2a8 != 0 && (arg0->hp / arg0->max_hp) < 0.25f) {
+                                        play_once(pick_snd(0x28C, 0x272), 0);
+                                        play_once(pick_snd(0x28C, 0x104), 1);
+                    ovl0_D_800fb2a8 = 0;
+                } else {
+                    ovl0_func_8009fc40(arg0);
+                }
+            }
+        }
+        break;
+    case 2:
+                if (!play_once(pick_snd(0x208, 0x124), 1)) {
+            ovl0_func_8009fc40(arg0);
+        }
+        break;
+    case 5:
+                if (!play_once(pick_snd(0x28C, 0x132), 1)) {
+            ovl0_func_8009fc40(arg0);
+        }
+        break;
+    default:
+        ovl0_func_8009fc40(arg0);
+        break;
+    }
+    return 0;
+}
+
+static __inline__ void Craft_PlayForceEffect(CraftVars_u14 *cv, s32 effect) {
+    extern GameInfo D_80121710;
+    extern ForceEffect ovl0_D_800fd7c0[];
+    extern u8 get_pad_record_active_flag(u8);
+    extern void func_800032d8(s32);
+    extern s32 pad_press_record_author(u8, ForceEffect *);
+
+    if (!(D_80121710.flags & 0x60) && ovl0_D_800fe610 == 0) {
+        if (cv->ffPrio <= effect || !get_pad_record_active_flag((u8)cv->player)) {
+            if (cv->ffHandle != -1) {
+                func_800032d8(cv->ffHandle);
+            }
+            cv->ffHandle = pad_press_record_author((u8)cv->player, &ovl0_D_800fd7c0[effect]);
+            if (cv->ffHandle != -1) {
+                cv->ffPrio = effect;
+            }
+        }
+    }
+}
+
+static __inline__ void Craft_SayHitComment(void) {
+    extern GameInfo D_80121710;
+    extern s16 func_80003b60(void);
+    extern void func_8005b934(s32, s32, s32, s32);
+
+    s32 r = func_80003b60() & 3;
+    if (r >= 3) {
+        r = 2;
+    }
+    if (D_80121710.level != 0xF) {
+        func_8005b934(r + 0x116, 0x73, 0, 0x30);
+    } else {
+        func_8005b934(r + 0x1FE, 0x73, 0, 0x30);
+    }
+}
+
+static __inline__ u8 Craft_InCrashGrace(CraftVars_u14 *cv) {
+    u8 grace = 0;
+    if (cv->crashGrace > 0.0f) {
+        grace = 1;
+        if (cv->crashGrace == 1.0f) {
+            cv->crashGrace -= 0.01f;
+        }
+    }
+    return grace;
+}
+
+static __inline__ void Craft_PlayCrashSound(CraftVars_u14 *cv, s32 heavy) {
+    extern void func_800864bc(s32, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
+
+    if (heavy) {
+        func_800864bc(0, &cv->body.pos, &cv->body.vel, 20.0f, 0.2f, 0, 0x3D, 0x7A, 0x28);
+    } else {
+        func_800864bc(0, &cv->body.pos, &cv->body.vel, 24.0f, 0.2f, 0, 0xB, 0x73, 0x28);
+    }
+}
+
+static __inline__ void Craft_PlayWindSound(CraftVars_u14 *cv) {
+    extern void func_800864bc(s32, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
+
+    func_800864bc(0, &cv->body.pos, &cv->body.vel, 24.0f, 0.5f, 0, 0x21, 0x7E, 0x32);
+}
+
+static __inline__ void Mtx_SetUniformScale(Matrix3x4 *m, f32 s) {
+    extern void func_800180f0(Matrix3x4 *, f32, f32, f32);
+
+    func_800180f0(m, s, s, s);
+}
+
+void ovl0_func_800a31e0(CraftVars_u14 *cv, f32 dt) {
+    extern f32 ovl0_D_800fd9c8[][2];
+    extern Viewport D_801298e8[];
+    extern GameInfo D_80121710;
+    extern PlayerCraft_u14 D_80128988[];
+    extern CtrlBindings ovl0_D_800fda08[];
+    extern s32 D_80128c28;
+    extern f32 func_80018960(Vec3f *, Vec3f *);
+    extern void func_800188d0(Vec3f *);
+    extern void ovl0_func_8009b62c(Vec3f *);
+    extern u8 ovl0_func_800f0ad0(CraftVars_u14 *, f32, f32 *, f32 *, f32 *, u8 *);
+    extern s32 func_8005e338(f32, f32, s32 *);
+    extern void func_80051770(ObjBody *);
+    extern void func_800513b0(Matrix3x4 *, ObjBody *, f32);
+    extern void func_80061124(ObjBody *, f32, f32, s32);
+    extern void ovl0_func_8009b84c(Matrix3x4 *, f32, f32, f32);
+    extern void func_80013c14(Matrix3x4 *, Matrix3x4 *, Matrix3x4 *);
+    extern void ovl0_func_8009b6bc(ObjBody *, ObjBody *, f32, Vec3f *);
+
+    Vec3f a;
+    Vec3f b;
+    Vec3f moveFwd;
+    Matrix4x4 rot;
+    Vec3f fwd;
+    Vec3f levelUp;
+    Vec3f levelLeft;
+    Vec3f right;
+    Matrix3x4 scaleMtx;
+    u8 padStack[0x60];
+    f32 pitch0;
+    f32 yaw0;
+    f32 roll0;
+    u8 autoLevel;
+    u8 groundHit;
+    u8 rightDown;
+    ObjBody *body;
+    f32 bankPull;
+    f32 turnIn;
+    f32 pitchIn;
+    Matrix3x4 *m;
+    f32 yawRate;
+    f32 rollRate;
+    f32 pitchRate;
+    f32 bank;
+    f32 pitchDeg;
+    f32 bankTarget;
+    f32 rollStep;
+    f32 scaledTurn;
+
+    autoLevel = 0;
+    rightDown = 0;
+    body = &cv->body;
+    bankPull = 0.0f;
+    bankTarget = 0.0f;
+    rollStep = 0.0f;
+
+    if (ovl0_D_800fe610 == 7) {
+        return;
+    }
+
+    if (cv->crashGrace > 0.0f && cv->crashGrace < 1.0f) {
+        cv->crashGrace -= dt;
+        if (cv->crashGrace < 0.0f) {
+            cv->crashGrace = 0.0f;
+        }
+    }
+
+    if (cv->deadzoneX < fabs(ovl0_D_800fd9c8[cv->player][0])) {
+        turnIn = ovl0_D_800fd9c8[cv->player][0] - ((ovl0_D_800fd9c8[cv->player][0] > 0.0f) ? cv->deadzoneX : -cv->deadzoneX);
+    } else {
+        turnIn = 0.0f;
+    }
+    if (cv->deadzoneY < fabs(ovl0_D_800fd9c8[cv->player][1])) {
+        pitchIn = ovl0_D_800fd9c8[cv->player][1] - ((ovl0_D_800fd9c8[cv->player][1] > 0.0f) ? cv->deadzoneX : -cv->deadzoneY);
+    } else {
+        pitchIn = 0.0f;
+    }
+
+    if (D_801298e8[cv->player].cam0->mode == 2 || D_801298e8[cv->player].cam0->mode == 3) {
+        turnIn *= 0.85f;
+        pitchIn *= 0.85f;
+    }
+    if (!(D_80121710.playerCtrlFlags[cv->player] & 0x40)) {
+        switch (cv->craftType) {
+            case 3:
+            case 4:
+                break;
+            default:
+                turnIn = (f32)((f64)turnIn * fabs(turnIn));
+                pitchIn = (f32)((f64)pitchIn * fabs(pitchIn));
+                break;
+        }
+    }
+
+    m = &D_80128988[cv->player].orient;
+    if (ovl0_D_800fb2a0 > 0.0f) {
+        ovl0_D_800fb2a0 -= dt;
+    }
+
+    if (D_80129408 != 0 && (D_801298e8[cv->player].cam0->flags & 0x80)) {
+        return;
+    }
+
+    if (D_80128988[cv->player].statusFlags & 8) {
+        ovl0_func_800a2080(cv, dt);
+        return;
+    }
+    if (D_80128988[cv->player].statusFlags & 0x10) {
+        ovl0_func_800a261c(cv, dt);
+        return;
+    }
+    if (D_80128988[cv->player].statusFlags & 0x20) {
+        return;
+    }
+    if (D_80128988[cv->player].statusFlags & 0x40) {
+        cv->invulnTimer -= dt;
+        if (cv->invulnTimer <= 0.0f) {
+            cv->invulnDone = 1;
+        }
+    }
+
+    if (!(cv->health <= 0.0f) && D_801288b4 != 3 && cv->health != cv->maxHealth && ovl0_D_800fb2a8 != 0) {
+        switch (cv->craftType) {
+            case 0:
+            case 1:
+            case 5:
+            case 8:
+                cv->health += (cv->maxHealth / 180.0f) * dt;
+                if (cv->health > cv->maxHealth) {
+                    cv->health = cv->maxHealth;
+                }
+                break;
+        }
+    }
+
+    yaw0 = cv->angles.x;
+    pitch0 = cv->angles.y;
+    roll0 = cv->angles.z;
+    yawRate = 0.0f;
+    rollRate = 0.0f;
+    pitchRate = 0.0f;
+
+    a.x = m->m[0];
+    a.y = m->m[3];
+    a.z = m->m[6];
+    b.x = 0.0f;
+    b.y = -1.0f;
+    b.z = 0.0f;
+    if (func_80018960(&a, &b) > 0.0f) {
+        rightDown = 1;
+    }
+
+    scaledTurn = turnIn * cv->turnScale;
+    if ((D_80121710.playerCtrlFlags[cv->player] & 0x01000000) && (D_80121758[cv->player][0] & ovl0_D_800fda08[cv->player].viewMask)) {
+        rollRate = scaledTurn * cv->rollGain * cv->bankTurnGain;
+        if (cv->craftType == 0 || cv->craftType == 5) {
+            rollRate *= 1.2f;
+        }
+    } else {
+        rollRate -= -scaledTurn * cv->rollGain * cv->bankTurnGain;
+    }
+
+    if (!(D_80121710.playerCtrlFlags[cv->player] & 0x01000000) || !(D_80121758[cv->player][0] & ovl0_D_800fda08[cv->player].viewMask)) {
+        scaledTurn = turnIn * cv->turnScale;
+        yawRate -= scaledTurn * cv->yawGain * cv->turnScale;
+        switch (cv->craftType) {
+            case 0:
+            case 1:
+            case 2:
+            case 5:
+            case 6:
+            case 7:
+            case 8:
+                levelUp.x = 0.0f;
+                levelUp.y = 1.0f;
+                levelUp.z = 0.0f;
+                fwd.x = m->m[2];
+                fwd.y = m->m[5];
+                fwd.z = m->m[8];
+                func_80013f98(&levelLeft, &levelUp, &fwd);
+                func_800188d0(&levelLeft);
+                func_80013f98(&levelUp, &fwd, &levelLeft);
+                func_800188d0(&levelUp);
+                right.x = m->m[0];
+                right.y = m->m[3];
+                right.z = m->m[6];
+                bank = (-func_80016ce0(func_80018960(&right, &levelUp)) * 180.0f) / 3.1415927f;
+                if (fabs(bank) >= cv->bankLimit) {
+                    yawRate *= 0.5f;
+                }
+                bankPull = (f32)(fabs(yawRate) * (f64)dt);
+                bankPull = (f32)((f64)bankPull * (fabs(turnIn) * 2.5 * (fabs(bank) / (f64)cv->bankLimit)));
+                break;
+        }
+        if (yawRate < 0.0f) {
+            if (rightDown) {
+                yawRate *= 0.5f;
+                rollRate *= 1.5f;
+            }
+        } else if (!rightDown) {
+            yawRate *= 0.5f;
+            rollRate *= 1.5f;
+        }
+    }
+
+    if ((rightDown && turnIn > 0.0f) || (!rightDown && turnIn < 0.0f)) {
+        bankPull = 0.0f;
+    }
+
+    {
+        f32 pitchDelta = (cv->pitchGain * cv->turnScale) * -(pitchIn * cv->turnScale);
+        if (D_80121710.playerCtrlFlags[cv->player] & 4) {
+            pitchDelta = -pitchDelta;
+        }
+        pitchRate += pitchDelta;
+    }
+
+    cv->angles.z += cv->rollImpulse;
+    if (cv->rollImpulse > 0.0f) {
+        cv->rollImpulse -= cv->rollImpulseDecay;
+        if (cv->rollImpulse < 0.0f) {
+            cv->rollImpulse = 0.0f;
+        }
+    } else {
+        cv->rollImpulse += cv->rollImpulseDecay;
+        if (cv->rollImpulse > 0.0f) {
+            cv->rollImpulse = 0.0f;
+        }
+    }
+    cv->angles.y += cv->pitchImpulse;
+    if (cv->pitchImpulse > 0.0f) {
+        cv->pitchImpulse -= cv->pitchImpulseDecay;
+        if (cv->pitchImpulse < 0.0f) {
+            cv->pitchImpulse = 0.0f;
+        }
+    } else {
+        cv->pitchImpulse += cv->pitchImpulseDecay;
+        if (cv->pitchImpulse > 0.0f) {
+            cv->pitchImpulse = 0.0f;
+        }
+    }
+
+    if (!(D_80128988[cv->player].statusFlags & 2)) {
+        cv->yawRate = yawRate;
+        cv->pitchRate = pitchRate;
+        cv->rollRate = rollRate;
+    }
+    cv->yawRate *= dt;
+    cv->pitchRate *= dt;
+    cv->rollRate *= dt;
+
+    a.x = m->m[2];
+    a.y = m->m[5];
+    a.z = m->m[8];
+    a.y = 0.0f;
+    ovl0_func_8009b62c(&a);
+    b.x = m->m[2];
+    b.y = m->m[5];
+    b.z = m->m[8];
+    pitchDeg = 90.0f - func_80016ce0(func_80018960(&a, &b)) * 57.29578f;
+
+    if (!(D_80121710.playerCtrlFlags[cv->player] & 1)) {
+        ovl0_D_800fb2a9 = 0;
+    } else if (pitchIn == 0.0f && turnIn == 0.0f && !(D_80121758[cv->player][0] & ovl0_D_800fda08[cv->player].viewMask)) {
+        if (fabs(pitchDeg) > 60.0) {
+            if (m->m[5] < 0.0f || D_80121710.level == 0xA) {
+                ovl0_D_800fb2a9 = 1;
+            }
+        }
+        if (fabs(pitchDeg) < 0.5) {
+            ovl0_D_800fb2a9 = 0;
+        }
+    } else {
+        ovl0_D_800fb2a9 = 0;
+    }
+
+    if ((D_80121710.playerCtrlFlags[cv->player] & 2) && pitchIn == 0.0f && turnIn == 0.0f) {
+        if (D_80121710.playerCtrlFlags[cv->player] & 0x01000000) {
+            if (D_80121758[cv->player][0] & ovl0_D_800fda08[cv->player].viewMask) {
+                autoLevel = 0;
+            } else {
+                autoLevel = 1;
+            }
+        } else {
+            autoLevel = 1;
+        }
+    }
+    if (!(D_80121710.playerCtrlFlags[cv->player] & 0x01000000)) {
+        if (pitchIn == 0.0f && turnIn == 0.0f) {
+            autoLevel = 1;
+        } else {
+            autoLevel = 0;
+        }
+    }
+    if (fabs(pitchDeg) >= 75.0) {
+        autoLevel = 0;
+    }
+    if (fabs(pitchDeg) >= 60.0) {
+        cv->yawRate = 0.0f;
+    }
+    if (fabs(pitchDeg) >= 45.0) {
+        bankPull = (f32)((f64)bankPull * (1.0 - (fabs(pitchDeg) - 45.0) / 45.0));
+    }
+    cv->pitchRate -= bankPull;
+
+    ovl0_func_8009f8a4(cv, dt);
+    ovl0_func_800a0334(cv, dt, &pitch0, &yaw0, &roll0, &ovl0_D_800fb2a9, &autoLevel);
+
+    if (D_80128988[cv->player].statusFlags & 2) {
+        ovl0_D_800fb2a9 = 1;
+        autoLevel = 1;
+    } else if (D_80121758[cv->player][0] & ovl0_D_800fda08[cv->player].lookMask) {
+        cv->yawRate = 0.0f;
+        cv->pitchRate = 0.0f;
+        cv->rollRate = 0.0f;
+    }
+    cv->pitchRate += cv->pitchImpulse;
+    cv->rollRate += cv->rollImpulse;
+
+    levelUp.x = 0.0f;
+    levelUp.y = 1.0f;
+    levelUp.z = 0.0f;
+    fwd.x = m->m[2];
+    fwd.y = m->m[5];
+    fwd.z = m->m[8];
+    func_80013f98(&levelLeft, &levelUp, &fwd);
+    func_800188d0(&levelLeft);
+    func_80013f98(&levelUp, &fwd, &levelLeft);
+    func_800188d0(&levelUp);
+    right.x = m->m[0];
+    right.y = m->m[3];
+    right.z = m->m[6];
+    bank = (-func_80016ce0(func_80018960(&right, &levelUp)) * 180.0f) / 3.1415927f;
+
+    ovl0_func_8009ffd8(cv, dt);
+
+    a = cv->body.fwd;
+    switch (ovl0_func_800f0ad0(cv, dt, &pitch0, &yaw0, &roll0, &groundHit)) {
+        case 1:
+            ovl0_D_800fb2a9 = 0;
+            if (!(D_80121710.playerCtrlFlags[cv->player] & 0x800000) && !(D_80128988[cv->player].statusFlags & 0x78)) {
+                cv->health = cv->health - (Craft_InCrashGrace(cv) ? 0.0f : 20.0f);
+                if (cv->health <= 0.0f) {
+                    if (groundHit == 0) {
+                        ovl0_func_800a1638(cv, groundHit);
+                        Craft_SayHitComment();
+                    } else {
+                        ovl0_func_800a1cb4(cv);
+                    }
+                    ovl0_func_800f2268(0);
+                } else if (groundHit == 0) {
+                    Craft_PlayCrashSound(cv, 1);
+                    Craft_PlayForceEffect(cv, 7);
+                } else {
+                    f32 d = func_80018960(&a, &cv->body.fwd);
+                    if (d > 0.9961946f) {
+                        Craft_PlayForceEffect(cv, 4);
+                    } else if (d > 0.9659258f) {
+                        Craft_PlayForceEffect(cv, 5);
+                    } else {
+                        Craft_PlayForceEffect(cv, 6);
+                    }
+                    Craft_PlayCrashSound(cv, 0);
+                }
+            }
+            break;
+        case 2:
+            ovl0_D_800fb2a9 = 0;
+            Craft_PlayWindSound(cv);
+            if (!(D_80121710.playerCtrlFlags[cv->player] & 0x800000) && !(D_80128988[cv->player].statusFlags & 0x78)) {
+                if (groundHit == 0) {
+                    Craft_PlayCrashSound(cv, 1);
+                } else {
+                    Craft_PlayCrashSound(cv, 0);
+                    if (func_8005e338(cv->body.pos.x, cv->body.pos.z, &D_80128c28) != 1) {
+                        cv->body.fwd.y = 0.0f;
+                        func_800188d0(&cv->body.fwd);
+                        cv->body.up.x = 0.0f;
+                        cv->body.up.y = 1.0f;
+                        cv->body.up.z = 0.0f;
+                        func_80051770(&cv->body);
+                        func_800513b0(&D_80128988[cv->player].orient, &cv->body, 1.0f);
+                        func_80061124(&cv->body, 0.375f, 0.46875f, 0xC);
+                    }
+                }
+                ovl0_func_800a1638(cv, groundHit);
+                Craft_SayHitComment();
+                ovl0_func_800f2268(0);
+                func_80051770(&cv->body);
+            }
+            break;
+    }
+
+    if (cv->body.up.y < 0.0f) {
+        bank = (rightDown ? 180.0f : -180.0f) - bank;
+    }
+    {
+        f32 levelRoll = -bank * cv->levelRate;
+        levelRoll *= dt;
+        if (autoLevel && fabs(bank) > 0.1f) {
+            cv->rollRate = levelRoll;
+        }
+        if (D_80128988[cv->player].statusFlags & 2) {
+            cv->rollRate = levelRoll;
+        }
+    }
+
+    if (ovl0_D_800fb2a9 != 0) {
+        a.x = m->m[2];
+        a.y = m->m[5];
+        a.z = m->m[8];
+        a.y = 0.0f;
+        ovl0_func_8009b62c(&a);
+        b.x = m->m[2];
+        b.y = m->m[5];
+        b.z = m->m[8];
+        pitchDeg = 90.0f - func_80016ce0(func_80018960(&a, &b)) * 57.29578f;
+        if (cv->body.fwd.y < 0.0f) {
+            cv->pitchRate = pitchDeg * cv->pitchRecoverRate * dt;
+        } else {
+            cv->pitchRate = -pitchDeg * cv->pitchRecoverRate * dt;
+        }
+    }
+
+    bankTarget = bank + cv->rollRate;
+    if (!(D_80121758[cv->player][0] & ovl0_D_800fda08[cv->player].viewMask) &&
+        (D_80121710.playerCtrlFlags[cv->player] & 0x01000000) &&
+        !(D_80128988[cv->player].statusFlags & 2) &&
+        !(D_80121758[cv->player][0] & ovl0_D_800fda08[cv->player].lookMask) &&
+        fabs(m->m[5]) < 0.4f &&
+        ovl0_D_800fd9c8[cv->player][1] < 0.5f) {
+        bankTarget = -turnIn * cv->bankLimit * cv->bankTurnGain;
+        if (turnIn != 0.0f) {
+            rollStep = (f32)(fabs(bankTarget - bank) * (f64)dt);
+            if (fabs(cv->rollRate) > rollStep) {
+                cv->rollRate = rollStep;
+            }
+            cv->rollRate = fabsf(cv->rollRate);
+            if (bankTarget > 0.0f) {
+                if (bank > bankTarget) {
+                    cv->rollRate = -cv->rollRate;
+                }
+            } else if (bank > bankTarget) {
+                cv->rollRate = -cv->rollRate;
+            }
+        }
+    }
+
+    if ((!(D_80121710.playerCtrlFlags[cv->player] & 0x01000000) ||
+         (!(D_80128988[cv->player].statusFlags & 2) &&
+          !(D_80121758[cv->player][0] & ovl0_D_800fda08[cv->player].viewMask) &&
+          !autoLevel)) &&
+        cv->bankLimit <= fabs(bankTarget) &&
+        ((rightDown && turnIn < 0.0f) || (!rightDown && turnIn > 0.0f)) &&
+        (!(D_80121710.playerCtrlFlags[cv->player] & 0x01000000) || fabs(m->m[5]) < 0.3f)) {
+        if (rightDown) {
+            cv->rollRate = (f32)(((f64)cv->bankLimit - fabs(bank)) * (f64)dt);
+        } else {
+            cv->rollRate = (f32)(-((f64)cv->bankLimit - fabs(bank)) * (f64)dt);
+        }
+    }
+
+    if (fabs(cv->yawRate) < 0.1f) {
+        cv->yawRate = 0.0f;
+    }
+    if (fabs(cv->pitchRate) < 0.1f) {
+        cv->pitchRate = 0.0f;
+    }
+    if (fabs(cv->rollRate) < 0.1f) {
+        cv->rollRate = 0.0f;
+    }
+
+    cv->angles.x = yaw0 + cv->yawRate;
+    cv->angles.x = func_80017dc0(cv->angles.x + 180.0f, 360.0f) - 180.0f;
+    cv->angles.y = pitch0 + cv->pitchRate;
+    cv->angles.y = func_80017dc0(cv->angles.y + 180.0f, 360.0f) - 180.0f;
+    cv->angles.z = roll0 + cv->rollRate;
+    cv->angles.z = func_80017dc0(cv->angles.z + 180.0f, 360.0f) - 180.0f;
+
+    a.x = m->m[2];
+    a.y = m->m[5];
+    a.z = m->m[8];
+    b.x = 0.0f;
+    b.y = -1.0f;
+    b.z = 0.0f;
+    {
+        f32 climb = func_80016ce0(func_80018960(&a, &b)) * 57.29578f;
+        if (climb > cv->pitchLimit && cv->pitchRate < 0.0f) {
+            cv->pitchRate = 0.0f;
+            cv->angles.y = pitch0;
+        }
+        if (climb < -cv->pitchLimit && cv->pitchRate > 0.0f) {
+            cv->pitchRate = 0.0f;
+            cv->angles.y = pitch0;
+        }
+    }
+
+    switch (cv->craftType) {
+        case 3:
+        case 4:
+            ovl0_func_8009b84c(m, cv->angles.x, cv->angles.y, 0.0f);
+            break;
+        case 0:
+        case 1:
+        case 2:
+        case 5:
+        case 6:
+        case 7:
+        case 8:
+        default:
+            ovl0_func_8009b84c((Matrix3x4 *)&rot, cv->yawRate, cv->pitchRate, cv->rollRate);
+            func_80013c14(m, (Matrix3x4 *)&rot, m);
+            break;
+    }
+    switch (cv->craftType) {
+        case 3:
+        case 4:
+            ovl0_func_8009b84c((Matrix3x4 *)&rot, 0.0f, 0.0f, cv->angles.z);
+            func_80013c14(m, (Matrix3x4 *)&rot, m);
+            break;
+    }
+
+    moveFwd.x = m->m[2];
+    moveFwd.y = m->m[5];
+    moveFwd.z = m->m[8];
+    ovl0_func_8009b62c(&moveFwd);
+    body->vel.x = cv->speed * moveFwd.x;
+    body->vel.y = cv->speed * moveFwd.y;
+    body->vel.z = cv->speed * moveFwd.z;
+    body->fwd = moveFwd;
+    ovl0_func_8009b9b0(body, dt, cv->zones);
+    ovl0_func_8009b6bc(body, body, dt, &body->vel);
+    body->up.x = m->m[1];
+    body->up.y = m->m[4];
+    body->up.z = m->m[7];
+
+    {
+        Matrix3x4 *om = &D_80128988[cv->player].orient;
+        om->m[9] = cv->body.pos.x;
+        om->m[10] = cv->body.pos.y;
+        om->m[11] = cv->body.pos.z;
+        if (cv->craftType == 5) {
+            Mtx_SetUniformScale(&scaleMtx, 0.021875f);
+        } else {
+            Mtx_SetUniformScale(&scaleMtx, 0.0125f);
+        }
+        func_80013c14(om, &scaleMtx, &cv->model->local);
+        {
+            u8 *base = (u8 *)&D_80128988[0].angles;
+            *(Vec3f *)(base + cv->player * (s32)sizeof(PlayerCraft_u14)) = cv->angles;
+        }
+    }
+}
+
+void ovl0_func_800a4d84(void *arg0) {
+    extern BindA4 ovl0_D_800fda08[];
+
+    ovl0_D_800fdb98[*(s32 *)((s8 *)arg0 + 0xB8)] |= ovl0_D_800fda08[*(s32 *)((s8 *)arg0 + 0xB8)].f0;
+    ovl0_D_800fdb98[*(s32 *)((s8 *)arg0 + 0xB8)] |= ovl0_D_800fda08[*(s32 *)((s8 *)arg0 + 0xB8)].f4;
+    ovl0_D_800fdb98[*(s32 *)((s8 *)arg0 + 0xB8)] |= ovl0_D_800fda08[*(s32 *)((s8 *)arg0 + 0xB8)].f2;
+    ovl0_D_800fdb98[*(s32 *)((s8 *)arg0 + 0xB8)] |= ovl0_D_800fda08[*(s32 *)((s8 *)arg0 + 0xB8)].f1E;
+}
+
+void ovl0_func_800a4e48(ArgA4 *arg0) {
+    extern s32 func_800359c8();
+    extern s32 func_80036144();
+    extern void func_80036498();
+    extern u16 func_800375e8();
+    extern s32 func_800868bc();
+    extern S_121710 D_80121710;
+    extern ElemA4 D_80128988[];
+
+    f32 var_f0; s32 temp_a0; u16 temp_v1;
+    ovl0_D_800fb2a0 = 0.0f; ovl0_D_800fb2a4 = -1; arg0->f_0x28 = 0; arg0->f_0x2C = 0; arg0->f_0x30 = 0; ovl0_D_800fb2a8 = 1;
+    if (!(D_80128988[arg0->f_0xB8].f_0x184 & 0x40)) { arg0->f_0x1C8 = 2; arg0->f_0x184 = 0.0f; arg0->f_0x15C = 0; arg0->f_0x1CC = 0xFFFFU; } else { arg0->f_0x184 = 2.0f; }
+    if (arg0->f_0x1CC != 0xFFFF) { do { temp_a0 = func_800375e8(arg0->f_0x1CC) & 0xFFFF; if (temp_a0 == 0xFFFF) break; func_80036144(temp_a0); } while (1); func_80036498(arg0->f_0x1CC); arg0->f_0x1CC = 0xFFFFU; }
+    if (arg0->f_0x24C != 0) { arg0->f_0x24C = 0U; func_800868bc((unsigned char *)(arg0) + 0x208); }
+    arg0->f_0x1CC = func_800359c8(0);
+    if (D_80121710.fC[arg0->f_0xB8] & 0x200) { arg0->f_0x16C = 2.0f; } else { arg0->f_0x16C = 1.0f; }
+    var_f0 = 0.0f; if (D_801216e8 & 0x10000) var_f0 = 1.0f; arg0->f_0xC8 = var_f0;
+    arg0->f_0x188 = 0; arg0->f_0x18C = 0; arg0->f_0x17C = 0;
+    func_8004a6ac(arg0->f_0xB8, arg0->f_0xB4, (unsigned char *)(arg0) + 4);
+    ovl0_D_800fd85c = 0.0f; ovl0_D_800fd860 = 0.0f; arg0->f_0x1A0 = 0; arg0->f_0x19C = 0; arg0->f_0x198 = 0;
+    ovl0_D_800fe60c &= ~0x100; ovl0_func_800a4d84(arg0); ovl0_func_8009fb10();
+
+    switch (arg0->f_0xB4) {
+    case 3:
+    case 4:
+        D_80121710.fC[arg0->f_0xB8] &= ~0x01000000;
+        break;
+    default:
+        D_80121710.fC[arg0->f_0xB8] |= 0x01000000;
+        break;
+    }
+
+    ovl0_func_8009f6d0(arg0); ovl0_D_800fb2a9 = 0; arg0->f_0x1BC = 0;
+}
+
+void ovl0_func_800a5098(void *arg0, ArgA5 *arg1) {
+    extern s32 pad_press_record_author(u8, void *);
+    extern s32 func_800032d8(s32);
+    extern u8 get_pad_record_active_flag(u8);
+    extern f32 func_80018960(Vec3 *, void *);
+    extern s32 func_80058ba0(Vec3 *, f32);
+    extern void ovl0_func_8009b62c(Vec3 *);
+    extern s32 func_800864bc(s32, void *, void *, f32, f32, s32, s32, s32, s32);
+    extern s32 ovl0_D_800fd7c0;
+    extern S_121710 D_80121710;
+    extern s32 D_80121720;
+    extern ElemA5 D_80128988[];
+
+    Vec3 sp28;
+    Msg20 sp38;
+    Vec3 sp58;
+    f32 temp_f4;
+    f32 var_f20;
+    f32 var_f20_2;
+    s32 temp_a0;
+    s32 temp_a0_2;
+    s32 temp_v0;
+    Vec3 *temp_s2;
+
+    temp_s2 = arg1->f_0x8;
+    if (D_80129408 == 0 && D_801294f6 == 0) {
+        temp_a0 = *(s32 *)((s8 *)arg0 + 0xB8);
+        if (!(D_80121710.fC[temp_a0] & 0x800000) && !(D_80128988[temp_a0].f_0x184 & 0x78)) {
+            if (temp_s2 != NULL) {
+                func_800864bc(0, (u8 *)arg0 + 4, (u8 *)arg0 + 0x28, 24.0f, 0.6f, 0, 0x1A, 0x7F, 0x5A);
+                switch (*(u16 *)((s8 *)arg0 + 0xB4)) {
+                case 0:
+                case 2:
+                case 8:
+                    var_f20 = 0.2f;
+                    break;
+                case 3:
+                case 4:
+                case 6:
+                    var_f20 = 0.3f;
+                    break;
+                case 1:
+                case 7:
+                    var_f20 = 0.55f;
+                    break;
+                case 5:
+                    var_f20 = 0.8f;
+                    break;
+                }
+                switch (arg1->f_0x4) {
+                case 0xA:
+                case 0xB:
+                case 0xD:
+                    func_8006c2b4(temp_s2, 0, &sp58, -0.1f);
+                    func_80058ba0(&sp58, var_f20 * 0.6f);
+                    break;
+                case 0xC:
+                    func_8006c2b4(temp_s2, 0, &sp58, -0.1f);
+                    func_8006c0a0(&sp58, 0xFFFF, var_f20 * 0.5f, 0);
+                    break;
+                default:
+                    func_8006c2b4(temp_s2, 0, &sp58, -0.1f);
+                    func_8006894c(&sp58, var_f20 * 0.04f, 0.02f);
+                    break;
+                }
+            }
+            ovl0_func_800a29d8(arg0, (f32)(s32)arg1->f_0x6);
+            var_f20_2 = (f32)(s32)arg1->f_0x6 / 20.0f;
+            if (var_f20_2 > 1.0f) {
+                var_f20_2 = 1.0f;
+            }
+            if (var_f20_2 < 0.0f) {
+                var_f20_2 = 0.0f;
+            }
+            if (!(D_80121720 & 0x60) && ovl0_D_800fe610 == 0 && (ovl0_D_800fe610 >= *(s32 *)((s8 *)arg0 + 0x1C4) || !get_pad_record_active_flag(*(u8 *)((s8 *)arg0 + 0xBB)))) {
+                temp_a0_2 = *(s32 *)((s8 *)arg0 + 0x1C0);
+                if (temp_a0_2 != -1) {
+                    func_800032d8(temp_a0_2);
+                }
+                temp_v0 = pad_press_record_author(*(u8 *)((s8 *)arg0 + 0xBB), &ovl0_D_800fd7c0);
+                *(s32 *)((s8 *)arg0 + 0x1C0) = temp_v0;
+                if (temp_v0 != -1) {
+                    *(s32 *)((s8 *)arg0 + 0x1C4) = 0;
+                }
+            }
+            if (temp_s2 != NULL) {
+                sp28.x = *(f32 *)((s8 *)arg0 + 4) - temp_s2->x;
+                temp_f4 = *(f32 *)((s8 *)arg0 + 8) - temp_s2->y;
+                sp28.y = temp_f4;
+                sp28.z = *(f32 *)((s8 *)arg0 + 0xC) - temp_s2->z;
+                if ((temp_f4 > 0.0f && *(f32 *)((s8 *)arg0 + 0x20) > 0.0f) || (temp_f4 < 0.0f && *(f32 *)((s8 *)arg0 + 0x20) < 0.0f)) {
+                    *(f32 *)((s8 *)arg0 + 0x14C) += *(f32 *)((s8 *)arg0 + 0x148) * var_f20_2;
+                } else {
+                    *(f32 *)((s8 *)arg0 + 0x14C) -= *(f32 *)((s8 *)arg0 + 0x148) * var_f20_2;
+                }
+                ovl0_func_8009b62c(&sp28);
+                if (func_80018960(&sp28, (u8 *)arg0 + 0x10) > 0.0f) {
+                    *(f32 *)((s8 *)arg0 + 0x13C) += *(f32 *)((s8 *)arg0 + 0x138) * var_f20_2;
+                } else {
+                    *(f32 *)((s8 *)arg0 + 0x13C) -= *(f32 *)((s8 *)arg0 + 0x138) * var_f20_2;
+                }
+                ovl0_func_800b88c4(arg0, &sp28, var_f20_2);
+            }
+            ovl0_func_800e1824(0, 0);
+            sp38.f18 = 0xB;
+            func_80035cac(D_8012a14e, 9, &sp38);
+        }
+    }
+}
+
+void ovl0_func_800a54d8(CraftRec *arg0, s32 arg1) {
+    extern s32 pad_press_record_author(s32, PadRecEntry *);
+    extern void func_800032d8(s32);
+    extern s32 get_pad_record_active_flag(s32);
+    extern PadRecEntry ovl0_D_800fd7c0[];
+    extern s32 D_80121720;
+
+    s32 res;
+
+    if ((D_80121720 & 0x60) != 0) {
+        return;
+    }
+    if (ovl0_D_800fe610 != 0) {
+        return;
+    }
+    if (arg1 < arg0->rec_prio && (get_pad_record_active_flag(arg0->pad_idx) & 0xFF) != 0) {
+        return;
+    }
+    if (arg0->rec_handle != -1) {
+        func_800032d8(arg0->rec_handle);
+    }
+    res = pad_press_record_author(arg0->pad_idx, &ovl0_D_800fd7c0[arg1]);
+    arg0->rec_handle = res;
+    if (res != -1) {
+        arg0->rec_prio = arg1;
+    }
+}
+
+void ovl0_func_800a5598(void *arg0) {
+    extern s32 func_800032d8();
+
+    s32 temp_a0;
+
+    temp_a0 = (*(s32 *)((s8 *)(arg0) + (0x1C0)));
+    if (temp_a0 != -1) {
+        func_800032d8(temp_a0);
+        (*(s32 *)((s8 *)(arg0) + (0x1C0))) = -1;
+    }
+}
+
+void ovl0_func_800a55dc(s32 arg0, s32 arg1) {
+    extern void func_8005b934(s32, s32, s32, s32);
+
+    if ((arg0 != ovl0_D_800fb2a4) && (arg0 != 0x28C)) {
+        func_8005b934(arg0, 0x73, 0, arg1 & 0xFFFF);
+        ovl0_D_800fb2a4 = arg0;
+        ovl0_D_800fb2a0 = 5.0f;
+    }
+}
+
+s32 ovl0_func_800a5640(s32 arg0, u16 arg1) {
+    extern void func_8005b934(s32, u8, f32, u16);
+    extern s32 ovl0_D_800fd330[];
+    extern u8 ovl0_D_800fd370[];
+    extern u8 D_80121710;
+
+    s32 i;
+    s32 *p;
+    u8 *q;
+    if (arg0 == 0x28C) {
+        return 0;
+    }
+    i = 0;
+    do { p = ovl0_D_800fd330; } while (0);
+    do { do { q = ovl0_D_800fd370; } while (0); } while (0);
+    {
+    s32 one = (s32)(1U | (((u32)p << 1) & 1U));
+loop:
+    if (p[i] == arg0) {
+        if (*(u8 *)((u32)i + (u32)q) == 0) {
+            *(u8 *)((u32)i + (u32)q) = one;
+            goto found;
+        }
+        return 0;
+    }
+    i++;
+    if (i < 0xE) {
+        goto loop;
+    }
+    }
+found:
+    if ((D_80121710 != 0xF && arg0 == 0x104) || (D_80121710 == 0xF && arg0 == 0x28C)) {
+        func_8005b934(arg0, 0x78, 0.0f, arg1);
+    } else {
+        func_8005b934(arg0, 0x73, 0.0f, arg1);
+    }
+    ovl0_D_800fb2a4 = arg0;
+    ovl0_D_800fb2a0 = 5.0f;
+    return 1;
+}
+
+void ovl0_func_800a572c(s32 arg0) {
+    extern s32 ovl0_D_800fd330[];
+    extern u8 ovl0_D_800fd370[];
+
+    s32 i;
+    s32 *p;
+    u8 *q;
+
+    if (arg0 == 0x28C) {
+        return;
+    }
+    i = 0;
+    p = ovl0_D_800fd330;
+    q = ovl0_D_800fd370;
+loop:
+    if (p[i] == arg0) {
+        *(u8 *)((u32)i + (u32)q) = 0;
+        return;
+    }
+    i++;
+    if (i < 14) {
+        goto loop;
+    }
+}
+
+void ovl0_func_800a577c(s32 arg0, Vec3 *arg1) {
+    extern CraftA5 D_80128988[];
+
+    D_80128988[(u8)arg0].f19C = *arg1;
+}
+
+void ovl0_func_800a57c0(void *arg0) {
+    extern s32 func_80036144();
+    extern s32 func_80036498();
+    extern s32 func_800375e8();
+    extern s32 func_800868bc();
+
+    s32 temp_a0;
+
+    if ((*(u16 *)((s8 *)(arg0) + (0x1CC))) != 0xFFFF) {
+        do {
+            temp_a0 = func_800375e8((*(u16 *)((s8 *)(arg0) + (0x1CC)))) & 0xFFFF;
+            if (temp_a0 == 0xFFFF) {
+                break;
+            }
+            func_80036144(temp_a0);
+        } while (1);
+        func_80036498((*(u16 *)((s8 *)(arg0) + (0x1CC))));
+        (*(u16 *)((s8 *)(arg0) + (0x1CC))) = 0xFFFFU;
+    }
+    if ((*(u8 *)((s8 *)(arg0) + (0x24C))) != 0) {
+        (*(u8 *)((s8 *)(arg0) + (0x24C))) = 0U;
+        func_800868bc((unsigned char *)(arg0) + 0x208);
+    }
+}
+
+void ovl0_func_800a5848(s32 arg0, f32 arg1) {
+    if (ovl0_D_800fb2a0 > 0.0f) {
+        ovl0_D_800fb2a0 -= arg1;
+    }
+}
+
+f32 ovl0_func_800a5878(void) {
+    return ovl0_D_800fd390;
+}
+
+void ovl0_func_800a5888(CraftShield *arg0, f32 arg1) {
+    if (arg0->cur <= 0.0f) {
+        return;
+    }
+    if (D_801288b4 == 3) {
+        return;
+    }
+    if (arg0->cur == arg0->max) {
+        return;
+    }
+    if (ovl0_D_800fb2a8 == 0) {
+        return;
+    }
+    switch (arg0->type) {
+        case 0:
+        case 1:
+        case 5:
+        case 8:
+            arg0->cur += (arg0->max / 180.0f) * arg1;
+            if (arg0->cur > arg0->max) {
+                arg0->cur = arg0->max;
+            }
+            break;
+    }
+}

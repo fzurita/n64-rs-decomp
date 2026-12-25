@@ -1,0 +1,1224 @@
+/* Merged Pure-C TU: ovl0/actors/actor_bdroid (10 TUs, profile=gcc281_o2_nofix4300_asn64) */
+#include "types.h"
+
+typedef struct {
+    u8 pad0[0x6C];
+    u8 f6C[0x24];
+    f32 f90;
+    u8 pad94[0xA8 - 0x94];
+    f32 fA8;
+    u8 padAC[0xB8 - 0xAC];
+    f32 fB8;
+    f32 fBC;
+    f32 fC0;
+    f32 fC4;
+    f32 fC8;
+    f32 fCC;
+    f32 fD0;
+    f32 fD4;
+    f32 fD8;
+} Cfg;
+typedef struct {
+    u8 pad0[0x34];
+    Cfg *cfg;
+    void *ai;
+    u8 pad3C[0x64 - 0x3C];
+    s32 f64[2];
+    s32 f6C[2];
+    u8 pad74[0xCF - 0x74];
+    u8 type;
+    u8 padD0;
+    u8 fD1;
+    s16 fD2;
+    f32 fD4;
+    f32 fD8;
+    f32 fDC[2];
+    f32 fE4[2];
+} EnemyData;
+typedef struct {
+    u32 pad0;
+    EnemyData *data;
+} GameObj;
+typedef struct {
+    u8 pad0[0xC];
+    f32 range;
+} TypeInfo;
+typedef struct {
+    f32 m[12];
+} Mat3x4;
+typedef struct {
+    u8 pad0[0xC];
+    f32 fC;
+} WepEntry;
+typedef struct {
+    u8 pad0[0xDC];
+    f32 fDC[4];
+} AiCfg;
+typedef struct {
+    u8 pad0[0x24];
+    f32 vel[3];
+    s32 model;
+    AiCfg *cfg;
+    void *unk38;
+    u8 pad3C[0xCF - 0x3C];
+    u8 unkCF;
+    u8 padD0[0xDC - 0xD0];
+    f32 unkDC;
+} AiObj;
+typedef struct {
+    s32 pad0;
+    AiObj *obj;
+} AiWrap;
+typedef struct {
+    u8 pad0[0x24];
+    f32 vel[3];
+    s32 model;
+    void *cfg;
+    void *unk38;
+    u8 pad3C[0xE0 - 0x3C];
+    f32 unkE0;
+} AiObj_u3;
+typedef struct {
+    s32 pad0;
+    AiObj_u3 *obj;
+} AiWrap_u3;
+typedef struct {
+    f32 x;
+    f32 y;
+    f32 z;
+} Vec3f;
+typedef struct {
+    Vec3f pos;
+    Vec3f fwd;
+    Vec3f up;
+    Vec3f right;
+} Mat3x4_u5;
+typedef struct {
+    Mat3x4_u5 frame;
+    u8 pad30[8];
+    void *unk38;
+    u8 pad3C[0x64 - 0x3C];
+    f32 yaw[2];
+    f32 pitch[2];
+} TurretObj;
+typedef struct {
+    f32 q[4];
+} Quat;
+typedef struct {
+    u8 pad0[0x44];
+    s16 snd_id;
+    u8 snd_active;
+} SndObj;
+typedef struct {
+    u8 pad0[0x1A8];
+    SndObj *snd;
+} AiObj_u6;
+typedef struct {
+    Vec3f pos;
+    u8 padC[0x18];
+    Vec3f vel;
+    u8 pad30[8];
+    AiObj_u6 *ai;
+    u8 pad3C[0x24];
+    f32 scale;
+    f32 yaw[2];
+    f32 pitch[2];
+    u8 pad74[0xCF - 0x74];
+    u8 kind;
+    u8 padD0[4];
+    f32 turn_rate;
+} TurretObj_u6;
+typedef struct {
+    u8 pad0[0x10];
+    Vec3f off[2];
+    f32 yaw_max[2];
+    f32 yaw_min[2];
+    f32 pitch_max[2];
+    f32 pitch_min[2];
+    u8 pad48[8];
+} TurretDef;
+typedef struct {
+    u8 pad0[0x1C];
+    f32 local[12];
+} ModelNode;
+typedef struct {
+    u8 pad0[0x4C];
+    s32 flags;
+    Vec3f pivot;
+    Vec3f scale;
+    f32 rot[4];
+    Vec3f trans;
+} NodeAnimInfo;
+typedef struct {
+    u8 pad0[0x28];
+    f32 root[12];
+} ModelInst;
+typedef struct {
+    u8 pad0[0x30];
+    ModelInst *model;
+    u8 pad34[0x3C - 0x34];
+    ModelNode *yaw_node[2];
+    ModelNode *pitch_node[2];
+    NodeAnimInfo *yaw_info[2];
+    NodeAnimInfo *pitch_info[2];
+    u8 pad5C[4];
+    s32 f60;
+    f32 yaw[2];
+    f32 pitch[2];
+    u8 pad74[0xCF - 0x74];
+    u8 type;
+    u8 padD0[0xE4 - 0xD0];
+    f32 recoil[2];
+} TurretObj_u7;
+typedef struct {
+    u8 pad0[0x48];
+    f32 recoil_scale[2];
+} TypeRec;
+typedef struct {
+    f32 x;
+    f32 y;
+    f32 z;
+} Vec3;
+typedef struct {
+    f32 m[12];
+} Mat34;
+typedef struct {
+    Vec3 pos;
+    Vec3 fwd;
+    Vec3 up;
+    Vec3 vel;
+} ObjBody;
+typedef struct {
+    u8 pad0[0x34];
+    f32 radius;
+    u8 pad38[0xC];
+    f32 sphereScale;
+} ModelDef;
+typedef struct {
+    ModelDef *def;
+    void *lodDist;
+    u8 pad8[0x20];
+    Mat34 local;
+} ModelInst_u8;
+typedef struct {
+    u8 pad0[0x4];
+    f32 offsFwd;
+    u8 pad8[0x8];
+    f32 heightShift;
+    f32 fadeHeight;
+    f32 maxAlpha;
+} Shadow;
+typedef struct {
+    f32 fadeHeight;
+    f32 heightShift;
+    f32 halfLength;
+    f32 halfWidth;
+    f32 offsFwd;
+    f32 maxAlpha;
+    u16 pad18;
+    u16 type;
+} ConvoyShadowInfo;
+typedef struct {
+    void *swivel[2];
+    void *barrel[2];
+    u8 pad10[0x40];
+} ConvoyNodeNames;
+typedef struct {
+    u8 turnSound[0x46];
+    u8 turnSoundOn;
+    u8 pad47;
+    u8 glowsType;
+    u8 glowsRest[0x37];
+} ConvoyAi;
+typedef struct {
+    u8 pad0[0x1A8];
+    ConvoyAi *vars;
+} AiRec;
+typedef struct {
+    u16 baseType;
+    u8 pad2[0xE];
+    Vec3 pos;
+    Vec3 euler;
+    Vec3 scale;
+    u8 zones[0x3C];
+    s32 ev70;
+    s32 ev74;
+    s32 ev78;
+    s32 ev7C;
+    s32 ev80;
+    s32 ev84;
+    s32 removeWhenFar;
+    s32 pathNameOfs;
+    u8 pad90[4];
+    f32 liftDist;
+    f32 liftRoll;
+    s32 pathStart;
+    s32 pathA0;
+    f32 hoverHeight;
+    s32 side;
+    s32 inRadarList;
+    s32 targetMode1;
+    s32 targetMode2;
+} CraftActor;
+typedef struct {
+    Vec3 pos;
+    Vec3 fwd;
+    Vec3 up;
+    Vec3 vel;
+    ModelInst_u8 *inst;
+    CraftActor *actor;
+    AiRec *ai;
+    void *swivel[2];
+    void *barrel[2];
+    void *swivelInfo[2];
+    void *barrelInfo[2];
+    f32 radius;
+    f32 scale;
+    u8 pad64[0x10];
+    u16 objNode;
+    u16 targetNode;
+    u16 sideNode;
+    u16 radarNode;
+    Shadow *shadow;
+    f32 hoverPhase;
+    f32 hoverRate;
+    u8 engine[0x44];
+    s16 enginePitch;
+    u8 engineOn;
+    u8 kind;
+    s8 farTicks;
+    u8 state;
+    u8 padD2[6];
+    f32 moveSpeed;
+    f32 recoilTimer[2];
+    f32 recoil[2];
+} ConvoyVars;
+typedef struct {
+    u8 pad0[4];
+    ConvoyVars *data;
+    ConvoyVars *frame;
+    ModelInst_u8 *inst;
+    u8 pad10[6];
+    u16 id;
+} GameObj_u8;
+typedef struct {
+    void *view;
+    u8 pad4[4];
+    void *drawList;
+} DrawMsgArgs;
+typedef struct {
+    u16 sourceId;
+    u16 shooterId;
+    u8 pad4[2];
+    u16 damage;
+} HitMsg;
+typedef struct {
+    s32 f0;
+    s32 f4;
+    u8 f8;
+    u8 f9;
+    u8 fA;
+    u8 padB;
+    u8 padC[0xC];
+    u8 kind;
+} NoteMsg;
+
+extern s32 D_801288b4;
+extern f32 ovl0_D_800fc5f0;
+extern WepEntry ovl0_D_800fc5e4;
+extern Vec3f ovl0_D_800fc554;
+extern u8 D_80121709;
+extern s32 D_80121740;
+extern f32 D_80121774;
+extern u16 D_8012a130[];
+extern s32 ovl0_D_800fc550;
+extern ConvoyShadowInfo ovl0_D_800fc560[];
+extern f32 ovl0_D_800fdc90;
+
+extern s32 ovl0_func_800e3b5c(void *, void *, void *);
+extern void ovl0_func_800e4374(void *, f32, f32, f32, f32);
+extern void ovl0_func_800e4674(void *, f32, f32, f32, f32, void *, s32, f32, f32, f32);
+extern void ovl0_func_800e2a60(void *, Mat3x4 *, f32, f32);
+extern u8 ovl0_func_800e3340(void *, Mat3x4 *, s32, f32 *);
+extern u16 ovl0_func_800e4ab8(void *, s32, Mat3x4 *, WepEntry *, s32, f32, f32);
+extern u8 ovl0_func_800e226c(void *);
+extern void ovl0_func_800e4824(void *, f32, f32, s32);
+extern void func_80013f98(Vec3f *, Vec3f *, Vec3f *);
+extern void func_8001700c(Mat3x4 *, Mat3x4 *);
+extern void func_8001721c(Quat *, Vec3f *, Vec3f *);
+extern f32 func_80017de4(f32);
+extern void func_800181b4(Mat3x4 *, f32);
+extern void func_800184c0(Quat *, Vec3f *, f32);
+extern f32 func_800188a4(Vec3f *);
+extern f32 func_800188d0(Vec3f *);
+extern void func_80018918(Vec3f *, Vec3f *);
+extern f32 func_80018960(Vec3f *, Vec3f *);
+extern u8 ovl0_func_800e2468(AiObj_u6 *);
+extern Vec3f *ovl0_func_800e4474(AiObj_u6 *, Mat3x4 *);
+extern void func_80017e0c(void *);
+extern void func_80017e80(void *, f32, f32, f32);
+extern void func_80018768(void *, f32 *);
+extern void func_8000227c(void *);
+extern s32 func_80003b60(void);
+extern void c_memcpy(void *, void *, s32);
+extern void func_80018014(Mat34 *, f32);
+extern void func_800180f0(Mat34 *, f32, f32, f32);
+extern f32 __sinf(f32);
+extern u16 func_80035a54(u16, GameObj_u8 *);
+extern void func_80035ba0(u16, GameObj_u8 *);
+extern void func_80036144(u16);
+extern void *func_8003eed8(u8 *);
+extern s32 func_8003f0d0(ConvoyVars *);
+extern ModelInst_u8 *func_8004e714(const char *);
+extern void func_8004f000(ModelInst_u8 *);
+extern s32 func_8004f4f0(void *, ModelInst_u8 *, ConvoyVars *, f32);
+extern void *func_80050c98(ModelInst_u8 *, void *, void **);
+extern void func_800515d8(ConvoyVars *, f32, f32, f32);
+extern void func_80058ba0(ConvoyVars *, f32);
+extern void func_8005a334(s32, s32, s32, s32, s32, s32);
+extern void func_8005b934(s32, s32, s32, f32);
+extern Shadow *func_80060798(f32, f32, u16);
+extern void func_80060948(void *, void *, ConvoyVars *, Shadow *);
+extern void func_80061124(ConvoyVars *, f32, f32, s32);
+extern u16 func_800613c4(s32);
+extern void func_80065e08(void *, ModelInst_u8 *);
+extern void func_80066428(void *, ModelInst_u8 *, void *);
+extern void func_80066b2c(Vec3 *, Vec3 *, f32, s32, s32, s32);
+extern void func_80066e00(Vec3 *, f32, f32);
+extern void func_80066e84(Vec3 *, Vec3 *, f32, f32, f32);
+extern void func_800672c0(s32, ObjBody *, s32, f32, f32, f32);
+extern void func_800675f8(void *, ModelInst_u8 *);
+extern void func_800676e0(void *, ModelInst_u8 *, f32);
+extern void func_80068250(ConvoyVars *, s32, f32, f32, f32, f32);
+extern void func_8006ad68(void *);
+extern void sndUpdateEmitter(void *, ConvoyVars *, Vec3 *, s32);
+extern void ovl0_func_8009b9b0(ConvoyVars *, f32, u8 *);
+extern void ovl0_func_800de048(AiRec **, s32, GameObj_u8 *, void (*)(GameObj_u8 *), s32);
+extern void ovl0_func_800de144(AiRec **);
+extern void ovl0_func_800de180(AiRec *);
+extern void ovl0_func_800e182c(s32);
+extern void ovl0_func_800e1840(GameObj_u8 *, void *);
+extern s32 ovl0_func_800e18a0(AiRec *, s32, s32, f32);
+extern void ovl0_func_800e3968(AiRec *, s32, CraftActor *, s32, s32 *);
+extern s32 ovl0_func_800e3bd8(AiRec *);
+extern s32 ovl0_func_800e3c0c(AiRec *, u16);
+extern s32 ovl0_func_800e4368(AiRec *);
+extern void ovl0_func_800e4510(AiRec *);
+extern void ovl0_func_800e4590(GameObj_u8 *);
+extern void ovl0_func_800e4d4c(GameObj_u8 *);
+extern void ovl0_func_800eb004(AiRec *, void *, f32, s32, f32, f32, s32);
+extern void ovl0_func_800eb37c(AiRec *, s32);
+extern void ovl0_func_800eb59c(AiRec *, f32);
+extern void ovl0_func_800eb640(AiRec *, f32, u8, u8, u8, s32);
+extern void ovl0_func_800eb67c(AiRec *, s32, s32);
+s32 ovl0_func_800cef2c(AiWrap *arg0);
+s32 ovl0_func_800cf06c(AiWrap *arg0);
+s32 ovl0_func_800cf1ac(AiWrap_u3 *arg0);
+s32 ovl0_func_800cf350(AiWrap *arg0);
+
+void ovl0_func_800cecf0(GameObj *arg0) {
+    extern void ovl0_func_800e431c(void *, f32);
+    extern TypeInfo ovl0_D_800fc5b4[];
+
+    EnemyData *s = arg0->data;
+    Cfg *cfg = s->cfg;
+    Cfg *dcfg;
+    s32 i;
+
+    s->fD1 = 0;
+    for (i = 0; i < 2; i++) {
+        s->f64[i] = 0;
+        s->f6C[i] = 0;
+        s->fDC[i] = 1.0f;
+        s->fE4[i] = 0.0f;
+    }
+
+    s->fD2 = 0;
+    s->fD8 = s->cfg->f90;
+    ovl0_func_800e3b5c(s->ai, s->cfg->f6C, s->cfg);
+    ovl0_func_800e431c(s->ai, s->cfg->fA8);
+
+    s->fD4 = *(f32 *)((u32)(D_801288b4 * 4) + (u32)s->cfg + 0xC0);
+    dcfg = (Cfg *)((u32)(D_801288b4 * 4) + (u32)s->cfg);
+    ovl0_func_800e4374(s->ai, dcfg->fB8, dcfg->fBC, dcfg->fC4, dcfg->fC8);
+
+    switch (s->type) {
+        case 0:
+            ovl0_func_800e4674(s->ai, cfg->fCC, cfg->fD0, cfg->fD4, cfg->fD8, ovl0_func_800cef2c, 0, ovl0_D_800fc5b4[s->type].range, 15.0f, 0.0f);
+            break;
+        case 1:
+            ovl0_func_800e4674(s->ai, cfg->fCC, cfg->fD0, cfg->fD4, cfg->fD8, ovl0_func_800cf06c, 0, ovl0_D_800fc5b4[s->type].range, 15.0f, 0.0f);
+            break;
+        case 2:
+            ovl0_func_800e4674(s->ai, cfg->fCC, cfg->fD0, cfg->fD4, cfg->fD8, ovl0_func_800cf350, 0, ovl0_D_800fc5b4[s->type].range, 15.0f, 0.0f);
+            ovl0_func_800e4674(s->ai, cfg->fCC, cfg->fD0, cfg->fD4, cfg->fD8, ovl0_func_800cf1ac, 1, ovl0_D_800fc5f0, 15.0f, 0.0f);
+            break;
+    }
+}
+
+s32 ovl0_func_800cef2c(AiWrap *arg0) {
+    extern void func_8004fbc4(s32, void *, s32, Mat3x4 *, s32, s32);
+    extern void func_800864bc(void *, void *, void *, f32, f32, s32, s32, s32, s32);
+    extern WepEntry ovl0_D_800fc5b4[];
+
+    Mat3x4 mat;
+    f32 spd;
+    AiObj *obj = arg0->obj;
+    f32 val;
+
+    func_8004fbc4(obj->model, "a", 0, &mat, 0, 0);
+    val = *(f32 *)((u32)(D_801288b4 * 4) + (u32)obj->cfg + 0xDC);
+    if (val != 0.0f) {
+        ovl0_func_800e2a60(obj->unk38, &mat, ovl0_D_800fc5b4[obj->unkCF].fC, val);
+    }
+    if (ovl0_func_800e3340(obj->unk38, &mat, 0, &spd) == 1) {
+        obj->unkDC = 0.0f;
+        ovl0_func_800e4ab8(obj->unk38, 0, &mat, &ovl0_D_800fc5b4[obj->unkCF], 1, ovl0_D_800fc5b4[obj->unkCF].fC, spd);
+        func_800864bc(NULL, obj, obj->vel, 18.0f, 0.5f, 0, 0x47, 0x6E, 0x28);
+    }
+    return 0;
+}
+
+s32 ovl0_func_800cf06c(AiWrap *arg0) {
+    extern void func_8004fbc4(s32, void *, s32, Mat3x4 *, s32, s32);
+    extern void func_800864bc(void *, void *, void *, f32, f32, s32, s32, s32, s32);
+    extern WepEntry ovl0_D_800fc5b4[];
+
+    Mat3x4 mat;
+    f32 spd;
+    AiObj *obj = arg0->obj;
+    f32 val;
+
+    func_8004fbc4(obj->model, "a", 0, &mat, 0, 0);
+    val = *(f32 *)((u32)(D_801288b4 * 4) + (u32)obj->cfg + 0xDC);
+    if (val != 0.0f) {
+        ovl0_func_800e2a60(obj->unk38, &mat, ovl0_D_800fc5b4[obj->unkCF].fC, val);
+    }
+    if (ovl0_func_800e3340(obj->unk38, &mat, 0, &spd) == 1) {
+        obj->unkDC = 0.0f;
+        ovl0_func_800e4ab8(obj->unk38, 2, &mat, &ovl0_D_800fc5b4[obj->unkCF], 1, ovl0_D_800fc5b4[obj->unkCF].fC, spd);
+        func_800864bc(NULL, obj, obj->vel, 18.0f, 0.4f, 0, 0x47, 0x6E, 0x28);
+    }
+    return 0;
+}
+
+s32 ovl0_func_800cf1ac(AiWrap_u3 *arg0) {
+    extern void func_8004fbc4(s32, void *, s32, Mat3x4 *, Mat3x4 *, s32);
+    extern void func_800864bc(void *, void *, void *, f32, f32, s32, s32, s32, s32);
+
+    Mat3x4 mat0;
+    Mat3x4 mat1;
+    Mat3x4 mat2;
+    f32 spd;
+    AiObj_u3 *obj = arg0->obj;
+    f32 val;
+
+    func_8004fbc4(obj->model, "a_b", 0, &mat0, &mat2, 0);
+    func_8004fbc4(obj->model, "a_b", 1, &mat1, &mat2, 1);
+    val = *(f32 *)((u32)(D_801288b4 * 4) + (u32)obj->cfg + 0xDC);
+    if (val != 0.0f) {
+        ovl0_func_800e2a60(obj->unk38, &mat0, ovl0_D_800fc5e4.fC, val);
+        ovl0_func_800e2a60(obj->unk38, &mat1, ovl0_D_800fc5e4.fC, val);
+    }
+    if (ovl0_func_800e3340(obj->unk38, &mat0, 1, &spd) == 1) {
+        obj->unkE0 = 0.0f;
+        ovl0_func_800e4ab8(obj->unk38, 0, &mat0, &ovl0_D_800fc5e4, 1, ovl0_D_800fc5e4.fC, spd);
+        ovl0_func_800e4ab8(obj->unk38, 0, &mat1, &ovl0_D_800fc5e4, 0, ovl0_D_800fc5e4.fC, spd);
+        func_800864bc(NULL, obj, obj->vel, 18.0f, 0.3f, 0, 0x1C, 0x78, 0x28);
+    }
+    return 0;
+}
+
+s32 ovl0_func_800cf350(AiWrap *arg0) {
+    extern void func_8004fbc4(s32, void *, s32, Mat3x4 *, s32, s32);
+    extern void func_800864bc(void *, void *, void *, f32, f32, s32, s32, s32, s32);
+    extern WepEntry ovl0_D_800fc5b4[];
+
+    Mat3x4 mat;
+    f32 spd;
+    AiObj *obj = arg0->obj;
+    f32 val;
+
+    func_8004fbc4(obj->model, "a", 0, &mat, 0, 0);
+    val = *(f32 *)((u32)(D_801288b4 * 4) + (u32)obj->cfg + 0xDC);
+    if (val != 0.0f) {
+        ovl0_func_800e2a60(obj->unk38, &mat, ovl0_D_800fc5b4[obj->unkCF].fC, val);
+    }
+    if (ovl0_func_800e3340(obj->unk38, &mat, 0, &spd) == 1) {
+        obj->unkDC = 0.0f;
+        ovl0_func_800e4ab8(obj->unk38, 0, &mat, &ovl0_D_800fc5b4[obj->unkCF], 1, ovl0_D_800fc5b4[obj->unkCF].fC, spd);
+        func_800864bc(NULL, obj, obj->vel, 19.0f, 0.5f, 0, 0x47, 0x78, 0x28);
+    }
+    return 0;
+}
+
+void ovl0_func_800cf490(TurretObj *arg0, f32 arg1) {
+    extern void func_80013e38(Mat3x4_u5 *, Vec3f *, Vec3f *);
+    extern void func_80017f78(Mat3x4_u5 *, f32);
+    extern void func_80018128(Mat3x4_u5 *, f32);
+    extern u8 ovl0_func_800e217c(void *);
+
+    Mat3x4_u5 saved;
+    Mat3x4_u5 rot;
+    s32 i;
+
+    for (i = 0; i < 2; i++) {
+        if (ovl0_func_800e217c(arg0->unk38) == 1) {
+            saved = arg0->frame;
+            func_80018128(&rot, arg0->pitch[i]);
+            func_80017f78(&rot, arg0->yaw[i]);
+            func_80013e38(&rot, &saved.fwd, &arg0->frame.fwd);
+            func_80013e38(&rot, &saved.up, &arg0->frame.up);
+            if (ovl0_func_800e226c(arg0->unk38) == 1) {
+                switch (i) {
+                    case 0:
+                        ovl0_func_800e4824(arg0->unk38, arg1, 0.0f, 0);
+                        break;
+                    case 1:
+                        ovl0_func_800e4824(arg0->unk38, arg1, 0.0f, 1);
+                        break;
+                }
+            }
+            arg0->frame = saved;
+        }
+    }
+}
+
+static __inline__ f32 signed_angle(Vec3f *u, Vec3f *v) {
+    f32 d = func_80018960(u, v);
+    f32 l1 = func_800188a4(u);
+    f32 l2 = func_800188a4(v);
+    f32 ang = func_80017de4(d / (l1 * l2)) * 57.29578f;
+    Vec3f cross;
+    Vec3f a;
+    Vec3f b;
+    a = *u;
+    a.y = 0.0f;
+    b = *v;
+    b.y = 0.0f;
+    func_80013f98(&cross, &a, &b);
+    if (!(cross.y >= 0.0f)) {
+        ang = -ang;
+    }
+    return ang;
+}
+
+static __inline__ void start_turret_snd(TurretObj_u6 *arg0) {
+    extern void func_800866c0(SndObj *, TurretObj_u6 *, Vec3f *, f32, f32, s32, s32, s32, s32, s32);
+
+    SndObj *snd = arg0->ai->snd;
+    if (snd->snd_active == 0) {
+        snd->snd_active = 1;
+        snd->snd_id = 0x2000;
+        switch (arg0->kind) {
+        case 0:
+            do { func_800866c0(snd, arg0, &arg0->vel, 8.0f, 0.1f, 7, 0x4A, 1, 0x7F, 0x28); } while (0);
+            break;
+        case 1:
+            func_800866c0(snd, arg0, &arg0->vel, 8.0f, 0.1f, 7, 0x4A, 1, 0x7F, 0x28);
+            break;
+        case 2:
+            func_800866c0(snd, arg0, &arg0->vel, 8.0f, 0.1f, 7, 0x4A, 1, 0x7F, 0x28);
+            break;
+        }
+    }
+}
+
+void ovl0_func_800cf610(TurretObj_u6 *arg0, f32 arg1) {
+    extern void func_80013e38(Mat3x4 *, Vec3f *, Vec3f *);
+    extern void func_80017f78(Mat3x4 *, f32);
+    extern void func_80018128(Mat3x4 *, f32);
+    extern void func_800513b0(Mat3x4 *, TurretObj_u6 *, f32);
+    extern void func_800868bc(SndObj *);
+    extern u8 ovl0_func_800e217c(AiObj_u6 *);
+    extern TurretDef ovl0_D_800fc5f4[];
+
+    Mat3x4 mat;
+    Mat3x4 inv;
+    Vec3f dir;
+    Vec3f cur;
+    Mat3x4 dummy_m;
+    s32 i;
+
+    for (i = 0; i < 2; i++) {
+        if (ovl0_func_800e217c(arg0->ai) == 1 && ovl0_func_800e2468(arg0->ai) == 1) {
+            Vec3f *target = ovl0_func_800e4474(arg0->ai, &dummy_m);
+            f32 ang;
+
+            func_800513b0(&mat, arg0, 1.0f);
+            func_8001700c(&inv, &mat);
+            func_80013e38(&inv, target, &cur);
+            cur.x += ovl0_D_800fc5f4[arg0->kind].off[i].x * arg0->scale;
+            cur.y += ovl0_D_800fc5f4[arg0->kind].off[i].y * arg0->scale;
+            cur.z += ovl0_D_800fc5f4[arg0->kind].off[i].z * arg0->scale;
+            func_80018918(&dir, &cur);
+            func_80018128(&mat, arg0->pitch[i]);
+            func_80017f78(&mat, arg0->yaw[i]);
+            func_80013e38(&mat, &ovl0_D_800fc554, &cur);
+            ang = func_80017de4(func_80018960(&cur, &dir)) * 57.29578f;
+            if (ang > 0.001f) {
+                u8 play = 0;
+                f32 max_ang;
+                Vec3f tmp;
+                Quat q;
+                f32 yaw;
+                f32 pitch;
+
+                if (ang > 10.0f) {
+                    play = 1;
+                }
+                max_ang = arg0->turn_rate * (arg1 * 30.0f);
+                if (ang > max_ang) {
+                    ang = max_ang;
+                }
+                func_80013f98(&tmp, &cur, &dir);
+                func_800188d0(&tmp);
+                func_800184c0(&q, &tmp, ang);
+                do {
+                func_8001721c(&q, &cur, &dir);
+                tmp.x = dir.x;
+                tmp.y = 0.0f;
+                tmp.z = dir.z;
+                yaw = signed_angle(&ovl0_D_800fc554, &tmp);
+                } while (0);
+                func_800181b4(&mat, -yaw);
+                func_80013e38(&mat, &dir, &tmp);
+                tmp.x = 0.0f;
+                arg0->yaw[i] = yaw;
+                pitch = func_80017de4(func_80018960(&ovl0_D_800fc554, &tmp) / (func_800188a4(&ovl0_D_800fc554) * func_800188a4(&tmp))) * 57.29578f;
+                if (!(tmp.y <= 0.0f)) {
+                    pitch = -pitch;
+                }
+                arg0->pitch[i] = pitch;
+
+                if (arg0->yaw[i] > ovl0_D_800fc5f4[arg0->kind].yaw_max[i]) {
+                    arg0->yaw[i] = ovl0_D_800fc5f4[arg0->kind].yaw_max[i];
+                    play = 0;
+                } else if (arg0->yaw[i] < ovl0_D_800fc5f4[arg0->kind].yaw_min[i]) {
+                    arg0->yaw[i] = ovl0_D_800fc5f4[arg0->kind].yaw_min[i];
+                    play = 0;
+                }
+                if (arg0->pitch[i] > ovl0_D_800fc5f4[arg0->kind].pitch_max[i]) {
+                    arg0->pitch[i] = ovl0_D_800fc5f4[arg0->kind].pitch_max[i];
+                    play = 0;
+                } else if (arg0->pitch[i] < ovl0_D_800fc5f4[arg0->kind].pitch_min[i]) {
+                    arg0->pitch[i] = ovl0_D_800fc5f4[arg0->kind].pitch_min[i];
+                    play = 0;
+                }
+                if (play) {
+                    start_turret_snd(arg0);
+                }
+            } else {
+                SndObj *snd = arg0->ai->snd;
+                if (snd->snd_active == 1) {
+                    snd->snd_active = 0;
+                    func_800868bc(snd);
+                }
+            }
+        } else {
+            Mat3x4 mat2;
+            Vec3f dir2;
+            Vec3f cur2;
+            f32 ang;
+
+            func_80018128(&mat2, arg0->pitch[i]);
+            func_80017f78(&mat2, arg0->yaw[i]);
+            func_80013e38(&mat2, &ovl0_D_800fc554, &cur2);
+            ang = func_80017de4(func_80018960(&ovl0_D_800fc554, &cur2)) * 57.29578f;
+            if (ang > 0.001f) {
+                f32 max_ang;
+                Vec3f tmp;
+                Quat q;
+                f32 yaw;
+                f32 pitch;
+
+                if (ang > 10.0f) {
+                    start_turret_snd(arg0);
+                }
+                max_ang = arg0->turn_rate * (arg1 * 30.0f);
+                if (ang > max_ang) {
+                    ang = max_ang;
+                }
+                func_80013f98(&tmp, &cur2, &ovl0_D_800fc554);
+                func_800188d0(&tmp);
+                func_800184c0(&q, &tmp, ang);
+                do {
+                func_8001721c(&q, &cur2, &dir2);
+                tmp.x = dir2.x;
+                tmp.y = 0.0f;
+                tmp.z = dir2.z;
+                yaw = signed_angle(&ovl0_D_800fc554, &tmp);
+                } while (0);
+                func_800181b4(&mat2, -yaw);
+                func_80013e38(&mat2, &dir2, &tmp);
+                tmp.x = 0.0f;
+                arg0->yaw[i] = yaw;
+                pitch = func_80017de4(func_80018960(&ovl0_D_800fc554, &tmp) / (func_800188a4(&ovl0_D_800fc554) * func_800188a4(&tmp))) * 57.29578f;
+                if (!(tmp.y <= 0.0f)) {
+                    pitch = -pitch;
+                }
+                arg0->pitch[i] = pitch;
+            } else {
+                SndObj *snd = arg0->ai->snd;
+                if (snd->snd_active == 1) {
+                    snd->snd_active = 0;
+                    func_800868bc(snd);
+                }
+            }
+        }
+    }
+}
+
+void ovl0_func_800cff0c(TurretObj_u7 *arg0, f32 arg1) {
+    extern void func_80017e4c(void *, f32, f32, f32);
+    extern void func_80017edc(void *, f32);
+    extern void func_80017f78(void *, f32);
+    extern void func_800513b0(void *, TurretObj_u7 *, s32);
+    extern TypeRec ovl0_D_800fc5f4[];
+
+    s32 i;
+
+    for (i = 0; i < 2; i++) {
+        if (arg0->yaw_node[i] != NULL) {
+            f32 *m = arg0->yaw_node[i]->local;
+            NodeAnimInfo *info = arg0->yaw_info[i];
+            func_80017e0c(m);
+            if ((info->flags & 1) != 0) {
+                func_80017e4c(m, -info->pivot.x, -info->pivot.y, -info->pivot.z);
+            }
+            if ((info->flags & 2) != 0) {
+                func_80017e80(m, info->scale.x, info->scale.y, info->scale.z);
+            }
+            if ((info->flags & 4) != 0) {
+                func_80018768(m, info->rot);
+            }
+            func_80017f78(m, arg0->yaw[i]);
+            if ((info->flags & 9) == 9) {
+                func_80017e4c(m, info->trans.x + info->pivot.x, info->trans.y + info->pivot.y, info->trans.z + info->pivot.z);
+            } else if ((info->flags & 9) == 8) {
+                func_80017e4c(m, info->trans.x, info->trans.y, info->trans.z);
+            } else if ((info->flags & 1) != 0) {
+                func_80017e4c(m, info->pivot.x, info->pivot.y, info->pivot.z);
+            }
+        }
+        if (arg0->pitch_node[i] != NULL) {
+            f32 *m = arg0->pitch_node[i]->local;
+            NodeAnimInfo *info = arg0->pitch_info[i];
+            func_80017e0c(m);
+            if ((info->flags & 1) != 0) {
+                func_80017e4c(m, -info->pivot.x, -info->pivot.y, -info->pivot.z);
+            }
+            if ((info->flags & 2) != 0) {
+                func_80017e80(m, info->scale.x, info->scale.y, info->scale.z);
+            }
+            if ((info->flags & 4) != 0) {
+                func_80018768(m, info->rot);
+            }
+            func_80017e4c(m, 0.0f, 0.0f, -arg0->recoil[i] * ovl0_D_800fc5f4[arg0->type].recoil_scale[i]);
+            func_80017edc(m, arg0->pitch[i]);
+            if ((info->flags & 9) == 9) {
+                func_80017e4c(m, info->trans.x + info->pivot.x, info->trans.y + info->pivot.y, info->trans.z + info->pivot.z);
+            } else if ((info->flags & 9) == 8) {
+                func_80017e4c(m, info->trans.x, info->trans.y, info->trans.z);
+            } else if ((info->flags & 1) != 0) {
+                func_80017e4c(m, info->pivot.x, info->pivot.y, info->pivot.z);
+            }
+        }
+    }
+    func_800513b0(arg0->model->root, arg0, arg0->f60);
+}
+
+static inline void Convoy_UpdateSpin(ConvoyVars *convoy, f32 dt) {
+    extern void func_80013e38(Mat34 *, Vec3 *, Vec3 *);
+    extern void func_800513b0(Mat34 *, ConvoyVars *, f32);
+
+    Mat34 m;
+    Vec3 ofs;
+    Vec3 out;
+
+    convoy->hoverPhase += dt * convoy->hoverRate;
+    if (convoy->hoverPhase > 1.0f) {
+        convoy->hoverPhase -= 2.0f;
+    }
+    func_800513b0(&m, convoy, 1.0f);
+    m.m[11] = 0.0f;
+    m.m[10] = 0.0f;
+    m.m[9] = 0.0f;
+    ofs.z = 0.0f;
+    ofs.x = 0.0f;
+    ofs.y = __sinf(convoy->hoverPhase * 3.1415927f) * convoy->actor->hoverHeight * 0.25f;
+    func_80013e38(&m, &ofs, &out);
+    convoy->pos.x += out.x;
+    convoy->pos.y += out.y;
+    convoy->pos.z += out.z;
+}
+
+s32 ovl0_func_800d022c(GameObj_u8 *obj, u16 msg, void *data) {
+    extern void func_80017e4c(Mat34 *, f32, f32, f32);
+    extern void func_80017edc(Mat34 *, f32);
+    extern void func_80017f78(Mat34 *, f32);
+    extern void func_800864bc(s32, ConvoyVars *, Vec3 *, f32, f32, s32, s32, s32, s32);
+    extern void func_800866c0(void *, ConvoyVars *, Vec3 *, f32, f32, s32, s32, s32, s32, s32);
+    extern void func_800868bc(void *);
+    extern void ovl0_func_800e431c(AiRec *, s32);
+    extern ConvoyNodeNames ovl0_D_800fc5f4[];
+
+    ConvoyVars *convoy = obj->data;
+
+    switch (msg) {
+        case 1: {
+            CraftActor *a = (CraftActor *)data;
+            const char *modelName = NULL;
+            ConvoyAi *block;
+            f32 inv;
+            s32 i;
+            u8 *pathName;
+            ConvoyShadowInfo *si;
+
+            convoy->actor = a;
+            switch (a->baseType) {
+                case 0x2B:
+                    convoy->kind = 0;
+                    modelName = "reb_transport";
+                    break;
+                case 0x2D:
+                    convoy->kind = 1;
+                    modelName = "cargo_v01";
+                    break;
+                case 0x2E:
+                    convoy->kind = 2;
+                    modelName = "r_combat";
+                    break;
+                default:
+                    break;
+            }
+            convoy->inst = func_8004e714(modelName);
+            convoy->inst->lodDist = &ovl0_D_800fc550;
+            convoy->pos.x = a->pos.x;
+            convoy->pos.y = a->pos.y;
+            convoy->pos.z = a->pos.z;
+            func_800515d8(convoy, a->euler.x, a->euler.y, a->euler.z);
+            convoy->vel.x = convoy->vel.y = convoy->vel.z = 0.0f;
+            inv = 1.0f / convoy->inst->def->radius;
+            convoy->scale = inv * a->scale.x;
+            func_800180f0(&convoy->inst->local, inv * a->scale.x, inv * a->scale.y, inv * a->scale.z);
+            func_80017edc(&convoy->inst->local, a->euler.x);
+            func_80017f78(&convoy->inst->local, a->euler.y);
+            func_80018014(&convoy->inst->local, a->euler.z);
+            func_80017e4c(&convoy->inst->local, convoy->pos.x, convoy->pos.y, convoy->pos.z);
+            convoy->radius = convoy->inst->def->sphereScale * convoy->scale;
+            obj->frame = convoy;
+            obj->inst = convoy->inst;
+            convoy->objNode = func_80035a54(D_8012a130[0xE], obj);
+            convoy->targetNode = func_80035a54(D_8012a130[a->side == 1 ? 0x17 : 0x16], obj);
+            convoy->farTicks = 0;
+            convoy->hoverPhase = ((f32)(func_80003b60() & 0x7F) - 64.0f) / 64.064064f;
+            convoy->hoverRate = 1.0f;
+            for (i = 0; i < 2; i++) {
+                if (ovl0_D_800fc5f4[convoy->kind].swivel[i] != NULL) {
+                    convoy->swivel[i] = func_80050c98(convoy->inst, ovl0_D_800fc5f4[convoy->kind].swivel[i], &convoy->swivelInfo[i]);
+                } else {
+                    convoy->swivel[i] = NULL;
+                }
+                if (ovl0_D_800fc5f4[convoy->kind].barrel[i] != NULL) {
+                    convoy->barrel[i] = func_80050c98(convoy->inst, ovl0_D_800fc5f4[convoy->kind].barrel[i], &convoy->barrelInfo[i]);
+                } else {
+                    convoy->barrel[i] = NULL;
+                }
+            }
+            convoy->sideNode = func_80035a54(D_8012a130[a->side == 1 ? 7 : 9], obj);
+            if (a->inRadarList != 0) {
+                convoy->radarNode = func_80035a54(D_8012a130[a->side == 1 ? 0xD : 0xC], obj);
+            } else {
+                convoy->radarNode = 0xFFFF;
+            }
+            ovl0_func_800de048(&convoy->ai, 0x80, obj, ovl0_func_800cecf0, 0);
+            block = convoy->ai->vars;
+            block->turnSoundOn = 0;
+            convoy->engineOn = 0;
+            pathName = (u8 *)(a->pathNameOfs + (u32)a);
+            if (*pathName != '-') {
+                ovl0_func_800eb004(convoy->ai, func_8003eed8(pathName), convoy->moveSpeed, convoy->actor->pathStart, convoy->actor->liftDist, convoy->actor->liftRoll, 0);
+                ovl0_func_800eb37c(convoy->ai, convoy->actor->pathA0);
+                ovl0_func_800eb67c(convoy->ai, 0x17, 0);
+                convoy->engineOn = 1;
+                convoy->enginePitch = 0x2000;
+                switch (convoy->kind) {
+                    case 0:
+                        func_800866c0(convoy->engine, convoy, &convoy->vel, 5.0f, 0.4f, 0xF, 0x4B, 1, 0x50, 0);
+                        break;
+                    case 1:
+                        func_800866c0(convoy->engine, convoy, &convoy->vel, 5.0f, 0.1f, 0xF, 0x4B, 1, 0x50, 0);
+                        break;
+                    case 2:
+                        func_800866c0(convoy->engine, convoy, &convoy->vel, 8.0f, 0.6f, 0xF, 0x4B, 1, 0x78, 0);
+                        break;
+                    default:
+                        break;
+                }
+            }
+            si = ovl0_D_800fc560;
+            convoy->shadow = func_80060798(si[convoy->kind].halfWidth * convoy->scale, si[convoy->kind].halfLength * convoy->scale, si[convoy->kind].type);
+            convoy->shadow->fadeHeight = si[convoy->kind].fadeHeight;
+            convoy->shadow->offsFwd = si[convoy->kind].offsFwd * convoy->scale;
+            convoy->shadow->heightShift = si[convoy->kind].heightShift;
+            convoy->shadow->maxAlpha = si[convoy->kind].maxAlpha;
+            func_80065e08(&block->glowsType, convoy->inst);
+            break;
+        }
+        case 2: {
+            ConvoyAi *block = convoy->ai->vars;
+            if (block->turnSoundOn == 1) {
+                block->turnSoundOn = 0;
+                func_800868bc(block->turnSound);
+            }
+            if (convoy->engineOn == 1) {
+                convoy->engineOn = 0;
+                func_800868bc(convoy->engine);
+            }
+            func_800675f8(&block->glowsType, convoy->inst);
+            if (convoy->shadow != NULL) {
+                func_8000227c(convoy->shadow);
+            }
+            ovl0_func_800e3968(convoy->ai, ovl0_func_800e3bd8(convoy->ai) <= 0, convoy->actor, 0, &convoy->actor->ev70);
+            ovl0_func_800de144(&convoy->ai);
+            func_8004f000(convoy->inst);
+            break;
+        }
+        case 3: {
+            f32 dt = *(f32 *)data;
+            ConvoyAi *block = convoy->ai->vars;
+            s32 i;
+            f32 step;
+
+            step = dt * 4.0f;
+            for (i = 0; i < 2; i++) {
+                if (convoy->recoilTimer[i] < 1.0f) {
+                    convoy->recoilTimer[i] += step;
+                    if (convoy->recoilTimer[i] > 1.0f) {
+                        convoy->recoilTimer[i] = 1.0f;
+                        convoy->recoil[i] = 0.0f;
+                    } else if (convoy->recoilTimer[i] < 0.2f) {
+                        convoy->recoil[i] = convoy->recoilTimer[i] * 5.0f;
+                    } else {
+                        convoy->recoil[i] = 1.0f - (convoy->recoilTimer[i] - 0.2f) * 1.25f;
+                    }
+                }
+            }
+            switch (convoy->state) {
+                case 0:
+                    convoy->state = 1;
+                case 1:
+                    ovl0_func_8009b9b0(convoy, dt, convoy->actor->zones);
+                    ovl0_func_800eb59c(convoy->ai, dt);
+                    Convoy_UpdateSpin(convoy, dt);
+                    ovl0_func_800cff0c(convoy, dt);
+                    ovl0_func_800e18a0(convoy->ai, convoy->actor->targetMode1, convoy->actor->targetMode2, dt);
+                    ovl0_func_800cf610(convoy, dt);
+                    ovl0_func_800cf490(convoy, dt);
+                    break;
+                case 2: {
+                    Vec3 pos;
+                    Vec3 vel;
+                    ObjBody sw;
+                    s32 j;
+
+                    ovl0_func_800cff0c(convoy, dt);
+                    switch (convoy->kind) {
+                        case 0:
+                        case 1: {
+                            s32 pieces = (func_80003b60() & 1) + 2;
+
+                            for (j = 0; j < pieces; j++) {
+                                func_80066b2c(&pos, &vel, convoy->radius * 0.5f, 0x5A, 0, 0);
+                                pos.x += convoy->pos.x + (convoy->fwd.x * convoy->radius) / 1.5f;
+                                pos.y += convoy->pos.y + (convoy->fwd.y * convoy->radius) / 1.5f;
+                                pos.z += convoy->pos.z + (convoy->fwd.z * convoy->radius) / 1.5f;
+                                func_80066e00(&vel, 3.0f, 4.0f);
+                                func_80066e84(&pos, &vel, 30.0f, 0.8f, 0.3f);
+                                func_80066b2c(&pos, &vel, convoy->radius * 0.5f, 0x5A, 0, 0);
+                                pos.x += convoy->pos.x - (convoy->fwd.x * convoy->radius) / 1.5f;
+                                pos.y += convoy->pos.y - (convoy->fwd.y * convoy->radius) / 1.5f;
+                                pos.z += convoy->pos.z - (convoy->fwd.z * convoy->radius) / 1.5f;
+                                func_80066e00(&vel, 3.0f, 4.0f);
+                                func_80066e84(&pos, &vel, 30.0f, 0.8f, 0.3f);
+                            }
+                            func_80068250(convoy, 0xFFFF, 1.0f, 0.7f, 1.2f, 0.5f);
+                            c_memcpy(&sw, convoy, 0x30);
+                            sw.vel.x = convoy->radius * 0.4f;
+                            sw.vel.y = convoy->radius * 0.4f;
+                            sw.vel.z = convoy->radius * 0.9f;
+                            func_800672c0(2, &sw, 0, convoy->radius, convoy->radius * 1.5f, 0.35f);
+                            func_80061124(convoy, ovl0_D_800fc560[convoy->kind].halfWidth * convoy->scale * 4.0f, ovl0_D_800fc560[convoy->kind].halfLength * convoy->scale * 1.5f, 0xC);
+                            break;
+                        }
+                        default: {
+                            s16 r = func_80003b60();
+                            s32 pieces = (s16)(r % 3) + 3;
+
+                            for (j = 0; j < pieces; j++) {
+                                func_80066b2c(&pos, &vel, convoy->radius * 0.5f, 0x5A, 0, 0);
+                                pos.x += convoy->pos.x;
+                                pos.y += convoy->pos.y;
+                                pos.z += convoy->pos.z;
+                                func_80066e00(&vel, 3.0f, 4.0f);
+                                func_80066e84(&pos, &vel, 30.0f, 0.8f, 0.3f);
+                            }
+                            func_80068250(convoy, 0xFFFF, 1.0f, 0.7f, 1.2f, 0.5f);
+                            c_memcpy(&sw, convoy, 0x30);
+                            sw.vel.x = convoy->radius * 0.8f;
+                            sw.vel.y = convoy->radius * 0.4f;
+                            sw.vel.z = convoy->radius * 0.8f;
+                            func_800672c0(2, &sw, 0, convoy->radius, convoy->radius * 1.5f, 0.35f);
+                            func_80061124(convoy, ovl0_D_800fc560[convoy->kind].halfWidth * convoy->scale * 2.5f, ovl0_D_800fc560[convoy->kind].halfLength * convoy->scale * 1.5f, 0xC);
+                            break;
+                        }
+                    }
+                    func_80058ba0(convoy, convoy->radius * 5.0f);
+                    switch (convoy->kind) {
+                        case 0:
+                            func_800864bc(0, convoy, &convoy->vel, 24.0f, 0.5f, 0, 0x20, 0x7D, 0x50);
+                            break;
+                        case 1:
+                            func_800864bc(0, convoy, &convoy->vel, 24.0f, 0.5f, 0, 0x20, 0x7D, 0x50);
+                            break;
+                        case 2:
+                            func_800864bc(0, convoy, &convoy->vel, 24.0f, 0.5f, 0, 0x21, 0x7D, 0x50);
+                            break;
+                        default:
+                            break;
+                    }
+                    func_80036144(obj->id);
+                    return 1;
+                }
+                default:
+                    break;
+            }
+            if (func_8003f0d0(convoy) != 0 || convoy->actor->removeWhenFar == 0) {
+                convoy->farTicks = 0;
+            } else {
+                convoy->farTicks++;
+                if (convoy->farTicks > 0x14) {
+                    func_80036144(obj->id);
+                    return 1;
+                }
+            }
+            ovl0_func_800de180(convoy->ai);
+            if (block->glowsType != 0xFF) {
+                func_800676e0(&block->glowsType, convoy->inst, *(f32 *)data);
+            }
+            break;
+        }
+        case 4: {
+            DrawMsgArgs *args = (DrawMsgArgs *)data;
+            ConvoyAi *block = convoy->ai->vars;
+
+            if (block->turnSoundOn != 0) {
+                sndUpdateEmitter(block->turnSound, convoy, &convoy->vel, 0x7F);
+            }
+            if (convoy->engineOn != 0) {
+                sndUpdateEmitter(convoy->engine, convoy, &convoy->vel, 0x7F);
+            }
+            if (func_8004f4f0(args->view, convoy->inst, convoy, convoy->radius) != 0 && block->glowsType != 0xFF) {
+                func_80066428(&block->glowsType, convoy->inst, data);
+            }
+            if (convoy->shadow != NULL) {
+                func_80060948(args->drawList, args->view, convoy, convoy->shadow);
+            }
+            break;
+        }
+        case 5: {
+            HitMsg *hit = (HitMsg *)data;
+            if (ovl0_func_800e3bd8(convoy->ai) > 0) {
+                func_8006ad68(data);
+                switch (convoy->kind) {
+                    case 0:
+                        func_800864bc(0, convoy, &convoy->vel, 20.0f, 0.5f, 0, 0x29, 0x78, 0x50);
+                        break;
+                    case 1:
+                        func_800864bc(0, convoy, &convoy->vel, 20.0f, 0.5f, 0, 0x29, 0x78, 0x50);
+                        break;
+                    case 2:
+                        func_800864bc(0, convoy, &convoy->vel, 20.0f, 0.5f, 0, 0x29, 0x78, 0x50);
+                        break;
+                    default:
+                        break;
+                }
+                if (ovl0_func_800e4368(convoy->ai) == 1 && D_80121709 == 0) {
+                    ovl0_func_800e182c(0x1F4);
+                }
+                if (ovl0_func_800e3c0c(convoy->ai, hit->damage) <= 0) {
+                    ConvoyAi *block;
+                    convoy->state = 2;
+                    func_80035ba0(convoy->objNode, obj);
+                    func_80035ba0(convoy->targetNode, obj);
+                    func_80035ba0(convoy->sideNode, obj);
+                    if (convoy->radarNode != 0xFFFF) {
+                        func_80035ba0(convoy->radarNode, obj);
+                    }
+                    func_80035a54(D_8012a130[0xA], obj);
+                    func_8005a334(convoy->actor->ev78, convoy->actor->ev7C, convoy->actor->ev70, convoy->actor->ev74, convoy->actor->ev80, convoy->actor->ev84);
+                    ovl0_func_800e4d4c(obj);
+                    ovl0_func_800e4510(convoy->ai);
+                    ovl0_func_800e4590(obj);
+                    block = convoy->ai->vars;
+                    if (block->turnSoundOn == 1) {
+                        block->turnSoundOn = 0;
+                        func_800868bc(block->turnSound);
+                    }
+                    if (convoy->engineOn == 1) {
+                        convoy->engineOn = 0;
+                        func_800868bc(convoy->engine);
+                    }
+                } else if (D_80121740 != 0x14 && hit->shooterId != 0xFFFF && ovl0_func_800e4368(convoy->ai) == 0 && hit->shooterId == (func_800613c4(0) & 0xFFFF) && ovl0_D_800fdc90 < D_80121774) {
+                    ovl0_D_800fdc90 = D_80121774 + 20.0f;
+                    func_8005b934(0x217, 0x73, 0, 0.0f);
+                }
+            }
+            if (hit->sourceId != 0xFFFF) {
+                func_80036144(hit->sourceId);
+            }
+            break;
+        }
+        case 9: {
+            NoteMsg *note = (NoteMsg *)data;
+            AiRec *ai = convoy->ai;
+            switch (note->kind) {
+                case 1:
+                    ovl0_func_800eb640(convoy->ai, *(f32 *)&note->f0, note->f9, note->fA, note->f8, note->f4);
+                    break;
+                case 2:
+                case 3:
+                    break;
+                case 8:
+                    if (ovl0_func_800e3bd8(ai) > 0) {
+                        func_80035ba0(convoy->targetNode, obj);
+                        convoy->targetNode = func_80035a54(D_8012a130[note->f0 == 1 ? 0x17 : 0x16], obj);
+                        func_80035ba0(convoy->sideNode, obj);
+                        convoy->sideNode = func_80035a54(D_8012a130[note->f0 == 1 ? 7 : 9], obj);
+                        if (convoy->radarNode != 0xFFFF) {
+                            func_80035ba0(convoy->radarNode, obj);
+                            if (convoy->actor->inRadarList != 0) {
+                                convoy->radarNode = func_80035a54(D_8012a130[note->f0 == 1 ? 0xD : 0xC], obj);
+                            }
+                        }
+                        ovl0_func_800e431c(convoy->ai, note->f0);
+                    }
+                    break;
+                default:
+                    break;
+            }
+            break;
+        }
+        case 7:
+            ovl0_func_800e1840(obj, data);
+            break;
+        default:
+            break;
+    }
+    return 1;
+}
+
+void ovl0_func_800d1598(void) {
+    ovl0_D_800fdc90 = 0.0f;
+}
