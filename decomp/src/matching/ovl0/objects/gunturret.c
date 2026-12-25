@@ -418,8 +418,8 @@ s32 Turret_AimGun_A(AiWrap *arg0) {
     f32 spd1;
     AiObj *obj = F5_PTR_GET(arg0->obj, AiObj);
 
-    hob_inst_get_hardpoint((void *)obj->model, "a_b", 0, &mat0, &mat2, 0);
-    hob_inst_get_hardpoint((void *)obj->model, "a_b", 1, &mat1, &mat2, 1);
+    hob_inst_get_hardpoint(F5_PTR(void, obj->model), "a_b", 0, &mat0, &mat2, 0);
+    hob_inst_get_hardpoint(F5_PTR(void, obj->model), "a_b", 1, &mat1, &mat2, 1);
     ai_apply_aim_spread(F5_PTR_GET(obj->ai, void), &mat0, 0);
     ai_apply_aim_spread(F5_PTR_GET(obj->ai, void), &mat1, 1);
     if (ai_check_line_of_fire(F5_PTR_GET(obj->ai, void), &mat0, 0, &spd0) == 1 &&
@@ -467,8 +467,8 @@ s32 Turret_AimGun_C(TurretArtilleryObj *arg0) {
             msg.maxSpeed = 0;
             msg.turnRate = -1.0f;
             msg.avoidGround = 2;
-            hob_inst_get_hardpoint((void *)sv->model, "a_b", 0, &m0, &tmp, 0);
-            hob_inst_get_hardpoint((void *)sv->model, "a_b", 1, &m1, &tmp, 1);
+            hob_inst_get_hardpoint(F5_PTR(void, sv->model), "a_b", 0, &m0, &tmp, 0);
+            hob_inst_get_hardpoint(F5_PTR(void, sv->model), "a_b", 1, &m1, &tmp, 1);
             ai_apply_aim_spread(F5_PTR_GET(sv->ai, void), &m0, 0);
             ai_apply_aim_spread(F5_PTR_GET(sv->ai, void), &m1, 1);
             id0 = 0xFFFF;
@@ -522,8 +522,8 @@ s32 Turret_AimGun_D(TwinTurretObj *arg0) {
     TwinTurretCfg *cfg = F5_PTR_GET(sv->cfg, TwinTurretCfg);
 
     if (cfg->mode == 0) {
-        hob_inst_get_hardpoint((void *)sv->model, "a_b", 0, &m0, &tmp, 0);
-        hob_inst_get_hardpoint((void *)sv->model, "a_b", 1, &m1, &tmp, 1);
+        hob_inst_get_hardpoint(F5_PTR(void, sv->model), "a_b", 0, &m0, &tmp, 0);
+        hob_inst_get_hardpoint(F5_PTR(void, sv->model), "a_b", 1, &m1, &tmp, 1);
         ai_apply_aim_spread(F5_PTR_GET(sv->ai, void), &m0, 0);
         ai_apply_aim_spread(F5_PTR_GET(sv->ai, void), &m1, 1);
         if (ai_check_line_of_fire(F5_PTR_GET(sv->ai, void), &m0, 0, &dmg0) != 1) {
@@ -557,8 +557,8 @@ s32 Turret_AimGun_D(TwinTurretObj *arg0) {
             msg.maxSpeed = 0;
             msg.turnRate = -1.0f;
             msg.avoidGround = 2;
-            hob_inst_get_hardpoint((void *)sv->model, "a_b", 0, &m0, &tmp, 0);
-            hob_inst_get_hardpoint((void *)sv->model, "a_b", 1, &m1, &tmp, 1);
+            hob_inst_get_hardpoint(F5_PTR(void, sv->model), "a_b", 0, &m0, &tmp, 0);
+            hob_inst_get_hardpoint(F5_PTR(void, sv->model), "a_b", 1, &m1, &tmp, 1);
             ai_apply_aim_spread(F5_PTR_GET(sv->ai, void), &m0, 0);
             ai_apply_aim_spread(F5_PTR_GET(sv->ai, void), &m1, 1);
             id0 = 0xFFFF;
@@ -1093,7 +1093,7 @@ s32 Turret_AimGun_B(TurretAimWrapB *arg0) {
     f32 spd;
     TurretAimObjB *obj = F5_PTR_GET(arg0->obj, TurretAimObjB);
 
-    hob_inst_get_hardpoint((void *)obj->model, s_ro_a, 0, &mat, 0, 0);
+    hob_inst_get_hardpoint(F5_PTR(void, obj->model), s_ro_a, 0, &mat, 0, 0);
     ai_apply_aim_spread(F5_PTR_GET(obj->ai, void), &mat, 0);
     if (ai_check_line_of_fire(F5_PTR_GET(obj->ai, void), &mat, 0, &spd) == 1) {
         ai_fire_projectile(F5_PTR_GET(obj->ai, void), 0, &mat, &g_gunturret_shot_spread, 1, 10.0f, spd);

@@ -124,7 +124,7 @@ s32 Script_DamageActor(const char *arg0, s32 arg1) {
                 }
             }
         } else {
-            ObjRef *a = (ObjRef *)((u32)obj | (((u32)obj << 1) & 1U));
+            ObjRef *a = F5_PTR(ObjRef, F5_PTR_ADDR(obj) | ((F5_PTR_ADDR(obj) << 1) & 1U));
             *(s32 *)((u8 *)a + g_Difficulty * 4 + 0x6C) -= arg1;
             res = *(s32 *)((u8 *)a + g_Difficulty * 4 + 0x6C);
             if (a->f0 == 0x14) {
@@ -327,9 +327,9 @@ s32 Script_ActorFollowPathA(s32 arg0, s32 arg1) {
     ObjBase *temp_v0;
     ObjBase *temp_v0_2;
 
-    temp_v0_2 = Actor_Find((const void *)arg0);
+    temp_v0_2 = Actor_Find(F5_PTR(const void, arg0));
     if (temp_v0_2 != NULL && temp_v0_2->f6 != 0xFFFF) {
-        temp_v0 = Actor_Find((const void *)arg1);
+        temp_v0 = Actor_Find(F5_PTR(const void, arg1));
         if (temp_v0 != NULL) {
             temp_a0 = F5_PTR_GET(Obj_Get(temp_v0_2->f6)->f10, AiActor);
             if (temp_a0 != NULL) {
@@ -388,7 +388,7 @@ s32 Script_GetActorHealth(const char *arg0) {
 }
 
 f32 Script_GetActorAiValue(s32 arg0) {
-    ObjBase *p = Actor_Find((const void *)arg0);
+    ObjBase *p = Actor_Find(F5_PTR(const void, arg0));
     if (p != NULL && p->f6 != 0xFFFF) {
         void *ai = F5_PTR_GET(Obj_Get(p->f6)->f10, AiActor);
         if (ai != NULL) {

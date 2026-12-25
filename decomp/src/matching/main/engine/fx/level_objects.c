@@ -283,19 +283,19 @@ void *level_objects_load(const char *level) {
     minB.y = maxB.y = 0.0f;
 
     if (f->numActors != 0) {
-        F5_PTR_CELL(ObjectActor) *table = (F5_PTR_CELL(ObjectActor) *)((u32)f + F5_PTR_ADDR(F5_PTR_GET(f->actors, F5Ptr32)));
+        F5_PTR_CELL(ObjectActor) *table = (F5_PTR_CELL(ObjectActor) *)((u8 *)f + F5_PTR_ADDR(F5_PTR_GET(f->actors, F5Ptr32)));
         F5_PTR_SET(f->actors, F5Ptr32, (F5Ptr32 *)table);
         for (i = 0; (u32)i < f->numActors; i++) {
-            ObjectActor *a = (ObjectActor *)((u32)table + F5_PTR_ADDR(F5_PTR_GET(table[i], ObjectActor)));
+            ObjectActor *a = (ObjectActor *)((u8 *)table + F5_PTR_ADDR(F5_PTR_GET(table[i], ObjectActor)));
             F5_PTR_SET(table[i], ObjectActor, a);
             if (F5_PTR_GET(a->rec.name, char) != NULL) {
-                F5_PTR_SET(a->rec.name, char, (char *)((u32)a + F5_PTR_ADDR(F5_PTR_GET(a->rec.name, char))));
+                F5_PTR_SET(a->rec.name, char, (char *)((u8 *)a + F5_PTR_ADDR(F5_PTR_GET(a->rec.name, char))));
                 a->zones[0] = 0xFFFF;
                 a->rec.objId = 0xFFFF;
                 a->stateFlags = 0x80000000;
             }
             if ((a->flags & 2) == 0 && F5_PTR_GET(a->model, char) != NULL) {
-                F5_PTR_SET(a->model, char, (char *)((u32)a + F5_PTR_ADDR(F5_PTR_GET(a->model, char))));
+                F5_PTR_SET(a->model, char, (char *)((u8 *)a + F5_PTR_ADDR(F5_PTR_GET(a->model, char))));
             }
             if (g_InFrontend != 0) {
                 switch (a->rec.baseType) {
@@ -349,13 +349,13 @@ void *level_objects_load(const char *level) {
     }
 
     if (f->numPoints != 0) {
-        F5_PTR_CELL(ActorRec) *table = (F5_PTR_CELL(ActorRec) *)((u32)f + F5_PTR_ADDR(F5_PTR_GET(f->points, F5Ptr32)));
+        F5_PTR_CELL(ActorRec) *table = (F5_PTR_CELL(ActorRec) *)((u8 *)f + F5_PTR_ADDR(F5_PTR_GET(f->points, F5Ptr32)));
         F5_PTR_SET(f->points, F5Ptr32, (F5Ptr32 *)table);
         for (i = 0; (u32)i < f->numPoints; i++) {
-            ActorRec *a = (ActorRec *)((u32)table + F5_PTR_ADDR(F5_PTR_GET(table[i], ActorRec)));
+            ActorRec *a = (ActorRec *)((u8 *)table + F5_PTR_ADDR(F5_PTR_GET(table[i], ActorRec)));
             F5_PTR_SET(table[i], ActorRec, a);
             if (F5_PTR_GET(a->name, char) != NULL) {
-                F5_PTR_SET(a->name, char, (char *)((u32)a + F5_PTR_ADDR(F5_PTR_GET(a->name, char))));
+                F5_PTR_SET(a->name, char, (char *)((u8 *)a + F5_PTR_ADDR(F5_PTR_GET(a->name, char))));
             }
             if (a->pos.x < minB.x) {
                 minB.x = a->pos.x;
@@ -378,19 +378,19 @@ void *level_objects_load(const char *level) {
     }
 
     if (f->numPaths != 0) {
-        F5_PTR_CELL(PathRec) *table = (F5_PTR_CELL(PathRec) *)((u32)f + F5_PTR_ADDR(F5_PTR_GET(f->paths, F5Ptr32)));
+        F5_PTR_CELL(PathRec) *table = (F5_PTR_CELL(PathRec) *)((u8 *)f + F5_PTR_ADDR(F5_PTR_GET(f->paths, F5Ptr32)));
         F5_PTR_SET(f->paths, F5Ptr32, (F5Ptr32 *)table);
         for (i = 0; (u32)i < f->numPaths; i++) {
-            PathRec *a = (PathRec *)((u32)table + F5_PTR_ADDR(F5_PTR_GET(table[i], PathRec)));
+            PathRec *a = (PathRec *)((u8 *)table + F5_PTR_ADDR(F5_PTR_GET(table[i], PathRec)));
             F5_PTR_SET(table[i], PathRec, a);
             if (F5_PTR_GET(a->rec.name, char) != NULL) {
-                F5_PTR_SET(a->rec.name, char, (char *)((u32)a + F5_PTR_ADDR(F5_PTR_GET(a->rec.name, char))));
+                F5_PTR_SET(a->rec.name, char, (char *)((u8 *)a + F5_PTR_ADDR(F5_PTR_GET(a->rec.name, char))));
             }
             if (F5_PTR_GET(a->data20, void) != NULL) {
-                F5_PTR_SET(a->data20, void, (void *)((u32)a + F5_PTR_ADDR(F5_PTR_GET(a->data20, void))));
+                F5_PTR_SET(a->data20, void, (void *)((u8 *)a + F5_PTR_ADDR(F5_PTR_GET(a->data20, void))));
             }
             if (a->count28 != 0) {
-                F5_PTR_SET(a->data2c, void, (void *)((u32)a + F5_PTR_ADDR(F5_PTR_GET(a->data2c, void))));
+                F5_PTR_SET(a->data2c, void, (void *)((u8 *)a + F5_PTR_ADDR(F5_PTR_GET(a->data2c, void))));
             }
         }
     } else {
@@ -398,13 +398,13 @@ void *level_objects_load(const char *level) {
     }
 
     if (f->numAreas != 0) {
-        F5_PTR_CELL(AreaRec) *table = (F5_PTR_CELL(AreaRec) *)((u32)f + F5_PTR_ADDR(F5_PTR_GET(f->areas, F5Ptr32)));
+        F5_PTR_CELL(AreaRec) *table = (F5_PTR_CELL(AreaRec) *)((u8 *)f + F5_PTR_ADDR(F5_PTR_GET(f->areas, F5Ptr32)));
         F5_PTR_SET(f->areas, F5Ptr32, (F5Ptr32 *)table);
         for (i = 0; (u32)i < f->numAreas; i++) {
-            AreaRec *a = (AreaRec *)((u32)table + F5_PTR_ADDR(F5_PTR_GET(table[i], AreaRec)));
+            AreaRec *a = (AreaRec *)((u8 *)table + F5_PTR_ADDR(F5_PTR_GET(table[i], AreaRec)));
             F5_PTR_SET(table[i], AreaRec, a);
             if (F5_PTR_GET(a->rec.name, char) != NULL) {
-                F5_PTR_SET(a->rec.name, char, (char *)((u32)a + F5_PTR_ADDR(F5_PTR_GET(a->rec.name, char))));
+                F5_PTR_SET(a->rec.name, char, (char *)((u8 *)a + F5_PTR_ADDR(F5_PTR_GET(a->rec.name, char))));
                 a->rec.objId = 0xFFFF;
             }
             switch (a->rec.baseType) {
@@ -421,13 +421,13 @@ void *level_objects_load(const char *level) {
     }
 
     if (f->numZones != 0) {
-        F5_PTR_CELL(ZoneRec) *table = (F5_PTR_CELL(ZoneRec) *)((u32)f + F5_PTR_ADDR(F5_PTR_GET(f->zones, F5Ptr32)));
+        F5_PTR_CELL(ZoneRec) *table = (F5_PTR_CELL(ZoneRec) *)((u8 *)f + F5_PTR_ADDR(F5_PTR_GET(f->zones, F5Ptr32)));
         F5_PTR_SET(f->zones, F5Ptr32, (F5Ptr32 *)table);
         for (i = 0; (u32)i < f->numZones; i++) {
-            ZoneRec *a = (ZoneRec *)((u32)table + F5_PTR_ADDR(F5_PTR_GET(table[i], ZoneRec)));
+            ZoneRec *a = (ZoneRec *)((u8 *)table + F5_PTR_ADDR(F5_PTR_GET(table[i], ZoneRec)));
             F5_PTR_SET(table[i], ZoneRec, a);
             if (F5_PTR_GET(a->rec.name, char) != NULL) {
-                F5_PTR_SET(a->rec.name, char, (char *)((u32)a + F5_PTR_ADDR(F5_PTR_GET(a->rec.name, char))));
+                F5_PTR_SET(a->rec.name, char, (char *)((u8 *)a + F5_PTR_ADDR(F5_PTR_GET(a->rec.name, char))));
                 a->rec.objId = 0xFFFF;
             }
         }
@@ -436,10 +436,10 @@ void *level_objects_load(const char *level) {
     }
 
     if (F5_PTR_GET(f->names, F5Ptr32) != NULL) {
-        F5_PTR_SET(f->names, F5Ptr32, (F5Ptr32 *)(F5_PTR_ADDR(F5_PTR_GET(f->names, F5Ptr32)) + (u32)f));
+        F5_PTR_SET(f->names, F5Ptr32, F5_PTR(F5Ptr32, F5_PTR_ADDR(F5_PTR_GET(f->names, F5Ptr32)) + F5_PTR_ADDR(f)));
         for (i = 0; i < 256; i++) {
             if (F5_PTR_IDX_LOAD(F5_PTR_GET(f->names, F5Ptr32), i, NameEntry) != NULL) {
-                NameEntry *e = (NameEntry *)(F5_PTR_ADDR(F5_PTR_IDX_LOAD(F5_PTR_GET(f->names, F5Ptr32), i, NameEntry)) + F5_PTR_ADDR(F5_PTR_GET(f->names, F5Ptr32)));
+                NameEntry *e = F5_PTR(NameEntry, F5_PTR_ADDR(F5_PTR_IDX_LOAD(F5_PTR_GET(f->names, F5Ptr32), i, NameEntry)) + F5_PTR_ADDR(F5_PTR_GET(f->names, F5Ptr32)));
                 F5_PTR_IDX_STORE(F5_PTR_GET(f->names, F5Ptr32), i, NameEntry, e);
                 while (e->file.kind != -1) {
                     switch (e->file.kind) {

@@ -3205,7 +3205,7 @@ s32 GameEvents_Add(s32 arg0, s8 arg1, s8 arg2, s8 arg3, s32 arg4, u8 arg5) {
     g_DeferredCalls[i].active = 1;
     g_DeferredCalls[i].suppressed = 0;
     g_DeferredCalls[i].mode = 0;
-    F5_FPTR_SET(g_DeferredCalls[i].cb, DeferredCallCb, (DeferredCallCb)arg0);
+    F5_FPTR_SET(g_DeferredCalls[i].cb, DeferredCallCb, (DeferredCallCb)F5_PTR(void, arg0));
     g_DeferredCalls[i].u.cond.flagIdx = (u8)arg1;
     g_DeferredCalls[i].u.cond.flagVal = (u8)arg2;
     g_DeferredCalls[i].u.cond.cntIdx = (u8)arg3;
@@ -3227,7 +3227,7 @@ s32 GameLoop_AddDeferredCall(s32 arg0, f32 arg1) {
     g_DeferredCalls[i].active = 1;
     g_DeferredCalls[i].suppressed = 0;
     g_DeferredCalls[i].mode = 1;
-    F5_FPTR_SET(g_DeferredCalls[i].cb, DeferredCallCb, (DeferredCallCb)arg0);
+    F5_FPTR_SET(g_DeferredCalls[i].cb, DeferredCallCb, (DeferredCallCb)F5_PTR(void, arg0));
     g_DeferredCalls[i].u.timer = arg1;
     return 1;
 }

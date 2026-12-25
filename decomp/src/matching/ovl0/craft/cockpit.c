@@ -1531,7 +1531,7 @@ void Sfx_DebrisHandler(CraftDebrisObj *arg0, f32 arg1) {
     } else {
         set_sc(&scale, 0.0125f);
     }
-    hal_MtxMul(o2, &scale, (void *)(arg0->model + 0x28));
+    hal_MtxMul(o2, &scale, F5_PTR(void, arg0->model + 0x28));
     g_PlayerEulerAngles[arg0->player].euler = arg0->eul;
 }
 
@@ -1587,7 +1587,7 @@ void Craft_UpdateCrashed(CraftCrashedObj *arg0, f32 arg1) {
         o2->pos.y = arg0->pos.y;
         o2->pos.z = arg0->pos.z;
         if (arg0->craft_type == 5) { set_sc(&scale, 0.021875f); } else { set_sc(&scale, 0.0125f); }
-        hal_MtxMul(o2, &scale, (void *)(arg0->model + 0x28));
+        hal_MtxMul(o2, &scale, F5_PTR(void, arg0->model + 0x28));
         g_PlayerEulerAngles[arg0->player].euler = arg0->angles;
         cam = F5_PTR_GET(g_Viewports[arg0->player].cam, CamState);
         if (cam->mode == 4) {
@@ -2470,8 +2470,8 @@ s32 Craft_SayOnce(s32 arg0, u16 arg1) {
     s32 one = (s32)(1U | (((u32)p << 1) & 1U));
 loop:
     if (p[i] == arg0) {
-        if (*(u8 *)((u32)i + (u32)q) == 0) {
-            *(u8 *)((u32)i + (u32)q) = one;
+        if (*F5_PTR(u8, (u32)i + F5_PTR_ADDR(q)) == 0) {
+            *F5_PTR(u8, (u32)i + F5_PTR_ADDR(q)) = one;
             goto found;
         }
         return 0;
@@ -2505,7 +2505,7 @@ void Craft_ResetSayOnce(s32 arg0) {
     q = g_PilotLineSaid;
 loop:
     if (p[i] == arg0) {
-        *(u8 *)((u32)i + (u32)q) = 0;
+        *F5_PTR(u8, (u32)i + F5_PTR_ADDR(q)) = 0;
         return;
     }
     i++;

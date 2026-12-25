@@ -412,12 +412,12 @@ void heap_region_build_and_reserve_descs(F5_PTR_CELL(HeapBlockHdr) *head_pp, u32
     osCreateMesgQueue(&heap_mutex, &g_heap_mutex_msgq_buf, 1);
     osSendMesg(&heap_mutex, NULL, 0);
     if (init_flag != 0) {
-        F5_PTR_SET(*head_pp, HeapBlockHdr, (HeapBlockHdr *)start);
+        F5_PTR_SET(*head_pp, HeapBlockHdr, F5_PTR(HeapBlockHdr, start));
         F5_PTR_GET(*head_pp, HeapBlockHdr)->flags = 1;
         F5_PTR_GET(*head_pp, HeapBlockHdr)->tag = 0;
         F5_PTR_GET(*head_pp, HeapBlockHdr)->size = (end - start) - 0x20;
     } else {
-        cur = (HeapBlockHdr *)start;
+        cur = F5_PTR(HeapBlockHdr, start);
         do {
             blk = cur;
             cur = (HeapBlockHdr *)&(((u8 *)blk + blk->size))[0x10];
@@ -425,14 +425,14 @@ void heap_region_build_and_reserve_descs(F5_PTR_CELL(HeapBlockHdr) *head_pp, u32
         blk->size = (end - (u32)blk) - 0x20;
     }
 
-    ((HeapBlockHdr *)(end - 0x10))->flags = 8;
-    ((HeapBlockHdr *)(end - 0x10))->tag = 0;
-    ((HeapBlockHdr *)(end - 0x10))->size = 0;
+    F5_PTR(HeapBlockHdr, end - 0x10)->flags = 8;
+    F5_PTR(HeapBlockHdr, end - 0x10)->tag = 0;
+    F5_PTR(HeapBlockHdr, end - 0x10)->size = 0;
 
     for (i = 0; i < count; i++) {
         u32 r_sz;
         cur = F5_PTR_GET(*head_pp, HeapBlockHdr);
-        blk = (HeapBlockHdr *)(descs[i].start - 0x10);
+        blk = F5_PTR(HeapBlockHdr, descs[i].start - 0x10);
         r_sz = (descs[i].size + 0xF) & ~0xFU;
         while ((cur->flags & 8) == 0) {
             HeapBlockHdr *next = (HeapBlockHdr *)&(((u8 *)cur + cur->size))[0x10];
@@ -480,8 +480,8 @@ void assert_fail_format_copy_and_halt(s32 fileStr, s32 exprStr, s32 lineNum) {
 
     len = sprintf(msgBuf, assert_fail_format_copy_buffer, fileStr, lineNum, exprStr) + 1;
     get_nmi_buf(&nmiAddr, &nmiSize);
-    mem_fill_byte_fast((void *)nmiAddr, 0, (len > nmiSize) ? nmiSize : len);
-    record_name_field_copy((void *)nmiAddr, msgBuf, len);
+    mem_fill_byte_fast(F5_PTR(void, nmiAddr), 0, (len > nmiSize) ? nmiSize : len);
+    record_name_field_copy(F5_PTR(void, nmiAddr), msgBuf, len);
     while (1) {
     }
 }

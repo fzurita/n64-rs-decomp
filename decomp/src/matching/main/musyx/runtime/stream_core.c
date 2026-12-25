@@ -49,22 +49,22 @@ void hwStreamUpdate(void) {
             pos = hwGetPos(i);
             if (msx_strm_voices[i].lastPos != pos) {
                 if (msx_strm_voices[i].lastPos < pos) {
-                    if (((HW_STRM_CB_RS)(u32)msx_strm_voices[i].cb)(
-                            (s16 *)msx_strm_voices[i].buf + msx_strm_voices[i].lastPos,
+                    if (((HW_STRM_CB_RS)F5_PTR(void, msx_strm_voices[i].cb))(
+                            F5_PTR(s16, msx_strm_voices[i].buf) + msx_strm_voices[i].lastPos,
                             pos - msx_strm_voices[i].lastPos, NULL, 0,
                             msx_strm_voices[i].user) != 0) {
-                        hwFlushStream((s16 *)msx_strm_voices[i].buf + msx_strm_voices[i].lastPos,
+                        hwFlushStream(F5_PTR(s16, msx_strm_voices[i].buf) + msx_strm_voices[i].lastPos,
                                       pos - msx_strm_voices[i].lastPos);
                     }
                 } else {
-                    if (((HW_STRM_CB_RS)(u32)msx_strm_voices[i].cb)(
-                            (s16 *)msx_strm_voices[i].buf + msx_strm_voices[i].lastPos,
+                    if (((HW_STRM_CB_RS)F5_PTR(void, msx_strm_voices[i].cb))(
+                            F5_PTR(s16, msx_strm_voices[i].buf) + msx_strm_voices[i].lastPos,
                             msx_strm_voices[i].len - msx_strm_voices[i].lastPos,
-                            (s16 *)msx_strm_voices[i].buf, pos,
+                            F5_PTR(s16, msx_strm_voices[i].buf), pos,
                             msx_strm_voices[i].user) != 0) {
-                        hwFlushStream((s16 *)msx_strm_voices[i].buf + msx_strm_voices[i].lastPos,
+                        hwFlushStream(F5_PTR(s16, msx_strm_voices[i].buf) + msx_strm_voices[i].lastPos,
                                       msx_strm_voices[i].len - msx_strm_voices[i].lastPos);
-                        hwFlushStream((s16 *)msx_strm_voices[i].buf, pos);
+                        hwFlushStream(F5_PTR(s16, msx_strm_voices[i].buf), pos);
                     }
                 }
             }

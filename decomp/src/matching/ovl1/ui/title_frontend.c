@@ -1517,7 +1517,7 @@ extern f32 g_TitleHsFadeSpeed;
 extern u16 g_TitleRefMat;
 extern u8 g_SpeechVolume;
 extern s32 g_RenderFrameCount;
-extern s32 g_TitleHelmetInst;
+extern F5_PTR_CELL(void) g_TitleHelmetInst;
 extern u8 g_HighestLevel;
 extern u8 g_language;
 extern u32 g_GameProgressFlags;
@@ -1841,7 +1841,7 @@ void Title_StartMusic(void);
 void Tally_StartMusic(void);
 void Ending_StartMusic(void);
 void Credits_InitView(void);
-void Frontend_FormatTitle(s32 arg0);
+void Frontend_FormatTitle(char *arg0);
 void SaveSlots_SetColours(f32 arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4);
 void option_Get(void *unused0);
 void TitleText_LoadModel(void);
@@ -1854,7 +1854,7 @@ void Passcode_Submit(s32 arg0);
 s16 Title_GetTextWidth(s32 arg0);
 void *Passcode_Reset(void);
 void ui_screen_options_slider_create(void *arg0, u8 arg1);
-FadeSprite *ui_screen_options_slider_alloc(s32 arg0, s16 arg1, s16 arg2);
+FadeSprite *ui_screen_options_slider_alloc(void *arg0, s16 arg1, s16 arg2);
 void ui_screen_options_slider_update(void *arg0, f32 arg1, f32 arg2, u8 arg3);
 void Tally_SetFontAlpha(f32 arg0, f32 unused1);
 CreditsAllocObj *Credits_Alloc(void);
@@ -3524,7 +3524,7 @@ void TitleText_Draw(HalViewMtx *view, f32 alpha) {
         for (i = 0; i < 2; i++) {
             HalMtxNode *node;
             sprintf(name, (char *)s_cr_95f4, 1 - i);
-            node = hob_inst_find_node_by_name((void *)g_TitleHelmetInst, name, 0);
+            node = hob_inst_find_node_by_name(F5_PTR_GET(g_TitleHelmetInst, void), name, 0);
             node->mtx = mtx;
             do {
                 F5_PTR_SET(node->next, HalMtxNode, F5_PTR_GET(view->root, HalMtxNode));
@@ -3541,7 +3541,7 @@ void TitleText_Draw(HalViewMtx *view, f32 alpha) {
         for (i = 0; i < 2; i++) {
             HalMtxNode *node;
             sprintf(name, (char *)s_cr_95f4, 3 - i);
-            node = hob_inst_find_node_by_name((void *)g_TitleHelmetInst, name, 0);
+            node = hob_inst_find_node_by_name(F5_PTR_GET(g_TitleHelmetInst, void), name, 0);
             node->mtx = mtx;
             do {
                 F5_PTR_SET(node->next, HalMtxNode, F5_PTR_GET(view->root, HalMtxNode));
@@ -7152,11 +7152,11 @@ void Credits_InitView(void) {
     sndVolume(0x78, 0x32, 0xFD);
 }
 
-void Frontend_FormatTitle(s32 arg0) {
+void Frontend_FormatTitle(char *arg0) {
     if (g_GameInfo.language == 2) {
-        sprintf((char *)arg0, "%s %s", string_table_get(0xC7), string_table_get(g_GameInfo.controlScheme + 0x93));
+        sprintf(arg0, "%s %s", string_table_get(0xC7), string_table_get(g_GameInfo.controlScheme + 0x93));
     } else {
-        sprintf((char *)arg0, "%s %s", string_table_get(g_GameInfo.controlScheme + 0x93), string_table_get(0xC7));
+        sprintf(arg0, "%s %s", string_table_get(g_GameInfo.controlScheme + 0x93), string_table_get(0xC7));
     }
 }
 
@@ -7201,9 +7201,9 @@ void TitleText_LoadModel(void) {
 
     hob_model_load((char *)s_cr_95cc, 0, 0, 0);
     temp_v0 = hob_inst_create((char *)s_cr_95e4);
-    g_TitleHelmetInst = (s32)temp_v0;
+    F5_PTR_SET(g_TitleHelmetInst, void, temp_v0);
     Model_SetDrawFlags(temp_v0, 0, 0x60000, 0);
-    temp_a0 = F5_PTR_LOAD((s8 *)F5_PTR_LOAD((s8 *)(hob_inst_find_node_by_name((void *)g_TitleHelmetInst, (char *)s_cr_95ec, 0)) + 0x10, s32) + 8, s32);
+    temp_a0 = F5_PTR_LOAD((s8 *)F5_PTR_LOAD((s8 *)(hob_inst_find_node_by_name(F5_PTR_GET(g_TitleHelmetInst, void), (char *)s_cr_95ec, 0)) + 0x10, s32) + 8, s32);
     (*(s32 *)((s8 *)(temp_a0) + (0xC))) = (s32) ((*(s32 *)((s8 *)(temp_a0) + (0xC))) | 0x800000);
 }
 
@@ -7298,14 +7298,14 @@ void ui_screen_options_slider_create(void *arg0, u8 arg1) {
     (*(s8 *)((s8 *)(F5_PTR_GET(g_TitleSlider, BarLayer)) + 0x74)) = 0;
 }
 
-FadeSprite *ui_screen_options_slider_alloc(s32 arg0, s16 arg1, s16 arg2) {
+FadeSprite *ui_screen_options_slider_alloc(void *arg0, s16 arg1, s16 arg2) {
     FadeSprite *s;
     FadeSprite *s1;
     TexObj *tex;
 
     s = (FadeSprite *)heap_alloc(0x78, 0);
     mem_fill_byte_fast(s, 0, 0x78);
-    tex = Backdrop_GetLayer((void *)arg0);
+    tex = Backdrop_GetLayer(arg0);
     s1 = s + 1;
     s->f18 = s1->f18 = (f32)arg1;
     s->f1C = s1->f1C = (f32)arg2;

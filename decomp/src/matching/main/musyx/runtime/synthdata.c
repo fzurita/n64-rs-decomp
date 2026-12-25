@@ -357,7 +357,7 @@ MSTEP *dataGetMacro(u16 mid) {
     msx_st_dataGetMacro_key.id = mid;
     if ((msx_st_dataGetMacro_result = (u32)(MAC_SUBTAB *)sndBSearch(&msx_st_dataGetMacro_key, &dataMacSubTabmem[msx_st_dataGetMacro_base], dataMacMainTab[msx_st_dataGetMacro_main].num,
                                            sizeof(MAC_SUBTAB), maccmp)) != 0) {
-      return (MSTEP *)F5_PTR(void, ((MAC_SUBTAB *)msx_st_dataGetMacro_result)->data);
+      return (MSTEP *)F5_PTR(void, F5_PTR(MAC_SUBTAB, msx_st_dataGetMacro_result)->data);
     }
   }
   return NULL;
@@ -422,7 +422,7 @@ void *dataGetCurve(u16 cid) {
   msx_st_dataGetCurve_key.id = cid;
   if ((msx_st_dataGetCurve_result =
            (u32)(DATA_TAB *)sndBSearch(&msx_st_dataGetCurve_key, dataCurveTab, dataCurveNum, sizeof(DATA_TAB), curvecmp))) {
-    return F5_PTR(void, ((DATA_TAB *)msx_st_dataGetCurve_result)->data);
+    return F5_PTR(void, F5_PTR(DATA_TAB, msx_st_dataGetCurve_result)->data);
   }
   return NULL;
 }
@@ -431,7 +431,7 @@ void *dataGetKeymap(u16 cid) {
   msx_st_dataGetKeymap_key.id = cid;
   if ((msx_st_dataGetKeymap_result =
            (u32)(DATA_TAB *)sndBSearch(&msx_st_dataGetKeymap_key, dataKeymapTab, msx_dataKeymapNum, sizeof(DATA_TAB), curvecmp))) {
-    return F5_PTR(void, ((DATA_TAB *)msx_st_dataGetKeymap_result)->data);
+    return F5_PTR(void, F5_PTR(DATA_TAB, msx_st_dataGetKeymap_result)->data);
   }
   return NULL;
 }
@@ -440,8 +440,8 @@ void *dataGetLayer(u16 cid, u16 *n) {
   msx_st_dataGetLayer_key.id = cid;
   if ((msx_st_dataGetLayer_result = (u32)(LAYER_TAB *)sndBSearch(&msx_st_dataGetLayer_key, dataLayerTab, dataLayerNum, sizeof(LAYER_TAB),
                                         layercmp))) {
-    *n = ((LAYER_TAB *)msx_st_dataGetLayer_result)->num;
-    return F5_PTR(void, ((LAYER_TAB *)msx_st_dataGetLayer_result)->data);
+    *n = F5_PTR(LAYER_TAB, msx_st_dataGetLayer_result)->num;
+    return F5_PTR(void, F5_PTR(LAYER_TAB, msx_st_dataGetLayer_result)->data);
   }
   return NULL;
 }

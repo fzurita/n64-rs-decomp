@@ -173,7 +173,7 @@ void Shadow_LoadMaterial(s32 arg0) {
         while (1) {
             p = buf;
             for (i = 0; i < arg0; i++) {
-                p = (ShadowTexEntry *)(((s32)((u8 *)p + p->size) + 7) & ~3);
+                p = F5_PTR(ShadowTexEntry, ((s32)F5_PTR_ADDR((u8 *)p + p->size) + 7) & ~3);
             }
             tex_hdr_relocate(&p->tex, &p->tex);
             p->tex.flags |= 0x2000;

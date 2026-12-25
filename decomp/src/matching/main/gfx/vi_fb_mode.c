@@ -414,7 +414,7 @@ void vi_framebuffer_best_slot_install_loop(void) {
                 }
             }
             vi_frame_record_table.states[best] = 4;
-            osViSwapBuffer((void *)vi_frame_record_table.addrs[best]);
+            osViSwapBuffer(F5_PTR(void, vi_frame_record_table.addrs[best]));
         }
     skip_swap:
         vi_slot_claim_dispatch();
@@ -827,7 +827,7 @@ void frame_record_table_scan(void) {
                     break;
                 }
             }
-            osViSwapBuffer((void *)vi_frame_record_table.addrs[i]);
+            osViSwapBuffer(F5_PTR(void, vi_frame_record_table.addrs[i]));
             vi_frame_record_table.states[i] = 4;
             break;
         }
@@ -846,7 +846,7 @@ void *vi_slot_claim_wait_value(u8 mode) {
                 vi_frame_record_table.states[i] = 1;
                 vi_frame_record_table.slot_cpu_times[i] = coldtbl_ptr.f58;
                 heap_tertiary_region_ptr_zero();
-                return (void *)vi_frame_record_table.addrs[i];
+                return F5_PTR(void, vi_frame_record_table.addrs[i]);
             }
         }
         if (mode == 1) {

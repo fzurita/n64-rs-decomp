@@ -374,7 +374,7 @@ void Ywing_AimTurret(s32 *arg0, TurretVars *arg1, f32 arg2) {
         arg1->target_id = tid;
         pose_to_mtx34_scaled(&m1, arg0 + 1, 1.0f);
         hal_MtxInverse(&inv, &m1);
-        hob_inst_get_hardpoint((void *)*arg0, "scnd", 0, &gun_mat, 0, 0);
+        hob_inst_get_hardpoint(F5_PTR(void, *arg0), "scnd", 0, &gun_mat, 0, 0);
         if (F5_PTR_GET(g_Viewports[arg1->player].cam, CamMode)->mode == 3) {
             FF_PlayEffect(&gun_mat, &kYwingTurretCockpit, arg0);
         }

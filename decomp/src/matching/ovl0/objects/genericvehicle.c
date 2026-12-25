@@ -331,7 +331,7 @@ s32 Vehicle_Handler(GameObj *obj, u16 msg, void *data) {
             }
             actor_ai_create(&genv->ai, 0, obj, Vehicle_InitVars, 0);
             genv->engineOn = 0;
-            pathName = (u8 *)(a->pathNameOfs + (u32)a);
+            pathName = F5_PTR(u8, a->pathNameOfs + F5_PTR_ADDR(a));
             if (*pathName != '-') {
                 ai_path_attach_ex(F5_PTR_GET(genv->ai, void), Actor_Find(pathName), genv->moveSpeed, F5_PTR_GET(genv->actor, VehicleActor)->pathStart, F5_PTR_GET(genv->actor, VehicleActor)->liftDist, F5_PTR_GET(genv->actor, VehicleActor)->liftRoll, 0.0f);
                 switch (genv->kind) {

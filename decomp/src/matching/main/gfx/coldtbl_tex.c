@@ -206,8 +206,8 @@ void coldtbl_init(u16 arg0, u16 arg1) {
     for (i = 0; i < palette_entry_count_h; i++) {
         F5_PTR_IDX_STORE(F5_PTR_GET(palette_table, F5Ptr32), i, u8, NULL);
     }
-    F5_PTR_SET(texel_rewind_cur, u8, (u8 *)coldtbl_ptr.texelBase);
-    F5_PTR_SET(ci_palette_rewind_cur, u8, (u8 *)coldtbl_ptr.paletteBase);
+    F5_PTR_SET(texel_rewind_cur, u8, F5_PTR(u8, coldtbl_ptr.texelBase));
+    F5_PTR_SET(ci_palette_rewind_cur, u8, F5_PTR(u8, coldtbl_ptr.paletteBase));
 }
 
 u16 *texture_rec_fill_from_format(u16 *dst, u16 flags, u8 *src, u16 count_u, u8 *key) {
@@ -267,9 +267,9 @@ u16 tex_palette_alloc_or_update(u16 arg0, void *arg1, u16 arg2, s32 arg3) {
         }
         F5_PTR_SET(ci_palette_rewind_cur, u8, F5_PTR_GET(ci_palette_rewind_cur, u8) - count * 2);
         F5_PTR_IDX_STORE(F5_PTR_GET(palette_table, F5Ptr32), arg0, u8, F5_PTR_GET(ci_palette_rewind_cur, u8));
-        texture_rec_fill_from_format((u16 *)F5_PTR_GET(ci_palette_rewind_cur, u8), arg2, arg1, count, (u8 *)arg3);
+        texture_rec_fill_from_format((u16 *)F5_PTR_GET(ci_palette_rewind_cur, u8), arg2, arg1, count, F5_PTR(u8, arg3));
     } else {
-        texture_rec_fill_from_format((u16 *)F5_PTR_IDX_LOAD(F5_PTR_GET(palette_table, F5Ptr32), arg0, u8), arg2, arg1, count, (u8 *)arg3);
+        texture_rec_fill_from_format((u16 *)F5_PTR_IDX_LOAD(F5_PTR_GET(palette_table, F5Ptr32), arg0, u8), arg2, arg1, count, F5_PTR(u8, arg3));
     }
     return arg0;
 }
@@ -787,11 +787,11 @@ u16 alloc_texture_records(void *mipData, s32 palette, u16 w, u16 h, u16 flags, u
         if (!(flags & 0x20)) {
             s32 end;
             F5_PTR_SET(F5_PTR_GET(inst_rec_tbl, TexRecEntry)[idx].ptr, u8, F5_PTR(u8, addr));
-            end = (s32)texture_upload_mip_levels_swizzled((u8 *)addr, flags, w, h, mipCount, mipData, (u8 *)colorKey);
+            end = (s32)F5_PTR_ADDR(texture_upload_mip_levels_swizzled(F5_PTR(u8, addr), flags, w, h, mipCount, mipData, (u8 *)colorKey));
             if (flags & 0x800) {
-                end = (s32)texture_upload_mip_levels_swizzled((u8 *)end, 4, w >> alphaShift, h >> alphaShift, 1, (u8 *)mipData + 4, NULL);
+                end = (s32)F5_PTR_ADDR(texture_upload_mip_levels_swizzled(F5_PTR(u8, end), 4, w >> alphaShift, h >> alphaShift, 1, (u8 *)mipData + 4, NULL));
             } else if (flags & 0x400) {
-                end = (s32)texture_upload_mip_levels_swizzled((u8 *)end, 5, w >> alphaShift, h >> alphaShift, 1, (u8 *)mipData + 4, NULL);
+                end = (s32)F5_PTR_ADDR(texture_upload_mip_levels_swizzled(F5_PTR(u8, end), 5, w >> alphaShift, h >> alphaShift, 1, (u8 *)mipData + 4, NULL));
             }
             addr = (end + 15) & ~15;
             if (flags & 0x10) {
@@ -806,13 +806,13 @@ u16 alloc_texture_records(void *mipData, s32 palette, u16 w, u16 h, u16 flags, u
             }
             F5_PTR_GET(inst_rec_tbl, TexRecEntry)[idx].size = addr - (u16)F5_PTR_ADDR(F5_PTR_GET(F5_PTR_GET(inst_rec_tbl, TexRecEntry)[idx].ptr, u8));
             if (oldTex == 0xFFFF) {
-                F5_PTR_SET(texel_rewind_cur, u8, (u8 *)addr);
-                F5_PTR_GET(inst_rec_tbl, TexRecEntry)[idx].pal = tex_palette_alloc_or_update(0xFFFF, (void *)palette, flags, (s32)colorKey);
+                F5_PTR_SET(texel_rewind_cur, u8, F5_PTR(u8, addr));
+                F5_PTR_GET(inst_rec_tbl, TexRecEntry)[idx].pal = tex_palette_alloc_or_update(0xFFFF, F5_PTR(void, palette), flags, (s32)F5_PTR_ADDR(colorKey));
             } else {
-                tex_palette_alloc_or_update(F5_PTR_GET(inst_rec_tbl, TexRecEntry)[idx].pal, (void *)palette, flags, (s32)colorKey);
+                tex_palette_alloc_or_update(F5_PTR_GET(inst_rec_tbl, TexRecEntry)[idx].pal, F5_PTR(void, palette), flags, (s32)F5_PTR_ADDR(colorKey));
             }
         } else {
-            TexRecEntry *ref = (TexRecEntry *)((F5_PTR_GET(texmat_table, MatSlot)[*((u16 *)mipData + 1)].texIdx * 0x24) + F5_PTR_ADDR(F5_PTR_GET(inst_rec_tbl, TexRecEntry)));
+            TexRecEntry *ref = F5_PTR(TexRecEntry, (F5_PTR_GET(texmat_table, MatSlot)[*((u16 *)mipData + 1)].texIdx * 0x24) + F5_PTR_ADDR(F5_PTR_GET(inst_rec_tbl, TexRecEntry)));
             F5_PTR_SET(F5_PTR_GET(inst_rec_tbl, TexRecEntry)[idx].ptr, u8, F5_PTR_GET(ref->ptr, u8));
             F5_PTR_GET(inst_rec_tbl, TexRecEntry)[idx].size = ref->size;
             F5_PTR_GET(inst_rec_tbl, TexRecEntry)[idx].pal = ref->pal;
@@ -1508,7 +1508,7 @@ u16 hal_MaterialFind(const char *arg0) {
     u16 i;
 
     for (i = 0; i < coldtbl_ptr.matCount; i++) {
-        MatSlot *s = (MatSlot *)((u32)(i * 4) + F5_PTR_ADDR(F5_PTR_GET(texmat_table, MatSlot)));
+        MatSlot *s = F5_PTR(MatSlot, (u32)(i * 4) + F5_PTR_ADDR(F5_PTR_GET(texmat_table, MatSlot)));
         if (s->flags != 0) {
             if (g_dl_mat_name_table != NULL) {
                 if (s->flags & 2) {
@@ -1531,7 +1531,7 @@ u16 hal_MaterialFind(const char *arg0) {
 }
 
 s32 hal_TexAnimBeginCopy(u16 arg0, HalTexLock *arg1, void **arg2) {
-    MatSlot *s = (MatSlot *)((u32)(arg0 * 4) + F5_PTR_ADDR(F5_PTR_GET(texmat_table, MatSlot)));
+    MatSlot *s = F5_PTR(MatSlot, (u32)(arg0 * 4) + F5_PTR_ADDR(F5_PTR_GET(texmat_table, MatSlot)));
     if (s->flags & 1) {
         u16 idx = s->texIdx;
         arg1->matIdx = arg0;
@@ -1635,7 +1635,7 @@ u16 hal_PaletteCreate(s32 arg0, u8 arg1, u8 arg2, s32 arg3) {
     if (arg2 != 0) {
         flags |= 0x8000;
     }
-    return tex_palette_alloc_or_update(0xFFFF, (void *)arg0, flags, arg3);
+    return tex_palette_alloc_or_update(0xFFFF, F5_PTR(void, arg0), flags, arg3);
 }
 
 u16 hal_PaletteUpdate(u16 arg0, s32 arg1, u8 arg2, u8 arg3, s32 arg4) {
@@ -1649,7 +1649,7 @@ u16 hal_PaletteUpdate(u16 arg0, s32 arg1, u8 arg2, u8 arg3, s32 arg4) {
     if (arg3 != 0) {
         flags |= 0x8000;
     }
-    return tex_palette_alloc_or_update(arg0, arg1, flags, arg4);
+    return tex_palette_alloc_or_update(arg0, F5_PTR(void, arg1), flags, arg4);
 }
 
 s32 hal_MaterialFreeAll(void) {
@@ -1663,18 +1663,18 @@ s32 hal_MaterialFreeAll(void) {
 }
 
 s32 hal_MaterialGetTexSize(u16 arg0, u16 *arg1, u16 *arg2) {
-    MatSlot *s = (MatSlot *)((arg0 * 4) + F5_PTR_ADDR(F5_PTR_GET(texmat_table, MatSlot)));
+    MatSlot *s = F5_PTR(MatSlot, (arg0 * 4) + F5_PTR_ADDR(F5_PTR_GET(texmat_table, MatSlot)));
     if (s->flags & 1) {
         u32 off = s->texIdx * sizeof(TexRecEntry);
-        *arg1 = ((TexRecEntry *)(off + F5_PTR_ADDR(F5_PTR_GET(inst_rec_tbl, TexRecEntry))))->w;
-        *arg2 = ((TexRecEntry *)(off + F5_PTR_ADDR(F5_PTR_GET(inst_rec_tbl, TexRecEntry))))->h;
+        *arg1 = F5_PTR(TexRecEntry, off + F5_PTR_ADDR(F5_PTR_GET(inst_rec_tbl, TexRecEntry)))->w;
+        *arg2 = F5_PTR(TexRecEntry, off + F5_PTR_ADDR(F5_PTR_GET(inst_rec_tbl, TexRecEntry)))->h;
         return 1;
     }
     return 0;
 }
 
 s32 hal_TexAnimBegin(u16 arg0, HalTexLockRaw *arg1) {
-    MatSlot *s = (MatSlot *)((u32)(arg0 * 4) + F5_PTR_ADDR(F5_PTR_GET(texmat_table, MatSlot)));
+    MatSlot *s = F5_PTR(MatSlot, (u32)(arg0 * 4) + F5_PTR_ADDR(F5_PTR_GET(texmat_table, MatSlot)));
     if (s->flags & 1) {
         u16 idx = s->texIdx;
         arg1->matIdx = arg0;
@@ -1712,7 +1712,7 @@ s32 hal_PaletteWriteRange(u16 arg0, u8 *arg1, u8 arg2, u8 arg3, u8 arg4, s32 arg
         var_a1 = flags;
         var_t0 = arg1 + (arg2 * 3);
     }
-    texture_rec_fill_from_format((u16 *)(F5_PTR_IDX_LOAD(F5_PTR_GET(palette_table, F5Ptr32), arg0, u8) + (arg2 * 2)), var_a1, var_t0, arg3, (u8 *)arg5);
+    texture_rec_fill_from_format((u16 *)(F5_PTR_IDX_LOAD(F5_PTR_GET(palette_table, F5Ptr32), arg0, u8) + (arg2 * 2)), var_a1, var_t0, arg3, F5_PTR(u8, arg5));
     return 1;
 }
 
@@ -1750,9 +1750,9 @@ s32 hal_PaletteUnlock(u16 arg0, void *arg1) {
 }
 
 u16 hal_TexGetPalette(u16 arg0) {
-    MatSlot *s = (MatSlot *)((arg0 * 4) + F5_PTR_ADDR(F5_PTR_GET(texmat_table, MatSlot)));
+    MatSlot *s = F5_PTR(MatSlot, (arg0 * 4) + F5_PTR_ADDR(F5_PTR_GET(texmat_table, MatSlot)));
     if (s->flags & 1) {
-        return ((TexRecEntry *)((s->texIdx * sizeof(TexRecEntry)) + F5_PTR_ADDR(F5_PTR_GET(inst_rec_tbl, TexRecEntry))))->pal;
+        return F5_PTR(TexRecEntry, (s->texIdx * sizeof(TexRecEntry)) + F5_PTR_ADDR(F5_PTR_GET(inst_rec_tbl, TexRecEntry)))->pal;
     }
     return 0xFFFF;
 }

@@ -823,7 +823,7 @@ void SongMgr_LoadLevelSongs(void) {
                 n->prio = g_songTable[i].priority;
                 n->resId = g_songTable[i].groupId;
                 while (cur->next != -1) {
-                    SongSortNode *nxt = (SongSortNode *)((u32)(cur->next * 8) + (u32)nodes);
+                    SongSortNode *nxt = F5_PTR(SongSortNode, (u32)(cur->next * 8) + F5_PTR_ADDR(nodes));
                     if (n->prio < nxt->prio) {
                         break;
                     }

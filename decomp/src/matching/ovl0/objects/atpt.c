@@ -346,9 +346,9 @@ void Atpt_OnAiReset(GameObj *arg0) {
         s1->reserved6E = 0;
         s1->recoilTimer = 1.0f;
         off = g_Difficulty * 4;
-        s1->trackingSpeed = ((AtptActor *)((u32)off + F5_PTR_ADDR(F5_PTR_GET(s1->actor, AtptActor))))->trackSpeed * 10.0f;
+        s1->trackingSpeed = F5_PTR(AtptActor, (u32)off + F5_PTR_ADDR(F5_PTR_GET(s1->actor, AtptActor)))->trackSpeed * 10.0f;
         tmp = F5_PTR_GET(s1->actor, AtptActor);
-        p = (AtptActor *)((u32)off + F5_PTR_ADDR(tmp));
+        p = F5_PTR(AtptActor, (u32)off + F5_PTR_ADDR(tmp));
         sub = (AtptActor *)tmp;
         ai_target_cone_init(F5_PTR_GET(s1->ai, void), p->cone, p->range, p->playerCone, p->playerRange);
         tmp = (void *)&Atpt_AimGun;
@@ -415,7 +415,7 @@ s32 Atpt_AimGun(GameObj *arg0, s32 arg1) {
         sp58.kind = 0;
         sp58.leader = ai_get_target_id(F5_PTR_GET(s1->ai, void));
         sp58.speed = 5.0f;
-        sp58.shotTurn = ((AtptActor *)((u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(s1->actor, AtptActor))))->shotTurn;
+        sp58.shotTurn = F5_PTR(AtptActor, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(s1->actor, AtptActor)))->shotTurn;
         actor_send_msg(ai_fire_projectile(F5_PTR_GET(s1->ai, void), 4, &sp28, &g_atpt_shot_spread, res, 10.0f, -1.0f), 10, &sp58);
         sndAddEmitter(0, s1, &s1->body.vel, 20.0f, 0.4f, 0, 12, 120, 40);
     }
@@ -611,7 +611,7 @@ s32 Atpt_Handler(GameObj *obj, u16 msg, void *data) {
                 atpt->body.pos.x = a->pos.x;
                 atpt->body.pos.y = a->pos.y;
                 atpt->body.pos.z = a->pos.z;
-                pathName = (u8 *)(a->pathNameOfs + F5_PTR_ADDR(a));
+                pathName = F5_PTR(u8, a->pathNameOfs + F5_PTR_ADDR(a));
             } else {
                 a = F5_PTR_GET(alt->cloneParam, AtptActor);
                 F5_PTR_SET(atpt->actor, AtptActor, a);

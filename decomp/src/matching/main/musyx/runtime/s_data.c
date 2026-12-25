@@ -153,14 +153,14 @@ u8 sndPushGroup(void *proj, u16 groupId, void *samp, SdirEntryRS *sdir, void *po
         while (g->size != -1) {
             if (g->groupId == groupId) {
                 F5_PTR_SET(cast_owner_record_ptr_tbl[cast_walk_depth_counter], GroupRS, g);
-                InsertMacros((u16 *)((u32)g->macroList + (u32)g + 8), pool);
-                InsertSDir((u16 *)((u32)g->sdirList + (u32)g + 8), samp, sdir);
-                InsertTables((u16 *)((u32)g->tableList + (u32)g + 8), pool);
-                InsertKeymaps((u16 *)((u32)g->keymapList + (u32)g + 8), pool);
-                InsertLayers((u16 *)((u32)g->layerList + (u32)g + 8), pool);
+                InsertMacros(F5_PTR(u16, (u32)g->macroList + F5_PTR_ADDR(g) + 8), pool);
+                InsertSDir(F5_PTR(u16, (u32)g->sdirList + F5_PTR_ADDR(g) + 8), samp, sdir);
+                InsertTables(F5_PTR(u16, (u32)g->tableList + F5_PTR_ADDR(g) + 8), pool);
+                InsertKeymaps(F5_PTR(u16, (u32)g->keymapList + F5_PTR_ADDR(g) + 8), pool);
+                InsertLayers(F5_PTR(u16, (u32)g->layerList + F5_PTR_ADDR(g) + 8), pool);
                 if (g->type == 1) {
-                    u32 base = (u32)g->fxTable + (u32)g + 8;
-                    u16 *fx = (u16 *)(base | ((base << 1) & 1U));
+                    u32 base = (u32)g->fxTable + F5_PTR_ADDR(g) + 8;
+                    u16 *fx = F5_PTR(u16, base | ((base << 1) & 1U));
                     dataInsertFX(groupId, fx + 2, fx[0]);
                 }
                 ++cast_walk_depth_counter;
@@ -211,11 +211,11 @@ u8 sndPopGroup(void) {
     GroupRS *g;
     if (g_musyx_snd_active != 0 && cast_walk_depth_counter != 0) {
         g = F5_PTR_GET(cast_owner_record_ptr_tbl[--cast_walk_depth_counter], GroupRS);
-        RemoveMacros((u16 *)((u32)g->macroList + (u32)g + 8));
-        RemoveSDir((u16 *)((u32)g->sdirList + (u32)g + 8));
-        RemoveTables((u16 *)((u32)g->tableList + (u32)g + 8));
-        RemoveKeymaps((u16 *)((u32)g->keymapList + (u32)g + 8));
-        RemoveLayers((u16 *)((u32)g->layerList + (u32)g + 8));
+        RemoveMacros(F5_PTR(u16, (u32)g->macroList + F5_PTR_ADDR(g) + 8));
+        RemoveSDir(F5_PTR(u16, (u32)g->sdirList + F5_PTR_ADDR(g) + 8));
+        RemoveTables(F5_PTR(u16, (u32)g->tableList + F5_PTR_ADDR(g) + 8));
+        RemoveKeymaps(F5_PTR(u16, (u32)g->keymapList + F5_PTR_ADDR(g) + 8));
+        RemoveLayers(F5_PTR(u16, (u32)g->layerList + F5_PTR_ADDR(g) + 8));
         if (g->type == 1) {
             dataRemoveFX(g->groupId);
         }

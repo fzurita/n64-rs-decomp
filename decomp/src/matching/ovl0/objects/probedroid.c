@@ -287,10 +287,10 @@ void ProbeDroid_OnAiReset(GameObj *arg0) {
     droid->idleLimit = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) * 0.03125f)) + 1.0);
     actor = F5_PTR_GET(droid->actor, ProbeActor);
     Ai_InitHealth(F5_PTR_GET(droid->ai, void), actor->health, actor);
-    diffActor = (ProbeActor *)((s32)g_Difficulty * 4 + (u32)actor);
+    diffActor = F5_PTR(ProbeActor, (s32)g_Difficulty * 4 + F5_PTR_ADDR(actor));
     ai_target_cone_init(F5_PTR_GET(droid->ai, void), diffActor->cone, diffActor->range, diffActor->playerCone, diffActor->playerRange);
     Ai_SetMode(F5_PTR_GET(droid->ai, void), actor->side);
-    ai_set_weapon_slot(F5_PTR_GET(droid->ai, void), actor->gunPeriod, actor->gunPause, actor->gunShots, actor->gunVariance, &ProbeDroid_FollowLeader, 0, 10.0f, 15.0f, ((ProbeActor *)((s32)g_Difficulty * 4 + (u32)actor))->aimSpread);
+    ai_set_weapon_slot(F5_PTR_GET(droid->ai, void), actor->gunPeriod, actor->gunPause, actor->gunShots, actor->gunVariance, &ProbeDroid_FollowLeader, 0, 10.0f, 15.0f, F5_PTR(ProbeActor, (s32)g_Difficulty * 4 + F5_PTR_ADDR(actor))->aimSpread);
     ai_set_weapon_rate_scale(F5_PTR_GET(droid->ai, void), actor->weaponRateScale);
 }
 
@@ -502,7 +502,7 @@ s32 ProbeDroid_Handler(GameObj *obj, s16 msg, void *data) {
         droid->bob = 1.0f;
         droid->radius = F5_PTR_GET(F5_PTR_GET(droid->inst, ModelInst)->def, ModelDef)->sphereScale * droid->scale;
         actor_ai_create(&droid->ai, 0, obj, (void *)ProbeDroid_OnAiReset, NULL);
-        pathName = (const u8 *)((u32)a->areaName + (u32)a);
+        pathName = F5_PTR(const u8, (u32)a->areaName + F5_PTR_ADDR(a));
         if (pathName[0] != '-' && (link = Actor_Find((const char *)pathName)) != NULL) {
             droid->home = link->pos;
             droid->wanderRange = link->radius - droid->radius;
@@ -682,7 +682,7 @@ s32 ProbeDroid_Handler(GameObj *obj, s16 msg, void *data) {
             ion_spark_spawn(&droid->pos, 0.5f);
             sndAddEmitter(0, &droid->pos, &droid->vel, 24.0f, 0.6f, 0, 0x4E, 0x7D, 0x50);
             {
-                s32 *hp = (s32 *)((u32)(g_Difficulty << 2) + (u32)F5_PTR_GET(droid->actor, ProbeActor)) + (0x6C / 4);
+                s32 *hp = F5_PTR(s32, (u32)(g_Difficulty << 2) + F5_PTR_ADDR(F5_PTR_GET(droid->actor, ProbeActor))) + (0x6C / 4);
                 if (*hp > 0) {
                     *hp = 0;
                 actor_list_remove(droid->objNode, obj);

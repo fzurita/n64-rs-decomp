@@ -298,13 +298,13 @@ void mode_starter_boot_thread_entry(void) {
     if (fb_mode_cursor_reserve(g_main_bss_start, &sp48, w, h, bpp, ((cfg->cfg1.flags >> 9) ^ 1) & 1)) {
         a0 = 1;
         a1 = g_main_bss_start;
-        a3 = g_fb_zbuf_pool_end; base = (u32)g_main_bss_start;
+        a3 = g_fb_zbuf_pool_end; base = F5_PTR_ADDR(g_main_bss_start);
     } else {
         a0 = 0;
         a1 = NULL;
-        a3 = sp48; base = (u32)g_main_bss_start;
+        a3 = sp48; base = F5_PTR_ADDR(g_main_bss_start);
     }
-    heap_region_init_reserve_desc_blocks(a0, a1, (void *)(base + (u32)g_main_bss_size), a3);
+    heap_region_init_reserve_desc_blocks(a0, a1, F5_PTR(void, base + F5_PTR_ADDR(g_main_bss_size)), a3);
     if (!engine_task_roster_and_id_counter_zero()) {
         while (1);
     }

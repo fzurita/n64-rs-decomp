@@ -260,7 +260,7 @@ s32 Trooper_Handler(GameObj *obj, u16 msg, void *data) {
         case MSG_CREATE_ALT: {
             TrooperActor *a = (TrooperActor *)data;
             SpawnAltParams *alt = (SpawnAltParams *)data;
-            void *altData = (void *)((u32)data | (((u32)data << 1) & 1U));
+            void *altData = F5_PTR(void, F5_PTR_ADDR(data) | ((F5_PTR_ADDR(data) << 1) & 1U));
             const u8 *pathName;
             const char *modelName;
             f32 animRate;
@@ -282,7 +282,7 @@ s32 Trooper_Handler(GameObj *obj, u16 msg, void *data) {
                 trooper->pos.x = a->pos.x;
                 trooper->pos.y = a->pos.y;
                 trooper->pos.z = a->pos.z;
-                pathName = (u8 *)(a->pathNameOfs + (u32)a);
+                pathName = F5_PTR(u8, a->pathNameOfs + F5_PTR_ADDR(a));
             } else {
                 a = F5_PTR_GET(alt->cloneParam, TrooperActor);
                 F5_PTR_SET(trooper->actor, TrooperActor, a);

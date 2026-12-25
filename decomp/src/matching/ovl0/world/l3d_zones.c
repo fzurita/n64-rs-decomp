@@ -132,15 +132,15 @@ void L3d_LinkZones(Rec **recs, s32 count) {
         flag = 0;
         switch (rec->type) {
             case ACTORTYPE_TRIGGER:
-                p = (u8 *)(rec->f58 + (u32)rec);
+                p = F5_PTR(u8, rec->f58 + F5_PTR_ADDR(rec));
                 flag = rec->f34;
                 break;
             case ACTORTYPE_OBJ_GENERATOR:
                 {
                     Actor *a;
                     flag = rec->f44;
-                    p = (u8 *)(rec->f68 + (u32)rec);
-                    a = Actor_Find((u8 *)(rec->f80 + (u32)rec));
+                    p = F5_PTR(u8, rec->f68 + F5_PTR_ADDR(rec));
+                    a = Actor_Find(F5_PTR(u8, rec->f80 + F5_PTR_ADDR(rec)));
                     if (a != NULL) {
                         a->flags |= 4;
                     }

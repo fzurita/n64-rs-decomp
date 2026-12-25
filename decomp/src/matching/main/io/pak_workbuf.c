@@ -521,8 +521,8 @@ s32 pak_workbuf_free(void) {
     return 1;
 }
 
-void set_engine_event_callback(s32 arg0) {
-    engine_event_cb_pp = (s32 (*)(s32))arg0;
+void set_engine_event_callback(s32 (*arg0)(s32)) {
+    engine_event_cb_pp = arg0;
 }
 
 s32 pak_workbuf_write_gated_dispatch(s32 dev, u32 chan, s32 slot, void *hdr, void *data, s32 size) {

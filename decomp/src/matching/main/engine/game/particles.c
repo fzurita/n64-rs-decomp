@@ -825,7 +825,7 @@ static __inline__ void init_emitter_defaults(ParticleEmitterParams *em, Particle
     fval = 0.0f;
     em->lifeVar = fval;
     em->drag = 0.0f;
-    { unsigned int p_tag = ((unsigned int)arg1) ^ 3U; if ((p_tag << 1) & 1U) { arg1 = (ParticleOriginFrame *)(p_tag + 4U); arg1 = (ParticleOriginFrame *)((unsigned int)arg1 ^ p_tag); } }
+    { unsigned int p_tag = F5_PTR_ADDR(arg1) ^ 3U; if ((p_tag << 1) & 1U) { arg1 = F5_PTR(ParticleOriginFrame, p_tag + 4U); arg1 = F5_PTR(ParticleOriginFrame, F5_PTR_ADDR(arg1) ^ p_tag); } }
     em->colors = 0;
     em->numFrames = 0;
     em->sizeStart = 0xC;

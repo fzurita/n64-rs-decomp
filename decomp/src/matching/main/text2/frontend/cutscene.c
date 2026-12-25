@@ -229,7 +229,7 @@ s32 AddCraft_LoadKoelsch(s32 arg0) {
             for (i = 0; i < cnt; i++) {
                 KoelschHmtEntry *e;
                 if (off >= sz) break;
-                e = (KoelschHmtEntry *)((u8 *)(off + (u32)buf) + 4);
+                e = (KoelschHmtEntry *)(F5_PTR(u8, off + F5_PTR_ADDR(buf)) + 4);
                 if (e->nameOffset == 0 || (e->nameOffset & 3) != 0 || e->nameOffset > sz) break;
                 if (e->dataOffset == 0 || (e->dataOffset & 3) != 0 || e->dataOffset > sz) break;
                 off += 0x34;

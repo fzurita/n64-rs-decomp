@@ -1207,7 +1207,7 @@ void hob_node_build_xform_mtx(XformModelNode *nodeA, XformModelNode *nodeB, CsNo
 void Cutscene_ComputeBounds(CsScriptCount *script, f32 unused1);
 void Cutscene_SendListMessage(u8 arg0);
 void Cutscene_ClearMissiles(void);
-void Cutscene_FindFreeMissile(s32 arg0);
+void Cutscene_FindFreeMissile(void *arg0);
 s32 Cutscene_FindGroup(u32 arg0);
 void Cutscene_FreeList(s32 arg0);
 void Cutscene_CreateObject(u8 arg0, u8 arg1);
@@ -1216,11 +1216,11 @@ void Cutscene_ShutdownWorld(void);
 u8 Cutscene_BytesDiffer(u8 *arg0, u8 *arg1, u32 arg2);
 u8 Cutscene_FindNode(LocatorModelInst *model, const u8 *name, s32 flag);
 f32 Cutscene_GetFrameTime(void);
-void Cutscene_FadeBegin(s32 arg0, FadeHalView *arg1, f32 arg2);
+void Cutscene_FadeBegin(void *arg0, FadeHalView *arg1, f32 arg2);
 u8 Cutscene_FadeIsActive(void);
 u8 Cutscene_FadeUpdate(s32 arg0, s32 arg1, f32 arg2);
 void Cutscene_FadeEnd(s32 arg0, void *unused1);
-s32 Cutscene_GetBackdropLayer(void *arg0);
+void *Cutscene_GetBackdropLayer(void *arg0);
 f32 Cutscene_GetFadeProgress(void);
 
 extern void random_cone_dir(Vec3 *, Vec3 *, f32, s32, s32, s32);
@@ -1558,7 +1558,7 @@ void FloatBits(s32 arg0, s32 unused1) {
             g_WorldFogColor[1] = 0;
             g_WorldFogColor[2] = 0;
             F5_PTR_SET(g_CsLogoBackdrop, void, Cutscene_CreateBackdrop((char *)s_ovl2_6198, 0x40, 0x20, 0));
-            ui_layer_list_insert_sorted(F5_PTR_GET(g_CsLayerPool, void), (void *)Cutscene_GetBackdropLayer(F5_PTR_GET(g_CsLogoBackdrop, void)), 0x14);
+            ui_layer_list_insert_sorted(F5_PTR_GET(g_CsLayerPool, void), Cutscene_GetBackdropLayer(F5_PTR_GET(g_CsLogoBackdrop, void)), 0x14);
             Cutscene_InitFire();
         }
         break;
@@ -1577,9 +1577,9 @@ void FloatBits(s32 arg0, s32 unused1) {
         F5_PTR_SET(g_CsFactorBackdrop, void, Cutscene_CreateBackdrop((char *)s_ovl2_61d4, 0x40, 0x40, 0));
         F5_PTR_SET(g_CsFactor5Backdrop, void, Cutscene_CreateBackdrop((char *)s_ovl2_61d8, 0x40, 0x20, 0));
         F5_PTR_SET(g_CsNintendoBackdrop, void, Cutscene_CreateBackdrop((char *)s_ovl2_61dc, 0x80, 0x20, 1));
-        ui_layer_list_insert_sorted(F5_PTR_GET(g_CsLayerPool, void), (void *)Cutscene_GetBackdropLayer(F5_PTR_GET(g_CsFactorBackdrop, void)), 0x14);
-        ui_layer_list_insert_sorted(F5_PTR_GET(g_CsLayerPool, void), (void *)Cutscene_GetBackdropLayer(F5_PTR_GET(g_CsFactor5Backdrop, void)), 0x16);
-        ui_layer_list_insert_sorted(F5_PTR_GET(g_CsLayerPool, void), (void *)Cutscene_GetBackdropLayer(F5_PTR_GET(g_CsNintendoBackdrop, void)), 0x14);
+        ui_layer_list_insert_sorted(F5_PTR_GET(g_CsLayerPool, void), Cutscene_GetBackdropLayer(F5_PTR_GET(g_CsFactorBackdrop, void)), 0x14);
+        ui_layer_list_insert_sorted(F5_PTR_GET(g_CsLayerPool, void), Cutscene_GetBackdropLayer(F5_PTR_GET(g_CsFactor5Backdrop, void)), 0x16);
+        ui_layer_list_insert_sorted(F5_PTR_GET(g_CsLayerPool, void), Cutscene_GetBackdropLayer(F5_PTR_GET(g_CsNintendoBackdrop, void)), 0x14);
         g_WorldFogBase = 0.975f;
         g_WorldFogScale = 5.0f;
         break;
@@ -2068,13 +2068,13 @@ void Cutscene_UpdateTracks(TrackHalView *view, CsScriptTracks *script, f32 dt, f
             }
         } else {
             if ((rec & 0x3F) == 0x3F) {
-                CsNode *n = &((CsSlotTrack *)((u32)(i * sizeof(CsSlotTrack)) + F5_PTR_ADDR(F5_PTR_GET(g_CsObjects, CsSlot))))->node;
+                CsNode *n = &F5_PTR(CsSlotTrack, (u32)(i * sizeof(CsSlotTrack)) + F5_PTR_ADDR(F5_PTR_GET(g_CsObjects, CsSlot)))->node;
                 F5_PTR_SET(n->next, struct CsNode, F5_PTR_GET(view->root, CsNode));
                 if (F5_PTR_GET(n->next, struct CsNode) != NULL) {
                     F5_PTR_SET(F5_PTR_GET(n->next, struct CsNode)->prev, struct CsNode, n);
                 }
                 {
-                    CsNode *n2 = &((CsSlotTrack *)((u32)(i * sizeof(CsSlotTrack)) + F5_PTR_ADDR(F5_PTR_GET(g_CsObjects, CsSlot))))->node;
+                    CsNode *n2 = &F5_PTR(CsSlotTrack, (u32)(i * sizeof(CsSlotTrack)) + F5_PTR_ADDR(F5_PTR_GET(g_CsObjects, CsSlot)))->node;
                     F5_PTR_SET(n2->prev, struct CsNode, NULL);
                     F5_PTR_SET(view->root, CsNode, n2);
                 }
@@ -2085,7 +2085,7 @@ void Cutscene_UpdateTracks(TrackHalView *view, CsScriptTracks *script, f32 dt, f
     }
     for (i = 0; i < script->numObjects; i++) {
         if (script->objects[i].flags & 0x80) {
-            CsSlotTrack *sl = (CsSlotTrack *)((u32)(i * sizeof(CsSlotTrack)) + F5_PTR_ADDR(F5_PTR_GET(g_CsObjects, CsSlot)));
+            CsSlotTrack *sl = F5_PTR(CsSlotTrack, (u32)(i * sizeof(CsSlotTrack)) + F5_PTR_ADDR(F5_PTR_GET(g_CsObjects, CsSlot)));
             if (!frustum_sphere_test(view, view->matrix, sl->pos,
                                F5_PTR_GET(F5_PTR_GET(sl->instance, TrackModelInst)->def, SphereModelDef)->sphereScale * sl->scale, &depth) ||
                 ((CsSlotTrack *)F5_PTR_GET(g_CsObjects, CsSlot))[i].hidden != 0) {
@@ -2613,7 +2613,7 @@ void Cutscene_UpdateSound3D(CsScriptCount *script, HalMatrix *view, f32 dt) {
     for (i = 0; i < script->numObjects; i++) {
         if (((CsSlotSound *)F5_PTR_GET(g_CsObjects, CsSlot))[i].flags & 2) {
             f32 vol = (((CsSlotSound *)F5_PTR_GET(g_CsObjects, CsSlot))[i].hidden == 1) ? 0.0f : (f32)((CsSlotSound *)F5_PTR_GET(g_CsObjects, CsSlot))[i].volume;
-            CsSlotSound *slot = (CsSlotSound *)((u32)(i * sizeof(CsSlotSound)) + F5_PTR_ADDR(F5_PTR_GET(g_CsObjects, CsSlot)));
+            CsSlotSound *slot = F5_PTR(CsSlotSound, (u32)(i * sizeof(CsSlotSound)) + F5_PTR_ADDR(F5_PTR_GET(g_CsObjects, CsSlot)));
             Vec3 *sp = &slot->pos;
             Vec3 *sprev = &slot->prevPos;
             ev.x = sp->x - sprev->x;
@@ -4117,7 +4117,7 @@ void Cutscene_ClearMissiles(void) {
     } while (var_a0 < 0x40U);
 }
 
-void Cutscene_FindFreeMissile(s32 arg0) {
+void Cutscene_FindFreeMissile(void *arg0) {
     CsMissileInst *var_a0;
     u32 var_v1;
 
@@ -4126,7 +4126,7 @@ void Cutscene_FindFreeMissile(s32 arg0) {
     do {
         var_v1 += 1;
         if (var_a0->state == 0) {
-            c_memcpy(var_a0, (void *)arg0, 0x30);
+            c_memcpy(var_a0, arg0, 0x30);
             return;
         }
         var_a0 += 1;
@@ -4245,7 +4245,7 @@ f32 Cutscene_GetFrameTime(void) {
     return t;
 }
 
-void Cutscene_FadeBegin(s32 arg0, FadeHalView *arg1, f32 arg2) {
+void Cutscene_FadeBegin(void *arg0, FadeHalView *arg1, f32 arg2) {
     FadeFontLayer *l;
     if (F5_PTR_GET(g_CutsceneFade, FadeBackdrop) == NULL) {
         g_CutsceneFadeFull = 0;
@@ -4258,8 +4258,8 @@ void Cutscene_FadeBegin(s32 arg0, FadeHalView *arg1, f32 arg2) {
         l->y = -((f32)arg1->height * 0.5f);
         l->fog = -100.0f;
         l->flags |= 0x02400003;
-        ui_layer_list_insert_sorted((void *)arg0, l, 0);
-        LayerPool_SetVisible((void *)arg0, l, 1);
+        ui_layer_list_insert_sorted(arg0, l, 0);
+        LayerPool_SetVisible(arg0, l, 1);
     }
     if (!(g_render_opt_flags & 0x80)) {
         attract_state_word_set_b(8);
@@ -4296,8 +4296,8 @@ void Cutscene_FadeEnd(s32 arg0, void *unused1) {
     }
 }
 
-s32 Cutscene_GetBackdropLayer(void *arg0) {
-    return (*(s32 *)((s8 *)(arg0) + (0xC)));
+void *Cutscene_GetBackdropLayer(void *arg0) {
+    return F5_PTR(void, *(s32 *)((s8 *)(arg0) + (0xC)));
 }
 
 f32 Cutscene_GetFadeProgress(void) {

@@ -594,10 +594,10 @@ s32 Atat_AimGun(AiWrap *arg0, s32 arg1) {
     AiObj *obj = F5_PTR_GET(arg0->obj, AiObj);
 
     if (arg1 == 0) {
-        hob_inst_get_hardpoint((void *)obj->model, "a", 0, &mat, 0, 0);
+        hob_inst_get_hardpoint(F5_PTR(void, obj->model), "a", 0, &mat, 0, 0);
         ai_set_weapon_sub_delay(F5_PTR_GET(obj->ai, void), 1.0f / 15.0f, 0);
     } else {
-        hob_inst_get_hardpoint((void *)obj->model, "b", 0, &mat, 0, 0);
+        hob_inst_get_hardpoint(F5_PTR(void, obj->model), "b", 0, &mat, 0, 0);
     }
     if (ai_check_line_of_fire(F5_PTR_GET(obj->ai, void), &mat, NULL, NULL) == 1) {
         msg.f0 = 0;
@@ -812,7 +812,7 @@ void Atat_StompNearby(AtatStompVars *arg0) {
     name[1] = 'f';
     name[2] = arg0->foot + '1';
     name[3] = '\0';
-    hob_inst_get_hardpoint((void *)arg0->model, name, 0, &mat, 0, 0);
+    hob_inst_get_hardpoint(F5_PTR(void, arg0->model), name, 0, &mat, 0, 0);
     for (id = actor_list_iter_begin(g_ObjListTroopers, &iter); id != 0xFFFF; id = List_Next(&iter)) {
         pos = Obj_GetFrame(id);
         diff.y = pos->y - mat.pos.y;
@@ -841,7 +841,7 @@ void Atat_SpawnEffects_A(BigObj *arg0, s32 arg1) {
 
     switch (arg1) {
     case ATAT_FX_BODY:
-        hob_inst_get_hardpoint((void *)arg0->model, s_ro_sb, 0, &mat, 0, 0);
+        hob_inst_get_hardpoint(F5_PTR(void, arg0->model), s_ro_sb, 0, &mat, 0, 0);
         center = mat.pos;
         sz = arg0->scale * 23.71073f;
         glow_pulse_spawn_simple(&center, 0xFFFF, sz * 10.0f, sz * 30.0f, 0.5f);
@@ -882,11 +882,11 @@ void Atat_SpawnEffects_A(BigObj *arg0, s32 arg1) {
             Sfx_SpawnDebris(&p, &v, a, b, c);
         }
         shadow_spawn_static_decal(&mat, arg0->scale * 38.4f, arg0->scale * 64.0f, 0xC);
-        hob_inst_get_hardpoint((void *)arg0->model, s_ro_sh, 0, &mat, 0, 0);
+        hob_inst_get_hardpoint(F5_PTR(void, arg0->model), s_ro_sh, 0, &mat, 0, 0);
         shadow_spawn_static_decal(&mat, arg0->scale * 30.0f, arg0->scale * 35.0f, 0xC);
         break;
     case ATAT_FX_HEAD:
-        hob_inst_get_hardpoint((void *)arg0->model, s_ro_sh, 0, &mat, 0, 0);
+        hob_inst_get_hardpoint(F5_PTR(void, arg0->model), s_ro_sh, 0, &mat, 0, 0);
         center = mat.pos;
         sz = arg0->scale * 23.71073f;
         sndAddEmitter(NULL, arg0, &arg0->vel, 24.0f, 0.6f, 0, 0x20, 0x7D, 0x50);
@@ -968,7 +968,7 @@ void Atat_SpawnEffects_B(AtatFallFxVars *arg0) {
     f32 temp_f14_2;
     f32 temp_f20;
     s32 var_s0;
-    hob_inst_get_hardpoint((void *)arg0->inst, s_ro_sb, 0, sp58, 0, 0);
+    hob_inst_get_hardpoint(F5_PTR(void, arg0->inst), s_ro_sb, 0, sp58, 0, 0);
     spark_arc_spawn_between(F5_PTR_GET(arg0->ai, AiRecId)->myId, sp18, sp28, sp38, 0.7f);
     var_s0 = 0;
     sp18[0] = (sp58[0] - (sp28[0] * 0.5f)) - (sp38[0] * 0.5f);
@@ -1040,7 +1040,7 @@ s32 Atat_Handler(Obj *obj, u16 msg, void *data) {
             atat->body.pos.x = a->pos.x;
             atat->body.pos.y = a->pos.y;
             atat->body.pos.z = a->pos.z;
-            pathName = (const u8 *)((u32)a->pathOffset + (u32)a);
+            pathName = F5_PTR(const u8, (u32)a->pathOffset + F5_PTR_ADDR(a));
         } else {
             a = (AtatActor *)F5_PTR_GET(((SpawnMsg *)data)->actor, void);
             F5_PTR_SET(atat->l3dParam, AtatActor, a);

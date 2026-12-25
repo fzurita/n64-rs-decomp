@@ -723,11 +723,11 @@ void Devastator_ShieldGenHandler(DevVars *obj) {
     dt = 1.0f / 30.0f;
     if (((u32)obj << 1) & 1U) { dt = 0.0f; }
     hpArg.scale = F5_PTR_GET(obj->vars, DevActor)->scale.x;
-    hpPtrs[0] = Actor_Find((void *)((u32)F5_PTR_GET(obj->vars, DevActor)->hpOff[0] + (u32)F5_PTR_GET(obj->vars, DevActor)));
-    hpPtrs[1] = Actor_Find((void *)((u32)F5_PTR_GET(obj->vars, DevActor)->hpOff[1] + (u32)F5_PTR_GET(obj->vars, DevActor)));
-    hpPtrs[2] = Actor_Find((void *)((u32)F5_PTR_GET(obj->vars, DevActor)->hpOff[2] + (u32)F5_PTR_GET(obj->vars, DevActor)));
-    hpPtrs[3] = Actor_Find((void *)((u32)F5_PTR_GET(obj->vars, DevActor)->hpOff[3] + (u32)F5_PTR_GET(obj->vars, DevActor)));
-    hpPtrs[4] = Actor_Find((void *)((u32)F5_PTR_GET(obj->vars, DevActor)->hpOff[4] + (u32)F5_PTR_GET(obj->vars, DevActor)));
+    hpPtrs[0] = Actor_Find(F5_PTR(void, (u32)F5_PTR_GET(obj->vars, DevActor)->hpOff[0] + F5_PTR_ADDR(F5_PTR_GET(obj->vars, DevActor))));
+    hpPtrs[1] = Actor_Find(F5_PTR(void, (u32)F5_PTR_GET(obj->vars, DevActor)->hpOff[1] + F5_PTR_ADDR(F5_PTR_GET(obj->vars, DevActor))));
+    hpPtrs[2] = Actor_Find(F5_PTR(void, (u32)F5_PTR_GET(obj->vars, DevActor)->hpOff[2] + F5_PTR_ADDR(F5_PTR_GET(obj->vars, DevActor))));
+    hpPtrs[3] = Actor_Find(F5_PTR(void, (u32)F5_PTR_GET(obj->vars, DevActor)->hpOff[3] + F5_PTR_ADDR(F5_PTR_GET(obj->vars, DevActor))));
+    hpPtrs[4] = Actor_Find(F5_PTR(void, (u32)F5_PTR_GET(obj->vars, DevActor)->hpOff[4] + F5_PTR_ADDR(F5_PTR_GET(obj->vars, DevActor))));
     hpArg.parentId = F5_PTR_GET(obj->ai, AiState)->actorId;
 
     for (i = 0; i < 5; i++) {

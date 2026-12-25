@@ -894,7 +894,7 @@ void eeprom_async_request_write(void) {
     s32 temp_v0;
 
     temp_v0 = heap_alloc(0x14, 0);
-    mem_fill_byte_fast((void *)temp_v0, 0, 0x14);
+    mem_fill_byte_fast(F5_PTR(void, temp_v0), 0, 0x14);
     drive_completion_release(g_GameThreadId, g_eeprom_async_task, temp_v0, 0);
 }
 

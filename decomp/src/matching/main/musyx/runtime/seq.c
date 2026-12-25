@@ -259,9 +259,9 @@ u32 seqStartPlay(RS_PAGE_N64 *norm, RS_PAGE_N64 *drum, RS_MIDISETUP_N64 *midiSet
   if (seqId != 8) {
     nseq = &msx_seq_instances[seqId];
     nseq->syncCrossU.flat.syncActive = 0;
-    nseq->normtab = (u32)norm;
-    nseq->drumtab = (u32)drum;
-    nseq->arrbase = (u32)song;
+    nseq->normtab = F5_PTR_ADDR(norm);
+    nseq->drumtab = F5_PTR_ADDR(drum);
+    nseq->arrbase = F5_PTR_ADDR(song);
     BuildTransTab_n64_u0(nseq->normTrans, F5_PTR(RS_PAGE_N64, nseq->normtab));
     BuildTransTab_n64_u0(nseq->drumTrans, F5_PTR(RS_PAGE_N64, nseq->drumtab));
     nseq->defVGroup = seqId + 0x17;
@@ -303,17 +303,17 @@ u32 seqStartPlay(RS_PAGE_N64 *norm, RS_PAGE_N64 *drum, RS_MIDISETUP_N64 *midiSet
     nseq->bpm = song->info;
     synthSetBpm(nseq->bpm, seqId);
     if (song->mTrack != 0) {
-      void *mt = (void *)(song->mTrack + (u32)song);
-      nseq->mTrackBase = (u32)mt;
-      nseq->mTrackAddr = (u32)mt;
+      void *mt = F5_PTR(void, song->mTrack + F5_PTR_ADDR(song));
+      nseq->mTrackBase = F5_PTR_ADDR(mt);
+      nseq->mTrackAddr = F5_PTR_ADDR(mt);
       nseq->mTrackLow = 0;
       nseq->mTrackHigh = 0;
     } else {
-      nseq->mTrackBase = (u32)NULL;
+      nseq->mTrackBase = F5_PTR_ADDR(NULL);
     }
     nseq->loopDisable = 0;
 
-    tracktab = (u32 *)(song->tTab + (u32)song);
+    tracktab = F5_PTR(u32, song->tTab + F5_PTR_ADDR(song));
     for (i = 0; i < 64; ++i) {
       synth_voices_block_table[i] = 0x7F;
       nseq->track[i].low = 0;
@@ -322,14 +322,14 @@ u32 seqStartPlay(RS_PAGE_N64 *norm, RS_PAGE_N64 *drum, RS_MIDISETUP_N64 *midiSet
       nseq->cpat[i].pbAddr = (F5Ptr32)0;
       nseq->cpat[i].modAddr = (F5Ptr32)0;
       if (tracktab[i] != 0) {
-        nseq->track[i].addr = (F5Ptr32)(nseq->track[i].base_u.base_h = tracktab[i] + (u32)song);
+        nseq->track[i].addr = (F5Ptr32)(nseq->track[i].base_u.base_h = tracktab[i] + F5_PTR_ADDR(song));
       } else {
         nseq->track[i].addr = (F5Ptr32)(nseq->track[i].base_u.base_h = 0);
       }
     }
 
-    nseq->noteRoot = (u32)NULL;
-    nseq->keyOffRoot = (u32)NULL;
+    nseq->noteRoot = F5_PTR_ADDR(NULL);
+    nseq->keyOffRoot = F5_PTR_ADDR(NULL);
     for (i = 0; i < 16; ++i) {
       inpResetMidiCtrl(i, seqId);
     }
@@ -381,10 +381,10 @@ static __inline__ RS_NOTE_N64 *AllocateNote_n64_u1(void) {
       F5_PTR_SET(F5_PTR(RS_NOTE_N64, msx_seq_note_free)->prev, RS_NOTE_N64, NULL);
     }
     F5_PTR_SET(n->prev, RS_NOTE_N64, NULL);
-    if (F5_PTR_SET(n->next, RS_NOTE_N64, F5_PTR_GET(((RS_SEQ_INST_N64 *)unseeded_ptr_cell)->noteRoot, RS_NOTE_N64)) != NULL) {
-      F5_PTR_SET(F5_PTR_GET(((RS_SEQ_INST_N64 *)unseeded_ptr_cell)->noteRoot, RS_NOTE_N64)->prev, RS_NOTE_N64, n);
+    if (F5_PTR_SET(n->next, RS_NOTE_N64, F5_PTR_GET(F5_PTR(RS_SEQ_INST_N64, unseeded_ptr_cell)->noteRoot, RS_NOTE_N64)) != NULL) {
+      F5_PTR_SET(F5_PTR_GET(F5_PTR(RS_SEQ_INST_N64, unseeded_ptr_cell)->noteRoot, RS_NOTE_N64)->prev, RS_NOTE_N64, n);
     }
-    F5_PTR_SET(((RS_SEQ_INST_N64 *)unseeded_ptr_cell)->noteRoot, RS_NOTE_N64, n);
+    F5_PTR_SET(F5_PTR(RS_SEQ_INST_N64, unseeded_ptr_cell)->noteRoot, RS_NOTE_N64, n);
   }
   return n;
 }
@@ -396,7 +396,7 @@ static __inline__ void FreeNote_n64_u1(RS_NOTE_N64 *n) {
   if (F5_PTR_GET(n->prev, RS_NOTE_N64) != NULL) {
     F5_PTR_SET(F5_PTR_GET(n->prev, RS_NOTE_N64)->next, RS_NOTE_N64, F5_PTR_GET(n->next, RS_NOTE_N64));
   } else {
-    F5_PTR_SET(((RS_SEQ_INST_N64 *)unseeded_ptr_cell)->noteRoot, RS_NOTE_N64, F5_PTR_GET(n->next, RS_NOTE_N64));
+    F5_PTR_SET(F5_PTR(RS_SEQ_INST_N64, unseeded_ptr_cell)->noteRoot, RS_NOTE_N64, F5_PTR_GET(n->next, RS_NOTE_N64));
   }
   if (F5_PTR_SET(n->next, RS_NOTE_N64, F5_PTR(RS_NOTE_N64, msx_seq_note_free)) != NULL) {
     F5_PTR_SET(F5_PTR(RS_NOTE_N64, msx_seq_note_free)->prev, RS_NOTE_N64, n);
@@ -409,12 +409,12 @@ static __inline__ void DoPrgChange_n64_u1(RS_SEQ_INST_N64 *seq, u8 prg, u8 midi)
   if (midi != 9) {
     prg = seq->normTrans[prg];
     if (prg != 0xFF) {
-      seq->prgState[midi] = ((u32)((RS_PAGE_N64 *)seq->normtab)[prg].macro << 16) | ((u32)((RS_PAGE_N64 *)seq->normtab)[prg].prio << 8) | ((RS_PAGE_N64 *)seq->normtab)[prg].maxVoices;
+      seq->prgState[midi] = ((u32)F5_PTR(RS_PAGE_N64, seq->normtab)[prg].macro << 16) | ((u32)F5_PTR(RS_PAGE_N64, seq->normtab)[prg].prio << 8) | F5_PTR(RS_PAGE_N64, seq->normtab)[prg].maxVoices;
     }
   } else {
     prg = seq->drumTrans[prg];
     if (prg != 0xFF) {
-      seq->prgState[9] = ((u32)((RS_PAGE_N64 *)seq->drumtab)[prg].macro << 16) | ((u32)((RS_PAGE_N64 *)seq->drumtab)[prg].prio << 8) | ((RS_PAGE_N64 *)seq->drumtab)[prg].maxVoices;
+      seq->prgState[9] = ((u32)F5_PTR(RS_PAGE_N64, seq->drumtab)[prg].macro << 16) | ((u32)F5_PTR(RS_PAGE_N64, seq->drumtab)[prg].prio << 8) | F5_PTR(RS_PAGE_N64, seq->drumtab)[prg].maxVoices;
     }
   }
 }
@@ -424,59 +424,59 @@ u8 seqHandlePatterns(void) {
   u8 active = 0;
 
   for (i = 0; i < 64; ++i) {
-    if (((RS_SEQ_INST_N64 *)unseeded_ptr_cell)->cpat[i].addr != (F5Ptr32)0) {
+    if (F5_PTR(RS_SEQ_INST_N64, unseeded_ptr_cell)->cpat[i].addr != (F5Ptr32)0) {
       active = 1;
-      while (((RS_SEQ_INST_N64 *)unseeded_ptr_cell)->cpat[i].addr != (F5Ptr32)0) {
-        u32 t = F5_PTR(NOTE_DATA, ((RS_SEQ_INST_N64 *)unseeded_ptr_cell)->cpat[i].addr)->time + ((RS_SEQ_INST_N64 *)unseeded_ptr_cell)->cpat[i].curTime;
+      while (F5_PTR(RS_SEQ_INST_N64, unseeded_ptr_cell)->cpat[i].addr != (F5Ptr32)0) {
+        u32 t = F5_PTR(NOTE_DATA, F5_PTR(RS_SEQ_INST_N64, unseeded_ptr_cell)->cpat[i].addr)->time + F5_PTR(RS_SEQ_INST_N64, unseeded_ptr_cell)->cpat[i].curTime;
         s32 key;
         s32 vel;
         u8 midi;
         s32 adv;
 
-        if (((RS_SEQ_INST_N64 *)unseeded_ptr_cell)->cpat[i].cur.high + ((RS_SEQ_INST_N64 *)unseeded_ptr_cell)->halfTick < t) {
+        if (F5_PTR(RS_SEQ_INST_N64, unseeded_ptr_cell)->cpat[i].cur.high + F5_PTR(RS_SEQ_INST_N64, unseeded_ptr_cell)->halfTick < t) {
           break;
         }
-        ((RS_SEQ_INST_N64 *)unseeded_ptr_cell)->cpat[i].curTime = t;
-        midi = ((RS_SEQ_INST_N64 *)unseeded_ptr_cell)->cpat[i].midi;
-        key = F5_PTR(NOTE_DATA, ((RS_SEQ_INST_N64 *)unseeded_ptr_cell)->cpat[i].addr)->key;
-        vel = F5_PTR(NOTE_DATA, ((RS_SEQ_INST_N64 *)unseeded_ptr_cell)->cpat[i].addr)->velocity;
+        F5_PTR(RS_SEQ_INST_N64, unseeded_ptr_cell)->cpat[i].curTime = t;
+        midi = F5_PTR(RS_SEQ_INST_N64, unseeded_ptr_cell)->cpat[i].midi;
+        key = F5_PTR(NOTE_DATA, F5_PTR(RS_SEQ_INST_N64, unseeded_ptr_cell)->cpat[i].addr)->key;
+        vel = F5_PTR(NOTE_DATA, F5_PTR(RS_SEQ_INST_N64, unseeded_ptr_cell)->cpat[i].addr)->velocity;
         if (key == 0xFF && vel == 0xFF) {
-          ((RS_SEQ_INST_N64 *)unseeded_ptr_cell)->cpat[i].addr = (F5Ptr32)0;
+          F5_PTR(RS_SEQ_INST_N64, unseeded_ptr_cell)->cpat[i].addr = (F5Ptr32)0;
           continue;
         }
         adv = 4;
         if ((key & 0x80) != 0 && vel == 0) {
-          DoPrgChange_n64_u1((RS_SEQ_INST_N64 *)unseeded_ptr_cell, key & 0x7F, midi);
+          DoPrgChange_n64_u1(F5_PTR(RS_SEQ_INST_N64, unseeded_ptr_cell), key & 0x7F, midi);
         } else if ((key & 0x80) != 0 && vel == 1) {
           inpSetMidiCtrl(0x82, midi, (u8)msx_seq_cur_id, key & 0x7F);
         } else if ((key & 0x80) != 0 && (vel & 0x80) != 0) {
           if ((vel & 0x7F) == 0x68) {
-            if (((RS_SEQ_INST_N64 *)unseeded_ptr_cell)->syncCrossU.flat.syncActive != 0) {
-              seqCrossFade((SND_CROSSFADE *)&((RS_SEQ_INST_N64 *)unseeded_ptr_cell)->syncCrossU.syncCrossInfo, (u32 *)((RS_SEQ_INST_N64 *)unseeded_ptr_cell)->syncCrossU.flat.syncSeqIdPtr, 1);
-              ((RS_SEQ_INST_N64 *)unseeded_ptr_cell)->syncCrossU.flat.syncActive = 0;
+            if (F5_PTR(RS_SEQ_INST_N64, unseeded_ptr_cell)->syncCrossU.flat.syncActive != 0) {
+              seqCrossFade((SND_CROSSFADE *)&F5_PTR(RS_SEQ_INST_N64, unseeded_ptr_cell)->syncCrossU.syncCrossInfo, F5_PTR(u32, F5_PTR(RS_SEQ_INST_N64, unseeded_ptr_cell)->syncCrossU.flat.syncSeqIdPtr), 1);
+              F5_PTR(RS_SEQ_INST_N64, unseeded_ptr_cell)->syncCrossU.flat.syncActive = 0;
             }
           } else {
             inpSetMidiCtrl(vel & 0x7F, midi, (u8)msx_seq_cur_id, key & 0x7F);
           }
         } else if (key != 0 || vel != 0) {
-          s32 trk = ((RS_SEQ_INST_N64 *)unseeded_ptr_cell)->cpat[i].track;
+          s32 trk = F5_PTR(RS_SEQ_INST_N64, unseeded_ptr_cell)->cpat[i].track;
           adv = 6;
-          if ((((RS_SEQ_INST_N64 *)unseeded_ptr_cell)->trackMute[trk / 32] & (1 << (trk & 0x1F))) != 0) {
-            u32 id_pm = ((RS_SEQ_INST_N64 *)unseeded_ptr_cell)->prgState[midi];
+          if ((F5_PTR(RS_SEQ_INST_N64, unseeded_ptr_cell)->trackMute[trk / 32] & (1 << (trk & 0x1F))) != 0) {
+            u32 id_pm = F5_PTR(RS_SEQ_INST_N64, unseeded_ptr_cell)->prgState[midi];
             if (id_pm != INVALID_HANDLE_U32) {
               RS_NOTE_N64 *n;
-              key += ((RS_SEQ_INST_N64 *)unseeded_ptr_cell)->cpat[i].transpose;
+              key += F5_PTR(RS_SEQ_INST_N64, unseeded_ptr_cell)->cpat[i].transpose;
               key = key >= 0x80 ? 0x7F : key < 0 ? 0 : key;
-              vel += ((RS_SEQ_INST_N64 *)unseeded_ptr_cell)->cpat[i].velocityAdd;
+              vel += F5_PTR(RS_SEQ_INST_N64, unseeded_ptr_cell)->cpat[i].velocityAdd;
               vel = vel >= 0x80 ? 0x7F : vel < 0 ? 0 : vel;
               if ((n = AllocateNote_n64_u1()) != NULL) {
                 id_pm = synthStartSound(id_pm, key, vel, 0x40, midi, (u8)msx_seq_cur_id,
-                                        0, trk, ((RS_SEQ_INST_N64 *)unseeded_ptr_cell)->trackVolGroup[trk],
+                                        0, trk, F5_PTR(RS_SEQ_INST_N64, unseeded_ptr_cell)->trackVolGroup[trk],
                                         msx_seq_cur_vgroup_vol != 0 ? -1 : 0);
                 if (id_pm != INVALID_HANDLE_U32) {
                   n->id = id_pm;
-                  n->endTime = t + F5_PTR(NOTE_DATA, ((RS_SEQ_INST_N64 *)unseeded_ptr_cell)->cpat[i].addr)->length;
-                  n->cur = ((RS_SEQ_INST_N64 *)unseeded_ptr_cell)->cpat[i].cur;
+                  n->endTime = t + F5_PTR(NOTE_DATA, F5_PTR(RS_SEQ_INST_N64, unseeded_ptr_cell)->cpat[i].addr)->length;
+                  n->cur = F5_PTR(RS_SEQ_INST_N64, unseeded_ptr_cell)->cpat[i].cur;
                 } else {
                   FreeNote_n64_u1(n);
                 }
@@ -484,7 +484,7 @@ u8 seqHandlePatterns(void) {
             }
           }
         }
-        ((RS_SEQ_INST_N64 *)unseeded_ptr_cell)->cpat[i].addr = (F5Ptr32)((u32)((RS_SEQ_INST_N64 *)unseeded_ptr_cell)->cpat[i].addr + adv);
+        F5_PTR(RS_SEQ_INST_N64, unseeded_ptr_cell)->cpat[i].addr = (F5Ptr32)((u32)F5_PTR(RS_SEQ_INST_N64, unseeded_ptr_cell)->cpat[i].addr + adv);
       }
     }
   }
@@ -518,10 +518,10 @@ u8 seqHandlePatterns(void) {
 void seqUpdatePatTimes(void) {
   s32 i;
   for (i = 0; i < 64; ++i) {
-    if (((SEQ_INST_N64 *)unseeded_ptr_cell)->cpat[i].addr != (F5Ptr32)0 || ((SEQ_INST_N64 *)unseeded_ptr_cell)->cpat[i].pbAddr != (F5Ptr32)0 || ((SEQ_INST_N64 *)unseeded_ptr_cell)->cpat[i].modAddr != (F5Ptr32)0) {
-      s32 lo = ((SEQ_INST_N64 *)unseeded_ptr_cell)->cpat[i].lTime + ((SEQ_INST_N64 *)unseeded_ptr_cell)->tickDeltaLow;
-      ((SEQ_INST_N64 *)unseeded_ptr_cell)->cpat[i].lTime = lo & 0xFFFF;
-      ((SEQ_INST_N64 *)unseeded_ptr_cell)->cpat[i].baseTime += (lo >> 16) + ((SEQ_INST_N64 *)unseeded_ptr_cell)->tickDeltaHigh;
+    if (F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->cpat[i].addr != (F5Ptr32)0 || F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->cpat[i].pbAddr != (F5Ptr32)0 || F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->cpat[i].modAddr != (F5Ptr32)0) {
+      s32 lo = F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->cpat[i].lTime + F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->tickDeltaLow;
+      F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->cpat[i].lTime = lo & 0xFFFF;
+      F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->cpat[i].baseTime += (lo >> 16) + F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->tickDeltaHigh;
     }
   }
 }
@@ -529,32 +529,32 @@ void seqUpdatePatTimes(void) {
 u32 HandleNotes(void) {
   NOTE_N64 *n;
   NOTE_N64 *next;
-  if (F5_PTR(NOTE_N64, ((SEQ_INST_N64 *)unseeded_ptr_cell)->noteRoot) == NULL) {
+  if (F5_PTR(NOTE_N64, F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->noteRoot) == NULL) {
     return 0;
   }
-  n = F5_PTR(NOTE_N64, ((SEQ_INST_N64 *)unseeded_ptr_cell)->noteRoot);
+  n = F5_PTR(NOTE_N64, F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->noteRoot);
   do {
     next = F5_PTR(struct NOTE_N64, n->next);
-    if (n->curHigh + ((SEQ_INST_N64 *)unseeded_ptr_cell)->halfTick >= n->endTime) {
+    if (n->curHigh + F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->halfTick >= n->endTime) {
       synthSendKeyOff(n->id);
       if (F5_PTR(struct NOTE_N64, n->next) != NULL) {
-        F5_PTR(struct NOTE_N64, n->next)->prev = F5_PTR(struct NOTE_N64, n->prev);
+        F5_PTR(struct NOTE_N64, n->next)->prev = F5_PTR_ADDR(F5_PTR(struct NOTE_N64, n->prev));
       }
       if (F5_PTR(struct NOTE_N64, n->prev) != NULL) {
-        F5_PTR(struct NOTE_N64, n->prev)->next = (u32)F5_PTR(struct NOTE_N64, n->next);
+        F5_PTR(struct NOTE_N64, n->prev)->next = F5_PTR_ADDR(F5_PTR(struct NOTE_N64, n->next));
       } else {
-        ((SEQ_INST_N64 *)unseeded_ptr_cell)->noteRoot = (u32)F5_PTR(struct NOTE_N64, n->next);
+        F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->noteRoot = F5_PTR_ADDR(F5_PTR(struct NOTE_N64, n->next));
       }
-      if ((n->next = (u32)((SEQ_INST_N64 *)unseeded_ptr_cell)->keyOffRoot) != 0) {
-        F5_PTR(NOTE_N64, ((SEQ_INST_N64 *)unseeded_ptr_cell)->keyOffRoot)->prev = (u32)n;
+      if ((n->next = (u32)F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->keyOffRoot) != 0) {
+        F5_PTR(NOTE_N64, F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->keyOffRoot)->prev = F5_PTR_ADDR(n);
       }
-      n->prev = (u32)NULL;
-      ((SEQ_INST_N64 *)unseeded_ptr_cell)->keyOffRoot = (u32)n;
+      n->prev = F5_PTR_ADDR(NULL);
+      F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->keyOffRoot = F5_PTR_ADDR(n);
     } else {
-      s32 lo = n->curLow + ((SEQ_INST_N64 *)unseeded_ptr_cell)->tickDeltaLow;
+      s32 lo = n->curLow + F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->tickDeltaLow;
       n->curLow = lo & 0xFFFF;
       lo >>= 16;
-      n->curHigh += lo + ((SEQ_INST_N64 *)unseeded_ptr_cell)->tickDeltaHigh;
+      n->curHigh += lo + F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->tickDeltaHigh;
     }
     n = next;
   } while (n != NULL);
@@ -569,13 +569,13 @@ void seqHandlePitchBend(void) {
   s32 adv;
   s16 dv;
   for (i = 0; i < 64; ++i) {
-    if (F5_PTR_GET(((RS_SEQ_INST *)unseeded_ptr_cell)->cpat[i].pbAddr, u8) != NULL) {
+    if (F5_PTR_GET(F5_PTR(RS_SEQ_INST, unseeded_ptr_cell)->cpat[i].pbAddr, u8) != NULL) {
       done = 0;
       do {
-        b0 = F5_PTR_GET(((RS_SEQ_INST *)unseeded_ptr_cell)->cpat[i].pbAddr, u8)[0];
-        b1 = F5_PTR_GET(((RS_SEQ_INST *)unseeded_ptr_cell)->cpat[i].pbAddr, u8)[1];
+        b0 = F5_PTR_GET(F5_PTR(RS_SEQ_INST, unseeded_ptr_cell)->cpat[i].pbAddr, u8)[0];
+        b1 = F5_PTR_GET(F5_PTR(RS_SEQ_INST, unseeded_ptr_cell)->cpat[i].pbAddr, u8)[1];
         if (b0 == 0x80 && b1 == 0) {
-          F5_PTR_SET(((RS_SEQ_INST *)unseeded_ptr_cell)->cpat[i].pbAddr, u8, NULL);
+          F5_PTR_SET(F5_PTR(RS_SEQ_INST, unseeded_ptr_cell)->cpat[i].pbAddr, u8, NULL);
           done = 1;
         } else {
           if (b0 & 0x80) {
@@ -586,26 +586,26 @@ void seqHandlePitchBend(void) {
             adv = 1;
           }
           {
-            u32 nt = dt + ((RS_SEQ_INST *)unseeded_ptr_cell)->cpat[i].pbTime;
-            if (nt <= (u32)(((RS_SEQ_INST *)unseeded_ptr_cell)->cpat[i].baseTime + ((RS_SEQ_INST *)unseeded_ptr_cell)->halfTick)) {
-              F5_PTR_ADD(((RS_SEQ_INST *)unseeded_ptr_cell)->cpat[i].pbAddr, u8, adv);
-              ((RS_SEQ_INST *)unseeded_ptr_cell)->cpat[i].pbTime = nt;
-              b0 = F5_PTR_GET(((RS_SEQ_INST *)unseeded_ptr_cell)->cpat[i].pbAddr, u8)[0];
-              b1 = F5_PTR_GET(((RS_SEQ_INST *)unseeded_ptr_cell)->cpat[i].pbAddr, u8)[1];
+            u32 nt = dt + F5_PTR(RS_SEQ_INST, unseeded_ptr_cell)->cpat[i].pbTime;
+            if (nt <= (u32)(F5_PTR(RS_SEQ_INST, unseeded_ptr_cell)->cpat[i].baseTime + F5_PTR(RS_SEQ_INST, unseeded_ptr_cell)->halfTick)) {
+              F5_PTR_ADD(F5_PTR(RS_SEQ_INST, unseeded_ptr_cell)->cpat[i].pbAddr, u8, adv);
+              F5_PTR(RS_SEQ_INST, unseeded_ptr_cell)->cpat[i].pbTime = nt;
+              b0 = F5_PTR_GET(F5_PTR(RS_SEQ_INST, unseeded_ptr_cell)->cpat[i].pbAddr, u8)[0];
+              b1 = F5_PTR_GET(F5_PTR(RS_SEQ_INST, unseeded_ptr_cell)->cpat[i].pbAddr, u8)[1];
               if (b0 & 0x80) {
                 dv = ((b0 & 0x7F) << 8) | b1;
                 dv <<= 1;
                 dv >>= 1;
-                F5_PTR_ADD(((RS_SEQ_INST *)unseeded_ptr_cell)->cpat[i].pbAddr, u8, 2);
+                F5_PTR_ADD(F5_PTR(RS_SEQ_INST, unseeded_ptr_cell)->cpat[i].pbAddr, u8, 2);
               } else {
                 dv = b0;
                 dv <<= 9;
                 dv >>= 9;
-                F5_PTR_ADD(((RS_SEQ_INST *)unseeded_ptr_cell)->cpat[i].pbAddr, u8, 1);
+                F5_PTR_ADD(F5_PTR(RS_SEQ_INST, unseeded_ptr_cell)->cpat[i].pbAddr, u8, 1);
               }
-              ((RS_SEQ_INST *)unseeded_ptr_cell)->cpat[i].pbVal += dv;
-              inpSetMidiCtrl(0x80, ((RS_SEQ_INST *)unseeded_ptr_cell)->cpat[i].midi, msx_seq_cur_id, (((RS_SEQ_INST *)unseeded_ptr_cell)->cpat[i].pbVal >> 7) & 0xFF);
-              inpSetMidiCtrl(0x81, ((RS_SEQ_INST *)unseeded_ptr_cell)->cpat[i].midi, msx_seq_cur_id, ((RS_SEQ_INST *)unseeded_ptr_cell)->cpat[i].pbVal & 0x7F);
+              F5_PTR(RS_SEQ_INST, unseeded_ptr_cell)->cpat[i].pbVal += dv;
+              inpSetMidiCtrl(0x80, F5_PTR(RS_SEQ_INST, unseeded_ptr_cell)->cpat[i].midi, msx_seq_cur_id, (F5_PTR(RS_SEQ_INST, unseeded_ptr_cell)->cpat[i].pbVal >> 7) & 0xFF);
+              inpSetMidiCtrl(0x81, F5_PTR(RS_SEQ_INST, unseeded_ptr_cell)->cpat[i].midi, msx_seq_cur_id, F5_PTR(RS_SEQ_INST, unseeded_ptr_cell)->cpat[i].pbVal & 0x7F);
             } else {
               done = 1;
             }
@@ -623,13 +623,13 @@ void seqHandleModulation(void) {
   s32 adv;
   s16 v;
   for (i = 0; i < 64; ++i) {
-    if (F5_PTR_GET(((RS_SEQ_INST *)unseeded_ptr_cell)->cpat[i].modAddr, u8) != NULL) {
+    if (F5_PTR_GET(F5_PTR(RS_SEQ_INST, unseeded_ptr_cell)->cpat[i].modAddr, u8) != NULL) {
       done = 0;
       do {
-        b0 = F5_PTR_GET(((RS_SEQ_INST *)unseeded_ptr_cell)->cpat[i].modAddr, u8)[0];
-        b1 = F5_PTR_GET(((RS_SEQ_INST *)unseeded_ptr_cell)->cpat[i].modAddr, u8)[1];
+        b0 = F5_PTR_GET(F5_PTR(RS_SEQ_INST, unseeded_ptr_cell)->cpat[i].modAddr, u8)[0];
+        b1 = F5_PTR_GET(F5_PTR(RS_SEQ_INST, unseeded_ptr_cell)->cpat[i].modAddr, u8)[1];
         if (b0 == 0x80 && b1 == 0) {
-          F5_PTR_SET(((RS_SEQ_INST *)unseeded_ptr_cell)->cpat[i].modAddr, u8, NULL);
+          F5_PTR_SET(F5_PTR(RS_SEQ_INST, unseeded_ptr_cell)->cpat[i].modAddr, u8, NULL);
           done = 1;
         } else {
           if (b0 & 0x80) {
@@ -640,24 +640,24 @@ void seqHandleModulation(void) {
             adv = 1;
           }
           {
-            u32 nt = ((RS_SEQ_INST *)unseeded_ptr_cell)->cpat[i].modTime + v;
-            if (nt <= (u32)(((RS_SEQ_INST *)unseeded_ptr_cell)->cpat[i].baseTime + ((RS_SEQ_INST *)unseeded_ptr_cell)->halfTick)) {
-              F5_PTR_ADD(((RS_SEQ_INST *)unseeded_ptr_cell)->cpat[i].modAddr, u8, adv);
-              ((RS_SEQ_INST *)unseeded_ptr_cell)->cpat[i].modTime = nt;
-              b0 = F5_PTR_GET(((RS_SEQ_INST *)unseeded_ptr_cell)->cpat[i].modAddr, u8)[0];
-              b1 = F5_PTR_GET(((RS_SEQ_INST *)unseeded_ptr_cell)->cpat[i].modAddr, u8)[1];
+            u32 nt = F5_PTR(RS_SEQ_INST, unseeded_ptr_cell)->cpat[i].modTime + v;
+            if (nt <= (u32)(F5_PTR(RS_SEQ_INST, unseeded_ptr_cell)->cpat[i].baseTime + F5_PTR(RS_SEQ_INST, unseeded_ptr_cell)->halfTick)) {
+              F5_PTR_ADD(F5_PTR(RS_SEQ_INST, unseeded_ptr_cell)->cpat[i].modAddr, u8, adv);
+              F5_PTR(RS_SEQ_INST, unseeded_ptr_cell)->cpat[i].modTime = nt;
+              b0 = F5_PTR_GET(F5_PTR(RS_SEQ_INST, unseeded_ptr_cell)->cpat[i].modAddr, u8)[0];
+              b1 = F5_PTR_GET(F5_PTR(RS_SEQ_INST, unseeded_ptr_cell)->cpat[i].modAddr, u8)[1];
               if (b0 & 0x80) {
                 v = ((b0 & 0x7F) << 8) | b1;
                 v <<= 1;
                 v >>= 1;
-                F5_PTR_ADD(((RS_SEQ_INST *)unseeded_ptr_cell)->cpat[i].modAddr, u8, 2);
+                F5_PTR_ADD(F5_PTR(RS_SEQ_INST, unseeded_ptr_cell)->cpat[i].modAddr, u8, 2);
               } else {
                 v = (s8)b0;
-                F5_PTR_ADD(((RS_SEQ_INST *)unseeded_ptr_cell)->cpat[i].modAddr, u8, 1);
+                F5_PTR_ADD(F5_PTR(RS_SEQ_INST, unseeded_ptr_cell)->cpat[i].modAddr, u8, 1);
               }
-              ((RS_SEQ_INST *)unseeded_ptr_cell)->cpat[i].modVal += v;
-              inpSetMidiCtrl(0x01, ((RS_SEQ_INST *)unseeded_ptr_cell)->cpat[i].midi, msx_seq_cur_id, (((RS_SEQ_INST *)unseeded_ptr_cell)->cpat[i].modVal >> 7) & 0xFF);
-              inpSetMidiCtrl(0x21, ((RS_SEQ_INST *)unseeded_ptr_cell)->cpat[i].midi, msx_seq_cur_id, ((RS_SEQ_INST *)unseeded_ptr_cell)->cpat[i].modVal & 0x7F);
+              F5_PTR(RS_SEQ_INST, unseeded_ptr_cell)->cpat[i].modVal += v;
+              inpSetMidiCtrl(0x01, F5_PTR(RS_SEQ_INST, unseeded_ptr_cell)->cpat[i].midi, msx_seq_cur_id, (F5_PTR(RS_SEQ_INST, unseeded_ptr_cell)->cpat[i].modVal >> 7) & 0xFF);
+              inpSetMidiCtrl(0x21, F5_PTR(RS_SEQ_INST, unseeded_ptr_cell)->cpat[i].midi, msx_seq_cur_id, F5_PTR(RS_SEQ_INST, unseeded_ptr_cell)->cpat[i].modVal & 0x7F);
             } else {
               done = 1;
             }
@@ -689,74 +689,74 @@ u8 seqHandleTracks(void) {
   u32 tmp;
 
   for (i = 0; i < 64; ++i) {
-    if (((SEQ_INST_N64 *)unseeded_ptr_cell)->track[i].addr != (F5Ptr32)0) {
+    if (F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->track[i].addr != (F5Ptr32)0) {
       active = 1;
-      while (F5_PTR(TENTRY, ((SEQ_INST_N64 *)unseeded_ptr_cell)->track[i].addr)->time <=
-             ((SEQ_INST_N64 *)unseeded_ptr_cell)->track[i].high + ((SEQ_INST_N64 *)unseeded_ptr_cell)->halfTick) {
-        RS_TENTRY *te = F5_PTR(RS_TENTRY, ((SEQ_INST_N64 *)unseeded_ptr_cell)->track[i].addr);
+      while (F5_PTR(TENTRY, F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->track[i].addr)->time <=
+             F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->track[i].high + F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->halfTick) {
+        RS_TENTRY *te = F5_PTR(RS_TENTRY, F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->track[i].addr);
         switch (te->pattern) {
         case SEQ_TRACK_END:
-          ((SEQ_INST_N64 *)unseeded_ptr_cell)->track[i].addr = (F5Ptr32)0;
+          F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->track[i].addr = (F5Ptr32)0;
           goto next_track;
         case SEQ_TRACK_LOOP:
-          if (((SEQ_INST_N64 *)unseeded_ptr_cell)->loopDisable != 0) {
-            ((SEQ_INST_N64 *)unseeded_ptr_cell)->track[i].addr = (F5Ptr32)0;
+          if (F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->loopDisable != 0) {
+            F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->track[i].addr = (F5Ptr32)0;
             goto next_track;
           }
           tmp = te->u.loopEntry;
-          ((SEQ_INST_N64 *)unseeded_ptr_cell)->track[i].addr = (F5Ptr32)(u32)&F5_PTR(TENTRY_N64, ((SEQ_INST_N64 *)unseeded_ptr_cell)->track[i].base_u.base_h)[tmp];
-          ((SEQ_INST_N64 *)unseeded_ptr_cell)->track[i].high = ((ARR_N64 *)(*(F5Ptr32B *)&((SEQ_INST_N64 *)unseeded_ptr_cell)->arrbase))->loopPoint;
-          ((SEQ_INST_N64 *)unseeded_ptr_cell)->track[i].low = 0;
+          F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->track[i].addr = (F5Ptr32)F5_PTR_ADDR(&F5_PTR(TENTRY_N64, F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->track[i].base_u.base_h)[tmp]);
+          F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->track[i].high = F5_PTR(ARR_N64, *(F5Ptr32B *)&F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->arrbase)->loopPoint;
+          F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->track[i].low = 0;
           if (rewind != 0) {
-            seqRewindMTrack(((ARR_N64 *)(*(F5Ptr32B *)&((SEQ_INST_N64 *)unseeded_ptr_cell)->arrbase))->loopPoint);
+            seqRewindMTrack(F5_PTR(ARR_N64, *(F5Ptr32B *)&F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->arrbase)->loopPoint);
             rewind = 0;
-            ((SEQ_INST_N64 *)unseeded_ptr_cell)->loopCnt++;
+            F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->loopCnt++;
           }
           break;
         default: {
-          ARR_N64 *arr = F5_PTR(ARR_N64, ((SEQ_INST_N64 *)unseeded_ptr_cell)->arrbase);
-          u32 *pTab = (u32 *)(arr->pTab + (u32)arr);
-          SEQ_PATTERN *pptr = (SEQ_PATTERN *)(pTab[te->pattern] + (u32)arr);
-          ((SEQ_INST_N64 *)unseeded_ptr_cell)->cpat[i].baseTime = 0;
-          ((SEQ_INST_N64 *)unseeded_ptr_cell)->cpat[i].lTime = 0;
-          ((SEQ_INST_N64 *)unseeded_ptr_cell)->cpat[i].curTime = 0;
-          ((SEQ_INST_N64 *)unseeded_ptr_cell)->cpat[i].addr = (F5Ptr32)(u32)&pptr->noteData;
+          ARR_N64 *arr = F5_PTR(ARR_N64, F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->arrbase);
+          u32 *pTab = F5_PTR(u32, arr->pTab + F5_PTR_ADDR(arr));
+          SEQ_PATTERN *pptr = F5_PTR(SEQ_PATTERN, pTab[te->pattern] + F5_PTR_ADDR(arr));
+          F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->cpat[i].baseTime = 0;
+          F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->cpat[i].lTime = 0;
+          F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->cpat[i].curTime = 0;
+          F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->cpat[i].addr = (F5Ptr32)F5_PTR_ADDR(&pptr->noteData);
           if (pptr->pitchBend != 0) {
-            ((SEQ_INST_N64 *)unseeded_ptr_cell)->cpat[i].pbAddr = (F5Ptr32)(u32)&F5_PTR(u8, pptr->pitchBend)[((SEQ_INST_N64 *)unseeded_ptr_cell)->arrbase];
+            F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->cpat[i].pbAddr = (F5Ptr32)F5_PTR_ADDR(&F5_PTR(u8, pptr->pitchBend)[F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->arrbase]);
           } else {
-            ((SEQ_INST_N64 *)unseeded_ptr_cell)->cpat[i].pbAddr = (F5Ptr32)0;
+            F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->cpat[i].pbAddr = (F5Ptr32)0;
           }
-          ((SEQ_INST_N64 *)unseeded_ptr_cell)->cpat[i].pbTime = 0;
-          ((SEQ_INST_N64 *)unseeded_ptr_cell)->cpat[i].pbVal = 0x2000;
+          F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->cpat[i].pbTime = 0;
+          F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->cpat[i].pbVal = 0x2000;
           if (pptr->modulation != 0) {
-            ((SEQ_INST_N64 *)unseeded_ptr_cell)->cpat[i].modAddr = (F5Ptr32)(u32)&F5_PTR(u8, pptr->modulation)[((SEQ_INST_N64 *)unseeded_ptr_cell)->arrbase];
+            F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->cpat[i].modAddr = (F5Ptr32)F5_PTR_ADDR(&F5_PTR(u8, pptr->modulation)[F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->arrbase]);
           } else {
-            ((SEQ_INST_N64 *)unseeded_ptr_cell)->cpat[i].modAddr = (F5Ptr32)0;
+            F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->cpat[i].modAddr = (F5Ptr32)0;
           }
-          ((SEQ_INST_N64 *)unseeded_ptr_cell)->cpat[i].modTime = 0;
-          ((SEQ_INST_N64 *)unseeded_ptr_cell)->cpat[i].modVal = 0;
-          ((SEQ_INST_N64 *)unseeded_ptr_cell)->cpat[i].midi = ((u8 *)(((ARR_N64 *)(*(F5Ptr32B *)&((SEQ_INST_N64 *)unseeded_ptr_cell)->arrbase))->tmTab + ((SEQ_INST_N64 *)unseeded_ptr_cell)->arrbase))[i];
-          ((SEQ_INST_N64 *)unseeded_ptr_cell)->cpat[i].velocityAdd = te->u.note.velocityAdd;
-          ((SEQ_INST_N64 *)unseeded_ptr_cell)->cpat[i].transpose = te->u.note.transpose;
-          ((SEQ_INST_N64 *)unseeded_ptr_cell)->cpat[i].track = i;
+          F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->cpat[i].modTime = 0;
+          F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->cpat[i].modVal = 0;
+          F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->cpat[i].midi = F5_PTR(u8, F5_PTR(ARR_N64, *(F5Ptr32B *)&F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->arrbase)->tmTab + F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->arrbase)[i];
+          F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->cpat[i].velocityAdd = te->u.note.velocityAdd;
+          F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->cpat[i].transpose = te->u.note.transpose;
+          F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->cpat[i].track = i;
           if (te->prgChange != 0xFF) {
-            DoTrackPrgChange_n64_u6((SEQ_INST_N64 *)unseeded_ptr_cell, te->prgChange, ((SEQ_INST_N64 *)unseeded_ptr_cell)->cpat[i].midi);
+            DoTrackPrgChange_n64_u6(F5_PTR(SEQ_INST_N64, unseeded_ptr_cell), te->prgChange, F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->cpat[i].midi);
           }
           {
             u8 vel = te->velocity;
             if (vel != 0xFF) {
-              inpSetMidiCtrl(7, ((SEQ_INST_N64 *)unseeded_ptr_cell)->cpat[i].midi, (u8)msx_seq_cur_id, vel);
+              inpSetMidiCtrl(7, F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->cpat[i].midi, (u8)msx_seq_cur_id, vel);
             }
           }
-          ((SEQ_INST_N64 *)unseeded_ptr_cell)->track[i].addr = (F5Ptr32)((u32)((SEQ_INST_N64 *)unseeded_ptr_cell)->track[i].addr + sizeof(TENTRY_N64));
+          F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->track[i].addr = (F5Ptr32)((u32)F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->track[i].addr + sizeof(TENTRY_N64));
           break;
         }
         }
       }
-      tmp = ((SEQ_INST_N64 *)unseeded_ptr_cell)->track[i].low + ((SEQ_INST_N64 *)unseeded_ptr_cell)->tickDeltaLow;
-      ((SEQ_INST_N64 *)unseeded_ptr_cell)->track[i].low = tmp & 0xFFFF;
+      tmp = F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->track[i].low + F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->tickDeltaLow;
+      F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->track[i].low = tmp & 0xFFFF;
       tmp >>= 16;
-      ((SEQ_INST_N64 *)unseeded_ptr_cell)->track[i].high += tmp + ((SEQ_INST_N64 *)unseeded_ptr_cell)->tickDeltaHigh;
+      F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->track[i].high += tmp + F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->tickDeltaHigh;
     }
 next_track:;
   }
@@ -764,30 +764,30 @@ next_track:;
 }
 
 static __inline__ void HandleMasterTrack(void) {
-  if (F5_PTR(MTRACK_DATA_N64, ((SEQ_INST_N64 *)unseeded_ptr_cell)->mTrackBase) != NULL) {
-    while (F5_PTR(MTRACK_DATA_N64, ((SEQ_INST_N64 *)unseeded_ptr_cell)->mTrackAddr)->time != INVALID_HANDLE_U32 &&
-           ((MTRACK_DATA_N64 *)((SEQ_INST_N64 *)unseeded_ptr_cell)->mTrackAddr)->time <= (u32)(((SEQ_INST_N64 *)unseeded_ptr_cell)->mTrackHigh + ((SEQ_INST_N64 *)unseeded_ptr_cell)->halfTick)) {
-      ((SEQ_INST_N64 *)unseeded_ptr_cell)->bpm = ((MTRACK_DATA_N64 *)((SEQ_INST_N64 *)unseeded_ptr_cell)->mTrackAddr)->bpm;
-      synthSetBpm(((SEQ_INST_N64 *)unseeded_ptr_cell)->bpm, msx_seq_cur_id);
-      ((SEQ_INST_N64 *)unseeded_ptr_cell)->mTrackAddr += sizeof(MTRACK_DATA_N64);
+  if (F5_PTR(MTRACK_DATA_N64, F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->mTrackBase) != NULL) {
+    while (F5_PTR(MTRACK_DATA_N64, F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->mTrackAddr)->time != INVALID_HANDLE_U32 &&
+           F5_PTR(MTRACK_DATA_N64, F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->mTrackAddr)->time <= (u32)(F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->mTrackHigh + F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->halfTick)) {
+      F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->bpm = F5_PTR(MTRACK_DATA_N64, F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->mTrackAddr)->bpm;
+      synthSetBpm(F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->bpm, msx_seq_cur_id);
+      F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->mTrackAddr += sizeof(MTRACK_DATA_N64);
     }
   }
 }
 
 static __inline__ void CalcTickDelta(void) {
   u32 tickDelta;
-  tickDelta = ((((((SEQ_INST_N64 *)unseeded_ptr_cell)->bpm * 384 * 8) / 60) * ((s32)(mix_tscale_num_w << 16) / mix_tscale_den_w)) >> 3);
-  tickDelta = (tickDelta * ((SEQ_INST_N64 *)unseeded_ptr_cell)->speed) >> 8;
-  ((SEQ_INST_N64 *)unseeded_ptr_cell)->tickDeltaLow = tickDelta & 0xFFFF;
-  ((SEQ_INST_N64 *)unseeded_ptr_cell)->tickDeltaHigh = tickDelta >> 16;
-  ((SEQ_INST_N64 *)unseeded_ptr_cell)->halfTick = ((SEQ_INST_N64 *)unseeded_ptr_cell)->tickDeltaHigh >> 1;
+  tickDelta = ((((F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->bpm * 384 * 8) / 60) * ((s32)(mix_tscale_num_w << 16) / mix_tscale_den_w)) >> 3);
+  tickDelta = (tickDelta * F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->speed) >> 8;
+  F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->tickDeltaLow = tickDelta & 0xFFFF;
+  F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->tickDeltaHigh = tickDelta >> 16;
+  F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->halfTick = F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->tickDeltaHigh >> 1;
 }
 
 void seqRewindMTrack(s32 deltaTime) {
-  if (F5_PTR(MTRACK_DATA_N64, ((SEQ_INST_N64 *)unseeded_ptr_cell)->mTrackBase) != NULL) {
-    ((SEQ_INST_N64 *)unseeded_ptr_cell)->mTrackAddr = (u32)(((MTRACK_DATA_N64 *)((SEQ_INST_N64 *)unseeded_ptr_cell)->mTrackBase));
-    ((SEQ_INST_N64 *)unseeded_ptr_cell)->mTrackHigh = deltaTime;
-    ((SEQ_INST_N64 *)unseeded_ptr_cell)->mTrackLow = 0;
+  if (F5_PTR(MTRACK_DATA_N64, F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->mTrackBase) != NULL) {
+    F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->mTrackAddr = F5_PTR_ADDR(F5_PTR(MTRACK_DATA_N64, F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->mTrackBase));
+    F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->mTrackHigh = deltaTime;
+    F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->mTrackLow = 0;
     HandleMasterTrack();
     CalcTickDelta();
   }
@@ -866,19 +866,19 @@ static __inline__ u32 _GetPublicId_n64_u8(u32 seqId) {
 }
 
 static __inline__ NOTE_N64 *AllocateNote_n64_u8(void) {
-  NOTE_N64 *n = (NOTE_N64 *)msx_seq_note_free;
+  NOTE_N64 *n = F5_PTR(NOTE_N64, msx_seq_note_free);
   if (n != NULL) {
     if ((msx_seq_note_free = (F5Ptr32)(u32)n->next) != 0) {
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)NULL;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(NULL);
     }
     {
-      NOTE_N64 *nr = F5_PTR(NOTE_N64, ((SEQ_INST_N64 *)unseeded_ptr_cell)->noteRoot);
-      n->next = (u32)nr;
-      n->prev = (u32)NULL;
+      NOTE_N64 *nr = F5_PTR(NOTE_N64, F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->noteRoot);
+      n->next = F5_PTR_ADDR(nr);
+      n->prev = F5_PTR_ADDR(NULL);
       if (nr != NULL) {
-        nr->prev = (u32)n;
+        nr->prev = F5_PTR_ADDR(n);
       }
-      ((SEQ_INST_N64 *)unseeded_ptr_cell)->noteRoot = (u32)n;
+      F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->noteRoot = F5_PTR_ADDR(n);
     }
   }
   return n;
@@ -886,18 +886,18 @@ static __inline__ NOTE_N64 *AllocateNote_n64_u8(void) {
 
 static __inline__ void FreeNote_n64_u8(NOTE_N64 *n) {
   if (F5_PTR(struct NOTE_N64, n->next) != NULL) {
-    F5_PTR(struct NOTE_N64, n->next)->prev = F5_PTR(struct NOTE_N64, n->prev);
+    F5_PTR(struct NOTE_N64, n->next)->prev = F5_PTR_ADDR(F5_PTR(struct NOTE_N64, n->prev));
   }
   if (F5_PTR(struct NOTE_N64, n->prev) != NULL) {
-    F5_PTR(struct NOTE_N64, n->prev)->next = (u32)F5_PTR(struct NOTE_N64, n->next);
+    F5_PTR(struct NOTE_N64, n->prev)->next = F5_PTR_ADDR(F5_PTR(struct NOTE_N64, n->next));
   } else {
-    ((SEQ_INST_N64 *)unseeded_ptr_cell)->noteRoot = (u32)F5_PTR(struct NOTE_N64, n->next);
+    F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->noteRoot = F5_PTR_ADDR(F5_PTR(struct NOTE_N64, n->next));
   }
   if ((n->next = (u32)msx_seq_note_free) != 0) {
-    ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+    F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
   }
-  n->prev = (u32)NULL;
-  msx_seq_note_free = (F5Ptr32)(u32)n;
+  n->prev = F5_PTR_ADDR(NULL);
+  msx_seq_note_free = (F5Ptr32)F5_PTR_ADDR(n);
 }
 
 static __inline__ void DoTrackPrgChange_n64_u8(SEQ_INST_N64 *seq, u8 prg, u8 midi) {
@@ -941,7 +941,7 @@ static __inline__ void _seqResetNotes_n64_u8(SEQ_INST_N64 *seq) {
     }
     if (msx_seq_note_free != 0) {
       n->next = (u32)msx_seq_note_free;
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
     }
     msx_seq_note_free = seq->noteRoot;
     seq->noteRoot = 0;
@@ -951,7 +951,7 @@ static __inline__ void _seqResetNotes_n64_u8(SEQ_INST_N64 *seq) {
     }
     if (msx_seq_note_free != 0) {
       n->next = (u32)msx_seq_note_free;
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
     }
     msx_seq_note_free = seq->keyOffRoot;
     seq->keyOffRoot = 0;
@@ -985,7 +985,7 @@ static __inline__ void _seqResetNotes_n64_g10_u8(SEQ_INST_N64 *seq) {
     }
     if (msx_seq_note_free != 0) {
       n->next = (u32)msx_seq_note_free;
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
     }
     msx_seq_note_free = seq->noteRoot;
     seq->noteRoot = 0;
@@ -995,7 +995,7 @@ static __inline__ void _seqResetNotes_n64_g10_u8(SEQ_INST_N64 *seq) {
     }
     if (msx_seq_note_free != 0) {
       n->next = (u32)msx_seq_note_free;
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
     }
     msx_seq_note_free = seq->keyOffRoot;
     seq->keyOffRoot = 0;
@@ -1100,15 +1100,15 @@ static __inline__ void _sndSeqSpeed_u8(u32 seqId, u16 speedScale) {
 static __inline__ void _seqClearNotes_n64_u8(void) {
   NOTE_N64 *ln = NULL;
   s32 i;
-  msx_seq_note_free = (F5Ptr32)(u32)&msx_seq_note_pool[0];
+  msx_seq_note_free = (F5Ptr32)F5_PTR_ADDR(&msx_seq_note_pool[0]);
   for (i = 0; i < 256; ++i) {
-    msx_seq_note_pool[i].prev = (u32)ln;
+    msx_seq_note_pool[i].prev = F5_PTR_ADDR(ln);
     if (ln != NULL) {
-        ln->next = (u32)(&msx_seq_note_pool[i]);
+        ln->next = F5_PTR_ADDR(&msx_seq_note_pool[i]);
     }
     ln = &msx_seq_note_pool[i];
   }
-  ln->next = (u32)NULL;
+  ln->next = F5_PTR_ADDR(NULL);
 }
 
 static __inline__ u32 _seqGetPriv_n64_u8(u32 seqId) {
@@ -1165,7 +1165,7 @@ static __inline__ void _seqResetNotes_n64_g10_u9(SEQ_INST_N64 *seq) {
     }
     if (msx_seq_note_free != 0) {
       n->next = (u32)msx_seq_note_free;
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
     }
     msx_seq_note_free = seq->noteRoot;
     seq->noteRoot = 0;
@@ -1175,7 +1175,7 @@ static __inline__ void _seqResetNotes_n64_g10_u9(SEQ_INST_N64 *seq) {
     }
     if (msx_seq_note_free != 0) {
       n->next = (u32)msx_seq_note_free;
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
     }
     msx_seq_note_free = seq->keyOffRoot;
     seq->keyOffRoot = 0;
@@ -1273,19 +1273,19 @@ static __inline__ u32 _GetPublicId_n64_u10(u32 seqId) {
 }
 
 static __inline__ NOTE_N64 *AllocateNote_n64_u10(void) {
-  NOTE_N64 *n = (NOTE_N64 *)msx_seq_note_free;
+  NOTE_N64 *n = F5_PTR(NOTE_N64, msx_seq_note_free);
   if (n != NULL) {
     if ((msx_seq_note_free = (F5Ptr32)(u32)n->next) != 0) {
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)NULL;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(NULL);
     }
     {
-      NOTE_N64 *nr = F5_PTR(NOTE_N64, ((SEQ_INST_N64 *)unseeded_ptr_cell)->noteRoot);
-      n->next = (u32)nr;
-      n->prev = (u32)NULL;
+      NOTE_N64 *nr = F5_PTR(NOTE_N64, F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->noteRoot);
+      n->next = F5_PTR_ADDR(nr);
+      n->prev = F5_PTR_ADDR(NULL);
       if (nr != NULL) {
-        nr->prev = (u32)n;
+        nr->prev = F5_PTR_ADDR(n);
       }
-      ((SEQ_INST_N64 *)unseeded_ptr_cell)->noteRoot = (u32)n;
+      F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->noteRoot = F5_PTR_ADDR(n);
     }
   }
   return n;
@@ -1293,18 +1293,18 @@ static __inline__ NOTE_N64 *AllocateNote_n64_u10(void) {
 
 static __inline__ void FreeNote_n64_u10(NOTE_N64 *n) {
   if (F5_PTR(struct NOTE_N64, n->next) != NULL) {
-    F5_PTR(struct NOTE_N64, n->next)->prev = F5_PTR(struct NOTE_N64, n->prev);
+    F5_PTR(struct NOTE_N64, n->next)->prev = F5_PTR_ADDR(F5_PTR(struct NOTE_N64, n->prev));
   }
   if (F5_PTR(struct NOTE_N64, n->prev) != NULL) {
-    F5_PTR(struct NOTE_N64, n->prev)->next = (u32)F5_PTR(struct NOTE_N64, n->next);
+    F5_PTR(struct NOTE_N64, n->prev)->next = F5_PTR_ADDR(F5_PTR(struct NOTE_N64, n->next));
   } else {
-    ((SEQ_INST_N64 *)unseeded_ptr_cell)->noteRoot = (u32)F5_PTR(struct NOTE_N64, n->next);
+    F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->noteRoot = F5_PTR_ADDR(F5_PTR(struct NOTE_N64, n->next));
   }
   if ((n->next = (u32)msx_seq_note_free) != 0) {
-    ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+    F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
   }
-  n->prev = (u32)NULL;
-  msx_seq_note_free = (F5Ptr32)(u32)n;
+  n->prev = F5_PTR_ADDR(NULL);
+  msx_seq_note_free = (F5Ptr32)F5_PTR_ADDR(n);
 }
 
 static __inline__ void DoTrackPrgChange_n64_u10(SEQ_INST_N64 *seq, u8 prg, u8 midi) {
@@ -1348,7 +1348,7 @@ static __inline__ void _seqResetNotes_n64_u10(SEQ_INST_N64 *seq) {
     }
     if (msx_seq_note_free != 0) {
       n->next = (u32)msx_seq_note_free;
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
     }
     msx_seq_note_free = seq->noteRoot;
     seq->noteRoot = 0;
@@ -1358,7 +1358,7 @@ static __inline__ void _seqResetNotes_n64_u10(SEQ_INST_N64 *seq) {
     }
     if (msx_seq_note_free != 0) {
       n->next = (u32)msx_seq_note_free;
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
     }
     msx_seq_note_free = seq->keyOffRoot;
     seq->keyOffRoot = 0;
@@ -1392,7 +1392,7 @@ static __inline__ void _seqResetNotes_n64_g10_u10(SEQ_INST_N64 *seq) {
     }
     if (msx_seq_note_free != 0) {
       n->next = (u32)msx_seq_note_free;
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
     }
     msx_seq_note_free = seq->noteRoot;
     seq->noteRoot = 0;
@@ -1402,7 +1402,7 @@ static __inline__ void _seqResetNotes_n64_g10_u10(SEQ_INST_N64 *seq) {
     }
     if (msx_seq_note_free != 0) {
       n->next = (u32)msx_seq_note_free;
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
     }
     msx_seq_note_free = seq->keyOffRoot;
     seq->keyOffRoot = 0;
@@ -1507,15 +1507,15 @@ static __inline__ void _sndSeqSpeed_u10(u32 seqId, u16 speedScale) {
 static __inline__ void _seqClearNotes_n64_u10(void) {
   NOTE_N64 *ln = NULL;
   s32 i;
-  msx_seq_note_free = (F5Ptr32)(u32)&msx_seq_note_pool[0];
+  msx_seq_note_free = (F5Ptr32)F5_PTR_ADDR(&msx_seq_note_pool[0]);
   for (i = 0; i < 256; ++i) {
-    msx_seq_note_pool[i].prev = (u32)ln;
+    msx_seq_note_pool[i].prev = F5_PTR_ADDR(ln);
     if (ln != NULL) {
-        ln->next = (u32)(&msx_seq_note_pool[i]);
+        ln->next = F5_PTR_ADDR(&msx_seq_note_pool[i]);
     }
     ln = &msx_seq_note_pool[i];
   }
-  ln->next = (u32)NULL;
+  ln->next = F5_PTR_ADDR(NULL);
 }
 
 static __inline__ u32 _seqGetPriv_n64_u10(u32 seqId) {
@@ -1609,19 +1609,19 @@ static __inline__ u32 _GetPublicId_n64_u11(u32 seqId) {
 }
 
 static __inline__ NOTE_N64 *AllocateNote_n64_u11(void) {
-  NOTE_N64 *n = (NOTE_N64 *)msx_seq_note_free;
+  NOTE_N64 *n = F5_PTR(NOTE_N64, msx_seq_note_free);
   if (n != NULL) {
     if ((msx_seq_note_free = (F5Ptr32)(u32)n->next) != 0) {
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)NULL;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(NULL);
     }
     {
-      NOTE_N64 *nr = F5_PTR(NOTE_N64, ((SEQ_INST_N64 *)unseeded_ptr_cell)->noteRoot);
-      n->next = (u32)nr;
-      n->prev = (u32)NULL;
+      NOTE_N64 *nr = F5_PTR(NOTE_N64, F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->noteRoot);
+      n->next = F5_PTR_ADDR(nr);
+      n->prev = F5_PTR_ADDR(NULL);
       if (nr != NULL) {
-        nr->prev = (u32)n;
+        nr->prev = F5_PTR_ADDR(n);
       }
-      ((SEQ_INST_N64 *)unseeded_ptr_cell)->noteRoot = (u32)n;
+      F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->noteRoot = F5_PTR_ADDR(n);
     }
   }
   return n;
@@ -1629,18 +1629,18 @@ static __inline__ NOTE_N64 *AllocateNote_n64_u11(void) {
 
 static __inline__ void FreeNote_n64_u11(NOTE_N64 *n) {
   if (F5_PTR(struct NOTE_N64, n->next) != NULL) {
-    F5_PTR(struct NOTE_N64, n->next)->prev = F5_PTR(struct NOTE_N64, n->prev);
+    F5_PTR(struct NOTE_N64, n->next)->prev = F5_PTR_ADDR(F5_PTR(struct NOTE_N64, n->prev));
   }
   if (F5_PTR(struct NOTE_N64, n->prev) != NULL) {
-    F5_PTR(struct NOTE_N64, n->prev)->next = (u32)F5_PTR(struct NOTE_N64, n->next);
+    F5_PTR(struct NOTE_N64, n->prev)->next = F5_PTR_ADDR(F5_PTR(struct NOTE_N64, n->next));
   } else {
-    ((SEQ_INST_N64 *)unseeded_ptr_cell)->noteRoot = (u32)F5_PTR(struct NOTE_N64, n->next);
+    F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->noteRoot = F5_PTR_ADDR(F5_PTR(struct NOTE_N64, n->next));
   }
   if ((n->next = (u32)msx_seq_note_free) != 0) {
-    ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+    F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
   }
-  n->prev = (u32)NULL;
-  msx_seq_note_free = (F5Ptr32)(u32)n;
+  n->prev = F5_PTR_ADDR(NULL);
+  msx_seq_note_free = (F5Ptr32)F5_PTR_ADDR(n);
 }
 
 static __inline__ void DoTrackPrgChange_n64_u11(SEQ_INST_N64 *seq, u8 prg, u8 midi) {
@@ -1684,7 +1684,7 @@ static __inline__ void _seqResetNotes_n64_u11(SEQ_INST_N64 *seq) {
     }
     if (msx_seq_note_free != 0) {
       n->next = (u32)msx_seq_note_free;
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
     }
     msx_seq_note_free = seq->noteRoot;
     seq->noteRoot = 0;
@@ -1694,7 +1694,7 @@ static __inline__ void _seqResetNotes_n64_u11(SEQ_INST_N64 *seq) {
     }
     if (msx_seq_note_free != 0) {
       n->next = (u32)msx_seq_note_free;
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
     }
     msx_seq_note_free = seq->keyOffRoot;
     seq->keyOffRoot = 0;
@@ -1728,7 +1728,7 @@ static __inline__ void _seqResetNotes_n64_g10_u11(SEQ_INST_N64 *seq) {
     }
     if (msx_seq_note_free != 0) {
       n->next = (u32)msx_seq_note_free;
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
     }
     msx_seq_note_free = seq->noteRoot;
     seq->noteRoot = 0;
@@ -1738,7 +1738,7 @@ static __inline__ void _seqResetNotes_n64_g10_u11(SEQ_INST_N64 *seq) {
     }
     if (msx_seq_note_free != 0) {
       n->next = (u32)msx_seq_note_free;
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
     }
     msx_seq_note_free = seq->keyOffRoot;
     seq->keyOffRoot = 0;
@@ -1843,15 +1843,15 @@ static __inline__ void _sndSeqSpeed_u11(u32 seqId, u16 speedScale) {
 static __inline__ void _seqClearNotes_n64_u11(void) {
   NOTE_N64 *ln = NULL;
   s32 i;
-  msx_seq_note_free = (F5Ptr32)(u32)&msx_seq_note_pool[0];
+  msx_seq_note_free = (F5Ptr32)F5_PTR_ADDR(&msx_seq_note_pool[0]);
   for (i = 0; i < 256; ++i) {
-    msx_seq_note_pool[i].prev = (u32)ln;
+    msx_seq_note_pool[i].prev = F5_PTR_ADDR(ln);
     if (ln != NULL) {
-        ln->next = (u32)(&msx_seq_note_pool[i]);
+        ln->next = F5_PTR_ADDR(&msx_seq_note_pool[i]);
     }
     ln = &msx_seq_note_pool[i];
   }
-  ln->next = (u32)NULL;
+  ln->next = F5_PTR_ADDR(NULL);
 }
 
 static __inline__ u32 _seqGetPriv_n64_u11(u32 seqId) {
@@ -1947,19 +1947,19 @@ static __inline__ u32 _GetPublicId_n64_u12(u32 seqId) {
 }
 
 static __inline__ NOTE_N64 *AllocateNote_n64_u12(void) {
-  NOTE_N64 *n = (NOTE_N64 *)msx_seq_note_free;
+  NOTE_N64 *n = F5_PTR(NOTE_N64, msx_seq_note_free);
   if (n != NULL) {
     if ((msx_seq_note_free = (F5Ptr32)(u32)n->next) != 0) {
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)NULL;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(NULL);
     }
     {
-      NOTE_N64 *nr = F5_PTR(NOTE_N64, ((SEQ_INST_N64 *)unseeded_ptr_cell)->noteRoot);
-      n->next = (u32)nr;
-      n->prev = (u32)NULL;
+      NOTE_N64 *nr = F5_PTR(NOTE_N64, F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->noteRoot);
+      n->next = F5_PTR_ADDR(nr);
+      n->prev = F5_PTR_ADDR(NULL);
       if (nr != NULL) {
-        nr->prev = (u32)n;
+        nr->prev = F5_PTR_ADDR(n);
       }
-      ((SEQ_INST_N64 *)unseeded_ptr_cell)->noteRoot = (u32)n;
+      F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->noteRoot = F5_PTR_ADDR(n);
     }
   }
   return n;
@@ -1967,18 +1967,18 @@ static __inline__ NOTE_N64 *AllocateNote_n64_u12(void) {
 
 static __inline__ void FreeNote_n64_u12(NOTE_N64 *n) {
   if (F5_PTR(struct NOTE_N64, n->next) != NULL) {
-    F5_PTR(struct NOTE_N64, n->next)->prev = F5_PTR(struct NOTE_N64, n->prev);
+    F5_PTR(struct NOTE_N64, n->next)->prev = F5_PTR_ADDR(F5_PTR(struct NOTE_N64, n->prev));
   }
   if (F5_PTR(struct NOTE_N64, n->prev) != NULL) {
-    F5_PTR(struct NOTE_N64, n->prev)->next = (u32)F5_PTR(struct NOTE_N64, n->next);
+    F5_PTR(struct NOTE_N64, n->prev)->next = F5_PTR_ADDR(F5_PTR(struct NOTE_N64, n->next));
   } else {
-    ((SEQ_INST_N64 *)unseeded_ptr_cell)->noteRoot = (u32)F5_PTR(struct NOTE_N64, n->next);
+    F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->noteRoot = F5_PTR_ADDR(F5_PTR(struct NOTE_N64, n->next));
   }
   if ((n->next = (u32)msx_seq_note_free) != 0) {
-    ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+    F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
   }
-  n->prev = (u32)NULL;
-  msx_seq_note_free = (F5Ptr32)(u32)n;
+  n->prev = F5_PTR_ADDR(NULL);
+  msx_seq_note_free = (F5Ptr32)F5_PTR_ADDR(n);
 }
 
 static __inline__ void DoTrackPrgChange_n64_u12(SEQ_INST_N64 *seq, u8 prg, u8 midi) {
@@ -2022,7 +2022,7 @@ static __inline__ void _seqResetNotes_n64_u12(SEQ_INST_N64 *seq) {
     }
     if (msx_seq_note_free != 0) {
       n->next = (u32)msx_seq_note_free;
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
     }
     msx_seq_note_free = seq->noteRoot;
     seq->noteRoot = 0;
@@ -2032,7 +2032,7 @@ static __inline__ void _seqResetNotes_n64_u12(SEQ_INST_N64 *seq) {
     }
     if (msx_seq_note_free != 0) {
       n->next = (u32)msx_seq_note_free;
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
     }
     msx_seq_note_free = seq->keyOffRoot;
     seq->keyOffRoot = 0;
@@ -2066,7 +2066,7 @@ static __inline__ void _seqResetNotes_n64_g10_u12(SEQ_INST_N64 *seq) {
     }
     if (msx_seq_note_free != 0) {
       n->next = (u32)msx_seq_note_free;
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
     }
     msx_seq_note_free = seq->noteRoot;
     seq->noteRoot = 0;
@@ -2076,7 +2076,7 @@ static __inline__ void _seqResetNotes_n64_g10_u12(SEQ_INST_N64 *seq) {
     }
     if (msx_seq_note_free != 0) {
       n->next = (u32)msx_seq_note_free;
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
     }
     msx_seq_note_free = seq->keyOffRoot;
     seq->keyOffRoot = 0;
@@ -2181,15 +2181,15 @@ static __inline__ void _sndSeqSpeed_u12(u32 seqId, u16 speedScale) {
 static __inline__ void _seqClearNotes_n64_u12(void) {
   NOTE_N64 *ln = NULL;
   s32 i;
-  msx_seq_note_free = (F5Ptr32)(u32)&msx_seq_note_pool[0];
+  msx_seq_note_free = (F5Ptr32)F5_PTR_ADDR(&msx_seq_note_pool[0]);
   for (i = 0; i < 256; ++i) {
-    msx_seq_note_pool[i].prev = (u32)ln;
+    msx_seq_note_pool[i].prev = F5_PTR_ADDR(ln);
     if (ln != NULL) {
-        ln->next = (u32)(&msx_seq_note_pool[i]);
+        ln->next = F5_PTR_ADDR(&msx_seq_note_pool[i]);
     }
     ln = &msx_seq_note_pool[i];
   }
-  ln->next = (u32)NULL;
+  ln->next = F5_PTR_ADDR(NULL);
 }
 
 static __inline__ u32 _seqGetPriv_n64_u12(u32 seqId) {
@@ -2290,19 +2290,19 @@ static __inline__ u32 _GetPublicId_n64_u13(u32 seqId) {
 }
 
 static __inline__ NOTE_N64 *AllocateNote_n64_u13(void) {
-  NOTE_N64 *n = (NOTE_N64 *)msx_seq_note_free;
+  NOTE_N64 *n = F5_PTR(NOTE_N64, msx_seq_note_free);
   if (n != NULL) {
     if ((msx_seq_note_free = (F5Ptr32)(u32)n->next) != 0) {
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)NULL;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(NULL);
     }
     {
-      NOTE_N64 *nr = F5_PTR(NOTE_N64, ((SEQ_INST_N64 *)unseeded_ptr_cell)->noteRoot);
-      n->next = (u32)nr;
-      n->prev = (u32)NULL;
+      NOTE_N64 *nr = F5_PTR(NOTE_N64, F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->noteRoot);
+      n->next = F5_PTR_ADDR(nr);
+      n->prev = F5_PTR_ADDR(NULL);
       if (nr != NULL) {
-        nr->prev = (u32)n;
+        nr->prev = F5_PTR_ADDR(n);
       }
-      ((SEQ_INST_N64 *)unseeded_ptr_cell)->noteRoot = (u32)n;
+      F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->noteRoot = F5_PTR_ADDR(n);
     }
   }
   return n;
@@ -2310,18 +2310,18 @@ static __inline__ NOTE_N64 *AllocateNote_n64_u13(void) {
 
 static __inline__ void FreeNote_n64_u13(NOTE_N64 *n) {
   if (F5_PTR(struct NOTE_N64, n->next) != NULL) {
-    F5_PTR(struct NOTE_N64, n->next)->prev = F5_PTR(struct NOTE_N64, n->prev);
+    F5_PTR(struct NOTE_N64, n->next)->prev = F5_PTR_ADDR(F5_PTR(struct NOTE_N64, n->prev));
   }
   if (F5_PTR(struct NOTE_N64, n->prev) != NULL) {
-    F5_PTR(struct NOTE_N64, n->prev)->next = (u32)F5_PTR(struct NOTE_N64, n->next);
+    F5_PTR(struct NOTE_N64, n->prev)->next = F5_PTR_ADDR(F5_PTR(struct NOTE_N64, n->next));
   } else {
-    ((SEQ_INST_N64 *)unseeded_ptr_cell)->noteRoot = (u32)F5_PTR(struct NOTE_N64, n->next);
+    F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->noteRoot = F5_PTR_ADDR(F5_PTR(struct NOTE_N64, n->next));
   }
   if ((n->next = (u32)msx_seq_note_free) != 0) {
-    ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+    F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
   }
-  n->prev = (u32)NULL;
-  msx_seq_note_free = (F5Ptr32)(u32)n;
+  n->prev = F5_PTR_ADDR(NULL);
+  msx_seq_note_free = (F5Ptr32)F5_PTR_ADDR(n);
 }
 
 static __inline__ void DoTrackPrgChange_n64_u13(SEQ_INST_N64 *seq, u8 prg, u8 midi) {
@@ -2365,7 +2365,7 @@ static __inline__ void _seqResetNotes_n64_u13(SEQ_INST_N64 *seq) {
     }
     if (msx_seq_note_free != 0) {
       n->next = (u32)msx_seq_note_free;
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
     }
     msx_seq_note_free = seq->noteRoot;
     seq->noteRoot = 0;
@@ -2375,7 +2375,7 @@ static __inline__ void _seqResetNotes_n64_u13(SEQ_INST_N64 *seq) {
     }
     if (msx_seq_note_free != 0) {
       n->next = (u32)msx_seq_note_free;
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
     }
     msx_seq_note_free = seq->keyOffRoot;
     seq->keyOffRoot = 0;
@@ -2409,7 +2409,7 @@ static __inline__ void _seqResetNotes_n64_g10_u13(SEQ_INST_N64 *seq) {
     }
     if (msx_seq_note_free != 0) {
       n->next = (u32)msx_seq_note_free;
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
     }
     msx_seq_note_free = seq->noteRoot;
     seq->noteRoot = 0;
@@ -2419,7 +2419,7 @@ static __inline__ void _seqResetNotes_n64_g10_u13(SEQ_INST_N64 *seq) {
     }
     if (msx_seq_note_free != 0) {
       n->next = (u32)msx_seq_note_free;
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
     }
     msx_seq_note_free = seq->keyOffRoot;
     seq->keyOffRoot = 0;
@@ -2524,15 +2524,15 @@ static __inline__ void _sndSeqSpeed_u13(u32 seqId, u16 speedScale) {
 static __inline__ void _seqClearNotes_n64_u13(void) {
   NOTE_N64 *ln = NULL;
   s32 i;
-  msx_seq_note_free = (F5Ptr32)(u32)&msx_seq_note_pool[0];
+  msx_seq_note_free = (F5Ptr32)F5_PTR_ADDR(&msx_seq_note_pool[0]);
   for (i = 0; i < 256; ++i) {
-    msx_seq_note_pool[i].prev = (u32)ln;
+    msx_seq_note_pool[i].prev = F5_PTR_ADDR(ln);
     if (ln != NULL) {
-        ln->next = (u32)(&msx_seq_note_pool[i]);
+        ln->next = F5_PTR_ADDR(&msx_seq_note_pool[i]);
     }
     ln = &msx_seq_note_pool[i];
   }
-  ln->next = (u32)NULL;
+  ln->next = F5_PTR_ADDR(NULL);
 }
 
 static __inline__ u32 _seqGetPriv_n64_u13(u32 seqId) {
@@ -2563,7 +2563,7 @@ void seqVolume(u8 volume, u16 time, u32 seqId, u8 mode) {
         msx_seq_instances[seqId].syncCrossU.flat.vol2 = volume;
         break;
       case SEQ_VOL_MODE_STOP:
-        msx_seq_instances[seqId].syncCrossU.flat.syncSeqIdPtr = (u32)NULL;
+        msx_seq_instances[seqId].syncCrossU.flat.syncSeqIdPtr = F5_PTR_ADDR(NULL);
         break;
       case SEQ_VOL_MODE_PAUSE:
         msx_seq_instances[seqId].syncCrossU.flat.vol2 = volume;
@@ -2637,7 +2637,7 @@ void seqCrossFade(SND_CROSSFADE *ci, u32 *new_seqId, u8 irq_call) {
   if ((ci->flags & 4) != 0) {
     msx_seq_instances[seqId].syncCrossU.syncCrossInfo = *(SND_CROSSFADE_N64 *)ci;
     msx_seq_instances[seqId].syncCrossU.flat.syncActive = 1;
-    msx_seq_instances[seqId].syncCrossU.flat.syncSeqIdPtr = (u32)new_seqId;
+    msx_seq_instances[seqId].syncCrossU.flat.syncSeqIdPtr = F5_PTR_ADDR(new_seqId);
     msx_seq_instances[seqId].syncCrossU.syncCrossInfo.flags &= ~4;
     *new_seqId = ci->seqId1 | 0x80000000;
     return;
@@ -2729,27 +2729,27 @@ void seqHandle(void) {
         u32 tickDelta;
         u8 r2, r1, r3;
         NOTE_N64 *n, *next;
-        unseeded_ptr_cell = (u32)(&msx_seq_instances[i]);
+        unseeded_ptr_cell = F5_PTR_ADDR(&msx_seq_instances[i]);
         msx_seq_cur_id = i;
         msx_seq_cur_vgroup_vol = synthIsFadeOutActive(msx_seq_instances[i].defVGroup);
-        if (F5_PTR(MTRACK_DATA_N64, ((SEQ_INST_N64 *)unseeded_ptr_cell)->mTrackBase) != NULL) {
-          while (F5_PTR(MTRACK_DATA_N64, ((SEQ_INST_N64 *)unseeded_ptr_cell)->mTrackAddr)->time != INVALID_HANDLE_U32 &&
-                 ((MTRACK_DATA_N64 *)((SEQ_INST_N64 *)unseeded_ptr_cell)->mTrackAddr)->time <= (u32)(((SEQ_INST_N64 *)unseeded_ptr_cell)->mTrackHigh + ((SEQ_INST_N64 *)unseeded_ptr_cell)->halfTick)) {
-            ((SEQ_INST_N64 *)unseeded_ptr_cell)->bpm = ((MTRACK_DATA_N64 *)((SEQ_INST_N64 *)unseeded_ptr_cell)->mTrackAddr)->bpm;
-            synthSetBpm(((SEQ_INST_N64 *)unseeded_ptr_cell)->bpm, msx_seq_cur_id);
-            ((SEQ_INST_N64 *)unseeded_ptr_cell)->mTrackAddr += sizeof(MTRACK_DATA_N64);
+        if (F5_PTR(MTRACK_DATA_N64, F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->mTrackBase) != NULL) {
+          while (F5_PTR(MTRACK_DATA_N64, F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->mTrackAddr)->time != INVALID_HANDLE_U32 &&
+                 F5_PTR(MTRACK_DATA_N64, F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->mTrackAddr)->time <= (u32)(F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->mTrackHigh + F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->halfTick)) {
+            F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->bpm = F5_PTR(MTRACK_DATA_N64, F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->mTrackAddr)->bpm;
+            synthSetBpm(F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->bpm, msx_seq_cur_id);
+            F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->mTrackAddr += sizeof(MTRACK_DATA_N64);
           }
         }
-        tickDelta = ((((((SEQ_INST_N64 *)unseeded_ptr_cell)->bpm * 384 * 8) / 60) * ((s32)(mix_tscale_num_w << 16) / mix_tscale_den_w)) >> 3);
-        tickDelta = (tickDelta * ((SEQ_INST_N64 *)unseeded_ptr_cell)->speed) >> 8;
-        ((SEQ_INST_N64 *)unseeded_ptr_cell)->tickDeltaLow = tickDelta & 0xFFFF;
-        ((SEQ_INST_N64 *)unseeded_ptr_cell)->tickDeltaHigh = tickDelta >> 16;
-        ((SEQ_INST_N64 *)unseeded_ptr_cell)->halfTick = ((SEQ_INST_N64 *)unseeded_ptr_cell)->tickDeltaHigh >> 1;
-        if (F5_PTR(MTRACK_DATA_N64, ((SEQ_INST_N64 *)unseeded_ptr_cell)->mTrackBase) != NULL) {
-          u32 lo = ((SEQ_INST_N64 *)unseeded_ptr_cell)->mTrackLow + ((SEQ_INST_N64 *)unseeded_ptr_cell)->tickDeltaLow;
-          ((SEQ_INST_N64 *)unseeded_ptr_cell)->mTrackLow = lo & 0xFFFF;
+        tickDelta = ((((F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->bpm * 384 * 8) / 60) * ((s32)(mix_tscale_num_w << 16) / mix_tscale_den_w)) >> 3);
+        tickDelta = (tickDelta * F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->speed) >> 8;
+        F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->tickDeltaLow = tickDelta & 0xFFFF;
+        F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->tickDeltaHigh = tickDelta >> 16;
+        F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->halfTick = F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->tickDeltaHigh >> 1;
+        if (F5_PTR(MTRACK_DATA_N64, F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->mTrackBase) != NULL) {
+          u32 lo = F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->mTrackLow + F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->tickDeltaLow;
+          F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->mTrackLow = lo & 0xFFFF;
           lo >>= 16;
-          ((SEQ_INST_N64 *)unseeded_ptr_cell)->mTrackHigh += lo + ((SEQ_INST_N64 *)unseeded_ptr_cell)->tickDeltaHigh;
+          F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->mTrackHigh += lo + F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->tickDeltaHigh;
         }
         r1 = seqHandleTracks();
         r2 = seqHandlePatterns();
@@ -2757,24 +2757,24 @@ void seqHandle(void) {
         seqHandleModulation();
         seqUpdatePatTimes();
         r3 = HandleNotes();
-        n = F5_PTR(NOTE_N64, ((SEQ_INST_N64 *)unseeded_ptr_cell)->keyOffRoot);
+        n = F5_PTR(NOTE_N64, F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->keyOffRoot);
         while (n != NULL) {
           next = F5_PTR(struct NOTE_N64, n->next);
           if (sndFXCheck(n->id) == INVALID_HANDLE_U32) {
             if (F5_PTR(struct NOTE_N64, n->next) != NULL) {
-                F5_PTR(struct NOTE_N64, n->next)->prev = F5_PTR(struct NOTE_N64, n->prev);
+                F5_PTR(struct NOTE_N64, n->next)->prev = F5_PTR_ADDR(F5_PTR(struct NOTE_N64, n->prev));
             }
             if (F5_PTR(struct NOTE_N64, n->prev) != NULL) {
-                F5_PTR(struct NOTE_N64, n->prev)->next = (u32)F5_PTR(struct NOTE_N64, n->next);
+                F5_PTR(struct NOTE_N64, n->prev)->next = F5_PTR_ADDR(F5_PTR(struct NOTE_N64, n->next));
             }
             else {
-                ((SEQ_INST_N64 *)unseeded_ptr_cell)->keyOffRoot = (u32)F5_PTR(struct NOTE_N64, n->next);
+                F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->keyOffRoot = F5_PTR_ADDR(F5_PTR(struct NOTE_N64, n->next));
             }
             if ((n->next = (u32)msx_seq_note_free) != 0) {
-                ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+                F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
             }
-            n->prev = (u32)NULL;
-            msx_seq_note_free = (F5Ptr32)(u32)n;
+            n->prev = F5_PTR_ADDR(NULL);
+            msx_seq_note_free = (F5Ptr32)F5_PTR_ADDR(n);
           }
           n = next;
         }
@@ -2860,19 +2860,19 @@ static __inline__ u32 _GetPublicId_n64_u16(u32 seqId) {
 }
 
 static __inline__ NOTE_N64 *AllocateNote_n64_u16(void) {
-  NOTE_N64 *n = (NOTE_N64 *)msx_seq_note_free;
+  NOTE_N64 *n = F5_PTR(NOTE_N64, msx_seq_note_free);
   if (n != NULL) {
     if ((msx_seq_note_free = (F5Ptr32)(u32)n->next) != 0) {
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)NULL;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(NULL);
     }
     {
-      NOTE_N64 *nr = F5_PTR(NOTE_N64, ((SEQ_INST_N64 *)unseeded_ptr_cell)->noteRoot);
-      n->next = (u32)nr;
-      n->prev = (u32)NULL;
+      NOTE_N64 *nr = F5_PTR(NOTE_N64, F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->noteRoot);
+      n->next = F5_PTR_ADDR(nr);
+      n->prev = F5_PTR_ADDR(NULL);
       if (nr != NULL) {
-        nr->prev = (u32)n;
+        nr->prev = F5_PTR_ADDR(n);
       }
-      ((SEQ_INST_N64 *)unseeded_ptr_cell)->noteRoot = (u32)n;
+      F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->noteRoot = F5_PTR_ADDR(n);
     }
   }
   return n;
@@ -2880,18 +2880,18 @@ static __inline__ NOTE_N64 *AllocateNote_n64_u16(void) {
 
 static __inline__ void FreeNote_n64_u16(NOTE_N64 *n) {
   if (F5_PTR(struct NOTE_N64, n->next) != NULL) {
-    F5_PTR(struct NOTE_N64, n->next)->prev = F5_PTR(struct NOTE_N64, n->prev);
+    F5_PTR(struct NOTE_N64, n->next)->prev = F5_PTR_ADDR(F5_PTR(struct NOTE_N64, n->prev));
   }
   if (F5_PTR(struct NOTE_N64, n->prev) != NULL) {
-    F5_PTR(struct NOTE_N64, n->prev)->next = (u32)F5_PTR(struct NOTE_N64, n->next);
+    F5_PTR(struct NOTE_N64, n->prev)->next = F5_PTR_ADDR(F5_PTR(struct NOTE_N64, n->next));
   } else {
-    ((SEQ_INST_N64 *)unseeded_ptr_cell)->noteRoot = (u32)F5_PTR(struct NOTE_N64, n->next);
+    F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->noteRoot = F5_PTR_ADDR(F5_PTR(struct NOTE_N64, n->next));
   }
   if ((n->next = (u32)msx_seq_note_free) != 0) {
-    ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+    F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
   }
-  n->prev = (u32)NULL;
-  msx_seq_note_free = (F5Ptr32)(u32)n;
+  n->prev = F5_PTR_ADDR(NULL);
+  msx_seq_note_free = (F5Ptr32)F5_PTR_ADDR(n);
 }
 
 static __inline__ void DoTrackPrgChange_n64_u16(SEQ_INST_N64 *seq, u8 prg, u8 midi) {
@@ -2935,7 +2935,7 @@ static __inline__ void _seqResetNotes_n64_u16(SEQ_INST_N64 *seq) {
     }
     if (msx_seq_note_free != 0) {
       n->next = (u32)msx_seq_note_free;
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
     }
     msx_seq_note_free = seq->noteRoot;
     seq->noteRoot = 0;
@@ -2945,7 +2945,7 @@ static __inline__ void _seqResetNotes_n64_u16(SEQ_INST_N64 *seq) {
     }
     if (msx_seq_note_free != 0) {
       n->next = (u32)msx_seq_note_free;
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
     }
     msx_seq_note_free = seq->keyOffRoot;
     seq->keyOffRoot = 0;
@@ -2979,7 +2979,7 @@ static __inline__ void _seqResetNotes_n64_g10_u16(SEQ_INST_N64 *seq) {
     }
     if (msx_seq_note_free != 0) {
       n->next = (u32)msx_seq_note_free;
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
     }
     msx_seq_note_free = seq->noteRoot;
     seq->noteRoot = 0;
@@ -2989,7 +2989,7 @@ static __inline__ void _seqResetNotes_n64_g10_u16(SEQ_INST_N64 *seq) {
     }
     if (msx_seq_note_free != 0) {
       n->next = (u32)msx_seq_note_free;
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
     }
     msx_seq_note_free = seq->keyOffRoot;
     seq->keyOffRoot = 0;
@@ -3094,15 +3094,15 @@ static __inline__ void _sndSeqSpeed_u16(u32 seqId, u16 speedScale) {
 static __inline__ void _seqClearNotes_n64_u16(void) {
   NOTE_N64 *ln = NULL;
   s32 i;
-  msx_seq_note_free = (F5Ptr32)(u32)&msx_seq_note_pool[0];
+  msx_seq_note_free = (F5Ptr32)F5_PTR_ADDR(&msx_seq_note_pool[0]);
   for (i = 0; i < 256; ++i) {
-    msx_seq_note_pool[i].prev = (u32)ln;
+    msx_seq_note_pool[i].prev = F5_PTR_ADDR(ln);
     if (ln != NULL) {
-        ln->next = (u32)(&msx_seq_note_pool[i]);
+        ln->next = F5_PTR_ADDR(&msx_seq_note_pool[i]);
     }
     ln = &msx_seq_note_pool[i];
   }
-  ln->next = (u32)NULL;
+  ln->next = F5_PTR_ADDR(NULL);
 }
 
 static __inline__ u32 _seqGetPriv_n64_u16(u32 seqId) {
@@ -3230,19 +3230,19 @@ static __inline__ u32 _GetPublicId_n64_u21(u32 seqId) {
 }
 
 static __inline__ NOTE_N64 *AllocateNote_n64_u21(void) {
-  NOTE_N64 *n = (NOTE_N64 *)msx_seq_note_free;
+  NOTE_N64 *n = F5_PTR(NOTE_N64, msx_seq_note_free);
   if (n != NULL) {
     if ((msx_seq_note_free = (F5Ptr32)(u32)n->next) != 0) {
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)NULL;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(NULL);
     }
     {
-      NOTE_N64 *nr = F5_PTR(NOTE_N64, ((SEQ_INST_N64 *)unseeded_ptr_cell)->noteRoot);
-      n->next = (u32)nr;
-      n->prev = (u32)NULL;
+      NOTE_N64 *nr = F5_PTR(NOTE_N64, F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->noteRoot);
+      n->next = F5_PTR_ADDR(nr);
+      n->prev = F5_PTR_ADDR(NULL);
       if (nr != NULL) {
-        nr->prev = (u32)n;
+        nr->prev = F5_PTR_ADDR(n);
       }
-      ((SEQ_INST_N64 *)unseeded_ptr_cell)->noteRoot = (u32)n;
+      F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->noteRoot = F5_PTR_ADDR(n);
     }
   }
   return n;
@@ -3250,18 +3250,18 @@ static __inline__ NOTE_N64 *AllocateNote_n64_u21(void) {
 
 static __inline__ void FreeNote_n64_u21(NOTE_N64 *n) {
   if (F5_PTR(struct NOTE_N64, n->next) != NULL) {
-    F5_PTR(struct NOTE_N64, n->next)->prev = F5_PTR(struct NOTE_N64, n->prev);
+    F5_PTR(struct NOTE_N64, n->next)->prev = F5_PTR_ADDR(F5_PTR(struct NOTE_N64, n->prev));
   }
   if (F5_PTR(struct NOTE_N64, n->prev) != NULL) {
-    F5_PTR(struct NOTE_N64, n->prev)->next = (u32)F5_PTR(struct NOTE_N64, n->next);
+    F5_PTR(struct NOTE_N64, n->prev)->next = F5_PTR_ADDR(F5_PTR(struct NOTE_N64, n->next));
   } else {
-    ((SEQ_INST_N64 *)unseeded_ptr_cell)->noteRoot = (u32)F5_PTR(struct NOTE_N64, n->next);
+    F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->noteRoot = F5_PTR_ADDR(F5_PTR(struct NOTE_N64, n->next));
   }
   if ((n->next = (u32)msx_seq_note_free) != 0) {
-    ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+    F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
   }
-  n->prev = (u32)NULL;
-  msx_seq_note_free = (F5Ptr32)(u32)n;
+  n->prev = F5_PTR_ADDR(NULL);
+  msx_seq_note_free = (F5Ptr32)F5_PTR_ADDR(n);
 }
 
 static __inline__ void DoTrackPrgChange_n64_u21(SEQ_INST_N64 *seq, u8 prg, u8 midi) {
@@ -3305,7 +3305,7 @@ static __inline__ void _seqResetNotes_n64_u21(SEQ_INST_N64 *seq) {
     }
     if (msx_seq_note_free != 0) {
       n->next = (u32)msx_seq_note_free;
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
     }
     msx_seq_note_free = seq->noteRoot;
     seq->noteRoot = 0;
@@ -3315,7 +3315,7 @@ static __inline__ void _seqResetNotes_n64_u21(SEQ_INST_N64 *seq) {
     }
     if (msx_seq_note_free != 0) {
       n->next = (u32)msx_seq_note_free;
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
     }
     msx_seq_note_free = seq->keyOffRoot;
     seq->keyOffRoot = 0;
@@ -3349,7 +3349,7 @@ static __inline__ void _seqResetNotes_n64_g10_u21(SEQ_INST_N64 *seq) {
     }
     if (msx_seq_note_free != 0) {
       n->next = (u32)msx_seq_note_free;
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
     }
     msx_seq_note_free = seq->noteRoot;
     seq->noteRoot = 0;
@@ -3359,7 +3359,7 @@ static __inline__ void _seqResetNotes_n64_g10_u21(SEQ_INST_N64 *seq) {
     }
     if (msx_seq_note_free != 0) {
       n->next = (u32)msx_seq_note_free;
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
     }
     msx_seq_note_free = seq->keyOffRoot;
     seq->keyOffRoot = 0;
@@ -3464,15 +3464,15 @@ static __inline__ void _sndSeqSpeed_u21(u32 seqId, u16 speedScale) {
 static __inline__ void _seqClearNotes_n64_u21(void) {
   NOTE_N64 *ln = NULL;
   s32 i;
-  msx_seq_note_free = (F5Ptr32)(u32)&msx_seq_note_pool[0];
+  msx_seq_note_free = (F5Ptr32)F5_PTR_ADDR(&msx_seq_note_pool[0]);
   for (i = 0; i < 256; ++i) {
-    msx_seq_note_pool[i].prev = (u32)ln;
+    msx_seq_note_pool[i].prev = F5_PTR_ADDR(ln);
     if (ln != NULL) {
-        ln->next = (u32)(&msx_seq_note_pool[i]);
+        ln->next = F5_PTR_ADDR(&msx_seq_note_pool[i]);
     }
     ln = &msx_seq_note_pool[i];
   }
-  ln->next = (u32)NULL;
+  ln->next = F5_PTR_ADDR(NULL);
 }
 
 static __inline__ u32 _seqGetPriv_n64_u21(u32 seqId) {
@@ -3569,19 +3569,19 @@ static __inline__ u32 _GetPublicId_n64_u22(u32 seqId) {
 }
 
 static __inline__ NOTE_N64 *AllocateNote_n64_u22(void) {
-  NOTE_N64 *n = (NOTE_N64 *)msx_seq_note_free;
+  NOTE_N64 *n = F5_PTR(NOTE_N64, msx_seq_note_free);
   if (n != NULL) {
     if ((msx_seq_note_free = (F5Ptr32)(u32)n->next) != 0) {
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)NULL;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(NULL);
     }
     {
-      NOTE_N64 *nr = F5_PTR(NOTE_N64, ((SEQ_INST_N64 *)unseeded_ptr_cell)->noteRoot);
-      n->next = (u32)nr;
-      n->prev = (u32)NULL;
+      NOTE_N64 *nr = F5_PTR(NOTE_N64, F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->noteRoot);
+      n->next = F5_PTR_ADDR(nr);
+      n->prev = F5_PTR_ADDR(NULL);
       if (nr != NULL) {
-        nr->prev = (u32)n;
+        nr->prev = F5_PTR_ADDR(n);
       }
-      ((SEQ_INST_N64 *)unseeded_ptr_cell)->noteRoot = (u32)n;
+      F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->noteRoot = F5_PTR_ADDR(n);
     }
   }
   return n;
@@ -3589,18 +3589,18 @@ static __inline__ NOTE_N64 *AllocateNote_n64_u22(void) {
 
 static __inline__ void FreeNote_n64_u22(NOTE_N64 *n) {
   if (F5_PTR(struct NOTE_N64, n->next) != NULL) {
-    F5_PTR(struct NOTE_N64, n->next)->prev = F5_PTR(struct NOTE_N64, n->prev);
+    F5_PTR(struct NOTE_N64, n->next)->prev = F5_PTR_ADDR(F5_PTR(struct NOTE_N64, n->prev));
   }
   if (F5_PTR(struct NOTE_N64, n->prev) != NULL) {
-    F5_PTR(struct NOTE_N64, n->prev)->next = (u32)F5_PTR(struct NOTE_N64, n->next);
+    F5_PTR(struct NOTE_N64, n->prev)->next = F5_PTR_ADDR(F5_PTR(struct NOTE_N64, n->next));
   } else {
-    ((SEQ_INST_N64 *)unseeded_ptr_cell)->noteRoot = (u32)F5_PTR(struct NOTE_N64, n->next);
+    F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->noteRoot = F5_PTR_ADDR(F5_PTR(struct NOTE_N64, n->next));
   }
   if ((n->next = (u32)msx_seq_note_free) != 0) {
-    ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+    F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
   }
-  n->prev = (u32)NULL;
-  msx_seq_note_free = (F5Ptr32)(u32)n;
+  n->prev = F5_PTR_ADDR(NULL);
+  msx_seq_note_free = (F5Ptr32)F5_PTR_ADDR(n);
 }
 
 static __inline__ void DoTrackPrgChange_n64_u22(SEQ_INST_N64 *seq, u8 prg, u8 midi) {
@@ -3644,7 +3644,7 @@ static __inline__ void _seqResetNotes_n64_u22(SEQ_INST_N64 *seq) {
     }
     if (msx_seq_note_free != 0) {
       n->next = (u32)msx_seq_note_free;
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
     }
     msx_seq_note_free = seq->noteRoot;
     seq->noteRoot = 0;
@@ -3654,7 +3654,7 @@ static __inline__ void _seqResetNotes_n64_u22(SEQ_INST_N64 *seq) {
     }
     if (msx_seq_note_free != 0) {
       n->next = (u32)msx_seq_note_free;
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
     }
     msx_seq_note_free = seq->keyOffRoot;
     seq->keyOffRoot = 0;
@@ -3688,7 +3688,7 @@ static __inline__ void _seqResetNotes_n64_g10_u22(SEQ_INST_N64 *seq) {
     }
     if (msx_seq_note_free != 0) {
       n->next = (u32)msx_seq_note_free;
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
     }
     msx_seq_note_free = seq->noteRoot;
     seq->noteRoot = 0;
@@ -3698,7 +3698,7 @@ static __inline__ void _seqResetNotes_n64_g10_u22(SEQ_INST_N64 *seq) {
     }
     if (msx_seq_note_free != 0) {
       n->next = (u32)msx_seq_note_free;
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
     }
     msx_seq_note_free = seq->keyOffRoot;
     seq->keyOffRoot = 0;
@@ -3803,15 +3803,15 @@ static __inline__ void _sndSeqSpeed_u22(u32 seqId, u16 speedScale) {
 static __inline__ void _seqClearNotes_n64_u22(void) {
   NOTE_N64 *ln = NULL;
   s32 i;
-  msx_seq_note_free = (F5Ptr32)(u32)&msx_seq_note_pool[0];
+  msx_seq_note_free = (F5Ptr32)F5_PTR_ADDR(&msx_seq_note_pool[0]);
   for (i = 0; i < 256; ++i) {
-    msx_seq_note_pool[i].prev = (u32)ln;
+    msx_seq_note_pool[i].prev = F5_PTR_ADDR(ln);
     if (ln != NULL) {
-        ln->next = (u32)(&msx_seq_note_pool[i]);
+        ln->next = F5_PTR_ADDR(&msx_seq_note_pool[i]);
     }
     ln = &msx_seq_note_pool[i];
   }
-  ln->next = (u32)NULL;
+  ln->next = F5_PTR_ADDR(NULL);
 }
 
 static __inline__ u32 _seqGetPriv_n64_u22(u32 seqId) {
@@ -3909,19 +3909,19 @@ static __inline__ u32 _GetPublicId_n64_u23(u32 seqId) {
 }
 
 static __inline__ NOTE_N64 *AllocateNote_n64_u23(void) {
-  NOTE_N64 *n = (NOTE_N64 *)msx_seq_note_free;
+  NOTE_N64 *n = F5_PTR(NOTE_N64, msx_seq_note_free);
   if (n != NULL) {
     if ((msx_seq_note_free = (F5Ptr32)(u32)n->next) != 0) {
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)NULL;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(NULL);
     }
     {
-      NOTE_N64 *nr = F5_PTR(NOTE_N64, ((SEQ_INST_N64 *)unseeded_ptr_cell)->noteRoot);
-      n->next = (u32)nr;
-      n->prev = (u32)NULL;
+      NOTE_N64 *nr = F5_PTR(NOTE_N64, F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->noteRoot);
+      n->next = F5_PTR_ADDR(nr);
+      n->prev = F5_PTR_ADDR(NULL);
       if (nr != NULL) {
-        nr->prev = (u32)n;
+        nr->prev = F5_PTR_ADDR(n);
       }
-      ((SEQ_INST_N64 *)unseeded_ptr_cell)->noteRoot = (u32)n;
+      F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->noteRoot = F5_PTR_ADDR(n);
     }
   }
   return n;
@@ -3929,18 +3929,18 @@ static __inline__ NOTE_N64 *AllocateNote_n64_u23(void) {
 
 static __inline__ void FreeNote_n64_u23(NOTE_N64 *n) {
   if (F5_PTR(struct NOTE_N64, n->next) != NULL) {
-    F5_PTR(struct NOTE_N64, n->next)->prev = F5_PTR(struct NOTE_N64, n->prev);
+    F5_PTR(struct NOTE_N64, n->next)->prev = F5_PTR_ADDR(F5_PTR(struct NOTE_N64, n->prev));
   }
   if (F5_PTR(struct NOTE_N64, n->prev) != NULL) {
-    F5_PTR(struct NOTE_N64, n->prev)->next = (u32)F5_PTR(struct NOTE_N64, n->next);
+    F5_PTR(struct NOTE_N64, n->prev)->next = F5_PTR_ADDR(F5_PTR(struct NOTE_N64, n->next));
   } else {
-    ((SEQ_INST_N64 *)unseeded_ptr_cell)->noteRoot = (u32)F5_PTR(struct NOTE_N64, n->next);
+    F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->noteRoot = F5_PTR_ADDR(F5_PTR(struct NOTE_N64, n->next));
   }
   if ((n->next = (u32)msx_seq_note_free) != 0) {
-    ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+    F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
   }
-  n->prev = (u32)NULL;
-  msx_seq_note_free = (F5Ptr32)(u32)n;
+  n->prev = F5_PTR_ADDR(NULL);
+  msx_seq_note_free = (F5Ptr32)F5_PTR_ADDR(n);
 }
 
 static __inline__ void DoTrackPrgChange_n64_u23(SEQ_INST_N64 *seq, u8 prg, u8 midi) {
@@ -3984,7 +3984,7 @@ static __inline__ void _seqResetNotes_n64_u23(SEQ_INST_N64 *seq) {
     }
     if (msx_seq_note_free != 0) {
       n->next = (u32)msx_seq_note_free;
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
     }
     msx_seq_note_free = seq->noteRoot;
     seq->noteRoot = 0;
@@ -3994,7 +3994,7 @@ static __inline__ void _seqResetNotes_n64_u23(SEQ_INST_N64 *seq) {
     }
     if (msx_seq_note_free != 0) {
       n->next = (u32)msx_seq_note_free;
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
     }
     msx_seq_note_free = seq->keyOffRoot;
     seq->keyOffRoot = 0;
@@ -4028,7 +4028,7 @@ static __inline__ void _seqResetNotes_n64_g10_u23(SEQ_INST_N64 *seq) {
     }
     if (msx_seq_note_free != 0) {
       n->next = (u32)msx_seq_note_free;
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
     }
     msx_seq_note_free = seq->noteRoot;
     seq->noteRoot = 0;
@@ -4038,7 +4038,7 @@ static __inline__ void _seqResetNotes_n64_g10_u23(SEQ_INST_N64 *seq) {
     }
     if (msx_seq_note_free != 0) {
       n->next = (u32)msx_seq_note_free;
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
     }
     msx_seq_note_free = seq->keyOffRoot;
     seq->keyOffRoot = 0;
@@ -4143,15 +4143,15 @@ static __inline__ void _sndSeqSpeed_u23(u32 seqId, u16 speedScale) {
 static __inline__ void _seqClearNotes_n64_u23(void) {
   NOTE_N64 *ln = NULL;
   s32 i;
-  msx_seq_note_free = (F5Ptr32)(u32)&msx_seq_note_pool[0];
+  msx_seq_note_free = (F5Ptr32)F5_PTR_ADDR(&msx_seq_note_pool[0]);
   for (i = 0; i < 256; ++i) {
-    msx_seq_note_pool[i].prev = (u32)ln;
+    msx_seq_note_pool[i].prev = F5_PTR_ADDR(ln);
     if (ln != NULL) {
-        ln->next = (u32)(&msx_seq_note_pool[i]);
+        ln->next = F5_PTR_ADDR(&msx_seq_note_pool[i]);
     }
     ln = &msx_seq_note_pool[i];
   }
-  ln->next = (u32)NULL;
+  ln->next = F5_PTR_ADDR(NULL);
 }
 
 static __inline__ u32 _seqGetPriv_n64_u23(u32 seqId) {
@@ -4279,19 +4279,19 @@ static __inline__ u32 _GetPublicId_n64_u25(u32 seqId) {
 }
 
 static __inline__ NOTE_N64 *AllocateNote_n64_u25(void) {
-  NOTE_N64 *n = (NOTE_N64 *)msx_seq_note_free;
+  NOTE_N64 *n = F5_PTR(NOTE_N64, msx_seq_note_free);
   if (n != NULL) {
     if ((msx_seq_note_free = (F5Ptr32)(u32)n->next) != 0) {
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)NULL;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(NULL);
     }
     {
-      NOTE_N64 *nr = F5_PTR(NOTE_N64, ((SEQ_INST_N64 *)unseeded_ptr_cell)->noteRoot);
-      n->next = (u32)nr;
-      n->prev = (u32)NULL;
+      NOTE_N64 *nr = F5_PTR(NOTE_N64, F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->noteRoot);
+      n->next = F5_PTR_ADDR(nr);
+      n->prev = F5_PTR_ADDR(NULL);
       if (nr != NULL) {
-        nr->prev = (u32)n;
+        nr->prev = F5_PTR_ADDR(n);
       }
-      ((SEQ_INST_N64 *)unseeded_ptr_cell)->noteRoot = (u32)n;
+      F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->noteRoot = F5_PTR_ADDR(n);
     }
   }
   return n;
@@ -4299,18 +4299,18 @@ static __inline__ NOTE_N64 *AllocateNote_n64_u25(void) {
 
 static __inline__ void FreeNote_n64_u25(NOTE_N64 *n) {
   if (F5_PTR(struct NOTE_N64, n->next) != NULL) {
-    F5_PTR(struct NOTE_N64, n->next)->prev = F5_PTR(struct NOTE_N64, n->prev);
+    F5_PTR(struct NOTE_N64, n->next)->prev = F5_PTR_ADDR(F5_PTR(struct NOTE_N64, n->prev));
   }
   if (F5_PTR(struct NOTE_N64, n->prev) != NULL) {
-    F5_PTR(struct NOTE_N64, n->prev)->next = (u32)F5_PTR(struct NOTE_N64, n->next);
+    F5_PTR(struct NOTE_N64, n->prev)->next = F5_PTR_ADDR(F5_PTR(struct NOTE_N64, n->next));
   } else {
-    ((SEQ_INST_N64 *)unseeded_ptr_cell)->noteRoot = (u32)F5_PTR(struct NOTE_N64, n->next);
+    F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->noteRoot = F5_PTR_ADDR(F5_PTR(struct NOTE_N64, n->next));
   }
   if ((n->next = (u32)msx_seq_note_free) != 0) {
-    ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+    F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
   }
-  n->prev = (u32)NULL;
-  msx_seq_note_free = (F5Ptr32)(u32)n;
+  n->prev = F5_PTR_ADDR(NULL);
+  msx_seq_note_free = (F5Ptr32)F5_PTR_ADDR(n);
 }
 
 static __inline__ void DoTrackPrgChange_n64_u25(SEQ_INST_N64 *seq, u8 prg, u8 midi) {
@@ -4354,7 +4354,7 @@ static __inline__ void _seqResetNotes_n64_u25(SEQ_INST_N64 *seq) {
     }
     if (msx_seq_note_free != 0) {
       n->next = (u32)msx_seq_note_free;
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
     }
     msx_seq_note_free = seq->noteRoot;
     seq->noteRoot = 0;
@@ -4364,7 +4364,7 @@ static __inline__ void _seqResetNotes_n64_u25(SEQ_INST_N64 *seq) {
     }
     if (msx_seq_note_free != 0) {
       n->next = (u32)msx_seq_note_free;
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
     }
     msx_seq_note_free = seq->keyOffRoot;
     seq->keyOffRoot = 0;
@@ -4398,7 +4398,7 @@ static __inline__ void _seqResetNotes_n64_g10_u25(SEQ_INST_N64 *seq) {
     }
     if (msx_seq_note_free != 0) {
       n->next = (u32)msx_seq_note_free;
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
     }
     msx_seq_note_free = seq->noteRoot;
     seq->noteRoot = 0;
@@ -4408,7 +4408,7 @@ static __inline__ void _seqResetNotes_n64_g10_u25(SEQ_INST_N64 *seq) {
     }
     if (msx_seq_note_free != 0) {
       n->next = (u32)msx_seq_note_free;
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
     }
     msx_seq_note_free = seq->keyOffRoot;
     seq->keyOffRoot = 0;
@@ -4513,15 +4513,15 @@ static __inline__ void _sndSeqSpeed_u25(u32 seqId, u16 speedScale) {
 static __inline__ void _seqClearNotes_n64_u25(void) {
   NOTE_N64 *ln = NULL;
   s32 i;
-  msx_seq_note_free = (F5Ptr32)(u32)&msx_seq_note_pool[0];
+  msx_seq_note_free = (F5Ptr32)F5_PTR_ADDR(&msx_seq_note_pool[0]);
   for (i = 0; i < 256; ++i) {
-    msx_seq_note_pool[i].prev = (u32)ln;
+    msx_seq_note_pool[i].prev = F5_PTR_ADDR(ln);
     if (ln != NULL) {
-        ln->next = (u32)(&msx_seq_note_pool[i]);
+        ln->next = F5_PTR_ADDR(&msx_seq_note_pool[i]);
     }
     ln = &msx_seq_note_pool[i];
   }
-  ln->next = (u32)NULL;
+  ln->next = F5_PTR_ADDR(NULL);
 }
 
 static __inline__ u32 _seqGetPriv_n64_u25(u32 seqId) {
@@ -4616,19 +4616,19 @@ static __inline__ u32 _GetPublicId_n64_u26(u32 seqId) {
 }
 
 static __inline__ NOTE_N64 *AllocateNote_n64_u26(void) {
-  NOTE_N64 *n = (NOTE_N64 *)msx_seq_note_free;
+  NOTE_N64 *n = F5_PTR(NOTE_N64, msx_seq_note_free);
   if (n != NULL) {
     if ((msx_seq_note_free = (F5Ptr32)(u32)n->next) != 0) {
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)NULL;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(NULL);
     }
     {
-      NOTE_N64 *nr = F5_PTR(NOTE_N64, ((SEQ_INST_N64 *)unseeded_ptr_cell)->noteRoot);
-      n->next = (u32)nr;
-      n->prev = (u32)NULL;
+      NOTE_N64 *nr = F5_PTR(NOTE_N64, F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->noteRoot);
+      n->next = F5_PTR_ADDR(nr);
+      n->prev = F5_PTR_ADDR(NULL);
       if (nr != NULL) {
-        nr->prev = (u32)n;
+        nr->prev = F5_PTR_ADDR(n);
       }
-      ((SEQ_INST_N64 *)unseeded_ptr_cell)->noteRoot = (u32)n;
+      F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->noteRoot = F5_PTR_ADDR(n);
     }
   }
   return n;
@@ -4636,18 +4636,18 @@ static __inline__ NOTE_N64 *AllocateNote_n64_u26(void) {
 
 static __inline__ void FreeNote_n64_u26(NOTE_N64 *n) {
   if (F5_PTR(struct NOTE_N64, n->next) != NULL) {
-    F5_PTR(struct NOTE_N64, n->next)->prev = F5_PTR(struct NOTE_N64, n->prev);
+    F5_PTR(struct NOTE_N64, n->next)->prev = F5_PTR_ADDR(F5_PTR(struct NOTE_N64, n->prev));
   }
   if (F5_PTR(struct NOTE_N64, n->prev) != NULL) {
-    F5_PTR(struct NOTE_N64, n->prev)->next = (u32)F5_PTR(struct NOTE_N64, n->next);
+    F5_PTR(struct NOTE_N64, n->prev)->next = F5_PTR_ADDR(F5_PTR(struct NOTE_N64, n->next));
   } else {
-    ((SEQ_INST_N64 *)unseeded_ptr_cell)->noteRoot = (u32)F5_PTR(struct NOTE_N64, n->next);
+    F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->noteRoot = F5_PTR_ADDR(F5_PTR(struct NOTE_N64, n->next));
   }
   if ((n->next = (u32)msx_seq_note_free) != 0) {
-    ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+    F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
   }
-  n->prev = (u32)NULL;
-  msx_seq_note_free = (F5Ptr32)(u32)n;
+  n->prev = F5_PTR_ADDR(NULL);
+  msx_seq_note_free = (F5Ptr32)F5_PTR_ADDR(n);
 }
 
 static __inline__ void DoTrackPrgChange_n64_u26(SEQ_INST_N64 *seq, u8 prg, u8 midi) {
@@ -4691,7 +4691,7 @@ static __inline__ void _seqResetNotes_n64_u26(SEQ_INST_N64 *seq) {
     }
     if (msx_seq_note_free != 0) {
       n->next = (u32)msx_seq_note_free;
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
     }
     msx_seq_note_free = seq->noteRoot;
     seq->noteRoot = 0;
@@ -4701,7 +4701,7 @@ static __inline__ void _seqResetNotes_n64_u26(SEQ_INST_N64 *seq) {
     }
     if (msx_seq_note_free != 0) {
       n->next = (u32)msx_seq_note_free;
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
     }
     msx_seq_note_free = seq->keyOffRoot;
     seq->keyOffRoot = 0;
@@ -4735,7 +4735,7 @@ static __inline__ void _seqResetNotes_n64_g10_u26(SEQ_INST_N64 *seq) {
     }
     if (msx_seq_note_free != 0) {
       n->next = (u32)msx_seq_note_free;
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
     }
     msx_seq_note_free = seq->noteRoot;
     seq->noteRoot = 0;
@@ -4745,7 +4745,7 @@ static __inline__ void _seqResetNotes_n64_g10_u26(SEQ_INST_N64 *seq) {
     }
     if (msx_seq_note_free != 0) {
       n->next = (u32)msx_seq_note_free;
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
     }
     msx_seq_note_free = seq->keyOffRoot;
     seq->keyOffRoot = 0;
@@ -4850,15 +4850,15 @@ static __inline__ void _sndSeqSpeed_u26(u32 seqId, u16 speedScale) {
 static __inline__ void _seqClearNotes_n64_u26(void) {
   NOTE_N64 *ln = NULL;
   s32 i;
-  msx_seq_note_free = (F5Ptr32)(u32)&msx_seq_note_pool[0];
+  msx_seq_note_free = (F5Ptr32)F5_PTR_ADDR(&msx_seq_note_pool[0]);
   for (i = 0; i < 256; ++i) {
-    msx_seq_note_pool[i].prev = (u32)ln;
+    msx_seq_note_pool[i].prev = F5_PTR_ADDR(ln);
     if (ln != NULL) {
-        ln->next = (u32)(&msx_seq_note_pool[i]);
+        ln->next = F5_PTR_ADDR(&msx_seq_note_pool[i]);
     }
     ln = &msx_seq_note_pool[i];
   }
-  ln->next = (u32)NULL;
+  ln->next = F5_PTR_ADDR(NULL);
 }
 
 static __inline__ u32 _seqGetPriv_n64_u26(u32 seqId) {
@@ -5011,19 +5011,19 @@ static __inline__ u32 _GetPublicId_n64_u30(u32 seqId) {
 }
 
 static __inline__ NOTE_N64 *AllocateNote_n64_u30(void) {
-  NOTE_N64 *n = (NOTE_N64 *)msx_seq_note_free;
+  NOTE_N64 *n = F5_PTR(NOTE_N64, msx_seq_note_free);
   if (n != NULL) {
     if ((msx_seq_note_free = (F5Ptr32)(u32)n->next) != 0) {
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)NULL;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(NULL);
     }
     {
-      NOTE_N64 *nr = F5_PTR(NOTE_N64, ((SEQ_INST_N64 *)unseeded_ptr_cell)->noteRoot);
-      n->next = (u32)nr;
-      n->prev = (u32)NULL;
+      NOTE_N64 *nr = F5_PTR(NOTE_N64, F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->noteRoot);
+      n->next = F5_PTR_ADDR(nr);
+      n->prev = F5_PTR_ADDR(NULL);
       if (nr != NULL) {
-        nr->prev = (u32)n;
+        nr->prev = F5_PTR_ADDR(n);
       }
-      ((SEQ_INST_N64 *)unseeded_ptr_cell)->noteRoot = (u32)n;
+      F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->noteRoot = F5_PTR_ADDR(n);
     }
   }
   return n;
@@ -5031,18 +5031,18 @@ static __inline__ NOTE_N64 *AllocateNote_n64_u30(void) {
 
 static __inline__ void FreeNote_n64_u30(NOTE_N64 *n) {
   if (F5_PTR(struct NOTE_N64, n->next) != NULL) {
-    F5_PTR(struct NOTE_N64, n->next)->prev = F5_PTR(struct NOTE_N64, n->prev);
+    F5_PTR(struct NOTE_N64, n->next)->prev = F5_PTR_ADDR(F5_PTR(struct NOTE_N64, n->prev));
   }
   if (F5_PTR(struct NOTE_N64, n->prev) != NULL) {
-    F5_PTR(struct NOTE_N64, n->prev)->next = (u32)F5_PTR(struct NOTE_N64, n->next);
+    F5_PTR(struct NOTE_N64, n->prev)->next = F5_PTR_ADDR(F5_PTR(struct NOTE_N64, n->next));
   } else {
-    ((SEQ_INST_N64 *)unseeded_ptr_cell)->noteRoot = (u32)F5_PTR(struct NOTE_N64, n->next);
+    F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->noteRoot = F5_PTR_ADDR(F5_PTR(struct NOTE_N64, n->next));
   }
   if ((n->next = (u32)msx_seq_note_free) != 0) {
-    ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+    F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
   }
-  n->prev = (u32)NULL;
-  msx_seq_note_free = (F5Ptr32)(u32)n;
+  n->prev = F5_PTR_ADDR(NULL);
+  msx_seq_note_free = (F5Ptr32)F5_PTR_ADDR(n);
 }
 
 static __inline__ void DoTrackPrgChange_n64_u30(SEQ_INST_N64 *seq, u8 prg, u8 midi) {
@@ -5086,7 +5086,7 @@ static __inline__ void _seqResetNotes_n64_u30(SEQ_INST_N64 *seq) {
     }
     if (msx_seq_note_free != 0) {
       n->next = (u32)msx_seq_note_free;
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
     }
     msx_seq_note_free = seq->noteRoot;
     seq->noteRoot = 0;
@@ -5096,7 +5096,7 @@ static __inline__ void _seqResetNotes_n64_u30(SEQ_INST_N64 *seq) {
     }
     if (msx_seq_note_free != 0) {
       n->next = (u32)msx_seq_note_free;
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
     }
     msx_seq_note_free = seq->keyOffRoot;
     seq->keyOffRoot = 0;
@@ -5130,7 +5130,7 @@ static __inline__ void _seqResetNotes_n64_g10_u30(SEQ_INST_N64 *seq) {
     }
     if (msx_seq_note_free != 0) {
       n->next = (u32)msx_seq_note_free;
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
     }
     msx_seq_note_free = seq->noteRoot;
     seq->noteRoot = 0;
@@ -5140,7 +5140,7 @@ static __inline__ void _seqResetNotes_n64_g10_u30(SEQ_INST_N64 *seq) {
     }
     if (msx_seq_note_free != 0) {
       n->next = (u32)msx_seq_note_free;
-      ((NOTE_N64 *)msx_seq_note_free)->prev = (u32)n;
+      F5_PTR(NOTE_N64, msx_seq_note_free)->prev = F5_PTR_ADDR(n);
     }
     msx_seq_note_free = seq->keyOffRoot;
     seq->keyOffRoot = 0;
@@ -5245,15 +5245,15 @@ static __inline__ void _sndSeqSpeed_u30(u32 seqId, u16 speedScale) {
 static __inline__ void _seqClearNotes_n64_u30(void) {
   NOTE_N64 *ln = NULL;
   s32 i;
-  msx_seq_note_free = (F5Ptr32)(u32)&msx_seq_note_pool[0];
+  msx_seq_note_free = (F5Ptr32)F5_PTR_ADDR(&msx_seq_note_pool[0]);
   for (i = 0; i < 256; ++i) {
-    msx_seq_note_pool[i].prev = (u32)ln;
+    msx_seq_note_pool[i].prev = F5_PTR_ADDR(ln);
     if (ln != NULL) {
-        ln->next = (u32)(&msx_seq_note_pool[i]);
+        ln->next = F5_PTR_ADDR(&msx_seq_note_pool[i]);
     }
     ln = &msx_seq_note_pool[i];
   }
-  ln->next = (u32)NULL;
+  ln->next = F5_PTR_ADDR(NULL);
 }
 
 static __inline__ u32 _seqGetPriv_n64_u30(u32 seqId) {

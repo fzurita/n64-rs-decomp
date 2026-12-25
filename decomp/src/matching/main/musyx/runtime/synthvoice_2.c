@@ -132,7 +132,7 @@ void vidInit(void) {
 #pragma pack(push, 4)
 #pragma pack(pop)
 static __inline__ VID_LIST *get_vidlist_u1(u32 vid) {
-  VID_LIST *vl = (VID_LIST *)vidRoot;
+  VID_LIST *vl = F5_PTR(VID_LIST, vidRoot);
   while (vl != NULL) {
     if (vl->vid == vid) {
       return vl;
@@ -164,7 +164,7 @@ static __inline__ void vidRemove_u1(F5_PTR_CELL(VID_LIST) *vidList) {
   }
   (F5_PTR_LOAD(vidList, VID_LIST))->next =vidFree;
   if (vidFree != 0) {
-    ((VID_LIST *)vidFree)->prev = (u32)(F5_PTR_LOAD(vidList, VID_LIST));
+    F5_PTR(VID_LIST, vidFree)->prev = F5_PTR_ADDR(F5_PTR_LOAD(vidList, VID_LIST));
   }
   (F5_PTR_LOAD(vidList, VID_LIST))->prev = (u32)NULL;
   vidFree = (u32)*vidList;
@@ -196,7 +196,7 @@ static __inline__ void _voiceInitPrioSort_n64_u1(void) {
 }
 
 static __inline__ VID_LIST *_get_vidlist_n64_u1(u32 vid) {
-  VID_LIST *vl = (VID_LIST *)vidRoot;
+  VID_LIST *vl = F5_PTR(VID_LIST, vidRoot);
   while (vl != NULL) {
     if (vl->vid == vid) {
         return vl;

@@ -250,7 +250,7 @@ s32 Cockpit_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
         data = heap_alloc(0x1E8, 0);
         F5_PTR_SET(arg0->data, CockpitData, data);
         data->player = (s32)(*(f32 *)arg2);
-        F5_PTR_SET(data->model, ModelInst, hob_inst_create((void *)g_CockpitModels[Player_GetCraftType(data->player)]));
+        F5_PTR_SET(data->model, ModelInst, hob_inst_create(F5_PTR(void, g_CockpitModels[Player_GetCraftType(data->player)])));
         hal_MtxIdentity(&F5_PTR_GET(data->model, ModelInst)->mat);
         actor_list_add(g_ObjListMisc, arg0);
         Model_SetDrawFlags(F5_PTR_GET(data->model, ModelInst), 0, 0x10008, 0);

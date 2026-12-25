@@ -369,7 +369,7 @@ extern char k_str_hangar_weapon_plain[];
 extern u8 g_HangarWeaponLineSlot;
 extern char g_HangarWeaponLines[4][0x30];
 extern u32 g_PlayerCtrlFlags;
-extern s32 g_HangarLabel;
+extern F5_PTR_CELL(void) g_HangarLabel;
 extern u8 g_HangarLabelCraft;
 extern GameInfo g_GameProgressFlags;
 extern Vec3f g_HangarCamFromPos;
@@ -504,7 +504,7 @@ void Hangar_Draw(u8 arg0);
 void Hangar_DrawObjects(void);
 void Hangar_InitList(ShadowObj *obj, u16 matId, u8 *rgba);
 void Hangar_HandleInput(void);
-u8 Hangar_UpdateCamera(s32 arg0, s32 arg1, f32 arg2);
+u8 Hangar_UpdateCamera(void *arg0, void *arg1, f32 arg2);
 void Hangar_LoadShadows(void);
 void Hangar_SetEntryFlag(ShadowPolyList *arg0, u8 arg1);
 void Hangar_SetCamera(Vec3f *arg0, Vec3f *arg1);
@@ -516,7 +516,7 @@ void Hangar_UpdateVisible(u16 arg0)
   u16 idx = (u16) arg0;
   HangarEntry *e;
   u16 flags = (&((HangarEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[idx])->f40;
-  if ((flags & 8) || Frustum_TestBox(&g_HangarView, F5_PTR_GET((&((HangarEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[idx])->f04, s32) + 0xA, (void *)((*F5_PTR_GET((&((HangarEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[idx])->f04, s32)) + 0x5C), (void *)((*F5_PTR_GET((&((HangarEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[idx])->f04, s32)) + 0x68), (flags >> 4) & 1, (&((HangarEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[idx])->f00))
+  if ((flags & 8) || Frustum_TestBox(&g_HangarView, F5_PTR_GET((&((HangarEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[idx])->f04, s32) + 0xA, F5_PTR(void, (*F5_PTR_GET((&((HangarEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[idx])->f04, s32)) + 0x5C), F5_PTR(void, (*F5_PTR_GET((&((HangarEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[idx])->f04, s32)) + 0x68), (flags >> 4) & 1, (&((HangarEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[idx])->f00))
   {
     if ((*((s32 *) (((s8 *) F5_PTR_GET(((HangarEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[idx].f04, s32)) + 0xC)) = g_HangarView.root) != 0)
     {
@@ -1741,7 +1741,7 @@ void Hangar_HandleInput(void) {
     }
 }
 
-u8 Hangar_UpdateCamera(s32 arg0, s32 arg1, f32 arg2) {
+u8 Hangar_UpdateCamera(void *arg0, void *arg1, f32 arg2) {
     f32 temp_f0;
     f32 temp_f0_2;
     s32 var_v0;
@@ -1760,8 +1760,8 @@ u8 Hangar_UpdateCamera(s32 arg0, s32 arg1, f32 arg2) {
             g_HangarTargetBlend = 1.0f;
         }
     }
-    Vec3_Lerp(&g_HangarCamPos, &g_HangarCamFromPos, (void *)arg0, math_ease_in_out_quad(g_HangarCamBlend));
-    Vec3_Lerp(&g_HangarCamTarget, &g_HangarCamFromTarget, (void *)arg1, math_ease_in_out_quad(g_HangarTargetBlend));
+    Vec3_Lerp(&g_HangarCamPos, &g_HangarCamFromPos, arg0, math_ease_in_out_quad(g_HangarCamBlend));
+    Vec3_Lerp(&g_HangarCamTarget, &g_HangarCamFromTarget, arg1, math_ease_in_out_quad(g_HangarTargetBlend));
     var_v0 = 0;
     if ((g_HangarTargetBlend >= 1.0f) && (g_HangarCamBlend >= 1.0f)) {
         var_v0 = 1;
@@ -1872,7 +1872,7 @@ void Hangar_LoadShadows(void) {
     for (i = 0; i < 14; i++) {
         var_s1 = temp_s4;
         for (j = 0; j < i; j++) {
-            var_s1 = (s32 *)(((s32)((u8 *)var_s1 + *var_s1) + 7) & ~3);
+            var_s1 = F5_PTR(s32, ((s32)F5_PTR_ADDR((u8 *)var_s1 + *var_s1) + 7) & ~3);
         }
         temp_s0 = var_s1 + 1;
         tex_hdr_relocate(temp_s0, temp_s0);
@@ -1902,7 +1902,7 @@ void Hangar_SetCamera(Vec3f *arg0, Vec3f *arg1) {
 }
 
 void Hangar_CreateLabel(u8 arg0, u8 arg1) {
-    g_HangarLabel = (s32)FontFade_Create(2, Hangar_FormatSecondaryWeapon(arg0, arg1), 0x10, 1, -0x100, 0x97);
+    F5_PTR_SET(g_HangarLabel, void, FontFade_Create(2, Hangar_FormatSecondaryWeapon(arg0, arg1), 0x10, 1, -0x100, 0x97));
     Font_SetLayerColour(2, 1, g_HangarLabelColour);
     Font_SetLayerColour(2, 2, g_HangarLabelColour);
     g_HangarLabelCraft = arg1;
@@ -1913,8 +1913,8 @@ void Hangar_SetLabel(u8 arg0, u8 arg1, f32 arg2) {
 
     temp_a1 = arg1;
     if (temp_a1 != g_HangarLabelCraft) {
-        FontFade_SetText((void *)g_HangarLabel, Hangar_FormatSecondaryWeapon(arg0, temp_a1));
+        FontFade_SetText(F5_PTR_GET(g_HangarLabel, void), Hangar_FormatSecondaryWeapon(arg0, temp_a1));
         g_HangarLabelCraft = arg1;
     }
-    FontFade_Update((void *)g_HangarLabel, g_HangarFadeScale, arg2);
+    FontFade_Update(F5_PTR_GET(g_HangarLabel, void), g_HangarFadeScale, arg2);
 }

@@ -896,11 +896,11 @@ void backdrop_jpeg_decode_tiles(JpegDecodeBackdrop *bd, BdLoadState *st, u16 cou
 
 void backdrop_jpeg_close(void *arg0, void *arg1) {
     if ((*(s32 *)((s8 *)(arg0) + (0x1C))) & 6) {
-        heap_free((void *)(*(s32 *)((s8 *)(arg1) + (0x3C))));
-        jpeg_destroy_context((void *)(*(s32 *)((s8 *)(arg1) + (0x70))));
+        heap_free(F5_PTR(void, *(s32 *)((s8 *)(arg1) + (0x3C))));
+        jpeg_destroy_context(F5_PTR(void, *(s32 *)((s8 *)(arg1) + (0x70))));
     }
-    heap_free((void *)(*(s32 *)((s8 *)(arg1) + (0x38))));
-    jpeg_destroy_context((void *)(*(s32 *)((s8 *)(arg1) + (0x6C))));
+    heap_free(F5_PTR(void, *(s32 *)((s8 *)(arg1) + (0x38))));
+    jpeg_destroy_context(F5_PTR(void, *(s32 *)((s8 *)(arg1) + (0x6C))));
 }
 
 void jpeg_stream_start(u8 arg0) {

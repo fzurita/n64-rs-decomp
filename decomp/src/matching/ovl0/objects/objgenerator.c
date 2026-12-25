@@ -121,7 +121,7 @@ s32 ObjGen_Handler(GameObj *obj, u16 msg, void *data) {
             if (gen->timer <= 0.0f) {
                 char name[256];
                 SpawnAltParams nm;
-                char *targets = (char *)((u32)F5_PTR_GET(gen->l3dParam, ObjGenActor)->targetsOfs + (u32)F5_PTR_GET(gen->l3dParam, ObjGenActor));
+                char *targets = F5_PTR(char, (u32)F5_PTR_GET(gen->l3dParam, ObjGenActor)->targetsOfs + F5_PTR_ADDR(F5_PTR_GET(gen->l3dParam, ObjGenActor)));
                 ObjGenActor *appear;
 
                 if (F5_PTR_GET(gen->l3dParam, ObjGenActor)->randomChoice != 0) {
@@ -149,7 +149,7 @@ s32 ObjGen_Handler(GameObj *obj, u16 msg, void *data) {
                 }
                 if (F5_PTR_GET(nm.appearObj, ObjGenActor) != NULL && Ai_IsVisible(F5_PTR_GET(nm.appearPos, Vec3f), 2.0f) == 0) {
                     F5_PTR_SET(nm.name, char, name);
-                    F5_PTR_SET(nm.l3dCloneParam, void, Actor_Find((char *)((u32)F5_PTR_GET(gen->l3dParam, ObjGenActor)->cloneOfs + (u32)F5_PTR_GET(gen->l3dParam, ObjGenActor))));
+                    F5_PTR_SET(nm.l3dCloneParam, void, Actor_Find(F5_PTR(char, (u32)F5_PTR_GET(gen->l3dParam, ObjGenActor)->cloneOfs + F5_PTR_ADDR(F5_PTR_GET(gen->l3dParam, ObjGenActor)))));
                     F5_PTR_SET(nm.killed, s32, &F5_PTR_GET(gen->l3dParam, ObjGenActor)->killed);
                     F5_PTR_SET(nm.alive, s32, &F5_PTR_GET(gen->l3dParam, ObjGenActor)->alive);
                     F5_PTR_GET(gen->l3dParam, ObjGenActor)->alive++;

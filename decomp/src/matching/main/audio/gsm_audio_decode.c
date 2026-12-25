@@ -2,9 +2,11 @@
 #include "musyx_types.h"
 #include "types.h"
 
+typedef void (*GsmDecodeSubmitFn)(s32, u32, s32, void *);
+
 typedef struct AudStream {
     u8 pad0[0x190];
-    u32 decode_submit_fn; /* fnptr: void (*)(s32, u32, s32, void *) */
+    F5_FPTR_CELL(GsmDecodeSubmitFn) decode_submit_fn;
     s32 src_buf_ptr_s32;
     u32 frame_buf_ptr_u32;
     u32 buf_size_u32;
@@ -91,7 +93,7 @@ void audio_stream_decode_pump(AudStreamU *pAudStream) {
                 }
                 if (n > 0) {
                     pAudStream->a.msg_pending_u8 = 1;
-                    GSM_DECODE_SUBMIT(pAudStream->a.decode_submit_fn, pAudStream->a.src_buf_ptr_s32 + pAudStream->a.recv_pos_u32, (u32)pAudStream->a.dst_buf_ptr_u8 + (pAudStream->a.recv_pos_u32 & 0xFF8), n, pAudStream->a.mesg_queue_id_u8);
+                    F5_FPTR_GET(pAudStream->a.decode_submit_fn, GsmDecodeSubmitFn)(pAudStream->a.src_buf_ptr_s32 + pAudStream->a.recv_pos_u32, F5_PTR_ADDR(pAudStream->a.dst_buf_ptr_u8) + (pAudStream->a.recv_pos_u32 & 0xFF8), n, pAudStream->a.mesg_queue_id_u8);
                 }
             }
         }
@@ -106,7 +108,7 @@ void audio_stream_decode_pump(AudStreamU *pAudStream) {
         if (cnt <= 0) {
             break;
         }
-        gsm_frame_bits_decode(pAudStream, (u8 *)(pAudStream->a.frame_buf_ptr_u32 + ((pAudStream->a.write_pos_u32 % pAudStream->a.buf_size_u32) >> 2) * 8));
+        gsm_frame_bits_decode(pAudStream, F5_PTR(u8, pAudStream->a.frame_buf_ptr_u32 + ((pAudStream->a.write_pos_u32 % pAudStream->a.buf_size_u32) >> 2) * 8));
         pAudStream->a.decoded_bytes_u32 = (pAudStream->a.bits_total_u32 >> 3) & ~3;
         pAudStream->a.write_pos_u32 += 0xA0;
         if (--pAudStream->a.stream_frames_hi_u16 == 0) {
@@ -116,7 +118,7 @@ void audio_stream_decode_pump(AudStreamU *pAudStream) {
     }
     if ((pAudStream->a.stream_state_u8 == 3 || pAudStream->a.stream_state_u8 == 4) && (pAudStream->a.stream_frames_hi_u16 == 0)) {
         while (pAudStream->a.write_pos_u32 - pAudStream->a.decode_base_pos_u32 < pAudStream->a.buf_size_u32 - 0xA0 && cnt > 0) {
-            bzero((u8 *)(pAudStream->a.frame_buf_ptr_u32 + ((pAudStream->a.write_pos_u32 % pAudStream->a.buf_size_u32) >> 2) * 8), 0x140);
+            bzero(F5_PTR(u8, pAudStream->a.frame_buf_ptr_u32 + ((pAudStream->a.write_pos_u32 % pAudStream->a.buf_size_u32) >> 2) * 8), 0x140);
             pAudStream->a.write_pos_u32 += 0xA0;
             cnt--;
         }
@@ -388,7 +390,7 @@ void gsm_subframes_accumulate_stage(s32 gsmHandleArg, s32 paramBlockArg1, s16 *s
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        gsm_lpc_weighting_filter(*samplePtrD, *samplePtrC, (s16 *)((u32)sampleOffsetArg), buf);
+        gsm_lpc_weighting_filter(*samplePtrD, *samplePtrC, F5_PTR(s16, sampleOffsetArg), buf);
         gsm_synthesis_filter_add(F5_PTR(void, gsmHandleArg), *samplePtrA, *samplePtrB, buf);
         samplePtrD++;
         samplePtrB++;

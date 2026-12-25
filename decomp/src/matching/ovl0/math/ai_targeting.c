@@ -1447,7 +1447,7 @@ u8 ai_check_line_of_fire_offset(AiRec *arg0, void *arg1, f32 arg2, s32 arg3, f32
     sp10.pos.x += sp10.fwd.x * arg2;
     sp10.pos.y += sp10.fwd.y * arg2;
     sp10.pos.z += sp10.fwd.z * arg2;
-    return ai_check_line_of_fire(arg0, &sp10, (AiGun *)arg3, arg4);
+    return ai_check_line_of_fire(arg0, &sp10, F5_PTR(AiGun, arg3), arg4);
 }
 
 f32 ai_get_weapon_rate_scale(void *arg0) {

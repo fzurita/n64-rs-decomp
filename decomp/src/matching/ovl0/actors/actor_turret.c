@@ -504,12 +504,12 @@ void Train_OnAiReset(GameObj *arg0, TrainAi *arg1) {
     Ai_SetMode(F5_PTR_GET(s1->ai, AiRec), F5_PTR_GET(s1->actor, TrainActor)->side);
     switch (s1->type) {
     case TRAIN_ENGINE:
-        arg1->trackingSpeed = ((TrainActor *)((u32)(g_Difficulty * 4) + (u32)F5_PTR_GET(s1->actor, TrainActor)))->u.extra.trackSpeed.f;
+        arg1->trackingSpeed = F5_PTR(TrainActor, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(s1->actor, TrainActor)))->u.extra.trackSpeed.f;
         ai_target_cone_init(F5_PTR_GET(s1->ai, AiRec),
-                           ((TrainActor *)((u32)(g_Difficulty * 4) + (u32)F5_PTR_GET(s1->actor, TrainActor)))->u.extra.cone.f,
-                           ((TrainActor *)((u32)(g_Difficulty * 4) + (u32)F5_PTR_GET(s1->actor, TrainActor)))->u.extra.range.f,
-                           ((TrainActor *)((u32)(g_Difficulty * 4) + (u32)F5_PTR_GET(s1->actor, TrainActor)))->u.extra.playerCone,
-                           ((TrainActor *)((u32)(g_Difficulty * 4) + (u32)F5_PTR_GET(s1->actor, TrainActor)))->u.extra.playerRange);
+                           F5_PTR(TrainActor, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(s1->actor, TrainActor)))->u.extra.cone.f,
+                           F5_PTR(TrainActor, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(s1->actor, TrainActor)))->u.extra.range.f,
+                           F5_PTR(TrainActor, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(s1->actor, TrainActor)))->u.extra.playerCone,
+                           F5_PTR(TrainActor, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(s1->actor, TrainActor)))->u.extra.playerRange);
         ai_set_weapon_slot(F5_PTR_GET(s1->ai, AiRec), s2->u.extra.gunPeriod, s2->u.extra.gunPause, s2->u.extra.gunShots, s2->u.extra.gunVariance, Train_AimGun_A, 0,
                            g_TrainGuns[s1->type].speed[0], 15.0f, 0.0f);
         ai_set_weapon_slot(F5_PTR_GET(s1->ai, AiRec), s2->u.extra.gunPeriod, s2->u.extra.gunPause, s2->u.extra.gunShots, s2->u.extra.gunVariance, Train_AimGun_B, 1,
@@ -521,12 +521,12 @@ void Train_OnAiReset(GameObj *arg0, TrainAi *arg1) {
         g_TrainSpeechTimeA = 0.0f;
         break;
     case TRAIN_DEFENSE:
-        arg1->trackingSpeed = ((TrainActor *)((u32)(g_Difficulty * 4) + (u32)F5_PTR_GET(s1->actor, TrainActor)))->u.extra.trackSpeed.f;
+        arg1->trackingSpeed = F5_PTR(TrainActor, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(s1->actor, TrainActor)))->u.extra.trackSpeed.f;
         ai_target_cone_init(F5_PTR_GET(s1->ai, AiRec),
-                           ((TrainActor *)((u32)(g_Difficulty * 4) + (u32)F5_PTR_GET(s1->actor, TrainActor)))->u.extra.cone.f,
-                           ((TrainActor *)((u32)(g_Difficulty * 4) + (u32)F5_PTR_GET(s1->actor, TrainActor)))->u.extra.range.f,
-                           ((TrainActor *)((u32)(g_Difficulty * 4) + (u32)F5_PTR_GET(s1->actor, TrainActor)))->u.extra.playerCone,
-                           ((TrainActor *)((u32)(g_Difficulty * 4) + (u32)F5_PTR_GET(s1->actor, TrainActor)))->u.extra.playerRange);
+                           F5_PTR(TrainActor, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(s1->actor, TrainActor)))->u.extra.cone.f,
+                           F5_PTR(TrainActor, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(s1->actor, TrainActor)))->u.extra.range.f,
+                           F5_PTR(TrainActor, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(s1->actor, TrainActor)))->u.extra.playerCone,
+                           F5_PTR(TrainActor, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(s1->actor, TrainActor)))->u.extra.playerRange);
         ai_set_weapon_slot(F5_PTR_GET(s1->ai, AiRec), s2->u.extra.gunPeriod, s2->u.extra.gunPause, s2->u.extra.gunShots, s2->u.extra.gunVariance, Train_AimGunCallback0, 0,
                            g_TrainGuns[s1->type].speed[0], 15.0f, 0.0f);
         ai_set_weapon_slot(F5_PTR_GET(s1->ai, AiRec), s2->u.extra.gunPeriod, s2->u.extra.gunPause, s2->u.extra.gunShots, s2->u.extra.gunVariance, Train_AimGunCallback1, 1,
@@ -558,7 +558,7 @@ s32 Train_AimGun_A(GameObj *arg0, s32 arg1) {
             s2->flash.i[0] = 0;
         }
     }
-    temp_f2 = ((TrainActor *)((u32)(g_Difficulty * 4) + (u32)F5_PTR_GET(s0->actor, TrainActor)))->u.extra.aimTurn;
+    temp_f2 = F5_PTR(TrainActor, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(s0->actor, TrainActor)))->u.extra.aimTurn;
     if (temp_f2 != 0.0f) {
         ai_turn_toward_lead_target(F5_PTR_GET(s0->ai, AiRec), &sp28, g_TrainGuns[s0->type].speed[0], temp_f2);
     }
@@ -581,7 +581,7 @@ s32 Train_AimGun_B(GameObj *arg0, s32 arg1) {
         ai_set_weapon_sub_delay(F5_PTR_GET(s1->ai, AiRec), 1.0f / 30.0f, 1);
         s2->flash.i[1] = 0;
     }
-    f = ((TrainActor *)((u32)(g_Difficulty * 4) + (u32)F5_PTR_GET(s1->actor, TrainActor)))->u.extra.aimTurn;
+    f = F5_PTR(TrainActor, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(s1->actor, TrainActor)))->u.extra.aimTurn;
     if (f != 0.0f) {
         ai_turn_toward_lead_target(F5_PTR_GET(s1->ai, AiRec), &sp28, g_TrainGuns[s1->type].speed[1], f);
     }
@@ -635,7 +635,7 @@ s32 Train_AimGun_D(GameObj *arg0, s32 arg1, s32 arg2) {
 
     hob_inst_get_hardpoint(F5_PTR_GET(s3->inst, ModelInst), arg2 == 0 ? "a" : "b", 0, &b0, &b2, 0);
     hob_inst_get_hardpoint(F5_PTR_GET(s3->inst, ModelInst), arg2 == 0 ? "a" : "b", 1, &b1, &b2, 1);
-    lead = ((TrainActor *)((u32)(g_Difficulty * 4) + (u32)F5_PTR_GET(s3->actor, TrainActor)))->u.extra.aimTurn;
+    lead = F5_PTR(TrainActor, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(s3->actor, TrainActor)))->u.extra.aimTurn;
     if (lead != 0.0f) {
         ai_turn_toward_lead_target(F5_PTR_GET(s3->ai, AiRec), &b0, g_TrainGuns[s3->type].speed[arg2], lead);
         ai_turn_toward_lead_target(F5_PTR_GET(s3->ai, AiRec), &b1, g_TrainGuns[s3->type].speed[arg2], lead);
@@ -680,7 +680,7 @@ s32 Train_AimGun_E(GameObj *arg0) {
     s0->body.fwd.y = -s0->body.fwd.y;
     s0->body.fwd.z = -s0->body.fwd.z;
     hob_inst_get_hardpoint(F5_PTR_GET(s0->inst, ModelInst), "c", s0->heavyBarrel, &sp28, 0, 0);
-    f = ((TrainActor *)((u32)(g_Difficulty * 4) + (u32)F5_PTR_GET(s0->actor, TrainActor)))->u.extra.aimTurn;
+    f = F5_PTR(TrainActor, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(s0->actor, TrainActor)))->u.extra.aimTurn;
     if (f != 0.0f) {
         ai_turn_toward_lead_target(F5_PTR_GET(s0->ai, AiRec), &sp28, g_TrainGuns[s0->type].speed[2], f);
     }
@@ -722,7 +722,7 @@ void Train_UpdateFollow(TrainVars *arg0, f32 arg1) {
                 if (i == 0) {
                     res = ai_is_target_in_alt_cone(F5_PTR_GET(arg0->ai, AiRec));
                 } else if (i == 1) {
-                    TrainActor *p = (TrainActor *)((u32)(g_Difficulty * 4) + (u32)F5_PTR_GET(arg0->actor, TrainActor));
+                    TrainActor *p = F5_PTR(TrainActor, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(arg0->actor, TrainActor)));
                     res = Ai_TargetInCone(F5_PTR_GET(arg0->ai, AiRec), p->u.extra.rearFireCone, p->u.extra.rearFireRange);
                 }
                 break;
@@ -732,7 +732,7 @@ void Train_UpdateFollow(TrainVars *arg0, f32 arg1) {
                 } else {
                     TrainActor *p;
                     savedDir = arg0->body.fwd;
-                    p = (TrainActor *)((u32)(g_Difficulty * 4) + (u32)F5_PTR_GET(arg0->actor, TrainActor));
+                    p = F5_PTR(TrainActor, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(arg0->actor, TrainActor)));
                     arg0->body.fwd.x = -arg0->body.fwd.x;
                     arg0->body.fwd.y = -arg0->body.fwd.y;
                     arg0->body.fwd.z = -arg0->body.fwd.z;
@@ -770,7 +770,7 @@ void Train_UpdateFollow(TrainVars *arg0, f32 arg1) {
         if (s5->heavyStarted == 0) {
             TrainActor *p;
             s5->heavyStarted = 1;
-            p = (TrainActor *)((u32)(g_Difficulty * 4) + (u32)F5_PTR_GET(arg0->actor, TrainActor));
+            p = F5_PTR(TrainActor, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(arg0->actor, TrainActor)));
             ai_target_cone_init(F5_PTR_GET(arg0->ai, AiRec), 180.0f, p->u.extra.range.f, p->u.extra.playerCone, p->u.extra.playerRange);
             TexAnim_Play(arg0->hatchAnimId, 5000.0f, 0);
             arg0->hatchTicks = 0;
@@ -870,7 +870,7 @@ void Train_UpdateMove_B(TrainVars *arg0, f32 arg1) {
                 arg0->yaw.f[i] = 0.0f;
                 {
                     f32 val = SignedAnglePitch(&g_train_forward, &dir);
-                    TrainVars *op = (TrainVars *)((u32)((u8 *)arg0 + i * 4) | ((((u32)((u8 *)arg0 + i * 4)) << 1) & 1U));
+                    TrainVars *op = F5_PTR(TrainVars, F5_PTR_ADDR((u8 *)arg0 + i * 4) | ((F5_PTR_ADDR((u8 *)arg0 + i * 4) << 1) & 1U));
                     op->pitch.f[0] = val;
                     if (val > g_TrainAim[arg0->type].pitchMax[i]) {
                         op->pitch.f[0] = g_TrainAim[arg0->type].pitchMax[i];
@@ -989,7 +989,7 @@ void Train_UpdateMove_A(TrainVars *arg0, f32 arg1) {
                 arg0->body.fwd.y = -arg0->body.fwd.y;
                 arg0->body.fwd.z = -arg0->body.fwd.z;
                 if (ai_has_valid_target(F5_PTR_GET(arg0->ai, AiRec)) == 1) {
-                    TrainActor *p = (TrainActor *)((u32)(g_Difficulty * 4) + (u32)F5_PTR_GET(arg0->actor, TrainActor));
+                    TrainActor *p = F5_PTR(TrainActor, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(arg0->actor, TrainActor)));
                     hasTarget = (Ai_TargetInCone(F5_PTR_GET(arg0->ai, AiRec), p->u.extra.rearCone, p->u.extra.rearRange) == 1);
                 }
                 arg0->body.fwd = dir;
@@ -1509,7 +1509,7 @@ s32 Train_Handler(GameObj *obj, u16 msg, void *data) {
             user->rollRate = 1.0f;
             user->turnSoundOn = 0;
             user->engineSoundOn = 0;
-            pathName = (u8 *)(a->pathNameOfs + (u32)a);
+            pathName = F5_PTR(u8, a->pathNameOfs + F5_PTR_ADDR(a));
             if (*pathName != '-') {
                 ai_path_attach_ex(F5_PTR_GET(train->ai, AiRec), Actor_Find(pathName), user->moveSpeed, F5_PTR_GET(train->actor, TrainActor)->pathStart, F5_PTR_GET(train->actor, TrainActor)->pathLiftDist, F5_PTR_GET(train->actor, TrainActor)->pathLiftRoll, 0.0f);
                 ai_path_update_flags(F5_PTR_GET(train->ai, AiRec), 3, 0);

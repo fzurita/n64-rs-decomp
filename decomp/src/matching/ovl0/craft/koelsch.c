@@ -446,7 +446,7 @@ void Naboo_FireLasers(LaserArg *arg0, s32 arg1, Vec3f *arg2) {
     NabooFireSlot *c = (NabooFireSlot *)&g_PlayerCraftVars[arg0->craft_idx];
     f32 ang;
 
-    hob_inst_get_hardpoint((void *)c->model, "a_b", arg1 & 1, &mat, 0, 0);
+    hob_inst_get_hardpoint(F5_PTR(void, c->model), "a_b", arg1 & 1, &mat, 0, 0);
     if (F5_PTR_GET(g_Viewports[arg0->craft_idx].cam, CamMode)->mode == 3) {
         FF_PlayEffect(&mat, &g_koelsch_cockpit_gun_offsets[arg1 & 1], c);
     }

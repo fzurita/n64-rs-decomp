@@ -5,7 +5,8 @@
 extern s16 sndSintab[1024];
 extern s32 last_rnd;
 extern void (*global_alloc_fptr_w)(void *, s32);
-extern s32 msx_hw_hooks_freeFn;
+typedef void (*SalVoidCb)(void);
+extern F5_FPTR_CELL(SalVoidCb) msx_hw_hooks_freeFn;
 
 extern u32 synthGetTicksPerSec(SYNTH_VOICE *);
 s32 sndRand(void);
@@ -44,7 +45,7 @@ void salMalloc(void *p) {
 }
 
 void salFree(void) {
-    SAL_CALL_VOID_CB(msx_hw_hooks_freeFn);
+    F5_FPTR_GET(msx_hw_hooks_freeFn, SalVoidCb)();
 }
 
 #pragma pack(push, 4)

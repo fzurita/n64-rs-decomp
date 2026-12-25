@@ -2535,7 +2535,7 @@ void Camera_StartCutscene(s32 arg0, char *arg1) {
         camera_clamp_above_terrain(cam);
         cam->respawnTimer = actor->duration;
 
-        targetName = (u8 *)(actor->targetOff + (u32)actor);
+        targetName = F5_PTR(u8, actor->targetOff + F5_PTR_ADDR(actor));
         if (*targetName != '-') {
             CutsceneActor *tgt = Actor_Find((char *)targetName);
             if (tgt != NULL) {
@@ -2578,7 +2578,7 @@ void Camera_Respawn(s32 arg0, u8 *arg1) {
     }
     if (arg1 != NULL) {
         ScriptObj *sc = Actor_Find(arg1);
-        u8 *nextName = (u8 *)((u32)sc->nameOff + (u32)sc);
+        u8 *nextName = F5_PTR(u8, (u32)sc->nameOff + F5_PTR_ADDR(sc));
         if (*nextName != '-' && *nextName != 0) {
             ScriptObj *target = Actor_Find(nextName);
             u16 type = target->type;
@@ -2700,7 +2700,7 @@ void Camera_RenderViews(void) {
 }
 
 void Camera_Setup(s32 arg0, s32 arg1, s32 arg2) {
-    Camera_SetupForCraft(F5_PTR_GET(g_CraftCameraTables[arg1], void), arg0, (void *)arg2, 0.046875f, g_Players[arg0].savedCamId);
+    Camera_SetupForCraft(F5_PTR_GET(g_CraftCameraTables[arg1], void), arg0, F5_PTR(void, arg2), 0.046875f, g_Players[arg0].savedCamId);
 }
 
 void Camera_ApplyView(s32 arg0, void *arg1) {
@@ -2709,7 +2709,7 @@ void Camera_ApplyView(s32 arg0, void *arg1) {
     } else {
         F5_PTR_SET(g_Viewports[*(s32 *)((s8 *)(arg1) + 0xC)].cam, Camera, arg1);
     }
-    hal_MtxInverse((void *)(arg0 + 0x2C), (unsigned char *)(arg1) + 0x28);
+    hal_MtxInverse(F5_PTR(void, arg0 + 0x2C), (unsigned char *)(arg1) + 0x28);
 }
 
 void Camera_SetPosEuler(void *arg0, Vec3Raw *arg1, Vec3Raw *arg2) {

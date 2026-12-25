@@ -471,8 +471,8 @@ void Convoy_OnAiReset(GameObj *arg0) {
     Ai_InitHealth(F5_PTR_GET(s->ai, void), F5_PTR_GET(s->cfg, Cfg)->f6C, F5_PTR_GET(s->cfg, Cfg));
     Ai_SetMode(F5_PTR_GET(s->ai, void), F5_PTR_GET(s->cfg, Cfg)->fA8);
 
-    s->fD4 = *(f32 *)((u32)(g_Difficulty * 4) + (u32)F5_PTR_GET(s->cfg, Cfg) + 0xC0);
-    dcfg = (Cfg *)((u32)(g_Difficulty * 4) + (u32)F5_PTR_GET(s->cfg, Cfg));
+    s->fD4 = *F5_PTR(f32, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(s->cfg, Cfg)) + 0xC0);
+    dcfg = F5_PTR(Cfg, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(s->cfg, Cfg)));
     ai_target_cone_init(F5_PTR_GET(s->ai, void), dcfg->fB8, dcfg->fBC, dcfg->fC4, dcfg->fC8);
 
     switch (s->type) {
@@ -496,7 +496,7 @@ s32 Convoy_AimGun_A(AiWrap *arg0) {
     f32 val;
 
     hob_inst_get_hardpoint(obj->model, "a", 0, &mat, 0, 0);
-    val = *(f32 *)((u32)(g_Difficulty * 4) + (u32)F5_PTR_GET(obj->cfg, AiCfg) + 0xDC);
+    val = *F5_PTR(f32, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(obj->cfg, AiCfg)) + 0xDC);
     if (val != 0.0f) {
         ai_turn_toward_lead_target(F5_PTR_GET(obj->ai, void), &mat, g_ConvoyGuns[obj->kind].fC, val);
     }
@@ -515,7 +515,7 @@ s32 Convoy_AimGun_B(AiWrap *arg0) {
     f32 val;
 
     hob_inst_get_hardpoint(obj->model, "a", 0, &mat, 0, 0);
-    val = *(f32 *)((u32)(g_Difficulty * 4) + (u32)F5_PTR_GET(obj->cfg, AiCfg) + 0xDC);
+    val = *F5_PTR(f32, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(obj->cfg, AiCfg)) + 0xDC);
     if (val != 0.0f) {
         ai_turn_toward_lead_target(F5_PTR_GET(obj->ai, void), &mat, g_ConvoyGuns[obj->kind].fC, val);
     }
@@ -537,7 +537,7 @@ s32 Convoy_AimGun_C(ConvoyDualGunObj *arg0) {
 
     hob_inst_get_hardpoint(obj->model, "a_b", 0, &mat0, &mat2, 0);
     hob_inst_get_hardpoint(obj->model, "a_b", 1, &mat1, &mat2, 1);
-    val = *(f32 *)((u32)(g_Difficulty * 4) + (u32)F5_PTR_GET(obj->cfg, void) + 0xDC);
+    val = *F5_PTR(f32, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(obj->cfg, void)) + 0xDC);
     if (val != 0.0f) {
         ai_turn_toward_lead_target(F5_PTR_GET(obj->ai, void), &mat0, g_convoy_gun_c_params.fC, val);
         ai_turn_toward_lead_target(F5_PTR_GET(obj->ai, void), &mat1, g_convoy_gun_c_params.fC, val);
@@ -558,7 +558,7 @@ s32 Convoy_AimGun_D(AiWrap *arg0) {
     f32 val;
 
     hob_inst_get_hardpoint(obj->model, "a", 0, &mat, 0, 0);
-    val = *(f32 *)((u32)(g_Difficulty * 4) + (u32)F5_PTR_GET(obj->cfg, AiCfg) + 0xDC);
+    val = *F5_PTR(f32, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(obj->cfg, AiCfg)) + 0xDC);
     if (val != 0.0f) {
         ai_turn_toward_lead_target(F5_PTR_GET(obj->ai, void), &mat, g_ConvoyGuns[obj->kind].fC, val);
     }
@@ -921,7 +921,7 @@ s32 Convoy_Handler(ConvoyGameObj *obj, u16 msg, void *data) {
             block = F5_PTR_GET(F5_PTR_GET(convoy->ai, AiRec)->vars, ConvoyAi);
             block->turnSoundOn = 0;
             convoy->engineOn = 0;
-            pathName = (u8 *)(a->pathNameOfs + (u32)a);
+            pathName = F5_PTR(u8, a->pathNameOfs + F5_PTR_ADDR(a));
             if (*pathName != '-') {
                 ai_path_attach_ex(F5_PTR_GET(convoy->ai, AiRec), Actor_Find(pathName), convoy->moveSpeed, F5_PTR_GET(convoy->actor, CraftActor)->pathStart, F5_PTR_GET(convoy->actor, CraftActor)->liftDist, F5_PTR_GET(convoy->actor, CraftActor)->liftRoll, 0.0f);
                 ai_path_set_hover_height(F5_PTR_GET(convoy->ai, AiRec), F5_PTR_GET(convoy->actor, CraftActor)->pathA0);

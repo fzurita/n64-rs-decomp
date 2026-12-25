@@ -288,7 +288,7 @@ s32 Yacht_Handler(GameObj *arg0, u16 arg1, void *arg2) {
             yacht->pos.x = a->pos.x;
             yacht->pos.y = a->pos.y;
             yacht->pos.z = a->pos.z;
-            pathName = (u8 *)((u32)a->path_off + (u32)a);
+            pathName = F5_PTR(u8, (u32)a->path_off + F5_PTR_ADDR(a));
         } else {
             a = F5_PTR_GET(alt->cloneParam, YachtActor);
             F5_PTR_SET(yacht->actor, YachtActor, a);

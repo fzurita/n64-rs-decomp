@@ -448,7 +448,7 @@ void T16_FireLasers(s32 *arg0, s32 arg1) {
     CraftVarsInit *c = &g_PlayerCraftVars[*arg0];
     u16 id;
 
-    hob_inst_get_hardpoint((void *)c->model, "a_b", arg1 & 1, &mat, 0, 0);
+    hob_inst_get_hardpoint(F5_PTR(void, c->model), "a_b", arg1 & 1, &mat, 0, 0);
     id = weapon_fire_projectile(0, c->objId, &mat, &g_t16_laser_params, 1, 12.5f, c->damageScale);
     msg.f0 = 1;
     msg.f18 = 0.7f;

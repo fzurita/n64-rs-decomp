@@ -1495,7 +1495,7 @@ void Devastator_OnTurretAiReset(void *arg0, s32 arg1, s32 arg2) {
 
     temp_s0 = F5_PTR_LOAD((s8 *)(arg0) + (4), s32);
     (*(s8 *)((s8 *)(F5_PTR_LOAD((s8 *)(temp_s0) + (0x34), s32)) + (0x1A7))) = 1;
-    Ai_InitHealth(F5_PTR_LOAD((s8 *)(temp_s0) + (0x34), s32), (void *)(arg2 + 0x34), 0);
+    Ai_InitHealth(F5_PTR_LOAD((s8 *)(temp_s0) + (0x34), s32), F5_PTR(void, arg2 + 0x34), 0);
     Ai_SetMode(F5_PTR_LOAD((s8 *)(temp_s0) + (0x34), s32), 1);
     (*(s16 *)((s8 *)(temp_s0) + (0x7C))) = 0;
 }

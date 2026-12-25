@@ -399,7 +399,7 @@ s32 Tie_AimGun(GameObj *arg0, s32 arg1) {
         } else {
             hob_inst_get_hardpoint(sv->model, "a_b", 1, &m0, NULL, 0);
         }
-        msg.shotTurn = *(f32 *)((u32)(g_Difficulty * 4) + (u32)sv->cfg + 0xE0);
+        msg.shotTurn = *F5_PTR(f32, (u32)(g_Difficulty * 4) + (u32)sv->cfg + 0xE0);
         if (ai_check_line_of_fire(F5_PTR_GET(sv->ai, void), &m0, NULL, NULL) == 1) {
             actor_send_msg(ai_fire_projectile(F5_PTR_GET(sv->ai, void), 4, &m0, &kTieSpread, 1, 10.0f, -1.0f), 0xA, &msg);
             sndAddEmitter(NULL, sv, &sv->vel, 10.0f, 0.4f, 0, 0xA, 0x6E, 0x3C);
@@ -414,7 +414,7 @@ s32 Tie_AimGun(GameObj *arg0, s32 arg1) {
             hob_inst_get_hardpoint(sv->model, "c_d", 0, &m0, &tmp, 0);
             hob_inst_get_hardpoint(sv->model, "c_d", 1, &m1, &tmp, 1);
         }
-        msg.shotTurn = *(f32 *)((u32)(g_Difficulty * 4) + (u32)sv->cfg + 0xE0);
+        msg.shotTurn = *F5_PTR(f32, (u32)(g_Difficulty * 4) + (u32)sv->cfg + 0xE0);
         if (ai_check_line_of_fire(F5_PTR_GET(sv->ai, void), &m0, NULL, NULL) == 1) {
             actor_send_msg(ai_fire_projectile(F5_PTR_GET(sv->ai, void), 4, &m0, &kTieSpread, 1, 10.0f, -1.0f), 0xA, &msg);
             actor_send_msg(ai_fire_projectile(F5_PTR_GET(sv->ai, void), 4, &m1, &kTieSpread, 1, 10.0f, -1.0f), 0xA, &msg);
@@ -480,7 +480,7 @@ void Tie_UpdateGuns(AiObj *arg0, f32 arg1) {
         arg0->timer -= arg1;
         if (arg0->timer <= 0.0f) {
             s32 *base = F5_PTR_GET(arg0->cfg, AiCfg)->ammo;
-            s32 *ammo = (s32 *)((u32)(g_Difficulty * 4) + (u32)base);
+            s32 *ammo = F5_PTR(s32, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(base));
             if (*ammo > 0) {
                 (*ammo)--;
                 arg0->timer = arg0->reload;
@@ -658,12 +658,12 @@ s32 AiMove_SetFlags(TieGameObj *arg0, u16 arg1, void *arg2) {
             tie->body.pos.x = a->pos.x;
             tie->body.pos.y = a->pos.y;
             tie->body.pos.z = a->pos.z;
-            pathName = (u8 *)((u32)a->path_off + (u32)a);
+            pathName = F5_PTR(u8, (u32)a->path_off + F5_PTR_ADDR(a));
         } else if (F5_PTR_GET(alt->appearObj, AppearObj)->noHealth == 3) {
             tie->body.pos = *F5_PTR_GET(alt->appearPos, Vec3f);
             pathName = F5_PTR_GET(alt->name, u8);
         } else {
-            pathName = (u8 *)((u32)a->path_off + (u32)a);
+            pathName = F5_PTR(u8, (u32)a->path_off + F5_PTR_ADDR(a));
             if (pathName != NULL && pathName[0] == '+') {
                 tie->body.pos = *F5_PTR_GET(alt->appearPos, Vec3f);
             } else {
@@ -692,7 +692,7 @@ s32 AiMove_SetFlags(TieGameObj *arg0, u16 arg1, void *arg2) {
         if (pathName[0] == '+') {
             u16 flags = 0;
             AiMove_StartFollow(F5_PTR_GET(tie->ai, void), pathName + 1,
-                               *(f32 *)((u32)(g_Difficulty * 4) + (u32)F5_PTR_GET(tie->actor, TieActor) + 0x90),
+                               *F5_PTR(f32, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(tie->actor, TieActor)) + 0x90),
                                F5_PTR_GET(tie->actor, TieActor)->follow_b0, F5_PTR_GET(tie->actor, TieActor)->follow_ac);
             if (F5_PTR_GET(tie->actor, TieActor)->followFlag40 != 0) {
                 flags |= 0x40;
@@ -704,7 +704,7 @@ s32 AiMove_SetFlags(TieGameObj *arg0, u16 arg1, void *arg2) {
             start_tie_sfx(tie, variant);
         } else if (pathName[0] != '-') {
             ai_path_attach_ex(F5_PTR_GET(tie->ai, void), Actor_Find(pathName),
-                               *(f32 *)((u32)(g_Difficulty * 4) + (u32)F5_PTR_GET(tie->actor, TieActor) + 0x90),
+                               *F5_PTR(f32, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(tie->actor, TieActor)) + 0x90),
                                F5_PTR_GET(tie->actor, TieActor)->pathStart, F5_PTR_GET(tie->actor, TieActor)->liftDist, F5_PTR_GET(tie->actor, TieActor)->liftRoll, 2.0f);
             ai_path_set_turbulence(F5_PTR_GET(tie->ai, void), F5_PTR_GET(tie->actor, TieActor)->speedVariance, 2.0f, 10.0f);
             start_tie_sfx(tie, variant);
@@ -981,7 +981,7 @@ void Tie_OnAiReset(void *arg0) {
     tie->bombing = 0;
     tie->resetFlags = 0;
     Ai_InitHealth(F5_PTR_GET(tie->ai, void), &F5_PTR_GET(tie->actor, TieActor)->health, F5_PTR_GET(tie->actor, TieActor));
-    diff_actor = (TieActor *)((s32)g_Difficulty * 4 + (u32)actor);
+    diff_actor = F5_PTR(TieActor, (s32)g_Difficulty * 4 + F5_PTR_ADDR(actor));
     ai_target_cone_init(F5_PTR_GET(tie->ai, void), diff_actor->cone, diff_actor->range, diff_actor->playerCone, diff_actor->playerRange);
     Ai_SetMode(F5_PTR_GET(tie->ai, void), F5_PTR_GET(tie->actor, TieActor)->side);
     ai_set_weapon_slot(F5_PTR_GET(tie->ai, void), actor->gunPeriod, actor->gunPause, actor->gunShots, actor->gunVariance, &Tie_AimGun, 0, 10.0f, 15.0f, 0.0f);

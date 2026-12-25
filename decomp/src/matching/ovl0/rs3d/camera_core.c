@@ -262,7 +262,7 @@ void Speeder_Update(SpeederVars *arg0, f32 arg1) {
     u16 target;
     CraftSlot *cv = &g_PlayerCraftVars[arg0->player];
 
-    if ((*(u16 *)((u32)g_PlayerCraftVars + (u32)(cv->player * 0x2A0) + 0x180) & 1) != 0) {
+    if ((*(u16 *)((u8 *)g_PlayerCraftVars + (u32)(cv->player * 0x2A0) + 0x180) & 1) != 0) {
         if (cv->refire_timer > 0.0f) {
             cv->refire_timer -= arg1;
         } else if ((g_PadStates[arg0->player].buttons & g_CtrlBindings[arg0->player][13]) != 0) {

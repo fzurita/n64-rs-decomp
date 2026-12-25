@@ -1321,7 +1321,7 @@ void Bridge_InitFonts(s32 unused0) {
         mark = Font_GetLayer(0, (base) + 2); \
         { \
             u8 medal = g_GameState[(markIndex) + 0xC]; \
-            u16 *t0 = F5_PTR_GET(mark->tiles, u16); u16 *t = (u16 *)((u32)t0 | (((u32)medal << 1) & 1U)); t0[0] = (medal != 0) ? (t[1] = Font_GetAlphaMaterial(0, medal + 1)) : (t[1] = 0xFFFF); \
+            u16 *t0 = F5_PTR_GET(mark->tiles, u16); u16 *t = F5_PTR(u16, F5_PTR_ADDR(t0) | (((u32)medal << 1) & 1U)); t0[0] = (medal != 0) ? (t[1] = Font_GetAlphaMaterial(0, medal + 1)) : (t[1] = 0xFFFF); \
         } \
         do { do { do { do { do { do { if (((u32)mark << 1) & 1U) mark = (FontLayer *)0; } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); \
         F5_PTR_GET(mark->positions, s16)[0] = left - 2; \
@@ -1344,8 +1344,8 @@ void Bridge_SetHighlight(u8 index, u8 slot, f32 alpha) {
     u8 a;
     u8 arrowL = index != 0;
     u8 arrowR = (g_BridgeUnlockMask & (1 << (index + 1))) != 0;
-    BRIDGE_PLACE_HIGHLIGHT(FontFade_GetFront((void *)g_BridgeTitleFade), 4, index, arrowL, arrowR, alpha)
-    BRIDGE_PLACE_HIGHLIGHT(FontFade_GetBack((void *)g_BridgeTitleFade), 7, (u8)slot, arrowL, arrowR, alpha)
+    BRIDGE_PLACE_HIGHLIGHT(FontFade_GetFront(F5_PTR(void, g_BridgeTitleFade)), 4, index, arrowL, arrowR, alpha)
+    BRIDGE_PLACE_HIGHLIGHT(FontFade_GetBack(F5_PTR(void, g_BridgeTitleFade)), 7, (u8)slot, arrowL, arrowR, alpha)
 }
 
 void Bridge_Shutdown(void) {

@@ -1000,7 +1000,7 @@ void FontGlow_Start(TextBox *arg0, s32 arg1, u8 arg2) {
     F5_PTR_SET(layer->tiles, void, F5_PTR_GET(font->materialPool, u8) + font->maxChars * layer_id * 2);
     Font_Layout(font_id, layer, font->maxChars, arg1, x, y);
     if (font->pool != 0) {
-        LayerPool_SetVisible((void *)font->pool, F5_PTR_GET(font->layers[layer_id], FontStartLayer), layer->cols != 0);
+        LayerPool_SetVisible(F5_PTR(void, font->pool), F5_PTR_GET(font->layers[layer_id], FontStartLayer), layer->cols != 0);
     }
     if (font->hasSolid == 0) {
         layer->flags |= 1;
@@ -1009,7 +1009,7 @@ void FontGlow_Start(TextBox *arg0, s32 arg1, u8 arg2) {
     font->pos[layer_id].y = y;
     {
         FontStartLayer *layer2 = F5_PTR_GET(((FontStartInfo *)F5_PTR_GET(g_Fonts[arg0->font], Font))->layers[arg0->layer], FontStartLayer);
-        LayerPool_SetVisible((void *)arg0->pool, layer2, 0);
+        LayerPool_SetVisible(F5_PTR(void, arg0->pool), layer2, 0);
         arg0->total = layer2->cols;
         arg0->started = 1;
     }

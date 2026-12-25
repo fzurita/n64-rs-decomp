@@ -122,7 +122,7 @@ LayerPoolAlloc *LayerPool_Create(s16 arg0) {
 }
 
 void ui_layer_list_destroy(s32 *arg0) {
-    heap_free((void *)*arg0);
+    heap_free(F5_PTR(void, *arg0));
     heap_free(arg0);
 }
 
@@ -151,8 +151,8 @@ void LayerPool_SetPriority(LayerIdTable *arg0, s32 arg1, u8 arg2) {
     for (i = 0; i < arg0->count; i++) {
         if (F5_PTR_GET(arg0->entries, LayerIdItem)[i].id == arg1) {
             u8 vis = F5_PTR_GET(arg0->entries, LayerIdItem)[i].visible;
-            ui_layer_list_remove((LayerPool *)arg0, (void *)arg1);
-            ui_layer_list_insert_sorted((LayerPool *)arg0, (void *)arg1, arg2);
+            ui_layer_list_remove((LayerPool *)arg0, F5_PTR(void, arg1));
+            ui_layer_list_insert_sorted((LayerPool *)arg0, F5_PTR(void, arg1), arg2);
             for (i = 0; i < arg0->count; i++) {
                 if (F5_PTR_GET(arg0->entries, LayerIdItem)[i].id == arg1) {
                     F5_PTR_GET(arg0->entries, LayerIdItem)[i].visible = vis;

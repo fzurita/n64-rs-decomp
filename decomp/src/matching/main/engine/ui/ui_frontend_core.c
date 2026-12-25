@@ -97,7 +97,7 @@ u16 TexAnim_Load(char *matName, char *resName) {
     ta->numFrames = 0;
     end = (u8 *)data + size;
     while ((u32)(end - (u8 *)rec) > 0x10) {
-        rec = (BitmapRes *)(((u32)((u8 *)rec + rec->size) + 7) & ~3);
+        rec = F5_PTR(BitmapRes, (F5_PTR_ADDR((u8 *)rec + rec->size) + 7) & ~3);
         ta->numFrames++;
     }
     ta->tex = heap_alloc(ta->numFrames * lock.bufferSize + 0x14, 0);
@@ -108,7 +108,7 @@ u16 TexAnim_Load(char *matName, char *resName) {
         tex_hdr_relocate(&rec->hdr, &rec->hdr);
         dst = (u8 *)ta->tex + (lock.bufferSize * i + 0x14);
         hal_TexAnimConvertFrame(ta->tex, &dst, &rec->hdr, rec->palette);
-        rec = (BitmapRes *)(((u32)((u8 *)rec + rec->size) + 7) & ~3);
+        rec = F5_PTR(BitmapRes, (F5_PTR_ADDR((u8 *)rec + rec->size) + 7) & ~3);
     }
     heap_free(data);
     return slot;

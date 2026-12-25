@@ -1426,7 +1426,7 @@ void dl_cached_obj_patch_buffers(CachedMeshObj *arg0) {
         i = 0;
         while (p2 != NULL || p1 != NULL) {
             u32 entry = pt->data[i++];
-            u32 *cmd = (u32 *)((entry & 0xFFFFFF) | 0x80000000U);
+            u32 *cmd = F5_PTR(u32, (entry & 0xFFFFFF) | 0x80000000U);
             switch (entry >> 24) {
             case DL_PATCH_VTX:
                 cmd[1] = (u32)p2->data;
@@ -1678,7 +1678,7 @@ s32 ring_cursor_zeroer(void) {
     cblift_guarded_deref_host();
     dl_segment_count = 0;
     child_link_frame_count = 0;
-    F5_PTR_SET(ring_write_cursor, FixedMtx, (FixedMtx *)((HalCtxFb *)&coldtbl_ptr)->f88[((HalCtxFb *)&coldtbl_ptr)->f61]);
+    F5_PTR_SET(ring_write_cursor, FixedMtx, F5_PTR(FixedMtx, ((HalCtxFb *)&coldtbl_ptr)->f88[((HalCtxFb *)&coldtbl_ptr)->f61]));
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 0x40; j++) {
             F5_PTR_SET(g_dl_seg_buckets[i].split.trans[j], void, NULL);
@@ -2466,15 +2466,15 @@ void stamp_bucket_writer(MeshGroupObj *obj, Mat34 *mat, s32 arg2, u8 *arg3, u8 *
                     u16 vIdx;
                     s32 z;
                     *arg4 = 1;
-                    vIdx = *(u16 *)((p->u.off & 0xFC) + (u32)p);
+                    vIdx = *F5_PTR(u16, (p->u.off & 0xFC) + F5_PTR_ADDR(p));
                     if (obj->flags & 1) {
-                        Vec3f *v = (Vec3f *)((vIdx * 0xC) + (u32)F5_PTR_GET(obj->verts, void));
+                        Vec3f *v = F5_PTR(Vec3f, (vIdx * 0xC) + F5_PTR_ADDR(F5_PTR_GET(obj->verts, void)));
                         z = (s32)(mat->m[2][0] * v->x + mat->m[2][1] * v->y + mat->m[2][2] * v->z + mat->tz);
                     } else {
                         f32 pos[3];
-                        pos[0] = (f32)((Vec3s *)((vIdx * 8) + (u32)F5_PTR_GET(obj->verts, void)))->x * 0.00390625f;
-                        pos[1] = (f32)((Vec3s *)((vIdx * 8) + (u32)F5_PTR_GET(obj->verts, void)))->y * 0.00390625f;
-                        pos[2] = (f32)((Vec3s *)((vIdx * 8) + (u32)F5_PTR_GET(obj->verts, void)))->z * 0.00390625f;
+                        pos[0] = (f32)F5_PTR(Vec3s, (vIdx * 8) + F5_PTR_ADDR(F5_PTR_GET(obj->verts, void)))->x * 0.00390625f;
+                        pos[1] = (f32)F5_PTR(Vec3s, (vIdx * 8) + F5_PTR_ADDR(F5_PTR_GET(obj->verts, void)))->y * 0.00390625f;
+                        pos[2] = (f32)F5_PTR(Vec3s, (vIdx * 8) + F5_PTR_ADDR(F5_PTR_GET(obj->verts, void)))->z * 0.00390625f;
                         z = (s32)(mat->m[2][0] * pos[0] + mat->m[2][1] * pos[1] + mat->m[2][2] * pos[2] + mat->tz);
                     }
                     i = (s32)(((f32)z * 256.0f) * 0.015625f);
@@ -2812,7 +2812,7 @@ s32 tile_stream_emit(HalMatrix *modelView, s32 viewToModel, MeshDlObj *obj, s32 
 
     MeshDlObj *o1;
     obj->lastFrame = commit_generation_counter;
-    o1 = (MeshDlObj *)((u32)obj | (((u32)obj << 1) & 1U));
+    o1 = F5_PTR(MeshDlObj, F5_PTR_ADDR(obj) | ((F5_PTR_ADDR(obj) << 1) & 1U));
     if (o1->flags & 8) {
         F5_PTR_SET(g_dl_lane_head_ptr_slots, F5Ptr32, (F5Ptr32 *)&o1->f3C);
         F5_PTR_SET(g_dl_lane_tail_ptr_slots, F5Ptr32, (F5Ptr32 *)&o1->f40);
@@ -3832,7 +3832,7 @@ u8 thng_build_dispatch(Mat34 *modelView, s32 viewToModel, HalCachedObj *obj, voi
         if (((StampBox *)&commit_generation_counter)->stamp == src->viewStamp) {
 queue:
             if (src->solidDL != 0) {
-                F5_PTR_SET(g_dl_seg_records[dl_segment_count].dl, Gfx, (Gfx *)src->solidDL);
+                F5_PTR_SET(g_dl_seg_records[dl_segment_count].dl, Gfx, F5_PTR(Gfx, src->solidDL));
                 F5_PTR_SET(g_dl_seg_records[dl_segment_count].mat, void, F5_PTR_GET(ring_write_cursor, FixedMtx));
                 F5_PTR_SET(g_dl_seg_records[dl_segment_count].obj, void, obj);
                 dl_segment_count++;

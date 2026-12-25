@@ -214,7 +214,7 @@ u8 mcmdLoop(SYNTH_VOICE_RS *svoice, MSTEP *cstep) {
             svoice->loop = 0;
             return 0;
         }
-        svoice->curAddr = (u32)((MSTEP *)svoice->addr + (u16)cstep->para[1]);
+        svoice->curAddr = F5_PTR_ADDR(F5_PTR(MSTEP, svoice->addr) + (u16)cstep->para[1]);
     }
     return 0;
 }
@@ -586,7 +586,7 @@ u8 mcmdIfVarCompare(SYNTH_VOICE *svoice, MSTEP *cstep, u8 cmp) {
         result = !result;
     }
     if ((u8)result != 0) {
-        svoice->curAddr = (u32)((MSTEP *)svoice->addr + (u16)(cstep->para[1] >> 0x10));
+        svoice->curAddr = F5_PTR_ADDR(F5_PTR(MSTEP, svoice->addr) + (u16)(cstep->para[1] >> 0x10));
     }
     return 0;
 }
@@ -1033,7 +1033,7 @@ void macHandleActive(SYNTH_VOICE_RS *svoice) {
     if (svoice->trapEventCurAddr != 0) {
         if (!(svoice->cFlags & 0x20000000)) {
             if (svoice->cFlags & 8) {
-                MSTEP *t = (MSTEP *)svoice->trapEventAddr;
+                MSTEP *t = F5_PTR(MSTEP, svoice->trapEventAddr);
                 svoice->curAddr = svoice->trapEventCurAddr;
                 svoice->wait = 0;
                 svoice->trapEventCurAddr = 0;
@@ -1048,8 +1048,8 @@ void macHandleActive(SYNTH_VOICE_RS *svoice) {
             if (++DebugMacroSteps > 0x20) {
                 break;
             }
-            staged_param_slot_a.para[0] = ((MSTEP *)svoice->curAddr)->para[0];
-            staged_param_slot_a.para[1] = ((MSTEP *)svoice->curAddr)->para[1];
+            staged_param_slot_a.para[0] = F5_PTR(MSTEP, svoice->curAddr)->para[0];
+            staged_param_slot_a.para[1] = F5_PTR(MSTEP, svoice->curAddr)->para[1];
             svoice->curAddr = svoice->curAddr + sizeof(MSTEP);
             switch (staged_param_slot_a.para[0] & 0x7F) {
             case MAC_CMD_END:

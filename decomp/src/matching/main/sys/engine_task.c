@@ -83,13 +83,13 @@ s32 engine_task_alloc(u16 msg_count, u32 stack_sz, u8 prio, void *entry) {
     t = heap_alloc(total_sz, 0x81);
     t->active = 1;
     t->stack_sz = ((stack_sz + 7) >> 3) << 3;
-    F5_PTR_SET(t->stack_top, void, (void *)((((u32)t + total_sz - 8) >> 3) << 3));
+    F5_PTR_SET(t->stack_top, void, F5_PTR(void, (((F5_PTR_ADDR(t) + total_sz - 8) >> 3) << 3)));
     F5_PTR_SET(t->msgs, void, (u8 *)t + 0x1F0);
     F5_PTR_SET(t->next, EngineTaskRec, NULL);
     F5_PTR_SET(t->entry, void, entry);
     t->msg_cap = msg_count;
     t->id = ++engine_task_id_counter;
-    sent = (u32 *)((u32)F5_PTR_GET(t->stack_top, void) - t->stack_sz);
+    sent = F5_PTR(u32, F5_PTR_ADDR(F5_PTR_GET(t->stack_top, void)) - t->stack_sz);
     F5_PTR_SET(t->sentinel, u32, sent);
     t->prio = prio;
     sent[0] = 0xCDCDCDCDU;

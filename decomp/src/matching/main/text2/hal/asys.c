@@ -119,10 +119,10 @@ s32 asys_Init(void) {
         temp_v0 = var_a0 & 0xFFFF;
         var_a0 += 1;
         temp_v1 = temp_v0 * 0x14;
-        (*(s32 *)((s8 *)((temp_v1 + 0x80130000)) + (-0x4AA0))) = 0;
-        (*(s32 *)((s8 *)((temp_v1 + 0x80130000)) + (-0x4A9C))) = 0;
-        (*(s32 *)((s8 *)((temp_v1 + 0x80130000)) + (-0x4A98))) = 0;
-        (*(s8 *)((s8 *)((temp_v1 + 0x80130000)) + (-0x4A90))) = 0;
+        (*F5_PTR(s32, (u32)temp_v1 + 0x8012B560U)) = 0;
+        (*F5_PTR(s32, (u32)temp_v1 + 0x8012B564U)) = 0;
+        (*F5_PTR(s32, (u32)temp_v1 + 0x8012B568U)) = 0;
+        (*F5_PTR(s8, (u32)temp_v1 + 0x8012B570U)) = 0;
     } while ((u32) (var_a0 & 0xFFFF) < 0x20U);
     return 1;
 }
@@ -163,7 +163,7 @@ void asys_FlattenNodes(void *arg0) {
 
     temp_v0 = g_asysFlatPtr_raw;
     g_asysFlatPtr_raw = temp_v0 + 4;
-    (*(s32 *)(temp_v0)) = (s32) ((unsigned char *)(arg0) + 0x1C);
+    (*F5_PTR(s32, temp_v0)) = (s32) F5_PTR_ADDR((unsigned char *)(arg0) + 0x1C);
     temp_a0 = F5_PTR_LOAD((s8 *)(arg0) + (0xC), s32);
     if (temp_a0 != NULL) {
         asys_FlattenNodes(temp_a0);

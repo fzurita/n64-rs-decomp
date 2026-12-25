@@ -2,6 +2,32 @@
 #include "types.h"
 #include "musyx_types.h"
 
+typedef void SalStartTaskFn(void *);
+typedef void SalFrameCbFn(void (*)(void));
+typedef void *SalMallocFn(u32, u32);
+typedef void SalFreeFn(void *);
+typedef void SalVoidCbFn(void);
+typedef s32 SalDmaCbFn(s32, u16, void *);
+typedef s32 SalRegisterMixerFn(void (*)(void));
+
+#undef SAL_START_TASK
+#undef SAL_FRAME_CB
+#undef SAL_MALLOC
+#undef SAL_FREE
+#undef SAL_GLOBAL_MALLOC
+#undef SAL_CALL_VOID_CB
+#undef SAL_DMA_CB
+#undef SAL_REGISTER_MIXER
+
+#define SAL_START_TASK(h, a)              (F5_PTR(SalStartTaskFn, (h).startTask))(a)
+#define SAL_FRAME_CB(h, a)                (F5_PTR(SalFrameCbFn, (h).frameCb))(a)
+#define SAL_MALLOC(h, a, b)               (F5_PTR(SalMallocFn, (h).mallocFn))((a), (b))
+#define SAL_FREE(h, a)                    (F5_PTR(SalFreeFn, (h).freeFn))(a)
+#define SAL_GLOBAL_MALLOC(sz, align)      (F5_PTR(SalMallocFn, global_alloc_fptr_w))((sz), (align))
+#define SAL_CALL_VOID_CB(fn_slot)         (F5_PTR(SalVoidCbFn, (fn_slot)))()
+#define SAL_DMA_CB(fn_slot, buf, cnt, mq) (F5_PTR(SalDmaCbFn, (fn_slot)))((buf), (cnt), (mq))
+#define SAL_REGISTER_MIXER(fn_slot, cb)   (F5_PTR(SalRegisterMixerFn, (fn_slot)))(cb)
+
 extern volatile s16 voice_slots_left_h;
 
 typedef struct STUDIO_IN_RS {
@@ -225,7 +251,7 @@ extern s32 osAiSetNextBuffer(void *, u32);
 extern f64 hwTruncF64(f64);
 extern void osInvalDCache(void *, s32);
 extern void mem_zero_dcache(void *, s32);
-extern void osSetEventMesg(s32, void *, s32);
+extern void osSetEventMesg(s32, void *, void *);
 extern void osCreateThread(void *, s32, void *, void *, void *, s32);
 extern void osStartThread(void *);
 extern void os_inval_dcache(void *, s32);
@@ -292,14 +318,14 @@ void hwDaemonThread(void *arg) {
     if (msx_daem_frq < 0x5623) {
         audio_voice_count_h >>= 1;
     }
-    msx_hw_ai_dma_buf_ptrs[0] = (u32)SAL_GLOBAL_MALLOC(audio_voice_count_h * 0x300, 0x80);
+    msx_hw_ai_dma_buf_ptrs[0] = F5_PTR_ADDR(SAL_GLOBAL_MALLOC(audio_voice_count_h * 0x300, 0x80));
     for (i = 1; i < audio_voice_count_h; ++i) {
         msx_hw_ai_dma_buf_ptrs[i] = msx_hw_ai_dma_buf_ptrs[i - 1] + 0x300;
     }
-    bzero((void *)msx_hw_ai_dma_buf_ptrs[0], audio_voice_count_h * 0x300);
-    osWritebackDCache((void *)msx_hw_ai_dma_buf_ptrs[0], audio_voice_count_h * 0x300);
+    bzero(F5_PTR(void, msx_hw_ai_dma_buf_ptrs[0]), audio_voice_count_h * 0x300);
+    osWritebackDCache(F5_PTR(void, msx_hw_ai_dma_buf_ptrs[0]), audio_voice_count_h * 0x300);
     msx_hw_ai_buf_idx = 0;
-    osAiSetNextBuffer((void *)msx_hw_ai_dma_buf_ptrs[0], 0x300);
+    osAiSetNextBuffer(F5_PTR(void, msx_hw_ai_dma_buf_ptrs[0]), 0x300);
     done = 0;
     while (!done) {
         osRecvMesg(msx_daem_mq, &msg, 1);
@@ -307,7 +333,7 @@ void hwDaemonThread(void *arg) {
             switch (*msg) {
             case HW_DAEMON_MSG_AI_DMA:
                 msx_hw_ai_buf_idx = (msx_hw_ai_buf_idx + 1) % audio_voice_count_h;
-                osAiSetNextBuffer((void *)msx_hw_ai_dma_buf_ptrs[msx_hw_ai_buf_idx], 0x300);
+                osAiSetNextBuffer(F5_PTR(void, msx_hw_ai_dma_buf_ptrs[msx_hw_ai_buf_idx]), 0x300);
                 break;
             case HW_DAEMON_MSG_EXIT:
                 done = 1;
@@ -326,10 +352,10 @@ void hwAllocStudioBuf(STUDIO_IN_RS *in) {
         n = (n / 192) * 192 + 192;
         obj = (STUDIO_OBJ_RS *)SAL_GLOBAL_MALLOC(0x48, 0);
         obj->buf_base = msx_hw_studio_base;
-        bzero((void *)obj->buf_base, n * 2);
-        osWritebackDCache((void *)obj->buf_base, n * 2);
+        bzero(F5_PTR(void, obj->buf_base), n * 2);
+        osWritebackDCache(F5_PTR(void, obj->buf_base), n * 2);
         obj->num_samples = n;
-        if (((u32)in << 1) & 1U) { u32 t = n ^ (u32)in; msx_hw_studio_pos = t; }
+        if ((F5_PTR_ADDR(in) << 1) & 1U) { u32 t = n ^ F5_PTR_ADDR(in); msx_hw_studio_pos = t; }
         obj->mix_level_q8 = in->mix_level << 8;
         obj->count = in->count;
         for (i = 0; i < in->count; ++i) {
@@ -349,7 +375,7 @@ void hwAllocStudioBuf(STUDIO_IN_RS *in) {
         osWritebackDCache(obj, 0x48);
         hwDisableIrq();
         msx_hw_studio_pos = 0;
-        msx_hw_studio_buf = (u32)obj;
+        msx_hw_studio_buf = F5_PTR_ADDR(obj);
         hwEnableIrq();
     }
 }
@@ -358,25 +384,25 @@ void hwInitObjTables(u16 count, u32 freq) {
     u16 i;
 
     voice_obj_count_h = count;
-    msx_hw_voice_tbl_pp = msx_hw_obj_tbl = (u32)SAL_GLOBAL_MALLOC(voice_obj_count_h * sizeof(HW_VOICE_RS), 0);
+    msx_hw_voice_tbl_pp = msx_hw_obj_tbl = F5_PTR_ADDR(SAL_GLOBAL_MALLOC(voice_obj_count_h * sizeof(HW_VOICE_RS), 0));
     salFrame = 0;
     for (i = 0; i < voice_obj_count_h; i++) {
-        ((HW_VOICE_RS *)msx_hw_obj_tbl)[i].active = 0;
-        ((HW_VOICE_RS *)msx_hw_obj_tbl)[i].breakFlag = 0;
-        ((HW_VOICE_RS *)msx_hw_obj_tbl)[i].channel = 0xFF;
+        F5_PTR(HW_VOICE_RS, msx_hw_obj_tbl)[i].active = 0;
+        F5_PTR(HW_VOICE_RS, msx_hw_obj_tbl)[i].breakFlag = 0;
+        F5_PTR(HW_VOICE_RS, msx_hw_obj_tbl)[i].channel = 0xFF;
     }
     if (audio_voice_count_is_24_flag == 0) {
         per_tick_audio_budget_h = (u16)((((f32)freq / 50.0f) / 192.0f) * 1.2f) + 1;
     } else {
         per_tick_audio_budget_h = (u16)((((f32)freq / 25.0f) / 192.0f) * 1.2f) + 1;
     }
-    voice_rec_src_tbl_pp[0] = (u32)SAL_MALLOC(msx_hw_hooks, per_tick_audio_budget_h * 0xA10, 0);
-    voice_rec_src_tbl_pp[1] = (u32)SAL_MALLOC(msx_hw_hooks, per_tick_audio_budget_h * 0xA10, 0);
+    voice_rec_src_tbl_pp[0] = F5_PTR_ADDR(SAL_MALLOC(msx_hw_hooks, per_tick_audio_budget_h * 0xA10, 0));
+    voice_rec_src_tbl_pp[1] = F5_PTR_ADDR(SAL_MALLOC(msx_hw_hooks, per_tick_audio_budget_h * 0xA10, 0));
     msx_hw_cnt_tab[1] = 0;
     msx_hw_cnt_tab[0] = 0;
-    mixer_scratch_pp = (u32)SAL_MALLOC(msx_hw_hooks, 0x298, 0);
-    bzero((void *)mixer_scratch_pp, 0x298);
-    osWritebackDCache((void *)mixer_scratch_pp, 0x298);
+    mixer_scratch_pp = F5_PTR_ADDR(SAL_MALLOC(msx_hw_hooks, 0x298, 0));
+    bzero(F5_PTR(void, mixer_scratch_pp), 0x298);
+    osWritebackDCache(F5_PTR(void, mixer_scratch_pp), 0x298);
 }
 
 void hwInitCaches(u16 unit_scale, u32 norm_input, u8 table_idx) {
@@ -388,7 +414,7 @@ void hwInitCaches(u16 unit_scale, u32 norm_input, u8 table_idx) {
     msx_hw_sample_cache_bytes = 0x310;
     msx_hw_sample_cache_bytes = (u32)((f32)(msx_hw_sample_cache_num * msx_hw_sample_cache_bytes) * 0.9f);
     msx_hw_sample_cache_bytes = ((((msx_hw_sample_cache_bytes + 0x3F) >> 6) * 40) + 0xF) & 0xFFF0;
-    voice_rt_tbl_pp = (u32)SAL_GLOBAL_MALLOC(msx_hw_sample_cache_num * 0x18, 0);
+    voice_rt_tbl_pp = F5_PTR_ADDR(SAL_GLOBAL_MALLOC(msx_hw_sample_cache_num * 0x18, 0));
     osCreateMesgQueue(msx_hw_rsp_done_msgq, msx_hw_rsp_done_msgq_buf, 1);
     msx_hw_rsp_busy = 0;
     hwInitSampleCache(msx_hw_sample_cache_num);
@@ -397,17 +423,17 @@ void hwInitCaches(u16 unit_scale, u32 norm_input, u8 table_idx) {
 
 void hwStartRSPTask(void) {
     u16 cnt = *F5_PTR_GET(active_ctr_ptr_pp, u16);
-    void *tbl = (void *)voice_rec_tbl_pp;
+    void *tbl = F5_PTR(void, voice_rec_tbl_pp);
     if (cnt != 0) {
         msx_hw_ostask.type = 2;
         msx_hw_ostask.flags = 0;
-        msx_hw_ostask.ucode_boot = (u32)gspF5Rogue_ucode_start;
+        msx_hw_ostask.ucode_boot = F5_PTR_ADDR(gspF5Rogue_ucode_start);
         msx_hw_ostask.ucode_boot_size = (u32)(asys_Sample - gspF5Rogue_ucode_start);
-        msx_hw_ostask.ucode = (u32)aspF5MusyxTextStart;
+        msx_hw_ostask.ucode = F5_PTR_ADDR(aspF5MusyxTextStart);
         msx_hw_ostask.ucode_size = 0x1000;
-        msx_hw_ostask.ucode_data = (u32)msx_hw_ucode_data;
+        msx_hw_ostask.ucode_data = F5_PTR_ADDR(msx_hw_ucode_data);
         msx_hw_ostask.ucode_data_size = 0x800;
-        msx_hw_ostask.data_ptr = (u32)tbl;
+        msx_hw_ostask.data_ptr = F5_PTR_ADDR(tbl);
         msx_hw_ostask.data_size = cnt;
         osWritebackDCache(tbl, cnt * 2576);
         SAL_START_TASK(msx_hw_hooks, &msx_hw_ostask);
@@ -481,109 +507,109 @@ void hwAdvanceVoicePos(HW_VOICE_RS *v, u16 step) {
 
 void hwInitSampleCache(s32 count) {
     s32 i;
-    audio_blk_tbl_pp = (u32)SAL_MALLOC(msx_hw_hooks, count * sizeof(SAMPLE_BLK_N64), 0);
-    audio_blk_buf_pp = (u32)SAL_MALLOC(msx_hw_hooks, count * 0x100, 0);
-    osInvalDCache((u8 *)audio_blk_buf_pp, count * 0x100);
+    audio_blk_tbl_pp = F5_PTR_ADDR(SAL_MALLOC(msx_hw_hooks, count * sizeof(SAMPLE_BLK_N64), 0));
+    audio_blk_buf_pp = F5_PTR_ADDR(SAL_MALLOC(msx_hw_hooks, count * 0x100, 0));
+    osInvalDCache(F5_PTR(u8, audio_blk_buf_pp), count * 0x100);
     audio_node_list_head_pp = 0;
     audio_node_alloc_cursor_pp = audio_blk_tbl_pp;
-    ((SAMPLE_BLK_N64 *)audio_blk_tbl_pp)[0].buf = (F5Ptr32)audio_blk_buf_pp;
-    ((SAMPLE_BLK_N64 *)audio_blk_tbl_pp)[0].prev = (F5Ptr32)0;
+    F5_PTR(SAMPLE_BLK_N64, audio_blk_tbl_pp)[0].buf = (F5Ptr32)audio_blk_buf_pp;
+    F5_PTR(SAMPLE_BLK_N64, audio_blk_tbl_pp)[0].prev = (F5Ptr32)0;
     for (i = 1; i < count; ++i) {
-        ((SAMPLE_BLK_N64 *)audio_blk_tbl_pp)[i].prev = (F5Ptr32)&((SAMPLE_BLK_N64 *)audio_blk_tbl_pp)[i - 1];
-        ((SAMPLE_BLK_N64 *)audio_blk_tbl_pp)[i - 1].next = (F5Ptr32)&((SAMPLE_BLK_N64 *)audio_blk_tbl_pp)[i];
-        ((SAMPLE_BLK_N64 *)audio_blk_tbl_pp)[i].buf = (F5Ptr32)((u8 *)audio_blk_buf_pp + i * 0x100);
+        F5_PTR(SAMPLE_BLK_N64, audio_blk_tbl_pp)[i].prev = (F5Ptr32)F5_PTR_ADDR(&F5_PTR(SAMPLE_BLK_N64, audio_blk_tbl_pp)[i - 1]);
+        F5_PTR(SAMPLE_BLK_N64, audio_blk_tbl_pp)[i - 1].next = (F5Ptr32)F5_PTR_ADDR(&F5_PTR(SAMPLE_BLK_N64, audio_blk_tbl_pp)[i]);
+        F5_PTR(SAMPLE_BLK_N64, audio_blk_tbl_pp)[i].buf = (F5Ptr32)F5_PTR_ADDR(F5_PTR(u8, audio_blk_buf_pp) + i * 0x100);
     }
     msx_smp_latch = 0;
-    ((SAMPLE_BLK_N64 *)audio_blk_tbl_pp)[i - 1].next = (F5Ptr32)0;
+    F5_PTR(SAMPLE_BLK_N64, audio_blk_tbl_pp)[i - 1].next = (F5Ptr32)0;
 }
 
 void *hwAllocSampleBlock(u32 key) {
     SAMPLE_BLK_N64 *blk;
     SAMPLE_BLK_N64 *head;
-    for (blk = (SAMPLE_BLK_N64 *)audio_node_list_head_pp; blk != 0; blk = F5_PTR(struct SAMPLE_BLK_N64, blk->next)) {
+    for (blk = F5_PTR(SAMPLE_BLK_N64, audio_node_list_head_pp); blk != 0; blk = F5_PTR(struct SAMPLE_BLK_N64, blk->next)) {
         if (blk->key == key) {
             blk->alloc_state = 2;
             return F5_PTR(void, blk->buf);
         }
     }
     if (audio_node_alloc_cursor_pp != 0) {
-        blk = (SAMPLE_BLK_N64 *)audio_node_alloc_cursor_pp;
+        blk = F5_PTR(SAMPLE_BLK_N64, audio_node_alloc_cursor_pp);
         audio_node_alloc_cursor_pp = blk->next;
         if (audio_node_alloc_cursor_pp != 0) {
-            ((SAMPLE_BLK_N64 *)audio_node_alloc_cursor_pp)->prev = 0;
+            F5_PTR(SAMPLE_BLK_N64, audio_node_alloc_cursor_pp)->prev = 0;
         }
         if (audio_node_list_head_pp != 0) {
-            ((SAMPLE_BLK_N64 *)audio_node_list_head_pp)->prev = (u32)blk;
+            F5_PTR(SAMPLE_BLK_N64, audio_node_list_head_pp)->prev = F5_PTR_ADDR(blk);
         }
-        head = (SAMPLE_BLK_N64 *)audio_node_list_head_pp;
-        audio_node_list_head_pp = (u32)blk;
-        blk->next = (u32)head;
+        head = F5_PTR(SAMPLE_BLK_N64, audio_node_list_head_pp);
+        audio_node_list_head_pp = F5_PTR_ADDR(blk);
+        blk->next = F5_PTR_ADDR(head);
     } else {
-        for (blk = (SAMPLE_BLK_N64 *)audio_node_list_head_pp; blk != 0 && blk->alloc_state != 0; blk = F5_PTR(struct SAMPLE_BLK_N64, blk->next))
+        for (blk = F5_PTR(SAMPLE_BLK_N64, audio_node_list_head_pp); blk != 0 && blk->alloc_state != 0; blk = F5_PTR(struct SAMPLE_BLK_N64, blk->next))
             ;
     }
     blk->alloc_state = 2;
     blk->key = key;
     voice_rt_walk_ptr_w += 0xc;
     audio_sample_cache_block_ptr = dcache_create_dirty_range(audio_sample_cache_block_ptr, voice_rt_walk_ptr_w);
-    ((VoiceRtSampleEntry *)voice_rt_tbl_pp)[voice_rec_count_h].sample_key = key;
-    ((VoiceRtSampleEntry *)voice_rt_tbl_pp)[voice_rec_count_h].flags = 0x100;
-    ((VoiceRtSampleEntry *)voice_rt_tbl_pp)[voice_rec_count_h++].buf_addr = (u32)blk->buf;
+    F5_PTR(VoiceRtSampleEntry, voice_rt_tbl_pp)[voice_rec_count_h].sample_key = key;
+    F5_PTR(VoiceRtSampleEntry, voice_rt_tbl_pp)[voice_rec_count_h].flags = 0x100;
+    F5_PTR(VoiceRtSampleEntry, voice_rt_tbl_pp)[voice_rec_count_h++].buf_addr = (u32)blk->buf;
     return F5_PTR(void, blk->buf);
 }
 
 void hwInitStreamCache(u16 count) {
   s32 i;
-  msx_strm_blk_buf = (u32)SAL_MALLOC(msx_hw_hooks, count * 0x600, 0);
-  os_inval_dcache((u8 *)msx_strm_blk_buf, count * 0x600);
-  msx_strm_blk_tbl = (u32)SAL_MALLOC(msx_hw_hooks, count * sizeof(STREAM_BLK_N64), 0);
+  msx_strm_blk_buf = F5_PTR_ADDR(SAL_MALLOC(msx_hw_hooks, count * 0x600, 0));
+  os_inval_dcache(F5_PTR(u8, msx_strm_blk_buf), count * 0x600);
+  msx_strm_blk_tbl = F5_PTR_ADDR(SAL_MALLOC(msx_hw_hooks, count * sizeof(STREAM_BLK_N64), 0));
   ctrl_blk_free_head_pp = 0;
   ctrl_blk_free_tail_pp = 0;
   ctrl_blk_alloc_cursor_pp = (u32)(msx_strm_blk_tbl);
-  ((STREAM_BLK_N64 *)msx_strm_blk_tbl)[0].prev_u.prev_h = (u32)NULL;
-  ((STREAM_BLK_N64 *)msx_strm_blk_tbl)[0].buf = (F5Ptr32)msx_strm_blk_buf;
+  F5_PTR(STREAM_BLK_N64, msx_strm_blk_tbl)[0].prev_u.prev_h = 0;
+  F5_PTR(STREAM_BLK_N64, msx_strm_blk_tbl)[0].buf = (F5Ptr32)msx_strm_blk_buf;
   for (i = 1; i < count; ++i) {
-    ((STREAM_BLK_N64 *)msx_strm_blk_tbl)[i - 1].next_u.next_h = (u32)(&((STREAM_BLK_N64 *)msx_strm_blk_tbl)[i]);
-    ((STREAM_BLK_N64 *)msx_strm_blk_tbl)[i].prev_u.prev_h = (u32)(&((STREAM_BLK_N64 *)msx_strm_blk_tbl)[i - 1]);
-    ((STREAM_BLK_N64 *)msx_strm_blk_tbl)[i].buf = (F5Ptr32)(msx_strm_blk_buf + i * 0x600);
+    F5_PTR(STREAM_BLK_N64, msx_strm_blk_tbl)[i - 1].next_u.next_h = F5_PTR_ADDR(&F5_PTR(STREAM_BLK_N64, msx_strm_blk_tbl)[i]);
+    F5_PTR(STREAM_BLK_N64, msx_strm_blk_tbl)[i].prev_u.prev_h = F5_PTR_ADDR(&F5_PTR(STREAM_BLK_N64, msx_strm_blk_tbl)[i - 1]);
+    F5_PTR(STREAM_BLK_N64, msx_strm_blk_tbl)[i].buf = (F5Ptr32)(msx_strm_blk_buf + i * 0x600);
   }
-  ((STREAM_BLK_N64 *)msx_strm_blk_tbl)[i - 1].next_u.next_h = (u32)NULL;
+  F5_PTR(STREAM_BLK_N64, msx_strm_blk_tbl)[i - 1].next_u.next_h = 0;
 }
 
 HwStreamBlkNode *hwAllocStreamBlock(u32 arg0) {
     HwStreamBlkNode *blk;
     if (ctrl_blk_alloc_cursor_pp != 0) {
-        blk = (HwStreamBlkNode *)ctrl_blk_alloc_cursor_pp;
+        blk = F5_PTR(HwStreamBlkNode, ctrl_blk_alloc_cursor_pp);
         ctrl_blk_alloc_cursor_pp = (u32)blk->next;
         if (ctrl_blk_alloc_cursor_pp != 0) {
-            ((HwStreamBlkNode *)ctrl_blk_alloc_cursor_pp)->prev = (F5Ptr32)0;
+            F5_PTR(HwStreamBlkNode, ctrl_blk_alloc_cursor_pp)->prev = (F5Ptr32)0;
         }
         if (ctrl_blk_free_tail_pp == 0) {
             blk->next = (F5Ptr32)ctrl_blk_free_head_pp;
             if (ctrl_blk_free_head_pp != 0) {
-                ((HwStreamBlkNode *)ctrl_blk_free_head_pp)->prev = (F5Ptr32)(u32)blk;
+                F5_PTR(HwStreamBlkNode, ctrl_blk_free_head_pp)->prev = (F5Ptr32)F5_PTR_ADDR(blk);
             }
-            ctrl_blk_free_head_pp = (u32)blk;
-            ctrl_blk_free_tail_pp = (u32)blk;
+            ctrl_blk_free_head_pp = F5_PTR_ADDR(blk);
+            ctrl_blk_free_tail_pp = F5_PTR_ADDR(blk);
         } else {
             blk->next = (F5Ptr32)0;
             blk->prev = (F5Ptr32)ctrl_blk_free_tail_pp;
-            ((HwStreamBlkNode *)ctrl_blk_free_tail_pp)->next = (F5Ptr32)(u32)blk;
-            ctrl_blk_free_tail_pp = (u32)blk;
+            F5_PTR(HwStreamBlkNode, ctrl_blk_free_tail_pp)->next = (F5Ptr32)F5_PTR_ADDR(blk);
+            ctrl_blk_free_tail_pp = F5_PTR_ADDR(blk);
         }
         return blk;
     } else {
         HwStreamBlkNode *next;
         HwStreamBlkNode *tail;
-        blk = (HwStreamBlkNode *)ctrl_blk_free_head_pp;
+        blk = F5_PTR(HwStreamBlkNode, ctrl_blk_free_head_pp);
         F5_PTR(HwStreamBlkNode, blk->next)->prev = (F5Ptr32)0;
         next = F5_PTR(HwStreamBlkNode, blk->next);
-        tail = (HwStreamBlkNode *)ctrl_blk_free_tail_pp;
-        ctrl_blk_free_tail_pp = (u32)blk;
-        tail->next = (F5Ptr32)(u32)blk;
-        blk->prev = (F5Ptr32)(u32)tail;
+        tail = F5_PTR(HwStreamBlkNode, ctrl_blk_free_tail_pp);
+        ctrl_blk_free_tail_pp = F5_PTR_ADDR(blk);
+        tail->next = (F5Ptr32)F5_PTR_ADDR(blk);
+        blk->prev = (F5Ptr32)F5_PTR_ADDR(tail);
         blk->next = (F5Ptr32)0;
-        ctrl_blk_free_head_pp = (u32)next;
+        ctrl_blk_free_head_pp = F5_PTR_ADDR(next);
         return blk;
     }
 }
@@ -602,7 +628,7 @@ void hwFetchStreamSegments(STREAM_SPLIT_OUT *out, u32 req_start, u32 req_len, u3
     cnt = 0;
     req_end = req_start + req_len;
     min_start = req_start - 0x600;
-    blk = (STREAM_BLK_N64 *)ctrl_blk_free_tail_pp;
+    blk = F5_PTR(STREAM_BLK_N64, ctrl_blk_free_tail_pp);
     while (blk != 0) {
         prev_blk = F5_PTR(struct STREAM_BLK_N64, blk->prev_u.prev_h);
         if (blk->tag == seg_tag && blk->start < req_end && blk->start > min_start) {
@@ -615,12 +641,12 @@ void hwFetchStreamSegments(STREAM_SPLIT_OUT *out, u32 req_start, u32 req_len, u3
                 }
                 voice_rt_walk_ptr_w += 0xC;
                 audio_sample_cache_block_ptr = msx_hw_ucode(audio_sample_cache_block_ptr, voice_rt_walk_ptr_w);
-                ((VOICE_RT_RS *)voice_rt_tbl_pp)[voice_rec_count_h].src = blk->start + blk->len;
-                ((VOICE_RT_RS *)voice_rt_tbl_pp)[voice_rec_count_h].len = add_len;
-                ((VOICE_RT_RS *)voice_rt_tbl_pp)[voice_rec_count_h++].dst = (u32)blk->buf + blk->len;
+                F5_PTR(VOICE_RT_RS, voice_rt_tbl_pp)[voice_rec_count_h].src = blk->start + blk->len;
+                F5_PTR(VOICE_RT_RS, voice_rt_tbl_pp)[voice_rec_count_h].len = add_len;
+                F5_PTR(VOICE_RT_RS, voice_rt_tbl_pp)[voice_rec_count_h++].dst = (u32)blk->buf + blk->len;
                 blk->len += add_len;
             }
-            if ((void *)blk != (void *)ctrl_blk_free_tail_pp) {
+            if ((void *)blk != F5_PTR(void, ctrl_blk_free_tail_pp)) {
                 if (F5_PTR(struct STREAM_BLK_N64, blk->next_u.next_h) != 0) {
                     F5_PTR(struct STREAM_BLK_N64, blk->next_u.next_h)->prev_u.prev_h = blk->prev_u.prev_h;
                 }
@@ -630,10 +656,10 @@ void hwFetchStreamSegments(STREAM_SPLIT_OUT *out, u32 req_start, u32 req_len, u3
                     ctrl_blk_free_head_pp = blk->next_u.next_h;
                 }
                 {
-                    STREAM_BLK_N64 *tail = (STREAM_BLK_N64 *)ctrl_blk_free_tail_pp;
-                    ctrl_blk_free_tail_pp = (u32)blk;
-                    tail->next_u.next = (F5Ptr32)(u32)blk;
-                    blk->prev_u.prev_h = (u32)tail;
+                    STREAM_BLK_N64 *tail = F5_PTR(STREAM_BLK_N64, ctrl_blk_free_tail_pp);
+                    ctrl_blk_free_tail_pp = F5_PTR_ADDR(blk);
+                    tail->next_u.next = (F5Ptr32)F5_PTR_ADDR(blk);
+                    blk->prev_u.prev_h = F5_PTR_ADDR(tail);
                     blk->next_u.next_h = (F5Ptr32)0;
                 }
             }
@@ -666,16 +692,16 @@ void hwFetchStreamSegments(STREAM_SPLIT_OUT *out, u32 req_start, u32 req_len, u3
     if (req_len != 0) {
         page_off = (req_start - seg_tag) % 0x600;
         do {
-            blk = hwAllocStreamBlock(seg_tag);
+            blk = (STREAM_BLK_N64 *)hwAllocStreamBlock(seg_tag);
             blk->tag = seg_tag;
             blk->start = req_start - page_off;
             if (req_len + page_off >= 0x601) {
                 blk->len = 0x600;
                 voice_rt_walk_ptr_w += 0xC;
                 audio_sample_cache_block_ptr = msx_hw_ucode(audio_sample_cache_block_ptr, voice_rt_walk_ptr_w);
-                ((VOICE_RT_RS *)voice_rt_tbl_pp)[voice_rec_count_h].src = blk->start;
-                ((VOICE_RT_RS *)voice_rt_tbl_pp)[voice_rec_count_h].len = 0x600;
-                ((VOICE_RT_RS *)voice_rt_tbl_pp)[voice_rec_count_h++].dst = (u32)blk->buf;
+                F5_PTR(VOICE_RT_RS, voice_rt_tbl_pp)[voice_rec_count_h].src = blk->start;
+                F5_PTR(VOICE_RT_RS, voice_rt_tbl_pp)[voice_rec_count_h].len = 0x600;
+                F5_PTR(VOICE_RT_RS, voice_rt_tbl_pp)[voice_rec_count_h++].dst = (u32)blk->buf;
                 ptrs[cnt] = (u32)blk->buf + page_off;
                 starts[cnt] = blk->start + page_off;
                 lens[cnt] = 0x600 - page_off;
@@ -689,9 +715,9 @@ void hwFetchStreamSegments(STREAM_SPLIT_OUT *out, u32 req_start, u32 req_len, u3
                 blk->len = (req_len + page_off + 0xFF) & ~0xFF;
                 voice_rt_walk_ptr_w += 0xC;
                 audio_sample_cache_block_ptr = msx_hw_ucode(audio_sample_cache_block_ptr, voice_rt_walk_ptr_w);
-                ((VOICE_RT_RS *)voice_rt_tbl_pp)[voice_rec_count_h].src = blk->start;
-                ((VOICE_RT_RS *)voice_rt_tbl_pp)[voice_rec_count_h].len = blk->len;
-                ((VOICE_RT_RS *)voice_rt_tbl_pp)[voice_rec_count_h++].dst = (u32)blk->buf;
+                F5_PTR(VOICE_RT_RS, voice_rt_tbl_pp)[voice_rec_count_h].src = blk->start;
+                F5_PTR(VOICE_RT_RS, voice_rt_tbl_pp)[voice_rec_count_h].len = blk->len;
+                F5_PTR(VOICE_RT_RS, voice_rt_tbl_pp)[voice_rec_count_h++].dst = (u32)blk->buf;
                 ptrs[cnt] = (u32)blk->buf + page_off;
                 starts[cnt] = blk->start + page_off;
                 lens[cnt] = req_len;
@@ -734,7 +760,7 @@ void hwBuildVoiceSubRec(HW_VOICE_RS *hv, u16 offset, u8 ch) {
     u16 src2_lo;
     VOICE_SUB_RS *sub;
 
-    sub = &((VOICE_REC_RS *)voice_rec_tbl_pp)[*F5_PTR_GET(active_ctr_ptr_pp, u16)].sub[((VOICE_REC_RS *)voice_rec_tbl_pp)[*F5_PTR_GET(active_ctr_ptr_pp, u16)].cnt];
+    sub = &F5_PTR(VOICE_REC_RS, voice_rec_tbl_pp)[*F5_PTR_GET(active_ctr_ptr_pp, u16)].sub[F5_PTR(VOICE_REC_RS, voice_rec_tbl_pp)[*F5_PTR_GET(active_ctr_ptr_pp, u16)].cnt];
     msx_hw_cur_buf_ptr += 0x50;
     msx_hw_cur_buf_aligned = msx_hw_ucode(msx_hw_cur_buf_aligned, msx_hw_cur_buf_ptr);
 
@@ -800,7 +826,7 @@ void hwBuildVoiceSubRec(HW_VOICE_RS *hv, u16 offset, u8 ch) {
         case SND_COMP_ADPCM:
             if (len[1] != 0) {
                 src2_lo = (u8)(src[1] & 0x3F);
-                hwFetchStreamSegments(&sub->src1_addr, (u8 *)hv->addr + ((src[1] >> 6) * 0x28 + 0x100), ((((padLen[1] + (src2_lo & 0x1F) + 0x1F) >> 5) + (src2_lo >> 5) + 1) >> 1) * 0x28, (u8 *)hv->addr + 0x100);
+                hwFetchStreamSegments((STREAM_SPLIT_OUT *)&sub->src1_addr, F5_PTR_ADDR(F5_PTR(u8, hv->addr) + ((src[1] >> 6) * 0x28 + 0x100)), ((((padLen[1] + (src2_lo & 0x1F) + 0x1F) >> 5) + (src2_lo >> 5) + 1) >> 1) * 0x28, F5_PTR_ADDR(F5_PTR(u8, hv->addr) + 0x100));
                 sub->src1_lo = src2_lo;
                 src2_lo &= 0x1F;
                 sub->src1_seg_cnt = (padLen[1] + src2_lo + 0x1F) >> 5;
@@ -809,13 +835,13 @@ void hwBuildVoiceSubRec(HW_VOICE_RS *hv, u16 offset, u8 ch) {
                 sub->src1_seg_cnt = 0;
             }
             src1_lo = (u8)(src[0] & 0x3F);
-            hwFetchStreamSegments(&sub->src0_addr, (u8 *)hv->addr + ((src[0] >> 6) * 0x28 + 0x100), ((((padLen[0] + (src1_lo & 0x1F) + 0x1F) >> 5) + (src1_lo >> 5) + 1) >> 1) * 0x28, (u8 *)hv->addr + 0x100);
-            sub->samp_u.samp_addr = hwAllocSampleBlock((u8 *)hv->addr);
+            hwFetchStreamSegments((STREAM_SPLIT_OUT *)&sub->src0_addr, F5_PTR_ADDR(F5_PTR(u8, hv->addr) + ((src[0] >> 6) * 0x28 + 0x100)), ((((padLen[0] + (src1_lo & 0x1F) + 0x1F) >> 5) + (src1_lo >> 5) + 1) >> 1) * 0x28, F5_PTR_ADDR(F5_PTR(u8, hv->addr) + 0x100));
+            sub->samp_u.samp_addr = F5_PTR_ADDR(hwAllocSampleBlock(F5_PTR_ADDR(F5_PTR(u8, hv->addr))));
             goto lbl_case3_tail;
         case SND_COMP_PCM16:
             if (len[1] != 0) {
                 src2_lo = (u8)(src[1] & 3);
-                hwFetchStreamSegments(&sub->src1_addr, (u8 *)hv->addr + ((src[1] & 0xFFFC) << 1), ((src2_lo + padLen[1] + 3) & 0xFFFC) << 1, (u8 *)hv->addr);
+                hwFetchStreamSegments((STREAM_SPLIT_OUT *)&sub->src1_addr, F5_PTR_ADDR(F5_PTR(u8, hv->addr) + ((src[1] & 0xFFFC) << 1)), ((src2_lo + padLen[1] + 3) & 0xFFFC) << 1, F5_PTR_ADDR(F5_PTR(u8, hv->addr)));
                 sub->samp_u.s.pad_len1 = padLen[1];
                 sub->src1_lo = src2_lo;
             } else {
@@ -823,7 +849,7 @@ void hwBuildVoiceSubRec(HW_VOICE_RS *hv, u16 offset, u8 ch) {
                 sub->samp_u.s.pad_len1 = 0;
             }
             src1_lo = (u8)(src[0] & 3);
-            hwFetchStreamSegments(&sub->src0_addr, (u8 *)hv->addr + ((src[0] & 0xFFFC) << 1), ((src1_lo + padLen[0] + 3) & 0xFFFC) << 1, (u8 *)hv->addr);
+            hwFetchStreamSegments((STREAM_SPLIT_OUT *)&sub->src0_addr, F5_PTR_ADDR(F5_PTR(u8, hv->addr) + ((src[0] & 0xFFFC) << 1)), ((src1_lo + padLen[0] + 3) & 0xFFFC) << 1, F5_PTR_ADDR(F5_PTR(u8, hv->addr)));
             goto lbl_case0_tail;
         }
     } else {
@@ -832,7 +858,7 @@ void hwBuildVoiceSubRec(HW_VOICE_RS *hv, u16 offset, u8 ch) {
             if (len[1] != 0) {
                 u32 sz;
                 src2_lo = (u8)(src[1] & 0x3F);
-                sub->src1_addr = (u32)((u8 *)hv->addr + ((src[1] >> 6) * 0x28 + 0x100));
+                sub->src1_addr = F5_PTR_ADDR(F5_PTR(u8, hv->addr) + ((src[1] >> 6) * 0x28 + 0x100));
                 sz = ((((padLen[1] + (src2_lo & 0x1F) + 0x1F) >> 5) + (src2_lo >> 5) + 1) >> 1) * 0x28;
                 sub->src1_seg2_len = 0;
                 sub->src1_lo = src2_lo;
@@ -846,7 +872,7 @@ void hwBuildVoiceSubRec(HW_VOICE_RS *hv, u16 offset, u8 ch) {
             {
                 u32 sz;
                 src1_lo = (u8)(src[0] & 0x3F);
-                sub->src0_addr = (u32)((u8 *)hv->addr + ((src[0] >> 6) * 0x28 + 0x100));
+                sub->src0_addr = F5_PTR_ADDR(F5_PTR(u8, hv->addr) + ((src[0] >> 6) * 0x28 + 0x100));
                 sz = ((((padLen[0] + (src1_lo & 0x1F) + 0x1F) >> 5) + (src1_lo >> 5) + 1) >> 1) * 0x28;
                 sub->src0_seg2_len = 0;
                 sub->src0_len = sz;
@@ -861,7 +887,7 @@ void hwBuildVoiceSubRec(HW_VOICE_RS *hv, u16 offset, u8 ch) {
             if (len[1] != 0) {
                 u32 sz;
                 src2_lo = (u8)(src[1] & 3);
-                sub->src1_addr = (u32)((u8 *)hv->addr + ((src[1] & 0xFFFC) << 1));
+                sub->src1_addr = F5_PTR_ADDR(F5_PTR(u8, hv->addr) + ((src[1] & 0xFFFC) << 1));
                 sz = ((src2_lo + padLen[1] + 3) & 0xFFFC) << 1;
                 sub->src1_seg2_len = 0;
                 sub->src1_len = sz;
@@ -874,7 +900,7 @@ void hwBuildVoiceSubRec(HW_VOICE_RS *hv, u16 offset, u8 ch) {
             {
                 u32 sz;
                 src1_lo = (u8)(src[0] & 3);
-                sub->src0_addr = (u32)((u8 *)hv->addr + ((src[0] & 0xFFFC) << 1));
+                sub->src0_addr = F5_PTR_ADDR(F5_PTR(u8, hv->addr) + ((src[0] & 0xFFFC) << 1));
                 sz = ((src1_lo + padLen[0] + 3) & 0xFFFC) << 1;
                 sub->src0_seg2_len = 0;
                 sub->src0_len = sz;
@@ -936,24 +962,24 @@ void hwBuildVoiceSubRec(HW_VOICE_RS *hv, u16 offset, u8 ch) {
     sub->pos_frac = (u16)(u32)((hv->pos - hwTruncF64(hv->pos)) * 65536.0);
     sub->phase_step = (hv->pitch << 4) * padLen[0] + sub->pos_frac;
     sub->studio_buf = 0;
-    ((VOICE_REC_RS *)voice_rec_tbl_pp)[*F5_PTR_GET(active_ctr_ptr_pp, u16)].cnt++;
+    F5_PTR(VOICE_REC_RS, voice_rec_tbl_pp)[*F5_PTR_GET(active_ctr_ptr_pp, u16)].cnt++;
     hwAdvanceVoicePos(hv, 0xC0);
     hv->active = active;
 }
 
-#define CUR (((VOICE_REC_RS *)voice_rec_tbl_pp)[*F5_PTR_GET(active_ctr_ptr_pp, u16)])
+#define CUR (F5_PTR(VOICE_REC_RS, voice_rec_tbl_pp)[*F5_PTR_GET(active_ctr_ptr_pp, u16)])
 void hwBuildMixerRecords(u32 outBuf, u16 offset) {
     u16 i;
     u8 ch = 0;
     u32 mask = 0;
 
     for (i = 0; i < voice_obj_count_h; i++) {
-        if (((HW_VOICE_RS *)msx_hw_voice_tbl_pp)[i].breakFlag != 0) {
-            ((HW_VOICE_RS *)msx_hw_voice_tbl_pp)[i].breakFlag = 0;
-            mask |= 1 << ((HW_VOICE_RS *)msx_hw_voice_tbl_pp)[i].channel;
+        if (F5_PTR(HW_VOICE_RS, msx_hw_voice_tbl_pp)[i].breakFlag != 0) {
+            F5_PTR(HW_VOICE_RS, msx_hw_voice_tbl_pp)[i].breakFlag = 0;
+            mask |= 1 << F5_PTR(HW_VOICE_RS, msx_hw_voice_tbl_pp)[i].channel;
         }
-        if (((HW_VOICE_RS *)msx_hw_voice_tbl_pp)[i].active != 0) {
-            hwBuildVoiceSubRec(&((HW_VOICE_RS *)msx_hw_voice_tbl_pp)[i], offset, ch);
+        if (F5_PTR(HW_VOICE_RS, msx_hw_voice_tbl_pp)[i].active != 0) {
+            hwBuildVoiceSubRec(&F5_PTR(HW_VOICE_RS, msx_hw_voice_tbl_pp)[i], offset, ch);
             ch++;
         }
     }
@@ -969,14 +995,14 @@ void hwBuildMixerRecords(u32 outBuf, u16 offset) {
     if ((CUR.studio_obj = msx_hw_studio_buf) != 0) {
         CUR.seal_idx = msx_hw_studio_pos / 0xC0;
         msx_hw_studio_pos += 0xC0;
-        if (msx_hw_studio_pos == ((STUDIO_OBJ_RS *)msx_hw_studio_buf)->num_samples) {
+        if (msx_hw_studio_pos == F5_PTR(STUDIO_OBJ_RS, msx_hw_studio_buf)->num_samples) {
             msx_hw_studio_pos = 0;
         }
     }
     (*F5_PTR_GET(active_ctr_ptr_pp, u16))++;
     if (*F5_PTR_GET(active_ctr_ptr_pp, u16) < per_tick_audio_budget_h) {
-        msx_hw_cur_buf_aligned = (u32)&CUR.sub[0] & ~0xF;
-        msx_hw_cur_buf_ptr = (u32)&CUR.sub[0];
+        msx_hw_cur_buf_aligned = F5_PTR_ADDR(&CUR.sub[0]) & ~0xF;
+        msx_hw_cur_buf_ptr = F5_PTR_ADDR(&CUR.sub[0]);
         CUR.cnt = 0;
     }
 }
@@ -984,9 +1010,9 @@ void hwBuildMixerRecords(u32 outBuf, u16 offset) {
 void hwSyncVoicePos(void) {
     s32 i;
     for (i = 0; i < voice_obj_count_h; i++) {
-        if (((HW_VOICE_RS *)msx_hw_voice_tbl_pp)[i].active) {
-            ((HW_VOICE_RS *)msx_hw_voice_tbl_pp)[i].startOff = ((HW_VOICE_RS *)msx_hw_voice_tbl_pp)[i].curOff;
-            ((HW_VOICE_RS *)msx_hw_voice_tbl_pp)[i].curOff = (u32)((HW_VOICE_RS *)msx_hw_voice_tbl_pp)[i].pos;
+        if (F5_PTR(HW_VOICE_RS, msx_hw_voice_tbl_pp)[i].active) {
+            F5_PTR(HW_VOICE_RS, msx_hw_voice_tbl_pp)[i].startOff = F5_PTR(HW_VOICE_RS, msx_hw_voice_tbl_pp)[i].curOff;
+            F5_PTR(HW_VOICE_RS, msx_hw_voice_tbl_pp)[i].curOff = (u32)F5_PTR(HW_VOICE_RS, msx_hw_voice_tbl_pp)[i].pos;
         }
     }
 }
@@ -1016,7 +1042,7 @@ static __inline__ void hwResetDmaQueue_rs(void) {
 }
 
 static __inline__ void hwTickSampleCache_rs(void) {
-    SAMPLE_BLK_N64 *blk = (SAMPLE_BLK_N64 *)audio_node_list_head_pp;
+    SAMPLE_BLK_N64 *blk = F5_PTR(SAMPLE_BLK_N64, audio_node_list_head_pp);
     while (blk != NULL) {
         if (blk->alloc_state != 0) {
             blk->alloc_state--;
@@ -1031,7 +1057,7 @@ static __inline__ void hwSelectVoiceBuf_rs(u8 i) {
     msx_hw_cur_buf_aligned = (voice_rec_tbl_pp + 0x10) & ~0xF;
     msx_hw_cur_buf_ptr = voice_rec_tbl_pp + 0x10;
     *F5_PTR_GET(active_ctr_ptr_pp, u16) = 0;
-    *(u16 *)voice_rec_tbl_pp = 0;
+    *F5_PTR(u16, voice_rec_tbl_pp) = 0;
 }
 
 static __inline__ void hwStartSampleDma_rs(void) {
@@ -1122,7 +1148,7 @@ static __inline__ void hwInitStudio_rs(u32 mixFrq, u16 rate) {
         msx_hw_studio_buf = 0;
         n = (n / 192) * 192 + 192;
         msx_hw_studio_len = n;
-        { void *p = SAL_MALLOC(msx_hw_hooks, n * 2, 0); msx_hw_studio_base = (u32)p; }
+        { void *p = SAL_MALLOC(msx_hw_hooks, n * 2, 0); msx_hw_studio_base = F5_PTR_ADDR(p); }
     } else {
         msx_hw_studio_base = 0;
     }
@@ -1165,8 +1191,8 @@ static __inline__ void hwSpawnDaemon_rs(u32 *frq) {
     osCreateMesgQueue(msx_daem_mq, msx_daem_mq_buf, 4);
     osSetEventMesg(6, msx_daem_mq, &msx_daem_msg);
     *frq = msx_daem_frq = osAiSetFrequency(*frq);
-    audiod_tcb_spbase_w = (u32)SAL_GLOBAL_MALLOC(0x400, 0x80);
-    osCreateThread(msx_daem_tcb, 0, hwDaemonThread, NULL, (u8 *)audiod_tcb_spbase_w + 0x400, 122);
+    audiod_tcb_spbase_w = F5_PTR_ADDR(SAL_GLOBAL_MALLOC(0x400, 0x80));
+    osCreateThread(msx_daem_tcb, 0, hwDaemonThread, NULL, F5_PTR(u8, audiod_tcb_spbase_w) + 0x400, 122);
     osStartThread(msx_daem_tcb);
 }
 
@@ -1215,27 +1241,27 @@ void hwExit(void) {
         hwFrameDone_rs();
         hwYieldWait_rs_u18();
         if (msx_hw_studio_buf != 0) {
-            SAL_FREE(msx_hw_hooks, (void *)msx_hw_studio_buf);
+            SAL_FREE(msx_hw_hooks, F5_PTR(void, msx_hw_studio_buf));
             msx_hw_studio_buf = 0;
         }
         if (msx_hw_studio_base != 0) {
-            SAL_FREE(msx_hw_hooks, (void *)msx_hw_studio_base);
+            SAL_FREE(msx_hw_hooks, F5_PTR(void, msx_hw_studio_base));
         }
         while (msx_hw_rsp_busy != 0) {
         }
-        SAL_FREE(msx_hw_hooks, (void *)voice_rt_tbl_pp);
-        SAL_FREE(msx_hw_hooks, (void *)audio_blk_buf_pp);
-        SAL_FREE(msx_hw_hooks, (void *)audio_blk_tbl_pp);
-        SAL_FREE(msx_hw_hooks, (void *)msx_strm_blk_tbl);
-        SAL_FREE(msx_hw_hooks, (void *)msx_strm_blk_buf);
-        SAL_FREE(msx_hw_hooks, (void *)voice_rec_src_tbl_pp[0]);
-        SAL_FREE(msx_hw_hooks, (void *)voice_rec_src_tbl_pp[1]);
-        SAL_FREE(msx_hw_hooks, (void *)msx_hw_obj_tbl);
-        SAL_FREE(msx_hw_hooks, (void *)mixer_scratch_pp);
+        SAL_FREE(msx_hw_hooks, F5_PTR(void, voice_rt_tbl_pp));
+        SAL_FREE(msx_hw_hooks, F5_PTR(void, audio_blk_buf_pp));
+        SAL_FREE(msx_hw_hooks, F5_PTR(void, audio_blk_tbl_pp));
+        SAL_FREE(msx_hw_hooks, F5_PTR(void, msx_strm_blk_tbl));
+        SAL_FREE(msx_hw_hooks, F5_PTR(void, msx_strm_blk_buf));
+        SAL_FREE(msx_hw_hooks, F5_PTR(void, voice_rec_src_tbl_pp[0]));
+        SAL_FREE(msx_hw_hooks, F5_PTR(void, voice_rec_src_tbl_pp[1]));
+        SAL_FREE(msx_hw_hooks, F5_PTR(void, msx_hw_obj_tbl));
+        SAL_FREE(msx_hw_hooks, F5_PTR(void, mixer_scratch_pp));
         exitMsg = 0xFF;
         osSendMesg(msx_daem_mq, &exitMsg, 1);
-        SAL_FREE(msx_hw_hooks, (void *)msx_hw_ai_dma_buf_ptrs[0]);
-        SAL_FREE(msx_hw_hooks, (void *)audiod_tcb_spbase_w);
+        SAL_FREE(msx_hw_hooks, F5_PTR(void, msx_hw_ai_dma_buf_ptrs[0]));
+        SAL_FREE(msx_hw_hooks, F5_PTR(void, audiod_tcb_spbase_w));
     }
 }
 
@@ -1252,28 +1278,28 @@ void hwSuspend(void) {
         hwFrameDone_rs();
         hwYieldWait_rs_u19();
         if (msx_hw_studio_buf != 0) {
-            SAL_FREE(msx_hw_hooks, (void *)msx_hw_studio_buf);
+            SAL_FREE(msx_hw_hooks, F5_PTR(void, msx_hw_studio_buf));
             msx_hw_studio_buf = 0;
         }
         if (msx_hw_studio_base != 0) {
-            SAL_FREE(msx_hw_hooks, (void *)msx_hw_studio_base);
+            SAL_FREE(msx_hw_hooks, F5_PTR(void, msx_hw_studio_base));
         }
         while (msx_hw_rsp_busy != 0) {
         }
-        SAL_FREE(msx_hw_hooks, (void *)voice_rt_tbl_pp);
-        SAL_FREE(msx_hw_hooks, (void *)audio_blk_buf_pp);
-        SAL_FREE(msx_hw_hooks, (void *)audio_blk_tbl_pp);
-        SAL_FREE(msx_hw_hooks, (void *)msx_strm_blk_tbl);
-        SAL_FREE(msx_hw_hooks, (void *)msx_strm_blk_buf);
-        SAL_FREE(msx_hw_hooks, (void *)voice_rec_src_tbl_pp[0]);
-        SAL_FREE(msx_hw_hooks, (void *)voice_rec_src_tbl_pp[1]);
-        SAL_FREE(msx_hw_hooks, (void *)msx_hw_obj_tbl);
-        SAL_FREE(msx_hw_hooks, (void *)mixer_scratch_pp);
+        SAL_FREE(msx_hw_hooks, F5_PTR(void, voice_rt_tbl_pp));
+        SAL_FREE(msx_hw_hooks, F5_PTR(void, audio_blk_buf_pp));
+        SAL_FREE(msx_hw_hooks, F5_PTR(void, audio_blk_tbl_pp));
+        SAL_FREE(msx_hw_hooks, F5_PTR(void, msx_strm_blk_tbl));
+        SAL_FREE(msx_hw_hooks, F5_PTR(void, msx_strm_blk_buf));
+        SAL_FREE(msx_hw_hooks, F5_PTR(void, voice_rec_src_tbl_pp[0]));
+        SAL_FREE(msx_hw_hooks, F5_PTR(void, voice_rec_src_tbl_pp[1]));
+        SAL_FREE(msx_hw_hooks, F5_PTR(void, msx_hw_obj_tbl));
+        SAL_FREE(msx_hw_hooks, F5_PTR(void, mixer_scratch_pp));
     }
 }
 
 static __inline__ void hwResetVoice_rs(u16 v, u16 flags) {
-    HW_VOICE_RS *vp = &((HW_VOICE_RS *)msx_hw_voice_tbl_pp)[v];
+    HW_VOICE_RS *vp = &F5_PTR(HW_VOICE_RS, msx_hw_voice_tbl_pp)[v];
     vp->active = 0;
     vp->flags = flags;
     vp->pitch = 0x1000;
@@ -1294,12 +1320,12 @@ void hwInitSamplePlayback(u32 v, SAMPLE_INFO_RS *smp, u8 set_defadsr) {
 
     hwResetVoice_rs((u16)v, 0);
     if (set_defadsr != 0) {
-        ((HW_VOICE_RS *)msx_hw_voice_tbl_pp)[v].atime = 0;
-        ((HW_VOICE_RS *)msx_hw_voice_tbl_pp)[v].dtime = 0;
-        ((HW_VOICE_RS *)msx_hw_voice_tbl_pp)[v].slevel = 1.0f;
-        ((HW_VOICE_RS *)msx_hw_voice_tbl_pp)[v].rtime = 0x14;
+        F5_PTR(HW_VOICE_RS, msx_hw_voice_tbl_pp)[v].atime = 0;
+        F5_PTR(HW_VOICE_RS, msx_hw_voice_tbl_pp)[v].dtime = 0;
+        F5_PTR(HW_VOICE_RS, msx_hw_voice_tbl_pp)[v].slevel = 1.0f;
+        F5_PTR(HW_VOICE_RS, msx_hw_voice_tbl_pp)[v].rtime = 0x14;
     }
-    vp = (HW_VOICE_RS *)(v * sizeof(HW_VOICE_RS) + msx_hw_voice_tbl_pp);
+    vp = F5_PTR(HW_VOICE_RS, (u32)(v * sizeof(HW_VOICE_RS)) + msx_hw_voice_tbl_pp);
     vp->addr = smp->addr;
     vp->pos = (f64)smp->offset;
     vp->curOff = vp->startOff = smp->offset;
@@ -1308,13 +1334,13 @@ void hwInitSamplePlayback(u32 v, SAMPLE_INFO_RS *smp, u8 set_defadsr) {
     vp->loopLength = smp->loopLength;
     vp->compType = smp->compType;
 
-    vp = (HW_VOICE_RS *)(v * sizeof(HW_VOICE_RS) + msx_hw_voice_tbl_pp);
+    vp = F5_PTR(HW_VOICE_RS, (u32)(v * sizeof(HW_VOICE_RS)) + msx_hw_voice_tbl_pp);
     if (vp->loopLength == 0 || (end = vp->length - (vp->loopStart + vp->loopLength), vp->loopMode = end, end < 10)) {
         vp->loopMode = 0;
     }
 
     if ((smp->addr & 0xF0000000) != 0x80000000) {
-        ((HW_VOICE_RS *)msx_hw_voice_tbl_pp)[v].flags |= 1;
+        F5_PTR(HW_VOICE_RS, msx_hw_voice_tbl_pp)[v].flags |= 1;
     }
 }
 
@@ -1371,7 +1397,7 @@ s32 hwInitEx(u32 *frq, u16 voices, u16 flags, u32 mode) {
 }
 
 s32 hwIsActive(s32 arg0) {
-    return (*(u8 *)(((arg0 * 0x68) + msx_hw_voice_tbl_pp))) != 0;
+    return (*F5_PTR(u8, (arg0 * 0x68) + msx_hw_voice_tbl_pp)) != 0;
 }
 
 s32 hwGlobalActivity(void) {
@@ -1388,7 +1414,7 @@ static __inline__ void hwStopVoice_rs(HW_VOICE_RS *v) {
 
 void hwRelease(u32 voice, u8 stopNow) {
     u32 base = msx_hw_voice_tbl_pp;
-    HW_VOICE_RS *v = (HW_VOICE_RS *)((u32)(voice * sizeof(HW_VOICE_RS)) + base);
+    HW_VOICE_RS *v = F5_PTR(HW_VOICE_RS, (u32)(voice * sizeof(HW_VOICE_RS)) + base);
     v->rtime = 20;
     if (stopNow != 0) {
         hwStopVoice_rs(v);
@@ -1397,7 +1423,7 @@ void hwRelease(u32 voice, u8 stopNow) {
 
 void hwSetADSR(u32 voice, ADSR_N64 *adsr) {
     u32 base = msx_hw_voice_tbl_pp;
-    HW_VOICE_RS *v = (HW_VOICE_RS *)((u32)(voice * sizeof(HW_VOICE_RS)) + base);
+    HW_VOICE_RS *v = F5_PTR(HW_VOICE_RS, (u32)(voice * sizeof(HW_VOICE_RS)) + base);
     v->atime = adsr->atime;
     v->dtime = adsr->dtime;
     v->slevel = (f32)((f64)(f32)adsr->slevel * (1.0 / 4096.0));
@@ -1407,7 +1433,7 @@ void hwSetADSR(u32 voice, ADSR_N64 *adsr) {
 void hwStart(u16 arg0) {
     void *temp_v1;
 
-    temp_v1 = (void *)(msx_hw_voice_tbl_pp + (arg0 * 0x68));
+    temp_v1 = F5_PTR(void, msx_hw_voice_tbl_pp + (arg0 * 0x68));
     (*(s8 *)((s8 *)(temp_v1) + (0x5C))) = 0;
     (*(s32 *)((s8 *)(temp_v1) + (0x50))) = 0;
     (*(s32 *)((s8 *)(temp_v1) + (0x58))) = 0;
@@ -1418,7 +1444,7 @@ void hwStart(u16 arg0) {
 }
 
 void hwKeyOff(s32 arg0) {
-    (*(s8 *)((s8 *)(((arg0 * 0x68) + msx_hw_voice_tbl_pp)) + (1))) = 0;
+    (*(s8 *)(F5_PTR(s8, (arg0 * 0x68) + msx_hw_voice_tbl_pp) + (1))) = 0;
 }
 
 void hwSetPriority(void) {
@@ -1427,29 +1453,29 @@ void hwSetPriority(void) {
 
 void hwSetPitch(s32 arg0, s16 arg1) {
     if ((u32) (arg1 & 0xFFFF) < 0x2001U) {
-        (*(s16 *)((s8 *)(((arg0 * 0x68) + msx_hw_voice_tbl_pp)) + (4))) = arg1;
+        (*(s16 *)(F5_PTR(s8, (arg0 * 0x68) + msx_hw_voice_tbl_pp) + (4))) = arg1;
         return;
     }
-    (*(s16 *)((s8 *)(((arg0 * 0x68) + msx_hw_voice_tbl_pp)) + (4))) = 0x2000;
+    (*(s16 *)(F5_PTR(s8, (arg0 * 0x68) + msx_hw_voice_tbl_pp) + (4))) = 0x2000;
 }
 
 void hwSetVolume(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 temp_a1;
 
     temp_a1 = msx_hw_voice_tbl_pp + (arg0 * 0x68);
-    salCalcVolume((s16 *)(temp_a1 + 0x42), (s16 *)(temp_a1 + 0x40), arg1, arg2, arg3, (s16 *)(temp_a1 + 0x44), arg4, (s16 *)(temp_a1 + 0x46));
+    salCalcVolume(F5_PTR(s16, temp_a1 + 0x42), F5_PTR(s16, temp_a1 + 0x40), arg1, arg2, arg3, F5_PTR(s16, temp_a1 + 0x44), arg4, F5_PTR(s16, temp_a1 + 0x46));
 }
 
 void hwBreak(u32 voice) {
-    if (((HW_VOICE_RS *)msx_hw_voice_tbl_pp)[voice].active != 0) {
-        ((HW_VOICE_RS *)msx_hw_voice_tbl_pp)[voice].active = 0;
-        ((HW_VOICE_RS *)msx_hw_voice_tbl_pp)[voice].breakFlag = 1;
+    if (F5_PTR(HW_VOICE_RS, msx_hw_voice_tbl_pp)[voice].active != 0) {
+        F5_PTR(HW_VOICE_RS, msx_hw_voice_tbl_pp)[voice].active = 0;
+        F5_PTR(HW_VOICE_RS, msx_hw_voice_tbl_pp)[voice].breakFlag = 1;
     }
 }
 
 void hwOff(u32 voice) {
     u32 base = msx_hw_voice_tbl_pp;
-    HW_VOICE_RS *v = (HW_VOICE_RS *)((u32)(voice * sizeof(HW_VOICE_RS)) + base);
+    HW_VOICE_RS *v = F5_PTR(HW_VOICE_RS, (u32)(voice * sizeof(HW_VOICE_RS)) + base);
     if (v->active != 0) {
         v->rtime = 20;
         if (v->keyOn != 0) {
@@ -1465,7 +1491,7 @@ void hwOff(u32 voice) {
 }
 
 void hwDeactivateVoice(s32 arg0) {
-    (*(s8 *)(((arg0 * 0x68) + msx_hw_voice_tbl_pp))) = 0;
+    (*F5_PTR(s8, (arg0 * 0x68) + msx_hw_voice_tbl_pp)) = 0;
 }
 
 void hwAddInput(STUDIO_IN_RS *in) {
@@ -1480,7 +1506,7 @@ void hwRemoveInput(void) {
 }
 
 s32 hwGetPos(s32 arg0) {
-    return (*(s32 *)((s8 *)(((arg0 * 0x68) + msx_hw_voice_tbl_pp)) + (0x14)));
+    return (*(s32 *)(F5_PTR(s8, (arg0 * 0x68) + msx_hw_voice_tbl_pp) + (0x14)));
 }
 
 #pragma pack(2)
@@ -1526,7 +1552,7 @@ void *hwTransAddr(void *arg0) {
     void *var_a0;
 
     var_a0 = arg0;
-    temp_v1 = (u32)var_a0 & 0xFF000000;
+    temp_v1 = F5_PTR_ADDR(var_a0) & 0xFF000000;
     if ((temp_v1 != 0x80000000) && (temp_v1 != 0xB0000000)) {
         var_a0 = msx_hw_hooks_transAddr(var_a0);
     }
