@@ -18078,6 +18078,14 @@
    "text_size": 440
   },
   {
+   "id": "ovl1/ovl1_func_800a7c0c",
+   "src": "src/matching/ovl1/ovl1_func_800a7c0c.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".ovl1.text",
+   "text_vma": "0x800a7c0c",
+   "text_size": 3596
+  },
+  {
    "id": "ovl1/ovl1_func_800a8a18",
    "src": "src/matching/ovl1/ovl1_func_800a8a18.c",
    "profile": "gcc281_o2_nofix4300_asn64",

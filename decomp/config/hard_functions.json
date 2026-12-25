@@ -1,16 +1,5 @@
 {
-  "hard_functions": [
-    {
-      "vaddr": "0x800a7c0c",
-      "name": "ovl1_func_800a7c0c",
-      "size": 3596,
-      "section": ".ovl1.text",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 387,
-      "wip": "decomp/build/sub_hard_t2_ovl1/still_hard/ovl1_func_800a7c0c.c",
-      "notes": "HARD T2 improved size=3596 EXACT, dw=538->387, op_dw=449->264; see sub_hard_t2_ovl1/still_hard/ovl1_func_800a7c0c.txt AND BFN libjpeg/f5jpeg.c!"
-    }
-  ],
+  "hard_functions": [],
   "handwritten_asm": [
     {
       "vaddr": "0x8005f6f0",

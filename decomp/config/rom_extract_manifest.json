@@ -4191,16 +4191,6 @@
    "id": "ovl1/ovl1_text_003",
    "kind": "asm",
    "section": ".ovl1.text",
-   "vma": "0x800a7c0c",
-   "rom_off": 1112556,
-   "size": 3596,
-   "symbols": [],
-   "relocs": []
-  },
-  {
-   "id": "ovl1/ovl1_text_004",
-   "kind": "asm",
-   "section": ".ovl1.text",
    "vma": "0x800a8b7c",
    "rom_off": 1116508,
    "size": 4,
@@ -4208,7 +4198,7 @@
    "relocs": []
   },
   {
-   "id": "ovl1/ovl1_text_005",
+   "id": "ovl1/ovl1_text_004",
    "kind": "asm",
    "section": ".ovl1.text",
    "vma": "0x800aad6c",
@@ -4218,7 +4208,7 @@
    "relocs": []
   },
   {
-   "id": "ovl1/ovl1_text_006",
+   "id": "ovl1/ovl1_text_005",
    "kind": "asm",
    "section": ".ovl1.text",
    "vma": "0x800aafa8",
@@ -4228,7 +4218,7 @@
    "relocs": []
   },
   {
-   "id": "ovl1/ovl1_text_007",
+   "id": "ovl1/ovl1_text_006",
    "kind": "asm",
    "section": ".ovl1.text",
    "vma": "0x800ab344",
@@ -4238,7 +4228,7 @@
    "relocs": []
   },
   {
-   "id": "ovl1/ovl1_text_008",
+   "id": "ovl1/ovl1_text_007",
    "kind": "asm",
    "section": ".ovl1.text",
    "vma": "0x800bc61c",
