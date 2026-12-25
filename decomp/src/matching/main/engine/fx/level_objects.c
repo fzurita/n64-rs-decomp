@@ -207,19 +207,19 @@ typedef struct {
     s32 unk8;
 } OutInfo;
 
-extern u16 D_80127b90;
-extern u8 D_80121709;
-extern u8 D_8012170a;
-extern GameCfg D_80121710;
-extern s32 D_80121740;
-extern u8 D_80121770;
-extern WorldHmap D_80127990;
-extern u8 D_80127b80[];
-extern s32 D_801281a4;
-extern s32 D_801288b4;
-extern s32 D_800fe60c;
-extern s32 D_801281c8;
-extern u16 D_8012a144[1];
+extern u16 g_MapNodeFree;
+extern u8 g_InFrontend;
+extern u8 g_FrontendActive;
+extern GameCfg g_GameInfo;
+extern s32 g_CurrentLevelId;
+extern u8 l3d_HideType32;
+extern WorldHmap world_hmap;
+extern u8 g_WorldLightObj[];
+extern s32 g_PendingCount;
+extern s32 g_Difficulty;
+extern s32 g_LoopFlags;
+extern s32 g_FixedCamPos;
+extern u16 g_ObjListMisc[1];
 
 extern void *gsys_malloc(u32 size, s32 flags);
 extern f32 float_fmod_wrap(f32 x, f32 y);
@@ -253,49 +253,49 @@ s32 Actor_FindIn(World_8003ef00 *arg0, u8 *arg1);
 s32 L3d_InRange2D(void *arg0, void *arg1);
 
 void Map_AllocNode(s32 arg0, Vec3f *arg1) {
-    extern NodeC *D_80127b9c;
-    extern GridState D_801281a8;
+    extern NodeC *map_nodes_pool;
+    extern GridState g_TrigGrid;
 
-    s32 gx = (s32)((arg1->x - D_801281a8.originX) * 0.25f);
+    s32 gx = (s32)((arg1->x - g_TrigGrid.originX) * 0.25f);
     s32 gz;
     s32 cell;
     u16 id;
 
     if (gx < 0) {
         gx = 0;
-    } else if (gx >= D_801281a8.width) {
-        gx = D_801281a8.width - 1;
+    } else if (gx >= g_TrigGrid.width) {
+        gx = g_TrigGrid.width - 1;
     }
-    gz = (s32)((arg1->z - D_801281a8.originZ) * 0.25f);
+    gz = (s32)((arg1->z - g_TrigGrid.originZ) * 0.25f);
     if (gz < 0) {
         gz = 0;
-    } else if (gz >= D_801281a8.height) {
-        gz = D_801281a8.height - 1;
+    } else if (gz >= g_TrigGrid.height) {
+        gz = g_TrigGrid.height - 1;
     }
-    id = D_80127b90;
-    cell = gx + gz * D_801281a8.width;
+    id = g_MapNodeFree;
+    cell = gx + gz * g_TrigGrid.width;
     if (id != 0xFFFF) {
-        NodeC *node = &D_80127b9c[id];
-        D_80127b90 = node->next;
-        if (D_80127b90 != 0xFFFF) {
-            D_80127b9c[D_80127b90].prev = 0xFFFF;
+        NodeC *node = &map_nodes_pool[id];
+        g_MapNodeFree = node->next;
+        if (g_MapNodeFree != 0xFFFF) {
+            map_nodes_pool[g_MapNodeFree].prev = 0xFFFF;
         }
-        node->next = D_801281a8.cells[cell];
+        node->next = g_TrigGrid.cells[cell];
         if (node->next != 0xFFFF) {
-            D_80127b9c[node->next].prev = id;
+            map_nodes_pool[node->next].prev = id;
         }
         node->prev = 0xFFFF;
         node->cell = cell;
         node->unk4 = 3;
         node->obj = arg0;
-        D_801281a8.cells[cell] = id;
+        g_TrigGrid.cells[cell] = id;
     }
 }
 
 #define NULL ((void *)0)
 void *level_objects_load(const char *level) {
-    extern void **D_801281a0;
-    extern TrigGrid D_801281a8;
+    extern void **NonGridObjects;
+    extern TrigGrid g_TrigGrid;
     extern ModelInst *hob_inst_create(const char *name);
     extern void hob_inst_destroy(ModelInst *inst);
     extern void Actor_Spawn(void *actor);
@@ -309,10 +309,10 @@ void *level_objects_load(const char *level) {
     sprintf(path, "%s/dat", level);
     f = asset_load_file(path);
 
-    minB.x = D_80127990.boxMinX;
-    minB.z = D_80127990.boxMinZ;
-    maxB.x = D_80127990.boxMaxX;
-    maxB.z = D_80127990.boxMaxZ;
+    minB.x = world_hmap.boxMinX;
+    minB.z = world_hmap.boxMinZ;
+    maxB.x = world_hmap.boxMaxX;
+    maxB.z = world_hmap.boxMaxZ;
     minB.y = maxB.y = 0.0f;
 
     if (f->numActors != 0) {
@@ -330,7 +330,7 @@ void *level_objects_load(const char *level) {
             if ((a->flags & 2) == 0 && a->model != NULL) {
                 a->model = (char *)((u32)a + (u32)a->model);
             }
-            if (D_80121709 != 0) {
+            if (g_InFrontend != 0) {
                 switch (a->rec.baseType) {
                 case 0:
                 case 13:
@@ -348,7 +348,7 @@ void *level_objects_load(const char *level) {
                 case 75:
                     break;
                 case 50:
-                    if (D_80121770 != 0) {
+                    if (l3d_HideType32 != 0) {
                         a->rec.baseType = 0xFFFF;
                     }
                     break;
@@ -356,8 +356,8 @@ void *level_objects_load(const char *level) {
                     a->rec.baseType = 0xFFFF;
                     break;
                 }
-            } else if (D_80121740 == 3) {
-                if (D_80121710.unk_23 == 0 && a->rec.baseType == 0xC) {
+            } else if (g_CurrentLevelId == 3) {
+                if (g_GameInfo.unk_23 == 0 && a->rec.baseType == 0xC) {
                     a->rec.baseType = 0x13;
                 }
             }
@@ -507,38 +507,38 @@ void *level_objects_load(const char *level) {
         }
     }
 
-    if (D_8012170a == 1) {
+    if (g_FrontendActive == 1) {
         return f;
     }
 
-    D_801281a8.actors = f;
+    g_TrigGrid.actors = f;
 
     minB.x = (minB.x < 0.0f) ? (minB.x - 4.0f) - float_fmod_wrap(minB.x, 4.0f) : minB.x - float_fmod_wrap(minB.x, 4.0f);
     minB.z = (minB.z < 0.0f) ? (minB.z - 4.0f) - float_fmod_wrap(minB.z, 4.0f) : minB.z - float_fmod_wrap(minB.z, 4.0f);
     maxB.x = (maxB.x < 0.0f) ? maxB.x - float_fmod_wrap(maxB.x, 4.0f) : (maxB.x + 4.0f) - float_fmod_wrap(maxB.x, 4.0f);
     maxB.z = (maxB.z < 0.0f) ? maxB.z - float_fmod_wrap(maxB.z, 4.0f) : (maxB.z + 4.0f) - float_fmod_wrap(maxB.z, 4.0f);
 
-    D_801281a8.w = (s32)((maxB.x - minB.x) / 4.0f);
-    if (D_801281a8.w <= 0) {
-        D_801281a8.w = 1;
+    g_TrigGrid.w = (s32)((maxB.x - minB.x) / 4.0f);
+    if (g_TrigGrid.w <= 0) {
+        g_TrigGrid.w = 1;
     }
-    D_801281a8.h = (s32)((maxB.z - minB.z) / 4.0f);
-    if (D_801281a8.h <= 0) {
-        D_801281a8.h = 1;
+    g_TrigGrid.h = (s32)((maxB.z - minB.z) / 4.0f);
+    if (g_TrigGrid.h <= 0) {
+        g_TrigGrid.h = 1;
     }
-    D_801281a8.minX = minB.x;
-    D_801281a8.minZ = minB.z;
-    D_801281a8.maxX = maxB.x;
-    D_801281a8.maxZ = maxB.z;
+    g_TrigGrid.minX = minB.x;
+    g_TrigGrid.minZ = minB.z;
+    g_TrigGrid.maxX = maxB.x;
+    g_TrigGrid.maxZ = maxB.z;
 
-    if (D_80121709 == 0) {
+    if (g_InFrontend == 0) {
         L3d_LinkZones(f->zones, f->numZones);
     }
     Actor_LoadModels();
 
-    if (D_80121709 != 0) {
-        for (i = 0; (u32)i < D_801281a8.actors->numActors; i++) {
-            ObjectActor *a = D_801281a8.actors->actors[i];
+    if (g_InFrontend != 0) {
+        for (i = 0; (u32)i < g_TrigGrid.actors->numActors; i++) {
+            ObjectActor *a = g_TrigGrid.actors->actors[i];
             u16 type = a->rec.baseType;
             if (type != 0xFFFF && type != 20 && type != 50 && type != 74) {
                 if (a->model == NULL) {
@@ -549,39 +549,39 @@ void *level_objects_load(const char *level) {
         }
     }
 
-    D_801281a8.grid = (u16 *)gsys_malloc((u32)(D_801281a8.w * D_801281a8.h) * 2, 0);
-    for (i = 0; i < D_801281a8.w * D_801281a8.h; i++) {
-        D_801281a8.grid[i] = 0xFFFF;
+    g_TrigGrid.grid = (u16 *)gsys_malloc((u32)(g_TrigGrid.w * g_TrigGrid.h) * 2, 0);
+    for (i = 0; i < g_TrigGrid.w * g_TrigGrid.h; i++) {
+        g_TrigGrid.grid[i] = 0xFFFF;
     }
 
-    D_801281a4 = 0;
+    g_PendingCount = 0;
     for (i = 0; (u32)i < f->numActors; i++) {
         if ((f->actors[i]->flags & 4) == 0) {
-            s32 kind = (D_80121709 == 0) ? Actor_GetStageCount(f->actors[i], D_801288b4) : 1;
+            s32 kind = (g_InFrontend == 0) ? Actor_GetStageCount(f->actors[i], g_Difficulty) : 1;
             if (kind == 1) {
                 Map_AllocNode(f->actors[i], &f->actors[i]->rec.pos);
             } else if (kind == 2) {
-                D_801281a4++;
+                g_PendingCount++;
             }
         }
     }
 
-    if (D_801281a4 != 0) {
+    if (g_PendingCount != 0) {
         s32 n;
-        D_801281a0 = (void **)gsys_malloc((u32)D_801281a4 * 4, 0);
+        NonGridObjects = (void **)gsys_malloc((u32)g_PendingCount * 4, 0);
         n = 0;
         for (i = 0; (u32)i < f->numActors; i++) {
             if ((f->actors[i]->flags & 4) == 0) {
-                if (Actor_GetStageCount(f->actors[i], D_801288b4) == 2) {
-                    D_801281a0[n++] = f->actors[i];
+                if (Actor_GetStageCount(f->actors[i], g_Difficulty) == 2) {
+                    NonGridObjects[n++] = f->actors[i];
                 }
             }
         }
     } else {
-        D_801281a0 = NULL;
+        NonGridObjects = NULL;
     }
 
-    if (D_80121709 == 0) {
+    if (g_InFrontend == 0) {
         for (i = 0; (u32)i < f->numZones; i++) {
             if ((f->zones[i]->flags & 4) == 0) {
                 Map_AllocNode(f->zones[i], &f->zones[i]->rec.pos);
@@ -595,13 +595,13 @@ void *level_objects_load(const char *level) {
     }
 
     sprintf(path, "%s/opkg", level);
-    hob_model_load(path, D_80127b80, 1, 0);
-    if (D_80121710.unk_23 != 0) {
+    hob_model_load(path, g_WorldLightObj, 1, 0);
+    if (g_GameInfo.unk_23 != 0) {
         sprintf(path, "%s/opkg2", level);
-        hob_model_load(path, D_80127b80, 1, 0);
+        hob_model_load(path, g_WorldLightObj, 1, 0);
     }
 
-    if (D_80121740 == 10) {
+    if (g_CurrentLevelId == 10) {
         ModelInst *inst = hob_inst_create("b_tsp_hi");
         if (inst != NULL) {
             inst->def->sphereScale *= 1.5f;
@@ -614,9 +614,9 @@ void *level_objects_load(const char *level) {
 
 void L3d_UpdateTriggersAt(Vec3f_u2 *arg0) {
     extern u16 Actor_Spawn(TriggerDef *);
-    extern NodeC_u2 *D_80127b9c;
-    extern TriggerDef **D_801281a0;
-    extern GridState_u2 D_801281a8;
+    extern NodeC_u2 *map_nodes_pool;
+    extern TriggerDef **NonGridObjects;
+    extern GridState_u2 g_TrigGrid;
 
     f32 gx;
     f32 gz;
@@ -628,95 +628,95 @@ void L3d_UpdateTriggersAt(Vec3f_u2 *arg0) {
     s32 z;
     s32 i;
 
-    gx = (arg0->x - D_801281a8.originX) * 0.25f;
-    gz = (arg0->z - D_801281a8.originZ) * 0.25f;
+    gx = (arg0->x - g_TrigGrid.originX) * 0.25f;
+    gz = (arg0->z - g_TrigGrid.originZ) * 0.25f;
 
     minX = (s32)(gx - r);
     if (minX < 0) {
         minX = 0;
-    } else if (minX >= D_801281a8.width) {
-        minX = D_801281a8.width - 1;
+    } else if (minX >= g_TrigGrid.width) {
+        minX = g_TrigGrid.width - 1;
     }
 
     z = (s32)(gz - r);
     if (z < 0) {
         z = 0;
-    } else if (z >= D_801281a8.height) {
-        z = D_801281a8.height - 1;
+    } else if (z >= g_TrigGrid.height) {
+        z = g_TrigGrid.height - 1;
     }
 
     maxX = (s32)(gx + r);
     if (maxX < 0) {
         maxX = 0;
-    } else if (maxX >= D_801281a8.width) {
-        maxX = D_801281a8.width - 1;
+    } else if (maxX >= g_TrigGrid.width) {
+        maxX = g_TrigGrid.width - 1;
     }
 
     maxZ = (s32)(gz + r);
     if (maxZ < 0) {
         maxZ = 0;
-    } else if (maxZ >= D_801281a8.height) {
-        maxZ = D_801281a8.height - 1;
+    } else if (maxZ >= g_TrigGrid.height) {
+        maxZ = g_TrigGrid.height - 1;
     }
 
     for (; z < maxZ; z++) {
         s32 cell;
         x = minX;
-        cell = x + z * D_801281a8.width;
+        cell = x + z * g_TrigGrid.width;
         for (; x < maxX; x++, cell++) {
-            u16 idx = D_801281a8.cells[(u16)cell];
+            u16 idx = g_TrigGrid.cells[(u16)cell];
             while (idx != 0xFFFF) {
-                TriggerDef *def = D_80127b9c[idx].def;
+                TriggerDef *def = map_nodes_pool[idx].def;
                 s32 type = def->type;
                 u8 fire;
 
-                if (D_80121709 == 0) {
+                if (g_InFrontend == 0) {
                     fire = 0;
-                    if (D_80127b9c[idx].kind == 3 && L3d_InRange2D(arg0, &def->pos) != 0) {
-                        fire = level_obj_check_spawn_cond(D_80127b9c[idx].def) != 0;
+                    if (map_nodes_pool[idx].kind == 3 && L3d_InRange2D(arg0, &def->pos) != 0) {
+                        fire = level_obj_check_spawn_cond(map_nodes_pool[idx].def) != 0;
                     }
                 } else {
                     fire = 0;
-                    if (D_80127b9c[idx].kind == 3) {
+                    if (map_nodes_pool[idx].kind == 3) {
                         fire = L3d_InRange2D(arg0, &def->pos) != 0;
                     }
                 }
 
                 if (fire) {
-                    u16 next = D_80127b9c[idx].next;
-                    u16 prev = D_80127b9c[idx].prev;
+                    u16 next = map_nodes_pool[idx].next;
+                    u16 prev = map_nodes_pool[idx].prev;
 
                     if (next != 0xFFFF) {
-                        D_80127b9c[next].prev = prev;
+                        map_nodes_pool[next].prev = prev;
                     }
                     if (prev != 0xFFFF) {
-                        D_80127b9c[prev].next = next;
+                        map_nodes_pool[prev].next = next;
                     } else {
-                        D_801281a8.cells[(u16)cell] = next;
+                        g_TrigGrid.cells[(u16)cell] = next;
                     }
 
                     if (type != 0xFFFF) {
-                        Actor_Spawn(D_80127b9c[idx].def);
+                        Actor_Spawn(map_nodes_pool[idx].def);
                     }
 
-                    D_80127b9c[idx].next = D_80127b90;
-                    if (D_80127b90 != 0xFFFF) {
-                        D_80127b9c[D_80127b90].prev = idx;
+                    map_nodes_pool[idx].next = g_MapNodeFree;
+                    if (g_MapNodeFree != 0xFFFF) {
+                        map_nodes_pool[g_MapNodeFree].prev = idx;
                     }
-                    D_80127b90 = idx;
-                    D_80127b9c[idx].prev = 0xFFFF;
+                    g_MapNodeFree = idx;
+                    map_nodes_pool[idx].prev = 0xFFFF;
                     idx = next;
                 } else {
-                    idx = D_80127b9c[idx].next;
+                    idx = map_nodes_pool[idx].next;
                 }
             }
         }
     }
 
-    for (i = 0; i < D_801281a4; i++) {
-        if (D_801281a0[i] != NULL && level_obj_check_spawn_cond(D_801281a0[i]) != 0) {
-            Actor_Spawn(D_801281a0[i]);
-            D_801281a0[i] = NULL;
+    for (i = 0; i < g_PendingCount; i++) {
+        if (NonGridObjects[i] != NULL && level_obj_check_spawn_cond(NonGridObjects[i]) != 0) {
+            Actor_Spawn(NonGridObjects[i]);
+            NonGridObjects[i] = NULL;
         }
     }
 }
@@ -734,7 +734,7 @@ s32 NonDestructible_Handler(GameObj *arg0, u16 arg1, void *arg2) {
         char *name = init->modelName;
         f32 maxScale;
 
-        if (D_80121709 == 1 && Cutscene_SpawnTurretActor(name, nameBuf, &init->pos, 0)) {
+        if (g_InFrontend == 1 && Cutscene_SpawnTurretActor(name, nameBuf, &init->pos, 0)) {
             name = nameBuf;
         }
         vars->inst = hob_inst_create(name);
@@ -753,7 +753,7 @@ s32 NonDestructible_Handler(GameObj *arg0, u16 arg1, void *arg2) {
         vec3_add_inplace(vars->inst->mtx, vars->pos.x, vars->pos.y, vars->pos.z);
         arg0->frame = &vars->pos;
         arg0->inst = vars->inst;
-        actor_list_add(D_8012a144[0], arg0);
+        actor_list_add(g_ObjListMisc[0], arg0);
         vars->missCount = 0;
         vars->init = init;
 
@@ -786,11 +786,11 @@ s32 NonDestructible_Handler(GameObj *arg0, u16 arg1, void *arg2) {
     case 3: {
         void *ref;
         Vec3f_u3 *pos = &vars->pos;
-        if (D_80121709 == 0) {
-            if (!(D_800fe60c & 8)) {
+        if (g_InFrontend == 0) {
+            if (!(g_LoopFlags & 8)) {
                 ref = Player_GetFrame(0);
             } else {
-                ref = &D_801281c8;
+                ref = &g_FixedCamPos;
             }
         } else {
             ref = Cutscene_NoOp();
@@ -824,19 +824,19 @@ s32 NonDestructible_Handler(GameObj *arg0, u16 arg1, void *arg2) {
 }
 
 void level_objects_unload(void) {
-    extern s32 D_801281a0;
-    extern s32 D_801281a8;
+    extern s32 NonGridObjects;
+    extern s32 g_TrigGrid;
 
-    heap_free(D_801281a0);
-    D_801281a0 = 0;
-    heap_free((*(s32 *)(&D_801281a8)));
-    heap_free((*(s32 *)((s8 *)(&D_801281a8) + (0x1C))));
+    heap_free(NonGridObjects);
+    NonGridObjects = 0;
+    heap_free((*(s32 *)(&g_TrigGrid)));
+    heap_free((*(s32 *)((s8 *)(&g_TrigGrid) + (0x1C))));
 }
 
 void Actor_Find(s32 arg0) {
-    extern s32 D_801281a8;
+    extern s32 g_TrigGrid;
 
-    Actor_FindIn(D_801281a8, arg0);
+    Actor_FindIn(g_TrigGrid, arg0);
 }
 
 s32 Actor_FindIn(World_8003ef00 *arg0, u8 *arg1) {
@@ -908,11 +908,11 @@ found:
 
 s32 level_obj_in_despawn_range(s32 arg0) {
     void *var_a0;
-    if (D_80121709 == 0) {
-        if (!(D_800fe60c & 8)) {
+    if (g_InFrontend == 0) {
+        if (!(g_LoopFlags & 8)) {
             var_a0 = Player_GetFrame(0);
         } else {
-            var_a0 = &D_801281c8;
+            var_a0 = &g_FixedCamPos;
         }
     } else {
         var_a0 = Cutscene_NoOp();
@@ -926,7 +926,7 @@ s32 L3d_InRange2D(void *arg0, void *arg1) {
     if (((temp_f2 * temp_f2) + (temp_f0 * temp_f0)) > 144.0f) {
         return 0;
     }
-    if (D_80121740 == 0xA) {
+    if (g_CurrentLevelId == 0xA) {
         if ((*(f32 *)((s8 *)(arg1) + 4)) > 55.0f) {
             return 0;
         }
@@ -936,10 +936,10 @@ s32 L3d_InRange2D(void *arg0, void *arg1) {
 
 void L3d_UpdateTriggers(void) {
     void *var_v0;
-    if (!(D_800fe60c & 8)) {
+    if (!(g_LoopFlags & 8)) {
         var_v0 = Player_GetFrame(0);
     } else {
-        var_v0 = &D_801281c8;
+        var_v0 = &g_FixedCamPos;
     }
     L3d_UpdateTriggersAt(var_v0);
 }

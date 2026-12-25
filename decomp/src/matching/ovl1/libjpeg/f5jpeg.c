@@ -407,9 +407,9 @@ typedef struct {
     s32 f77C[16];
 } Unk800a8b1c;
 
-extern s32 D_801288cc;
-extern const u8 ovl1_D_80096da0[];
-extern const f64 ovl1_D_80096df0[];
+extern s32 g_data_drive;
+extern const u8 g_jpeg_zigzag_order[];
+extern const f64 g_jpeg_aan_idct_scales[];
 
 extern s32 drive_ring_post_open(s32, s32, s32, s32, s32);
 extern u8 gsys_UnloadResource(s32, s32);
@@ -454,7 +454,7 @@ JpegDec *jpeg_open(s32 arg0, s32 arg1, u8 *errOut, s32 arg3) {
     if (err != 0) {
         goto err_ret;
     }
-    size = drive_entry_stored_size(D_801288cc, arg0);
+    size = drive_entry_stored_size(g_data_drive, arg0);
     if (size == 0) {
         goto err_open;
     }
@@ -465,7 +465,7 @@ JpegDec *jpeg_open(s32 arg0, s32 arg1, u8 *errOut, s32 arg3) {
     if (dec->buf == NULL) {
         goto err_mem;
     }
-    fh = drive_ring_post_open(arg3, 0, D_801288cc, arg0, 0);
+    fh = drive_ring_post_open(arg3, 0, g_data_drive, arg0, 0);
     if (drive_ring_post_read(arg3, 0, fh, 0, size, dec->buf)) {
         goto err_read;
     }
@@ -779,13 +779,13 @@ s32 get_dqt(JpegDec_u5 *dec) {
             return 9;
         }
         for (i = 0; i < 64; i++) {
-            tmp[ovl1_D_80096da0[i]] = (f32)*dec->ptr++;
+            tmp[g_jpeg_zigzag_order[i]] = (f32)*dec->ptr++;
         }
         dec->qtMask |= (1 << id);
         i = 0;
         for (row = 0; row < 8; row++) {
             for (col = 0; col < 8; col++) {
-                dec->qtables[id][i] = (f32)((f64)tmp[i] * ovl1_D_80096df0[row] * ovl1_D_80096df0[col]);
+                dec->qtables[id][i] = (f32)((f64)tmp[i] * g_jpeg_aan_idct_scales[row] * g_jpeg_aan_idct_scales[col]);
                 i++;
             }
         }
@@ -1137,7 +1137,7 @@ void decode_mcu_block(JpegDec_u11 *dec, u8 ci, s16 *block) {
                 val += 1;
                 val += (-1 << s);
             }
-            block[ovl1_D_80096da0[k]] = val;
+            block[g_jpeg_zigzag_order[k]] = val;
         } else {
             if (val != 0xF) {
                 break;

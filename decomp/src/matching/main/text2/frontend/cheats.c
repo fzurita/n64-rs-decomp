@@ -6,9 +6,9 @@ typedef struct {
     s32 f_0x18[2];
 } Unk80121710;
 
-extern Unk80121710 D_80121710;
-extern s32 D_800940d0[];
-extern u8 D_80094144[];
+extern Unk80121710 g_GameInfo;
+extern s32 g_CheatCodeCrc[];
+extern u8 g_CheatSavableList[];
 
 extern void heap_free(void *);
 extern u32 *heap_alloc(u32, s32);
@@ -29,27 +29,27 @@ s32 Cheat_Apply(s32 arg0, u8 arg1, u8 *arg2) {
     tbl = crc32_table_build();
     hash = crc32_hash_8bytes(tbl, arg0, 8);
     for (i = 0; i < 29; i++) {
-        if (is_eq(D_800940d0[i], hash) == 1) {
+        if (is_eq(g_CheatCodeCrc[i], hash) == 1) {
             s32 bit;
             switch (arg1) {
             case 0:
-                D_80121710.f_0x18[i >> 5] |= 1 << (i & 31);
+                g_GameInfo.f_0x18[i >> 5] |= 1 << (i & 31);
                 break;
             case 1:
-                D_80121710.f_0x18[i >> 5] &= ~(1 << (i & 31));
+                g_GameInfo.f_0x18[i >> 5] &= ~(1 << (i & 31));
                 break;
             default:
                 break;
             }
             found = 1;
-            bit = D_80121710.f_0x18[i >> 5] & (1 << (i & 31));
+            bit = g_GameInfo.f_0x18[i >> 5] & (1 << (i & 31));
             enabled = (bit != 0);
             if (bit != 0 && i >= 7 && i < 19) {
                 u8 j;
                 for (j = 7; j < 19; j++) {
-                    D_80121710.f_0x18[j >> 5] &= ~(1 << (j & 31));
+                    g_GameInfo.f_0x18[j >> 5] &= ~(1 << (j & 31));
                 }
-                D_80121710.f_0x18[i >> 5] |= 1 << (i & 31);
+                g_GameInfo.f_0x18[i >> 5] |= 1 << (i & 31);
             }
             break;
         }
@@ -79,7 +79,7 @@ s32 Cheat_Apply(s32 arg0, u8 arg1, u8 *arg2) {
 u8 Cheat_IsSavable(u8 arg0) {
     u8 i = 0;
     while (1) {
-        u8 c = D_80094144[i];
+        u8 c = g_CheatSavableList[i];
         if (c == 0xFF) {
             return 0;
         }

@@ -45,10 +45,10 @@ typedef struct {
     u16 def_idx;
 } CreateMsg;
 
-extern EngineDef ovl0_D_800fb6f0[];
-extern u32 D_80121728;
-extern u16 D_8012a168;
-extern u16 D_80128b0c;
+extern EngineDef g_EngineSoundDefs[];
+extern u32 g_GameProgressFlags;
+extern u16 g_ObjListEngineSounds;
+extern u16 g_PlayerStatusFlags;
 
 extern ObjBody *Obj_GetFrame(u16);
 extern void actor_destroy(u16);
@@ -77,7 +77,7 @@ s32 EngineSound_Handler(GameObj *arg0, u16 msg, CreateMsg *arg2) {
                 s->target_id = arg2->target_id;
                 s->def_idx = arg2->def_idx;
                 s->f6 = 0;
-                def = &ovl0_D_800fb6f0[s->def_idx];
+                def = &g_EngineSoundDefs[s->def_idx];
                 s->def = def;
                 body = Obj_GetFrame(s->target_id);
                 if (body == NULL) {
@@ -87,9 +87,9 @@ s32 EngineSound_Handler(GameObj *arg0, u16 msg, CreateMsg *arg2) {
                 do {
                     s->link_id = Obj_MakeRef(arg0->id, s->target_id);
                 } while (0);
-                fx_id = ((D_80121728 & 2) != 0 && s->def_idx == 3 && s->target_id == Player_GetObjId(0)) ? 0x77 : def->fx_id;
+                fx_id = ((g_GameProgressFlags & 2) != 0 && s->def_idx == 3 && s->target_id == Player_GetObjId(0)) ? 0x77 : def->fx_id;
                 sndAddEmitter(s->emitter, &body->pos, &body->vel, def->f8, def->max_dist, 0xF, fx_id, def->vol, def->prio);
-                actor_list_add(D_8012a168, arg0);
+                actor_list_add(g_ObjListEngineSounds, arg0);
             }
             break;
         case 2:
@@ -107,7 +107,7 @@ s32 EngineSound_Handler(GameObj *arg0, u16 msg, CreateMsg *arg2) {
                 actor_destroy(arg0->id);
                 return 1;
             }
-            if (owner == Player_GetObjId(0) && (D_80128b0c & 0x100) != 0) {
+            if (owner == Player_GetObjId(0) && (g_PlayerStatusFlags & 0x100) != 0) {
                 sndUpdateEmitter(s->emitter, &body->pos, &body->vel, 0);
                 return 1;
             }

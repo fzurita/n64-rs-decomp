@@ -1,11 +1,11 @@
 /* Merged Pure-C TU: ovl0/levels/kessel2 (44 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
-extern s32 ovl0_D_800fecc0;
-extern s32 ovl0_D_800fecc4;
-extern s32 ovl0_D_800fecc8;
-extern s32 ovl0_D_800feccc;
-extern s32 ovl0_D_800fecd0;
+extern s32 g_kessel2_mission_failed;
+extern s32 g_kessel2_shuttle_hp35_warned;
+extern s32 g_kessel2_shuttle_hp15_warned;
+extern s32 g_kessel2_shuttle_hp2_warned;
+extern s32 g_kessel2_loss_count;
 extern s32 Script_AddEvent();
 extern s32 Script_SetVar70406c(f32);
 extern s32 Script_SetBonusBit();
@@ -59,11 +59,11 @@ void Mission_Kessel2_OnBonusTriggerFlag(void);
 s32 Mission_Kessel2_Init(void) {
     extern s32 Script_SetObjectiveBit();
 
-    ovl0_D_800fecc0 = 0;
-    ovl0_D_800fecc4 = 0;
-    ovl0_D_800fecc8 = 0;
-    ovl0_D_800feccc = 0;
-    ovl0_D_800fecd0 = 0;
+    g_kessel2_mission_failed = 0;
+    g_kessel2_shuttle_hp35_warned = 0;
+    g_kessel2_shuttle_hp15_warned = 0;
+    g_kessel2_shuttle_hp2_warned = 0;
+    g_kessel2_loss_count = 0;
     Script_SetVar70406c(7.5f);
     Script_AddEvent(&Mission_Kessel2_OnShieldGenDestroyed, 0, 0, 1, 1);
     Script_AddEvent(&Mission_Kessel2_OnPrisonArrival, 0, 0, 2, 1);
@@ -91,8 +91,8 @@ s32 Mission_Kessel2_Update(void) {
     extern s32 Script_GetCounter();
     extern f32 Script_SayDelayed();
 
-    if ((ovl0_D_800fecc0 == 0) && (Script_GetCounter(5) > 0)) {
-        ovl0_D_800fecc0 = 1;
+    if ((g_kessel2_mission_failed == 0) && (Script_GetCounter(5) > 0)) {
+        g_kessel2_mission_failed = 1;
         Script_FailMission();
         Script_SayDelayed(0x164, 0);
     }
@@ -100,16 +100,16 @@ s32 Mission_Kessel2_Update(void) {
         Script_WinMission();
         Script_SetBonusBit(1);
     }
-    if ((Script_GetActorAiValue("Evac_Shuttle") < 35.0f) && (ovl0_D_800fecc4 == 0)) {
-        ovl0_D_800fecc4 = 1;
+    if ((Script_GetActorAiValue("Evac_Shuttle") < 35.0f) && (g_kessel2_shuttle_hp35_warned == 0)) {
+        g_kessel2_shuttle_hp35_warned = 1;
         Script_SayDelayed(0xB, 0);
     }
-    if ((Script_GetActorAiValue("Evac_Shuttle") < 15.0f) && (ovl0_D_800fecc8 == 0)) {
-        ovl0_D_800fecc8 = 1;
+    if ((Script_GetActorAiValue("Evac_Shuttle") < 15.0f) && (g_kessel2_shuttle_hp15_warned == 0)) {
+        g_kessel2_shuttle_hp15_warned = 1;
         Script_SayDelayed(0x1A, 0);
     }
-    if ((Script_GetActorAiValue("Evac_Shuttle") < 2.0f) && (ovl0_D_800feccc == 0)) {
-        ovl0_D_800feccc = 1;
+    if ((Script_GetActorAiValue("Evac_Shuttle") < 2.0f) && (g_kessel2_shuttle_hp2_warned == 0)) {
+        g_kessel2_shuttle_hp2_warned = 1;
         Script_SayDelayed(0x1C, 0);
     }
     return 0;
@@ -238,7 +238,7 @@ void Mission_Kessel2_OnEvacEscaped(void) {
 void Mission_Kessel2_OnWave1Alert(void) {
     extern f32 Script_SayDelayed();
 
-    if (ovl0_D_800fecc0 == 0) {
+    if (g_kessel2_mission_failed == 0) {
         Script_SayDelayed(7, 0);
     }
 }
@@ -430,7 +430,7 @@ s32 Mission_Kessel2_Start(void) {
 s32 Mission_Kessel2_End(void) {
     extern s32 Script_GetCounter(s32);
 
-    ovl0_D_800fecd0 = Script_GetCounter(0x25) + Script_GetCounter(0x26);
-    Script_SetByte7041de(0x26 - ovl0_D_800fecd0);
+    g_kessel2_loss_count = Script_GetCounter(0x25) + Script_GetCounter(0x26);
+    Script_SetByte7041de(0x26 - g_kessel2_loss_count);
     return 0;
 }

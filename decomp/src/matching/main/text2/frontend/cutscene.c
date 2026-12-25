@@ -139,20 +139,20 @@ typedef struct {
     s32 health;
 } ActorQuery;
 
-extern char D_80033730[];
-extern s32 D_801288cc;
-extern s32 D_801294f0;
-extern u8 D_80128988;
-extern u16 D_8012a144;
-extern s32 D_800fe610;
-extern u8 D_80121709;
-extern s32 D_80121720;
-extern u8 D_80121733;
-extern s32 D_80121740;
-extern s32 D_801288b4;
-extern s32 D_80128c28;
-extern u16 D_8012a130[];
-extern u16 D_8012a14c;
+extern char k_str_koelsch_hmt[];
+extern s32 g_data_drive;
+extern s32 g_GameThreadId;
+extern u8 g_Players;
+extern u16 g_ObjListMisc;
+extern s32 g_LoopMode;
+extern u8 g_InFrontend;
+extern s32 g_GameInfoFlags;
+extern u8 g_ExpansionPakPresent;
+extern s32 g_CurrentLevelId;
+extern s32 g_Difficulty;
+extern s32 g_HeightCache;
+extern u16 g_ObjListIds[];
+extern u16 g_ObjListSolid;
 
 extern u32 drive_entry_stored_size(s32, char *);
 extern u8 *heap_alloc(u32, s32);
@@ -208,11 +208,11 @@ s32 AddCraft_LoadKoelsch(s32 arg0) {
     u16 i;
     s32 res = 0;
 
-    sz = drive_entry_stored_size(D_801288cc, D_80033730);
+    sz = drive_entry_stored_size(g_data_drive, k_str_koelsch_hmt);
     buf = heap_alloc(sz, 0);
-    fh = drive_ring_post_open(D_801294f0, 0, D_801288cc, D_80033730, 0);
-    drive_ring_post_read(D_801294f0, 0, fh, 0, sz, buf);
-    gsys_UnloadResource(D_801294f0, fh);
+    fh = drive_ring_post_open(g_GameThreadId, 0, g_data_drive, k_str_koelsch_hmt, 0);
+    drive_ring_post_read(g_GameThreadId, 0, fh, 0, sz, buf);
+    gsys_UnloadResource(g_GameThreadId, fh);
     cutscene_XorDecrypt(buf, sz, arg0);
 
     off = *(u32 *)(buf + 4);
@@ -239,33 +239,33 @@ s32 AddCraft_LoadKoelsch(s32 arg0) {
 static inline void *get_f4(Viewer_80061320 *p) { return &p->unk4; }
 
 void *Player_GetFrame(s32 arg0) {
-    extern Viewer_80061320 D_8012898c[];
+    extern Viewer_80061320 g_PlayerCraftVars[];
 
-    return get_f4(&D_8012898c[arg0]);
+    return get_f4(&g_PlayerCraftVars[arg0]);
 }
 
 static inline void *get_f4_u2(Viewer_80061348 *p) { return &p->unk4; }
 
 void *Player_GetFrame2(s32 arg0) {
-    extern Viewer_80061348 D_8012898c[];
+    extern Viewer_80061348 g_PlayerCraftVars[];
 
-    return get_f4_u2(&D_8012898c[arg0]);
+    return get_f4_u2(&g_PlayerCraftVars[arg0]);
 }
 
 s32 Player_GetCraftType(s32 arg0) {
-    return ((M2cAutoElem_func_80061370_D_80128988 *)&D_80128988)[arg0].f_0x294;
+    return ((M2cAutoElem_func_80061370_D_80128988 *)&g_Players)[arg0].f_0x294;
 }
 
 static inline void *get_f34(Viewer_8006139c *p) { return &p->unk34; }
 
 void *Player_GetZoneList(s32 arg0) {
-    extern Viewer_8006139c D_8012898c[];
+    extern Viewer_8006139c g_PlayerCraftVars[];
 
-    return get_f34(&D_8012898c[arg0]);
+    return get_f34(&g_PlayerCraftVars[arg0]);
 }
 
 u16 Player_GetObjId(s32 arg0) {
-    return ((M2cAutoElem_func_800613c4_D_80128988 *)&D_80128988)[arg0].f_0x2;
+    return ((M2cAutoElem_func_800613c4_D_80128988 *)&g_Players)[arg0].f_0x2;
 }
 
 u8 Cutscene_CreateTurret(UnkArg0 *arg0, Obj613f0 *arg1) {
@@ -313,7 +313,7 @@ u8 Cutscene_CreateTurret(UnkArg0 *arg0, Obj613f0 *arg1) {
     rot_matrix_angle_neg_call(arg1->model->mtx, arg1->vars->ry);
     rot_matrix_angle_fill(arg1->model->mtx, arg1->vars->rz);
     vec3_add_inplace(arg1->model->mtx, arg1->x, arg1->y, arg1->z);
-    actor_list_add(D_8012a144, arg0);
+    actor_list_add(g_ObjListMisc, arg0);
     return 1;
 }
 
@@ -357,26 +357,26 @@ s32 Destroyable_Handler(GameObj *obj, u16 msg, void *data) {
             big = generic->actor->scale.x;
         }
         generic->radius = generic->inst->def->sphereScale * big;
-        if (D_80121709 != 0) {
+        if (g_InFrontend != 0) {
             swap = Cutscene_SpawnTurretActor(a->modelName, NULL, &a->pos, generic->actor->wreck);
         } else {
-            swap = (&generic->actor->health)[D_801288b4] <= 0;
+            swap = (&generic->actor->health)[g_Difficulty] <= 0;
         }
         if (swap == 0) {
             pose_to_mtx34_vec_scale(generic->inst->local, &generic->pos, &a->scale);
-            generic->sideNode = actor_list_add(D_8012a130[a->side == 1 ? 6 : 8], obj);
+            generic->sideNode = actor_list_add(g_ObjListIds[a->side == 1 ? 6 : 8], obj);
             if (a->noTarget == 0) {
-                generic->targetNode = actor_list_add(D_8012a130[a->side == 1 ? 19 : (a->side == 0 ? 20 : 21)], obj);
+                generic->targetNode = actor_list_add(g_ObjListIds[a->side == 1 ? 19 : (a->side == 0 ? 20 : 21)], obj);
             } else {
                 generic->targetNode = 0xFFFF;
                 obj->flags |= 0x100;
             }
             if (a->inRadarList != 0) {
-                generic->radarNode = actor_list_add(D_8012a130[a->side == 1 ? 13 : 12], obj);
+                generic->radarNode = actor_list_add(g_ObjListIds[a->side == 1 ? 13 : 12], obj);
             } else {
                 generic->radarNode = 0xFFFF;
             }
-            generic->objNode = actor_list_add(D_8012a14c, obj);
+            generic->objNode = actor_list_add(g_ObjListSolid, obj);
             obj->inst = generic->inst;
             generic->inst->flags |= 0x20;
         } else {
@@ -426,14 +426,14 @@ s32 Destroyable_Handler(GameObj *obj, u16 msg, void *data) {
         Vec3 center;
         f32 frame[12];
 
-        if (health[D_801288b4] > 0) {
+        if (health[g_Difficulty] > 0) {
             if (a->playerProof == 0 || hit->shooterId != Player_GetObjId(0)) {
-                health[D_801288b4] -= hit->damage;
+                health[g_Difficulty] -= hit->damage;
             }
             if (hit->pos != NULL) {
                 u8 debris = 0;
-                if (D_80121709 == 0) {
-                    if (D_800fe610 == 0) {
+                if (g_InFrontend == 0) {
+                    if (g_LoopMode == 0) {
                         fx_predict_position(hit->pos, NULL, &p, 0.2f);
                     } else {
                         p = *hit->pos;
@@ -472,7 +472,7 @@ s32 Destroyable_Handler(GameObj *obj, u16 msg, void *data) {
                 }
             }
             sndAddEmitter(0, &generic->pos, &generic->vel, 24.0f, 0.8f, 0, 11, 0x7F, 0x50);
-            if (health[D_801288b4] <= 0) {
+            if (health[g_Difficulty] <= 0) {
                 f32 v;
                 f32 big;
                 f32 half;
@@ -499,8 +499,8 @@ s32 Destroyable_Handler(GameObj *obj, u16 msg, void *data) {
                 atLeast1 = (v < 1.0f) ? 1.0f : v;
                 count = (Rand_Next() % 3) + 4;
                 count = (s32)((f32)count * atLeast1);
-                if (D_80121740 == 3 || D_80121740 == 6 || D_80121740 == 9 || D_80121740 == 0xD) {
-                    if (D_80121733 == 0 && count > 12) {
+                if (g_CurrentLevelId == 3 || g_CurrentLevelId == 6 || g_CurrentLevelId == 9 || g_CurrentLevelId == 0xD) {
+                    if (g_ExpansionPakPresent == 0 && count > 12) {
                         count = 12;
                     }
                 }
@@ -524,9 +524,9 @@ s32 Destroyable_Handler(GameObj *obj, u16 msg, void *data) {
                     v = 3.0f;
                 }
                 coll_model_world_center_get(generic->inst, &center);
-                center.y = World_GetHeight(center.x, center.z, &D_80128c28, NULL);
+                center.y = World_GetHeight(center.x, center.z, &g_HeightCache, NULL);
                 life = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 64.0f)) + 1.5);
-                size = (D_80121720 & 1) ? (v / 1.5f) : v;
+                size = (g_GameInfoFlags & 1) ? (v / 1.5f) : v;
                 dust_cloud_emitter_spawn(&center, 0xFFFF, size, 0.8f * big, 0.8f * big, life);
                 sndAddEmitter(0, &generic->pos, &generic->vel, 24.0f, 0.8f, 0, 0x21, 0x7F, 0x50);
                 actor_list_remove(generic->objNode, obj);
@@ -537,7 +537,7 @@ s32 Destroyable_Handler(GameObj *obj, u16 msg, void *data) {
                 if (generic->targetNode != 0xFFFF) {
                     actor_list_remove(generic->targetNode, obj);
                 }
-                if (D_80121709 == 0) {
+                if (g_InFrontend == 0) {
                     Actor_ApplyFlags(generic->actor->ev0, generic->actor->ev1, generic->actor->ev2, generic->actor->ev3, generic->actor->ev4, generic->actor->ev5);
                     Ai_CountMode1(obj);
                     actor_entry_mark_dead(obj);
@@ -560,19 +560,19 @@ s32 Destroyable_Handler(GameObj *obj, u16 msg, void *data) {
     }
     case 9: {
         ActorNote *note = (ActorNote *)data;
-        if ((u8)note->kind == 8 && (&generic->actor->health)[D_801288b4] > 0) {
+        if ((u8)note->kind == 8 && (&generic->actor->health)[g_Difficulty] > 0) {
             if (generic->targetNode != 0xFFFF) {
                 actor_list_remove(generic->targetNode, obj);
             }
             if (generic->actor->noTarget == 0) {
-                generic->targetNode = actor_list_add(D_8012a130[note->side == 1 ? 23 : 22], obj);
+                generic->targetNode = actor_list_add(g_ObjListIds[note->side == 1 ? 23 : 22], obj);
             }
             actor_list_remove(generic->sideNode, obj);
-            generic->sideNode = actor_list_add(D_8012a130[note->side == 1 ? 7 : 9], obj);
+            generic->sideNode = actor_list_add(g_ObjListIds[note->side == 1 ? 7 : 9], obj);
             if (generic->radarNode != 0xFFFF) {
                 actor_list_remove(generic->radarNode, obj);
                 if (generic->actor->inRadarList != 0) {
-                    generic->radarNode = actor_list_add(D_8012a130[note->side == 1 ? 13 : 12], obj);
+                    generic->radarNode = actor_list_add(g_ObjListIds[note->side == 1 ? 13 : 12], obj);
                 }
             }
             obj->flags |= (u16)((3 - (u16)note->side) << 6);
@@ -580,7 +580,7 @@ s32 Destroyable_Handler(GameObj *obj, u16 msg, void *data) {
     }
     case 11:
         ((ActorQuery *)data)->type = 0x14;
-        ((ActorQuery *)data)->health = (&generic->actor->health)[D_801288b4];
+        ((ActorQuery *)data)->health = (&generic->actor->health)[g_Difficulty];
         return 1;
     }
     return 1;

@@ -137,8 +137,8 @@ extern u8 msx_seq_cur_idx;
 extern u8 cast_walk_enable_latch;
 extern NOTE_N64 msx_seq_note_pool[256];
 extern u8 sndActive;
-extern u8 D_80095660;
-extern s32 D_8012d000;
+extern u8 g_musyx_snd_active;
+extern s32 msx_seq_instances_head;
 
 extern void synthVolume(u8, u16, u8, u8, u32);
 extern void synthSetBpm(u32, u8);
@@ -3354,7 +3354,7 @@ void seqInit(void) {
 }
 
 void sndSeqStop(s32 arg0) {
-    if (D_80095660 != 0) {
+    if (g_musyx_snd_active != 0) {
         hwDisableIrq();
         seqStop(arg0);
         hwEnableIrq();
@@ -3362,7 +3362,7 @@ void sndSeqStop(s32 arg0) {
 }
 
 void sndSeqPause(s32 arg0) {
-    if (D_80095660 != 0) {
+    if (g_musyx_snd_active != 0) {
         hwDisableIrq();
         seqPause(arg0);
         hwEnableIrq();
@@ -3370,7 +3370,7 @@ void sndSeqPause(s32 arg0) {
 }
 
 void sndSeqContinue(s32 arg0) {
-    if (D_80095660 != 0) {
+    if (g_musyx_snd_active != 0) {
         hwDisableIrq();
         seqContinue(arg0);
         hwEnableIrq();
@@ -3378,7 +3378,7 @@ void sndSeqContinue(s32 arg0) {
 }
 
 void sndSeqMute(s32 arg0, s32 arg1, s32 arg2) {
-    if (D_80095660 != 0) {
+    if (g_musyx_snd_active != 0) {
         hwDisableIrq();
         seqMute(arg0, arg1, arg2);
         hwEnableIrq();
@@ -5277,7 +5277,7 @@ void sndSeqAssignVolGroup2Track(u32 seqId, u8 track, u8 vGroup) {
 }
 
 void sndSeqCrossFade(s32 arg0, s32 arg1) {
-    if (D_80095660 != 0) {
+    if (g_musyx_snd_active != 0) {
         hwDisableIrq();
         seqCrossFade(arg0, arg1, 0);
         hwEnableIrq();
@@ -5325,7 +5325,7 @@ void seqKillAllInstances(void) {
     u32 var_s1;
 
     var_s1 = 0;
-    var_s0 = &D_8012d000;
+    var_s0 = &msx_seq_instances_head;
     do {
         temp_a0 = *var_s0;
         var_s0 += 0x3FE;

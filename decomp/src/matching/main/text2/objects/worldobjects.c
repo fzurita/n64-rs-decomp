@@ -73,31 +73,31 @@ typedef struct {
     Action act[3];
 } UnkObj_u7;
 
-extern s32 D_80092e40;
-extern GameInfo_59360 D_80121710;
-extern s32 D_80121740;
-extern LevelActorTable *D_801281a8;
-extern u8 D_8012a530[0x53];
-extern u16 D_8012a588[8];
-extern u8 D_8012a598[6];
-extern u8 D_800ba850[];
-extern u8 D_800bc4d8[];
-extern u8 D_800bf064[];
-extern u8 D_800dc080[];
-extern u8 D_800c8348[];
-extern u8 D_800cad9c[];
-extern u8 D_800ce100[];
-extern u8 D_800d022c[];
-extern u8 D_800de6e8[];
-extern u8 D_800de8d0[];
-extern u8 D_800d423c[];
-extern u8 D_800d5ac0[];
-extern u8 D_800d7bc4[];
-extern u8 D_800da984[];
-extern u8 D_800dd450[];
-extern u8 D_80121733;
-extern u8 D_80129470[];
-extern s32 D_80128c30[];
+extern s32 k_world_obj_level6_tint;
+extern GameInfo_59360 g_GameInfo;
+extern s32 g_CurrentLevelId;
+extern LevelActorTable *g_TrigGrid;
+extern u8 g_ActorModelLoaded[0x53];
+extern u16 g_TrooperAnimIds[8];
+extern u8 g_ScriptBytes[6];
+extern u8 ovl0_Turret_Handler_ref[];
+extern u8 ovl0_ProbeDroid_Handler_ref[];
+extern u8 ovl0_Atat_Handler_ref[];
+extern u8 ovl0_Atpt_Handler_ref[];
+extern u8 ovl0_TankDroid_Handler_ref[];
+extern u8 ovl0_Wingman_Handler_ref[];
+extern u8 ovl0_RadarDish_Handler_ref[];
+extern u8 ovl0_Convoy_Handler_ref[];
+extern u8 ovl0_SoundBox_Handler_ref[];
+extern u8 ovl0_ObjGen_Handler_ref[];
+extern u8 ovl0_Train_Handler_ref[];
+extern u8 ovl0_NonDestructible_Handler_ref[];
+extern u8 ovl0_AttackCraft_Handler_ref[];
+extern u8 ovl0_Vehicle_Handler_ref[];
+extern u8 ovl0_Powerup_Handler_ref[];
+extern u8 g_ExpansionPakPresent;
+extern u8 g_ScriptFlags[];
+extern s32 g_GameCounters[];
 
 extern void *mem_fill_byte_fast(void *, s32, u32);
 extern s32 sprintf(char *, const char *, ...);
@@ -125,26 +125,26 @@ s32 Actor_LoadModels(void) {
     const char *prefix;
     u32 n;
 
-    mem_fill_byte_fast(D_8012a598, 1, 6);
-    mem_fill_byte_fast(D_8012a530, 0, 0x53);
-    mem_fill_byte_fast(D_8012a588, 0xFF, 0x10);
+    mem_fill_byte_fast(g_ScriptBytes, 1, 6);
+    mem_fill_byte_fast(g_ActorModelLoaded, 0, 0x53);
+    mem_fill_byte_fast(g_TrooperAnimIds, 0xFF, 0x10);
 
-    for (n = 0; n < D_801281a8->numActors; n++) {
-        LevelActor *rec = D_801281a8->actors[n];
+    for (n = 0; n < g_TrigGrid->numActors; n++) {
+        LevelActor *rec = g_TrigGrid->actors[n];
         u8 whole;
         u32 type;
 
-        if (rec->unk_03 != 0 && !D_80121710.hiRes) {
+        if (rec->unk_03 != 0 && !g_GameInfo.hiRes) {
             continue;
         }
         tint = NULL;
         prefix = "";
         type = rec->baseType;
         whole = 1;
-        if (D_8012a530[type] != 0) {
+        if (g_ActorModelLoaded[type] != 0) {
             continue;
         }
-        D_8012a530[type] = 1;
+        g_ActorModelLoaded[type] = 1;
         switch (type) {
         case 0x0C:
             prefix = "imp_stuff/";
@@ -161,7 +161,7 @@ s32 Actor_LoadModels(void) {
             break;
         case 0x29:
             prefix = "imp_stuff/";
-            name = D_80121710.hiRes ? "tie_d" : "tie_dl";
+            name = g_GameInfo.hiRes ? "tie_d" : "tie_dl";
             break;
         case 0x0D:
             prefix = "imp_stuff/";
@@ -213,7 +213,7 @@ s32 Actor_LoadModels(void) {
             break;
         case 0x32:
             prefix = "gnrc_stuff/";
-            name = D_801281a8->actors[n]->modelH ? "shield_h" : "shield";
+            name = g_TrigGrid->actors[n]->modelH ? "shield_h" : "shield";
             whole = 0;
             break;
         case 0x37:
@@ -275,9 +275,9 @@ s32 Actor_LoadModels(void) {
             break;
         case 0x0F:
             prefix = "imp_stuff/";
-            name = D_80121710.hiRes ? "atat" : "atat_lo";
-            if (D_80121740 == 6) {
-                tint = &D_80092e40;
+            name = g_GameInfo.hiRes ? "atat" : "atat_lo";
+            if (g_CurrentLevelId == 6) {
+                tint = &k_world_obj_level6_tint;
             }
             AnimSystem_Load("imp_stuff/atat_walk");
             AnimSystem_Load("imp_stuff/atat_die");
@@ -285,8 +285,8 @@ s32 Actor_LoadModels(void) {
         case 0x1F:
             prefix = "imp_stuff/";
             name = level_config_get_flag(1) ? "atst_hi" : "atst";
-            if (D_80121740 == 6) {
-                tint = &D_80092e40;
+            if (g_CurrentLevelId == 6) {
+                tint = &k_world_obj_level6_tint;
             }
             AnimSystem_Load("imp_stuff/atst_walk");
             AnimSystem_Load("imp_stuff/atst_start");
@@ -294,14 +294,14 @@ s32 Actor_LoadModels(void) {
             break;
         case 0x47:
             prefix = "reb_stuff/";
-            name = D_80121710.hiRes ? "atpt_i_hi" : "atpt_i";
+            name = g_GameInfo.hiRes ? "atpt_i_hi" : "atpt_i";
             AnimSystem_Load("reb_stuff/atpt_walk");
             AnimSystem_Load("reb_stuff/atpt_start");
             AnimSystem_Load("reb_stuff/atpt_stop");
             break;
         case 0x28:
             prefix = "imp_stuff/";
-            switch (D_80121740) {
+            switch (g_CurrentLevelId) {
             case 4:
                 name = "g5turret";
                 break;
@@ -316,7 +316,7 @@ s32 Actor_LoadModels(void) {
         case 0x2F:
         case 0x30:
         case 0x31:
-            D_8012a530[0x2F] = D_8012a530[0x30] = D_8012a530[0x31] = 1;
+            g_ActorModelLoaded[0x2F] = g_ActorModelLoaded[0x30] = g_ActorModelLoaded[0x31] = 1;
             prefix = "imp_stuff/";
             name = "train";
             break;
@@ -326,7 +326,7 @@ s32 Actor_LoadModels(void) {
             break;
         case 0x34:
         case 0x35:
-            D_8012a530[0x34] = D_8012a530[0x35] = 1;
+            g_ActorModelLoaded[0x34] = g_ActorModelLoaded[0x35] = 1;
             prefix = "reb_stuff/";
             name = "r_train";
             break;
@@ -338,8 +338,8 @@ s32 Actor_LoadModels(void) {
             break;
         case 0x27: {
             s32 craft;
-            D_8012a530[type] = 0;
-            switch (D_801281a8->actors[n]->wingmanKind) {
+            g_ActorModelLoaded[type] = 0;
+            switch (g_TrigGrid->actors[n]->wingmanKind) {
             case 0:
             default:
                 name = "wmxwng";
@@ -395,7 +395,7 @@ s32 Actor_LoadModels(void) {
         }
     }
 
-    switch (D_80121740) {
+    switch (g_CurrentLevelId) {
     case 5:
     case 6:
     case 9:
@@ -408,71 +408,71 @@ s32 Actor_LoadModels(void) {
         break;
     }
 
-    if (D_8012a530[0x32] != 0 || D_80121740 == 0xF) {
+    if (g_ActorModelLoaded[0x32] != 0 || g_CurrentLevelId == 0xF) {
         Shield_LoadPalette();
     }
-    if (D_8012a530[0x3B] != 0) {
+    if (g_ActorModelLoaded[0x3B] != 0) {
         prefix = "imp_stuff/";
-        if (D_80121710.hiRes) {
+        if (g_GameInfo.hiRes) {
             sprintf(path, "%strp_anm_run", prefix);
-            D_8012a588[0] = TexAnim_Load("st_run", path);
+            g_TrooperAnimIds[0] = TexAnim_Load("st_run", path);
             sprintf(path, "%strp_anm_sht", prefix);
-            D_8012a588[1] = TexAnim_Load("st_sht", path);
-            TexAnim_Play(D_8012a588[0], 12.0f, 0);
-            TexAnim_Play(D_8012a588[1], 12.0f, 0);
+            g_TrooperAnimIds[1] = TexAnim_Load("st_sht", path);
+            TexAnim_Play(g_TrooperAnimIds[0], 12.0f, 0);
+            TexAnim_Play(g_TrooperAnimIds[1], 12.0f, 0);
         } else {
             sprintf(path, "%strp_anm_run_lo", prefix);
-            D_8012a588[0] = TexAnim_Load("st_run", path);
-            TexAnim_Play(D_8012a588[0], 2.4f, 0);
-            D_8012a588[1] = 0xFFFFU;
+            g_TrooperAnimIds[0] = TexAnim_Load("st_run", path);
+            TexAnim_Play(g_TrooperAnimIds[0], 2.4f, 0);
+            g_TrooperAnimIds[1] = 0xFFFFU;
         }
     }
-    if (D_8012a530[0x3C] != 0) {
+    if (g_ActorModelLoaded[0x3C] != 0) {
         prefix = "reb_stuff/";
-        if (D_80121710.hiRes) {
+        if (g_GameInfo.hiRes) {
             sprintf(path, "%sr_pilot_anm", prefix);
-            D_8012a588[2] = TexAnim_Load("rp_run", path);
-            TexAnim_Play(D_8012a588[2], 12.0f, 0);
+            g_TrooperAnimIds[2] = TexAnim_Load("rp_run", path);
+            TexAnim_Play(g_TrooperAnimIds[2], 12.0f, 0);
         } else {
             sprintf(path, "%sr_pilot_anm_lo", prefix);
-            D_8012a588[2] = TexAnim_Load("rp_run", path);
-            TexAnim_Play(D_8012a588[2], 2.4f, 0);
+            g_TrooperAnimIds[2] = TexAnim_Load("rp_run", path);
+            TexAnim_Play(g_TrooperAnimIds[2], 2.4f, 0);
         }
     }
-    if (D_8012a530[0x3D] != 0) {
+    if (g_ActorModelLoaded[0x3D] != 0) {
         prefix = "gnrc_stuff/";
-        if (D_80121710.hiRes) {
+        if (g_GameInfo.hiRes) {
             sprintf(path, "%sciv_anm_run", prefix);
-            D_8012a588[4] = TexAnim_Load("civ_run", path);
-            TexAnim_Play(D_8012a588[4], 12.0f, 0);
+            g_TrooperAnimIds[4] = TexAnim_Load("civ_run", path);
+            TexAnim_Play(g_TrooperAnimIds[4], 12.0f, 0);
         } else {
             sprintf(path, "%sciv_anm_run_lo", prefix);
-            D_8012a588[4] = TexAnim_Load("civ_run", path);
-            TexAnim_Play(D_8012a588[4], 2.4f, 0);
+            g_TrooperAnimIds[4] = TexAnim_Load("civ_run", path);
+            TexAnim_Play(g_TrooperAnimIds[4], 2.4f, 0);
         }
     }
-    if (D_8012a530[0x50] != 0) {
+    if (g_ActorModelLoaded[0x50] != 0) {
         prefix = "imp_stuff/";
-        if (D_80121710.hiRes) {
+        if (g_GameInfo.hiRes) {
             sprintf(path, "%sblk_anm_run", prefix);
-            D_8012a588[6] = TexAnim_Load("ibu_run", path);
-            TexAnim_Play(D_8012a588[6], 12.0f, 0);
+            g_TrooperAnimIds[6] = TexAnim_Load("ibu_run", path);
+            TexAnim_Play(g_TrooperAnimIds[6], 12.0f, 0);
         } else {
             sprintf(path, "%sblk_anm_run_lo", prefix);
-            D_8012a588[6] = TexAnim_Load("ibu_run", path);
-            TexAnim_Play(D_8012a588[6], 2.4f, 0);
+            g_TrooperAnimIds[6] = TexAnim_Load("ibu_run", path);
+            TexAnim_Play(g_TrooperAnimIds[6], 2.4f, 0);
         }
     }
-    { u32 da = (u32)name ^ (u32)D_80121740; u32 db = da ^ (u32)D_801281a8; da ^= db; }
+    { u32 da = (u32)name ^ (u32)g_CurrentLevelId; u32 db = da ^ (u32)g_TrigGrid; da ^= db; }
     return 1;
 }
 
 u16 Actor_Spawn(ActorVars *vars) {
-    extern u8 D_800ccb04[];
-    extern u8 D_800c17e0[];
-    extern u8 D_800c6ba8[];
-    extern u8 D_800c5220[];
-    extern u8 D_800d92d0[];
+    extern u8 ovl0_TieFighter_Handler_ref[];
+    extern u8 ovl0_Atst_Handler_ref[];
+    extern u8 ovl0_Yacht_Handler_ref[];
+    extern u8 ovl0_Shuttle_Handler_ref[];
+    extern u8 ovl0_Trooper_Handler_ref[];
 
     u16 id;
     f32 dt;
@@ -486,68 +486,68 @@ u16 Actor_Spawn(ActorVars *vars) {
         case 0x13:
         case 0x29:
         case 0x43:
-            id = actor_create(D_800ccb04, vars, 2, 0x55);
+            id = actor_create(ovl0_TieFighter_Handler_ref, vars, 2, 0x55);
             break;
         case 0x0D:
         case 0x1E:
         case 0x28:
         case 0x41:
         case 0x42:
-            id = actor_create(D_800ba850, vars, 2, 0x50);
+            id = actor_create(ovl0_Turret_Handler_ref, vars, 2, 0x50);
             break;
         case 0x0E:
-            id = actor_create(D_800bc4d8, vars, 4, 0x55);
+            id = actor_create(ovl0_ProbeDroid_Handler_ref, vars, 4, 0x55);
             break;
         case 0x0F:
-            id = actor_create(D_800bf064, vars, 2, 0x55);
+            id = actor_create(ovl0_Atat_Handler_ref, vars, 2, 0x55);
             break;
         case 0x1F:
-            id = actor_create(D_800c17e0, vars, 2, 0x55);
+            id = actor_create(ovl0_Atst_Handler_ref, vars, 2, 0x55);
             break;
         case 0x47:
-            id = actor_create(D_800dc080, vars, 2, 0x55);
+            id = actor_create(ovl0_Atpt_Handler_ref, vars, 2, 0x55);
             break;
         case 0x21:
-            id = actor_create(D_800c6ba8, vars, 4, 0x55);
+            id = actor_create(ovl0_Yacht_Handler_ref, vars, 4, 0x55);
             break;
         case 0x24:
         case 0x2C:
         case 0x48:
         case 0x4D:
-            id = actor_create(D_800c5220, vars, 2, 0x55);
+            id = actor_create(ovl0_Shuttle_Handler_ref, vars, 2, 0x55);
             break;
         case 0x25:
-            id = actor_create(D_800c8348, vars, 2, 0x55);
+            id = actor_create(ovl0_TankDroid_Handler_ref, vars, 2, 0x55);
             break;
         case 0x3B:
         case 0x3C:
         case 0x3D:
         case 0x50:
-            id = actor_create(D_800d92d0, vars, 2, 0x55);
+            id = actor_create(ovl0_Trooper_Handler_ref, vars, 2, 0x55);
             break;
         case 0x27:
-            id = actor_create(D_800cad9c, vars, 2, 0x5A);
+            id = actor_create(ovl0_Wingman_Handler_ref, vars, 2, 0x5A);
             break;
         case 0x2A:
-            id = actor_create(D_800ce100, vars, 2, 0x5A);
+            id = actor_create(ovl0_RadarDish_Handler_ref, vars, 2, 0x5A);
             break;
         case 0x2B:
         case 0x2D:
         case 0x2E:
-            id = actor_create(D_800d022c, vars, 2, 0x5A);
+            id = actor_create(ovl0_Convoy_Handler_ref, vars, 2, 0x5A);
             break;
         case 0x10:
-            id = actor_create(D_800de6e8, vars, 1, 0x64);
+            id = actor_create(ovl0_SoundBox_Handler_ref, vars, 1, 0x64);
             break;
         case 0x19:
-            id = actor_create(D_800de8d0, vars, 1, 0x64);
+            id = actor_create(ovl0_ObjGen_Handler_ref, vars, 1, 0x64);
             break;
         case 0x2F:
         case 0x30:
         case 0x31:
         case 0x34:
         case 0x35:
-            id = actor_create(D_800d423c, vars, 2, 0x64);
+            id = actor_create(ovl0_Train_Handler_ref, vars, 2, 0x64);
             break;
         case 0x32:
             id = actor_create(Shield_Handler, vars, 4, 0x64);
@@ -557,25 +557,25 @@ u16 Actor_Spawn(ActorVars *vars) {
         case 0x44:
         case 0x4B:
         case 0x4F:
-            id = actor_create(D_800d5ac0, vars, 1, 0x28);
+            id = actor_create(ovl0_NonDestructible_Handler_ref, vars, 1, 0x28);
             break;
         case 0x3E:
-            id = actor_create(D_800d7bc4, vars, 4, 0x55);
+            id = actor_create(ovl0_AttackCraft_Handler_ref, vars, 4, 0x55);
             break;
         case 0x40:
-            id = actor_create(D_800d7bc4, vars, 4, 0x5A);
+            id = actor_create(ovl0_AttackCraft_Handler_ref, vars, 4, 0x5A);
             break;
         case 0x37:
             id = actor_create(actor_comm_tower_handler, vars, 4, 0x55);
             break;
         case 0x46:
-            id = actor_create(D_800da984, vars, 2, 0x28);
+            id = actor_create(ovl0_Vehicle_Handler_ref, vars, 2, 0x28);
             break;
         case 0x4A:
             id = actor_create(PowerGen_Handler, vars, 4, 0x64);
             break;
         case 0x4C:
-            id = actor_create(D_800dd450, vars, 1, 0x64);
+            id = actor_create(ovl0_Powerup_Handler_ref, vars, 1, 0x64);
             break;
         case 0x52:
         default:
@@ -592,11 +592,11 @@ u16 Actor_Spawn(ActorVars *vars) {
 }
 
 u16 Actor_SpawnAlt(UnkObj *arg0) {
-    extern s32 D_800ccb04;
-    extern s32 D_800c5220;
-    extern s32 D_800c6ba8;
-    extern s32 D_800c17e0;
-    extern s32 D_800d92d0;
+    extern s32 ovl0_TieFighter_Handler_ref;
+    extern s32 ovl0_Shuttle_Handler_ref;
+    extern s32 ovl0_Yacht_Handler_ref;
+    extern s32 ovl0_Atst_Handler_ref;
+    extern s32 ovl0_Trooper_Handler_ref;
 
     f32 sp10;
     u16 id = 0xFFFF;
@@ -606,25 +606,25 @@ u16 Actor_SpawnAlt(UnkObj *arg0) {
     case 0x13:
     case 0x29:
     case 0x43:
-        id = Obj_CreateAlt(&D_800ccb04, arg0, 0x22, 0x55);
+        id = Obj_CreateAlt(&ovl0_TieFighter_Handler_ref, arg0, 0x22, 0x55);
         break;
     case 0x24:
     case 0x2c:
     case 0x48:
     case 0x4d:
-        id = Obj_CreateAlt(&D_800c5220, arg0, 0x22, 0x55);
+        id = Obj_CreateAlt(&ovl0_Shuttle_Handler_ref, arg0, 0x22, 0x55);
         break;
     case 0x21:
-        id = Obj_CreateAlt(&D_800c6ba8, arg0, 0x22, 0x55);
+        id = Obj_CreateAlt(&ovl0_Yacht_Handler_ref, arg0, 0x22, 0x55);
         break;
     case 0x1f:
-        id = Obj_CreateAlt(&D_800c17e0, arg0, 0x22, 0x55);
+        id = Obj_CreateAlt(&ovl0_Atst_Handler_ref, arg0, 0x22, 0x55);
         break;
     case 0x3b:
     case 0x3c:
     case 0x3d:
     case 0x50:
-        id = Obj_CreateAlt(&D_800d92d0, arg0, 0x22, 0x55);
+        id = Obj_CreateAlt(&ovl0_Trooper_Handler_ref, arg0, 0x22, 0x55);
         break;
     }
     sp10 = 1.0f / 30.0f;
@@ -636,7 +636,7 @@ u16 Actor_SpawnAlt(UnkObj *arg0) {
 }
 
 s32 Actor_GetStageCount(UnkObj_u3 *arg0) {
-    if (D_80121733 == 0 && arg0->f_0x3 != 0) {
+    if (g_ExpansionPakPresent == 0 && arg0->f_0x3 != 0) {
         return 0;
     }
     switch (arg0->f_0x0) {
@@ -751,18 +751,18 @@ s32 level_obj_check_spawn_cond(UnkObj_u4 *arg0) {
     case 0x4f:
     case 0x50:
     case 0x52:
-        if (arg0->f_0x60 != 0 && D_80129470[arg0->f_0x60 - 1] == 0) {
+        if (arg0->f_0x60 != 0 && g_ScriptFlags[arg0->f_0x60 - 1] == 0) {
             return 0;
         }
-        if (arg0->f_0x64 != 0 && D_80128c30[arg0->f_0x64 - 1] < arg0->f_0x68) {
+        if (arg0->f_0x64 != 0 && g_GameCounters[arg0->f_0x64 - 1] < arg0->f_0x68) {
             return 0;
         }
         return 1;
     case 0x19:
-        if (arg0->f_0x34 != 0 && D_80129470[arg0->f_0x34 - 1] == 0) {
+        if (arg0->f_0x34 != 0 && g_ScriptFlags[arg0->f_0x34 - 1] == 0) {
             return 0;
         }
-        if (arg0->f_0x38 != 0 && D_80128c30[arg0->f_0x38 - 1] < arg0->f_0x3c) {
+        if (arg0->f_0x38 != 0 && g_GameCounters[arg0->f_0x38 - 1] < arg0->f_0x3c) {
             return 0;
         }
         return 1;
@@ -777,13 +777,13 @@ s32 Actor_ReturnTrue(void) {
 
 void Actor_ApplyFlags(s32 arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     if (arg0 != 0) {
-        D_80129470[arg0 - 1] = arg1;
+        g_ScriptFlags[arg0 - 1] = arg1;
     }
     if (arg2 != 0) {
-        D_80128c30[arg2 - 1] += arg3;
+        g_GameCounters[arg2 - 1] += arg3;
     }
     if (arg4 != 0) {
-        D_80128c30[arg4 - 1] += arg5;
+        g_GameCounters[arg4 - 1] += arg5;
     }
 }
 
@@ -792,10 +792,10 @@ void Actor_ApplyEventResult(UnkObj_u7 *arg0, u8 arg1) {
     switch (arg0->f_0x0) {
     case 0x18:
         act = &arg0->act[0];
-        if (arg0->f_0x28 != 0 && D_80129470[arg0->f_0x28 - 1] == 0) {
+        if (arg0->f_0x28 != 0 && g_ScriptFlags[arg0->f_0x28 - 1] == 0) {
             return;
         }
-        if (arg0->f_0x2c != 0 && D_80128c30[arg0->f_0x2c - 1] < arg0->f_0x30) {
+        if (arg0->f_0x2c != 0 && g_GameCounters[arg0->f_0x2c - 1] < arg0->f_0x30) {
             return;
         }
         break;
@@ -809,9 +809,9 @@ void Actor_ApplyEventResult(UnkObj_u7 *arg0, u8 arg1) {
         act++;
     }
     if (act->f_0x0 != 0) {
-        D_80128c30[act->f_0x0 - 1] += act->f_0x4;
+        g_GameCounters[act->f_0x0 - 1] += act->f_0x4;
     }
     if (act->f_0x8 != 0) {
-        D_80129470[act->f_0x8 - 1] = act->f_0xf;
+        g_ScriptFlags[act->f_0x8 - 1] = act->f_0xf;
     }
 }

@@ -1,24 +1,24 @@
 /* Merged Pure-C TU: ovl0/levels/fest (8 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
-extern s32 ovl0_D_800fece0;
-extern s32 ovl0_D_800fece4;
-extern s32 ovl0_D_800fece8;
-extern s32 ovl0_D_800fecec;
-extern f32 ovl0_D_800fecf0;
-extern s32 ovl0_D_800fecf4;
-extern s32 ovl0_D_800fecf8;
-extern s32 ovl0_D_800fecfc;
-extern s32 ovl0_D_800fed00;
-extern s32 ovl0_D_800fed04;
-extern s32 ovl0_D_800fed08;
-extern s32 ovl0_D_800fed0c;
-extern s32 ovl0_D_800fed10;
-extern s32 ovl0_D_800fed14;
-extern s32 ovl0_D_800fed18;
-extern s32 ovl0_D_800fed1c;
-extern s32 ovl0_D_800fed20;
-extern s32 ovl0_D_800fed24;
+extern s32 g_fest_music_phase1_done;
+extern s32 g_fest_music_phase2_state;
+extern s32 g_fest_music_base_track;
+extern s32 g_fest_music_cur_track;
+extern f32 g_fest_music_combat_timer;
+extern s32 g_fest_shuttle_extracted_first;
+extern s32 g_fest_facility_destroyed_first;
+extern s32 g_fest_primary_obj_done;
+extern s32 g_fest_facility_cam_done;
+extern s32 g_fest_intro_brief_said;
+extern s32 g_fest_atpt_spotted_said;
+extern s32 g_fest_atpt_rescued_said;
+extern s32 g_fest_escort_cue_said;
+extern s32 g_fest_atpt_followup_said;
+extern s32 g_fest_atpt_proximity_bonus;
+extern s32 g_fest_hud_slot0_enabled;
+extern s32 g_fest_hud_slot1_enabled;
+extern s32 g_fest_dialogue_cooldown;
 extern s32 Script_AddEvent();
 extern s32 Script_SetVar70406c(f32);
 extern s32 Script_GetFlag(s32);
@@ -44,24 +44,24 @@ s32 Mission_Fest_Init(void) {
     extern s32 Script_SetByte7041c0();
     extern s32 Script_SetObjectiveBit();
 
-    ovl0_D_800fecf4 = 0;
-    ovl0_D_800fecf8 = 0;
-    ovl0_D_800fecfc = 0;
-    ovl0_D_800fed00 = 0;
-    ovl0_D_800fed04 = 0;
-    ovl0_D_800fed08 = 0;
-    ovl0_D_800fed0c = 0;
-    ovl0_D_800fed10 = 0;
-    ovl0_D_800fed14 = 0;
-    ovl0_D_800fed18 = 0;
-    ovl0_D_800fed1c = 0;
-    ovl0_D_800fed20 = 0;
-    ovl0_D_800fed24 = 0;
-    ovl0_D_800fece0 = 0;
-    ovl0_D_800fece4 = 0;
-    ovl0_D_800fece8 = 3;
-    ovl0_D_800fecec = 3;
-    ovl0_D_800fecf0 = 0.0f;
+    g_fest_shuttle_extracted_first = 0;
+    g_fest_facility_destroyed_first = 0;
+    g_fest_primary_obj_done = 0;
+    g_fest_facility_cam_done = 0;
+    g_fest_intro_brief_said = 0;
+    g_fest_atpt_spotted_said = 0;
+    g_fest_atpt_rescued_said = 0;
+    g_fest_escort_cue_said = 0;
+    g_fest_atpt_followup_said = 0;
+    g_fest_atpt_proximity_bonus = 0;
+    g_fest_hud_slot0_enabled = 0;
+    g_fest_hud_slot1_enabled = 0;
+    g_fest_dialogue_cooldown = 0;
+    g_fest_music_phase1_done = 0;
+    g_fest_music_phase2_state = 0;
+    g_fest_music_base_track = 3;
+    g_fest_music_cur_track = 3;
+    g_fest_music_combat_timer = 0.0f;
     Script_SetObjectiveBit(1, 2);
     Script_SetByte7041c0(0, 0);
     Script_SetByte7041c0(1, 0);
@@ -91,10 +91,10 @@ s32 Mission_Fest_Update(f32 arg0) {
         Script_SayDelayed(0x55, 0.3f);
         return 0;
     }
-    if (Script_GetFlag(0x16) == 1 && ovl0_D_800fecfc == 1 && ovl0_D_800fecf8 == 1) {
+    if (Script_GetFlag(0x16) == 1 && g_fest_primary_obj_done == 1 && g_fest_facility_destroyed_first == 1) {
         Script_WinMission();
         Script_PlayJingle(0);
-        ovl0_D_800fece4 = 1;
+        g_fest_music_phase2_state = 1;
         Script_SetBonusBit(1);
         Script_SetBonusBit(4);
         Script_SetObjectiveBit(0, 2);
@@ -102,7 +102,7 @@ s32 Mission_Fest_Update(f32 arg0) {
         Script_SayDelayed(0x24A, 1.0f);
         return 0;
     }
-    if (Script_GetFlag(0x7C) == 1 && ovl0_D_800fecfc == 1 && ovl0_D_800fecf4 == 1) {
+    if (Script_GetFlag(0x7C) == 1 && g_fest_primary_obj_done == 1 && g_fest_shuttle_extracted_first == 1) {
         Script_WinMission();
         Script_SetObjectiveBit(0, 2);
         Script_SetBonusBit(2);
@@ -118,32 +118,32 @@ s32 Mission_Fest_Update(f32 arg0) {
     if (Script_GetFlag(0x3D) == 0) {
         Script_SetFlag(0x3E, 0);
     }
-    if (Script_GetFlag(0x7B) == 1 && ovl0_D_800fed1c == 0) {
-        ovl0_D_800fed1c = 1;
+    if (Script_GetFlag(0x7B) == 1 && g_fest_hud_slot0_enabled == 0) {
+        g_fest_hud_slot0_enabled = 1;
         Script_SetByte7041c0(0, 1);
     }
-    if (Script_GetFlag(0x7D) == 1 && ovl0_D_800fed20 == 0) {
-        ovl0_D_800fed20 = 1;
+    if (Script_GetFlag(0x7D) == 1 && g_fest_hud_slot1_enabled == 0) {
+        g_fest_hud_slot1_enabled = 1;
         Script_SetByte7041c0(1, 1);
     }
     if (Script_DistanceToActor("AT_PT_01") <= 16.0f || Script_DistanceToActor("AT_PT_02") <= 16.0f || Script_DistanceToActor("AT_PT_03") <= 16.0f) {
-        if (ovl0_D_800fed18 == 0) {
-            ovl0_D_800fed18 = 1;
+        if (g_fest_atpt_proximity_bonus == 0) {
+            g_fest_atpt_proximity_bonus = 1;
             Script_SetBonusBit(1);
         }
     }
-    if (ovl0_D_800fed24 == 1) {
+    if (g_fest_dialogue_cooldown == 1) {
         if (Script_GetTimer(7) >= 12.0f) {
-            ovl0_D_800fed24 = 0;
+            g_fest_dialogue_cooldown = 0;
         }
     }
-    if (ovl0_D_800fed24 == 0) {
-        if (Script_GetFlag(0x16) == 1 && ovl0_D_800fecfc == 0) {
-            ovl0_D_800fecfc = 1;
-            ovl0_D_800fecf4 = 1;
-            ovl0_D_800fed24 = 1;
+    if (g_fest_dialogue_cooldown == 0) {
+        if (Script_GetFlag(0x16) == 1 && g_fest_primary_obj_done == 0) {
+            g_fest_primary_obj_done = 1;
+            g_fest_shuttle_extracted_first = 1;
+            g_fest_dialogue_cooldown = 1;
             Script_PlayJingle(0);
-            ovl0_D_800fece4 = 1;
+            g_fest_music_phase2_state = 1;
             Script_SetBonusBit(1);
             Script_SetBonusBit(4);
             Script_SetObjectiveBit(0, 2);
@@ -154,19 +154,19 @@ s32 Mission_Fest_Update(f32 arg0) {
             Script_SetFlag(0x74, 1);
             return 0;
         }
-        if (Script_GetFlag(0x7C) == 1 && ovl0_D_800fecfc == 0) {
-            ovl0_D_800fecf8 = 1;
-            ovl0_D_800fecfc = 1;
-            ovl0_D_800fed24 = 1;
+        if (Script_GetFlag(0x7C) == 1 && g_fest_primary_obj_done == 0) {
+            g_fest_facility_destroyed_first = 1;
+            g_fest_primary_obj_done = 1;
+            g_fest_dialogue_cooldown = 1;
             Script_SetObjectiveBit(0, 2);
             Script_SetBonusBit(2);
             Script_SetTimer(7, 9.0f);
             Script_SayDelayed(0x21E, 1.0f);
             return 0;
         }
-        if (Script_GetFlag(0x7D) == 1 && ovl0_D_800fed00 == 0) {
-            ovl0_D_800fed00 = 1;
-            ovl0_D_800fed24 = 1;
+        if (Script_GetFlag(0x7D) == 1 && g_fest_facility_cam_done == 0) {
+            g_fest_facility_cam_done = 1;
+            g_fest_dialogue_cooldown = 1;
             Script_PlayJingle(3);
             Script_SetTimer(7, 9.0f);
             Script_PlayCutscene("FacilityCamera");
@@ -174,9 +174,9 @@ s32 Mission_Fest_Update(f32 arg0) {
             Script_SayDelayed(0x21D, 1.0f);
             return 0;
         }
-        if (ovl0_D_800fed04 == 0) {
-            ovl0_D_800fed04 = 1;
-            ovl0_D_800fed24 = 1;
+        if (g_fest_intro_brief_said == 0) {
+            g_fest_intro_brief_said = 1;
+            g_fest_dialogue_cooldown = 1;
             Script_SetTimer(7, 6.0f);
             Script_SayDelayed(0x108, 0.3f);
             Script_SayDelayed(0x42, 0.3f);
@@ -185,33 +185,33 @@ s32 Mission_Fest_Update(f32 arg0) {
             Script_SayDelayed(0x2D, 0.3f);
             return 0;
         }
-        if (Script_GetFlag(1) == 0 && Script_GetFlag(2) == 1 && ovl0_D_800fed08 == 0) {
-            ovl0_D_800fed08 = 1;
-            ovl0_D_800fed24 = 1;
+        if (Script_GetFlag(1) == 0 && Script_GetFlag(2) == 1 && g_fest_atpt_spotted_said == 0) {
+            g_fest_atpt_spotted_said = 1;
+            g_fest_dialogue_cooldown = 1;
             Script_SetBonusBit(1);
             Script_SetTimer(7, 3.0f);
             Script_SayDelayed(0x169, 1.0f);
             return 0;
         }
-        if (Script_GetFlag(1) == 1 && ovl0_D_800fed0c == 0) {
-            ovl0_D_800fed0c = 1;
-            ovl0_D_800fed24 = 1;
+        if (Script_GetFlag(1) == 1 && g_fest_atpt_rescued_said == 0) {
+            g_fest_atpt_rescued_said = 1;
+            g_fest_dialogue_cooldown = 1;
             Script_SetBonusBit(3);
             Script_SetTimer(7, 8.0f);
             Script_SayDelayed(0x248, 0.5f);
             Script_AddCounter(0x2C, 2);
             return 0;
         }
-        if (Script_GetCounter(0x2C) == 2 && ovl0_D_800fed10 == 0) {
-            ovl0_D_800fed10 = 1;
-            ovl0_D_800fed24 = 1;
+        if (Script_GetCounter(0x2C) == 2 && g_fest_escort_cue_said == 0) {
+            g_fest_escort_cue_said = 1;
+            g_fest_dialogue_cooldown = 1;
             Script_SetTimer(7, 7.0f);
             Script_SayDelayed(0x16A, 0.0f);
             return 0;
         }
-        if (ovl0_D_800fed08 == 1 && ovl0_D_800fed14 == 0) {
-            ovl0_D_800fed14 = 1;
-            ovl0_D_800fed24 = 1;
+        if (g_fest_atpt_spotted_said == 1 && g_fest_atpt_followup_said == 0) {
+            g_fest_atpt_followup_said = 1;
+            g_fest_dialogue_cooldown = 1;
             Script_SetTimer(7, 0.0f);
             Script_SayDelayed(0x92, 7.0f);
             Script_SayDelayed(0x247, 1.0f);
@@ -223,43 +223,43 @@ s32 Mission_Fest_Update(f32 arg0) {
 }
 
 void Mission_Fest_UpdateMusic(f32 arg0) {
-    if (ovl0_D_800fece0 == 0 && Script_GetFlag(1) == 1) {
+    if (g_fest_music_phase1_done == 0 && Script_GetFlag(1) == 1) {
         if (Script_GetFlag(0x64) == 0 || Script_GetFlag(0x7D) == 1) {
-            ovl0_D_800fece8 = 0;
-            ovl0_D_800fece0 = 1;
-            if (ovl0_D_800fecec != 2) {
-                ovl0_D_800fecec = 0;
+            g_fest_music_base_track = 0;
+            g_fest_music_phase1_done = 1;
+            if (g_fest_music_cur_track != 2) {
+                g_fest_music_cur_track = 0;
                 Script_QueueBoxSong("MUSICRNG_LevelSettings", 0);
             }
         }
     }
-    if (ovl0_D_800fece4 == 1) {
-        ovl0_D_800fece4 = 2;
-        ovl0_D_800fece8 = 1;
-        if (ovl0_D_800fecec != 2) {
-            ovl0_D_800fecec = 1;
+    if (g_fest_music_phase2_state == 1) {
+        g_fest_music_phase2_state = 2;
+        g_fest_music_base_track = 1;
+        if (g_fest_music_cur_track != 2) {
+            g_fest_music_cur_track = 1;
             Script_QueueBoxSong("MUSICRNG_LevelSettings", 1);
         }
     }
     if (Script_GetFlag(0x7C) == 0 && Script_GetFlag(0x7D) == 1) {
         if (Script_GetFlag(0x6F) != 0) {
-            if (ovl0_D_800fecec != 2) {
-                ovl0_D_800fecec = 2;
+            if (g_fest_music_cur_track != 2) {
+                g_fest_music_cur_track = 2;
                 Script_QueueBoxSong("MUSICRNG_LevelSettings", 2);
             }
-            ovl0_D_800fecf0 = 6.0f;
+            g_fest_music_combat_timer = 6.0f;
             return;
         }
-        if (ovl0_D_800fecec == 2) {
-            ovl0_D_800fecf0 -= arg0;
-            if (ovl0_D_800fecf0 <= 0.0f) {
-                ovl0_D_800fecec = ovl0_D_800fece8;
-                Script_QueueBoxSong("MUSICRNG_LevelSettings", ovl0_D_800fece8);
+        if (g_fest_music_cur_track == 2) {
+            g_fest_music_combat_timer -= arg0;
+            if (g_fest_music_combat_timer <= 0.0f) {
+                g_fest_music_cur_track = g_fest_music_base_track;
+                Script_QueueBoxSong("MUSICRNG_LevelSettings", g_fest_music_base_track);
             }
         }
-    } else if (ovl0_D_800fecec == 2) {
-        ovl0_D_800fecec = ovl0_D_800fece8;
-        Script_QueueBoxSong("MUSICRNG_LevelSettings", ovl0_D_800fece8);
+    } else if (g_fest_music_cur_track == 2) {
+        g_fest_music_cur_track = g_fest_music_base_track;
+        Script_QueueBoxSong("MUSICRNG_LevelSettings", g_fest_music_base_track);
     }
 }
 

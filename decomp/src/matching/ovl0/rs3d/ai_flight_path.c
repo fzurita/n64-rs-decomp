@@ -752,11 +752,11 @@ typedef struct {
     u8 fF;
 } Defer10;
 
-extern s32 D_80128c30[];
-extern u8 D_80129470[];
-extern LevelActors_800e5c24 *D_801281a8;
-extern Camera *D_801298ec;
-extern u16 D_8012a14c;
+extern s32 g_GameCounters[];
+extern u8 g_ScriptFlags[];
+extern LevelActors_800e5c24 *g_TrigGrid;
+extern Camera *g_ViewCamera;
+extern u16 g_ObjListSolid;
 
 extern void Ai_GetChoice(void *, s32, void *);
 extern void Ai_GetRandomChoice(void *, void *);
@@ -797,7 +797,7 @@ static inline u8 check_flag_800e4d80(Ai_800e4d80 *arg0, s32 idx) {
         return 1;
     }
     if (idx < 0x81) {
-        return D_80129470[idx - 1] != 0;
+        return g_ScriptFlags[idx - 1] != 0;
     }
     return Ai_ReturnFalse(arg0, idx);
 }
@@ -831,7 +831,7 @@ u8 ai_path_select_next_branch(Ai_800e4d80 *arg0, PathState_800e4d80 *arg1) {
             }
             break;
         case 3:
-            if ((s32)b->p0 > 0 && D_80128c30[(s32)b->p0 - 1] >= (s32)b->p1) {
+            if ((s32)b->p0 > 0 && g_GameCounters[(s32)b->p0 - 1] >= (s32)b->p1) {
                 Ai_GetChoice(target, 0, nameBuf);
                 arg1->next = Actor_Find(nameBuf);
                 arg1->unk34 = 0;
@@ -1052,14 +1052,14 @@ static inline u8 test_flag_800e57c8(AiRec_800e57c8 *ai, s32 flag) {
     extern u8 Ai_ReturnFalse(AiRec_800e57c8 *, s32);
 
     if (flag < 0x81) {
-        return D_80129470[flag - 1] != 0;
+        return g_ScriptFlags[flag - 1] != 0;
     }
     return Ai_ReturnFalse(ai, flag);
 }
 
 u8 ai_path_trigger_event(AiRec_800e57c8 *arg0, void *arg1) {
     extern s32 actor_send_msg(u16, s32, AiMsg_800e57c8 *);
-    extern AiMsg_800e57c8 ovl0_D_800fe070;
+    extern AiMsg_800e57c8 g_AiPathEventMsg;
 
     AiMsg_800e57c8 m;
     PathEvBase_800e57c8 *ev = (PathEvBase_800e57c8 *)arg1;
@@ -1067,14 +1067,14 @@ u8 ai_path_trigger_event(AiRec_800e57c8 *arg0, void *arg1) {
     if (ev->needFlag != 0 && test_flag_800e57c8(arg0, ev->needFlag) == 0) {
         return 0;
     }
-    if (ev->needCounter != 0 && D_80128c30[ev->needCounter - 1] < ev->needCount) {
+    if (ev->needCounter != 0 && g_GameCounters[ev->needCounter - 1] < ev->needCount) {
         return 0;
     }
     if (ev->flag != 0) {
-        D_80129470[ev->flag - 1] = (u8)ev->flagTo;
+        g_ScriptFlags[ev->flag - 1] = (u8)ev->flagTo;
     }
     if (ev->counter != 0) {
-        D_80128c30[ev->counter - 1] += ev->delta;
+        g_GameCounters[ev->counter - 1] += ev->delta;
     }
 
     switch (((ActorHead_800e57c8 *)arg1)->type) {
@@ -1160,14 +1160,14 @@ u8 ai_path_trigger_event(AiRec_800e57c8 *arg0, void *arg1) {
             WaitEv_800e57c8 *e = (WaitEv_800e57c8 *)arg1;
             m.kind = 1;
             m.a0.f = e->time;
-            if (e->flag != 0 && (s32)D_80129470[e->flag - 1] == e->flagTo) {
+            if (e->flag != 0 && (s32)g_ScriptFlags[e->flag - 1] == e->flagTo) {
                 m.a2.b.b9 = 0;
                 m.a2.b.b10 = 0;
             } else {
                 m.a2.b.b9 = (u8)e->flag;
                 m.a2.b.b10 = (u8)e->flagTo;
             }
-            if (e->counter != 0 && D_80128c30[e->counter - 1] >= e->count) {
+            if (e->counter != 0 && g_GameCounters[e->counter - 1] >= e->count) {
                 m.a2.b.b8 = 0;
                 m.a1.i = 0;
             } else {
@@ -1193,8 +1193,8 @@ u8 ai_path_trigger_event(AiRec_800e57c8 *arg0, void *arg1) {
     }
     case 0x4E: {
         RecordEv_800e57c8 *e = (RecordEv_800e57c8 *)arg1;
-        ovl0_D_800fe070.kind = 7;
-        ovl0_D_800fe070.a0.p = (u8 *)((u32)e->recordOfs + (u32)arg1);
+        g_AiPathEventMsg.kind = 7;
+        g_AiPathEventMsg.a0.p = (u8 *)((u32)e->recordOfs + (u32)arg1);
         return 1;
     }
     }
@@ -1238,8 +1238,8 @@ s32 ai_path_update(AiRec_800e5c24 *ai, f32 dt) {
     extern GameObj_800e5c24 *Obj_Get(u16);
     extern ObjBody_800e5c24 *Obj_GetFrame(u16);
     extern void Camera_SplineLookAt(AiPath_800e5c24 *, Vec3_800e5c24 *, Vec3_800e5c24 *, Vec3_800e5c24 *, f32);
-    extern AiMsg_800e5c24 ovl0_D_800fe070;
-    extern s32 D_80128c28;
+    extern AiMsg_800e5c24 g_AiPathEventMsg;
+    extern s32 g_HeightCache;
 
     Mat_800e5c24 m;
     Vec3_800e5c24 prev;
@@ -1260,11 +1260,11 @@ s32 ai_path_update(AiRec_800e5c24 *ai, f32 dt) {
             }
             sp->waitTime = 0.0f;
         }
-        if (sp->waitFlag != 0 && D_80129470[sp->waitFlag - 1] != sp->waitFlagValue) {
+        if (sp->waitFlag != 0 && g_ScriptFlags[sp->waitFlag - 1] != sp->waitFlagValue) {
             holding = 1;
             goto after_advance;
         }
-        if (sp->waitCounter != 0 && D_80128c30[sp->waitCounter - 1] < sp->waitCount) {
+        if (sp->waitCounter != 0 && g_GameCounters[sp->waitCounter - 1] < sp->waitCount) {
             holding = 1;
             goto after_advance;
         }
@@ -1297,10 +1297,10 @@ s32 ai_path_update(AiRec_800e5c24 *ai, f32 dt) {
         f32 roll;
         sp->laps++;
         if (def->endCounter != 0) {
-            D_80128c30[def->endCounter - 1] += def->endDelta;
+            g_GameCounters[def->endCounter - 1] += def->endDelta;
         }
         if (def->endFlag != 0) {
-            D_80129470[def->endFlag - 1] = (u8)def->endFlagTo;
+            g_ScriptFlags[def->endFlag - 1] = (u8)def->endFlagTo;
         }
         if (!ai_path_select_next_branch(ai, sp)) {
             ai->ownsObject = 1;
@@ -1366,7 +1366,7 @@ after_advance:
     if (sp->param >= sp->eventParam) {
         ActorLink_800e5c24 *links = (ActorLink_800e5c24 *)((u8 *)sp->def + (sp->def->linksOfs + 0xD4));
         u16 linkIdx = sp->def->events[sp->eventIdx].link;
-        eventFired = ai_path_trigger_event(ai, D_801281a8->zones[links[linkIdx].actor]);
+        eventFired = ai_path_trigger_event(ai, g_TrigGrid->zones[links[linkIdx].actor]);
         sp->eventIdx++;
         if (sp->eventIdx < sp->def->numEvents) {
             sp->eventParam = sp->def->events[sp->eventIdx].param;
@@ -1406,7 +1406,7 @@ after_advance:
             body->pos.x += v.x;
             body->pos.y += v.y;
             body->pos.z += v.z;
-            if (World_GetHeight(body->pos.x, body->pos.z, &D_80128c28, NULL) < body->pos.y) {
+            if (World_GetHeight(body->pos.x, body->pos.z, &g_HeightCache, NULL) < body->pos.y) {
                 HitMsg_800e5c24 hit;
                 hit.sourceId = 0xFFFF;
                 hit.shooterId = 0xFFFF;
@@ -1454,21 +1454,21 @@ after_advance:
     }
 
     if (eventFired != 0) {
-        actor_send_msg(ai->myId, 9, &ovl0_D_800fe070);
+        actor_send_msg(ai->myId, 9, &g_AiPathEventMsg);
         return 1;
     }
 
     if (ai->moveFlags & 4) {
         if (!(ai->moveFlags & 0x10)) {
-            body->pos.y = World_GetHeight(body->pos.x, body->pos.z, &D_80128c28, NULL) - sp->groundHeight * 0.25f;
+            body->pos.y = World_GetHeight(body->pos.x, body->pos.z, &g_HeightCache, NULL) - sp->groundHeight * 0.25f;
         } else {
             WorldHit_800e5c24 hit;
-            body->pos.y = World_GetHeightEx(body->pos.x, body->pos.z, &D_80128c28, &hit) - sp->groundHeight * 0.25f;
+            body->pos.y = World_GetHeightEx(body->pos.x, body->pos.z, &g_HeightCache, &hit) - sp->groundHeight * 0.25f;
             FOLLOW_GROUND_800E5C24(sp, body, &hit.normal, dt)
         }
     } else if (ai->moveFlags & 0x10) {
         WorldHit_800e5c24 hit;
-        World_GetHeightEx(body->pos.x, body->pos.z, &D_80128c28, &hit);
+        World_GetHeightEx(body->pos.x, body->pos.z, &g_HeightCache, &hit);
         FOLLOW_GROUND_800E5C24(sp, body, &hit.normal, dt)
     }
 
@@ -1486,7 +1486,7 @@ void ai_wander_sphere_update(Ai_800e69c4 *ai, f32 dt) {
     extern f32 three_component_dot_product(Vec3_800e69c4 *, Vec3_800e69c4 *);
     extern ObjBody_800e69c4 *Obj_GetFrame(u16);
     extern void basis_orthonormalize(ObjBody_800e69c4 *);
-    extern s32 D_80128c28;
+    extern s32 g_HeightCache;
 
     Vec3_800e69c4 off;
     Vec3_800e69c4 dir;
@@ -1582,7 +1582,7 @@ void ai_wander_sphere_update(Ai_800e69c4 *ai, f32 dt) {
     body->pos.y += body->vel.y * dt;
     body->pos.z += body->vel.z * dt;
     if ((ai->moveFlags & 4) != 0) {
-        body->pos.y = World_GetHeight(body->pos.x, body->pos.z, &D_80128c28, NULL);
+        body->pos.y = World_GetHeight(body->pos.x, body->pos.z, &g_HeightCache, NULL);
     }
 }
 
@@ -1596,7 +1596,7 @@ void ai_wander_box_update(Ai_800e6ef4 *ai, f32 dt) {
     extern f32 three_component_dot_product(Vec3_800e6ef4 *, Vec3_800e6ef4 *);
     extern ObjBody_800e6ef4 *Obj_GetFrame(u16);
     extern void basis_orthonormalize(ObjBody_800e6ef4 *);
-    extern s32 D_80128c28;
+    extern s32 g_HeightCache;
 
     Vec3_800e6ef4 off;
     Vec3_800e6ef4 dir;
@@ -1737,7 +1737,7 @@ void ai_wander_box_update(Ai_800e6ef4 *ai, f32 dt) {
     body->pos.y += body->vel.y * dt;
     body->pos.z += body->vel.z * dt;
     if ((ai->moveFlags & 4) != 0) {
-        body->pos.y = World_GetHeight(body->pos.x, body->pos.z, &D_80128c28, NULL);
+        body->pos.y = World_GetHeight(body->pos.x, body->pos.z, &g_HeightCache, NULL);
     }
 }
 
@@ -2339,7 +2339,7 @@ s32 AiMove_PickDirection(Ai_800e97f4 *ai, f32 dt, f32 *outPitch, f32 *outYaw) {
 
 #define NULL ((void *)0)
 void AiMove_UpdateFollow(AiRec *ai, f32 dt) {
-    extern u8 D_80128c28;
+    extern u8 g_HeightCache;
     extern void hal_VecCross(Vec3_u11 *, Vec3_u11 *, Vec3_u11 *);
     extern void quat_rotate_vector(Quat *, Vec3_u11 *, Vec3_u11 *);
     extern void drive_trig_pair_step(Quat *, Vec3_u11 *, f32);
@@ -2463,7 +2463,7 @@ do_dodge:
         c->escapeSpeed = 0.0f;
     }
 
-    ground = World_GetHeight(f->pos.x, f->pos.z, &D_80128c28, NULL);
+    ground = World_GetHeight(f->pos.x, f->pos.z, &g_HeightCache, NULL);
     if (f->pos.y + 0.5f >= ground) {
         c->goal.x = f->pos.x;
         c->goal.y = ground - 10.0f;
@@ -2541,7 +2541,7 @@ do_dodge:
             u8 watched;
             turnK = 1.0f;
             tmp1 = s->range + 0.1f;
-            watched = (D_801298ec->slot >= 4 || (D_801298ec->flags & 0x10) != 0) ? 1 : 0;
+            watched = (g_ViewCamera->slot >= 4 || (g_ViewCamera->flags & 0x10) != 0) ? 1 : 0;
             if (watched) {
                 if (tmp1 < 3.0f) {
                     tmp1 = 3.0f;
@@ -3080,7 +3080,7 @@ s32 Ai_FindTargetNear(Obj_800eb8f0 *arg0, f32 arg1, s32 arg2) {
         return 0;
     }
     ret = 0;
-    id = Weapon_FindTargetNear(inst, arg0->unk198, arg1, 0xFFFF, D_8012a14c, 0);
+    id = Weapon_FindTargetNear(inst, arg0->unk198, arg1, 0xFFFF, g_ObjListSolid, 0);
     if (id != 0xFFFF) {
         sp28 = arg0->unk198;
         actor_send_msg(id, 6, &sp28);
@@ -3098,16 +3098,16 @@ s32 Ai_FindTargetNear(Obj_800eb8f0 *arg0, f32 arg1, s32 arg2) {
 }
 
 s32 AnimSystem_Load(const char *arg0) {
-    extern Anim24 ovl0_D_800fe090[16];
+    extern Anim24 g_AnimHandles[16];
 
     s32 i;
     s32 slot;
     i = 0;
     slot = -1;
     for (; i < 16; i++) {
-        if (ovl0_D_800fe090[i].ptr != 0) {
-            if (string_compare_strlen_bound(ovl0_D_800fe090[i].name, arg0) == 0) {
-                return ovl0_D_800fe090[i].ptr;
+        if (g_AnimHandles[i].ptr != 0) {
+            if (string_compare_strlen_bound(g_AnimHandles[i].name, arg0) == 0) {
+                return g_AnimHandles[i].ptr;
             }
         } else {
             slot = i;
@@ -3116,32 +3116,32 @@ s32 AnimSystem_Load(const char *arg0) {
     if (slot == -1) {
         return 0;
     }
-    name_table_entry_walk(ovl0_D_800fe090[slot].name, arg0);
-    ovl0_D_800fe090[slot].ptr = asset_load_file(arg0);
-    asys_Relocate(ovl0_D_800fe090[slot].ptr);
-    return ovl0_D_800fe090[slot].ptr;
+    name_table_entry_walk(g_AnimHandles[slot].name, arg0);
+    g_AnimHandles[slot].ptr = asset_load_file(arg0);
+    asys_Relocate(g_AnimHandles[slot].ptr);
+    return g_AnimHandles[slot].ptr;
 }
 
 s32 AnimSystem_Init(void) {
-    extern ElemBA ovl0_D_800fe090[];
+    extern ElemBA g_AnimHandles[];
 
     s32 i;
     asys_Init();
     for (i = 0xF; i >= 0; i--) {
-        ovl0_D_800fe090[i].f0 = 0;
+        g_AnimHandles[i].f0 = 0;
     }
     return 1;
 }
 
 s32 AnimSystem_Shutdown(void) {
-    extern s32 ovl0_D_800fe090;
+    extern s32 g_AnimHandles;
 
     s32 *var_s0;
     s32 temp_a0;
     s32 var_s1;
 
     var_s1 = 0;
-    var_s0 = &ovl0_D_800fe090;
+    var_s0 = &g_AnimHandles;
     do {
         temp_a0 = *var_s0;
         if (temp_a0 != 0) {
@@ -3156,22 +3156,22 @@ s32 AnimSystem_Shutdown(void) {
 }
 
 s32 GameEvents_Update(f32 arg0) {
-    extern Slot_800ebb90 ovl0_D_800fe2d0[];
+    extern Slot_800ebb90 g_DeferredCalls[];
 
     s32 i;
     Slot_800ebb90 *p;
-    for (i = 0, p = ovl0_D_800fe2d0; i < 48; i++, p++) {
+    for (i = 0, p = g_DeferredCalls; i < 48; i++, p++) {
         if (p->active == 1) {
             switch (p->mode) {
             case 0:
-                if (p->u.cond.flagIdx != 0 && D_80129470[p->u.cond.flagIdx - 1] != p->u.cond.flagVal) {
+                if (p->u.cond.flagIdx != 0 && g_ScriptFlags[p->u.cond.flagIdx - 1] != p->u.cond.flagVal) {
                     continue;
                 }
                 if (p->u.cond.cntIdx != 0) {
-                    if (p->u.cond.cntOp == 0 && D_80128c30[p->u.cond.cntIdx - 1] < p->cntVal) {
+                    if (p->u.cond.cntOp == 0 && g_GameCounters[p->u.cond.cntIdx - 1] < p->cntVal) {
                         continue;
                     }
-                    if (p->u.cond.cntOp == 1 && D_80128c30[p->u.cond.cntIdx - 1] >= p->cntVal) {
+                    if (p->u.cond.cntOp == 1 && g_GameCounters[p->u.cond.cntIdx - 1] >= p->cntVal) {
                         continue;
                     }
                 }
@@ -3195,56 +3195,56 @@ s32 GameEvents_Update(f32 arg0) {
 }
 
 s32 GameEvents_Reset(void) {
-    extern ElemCF4 ovl0_D_800fe2d0[];
+    extern ElemCF4 g_DeferredCalls[];
 
     s32 i;
     for (i = 0x2F; i >= 0; i--) {
-        ovl0_D_800fe2d0[i].fE = 0;
+        g_DeferredCalls[i].fE = 0;
     }
     return 1;
 }
 
 s32 GameEvents_Add(s32 arg0, s8 arg1, s8 arg2, s8 arg3, s32 arg4, u8 arg5) {
-    extern Slot_800ebd1c ovl0_D_800fe2d0[48];
+    extern Slot_800ebd1c g_DeferredCalls[48];
 
     s32 i;
 
     for (i = 0; i < 48; i++) {
-        if (ovl0_D_800fe2d0[i].unkE == 0) {
+        if (g_DeferredCalls[i].unkE == 0) {
             break;
         }
     }
     if (i == 48) {
         return 0;
     }
-    ovl0_D_800fe2d0[i].unkE = 1;
-    ovl0_D_800fe2d0[i].unkD = 0;
-    ovl0_D_800fe2d0[i].unkC = 0;
-    ovl0_D_800fe2d0[i].unk0 = arg0;
-    ovl0_D_800fe2d0[i].unk4 = arg1;
-    ovl0_D_800fe2d0[i].unk5 = arg2;
-    ovl0_D_800fe2d0[i].unk6 = arg3;
-    ovl0_D_800fe2d0[i].unk8 = arg4;
-    ovl0_D_800fe2d0[i].unk7 = arg5;
+    g_DeferredCalls[i].unkE = 1;
+    g_DeferredCalls[i].unkD = 0;
+    g_DeferredCalls[i].unkC = 0;
+    g_DeferredCalls[i].unk0 = arg0;
+    g_DeferredCalls[i].unk4 = arg1;
+    g_DeferredCalls[i].unk5 = arg2;
+    g_DeferredCalls[i].unk6 = arg3;
+    g_DeferredCalls[i].unk8 = arg4;
+    g_DeferredCalls[i].unk7 = arg5;
     return 1;
 }
 
 s32 GameLoop_AddDeferredCall(s32 arg0, f32 arg1) {
-    extern Defer10 ovl0_D_800fe2d0[];
+    extern Defer10 g_DeferredCalls[];
 
     s32 i;
     for (i = 0; i < 0x30; i++) {
-        if (ovl0_D_800fe2d0[i].fE == 0) {
+        if (g_DeferredCalls[i].fE == 0) {
             break;
         }
     }
     if (i == 0x30) {
         return 0;
     }
-    ovl0_D_800fe2d0[i].fE = 1;
-    ovl0_D_800fe2d0[i].fD = 0;
-    ovl0_D_800fe2d0[i].fC = 1;
-    ovl0_D_800fe2d0[i].f0 = arg0;
-    ovl0_D_800fe2d0[i].f4 = arg1;
+    g_DeferredCalls[i].fE = 1;
+    g_DeferredCalls[i].fD = 0;
+    g_DeferredCalls[i].fC = 1;
+    g_DeferredCalls[i].f0 = arg0;
+    g_DeferredCalls[i].f4 = arg1;
     return 1;
 }

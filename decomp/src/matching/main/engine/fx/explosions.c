@@ -146,10 +146,10 @@ typedef struct {
 } Param_80058bdc;
 typedef struct { s32 a; s32 b; s32 c; s32 d; s8 e; s32 pad; } Msg_80058c38;
 
-extern u16 D_8012a4dc;
-extern s32 D_80121740;
-extern Rgba_80058988 D_8012a490[16];
-extern Rgba_80058988 D_8012a4f0[16];
+extern u16 g_smoke_exp_texmat_id;
+extern s32 g_CurrentLevelId;
+extern Rgba_80058988 g_dust_ramp_secondary[16];
+extern Rgba_80058988 g_dust_ramp_primary[16];
 
 extern s32 Rand_Next(void);
 extern void actor_destroy(u16);
@@ -162,10 +162,10 @@ extern s32 level_config_get_flag(s32);
 s32 explosion_sprite_actor_handler(ObjArg *arg0, u16 arg1, void *arg2) {
     extern u8 frustum_sphere_test(void *, s32, Vec3f *, f32, s32);
     extern void actor_list_add(u16, ObjArg *);
-    extern u8 D_80121733[1];
-    extern u16 D_8012a144[1];
-    extern u16 D_8012a440[];
-    extern u16 D_8012a468[];
+    extern u8 g_ExpansionPakPresent[1];
+    extern u16 g_ObjListMisc[1];
+    extern u16 g_explo_texmat_ids[];
+    extern u16 g_explo_hi_texmat_ids[];
 
     Particle *p = arg0->data;
 
@@ -180,7 +180,7 @@ s32 explosion_sprite_actor_handler(ObjArg *arg0, u16 arg1, void *arg2) {
             p->scaleX = sc;
             p->pos = *init->pos;
             p->frame = 0.0f;
-            actor_list_add(D_8012a144[0], arg0);
+            actor_list_add(g_ObjListMisc[0], arg0);
             return 1;
         }
         case 2:
@@ -195,11 +195,11 @@ s32 explosion_sprite_actor_handler(ObjArg *arg0, u16 arg1, void *arg2) {
         case 4: {
             RenderCtx *ctx = (RenderCtx *)arg2;
             if (frustum_sphere_test(ctx->cam, 0, &p->pos, 1.0f, 0)) {
-                p->texId = D_8012a440[(s32)p->frame];
-                if (D_80121733[0] != 0) {
+                p->texId = g_explo_texmat_ids[(s32)p->frame];
+                if (g_ExpansionPakPresent[0] != 0) {
                     s32 idx = (s32)p->frame;
                     if (idx < 19 && (p->frame - (f32)idx) > 0.5f) {
-                        p->texId = D_8012a468[idx];
+                        p->texId = g_explo_hi_texmat_ids[idx];
                     }
                 }
                 p->sx = (s16)((p->pos.x - ctx->camPos.x) * 256.0f);
@@ -221,9 +221,9 @@ s32 explosion_sprite_actor_handler(ObjArg *arg0, u16 arg1, void *arg2) {
 s32 ion_spark_actor_handler(GameObj *obj, u16 msg, void *data) {
     extern u8 frustum_sphere_test(void *, s32, Vec3 *, f32, s32);
     extern void actor_list_add(u16, GameObj *);
-    extern u16 D_8012a144[];
-    extern u16 D_8012a4d0[];
-    extern u16 D_8012a4e0[];
+    extern u16 g_ObjListMisc[];
+    extern u16 g_ion_exp_texmat_ids[];
+    extern u16 g_ion_exp2_texmat_ids[];
 
     Particle_u1 *p = obj->data;
 
@@ -239,10 +239,10 @@ s32 ion_spark_actor_handler(GameObj *obj, u16 msg, void *data) {
         switch (p->type) {
         case 0:
         default:
-            p->mat = D_8012a4d0[0];
+            p->mat = g_ion_exp_texmat_ids[0];
             break;
         case 1:
-            p->mat = D_8012a4e0[0];
+            p->mat = g_ion_exp2_texmat_ids[0];
             break;
         }
         p->size = (f32)((fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) * 0.00390625f)) + 0.625) * (f64)cp->startSize);
@@ -256,7 +256,7 @@ s32 ion_spark_actor_handler(GameObj *obj, u16 msg, void *data) {
         p->pos = *cp->pos;
         p->frame = 0.0f;
         p->age = 0.0f;
-        actor_list_add(D_8012a144[0], obj);
+        actor_list_add(g_ObjListMisc[0], obj);
         return 1;
     }
     case 2:
@@ -300,10 +300,10 @@ s32 ion_spark_actor_handler(GameObj *obj, u16 msg, void *data) {
             switch (p->type) {
             case 0:
             default:
-                p->mat = D_8012a4d0[(s32)p->frame % 6];
+                p->mat = g_ion_exp_texmat_ids[(s32)p->frame % 6];
                 break;
             case 1:
-                p->mat = D_8012a4e0[(s32)p->frame % 8];
+                p->mat = g_ion_exp2_texmat_ids[(s32)p->frame % 8];
                 break;
             }
             p->sx = (s16)(s32)((p->pos.x - rc->camPos.x) * 256.0f);
@@ -324,7 +324,7 @@ s32 ion_spark_actor_handler(GameObj *obj, u16 msg, void *data) {
 }
 
 s32 smoke_puff_actor_handler(ActorArg *arg0, u16 msg, void *arg2) {
-    extern U16Wrap D_8012a144;
+    extern U16Wrap g_ObjListMisc;
     extern void actor_list_add(u16, ActorArg *);
     extern u8 frustum_sphere_test(void *, s32, Vec3 *, f32, s32);
 
@@ -342,13 +342,13 @@ s32 smoke_puff_actor_handler(ActorArg *arg0, u16 msg, void *arg2) {
             obj->b = sp->rgba[2];
             obj->alpha = (f32)sp->rgba[3];
             obj->a = (u8)obj->alpha;
-            obj->mat = D_8012a4dc;
+            obj->mat = g_smoke_exp_texmat_id;
             s = ((f32)(Rand_Next() & 0xFF) / 255.0f + 2.5f) * (sp->size * 0.25f);
             obj->scaleX = obj->scaleY = s;
             obj->pos = *sp->pos;
             obj->f_0x3c = 0.0f;
             obj->f_0x40 = 0.0f;
-            actor_list_add(D_8012a144.f, arg0);
+            actor_list_add(g_ObjListMisc.f, arg0);
             return 1;
         }
         case 2:
@@ -390,33 +390,33 @@ s32 smoke_puff_actor_handler(ActorArg *arg0, u16 msg, void *arg2) {
 }
 
 void explosions_init(void) {
-    extern u8 D_80121733;
-    extern s32 D_8012a440;
-    extern s32 D_8012a468;
-    extern u16 D_8012a4d0;
-    extern u16 D_8012a4e0;
+    extern u8 g_ExpansionPakPresent;
+    extern s32 g_explo_texmat_ids;
+    extern s32 g_explo_hi_texmat_ids;
+    extern u16 g_ion_exp_texmat_ids;
+    extern u16 g_ion_exp2_texmat_ids;
 
     u8 *pal;
     s32 i;
-    if (D_80121733 == 0) {
-        tex_load_pack("explo2_IMGS", "explo_tex", &D_8012a440, 0, level_config_get_flag(5) ? 0 : 3);
+    if (g_ExpansionPakPresent == 0) {
+        tex_load_pack("explo2_IMGS", "explo_tex", &g_explo_texmat_ids, 0, level_config_get_flag(5) ? 0 : 3);
     } else {
-        tex_load_pack("explo2_IMGS", "explo_tex", &D_8012a440, 0, 0);
-        tex_load_pack("explo2hi_IMGS", "explh_tex", &D_8012a468, 0, 0);
+        tex_load_pack("explo2_IMGS", "explo_tex", &g_explo_texmat_ids, 0, 0);
+        tex_load_pack("explo2hi_IMGS", "explh_tex", &g_explo_hi_texmat_ids, 0, 0);
     }
-    tex_load_pack("ionexp_IMGS", "iexplo_tx", &D_8012a4d0, 0, 0);
-    tex_load_pack("ionex2_IMGS", "iexpl2_tx", &D_8012a4e0, 0, 0);
-    tex_load_pack("smkexp_IMGS", "sexplo_tx", &D_8012a4dc, 0, 0);
+    tex_load_pack("ionexp_IMGS", "iexplo_tx", &g_ion_exp_texmat_ids, 0, 0);
+    tex_load_pack("ionex2_IMGS", "iexpl2_tx", &g_ion_exp2_texmat_ids, 0, 0);
+    tex_load_pack("smkexp_IMGS", "sexplo_tx", &g_smoke_exp_texmat_id, 0, 0);
     pal = asset_load_file("smkexp_PAL");
     for (i = 0; i < 16; i++) {
-        D_8012a4f0[i].r = pal[D_80121740 * 4 + 0];
-        D_8012a4f0[i].g = pal[D_80121740 * 4 + 1];
-        D_8012a4f0[i].b = pal[D_80121740 * 4 + 2];
-        D_8012a4f0[i].a = (u8)(0xFF - (i << 4));
-        D_8012a490[i].r = pal[D_80121740 * 4 + 0x80];
-        D_8012a490[i].g = pal[D_80121740 * 4 + 0x81];
-        D_8012a490[i].b = pal[D_80121740 * 4 + 0x82];
-        D_8012a490[i].a = (u8)(0xFF - (i << 4));
+        g_dust_ramp_primary[i].r = pal[g_CurrentLevelId * 4 + 0];
+        g_dust_ramp_primary[i].g = pal[g_CurrentLevelId * 4 + 1];
+        g_dust_ramp_primary[i].b = pal[g_CurrentLevelId * 4 + 2];
+        g_dust_ramp_primary[i].a = (u8)(0xFF - (i << 4));
+        g_dust_ramp_secondary[i].r = pal[g_CurrentLevelId * 4 + 0x80];
+        g_dust_ramp_secondary[i].g = pal[g_CurrentLevelId * 4 + 0x81];
+        g_dust_ramp_secondary[i].b = pal[g_CurrentLevelId * 4 + 0x82];
+        g_dust_ramp_secondary[i].a = (u8)(0xFF - (i << 4));
     }
     heap_free(pal);
 }

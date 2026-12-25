@@ -140,11 +140,11 @@ typedef struct {
     u16 id;
 } Obj_800de6e8;
 
-extern u16 D_8012a130[];
-extern Level_800de6e8 *D_801281a8;
-extern s32 D_80128c30[];
-extern u8 D_80129470[];
-extern u16 D_8012a16c;
+extern u16 g_ObjListIds[];
+extern Level_800de6e8 *g_TrigGrid;
+extern s32 g_GameCounters[];
+extern u8 g_ScriptFlags[];
+extern u16 g_ObjListSoundBoxes;
 
 extern u16 actor_list_iter_begin(u16, Iter_800de1b0 *);
 extern ObjBody_800de1b0 *Obj_GetFrame(u16);
@@ -176,7 +176,7 @@ u8 SoundBox_UpdateTrigger(TrigVars_800de1b0 *arg0, f32 arg1) {
     pos = &arg0->pos;
     maxPt.x = pos->x + arg0->actor->sizeX;
     maxPt.z = pos->z + arg0->actor->sizeZ;
-    id = actor_list_iter_begin(D_8012a130[1], &iter);
+    id = actor_list_iter_begin(g_ObjListIds[1], &iter);
     if (id != 0xFFFF) {
         ObjBody_800de1b0 *body = Obj_GetFrame(id);
         nextPos.x = body->pos.x + body->vel.x * arg1;
@@ -289,7 +289,7 @@ s32 SoundBox_Handler(Obj_800de6e8 *arg0, u16 arg1, void *arg2) {
         gen->unk0 = 0;
         if (gen->def->hasBox != 0) {
             Ref_800de6e8 *ref = (Ref_800de6e8 *)((u32)gen->def->boxOff + (u32)gen->def + 0xA4);
-            Box_800de6e8 *box = D_801281a8->boxes[ref->idx];
+            Box_800de6e8 *box = g_TrigGrid->boxes[ref->idx];
             gen->bx0 = box->unk10;
             gen->bz0 = box->unk18;
             gen->bx1 = gen->bx0 + box->unk28;
@@ -298,7 +298,7 @@ s32 SoundBox_Handler(Obj_800de6e8 *arg0, u16 arg1, void *arg2) {
         } else {
             gen->unk4E = 0;
         }
-        actor_list_add(D_8012a16c, arg0);
+        actor_list_add(g_ObjListSoundBoxes, arg0);
         return 1;
     }
     case 2:
@@ -306,8 +306,8 @@ s32 SoundBox_Handler(Obj_800de6e8 *arg0, u16 arg1, void *arg2) {
     case 3: {
         Def_800de6e8 *def = gen->def;
         f32 dt = *(f32 *)arg2;
-        if ((def->flagIdx == 0 || D_80129470[def->flagIdx - 1] == def->flagVal) &&
-            (def->cntIdx == 0 || D_80128c30[def->cntIdx - 1] >= def->cntVal)) {
+        if ((def->flagIdx == 0 || g_ScriptFlags[def->flagIdx - 1] == def->flagVal) &&
+            (def->cntIdx == 0 || g_GameCounters[def->cntIdx - 1] >= def->cntVal)) {
             if (SoundBox_UpdateTrigger(gen, dt) == 1) {
                 actor_destroy(arg0->id);
             }
@@ -326,5 +326,5 @@ s32 SoundBox_Handler(Obj_800de6e8 *arg0, u16 arg1, void *arg2) {
 }
 
 void SoundBox_ResetAll(void) {
-    actor_send_msg(D_8012a16c, 0xC, 0);
+    actor_send_msg(g_ObjListSoundBoxes, 0xC, 0);
 }

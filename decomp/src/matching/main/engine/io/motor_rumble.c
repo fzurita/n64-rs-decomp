@@ -30,16 +30,16 @@ typedef struct {
     u8 craft;
 } LevelEntry;
 
-extern s32 D_8002e4e0[];
-extern LevelEntry D_80092d20[];
-extern GameState D_801216e0;
-extern MissionState D_80121710;
-extern u16 D_80121758[];
-extern u8 D_801288b0;
-extern s32 D_801288cc;
-extern u16 D_801288d0;
-extern s16 D_80128c2c;
-extern s32 D_801294f0;
+extern s32 g_display_cfg[];
+extern LevelEntry g_LevelParams[];
+extern GameState g_GameState;
+extern MissionState g_GameInfo;
+extern u16 g_PadStates[];
+extern u8 g_FirstAttempt;
+extern s32 g_data_drive;
+extern u16 g_HudVariant;
+extern s16 g_OpkgType;
+extern s32 g_GameThreadId;
 
 extern void overlay_load_by_id(s32);
 extern void level_load_core_dispatch(void *, void *, void *);
@@ -68,106 +68,106 @@ extern void level_unload_cleanup(void);
 extern s32 __osMotorAccess(void *, s32);
 
 void main_GameStateLoop(s32 *arg0) {
-    D_801294f0 = *arg0;
+    g_GameThreadId = *arg0;
     prof_set_enabled(0);
-    drive_mount_cells_store(1, D_80121758);
+    drive_mount_cells_store(1, g_PadStates);
     Font_InitAll();
     Rand_Seed(1);
     overlay_load_by_id(1);
     save_system_init();
-    D_80121710.f28 = 1;
+    g_GameInfo.f28 = 1;
     {
-        s32 f = D_80121710.flags1;
-        D_801288d0 = f & 1;
-        D_80128c2c = D_801288d0;
+        s32 f = g_GameInfo.flags1;
+        g_HudVariant = f & 1;
+        g_OpkgType = g_HudVariant;
     }
 
     while (1) {
-        D_80121710.flags1 &= ~0x20;
-        D_80121710.flags1 &= ~0x200;
-        D_80121710.flags1 &= ~0x400;
-        D_80121710.flags2 &= ~0x20;
+        g_GameInfo.flags1 &= ~0x20;
+        g_GameInfo.flags1 &= ~0x200;
+        g_GameInfo.flags1 &= ~0x400;
+        g_GameInfo.flags2 &= ~0x20;
         overlay_load_by_id(1);
-        if (D_801216e0.showIntro != 0) {
-            Frontend_Run(&D_80121710, 9, 0);
+        if (g_GameState.showIntro != 0) {
+            Frontend_Run(&g_GameInfo, 9, 0);
             if (Frontend_IsLowMemory() && !save_unlock_flag_get(5)) {
                 overlay_load_by_id(1);
-                Frontend_Run(&D_80121710, 2, 0xB);
+                Frontend_Run(&g_GameInfo, 2, 0xB);
                 save_unlock_flag_set(5);
             }
         }
-        if (D_801216e0.inProgress == 0 && D_801216e0.status != 5 && D_801216e0.status != 3) {
+        if (g_GameState.inProgress == 0 && g_GameState.status != 5 && g_GameState.status != 3) {
             overlay_load_by_id(2);
             FettMain_FruteLoop(0x13, 2, 0);
         }
 
     loop_menu:
         {
-            s32 param = (D_801216e0.f22 != 0) ? 4 : 0;
+            s32 param = (g_GameState.f22 != 0) ? 4 : 0;
             s32 a1;
             u32 f;
             overlay_load_by_id(1);
             a1 = 1;
-            if (D_801216e0.inProgress != 1) {
+            if (g_GameState.inProgress != 1) {
                 a1 = 2;
             }
-            Frontend_Run(&D_80121710, a1, param);
-            f = D_80121710.flags1 & 1;
-            D_801288d0 = f;
-            D_80128c2c = f;
+            Frontend_Run(&g_GameInfo, a1, param);
+            f = g_GameInfo.flags1 & 1;
+            g_HudVariant = f;
+            g_OpkgType = f;
         }
 
-        if (D_80121710.flags1 & 0x400) {
+        if (g_GameInfo.flags1 & 0x400) {
             u8 i;
-            D_80121710.flags1 &= ~0x800;
+            g_GameInfo.flags1 &= ~0x800;
             overlay_load_by_id(2);
             for (i = 0; i < 16; i++) {
-                D_80121710.craft = D_80092d20[i].craft;
+                g_GameInfo.craft = g_LevelParams[i].craft;
                 FettMain_FruteLoop(i, 0, 0);
-                if (D_80121710.flags1 & 0x800) {
+                if (g_GameInfo.flags1 & 0x800) {
                     break;
                 }
-                D_80121710.craft = D_80092d20[i].craft;
+                g_GameInfo.craft = g_LevelParams[i].craft;
                 FettMain_FruteLoop(i, 1, 0);
-                if (D_80121710.flags1 & 0x800) {
+                if (g_GameInfo.flags1 & 0x800) {
                     break;
                 }
             }
-            D_80121710.level = 0;
-            D_801216e0.inProgress = 0;
-            D_80121710.flags1 &= ~0x800;
-            D_80121710.flags1 &= ~0x400;
+            g_GameInfo.level = 0;
+            g_GameState.inProgress = 0;
+            g_GameInfo.flags1 &= ~0x800;
+            g_GameInfo.flags1 &= ~0x400;
             goto loop_menu;
         }
 
-        if (D_80121710.flags2 & 0x02000000) {
-            D_80121710.flags2 &= ~0x02000000;
+        if (g_GameInfo.flags2 & 0x02000000) {
+            g_GameInfo.flags2 &= ~0x02000000;
             overlay_load_by_id(0);
-            D_80121710.craft = 0;
-            D_80121710.level = 0x14;
-            D_80121710.f02 = 0;
-            D_801216e0.lives = 1;
+            g_GameInfo.craft = 0;
+            g_GameInfo.level = 0x14;
+            g_GameInfo.f02 = 0;
+            g_GameState.lives = 1;
             level_config_apply_display();
-            level_load_core_dispatch(&D_8002e4e0[0], &D_8002e4e0[7], &D_8002e4e0[3]);
-            D_801288cc = drive_mount_load("data");
+            level_load_core_dispatch(&g_display_cfg[0], &g_display_cfg[7], &g_display_cfg[3]);
+            g_data_drive = drive_mount_load("data");
             level_load_init();
             level_run_main_loop();
             level_unload_cleanup();
-            drive_mount_release(D_801288cc);
-            D_801216e0.inProgress = 0;
-            D_80121710.level = 0;
+            drive_mount_release(g_data_drive);
+            g_GameState.inProgress = 0;
+            g_GameInfo.level = 0;
             goto loop_menu;
         }
 
-        D_801288b0 = 1;
+        g_FirstAttempt = 1;
         while (1) {
-            if (!(D_80121710.flags1 & 0x100)) {
+            if (!(g_GameInfo.flags1 & 0x100)) {
                 overlay_load_by_id(2);
-                FettMain_FruteLoop(D_80121710.level, 0, 0);
-                if ((D_80121710.flags1 & 0x820) == 0x820) {
-                    D_80121710.flags1 &= ~0x800;
-                    D_80121710.flags1 &= ~0x20;
-                    D_801216e0.inProgress = 0;
+                FettMain_FruteLoop(g_GameInfo.level, 0, 0);
+                if ((g_GameInfo.flags1 & 0x820) == 0x820) {
+                    g_GameInfo.flags1 &= ~0x800;
+                    g_GameInfo.flags1 &= ~0x20;
+                    g_GameState.inProgress = 0;
                     Demo_NextIndex();
                     goto loop_menu;
                 }
@@ -175,73 +175,73 @@ void main_GameStateLoop(s32 *arg0) {
             overlay_load_by_id(0);
             Demo_UseHighRes();
             level_config_apply_display();
-            level_load_core_dispatch(&D_8002e4e0[0], &D_8002e4e0[7], &D_8002e4e0[3]);
-            D_801288cc = drive_mount_load("data");
+            level_load_core_dispatch(&g_display_cfg[0], &g_display_cfg[7], &g_display_cfg[3]);
+            g_data_drive = drive_mount_load("data");
             level_load_init();
             level_run_main_loop();
             level_unload_cleanup();
-            drive_mount_release(D_801288cc);
-            if (D_801216e0.status != 4 && D_801216e0.status != 5 && D_801216e0.status != 1) {
+            drive_mount_release(g_data_drive);
+            if (g_GameState.status != 4 && g_GameState.status != 5 && g_GameState.status != 1) {
                 Cheat_RestoreSessionFlags();
             }
 
-            switch (D_801216e0.status) {
+            switch (g_GameState.status) {
             case 1: {
                 u8 prevMax;
                 u8 lvl;
                 overlay_load_by_id(2);
-                FettMain_FruteLoop(D_80121710.level, 1, 0);
-                prevMax = D_801216e0.maxLevel;
+                FettMain_FruteLoop(g_GameInfo.level, 1, 0);
+                prevMax = g_GameState.maxLevel;
                 Save_ResetLives();
-                lvl = D_80121710.level;
-                D_801216e0.maxLevel = ((s32)D_801216e0.maxLevel >= (s32)lvl + 1) ? D_801216e0.maxLevel : (lvl + 1);
+                lvl = g_GameInfo.level;
+                g_GameState.maxLevel = ((s32)g_GameState.maxLevel >= (s32)lvl + 1) ? g_GameState.maxLevel : (lvl + 1);
                 if (lvl >= 5) {
                     save_unlock_flag_set(0x26);
                 }
                 overlay_load_by_id(1);
-                Frontend_Run(&D_80121710, 3, 0);
-                if (D_80121710.level < 16) {
-                    if ((D_80121710.level == 15 && prevMax < 16) || D_801216e0.f25 != 0) {
+                Frontend_Run(&g_GameInfo, 3, 0);
+                if (g_GameInfo.level < 16) {
+                    if ((g_GameInfo.level == 15 && prevMax < 16) || g_GameState.f25 != 0) {
                         overlay_load_by_id(2);
-                        Cheat_StartMedalCutscene(D_801216e0.f0C, 0);
+                        Cheat_StartMedalCutscene(g_GameState.f0C, 0);
                         overlay_load_by_id(1);
-                        Frontend_Run(&D_80121710, 8, 0);
-                        D_801216e0.f22 = 1;
-                        D_801216e0.inProgress = 0;
-                        D_801216e0.status = 3;
+                        Frontend_Run(&g_GameInfo, 8, 0);
+                        g_GameState.f22 = 1;
+                        g_GameState.inProgress = 0;
+                        g_GameState.status = 3;
                     } else {
-                        D_80121710.level++;
+                        g_GameInfo.level++;
                     }
                 }
                 goto next_outer;
             }
             case 2:
-                D_801288b0 = 0;
-                if ((s8)(--D_801216e0.lives) > 0) {
+                g_FirstAttempt = 0;
+                if ((s8)(--g_GameState.lives) > 0) {
                     overlay_load_by_id(1);
-                    Frontend_Run(&D_80121710, 3, 1);
+                    Frontend_Run(&g_GameInfo, 3, 1);
                     break;
                 }
                 goto game_over;
             case 0:
-                if ((s8)(--D_801216e0.lives) <= 0) {
+                if ((s8)(--g_GameState.lives) <= 0) {
                     goto game_over;
                 }
                 overlay_load_by_id(1);
-                Frontend_Run(&D_80121710, 3, 2);
+                Frontend_Run(&g_GameInfo, 3, 2);
                 goto next_outer;
             case 3:
             game_over:
-                D_801216e0.inProgress = 0;
-                D_801216e0.status = 3;
+                g_GameState.inProgress = 0;
+                g_GameState.status = 3;
                 overlay_load_by_id(1);
-                Frontend_Run(&D_80121710, 3, 3);
-                D_801216e0.f22 = 1;
+                Frontend_Run(&g_GameInfo, 3, 3);
+                g_GameState.f22 = 1;
                 goto next_outer;
             case 4:
             case 5:
                 Demo_RestoreSettings();
-                D_801216e0.inProgress = 0;
+                g_GameState.inProgress = 0;
                 Demo_NextIndex();
                 goto next_outer;
             default:

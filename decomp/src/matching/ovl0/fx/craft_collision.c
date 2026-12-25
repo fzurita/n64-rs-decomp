@@ -369,15 +369,15 @@ typedef struct {
     u8 kind;
 } NoteMsg;
 
-extern s32 D_801288b4;
-extern Vec3 ovl0_D_800fcb5c;
-extern u8 D_80121709;
-extern u8 D_80121733;
-extern s32 D_80121740;
-extern u16 D_8012a130[];
-extern s32 ovl0_D_800fcb50;
-extern s32 ovl0_D_800fcb54;
-extern AttackCraftShadowInfo ovl0_D_800fcb68[];
+extern s32 g_Difficulty;
+extern Vec3 g_attackcraft_forward;
+extern u8 g_InFrontend;
+extern u8 g_ExpansionPakPresent;
+extern s32 g_CurrentLevelId;
+extern u16 g_ObjListIds[];
+extern s32 g_attackcraft_lod_dist_1;
+extern s32 g_attackcraft_lod_dist_2;
+extern AttackCraftShadowInfo g_AttackCraftShadow[];
 
 extern s32 Ai_InitHealth(s32, void *, void *);
 extern void Ai_SetMode(s32, s32);
@@ -464,7 +464,7 @@ s32 AttackCraft_AimGun_B(Wrapper_800d62c4 *arg0);
 s32 AttackCraft_AimGun_C(Wrapper_800d6404 *arg0);
 
 void AttackCraft_OnAiReset(Wrapper_800d5ed0 *arg0) {
-    extern WpnCfg_800d5ed0 ovl0_D_800fcba0[];
+    extern WpnCfg_800d5ed0 g_AttackCraftGuns[];
 
     Obj_800d5ed0 *s1 = arg0->unk4;
     Sub_800d5ed0 *s2 = s1->unk34;
@@ -483,17 +483,17 @@ void AttackCraft_OnAiReset(Wrapper_800d5ed0 *arg0) {
     s1->unkA0 = s1->unk34->unk90;
     Ai_InitHealth(s1->unk38, s1->unk34->unk6C, s1->unk34);
     Ai_SetMode(s1->unk38, s1->unk34->unkA8);
-    off = D_801288b4 * 4;
+    off = g_Difficulty * 4;
     s1->unk9C = ((Sub_800d5ed0 *)((u32)off + (u32)s1->unk34))->unkC0;
     p = (Sub_800d5ed0 *)((u32)off + (u32)s1->unk34);
     ai_target_cone_init(s1->unk38, p->unkB8, p->unkBC, p->unkC4, p->unkC8);
     switch (s1->unk99) {
     case 0:
-        ai_set_weapon_slot(s1->unk38, s2->unkCC, s2->unkD0, s2->unkD4, s2->unkD8, (void *)&AttackCraft_AimGun_A, 0, ovl0_D_800fcba0[s1->unk99].unk18, 15.0f, 0);
-        ai_set_weapon_slot(s1->unk38, s2->unkCC, s2->unkD0, s2->unkD4, s2->unkD8, (void *)&AttackCraft_AimGun_B, 1, ovl0_D_800fcba0[s1->unk99].unk1C, 15.0f, 0);
+        ai_set_weapon_slot(s1->unk38, s2->unkCC, s2->unkD0, s2->unkD4, s2->unkD8, (void *)&AttackCraft_AimGun_A, 0, g_AttackCraftGuns[s1->unk99].unk18, 15.0f, 0);
+        ai_set_weapon_slot(s1->unk38, s2->unkCC, s2->unkD0, s2->unkD4, s2->unkD8, (void *)&AttackCraft_AimGun_B, 1, g_AttackCraftGuns[s1->unk99].unk1C, 15.0f, 0);
         break;
     case 1:
-        ai_set_weapon_slot(s1->unk38, s2->unkCC, s2->unkD0, s2->unkD4, s2->unkD8, (void *)&AttackCraft_AimGun_C, 0, ovl0_D_800fcba0[s1->unk99].unk18, 15.0f, 0);
+        ai_set_weapon_slot(s1->unk38, s2->unkCC, s2->unkD0, s2->unkD4, s2->unkD8, (void *)&AttackCraft_AimGun_C, 0, g_AttackCraftGuns[s1->unk99].unk18, 15.0f, 0);
         break;
     }
 }
@@ -504,7 +504,7 @@ s32 AttackCraft_AimGun_A(void *arg0) {
     extern void ai_turn_toward_lead_target(void *, void *, f32, f32);
     extern u8 ai_check_line_of_fire(void *, void *, s32, f32 *);
     extern u16 ai_fire_projectile(void *, s32, void *, void *, u8, f32, f32);
-    extern WepSpec20 ovl0_D_800fcba0[];
+    extern WepSpec20 g_AttackCraftGuns[];
 
     u8 sp28[0x30];
     u8 sp58[0x30];
@@ -515,16 +515,16 @@ s32 AttackCraft_AimGun_A(void *arg0) {
     u8 *s2 = *(u8 **)((u8 *)arg0 + 4);
     hob_inst_get_hardpoint(*(s32 *)(s2 + 0x30), "b_c", 0, sp28, sp88, 0);
     hob_inst_get_hardpoint(*(s32 *)(s2 + 0x30), "b_c", 1, sp58, sp88, 1);
-    aim = *(f32 *)(*(u8 **)(s2 + 0x34) + D_801288b4 * 4 + 0xDC);
+    aim = *(f32 *)(*(u8 **)(s2 + 0x34) + g_Difficulty * 4 + 0xDC);
     if (aim != 0.0f) {
-        ai_turn_toward_lead_target(*(void **)(s2 + 0x38), sp28, ovl0_D_800fcba0[*(u8 *)(s2 + 0x99)].speed, aim);
-        ai_turn_toward_lead_target(*(void **)(s2 + 0x38), sp58, ovl0_D_800fcba0[*(u8 *)(s2 + 0x99)].speed, aim);
+        ai_turn_toward_lead_target(*(void **)(s2 + 0x38), sp28, g_AttackCraftGuns[*(u8 *)(s2 + 0x99)].speed, aim);
+        ai_turn_toward_lead_target(*(void **)(s2 + 0x38), sp58, g_AttackCraftGuns[*(u8 *)(s2 + 0x99)].speed, aim);
     }
     if (ai_check_line_of_fire(*(void **)(s2 + 0x38), sp28, 0, &spB8) == 1 &&
         ai_check_line_of_fire(*(void **)(s2 + 0x38), sp58, 0, &spBC) == 1) {
         *(f32 *)(s2 + 0xA4) = 0.0f;
-        ai_fire_projectile(*(void **)(s2 + 0x38), 2, sp28, &ovl0_D_800fcba0[*(u8 *)(s2 + 0x99)], 1, ovl0_D_800fcba0[*(u8 *)(s2 + 0x99)].speed, spB8);
-        ai_fire_projectile(*(void **)(s2 + 0x38), 2, sp58, &ovl0_D_800fcba0[*(u8 *)(s2 + 0x99)], 0, ovl0_D_800fcba0[*(u8 *)(s2 + 0x99)].speed, spBC);
+        ai_fire_projectile(*(void **)(s2 + 0x38), 2, sp28, &g_AttackCraftGuns[*(u8 *)(s2 + 0x99)], 1, g_AttackCraftGuns[*(u8 *)(s2 + 0x99)].speed, spB8);
+        ai_fire_projectile(*(void **)(s2 + 0x38), 2, sp58, &g_AttackCraftGuns[*(u8 *)(s2 + 0x99)], 0, g_AttackCraftGuns[*(u8 *)(s2 + 0x99)].speed, spBC);
         sndAddEmitter(0, s2, s2 + 0x24, 14.0f, 0.1f, 0, 0x1C, 0x78, 0x28);
     }
     return 0;
@@ -536,7 +536,7 @@ s32 AttackCraft_AimGun_B(Wrapper_800d62c4 *arg0) {
     extern s32 ai_check_line_of_fire(s32, void *, s32, f32 *);
     extern s32 ai_fire_projectile(s32, s32, void *, void *, s32, f32, f32);
     extern s32 sndAddEmitter(s32, void *, void *, f32, f32, s32, s32, s32, s32);
-    extern WpnCfg_800d62c4 ovl0_D_800fcba0[];
+    extern WpnCfg_800d62c4 g_AttackCraftGuns[];
 
     Obj_800d62c4 *s0 = arg0->unk4;
     Transform_800d62c4 sp28;
@@ -545,14 +545,14 @@ s32 AttackCraft_AimGun_B(Wrapper_800d62c4 *arg0) {
     u8 res;
 
     hob_inst_get_hardpoint(s0->unk30, "a", 0, &sp28, 0, 0);
-    f = ((Sub_800d62c4 *)((u32)(D_801288b4 * 4) + (u32)s0->unk34))->unkDC;
+    f = ((Sub_800d62c4 *)((u32)(g_Difficulty * 4) + (u32)s0->unk34))->unkDC;
     if (f != 0.0f) {
-        ai_turn_toward_lead_target(s0->unk38, &sp28, ovl0_D_800fcba0[s0->unk99].unk1C, f);
+        ai_turn_toward_lead_target(s0->unk38, &sp28, g_AttackCraftGuns[s0->unk99].unk1C, f);
     }
     res = ai_check_line_of_fire(s0->unk38, &sp28, 1, &sp58);
     if (res == 1) {
         s0->unkA8 = 0.0f;
-        ai_fire_projectile(s0->unk38, 2, &sp28, ovl0_D_800fcba0[s0->unk99].unkC, res, ovl0_D_800fcba0[s0->unk99].unk1C, sp58);
+        ai_fire_projectile(s0->unk38, 2, &sp28, g_AttackCraftGuns[s0->unk99].unkC, res, g_AttackCraftGuns[s0->unk99].unk1C, sp58);
         sndAddEmitter(0, s0, s0->unk24, 14.0f, 0.1f, 0, 0x1C, 0x78, 0x28);
     }
     return 0;
@@ -564,7 +564,7 @@ s32 AttackCraft_AimGun_C(Wrapper_800d6404 *arg0) {
     extern u8 ai_check_line_of_fire(s32, void *, s32, f32 *);
     extern s32 ai_fire_projectile(s32, s32, void *, void *, s32, f32, f32);
     extern s32 sndAddEmitter(s32, void *, void *, f32, f32, s32, s32, s32, s32);
-    extern WpnCfg_800d6404 ovl0_D_800fcba0[];
+    extern WpnCfg_800d6404 g_AttackCraftGuns[];
 
     Obj_800d6404 *s1 = arg0->unk4;
     Transform_800d6404 sp28;
@@ -577,10 +577,10 @@ s32 AttackCraft_AimGun_C(Wrapper_800d6404 *arg0) {
 
     hob_inst_get_hardpoint(s1->unk30, "a", 0, &sp28, 0, 0);
     hob_inst_get_hardpoint(s1->unk30, "b", 0, &sp58, 0, 0);
-    f = ((Sub_800d6404 *)((u32)(D_801288b4 * 4) + (u32)s1->unk34))->unkDC;
+    f = ((Sub_800d6404 *)((u32)(g_Difficulty * 4) + (u32)s1->unk34))->unkDC;
     if (f != 0.0f) {
-        ai_turn_toward_lead_target(s1->unk38, &sp28, ovl0_D_800fcba0[s1->unk99].unk18, f);
-        ai_turn_toward_lead_target(s1->unk38, &sp58, ovl0_D_800fcba0[s1->unk99].unk1C, f);
+        ai_turn_toward_lead_target(s1->unk38, &sp28, g_AttackCraftGuns[s1->unk99].unk18, f);
+        ai_turn_toward_lead_target(s1->unk38, &sp58, g_AttackCraftGuns[s1->unk99].unk1C, f);
     }
     res1 = ai_check_line_of_fire(s1->unk38, &sp28, 0, &sp88);
     if (res1 == 1) {
@@ -588,8 +588,8 @@ s32 AttackCraft_AimGun_C(Wrapper_800d6404 *arg0) {
         if (res2 == 1) {
             s1->unkA4 = 0.0f;
             s1->unkA8 = 0.0f;
-            ai_fire_projectile(s1->unk38, 2, &sp28, ovl0_D_800fcba0[s1->unk99].unk0, res2, ovl0_D_800fcba0[s1->unk99].unk18, sp88);
-            ai_fire_projectile(s1->unk38, 2, &sp58, ovl0_D_800fcba0[s1->unk99].unkC, 0, ovl0_D_800fcba0[s1->unk99].unk1C, sp8C);
+            ai_fire_projectile(s1->unk38, 2, &sp28, g_AttackCraftGuns[s1->unk99].unk0, res2, g_AttackCraftGuns[s1->unk99].unk18, sp88);
+            ai_fire_projectile(s1->unk38, 2, &sp58, g_AttackCraftGuns[s1->unk99].unkC, 0, g_AttackCraftGuns[s1->unk99].unk1C, sp8C);
             sndAddEmitter(0, s1, s1->unk24, 14.0f, 0.1f, 0, 0x1C, 110, 40);
         }
     }
@@ -600,7 +600,7 @@ void AttackCraft_UpdateFollowLeader(Obj_800d6600 *arg0, f32 arg1) {
     extern void hal_MtxTransformPoint(void *, void *, void *);
     extern s32 rot_matrix_angle_neg_call(void *, f32);
     extern s32 sincos_rotate_buffer_apply(void *, f32);
-    extern Cfg_800d6600 ovl0_D_800fcbe0[];
+    extern Cfg_800d6600 g_AttackCraftAim[];
 
     Transform_800d6600 saved;
     Mat34_800d6600 mat;
@@ -610,7 +610,7 @@ void AttackCraft_UpdateFollowLeader(Obj_800d6600 *arg0, f32 arg1) {
     for (i = 0; i < 2; i++) {
         if (ai_has_valid_target(arg0->unk38) == 1) {
             saved = arg0->tf;
-            sincos_rotate_buffer_apply(&mat, arg0->unk7C[i] + ovl0_D_800fcbe0[arg0->unk99].unk30[i]);
+            sincos_rotate_buffer_apply(&mat, arg0->unk7C[i] + g_AttackCraftAim[arg0->unk99].unk30[i]);
             rot_matrix_angle_neg_call(&mat, arg0->unk74[i]);
             hal_MtxTransformPoint(&mat, &saved.dir, &arg0->tf.dir);
             hal_MtxTransformPoint(&mat, &saved.up, &arg0->tf.up);
@@ -671,8 +671,8 @@ void AttackCraft_UpdateMove(Obj *arg0, f32 arg1) {
     extern void rot_matrix_angle_neg_call(Mat34 *, f32);
     extern void sincos_rotate_buffer_apply(Mat34 *, f32);
     extern void pose_to_mtx34_scaled(Mat34 *, Obj *, f32);
-    extern TrainLeadTable ovl0_D_800fcba0[];
-    extern TrainTurretTable ovl0_D_800fcbe0[];
+    extern TrainLeadTable g_AttackCraftGuns[];
+    extern TrainTurretTable g_AttackCraftAim[];
 
     s32 i;
     Mat34 m0;
@@ -718,15 +718,15 @@ void AttackCraft_UpdateMove(Obj *arg0, f32 arg1) {
         if (hasTarget == 1) {
             f32 angle;
 
-            ai_predict_target_pos(arg0, ai_get_target_pose(arg0->ai, &tgtFrame), ovl0_D_800fcba0[arg0->kind].leadMode[i], &leadPos);
+            ai_predict_target_pos(arg0, ai_get_target_pose(arg0->ai, &tgtFrame), g_AttackCraftGuns[arg0->kind].leadMode[i], &leadPos);
             hal_MtxTransformPoint(&m1, &leadPos, &cur);
-            cur.x += ovl0_D_800fcbe0[arg0->kind].aimOfs[i].x * arg0->scale;
-            cur.y += ovl0_D_800fcbe0[arg0->kind].aimOfs[i].y * arg0->scale;
-            cur.z += ovl0_D_800fcbe0[arg0->kind].aimOfs[i].z * arg0->scale;
+            cur.x += g_AttackCraftAim[arg0->kind].aimOfs[i].x * arg0->scale;
+            cur.y += g_AttackCraftAim[arg0->kind].aimOfs[i].y * arg0->scale;
+            cur.z += g_AttackCraftAim[arg0->kind].aimOfs[i].z * arg0->scale;
             hal_VecNormalizeTo(&dir, &cur);
-            sincos_rotate_buffer_apply(&m0, arg0->pitch[i] + ovl0_D_800fcbe0[arg0->kind].baseAngle[i]);
+            sincos_rotate_buffer_apply(&m0, arg0->pitch[i] + g_AttackCraftAim[arg0->kind].baseAngle[i]);
             rot_matrix_angle_neg_call(&m0, arg0->yaw[i]);
-            hal_MtxTransformPoint(&m0, &ovl0_D_800fcb5c, &cur);
+            hal_MtxTransformPoint(&m0, &g_attackcraft_forward, &cur);
             angle = math_acos_via_asin_complement(three_component_dot_product(&cur, &dir)) * 57.29578f;
             if (angle > 0.001f) {
                 f32 maxTurn;
@@ -746,41 +746,41 @@ void AttackCraft_UpdateMove(Obj *arg0, f32 arg1) {
                 axis.y = 0.0f;
                 axis.x = dir.x;
                 axis.z = dir.z;
-                yaw = SignedAngleXZ(&ovl0_D_800fcb5c, &axis);
-                rot_matrix_angle_fill_b(&m0, -yaw + ovl0_D_800fcbe0[arg0->kind].baseAngle[i]);
+                yaw = SignedAngleXZ(&g_attackcraft_forward, &axis);
+                rot_matrix_angle_fill_b(&m0, -yaw + g_AttackCraftAim[arg0->kind].baseAngle[i]);
                 hal_MtxTransformPoint(&m0, &dir, &axis);
                 *(s32 *)&axis.x = 0;
-                arg0->yaw[i] = yaw + ovl0_D_800fcbe0[arg0->kind].baseAngle[i];
-                pitch = SignedAnglePitch(&ovl0_D_800fcb5c, &axis);
-                arg0->pitch[i] = pitch + ovl0_D_800fcbe0[arg0->kind].baseAngle[i];
-                if (ovl0_D_800fcbe0[arg0->kind].baseAngle[i] == 0.0f) {
-                    if (arg0->yaw[i] > ovl0_D_800fcbe0[arg0->kind].yawMax[i]) {
-                        arg0->yaw[i] = ovl0_D_800fcbe0[arg0->kind].yawMax[i];
-                    } else if (arg0->yaw[i] < ovl0_D_800fcbe0[arg0->kind].yawMin[i]) {
-                        arg0->yaw[i] = ovl0_D_800fcbe0[arg0->kind].yawMin[i];
+                arg0->yaw[i] = yaw + g_AttackCraftAim[arg0->kind].baseAngle[i];
+                pitch = SignedAnglePitch(&g_attackcraft_forward, &axis);
+                arg0->pitch[i] = pitch + g_AttackCraftAim[arg0->kind].baseAngle[i];
+                if (g_AttackCraftAim[arg0->kind].baseAngle[i] == 0.0f) {
+                    if (arg0->yaw[i] > g_AttackCraftAim[arg0->kind].yawMax[i]) {
+                        arg0->yaw[i] = g_AttackCraftAim[arg0->kind].yawMax[i];
+                    } else if (arg0->yaw[i] < g_AttackCraftAim[arg0->kind].yawMin[i]) {
+                        arg0->yaw[i] = g_AttackCraftAim[arg0->kind].yawMin[i];
                     }
-                    if (arg0->pitch[i] > ovl0_D_800fcbe0[arg0->kind].pitchMax[i]) {
-                        arg0->pitch[i] = ovl0_D_800fcbe0[arg0->kind].pitchMax[i];
-                    } else if (arg0->pitch[i] < ovl0_D_800fcbe0[arg0->kind].pitchMin[i]) {
-                        arg0->pitch[i] = ovl0_D_800fcbe0[arg0->kind].pitchMin[i];
+                    if (arg0->pitch[i] > g_AttackCraftAim[arg0->kind].pitchMax[i]) {
+                        arg0->pitch[i] = g_AttackCraftAim[arg0->kind].pitchMax[i];
+                    } else if (arg0->pitch[i] < g_AttackCraftAim[arg0->kind].pitchMin[i]) {
+                        arg0->pitch[i] = g_AttackCraftAim[arg0->kind].pitchMin[i];
                     }
                 } else {
                     if (arg0->yaw[i] > 180.0f) {
-                        if (360.0f - arg0->yaw[i] > ovl0_D_800fcbe0[arg0->kind].yawMax[i]) {
-                            arg0->yaw[i] = 360.0f - ovl0_D_800fcbe0[arg0->kind].yawMax[i];
+                        if (360.0f - arg0->yaw[i] > g_AttackCraftAim[arg0->kind].yawMax[i]) {
+                            arg0->yaw[i] = 360.0f - g_AttackCraftAim[arg0->kind].yawMax[i];
                         }
                     } else {
-                        if (arg0->yaw[i] > ovl0_D_800fcbe0[arg0->kind].yawMax[i]) {
-                            arg0->yaw[i] = ovl0_D_800fcbe0[arg0->kind].yawMax[i];
+                        if (arg0->yaw[i] > g_AttackCraftAim[arg0->kind].yawMax[i]) {
+                            arg0->yaw[i] = g_AttackCraftAim[arg0->kind].yawMax[i];
                         }
                     }
                     if (arg0->pitch[i] > 180.0f) {
-                        if (360.0f - arg0->pitch[i] > ovl0_D_800fcbe0[arg0->kind].pitchMax[i]) {
-                            arg0->pitch[i] = 360.0f - ovl0_D_800fcbe0[arg0->kind].pitchMax[i];
+                        if (360.0f - arg0->pitch[i] > g_AttackCraftAim[arg0->kind].pitchMax[i]) {
+                            arg0->pitch[i] = 360.0f - g_AttackCraftAim[arg0->kind].pitchMax[i];
                         }
                     } else {
-                        if (-arg0->pitch[i] < ovl0_D_800fcbe0[arg0->kind].pitchMin[i]) {
-                            arg0->pitch[i] = -ovl0_D_800fcbe0[arg0->kind].pitchMin[i];
+                        if (-arg0->pitch[i] < g_AttackCraftAim[arg0->kind].pitchMin[i]) {
+                            arg0->pitch[i] = -g_AttackCraftAim[arg0->kind].pitchMin[i];
                         }
                     }
                 }
@@ -793,8 +793,8 @@ void AttackCraft_UpdateMove(Obj *arg0, f32 arg1) {
 
             sincos_rotate_buffer_apply(&m2, arg0->pitch[i]);
             rot_matrix_angle_neg_call(&m2, arg0->yaw[i]);
-            hal_MtxTransformPoint(&m2, &ovl0_D_800fcb5c, &cur2);
-            angle = math_acos_via_asin_complement(three_component_dot_product(&ovl0_D_800fcb5c, &cur2)) * 57.29578f;
+            hal_MtxTransformPoint(&m2, &g_attackcraft_forward, &cur2);
+            angle = math_acos_via_asin_complement(three_component_dot_product(&g_attackcraft_forward, &cur2)) * 57.29578f;
             if (angle > 0.001f) {
                 f32 maxTurn;
                 Vec3 axis;
@@ -805,7 +805,7 @@ void AttackCraft_UpdateMove(Obj *arg0, f32 arg1) {
                 if (maxTurn < angle) {
                     angle = maxTurn;
                 }
-                hal_VecCross(&axis, &cur2, &ovl0_D_800fcb5c);
+                hal_VecCross(&axis, &cur2, &g_attackcraft_forward);
                 hal_VecNormalize(&axis);
                 quat_from_unit_axis_angle(&q, &axis, angle);
                 do {
@@ -813,13 +813,13 @@ void AttackCraft_UpdateMove(Obj *arg0, f32 arg1) {
                 axis.y = 0.0f;
                 axis.x = dir2.x;
                 axis.z = dir2.z;
-                yaw = SignedAngleXZ(&ovl0_D_800fcb5c, &axis);
+                yaw = SignedAngleXZ(&g_attackcraft_forward, &axis);
                 } while (0);
                 rot_matrix_angle_fill_b(&m2, -yaw);
                 hal_MtxTransformPoint(&m2, &dir2, &axis);
                 *(s32 *)&axis.x = 0;
                 arg0->yaw[i] = yaw;
-                arg0->pitch[i] = SignedAnglePitch(&ovl0_D_800fcb5c, &axis);
+                arg0->pitch[i] = SignedAnglePitch(&g_attackcraft_forward, &axis);
             }
         }
     }
@@ -857,7 +857,7 @@ void AttackCraft_UpdateDrawFrames(Obj_800d70fc *arg0, f32 arg1) {
     extern s32 sincos_rotate_buffer_scaled(f32 *, f32);
     extern s32 rot_matrix_angle_neg_call(f32 *, f32);
     extern void pose_to_mtx34_scaled(void *, void *, f32);
-    extern Cfg_800d70fc ovl0_D_800fcbe0[];
+    extern Cfg_800d70fc g_AttackCraftAim[];
 
     s32 i;
 
@@ -876,7 +876,7 @@ void AttackCraft_UpdateDrawFrames(Obj_800d70fc *arg0, f32 arg1) {
                 Anim_800d70fc *a = arg0->animB[i];
                 pre_xform_800d70fc(m, a);
                 if (arg0->partC[i] == NULL) {
-                    vec3_add_inplace(m, 0.0f, 0.0f, -arg0->recoil[i] * ovl0_D_800fcbe0[arg0->unk99].recoilScale[i]);
+                    vec3_add_inplace(m, 0.0f, 0.0f, -arg0->recoil[i] * g_AttackCraftAim[arg0->unk99].recoilScale[i]);
                 }
                 sincos_rotate_buffer_scaled(m, arg0->pitch[i]);
                 post_xform_800d70fc(m, a);
@@ -885,7 +885,7 @@ void AttackCraft_UpdateDrawFrames(Obj_800d70fc *arg0, f32 arg1) {
                 f32 *m = arg0->partC[i]->mat;
                 Anim_800d70fc *a = arg0->animC[i];
                 pre_xform_800d70fc(m, a);
-                vec3_add_inplace(m, 0.0f, 0.0f, -arg0->recoil[i] * ovl0_D_800fcbe0[arg0->unk99].recoilScale[i]);
+                vec3_add_inplace(m, 0.0f, 0.0f, -arg0->recoil[i] * g_AttackCraftAim[arg0->unk99].recoilScale[i]);
                 post_xform_800d70fc(m, a);
             }
         }
@@ -1000,7 +1000,7 @@ s32 AttackCraft_Handler(GameObj *obj, u16 msg, void *data) {
     extern void rot_matrix_angle_neg_call(Mat34 *, f32);
     extern void hob_inst_get_hardpoint(ModelInst *, const char *, s32, ObjBody *, Mat34 *, s32);
     extern void sndAddEmitter(s32, AttackCraftVars *, Vec3 *, f32, f32, s32, s32, s32, s32);
-    extern AttackCraftNodeNames ovl0_D_800fcbe0[];
+    extern AttackCraftNodeNames g_AttackCraftAim[];
 
     AttackCraftVars *acraft = obj->data;
 
@@ -1029,7 +1029,7 @@ s32 AttackCraft_Handler(GameObj *obj, u16 msg, void *data) {
                     break;
             }
             acraft->inst = hob_inst_create(modelName);
-            acraft->inst->lodDist = acraft->inst->def->lod2 == NULL ? &ovl0_D_800fcb50 : &ovl0_D_800fcb54;
+            acraft->inst->lodDist = acraft->inst->def->lod2 == NULL ? &g_attackcraft_lod_dist_1 : &g_attackcraft_lod_dist_2;
             acraft->pos.x = a->pos.x;
             acraft->pos.y = a->pos.y;
             acraft->pos.z = a->pos.z;
@@ -1050,27 +1050,27 @@ s32 AttackCraft_Handler(GameObj *obj, u16 msg, void *data) {
             acraft->hoverRate = 1.0f;
             acraft->wakeTimer = 0.0f;
             for (i = 0; i < 2; i++) {
-                if (ovl0_D_800fcbe0[acraft->kind].swivel[i] != NULL) {
-                    acraft->swivel[i] = hob_inst_find_node_by_name(acraft->inst, ovl0_D_800fcbe0[acraft->kind].swivel[i], &acraft->swivelInfo[i]);
+                if (g_AttackCraftAim[acraft->kind].swivel[i] != NULL) {
+                    acraft->swivel[i] = hob_inst_find_node_by_name(acraft->inst, g_AttackCraftAim[acraft->kind].swivel[i], &acraft->swivelInfo[i]);
                 } else {
                     acraft->swivel[i] = NULL;
                 }
-                if (ovl0_D_800fcbe0[acraft->kind].barrel[i] != NULL) {
-                    acraft->barrel[i] = hob_inst_find_node_by_name(acraft->inst, ovl0_D_800fcbe0[acraft->kind].barrel[i], &acraft->barrelInfo[i]);
+                if (g_AttackCraftAim[acraft->kind].barrel[i] != NULL) {
+                    acraft->barrel[i] = hob_inst_find_node_by_name(acraft->inst, g_AttackCraftAim[acraft->kind].barrel[i], &acraft->barrelInfo[i]);
                 } else {
                     acraft->barrel[i] = NULL;
                 }
-                if (ovl0_D_800fcbe0[acraft->kind].slide[i] != NULL) {
-                    acraft->slide[i] = hob_inst_find_node_by_name(acraft->inst, ovl0_D_800fcbe0[acraft->kind].slide[i], &acraft->slideInfo[i]);
+                if (g_AttackCraftAim[acraft->kind].slide[i] != NULL) {
+                    acraft->slide[i] = hob_inst_find_node_by_name(acraft->inst, g_AttackCraftAim[acraft->kind].slide[i], &acraft->slideInfo[i]);
                 } else {
                     acraft->slide[i] = NULL;
                 }
             }
-            acraft->objNode = actor_list_add(D_8012a130[0xE], obj);
-            acraft->targetNode = actor_list_add(D_8012a130[a->side == 1 ? 0x17 : 0x16], obj);
-            acraft->sideNode = actor_list_add(D_8012a130[a->side == 1 ? 7 : 9], obj);
+            acraft->objNode = actor_list_add(g_ObjListIds[0xE], obj);
+            acraft->targetNode = actor_list_add(g_ObjListIds[a->side == 1 ? 0x17 : 0x16], obj);
+            acraft->sideNode = actor_list_add(g_ObjListIds[a->side == 1 ? 7 : 9], obj);
             if (a->inRadarList != 0) {
-                acraft->radarNode = actor_list_add(D_8012a130[a->side == 1 ? 0xD : 0xC], obj);
+                acraft->radarNode = actor_list_add(g_ObjListIds[a->side == 1 ? 0xD : 0xC], obj);
             } else {
                 acraft->radarNode = 0xFFFF;
             }
@@ -1096,7 +1096,7 @@ s32 AttackCraft_Handler(GameObj *obj, u16 msg, void *data) {
                         break;
                 }
             }
-            si = ovl0_D_800fcb68;
+            si = g_AttackCraftShadow;
             if (si[acraft->kind].fadeHeight != 0.0f) {
                 acraft->shadow = shadow_mesh_alloc(si[acraft->kind].halfWidth * acraft->scale, si[acraft->kind].halfLength * acraft->scale, si[acraft->kind].type);
                 acraft->shadow->fadeHeight = si[acraft->kind].fadeHeight;
@@ -1159,7 +1159,7 @@ s32 AttackCraft_Handler(GameObj *obj, u16 msg, void *data) {
                             AttackCraft_UpdateFollowLeader(acraft, dt);
                             acraft->wakeTimer -= dt;
                             if (acraft->wakeTimer <= 0.0f) {
-                                if (D_80121740 == 3 && D_80121733 == 0) {
+                                if (g_CurrentLevelId == 3 && g_ExpansionPakPresent == 0) {
                                     acraft->wakeTimer = 0.2f;
                                 } else {
                                     acraft->wakeTimer = 0.1f;
@@ -1252,7 +1252,7 @@ s32 AttackCraft_Handler(GameObj *obj, u16 msg, void *data) {
                     default:
                         break;
                 }
-                if (ai_get_faction(acraft->ai) == 1 && D_80121709 == 0) {
+                if (ai_get_faction(acraft->ai) == 1 && g_InFrontend == 0) {
                     Speech_Stub(0x1F4);
                 }
                 if (ai_sub_hp(acraft->ai, hit->damage) <= 0) {
@@ -1294,13 +1294,13 @@ s32 AttackCraft_Handler(GameObj *obj, u16 msg, void *data) {
                 case 8:
                     if (ai_get_hp(acraft->ai) > 0) {
                         actor_list_remove(acraft->targetNode, obj);
-                        acraft->targetNode = actor_list_add(D_8012a130[note->f0 == 1 ? 0x17 : 0x16], obj);
+                        acraft->targetNode = actor_list_add(g_ObjListIds[note->f0 == 1 ? 0x17 : 0x16], obj);
                         actor_list_remove(acraft->sideNode, obj);
-                        acraft->sideNode = actor_list_add(D_8012a130[note->f0 == 1 ? 7 : 9], obj);
+                        acraft->sideNode = actor_list_add(g_ObjListIds[note->f0 == 1 ? 7 : 9], obj);
                         if (acraft->radarNode != 0xFFFF) {
                             actor_list_remove(acraft->radarNode, obj);
                             if (acraft->actor->inRadarList != 0) {
-                                acraft->radarNode = actor_list_add(D_8012a130[note->f0 == 1 ? 0xD : 0xC], obj);
+                                acraft->radarNode = actor_list_add(g_ObjListIds[note->f0 == 1 ? 0xD : 0xC], obj);
                             }
                         }
                         Ai_SetMode(acraft->ai, note->f0);

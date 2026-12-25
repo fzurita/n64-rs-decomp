@@ -1,4 +1,4 @@
-/* @rodata_f32 0x42652ee1=ovl0_D_80098ef0,ovl0_D_80098f04 0x3a83126f=ovl0_D_80098ef4 0x41200000=ovl0_D_80098ef8 0x3dcccccd=ovl0_D_80098efc 0x41f00000=ovl0_D_80098f00,ovl0_D_80098f10 0x41c00000=ovl0_D_80098f08 0xc2480000=ovl0_D_80098f0c 0x43b40000=ovl0_D_80098f14 */
+/* @rodata_f32 0x42652ee1=k_radardish_rad_to_deg_aim,k_radardish_rad_to_deg_euler 0x3a83126f=k_radardish_aim_angle_eps 0x41200000=k_radardish_snd_angle_thresh 0x3dcccccd=k_radardish_snd_min_dist 0x41f00000=k_radardish_turn_fps_track,k_radardish_turn_fps_idle 0x41c00000=k_radardish_pitch_max_deg 0xc2480000=k_radardish_pitch_min_deg 0x43b40000=k_radardish_yaw_wrap_deg */
 typedef unsigned char u8;
 typedef signed char s8;
 typedef unsigned short u16;
@@ -64,7 +64,7 @@ extern void _sndRemoveEmitter(s32 *);
 extern u8 ai_has_valid_target(s32);
 extern u8 ai_is_target_in_cone(s32);
 extern Vec3f *ai_get_target_pose(s32, s32);
-extern Vec3f ovl0_D_800fc540;
+extern Vec3f g_radardish_back_vec;
 
 void RadarDish_UpdateMove(TurretObj *arg0, f32 arg1) {
     Mat3x4 mat;
@@ -91,7 +91,7 @@ void RadarDish_UpdateMove(TurretObj *arg0, f32 arg1) {
         hal_VecNormalizeTo(&dir, &cur);
         sincos_rotate_buffer_apply(&mat, arg0->pitch);
         rot_matrix_angle_neg_call(&mat, arg0->yaw);
-        hal_MtxTransformPoint(&mat, &ovl0_D_800fc540, &cur);
+        hal_MtxTransformPoint(&mat, &g_radardish_back_vec, &cur);
         ang = math_acos_via_asin_complement(three_component_dot_product(&cur, &dir)) * 57.29578f;
         if (ang > 0.001f) {
             if (ang > 10.0f && arg0->snd_active == 0) {
@@ -109,8 +109,8 @@ void RadarDish_UpdateMove(TurretObj *arg0, f32 arg1) {
             tmp.x = dir.x;
             tmp.y = 0.0f;
             tmp.z = dir.z;
-            yaw = math_acos_via_asin_complement(three_component_dot_product(&ovl0_D_800fc540, &tmp) / (vec3_length(&ovl0_D_800fc540) * vec3_length(&tmp))) * 57.29578f;
-            a = ovl0_D_800fc540;
+            yaw = math_acos_via_asin_complement(three_component_dot_product(&g_radardish_back_vec, &tmp) / (vec3_length(&g_radardish_back_vec) * vec3_length(&tmp))) * 57.29578f;
+            a = g_radardish_back_vec;
             a.y = 0.0f;
             b = tmp;
             b.y = 0.0f;
@@ -122,7 +122,7 @@ void RadarDish_UpdateMove(TurretObj *arg0, f32 arg1) {
             hal_MtxTransformPoint(&mat, &dir, &tmp);
             tmp.x = 0.0f;
             arg0->yaw = yaw;
-            pitch = math_acos_via_asin_complement(three_component_dot_product(&ovl0_D_800fc540, &tmp) / (vec3_length(&ovl0_D_800fc540) * vec3_length(&tmp))) * 57.29578f;
+            pitch = math_acos_via_asin_complement(three_component_dot_product(&g_radardish_back_vec, &tmp) / (vec3_length(&g_radardish_back_vec) * vec3_length(&tmp))) * 57.29578f;
             if (!(tmp.y <= 0.0f)) {
                 pitch = -pitch;
             }

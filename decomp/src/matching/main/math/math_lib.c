@@ -33,10 +33,10 @@ typedef struct { f32 m[3][3]; f32 t[3]; } Mtx34;
 typedef struct { s16 i[4][4]; s16 f[4][4]; } MtxFixed;
 typedef struct { f32 m[3][3]; f32 t[3]; } Mat34;
 
-extern u8 D_8002e7d0[4];
-extern FovCache D_8002e7d4;
-extern Vec3f D_8002e7dc;
-extern HalCtx D_8010c430;
+extern u8 matrix_to_quat_nxt[4];
+extern FovCache g_math_camera_fov_cache;
+extern Vec3f k_math_unit_diagonal;
+extern HalCtx coldtbl_ptr;
 
 extern f64 fabs(f64);
 extern f32 __sinf(f32);
@@ -179,8 +179,8 @@ void matrix_to_quat(F5Mat3x4 *mat, f32 *q) {
         if (mat->m[i][i] < mat->m[2][2]) {
             i = 2;
         }
-        j = D_8002e7d0[i];
-        k = D_8002e7d0[j];
+        j = matrix_to_quat_nxt[i];
+        k = matrix_to_quat_nxt[j];
         s = sqrtf((mat->m[i][i] - (mat->m[j][j] + mat->m[k][k])) + 1.0f);
         qv[i] = s * 0.5f;
         s = 0.5f / s;
@@ -234,7 +234,7 @@ s32 frustum_sphere_test(HalView *cam, void *m, void *center, f32 radius, f32 *ou
     }
 
     if (radius != 0.0f) {
-        hal_MtxRotateVector(m, &D_8002e7dc, &axis);
+        hal_MtxRotateVector(m, &k_math_unit_diagonal, &axis);
         radius *= sqrtf(axis.x * axis.x + axis.y * axis.y + axis.z * axis.z);
         if (!(p.x - radius < -125.0f) && !(p.y - radius < -125.0f) && !(p.z - radius < -125.0f) &&
             !(p.x + radius > 125.0f) && !(p.y + radius > 125.0f) && !(p.z + radius > 125.0f) &&
@@ -245,18 +245,18 @@ s32 frustum_sphere_test(HalView *cam, void *m, void *center, f32 radius, f32 *ou
             if (p.z - radius < cam->zFar) {
                 f32 bottom, left, right, top;
 
-                if (cam->fovDeg == D_8002e7d4.fov) {
-                    k = D_8002e7d4.cot / p.z;
+                if (cam->fovDeg == g_math_camera_fov_cache.fov) {
+                    k = g_math_camera_fov_cache.cot / p.z;
                 } else {
-                    D_8002e7d4.fov = cam->fovDeg;
+                    g_math_camera_fov_cache.fov = cam->fovDeg;
                     k = cam->fovDeg * 0.008726646f;
-                    D_8002e7d4.cot = __cosf(k) / __sinf(k);
-                    k = D_8002e7d4.cot / p.z;
+                    g_math_camera_fov_cache.cot = __cosf(k) / __sinf(k);
+                    k = g_math_camera_fov_cache.cot / p.z;
                 }
                 radius *= k;
             px = p.x * k;
             py = p.y * k;
-            right = ((f32)cam->width / (f32)cam->height) * ((f32)D_8010c430.modeHeight / (f32)D_8010c430.width) * D_8010c430.aspect;
+            right = ((f32)cam->width / (f32)cam->height) * ((f32)coldtbl_ptr.modeHeight / (f32)coldtbl_ptr.width) * coldtbl_ptr.aspect;
             bottom = -1.0f;
             top = 1.0f;
             left = -right;
@@ -323,17 +323,17 @@ s32 frustum_sphere_test(HalView *cam, void *m, void *center, f32 radius, f32 *ou
         !(p.x > 125.0f) && !(p.y > 125.0f) && !(p.z > 125.0f) &&
         (p.z > 0.0f)) {
         if (p.z < cam->zFar) {
-        if (cam->fovDeg == D_8002e7d4.fov) {
-                    k = D_8002e7d4.cot / p.z;
+        if (cam->fovDeg == g_math_camera_fov_cache.fov) {
+                    k = g_math_camera_fov_cache.cot / p.z;
                 } else {
-                    D_8002e7d4.fov = cam->fovDeg;
+                    g_math_camera_fov_cache.fov = cam->fovDeg;
                     k = cam->fovDeg * 0.008726646f;
-                    D_8002e7d4.cot = __cosf(k) / __sinf(k);
-                    k = D_8002e7d4.cot / p.z;
+                    g_math_camera_fov_cache.cot = __cosf(k) / __sinf(k);
+                    k = g_math_camera_fov_cache.cot / p.z;
                 }
         {
             f32 aspect;
-            px = (p.x * k) / (((f32)cam->width / (f32)cam->height) * ((f32)D_8010c430.modeHeight / (f32)D_8010c430.width) * D_8010c430.aspect);
+            px = (p.x * k) / (((f32)cam->width / (f32)cam->height) * ((f32)coldtbl_ptr.modeHeight / (f32)coldtbl_ptr.width) * coldtbl_ptr.aspect);
             py = p.y * k;
             {
                 s32 ret = 0;

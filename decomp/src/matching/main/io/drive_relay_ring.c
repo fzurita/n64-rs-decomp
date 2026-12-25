@@ -23,14 +23,14 @@ typedef struct {
     u8 pad11[3];
 } DriveRelayEntry;
 
-extern s32 D_80102e60;
-extern s32 D_80102e80;
-extern s32 D_801042a0;
-extern s32 D_801042a4;
-extern volatile s32 D_801042a8;
-extern s32 D_801042ac;
-extern s32 D_80102e78;
-extern s32 D_80102e44;
+extern s32 drive_result_relay_ring_ptr_value;
+extern s32 drive_result_relay_ring_msgq;
+extern s32 g_drive_relay_ring_head_idx;
+extern s32 g_drive_relay_ring_tail_idx;
+extern volatile s32 async_ring_worker_busy_b;
+extern s32 secondary_task_handle_w;
+extern s32 secondary_task_bootstrap_msgq_buf;
+extern s32 drive_max_chunk_w;
 
 extern s32 drive_sync_wait_result(s32);
 extern void engine_task_yield(s32);
@@ -44,41 +44,41 @@ extern s32 osCreateMesgQueue();
 extern s32 drive_handle_position_compute();
 
 void drive_result_relay_ring_daemon(void) {
-    extern DmaReq D_80102ea0[];
+    extern DmaReq drive_relay_entry_entries[];
 
     while (1) {
-        drive_sync_wait_result(D_801042ac);
-        D_801042a8 = 1;
-        while (D_801042a0 != D_801042a4) {
-            DmaReq *req = &D_80102ea0[D_801042a0];
-            D_801042a0 = (D_801042a0 + 1) % 256;
+        drive_sync_wait_result(secondary_task_handle_w);
+        async_ring_worker_busy_b = 1;
+        while (g_drive_relay_ring_head_idx != g_drive_relay_ring_tail_idx) {
+            DmaReq *req = &drive_relay_entry_entries[g_drive_relay_ring_head_idx];
+            g_drive_relay_ring_head_idx = (g_drive_relay_ring_head_idx + 1) % 256;
             if (req->type == 0) {
-                osPiStartDma(&D_80102e60, 1, 0, req->src, req->dst, req->len, &D_80102e80);
-                osRecvMesg(&D_80102e80, 0, 1);
-                engine_task_yield(D_801042ac);
+                osPiStartDma(&drive_result_relay_ring_ptr_value, 1, 0, req->src, req->dst, req->len, &drive_result_relay_ring_msgq);
+                osRecvMesg(&drive_result_relay_ring_msgq, 0, 1);
+                engine_task_yield(secondary_task_handle_w);
             } else {
-                if (D_801042a0 == D_801042a4) {
-                    D_801042a8 = 0;
+                if (g_drive_relay_ring_head_idx == g_drive_relay_ring_tail_idx) {
+                    async_ring_worker_busy_b = 0;
                 }
                 osSendMesg(req->mq, 1, 0);
             }
         }
-        D_801042a8 = 0;
+        async_ring_worker_busy_b = 0;
     }
 }
 
 s32 src_item_ring_enqueue_batch(SrcItem *items, s32 count, void *tail_mq) {
     extern s32 drive_completion_release(s32, s32, void *, s32);
-    extern DriveRelayEntry D_80102ea0[256];
+    extern DriveRelayEntry drive_relay_entry_entries[256];
 
     u8 msg[0x18];
     s32 i;
     s32 used;
 
-    if (D_801042a0 >= D_801042a4) {
-        used = D_801042a0 - D_801042a4;
+    if (g_drive_relay_ring_head_idx >= g_drive_relay_ring_tail_idx) {
+        used = g_drive_relay_ring_head_idx - g_drive_relay_ring_tail_idx;
     } else {
-        used = D_801042a4 - D_801042a0;
+        used = g_drive_relay_ring_tail_idx - g_drive_relay_ring_head_idx;
     }
     if (used + count + 1 >= 0x100) {
         return 0;
@@ -87,20 +87,20 @@ s32 src_item_ring_enqueue_batch(SrcItem *items, s32 count, void *tail_mq) {
         return 0;
     }
     for (i = 0; i < count; i++) {
-        D_80102ea0[D_801042a4].size = items->transfer_size;
-        D_80102ea0[D_801042a4].src_addr = items->src_addr;
-        D_80102ea0[D_801042a4].dst_addr = items->dst_addr;
-        D_80102ea0[D_801042a4].is_tail = 0;
-        D_801042a4 = (D_801042a4 + 1) % 256;
+        drive_relay_entry_entries[g_drive_relay_ring_tail_idx].size = items->transfer_size;
+        drive_relay_entry_entries[g_drive_relay_ring_tail_idx].src_addr = items->src_addr;
+        drive_relay_entry_entries[g_drive_relay_ring_tail_idx].dst_addr = items->dst_addr;
+        drive_relay_entry_entries[g_drive_relay_ring_tail_idx].is_tail = 0;
+        g_drive_relay_ring_tail_idx = (g_drive_relay_ring_tail_idx + 1) % 256;
         items++;
     }
-    D_80102ea0[D_801042a4].is_tail = 1;
-    D_80102ea0[D_801042a4].tail_mq = tail_mq;
-    D_801042a4 = (D_801042a4 + 1) % 256;
+    drive_relay_entry_entries[g_drive_relay_ring_tail_idx].is_tail = 1;
+    drive_relay_entry_entries[g_drive_relay_ring_tail_idx].tail_mq = tail_mq;
+    g_drive_relay_ring_tail_idx = (g_drive_relay_ring_tail_idx + 1) % 256;
 
     if (get_drive_dma_busy_flag() == 0) {
-        if (D_801042a0 != D_801042a4 && D_801042a8 == 0) {
-            drive_completion_release(D_801042ac, D_801042ac, msg, 0);
+        if (g_drive_relay_ring_head_idx != g_drive_relay_ring_tail_idx && async_ring_worker_busy_b == 0) {
+            drive_completion_release(secondary_task_handle_w, secondary_task_handle_w, msg, 0);
         }
     }
     return 1;
@@ -112,17 +112,17 @@ s32 secondary_task_bootstrap(void)
   s32 temp_v0;
   long tmp3;
   s32 (*tmp2)();
-  osCreateMesgQueue(&D_80102e80, &D_80102e78, 1);
+  osCreateMesgQueue(&drive_result_relay_ring_msgq, &secondary_task_bootstrap_msgq_buf, 1);
   temp_v0 = 0;
-  D_801042a4 = temp_v0;
-  D_801042a0 = temp_v0;
+  g_drive_relay_ring_tail_idx = temp_v0;
+  g_drive_relay_ring_head_idx = temp_v0;
   tmp2 = &drive_result_relay_ring_daemon;
   tmp2 = tmp2;
   tmp0 = tmp2;
   tmp3 = temp_v0;
-  D_801042a8 = tmp3;
+  async_ring_worker_busy_b = tmp3;
   temp_v0 = engine_task_alloc(4, 0x200, 0x78, tmp0);
-  D_801042ac = temp_v0;
+  secondary_task_handle_w = temp_v0;
   engine_task_start(temp_v0);
   return 1;
 }
@@ -132,9 +132,9 @@ s32 drive_dma_completion_release_cycle(void) {
 
     s32 sp10[6];
 
-    if (D_801042a0 != D_801042a4) {
-        if (D_801042a8 == 0) {
-            drive_completion_release(D_801042ac, D_801042ac, sp10, 0);
+    if (g_drive_relay_ring_head_idx != g_drive_relay_ring_tail_idx) {
+        if (async_ring_worker_busy_b == 0) {
+            drive_completion_release(secondary_task_handle_w, secondary_task_handle_w, sp10, 0);
         }
         return 1;
     }
@@ -150,10 +150,10 @@ s32 set_drive_max_chunk_aligned16(s32 arg0) {
     s32 var_a0;
 
     var_a0 = (arg0 + 0xF) & ~0xF;
-    temp_v0 = D_80102e44;
+    temp_v0 = drive_max_chunk_w;
     if (var_a0 == 0) {
         var_a0 = 0x10;
     }
-    D_80102e44 = var_a0;
+    drive_max_chunk_w = var_a0;
     return temp_v0;
 }

@@ -20,8 +20,8 @@ typedef struct {
 typedef struct { u8 pad_0[0x2]; s8 f_0x2; u8 pad_end[0x3]; } Pad_8006ebb8;
 typedef struct { u8 pad_0[0x3]; s8 f_0x3; u8 pad_end[0x2]; } Pad_8006ebf8;
 
-extern u8 D_80121726;
-extern Unk80121710 D_80121710;
+extern u8 g_GameInputLocked;
+extern Unk80121710 g_GameInfo;
 
 extern void pad_records_pump(void);
 s32 pad_read_buttons(u8 arg0);
@@ -29,8 +29,8 @@ f32 pad_stick_x_normalized(u32 arg0);
 f32 pad_stick_y_normalized(u32 arg0);
 
 void pad_button_states_update(void) {
-    extern s32 D_8012b4f0[];
-    extern s32 D_8012b500[];
+    extern s32 g_pad_prev_buttons[];
+    extern s32 g_pad_pressed_buttons[];
 
     s32 pad[2];
     u32 i;
@@ -39,37 +39,37 @@ void pad_button_states_update(void) {
         s32 v;
 
         if (((i << 1) & 1U)) {
-            D_8012b4f0[i] = 0;
+            g_pad_prev_buttons[i] = 0;
         }
         v = pad_read_buttons(i);
-        D_8012b500[i] = v;
-        D_8012b500[i] = v & ~D_8012b4f0[i];
-        D_8012b4f0[i] = v;
+        g_pad_pressed_buttons[i] = v;
+        g_pad_pressed_buttons[i] = v & ~g_pad_prev_buttons[i];
+        g_pad_prev_buttons[i] = v;
     }
 }
 
 u32 pad_buttons_and_sticks_read(u8 arg0) {
-    extern PadState D_80121758[];
+    extern PadState g_PadStates[];
 
     u32 res = 0;
     f32 v;
-    if (D_80121758[arg0].connected == 1) {
-        res = D_80121758[arg0].buttons;
+    if (g_PadStates[arg0].connected == 1) {
+        res = g_PadStates[arg0].buttons;
     }
-    v = D_80121726 ? 0.0f : pad_stick_x_normalized(arg0);
+    v = g_GameInputLocked ? 0.0f : pad_stick_x_normalized(arg0);
     if (v < -0.53f) res |= 0x800000;
-    v = D_80121726 ? 0.0f : pad_stick_x_normalized(arg0);
+    v = g_GameInputLocked ? 0.0f : pad_stick_x_normalized(arg0);
     if (v > 0.53f) res |= 0x400000;
-    v = D_80121726 ? 0.0f : pad_stick_y_normalized(arg0);
+    v = g_GameInputLocked ? 0.0f : pad_stick_y_normalized(arg0);
     if (v < -0.53f) res |= 0x100000;
-    v = D_80121726 ? 0.0f : pad_stick_y_normalized(arg0);
+    v = g_GameInputLocked ? 0.0f : pad_stick_y_normalized(arg0);
     if (v > 0.53f) res |= 0x200000;
     return res;
 }
 
 void pad_button_states_reset(void) {
-    extern s32 D_8012b4f0;
-    extern s32 D_8012b500;
+    extern s32 g_pad_prev_buttons;
+    extern s32 g_pad_pressed_buttons;
 
     s32 temp_v1;
     s32 var_a0;
@@ -78,20 +78,20 @@ void pad_button_states_reset(void) {
     do {
         temp_v1 = var_a0 & 0xFF;
         var_a0 += 1;
-        (&D_8012b500)[temp_v1] = 0;
-        (&D_8012b4f0)[temp_v1] = 0;
+        (&g_pad_pressed_buttons)[temp_v1] = 0;
+        (&g_pad_prev_buttons)[temp_v1] = 0;
     } while ((u32) (var_a0 & 0xFF) < 4U);
 }
 
 s32 pad_is_connected(u32 arg0) {
-    extern Pad_8006ea44 D_80121758[];
+    extern Pad_8006ea44 g_PadStates[];
 
-    return D_80121758[arg0 & 0xFF].f_0x4 == 1;
+    return g_PadStates[arg0 & 0xFF].f_0x4 == 1;
 }
 
 s32 pad_read_buttons(u8 arg0) {
     s32 res;
-    if (D_80121726 != 0) {
+    if (g_GameInputLocked != 0) {
         res = 0;
     } else {
         res = pad_buttons_and_sticks_read(arg0);
@@ -100,28 +100,28 @@ s32 pad_read_buttons(u8 arg0) {
 }
 
 s32 Input_GetMenuKeys(u32 arg0) {
-    extern s32 D_8012b500[];
+    extern s32 g_pad_pressed_buttons[];
 
-    return D_8012b500[arg0 & 0xFF];
+    return g_pad_pressed_buttons[arg0 & 0xFF];
 }
 
 void pad_wait_all_released(u8 arg0) {
     while (1) {
-        u16 r = D_80121710.f_0x16 ? 0 : (u16)pad_buttons_and_sticks_read(arg0);
+        u16 r = g_GameInfo.f_0x16 ? 0 : (u16)pad_buttons_and_sticks_read(arg0);
         if (!r) break;
         pad_records_pump();
     }
 }
 
 void pad_button_states_clear(u32 arg0, s32 arg1) {
-    extern s32 D_8012b500[];
+    extern s32 g_pad_pressed_buttons[];
 
-    D_8012b500[arg0 & 0xFF] &= ~arg1;
+    g_pad_pressed_buttons[arg0 & 0xFF] &= ~arg1;
 }
 
 f32 pad_stick_x_read(u8 arg0) {
     f32 res;
-    if (D_80121726 != 0) {
+    if (g_GameInputLocked != 0) {
         res = 0.0f;
     } else {
         res = pad_stick_x_normalized(arg0);
@@ -131,7 +131,7 @@ f32 pad_stick_x_read(u8 arg0) {
 
 f32 pad_stick_y_read(u8 arg0) {
     f32 res;
-    if (D_80121726 != 0) {
+    if (g_GameInputLocked != 0) {
         res = 0.0f;
     } else {
         res = pad_stick_y_normalized(arg0);
@@ -140,13 +140,13 @@ f32 pad_stick_y_read(u8 arg0) {
 }
 
 f32 pad_stick_x_normalized(u32 arg0) {
-    extern Pad_8006ebb8 D_80121758[];
+    extern Pad_8006ebb8 g_PadStates[];
 
-    return (f32) ((f64) (f32) (s32) D_80121758[arg0 & 0xFF].f_0x2 * 0.0078125);
+    return (f32) ((f64) (f32) (s32) g_PadStates[arg0 & 0xFF].f_0x2 * 0.0078125);
 }
 
 f32 pad_stick_y_normalized(u32 arg0) {
-    extern Pad_8006ebf8 D_80121758[];
+    extern Pad_8006ebf8 g_PadStates[];
 
-    return (f32) ((f64) (f32) (s32) D_80121758[arg0 & 0xFF].f_0x3 * 0.0078125);
+    return (f32) ((f64) (f32) (s32) g_PadStates[arg0 & 0xFF].f_0x3 * 0.0078125);
 }

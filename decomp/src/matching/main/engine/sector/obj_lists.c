@@ -13,13 +13,13 @@ typedef double f64;
 #endif
 
 extern s32 actor_list_alloc_node(s32);
-extern s16 D_8012a130[];
+extern s16 g_ObjListIds[];
 void ObjLists_Create(void) {
     s16 *var_s0;
     s32 var_s1;
 
     var_s1 = 0;
-    var_s0 = D_8012a130;
+    var_s0 = g_ObjListIds;
     do {
         *var_s0 = actor_list_alloc_node(0);
         var_s1 += 1;

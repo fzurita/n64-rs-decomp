@@ -6,7 +6,7 @@
 extern u8 sndActive;
 extern volatile u8 synthIdleWaitActive;
 extern u8 msx_synthInfo_voiceNum;
-extern u8 D_80095660;
+extern u8 g_musyx_snd_active;
 extern s32 mix_tscale_den_w;
 extern SYNTH_VOICE synthVoice[32];
 extern u8 cast_walk_enable_latch;
@@ -99,7 +99,7 @@ s32 sndFXStart(s32 arg0, s32 arg1, s32 arg2) {
     s32 var_s0;
 
     var_s0 = -1;
-    if (D_80095660 != 0) {
+    if (g_musyx_snd_active != 0) {
         hwDisableIrq();
         var_s0 = synthFXStart(arg0 & 0xFFFF, arg1 & 0xFF, arg2 & 0xFF);
         hwEnableIrq();
@@ -135,7 +135,7 @@ s32 sndFXKeyOff(s32 arg0) {
     s32 var_s0;
 
     var_s0 = -1;
-    if (D_80095660 != 0) {
+    if (g_musyx_snd_active != 0) {
         hwDisableIrq();
         var_s0 = synthSendKeyOff(arg0);
         hwEnableIrq();
@@ -355,13 +355,13 @@ s16 sndWriteFlag(u8 num, s16 value) {
 }
 
 void sndAddStudioInput(void) {
-    if (D_80095660 != 0) {
+    if (g_musyx_snd_active != 0) {
         hwAddInput();
     }
 }
 
 void sndRemoveStudioInput(void) {
-    if (D_80095660 != 0) {
+    if (g_musyx_snd_active != 0) {
         hwDisableIrq();
         hwRemoveInput();
         hwEnableIrq();

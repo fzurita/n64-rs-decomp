@@ -153,15 +153,15 @@ typedef struct UnkNode {
     u8 pad_c[0x2c];
 } UnkNode;
 
-extern SfxTrailBody D_8012b210;
-extern u16 *D_801217d8;
-extern GlowModelEntry D_80093e1c[];
-extern u8 D_80121733;
-extern s32 D_80121740;
-extern u8 D_8012b438;
-extern u8 *D_8012b43c;
-extern void *D_8012b440;
-extern u16 D_80093ca0[][4];
+extern SfxTrailBody g_sfxTrailTemplate;
+extern u16 *g_ParticleSprites;
+extern GlowModelEntry k_sfx_glow_model_entries[];
+extern u8 g_ExpansionPakPresent;
+extern s32 g_CurrentLevelId;
+extern u8 g_glowFreeCount;
+extern u8 *g_glowFreeList;
+extern void *g_glowFrames;
+extern u16 k_sfx_glow_anim_speeds[][4];
 
 extern void hob_model_load(char *, void *, s32, s32);
 extern void hal_MtxIdentity(void *);
@@ -184,7 +184,7 @@ extern s32 actor_send_msg();
 extern void heap_free(void *);
 
 void Sfx_Init(void) {
-    extern u32 D_8012b434;
+    extern u32 g_sfxTrailCount;
 
     SfxTrailQuad *q;
     u16 tex;
@@ -192,28 +192,28 @@ void Sfx_Init(void) {
     s32 j;
 
     hob_model_load("gnrc_stuff/sfx", NULL, 0, 0);
-    D_8012b210.next = D_8012b210.prev = D_8012b210.parent = D_8012b210.children = NULL;
-    D_8012b210.objects = &D_8012b210.obj_prev;
-    D_8012b210.unk_14 = 0;
-    hal_MtxIdentity(D_8012b210.local);
+    g_sfxTrailTemplate.next = g_sfxTrailTemplate.prev = g_sfxTrailTemplate.parent = g_sfxTrailTemplate.children = NULL;
+    g_sfxTrailTemplate.objects = &g_sfxTrailTemplate.obj_prev;
+    g_sfxTrailTemplate.unk_14 = 0;
+    hal_MtxIdentity(g_sfxTrailTemplate.local);
 
-    D_8012b210.obj_prev = D_8012b210.obj_next = NULL;
-    D_8012b210.obj_source = NULL;
-    D_8012b210.obj_flags = 0x100000;
-    D_8012b210.obj_fogDist = D_8012b210.obj_numNormals = 0;
-    D_8012b210.obj_lights = NULL;
-    D_8012b210.obj_numVerts = 0;
-    D_8012b210.obj_prims = &D_8012b210.mesh_prev;
-    D_8012b210.obj_verts = NULL;
-    D_8012b210.obj_normals = NULL;
-    node_pending_pair_clear(&D_8012b210.obj_prev);
+    g_sfxTrailTemplate.obj_prev = g_sfxTrailTemplate.obj_next = NULL;
+    g_sfxTrailTemplate.obj_source = NULL;
+    g_sfxTrailTemplate.obj_flags = 0x100000;
+    g_sfxTrailTemplate.obj_fogDist = g_sfxTrailTemplate.obj_numNormals = 0;
+    g_sfxTrailTemplate.obj_lights = NULL;
+    g_sfxTrailTemplate.obj_numVerts = 0;
+    g_sfxTrailTemplate.obj_prims = &g_sfxTrailTemplate.mesh_prev;
+    g_sfxTrailTemplate.obj_verts = NULL;
+    g_sfxTrailTemplate.obj_normals = NULL;
+    node_pending_pair_clear(&g_sfxTrailTemplate.obj_prev);
 
-    D_8012b210.mesh_prev = D_8012b210.mesh_next = NULL;
-    D_8012b210.mesh_polys = D_8012b210.quads;
-    D_8012b210.mesh_numPolys = 0;
+    g_sfxTrailTemplate.mesh_prev = g_sfxTrailTemplate.mesh_next = NULL;
+    g_sfxTrailTemplate.mesh_polys = g_sfxTrailTemplate.quads;
+    g_sfxTrailTemplate.mesh_numPolys = 0;
 
-    q = D_8012b210.quads;
-    tex = D_801217d8[0x22 / 2];
+    q = g_sfxTrailTemplate.quads;
+    tex = g_ParticleSprites[0x22 / 2];
     for (i = 0; i < 7; i++) {
         q->flags = 0x9E;
         q->offsets = 0x0d0c9005;
@@ -241,36 +241,36 @@ void Sfx_Init(void) {
         q++;
     }
 
-    D_8012b434 = 0;
-    for (j = 0; D_80093e1c[j].name != NULL; j++) {
-        if (Model_Exists(D_80093e1c[j].name)) {
-            ModelInst *mi = hob_inst_create(D_80093e1c[j].name);
-            mi->def->root->glowFlags |= D_80093e1c[j].glows;
+    g_sfxTrailCount = 0;
+    for (j = 0; k_sfx_glow_model_entries[j].name != NULL; j++) {
+        if (Model_Exists(k_sfx_glow_model_entries[j].name)) {
+            ModelInst *mi = hob_inst_create(k_sfx_glow_model_entries[j].name);
+            mi->def->root->glowFlags |= k_sfx_glow_model_entries[j].glows;
             hob_inst_destroy(mi);
         }
     }
 
-    if (D_80121733 != 0) {
-        D_8012b438 = 0xFF;
+    if (g_ExpansionPakPresent != 0) {
+        g_glowFreeCount = 0xFF;
     } else {
-        switch (D_80121740) {
+        switch (g_CurrentLevelId) {
             case 0:
             case 4:
             case 9:
             case 10:
-                D_8012b438 = 0xAA;
+                g_glowFreeCount = 0xAA;
                 break;
             default:
-                D_8012b438 = 0;
+                g_glowFreeCount = 0;
                 break;
         }
     }
 
-    if (D_8012b438 != 0) {
-        D_8012b43c = (u8 *)heap_alloc(D_8012b438, 0);
-        D_8012b440 = heap_alloc(D_8012b438 * 0x30, 0);
-        for (i = 0; i < D_8012b438; i++) {
-            D_8012b43c[i] = (u8)i;
+    if (g_glowFreeCount != 0) {
+        g_glowFreeList = (u8 *)heap_alloc(g_glowFreeCount, 0);
+        g_glowFrames = heap_alloc(g_glowFreeCount * 0x30, 0);
+        for (i = 0; i < g_glowFreeCount; i++) {
+            g_glowFreeList[i] = (u8)i;
         }
     }
 }
@@ -342,7 +342,7 @@ void Sfx_SpawnDebris(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4) {
     extern u16 actor_create(void *, void *, s32, s32);
 
     UnkArgs args;
-    if (D_80121733 != 0 || heap_largest_free_cell_size() >= 15000U) {
+    if (g_ExpansionPakPresent != 0 || heap_largest_free_cell_size() >= 15000U) {
         args.f_0x0 = arg0;
         args.f_0x4 = arg1;
         args.f_0x10 = arg3;
@@ -375,7 +375,7 @@ void shockwave_spawn_flat(Vec3 *arg0, Vec3 *arg1, s32 arg2, f32 arg3, f32 arg4) 
     c = 0.0001f;
     basis_orthonormalize(&box);
     p = &box;
-    if (D_80121733 != 0 || (heap_largest_free_cell_size() >= 15000U && coldtbl_record_bytes_total() >= 20000)) {
+    if (g_ExpansionPakPresent != 0 || (heap_largest_free_cell_size() >= 15000U && coldtbl_record_bytes_total() >= 20000)) {
         args.f_0xc = c;
         args.f_0x0 = p;
         args.f_0x4 = arg2;
@@ -390,7 +390,7 @@ static inline void spawn_shockwave(s32 type, Frame_80067050 *fr, s32 color, f32 
     extern u16 actor_create(void *, void *, s32, u8);
 
     Param_80067050 p;
-    if (D_80121733 != 0 || (heap_largest_free_cell_size() >= 15000U && coldtbl_record_bytes_total() >= 20000)) {
+    if (g_ExpansionPakPresent != 0 || (heap_largest_free_cell_size() >= 15000U && coldtbl_record_bytes_total() >= 20000)) {
         p.f10 = s1;
         p.frame = fr;
         p.f4 = color;
@@ -427,7 +427,7 @@ static inline void spawn_shockwave_u7(s32 type, Frame_80067184 *fr, s32 color, f
     extern u16 actor_create(void *, void *, s32, u8);
 
     Param_80067184 p;
-    if (D_80121733 != 0 || (heap_largest_free_cell_size() >= 15000U && coldtbl_record_bytes_total() >= 20000)) {
+    if (g_ExpansionPakPresent != 0 || (heap_largest_free_cell_size() >= 15000U && coldtbl_record_bytes_total() >= 20000)) {
         p.fC = s0;
         p.f10 = s1;
         p.frame = fr;
@@ -464,7 +464,7 @@ void shockwave_spawn_raw(s32 arg0, s32 arg1, s32 arg2, f32 arg3, f32 arg4, f32 a
     extern u16 actor_create(void *, void *, s32, s32);
 
     UnkArgs_u8 args;
-    if (D_80121733 != 0 || (heap_largest_free_cell_size() >= 15000U && coldtbl_record_bytes_total() >= 20000)) {
+    if (g_ExpansionPakPresent != 0 || (heap_largest_free_cell_size() >= 15000U && coldtbl_record_bytes_total() >= 20000)) {
         args.f_0x10 = arg4;
         args.f_0x0 = arg1;
         args.f_0x4 = arg2;
@@ -478,13 +478,13 @@ void shockwave_spawn_raw(s32 arg0, s32 arg1, s32 arg2, f32 arg3, f32 arg4, f32 a
 u16 ribbon_trail_spawn(u16 arg0, f32 arg1, s32 arg2, s32 arg3, s32 arg4, u8 arg5, u8 arg6) {
     extern u16 actor_create(void *, void *, s32, u8);
     extern Obj_80067370 *Obj_Get(u16);
-    extern s32 D_8012b434;
+    extern s32 g_sfxTrailCount;
 
     Param_80067370 p;
     Obj_80067370 *obj = Obj_Get(arg0);
     if (obj != NULL) {
-        if (D_80121733 == 0) {
-            if (arg0 != Player_GetObjId(0) && D_8012b434 >= 11) {
+        if (g_ExpansionPakPresent == 0) {
+            if (arg0 != Player_GetObjId(0) && g_sfxTrailCount >= 11) {
                 return 0xFFFF;
             }
         }
@@ -507,13 +507,13 @@ u16 ribbon_trail_spawn(u16 arg0, f32 arg1, s32 arg2, s32 arg3, s32 arg4, u8 arg5
 u16 ribbon_trail_spawn_hardpoint(u16 arg0, f32 arg1, s32 arg2, char *arg3, u8 arg4, s32 arg5, u8 arg6) {
     extern u16 actor_create(void *, void *, s32, u8);
     extern Obj_80067488 *Obj_Get(u16);
-    extern s32 D_8012b434;
+    extern s32 g_sfxTrailCount;
 
     Param_80067488 p;
     u8 loc[0x30];
     Obj_80067488 *obj = Obj_Get(arg0);
     if (obj != NULL) {
-        if (D_80121733 == 0 && arg0 != Player_GetObjId(0) && D_8012b434 >= 11) {
+        if (g_ExpansionPakPresent == 0 && arg0 != Player_GetObjId(0) && g_sfxTrailCount >= 11) {
             return 0xFFFF;
         }
         if (obj->inst != NULL && hob_inst_get_hardpoint_indexed(obj->inst, arg3, arg4, &p.f8, loc, NULL, 0) != 0) {
@@ -549,13 +549,13 @@ void Sfx_FreeGlows(Glow_800675f8 *glow) {
         s32 i;
         for (i = 0; i < glow->count; i++) {
             if (glow->more[i].frameSlot != 0) {
-                D_8012b43c[D_8012b438++] = glow->more[i].frameSlot;
+                g_glowFreeList[g_glowFreeCount++] = glow->more[i].frameSlot;
             }
         }
         heap_free(glow->more);
         glow->type = 0xFF;
     } else if (glow->frameSlot != 0) {
-        D_8012b43c[D_8012b438++] = glow->frameSlot;
+        g_glowFreeList[g_glowFreeCount++] = glow->frameSlot;
     }
 }
 
@@ -566,7 +566,7 @@ void Sfx_AnimateGlows(UnkNode *arg0, s32 arg1, f32 arg2) {
             Sfx_AnimateGlows(&arg0->f_0x8[i], arg1, arg2);
         }
     } else {
-        arg0->f_0x2 = (s16)((f32)arg0->f_0x2 + (f32)D_80093ca0[arg0->f_0x0 & 0x1F][arg0->f_0x1] * arg2);
+        arg0->f_0x2 = (s16)((f32)arg0->f_0x2 + (f32)k_sfx_glow_anim_speeds[arg0->f_0x0 & 0x1F][arg0->f_0x1] * arg2);
         if (arg0->f_0x2 > 0x100) {
             arg0->f_0x2 = 0;
             arg0->f_0x1 = (arg0->f_0x1 + 1) & 3;

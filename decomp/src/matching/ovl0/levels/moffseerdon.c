@@ -1,21 +1,21 @@
 /* Merged Pure-C TU: ovl0/levels/moffseerdon (4 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
-extern s32 ovl0_D_800fed50;
-extern s32 ovl0_D_800fed54;
-extern s32 ovl0_D_800fed58;
-extern s32 ovl0_D_800fed5c;
-extern s32 ovl0_D_800fed60;
-extern s32 ovl0_D_800fed64;
-extern s32 ovl0_D_800fed68;
-extern s32 ovl0_D_800fed6c;
-extern s32 ovl0_D_800fed70;
-extern s32 ovl0_D_800fed74;
-extern s32 ovl0_D_800fed78;
-extern s32 ovl0_D_800fed7c;
-extern s32 ovl0_D_800fed80;
-extern s32 ovl0_D_800fed84;
-extern s32 ovl0_D_800fed88;
+extern s32 g_seerdon_dialogue_cooldown;
+extern s32 g_seerdon_intro_cue_said;
+extern s32 g_seerdon_bacta_alert_said;
+extern s32 g_seerdon_loss2_warned;
+extern s32 g_seerdon_loss7_warned;
+extern s32 g_seerdon_loss10_warned;
+extern s32 g_seerdon_tank_loss2_warned;
+extern s32 g_seerdon_boss_cutscene_done;
+extern s32 g_seerdon_boss_taunt_said;
+extern s32 g_seerdon_hp_stage1_said;
+extern s32 g_seerdon_hp_stage2_said;
+extern s32 g_seerdon_hp_stage3_said;
+extern s32 g_seerdon_hp_stage4_said;
+extern s32 g_seerdon_hp_stage5_said;
+extern s32 g_seerdon_bonus3_awarded;
 extern f32 Script_SetTimer(s32, f32);
 extern s32 Script_SetVar70406c(f32);
 extern s32 Script_GetFlag(s32);
@@ -33,21 +33,21 @@ extern s32 Script_SetByte7041de();
 s32 Mission_MoffSeerdon_Init(void) {
     extern u8 Script_SetFlag(s32, s32);
 
-    ovl0_D_800fed50 = 0;
-    ovl0_D_800fed54 = 0;
-    ovl0_D_800fed58 = 0;
-    ovl0_D_800fed5c = 0;
-    ovl0_D_800fed60 = 0;
-    ovl0_D_800fed64 = 0;
-    ovl0_D_800fed68 = 0;
-    ovl0_D_800fed6c = 0;
-    ovl0_D_800fed70 = 0;
-    ovl0_D_800fed74 = 0;
-    ovl0_D_800fed78 = 0;
-    ovl0_D_800fed7c = 0;
-    ovl0_D_800fed80 = 0;
-    ovl0_D_800fed84 = 0;
-    ovl0_D_800fed88 = 0;
+    g_seerdon_dialogue_cooldown = 0;
+    g_seerdon_intro_cue_said = 0;
+    g_seerdon_bacta_alert_said = 0;
+    g_seerdon_loss2_warned = 0;
+    g_seerdon_loss7_warned = 0;
+    g_seerdon_loss10_warned = 0;
+    g_seerdon_tank_loss2_warned = 0;
+    g_seerdon_boss_cutscene_done = 0;
+    g_seerdon_boss_taunt_said = 0;
+    g_seerdon_hp_stage1_said = 0;
+    g_seerdon_hp_stage2_said = 0;
+    g_seerdon_hp_stage3_said = 0;
+    g_seerdon_hp_stage4_said = 0;
+    g_seerdon_hp_stage5_said = 0;
+    g_seerdon_bonus3_awarded = 0;
     Script_SetFlag(0x15, 1);
     Script_SetFlag(0x16, 1);
     Script_SetFlag(0x17, 1);
@@ -102,8 +102,8 @@ s32 Mission_MoffSeerdon_Update(void) {
         Script_SayDelayed(0x1E1, 0.3f);
         return 0;
     }
-    if (Script_GetCounter(0xA) >= 0x1A && Script_GetCounter(0x1D) >= 0xE && ovl0_D_800fed88 == 0) {
-        ovl0_D_800fed88 = 1;
+    if (Script_GetCounter(0xA) >= 0x1A && Script_GetCounter(0x1D) >= 0xE && g_seerdon_bonus3_awarded == 0) {
+        g_seerdon_bonus3_awarded = 1;
         Script_SetBonusBit(3);
     }
     if (Script_GetCounter(0xA) >= 0x1A && Script_GetFlag(0x1A) == 0) {
@@ -162,55 +162,55 @@ s32 Mission_MoffSeerdon_Update(void) {
     if (Script_GetCounter(0xE) == 3 && Script_GetFlag(0x4F) == 0) {
         Script_SetFlag(0x4F, 1);
     }
-    if (ovl0_D_800fed50 == 1 && Script_GetTimer(7) >= 6.0f) {
-        ovl0_D_800fed50 = 0;
+    if (g_seerdon_dialogue_cooldown == 1 && Script_GetTimer(7) >= 6.0f) {
+        g_seerdon_dialogue_cooldown = 0;
     }
-    if (ovl0_D_800fed50 == 0) {
-        if (ovl0_D_800fed54 == 0) {
-            ovl0_D_800fed54 = 1;
-            ovl0_D_800fed50 = 1;
+    if (g_seerdon_dialogue_cooldown == 0) {
+        if (g_seerdon_intro_cue_said == 0) {
+            g_seerdon_intro_cue_said = 1;
+            g_seerdon_dialogue_cooldown = 1;
             Script_SetTimer(7, 4.0f);
             Script_SayDelayed(0x100, 0.3f);
             return 0;
         }
-        if (Script_GetFlag(0xF) == 1 && ovl0_D_800fed58 == 0) {
-            ovl0_D_800fed58 = 1;
-            ovl0_D_800fed50 = 1;
+        if (Script_GetFlag(0xF) == 1 && g_seerdon_bacta_alert_said == 0) {
+            g_seerdon_bacta_alert_said = 1;
+            g_seerdon_dialogue_cooldown = 1;
             Script_SetTimer(7, 3.0f);
             Script_SayDelayed(0x29B, 0.3f);
             return 0;
         }
-        if (Script_GetCounter(0x1E) == 2 && ovl0_D_800fed5c == 0) {
-            ovl0_D_800fed5c = 1;
-            ovl0_D_800fed50 = 1;
+        if (Script_GetCounter(0x1E) == 2 && g_seerdon_loss2_warned == 0) {
+            g_seerdon_loss2_warned = 1;
+            g_seerdon_dialogue_cooldown = 1;
             Script_SetTimer(7, 0.0f);
             Script_SayDelayed(0x2AA, 0.3f);
             return 0;
         }
-        if (Script_GetCounter(0x1E) == 7 && ovl0_D_800fed60 == 0) {
-            ovl0_D_800fed60 = 1;
-            ovl0_D_800fed50 = 1;
+        if (Script_GetCounter(0x1E) == 7 && g_seerdon_loss7_warned == 0) {
+            g_seerdon_loss7_warned = 1;
+            g_seerdon_dialogue_cooldown = 1;
             Script_SetTimer(7, 0.0f);
             Script_SayDelayed(0x2A9, 0.3f);
             return 0;
         }
-        if (Script_GetCounter(0x1E) == 0xA && ovl0_D_800fed64 == 0) {
-            ovl0_D_800fed64 = 1;
-            ovl0_D_800fed50 = 1;
+        if (Script_GetCounter(0x1E) == 0xA && g_seerdon_loss10_warned == 0) {
+            g_seerdon_loss10_warned = 1;
+            g_seerdon_dialogue_cooldown = 1;
             Script_SetTimer(7, 0.0f);
             Script_SayDelayed(0x2A8, 0.3f);
             return 0;
         }
-        if (Script_GetCounter(0x1F) >= 2 && ovl0_D_800fed68 == 0) {
-            ovl0_D_800fed68 = 1;
-            ovl0_D_800fed50 = 1;
+        if (Script_GetCounter(0x1F) >= 2 && g_seerdon_tank_loss2_warned == 0) {
+            g_seerdon_tank_loss2_warned = 1;
+            g_seerdon_dialogue_cooldown = 1;
             Script_SetTimer(7, 0.0f);
             Script_SayDelayed(0x179, 0.3f);
             return 0;
         }
-        if (Script_GetCounter(0xA) >= 0x1A && Script_GetCounter(0x1D) >= 0xE && Script_GetCounter(0x14) >= 4 && Script_GetFlag(0x65) == 0 && ovl0_D_800fed6c == 0) {
-            ovl0_D_800fed6c = 1;
-            ovl0_D_800fed50 = 1;
+        if (Script_GetCounter(0xA) >= 0x1A && Script_GetCounter(0x1D) >= 0xE && Script_GetCounter(0x14) >= 4 && Script_GetFlag(0x65) == 0 && g_seerdon_boss_cutscene_done == 0) {
+            g_seerdon_boss_cutscene_done = 1;
+            g_seerdon_dialogue_cooldown = 1;
             Script_SetBonusBit(1);
             Script_SetBonusBit(2);
             Script_SetFlag(0x65, 1);
@@ -221,45 +221,45 @@ s32 Mission_MoffSeerdon_Update(void) {
             Script_QueueBoxSong("MUSICRNG_LevelSettings", 1);
             return 0;
         }
-        if (Script_GetFlag(0x65) == 1 && ovl0_D_800fed70 == 0) {
-            ovl0_D_800fed70 = 1;
-            ovl0_D_800fed50 = 1;
+        if (Script_GetFlag(0x65) == 1 && g_seerdon_boss_taunt_said == 0) {
+            g_seerdon_boss_taunt_said = 1;
+            g_seerdon_dialogue_cooldown = 1;
             Script_SetTimer(7, 0.0f);
             Script_SayDelayed(0x17A, 0.3f);
             Script_SayDelayed(0x1D8, 0.3f);
             return 0;
         }
-        if (Script_GetActorHealth("MOFF_SEERDON") < 0x3EA && ovl0_D_800fed74 == 0) {
-            ovl0_D_800fed74 = 1;
-            ovl0_D_800fed50 = 1;
+        if (Script_GetActorHealth("MOFF_SEERDON") < 0x3EA && g_seerdon_hp_stage1_said == 0) {
+            g_seerdon_hp_stage1_said = 1;
+            g_seerdon_dialogue_cooldown = 1;
             Script_SetTimer(7, 0.0f);
             Script_SayDelayed(0x1D9, 0.3f);
             return 0;
         }
-        if (Script_GetActorHealth("MOFF_SEERDON") < 0x322 && ovl0_D_800fed78 == 0) {
-            ovl0_D_800fed78 = 1;
-            ovl0_D_800fed50 = 1;
+        if (Script_GetActorHealth("MOFF_SEERDON") < 0x322 && g_seerdon_hp_stage2_said == 0) {
+            g_seerdon_hp_stage2_said = 1;
+            g_seerdon_dialogue_cooldown = 1;
             Script_SetTimer(7, 0.0f);
             Script_SayDelayed(0x1DA, 0.3f);
             return 0;
         }
-        if (Script_GetActorHealth("MOFF_SEERDON") < 0x25A && ovl0_D_800fed7c == 0) {
-            ovl0_D_800fed7c = 1;
-            ovl0_D_800fed50 = 1;
+        if (Script_GetActorHealth("MOFF_SEERDON") < 0x25A && g_seerdon_hp_stage3_said == 0) {
+            g_seerdon_hp_stage3_said = 1;
+            g_seerdon_dialogue_cooldown = 1;
             Script_SetTimer(7, 0.0f);
             Script_SayDelayed(0x1DC, 0.3f);
             return 0;
         }
-        if (Script_GetActorHealth("MOFF_SEERDON") < 0x192 && ovl0_D_800fed80 == 0) {
-            ovl0_D_800fed80 = 1;
-            ovl0_D_800fed50 = 1;
+        if (Script_GetActorHealth("MOFF_SEERDON") < 0x192 && g_seerdon_hp_stage4_said == 0) {
+            g_seerdon_hp_stage4_said = 1;
+            g_seerdon_dialogue_cooldown = 1;
             Script_SetTimer(7, 0.0f);
             Script_SayDelayed(0x1DE, 0.3f);
             return 0;
         }
-        if (Script_GetActorHealth("MOFF_SEERDON") < 0xCA && ovl0_D_800fed84 == 0) {
-            ovl0_D_800fed84 = 1;
-            ovl0_D_800fed50 = 1;
+        if (Script_GetActorHealth("MOFF_SEERDON") < 0xCA && g_seerdon_hp_stage5_said == 0) {
+            g_seerdon_hp_stage5_said = 1;
+            g_seerdon_dialogue_cooldown = 1;
             Script_SetTimer(7, 0.0f);
             Script_SayDelayed(0x1DD, 0.3f);
             return 0;

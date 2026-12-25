@@ -149,12 +149,12 @@ typedef struct { u8 pad[0x12]; s8 f12; u8 f13; s32 f14; } Elem2bd8;
 typedef struct { u8 pad_0[0x13]; u8 f_0x13; u8 pad_end[0x4]; } Elem2c00;
 typedef struct { u8 pad_0[0x14]; f32 f_0x14; } Elem2c28;
 
-extern GlowTuning_800f1d88 ovl0_D_800fd124[];
-extern Vec3_800f1d88 ovl0_D_800fd268;
-extern u32 ovl0_D_800fd100;
-extern u32 ovl0_D_800fd104[];
-extern u32 ovl0_D_800fd114[];
-extern u32 D_80121740;
+extern GlowTuning_800f1d88 g_TrailGlowTuning[];
+extern Vec3_800f1d88 g_TrailWorldUp;
+extern u32 g_TrailBoostColour;
+extern u32 g_TrailColoursA[];
+extern u32 g_TrailColoursB[];
+extern u32 g_CurrentLevelId;
 
 extern GlowEntry_800f19c0 *hob_inst_find_tag_by_name(s32, void *);
 extern void hal_VecCross(Vec3_800f1d88 *, Vec3_800f1d88 *, Vec3_800f1d88 *);
@@ -168,31 +168,31 @@ extern u8 Craft_IsBoosting(s32);
 extern void heap_free(void *);
 
 void Trails_SetupGlow(CraftVars_800f19c0 *cv) {
-    extern GlowState_800f19c0 ovl0_D_800feb28;
+    extern GlowState_800f19c0 g_TrailGlowState;
 
     u8 g;
 
     switch (cv->craftType) {
     case 0:
-        ovl0_D_800feb28.entries[0] = hob_inst_find_tag_by_name(cv->inst, "glw_a");
-        ovl0_D_800feb28.entries[1] = hob_inst_find_tag_by_name(cv->inst, "glw_b");
-        ovl0_D_800feb28.count = 2;
+        g_TrailGlowState.entries[0] = hob_inst_find_tag_by_name(cv->inst, "glw_a");
+        g_TrailGlowState.entries[1] = hob_inst_find_tag_by_name(cv->inst, "glw_b");
+        g_TrailGlowState.count = 2;
         break;
     case 1:
     case 2:
     case 3:
     case 7:
-        ovl0_D_800feb28.entries[0] = hob_inst_find_tag_by_name(cv->inst, "glw_a");
-        ovl0_D_800feb28.count = 1;
+        g_TrailGlowState.entries[0] = hob_inst_find_tag_by_name(cv->inst, "glw_a");
+        g_TrailGlowState.count = 1;
         break;
     default:
-        ovl0_D_800feb28.count = 0;
+        g_TrailGlowState.count = 0;
         break;
     }
 
-    ovl0_D_800feb28.quads = 0;
-    for (g = 0; g < ovl0_D_800feb28.count; g++) {
-        HalObj_800f19c0 *obj = ovl0_D_800feb28.entries[g]->fn;
+    g_TrailGlowState.quads = 0;
+    for (g = 0; g < g_TrailGlowState.count; g++) {
+        HalObj_800f19c0 *obj = g_TrailGlowState.entries[g]->fn;
         u8 *poly;
         u32 p;
 
@@ -201,31 +201,31 @@ void Trails_SetupGlow(CraftVars_800f19c0 *cv) {
         for (p = 0; p < obj->prims->numPolys; p++) {
             u16 *idx = (u16 *)(poly + (*(u16 *)(poly + 4) & 0xFC));
 
-            ovl0_D_800feb28.verts[ovl0_D_800feb28.quads][0] = &obj->verts[idx[0]];
-            ovl0_D_800feb28.rest[ovl0_D_800feb28.quads][0] = obj->verts[idx[0]];
-            ovl0_D_800feb28.verts[ovl0_D_800feb28.quads][1] = &obj->verts[idx[1]];
-            ovl0_D_800feb28.rest[ovl0_D_800feb28.quads][1] = obj->verts[idx[1]];
-            ovl0_D_800feb28.verts[ovl0_D_800feb28.quads][2] = &obj->verts[idx[2]];
-            ovl0_D_800feb28.rest[ovl0_D_800feb28.quads][2] = obj->verts[idx[2]];
-            ovl0_D_800feb28.verts[ovl0_D_800feb28.quads][3] = &obj->verts[idx[3]];
-            ovl0_D_800feb28.rest[ovl0_D_800feb28.quads][3] = obj->verts[idx[3]];
+            g_TrailGlowState.verts[g_TrailGlowState.quads][0] = &obj->verts[idx[0]];
+            g_TrailGlowState.rest[g_TrailGlowState.quads][0] = obj->verts[idx[0]];
+            g_TrailGlowState.verts[g_TrailGlowState.quads][1] = &obj->verts[idx[1]];
+            g_TrailGlowState.rest[g_TrailGlowState.quads][1] = obj->verts[idx[1]];
+            g_TrailGlowState.verts[g_TrailGlowState.quads][2] = &obj->verts[idx[2]];
+            g_TrailGlowState.rest[g_TrailGlowState.quads][2] = obj->verts[idx[2]];
+            g_TrailGlowState.verts[g_TrailGlowState.quads][3] = &obj->verts[idx[3]];
+            g_TrailGlowState.rest[g_TrailGlowState.quads][3] = obj->verts[idx[3]];
 
-            ovl0_D_800feb28.center[ovl0_D_800feb28.quads].x = (u32)(ovl0_D_800feb28.verts[ovl0_D_800feb28.quads][0]->x + ovl0_D_800feb28.verts[ovl0_D_800feb28.quads][1]->x +
-                                                ovl0_D_800feb28.verts[ovl0_D_800feb28.quads][2]->x + ovl0_D_800feb28.verts[ovl0_D_800feb28.quads][3]->x) >> 2;
-            ovl0_D_800feb28.center[ovl0_D_800feb28.quads].y = (u32)(ovl0_D_800feb28.verts[ovl0_D_800feb28.quads][0]->y + ovl0_D_800feb28.verts[ovl0_D_800feb28.quads][1]->y +
-                                                ovl0_D_800feb28.verts[ovl0_D_800feb28.quads][2]->y + ovl0_D_800feb28.verts[ovl0_D_800feb28.quads][3]->y) >> 2;
-            ovl0_D_800feb28.center[ovl0_D_800feb28.quads].z = (u32)(ovl0_D_800feb28.verts[ovl0_D_800feb28.quads][0]->z + ovl0_D_800feb28.verts[ovl0_D_800feb28.quads][1]->z +
-                                                ovl0_D_800feb28.verts[ovl0_D_800feb28.quads][2]->z + ovl0_D_800feb28.verts[ovl0_D_800feb28.quads][3]->z) >> 2;
+            g_TrailGlowState.center[g_TrailGlowState.quads].x = (u32)(g_TrailGlowState.verts[g_TrailGlowState.quads][0]->x + g_TrailGlowState.verts[g_TrailGlowState.quads][1]->x +
+                                                g_TrailGlowState.verts[g_TrailGlowState.quads][2]->x + g_TrailGlowState.verts[g_TrailGlowState.quads][3]->x) >> 2;
+            g_TrailGlowState.center[g_TrailGlowState.quads].y = (u32)(g_TrailGlowState.verts[g_TrailGlowState.quads][0]->y + g_TrailGlowState.verts[g_TrailGlowState.quads][1]->y +
+                                                g_TrailGlowState.verts[g_TrailGlowState.quads][2]->y + g_TrailGlowState.verts[g_TrailGlowState.quads][3]->y) >> 2;
+            g_TrailGlowState.center[g_TrailGlowState.quads].z = (u32)(g_TrailGlowState.verts[g_TrailGlowState.quads][0]->z + g_TrailGlowState.verts[g_TrailGlowState.quads][1]->z +
+                                                g_TrailGlowState.verts[g_TrailGlowState.quads][2]->z + g_TrailGlowState.verts[g_TrailGlowState.quads][3]->z) >> 2;
             poly += (*(u8 *)(poly + 4) & 0x3F) * 4;
-            ovl0_D_800feb28.quads++;
+            g_TrailGlowState.quads++;
         }
     }
-    ovl0_D_800feb28.prevSpeed = cv->speed;
-    ovl0_D_800feb28.glowScale = 1.0f;
+    g_TrailGlowState.prevSpeed = cv->speed;
+    g_TrailGlowState.glowScale = 1.0f;
 }
 
 void craft_thruster_glow_update(CraftVars_800f1d88 *cv, f32 dt) {
-    extern GlowState_800f1d88 ovl0_D_800feb28;
+    extern GlowState_800f1d88 g_TrailGlowState;
 
     Quat_800f1d88 rot;
     Vec3_800f1d88 off[4];
@@ -236,19 +236,19 @@ void craft_thruster_glow_update(CraftVars_800f1d88 *cv, f32 dt) {
     u32 q;
     u32 v;
 
-    if (ovl0_D_800feb28.quads == 0) {
+    if (g_TrailGlowState.quads == 0) {
         return;
     }
-    k = &ovl0_D_800fd124[cv->craftType];
+    k = &g_TrailGlowTuning[cv->craftType];
     base = k->baseScale + (k->scaleRange * (cv->speed - k->minSpeed)) / (k->maxSpeed - k->minSpeed);
-    if (ovl0_D_800feb28.prevSpeed < cv->speed) {
-        f32 accel = (cv->speed - ovl0_D_800feb28.prevSpeed) / dt;
+    if (g_TrailGlowState.prevSpeed < cv->speed) {
+        f32 accel = (cv->speed - g_TrailGlowState.prevSpeed) / dt;
         if (accel > k->maxAccel) {
             accel = k->maxAccel;
         }
         target = base + accel * (k->accelGain / k->maxAccel);
-    } else if (cv->speed < ovl0_D_800feb28.prevSpeed) {
-        f32 decel = (ovl0_D_800feb28.prevSpeed - cv->speed) / dt;
+    } else if (cv->speed < g_TrailGlowState.prevSpeed) {
+        f32 decel = (g_TrailGlowState.prevSpeed - cv->speed) / dt;
         if (decel > k->maxAccel) {
             decel = k->maxAccel;
         }
@@ -257,51 +257,51 @@ void craft_thruster_glow_update(CraftVars_800f1d88 *cv, f32 dt) {
         target = base;
     }
 
-    if (ovl0_D_800feb28.glowScale < target) {
-        ovl0_D_800feb28.glowScale += k->growRate * dt;
-        if (ovl0_D_800feb28.glowScale > target) {
-            ovl0_D_800feb28.glowScale = target;
+    if (g_TrailGlowState.glowScale < target) {
+        g_TrailGlowState.glowScale += k->growRate * dt;
+        if (g_TrailGlowState.glowScale > target) {
+            g_TrailGlowState.glowScale = target;
         }
     } else {
-        ovl0_D_800feb28.glowScale -= k->shrinkRate * dt;
-        if (ovl0_D_800feb28.glowScale < target) {
-            ovl0_D_800feb28.glowScale = target;
+        g_TrailGlowState.glowScale -= k->shrinkRate * dt;
+        if (g_TrailGlowState.glowScale < target) {
+            g_TrailGlowState.glowScale = target;
         }
     }
-    target = (ovl0_D_800feb28.glowScale < 2.2f) ? ovl0_D_800feb28.glowScale : 2.2f;
+    target = (g_TrailGlowState.glowScale < 2.2f) ? g_TrailGlowState.glowScale : 2.2f;
 
-    for (q = 0; q < ovl0_D_800feb28.quads; q++) {
-        GlowVert_800f1d88 *c = &ovl0_D_800feb28.center[q];
+    for (q = 0; q < g_TrailGlowState.quads; q++) {
+        GlowVert_800f1d88 *c = &g_TrailGlowState.center[q];
         f32 angle;
         for (v = 0; v < 4; v++) {
-            off[v].x = (f32)(ovl0_D_800feb28.rest[q][v].x - c->x) * target;
-            off[v].y = (f32)(ovl0_D_800feb28.rest[q][v].y - c->y) * target;
-            off[v].z = (f32)(ovl0_D_800feb28.rest[q][v].z - c->z) * target;
+            off[v].x = (f32)(g_TrailGlowState.rest[q][v].x - c->x) * target;
+            off[v].y = (f32)(g_TrailGlowState.rest[q][v].y - c->y) * target;
+            off[v].z = (f32)(g_TrailGlowState.rest[q][v].z - c->z) * target;
         }
-        angle = three_component_dot_product(&ovl0_D_800fd268, &cv->up) * 90.0f;
+        angle = three_component_dot_product(&g_TrailWorldUp, &cv->up) * 90.0f;
         hal_VecCross(&tmp, &off[0], &off[1]);
         drive_trig_pair_step(&rot, &tmp, angle);
         for (v = 0; v < 4; v++) {
             quat_rotate_vector(&rot, &off[v], &tmp);
-            ovl0_D_800feb28.verts[q][v]->x = c->x + (u16)(u32)tmp.x;
-            ovl0_D_800feb28.verts[q][v]->y = c->y + (u16)(u32)tmp.y;
-            ovl0_D_800feb28.verts[q][v]->z = c->z + (u16)(u32)tmp.z;
+            g_TrailGlowState.verts[q][v]->x = c->x + (u16)(u32)tmp.x;
+            g_TrailGlowState.verts[q][v]->y = c->y + (u16)(u32)tmp.y;
+            g_TrailGlowState.verts[q][v]->z = c->z + (u16)(u32)tmp.z;
         }
     }
-    ovl0_D_800feb28.prevSpeed = cv->speed;
+    g_TrailGlowState.prevSpeed = cv->speed;
 }
 
 void craft_contrail_stop_all(u8 arg0) {
     extern void actor_destroy(u16);
-    extern Trail18 ovl0_D_800feb10[];
+    extern Trail18 g_CraftTrails[];
 
     u8 i, j;
-    ovl0_D_800feb10[arg0].f10 = 0;
+    g_CraftTrails[arg0].f10 = 0;
     for (i = 0; i < 2; i++) {
-        for (j = 0; j < *ovl0_D_800feb10[arg0].count; j++) {
-            if (ovl0_D_800feb10[arg0].ids[i][j] != 0xFFFF) {
-                actor_destroy(ovl0_D_800feb10[arg0].ids[i][j]);
-                ovl0_D_800feb10[arg0].ids[i][j] = 0xFFFF;
+        for (j = 0; j < *g_CraftTrails[arg0].count; j++) {
+            if (g_CraftTrails[arg0].ids[i][j] != 0xFFFF) {
+                actor_destroy(g_CraftTrails[arg0].ids[i][j]);
+                g_CraftTrails[arg0].ids[i][j] = 0xFFFF;
             }
         }
     }
@@ -309,61 +309,61 @@ void craft_contrail_stop_all(u8 arg0) {
 
 void craft_contrail_disable(u8 arg0) {
     extern s32 actor_destroy(u16);
-    extern Trail_800f2268 ovl0_D_800feb10[];
+    extern Trail_800f2268 g_CraftTrails[];
 
     u8 i;
     u8 j;
 
-    ovl0_D_800feb10[arg0].state = 2;
+    g_CraftTrails[arg0].state = 2;
     for (i = 0; i < 2; i++) {
-        for (j = 0; j < *ovl0_D_800feb10[arg0].countPtr; j++) {
-            if (ovl0_D_800feb10[arg0].ids[i][j] != 0xFFFF) {
-                actor_destroy(ovl0_D_800feb10[arg0].ids[i][j]);
-                ovl0_D_800feb10[arg0].ids[i][j] = 0xFFFF;
+        for (j = 0; j < *g_CraftTrails[arg0].countPtr; j++) {
+            if (g_CraftTrails[arg0].ids[i][j] != 0xFFFF) {
+                actor_destroy(g_CraftTrails[arg0].ids[i][j]);
+                g_CraftTrails[arg0].ids[i][j] = 0xFFFF;
             }
         }
     }
 }
 
 void Trails_Create(CraftE8 *arg0, u8 arg1, u8 *arg2) {
-    extern Trail18_u4 ovl0_D_800feb10[];
-    extern S_feb28 ovl0_D_800feb28;
+    extern Trail18_u4 g_CraftTrails[];
+    extern S_feb28 g_TrailGlowState;
 
-    ovl0_D_800feb10[arg1].count = arg2;
-    ovl0_D_800feb10[arg1].f0 = arg0;
+    g_CraftTrails[arg1].count = arg2;
+    g_CraftTrails[arg1].f0 = arg0;
     if (*arg2 != 0) {
         u8 i, j;
-        ovl0_D_800feb10[arg1].ids[0] = heap_alloc(*arg2 * 2, 0);
-        ovl0_D_800feb10[arg1].ids[1] = heap_alloc(*arg2 * 2, 0);
+        g_CraftTrails[arg1].ids[0] = heap_alloc(*arg2 * 2, 0);
+        g_CraftTrails[arg1].ids[1] = heap_alloc(*arg2 * 2, 0);
         for (i = 0; i < 2; i++) {
-            for (j = 0; j < *ovl0_D_800feb10[arg1].count; j++) {
-                ovl0_D_800feb10[arg1].ids[i][j] = 0xFFFF;
+            for (j = 0; j < *g_CraftTrails[arg1].count; j++) {
+                g_CraftTrails[arg1].ids[i][j] = 0xFFFF;
             }
         }
         craft_contrail_stop_all(arg1);
-        ovl0_D_800feb10[arg1].f10 = 0;
-        ovl0_D_800feb10[arg1].f11 = 0;
-        ovl0_D_800feb10[arg1].f12 = 0;
-        ovl0_D_800feb10[arg1].f13 = 0;
-        ovl0_D_800feb28.fF4 = ovl0_D_800feb10[arg1].f0->fE8;
-        ovl0_D_800feb28.fF8 = 1.0f;
+        g_CraftTrails[arg1].f10 = 0;
+        g_CraftTrails[arg1].f11 = 0;
+        g_CraftTrails[arg1].f12 = 0;
+        g_CraftTrails[arg1].f13 = 0;
+        g_TrailGlowState.fF4 = g_CraftTrails[arg1].f0->fE8;
+        g_TrailGlowState.fF8 = 1.0f;
     }
     Trails_SetupGlow(arg0);
 }
 
 void craft_contrail_update(u8 arg0, f32 arg1) {
-    extern TrailSet_800f2510 ovl0_D_800feb10[];
+    extern TrailSet_800f2510 g_CraftTrails[];
 
     u8 enabled;
     TrailSet_800f2510 *t;
     u8 i;
 
-    if (D_80121740 == 5 || D_80121740 == 0x11) {
+    if (g_CurrentLevelId == 5 || g_CurrentLevelId == 0x11) {
         enabled = 0;
     } else {
         enabled = 1;
     }
-    t = &ovl0_D_800feb10[arg0];
+    t = &g_CraftTrails[arg0];
     if (t->params->count != 0) {
         switch (t->state) {
         case 0:
@@ -371,9 +371,9 @@ void craft_contrail_update(u8 arg0, f32 arg1) {
                 for (i = 0; i < t->params->count; i++) {
                     if ((t->params->defs[i].flags & 1) && (enabled || (t->params->defs[i].flags & 0xF0))) {
                         if (t->sfoilSet == 1) {
-                            t->loc[0][i] = ribbon_trail_spawn_hardpoint(t->cv->objId, t->params->defs[i].width * 0.0035f, (u8)(t->params->defs[i].life * 6.0f), t->params->defs[i].node, t->params->defs[i].sub, &ovl0_D_800fd104[(t->params->defs[i].flags & 0xF0) >> 4], 1);
+                            t->loc[0][i] = ribbon_trail_spawn_hardpoint(t->cv->objId, t->params->defs[i].width * 0.0035f, (u8)(t->params->defs[i].life * 6.0f), t->params->defs[i].node, t->params->defs[i].sub, &g_TrailColoursA[(t->params->defs[i].flags & 0xF0) >> 4], 1);
                         } else {
-                            t->loc[0][i] = ribbon_trail_spawn_hardpoint(t->cv->objId, t->params->defs[i].width * 0.0035f, (u8)(t->params->defs[i].life * 7.0f), t->params->defs[i].node, t->params->defs[i].sub, &ovl0_D_800fd114[(t->params->defs[i].flags & 0xF0) >> 4], 1);
+                            t->loc[0][i] = ribbon_trail_spawn_hardpoint(t->cv->objId, t->params->defs[i].width * 0.0035f, (u8)(t->params->defs[i].life * 7.0f), t->params->defs[i].node, t->params->defs[i].sub, &g_TrailColoursB[(t->params->defs[i].flags & 0xF0) >> 4], 1);
                         }
                     }
                 }
@@ -431,7 +431,7 @@ void craft_contrail_update(u8 arg0, f32 arg1) {
                 if (!t->boostOn) {
                     for (i = 0; i < t->params->count; i++) {
                         if (t->params->defs[i].flags & 2) {
-                            t->loc[1][i] = ribbon_trail_spawn_hardpoint(t->cv->objId, t->params->defs[i].width * 0.008f, (u8)(t->params->defs[i].life * 3.0f), t->params->defs[i].node, t->params->defs[i].sub, &ovl0_D_800fd100, 1);
+                            t->loc[1][i] = ribbon_trail_spawn_hardpoint(t->cv->objId, t->params->defs[i].width * 0.008f, (u8)(t->params->defs[i].life * 3.0f), t->params->defs[i].node, t->params->defs[i].sub, &g_TrailBoostColour, 1);
                         }
                     }
                     t->boostOn = 1;
@@ -451,43 +451,43 @@ void craft_contrail_update(u8 arg0, f32 arg1) {
 }
 
 void craft_contrail_free(s32 arg0) {
-    extern Elem2b00 ovl0_D_800feb10[];
+    extern Elem2b00 g_CraftTrails[];
 
-    if (*ovl0_D_800feb10[(u8)arg0].f4 != 0) {
+    if (*g_CraftTrails[(u8)arg0].f4 != 0) {
         craft_contrail_stop_all(arg0);
-        heap_free(ovl0_D_800feb10[(u8)arg0].f8);
-        heap_free(ovl0_D_800feb10[(u8)arg0].fC);
+        heap_free(g_CraftTrails[(u8)arg0].f8);
+        heap_free(g_CraftTrails[(u8)arg0].fC);
     }
 }
 
 void craft_contrail_reset(u8 arg0) {
-    extern S_feb10 ovl0_D_800feb10[];
-    extern S_feb28 ovl0_D_800feb28;
+    extern S_feb10 g_CraftTrails[];
+    extern S_feb28 g_TrailGlowState;
 
     craft_contrail_stop_all(arg0);
-    ovl0_D_800feb10[arg0].f10 = 0;
-    ovl0_D_800feb10[arg0].f11 = 0;
-    ovl0_D_800feb10[arg0].f12 = 0;
-    ovl0_D_800feb10[arg0].f13 = 0;
-    ovl0_D_800feb28.fF4 = ovl0_D_800feb10[arg0].f0->fE8;
-    ovl0_D_800feb28.fF8 = 1.0f;
+    g_CraftTrails[arg0].f10 = 0;
+    g_CraftTrails[arg0].f11 = 0;
+    g_CraftTrails[arg0].f12 = 0;
+    g_CraftTrails[arg0].f13 = 0;
+    g_TrailGlowState.fF4 = g_CraftTrails[arg0].f0->fE8;
+    g_TrailGlowState.fF8 = 1.0f;
 }
 
 void craft_contrail_set_trigger(s32 arg0, s8 arg1, s32 arg2) {
-    extern Elem2bd8 ovl0_D_800feb10[];
+    extern Elem2bd8 g_CraftTrails[];
 
-    ovl0_D_800feb10[(u8)arg0].f12 = arg1;
-    ovl0_D_800feb10[(u8)arg0].f14 = arg2;
+    g_CraftTrails[(u8)arg0].f12 = arg1;
+    g_CraftTrails[(u8)arg0].f14 = arg2;
 }
 
 u8 craft_contrail_get_prev_trigger(s32 arg0) {
-    extern Elem2c00 ovl0_D_800feb10[];
+    extern Elem2c00 g_CraftTrails[];
 
-    return ovl0_D_800feb10[(u8)arg0].f_0x13;
+    return g_CraftTrails[(u8)arg0].f_0x13;
 }
 
 f32 craft_contrail_get_timer(s32 arg0) {
-    extern Elem2c28 ovl0_D_800feb10[];
+    extern Elem2c28 g_CraftTrails[];
 
-    return ovl0_D_800feb10[(u8)arg0].f_0x14;
+    return g_CraftTrails[(u8)arg0].f_0x14;
 }

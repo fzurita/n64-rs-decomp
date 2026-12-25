@@ -1,4 +1,4 @@
-/* @rodata_f32 0x3e800000=ovl0_D_80099b30,ovl0_D_80099b48 0x3f800000=ovl0_D_80099b34,ovl0_D_80099b40,ovl0_D_80099b84 0x40490fdb=ovl0_D_80099b38,ovl0_D_80099b4c,ovl0_D_80099b88 0x3f000000=ovl0_D_80099b3c,ovl0_D_80099b50,ovl0_D_80099b78,ovl0_D_80099b8c 0x40000000=ovl0_D_80099b44,ovl0_D_80099b54 0x42b40000=ovl0_D_80099b7c 0x43b40000=ovl0_D_80099b80 */
+/* @rodata_f32 0x3e800000=k_techitem_rise_amp_scale,k_techitem_bob_amp_scale 0x3f800000=k_techitem_rise_t_max,k_techitem_bob_phase_max,k_techitem_hover_period 0x40490fdb=k_techitem_rise_pi,k_techitem_bob_pi,k_techitem_hover_pi 0x3f000000=k_techitem_rise_half,k_techitem_pickup_snd_min_dist,k_techitem_collect_shrink_scale,k_techitem_hover_bob_height 0x40000000=k_techitem_bob_phase_wrap,ovl0_D_80099b54 0x42b40000=k_techitem_spin_deg_per_sec 0x43b40000=k_techitem_spin_wrap_deg */
 typedef unsigned char u8;
 typedef signed char s8;
 typedef unsigned short u16;
@@ -138,11 +138,11 @@ extern void pose_set_euler(Frame_800dd450 *, f32, f32, f32);
 extern void Actor_ApplyFlags(s32, s32, s32, s32, s32, s32);
 extern Frame_800dd450 *Player_GetFrame(s32);
 extern void sndAddEmitter(s32, Vec3_800dd450 *, Vec3_800dd450 *, f32, f32, s32, s32, s32, s32);
-extern char ovl0_D_80099b20[];
-extern char ovl0_D_80099b28[];
-extern GameInfo_800dd450 D_80121710;
-extern MissionStats_800dd450 D_80121748;
-extern u16 D_8012a130[];
+extern char k_techitem_model_name[];
+extern char k_techitem_node_rot_a[];
+extern GameInfo_800dd450 g_GameInfo;
+extern MissionStats_800dd450 g_MissionStats;
+extern u16 g_ObjListIds[];
 
 s32 actor_powerup_handler(GameObj_800dd450 *arg0, u16 arg1, void *arg2) {
     TechVars_800dd450 *item = arg0->data;
@@ -161,7 +161,7 @@ s32 actor_powerup_handler(GameObj_800dd450 *arg0, u16 arg1, void *arg2) {
         item->body.vel.x = item->body.vel.y = item->body.vel.z = 0.0f;
         item->unseen = 0;
         item->actor = a;
-        item->inst = hob_inst_create(ovl0_D_80099b20);
+        item->inst = hob_inst_create(k_techitem_model_name);
         item->scale = a->scale[0];
         item->amplitude = a->riseHeight * 0.25f;
         item->riseT = 0.0f;
@@ -190,8 +190,8 @@ s32 actor_powerup_handler(GameObj_800dd450 *arg0, u16 arg1, void *arg2) {
             largest = item->actor->scale[0];
         }
         item->cullRadius = item->inst->def->sphereScale * largest;
-        actor_list_add(D_8012a130[10], arg0);
-        item->tnode = hob_inst_find_node_by_name(item->inst, ovl0_D_80099b28, &item->nodeInfo);
+        actor_list_add(g_ObjListIds[10], arg0);
+        item->tnode = hob_inst_find_node_by_name(item->inst, k_techitem_node_rot_a, &item->nodeInfo);
         break;
     }
     case 2:
@@ -229,32 +229,32 @@ s32 actor_powerup_handler(GameObj_800dd450 *arg0, u16 arg1, void *arg2) {
             diff.y = pf->pos.y - item->body.frame.pos.y;
             diff.z = pf->pos.z - item->body.frame.pos.z;
             if (diff.x * diff.x + diff.y * diff.y + diff.z * diff.z <= item->cullRadius * item->cullRadius) {
-                D_80121748.techPickups++;
+                g_MissionStats.techPickups++;
                 sndAddEmitter(0, &item->body.frame.pos, &item->body.vel, 18.0f, 0.5f, 0, 0x17, 0x50, 0x14);
                 switch (item->actor->kind) {
                 case 0:
-                    D_80121710.cheatFlags |= 0x200;
+                    g_GameInfo.cheatFlags |= 0x200;
                     break;
                 case 1:
-                    D_80121710.cheatFlags |= 0x800;
+                    g_GameInfo.cheatFlags |= 0x800;
                     break;
                 case 2:
-                    D_80121710.cheatFlags |= 0x2000;
+                    g_GameInfo.cheatFlags |= 0x2000;
                     break;
                 case 3:
-                    D_80121710.cheatFlags |= 0x4000;
+                    g_GameInfo.cheatFlags |= 0x4000;
                     break;
                 case 4:
-                    D_80121710.cheatFlags |= 0x10000;
+                    g_GameInfo.cheatFlags |= 0x10000;
                     break;
                 case 5:
-                    D_80121710.cheatFlags |= 0x400;
+                    g_GameInfo.cheatFlags |= 0x400;
                     break;
                 case 6:
-                    D_80121710.cheatFlags |= 0x1000;
+                    g_GameInfo.cheatFlags |= 0x1000;
                     break;
                 case 7:
-                    D_80121710.cheatFlags |= 0x8000;
+                    g_GameInfo.cheatFlags |= 0x8000;
                     break;
                 }
                 item->collected = 1;

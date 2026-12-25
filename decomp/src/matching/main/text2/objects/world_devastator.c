@@ -441,14 +441,14 @@ typedef struct {
 } ObjArg;
 
 extern u8 D_80034518[];
-extern u16 D_8012a130[];
-extern u8 D_8012b520;
-extern DevKindInfo D_80093f9c[];
-extern u16 D_8012a144[1];
-extern u8 D_80121709;
-extern f32 D_80121774;
-extern s32 D_80128c28;
-extern s32 D_801288b4;
+extern u16 g_ObjListIds[];
+extern u8 g_DevastatorLevelState;
+extern DevKindInfo g_DevKinds[];
+extern u16 g_ObjListMisc[1];
+extern u8 g_InFrontend;
+extern f32 g_MissionTime;
+extern s32 g_HeightCache;
+extern s32 g_Difficulty;
 
 extern f64 fabs(f64);
 extern void *heap_alloc(s32, s32);
@@ -632,8 +632,8 @@ s32 actor_comm_tower_handler(GameObj *obj, u16 msg, void *data) {
         obj->flags |= 0x100;
         wdev->actor = a;
         wdev->inst = hob_inst_create("wrld_dvstr");
-        if (D_8012b520 == 0) {
-            D_8012b520 = 1;
+        if (g_DevastatorLevelState == 0) {
+            g_DevastatorLevelState = 1;
             TexAnim_Add("vacuum", 0x80, 0x10, 10.0f, 1);
             TexAnim_Add("vacuum", 0x90, 0x10, 25.0f, 1);
             TexAnim_Add("vacuum", 0xA0, 0x10, 25.0f, 1);
@@ -653,11 +653,11 @@ s32 actor_comm_tower_handler(GameObj *obj, u16 msg, void *data) {
         vec3_add_inplace(&wdev->inst->local, wdev->body.frame.pos.x, wdev->body.frame.pos.y, wdev->body.frame.pos.z);
         obj->frame = &wdev->body.frame;
         obj->inst = wdev->inst;
-        wdev->objNode = actor_list_add(D_8012a130[14], obj);
-        wdev->sideNode = actor_list_add(D_8012a130[(a->side == 1) ? 25 : 24], obj);
-        wdev->groupNode = actor_list_add(D_8012a130[5], obj);
+        wdev->objNode = actor_list_add(g_ObjListIds[14], obj);
+        wdev->sideNode = actor_list_add(g_ObjListIds[(a->side == 1) ? 25 : 24], obj);
+        wdev->groupNode = actor_list_add(g_ObjListIds[5], obj);
         if (a->inRadarList != 0) {
-            wdev->radarNode = actor_list_add(D_8012a130[(a->side == 1) ? 13 : 12], obj);
+            wdev->radarNode = actor_list_add(g_ObjListIds[(a->side == 1) ? 13 : 12], obj);
         } else {
             wdev->radarNode = 0xFFFF;
         }
@@ -1063,11 +1063,11 @@ s32 Devastator_TurretHandler(GameObj_u1 *obj, u16 msg, void *data) {
         pose_to_mtx34_scaled(&wgun->inst->local, &wgun->body.frame, wgun->scale);
         obj->frame = &wgun->body.frame;
         obj->inst = wgun->inst;
-        wgun->objNode = actor_list_add(D_8012a130[14], obj);
-        wgun->groupNode = actor_list_add(D_8012a130[6], obj);
-        wgun->node[0] = hob_inst_find_node_by_name(wgun->inst, D_80093f9c[wgun->kind].names[0], &wgun->nodeInfo[0]);
-        wgun->node[1] = hob_inst_find_node_by_name(wgun->inst, D_80093f9c[wgun->kind].names[1], &wgun->nodeInfo[1]);
-        wgun->node[2] = hob_inst_find_node_by_name(wgun->inst, D_80093f9c[wgun->kind].names[2], &wgun->nodeInfo[2]);
+        wgun->objNode = actor_list_add(g_ObjListIds[14], obj);
+        wgun->groupNode = actor_list_add(g_ObjListIds[6], obj);
+        wgun->node[0] = hob_inst_find_node_by_name(wgun->inst, g_DevKinds[wgun->kind].names[0], &wgun->nodeInfo[0]);
+        wgun->node[1] = hob_inst_find_node_by_name(wgun->inst, g_DevKinds[wgun->kind].names[1], &wgun->nodeInfo[1]);
+        wgun->node[2] = hob_inst_find_node_by_name(wgun->inst, g_DevKinds[wgun->kind].names[2], &wgun->nodeInfo[2]);
         wgun->yaw = 0.0f;
         wgun->pitch = 0.0f;
         wgun->radius = wgun->inst->def->sphereScale * wgun->scale;
@@ -1154,7 +1154,7 @@ s32 Devastator_TurretHandler(GameObj_u1 *obj, u16 msg, void *data) {
             m = &wgun->node[2]->local;
             info = wgun->nodeInfo[2];
             Obj_NodeMatrixBegin(m, info);
-            vec3_add_inplace(m, 0.0f, 0.0f, wgun->recoil * D_80093f9c[wgun->kind].recoilDist);
+            vec3_add_inplace(m, 0.0f, 0.0f, wgun->recoil * g_DevKinds[wgun->kind].recoilDist);
             Obj_NodeMatrixEnd(m, info);
             break;
         case 4:
@@ -1184,7 +1184,7 @@ s32 Devastator_TurretHandler(GameObj_u1 *obj, u16 msg, void *data) {
             m = &wgun->node[2]->local;
             info = wgun->nodeInfo[2];
             Obj_NodeMatrixBegin(m, info);
-            vec3_add_inplace(m, 0.0f, 0.0f, wgun->recoil * D_80093f9c[wgun->kind].recoilDist);
+            vec3_add_inplace(m, 0.0f, 0.0f, wgun->recoil * g_DevKinds[wgun->kind].recoilDist);
             Obj_NodeMatrixEnd(m, info);
             break;
         }
@@ -1203,7 +1203,7 @@ s32 Devastator_TurretHandler(GameObj_u1 *obj, u16 msg, void *data) {
                 wgun->explosionTimer = 0.0f;
                 actor_list_remove(wgun->objNode, obj);
                 actor_list_remove(wgun->groupNode, obj);
-                actor_list_add(D_8012a130[10], obj);
+                actor_list_add(g_ObjListIds[10], obj);
                 Actor_ApplyFlags(wgun->actor->evt2, wgun->actor->evt3, wgun->actor->evt0, wgun->actor->evt1, wgun->actor->evt4, wgun->actor->evt5);
                 ai_clear_target(wgun->ai);
                 actor_entry_mark_dead(obj);
@@ -1272,8 +1272,8 @@ s32 Devastator_ShieldGenActorHandler(GameObj_u2 *obj, u16 msg, void *data) {
         pose_to_mtx34_scaled(&wgen->inst->local, &wgen->body.frame, wgen->scale);
         obj->frame = &wgen->body.frame;
         obj->inst = wgen->inst;
-        wgen->objNode = actor_list_add(D_8012a130[14], obj);
-        wgen->groupNode = actor_list_add(D_8012a130[6], obj);
+        wgen->objNode = actor_list_add(g_ObjListIds[14], obj);
+        wgen->groupNode = actor_list_add(g_ObjListIds[6], obj);
         wgen->radius = wgen->inst->def->sphereScale * wgen->scale;
         actor_ai_create(&wgen->ai, 0, obj, &Devastator_OnTurretAiReset, init);
         wgen->hull = init->owner;
@@ -1361,7 +1361,7 @@ s32 Devastator_ShieldGenActorHandler(GameObj_u2 *obj, u16 msg, void *data) {
                 wgen->destroyed = 1;
                 actor_list_remove(wgen->objNode, obj);
                 actor_list_remove(wgen->groupNode, obj);
-                actor_list_add(D_8012a144[0], obj);
+                actor_list_add(g_ObjListMisc[0], obj);
                 actor_entry_mark_dead(obj);
                 note.kind = 0xF;
                 note.id = obj->id;
@@ -1423,8 +1423,8 @@ s32 Devastator_VortexHandler(GameObj_u3 *obj, u16 msg, void *data) {
         pose_to_mtx34_vec_scale(&vortex->inst->local, &vortex->body.frame, &vortex->scale);
         obj->frame = &vortex->body.frame;
         obj->inst = vortex->inst;
-        vortex->objNode = actor_list_add(D_8012a130[14], obj);
-        vortex->groupNode = actor_list_add(D_8012a130[6], obj);
+        vortex->objNode = actor_list_add(g_ObjListIds[14], obj);
+        vortex->groupNode = actor_list_add(g_ObjListIds[6], obj);
         vortex->radius = vortex->inst->def->sphereScale * modelScale * init->scale[1] * 100.0f;
         vortex->fading = 0;
         vortex->hull = init->owner;
@@ -1454,12 +1454,12 @@ s32 Devastator_VortexHandler(GameObj_u3 *obj, u16 msg, void *data) {
         name[0] = '0';
         name[1] = vortex->locator + '1';
         name[2] = '\0';
-        ownerInst = (D_80121709 != 0) ? vortex->hullInst : Obj_Get(vortex->hull)->inst;
+        ownerInst = (g_InFrontend != 0) ? vortex->hullInst : Obj_Get(vortex->hull)->inst;
         hob_inst_get_hardpoint(ownerInst, name, 0, &vortex->body.frame, NULL, 0);
         vortex->body.frame.up.x = -vortex->body.frame.up.x;
         vortex->body.frame.up.y = -vortex->body.frame.up.y;
         vortex->body.frame.up.z = -vortex->body.frame.up.z;
-        if (D_80121709 == 0) {
+        if (g_InFrontend == 0) {
             ObjBody_u3 *ownerFrame = Obj_GetFrame(vortex->hull);
             vortex->body.vel = ownerFrame->vel;
         } else {
@@ -1471,9 +1471,9 @@ s32 Devastator_VortexHandler(GameObj_u3 *obj, u16 msg, void *data) {
         quat_from_unit_axis_angle(&q, &vortex->body.frame.up, vortex->spin);
         quat_rotate_vector(&q, &vortex->body.frame.fwd, &vortex->body.frame.fwd);
         if (vortex->fading == 0) {
-            vortex->scale.y = (World_GetHeight(vortex->body.frame.pos.x, vortex->body.frame.pos.z, &D_80128c28, NULL) - vortex->body.frame.pos.y + 0.7f) / vortex->modelScale;
-            if (D_80121709 != 0) {
-                vortex->scale.y *= __sinf(D_80121774 * 3.0f) * 0.3f + 2.5f;
+            vortex->scale.y = (World_GetHeight(vortex->body.frame.pos.x, vortex->body.frame.pos.z, &g_HeightCache, NULL) - vortex->body.frame.pos.y + 0.7f) / vortex->modelScale;
+            if (g_InFrontend != 0) {
+                vortex->scale.y *= __sinf(g_MissionTime * 3.0f) * 0.3f + 2.5f;
             }
             if (vortex->scale.y <= 0.0f) {
                 vortex->scale.y = 0.001f;
@@ -1485,7 +1485,7 @@ s32 Devastator_VortexHandler(GameObj_u3 *obj, u16 msg, void *data) {
             }
             vortex->scale.y -= dt * 3.0f;
             if (vortex->scale.y <= 0.0f) {
-                if (D_80121709 == 0) {
+                if (g_InFrontend == 0) {
                     ActorNote_u3 note;
                     note.kind = 0xF;
                     note.id = obj->id;
@@ -1503,7 +1503,7 @@ s32 Devastator_VortexHandler(GameObj_u3 *obj, u16 msg, void *data) {
         DrawMsgArgs_u3 *args = (DrawMsgArgs_u3 *)data;
 
         pose_to_mtx34_vec_scale(&vortex->inst->local, &vortex->body.frame, &vortex->scale);
-        if (D_80121709 != 0) {
+        if (g_InFrontend != 0) {
             if ((vortex->inst->node.drawNext = args->view->root) != NULL) {
                 vortex->inst->node.drawNext->drawPrev = &vortex->inst->node;
             }
@@ -1542,7 +1542,7 @@ s32 Devastator_VortexHandler(GameObj_u3 *obj, u16 msg, void *data) {
 }
 
 void Devastator_ResetLevel(void) {
-    D_8012b520 = 0;
+    g_DevastatorLevelState = 0;
 }
 
 void Devastator_OnAiReset_A(ObjArg *arg0) {
@@ -1574,9 +1574,9 @@ void Devastator_OnAiReset_A(ObjArg *arg0) {
     s0->f_0xD9 = 0;
     s0->f_0x6C = 0.0f;
     s0->f_0x2B8 = 0;
-    s0->f_0xDC = __cosf(((UnkA2 *)((u32)(D_801288b4 * 4) + (u32)s1))->f_0xDC[0] * 0.017453292f);
+    s0->f_0xDC = __cosf(((UnkA2 *)((u32)(g_Difficulty * 4) + (u32)s1))->f_0xDC[0] * 0.017453292f);
     {
-        UnkA2 *p = (UnkA2 *)((u32)(D_801288b4 * 4) + (u32)s1);
+        UnkA2 *p = (UnkA2 *)((u32)(g_Difficulty * 4) + (u32)s1);
         s0->f_0xE0 = p->f_0xD8[0];
         s0->f_0xE4 = p->f_0xE0[0];
     }

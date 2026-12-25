@@ -142,19 +142,19 @@ typedef struct {
     Tile4 *tiles;
 } MapState_u5;
 
-extern f32 D_80127b78;
-extern u8 D_80127d20;
-extern u8 D_80127d21;
-extern f32 D_80127d24;
-extern f32 D_80127d28;
-extern f32 D_80127d2c;
-extern f32 D_80127d30;
-extern f32 D_80127d34;
-extern s32 D_80127d38;
-extern u16 D_80128080[];
-extern f32 D_80127ba0[8];
-extern s32 D_80091f90;
-extern s32 D_80127d10;
+extern f32 g_WaterAmpY;
+extern u8 g_WaterOn;
+extern u8 g_WaterFrame;
+extern f32 g_WaterPhaseX;
+extern f32 g_WaterPhaseZ;
+extern f32 g_WaterRateX;
+extern f32 g_WaterRateZ;
+extern f32 g_WaterAmp;
+extern s32 g_WaterBufUsed;
+extern u16 g_WaterMapTiles[];
+extern f32 g_WaterSines[8];
+extern s32 g_WaterBufMax;
+extern s32 g_TexAnimCount;
 
 extern void *heap_alloc(s32, s32);
 extern void c_memcpy(void *, void *, s32);
@@ -167,38 +167,38 @@ extern void TileLight_Bake(CachedTile *);
 extern s32 level_config_get_flag(s32);
 
 void Water_Init(WorldMap *arg0, s32 arg1) {
-    extern void *D_80127d18[2];
-    extern WaterQuad D_80127d40[4];
-    extern WorldMap D_80128020;
-    extern TileInfo D_801280a0[];
-    extern s32 D_80128190;
+    extern void *hmap_buffer_t[2];
+    extern WaterQuad g_WaterTemplates[4];
+    extern WorldMap g_WaterMap;
+    extern TileInfo g_WaterRecs[];
+    extern s32 g_WaterSampleLevel;
 
     WaterObj *water;
     TileInfo *tile;
     s32 i;
     s32 j;
 
-    D_80127d20 = 0;
+    g_WaterOn = 0;
     water = Actor_Find("player_StartPosition");
     if (water != NULL) {
         if (water->waterHeight != 0) {
-            D_80128190 = 0x7F - water->waterHeight;
-            D_80127d34 = (f32)water->waveAmp;
-            D_80127d2c = water->waveFreq;
-            D_80127d30 = water->waveSpeed;
-            D_80127b78 = (D_80127d34 * arg0->scaleY) * 0.00390625f;
+            g_WaterSampleLevel = 0x7F - water->waterHeight;
+            g_WaterAmp = (f32)water->waveAmp;
+            g_WaterRateX = water->waveFreq;
+            g_WaterRateZ = water->waveSpeed;
+            g_WaterAmpY = (g_WaterAmp * arg0->scaleY) * 0.00390625f;
 
             tile = arg0->tiles;
             for (j = 0; j < arg1; j++, tile++) {
-                if (tile->minY >= D_80128190) {
+                if (tile->minY >= g_WaterSampleLevel) {
                     tile->flags |= 8;
-                    tile->minY = (s8)(s32)((f32)D_80128190 - D_80127d34);
-                    tile->maxY = (s8)(s32)((f32)D_80128190 + D_80127d34);
-                    D_80127d20 = 1;
-                } else if (tile->maxY >= D_80128190) {
+                    tile->minY = (s8)(s32)((f32)g_WaterSampleLevel - g_WaterAmp);
+                    tile->maxY = (s8)(s32)((f32)g_WaterSampleLevel + g_WaterAmp);
+                    g_WaterOn = 1;
+                } else if (tile->maxY >= g_WaterSampleLevel) {
                     tile->flags |= 0x10;
-                    tile->maxY = (s8)(s32)((f32)D_80128190 + D_80127d34);
-                    D_80127d20 = 1;
+                    tile->maxY = (s8)(s32)((f32)g_WaterSampleLevel + g_WaterAmp);
+                    g_WaterOn = 1;
                 }
             }
 
@@ -216,48 +216,48 @@ void Water_Init(WorldMap *arg0, s32 arg1) {
             }
 
             if (i > 0) {
-                D_80127d18[0] = heap_alloc(i * 0x19, 0);
-                D_80127d18[1] = heap_alloc(i * 0x19, 0);
+                hmap_buffer_t[0] = heap_alloc(i * 0x19, 0);
+                hmap_buffer_t[1] = heap_alloc(i * 0x19, 0);
             }
 
-            c_memcpy(&D_80128020, arg0, sizeof(WorldMap));
-            D_80128020.grid = D_80128080;
-            D_80128020.height = 4;
-            D_80128020.width = 4;
-            D_80128020.tiles = D_801280a0;
-            D_80128020.f8 = 0;
+            c_memcpy(&g_WaterMap, arg0, sizeof(WorldMap));
+            g_WaterMap.grid = g_WaterMapTiles;
+            g_WaterMap.height = 4;
+            g_WaterMap.width = 4;
+            g_WaterMap.tiles = g_WaterRecs;
+            g_WaterMap.f8 = 0;
 
             for (i = 0; i < 4; i++) {
-                D_80127d40[i].f18 = (i % 2) + 1;
-                D_80127d40[i].f1A = (i / 2) + 1;
-                D_80127d40[i].f30 = 0;
-                D_80127d40[i].f12 = 0;
-                D_80127d40[i].f10 = 0;
-                D_80127d40[i].fE = 0;
-                D_80127d40[i].fC = 0;
-                D_80127d40[i].fA = 0;
-                D_80127d40[i].f14 = 0;
-                D_80127d40[i].f1E = 0xFFFF;
+                g_WaterTemplates[i].f18 = (i % 2) + 1;
+                g_WaterTemplates[i].f1A = (i / 2) + 1;
+                g_WaterTemplates[i].f30 = 0;
+                g_WaterTemplates[i].f12 = 0;
+                g_WaterTemplates[i].f10 = 0;
+                g_WaterTemplates[i].fE = 0;
+                g_WaterTemplates[i].fC = 0;
+                g_WaterTemplates[i].fA = 0;
+                g_WaterTemplates[i].f14 = 0;
+                g_WaterTemplates[i].f1E = 0xFFFF;
             }
 
             for (i = 0; i < 4; i++) {
                 for (j = 0; j < 4; j++) {
-                    D_80128080[i * 4 + j] = ((i + 1) % 2) * 2 + ((j + 1) % 2);
+                    g_WaterMapTiles[i * 4 + j] = ((i + 1) % 2) * 2 + ((j + 1) % 2);
                 }
             }
 
-            D_80127d21 = 0;
-            D_80127d38 = 0;
-            D_80127d24 = D_80127d28 = 0.0f;
+            g_WaterFrame = 0;
+            g_WaterBufUsed = 0;
+            g_WaterPhaseX = g_WaterPhaseZ = 0.0f;
         }
     }
 }
 
 void Water_Update(f32 dt) {
-    extern CachedTile D_80127d40[4];
-    extern WorldMap_u1 D_80128020;
-    extern TileRec D_801280a0[2][4];
-    extern s32 D_80128190;
+    extern CachedTile g_WaterTemplates[4];
+    extern WorldMap_u1 g_WaterMap;
+    extern TileRec g_WaterRecs[2][4];
+    extern s32 g_WaterSampleLevel;
 
     s32 i;
     s32 j;
@@ -267,75 +267,75 @@ void Water_Update(f32 dt) {
     s8 *left;
     s8 *right;
 
-    if (D_80127d20 == 0) {
+    if (g_WaterOn == 0) {
         return;
     }
 
-    D_80127d38 = 0;
-    D_80127d21 = (D_80127d21 == 0);
+    g_WaterBufUsed = 0;
+    g_WaterFrame = (g_WaterFrame == 0);
 
-    D_80127d24 += (D_80127d2c * 3.1415927f) * dt;
-    D_80127d28 += (D_80127d30 * 3.1415927f) * dt;
-    phaseX = D_80127d24;
+    g_WaterPhaseX += (g_WaterRateX * 3.1415927f) * dt;
+    g_WaterPhaseZ += (g_WaterRateZ * 3.1415927f) * dt;
+    phaseX = g_WaterPhaseX;
 
     for (i = 0; i < 8; i++) {
-        D_80127ba0[i] = __sinf(phaseX);
+        g_WaterSines[i] = __sinf(phaseX);
         phaseX += 0.7853982f;
     }
 
-    left = D_801280a0[D_80127d21][0].h;
-    right = D_801280a0[D_80127d21][1].h;
-    phaseZ = D_80127d28;
+    left = g_WaterRecs[g_WaterFrame][0].h;
+    right = g_WaterRecs[g_WaterFrame][1].h;
+    phaseZ = g_WaterPhaseZ;
     for (j = 0; j < 5; j++) {
-        wave = __sinf(phaseZ) * D_80127d34;
-        left[0] = right[4] = (s8)(s32)(D_80127ba0[0] * wave + (f32)D_80128190);
-        left[1] = (s8)(s32)(D_80127ba0[1] * wave + (f32)D_80128190);
-        left[2] = (s8)(s32)(D_80127ba0[2] * wave + (f32)D_80128190);
-        left[3] = (s8)(s32)(D_80127ba0[3] * wave + (f32)D_80128190);
-        left[4] = right[0] = (s8)(s32)(D_80127ba0[4] * wave + (f32)D_80128190);
-        right[1] = (s8)(s32)(D_80127ba0[5] * wave + (f32)D_80128190);
-        right[2] = (s8)(s32)(D_80127ba0[6] * wave + (f32)D_80128190);
-        right[3] = (s8)(s32)(D_80127ba0[7] * wave + (f32)D_80128190);
+        wave = __sinf(phaseZ) * g_WaterAmp;
+        left[0] = right[4] = (s8)(s32)(g_WaterSines[0] * wave + (f32)g_WaterSampleLevel);
+        left[1] = (s8)(s32)(g_WaterSines[1] * wave + (f32)g_WaterSampleLevel);
+        left[2] = (s8)(s32)(g_WaterSines[2] * wave + (f32)g_WaterSampleLevel);
+        left[3] = (s8)(s32)(g_WaterSines[3] * wave + (f32)g_WaterSampleLevel);
+        left[4] = right[0] = (s8)(s32)(g_WaterSines[4] * wave + (f32)g_WaterSampleLevel);
+        right[1] = (s8)(s32)(g_WaterSines[5] * wave + (f32)g_WaterSampleLevel);
+        right[2] = (s8)(s32)(g_WaterSines[6] * wave + (f32)g_WaterSampleLevel);
+        right[3] = (s8)(s32)(g_WaterSines[7] * wave + (f32)g_WaterSampleLevel);
         left += 5;
         right += 5;
         phaseZ += 0.7853982f;
     }
 
     phaseZ -= 0.7853982f;
-    left = D_801280a0[D_80127d21][2].h;
-    right = D_801280a0[D_80127d21][3].h;
+    left = g_WaterRecs[g_WaterFrame][2].h;
+    right = g_WaterRecs[g_WaterFrame][3].h;
     for (j = 0; j < 5; j++) {
-        wave = __sinf(phaseZ) * D_80127d34;
-        left[0] = right[4] = (s8)(s32)(D_80127ba0[0] * wave + (f32)D_80128190);
-        left[1] = (s8)(s32)(D_80127ba0[1] * wave + (f32)D_80128190);
-        left[2] = (s8)(s32)(D_80127ba0[2] * wave + (f32)D_80128190);
-        left[3] = (s8)(s32)(D_80127ba0[3] * wave + (f32)D_80128190);
-        left[4] = right[0] = (s8)(s32)(D_80127ba0[4] * wave + (f32)D_80128190);
-        right[1] = (s8)(s32)(D_80127ba0[5] * wave + (f32)D_80128190);
-        right[2] = (s8)(s32)(D_80127ba0[6] * wave + (f32)D_80128190);
-        right[3] = (s8)(s32)(D_80127ba0[7] * wave + (f32)D_80128190);
+        wave = __sinf(phaseZ) * g_WaterAmp;
+        left[0] = right[4] = (s8)(s32)(g_WaterSines[0] * wave + (f32)g_WaterSampleLevel);
+        left[1] = (s8)(s32)(g_WaterSines[1] * wave + (f32)g_WaterSampleLevel);
+        left[2] = (s8)(s32)(g_WaterSines[2] * wave + (f32)g_WaterSampleLevel);
+        left[3] = (s8)(s32)(g_WaterSines[3] * wave + (f32)g_WaterSampleLevel);
+        left[4] = right[0] = (s8)(s32)(g_WaterSines[4] * wave + (f32)g_WaterSampleLevel);
+        right[1] = (s8)(s32)(g_WaterSines[5] * wave + (f32)g_WaterSampleLevel);
+        right[2] = (s8)(s32)(g_WaterSines[6] * wave + (f32)g_WaterSampleLevel);
+        right[3] = (s8)(s32)(g_WaterSines[7] * wave + (f32)g_WaterSampleLevel);
         left += 5;
         right += 5;
         phaseZ += 0.7853982f;
     }
 
-    D_80128020.recs = D_801280a0[D_80127d21];
+    g_WaterMap.recs = g_WaterRecs[g_WaterFrame];
     for (j = 0; j < 4; j++) {
-        D_80127d40[j].heights = D_801280a0[D_80127d21][j].h;
-        TileNorm_Corners(&D_80127d40[j], &D_80128020);
-        TileNorm_Middles(&D_80127d40[j], &D_80128020);
-        TileNorm_Rest(&D_80127d40[j], &D_80128020);
-        TileLight_Bake(&D_80127d40[j]);
-        D_80127d40[j].baked03 = 1;
+        g_WaterTemplates[j].heights = g_WaterRecs[g_WaterFrame][j].h;
+        TileNorm_Corners(&g_WaterTemplates[j], &g_WaterMap);
+        TileNorm_Middles(&g_WaterTemplates[j], &g_WaterMap);
+        TileNorm_Rest(&g_WaterTemplates[j], &g_WaterMap);
+        TileLight_Bake(&g_WaterTemplates[j]);
+        g_WaterTemplates[j].baked03 = 1;
     }
 }
 
 void Water_DrawTile(PatchB8 *arg0) {
-    extern MapState D_80127990;
-    extern u8 *D_80127d18[];
-    extern PatchB8 D_80127d40[4];
-    extern TileInfo_u2 D_801280a0[2][4];
-    extern s32 D_80128190[1];
+    extern MapState world_hmap;
+    extern u8 *hmap_buffer_t[];
+    extern PatchB8 g_WaterTemplates[4];
+    extern TileInfo_u2 g_WaterRecs[2][4];
+    extern s32 g_WaterSampleLevel[1];
 
     s32 i;
     u8 *dst;
@@ -344,44 +344,44 @@ void Water_DrawTile(PatchB8 *arg0) {
 
     if (arg0->flags & 0x40) {
         s32 idx = (arg0->tz & 1) * 2 + (arg0->tx & 1);
-        arg0->unk44 = (u8 *)D_801280a0[D_80127d21][idx].vals;
-        arg0->items[0] = D_80127d40[idx].items[0];
-        arg0->items[1] = D_80127d40[idx].items[1];
-        arg0->items[2] = D_80127d40[idx].items[2];
-        arg0->items[3] = D_80127d40[idx].items[3];
-        arg0->items[4] = D_80127d40[idx].items[4];
+        arg0->unk44 = (u8 *)g_WaterRecs[g_WaterFrame][idx].vals;
+        arg0->items[0] = g_WaterTemplates[idx].items[0];
+        arg0->items[1] = g_WaterTemplates[idx].items[1];
+        arg0->items[2] = g_WaterTemplates[idx].items[2];
+        arg0->items[3] = g_WaterTemplates[idx].items[3];
+        arg0->items[4] = g_WaterTemplates[idx].items[4];
         return;
     }
-    dst = D_80127d18[D_80127d21] + D_80127d38 * 25;
-    src = D_80127990.tiles[D_80127990.map[arg0->tx + arg0->tz * D_80127990.stride] & 0x1FFF].vals;
-    ov = D_801280a0[D_80127d21][(arg0->tz & 1) * 2 + (arg0->tx & 1)].vals;
+    dst = hmap_buffer_t[g_WaterFrame] + g_WaterBufUsed * 25;
+    src = world_hmap.tiles[world_hmap.map[arg0->tx + arg0->tz * world_hmap.stride] & 0x1FFF].vals;
+    ov = g_WaterRecs[g_WaterFrame][(arg0->tz & 1) * 2 + (arg0->tx & 1)].vals;
     for (i = 0; i < 25; i++) {
-        dst[i] = (src[i] >= D_80128190[0]) ? ov[i] : src[i];
+        dst[i] = (src[i] >= g_WaterSampleLevel[0]) ? ov[i] : src[i];
     }
     arg0->unk44 = dst;
-    D_80127d38++;
-    if (D_80091f90 < D_80127d38) {
-        D_80091f90 = D_80127d38;
+    g_WaterBufUsed++;
+    if (g_WaterBufMax < g_WaterBufUsed) {
+        g_WaterBufMax = g_WaterBufUsed;
     }
 }
 
 ColorRGBA *Water_TileLevel(PatchB8_u3 *arg0) {
-    extern MapState_u3 D_80127990;
-    extern PatchB8_u3 D_80127d40[4];
-    extern s32 D_80128190[1];
+    extern MapState_u3 world_hmap;
+    extern PatchB8_u3 g_WaterTemplates[4];
+    extern s32 g_WaterSampleLevel[1];
 
     u16 tz = arg0->tz;
     u16 tx = arg0->tx;
-    ColorRGBA *src = D_80127d40[(tz & 1) * 2 + (tx & 1)].data;
+    ColorRGBA *src = g_WaterTemplates[(tz & 1) * 2 + (tx & 1)].data;
     s8 *mask;
     s32 i;
 
     if (arg0->flags & 0x40) {
         return src;
     }
-    mask = D_80127990.tiles[D_80127990.map[(s16)tx + (s16)tz * D_80127990.stride] & 0x1FFF].vals;
+    mask = world_hmap.tiles[world_hmap.map[(s16)tx + (s16)tz * world_hmap.stride] & 0x1FFF].vals;
     for (i = 0; i < 25; i++) {
-        if (mask[i] >= D_80128190[0]) {
+        if (mask[i] >= g_WaterSampleLevel[0]) {
             arg0->data[i] = src[i];
         }
     }
@@ -390,9 +390,9 @@ ColorRGBA *Water_TileLevel(PatchB8_u3 *arg0) {
 }
 
 void World_InitTexAnims(s32 arg0) {
-    extern MapState_u4 D_80127990;
-    extern AnimTrack D_80127bc0[16];
-    extern s8 D_80127d00[16];
+    extern MapState_u4 world_hmap;
+    extern AnimTrack g_TexAnims[16];
+    extern s8 g_TexAnimOrder[16];
 
     f32 phase = 0.0f;
     s32 i;
@@ -401,15 +401,15 @@ void World_InitTexAnims(s32 arg0) {
     s8 *q;
 
     if (level_config_get_flag(7) != 0) {
-        D_80127d10 = 0;
+        g_TexAnimCount = 0;
         return;
     }
     i = 15;
-    q = &D_80127d00[i];
+    q = &g_TexAnimOrder[i];
     do {
         *q-- = i--;
     } while (i >= 0);
-    p = (AnimHdr *)((u8 *)D_80127990.data + arg0 * 4);
+    p = (AnimHdr *)((u8 *)world_hmap.data + arg0 * 4);
     i = 0;
     off = arg0 + 3;
     for (; i < 16; i++) {
@@ -418,20 +418,20 @@ void World_InitTexAnims(s32 arg0) {
         if (p->unk0 == 0xFFFF) {
             break;
         }
-        D_80127bc0[i].hdr = p;
-        D_80127bc0[i].phase = phase;
+        g_TexAnims[i].hdr = p;
+        g_TexAnims[i].phase = phase;
         spd = 2.0f;
         if (p->unk8 != 0) {
             spd = (f32)p->unk8;
         }
-        D_80127bc0[i].speed = spd;
+        g_TexAnims[i].speed = spd;
         if (spd > 8.0f) {
-            D_80127bc0[i].speed = 8.0f;
+            g_TexAnims[i].speed = 8.0f;
         }
-        D_80127bc0[i].off = off;
-        D_80127bc0[i].count = p->count;
-        D_80127bc0[i].unk8 = p->unk0;
-        D_80127990.data[p->unk0 * 2] = off | 0x8000;
+        g_TexAnims[i].off = off;
+        g_TexAnims[i].count = p->count;
+        g_TexAnims[i].unk8 = p->unk0;
+        world_hmap.data[p->unk0 * 2] = off | 0x8000;
         for (j = 0; j < p->count; j++) {
             p->entries[(j * 2) | 1] = 0xFFFF;
         }
@@ -439,36 +439,36 @@ void World_InitTexAnims(s32 arg0) {
         p = (AnimHdr *)((u8 *)p + (j * 4 + 0xC));
         phase += 1.0f / 15.0f;
     }
-    D_80127d10 = i;
+    g_TexAnimCount = i;
 }
 
 void World_UpdateTexAnims(f32 arg0) {
-    extern MapState_u5 D_80127990;
-    extern AnimTrack_u5 D_80127bc0[];
-    extern u8 D_80127d00[];
+    extern MapState_u5 world_hmap;
+    extern AnimTrack_u5 g_TexAnims[];
+    extern u8 g_TexAnimOrder[];
 
     u8 moved[4];
     s32 i, count;
-    for (i = 0, count = 0; i < D_80127d10; i++) {
-        AnimTrack_u5 *t = &D_80127bc0[D_80127d00[i]];
+    for (i = 0, count = 0; i < g_TexAnimCount; i++) {
+        AnimTrack_u5 *t = &g_TexAnims[g_TexAnimOrder[i]];
         u16 frame;
 
         t->fC += t->f10 * arg0;
         frame = (t->f4 + ((s32)t->fC % (s32)t->f6)) | 0x8000;
         if (count < 4) {
-            if ((D_80127990.tiles[t->f8].f0 & 0x4000) && (D_80127990.tiles[t->f8].f0 & ~0x4000) != frame) {
+            if ((world_hmap.tiles[t->f8].f0 & 0x4000) && (world_hmap.tiles[t->f8].f0 & ~0x4000) != frame) {
                 moved[count++] = i;
-                D_80127990.tiles[t->f8].f0 = frame;
+                world_hmap.tiles[t->f8].f0 = frame;
             }
         }
     }
 
     for (i = 0; i < count; i++) {
         s32 j;
-        u8 saved = D_80127d00[moved[i]];
-        for (j = moved[i]; j < D_80127d10 - 1; j++) {
-            D_80127d00[j] = D_80127d00[j + 1];
+        u8 saved = g_TexAnimOrder[moved[i]];
+        for (j = moved[i]; j < g_TexAnimCount - 1; j++) {
+            g_TexAnimOrder[j] = g_TexAnimOrder[j + 1];
         }
-        D_80127d00[j] = saved;
+        g_TexAnimOrder[j] = saved;
     }
 }

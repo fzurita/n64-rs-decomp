@@ -117,13 +117,13 @@ typedef struct {
     u8 pad170[0x2A0 - 0x170];
 } CraftSlot_u4;
 
-extern s32 D_80121728;
-extern PadState D_80121758[];
-extern s32 ovl0_D_800fb638;
-extern s32 ovl0_D_800fb630;
-extern s32 ovl0_D_800fe60c;
-extern PlayerView D_801298e8[];
-extern u16 D_8012a130[];
+extern s32 g_GameProgressFlags;
+extern PadState g_PadStates[];
+extern s32 g_t16_laser_params;
+extern s32 g_t16_trail_params;
+extern s32 g_LoopFlags;
+extern PlayerView g_Viewports[];
+extern u16 g_ObjListIds[];
 
 extern void Craft_InitSpeed(void *);
 extern s32 Ctrl_ButtonBitIndex(u16);
@@ -168,20 +168,20 @@ static const char s_ro_glwa[] = "glwa";
 static const char s_ro_trl[] = "trl";
 
 void T16_Init(void *arg0, s32 arg1, s16 arg2) {
-    extern Bind24 ovl0_D_800fda08[];
-    extern s32 ovl0_D_800fda98[][16];
-    extern Craft2A0 D_8012898c[];
+    extern Bind24 g_CtrlBindings[];
+    extern s32 g_CtrlHeldTime[][16];
+    extern Craft2A0 g_PlayerCraftVars[];
 
     f32 var_f30;
     u8 *temp_s0;
 
-    temp_s0 = (u8 *)&D_8012898c[arg1];
+    temp_s0 = (u8 *)&g_PlayerCraftVars[arg1];
     *(s16 *)(temp_s0 + 0x180) = arg2;
     *(s32 *)arg0 = arg1;
     *(s16 *)(temp_s0 + 0xB4) = 7;
     Craft_InitSpeed(temp_s0);
     var_f30 = 80.0f;
-    if (D_80121728 & 0x40) {
+    if (g_GameProgressFlags & 0x40) {
         var_f30 = 40.0f;
     }
     *(f32 *)(temp_s0 + 0xC0) = var_f30;
@@ -222,38 +222,38 @@ void T16_Init(void *arg0, s32 arg1, s16 arg2) {
     *(f32 *)(temp_s0 + 0x168) = 0.5f;
     *(s32 *)(temp_s0 + 0x170) = 0;
     *(f32 *)(temp_s0 + 0x174) = 0.3f;
-    ovl0_D_800fda98[*(s32 *)arg0][Ctrl_ButtonBitIndex(ovl0_D_800fda08[*(s32 *)arg0].f18)] = 0;
+    g_CtrlHeldTime[*(s32 *)arg0][Ctrl_ButtonBitIndex(g_CtrlBindings[*(s32 *)arg0].f18)] = 0;
 }
 
 void T16_Control(CtrlVars *arg0, f32 arg1) {
-    extern CraftSlot D_8012898c[];
-    extern u16 ovl0_D_800fda08[][18];
-    extern f32 ovl0_D_800fda98[][16];
+    extern CraftSlot g_PlayerCraftVars[];
+    extern u16 g_CtrlBindings[][18];
+    extern f32 g_CtrlHeldTime[][16];
 
-    CraftSlot *cv = &D_8012898c[arg0->craft_idx];
+    CraftSlot *cv = &g_PlayerCraftVars[arg0->craft_idx];
     f32 cam_dist;
     f32 zoom;
 
-    if ((*(u16 *)((u8 *)D_8012898c + (u32)(cv->player * sizeof(CraftSlot)) + 0x180) & 1) != 0) {
+    if ((*(u16 *)((u8 *)g_PlayerCraftVars + (u32)(cv->player * sizeof(CraftSlot)) + 0x180) & 1) != 0) {
         f32 target = cv->target_speed;
         cam_dist = 0.375f;
 
-        if (((D_80121758[arg0->craft_idx].buttons & ovl0_D_800fda08[arg0->craft_idx][9]) != 0) &&
-            ((D_80121758[arg0->craft_idx].buttons & ovl0_D_800fda08[arg0->craft_idx][12]) == 0)) {
+        if (((g_PadStates[arg0->craft_idx].buttons & g_CtrlBindings[arg0->craft_idx][9]) != 0) &&
+            ((g_PadStates[arg0->craft_idx].buttons & g_CtrlBindings[arg0->craft_idx][12]) == 0)) {
             target -= 0.3f;
             cam_dist -= 0.375f;
         }
         if (target < 1.875f * arg0->speed_scale) {
             target = 1.875f * arg0->speed_scale;
         }
-        target += ovl0_D_800fda98[arg0->craft_idx][Ctrl_ButtonBitIndex(ovl0_D_800fda08[arg0->craft_idx][12])] * 0.6f;
+        target += g_CtrlHeldTime[arg0->craft_idx][Ctrl_ButtonBitIndex(g_CtrlBindings[arg0->craft_idx][12])] * 0.6f;
         {
-            f32 unused = ovl0_D_800fda98[arg0->craft_idx][Ctrl_ButtonBitIndex(ovl0_D_800fda08[arg0->craft_idx][12])];
+            f32 unused = g_CtrlHeldTime[arg0->craft_idx][Ctrl_ButtonBitIndex(g_CtrlBindings[arg0->craft_idx][12])];
             if (unused > 1.0f) {
                 unused = 1.0f;
             }
         }
-        if ((D_80121758[arg0->craft_idx].buttons & ovl0_D_800fda08[arg0->craft_idx][12]) != 0) {
+        if ((g_PadStates[arg0->craft_idx].buttons & g_CtrlBindings[arg0->craft_idx][12]) != 0) {
             if (craft_contrail_get_prev_trigger(0) == 0) {
                 craft_contrail_set_trigger(0, 1, 0.0f);
             }
@@ -261,8 +261,8 @@ void T16_Control(CtrlVars *arg0, f32 arg1) {
             craft_contrail_set_trigger(0, 1, 0.5f);
         }
 
-        if (((D_80121758[arg0->craft_idx].buttons & ovl0_D_800fda08[arg0->craft_idx][9]) == 0) &&
-            ((D_80121758[arg0->craft_idx].buttons & ovl0_D_800fda08[arg0->craft_idx][12]) == 0) &&
+        if (((g_PadStates[arg0->craft_idx].buttons & g_CtrlBindings[arg0->craft_idx][9]) == 0) &&
+            ((g_PadStates[arg0->craft_idx].buttons & g_CtrlBindings[arg0->craft_idx][12]) == 0) &&
             (cv->speed < 3.0f)) {
             target += 0.3f;
             if (target > 3.0f * arg0->speed_scale) {
@@ -294,19 +294,19 @@ void T16_Control(CtrlVars *arg0, f32 arg1) {
     Craft_Fly(cv, arg1);
     zoom = (cv->speed - 1.875f * arg0->speed_scale) / (4.125f * arg0->speed_scale) + 1.0f;
     cam_dist = 0.375f;
-    Camera_UpdateCraft(arg0->craft_idx, cam_dist, cam_dist, D_8012898c[arg0->craft_idx].orient, zoom, arg1);
+    Camera_UpdateCraft(arg0->craft_idx, cam_dist, cam_dist, g_PlayerCraftVars[arg0->craft_idx].orient, zoom, arg1);
 }
 
 static __inline__ void fire_gun(s32 *arg0, s32 gun) {
-    extern PlayerEntry D_80128988[];
+    extern PlayerEntry g_Players[];
 
     Mat3x4 mat;
     Msg58 msg;
-    CraftSlot_u2 *c = &D_80128988[*arg0].craft;
+    CraftSlot_u2 *c = &g_Players[*arg0].craft;
     u16 id;
 
     hob_inst_get_hardpoint(c->model, "a_b", gun & 1, &mat, 0, 0);
-    id = weapon_fire_projectile(0, c->obj_id, &mat, &ovl0_D_800fb638, 1, 12.5f, c->damage_scale);
+    id = weapon_fire_projectile(0, c->obj_id, &mat, &g_t16_laser_params, 1, 12.5f, c->damage_scale);
     msg.f0 = 1;
     msg.f18 = 0.7f;
     actor_send_msg(id, 10, &msg);
@@ -314,24 +314,24 @@ static __inline__ void fire_gun(s32 *arg0, s32 gun) {
 }
 
 void T16_Update(s32 *arg0, f32 arg1) {
-    extern u16 ovl0_D_800fda08[][18];
-    extern PlayerEntry D_80128988[];
+    extern u16 g_CtrlBindings[][18];
+    extern PlayerEntry g_Players[];
 
     u16 target;
-    CraftSlot_u2 *cv = &D_80128988[*arg0].craft;
+    CraftSlot_u2 *cv = &g_Players[*arg0].craft;
 
-    if ((D_80128988[cv->player].craft.status_flags & 1) != 0) {
+    if ((g_Players[cv->player].craft.status_flags & 1) != 0) {
         if (cv->refire_timer > 0.0f) {
             cv->refire_timer -= arg1;
-        } else if ((D_80121758[*arg0].buttons & ovl0_D_800fda08[*arg0][13]) != 0) {
+        } else if ((g_PadStates[*arg0].buttons & g_CtrlBindings[*arg0][13]) != 0) {
             cv->refire_timer += cv->refire_delay;
             fire_gun(arg0, cv->gun_idx);
             cv->gun_idx ^= 1;
         }
-        if (hud_target_update(0, arg1, cv->body, cv->model, D_80121758[*arg0].buttons & ovl0_D_800fda08[*arg0][14], &target, cv->obj_id) != 0) {
+        if (hud_target_update(0, arg1, cv->body, cv->model, g_PadStates[*arg0].buttons & g_CtrlBindings[*arg0][14], &target, cv->obj_id) != 0) {
             hud_target_fire(0, cv->obj_id, cv->body, cv->model, cv->secondary_type, cv->gun_idx, target);
         }
-        if ((D_80121758[*arg0].buttons & ovl0_D_800fda08[*arg0][15]) != 0) {
+        if ((g_PadStates[*arg0].buttons & g_CtrlBindings[*arg0][15]) != 0) {
             cv->gun_idx = 0;
             cv->fire_mode = (cv->fire_mode + 1) & 3;
         }
@@ -340,12 +340,12 @@ void T16_Update(s32 *arg0, f32 arg1) {
 }
 
 s32 T16_Handler(GameObj *arg0, u16 arg1, void *arg2) {
-    extern PlayerEntry_u3 D_80128988[];
+    extern PlayerEntry_u3 g_Players[];
 
     s32 *vars = arg0->vars;
     CraftSlot_u3 *cv;
 
-    if (arg1 != 2 && (ovl0_D_800fe60c & 4) != 0) {
+    if (arg1 != 2 && (g_LoopFlags & 4) != 0) {
         return 1;
     }
     switch (arg1) {
@@ -356,13 +356,13 @@ s32 T16_Handler(GameObj *arg0, u16 arg1, void *arg2) {
 
             vars = (s32 *)heap_alloc(8, 0);
             arg0->vars = vars;
-            cv = &D_80128988[(s32)params[0]].craft;
+            cv = &g_Players[(s32)params[0]].craft;
             cv->inst = hob_inst_create("t16");
             cv->obj_id = arg0->id;
             arg0->inst = cv->inst;
             arg0->frame = cv->body;
             if (params[0] >= 0.0f) {
-                D_80128988[(s32)params[0]].player_obj_id = arg0->id;
+                g_Players[(s32)params[0]].player_obj_id = arg0->id;
                 cv->player = (s32)params[0];
                 status = 1;
             } else {
@@ -371,9 +371,9 @@ s32 T16_Handler(GameObj *arg0, u16 arg1, void *arg2) {
             Craft_PlaceAtStart(cv, NULL);
             T16_Init(vars, (s32)params[0], status);
             cv->secondary_type = hud_target_craft_state(0);
-            Trails_Create(cv, 0, &ovl0_D_800fb630);
-            actor_list_add(D_8012a130[1], arg0);
-            actor_list_add(D_8012a130[14], arg0);
+            Trails_Create(cv, 0, &g_t16_trail_params);
+            actor_list_add(g_ObjListIds[1], arg0);
+            actor_list_add(g_ObjListIds[14], arg0);
             cv->shadow = shadow_mesh_alloc(0.25f, 0.25f, 6);
             sound_params[0] = arg0->id;
             sound_params[1] = cv->craft_type;
@@ -382,7 +382,7 @@ s32 T16_Handler(GameObj *arg0, u16 arg1, void *arg2) {
             break;
         }
         case 12:
-            cv = &D_80128988[*vars].craft;
+            cv = &g_Players[*vars].craft;
             cv->invuln_timer = 2.0f;
             cv->status_flags = (cv->status_flags & ~0x20) | 0x40;
             Craft_PlaceAtStart(cv, cv->body);
@@ -391,7 +391,7 @@ s32 T16_Handler(GameObj *arg0, u16 arg1, void *arg2) {
             craft_contrail_reset(0);
             break;
         case 2:
-            cv = &D_80128988[*vars].craft;
+            cv = &g_Players[*vars].craft;
             Craft_StopForceEffects(cv);
             Craft_FreeAttached(cv);
             heap_free(cv->shadow);
@@ -405,7 +405,7 @@ s32 T16_Handler(GameObj *arg0, u16 arg1, void *arg2) {
             break;
         case 5: {
             HitMsg *hit = (HitMsg *)arg2;
-            Craft_OnHit(&D_80128988[*vars].craft, hit);
+            Craft_OnHit(&g_Players[*vars].craft, hit);
             if (hit->source_id != 0xFFFF) {
                 actor_destroy(hit->source_id);
             }
@@ -413,10 +413,10 @@ s32 T16_Handler(GameObj *arg0, u16 arg1, void *arg2) {
         }
         case 4: {
             DrawArgs *da = (DrawArgs *)arg2;
-            cv = &D_80128988[*vars].craft;
+            cv = &g_Players[*vars].craft;
             hob_inst_release_slot(cv->inst);
             if ((cv->status_flags & 0x100) == 0) {
-                if (D_801298e8[cv->player].cam->mode != 3) {
+                if (g_Viewports[cv->player].cam->mode != 3) {
                     Model_Draw(da->view, cv->inst, cv->body, 1.0f);
                     if ((cv->status_flags & 0x80) == 0) {
                         shadow_mesh_submit(da->draw_list, da->view, cv->body, cv->shadow);
@@ -431,15 +431,15 @@ s32 T16_Handler(GameObj *arg0, u16 arg1, void *arg2) {
 }
 
 void T16_FireLasers(s32 *arg0, s32 arg1) {
-    extern CraftSlot_u4 D_8012898c[];
+    extern CraftSlot_u4 g_PlayerCraftVars[];
 
     Mat3x4 mat;
     Msg58 msg;
-    CraftSlot_u4 *c = &D_8012898c[*arg0];
+    CraftSlot_u4 *c = &g_PlayerCraftVars[*arg0];
     u16 id;
 
     hob_inst_get_hardpoint(c->model, "a_b", arg1 & 1, &mat, 0, 0);
-    id = weapon_fire_projectile(0, c->obj_id, &mat, &ovl0_D_800fb638, 1, 12.5f, c->speed);
+    id = weapon_fire_projectile(0, c->obj_id, &mat, &g_t16_laser_params, 1, 12.5f, c->speed);
     msg.f0 = 1;
     msg.f18 = 0.7f;
     actor_send_msg(id, 10, &msg);

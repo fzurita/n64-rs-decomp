@@ -149,10 +149,10 @@ typedef struct {
     u8 pad3;
 } ContactMsg;
 
-extern s32 D_801288b4;
-extern s32 D_80128c28;
-extern u8 ovl0_D_800fc1f0[];
-extern u16 D_8012a130[];
+extern s32 g_Difficulty;
+extern s32 g_HeightCache;
+extern u8 g_probedroid_lod_dist[];
+extern u16 g_ObjListIds[];
 
 extern s32 Ai_InitHealth();
 extern void Ai_SetMode();
@@ -241,10 +241,10 @@ void ProbeDroid_OnAiReset(void *arg0) {
     *(f32 *)(temp_s1 + 0x58) = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) * 0.03125f)) + 1.0);
     temp_s0 = *(u8 **)(temp_s1 + 0x34);
     Ai_InitHealth(*(s32 *)(temp_s1 + 0x38), temp_s0 + 0x6C, temp_s0);
-    temp_v0 = (u8 *)((s32)D_801288b4 * 4 + (u32)temp_s0);
+    temp_v0 = (u8 *)((s32)g_Difficulty * 4 + (u32)temp_s0);
     ai_target_cone_init(*(s32 *)(temp_s1 + 0x38), *(s32 *)(temp_v0 + 0xA0), *(s32 *)(temp_v0 + 0xA4), *(s32 *)(temp_v0 + 0xA8), *(f32 *)(temp_v0 + 0xAC));
     Ai_SetMode(*(s32 *)(temp_s1 + 0x38), *(s32 *)(temp_s0 + 0x90));
-    ai_set_weapon_slot(*(s32 *)(temp_s1 + 0x38), *(s32 *)(temp_s0 + 0xB0), *(s32 *)(temp_s0 + 0xB4), *(s32 *)(temp_s0 + 0xB8), *(f32 *)(temp_s0 + 0xBC), &ProbeDroid_FollowLeader, 0, 10.0f, 15.0f, *(f32 *)((u8 *)((s32)D_801288b4 * 4 + (u32)temp_s0) + 0xC0));
+    ai_set_weapon_slot(*(s32 *)(temp_s1 + 0x38), *(s32 *)(temp_s0 + 0xB0), *(s32 *)(temp_s0 + 0xB4), *(s32 *)(temp_s0 + 0xB8), *(f32 *)(temp_s0 + 0xBC), &ProbeDroid_FollowLeader, 0, 10.0f, 15.0f, *(f32 *)((u8 *)((s32)g_Difficulty * 4 + (u32)temp_s0) + 0xC0));
     ai_set_weapon_rate_scale(*(s32 *)(temp_s1 + 0x38), *(s32 *)(temp_s0 + 0xC4));
 }
 
@@ -412,11 +412,11 @@ void ProbeDroid_UpdateMove(ProbeObj *arg0, f32 arg1) {
                 arg0->unk3C = 0;
             }
         } else {
-            f = World_GetHeight(arg0->pos.x, arg0->pos.z, &D_80128c28, NULL);
+            f = World_GetHeight(arg0->pos.x, arg0->pos.z, &g_HeightCache, NULL);
             if (f < arg0->pos.y) {
                 arg0->unkE1 = 2;
                 arg0->pos.y = f;
-                arg0->state = (World_GetSurfaceType(arg0->pos.x, arg0->pos.z, &D_80128c28) == 0) ? 4 : 5;
+                arg0->state = (World_GetSurfaceType(arg0->pos.x, arg0->pos.z, &g_HeightCache) == 0) ? 4 : 5;
                 if (arg0->unk3C != 0) {
                     heap_free(arg0->unk3C);
                     arg0->unk3C = 0;
@@ -446,7 +446,7 @@ s32 ProbeDroid_Handler(GameObj *obj, s16 msg, void *data) {
         obj->data = droid;
         droid->actor = a;
         droid->inst = hob_inst_create("probe_droid");
-        droid->inst->lodDist = ovl0_D_800fc1f0;
+        droid->inst->lodDist = g_probedroid_lod_dist;
         pose_set_euler(droid, a->euler.x, a->euler.y, a->euler.z);
         droid->pos = a->pos;
         droid->vel.z = 0.0001f;
@@ -462,14 +462,14 @@ s32 ProbeDroid_Handler(GameObj *obj, s16 msg, void *data) {
         pose_to_mtx34_scaled(droid->inst->nodes, droid, droid->scale);
         obj->frame = droid;
         obj->inst = droid->inst;
-        droid->sideNode = actor_list_add(D_8012a130[a->side == 1 ? 5 : 0], obj);
+        droid->sideNode = actor_list_add(g_ObjListIds[a->side == 1 ? 5 : 0], obj);
         if (a->inRadarList != 0) {
-            droid->radarNode = actor_list_add(D_8012a130[a->side == 1 ? 13 : 12], obj);
+            droid->radarNode = actor_list_add(g_ObjListIds[a->side == 1 ? 13 : 12], obj);
         } else {
             droid->radarNode = 0xFFFF;
         }
-        droid->objNode = actor_list_add(D_8012a130[14], obj);
-        droid->targetNode = actor_list_add(D_8012a130[a->side == 1 ? 25 : 24], obj);
+        droid->objNode = actor_list_add(g_ObjListIds[14], obj);
+        droid->targetNode = actor_list_add(g_ObjListIds[a->side == 1 ? 25 : 24], obj);
         droid->bobStep = 0.0f;
         droid->farTicks = 0;
         droid->bob = 1.0f;
@@ -528,7 +528,7 @@ s32 ProbeDroid_Handler(GameObj *obj, s16 msg, void *data) {
             if (droid->humTimer <= 0.0f) {
                 u16 player;
                 droid->humTimer = 5.0f;
-                player = actor_list_iter_begin(D_8012a130[1], NULL);
+                player = actor_list_iter_begin(g_ObjListIds[1], NULL);
                 if (player != 0xFFFF) {
                     Vec3f *pf = Obj_GetFrame(player);
                     Vec3f d;
@@ -655,7 +655,7 @@ s32 ProbeDroid_Handler(GameObj *obj, s16 msg, void *data) {
             ion_spark_spawn(&droid->pos, 0.5f);
             sndAddEmitter(0, &droid->pos, &droid->vel, 24.0f, 0.6f, 0, 0x4E, 0x7D, 0x50);
             {
-                s32 *hp = (s32 *)((u32)(D_801288b4 << 2) + (u32)droid->actor) + (0x6C / 4);
+                s32 *hp = (s32 *)((u32)(g_Difficulty << 2) + (u32)droid->actor) + (0x6C / 4);
                 if (*hp > 0) {
                     *hp = 0;
                 actor_list_remove(droid->objNode, obj);
@@ -664,7 +664,7 @@ s32 ProbeDroid_Handler(GameObj *obj, s16 msg, void *data) {
                 if (droid->radarNode != 0xFFFF) {
                     actor_list_remove(droid->radarNode, obj);
                 }
-                actor_list_add(D_8012a130[10], obj);
+                actor_list_add(g_ObjListIds[10], obj);
                 Actor_ApplyFlags(droid->actor->destroyed_78, droid->actor->destroyed_7C,
                               droid->actor->destroyed_70, droid->actor->destroyed_74,
                               droid->actor->destroyed_80, droid->actor->destroyed_84);
@@ -746,7 +746,7 @@ s32 ProbeDroid_Handler(GameObj *obj, s16 msg, void *data) {
                 if (droid->radarNode != 0xFFFF) {
                     actor_list_remove(droid->radarNode, obj);
                 }
-                actor_list_add(D_8012a130[10], obj);
+                actor_list_add(g_ObjListIds[10], obj);
                 Actor_ApplyFlags(droid->actor->destroyed_78, droid->actor->destroyed_7C,
                               droid->actor->destroyed_70, droid->actor->destroyed_74,
                               droid->actor->destroyed_80, droid->actor->destroyed_84);

@@ -12,8 +12,8 @@ typedef struct {
     u8 thread[0x1B0];
 } TimerCtx;
 
-extern TimerCtx D_801044d0;
-extern s32 D_80104500;
+extern TimerCtx g_timer_thread_ctx;
+extern s32 g_timer_thread_mq;
 
 extern void *heap_alloc(s32, s32);
 extern void osCreateMesgQueue(void *, void *, s32);
@@ -26,20 +26,20 @@ void timer_thread_entry(void);
 
 void timer_thread_start(s32 arg0, u32 arg1) {
     u32 ticks;
-    osCreateMesgQueue(&D_801044d0.mq, &D_801044d0.msgbuf, 2);
-    D_801044d0.stack = heap_alloc(0x2000, 0x80);
-    osCreateThread(&D_801044d0.thread, 0, timer_thread_entry, NULL, (u8 *)D_801044d0.stack + 0x400, 0x14);
-    osStartThread(&D_801044d0.thread);
+    osCreateMesgQueue(&g_timer_thread_ctx.mq, &g_timer_thread_ctx.msgbuf, 2);
+    g_timer_thread_ctx.stack = heap_alloc(0x2000, 0x80);
+    osCreateThread(&g_timer_thread_ctx.thread, 0, timer_thread_entry, NULL, (u8 *)g_timer_thread_ctx.stack + 0x400, 0x14);
+    osStartThread(&g_timer_thread_ctx.thread);
     ticks = arg1 * 0xB71B;
-    D_801044d0.f0 = arg0;
-    D_801044d0.interval = ticks;
-    osSetTimer(&D_801044d0.timer, 0, (u64)ticks, &D_801044d0.mq, NULL);
+    g_timer_thread_ctx.f0 = arg0;
+    g_timer_thread_ctx.interval = ticks;
+    osSetTimer(&g_timer_thread_ctx.timer, 0, (u64)ticks, &g_timer_thread_ctx.mq, NULL);
 }
 
 void timer_thread_entry(void) {
     do {
-        osRecvMesg(&D_80104500, 0, 1);
+        osRecvMesg(&g_timer_thread_mq, 0, 1);
         osYieldThread();
-        (*(s32 (**)())((s8 *)(&D_80104500) + (-0x30)))();
+        (*(s32 (**)())((s8 *)(&g_timer_thread_mq) + (-0x30)))();
     } while (1);
 }

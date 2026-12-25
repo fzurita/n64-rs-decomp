@@ -232,14 +232,14 @@ extern u8 msx_synthInfo_voiceNum;
 extern u32 cached_block_stride;
 extern SYNTHMasterFader_n64 msx_synthMasterFader[32];
 extern u8 synth_voices_block_table[38];
-extern u8 D_80138f11;
+extern u8 g_sndMonoOutput;
 extern u8 msx_synthIdleWaitActive;
 extern s16 synthGlobalVariable[16];
 extern s32 mix_tscale_den_w;
 extern u8 cast_walk_enable_latch;
 extern u8 sndActive;
 extern s32 mix_tscale_num_w;
-extern u32 D_801353a8;
+extern u32 msx_synth_default_rate;
 extern u32 synthMidiTime[9];
 
 extern void inpSetMidiLastNote(u8 midi, u8 midiSet, u8 key);
@@ -671,7 +671,7 @@ void HandleVoices(void) {
             if (s->section != 0xFF) {
                 vol = (vol >> 7) * synth_voices_block_table[s->section];
             }
-            if (D_80138f11 == 0) {
+            if (g_sndMonoOutput == 0) {
                 if (midi != INVALID_IDX_U8) {
                     vol = (vol >> 7) * (inpGetVolume(s) >> 7);
                     if (pan != 0x800000) {
@@ -1119,9 +1119,9 @@ void synthInit(u32 mixFrq) {
 
     s32 i;
     mix_tscale_den_w = mixFrq;
-    D_801353a8 = 0x2800;
+    msx_synth_default_rate = 0x2800;
     msx_synthTrackTime[8] = 0x1800;
-    D_80138f11 = 0;
+    g_sndMonoOutput = 0;
     for (i = 0; i < 32; ++i) {
         synthVoice[i].id = INVALID_HANDLE_U32;
         synthVoice[i].addr = 0;

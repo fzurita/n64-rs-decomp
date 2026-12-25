@@ -1,4 +1,4 @@
-/* @rodata_f32 0x3f4ccccd=ovl0_D_800994a4 */
+/* @rodata_f32 0x3f4ccccd=k_nondest_hit_snd_min_dist */
 typedef unsigned char u8;
 typedef signed char s8;
 typedef unsigned short u16;
@@ -94,7 +94,7 @@ extern void Sfx_FreeGlows(u8 *, ModelObj *);
 extern void Sfx_AnimateGlows(u8 *, ModelObj *, s32);
 extern void weapon_hit_fx_spawn(void *);
 extern void sndAddEmitter(s32, void *, void *, f32, f32, s32, s32, s32, s32);
-extern ObjLists D_8012a130;
+extern ObjLists g_ObjListIds;
 
 s32 NonDestructible_Handler_ovl0(ObjNode *arg0, u16 arg1, void *arg2) {
     NonDest *s1 = arg0->f4;
@@ -129,20 +129,20 @@ s32 NonDestructible_Handler_ovl0(ObjNode *arg0, u16 arg1, void *arg2) {
             maxScale = s1->f34->f28.x;
         }
         s1->f38 = s1->f0->f0->f44 * maxScale;
-        actor_list_add(D_8012a130.f1C, arg0);
+        actor_list_add(g_ObjListIds.f1C, arg0);
         if (def->f0 != 0x4F) {
             arg0->f14 |= 0x100;
             s1->f3E = 0;
             if (def->f70 == 0) {
-                actor_list_add(D_8012a130.f2A, arg0);
+                actor_list_add(g_ObjListIds.f2A, arg0);
             }
-            actor_list_add(D_8012a130.f14, arg0);
+            actor_list_add(g_ObjListIds.f14, arg0);
         } else {
             s1->f3E = 1;
             if (def->f70 == 0) {
-                actor_list_add(D_8012a130.f26, arg0);
+                actor_list_add(g_ObjListIds.f26, arg0);
             }
-            actor_list_add(D_8012a130.fC, arg0);
+            actor_list_add(g_ObjListIds.fC, arg0);
         }
         Sfx_AttachCraftGlows(&s1->f40, s1->f0);
         s1->f3F = 1;

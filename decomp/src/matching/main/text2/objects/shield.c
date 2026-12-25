@@ -243,12 +243,12 @@ typedef struct {
     WorldHit *hit;
 } ObjHitMsg;
 
-extern f32 D_80093f80;
-extern s32 D_80093f84;
-extern s32 D_80093f88;
-extern s32 D_80128c30[];
-extern u8 D_80129470[];
-extern u16 D_8012a130[];
+extern f32 k_shield_ripple_threshold;
+extern s32 k_shield_hit_color_red;
+extern s32 k_shield_hit_color_green;
+extern s32 g_GameCounters[];
+extern u8 g_ScriptFlags[];
+extern u16 g_ObjListIds[];
 
 extern void sincos_rotate_buffer_apply(Mat43 *, f32);
 extern void rot_matrix_angle_neg_call(Mat43 *, f32);
@@ -480,7 +480,7 @@ s32 Shield_Handler(GameObj *obj, u16 msg, void *data) {
     extern void pose_to_mtx34_scaled(Mat34 *, ObjFrame *, f32);
     extern void ion_flash_spawn(void *, f32, f32, void *);
     extern void sndAddEmitter(s32, Vec3 *, Vec3 *, f32, f32, s32, s32, s32, s32);
-    extern u8 *D_8012b510;
+    extern u8 *shield_col;
 
     ShieldVars *shield = (ShieldVars *)obj->data;
     ShieldActor *a;
@@ -513,7 +513,7 @@ s32 Shield_Handler(GameObj *obj, u16 msg, void *data) {
         shield->inst->def->radiusSq = 1.0f;
         shield->inst->def->center.x = shield->inst->def->center.y = shield->inst->def->center.z = 0.0f;
         rip = Shield_FxFindFree(&shield->fx);
-        Shield_FxStartRipple(rip, D_8012b510 + 0x18, 1);
+        Shield_FxStartRipple(rip, shield_col + 0x18, 1);
         rip->threshold = 40000.0f;
         rip->dir[0] = 0x100;
         rip->dir[2] = 0;
@@ -527,8 +527,8 @@ s32 Shield_Handler(GameObj *obj, u16 msg, void *data) {
         shield->scale.x = (1.0f / shield->inst->def->radius) * a->scale.x;
         shield->radius = shield->inst->def->sphereScale * shield->actor->scale.x;
         pose_to_mtx34_scaled(&shield->inst->local, &shield->body.frame, shield->scale.x);
-        actor_list_add(D_8012a130[6], obj);
-        actor_list_add(D_8012a130[14], obj);
+        actor_list_add(g_ObjListIds[6], obj);
+        actor_list_add(g_ObjListIds[14], obj);
         break;
     }
     case 2:
@@ -555,17 +555,17 @@ s32 Shield_Handler(GameObj *obj, u16 msg, void *data) {
                 }
             }
             a = shield->actor;
-            if (a->flag != 0 && D_80129470[a->flag - 1] == a->flagValue) {
+            if (a->flag != 0 && g_ScriptFlags[a->flag - 1] == a->flagValue) {
                 shield->state = 1;
             }
-            if (a->counter != 0 && D_80128c30[a->counter - 1] >= a->counterValue) {
+            if (a->counter != 0 && g_GameCounters[a->counter - 1] >= a->counterValue) {
                 shield->state = 1;
             }
             shield->timer -= dt;
             if (shield->timer < 0.0f) {
                 rip = Shield_FxFindFree(&shield->fx);
                 if (rip != NULL) {
-                    Shield_FxStartRipple(rip, D_8012b510, 3);
+                    Shield_FxStartRipple(rip, shield_col, 3);
                     rip->threshold = 40000.0f;
                     rip->spin.y = (f32)(0xB4 - (Rand_Next() % 0x168));
                     if (fabs((f64)rip->spin.y) < 90.0) {
@@ -583,7 +583,7 @@ s32 Shield_Handler(GameObj *obj, u16 msg, void *data) {
             }
             rip = Shield_FxFindFree(&shield->fx);
             if (rip != NULL) {
-                Shield_FxStartRipple(rip, D_8012b510 + 0x18, 1);
+                Shield_FxStartRipple(rip, shield_col + 0x18, 1);
                 rip->dir[2] = 0;
                 rip->dir[0] = 0;
                 rip->dir[1] = -256;
@@ -645,11 +645,11 @@ s32 Shield_Handler(GameObj *obj, u16 msg, void *data) {
             case 3:
             case 5:
             case 6:
-                color = &D_80093f84;
+                color = &k_shield_hit_color_red;
                 break;
             case 2:
             case 4:
-                color = &D_80093f88;
+                color = &k_shield_hit_color_green;
                 i = 0xE;
                 break;
             default:
@@ -666,8 +666,8 @@ s32 Shield_Handler(GameObj *obj, u16 msg, void *data) {
                     hal_MtxInverse(&inv, &shield->inst->local);
                     hal_MtxRotateVector(&inv, (u8 *)hit->pos + 0xC, &dir);
                     hal_VecNormalize(&dir);
-                    Shield_FxStartRipple(rip, D_8012b510 + i * 4, 1);
-                    rip->threshold = D_80093f80;
+                    Shield_FxStartRipple(rip, shield_col + i * 4, 1);
+                    rip->threshold = k_shield_ripple_threshold;
                     rip->dir[0] = (s16)(s32)(dir.x * -256.0f);
                     rip->dir[1] = (s16)(s32)(dir.y * -256.0f);
                     rip->dir[2] = (s16)(s32)(dir.z * -256.0f);
@@ -732,7 +732,7 @@ s32 Shield_FxHandler(GameObj_u4 *obj, u16 msg, void *data) {
     extern void pose_to_mtx34_scaled(Mtx *, Frame *, f32);
     extern void ion_flash_spawn(WorldHit *, f32, f32, void *);
     extern void sndAddEmitter(void *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
-    extern u8 *D_8012b510;
+    extern u8 *shield_col;
 
     ShieldVars_u4 *shield = obj->data;
 
@@ -771,8 +771,8 @@ s32 Shield_FxHandler(GameObj_u4 *obj, u16 msg, void *data) {
             if ((((u32)shield) << 1) & 1U) { f32 a = shield->scale.x; f32 b = shield->scale.y; sz = a + a; shield->scale.x = sz + b; }
             shield->radius = shield->inst->def->sphereScale * big;
         }
-        actor_list_add(D_8012a130[6], obj);
-        actor_list_add(D_8012a130[14], obj);
+        actor_list_add(g_ObjListIds[6], obj);
+        actor_list_add(g_ObjListIds[14], obj);
         shield->parent = d->parent;
         parent = Obj_GetFrame(d->parent);
         pose_to_mtx34_scaled(&pm, &parent->frame, 1.0f);
@@ -843,11 +843,11 @@ s32 Shield_FxHandler(GameObj_u4 *obj, u16 msg, void *data) {
                 case 3:
                 case 5:
                 case 6:
-                    color = &D_80093f84;
+                    color = &k_shield_hit_color_red;
                     break;
                 case 2:
                 case 4:
-                    color = &D_80093f88;
+                    color = &k_shield_hit_color_green;
                     palIdx = 0xE;
                     break;
                 default:
@@ -863,8 +863,8 @@ s32 Shield_FxHandler(GameObj_u4 *obj, u16 msg, void *data) {
                     hal_MtxInverse(&inv, &shield->inst->local);
                     hal_MtxRotateVector(&inv, &hit->hit->normal, &dir);
                     hal_VecNormalize(&dir);
-                    start_ripple(rip, D_8012b510 + palIdx * 4, 1);
-                    rip->threshold = D_80093f80;
+                    start_ripple(rip, shield_col + palIdx * 4, 1);
+                    rip->threshold = k_shield_ripple_threshold;
                     rip->dir[0] = (s16)(s32)(dir.x * -256.0f);
                     rip->dir[1] = (s16)(s32)(dir.y * -256.0f);
                     rip->dir[2] = (s16)(s32)(dir.z * -256.0f);
@@ -883,7 +883,7 @@ s32 Shield_FxHandler(GameObj_u4 *obj, u16 msg, void *data) {
 }
 
 void Shield_LoadPalette(void) {
-    extern s32 D_8012b510;
+    extern s32 shield_col;
 
-    D_8012b510 = asset_load_file("shield_PAL");
+    shield_col = asset_load_file("shield_PAL");
 }

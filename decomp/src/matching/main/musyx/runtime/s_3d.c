@@ -68,9 +68,9 @@ extern u8 startListNumnum;
 extern BfnRunList runList[32];
 extern u8 runListNum;
 extern F5_PTR_CELL(BfnSndEmitter) s3dEmitterRoot;
-extern u8 D_80095660;
-extern s32 D_80139b48;
-extern s32 D_80139b44;
+extern u8 g_musyx_snd_active;
+extern s32 s3dListenerRoot_raw;
+extern s32 s3dEmitterRoot_raw;
 
 extern float sqrtf(float);
 extern void salApplyMatrix(SND_FMATRIX *mat, SND_FVECTOR *in, SND_FVECTOR *out);
@@ -698,7 +698,7 @@ s32 sndRemoveEmitter(void *arg0) {
     void **temp_v1_2;
     void *temp_v1;
 
-    if (D_80095660 != 0) {
+    if (g_musyx_snd_active != 0) {
         hwDisableIrq();
         temp_v1 = (*(s32 **)(arg0));
         if (temp_v1 != NULL) {
@@ -708,7 +708,7 @@ s32 sndRemoveEmitter(void *arg0) {
         if (temp_v1_2 != NULL) {
             *temp_v1_2 = (*(s32 **)(arg0));
         } else {
-            D_80139b48 = (s32) (*(s32 **)(arg0));
+            s3dListenerRoot_raw = (s32) (*(s32 **)(arg0));
         }
         hwEnableIrq();
         return 1;
@@ -727,7 +727,7 @@ s32 sndEmitterVoiceID(void *arg0) {
     s32 var_s0;
 
     var_s0 = -1;
-    if (D_80095660 != 0) {
+    if (g_musyx_snd_active != 0) {
         hwDisableIrq();
         if ((*(s32 *)((s8 *)(arg0) + (8))) & 0x10000) {
             var_s0 = (*(s32 *)((s8 *)(arg0) + (0x34)));
@@ -866,7 +866,7 @@ s32 _sndRemoveEmitter(void *arg0) {
     void **temp_v1_2;
     void *temp_v1;
 
-    if (D_80095660 != 0) {
+    if (g_musyx_snd_active != 0) {
         hwDisableIrq();
         temp_v1 = (*(s32 **)(arg0));
         if (temp_v1 != NULL) {
@@ -876,7 +876,7 @@ s32 _sndRemoveEmitter(void *arg0) {
         if (temp_v1_2 != NULL) {
             *temp_v1_2 = (*(s32 **)(arg0));
         } else {
-            D_80139b44 = (s32) (*(s32 **)(arg0));
+            s3dEmitterRoot_raw = (s32) (*(s32 **)(arg0));
         }
         temp_a0 = (*(s32 *)((s8 *)(arg0) + (0x34)));
         (*(s32 *)((s8 *)(arg0) + (8))) = (s32) (*(u16 *)((s8 *)(arg0) + (0xA)));
@@ -1030,8 +1030,8 @@ void streamKillAll(void) {
 }
 
 void s3dInit(void) {
-    D_80139b44 = 0;
-    D_80139b48 = 0;
+    s3dEmitterRoot_raw = 0;
+    s3dListenerRoot_raw = 0;
 }
 
 void s3dExit(void) {

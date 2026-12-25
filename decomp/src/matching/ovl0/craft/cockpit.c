@@ -450,47 +450,47 @@ typedef struct {
     f32 max;
 } CraftShield;
 
-extern u16 ovl0_D_800fb2ac[];
-extern u16 ovl0_D_800fb2c8[];
-extern u16 ovl0_D_800fb2e4[];
-extern u16 ovl0_D_800fb300[];
-extern u16 ovl0_D_800fd3a0[13][20];
-extern u16 ovl0_D_800fd5b0[13][20];
-extern f32 ovl0_D_800fd380;
-extern f32 ovl0_D_800fd384;
-extern f32 ovl0_D_800fd388;
-extern f32 ovl0_D_800fd38c;
-extern Vec3f D_801288b8;
-extern s32 ovl0_D_800fb270[];
-extern s32 ovl0_D_800fb288[];
-extern f32 ovl0_D_800fb2a0;
-extern s32 ovl0_D_800fb2a4;
-extern u8 ovl0_D_800fb2a8;
-extern s32 ovl0_D_800fe610;
-extern CamState *D_801298ec;
-extern f32 ovl0_D_800fd390;
-extern f32 ovl0_D_800fd394;
-extern f32 ovl0_D_800fd9cc;
-extern f32 ovl0_D_800fd85c;
-extern f32 ovl0_D_800fd860;
-extern s32 D_80121740;
-extern NodeList *D_801281a8;
-extern s32 D_80128c30[];
-extern u8 D_80129470[];
-extern WorldBounds D_80127990;
-extern s32 ovl0_D_800fe60c;
-extern CamState_u9 D_801295f8[];
-extern Vec3fSlot D_80128c0c[];
-extern s32 ovl0_D_800fe5d0;
-extern u8 ovl0_D_800fe608;
-extern u8 D_80129408;
-extern s32 D_801288b4;
-extern u8 ovl0_D_800fb2a9;
-extern u16 D_80121758[][3];
-extern u16 ovl0_D_800fdb98[];
-extern s32 D_801216e8;
-extern u8 D_801294f6;
-extern u16 D_8012a14e;
+extern u16 g_craft_rumble_duration[];
+extern u16 g_craft_rumble_step_count[];
+extern u16 g_craft_rumble_on_pulse[];
+extern u16 g_craft_rumble_off_pulse[];
+extern u16 g_CraftRumbleOnTable[13][20];
+extern u16 g_CraftRumbleOffTable[13][20];
+extern f32 g_LevelMinX;
+extern f32 g_LevelMaxX;
+extern f32 g_LevelMinZ;
+extern f32 g_LevelMaxZ;
+extern Vec3f g_LevelCentre;
+extern s32 g_HitLines[];
+extern s32 g_HitLines15[];
+extern f32 g_WarningTimer;
+extern s32 g_LastPilotLine;
+extern u8 g_RegenEnabled;
+extern s32 g_LoopMode;
+extern CamState *g_ViewCamera;
+extern f32 g_CraftMinY;
+extern f32 g_CraftMaxY;
+extern f32 g_CtrlAxesPlayer0Y;
+extern f32 g_GroundPitchBlend;
+extern f32 g_GroundRollBlend;
+extern s32 g_CurrentLevelId;
+extern NodeList *g_TrigGrid;
+extern s32 g_GameCounters[];
+extern u8 g_ScriptFlags[];
+extern WorldBounds world_hmap;
+extern s32 g_LoopFlags;
+extern CamState_u9 g_TrackCameraDeath[];
+extern Vec3fSlot g_PlayerEulerAngles[];
+extern s32 g_LoopEvents;
+extern u8 g_CurPlayer;
+extern u8 g_PlayerDying;
+extern s32 g_Difficulty;
+extern u8 g_AutoPitchActive;
+extern u16 g_PadStates[][3];
+extern u16 g_CtrlKeyLatch_ovl0[];
+extern s32 g_SavedCheatFlags;
+extern u8 g_MissionOver;
+extern u16 g_ObjListWingmen;
 
 extern void pad_controllers_reset_all(void);
 extern void pad_record_flags_clear_by_channel(u8);
@@ -539,7 +539,7 @@ extern void Cockpit_HitShake(void *, Vec3 *, f32);
 extern void SongMgr_Stub2(s32, s32);
 
 void craft_rumble_effects_init(ObjF6D0 *arg0) {
-    extern EntryC ovl0_D_800fd7c0[13];
+    extern EntryC g_CraftFFParams[13];
 
     s32 i;
     s32 j;
@@ -552,15 +552,15 @@ void craft_rumble_effects_init(ObjF6D0 *arg0) {
     arg0->unk1C0 = -1;
 
     for (i = 0; i < 13; i++) {
-        ovl0_D_800fd7c0[i].unk0 = ovl0_D_800fb2ac[arg0->unkB8];
-        ovl0_D_800fd7c0[i].unk2 = ovl0_D_800fb2c8[arg0->unkB8];
-        ovl0_D_800fd7c0[i].unk4 = ovl0_D_800fd3a0[i];
-        ovl0_D_800fd7c0[i].unk8 = ovl0_D_800fd5b0[i];
-        f1 = ovl0_D_800fb2e4[i];
-        f2 = ovl0_D_800fb300[i];
-        for (j = 0; j < ovl0_D_800fb2c8[arg0->unkB8]; j++) {
-            ovl0_D_800fd3a0[i][j] = (u16)(u32)f1;
-            ovl0_D_800fd5b0[i][j] = (u16)(u32)f2;
+        g_CraftFFParams[i].unk0 = g_craft_rumble_duration[arg0->unkB8];
+        g_CraftFFParams[i].unk2 = g_craft_rumble_step_count[arg0->unkB8];
+        g_CraftFFParams[i].unk4 = g_CraftRumbleOnTable[i];
+        g_CraftFFParams[i].unk8 = g_CraftRumbleOffTable[i];
+        f1 = g_craft_rumble_on_pulse[i];
+        f2 = g_craft_rumble_off_pulse[i];
+        for (j = 0; j < g_craft_rumble_step_count[arg0->unkB8]; j++) {
+            g_CraftRumbleOnTable[i][j] = (u16)(u32)f1;
+            g_CraftRumbleOffTable[i][j] = (u16)(u32)f2;
             f1 *= 1.1f;
             f2 *= 0.9f;
         }
@@ -568,7 +568,7 @@ void craft_rumble_effects_init(ObjF6D0 *arg0) {
 }
 
 void Craft_SteerInBounds(CraftF8A4 *arg0, f32 arg1) {
-    extern Slot2A0 D_80128bdc[];
+    extern Slot2A0 g_PlayerOrientMtx[];
     extern f32 three_component_dot_product(Vec3f *, Vec3f *);
     extern void Vec_SafeNormalize(Vec3f *);
 
@@ -583,20 +583,20 @@ void Craft_SteerInBounds(CraftF8A4 *arg0, f32 arg1) {
 
     pos = &arg0->pos;
     dist = 0.0f;
-    if (pos->x < ovl0_D_800fd380) {
-        dist = ovl0_D_800fd380 - pos->x;
+    if (pos->x < g_LevelMinX) {
+        dist = g_LevelMinX - pos->x;
     }
-    if (pos->x > ovl0_D_800fd384) {
-        dist = pos->x - ovl0_D_800fd384;
+    if (pos->x > g_LevelMaxX) {
+        dist = pos->x - g_LevelMaxX;
     }
-    if (pos->z < ovl0_D_800fd388) {
-        dist = ovl0_D_800fd388 - pos->z;
+    if (pos->z < g_LevelMinZ) {
+        dist = g_LevelMinZ - pos->z;
     }
-    if (pos->z > ovl0_D_800fd38c) {
-        dist = pos->z - ovl0_D_800fd38c;
+    if (pos->z > g_LevelMaxZ) {
+        dist = pos->z - g_LevelMaxZ;
     }
 
-    slot = &D_80128bdc[arg0->unkB8];
+    slot = &g_PlayerOrientMtx[arg0->unkB8];
     v1.x = slot->unk0[0];
     v1.y = slot->unkC[0];
     v1.z = slot->unk18[0];
@@ -617,9 +617,9 @@ void Craft_SteerInBounds(CraftF8A4 *arg0, f32 arg1) {
 
     if (dist > 0.0f) {
         arg0->unk180 |= 2;
-        v1.x = D_801288b8.x - pos->x;
-        v1.y = D_801288b8.y - pos->y;
-        v1.z = D_801288b8.z - pos->z;
+        v1.x = g_LevelCentre.x - pos->x;
+        v1.y = g_LevelCentre.y - pos->y;
+        v1.z = g_LevelCentre.z - pos->z;
         v1.y = 0.0f;
         Vec_SafeNormalize(&v1);
         v2 = arg0->fwd;
@@ -641,35 +641,35 @@ void Craft_SteerInBounds(CraftF8A4 *arg0, f32 arg1) {
 }
 
 void Craft_ResetGlobals(void) {
-    extern s32 ovl0_D_800fd330[];
-    extern u8 ovl0_D_800fd370[];
-    extern u8 D_80121710;
+    extern s32 g_PilotLines[];
+    extern u8 g_PilotLineSaid[];
+    extern u8 g_GameInfo;
 
     s32 i;
 
     for (i = 0; i < 14; i++) {
-        ovl0_D_800fd370[i] = 0;
+        g_PilotLineSaid[i] = 0;
     }
-    ovl0_D_800fd330[0] = (D_80121710 != 0xF) ? 0x104 : 0x28C;
-    ovl0_D_800fd330[1] = (D_80121710 != 0xF) ? 0x272 : 0x28C;
-    ovl0_D_800fd330[2] = (D_80121710 != 0xF) ? 0x134 : 0x28C;
-    ovl0_D_800fd330[3] = (D_80121710 != 0xF) ? 0x122 : 0x206;
-    ovl0_D_800fd330[4] = (D_80121710 != 0xF) ? 0x123 : 0x207;
-    ovl0_D_800fd330[5] = (D_80121710 != 0xF) ? 0x124 : 0x208;
-    ovl0_D_800fd330[6] = (D_80121710 != 0xF) ? 0x12B : 0x20F;
-    ovl0_D_800fd330[7] = (D_80121710 != 0xF) ? 0x12E : 0x212;
-    ovl0_D_800fd330[8] = (D_80121710 != 0xF) ? 0x12F : 0x213;
-    ovl0_D_800fd330[9] = (D_80121710 != 0xF) ? 0x12D : 0x211;
-    ovl0_D_800fd330[10] = (D_80121710 != 0xF) ? 0x130 : 0x214;
-    ovl0_D_800fd330[11] = (D_80121710 != 0xF) ? 0x131 : 0x28C;
-    ovl0_D_800fd330[12] = (D_80121710 != 0xF) ? 0x132 : 0x28C;
-    ovl0_D_800fd330[13] = (D_80121710 != 0xF) ? 0x133 : 0x28C;
+    g_PilotLines[0] = (g_GameInfo != 0xF) ? 0x104 : 0x28C;
+    g_PilotLines[1] = (g_GameInfo != 0xF) ? 0x272 : 0x28C;
+    g_PilotLines[2] = (g_GameInfo != 0xF) ? 0x134 : 0x28C;
+    g_PilotLines[3] = (g_GameInfo != 0xF) ? 0x122 : 0x206;
+    g_PilotLines[4] = (g_GameInfo != 0xF) ? 0x123 : 0x207;
+    g_PilotLines[5] = (g_GameInfo != 0xF) ? 0x124 : 0x208;
+    g_PilotLines[6] = (g_GameInfo != 0xF) ? 0x12B : 0x20F;
+    g_PilotLines[7] = (g_GameInfo != 0xF) ? 0x12E : 0x212;
+    g_PilotLines[8] = (g_GameInfo != 0xF) ? 0x12F : 0x213;
+    g_PilotLines[9] = (g_GameInfo != 0xF) ? 0x12D : 0x211;
+    g_PilotLines[10] = (g_GameInfo != 0xF) ? 0x130 : 0x214;
+    g_PilotLines[11] = (g_GameInfo != 0xF) ? 0x131 : 0x28C;
+    g_PilotLines[12] = (g_GameInfo != 0xF) ? 0x132 : 0x28C;
+    g_PilotLines[13] = (g_GameInfo != 0xF) ? 0x133 : 0x28C;
 }
 
 void CraftFx_DamageSpeech(void *arg0) {
     extern s32 Rand_Next(void);
     extern void Speech_Queue(s32, u8, f32, u16);
-    extern u8 D_80121710;
+    extern u8 g_GameInfo;
 
     f32 temp_f0;
     f32 temp_f2;
@@ -677,38 +677,38 @@ void CraftFx_DamageSpeech(void *arg0) {
     f32 var_f0_2;
     s32 var_s0;
 
-    var_s0 = ovl0_D_800fb2a4;
-    if (!(ovl0_D_800fb2a0 > 0.0f) && !(((f32) (Rand_Next() & 0x3F) * 0.015625f) >= 0.5f)) {
-        while (var_s0 == ovl0_D_800fb2a4) {
-            if (D_80121710 != 0xF) {
-                var_s0 = ovl0_D_800fb270[(s32) ((f32) (Rand_Next() & 0x3F) / 10.666667f)];
+    var_s0 = g_LastPilotLine;
+    if (!(g_WarningTimer > 0.0f) && !(((f32) (Rand_Next() & 0x3F) * 0.015625f) >= 0.5f)) {
+        while (var_s0 == g_LastPilotLine) {
+            if (g_GameInfo != 0xF) {
+                var_s0 = g_HitLines[(s32) ((f32) (Rand_Next() & 0x3F) / 10.666667f)];
             } else {
-                var_s0 = ovl0_D_800fb288[(s32) ((f32) (Rand_Next() & 0x3F) / 10.666667f)];
+                var_s0 = g_HitLines15[(s32) ((f32) (Rand_Next() & 0x3F) / 10.666667f)];
             }
         }
         switch (*(u16 *)((s8 *)(arg0) + (0xB4))) {
         case 0:
         case 1:
         case 8:
-            if (ovl0_D_800fb2a8 == 1) {
-                if ((((f32) (Rand_Next() & 0x3F) * 0.015625f) < 0.2f) && (ovl0_D_800fb2a4 != 0x112) && (((*(f32 *)((s8 *)(arg0) + (0xC0))) / (*(f32 *)((s8 *)(arg0) + (0xC4)))) > 0.25f)) {
+            if (g_RegenEnabled == 1) {
+                if ((((f32) (Rand_Next() & 0x3F) * 0.015625f) < 0.2f) && (g_LastPilotLine != 0x112) && (((*(f32 *)((s8 *)(arg0) + (0xC0))) / (*(f32 *)((s8 *)(arg0) + (0xC4)))) > 0.25f)) {
                     var_s0 = 0x112;
-                    ovl0_D_800fb2a4 = 0x112;
+                    g_LastPilotLine = 0x112;
                     break;
                 }
                 if (((f32) (Rand_Next() & 0x3F) * 0.015625f) < 0.1f) {
                     do {
                         temp_f0 = (f32) (Rand_Next() & 0x3F) * 0.03125f;
-                        var_s0 = (s32)((D_80121710 != 0xF) ? (temp_f0 + 265.0f) : (temp_f0 + 652.0f));
-                    } while (var_s0 == ovl0_D_800fb2a4);
-                    if ((var_s0 != ovl0_D_800fb2a4) && (var_s0 != 0x28C)) {
+                        var_s0 = (s32)((g_GameInfo != 0xF) ? (temp_f0 + 265.0f) : (temp_f0 + 652.0f));
+                    } while (var_s0 == g_LastPilotLine);
+                    if ((var_s0 != g_LastPilotLine) && (var_s0 != 0x28C)) {
                         Speech_Queue(var_s0, 0x73, 0.0f, 0);
-                        ovl0_D_800fb2a4 = var_s0;
-                        ovl0_D_800fb2a0 = 5.0f;
+                        g_LastPilotLine = var_s0;
+                        g_WarningTimer = 5.0f;
                     }
-                    ovl0_D_800fb2a4 = var_s0;
+                    g_LastPilotLine = var_s0;
                     temp_f2 = (f32) (Rand_Next() & 0x3F) * 0.03125f;
-                    if (D_80121710 != 0xF) {
+                    if (g_GameInfo != 0xF) {
                         var_f0_2 = temp_f2 + 620.0f;
                     } else {
                         var_f0_2 = temp_f2 + 652.0f;
@@ -717,32 +717,32 @@ void CraftFx_DamageSpeech(void *arg0) {
                     break;
                 } else if (((f32) (Rand_Next() & 0x3F) * 0.015625f) < 0.1f) {
                     var_s0 = 0x28C;
-                    if (D_80121710 != 0xF) {
+                    if (g_GameInfo != 0xF) {
                         var_s0 = 0x102;
                     }
-                    ovl0_D_800fb2a4 = var_s0;
+                    g_LastPilotLine = var_s0;
                     break;
                 }
                 break;
             }
         default:
-            ovl0_D_800fb2a4 = var_s0;
+            g_LastPilotLine = var_s0;
             break;
         }
         Speech_Queue(var_s0, 0x73, 0.0f, 1);
-        ovl0_D_800fb2a0 = 5.0f;
+        g_WarningTimer = 5.0f;
     }
 }
 
 #define PLAY_RUMBLE(s, prio_val) \
     do { \
         s32 prio = (prio_val); \
-        if ((D_80121720 & 0x60) == 0 && ovl0_D_800fe610 == 0) { \
+        if ((g_GameInfoFlags & 0x60) == 0 && g_LoopMode == 0) { \
             if ((s)->rumble_prio <= prio || get_pad_record_active_flag((u8)(s)->player) == 0) { \
                 if ((s)->rumble_handle != -1) { \
                     sync_acquire_release_cycle((s)->rumble_handle); \
                 } \
-                (s)->rumble_handle = pad_press_record_author((u8)(s)->player, &ovl0_D_800fd7c0[prio]); \
+                (s)->rumble_handle = pad_press_record_author((u8)(s)->player, &g_CraftFFParams[prio]); \
                 if ((s)->rumble_handle != -1) { \
                     (s)->rumble_prio = prio; \
                 } \
@@ -753,8 +753,8 @@ void Craft_ApplyKnockback(CraftSlot *arg0, f32 arg1) {
     extern u8 get_pad_record_active_flag(u8);
     extern void sync_acquire_release_cycle(s32);
     extern s32 pad_press_record_author(u8, RumbleRec *);
-    extern u32 D_80121720;
-    extern RumbleRec ovl0_D_800fd7c0[];
+    extern u32 g_GameInfoFlags;
+    extern RumbleRec g_CraftFFParams[];
 
     f32 len;
 
@@ -778,22 +778,22 @@ void Craft_ApplyKnockback(CraftSlot *arg0, f32 arg1) {
 void Craft_PlayScrapeSound(ObjA0238 *arg0) {
     extern s32 World_GetSurfaceType(f32, f32, void *);
     extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
-    extern CraftSlot_u5 D_80128988[];
-    extern s32 D_80128c28;
+    extern CraftSlot_u5 g_Players[];
+    extern s32 g_HeightCache;
 
     s32 surf;
 
     if (arg0->flag24C != 0) {
         return;
     }
-    if (ovl0_D_800fe610 != 0) {
+    if (g_LoopMode != 0) {
         return;
     }
-    if ((D_80128988[arg0->craft_idx].flags & 1) == 0) {
+    if ((g_Players[arg0->craft_idx].flags & 1) == 0) {
         return;
     }
     arg0->flag24C = 1;
-    surf = World_GetSurfaceType(arg0->pos_x, arg0->pos_z, &D_80128c28);
+    surf = World_GetSurfaceType(arg0->pos_x, arg0->pos_z, &g_HeightCache);
     switch (surf) {
         case 0:
         default:
@@ -806,9 +806,9 @@ void Craft_PlayScrapeSound(ObjA0238 *arg0) {
 }
 
 void Craft_LimitAltitude(CraftVars *cv, f32 dt, f32 *pitch, f32 *yaw, f32 *roll, u8 *autoPitch, u8 *autoLevel) {
-    extern PlayerCraft D_80128988[];
-    extern u8 D_80128c28[];
-    extern f32 ovl0_D_800fd9c8;
+    extern PlayerCraft g_Players[];
+    extern u8 g_HeightCache[];
+    extern f32 g_CtrlAxes;
     extern void _sndRemoveEmitter(void *);
     extern f32 World_GetHeight(f32, f32, void *, s32);
     extern void hal_VecNormalize(Vec3f *);
@@ -835,12 +835,12 @@ void Craft_LimitAltitude(CraftVars *cv, f32 dt, f32 *pitch, f32 *yaw, f32 *roll,
 
     mem_fill_byte_fast(&zero, 0, sizeof(Vec3f));
     if (cv->scrapeActive != 0) {
-        if (ovl0_D_800fe610 == 0 && (D_80128988[cv->player].flags & 1)) {
+        if (g_LoopMode == 0 && (g_Players[cv->player].flags & 1)) {
             sndUpdateEmitter(&cv->emitter, &cv->pos, &cv->fwd, 0x7D);
         }
     }
 
-    clearance = World_GetHeight(cv->pos.x, cv->pos.z, D_80128c28, 0) - cv->pos.y;
+    clearance = World_GetHeight(cv->pos.x, cv->pos.z, g_HeightCache, 0) - cv->pos.y;
     sfxSize = 0.4f;
     sfxScale = 0.7f;
     scrapeHeight = 0.2f;
@@ -860,7 +860,7 @@ void Craft_LimitAltitude(CraftVars *cv, f32 dt, f32 *pitch, f32 *yaw, f32 *roll,
         sfxSize = -0.2f;
         sfxScale = 0.2f;
         if (clearance < scrapeHeight) {
-            if (D_801298ec->mode != 3) {
+            if (g_ViewCamera->mode != 3) {
                 craft_wake_spawn_alt(cv->objId, &cv->pos, sfxSize, 4.0f, -85.0f, 0.05f, 0.2f, &zero, sfxScale);
             }
             Craft_PlayScrapeSound(cv);
@@ -893,7 +893,7 @@ void Craft_LimitAltitude(CraftVars *cv, f32 dt, f32 *pitch, f32 *yaw, f32 *roll,
     }
 
     if (clearance < scrapeHeight) {
-        if (D_801298ec->mode != 3) {
+        if (g_ViewCamera->mode != 3) {
             craft_wake_spawn_alt(cv->objId, &cv->pos, sfxSize, 10.0f, 60.0f, 0.2f, 0.5f, &zero, sfxScale);
         }
         Craft_PlayScrapeSound(cv);
@@ -912,26 +912,26 @@ void Craft_LimitAltitude(CraftVars *cv, f32 dt, f32 *pitch, f32 *yaw, f32 *roll,
             probePos.x = cv->pos.x + cv->fwd.x * t;
             probePos.y = cv->pos.y + cv->fwd.y * t;
             probePos.z = cv->pos.z + cv->fwd.z * t;
-            groundAhead = -World_GetHeightEx(probePos.x, probePos.z, D_80128c28, &ground[0]);
+            groundAhead = -World_GetHeightEx(probePos.x, probePos.z, g_HeightCache, &ground[0]);
             ceiling = cv->hoverHeight + groundAhead;
-            floorAlt = -ovl0_D_800fd394;
-            if (ceiling > -ovl0_D_800fd390) {
-                ceiling = -ovl0_D_800fd390;
+            floorAlt = -g_CraftMaxY;
+            if (ceiling > -g_CraftMinY) {
+                ceiling = -g_CraftMinY;
             }
             cv->altitude = -cv->pos.y;
             t = cv->speed * dt * 10.0f;
             probePos.x = cv->pos.x + cv->fwd.x * t;
             probePos.y = cv->pos.y + cv->fwd.y * t;
             probePos.z = cv->pos.z + cv->fwd.z * t;
-            World_GetHeightEx(probePos.x, probePos.z, D_80128c28, &ground[1]);
+            World_GetHeightEx(probePos.x, probePos.z, g_HeightCache, &ground[1]);
         } else {
             goto flying_alt;
         }
     } else {
 flying_alt:
         cv->altitude = -cv->pos.y;
-        floorAlt = -ovl0_D_800fd394;
-        ceiling = -ovl0_D_800fd390;
+        floorAlt = -g_CraftMaxY;
+        ceiling = -g_CraftMinY;
     }
     }
 
@@ -1036,49 +1036,49 @@ flying_alt:
             if (cv->pitchRate > 0.0f) {
                 cv->pitchRate = 0.0f;
             }
-            if (ovl0_D_800fd9cc < -0.2f) {
-                ovl0_D_800fd85c = 0.0f;
+            if (g_CtrlAxesPlayer0Y < -0.2f) {
+                g_GroundPitchBlend = 0.0f;
             } else {
-                if (ovl0_D_800fd85c != t) {
-                    if (ovl0_D_800fd85c < t) {
-                        ovl0_D_800fd85c += dt * 1.25f;
-                        if (ovl0_D_800fd85c > t) {
-                            ovl0_D_800fd85c = t;
+                if (g_GroundPitchBlend != t) {
+                    if (g_GroundPitchBlend < t) {
+                        g_GroundPitchBlend += dt * 1.25f;
+                        if (g_GroundPitchBlend > t) {
+                            g_GroundPitchBlend = t;
                         }
                     } else {
-                        ovl0_D_800fd85c -= dt * 1.25f;
-                        if (ovl0_D_800fd85c < t) {
-                            ovl0_D_800fd85c = t;
+                        g_GroundPitchBlend -= dt * 1.25f;
+                        if (g_GroundPitchBlend < t) {
+                            g_GroundPitchBlend = t;
                         }
                     }
                 }
                 *autoPitch = 0;
-                *pitch = (1.0f - ovl0_D_800fd85c) * *pitch + gp[0] * ovl0_D_800fd85c;
+                *pitch = (1.0f - g_GroundPitchBlend) * *pitch + gp[0] * g_GroundPitchBlend;
             }
-            if (fabs((f64)ovl0_D_800fd9c8) > (f64)0.2f) {
-                ovl0_D_800fd860 = 0.0f;
+            if (fabs((f64)g_CtrlAxes) > (f64)0.2f) {
+                g_GroundRollBlend = 0.0f;
             } else {
-                if (ovl0_D_800fd860 != t) {
-                    if (ovl0_D_800fd860 < t) {
-                        ovl0_D_800fd860 += dt;
-                        if (ovl0_D_800fd860 > t) {
-                            ovl0_D_800fd860 = t;
+                if (g_GroundRollBlend != t) {
+                    if (g_GroundRollBlend < t) {
+                        g_GroundRollBlend += dt;
+                        if (g_GroundRollBlend > t) {
+                            g_GroundRollBlend = t;
                         }
                     } else {
-                        ovl0_D_800fd860 -= dt;
-                        if (ovl0_D_800fd860 < t) {
-                            ovl0_D_800fd860 = t;
+                        g_GroundRollBlend -= dt;
+                        if (g_GroundRollBlend < t) {
+                            g_GroundRollBlend = t;
                         }
                     }
                 }
                 *autoLevel = 0;
-                *roll = (1.0f - ovl0_D_800fd860) * *roll + gr[0] * ovl0_D_800fd860;
+                *roll = (1.0f - g_GroundRollBlend) * *roll + gr[0] * g_GroundRollBlend;
             }
             if (t == 1.0f) {
                 cv->pos.y -= (near - above) * 0.5f;
             }
         }
-    } else if (D_80121740 != 10) {
+    } else if (g_CurrentLevelId != 10) {
         if (cv->altitude < floorAlt - 2.5f) {
             if (cv->altitude < floorAlt) {
                 t = 1.0f - (floorAlt - cv->altitude) / 2.5f;
@@ -1130,9 +1130,9 @@ flying_alt:
         }
     }
 
-    D_80128988[cv->player].orient_t.x = cv->pos.x;
-    D_80128988[cv->player].orient_t.y = cv->pos.y;
-    D_80128988[cv->player].orient_t.z = cv->pos.z;
+    g_Players[cv->player].orient_t.x = cv->pos.x;
+    g_Players[cv->player].orient_t.y = cv->pos.y;
+    g_Players[cv->player].orient_t.z = cv->pos.z;
 }
 
 NodeA1148 *Craft_FindCheckpoint(Vec3f *arg0) {
@@ -1143,11 +1143,11 @@ NodeA1148 *Craft_FindCheckpoint(Vec3f *arg0) {
     NodeA1148 *node;
     f32 d;
 
-    for (i = 0; i < D_801281a8->count; i++) {
-        node = D_801281a8->items[i];
+    for (i = 0; i < g_TrigGrid->count; i++) {
+        node = g_TrigGrid->items[i];
         if (node->type == 2) {
-            if ((node->f60 == 0 || D_80129470[node->f60 - 1] != 0) &&
-                (node->f64 == 0 || D_80128c30[node->f64 - 1] >= node->f68)) {
+            if ((node->f60 == 0 || g_ScriptFlags[node->f60 - 1] != 0) &&
+                (node->f64 == 0 || g_GameCounters[node->f64 - 1] >= node->f68)) {
                 diff.x = arg0->x - node->pos.x;
                 diff.y = arg0->y - node->pos.y;
                 diff.z = arg0->z - node->pos.z;
@@ -1166,8 +1166,8 @@ void Craft_PlaceAtStart(CraftObj *arg0, s32 arg1) {
     extern f32 World_GetHeight(f32, f32, s32 *, s32);
     extern void mtx43_decompose_pos_euler(OrientSlot *, Vec3f *, f32 *);
     extern void mtx33_from_euler_deg(OrientSlot *, f32, f32, f32);
-    extern OrientSlot D_80128bdc[];
-    extern s32 D_80128c28;
+    extern OrientSlot g_PlayerOrientMtx[];
+    extern s32 g_HeightCache;
 
     Vec3f rot;
     SpawnNode *node;
@@ -1179,30 +1179,30 @@ void Craft_PlaceAtStart(CraftObj *arg0, s32 arg1) {
             arg0->pos.y = node2->pos.y;
             arg0->pos.z = node2->pos.z;
             rot = node2->rot;
-            ovl0_D_800fd380 = D_80127990.min_x + node2->margin;
-            ovl0_D_800fd384 = D_80127990.max_x - node2->margin;
-            ovl0_D_800fd388 = D_80127990.min_z + node2->margin;
-            ovl0_D_800fd38c = D_80127990.max_z - node2->margin;
+            g_LevelMinX = world_hmap.min_x + node2->margin;
+            g_LevelMaxX = world_hmap.max_x - node2->margin;
+            g_LevelMinZ = world_hmap.min_z + node2->margin;
+            g_LevelMaxZ = world_hmap.max_z - node2->margin;
             if (node2->min_y < node2->max_y) {
-                ovl0_D_800fd390 = node2->min_y;
-                ovl0_D_800fd394 = node2->max_y;
+                g_CraftMinY = node2->min_y;
+                g_CraftMaxY = node2->max_y;
             } else {
-                ovl0_D_800fd390 = -15.0f;
-                ovl0_D_800fd394 = 15.0f;
+                g_CraftMinY = -15.0f;
+                g_CraftMaxY = 15.0f;
             }
         } else {
-            arg0->pos.x = D_80127990.min_x + (D_80127990.max_x - D_80127990.min_x) * 0.5f;
-            arg0->pos.z = D_80127990.min_z + (D_80127990.max_z - D_80127990.min_z) * 0.5f;
-            arg0->pos.y = World_GetHeight(arg0->pos.x, arg0->pos.z, &D_80128c28, 0) - 10.0f;
+            arg0->pos.x = world_hmap.min_x + (world_hmap.max_x - world_hmap.min_x) * 0.5f;
+            arg0->pos.z = world_hmap.min_z + (world_hmap.max_z - world_hmap.min_z) * 0.5f;
+            arg0->pos.y = World_GetHeight(arg0->pos.x, arg0->pos.z, &g_HeightCache, 0) - 10.0f;
             rot.x = 0.0f;
             rot.y = 0.0f;
             rot.z = 1.0f;
-            ovl0_D_800fd380 = D_80127990.min_x + 15.0f;
-            ovl0_D_800fd384 = D_80127990.max_x - 15.0f;
-            ovl0_D_800fd388 = D_80127990.min_z + 15.0f;
-            ovl0_D_800fd38c = D_80127990.max_z - 15.0f;
-            ovl0_D_800fd390 = -15.0f;
-            ovl0_D_800fd394 = 15.0f;
+            g_LevelMinX = world_hmap.min_x + 15.0f;
+            g_LevelMaxX = world_hmap.max_x - 15.0f;
+            g_LevelMinZ = world_hmap.min_z + 15.0f;
+            g_LevelMaxZ = world_hmap.max_z - 15.0f;
+            g_CraftMinY = -15.0f;
+            g_CraftMaxY = 15.0f;
         }
     } else {
         arg0->pos.x = node->pos.x;
@@ -1210,15 +1210,15 @@ void Craft_PlaceAtStart(CraftObj *arg0, s32 arg1) {
         arg0->pos.z = node->pos.z;
         rot = node->rot;
     }
-    mtx33_from_euler_deg(&D_80128bdc[arg0->player], 0.0f, 0.0f, 0.0f);
-    sincos_rotate_buffer_scaled(&D_80128bdc[arg0->player], rot.x);
-    rot_matrix_angle_neg_call(&D_80128bdc[arg0->player], rot.y);
-    rot_matrix_angle_fill(&D_80128bdc[arg0->player], rot.z);
-    D_80128bdc[arg0->player].pos.x = arg0->pos.x;
-    D_80128bdc[arg0->player].pos.y = arg0->pos.y;
-    D_80128bdc[arg0->player].pos.z = arg0->pos.z;
-    matrix_scatter_copy_orthonormalize(&arg0->pos, &D_80128bdc[arg0->player]);
-    mtx43_decompose_pos_euler(&D_80128bdc[arg0->player], &rot, &arg0->unkCC);
+    mtx33_from_euler_deg(&g_PlayerOrientMtx[arg0->player], 0.0f, 0.0f, 0.0f);
+    sincos_rotate_buffer_scaled(&g_PlayerOrientMtx[arg0->player], rot.x);
+    rot_matrix_angle_neg_call(&g_PlayerOrientMtx[arg0->player], rot.y);
+    rot_matrix_angle_fill(&g_PlayerOrientMtx[arg0->player], rot.z);
+    g_PlayerOrientMtx[arg0->player].pos.x = arg0->pos.x;
+    g_PlayerOrientMtx[arg0->player].pos.y = arg0->pos.y;
+    g_PlayerOrientMtx[arg0->player].pos.z = arg0->pos.z;
+    matrix_scatter_copy_orthonormalize(&arg0->pos, &g_PlayerOrientMtx[arg0->player]);
+    mtx43_decompose_pos_euler(&g_PlayerOrientMtx[arg0->player], &rot, &arg0->unkCC);
     actor_entry_clear_dead(Obj_Get(arg0->obj_id));
 }
 
@@ -1226,15 +1226,15 @@ static __inline__ void play_force(CraftSlot_u9 *arg0, s32 eff) {
     extern s32 pad_press_record_author(u8, void *);
     extern void sync_acquire_release_cycle(s32);
     extern u8 get_pad_record_active_flag(u8);
-    extern s32 ovl0_D_800fd7c0[];
-    extern s32 D_80121720[1];
+    extern s32 g_CraftFFParams[];
+    extern s32 g_GameInfoFlags[1];
 
-    if ((D_80121720[0] & 0x60) == 0 && ovl0_D_800fe610 == 0 &&
+    if ((g_GameInfoFlags[0] & 0x60) == 0 && g_LoopMode == 0 &&
         (arg0->pad_rec_prio <= eff || !get_pad_record_active_flag(arg0->player))) {
         if (arg0->pad_rec != -1) {
             sync_acquire_release_cycle(arg0->pad_rec);
         }
-        arg0->pad_rec = pad_press_record_author(arg0->player, (u8 *)ovl0_D_800fd7c0 + eff * 12);
+        arg0->pad_rec = pad_press_record_author(arg0->player, (u8 *)g_CraftFFParams + eff * 12);
         if (arg0->pad_rec != -1) {
             arg0->pad_rec_prio = eff;
         }
@@ -1251,16 +1251,16 @@ void Craft_Explode(CraftSlot_u9 *arg0, u8 arg1) {
     extern f32 World_GetHeight(f32, f32, s32 *, GroundInfo *);
     extern s32 World_GetSurfaceType(f32, f32, s32 *);
     extern void _sndRemoveEmitter(s32 *);
-    extern PlayerEntry D_80128988[];
-    extern s32 D_80128c28;
-    extern PlayerView D_801298e8[];
+    extern PlayerEntry g_Players[];
+    extern s32 g_HeightCache;
+    extern PlayerView g_Viewports[];
 
     Vec3f diff;
     Vec3f v;
     Vec3f p;
     Color4 color = { 0x9C, 0x52, 0x10, 0xFF };
     GroundInfo ground;
-    u16 flags = D_80128988[arg0->player].craft.status_flags;
+    u16 flags = g_Players[arg0->player].craft.status_flags;
 
     if ((flags & 0x10) != 0) {
         return;
@@ -1286,34 +1286,34 @@ void Craft_Explode(CraftSlot_u9 *arg0, u8 arg1) {
             _sndRemoveEmitter(&arg0->snd_handle);
         }
         arg0->attached_list = actor_list_alloc_node(0);
-        World_GetHeight(arg0->pos.x, arg0->pos.z, &D_80128c28, &ground);
+        World_GetHeight(arg0->pos.x, arg0->pos.z, &g_HeightCache, &ground);
         if (ground.y <= arg0->pos.y) {
             arg0->pos.y = ground.y - 0.125f;
         }
         arg0->vel_y = 0;
-        ovl0_D_800fe60c |= 0x100;
+        g_LoopFlags |= 0x100;
         arg0->status_flags = (arg0->status_flags & 0xFFF6) | 0x190;
         arg0->timer = 0.5f;
         actor_entry_mark_dead(Obj_Get(arg0->obj_id));
         arg0->roll_rate = 0;
-        cam = D_801298e8[arg0->player].cam;
+        cam = g_Viewports[arg0->player].cam;
         diff.x = arg0->pos.x - cam->pos.x;
         diff.y = arg0->pos.y - cam->pos.y;
         diff.z = arg0->pos.z - cam->pos.z;
         dist = vec3_length(&diff);
-        if (D_801298e8[arg0->player].cam->mode == 3 ||
+        if (g_Viewports[arg0->player].cam->mode == 3 ||
             ((cam->flags & 0x10) == 0 && cam->mode == 2 && dist < 0.75f)) {
             Camera_StartExplodeView(arg0);
-        } else if (cam != &D_801295f8[arg0->player]) {
+        } else if (cam != &g_TrackCameraDeath[arg0->player]) {
             if ((cam->flags & 0x10) == 0) {
                 Camera_StartExplodeView(arg0);
-            } else if (cam->unk2 != 4 || cam->unkC0 != &D_801295f8[arg0->player]) {
+            } else if (cam->unk2 != 4 || cam->unkC0 != &g_TrackCameraDeath[arg0->player]) {
                 Camera_StartExplodeView(arg0);
             }
         }
         arg0->unkC0 = 0;
         play_force(arg0, 0xC);
-        World_GetHeight(arg0->pos.x, arg0->pos.z, &D_80128c28, &ground);
+        World_GetHeight(arg0->pos.x, arg0->pos.z, &g_HeightCache, &ground);
         if (ground.y <= arg0->pos.y) {
             arg0->pos.y = ground.y - 0.125f;
         }
@@ -1321,7 +1321,7 @@ void Craft_Explode(CraftSlot_u9 *arg0, u8 arg1) {
             arg0->snd_active = 0;
             _sndRemoveEmitter(&arg0->snd_handle);
         }
-        if (arg1 == 1 && World_GetSurfaceType(arg0->pos.x, arg0->pos.z, &D_80128c28) == 1) {
+        if (arg1 == 1 && World_GetSurfaceType(arg0->pos.x, arg0->pos.z, &g_HeightCache) == 1) {
             water_splash_spawn(&arg0->pos, 0.2f, 2.0f, 2.0f, 4.0f, 1.0f);
         } else {
             glow_pulse_spawn_simple(&arg0->pos, arg0->obj_id, 1.875f, 5.625f, 0.2f);
@@ -1357,14 +1357,14 @@ void Craft_Die(CraftSlot_u10 *arg0) {
     extern void Speech_Queue(s32, u8, f32, u16);
     extern void _sndRemoveEmitter(s32 *);
     extern void Vec_SafeNormalize(Vec3f *);
-    extern s32 ovl0_D_800fd7c0[];
-    extern u8 D_80121710;
-    extern s32 D_80121720;
-    extern PlayerEntry_u10 D_80128988[];
+    extern s32 g_CraftFFParams[];
+    extern u8 g_GameInfo;
+    extern s32 g_GameInfoFlags;
+    extern PlayerEntry_u10 g_Players[];
 
     Vec3f horiz;
     Vec3f fwd;
-    u16 flags = D_80128988[arg0->player].craft.status_flags;
+    u16 flags = g_Players[arg0->player].craft.status_flags;
 
     if ((flags & 8) != 0) {
         return;
@@ -1373,7 +1373,7 @@ void Craft_Die(CraftSlot_u10 *arg0) {
         return;
     }
     if ((flags & 0x20) == 0) {
-        f32 *ob = D_80128988[0].craft.orient;
+        f32 *ob = g_Players[0].craft.orient;
         u16 fire_id;
         horiz.x = ((f32 *)((u8 *)ob + arg0->player * sizeof(PlayerEntry_u10)))[2];
         horiz.y = ((f32 *)((u8 *)ob + arg0->player * sizeof(PlayerEntry_u10)))[5];
@@ -1384,19 +1384,19 @@ void Craft_Die(CraftSlot_u10 *arg0) {
         fwd.y = ((f32 *)((u8 *)ob + arg0->player * sizeof(PlayerEntry_u10)))[5];
         fwd.z = ((f32 *)((u8 *)ob + arg0->player * sizeof(PlayerEntry_u10)))[8];
         if (90.0f - math_scalar_util(three_component_dot_product(&horiz, &fwd)) * 57.29578f > 60.0f &&
-            D_80128988[arg0->player].craft.orient[5] < 0.0f) {
+            g_Players[arg0->player].craft.orient[5] < 0.0f) {
             s32 r;
             Craft_Explode(arg0, 0);
             r = Rand_Next() & 3;
             if (r >= 3) {
                 r = 2;
             }
-            Speech_Queue(D_80121710 != 0xF ? r + 0x116 : r + 0x1FE, 0x73, 0.0f, 0x30);
+            Speech_Queue(g_GameInfo != 0xF ? r + 0x116 : r + 0x1FE, 0x73, 0.0f, 0x30);
             return;
         }
         hud_target_visibility();
         Speeder_NotifyCableCut();
-        ovl0_D_800fe60c |= 0x100;
+        g_LoopFlags |= 0x100;
         arg0->status_flags = (arg0->status_flags & ~1) | 8;
         if ((f32)(Rand_Next() & 0x3F) / 64.0f < 0.5f) {
             arg0->unk140 = -60.0f;
@@ -1409,7 +1409,7 @@ void Craft_Die(CraftSlot_u10 *arg0) {
             if (r >= 3) {
                 r = 2;
             }
-            Speech_Queue(D_80121710 != 0xF ? r + 0x116 : r + 0x1FE, 0x73, 0.0f, 0x30);
+            Speech_Queue(g_GameInfo != 0xF ? r + 0x116 : r + 0x1FE, 0x73, 0.0f, 0x30);
         }
         arg0->unk18C = 6.0f;
         Camera_StartDeathView(arg0);
@@ -1420,12 +1420,12 @@ void Craft_Die(CraftSlot_u10 *arg0) {
         actor_entry_mark_dead(Obj_Get(arg0->obj_id));
         {
             s32 eff = 0xB;
-            if ((D_80121720 & 0x60) == 0 && ovl0_D_800fe610 == 0 &&
+            if ((g_GameInfoFlags & 0x60) == 0 && g_LoopMode == 0 &&
                 (arg0->pad_rec_prio <= eff || !get_pad_record_active_flag(arg0->player))) {
                 if (arg0->pad_rec != -1) {
                     sync_acquire_release_cycle(arg0->pad_rec);
                 }
-                arg0->pad_rec = pad_press_record_author(arg0->player, (u8 *)ovl0_D_800fd7c0 + eff * 12);
+                arg0->pad_rec = pad_press_record_author(arg0->player, (u8 *)g_CraftFFParams + eff * 12);
                 if (arg0->pad_rec != -1) {
                     arg0->pad_rec_prio = eff;
                 }
@@ -1458,14 +1458,14 @@ void Sfx_DebrisHandler(CraftObj_u11 *arg0, f32 arg1) {
     extern void Vec_SafeNormalize(Vec3f *);
     extern void Vec_AddScaled(Vec3f *, Vec3f *, f32, Vec3f *);
     extern u8 Craft_Collide(CraftObj_u11 *, f32, f32 *, f32 *, f32 *, u8 *);
-    extern OrientSlot D_80128bdc[];
-    extern s32 D_80128c28;
+    extern OrientSlot g_PlayerOrientMtx[];
+    extern s32 g_HeightCache;
 
     Quat_u11 q;
     Vec3f tmp_eul;
     Mat3x4 scale;
     u8 hit_ground;
-    OrientSlot *orient = &D_80128bdc[arg0->player];
+    OrientSlot *orient = &g_PlayerOrientMtx[arg0->player];
     OrientSlot *o2;
 
     if (arg0->fwd.y < 0.0f) {
@@ -1506,14 +1506,14 @@ void Sfx_DebrisHandler(CraftObj_u11 *arg0, f32 arg1) {
             sndAddEmitter(NULL, &arg0->pos, &arg0->vel, 20.0f, 0.2f, 0, 0x3D, 0x7A, 0x28);
         } else {
             sndAddEmitter(NULL, &arg0->pos, &arg0->vel, 24.0f, 0.2f, 0, 0xB, 0x73, 0x28);
-            if (World_GetSurfaceType(arg0->pos.x, arg0->pos.z, &D_80128c28) != 1) {
+            if (World_GetSurfaceType(arg0->pos.x, arg0->pos.z, &g_HeightCache) != 1) {
                 arg0->fwd.y = 0.0f;
                 hal_VecNormalize(&arg0->fwd);
                 arg0->up.x = 0.0f;
                 arg0->up.y = 1.0f;
                 arg0->up.z = 0.0f;
                 basis_orthonormalize(&arg0->pos);
-                pose_to_mtx34_scaled(&D_80128bdc[arg0->player], &arg0->pos, 1.0f);
+                pose_to_mtx34_scaled(&g_PlayerOrientMtx[arg0->player], &arg0->pos, 1.0f);
                 shadow_spawn_static_decal(&arg0->pos, 0.375f, 0.46875f, 0xC);
             }
         }
@@ -1524,14 +1524,14 @@ void Sfx_DebrisHandler(CraftObj_u11 *arg0, f32 arg1) {
             sndAddEmitter(NULL, &arg0->pos, &arg0->vel, 20.0f, 0.2f, 0, 0x3D, 0x7A, 0x28);
         } else {
             sndAddEmitter(NULL, &arg0->pos, &arg0->vel, 24.0f, 0.2f, 0, 0xB, 0x73, 0x28);
-            if (World_GetSurfaceType(arg0->pos.x, arg0->pos.z, &D_80128c28) != 1) {
+            if (World_GetSurfaceType(arg0->pos.x, arg0->pos.z, &g_HeightCache) != 1) {
                 arg0->fwd.y = 0.0f;
                 hal_VecNormalize(&arg0->fwd);
                 arg0->up.x = 0.0f;
                 arg0->up.y = 1.0f;
                 arg0->up.z = 0.0f;
                 basis_orthonormalize(&arg0->pos);
-                pose_to_mtx34_scaled(&D_80128bdc[arg0->player], &arg0->pos, 1.0f);
+                pose_to_mtx34_scaled(&g_PlayerOrientMtx[arg0->player], &arg0->pos, 1.0f);
                 shadow_spawn_static_decal(&arg0->pos, 0.375f, 0.46875f, 0xC);
             }
         }
@@ -1554,7 +1554,7 @@ void Sfx_DebrisHandler(CraftObj_u11 *arg0, f32 arg1) {
     }
     basis_orthonormalize(&arg0->pos);
     pose_to_mtx34_scaled(orient, &arg0->pos, 1.0f);
-    o2 = &D_80128bdc[arg0->player];
+    o2 = &g_PlayerOrientMtx[arg0->player];
     o2->pos.x = arg0->pos.x;
     o2->pos.y = arg0->pos.y;
     o2->pos.z = arg0->pos.z;
@@ -1564,7 +1564,7 @@ void Sfx_DebrisHandler(CraftObj_u11 *arg0, f32 arg1) {
         set_sc(&scale, 0.0125f);
     }
     hal_MtxMul(o2, &scale, arg0->model + 0x28);
-    D_80128c0c[arg0->player].unk0 = arg0->eul;
+    g_PlayerEulerAngles[arg0->player].unk0 = arg0->eul;
 }
 
 void Craft_UpdateCrashed(CraftObj_u12 *arg0, f32 arg1) {
@@ -1575,30 +1575,30 @@ void Craft_UpdateCrashed(CraftObj_u12 *arg0, f32 arg1) {
     extern void basis_orthonormalize(Vec3f *);
     extern f32 World_GetHeight(f32, f32, s32 *, GroundInfo *);
     extern void Vec_SafeNormalize(Vec3f *);
-    extern OrientSlot_u12 D_80128bdc[];
-    extern s32 D_80128c28;
-    extern PlayerView_u12 D_801298e8[];
+    extern OrientSlot_u12 g_PlayerOrientMtx[];
+    extern s32 g_HeightCache;
+    extern PlayerView_u12 g_Viewports[];
 
     Quat_u12 q;
     GroundInfo ground;
     Mat3x4 scale;
-    OrientSlot_u12 *orient = &D_80128bdc[arg0->player];
+    OrientSlot_u12 *orient = &g_PlayerOrientMtx[arg0->player];
 
     arg0->timer -= arg1;
     if (arg0->timer <= 0.0f) {
         arg0->status_flags |= 0x100;
-        if ((*(u16 *)((u8 *)&D_80128bdc[arg0->player] - 0xD0) & 0x20) == 0) {
+        if ((*(u16 *)((u8 *)&g_PlayerOrientMtx[arg0->player] - 0xD0) & 0x20) == 0) {
             arg0->status_flags = (arg0->status_flags & 0xFFE6) | 0x20;
             arg0->speed = 0.0f;
             arg0->timer = 20.0f;
             basis_orthonormalize(&arg0->pos);
-            World_GetHeight(arg0->pos.x, arg0->pos.z, &D_80128c28, &ground);
+            World_GetHeight(arg0->pos.x, arg0->pos.z, &g_HeightCache, &ground);
             if (ground.y <= arg0->pos.y) {
                 arg0->pos.y = ground.y - 0.125f;
             }
-            if (ovl0_D_800fe610 == 0) {
-                ovl0_D_800fe608 = arg0->player;
-                ovl0_D_800fe5d0 |= 2;
+            if (g_LoopMode == 0) {
+                g_CurPlayer = arg0->player;
+                g_LoopEvents |= 2;
             }
         }
     } else {
@@ -1615,7 +1615,7 @@ void Craft_UpdateCrashed(CraftObj_u12 *arg0, f32 arg1) {
                 arg0->unkE8 = 0.0f;
             }
         }
-        World_GetHeight(arg0->pos.x, arg0->pos.z, &D_80128c28, &ground);
+        World_GetHeight(arg0->pos.x, arg0->pos.z, &g_HeightCache, &ground);
         if (ground.y <= arg0->pos.y) {
             arg0->pos.y = ground.y - 0.125f;
         }
@@ -1625,24 +1625,24 @@ void Craft_UpdateCrashed(CraftObj_u12 *arg0, f32 arg1) {
         Vec_SafeNormalize(&arg0->up);
         basis_orthonormalize(&arg0->pos);
         pose_to_mtx34_scaled(orient, &arg0->pos, 1.0f);
-        o2 = &D_80128bdc[arg0->player];
+        o2 = &g_PlayerOrientMtx[arg0->player];
         o2->pos.x = arg0->pos.x;
         o2->pos.y = arg0->pos.y;
         o2->pos.z = arg0->pos.z;
         if (arg0->craft_type == 5) { set_sc(&scale, 0.021875f); } else { set_sc(&scale, 0.0125f); }
         hal_MtxMul(o2, &scale, arg0->model + 0x28);
-        D_80128c0c[arg0->player].unk0 = arg0->unkCC;
-        cam = D_801298e8[arg0->player].cam;
+        g_PlayerEulerAngles[arg0->player].unk0 = arg0->unkCC;
+        cam = g_Viewports[arg0->player].cam;
         if (cam->mode == 4) {
             if (cam->unkD8 < 0.0f) {
                 cam->unkD8 += 0.5f;
                 if (cam->unkD8 > 0.0f) {
-                    D_801298e8[arg0->player].cam->unkD8 = 0.0f;
+                    g_Viewports[arg0->player].cam->unkD8 = 0.0f;
                 }
             } else {
                 cam->unkD8 -= 0.5f;
                 if (cam->unkD8 < 0.0f) {
-                    D_801298e8[arg0->player].cam->unkD8 = 0.0f;
+                    g_Viewports[arg0->player].cam->unkD8 = 0.0f;
                 }
             }
         }
@@ -1650,9 +1650,9 @@ void Craft_UpdateCrashed(CraftObj_u12 *arg0, f32 arg1) {
 }
 
 static __inline__ s32 pick_snd(s32 a, s32 b) {
-    extern u8 D_80121710;
+    extern u8 g_GameInfo;
 
-    if (D_80121710 != 0xF) {
+    if (g_GameInfo != 0xF) {
         return b;
     } else {
         return a;
@@ -1661,31 +1661,31 @@ static __inline__ s32 pick_snd(s32 a, s32 b) {
 
 static __inline__ u8 play_once(s32 snd, u16 prio) {
     extern void Speech_Queue(s32, u8, f32, u16);
-    extern s32 ovl0_D_800fd330[14];
-    extern u8 ovl0_D_800fd370[14];
-    extern u8 D_80121710;
+    extern s32 g_PilotLines[14];
+    extern u8 g_PilotLineSaid[14];
+    extern u8 g_GameInfo;
 
     s32 i;
     if (snd == 0x28C) {
         return 0;
     }
     for (i = 0; i < 0xE; i++) {
-        if (ovl0_D_800fd330[i] == snd) {
-            if (ovl0_D_800fd370[i] != 0) {
+        if (g_PilotLines[i] == snd) {
+            if (g_PilotLineSaid[i] != 0) {
                 return 0;
             }
-            ovl0_D_800fd370[i] = 1;
+            g_PilotLineSaid[i] = 1;
             i = 0xE;
             break;
         }
     }
-    if ((D_80121710 != 0xF && snd == 0x104) || (D_80121710 == 0xF && snd == 0x28C)) {
+    if ((g_GameInfo != 0xF && snd == 0x104) || (g_GameInfo == 0xF && snd == 0x28C)) {
         Speech_Queue(snd, 0x78, 0.0f, prio);
     } else {
         Speech_Queue(snd, 0x73, 0.0f, prio);
     }
-    ovl0_D_800fb2a4 = snd;
-    ovl0_D_800fb2a0 = 5.0f;
+    g_LastPilotLine = snd;
+    g_WarningTimer = 5.0f;
     return 1;
 }
 
@@ -1710,10 +1710,10 @@ s32 CraftFx_ApplyDamage(PlayerCraft_u13 *arg0, f32 arg1) {
     switch (arg0->craft_id) {
     case 0:
     case 8:
-        if (ovl0_D_800fb2a8 != 0 && (arg0->hp / arg0->max_hp) < 0.25f) {
+        if (g_RegenEnabled != 0 && (arg0->hp / arg0->max_hp) < 0.25f) {
                         play_once(pick_snd(0x28C, 0x272), 0);
                         play_once(pick_snd(0x28C, 0x104), 1);
-            ovl0_D_800fb2a8 = 0;
+            g_RegenEnabled = 0;
         } else {
             CraftFx_DamageSpeech(arg0);
         }
@@ -1721,10 +1721,10 @@ s32 CraftFx_ApplyDamage(PlayerCraft_u13 *arg0, f32 arg1) {
     case 1:
                 if (!play_once(pick_snd(0x206, 0x122), 1)) {
                         if (!play_once(pick_snd(0x207, 0x123), 1)) {
-                if (ovl0_D_800fb2a8 != 0 && (arg0->hp / arg0->max_hp) < 0.25f) {
+                if (g_RegenEnabled != 0 && (arg0->hp / arg0->max_hp) < 0.25f) {
                                         play_once(pick_snd(0x28C, 0x272), 0);
                                         play_once(pick_snd(0x28C, 0x104), 1);
-                    ovl0_D_800fb2a8 = 0;
+                    g_RegenEnabled = 0;
                 } else {
                     CraftFx_DamageSpeech(arg0);
                 }
@@ -1749,18 +1749,18 @@ s32 CraftFx_ApplyDamage(PlayerCraft_u13 *arg0, f32 arg1) {
 }
 
 static __inline__ void Craft_PlayForceEffect(CraftVars_u14 *cv, s32 effect) {
-    extern GameInfo D_80121710;
-    extern ForceEffect ovl0_D_800fd7c0[];
+    extern GameInfo g_GameInfo;
+    extern ForceEffect g_CraftFFParams[];
     extern u8 get_pad_record_active_flag(u8);
     extern void sync_acquire_release_cycle(s32);
     extern s32 pad_press_record_author(u8, ForceEffect *);
 
-    if (!(D_80121710.flags & 0x60) && ovl0_D_800fe610 == 0) {
+    if (!(g_GameInfo.flags & 0x60) && g_LoopMode == 0) {
         if (cv->ffPrio <= effect || !get_pad_record_active_flag((u8)cv->player)) {
             if (cv->ffHandle != -1) {
                 sync_acquire_release_cycle(cv->ffHandle);
             }
-            cv->ffHandle = pad_press_record_author((u8)cv->player, &ovl0_D_800fd7c0[effect]);
+            cv->ffHandle = pad_press_record_author((u8)cv->player, &g_CraftFFParams[effect]);
             if (cv->ffHandle != -1) {
                 cv->ffPrio = effect;
             }
@@ -1769,7 +1769,7 @@ static __inline__ void Craft_PlayForceEffect(CraftVars_u14 *cv, s32 effect) {
 }
 
 static __inline__ void Craft_SayHitComment(void) {
-    extern GameInfo D_80121710;
+    extern GameInfo g_GameInfo;
     extern s16 Rand_Next(void);
     extern void Speech_Queue(s32, s32, s32, s32);
 
@@ -1777,7 +1777,7 @@ static __inline__ void Craft_SayHitComment(void) {
     if (r >= 3) {
         r = 2;
     }
-    if (D_80121710.level != 0xF) {
+    if (g_GameInfo.level != 0xF) {
         Speech_Queue(r + 0x116, 0x73, 0, 0x30);
     } else {
         Speech_Queue(r + 0x1FE, 0x73, 0, 0x30);
@@ -1818,12 +1818,12 @@ static __inline__ void Mtx_SetUniformScale(Matrix3x4 *m, f32 s) {
 }
 
 void Craft_Fly(CraftVars_u14 *cv, f32 dt) {
-    extern f32 ovl0_D_800fd9c8[][2];
-    extern Viewport D_801298e8[];
-    extern GameInfo D_80121710;
-    extern PlayerCraft_u14 D_80128988[];
-    extern CtrlBindings ovl0_D_800fda08[];
-    extern s32 D_80128c28;
+    extern f32 g_CtrlAxes[][2];
+    extern Viewport g_Viewports[];
+    extern GameInfo g_GameInfo;
+    extern PlayerCraft_u14 g_Players[];
+    extern CtrlBindings g_CtrlBindings[];
+    extern s32 g_HeightCache;
     extern f32 three_component_dot_product(Vec3f *, Vec3f *);
     extern void hal_VecNormalize(Vec3f *);
     extern void Vec_SafeNormalize(Vec3f *);
@@ -1873,7 +1873,7 @@ void Craft_Fly(CraftVars_u14 *cv, f32 dt) {
     bankTarget = 0.0f;
     rollStep = 0.0f;
 
-    if (ovl0_D_800fe610 == 7) {
+    if (g_LoopMode == 7) {
         return;
     }
 
@@ -1884,22 +1884,22 @@ void Craft_Fly(CraftVars_u14 *cv, f32 dt) {
         }
     }
 
-    if (cv->deadzoneX < fabs(ovl0_D_800fd9c8[cv->player][0])) {
-        turnIn = ovl0_D_800fd9c8[cv->player][0] - ((ovl0_D_800fd9c8[cv->player][0] > 0.0f) ? cv->deadzoneX : -cv->deadzoneX);
+    if (cv->deadzoneX < fabs(g_CtrlAxes[cv->player][0])) {
+        turnIn = g_CtrlAxes[cv->player][0] - ((g_CtrlAxes[cv->player][0] > 0.0f) ? cv->deadzoneX : -cv->deadzoneX);
     } else {
         turnIn = 0.0f;
     }
-    if (cv->deadzoneY < fabs(ovl0_D_800fd9c8[cv->player][1])) {
-        pitchIn = ovl0_D_800fd9c8[cv->player][1] - ((ovl0_D_800fd9c8[cv->player][1] > 0.0f) ? cv->deadzoneX : -cv->deadzoneY);
+    if (cv->deadzoneY < fabs(g_CtrlAxes[cv->player][1])) {
+        pitchIn = g_CtrlAxes[cv->player][1] - ((g_CtrlAxes[cv->player][1] > 0.0f) ? cv->deadzoneX : -cv->deadzoneY);
     } else {
         pitchIn = 0.0f;
     }
 
-    if (D_801298e8[cv->player].cam0->mode == 2 || D_801298e8[cv->player].cam0->mode == 3) {
+    if (g_Viewports[cv->player].cam0->mode == 2 || g_Viewports[cv->player].cam0->mode == 3) {
         turnIn *= 0.85f;
         pitchIn *= 0.85f;
     }
-    if (!(D_80121710.playerCtrlFlags[cv->player] & 0x40)) {
+    if (!(g_GameInfo.playerCtrlFlags[cv->player] & 0x40)) {
         switch (cv->craftType) {
             case 3:
             case 4:
@@ -1911,34 +1911,34 @@ void Craft_Fly(CraftVars_u14 *cv, f32 dt) {
         }
     }
 
-    m = &D_80128988[cv->player].orient;
-    if (ovl0_D_800fb2a0 > 0.0f) {
-        ovl0_D_800fb2a0 -= dt;
+    m = &g_Players[cv->player].orient;
+    if (g_WarningTimer > 0.0f) {
+        g_WarningTimer -= dt;
     }
 
-    if (D_80129408 != 0 && (D_801298e8[cv->player].cam0->flags & 0x80)) {
+    if (g_PlayerDying != 0 && (g_Viewports[cv->player].cam0->flags & 0x80)) {
         return;
     }
 
-    if (D_80128988[cv->player].statusFlags & 8) {
+    if (g_Players[cv->player].statusFlags & 8) {
         Sfx_DebrisHandler(cv, dt);
         return;
     }
-    if (D_80128988[cv->player].statusFlags & 0x10) {
+    if (g_Players[cv->player].statusFlags & 0x10) {
         Craft_UpdateCrashed(cv, dt);
         return;
     }
-    if (D_80128988[cv->player].statusFlags & 0x20) {
+    if (g_Players[cv->player].statusFlags & 0x20) {
         return;
     }
-    if (D_80128988[cv->player].statusFlags & 0x40) {
+    if (g_Players[cv->player].statusFlags & 0x40) {
         cv->invulnTimer -= dt;
         if (cv->invulnTimer <= 0.0f) {
             cv->invulnDone = 1;
         }
     }
 
-    if (!(cv->health <= 0.0f) && D_801288b4 != 3 && cv->health != cv->maxHealth && ovl0_D_800fb2a8 != 0) {
+    if (!(cv->health <= 0.0f) && g_Difficulty != 3 && cv->health != cv->maxHealth && g_RegenEnabled != 0) {
         switch (cv->craftType) {
             case 0:
             case 1:
@@ -1970,7 +1970,7 @@ void Craft_Fly(CraftVars_u14 *cv, f32 dt) {
     }
 
     scaledTurn = turnIn * cv->turnScale;
-    if ((D_80121710.playerCtrlFlags[cv->player] & 0x01000000) && (D_80121758[cv->player][0] & ovl0_D_800fda08[cv->player].viewMask)) {
+    if ((g_GameInfo.playerCtrlFlags[cv->player] & 0x01000000) && (g_PadStates[cv->player][0] & g_CtrlBindings[cv->player].viewMask)) {
         rollRate = scaledTurn * cv->rollGain * cv->bankTurnGain;
         if (cv->craftType == 0 || cv->craftType == 5) {
             rollRate *= 1.2f;
@@ -1979,7 +1979,7 @@ void Craft_Fly(CraftVars_u14 *cv, f32 dt) {
         rollRate -= -scaledTurn * cv->rollGain * cv->bankTurnGain;
     }
 
-    if (!(D_80121710.playerCtrlFlags[cv->player] & 0x01000000) || !(D_80121758[cv->player][0] & ovl0_D_800fda08[cv->player].viewMask)) {
+    if (!(g_GameInfo.playerCtrlFlags[cv->player] & 0x01000000) || !(g_PadStates[cv->player][0] & g_CtrlBindings[cv->player].viewMask)) {
         scaledTurn = turnIn * cv->turnScale;
         yawRate -= scaledTurn * cv->yawGain * cv->turnScale;
         switch (cv->craftType) {
@@ -2028,7 +2028,7 @@ void Craft_Fly(CraftVars_u14 *cv, f32 dt) {
 
     {
         f32 pitchDelta = (cv->pitchGain * cv->turnScale) * -(pitchIn * cv->turnScale);
-        if (D_80121710.playerCtrlFlags[cv->player] & 4) {
+        if (g_GameInfo.playerCtrlFlags[cv->player] & 4) {
             pitchDelta = -pitchDelta;
         }
         pitchRate += pitchDelta;
@@ -2059,7 +2059,7 @@ void Craft_Fly(CraftVars_u14 *cv, f32 dt) {
         }
     }
 
-    if (!(D_80128988[cv->player].statusFlags & 2)) {
+    if (!(g_Players[cv->player].statusFlags & 2)) {
         cv->yawRate = yawRate;
         cv->pitchRate = pitchRate;
         cv->rollRate = rollRate;
@@ -2078,24 +2078,24 @@ void Craft_Fly(CraftVars_u14 *cv, f32 dt) {
     b.z = m->m[8];
     pitchDeg = 90.0f - math_scalar_util(three_component_dot_product(&a, &b)) * 57.29578f;
 
-    if (!(D_80121710.playerCtrlFlags[cv->player] & 1)) {
-        ovl0_D_800fb2a9 = 0;
-    } else if (pitchIn == 0.0f && turnIn == 0.0f && !(D_80121758[cv->player][0] & ovl0_D_800fda08[cv->player].viewMask)) {
+    if (!(g_GameInfo.playerCtrlFlags[cv->player] & 1)) {
+        g_AutoPitchActive = 0;
+    } else if (pitchIn == 0.0f && turnIn == 0.0f && !(g_PadStates[cv->player][0] & g_CtrlBindings[cv->player].viewMask)) {
         if (fabs(pitchDeg) > 60.0) {
-            if (m->m[5] < 0.0f || D_80121710.level == 0xA) {
-                ovl0_D_800fb2a9 = 1;
+            if (m->m[5] < 0.0f || g_GameInfo.level == 0xA) {
+                g_AutoPitchActive = 1;
             }
         }
         if (fabs(pitchDeg) < 0.5) {
-            ovl0_D_800fb2a9 = 0;
+            g_AutoPitchActive = 0;
         }
     } else {
-        ovl0_D_800fb2a9 = 0;
+        g_AutoPitchActive = 0;
     }
 
-    if ((D_80121710.playerCtrlFlags[cv->player] & 2) && pitchIn == 0.0f && turnIn == 0.0f) {
-        if (D_80121710.playerCtrlFlags[cv->player] & 0x01000000) {
-            if (D_80121758[cv->player][0] & ovl0_D_800fda08[cv->player].viewMask) {
+    if ((g_GameInfo.playerCtrlFlags[cv->player] & 2) && pitchIn == 0.0f && turnIn == 0.0f) {
+        if (g_GameInfo.playerCtrlFlags[cv->player] & 0x01000000) {
+            if (g_PadStates[cv->player][0] & g_CtrlBindings[cv->player].viewMask) {
                 autoLevel = 0;
             } else {
                 autoLevel = 1;
@@ -2104,7 +2104,7 @@ void Craft_Fly(CraftVars_u14 *cv, f32 dt) {
             autoLevel = 1;
         }
     }
-    if (!(D_80121710.playerCtrlFlags[cv->player] & 0x01000000)) {
+    if (!(g_GameInfo.playerCtrlFlags[cv->player] & 0x01000000)) {
         if (pitchIn == 0.0f && turnIn == 0.0f) {
             autoLevel = 1;
         } else {
@@ -2123,12 +2123,12 @@ void Craft_Fly(CraftVars_u14 *cv, f32 dt) {
     cv->pitchRate -= bankPull;
 
     Craft_SteerInBounds(cv, dt);
-    Craft_LimitAltitude(cv, dt, &pitch0, &yaw0, &roll0, &ovl0_D_800fb2a9, &autoLevel);
+    Craft_LimitAltitude(cv, dt, &pitch0, &yaw0, &roll0, &g_AutoPitchActive, &autoLevel);
 
-    if (D_80128988[cv->player].statusFlags & 2) {
-        ovl0_D_800fb2a9 = 1;
+    if (g_Players[cv->player].statusFlags & 2) {
+        g_AutoPitchActive = 1;
         autoLevel = 1;
-    } else if (D_80121758[cv->player][0] & ovl0_D_800fda08[cv->player].lookMask) {
+    } else if (g_PadStates[cv->player][0] & g_CtrlBindings[cv->player].lookMask) {
         cv->yawRate = 0.0f;
         cv->pitchRate = 0.0f;
         cv->rollRate = 0.0f;
@@ -2156,8 +2156,8 @@ void Craft_Fly(CraftVars_u14 *cv, f32 dt) {
     a = cv->body.fwd;
     switch (Craft_Collide(cv, dt, &pitch0, &yaw0, &roll0, &groundHit)) {
         case 1:
-            ovl0_D_800fb2a9 = 0;
-            if (!(D_80121710.playerCtrlFlags[cv->player] & 0x800000) && !(D_80128988[cv->player].statusFlags & 0x78)) {
+            g_AutoPitchActive = 0;
+            if (!(g_GameInfo.playerCtrlFlags[cv->player] & 0x800000) && !(g_Players[cv->player].statusFlags & 0x78)) {
                 cv->health = cv->health - (Craft_InCrashGrace(cv) ? 0.0f : 20.0f);
                 if (cv->health <= 0.0f) {
                     if (groundHit == 0) {
@@ -2184,21 +2184,21 @@ void Craft_Fly(CraftVars_u14 *cv, f32 dt) {
             }
             break;
         case 2:
-            ovl0_D_800fb2a9 = 0;
+            g_AutoPitchActive = 0;
             Craft_PlayWindSound(cv);
-            if (!(D_80121710.playerCtrlFlags[cv->player] & 0x800000) && !(D_80128988[cv->player].statusFlags & 0x78)) {
+            if (!(g_GameInfo.playerCtrlFlags[cv->player] & 0x800000) && !(g_Players[cv->player].statusFlags & 0x78)) {
                 if (groundHit == 0) {
                     Craft_PlayCrashSound(cv, 1);
                 } else {
                     Craft_PlayCrashSound(cv, 0);
-                    if (World_GetSurfaceType(cv->body.pos.x, cv->body.pos.z, &D_80128c28) != 1) {
+                    if (World_GetSurfaceType(cv->body.pos.x, cv->body.pos.z, &g_HeightCache) != 1) {
                         cv->body.fwd.y = 0.0f;
                         hal_VecNormalize(&cv->body.fwd);
                         cv->body.up.x = 0.0f;
                         cv->body.up.y = 1.0f;
                         cv->body.up.z = 0.0f;
                         basis_orthonormalize(&cv->body);
-                        pose_to_mtx34_scaled(&D_80128988[cv->player].orient, &cv->body, 1.0f);
+                        pose_to_mtx34_scaled(&g_Players[cv->player].orient, &cv->body, 1.0f);
                         shadow_spawn_static_decal(&cv->body, 0.375f, 0.46875f, 0xC);
                     }
                 }
@@ -2219,12 +2219,12 @@ void Craft_Fly(CraftVars_u14 *cv, f32 dt) {
         if (autoLevel && fabs(bank) > 0.1f) {
             cv->rollRate = levelRoll;
         }
-        if (D_80128988[cv->player].statusFlags & 2) {
+        if (g_Players[cv->player].statusFlags & 2) {
             cv->rollRate = levelRoll;
         }
     }
 
-    if (ovl0_D_800fb2a9 != 0) {
+    if (g_AutoPitchActive != 0) {
         a.x = m->m[2];
         a.y = m->m[5];
         a.z = m->m[8];
@@ -2242,12 +2242,12 @@ void Craft_Fly(CraftVars_u14 *cv, f32 dt) {
     }
 
     bankTarget = bank + cv->rollRate;
-    if (!(D_80121758[cv->player][0] & ovl0_D_800fda08[cv->player].viewMask) &&
-        (D_80121710.playerCtrlFlags[cv->player] & 0x01000000) &&
-        !(D_80128988[cv->player].statusFlags & 2) &&
-        !(D_80121758[cv->player][0] & ovl0_D_800fda08[cv->player].lookMask) &&
+    if (!(g_PadStates[cv->player][0] & g_CtrlBindings[cv->player].viewMask) &&
+        (g_GameInfo.playerCtrlFlags[cv->player] & 0x01000000) &&
+        !(g_Players[cv->player].statusFlags & 2) &&
+        !(g_PadStates[cv->player][0] & g_CtrlBindings[cv->player].lookMask) &&
         fabs(m->m[5]) < 0.4f &&
-        ovl0_D_800fd9c8[cv->player][1] < 0.5f) {
+        g_CtrlAxes[cv->player][1] < 0.5f) {
         bankTarget = -turnIn * cv->bankLimit * cv->bankTurnGain;
         if (turnIn != 0.0f) {
             rollStep = (f32)(fabs(bankTarget - bank) * (f64)dt);
@@ -2265,13 +2265,13 @@ void Craft_Fly(CraftVars_u14 *cv, f32 dt) {
         }
     }
 
-    if ((!(D_80121710.playerCtrlFlags[cv->player] & 0x01000000) ||
-         (!(D_80128988[cv->player].statusFlags & 2) &&
-          !(D_80121758[cv->player][0] & ovl0_D_800fda08[cv->player].viewMask) &&
+    if ((!(g_GameInfo.playerCtrlFlags[cv->player] & 0x01000000) ||
+         (!(g_Players[cv->player].statusFlags & 2) &&
+          !(g_PadStates[cv->player][0] & g_CtrlBindings[cv->player].viewMask) &&
           !autoLevel)) &&
         cv->bankLimit <= fabs(bankTarget) &&
         ((rightDown && turnIn < 0.0f) || (!rightDown && turnIn > 0.0f)) &&
-        (!(D_80121710.playerCtrlFlags[cv->player] & 0x01000000) || fabs(m->m[5]) < 0.3f)) {
+        (!(g_GameInfo.playerCtrlFlags[cv->player] & 0x01000000) || fabs(m->m[5]) < 0.3f)) {
         if (rightDown) {
             cv->rollRate = (f32)(((f64)cv->bankLimit - fabs(bank)) * (f64)dt);
         } else {
@@ -2354,7 +2354,7 @@ void Craft_Fly(CraftVars_u14 *cv, f32 dt) {
     body->up.z = m->m[7];
 
     {
-        Matrix3x4 *om = &D_80128988[cv->player].orient;
+        Matrix3x4 *om = &g_Players[cv->player].orient;
         om->m[9] = cv->body.pos.x;
         om->m[10] = cv->body.pos.y;
         om->m[11] = cv->body.pos.z;
@@ -2365,19 +2365,19 @@ void Craft_Fly(CraftVars_u14 *cv, f32 dt) {
         }
         hal_MtxMul(om, &scaleMtx, &cv->model->local);
         {
-            u8 *base = (u8 *)&D_80128988[0].angles;
+            u8 *base = (u8 *)&g_Players[0].angles;
             *(Vec3f *)(base + cv->player * (s32)sizeof(PlayerCraft_u14)) = cv->angles;
         }
     }
 }
 
 void Craft_ResetControls(void *arg0) {
-    extern BindA4 ovl0_D_800fda08[];
+    extern BindA4 g_CtrlBindings[];
 
-    ovl0_D_800fdb98[*(s32 *)((s8 *)arg0 + 0xB8)] |= ovl0_D_800fda08[*(s32 *)((s8 *)arg0 + 0xB8)].f0;
-    ovl0_D_800fdb98[*(s32 *)((s8 *)arg0 + 0xB8)] |= ovl0_D_800fda08[*(s32 *)((s8 *)arg0 + 0xB8)].f4;
-    ovl0_D_800fdb98[*(s32 *)((s8 *)arg0 + 0xB8)] |= ovl0_D_800fda08[*(s32 *)((s8 *)arg0 + 0xB8)].f2;
-    ovl0_D_800fdb98[*(s32 *)((s8 *)arg0 + 0xB8)] |= ovl0_D_800fda08[*(s32 *)((s8 *)arg0 + 0xB8)].f1E;
+    g_CtrlKeyLatch_ovl0[*(s32 *)((s8 *)arg0 + 0xB8)] |= g_CtrlBindings[*(s32 *)((s8 *)arg0 + 0xB8)].f0;
+    g_CtrlKeyLatch_ovl0[*(s32 *)((s8 *)arg0 + 0xB8)] |= g_CtrlBindings[*(s32 *)((s8 *)arg0 + 0xB8)].f4;
+    g_CtrlKeyLatch_ovl0[*(s32 *)((s8 *)arg0 + 0xB8)] |= g_CtrlBindings[*(s32 *)((s8 *)arg0 + 0xB8)].f2;
+    g_CtrlKeyLatch_ovl0[*(s32 *)((s8 *)arg0 + 0xB8)] |= g_CtrlBindings[*(s32 *)((s8 *)arg0 + 0xB8)].f1E;
 }
 
 void Craft_InitSpeed(ArgA4 *arg0) {
@@ -2386,33 +2386,33 @@ void Craft_InitSpeed(ArgA4 *arg0) {
     extern void List_Free();
     extern u16 Ref_GetId();
     extern s32 _sndRemoveEmitter();
-    extern S_121710 D_80121710;
-    extern ElemA4 D_80128988[];
+    extern S_121710 g_GameInfo;
+    extern ElemA4 g_Players[];
 
     f32 var_f0; s32 temp_a0; u16 temp_v1;
-    ovl0_D_800fb2a0 = 0.0f; ovl0_D_800fb2a4 = -1; arg0->f_0x28 = 0; arg0->f_0x2C = 0; arg0->f_0x30 = 0; ovl0_D_800fb2a8 = 1;
-    if (!(D_80128988[arg0->f_0xB8].f_0x184 & 0x40)) { arg0->f_0x1C8 = 2; arg0->f_0x184 = 0.0f; arg0->f_0x15C = 0; arg0->f_0x1CC = 0xFFFFU; } else { arg0->f_0x184 = 2.0f; }
+    g_WarningTimer = 0.0f; g_LastPilotLine = -1; arg0->f_0x28 = 0; arg0->f_0x2C = 0; arg0->f_0x30 = 0; g_RegenEnabled = 1;
+    if (!(g_Players[arg0->f_0xB8].f_0x184 & 0x40)) { arg0->f_0x1C8 = 2; arg0->f_0x184 = 0.0f; arg0->f_0x15C = 0; arg0->f_0x1CC = 0xFFFFU; } else { arg0->f_0x184 = 2.0f; }
     if (arg0->f_0x1CC != 0xFFFF) { do { temp_a0 = Ref_GetId(arg0->f_0x1CC) & 0xFFFF; if (temp_a0 == 0xFFFF) break; actor_destroy(temp_a0); } while (1); List_Free(arg0->f_0x1CC); arg0->f_0x1CC = 0xFFFFU; }
     if (arg0->f_0x24C != 0) { arg0->f_0x24C = 0U; _sndRemoveEmitter((unsigned char *)(arg0) + 0x208); }
     arg0->f_0x1CC = actor_list_alloc_node(0);
-    if (D_80121710.fC[arg0->f_0xB8] & 0x200) { arg0->f_0x16C = 2.0f; } else { arg0->f_0x16C = 1.0f; }
-    var_f0 = 0.0f; if (D_801216e8 & 0x10000) var_f0 = 1.0f; arg0->f_0xC8 = var_f0;
+    if (g_GameInfo.fC[arg0->f_0xB8] & 0x200) { arg0->f_0x16C = 2.0f; } else { arg0->f_0x16C = 1.0f; }
+    var_f0 = 0.0f; if (g_SavedCheatFlags & 0x10000) var_f0 = 1.0f; arg0->f_0xC8 = var_f0;
     arg0->f_0x188 = 0; arg0->f_0x18C = 0; arg0->f_0x17C = 0;
     Camera_Setup(arg0->f_0xB8, arg0->f_0xB4, (unsigned char *)(arg0) + 4);
-    ovl0_D_800fd85c = 0.0f; ovl0_D_800fd860 = 0.0f; arg0->f_0x1A0 = 0; arg0->f_0x19C = 0; arg0->f_0x198 = 0;
-    ovl0_D_800fe60c &= ~0x100; Craft_ResetControls(arg0); Craft_ResetGlobals();
+    g_GroundPitchBlend = 0.0f; g_GroundRollBlend = 0.0f; arg0->f_0x1A0 = 0; arg0->f_0x19C = 0; arg0->f_0x198 = 0;
+    g_LoopFlags &= ~0x100; Craft_ResetControls(arg0); Craft_ResetGlobals();
 
     switch (arg0->f_0xB4) {
     case 3:
     case 4:
-        D_80121710.fC[arg0->f_0xB8] &= ~0x01000000;
+        g_GameInfo.fC[arg0->f_0xB8] &= ~0x01000000;
         break;
     default:
-        D_80121710.fC[arg0->f_0xB8] |= 0x01000000;
+        g_GameInfo.fC[arg0->f_0xB8] |= 0x01000000;
         break;
     }
 
-    craft_rumble_effects_init(arg0); ovl0_D_800fb2a9 = 0; arg0->f_0x1BC = 0;
+    craft_rumble_effects_init(arg0); g_AutoPitchActive = 0; arg0->f_0x1BC = 0;
 }
 
 void Craft_OnHit(void *arg0, ArgA5 *arg1) {
@@ -2423,10 +2423,10 @@ void Craft_OnHit(void *arg0, ArgA5 *arg1) {
     extern s32 ion_spark_spawn(Vec3 *, f32);
     extern void Vec_SafeNormalize(Vec3 *);
     extern s32 sndAddEmitter(s32, void *, void *, f32, f32, s32, s32, s32, s32);
-    extern s32 ovl0_D_800fd7c0;
-    extern S_121710 D_80121710;
-    extern s32 D_80121720;
-    extern ElemA5 D_80128988[];
+    extern s32 g_CraftFFParams;
+    extern S_121710 g_GameInfo;
+    extern s32 g_GameInfoFlags;
+    extern ElemA5 g_Players[];
 
     Vec3 sp28;
     Msg20 sp38;
@@ -2440,9 +2440,9 @@ void Craft_OnHit(void *arg0, ArgA5 *arg1) {
     Vec3 *temp_s2;
 
     temp_s2 = arg1->f_0x8;
-    if (D_80129408 == 0 && D_801294f6 == 0) {
+    if (g_PlayerDying == 0 && g_MissionOver == 0) {
         temp_a0 = *(s32 *)((s8 *)arg0 + 0xB8);
-        if (!(D_80121710.fC[temp_a0] & 0x800000) && !(D_80128988[temp_a0].f_0x184 & 0x78)) {
+        if (!(g_GameInfo.fC[temp_a0] & 0x800000) && !(g_Players[temp_a0].f_0x184 & 0x78)) {
             if (temp_s2 != NULL) {
                 sndAddEmitter(0, (u8 *)arg0 + 4, (u8 *)arg0 + 0x28, 24.0f, 0.6f, 0, 0x1A, 0x7F, 0x5A);
                 switch (*(u16 *)((s8 *)arg0 + 0xB4)) {
@@ -2489,12 +2489,12 @@ void Craft_OnHit(void *arg0, ArgA5 *arg1) {
             if (var_f20_2 < 0.0f) {
                 var_f20_2 = 0.0f;
             }
-            if (!(D_80121720 & 0x60) && ovl0_D_800fe610 == 0 && (ovl0_D_800fe610 >= *(s32 *)((s8 *)arg0 + 0x1C4) || !get_pad_record_active_flag(*(u8 *)((s8 *)arg0 + 0xBB)))) {
+            if (!(g_GameInfoFlags & 0x60) && g_LoopMode == 0 && (g_LoopMode >= *(s32 *)((s8 *)arg0 + 0x1C4) || !get_pad_record_active_flag(*(u8 *)((s8 *)arg0 + 0xBB)))) {
                 temp_a0_2 = *(s32 *)((s8 *)arg0 + 0x1C0);
                 if (temp_a0_2 != -1) {
                     sync_acquire_release_cycle(temp_a0_2);
                 }
-                temp_v0 = pad_press_record_author(*(u8 *)((s8 *)arg0 + 0xBB), &ovl0_D_800fd7c0);
+                temp_v0 = pad_press_record_author(*(u8 *)((s8 *)arg0 + 0xBB), &g_CraftFFParams);
                 *(s32 *)((s8 *)arg0 + 0x1C0) = temp_v0;
                 if (temp_v0 != -1) {
                     *(s32 *)((s8 *)arg0 + 0x1C4) = 0;
@@ -2520,7 +2520,7 @@ void Craft_OnHit(void *arg0, ArgA5 *arg1) {
             }
             SongMgr_Stub2(0, 0);
             sp38.f18 = 0xB;
-            actor_send_msg(D_8012a14e, 9, &sp38);
+            actor_send_msg(g_ObjListWingmen, 9, &sp38);
         }
     }
 }
@@ -2529,15 +2529,15 @@ void craft_play_force_effect(CraftRec *arg0, s32 arg1) {
     extern s32 pad_press_record_author(s32, PadRecEntry *);
     extern void sync_acquire_release_cycle(s32);
     extern s32 get_pad_record_active_flag(s32);
-    extern PadRecEntry ovl0_D_800fd7c0[];
-    extern s32 D_80121720;
+    extern PadRecEntry g_CraftFFParams[];
+    extern s32 g_GameInfoFlags;
 
     s32 res;
 
-    if ((D_80121720 & 0x60) != 0) {
+    if ((g_GameInfoFlags & 0x60) != 0) {
         return;
     }
-    if (ovl0_D_800fe610 != 0) {
+    if (g_LoopMode != 0) {
         return;
     }
     if (arg1 < arg0->rec_prio && (get_pad_record_active_flag(arg0->pad_idx) & 0xFF) != 0) {
@@ -2546,7 +2546,7 @@ void craft_play_force_effect(CraftRec *arg0, s32 arg1) {
     if (arg0->rec_handle != -1) {
         sync_acquire_release_cycle(arg0->rec_handle);
     }
-    res = pad_press_record_author(arg0->pad_idx, &ovl0_D_800fd7c0[arg1]);
+    res = pad_press_record_author(arg0->pad_idx, &g_CraftFFParams[arg1]);
     arg0->rec_handle = res;
     if (res != -1) {
         arg0->rec_prio = arg1;
@@ -2568,18 +2568,18 @@ void Craft_StopForceEffects(void *arg0) {
 void Craft_SayWarning(s32 arg0, s32 arg1) {
     extern void Speech_Queue(s32, s32, s32, s32);
 
-    if ((arg0 != ovl0_D_800fb2a4) && (arg0 != 0x28C)) {
+    if ((arg0 != g_LastPilotLine) && (arg0 != 0x28C)) {
         Speech_Queue(arg0, 0x73, 0, arg1 & 0xFFFF);
-        ovl0_D_800fb2a4 = arg0;
-        ovl0_D_800fb2a0 = 5.0f;
+        g_LastPilotLine = arg0;
+        g_WarningTimer = 5.0f;
     }
 }
 
 s32 Craft_SayOnce(s32 arg0, u16 arg1) {
     extern void Speech_Queue(s32, u8, f32, u16);
-    extern s32 ovl0_D_800fd330[];
-    extern u8 ovl0_D_800fd370[];
-    extern u8 D_80121710;
+    extern s32 g_PilotLines[];
+    extern u8 g_PilotLineSaid[];
+    extern u8 g_GameInfo;
 
     s32 i;
     s32 *p;
@@ -2588,8 +2588,8 @@ s32 Craft_SayOnce(s32 arg0, u16 arg1) {
         return 0;
     }
     i = 0;
-    do { p = ovl0_D_800fd330; } while (0);
-    do { do { q = ovl0_D_800fd370; } while (0); } while (0);
+    do { p = g_PilotLines; } while (0);
+    do { do { q = g_PilotLineSaid; } while (0); } while (0);
     {
     s32 one = (s32)(1U | (((u32)p << 1) & 1U));
 loop:
@@ -2606,19 +2606,19 @@ loop:
     }
     }
 found:
-    if ((D_80121710 != 0xF && arg0 == 0x104) || (D_80121710 == 0xF && arg0 == 0x28C)) {
+    if ((g_GameInfo != 0xF && arg0 == 0x104) || (g_GameInfo == 0xF && arg0 == 0x28C)) {
         Speech_Queue(arg0, 0x78, 0.0f, arg1);
     } else {
         Speech_Queue(arg0, 0x73, 0.0f, arg1);
     }
-    ovl0_D_800fb2a4 = arg0;
-    ovl0_D_800fb2a0 = 5.0f;
+    g_LastPilotLine = arg0;
+    g_WarningTimer = 5.0f;
     return 1;
 }
 
 void Craft_ResetSayOnce(s32 arg0) {
-    extern s32 ovl0_D_800fd330[];
-    extern u8 ovl0_D_800fd370[];
+    extern s32 g_PilotLines[];
+    extern u8 g_PilotLineSaid[];
 
     s32 i;
     s32 *p;
@@ -2628,8 +2628,8 @@ void Craft_ResetSayOnce(s32 arg0) {
         return;
     }
     i = 0;
-    p = ovl0_D_800fd330;
-    q = ovl0_D_800fd370;
+    p = g_PilotLines;
+    q = g_PilotLineSaid;
 loop:
     if (p[i] == arg0) {
         *(u8 *)((u32)i + (u32)q) = 0;
@@ -2642,9 +2642,9 @@ loop:
 }
 
 void Craft_SetKnockback(s32 arg0, Vec3 *arg1) {
-    extern CraftA5 D_80128988[];
+    extern CraftA5 g_Players[];
 
-    D_80128988[(u8)arg0].f19C = *arg1;
+    g_Players[(u8)arg0].f19C = *arg1;
 }
 
 void Craft_FreeAttached(void *arg0) {
@@ -2673,26 +2673,26 @@ void Craft_FreeAttached(void *arg0) {
 }
 
 void Craft_TickWarningTimer(s32 arg0, f32 arg1) {
-    if (ovl0_D_800fb2a0 > 0.0f) {
-        ovl0_D_800fb2a0 -= arg1;
+    if (g_WarningTimer > 0.0f) {
+        g_WarningTimer -= arg1;
     }
 }
 
 f32 Craft_GetMinHeight(void) {
-    return ovl0_D_800fd390;
+    return g_CraftMinY;
 }
 
 void Craft_RegenShields(CraftShield *arg0, f32 arg1) {
     if (arg0->cur <= 0.0f) {
         return;
     }
-    if (D_801288b4 == 3) {
+    if (g_Difficulty == 3) {
         return;
     }
     if (arg0->cur == arg0->max) {
         return;
     }
-    if (ovl0_D_800fb2a8 == 0) {
+    if (g_RegenEnabled == 0) {
         return;
     }
     switch (arg0->type) {

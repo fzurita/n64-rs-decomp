@@ -259,14 +259,14 @@ typedef struct {
     AiObj_u7 *obj;
 } AiWrap_u7;
 
-extern s32 D_801288b4;
-extern s32 ovl0_D_800fc19c;
-extern Vec3f ovl0_D_800fc190;
-extern f32 ovl0_D_800fc1a8[];
-extern PitchLimits ovl0_D_800fc1bc[];
-extern u16 D_8012a130[];
-extern u8 D_8012a598[];
-extern s32 D_80121740;
+extern s32 g_Difficulty;
+extern s32 g_gunturret_shot_spread;
+extern Vec3f g_gunturret_forward;
+extern f32 g_TurretMuzzleY[];
+extern PitchLimits g_turret_pitch_limits[];
+extern u16 g_ObjListIds[];
+extern u8 g_ScriptBytes[];
+extern s32 g_CurrentLevelId;
 extern s32 Ai_InitHealth(void *, void *, void *);
 extern void ai_target_cone_init(void *, f32, f32, f32, f32);
 extern void Ai_SetMode(void *, s32);
@@ -346,10 +346,10 @@ void Turret_OnAiReset(GameObj *arg0) {
     s->f80 = 0.0f;
     s->f74 = 0;
     s->f7C = 1.0f;
-    s->f78 = *(f32 *)((u32)(D_801288b4 * 4) + (u32)s->cfg + 0x9C);
+    s->f78 = *(f32 *)((u32)(g_Difficulty * 4) + (u32)s->cfg + 0x9C);
 
     {
-        s32 d = D_801288b4;
+        s32 d = g_Difficulty;
         ai_target_cone_init(
             s->ai,
             *(f32 *)((u32)(d * 4) + (u32)s->cfg + 0x98),
@@ -362,19 +362,19 @@ void Turret_OnAiReset(GameObj *arg0) {
     switch (s->type) {
         case 1:
             cfg = s->cfg;
-            ai_set_weapon_slot(s->ai, cfg->fAC, cfg->fB0, cfg->fB4, cfg->fB8, Turret_AimGun_C, 0, 5.0f, 50.0f, *(f32 *)((u32)(D_801288b4 * 4) + (u32)cfg + 0xBC));
+            ai_set_weapon_slot(s->ai, cfg->fAC, cfg->fB0, cfg->fB4, cfg->fB8, Turret_AimGun_C, 0, 5.0f, 50.0f, *(f32 *)((u32)(g_Difficulty * 4) + (u32)cfg + 0xBC));
             break;
         case 3:
             cfg = s->cfg;
-            ai_set_weapon_slot(s->ai, cfg->fAC, cfg->fB0, cfg->fB4, cfg->fB8, Turret_AimGun_B, 0, 10.0f, 15.0f, *(f32 *)((u32)(D_801288b4 * 4) + (u32)cfg + 0xBC));
+            ai_set_weapon_slot(s->ai, cfg->fAC, cfg->fB0, cfg->fB4, cfg->fB8, Turret_AimGun_B, 0, 10.0f, 15.0f, *(f32 *)((u32)(g_Difficulty * 4) + (u32)cfg + 0xBC));
             break;
         case 4:
             cfg = s->cfg;
-            ai_set_weapon_slot(s->ai, cfg->fAC, cfg->fB0, cfg->fB4, cfg->fB8, Turret_AimGun_D, 0, 10.0f, 50.0f, *(f32 *)((u32)(D_801288b4 * 4) + (u32)cfg + 0xBC));
+            ai_set_weapon_slot(s->ai, cfg->fAC, cfg->fB0, cfg->fB4, cfg->fB8, Turret_AimGun_D, 0, 10.0f, 50.0f, *(f32 *)((u32)(g_Difficulty * 4) + (u32)cfg + 0xBC));
             break;
         default:
             cfg = s->cfg;
-            ai_set_weapon_slot(s->ai, cfg->fAC, cfg->fB0, cfg->fB4, cfg->fB8, Turret_AimGun_A, 0, 10.0f, 15.0f, *(f32 *)((u32)(D_801288b4 * 4) + (u32)cfg + 0xBC));
+            ai_set_weapon_slot(s->ai, cfg->fAC, cfg->fB0, cfg->fB4, cfg->fB8, Turret_AimGun_A, 0, 10.0f, 15.0f, *(f32 *)((u32)(g_Difficulty * 4) + (u32)cfg + 0xBC));
             break;
     }
 }
@@ -399,8 +399,8 @@ s32 Turret_AimGun_A(AiWrap *arg0) {
     ai_apply_aim_spread(obj->unk38, &mat1, 1);
     if (ai_check_line_of_fire(obj->unk38, &mat0, 0, &spd0) == 1 &&
         ai_check_line_of_fire(obj->unk38, &mat1, 0, &spd1) == 1) {
-        ai_fire_projectile(obj->unk38, 2, &mat0, &ovl0_D_800fc19c, 1, 10.0f, spd0);
-        ai_fire_projectile(obj->unk38, 2, &mat1, &ovl0_D_800fc19c, 0, 10.0f, spd1);
+        ai_fire_projectile(obj->unk38, 2, &mat0, &g_gunturret_shot_spread, 1, 10.0f, spd0);
+        ai_fire_projectile(obj->unk38, 2, &mat1, &g_gunturret_shot_spread, 0, 10.0f, spd1);
         obj->unk7C = 0;
         sndAddEmitter(NULL, obj, obj->vel, 18.0f, 0.5f, 0, 0x15, 0x7F, 0x28);
     }
@@ -430,7 +430,7 @@ s32 Turret_AimGun_C(GameObj_u2 *arg0) {
         return 0;
     }
     {
-        s32 *ammo_p = &cfg->ammo[D_801288b4];
+        s32 *ammo_p = &cfg->ammo[g_Difficulty];
         s32 ret = 0;
         if (*ammo_p > 0) {
             u16 id0;
@@ -443,7 +443,7 @@ s32 Turret_AimGun_C(GameObj_u2 *arg0) {
             msg.unk0 = 0;
             id1 = 0xFFFF;
             msg.target_id = ai_get_target_id(sv->ai);
-            msg.unk4 = (f32)(*(s32 *)((u32)(D_801288b4 * 4) + (u32)cfg + 0xCC)) * (1.0f / 30.0f);
+            msg.unk4 = (f32)(*(s32 *)((u32)(g_Difficulty * 4) + (u32)cfg + 0xCC)) * (1.0f / 30.0f);
             msg.unk8 = 0;
             msg.unkC = 0;
             msg.unk10 = -1.0f;
@@ -519,8 +519,8 @@ s32 Turret_AimGun_D(GameObj_u3 *arg0) {
         if (ai_check_line_of_fire(sv->ai, &m1, 0, &dmg1) != 1) {
             return 0;
         }
-        ai_fire_projectile(sv->ai, 2, &m0, &ovl0_D_800fc19c, 1, 10.0f, dmg0);
-        ai_fire_projectile(sv->ai, 2, &m1, &ovl0_D_800fc19c, 0, 10.0f, dmg1);
+        ai_fire_projectile(sv->ai, 2, &m0, &g_gunturret_shot_spread, 1, 10.0f, dmg0);
+        ai_fire_projectile(sv->ai, 2, &m1, &g_gunturret_shot_spread, 0, 10.0f, dmg1);
         sndAddEmitter(NULL, sv, &sv->vel, 18.0f, 0.5f, 0, 0x15, 0x7F, 0x28);
     } else {
         Vec3f *tpos = ai_get_target_pose(sv->ai, &m0);
@@ -528,7 +528,7 @@ s32 Turret_AimGun_D(GameObj_u3 *arg0) {
         if (cfg->max_height * 0.25f < tpos->y) {
             return 0;
         }
-        ammo_p = &cfg->ammo[D_801288b4];
+        ammo_p = &cfg->ammo[g_Difficulty];
         if (*ammo_p <= 0) {
             return 0;
         }
@@ -539,7 +539,7 @@ s32 Turret_AimGun_D(GameObj_u3 *arg0) {
             msg.unk0 = 0;
             id1 = 0xFFFF;
             msg.target_id = ai_get_target_id(sv->ai);
-            msg.unk4 = (f32)(*(s32 *)((u32)(D_801288b4 * 4) + (u32)cfg + 0xD0)) * (1.0f / 30.0f);
+            msg.unk4 = (f32)(*(s32 *)((u32)(g_Difficulty * 4) + (u32)cfg + 0xD0)) * (1.0f / 30.0f);
             msg.unk8 = 0;
             msg.unkC = 0;
             msg.unk10 = -1.0f;
@@ -645,11 +645,11 @@ void Turret_UpdateMove(GunTurret *arg0, f32 arg1) {
         pose_to_mtx34_scaled(&mat, arg0, 1.0f);
         hal_MtxInverse(&inv, &mat);
         hal_MtxTransformPoint(&inv, &lead, &cur);
-        cur.y += ovl0_D_800fc1a8[arg0->kind] * arg0->scale;
+        cur.y += g_TurretMuzzleY[arg0->kind] * arg0->scale;
         hal_VecNormalizeTo(&dir, &cur);
         sincos_rotate_buffer_apply(&mat, arg0->pitch + 180.0f);
         rot_matrix_angle_neg_call(&mat, arg0->yaw);
-        hal_MtxTransformPoint(&mat, &ovl0_D_800fc190, &cur);
+        hal_MtxTransformPoint(&mat, &g_gunturret_forward, &cur);
         ang = math_acos_via_asin_complement(three_component_dot_product(&cur, &dir)) * 57.29578f;
         if (ang > 0.001f) {
             Vec3f tmp;
@@ -669,23 +669,23 @@ void Turret_UpdateMove(GunTurret *arg0, f32 arg1) {
             tmp.x = dir.x;
             tmp.y = 0.0f;
             tmp.z = dir.z;
-            yaw = signed_angle(&ovl0_D_800fc190, &tmp);
+            yaw = signed_angle(&g_gunturret_forward, &tmp);
             rot_matrix_angle_fill_b(&mat, -yaw + 180.0f);
             hal_MtxTransformPoint(&mat, &dir, &tmp);
             tmp.x = 0.0f;
             arg0->yaw = yaw + 180.0f;
-            pitch = math_acos_via_asin_complement(three_component_dot_product(&ovl0_D_800fc190, &tmp) / (vec3_length(&ovl0_D_800fc190) * vec3_length(&tmp))) * 57.29578f;
+            pitch = math_acos_via_asin_complement(three_component_dot_product(&g_gunturret_forward, &tmp) / (vec3_length(&g_gunturret_forward) * vec3_length(&tmp))) * 57.29578f;
             if (!(tmp.y <= 0.0f)) {
                 pitch = -pitch;
             }
             arg0->pitch = pitch + 180.0f;
             if (arg0->pitch > 180.0f) {
-                if (360.0f - arg0->pitch > ovl0_D_800fc1bc[arg0->kind].min_p) {
-                    arg0->pitch = 360.0f - ovl0_D_800fc1bc[arg0->kind].min_p;
+                if (360.0f - arg0->pitch > g_turret_pitch_limits[arg0->kind].min_p) {
+                    arg0->pitch = 360.0f - g_turret_pitch_limits[arg0->kind].min_p;
                 }
             } else {
-                if (-arg0->pitch < ovl0_D_800fc1bc[arg0->kind].max_p) {
-                    arg0->pitch = -ovl0_D_800fc1bc[arg0->kind].max_p;
+                if (-arg0->pitch < g_turret_pitch_limits[arg0->kind].max_p) {
+                    arg0->pitch = -g_turret_pitch_limits[arg0->kind].max_p;
                 }
             }
             if (play_snd != 0) {
@@ -809,7 +809,7 @@ s32 Turret_Handler(GameObj_u6 *obj, s16 msg, void *data) {
             break;
         }
         turret->actor = a;
-        health = *(s32 *)((u32)(D_801288b4 << 2) + (u32)a + 0x6C);
+        health = *(s32 *)((u32)(g_Difficulty << 2) + (u32)a + 0x6C);
         switch (type) {
         default:
             modelName = health > 0 ? "i_gtu_hi" : "i_gtu_hi_dst";
@@ -846,8 +846,8 @@ s32 Turret_Handler(GameObj_u6 *obj, s16 msg, void *data) {
             const char *gunsName;
             const char *barrelName;
 
-            turret->objNode = actor_list_add(D_8012a130[14], obj);
-            turret->targetNode = actor_list_add(D_8012a130[a->side == 1 ? 23 : 22], obj);
+            turret->objNode = actor_list_add(g_ObjListIds[14], obj);
+            turret->targetNode = actor_list_add(g_ObjListIds[a->side == 1 ? 23 : 22], obj);
             if (type == 0 || type > 2) {
                 bodyName = "top_tran";
                 gunsName = "barrel_t";
@@ -860,14 +860,14 @@ s32 Turret_Handler(GameObj_u6 *obj, s16 msg, void *data) {
             turret->tnode_Body = hob_inst_find_node_by_name(turret->inst, bodyName, &turret->turretInfo);
             turret->tnode_Guns = hob_inst_find_node_by_name(turret->inst, gunsName, &turret->gunsInfo);
             turret->tnode_Barrels = hob_inst_find_node_by_name(turret->inst, barrelName, &turret->barrelsInfo);
-            turret->sideNode = actor_list_add(D_8012a130[a->side == 1 ? 6 : 8], obj);
+            turret->sideNode = actor_list_add(g_ObjListIds[a->side == 1 ? 6 : 8], obj);
             if (a->inRadarList != 0) {
-                turret->radarNode = actor_list_add(D_8012a130[a->side == 1 ? 13 : 12], obj);
+                turret->radarNode = actor_list_add(g_ObjListIds[a->side == 1 ? 13 : 12], obj);
             } else {
                 turret->radarNode = 0xFFFF;
             }
         } else {
-            actor_list_add(D_8012a130[10], obj);
+            actor_list_add(g_ObjListIds[10], obj);
         }
         turret->radius = turret->inst->def->sphereScale * turret->scale;
         turret->kind = type;
@@ -914,7 +914,7 @@ s32 Turret_Handler(GameObj_u6 *obj, s16 msg, void *data) {
                 scriptIndex = 5;
                 break;
             }
-            if (D_8012a598[scriptIndex] == 1) {
+            if (g_ScriptBytes[scriptIndex] == 1) {
                 Vec3f saved;
                 Matrix3x4 m;
                 u8 inRange;
@@ -1053,7 +1053,7 @@ s32 Turret_Handler(GameObj_u6 *obj, s16 msg, void *data) {
                 turret->state = 2;
                 turret->blastTimer = 0.0f;
                 turret->blastsLeft = (s16)(Rand_Next() % 3) + 3;
-                if (D_80121740 != 0x11) {
+                if (g_CurrentLevelId != 0x11) {
                     dust_cloud_emitter_spawn(&turret->pos, 0xFFFF, 1.6f, 0.7f, 1.2f, 1.5f);
                 }
                 actor_list_remove(turret->targetNode, obj);
@@ -1061,7 +1061,7 @@ s32 Turret_Handler(GameObj_u6 *obj, s16 msg, void *data) {
                 if (turret->radarNode != 0xFFFF) {
                     actor_list_remove(turret->radarNode, obj);
                 }
-                actor_list_add(D_8012a130[10], obj);
+                actor_list_add(g_ObjListIds[10], obj);
                 Actor_ApplyFlags(turret->actor->destroyed_78, turret->actor->destroyed_7C,
                               turret->actor->destroyed_70, turret->actor->destroyed_74,
                               turret->actor->destroyed_80, turret->actor->destroyed_84);
@@ -1079,13 +1079,13 @@ s32 Turret_Handler(GameObj_u6 *obj, s16 msg, void *data) {
         ActorNote *note = (ActorNote *)data;
         if (note->kind == 8 && ai_get_hp(turret->ai) > 0) {
             actor_list_remove(turret->targetNode, obj);
-            turret->targetNode = actor_list_add(D_8012a130[note->side == 1 ? 23 : 22], obj);
+            turret->targetNode = actor_list_add(g_ObjListIds[note->side == 1 ? 23 : 22], obj);
             actor_list_remove(turret->sideNode, obj);
-            turret->sideNode = actor_list_add(D_8012a130[note->side == 1 ? 7 : 9], obj);
+            turret->sideNode = actor_list_add(g_ObjListIds[note->side == 1 ? 7 : 9], obj);
             if (turret->radarNode != 0xFFFF) {
                 actor_list_remove(turret->radarNode, obj);
                 if (turret->actor->inRadarList != 0) {
-                    turret->radarNode = actor_list_add(D_8012a130[note->side == 1 ? 13 : 12], obj);
+                    turret->radarNode = actor_list_add(g_ObjListIds[note->side == 1 ? 13 : 12], obj);
                 }
             }
             Ai_SetMode(turret->ai, note->side);
@@ -1117,7 +1117,7 @@ s32 Turret_AimGun_B(AiWrap_u7 *arg0) {
     hob_inst_get_hardpoint(obj->model, s_ro_a, 0, &mat, 0, 0);
     ai_apply_aim_spread(obj->unk38, &mat, 0);
     if (ai_check_line_of_fire(obj->unk38, &mat, 0, &spd) == 1) {
-        ai_fire_projectile(obj->unk38, 0, &mat, &ovl0_D_800fc19c, 1, 10.0f, spd);
+        ai_fire_projectile(obj->unk38, 0, &mat, &g_gunturret_shot_spread, 1, 10.0f, spd);
         sndAddEmitter(NULL, obj, obj->vel, 15.0f, 0.5f, 0, 0x15, 0x7F, 0x28);
     }
     return 0;

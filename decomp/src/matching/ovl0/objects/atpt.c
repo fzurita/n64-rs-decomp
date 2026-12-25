@@ -268,24 +268,24 @@ typedef struct {
     Mat34 view;
 } CameraCtx;
 
-extern s32 D_801288b4;
-extern f32 ovl0_D_800fcd74[];
-extern u8 ovl0_D_800fcd88[];
-extern f32 ovl0_D_800fcd8c[];
-extern u8 ovl0_D_800fcd9c[];
-extern f32 ovl0_D_800fcda0[];
-extern u8 ovl0_D_800fcda8[];
-extern s32 ovl0_D_800fcd68;
-extern Vec3_800db964 ovl0_D_800fcd5c;
-extern u8 D_80121733[];
-extern s32 D_80121740;
-extern f32 D_80121774;
-extern u8 D_80128c28;
-extern CameraCtx *D_801298ec;
-extern u16 D_8012a130[];
-extern s32 ovl0_D_800fcd50;
-extern s32 ovl0_D_800fcd58;
-extern f32 ovl0_D_800fdcb0;
+extern s32 g_Difficulty;
+extern f32 g_atpt_walk_sfx_times[];
+extern u8 g_atpt_walk_sfx_kinds[];
+extern f32 g_atpt_start_sfx_times[];
+extern u8 g_atpt_start_sfx_kinds[];
+extern f32 g_atpt_stop_sfx_times[];
+extern u8 g_atpt_stop_sfx_kinds[];
+extern s32 g_atpt_shot_spread;
+extern Vec3_800db964 g_atpt_forward;
+extern u8 g_ExpansionPakPresent[];
+extern s32 g_CurrentLevelId;
+extern f32 g_MissionTime;
+extern u8 g_HeightCache;
+extern CameraCtx *g_ViewCamera;
+extern u16 g_ObjListIds[];
+extern s32 g_atpt_lod_dist_hires;
+extern s32 g_atpt_lod_dist_lores;
+extern f32 g_AtptSpeechTime;
 
 extern s32 Ai_InitHealth(s32, void *, void *);
 extern void Ai_SetMode(s32, s32);
@@ -388,7 +388,7 @@ void Atpt_OnAiReset(Wrapper_800db580 *arg0) {
         s1->unk60 = 0;
         s1->unk6E = 0;
         s1->unk5C = 1.0f;
-        off = D_801288b4 * 4;
+        off = g_Difficulty * 4;
         s1->unk58 = ((Sub_800db580 *)((u32)off + (u32)s1->unk34))->unkBC * 10.0f;
         tmp = s1->unk34;
         p = (Sub_800db580 *)((u32)off + (u32)tmp);
@@ -410,16 +410,16 @@ void Atpt_AdvanceAnim(Obj_800db694 *arg0, f32 arg1, u8 arg2) {
 
     switch (arg0->unk84) {
     case 0:
-        times = ovl0_D_800fcd74;
-        kinds = ovl0_D_800fcd88;
+        times = g_atpt_walk_sfx_times;
+        kinds = g_atpt_walk_sfx_kinds;
         break;
     case 1:
-        times = ovl0_D_800fcd8c;
-        kinds = ovl0_D_800fcd9c;
+        times = g_atpt_start_sfx_times;
+        kinds = g_atpt_start_sfx_kinds;
         break;
     case 2:
-        times = ovl0_D_800fcda0;
-        kinds = ovl0_D_800fcda8;
+        times = g_atpt_stop_sfx_times;
+        kinds = g_atpt_stop_sfx_kinds;
         break;
     default:
         return;
@@ -462,8 +462,8 @@ s32 Atpt_AimGun(Wrapper_800db814 *arg0, s32 arg1) {
         sp58.unk0 = 0;
         sp58.unk2 = ai_get_target_id(s1->unk38);
         sp58.unkC = 5.0f;
-        sp58.unk10 = ((Sub_800db814 *)((u32)(D_801288b4 * 4) + (u32)s1->unk34))->unkD8;
-        actor_send_msg(ai_fire_projectile(s1->unk38, 4, &sp28, &ovl0_D_800fcd68, res, 10.0f, -1.0f), 10, &sp58);
+        sp58.unk10 = ((Sub_800db814 *)((u32)(g_Difficulty * 4) + (u32)s1->unk34))->unkD8;
+        actor_send_msg(ai_fire_projectile(s1->unk38, 4, &sp28, &g_atpt_shot_spread, res, 10.0f, -1.0f), 10, &sp58);
         sndAddEmitter(0, s1, s1->unk24, 20.0f, 0.4f, 0, 12, 120, 40);
     }
     return 0;
@@ -494,7 +494,7 @@ void Atpt_UpdateMove(Obj_800db964 *arg0, f32 arg1) {
         hal_VecNormalizeTo(&target, &cur);
         sincos_rotate_buffer_apply(&mat, arg0->pitch);
         rot_matrix_angle_neg_call(&mat, arg0->yaw);
-        hal_MtxTransformPoint(&mat, &ovl0_D_800fcd5c, &cur);
+        hal_MtxTransformPoint(&mat, &g_atpt_forward, &cur);
         ang = math_acos_via_asin_complement(three_component_dot_product(&cur, &target)) * 57.29578f;
         if (ang > 0.001f) {
             struct { Vec3_800db964 s; f32 pad; } axis_w;
@@ -515,8 +515,8 @@ void Atpt_UpdateMove(Obj_800db964 *arg0, f32 arg1) {
             axis_w.s.x = target.x;
             axis_w.s.y = 0.0f;
             axis_w.s.z = target.z;
-            yaw = math_acos_via_asin_complement(three_component_dot_product(&ovl0_D_800fcd5c, &axis_w.s) / (vec3_length(&ovl0_D_800fcd5c) * vec3_length(&axis_w.s))) * 57.29578f;
-            a_w.s = ovl0_D_800fcd5c;
+            yaw = math_acos_via_asin_complement(three_component_dot_product(&g_atpt_forward, &axis_w.s) / (vec3_length(&g_atpt_forward) * vec3_length(&axis_w.s))) * 57.29578f;
+            a_w.s = g_atpt_forward;
             a_w.s.y = 0.0f;
             b_w.s = axis_w.s;
             b_w.s.y = 0.0f;
@@ -528,7 +528,7 @@ void Atpt_UpdateMove(Obj_800db964 *arg0, f32 arg1) {
             hal_MtxTransformPoint(&mat, &target, &axis_w.s);
             axis_w.s.x = 0.0f;
             arg0->yaw = yaw;
-            pitch = math_acos_via_asin_complement(three_component_dot_product(&ovl0_D_800fcd5c, &axis_w.s) / (vec3_length(&ovl0_D_800fcd5c) * vec3_length(&axis_w.s))) * 57.29578f;
+            pitch = math_acos_via_asin_complement(three_component_dot_product(&g_atpt_forward, &axis_w.s) / (vec3_length(&g_atpt_forward) * vec3_length(&axis_w.s))) * 57.29578f;
             if (!(axis_w.s.y <= 0.0f)) {
                 pitch = -pitch;
             }
@@ -552,8 +552,8 @@ void Atpt_UpdateMove(Obj_800db964 *arg0, f32 arg1) {
 
         sincos_rotate_buffer_apply(&mat, arg0->pitch);
         rot_matrix_angle_neg_call(&mat, arg0->yaw);
-        hal_MtxTransformPoint(&mat, &ovl0_D_800fcd5c, &cur);
-        ang = math_acos_via_asin_complement(three_component_dot_product(&ovl0_D_800fcd5c, &cur)) * 57.29578f;
+        hal_MtxTransformPoint(&mat, &g_atpt_forward, &cur);
+        ang = math_acos_via_asin_complement(three_component_dot_product(&g_atpt_forward, &cur)) * 57.29578f;
         if (ang > 0.001f) {
             Vec3_800db964 axis;
             Quat_800db964 q;
@@ -566,15 +566,15 @@ void Atpt_UpdateMove(Obj_800db964 *arg0, f32 arg1) {
             if (arg0->f_0x58 * (arg1 * 30.0f) < ang) {
                 ang = arg0->f_0x58 * (arg1 * 30.0f);
             }
-            hal_VecCross(&axis, &cur, &ovl0_D_800fcd5c);
+            hal_VecCross(&axis, &cur, &g_atpt_forward);
             hal_VecNormalize(&axis);
             quat_from_unit_axis_angle(&q, &axis, ang);
             quat_rotate_vector(&q, &cur, &target);
             axis.x = target.x;
             axis.y = 0.0f;
             axis.z = target.z;
-            yaw = math_acos_via_asin_complement(three_component_dot_product(&ovl0_D_800fcd5c, &axis) / (vec3_length(&ovl0_D_800fcd5c) * vec3_length(&axis))) * 57.29578f;
-            a = ovl0_D_800fcd5c;
+            yaw = math_acos_via_asin_complement(three_component_dot_product(&g_atpt_forward, &axis) / (vec3_length(&g_atpt_forward) * vec3_length(&axis))) * 57.29578f;
+            a = g_atpt_forward;
             a.y = 0.0f;
             b = axis;
             b.y = 0.0f;
@@ -586,7 +586,7 @@ void Atpt_UpdateMove(Obj_800db964 *arg0, f32 arg1) {
             hal_MtxTransformPoint(&mat, &target, &axis);
             axis.x = 0.0f;
             arg0->yaw = yaw;
-            pitch = math_acos_via_asin_complement(three_component_dot_product(&ovl0_D_800fcd5c, &axis) / (vec3_length(&ovl0_D_800fcd5c) * vec3_length(&axis))) * 57.29578f;
+            pitch = math_acos_via_asin_complement(three_component_dot_product(&g_atpt_forward, &axis) / (vec3_length(&g_atpt_forward) * vec3_length(&axis))) * 57.29578f;
             if (!(axis.y <= 0.0f)) {
                 pitch = -pitch;
             }
@@ -693,7 +693,7 @@ s32 Atpt_Handler(GameObj *obj, u16 msg, void *data) {
                 }
             }
             atpt->inst = hob_inst_create("atpt_imp");
-            atpt->inst->lodDist = (D_80121733[0] != 0) ? &ovl0_D_800fcd50 : &ovl0_D_800fcd58;
+            atpt->inst->lodDist = (g_ExpansionPakPresent[0] != 0) ? &g_atpt_lod_dist_hires : &g_atpt_lod_dist_lores;
             pose_set_euler(atpt, a->euler.x, a->euler.y, a->euler.z);
             atpt->body.vel.x = atpt->body.vel.y = atpt->body.vel.z = 0.0f;
             inv = 1.0f / atpt->inst->def->radius;
@@ -705,13 +705,13 @@ s32 Atpt_Handler(GameObj *obj, u16 msg, void *data) {
             vec3_add_inplace(&atpt->inst->local, atpt->body.pos.x, atpt->body.pos.y, atpt->body.pos.z);
             obj->frame = atpt;
             obj->inst = atpt->inst;
-            atpt->objNode = actor_list_add(D_8012a130[0xE], obj);
-            atpt->targetNode = actor_list_add(D_8012a130[a->side == 1 ? 0x17 : 0x16], obj);
+            atpt->objNode = actor_list_add(g_ObjListIds[0xE], obj);
+            atpt->targetNode = actor_list_add(g_ObjListIds[a->side == 1 ? 0x17 : 0x16], obj);
             atpt->gunsNode = hob_inst_find_node_by_name(atpt->inst, "rohr_tra", &atpt->gunsInfo);
             atpt->barrelsNode = hob_inst_find_node_by_name(atpt->inst, "barrel_t", &atpt->barrelsInfo);
-            atpt->sideNode = actor_list_add(D_8012a130[a->side == 1 ? 7 : 9], obj);
+            atpt->sideNode = actor_list_add(g_ObjListIds[a->side == 1 ? 7 : 9], obj);
             if (a->inRadarList != 0) {
-                atpt->radarNode = actor_list_add(D_8012a130[a->side == 1 ? 0xD : 0xC], obj);
+                atpt->radarNode = actor_list_add(g_ObjListIds[a->side == 1 ? 0xD : 0xC], obj);
             } else {
                 atpt->radarNode = 0xFFFF;
             }
@@ -732,7 +732,7 @@ s32 Atpt_Handler(GameObj *obj, u16 msg, void *data) {
             atpt->clip = 0;
             atpt->soundPhase = 0.0f;
             atpt->stride = 0.06f / atpt->scale;
-            atpt->nextSound = ovl0_D_800fcd74[0];
+            atpt->nextSound = g_atpt_walk_sfx_times[0];
             atpt->soundIndex = 0;
             atpt->request = 0;
             atpt->animData[0] = AnimSystem_Load("reb_stuff/atpt_walk");
@@ -845,12 +845,12 @@ s32 Atpt_Handler(GameObj *obj, u16 msg, void *data) {
                     ion_spark_spawn(&center, atpt->radius * 3.0f);
                     Shockwave_Spawn(atpt);
                     sndAddEmitter(0, atpt, &atpt->body.vel, 24.0f, 0.7f, 0, 0x20, 0x7D, 0x50);
-                    if (D_80121733[0] != 0) {
+                    if (g_ExpansionPakPresent[0] != 0) {
                     do_flash:
                         shockwave_spawn(0x8002, &center, 0, NULL, size * 0.75f, size * 1.2f, 1.0f, 0.6f);
                         shockwave_spawn(0x8003, &center, 0, color, size * 0.6f, size, 1.0f, 0.6f);
                     } else {
-                        switch (D_80121740) {
+                        switch (g_CurrentLevelId) {
                             case 3:
                             case 6:
                             case 9:
@@ -911,14 +911,14 @@ s32 Atpt_Handler(GameObj *obj, u16 msg, void *data) {
                     pt.x = atpt->body.pos.x - (atpt->body.fwd.x * atpt->scale * 0.3f);
                     pt.y = atpt->body.pos.y - (atpt->scale * 20.0f);
                     pt.z = atpt->body.pos.z - (atpt->body.fwd.z * atpt->scale * 0.3f);
-                    m = &D_801298ec->view;
+                    m = &g_ViewCamera->view;
                     from.x = m->m[9];
                     from.y = m->m[10];
                     from.z = m->m[11];
                     delta.x = pt.x - from.x;
                     delta.y = pt.y - from.y;
                     delta.z = pt.z - from.z;
-                    if (World_LineOfSight(&from, &delta, &D_80128c28, 0) == 0) {
+                    if (World_LineOfSight(&from, &delta, &g_HeightCache, 0) == 0) {
                         asys_Apply(atpt->animObj);
                     }
                     info = atpt->gunsInfo;
@@ -972,14 +972,14 @@ s32 Atpt_Handler(GameObj *obj, u16 msg, void *data) {
                     if (atpt->radarNode != 0xFFFF) {
                         actor_list_remove(atpt->radarNode, obj);
                     }
-                    actor_list_add(D_8012a130[0xA], obj);
+                    actor_list_add(g_ObjListIds[0xA], obj);
                     Actor_ApplyFlags(atpt->actor->ev78, atpt->actor->ev7C, atpt->actor->ev70, atpt->actor->ev74, atpt->actor->ev80, atpt->actor->ev84);
                     Ai_CountMode1(obj);
                     ai_clear_target(atpt->ai);
                     actor_entry_mark_dead(obj);
-                } else if (hit->shooterId != 0xFFFF && ai_get_faction(atpt->ai) == 0 && hit->shooterId == (Player_GetObjId(0) & 0xFFFF) && ovl0_D_800fdcb0 < D_80121774) {
-                    ovl0_D_800fdcb0 = D_80121774 + 20.0f;
-                    if (D_80121740 == 0xB) {
+                } else if (hit->shooterId != 0xFFFF && ai_get_faction(atpt->ai) == 0 && hit->shooterId == (Player_GetObjId(0) & 0xFFFF) && g_AtptSpeechTime < g_MissionTime) {
+                    g_AtptSpeechTime = g_MissionTime + 20.0f;
+                    if (g_CurrentLevelId == 0xB) {
                         Speech_Queue((Rand_Next() & 1) ? 0x1F0 : 0x217, 0x73, 0, 0.0f);
                     } else {
                         Speech_Queue(0x217, 0x73, 0, 0.0f);
@@ -1012,13 +1012,13 @@ s32 Atpt_Handler(GameObj *obj, u16 msg, void *data) {
                 case 8:
                     if (ai_get_hp(atpt->ai) > 0) {
                         actor_list_remove(atpt->targetNode, obj);
-                        atpt->targetNode = actor_list_add(D_8012a130[ev->f0 == 1 ? 0x17 : 0x16], obj);
+                        atpt->targetNode = actor_list_add(g_ObjListIds[ev->f0 == 1 ? 0x17 : 0x16], obj);
                         actor_list_remove(atpt->sideNode, obj);
-                        atpt->sideNode = actor_list_add(D_8012a130[ev->f0 == 1 ? 7 : 9], obj);
+                        atpt->sideNode = actor_list_add(g_ObjListIds[ev->f0 == 1 ? 7 : 9], obj);
                         if (atpt->radarNode != 0xFFFF) {
                             actor_list_remove(atpt->radarNode, obj);
                             if (atpt->actor->inRadarList != 0) {
-                                atpt->radarNode = actor_list_add(D_8012a130[ev->f0 == 1 ? 0xD : 0xC], obj);
+                                atpt->radarNode = actor_list_add(g_ObjListIds[ev->f0 == 1 ? 0xD : 0xC], obj);
                             }
                         }
                         Ai_SetMode(atpt->ai, ev->f0);
@@ -1039,5 +1039,5 @@ s32 Atpt_Handler(GameObj *obj, u16 msg, void *data) {
 }
 
 void Atpt_ResetLevel(void) {
-    ovl0_D_800fdcb0 = 0.0f;
+    g_AtptSpeechTime = 0.0f;
 }

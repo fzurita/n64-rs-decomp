@@ -1,9 +1,9 @@
 /* Merged Pure-C TU: ovl0/levels/chandrila (17 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
-extern f32 ovl0_D_800fed30;
-extern s32 ovl0_D_800fed34;
-extern s32 ovl0_D_800fed38;
+extern f32 g_chandrila_train_music_timer;
+extern s32 g_chandrila_train_music_active;
+extern s32 g_chandrila_train_music_enabled;
 extern s32 Script_AddEvent();
 extern s32 Script_SetVar70406c(f32);
 extern s32 Script_GetFlag();
@@ -30,9 +30,9 @@ void Mission_Chandrila_OnBombingRunCue(void);
 void Mission_Chandrila_OnWalkersAlertCue(void);
 
 s32 Mission_Chandrila_Init(void) {
-    ovl0_D_800fed30 = 0.0f;
-    ovl0_D_800fed34 = 0;
-    ovl0_D_800fed38 = 1;
+    g_chandrila_train_music_timer = 0.0f;
+    g_chandrila_train_music_active = 0;
+    g_chandrila_train_music_enabled = 1;
     Script_SetVar70406c(7.5f);
     Script_AddEvent(&Mission_Chandrila_OnTrainApproachCue, 0xB, 1, 0, 0);
     Script_AddEvent(&Mission_Chandrila_OnBuildingLoss2Cue, 0, 0, 0xA, 2);
@@ -72,7 +72,7 @@ s32 Mission_Chandrila_Update(f32 arg0) {
     if ((Script_GetCounter(0x20) > 0) && (Script_GetCounter(0x1E) >= 3) && (Script_GetFlag(0x61) == 1)) {
         Script_WinMission();
     }
-    if (ovl0_D_800fed38 != 0) {
+    if (g_chandrila_train_music_enabled != 0) {
         Mission_Chandrila_Song_Var50(arg0);
     }
     return 0;
@@ -96,15 +96,15 @@ f32 d;
         d = Script_DistanceToActor(s_train_engine);
     }
     if (d < 20.0f) {
-        if (ovl0_D_800fed34 == 0) {
-            ovl0_D_800fed34 = 1;
+        if (g_chandrila_train_music_active == 0) {
+            g_chandrila_train_music_active = 1;
             Script_QueueBoxSong(s_musicrng, 1);
         }
-        ovl0_D_800fed30 = 10.0f;
-    } else if (ovl0_D_800fed34 != 0) {
-        ovl0_D_800fed30 -= arg0;
-        if (ovl0_D_800fed30 <= 0.0f) {
-            ovl0_D_800fed34 = 0;
+        g_chandrila_train_music_timer = 10.0f;
+    } else if (g_chandrila_train_music_active != 0) {
+        g_chandrila_train_music_timer -= arg0;
+        if (g_chandrila_train_music_timer <= 0.0f) {
+            g_chandrila_train_music_active = 0;
             Script_QueueBoxSong(s_musicrng, 0);
         }
     }
@@ -138,7 +138,7 @@ Script_PlayCutscene(s_city_cam_01);
     Script_SayDelayed(0x1D1, 0);
     Script_PlayJingle(4);
     Script_SetFlag(0x78, 1);
-    ovl0_D_800fed38 = 0;
+    g_chandrila_train_music_enabled = 0;
     Script_QueueBoxSong(s_musicrng, 0);
 }
 

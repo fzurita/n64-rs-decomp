@@ -199,15 +199,15 @@ typedef struct {
 typedef struct { u16 f_0x0; } UnkA144;
 typedef struct { s32 a; s32 b; s32 c; s16 d; } Msg_80061124;
 
-extern s32 D_80128c28;
-extern u8 D_80093bc0[];
-extern SunLight *D_801279d8;
-extern s32 D_8012946c;
-extern CamView *D_801298ec;
-extern u16 D_8012b0c0;
-extern s32 D_8012b0c4;
-extern UnkA164 D_8012a164;
-extern UnkA144 D_8012a144;
+extern s32 g_HeightCache;
+extern u8 k_shadow_quad_template[];
+extern SunLight *g_WorldSun;
+extern s32 g_RenderFrameCount;
+extern CamView *g_ViewCamera;
+extern u16 g_shadow_raycast_frame_cnt;
+extern s32 g_shadow_raycast_last_frame;
+extern UnkA164 g_ObjListDrawOnly;
+extern UnkA144 g_ObjListMisc;
 
 extern u8 *asset_load_file(char *);
 extern void tex_hdr_relocate(void *, void *);
@@ -226,13 +226,13 @@ extern s32 level_obj_in_despawn_range(UnkState *);
 extern u16 actor_create(void *, void *, s32, s32);
 
 void Shadow_LoadMaterial(s32 arg0) {
-    extern u16 D_8012b0c8[];
+    extern u16 g_shadow_tex_ids[];
 
     UnkSp10 sp10;
     u8 *buf;
     u8 *p;
     s32 i;
-    if (D_8012b0c8[arg0] == 0xFFFF) {
+    if (g_shadow_tex_ids[arg0] == 0xFFFF) {
         buf = asset_load_file("pl_crafts/shadows_TM");
         while (1) {
             p = buf;
@@ -243,20 +243,20 @@ void Shadow_LoadMaterial(s32 arg0) {
             *(u16 *)(p + 0x32) |= 0x2000;
             sp10.f_0x0 = 1;
             sp10.f_0x14 = 0;
-            D_8012b0c8[arg0] = hal_MaterialCreateAuto(&sp10, p + 4, 1);
-            if (D_8012b0c8[9] == 0xFFFF) {
+            g_shadow_tex_ids[arg0] = hal_MaterialCreateAuto(&sp10, p + 4, 1);
+            if (g_shadow_tex_ids[9] == 0xFFFF) {
                 arg0 = 9;
                 continue;
             }
-            if (D_8012b0c8[10] == 0xFFFF) {
+            if (g_shadow_tex_ids[10] == 0xFFFF) {
                 arg0 = 10;
                 continue;
             }
-            if (D_8012b0c8[11] == 0xFFFF) {
+            if (g_shadow_tex_ids[11] == 0xFFFF) {
                 arg0 = 11;
                 continue;
             }
-            if (D_8012b0c8[12] == 0xFFFF) {
+            if (g_shadow_tex_ids[12] == 0xFFFF) {
                 arg0 = 12;
                 continue;
             }
@@ -291,10 +291,10 @@ void shadow_project_grid_verts(Vec3 *center, Shadow *sh, ShadowFrame *frame, f32
     v[8].x = -frame->fwd.x * hl + side[0];
     v[8].z = -frame->fwd.z * hl + side[2];
 
-    v[0].y = World_GetHeight(center->x + v[0].x, center->z + v[0].z, &D_80128c28, NULL) - center->y;
-    v[2].y = World_GetHeight(center->x + v[2].x, center->z + v[2].z, &D_80128c28, NULL) - center->y;
-    v[6].y = World_GetHeight(center->x + v[6].x, center->z + v[6].z, &D_80128c28, NULL) - center->y;
-    v[8].y = World_GetHeight(center->x + v[8].x, center->z + v[8].z, &D_80128c28, NULL) - center->y;
+    v[0].y = World_GetHeight(center->x + v[0].x, center->z + v[0].z, &g_HeightCache, NULL) - center->y;
+    v[2].y = World_GetHeight(center->x + v[2].x, center->z + v[2].z, &g_HeightCache, NULL) - center->y;
+    v[6].y = World_GetHeight(center->x + v[6].x, center->z + v[6].z, &g_HeightCache, NULL) - center->y;
+    v[8].y = World_GetHeight(center->x + v[8].x, center->z + v[8].z, &g_HeightCache, NULL) - center->y;
 
     v[1].x = v[0].x + (v[2].x - v[0].x) * 0.5f;
     v[1].z = v[0].z + (v[2].z - v[0].z) * 0.5f;
@@ -307,22 +307,22 @@ void shadow_project_grid_verts(Vec3 *center, Shadow *sh, ShadowFrame *frame, f32
     v[7].x = v[8].x + (v[6].x - v[8].x) * 0.5f;
     v[7].z = v[8].z + (v[6].z - v[8].z) * 0.5f;
 
-    v[1].y = World_GetHeight(center->x + v[1].x, center->z + v[1].z, &D_80128c28, NULL) - center->y;
-    v[3].y = World_GetHeight(center->x + v[3].x, center->z + v[3].z, &D_80128c28, NULL) - center->y;
-    v[4].y = World_GetHeight(center->x + v[4].x, center->z + v[4].z, &D_80128c28, NULL) - center->y;
-    v[5].y = World_GetHeight(center->x + v[5].x, center->z + v[5].z, &D_80128c28, NULL) - center->y;
-    v[7].y = World_GetHeight(center->x + v[7].x, center->z + v[7].z, &D_80128c28, NULL) - center->y;
+    v[1].y = World_GetHeight(center->x + v[1].x, center->z + v[1].z, &g_HeightCache, NULL) - center->y;
+    v[3].y = World_GetHeight(center->x + v[3].x, center->z + v[3].z, &g_HeightCache, NULL) - center->y;
+    v[4].y = World_GetHeight(center->x + v[4].x, center->z + v[4].z, &g_HeightCache, NULL) - center->y;
+    v[5].y = World_GetHeight(center->x + v[5].x, center->z + v[5].z, &g_HeightCache, NULL) - center->y;
+    v[7].y = World_GetHeight(center->x + v[7].x, center->z + v[7].z, &g_HeightCache, NULL) - center->y;
 }
 
 Unk60798 *shadow_mesh_alloc(f32 arg0, f32 arg1, s32 arg2) {
-    extern u16 D_8012b0c8[];
+    extern u16 g_shadow_tex_ids[];
 
     Unk60798 *obj = (Unk60798 *)heap_alloc(0x1e4, 0);
     u16 mat;
 
     arg2 &= 0xF;
     Shadow_LoadMaterial(arg2);
-    mat = D_8012b0c8[arg2];
+    mat = g_shadow_tex_ids[arg2];
 
     obj->f_0x20 = obj->f_0x24 = obj->f_0x28 = obj->f_0x2c = 0;
     obj->f_0x30 = &obj->f_0x6c;
@@ -342,11 +342,11 @@ Unk60798 *shadow_mesh_alloc(f32 arg0, f32 arg1, s32 arg2) {
     obj->f_0xc8 = obj->f_0xcc = 0;
     obj->f_0xd0 = &obj->quads[0];
     obj->f_0xd4 = 4;
-    c_memcpy(&obj->quads[0], D_80093bc0, 0xA0);
+    c_memcpy(&obj->quads[0], k_shadow_quad_template, 0xA0);
 
     obj->quads[0].mat = obj->quads[1].mat = obj->quads[2].mat = obj->quads[3].mat = (u32)mat << 16;
 
-    if (mat == D_8012b0c8[5] || mat == D_8012b0c8[12]) {
+    if (mat == g_shadow_tex_ids[5] || mat == g_shadow_tex_ids[12]) {
         obj->quads[0].f_0x1c = obj->quads[0].f_0x20 =
         obj->quads[1].f_0x14 = obj->quads[1].f_0x18 =
         obj->quads[2].f_0x1c = obj->quads[2].f_0x20 =
@@ -387,11 +387,11 @@ void shadow_mesh_submit(HalNode **renderList, void *view, ShadowFrame_u3 *frame,
     if (frame != NULL) {
         pos.x = frame->pos.x + frame->fwd.x * sh->offsFwd + (frame->up.y * frame->fwd.z - frame->up.z * frame->fwd.y) * sh->offsSide;
         pos.z = frame->pos.z + frame->fwd.z * sh->offsFwd + (frame->up.x * frame->fwd.y - frame->up.y * frame->fwd.x) * sh->offsSide;
-        pos.y = World_GetHeight(pos.x, pos.z, &D_80128c28, NULL);
+        pos.y = World_GetHeight(pos.x, pos.z, &g_HeightCache, NULL);
         t = (pos.y - frame->pos.y) * sh->heightShift;
-        pos.x += D_801279d8->x * t;
-        pos.z += D_801279d8->z * t;
-        pos.y = World_GetHeight(pos.x, pos.z, &D_80128c28, NULL);
+        pos.x += g_WorldSun->x * t;
+        pos.z += g_WorldSun->z * t;
+        pos.y = World_GetHeight(pos.x, pos.z, &g_HeightCache, NULL);
     } else {
         pos.x = sh->localT.x;
         pos.y = sh->localT.y;
@@ -401,16 +401,16 @@ void shadow_mesh_submit(HalNode **renderList, void *view, ShadowFrame_u3 *frame,
         return;
     }
     if (--sh->losTimer <= 0) {
-        if (D_8012b0c4 != D_8012946c) {
-            D_8012b0c4 = D_8012946c;
-            D_8012b0c0 = 0;
+        if (g_shadow_raycast_last_frame != g_RenderFrameCount) {
+            g_shadow_raycast_last_frame = g_RenderFrameCount;
+            g_shadow_raycast_frame_cnt = 0;
         }
-        if (D_8012b0c0 < 3U) {
-            D_8012b0c0++;
-            delta.x = D_801298ec->pos.x - pos.x;
-            delta.y = D_801298ec->pos.y - pos.y;
-            delta.z = D_801298ec->pos.z - pos.z;
-            if (World_LineOfSight(&pos, &delta, &D_80128c28, NULL) != 0) {
+        if (g_shadow_raycast_frame_cnt < 3U) {
+            g_shadow_raycast_frame_cnt++;
+            delta.x = g_ViewCamera->pos.x - pos.x;
+            delta.y = g_ViewCamera->pos.y - pos.y;
+            delta.z = g_ViewCamera->pos.z - pos.z;
+            if (World_LineOfSight(&pos, &delta, &g_HeightCache, NULL) != 0) {
                 s16 a = sh->alpha;
                 sh->alpha = -(a < 0 ? -a : a);
             } else if (sh->alpha <= 0) {
@@ -492,7 +492,7 @@ s32 actor_static_decal_handler(UnkObj *arg0, u16 arg1, UnkMsg *arg2) {
         state->f_0x0 = res->f_0x60;
         state->f_0x4 = res->f_0x64;
         state->f_0x8 = res->f_0x68;
-        actor_list_add(D_8012a164.f_0x0, arg0);
+        actor_list_add(g_ObjListDrawOnly.f_0x0, arg0);
         return 1;
     case 2:
         heap_free(state->f_0xc);
@@ -540,7 +540,7 @@ s32 actor_scorch_decal_handler(UnkObj_u5 *arg0, u16 arg1, UnkMsg_u5 *arg2) {
         state->f_0x0 = res->f_0x60;
         state->f_0x4 = res->f_0x64;
         state->f_0x8 = res->f_0x68;
-        actor_list_add(D_8012a144.f_0x0, arg0);
+        actor_list_add(g_ObjListMisc.f_0x0, arg0);
         return 1;
     case 2:
         heap_free(state->f_0xc);
@@ -561,12 +561,12 @@ s32 actor_scorch_decal_handler(UnkObj_u5 *arg0, u16 arg1, UnkMsg_u5 *arg2) {
 }
 
 void shadow_tex_table_init(void) {
-    extern u16 D_8012b0c8[14];
+    extern u16 g_shadow_tex_ids[14];
 
     s32 i;
     u16 v = 0xFFFF;
     for (i = 13; i >= 0; i--) {
-        D_8012b0c8[i] = v;
+        g_shadow_tex_ids[i] = v;
     }
 }
 

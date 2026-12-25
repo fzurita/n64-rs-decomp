@@ -1,4 +1,4 @@
-/* @rodata_f32 0x41200000=ovl0_D_80099710 0x41700000=ovl0_D_80099714 */
+/* @rodata_f32 0x41200000=k_trooper_weapon_range 0x41700000=k_trooper_weapon_cone_deg */
 typedef unsigned char u8;
 typedef signed char s8;
 typedef unsigned short u16;
@@ -55,7 +55,7 @@ extern s32 ai_update_weapon(s32, f32, f32, s32);
 static __inline__ void call_4824(Obj_800d8c40 *obj, f32 t, f32 x, s32 y) {
     ai_update_weapon(obj->unk38, t, x, y);
 }
-extern u8 D_80121733;
+extern u8 g_ExpansionPakPresent;
 
 void Trooper_UpdateFollowLeader(Obj_800d8c40 *arg0, f32 arg1) {
     Transform_800d8c40 saved;
@@ -68,7 +68,7 @@ void Trooper_UpdateFollowLeader(Obj_800d8c40 *arg0, f32 arg1) {
         hal_MtxTransformPoint(&mat, &saved.dir, &arg0->tf.dir);
         hal_MtxTransformPoint(&mat, &saved.up, &arg0->tf.up);
         if (ai_is_target_in_alt_cone(arg0->unk38) == 1) {
-            if (D_80121733 != 0) {
+            if (g_ExpansionPakPresent != 0) {
                 arg0->unk64 = 3;
             } else if (ai_has_valid_target(arg0->unk38) == 1 && ai_is_target_in_alt_cone(arg0->unk38) == 1) {
                 call_4674(arg0, 1.0f, 0.0f, 1.0f, 0.0f, (void *)&Trooper_GunCallback, 0, 10.0f, 15.0f, 0.0f);

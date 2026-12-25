@@ -3,12 +3,12 @@
 #include "musyx_types.h"
 #include "bfn_constants.h"
 
-extern u8 D_80095660;
+extern u8 g_musyx_snd_active;
 extern u8 msx_synthInfo_voiceNum;
 extern u8 msx_synthInfo_maxMusic;
 extern u8 msx_synthInfo_maxSFX;
 extern u8 synthIdleWaitActive;
-extern u8 D_801387b8[];
+extern u8 msx_synth_info_block[];
 extern u8 midi_lastNote[8][16];
 extern u8 fx_lastNote[64];
 extern u8 midi_portstate[8][16];
@@ -35,7 +35,7 @@ s32 sndInit(s32 frq, u8 voiceNum, u8 maxMusic, u8 maxSFX, u16 flags, s32 hwArg) 
     s32 ret;
     s32 tmp;
 
-    D_80095660 = 0;
+    g_musyx_snd_active = 0;
     if (voiceNum < 0x21U) {
         msx_synthInfo_voiceNum = voiceNum;
     } else {
@@ -53,16 +53,16 @@ s32 sndInit(s32 frq, u8 voiceNum, u8 maxMusic, u8 maxSFX, u16 flags, s32 hwArg) 
         synthInit(tmp);
         hwStreamClearVoices();
         s3dInit();
-        D_80095660 = 1;
+        g_musyx_snd_active = 1;
     }
     return ret;
 }
 
 void snd_exit_if_active(void) {
-    if (D_80095660 != 0) {
+    if (g_musyx_snd_active != 0) {
         hwExit();
         s3dExit();
-        D_80095660 = 0;
+        g_musyx_snd_active = 0;
     }
 }
 
@@ -70,7 +70,7 @@ s32 snd_init_ai_freq_variant(s32 frq, u8 voiceNum, u8 maxMusic, u8 maxSFX, u16 f
     s32 ret;
     s32 tmp;
 
-    D_80095660 = 0;
+    g_musyx_snd_active = 0;
     if (voiceNum < 0x21U) {
         msx_synthInfo_voiceNum = voiceNum;
     } else {
@@ -88,26 +88,26 @@ s32 snd_init_ai_freq_variant(s32 frq, u8 voiceNum, u8 maxMusic, u8 maxSFX, u16 f
         synthInit(tmp);
         hwStreamClearVoices();
         s3dInit();
-        D_80095660 = 1;
+        g_musyx_snd_active = 1;
     }
     return ret;
 }
 
 void sndQuitEx(void) {
-    if (D_80095660 != 0) {
+    if (g_musyx_snd_active != 0) {
         hwSuspend();
         s3dExit();
-        D_80095660 = 0;
+        g_musyx_snd_active = 0;
     }
 }
 
 u8 sndIsInstalled(void) {
-    return D_80095660;
+    return g_musyx_snd_active;
 }
 
 void *sndGetHwInfo(void) {
-    if (D_80095660 != 0) {
-        return D_801387b8;
+    if (g_musyx_snd_active != 0) {
+        return msx_synth_info_block;
     }
     return 0;
 }

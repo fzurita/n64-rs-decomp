@@ -1,8 +1,8 @@
 /* Merged Pure-C TU: ovl0/levels/corellia (33 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
-extern s32 ovl0_D_800fec40;
-extern s32 ovl0_D_800fec44;
+extern s32 g_corellia_mission_failed;
+extern s32 g_corellia_loss_count;
 extern s32 Script_AddEvent();
 extern s32 Script_SetVar70406c(f32);
 extern s32 Script_DamageActor();
@@ -43,8 +43,8 @@ void Mission_Corellia_ClearShuttleFlag(void);
 s32 Mission_Corellia_Init(void) {
     extern s32 Script_SetObjectiveBit();
 
-    ovl0_D_800fec40 = 0;
-    ovl0_D_800fec44 = 0;
+    g_corellia_mission_failed = 0;
+    g_corellia_loss_count = 0;
     Script_SetVar70406c(7.5f);
     Script_AddEvent(&Mission_Corellia_ScheduleShuttleCutscene, 0, 0, 0x19, 2);
     Script_AddEvent(&Mission_Corellia_OnGvtUnderAttackCue, 0x1A, 1, 0, 0);
@@ -75,16 +75,16 @@ s32 Mission_Corellia_Update(void) {
     extern s32 Script_SetBonusBit();
     extern s32 Script_SayDelayed(s32, f32);
 
-    if ((Script_GetFlag(4) > 0) && (ovl0_D_800fec40 == 0)) {
-        ovl0_D_800fec40 = 1;
+    if ((Script_GetFlag(4) > 0) && (g_corellia_mission_failed == 0)) {
+        g_corellia_mission_failed = 1;
         Script_FailMission();
         Script_DamageActor("Han_Solo_Stationary", 0x1869F);
         Script_DamageActor("Rieekan_Shuttle_Stationary", 0x1869F);
         Script_SayDelayed(0x140, 0.0f);
         Script_SayDelayed(0x14B, 0.5f);
     }
-    if ((Script_GetFlag(0x12) > 0) && (ovl0_D_800fec40 == 0)) {
-        ovl0_D_800fec40 = 1;
+    if ((Script_GetFlag(0x12) > 0) && (g_corellia_mission_failed == 0)) {
+        g_corellia_mission_failed = 1;
         Script_FailMission();
         Script_SayDelayed(0x237, 0.0f);
         Script_SayDelayed(6, 0.0f);
@@ -97,8 +97,8 @@ s32 Mission_Corellia_Update(void) {
         Script_WinMission();
         Script_SayDelayed(7, 0.0f);
     }
-    if ((Script_GetFlag(0x15) > 0) && (ovl0_D_800fec40 == 0)) {
-        ovl0_D_800fec40 = 1;
+    if ((Script_GetFlag(0x15) > 0) && (g_corellia_mission_failed == 0)) {
+        g_corellia_mission_failed = 1;
         Script_FailMission();
         Script_SayDelayed(0x56, 0.0f);
         Script_SayDelayed(0x5D, 0.5f);
@@ -362,7 +362,7 @@ s32 Mission_Corellia_Start(void) {
 s32 Mission_Corellia_End(void) {
     extern s32 Script_GetCounter(s32);
 
-    ovl0_D_800fec44 = Script_GetCounter(0x1B) + Script_GetCounter(0x1C);
-    Script_SetByte7041de(0x64 - ovl0_D_800fec44);
+    g_corellia_loss_count = Script_GetCounter(0x1B) + Script_GetCounter(0x1C);
+    Script_SetByte7041de(0x64 - g_corellia_loss_count);
     return 0;
 }

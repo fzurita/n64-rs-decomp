@@ -93,8 +93,8 @@ typedef struct {
     f32 f_0x2c;
 } Unk6e5e4;
 
-extern s32 D_80128c28;
-extern u16 D_8012a144[1];
+extern s32 g_HeightCache;
+extern u16 g_ObjListMisc[1];
 
 extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
 extern u8 frustum_sphere_test(HalView *, void *, Vec3f *, f32, void *);
@@ -201,7 +201,7 @@ s32 SfxObj_DetachHandler(GameObj *obj, u16 msg, void *data) {
             node->drawNext = NULL;
         }
         obj->frame = &m->frame;
-        actor_list_add(D_8012a144[0], obj);
+        actor_list_add(g_ObjListMisc[0], obj);
         actor_send_msg(obj->id, 14, NULL);
         break;
     }
@@ -243,7 +243,7 @@ s32 SfxObj_DetachHandler(GameObj *obj, u16 msg, void *data) {
             }
         }
         m->age += dt;
-        if (World_GetHeight(m->frame.pos.x + m->offset.x, m->frame.pos.z + m->offset.z, &D_80128c28, hit) < m->frame.pos.y + m->offset.y + 0.0f) {
+        if (World_GetHeight(m->frame.pos.x + m->offset.x, m->frame.pos.z + m->offset.z, &g_HeightCache, hit) < m->frame.pos.y + m->offset.y + 0.0f) {
             f32 len = hal_VecNormalizeTo(&tmp, &m->vel);
             f32 dot = 2.0f * (tmp.x * hit[3] + tmp.y * hit[4] + tmp.z * hit[5]);
 

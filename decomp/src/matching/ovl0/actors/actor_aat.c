@@ -94,13 +94,13 @@ typedef struct {
     u16 id;
 } ObjHandle;
 
-extern const char ovl0_D_80098f18[];
-extern const char ovl0_D_80098f20[];
-extern const char ovl0_D_80098f2c[];
-extern u8 D_80121709;
-extern u16 D_8012a130[];
-extern u16 D_8012a144;
-extern u8 D_8012a59b;
+extern const char k_radardish_model_name[];
+extern const char k_radardish_node_top_tran[];
+extern const char k_radardish_node_dish[];
+extern u8 g_InFrontend;
+extern u16 g_ObjListIds[];
+extern u16 g_ObjListMisc;
+extern u8 g_ScriptByteTurret3;
 
 extern f64 fabs(f64);
 extern s32 Rand_Next(void);
@@ -168,7 +168,7 @@ s32 RadarDish_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
         SpawnCfg *cfg = (SpawnCfg *)arg2;
         f32 inv_r;
         data->cfg = cfg;
-        data->model = hob_inst_create(ovl0_D_80098f18);
+        data->model = hob_inst_create(k_radardish_model_name);
         data->pos.x = cfg->pos.x;
         data->pos.y = cfg->pos.y;
         data->pos.z = cfg->pos.z;
@@ -183,14 +183,14 @@ s32 RadarDish_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
         vec3_add_inplace(&data->model->mat, data->pos.x, data->pos.y, data->pos.z);
         arg0->pos_ptr = data;
         arg0->model_ptr = data->model;
-        data->g0 = actor_list_add(D_8012a130[0x1C / 2], arg0);
-        data->g1 = actor_list_add(D_8012a130[(cfg->team == 1) ? (0x26 / 2) : ((cfg->team == 0) ? (0x28 / 2) : (0x2A / 2))], arg0);
+        data->g0 = actor_list_add(g_ObjListIds[0x1C / 2], arg0);
+        data->g1 = actor_list_add(g_ObjListIds[(cfg->team == 1) ? (0x26 / 2) : ((cfg->team == 0) ? (0x28 / 2) : (0x2A / 2))], arg0);
         data->f5C = (data->scale / 0.05f) * -4.0f;
-        data->part1 = hob_inst_find_node_by_name(data->model, ovl0_D_80098f20, &data->part1_def);
-        data->part2 = hob_inst_find_node_by_name(data->model, ovl0_D_80098f2c, &data->part2_def);
-        data->g2 = actor_list_add(D_8012a130[(cfg->team == 1) ? (0xE / 2) : (0x12 / 2)], arg0);
+        data->part1 = hob_inst_find_node_by_name(data->model, k_radardish_node_top_tran, &data->part1_def);
+        data->part2 = hob_inst_find_node_by_name(data->model, k_radardish_node_dish, &data->part2_def);
+        data->g2 = actor_list_add(g_ObjListIds[(cfg->team == 1) ? (0xE / 2) : (0x12 / 2)], arg0);
         if (cfg->f90 != 0) {
-            data->g3 = actor_list_add(D_8012a130[(cfg->team == 1) ? (0x1A / 2) : (0x18 / 2)], arg0);
+            data->g3 = actor_list_add(g_ObjListIds[(cfg->team == 1) ? (0x1A / 2) : (0x18 / 2)], arg0);
         } else {
             data->g3 = 0xFFFF;
         }
@@ -219,7 +219,7 @@ s32 RadarDish_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
         case 0:
             break;
         case 1:
-            if (D_8012a59b == 1) {
+            if (g_ScriptByteTurret3 == 1) {
                 if (data->cfg->spin_mode != 0) {
                     data->yaw = float_fmod_wrap(data->yaw + data->spin_speed * (dt * 30.0f), 360.0f);
                 } else {
@@ -335,7 +335,7 @@ s32 RadarDish_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
         if (ai_get_hp(data->ai) > 0) {
             weapon_hit_fx_spawn(arg2);
             sndAddEmitter(0, &data->pos, &data->vel, 20.0f, 0.5f, 0, 0x29, 0x7F, 0x50);
-            if (ai_get_faction(data->ai) == 1 && D_80121709 == 0) {
+            if (ai_get_faction(data->ai) == 1 && g_InFrontend == 0) {
                 Speech_Stub(0x1F4);
             }
             if (ai_sub_hp(data->ai, hit->dmg) <= 0) {
@@ -346,7 +346,7 @@ s32 RadarDish_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
                 if (data->g3 != 0xFFFF) {
                     actor_list_remove(data->g3, arg0);
                 }
-                actor_list_add(D_8012a144, arg0);
+                actor_list_add(g_ObjListMisc, arg0);
                 Actor_ApplyFlags(data->cfg->f78, data->cfg->f7C, data->cfg->f70, data->cfg->f74, data->cfg->f80, data->cfg->f84);
                 Ai_CountMode1(arg0);
                 ai_clear_target(data->ai);

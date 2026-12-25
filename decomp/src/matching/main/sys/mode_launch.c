@@ -107,38 +107,38 @@ typedef struct {
 } HalMem;
 
 extern u8 EntryPoint[];
-extern s32 D_8002e590;
-extern u8 D_800fee00;
-extern s32 D_800fefc0;
-extern s32 D_800ffbf8;
-extern u8 D_80100400[];
-extern u8 D_b0101000[];
+extern s32 hw_hooks_fn_table;
+extern u8 g_boot_snd_initialized;
+extern s32 boot_threads_then_yield_thread;
+extern s32 g_boot_debug_font_ctx;
+extern u8 g_boot_high_code_ram_dst[];
+extern u8 g_boot_tail_rom_start[];
 extern u32 osMemSize;
-extern u32 D_80107fd8;
-extern u32 D_80107fdc;
-extern u32 D_80107fe0;
-extern u32 D_80107fe4;
-extern u32 D_80107fe8;
+extern u32 g_fb_dl_arena_base;
+extern u32 g_fb_pal_base;
+extern u32 g_fb_xform_stream0_base;
+extern u32 g_fb_xform_stream1_base;
+extern u32 g_fb_texel_base;
 s32 D_80001e60(void);
-extern u8 D_00046fa0[];
-extern s32 D_800ff170;
-extern u8 D_800ff190[0x800];
-extern s32 D_800ff990;
-extern s32 D_800ffbc0;
-extern s32 D_80107fd4;
-extern s32 D_800fedf8;
-extern u8 D_8010c0bc;
+extern u8 g_main_bss_size[];
+extern s32 ai_done_rsp_msgq;
+extern u8 g_vi_retrace_thread_stack[0x800];
+extern s32 boot_threads_then_yield_thread_first;
+extern s32 ai_done_rsp_msgq_buf;
+extern s32 g_fb_zbuf_pool_end;
+extern s32 g_fb_mode_cursor_desc;
+extern u8 g_vi_reset_halt_flag_b2;
 extern s32 osTvType;
-extern s32 D_800302e0;
-extern s32 D_80030740;
-extern s32 D_80030ba0;
-extern s32 D_800ff188;
-extern s32 D_800ffbc8;
-extern s32 D_8010c3f8;
-extern u8 D_0002286b[];
-extern s32 D_800fee08;
-extern s32 D_80101ac8;
-extern s32 D_80107fa0;
+extern s32 vi_display_mode_tables;
+extern s32 g_vi_boot_blank_mode_pal;
+extern s32 g_vi_boot_blank_mode_mpal;
+extern s32 vi_retrace_event_msgq_buf;
+extern s32 vi_retrace_event_port;
+extern s32 ai_done_rsp_msgq_b2;
+extern u8 boot_bss_clear_len[];
+extern s32 boot_config_zero_aux_thread;
+extern s32 g_boot_aux_thread_stack_top;
+extern s32 dl_arena_freelist_pp;
 
 extern void pad_gate_msgq_init(void);
 extern void src_item_ring_enqueue_batch(DmaReq *, s32, void *);
@@ -176,43 +176,43 @@ void boot_threads_spawn_then_yield_loop(void);
 void mode_starter_task_entry_sndinit_dispatch(s32 *arg0) {
     extern void osCreateMesgQueue(void *, void *, s32);
     extern s32 osRecvMesg(void *, s32, s32);
-    extern u8 D_800fedf0[];
-    extern BootCfg *D_801018a0;
+    extern u8 g_main_bss_start[];
+    extern BootCfg *mode_starter_fptr_pp;
 
     s32 sz;
-    osStopThread(&D_800fefc0);
-    D_800ffbf8 = *arg0;
-    debug_font_init(D_800ffbf8);
-    sz = (s32)(D_800fedf0 - EntryPoint) - 0x100000;
+    osStopThread(&boot_threads_then_yield_thread);
+    g_boot_debug_font_ctx = *arg0;
+    debug_font_init(g_boot_debug_font_ctx);
+    sz = (s32)(g_main_bss_start - EntryPoint) - 0x100000;
     if (sz > 0) {
         DmaReq req;
         u8 mq[0x18];
         s32 mq_buf[2];
         osCreateMesgQueue(mq, mq_buf, 1);
         req.len = (sz + 0xF) & ~0xF;
-        req.src = D_b0101000;
-        req.dst = D_80100400;
+        req.src = g_boot_tail_rom_start;
+        req.dst = g_boot_high_code_ram_dst;
         src_item_ring_enqueue_batch(&req, 1, mq);
         osRecvMesg(mq, 0, 1);
         osInvalICache(req.dst, req.len);
     }
     pad_gate_msgq_init();
-    if (D_801018a0->timer_cb != 0) {
-        timer_thread_start(D_801018a0->timer_cb, D_801018a0->timer_ms);
+    if (mode_starter_fptr_pp->timer_cb != 0) {
+        timer_thread_start(mode_starter_fptr_pp->timer_cb, mode_starter_fptr_pp->timer_ms);
     }
-    D_800fee00 = 0;
-    if (D_801018a0->f20 != 0) {
-        hwSetHooks(&D_8002e590);
-        if (sndInit(D_801018a0->f1c, D_801018a0->f20, D_801018a0->f21, D_801018a0->f22, D_801018a0->f24, D_801018a0->f28) == 0) {
-            D_800fee00 = 1;
+    g_boot_snd_initialized = 0;
+    if (mode_starter_fptr_pp->f20 != 0) {
+        hwSetHooks(&hw_hooks_fn_table);
+        if (sndInit(mode_starter_fptr_pp->f1c, mode_starter_fptr_pp->f20, mode_starter_fptr_pp->f21, mode_starter_fptr_pp->f22, mode_starter_fptr_pp->f24, mode_starter_fptr_pp->f28) == 0) {
+            g_boot_snd_initialized = 1;
         }
     }
-    D_801018a0->entry(arg0);
+    mode_starter_fptr_pp->entry(arg0);
 }
 
 u8 fb_mode_cursor_reserve(u32 *out_hi, u32 *out_lo, s16 w, s16 h, s16 bpp, u8 has_zbuf) {
-    extern BootCfg_u1 *D_801018a0;
-    extern u32 D_80107fc8[4];
+    extern BootCfg_u1 *mode_starter_fptr_pp;
+    extern u32 fb0_base_w[4];
 
     u32 fb_sz;
     u32 zb_sz;
@@ -237,79 +237,79 @@ u8 fb_mode_cursor_reserve(u32 *out_hi, u32 *out_lo, s16 w, s16 h, s16 bpp, u8 ha
     }
     zb_sz = (zb_sz + 0x3F) & ~0x3F;
     fb_sz = (fb_sz + 0x3F) & ~0x3F;
-    s0_sz = D_801018a0->f2c << 6;
-    s1_sz = (D_801018a0->f30 + 0xF) & ~0xF;
-    s2_sz = (D_801018a0->f34 + 0xF) & ~0xF;
-    s3_sz = (D_801018a0->f38 + 0xF) & ~0xF;
+    s0_sz = mode_starter_fptr_pp->f2c << 6;
+    s1_sz = (mode_starter_fptr_pp->f30 + 0xF) & ~0xF;
+    s2_sz = (mode_starter_fptr_pp->f34 + 0xF) & ~0xF;
+    s3_sz = (mode_starter_fptr_pp->f38 + 0xF) & ~0xF;
 
-    if (D_801018a0->flags & 0x2000) {
+    if (mode_starter_fptr_pp->flags & 0x2000) {
         top = 0x80400000;
     } else {
         top = osMemSize | 0x80000000;
     }
-    D_80107fc8[3] = top - zb_sz;
-    if ((D_801018a0->flags & 0x400) || zb_sz == 0) {
-        D_80107fc8[0] = (top - zb_sz) - fb_sz;
+    fb0_base_w[3] = top - zb_sz;
+    if ((mode_starter_fptr_pp->flags & 0x400) || zb_sz == 0) {
+        fb0_base_w[0] = (top - zb_sz) - fb_sz;
         gap_sz = 0;
         gap_ptr = 0;
     } else {
         u32 tmp = fb_sz + 0x100000;
-        D_80107fc8[0] = top - tmp;
+        fb0_base_w[0] = top - tmp;
         gap_sz = 0x100000 - zb_sz;
         gap_ptr = top - 0x100000;
     }
-    D_80107fc8[1] = D_80107fc8[0] - fb_sz;
-    if (D_801018a0->triple_buf != 0) {
-        D_80107fc8[2] = D_80107fc8[1] - fb_sz;
+    fb0_base_w[1] = fb0_base_w[0] - fb_sz;
+    if (mode_starter_fptr_pp->triple_buf != 0) {
+        fb0_base_w[2] = fb0_base_w[1] - fb_sz;
     } else {
-        D_80107fc8[2] = 0;
+        fb0_base_w[2] = 0;
     }
-    if (D_801018a0->flags & 0x80) {
-        cur = D_80107fc8[0];
-    } else if (D_80107fc8[2] != 0) {
-        cur = D_80107fc8[2];
+    if (mode_starter_fptr_pp->flags & 0x80) {
+        cur = fb0_base_w[0];
+    } else if (fb0_base_w[2] != 0) {
+        cur = fb0_base_w[2];
     } else {
-        cur = D_80107fc8[1];
+        cur = fb0_base_w[1];
     }
 
     if (gap_sz > s0_sz) {
-        D_80107fe0 = gap_ptr;
+        g_fb_xform_stream0_base = gap_ptr;
         gap_ptr += s0_sz;
         gap_sz -= s0_sz;
     } else {
         cur -= s0_sz;
-        D_80107fe0 = cur;
+        g_fb_xform_stream0_base = cur;
     }
     if (gap_sz > s0_sz) {
-        D_80107fe4 = gap_ptr;
+        g_fb_xform_stream1_base = gap_ptr;
         gap_ptr += s0_sz;
         gap_sz -= s0_sz;
     } else {
         cur -= s0_sz;
-        D_80107fe4 = cur;
+        g_fb_xform_stream1_base = cur;
     }
     if (gap_sz > s1_sz) {
-        D_80107fd8 = gap_ptr;
+        g_fb_dl_arena_base = gap_ptr;
         gap_ptr += s1_sz;
         gap_sz -= s1_sz;
     } else {
         cur -= s1_sz;
-        D_80107fd8 = cur;
+        g_fb_dl_arena_base = cur;
     }
     if (gap_sz > s3_sz) {
-        D_80107fe8 = gap_ptr;
+        g_fb_texel_base = gap_ptr;
         gap_ptr += s3_sz;
         gap_sz -= s3_sz;
     } else {
         cur -= s3_sz;
-        D_80107fe8 = cur;
+        g_fb_texel_base = cur;
     }
     if (gap_sz > s2_sz) {
-        D_80107fdc = gap_ptr;
+        g_fb_pal_base = gap_ptr;
         gap_ptr += s2_sz;
     } else {
         cur -= s2_sz;
-        D_80107fdc = cur;
+        g_fb_pal_base = cur;
     }
 
     if (gap_ptr != 0) {
@@ -325,9 +325,9 @@ void mode_starter_boot_thread_entry(void) {
     extern void osCreateMesgQueue(void *, void *, s32);
     extern void osCreateThread(void *, s32, void (*)(void *), void *, void *, s32);
     extern void osStartThread(void *);
-    extern u8 D_800fedf0[];
-    extern BootCfg_u2 *D_801018a0;
-    extern MemCfg D_80107fc8;
+    extern u8 g_main_bss_start[];
+    extern BootCfg_u2 *mode_starter_fptr_pp;
+    extern MemCfg fb0_base_w;
 
     s32 sp48;
     s16 w;
@@ -340,11 +340,11 @@ void mode_starter_boot_thread_entry(void) {
     void *a1;
     s32 a3; u32 base;
 
-    osCreateMesgQueue(&D_800ff170, &D_800ffbc0, 1);
-    osCreateThread(&D_800ff990, 0, vi_retrace_boot_gate_release_thread_entry, NULL, &D_800ff190[0x800], 0x7F);
-    osStartThread(&D_800ff990);
+    osCreateMesgQueue(&ai_done_rsp_msgq, &ai_done_rsp_msgq_buf, 1);
+    osCreateThread(&boot_threads_then_yield_thread_first, 0, vi_retrace_boot_gate_release_thread_entry, NULL, &g_vi_retrace_thread_stack[0x800], 0x7F);
+    osStartThread(&boot_threads_then_yield_thread_first);
     cfg = display_mode_latch_ff_screen_cfg_ptr_getter(0);
-    D_801018a0 = cfg;
+    mode_starter_fptr_pp = cfg;
     if (cfg->f0 == 0) {
         w = cfg->f12;
         h = cfg->f14;
@@ -355,16 +355,16 @@ void mode_starter_boot_thread_entry(void) {
     if (bpp == 0x18) {
         bpp = 0x20;
     }
-    if (fb_mode_cursor_reserve(D_800fedf0, &sp48, w, h, bpp, ((cfg->f44 >> 9) ^ 1) & 1)) {
+    if (fb_mode_cursor_reserve(g_main_bss_start, &sp48, w, h, bpp, ((cfg->f44 >> 9) ^ 1) & 1)) {
         a0 = 1;
-        a1 = D_800fedf0;
-        a3 = D_80107fd4; base = (u32)D_800fedf0;
+        a1 = g_main_bss_start;
+        a3 = g_fb_zbuf_pool_end; base = (u32)g_main_bss_start;
     } else {
         a0 = 0;
         a1 = NULL;
-        a3 = sp48; base = (u32)D_800fedf0;
+        a3 = sp48; base = (u32)g_main_bss_start;
     }
-    heap_region_init_reserve_desc_blocks(a0, a1, (void *)(base + (u32)D_00046fa0), a3);
+    heap_region_init_reserve_desc_blocks(a0, a1, (void *)(base + (u32)g_main_bss_size), a3);
     if (!engine_task_roster_and_id_counter_zero()) {
         while (1);
     }
@@ -376,20 +376,20 @@ void mode_starter_boot_thread_entry(void) {
     }
     tv_boot_flag_latch_apply();
     vi_mode_apply_with_coldtbl(w, h, f40, f42, bpp,
-                  &D_80107fc8, D_80107fc8.fC, D_80107fc8.f10, (D_801018a0->f30 + 0xF) & ~0xF,
-                  &D_80107fc8.f18, D_80107fc8.f20, (D_801018a0->f38 + 0xF) & ~0xF,
-                  D_80107fc8.f14, (D_801018a0->f34 + 0xF) & ~0xF,
-                  D_801018a0->f44, D_801018a0->f18, D_801018a0->f3C, D_801018a0->f3E);
-    if (D_801018a0->f4 != 0) {
+                  &fb0_base_w, fb0_base_w.fC, fb0_base_w.f10, (mode_starter_fptr_pp->f30 + 0xF) & ~0xF,
+                  &fb0_base_w.f18, fb0_base_w.f20, (mode_starter_fptr_pp->f38 + 0xF) & ~0xF,
+                  fb0_base_w.f14, (mode_starter_fptr_pp->f34 + 0xF) & ~0xF,
+                  mode_starter_fptr_pp->f44, mode_starter_fptr_pp->f18, mode_starter_fptr_pp->f3C, mode_starter_fptr_pp->f3E);
+    if (mode_starter_fptr_pp->f4 != 0) {
         engine_task_start(engine_task_alloc(8, 0x2000, 0xA, mode_starter_task_entry_sndinit_dispatch));
     }
     while (1);
 }
 
 s32 level_load_core_dispatch(Cfg0 *arg0, Cfg1 *arg1, Cfg2 *arg2) {
-    extern u8 D_800fedf0[];
-    extern State18a0 *D_801018a0;
-    extern HalMem D_80107fc8;
+    extern u8 g_main_bss_start[];
+    extern State18a0 *mode_starter_fptr_pp;
+    extern HalMem fb0_base_w;
 
     s32 sp48;
     s16 bpp;
@@ -407,16 +407,16 @@ s32 level_load_core_dispatch(Cfg0 *arg0, Cfg1 *arg1, Cfg2 *arg2) {
     if (bpp == 0x18) {
         bpp = 0x20;
     }
-    if (fb_mode_cursor_reserve(&D_800fedf8, &sp48, w, h, bpp, ((arg1->flags >> 9) ^ 1) & 1)) {
-        heap_region_reinit_and_reserve_descs(1, &D_800fedf8, D_800fedf0 + (u32)D_00046fa0, D_80107fd4);
+    if (fb_mode_cursor_reserve(&g_fb_mode_cursor_desc, &sp48, w, h, bpp, ((arg1->flags >> 9) ^ 1) & 1)) {
+        heap_region_reinit_and_reserve_descs(1, &g_fb_mode_cursor_desc, g_main_bss_start + (u32)g_main_bss_size, g_fb_zbuf_pool_end);
     } else {
-        heap_region_reinit_and_reserve_descs(0, NULL, D_800fedf0 + (u32)D_00046fa0, sp48);
+        heap_region_reinit_and_reserve_descs(0, NULL, g_main_bss_start + (u32)g_main_bss_size, sp48);
     }
-    if (vi_mode_reinit_with_coldtbl(w, h, f14, f16, bpp, &D_80107fc8, D_80107fc8.f0C, D_80107fc8.f10,
-            (arg1->f04 + 0xF) & ~0xF, D_80107fc8.f18, D_80107fc8.f20,
-            (arg1->f0C + 0xF) & ~0xF, D_80107fc8.f14, (arg1->f08 + 0xF) & ~0xF,
+    if (vi_mode_reinit_with_coldtbl(w, h, f14, f16, bpp, &fb0_base_w, fb0_base_w.f0C, fb0_base_w.f10,
+            (arg1->f04 + 0xF) & ~0xF, fb0_base_w.f18, fb0_base_w.f20,
+            (arg1->f0C + 0xF) & ~0xF, fb0_base_w.f14, (arg1->f08 + 0xF) & ~0xF,
             arg1->flags, arg0->f08, arg1->f10, arg1->f12)) {
-        if (D_800fee00 == 0) {
+        if (g_boot_snd_initialized == 0) {
         ret1:
             return 1;
         }
@@ -424,9 +424,9 @@ s32 level_load_core_dispatch(Cfg0 *arg0, Cfg1 *arg1, Cfg2 *arg2) {
             goto ret1;
         }
         if (snd_init_ai_freq_variant(arg2->f00, arg2->f04, arg2->f05, arg2->f06, arg2->f08, arg2->f0C) == 0) {
-            D_801018a0->cfg0 = *arg0;
-            D_801018a0->cfg1 = *arg1;
-            D_801018a0->cfg2 = *arg2;
+            mode_starter_fptr_pp->cfg0 = *arg0;
+            mode_starter_fptr_pp->cfg1 = *arg1;
+            mode_starter_fptr_pp->cfg2 = *arg2;
             return 1;
         }
         return 0;
@@ -435,26 +435,26 @@ s32 level_load_core_dispatch(Cfg0 *arg0, Cfg1 *arg1, Cfg2 *arg2) {
 }
 
 u8 gsys_IsQuitRequested(void) {
-    return D_8010c0bc;
+    return g_vi_reset_halt_flag_b2;
 }
 
 s32 vi_retrace_boot_gate_release_thread_entry(void) {
     extern s32 osCreateMesgQueue();
     extern s32 osRecvMesg();
 
-    osCreateMesgQueue(&D_800ffbc8, &D_800ff188, 1);
-    osSetEventMesg(0xE, &D_800ffbc8, 0);
-    osRecvMesg(&D_800ffbc8, 0, 1);
-    D_8010c0bc = 1;
+    osCreateMesgQueue(&vi_retrace_event_port, &vi_retrace_event_msgq_buf, 1);
+    osSetEventMesg(0xE, &vi_retrace_event_port, 0);
+    osRecvMesg(&vi_retrace_event_port, 0, 1);
+    g_vi_reset_halt_flag_b2 = 1;
     switch (osTvType) {
     case 0:
-        osViSetMode(&D_80030740);
+        osViSetMode(&g_vi_boot_blank_mode_pal);
         break;
     case 1:
-        osViSetMode(&D_800302e0);
+        osViSetMode(&vi_display_mode_tables);
         break;
     case 2:
-        osViSetMode(&D_80030ba0);
+        osViSetMode(&g_vi_boot_blank_mode_mpal);
         break;
     }
     osViBlack(1);
@@ -472,21 +472,21 @@ s32 D_80001e60(void) {
 void aux_completion_gate_acquire_once(void) {
     extern s32 osRecvMesg();
 
-    osRecvMesg(&D_8010c3f8, 0, 1);
+    osRecvMesg(&ai_done_rsp_msgq_b2, 0, 1);
 }
 
 void boot_config_zero_and_aux_pump_spawn(void) {
     extern void osCreateThread(void *, s32, void (*)(void *), void *, void *, s32);
     extern void osStartThread(void *);
-    extern s32 D_800fedf0;
+    extern s32 g_main_bss_start;
 
-    u32 r = mem_zero_dcache(&D_800fedf0, D_0002286b);
-    if ((r << 1) & 1U) { D_8010c0bc = 1; } else if ((r << 2) & 1U) { D_8010c0bc = 2; }
-    mem_zero_dcache(&D_800fedf0, D_00046fa0);
+    u32 r = mem_zero_dcache(&g_main_bss_start, boot_bss_clear_len);
+    if ((r << 1) & 1U) { g_vi_reset_halt_flag_b2 = 1; } else if ((r << 2) & 1U) { g_vi_reset_halt_flag_b2 = 2; }
+    mem_zero_dcache(&g_main_bss_start, g_main_bss_size);
     osInitialize();
-    D_8010c0bc = 0;
-    osCreateThread(&D_800fee08, 0, boot_threads_spawn_then_yield_loop, NULL, &D_80101ac8, 10);
-    osStartThread(&D_800fee08);
+    g_vi_reset_halt_flag_b2 = 0;
+    osCreateThread(&boot_config_zero_aux_thread, 0, boot_threads_spawn_then_yield_loop, NULL, &g_boot_aux_thread_stack_top, 10);
+    osStartThread(&boot_config_zero_aux_thread);
 }
 
 void boot_threads_spawn_then_yield_loop(void) {
@@ -495,8 +495,8 @@ void boot_threads_spawn_then_yield_loop(void) {
 
     osCreateViManager(0xFE);
     osViBlack(1);
-    osCreateThread(&D_800fefc0, 0, &mode_starter_boot_thread_entry, 0, &D_80107fa0, 9);
-    osStartThread(&D_800fefc0);
+    osCreateThread(&boot_threads_then_yield_thread, 0, &mode_starter_boot_thread_entry, 0, &dl_arena_freelist_pp, 9);
+    osStartThread(&boot_threads_then_yield_thread);
     osSetThreadPri(0, 0);
     do {
 

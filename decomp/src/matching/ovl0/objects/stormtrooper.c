@@ -174,16 +174,16 @@ typedef struct {
     Obj_800da3d0 *unk4;
 } Wrapper_800da3d0;
 
-extern u8 D_80121709;
-extern u8 D_80121733;
-extern s32 D_80121740;
-extern u8 D_80128c28;
-extern s32 D_80128c30[];
-extern u8 D_80129470[];
-extern u16 D_8012a130[];
-extern u16 D_8012a588[];
-extern s32 ovl0_D_800fccac;
-extern s32 D_801288b4;
+extern u8 g_InFrontend;
+extern u8 g_ExpansionPakPresent;
+extern s32 g_CurrentLevelId;
+extern u8 g_HeightCache;
+extern s32 g_GameCounters[];
+extern u8 g_ScriptFlags[];
+extern u16 g_ObjListIds[];
+extern u16 g_TrooperAnimIds[];
+extern s32 g_trooper_shot_spread;
+extern s32 g_Difficulty;
 
 extern void heap_free(void *);
 extern s32 Rand_Next(void);
@@ -285,7 +285,7 @@ s32 Trooper_Handler(GameObj *obj, u16 msg, void *data) {
 
             obj->flags |= 0x100;
             {
-                u8 fast = D_80121733;
+                u8 fast = g_ExpansionPakPresent;
                 do {
                     if (fast != 0) {
                         animRate = 12.0f;
@@ -322,24 +322,24 @@ s32 Trooper_Handler(GameObj *obj, u16 msg, void *data) {
                 case 0x3B:
                     trooper->kind = 0;
                     modelName = "gt_strun";
-                    TexAnim_SetSpeed(D_8012a588[0], animRate * a->splineSpeed);
-                    TexAnim_SetSpeed(D_8012a588[1], animRate * a->splineSpeed);
+                    TexAnim_SetSpeed(g_TrooperAnimIds[0], animRate * a->splineSpeed);
+                    TexAnim_SetSpeed(g_TrooperAnimIds[1], animRate * a->splineSpeed);
                     break;
                 case 0x3C:
                     trooper->kind = 1;
                     modelName = "gt_rprun";
-                    TexAnim_SetSpeed(D_8012a588[2], animRate * a->splineSpeed);
+                    TexAnim_SetSpeed(g_TrooperAnimIds[2], animRate * a->splineSpeed);
                     break;
                 case 0x3D:
                 default:
                     trooper->kind = 2;
                     modelName = "gt_civrun";
-                    TexAnim_SetSpeed(D_8012a588[4], animRate * a->splineSpeed);
+                    TexAnim_SetSpeed(g_TrooperAnimIds[4], animRate * a->splineSpeed);
                     break;
                 case 0x50:
                     trooper->kind = 3;
                     modelName = "gt_iburun";
-                    TexAnim_SetSpeed(D_8012a588[6], animRate * a->splineSpeed);
+                    TexAnim_SetSpeed(g_TrooperAnimIds[6], animRate * a->splineSpeed);
                     break;
             }
             trooper->inst = hob_inst_create(modelName);
@@ -354,15 +354,15 @@ s32 Trooper_Handler(GameObj *obj, u16 msg, void *data) {
             vec3_add_inplace(&trooper->inst->local, trooper->pos.x, trooper->pos.y, trooper->pos.z);
             obj->frame = trooper;
             obj->inst = trooper->inst;
-            trooper->objNode = actor_list_add(D_8012a130[0xE], obj);
-            trooper->targetNode = actor_list_add(D_8012a130[a->side == 1 ? 0x17 : 0x16], obj);
-            trooper->sideNode = actor_list_add(D_8012a130[a->side == 1 ? 7 : 9], obj);
+            trooper->objNode = actor_list_add(g_ObjListIds[0xE], obj);
+            trooper->targetNode = actor_list_add(g_ObjListIds[a->side == 1 ? 0x17 : 0x16], obj);
+            trooper->sideNode = actor_list_add(g_ObjListIds[a->side == 1 ? 7 : 9], obj);
             if (a->inRadarList != 0) {
-                trooper->radarNode = actor_list_add(D_8012a130[a->side == 1 ? 0xD : 0xC], obj);
+                trooper->radarNode = actor_list_add(g_ObjListIds[a->side == 1 ? 0xD : 0xC], obj);
             } else {
                 trooper->radarNode = 0xFFFF;
             }
-            actor_list_add(D_8012a130[0x11], obj);
+            actor_list_add(g_ObjListIds[0x11], obj);
             trooper->radius = trooper->inst->def->sphereScale * trooper->scale;
             trooper->yaw = 0.0f;
             trooper->pitch = 0.0f;
@@ -395,7 +395,7 @@ s32 Trooper_Handler(GameObj *obj, u16 msg, void *data) {
                                 trooper->pos.x = linkObj->pos.x + (off.x * (linkObj->radius / len));
                                 trooper->pos.z = linkObj->pos.z + (off.z * (linkObj->radius / len));
                             }
-                            trooper->pos.y = World_GetHeight(trooper->pos.x, trooper->pos.z, &D_80128c28, 0);
+                            trooper->pos.y = World_GetHeight(trooper->pos.x, trooper->pos.z, &g_HeightCache, 0);
                             trooper->fwd.x = ((f32)(Rand_Next() & 0x7F) - 64.0f) / 64.0f;
                             trooper->fwd.y = 0.0f;
                             trooper->fwd.z = ((f32)(Rand_Next() & 0x7F) - 64.0f) / 64.0f;
@@ -408,7 +408,7 @@ s32 Trooper_Handler(GameObj *obj, u16 msg, void *data) {
                         if (obj->flags & 0x20) {
                             trooper->pos.x = (f32)((f64)linkObj->pos.x + fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / (64.0f / linkObj->sizeX))));
                             trooper->pos.z = (f32)((f64)linkObj->pos.z + fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / (64.0f / linkObj->sizeZ))));
-                            trooper->pos.y = World_GetHeight(trooper->pos.x, trooper->pos.z, &D_80128c28, 0);
+                            trooper->pos.y = World_GetHeight(trooper->pos.x, trooper->pos.z, &g_HeightCache, 0);
                             trooper->fwd.x = ((f32)(Rand_Next() & 0x7F) - 64.0f) / 64.0f;
                             trooper->fwd.y = 0.0f;
                             trooper->fwd.z = ((f32)(Rand_Next() & 0x7F) - 64.0f) / 64.0f;
@@ -437,9 +437,9 @@ s32 Trooper_Handler(GameObj *obj, u16 msg, void *data) {
         }
         case 3: {
             f32 dt = *(f32 *)data;
-            if (D_80121740 == 0x14) {
+            if (g_CurrentLevelId == 0x14) {
                 TrooperActor *a = trooper->actor;
-                if ((a->condFlag != 0 && D_80129470[a->condFlag - 1] == 0) || (a->condCounter != 0 && D_80128c30[a->condCounter - 1] < a->condCount)) {
+                if ((a->condFlag != 0 && g_ScriptFlags[a->condFlag - 1] == 0) || (a->condCounter != 0 && g_GameCounters[a->condCounter - 1] < a->condCount)) {
                     actor_destroy(obj->id);
                     return 1;
                 }
@@ -448,11 +448,11 @@ s32 Trooper_Handler(GameObj *obj, u16 msg, void *data) {
                 case 0:
                     trooper->state = 1;
                 case 1:
-                    trooper->animFrame = TexAnim_GetFrame(D_8012a588[trooper->kind * 2]);
+                    trooper->animFrame = TexAnim_GetFrame(g_TrooperAnimIds[trooper->kind * 2]);
                     L3d_CheckZone(trooper, dt, trooper->actor->zones);
                     AiMove_Update(trooper->ai, dt);
                     if (trooper->kind == 0) {
-                        if (D_80121733 != 0) {
+                        if (g_ExpansionPakPresent != 0) {
                             if (trooper->animFrame >= 2) {
                                 if (ai_acquire_target(trooper->ai, trooper->actor->targetMode, 6, dt) != 0) {
                                     trooper->state = 1;
@@ -474,7 +474,7 @@ s32 Trooper_Handler(GameObj *obj, u16 msg, void *data) {
                     }
                     break;
                 case 3:
-                    trooper->animFrame = TexAnim_GetFrame(D_8012a588[0]);
+                    trooper->animFrame = TexAnim_GetFrame(g_TrooperAnimIds[0]);
                     if (trooper->animFrame == 0) {
                         Trooper_SwapModel(trooper, 0);
                         trooper->state = 4;
@@ -485,7 +485,7 @@ s32 Trooper_Handler(GameObj *obj, u16 msg, void *data) {
                     }
                     break;
                 case 4:
-                    trooper->animFrame = TexAnim_GetFrame(D_8012a588[1]);
+                    trooper->animFrame = TexAnim_GetFrame(g_TrooperAnimIds[1]);
                     if (trooper->animFrame == 0 && trooper->hasShot == 1) {
                         Trooper_SwapModel(trooper, 1);
                         trooper->state = 1;
@@ -530,7 +530,7 @@ s32 Trooper_Handler(GameObj *obj, u16 msg, void *data) {
             HitMsg *hit = (HitMsg *)data;
             if (ai_get_hp(trooper->ai) > 0) {
                 sndAddEmitter(0, trooper, &trooper->vel, 24.0f, 0.5f, 0, 0xB, 0x78, 0x3C);
-                if (ai_get_faction(trooper->ai) == 1 && D_80121709 == 0) {
+                if (ai_get_faction(trooper->ai) == 1 && g_InFrontend == 0) {
                     Speech_Stub(0x1F4);
                 }
                 if (ai_sub_hp(trooper->ai, hit->damage) <= 0) {
@@ -541,7 +541,7 @@ s32 Trooper_Handler(GameObj *obj, u16 msg, void *data) {
                     if (trooper->radarNode != 0xFFFF) {
                         actor_list_remove(trooper->radarNode, obj);
                     }
-                    actor_list_add(D_8012a130[0xA], obj);
+                    actor_list_add(g_ObjListIds[0xA], obj);
                     Actor_ApplyFlags(trooper->actor->ev78, trooper->actor->ev7C, trooper->actor->ev70, trooper->actor->ev74, trooper->actor->ev80, trooper->actor->ev84);
                     Ai_CountMode1(obj);
                     ai_clear_target(trooper->ai);
@@ -562,13 +562,13 @@ s32 Trooper_Handler(GameObj *obj, u16 msg, void *data) {
                 case 8:
                     if (ai_get_hp(trooper->ai) > 0) {
                         actor_list_remove(trooper->targetNode, obj);
-                        trooper->targetNode = actor_list_add(D_8012a130[note->f0 == 1 ? 0x17 : 0x16], obj);
+                        trooper->targetNode = actor_list_add(g_ObjListIds[note->f0 == 1 ? 0x17 : 0x16], obj);
                         actor_list_remove(trooper->sideNode, obj);
-                        trooper->sideNode = actor_list_add(D_8012a130[note->f0 == 1 ? 7 : 9], obj);
+                        trooper->sideNode = actor_list_add(g_ObjListIds[note->f0 == 1 ? 7 : 9], obj);
                         if (trooper->radarNode != 0xFFFF) {
                             actor_list_remove(trooper->radarNode, obj);
                             if (trooper->actor->inRadarList != 0) {
-                                trooper->radarNode = actor_list_add(D_8012a130[note->f0 == 1 ? 0xD : 0xC], obj);
+                                trooper->radarNode = actor_list_add(g_ObjListIds[note->f0 == 1 ? 0xD : 0xC], obj);
                             }
                         }
                         Ai_SetMode(trooper->ai, note->f0);
@@ -607,7 +607,7 @@ s32 Trooper_GunCallback(Wrapper_800da2b0 *arg0) {
     ai_turn_toward_lead_target(s0->unk38, &sp28, 10.0f, 45.0f);
     res = ai_check_line_of_fire(s0->unk38, &sp28, 0, &sp58);
     if (res == 1) {
-        ai_fire_projectile(s0->unk38, 6, &sp28, &ovl0_D_800fccac, res, 10.0f, sp58);
+        ai_fire_projectile(s0->unk38, 6, &sp28, &g_trooper_shot_spread, res, 10.0f, sp58);
         sndAddEmitter(0, s0, (u8 *)s0 + 0x24, 12.0f, 0.8f, 0, 0x1C, 0x6E, 0x28);
     }
     return 0;
@@ -625,7 +625,7 @@ void Trooper_OnAiReset(Wrapper_800da3d0 *arg0) {
     Ai_InitHealth(s0->unk38, s0->unk34->unk6C, s0->unk34);
     Ai_SetMode(s0->unk38, s0->unk34->unkA0);
     if (s0->unk60 == 0) {
-        Sub_800da3d0 *p = (Sub_800da3d0 *)((u32)(D_801288b4 * 4) + (u32)s0->unk34);
+        Sub_800da3d0 *p = (Sub_800da3d0 *)((u32)(g_Difficulty * 4) + (u32)s0->unk34);
         ai_target_cone_init(s0->unk38, p->unkAC, p->unkB0, p->unkB4, p->unkB8);
         ai_set_weapon_slot(s0->unk38, 1.0f, 0.0f, 1.0f, 0.0f, (void *)&Trooper_GunCallback, 0, 10.0f, 15.0f, 0.0f);
     }

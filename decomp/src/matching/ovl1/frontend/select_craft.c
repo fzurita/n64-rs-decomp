@@ -322,98 +322,98 @@ typedef struct {
     f32 x, y, z;
 } Vec3_u15;
 
-extern u32 D_8012946c;
-extern s32 D_801294f0;
-extern u8 ovl1_D_800bd720;
-extern u8 ovl1_D_800bd724;
-extern u8 ovl1_D_800bd738[];
-extern u8 ovl1_D_800bd744[];
-extern u8 ovl1_D_800bd860[];
-extern void *ovl1_D_800bd8cc;
-extern u8 ovl1_D_800bd8d0[];
-extern u8 ovl1_D_800bd8d8[];
-extern const char *ovl1_D_800bd8dc[];
-extern u8 ovl1_D_800bd928[];
-extern f32 ovl1_D_800bd93c[];
-extern u8 ovl1_D_800be960;
-extern f32 ovl1_D_800be968;
-extern HalLight ovl1_D_800be970[];
-extern void *ovl1_D_800be9cc;
-extern u8 ovl1_D_800bea2d;
-extern u8 ovl1_D_800bea2e;
-extern u8 ovl1_D_800bea2f;
-extern u8 ovl1_D_800bea30;
-extern u32 ovl1_D_800bea38;
-extern f32 ovl1_D_800bea40;
-extern u8 ovl1_D_800bea44;
-extern u8 ovl1_D_800bea47;
-extern u8 ovl1_D_800bea48;
-extern Vec3f ovl1_D_800bea80[];
-extern Vec3f ovl1_D_800beae0[];
-extern u8 ovl1_D_800becc8;
-extern u8 ovl1_D_800bed68[];
-extern u8 ovl1_D_800bed70;
-extern u16 ovl1_D_800beda0;
-extern u16 ovl1_D_800beda2;
-extern u16 ovl1_D_800beda4;
-extern u16 ovl1_D_800beda6;
-extern u16 ovl1_D_800beda8;
-extern u16 ovl1_D_800bedaa;
-extern u16 ovl1_D_800bedac;
-extern u16 ovl1_D_800bedae;
-extern u16 ovl1_D_800bedb0;
-extern u16 ovl1_D_800bedb2;
-extern u16 ovl1_D_800bedb4;
-extern u16 ovl1_D_800bedb6;
-extern u16 ovl1_D_800bedb8;
-extern u8 ovl1_D_800bd74c[];
-extern f32 ovl1_D_800be964;
-extern s32 ovl1_D_800bea34;
-extern f32 ovl1_D_800bea3c;
-extern u8 ovl1_D_800bed71;
-extern f32 ovl1_D_800bed74;
-extern u8 ovl1_D_800bd858[8];
-extern f32 ovl1_D_800bd728;
-extern f32 ovl1_D_800bd754[];
-extern f32 ovl1_D_800bd770[];
-extern f32 ovl1_D_800bd78c[];
-extern SndCrossFade ovl1_D_800bd7ac;
-extern Vec3f ovl1_D_800bd7d4;
-extern Vec3f ovl1_D_800bd7e0;
-extern Vec3f ovl1_D_800bd7ec;
-extern u8 ovl1_D_800bea2c;
-extern u8 ovl1_D_800bea45;
-extern u8 ovl1_D_800bea46;
-extern u8 ovl1_D_800bea49;
-extern f32 ovl1_D_800bea4c;
-extern f32 ovl1_D_800bea50;
-extern f32 ovl1_D_800bea54;
-extern f32 ovl1_D_800bea58;
-extern f32 ovl1_D_800bea5c;
-extern f32 ovl1_D_800bea60;
-extern f32 ovl1_D_800bea6c;
-extern f32 ovl1_D_800bea70;
-extern f32 ovl1_D_800bea74;
-extern Vec3f ovl1_D_800beb50;
-extern Vec3f ovl1_D_800beb80;
-extern Vec3f ovl1_D_800beb90;
-extern Vec3f ovl1_D_800beba0;
-extern Vec3f ovl1_D_800bebb0;
-extern Vec3f ovl1_D_800bebc0;
-extern Vec3f ovl1_D_800bebd0;
-extern Vec3f ovl1_D_800bebe0;
-extern u32 ovl1_D_800becd0;
-extern u8 ovl1_D_800bece0[];
-extern QuadFace ovl1_D_800bd988[4];
-extern s32 ovl1_D_800bd838[];
-extern f32 ovl1_D_800bea64;
-extern f32 ovl1_D_800bea68;
-extern char ovl1_D_800960fc[];
-extern u8 ovl1_D_800bda28;
-extern char ovl1_D_800be8a0[4][0x30];
-extern u32 D_8012171c;
-extern s32 ovl1_D_800beddc;
-extern u8 ovl1_D_800bede0;
+extern u32 g_RenderFrameCount;
+extern s32 g_GameThreadId;
+extern u8 g_HangarLodDist;
+extern u8 g_HangarState;
+extern u8 g_HangarEntryToCraft[];
+extern u8 g_HangarCraftMap[];
+extern u8 g_HangarShadowShape[];
+extern void *g_HangarLevelScene;
+extern u8 g_HangarTitleColour[];
+extern u8 g_HangarShadowColour[];
+extern const char *g_HangarPlanetNames[];
+extern u8 g_HangarExitSide[];
+extern f32 g_HangarPlanetScale[];
+extern u8 g_HangarRestEntry;
+extern f32 g_HangarClock;
+extern HalLight g_HangarLights[];
+extern void *g_HangarLabelFade;
+extern u8 g_HangarFalconOpen;
+extern u8 g_HangarOptionA;
+extern u8 g_HangarOptionB;
+extern u8 g_HangarMenuPlayer;
+extern u32 g_HangarCraftMask;
+extern f32 g_HangarLabelAlpha;
+extern u8 g_HangarPlayerEntry;
+extern u8 g_HangarShownIndex;
+extern u8 g_HangarSelected;
+extern Vec3f g_HangarCamStart[];
+extern Vec3f g_HangarCamWatch[];
+extern u8 g_HangarListenerOn;
+extern u8 g_HangarSpoken[];
+extern u8 g_HangarSpeechCut;
+extern u16 g_HangarObjCount;
+extern u16 g_HangarEntryTotal;
+extern u16 g_HangarPilotAnim;
+extern u16 g_HangarOtherEntry;
+extern u16 g_HangarRoofEntry;
+extern u16 g_HangarTransport1Entry;
+extern u16 g_HangarTransport2Entry;
+extern u16 g_HangarStarsEntry;
+extern u16 g_HangarRoomEntry;
+extern u16 g_HangarTieEntry;
+extern u16 g_HangarPlanetEntry;
+extern u16 g_HangarKoelschEntry;
+extern u16 g_HangarXwingEntry;
+extern u8 g_HangarSlotToCraft[];
+extern f32 g_HangarDt;
+extern s32 g_HangarResult;
+extern f32 g_HangarFadeScale;
+extern u8 g_HangarSpeechCraft;
+extern f32 g_HangarSpeechTimer;
+extern u8 g_HangarLightEntry[8];
+extern f32 g_HangarWobble;
+extern f32 g_HangarCamSplinePosTab[];
+extern f32 g_HangarCamSplineTgtTab[];
+extern f32 g_HangarTurnRate[];
+extern SndCrossFade g_HangarCrossFade;
+extern Vec3f g_HangarListenerPos;
+extern Vec3f g_HangarListenerUp;
+extern Vec3f g_HangarListenerHeading;
+extern u8 g_HangarPicked;
+extern u8 g_HangarPosRoute;
+extern u8 g_HangarTargetRoute;
+extern u8 g_HangarDetourReturn;
+extern f32 g_HangarCamPosVel;
+extern f32 g_HangarCamTargetVel;
+extern f32 g_HangarCamSplinePos;
+extern f32 g_HangarCamSplineTgt;
+extern f32 g_HangarDetourT;
+extern f32 g_HangarDetourDir;
+extern f32 g_HangarPlayerGlow;
+extern f32 g_HangarCraftY;
+extern f32 g_HangarFlyT;
+extern Vec3f g_HangarFlyCamPos;
+extern Vec3f g_HangarCamEuler;
+extern Vec3f g_HangarTurnFromPos;
+extern Vec3f g_HangarTurnFromRot;
+extern Vec3f g_HangarDetourPos;
+extern Vec3f g_HangarDetourTarget;
+extern Vec3f g_HangarBackPos;
+extern Vec3f g_HangarBackTarget;
+extern u32 g_HangarTakeoffSong;
+extern u8 g_HangarListener[];
+extern QuadFace g_HangarShadowPolyTemplate[4];
+extern s32 g_HangarSpeechIds[];
+extern f32 g_HangarTargetBlend;
+extern f32 g_HangarCamBlend;
+extern char k_str_hangar_weapon_plain[];
+extern u8 g_HangarWeaponLineSlot;
+extern char g_HangarWeaponLines[4][0x30];
+extern u32 g_PlayerCtrlFlags;
+extern s32 g_HangarLabel;
+extern u8 g_HangarLabelCraft;
 
 extern void *memset(void *, s32, u32);
 extern void *heap_alloc(s32, s32);
@@ -521,48 +521,48 @@ void Hangar_SetLabel(u8 arg0, u8 arg1, f32 arg2);
 void Hangar_UpdateVisible(u16 arg0)
 {
     extern u8 Frustum_TestBox(s32 *, void *, s32, s32, s32, s32);
-    extern s32 ovl1_D_800be9d0;
-    extern HangarEntry *ovl1_D_800bedbc;
+    extern s32 g_HangarView;
+    extern HangarEntry *g_HangarObjs;
 
   u16 idx = (u16) arg0;
   HangarEntry *e;
-  u16 flags = (&ovl1_D_800bedbc[idx])->f40;
-  if ((flags & 8) || Frustum_TestBox(&ovl1_D_800be9d0, (&ovl1_D_800bedbc[idx])->f04 + 0xA, (*(&ovl1_D_800bedbc[idx])->f04) + 0x5C, (*(&ovl1_D_800bedbc[idx])->f04) + 0x68, (flags >> 4) & 1, (&ovl1_D_800bedbc[idx])->f00))
+  u16 flags = (&g_HangarObjs[idx])->f40;
+  if ((flags & 8) || Frustum_TestBox(&g_HangarView, (&g_HangarObjs[idx])->f04 + 0xA, (*(&g_HangarObjs[idx])->f04) + 0x5C, (*(&g_HangarObjs[idx])->f04) + 0x68, (flags >> 4) & 1, (&g_HangarObjs[idx])->f00))
   {
-    *((s32 *) (((s8 *) ovl1_D_800bedbc[idx].f04) + 0xC)) = ovl1_D_800be9d0;
-    if (ovl1_D_800be9d0 != 0)
+    *((s32 *) (((s8 *) g_HangarObjs[idx].f04) + 0xC)) = g_HangarView;
+    if (g_HangarView != 0)
     {
-      void *temp_v0 = ovl1_D_800bedbc[idx].f04;
+      void *temp_v0 = g_HangarObjs[idx].f04;
       *((s32 **) (((s8 *) (*((s32 *) (((s8 *) temp_v0) + 0xC)))) + 4)) = (s32 *) (((u8 *) temp_v0) + 0xC);
     }
-    *((s32 *) (((s8 *) ovl1_D_800bedbc[idx].f04) + 0x10)) = 0;
-    ovl1_D_800be9d0 = (s32) (((u8 *) ovl1_D_800bedbc[idx].f04) + 0xC);
-    ovl1_D_800bedbc[idx].f271 = 1;
+    *((s32 *) (((s8 *) g_HangarObjs[idx].f04) + 0x10)) = 0;
+    g_HangarView = (s32) (((u8 *) g_HangarObjs[idx].f04) + 0xC);
+    g_HangarObjs[idx].f271 = 1;
     return;
   }
-  ovl1_D_800bedbc[idx].f271 = 0;
+  g_HangarObjs[idx].f271 = 0;
 }
 
 static __inline__ void Hangar_AddEntry(u16 *dst, const char *name, u16 flags) {
-    extern HangarEntry_u1 *ovl1_D_800bedbc;
+    extern HangarEntry_u1 *g_HangarObjs;
 
-    *dst = ovl1_D_800beda0;
-    ovl1_D_800bedbc[ovl1_D_800beda0].name = name;
-    ovl1_D_800bedbc[ovl1_D_800beda0].flags = flags;
-    ovl1_D_800beda0++;
+    *dst = g_HangarObjCount;
+    g_HangarObjs[g_HangarObjCount].name = name;
+    g_HangarObjs[g_HangarObjCount].flags = flags;
+    g_HangarObjCount++;
 }
 
 static __inline__ const char *Hangar_ParseLabel(const char *s) {
-    extern char ovl1_D_800be880[];
+    extern char g_HangarParseBuf[];
 
     s32 n = 0;
     s32 j;
     const u8 *p = (const u8 *)s;
     for (j = 1; p[j] != 0 && p[j] != '#' && p[j] != '*'; j++) {
-        ovl1_D_800be880[n++] = p[j];
+        g_HangarParseBuf[n++] = p[j];
     }
-    ovl1_D_800be880[n] = 0;
-    return ovl1_D_800be880;
+    g_HangarParseBuf[n] = 0;
+    return g_HangarParseBuf;
 }
 
 void Hangar_Init(u8 player, s8 level, u32 craftMask, u8 index) {
@@ -577,18 +577,18 @@ void Hangar_Init(u8 player, s8 level, u32 craftMask, u8 index) {
     extern void *FontFade_Create(s32, const char *, s32, s32, s32, s32);
     extern void Font_SetLayerColour(s32, s32, u8 *);
     extern s32 sprintf(char *, const char *, ...);
-    extern GameInfo D_80121728;
-    extern u16 D_8012b0c8[];
-    extern f32 ovl1_D_800bd86c[];
-    extern u8 ovl1_D_800bd8d4[];
-    extern void *ovl1_D_800be9c8;
-    extern HalView ovl1_D_800be9d0;
-    extern HangarRoute ovl1_D_800bebf0[];
-    extern void *ovl1_D_800beccc;
-    extern s32 ovl1_D_800becd4;
-    extern void *ovl1_D_800bed78;
-    extern u32 ovl1_D_800bed80[];
-    extern HangarEntry_u1 *ovl1_D_800bedbc;
+    extern GameInfo g_GameProgressFlags;
+    extern u16 g_shadow_tex_ids[];
+    extern f32 g_HangarLightSize[];
+    extern u8 g_HangarLabelColour[];
+    extern void *g_HangarPool;
+    extern HalView g_HangarView;
+    extern HangarRoute g_HangarRoutes[];
+    extern void *g_HangarSong;
+    extern s32 g_HangarHumVoice;
+    extern void *g_HangarSpeech;
+    extern u32 g_HangarLightY[];
+    extern HangarEntry_u1 *g_HangarObjs;
 
     char buf[0x80];
     u32 i;
@@ -596,132 +596,132 @@ void Hangar_Init(u8 player, s8 level, u32 craftMask, u8 index) {
     StaticActor *g;
     StaticActor *spl;
 
-    if (D_80121728.flags & 2) {
-        ovl1_D_800bd860[5] = 0xB;
-        ovl1_D_800bd86c[3] = ovl1_D_800bd86c[3] / 2.0f;
+    if (g_GameProgressFlags.flags & 2) {
+        g_HangarShadowShape[5] = 0xB;
+        g_HangarLightSize[3] = g_HangarLightSize[3] / 2.0f;
     }
-    ovl1_D_800bed70 = 0;
+    g_HangarSpeechCut = 0;
     for (i = 0; i < 8; i++) {
-        ovl1_D_800bed68[i] = 0;
+        g_HangarSpoken[i] = 0;
     }
-    Speech_Init(0, D_80121728.vol);
-    ovl1_D_800bed78 = NULL;
-    ovl1_D_800bea30 = player;
-    ovl1_D_800bea38 = craftMask;
-    ovl1_D_800bea44 = 0;
-    ovl1_D_800be960 = 0;
+    Speech_Init(0, g_GameProgressFlags.vol);
+    g_HangarSpeech = NULL;
+    g_HangarMenuPlayer = player;
+    g_HangarCraftMask = craftMask;
+    g_HangarPlayerEntry = 0;
+    g_HangarRestEntry = 0;
     if ((u8)level == 6) {
-        ovl1_D_800bea44 = 0;
+        g_HangarPlayerEntry = 0;
     }
     for (i = 0; i < 8; i++) {
-        if (ovl1_D_800bd738[i + 1] == (u8)level) {
-            ovl1_D_800bea44 = i + 1;
+        if (g_HangarEntryToCraft[i + 1] == (u8)level) {
+            g_HangarPlayerEntry = i + 1;
             break;
         }
     }
     for (i = 0; i < 8; i++) {
-        if (ovl1_D_800bd744[i] == ovl1_D_800bea44) {
-            ovl1_D_800bea47 = i;
-            ovl1_D_800bea48 = i;
+        if (g_HangarCraftMap[i] == g_HangarPlayerEntry) {
+            g_HangarShownIndex = i;
+            g_HangarSelected = i;
             break;
         }
     }
-    ovl1_D_800bea2d = (Level_GetCraftMask(index) & 0x20) != 0;
-    ovl1_D_800bea2e = (Level_GetCraftMask(index) & 0x40) != 0;
+    g_HangarFalconOpen = (Level_GetCraftMask(index) & 0x20) != 0;
+    g_HangarOptionA = (Level_GetCraftMask(index) & 0x40) != 0;
 
-    D_8012946c = 0;
-    ovl1_D_800be968 = 0.0f;
-    ovl1_D_800be9d0.width = 0x200;
-    ovl1_D_800be9d0.height = 0x154;
-    ovl1_D_800be9d0.centerX = 0x100;
-    ovl1_D_800be9d0.centerY = 0xAA;
-    ovl1_D_800be9d0.lights = 0;
-    ovl1_D_800be9d0.bitmaps = 0;
-    ovl1_D_800be9d0.backBitmaps = 0;
-    ovl1_D_800bea2f = D_80121728.nabooKey != 0;
-    ovl1_D_800bea40 = 1.0f;
-    ovl1_D_800be9d0.fovDeg = 45.0f;
-    ovl1_D_800be9d0.zNear = 0.1171875f;
-    ovl1_D_800be9d0.zFar = 93.75f;
-    hal_MtxIdentity(&ovl1_D_800be9d0.matrix);
+    g_RenderFrameCount = 0;
+    g_HangarClock = 0.0f;
+    g_HangarView.width = 0x200;
+    g_HangarView.height = 0x154;
+    g_HangarView.centerX = 0x100;
+    g_HangarView.centerY = 0xAA;
+    g_HangarView.lights = 0;
+    g_HangarView.bitmaps = 0;
+    g_HangarView.backBitmaps = 0;
+    g_HangarOptionB = g_GameProgressFlags.nabooKey != 0;
+    g_HangarLabelAlpha = 1.0f;
+    g_HangarView.fovDeg = 45.0f;
+    g_HangarView.zNear = 0.1171875f;
+    g_HangarView.zFar = 93.75f;
+    hal_MtxIdentity(&g_HangarView.matrix);
     Model_InitSystem(0);
     hal_SetDefaultRenderMode(1);
     hal_IsRenderReady(1);
-    ovl1_D_800be9c8 = LayerPool_Create(8);
+    g_HangarPool = LayerPool_Create(8);
     for (i = 0; i < 1; i++) {
-        ovl1_D_800be970[i].prev = (i > 0) ? &ovl1_D_800be970[i - 1] : NULL;
-        ovl1_D_800be970[i].next = (i < 0) ? &ovl1_D_800be970[i + 1] : NULL;
-        ovl1_D_800be970[i].type = 0;
-        ovl1_D_800be970[i].unk0C[0] = 0.0f;
-        ovl1_D_800be970[i].unk0C[1] = 0.0f;
-        ovl1_D_800be970[i].unk0C[2] = 0.0f;
-        ovl1_D_800be970[i].unk0C[3] = 0.0f;
-        ovl1_D_800be970[i].unk0C[4] = 0.0f;
-        ovl1_D_800be970[i].unk0C[5] = 0.0f;
-        ovl1_D_800be970[i].color[0] = 0.0f;
-        ovl1_D_800be970[i].color[1] = 0.0f;
-        ovl1_D_800be970[i].color[2] = 0.0f;
-        ovl1_D_800be970[i].unk30[0] = 0;
-        ovl1_D_800be970[i].unk30[1] = 0;
+        g_HangarLights[i].prev = (i > 0) ? &g_HangarLights[i - 1] : NULL;
+        g_HangarLights[i].next = (i < 0) ? &g_HangarLights[i + 1] : NULL;
+        g_HangarLights[i].type = 0;
+        g_HangarLights[i].unk0C[0] = 0.0f;
+        g_HangarLights[i].unk0C[1] = 0.0f;
+        g_HangarLights[i].unk0C[2] = 0.0f;
+        g_HangarLights[i].unk0C[3] = 0.0f;
+        g_HangarLights[i].unk0C[4] = 0.0f;
+        g_HangarLights[i].unk0C[5] = 0.0f;
+        g_HangarLights[i].color[0] = 0.0f;
+        g_HangarLights[i].color[1] = 0.0f;
+        g_HangarLights[i].color[2] = 0.0f;
+        g_HangarLights[i].unk30[0] = 0;
+        g_HangarLights[i].unk30[1] = 0;
     }
-    ovl1_D_800be970[0].type = 0;
-    ovl1_D_800be970[0].color[0] = 3.9f;
-    ovl1_D_800be970[0].color[1] = 3.5f;
-    ovl1_D_800be970[0].color[2] = 3.1f;
+    g_HangarLights[0].type = 0;
+    g_HangarLights[0].color[0] = 3.9f;
+    g_HangarLights[0].color[1] = 3.5f;
+    g_HangarLights[0].color[2] = 3.1f;
 
-    ovl1_D_800bd8cc = level_objects_load("frontend/hangar");
-    ovl1_D_800beda0 = 0;
-    ovl1_D_800bedbc = heap_alloc(56 * sizeof(HangarEntry_u1), 0);
-    ovl1_D_800beda2 = 48;
+    g_HangarLevelScene = level_objects_load("frontend/hangar");
+    g_HangarObjCount = 0;
+    g_HangarObjs = heap_alloc(56 * sizeof(HangarEntry_u1), 0);
+    g_HangarEntryTotal = 48;
 
-    Hangar_AddEntry(&ovl1_D_800bedb0, "+hangar", 0x000E);
-    Hangar_AddEntry(&ovl1_D_800beda6, "+snowspeeder", 0x0621);
-    Hangar_AddEntry(&ovl1_D_800bedb8, "+xwing", 0x0621);
-    Hangar_AddEntry(&ovl1_D_800beda6, "+awing", 0x0621);
-    Hangar_AddEntry(&ovl1_D_800beda6, "+ywing", 0x0621);
-    Hangar_AddEntry(&ovl1_D_800beda6, "+vwing", 0x0621);
-    Hangar_AddEntry(&ovl1_D_800beda6, "+falcon", 0x0221);
-    Hangar_AddEntry(&ovl1_D_800bedb2, "+tie_inter", 0x0421);
-    Hangar_AddEntry(&ovl1_D_800bedb6, "+koelsch", 0x0621);
-    Hangar_AddEntry(&ovl1_D_800beda6, "-r2d2*1", 0x0180);
-    Hangar_AddEntry(&ovl1_D_800beda6, "-r2d2*2", 0x0180);
-    Hangar_AddEntry(&ovl1_D_800beda6, "-gt_rprun*1", 0x1080);
-    Hangar_AddEntry(&ovl1_D_800beda6, "-gt_rprun*2", 0x1080);
-    Hangar_AddEntry(&ovl1_D_800beda6, "-gt_rprun*3", 0x1080);
-    Hangar_AddEntry(&ovl1_D_800beda6, "-gt_rprun*4", 0x1080);
-    Hangar_AddEntry(&ovl1_D_800beda6, "-gt_rprun*5", 0x1080);
-    Hangar_AddEntry(&ovl1_D_800beda6, "-gt_rprun*6", 0x1080);
-    Hangar_AddEntry(&ovl1_D_800beda6, "-gt_rprun*7", 0x1080);
-    Hangar_AddEntry(&ovl1_D_800beda6, "-platform#1", 0x0042);
-    Hangar_AddEntry(&ovl1_D_800beda6, "-platform#2", 0x0042);
-    Hangar_AddEntry(&ovl1_D_800beda6, "-platform#3", 0x0042);
-    Hangar_AddEntry(&ovl1_D_800beda6, "-platform#4", 0x0042);
-    Hangar_AddEntry(&ovl1_D_800beda6, "-platform#6", 0x0042);
-    Hangar_AddEntry(&ovl1_D_800beda6, "-redbox#1", 0x0002);
-    Hangar_AddEntry(&ovl1_D_800beda6, "-redbox#2", 0x0002);
-    Hangar_AddEntry(&ovl1_D_800beda6, "-redbox#3", 0x0002);
-    Hangar_AddEntry(&ovl1_D_800beda6, "-redbox#4", 0x0002);
-    Hangar_AddEntry(&ovl1_D_800beda6, "-redbox#5", 0x0002);
-    Hangar_AddEntry(&ovl1_D_800beda6, "-redbox#6", 0x0002);
-    Hangar_AddEntry(&ovl1_D_800beda6, "-container#1", 0x0002);
-    Hangar_AddEntry(&ovl1_D_800beda6, "-container#2", 0x0002);
-    Hangar_AddEntry(&ovl1_D_800beda6, "-container#3", 0x0002);
-    Hangar_AddEntry(&ovl1_D_800beda6, "-container#4", 0x0002);
-    Hangar_AddEntry(&ovl1_D_800beda8, "-roof", 0);
-    Hangar_AddEntry(&ovl1_D_800beda6, "-floor_fl", 0x0016);
-    Hangar_AddEntry(&ovl1_D_800beda6, "-floor_fr", 0x0016);
-    Hangar_AddEntry(&ovl1_D_800beda6, "-floor_bl", 0x0016);
-    Hangar_AddEntry(&ovl1_D_800beda6, "-floor_br", 0x0016);
-    Hangar_AddEntry(&ovl1_D_800beda6, "-ceiling", 0x0016);
-    Hangar_AddEntry(&ovl1_D_800beda6, "-int_ceiling", 0x0012);
-    Hangar_AddEntry(&ovl1_D_800beda6, "-int_front", 0x0012);
-    Hangar_AddEntry(&ovl1_D_800beda6, "-int_west", 0x0012);
-    Hangar_AddEntry(&ovl1_D_800beda6, "-int_east", 0x0012);
-    Hangar_AddEntry(&ovl1_D_800beda6, "-int_south", 0x0012);
-    Hangar_AddEntry(&ovl1_D_800bedaa, "-transport*1", 0x0820);
-    Hangar_AddEntry(&ovl1_D_800bedac, "-transport*2", 0x0820);
-    Hangar_AddEntry(&ovl1_D_800bedae, "-stars", 0x0026);
-    Hangar_AddEntry(&ovl1_D_800bedb4, ovl1_D_800bd8dc[index], 0x0822);
+    Hangar_AddEntry(&g_HangarRoomEntry, "+hangar", 0x000E);
+    Hangar_AddEntry(&g_HangarOtherEntry, "+snowspeeder", 0x0621);
+    Hangar_AddEntry(&g_HangarXwingEntry, "+xwing", 0x0621);
+    Hangar_AddEntry(&g_HangarOtherEntry, "+awing", 0x0621);
+    Hangar_AddEntry(&g_HangarOtherEntry, "+ywing", 0x0621);
+    Hangar_AddEntry(&g_HangarOtherEntry, "+vwing", 0x0621);
+    Hangar_AddEntry(&g_HangarOtherEntry, "+falcon", 0x0221);
+    Hangar_AddEntry(&g_HangarTieEntry, "+tie_inter", 0x0421);
+    Hangar_AddEntry(&g_HangarKoelschEntry, "+koelsch", 0x0621);
+    Hangar_AddEntry(&g_HangarOtherEntry, "-r2d2*1", 0x0180);
+    Hangar_AddEntry(&g_HangarOtherEntry, "-r2d2*2", 0x0180);
+    Hangar_AddEntry(&g_HangarOtherEntry, "-gt_rprun*1", 0x1080);
+    Hangar_AddEntry(&g_HangarOtherEntry, "-gt_rprun*2", 0x1080);
+    Hangar_AddEntry(&g_HangarOtherEntry, "-gt_rprun*3", 0x1080);
+    Hangar_AddEntry(&g_HangarOtherEntry, "-gt_rprun*4", 0x1080);
+    Hangar_AddEntry(&g_HangarOtherEntry, "-gt_rprun*5", 0x1080);
+    Hangar_AddEntry(&g_HangarOtherEntry, "-gt_rprun*6", 0x1080);
+    Hangar_AddEntry(&g_HangarOtherEntry, "-gt_rprun*7", 0x1080);
+    Hangar_AddEntry(&g_HangarOtherEntry, "-platform#1", 0x0042);
+    Hangar_AddEntry(&g_HangarOtherEntry, "-platform#2", 0x0042);
+    Hangar_AddEntry(&g_HangarOtherEntry, "-platform#3", 0x0042);
+    Hangar_AddEntry(&g_HangarOtherEntry, "-platform#4", 0x0042);
+    Hangar_AddEntry(&g_HangarOtherEntry, "-platform#6", 0x0042);
+    Hangar_AddEntry(&g_HangarOtherEntry, "-redbox#1", 0x0002);
+    Hangar_AddEntry(&g_HangarOtherEntry, "-redbox#2", 0x0002);
+    Hangar_AddEntry(&g_HangarOtherEntry, "-redbox#3", 0x0002);
+    Hangar_AddEntry(&g_HangarOtherEntry, "-redbox#4", 0x0002);
+    Hangar_AddEntry(&g_HangarOtherEntry, "-redbox#5", 0x0002);
+    Hangar_AddEntry(&g_HangarOtherEntry, "-redbox#6", 0x0002);
+    Hangar_AddEntry(&g_HangarOtherEntry, "-container#1", 0x0002);
+    Hangar_AddEntry(&g_HangarOtherEntry, "-container#2", 0x0002);
+    Hangar_AddEntry(&g_HangarOtherEntry, "-container#3", 0x0002);
+    Hangar_AddEntry(&g_HangarOtherEntry, "-container#4", 0x0002);
+    Hangar_AddEntry(&g_HangarRoofEntry, "-roof", 0);
+    Hangar_AddEntry(&g_HangarOtherEntry, "-floor_fl", 0x0016);
+    Hangar_AddEntry(&g_HangarOtherEntry, "-floor_fr", 0x0016);
+    Hangar_AddEntry(&g_HangarOtherEntry, "-floor_bl", 0x0016);
+    Hangar_AddEntry(&g_HangarOtherEntry, "-floor_br", 0x0016);
+    Hangar_AddEntry(&g_HangarOtherEntry, "-ceiling", 0x0016);
+    Hangar_AddEntry(&g_HangarOtherEntry, "-int_ceiling", 0x0012);
+    Hangar_AddEntry(&g_HangarOtherEntry, "-int_front", 0x0012);
+    Hangar_AddEntry(&g_HangarOtherEntry, "-int_west", 0x0012);
+    Hangar_AddEntry(&g_HangarOtherEntry, "-int_east", 0x0012);
+    Hangar_AddEntry(&g_HangarOtherEntry, "-int_south", 0x0012);
+    Hangar_AddEntry(&g_HangarTransport1Entry, "-transport*1", 0x0820);
+    Hangar_AddEntry(&g_HangarTransport2Entry, "-transport*2", 0x0820);
+    Hangar_AddEntry(&g_HangarStarsEntry, "-stars", 0x0026);
+    Hangar_AddEntry(&g_HangarPlanetEntry, g_HangarPlanetNames[index], 0x0822);
 
     TexAnim_Init(0x10);
     Glow_LoadTexture("frontend/ref_TM");
@@ -730,260 +730,260 @@ void Hangar_Init(u8 player, s8 level, u32 craftMask, u8 index) {
     hob_model_load("frontend/hangar/hangar", NULL, 0, 0);
     hob_model_load("pl_crafts/snowspeeder", NULL, 0, 0);
     hob_model_load("pl_crafts/falcon", NULL, 0, 0);
-    hob_model_load((D_80121728.flags & 2) ? "pl_crafts/rmobil" : "pl_crafts/vwing", NULL, 0, 0);
+    hob_model_load((g_GameProgressFlags.flags & 2) ? "pl_crafts/rmobil" : "pl_crafts/vwing", NULL, 0, 0);
     hob_model_load("pl_crafts/xwing", NULL, 0, 0);
     hob_model_load("pl_crafts/ywing", NULL, 0, 0);
     hob_model_load("imp_stuff/tieinter", NULL, 0, 0);
-    if (ovl1_D_800bea2f != 0) {
+    if (g_HangarOptionB != 0) {
         hob_model_load("pl_crafts/koelsch", NULL, 0, 0);
     }
     hob_model_load("pl_crafts/awing", NULL, 0, 0);
-    if (strlen(ovl1_D_800bd8dc[index]) != 0) {
-        sprintf(buf, "frontend/%s/%s", ovl1_D_800bd8dc[index] + 1, ovl1_D_800bd8dc[index] + 1);
+    if (strlen(g_HangarPlanetNames[index]) != 0) {
+        sprintf(buf, "frontend/%s/%s", g_HangarPlanetNames[index] + 1, g_HangarPlanetNames[index] + 1);
         hob_model_load(buf, NULL, 0, 0);
     } else {
-        ovl1_D_800beda2--;
+        g_HangarEntryTotal--;
     }
     hob_model_load("reb_stuff/r_pilot", NULL, 0, 0);
-    ovl1_D_800beda4 = TexAnim_Load("rp_run", "reb_stuff/r_pilot_anm");
-    TexAnim_Play(ovl1_D_800beda4, 12.0f, 0);
+    g_HangarPilotAnim = TexAnim_Load("rp_run", "reb_stuff/r_pilot_anm");
+    TexAnim_Play(g_HangarPilotAnim, 12.0f, 0);
 
     lastOne = 0;
-    for (i = 0; i < ovl1_D_800beda2; i++) {
-        HangarEntry_u1 *e = (HangarEntry_u1 *)((u32)(i * sizeof(HangarEntry_u1)) + (u32)ovl1_D_800bedbc);
+    for (i = 0; i < g_HangarEntryTotal; i++) {
+        HangarEntry_u1 *e = (HangarEntry_u1 *)((u32)(i * sizeof(HangarEntry_u1)) + (u32)g_HangarObjs);
         u8 last = e->name[strlen(e->name) - 1];
         const char *model;
         if (last >= '2' && last <= '9') {
-            ovl1_D_800bedbc[i].isCopy = 1;
-            ovl1_D_800bedbc[i].firstCopy = lastOne;
+            g_HangarObjs[i].isCopy = 1;
+            g_HangarObjs[i].firstCopy = lastOne;
         } else if (last == '1') {
             lastOne = i;
         }
-        if (i != ovl1_D_800bedb6 || ovl1_D_800bea2f != 0) {
-            model = Hangar_ParseLabel(ovl1_D_800bedbc[i].name);
+        if (i != g_HangarKoelschEntry || g_HangarOptionB != 0) {
+            model = Hangar_ParseLabel(g_HangarObjs[i].name);
         } else {
             model = "xwing";
         }
-        ovl1_D_800bedbc[i].inst = hob_inst_create(model);
-        ovl1_D_800bedbc[i].inst->lodDist = &ovl1_D_800bd720;
-        g = ovl1_D_800bedbc[i].actor = Actor_FindIn(ovl1_D_800bd8cc, (i == ovl1_D_800bedb4) ? "planet" : ovl1_D_800bedbc[i].name + 1);
-        ovl1_D_800bedbc[i].pos = g->pos;
-        ovl1_D_800bedbc[i].rot = g->euler;
-        ovl1_D_800bedbc[i].scale = g->scale;
-        ovl1_D_800bedbc[i].vel.x = 0.0f;
-        ovl1_D_800bedbc[i].vel.y = 0.0f;
-        ovl1_D_800bedbc[i].vel.z = 0.0f;
-        if (i == ovl1_D_800bedb4) {
-            ovl1_D_800bedbc[i].pos.x = ovl1_D_800bd928[index] == 0 ? -18.0f : 18.0f;
-            ovl1_D_800bedbc[i].pos.y = 22.0f;
-            ovl1_D_800bedbc[i].pos.z = 55.0f;
-            ovl1_D_800bedbc[i].scale = ovl1_D_800bd93c[index];
+        g_HangarObjs[i].inst = hob_inst_create(model);
+        g_HangarObjs[i].inst->lodDist = &g_HangarLodDist;
+        g = g_HangarObjs[i].actor = Actor_FindIn(g_HangarLevelScene, (i == g_HangarPlanetEntry) ? "planet" : g_HangarObjs[i].name + 1);
+        g_HangarObjs[i].pos = g->pos;
+        g_HangarObjs[i].rot = g->euler;
+        g_HangarObjs[i].scale = g->scale;
+        g_HangarObjs[i].vel.x = 0.0f;
+        g_HangarObjs[i].vel.y = 0.0f;
+        g_HangarObjs[i].vel.z = 0.0f;
+        if (i == g_HangarPlanetEntry) {
+            g_HangarObjs[i].pos.x = g_HangarExitSide[index] == 0 ? -18.0f : 18.0f;
+            g_HangarObjs[i].pos.y = 22.0f;
+            g_HangarObjs[i].pos.z = 55.0f;
+            g_HangarObjs[i].scale = g_HangarPlanetScale[index];
         }
-        ovl1_D_800bedbc[i].slideBack = 0;
-        sprintf(buf, "%s_route", ovl1_D_800bedbc[i].name + 1);
-        spl = level_spline_find_by_name(ovl1_D_800bd8cc, ovl1_D_800bedbc[i].route, buf);
+        g_HangarObjs[i].slideBack = 0;
+        sprintf(buf, "%s_route", g_HangarObjs[i].name + 1);
+        spl = level_spline_find_by_name(g_HangarLevelScene, g_HangarObjs[i].route, buf);
         if (spl != NULL) {
-            if ((D_80121728.flags & 2) && i == 5) {
+            if ((g_GameProgressFlags.flags & 2) && i == 5) {
                 spl->pos.y += 0.9f;
             }
             g->pos = spl->pos;
-            Camera_SplineLookAt(ovl1_D_800bedbc[i].route, &g->pos, &ovl1_D_800bedbc[i].pos, &ovl1_D_800bedbc[i].rot, 0.0f);
+            Camera_SplineLookAt(g_HangarObjs[i].route, &g->pos, &g_HangarObjs[i].pos, &g_HangarObjs[i].rot, 0.0f);
         }
-        ovl1_D_800bedbc[i].routeTime = spl != NULL ? spl->pathTime : 0.0f;
-        ovl1_D_800bedbc[i].routeLean = spl != NULL ? spl->pathLean : 1.0f;
-        ovl1_D_800bedbc[i].routePos = 0.0f;
-        if (ovl1_D_800bedbc[i].flags & 4) {
-            Model_SetDrawFlags(ovl1_D_800bedbc[i].inst, NULL, 0x40000, 0);
+        g_HangarObjs[i].routeTime = spl != NULL ? spl->pathTime : 0.0f;
+        g_HangarObjs[i].routeLean = spl != NULL ? spl->pathLean : 1.0f;
+        g_HangarObjs[i].routePos = 0.0f;
+        if (g_HangarObjs[i].flags & 4) {
+            Model_SetDrawFlags(g_HangarObjs[i].inst, NULL, 0x40000, 0);
         }
-        if (ovl1_D_800bedbc[i].flags & 2) {
-            hal_MtxSetScale(&ovl1_D_800bedbc[i].inst->local, ovl1_D_800bedbc[i].scale, ovl1_D_800bedbc[i].scale, ovl1_D_800bedbc[i].scale);
-            sincos_rotate_buffer_scaled(&ovl1_D_800bedbc[i].inst->local, ovl1_D_800bedbc[i].rot.x);
-            rot_matrix_angle_neg_call(&ovl1_D_800bedbc[i].inst->local, ovl1_D_800bedbc[i].rot.y);
-            rot_matrix_angle_fill(&ovl1_D_800bedbc[i].inst->local, ovl1_D_800bedbc[i].rot.z);
-            vec3_add_inplace(&ovl1_D_800bedbc[i].inst->local, ovl1_D_800bedbc[i].pos.x, ovl1_D_800bedbc[i].pos.y, ovl1_D_800bedbc[i].pos.z);
+        if (g_HangarObjs[i].flags & 2) {
+            hal_MtxSetScale(&g_HangarObjs[i].inst->local, g_HangarObjs[i].scale, g_HangarObjs[i].scale, g_HangarObjs[i].scale);
+            sincos_rotate_buffer_scaled(&g_HangarObjs[i].inst->local, g_HangarObjs[i].rot.x);
+            rot_matrix_angle_neg_call(&g_HangarObjs[i].inst->local, g_HangarObjs[i].rot.y);
+            rot_matrix_angle_fill(&g_HangarObjs[i].inst->local, g_HangarObjs[i].rot.z);
+            vec3_add_inplace(&g_HangarObjs[i].inst->local, g_HangarObjs[i].pos.x, g_HangarObjs[i].pos.y, g_HangarObjs[i].pos.z);
         }
-        if (ovl1_D_800bedbc[i].flags & 0xC0) {
-            Hangar_InitList(ovl1_D_800bedbc[i].shadow, D_8012b0c8[(ovl1_D_800bedbc[i].flags & 0x80) ? 10 : 11], ovl1_D_800bd8d8);
+        if (g_HangarObjs[i].flags & 0xC0) {
+            Hangar_InitList(g_HangarObjs[i].shadow, g_shadow_tex_ids[(g_HangarObjs[i].flags & 0x80) ? 10 : 11], g_HangarShadowColour);
         }
     }
 
-    Model_SetDrawFlags(ovl1_D_800bedbc[ovl1_D_800bedaa].inst, NULL, 0x60000, 0);
-    Model_SetDrawFlags(ovl1_D_800bedbc[ovl1_D_800bedac].inst, NULL, 0x60000, 0);
-    if (ovl1_D_800beda2 == 48) {
-        Model_SetDrawFlags(ovl1_D_800bedbc[ovl1_D_800bedb4].inst, NULL, 0x60000, 0);
+    Model_SetDrawFlags(g_HangarObjs[g_HangarTransport1Entry].inst, NULL, 0x60000, 0);
+    Model_SetDrawFlags(g_HangarObjs[g_HangarTransport2Entry].inst, NULL, 0x60000, 0);
+    if (g_HangarEntryTotal == 48) {
+        Model_SetDrawFlags(g_HangarObjs[g_HangarPlanetEntry].inst, NULL, 0x60000, 0);
     }
 
     for (i = 0; i < 6; i++) {
         StaticActor *s;
         sprintf(buf, "camroute_%ld", i);
-        s = level_spline_find_by_name(ovl1_D_800bd8cc, ovl1_D_800bebf0[i].spline, buf);
-        ovl1_D_800bebf0[i].origin = &s->pos;
-        Spline_EvalOffset(ovl1_D_800bebf0[i].spline, ovl1_D_800bebf0[i].origin, &ovl1_D_800bebf0[i].start);
-        ovl1_D_800bebf0[i].time = s->pathTime;
-        ovl1_D_800bebf0[i].lean = s->pathLean;
+        s = level_spline_find_by_name(g_HangarLevelScene, g_HangarRoutes[i].spline, buf);
+        g_HangarRoutes[i].origin = &s->pos;
+        Spline_EvalOffset(g_HangarRoutes[i].spline, g_HangarRoutes[i].origin, &g_HangarRoutes[i].start);
+        g_HangarRoutes[i].time = s->pathTime;
+        g_HangarRoutes[i].lean = s->pathLean;
     }
 
     for (i = 0; i < 9; i++) {
         StaticActor *loc;
         if (i < 8) {
             sprintf(buf, "camstart_%ld", i);
-            loc = Actor_FindIn(ovl1_D_800bd8cc, buf);
-            ovl1_D_800bea80[i] = loc->pos;
+            loc = Actor_FindIn(g_HangarLevelScene, buf);
+            g_HangarCamStart[i] = loc->pos;
         }
         if (i < 9) {
             sprintf(buf, "camwatch_%ld", i);
-            loc = Actor_FindIn(ovl1_D_800bd8cc, buf);
-            ovl1_D_800beae0[i] = loc->pos;
+            loc = Actor_FindIn(g_HangarLevelScene, buf);
+            g_HangarCamWatch[i] = loc->pos;
         }
     }
 
     Audio_PushGroup(3);
-    sound_load_song_data(D_801294f0, 3);
-    sound_load_song_data(D_801294f0, 4);
-    ovl1_D_800beccc = sndSeqPlay(3, 3, sound_get_song_data(3), NULL);
+    sound_load_song_data(g_GameThreadId, 3);
+    sound_load_song_data(g_GameThreadId, 4);
+    g_HangarSong = sndSeqPlay(3, 3, sound_get_song_data(3), NULL);
     sndVolume(0x7A, 0xFA, 0xFE);
     sndVolume(0x7A, 0x1964, 0xFD);
-    ovl1_D_800becd4 = sndFXStart(0x14, 0x50, 0x40);
+    g_HangarHumVoice = sndFXStart(0x14, 0x50, 0x40);
 
     for (i = 1; i <= 8; i++) {
-        switch (ovl1_D_800bd738[i]) {
+        switch (g_HangarEntryToCraft[i]) {
         case 2:
-            sndAddEmitter(ovl1_D_800bedbc[i].sound, &ovl1_D_800bedbc[i].pos, &ovl1_D_800bedbc[i].vel, 10.0f, 0.7f, 0xF, 0xE, 0x5A, 0);
-            ovl1_D_800bedbc[i].volume = 0x5A;
+            sndAddEmitter(g_HangarObjs[i].sound, &g_HangarObjs[i].pos, &g_HangarObjs[i].vel, 10.0f, 0.7f, 0xF, 0xE, 0x5A, 0);
+            g_HangarObjs[i].volume = 0x5A;
             break;
         case 4:
-            sndAddEmitter(ovl1_D_800bedbc[i].sound, &ovl1_D_800bedbc[i].pos, &ovl1_D_800bedbc[i].vel, 10.0f, 0.7f, 0xF, 0x12, 0x5A, 0);
-            ovl1_D_800bedbc[i].volume = 0x5A;
+            sndAddEmitter(g_HangarObjs[i].sound, &g_HangarObjs[i].pos, &g_HangarObjs[i].vel, 10.0f, 0.7f, 0xF, 0x12, 0x5A, 0);
+            g_HangarObjs[i].volume = 0x5A;
             break;
         case 3:
-            sndAddEmitter(ovl1_D_800bedbc[i].sound, &ovl1_D_800bedbc[i].pos, &ovl1_D_800bedbc[i].vel, 10.0f, 0.7f, 0xF, 0x11, 0x5A, 0);
-            ovl1_D_800bedbc[i].volume = 0x5A;
+            sndAddEmitter(g_HangarObjs[i].sound, &g_HangarObjs[i].pos, &g_HangarObjs[i].vel, 10.0f, 0.7f, 0xF, 0x11, 0x5A, 0);
+            g_HangarObjs[i].volume = 0x5A;
             break;
         case 0:
-            sndAddEmitter(ovl1_D_800bedbc[i].sound, &ovl1_D_800bedbc[i].pos, &ovl1_D_800bedbc[i].vel, 10.0f, 0.7f, 0xF, 0xD, 0x5A, 0);
-            ovl1_D_800bedbc[i].volume = 0x5A;
+            sndAddEmitter(g_HangarObjs[i].sound, &g_HangarObjs[i].pos, &g_HangarObjs[i].vel, 10.0f, 0.7f, 0xF, 0xD, 0x5A, 0);
+            g_HangarObjs[i].volume = 0x5A;
             break;
         case 1:
-            sndAddEmitter(ovl1_D_800bedbc[i].sound, &ovl1_D_800bedbc[i].pos, &ovl1_D_800bedbc[i].vel, 10.0f, 0.7f, 0xF, 0x10, 0x5A, 0);
-            ovl1_D_800bedbc[i].volume = 0x5A;
+            sndAddEmitter(g_HangarObjs[i].sound, &g_HangarObjs[i].pos, &g_HangarObjs[i].vel, 10.0f, 0.7f, 0xF, 0x10, 0x5A, 0);
+            g_HangarObjs[i].volume = 0x5A;
             break;
         case 5:
-            sndAddEmitter(ovl1_D_800bedbc[i].sound, &ovl1_D_800bedbc[i].pos, &ovl1_D_800bedbc[i].vel, 10.0f, 0.7f, 0xF, 0x2D, 0x5A, 0);
-            ovl1_D_800bedbc[i].volume = 0x5A;
+            sndAddEmitter(g_HangarObjs[i].sound, &g_HangarObjs[i].pos, &g_HangarObjs[i].vel, 10.0f, 0.7f, 0xF, 0x2D, 0x5A, 0);
+            g_HangarObjs[i].volume = 0x5A;
             break;
         case 8:
-            sndAddEmitter(ovl1_D_800bedbc[i].sound, &ovl1_D_800bedbc[i].pos, &ovl1_D_800bedbc[i].vel, 10.0f, 0.7f, 0xF, 0x6E, 0x5A, 0);
-            ovl1_D_800bedbc[i].volume = 0x5A;
+            sndAddEmitter(g_HangarObjs[i].sound, &g_HangarObjs[i].pos, &g_HangarObjs[i].vel, 10.0f, 0.7f, 0xF, 0x6E, 0x5A, 0);
+            g_HangarObjs[i].volume = 0x5A;
             break;
         case 6:
-            sndAddEmitter(ovl1_D_800bedbc[i].sound, &ovl1_D_800bedbc[i].pos, &ovl1_D_800bedbc[i].vel, 10.0f, 0.7f, 0xF, 6, 0x5A, 0);
-            ovl1_D_800bedbc[i].volume = 0x5A;
+            sndAddEmitter(g_HangarObjs[i].sound, &g_HangarObjs[i].pos, &g_HangarObjs[i].vel, 10.0f, 0.7f, 0xF, 6, 0x5A, 0);
+            g_HangarObjs[i].volume = 0x5A;
             break;
         default:
-            ovl1_D_800bedbc[i].soundFlags = 0;
+            g_HangarObjs[i].soundFlags = 0;
             break;
         }
-        ovl1_D_800bedbc[i].pitch = 0x100;
+        g_HangarObjs[i].pitch = 0x100;
     }
 
-    ovl1_D_800becc8 = 0;
-    ovl1_D_800bd724 = 0;
+    g_HangarListenerOn = 0;
+    g_HangarState = 0;
     Hangar_Draw(index);
 
     for (i = 1; i <= 8; i++) {
-        if (ovl1_D_800bedbc[i].flags & 0x200) {
-            ovl1_D_800bedbc[i].glow = Glow_Create(ovl1_D_800bedbc[i].inst);
+        if (g_HangarObjs[i].flags & 0x200) {
+            g_HangarObjs[i].glow = Glow_Create(g_HangarObjs[i].inst);
         }
-        Hangar_InitList(ovl1_D_800bedbc[i].shadow, D_8012b0c8[ovl1_D_800bd860[i]], ovl1_D_800bd8d8);
-        ovl1_D_800bed80[i - 1] = 0;
+        Hangar_InitList(g_HangarObjs[i].shadow, g_shadow_tex_ids[g_HangarShadowShape[i]], g_HangarShadowColour);
+        g_HangarLightY[i - 1] = 0;
     }
 
     terrain_tex_cache_init(0);
-    Font_Load(ovl1_D_800be9c8, 0, 3, 0x80);
-    Font_Load(ovl1_D_800be9c8, 2, 3, 0x80);
+    Font_Load(g_HangarPool, 0, 3, 0x80);
+    Font_Load(g_HangarPool, 2, 3, 0x80);
     Font_AddLayersToPool(0, 0xA);
     Font_AddLayersToPool(2, 0xA);
     Font_SetLayoutMode(2, 0x200, 0);
-    Font_SetLayerColour(0, 0, ovl1_D_800bd8d0);
-    Font_SetLayerColour(0, 1, ovl1_D_800bd8d4);
-    Font_SetLayerColour(0, 2, ovl1_D_800bd8d4);
+    Font_SetLayerColour(0, 0, g_HangarTitleColour);
+    Font_SetLayerColour(0, 1, g_HangarLabelColour);
+    Font_SetLayerColour(0, 2, g_HangarLabelColour);
     Font_SetText(0, string_table_get(0x38), 0, -0x100, -0xA3);
-    ovl1_D_800be9cc = FontFade_Create(0, string_table_get(ovl1_D_800bd738[ovl1_D_800bea44] + 0x18), 0x10, 1, -0x100, 0x75);
-    Font_SetLayerColour(2, 0, ovl1_D_800bd8d4);
+    g_HangarLabelFade = FontFade_Create(0, string_table_get(g_HangarEntryToCraft[g_HangarPlayerEntry] + 0x18), 0x10, 1, -0x100, 0x75);
+    Font_SetLayerColour(2, 0, g_HangarLabelColour);
     Font_SetText(2, string_table_get(0x34), 0, -0x100, -0x82);
-    Hangar_CreateLabel(index, ovl1_D_800bd738[ovl1_D_800bea44]);
+    Hangar_CreateLabel(index, g_HangarEntryToCraft[g_HangarPlayerEntry]);
 }
 
 s32 Hangar_Run(u8 arg0) {
     extern void FontFade_Update(void *, f32, f32);
     extern void Fade_Begin(void *, View *, f32);
     extern void Scroller_RequestStop(void *);
-    extern void *ovl1_D_800be9c8;
-    extern View ovl1_D_800be9d0;
-    extern void *ovl1_D_800bed78;
-    extern HangarObj *ovl1_D_800bedbc;
+    extern void *g_HangarPool;
+    extern View g_HangarView;
+    extern void *g_HangarSpeech;
+    extern HangarObj *g_HangarObjs;
 
     s32 i;
 
-    ovl1_D_800be964 = frame_timer_step_dt();
+    g_HangarDt = frame_timer_step_dt();
     pad_records_pump();
     pad_button_states_update();
-    ovl1_D_800be968 += ovl1_D_800be964 * 30.0f;
+    g_HangarClock += g_HangarDt * 30.0f;
     dc0_retry_wait();
     ring_cursor_zeroer();
-    FontFade_Update(ovl1_D_800be9cc, ovl1_D_800bea3c, ovl1_D_800be964);
-    Font_SetLayerAlpha(0, 0, (u8)(ovl1_D_800bea3c * 255.0f));
-    Font_SetLayerAlpha(2, 0, (u8)((ovl1_D_800bea40 * ovl1_D_800bea3c) * 255.0f));
-    if (ovl1_D_800bed78 != NULL && SpeechQueue_Update(ovl1_D_800bed78, ovl1_D_800be964) == 1) {
-        ovl1_D_800bed78 = NULL;
-        if (ovl1_D_800bd744[ovl1_D_800bea48] != ovl1_D_800bed71) {
-            ovl1_D_800bed74 = (ovl1_D_800bed70 != 0) ? 5.0f : 3.0f;
-            ovl1_D_800bed70 = 0;
+    FontFade_Update(g_HangarLabelFade, g_HangarFadeScale, g_HangarDt);
+    Font_SetLayerAlpha(0, 0, (u8)(g_HangarFadeScale * 255.0f));
+    Font_SetLayerAlpha(2, 0, (u8)((g_HangarLabelAlpha * g_HangarFadeScale) * 255.0f));
+    if (g_HangarSpeech != NULL && SpeechQueue_Update(g_HangarSpeech, g_HangarDt) == 1) {
+        g_HangarSpeech = NULL;
+        if (g_HangarCraftMap[g_HangarSelected] != g_HangarSpeechCraft) {
+            g_HangarSpeechTimer = (g_HangarSpeechCut != 0) ? 5.0f : 3.0f;
+            g_HangarSpeechCut = 0;
         }
     }
-    TexAnim_Tick(ovl1_D_800be964);
-    Hangar_SetLabel(arg0, ovl1_D_800bd74c[ovl1_D_800bea48], ovl1_D_800be964);
+    TexAnim_Tick(g_HangarDt);
+    Hangar_SetLabel(arg0, g_HangarSlotToCraft[g_HangarSelected], g_HangarDt);
     Hangar_Draw(arg0);
 
-    ovl1_D_800be9d0.root = NULL;
-    ovl1_D_800be9d0.bitmaps = NULL;
+    g_HangarView.root = NULL;
+    g_HangarView.bitmaps = NULL;
     Hangar_UpdateLights();
-    Hangar_UpdateVisible(ovl1_D_800bedaa);
-    Hangar_UpdateVisible(ovl1_D_800bedac);
-    if (ovl1_D_800beda2 == 0x30) {
-        Hangar_UpdateVisible(ovl1_D_800bedb4);
+    Hangar_UpdateVisible(g_HangarTransport1Entry);
+    Hangar_UpdateVisible(g_HangarTransport2Entry);
+    if (g_HangarEntryTotal == 0x30) {
+        Hangar_UpdateVisible(g_HangarPlanetEntry);
     }
-    for (i = 0; i < (s32)ovl1_D_800beda2; i++) {
-        if ((ovl1_D_800bedbc[i].flags & 0x08040000) == 0x40000) {
+    for (i = 0; i < (s32)g_HangarEntryTotal; i++) {
+        if ((g_HangarObjs[i].flags & 0x08040000) == 0x40000) {
             Hangar_UpdateVisible((u16)i);
         }
     }
-    dl_segment_begin(&ovl1_D_800be9d0);
+    dl_segment_begin(&g_HangarView);
     frame_counter_reset();
 
-    ovl1_D_800be9d0.root = NULL;
-    ovl1_D_800be9d0.bitmaps = LayerPool_BuildDrawList(ovl1_D_800be9c8);
+    g_HangarView.root = NULL;
+    g_HangarView.bitmaps = LayerPool_BuildDrawList(g_HangarPool);
     Hangar_DrawObjects();
-    for (i = 0; i < (s32)ovl1_D_800beda2; i++) {
-        if ((ovl1_D_800bedbc[i].flags & 0x08060000) == 0x20000) {
+    for (i = 0; i < (s32)g_HangarEntryTotal; i++) {
+        if ((g_HangarObjs[i].flags & 0x08060000) == 0x20000) {
             Hangar_UpdateVisible((u16)i);
         }
     }
-    dl_segment_begin(&ovl1_D_800be9d0);
+    dl_segment_begin(&g_HangarView);
     dl_frame_seal();
     frame_post_seal_gc();
 
-    if ((Input_GetMenuKeys(ovl1_D_800bea30) & 0x4000) && !Fade_IsActive()) {
+    if ((Input_GetMenuKeys(g_HangarMenuPlayer) & 0x4000) && !Fade_IsActive()) {
         sndVolume(0, 0x190, 0xFD);
         sndVolume(0, 0x190, 0xFE);
-        ovl1_D_800bea34 = 0xFFFFFE;
-        if (ovl1_D_800bed78 != NULL) {
-            Scroller_RequestStop(ovl1_D_800bed78);
+        g_HangarResult = 0xFFFFFE;
+        if (g_HangarSpeech != NULL) {
+            Scroller_RequestStop(g_HangarSpeech);
         }
-        Fade_Begin(ovl1_D_800be9c8, &ovl1_D_800be9d0, 24.0f);
+        Fade_Begin(g_HangarPool, &g_HangarView, 24.0f);
     }
-    if (Fade_Update(ovl1_D_800be9c8, &ovl1_D_800be9d0, ovl1_D_800be964)) {
-        return ovl1_D_800bea34;
+    if (Fade_Update(g_HangarPool, &g_HangarView, g_HangarDt)) {
+        return g_HangarResult;
     }
     return 0xFFFFFF;
 }
@@ -995,10 +995,10 @@ void Hangar_UpdateLights(void) {
     extern void rot_matrix_angle_fill(void *, f32);
     extern void hal_MtxSetScale(void *, f32, f32, f32);
     extern u8 Frustum_TestBox(View_u3 *, void *, Vec3 *, Vec3 *, s32, s32);
-    extern f32 ovl1_D_800bd86c[8][3];
-    extern View_u3 ovl1_D_800be9d0[];
-    extern f32 ovl1_D_800bed80[8];
-    extern HangarObj_u3 *ovl1_D_800bedbc;
+    extern f32 g_HangarLightSize[8][3];
+    extern View_u3 g_HangarView[];
+    extern f32 g_HangarLightY[8];
+    extern HangarObj_u3 *g_HangarObjs;
 
     Vec3 pos;
     u8 scratch[8];
@@ -1007,48 +1007,48 @@ void Hangar_UpdateLights(void) {
     u8 i;
 
     for (i = 0; i < 8; i++) {
-        u8 idx = ovl1_D_800bd858[i];
-        ListNode *n = &ovl1_D_800bedbc[idx].node;
+        u8 idx = g_HangarLightEntry[i];
+        ListNode *n = &g_HangarObjs[idx].node;
         void *mtx;
         f32 rad;
 
-        pos = ovl1_D_800bedbc[idx].pos;
-        if (ovl1_D_800bed80[i] != pos.y) {
-            Hangar_SetEntryFlag(ovl1_D_800bedbc[idx].shadow, (u8)((((pos.y - 26.0f) / 3.3500004f) * 128.0f) + 130.0f));
-            ovl1_D_800bed80[i] = pos.y;
+        pos = g_HangarObjs[idx].pos;
+        if (g_HangarLightY[i] != pos.y) {
+            Hangar_SetEntryFlag(g_HangarObjs[idx].shadow, (u8)((((pos.y - 26.0f) / 3.3500004f) * 128.0f) + 130.0f));
+            g_HangarLightY[i] = pos.y;
         }
-        sx = ovl1_D_800bd86c[i][0];
-        sz = ovl1_D_800bd86c[i][2];
+        sx = g_HangarLightSize[i][0];
+        sz = g_HangarLightSize[i][2];
         pos.y = 29.35f;
         mtx = (u8 *)n + 0x1C;
         hal_MtxSetScale(mtx, sx, 1.0f, sz);
-        rot_matrix_angle_fill(mtx, -ovl1_D_800bedbc[idx].rot.z);
-        rot_matrix_angle_neg_call(mtx, ovl1_D_800bedbc[idx].rot.y + 180.0f);
+        rot_matrix_angle_fill(mtx, -g_HangarObjs[idx].rot.z);
+        rot_matrix_angle_neg_call(mtx, g_HangarObjs[idx].rot.y + 180.0f);
         vec3_add_inplace(mtx, pos.x, pos.y, pos.z);
-        if (frustum_sphere_test(ovl1_D_800be9d0, 0, &pos, (sx > sz) ? sx : sz, scratch)) {
-            u8 kind = ovl1_D_800bd738[idx];
-            if ((kind != 6 || ovl1_D_800bea2e != 0) && (kind != 8 || ovl1_D_800bea2f != 0)) {
-                ListNode *prev = ovl1_D_800be9d0[0].root;
+        if (frustum_sphere_test(g_HangarView, 0, &pos, (sx > sz) ? sx : sz, scratch)) {
+            u8 kind = g_HangarEntryToCraft[idx];
+            if ((kind != 6 || g_HangarOptionA != 0) && (kind != 8 || g_HangarOptionB != 0)) {
+                ListNode *prev = g_HangarView[0].root;
                 n->next = prev;
                 if (prev != NULL) {
                     prev->prev = n;
                 }
                 n->prev = NULL;
-                ovl1_D_800be9d0[0].root = n;
+                g_HangarView[0].root = n;
             }
         }
     }
 
-    for (i = 0; i < ovl1_D_800beda2; i++) {
-        if (ovl1_D_800bedbc[i].flags & 0xC0) {
+    for (i = 0; i < g_HangarEntryTotal; i++) {
+        if (g_HangarObjs[i].flags & 0xC0) {
             HangarObj_u3 *obj;
             ModelDef *def;
             ListNode *n;
             void *mtx;
 
-            pos = ovl1_D_800bedbc[i].pos;
-            def = ovl1_D_800bedbc[i].inst->def;
-            obj = &ovl1_D_800bedbc[i];
+            pos = g_HangarObjs[i].pos;
+            def = g_HangarObjs[i].inst->def;
+            obj = &g_HangarObjs[i];
             sx = fabsf(def->maxB.x - def->minB.x);
             sz = fabsf(def->maxB.z - def->minB.z);
             n = &obj->node;
@@ -1062,18 +1062,18 @@ void Hangar_UpdateLights(void) {
             }
             mtx = obj->mtx;
             hal_MtxSetScale(mtx, sx, 1.0f, sz);
-            sincos_rotate_buffer_scaled(mtx, ovl1_D_800bedbc[i].rot.x);
-            rot_matrix_angle_neg_call(mtx, ovl1_D_800bedbc[i].rot.y);
-            rot_matrix_angle_fill(mtx, ovl1_D_800bedbc[i].rot.z);
+            sincos_rotate_buffer_scaled(mtx, g_HangarObjs[i].rot.x);
+            rot_matrix_angle_neg_call(mtx, g_HangarObjs[i].rot.y);
+            rot_matrix_angle_fill(mtx, g_HangarObjs[i].rot.z);
             vec3_add_inplace(mtx, pos.x, 29.35f, pos.z);
-            if (Frustum_TestBox(ovl1_D_800be9d0, mtx, &ovl1_D_800bedbc[i].inst->def->minB, &ovl1_D_800bedbc[i].inst->def->maxB, 0, 0)) {
-                ListNode *prev = ovl1_D_800be9d0[0].root;
+            if (Frustum_TestBox(g_HangarView, mtx, &g_HangarObjs[i].inst->def->minB, &g_HangarObjs[i].inst->def->maxB, 0, 0)) {
+                ListNode *prev = g_HangarView[0].root;
                 n->next = prev;
                 if (prev != NULL) {
                     prev->prev = n;
                 }
                 n->prev = NULL;
-                ovl1_D_800be9d0[0].root = n;
+                g_HangarView[0].root = n;
             }
         }
     }
@@ -1093,17 +1093,17 @@ void Hangar_Draw(u8 arg0) {
     extern void FontFade_SetText(void *, char *);
     extern void Fade_Begin(void *, HalView *, f32);
     extern void Scroller_RequestStop(void *);
-    extern GameInfo_u4 D_80121728;
-    extern Vec3f ovl1_D_800bd72c;
-    extern void *ovl1_D_800be9c8;
-    extern HalView ovl1_D_800be9d0;
-    extern Vec3f ovl1_D_800beb60;
-    extern Vec3f ovl1_D_800beb70;
-    extern HangarRoute_u4 ovl1_D_800bebf0[];
-    extern u32 ovl1_D_800beccc;
-    extern u32 ovl1_D_800becd4;
-    extern void *ovl1_D_800bed78;
-    extern HangarEntry_u4 *ovl1_D_800bedbc;
+    extern GameInfo_u4 g_GameProgressFlags;
+    extern Vec3f g_HangarEye;
+    extern void *g_HangarPool;
+    extern HalView g_HangarView;
+    extern Vec3f g_HangarCamTarget;
+    extern Vec3f g_HangarCamPos;
+    extern HangarRoute_u4 g_HangarRoutes[];
+    extern u32 g_HangarSong;
+    extern u32 g_HangarHumVoice;
+    extern void *g_HangarSpeech;
+    extern HangarEntry_u4 *g_HangarObjs;
 
     Vec3f diff;
     Vec3f dir;
@@ -1120,17 +1120,17 @@ void Hangar_Draw(u8 arg0) {
 
     mem_fill_byte_fast(&anglesOut, 0, sizeof(Vec3f));
 
-    if (ovl1_D_800bd724 == 2) {
-        if ((ABS_DIFF(ovl1_D_800bea54, ovl1_D_800bd754[ovl1_D_800bea48]) < 0.0002f) &&
-            (ABS_DIFF(ovl1_D_800bea58, ovl1_D_800bd770[ovl1_D_800bea48]) < 0.0002f)) {
-            ovl1_D_800bd724 = 3;
-            ovl1_D_800bea47 = ovl1_D_800bea48;
-            ovl1_D_800bea44 = ovl1_D_800bd744[ovl1_D_800bea47];
-            ovl1_D_800bea70 = ovl1_D_800bedbc[ovl1_D_800bea44].actor->pos.y;
+    if (g_HangarState == 2) {
+        if ((ABS_DIFF(g_HangarCamSplinePos, g_HangarCamSplinePosTab[g_HangarSelected]) < 0.0002f) &&
+            (ABS_DIFF(g_HangarCamSplineTgt, g_HangarCamSplineTgtTab[g_HangarSelected]) < 0.0002f)) {
+            g_HangarState = 3;
+            g_HangarShownIndex = g_HangarSelected;
+            g_HangarPlayerEntry = g_HangarCraftMap[g_HangarShownIndex];
+            g_HangarCraftY = g_HangarObjs[g_HangarPlayerEntry].actor->pos.y;
         }
         {
-            f32 tab = ovl1_D_800bd754[ovl1_D_800bea48];
-            f32 cur = ovl1_D_800bea54;
+            f32 tab = g_HangarCamSplinePosTab[g_HangarSelected];
+            f32 cur = g_HangarCamSplinePos;
             f32 dirVal = tab - cur;
             f32 dist = (tab < cur) ? (cur - tab) : (tab - cur);
             f32 want;
@@ -1146,11 +1146,11 @@ void Hangar_Draw(u8 arg0) {
             if (dirVal < 0.0f) {
                 want = -want;
             }
-            step = ABS_DIFF(ovl1_D_800bea4c, want);
+            step = ABS_DIFF(g_HangarCamPosVel, want);
             if (step > 0.004f) {
                 goto cap1;
             }
-            step = ABS_DIFF(ovl1_D_800bea4c, want) / 2.0f;
+            step = ABS_DIFF(g_HangarCamPosVel, want) / 2.0f;
             if ((arg0 ^ arg0) != 0) {
                 goto cap1;
             }
@@ -1158,19 +1158,19 @@ void Hangar_Draw(u8 arg0) {
         cap1:
             step = 0.004f;
         done1:
-            if (ovl1_D_800bea4c < want) {
-                ovl1_D_800bea4c += step;
+            if (g_HangarCamPosVel < want) {
+                g_HangarCamPosVel += step;
             }
-            if (ovl1_D_800bea4c > want) {
-                ovl1_D_800bea4c -= step;
+            if (g_HangarCamPosVel > want) {
+                g_HangarCamPosVel -= step;
             }
-            if (ABS_DIFF(ovl1_D_800bea54, ovl1_D_800bd754[ovl1_D_800bea48]) < 0.0002f) {
-                ovl1_D_800bea4c = 0.0f;
+            if (ABS_DIFF(g_HangarCamSplinePos, g_HangarCamSplinePosTab[g_HangarSelected]) < 0.0002f) {
+                g_HangarCamPosVel = 0.0f;
             }
         }
         {
-            f32 tab = ovl1_D_800bd770[ovl1_D_800bea48];
-            f32 cur = ovl1_D_800bea58;
+            f32 tab = g_HangarCamSplineTgtTab[g_HangarSelected];
+            f32 cur = g_HangarCamSplineTgt;
             f32 dirVal = tab - cur;
             f32 dist = (tab < cur) ? (cur - tab) : (tab - cur);
             f32 want;
@@ -1186,11 +1186,11 @@ void Hangar_Draw(u8 arg0) {
             if (dirVal < 0.0f) {
                 want = -want;
             }
-            step = ABS_DIFF(ovl1_D_800bea50, want);
+            step = ABS_DIFF(g_HangarCamTargetVel, want);
             if (step > 0.007f) {
                 goto cap2;
             }
-            step = ABS_DIFF(ovl1_D_800bea50, want) / 2.0f;
+            step = ABS_DIFF(g_HangarCamTargetVel, want) / 2.0f;
             if ((arg0 ^ arg0) != 0) {
                 goto cap2;
             }
@@ -1198,14 +1198,14 @@ void Hangar_Draw(u8 arg0) {
         cap2:
             step = 0.007f;
         done2:
-            if (ovl1_D_800bea50 < want) {
-                ovl1_D_800bea50 += step;
+            if (g_HangarCamTargetVel < want) {
+                g_HangarCamTargetVel += step;
             }
-            if (ovl1_D_800bea50 > want) {
-                ovl1_D_800bea50 -= step;
+            if (g_HangarCamTargetVel > want) {
+                g_HangarCamTargetVel -= step;
             }
-            if (ABS_DIFF(ovl1_D_800bea58, ovl1_D_800bd770[ovl1_D_800bea48]) < 0.0002f) {
-                ovl1_D_800bea50 = 0.0f;
+            if (ABS_DIFF(g_HangarCamSplineTgt, g_HangarCamSplineTgtTab[g_HangarSelected]) < 0.0002f) {
+                g_HangarCamTargetVel = 0.0f;
             }
         }
     }
@@ -1213,202 +1213,202 @@ void Hangar_Draw(u8 arg0) {
     Hangar_HandleInput();
     first = 0;
 
-    switch (ovl1_D_800bd724) {
+    switch (g_HangarState) {
     case 0:
-        ovl1_D_800bea54 = 0.0f;
-        ovl1_D_800bd724 = 1;
+        g_HangarCamSplinePos = 0.0f;
+        g_HangarState = 1;
         first = 1;
-        ovl1_D_800bea2c = 0;
-        ovl1_D_800bed74 = 0.0f;
-        ovl1_D_800bed71 = 0;
-        ovl1_D_800bea3c = 0.0f;
-        ovl1_D_800bea45 = 0;
-        ovl1_D_800bea46 = 1;
-        ovl1_D_800bea6c = 3.0f;
-        ovl1_D_800bd728 = 0.5f;
-        ovl1_D_800bea70 = ovl1_D_800bedbc[ovl1_D_800bea44].actor->pos.y;
+        g_HangarPicked = 0;
+        g_HangarSpeechTimer = 0.0f;
+        g_HangarSpeechCraft = 0;
+        g_HangarFadeScale = 0.0f;
+        g_HangarPosRoute = 0;
+        g_HangarTargetRoute = 1;
+        g_HangarPlayerGlow = 3.0f;
+        g_HangarWobble = 0.5f;
+        g_HangarCraftY = g_HangarObjs[g_HangarPlayerEntry].actor->pos.y;
         /* fall through */
     case 1:
-        ovl1_D_800bea54 += ovl1_D_800be964 / 3.0f;
+        g_HangarCamSplinePos += g_HangarDt / 3.0f;
         for (i = 0; i < 8; i++) {
-            if (ovl1_D_800bd744[i] == ovl1_D_800bea44) {
+            if (g_HangarCraftMap[i] == g_HangarPlayerEntry) {
                 break;
             }
         }
-        if (ovl1_D_800bea54 >= 1.0f) {
-            ovl1_D_800bea48 = i;
-            ovl1_D_800bea47 = i;
-            ovl1_D_800bea3c = 1.0f;
-            ovl1_D_800bea54 = ovl1_D_800bd754[i];
-            ovl1_D_800bd724 = 3;
-            ovl1_D_800bea58 = ovl1_D_800bd770[i];
+        if (g_HangarCamSplinePos >= 1.0f) {
+            g_HangarSelected = i;
+            g_HangarShownIndex = i;
+            g_HangarFadeScale = 1.0f;
+            g_HangarCamSplinePos = g_HangarCamSplinePosTab[i];
+            g_HangarState = 3;
+            g_HangarCamSplineTgt = g_HangarCamSplineTgtTab[i];
             break;
         }
-        ovl1_D_800bea3c = math_ease_in_out_quad(ovl1_D_800bea54);
-        hal_SplineEval(&ovl1_D_800bebf0[ovl1_D_800bea46].spline, ovl1_D_800bd770[i], &ovl1_D_800beb60);
-        ovl1_D_800beb60.x += ovl1_D_800bebf0[ovl1_D_800bea46].origin->x;
-        ovl1_D_800beb60.y += ovl1_D_800bebf0[ovl1_D_800bea46].origin->y;
-        ovl1_D_800beb60.z += ovl1_D_800bebf0[ovl1_D_800bea46].origin->z;
-        hal_SplineEval(&ovl1_D_800bebf0[ovl1_D_800bea45].spline, ovl1_D_800bd754[i], &ovl1_D_800beb70);
-        ovl1_D_800beb70.x += ovl1_D_800bebf0[ovl1_D_800bea45].origin->x;
-        ovl1_D_800beb70.y += ovl1_D_800bebf0[ovl1_D_800bea45].origin->y;
-        ovl1_D_800beb70.z += ovl1_D_800bebf0[ovl1_D_800bea45].origin->z;
-        if (ovl1_D_800bd724 != 3) {
-            Vec3_Lerp(&ovl1_D_800beb70, &ovl1_D_800bea80[ovl1_D_800bea44 - 1], &ovl1_D_800beb70, math_ease_in_out_quad(ovl1_D_800bea54));
+        g_HangarFadeScale = math_ease_in_out_quad(g_HangarCamSplinePos);
+        hal_SplineEval(&g_HangarRoutes[g_HangarTargetRoute].spline, g_HangarCamSplineTgtTab[i], &g_HangarCamTarget);
+        g_HangarCamTarget.x += g_HangarRoutes[g_HangarTargetRoute].origin->x;
+        g_HangarCamTarget.y += g_HangarRoutes[g_HangarTargetRoute].origin->y;
+        g_HangarCamTarget.z += g_HangarRoutes[g_HangarTargetRoute].origin->z;
+        hal_SplineEval(&g_HangarRoutes[g_HangarPosRoute].spline, g_HangarCamSplinePosTab[i], &g_HangarCamPos);
+        g_HangarCamPos.x += g_HangarRoutes[g_HangarPosRoute].origin->x;
+        g_HangarCamPos.y += g_HangarRoutes[g_HangarPosRoute].origin->y;
+        g_HangarCamPos.z += g_HangarRoutes[g_HangarPosRoute].origin->z;
+        if (g_HangarState != 3) {
+            Vec3_Lerp(&g_HangarCamPos, &g_HangarCamStart[g_HangarPlayerEntry - 1], &g_HangarCamPos, math_ease_in_out_quad(g_HangarCamSplinePos));
         }
         break;
     case 2:
-        ovl1_D_800bea54 += ovl1_D_800bea4c * ovl1_D_800be964;
-        ovl1_D_800bea58 += ovl1_D_800bea50 * ovl1_D_800be964;
-        if (ovl1_D_800bea54 < 0.0f) {
-            ovl1_D_800bea54 += 1.0f;
+        g_HangarCamSplinePos += g_HangarCamPosVel * g_HangarDt;
+        g_HangarCamSplineTgt += g_HangarCamTargetVel * g_HangarDt;
+        if (g_HangarCamSplinePos < 0.0f) {
+            g_HangarCamSplinePos += 1.0f;
         }
-        if (ovl1_D_800bea54 >= 1.0f) {
-            ovl1_D_800bea54 -= 1.0f;
+        if (g_HangarCamSplinePos >= 1.0f) {
+            g_HangarCamSplinePos -= 1.0f;
         }
-        if (ovl1_D_800bea58 < 0.0f) {
-            ovl1_D_800bea58 += 1.0f;
+        if (g_HangarCamSplineTgt < 0.0f) {
+            g_HangarCamSplineTgt += 1.0f;
         }
-        if (ovl1_D_800bea58 >= 1.0f) {
-            ovl1_D_800bea58 -= 1.0f;
+        if (g_HangarCamSplineTgt >= 1.0f) {
+            g_HangarCamSplineTgt -= 1.0f;
         }
-        hal_SplineEval(&ovl1_D_800bebf0[ovl1_D_800bea46].spline, ovl1_D_800bea58, &ovl1_D_800beb60);
-        ovl1_D_800beb60.x += ovl1_D_800bebf0[ovl1_D_800bea46].origin->x;
-        ovl1_D_800beb60.y += ovl1_D_800bebf0[ovl1_D_800bea46].origin->y;
-        ovl1_D_800beb60.z += ovl1_D_800bebf0[ovl1_D_800bea46].origin->z;
-        hal_SplineEval(&ovl1_D_800bebf0[ovl1_D_800bea45].spline, ovl1_D_800bea54, &ovl1_D_800beb70);
-        ovl1_D_800beb70.x += ovl1_D_800bebf0[ovl1_D_800bea45].origin->x;
-        ovl1_D_800beb70.y += ovl1_D_800bebf0[ovl1_D_800bea45].origin->y;
-        ovl1_D_800beb70.z += ovl1_D_800bebf0[ovl1_D_800bea45].origin->z;
+        hal_SplineEval(&g_HangarRoutes[g_HangarTargetRoute].spline, g_HangarCamSplineTgt, &g_HangarCamTarget);
+        g_HangarCamTarget.x += g_HangarRoutes[g_HangarTargetRoute].origin->x;
+        g_HangarCamTarget.y += g_HangarRoutes[g_HangarTargetRoute].origin->y;
+        g_HangarCamTarget.z += g_HangarRoutes[g_HangarTargetRoute].origin->z;
+        hal_SplineEval(&g_HangarRoutes[g_HangarPosRoute].spline, g_HangarCamSplinePos, &g_HangarCamPos);
+        g_HangarCamPos.x += g_HangarRoutes[g_HangarPosRoute].origin->x;
+        g_HangarCamPos.y += g_HangarRoutes[g_HangarPosRoute].origin->y;
+        g_HangarCamPos.z += g_HangarRoutes[g_HangarPosRoute].origin->z;
         /* fall through */
     case 3:
-        ovl1_D_800bea40 += ovl1_D_800be964 * ((ovl1_D_800bd738[ovl1_D_800bea44] == 8) ? -1.0f : 1.0f);
-        if (ovl1_D_800bea40 > 1.0f) {
-            ovl1_D_800bea40 = 1.0f;
+        g_HangarLabelAlpha += g_HangarDt * ((g_HangarEntryToCraft[g_HangarPlayerEntry] == 8) ? -1.0f : 1.0f);
+        if (g_HangarLabelAlpha > 1.0f) {
+            g_HangarLabelAlpha = 1.0f;
         }
-        if (ovl1_D_800bea40 < 0.0f) {
-            ovl1_D_800bea40 = 0.0f;
+        if (g_HangarLabelAlpha < 0.0f) {
+            g_HangarLabelAlpha = 0.0f;
         }
-        if ((ovl1_D_800bd724 == 3) && (ovl1_D_800bea2c != 0)) {
+        if ((g_HangarState == 3) && (g_HangarPicked != 0)) {
             goto enter5;
         }
-        if ((ovl1_D_800bea2c == 0) && (Input_GetMenuKeys(ovl1_D_800bea30) & 0x9000)) {
-            if (!(ovl1_D_800bea38 & (1 << ovl1_D_800bd74c[ovl1_D_800bea48]))) {
+        if ((g_HangarPicked == 0) && (Input_GetMenuKeys(g_HangarMenuPlayer) & 0x9000)) {
+            if (!(g_HangarCraftMask & (1 << g_HangarSlotToCraft[g_HangarSelected]))) {
                 sndFXStart(0x18, 0x5F, 0x40);
-            } else if (ovl1_D_800bd724 == 3) {
+            } else if (g_HangarState == 3) {
             enter5_sfx:
                 sndFXStart(0x17, 0x5F, 0x40);
             enter5:
-                Hangar_SetCamera(&ovl1_D_800beb70, &ovl1_D_800beb60);
-                ovl1_D_800bea74 = 0.0f;
-                Model_SetDrawFlags(ovl1_D_800bedbc[ovl1_D_800bedb8].inst, NULL, 0x10000000, 0x20000000);
-                ovl1_D_800bd724 = 5;
-                if (ovl1_D_800bed78 != NULL) {
-                    Scroller_RequestStop(ovl1_D_800bed78);
+                Hangar_SetCamera(&g_HangarCamPos, &g_HangarCamTarget);
+                g_HangarFlyT = 0.0f;
+                Model_SetDrawFlags(g_HangarObjs[g_HangarXwingEntry].inst, NULL, 0x10000000, 0x20000000);
+                g_HangarState = 5;
+                if (g_HangarSpeech != NULL) {
+                    Scroller_RequestStop(g_HangarSpeech);
                 }
-                ovl1_D_800bd7ac.seqId1 = ovl1_D_800beccc;
-                ovl1_D_800bd7ac.songData2 = sound_get_song_data(4);
-                sndSeqCrossFade(&ovl1_D_800bd7ac, &ovl1_D_800becd0);
-                if (D_80121728.volume[0] > 0x6E) {
-                    sndFXKeyOff(ovl1_D_800becd4);
+                g_HangarCrossFade.seqId1 = g_HangarSong;
+                g_HangarCrossFade.songData2 = sound_get_song_data(4);
+                sndSeqCrossFade(&g_HangarCrossFade, &g_HangarTakeoffSong);
+                if (g_GameProgressFlags.volume[0] > 0x6E) {
+                    sndFXKeyOff(g_HangarHumVoice);
                 }
                 for (i = 1; i <= 8; i++) {
-                    if ((ovl1_D_800bedbc[i].soundFlags != 0) && (i != ovl1_D_800bea44)) {
-                        _sndRemoveEmitter(ovl1_D_800bedbc[i].sound);
+                    if ((g_HangarObjs[i].soundFlags != 0) && (i != g_HangarPlayerEntry)) {
+                        _sndRemoveEmitter(g_HangarObjs[i].sound);
                     }
                 }
             } else {
                 sndFXStart(0x17, 0x5F, 0x40);
-                ovl1_D_800bea2c = 1;
+                g_HangarPicked = 1;
             }
         }
-        if (ovl1_D_800bea2c == 0) {
-            if (Input_GetMenuKeys(ovl1_D_800bea30) & 0x00800200) {
+        if (g_HangarPicked == 0) {
+            if (Input_GetMenuKeys(g_HangarMenuPlayer) & 0x00800200) {
                 do {
-                    ovl1_D_800bea48 = (ovl1_D_800bea48 == 6) ? 0 : (ovl1_D_800bea48 + 1);
-                } while (((ovl1_D_800bd74c[ovl1_D_800bea48] == 5) && (ovl1_D_800bea2d == 0)) ||
-                         ((ovl1_D_800bd74c[ovl1_D_800bea48] == 8) && (ovl1_D_800bea2f == 0)));
+                    g_HangarSelected = (g_HangarSelected == 6) ? 0 : (g_HangarSelected + 1);
+                } while (((g_HangarSlotToCraft[g_HangarSelected] == 5) && (g_HangarFalconOpen == 0)) ||
+                         ((g_HangarSlotToCraft[g_HangarSelected] == 8) && (g_HangarOptionB == 0)));
                 goto pick;
             }
-            if (Input_GetMenuKeys(ovl1_D_800bea30) & 0x00400100) {
+            if (Input_GetMenuKeys(g_HangarMenuPlayer) & 0x00400100) {
                 do {
-                    ovl1_D_800bea48 = (ovl1_D_800bea48 == 0) ? 6 : (ovl1_D_800bea48 - 1);
-                } while (((ovl1_D_800bd74c[ovl1_D_800bea48] == 5) && (ovl1_D_800bea2d == 0)) ||
-                         ((ovl1_D_800bd74c[ovl1_D_800bea48] == 8) && (ovl1_D_800bea2f == 0)));
+                    g_HangarSelected = (g_HangarSelected == 0) ? 6 : (g_HangarSelected - 1);
+                } while (((g_HangarSlotToCraft[g_HangarSelected] == 5) && (g_HangarFalconOpen == 0)) ||
+                         ((g_HangarSlotToCraft[g_HangarSelected] == 8) && (g_HangarOptionB == 0)));
             pick:
                 sndFXStart(0x16, 0x64, 0x40);
             newcraft:
-                ovl1_D_800bd724 = 2;
-                ovl1_D_800bed74 = 0.0f;
-                FontFade_SetText(ovl1_D_800be9cc, string_table_get(ovl1_D_800bd74c[ovl1_D_800bea48] + 0x18));
-            } else if ((Input_GetMenuKeys(ovl1_D_800bea30) & 0x00200800) &&
-                       (ovl1_D_800bd74c[ovl1_D_800bea47] == 5) && (ovl1_D_800bea2e != 0)) {
-                ovl1_D_800bebd0 = ovl1_D_800beb70;
-                ovl1_D_800bebe0 = ovl1_D_800beb60;
-                ovl1_D_800bea49 = ovl1_D_800bea47;
-                hal_SplineEval(&ovl1_D_800bebf0[4].spline, 0.0f, &ovl1_D_800bebb0);
-                ovl1_D_800bebb0.x += ovl1_D_800bebf0[4].origin->x;
-                ovl1_D_800bebb0.y += ovl1_D_800bebf0[4].origin->y;
-                ovl1_D_800bebb0.z += ovl1_D_800bebf0[4].origin->z;
-                hal_SplineEval(&ovl1_D_800bebf0[5].spline, 0.0f, &ovl1_D_800bebc0);
-                ovl1_D_800bebc0.x += ovl1_D_800bebf0[5].origin->x;
-                ovl1_D_800bebc0.y += ovl1_D_800bebf0[5].origin->y;
-                ovl1_D_800bebc0.z += ovl1_D_800bebf0[5].origin->z;
+                g_HangarState = 2;
+                g_HangarSpeechTimer = 0.0f;
+                FontFade_SetText(g_HangarLabelFade, string_table_get(g_HangarSlotToCraft[g_HangarSelected] + 0x18));
+            } else if ((Input_GetMenuKeys(g_HangarMenuPlayer) & 0x00200800) &&
+                       (g_HangarSlotToCraft[g_HangarShownIndex] == 5) && (g_HangarOptionA != 0)) {
+                g_HangarBackPos = g_HangarCamPos;
+                g_HangarBackTarget = g_HangarCamTarget;
+                g_HangarDetourReturn = g_HangarShownIndex;
+                hal_SplineEval(&g_HangarRoutes[4].spline, 0.0f, &g_HangarDetourPos);
+                g_HangarDetourPos.x += g_HangarRoutes[4].origin->x;
+                g_HangarDetourPos.y += g_HangarRoutes[4].origin->y;
+                g_HangarDetourPos.z += g_HangarRoutes[4].origin->z;
+                hal_SplineEval(&g_HangarRoutes[5].spline, 0.0f, &g_HangarDetourTarget);
+                g_HangarDetourTarget.x += g_HangarRoutes[5].origin->x;
+                g_HangarDetourTarget.y += g_HangarRoutes[5].origin->y;
+                g_HangarDetourTarget.z += g_HangarRoutes[5].origin->z;
                 sndFXStart(0x16, 0x64, 0x40);
-                ovl1_D_800bea48 = 7;
-                ovl1_D_800bea47 = 7;
-                ovl1_D_800bea5c = 0.0f;
-                ovl1_D_800bea60 = 1.0f;
-                Hangar_SetCamera(&ovl1_D_800beb70, &ovl1_D_800beb60);
-                if (ovl1_D_800bed78 != NULL) {
-                    ovl1_D_800bed71 = ovl1_D_800bd744[6];
-                    Scroller_RequestStop(ovl1_D_800bed78);
+                g_HangarSelected = 7;
+                g_HangarShownIndex = 7;
+                g_HangarDetourT = 0.0f;
+                g_HangarDetourDir = 1.0f;
+                Hangar_SetCamera(&g_HangarCamPos, &g_HangarCamTarget);
+                if (g_HangarSpeech != NULL) {
+                    g_HangarSpeechCraft = g_HangarCraftMap[6];
+                    Scroller_RequestStop(g_HangarSpeech);
                 }
-                ovl1_D_800bed74 = 9.0f;
-                ovl1_D_800bd724 = 4;
+                g_HangarSpeechTimer = 9.0f;
+                g_HangarState = 4;
             }
         }
         break;
     case 4: {
-        u8 back = (ovl1_D_800bea60 < 0.0f) && (ovl1_D_800bea5c == 0.0f);
-        if (Hangar_UpdateCamera(!back ? &ovl1_D_800bebb0 : &ovl1_D_800bebd0,
-                               !back ? &ovl1_D_800bebc0 : &ovl1_D_800bebe0,
-                               ovl1_D_800be964 * 3.5f)) {
-            f32 s = math_ease_in_out_quad(ovl1_D_800bea5c);
-            hal_SplineEval(&ovl1_D_800bebf0[4].spline, s, &ovl1_D_800bebb0);
-            ovl1_D_800bebb0.x += ovl1_D_800bebf0[4].origin->x;
-            ovl1_D_800bebb0.y += ovl1_D_800bebf0[4].origin->y;
-            ovl1_D_800bebb0.z += ovl1_D_800bebf0[4].origin->z;
-            hal_SplineEval(&ovl1_D_800bebf0[5].spline, s, &ovl1_D_800bebc0);
-            ovl1_D_800bebc0.x += ovl1_D_800bebf0[5].origin->x;
-            ovl1_D_800bebc0.y += ovl1_D_800bebf0[5].origin->y;
-            ovl1_D_800bebc0.z += ovl1_D_800bebf0[5].origin->z;
-            if (ovl1_D_800bea60 > 0.0f) {
-                if (ovl1_D_800bea5c < 1.0f) {
-                    ovl1_D_800bea5c += ovl1_D_800be964 / 5.0f;
-                    if (ovl1_D_800bea5c > 1.0f) {
-                        ovl1_D_800bea5c = 1.0f;
-                        FontFade_SetText(ovl1_D_800be9cc, string_table_get(0x1E));
-                        ovl1_D_800bea44 = 7;
-                        ovl1_D_800bea70 = ovl1_D_800bedbc[7].actor->pos.y;
-                        ovl1_D_800bed74 = 4.0f;
+        u8 back = (g_HangarDetourDir < 0.0f) && (g_HangarDetourT == 0.0f);
+        if (Hangar_UpdateCamera(!back ? &g_HangarDetourPos : &g_HangarBackPos,
+                               !back ? &g_HangarDetourTarget : &g_HangarBackTarget,
+                               g_HangarDt * 3.5f)) {
+            f32 s = math_ease_in_out_quad(g_HangarDetourT);
+            hal_SplineEval(&g_HangarRoutes[4].spline, s, &g_HangarDetourPos);
+            g_HangarDetourPos.x += g_HangarRoutes[4].origin->x;
+            g_HangarDetourPos.y += g_HangarRoutes[4].origin->y;
+            g_HangarDetourPos.z += g_HangarRoutes[4].origin->z;
+            hal_SplineEval(&g_HangarRoutes[5].spline, s, &g_HangarDetourTarget);
+            g_HangarDetourTarget.x += g_HangarRoutes[5].origin->x;
+            g_HangarDetourTarget.y += g_HangarRoutes[5].origin->y;
+            g_HangarDetourTarget.z += g_HangarRoutes[5].origin->z;
+            if (g_HangarDetourDir > 0.0f) {
+                if (g_HangarDetourT < 1.0f) {
+                    g_HangarDetourT += g_HangarDt / 5.0f;
+                    if (g_HangarDetourT > 1.0f) {
+                        g_HangarDetourT = 1.0f;
+                        FontFade_SetText(g_HangarLabelFade, string_table_get(0x1E));
+                        g_HangarPlayerEntry = 7;
+                        g_HangarCraftY = g_HangarObjs[7].actor->pos.y;
+                        g_HangarSpeechTimer = 4.0f;
                     }
-                } else if (Input_GetMenuKeys(ovl1_D_800bea30) & 0x9000) {
+                } else if (Input_GetMenuKeys(g_HangarMenuPlayer) & 0x9000) {
                     goto enter5_sfx;
-                } else if (Input_GetMenuKeys(ovl1_D_800bea30) & 0x00100400) {
+                } else if (Input_GetMenuKeys(g_HangarMenuPlayer) & 0x00100400) {
                     sndFXStart(0x16, 0x64, 0x40);
-                    ovl1_D_800bea60 = -1.0f;
+                    g_HangarDetourDir = -1.0f;
                 }
             } else {
-                if (ovl1_D_800bea5c == 0.0f) {
-                    ovl1_D_800bea48 = ovl1_D_800bea49;
-                    ovl1_D_800bea47 = ovl1_D_800bea49;
+                if (g_HangarDetourT == 0.0f) {
+                    g_HangarSelected = g_HangarDetourReturn;
+                    g_HangarShownIndex = g_HangarDetourReturn;
                     goto newcraft;
                 } else {
-                    ovl1_D_800bea5c -= ovl1_D_800be964 / 5.0f;
-                    if (ovl1_D_800bea5c < 0.0f) {
-                        ovl1_D_800bea5c = 0.0f;
-                        Hangar_SetCamera(&ovl1_D_800beb70, &ovl1_D_800beb60);
+                    g_HangarDetourT -= g_HangarDt / 5.0f;
+                    if (g_HangarDetourT < 0.0f) {
+                        g_HangarDetourT = 0.0f;
+                        Hangar_SetCamera(&g_HangarCamPos, &g_HangarCamTarget);
                     }
                 }
             }
@@ -1416,239 +1416,239 @@ void Hangar_Draw(u8 arg0) {
         break;
     }
     case 5:
-        if (Input_GetMenuKeys(ovl1_D_800bea30) & 0x9000) {
+        if (Input_GetMenuKeys(g_HangarMenuPlayer) & 0x9000) {
         leave:
             if (!Fade_IsActive()) {
-                ovl1_D_800bea34 = ovl1_D_800bd738[ovl1_D_800bea44];
-                Fade_Begin(ovl1_D_800be9c8, &ovl1_D_800be9d0, 24.0f);
-                sndSeqVolume(0, 0x15E, ovl1_D_800becd0, 1);
+                g_HangarResult = g_HangarEntryToCraft[g_HangarPlayerEntry];
+                Fade_Begin(g_HangarPool, &g_HangarView, 24.0f);
+                sndSeqVolume(0, 0x15E, g_HangarTakeoffSong, 1);
                 sndVolume(0, 0x15E, 0xFE);
-                ovl1_D_800bd724 = 8;
+                g_HangarState = 8;
                 break;
             }
         }
-        if (ovl1_D_800bea3c > 0.0f) {
-            ovl1_D_800bea3c -= (ovl1_D_800be964 * 200.0f) / 255.0f;
-            if (ovl1_D_800bea3c <= 0.0f) {
-                ovl1_D_800bea3c = 0.0f;
+        if (g_HangarFadeScale > 0.0f) {
+            g_HangarFadeScale -= (g_HangarDt * 200.0f) / 255.0f;
+            if (g_HangarFadeScale <= 0.0f) {
+                g_HangarFadeScale = 0.0f;
             }
         }
-        if (ovl1_D_800bd738[ovl1_D_800bea44] == 6) {
-            Vec3_Lerp(&ovl1_D_800beb50, &ovl1_D_800beae0[ovl1_D_800bea44 - 1], &ovl1_D_800beae0[8],
-                          math_ease_in_out_quad(ovl1_D_800bedbc[ovl1_D_800bea44].routePos / ovl1_D_800bedbc[ovl1_D_800bea44].routeTime));
+        if (g_HangarEntryToCraft[g_HangarPlayerEntry] == 6) {
+            Vec3_Lerp(&g_HangarFlyCamPos, &g_HangarCamWatch[g_HangarPlayerEntry - 1], &g_HangarCamWatch[8],
+                          math_ease_in_out_quad(g_HangarObjs[g_HangarPlayerEntry].routePos / g_HangarObjs[g_HangarPlayerEntry].routeTime));
         } else {
-            ovl1_D_800beb50 = ovl1_D_800beae0[ovl1_D_800bea44 - 1];
+            g_HangarFlyCamPos = g_HangarCamWatch[g_HangarPlayerEntry - 1];
         }
-        Hangar_UpdateCamera(&ovl1_D_800beb50, &ovl1_D_800bedbc[ovl1_D_800bea44].pos, ovl1_D_800be964);
-        ovl1_D_800bea74 += ovl1_D_800be964 / 3.4953814f;
-        if (ovl1_D_800bea74 > 1.0f) {
-            ovl1_D_800bea74 = 1.0f;
+        Hangar_UpdateCamera(&g_HangarFlyCamPos, &g_HangarObjs[g_HangarPlayerEntry].pos, g_HangarDt);
+        g_HangarFlyT += g_HangarDt / 3.4953814f;
+        if (g_HangarFlyT > 1.0f) {
+            g_HangarFlyT = 1.0f;
         }
-        if (ovl1_D_800bedbc[ovl1_D_800bea44].actor->pos.y != 26.0f) {
-            ovl1_D_800bedbc[ovl1_D_800bea44].actor->pos.y =
-                math_ease_in_out_quad(1.0f - ovl1_D_800bea74) * (ovl1_D_800bea70 - 26.0f) + 26.0f;
-            ovl1_D_800bedbc[ovl1_D_800bea44].pitch = (u16)(u32)(ovl1_D_800bea74 * 12032.0f + 256.0f);
+        if (g_HangarObjs[g_HangarPlayerEntry].actor->pos.y != 26.0f) {
+            g_HangarObjs[g_HangarPlayerEntry].actor->pos.y =
+                math_ease_in_out_quad(1.0f - g_HangarFlyT) * (g_HangarCraftY - 26.0f) + 26.0f;
+            g_HangarObjs[g_HangarPlayerEntry].pitch = (u16)(u32)(g_HangarFlyT * 12032.0f + 256.0f);
         }
-        if (ovl1_D_800bedbc[ovl1_D_800bea44].routePos < ovl1_D_800bedbc[ovl1_D_800bea44].routeTime) {
+        if (g_HangarObjs[g_HangarPlayerEntry].routePos < g_HangarObjs[g_HangarPlayerEntry].routeTime) {
             f32 t;
-            if (ovl1_D_800bedbc[ovl1_D_800bea44].actor->pos.y < 26.5f) {
-                ovl1_D_800bedbc[ovl1_D_800bea44].routePos += ovl1_D_800be964 * 4.5f;
+            if (g_HangarObjs[g_HangarPlayerEntry].actor->pos.y < 26.5f) {
+                g_HangarObjs[g_HangarPlayerEntry].routePos += g_HangarDt * 4.5f;
             }
-            t = ovl1_D_800bedbc[ovl1_D_800bea44].routePos / ovl1_D_800bedbc[ovl1_D_800bea44].routeTime;
+            t = g_HangarObjs[g_HangarPlayerEntry].routePos / g_HangarObjs[g_HangarPlayerEntry].routeTime;
             t = (t > 1.0f) ? 1.0f : math_ease_in_out_quad(t);
-            Camera_SplineLookAtEx(&ovl1_D_800bedbc[ovl1_D_800bea44].route,
-                          &ovl1_D_800bedbc[ovl1_D_800bea44].actor->pos,
-                          &ovl1_D_800bedbc[ovl1_D_800bea44].pos,
-                          &ovl1_D_800bedbc[ovl1_D_800bea44].rot,
-                          ovl1_D_800bedbc[ovl1_D_800bea44].routeLean,
-                          ovl1_D_800bedbc[ovl1_D_800bea44].scale,
+            Camera_SplineLookAtEx(&g_HangarObjs[g_HangarPlayerEntry].route,
+                          &g_HangarObjs[g_HangarPlayerEntry].actor->pos,
+                          &g_HangarObjs[g_HangarPlayerEntry].pos,
+                          &g_HangarObjs[g_HangarPlayerEntry].rot,
+                          g_HangarObjs[g_HangarPlayerEntry].routeLean,
+                          g_HangarObjs[g_HangarPlayerEntry].scale,
                           t);
             if (t == 1.0f) {
                 u16 r;
-                ovl1_D_800bea74 = 0.0f;
-                r = ovl1_D_800bd928[arg0] + 2;
-                ovl1_D_800bedbc[ovl1_D_800bea44].route = ovl1_D_800bebf0[r].spline;
-                ovl1_D_800bedbc[ovl1_D_800bea44].actor->pos = *ovl1_D_800bebf0[r].origin;
-                ovl1_D_800beb90 = ovl1_D_800bedbc[ovl1_D_800bea44].pos;
-                ovl1_D_800beba0 = ovl1_D_800bedbc[ovl1_D_800bea44].rot;
-                if (ovl1_D_800beba0.y < -180.0f) {
-                    ovl1_D_800beba0.y += 360.0f;
+                g_HangarFlyT = 0.0f;
+                r = g_HangarExitSide[arg0] + 2;
+                g_HangarObjs[g_HangarPlayerEntry].route = g_HangarRoutes[r].spline;
+                g_HangarObjs[g_HangarPlayerEntry].actor->pos = *g_HangarRoutes[r].origin;
+                g_HangarTurnFromPos = g_HangarObjs[g_HangarPlayerEntry].pos;
+                g_HangarTurnFromRot = g_HangarObjs[g_HangarPlayerEntry].rot;
+                if (g_HangarTurnFromRot.y < -180.0f) {
+                    g_HangarTurnFromRot.y += 360.0f;
                 }
-                if (ovl1_D_800beba0.y > 180.0f) {
-                    ovl1_D_800beba0.y -= 360.0f;
+                if (g_HangarTurnFromRot.y > 180.0f) {
+                    g_HangarTurnFromRot.y -= 360.0f;
                 }
-                ovl1_D_800bd724 = 6;
+                g_HangarState = 6;
             }
         }
         break;
     case 6:
-        if (Input_GetMenuKeys(ovl1_D_800bea30) & 0x9000) {
+        if (Input_GetMenuKeys(g_HangarMenuPlayer) & 0x9000) {
             goto leave;
         }
-        ovl1_D_800bea74 += ovl1_D_800be964 * ovl1_D_800bd78c[ovl1_D_800bea44 - 1];
-        if (ovl1_D_800bea74 > 1.0f) {
-            ovl1_D_800bea74 = 1.0f;
+        g_HangarFlyT += g_HangarDt * g_HangarTurnRate[g_HangarPlayerEntry - 1];
+        if (g_HangarFlyT > 1.0f) {
+            g_HangarFlyT = 1.0f;
         }
-        Camera_SplineLookAt(&ovl1_D_800bedbc[ovl1_D_800bea44].route,
-                      &ovl1_D_800bedbc[ovl1_D_800bea44].actor->pos,
+        Camera_SplineLookAt(&g_HangarObjs[g_HangarPlayerEntry].route,
+                      &g_HangarObjs[g_HangarPlayerEntry].actor->pos,
                       &posOut, &anglesOut, 0.0f);
-        Vec3_Lerp(&ovl1_D_800bedbc[ovl1_D_800bea44].pos, &ovl1_D_800beb90, &posOut, math_ease_in_out_quad(ovl1_D_800bea74));
-        Vec3_Lerp(&ovl1_D_800bedbc[ovl1_D_800bea44].rot, &ovl1_D_800beba0, &anglesOut, math_ease_in_out_quad(ovl1_D_800bea74));
-        if (ovl1_D_800bea74 == 1.0f) {
-            ovl1_D_800bea74 = 0.0f;
-            ovl1_D_800bd724 = 7;
+        Vec3_Lerp(&g_HangarObjs[g_HangarPlayerEntry].pos, &g_HangarTurnFromPos, &posOut, math_ease_in_out_quad(g_HangarFlyT));
+        Vec3_Lerp(&g_HangarObjs[g_HangarPlayerEntry].rot, &g_HangarTurnFromRot, &anglesOut, math_ease_in_out_quad(g_HangarFlyT));
+        if (g_HangarFlyT == 1.0f) {
+            g_HangarFlyT = 0.0f;
+            g_HangarState = 7;
         }
-        ovl1_D_800beb60 = ovl1_D_800bedbc[ovl1_D_800bea44].pos;
+        g_HangarCamTarget = g_HangarObjs[g_HangarPlayerEntry].pos;
         break;
     case 7:
-        if (Input_GetMenuKeys(ovl1_D_800bea30) & 0x9000) {
+        if (Input_GetMenuKeys(g_HangarMenuPlayer) & 0x9000) {
             goto leave;
         }
-        ovl1_D_800bea74 += ovl1_D_800be964 / 4.2129f;
-        if (ovl1_D_800bea74 > 1.0f) {
-            ovl1_D_800bea74 = 1.0f;
+        g_HangarFlyT += g_HangarDt / 4.2129f;
+        if (g_HangarFlyT > 1.0f) {
+            g_HangarFlyT = 1.0f;
         }
-        if ((ovl1_D_800bea74 > 0.95f) && !Fade_IsActive()) {
-            ovl1_D_800bea34 = ovl1_D_800bd738[ovl1_D_800bea44];
-            Fade_Begin(ovl1_D_800be9c8, &ovl1_D_800be9d0, 24.0f);
-            sndSeqVolume(0, 0x190, ovl1_D_800becd0, 1);
+        if ((g_HangarFlyT > 0.95f) && !Fade_IsActive()) {
+            g_HangarResult = g_HangarEntryToCraft[g_HangarPlayerEntry];
+            Fade_Begin(g_HangarPool, &g_HangarView, 24.0f);
+            sndSeqVolume(0, 0x190, g_HangarTakeoffSong, 1);
             sndVolume(0, 0x190, 0xFE);
         }
-        if (ovl1_D_800bd728 < 3.0f) {
-            ovl1_D_800bd728 += ovl1_D_800be964 / 3.0f;
+        if (g_HangarWobble < 3.0f) {
+            g_HangarWobble += g_HangarDt / 3.0f;
         }
-        ovl1_D_800bea6c = 8.0f;
-        ovl1_D_800beb70.x = ovl1_D_800beb50.x;
-        ovl1_D_800beb70.y = ovl1_D_800beb50.y + math_ease_in_out_quad(ovl1_D_800bea74);
-        ovl1_D_800beb70.z = ovl1_D_800beb50.z + math_ease_in_out_quad(ovl1_D_800bea74);
-        ovl1_D_800beb60 = ovl1_D_800bedbc[ovl1_D_800bea44].pos;
-        Camera_SplineLookAtEx(&ovl1_D_800bedbc[ovl1_D_800bea44].route,
-                      &ovl1_D_800bedbc[ovl1_D_800bea44].actor->pos,
-                      &ovl1_D_800bedbc[ovl1_D_800bea44].pos,
-                      &ovl1_D_800bedbc[ovl1_D_800bea44].rot,
-                      ovl1_D_800bedbc[ovl1_D_800bea44].routeLean,
-                      ovl1_D_800bedbc[ovl1_D_800bea44].scale,
-                      math_ease_in_out_quad(ovl1_D_800bea74 / 2.0f) * 2.0f);
+        g_HangarPlayerGlow = 8.0f;
+        g_HangarCamPos.x = g_HangarFlyCamPos.x;
+        g_HangarCamPos.y = g_HangarFlyCamPos.y + math_ease_in_out_quad(g_HangarFlyT);
+        g_HangarCamPos.z = g_HangarFlyCamPos.z + math_ease_in_out_quad(g_HangarFlyT);
+        g_HangarCamTarget = g_HangarObjs[g_HangarPlayerEntry].pos;
+        Camera_SplineLookAtEx(&g_HangarObjs[g_HangarPlayerEntry].route,
+                      &g_HangarObjs[g_HangarPlayerEntry].actor->pos,
+                      &g_HangarObjs[g_HangarPlayerEntry].pos,
+                      &g_HangarObjs[g_HangarPlayerEntry].rot,
+                      g_HangarObjs[g_HangarPlayerEntry].routeLean,
+                      g_HangarObjs[g_HangarPlayerEntry].scale,
+                      math_ease_in_out_quad(g_HangarFlyT / 2.0f) * 2.0f);
         break;
     case 8:
         break;
     }
 
-    diff.x = ovl1_D_800beb60.x - ovl1_D_800beb70.x;
-    diff.y = ovl1_D_800beb60.y - ovl1_D_800beb70.y;
-    diff.z = ovl1_D_800beb60.z - ovl1_D_800beb70.z;
+    diff.x = g_HangarCamTarget.x - g_HangarCamPos.x;
+    diff.y = g_HangarCamTarget.y - g_HangarCamPos.y;
+    diff.z = g_HangarCamTarget.z - g_HangarCamPos.z;
     dir = diff;
     dir.y = 0.0f;
-    yawOld = ovl1_D_800beb80.y;
+    yawOld = g_HangarCamEuler.y;
     hal_VecNormalize(&dir);
 
     if ((dir.x < 0.0f) && (dir.z < 0.0f)) {
-        ovl1_D_800beb80.y = fabs(math_scalar_util(-dir.x) * 57.29578f) - 180.0;
+        g_HangarCamEuler.y = fabs(math_scalar_util(-dir.x) * 57.29578f) - 180.0;
     }
     if ((dir.x >= 0.0f) && (dir.z < 0.0f)) {
-        ovl1_D_800beb80.y = -fabs(math_scalar_util(dir.x) * 57.29578f) - 180.0;
+        g_HangarCamEuler.y = -fabs(math_scalar_util(dir.x) * 57.29578f) - 180.0;
     }
     if ((dir.x < 0.0f) && (dir.z >= 0.0f)) {
-        ovl1_D_800beb80.y = -fabs(math_scalar_util(-dir.x) * 57.29578f);
+        g_HangarCamEuler.y = -fabs(math_scalar_util(-dir.x) * 57.29578f);
     }
     if ((dir.x >= 0.0f) && (dir.z >= 0.0f)) {
-        ovl1_D_800beb80.y = fabs(math_scalar_util(dir.x) * 57.29578f);
+        g_HangarCamEuler.y = fabs(math_scalar_util(dir.x) * 57.29578f);
     }
-    if (ovl1_D_800beb80.y < 0.0f) {
-        ovl1_D_800beb80.y += 360.0f;
+    if (g_HangarCamEuler.y < 0.0f) {
+        g_HangarCamEuler.y += 360.0f;
     }
 
-    rot_matrix_angle_fill_b(&mRotY, -ovl1_D_800beb80.y);
+    rot_matrix_angle_fill_b(&mRotY, -g_HangarCamEuler.y);
     hal_MtxTransformPoint(&mRotY, &diff, &dir);
     dir.x = 0.0f;
     hal_VecNormalize(&dir);
 
     if ((dir.y < 0.0f) && (dir.z < 0.0f)) {
-        ovl1_D_800beb80.x = fabs(math_scalar_util(-dir.z) * 57.29578f) - 270.0;
+        g_HangarCamEuler.x = fabs(math_scalar_util(-dir.z) * 57.29578f) - 270.0;
     }
     if ((dir.y >= 0.0f) && (dir.z < 0.0f)) {
-        ovl1_D_800beb80.x = -fabs(math_scalar_util(-dir.z) * 57.29578f) - 90.0;
+        g_HangarCamEuler.x = -fabs(math_scalar_util(-dir.z) * 57.29578f) - 90.0;
     }
     if ((dir.y < 0.0f) && (dir.z >= 0.0f)) {
-        ovl1_D_800beb80.x = -fabs(math_scalar_util(dir.z) * 57.29578f) - 270.0;
+        g_HangarCamEuler.x = -fabs(math_scalar_util(dir.z) * 57.29578f) - 270.0;
     }
     if ((dir.y >= 0.0f) && (dir.z >= 0.0f)) {
-        ovl1_D_800beb80.x = fabs(math_scalar_util(dir.z) * 57.29578f) - 90.0;
+        g_HangarCamEuler.x = fabs(math_scalar_util(dir.z) * 57.29578f) - 90.0;
     }
 
-    yawDelta = ovl1_D_800beb80.y - yawOld;
+    yawDelta = g_HangarCamEuler.y - yawOld;
     if (yawDelta > 180.0f) {
         yawDelta -= 360.0f;
     }
     if (yawDelta < -180.0f) {
         yawDelta += 360.0f;
     }
-    yawDelta = (ovl1_D_800bd724 == 1) ? 0.0f : (ovl1_D_800beb80.z + (yawDelta * 0.5f));
-    ovl1_D_800beb80.z = (first != 0) ? 0.0f : ((yawDelta * 337.5f) / 360.0f);
+    yawDelta = (g_HangarState == 1) ? 0.0f : (g_HangarCamEuler.z + (yawDelta * 0.5f));
+    g_HangarCamEuler.z = (first != 0) ? 0.0f : ((yawDelta * 337.5f) / 360.0f);
 
     hal_MtxIdentity(&mCam);
-    rot_matrix_angle_fill(&mCam, ovl1_D_800beb80.z);
-    sincos_rotate_buffer_scaled(&mCam, ovl1_D_800beb80.x);
-    rot_matrix_angle_neg_call(&mCam, ovl1_D_800beb80.y);
+    rot_matrix_angle_fill(&mCam, g_HangarCamEuler.z);
+    sincos_rotate_buffer_scaled(&mCam, g_HangarCamEuler.x);
+    rot_matrix_angle_neg_call(&mCam, g_HangarCamEuler.y);
 
-    ovl1_D_800bd72c.x = ovl1_D_800beb70.x + (__sinf(ovl1_D_800be968 / 21.0f) * 0.11f);
-    ovl1_D_800bd72c.y = ovl1_D_800beb70.y;
-    ovl1_D_800bd72c.z = ovl1_D_800beb70.z + (__sinf(ovl1_D_800be968 / 27.0f) * 0.09f);
-    vec3_add_inplace(&mCam, ovl1_D_800bd72c.x, ovl1_D_800bd72c.y, ovl1_D_800bd72c.z);
+    g_HangarEye.x = g_HangarCamPos.x + (__sinf(g_HangarClock / 21.0f) * 0.11f);
+    g_HangarEye.y = g_HangarCamPos.y;
+    g_HangarEye.z = g_HangarCamPos.z + (__sinf(g_HangarClock / 27.0f) * 0.09f);
+    vec3_add_inplace(&mCam, g_HangarEye.x, g_HangarEye.y, g_HangarEye.z);
 
-    ovl1_D_800bd7d4.x = ovl1_D_800bd72c.x;
-    ovl1_D_800bd7d4.y = ovl1_D_800bd72c.y;
-    ovl1_D_800bd7d4.z = ovl1_D_800bd72c.z;
+    g_HangarListenerPos.x = g_HangarEye.x;
+    g_HangarListenerPos.y = g_HangarEye.y;
+    g_HangarListenerPos.z = g_HangarEye.z;
 
-    ovl1_D_800bd7ec.x = mCam.m[2];
-    ovl1_D_800bd7ec.y = mCam.m[5];
-    ovl1_D_800bd7ec.z = mCam.m[8];
+    g_HangarListenerHeading.x = mCam.m[2];
+    g_HangarListenerHeading.y = mCam.m[5];
+    g_HangarListenerHeading.z = mCam.m[8];
 
-    ovl1_D_800bd7e0.x = -mCam.m[1];
-    ovl1_D_800bd7e0.y = -mCam.m[4];
-    ovl1_D_800bd7e0.z = -mCam.m[7];
+    g_HangarListenerUp.x = -mCam.m[1];
+    g_HangarListenerUp.y = -mCam.m[4];
+    g_HangarListenerUp.z = -mCam.m[7];
 
-    if (ovl1_D_800becc8 == 0) {
-        sndAddListener(ovl1_D_800bece0, &ovl1_D_800bd7d4, &ovl1_D_800bd7ec, &ovl1_D_800bd7ec, &ovl1_D_800bd7e0,
+    if (g_HangarListenerOn == 0) {
+        sndAddListener(g_HangarListener, &g_HangarListenerPos, &g_HangarListenerHeading, &g_HangarListenerHeading, &g_HangarListenerUp,
                        2.0f, 2.0f, 200.0f, 0, 0x7F);
-        ovl1_D_800becc8 = 1;
+        g_HangarListenerOn = 1;
     }
-    sndUpdateListener(ovl1_D_800bece0, &ovl1_D_800bd7d4, &ovl1_D_800bd7ec, &ovl1_D_800bd7ec, &ovl1_D_800bd7e0, 0x7F);
-    hal_MtxInverse(&ovl1_D_800be9d0.matrix, &mCam);
+    sndUpdateListener(g_HangarListener, &g_HangarListenerPos, &g_HangarListenerHeading, &g_HangarListenerHeading, &g_HangarListenerUp, 0x7F);
+    hal_MtxInverse(&g_HangarView.matrix, &mCam);
 
     flagA = 0;
     flagB = 0;
-    if ((ovl1_D_800bea4c == 0.0f) && (ovl1_D_800bea50 == 0.0f) && (ovl1_D_800bd724 == 3)) {
+    if ((g_HangarCamPosVel == 0.0f) && (g_HangarCamTargetVel == 0.0f) && (g_HangarState == 3)) {
         flagB = 1;
-        if (ovl1_D_800be960 != ovl1_D_800bea44) {
-            if (ovl1_D_800bd738[ovl1_D_800bea44] != 0) {
-                Model_SetDrawFlags(ovl1_D_800bedbc[ovl1_D_800bea44].inst, NULL, 0x20000000, 0x10000000);
-                Particle_UncacheModel(ovl1_D_800bedbc[ovl1_D_800bea44].inst);
-                ovl1_D_800be960 = ovl1_D_800bea44;
+        if (g_HangarRestEntry != g_HangarPlayerEntry) {
+            if (g_HangarEntryToCraft[g_HangarPlayerEntry] != 0) {
+                Model_SetDrawFlags(g_HangarObjs[g_HangarPlayerEntry].inst, NULL, 0x20000000, 0x10000000);
+                Particle_UncacheModel(g_HangarObjs[g_HangarPlayerEntry].inst);
+                g_HangarRestEntry = g_HangarPlayerEntry;
             } else {
                 ModelNode *n;
-                n = hob_inst_find_node_by_name(ovl1_D_800bedbc[ovl1_D_800bedb8].inst, "wngrot_a", NULL);
+                n = hob_inst_find_node_by_name(g_HangarObjs[g_HangarXwingEntry].inst, "wngrot_a", NULL);
                 Model_SetDrawFlags(NULL, n->objects->source, 0x20000000, 0x10000000);
-                n = hob_inst_find_node_by_name(ovl1_D_800bedbc[ovl1_D_800bedb8].inst, "wngrot_b", NULL);
+                n = hob_inst_find_node_by_name(g_HangarObjs[g_HangarXwingEntry].inst, "wngrot_b", NULL);
                 Model_SetDrawFlags(NULL, n->objects->source, 0x20000000, 0x10000000);
-                Particle_UncacheModel(ovl1_D_800bedbc[ovl1_D_800bedb8].inst);
+                Particle_UncacheModel(g_HangarObjs[g_HangarXwingEntry].inst);
             }
         }
     } else {
         flagA |= 1;
-        if (ovl1_D_800be960 != 0) {
-            if (ovl1_D_800bd738[ovl1_D_800be960] != 0) {
-                Model_SetDrawFlags(ovl1_D_800bedbc[ovl1_D_800be960].inst, NULL, 0x10000000, 0x20000000);
-                Particle_UncacheModel(ovl1_D_800bedbc[ovl1_D_800be960].inst);
-                ovl1_D_800be960 = 0;
+        if (g_HangarRestEntry != 0) {
+            if (g_HangarEntryToCraft[g_HangarRestEntry] != 0) {
+                Model_SetDrawFlags(g_HangarObjs[g_HangarRestEntry].inst, NULL, 0x10000000, 0x20000000);
+                Particle_UncacheModel(g_HangarObjs[g_HangarRestEntry].inst);
+                g_HangarRestEntry = 0;
             } else {
                 ModelNode *n;
-                n = hob_inst_find_node_by_name(ovl1_D_800bedbc[ovl1_D_800bedb8].inst, "wngrot_a", NULL);
+                n = hob_inst_find_node_by_name(g_HangarObjs[g_HangarXwingEntry].inst, "wngrot_a", NULL);
                 Model_SetDrawFlags(NULL, n->objects->source, 0x10000000, 0x20000000);
-                n = hob_inst_find_node_by_name(ovl1_D_800bedbc[ovl1_D_800bedb8].inst, "wngrot_b", NULL);
+                n = hob_inst_find_node_by_name(g_HangarObjs[g_HangarXwingEntry].inst, "wngrot_b", NULL);
                 Model_SetDrawFlags(NULL, n->objects->source, 0x10000000, 0x20000000);
-                Particle_UncacheModel(ovl1_D_800bedbc[ovl1_D_800bedb8].inst);
-                ovl1_D_800be960 = 0;
+                Particle_UncacheModel(g_HangarObjs[g_HangarXwingEntry].inst);
+                g_HangarRestEntry = 0;
             }
         }
     }
@@ -1664,72 +1664,72 @@ void Hangar_DrawObjects(void) {
     extern s32 hal_MtxSetScale(void *, f32, f32, f32);
     extern s32 Camera_SplineLookAtEx(void *, void *, Vec3_u5 *, Vec3_u5 *, f32, f32, f32);
     extern s32 Camera_SplineLookAt(void *, void *, Vec3_u5 *, Vec3_u5 *, f32);
-    extern s32 ovl1_D_800bd72c;
-    extern HangarEntry_u5 *ovl1_D_800bedbc;
+    extern s32 g_HangarEye;
+    extern HangarEntry_u5 *g_HangarObjs;
 
     u32 i;
 
-    for (i = 0; i < ovl1_D_800beda2; i++) {
-        if (!(ovl1_D_800bedbc[i].flags & 2)) {
-            ovl1_D_800bedbc[i].prevPos = ovl1_D_800bedbc[i].pos;
-            hal_MtxSetScale(ovl1_D_800bedbc[i].inst->mtx, ovl1_D_800bedbc[i].scale, ovl1_D_800bedbc[i].scale, ovl1_D_800bedbc[i].scale);
-            if (ovl1_D_800bedbc[i].splineDur > 0.0f) {
-                if (!(ovl1_D_800bedbc[i].flags & 1)) {
-                    f32 t = ovl1_D_800bedbc[i].splineT / ovl1_D_800bedbc[i].splineDur;
-                    ovl1_D_800bedbc[i].splineT += ovl1_D_800be964;
+    for (i = 0; i < g_HangarEntryTotal; i++) {
+        if (!(g_HangarObjs[i].flags & 2)) {
+            g_HangarObjs[i].prevPos = g_HangarObjs[i].pos;
+            hal_MtxSetScale(g_HangarObjs[i].inst->mtx, g_HangarObjs[i].scale, g_HangarObjs[i].scale, g_HangarObjs[i].scale);
+            if (g_HangarObjs[i].splineDur > 0.0f) {
+                if (!(g_HangarObjs[i].flags & 1)) {
+                    f32 t = g_HangarObjs[i].splineT / g_HangarObjs[i].splineDur;
+                    g_HangarObjs[i].splineT += g_HangarDt;
                     if (t >= 1.0f) {
-                        ovl1_D_800bedbc[i].splineT -= ovl1_D_800bedbc[i].splineDur;
-                        t = ovl1_D_800bedbc[i].splineT / ovl1_D_800bedbc[i].splineDur;
-                        Camera_SplineLookAt(ovl1_D_800bedbc[i].f210, &ovl1_D_800bedbc[i].spline->f10, &ovl1_D_800bedbc[i].pos, &ovl1_D_800bedbc[i].rot, t);
+                        g_HangarObjs[i].splineT -= g_HangarObjs[i].splineDur;
+                        t = g_HangarObjs[i].splineT / g_HangarObjs[i].splineDur;
+                        Camera_SplineLookAt(g_HangarObjs[i].f210, &g_HangarObjs[i].spline->f10, &g_HangarObjs[i].pos, &g_HangarObjs[i].rot, t);
                     }
-                    Camera_SplineLookAtEx(ovl1_D_800bedbc[i].f210, &ovl1_D_800bedbc[i].spline->f10, &ovl1_D_800bedbc[i].pos, &ovl1_D_800bedbc[i].rot, ovl1_D_800bedbc[i].f224, ovl1_D_800bedbc[i].scale, t);
+                    Camera_SplineLookAtEx(g_HangarObjs[i].f210, &g_HangarObjs[i].spline->f10, &g_HangarObjs[i].pos, &g_HangarObjs[i].rot, g_HangarObjs[i].f224, g_HangarObjs[i].scale, t);
                 } else {
-                    f32 amp = (i == ovl1_D_800bea44) ? ovl1_D_800bd728 : 0.5f;
-                    if (ovl1_D_800bedbc[i].flags & 0x400) {
-                        rot_matrix_angle_fill(ovl1_D_800bedbc[i].inst->mtx, amp * __sinf(ovl1_D_800be968 / 9.0f));
-                        sincos_rotate_buffer_scaled(ovl1_D_800bedbc[i].inst->mtx, amp * __sinf(ovl1_D_800be968 / 11.0f));
+                    f32 amp = (i == g_HangarPlayerEntry) ? g_HangarWobble : 0.5f;
+                    if (g_HangarObjs[i].flags & 0x400) {
+                        rot_matrix_angle_fill(g_HangarObjs[i].inst->mtx, amp * __sinf(g_HangarClock / 9.0f));
+                        sincos_rotate_buffer_scaled(g_HangarObjs[i].inst->mtx, amp * __sinf(g_HangarClock / 11.0f));
                     }
                 }
-                rot_matrix_angle_fill(ovl1_D_800bedbc[i].inst->mtx, ovl1_D_800bedbc[i].rot.z);
-                sincos_rotate_buffer_scaled(ovl1_D_800bedbc[i].inst->mtx, ovl1_D_800bedbc[i].rot.x);
-                rot_matrix_angle_neg_call(ovl1_D_800bedbc[i].inst->mtx, ovl1_D_800bedbc[i].rot.y);
+                rot_matrix_angle_fill(g_HangarObjs[i].inst->mtx, g_HangarObjs[i].rot.z);
+                sincos_rotate_buffer_scaled(g_HangarObjs[i].inst->mtx, g_HangarObjs[i].rot.x);
+                rot_matrix_angle_neg_call(g_HangarObjs[i].inst->mtx, g_HangarObjs[i].rot.y);
             } else {
-                if (i == ovl1_D_800beda8) {
-                    ovl1_D_800bedbc[i].pos.x += 2.0f * (ovl1_D_800bedbc[i].dir ? -ovl1_D_800be964 : ovl1_D_800be964);
-                    if (((ovl1_D_800bedbc[i].pos.x < -14.0f) && ovl1_D_800bedbc[i].dir) || ((ovl1_D_800bedbc[i].pos.x > 14.0f) && !ovl1_D_800bedbc[i].dir)) {
-                        ovl1_D_800bedbc[i].dir = ~ovl1_D_800bedbc[i].dir;
+                if (i == g_HangarRoofEntry) {
+                    g_HangarObjs[i].pos.x += 2.0f * (g_HangarObjs[i].dir ? -g_HangarDt : g_HangarDt);
+                    if (((g_HangarObjs[i].pos.x < -14.0f) && g_HangarObjs[i].dir) || ((g_HangarObjs[i].pos.x > 14.0f) && !g_HangarObjs[i].dir)) {
+                        g_HangarObjs[i].dir = ~g_HangarObjs[i].dir;
                     }
-                } else if ((i == ovl1_D_800bedaa) || (i == ovl1_D_800bedac)) {
-                    ovl1_D_800bedbc[i].pos.x -= ovl1_D_800be964 / 1.2717f;
-                    if (ovl1_D_800bedbc[i].pos.x < -50.0f) {
-                        ovl1_D_800bedbc[i].pos.x = 50.0f;
+                } else if ((i == g_HangarTransport1Entry) || (i == g_HangarTransport2Entry)) {
+                    g_HangarObjs[i].pos.x -= g_HangarDt / 1.2717f;
+                    if (g_HangarObjs[i].pos.x < -50.0f) {
+                        g_HangarObjs[i].pos.x = 50.0f;
                     }
                 }
-                sincos_rotate_buffer_scaled(ovl1_D_800bedbc[i].inst->mtx, ovl1_D_800bedbc[i].rot.x);
-                rot_matrix_angle_neg_call(ovl1_D_800bedbc[i].inst->mtx, ovl1_D_800bedbc[i].rot.y);
-                rot_matrix_angle_fill(ovl1_D_800bedbc[i].inst->mtx, ovl1_D_800bedbc[i].rot.z);
+                sincos_rotate_buffer_scaled(g_HangarObjs[i].inst->mtx, g_HangarObjs[i].rot.x);
+                rot_matrix_angle_neg_call(g_HangarObjs[i].inst->mtx, g_HangarObjs[i].rot.y);
+                rot_matrix_angle_fill(g_HangarObjs[i].inst->mtx, g_HangarObjs[i].rot.z);
             }
-            vec3_add_inplace(ovl1_D_800bedbc[i].inst->mtx, ovl1_D_800bedbc[i].pos.x, ovl1_D_800bedbc[i].pos.y, ovl1_D_800bedbc[i].pos.z);
-            if (ovl1_D_800bedbc[i].flags & 1) {
-                if (ovl1_D_800bedbc[i].flags & 0x200) {
-                    Glow_Draw(ovl1_D_800bedbc[i].glow, &ovl1_D_800bd72c, (i == ovl1_D_800bea44) ? ovl1_D_800bea6c : 3.0f);
+            vec3_add_inplace(g_HangarObjs[i].inst->mtx, g_HangarObjs[i].pos.x, g_HangarObjs[i].pos.y, g_HangarObjs[i].pos.z);
+            if (g_HangarObjs[i].flags & 1) {
+                if (g_HangarObjs[i].flags & 0x200) {
+                    Glow_Draw(g_HangarObjs[i].glow, &g_HangarEye, (i == g_HangarPlayerEntry) ? g_HangarPlayerGlow : 3.0f);
                 }
-                if (ovl1_D_800bedbc[i].emitterActive != 0) {
+                if (g_HangarObjs[i].emitterActive != 0) {
                     Vec3_u5 *pos;
                     Vec3_u5 *vel;
                     Vec3_u5 *prev;
-                    sndFXPitchbend(sndEmitterVoiceID(ovl1_D_800bedbc[i].emitter), ovl1_D_800bedbc[i].pitch);
-                    ovl1_D_800bedbc[i].vel.x = ovl1_D_800bedbc[i].pos.x - ovl1_D_800bedbc[i].prevPos.x;
-                    pos = &ovl1_D_800bedbc[i].pos;
-                    vel = &ovl1_D_800bedbc[i].vel;
-                    prev = &ovl1_D_800bedbc[i].prevPos;
+                    sndFXPitchbend(sndEmitterVoiceID(g_HangarObjs[i].emitter), g_HangarObjs[i].pitch);
+                    g_HangarObjs[i].vel.x = g_HangarObjs[i].pos.x - g_HangarObjs[i].prevPos.x;
+                    pos = &g_HangarObjs[i].pos;
+                    vel = &g_HangarObjs[i].vel;
+                    prev = &g_HangarObjs[i].prevPos;
                     vel->y = pos->y - prev->y;
                     vel->z = pos->z - prev->z;
-                    sndUpdateEmitter(ovl1_D_800bedbc[i].emitter, pos, vel, ovl1_D_800bedbc[i].vol);
+                    sndUpdateEmitter(g_HangarObjs[i].emitter, pos, vel, g_HangarObjs[i].vol);
                 }
             }
-            if ((i != ovl1_D_800bedb2) || (ovl1_D_800bea2e != 0)) {
-                if (((i != ovl1_D_800bedb6) || (ovl1_D_800bea2f != 0)) && !(ovl1_D_800bedbc[i].flags & 0x800)) {
+            if ((i != g_HangarTieEntry) || (g_HangarOptionA != 0)) {
+                if (((i != g_HangarKoelschEntry) || (g_HangarOptionB != 0)) && !(g_HangarObjs[i].flags & 0x800)) {
                     Hangar_UpdateVisible(i);
                 }
             }
@@ -1740,7 +1740,7 @@ void Hangar_DrawObjects(void) {
 static const char s_shadow_tex[] = "pl_crafts/shadows_TM";
 
 void Hangar_InitList(ShadowObj *obj, u16 matId, u8 *rgba) {
-    extern MatTbl D_8012b0c8;
+    extern MatTbl g_shadow_tex_ids;
 
     s32 i;
     s32 j;
@@ -1771,11 +1771,11 @@ void Hangar_InitList(ShadowObj *obj, u16 matId, u8 *rgba) {
     obj->fA8 = 0;
     obj->fB0 = obj->faces;
     obj->fB4 = 4;
-    c_memcpy(obj->faces, ovl1_D_800bd988, 0xA0);
+    c_memcpy(obj->faces, g_HangarShadowPolyTemplate, 0xA0);
 
     obj->faces[0].mat = obj->faces[1].mat = obj->faces[2].mat = obj->faces[3].mat = (u32)matId << 16;
 
-    if (matId == D_8012b0c8.f0A || matId == D_8012b0c8.f18) {
+    if (matId == g_shadow_tex_ids.f0A || matId == g_shadow_tex_ids.f18) {
         obj->faces[0].u2 = obj->faces[0].u3 =
         obj->faces[1].u0 = obj->faces[1].u1 =
         obj->faces[2].u2 = obj->faces[2].u3 =
@@ -1808,31 +1808,31 @@ void Hangar_InitList(ShadowObj *obj, u16 matId, u8 *rgba) {
 
 void Hangar_HandleInput(void) {
     extern void Scroller_RequestStop(s32);
-    extern s32 ovl1_D_800bed78;
+    extern s32 g_HangarSpeech;
 
-    if (Input_GetMenuKeys(ovl1_D_800bea30) & 0xF) {
-        u8 idx = ovl1_D_800bd744[ovl1_D_800bea48];
-        ovl1_D_800bed68[idx - 1] = 0;
-        if (ovl1_D_800bed78 == 0) {
-            ovl1_D_800bed74 = 5.01f;
-        } else if (idx != ovl1_D_800bed71) {
-            Scroller_RequestStop(ovl1_D_800bed78);
-            ovl1_D_800bed70 = 1;
+    if (Input_GetMenuKeys(g_HangarMenuPlayer) & 0xF) {
+        u8 idx = g_HangarCraftMap[g_HangarSelected];
+        g_HangarSpoken[idx - 1] = 0;
+        if (g_HangarSpeech == 0) {
+            g_HangarSpeechTimer = 5.01f;
+        } else if (idx != g_HangarSpeechCraft) {
+            Scroller_RequestStop(g_HangarSpeech);
+            g_HangarSpeechCut = 1;
         }
     }
-    if (ovl1_D_800bd724 < 5) {
-        ovl1_D_800bed74 += ovl1_D_800be964;
-        if ((ovl1_D_800bed74 > 5.0f) && (ovl1_D_800bed74 < 6.0f)) {
-            u8 idx = ovl1_D_800bd744[ovl1_D_800bea48];
-            if (ovl1_D_800bed78 == 0) {
-                u8 *base = ovl1_D_800bed68;
+    if (g_HangarState < 5) {
+        g_HangarSpeechTimer += g_HangarDt;
+        if ((g_HangarSpeechTimer > 5.0f) && (g_HangarSpeechTimer < 6.0f)) {
+            u8 idx = g_HangarCraftMap[g_HangarSelected];
+            if (g_HangarSpeech == 0) {
+                u8 *base = g_HangarSpoken;
                 s32 idx_m1 = idx - 1;
                 u8 *flag = &base[idx_m1];
                 if (*flag == 0) {
-                    ovl1_D_800bed78 = SpeechQueue_Create(ovl1_D_800bd838[idx_m1], 0.7f, 0x78);
+                    g_HangarSpeech = SpeechQueue_Create(g_HangarSpeechIds[idx_m1], 0.7f, 0x78);
                     *flag = 1;
-                    ovl1_D_800bed74 = 6.0f;
-                    ovl1_D_800bed71 = idx;
+                    g_HangarSpeechTimer = 6.0f;
+                    g_HangarSpeechCraft = idx;
                 }
             }
         }
@@ -1841,33 +1841,33 @@ void Hangar_HandleInput(void) {
 
 u8 Hangar_UpdateCamera(s32 arg0, s32 arg1, f32 arg2) {
     extern s32 Vec3_Lerp(f32 *, s32 *, s32, f32);
-    extern f32 ovl1_D_800beb60;
-    extern f32 ovl1_D_800beb70;
-    extern s32 ovl1_D_800bedc0;
-    extern s32 ovl1_D_800bedd0;
+    extern f32 g_HangarCamTarget;
+    extern f32 g_HangarCamPos;
+    extern s32 g_HangarCamFromPos;
+    extern s32 g_HangarCamFromTarget;
 
     f32 temp_f0;
     f32 temp_f0_2;
     s32 var_v0;
 
-    if (ovl1_D_800bea68 < 1.0f) {
-        temp_f0 = ovl1_D_800bea68 + (arg2 / 7.5f);
-        ovl1_D_800bea68 = temp_f0;
+    if (g_HangarCamBlend < 1.0f) {
+        temp_f0 = g_HangarCamBlend + (arg2 / 7.5f);
+        g_HangarCamBlend = temp_f0;
         if (temp_f0 > 1.0f) {
-            ovl1_D_800bea68 = 1.0f;
+            g_HangarCamBlend = 1.0f;
         }
     }
-    if (ovl1_D_800bea64 < 1.0f) {
-        temp_f0_2 = ovl1_D_800bea64 + (arg2 / 5.0f);
-        ovl1_D_800bea64 = temp_f0_2;
+    if (g_HangarTargetBlend < 1.0f) {
+        temp_f0_2 = g_HangarTargetBlend + (arg2 / 5.0f);
+        g_HangarTargetBlend = temp_f0_2;
         if (temp_f0_2 >= 1.0f) {
-            ovl1_D_800bea64 = 1.0f;
+            g_HangarTargetBlend = 1.0f;
         }
     }
-    Vec3_Lerp(&ovl1_D_800beb70, &ovl1_D_800bedc0, arg0, math_ease_in_out_quad(ovl1_D_800bea68));
-    Vec3_Lerp(&ovl1_D_800beb60, &ovl1_D_800bedd0, arg1, math_ease_in_out_quad(ovl1_D_800bea64));
+    Vec3_Lerp(&g_HangarCamPos, &g_HangarCamFromPos, arg0, math_ease_in_out_quad(g_HangarCamBlend));
+    Vec3_Lerp(&g_HangarCamTarget, &g_HangarCamFromTarget, arg1, math_ease_in_out_quad(g_HangarTargetBlend));
     var_v0 = 0;
-    if ((ovl1_D_800bea64 >= 1.0f) && (ovl1_D_800bea68 >= 1.0f)) {
+    if ((g_HangarTargetBlend >= 1.0f) && (g_HangarCamBlend >= 1.0f)) {
         var_v0 = 1;
     }
     return var_v0;
@@ -1882,40 +1882,40 @@ char *Hangar_FormatSecondaryWeapon(u8 level, u8 craft) {
     u8 wep;
     u8 adv = 0;
 
-    slot = ovl1_D_800bda28;
-    wep = Craft_GetSecondaryWeapon(level, craft, ovl1_D_800bea30);
+    slot = g_HangarWeaponLineSlot;
+    wep = Craft_GetSecondaryWeapon(level, craft, g_HangarMenuPlayer);
     if (wep != 0xFF) {
         char *s1;
         char *s2;
         char *s3;
         if (wep == 2 || wep == 3) {
-            if (D_8012171c & 0x400) {
+            if (g_PlayerCtrlFlags & 0x400) {
                 adv = 1;
             }
         }
-        if (wep == 4 && (D_8012171c & 0x8000)) {
+        if (wep == 4 && (g_PlayerCtrlFlags & 0x8000)) {
             adv = 1;
         }
-        if (wep == 5 && (D_8012171c & 0x1000)) {
+        if (wep == 5 && (g_PlayerCtrlFlags & 0x1000)) {
             adv = 1;
         }
         wep = (u8)tab.ids[wep];
         s1 = string_table_get(0x5D);
-        s2 = adv ? string_table_get(0x5F) : ovl1_D_800960fc;
+        s2 = adv ? string_table_get(0x5F) : k_str_hangar_weapon_plain;
         s3 = string_table_get(wep);
-        sprintf(ovl1_D_800be8a0[slot], "%s%s%s", s1, s2, s3);
+        sprintf(g_HangarWeaponLines[slot], "%s%s%s", s1, s2, s3);
     } else {
         char *s1 = string_table_get(0x5D);
         char *s2 = string_table_get(0x6B);
-        sprintf(ovl1_D_800be8a0[slot], "%s%s", s1, s2);
+        sprintf(g_HangarWeaponLines[slot], "%s%s", s1, s2);
     }
-    ovl1_D_800bda28 = (ovl1_D_800bda28 + 1) & 3;
-    return ovl1_D_800be8a0[slot];
+    g_HangarWeaponLineSlot = (g_HangarWeaponLineSlot + 1) & 3;
+    return g_HangarWeaponLines[slot];
 }
 
 void Hangar_Shutdown(void) {
-    extern s32 ovl1_D_800be9c8;
-    extern s32 ovl1_D_800be9d0;
+    extern s32 g_HangarPool;
+    extern s32 g_HangarView;
 
     s32 i;
 
@@ -1923,22 +1923,22 @@ void Hangar_Shutdown(void) {
     do {
     } while (!(sndIsIdle() & 0xFF));
     present_barrier_and_frame_record_drain();
-    Fade_End(ovl1_D_800be9c8, &ovl1_D_800be9d0);
+    Fade_End(g_HangarPool, &g_HangarView);
     for (i = 7; i >= 0; i--) {
     }
     speech_shutdown();
 }
 
 u8 *Hangar_ExtractModelName(const u8 *s) {
-    extern u8 ovl1_D_800be880[];
+    extern u8 g_HangarParseBuf[];
 
     s32 n = 0;
     s32 i;
     for (i = 1; s[i] != 0 && s[i] != '#' && s[i] != '*'; i++) {
-        ovl1_D_800be880[n++] = s[i];
+        g_HangarParseBuf[n++] = s[i];
     }
-    ovl1_D_800be880[n] = 0;
-    return ovl1_D_800be880;
+    g_HangarParseBuf[n] = 0;
+    return g_HangarParseBuf;
 }
 
 void Bridge_ApplyTransform(u8 *a, u8 *b, Trans *ta, Trans *tb, f32 roll) {
@@ -1977,7 +1977,7 @@ void Bridge_ApplyTransform(u8 *a, u8 *b, Trans *ta, Trans *tb, f32 roll) {
 }
 
 void Hangar_LoadShadows(void) {
-    extern u16 D_8012b0c8[];
+    extern u16 g_shadow_tex_ids[];
 
     UnkSp10 sp10;
     s32 *temp_s0;
@@ -1996,7 +1996,7 @@ void Hangar_LoadShadows(void) {
         tex_hdr_relocate(temp_s0, temp_s0);
         (*(u16 *)((s8 *)var_s1 + 0x32)) |= 0x2000;
         sp10.f00 = 1;
-        D_8012b0c8[i] = hal_MaterialCreateAuto(&sp10, temp_s0, 1);
+        g_shadow_tex_ids[i] = hal_MaterialCreateAuto(&sp10, temp_s0, 1);
     }
     heap_free(temp_s4);
 }
@@ -2013,24 +2013,24 @@ void Hangar_SetEntryFlag(Unk8009fb48 *arg0, u8 arg1) {
 }
 
 void Hangar_SetCamera(Vec3_u15 *arg0, Vec3_u15 *arg1) {
-    extern Vec3_u15 ovl1_D_800bedc0;
-    extern Vec3_u15 ovl1_D_800bedd0;
+    extern Vec3_u15 g_HangarCamFromPos;
+    extern Vec3_u15 g_HangarCamFromTarget;
 
-    ovl1_D_800bea64 = 0.0f;
-    ovl1_D_800bea68 = 0.0f;
-    ovl1_D_800bedc0 = *arg0;
-    ovl1_D_800bedd0 = *arg1;
+    g_HangarTargetBlend = 0.0f;
+    g_HangarCamBlend = 0.0f;
+    g_HangarCamFromPos = *arg0;
+    g_HangarCamFromTarget = *arg1;
 }
 
 void Hangar_CreateLabel(u8 arg0, u8 arg1) {
     extern s32 FontFade_Create();
     extern s32 Font_SetLayerColour();
-    extern s32 ovl1_D_800bd8d4;
+    extern s32 g_HangarLabelColour;
 
-    ovl1_D_800beddc = FontFade_Create(2, Hangar_FormatSecondaryWeapon(arg0, arg1), 0x10, 1, -0x100, 0x97);
-    Font_SetLayerColour(2, 1, &ovl1_D_800bd8d4);
-    Font_SetLayerColour(2, 2, &ovl1_D_800bd8d4);
-    ovl1_D_800bede0 = arg1;
+    g_HangarLabel = FontFade_Create(2, Hangar_FormatSecondaryWeapon(arg0, arg1), 0x10, 1, -0x100, 0x97);
+    Font_SetLayerColour(2, 1, &g_HangarLabelColour);
+    Font_SetLayerColour(2, 2, &g_HangarLabelColour);
+    g_HangarLabelCraft = arg1;
 }
 
 void Hangar_SetLabel(u8 arg0, u8 arg1, f32 arg2) {
@@ -2040,9 +2040,9 @@ void Hangar_SetLabel(u8 arg0, u8 arg1, f32 arg2) {
     s32 temp_a1;
 
     temp_a1 = arg1;
-    if (temp_a1 != ovl1_D_800bede0) {
-        FontFade_SetText(ovl1_D_800beddc, Hangar_FormatSecondaryWeapon(arg0, temp_a1));
-        ovl1_D_800bede0 = arg1;
+    if (temp_a1 != g_HangarLabelCraft) {
+        FontFade_SetText(g_HangarLabel, Hangar_FormatSecondaryWeapon(arg0, temp_a1));
+        g_HangarLabelCraft = arg1;
     }
-    FontFade_Update(ovl1_D_800beddc, ovl1_D_800bea3c, arg2);
+    FontFade_Update(g_HangarLabel, g_HangarFadeScale, arg2);
 }

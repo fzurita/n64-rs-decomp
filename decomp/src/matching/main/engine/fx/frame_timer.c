@@ -20,8 +20,8 @@ typedef struct {
     Mat43 viewMtx;
 } FrustumView;
 
-extern Vec3 D_80092e50[8];
-extern u8 D_80092eb0[12][2];
+extern Vec3 k_bbox_corner_signs[8];
+extern u8 k_bbox_edge_indices[12][2];
 
 extern f32 math_scalar_util(f32);
 extern void rot_matrix_angle_fill_b(HalMatrix *, f32);
@@ -102,9 +102,9 @@ u32 Frustum_TestBox(FrustumView *view, Mat43 *mtx, Vec3 *minPt, Vec3 *maxPt, u8 
     hal_MtxMul(&view->viewMtx, mtx, &mv);
 
     for (i = 0; i < 8; i++) {
-        corners[i].x = (D_80092e50[i].x < 0.0f) ? minPt->x : maxPt->x;
-        corners[i].y = (D_80092e50[i].y < 0.0f) ? minPt->y : maxPt->y;
-        corners[i].z = (D_80092e50[i].z < 0.0f) ? minPt->z : maxPt->z;
+        corners[i].x = (k_bbox_corner_signs[i].x < 0.0f) ? minPt->x : maxPt->x;
+        corners[i].y = (k_bbox_corner_signs[i].y < 0.0f) ? minPt->y : maxPt->y;
+        corners[i].z = (k_bbox_corner_signs[i].z < 0.0f) ? minPt->z : maxPt->z;
         hal_MtxTransformPoint(&mv, &corners[i], &corners[i]);
         if (!skipDepth) {
             if (corners[i].z == 0.0f) {
@@ -124,10 +124,10 @@ u32 Frustum_TestBox(FrustumView *view, Mat43 *mtx, Vec3 *minPt, Vec3 *maxPt, u8 
     for (i = 0; i < 12; i++) {
         u8 c1 = 0;
         u8 c0 = 0;
-        Vec3 *p0 = &corners[D_80092eb0[i][0]];
+        Vec3 *p0 = &corners[k_bbox_edge_indices[i][0]];
         Vec3 *p1;
 
-        if (p0->z <= view->nearPlane && corners[D_80092eb0[i][1]].z <= view->nearPlane) {
+        if (p0->z <= view->nearPlane && corners[k_bbox_edge_indices[i][1]].z <= view->nearPlane) {
             continue;
         }
         if (p0->x < -p0->z) c0 |= 1;
@@ -135,7 +135,7 @@ u32 Frustum_TestBox(FrustumView *view, Mat43 *mtx, Vec3 *minPt, Vec3 *maxPt, u8 
         if (p0->y < -p0->z) c0 |= 4;
         if (p0->y > p0->z) c0 |= 8;
 
-        p1 = &corners[D_80092eb0[i][1]];
+        p1 = &corners[k_bbox_edge_indices[i][1]];
         if (p1->x < -p1->z) c1 |= 1;
         if (p1->x > p1->z) c1 |= 2;
         if (p1->y < -p1->z) c1 |= 4;

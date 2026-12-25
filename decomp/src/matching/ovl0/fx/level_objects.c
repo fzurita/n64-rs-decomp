@@ -50,19 +50,19 @@ typedef struct { u8 pad[0x10]; void *f10; } ObjWrap_u34;
 typedef struct { s32 f0; u8 pad[0x14]; s8 f18; u8 pad2[7]; } Msg20_u36;
 typedef struct { u8 pad[6]; u16 f6; } ObjRef_u36;
 
-extern s32 D_80121740;
-extern s32 D_801288b4;
-extern u8 D_80129470[];
-extern s32 D_80128c30[];
-extern u8 D_8012a598[];
-extern f32 D_80121774;
-extern f32 ovl0_D_800fe5d4;
-extern s32 ovl0_D_800fe5d0;
-extern s32 ovl0_D_800fe610;
-extern u8 D_801288b0;
-extern u8 D_80121756;
-extern s32 D_80092ce0;
-extern f32 D_8012a30c;
+extern s32 g_CurrentLevelId;
+extern s32 g_Difficulty;
+extern u8 g_ScriptFlags[];
+extern s32 g_GameCounters[];
+extern u8 g_ScriptBytes[];
+extern f32 g_MissionTime;
+extern f32 g_MissionTime_ovl0;
+extern s32 g_LoopEvents;
+extern s32 g_LoopMode;
+extern u8 g_FirstAttempt;
+extern u8 g_ScriptMissionByte;
+extern s32 cut_scene_camera_name;
+extern f32 g_ScriptValue;
 
 extern void actor_send_msg(u16, s32, void *);
 extern void Actor_ApplyFlags(s32, s32, s32, s32, s32, s32);
@@ -83,27 +83,27 @@ extern s32 SongMgr_ForceBoxSong();
 extern s32 SongMgr_PlayJingle();
 
 void Level_CallInit(void) {
-    extern FnEntry ovl0_D_800fc040[];
+    extern FnEntry g_LevelFuncs[];
 
-    ovl0_D_800fc040[D_80121740].fn();
+    g_LevelFuncs[g_CurrentLevelId].fn();
 }
 
 void Level_CallStart(void) {
-    extern LevelFuncs ovl0_D_800fc040[];
+    extern LevelFuncs g_LevelFuncs[];
 
-    ovl0_D_800fc040[D_80121740].f4();
+    g_LevelFuncs[g_CurrentLevelId].f4();
 }
 
 void Level_CallEnd(void) {
-    extern LevelFuncs ovl0_D_800fc040[];
+    extern LevelFuncs g_LevelFuncs[];
 
-    ovl0_D_800fc040[D_80121740].f8();
+    g_LevelFuncs[g_CurrentLevelId].f8();
 }
 
 void Level_CallUpdate(void) {
-    extern LevelFuncs ovl0_D_800fc040[];
+    extern LevelFuncs g_LevelFuncs[];
 
-    ovl0_D_800fc040[D_80121740].fc();
+    g_LevelFuncs[g_CurrentLevelId].fc();
 }
 
 s32 Script_DamageActor(const char *arg0, s32 arg1) {
@@ -133,13 +133,13 @@ s32 Script_DamageActor(const char *arg0, s32 arg1) {
                 if (h.f2 != -1) {
                     res = h.f4;
                 } else {
-                    res = *(s32 *)((u8 *)obj + D_801288b4 * 4 + 0x6C);
+                    res = *(s32 *)((u8 *)obj + g_Difficulty * 4 + 0x6C);
                 }
             }
         } else {
             ObjRef *a = (ObjRef *)((u32)obj | (((u32)obj << 1) & 1U));
-            *(s32 *)((u8 *)a + D_801288b4 * 4 + 0x6C) -= arg1;
-            res = *(s32 *)((u8 *)a + D_801288b4 * 4 + 0x6C);
+            *(s32 *)((u8 *)a + g_Difficulty * 4 + 0x6C) -= arg1;
+            res = *(s32 *)((u8 *)a + g_Difficulty * 4 + 0x6C);
             if (a->f0 == 0x14) {
                 Actor_ApplyFlags(a->f78, a->f7C, a->f70, a->f74, a->f80, a->f84);
             }
@@ -149,11 +149,11 @@ s32 Script_DamageActor(const char *arg0, s32 arg1) {
 }
 
 s32 Script_GetLevel(void) {
-    return D_80121740;
+    return g_CurrentLevelId;
 }
 
 s32 Script_GetDifficulty(void) {
-    return D_801288b4;
+    return g_Difficulty;
 }
 
 void Script_GetCraftType(void) {
@@ -162,8 +162,8 @@ void Script_GetCraftType(void) {
 
 s32 Script_SetFlag(s32 arg0, u8 arg1) {
     if (arg0 != 0) {
-        s32 old = D_80129470[arg0 - 1];
-        D_80129470[arg0 - 1] = arg1;
+        s32 old = g_ScriptFlags[arg0 - 1];
+        g_ScriptFlags[arg0 - 1] = arg1;
         return old;
     }
     return 1;
@@ -171,21 +171,21 @@ s32 Script_SetFlag(s32 arg0, u8 arg1) {
 
 void Script_SetFlags(u8 *arg0, s8 arg1) {
     while (*arg0 != 0) {
-        D_80129470[*arg0++ - 1] = arg1;
+        g_ScriptFlags[*arg0++ - 1] = arg1;
     }
 }
 
 s32 Script_GetFlag(s32 arg0) {
     if (arg0 != 0) {
-        return D_80129470[arg0 - 1];
+        return g_ScriptFlags[arg0 - 1];
     }
     return 1;
 }
 
 s32 Script_SetCounter(s32 arg0, s32 arg1) {
     if (arg0 != 0) {
-        s32 old = D_80128c30[arg0 - 1];
-        D_80128c30[arg0 - 1] = arg1;
+        s32 old = g_GameCounters[arg0 - 1];
+        g_GameCounters[arg0 - 1] = arg1;
         return old;
     }
     return 0;
@@ -193,30 +193,30 @@ s32 Script_SetCounter(s32 arg0, s32 arg1) {
 
 s32 Script_AddCounter(s32 arg0, s32 arg1) {
     if (arg0 != 0) {
-        D_80128c30[arg0 - 1] += arg1;
-        return D_80128c30[arg0 - 1];
+        g_GameCounters[arg0 - 1] += arg1;
+        return g_GameCounters[arg0 - 1];
     }
     return 0;
 }
 
 s32 Script_GetCounter(s32 arg0) {
     if (arg0 != 0) {
-        return D_80128c30[arg0 - 1];
+        return g_GameCounters[arg0 - 1];
     }
     return 0;
 }
 
 s32 Script_SetByte7041c0(s32 arg0, u8 arg1) {
-    s32 old = D_8012a598[arg0];
-    D_8012a598[arg0] = arg1;
+    s32 old = g_ScriptBytes[arg0];
+    g_ScriptBytes[arg0] = arg1;
     return old;
 }
 
 void Script_SetObjectiveBit(s32 arg0, s32 arg1) {
-    extern S_1216e0 D_801216e0;
+    extern S_1216e0 g_GameState;
 
     if (arg1 >= 1 && arg1 <= 8) {
-        S_1216e0 *p = &D_801216e0;
+        S_1216e0 *p = &g_GameState;
         if (arg0 != 0) {
             p->f6 |= 1 << (arg1 - 1);
         } else {
@@ -226,52 +226,52 @@ void Script_SetObjectiveBit(s32 arg0, s32 arg1) {
 }
 
 void Script_SetBonusBit(s32 arg0) {
-    extern S_801216e0 D_801216e0;
+    extern S_801216e0 g_GameState;
 
     u32 bit = arg0 - 1;
     if (bit < 8U) {
-        D_801216e0.f5 |= (1 << bit);
+        g_GameState.f5 |= (1 << bit);
     }
 }
 
 f32 Script_GetTimer(s32 arg0) {
-    extern s32 ovl0_D_800fe5e8;
+    extern s32 g_LevelTimers;
 
-    return *(f32 *) &((&ovl0_D_800fe5e8)[arg0]);
+    return *(f32 *) &((&g_LevelTimers)[arg0]);
 }
 
 f32 Script_SetTimer(s32 arg0, f32 arg1) {
-    extern f32 ovl0_D_800fe5e8[];
+    extern f32 g_LevelTimers[];
 
-    f32 old = ovl0_D_800fe5e8[arg0];
-    ovl0_D_800fe5e8[arg0] = arg1;
+    f32 old = g_LevelTimers[arg0];
+    g_LevelTimers[arg0] = arg1;
     return old;
 }
 
 f32 Script_GetMissionTime(void) {
-    return D_80121774;
+    return g_MissionTime;
 }
 
 f32 Script_GetMissionTime2(void) {
-    return ovl0_D_800fe5d4;
+    return g_MissionTime_ovl0;
 }
 
 void Script_FailMission(void) {
-    if (ovl0_D_800fe610 == 0) {
-        ovl0_D_800fe5d0 |= 4;
+    if (g_LoopMode == 0) {
+        g_LoopEvents |= 4;
         speech_fade_out_and_lock();
     }
 }
 
 void Script_WinMission(void) {
-    if (ovl0_D_800fe610 == 0) {
-        ovl0_D_800fe5d0 |= 8;
+    if (g_LoopMode == 0) {
+        g_LoopEvents |= 8;
         speech_fade_out_and_lock();
     }
 }
 
 s32 Script_IsRetry(void) {
-    return D_801288b0 == 0;
+    return g_FirstAttempt == 0;
 }
 
 void Script_SetByte7041de(s32 arg0) {
@@ -284,7 +284,7 @@ void Script_SetByte7041de(s32 arg0) {
     if (var_a0 >= 0x100) {
         var_a0 = 0xFF;
     }
-    D_80121756 = (u8) var_a0;
+    g_ScriptMissionByte = (u8) var_a0;
 }
 
 s16 Script_Random(s32 arg0) {
@@ -300,8 +300,8 @@ s32 Script_AddDeferredCall(void) {
 }
 
 void Script_PlayCutscene(s32 arg0) {
-    D_80092ce0 = arg0;
-    ovl0_D_800fe5d0 |= 0x40;
+    cut_scene_camera_name = arg0;
+    g_LoopEvents |= 0x40;
 }
 
 f32 Script_DistanceToActor(void *arg0) {
@@ -418,7 +418,7 @@ s32 Script_GetActorHealth(const char *arg0) {
             return 0x7FFFFFFF;
         }
         if (obj->f2 == 0) {
-            return *(s32 *)((u8 *)obj + D_801288b4 * 4 + 0x6C);
+            return *(s32 *)((u8 *)obj + g_Difficulty * 4 + 0x6C);
         }
     }
     return 0x7FFFFFFF;
@@ -449,7 +449,7 @@ void Script_SetActorMode(const char *arg0, s32 arg1) {
 }
 
 void Script_SetVar70406c(f32 arg0) {
-    D_8012a30c = arg0;
+    g_ScriptValue = arg0;
 }
 
 void Script_Say(s32 arg0) {

@@ -1,14 +1,14 @@
 /* Merged Pure-C TU: ovl0/levels/calamari_2 (6 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
-extern s32 ovl0_D_800fedb8;
-extern s32 ovl0_D_800fedbc;
-extern s32 ovl0_D_800fedc0;
-extern s32 ovl0_D_800fedc4;
-extern s32 ovl0_D_800fedc8;
-extern s32 ovl0_D_800fedcc;
-extern s32 ovl0_D_800fedb0;
-extern s32 ovl0_D_800fedb4;
+extern s32 g_bonus1_intro_said;
+extern s32 g_bonus1_race_ended;
+extern s32 g_bonus1_altitude_warn_active;
+extern s32 g_bonus1_ring1_missed_fail;
+extern s32 g_bonus1_ring2_missed_fail;
+extern s32 g_bonus1_ring3_missed_fail;
+extern s32 g_bonus1_music_place;
+extern s32 g_bonus1_finish_jingle_played;
 
 extern s32 Script_SetFlag(s32, u8);
 extern s32 Script_GetFlag(s32);
@@ -46,8 +46,8 @@ s32 Mission_Bonus1_Update(f32 arg0) {
     s32 temp_v0_8;
     s32 temp_v0_9;
 
-    if ((Script_IsRetry() == 0) && (ovl0_D_800fedb8 == 0)) {
-        ovl0_D_800fedb8 = 1;
+    if ((Script_IsRetry() == 0) && (g_bonus1_intro_said == 0)) {
+        g_bonus1_intro_said = 1;
         Script_SayDelayed(0x17E, 0.0f);
         Script_SayDelayed(0x17F, 0.0f);
         Script_SayDelayed(0x26A, 0.0f);
@@ -58,7 +58,7 @@ s32 Mission_Bonus1_Update(f32 arg0) {
     temp_v0 = Script_GetFlag(3);
     if (temp_v0 == 1) {
         temp_v0_2 = Script_GetFlag(7);
-        if ((temp_v0_2 == temp_v0) && (ovl0_D_800fedbc == 0)) {
+        if ((temp_v0_2 == temp_v0) && (g_bonus1_race_ended == 0)) {
             Script_WinMission();
             Script_PlayCutscene("Camera_Win");
             Script_SayDelayed(0x182, 0.0f);
@@ -66,82 +66,82 @@ s32 Mission_Bonus1_Update(f32 arg0) {
             Script_SayDelayed(0x148, 0.0f);
             Script_SetFlag(0xB, 1);
             Script_SetByte7041de(3);
-            ovl0_D_800fedbc = temp_v0_2;
+            g_bonus1_race_ended = temp_v0_2;
         }
     }
     temp_v0_3 = Script_GetFlag(3);
     if (temp_v0_3 == 1) {
         temp_v0_4 = Script_GetFlag(8);
-        if ((temp_v0_4 == temp_v0_3) && (ovl0_D_800fedbc == 0)) {
+        if ((temp_v0_4 == temp_v0_3) && (g_bonus1_race_ended == 0)) {
             Script_WinMission();
             Script_PlayCutscene("Camera_Win");
             Script_SayDelayed(0x181, 0.0f);
             Script_SetFlag(0xB, 1);
             Script_SetByte7041de(2);
-            ovl0_D_800fedbc = temp_v0_4;
+            g_bonus1_race_ended = temp_v0_4;
         }
     }
     temp_v0_5 = Script_GetFlag(3);
     if (temp_v0_5 == 1) {
         temp_v0_6 = Script_GetFlag(9);
-        if ((temp_v0_6 == temp_v0_5) && (ovl0_D_800fedbc == 0)) {
+        if ((temp_v0_6 == temp_v0_5) && (g_bonus1_race_ended == 0)) {
             Script_WinMission();
             Script_PlayCutscene("Camera_Win");
             Script_SayDelayed(0x181, 0.0f);
             Script_SetFlag(0xB, 1);
             Script_SetByte7041de(1);
-            ovl0_D_800fedbc = temp_v0_6;
+            g_bonus1_race_ended = temp_v0_6;
         }
     }
     temp_v0_7 = Script_GetFlag(5);
     if (temp_v0_7 == 1) {
         temp_v0_8 = Script_GetFlag(7);
-        if ((temp_v0_8 == temp_v0_7) && (ovl0_D_800fedbc == 0)) {
+        if ((temp_v0_8 == temp_v0_7) && (g_bonus1_race_ended == 0)) {
             Script_FailMission();
             Script_PlayCutscene("Camera_Lose");
             Script_SayDelayed(0x3A, 0.0f);
             Script_SetFlag(0xA, 1);
             Script_SetByte7041de(0);
-            ovl0_D_800fedbc = temp_v0_8;
+            g_bonus1_race_ended = temp_v0_8;
         }
     }
     temp_v0_9 = Script_GetFlag(4);
     if (temp_v0_9 == 1) {
         temp_v0_10 = Script_GetFlag(9);
-        if ((temp_v0_10 == temp_v0_9) && (ovl0_D_800fedbc == 0)) {
+        if ((temp_v0_10 == temp_v0_9) && (g_bonus1_race_ended == 0)) {
             Script_FailMission();
             Script_PlayCutscene("Camera_Lose");
             Script_SayDelayed(0x3A, 0.0f);
             Script_SetFlag(0xA, 1);
             Script_SetByte7041de(0);
-            ovl0_D_800fedbc = temp_v0_10;
+            g_bonus1_race_ended = temp_v0_10;
         }
     }
     temp_v0_11 = Script_GetFlag(6);
     if (temp_v0_11 == 1) {
         temp_v0_12 = Script_GetFlag(8);
-        if ((temp_v0_12 == temp_v0_11) && (ovl0_D_800fedbc == 0)) {
+        if ((temp_v0_12 == temp_v0_11) && (g_bonus1_race_ended == 0)) {
             Script_FailMission();
             Script_PlayCutscene("Camera_Lose");
             Script_SayDelayed(0x3A, 0.0f);
             Script_SayDelayed(0x143, 0.0f);
             Script_SetFlag(0xA, 1);
             Script_SetByte7041de(0);
-            ovl0_D_800fedbc = temp_v0_12;
+            g_bonus1_race_ended = temp_v0_12;
         }
     }
     temp_v0_13 = Script_GetFlag(3);
-    if ((temp_v0_13 == 1) && (Script_GetFlag(8) == 0) && (Script_GetFlag(9) == 0) && (Script_GetFlag(7) == 0) && (ovl0_D_800fedbc == 0)) {
+    if ((temp_v0_13 == 1) && (Script_GetFlag(8) == 0) && (Script_GetFlag(9) == 0) && (Script_GetFlag(7) == 0) && (g_bonus1_race_ended == 0)) {
         Script_FailMission();
         Script_PlayCutscene("Camera_Lose");
         Script_SayDelayed(0x26B, 0.0f);
         Script_SayDelayed(0x3A, 0.0f);
-        ovl0_D_800fedbc = temp_v0_13;
+        g_bonus1_race_ended = temp_v0_13;
         Script_SetFlag(0xA, 1);
         Script_SetByte7041de(0);
     }
-    if ((Script_GetPlayerHeight() < -24.0f) && (ovl0_D_800fedc0 == 0)) {
-        ovl0_D_800fedc0 = 1;
+    if ((Script_GetPlayerHeight() < -24.0f) && (g_bonus1_altitude_warn_active == 0)) {
+        g_bonus1_altitude_warn_active = 1;
         Script_Say(0x26B);
         Script_AddCounter(2, 1);
         Script_AddDeferredCall(&Mission_Bonus1_ResetAltitudeWarn, 1.5f);
@@ -151,68 +151,68 @@ s32 Mission_Bonus1_Update(f32 arg0) {
         Script_PlayCutscene("Camera_Lose");
         Script_SayDelayed(0x26B, 0.0f);
         Script_SayDelayed(0x3A, 0.0f);
-        ovl0_D_800fedbc = 1;
+        g_bonus1_race_ended = 1;
         Script_SetFlag(0xA, 1);
         Script_SetByte7041de(0);
     }
     temp_v0_14 = Script_GetFlag(0x14);
-    if ((temp_v0_14 == 1) && (ovl0_D_800fedc4 == 0)) {
+    if ((temp_v0_14 == 1) && (g_bonus1_ring1_missed_fail == 0)) {
         Script_FailMission();
         Script_SayDelayed(0x1F0, 0.0f);
-        ovl0_D_800fedc4 = temp_v0_14;
+        g_bonus1_ring1_missed_fail = temp_v0_14;
     }
     temp_v0_15 = Script_GetFlag(0x15);
-    if ((temp_v0_15 == 1) && (ovl0_D_800fedc8 == 0)) {
+    if ((temp_v0_15 == 1) && (g_bonus1_ring2_missed_fail == 0)) {
         Script_FailMission();
         Script_SayDelayed(0x1F0, 0.0f);
-        ovl0_D_800fedc8 = temp_v0_15;
+        g_bonus1_ring2_missed_fail = temp_v0_15;
     }
     temp_v0_16 = Script_GetFlag(0x16);
-    if ((temp_v0_16 == 1) && (ovl0_D_800fedcc == 0)) {
+    if ((temp_v0_16 == 1) && (g_bonus1_ring3_missed_fail == 0)) {
         Script_FailMission();
         Script_SayDelayed(0x1F0, 0.0f);
-        ovl0_D_800fedcc = temp_v0_16;
+        g_bonus1_ring3_missed_fail = temp_v0_16;
     }
     Mission_Bonus1_UpdateMusic(arg0);
     return 0;
 }
 
 void Mission_Bonus1_ResetAltitudeWarn(void) {
-    ovl0_D_800fedc0 = 0;
+    g_bonus1_altitude_warn_active = 0;
 }
 
 void Mission_Bonus1_UpdateMusic(f32 arg0) {
-    if (ovl0_D_800fedb0 == 0) {
+    if (g_bonus1_music_place == 0) {
         if (Script_GetFlag(9) != 0) {
-            ovl0_D_800fedb0 = 1;
+            g_bonus1_music_place = 1;
         } else if (Script_GetFlag(8) != 0) {
-            ovl0_D_800fedb0 = 2;
+            g_bonus1_music_place = 2;
         } else if (Script_GetFlag(7) != 0) {
-            ovl0_D_800fedb0 = 3;
+            g_bonus1_music_place = 3;
         }
-        Script_QueueBoxSong("MUSICRNG_LevelSettings", ovl0_D_800fedb0);
+        Script_QueueBoxSong("MUSICRNG_LevelSettings", g_bonus1_music_place);
         return;
     }
-    if (ovl0_D_800fedb4 == 0) {
+    if (g_bonus1_finish_jingle_played == 0) {
         if (Script_GetFlag(3) != 0) {
-            ovl0_D_800fedb4 = 1;
+            g_bonus1_finish_jingle_played = 1;
             Script_PlayJingle(0);
-        } else if (ovl0_D_800fedbc != 0) {
-            ovl0_D_800fedb4 = 1;
+        } else if (g_bonus1_race_ended != 0) {
+            g_bonus1_finish_jingle_played = 1;
             Script_PlayJingle(1);
         }
     }
 }
 
 s32 Mission_Bonus1_Init(void) {
-    ovl0_D_800fedb8 = 0;
-    ovl0_D_800fedbc = 0;
-    ovl0_D_800fedc0 = 0;
-    ovl0_D_800fedc4 = 0;
-    ovl0_D_800fedc8 = 0;
-    ovl0_D_800fedcc = 0;
-    ovl0_D_800fedb0 = 0;
-    ovl0_D_800fedb4 = 0;
+    g_bonus1_intro_said = 0;
+    g_bonus1_race_ended = 0;
+    g_bonus1_altitude_warn_active = 0;
+    g_bonus1_ring1_missed_fail = 0;
+    g_bonus1_ring2_missed_fail = 0;
+    g_bonus1_ring3_missed_fail = 0;
+    g_bonus1_music_place = 0;
+    g_bonus1_finish_jingle_played = 0;
     return 0;
 }
 

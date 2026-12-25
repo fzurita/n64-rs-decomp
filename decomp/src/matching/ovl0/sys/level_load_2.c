@@ -7,25 +7,25 @@ typedef struct { u8 active; u8 pad[0x291]; s16 f292; s32 f294; u8 pad2[8]; } Pla
 typedef struct { u8 pad[0x18]; s32 f18; } S_121710;
 typedef struct { s32 w[4]; s8 b; } Str17;
 
-extern const char *ovl0_D_800fbcec[];
-extern const char *ovl0_D_800fcf90[];
-extern void *ovl0_D_800fcfb4[];
-extern S_121710 D_80121710;
-extern s32 D_80121740;
-extern Bounds_7990 D_80127990;
-extern Vec3 D_801288b8;
-extern Player2A0 D_80128988[];
-extern u32 D_80121748;
-extern f32 D_80121774;
-extern s32 ovl0_D_800fe5d0;
-extern u8 ovl0_D_800fe5e0;
-extern u8 D_801216e4;
-extern f32 ovl0_D_800fe5dc;
-extern s32 ovl0_D_800fe60c;
-extern u8 ovl0_D_800fe608;
-extern s32 ovl0_D_800fe610;
-extern s32 ovl0_D_800fda08;
-extern u16 ovl0_D_800fdb98;
+extern const char *g_CockpitModels[];
+extern const char *g_CraftNames[];
+extern void *g_CraftCreateFns[];
+extern S_121710 g_GameInfo;
+extern s32 g_CurrentLevelId;
+extern Bounds_7990 world_hmap;
+extern Vec3 g_LevelCentre;
+extern Player2A0 g_Players[];
+extern u32 g_MissionStats;
+extern f32 g_MissionTime;
+extern s32 g_LoopEvents;
+extern u8 g_LoopSubState;
+extern u8 g_MissionResult;
+extern f32 g_LoopTimer;
+extern s32 g_LoopFlags;
+extern u8 g_CurPlayer;
+extern s32 g_LoopMode;
+extern s32 g_CtrlBindings;
+extern u16 g_CtrlKeyLatch_ovl0;
 
 extern s32 sprintf(char *, const char *, ...);
 extern s16 actor_create(void *, void *, s32, s32);
@@ -68,35 +68,35 @@ void GameLoop_CreatePlayerCraft(s32 *arg0) {
     char buf[0x50];
     f32 id[8];
     s32 i;
-    D_801288b8.y = 0.0f;
-    D_801288b8.x = D_80127990.f20 + (D_80127990.f24 - D_80127990.f20) * 0.5f;
-    D_801288b8.z = D_80127990.f2C + (D_80127990.f30 - D_80127990.f2C) * 0.5f;
-    if (D_80121740 == 0x14) {
-        D_80128988[0].f294 = 0;
+    g_LevelCentre.y = 0.0f;
+    g_LevelCentre.x = world_hmap.f20 + (world_hmap.f24 - world_hmap.f20) * 0.5f;
+    g_LevelCentre.z = world_hmap.f2C + (world_hmap.f30 - world_hmap.f2C) * 0.5f;
+    if (g_CurrentLevelId == 0x14) {
+        g_Players[0].f294 = 0;
         sprintf(buf, "imp_stuff/atst_hi");
         hob_model_load(buf, 0, 0, 0);
         id[0] = 0.0f;
         actor_create((void *)&PlayerAtst_Handler, id, 2, 0x64);
-        sprintf(buf, "pl_crafts/%s", ovl0_D_800fbcec[0]);
+        sprintf(buf, "pl_crafts/%s", g_CockpitModels[0]);
         hob_model_load(buf, 0, 0, 0);
-        D_80128988[0].f292 = actor_create((void *)&Cockpit_Handler, id, 4, 0x64);
+        g_Players[0].f292 = actor_create((void *)&Cockpit_Handler, id, 4, 0x64);
         return;
     }
     for (i = 0; i < 1; i++) {
-        Player2A0 *p = &D_80128988[i];
+        Player2A0 *p = &g_Players[i];
         if (p->active != 0) {
             p->f294 = arg0[i];
-            if (!Model_Exists(ovl0_D_800fcf90[p->f294])) {
-                sprintf(buf, "%s/%s", (p->f294 != 6) ? "pl_crafts" : "imp_stuff", ovl0_D_800fcf90[p->f294]);
-                if (p->f294 == 3 && (D_80121710.f18 & 2)) {
+            if (!Model_Exists(g_CraftNames[p->f294])) {
+                sprintf(buf, "%s/%s", (p->f294 != 6) ? "pl_crafts" : "imp_stuff", g_CraftNames[p->f294]);
+                if (p->f294 == 3 && (g_GameInfo.f18 & 2)) {
                     __builtin_memcpy(buf, "pl_crafts/rmobil", 17);
                 }
                 hob_model_load(buf, 0, 1, 0x10000);
             }
             id[0] = (f32)i;
-            actor_create(ovl0_D_800fcfb4[p->f294], id, 4, 0x64);
-            if (!Model_Exists(ovl0_D_800fbcec[p->f294])) {
-                sprintf(buf, "pl_crafts/%s", ovl0_D_800fbcec[p->f294]);
+            actor_create(g_CraftCreateFns[p->f294], id, 4, 0x64);
+            if (!Model_Exists(g_CockpitModels[p->f294])) {
+                sprintf(buf, "pl_crafts/%s", g_CockpitModels[p->f294]);
                 hob_model_load(buf, 0, 1, 0x10000);
             }
             p->f292 = actor_create((void *)&Cockpit_Handler, id, 4, 0x64);
@@ -107,8 +107,8 @@ void GameLoop_CreatePlayerCraft(s32 *arg0) {
 void level_unload_cleanup(void) {
     extern void SongMgr_FadeOutAll(f32);
 
-    if ((D_80121748 = (u32)D_80121774) >= 0x1735U) {
-        D_80121748 = 0x1734;
+    if ((g_MissionStats = (u32)g_MissionTime) >= 0x1735U) {
+        g_MissionStats = 0x1734;
     }
     SongMgr_FadeOutAll(0.8f);
     speech_stop_and_lock();
@@ -133,18 +133,18 @@ void level_unload_cleanup(void) {
 }
 
 void GameLoop_ModeEndingLose(void) {
-    if ((ovl0_D_800fe5e0 == 0) && (speech_is_idle() != 0)) {
-        D_801216e4 = 2;
-        ovl0_D_800fe5d0 |= 1;
-        ovl0_D_800fe5e0 += 1;
+    if ((g_LoopSubState == 0) && (speech_is_idle() != 0)) {
+        g_MissionResult = 2;
+        g_LoopEvents |= 1;
+        g_LoopSubState += 1;
     }
 }
 
 void GameLoop_ModeEndingWin(void) {
-    if ((ovl0_D_800fe5e0 == 0) && (speech_is_idle() != 0)) {
-        D_801216e4 = 1;
-        ovl0_D_800fe5d0 |= 1;
-        ovl0_D_800fe5e0 += 1;
+    if ((g_LoopSubState == 0) && (speech_is_idle() != 0)) {
+        g_MissionResult = 1;
+        g_LoopEvents |= 1;
+        g_LoopSubState += 1;
     }
 }
 
@@ -157,30 +157,30 @@ void GameLoop_ModeQuitFade(f32 arg0) {
 
     mem_fill_byte_fast(sp10, 0, 4);
     sp10[3] = 0xFF;
-    if (ovl0_D_800fe5dc > 0.5f) {
-        if ((ovl0_D_800fe5dc - arg0) <= 0.5f) {
+    if (g_LoopTimer > 0.5f) {
+        if ((g_LoopTimer - arg0) <= 0.5f) {
             hud_craft_color_set(sp10, 2.0f);
         }
     }
-    ovl0_D_800fe5dc -= arg0;
-    if (ovl0_D_800fe5dc < 0.0f) {
-        ovl0_D_800fe60c |= 0x40;
+    g_LoopTimer -= arg0;
+    if (g_LoopTimer < 0.0f) {
+        g_LoopFlags |= 0x40;
     }
 }
 
 void GameLoop_ModeDeath(f32 arg0) {
-    ovl0_D_800fe5dc += arg0;
-    if (ovl0_D_800fe5e0 == 0) {
-        if (ovl0_D_800fe5dc > 7.0f) { ovl0_D_800fe5e0 = 1; return; }
+    g_LoopTimer += arg0;
+    if (g_LoopSubState == 0) {
+        if (g_LoopTimer > 7.0f) { g_LoopSubState = 1; return; }
     }
-    if (ovl0_D_800fe5e0 == 1) {
-        actor_send_msg(Player_GetObjId(ovl0_D_800fe608), 0xC, 0);
-        ovl0_D_800fe5dc = 0.0f;
-        ovl0_D_800fe5e0 = 2;
-    } else if (ovl0_D_800fe5e0 == 2) {
-        if (ovl0_D_800fe5dc >= 1.0f) {
+    if (g_LoopSubState == 1) {
+        actor_send_msg(Player_GetObjId(g_CurPlayer), 0xC, 0);
+        g_LoopTimer = 0.0f;
+        g_LoopSubState = 2;
+    } else if (g_LoopSubState == 2) {
+        if (g_LoopTimer >= 1.0f) {
             hud_craft_actor_message(); Level_CallStart(); SongMgr_Restart();
-            SoundBox_ResetAll(); speech_stop_and_lock(); speech_resume(); ovl0_D_800fe610 = 0;
+            SoundBox_ResetAll(); speech_stop_and_lock(); speech_resume(); g_LoopMode = 0;
         }
     }
 }
@@ -192,8 +192,8 @@ s32 GameLoop_OnQuitFade(void) {
     u16 temp_v1;
 
     var_a2 = 0;
-    var_a0 = &ovl0_D_800fdb98;
-    var_a1 = &ovl0_D_800fda08;
+    var_a0 = &g_CtrlKeyLatch_ovl0;
+    var_a1 = &g_CtrlBindings;
     do {
         temp_v1 = (*(u16 *)((s8 *)(var_a1) + (0x1A)));
         var_a1 += 9;
@@ -201,10 +201,10 @@ s32 GameLoop_OnQuitFade(void) {
         *var_a0 = (u16)(*var_a0 & ~temp_v1);
         var_a0 += 1;
     } while (var_a2 <= 0);
-    if (ovl0_D_800fe610 != 6) {
-        ovl0_D_800fe610 = 6;
+    if (g_LoopMode != 6) {
+        g_LoopMode = 6;
         sndVolume(0, 0x3E8, 0xFF);
-        ovl0_D_800fe5dc = 1.1f;
+        g_LoopTimer = 1.1f;
     }
     return 1;
 }
@@ -212,9 +212,9 @@ s32 GameLoop_OnQuitFade(void) {
 s32 GameLoop_OnEvent8(void) {
     extern f32 SongMgr_FadeOutAll(f32);
 
-    if (ovl0_D_800fe610 == 1) {
+    if (g_LoopMode == 1) {
         SongMgr_FadeOutAll(0.75f);
-        ovl0_D_800fe5e0 += 1;
+        g_LoopSubState += 1;
     }
     return 1;
 }

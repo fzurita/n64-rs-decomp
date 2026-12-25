@@ -69,15 +69,15 @@ typedef struct {
     f32 pitch;
 } CtrlAxes;
 
-extern const char ovl0_D_800961b0[];
-extern const char ovl0_D_800961bc[];
-extern const char ovl0_D_800961c8[];
-extern const char ovl0_D_800961d4[];
-extern u8 D_80092c8c;
-extern S_121710 D_80121710;
-extern PadState D_80121758[];
-extern InputMap ovl0_D_800fda08[];
-extern CtrlAxes ovl0_D_800fd9c8[];
+extern const char k_speeder_node_botrns_l[];
+extern const char k_speeder_node_botrns_r[];
+extern const char k_speeder_node_uptrns_l[];
+extern const char k_speeder_node_uptrns_r[];
+extern u8 g_CameraTracking;
+extern S_121710 g_GameInfo;
+extern PadState g_PadStates[];
+extern InputMap g_CtrlBindings[];
+extern CtrlAxes g_CtrlAxes[];
 
 extern s32 hob_inst_find_node_by_name(void *, const char *, void *);
 extern void TowCable_Reset(void);
@@ -93,18 +93,18 @@ extern void Camera_UpdateCraft(s32, f32, f32, CraftOrient *, f32, f32);
 extern f32 Craft_Fly(CraftVars *, f32);
 
 void craft_cfg_init_gian(void *arg0, s32 arg1, s16 arg2) {
-    extern Craft2A0 D_8012898c[];
+    extern Craft2A0 g_PlayerCraftVars[];
 
     f32 var_f0;
     u8 *temp_s0;
 
-    temp_s0 = (u8 *)&D_8012898c[arg1];
+    temp_s0 = (u8 *)&g_PlayerCraftVars[arg1];
     *(s16 *)(temp_s0 + 0x180) = arg2;
     *(s32 *)arg0 = arg1;
     *(s16 *)(temp_s0 + 0xB4) = 4;
     Craft_InitSpeed(temp_s0);
     var_f0 = 150.0f;
-    if (D_80121710.f18 & 0x40) {
+    if (g_GameInfo.f18 & 0x40) {
         var_f0 = 40.0f;
     }
     *(f32 *)(temp_s0 + 0xC0) = var_f0;
@@ -145,20 +145,20 @@ void craft_cfg_init_gian(void *arg0, s32 arg1, s16 arg2) {
     *(f32 *)(temp_s0 + 0x164) = 0.137f;
     *(s32 *)(temp_s0 + 0x168) = 0;
     *(s32 *)(temp_s0 + 0x174) = 0;
-    D_80121710.fC[arg1] &= ~0x01000000;
+    g_GameInfo.fC[arg1] &= ~0x01000000;
     *(s32 *)((s8 *)arg0 + 4) = 0;
     *(s32 *)((s8 *)arg0 + 8) = 0;
-    *(s32 *)((s8 *)arg0 + 0xC) = hob_inst_find_node_by_name(*(void **)temp_s0, ovl0_D_800961b0, (u8 *)arg0 + 0x1C);
-    *(s32 *)((s8 *)arg0 + 0x10) = hob_inst_find_node_by_name(*(void **)temp_s0, ovl0_D_800961bc, (u8 *)arg0 + 0x20);
-    *(s32 *)((s8 *)arg0 + 0x14) = hob_inst_find_node_by_name(*(void **)temp_s0, ovl0_D_800961c8, (u8 *)arg0 + 0x24);
-    *(s32 *)((s8 *)arg0 + 0x18) = hob_inst_find_node_by_name(*(void **)temp_s0, ovl0_D_800961d4, (u8 *)arg0 + 0x28);
+    *(s32 *)((s8 *)arg0 + 0xC) = hob_inst_find_node_by_name(*(void **)temp_s0, k_speeder_node_botrns_l, (u8 *)arg0 + 0x1C);
+    *(s32 *)((s8 *)arg0 + 0x10) = hob_inst_find_node_by_name(*(void **)temp_s0, k_speeder_node_botrns_r, (u8 *)arg0 + 0x20);
+    *(s32 *)((s8 *)arg0 + 0x14) = hob_inst_find_node_by_name(*(void **)temp_s0, k_speeder_node_uptrns_l, (u8 *)arg0 + 0x24);
+    *(s32 *)((s8 *)arg0 + 0x18) = hob_inst_find_node_by_name(*(void **)temp_s0, k_speeder_node_uptrns_r, (u8 *)arg0 + 0x28);
     *(s32 *)(temp_s0 + 0x194) = 4;
     TowCable_Reset();
     *(u8 *)((s8 *)arg0 + 0x2F) = 0xFF;
     *(s8 *)((s8 *)arg0 + 0x2C) = 0;
     *(u8 *)((s8 *)arg0 + 0x2D) = 0;
     *(s8 *)((s8 *)arg0 + 0x11C) = 0;
-    D_80092c8c = 0;
+    g_CameraTracking = 0;
     *(u16 *)((s8 *)arg0 + 0x10C) = 0xFFFF;
 }
 
@@ -191,30 +191,30 @@ static __inline__ void stub_engine(f32 max_s, f32 min_s, f32 cur_s) {
 }
 
 static __inline__ void call_47084(SpeederVars *v, f32 d, f32 dt) {
-    extern CraftVars D_8012898c[];
+    extern CraftVars g_PlayerCraftVars[];
 
     s32 p = v->slow;
     f32 s = p ? 0.75f : 1.0f;
-    Camera_UpdateCraft(v->player, d, d, &((CraftOrient *)((u8 *)D_8012898c + 0x250))[p = v->player], s, dt);
+    Camera_UpdateCraft(v->player, d, d, &((CraftOrient *)((u8 *)g_PlayerCraftVars + 0x250))[p = v->player], s, dt);
 }
 
 #define MIN_SPD ((vars->slow == 0) ? 1.875f : 0.9375f)
 #define CRU_SPD ((vars->slow == 0) ? 2.625f : 1.3125f)
 #define MAX_SPD ((vars->slow == 0) ? 3.5625f : 1.78125f)
 void Speeder_Control(SpeederVars *vars, f32 dt) {
-    extern CraftVars D_8012898c[];
+    extern CraftVars g_PlayerCraftVars[];
 
-    CraftVars *cv = &D_8012898c[vars->player];
+    CraftVars *cv = &g_PlayerCraftVars[vars->player];
     u8 rightWingUp = 0;
 
-    if (*(u16 *)(((u8 *)D_8012898c + 0x180) + cv->ownerIdx * (s32)sizeof(CraftVars)) & 1) {
+    if (*(u16 *)(((u8 *)g_PlayerCraftVars + 0x180) + cv->ownerIdx * (s32)sizeof(CraftVars)) & 1) {
         Vec3f right;
         Vec3f up;
         f32 target = cv->targetSpeed;
 
-        right.x = ((CraftOrient *)((u8 *)D_8012898c + 0x250))[cv->ownerIdx].m[0];
-        right.y = ((CraftOrient *)((u8 *)D_8012898c + 0x250))[cv->ownerIdx].m[3];
-        right.z = ((CraftOrient *)((u8 *)D_8012898c + 0x250))[cv->ownerIdx].m[6];
+        right.x = ((CraftOrient *)((u8 *)g_PlayerCraftVars + 0x250))[cv->ownerIdx].m[0];
+        right.y = ((CraftOrient *)((u8 *)g_PlayerCraftVars + 0x250))[cv->ownerIdx].m[3];
+        right.z = ((CraftOrient *)((u8 *)g_PlayerCraftVars + 0x250))[cv->ownerIdx].m[6];
         up.x = 0.0f;
         up.y = -1.0f;
         up.z = 0.0f;
@@ -223,13 +223,13 @@ void Speeder_Control(SpeederVars *vars, f32 dt) {
         }
         cv->yawGain = 35.0f;
 
-        if (D_80121758[vars->player].cur & ovl0_D_800fda08[vars->player].brakeLMask) {
+        if (g_PadStates[vars->player].cur & g_CtrlBindings[vars->player].brakeLMask) {
             target = MIN_SPD + (CRU_SPD - MIN_SPD) / 3.0f;
             vars->brakeT[0] += dt;
             if (vars->brakeT[0] > 0.5f) {
                 vars->brakeT[0] = 0.5f;
             }
-            if (rightWingUp && !(D_80121758[vars->player].cur & ovl0_D_800fda08[vars->player].brakeRMask)) {
+            if (rightWingUp && !(g_PadStates[vars->player].cur & g_CtrlBindings[vars->player].brakeRMask)) {
                 cv->yawGain = 60.0f;
             }
         } else {
@@ -240,13 +240,13 @@ void Speeder_Control(SpeederVars *vars, f32 dt) {
             cv->yawGain = 35.0f;
         }
 
-        if (D_80121758[vars->player].cur & ovl0_D_800fda08[vars->player].brakeRMask) {
+        if (g_PadStates[vars->player].cur & g_CtrlBindings[vars->player].brakeRMask) {
             target = MIN_SPD + (CRU_SPD - MIN_SPD) / 3.0f;
             vars->brakeT[1] += dt;
             if (vars->brakeT[1] > 0.5f) {
                 vars->brakeT[1] = 0.5f;
             }
-            if (!rightWingUp && !(D_80121758[vars->player].cur & ovl0_D_800fda08[vars->player].brakeLMask)) {
+            if (!rightWingUp && !(g_PadStates[vars->player].cur & g_CtrlBindings[vars->player].brakeLMask)) {
                 cv->yawGain = 60.0f;
             }
         } else {
@@ -256,16 +256,16 @@ void Speeder_Control(SpeederVars *vars, f32 dt) {
             }
         }
 
-        if ((D_80121758[vars->player].cur & ovl0_D_800fda08[vars->player].brakeLMask) &&
-            (D_80121758[vars->player].cur & ovl0_D_800fda08[vars->player].brakeRMask)) {
+        if ((g_PadStates[vars->player].cur & g_CtrlBindings[vars->player].brakeLMask) &&
+            (g_PadStates[vars->player].cur & g_CtrlBindings[vars->player].brakeRMask)) {
             target = MIN_SPD;
         }
 
         Speeder_Flap(vars->partNode[0], vars->partInfo[0], (vars->brakeT[0] / 0.5f) * -90.0f);
         Speeder_Flap(vars->partNode[1], vars->partInfo[1], (vars->brakeT[1] / 0.5f) * -90.0f);
 
-        if (!(D_80121758[vars->player].cur & ovl0_D_800fda08[vars->player].lookMask)) {
-            f32 turn = ovl0_D_800fd9c8[vars->player].turn;
+        if (!(g_PadStates[vars->player].cur & g_CtrlBindings[vars->player].lookMask)) {
+            f32 turn = g_CtrlAxes[vars->player].turn;
             if (turn < 0.0f) {
                 turn = (1.0f - __cosf(-turn * 1.5707964f));
                 Speeder_Flap(vars->partNode[2], vars->partInfo[2], turn * 45.0f);
@@ -280,12 +280,12 @@ void Speeder_Control(SpeederVars *vars, f32 dt) {
             Speeder_Flap(vars->partNode[3], vars->partInfo[3], 0.0f);
         }
 
-        if (D_80121758[vars->player].cur & ovl0_D_800fda08[vars->player].boostMask) {
+        if (g_PadStates[vars->player].cur & g_CtrlBindings[vars->player].boostMask) {
             target = MAX_SPD;
         }
-        if (!(D_80121758[vars->player].cur & ovl0_D_800fda08[vars->player].brakeRMask) &&
-            !(D_80121758[vars->player].cur & ovl0_D_800fda08[vars->player].brakeLMask) &&
-            !(D_80121758[vars->player].cur & ovl0_D_800fda08[vars->player].boostMask)) {
+        if (!(g_PadStates[vars->player].cur & g_CtrlBindings[vars->player].brakeRMask) &&
+            !(g_PadStates[vars->player].cur & g_CtrlBindings[vars->player].brakeLMask) &&
+            !(g_PadStates[vars->player].cur & g_CtrlBindings[vars->player].boostMask)) {
             if (cv->speed < CRU_SPD) {
                 target = CRU_SPD;
             }

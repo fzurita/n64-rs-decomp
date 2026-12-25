@@ -1,10 +1,10 @@
 /* Merged Pure-C TU: ovl0/levels/nonnah (23 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
-extern s32 ovl0_D_800fd2b4;
-extern s32 ovl0_D_800fd2b8;
-extern s32 ovl0_D_800fd2bc;
-extern s32 ovl0_D_800fd2b0;
+extern s32 g_nonnah_site1_cutscene_done;
+extern s32 g_nonnah_site2_cutscene_done;
+extern s32 g_nonnah_site3_cutscene_done;
+extern s32 k_nonnah_nop_actor_name;
 extern s32 Script_AddEvent();
 extern s32 Script_SetVar70406c(f32);
 extern s32 Script_SetFlags(void *, s32);
@@ -43,9 +43,9 @@ s32 Mission_Nonnah_Init(void) {
     extern s32 Script_SetFlag();
     extern s32 Script_SetObjectiveBit();
 
-    ovl0_D_800fd2b4 = 0;
-    ovl0_D_800fd2b8 = 0;
-    ovl0_D_800fd2bc = 0;
+    g_nonnah_site1_cutscene_done = 0;
+    g_nonnah_site2_cutscene_done = 0;
+    g_nonnah_site3_cutscene_done = 0;
     Script_SetVar70406c(7.5f);
     Script_SetFlag(0x20, 1);
     Script_AddEvent(&Mission_Nonnah_OnShuttleUnderFire, 0, 0, 0x3D, 1);
@@ -156,25 +156,25 @@ s32 Mission_Nonnah_Update(void) {
             Script_SetFlag(0x3C, 1);
         }
     }
-    if (Script_GetFlag(0x63) == 1 && Script_GetFlag(1) == 1 && ovl0_D_800fd2b4 == 0) {
-        ovl0_D_800fd2b4 = 1;
+    if (Script_GetFlag(0x63) == 1 && Script_GetFlag(1) == 1 && g_nonnah_site1_cutscene_done == 0) {
+        g_nonnah_site1_cutscene_done = 1;
         Script_PlayCutscene("Camera_01");
         Script_SetBonusBit(2);
-        Script_SetFlags(&ovl0_D_800fd2b0, 0);
+        Script_SetFlags(&k_nonnah_nop_actor_name, 0);
         Script_QueueBoxSong(s_musicrng, 0);
     }
-    if (Script_GetFlag(0x63) == 1 && Script_GetFlag(2) == 1 && ovl0_D_800fd2b8 == 0) {
-        ovl0_D_800fd2b8 = 1;
+    if (Script_GetFlag(0x63) == 1 && Script_GetFlag(2) == 1 && g_nonnah_site2_cutscene_done == 0) {
+        g_nonnah_site2_cutscene_done = 1;
         Script_PlayCutscene("Camera_02");
         Script_SetBonusBit(2);
-        Script_SetFlags(&ovl0_D_800fd2b0, 0);
+        Script_SetFlags(&k_nonnah_nop_actor_name, 0);
         Script_QueueBoxSong(s_musicrng, 0);
     }
-    if (Script_GetFlag(0x63) == 1 && Script_GetFlag(3) == 1 && ovl0_D_800fd2bc == 0) {
-        ovl0_D_800fd2bc = 1;
+    if (Script_GetFlag(0x63) == 1 && Script_GetFlag(3) == 1 && g_nonnah_site3_cutscene_done == 0) {
+        g_nonnah_site3_cutscene_done = 1;
         Script_PlayCutscene("Camera_03");
         Script_SetBonusBit(2);
-        Script_SetFlags(&ovl0_D_800fd2b0, 0);
+        Script_SetFlags(&k_nonnah_nop_actor_name, 0);
         Script_QueueBoxSong(s_musicrng, 0);
     }
     if (Script_GetFlag(0x1F) == 0 && Script_GetFlag(1) == 1 && Script_GetFlag(4) == 1 && Script_GetFlag(0x63) == 1) {

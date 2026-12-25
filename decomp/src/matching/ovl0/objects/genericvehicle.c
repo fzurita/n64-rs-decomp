@@ -143,8 +143,8 @@ typedef struct {
     u8 kind;
 } NoteMsg;
 
-extern u16 D_8012a130[];
-extern VehicleShadowDef ovl0_D_800fccc0[];
+extern u16 g_ObjListIds[];
+extern VehicleShadowDef g_VehicleShadowDefs[];
 
 extern double fabs(double);
 extern s32 Rand_Next(void);
@@ -301,11 +301,11 @@ s32 Vehicle_Handler(GameObj *obj, u16 msg, void *data) {
             genv->farTicks = 0;
             genv->hoverPhase = ((f32)(Rand_Next() & 0x7F) - 64.0f) / 64.064064f;
             genv->hoverRate = 1.0f;
-            genv->objNode = actor_list_add(D_8012a130[0xE], obj);
-            genv->targetNode = actor_list_add(D_8012a130[a->side == 1 ? 0x17 : (a->side == 0 ? 0x16 : 0x15)], obj);
-            genv->sideNode = actor_list_add(D_8012a130[a->side == 1 ? 7 : 9], obj);
+            genv->objNode = actor_list_add(g_ObjListIds[0xE], obj);
+            genv->targetNode = actor_list_add(g_ObjListIds[a->side == 1 ? 0x17 : (a->side == 0 ? 0x16 : 0x15)], obj);
+            genv->sideNode = actor_list_add(g_ObjListIds[a->side == 1 ? 7 : 9], obj);
             if (a->inRadarList != 0) {
-                genv->radarNode = actor_list_add(D_8012a130[a->side == 1 ? 0xD : 0xC], obj);
+                genv->radarNode = actor_list_add(g_ObjListIds[a->side == 1 ? 0xD : 0xC], obj);
             } else {
                 genv->radarNode = 0xFFFF;
             }
@@ -350,7 +350,7 @@ s32 Vehicle_Handler(GameObj *obj, u16 msg, void *data) {
                         break;
                 }
             }
-            sd = ovl0_D_800fccc0;
+            sd = g_VehicleShadowDefs;
             if (sd[genv->kind].enable != 0.0f) {
                 genv->shadow = shadow_mesh_alloc(sd[genv->kind].width * genv->scale, sd[genv->kind].length * genv->scale, sd[genv->kind].type);
                 genv->shadow->fadeHeight = sd[genv->kind].enable;
@@ -506,13 +506,13 @@ s32 Vehicle_Handler(GameObj *obj, u16 msg, void *data) {
                 case 8:
                     if (ai_get_hp(genv->ai) > 0) {
                         actor_list_remove(genv->targetNode, obj);
-                        genv->targetNode = actor_list_add(D_8012a130[note->f0 == 1 ? 0x17 : 0x16], obj);
+                        genv->targetNode = actor_list_add(g_ObjListIds[note->f0 == 1 ? 0x17 : 0x16], obj);
                         actor_list_remove(genv->sideNode, obj);
-                        genv->sideNode = actor_list_add(D_8012a130[note->f0 == 1 ? 7 : 9], obj);
+                        genv->sideNode = actor_list_add(g_ObjListIds[note->f0 == 1 ? 7 : 9], obj);
                         if (genv->radarNode != 0xFFFF) {
                             actor_list_remove(genv->radarNode, obj);
                             if (genv->actor->inRadarList != 0) {
-                                genv->radarNode = actor_list_add(D_8012a130[note->f0 == 1 ? 0xD : 0xC], obj);
+                                genv->radarNode = actor_list_add(g_ObjListIds[note->f0 == 1 ? 0xD : 0xC], obj);
                             }
                         }
                         Ai_SetMode(genv->ai, note->f0);

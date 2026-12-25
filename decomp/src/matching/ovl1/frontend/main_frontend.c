@@ -106,19 +106,19 @@ typedef struct {
     s32 flags[32];
 } Unk80121710_u8;
 
-extern AppDesc D_8002e4d0;
-extern ScreenMode ovl1_D_800be6c0[];
-extern u8 ovl1_D_800be814[];
-extern u16 ovl1_D_800c1740;
-extern AppDesc ovl1_D_800c1750;
-extern u8 D_8012170a;
-extern s32 D_80121748;
-extern s32 D_801288cc;
-extern u8 D_801216ff;
-extern u8 ovl1_D_800be81c[];
-extern u8 ovl1_D_800be848[];
-extern u8 D_80121705;
-extern s32 D_8012946c;
+extern AppDesc g_default_display_cfg;
+extern ScreenMode g_FrontendScreenModes[];
+extern u8 g_FrontendDemoLevelTable[];
+extern u16 g_FrontendState;
+extern AppDesc g_SavedAppDescriptor;
+extern u8 g_FrontendActive;
+extern s32 g_MissionStats;
+extern s32 g_data_drive;
+extern u8 g_HighestLevel;
+extern u8 g_FrontendDebugMenuView[];
+extern u8 g_FrontendDebugMenuViewMtx[];
+extern u8 g_FrontendUnlocked;
+extern s32 g_RenderFrameCount;
 
 extern s32 level_load_core_dispatch(void *, void *, void *);
 extern s32 drive_mount_load(void *);
@@ -172,173 +172,173 @@ u8 Frontend_SelectCraft(u8 *arg0, s32 arg1, s32 arg2);
 u8 Frontend_LevelToChapter(u8 arg0);
 
 void Frontend_Run(GameInfo *info, u8 state, s32 arg2) {
-    extern LevelInfo D_80092d20[];
-    extern Unk801216E0 D_801216e0;
-    extern GameInfo D_80121710;
+    extern LevelInfo g_LevelParams[];
+    extern Unk801216E0 g_GameState;
+    extern GameInfo g_GameInfo;
 
-    ovl1_D_800c1740 = state;
-    D_8012170a = 1;
-    c_memcpy(&ovl1_D_800c1750, &D_8002e4d0, 0x50);
+    g_FrontendState = state;
+    g_FrontendActive = 1;
+    c_memcpy(&g_SavedAppDescriptor, &g_default_display_cfg, 0x50);
     pad_button_states_reset();
     do {
         sndSilence();
         while (!sndIsIdle()) {
         }
-        D_8002e4d0.f12 = ovl1_D_800be6c0[ovl1_D_800c1740].f00;
-        D_8002e4d0.f14 = ovl1_D_800be6c0[ovl1_D_800c1740].f02;
-        D_8002e4d0.f16 = 0x10;
-        D_8002e4d0.f40 = ovl1_D_800be6c0[ovl1_D_800c1740].f04;
-        D_8002e4d0.f42 = ovl1_D_800be6c0[ovl1_D_800c1740].f06;
-        D_8002e4d0.f38 = ovl1_D_800be6c0[ovl1_D_800c1740].f10 << 10;
-        D_8002e4d0.f30 = ovl1_D_800be6c0[ovl1_D_800c1740].f12 << 10;
-        { u16 f14 = ovl1_D_800be6c0[ovl1_D_800c1740].f14;
-        D_8002e4d0.f34 = f14 << 10;
-        D_8002e4d0.f44 = ovl1_D_800be6c0[ovl1_D_800c1740].f16;
-        D_8002e4d0.f20 = ovl1_D_800be6c0[ovl1_D_800c1740].f08;
-        D_8002e4d0.f21 = ovl1_D_800be6c0[ovl1_D_800c1740].f09;
-        D_8002e4d0.f22 = ovl1_D_800be6c0[ovl1_D_800c1740].f0A;
-        D_8002e4d0.f1C = ovl1_D_800be6c0[ovl1_D_800c1740].f0C;
-        D_8002e4d0.f18 = ovl1_D_800be6c0[ovl1_D_800c1740].f18;
-        D_8002e4d0.f24 = ovl1_D_800be6c0[ovl1_D_800c1740].f0E;
-        D_8002e4d0.f3C = 0x400;
-        D_8002e4d0.f3E = 0x200;
-        D_8002e4d0.f19 = 0;
+        g_default_display_cfg.f12 = g_FrontendScreenModes[g_FrontendState].f00;
+        g_default_display_cfg.f14 = g_FrontendScreenModes[g_FrontendState].f02;
+        g_default_display_cfg.f16 = 0x10;
+        g_default_display_cfg.f40 = g_FrontendScreenModes[g_FrontendState].f04;
+        g_default_display_cfg.f42 = g_FrontendScreenModes[g_FrontendState].f06;
+        g_default_display_cfg.f38 = g_FrontendScreenModes[g_FrontendState].f10 << 10;
+        g_default_display_cfg.f30 = g_FrontendScreenModes[g_FrontendState].f12 << 10;
+        { u16 f14 = g_FrontendScreenModes[g_FrontendState].f14;
+        g_default_display_cfg.f34 = f14 << 10;
+        g_default_display_cfg.f44 = g_FrontendScreenModes[g_FrontendState].f16;
+        g_default_display_cfg.f20 = g_FrontendScreenModes[g_FrontendState].f08;
+        g_default_display_cfg.f21 = g_FrontendScreenModes[g_FrontendState].f09;
+        g_default_display_cfg.f22 = g_FrontendScreenModes[g_FrontendState].f0A;
+        g_default_display_cfg.f1C = g_FrontendScreenModes[g_FrontendState].f0C;
+        g_default_display_cfg.f18 = g_FrontendScreenModes[g_FrontendState].f18;
+        g_default_display_cfg.f24 = g_FrontendScreenModes[g_FrontendState].f0E;
+        g_default_display_cfg.f3C = 0x400;
+        g_default_display_cfg.f3E = 0x200;
+        g_default_display_cfg.f19 = 0;
         if (info->lowMem == 1) {
-            D_8002e4d0.f34 = f14 << 11;
+            g_default_display_cfg.f34 = f14 << 11;
         } }
-        level_load_core_dispatch(&D_8002e4d0.f10, &D_8002e4d0.f2C, &D_8002e4d0.f1C);
+        level_load_core_dispatch(&g_default_display_cfg.f10, &g_default_display_cfg.f2C, &g_default_display_cfg.f1C);
         ovl_heap_region_enable(1);
-        D_801288cc = drive_mount_load("data");
+        g_data_drive = drive_mount_load("data");
         sound_bank_init();
         TextRes_LoadGame("front_TXT");
         eeprom_async_task_start(6);
         Fade_Init();
-        switch (ovl1_D_800c1740) {
+        switch (g_FrontendState) {
         case 0:
             if (!Frontend_SelectCraft(info, 0, info->level)) {
-                ovl1_D_800c1740 = 1;
+                g_FrontendState = 1;
             } else {
             check_chapter:
                 if (Frontend_LevelToChapter(info->level) != 0xFF) {
-                    ovl1_D_800c1740 = 6;
+                    g_FrontendState = 6;
                 } else {
-                    ovl1_D_800c1740 = 0xB;
+                    g_FrontendState = 0xB;
                 }
             }
             break;
         case 1:
             if (!Frontend_SelectLevel(info, 0)) {
-                ovl1_D_800c1740 = 2;
+                g_FrontendState = 2;
             } else if (info->level == 0x10) {
-                D_80121710.craft = 7;
+                g_GameInfo.craft = 7;
                 goto check_chapter;
             } else {
-                ovl1_D_800c1740 = 0;
+                g_FrontendState = 0;
             }
             break;
         case 4:
             info->f02 = Frontend_DebugMenu(3, "CHOOSE DIFFICULTY:");
-            ovl1_D_800c1740 = 5;
+            g_FrontendState = 5;
             break;
         case 5:
             info->f05 = Frontend_DebugMenu(4, "CHOOSE CONTROLLER STYLE:");
-            ovl1_D_800c1740 = 0;
+            g_FrontendState = 0;
             break;
         case 2:
             Title_MainRun(0, arg2);
-            D_80121710.f24 = 0;
+            g_GameInfo.f24 = 0;
             if (arg2 == 0xB) {
-                ovl1_D_800c1740 = 0xC;
-            } else if (D_80121710.flags10 & 0x20) {
-                D_80121710.level = ovl1_D_800be814[D_80121710.demoIdx];
-                D_80121710.craft = D_80092d20[D_80121710.level].defaultCraft;
-                D_80121710.f02 = 0;
-                D_801216e0.f20 = 0;
-                ovl1_D_800c1740 = 0xC;
-            } else if (D_80121710.flags10 & 0x200) {
-                D_80121710.flags10 &= ~0x200;
-                D_801216e0.f20 = 0;
-                ovl1_D_800c1740 = 0xA;
-            } else if (D_80121710.flags18 & 0x200000) {
-                D_801216e0.f20 = 0;
-                ovl1_D_800c1740 = 8;
-            } else if (D_80121710.flags18 & 0x02000000) {
-                D_801216e0.f20 = 0;
-                ovl1_D_800c1740 = 0xC;
+                g_FrontendState = 0xC;
+            } else if (g_GameInfo.flags10 & 0x20) {
+                g_GameInfo.level = g_FrontendDemoLevelTable[g_GameInfo.demoIdx];
+                g_GameInfo.craft = g_LevelParams[g_GameInfo.level].defaultCraft;
+                g_GameInfo.f02 = 0;
+                g_GameState.f20 = 0;
+                g_FrontendState = 0xC;
+            } else if (g_GameInfo.flags10 & 0x200) {
+                g_GameInfo.flags10 &= ~0x200;
+                g_GameState.f20 = 0;
+                g_FrontendState = 0xA;
+            } else if (g_GameInfo.flags18 & 0x200000) {
+                g_GameState.f20 = 0;
+                g_FrontendState = 8;
+            } else if (g_GameInfo.flags18 & 0x02000000) {
+                g_GameState.f20 = 0;
+                g_FrontendState = 0xC;
             } else {
-                D_801216e0.f22 = 0;
-                D_801216e0.f20 = 0;
-                D_801216e0.f23 = 0;
-                ovl1_D_800c1740 = 1;
+                g_GameState.f22 = 0;
+                g_GameState.f20 = 0;
+                g_GameState.f23 = 0;
+                g_FrontendState = 1;
             }
             arg2 = 0;
             break;
         case 6:
             ui_hangar_viewer_run(0, Frontend_LevelToChapter(info->level));
-            ovl1_D_800c1740 = 0xB;
+            g_FrontendState = 0xB;
             break;
         case 3:
-            Title_Run(0, &D_80121748, info->level, arg2);
-            ovl1_D_800c1740 = 0xC;
+            Title_Run(0, &g_MissionStats, info->level, arg2);
+            g_FrontendState = 0xC;
             break;
         case 8:
             ui_credits_run(0);
-            ovl1_D_800c1740 = 0xC;
-            if (D_80121710.flags18 & 0x200000) {
-                D_80121710.flags18 &= ~0x200000;
-                ovl1_D_800c1740 = 2;
+            g_FrontendState = 0xC;
+            if (g_GameInfo.flags18 & 0x200000) {
+                g_GameInfo.flags18 &= ~0x200000;
+                g_FrontendState = 2;
             }
             break;
         case 9:
             ui_legal_screen_run(0);
-            ovl1_D_800c1740 = 0xC;
+            g_FrontendState = 0xC;
             break;
         case 7:
             info->f2D = Frontend_DebugMenu(5, "CHOOSE CUTSCENE TYPE:");
-            ovl1_D_800c1740 = 0xB;
+            g_FrontendState = 0xB;
             break;
         case 10:
             ui_jukebox_run(0);
-            ovl1_D_800c1740 = 2;
-            D_80121710.flags18 &= ~0x20;
-            if (D_80121710.flags10 & 0x400) {
-                ovl1_D_800c1740 = 0xC;
+            g_FrontendState = 2;
+            g_GameInfo.flags18 &= ~0x20;
+            if (g_GameInfo.flags10 & 0x400) {
+                g_FrontendState = 0xC;
             }
             break;
         }
         present_barrier_and_frame_record_drain();
         sound_bank_shutdown();
         string_table_free();
-        drive_mount_release(D_801288cc);
+        drive_mount_release(g_data_drive);
         eeprom_async_task_stop();
         ovl_heap_region_disable();
-    } while ((ovl1_D_800c1740 != 0xB) && (ovl1_D_800c1740 != 0xC));
+    } while ((g_FrontendState != 0xB) && (g_FrontendState != 0xC));
     info->weapon = Craft_GetSecondaryWeapon(info->level, info->craft, 0);
-    c_memcpy(&D_8002e4d0, &ovl1_D_800c1750, 0x50);
-    D_8012170a = 0;
+    c_memcpy(&g_default_display_cfg, &g_SavedAppDescriptor, 0x50);
+    g_FrontendActive = 0;
 }
 
 u8 Frontend_SelectLevel(u8 *arg0, s32 arg1) {
-    extern Unk80121710 D_80121710;
+    extern Unk80121710 g_GameInfo;
 
     u32 res;
     u32 maxLv;
     u32 startLv;
 
-    maxLv = D_801216ff;
+    maxLv = g_HighestLevel;
     if (maxLv >= 16) {
         maxLv = 15;
     }
-    if (D_80121710.f18 & 1) {
+    if (g_GameInfo.f18 & 1) {
         maxLv = 15;
     }
-    if ((D_80121710.f0C & 0x100000) || (D_80121710.f18 & 0x04000000)) {
+    if ((g_GameInfo.f0C & 0x100000) || (g_GameInfo.f18 & 0x04000000)) {
         maxLv = 16;
     }
-    if ((D_80121710.f0C & 0x200000) || (D_80121710.f18 & 0x08000000)) {
+    if ((g_GameInfo.f0C & 0x200000) || (g_GameInfo.f18 & 0x08000000)) {
         maxLv = 17;
     }
-    if ((D_80121710.f0C & 0x400000) || (D_80121710.f18 & 0x10000000)) {
+    if ((g_GameInfo.f0C & 0x400000) || (g_GameInfo.f18 & 0x10000000)) {
         maxLv = 18;
     }
     startLv = (arg0[0] > maxLv) ? maxLv : arg0[0];
@@ -356,7 +356,7 @@ u8 Frontend_SelectLevel(u8 *arg0, s32 arg1) {
 }
 
 u32 Frontend_DebugMenu(u8 mode, void *unused1) {
-    extern u8 D_80121710;
+    extern u8 g_GameInfo;
 
     char *items[32];
     char line[128];
@@ -368,7 +368,7 @@ u32 Frontend_DebugMenu(u8 mode, void *unused1) {
     u32 i;
 
 
-    hal_MtxIdentity(ovl1_D_800be848);
+    hal_MtxIdentity(g_FrontendDebugMenuViewMtx);
     switch (mode) {
     case 1:
         count = 0x12;
@@ -387,7 +387,7 @@ u32 Frontend_DebugMenu(u8 mode, void *unused1) {
         for (i = 0; i <= count; i++) {
             items[i] = string_table_get(i + 0x14);
         }
-        sel = Frontend_ReturnZero(D_80121710);
+        sel = Frontend_ReturnZero(g_GameInfo);
         break;
     case 4:
         count = 3;
@@ -417,7 +417,7 @@ u32 Frontend_DebugMenu(u8 mode, void *unused1) {
             }
         }
         if (mode == 3) {
-            sprintf(note, "\nNOTE: HARDWIRED DIFFICULTY FOR\n      %s\n      IS %s", string_table_get(D_80121710), string_table_get(Frontend_ReturnZero(D_80121710) + 0x14));
+            sprintf(note, "\nNOTE: HARDWIRED DIFFICULTY FOR\n      %s\n      IS %s", string_table_get(g_GameInfo), string_table_get(Frontend_ReturnZero(g_GameInfo) + 0x14));
         }
 
         if (Input_GetMenuKeys(0) & 0x200800) {
@@ -429,7 +429,7 @@ u32 Frontend_DebugMenu(u8 mode, void *unused1) {
         if (Input_GetMenuKeys(0) & 0x5000) {
             break;
         }
-        dl_segment_begin(ovl1_D_800be81c);
+        dl_segment_begin(g_FrontendDebugMenuView);
         dl_frame_seal();
         frame_post_seal_gc();
     }
@@ -439,31 +439,31 @@ u32 Frontend_DebugMenu(u8 mode, void *unused1) {
 }
 
 s32 Level_GetCraftMask(u32 arg0) {
-    extern s32 D_80092d20[];
-    extern Unk801216e0 D_801216e0;
-    extern Unk80121710 D_80121710;
+    extern s32 g_LevelParams[];
+    extern Unk801216e0 g_GameState;
+    extern Unk80121710 g_GameInfo;
 
-    s32 mask = 1 << D_80092d20[arg0];
+    s32 mask = 1 << g_LevelParams[arg0];
 
-    if ((D_801216e0.f1F >= 5) && (arg0 < D_801216e0.f1F) && (mask & 0xD)) {
+    if ((g_GameState.f1F >= 5) && (arg0 < g_GameState.f1F) && (mask & 0xD)) {
         mask |= 4;
     }
-    if ((D_801216e0.f1F >= 10) && (arg0 < D_801216e0.f1F) && (mask & 0xD)) {
+    if ((g_GameState.f1F >= 10) && (arg0 < g_GameState.f1F) && (mask & 0xD)) {
         mask |= 8;
     }
-    if ((D_801216e0.f1F >= 15) && (arg0 < D_801216e0.f1F) && (mask & 0xD)) {
+    if ((g_GameState.f1F >= 15) && (arg0 < g_GameState.f1F) && (mask & 0xD)) {
         mask |= 1;
     }
-    if (D_80121710.f0C & 0x80000) {
+    if (g_GameInfo.f0C & 0x80000) {
         mask |= 0x7F;
     }
-    if ((D_80121710.f18 & 4) || (D_80121710.f0C & 0x20000)) {
+    if ((g_GameInfo.f18 & 4) || (g_GameInfo.f0C & 0x20000)) {
         mask |= 0x20;
     }
-    if ((D_80121710.f18 & 8) || (D_80121710.f0C & 0x40000)) {
+    if ((g_GameInfo.f18 & 8) || (g_GameInfo.f0C & 0x40000)) {
         mask |= 0x40;
     }
-    if (arg0 < D_801216ff) {
+    if (arg0 < g_HighestLevel) {
         mask |= 0x100;
     }
     if (arg0 == 0xA) {
@@ -486,21 +486,21 @@ s32 Level_GetCraftMask(u32 arg0) {
 }
 
 s32 Level_GetCraftMaskBasic(s32 arg0) {
-    extern s32 D_80092d20[];
-    extern Unk80121710 D_80121710;
+    extern s32 g_LevelParams[];
+    extern Unk80121710 g_GameInfo;
 
-    s32 mask = 1 << D_80092d20[arg0];
+    s32 mask = 1 << g_LevelParams[arg0];
 
     if (mask & 0xD) {
         mask |= 0xD;
     }
-    if (D_80121710.f0C & 0x80000) {
+    if (g_GameInfo.f0C & 0x80000) {
         mask |= 0x7F;
     }
-    if ((D_80121710.f18 & 4) || (D_80121710.f0C & 0x20000)) {
+    if ((g_GameInfo.f18 & 4) || (g_GameInfo.f0C & 0x20000)) {
         mask |= 0x20;
     }
-    if ((D_80121710.f18 & 8) || (D_80121710.f0C & 0x40000)) {
+    if ((g_GameInfo.f18 & 8) || (g_GameInfo.f0C & 0x40000)) {
         mask |= 0x40;
     }
     if (mask & 1) {
@@ -526,7 +526,7 @@ s32 Level_GetCraftMaskBasic(s32 arg0) {
 }
 
 void Medals_UpdateCheatUnlocks(u8 *arg0) {
-    extern Unk80121710_u5 D_80121710;
+    extern Unk80121710_u5 g_GameInfo;
 
     u8 i;
     u8 unlocked = 0;
@@ -546,24 +546,24 @@ void Medals_UpdateCheatUnlocks(u8 *arg0) {
         }
     }
     if (bronze == 1) {
-        if (!(D_80121710.f0C & 0x100000)) {
+        if (!(g_GameInfo.f0C & 0x100000)) {
             unlocked = 1;
         }
-        D_80121710.f0C |= 0x100000;
+        g_GameInfo.f0C |= 0x100000;
     }
     if (silver == 1) {
-        if (!(D_80121710.f0C & 0x200000)) {
+        if (!(g_GameInfo.f0C & 0x200000)) {
             unlocked = 1;
         }
-        D_80121710.f0C |= 0x200000;
+        g_GameInfo.f0C |= 0x200000;
     }
     if (gold == 1) {
-        if (!(D_80121710.f0C & 0x400000)) {
+        if (!(g_GameInfo.f0C & 0x400000)) {
             unlocked = 1;
         }
-        D_80121710.f0C |= 0x400000;
+        g_GameInfo.f0C |= 0x400000;
     }
-    D_80121705 = unlocked;
+    g_FrontendUnlocked = unlocked;
 
     bronze = 1;
     silver = 1;
@@ -580,13 +580,13 @@ void Medals_UpdateCheatUnlocks(u8 *arg0) {
         }
     }
     if (bronze == 1) {
-        D_80121710.f0C |= 0x20000;
+        g_GameInfo.f0C |= 0x20000;
     }
     if (silver == 1) {
-        D_80121710.f0C |= 0x40000;
+        g_GameInfo.f0C |= 0x40000;
     }
     if (gold == 1) {
-        D_80121710.f0C |= 0x80000;
+        g_GameInfo.f0C |= 0x80000;
     }
 }
 
@@ -597,7 +597,7 @@ f32 frame_timer_step_dt(void) {
 
     sample_frame_time_ratios(&sp10);
     dt = sp10.f20;
-    D_8012946c += 1;
+    g_RenderFrameCount += 1;
     rem = float_fmod_wrap(dt, sp10.f1C);
     if (rem > 0.0f) {
         if ((rem / sp10.f1C) < 0.5f) {
@@ -620,7 +620,7 @@ s32 Frontend_ReturnZero(s32 unused0) {
 }
 
 s32 Craft_GetSecondaryWeapon(u8 arg0, u8 arg1, u8 arg2) {
-    extern Unk80121710_u8 D_80121710;
+    extern Unk80121710_u8 g_GameInfo;
 
     s32 var_a3;
 
@@ -656,16 +656,16 @@ s32 Craft_GetSecondaryWeapon(u8 arg0, u8 arg1, u8 arg2) {
         }
     }
     if (var_a3 == 2) {
-        if (D_80121710.flags[arg2] & 0x800) {
+        if (g_GameInfo.flags[arg2] & 0x800) {
             var_a3 = 3;
         }
     }
     if (var_a3 == 5) {
-        if (D_80121710.flags[arg2] & 0x2000) {
+        if (g_GameInfo.flags[arg2] & 0x2000) {
             var_a3 = 8;
         }
     }
-    if ((var_a3 == 7) && (D_80121710.flags[arg2] & 0x4000)) {
+    if ((var_a3 == 7) && (g_GameInfo.flags[arg2] & 0x4000)) {
         var_a3 = 9;
     }
     return var_a3;
@@ -682,11 +682,11 @@ s32 Frontend_GetLastBiography(void) {
 }
 
 u8 Frontend_SelectCraft(u8 *arg0, s32 arg1, s32 arg2) {
-    extern s32 D_80092d20[];
+    extern s32 g_LevelParams[];
 
     u32 res;
 
-    Hangar_Init(arg1, (u8)D_80092d20[arg2], Level_GetCraftMask(arg2), arg2);
+    Hangar_Init(arg1, (u8)g_LevelParams[arg2], Level_GetCraftMask(arg2), arg2);
     do {
         res = Hangar_Run(arg2);
     } while (res == 0xFFFFFF);

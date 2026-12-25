@@ -21,28 +21,28 @@ typedef struct {
     s32 timer2;
 } Player_8004cdf0;
 extern void hal_MtxIdentity(void *);
-extern u8 D_801288c4;
-extern Player_8004cdf0 D_80128988[1];
-extern u8 D_80129408;
-extern u8 D_80129409;
-extern u8 D_80129460;
-extern u8 D_801294f4;
-extern u8 D_801294f5;
-extern u8 D_801294f7;
+extern u8 g_PauseActive;
+extern Player_8004cdf0 g_Players[1];
+extern u8 g_PlayerDying;
+extern u8 g_OpkgResetFlag;
+extern u8 g_LoopResetFlag;
+extern u8 g_LoopStateResetFlagB;
+extern u8 g_PauseRequested;
+extern u8 g_LoopStateResetFlagA;
 void GameLoop_ResetPlayerState(void) {
     s32 i;
     for (i = 0; i < 1; i++) {
-        hal_MtxIdentity(D_80128988[i].orient);
-        D_80128988[i].active = 0;
-        D_80128988[i].timer = 0;
-        D_80128988[i].timer2 = 0;
+        hal_MtxIdentity(g_Players[i].orient);
+        g_Players[i].active = 0;
+        g_Players[i].timer = 0;
+        g_Players[i].timer2 = 0;
     }
-    D_80128988[0].active = 1;
-    D_801288c4 = 0;
-    D_80129460 = 0;
-    D_801294f5 = 0;
-    D_80129408 = 0;
-    D_80129409 = 0;
-    D_801294f7 = 0;
-    D_801294f4 = 0;
+    g_Players[0].active = 1;
+    g_PauseActive = 0;
+    g_LoopResetFlag = 0;
+    g_PauseRequested = 0;
+    g_PlayerDying = 0;
+    g_OpkgResetFlag = 0;
+    g_LoopStateResetFlagA = 0;
+    g_LoopStateResetFlagB = 0;
 }

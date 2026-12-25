@@ -304,16 +304,16 @@ typedef struct {
     u8 level;
 } MissionInfo;
 
-extern s32 D_80092d90;
-extern f32 D_80092db0[];
-extern s32 D_80121740;
-extern Color4 D_801279e8;
-extern u8 D_80121708;
-extern u8 D_80121709;
-extern MissionInfo D_80121710;
-extern u8 D_80121733;
-extern TerrainInfo D_80127990;
-extern ViewCam *D_801298ec;
+extern s32 k_cloud_quad_verts;
+extern f32 k_cloud_layer_tilt_angles[];
+extern s32 g_CurrentLevelId;
+extern Color4 g_WorldFogColor;
+extern u8 g_MedalCutscene;
+extern u8 g_InFrontend;
+extern MissionInfo g_GameInfo;
+extern u8 g_ExpansionPakPresent;
+extern TerrainInfo world_hmap;
+extern ViewCam *g_ViewCamera;
 
 extern u16 *tex_load_pack(const char *, void *, void *, s32, s32);
 extern s16 Rand_Next(void);
@@ -391,7 +391,7 @@ void Sky_LoadClouds(SkyVars *arg0) {
         cv->objs[i].numVerts = 4;
         cv->objs[i].lights = NULL;
         cv->objs[i].prims = NULL;
-        cv->objs[i].verts = &D_80092d90;
+        cv->objs[i].verts = &k_cloud_quad_verts;
         cv->objs[i].normals = NULL;
         node_pending_pair_clear(&cv->objs[i]);
         cv->freeNodes[i] = (u8)i;
@@ -410,7 +410,7 @@ void Sky_LoadClouds(SkyVars *arg0) {
         cv->shapes[i].numVerts = 4;
         cv->shapes[i].lights = NULL;
         cv->shapes[i].prims = &cv->meshes[i];
-        cv->shapes[i].verts = &D_80092d90;
+        cv->shapes[i].verts = &k_cloud_quad_verts;
         cv->shapes[i].normals = NULL;
         node_pending_pair_clear(&cv->shapes[i]);
         cv->meshes[i].prev = NULL;
@@ -543,7 +543,7 @@ void Sky_DrawClouds(HalNode_u1 **arg0, void *arg1, SkyVars_u1 *arg2, ObjFrame *a
             axis.x = dir.z;
             axis.y = 0.0f;
             axis.z = -dir.x;
-            quat_from_unit_axis_angle(&q, &axis, D_80092db0[l] * tilt);
+            quat_from_unit_axis_angle(&q, &axis, k_cloud_layer_tilt_angles[l] * tilt);
             quat_to_matrix_convert(&q, &lean);
             vec3_add_inplace(&lean, arg3->pos.x, arg3->pos.y, arg3->pos.z);
         } else {
@@ -697,7 +697,7 @@ void sky_dome_build_octants(SkyVars_u2 *arg0) {
             }
         } else {
             SkyVert *v;
-            if (D_80121740 != 10) {
+            if (g_CurrentLevelId != 10) {
                 arg0->mesh[i].polys = (u32 *)&arg0->strips[n];
                 arg0->mesh[i].numPolys = count[i];
                 v = arg0->stripVerts[n];
@@ -710,8 +710,8 @@ void sky_dome_build_octants(SkyVars_u2 *arg0) {
                     ((SkyQuad *)poly)->word1 = 0x090C5000;
                     ((SkyQuad *)poly)->flags |= 0x80;
                     ((SkyQuad *)poly)->material = 0;
-                    ((SkyQuad *)poly)->rgba[0] = D_801279e8;
-                    ((SkyQuad *)poly)->rgba[1] = D_801279e8;
+                    ((SkyQuad *)poly)->rgba[0] = g_WorldFogColor;
+                    ((SkyQuad *)poly)->rgba[1] = g_WorldFogColor;
                     ((SkyQuad *)poly)->rgba[2] = horizonColor;
                     ((SkyQuad *)poly)->rgba[3] = horizonColor;
                     ((SkyQuad *)poly)->v[0] = j * 4 + 3;
@@ -962,8 +962,8 @@ static __inline__ void setup_sun(Vec3f *out, f32 div, f32 rx, f32 ry, f32 rz) {
 
     Vec3f dir;
     Matrix mtx;
-    dir.x = -D_80127990.lightInfo->dir.x;
-    dir.z = -D_80127990.lightInfo->dir.z;
+    dir.x = -world_hmap.lightInfo->dir.x;
+    dir.z = -world_hmap.lightInfo->dir.z;
     if (dir.x == 0.0f) {
         dir.x = 1.0f;
     }
@@ -989,12 +989,12 @@ s32 sky_weather_actor_handler(GameObj *arg0, u16 arg1, void *arg2) {
         char buf[40];
         sv = (SkyVars_u5 *)heap_alloc(sizeof(SkyVars_u5), 0);
         arg0->data = sv;
-        i = D_80121710.level;
-        if (D_80121709 != 0) {
+        i = g_GameInfo.level;
+        if (g_InFrontend != 0) {
             if (i == 0x13) {
                 i = 0;
             }
-            if (D_80121708 != 0) {
+            if (g_MedalCutscene != 0) {
                 i = 0x11;
             }
         }
@@ -1016,7 +1016,7 @@ s32 sky_weather_actor_handler(GameObj *arg0, u16 arg1, void *arg2) {
         hob_model_load(buf, NULL, (level_config_get_flag(0) != 0) * 2, 0);
         sv->inst = hob_inst_create("sky");
         sky_dome_build_octants(sv);
-        if (D_80121709 != 0 && D_80121708 != 0) {
+        if (g_InFrontend != 0 && g_MedalCutscene != 0) {
             sv->heightOfs = 7.0f;
             sv->heightDiv = 1.5f;
         } else {
@@ -1026,13 +1026,13 @@ s32 sky_weather_actor_handler(GameObj *arg0, u16 arg1, void *arg2) {
         sv->unk_00 = 0;
         sv->numMoons = 0;
         sv->clouds = NULL;
-        switch (D_80121740) {
+        switch (g_CurrentLevelId) {
         case 10:
             Sky_LoadClouds(sv);
             break;
         case 5: {
             const char *pkg;
-            if (D_80121733 != 0 || D_80121709 != 0) {
+            if (g_ExpansionPakPresent != 0 || g_InFrontend != 0) {
                 pkg = "gnrc_stuff/1ade_moon";
             } else {
                 pkg = "gnrc_stuff/jade_moon";
@@ -1067,7 +1067,7 @@ s32 sky_weather_actor_handler(GameObj *arg0, u16 arg1, void *arg2) {
             sv->numMoons = 1;
             break;
         }
-        sv->lightDir = D_80127990.lightInfo->dir;
+        sv->lightDir = world_hmap.lightInfo->dir;
         sv->unk_F10 = 0;
         break;
     }
@@ -1086,7 +1086,7 @@ s32 sky_weather_actor_handler(GameObj *arg0, u16 arg1, void *arg2) {
         DrawMsgArgs_u5 *msg = (DrawMsgArgs_u5 *)arg2;
         Vec3f centre;
         ObjFrame_u5 cam;
-        matrix_scatter_copy_orthonormalize(&cam, &D_801298ec->view);
+        matrix_scatter_copy_orthonormalize(&cam, &g_ViewCamera->view);
         if (sv->inst != NULL) {
             HalNode_u5_2 *node;
             sv->domeScale = 18.0f;
@@ -1105,7 +1105,7 @@ s32 sky_weather_actor_handler(GameObj *arg0, u16 arg1, void *arg2) {
                 moon.fwd.x = -(moon.pos.x - cam.pos.x);
                 moon.fwd.y = -(moon.pos.y - cam.pos.y);
                 moon.fwd.z = -(moon.pos.z - cam.pos.z);
-                if (D_80121740 == 0) {
+                if (g_CurrentLevelId == 0) {
                     moon.up.x = cam.up.x;
                     moon.up.y = cam.up.y;
                     moon.up.z = cam.up.z;
@@ -1130,7 +1130,7 @@ s32 sky_weather_actor_handler(GameObj *arg0, u16 arg1, void *arg2) {
             hal_MtxSetScale(&node->local, sv->domeScale, sv->domeScale, sv->domeScale);
             vec3_add_inplace(&node->local, centre.x, centre.y, centre.z);
             Sky_SunAngle(&cam, sv);
-            if (D_80121740 != 10) {
+            if (g_CurrentLevelId != 10) {
                 Sky_AddClearRects(msg, sv, &cam);
             }
             node->next = *msg->drawList;

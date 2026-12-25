@@ -60,7 +60,7 @@ typedef struct AsysSlot {
 
 extern AsysSlot g_asysSlots[ASYS_MAX];
 extern HalMatrix **g_asysFlatPtr;
-extern s32 D_8012b7e0;
+extern s32 g_asysFlatPtr_raw;
 
 extern void *gsys_malloc(u32 size, u32 flags);
 extern void gsys_free(void *ptr);
@@ -161,8 +161,8 @@ void asys_FlattenNodes(void *arg0) {
     void *temp_a0;
     void *temp_a0_2;
 
-    temp_v0 = D_8012b7e0;
-    D_8012b7e0 = temp_v0 + 4;
+    temp_v0 = g_asysFlatPtr_raw;
+    g_asysFlatPtr_raw = temp_v0 + 4;
     (*(s32 *)(temp_v0)) = (s32) ((unsigned char *)(arg0) + 0x1C);
     temp_a0 = (*(s32 **)((s8 *)(arg0) + (0xC)));
     if (temp_a0 != NULL) {

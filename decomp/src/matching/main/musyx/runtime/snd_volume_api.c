@@ -12,8 +12,8 @@ extern SYNTH_INFO_N64 synth_global_info_block;
 extern u8 sndActive;
 extern SAL_HOOKS_N64 msx_hw_hooks;
 extern s32 msx_hw_hooks_transAddr;
-extern u8 D_80095660;
-extern u8 D_80138f11;
+extern u8 g_musyx_snd_active;
+extern u8 g_sndMonoOutput;
 
 extern void hwResetVoice(u16 v, u32 z);
 extern void hwAddVoiceToStudio(u8, u8);
@@ -95,7 +95,7 @@ void sndSetActive(void) {
 }
 
 void sndVolume(s32 arg0, s32 arg1, s32 arg2) {
-    if (D_80095660 != 0) {
+    if (g_musyx_snd_active != 0) {
         hwDisableIrq();
         synthVolume(arg0 & 0xFF, arg1 & 0xFFFF, arg2 & 0xFF, 0, 0);
         hwEnableIrq();
@@ -103,7 +103,7 @@ void sndVolume(s32 arg0, s32 arg1, s32 arg2) {
 }
 
 void sndMasterVolume(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    if (D_80095660 != 0) {
+    if (g_musyx_snd_active != 0) {
         hwDisableIrq();
         if (arg2 & 0xFF) {
             synthVolume(arg0 & 0xFF, arg1 & 0xFFFF, 0x15, 0, 0);
@@ -116,11 +116,11 @@ void sndMasterVolume(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 }
 
 void sndOutputMode(u8 arg0) {
-    D_80138f11 = arg0;
+    g_sndMonoOutput = arg0;
 }
 
 void sndPauseVolume(s32 arg0, s32 arg1, s32 arg2) {
-    if (D_80095660 != 0) {
+    if (g_musyx_snd_active != 0) {
         hwDisableIrq();
         synthPauseVolume(arg0 & 0xFF, arg1 & 0xFFFF, arg2 & 0xFF);
         hwEnableIrq();
@@ -128,7 +128,7 @@ void sndPauseVolume(s32 arg0, s32 arg1, s32 arg2) {
 }
 
 void sndSilence(void) {
-    if (D_80095660 != 0) {
+    if (g_musyx_snd_active != 0) {
         hwDisableIrq();
         seqKillAllInstances();
         streamKillAll();

@@ -250,9 +250,9 @@ typedef struct { void *ptr; u16 unk4; u16 unk6; } Ref_8003762c;
 typedef struct { u8 pad[0x1A]; u8 lock; } GameObj_8003765c;
 typedef struct { GameObj_8003765c *obj; u16 next; u16 prev; } Node_8003765c;
 
-extern u16 D_80121784;
-extern s32 D_80121798;
-extern u16 D_8012a16e[];
+extern u16 g_nodeFreeHead;
+extern s32 next_free_obj;
+extern u16 g_ObjListAttached[];
 
 extern void c_memcpy(void *, void *, s32);
 extern void hal_MtxMul(Matrix *, Matrix *, Matrix *);
@@ -265,41 +265,41 @@ void actor_evict_oldest_unlocked(void);
 
 void actor_list_init(void) {
     extern void *heap_alloc(s32, s32);
-    extern PoolNode *D_80121780;
+    extern PoolNode *nodes_pool;
 
     s32 i;
 
-    D_80121780 = heap_alloc(0x4000, 0);
+    nodes_pool = heap_alloc(0x4000, 0);
     for (i = 0; i < 0x800; i++) {
-        D_80121780[i].unk0 = 0;
-        D_80121780[i].prev = i - 1;
-        D_80121780[i].next = i + 1;
+        nodes_pool[i].unk0 = 0;
+        nodes_pool[i].prev = i - 1;
+        nodes_pool[i].next = i + 1;
     }
-    D_80121784 = 2;
-    D_80121780[0].prev = 0xFFFF;
-    D_80121780[0].next = 1;
-    D_80121780[1].prev = 0;
-    D_80121780[1].next = 0xFFFF;
-    D_80121780[1].prev = 0xFFFF;
-    D_80121780[2].prev = 0xFFFF;
-    D_80121780[0x7FF].next = 0xFFFF;
+    g_nodeFreeHead = 2;
+    nodes_pool[0].prev = 0xFFFF;
+    nodes_pool[0].next = 1;
+    nodes_pool[1].prev = 0;
+    nodes_pool[1].next = 0xFFFF;
+    nodes_pool[1].prev = 0xFFFF;
+    nodes_pool[2].prev = 0xFFFF;
+    nodes_pool[0x7FF].next = 0xFFFF;
 }
 
 s32 actor_list_alloc_node(Holder *arg0) {
-    extern PoolNode *D_80121780;
+    extern PoolNode *nodes_pool;
 
-    u16 id = D_80121784;
+    u16 id = g_nodeFreeHead;
 
     if (id == 0xFFFF) {
         return 0xFFFF;
     }
-    D_80121784 = D_80121780[id].next;
-    if (D_80121784 != 0xFFFF) {
-        D_80121780[D_80121784].prev = 0xFFFF;
+    g_nodeFreeHead = nodes_pool[id].next;
+    if (g_nodeFreeHead != 0xFFFF) {
+        nodes_pool[g_nodeFreeHead].prev = 0xFFFF;
     }
-    D_80121780[id].prev = 0xFFFF;
-    D_80121780[id].next = 0xFFFF;
-    D_80121780[id].unk0 = 0;
+    nodes_pool[id].prev = 0xFFFF;
+    nodes_pool[id].next = 0xFFFF;
+    nodes_pool[id].unk0 = 0;
     if (arg0 != NULL) {
         arg0->items[arg0->count++] = id;
     }
@@ -307,7 +307,7 @@ s32 actor_list_alloc_node(Holder *arg0) {
 }
 
 u16 actor_list_add(u16 arg0, ObjNode *arg1) {
-    extern PoolNode_u2 *D_80121780;
+    extern PoolNode_u2 *nodes_pool;
 
     u8 prio;
     u16 id;
@@ -321,33 +321,33 @@ u16 actor_list_add(u16 arg0, ObjNode *arg1) {
     } else {
         prio = 0;
     }
-    id = D_80121784;
+    id = g_nodeFreeHead;
     if (id == 0xFFFF) {
         return 0xFFFF;
     }
-    D_80121784 = D_80121780[id].next;
-    if (D_80121784 != 0xFFFF) {
-        do { D_80121780[D_80121784].prev = 0xFFFF; } while (0);
+    g_nodeFreeHead = nodes_pool[id].next;
+    if (g_nodeFreeHead != 0xFFFF) {
+        do { nodes_pool[g_nodeFreeHead].prev = 0xFFFF; } while (0);
     }
-    if (((u32)arg0 << 1) & 1U) { do { D_80121784 = 0; } while (0); }
+    if (((u32)arg0 << 1) & 1U) { do { g_nodeFreeHead = 0; } while (0); }
     cur = arg0;
     while (cur != 0xFFFF) {
-        ObjNode *o = D_80121780[cur].obj;
+        ObjNode *o = nodes_pool[cur].obj;
         if (o != NULL && prio >= o->prio) {
             break;
         }
         if (o != NULL) {
             arg0 = cur;
         }
-        cur = D_80121780[cur].next;
+        cur = nodes_pool[cur].next;
     }
-    D_80121780[id].next = D_80121780[arg0].next;
-    if (D_80121780[id].next != 0xFFFF) {
-        D_80121780[D_80121780[id].next].prev = id;
+    nodes_pool[id].next = nodes_pool[arg0].next;
+    if (nodes_pool[id].next != 0xFFFF) {
+        nodes_pool[nodes_pool[id].next].prev = id;
     }
-    D_80121780[id].prev = arg0;
-    D_80121780[arg0].next = id;
-    D_80121780[id].obj = arg1;
+    nodes_pool[id].prev = arg0;
+    nodes_pool[arg0].next = id;
+    nodes_pool[id].obj = arg1;
     if (arg1 != NULL) {
         arg1->items[arg1->count++] = id;
     }
@@ -355,7 +355,7 @@ u16 actor_list_add(u16 arg0, ObjNode *arg1) {
 }
 
 void actor_list_remove(u16 arg0, Holder *arg1) {
-    extern PoolNode_u3 *D_80121780;
+    extern PoolNode_u3 *nodes_pool;
 
     s32 i;
 
@@ -365,51 +365,51 @@ void actor_list_remove(u16 arg0, Holder *arg1) {
             for (; i < arg1->count; i++) {
                 arg1->items[i] = arg1->items[i + 1];
             }
-            if (D_80121780[arg0].next != 0xFFFF) {
-                D_80121780[D_80121780[arg0].next].prev = D_80121780[arg0].prev;
+            if (nodes_pool[arg0].next != 0xFFFF) {
+                nodes_pool[nodes_pool[arg0].next].prev = nodes_pool[arg0].prev;
             }
-            if (D_80121780[arg0].prev != 0xFFFF) {
-                D_80121780[D_80121780[arg0].prev].next = D_80121780[arg0].next;
+            if (nodes_pool[arg0].prev != 0xFFFF) {
+                nodes_pool[nodes_pool[arg0].prev].next = nodes_pool[arg0].next;
             }
-            D_80121780[arg0].next = D_80121784;
-            if (D_80121784 != 0xFFFF) {
-                D_80121780[D_80121784].prev = arg0;
+            nodes_pool[arg0].next = g_nodeFreeHead;
+            if (g_nodeFreeHead != 0xFFFF) {
+                nodes_pool[g_nodeFreeHead].prev = arg0;
             }
-            D_80121784 = arg0;
-            D_80121780[arg0].prev = 0xFFFF;
+            g_nodeFreeHead = arg0;
+            nodes_pool[arg0].prev = 0xFFFF;
             break;
         }
     }
 }
 
 s32 actor_send_msg(u16 list, u32 msg, void *data) {
-    extern Node_80035cac *D_80121780;
+    extern Node_80035cac *nodes_pool;
 
     u16 node = list;
     while (node != 0xFFFF) {
         u16 next;
-        if (D_80121780[node].obj != NULL) {
-            GameObj_80035cac *obj = D_80121780[node].obj;
+        if (nodes_pool[node].obj != NULL) {
+            GameObj_80035cac *obj = nodes_pool[node].obj;
             obj->lock++;
             if ((obj->flags & 8) == 0) {
-                u16 prev = D_80121780[node].prev;
-                next = D_80121780[node].next;
+                u16 prev = nodes_pool[node].prev;
+                next = nodes_pool[node].next;
                 if (obj->handler(obj, msg, data) == 0) {
                     next = 0xFFFF;
-                } else if (D_80121780[node].prev == prev) {
-                    next = D_80121780[node].next;
-                } else if (next != 0xFFFF && D_80121780[next].prev != prev) {
+                } else if (nodes_pool[node].prev == prev) {
+                    next = nodes_pool[node].next;
+                } else if (next != 0xFFFF && nodes_pool[next].prev != prev) {
                     next = 0xFFFF;
                 }
             } else {
-                next = D_80121780[node].next;
+                next = nodes_pool[node].next;
             }
             obj->lock--;
             if (obj->lock == 0 && (obj->flags & 8) != 0) {
                 actor_destroy(node);
             }
         } else {
-            next = D_80121780[node].next;
+            next = nodes_pool[node].next;
         }
         node = next;
     }
@@ -418,8 +418,8 @@ s32 actor_send_msg(u16 list, u32 msg, void *data) {
 
 void actor_buf_alloc(ObjNode_u5 *arg0) {
     extern void *heap_alloc(s32, s32);
-    extern Slab *D_80121790;
-    extern Slab *D_80121794;
+    extern Slab *g_objMemPagesSmall;
+    extern Slab *g_objMemPagesLarge;
 
     Slab **head;
     Slab *slab;
@@ -428,9 +428,9 @@ void actor_buf_alloc(ObjNode_u5 *arg0) {
         return;
     }
     if (arg0->flags & 1) {
-        head = &D_80121790;
+        head = &g_objMemPagesSmall;
     } else {
-        head = &D_80121794;
+        head = &g_objMemPagesLarge;
     }
     slab = *head;
     if (slab == NULL) {
@@ -483,8 +483,8 @@ void actor_buf_alloc(ObjNode_u5 *arg0) {
 
 void actor_buf_free(M2cAutoStruct_func_80035fe0_arg0 *arg0) {
     extern void heap_free();
-    extern s32 D_80121790;
-    extern s32 D_80121794;
+    extern s32 g_objMemPagesSmall;
+    extern s32 g_objMemPagesLarge;
 
     s32 *var_a3;
     s32 temp_a0;
@@ -505,9 +505,9 @@ void actor_buf_free(M2cAutoStruct_func_80035fe0_arg0 *arg0) {
         }
     } else {
         if (temp_v1 & 1) {
-            var_a3 = &D_80121790;
+            var_a3 = &g_objMemPagesSmall;
         } else {
-            var_a3 = &D_80121794;
+            var_a3 = &g_objMemPagesLarge;
         }
         if (arg0->f_0x14 & 1) {
             u32 base = (u32)arg0->f_0x4 - 0x4C;
@@ -559,10 +559,10 @@ block_16:
 }
 
 void actor_destroy(u16 arg0) {
-    extern PoolNode_u7 *D_80121780;
-    extern ObjNode_u7 **D_8012178c;
+    extern PoolNode_u7 *nodes_pool;
+    extern ObjNode_u7 **free_obj;
 
-    ObjNode_u7 *obj = D_80121780[arg0].obj;
+    ObjNode_u7 *obj = nodes_pool[arg0].obj;
 
     if (obj != NULL) {
         s32 i;
@@ -578,114 +578,114 @@ void actor_destroy(u16 arg0) {
         obj->lock--;
         actor_buf_free(obj);
         for (i = obj->count - 1; i >= 0; i--) {
-            if (D_80121780[obj->items[i]].next != 0xFFFF) {
-                D_80121780[D_80121780[obj->items[i]].next].prev = D_80121780[obj->items[i]].prev;
+            if (nodes_pool[obj->items[i]].next != 0xFFFF) {
+                nodes_pool[nodes_pool[obj->items[i]].next].prev = nodes_pool[obj->items[i]].prev;
             }
-            if (D_80121780[obj->items[i]].prev != 0xFFFF) {
-                D_80121780[D_80121780[obj->items[i]].prev].next = D_80121780[obj->items[i]].next;
+            if (nodes_pool[obj->items[i]].prev != 0xFFFF) {
+                nodes_pool[nodes_pool[obj->items[i]].prev].next = nodes_pool[obj->items[i]].next;
             }
-            D_80121780[obj->items[i]].next = D_80121784;
-            if (D_80121784 != 0xFFFF) {
-                D_80121780[D_80121784].prev = obj->items[i];
+            nodes_pool[obj->items[i]].next = g_nodeFreeHead;
+            if (g_nodeFreeHead != 0xFFFF) {
+                nodes_pool[g_nodeFreeHead].prev = obj->items[i];
             }
-            D_80121780[obj->items[i]].prev = 0xFFFF;
-            D_80121784 = obj->items[i];
+            nodes_pool[obj->items[i]].prev = 0xFFFF;
+            g_nodeFreeHead = obj->items[i];
         }
-        D_80121798++;
-        D_8012178c[D_80121798] = obj;
+        next_free_obj++;
+        free_obj[next_free_obj] = obj;
     }
 }
 
 u16 List_Next(Iter_800362c4 *it) {
-    extern Node_800362c4 *D_80121780;
+    extern Node_800362c4 *nodes_pool;
 
     u16 node = it->next;
 
-    if (node != D_80121780[it->cur].next) {
-        if (node == 0xFFFF || it->next2 != D_80121780[node].next ||
-            (it->next2 != 0xFFFF && node != D_80121780[it->next2].prev)) {
+    if (node != nodes_pool[it->cur].next) {
+        if (node == 0xFFFF || it->next2 != nodes_pool[node].next ||
+            (it->next2 != 0xFFFF && node != nodes_pool[it->next2].prev)) {
             return 0xFFFF;
         }
     }
     while (node != 0xFFFF) {
-        if (D_80121780[node].obj != NULL) {
+        if (nodes_pool[node].obj != NULL) {
             it->cur = node;
-            it->next = D_80121780[node].next;
+            it->next = nodes_pool[node].next;
             if (it->next != 0xFFFF) {
-                it->next2 = D_80121780[it->next].next;
+                it->next2 = nodes_pool[it->next].next;
             } else {
                 it->next2 = 0xFFFF;
             }
-            return *(u16 *)((u8 *)D_80121780[node].obj + 0x16);
+            return *(u16 *)((u8 *)nodes_pool[node].obj + 0x16);
         }
-        node = D_80121780[node].next;
+        node = nodes_pool[node].next;
     }
     return 0xFFFF;
 }
 
 s32 actor_list_pose_iter_next(Iter *arg0) {
-    extern PoolNode_u9 *D_80121780;
+    extern PoolNode_u9 *nodes_pool;
 
     u16 id = arg0->unk2;
 
-    if (id != D_80121780[arg0->unk0].next) {
-        if (id == 0xFFFF || arg0->unk4 != D_80121780[id].next || (arg0->unk4 != 0xFFFF && id != D_80121780[arg0->unk4].prev)) {
+    if (id != nodes_pool[arg0->unk0].next) {
+        if (id == 0xFFFF || arg0->unk4 != nodes_pool[id].next || (arg0->unk4 != 0xFFFF && id != nodes_pool[arg0->unk4].prev)) {
             return 0;
         }
     }
     while (id != 0xFFFF) {
-        ObjNode_u9 *obj = D_80121780[id].obj;
+        ObjNode_u9 *obj = nodes_pool[id].obj;
         if (obj != NULL && obj->unk8 != 0) {
             arg0->unk0 = id;
-            arg0->unk2 = D_80121780[id].next;
+            arg0->unk2 = nodes_pool[id].next;
             if (arg0->unk2 != 0xFFFF) {
-                arg0->unk4 = D_80121780[arg0->unk2].next;
+                arg0->unk4 = nodes_pool[arg0->unk2].next;
             } else {
                 arg0->unk4 = 0xFFFF;
             }
             return obj->unk8;
         }
-        id = D_80121780[id].next;
+        id = nodes_pool[id].next;
     }
     return 0;
 }
 
 void List_Free(u16 node) {
-    extern Node_80036498 *D_80121780;
+    extern Node_80036498 *nodes_pool;
 
     while (node != 0xFFFF) {
-        void *obj = D_80121780[node].obj;
-        u16 next = D_80121780[node].next;
+        void *obj = nodes_pool[node].obj;
+        u16 next = nodes_pool[node].next;
         if (obj != NULL) {
             actor_list_remove(node, obj);
         } else {
-            if (D_80121780[node].next != 0xFFFF) {
-                D_80121780[D_80121780[node].next].prev = D_80121780[node].prev;
+            if (nodes_pool[node].next != 0xFFFF) {
+                nodes_pool[nodes_pool[node].next].prev = nodes_pool[node].prev;
             }
-            if (D_80121780[node].prev != 0xFFFF) {
-                D_80121780[D_80121780[node].prev].next = D_80121780[node].next;
+            if (nodes_pool[node].prev != 0xFFFF) {
+                nodes_pool[nodes_pool[node].prev].next = nodes_pool[node].next;
             }
-            D_80121780[node].next = D_80121784;
-            if (D_80121784 != 0xFFFF) {
-                D_80121780[D_80121784].prev = node;
+            nodes_pool[node].next = g_nodeFreeHead;
+            if (g_nodeFreeHead != 0xFFFF) {
+                nodes_pool[g_nodeFreeHead].prev = node;
             }
-            D_80121784 = node;
-            D_80121780[node].prev = 0xFFFF;
+            g_nodeFreeHead = node;
+            nodes_pool[node].prev = 0xFFFF;
         }
         node = next;
     }
 }
 
-#define GET_OBJ_FRAME(id) ((D_80121780[(id)].obj != NULL) ? D_80121780[(id)].obj->frame : NULL)
+#define GET_OBJ_FRAME(id) ((nodes_pool[(id)].obj != NULL) ? nodes_pool[(id)].obj->frame : NULL)
 static inline u16 ref_get_id(u16 ref) {
-    extern RefEntry *D_80121780;
+    extern RefEntry *nodes_pool;
 
-    if (D_80121780[ref].next == 0xFFFF) return 0xFFFF; return D_80121780[D_80121780[ref].next].obj->id;
+    if (nodes_pool[ref].next == 0xFFFF) return 0xFFFF; return nodes_pool[nodes_pool[ref].next].obj->id;
 }
 
 s32 Attach_Handler(GameObj *arg0, u32 arg1, void *arg2) {
     extern void hob_inst_get_hardpoint_indexed(void *, s32, s32, s32 *, ObjFrame *, s32, s32);
-    extern RefEntry *D_80121780;
+    extern RefEntry *nodes_pool;
 
     AttachVars *vars = arg0->vars;
     u16 msg = (u16)arg1;
@@ -709,7 +709,7 @@ s32 Attach_Handler(GameObj *arg0, u32 arg1, void *arg2) {
             vars->frame.vel.x = vars->frame.vel.y = vars->frame.vel.z = 0.0f;
             arg0->frame = &vars->frame;
             arg0->padC = 0;
-            actor_list_add(D_8012a16e[0], arg0);
+            actor_list_add(g_ObjListAttached[0], arg0);
             vars->flags = p->flags;
             vars->mode = p->mode;
             vars->model = p->model;
@@ -746,10 +746,10 @@ s32 Attach_Handler(GameObj *arg0, u32 arg1, void *arg2) {
             ref = 0xFFFF;
             if (vars->parentId != 0xFFFF) {
                 u16 pid = vars->parentId;
-                if (D_80121780[pid].obj != NULL) {
+                if (nodes_pool[pid].obj != NULL) {
                     ref = actor_list_alloc_node(0);
                     if (ref != 0xFFFF) {
-                        actor_list_add(ref, D_80121780[pid].obj);
+                        actor_list_add(ref, nodes_pool[pid].obj);
                     }
                 }
             }
@@ -810,21 +810,21 @@ s32 Attach_Handler(GameObj *arg0, u32 arg1, void *arg2) {
 }
 
 static inline u16 obj_create(void *handler, void *params, s32 flags, s8 prio) {
-    extern Node_att *D_80121780;
-    extern GameObj_att **D_8012178c;
+    extern Node_att *nodes_pool;
+    extern GameObj_att **free_obj;
 
     GameObj_att *obj;
-    if (D_80121798 < 0) {
-        u16 n = D_80121780[1].prev;
+    if (next_free_obj < 0) {
+        u16 n = nodes_pool[1].prev;
         while (n != 0xFFFF) {
-            if (D_80121780[n].obj != NULL && D_80121780[n].obj->lock == 0) {
+            if (nodes_pool[n].obj != NULL && nodes_pool[n].obj->lock == 0) {
                 actor_destroy(n);
                 break;
             }
-            n = D_80121780[n].prev;
+            n = nodes_pool[n].prev;
         }
     }
-    obj = D_8012178c[D_80121798--];
+    obj = free_obj[next_free_obj--];
     obj->f4 = 0;
     obj->f8 = 0;
     obj->inst = NULL;
@@ -835,7 +835,7 @@ static inline u16 obj_create(void *handler, void *params, s32 flags, s8 prio) {
     obj->lock = 0;
     obj->prio = prio;
     obj->id = actor_list_alloc_node(obj);
-    D_80121780[obj->id].obj = obj;
+    nodes_pool[obj->id].obj = obj;
     actor_list_add(0, obj);
     actor_buf_alloc(obj);
     actor_send_msg(obj->id, 1, params);
@@ -843,7 +843,7 @@ static inline u16 obj_create(void *handler, void *params, s32 flags, s8 prio) {
 }
 
 u16 Attach_CreateOffset(u16 parentId, void *offset) {
-    extern Node_att *D_80121780;
+    extern Node_att *nodes_pool;
 
     AttachParams_att p;
     u16 id;
@@ -852,7 +852,7 @@ u16 Attach_CreateOffset(u16 parentId, void *offset) {
     p.parentId = parentId;
     p.flags = 0;
     p.frame = NULL;
-    id = obj_create(&Attach_Handler, &p, 1, D_80121780[parentId].obj->prio + 1);
+    id = obj_create(&Attach_Handler, &p, 1, nodes_pool[parentId].obj->prio + 1);
     if (id != 0xFFFF) {
         f32 dt = 1.0f / 30.0f;
         actor_send_msg(id, 3, &dt);
@@ -861,7 +861,7 @@ u16 Attach_CreateOffset(u16 parentId, void *offset) {
 }
 
 u16 Attach_CreateRelative(u16 parentId, void *frame) {
-    extern Node_att *D_80121780;
+    extern Node_att *nodes_pool;
 
     AttachParams_att p;
     u16 id;
@@ -869,7 +869,7 @@ u16 Attach_CreateRelative(u16 parentId, void *frame) {
     p.frame = frame;
     p.parentId = parentId;
     p.flags = 0;
-    id = obj_create(&Attach_Handler, &p, 1, D_80121780[parentId].obj->prio + 1);
+    id = obj_create(&Attach_Handler, &p, 1, nodes_pool[parentId].obj->prio + 1);
     if (id != 0xFFFF) {
         f32 dt = 1.0f / 30.0f;
         actor_send_msg(id, 3, &dt);
@@ -878,21 +878,21 @@ u16 Attach_CreateRelative(u16 parentId, void *frame) {
 }
 
 static inline u16 obj_create_u14(void *handler, void *params, s32 flags, s8 prio) {
-    extern Node_80036de4 *D_80121780;
-    extern GameObj_80036de4 **D_8012178c;
+    extern Node_80036de4 *nodes_pool;
+    extern GameObj_80036de4 **free_obj;
 
     GameObj_80036de4 *obj;
-    if (D_80121798 < 0) {
-        u16 n = D_80121780[1].prev;
+    if (next_free_obj < 0) {
+        u16 n = nodes_pool[1].prev;
         while (n != 0xFFFF) {
-            if (D_80121780[n].obj != NULL && D_80121780[n].obj->lock == 0) {
+            if (nodes_pool[n].obj != NULL && nodes_pool[n].obj->lock == 0) {
                 actor_destroy(n);
                 break;
             }
-            n = D_80121780[n].prev;
+            n = nodes_pool[n].prev;
         }
     }
-    obj = D_8012178c[D_80121798--];
+    obj = free_obj[next_free_obj--];
     obj->f4 = 0;
     obj->f8 = 0;
     obj->inst = NULL;
@@ -903,7 +903,7 @@ static inline u16 obj_create_u14(void *handler, void *params, s32 flags, s8 prio
     obj->lock = 0;
     obj->prio = prio;
     obj->id = actor_list_alloc_node(obj);
-    D_80121780[obj->id].obj = obj;
+    nodes_pool[obj->id].obj = obj;
     actor_list_add(0, obj);
     actor_buf_alloc(obj);
     actor_send_msg(obj->id, 1, params);
@@ -912,9 +912,9 @@ static inline u16 obj_create_u14(void *handler, void *params, s32 flags, s8 prio
 
 u16 Attach_CreateAtLocator(u16 parentId, char *name, void *offset) {
     extern void hob_inst_get_hardpoint_indexed(void *, char *, s32, s32 *, void *, void *, s32);
-    extern Node_80036de4 *D_80121780;
+    extern Node_80036de4 *nodes_pool;
 
-    GameObj_80036de4 *parent = D_80121780[parentId].obj;
+    GameObj_80036de4 *parent = nodes_pool[parentId].obj;
     AttachParams_80036de4 p;
     u8 frame[0x30];
     s32 index;
@@ -941,128 +941,128 @@ u16 Attach_CreateAtLocator(u16 parentId, char *name, void *offset) {
 
 void actor_list_shutdown(void) {
     extern s32 heap_free();
-    extern s32 D_80121780;
+    extern s32 nodes_pool;
 
-    heap_free(D_80121780);
-    D_80121780 = 0;
+    heap_free(nodes_pool);
+    nodes_pool = 0;
 }
 
 u16 actor_list_iter_begin(u16 arg0, Iter_80036ff8 *arg1) {
-    extern Ref_80036ff8 *D_80121780;
+    extern Ref_80036ff8 *nodes_pool;
 
     while (arg0 != 0xFFFF) {
-        if (D_80121780[arg0].ptr != NULL) {
+        if (nodes_pool[arg0].ptr != NULL) {
             if (arg1 != NULL) {
                 arg1->f0 = arg0;
-                arg1->f2 = D_80121780[arg0].next;
+                arg1->f2 = nodes_pool[arg0].next;
                 if (arg1->f2 != 0xFFFF) {
-                    arg1->f4 = D_80121780[arg1->f2].next;
+                    arg1->f4 = nodes_pool[arg1->f2].next;
                 } else {
                     arg1->f4 = 0xFFFF;
                 }
             }
-            return *(u16 *)((u8 *)D_80121780[arg0].ptr + 0x16);
+            return *(u16 *)((u8 *)nodes_pool[arg0].ptr + 0x16);
         }
-        arg0 = D_80121780[arg0].next;
+        arg0 = nodes_pool[arg0].next;
     }
     return 0xFFFF;
 }
 
 s32 actor_list_pose_iter_begin(u16 arg0, Iter *arg1) {
-    extern PoolNode_u17 *D_80121780;
+    extern PoolNode_u17 *nodes_pool;
 
     while (arg0 != 0xFFFF) {
-        ObjNode_u17 *obj = D_80121780[arg0].obj;
+        ObjNode_u17 *obj = nodes_pool[arg0].obj;
         if (obj != NULL && obj->unk8 != 0) {
             if (arg1 != NULL) {
                 arg1->unk0 = arg0;
-                arg1->unk2 = D_80121780[arg0].next;
+                arg1->unk2 = nodes_pool[arg0].next;
                 if (arg1->unk2 != 0xFFFF) {
-                    arg1->unk4 = D_80121780[arg1->unk2].next;
+                    arg1->unk4 = nodes_pool[arg1->unk2].next;
                 } else {
                     arg1->unk4 = 0xFFFF;
                 }
             }
             return obj->unk8;
         }
-        arg0 = D_80121780[arg0].next;
+        arg0 = nodes_pool[arg0].next;
     }
     return 0;
 }
 
 void actor_pool_init(void) {
     extern s32 heap_alloc();
-    extern s32 D_80121788;
-    extern s32 D_8012178c;
-    extern s32 D_80121790;
-    extern s32 D_80121794;
+    extern s32 obj_pool;
+    extern s32 free_obj;
+    extern s32 g_objMemPagesSmall;
+    extern s32 g_objMemPagesLarge;
 
     s32 *var_a1;
     s32 temp_v0;
     s32 var_a0;
     s32 var_a2;
 
-    D_80121788 = heap_alloc(0x2D00, 0);
+    obj_pool = heap_alloc(0x2D00, 0);
     temp_v0 = heap_alloc(0x300, 0);
     var_a2 = 0xBF;
     var_a1 = temp_v0 + 0x2FC;
-    D_8012178c = temp_v0;
-    var_a0 = D_80121788 + 0x2CC4;
+    free_obj = temp_v0;
+    var_a0 = obj_pool + 0x2CC4;
     do {
         *var_a1 = var_a0;
         var_a1 -= 1;
         var_a2 -= 1;
         var_a0 -= 0x3C;
     } while (var_a2 >= 0);
-    D_80121798 = 0xBF;
-    D_80121794 = 0;
-    D_80121790 = 0;
+    next_free_obj = 0xBF;
+    g_objMemPagesLarge = 0;
+    g_objMemPagesSmall = 0;
 }
 
 void actor_pool_shutdown(void) {
     extern void heap_free(void *);
-    extern void *D_80121788;
-    extern void *D_8012178c;
-    extern Node *D_80121790;
-    extern Node *D_80121794;
+    extern void *obj_pool;
+    extern void *free_obj;
+    extern Node *g_objMemPagesSmall;
+    extern Node *g_objMemPagesLarge;
 
     Node *p;
 
-    while (D_80121798 < 0xBF) {
+    while (next_free_obj < 0xBF) {
         actor_evict_oldest_unlocked();
     }
-    while ((p = D_80121790) != NULL) {
-        D_80121790 = p->next;
+    while ((p = g_objMemPagesSmall) != NULL) {
+        g_objMemPagesSmall = p->next;
         heap_free(p);
     }
-    while ((p = D_80121794) != NULL) {
-        D_80121794 = p->next;
+    while ((p = g_objMemPagesLarge) != NULL) {
+        g_objMemPagesLarge = p->next;
         heap_free(p);
     }
-    heap_free(D_8012178c);
-    heap_free(D_80121788);
-    D_8012178c = NULL;
-    D_80121788 = NULL;
+    heap_free(free_obj);
+    heap_free(obj_pool);
+    free_obj = NULL;
+    obj_pool = NULL;
 }
 
 u16 Obj_CreateAlt(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    extern PoolNode_u20 *D_80121780;
-    extern ObjNode_u20 **D_8012178c;
+    extern PoolNode_u20 *nodes_pool;
+    extern ObjNode_u20 **free_obj;
 
     ObjNode_u20 *obj;
 
-    if (D_80121798 < 0) {
-        u16 id = D_80121780[1].prev;
+    if (next_free_obj < 0) {
+        u16 id = nodes_pool[1].prev;
         while (id != 0xFFFF) {
-            if (D_80121780[id].obj != NULL && D_80121780[id].obj->lock == 0) {
+            if (nodes_pool[id].obj != NULL && nodes_pool[id].obj->lock == 0) {
                 actor_destroy(id);
                 break;
             }
-            id = D_80121780[id].prev;
+            id = nodes_pool[id].prev;
         }
     }
-    obj = D_8012178c[D_80121798];
-    D_80121798--;
+    obj = free_obj[next_free_obj];
+    next_free_obj--;
     obj->unk4 = 0;
     obj->unk8 = 0;
     obj->unkC = 0;
@@ -1073,7 +1073,7 @@ u16 Obj_CreateAlt(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     obj->lock = 0;
     obj->unk19 = arg3;
     obj->unk16 = actor_list_alloc_node(obj);
-    D_80121780[obj->unk16].obj = obj;
+    nodes_pool[obj->unk16].obj = obj;
     actor_list_add(0, obj);
     actor_buf_alloc(obj);
     actor_send_msg(obj->unk16, 8, arg1);
@@ -1086,21 +1086,21 @@ u16 Obj_CreateAlt(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 }
 
 u16 actor_create(void *handler, void *params, s32 flags, s8 prio) {
-    extern Node_800373bc *D_80121780;
-    extern GameObj_800373bc **D_8012178c;
+    extern Node_800373bc *nodes_pool;
+    extern GameObj_800373bc **free_obj;
 
     GameObj_800373bc *obj;
-    if (D_80121798 < 0) {
-        u16 n = D_80121780[1].prev;
+    if (next_free_obj < 0) {
+        u16 n = nodes_pool[1].prev;
         while (n != 0xFFFF) {
-            if (D_80121780[n].obj != NULL && D_80121780[n].obj->lock == 0) {
+            if (nodes_pool[n].obj != NULL && nodes_pool[n].obj->lock == 0) {
                 actor_destroy(n);
                 break;
             }
-            n = D_80121780[n].prev;
+            n = nodes_pool[n].prev;
         }
     }
-    obj = D_8012178c[D_80121798--];
+    obj = free_obj[next_free_obj--];
     obj->f4 = 0;
     obj->f8 = 0;
     obj->fC = 0;
@@ -1111,7 +1111,7 @@ u16 actor_create(void *handler, void *params, s32 flags, s8 prio) {
     obj->lock = 0;
     obj->prio = prio;
     obj->id = actor_list_alloc_node(obj);
-    D_80121780[obj->id].obj = obj;
+    nodes_pool[obj->id].obj = obj;
     actor_list_add(0, obj);
     actor_buf_alloc(obj);
     actor_send_msg(obj->id, 1, params);
@@ -1119,18 +1119,18 @@ u16 actor_create(void *handler, void *params, s32 flags, s8 prio) {
 }
 
 s32 Obj_Get(u16 arg0) {
-    extern s32 D_80121780;
+    extern s32 nodes_pool;
 
-    return (*(s32 *)(((arg0 * 8) + D_80121780)));
+    return (*(s32 *)(((arg0 * 8) + nodes_pool)));
 }
 
 s32 Obj_GetFrame(u16 arg0) {
-    extern s32 D_80121780;
+    extern s32 nodes_pool;
 
     s32 var_v0;
     void *temp_a0;
 
-    temp_a0 = (*(s32 **)(((arg0 * 8) + D_80121780)));
+    temp_a0 = (*(s32 **)(((arg0 * 8) + nodes_pool)));
     var_v0 = 0;
     if (temp_a0 != NULL) {
         var_v0 = (*(s32 *)((s8 *)(temp_a0) + (8)));
@@ -1139,14 +1139,14 @@ s32 Obj_GetFrame(u16 arg0) {
 }
 
 u16 Obj_MakeRef(s32 arg0, u16 arg1) {
-    extern Ref_80037558 *D_80121780;
+    extern Ref_80037558 *nodes_pool;
 
     u16 res = 0xFFFF;
     if (arg1 != 0xFFFF) {
-        if (D_80121780[arg1].ptr != NULL) {
+        if (nodes_pool[arg1].ptr != NULL) {
             res = actor_list_alloc_node(0);
             if (res != 0xFFFF) {
-                actor_list_add(res, D_80121780[arg1].ptr);
+                actor_list_add(res, nodes_pool[arg1].ptr);
             }
         }
     }
@@ -1155,11 +1155,11 @@ u16 Obj_MakeRef(s32 arg0, u16 arg1) {
 
 u16 Ref_GetId(u16 arg0)
 {
-    extern Ref_800375e8 *D_80121780;
+    extern Ref_800375e8 *nodes_pool;
 
   Ref_800375e8 *tbl;
   u16 id;
-  if ((arg0 == 0xFFFF) || ((tbl = D_80121780, (id = tbl[arg0].unk4) == 0xFFFF)))
+  if ((arg0 == 0xFFFF) || ((tbl = nodes_pool, (id = tbl[arg0].unk4) == 0xFFFF)))
   {
     return 0xFFFF;
   }
@@ -1167,23 +1167,23 @@ u16 Ref_GetId(u16 arg0)
 }
 
 u16 Node_Next(u16 arg0) {
-    extern Ref_8003762c *D_80121780;
+    extern Ref_8003762c *nodes_pool;
 
     if (arg0 == 0xFFFF) {
         return 0xFFFF;
     }
-    return D_80121780[arg0].unk4;
+    return nodes_pool[arg0].unk4;
 }
 
 void actor_evict_oldest_unlocked(void) {
-    extern Node_8003765c *D_80121780;
+    extern Node_8003765c *nodes_pool;
 
-    u16 n = D_80121780[1].prev;
+    u16 n = nodes_pool[1].prev;
     while (n != 0xFFFF) {
-        if (D_80121780[n].obj != NULL && D_80121780[n].obj->lock == 0) {
+        if (nodes_pool[n].obj != NULL && nodes_pool[n].obj->lock == 0) {
             actor_destroy(n);
             return;
         }
-        n = D_80121780[n].prev;
+        n = nodes_pool[n].prev;
     }
 }

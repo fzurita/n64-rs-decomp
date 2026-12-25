@@ -58,8 +58,8 @@ typedef struct GroupRS_u5 {
     s32 midiSetupOff;
 } GroupRS_u5;
 
-extern u8 D_80095660;
-extern s16 D_80138f40;
+extern u8 g_musyx_snd_active;
+extern s16 cast_walk_depth_counter;
 
 extern void dataInsertMacro(u16 id, void *macro);
 extern void *hwTransAddr(void *);
@@ -159,14 +159,14 @@ static __inline__ void InsertLayers(u16 *ids, void *pool) {
 }
 
 u8 sndPushGroup(void *proj, u16 groupId, void *samp, SdirEntryRS *sdir, void *pool) {
-    extern GroupRS *D_80138f50[128];
+    extern GroupRS *cast_owner_record_ptr_tbl[128];
 
     GroupRS *g;
-    if (D_80095660 != 0 && D_80138f40 < 0x80) {
+    if (g_musyx_snd_active != 0 && cast_walk_depth_counter < 0x80) {
         g = (GroupRS *)proj;
         while (g->size != -1) {
             if (g->groupId == groupId) {
-                D_80138f50[D_80138f40] = g;
+                cast_owner_record_ptr_tbl[cast_walk_depth_counter] = g;
                 InsertMacros((u16 *)((u32)g->macroList + (u32)g + 8), pool);
                 InsertSDir((u16 *)((u32)g->sdirList + (u32)g + 8), samp, sdir);
                 InsertTables((u16 *)((u32)g->tableList + (u32)g + 8), pool);
@@ -177,7 +177,7 @@ u8 sndPushGroup(void *proj, u16 groupId, void *samp, SdirEntryRS *sdir, void *po
                     u16 *fx = (u16 *)(base | ((base << 1) & 1U));
                     dataInsertFX(groupId, fx + 2, fx[0]);
                 }
-                ++D_80138f40;
+                ++cast_walk_depth_counter;
                 return 1;
             }
             g = (GroupRS *)((u8 *)g + g->size);
@@ -222,11 +222,11 @@ static __inline__ void RemoveLayers(u16 *ids) {
 }
 
 u8 sndPopGroup(void) {
-    extern GroupRS *D_80138f50[128];
+    extern GroupRS *cast_owner_record_ptr_tbl[128];
 
     GroupRS *g;
-    if (D_80095660 != 0 && D_80138f40 != 0) {
-        g = D_80138f50[--D_80138f40];
+    if (g_musyx_snd_active != 0 && cast_walk_depth_counter != 0) {
+        g = cast_owner_record_ptr_tbl[--cast_walk_depth_counter];
         RemoveMacros((u16 *)((u32)g->macroList + (u32)g + 8));
         RemoveSDir((u16 *)((u32)g->sdirList + (u32)g + 8));
         RemoveTables((u16 *)((u32)g->tableList + (u32)g + 8));
@@ -245,7 +245,7 @@ s32 sndCheckGroup(void) {
 }
 
 u32 sndSeqPlay(u16 sgid, u16 sid, void *arrfile, void *para) {
-    extern GroupRS_u3 *D_80138f50[16];
+    extern GroupRS_u3 *cast_owner_record_ptr_tbl[16];
 
     s32 i;
     GroupRS_u3 *g;
@@ -254,13 +254,13 @@ u32 sndSeqPlay(u16 sgid, u16 sid, void *arrfile, void *para) {
     MidiSetupRS *midiSetup;
     u32 seqId;
 
-    if (D_80095660 != 0) {
-        for (i = 0; i < D_80138f40; ++i) {
-            if (D_80138f50[i]->groupId != (u16)(sgid | ((sgid << 1) & 1U))) {
+    if (g_musyx_snd_active != 0) {
+        for (i = 0; i < cast_walk_depth_counter; ++i) {
+            if (cast_owner_record_ptr_tbl[i]->groupId != (u16)(sgid | ((sgid << 1) & 1U))) {
                 continue;
             }
-            if (D_80138f50[i]->type == 0) {
-                g = D_80138f50[i];
+            if (cast_owner_record_ptr_tbl[i]->type == 0) {
+                g = cast_owner_record_ptr_tbl[i];
                 norm = (u8 *)g + (g->normpageOff + 8);
                 drum = (u8 *)g + (g->drumpageOff + 8);
                 midiSetup = (MidiSetupRS *)((u8 *)g + (g->midiSetupOff + 8));
@@ -283,11 +283,11 @@ u32 sndSeqPlay(u16 sgid, u16 sid, void *arrfile, void *para) {
 }
 
 void dataInitStack(void) {
-    D_80138f40 = 0;
+    cast_walk_depth_counter = 0;
 }
 
 u32 seqPlaySong(u16 sgid, u16 sid, void *arrfile, void *para, u8 irq_call) {
-    extern GroupRS_u5 *D_80138f50[16];
+    extern GroupRS_u5 *cast_owner_record_ptr_tbl[16];
 
     s32 i;
     GroupRS_u5 *g;
@@ -296,13 +296,13 @@ u32 seqPlaySong(u16 sgid, u16 sid, void *arrfile, void *para, u8 irq_call) {
     MidiSetupRS *midiSetup;
     u32 seqId;
 
-    if (D_80095660 != 0) {
-        for (i = 0; i < D_80138f40; ++i) {
-            if (D_80138f50[i]->groupId != sgid) {
+    if (g_musyx_snd_active != 0) {
+        for (i = 0; i < cast_walk_depth_counter; ++i) {
+            if (cast_owner_record_ptr_tbl[i]->groupId != sgid) {
                 continue;
             }
-            if (D_80138f50[i]->type == 0) {
-                g = D_80138f50[i];
+            if (cast_owner_record_ptr_tbl[i]->type == 0) {
+                g = cast_owner_record_ptr_tbl[i];
                 norm = (u8 *)g + (g->normpageOff + 8);
                 drum = (u8 *)g + (g->drumpageOff + 8);
                 midiSetup = (MidiSetupRS *)((u8 *)g + (g->midiSetupOff + 8));

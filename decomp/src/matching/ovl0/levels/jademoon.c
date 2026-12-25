@@ -1,10 +1,10 @@
 /* Merged Pure-C TU: ovl0/levels/jademoon (15 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
-extern s32 ovl0_D_800fec70;
-extern s32 ovl0_D_800fec74;
-extern s32 ovl0_D_8009a9d0;
-extern s32 ovl0_D_8009a9d8;
+extern s32 g_jademoon_mission_failed;
+extern s32 g_jademoon_mission_won;
+extern s32 k_jademoon_cut_camera1;
+extern s32 k_jademoon_music_box_defaults;
 
 extern s32 Script_AddEvent();
 extern s32 Script_SetFlag(s32, u8);
@@ -30,8 +30,8 @@ void Mission_JadeMoon_OnReinforcementCue(void);
 void Mission_JadeMoon_ReenableHudByte(void);
 
 s32 Mission_JadeMoon_Init(void) {
-    ovl0_D_800fec70 = 0;
-    ovl0_D_800fec74 = 0;
+    g_jademoon_mission_failed = 0;
+    g_jademoon_mission_won = 0;
     Script_AddEvent(&Mission_JadeMoon_Flag32_Bonus2_CutsceneCamera1_Etc, 0x23, 1, 0, 0);
     Script_AddEvent(&Mission_JadeMoon_OnStructure1Lost, 0, 0, 2, 1);
     Script_AddEvent(&Mission_JadeMoon_OnStructure2Lost, 0, 0, 2, 2);
@@ -52,7 +52,7 @@ void Mission_JadeMoon_Flag32_Bonus2_CutsceneCamera1_Etc(void) {
 
     Script_SetFlag(0x32, 1);
     Script_SetBonusBit(2);
-    Script_PlayCutscene(&ovl0_D_8009a9d0);
+    Script_PlayCutscene(&k_jademoon_cut_camera1);
     Script_SayDelayed(0xE, 1.5f);
     Script_SayDelayed(0xF, 1.0f);
     Script_SayDelayed(0x147, 0.0f);
@@ -63,7 +63,7 @@ void Mission_JadeMoon_Flag32_Bonus2_CutsceneCamera1_Etc(void) {
     Script_SayDelayed(0x2A3, 8.0f);
     Script_SetFlag(0x6E, 1);
     Script_PlayJingle(0);
-    Script_QueueBoxSong(&ovl0_D_8009a9d8, 0);
+    Script_QueueBoxSong(&k_jademoon_music_box_defaults, 0);
     Script_SetByte7041c0(0, 0);
     Script_AddDeferredCall(&Mission_JadeMoon_ReenableHudByte, 10.0f);
 }
@@ -153,15 +153,15 @@ s32 Mission_JadeMoon_Update(void) {
     extern s32 Script_SetBonusBit();
     extern s32 Script_SayDelayed(s32, f32);
 
-    if ((Script_GetCounter(2) >= 4) && (ovl0_D_800fec70 == 0)) {
-        ovl0_D_800fec70 = 1;
+    if ((Script_GetCounter(2) >= 4) && (g_jademoon_mission_failed == 0)) {
+        g_jademoon_mission_failed = 1;
         Script_FailMission();
         Script_SayDelayed(0x11, 1.0f);
         Script_SayDelayed(0xDD, 1.0f);
         Script_SayDelayed(0x14B, 0.5f);
     }
-    if ((Script_GetCounter(4) >= 9) && (ovl0_D_800fec74 == 0)) {
-        ovl0_D_800fec74 = 1;
+    if ((Script_GetCounter(4) >= 9) && (g_jademoon_mission_won == 0)) {
+        g_jademoon_mission_won = 1;
         Script_WinMission();
         Script_SetBonusBit(1);
         Script_SetBonusBit(3);

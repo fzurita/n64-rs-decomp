@@ -1,11 +1,11 @@
 /* Merged Pure-C TU: ovl0/levels/calamari (13 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
-extern s32 ovl0_D_800fed90;
-extern f32 ovl0_D_800fed94;
-extern s32 ovl0_D_800fed98;
-extern s32 ovl0_D_800fed9c;
-extern s32 ovl0_D_800feda0;
+extern s32 g_calamari_music_state;
+extern f32 g_calamari_music_timer;
+extern s32 g_calamari_mission_ended;
+extern s32 g_calamari_dev_south_spotted;
+extern s32 g_calamari_cleanup_cue_said;
 extern s32 Script_AddEvent();
 extern s32 Script_GetDifficulty();
 extern s32 Script_SetBonusBit();
@@ -26,11 +26,11 @@ void Mission_Calamari_OnCityLoss2(void);
 void Mission_Calamari_ResetMusicTimer(void);
 
 s32 Mission_Calamari_Init(void) {
-    ovl0_D_800fed98 = 0;
-    ovl0_D_800fed9c = 0;
-    ovl0_D_800feda0 = 0;
-    ovl0_D_800fed90 = 0;
-    ovl0_D_800fed94 = 0.0f;
+    g_calamari_mission_ended = 0;
+    g_calamari_dev_south_spotted = 0;
+    g_calamari_cleanup_cue_said = 0;
+    g_calamari_music_state = 0;
+    g_calamari_music_timer = 0.0f;
     Script_AddEvent(&Mission_Calamari_OnDevastator1Destroyed, 0, 0, 2, 1);
     Script_AddEvent(&Mission_Calamari_OnDevastator2Destroyed, 0, 0, 2, 2);
     Script_AddEvent(&Mission_Calamari_OnTieDroidsCleared, 0, 0, 3, 5);
@@ -56,42 +56,42 @@ s32 temp_s0;
     temp_s0 = Script_GetCounter(0xA);
     temp_s1 = Script_GetCounter(0xB);
     temp_s0_2 = temp_s0 + temp_s1 + Script_GetCounter(0xC);
-    if (ovl0_D_800fed98 == 0) {
+    if (g_calamari_mission_ended == 0) {
         if ((Script_GetCounter(1) >= 0x19) && (Script_GetDifficulty() == 0)) {
-            ovl0_D_800fed98 = 1;
+            g_calamari_mission_ended = 1;
             Script_FailMission();
             Script_Say(0x250);
         }
         if (Script_GetCounter(1) >= 0x12) {
             temp_v0 = Script_GetDifficulty();
             if (temp_v0 == 1) {
-                ovl0_D_800fed98 = temp_v0;
+                g_calamari_mission_ended = temp_v0;
                 Script_FailMission();
                 Script_Say(0x250);
             }
         }
         if ((Script_GetCounter(1) >= 0xB) && (Script_GetDifficulty() == 2)) {
-            ovl0_D_800fed98 = 1;
+            g_calamari_mission_ended = 1;
             Script_FailMission();
             Script_Say(0x250);
         }
         if ((Script_GetCounter(1) >= 9) && (Script_GetDifficulty() == 3)) {
-            ovl0_D_800fed98 = 1;
+            g_calamari_mission_ended = 1;
             Script_FailMission();
             Script_Say(0x250);
         }
         if ((Script_GetCounter(2) >= 3) && (temp_s0_2 == 0x14)) {
-            ovl0_D_800fed98 = 1;
+            g_calamari_mission_ended = 1;
             Script_WinMission();
             Script_SetBonusBit(2);
         }
-        if ((ovl0_D_800fed9c == 0) && (Script_DistanceToActor("Dev_South") <= 15.0f)) {
-            ovl0_D_800fed9c = 1;
+        if ((g_calamari_dev_south_spotted == 0) && (Script_DistanceToActor("Dev_South") <= 15.0f)) {
+            g_calamari_dev_south_spotted = 1;
             Script_SayDelayed(0x270, 0.0f);
             Script_SayDelayed(0x2AE, 1.0f);
         }
-        if ((ovl0_D_800feda0 == 0) && (temp_s0_2 < 0x14) && (Script_GetCounter(2) == 3)) {
-            ovl0_D_800feda0 = 1;
+        if ((g_calamari_cleanup_cue_said == 0) && (temp_s0_2 < 0x14) && (Script_GetCounter(2) == 3)) {
+            g_calamari_cleanup_cue_said = 1;
             Script_SayDelayed(0x24F, 2.0f);
             Script_SayDelayed(0x2AD, 2.0f);
         }
@@ -111,22 +111,22 @@ f32 d;
     } else if (Script_GetCounter(0x7A) == 0) {
         d = Script_DistanceToActor("Dev_East");
     } else {
-        if (ovl0_D_800fed90 != 2) {
-            ovl0_D_800fed90 = 2;
+        if (g_calamari_music_state != 2) {
+            g_calamari_music_state = 2;
             Script_QueueBoxSong("MUSICRNG_LevelSettings", 2);
         }
         return;
     }
     if (d < 30.0f) {
-        if (ovl0_D_800fed90 != 1) {
-            ovl0_D_800fed90 = 1;
+        if (g_calamari_music_state != 1) {
+            g_calamari_music_state = 1;
             Script_QueueBoxSong("MUSICRNG_LevelSettings", 1);
         }
-        ovl0_D_800fed94 = 6.0f;
-    } else if (ovl0_D_800fed90 == 1) {
-        ovl0_D_800fed94 -= arg0;
-        if (ovl0_D_800fed94 <= 0.0f) {
-            ovl0_D_800fed90 = 0;
+        g_calamari_music_timer = 6.0f;
+    } else if (g_calamari_music_state == 1) {
+        g_calamari_music_timer -= arg0;
+        if (g_calamari_music_timer <= 0.0f) {
+            g_calamari_music_state = 0;
             Script_QueueBoxSong("MUSICRNG_LevelSettings", 0);
         }
     }
@@ -170,7 +170,7 @@ void Mission_Calamari_OnCityLoss2(void) {
 }
 
 void Mission_Calamari_ResetMusicTimer(void) {
-    ovl0_D_800fed94 = 0.0f;
+    g_calamari_music_timer = 0.0f;
 }
 
 s32 Mission_Calamari_Start(void) {

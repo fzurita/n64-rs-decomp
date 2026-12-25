@@ -92,20 +92,20 @@ typedef struct {
     Vec3f_u8 hitPos;
 } HitInfo_u8;
 
-extern u8 D_80121709;
-extern PlayerStats D_80121748;
-extern s32 D_801288b4;
-extern void *D_80092dd0[15];
-extern s32 D_801288cc;
-extern s32 D_801294f0;
-extern Model_8005604c *D_8012a1b0[15];
-extern u8 D_8012a300;
-extern s8 D_8012a304[4];
-extern u16 D_8012a308;
-extern u8 D_8012a30a;
-extern f32 D_8012a30c;
-extern Vec3f_u8 D_8012a170;
-extern HitInfo_u8 D_8012a180;
+extern u8 g_InFrontend;
+extern PlayerStats g_MissionStats;
+extern s32 g_Difficulty;
+extern void *k_weapon_model_names[15];
+extern s32 g_data_drive;
+extern s32 g_GameThreadId;
+extern Model_8005604c *g_weapon_models[15];
+extern u8 g_laser_snd_free_count;
+extern s8 g_laser_snd_free_slots[4];
+extern u16 g_weapon_bomb_texmat;
+extern u8 g_weapon_phase_idx;
+extern f32 g_ScriptValue;
+extern Vec3f_u8 g_MissileRayDelta;
+extern HitInfo_u8 g_MissileRayHit;
 
 extern s32 Laser_Create(void *, u32, void *);
 extern s32 bomb_actor_handler(void *, u32, void *);
@@ -129,13 +129,13 @@ extern void DLight_Handler(void);
 
 u16 weapon_fire_projectile(s32 arg0, u16 arg1, void *arg2, Vec3f *arg3, s32 arg4, f32 arg5, f32 arg6) {
     extern s32 actor_create(void *, WeaponParams *, s32, s32);
-    extern u16 *D_8012a1ec;
+    extern u16 *g_weapon_info_table;
 
     WeaponParams p;
     u16 ret;
 
-    if (D_80121709 == 0 && arg1 == Player_GetObjId(0)) {
-        D_80121748.shotsFired++;
+    if (g_InFrontend == 0 && arg1 == Player_GetObjId(0)) {
+        g_MissionStats.shotsFired++;
     }
 
     p.speed = arg5;
@@ -146,11 +146,11 @@ u16 weapon_fire_projectile(s32 arg0, u16 arg1, void *arg2, Vec3f *arg3, s32 arg4
 
     switch (arg0) {
         case 9:
-            if (D_80121709 == 0) {
+            if (g_InFrontend == 0) {
                 Speech_Stub(0xFA);
             }
         case 8: {
-            u16 dmg = D_8012a1ec[D_801288b4 + 8];
+            u16 dmg = g_weapon_info_table[g_Difficulty + 8];
             p.scale.z = 0.1f;
             p.scale.y = 0.1f;
             p.scale.x = 0.1f;
@@ -159,21 +159,21 @@ u16 weapon_fire_projectile(s32 arg0, u16 arg1, void *arg2, Vec3f *arg3, s32 arg4
         }
 
         case 6:
-            if (D_80121709 == 0) {
+            if (g_InFrontend == 0) {
                 Speech_Stub(0xFA);
             }
             p.scale.x = arg3->x * 0.25f;
             p.scale.y = arg3->y * 0.25f;
             p.scale.z = arg3->z * 0.25f;
-            p.damage = D_8012a1ec[D_801288b4 + 4];
+            p.damage = g_weapon_info_table[g_Difficulty + 4];
             break;
 
         case 11:
-            if (D_80121709 == 0) {
+            if (g_InFrontend == 0) {
                 Speech_Stub(0xFA);
             }
         case 10: {
-            u16 dmg = D_8012a1ec[D_801288b4 + 12];
+            u16 dmg = g_weapon_info_table[g_Difficulty + 12];
             p.scale.z = 0.25f;
             p.scale.y = 0.25f;
             p.scale.x = 0.25f;
@@ -182,14 +182,14 @@ u16 weapon_fire_projectile(s32 arg0, u16 arg1, void *arg2, Vec3f *arg3, s32 arg4
         }
 
         case 14:
-            p.damage = D_8012a1ec[D_801288b4 + 12];
+            p.damage = g_weapon_info_table[g_Difficulty + 12];
             p.scale.x = arg3->x * 0.25f;
             p.scale.y = arg3->y * 0.25f;
             p.scale.z = arg3->z * 0.25f;
             break;
 
         case 13: {
-            u16 dmg = D_8012a1ec[D_801288b4 + 20];
+            u16 dmg = g_weapon_info_table[g_Difficulty + 20];
             p.scale.z = 0.25f;
             p.scale.y = 0.25f;
             p.scale.x = 0.25f;
@@ -198,21 +198,21 @@ u16 weapon_fire_projectile(s32 arg0, u16 arg1, void *arg2, Vec3f *arg3, s32 arg4
         }
 
         case 12:
-            p.damage = D_8012a1ec[D_801288b4 + 16];
+            p.damage = g_weapon_info_table[g_Difficulty + 16];
             goto scale_vec;
 
         case 2:
         case 3:
         case 4:
         case 5:
-            if (D_80121709 == 0) {
+            if (g_InFrontend == 0) {
                 Speech_Stub(0xFA);
             }
         default:
             if (arg1 == Player_GetObjId(0)) {
-                p.damage = D_8012a1ec[D_801288b4 + 28];
+                p.damage = g_weapon_info_table[g_Difficulty + 28];
             } else {
-                p.damage = D_8012a1ec[D_801288b4];
+                p.damage = g_weapon_info_table[g_Difficulty];
             }
         scale_vec:
             if (arg3 != NULL) {
@@ -265,40 +265,40 @@ static const char sTieBomb[] = "weapon_spr/tie_bomb";
 
 void weapons_init(void) {
     extern u16 tex_load_single(void *, s32, s32);
-    extern void *D_8012a1ec;
-    extern void *D_8012a310;
+    extern void *g_weapon_info_table;
+    extern void *g_weapon_lights_pal;
 
     s32 i;
     s32 slot;
     s8 *p;
     hob_model_load("weapons", 0, 0, 0);
     for (i = 0; i < 15; i++) {
-        if (D_80092dd0[i] != NULL) {
-            D_8012a1b0[i] = hob_model_find_simple(D_80092dd0[i]);
-            D_8012a1b0[i]->root->obj->flags |= 0x10000;
+        if (k_weapon_model_names[i] != NULL) {
+            g_weapon_models[i] = hob_model_find_simple(k_weapon_model_names[i]);
+            g_weapon_models[i]->root->obj->flags |= 0x10000;
         } else {
-            D_8012a1b0[i] = NULL;
+            g_weapon_models[i] = NULL;
         }
     }
-    D_8012a308 = tex_load_single(sTieBomb, 0, 0);
+    g_weapon_bomb_texmat = tex_load_single(sTieBomb, 0, 0);
     explosions_init();
-    D_8012a310 = heap_alloc(0x400, 0);
-    slot = drive_ring_post_open(D_801294f0, 0, D_801288cc, "lights_PAL", 1);
-    drive_ring_post_read(D_801294f0, 0, slot, 0, 0x400, D_8012a310);
-    gsys_UnloadResource(D_801294f0, slot);
+    g_weapon_lights_pal = heap_alloc(0x400, 0);
+    slot = drive_ring_post_open(g_GameThreadId, 0, g_data_drive, "lights_PAL", 1);
+    drive_ring_post_read(g_GameThreadId, 0, slot, 0, 0x400, g_weapon_lights_pal);
+    gsys_UnloadResource(g_GameThreadId, slot);
     i = 3;
-    p = D_8012a304 + i;
+    p = g_laser_snd_free_slots + i;
     do {
         *p = i;
         i--;
         p--;
     } while (i >= 0);
     i = 4;
-    D_8012a300 = i;
+    g_laser_snd_free_count = i;
     missile_sound_pool_init();
-    D_8012a1ec = asset_load_file("weapon_info");
-    D_8012a30a = 0;
-    D_8012a30c = 0.5f;
+    g_weapon_info_table = asset_load_file("weapon_info");
+    g_weapon_phase_idx = 0;
+    g_ScriptValue = 0.5f;
 }
 
 u16 Weapon_FindTargetAhead(RaySrc *arg0, f32 arg1, u16 arg2, u16 arg3, HitInfo *arg4) {
@@ -351,22 +351,22 @@ u16 Weapon_FindTargetNear(RaySrc_u3 *arg0, u16 arg1, f32 arg2, u16 arg3, u16 arg
 }
 
 void weapons_shutdown(void) {
-    extern s32 D_8012a1ec;
-    extern s32 D_8012a310;
+    extern s32 g_weapon_info_table;
+    extern s32 g_weapon_lights_pal;
 
-    heap_free(D_8012a1ec);
-    heap_free(D_8012a310);
+    heap_free(g_weapon_info_table);
+    heap_free(g_weapon_lights_pal);
 }
 
 void Shockwave_Spawn(Vec3f_u5 *arg0) {
     extern void actor_create(void *, void *, s32, s32);
-    extern s32 D_8012a310;
+    extern s32 g_weapon_lights_pal;
 
     SpawnParams sp;
     sp.x = arg0->x;
     sp.y = arg0->y - 1.0f;
     sp.z = arg0->z;
-    sp.unk14 = D_8012a310;
+    sp.unk14 = g_weapon_lights_pal;
     sp.unk19 = 0x10;
     sp.unkC = 6.0f;
     sp.unk18 = 0;
@@ -377,14 +377,14 @@ void Shockwave_Spawn(Vec3f_u5 *arg0) {
 
 void Shockwave_SpawnType(Vec3f_u6 *arg0, s8 arg1) {
     extern void actor_create(void *, void *, s32, s32);
-    extern s32 D_8012a310;
+    extern s32 g_weapon_lights_pal;
 
     SpawnParams sp;
     sp.x = arg0->x;
     sp.y = arg0->y - 1.0f;
     sp.z = arg0->z;
     sp.unk18 = arg1;
-    sp.unk14 = D_8012a310;
+    sp.unk14 = g_weapon_lights_pal;
     sp.unk19 = arg1 + 0x10;
     sp.unkC = 6.0f;
     sp.unk10 = 0x300;
@@ -395,7 +395,7 @@ void Shockwave_SpawnType(Vec3f_u6 *arg0, s8 arg1) {
 void weapon_reload_bomb_sprite(void) {
     extern u16 tex_load_single();
 
-    D_8012a308 = tex_load_single(sTieBomb, 0, 0);
+    g_weapon_bomb_texmat = tex_load_single(sTieBomb, 0, 0);
 }
 
 s32 Missile_FindTarget(Mover *arg0, s32 arg1, Vec3f_u8 *arg2, u16 arg3) {
@@ -404,19 +404,19 @@ s32 Missile_FindTarget(Mover *arg0, s32 arg1, Vec3f_u8 *arg2, u16 arg3) {
     Iter iter;
     u16 cur;
 
-    D_8012a170.x = arg0->vel.x * 0.5f;
-    D_8012a170.y = arg0->vel.y * 0.5f;
-    D_8012a170.z = arg0->vel.z * 0.5f;
-    if (D_8012a170.x == 0.0f && D_8012a170.y == 0.0f && D_8012a170.z == 0.0f) {
+    g_MissileRayDelta.x = arg0->vel.x * 0.5f;
+    g_MissileRayDelta.y = arg0->vel.y * 0.5f;
+    g_MissileRayDelta.z = arg0->vel.z * 0.5f;
+    if (g_MissileRayDelta.x == 0.0f && g_MissileRayDelta.y == 0.0f && g_MissileRayDelta.z == 0.0f) {
         return 0;
     }
     for (cur = actor_list_iter_begin(arg3, &iter); cur != 0xFFFF; cur = List_Next(&iter)) {
         if (arg0->selfId != cur) {
             void *col = Obj_Get(cur)->unkC;
-            if (col != NULL && coll_ray_vs_model(col, &arg0->pos, &D_8012a170, &D_8012a180) != 0) {
-                arg2->x = D_8012a180.hitPos.x;
-                arg2->y = D_8012a180.hitPos.y;
-                arg2->z = D_8012a180.hitPos.z;
+            if (col != NULL && coll_ray_vs_model(col, &arg0->pos, &g_MissileRayDelta, &g_MissileRayHit) != 0) {
+                arg2->x = g_MissileRayHit.hitPos.x;
+                arg2->y = g_MissileRayHit.hitPos.y;
+                arg2->z = g_MissileRayHit.hitPos.z;
                 return 1;
             }
         }

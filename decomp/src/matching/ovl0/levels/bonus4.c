@@ -1,8 +1,8 @@
 /* Merged Pure-C TU: ovl0/levels/bonus3_2 (7 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
-extern const char ovl0_D_8009ae00[];
-extern s32 ovl0_D_800fede0;
+extern const char k_bonus4_music_box_settings[];
+extern s32 g_bonus4_mission_ended;
 
 extern u8 Script_SetFlag(s32, s32);
 extern s32 Script_GetFlag(s32);
@@ -18,15 +18,15 @@ void Mission_Bonus4_Fail(void);
 void Mission_Bonus4_EnableTargets(void);
 
 s32 Mission_Bonus4_Update(void) {
-    if (ovl0_D_800fede0 == 0) {
+    if (g_bonus4_mission_ended == 0) {
         if (Script_GetCounter(1) == 0x25 && Script_GetCounter(2) == 0xF) {
-            ovl0_D_800fede0 = 1;
-            Script_QueueBoxSong(ovl0_D_8009ae00, 0);
+            g_bonus4_mission_ended = 1;
+            Script_QueueBoxSong(k_bonus4_music_box_settings, 0);
             Script_PlayJingle(0);
             Script_AddDeferredCall(Mission_Bonus4_Win, 5.5f);
         } else if (Script_GetCounter(1) == 0x25 && Script_GetFlag(4) == 1) {
-            ovl0_D_800fede0 = 1;
-            Script_QueueBoxSong(ovl0_D_8009ae00, 0);
+            g_bonus4_mission_ended = 1;
+            Script_QueueBoxSong(k_bonus4_music_box_settings, 0);
             Script_PlayJingle(1);
             Script_AddDeferredCall(Mission_Bonus4_Fail, 4.5f);
         }
@@ -49,7 +49,7 @@ void Mission_Bonus4_Fail(void) {
 
 s32 Mission_Bonus4_Init(void) {
     Script_AddEvent(&Mission_Bonus4_EnableTargets, 1, 1, 0, 0);
-    ovl0_D_800fede0 = 0;
+    g_bonus4_mission_ended = 0;
     return 0;
 }
 

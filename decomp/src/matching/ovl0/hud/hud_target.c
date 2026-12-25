@@ -276,32 +276,32 @@ typedef struct {
     u8 f228;
 } S_fe620;
 
-extern void *ovl0_D_800fd014[];
-extern u32 ovl0_D_800fe60c;
-extern u16 ovl0_D_800fd0a4[];
-extern u16 D_8012a130[];
-extern s32 D_80128c28;
-extern MarkerAnchor ovl0_D_800fcfe0[];
-extern MarkerOfs ovl0_D_800fcfec[];
-extern f32 ovl0_D_800fd03c[];
-extern f32 ovl0_D_800fd044[];
-extern f32 ovl0_D_800fd04c[];
-extern f32 ovl0_D_800fd054[];
-extern f32 ovl0_D_800fd05c[];
-extern f32 ovl0_D_800fd064[];
-extern f32 ovl0_D_800fd06c[];
-extern f32 ovl0_D_800fd074[];
-extern f32 ovl0_D_800fd07c[];
-extern f32 ovl0_D_800fd084[];
-extern f32 ovl0_D_800fd08c[];
-extern f32 ovl0_D_800fd094[];
-extern f32 ovl0_D_800fd09c[];
-extern Vec3_800f00cc ovl0_D_800fd0b0;
-extern Vec3_800f00cc ovl0_D_800fd0bc;
-extern PlayerRec_800f00cc D_80128988;
-extern S_1216e0 D_801216e0;
-extern u8 D_801216e2;
-extern u8 ovl0_D_800fe622;
+extern void *g_hud_target_tex_names[];
+extern u32 g_LoopFlags;
+extern u16 g_LockLists[];
+extern u16 g_ObjListIds[];
+extern s32 g_HeightCache;
+extern MarkerAnchor kLockMarkerAnchor[];
+extern MarkerOfs kLockMarkerOfs[];
+extern f32 g_SecSpeedType2[];
+extern f32 g_SecDamageType2[];
+extern f32 g_SecSpeedType5[];
+extern f32 g_SecDamageType5[];
+extern f32 g_SecHomingA3[];
+extern f32 g_SecHomingB3[];
+extern f32 g_SecDamageType3[];
+extern f32 g_SecHomingA8[];
+extern f32 g_SecHomingB8[];
+extern f32 g_SecDamageType8[];
+extern f32 g_SecSpeedType7[];
+extern f32 g_SecDamageType7[];
+extern f32 g_SecDamageBomb[];
+extern Vec3_800f00cc g_SecParamsOne;
+extern Vec3_800f00cc g_SecCockpitOffset;
+extern PlayerRec_800f00cc g_Players;
+extern S_1216e0 g_GameState;
+extern u8 g_ProfileSecondary;
+extern u8 g_SecondaryAmmo;
 
 extern u16 tex_load_single(void *, s32, s32);
 extern s32 Player_GetCraftType(s32);
@@ -330,20 +330,20 @@ extern s32 weapon_fire_projectile(s32, u16, ObjBody_800f00cc *, Vec3_800f00cc *,
 extern void FF_PlayEffect(ObjBody_800f00cc *, Vec3_800f00cc *, void *);
 
 u8 hud_target_entry_init(u8 slot, u8 type, u8 ammo, u8 upgraded) {
-    extern SecondarySlot_800ed9e0 ovl0_D_800fe620[];
-    extern u32 D_8012171c;
+    extern SecondarySlot_800ed9e0 g_Secondary[];
+    extern u32 g_PlayerCtrlFlags;
 
-    SecondarySlot_800ed9e0 *l = &ovl0_D_800fe620[slot];
+    SecondarySlot_800ed9e0 *l = &g_Secondary[slot];
     u32 i;
 
     l->type = type;
     l->ammo = ammo;
     l->initialAmmo = ammo;
     l->upgraded = upgraded;
-    l->cheat100 = (D_8012171c & 0x80) != 0;
-    l->fireOnRelease = (ovl0_D_800fe60c & 0x400) != 0;
+    l->cheat100 = (g_PlayerCtrlFlags & 0x80) != 0;
+    l->fireOnRelease = (g_LoopFlags & 0x400) != 0;
     for (i = 0; i < 10; i++) {
-        l->mid[i] = tex_load_single(ovl0_D_800fd014[i], 0, 0x2000);
+        l->mid[i] = tex_load_single(g_hud_target_tex_names[i], 0, 0x2000);
     }
     l->hudSprites[0].cols = 1;
     l->hudSprites[0].rows = 1;
@@ -398,27 +398,27 @@ u8 hud_target_entry_init(u8 slot, u8 type, u8 ammo, u8 upgraded) {
         l->unk24 = 1.0f;
     }
     for (i = 0; i < 2; i++) {
-        ovl0_D_800fe620[i].emitterActive = 0;
+        g_Secondary[i].emitterActive = 0;
     }
     return l->type;
 }
 
 void hud_target_visibility(void) {
     extern s32 _sndRemoveEmitter(void *);
-    extern Slot_800edcc8 ovl0_D_800fe620[2];
+    extern Slot_800edcc8 g_Secondary[2];
 
     u8 i;
 
     for (i = 0; i < 2; i++) {
         Slot_800edcc8 *slot;
-        if (ovl0_D_800fe620[i].type == 3 || ovl0_D_800fe620[i].type == 8) {
-            if (ovl0_D_800fe620[i].unk210 != 0) {
-                List_Free(ovl0_D_800fe620[i].unk212);
+        if (g_Secondary[i].type == 3 || g_Secondary[i].type == 8) {
+            if (g_Secondary[i].unk210 != 0) {
+                List_Free(g_Secondary[i].unk212);
             }
         }
-        slot = &ovl0_D_800fe620[i];
+        slot = &g_Secondary[i];
         if (slot->unk274 != 0) {
-            _sndRemoveEmitter(ovl0_D_800fe620[i].unk230);
+            _sndRemoveEmitter(g_Secondary[i].unk230);
             slot->unk274 = 0;
         }
         switch (slot->type) {
@@ -459,9 +459,9 @@ u16 hud_target_raycast(Frame_800ede20 *body, u16 curTarget, Vec3_800ede20 *outPo
     f32 bestDist;
     s32 cls;
 
-    for (cls = 0; ovl0_D_800fd0a4[cls] != 0xFFFF; cls++) {
+    for (cls = 0; g_LockLists[cls] != 0xFFFF; cls++) {
         u16 id;
-        for (id = actor_list_iter_begin(D_8012a130[ovl0_D_800fd0a4[cls]], it); id != 0xFFFF; id = List_Next(it)) {
+        for (id = actor_list_iter_begin(g_ObjListIds[g_LockLists[cls]], it); id != 0xFFFF; id = List_Next(it)) {
             GameObj_800ede20 *obj = Obj_Get(id);
             f32 dist;
 
@@ -535,7 +535,7 @@ s32 hud_target_weapon_raycast(Vec3 *arg0, Body30 *arg1, s32 arg2) {
         dir.x = p1.x - p0.x;
         dir.y = p1.y - p0.y;
         dir.z = p1.z - p0.z;
-        if (World_LineOfSight(&p0, &dir, &D_80128c28, &hit) != 0) {
+        if (World_LineOfSight(&p0, &dir, &g_HeightCache, &hit) != 0) {
             *arg0 = hit.hit;
             return 1;
         }
@@ -546,8 +546,8 @@ s32 hud_target_weapon_raycast(Vec3 *arg0, Body30 *arg1, s32 arg2) {
 
 #define NULL ((void *)0)
 u8 hud_target_update(u8 slot, f32 dt, ObjBody *body, void *inst, u8 held, u16 *outTarget, u16 objId) {
-    extern u32 D_8012171c;
-    extern SecondarySlot ovl0_D_800fe620[];
+    extern u32 g_PlayerCtrlFlags;
+    extern SecondarySlot g_Secondary[];
     extern GameObj *Obj_Get(u16);
     extern void coll_model_world_center_get(void *, Vec3_u4 *);
     extern void sndAddEmitter(void *, Vec3_u4 *, Vec3_u4 *, f32, f32, s32, s32, s32, s32);
@@ -555,11 +555,11 @@ u8 hud_target_update(u8 slot, f32 dt, ObjBody *body, void *inst, u8 held, u16 *o
 
     Vec3_u4 pos;
     u8 cls;
-    SecondarySlot *s = &ovl0_D_800fe620[slot];
+    SecondarySlot *s = &g_Secondary[slot];
     u8 fire = 0;
     u8 offline;
 
-    s->cheat100 = (D_8012171c >> 7) & 1;
+    s->cheat100 = (g_PlayerCtrlFlags >> 7) & 1;
     if (Player_GetCraftType(0) == 0 && !Craft_IsBoosting(0)) {
         if (s->power > 0.0f) {
             s->power -= dt * 4.0f;
@@ -977,8 +977,8 @@ static inline void Hud_SetColor(u8 *rgba, u8 gauge, u8 on, u8 armed, u8 bomb, f3
         (drawArgs)->view->bitmaps = &(sprObj); \
     }
 void hud_target_reticle_update(u8 slot, DrawMsgArgs *drawArgs, ObjFrame *frame) {
-    extern SecondarySlot_u5 ovl0_D_800fe620[];
-    extern Viewport D_801298e8[];
+    extern SecondarySlot_u5 g_Secondary[];
+    extern Viewport g_Viewports[];
 
     Vec3_u5 pt[2];
     Vec3_u5 padVec;
@@ -990,10 +990,10 @@ void hud_target_reticle_update(u8 slot, DrawMsgArgs *drawArgs, ObjFrame *frame) 
     u32 i;
 
     (void)padVec;
-    if (ovl0_D_800fe60c & 0x100) {
+    if (g_LoopFlags & 0x100) {
         return;
     }
-    s = &ovl0_D_800fe620[slot];
+    s = &g_Secondary[slot];
     if (s->cheat100 && Player_GetCraftType(0) == 4 && !TowCable_IsIdle()) {
         return;
     }
@@ -1017,7 +1017,7 @@ void hud_target_reticle_update(u8 slot, DrawMsgArgs *drawArgs, ObjFrame *frame) 
             tmp.x = z;
         }
 
-        if (D_801298e8[0].cam->mode != 3) {
+        if (g_Viewports[0].cam->mode != 3) {
             pt[0].x = frame->pos.x + tmp.x * 0.3f + frame->fwd.x * 2.0f;
             pt[0].y = frame->pos.y + tmp.y * 0.3f + frame->fwd.y * 2.0f;
             pt[0].z = frame->pos.z + tmp.z * 0.3f + frame->fwd.z * 2.0f;
@@ -1026,8 +1026,8 @@ void hud_target_reticle_update(u8 slot, DrawMsgArgs *drawArgs, ObjFrame *frame) 
             pt[1].z = frame->pos.z + tmp.z + frame->fwd.z * 6.0f;
         } else {
             for (i = 0; i < 1; i++) {
-                if (D_801298e8[i].active) {
-                    camView = &D_801298e8[i].cam->view;
+                if (g_Viewports[i].active) {
+                    camView = &g_Viewports[i].cam->view;
                     break;
                 }
             }
@@ -1078,7 +1078,7 @@ void hud_target_reticle_update(u8 slot, DrawMsgArgs *drawArgs, ObjFrame *frame) 
     case 3:
     case 8:
         if (s->state != 0) {
-                if (D_801298e8[0].cam->mode != 3) {
+                if (g_Viewports[0].cam->mode != 3) {
                 pt[0].x = frame->pos.x + frame->fwd.x * 2.0f;
                 pt[0].y = frame->pos.y + frame->fwd.y * 2.0f;
                 pt[0].z = frame->pos.z + frame->fwd.z * 2.0f;
@@ -1087,8 +1087,8 @@ void hud_target_reticle_update(u8 slot, DrawMsgArgs *drawArgs, ObjFrame *frame) 
                 pt[1].z = frame->pos.z + frame->fwd.z * 6.0f;
             } else {
                 for (i = 0; i < 1; i++) {
-                    if (D_801298e8[i].active) {
-                        camView = &D_801298e8[i].cam->view;
+                    if (g_Viewports[i].active) {
+                        camView = &g_Viewports[i].cam->view;
                         break;
                     }
                 }
@@ -1160,8 +1160,8 @@ void hud_target_reticle_update(u8 slot, DrawMsgArgs *drawArgs, ObjFrame *frame) 
                     ky = (k * (f32)v->height) / 240.0f;
                     k = k * ((f32)v->width / 320.0f);
                     for (i = 0; i < 5; i++) {
-                        s->hudSprites[3 + i].x = (f32)(drawArgs->view->width / 2) * pt[0].x + ovl0_D_800fcfec[i].ox * k - (f32)ovl0_D_800fcfe0[i].ax * sx;
-                        s->hudSprites[3 + i].y = (f32)(drawArgs->view->height / 2) * pt[0].y + ovl0_D_800fcfec[i].oy * ky - (f32)ovl0_D_800fcfe0[i].ay * sy;
+                        s->hudSprites[3 + i].x = (f32)(drawArgs->view->width / 2) * pt[0].x + kLockMarkerOfs[i].ox * k - (f32)kLockMarkerAnchor[i].ax * sx;
+                        s->hudSprites[3 + i].y = (f32)(drawArgs->view->height / 2) * pt[0].y + kLockMarkerOfs[i].oy * ky - (f32)kLockMarkerAnchor[i].ay * sy;
                         s->hudSprites[3 + i].scaleX = (f32)drawArgs->view->width * 0.003125f;
                         s->hudSprites[3 + i].scaleY = (f32)drawArgs->view->height * 0.004166667f;
                         HUD_PUSH_OBJ(drawArgs, s->hudSprites[3 + i]);
@@ -1197,18 +1197,18 @@ void hud_target_reticle_update(u8 slot, DrawMsgArgs *drawArgs, ObjFrame *frame) 
 
 void hud_target_emitter_cleanup(void) {
     extern void _sndRemoveEmitter(void *);
-    extern Sec278 ovl0_D_800fe620[2];
+    extern Sec278 g_Secondary[2];
 
     u32 i;
     for (i = 0; i < 10; i++) {
-        hal_MaterialFree(ovl0_D_800fe620[0].sounds[i]);
+        hal_MaterialFree(g_Secondary[0].sounds[i]);
     }
     for (i = 0; i < 2; i++) {
-        if ((ovl0_D_800fe620[i].type == 3 || ovl0_D_800fe620[i].type == 8) && ovl0_D_800fe620[i].f210 != 0) {
-            List_Free(ovl0_D_800fe620[i].f212);
+        if ((g_Secondary[i].type == 3 || g_Secondary[i].type == 8) && g_Secondary[i].f210 != 0) {
+            List_Free(g_Secondary[i].f212);
         }
-        if (ovl0_D_800fe620[i].f274 != 0) {
-            _sndRemoveEmitter(ovl0_D_800fe620[i].f230);
+        if (g_Secondary[i].f274 != 0) {
+            _sndRemoveEmitter(g_Secondary[i].f230);
         }
     }
 }
@@ -1216,8 +1216,8 @@ void hud_target_emitter_cleanup(void) {
 void hud_target_fire(u8 arg0, u16 arg1, ObjBody_800f00cc *arg2, void *arg3, s32 arg4, s32 arg5, u16 arg6) {
     extern void hob_inst_get_hardpoint(void *, char *, s32, ObjBody_800f00cc *, Mat_800f00cc *, s32);
     extern void sndAddEmitter(s32, ObjBody_800f00cc *, Vec3_800f00cc *, f32, f32, s32, s32, s32, s32);
-    extern SecSlot_800f00cc ovl0_D_800fe620[];
-    extern Viewport_800f00cc D_801298e8[];
+    extern SecSlot_800f00cc g_Secondary[];
+    extern Viewport_800f00cc g_Viewports[];
 
     ObjBody_800f00cc shot;
     Mat_800f00cc locMtx;
@@ -1229,19 +1229,19 @@ void hud_target_fire(u8 arg0, u16 arg1, ObjBody_800f00cc *arg2, void *arg3, s32 
     switch (arg4) {
     case 3:
     case 8:
-        if (ovl0_D_800fe620[arg0].quickShot != 0) {
-            ovl0_D_800fe620[arg0].quickShot = 0;
+        if (g_Secondary[arg0].quickShot != 0) {
+            g_Secondary[arg0].quickShot = 0;
             goto unguided;
         } else {
             hob_inst_get_hardpoint(arg3, "scnd", arg5, &shot, &locMtx, 0);
             if (arg4 == 3) {
-                proj = weapon_fire_projectile(0xA, arg1, &shot, &ovl0_D_800fd0b0, 1, 4.0f, ovl0_D_800fd06c[ovl0_D_800fe620[arg0].upgraded]);
-                msg.maxSpeed = ovl0_D_800fd05c[ovl0_D_800fe620[arg0].upgraded];
-                msg.turnRate = ovl0_D_800fd064[ovl0_D_800fe620[arg0].upgraded];
+                proj = weapon_fire_projectile(0xA, arg1, &shot, &g_SecParamsOne, 1, 4.0f, g_SecDamageType3[g_Secondary[arg0].upgraded]);
+                msg.maxSpeed = g_SecHomingA3[g_Secondary[arg0].upgraded];
+                msg.turnRate = g_SecHomingB3[g_Secondary[arg0].upgraded];
             } else {
-                proj = weapon_fire_projectile(0xD, arg1, &shot, &ovl0_D_800fd0b0, 1, 4.0f, ovl0_D_800fd084[ovl0_D_800fe620[arg0].upgraded]);
-                msg.maxSpeed = ovl0_D_800fd074[ovl0_D_800fe620[arg0].upgraded];
-                msg.turnRate = ovl0_D_800fd07c[ovl0_D_800fe620[arg0].upgraded];
+                proj = weapon_fire_projectile(0xD, arg1, &shot, &g_SecParamsOne, 1, 4.0f, g_SecDamageType8[g_Secondary[arg0].upgraded]);
+                msg.maxSpeed = g_SecHomingA8[g_Secondary[arg0].upgraded];
+                msg.turnRate = g_SecHomingB8[g_Secondary[arg0].upgraded];
             }
             msg.kind = 0;
             msg.target = arg6;
@@ -1261,7 +1261,7 @@ void hud_target_fire(u8 arg0, u16 arg1, ObjBody_800f00cc *arg2, void *arg3, s32 
         shot.vel.x = arg2->fwd.x * 4.0f + arg2->vel.x;
         shot.vel.y = arg2->fwd.y * 4.0f + arg2->vel.y + 2.0f;
         shot.vel.z = arg2->fwd.z * 4.0f + arg2->vel.z;
-        weapon_fire_projectile(8, arg1, &shot, NULL, 0, 0.0f, ovl0_D_800fd09c[ovl0_D_800fe620[arg0].upgraded]);
+        weapon_fire_projectile(8, arg1, &shot, NULL, 0, 0.0f, g_SecDamageBomb[g_Secondary[arg0].upgraded]);
         sndAddEmitter(0, arg2, &arg2->vel, 18.0f, 0.2f, 0, 0x46, 0x78, 0);
         break;
     case 2:
@@ -1269,17 +1269,17 @@ void hud_target_fire(u8 arg0, u16 arg1, ObjBody_800f00cc *arg2, void *arg3, s32 
     unguided:
         hob_inst_get_hardpoint(arg3, "scnd", arg5, &shot, &locMtx, 0);
         if (arg4 == 2) {
-            weapon_fire_projectile(0xA, arg1, &shot, &ovl0_D_800fd0b0, 1, ovl0_D_800fd03c[ovl0_D_800fe620[arg0].upgraded], ovl0_D_800fd044[ovl0_D_800fe620[arg0].upgraded]);
+            weapon_fire_projectile(0xA, arg1, &shot, &g_SecParamsOne, 1, g_SecSpeedType2[g_Secondary[arg0].upgraded], g_SecDamageType2[g_Secondary[arg0].upgraded]);
             sndAddEmitter(0, arg2, &arg2->vel, 18.0f, 0.2f, 0, 0x45, 0x78, 0);
         } else {
-            weapon_fire_projectile(0xD, arg1, &shot, &ovl0_D_800fd0b0, 1, ovl0_D_800fd04c[ovl0_D_800fe620[arg0].upgraded], ovl0_D_800fd054[ovl0_D_800fe620[arg0].upgraded]);
+            weapon_fire_projectile(0xD, arg1, &shot, &g_SecParamsOne, 1, g_SecSpeedType5[g_Secondary[arg0].upgraded], g_SecDamageType5[g_Secondary[arg0].upgraded]);
             sndAddEmitter(0, arg2, &arg2->vel, 18.0f, 0.2f, 0, 0x45, 0x78, 0);
         }
         break;
     case 7:
     case 9:
         hob_inst_get_hardpoint(arg3, "scnd", arg5, &shot, &locMtx, 0);
-        proj = weapon_fire_projectile(0xE, arg1, &shot, &ovl0_D_800fd0b0, 1, ovl0_D_800fd08c[ovl0_D_800fe620[arg0].upgraded], ovl0_D_800fd094[ovl0_D_800fe620[arg0].upgraded]);
+        proj = weapon_fire_projectile(0xE, arg1, &shot, &g_SecParamsOne, 1, g_SecSpeedType7[g_Secondary[arg0].upgraded], g_SecDamageType7[g_Secondary[arg0].upgraded]);
         if (arg4 == 9) {
             msg.kind = 0;
             actor_send_msg(proj, 0xA, &msg);
@@ -1290,11 +1290,11 @@ void hud_target_fire(u8 arg0, u16 arg1, ObjBody_800f00cc *arg2, void *arg3, s32 
         f32 level;
         f32 size;
         hob_inst_get_hardpoint(arg3, "scnd", arg5, &shot, &locMtx, 0);
-        if (D_801298e8[D_80128988.player].cam->mode == 3 && D_80128988.craftType == 1) {
-            FF_PlayEffect(&shot, &ovl0_D_800fd0bc, &D_80128988.craft);
+        if (g_Viewports[g_Players.player].cam->mode == 3 && g_Players.craftType == 1) {
+            FF_PlayEffect(&shot, &g_SecCockpitOffset, &g_Players.craft);
         }
         pose_to_mtx34_scaled(&unused, &shot, 1.0f);
-        level = ovl0_D_800fe620[arg0].charge / 3.0f;
+        level = g_Secondary[arg0].charge / 3.0f;
         if (level > 1.0f) {
             level = 1.0f;
         }
@@ -1314,22 +1314,22 @@ void hud_target_fire(u8 arg0, u16 arg1, ObjBody_800f00cc *arg2, void *arg3, s32 
 }
 
 s32 hud_target_craft_state(u8 arg0) {
-    extern s32 D_8012171c;
+    extern s32 g_PlayerCtrlFlags;
 
     s32 var_a3;
 
     if (!arg0) {
-        switch (D_801216e2) {
+        switch (g_ProfileSecondary) {
         case 2:
         case 3:
-            var_a3 = ((u32) D_8012171c >> 0xA) & 1;
+            var_a3 = ((u32) g_PlayerCtrlFlags >> 0xA) & 1;
             break;
         case 5:
         case 8:
-            var_a3 = ((u32) D_8012171c >> 0xC) & 1;
+            var_a3 = ((u32) g_PlayerCtrlFlags >> 0xC) & 1;
             break;
         case 4:
-            var_a3 = ((u32) D_8012171c >> 0xF) & 1;
+            var_a3 = ((u32) g_PlayerCtrlFlags >> 0xF) & 1;
             break;
         default:
             var_a3 = 0;
@@ -1338,15 +1338,15 @@ s32 hud_target_craft_state(u8 arg0) {
     } else {
         var_a3 = 0;
     }
-    return hud_target_entry_init(arg0, D_801216e0.f2, D_801216e0.f3, var_a3);
+    return hud_target_entry_init(arg0, g_GameState.f2, g_GameState.f3, var_a3);
 }
 
 void hud_target_entry_reset(void) {
-    extern ElemF0 ovl0_D_800fe620[];
+    extern ElemF0 g_Secondary[];
 
     u8 i;
     for (i = 0; i < 2; i++) {
-        ElemF0 *e = &ovl0_D_800fe620[i];
+        ElemF0 *e = &g_Secondary[i];
         switch (e->f0) {
         case 3:
         case 8:
@@ -1370,36 +1370,36 @@ void hud_target_entry_reset(void) {
 }
 
 void hud_target_entry_update(void) {
-    extern ElemF0_u10 ovl0_D_800fe620[];
+    extern ElemF0_u10 g_Secondary[];
 
     u8 i;
     for (i = 0; i < 2; i++) {
-        ovl0_D_800fe620[i].f2 = ovl0_D_800fe620[i].f3;
+        g_Secondary[i].f2 = g_Secondary[i].f3;
     }
 }
 
 s32 Secondary_GetBombTarget(Vec3 *arg0) {
-    extern S_fe620 ovl0_D_800fe620;
+    extern S_fe620 g_Secondary;
 
-    if (ovl0_D_800fe620.f0 == 4 && ovl0_D_800fe620.f1 != 0 && ovl0_D_800fe620.f228 != 0) {
-        *arg0 = ovl0_D_800fe620.f21C;
+    if (g_Secondary.f0 == 4 && g_Secondary.f1 != 0 && g_Secondary.f228 != 0) {
+        *arg0 = g_Secondary.f21C;
         return 1;
     }
     return 0;
 }
 
 s32 Secondary_IsType4Active(void) {
-    extern u8 ovl0_D_800fe620;
+    extern u8 g_Secondary;
 
     s32 var_a0;
 
     var_a0 = 0;
-    if ((*(u8 *)(&ovl0_D_800fe620)) == 4) {
-        var_a0 = (u8) (*(u8 *)((s8 *)(&ovl0_D_800fe620) + (1))) > 0U;
+    if ((*(u8 *)(&g_Secondary)) == 4) {
+        var_a0 = (u8) (*(u8 *)((s8 *)(&g_Secondary) + (1))) > 0U;
     }
     return var_a0;
 }
 
 u8 Secondary_GetAmmo(void) {
-    return ovl0_D_800fe622;
+    return g_SecondaryAmmo;
 }

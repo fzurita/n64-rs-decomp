@@ -79,12 +79,12 @@ typedef struct {
     void *pos;
 } ObjHitMsg;
 
-extern Camera *D_801298ec;
-extern PlayerCraft D_80128bdc[];
-extern u8 D_80128c28;
-extern u16 D_8012a130[];
-extern u16 ovl0_D_800fd0dc[];
-extern char *ovl0_D_800fd0e0[];
+extern Camera *g_ViewCamera;
+extern PlayerCraft g_PlayerOrientMtx[];
+extern u8 g_HeightCache;
+extern u16 g_ObjListIds[];
+extern u16 g_CollideClasses[];
+extern char *g_CollideLocators[];
 
 extern void hal_MtxMul(Mat *, Mat *, Mat *);
 extern void hal_VecCross(Vec3 *, Vec3 *, Vec3 *);
@@ -167,15 +167,15 @@ u8 Craft_Collide(CraftVars *cv, f32 dt, f32 *pitch, f32 *yaw, f32 *roll, u8 *gro
         delta.y = cv->body.vel.y * dt;
         delta.z = cv->body.vel.z * dt;
         if (delta.x != 0.0f || delta.y != 0.0f || delta.z != 0.0f) {
-            m = &D_80128bdc[cv->player].orient;
+            m = &g_PlayerOrientMtx[cv->player].orient;
             round = 0;
 retry:
                 pts[0] = cv->body;
                 for (i = 1; i < 6; i++) {
-                    hob_inst_get_hardpoint(cv->inst, ovl0_D_800fd0e0[i - 1], 0, &pts[i], 0, 0);
+                    hob_inst_get_hardpoint(cv->inst, g_CollideLocators[i - 1], 0, &pts[i], 0, 0);
                 }
 
-                if (D_801298ec->mode == 3) {
+                if (g_ViewCamera->mode == 3) {
                     switch (cv->craftType) {
                     case 0:
                         ofs.x = ofs.z = 0.0f;
@@ -197,13 +197,13 @@ retry:
 
                 count = 0;
                 for (i = 0; i < 6; i++) {
-                    for (j = 0; ovl0_D_800fd0dc[j] != 0xFFFF; j++) {
-                        id = Craft_SweepObjects(&pts[i], &delta, cv->objId, dt, &objInfo, D_8012a130[ovl0_D_800fd0dc[j]]);
+                    for (j = 0; g_CollideClasses[j] != 0xFFFF; j++) {
+                        id = Craft_SweepObjects(&pts[i], &delta, cv->objId, dt, &objInfo, g_ObjListIds[g_CollideClasses[j]]);
                         if (id != 0xFFFF) {
                             break;
                         }
                     }
-                    if (ovl0_D_800fd0dc[j] != 0xFFFF) {
+                    if (g_CollideClasses[j] != 0xFFFF) {
                         hits[count].target = id;
                         hits[count].info = objInfo;
                         hits[count].kind = 0;
@@ -213,7 +213,7 @@ retry:
                 }
 
                 for (i = 0; i < 6; i++) {
-                    if (World_LineOfSight(&pts[i].pos, &delta, &D_80128c28, &hits[count].info) != 0) {
+                    if (World_LineOfSight(&pts[i].pos, &delta, &g_HeightCache, &hits[count].info) != 0) {
                         hits[count].kind = 1;
                         hits[count].point = (u8)i;
                         count++;
@@ -350,7 +350,7 @@ done_rounds:
         }
 
         {
-            f32 ground = World_GetHeight(cv->body.pos.x + delta.x, cv->body.pos.z + delta.z, &D_80128c28, &groundInfo);
+            f32 ground = World_GetHeight(cv->body.pos.x + delta.x, cv->body.pos.z + delta.z, &g_HeightCache, &groundInfo);
             if (ground < Craft_GetMinHeight()) {
                 ground = Craft_GetMinHeight();
             }
@@ -402,7 +402,7 @@ finish:
             }
         }
 
-        pose_to_mtx34_scaled(&D_80128bdc[cv->player].orient, &cv->body, 1.0f);
+        pose_to_mtx34_scaled(&g_PlayerOrientMtx[cv->player].orient, &cv->body, 1.0f);
     }
     return result;
 }

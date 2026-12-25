@@ -1,19 +1,19 @@
 /* Merged Pure-C TU: ovl0/levels/bonus3 (13 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
-extern s32 ovl0_D_8009ad50;
-extern s32 ovl0_D_8009ad60;
-extern s32 ovl0_D_8009ad6c;
-extern s32 ovl0_D_800fedd4;
-extern s32 ovl0_D_800feddc;
-extern s32 ovl0_D_800fedd0;
-extern s32 ovl0_D_800fedd8;
-extern s32 ovl0_D_8009ad80;
-extern s32 ovl0_D_8009ad90;
-extern s32 ovl0_D_8009ada4;
-extern s32 ovl0_D_8009adbc;
-extern s32 ovl0_D_8009add0;
-extern s32 ovl0_D_8009ade8;
+extern s32 k_bonus3_actor_reb_generator;
+extern s32 k_bonus3_cut_camera_fail;
+extern s32 k_bonus3_cut_camera_win_1;
+extern s32 g_bonus3_fail_triggered;
+extern s32 g_bonus3_win_triggered;
+extern s32 g_bonus3_music_stage;
+extern s32 g_bonus3_atat_cue_done;
+extern s32 k_bonus3_cut_camera_on_atat;
+extern s32 k_bonus3_actor_wingman_speeder1;
+extern s32 k_bonus3_path_wingman_to_big_battle;
+extern s32 k_bonus3_actor_wingman_speeder2;
+extern s32 k_bonus3_music_box_settings;
+extern s32 k_bonus3_cut_camera_on_rogue;
 
 extern s32 Script_GetFlag(s32);
 extern s32 Script_FailMission(void);
@@ -44,50 +44,50 @@ s32 Mission_Bonus3_Update(void) {
 
     s32 temp_v0;
 
-    if ((Script_GetActorHealth(&ovl0_D_8009ad50) < 0x41) && (ovl0_D_800fedd4 == 0)) {
+    if ((Script_GetActorHealth(&k_bonus3_actor_reb_generator) < 0x41) && (g_bonus3_fail_triggered == 0)) {
         Script_FailMission();
-        ovl0_D_800fedd4 = 1;
-        Script_PlayCutscene(&ovl0_D_8009ad60);
+        g_bonus3_fail_triggered = 1;
+        Script_PlayCutscene(&k_bonus3_cut_camera_fail);
         Script_SayDelayed(0x11, 0.0f);
         Script_SayDelayed(6, 0.0f);
         Script_AddDeferredCall(&Mission_Bonus3_Damagerebgenerator_e5c3b, 5.0f);
     }
     temp_v0 = Script_GetFlag(7);
-    if ((temp_v0 == 1) && (ovl0_D_800fedd4 == 0)) {
+    if ((temp_v0 == 1) && (g_bonus3_fail_triggered == 0)) {
         Script_FailMission();
-        ovl0_D_800fedd4 = temp_v0;
-        Script_PlayCutscene(&ovl0_D_8009ad60);
+        g_bonus3_fail_triggered = temp_v0;
+        Script_PlayCutscene(&k_bonus3_cut_camera_fail);
         Script_SayDelayed(0x11, 0.0f);
         Script_SayDelayed(6, 0.0f);
         Script_AddDeferredCall(&Mission_Bonus3_DestroyShieldGen, 5.0f);
     }
-    if ((Script_GetCounter(4) == 8) && (ovl0_D_800feddc == 0)) {
+    if ((Script_GetCounter(4) == 8) && (g_bonus3_win_triggered == 0)) {
         Script_WinMission();
-        Script_PlayCutscene(&ovl0_D_8009ad6c);
+        Script_PlayCutscene(&k_bonus3_cut_camera_win_1);
         Script_SayDelayed(0x2BE, 0.0f);
         Script_SayDelayed(0x2BF, 1.0f);
         Script_SetBonusBit(3);
         Script_PlayJingle(7);
-        ovl0_D_800feddc = 1;
+        g_bonus3_win_triggered = 1;
     }
     return 0;
 }
 
 void Mission_Bonus3_Damagerebgenerator_e5c3b(void) {
-    Script_DamageActor(&ovl0_D_8009ad50, 0x42);
+    Script_DamageActor(&k_bonus3_actor_reb_generator, 0x42);
 }
 
 void Mission_Bonus3_DestroyShieldGen(void) {
-    Script_DamageActor(&ovl0_D_8009ad50, 0x321);
+    Script_DamageActor(&k_bonus3_actor_reb_generator, 0x321);
 }
 
 s32 Mission_Bonus3_Init(void) {
     extern f32 Script_SayDelayed();
 
-    ovl0_D_800fedd4 = 0;
-    ovl0_D_800fedd8 = 0;
-    ovl0_D_800feddc = 0;
-    ovl0_D_800fedd0 = 0;
+    g_bonus3_fail_triggered = 0;
+    g_bonus3_atat_cue_done = 0;
+    g_bonus3_win_triggered = 0;
+    g_bonus3_music_stage = 0;
     Script_AddEvent(&Mission_Bonus3_ScheduleAtatCutscene, 0, 0, 2, 3);
     Script_AddEvent(&Mission_Bonus3_OnAtstWaveCue, 0, 0, 3, 4);
     Script_AddEvent(&Mission_Bonus3_ScheduleRogueCutscene, 0, 0, 3, 6);
@@ -115,24 +115,24 @@ void Mission_Bonus3_CutsceneCameraonATAT_Say126_Say127_Etc(void) {
     extern f32 Script_SayDelayed(s32, f32);
     extern void Script_PlayJingle(s32);
 
-    Script_PlayCutscene(&ovl0_D_8009ad80);
+    Script_PlayCutscene(&k_bonus3_cut_camera_on_atat);
     Script_SayDelayed(0x126, 1.5f);
     Script_SayDelayed(0x127, 0.0f);
     Script_SayDelayed(0x137, 2.0f);
     Script_SetBonusBit(2);
-    Script_ActorFollowPathB(&ovl0_D_8009ad90, &ovl0_D_8009ada4);
-    Script_ActorFollowPathB(&ovl0_D_8009adbc, &ovl0_D_8009ada4);
-    ovl0_D_800fedd8 = 1;
+    Script_ActorFollowPathB(&k_bonus3_actor_wingman_speeder1, &k_bonus3_path_wingman_to_big_battle);
+    Script_ActorFollowPathB(&k_bonus3_actor_wingman_speeder2, &k_bonus3_path_wingman_to_big_battle);
+    g_bonus3_atat_cue_done = 1;
     Script_SetFlag(0x78, 1);
-    ovl0_D_800fedd0 = 2;
-    Script_QueueBoxSong(&ovl0_D_8009add0, 2);
+    g_bonus3_music_stage = 2;
+    Script_QueueBoxSong(&k_bonus3_music_box_settings, 2);
     Script_PlayJingle(4);
 }
 
 void Mission_Bonus3_ScheduleRogueCutscene(void) {
     Script_AddDeferredCall(&Mission_Bonus3_CutsceneCameraonRogue_Say2bd_Say11a_Etc, 5.0f);
-    ovl0_D_800fedd0 = 1;
-    Script_QueueBoxSong(&ovl0_D_8009add0, 1);
+    g_bonus3_music_stage = 1;
+    Script_QueueBoxSong(&k_bonus3_music_box_settings, 1);
 }
 
 void Mission_Bonus3_CutsceneCameraonRogue_Say2bd_Say11a_Etc(void) {
@@ -141,7 +141,7 @@ void Mission_Bonus3_CutsceneCameraonRogue_Say2bd_Say11a_Etc(void) {
     extern s32 Script_SayDelayed(s32, f32);
     extern void Script_PlayJingle();
 
-    Script_PlayCutscene(&ovl0_D_8009ade8);
+    Script_PlayCutscene(&k_bonus3_cut_camera_on_rogue);
     Script_SayDelayed(0x2BD, 1.0f);
     Script_SayDelayed(0x11A, 0.0f);
     Script_SayDelayed(0x11B, 0.0f);
@@ -167,8 +167,8 @@ void Mission_Bonus3_OnWalkersAdvancingCue(void) {
     extern s32 Script_GetCounter();
     extern f32 Script_SayDelayed();
 
-    if ((ovl0_D_800fedd8 == 0) && (Script_GetCounter(3) == 6)) {
-        ovl0_D_800fedd8 = 1;
+    if ((g_bonus3_atat_cue_done == 0) && (Script_GetCounter(3) == 6)) {
+        g_bonus3_atat_cue_done = 1;
         Script_SayDelayed(0x226, 0);
     }
 }

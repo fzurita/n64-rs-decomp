@@ -1,13 +1,13 @@
 /* Merged Pure-C TU: ovl0/levels/kessel1 (11 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
-extern s32 ovl0_D_800feca0;
-extern s32 ovl0_D_800feca4;
-extern s32 ovl0_D_800feca8;
-extern s32 ovl0_D_800fecac;
-extern s32 ovl0_D_800fecb4;
-extern s32 ovl0_D_800fecb0;
-extern f32 ovl0_D_800fecb8;
+extern s32 g_kessel1_train_spotted;
+extern s32 g_kessel1_transport_spotted;
+extern s32 g_kessel1_mission_failed;
+extern s32 g_kessel1_mission_won;
+extern s32 g_kessel1_train_music_enabled;
+extern s32 g_kessel1_train_music_active;
+extern f32 g_kessel1_train_music_timer;
 
 extern s32 Script_SetByte7041de();
 extern u8 Script_SetFlag(s32, s32);
@@ -50,24 +50,24 @@ s32 Mission_Kessel1_Update(f32 arg0) {
     s32 temp_v0;
     s32 temp_v0_2;
 
-    if ((Script_DistanceToActor("train_1_engine") <= 15.0f) && (ovl0_D_800feca0 == 0)) {
-        ovl0_D_800feca0 = 1;
+    if ((Script_DistanceToActor("train_1_engine") <= 15.0f) && (g_kessel1_train_spotted == 0)) {
+        g_kessel1_train_spotted = 1;
         Script_SetFlag(8, 1);
         Script_SetObjectiveBit(0, 1);
         Script_SayDelayed(0x15A, 0.0f);
         Script_SayDelayed(0x266, 2.0f);
-        ovl0_D_800fecb4 = 1;
+        g_kessel1_train_music_enabled = 1;
     }
-    if ((Script_DistanceToActor("imp_trans2") <= 10.0f) && (ovl0_D_800feca4 == 0)) {
-        ovl0_D_800feca4 = 1;
+    if ((Script_DistanceToActor("imp_trans2") <= 10.0f) && (g_kessel1_transport_spotted == 0)) {
+        g_kessel1_transport_spotted = 1;
         Script_SetFlag(6, 1);
         Script_SayDelayed(0x158, 0.0f);
         Script_SayDelayed(0x265, 2.0f);
         Script_SayDelayed(0xE2, 0.0f);
     }
     temp_v0 = Script_GetFlag(5);
-    if ((temp_v0 == 1) && (ovl0_D_800feca8 == 0)) {
-        ovl0_D_800feca8 = temp_v0;
+    if ((temp_v0 == 1) && (g_kessel1_mission_failed == 0)) {
+        g_kessel1_mission_failed = temp_v0;
         Script_FailMission();
         Script_PlayCutscene("camera1");
         Script_SayDelayed(0x267, 0.0f);
@@ -75,14 +75,14 @@ s32 Mission_Kessel1_Update(f32 arg0) {
         Script_PlayJingle(6);
     }
     temp_v0_2 = Script_GetCounter(3);
-    if ((temp_v0_2 == 1) && (ovl0_D_800feca8 == 0)) {
-        ovl0_D_800feca8 = temp_v0_2;
+    if ((temp_v0_2 == 1) && (g_kessel1_mission_failed == 0)) {
+        g_kessel1_mission_failed = temp_v0_2;
         Script_FailMission();
         Script_SayDelayed(0x15F, 0.0f);
         Script_SayDelayed(0xFD, 2.0f);
     }
-    if ((Script_GetCounter(5) == 7) && (ovl0_D_800fecac == 0)) {
-        ovl0_D_800fecac = 1;
+    if ((Script_GetCounter(5) == 7) && (g_kessel1_mission_won == 0)) {
+        g_kessel1_mission_won = 1;
         Script_WinMission();
         Script_SetBonusBit(1);
         Script_SetBonusBit(2);
@@ -99,20 +99,20 @@ void Mission_Kessel1_Song_Vare4(f32 arg0) {
 
     f32 temp_f0;
 
-    if (ovl0_D_800fecb4 != 0) {
+    if (g_kessel1_train_music_enabled != 0) {
         if (Script_DistanceToActor("train_4_cargo") < 17.0f) {
-            if (ovl0_D_800fecb0 == 0) {
-                ovl0_D_800fecb0 = 1;
+            if (g_kessel1_train_music_active == 0) {
+                g_kessel1_train_music_active = 1;
                 Script_QueueBoxSong(s_musicrng, 1);
             }
-            ovl0_D_800fecb8 = 5.0f;
+            g_kessel1_train_music_timer = 5.0f;
             return;
         }
-        if (ovl0_D_800fecb0 != 0) {
-            temp_f0 = ovl0_D_800fecb8 - arg0;
-            ovl0_D_800fecb8 = temp_f0;
+        if (g_kessel1_train_music_active != 0) {
+            temp_f0 = g_kessel1_train_music_timer - arg0;
+            g_kessel1_train_music_timer = temp_f0;
             if (temp_f0 <= 0.0f) {
-                ovl0_D_800fecb0 = 0;
+                g_kessel1_train_music_active = 0;
                 Script_QueueBoxSong(s_musicrng, 0);
             }
         }
@@ -122,13 +122,13 @@ void Mission_Kessel1_Song_Vare4(f32 arg0) {
 s32 Mission_Kessel1_Init(void) {
     extern s32 Script_SetObjectiveBit();
 
-    ovl0_D_800feca0 = 0;
-    ovl0_D_800feca4 = 0;
-    ovl0_D_800feca8 = 0;
-    ovl0_D_800fecac = 0;
-    ovl0_D_800fecb0 = 0;
-    ovl0_D_800fecb4 = 0;
-    ovl0_D_800fecb8 = 0.0f;
+    g_kessel1_train_spotted = 0;
+    g_kessel1_transport_spotted = 0;
+    g_kessel1_mission_failed = 0;
+    g_kessel1_mission_won = 0;
+    g_kessel1_train_music_active = 0;
+    g_kessel1_train_music_enabled = 0;
+    g_kessel1_train_music_timer = 0.0f;
     Script_AddEvent(&Mission_Kessel1_OnTrainCheckpoint1, 0xA, 1, 0, 0);
     Script_AddEvent(&Mission_Kessel1_OnTrainCheckpoint2, 0xC, 1, 0, 0);
     Script_AddEvent(&Mission_Kessel1_OnTrainCheckpoint3, 0xE, 1, 0, 0);
@@ -139,8 +139,8 @@ s32 Mission_Kessel1_Init(void) {
 }
 
 s32 Mission_Kessel1_Start(void) {
-    ovl0_D_800fecb8 = 0.0f;
-    ovl0_D_800fecb0 = 0;
+    g_kessel1_train_music_timer = 0.0f;
+    g_kessel1_train_music_active = 0;
     Script_ForceBoxSong(s_musicrng, 0);
     return 0;
 }
@@ -171,6 +171,6 @@ void Mission_Kessel1_Say26c_Say15c(void) {
 }
 
 void Mission_Kessel1_ResetTrainMusicState(void) {
-    ovl0_D_800fecb0 = 0;
-    ovl0_D_800fecb4 = 0;
+    g_kessel1_train_music_active = 0;
+    g_kessel1_train_music_enabled = 0;
 }

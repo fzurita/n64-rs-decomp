@@ -77,8 +77,8 @@ extern s32 ai_clear_target();
 extern s32 actor_destroy();
 
 void *actor_ai_pool_alloc(u32 size) {
-    extern Slab_800ddbd0 *ovl0_D_800fdcc0;
-    extern Slab_800ddbd0 *ovl0_D_800fdcc4;
+    extern Slab_800ddbd0 *g_AiFreePages;
+    extern Slab_800ddbd0 *g_AiFullPages;
 
     s32 i;
     s32 need;
@@ -87,20 +87,20 @@ void *actor_ai_pool_alloc(u32 size) {
     s32 start;
     Slot_800ddbd0 *res;
 
-    if (ovl0_D_800fdcc0 == NULL) {
-        ovl0_D_800fdcc0 = heap_alloc(sizeof(Slab_800ddbd0), 1);
-        if (ovl0_D_800fdcc0 == NULL) {
+    if (g_AiFreePages == NULL) {
+        g_AiFreePages = heap_alloc(sizeof(Slab_800ddbd0), 1);
+        if (g_AiFreePages == NULL) {
             return NULL;
         }
-        ovl0_D_800fdcc0->prev = NULL;
-        ovl0_D_800fdcc0->next = NULL;
-        ovl0_D_800fdcc0->freeCount = 4;
+        g_AiFreePages->prev = NULL;
+        g_AiFreePages->next = NULL;
+        g_AiFreePages->freeCount = 4;
         for (need = 0; need < 4; need++) {
-            ovl0_D_800fdcc0->freeSlot[need] = 1;
+            g_AiFreePages->freeSlot[need] = 1;
         }
     }
 
-    cur = ovl0_D_800fdcc0;
+    cur = g_AiFreePages;
     prev = NULL;
     need = (size + 427) / 428;
     while (cur != NULL) {
@@ -145,17 +145,17 @@ found:
         if (cur->next != NULL) {
             cur->next->prev = cur->prev;
         }
-        if (cur == ovl0_D_800fdcc0) {
-            ovl0_D_800fdcc0 = cur->next;
+        if (cur == g_AiFreePages) {
+            g_AiFreePages = cur->next;
         }
         cur->prev = NULL;
-        if (ovl0_D_800fdcc4 != NULL) {
-            cur->next = ovl0_D_800fdcc4;
-            ovl0_D_800fdcc4->prev = cur;
+        if (g_AiFullPages != NULL) {
+            cur->next = g_AiFullPages;
+            g_AiFullPages->prev = cur;
         } else {
             cur->next = NULL;
         }
-        ovl0_D_800fdcc4 = cur;
+        g_AiFullPages = cur;
     }
 
     res = &cur->slots[start];
@@ -167,8 +167,8 @@ found:
 
 void actor_ai_pool_free(Arg_dde48 *arg0) {
     extern void heap_free(void *);
-    extern Node10 *ovl0_D_800fdcc0;
-    extern Node10 *ovl0_D_800fdcc4;
+    extern Node10 *g_AiFreePages;
+    extern Node10 *g_AiFullPages;
 
     Node10 *node = arg0->node;
     s32 count = arg0->count;
@@ -176,7 +176,7 @@ void actor_ai_pool_free(Arg_dde48 *arg0) {
     s32 i;
     u8 was_empty;
     if (cur + count == 4) {
-        Node10 **head = (cur == 0) ? &ovl0_D_800fdcc4 : &ovl0_D_800fdcc0;
+        Node10 **head = (cur == 0) ? &g_AiFullPages : &g_AiFreePages;
         if (node->prev != NULL) {
             node->prev->next = node->next;
         }
@@ -201,28 +201,28 @@ void actor_ai_pool_free(Arg_dde48 *arg0) {
         if (node->next != NULL) {
             node->next->prev = node->prev;
         }
-        if (node == ovl0_D_800fdcc4) {
-            ovl0_D_800fdcc4 = node->next;
+        if (node == g_AiFullPages) {
+            g_AiFullPages = node->next;
         }
         node->prev = NULL;
-        if (ovl0_D_800fdcc0 != NULL) {
-            node->next = ovl0_D_800fdcc0;
-            ovl0_D_800fdcc0->prev = node;
-            ovl0_D_800fdcc0 = node;
+        if (g_AiFreePages != NULL) {
+            node->next = g_AiFreePages;
+            g_AiFreePages->prev = node;
+            g_AiFreePages = node;
             return;
         }
-        ovl0_D_800fdcc0 = node;
+        g_AiFreePages = node;
         node->next = NULL;
     }
 }
 
 void actor_ai_pool_init(void) {
-    extern s32 ovl0_D_800fdcc0;
-    extern s32 ovl0_D_800fdcc4;
+    extern s32 g_AiFreePages;
+    extern s32 g_AiFullPages;
 
-    ovl0_D_800fdcc0 = 0;
-    ovl0_D_800fdcc4 = 0;
-    ovl0_D_800fdcc0 = 0;
+    g_AiFreePages = 0;
+    g_AiFullPages = 0;
+    g_AiFreePages = 0;
     Convoy_ResetLevel();
     Atpt_ResetLevel();
     Devastator_ResetLevel();
@@ -230,25 +230,25 @@ void actor_ai_pool_init(void) {
 
 void actor_ai_pool_shutdown(void) {
     extern s32 heap_free();
-    extern s32 ovl0_D_800fdcc0;
-    extern s32 ovl0_D_800fdcc4;
+    extern s32 g_AiFreePages;
+    extern s32 g_AiFullPages;
 
     s32 temp_a0;
     s32 temp_a0_2;
 
-    if (ovl0_D_800fdcc0 != 0) {
+    if (g_AiFreePages != 0) {
         do {
-            temp_a0 = ovl0_D_800fdcc0;
-            ovl0_D_800fdcc0 = (*(s32 *)((s8 *)(temp_a0) + (0xC)));
+            temp_a0 = g_AiFreePages;
+            g_AiFreePages = (*(s32 *)((s8 *)(temp_a0) + (0xC)));
             heap_free(temp_a0);
-        } while (ovl0_D_800fdcc0 != 0);
+        } while (g_AiFreePages != 0);
     }
-    if (ovl0_D_800fdcc4 != 0) {
+    if (g_AiFullPages != 0) {
         do {
-            temp_a0_2 = ovl0_D_800fdcc4;
-            ovl0_D_800fdcc4 = (*(s32 *)((s8 *)(temp_a0_2) + (0xC)));
+            temp_a0_2 = g_AiFullPages;
+            g_AiFullPages = (*(s32 *)((s8 *)(temp_a0_2) + (0xC)));
             heap_free(temp_a0_2);
-        } while (ovl0_D_800fdcc4 != 0);
+        } while (g_AiFullPages != 0);
     }
 }
 

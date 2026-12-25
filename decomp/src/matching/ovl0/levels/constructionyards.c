@@ -1,7 +1,7 @@
 /* Merged Pure-C TU: ovl0/levels/constructionyards (8 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
-extern s32 ovl0_D_8009aa00;
+extern s32 k_constyards_music_box_settings;
 
 extern s32 Script_SetFlag(s32, s32);
 extern s32 Script_GetFlag(s32);
@@ -112,5 +112,5 @@ void Mission_ConstructionYards_OnWalkersDestroyed(void) {
 }
 
 void Mission_ConstructionYards_OnMusicReset(void) {
-    Script_QueueBoxSong(&ovl0_D_8009aa00, 0);
+    Script_QueueBoxSong(&k_constyards_music_box_settings, 0);
 }

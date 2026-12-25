@@ -206,21 +206,21 @@ typedef struct {
     u8 passTarget;     /* +0xC3 */
 } MissileVars_u3;
 
-extern s32 D_80128c28;
-extern s32 D_80092e34;
-extern u8 D_80092dc0[];
-extern void *D_80092dd0[];
-extern s32 D_80092e30;
-extern u8 D_80121709;
-extern s32 D_80121748[];
-extern u8 *D_801217d4;
-extern u16 D_8012a136;
-extern u16 D_8012a138;
-extern u16 D_8012a14c;
-extern void *D_8012a310;
-extern SndEmitter D_8012a320[];
-extern u8 D_8012a430;
-extern Vec3 D_8012a6f8;
+extern s32 g_HeightCache;
+extern s32 k_cluster_submissile_scale;
+extern u8 k_weapon_light_colors[];
+extern void *k_weapon_model_names[];
+extern s32 k_missile_lod_dists;
+extern u8 g_InFrontend;
+extern s32 g_MissionStats[];
+extern u8 *particle_colors;
+extern u16 g_ObjListShotsA;
+extern u16 g_ObjListShotsB;
+extern u16 g_ObjListSolid;
+extern void *g_weapon_lights_pal;
+extern SndEmitter g_missile_snd_emitters[];
+extern u8 g_missile_snd_free_count;
+extern Vec3 g_listener_pos;
 
 extern f32 math_acos_via_asin_complement(f32);
 extern void drive_trig_pair_step(Quat *, Vec3f *, f32);
@@ -332,7 +332,7 @@ void missile_update_guidance(MissileVars *arg0, Vec3f *arg1, f32 arg2) {
             probe.x = arg0->pos.x + ((arg0->vel.x != 0.0f) ? (1.0f / arg0->vel.x) * 4.0f : 0.0f) * (arg2 * 30.0f);
             probe.y = arg0->pos.y + ((arg0->vel.y != 0.0f) ? (1.0f / arg0->vel.y) * 4.0f : 0.0f) * (arg2 * 30.0f);
             probe.z = arg0->pos.z + ((arg0->vel.z != 0.0f) ? (1.0f / arg0->vel.z) * 4.0f : 0.0f) * (arg2 * 30.0f);
-            if (World_GetHeight(probe.x, probe.z, &D_80128c28, NULL) - arg0->pos.y < 0.1f) {
+            if (World_GetHeight(probe.x, probe.z, &g_HeightCache, NULL) - arg0->pos.y < 0.1f) {
                 f32 pull = (arg0->turnRate + 2.0f) * arg0->speed * (arg2 * 30.0f);
                 flatFwd.x = arg0->fwd.x;
                 flatFwd.y = 0.0f;
@@ -500,7 +500,7 @@ s32 missile_split_cluster_warheads(MissileVars_u2 *arg0, f32 arg1) {
                 quat_rotate_vector(&rot, &arg0->body.up, &launch.up);
                 launch.vel = launch.fwd;
             }
-            id = weapon_fire_projectile(10, arg0->ownerId, &launch, &D_80092e34, 0, arg0->damage, 1.0f);
+            id = weapon_fire_projectile(10, arg0->ownerId, &launch, &k_cluster_submissile_scale, 0, arg0->damage, 1.0f);
             if (arg0->passTarget != 0) {
                 msg.msg = 0;
                 msg.target = targets[i];
@@ -519,7 +519,7 @@ s32 missile_actor_handler(GameObj *obj, u16 msg, void *data) {
     extern void sndAddEmitter(void *, Vec3 *, Vec3 *, f32, f32, s32, s32, s32, s32);
     extern void sndAddEmitterEx(SndEmitter *, Vec3 *, Vec3 *, f32, f32, s32, s32, s32, s32, s32);
     extern void _sndRemoveEmitter(SndEmitter *);
-    extern u8 D_8012a434[];
+    extern u8 g_missile_snd_free_slots[];
 
     MissileVars_u3 *v = (MissileVars_u3 *)obj->data;
     DLightParams lp;
@@ -534,8 +534,8 @@ s32 missile_actor_handler(GameObj *obj, u16 msg, void *data) {
         f32 ahead;
         u8 *colours;
 
-        v->inst = hob_inst_create(D_80092dd0[((ProjectileParams *)data)->type]);
-        v->inst->lodDist = &D_80092e30;
+        v->inst = hob_inst_create(k_weapon_model_names[((ProjectileParams *)data)->type]);
+        v->inst->lodDist = &k_missile_lod_dists;
         obj->frame = &v->body.frame;
         obj->inst = v->inst;
         src = ((ProjectileParams *)data)->frame;
@@ -570,7 +570,7 @@ s32 missile_actor_handler(GameObj *obj, u16 msg, void *data) {
             v->splits = 0;
             v->burnTime = 3.0f;
         }
-        if (D_80121709 != 0) {
+        if (g_InFrontend != 0) {
             v->burnTime = 0.8f;
         }
         v->unkC2 = 0;
@@ -586,39 +586,39 @@ s32 missile_actor_handler(GameObj *obj, u16 msg, void *data) {
         lp.pos.y = v->body.frame.pos.y;
         lp.pos.z = v->body.frame.pos.z;
         lp.radius = 1.3f;
-        lp.palette = D_8012a310;
-        lp.colour = D_80092dc0[v->type];
-        lp.colour2 = D_80092dc0[v->type] + 0x10;
+        lp.palette = g_weapon_lights_pal;
+        lp.colour = k_weapon_light_colors[v->type];
+        lp.colour2 = k_weapon_light_colors[v->type] + 0x10;
         lp.rate = 60.0f;
         lp.flags = 0x100;
         v->lightId = actor_create((void *)DLight_Handler, &lp, 2, (u8)(obj->priority + 10));
         switch (v->type) {
         case 10:
         case 14:
-            colours = D_801217d4 + 0x140;
-            actor_list_add(D_8012a136, obj);
+            colours = particle_colors + 0x140;
+            actor_list_add(g_ObjListShotsA, obj);
             break;
         case 13:
-            colours = D_801217d4 + 0x180;
-            actor_list_add(D_8012a136, obj);
+            colours = particle_colors + 0x180;
+            actor_list_add(g_ObjListShotsA, obj);
             if (((ProjectileParams *)data)->ownerId == Player_GetObjId(0) && Player_GetCraftType(0) == 8) {
-                colours = D_801217d4 + 0x1A0;
+                colours = particle_colors + 0x1A0;
                 if (v->lightId != 0xFFFF) {
                     lp.colour = 0x30;
                     lp.colour2 = 0x40;
                     lp.rate = 60.0f;
                     lp.flags = 0x102;
-                    lp.palette = D_8012a310;
+                    lp.palette = g_weapon_lights_pal;
                     actor_send_msg(v->lightId, 0x1000, &lp);
                 }
             }
             break;
         default:
-            colours = D_801217d4 + 0x160;
-            actor_list_add(D_8012a138, obj);
+            colours = particle_colors + 0x160;
+            actor_list_add(g_ObjListShotsB, obj);
             break;
         }
-        actor_list_add(D_8012a14c, obj);
+        actor_list_add(g_ObjListSolid, obj);
         {
             f32 z = 0.0f;
             offset.y = z;
@@ -637,8 +637,8 @@ s32 missile_actor_handler(GameObj *obj, u16 msg, void *data) {
             _sndRemoveEmitter(&v->emitter);
         }
         if (v->soundSlot != 0xFF) {
-            _sndRemoveEmitter(&D_8012a320[v->soundSlot]);
-            D_8012a434[D_8012a430++] = v->soundSlot;
+            _sndRemoveEmitter(&g_missile_snd_emitters[v->soundSlot]);
+            g_missile_snd_free_slots[g_missile_snd_free_count++] = v->soundSlot;
         }
         if (v->homing == 1 && v->targetList != 0xFFFF && actor_list_iter_begin(v->targetList, NULL) != 0xFFFF) {
             actor_list_remove(v->targetNode, Obj_Get(v->targetNode));
@@ -694,10 +694,10 @@ straight:
                     goto straight;
                 }
             }
-            hitId = Weapon_FindTargetNear(&v->body, obj->id, dt, (v->age < 1.0f) ? v->ownerId : 0xFFFF, D_8012a14c, &hit);
+            hitId = Weapon_FindTargetNear(&v->body, obj->id, dt, (v->age < 1.0f) ? v->ownerId : 0xFFFF, g_ObjListSolid, &hit);
             if (hitId != 0xFFFF) {
                 if (v->ownerId == Player_GetObjId(0)) {
-                    D_80121748[2]++;
+                    g_MissionStats[2]++;
                 }
                 m.sourceId = obj->id;
                 m.shooterId = v->ownerId;
@@ -712,7 +712,7 @@ straight:
         } else {
             Missile_Turn(v, dt);
         }
-        h = World_GetHeight(v->body.frame.pos.x, v->body.frame.pos.z, &D_80128c28, 0);
+        h = World_GetHeight(v->body.frame.pos.x, v->body.frame.pos.z, &g_HeightCache, 0);
         if (h <= v->body.frame.pos.y) {
             v->body.frame.pos.y = h;
 explode:
@@ -732,23 +732,23 @@ explode:
             lp.flags = 1;
             actor_send_msg(v->lightId, 0x1000, &lp);
         }
-        d = v->body.frame.pos.x - D_8012a6f8.x;
+        d = v->body.frame.pos.x - g_listener_pos.x;
         distSq = d * d;
-        d = v->body.frame.pos.y - D_8012a6f8.y;
+        d = v->body.frame.pos.y - g_listener_pos.y;
         distSq += d * d;
-        d = v->body.frame.pos.z - D_8012a6f8.z;
+        d = v->body.frame.pos.z - g_listener_pos.z;
         distSq += d * d;
         if (v->soundSlot != 0xFF) {
             if (distSq > 2.25f) {
-                _sndRemoveEmitter(&D_8012a320[v->soundSlot]);
-                D_8012a434[D_8012a430++] = v->soundSlot;
+                _sndRemoveEmitter(&g_missile_snd_emitters[v->soundSlot]);
+                g_missile_snd_free_slots[g_missile_snd_free_count++] = v->soundSlot;
                 v->soundSlot = 0xFF;
             } else {
-                sndUpdateEmitter(&D_8012a320[v->soundSlot], &v->body.frame.pos, &v->body.vel, 0x50);
+                sndUpdateEmitter(&g_missile_snd_emitters[v->soundSlot], &v->body.frame.pos, &v->body.vel, 0x50);
             }
-        } else if (D_8012a430 != 0 && distSq < 2.25f) {
-            v->soundSlot = D_8012a434[--D_8012a430];
-            sndAddEmitterEx(&D_8012a320[v->soundSlot], &v->body.frame.pos, &v->body.vel, 1.5f, 0.5f, 0xF, 0x32, 0xA, 0x50, 0x14);
+        } else if (g_missile_snd_free_count != 0 && distSq < 2.25f) {
+            v->soundSlot = g_missile_snd_free_slots[--g_missile_snd_free_count];
+            sndAddEmitterEx(&g_missile_snd_emitters[v->soundSlot], &v->body.frame.pos, &v->body.vel, 1.5f, 0.5f, 0xF, 0x32, 0xA, 0x50, 0x14);
         }
         return 1;
     }
@@ -847,14 +847,14 @@ delete_self:
 }
 
 void missile_sound_pool_init(void) {
-    extern s8 D_8012a434[4];
+    extern s8 g_missile_snd_free_slots[4];
 
     s32 i = 3;
-    s8 *p = D_8012a434 + i;
+    s8 *p = g_missile_snd_free_slots + i;
     do {
         *p = i;
         i--;
         p--;
     } while (i >= 0);
-    D_8012a430 = 4;
+    g_missile_snd_free_count = 4;
 }

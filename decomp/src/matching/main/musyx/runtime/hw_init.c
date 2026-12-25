@@ -2,7 +2,7 @@
 #include "types.h"
 #include "musyx_types.h"
 
-extern volatile s16 D_80135312;
+extern volatile s16 voice_slots_left_h;
 
 typedef struct STUDIO_IN_RS {
     u16 dur_ms;
@@ -302,41 +302,41 @@ typedef struct HW_VOICE_RS_u37 {
     u8 pad_62[6];
 } HW_VOICE_RS_u37;
 
-extern u8 D_80135358;
-extern u32 D_80135274;
-extern u16 D_8013527a;
-extern u32 D_80135378;
-extern volatile u8 D_80135270;
-extern u8 D_801351d0[];
-extern u8 D_80135278;
-extern u32 D_801352e0;
-extern u16 D_80135284;
-extern u32 D_80135280;
-extern u8 D_80135286;
-extern u16 D_801352be;
+extern u8 audio_voice_count_is_24_flag;
+extern u32 msx_daem_frq;
+extern u16 audio_voice_count_h;
+extern u32 global_alloc_fptr_w;
+extern volatile u8 msx_hw_ai_buf_idx;
+extern u8 msx_daem_mq[];
+extern u8 msx_hw_ai_paused;
+extern u32 msx_hw_studio_base;
+extern u16 voice_obj_count_h;
+extern u32 msx_hw_obj_tbl;
+extern u8 salFrame;
+extern u16 per_tick_audio_budget_h;
 extern SAL_HOOKS_N64 msx_hw_hooks;
-extern u32 D_801352c8[2];
-extern u16 D_801352d0[2];
-extern u32 D_801352d4;
-extern u16 D_80135290;
-extern u32 D_80135294;
+extern u32 voice_rec_src_tbl_pp[2];
+extern u16 msx_hw_cnt_tab[2];
+extern u32 mixer_scratch_pp;
+extern u16 msx_hw_sample_cache_num;
+extern u32 msx_hw_sample_cache_bytes;
 extern u32 voice_rt_tbl_pp;
-extern u8 D_801352a0[];
-extern u8 D_801352b8[];
-extern volatile u8 D_801352bc;
-extern u16 D_80095020[];
-extern u16 *D_801352c4;
-extern OSTASK_N64 D_80134fd0;
+extern u8 msx_hw_rsp_done_msgq[];
+extern u8 msx_hw_rsp_done_msgq_buf[];
+extern volatile u8 msx_hw_rsp_busy;
+extern u16 hw_caches_table[];
+extern u16 *active_ctr_ptr_pp;
+extern OSTASK_N64 msx_hw_ostask;
 extern u8 gspF5Rogue_ucode_start[];
 extern u8 asys_Sample[];
 extern u8 aspF5MusyxTextStart[];
-extern u8 D_80095ea0[];
-extern u8 D_801352bd;
-extern u32 D_801352e8;
-extern u32 D_801352ec;
+extern u8 msx_hw_ucode_data[];
+extern u8 msx_hw_task_started;
+extern u32 audio_blk_tbl_pp;
+extern u32 audio_blk_buf_pp;
 extern u32 audio_node_list_head_pp;
 extern u32 audio_node_alloc_cursor_pp;
-extern u32 D_801352f0;
+extern u32 msx_smp_latch;
 extern u8 audio_voice_count_is_24_flag;
 extern u32 msx_daem_frq;
 extern u16 audio_voice_count_h;
@@ -371,33 +371,33 @@ extern u32 msx_hw_studio_sample_pos[4];
 extern u32 msx_hw_studio_bufs[4];
 extern u32 voice_rate_factor_h;
 extern u32 msx_hw_studio_lens[4];
-extern u32 D_80135350;
-extern u32 D_80135354;
-extern u32 D_80135348;
-extern u32 D_80135344;
-extern u8 D_80095660;
-extern u16 D_80135310;
-extern u32 D_80135288;
-extern u32 D_8013528c;
-extern u32 D_80135364;
-extern u32 D_801352e4;
-extern u32 D_80138f08;
-extern SynthInfoRS D_801387b8;
-extern u8 D_80135200;
-extern u8 D_801351f0[];
-extern u32 D_801351c0;
-extern u8 D_80135010[];
-extern s32 D_8009502c;
-extern s32 D_80135320;
-extern s32 D_80135338;
-extern s32 D_8013537c;
+extern u32 msx_hw_cur_buf_ptr;
+extern u32 msx_hw_cur_buf_aligned;
+extern u32 mixer_pre_update_cb_pp;
+extern u32 mixer_post_update_cb_pp;
+extern u8 g_musyx_snd_active;
+extern u16 mix_stopped_sentinel_h;
+extern u32 voice_disp_countdown_w;
+extern u32 voice_cycle_count_w;
+extern u32 hw_yield_ptr_value;
+extern u32 msx_hw_studio_len;
+extern u32 mix_tscale_num_raw;
+extern SynthInfoRS msx_synth_info_block;
+extern u8 msx_daem_msg;
+extern u8 msx_daem_mq_buf[];
+extern u32 audiod_tcb_spbase_w;
+extern u8 msx_daem_tcb[];
+extern s32 hwIrqLevel;
+extern s32 global_crit_section_mutex;
+extern s32 global_crit_section_mutex_buf;
+extern s32 msx_hw_hooks_freeFn;
 extern u32 obj_rec_tbl_pp;
 extern s32 hwIrqLevel;
 extern s32 global_crit_section_mutex;
 extern SYNTH_INFO_N64 synth_global_info_block;
 extern u8 sndActive;
 extern s32 msx_hw_hooks_transAddr;
-extern s32 D_80135374;
+extern s32 msx_hw_hooks_transAddr;
 
 extern void bzero(void *, s32);
 extern void osWritebackDCache(void *, s32);
@@ -461,33 +461,33 @@ void hwInitStreamCache(u16 count);
 void vi_mutex_static_init(void);
 
 void hwDaemonThread(void *arg) {
-    extern u32 D_80135210[24];
+    extern u32 msx_hw_ai_dma_buf_ptrs[24];
     extern s32 osRecvMesg(void *, void *, s32);
 
     u8 *msg;
     s32 i;
     u8 done;
 
-    D_8013527a = (D_80135358 != 0) ? 24 : 16;
-    if (D_80135274 < 0x5623) {
-        D_8013527a >>= 1;
+    audio_voice_count_h = (audio_voice_count_is_24_flag != 0) ? 24 : 16;
+    if (msx_daem_frq < 0x5623) {
+        audio_voice_count_h >>= 1;
     }
-    D_80135210[0] = (u32)((void *(*)(u32, u32))D_80135378)(D_8013527a * 0x300, 0x80);
-    for (i = 1; i < D_8013527a; ++i) {
-        D_80135210[i] = D_80135210[i - 1] + 0x300;
+    msx_hw_ai_dma_buf_ptrs[0] = (u32)((void *(*)(u32, u32))global_alloc_fptr_w)(audio_voice_count_h * 0x300, 0x80);
+    for (i = 1; i < audio_voice_count_h; ++i) {
+        msx_hw_ai_dma_buf_ptrs[i] = msx_hw_ai_dma_buf_ptrs[i - 1] + 0x300;
     }
-    bzero((void *)D_80135210[0], D_8013527a * 0x300);
-    osWritebackDCache((void *)D_80135210[0], D_8013527a * 0x300);
-    D_80135270 = 0;
-    osAiSetNextBuffer((void *)D_80135210[0], 0x300);
+    bzero((void *)msx_hw_ai_dma_buf_ptrs[0], audio_voice_count_h * 0x300);
+    osWritebackDCache((void *)msx_hw_ai_dma_buf_ptrs[0], audio_voice_count_h * 0x300);
+    msx_hw_ai_buf_idx = 0;
+    osAiSetNextBuffer((void *)msx_hw_ai_dma_buf_ptrs[0], 0x300);
     done = 0;
     while (!done) {
-        osRecvMesg(D_801351d0, &msg, 1);
-        if (D_80135278 == 0) {
+        osRecvMesg(msx_daem_mq, &msg, 1);
+        if (msx_hw_ai_paused == 0) {
             switch (*msg) {
             case 1:
-                D_80135270 = (D_80135270 + 1) % D_8013527a;
-                osAiSetNextBuffer((void *)D_80135210[D_80135270], 0x300);
+                msx_hw_ai_buf_idx = (msx_hw_ai_buf_idx + 1) % audio_voice_count_h;
+                osAiSetNextBuffer((void *)msx_hw_ai_dma_buf_ptrs[msx_hw_ai_buf_idx], 0x300);
                 break;
             case 0xFF:
                 done = 1;
@@ -498,25 +498,25 @@ void hwDaemonThread(void *arg) {
 }
 
 void hwAllocStudioBuf(STUDIO_IN_RS *in) {
-    extern u32 D_801352dc;
-    extern u32 D_801352d8;
+    extern u32 msx_hw_studio_pos;
+    extern u32 msx_hw_studio_buf;
 
-    if (D_801352e0 != 0) {
+    if (msx_hw_studio_base != 0) {
         u32 n;
         STUDIO_OBJ_RS *obj;
         u32 i;
-        n = (in->dur_ms * D_80135274) / 1000;
+        n = (in->dur_ms * msx_daem_frq) / 1000;
         n = (n / 192) * 192 + 192;
-        obj = (STUDIO_OBJ_RS *)((void *(*)(u32, u32))D_80135378)(0x48, 0);
-        obj->buf_base = D_801352e0;
+        obj = (STUDIO_OBJ_RS *)((void *(*)(u32, u32))global_alloc_fptr_w)(0x48, 0);
+        obj->buf_base = msx_hw_studio_base;
         bzero((void *)obj->buf_base, n * 2);
         osWritebackDCache((void *)obj->buf_base, n * 2);
         obj->num_samples = n;
-        if (((u32)in << 1) & 1U) { u32 t = n ^ (u32)in; D_801352dc = t; }
+        if (((u32)in << 1) & 1U) { u32 t = n ^ (u32)in; msx_hw_studio_pos = t; }
         obj->mix_level_q8 = in->mix_level << 8;
         obj->count = in->count;
         for (i = 0; i < in->count; ++i) {
-            obj->delays[i] = (((D_80135274 * in->delay_ms[i]) / 1000) + 3) & 0xFFFC;
+            obj->delays[i] = (((msx_daem_frq * in->delay_ms[i]) / 1000) + 3) & 0xFFFC;
             obj->level_q8[i] = in->level[i] << 8;
         }
         if (in->coeffs_on == 1) {
@@ -531,81 +531,81 @@ void hwAllocStudioBuf(STUDIO_IN_RS *in) {
         }
         osWritebackDCache(obj, 0x48);
         hwDisableIrq();
-        D_801352dc = 0;
-        D_801352d8 = (u32)obj;
+        msx_hw_studio_pos = 0;
+        msx_hw_studio_buf = (u32)obj;
         hwEnableIrq();
     }
 }
 
 void hwInitObjTables(u16 count, u32 freq) {
-    extern u32 D_8013527c;
+    extern u32 msx_hw_voice_tbl_pp;
 
     u16 i;
 
-    D_80135284 = count;
-    D_8013527c = D_80135280 = (u32)((void *(*)(u32, u32))D_80135378)(D_80135284 * sizeof(HW_VOICE_RS), 0);
-    D_80135286 = 0;
-    for (i = 0; i < D_80135284; i++) {
-        ((HW_VOICE_RS *)D_80135280)[i].active = 0;
-        ((HW_VOICE_RS *)D_80135280)[i].breakFlag = 0;
-        ((HW_VOICE_RS *)D_80135280)[i].channel = 0xFF;
+    voice_obj_count_h = count;
+    msx_hw_voice_tbl_pp = msx_hw_obj_tbl = (u32)((void *(*)(u32, u32))global_alloc_fptr_w)(voice_obj_count_h * sizeof(HW_VOICE_RS), 0);
+    salFrame = 0;
+    for (i = 0; i < voice_obj_count_h; i++) {
+        ((HW_VOICE_RS *)msx_hw_obj_tbl)[i].active = 0;
+        ((HW_VOICE_RS *)msx_hw_obj_tbl)[i].breakFlag = 0;
+        ((HW_VOICE_RS *)msx_hw_obj_tbl)[i].channel = 0xFF;
     }
-    if (D_80135358 == 0) {
-        D_801352be = (u16)((((f32)freq / 50.0f) / 192.0f) * 1.2f) + 1;
+    if (audio_voice_count_is_24_flag == 0) {
+        per_tick_audio_budget_h = (u16)((((f32)freq / 50.0f) / 192.0f) * 1.2f) + 1;
     } else {
-        D_801352be = (u16)((((f32)freq / 25.0f) / 192.0f) * 1.2f) + 1;
+        per_tick_audio_budget_h = (u16)((((f32)freq / 25.0f) / 192.0f) * 1.2f) + 1;
     }
-    D_801352c8[0] = (u32)SAL_MALLOC(msx_hw_hooks, D_801352be * 0xA10, 0);
-    D_801352c8[1] = (u32)SAL_MALLOC(msx_hw_hooks, D_801352be * 0xA10, 0);
-    D_801352d0[1] = 0;
-    D_801352d0[0] = 0;
-    D_801352d4 = (u32)SAL_MALLOC(msx_hw_hooks, 0x298, 0);
-    bzero((void *)D_801352d4, 0x298);
-    osWritebackDCache((void *)D_801352d4, 0x298);
+    voice_rec_src_tbl_pp[0] = (u32)SAL_MALLOC(msx_hw_hooks, per_tick_audio_budget_h * 0xA10, 0);
+    voice_rec_src_tbl_pp[1] = (u32)SAL_MALLOC(msx_hw_hooks, per_tick_audio_budget_h * 0xA10, 0);
+    msx_hw_cnt_tab[1] = 0;
+    msx_hw_cnt_tab[0] = 0;
+    mixer_scratch_pp = (u32)SAL_MALLOC(msx_hw_hooks, 0x298, 0);
+    bzero((void *)mixer_scratch_pp, 0x298);
+    osWritebackDCache((void *)mixer_scratch_pp, 0x298);
 }
 
 void hwInitCaches(u16 unit_scale, u32 norm_input, u8 table_idx) {
     extern void osCreateMesgQueue(void *, void *, s32);
 
-    if (D_80135358 == 0) {
-        D_80135290 = unit_scale * ((u16)(u32)((((f32)norm_input / 50.0f) * 1.2f) / 192.0f) + 1);
+    if (audio_voice_count_is_24_flag == 0) {
+        msx_hw_sample_cache_num = unit_scale * ((u16)(u32)((((f32)norm_input / 50.0f) * 1.2f) / 192.0f) + 1);
     } else {
-        D_80135290 = unit_scale * ((u16)(u32)((((f32)norm_input / 25.0f) * 1.2f) / 192.0f) + 1);
+        msx_hw_sample_cache_num = unit_scale * ((u16)(u32)((((f32)norm_input / 25.0f) * 1.2f) / 192.0f) + 1);
     }
-    D_80135294 = 0x310;
-    D_80135294 = (u32)((f32)(D_80135290 * D_80135294) * 0.9f);
-    D_80135294 = ((((D_80135294 + 0x3F) >> 6) * 40) + 0xF) & 0xFFF0;
-    voice_rt_tbl_pp = (u32)((void *(*)(u32, u32))D_80135378)(D_80135290 * 0x18, 0);
-    osCreateMesgQueue(D_801352a0, D_801352b8, 1);
-    D_801352bc = 0;
-    hwInitSampleCache(D_80135290);
-    hwInitStreamCache(D_80095020[table_idx] * unit_scale);
+    msx_hw_sample_cache_bytes = 0x310;
+    msx_hw_sample_cache_bytes = (u32)((f32)(msx_hw_sample_cache_num * msx_hw_sample_cache_bytes) * 0.9f);
+    msx_hw_sample_cache_bytes = ((((msx_hw_sample_cache_bytes + 0x3F) >> 6) * 40) + 0xF) & 0xFFF0;
+    voice_rt_tbl_pp = (u32)((void *(*)(u32, u32))global_alloc_fptr_w)(msx_hw_sample_cache_num * 0x18, 0);
+    osCreateMesgQueue(msx_hw_rsp_done_msgq, msx_hw_rsp_done_msgq_buf, 1);
+    msx_hw_rsp_busy = 0;
+    hwInitSampleCache(msx_hw_sample_cache_num);
+    hwInitStreamCache(hw_caches_table[table_idx] * unit_scale);
 }
 
 void hwStartRSPTask(void) {
-    extern void *D_801352c0;
+    extern void *voice_rec_tbl_pp;
 
-    u16 cnt = *D_801352c4;
-    void *tbl = D_801352c0;
+    u16 cnt = *active_ctr_ptr_pp;
+    void *tbl = voice_rec_tbl_pp;
     if (cnt != 0) {
-        D_80134fd0.type = 2;
-        D_80134fd0.flags = 0;
-        D_80134fd0.ucode_boot = (u32)gspF5Rogue_ucode_start;
-        D_80134fd0.ucode_boot_size = (u32)(asys_Sample - gspF5Rogue_ucode_start);
-        D_80134fd0.ucode = (u32)aspF5MusyxTextStart;
-        D_80134fd0.ucode_size = 0x1000;
-        D_80134fd0.ucode_data = (u32)D_80095ea0;
-        D_80134fd0.ucode_data_size = 0x800;
-        D_80134fd0.data_ptr = (u32)tbl;
-        D_80134fd0.data_size = cnt;
+        msx_hw_ostask.type = 2;
+        msx_hw_ostask.flags = 0;
+        msx_hw_ostask.ucode_boot = (u32)gspF5Rogue_ucode_start;
+        msx_hw_ostask.ucode_boot_size = (u32)(asys_Sample - gspF5Rogue_ucode_start);
+        msx_hw_ostask.ucode = (u32)aspF5MusyxTextStart;
+        msx_hw_ostask.ucode_size = 0x1000;
+        msx_hw_ostask.ucode_data = (u32)msx_hw_ucode_data;
+        msx_hw_ostask.ucode_data_size = 0x800;
+        msx_hw_ostask.data_ptr = (u32)tbl;
+        msx_hw_ostask.data_size = cnt;
         osWritebackDCache(tbl, cnt * 2576);
-        SAL_START_TASK(msx_hw_hooks, &D_80134fd0);
-        D_801352bd = 1;
+        SAL_START_TASK(msx_hw_hooks, &msx_hw_ostask);
+        msx_hw_task_started = 1;
     }
 }
 
 void hwStepVoiceAdsr(HW_VOICE_RS_u5 *v, u16 samples, u8 *activeOut) {
-    u32 step = (((u32)samples * 32000) / D_80135274) << 11;
+    u32 step = (((u32)samples * 32000) / msx_daem_frq) << 11;
     f32 t;
 
     if (v->keyOn == 0 && v->envState != 3) {
@@ -670,20 +670,20 @@ void hwAdvanceVoicePos(HW_VOICE_RS_u6 *v, u16 step) {
 
 void hwInitSampleCache(s32 count) {
     s32 i;
-    D_801352e8 = (u32)SAL_MALLOC(msx_hw_hooks, count * sizeof(SAMPLE_BLK_N64), 0);
-    D_801352ec = (u32)SAL_MALLOC(msx_hw_hooks, count * 0x100, 0);
-    osInvalDCache((u8 *)D_801352ec, count * 0x100);
+    audio_blk_tbl_pp = (u32)SAL_MALLOC(msx_hw_hooks, count * sizeof(SAMPLE_BLK_N64), 0);
+    audio_blk_buf_pp = (u32)SAL_MALLOC(msx_hw_hooks, count * 0x100, 0);
+    osInvalDCache((u8 *)audio_blk_buf_pp, count * 0x100);
     audio_node_list_head_pp = 0;
-    audio_node_alloc_cursor_pp = D_801352e8;
-    ((SAMPLE_BLK_N64 *)D_801352e8)[0].buf = (F5Ptr32)D_801352ec;
-    ((SAMPLE_BLK_N64 *)D_801352e8)[0].prev = (F5Ptr32)0;
+    audio_node_alloc_cursor_pp = audio_blk_tbl_pp;
+    ((SAMPLE_BLK_N64 *)audio_blk_tbl_pp)[0].buf = (F5Ptr32)audio_blk_buf_pp;
+    ((SAMPLE_BLK_N64 *)audio_blk_tbl_pp)[0].prev = (F5Ptr32)0;
     for (i = 1; i < count; ++i) {
-        ((SAMPLE_BLK_N64 *)D_801352e8)[i].prev = (F5Ptr32)&((SAMPLE_BLK_N64 *)D_801352e8)[i - 1];
-        ((SAMPLE_BLK_N64 *)D_801352e8)[i - 1].next = (F5Ptr32)&((SAMPLE_BLK_N64 *)D_801352e8)[i];
-        ((SAMPLE_BLK_N64 *)D_801352e8)[i].buf = (F5Ptr32)((u8 *)D_801352ec + i * 0x100);
+        ((SAMPLE_BLK_N64 *)audio_blk_tbl_pp)[i].prev = (F5Ptr32)&((SAMPLE_BLK_N64 *)audio_blk_tbl_pp)[i - 1];
+        ((SAMPLE_BLK_N64 *)audio_blk_tbl_pp)[i - 1].next = (F5Ptr32)&((SAMPLE_BLK_N64 *)audio_blk_tbl_pp)[i];
+        ((SAMPLE_BLK_N64 *)audio_blk_tbl_pp)[i].buf = (F5Ptr32)((u8 *)audio_blk_buf_pp + i * 0x100);
     }
-    D_801352f0 = 0;
-    ((SAMPLE_BLK_N64 *)D_801352e8)[i - 1].next = (F5Ptr32)0;
+    msx_smp_latch = 0;
+    ((SAMPLE_BLK_N64 *)audio_blk_tbl_pp)[i - 1].next = (F5Ptr32)0;
 }
 
 void *hwAllocSampleBlock(u32 key) {
@@ -910,7 +910,7 @@ void hwFetchStreamSegments(STREAM_SPLIT_OUT *out, u32 req_start, u32 req_len, u3
 }
 
 void hwBuildVoiceSubRec(HW_VOICE_RS_u12 *hv, u16 offset, u8 ch) {
-    extern u32 D_801352c0;
+    extern u32 voice_rec_tbl_pp;
 
     u32 src[2];
     u32 len[2];
@@ -925,9 +925,9 @@ void hwBuildVoiceSubRec(HW_VOICE_RS_u12 *hv, u16 offset, u8 ch) {
     u16 src2_lo;
     VOICE_SUB_RS *sub;
 
-    sub = &((VOICE_REC_RS *)D_801352c0)[*D_801352c4].sub[((VOICE_REC_RS *)D_801352c0)[*D_801352c4].cnt];
-    D_80135350 += 0x50;
-    D_80135354 = msx_hw_ucode(D_80135354, D_80135350);
+    sub = &((VOICE_REC_RS *)voice_rec_tbl_pp)[*active_ctr_ptr_pp].sub[((VOICE_REC_RS *)voice_rec_tbl_pp)[*active_ctr_ptr_pp].cnt];
+    msx_hw_cur_buf_ptr += 0x50;
+    msx_hw_cur_buf_aligned = msx_hw_ucode(msx_hw_cur_buf_aligned, msx_hw_cur_buf_ptr);
 
     smpCount = ((u32)hv->pitch * 0xC0U + 0xFFFU) >> 12;
     smpCount += 6;
@@ -1127,29 +1127,29 @@ void hwBuildVoiceSubRec(HW_VOICE_RS_u12 *hv, u16 offset, u8 ch) {
     sub->pos_frac = (u16)(u32)((hv->pos - hwTruncF64(hv->pos)) * 65536.0);
     sub->phase_step = (hv->pitch << 4) * padLen[0] + sub->pos_frac;
     sub->studio_buf = 0;
-    ((VOICE_REC_RS *)D_801352c0)[*D_801352c4].cnt++;
+    ((VOICE_REC_RS *)voice_rec_tbl_pp)[*active_ctr_ptr_pp].cnt++;
     hwAdvanceVoicePos(hv, 0xC0);
     hv->active = active;
 }
 
-#define CUR (((VOICE_REC_RS_u13 *)D_801352c0)[*D_801352c4])
+#define CUR (((VOICE_REC_RS_u13 *)voice_rec_tbl_pp)[*active_ctr_ptr_pp])
 void hwBuildMixerRecords(u32 outBuf, u16 offset) {
-    extern u32 D_8013527c;
-    extern u32 D_801352c0;
-    extern u32 D_801352d8;
-    extern s32 D_801352dc;
+    extern u32 msx_hw_voice_tbl_pp;
+    extern u32 voice_rec_tbl_pp;
+    extern u32 msx_hw_studio_buf;
+    extern s32 msx_hw_studio_pos;
 
     u16 i;
     u8 ch = 0;
     u32 mask = 0;
 
-    for (i = 0; i < D_80135284; i++) {
-        if (((HW_VOICE_RS *)D_8013527c)[i].breakFlag != 0) {
-            ((HW_VOICE_RS *)D_8013527c)[i].breakFlag = 0;
-            mask |= 1 << ((HW_VOICE_RS *)D_8013527c)[i].channel;
+    for (i = 0; i < voice_obj_count_h; i++) {
+        if (((HW_VOICE_RS *)msx_hw_voice_tbl_pp)[i].breakFlag != 0) {
+            ((HW_VOICE_RS *)msx_hw_voice_tbl_pp)[i].breakFlag = 0;
+            mask |= 1 << ((HW_VOICE_RS *)msx_hw_voice_tbl_pp)[i].channel;
         }
-        if (((HW_VOICE_RS *)D_8013527c)[i].active != 0) {
-            hwBuildVoiceSubRec(&((HW_VOICE_RS *)D_8013527c)[i], offset, ch);
+        if (((HW_VOICE_RS *)msx_hw_voice_tbl_pp)[i].active != 0) {
+            hwBuildVoiceSubRec(&((HW_VOICE_RS *)msx_hw_voice_tbl_pp)[i], offset, ch);
             ch++;
         }
     }
@@ -1160,52 +1160,52 @@ void hwBuildMixerRecords(u32 outBuf, u16 offset) {
     } else {
         CUR.sub[CUR.cnt - 1].out_buf = outBuf;
     }
-    CUR.mix_buf = D_801352d4;
+    CUR.mix_buf = mixer_scratch_pp;
     CUR.mask = mask;
-    if ((CUR.studio_obj = D_801352d8) != 0) {
-        CUR.seal_idx = D_801352dc / 0xC0;
-        D_801352dc += 0xC0;
-        if (D_801352dc == ((STUDIO_OBJ_RS_u13 *)D_801352d8)->num_samples) {
-            D_801352dc = 0;
+    if ((CUR.studio_obj = msx_hw_studio_buf) != 0) {
+        CUR.seal_idx = msx_hw_studio_pos / 0xC0;
+        msx_hw_studio_pos += 0xC0;
+        if (msx_hw_studio_pos == ((STUDIO_OBJ_RS_u13 *)msx_hw_studio_buf)->num_samples) {
+            msx_hw_studio_pos = 0;
         }
     }
-    (*D_801352c4)++;
-    if (*D_801352c4 < D_801352be) {
-        D_80135354 = (u32)&CUR.sub[0] & ~0xF;
-        D_80135350 = (u32)&CUR.sub[0];
+    (*active_ctr_ptr_pp)++;
+    if (*active_ctr_ptr_pp < per_tick_audio_budget_h) {
+        msx_hw_cur_buf_aligned = (u32)&CUR.sub[0] & ~0xF;
+        msx_hw_cur_buf_ptr = (u32)&CUR.sub[0];
         CUR.cnt = 0;
     }
 }
 
 void hwSyncVoicePos(void) {
-    extern HW_VOICE_RS_u14 *D_8013527c;
+    extern HW_VOICE_RS_u14 *msx_hw_voice_tbl_pp;
 
     s32 i;
-    for (i = 0; i < D_80135284; i++) {
-        if (D_8013527c[i].active) {
-            D_8013527c[i].startOff = D_8013527c[i].curOff;
-            D_8013527c[i].curOff = (u32)D_8013527c[i].pos;
+    for (i = 0; i < voice_obj_count_h; i++) {
+        if (msx_hw_voice_tbl_pp[i].active) {
+            msx_hw_voice_tbl_pp[i].startOff = msx_hw_voice_tbl_pp[i].curOff;
+            msx_hw_voice_tbl_pp[i].curOff = (u32)msx_hw_voice_tbl_pp[i].pos;
         }
     }
 }
 
 #define STEP_ONE() \
     u16 idx = pos++; \
-    if (D_80095660 != 0 && --D_80135288 == 0) { \
-        D_80135288 = D_8013528c; \
+    if (g_musyx_snd_active != 0 && --voice_disp_countdown_w == 0) { \
+        voice_disp_countdown_w = voice_cycle_count_w; \
         seqHandle(); \
         synthHandle(); \
     } \
-    hwBuildMixerRecords(D_80135210[idx], off); \
+    hwBuildMixerRecords(msx_hw_ai_dma_buf_ptrs[idx], off); \
     off += 0xC0; \
     cnt++;
 static __inline__ void hwWaitRspDone_rs(void) {
     extern s32 osRecvMesg(void *, void *, s32);
     extern void osYieldThread(void);
 
-    if (D_801352bc != 0) {
-        osRecvMesg(D_801352a0, 0, 1);
-        D_801352bc = 0;
+    if (msx_hw_rsp_busy != 0) {
+        osRecvMesg(msx_hw_rsp_done_msgq, 0, 1);
+        msx_hw_rsp_busy = 0;
         osYieldThread();
     }
 }
@@ -1227,42 +1227,42 @@ static __inline__ void hwTickSampleCache_rs(void) {
 }
 
 static __inline__ void hwSelectVoiceBuf_rs(u8 i) {
-    extern u32 D_801352c0;
+    extern u32 voice_rec_tbl_pp;
 
-    D_801352c4 = &D_801352d0[i];
-    D_801352c0 = D_801352c8[i];
-    D_80135354 = (D_801352c0 + 0x10) & ~0xF;
-    D_80135350 = D_801352c0 + 0x10;
-    *D_801352c4 = 0;
-    *(u16 *)D_801352c0 = 0;
+    active_ctr_ptr_pp = &msx_hw_cnt_tab[i];
+    voice_rec_tbl_pp = voice_rec_src_tbl_pp[i];
+    msx_hw_cur_buf_aligned = (voice_rec_tbl_pp + 0x10) & ~0xF;
+    msx_hw_cur_buf_ptr = voice_rec_tbl_pp + 0x10;
+    *active_ctr_ptr_pp = 0;
+    *(u16 *)voice_rec_tbl_pp = 0;
 }
 
 static __inline__ void hwStartSampleDma_rs(void) {
     if (voice_rec_count_h != 0) {
-        D_801352bc = 1;
-        SAL_DMA_CB(msx_hw_hooks.dmaCb, voice_rt_tbl_pp, voice_rec_count_h, D_801352a0);
+        msx_hw_rsp_busy = 1;
+        SAL_DMA_CB(msx_hw_hooks.dmaCb, voice_rt_tbl_pp, voice_rec_count_h, msx_hw_rsp_done_msgq);
     }
 }
 
 static __inline__ void hwSelectVoiceRecBuf_rs(u8 i) {
-    extern u32 D_801352c0;
+    extern u32 voice_rec_tbl_pp;
 
-    D_801352c4 = &D_801352d0[i];
-    D_801352c0 = D_801352c8[i];
+    active_ctr_ptr_pp = &msx_hw_cnt_tab[i];
+    voice_rec_tbl_pp = voice_rec_src_tbl_pp[i];
 }
 
 static __inline__ void hwYieldWait_rs(void) {
     extern void osYieldThread(void);
 
-    if (D_801352bd != 0) {
-        ((void (*)(void))D_80135364)();
+    if (msx_hw_task_started != 0) {
+        ((void (*)(void))hw_yield_ptr_value)();
         osYieldThread();
-        D_801352bd = 0;
+        msx_hw_task_started = 0;
     }
 }
 
 void hwMixerUpdate(void) {
-    extern u32 D_80135210[24];
+    extern u32 msx_hw_ai_dma_buf_ptrs[24];
 
     s32 mask;
     u16 pos;
@@ -1270,72 +1270,72 @@ void hwMixerUpdate(void) {
     u16 cnt;
     u16 off;
 
-    if (D_80135348 != 0) {
-        ((void (*)(void))D_80135348)();
+    if (mixer_pre_update_cb_pp != 0) {
+        ((void (*)(void))mixer_pre_update_cb_pp)();
     }
     hwIRQEnterCritical();
     mask = __osDisableInt();
-    end_pos = ((D_80135270 == 0) ? D_8013527a : D_80135270) - 1;
+    end_pos = ((msx_hw_ai_buf_idx == 0) ? audio_voice_count_h : msx_hw_ai_buf_idx) - 1;
     __osRestoreInt(mask);
-    if (D_80095660 != 0) {
+    if (g_musyx_snd_active != 0) {
         s3dHandle();
     }
-    if (D_80135310 != 0xFFFF) {
+    if (mix_stopped_sentinel_h != 0xFFFF) {
         hwWaitRspDone_rs();
         hwResetDmaQueue_rs();
-        if (D_80135344 != 0) {
-            ((void (*)(void))D_80135344)();
+        if (mixer_post_update_cb_pp != 0) {
+            ((void (*)(void))mixer_post_update_cb_pp)();
         }
         hwTickSampleCache_rs();
-        hwSelectVoiceBuf_rs(D_80135286);
-        if (D_80135310 != end_pos) {
+        hwSelectVoiceBuf_rs(salFrame);
+        if (mix_stopped_sentinel_h != end_pos) {
             off = 0;
             cnt = 0;
             hwSyncVoicePos();
-            if (D_80135310 < end_pos) {
-                pos = D_80135310;
-                while (pos < end_pos && cnt < D_801352be) {
+            if (mix_stopped_sentinel_h < end_pos) {
+                pos = mix_stopped_sentinel_h;
+                while (pos < end_pos && cnt < per_tick_audio_budget_h) {
                     STEP_ONE();
                 }
             } else {
-                pos = D_80135310;
-                while (pos < D_8013527a && cnt < D_801352be) {
+                pos = mix_stopped_sentinel_h;
+                while (pos < audio_voice_count_h && cnt < per_tick_audio_budget_h) {
                     STEP_ONE();
                 }
                 pos = 0;
-                while (pos < end_pos && cnt < D_801352be) {
+                while (pos < end_pos && cnt < per_tick_audio_budget_h) {
                     STEP_ONE();
                 }
             }
             hwStartSampleDma_rs();
-            D_80135310 = pos;
-            D_80135312 -= cnt;
+            mix_stopped_sentinel_h = pos;
+            voice_slots_left_h -= cnt;
         }
         hwStreamFlushVoices();
-        hwSelectVoiceRecBuf_rs(D_80135286 ^ 1);
+        hwSelectVoiceRecBuf_rs(salFrame ^ 1);
         hwYieldWait_rs();
         hwStartRSPTask();
-        D_80135286 ^= 1;
-        if (D_80095660 != 0) {
+        salFrame ^= 1;
+        if (g_musyx_snd_active != 0) {
             hwStreamUpdate();
         }
     } else {
-        D_80135310 = end_pos;
+        mix_stopped_sentinel_h = end_pos;
     }
     hwIRQLeaveCritical();
 }
 
 static __inline__ void hwInitStudio_rs(u32 mixFrq, u16 rate) {
-    extern u32 D_801352d8;
+    extern u32 msx_hw_studio_buf;
 
     if (rate != 0) {
         u32 n = (mixFrq * rate) / 1000;
-        D_801352d8 = 0;
+        msx_hw_studio_buf = 0;
         n = (n / 192) * 192 + 192;
-        D_801352e4 = n;
-        { void *p = SAL_MALLOC(msx_hw_hooks, n * 2, 0); D_801352e0 = (u32)p; }
+        msx_hw_studio_len = n;
+        { void *p = SAL_MALLOC(msx_hw_hooks, n * 2, 0); msx_hw_studio_base = (u32)p; }
     } else {
-        D_801352e0 = 0;
+        msx_hw_studio_base = 0;
     }
 }
 
@@ -1345,50 +1345,50 @@ void hwInitBody(u32 *frq, u16 numVoices, u16 rate, u8 mode) {
     if (numVoices > 0x20) {
         numVoices = 0x20;
     }
-    D_801352bd = 0;
+    msx_hw_task_started = 0;
     hwInitObjTables(numVoices, *frq);
     hwInitCaches(numVoices, *frq, mode);
     hwInitStudio_rs(*frq, rate);
-    D_80135310 = 0xFFFF;
-    D_80135344 = 0;
-    D_80135348 = 0;
+    mix_stopped_sentinel_h = 0xFFFF;
+    mixer_post_update_cb_pp = 0;
+    mixer_pre_update_cb_pp = 0;
     SAL_REGISTER_MIXER(msx_hw_hooks.pad_04[1], hwMixerUpdate);
     t = (f32)*frq / 60.0f;
-    D_8013528c = (u32)(t / 192.0f + 0.5f);
-    D_80135288 = D_8013528c;
-    D_80138f08 = D_80135288 * 192;
-    D_801387b8.mixFrq = *frq;
-    D_801387b8.studioNum = 0x10;
-    D_801387b8.initialized = 1;
+    voice_cycle_count_w = (u32)(t / 192.0f + 0.5f);
+    voice_disp_countdown_w = voice_cycle_count_w;
+    mix_tscale_num_raw = voice_disp_countdown_w * 192;
+    msx_synth_info_block.mixFrq = *frq;
+    msx_synth_info_block.studioNum = 0x10;
+    msx_synth_info_block.initialized = 1;
     i = 0;
     {
         static const u8 s[] = "N64 RSP mixer V1.1";
         while (s[i] != 0) {
-            D_801387b8.name[i] = s[i];
+            msx_synth_info_block.name[i] = s[i];
             i++;
         }
     }
-    D_801387b8.name[i] = 0;
+    msx_synth_info_block.name[i] = 0;
 }
 
 static __inline__ void hwSpawnDaemon_rs(u32 *frq) {
     extern void osCreateMesgQueue(void *, void *, s32);
 
-    D_80135200 = 1;
-    osCreateMesgQueue(D_801351d0, D_801351f0, 4);
-    osSetEventMesg(6, D_801351d0, &D_80135200);
-    *frq = D_80135274 = osAiSetFrequency(*frq);
-    D_801351c0 = (u32)((void *(*)(u32, u32))D_80135378)(0x400, 0x80);
-    osCreateThread(D_80135010, 0, hwDaemonThread, NULL, (u8 *)D_801351c0 + 0x400, 122);
-    osStartThread(D_80135010);
+    msx_daem_msg = 1;
+    osCreateMesgQueue(msx_daem_mq, msx_daem_mq_buf, 4);
+    osSetEventMesg(6, msx_daem_mq, &msx_daem_msg);
+    *frq = msx_daem_frq = osAiSetFrequency(*frq);
+    audiod_tcb_spbase_w = (u32)((void *(*)(u32, u32))global_alloc_fptr_w)(0x400, 0x80);
+    osCreateThread(msx_daem_tcb, 0, hwDaemonThread, NULL, (u8 *)audiod_tcb_spbase_w + 0x400, 122);
+    osStartThread(msx_daem_tcb);
 }
 
 s32 hwInit(u32 *frq, u16 voices, u16 flags, u32 mode) {
     u8 n;
 
-    D_80135278 = 0;
+    msx_hw_ai_paused = 0;
     vi_mutex_static_init();
-    D_80135358 = (mode >> 20) & 1;
+    audio_voice_count_is_24_flag = (mode >> 20) & 1;
     hwSpawnDaemon_rs(frq);
     if (mode & 0x10000) {
         n = 2;
@@ -1407,8 +1407,8 @@ s32 hwInit(u32 *frq, u16 voices, u16 flags, u32 mode) {
 
 static __inline__ void hwFrameDone_rs(void) {
 
-    D_80135312 = D_8013527a;
-    while (D_80135312 > 0) {
+    voice_slots_left_h = audio_voice_count_h;
+    while (voice_slots_left_h > 0) {
     }
     SAL_FRAME_CB(msx_hw_hooks, hwMixerUpdate);
 }
@@ -1416,89 +1416,89 @@ static __inline__ void hwFrameDone_rs(void) {
 static __inline__ void hwYieldWait_rs_u18(void) {
     extern void osYieldThread(void);
 
-    if (D_801352bd != 0) {
+    if (msx_hw_task_started != 0) {
         ((void (*)(void))msx_hw_hooks.pad_04[0])();
         osYieldThread();
-        D_801352bd = 0;
+        msx_hw_task_started = 0;
     }
 }
 
 void hwExit(void) {
-    extern u32 D_801352d8;
+    extern u32 msx_hw_studio_buf;
     extern void osSendMesg(void *, void *, s32);
-    extern u32 D_80135210;
+    extern u32 msx_hw_ai_dma_buf_ptrs;
 
     u8 exitMsg;
 
-    if (D_80095660 != 0) {
+    if (g_musyx_snd_active != 0) {
         hwFrameDone_rs();
         hwYieldWait_rs_u18();
-        if (D_801352d8 != 0) {
-            SAL_FREE(msx_hw_hooks, (void *)D_801352d8);
-            D_801352d8 = 0;
+        if (msx_hw_studio_buf != 0) {
+            SAL_FREE(msx_hw_hooks, (void *)msx_hw_studio_buf);
+            msx_hw_studio_buf = 0;
         }
-        if (D_801352e0 != 0) {
-            SAL_FREE(msx_hw_hooks, (void *)D_801352e0);
+        if (msx_hw_studio_base != 0) {
+            SAL_FREE(msx_hw_hooks, (void *)msx_hw_studio_base);
         }
-        while (D_801352bc != 0) {
+        while (msx_hw_rsp_busy != 0) {
         }
         SAL_FREE(msx_hw_hooks, (void *)voice_rt_tbl_pp);
-        SAL_FREE(msx_hw_hooks, (void *)D_801352ec);
-        SAL_FREE(msx_hw_hooks, (void *)D_801352e8);
+        SAL_FREE(msx_hw_hooks, (void *)audio_blk_buf_pp);
+        SAL_FREE(msx_hw_hooks, (void *)audio_blk_tbl_pp);
         SAL_FREE(msx_hw_hooks, (void *)msx_strm_blk_tbl);
         SAL_FREE(msx_hw_hooks, (void *)msx_strm_blk_buf);
-        SAL_FREE(msx_hw_hooks, (void *)D_801352c8[0]);
-        SAL_FREE(msx_hw_hooks, (void *)D_801352c8[1]);
-        SAL_FREE(msx_hw_hooks, (void *)D_80135280);
-        SAL_FREE(msx_hw_hooks, (void *)D_801352d4);
+        SAL_FREE(msx_hw_hooks, (void *)voice_rec_src_tbl_pp[0]);
+        SAL_FREE(msx_hw_hooks, (void *)voice_rec_src_tbl_pp[1]);
+        SAL_FREE(msx_hw_hooks, (void *)msx_hw_obj_tbl);
+        SAL_FREE(msx_hw_hooks, (void *)mixer_scratch_pp);
         exitMsg = 0xFF;
-        osSendMesg(D_801351d0, &exitMsg, 1);
-        SAL_FREE(msx_hw_hooks, (void *)D_80135210);
-        SAL_FREE(msx_hw_hooks, (void *)D_801351c0);
+        osSendMesg(msx_daem_mq, &exitMsg, 1);
+        SAL_FREE(msx_hw_hooks, (void *)msx_hw_ai_dma_buf_ptrs);
+        SAL_FREE(msx_hw_hooks, (void *)audiod_tcb_spbase_w);
     }
 }
 
 static __inline__ void hwYieldWait_rs_u19(void) {
     extern void osYieldThread(void);
 
-    if (D_801352bd != 0) {
+    if (msx_hw_task_started != 0) {
         ((void (*)(void))msx_hw_hooks.pad_04[0])();
         osYieldThread();
-        D_801352bd = 0;
+        msx_hw_task_started = 0;
     }
 }
 
 void hwSuspend(void) {
-    extern u32 D_801352d8;
+    extern u32 msx_hw_studio_buf;
 
-    if (D_80095660 != 0) {
+    if (g_musyx_snd_active != 0) {
         hwFrameDone_rs();
         hwYieldWait_rs_u19();
-        if (D_801352d8 != 0) {
-            SAL_FREE(msx_hw_hooks, (void *)D_801352d8);
-            D_801352d8 = 0;
+        if (msx_hw_studio_buf != 0) {
+            SAL_FREE(msx_hw_hooks, (void *)msx_hw_studio_buf);
+            msx_hw_studio_buf = 0;
         }
-        if (D_801352e0 != 0) {
-            SAL_FREE(msx_hw_hooks, (void *)D_801352e0);
+        if (msx_hw_studio_base != 0) {
+            SAL_FREE(msx_hw_hooks, (void *)msx_hw_studio_base);
         }
-        while (D_801352bc != 0) {
+        while (msx_hw_rsp_busy != 0) {
         }
         SAL_FREE(msx_hw_hooks, (void *)voice_rt_tbl_pp);
-        SAL_FREE(msx_hw_hooks, (void *)D_801352ec);
-        SAL_FREE(msx_hw_hooks, (void *)D_801352e8);
+        SAL_FREE(msx_hw_hooks, (void *)audio_blk_buf_pp);
+        SAL_FREE(msx_hw_hooks, (void *)audio_blk_tbl_pp);
         SAL_FREE(msx_hw_hooks, (void *)msx_strm_blk_tbl);
         SAL_FREE(msx_hw_hooks, (void *)msx_strm_blk_buf);
-        SAL_FREE(msx_hw_hooks, (void *)D_801352c8[0]);
-        SAL_FREE(msx_hw_hooks, (void *)D_801352c8[1]);
-        SAL_FREE(msx_hw_hooks, (void *)D_80135280);
-        SAL_FREE(msx_hw_hooks, (void *)D_801352d4);
+        SAL_FREE(msx_hw_hooks, (void *)voice_rec_src_tbl_pp[0]);
+        SAL_FREE(msx_hw_hooks, (void *)voice_rec_src_tbl_pp[1]);
+        SAL_FREE(msx_hw_hooks, (void *)msx_hw_obj_tbl);
+        SAL_FREE(msx_hw_hooks, (void *)mixer_scratch_pp);
     }
 }
 
 static __inline__ void hwResetVoice_rs(u16 v, u16 flags) {
-    extern u32 D_8013527c;
+    extern u32 msx_hw_voice_tbl_pp;
 
-    HW_VOICE_RS_u20 *vp = &((HW_VOICE_RS_u20 *)D_8013527c)[v];
+    HW_VOICE_RS_u20 *vp = &((HW_VOICE_RS_u20 *)msx_hw_voice_tbl_pp)[v];
     vp->active = 0;
     vp->flags = flags;
     vp->pitch = 0x1000;
@@ -1514,19 +1514,19 @@ static __inline__ void hwResetVoice_rs(u16 v, u16 flags) {
 }
 
 void hwInitSamplePlayback(u32 v, SAMPLE_INFO_RS *smp, u8 set_defadsr) {
-    extern u32 D_8013527c;
+    extern u32 msx_hw_voice_tbl_pp;
 
     HW_VOICE_RS_u20 *vp;
     u32 end;
 
     hwResetVoice_rs((u16)v, 0);
     if (set_defadsr != 0) {
-        ((HW_VOICE_RS_u20 *)D_8013527c)[v].atime = 0;
-        ((HW_VOICE_RS_u20 *)D_8013527c)[v].dtime = 0;
-        ((HW_VOICE_RS_u20 *)D_8013527c)[v].slevel = 1.0f;
-        ((HW_VOICE_RS_u20 *)D_8013527c)[v].rtime = 0x14;
+        ((HW_VOICE_RS_u20 *)msx_hw_voice_tbl_pp)[v].atime = 0;
+        ((HW_VOICE_RS_u20 *)msx_hw_voice_tbl_pp)[v].dtime = 0;
+        ((HW_VOICE_RS_u20 *)msx_hw_voice_tbl_pp)[v].slevel = 1.0f;
+        ((HW_VOICE_RS_u20 *)msx_hw_voice_tbl_pp)[v].rtime = 0x14;
     }
-    vp = (HW_VOICE_RS_u20 *)(v * sizeof(HW_VOICE_RS_u20) + D_8013527c);
+    vp = (HW_VOICE_RS_u20 *)(v * sizeof(HW_VOICE_RS_u20) + msx_hw_voice_tbl_pp);
     vp->addr = smp->addr;
     vp->pos = (f64)smp->offset;
     vp->curOff = vp->startOff = smp->offset;
@@ -1535,23 +1535,23 @@ void hwInitSamplePlayback(u32 v, SAMPLE_INFO_RS *smp, u8 set_defadsr) {
     vp->loopLength = smp->loopLength;
     vp->compType = smp->compType;
 
-    vp = (HW_VOICE_RS_u20 *)(v * sizeof(HW_VOICE_RS_u20) + D_8013527c);
+    vp = (HW_VOICE_RS_u20 *)(v * sizeof(HW_VOICE_RS_u20) + msx_hw_voice_tbl_pp);
     if (vp->loopLength == 0 || (end = vp->length - (vp->loopStart + vp->loopLength), vp->loopMode = end, end < 10)) {
         vp->loopMode = 0;
     }
 
     if ((smp->addr & 0xF0000000) != 0x80000000) {
-        ((HW_VOICE_RS_u20 *)D_8013527c)[v].flags |= 1;
+        ((HW_VOICE_RS_u20 *)msx_hw_voice_tbl_pp)[v].flags |= 1;
     }
 }
 
 void hwDisableIrq(void) {
     extern s32 osRecvMesg();
 
-    if (D_8009502c == 0) {
-        osRecvMesg(&D_80135320, 0, 1);
+    if (hwIrqLevel == 0) {
+        osRecvMesg(&global_crit_section_mutex, 0, 1);
     }
-    D_8009502c += 1;
+    hwIrqLevel += 1;
 }
 
 void hwEnableIrq(void) {
@@ -1559,11 +1559,11 @@ void hwEnableIrq(void) {
 
     s32 temp_v0;
 
-    if (D_8009502c > 0) {
-        temp_v0 = D_8009502c - 1;
-        D_8009502c = temp_v0;
+    if (hwIrqLevel > 0) {
+        temp_v0 = hwIrqLevel - 1;
+        hwIrqLevel = temp_v0;
         if (temp_v0 == 0) {
-            osSendMesg(&D_80135320, 0, 0);
+            osSendMesg(&global_crit_section_mutex, 0, 0);
         }
     }
 }
@@ -1571,28 +1571,28 @@ void hwEnableIrq(void) {
 void hwIRQEnterCritical(void) {
     extern s32 osRecvMesg();
 
-    osRecvMesg(&D_80135320, 0, 1);
+    osRecvMesg(&global_crit_section_mutex, 0, 1);
 }
 
 void hwIRQLeaveCritical(void) {
     extern s32 osSendMesg();
 
-    osSendMesg(&D_80135320, 0, 0);
+    osSendMesg(&global_crit_section_mutex, 0, 0);
 }
 
 void vi_mutex_static_init(void) {
     extern s32 osCreateMesgQueue();
     extern s32 osSendMesg();
 
-    osCreateMesgQueue(&D_80135320, &D_80135338, 1);
-    osSendMesg(&D_80135320, 0, 0);
+    osCreateMesgQueue(&global_crit_section_mutex, &global_crit_section_mutex_buf, 1);
+    osSendMesg(&global_crit_section_mutex, 0, 0);
 }
 
 s32 hwInitEx(u32 *frq, u16 voices, u16 flags, u32 mode) {
     u8 n;
 
     vi_mutex_static_init();
-    *frq = D_80135274 = osAiSetFrequency(*frq);
+    *frq = msx_daem_frq = osAiSetFrequency(*frq);
     if (mode & 0x10000) {
         n = 2;
     } else if (mode & 0x20000) {
@@ -1609,9 +1609,9 @@ s32 hwInitEx(u32 *frq, u16 voices, u16 flags, u32 mode) {
 }
 
 s32 hwIsActive(s32 arg0) {
-    extern s32 D_8013527c;
+    extern s32 msx_hw_voice_tbl_pp;
 
-    return (*(u8 *)(((arg0 * 0x68) + D_8013527c))) != 0;
+    return (*(u8 *)(((arg0 * 0x68) + msx_hw_voice_tbl_pp))) != 0;
 }
 
 s32 hwGlobalActivity(void) {
@@ -1627,9 +1627,9 @@ static __inline__ void hwStopVoice_rs(HW_VOICE_RS_u29 *v) {
 }
 
 void hwRelease(u32 voice, u8 stopNow) {
-    extern u32 D_8013527c;
+    extern u32 msx_hw_voice_tbl_pp;
 
-    u32 base = D_8013527c;
+    u32 base = msx_hw_voice_tbl_pp;
     HW_VOICE_RS_u29 *v = (HW_VOICE_RS_u29 *)((u32)(voice * sizeof(HW_VOICE_RS_u29)) + base);
     v->rtime = 20;
     if (stopNow != 0) {
@@ -1638,9 +1638,9 @@ void hwRelease(u32 voice, u8 stopNow) {
 }
 
 void hwSetADSR(u32 voice, ADSR_N64 *adsr) {
-    extern u32 D_8013527c;
+    extern u32 msx_hw_voice_tbl_pp;
 
-    u32 base = D_8013527c;
+    u32 base = msx_hw_voice_tbl_pp;
     HW_VOICE_RS_u30 *v = (HW_VOICE_RS_u30 *)((u32)(voice * sizeof(HW_VOICE_RS_u30)) + base);
     v->atime = adsr->atime;
     v->dtime = adsr->dtime;
@@ -1649,11 +1649,11 @@ void hwSetADSR(u32 voice, ADSR_N64 *adsr) {
 }
 
 void hwStart(u16 arg0) {
-    extern s32 D_8013527c;
+    extern s32 msx_hw_voice_tbl_pp;
 
     void *temp_v1;
 
-    temp_v1 = D_8013527c + (arg0 * 0x68);
+    temp_v1 = msx_hw_voice_tbl_pp + (arg0 * 0x68);
     (*(s8 *)((s8 *)(temp_v1) + (0x5C))) = 0;
     (*(s32 *)((s8 *)(temp_v1) + (0x50))) = 0;
     (*(s32 *)((s8 *)(temp_v1) + (0x58))) = 0;
@@ -1664,9 +1664,9 @@ void hwStart(u16 arg0) {
 }
 
 void hwKeyOff(s32 arg0) {
-    extern s32 D_8013527c;
+    extern s32 msx_hw_voice_tbl_pp;
 
-    (*(s8 *)((s8 *)(((arg0 * 0x68) + D_8013527c)) + (1))) = 0;
+    (*(s8 *)((s8 *)(((arg0 * 0x68) + msx_hw_voice_tbl_pp)) + (1))) = 0;
 }
 
 void hwSetPriority(void) {
@@ -1674,37 +1674,37 @@ void hwSetPriority(void) {
 }
 
 void hwSetPitch(s32 arg0, s16 arg1) {
-    extern s32 D_8013527c;
+    extern s32 msx_hw_voice_tbl_pp;
 
     if ((u32) (arg1 & 0xFFFF) < 0x2001U) {
-        (*(s16 *)((s8 *)(((arg0 * 0x68) + D_8013527c)) + (4))) = arg1;
+        (*(s16 *)((s8 *)(((arg0 * 0x68) + msx_hw_voice_tbl_pp)) + (4))) = arg1;
         return;
     }
-    (*(s16 *)((s8 *)(((arg0 * 0x68) + D_8013527c)) + (4))) = 0x2000;
+    (*(s16 *)((s8 *)(((arg0 * 0x68) + msx_hw_voice_tbl_pp)) + (4))) = 0x2000;
 }
 
 void hwSetVolume(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    extern s32 D_8013527c;
+    extern s32 msx_hw_voice_tbl_pp;
 
     s32 temp_a1;
 
-    temp_a1 = D_8013527c + (arg0 * 0x68);
+    temp_a1 = msx_hw_voice_tbl_pp + (arg0 * 0x68);
     salCalcVolume(temp_a1 + 0x42, temp_a1 + 0x40, arg1, arg2, arg3, temp_a1 + 0x44, arg4, temp_a1 + 0x46);
 }
 
 void hwBreak(u32 voice) {
-    extern HW_VOICE_RS_u36 *D_8013527c;
+    extern HW_VOICE_RS_u36 *msx_hw_voice_tbl_pp;
 
-    if (D_8013527c[voice].active != 0) {
-        D_8013527c[voice].active = 0;
-        D_8013527c[voice].breakFlag = 1;
+    if (msx_hw_voice_tbl_pp[voice].active != 0) {
+        msx_hw_voice_tbl_pp[voice].active = 0;
+        msx_hw_voice_tbl_pp[voice].breakFlag = 1;
     }
 }
 
 void hwOff(u32 voice) {
-    extern u32 D_8013527c;
+    extern u32 msx_hw_voice_tbl_pp;
 
-    u32 base = D_8013527c;
+    u32 base = msx_hw_voice_tbl_pp;
     HW_VOICE_RS_u37 *v = (HW_VOICE_RS_u37 *)((u32)(voice * sizeof(HW_VOICE_RS_u37)) + base);
     if (v->active != 0) {
         v->rtime = 20;
@@ -1721,9 +1721,9 @@ void hwOff(u32 voice) {
 }
 
 void hwDeactivateVoice(s32 arg0) {
-    extern s32 D_8013527c;
+    extern s32 msx_hw_voice_tbl_pp;
 
-    (*(s8 *)(((arg0 * 0x68) + D_8013527c))) = 0;
+    (*(s8 *)(((arg0 * 0x68) + msx_hw_voice_tbl_pp))) = 0;
 }
 
 void hwAddInput(STUDIO_IN_RS *in) {
@@ -1731,18 +1731,18 @@ void hwAddInput(STUDIO_IN_RS *in) {
 }
 
 void hwRemoveInput(void) {
-    extern s32 D_801352d8;
+    extern s32 msx_hw_studio_buf;
 
-    if (D_801352d8 != 0) {
-        ((s32 (*)(s32)) D_8013537c)(D_801352d8);
-        D_801352d8 = 0;
+    if (msx_hw_studio_buf != 0) {
+        ((s32 (*)(s32)) msx_hw_hooks_freeFn)(msx_hw_studio_buf);
+        msx_hw_studio_buf = 0;
     }
 }
 
 s32 hwGetPos(s32 arg0) {
-    extern s32 D_8013527c;
+    extern s32 msx_hw_voice_tbl_pp;
 
-    return (*(s32 *)((s8 *)(((arg0 * 0x68) + D_8013527c)) + (0x14)));
+    return (*(s32 *)((s8 *)(((arg0 * 0x68) + msx_hw_voice_tbl_pp)) + (0x14)));
 }
 
 #pragma pack(2)
@@ -1792,7 +1792,7 @@ s32 hwTransAddr(s32 arg0) {
     var_a0 = arg0;
     temp_v1 = var_a0 & 0xFF000000;
     if ((temp_v1 != 0x80000000) && (temp_v1 != 0xB0000000)) {
-        var_a0 = ((s32 (*)()) D_80135374)();
+        var_a0 = ((s32 (*)()) msx_hw_hooks_transAddr)();
     }
     return var_a0;
 }
@@ -1814,5 +1814,5 @@ void hwFinishUpdate(void) {
 }
 
 void hwSetActive(void) {
-    D_80135278 = 1;
+    msx_hw_ai_paused = 1;
 }

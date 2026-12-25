@@ -121,18 +121,18 @@ typedef struct {
     s16 unk6;
 } Entry8;
 
-extern u16 D_80128680[16];
-extern u16 D_801286a0[16];
-extern Vec3f D_801286c0[16];
-extern Vec3f D_80128780[16];
-extern u16 D_80128840;
-extern u8 D_8012170a;
-extern s32 D_8012946c;
-extern s32 D_80092ca0;
-extern GlobalShip *D_801298ec;
-extern u16 D_8012a164[1];
-extern s32 D_801288cc;
-extern s32 D_801294f0;
+extern u16 g_GlowNormalKey[16];
+extern u16 g_GlowDirKey[16];
+extern Vec3f g_GlowNormals[16];
+extern Vec3f g_GlowDirs[16];
+extern u16 g_GlowMaterial;
+extern u8 g_FrontendActive;
+extern s32 g_RenderFrameCount;
+extern s32 k_glow_lod_dists;
+extern GlobalShip *g_ViewCamera;
+extern u16 g_ObjListDrawOnly[1];
+extern s32 g_data_drive;
+extern s32 g_GameThreadId;
 
 extern void hal_MtxTransformPoint(void *, Vec3f *, Vec3f *);
 extern void hal_MtxRotateVector(void *, Vec3f *, Vec3f *);
@@ -162,8 +162,8 @@ void Glow_MapCanopy(MeshObj *arg0, void *arg1, Vec3f *arg2) {
     Poly *poly;
 
     for (i = 0; i < 16; i++) {
-        D_801286a0[i] = 0xFFFF;
-        D_80128680[i] = 0xFFFF;
+        g_GlowDirKey[i] = 0xFFFF;
+        g_GlowNormalKey[i] = 0xFFFF;
     }
 
     count = arg0->polyList->count;
@@ -183,12 +183,12 @@ void Glow_MapCanopy(MeshObj *arg0, void *arg1, Vec3f *arg2) {
             s32 nslot = ni & 0xF;
             u32 vi;
             s32 vslot;
-            Vec3f *nVec = &D_801286c0[nslot];
+            Vec3f *nVec = &g_GlowNormals[nslot];
             Vec3f *vVec;
 
-            if (D_80128680[nslot] != ni) {
+            if (g_GlowNormalKey[nslot] != ni) {
                 Vtx8 *nrm;
-                D_80128680[nslot] = ni;
+                g_GlowNormalKey[nslot] = ni;
                 nrm = &arg0->norms[ni];
                 tmp.x = nrm->x;
                 tmp.y = nrm->y;
@@ -199,10 +199,10 @@ void Glow_MapCanopy(MeshObj *arg0, void *arg1, Vec3f *arg2) {
 
             vi = *vtxIdx++;
             vslot = vi & 0xF;
-            vVec = &D_80128780[vslot];
-            if (D_801286a0[vslot] != vi) {
+            vVec = &g_GlowDirs[vslot];
+            if (g_GlowDirKey[vslot] != vi) {
                 Vtx8 *vtx;
-                D_801286a0[vslot] = vi;
+                g_GlowDirKey[vslot] = vi;
                 vtx = &arg0->verts[vi];
                 tmp.x = vtx->x * 0.00390625f;
                 tmp.y = vtx->y * 0.00390625f;
@@ -237,8 +237,8 @@ void Glow_MapChrome(MeshObj *arg0, void *arg1, Vec3f *arg2) {
 
     (void)v20;
     for (i = 0; i < 16; i++) {
-        D_801286a0[i] = 0xFFFF;
-        D_80128680[i] = 0xFFFF;
+        g_GlowDirKey[i] = 0xFFFF;
+        g_GlowNormalKey[i] = 0xFFFF;
     }
 
     count = arg0->polyList->count;
@@ -347,7 +347,7 @@ void craft_thruster_fx_create(ModelInst *arg0, CraftFx *arg1, u16 arg2) {
     arg1->f8 = hob_inst_find_tag_by_name(arg0, "wnd_a");
     if (arg1->f8 != NULL) {
         (*arg1->f8)->flags &= ~8;
-        hob_mesh_replace_material(*arg1->f8, 0xFFFF, D_80128840);
+        hob_mesh_replace_material(*arg1->f8, 0xFFFF, g_GlowMaterial);
     }
 
     arg1->fC = NULL;
@@ -428,7 +428,7 @@ void Glow_Draw(WaterObj *arg0, Vec3f *arg1, f32 arg2) {
     }
 
     if (arg0->fC != NULL) {
-        if (D_8012170a != 0) {
+        if (g_FrontendActive != 0) {
             pt.x = arg1->x - arg0->f4->pos.x;
             pt.y = arg1->y - arg0->f4->pos.y;
             pt.z = arg1->z - arg0->f4->pos.z;
@@ -444,7 +444,7 @@ void Glow_Draw(WaterObj *arg0, Vec3f *arg1, f32 arg2) {
         }
     }
 
-    if (D_8012946c & 1) {
+    if (g_RenderFrameCount & 1) {
         if (arg0->f14 != NULL) {
             s32 mod = amp;
             Vtx8 *base = arg0->f1C;
@@ -492,8 +492,8 @@ s32 Glow_Handler(ObjArg *arg0, u16 arg1, u16 *arg2) {
                 return 1;
             }
             craft_thruster_fx_create(ent, data, data->id);
-            ent->unk4 = &D_80092ca0;
-            actor_list_add(D_8012a164[0], arg0);
+            ent->unk4 = &k_glow_lod_dists;
+            actor_list_add(g_ObjListDrawOnly[0], arg0);
             break;
         case 2: {
             s32 i;
@@ -508,9 +508,9 @@ s32 Glow_Handler(ObjArg *arg0, u16 arg1, u16 *arg2) {
                 PhysObj *phys = Obj_GetFrame(data->id);
                 Vec3f_u4 pos;
                 f32 speed = sqrtf(phys->vel.x * phys->vel.x + phys->vel.y * phys->vel.y + phys->vel.z * phys->vel.z);
-                pos.x = D_801298ec->pos.x;
-                pos.y = D_801298ec->pos.y;
-                pos.z = D_801298ec->pos.z;
+                pos.x = g_ViewCamera->pos.x;
+                pos.y = g_ViewCamera->pos.y;
+                pos.z = g_ViewCamera->pos.z;
                 Glow_Draw(data, &pos, speed);
             }
             break;
@@ -528,11 +528,11 @@ u16 Glow_LoadTexture(s32 arg0) {
     void *buf;
     void *p;
 
-    sz = drive_entry_stored_size(D_801288cc, arg0);
+    sz = drive_entry_stored_size(g_data_drive, arg0);
     buf = heap_alloc(sz, 0);
-    handle = drive_ring_post_open(D_801294f0, 0, D_801288cc, arg0, 0);
-    drive_ring_post_read(D_801294f0, 0, handle, 0, sz, buf);
-    gsys_UnloadResource(D_801294f0, handle);
+    handle = drive_ring_post_open(g_GameThreadId, 0, g_data_drive, arg0, 0);
+    drive_ring_post_read(g_GameThreadId, 0, handle, 0, sz, buf);
+    gsys_UnloadResource(g_GameThreadId, handle);
     p = (u8 *)buf + 4;
     tex_hdr_relocate(p, p);
     sp.unk0 = 1;
@@ -541,9 +541,9 @@ u16 Glow_LoadTexture(s32 arg0) {
     sp.unk4 = 0.2f;
     sp.unk8 = 1.0f;
     *(u16 *)((u8 *)buf + 0x32) |= 0x300;
-    D_80128840 = hal_MaterialCreateAuto(&sp, p, 1);
+    g_GlowMaterial = hal_MaterialCreateAuto(&sp, p, 1);
     heap_free(buf);
-    return D_80128840;
+    return g_GlowMaterial;
 }
 
 s32 Glow_Create(s32 arg0) {

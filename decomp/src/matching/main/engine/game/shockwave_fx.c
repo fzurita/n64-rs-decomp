@@ -92,7 +92,7 @@ typedef struct {
     Vec3 offset;         /* 0x28 */
     Color4_u1 color;        /* 0x34 */
     Color4_u1 *colorRamp;   /* 0x38 */
-    /* 0x3C: 0x224 bytes copied from D_8012b210 */
+    /* 0x3C: 0x224 bytes copied from g_sfxTrailTemplate */
     TrailNode *next;     /* 0x3C */
     TrailNode *prev;     /* 0x40 */
     u8 pad44[0x08];
@@ -200,20 +200,20 @@ typedef struct {
     HalObject *overlay;
 } DrawMsgArgs;
 
-extern void *D_80093c90[];
-extern u16 D_8012a440[];
-extern u16 D_8012a4d0[];
-extern u16 D_80128b0c;
-extern void *D_801298ec;
-extern s32 D_8012b210;
-extern s32 D_8012b434;
-extern f32 D_80093d84[];
-extern u32 D_80121720;
-extern u16 *D_801217d8;
-extern f32 D_80093dd0[];
-extern u8 D_8012b438;
-extern u8 *D_8012b43c;
-extern ObjFrame_u4 *D_8012b440;
+extern void *k_sfx_model_names[];
+extern u16 g_explo_texmat_ids[];
+extern u16 g_ion_exp_texmat_ids[];
+extern u16 g_PlayerStatusFlags;
+extern void *g_ViewCamera;
+extern s32 g_sfxTrailTemplate;
+extern s32 g_sfxTrailCount;
+extern f32 k_sfx_glow_sizes[];
+extern u32 g_GameInfoFlags;
+extern u16 *g_ParticleSprites;
+extern f32 k_sfx_glow_normal_offsets[];
+extern u8 g_glowFreeCount;
+extern u8 *g_glowFreeList;
+extern ObjFrame_u4 *g_glowFrames;
 
 extern void hal_MtxMul(HalMatrix *, HalMatrix *, HalMatrix *);
 extern void rot_matrix_angle_fill_b(HalMatrix *, f32);
@@ -246,7 +246,7 @@ extern void hal_VecNormalizeTo(Vec3f *, Vec3f *);
 
 s32 actor_shockwave_handler(GameObj *obj, u16 msg, void *data) {
     extern void actor_list_add(u16, GameObj *);
-    extern u16 D_8012a144;
+    extern u16 g_ObjListMisc;
 
     SfxShockwave *m = obj->data;
 
@@ -255,7 +255,7 @@ s32 actor_shockwave_handler(GameObj *obj, u16 msg, void *data) {
         m->frame = *((SfxShockwaveParams *)data)->frame;
         obj->frame = &m->frame;
         m->type = ((SfxShockwaveParams *)data)->type;
-        m->inst = hob_inst_create_cloned_mesh(D_80093c90[m->type & 0xFF]);
+        m->inst = hob_inst_create_cloned_mesh(k_sfx_model_names[m->type & 0xFF]);
         m->inst->flags = (m->inst->flags & 0xF03FFFFFU) | 0x09000000U;
         m->size = ((SfxShockwaveParams *)data)->size;
         m->growth = ((SfxShockwaveParams *)data)->endSize - ((SfxShockwaveParams *)data)->size;
@@ -270,7 +270,7 @@ s32 actor_shockwave_handler(GameObj *obj, u16 msg, void *data) {
         } else {
             m->tint = *((SfxShockwaveParams *)data)->colour;
         }
-        actor_list_add(D_8012a144, obj);
+        actor_list_add(g_ObjListMisc, obj);
         return 1;
     }
     case 2:
@@ -295,9 +295,9 @@ s32 actor_shockwave_handler(GameObj *obj, u16 msg, void *data) {
         m->tint.c[3] = (u8)(u32)(m->left * 255.0f);
         hob_inst_tint_vertex_colors(m->inst, &m->tint);
         if ((m->type & 0xFF) == 2) {
-            hob_mesh_replace_material(m->inst->node1, 0xFFFF, D_8012a440[(s32)((1.0f - m->left) * 20.0f)]);
+            hob_mesh_replace_material(m->inst->node1, 0xFFFF, g_explo_texmat_ids[(s32)((1.0f - m->left) * 20.0f)]);
         } else if ((m->type & 0xFF) == 3) {
-            hob_mesh_replace_material(m->inst->node1, 0xFFFF, D_8012a4d0[(s32)((1.0f - m->left) * 6.0f)]);
+            hob_mesh_replace_material(m->inst->node1, 0xFFFF, g_ion_exp_texmat_ids[(s32)((1.0f - m->left) * 6.0f)]);
         }
         if (!(m->type & 0x8000)) {
             s = m->size + __sinf((1.0f - m->left) * 3.1415927f * 0.5f) * m->growth;
@@ -324,7 +324,7 @@ s32 actor_shockwave_handler(GameObj *obj, u16 msg, void *data) {
 s32 actor_ribbon_trail_handler(GameObj_u1 *obj, u16 msg, void *data) {
     extern void actor_list_add(u16, GameObj_u1 *);
     extern void hob_inst_get_hardpoint_indexed(void *, s32, u8, s32 *, Vec3 *, s32, s32);
-    extern u16 D_8012a144[1];
+    extern u16 g_ObjListMisc[1];
 
     TrailData *t = obj->data;
     s32 i;
@@ -338,7 +338,7 @@ s32 actor_ribbon_trail_handler(GameObj_u1 *obj, u16 msg, void *data) {
         obj->data = t;
         t->ownerHandle = (((TrailParams *)data)->directId == 0) ? Obj_MakeRef(0xFFFF, ((TrailParams *)data)->ownerId) : 0xFFFF;
         t->ownerId = ((TrailParams *)data)->ownerId;
-        c_memcpy(&t->next, &D_8012b210, 0x224);
+        c_memcpy(&t->next, &g_sfxTrailTemplate, 0x224);
         t->objects = (u8 *)t + 0x88;
         t->prims = (u8 *)t + 0xE4;
         t->verts = t->vertsBuf;
@@ -373,13 +373,13 @@ s32 actor_ribbon_trail_handler(GameObj_u1 *obj, u16 msg, void *data) {
         }
         t->step = 0.0f;
         t->stepRate = 210.0f / (f32)((TrailParams *)data)->life;
-        actor_list_add(D_8012a144[0], obj);
-        D_8012b434++;
+        actor_list_add(g_ObjListMisc[0], obj);
+        g_sfxTrailCount++;
         break;
     }
     case 2:
         List_Free(t->ownerHandle);
-        D_8012b434--;
+        g_sfxTrailCount--;
         break;
     case 12:
         t->fadeRate = 0x80;
@@ -447,9 +447,9 @@ s32 actor_ribbon_trail_handler(GameObj_u1 *obj, u16 msg, void *data) {
                     } else {
                         pose_to_mtx34_scaled(mtx, frame, 1.0f);
                         hal_MtxTransformPoint(mtx, &t->offset, (Vec3 *)posBuf);
-                        sideBuf[0] = posBuf[0] - *(f32 *)((u8 *)D_801298ec + 0x4C);
-                        sideBuf[1] = posBuf[1] - *(f32 *)((u8 *)D_801298ec + 0x50);
-                        sideBuf[2] = posBuf[2] - *(f32 *)((u8 *)D_801298ec + 0x54);
+                        sideBuf[0] = posBuf[0] - *(f32 *)((u8 *)g_ViewCamera + 0x4C);
+                        sideBuf[1] = posBuf[1] - *(f32 *)((u8 *)g_ViewCamera + 0x50);
+                        sideBuf[2] = posBuf[2] - *(f32 *)((u8 *)g_ViewCamera + 0x54);
                         hal_VecCross((Vec3 *)sideBuf, &frame->fwd, (Vec3 *)sideBuf);
                         hal_VecNormalize((Vec3 *)sideBuf);
                         if (sideBuf[0] > 0.0f) {
@@ -601,7 +601,7 @@ s32 actor_ribbon_trail_handler(GameObj_u1 *obj, u16 msg, void *data) {
                 {
                     s32 playerId = Player_GetObjId(0);
                     if ((t->ownerHandle != 0xFFFF ? (s32)Ref_GetId(t->ownerHandle) == playerId : (s32)t->ownerId == playerId)) {
-                        if ((D_80128b0c & 0x100) || *(u16 *)((u8 *)D_801298ec + 4) == 3) {
+                        if ((g_PlayerStatusFlags & 0x100) || *(u16 *)((u8 *)g_ViewCamera + 4) == 3) {
                             return 1;
                         }
                     }
@@ -624,7 +624,7 @@ s32 actor_ribbon_trail_handler(GameObj_u1 *obj, u16 msg, void *data) {
 }
 
 s32 Sfx_AttachGlow(LightNode *node, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5) {
-    extern Col4 D_80093d38[];
+    extern Col4 k_sfx_glow_colors[];
 
     s32 sp18;
     s32 count;
@@ -671,14 +671,14 @@ s32 Sfx_AttachGlow(LightNode *node, void *arg1, void *arg2, s32 arg3, s32 arg4, 
         node->f_0x30 = node->f_0x32 = 0;
         node->f_0x24 = 45.0f;
 
-        val = D_80093d84[arg3 & 0x1F];
+        val = k_sfx_glow_sizes[arg3 & 0x1F];
         if (val <= 0.5f) {
-            node->f_0x28 = node->f_0x2c = val * ((D_80121720 & 1) ? 1.1f : 1.3f);
+            node->f_0x28 = node->f_0x2c = val * ((g_GameInfoFlags & 1) ? 1.1f : 1.3f);
         } else {
             node->f_0x28 = node->f_0x2c = val;
         }
-        node->f_0x34 = D_80093d38[arg3 & 0x1F];
-        node->f_0x1a = D_801217d8[0x24 / 2];
+        node->f_0x34 = k_sfx_glow_colors[arg3 & 0x1F];
+        node->f_0x1a = g_ParticleSprites[0x24 / 2];
     } else {
         node->f_0x00 = 0xFF;
     }
@@ -769,7 +769,7 @@ s32 Sfx_AttachCraftGlows(u8 *arg0, void **arg1) {
 
 void model_flares_submit(SfxGlow *glow, ModelInst_u4 *inst, DrawMsgArgs *draw) {
     extern void hob_inst_get_hardpoint_indexed(ModelInst_u4 *, void *, u8, s32 *, ObjFrame_u4 *, void *, s32);
-    extern u8 D_80093d38[][4];
+    extern u8 k_sfx_glow_colors[][4];
 
     ObjFrame_u4 local;
     ObjFrame_u4 *fr;
@@ -787,10 +787,10 @@ void model_flares_submit(SfxGlow *glow, ModelInst_u4 *inst, DrawMsgArgs *draw) {
     }
 
     if (glow->frameSlot > 0) {
-        fr = &D_8012b440[glow->frameSlot];
-    } else if ((inst->flags & 0x20) && D_8012b438 > 0) {
-        glow->frameSlot = D_8012b43c[--D_8012b438];
-        fr = &D_8012b440[glow->frameSlot];
+        fr = &g_glowFrames[glow->frameSlot];
+    } else if ((inst->flags & 0x20) && g_glowFreeCount > 0) {
+        glow->frameSlot = g_glowFreeList[--g_glowFreeCount];
+        fr = &g_glowFrames[glow->frameSlot];
         hob_inst_get_hardpoint_indexed(inst, NULL, glow->sub, &idx, fr, NULL, 0);
     } else {
         fr = &local;
@@ -828,14 +828,14 @@ void model_flares_submit(SfxGlow *glow, ModelInst_u4 *inst, DrawMsgArgs *draw) {
         break;
     }
 
-    glow->u.spr.rgba[3] = (u8)(u32)((f32)D_80093d38[glow->type & 0x1F][3] * a);
+    glow->u.spr.rgba[3] = (u8)(u32)((f32)k_sfx_glow_colors[glow->type & 0x1F][3] * a);
     if (glow->u.spr.rgba[3] < 4) {
         return;
     }
 
     a = nrm.x * draw->camFwd.x + nrm.y * draw->camFwd.y + nrm.z * draw->camFwd.z;
     glow->u.spr.angle = a * 180.0f;
-    s = D_80093dd0[glow->type & 0x1F];
+    s = k_sfx_glow_normal_offsets[glow->type & 0x1F];
     glow->u.spr.pos[0] = (s16)(s32)((d.x - nrm.x * s) * 256.0f);
     glow->u.spr.pos[1] = (s16)(s32)((d.y - nrm.y * s) * 256.0f);
     glow->u.spr.pos[2] = (s16)(s32)((d.z - nrm.z * s) * 256.0f);

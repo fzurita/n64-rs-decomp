@@ -102,25 +102,20 @@ typedef struct TexDesc_u3
     s32 ref_count;
 } TexDesc_u3;
 
-extern char *D_8002fc80;
-extern Gfx_u0 *D_80107fc4;
-extern MatSlot *D_8010c034;
-extern u16 D_8011ab22;
-extern s16 g_dbg_font_char_count;
-extern u16 D_8011db2a;
-extern u16 D_8011db2c;
-extern u8 g_dbg_font_ready;
-extern const char D_80000a0c[];
-extern const char D_80000a18[];
-extern const char D_80000a24[];
-extern Vec3W D_80000a30;
-extern F5_PTR_CELL(Gfx) dl_capacity_watermark;
-extern s16 g_dbg_font_cursor_x;
-extern s16 g_dbg_font_y;
+extern char *g_dbg_font_charset;
+extern Gfx_u0 *dl_capacity_watermark;
+extern MatSlot *texmat_table;
 extern u16 g_boot_texmat_slot_index;
-extern u32 texmat_table;
+extern s16 g_dbg_font_char_count;
+extern u16 g_dbg_font_cursor_x;
+extern u16 g_dbg_font_cursor_y;
+extern u8 g_dbg_font_ready;
+extern const char k_str_dbg_data[];
+extern const char k_str_dbg_font[];
+extern const char k_str_dbg_fonttex[];
+extern Vec3W k_str_dbg_fontmat;
+extern s16 g_dbg_font_y;
 extern F5_PTR_CELL(const char) s_dbg_font_charset;
-extern s16 g_dbg_font_cursor_y;
 
 extern Gfx_u0 *dl_chunk_new(void);
 extern Gfx_u0 *dl_instance_material_state_emit(Gfx_u0 *, u16, s32);
@@ -141,7 +136,7 @@ void debug_font_puts(u8 *str);
 void debug_font_set_cursor(s32 col, s32 row);
 
 #define DL_CHECK(dl) \
-    if ((dl) >= D_80107fc4) { \
+    if ((dl) >= dl_capacity_watermark) { \
         (dl)->w0 = 0xB5000000; \
         (dl)->w1 = 0; \
         (dl) = dl_chunk_new(); \
@@ -160,7 +155,7 @@ Gfx_u0 *debug_font_dl_flush(Gfx_u0 *dl) {
 
         DL_CHECK(dl);
         DL_EMIT(dl, 0xE7000000, 0);
-        dl = dl_instance_material_state_emit(dl, D_8010c034[D_8011ab22].texIdx, 2);
+        dl = dl_instance_material_state_emit(dl, texmat_table[g_boot_texmat_slot_index].texIdx, 2);
         DL_CHECK(dl);
         DL_EMIT(dl, 0xB900031D, 0);
         DL_CHECK(dl);
@@ -181,15 +176,15 @@ Gfx_u0 *debug_font_dl_flush(Gfx_u0 *dl) {
             if (ch >= 'a' && ch <= 'z') {
                 ch -= 0x20;
             }
-            found = strchr(D_8002fc80, ch);
+            found = strchr(g_dbg_font_charset, ch);
             if (found != NULL) {
                 u8 row;
                 s32 col, ty;
-                ch = found - D_8002fc80;
+                ch = found - g_dbg_font_charset;
                 col = (u8)(ch % 21);
                 row = ch / 21;
                 ty = row * 7;
-                if (dl + 1 >= D_80107fc4) {
+                if (dl + 1 >= dl_capacity_watermark) {
                     dl->w0 = 0xB5000000;
                     dl->w1 = 0;
                     dl = dl_chunk_new();
@@ -203,8 +198,8 @@ Gfx_u0 *debug_font_dl_flush(Gfx_u0 *dl) {
         }
         g_dbg_font_char_count = 0;
     }
-    D_8011db2a = 0x28;
-    D_8011db2c = 0x10;
+    g_dbg_font_cursor_x = 0x28;
+    g_dbg_font_cursor_y = 0x10;
     return dl;
 }
 
@@ -224,24 +219,24 @@ void debug_font_puts(u8 *s) {
     while (*s != 0) {
         switch (*s) {
         case '\n':
-            D_8011db2c += 8;
-            D_8011db2a = 0x28;
+            g_dbg_font_cursor_y += 8;
+            g_dbg_font_cursor_x = 0x28;
             break;
         case '\t':
-            D_8011db2a = (((D_8011db2a >> 3) & 0x1FF8) + 8) << 3;
+            g_dbg_font_cursor_x = (((g_dbg_font_cursor_x >> 3) & 0x1FF8) + 8) << 3;
             break;
         case ' ':
-            D_8011db2a += 8;
+            g_dbg_font_cursor_x += 8;
             break;
         default:
-            put_dbg_char(D_8011db2a, D_8011db2c, *s);
-            D_8011db2a += 8;
+            put_dbg_char(g_dbg_font_cursor_x, g_dbg_font_cursor_y, *s);
+            g_dbg_font_cursor_x += 8;
             break;
         }
         s++;
     }
-    D_8011db2c += 8;
-    D_8011db2a = 0x28;
+    g_dbg_font_cursor_y += 8;
+    g_dbg_font_cursor_x = 0x28;
 }
 
 void debug_font_init(s32 arg0)
@@ -257,17 +252,17 @@ void debug_font_init(s32 arg0)
   tmp0 = 0;
   g_dbg_font_ready = tmp0;
   g_dbg_font_char_count = 0;
-  drive = drive_mount_load(D_80000a0c);
+  drive = drive_mount_load(k_str_dbg_data);
   if (drive != (-1))
   {
-    sz = drive_entry_stored_size(drive, D_80000a18);
+    sz = drive_entry_stored_size(drive, k_str_dbg_font);
     buf = heap_alloc(sz, 8);
-    fd = drive_ring_post_open(arg0, (void *) 0, drive, D_80000a18, 0);
+    fd = drive_ring_post_open(arg0, (void *) 0, drive, k_str_dbg_font, 0);
     drive_ring_post_read(arg0, (void *) 0, fd, 0, sz, buf);
     gsys_UnloadResource(arg0, fd);
     tex.pixels = buf->pixels;
     tex.pal = buf->pal;
-    tex.name = (void *) D_80000a24;
+    tex.name = (void *) k_str_dbg_fonttex;
     tex.w = buf->w;
     tmp2 = buf->h;
     tex.f2c = 1;
@@ -276,12 +271,12 @@ void debug_font_init(s32 arg0)
     tex.f30 = 0;
     tex.f31 = 0;
     tex.f32 = 0;
-    mat.v = D_80000a30;
-    D_8011ab22 = hal_MaterialCreateAuto(&mat, &tex, 1);
+    mat.v = k_str_dbg_fontmat;
+    g_boot_texmat_slot_index = hal_MaterialCreateAuto(&mat, &tex, 1);
     heap_free(buf);
     drive_mount_release(drive);
-    D_8011db2a = 0x28;
-    D_8011db2c = 0x10;
+    g_dbg_font_cursor_x = 0x28;
+    g_dbg_font_cursor_y = 0x10;
     g_dbg_font_ready = 1;
   }
 }
@@ -298,6 +293,6 @@ void debug_font_putchar(s16 x, s16 y, u8 ch) {
 }
 
 void debug_font_set_cursor(s32 arg0, s32 arg1) {
-    D_8011db2a = ((s32) (arg0 << 0x10) >> 0xD) + 0x28;
-    D_8011db2c = ((s32) (arg1 << 0x10) >> 0xD) + 0x10;
+    g_dbg_font_cursor_x = ((s32) (arg0 << 0x10) >> 0xD) + 0x28;
+    g_dbg_font_cursor_y = ((s32) (arg1 << 0x10) >> 0xD) + 0x10;
 }

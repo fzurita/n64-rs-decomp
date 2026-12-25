@@ -265,19 +265,19 @@ typedef struct {
     u8 pad10[6];
     u16 id;
 } ObjHandle;
-extern s32 D_801288b4;
-extern f32 ovl0_D_800fc500[];
-extern Vec3Item ovl0_D_800fc4a0[];
-extern s32 ovl0_D_800fe610;
-extern f32 D_80121774;
-extern s32 D_801217d4;
-extern s32 D_801217d8;
-extern s32 D_80128c28;
-extern s32 D_80128c30[];
-extern u8 D_80129470[];
-extern u16 D_8012a130[];
-extern u16 D_8012a144;
-extern u16 D_8012a154;
+extern s32 g_Difficulty;
+extern f32 k_wingGunRanges[];
+extern Vec3Item kWingSpread[];
+extern s32 g_LoopMode;
+extern f32 g_MissionTime;
+extern s32 particle_colors;
+extern s32 g_ParticleSprites;
+extern s32 g_HeightCache;
+extern s32 g_GameCounters[];
+extern u8 g_ScriptFlags[];
+extern u16 g_ObjListIds[];
+extern u16 g_ObjListMisc;
+extern u16 g_ObjListRadarWingmen;
 extern s32 mem_fill_byte_fast();
 extern s32 hob_inst_find_node_by_name();
 extern s32 Ai_InitHealth();
@@ -374,7 +374,7 @@ void Wingman_OnAiReset(void *arg0) {
     temp_s1 = (*(s32 **)((s8 *)(temp_s0) + (0x34)));
     mem_fill_byte_fast((unsigned char *)(temp_s0) + 0x68, 0, 0x30);
     if (Ai_InitHealth((*(s32 *)((s8 *)(temp_s0) + (0x38))), (unsigned char *)(temp_s1) + 0x6C, temp_s1) > 0) {
-        temp_v0 = (void *)((u32)(D_801288b4 * 4) + (u32)(temp_s1));
+        temp_v0 = (void *)((u32)(g_Difficulty * 4) + (u32)(temp_s1));
         ai_target_cone_init((*(s32 *)((s8 *)(temp_s0) + (0x38))), (*(s32 *)((s8 *)(temp_v0) + (0xC0))), (*(s32 *)((s8 *)(temp_v0) + (0xC4))), (*(s32 *)((s8 *)(temp_v0) + (0xC8))), (*(f32 *)((s8 *)(temp_v0) + (0xCC))));
         Ai_SetMode((*(s32 *)((s8 *)(temp_s0) + (0x38))), (*(s32 *)((s8 *)(temp_s1) + (0xAC))));
         (*(s8 *)((s8 *)(temp_s0) + (0x5C))) = 0;
@@ -417,7 +417,7 @@ void Wingman_SetupGun(void *arg0) {
     case 7: fn = &Wingman_GunCallback_F; break;
     default: return;
     }
-    ai_set_weapon_slot(*(s32 *)((s8 *)arg0 + 0x38), *(s32 *)(temp_a3 + 0xD0), *(s32 *)(temp_a3 + 0xD4), *(s32 *)(temp_a3 + 0xD8), *(f32 *)(temp_a3 + 0xDC), fn, 0, ovl0_D_800fc500[*(u8 *)((s8 *)arg0 + 0x5D)], 15.0f, 0.0f);
+    ai_set_weapon_slot(*(s32 *)((s8 *)arg0 + 0x38), *(s32 *)(temp_a3 + 0xD0), *(s32 *)(temp_a3 + 0xD4), *(s32 *)(temp_a3 + 0xD8), *(f32 *)(temp_a3 + 0xDC), fn, 0, k_wingGunRanges[*(u8 *)((s8 *)arg0 + 0x5D)], 15.0f, 0.0f);
 }
 
 u8 Wingman_PlaySfx_46_47(ObjData *arg0, s32 arg1, f32 arg2, u32 arg3) {
@@ -426,10 +426,10 @@ u8 Wingman_PlaySfx_46_47(ObjData *arg0, s32 arg1, f32 arg2, u32 arg3) {
     Msg28 msg;
     f32 sp48;
     s32 ret = 0;
-    f32 f2 = *(f32 *)((u32)(D_801288b4 * 4) + (u32)arg0->cfg + 0xE0);
+    f32 f2 = *(f32 *)((u32)(g_Difficulty * 4) + (u32)arg0->cfg + 0xE0);
 
     if (f2 != 0.0f) {
-        ai_turn_toward_lead_target(arg0->ai, arg1, ovl0_D_800fc500[arg0->f5D], f2);
+        ai_turn_toward_lead_target(arg0->ai, arg1, k_wingGunRanges[arg0->f5D], f2);
     }
     if (ai_check_line_of_fire(arg0->ai, arg1, 0, &sp48) == 1) {
         ret = 1;
@@ -437,7 +437,7 @@ u8 Wingman_PlaySfx_46_47(ObjData *arg0, s32 arg1, f32 arg2, u32 arg3) {
             case 0:
             case 1:
             default:
-                ai_fire_projectile(arg0->ai, arg3 == 1 ? 0xC : 0, arg1, &ovl0_D_800fc4a0[arg0->f5D], 1, ovl0_D_800fc500[arg0->f5D], sp48);
+                ai_fire_projectile(arg0->ai, arg3 == 1 ? 0xC : 0, arg1, &kWingSpread[arg0->f5D], 1, k_wingGunRanges[arg0->f5D], sp48);
                 break;
             case 2:
                 ai_fire_projectile(arg0->ai, 0xA, arg1, NULL, 0, 6.0f, sp48);
@@ -589,7 +589,7 @@ void Wingman_PlaySpeech(PilotObj *arg0, f32 arg1, s32 arg2) {
     s32 snd2;
     f32 delay;
 
-    if (ovl0_D_800fe610 != 0) {
+    if (g_LoopMode != 0) {
         return;
     }
     snd1 = -1;
@@ -605,11 +605,11 @@ void Wingman_PlaySpeech(PilotObj *arg0, f32 arg1, s32 arg2) {
         case 0:
             if (sp->t0 == 0.0f) {
                 snd1 = 0x1E4;
-                sp->t0 = D_80121774;
+                sp->t0 = g_MissionTime;
                 sp->t1 = 30.0f;
-            } else if (D_80121774 - sp->t0 >= sp->t1) {
+            } else if (g_MissionTime - sp->t0 >= sp->t1) {
                 snd1 = 0x221;
-                sp->t0 = D_80121774;
+                sp->t0 = g_MissionTime;
                 sp->t1 = 1000000.0f;
             }
             if (sp->flag0 == 0 && ai_get_hp_percent(arg0->ai) <= 50.0f) {
@@ -620,11 +620,11 @@ void Wingman_PlaySpeech(PilotObj *arg0, f32 arg1, s32 arg2) {
         case 1:
             if (sp->t0 == 0.0f) {
                 snd1 = 0x26;
-                sp->t0 = D_80121774;
+                sp->t0 = g_MissionTime;
                 sp->t1 = 30.0f;
-            } else if (D_80121774 - sp->t0 >= sp->t1) {
+            } else if (g_MissionTime - sp->t0 >= sp->t1) {
                 snd1 = 0x23;
-                sp->t0 = D_80121774;
+                sp->t0 = g_MissionTime;
                 sp->t1 = 1000000.0f;
             }
             if (sp->flag0 == 0 && ai_get_hp_percent(arg0->ai) <= 50.0f) {
@@ -635,11 +635,11 @@ void Wingman_PlaySpeech(PilotObj *arg0, f32 arg1, s32 arg2) {
         case 2:
             if (sp->t0 == 0.0f) {
                 snd1 = 0x257;
-                sp->t0 = D_80121774;
+                sp->t0 = g_MissionTime;
                 sp->t1 = 30.0f;
-            } else if (D_80121774 - sp->t0 >= sp->t1) {
+            } else if (g_MissionTime - sp->t0 >= sp->t1) {
                 snd1 = 0x254;
-                sp->t0 = D_80121774;
+                sp->t0 = g_MissionTime;
                 sp->t1 = 1000000.0f;
             }
             if (sp->flag0 == 0 && ai_get_hp_percent(arg0->ai) <= 50.0f) {
@@ -650,11 +650,11 @@ void Wingman_PlaySpeech(PilotObj *arg0, f32 arg1, s32 arg2) {
         case 3:
             if (sp->t0 == 0.0f) {
                 snd1 = 0x96;
-                sp->t0 = D_80121774;
+                sp->t0 = g_MissionTime;
                 sp->t1 = 30.0f;
-            } else if (D_80121774 - sp->t0 >= sp->t1) {
+            } else if (g_MissionTime - sp->t0 >= sp->t1) {
                 snd1 = 0x93;
-                sp->t0 = D_80121774;
+                sp->t0 = g_MissionTime;
                 sp->t1 = 1000000.0f;
             }
             if (sp->flag0 == 0 && ai_get_hp_percent(arg0->ai) <= 50.0f) {
@@ -665,11 +665,11 @@ void Wingman_PlaySpeech(PilotObj *arg0, f32 arg1, s32 arg2) {
         case 4:
             if (sp->t0 == 0.0f) {
                 snd1 = 0xBC;
-                sp->t0 = D_80121774;
+                sp->t0 = g_MissionTime;
                 sp->t1 = 30.0f;
-            } else if (D_80121774 - sp->t0 >= sp->t1) {
+            } else if (g_MissionTime - sp->t0 >= sp->t1) {
                 snd1 = 0xB5;
-                sp->t0 = D_80121774;
+                sp->t0 = g_MissionTime;
                 sp->t1 = 1000000.0f;
             }
             if (sp->flag0 == 0 && ai_get_hp_percent(arg0->ai) <= 50.0f) {
@@ -680,11 +680,11 @@ void Wingman_PlaySpeech(PilotObj *arg0, f32 arg1, s32 arg2) {
         case 6:
             if (sp->t0 == 0.0f) {
                 snd1 = 0x3B;
-                sp->t0 = D_80121774;
+                sp->t0 = g_MissionTime;
                 sp->t1 = 30.0f;
-            } else if (D_80121774 - sp->t0 >= sp->t1) {
+            } else if (g_MissionTime - sp->t0 >= sp->t1) {
                 snd1 = 0x3E;
-                sp->t0 = D_80121774;
+                sp->t0 = g_MissionTime;
                 sp->t1 = 1000000.0f;
             }
             if (sp->flag0 == 0 && ai_get_hp_percent(arg0->ai) <= 50.0f) {
@@ -695,11 +695,11 @@ void Wingman_PlaySpeech(PilotObj *arg0, f32 arg1, s32 arg2) {
         case 5:
             if (sp->t0 == 0.0f) {
                 snd1 = 0x1AF;
-                sp->t0 = D_80121774;
+                sp->t0 = g_MissionTime;
                 sp->t1 = 30.0f;
-            } else if (D_80121774 - sp->t0 >= sp->t1) {
+            } else if (g_MissionTime - sp->t0 >= sp->t1) {
                 snd1 = 0x1AC;
-                sp->t0 = D_80121774;
+                sp->t0 = g_MissionTime;
                 sp->t1 = 1000000.0f;
             }
             if (sp->flag0 == 0 && ai_get_hp_percent(arg0->ai) <= 50.0f) {
@@ -718,9 +718,9 @@ void Wingman_PlaySpeech(PilotObj *arg0, f32 arg1, s32 arg2) {
     case 2:
         if (sp->flag1 == 0) {
             if (sp->t2 == 0.0f) {
-                sp->t2 = D_80121774 + 5.0f + (f32)((s16)Rand_Next() % 8) * 3.5f;
+                sp->t2 = g_MissionTime + 5.0f + (f32)((s16)Rand_Next() % 8) * 3.5f;
             }
-            if (D_80121774 >= sp->t2) {
+            if (g_MissionTime >= sp->t2) {
                 sp->flag1 = 1;
                 switch (arg0->cfg->type) {
                 case 0:
@@ -767,9 +767,9 @@ void Wingman_PlaySpeech(PilotObj *arg0, f32 arg1, s32 arg2) {
     case 4:
         if (sp->flag2 == 0) {
             if (sp->t3 == 0.0f) {
-                sp->t3 = (f32)((f64)D_80121774 + fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) * 0.03125f)) + 3.0);
+                sp->t3 = (f32)((f64)g_MissionTime + fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) * 0.03125f)) + 3.0);
             }
-            if (D_80121774 >= sp->t3) {
+            if (g_MissionTime >= sp->t3) {
                 sp->flag2 = 1;
                 switch (arg0->cfg->type) {
                 case 0:
@@ -809,7 +809,7 @@ void Wingman_SpawnEffects(WingmanObj *arg0) {
     u16 id;
 
     particle_emitter_cfg_init(&cfg, arg0, 0);
-    cfg.f64 = D_801217d8 + 0x18;
+    cfg.f64 = g_ParticleSprites + 0x18;
     cfg.f6C = 2;
     cfg.f6D = 0x10;
     cfg.f70 = 0x55;
@@ -818,7 +818,7 @@ void Wingman_SpawnEffects(WingmanObj *arg0) {
     cfg.f3C = 5;
     cfg.f3E = 5;
     cfg.f74 = 0x50;
-    cfg.f68 = D_801217d4;
+    cfg.f68 = particle_colors;
     cfg.f7C |= 2;
     cfg.vel.z = -1.0f;
     cfg.vel.x = -1.0f;
@@ -849,8 +849,8 @@ void Wingman_SpawnEffects(WingmanObj *arg0) {
     cfg.f4C = 1.2f;
     cfg.f74 = 0x50;
     cfg.f58 = 1.0f;
-    cfg.f64 = D_801217d8 + 0xC;
-    cfg.f68 = D_801217d4;
+    cfg.f64 = g_ParticleSprites + 0xC;
+    cfg.f68 = particle_colors;
     cfg.f7C = (cfg.f7C | 2) & ~1;
     cfg.f38 = 0.1f;
     id = particle_emitter_create(&cfg);
@@ -872,8 +872,8 @@ void Wingman_SpawnEffects(WingmanObj *arg0) {
     cfg.f40 = 20.0f;
     cfg.f58 = 1.0f;
     cfg.f74 = 0x14;
-    cfg.f64 = D_801217d8;
-    cfg.f68 = D_801217d4;
+    cfg.f64 = g_ParticleSprites;
+    cfg.f68 = particle_colors;
     cfg.f7C = (cfg.f7C | 2) & ~1;
     cfg.vel.y = 0.5f;
     cfg.f4C = 0.5f;
@@ -916,7 +916,7 @@ s32 Wingman_UpdateMove(CrashObj *arg0, f32 arg1) {
         p->pos.z += p->vel.z * arg1;
         Ai_FindTargetNear(arg0->ai, arg1, 10);
         basis_orthonormalize(arg0);
-        ang = World_GetHeight(p->pos.x, p->pos.z, &D_80128c28, &ground);
+        ang = World_GetHeight(p->pos.x, p->pos.z, &g_HeightCache, &ground);
         if (ang <= p->pos.y - arg0->height_off) {
             arg0->ground_y = ang;
             p->pos.y = ang - arg0->height_off;
@@ -939,7 +939,7 @@ s32 Wingman_UpdateMove(CrashObj *arg0, f32 arg1) {
             f32 ang;
             arg0->pos.x += arg0->vel.x * arg1;
             arg0->pos.z += arg0->vel.z * arg1;
-            arg0->pos.y = World_GetHeight(arg0->pos.x, arg0->pos.z, &D_80128c28, &ground) - arg0->height_off;
+            arg0->pos.y = World_GetHeight(arg0->pos.x, arg0->pos.z, &g_HeightCache, &ground) - arg0->height_off;
             if (arg0->pos.y < arg0->ground_y) {
                 if (arg0->timer < 2.0f) {
                     quat_from_unit_axis_angle(&q0, &arg0->up, 2.0f);
@@ -1091,12 +1091,12 @@ WingmanData *data = arg0->data;
                 ai_path_set_turbulence(data->ai, data->cfg->f9C, 2.0f, 10.0f);
                 data->state = 1;
             }
-            data->g0 = actor_list_add(D_8012a130[0x1C / 2], arg0);
-            data->g1 = actor_list_add(D_8012a130[0x24 / 2], arg0);
-            data->g2 = actor_list_add(D_8012a130[(((WingmanCfg *)arg2)->team == 1) ? (0xA / 2) : 0], arg0);
-            actor_list_add(D_8012a130[0x1E / 2], arg0);
+            data->g0 = actor_list_add(g_ObjListIds[0x1C / 2], arg0);
+            data->g1 = actor_list_add(g_ObjListIds[0x24 / 2], arg0);
+            data->g2 = actor_list_add(g_ObjListIds[(((WingmanCfg *)arg2)->team == 1) ? (0xA / 2) : 0], arg0);
+            actor_list_add(g_ObjListIds[0x1E / 2], arg0);
             if (((WingmanCfg *)arg2)->fB0 != 0) {
-                data->g3 = actor_list_add(D_8012a130[(((WingmanCfg *)arg2)->team == 1) ? (0x1A / 2) : (0x18 / 2)], arg0);
+                data->g3 = actor_list_add(g_ObjListIds[(((WingmanCfg *)arg2)->team == 1) ? (0x1A / 2) : (0x18 / 2)], arg0);
             } else {
                 data->g3 = 0xFFFF;
             }
@@ -1104,7 +1104,7 @@ WingmanData *data = arg0->data;
             icon.kind = data->kind + 9;
             data->icon_id = actor_create(EngineSound_Handler, &icon, 1, 0x64);
         } else {
-            actor_list_add(D_8012a154, arg0);
+            actor_list_add(g_ObjListRadarWingmen, arg0);
             data->icon_id = 0xFFFF;
         }
         switch (data->kind) {
@@ -1150,8 +1150,8 @@ WingmanData *data = arg0->data;
         return 1;
     case 3: {
         f32 dt = *(f32 *)arg2;
-        if ((data->cfg->f60 != 0 && D_80129470[data->cfg->f60 - 1] == 0) ||
-            (data->cfg->f64 != 0 && D_80128c30[data->cfg->f64 - 1] < data->cfg->f68)) {
+        if ((data->cfg->f60 != 0 && g_ScriptFlags[data->cfg->f60 - 1] == 0) ||
+            (data->cfg->f64 != 0 && g_GameCounters[data->cfg->f64 - 1] < data->cfg->f68)) {
             actor_destroy(arg0->id);
             return 1;
         }
@@ -1249,7 +1249,7 @@ WingmanData *data = arg0->data;
                 if (data->g3 != 0xFFFF) {
                     actor_list_remove(data->g3, arg0);
                 }
-                actor_list_add(D_8012a144, arg0);
+                actor_list_add(g_ObjListMisc, arg0);
                 Actor_ApplyFlags(data->cfg->f78, data->cfg->f7C, data->cfg->f70, data->cfg->f74, data->cfg->f80, data->cfg->f84);
                 Ai_CountMode1(arg0);
                 actor_entry_mark_dead(arg0);
@@ -1285,13 +1285,13 @@ WingmanData *data = arg0->data;
         case 8:
             if (ai_get_hp(data->ai) > 0) {
                 actor_list_remove(data->g1, arg0);
-                data->g1 = actor_list_add(D_8012a130[(((CmdArg *)arg2)->u.f0 == 1) ? (0x2E / 2) : (0x2C / 2)], arg0);
+                data->g1 = actor_list_add(g_ObjListIds[(((CmdArg *)arg2)->u.f0 == 1) ? (0x2E / 2) : (0x2C / 2)], arg0);
                 actor_list_remove(data->g2, arg0);
-                data->g2 = actor_list_add(D_8012a130[(((CmdArg *)arg2)->u.f0 == 1) ? (0xE / 2) : (0x12 / 2)], arg0);
+                data->g2 = actor_list_add(g_ObjListIds[(((CmdArg *)arg2)->u.f0 == 1) ? (0xE / 2) : (0x12 / 2)], arg0);
                 if (data->g3 != 0xFFFF) {
                     actor_list_remove(data->g3, arg0);
                     if (data->cfg->fB0 != 0) {
-                        data->g3 = actor_list_add(D_8012a130[(((CmdArg *)arg2)->u.f0 == 1) ? (0x1A / 2) : (0x18 / 2)], arg0);
+                        data->g3 = actor_list_add(g_ObjListIds[(((CmdArg *)arg2)->u.f0 == 1) ? (0x1A / 2) : (0x18 / 2)], arg0);
                     }
                 }
                 Ai_SetMode(data->ai, ((CmdArg *)arg2)->u.f0);

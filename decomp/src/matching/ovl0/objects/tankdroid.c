@@ -181,14 +181,14 @@ typedef struct {
     u16 id;
 } GameObj;
 
-extern s32 D_801288b4;
-extern s32 ovl0_D_800fc480;
-extern s32 ovl0_D_800fc48c;
-extern Vec3f ovl0_D_800fc474;
-extern s32 ovl0_D_800fc470;
-extern u8 D_80121709;
-extern u16 D_8012a130[];
-extern u16 D_8012a144;
+extern s32 g_Difficulty;
+extern s32 g_tankdroid_cannon_spread;
+extern s32 g_tankdroid_gun_spread;
+extern Vec3f g_tankdroid_forward;
+extern s32 g_tankdroid_lod_dist;
+extern u8 g_InFrontend;
+extern u16 g_ObjListIds[];
+extern u16 g_ObjListMisc;
 
 extern void Ai_InitHealth(void *, void *, void *);
 extern void ai_target_cone_init(void *, s32, s32, s32, f32);
@@ -279,9 +279,9 @@ void TankDroid_OnAiReset(AiWrap *arg0) {
     obj->unkF3 = 0;
     obj->unkF8 = 1.0f;
     obj->unkFC = 0;
-    obj->unkF4 = ((AiCfg *)((u32)(D_801288b4 * 4) + (u32)obj->cfg))->unkB8;
+    obj->unkF4 = ((AiCfg *)((u32)(g_Difficulty * 4) + (u32)obj->cfg))->unkB8;
     Ai_InitHealth(obj->unk38, obj->cfg->unk6C, obj->cfg);
-    diff_cfg = (AiCfg *)((u32)(D_801288b4 * 4) + (u32)obj->cfg);
+    diff_cfg = (AiCfg *)((u32)(g_Difficulty * 4) + (u32)obj->cfg);
     ai_target_cone_init(obj->unk38, diff_cfg->unkB0, diff_cfg->unkB4, diff_cfg->unkBC, diff_cfg->unkC0);
     ai_set_weapon_slot(obj->unk38, cfg->unkC4, cfg->unkC8, cfg->unkCC, cfg->unkD0, TankDroid_AimGunCallback0, 0, 10.0f, 15.0f, 0);
     ai_set_weapon_slot(obj->unk38, cfg->unkC4, cfg->unkC8, cfg->unkCC, cfg->unkD0, TankDroid_AimGunCallback1, 1, 10.0f, 15.0f, 0);
@@ -300,7 +300,7 @@ s32 TankDroid_AimGun(AiWrap_u1 *arg0, s32 arg1, s32 arg2) {
     if (arg2 == 0) {
         hob_inst_get_hardpoint(obj->model, "a", 0, &mat, 0, 0);
         if (ai_check_line_of_fire(obj->unk38, &mat, 0, &spd) == 1) {
-            val = *(f32 *)((u32)(D_801288b4 * 4) + (u32)obj->cfg + 0xC0);
+            val = *(f32 *)((u32)(g_Difficulty * 4) + (u32)obj->cfg + 0xC0);
             val += 10.0f;
             val *= 0.25f;
             msg.f1C = 0;
@@ -310,17 +310,17 @@ s32 TankDroid_AimGun(AiWrap_u1 *arg0, s32 arg1, s32 arg2) {
             }
             msg.f0 = 2;
             obj->unkF8 = 0;
-            actor_send_msg(ai_fire_projectile(obj->unk38, 2, &mat, &ovl0_D_800fc480, 1, 10.0f, spd), 10, &msg);
+            actor_send_msg(ai_fire_projectile(obj->unk38, 2, &mat, &g_tankdroid_cannon_spread, 1, 10.0f, spd), 10, &msg);
             sndAddEmitter(NULL, obj, obj->vel, 10.0f, 0.3f, 0, 0xC, 0x7D, 0x28);
         }
     } else {
         hob_inst_get_hardpoint(obj->model, "b", 0, &mat, 0, 0);
-        val = *(f32 *)((u32)(D_801288b4 * 4) + (u32)obj->cfg + 0xD4);
+        val = *(f32 *)((u32)(g_Difficulty * 4) + (u32)obj->cfg + 0xD4);
         if (val != 0.0f) {
             ai_turn_toward_lead_target(obj->unk38, &mat, 10.0f, val);
         }
         if (ai_check_line_of_fire(obj->unk38, &mat, 1, &spd) == 1) {
-            ai_fire_projectile(obj->unk38, 2, &mat, &ovl0_D_800fc48c, 1, 10.0f, spd);
+            ai_fire_projectile(obj->unk38, 2, &mat, &g_tankdroid_gun_spread, 1, 10.0f, spd);
             sndAddEmitter(NULL, obj, obj->vel, 10.0f, 0.1f, 0, 0x1C, 0x78, 0x28);
         }
     }
@@ -370,7 +370,7 @@ void TankDroid_UpdateMove(TurretObj *arg0, f32 arg1) {
         hal_VecNormalizeTo(&dir, &cur);
         sincos_rotate_buffer_apply(&mat, arg0->pitch);
         rot_matrix_angle_neg_call(&mat, arg0->yaw);
-        hal_MtxTransformPoint(&mat, &ovl0_D_800fc474, &cur);
+        hal_MtxTransformPoint(&mat, &g_tankdroid_forward, &cur);
         ang = math_acos_via_asin_complement(three_component_dot_product(&cur, &dir)) * 57.29578f;
         if (ang > 0.001f) {
             Vec3f tmp;
@@ -390,12 +390,12 @@ void TankDroid_UpdateMove(TurretObj *arg0, f32 arg1) {
             tmp.x = dir.x;
             tmp.y = 0.0f;
             tmp.z = dir.z;
-            yaw = signed_angle(&ovl0_D_800fc474, &tmp);
+            yaw = signed_angle(&g_tankdroid_forward, &tmp);
             rot_matrix_angle_fill_b(&mat, -yaw);
             hal_MtxTransformPoint(&mat, &dir, &tmp);
             tmp.x = 0.0f;
             arg0->yaw = yaw;
-            pitch = math_acos_via_asin_complement(three_component_dot_product(&ovl0_D_800fc474, &tmp) / (vec3_length(&ovl0_D_800fc474) * vec3_length(&tmp))) * 57.29578f;
+            pitch = math_acos_via_asin_complement(three_component_dot_product(&g_tankdroid_forward, &tmp) / (vec3_length(&g_tankdroid_forward) * vec3_length(&tmp))) * 57.29578f;
             if (!(tmp.y <= 0.0f)) {
                 pitch = -pitch;
             }
@@ -422,8 +422,8 @@ void TankDroid_UpdateMove(TurretObj *arg0, f32 arg1) {
 
         sincos_rotate_buffer_apply(&m2, arg0->pitch);
         rot_matrix_angle_neg_call(&m2, arg0->yaw);
-        hal_MtxTransformPoint(&m2, &ovl0_D_800fc474, &cur2);
-        ang = math_acos_via_asin_complement(three_component_dot_product(&ovl0_D_800fc474, &cur2)) * 57.29578f;
+        hal_MtxTransformPoint(&m2, &g_tankdroid_forward, &cur2);
+        ang = math_acos_via_asin_complement(three_component_dot_product(&g_tankdroid_forward, &cur2)) * 57.29578f;
         if (ang > 0.001f) {
             Vec3f tmp2;
             Quat q2;
@@ -435,19 +435,19 @@ void TankDroid_UpdateMove(TurretObj *arg0, f32 arg1) {
             if (ang > max_ang) {
                 ang = max_ang;
             }
-            hal_VecCross(&tmp2, &cur2, &ovl0_D_800fc474);
+            hal_VecCross(&tmp2, &cur2, &g_tankdroid_forward);
             hal_VecNormalize(&tmp2);
             quat_from_unit_axis_angle(&q2, &tmp2, ang);
             quat_rotate_vector(&q2, &cur2, &dir2);
             tmp2.x = dir2.x;
             tmp2.y = 0.0f;
             tmp2.z = dir2.z;
-            yaw = signed_angle(&ovl0_D_800fc474, &tmp2);
+            yaw = signed_angle(&g_tankdroid_forward, &tmp2);
             rot_matrix_angle_fill_b(&m2, -yaw);
             hal_MtxTransformPoint(&m2, &dir2, &tmp2);
             tmp2.x = 0.0f;
             arg0->yaw = yaw;
-            pitch = math_acos_via_asin_complement(three_component_dot_product(&ovl0_D_800fc474, &tmp2) / (vec3_length(&ovl0_D_800fc474) * vec3_length(&tmp2))) * 57.29578f;
+            pitch = math_acos_via_asin_complement(three_component_dot_product(&g_tankdroid_forward, &tmp2) / (vec3_length(&g_tankdroid_forward) * vec3_length(&tmp2))) * 57.29578f;
             if (!(tmp2.y <= 0.0f)) {
                 pitch = -pitch;
             }
@@ -511,7 +511,7 @@ static __inline__ void update_follow(TankDroidVars *tdroid, f32 dt) {
             ai_update_weapon(tdroid->ai, dt, 0.0f, 0);
         }
         if (Ai_TargetInCone(tdroid->ai, 80.0f,
-                               ((TankDroidActor *)((u32)(D_801288b4 * 4) + (u32)tdroid->actor))->gunTurn[0]) == 1) {
+                               ((TankDroidActor *)((u32)(g_Difficulty * 4) + (u32)tdroid->actor))->gunTurn[0]) == 1) {
             ai_update_weapon(tdroid->ai, dt, 0.0f, 1);
         }
         tdroid->body = saved;
@@ -533,7 +533,7 @@ s32 TankDroid_Handler(GameObj *arg0, u16 arg1, void *arg2) {
 
         tdroid->actor = a;
         tdroid->inst = hob_inst_create("tankdroid");
-        tdroid->inst->lodDist = &ovl0_D_800fc470;
+        tdroid->inst->lodDist = &g_tankdroid_lod_dist;
         tdroid->body.pos.x = a->pos.x;
         tdroid->body.pos.y = a->pos.y;
         tdroid->body.pos.z = a->pos.z;
@@ -548,14 +548,14 @@ s32 TankDroid_Handler(GameObj *arg0, u16 arg1, void *arg2) {
         vec3_add_inplace(&tdroid->inst->mat, tdroid->body.pos.x, tdroid->body.pos.y, tdroid->body.pos.z);
         arg0->frame = tdroid;
         arg0->inst = tdroid->inst;
-        tdroid->objNode = actor_list_add(D_8012a130[0x1C / 2], arg0);
-        tdroid->targetNode = actor_list_add(D_8012a130[(a->side == 1) ? (0x2E / 2) : (0x2C / 2)], arg0);
+        tdroid->objNode = actor_list_add(g_ObjListIds[0x1C / 2], arg0);
+        tdroid->targetNode = actor_list_add(g_ObjListIds[(a->side == 1) ? (0x2E / 2) : (0x2C / 2)], arg0);
         tdroid->gunHeight = (tdroid->scale / 0.075f) * -0.54f;
         tdroid->tnode_Guns = hob_inst_find_node_by_name(tdroid->inst, "toptrns", &tdroid->turretInfo);
         tdroid->tnode_Barrels = hob_inst_find_node_by_name(tdroid->inst, "barreltr", &tdroid->barrelInfo);
-        tdroid->sideNode = actor_list_add(D_8012a130[(a->side == 1) ? (0xE / 2) : (0x12 / 2)], arg0);
+        tdroid->sideNode = actor_list_add(g_ObjListIds[(a->side == 1) ? (0xE / 2) : (0x12 / 2)], arg0);
         if (a->in_radar != 0) {
-            tdroid->radarNode = actor_list_add(D_8012a130[(a->side == 1) ? (0x1A / 2) : (0x18 / 2)], arg0);
+            tdroid->radarNode = actor_list_add(g_ObjListIds[(a->side == 1) ? (0x1A / 2) : (0x18 / 2)], arg0);
         } else {
             tdroid->radarNode = 0xFFFF;
         }
@@ -569,7 +569,7 @@ s32 TankDroid_Handler(GameObj *arg0, u16 arg1, void *arg2) {
         pathName = (u8 *)((u32)a->path_off + (u32)a);
         if (*pathName != '-') {
             ai_path_attach_ex(tdroid->ai, Actor_Find(pathName),
-                               ((TankDroidActor *)((u32)(D_801288b4 * 4) + (u32)tdroid->actor))->spline_speed[0],
+                               ((TankDroidActor *)((u32)(g_Difficulty * 4) + (u32)tdroid->actor))->spline_speed[0],
                                0.0f, 0.0f, 0.0f, 0.0f);
             ai_path_update_flags(tdroid->ai, 7, 0);
             tdroid->treadSoundOn = 1;
@@ -676,7 +676,7 @@ s32 TankDroid_Handler(GameObj *arg0, u16 arg1, void *arg2) {
         if (ai_get_hp(tdroid->ai) > 0) {
             weapon_hit_fx_spawn(hit);
             sndAddEmitter(0, &tdroid->body.pos, &tdroid->body.vel, 24.0f, 0.5f, 0, 0x29, 0x7D, 0x50);
-            if (ai_get_faction(tdroid->ai) == 1 && D_80121709 == 0) {
+            if (ai_get_faction(tdroid->ai) == 1 && g_InFrontend == 0) {
                 Speech_Stub(0x1F4);
             }
             if (ai_sub_hp(tdroid->ai, hit->damage) <= 0) {
@@ -687,7 +687,7 @@ s32 TankDroid_Handler(GameObj *arg0, u16 arg1, void *arg2) {
                 if (tdroid->radarNode != 0xFFFF) {
                     actor_list_remove(tdroid->radarNode, arg0);
                 }
-                actor_list_add(D_8012a144, arg0);
+                actor_list_add(g_ObjListMisc, arg0);
                 Actor_ApplyFlags(tdroid->actor->destroyed[2], tdroid->actor->destroyed[3], tdroid->actor->destroyed[0],
                               tdroid->actor->destroyed[1], tdroid->actor->destroyed[4], tdroid->actor->destroyed[5]);
                 Ai_CountMode1(arg0);
@@ -721,13 +721,13 @@ s32 TankDroid_Handler(GameObj *arg0, u16 arg1, void *arg2) {
         case 8:
             if (ai_get_hp(tdroid->ai) > 0) {
                 actor_list_remove(tdroid->targetNode, arg0);
-                tdroid->targetNode = actor_list_add(D_8012a130[(note->f0 == 1) ? (0x2E / 2) : (0x2C / 2)], arg0);
+                tdroid->targetNode = actor_list_add(g_ObjListIds[(note->f0 == 1) ? (0x2E / 2) : (0x2C / 2)], arg0);
                 actor_list_remove(tdroid->sideNode, arg0);
-                tdroid->sideNode = actor_list_add(D_8012a130[(note->f0 == 1) ? (0xE / 2) : (0x12 / 2)], arg0);
+                tdroid->sideNode = actor_list_add(g_ObjListIds[(note->f0 == 1) ? (0xE / 2) : (0x12 / 2)], arg0);
                 if (tdroid->radarNode != 0xFFFF) {
                     actor_list_remove(tdroid->radarNode, arg0);
                     if (tdroid->actor->in_radar != 0) {
-                        tdroid->radarNode = actor_list_add(D_8012a130[(note->f0 == 1) ? (0x1A / 2) : (0x18 / 2)], arg0);
+                        tdroid->radarNode = actor_list_add(g_ObjListIds[(note->f0 == 1) ? (0x1A / 2) : (0x18 / 2)], arg0);
                     }
                 }
                 Ai_SetMode(tdroid->ai, note->f0);

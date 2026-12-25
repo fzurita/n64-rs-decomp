@@ -10,17 +10,17 @@ typedef struct {
     s32 buf_len;
 } Struct3AD0;
 
-extern s32 D_8002e5c0;
+extern s32 g_overlay_dma_active;
 
 extern void drive_dma_slot_request_then_remainder_pump(s32, s32, s32);
 extern void mem_fill_byte_fast(void *, s32, s32);
 
 void overlay_dma_init(void) {
-    D_8002e5c0 = 1;
+    g_overlay_dma_active = 1;
 }
 
 s32 overlay_dma_shutdown(void) {
-    D_8002e5c0 = 0;
+    g_overlay_dma_active = 0;
     return 1;
 }
 

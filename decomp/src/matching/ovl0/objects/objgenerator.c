@@ -83,9 +83,9 @@ extern s32 Ai_ForwardHit(GameObj_800de8d0 *, void *);
 extern u8 Ai_IsVisible(Vec3_800de8d0 *, f32);
 extern s32 Ai_GetChoice(void *, s32, char *);
 extern s32 Ai_GetRandomChoice(void *, char *);
-extern s32 D_80128c30[];
-extern u8 D_80129470[];
-extern u16 D_8012a130[];
+extern s32 g_GameCounters[];
+extern u8 g_ScriptFlags[];
+extern u16 g_ObjListIds[];
 
 s32 ObjGen_Handler(GameObj_800de8d0 *obj, u16 msg, void *data) {
     ObjGenVars_800de8d0 *gen = obj->data;
@@ -100,7 +100,7 @@ s32 ObjGen_Handler(GameObj_800de8d0 *obj, u16 msg, void *data) {
         gen->body.fwd.x = gen->body.fwd.y = gen->body.fwd.z = 0.0f;
         gen->body.vel.x = gen->body.vel.y = gen->body.vel.z = 0.0f;
         obj->frame = &gen->body.pos;
-        actor_list_add(D_8012a130[10], obj);
+        actor_list_add(g_ObjListIds[10], obj);
         gen->unseen = 0;
         gen->timer = 0.0f;
         break;
@@ -114,12 +114,12 @@ s32 ObjGen_Handler(GameObj_800de8d0 *obj, u16 msg, void *data) {
     case 3: {
         f32 dt = *(f32 *)data;
         if (gen->l3dParam->validateFlag != 0) {
-            if (D_80129470[gen->l3dParam->validateFlag - 1] == 0) {
+            if (g_ScriptFlags[gen->l3dParam->validateFlag - 1] == 0) {
                 return 1;
             }
         }
         if (gen->l3dParam->validateCounter != 0) {
-            if (D_80128c30[gen->l3dParam->validateCounter - 1] < gen->l3dParam->counterMin) {
+            if (g_GameCounters[gen->l3dParam->validateCounter - 1] < gen->l3dParam->counterMin) {
                 return 1;
             }
         }

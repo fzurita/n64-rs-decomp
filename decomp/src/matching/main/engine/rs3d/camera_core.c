@@ -1079,28 +1079,28 @@ typedef struct {
 } SingleHolder_u33;
 typedef struct { f32 x, y, z; } Vec3_8004acb4;
 
-extern s32 D_80121740;
-extern s32 D_80128c28;
-extern u8 D_801288c4;
-extern u8 D_80129408;
-extern s32 D_800fe610;
-extern u16 D_8012a14c;
-extern u16 D_800fda0e;
-extern u16 D_800fda28;
-extern u8 D_80092c8c;
-extern u8 D_801294f5;
-extern u8 D_801294f6;
-extern Rect_8004745c D_80091fb0[];
-extern s32 D_80128e30;
-extern s32 D_800fda98[2][16];
-extern u32 D_800fe60c;
-extern u16 D_80092c94;
-extern Struct2A0_u18 D_80128bdc[];
-extern Ship3E0 D_801297e8[];
-extern s32 D_800fe5d0;
-extern Struct2A0_u22 D_8012898c[];
-extern s32 D_80092c90;
-extern GroupB0 D_801288d8[1];
+extern s32 g_CurrentLevelId;
+extern s32 g_HeightCache;
+extern u8 g_PauseActive;
+extern u8 g_PlayerDying;
+extern s32 g_LoopMode;
+extern u16 g_ObjListSolid;
+extern u16 g_CtrlLookButton;
+extern u16 g_CtrlFreeCamAltButton;
+extern u8 g_CameraTracking;
+extern u8 g_PauseRequested;
+extern u8 g_MissionOver;
+extern Rect_8004745c g_ViewportRects[];
+extern s32 g_DrawPlayerList;
+extern s32 g_CtrlKeyLatch[2][16];
+extern u32 g_LoopFlags;
+extern u16 g_TowCamObj;
+extern Struct2A0_u18 g_PlayerOrientMtx[];
+extern Ship3E0 g_TrackCameraAlt[];
+extern s32 g_LoopEvents;
+extern Struct2A0_u22 g_PlayerCraftVars[];
+extern s32 g_CableCamName;
+extern GroupB0 g_CameraSlots[1];
 
 extern f32 hal_VecNormalize(Vec3f *);
 extern f32 __cosf(f32);
@@ -1155,9 +1155,9 @@ void camera_clamp_above_terrain(ShipObj *arg0) {
     extern f32 vec3_length(Vec3f *);
     extern s32 World_LineOfSight(Vec3f *, Vec3f *, void *, WorldHit *);
     extern void Vec_SafeNormalize(Vec3f *);
-    extern Viewport D_801298e8[];
+    extern Viewport g_Viewports[];
 
-    Viewport *v = &D_801298e8[arg0->vp];
+    Viewport *v = &g_Viewports[arg0->vp];
     WorldHit hit;
     Vec3f c;
     Vec3f corner[4];
@@ -1168,7 +1168,7 @@ void camera_clamp_above_terrain(ShipObj *arg0) {
     f32 groundY;
     f32 dy;
 
-    if (D_80121740 == 10 || v->cam->mode == 3) {
+    if (g_CurrentLevelId == 10 || v->cam->mode == 3) {
         return;
     }
     if (arg0->flags & 0x20) {
@@ -1198,7 +1198,7 @@ void camera_clamp_above_terrain(ShipObj *arg0) {
                 c.x = (&corner[i])->x - arg0->pos.x;
                 c.y = (&corner[i])->y - arg0->pos.y;
                 c.z = (&corner[i])->z - arg0->pos.z;
-                if (World_LineOfSight(&arg0->pos, &c, &D_80128c28, &hit) != 0) {
+                if (World_LineOfSight(&arg0->pos, &c, &g_HeightCache, &hit) != 0) {
                     Vec_SafeNormalize(&c);
                     c.x = -c.x;
                     c.y = -c.y;
@@ -1210,14 +1210,14 @@ void camera_clamp_above_terrain(ShipObj *arg0) {
                 }
             }
         }
-        if (D_80121740 == 10 || arg0->mode == 3) {
+        if (g_CurrentLevelId == 10 || arg0->mode == 3) {
             return;
         }
     }
 
     {
 
-        groundY = World_GetHeight(arg0->view.pos.x, arg0->view.pos.z, &D_80128c28, &groundHit.pos);
+        groundY = World_GetHeight(arg0->view.pos.x, arg0->view.pos.z, &g_HeightCache, &groundHit.pos);
         dy = groundY - arg0->view.pos.y;
         diff.x = arg0->pos.x - groundHit.pos.x;
         diff.y = arg0->pos.y - groundHit.pos.y;
@@ -1295,7 +1295,7 @@ void Camera_UpdateChase(Camera *arg0, f32 arg1) {
     extern void mtx43_decompose_pos_euler(Matrix *, Vec3f *, Vec3f *);
     extern void Mtx_FromPosEuler(Matrix *, Vec3f *, Vec3f *);
     extern void Vec_SafeNormalize(Vec3f *);
-    extern Viewport_u2 D_801298e8[];
+    extern Viewport_u2 g_Viewports[];
 
     Vec3f v1;
     Vec3f v2;
@@ -1307,10 +1307,10 @@ void Camera_UpdateChase(Camera *arg0, f32 arg1) {
     Vec3f oldPos;
     f32 desiredSpeed = 0.0f;
 
-    if (D_801288c4 != 0) {
+    if (g_PauseActive != 0) {
         return;
     }
-    if (D_80129408 != 0 && arg0->u.s.mode != 4) {
+    if (g_PlayerDying != 0 && arg0->u.s.mode != 4) {
         return;
     }
 
@@ -1432,7 +1432,7 @@ void Camera_UpdateChase(Camera *arg0, f32 arg1) {
                 arg0->pos.x = arg0->mtx.t.x;
                 arg0->pos.z = arg0->mtx.t.z;
             }
-            if (D_801298e8[arg0->player].cam->u.s.mode == 4 && D_801298e8[arg0->player].cam->blendB == arg0) {
+            if (g_Viewports[arg0->player].cam->u.s.mode == 4 && g_Viewports[arg0->player].cam->blendB == arg0) {
                 arg0->speed = desiredSpeed;
             }
             break;
@@ -1460,7 +1460,7 @@ void Camera_UpdateChase(Camera *arg0, f32 arg1) {
                 arg0->mtx.t.x = arg0->pos.x;
                 arg0->mtx.t.y = arg0->pos.y;
                 arg0->mtx.t.z = arg0->pos.z;
-                if (arg0 == D_801298e8[arg0->player].cam) {
+                if (arg0 == g_Viewports[arg0->player].cam) {
                     sound_listener_snap_to_camera();
                 }
             }
@@ -1525,16 +1525,16 @@ void Camera_UpdateChase(Camera *arg0, f32 arg1) {
 
 static inline u16 RaycastObjs(Vec3f *origin, Vec3f *dir, HitInfo *hit, s32 vp, u16 listId) {
     extern ObjNode *Obj_Get(u16);
-    extern Craft2A0 D_80128988[];
+    extern Craft2A0 g_Players[];
 
     Iter iter;
     u16 skipHandle;
     u16 h;
 
-    if (D_800fe610 == 5) {
+    if (g_LoopMode == 5) {
         return 0xFFFF;
     }
-    skipHandle = D_80128988[vp].objHandle;
+    skipHandle = g_Players[vp].objHandle;
     for (h = actor_list_iter_begin(listId, &iter); h != 0xFFFF; h = List_Next(&iter)) {
         void *inst = Obj_Get(h)->inst;
         if (inst != NULL && h != skipHandle && coll_ray_vs_model(inst, origin, dir, hit) != 0) {
@@ -1553,7 +1553,7 @@ void Ai_FindNearest(CamObj_u3 *arg0, f32 arg1) {
     Vec3f delta;
     HitInfo hit;
 
-    if (D_80121740 == 10 || D_800fe610 == 5 || arg0->targetMtx == NULL) {
+    if (g_CurrentLevelId == 10 || g_LoopMode == 5 || arg0->targetMtx == NULL) {
         return;
     }
 
@@ -1563,7 +1563,7 @@ void Ai_FindNearest(CamObj_u3 *arg0, f32 arg1) {
     dir.y = arg0->pos.y - target.y;
     dir.z = arg0->pos.z - target.z;
 
-    if (World_LineOfSight(&target, &dir, &D_80128c28, &hit) != 0) {
+    if (World_LineOfSight(&target, &dir, &g_HeightCache, &hit) != 0) {
         arg0->timer += arg1;
         if (arg0->timer > 0.5f) {
             arg0->pos = hit.pos;
@@ -1575,7 +1575,7 @@ void Ai_FindNearest(CamObj_u3 *arg0, f32 arg1) {
             arg0->timer = 0.0f;
         }
     } else {
-        u16 hitHandle = RaycastObjs(&target, &dir, &hit, arg0->vp, D_8012a14c);
+        u16 hitHandle = RaycastObjs(&target, &dir, &hit, arg0->vp, g_ObjListSolid);
         if (hitHandle != 0xFFFF) {
             arg0->timer += arg1;
             if (arg0->timer > 0.5f) {
@@ -1598,8 +1598,8 @@ void Camera_UpdateFreeLook(CamObj_u4 *arg0, f32 arg1) {
     extern void hal_MtxMul(Mtx3x4 *, Mtx3x4 *, Mtx3x4 *);
     extern void mtx43_decompose_pos_euler(Mtx3x4 *, Vec3f *, Vec3f *);
     extern double fabs(double);
-    extern f32 D_800fd9c8[2];
-    extern u16 D_80121758;
+    extern f32 g_CtrlAxes[2];
+    extern u16 g_PadStates;
 
     Mtx3x4 rot;
     Vec3f tmp;
@@ -1617,31 +1617,31 @@ void Camera_UpdateFreeLook(CamObj_u4 *arg0, f32 arg1) {
     pitch = 0.0f;
     yaw = 0.0f;
 
-    if ((D_80121758 & D_800fda0e) &&
-        (fabs(D_800fd9c8[0]) > (f64)0.1f || fabs(D_800fd9c8[1]) > (f64)0.1f)) {
-        if (fabs(D_800fd9c8[0]) > (f64)0.1f) {
-            yaw = D_800fd9c8[0] * -90.0f * arg1;
+    if ((g_PadStates & g_CtrlLookButton) &&
+        (fabs(g_CtrlAxes[0]) > (f64)0.1f || fabs(g_CtrlAxes[1]) > (f64)0.1f)) {
+        if (fabs(g_CtrlAxes[0]) > (f64)0.1f) {
+            yaw = g_CtrlAxes[0] * -90.0f * arg1;
         }
-        if (fabs(D_800fd9c8[1]) > (f64)0.1f) {
-            pitch = D_800fd9c8[1] * 90.0f * arg1;
+        if (fabs(g_CtrlAxes[1]) > (f64)0.1f) {
+            pitch = g_CtrlAxes[1] * 90.0f * arg1;
         }
-    } else if (D_80121758 & D_800fda28) {
-        if (fabs(D_800fd9c8[0]) > (f64)0.1f) {
-            roll = D_800fd9c8[0] * -90.0f * arg1;
+    } else if (g_PadStates & g_CtrlFreeCamAltButton) {
+        if (fabs(g_CtrlAxes[0]) > (f64)0.1f) {
+            roll = g_CtrlAxes[0] * -90.0f * arg1;
         }
     } else {
-        if (fabs(D_800fd9c8[1]) > (f64)0.1f) {
-            speed = (f32)(D_800fd9c8[1] * 2.5);
+        if (fabs(g_CtrlAxes[1]) > (f64)0.1f) {
+            speed = (f32)(g_CtrlAxes[1] * 2.5);
         }
-        if (fabs(D_800fd9c8[0]) > (f64)0.1f) {
-            yaw = D_800fd9c8[0] * -90.0f * arg1;
+        if (fabs(g_CtrlAxes[0]) > (f64)0.1f) {
+            yaw = g_CtrlAxes[0] * -90.0f * arg1;
         }
     }
 
-    if (D_80121758 & 0x2000) {
+    if (g_PadStates & 0x2000) {
         speed *= 10.0f;
     }
-    if (D_80121758 & 2) {
+    if (g_PadStates & 2) {
         speed /= 10.0f;
     }
 
@@ -1699,10 +1699,10 @@ void Camera_Update(Viewport_u5 *mv, Camera_u5 *cam, f32 dt) {
     extern void mtx43_decompose_pos_euler(Mtx34 *, Vec3 *, f32 *);
     extern void Mtx_FromPosEuler(Mtx34 *, Vec3 *, f32 *);
     extern void Vec_SafeNormalize(Vec3 *);
-    extern CtrlState D_800fda08[];
-    extern GameCfg D_80121710;
-    extern CtrlMap D_80121758[];
-    extern PlayerCraft D_80128988[];
+    extern CtrlState g_CtrlBindings[];
+    extern GameCfg g_GameInfo;
+    extern CtrlMap g_PadStates[];
+    extern PlayerCraft g_Players[];
 
     Mtx34 m;
     Mtx34 r;
@@ -1716,7 +1716,7 @@ void Camera_Update(Viewport_u5 *mv, Camera_u5 *cam, f32 dt) {
     Quat q;
     f32 blendT;
 
-    if (D_801288c4 != 0) {
+    if (g_PauseActive != 0) {
         return;
     }
 
@@ -1728,8 +1728,8 @@ void Camera_Update(Viewport_u5 *mv, Camera_u5 *cam, f32 dt) {
     if (cam->flags & 0x20) {
         cam->respawnTimer -= dt;
         if (cam->respawnTimer <= 0.0f) {
-            if (D_80092c8c != 0 && cam->slot == 3) {
-                D_80092c8c = 0;
+            if (g_CameraTracking != 0 && cam->slot == 3) {
+                g_CameraTracking = 0;
                 Camera_Respawn(cam->viewport, NULL);
             } else {
                 Camera_Respawn(cam->viewport, cam->respawnRef);
@@ -1738,7 +1738,7 @@ void Camera_Update(Viewport_u5 *mv, Camera_u5 *cam, f32 dt) {
         }
     }
 
-    if ((D_801294f5 != 0 || D_801294f6 != 0) && D_80129408 != 0 && (cam->flags & 0x80)) {
+    if ((g_PauseRequested != 0 || g_MissionOver != 0) && g_PlayerDying != 0 && (cam->flags & 0x80)) {
         Camera_UpdateFreeLook(cam, dt);
         return;
     }
@@ -1820,14 +1820,14 @@ void Camera_Update(Viewport_u5 *mv, Camera_u5 *cam, f32 dt) {
                 angle = -angle;
             }
 
-            if (!(D_80121710.ctrlFlags[cam->viewport] & 0x01000000) ||
-                (!(D_80121758[cam->viewport].mask & D_800fda08[cam->viewport].buttons) && cam->blendTimer == 0.0f)) {
+            if (!(g_GameInfo.ctrlFlags[cam->viewport] & 0x01000000) ||
+                (!(g_PadStates[cam->viewport].mask & g_CtrlBindings[cam->viewport].buttons) && cam->blendTimer == 0.0f)) {
                 angle *= cam->rollRate;
             }
-            if ((D_80121710.ctrlFlags[cam->viewport] & 0x01000000) &&
-                (D_80121758[cam->viewport].mask & D_800fda08[cam->viewport].buttons) &&
+            if ((g_GameInfo.ctrlFlags[cam->viewport] & 0x01000000) &&
+                (g_PadStates[cam->viewport].mask & g_CtrlBindings[cam->viewport].buttons) &&
                 cam->blendTimer != 0.0f &&
-                !(D_80128988[cam->viewport].statusFlags & 2)) {
+                !(g_Players[cam->viewport].statusFlags & 2)) {
                 angle *= cam->blendTimer;
             }
 
@@ -1924,18 +1924,18 @@ void Camera_Update(Viewport_u5 *mv, Camera_u5 *cam, f32 dt) {
 
     mtx43_decompose_pos_euler(&cam->view, &cam->pos, cam->euler);
     if ((cam->flags & 2) ||
-        ((D_80121710.ctrlFlags[cam->viewport] & 0x20) && cam->mode != 3 && cam->slot < 5)) {
+        ((g_GameInfo.ctrlFlags[cam->viewport] & 0x20) && cam->mode != 3 && cam->slot < 5)) {
         cam->euler[2] = 0.0f;
         Mtx_SetEulerRot(&cam->view, cam->euler[0], cam->euler[1], cam->euler[2]);
     }
 }
 
 void Camera_SetMode(s32 arg0, s32 arg1, u8 arg2) {
-    extern ShipObj_u6 D_80128e38[1][6];
-    extern Slot144 D_801298e8[];
+    extern ShipObj_u6 g_Cameras[1][6];
+    extern Slot144 g_Viewports[];
 
-    ShipObj_u6 *oldObj = D_801298e8[arg0].obj;
-    ShipObj_u6 *newObj = &D_80128e38[arg0][arg1];
+    ShipObj_u6 *oldObj = g_Viewports[arg0].obj;
+    ShipObj_u6 *newObj = &g_Cameras[arg0][arg1];
 
     if (oldObj != newObj) {
         oldObj->flags &= ~1;
@@ -1957,7 +1957,7 @@ void Camera_SetMode(s32 arg0, s32 arg1, u8 arg2) {
             List_Free(oldObj->unkF4);
             oldObj->unkF4 = 0xFFFF;
         }
-        D_801298e8[arg0].obj = newObj;
+        g_Viewports[arg0].obj = newObj;
         newObj->flags |= 1;
         if (arg2 != 0) {
             newObj->mtx = oldObj->mtx;
@@ -1968,17 +1968,17 @@ void Camera_SetMode(s32 arg0, s32 arg1, u8 arg2) {
         newObj->unk98 = newObj->unkA0;
         newObj->unk9C = newObj->unkA0;
         Camera_UpdateChase(newObj, 1.0f / 30.0f);
-        Camera_Update(&D_801298e8[newObj->slotId], newObj, 1.0f / 30.0f);
+        Camera_Update(&g_Viewports[newObj->slotId], newObj, 1.0f / 30.0f);
         sound_listener_snap_to_camera();
     }
 }
 
 void Camera_Switch(s32 arg0, s32 arg1, u8 arg2) {
-    extern ShipObj_u7 D_80129500[1][4];
-    extern Slot144_u7 D_801298e8[];
+    extern ShipObj_u7 g_TrackCameras[1][4];
+    extern Slot144_u7 g_Viewports[];
 
-    ShipObj_u7 *oldObj = D_801298e8[arg0].obj;
-    ShipObj_u7 *newObj = &D_80129500[arg0][arg1];
+    ShipObj_u7 *oldObj = g_Viewports[arg0].obj;
+    ShipObj_u7 *newObj = &g_TrackCameras[arg0][arg1];
 
     if (oldObj != newObj) {
         oldObj->flags &= ~1;
@@ -2000,7 +2000,7 @@ void Camera_Switch(s32 arg0, s32 arg1, u8 arg2) {
             List_Free(oldObj->unkF4);
             oldObj->unkF4 = 0xFFFF;
         }
-        D_801298e8[arg0].obj = newObj;
+        g_Viewports[arg0].obj = newObj;
         newObj->flags |= 1;
         if (!(newObj->flags & 0x20) && arg2 != 0) {
             newObj->mtx = oldObj->mtx;
@@ -2011,7 +2011,7 @@ void Camera_Switch(s32 arg0, s32 arg1, u8 arg2) {
             newObj->unk9C = newObj->unkA0;
         }
         Camera_UpdateChase(newObj, 1.0f / 30.0f);
-        Camera_Update(&D_801298e8[newObj->slotId], newObj, 1.0f / 30.0f);
+        Camera_Update(&g_Viewports[newObj->slotId], newObj, 1.0f / 30.0f);
         sound_listener_snap_to_camera();
     }
 }
@@ -2019,52 +2019,52 @@ void Camera_Switch(s32 arg0, s32 arg1, u8 arg2) {
 void Camera_UpdateLook(ShipObj_u8 *arg0, f32 arg1) {
     extern f64 fabs(f64);
     extern void hal_MtxMul(void *, Mtx3x4 *, Mtx3x4 *);
-    extern LookLimit D_800fbd34[];
-    extern StickAxis D_800fd9c8[];
-    extern CtrlMap_u8 D_800fda08[];
-    extern CtrlState_u8 D_80121710;
-    extern PadState D_80121758[];
-    extern CraftVars D_80128988[];
-    extern Viewport_u8 D_801298e8[];
+    extern LookLimit g_CockpitLookLimits[];
+    extern StickAxis g_CtrlAxes[];
+    extern CtrlMap_u8 g_CtrlBindings[];
+    extern CtrlState_u8 g_GameInfo;
+    extern PadState g_PadStates[];
+    extern CraftVars g_Players[];
+    extern Viewport_u8 g_Viewports[];
 
     Mtx3x4 rot;
     Vec3f savedPos;
 
     if (arg0->mode == 3) {
-        arg0->lookYawMax = D_800fbd34[D_80128988[arg0->vp].craftType].yawMax;
-        arg0->lookPitchMin = D_800fbd34[D_80128988[arg0->vp].craftType].pitchMin;
-        arg0->lookPitchMax = D_800fbd34[D_80128988[arg0->vp].craftType].pitchMax;
+        arg0->lookYawMax = g_CockpitLookLimits[g_Players[arg0->vp].craftType].yawMax;
+        arg0->lookPitchMin = g_CockpitLookLimits[g_Players[arg0->vp].craftType].pitchMin;
+        arg0->lookPitchMax = g_CockpitLookLimits[g_Players[arg0->vp].craftType].pitchMax;
     } else {
         arg0->lookYawMax = 80.0f;
         arg0->lookPitchMin = -45.0f;
         arg0->lookPitchMax = 45.0f;
     }
 
-    if ((arg0->flags & 0x10) || D_80129408 != 0) {
+    if ((arg0->flags & 0x10) || g_PlayerDying != 0) {
         return;
     }
 
-    if (!(D_80128988[arg0->vp].flags184 & 1)) {
+    if (!(g_Players[arg0->vp].flags184 & 1)) {
         return;
     }
 
-    if (D_800fe610 == 0) {
+    if (g_LoopMode == 0) {
         switch (arg0->mode) {
             case 1:
             case 2:
             case 3:
-            if (D_80121758[arg0->vp].buttons & D_800fda08[arg0->vp].lookBtn) {
-                if (D_800fd9c8[arg0->vp].x != 0.0f || D_800fd9c8[arg0->vp].y != 0.0f) {
-                    if (D_800fd9c8[arg0->vp].x != 0.0f) {
-                        arg0->lookYaw += -D_800fd9c8[arg0->vp].x * 90.0f * arg1;
+            if (g_PadStates[arg0->vp].buttons & g_CtrlBindings[arg0->vp].lookBtn) {
+                if (g_CtrlAxes[arg0->vp].x != 0.0f || g_CtrlAxes[arg0->vp].y != 0.0f) {
+                    if (g_CtrlAxes[arg0->vp].x != 0.0f) {
+                        arg0->lookYaw += -g_CtrlAxes[arg0->vp].x * 90.0f * arg1;
                     }
-                    if (D_800fd9c8[arg0->vp].y != 0.0f) {
-                        arg0->lookPitch += D_800fd9c8[arg0->vp].y * 90.0f * arg1;
+                    if (g_CtrlAxes[arg0->vp].y != 0.0f) {
+                        arg0->lookPitch += g_CtrlAxes[arg0->vp].y * 90.0f * arg1;
                     }
                 }
-                if ((D_80121758[arg0->vp].buttons & D_800fda08[arg0->vp].lookBtn) &&
-                    (D_800fd9c8[arg0->vp].x != 0.0f || D_800fd9c8[arg0->vp].y != 0.0f)) {
-                    if (D_801298e8[arg0->vp].cam->mode == 3) {
+                if ((g_PadStates[arg0->vp].buttons & g_CtrlBindings[arg0->vp].lookBtn) &&
+                    (g_CtrlAxes[arg0->vp].x != 0.0f || g_CtrlAxes[arg0->vp].y != 0.0f)) {
+                    if (g_Viewports[arg0->vp].cam->mode == 3) {
                         if (arg0->lookPitch < arg0->lookPitchMin) {
                             arg0->lookPitch = arg0->lookPitchMin;
                         }
@@ -2089,8 +2089,8 @@ void Camera_UpdateLook(ShipObj_u8 *arg0, f32 arg1) {
             if (arg0->lookPitch > arg0->lookPitchMax) {
                 arg0->lookPitch = arg0->lookPitchMax;
             }
-            if ((D_80121710.flags[arg0->vp] & 0x100) || D_801298e8[arg0->vp].cam->mode != 3) {
-                if (!(D_80121758[arg0->vp].buttons & D_800fda08[arg0->vp].lookBtn) || D_800fd9c8[arg0->vp].x == 0.0f) {
+            if ((g_GameInfo.flags[arg0->vp] & 0x100) || g_Viewports[arg0->vp].cam->mode != 3) {
+                if (!(g_PadStates[arg0->vp].buttons & g_CtrlBindings[arg0->vp].lookBtn) || g_CtrlAxes[arg0->vp].x == 0.0f) {
                     if (arg0->lookYaw > 0.0f) {
                         arg0->lookYaw -= arg1 * 90.0f;
                         if (arg0->lookYaw < 0.0f) {
@@ -2103,7 +2103,7 @@ void Camera_UpdateLook(ShipObj_u8 *arg0, f32 arg1) {
                         }
                     }
                 }
-                if (!(D_80121758[arg0->vp].buttons & D_800fda08[arg0->vp].lookBtn) || D_800fd9c8[arg0->vp].y == 0.0f) {
+                if (!(g_PadStates[arg0->vp].buttons & g_CtrlBindings[arg0->vp].lookBtn) || g_CtrlAxes[arg0->vp].y == 0.0f) {
                     if (arg0->lookPitch > 0.0f) {
                         arg0->lookPitch -= arg1 * 90.0f;
                         if (arg0->lookPitch < 0.0f) {
@@ -2117,9 +2117,9 @@ void Camera_UpdateLook(ShipObj_u8 *arg0, f32 arg1) {
                     }
                 }
             }
-            if (D_80128988[arg0->vp].craftType == 1 &&
+            if (g_Players[arg0->vp].craftType == 1 &&
                 Secondary_GetAmmo() &&
-                D_801298e8[arg0->vp].cam->mode == 3 &&
+                g_Viewports[arg0->vp].cam->mode == 3 &&
                 (Cockpit_GetHideTimer() > 0.0f || Secondary_IsType4Active())) {
                 arg0->lookPitch = 45.0f;
             }
@@ -2133,10 +2133,10 @@ void Camera_UpdateLook(ShipObj_u8 *arg0, f32 arg1) {
     arg0->view.pos.x = 0.0f;
     arg0->view.pos.y = 0.0f;
     arg0->view.pos.z = 0.0f;
-    if (D_801298e8[arg0->vp].cam->mode == 3) {
+    if (g_Viewports[arg0->vp].cam->mode == 3) {
         mtx33_from_euler_deg(&rot, arg0->lookYaw, arg0->lookPitch, 0.0f);
         hal_MtxMul(arg0->follow, &rot, &arg0->view);
-    } else if (D_801288c4 == 0) {
+    } else if (g_PauseActive == 0) {
         mtx33_from_euler_deg(&rot, arg0->lookYaw, 0.0f, 0.0f);
         hal_MtxMul(&arg0->view, &rot, &arg0->view);
     }
@@ -2157,23 +2157,23 @@ static inline void CheckTarget(ShipObj_u9 *cam) {
 }
 
 void Camera_UpdateAll(f32 arg0) {
-    extern ShipObj_u9 D_80128e38[1][6];
-    extern ShipObj_u9 D_80129500[1][4];
-    extern Slot144_u9 D_801298e8[];
+    extern ShipObj_u9 g_Cameras[1][6];
+    extern ShipObj_u9 g_TrackCameras[1][4];
+    extern Slot144_u9 g_Viewports[];
 
     s32 i;
     s32 j;
 
     for (i = 0; i < 1; i++) {
-        Slot144_u9 *vp = &D_801298e8[i];
+        Slot144_u9 *vp = &g_Viewports[i];
         if (vp->active != 0) {
-            if (D_800fe610 == 5) {
+            if (g_LoopMode == 5) {
                 CheckTarget(vp->cam);
                 Camera_UpdateChase(vp->cam, arg0);
                 Camera_Update(vp, vp->cam, arg0);
             } else {
                 for (j = 0; j < 6; j++) {
-                    ShipObj_u9 *cam = &D_80128e38[i][j];
+                    ShipObj_u9 *cam = &g_Cameras[i][j];
                     if (cam->flags & 1) {
                         if (cam->blendDelay > 0.0f) {
                             cam->blendDelay -= arg0;
@@ -2190,7 +2190,7 @@ void Camera_UpdateAll(f32 arg0) {
                     }
                 }
                 for (j = 0; j < 4; j++) {
-                    ShipObj_u9 *cam = &D_80129500[i][j];
+                    ShipObj_u9 *cam = &g_TrackCameras[i][j];
                     if (cam->flags & 1) {
                         if (cam->blendDelay > 0.0f) {
                             cam->blendDelay -= arg0;
@@ -2208,9 +2208,9 @@ void Camera_UpdateAll(f32 arg0) {
                 }
             }
         }
-        Camera_UpdateLook(D_801298e8[i].cam, arg0);
-        if (D_801298e8[i].cam->flags & 0x40) {
-            Ai_FindNearest(D_801298e8[i].cam, arg0);
+        Camera_UpdateLook(g_Viewports[i].cam, arg0);
+        if (g_Viewports[i].cam->flags & 0x40) {
+            Ai_FindNearest(g_Viewports[i].cam, arg0);
         }
     }
 }
@@ -2224,21 +2224,21 @@ static inline void Vec_Lerp(Vec3f *out, Vec3f *to, Vec3f *from, f32 t) {
 }
 
 void Camera_UpdateCraft(s32 arg0, f32 arg1, f32 arg2, void *arg3, f32 arg4, f32 arg5) {
-    extern CtrlMap_u10 D_800fda08[];
-    extern CtrlState_u10 D_80121710;
-    extern PadState D_80121758[];
-    extern CraftVars D_80128988[];
-    extern ShipObj_u10 D_80128e38[][6];
-    extern Viewport_u10 D_801298e8[];
+    extern CtrlMap_u10 g_CtrlBindings[];
+    extern CtrlState_u10 g_GameInfo;
+    extern PadState g_PadStates[];
+    extern CraftVars g_Players[];
+    extern ShipObj_u10 g_Cameras[][6];
+    extern Viewport_u10 g_Viewports[];
 
     s32 i;
 
-    if (D_801294f5 != 0 || D_801294f6 != 0 || D_801288c4 != 0) {
+    if (g_PauseRequested != 0 || g_MissionOver != 0 || g_PauseActive != 0) {
         return;
     }
 
     for (i = 0; i < 6; i++) {
-        ShipObj_u10 *cam = &D_80128e38[arg0][i];
+        ShipObj_u10 *cam = &g_Cameras[arg0][i];
         if ((cam->flags & 1) && cam->type == 3 && cam->targetMtx == arg3) {
             Vec3f a;
             Vec3f b;
@@ -2256,10 +2256,10 @@ void Camera_UpdateCraft(s32 arg0, f32 arg1, f32 arg2, void *arg3, f32 arg4, f32 
                     break;
             }
 
-            if ((D_80121710.flags[arg0] & 0x01000000) &&
-                (D_80121758[arg0].buttons & D_800fda08[arg0].btn20) &&
-                !(D_80128988[arg0].flags184 & 2) &&
-                !(D_801298e8[arg0].cam->flags & 0x10)) {
+            if ((g_GameInfo.flags[arg0] & 0x01000000) &&
+                (g_PadStates[arg0].buttons & g_CtrlBindings[arg0].btn20) &&
+                !(g_Players[arg0].flags184 & 2) &&
+                !(g_Viewports[arg0].cam->flags & 0x10)) {
                 cam->fA8 += arg5;
                 if (cam->fA8 > 1.0f) {
                     cam->fA8 = 1.0f;
@@ -2271,12 +2271,12 @@ void Camera_UpdateCraft(s32 arg0, f32 arg1, f32 arg2, void *arg3, f32 arg4, f32 
                 }
             }
 
-            if (D_80128988[cam->vp].craftType == 8 &&
+            if (g_Players[cam->vp].craftType == 8 &&
                 cam->slot < 2 &&
-                (D_80121758[cam->vp].buttons & D_800fda08[cam->vp].btn20)) {
+                (g_PadStates[cam->vp].buttons & g_CtrlBindings[cam->vp].btn20)) {
                 cam->restDist = arg2 * 0.5f;
-                if ((D_80121758[cam->vp].buttons & D_800fda08[cam->vp].btn14) ||
-                    (D_80121758[cam->vp].buttons & D_800fda08[cam->vp].btn16)) {
+                if ((g_PadStates[cam->vp].buttons & g_CtrlBindings[cam->vp].btn14) ||
+                    (g_PadStates[cam->vp].buttons & g_CtrlBindings[cam->vp].btn16)) {
                     cam->restDist = arg2;
                 }
             }
@@ -2299,56 +2299,56 @@ void Camera_UpdateCraft(s32 arg0, f32 arg1, f32 arg2, void *arg3, f32 arg4, f32 
 
 void Camera_Init(void) {
     extern void hal_MtxIdentity(void *);
-    extern Target_8004745c D_80128e38[];
-    extern Cam_8004745c *D_80129464;
-    extern Cam_8004745c D_801298e8[];
+    extern Target_8004745c g_Cameras[];
+    extern Cam_8004745c *g_AltViewport;
+    extern Cam_8004745c g_Viewports[];
 
     s32 i;
     View_8004745c *v;
-    D_80128e30 = 1;
+    g_DrawPlayerList = 1;
     for (i = 0; i < 1; i++) {
         Cam_8004745c *c;
         Camera_ResetViewport(i);
-        c = &D_801298e8[i];
+        c = &g_Viewports[i];
         c->active = 0;
-        c->target = &D_80128e38[i];
+        c->target = &g_Cameras[i];
         v = &c->view;
         v->f0 = 0;
         v->f4 = 0;
         v->fC = 0;
         v->f8 = 0;
-        v->w = D_80091fb0[i].w;
-        v->h = D_80091fb0[i].h;
-        v->cx = D_80091fb0[i].cx;
-        v->cy = D_80091fb0[i].cy;
+        v->w = g_ViewportRects[i].w;
+        v->h = g_ViewportRects[i].h;
+        v->cx = g_ViewportRects[i].cx;
+        v->cy = g_ViewportRects[i].cy;
         v->fov = 65.0f;
         v->nearP = 0.1171875f;
         v->farP = 93.75f;
         hal_MtxIdentity(c->view.mtx);
     }
-    D_80129464 = &D_801298e8[0];
-    if (D_80128e30 == 1) {
-        D_801298e8[0].active = 1;
-        v = &D_801298e8[0].view;
+    g_AltViewport = &g_Viewports[0];
+    if (g_DrawPlayerList == 1) {
+        g_Viewports[0].active = 1;
+        v = &g_Viewports[0].view;
         v->w = Subtitles_LayoutWidth();
         v->h = Subtitles_LayoutHeight();
         v->cy = (u32)v->h >> 1;
         v->cx = v->w / 2;
     } else {
         for (i = 0; i < 1; i++) {
-            D_801298e8[i].active = 1;
+            g_Viewports[i].active = 1;
         }
     }
 }
 
-#define CRAFT_ORIENT(idx) ((Matrix *)((u8 *)&D_80128988[idx].craft + 0x250))
+#define CRAFT_ORIENT(idx) ((Matrix *)((u8 *)&g_Players[idx].craft + 0x250))
 static __inline__ void Camera_HandOff(s32 idx, Camera_u12 *from, Camera_u12 *to, Matrix *lookmtx, f32 dur, f32 delay) {
-    extern ActiveCamPtr *D_80129464;
-    extern BlendCamSlot D_80129500[];
-    extern Viewport_u12 D_801298e8[];
+    extern ActiveCamPtr *g_AltViewport;
+    extern BlendCamSlot g_TrackCameras[];
+    extern Viewport_u12 g_Viewports[];
 
     if (from != to) {
-        Camera_u12 *blend = &D_80129500[idx].cam;
+        Camera_u12 *blend = &g_TrackCameras[idx].cam;
         blend->mode = 4;
         blend->blendA = from;
         blend->blendB = to;
@@ -2357,11 +2357,11 @@ static __inline__ void Camera_HandOff(s32 idx, Camera_u12 *from, Camera_u12 *to,
         blend->blendDelay = delay;
         blend->lookMtx = lookmtx;
         blend->flags |= 1;
-        if (D_80128e30 == 1) {
-            D_80129464->cam = blend;
-            D_801298e8[idx].cam = blend;
+        if (g_DrawPlayerList == 1) {
+            g_AltViewport->cam = blend;
+            g_Viewports[idx].cam = blend;
         } else {
-            D_801298e8[idx].cam = blend;
+            g_Viewports[idx].cam = blend;
         }
         blend->mtx = from->mtx;
         blend->pos = from->pos;
@@ -2374,31 +2374,31 @@ static __inline__ void Camera_HandOff(s32 idx, Camera_u12 *from, Camera_u12 *to,
         to->pos.z = to->mtx.t.z;
         to->followDist = to->maxSpeed;
         to->speed = to->maxSpeed;
-        D_801298e8[idx].cam = blend;
+        g_Viewports[idx].cam = blend;
         sound_listener_snap_to_camera();
     }
 }
 
 void Camera_Control(void) {
-    extern CamButtons D_800fda08[];
-    extern u16 D_80121758[];
-    extern PlayerEntry D_80128988[];
-    extern Camera_u12 D_80128e38[2][6];
-    extern Viewport_u12 D_801298e8[];
+    extern CamButtons g_CtrlBindings[];
+    extern u16 g_PadStates[];
+    extern PlayerEntry g_Players[];
+    extern Camera_u12 g_Cameras[2][6];
+    extern Viewport_u12 g_Viewports[];
 
     s32 i;
     for (i = 0; i < 1; i++) {
-        CraftVars_u12 *cv = &D_80128988[i].craft;
-        Camera_u12 *cur = D_801298e8[i].cam;
+        CraftVars_u12 *cv = &g_Players[i].craft;
+        Camera_u12 *cur = g_Viewports[i].cam;
         if (!(cur->flags & 0x10) || (cur->camId == 3 && !(cur->flags & 0x20))) {
-            PlayerData *p = (PlayerData *)&D_80128988[i];
+            PlayerData *p = (PlayerData *)&g_Players[i];
             if (p->active != 0) {
                 u16 pflags = p->flags;
-                if (!(pflags & 2) && D_801288c4 == 0 && D_80129408 == 0 && (pflags & 1)) {
-                    u16 btns = D_80121758[i * 3];
+                if (!(pflags & 2) && g_PauseActive == 0 && g_PlayerDying == 0 && (pflags & 1)) {
+                    u16 btns = g_PadStates[i * 3];
                     Camera_u12 *target;
-                    if (btns & D_800fda08[i].btnRear) {
-                        target = &D_80128e38[i][5];
+                    if (btns & g_CtrlBindings[i].btnRear) {
+                        target = &g_Cameras[i][5];
                         target->flags &= ~0x400;
                         target->pos.x = p->mtx.t.x;
                         target->pos.y = p->mtx.t.y;
@@ -2406,57 +2406,57 @@ void Camera_Control(void) {
                         target->mtx = *CRAFT_ORIENT(i);
                         if (cur != target) {
                             Camera_SetMode(i, target->camId, 0);
-                            D_800fe60c |= 0x100;
+                            g_LoopFlags |= 0x100;
                         }
                         sound_listener_snap_to_camera();
-                        D_800fda98[i][Ctrl_ButtonBitIndex(D_800fda08[i].btnRear)] = 0;
-                    } else if (btns & D_800fda08[i].btnCycle) {
+                        g_CtrlKeyLatch[i][Ctrl_ButtonBitIndex(g_CtrlBindings[i].btnRear)] = 0;
+                    } else if (btns & g_CtrlBindings[i].btnCycle) {
                         if (cur->aimMode == 0) {
-                            D_800fe60c &= ~0x100;
+                            g_LoopFlags &= ~0x100;
                         }
                         if (cur->flags & 0x10) {
                             if (cur->camId == 3) {
-                                target = &D_80128e38[i][cv->savedCamId];
+                                target = &g_Cameras[i][cv->savedCamId];
                                 Camera_SetMode(i, target->camId, 1);
                             }
-                        } else if (D_80121740 == 0x14 && cur->camId >= 4) {
-                            target = &D_80128e38[i][2];
+                        } else if (g_CurrentLevelId == 0x14 && cur->camId >= 4) {
+                            target = &g_Cameras[i][2];
                             Camera_HandOff(i, cur, target, CRAFT_ORIENT(i), 0.75f, 0.0f);
                             cv->savedCamId = target->camId;
                             return;
                         } else {
                             if (cur->camId >= 4) {
-                                target = &D_80128e38[i][0];
+                                target = &g_Cameras[i][0];
                                 target->pos.x = p->mtx.t.x;
                                 target->pos.y = p->mtx.t.y;
                                 target->pos.z = p->mtx.t.z;
                                 target->mtx = *CRAFT_ORIENT(i);
                                 Camera_SetMode(i, target->camId, 0);
                             } else {
-                                target = &D_80128e38[i][(cur->camId + 1) % 5];
+                                target = &g_Cameras[i][(cur->camId + 1) % 5];
                                 Camera_HandOff(i, cur, target, CRAFT_ORIENT(i), 0.75f, 0.0f);
                             }
                             cv->savedCamId = target->camId;
                         }
-                    } else if (btns & D_800fda08[i].btnCam0) {
-                        target = &D_80128e38[i][0];
+                    } else if (btns & g_CtrlBindings[i].btnCam0) {
+                        target = &g_Cameras[i][0];
                         target->pos.x = p->mtx.t.x;
                         target->pos.y = p->mtx.t.y;
                         target->pos.z = p->mtx.t.z;
                         target->mtx = *CRAFT_ORIENT(i);
                         Camera_SetMode(i, 0, 0);
                         cv->savedCamId = 0;
-                        D_800fe60c &= ~0x100;
-                    } else if (btns & D_800fda08[i].btnCam1) {
-                        target = &D_80128e38[i][1];
+                        g_LoopFlags &= ~0x100;
+                    } else if (btns & g_CtrlBindings[i].btnCam1) {
+                        target = &g_Cameras[i][1];
                         Camera_HandOff(i, cur, target, CRAFT_ORIENT(i), 0.75f, 0.0f);
                         cv->savedCamId = 1;
-                        D_800fe60c &= ~0x100;
-                    } else if (btns & D_800fda08[i].btnCam2) {
-                        target = &D_80128e38[i][2];
+                        g_LoopFlags &= ~0x100;
+                    } else if (btns & g_CtrlBindings[i].btnCam2) {
+                        target = &g_Cameras[i][2];
                         Camera_HandOff(i, cur, target, CRAFT_ORIENT(i), 0.75f, 0.0f);
                         cv->savedCamId = 2;
-                        D_800fe60c &= ~0x100;
+                        g_LoopFlags &= ~0x100;
                     }
                 }
             }
@@ -2466,8 +2466,8 @@ void Camera_Control(void) {
 
 static inline void Camera_ResetState(ShipObj_u13 *cam) {
     extern void hal_MtxIdentity(Mtx3x4 *);
-    extern s32 D_80092ce4;
-    extern ShipObj_u13 D_80128e38[][6];
+    extern s32 g_CamDefaultMtx;
+    extern ShipObj_u13 g_Cameras[][6];
 
     cam->type = 0;
     cam->mode = 0;
@@ -2491,15 +2491,15 @@ static inline void Camera_ResetState(ShipObj_u13 *cam) {
     cam->euler.x = 0.0f;
     cam->euler.y = 0.0f;
     cam->euler.z = 0.0f;
-    cam->follow = &D_80092ce4;
-    cam->targetMtx = &D_80092ce4;
+    cam->follow = &g_CamDefaultMtx;
+    cam->targetMtx = &g_CamDefaultMtx;
     cam->eulerSrc = NULL;
     cam->restDist = 0.0f;
     cam->speed = 0.0f;
     cam->maxSpeed = 0.0f;
     cam->baseSpeed = 0.0f;
-    cam->blendA = &D_80128e38[0][0];
-    cam->blendB = &D_80128e38[0][0];
+    cam->blendA = &g_Cameras[0][0];
+    cam->blendB = &g_Cameras[0][0];
     cam->blendTime = 0.0f;
     cam->blendDelay = 0.0f;
     cam->lookYaw = 0.0f;
@@ -2523,44 +2523,44 @@ static inline void Camera_ResetState(ShipObj_u13 *cam) {
 
 void Camera_ResetViewport(s32 arg0) {
     extern void hal_MtxIdentity(Mtx3x4 *);
-    extern Mtx3x4 D_80128650;
-    extern ShipObj_u13 D_80128e38[][6];
-    extern ShipObj_u13 D_80129500[][4];
-    extern Slot144_u13 D_801298e8[];
+    extern Mtx3x4 g_CamCutsceneMtx;
+    extern ShipObj_u13 g_Cameras[][6];
+    extern ShipObj_u13 g_TrackCameras[][4];
+    extern Slot144_u13 g_Viewports[];
 
     s32 i;
 
-    D_801298e8[arg0].cam = &D_80128e38[arg0][2];
+    g_Viewports[arg0].cam = &g_Cameras[arg0][2];
     for (i = 0; i < 6; i++) {
-        ShipObj_u13 *cam = &D_80128e38[arg0][i];
+        ShipObj_u13 *cam = &g_Cameras[arg0][i];
         cam->slot = i;
         cam->vp = arg0;
         Camera_ResetState(cam);
     }
     for (i = 0; i < 4; i++) {
-        ShipObj_u13 *cam = &D_80129500[arg0][i];
+        ShipObj_u13 *cam = &g_TrackCameras[arg0][i];
         cam->slot = i;
         cam->vp = arg0;
         Camera_ResetState(cam);
         cam->flags = 0x10;
     }
     sound_listener_snap_to_camera();
-    D_80092c8c = 0;
-    D_80092c94 = 0xFFFF;
-    hal_MtxIdentity(&D_80128650);
+    g_CameraTracking = 0;
+    g_TowCamObj = 0xFFFF;
+    hal_MtxIdentity(&g_CamCutsceneMtx);
 }
 
 static inline void Camera_HandOff_u14(s32 v, ShipObj_u14 *src, ShipObj_u14 *dst, void *m, f32 duration, f32 delay) {
-    extern Slot144_u14 *D_80129464;
-    extern ShipObj_u14 D_80129500[1][4];
-    extern Slot144_u14 D_801298e8[];
+    extern Slot144_u14 *g_AltViewport;
+    extern ShipObj_u14 g_TrackCameras[1][4];
+    extern Slot144_u14 g_Viewports[];
 
     ShipObj_u14 *hand;
 
     if (src == dst) {
         return;
     }
-    hand = &D_80129500[v][0];
+    hand = &g_TrackCameras[v][0];
     hand->type = 4;
     hand->fBC = src;
     hand->fC0 = dst;
@@ -2569,11 +2569,11 @@ static inline void Camera_HandOff_u14(s32 v, ShipObj_u14 *src, ShipObj_u14 *dst,
     hand->fCC = delay;
     hand->f74 = m;
     hand->flags |= 1;
-    if (D_80128e30 == 1) {
-        D_80129464->cam = hand;
-        D_801298e8[v].cam = hand;
+    if (g_DrawPlayerList == 1) {
+        g_AltViewport->cam = hand;
+        g_Viewports[v].cam = hand;
     } else {
-        D_801298e8[v].cam = hand;
+        g_Viewports[v].cam = hand;
     }
     hand->mtx = src->mtx;
     hand->f10 = src->f10;
@@ -2586,33 +2586,33 @@ static inline void Camera_HandOff_u14(s32 v, ShipObj_u14 *src, ShipObj_u14 *dst,
     dst->f10.z = dst->mtx.pos.z;
     dst->f98 = dst->fA0;
     dst->f9C = dst->fA0;
-    D_801298e8[v].cam = hand;
+    g_Viewports[v].cam = hand;
     sound_listener_snap_to_camera();
 }
 
 void Camera_RestoreMode(s32 arg0) {
-    extern Struct2A0 D_80128988[];
-    extern ShipObj_u14 D_80128e38[1][6];
-    extern Slot144_u14 D_801298e8[];
+    extern Struct2A0 g_Players[];
+    extern ShipObj_u14 g_Cameras[1][6];
+    extern Slot144_u14 g_Viewports[];
 
-    ShipObj_u14 *cam = &D_80128e38[arg0][5];
+    ShipObj_u14 *cam = &g_Cameras[arg0][5];
 
     cam->flags |= 0x400;
-    D_801298e8[arg0].cam = cam;
-    Camera_Update(&D_801298e8[arg0], cam, 0.0f);
-    cam = &D_80128e38[arg0][D_80128988[arg0].camMode];
-    Camera_HandOff_u14(arg0, D_801298e8[arg0].cam, cam, D_80128988[arg0].f254, 1.0f, 1.0f);
+    g_Viewports[arg0].cam = cam;
+    Camera_Update(&g_Viewports[arg0], cam, 0.0f);
+    cam = &g_Cameras[arg0][g_Players[arg0].camMode];
+    Camera_HandOff_u14(arg0, g_Viewports[arg0].cam, cam, g_Players[arg0].f254, 1.0f, 1.0f);
 }
 
 void Camera_SetupForCraft(CameraDef *arg0, s32 arg1, void *arg2, f32 arg3, s32 arg4) {
     extern void hal_MtxTransformPoint(Mtx3x4 *, Vec3f *, Vec3f *);
     extern void hal_MtxIdentity(Mtx3x4 *);
     extern void Vec_Scale(Vec3f *, f32, Vec3f *);
-    extern Mtx3x4 D_80092ce4;
-    extern LookLimit_u15 D_800fbd34[];
-    extern Mtx3x4 D_80128650;
-    extern CraftVars_u15 D_80128988[];
-    extern ShipObj_u15 D_80128e38[][6];
+    extern Mtx3x4 g_CamDefaultMtx;
+    extern LookLimit_u15 g_CockpitLookLimits[];
+    extern Mtx3x4 g_CamCutsceneMtx;
+    extern CraftVars_u15 g_Players[];
+    extern ShipObj_u15 g_Cameras[][6];
 
     s32 i;
     ShipObj_u15 *cam;
@@ -2621,7 +2621,7 @@ void Camera_SetupForCraft(CameraDef *arg0, s32 arg1, void *arg2, f32 arg3, s32 a
 
     Camera_ResetViewport(arg1);
     for (i = 0; i < 6; i++) {
-        cam = &D_80128e38[arg1][i];
+        cam = &g_Cameras[arg1][i];
         cam->mode = arg0->mode;
         cam->type = arg0->type;
         cam->flags = arg0->flags;
@@ -2639,16 +2639,16 @@ void Camera_SetupForCraft(CameraDef *arg0, s32 arg1, void *arg2, f32 arg3, s32 a
         Vec_Scale(&cam->lerpFrom, arg3, &arg0->targetOffset);
         switch (cam->type) {
             case 1:
-                cam->follow = &D_80128988[arg1].orient;
+                cam->follow = &g_Players[arg1].orient;
                 if (cam->mode != 3) {
-                    cam->targetMtx = &D_80128988[arg1].orient;
+                    cam->targetMtx = &g_Players[arg1].orient;
                 } else {
                     cam->targetMtx = NULL;
-                    cam->fD4 = D_800fbd34[D_80128988[arg1].craftType].yawMax;
-                    cam->fE4 = D_800fbd34[D_80128988[arg1].craftType].pitchMin;
+                    cam->fD4 = g_CockpitLookLimits[g_Players[arg1].craftType].yawMax;
+                    cam->fE4 = g_CockpitLookLimits[g_Players[arg1].craftType].pitchMin;
                     cam->fE8 = 5.0f;
                 }
-                cam->eulerSrc = &D_80128988[arg1].eulerCopy;
+                cam->eulerSrc = &g_Players[arg1].eulerCopy;
                 cam->view = *(Mtx3x4 *)cam->follow;
                 local = cam->offset;
                 hal_MtxTransformPoint(&cam->view, &local, &p);
@@ -2660,11 +2660,11 @@ void Camera_SetupForCraft(CameraDef *arg0, s32 arg1, void *arg2, f32 arg3, s32 a
             case 2:
             case 3:
                 if (cam->mode == 2) {
-                    cam->eulerSrc = &D_80128988[arg1].eulerCopy;
+                    cam->eulerSrc = &g_Players[arg1].eulerCopy;
                 }
                 cam->speed = cam->maxSpeed;
-                cam->follow = &D_80128988[arg1].orient;
-                cam->targetMtx = &D_80128988[arg1].orient;
+                cam->follow = &g_Players[arg1].orient;
+                cam->targetMtx = &g_Players[arg1].orient;
                 cam->view = *(Mtx3x4 *)cam->targetMtx;
                 Vec_Scale(&local, 0.25f, &arg0->pos);
                 hal_MtxTransformPoint(&cam->view, &local, &p);
@@ -2674,10 +2674,10 @@ void Camera_SetupForCraft(CameraDef *arg0, s32 arg1, void *arg2, f32 arg3, s32 a
                 cam->pos = p;
                 break;
             default:
-                cam->targetMtx = &D_80092ce4;
+                cam->targetMtx = &g_CamDefaultMtx;
                 break;
         }
-        switch (D_80128988[arg1].craftType) {
+        switch (g_Players[arg1].craftType) {
             case 4:
                 cam->rollRate = 0.065f;
                 break;
@@ -2693,22 +2693,22 @@ void Camera_SetupForCraft(CameraDef *arg0, s32 arg1, void *arg2, f32 arg3, s32 a
     }
     Camera_RestoreMode(arg1);
     sound_listener_snap_to_camera();
-    D_80092c8c = 0;
-    D_80092c94 = 0xFFFF;
-    hal_MtxIdentity(&D_80128650);
+    g_CameraTracking = 0;
+    g_TowCamObj = 0xFFFF;
+    hal_MtxIdentity(&g_CamCutsceneMtx);
 }
 
 static inline void Camera_ResetState_u16(ShipObj_u16 *cam) {
     extern void hal_MtxIdentity(Mtx3x4 *);
-    extern s32 D_80092ce4;
-    extern ShipObj_u16 D_80128e38[1][6];
+    extern s32 g_CamDefaultMtx;
+    extern ShipObj_u16 g_Cameras[1][6];
 
     cam->type = 0;
     cam->mode = 0;
     cam->flags = 0;
     hal_MtxIdentity(&cam->view);
-    cam->follow = &D_80092ce4;
-    cam->targetMtx = &D_80092ce4;
+    cam->follow = &g_CamDefaultMtx;
+    cam->targetMtx = &g_CamDefaultMtx;
     cam->offset.x = 0.0f;
     cam->offset.y = 0.0f;
     cam->offset.z = 0.0f;
@@ -2732,8 +2732,8 @@ static inline void Camera_ResetState_u16(ShipObj_u16 *cam) {
     cam->speed = 0.0f;
     cam->maxSpeed = 0.0f;
     cam->baseSpeed = 0.0f;
-    cam->blendA = &D_80128e38[0][0];
-    cam->blendB = &D_80128e38[0][0];
+    cam->blendA = &g_Cameras[0][0];
+    cam->blendB = &g_Cameras[0][0];
     cam->blendTime = 0.0f;
     cam->blendDelay = 0.0f;
     cam->lookYaw = 0.0f;
@@ -2758,14 +2758,14 @@ static inline void Camera_ResetState_u16(ShipObj_u16 *cam) {
 void Camera_StartExplodeView(Craft2A0_u16 *arg0) {
     extern s16 Rand_Next(void);
     extern double fabs(double);
-    extern Craft2A0_u16 D_80128988[];
-    extern ShipObj_u16 D_80129500[1][4];
-    extern Slot144_u16 D_801298e8[];
+    extern Craft2A0_u16 g_Players[];
+    extern ShipObj_u16 g_TrackCameras[1][4];
+    extern Slot144_u16 g_Viewports[];
 
     Vec3f fwd;
     s32 vp = arg0->player;
-    ShipObj_u16 *cam = &D_80129500[vp][1];
-    Mtx3x4 *orient = &D_80128988[vp].orient;
+    ShipObj_u16 *cam = &g_TrackCameras[vp][1];
+    Mtx3x4 *orient = &g_Players[vp].orient;
 
     Camera_ResetState_u16(cam);
     cam->flags = 0x53;
@@ -2788,7 +2788,7 @@ void Camera_StartExplodeView(Craft2A0_u16 *arg0) {
     cam->offset.y = 0.0f;
     cam->offset.z = 0.0f;
     cam->offsetAlt = cam->offset;
-    cam->view = D_801298e8[arg0->player].cam->view;
+    cam->view = g_Viewports[arg0->player].cam->view;
     cam->pos.x = cam->view.pos.x;
     cam->pos.y = cam->view.pos.y;
     cam->pos.z = cam->view.pos.z;
@@ -2807,15 +2807,15 @@ void Camera_StartExplodeView(Craft2A0_u16 *arg0) {
 
 static inline void Camera_ResetState_u17(ShipObj_u17 *cam) {
     extern void hal_MtxIdentity(Mtx3x4 *);
-    extern s32 D_80092ce4;
-    extern ShipObj_u17 D_80128e38[][6];
+    extern s32 g_CamDefaultMtx;
+    extern ShipObj_u17 g_Cameras[][6];
 
     cam->type = 0;
     cam->mode = 0;
     cam->flags = 0;
     hal_MtxIdentity(&cam->view);
-    cam->follow = &D_80092ce4;
-    cam->targetMtx = &D_80092ce4;
+    cam->follow = &g_CamDefaultMtx;
+    cam->targetMtx = &g_CamDefaultMtx;
     cam->offset.x = 0.0f;
     cam->offset.y = 0.0f;
     cam->offset.z = 0.0f;
@@ -2839,8 +2839,8 @@ static inline void Camera_ResetState_u17(ShipObj_u17 *cam) {
     cam->speed = 0.0f;
     cam->maxSpeed = 0.0f;
     cam->baseSpeed = 0.0f;
-    cam->blendA = &D_80128e38[0][0];
-    cam->blendB = &D_80128e38[0][0];
+    cam->blendA = &g_Cameras[0][0];
+    cam->blendB = &g_Cameras[0][0];
     cam->blendTime = 0.0f;
     cam->blendDelay = 0.0f;
     cam->lookYaw = 0.0f;
@@ -2869,9 +2869,9 @@ void Camera_StartDeathView(CraftVars_u17 *arg0) {
     extern void quat_from_cardinal_axis_angle(Quat_u17 *, u8, f32);
     extern void Vec_SafeNormalize(Vec3f *);
     extern void Vec_Scale(Vec3f *, f32, Vec3f *);
-    extern CraftVars_u17 D_80128988[];
-    extern ShipObj_u17 D_80129500[][4];
-    extern Slot144_u17 D_801298e8[];
+    extern CraftVars_u17 g_Players[];
+    extern ShipObj_u17 g_TrackCameras[][4];
+    extern Slot144_u17 g_Viewports[];
 
     Mtx3x4 *orient;
     ShipObj_u17 *cam;
@@ -2881,19 +2881,19 @@ void Camera_StartDeathView(CraftVars_u17 *arg0) {
     Vec3f d;
     Quat_u17 q;
 
-    if (D_801298e8[arg0->player].cam->mode == 3 && (Rand_Next() & 3) != 0) {
+    if (g_Viewports[arg0->player].cam->mode == 3 && (Rand_Next() & 3) != 0) {
         return;
     }
 
-    cam = &D_80129500[arg0->player][1];
-    orient = &D_80128988[arg0->player].orient;
+    cam = &g_TrackCameras[arg0->player][1];
+    orient = &g_Players[arg0->player].orient;
     Camera_ResetState_u17(cam);
     cam->flags |= 0x53;
     cam->restDist = 1.0f;
     cam->groundClearance = 1.5f;
 
     kind = (u16)(Rand_Next() & 3);
-    if (D_801298e8[arg0->player].cam->mode == 2) {
+    if (g_Viewports[arg0->player].cam->mode == 2) {
         kind = 3;
     }
 
@@ -2948,7 +2948,7 @@ void Camera_StartDeathView(CraftVars_u17 *arg0) {
             cam->offset.x = 0.0f;
             cam->offset.y = 0.0f;
             cam->offset.z = 0.0f;
-            cam->view = D_801298e8[arg0->player].cam->view;
+            cam->view = g_Viewports[arg0->player].cam->view;
             break;
         case 2:
             cam->type = 2;
@@ -2968,7 +2968,7 @@ void Camera_StartDeathView(CraftVars_u17 *arg0) {
             cam->offset.x = 0.0f;
             cam->offset.y = 0.0f;
             cam->offset.z = 0.0f;
-            cam->view = D_801298e8[arg0->player].cam->view;
+            cam->view = g_Viewports[arg0->player].cam->view;
             break;
         case 3:
             cam->type = 3;
@@ -2981,15 +2981,15 @@ void Camera_StartDeathView(CraftVars_u17 *arg0) {
             cam->offset.y = -0.375f;
             cam->offset.z = -0.75f;
             cam->rollRate = 0.05f;
-            cam->view = D_801298e8[arg0->player].cam->view;
+            cam->view = g_Viewports[arg0->player].cam->view;
             break;
     }
 
-    if (D_801298e8[arg0->player].cam->mode == 3) {
+    if (g_Viewports[arg0->player].cam->mode == 3) {
         cam->pos.x = cam->view.pos.x;
         cam->pos.y = cam->view.pos.y;
         cam->pos.z = cam->view.pos.z;
-    } else if (D_801298e8[arg0->player].cam->mode == 2) {
+    } else if (g_Viewports[arg0->player].cam->mode == 2) {
         cam->pos.x = cam->view.pos.x;
         cam->pos.y = cam->view.pos.y;
         cam->pos.z = cam->view.pos.z;
@@ -3019,16 +3019,16 @@ void Camera_UpdateTowView(s32 arg0, f32 arg1) {
     extern void hal_MtxTransformPoint(Mtx3x4_u18 *, Vec3f_u18 *, Vec3f_u18 *);
     extern void Vec_SafeNormalize(Vec3f_u18 *);
     extern void Vec_Scale(Vec3f_u18 *, f32, Vec3f_u18 *);
-    extern PosObj D_80128650;
+    extern PosObj g_CamCutsceneMtx;
 
-    if (D_80092c8c == 0) {
-        Ship3E0 *ship = &D_801297e8[arg0];
+    if (g_CameraTracking == 0) {
+        Ship3E0 *ship = &g_TrackCameraAlt[arg0];
         if (ship->flags & 1) {
             Vec3f_u18 v1;
             Vec3f_u18 v2;
             Vec3f_u18 v3;
 
-            *ship->mtx = D_80128bdc[arg0].mtx;
+            *ship->mtx = g_PlayerOrientMtx[arg0].mtx;
             v1.x = 0.0f;
             v1.y = -1.0f;
             v1.z = 0.75f;
@@ -3050,26 +3050,26 @@ void Camera_UpdateTowView(s32 arg0, f32 arg1) {
             v1.y = v2.y + v3.y;
             v1.z = v2.z + v3.z;
             v1.y -= 0.25f;
-            D_80128650.pos.x = v1.x;
-            D_80128650.pos.y = v1.y;
-            D_80128650.pos.z = v1.z;
+            g_CamCutsceneMtx.pos.x = v1.x;
+            g_CamCutsceneMtx.pos.y = v1.y;
+            g_CamCutsceneMtx.pos.z = v1.z;
         }
     }
 }
 
 static inline void Camera_ResetState_u19(ShipObj_u19 *cam) {
     extern void hal_MtxIdentity(Mtx3x4 *);
-    extern s32 D_80092ce4;
-    extern ShipObj_u19 D_80128e38[1][6];
+    extern s32 g_CamDefaultMtx;
+    extern ShipObj_u19 g_Cameras[1][6];
 
     cam->type = 0;
     cam->mode = 0;
     cam->flags = 0;
     hal_MtxIdentity(&cam->view);
-    cam->follow = &D_80092ce4;
-    cam->targetMtx = &D_80092ce4;
-    cam->blendA = &D_80128e38[0][0];
-    cam->blendB = &D_80128e38[0][0];
+    cam->follow = &g_CamDefaultMtx;
+    cam->targetMtx = &g_CamDefaultMtx;
+    cam->blendA = &g_Cameras[0][0];
+    cam->blendB = &g_Cameras[0][0];
     cam->offset.x = 0.0f;
     cam->offset.y = 0.0f;
     cam->offset.z = 0.0f;
@@ -3115,16 +3115,16 @@ static inline void Camera_ResetState_u19(ShipObj_u19 *cam) {
 }
 
 static inline void Camera_HandOff_u19(s32 v, ShipObj_u19 *src, ShipObj_u19 *dst, void *m, f32 duration, f32 delay) {
-    extern Slot144_u19 *D_80129464;
-    extern ShipObj_u19 D_80129500[1][4];
-    extern Slot144_u19 D_801298e8[];
+    extern Slot144_u19 *g_AltViewport;
+    extern ShipObj_u19 g_TrackCameras[1][4];
+    extern Slot144_u19 g_Viewports[];
 
     ShipObj_u19 *hand;
 
     if (src == dst) {
         return;
     }
-    hand = &D_80129500[v][0];
+    hand = &g_TrackCameras[v][0];
     hand->type = 4;
     hand->blendA = src;
     hand->blendB = dst;
@@ -3133,11 +3133,11 @@ static inline void Camera_HandOff_u19(s32 v, ShipObj_u19 *src, ShipObj_u19 *dst,
     hand->targetMtx = m;
     hand->flags |= 1;
     hand->blendDur = duration;
-    if (D_80128e30 == 1) {
-        D_80129464->cam = hand;
-        D_801298e8[v].cam = hand;
+    if (g_DrawPlayerList == 1) {
+        g_AltViewport->cam = hand;
+        g_Viewports[v].cam = hand;
     } else {
-        D_801298e8[v].cam = hand;
+        g_Viewports[v].cam = hand;
     }
     hand->view = src->view;
     hand->pos = src->pos;
@@ -3150,18 +3150,18 @@ static inline void Camera_HandOff_u19(s32 v, ShipObj_u19 *src, ShipObj_u19 *dst,
     dst->pos.z = dst->view.pos.z;
     dst->speed = dst->baseSpeed;
     dst->maxSpeed = dst->baseSpeed;
-    D_801298e8[v].cam = hand;
+    g_Viewports[v].cam = hand;
     sound_listener_snap_to_camera();
 }
 
 void Camera_TrackObject(s32 arg0, u16 arg1) {
     extern ObjNode_u19 *Obj_Get(u16);
     extern void mtx43_decompose_pos_euler(Mtx3x4 *, Vec3f *, Vec3f *);
-    extern Mtx3x4 D_80128650;
-    extern ShipObj_u19 D_80129500[1][4];
-    extern Slot144_u19 D_801298e8[];
+    extern Mtx3x4 g_CamCutsceneMtx;
+    extern ShipObj_u19 g_TrackCameras[1][4];
+    extern Slot144_u19 g_Viewports[];
 
-    ShipObj_u19 *cam = &D_80129500[arg0][3];
+    ShipObj_u19 *cam = &g_TrackCameras[arg0][3];
     u8 *inst;
 
     Camera_ResetState_u19(cam);
@@ -3170,7 +3170,7 @@ void Camera_TrackObject(s32 arg0, u16 arg1) {
         cam->targetRef = Obj_MakeRef(0xFFFF, arg1);
         cam->flags = 0x13;
         cam->targetMtx = inst + 0x28;
-        cam->follow = &D_80128650;
+        cam->follow = &g_CamCutsceneMtx;
         cam->offset.x = 0.0f;
         cam->offset.y = 0.0f;
         cam->offset.z = 0.0f;
@@ -3183,8 +3183,8 @@ void Camera_TrackObject(s32 arg0, u16 arg1) {
         cam->fA8 = 0.0f;
         cam->fA4 = 0.0f;
         cam->respawnTimer = 0.0f;
-        D_80092c8c = 0;
-        D_80092c94 = arg1;
+        g_CameraTracking = 0;
+        g_TowCamObj = arg1;
         Camera_UpdateTowView(arg0, 0.0f);
         cam->type = 3;
         cam->mode = 1;
@@ -3194,13 +3194,13 @@ void Camera_TrackObject(s32 arg0, u16 arg1) {
         cam->restDist = 0.5f;
         cam->maxSpeed = 3.5f;
         cam->baseSpeed = 3.5f;
-        cam->view = D_801298e8[arg0].cam->view;
+        cam->view = g_Viewports[arg0].cam->view;
         mtx43_decompose_pos_euler(&cam->view, &cam->pos, &cam->euler);
 
-        if (D_801298e8[arg0].cam->type == 4) {
+        if (g_Viewports[arg0].cam->type == 4) {
             Camera_Switch(arg0, 3, 1);
         } else {
-            Camera_HandOff_u19(arg0, D_801298e8[arg0].cam, cam, NULL, 1.0f, 0.0f);
+            Camera_HandOff_u19(arg0, g_Viewports[arg0].cam, cam, NULL, 1.0f, 0.0f);
         }
     }
 }
@@ -3210,20 +3210,20 @@ void Camera_UpdateCutscene(s32 arg0, ShipObj_u20 *arg1) {
     extern void hal_MtxTransformPoint(void *, Vec3f *, Vec3f *);
     extern ObjNode_u20 *Obj_Get(u16);
     extern double fabs(double);
-    extern Slot144_u20 D_801298e8[];
+    extern Slot144_u20 g_Viewports[];
 
     Vec3f local;
     f32 side;
     ShipObj_u20 *active;
 
-    active = D_801298e8[arg0].cam;
+    active = g_Viewports[arg0].cam;
     if ((active->flags & 0x10) && active->slot != 3) {
-        D_80092c8c = 0;
+        g_CameraTracking = 0;
         return;
     }
 
-    *arg1 = *D_801298e8[arg0].cam;
-    D_801298e8[arg0].cam->targetRef = 0xFFFF;
+    *arg1 = *g_Viewports[arg0].cam;
+    g_Viewports[arg0].cam->targetRef = 0xFFFF;
     arg1->slot = 2;
     arg1->type = 2;
     arg1->mode = 0;
@@ -3255,8 +3255,8 @@ void Camera_UpdateCutscene(s32 arg0, ShipObj_u20 *arg1) {
         arg1->targetOffset.z = 50.0f;
     }
 
-    if (D_80092c94 != 0xFFFF) {
-        ModelInst *inst = Obj_Get(D_80092c94)->inst;
+    if (g_TowCamObj != 0xFFFF) {
+        ModelInst *inst = Obj_Get(g_TowCamObj)->inst;
         if (inst != NULL) {
             arg1->flags = 0x33;
             arg1->targetMtx = &inst->mtx;
@@ -3274,15 +3274,15 @@ void Camera_UpdateCutscene(s32 arg0, ShipObj_u20 *arg1) {
 
 static inline void Camera_ResetState_u21(ShipObj_u21 *cam) {
     extern void hal_MtxIdentity(Mtx3x4 *);
-    extern s32 D_80092ce4;
-    extern ShipObj_u21 D_80128e38[1][6];
+    extern s32 g_CamDefaultMtx;
+    extern ShipObj_u21 g_Cameras[1][6];
 
     cam->type = 0;
     cam->mode = 0;
     cam->flags = 0;
     hal_MtxIdentity(&cam->view);
-    cam->follow = &D_80092ce4;
-    cam->targetMtx = &D_80092ce4;
+    cam->follow = &g_CamDefaultMtx;
+    cam->targetMtx = &g_CamDefaultMtx;
     cam->offset.x = 0.0f;
     cam->offset.y = 0.0f;
     cam->offset.z = 0.0f;
@@ -3306,8 +3306,8 @@ static inline void Camera_ResetState_u21(ShipObj_u21 *cam) {
     cam->speed = 0.0f;
     cam->maxSpeed = 0.0f;
     cam->baseSpeed = 0.0f;
-    cam->blendA = &D_80128e38[0][0];
-    cam->blendB = &D_80128e38[0][0];
+    cam->blendA = &g_Cameras[0][0];
+    cam->blendB = &g_Cameras[0][0];
     cam->blendTime = 0.0f;
     cam->blendDelay = 0.0f;
     cam->lookYaw = 0.0f;
@@ -3333,26 +3333,26 @@ void Camera_StartCutscene(s32 arg0, char *arg1) {
     extern ObjNode_u21 *Obj_Get(u16);
     extern CutsceneActor *Actor_Find(char *);
     extern void mtx43_decompose_pos_euler(Mtx3x4 *, Vec3f *, Vec3f *);
-    extern ShipObj_u21 D_80129500[1][4];
-    extern Slot144_u21 D_801298e8[];
+    extern ShipObj_u21 g_TrackCameras[1][4];
+    extern Slot144_u21 g_Viewports[];
 
     Vec3f unusedPos;
     ShipObj_u21 *cam;
 
     hud_target_visibility();
-    if (D_800fe610 != 0 && D_800fe610 != 7) {
+    if (g_LoopMode != 0 && g_LoopMode != 7) {
         return;
     }
 
-    cam = &D_80129500[arg0][2];
-    if (D_801298e8[arg0].cam->flags & 0x20) {
-        D_80092c8c = 0;
+    cam = &g_TrackCameras[arg0][2];
+    if (g_Viewports[arg0].cam->flags & 0x20) {
+        g_CameraTracking = 0;
     }
 
     Camera_ResetState_u21(cam);
     cam->flags = 0x33;
 
-    if (D_80092c8c == 0) {
+    if (g_CameraTracking == 0) {
         CutsceneActor *actor = Actor_Find(arg1);
         u8 *targetName;
 
@@ -3403,11 +3403,11 @@ void Camera_StartCutscene(s32 arg0, char *arg1) {
 
 void Camera_Respawn(s32 arg0, u8 *arg1) {
     extern ScriptObj *Actor_Find(u8 *);
-    extern u8 *D_80092ce0;
-    extern Slot144_u22 D_801298e8[];
+    extern u8 *cut_scene_camera_name;
+    extern Slot144_u22 g_Viewports[];
 
-    Struct2A0_u22 *st = &D_8012898c[arg0];
-    ShipObj_u22 *obj = D_801298e8[arg0].obj;
+    Struct2A0_u22 *st = &g_PlayerCraftVars[arg0];
+    ShipObj_u22 *obj = g_Viewports[arg0].obj;
 
     if (obj->unkF4 != 0xFFFF) {
         List_Free(obj->unkF4);
@@ -3423,12 +3423,12 @@ void Camera_Respawn(s32 arg0, u8 *arg1) {
                 case 2:
                     st->unk4 = target->x;
                     st->unk8 = target->y;
-                    D_800fe5d0 |= 0x80;
+                    g_LoopEvents |= 0x80;
                     st->unkC = target->z;
                     if (((u32)nextName << 1) & 1U) {
                         do {
                             do {
-                                D_800fe5d0 = (s32)target->type;
+                                g_LoopEvents = (s32)target->type;
                             } while (0);
                         } while (0);
                     }
@@ -3438,38 +3438,38 @@ void Camera_Respawn(s32 arg0, u8 *arg1) {
                     Craft_PlaceAtStart(st, 0);
                     break;
                 case 38:
-                    D_80092ce0 = nextName;
-                    D_800fe5d0 |= 0x40;
+                    cut_scene_camera_name = nextName;
+                    g_LoopEvents |= 0x40;
                     return;
             }
         }
     }
-    D_800fe5d0 |= 0x80;
+    g_LoopEvents |= 0x80;
 }
 
 void Camera_OnRespawn(s32 arg0) {
-    extern void *D_80092c68[];
-    extern Player_8004a3b0 D_80128988[];
-    extern Cam_8004a3b0 D_801298e8[];
+    extern void *g_CraftCameraTables[];
+    extern Player_8004a3b0 g_Players[];
+    extern Cam_8004a3b0 g_Viewports[];
 
     Target_8004a3b0 *t;
-    D_801298e8[arg0].target->flags &= 0xFFFE;
-    t = D_801298e8[arg0].target;
+    g_Viewports[arg0].target->flags &= 0xFFFE;
+    t = g_Viewports[arg0].target;
     if (t->list != 0xFFFF) {
         List_Free(t->list);
         t->list = 0xFFFF;
     }
-    Camera_SetupForCraft(D_80092c68[D_80128988[arg0].craft], arg0, &D_80128988[arg0].pos, 0.046875f, D_80128988[arg0].f1CC);
+    Camera_SetupForCraft(g_CraftCameraTables[g_Players[arg0].craft], arg0, &g_Players[arg0].pos, 0.046875f, g_Players[arg0].f1CC);
 }
 
 void Camera_RenderViews(void) {
     extern void hal_MtxIdentity(Mtx3x4_u24 *);
-    extern Slot144_u24 D_801298e8[];
+    extern Slot144_u24 g_Viewports[];
 
     s32 i;
 
     for (i = 0; i < 1; i++) {
-        Slot144_u24 *slot = &D_801298e8[i];
+        Slot144_u24 *slot = &g_Viewports[i];
 
         if (slot->active != 0) {
             s32 saved8;
@@ -3477,10 +3477,10 @@ void Camera_RenderViews(void) {
             s32 saved14;
             Mtx3x4_u24 savedMtx;
 
-            if (D_80121740 == 10) {
+            if (g_CurrentLevelId == 10) {
                 Model_InitSystem(0);
             } else if (slot->f74 == 0) {
-                if (D_80121740 == 7) {
+                if (g_CurrentLevelId == 7) {
                     dl_ushort_table_ptr_set(NULL);
                     Model_InitSystem(1);
                 } else {
@@ -3544,21 +3544,21 @@ void Camera_RenderViews(void) {
 }
 
 void Camera_Setup(s32 arg0, s32 arg1, s32 arg2) {
-    extern s32 D_80092c68[];
-    extern Struct2A0_u25 D_80128988[];
+    extern s32 g_CraftCameraTables[];
+    extern Struct2A0_u25 g_Players[];
 
-    Camera_SetupForCraft(D_80092c68[arg1], arg0, arg2, 0.046875f, D_80128988[arg0].unk1CC);
+    Camera_SetupForCraft(g_CraftCameraTables[arg1], arg0, arg2, 0.046875f, g_Players[arg0].unk1CC);
 }
 
 void Camera_ApplyView(s32 arg0, void *arg1) {
     extern void hal_MtxInverse(s32, void *);
-    extern s32 D_80129464;
-    extern Elem_8004a70c D_801298e8[];
+    extern s32 g_AltViewport;
+    extern Elem_8004a70c g_Viewports[];
 
-    if (D_80128e30 == 1) {
-        (*(void **)((s8 *)(D_80129464) + 4)) = arg1;
+    if (g_DrawPlayerList == 1) {
+        (*(void **)((s8 *)(g_AltViewport) + 4)) = arg1;
     } else {
-        D_801298e8[*(s32 *)((s8 *)(arg1) + 0xC)].unk4 = arg1;
+        g_Viewports[*(s32 *)((s8 *)(arg1) + 0xC)].unk4 = arg1;
     }
     hal_MtxInverse(arg0 + 0x2C, (unsigned char *)(arg1) + 0x28);
 }
@@ -3593,12 +3593,12 @@ void Camera_LookAtMtx(Obj_8004a7e8 *arg0, Obj_8004a7e8 *arg1, Vec3_8004a7e8 *arg
 }
 
 void Camera_StartHandOff(s32 arg0, ShipObj_u29 *arg1, ShipObj_u29 *arg2, s32 arg3, f32 arg4, f32 arg5) {
-    extern SingleHolder *D_80129464;
-    extern ShipObj_u29 D_80129500[];
-    extern Slot144_u29 D_801298e8[];
+    extern SingleHolder *g_AltViewport;
+    extern ShipObj_u29 g_TrackCameras[];
+    extern Slot144_u29 g_Viewports[];
 
     if (arg1 != arg2) {
-        ShipObj_u29 *dst = &D_80129500[arg0];
+        ShipObj_u29 *dst = &g_TrackCameras[arg0];
         dst->type = 4;
         dst->subA = arg1;
         dst->subB = arg2;
@@ -3607,11 +3607,11 @@ void Camera_StartHandOff(s32 arg0, ShipObj_u29 *arg1, ShipObj_u29 *arg2, s32 arg
         dst->unkCC = arg5;
         dst->flags |= 1;
         dst->unk74 = arg3;
-        if (D_80128e30 == 1) {
-            D_80129464->obj = dst;
-            D_801298e8[arg0].obj = dst;
+        if (g_DrawPlayerList == 1) {
+            g_AltViewport->obj = dst;
+            g_Viewports[arg0].obj = dst;
         } else {
-            D_801298e8[arg0].obj = dst;
+            g_Viewports[arg0].obj = dst;
         }
         dst->mtx = arg1->mtx;
         dst->pos = arg1->pos;
@@ -3624,21 +3624,21 @@ void Camera_StartHandOff(s32 arg0, ShipObj_u29 *arg1, ShipObj_u29 *arg2, s32 arg
         arg2->pos.z = arg2->mtx.m[11];
         arg2->unk98 = arg2->unkA0;
         arg2->unk9C = arg2->unkA0;
-        D_801298e8[arg0].obj = dst;
+        g_Viewports[arg0].obj = dst;
         sound_listener_snap_to_camera();
     }
 }
 
 void Camera_StartTowCutscene(s32 arg0) {
-    extern s32 D_80092ce0;
-    extern s32 D_801298e8;
+    extern s32 cut_scene_camera_name;
+    extern s32 g_Viewports;
 
     M2cAutoStruct_func_8004aa7c_temp_v1 *temp_v1;
 
-    if ((D_800fe610 == 0) && ((temp_v1 = ((M2cAutoElem_func_8004aa7c_D_801298e8 *)&D_801298e8)[arg0].f_0x4, ((temp_v1->f_0x0 & 0x10) == 0)) || (temp_v1->f_0x8 == 3))) {
-        D_80092c8c = 1;
-        D_80092ce0 = D_80092c90;
-        D_800fe5d0 |= 0x40;
+    if ((g_LoopMode == 0) && ((temp_v1 = ((M2cAutoElem_func_8004aa7c_D_801298e8 *)&g_Viewports)[arg0].f_0x4, ((temp_v1->f_0x0 & 0x10) == 0)) || (temp_v1->f_0x8 == 3))) {
+        g_CameraTracking = 1;
+        cut_scene_camera_name = g_CableCamName;
+        g_LoopEvents |= 0x40;
     }
 }
 
@@ -3647,7 +3647,7 @@ void Camera_InitSlots(void) {
 
     for (i = 0; i < 1; i++) {
         for (j = 0; j < 2; j++) {
-            Slot58 *p = &D_801288d8[i].slots[j];
+            Slot58 *p = &g_CameraSlots[i].slots[j];
             p->unk0 = 0;
             p->unk4 = 0;
             p->unk8 = 0;
@@ -3667,48 +3667,48 @@ void Camera_InitSlots(void) {
 }
 
 void Camera_ResetDrawList(void) {
-    extern Slot_8004ab7c *D_80129464;
-    extern Slot_8004ab7c D_801298e8[];
+    extern Slot_8004ab7c *g_AltViewport;
+    extern Slot_8004ab7c g_Viewports[];
 
     s32 i;
-    if (D_80128e30 == 1) {
-        D_80129464->f8 = 0;
-        D_80129464->f14 = 0;
-        D_80129464->f10 = 0;
-        D_80129464->f70 = 0;
-        D_80129464->f6C = 0;
-        D_80129464->f68 = 0;
-        D_80129464->f64 = 0;
+    if (g_DrawPlayerList == 1) {
+        g_AltViewport->f8 = 0;
+        g_AltViewport->f14 = 0;
+        g_AltViewport->f10 = 0;
+        g_AltViewport->f70 = 0;
+        g_AltViewport->f6C = 0;
+        g_AltViewport->f68 = 0;
+        g_AltViewport->f64 = 0;
     } else {
         for (i = 0; i < 1; i++) {
-            D_801298e8[i].f8 = 0;
-            D_801298e8[i].f14 = 0;
-            D_801298e8[i].f10 = 0;
-            D_801298e8[i].f70 = 0;
-            D_801298e8[i].f6C = 0;
-            D_801298e8[i].f68 = 0;
-            D_801298e8[i].f64 = 0;
+            g_Viewports[i].f8 = 0;
+            g_Viewports[i].f14 = 0;
+            g_Viewports[i].f10 = 0;
+            g_Viewports[i].f70 = 0;
+            g_Viewports[i].f6C = 0;
+            g_Viewports[i].f68 = 0;
+            g_Viewports[i].f64 = 0;
         }
     }
 }
 
 void Camera_Frame(f32 arg0) {
     extern void hal_MtxInverse(void *, void *);
-    extern SingleHolder_u33 *D_80129464;
-    extern Slot144_u33 D_801298e8[];
+    extern SingleHolder_u33 *g_AltViewport;
+    extern Slot144_u33 g_Viewports[];
 
     s32 i;
 
     Camera_UpdateAll(arg0);
     for (i = 0; i < 1; i++) {
-        Slot144_u33 *p = &D_801298e8[i];
+        Slot144_u33 *p = &g_Viewports[i];
         if (p->active != 0) {
             SubObj *obj = p->obj;
             Inner13C *inn = &p->inner;
-            if (D_80128e30 == 1) {
-                D_80129464->obj = obj;
+            if (g_DrawPlayerList == 1) {
+                g_AltViewport->obj = obj;
             } else {
-                D_801298e8[obj->id].obj = obj;
+                g_Viewports[obj->id].obj = obj;
             }
             hal_MtxInverse(inn->unk2C, obj->unk28);
         }

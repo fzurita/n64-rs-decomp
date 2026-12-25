@@ -123,26 +123,26 @@ typedef struct { s32 w[12]; } Mat34;
 typedef struct { u8 pad[0x28]; Mat34 f28; } Obj58;
 typedef struct { Obj58 *f0; } Holder_fdc80;
 
-extern u8 ovl0_D_800fc004[4];
-extern u8 ovl0_D_800fc008[4];
-extern u8 ovl0_D_800fc00c[4];
-extern GlobalTex *D_801217d8;
-extern Vec3f ovl0_D_800fbc80[];
-extern s32 ovl0_D_800fbcec[];
-extern f32 ovl0_D_800fbd10[];
-extern f32 ovl0_D_800fbda0[];
-extern f32 ovl0_D_800fbdc4[];
-extern f32 ovl0_D_800fbde8;
-extern f32 ovl0_D_800fbdec;
-extern f32 ovl0_D_800fbdf0;
-extern StickXY ovl0_D_800fd9c8[];
-extern InputCfg ovl0_D_800fda08[];
-extern GlobalFlags D_80121710;
-extern PadState D_80121758[];
-extern PlayerMat D_80128bdc[];
-extern PlayerCam D_80128e38[];
-extern PlayerViewWrap D_801298e8[];
-extern u16 D_8012a144;
+extern u8 g_CockpitWhite[4];
+extern u8 g_CockpitGreen[4];
+extern u8 g_CockpitRed[4];
+extern GlobalTex *g_ParticleSprites;
+extern Vec3f g_CockpitOffsets[];
+extern s32 g_CockpitModels[];
+extern f32 g_CockpitScales[];
+extern f32 g_CockpitNearZ[];
+extern f32 g_CockpitFarZ[];
+extern f32 g_CockpitClipNear;
+extern f32 g_CockpitClipFar;
+extern f32 g_CockpitHideTimer;
+extern StickXY g_CtrlAxes[];
+extern InputCfg g_CtrlBindings[];
+extern GlobalFlags g_GameInfo;
+extern PadState g_PadStates[];
+extern PlayerMat g_PlayerOrientMtx[];
+extern PlayerCam g_Cameras[];
+extern PlayerViewWrap g_Viewports[];
+extern u16 g_ObjListMisc;
 
 extern s32 Hud_SetupFace(void *, s32, s32);
 extern void hud_set_cockpit_face_tex(LightSlot *, u16, u8 *);
@@ -167,19 +167,19 @@ extern s32 hob_inst_find_tag_by_name();
 s32 Cockpit_FindNamed(s32 arg0);
 
 void Cockpit_InitLights(ArgB7 *arg0, u8 arg1) {
-    extern RowDF4 ovl0_D_800fbdf4[];
-    extern ElemB7 *ovl0_D_800fc010[];
+    extern RowDF4 g_CockpitBlink[];
+    extern ElemB7 *g_CockpitLights[];
 
     u8 i;
     s32 v;
 
-    if (ovl0_D_800fc010[(u8)arg1] != NULL) {
+    if (g_CockpitLights[(u8)arg1] != NULL) {
         arg0->f1E0 = 0;
-        for (i = 0; ovl0_D_800fc010[(u8)arg1][i].f0 != 0; i++) {
-            v = Cockpit_FindNamed(ovl0_D_800fc010[(u8)arg1][i].f0);
+        for (i = 0; g_CockpitLights[(u8)arg1][i].f0 != 0; i++) {
+            v = Cockpit_FindNamed(g_CockpitLights[(u8)arg1][i].f0);
             if (v != 0) {
                 Hud_SetupFace(&arg0->items[arg0->f1E0], v, 1);
-                arg0->f1C8[arg0->f1E0] = ovl0_D_800fbdf4[ovl0_D_800fc010[(u8)arg1][arg0->f1E0].f4].f0;
+                arg0->f1C8[arg0->f1E0] = g_CockpitBlink[g_CockpitLights[(u8)arg1][arg0->f1E0].f4].f0;
                 arg0->f1E1[arg0->f1E0] = 0;
                 arg0->f1E0++;
             }
@@ -188,22 +188,22 @@ void Cockpit_InitLights(ArgB7 *arg0, u8 arg1) {
 }
 
 void Cockpit_UpdateLights(LightCtrl *arg0, u8 arg1, f32 arg2) {
-    extern LightDef *ovl0_D_800fc010[];
-    extern f32 ovl0_D_800fbdf4[][4];
+    extern LightDef *g_CockpitLights[];
+    extern f32 g_CockpitBlink[][4];
 
     u8 i;
     u8 alpha;
     u8 *col;
 
-    if (ovl0_D_800fc010[arg1] != NULL) {
+    if (g_CockpitLights[arg1] != NULL) {
         for (i = 0; i < arg0->count; i++) {
             f32 t;
             arg0->timer[i] -= arg2;
             if (arg0->timer[i] <= 0.0f) {
                 arg0->phase[i] = (arg0->phase[i] + 1) & 3;
-                arg0->timer[i] = ovl0_D_800fbdf4[ovl0_D_800fc010[arg1][i].pattern][arg0->phase[i]];
+                arg0->timer[i] = g_CockpitBlink[g_CockpitLights[arg1][i].pattern][arg0->phase[i]];
             }
-            t = arg0->timer[i] / ovl0_D_800fbdf4[ovl0_D_800fc010[arg1][i].pattern][arg0->phase[i]];
+            t = arg0->timer[i] / g_CockpitBlink[g_CockpitLights[arg1][i].pattern][arg0->phase[i]];
             switch (arg0->phase[i]) {
                 case 0:
                     alpha = 0;
@@ -218,30 +218,30 @@ void Cockpit_UpdateLights(LightCtrl *arg0, u8 arg1, f32 arg2) {
                     alpha = (u32)(t * 255.0f);
                     break;
             }
-            switch (ovl0_D_800fc010[arg1][i].name[5]) {
+            switch (g_CockpitLights[arg1][i].name[5]) {
                 case 'r':
-                    col = ovl0_D_800fc00c;
+                    col = g_CockpitRed;
                     break;
                 case 'g':
-                    col = ovl0_D_800fc008;
+                    col = g_CockpitGreen;
                     break;
                 case 'w':
-                    col = ovl0_D_800fc004;
+                    col = g_CockpitWhite;
                     break;
             }
             col[3] = alpha;
             if (arg0->phase[i] == 0) {
                 hud_set_cockpit_face_tex(&arg0->slots[i], 0xFFFF, col);
             } else {
-                hud_set_cockpit_face_tex(&arg0->slots[i], D_801217d8->mat, col);
+                hud_set_cockpit_face_tex(&arg0->slots[i], g_ParticleSprites->mat, col);
             }
         }
     }
 }
 
 s32 Cockpit_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
-    extern CockpitData *ovl0_D_800fdc80;
-    extern PlayerCraft D_80128988[];
+    extern CockpitData *g_Cockpit;
+    extern PlayerCraft g_Players[];
 
     CockpitData *data = arg0->data;
     f32 *pdt = (f32 *)arg2;
@@ -251,16 +251,16 @@ s32 Cockpit_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
         data = heap_alloc(0x1E8, 0);
         arg0->data = data;
         data->player = (s32)(*(f32 *)arg2);
-        data->model = hob_inst_create(ovl0_D_800fbcec[Player_GetCraftType(data->player)]);
+        data->model = hob_inst_create(g_CockpitModels[Player_GetCraftType(data->player)]);
         hal_MtxIdentity(&data->model->mat);
-        actor_list_add(D_8012a144, arg0);
+        actor_list_add(g_ObjListMisc, arg0);
         Model_SetDrawFlags(data->model, 0, 0x10008, 0);
         data->timer = 0.0f;
-        ovl0_D_800fdc80 = data;
+        g_Cockpit = data;
         data->off_x = 0.0f;
         data->off_y = 0.0f;
         data->off_z = 0.0f;
-        ovl0_D_800fbdf0 = data->timer;
+        g_CockpitHideTimer = data->timer;
         hal_MtxIdentity(&data->model->mat);
         Cockpit_InitLights(data, Player_GetCraftType(data->player));
         break;
@@ -277,10 +277,10 @@ s32 Cockpit_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
         s32 craft;
         s32 p;
 
-        ovl0_D_800fbdf0 = data->timer;
-        scale = ovl0_D_800fbd10[Player_GetCraftType(data->player)];
-        Vec_Scale(&v1, scale, &ovl0_D_800fbc80[Player_GetCraftType(data->player)]);
-        mat = D_80128bdc[data->player].mat;
+        g_CockpitHideTimer = data->timer;
+        scale = g_CockpitScales[Player_GetCraftType(data->player)];
+        Vec_Scale(&v1, scale, &g_CockpitOffsets[Player_GetCraftType(data->player)]);
+        mat = g_PlayerOrientMtx[data->player].mat;
         craft = Player_GetCraftType(data->player);
         if (craft == 1) {
         } else if (craft == 5) {
@@ -293,22 +293,22 @@ s32 Cockpit_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
             mat.m[11] = v3.z;
         }
         p = data->player;
-        if (D_80128988[p].flags & 1) {
-            if (!(D_80121758[p].held & ovl0_D_800fda08[p].btn2) && !(D_80121758[p].held & ovl0_D_800fda08[p].btn1)) {
-                if (fabs((f64)ovl0_D_800fd9c8[p].x) > (f64)0.1f) {
+        if (g_Players[p].flags & 1) {
+            if (!(g_PadStates[p].held & g_CtrlBindings[p].btn2) && !(g_PadStates[p].held & g_CtrlBindings[p].btn1)) {
+                if (fabs((f64)g_CtrlAxes[p].x) > (f64)0.1f) {
                     if (fabs((f64)data->off_x) < (f64)0.024999999f) {
-                        data->off_x += ovl0_D_800fd9c8[p].x * -0.005f;
+                        data->off_x += g_CtrlAxes[p].x * -0.005f;
                         if (fabs((f64)data->off_x) > (f64)0.024999999f) {
                             data->off_x = (data->off_x > 0.0f) ? 0.024999999f : -0.024999999f;
                         }
                     }
-                    data->off_y += ovl0_D_800fd9c8[data->player].y * 0.005f;
+                    data->off_y += g_CtrlAxes[data->player].y * 0.005f;
                     if (fabs((f64)data->off_y) > (f64)0.015f) {
                         data->off_y = (data->off_y > 0.0f) ? 0.015f : -0.015f;
                     }
                 }
             }
-            data->off_z = ovl0_D_800fd9c8[data->player].y * 0.005f;
+            data->off_z = g_CtrlAxes[data->player].y * 0.005f;
             if (data->off_x > 0.0f) {
                 data->off_x -= 0.00125f;
                 if (data->off_x < 0.0f) {
@@ -338,9 +338,9 @@ s32 Cockpit_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
         } else {
             data->timer = 0.0f;
         }
-        ((F32Box_800b8150 *)&ovl0_D_800fbdf0)->v = data->timer;
+        ((F32Box_800b8150 *)&g_CockpitHideTimer)->v = data->timer;
         {
-            u8 *cam = (u8 *)&D_80128e38[data->player];
+            u8 *cam = (u8 *)&g_Cameras[data->player];
             *(f32 *)(cam + 0x58) = v1.x;
             *(f32 *)(cam + 0x5C) = *(f32 *)(cam + 0x68) - v1.y;
             *(f32 *)(cam + 0x60) = *(f32 *)(cam + 0x6C) - v1.z;
@@ -361,10 +361,10 @@ s32 Cockpit_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
     case 4: {
         s32 p = data->player;
         DrawArg *da = (DrawArg *)arg2;
-        if (D_801298e8[p].view->mode == 3 && (D_80121710.flags[p] & 0x10) && !(D_80128988[p].flags & 0x100) && data->timer == 0.0f) {
-            if (!Secondary_IsType4Active(p) || !Secondary_GetAmmo() || !(D_80128988[data->player].flags & 1)) {
-                ovl0_D_800fbdec = ovl0_D_800fbdc4[Player_GetCraftType(data->player)];
-                ovl0_D_800fbde8 = ovl0_D_800fbda0[Player_GetCraftType(data->player)];
+        if (g_Viewports[p].view->mode == 3 && (g_GameInfo.flags[p] & 0x10) && !(g_Players[p].flags & 0x100) && data->timer == 0.0f) {
+            if (!Secondary_IsType4Active(p) || !Secondary_GetAmmo() || !(g_Players[data->player].flags & 1)) {
+                g_CockpitClipFar = g_CockpitFarZ[Player_GetCraftType(data->player)];
+                g_CockpitClipNear = g_CockpitNearZ[Player_GetCraftType(data->player)];
                 if ((data->model->node.next = *da->list_head) != NULL) {
                     data->model->node.next->prev_next = &data->model->node.next;
                 }
@@ -378,12 +378,12 @@ s32 Cockpit_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
 }
 
 void Cockpit_HitShake(Arg88 *arg0, void *arg1) {
-    extern Elem88 D_80128988[];
+    extern Elem88 g_Players[];
 
     f32 temp_f4;
     S0_88 *temp_s0;
 
-    temp_s0 = *(S0_88 **)((s8 *)Obj_Get(D_80128988[arg0->f_0xB8].f_0x292) + 4);
+    temp_s0 = *(S0_88 **)((s8 *)Obj_Get(g_Players[arg0->f_0xB8].f_0x292) + 4);
     if (three_component_dot_product(arg1, (u8 *)arg0 + 0x10) > 0.0f) {
         temp_s0->f_0x8 -= 0.005f;
     } else {
@@ -398,8 +398,8 @@ void Cockpit_HitShake(Arg88 *arg0, void *arg1) {
 }
 
 void Cockpit_GetClipRange(f32 *arg0, f32 *arg1) {
-    *arg0 = ovl0_D_800fbde8;
-    *arg1 = ovl0_D_800fbdec;
+    *arg0 = g_CockpitClipNear;
+    *arg1 = g_CockpitClipFar;
 }
 
 void FF_PlayEffect(M2cAutoStruct_ovl0_func_800b8a04_arg0 *arg0, M2cAutoStruct_ovl0_func_800b8a04_arg1 *arg1, M2cAutoStruct_ovl0_func_800b8a04_arg2 *arg2) {
@@ -411,17 +411,17 @@ void FF_PlayEffect(M2cAutoStruct_ovl0_func_800b8a04_arg0 *arg0, M2cAutoStruct_ov
 }
 
 f32 Cockpit_GetHideTimer(void) {
-    return ovl0_D_800fbdf0;
+    return g_CockpitHideTimer;
 }
 
 s32 Cockpit_FindNamed(s32 arg0) {
-    extern s32 ovl0_D_800fdc80;
+    extern s32 g_Cockpit;
 
-    return hob_inst_find_tag_by_name((*(s32 *)(ovl0_D_800fdc80)), arg0);
+    return hob_inst_find_tag_by_name((*(s32 *)(g_Cockpit)), arg0);
 }
 
 void Cockpit_GetMatrix(Mat34 *arg0) {
-    extern Holder_fdc80 *ovl0_D_800fdc80;
+    extern Holder_fdc80 *g_Cockpit;
 
-    *arg0 = ovl0_D_800fdc80->f0->f28;
+    *arg0 = g_Cockpit->f0->f28;
 }

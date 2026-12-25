@@ -83,10 +83,10 @@ typedef struct {
     void *view;
 } DrawMsgArgs;
 
-extern u8 D_8012a440[];
-extern u8 *D_801217d4;
-extern s32 D_80128c28;
-extern u16 D_8012a144[1];
+extern u8 g_explo_texmat_ids[];
+extern u8 *particle_colors;
+extern s32 g_HeightCache;
+extern u16 g_ObjListMisc[1];
 
 extern void particle_emitter_cfg_init(SfxEmitterParams *, void *, s32);
 extern u16 particle_emitter_create(SfxEmitterParams *);
@@ -114,11 +114,11 @@ u16 debris_trail_emitter_create(u16 arg0, void *arg1, f32 arg2, f32 arg3, f32 ar
     f32 zero;
 
     particle_emitter_cfg_init(&p, arg1, 0);
-    p.frames = D_8012a440;
+    p.frames = g_explo_texmat_ids;
     p.numFrames = 11;
     p.pad6e = 0x1E00;
     p.numColors = 16;
-    p.colors = D_801217d4 + 0x40;
+    p.colors = particle_colors + 0x40;
     p.flags |= 0x18;
 
     if (arg2 < 0.0f) {
@@ -203,7 +203,7 @@ s32 actor_debris_chunk_handler(GameObj *obj, u16 msg, void *data) {
         } else {
             m->inst = hob_inst_create("debris1");
         }
-        actor_list_add(D_8012a144[0], obj);
+        actor_list_add(g_ObjListMisc[0], obj);
         m->smoke = debris_trail_emitter_create(obj->id, obj->frame, (m->inst != NULL) ? p->smokeA : -p->smokeA, p->smokeB, p->scale);
         break;
     }
@@ -226,7 +226,7 @@ s32 actor_debris_chunk_handler(GameObj *obj, u16 msg, void *data) {
             }
         }
         m->age += dt;
-        if (World_GetHeight(m->frame.pos.x, m->frame.pos.z, &D_80128c28, hit) < m->frame.pos.y) {
+        if (World_GetHeight(m->frame.pos.x, m->frame.pos.z, &g_HeightCache, hit) < m->frame.pos.y) {
             if (World_GetSurfaceType(m->frame.pos.x, m->frame.pos.z, NULL) == 1) {
                 weapon_impact_fx_spawn(&m->frame.pos, &m->frame.fwd, 0xFFFF, 0);
                 m->life = 0.0f;

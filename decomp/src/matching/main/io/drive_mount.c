@@ -269,69 +269,37 @@ typedef struct ElemB {
     u8 pad48[0x8];
 } ElemB;
 
-extern s32 D_80102580;
-extern s32 D_80102598;
-extern s32 D_8010259c;
-extern u8 *D_801025a0[8];
-extern u32 D_801025c0[8];
-extern u32 D_801025e0[8];
-extern u32 D_80102600[8];
-extern u32 D_80102620[8];
-extern u32 D_80102640[8];
-extern volatile u8 D_80102660;
-extern s32 D_80102944;
-extern u8 D_80000470[];
-extern s32 D_80102e34;
-extern s32 D_80102e3c;
-extern s32 D_80102e30;
-extern const char D_80000474[];
-extern s32 D_80102e38;
-extern s32 D_80102e40;
-extern SysCfg *D_801018a0;
-extern s32 D_80102390;
-extern s32 D_801023b0;
-extern s32 D_80102490[8];
-extern s32 D_80102570;
-extern s32 D_80102938;
-extern s32 D_8010293c;
-extern u8 D_b0131ea0[];
-extern u8 D_b0131ee0[];
-extern u8 D_00000040[];
-extern u32 drive_max_chunk_w;
-extern MsgQ spawn_boot_asset_tasks_msgq[8];
-extern s32 spawn_boot_asset_tasks_msgq_buf_first[8];
 extern s32 boot_asset_task_msgq;
-extern s32 spawn_boot_asset_tasks_msgq_buf_second;
-extern s32 g_pi_mgr_cmd_queue;
-extern s32 g_pi_mgr_cmd_buf;
-extern DriveHandle drive_handle_table[16];
 extern s32 boot_asset_idx;
 extern s32 drive_slot_countdown_w;
+extern u8 *drive_boot_tasks_table[8];
+extern u32 drive_dma_slot_request_table[8];
+extern u32 drive_boot_tasks_table_first[8];
+extern u32 drive_slot_read_offsets[8];
+extern u32 g_drive_dma_slot_rem_bytes[8];
+extern u32 drive_slot_transferred_bytes[8];
 extern volatile u8 g_drive_dma_busy_flag;
-extern u32 drive_dir_table_base;
-extern u8 boot_asset_tasks_byte_buffer[];
+extern u8 dir_tree_entry_name_byte_buffer[];
+extern s32 drive_cmd_slot_index_w;
+extern SysCfg *mode_starter_fptr_pp;
+extern s32 g_pi_mgr_cmd_buf;
+extern s32 g_pi_mgr_cmd_queue;
+extern s32 spawn_boot_asset_tasks_msgq_buf_first[8];
+extern s32 spawn_boot_asset_tasks_msgq_buf_second;
+extern s32 g_drive_cache_arena_size;
+extern s32 g_drive_cache_arena_capacity;
 extern u8 g_drive_dir_table_rom_addr[];
 extern u8 g_drive_blob_data_rom_addr[];
-extern u32 drive_blob_data_base;
-extern u32 drive_ring_handle;
+extern u8 boot_asset_tasks_byte_buffer[];
+extern s32 drive_ring_handle;
 extern u8 g_drive_worker_task_name[];
 extern s32 rom_read_complete_sync;
 extern s32 rom_read_complete_msgq_buf;
-extern u32 drive_boot_tasks_table[8];
-extern u32 drive_dma_slot_request_table[8];
-extern u32 drive_boot_tasks_table_first[8];
-extern u32 g_drive_dma_slot_rem_bytes[8];
-extern u32 drive_slot_read_offsets[8];
-extern u32 drive_slot_transferred_bytes[8];
-extern MsgQ msg_q_table[8];
-extern u8 dir_tree_entry_name_byte_buffer[];
-extern signed char g_drive_task_ring_tail_idx;
-extern u8 drive_dispatch_counter;
-extern DriveRingSlot g_drive_task_ring_slots[];
-extern s8 drive_worker_head_index;
-extern s32 inst_rec_table_author_ptr_value;
-extern u8 drive_free_slot_count;
-extern DriveCmdRec drive_cmd_stage_records_tbl[8];
+extern s32 g_drive_task_ring_tail_idx;
+extern s32 drive_dispatch_counter;
+extern s32 drive_worker_head_index;
+extern const char inst_rec_table_author_ptr_value[];
+extern s32 drive_free_slot_count;
 extern s32 rom_dma_request_queue;
 
 extern s32 osRecvMesg(void *, void *, s32);
@@ -406,109 +374,109 @@ static __inline__ u32 min_u32(u32 a, u32 b) {
 
 s32 drive_dma_read_slot_request(u32 rom_addr, u8 *buf, u32 len) {
     extern s32 osSendMesg(void *, void *, s32);
-    extern MsgQ_u0 D_801023d0[8];
-    extern MsgQ_u0 D_801024b0[8];
-    extern u32 D_80102e44;
+    extern MsgQ_u0 msg_q_table[8];
+    extern MsgQ_u0 spawn_boot_asset_tasks_msgq[8];
+    extern u32 drive_max_chunk_w;
 
     s32 slot;
     u32 chunk;
 
-    osRecvMesg(&D_80102580, NULL, 1);
-    slot = D_80102598;
-    D_80102598 = (slot + 1) % 8;
-    D_801025a0[slot] = buf;
-    D_801025c0[slot] = len;
-    D_801025e0[slot] = rom_addr;
-    D_80102620[slot] = len;
-    D_80102600[slot] = 0;
-    if (len <= D_80102e44) {
+    osRecvMesg(&boot_asset_task_msgq, NULL, 1);
+    slot = boot_asset_idx;
+    boot_asset_idx = (slot + 1) % 8;
+    drive_boot_tasks_table[slot] = buf;
+    drive_dma_slot_request_table[slot] = len;
+    drive_boot_tasks_table_first[slot] = rom_addr;
+    g_drive_dma_slot_rem_bytes[slot] = len;
+    drive_slot_read_offsets[slot] = 0;
+    if (len <= drive_max_chunk_w) {
         chunk = len;
     } else {
-        chunk = D_80102e44;
+        chunk = drive_max_chunk_w;
     }
-    D_80102640[slot] = chunk;
+    drive_slot_transferred_bytes[slot] = chunk;
     while (drive_dma_completion_release_cycle(0) == 1) {
-        engine_task_yield(D_80102944);
+        engine_task_yield(drive_ring_handle);
     }
-    D_80102660 = 0;
+    g_drive_dma_busy_flag = 0;
     osWritebackDCache(buf, chunk);
-    osPiStartDma(&D_801023d0[slot], 0, 0, rom_addr, buf, chunk, &D_801024b0[slot]);
-    D_80102660 = 1;
-    D_8010259c--;
-    osSendMesg(&D_80102580, (void *)1, 1);
+    osPiStartDma(&msg_q_table[slot], 0, 0, rom_addr, buf, chunk, &spawn_boot_asset_tasks_msgq[slot]);
+    g_drive_dma_busy_flag = 1;
+    drive_slot_countdown_w--;
+    osSendMesg(&boot_asset_task_msgq, (void *)1, 1);
     return slot;
 }
 
 void drive_dma_remainder_chunk_pump(s32 slot) {
-    extern MsgQ_u1 D_801023d0[8];
-    extern MsgQ_u1 D_801024b0[8];
-    extern u32 D_80102e44;
+    extern MsgQ_u1 msg_q_table[8];
+    extern MsgQ_u1 spawn_boot_asset_tasks_msgq[8];
+    extern u32 drive_max_chunk_w;
 
     do {
         u32 chunk;
         u8 *dst;
         u32 src;
 
-        osRecvMesg(&D_801024b0[slot], NULL, 1);
+        osRecvMesg(&spawn_boot_asset_tasks_msgq[slot], NULL, 1);
         osYieldThread();
-        osInvalDCache(D_801025a0[slot] + D_80102600[slot], D_80102640[slot]);
-        D_80102620[slot] -= D_80102640[slot];
-        D_80102600[slot] += D_80102640[slot];
-        D_80102660 = 0;
-        if (D_80102620[slot] == 0) {
+        osInvalDCache(drive_boot_tasks_table[slot] + drive_slot_read_offsets[slot], drive_slot_transferred_bytes[slot]);
+        g_drive_dma_slot_rem_bytes[slot] -= drive_slot_transferred_bytes[slot];
+        drive_slot_read_offsets[slot] += drive_slot_transferred_bytes[slot];
+        g_drive_dma_busy_flag = 0;
+        if (g_drive_dma_slot_rem_bytes[slot] == 0) {
             break;
         }
-        if (D_80102620[slot] <= D_80102e44) {
-            chunk = D_80102620[slot];
+        if (g_drive_dma_slot_rem_bytes[slot] <= drive_max_chunk_w) {
+            chunk = g_drive_dma_slot_rem_bytes[slot];
         } else {
-            chunk = D_80102e44;
+            chunk = drive_max_chunk_w;
         }
-        D_80102640[slot] = chunk;
-        dst = D_801025a0[slot] + D_80102600[slot];
-        src = D_801025e0[slot] + D_80102600[slot];
+        drive_slot_transferred_bytes[slot] = chunk;
+        dst = drive_boot_tasks_table[slot] + drive_slot_read_offsets[slot];
+        src = drive_boot_tasks_table_first[slot] + drive_slot_read_offsets[slot];
         while (drive_dma_completion_release_cycle(0) == 1) {
-            engine_task_yield(D_80102944);
+            engine_task_yield(drive_ring_handle);
         }
         osWritebackDCache(dst, chunk);
-        osPiStartDma(&D_801023d0[slot], 0, 0, src, dst, chunk, &D_801024b0[slot]);
-        D_80102660 = 1;
-    } while (D_80102620[slot] != 0);
-    D_8010259c++;
+        osPiStartDma(&msg_q_table[slot], 0, 0, src, dst, chunk, &spawn_boot_asset_tasks_msgq[slot]);
+        g_drive_dma_busy_flag = 1;
+    } while (g_drive_dma_slot_rem_bytes[slot] != 0);
+    drive_slot_countdown_w++;
     drive_dma_completion_release_cycle(1);
 }
 
 u8 drive_dma_single_chunk_step(s32 slot) {
-    extern MsgQ_u2 D_801023d0[8];
-    extern MsgQ_u2 D_801024b0[8];
-    extern u32 D_80102e44;
+    extern MsgQ_u2 msg_q_table[8];
+    extern MsgQ_u2 spawn_boot_asset_tasks_msgq[8];
+    extern u32 drive_max_chunk_w;
 
-    if (osRecvMesg(&D_801024b0[slot], NULL, 1) != -1) {
+    if (osRecvMesg(&spawn_boot_asset_tasks_msgq[slot], NULL, 1) != -1) {
         osYieldThread();
-        osInvalDCache(D_801025a0[slot] + D_80102600[slot], D_80102640[slot]);
-        D_80102620[slot] -= D_80102640[slot];
-        D_80102600[slot] += D_80102640[slot];
-        D_80102660 = 0;
-        if (D_80102620[slot] != 0) {
+        osInvalDCache(drive_boot_tasks_table[slot] + drive_slot_read_offsets[slot], drive_slot_transferred_bytes[slot]);
+        g_drive_dma_slot_rem_bytes[slot] -= drive_slot_transferred_bytes[slot];
+        drive_slot_read_offsets[slot] += drive_slot_transferred_bytes[slot];
+        g_drive_dma_busy_flag = 0;
+        if (g_drive_dma_slot_rem_bytes[slot] != 0) {
             u32 chunk;
             u8 *dst;
             u32 src;
-            if (D_80102620[slot] <= D_80102e44) {
-                chunk = D_80102620[slot];
+            if (g_drive_dma_slot_rem_bytes[slot] <= drive_max_chunk_w) {
+                chunk = g_drive_dma_slot_rem_bytes[slot];
             } else {
-                chunk = D_80102e44;
+                chunk = drive_max_chunk_w;
             }
-            D_80102640[slot] = chunk;
-            dst = D_801025a0[slot] + D_80102600[slot];
-            src = D_801025e0[slot] + D_80102600[slot];
+            drive_slot_transferred_bytes[slot] = chunk;
+            dst = drive_boot_tasks_table[slot] + drive_slot_read_offsets[slot];
+            src = drive_boot_tasks_table_first[slot] + drive_slot_read_offsets[slot];
             while (drive_dma_completion_release_cycle(0) == 1) {
-                engine_task_yield(D_80102944);
+                engine_task_yield(drive_ring_handle);
             }
             osWritebackDCache(dst, chunk);
-            osPiStartDma(&D_801023d0[slot], 0, 0, src, dst, chunk, &D_801024b0[slot]);
-            D_80102660 = 1;
+            osPiStartDma(&msg_q_table[slot], 0, 0, src, dst, chunk, &spawn_boot_asset_tasks_msgq[slot]);
+            g_drive_dma_busy_flag = 1;
             return 0;
         }
-        D_8010259c++;
+        drive_slot_countdown_w++;
         drive_dma_completion_release_cycle(1);
         return 1;
     }
@@ -516,7 +484,7 @@ u8 drive_dma_single_chunk_step(s32 slot) {
 }
 
 DirNode_u3 *dir_tree_find_entry_by_name(s32 dirIdx, u8 *name, s32 unused) {
-    extern DriveSlot_u3 D_80102670[4];
+    extern DriveSlot_u3 drive_slot_entries[4];
 
     u8 buf[256];
     u8 part[24];
@@ -525,15 +493,15 @@ DirNode_u3 *dir_tree_find_entry_by_name(s32 dirIdx, u8 *name, s32 unused) {
     u8 *cur;
     u8 *slash;
 
-    name_table_entry_walk(buf, D_80102670[dirIdx].f20);
+    name_table_entry_walk(buf, drive_slot_entries[dirIdx].f20);
     if (buf[0] != 0 && buf[strlen(buf) - 1] != '/') {
-        dir_name_entry_walk(buf, D_80000470);
+        dir_name_entry_walk(buf, dir_tree_entry_name_byte_buffer);
     }
     dir_name_entry_walk(buf, name);
-    dir_name_entry_walk(buf, D_80000470);
+    dir_name_entry_walk(buf, dir_tree_entry_name_byte_buffer);
 
-    dir = D_80102670[dirIdx].image_buf;
-    rem = D_80102670[dirIdx].node_count;
+    dir = drive_slot_entries[dirIdx].image_buf;
+    rem = drive_slot_entries[dirIdx].node_count;
     cur = buf;
     slash = strchr(cur, '/');
     record_name_field_copy(part, cur, slash - cur);
@@ -568,48 +536,48 @@ DirNode_u3 *dir_tree_find_entry_by_name(s32 dirIdx, u8 *name, s32 unused) {
 }
 
 s32 drive_task_ring_stage_by_kind(TaskArg_u4 *arg0) {
-    extern DriveRingSlot_u4 D_80102950[8];
+    extern DriveRingSlot_u4 g_drive_task_ring_slots[8];
 
-    s32 idx = D_80102e34;
+    s32 idx = g_drive_task_ring_tail_idx;
 
-    D_80102e34 = (D_80102e34 + 1) % 8;
-    D_80102e3c--;
-    D_80102950[idx].seq = 0;
-    D_80102950[idx].req = arg0;
-    D_80102950[idx].active = 1;
+    g_drive_task_ring_tail_idx = (g_drive_task_ring_tail_idx + 1) % 8;
+    drive_dispatch_counter--;
+    g_drive_task_ring_slots[idx].seq = 0;
+    g_drive_task_ring_slots[idx].req = arg0;
+    g_drive_task_ring_slots[idx].active = 1;
     switch (arg0->kind) {
     case 0:
-        D_80102950[idx].kind = 0;
+        g_drive_task_ring_slots[idx].kind = 0;
         break;
     case 1:
-        D_80102950[idx].kind = 1;
+        g_drive_task_ring_slots[idx].kind = 1;
         break;
     case 2:
-        D_80102950[idx].kind = 2;
-        D_80102950[idx].flags = 0;
-        D_80102950[idx].buf48 = 0;
+        g_drive_task_ring_slots[idx].kind = 2;
+        g_drive_task_ring_slots[idx].flags = 0;
+        g_drive_task_ring_slots[idx].buf48 = 0;
         break;
     }
     return 1;
 }
 
 s32 drive_handle_slot_allocate(s32 *arg0) {
-    extern DriveHandle_u5 D_801027b0[16];
-    extern DriveRingSlot_u5 D_80102950[8];
+    extern DriveHandle_u5 drive_handle_table[16];
+    extern DriveRingSlot_u5 g_drive_task_ring_slots[8];
 
     s32 i;
     for (i = 0; i < 16; i++) {
-        if (D_801027b0[i].active == 0) {
+        if (drive_handle_table[i].active == 0) {
             break;
         }
     }
-    if (D_801027b0[i].active == 0) {
-        D_801027b0[i].active = 1;
-        D_801027b0[i].file = D_80102950[D_80102e30].req->entry;
-        D_801027b0[i].flags = D_80102950[D_80102e30].req->flags;
-        D_801027b0[i].f8 = 0;
-        D_801027b0[i].slot_idx = D_80102950[D_80102e30].req->drive_idx;
-        D_801027b0[i].f14 = 0;
+    if (drive_handle_table[i].active == 0) {
+        drive_handle_table[i].active = 1;
+        drive_handle_table[i].file = g_drive_task_ring_slots[drive_worker_head_index].req->entry;
+        drive_handle_table[i].flags = g_drive_task_ring_slots[drive_worker_head_index].req->flags;
+        drive_handle_table[i].f8 = 0;
+        drive_handle_table[i].slot_idx = g_drive_task_ring_slots[drive_worker_head_index].req->drive_idx;
+        drive_handle_table[i].f14 = 0;
         *arg0 = i;
     }
     return 1;
@@ -617,19 +585,19 @@ s32 drive_handle_slot_allocate(s32 *arg0) {
 
 s32 inst_rec_table_author_family(s8 *pStatus) {
     extern void inflateInit_(void *, const char *, s32);
-    extern DriveSlot_u6 D_80102670[];
-    extern DriveHandle_u6 D_801027b0[];
-    extern DriveRingSlot_u6 D_80102950[];
+    extern DriveSlot_u6 drive_slot_entries[];
+    extern DriveHandle_u6 drive_handle_table[];
+    extern DriveRingSlot_u6 g_drive_task_ring_slots[];
 
-    DriveRingReq_u6 *req = D_80102950[D_80102e30].req;
+    DriveRingReq_u6 *req = g_drive_task_ring_slots[drive_worker_head_index].req;
     DriveReqPart_u6 *req_part = &req->part;
-    DriveHandle_u6 *handle = &D_801027b0[req->part.handle_idx];
-    DriveRingSlot_u6 *slot = &D_80102950[D_80102e30];
+    DriveHandle_u6 *handle = &drive_handle_table[req->part.handle_idx];
+    DriveRingSlot_u6 *slot = &g_drive_task_ring_slots[drive_worker_head_index];
     *pStatus = 0;
     if (handle->f14 != 0) return 0;
 
     if (handle->file->stored_size == -1 || (handle->file->flags & 4)) {
-        if (D_80102670[handle->slot_idx].read_inhibit != 0) {
+        if (drive_slot_entries[handle->slot_idx].read_inhibit != 0) {
             return 0;
         }
         if (slot->flags & 0x8000) {
@@ -654,7 +622,7 @@ s32 inst_rec_table_author_family(s8 *pStatus) {
             req_part->arg_word += req_part->len - 1;
             req_part->buf += req_part->len - 1;
             slot->dma_slot = drive_dma_read_slot_request(
-                D_80102670[handle->slot_idx].blob_base + handle->file->file_off + req_part->arg_word,
+                drive_slot_entries[handle->slot_idx].blob_base + handle->file->file_off + req_part->arg_word,
                 slot->buf48, 8);
         } else {
             slot->odd_flag = req_part->len & 1;
@@ -662,19 +630,19 @@ s32 inst_rec_table_author_family(s8 *pStatus) {
                 slot->buf48 = heap_alloc(0x10, 9);
                 slot->flags |= 0x8400;
                 slot->dma_slot = drive_dma_read_slot_request(
-                    D_80102670[handle->slot_idx].blob_base + handle->file->file_off + req_part->arg_word,
+                    drive_slot_entries[handle->slot_idx].blob_base + handle->file->file_off + req_part->arg_word,
                     slot->buf48, 8);
             } else {
                 slot->flags |= 0x8000;
                 slot->dma_slot = drive_dma_read_slot_request(
-                    D_80102670[handle->slot_idx].blob_base + handle->file->file_off + req_part->arg_word,
+                    drive_slot_entries[handle->slot_idx].blob_base + handle->file->file_off + req_part->arg_word,
                     req_part->buf, req_part->len - slot->odd_flag);
             }
         }
         return 0;
     }
 
-    if (D_80102670[handle->slot_idx].read_inhibit != 0) {
+    if (drive_slot_entries[handle->slot_idx].read_inhibit != 0) {
         return 0;
     }
 
@@ -682,7 +650,7 @@ s32 inst_rec_table_author_family(s8 *pStatus) {
         s32 odd;
         slot->flags |= 0x4000;
         slot->buf48 = heap_alloc(0x1000, 9);
-        slot->rom_pos = D_80102670[handle->slot_idx].blob_base + handle->file->file_off;
+        slot->rom_pos = drive_slot_entries[handle->slot_idx].blob_base + handle->file->file_off;
         slot->dma_off = 0;
         odd = handle->file->stored_size & 1;
         slot->odd_flag = odd;
@@ -699,7 +667,7 @@ s32 inst_rec_table_author_family(s8 *pStatus) {
         slot->zalloc = NULL;
         slot->zfree = NULL;
         slot->z_opaque = NULL;
-        inflateInit_(&slot->next_in, D_80000474, 0x38);
+        inflateInit_(&slot->next_in, inst_rec_table_author_ptr_value, 0x38);
     }
 
     if (slot->flags & 0x2000) {
@@ -795,8 +763,8 @@ u32 diff = target - out_pos; u32 rem; if (diff > req_len) rem = req_len; else re
 void drive_task_ring_worker_loop(s32 *arg0) {
     extern void *drive_sync_wait_result(s32);
     extern s32 drive_completion_release(s32, s32, DriveReply_u7 *, s32);
-    extern DriveRingSlot_u7 D_80102950[8];
-    extern DriveHandle_u7 D_801027b0[16];
+    extern DriveRingSlot_u7 g_drive_task_ring_slots[8];
+    extern DriveHandle_u7 drive_handle_table[16];
 
     s32 i;
     u8 busy;
@@ -805,14 +773,14 @@ void drive_task_ring_worker_loop(s32 *arg0) {
     u8 read_status;
 
     for (i = 7; i >= 0; i--) {
-        D_80102950[i].active = 0;
+        g_drive_task_ring_slots[i].active = 0;
     }
     busy = 0;
-    D_80102e34 = 0;
-    D_80102e38 = 0;
-    D_80102e40 = 8;
-    D_80102e3c = 8;
-    D_80102e30 = 0;
+    g_drive_task_ring_tail_idx = 0;
+    drive_cmd_slot_index_w = 0;
+    drive_free_slot_count = 8;
+    drive_dispatch_counter = 8;
+    drive_worker_head_index = 0;
 
     while (1) {
         if (!busy) {
@@ -825,7 +793,7 @@ void drive_task_ring_worker_loop(s32 *arg0) {
                 busy = 1;
             }
             {
-                DriveRingSlot_u7 *slot = &D_80102950[D_80102e30];
+                DriveRingSlot_u7 *slot = &g_drive_task_ring_slots[drive_worker_head_index];
                 if (slot->active == 1) {
                     switch (slot->kind) {
                     case 0:
@@ -836,7 +804,7 @@ void drive_task_ring_worker_loop(s32 *arg0) {
                         break;
                     case 1:
                         done = 1;
-                        D_801027b0[slot->req->handle_idx].active = 0;
+                        drive_handle_table[slot->req->handle_idx].active = 0;
                         break;
                     case 2:
                         done = inst_rec_table_author_family(&read_status);
@@ -847,77 +815,77 @@ void drive_task_ring_worker_loop(s32 *arg0) {
                         break;
                     }
                     if ((u8)done == 1) {
-                        drive_completion_release(D_80102944, slot->req->task, slot->req->reply, 1);
-                        D_80102950[D_80102e30].active = 0;
-                        D_80102e30 = (D_80102e30 + 1) % 8;
-                        D_80102e40++;
-                        D_80102e3c++;
+                        drive_completion_release(drive_ring_handle, slot->req->task, slot->req->reply, 1);
+                        g_drive_task_ring_slots[drive_worker_head_index].active = 0;
+                        drive_worker_head_index = (drive_worker_head_index + 1) % 8;
+                        drive_free_slot_count++;
+                        drive_dispatch_counter++;
                     }
-                    if (D_80102950[D_80102e30].active == 0) {
+                    if (g_drive_task_ring_slots[drive_worker_head_index].active == 0) {
                         busy = 0;
                     }
                 }
             }
-            engine_task_yield(D_80102944);
+            engine_task_yield(drive_ring_handle);
         }
     }
 }
 
 u8 spawn_boot_asset_tasks(s32 arg0) {
     extern void osSendMesg(void *, s32, s32);
-    extern OSMesgQueue D_801024b0[8];
-    extern void *D_80102664;
-    extern DriveSlot_u8 D_80102670[4];
-    extern FileHandle D_801027b0[16];
-    extern u32 D_80102930;
-    extern s32 D_80102934;
-    extern void *D_80102940;
-    extern s32 D_80102e44;
+    extern OSMesgQueue spawn_boot_asset_tasks_msgq[8];
+    extern void *drive_dir_table_base;
+    extern DriveSlot_u8 drive_slot_entries[4];
+    extern FileHandle drive_handle_table[16];
+    extern u32 drive_dir_entry_count;
+    extern s32 drive_blob_data_base;
+    extern void *g_drive_cache_arena_base;
+    extern s32 drive_max_chunk_w;
 
     u32 i;
-    D_80102e44 = 0x4000;
+    drive_max_chunk_w = 0x4000;
     for (i = 0; (s32)i < 8; i++) {
-        osCreateMesgQueue(&D_801024b0[i], &D_80102490[i], 1);
+        osCreateMesgQueue(&spawn_boot_asset_tasks_msgq[i], &spawn_boot_asset_tasks_msgq_buf_first[i], 1);
     }
-    osCreateMesgQueue(&D_80102580, &D_80102570, 1);
-    osSendMesg(&D_80102580, 1, 0);
-    osCreatePiManager(0x96, &D_801023b0, &D_80102390, 8);
+    osCreateMesgQueue(&boot_asset_task_msgq, &spawn_boot_asset_tasks_msgq_buf_second, 1);
+    osSendMesg(&boot_asset_task_msgq, 1, 0);
+    osCreatePiManager(0x96, &g_pi_mgr_cmd_queue, &g_pi_mgr_cmd_buf, 8);
     for (i = 3; (s32)i >= 0; i--) {
-        D_80102670[i].active = 0;
+        drive_slot_entries[i].active = 0;
     }
     for (i = 15; (s32)i >= 0; i--) {
-        D_801027b0[i].active = 0;
+        drive_handle_table[i].active = 0;
     }
-    if (D_801018a0->flag31 != 0) {
-        D_8010293c = arg0;
-        D_80102938 = arg0;
+    if (mode_starter_fptr_pp->flag31 != 0) {
+        g_drive_cache_arena_capacity = arg0;
+        g_drive_cache_arena_size = arg0;
         if (arg0 != 0) {
-            D_80102940 = heap_alloc(arg0, 0x81);
+            g_drive_cache_arena_base = heap_alloc(arg0, 0x81);
         }
     } else {
-        D_8010293c = 0;
-        D_80102938 = 0;
-        D_80102940 = NULL;
+        g_drive_cache_arena_capacity = 0;
+        g_drive_cache_arena_size = 0;
+        g_drive_cache_arena_base = NULL;
     }
-    gsys_InitArena(D_80102940, D_80102938);
-    i = (u32)D_00000040;
-    D_80102598 = 0;
-    D_8010259c = 8;
-    D_80102660 = 0;
-    D_80102930 = i >> 5;
-    D_80102664 = heap_alloc(i, 0x81);
-    drive_dma_remainder_chunk_pump(drive_dma_read_slot_request(D_b0131ea0, D_80102664, i));
-    D_80102934 = (s32)D_b0131ee0;
+    gsys_InitArena(g_drive_cache_arena_base, g_drive_cache_arena_size);
+    i = (u32)boot_asset_tasks_byte_buffer;
+    boot_asset_idx = 0;
+    drive_slot_countdown_w = 8;
+    g_drive_dma_busy_flag = 0;
+    drive_dir_entry_count = i >> 5;
+    drive_dir_table_base = heap_alloc(i, 0x81);
+    drive_dma_remainder_chunk_pump(drive_dma_read_slot_request(g_drive_dir_table_rom_addr, drive_dir_table_base, i));
+    drive_blob_data_base = (s32)g_drive_blob_data_rom_addr;
     secondary_task_bootstrap();
-    D_80102944 = engine_task_alloc(8, 0x2000, 0x20, &drive_task_ring_worker_loop);
-    return engine_task_start(D_80102944);
+    drive_ring_handle = engine_task_alloc(8, 0x2000, 0x20, &drive_task_ring_worker_loop);
+    return engine_task_start(drive_ring_handle);
 }
 
 s32 drive_mount_load(u8 *arg0) {
-    extern s32 D_80102930;
-    extern DriveDirEntry_u9 *D_80102664;
-    extern DriveSlot_u9 D_80102670[4];
-    extern u32 D_80102934;
+    extern s32 drive_dir_entry_count;
+    extern DriveDirEntry_u9 *drive_dir_table_base;
+    extern DriveSlot_u9 drive_slot_entries[4];
+    extern u32 drive_blob_data_base;
 
     s32 i;
     s32 slot;
@@ -930,61 +898,61 @@ s32 drive_mount_load(u8 *arg0) {
     u32 base;
     DriveSlot_u9 *ds;
 
-    for (i = 0; i < D_80102930; i++) {
-        if (string_compare_strlen_bound(D_80102664[i].name, arg0) == 0) {
+    for (i = 0; i < drive_dir_entry_count; i++) {
+        if (string_compare_strlen_bound(drive_dir_table_base[i].name, arg0) == 0) {
             break;
         }
     }
-    off = D_80102664[i].blob_off;
+    off = drive_dir_table_base[i].blob_off;
     for (slot = 0; slot < 4; slot++) {
-        if (D_80102670[slot].active == 0) {
+        if (drive_slot_entries[slot].active == 0) {
             break;
         }
     }
     hdr = (u32 *)heap_alloc(8, 9);
-    ds = &D_80102670[slot];
-    if (D_80102664[i].entry_state == 0) {
-        req = drive_dma_read_slot_request(D_80102934 + off, hdr, 8);
+    ds = &drive_slot_entries[slot];
+    if (drive_dir_table_base[i].entry_state == 0) {
+        req = drive_dma_read_slot_request(drive_blob_data_base + off, hdr, 8);
         drive_dma_remainder_chunk_pump(req);
         d_off = hdr[0];
         d_sz = hdr[1] & 0x7FFFFFFF;
         heap_free(hdr);
         ds->image_buf = heap_alloc(d_sz, 9);
         ds->active = 1;
-        ds->blob_base = D_80102934 + off;
+        ds->blob_base = drive_blob_data_base + off;
         ds->f0[0] = 0;
         ds->f20[0] = 0;
         ds->node_count = d_sz >> 5;
         ds->read_inhibit = 0;
-        req = drive_dma_read_slot_request(D_80102934 + off + d_off, ds->image_buf, d_sz);
+        req = drive_dma_read_slot_request(drive_blob_data_base + off + d_off, ds->image_buf, d_sz);
         drive_dma_remainder_chunk_pump(req);
     }
     return slot;
 }
 
 s32 drive_mount_release(s32 arg0) {
-    extern DriveSlot_u10 D_80102670[4];
-    extern FileHandle_u10 D_801027b0[16];
+    extern DriveSlot_u10 drive_slot_entries[4];
+    extern FileHandle_u10 drive_handle_table[16];
 
     u32 j;
     if (arg0 == -1) {
         u32 i;
         for (i = 0; i < 4; i++) {
-            if (D_80102670[i].active == 1) {
+            if (drive_slot_entries[i].active == 1) {
                 for (j = 0; j < 16; j++) {
-                    if (D_801027b0[j].active == 1 && D_801027b0[j].drive == i) {
-                        D_801027b0[j].active = 0;
+                    if (drive_handle_table[j].active == 1 && drive_handle_table[j].drive == i) {
+                        drive_handle_table[j].active = 0;
                     }
                 }
-                heap_free(D_80102670[i].buf);
-                D_80102670[i].active = 0;
+                heap_free(drive_slot_entries[i].buf);
+                drive_slot_entries[i].active = 0;
             }
         }
     } else {
-        DriveSlot_u10 *m = &D_80102670[arg0];
+        DriveSlot_u10 *m = &drive_slot_entries[arg0];
         for (j = 0; j < 16; j++) {
-            if (D_801027b0[j].active == 1 && D_801027b0[j].drive == (u32)arg0) {
-                D_801027b0[j].active = 0;
+            if (drive_handle_table[j].active == 1 && drive_handle_table[j].drive == (u32)arg0) {
+                drive_handle_table[j].active = 0;
             }
         }
         heap_free(m->buf);
@@ -994,12 +962,12 @@ s32 drive_mount_release(s32 arg0) {
 }
 
 static __inline__ void *find_drive_entry_u11(s32 *drive_idx, u8 *name) {
-    extern DriveSlot_u11 D_80102670[4];
+    extern DriveSlot_u11 drive_slot_entries[4];
 
     if (*drive_idx == -1) {
         u32 i;
         for (i = 0; i < 4; i++) {
-            if (D_80102670[i].active) {
+            if (drive_slot_entries[i].active) {
                 void *ent = dir_tree_find_entry_by_name(i, name, 0);
                 if (ent != NULL) {
                     *drive_idx = i;
@@ -1016,7 +984,7 @@ s32 drive_ring_post_open(s32 arg0, DriveReply_u11 *arg1, s32 arg2, u8 *arg3, u16
     extern DriveReply_u11 *drive_sync_wait_result(s32);
     extern s32 drive_completion_release(s32, s32, ResMsg *, s32);
     extern s32 gsys_PutbackMsg(s32, DriveReply_u11 *);
-    extern ResMsg D_80102cf0[];
+    extern ResMsg drive_cmd_stage_records_tbl[];
 
     DriveReply_u11 reply;
     void *ent;
@@ -1027,18 +995,18 @@ s32 drive_ring_post_open(s32 arg0, DriveReply_u11 *arg1, s32 arg2, u8 *arg3, u16
     if (ent == NULL) {
         return 0;
     }
-    idx = D_80102e38;
-    D_80102e38 = (D_80102e38 + 1) % 8;
-    D_80102e40--;
-    (&D_80102cf0[idx])->op = 0x8000;
-    (&D_80102cf0[idx])->task = arg0;
-    (&D_80102cf0[idx])->entry = ent;
-    (&D_80102cf0[idx])->flags = arg4;
-    (&D_80102cf0[idx])->drive_idx = arg2;
+    idx = drive_cmd_slot_index_w;
+    drive_cmd_slot_index_w = (drive_cmd_slot_index_w + 1) % 8;
+    drive_free_slot_count--;
+    (&drive_cmd_stage_records_tbl[idx])->op = 0x8000;
+    (&drive_cmd_stage_records_tbl[idx])->task = arg0;
+    (&drive_cmd_stage_records_tbl[idx])->entry = ent;
+    (&drive_cmd_stage_records_tbl[idx])->flags = arg4;
+    (&drive_cmd_stage_records_tbl[idx])->drive_idx = arg2;
     if (arg1 == NULL) {
-        (&D_80102cf0[idx])->reply = &reply;
+        (&drive_cmd_stage_records_tbl[idx])->reply = &reply;
         reply.status = 0x80FF;
-        drive_completion_release(arg0, D_80102944, &D_80102cf0[idx], 1);
+        drive_completion_release(arg0, drive_ring_handle, &drive_cmd_stage_records_tbl[idx], 1);
         do {
             recv = drive_sync_wait_result(arg0);
             if (recv->status == 0x80FF) {
@@ -1049,8 +1017,8 @@ s32 drive_ring_post_open(s32 arg0, DriveReply_u11 *arg1, s32 arg2, u8 *arg3, u16
         return recv->result;
     }
     arg1->status = 0xFFFF;
-    (&D_80102cf0[idx])->reply = arg1;
-    drive_completion_release(arg0, D_80102944, &D_80102cf0[idx], 1);
+    (&drive_cmd_stage_records_tbl[idx])->reply = arg1;
+    drive_completion_release(arg0, drive_ring_handle, &drive_cmd_stage_records_tbl[idx], 1);
     return -1;
 }
 
@@ -1059,22 +1027,22 @@ s32 gsys_UnloadResource(s32 arg0, s32 arg1)
     extern u16 *drive_sync_wait_result(s32);
     extern s32 drive_completion_release(s32, s32, ResMsg_u12 *, s32);
     extern s32 gsys_PutbackMsg(s32, u16 *);
-    extern ResMsg_u12 D_80102cf0[];
+    extern ResMsg_u12 drive_cmd_stage_records_tbl[];
 
   u16 reply[10];
   ResMsg_u12 *msg;
   u16 *recv;
   s32 idx;
-  idx = D_80102e38;
-  D_80102e38 = (D_80102e38 + 1) % 8;
+  idx = drive_cmd_slot_index_w;
+  drive_cmd_slot_index_w = (drive_cmd_slot_index_w + 1) % 8;
   ;
-  (&D_80102cf0[idx])->type = 0x8001;
-  (&D_80102cf0[idx])->reply = reply;
-  (&D_80102cf0[idx])->task = arg0;
-  (&D_80102cf0[idx])->handle = arg1;
+  (&drive_cmd_stage_records_tbl[idx])->type = 0x8001;
+  (&drive_cmd_stage_records_tbl[idx])->reply = reply;
+  (&drive_cmd_stage_records_tbl[idx])->task = arg0;
+  (&drive_cmd_stage_records_tbl[idx])->handle = arg1;
   reply[0] = 0x80FF;
-  D_80102e40--;
-  drive_completion_release(arg0, D_80102944, &D_80102cf0[idx], 1);
+  drive_free_slot_count--;
+  drive_completion_release(arg0, drive_ring_handle, &drive_cmd_stage_records_tbl[idx], 1);
   do
   {
     recv = drive_sync_wait_result(arg0);
@@ -1089,12 +1057,12 @@ s32 gsys_UnloadResource(s32 arg0, s32 arg1)
 }
 
 static __inline__ DirNode_u13 *find_drive_entry_u13(s32 *drive_idx, u8 *name) {
-    extern DriveSlot_u13 D_80102670[4];
+    extern DriveSlot_u13 drive_slot_entries[4];
 
     if (*drive_idx == -1) {
         u32 i;
         for (i = 0; i < 4; i++) {
-            if (D_80102670[i].active) {
+            if (drive_slot_entries[i].active) {
                 DirNode_u13 *ent = dir_tree_find_entry_by_name(i, name, 0);
                 if (ent != NULL) {
                     *drive_idx = i;
@@ -1108,7 +1076,7 @@ static __inline__ DirNode_u13 *find_drive_entry_u13(s32 *drive_idx, u8 *name) {
 }
 
 u32 drive_entry_stored_size(s32 drive_idx, u8 *name) {
-    extern DriveSlot_u13 D_80102670[4];
+    extern DriveSlot_u13 drive_slot_entries[4];
 
     DirNode_u13 *ent = find_drive_entry_u13(&drive_idx, name);
     u32 pad;
@@ -1116,7 +1084,7 @@ u32 drive_entry_stored_size(s32 drive_idx, u8 *name) {
         return 0;
     }
     pad = 0;
-    if (D_80102670[drive_idx].read_inhibit != 0) {
+    if (drive_slot_entries[drive_idx].read_inhibit != 0) {
         if (ent->stored_size != 0xFFFFFFFFU) {
             pad = ((ent->flags & 0x44) == 0) << 6;
         }
@@ -1131,25 +1099,25 @@ s32 drive_ring_post_read(s32 arg0, u16 *arg1, s32 arg2, s32 arg3, s32 arg4, s32 
     extern u16 *drive_sync_wait_result(s32);
     extern s32 drive_completion_release(s32, s32, ResMsg_u14 *, s32);
     extern s32 gsys_PutbackMsg(s32, u16 *);
-    extern ResMsg_u14 D_80102cf0[];
+    extern ResMsg_u14 drive_cmd_stage_records_tbl[];
 
     u16 reply[10];
     s32 idx;
     u16 *recv;
 
-    idx = D_80102e38;
-    D_80102e38 = (D_80102e38 + 1) % 8;
-    D_80102e40--;
-    (&D_80102cf0[idx])->type = 0x8002;
-    (&D_80102cf0[idx])->task = arg0;
-    (&D_80102cf0[idx])->f18 = arg2;
-    (&D_80102cf0[idx])->f1c = arg3;
-    (&D_80102cf0[idx])->f20 = arg4;
-    (&D_80102cf0[idx])->f24 = arg5;
+    idx = drive_cmd_slot_index_w;
+    drive_cmd_slot_index_w = (drive_cmd_slot_index_w + 1) % 8;
+    drive_free_slot_count--;
+    (&drive_cmd_stage_records_tbl[idx])->type = 0x8002;
+    (&drive_cmd_stage_records_tbl[idx])->task = arg0;
+    (&drive_cmd_stage_records_tbl[idx])->f18 = arg2;
+    (&drive_cmd_stage_records_tbl[idx])->f1c = arg3;
+    (&drive_cmd_stage_records_tbl[idx])->f20 = arg4;
+    (&drive_cmd_stage_records_tbl[idx])->f24 = arg5;
     if (arg1 == NULL) {
-        (&D_80102cf0[idx])->reply = reply;
+        (&drive_cmd_stage_records_tbl[idx])->reply = reply;
         reply[0] = 0x80FF;
-        drive_completion_release(arg0, D_80102944, &D_80102cf0[idx], 1);
+        drive_completion_release(arg0, drive_ring_handle, &drive_cmd_stage_records_tbl[idx], 1);
         do {
             recv = drive_sync_wait_result(arg0);
             if (*recv == 0x80FF) {
@@ -1161,10 +1129,10 @@ s32 drive_ring_post_read(s32 arg0, u16 *arg1, s32 arg2, s32 arg3, s32 arg4, s32 
         return gsys_GetMsgResult(recv);
     }
     {
-        s32 dst = D_80102944;
+        s32 dst = drive_ring_handle;
         *arg1 = 0xFFFF;
-        (&D_80102cf0[idx])->reply = arg1;
-        drive_completion_release(arg0, dst, &D_80102cf0[idx], 1);
+        (&drive_cmd_stage_records_tbl[idx])->reply = arg1;
+        drive_completion_release(arg0, dst, &drive_cmd_stage_records_tbl[idx], 1);
     }
     return 0;
 }
@@ -1181,36 +1149,36 @@ void drive_reset_halt_stub(void) {
 }
 
 s32 gsys_ShutdownResourceManager(void) {
-    extern s32 D_80102940;
+    extern s32 g_drive_cache_arena_base;
 
-    engine_task_destroy(D_80102944);
-    if (D_80102940 != 0) {
-        heap_free(D_80102940);
+    engine_task_destroy(drive_ring_handle);
+    if (g_drive_cache_arena_base != 0) {
+        heap_free(g_drive_cache_arena_base);
     }
     return 1;
 }
 
 s32 drive_mount_set_dir(s32 arg0, u8 *arg1) {
-    extern DriveSlot_u19 D_80102670[];
+    extern DriveSlot_u19 drive_slot_entries[];
 
     if (arg0 == -1) {
         return 0;
     }
     if (arg1 != NULL) {
-        name_table_entry_walk(D_80102670[arg0].name, arg1);
+        name_table_entry_walk(drive_slot_entries[arg0].name, arg1);
     } else {
-        D_80102670[arg0].name[0] = 0;
+        drive_slot_entries[arg0].name[0] = 0;
     }
     return 1;
 }
 
 static __inline__ ResEntry *find_res(u32 *slot, u32 id) {
-    extern Slot80 D_80102670[4];
+    extern Slot80 drive_slot_entries[4];
 
     if (*slot == -1U) {
         u32 i;
         for (i = 0; i < 4; i++) {
-            if (D_80102670[i].active) {
+            if (drive_slot_entries[i].active) {
                 ResEntry *e = dir_tree_find_entry_by_name(i, id, 1);
                 if (e != NULL) {
                     *slot = i;
@@ -1235,12 +1203,12 @@ s32 drive_entry_kind_lookup(u32 arg0, u32 arg1) {
 }
 
 static __inline__ ResEntry *find_res_u21(u32 *slot, u32 id) {
-    extern Slot80 D_80102670[4];
+    extern Slot80 drive_slot_entries[4];
 
     if (*slot == -1U) {
         u32 i;
         for (i = 0; i < 4; i++) {
-            if (D_80102670[i].active) {
+            if (drive_slot_entries[i].active) {
                 ResEntry *e = dir_tree_find_entry_by_name(i, id, 0);
                 if (e != NULL) {
                     *slot = i;
@@ -1355,14 +1323,14 @@ s32 drive_stub_return_zero(void) {
 }
 
 s32 drive_handle_position_compute(s32 arg0) {
-    extern ElemB D_80102670[];
-    extern ElemA D_801027b0[];
+    extern ElemB drive_slot_entries[];
+    extern ElemA drive_handle_table[];
 
-    return D_80102670[D_801027b0[arg0].f10].f44 + *D_801027b0[arg0].f4;
+    return drive_slot_entries[drive_handle_table[arg0].f10].f44 + *drive_handle_table[arg0].f4;
 }
 
 u8 get_drive_dma_busy_flag(void) {
-    return D_80102660;
+    return g_drive_dma_busy_flag;
 }
 
 void drive_worker_set_priority(s32 arg0) {
@@ -1372,5 +1340,5 @@ void drive_worker_set_priority(s32 arg0) {
     if (var_a1 <= 0) {
         var_a1 = 0x20;
     }
-    engine_task_set_priority(D_80102944, var_a1 & 0xFF);
+    engine_task_set_priority(drive_ring_handle, var_a1 & 0xFF);
 }

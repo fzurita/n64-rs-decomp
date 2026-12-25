@@ -1,9 +1,9 @@
 /* Merged Pure-C TU: ovl0/game/craft_thruster_fx_3 (11 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
-extern s32 ovl0_D_800fd2a0;
-extern s32 ovl0_D_800fec30;
-extern s32 ovl0_D_800fec34;
+extern s32 g_barkhesh_init_flag;
+extern s32 g_barkhesh_mission_ended;
+extern s32 g_barkhesh_unused_state;
 extern s32 Script_AddEvent();
 extern void Script_QueueBoxSong(void *, s32);
 extern s32 Script_SetByte7041de();
@@ -22,9 +22,9 @@ void Mission_Barkhesh_OnFinalApproachCue(void);
 s32 Mission_Barkhesh_Init(void) {
     extern f32 Script_SayDelayed(s32, f32);
 
-    ovl0_D_800fec30 = 0;
-    ovl0_D_800fec34 = 0;
-    ovl0_D_800fd2a0 = 1;
+    g_barkhesh_mission_ended = 0;
+    g_barkhesh_unused_state = 0;
+    g_barkhesh_init_flag = 1;
     Script_SayDelayed(0x2F, 2.0f);
     Script_SayDelayed(0x100, 0.0f);
     Script_AddEvent(&Mission_Barkhesh_OnConvoyLoss2, 0, 0, 0xD, 2);
@@ -34,8 +34,8 @@ s32 Mission_Barkhesh_Init(void) {
     Script_AddEvent(&Mission_Barkhesh_OnTurretZoneCue, 0, 0, 0x32, 1);
     Script_AddEvent(&Mission_Barkhesh_OnCanyonAmbushCue, 5, 1, 0, 0);
     Script_AddEvent(&Mission_Barkhesh_OnFinalApproachCue, 0xE, 1, 0, 0);
-    ovl0_D_800fec30 = 0;
-    ovl0_D_800fec34 = 0;
+    g_barkhesh_mission_ended = 0;
+    g_barkhesh_unused_state = 0;
     return 0;
 }
 
@@ -106,15 +106,15 @@ s32 Mission_Barkhesh_Update(void) {
 
     s32 temp_v0;
 
-    if (ovl0_D_800fec30 == 0) {
+    if (g_barkhesh_mission_ended == 0) {
         if (Script_GetCounter(0xD) >= 5) {
             Script_FailMission();
             Script_SayDelayed(0x50, 1.0f);
-            ovl0_D_800fec30 = 1;
+            g_barkhesh_mission_ended = 1;
         }
         temp_v0 = Script_GetFlag(6);
         if (temp_v0 == 1) {
-            ovl0_D_800fec30 = temp_v0;
+            g_barkhesh_mission_ended = temp_v0;
             Script_WinMission();
             Script_SetBonusBit(1);
         }

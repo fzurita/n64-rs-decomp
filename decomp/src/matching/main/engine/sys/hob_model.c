@@ -396,18 +396,18 @@ typedef struct Node_80050f28 {
     s32 unk10;
 } Node_80050f28;
 
-extern u16 D_8012a064;
-extern u16 D_8012a070;
-extern u16 D_8012a0b2;
-extern u16 D_8012a0b4;
-extern u8 D_8012a120;
-extern s32 D_8012a124;
-extern u16 D_8012b030;
-extern s32 D_801288cc;
-extern s16 D_80128c2c;
-extern s32 D_801294f0;
-extern f32 D_80092d80[];
-extern u8 D_80121709;
+extern u16 g_hob_hash_tail_next;
+extern u16 g_hob_hash_free_head;
+extern u16 g_hob_tagged_inst_count;
+extern u16 g_hob_extra_inst_count;
+extern u8 g_hob_inst_free_count;
+extern s32 g_hob_pool_active_count;
+extern u16 g_hob_slot_free_top;
+extern s32 g_data_drive;
+extern s16 g_OpkgType;
+extern s32 g_GameThreadId;
+extern f32 k_hob_default_lod_dist_sq[];
+extern u8 g_InFrontend;
 
 extern void heap_free(void *);
 extern s32 drive_ring_post_open(s32, s32, s32, const void *, s32);
@@ -438,47 +438,47 @@ void hob_mesh_list_set_flags(void *arg0, s32 arg1, s32 arg2);
 
 void hob_model_init(void) {
     extern void *heap_alloc(s32, s32);
-    extern NodeC D_80129bf0[96];
-    extern u16 D_8012a080[25];
-    extern void *D_8012a0b8;
-    extern u8 D_8012a0c0[96];
-    extern u8 D_8012b038[128];
+    extern NodeC g_hob_hash_nodes[96];
+    extern u16 g_hob_hash_buckets[25];
+    extern void *g_hob_inst_pool;
+    extern u8 g_hob_inst_free_stack[96];
+    extern u8 g_hob_slot_free_stack[128];
 
     s32 i;
     u8 *p;
 
     for (i = 0; i < 96; i++) {
-        D_80129bf0[i].next = i + 1;
+        g_hob_hash_nodes[i].next = i + 1;
     }
-    D_8012a064 = 0xFFFF;
+    g_hob_hash_tail_next = 0xFFFF;
     for (i = 0; i < 25; i++) {
-        D_8012a080[i] = 0xFFFF;
+        g_hob_hash_buckets[i] = 0xFFFF;
     }
     for (i = 0; i < 128; i++) {
-        D_8012b038[i] = i + 1;
+        g_hob_slot_free_stack[i] = i + 1;
     }
-    D_8012b030 = 0x7F;
-    D_8012a070 = 0;
-    D_8012a0b4 = 0;
-    D_8012a0b2 = 0;
-    D_8012a0b8 = heap_alloc(0x4380, 0);
+    g_hob_slot_free_top = 0x7F;
+    g_hob_hash_free_head = 0;
+    g_hob_extra_inst_count = 0;
+    g_hob_tagged_inst_count = 0;
+    g_hob_inst_pool = heap_alloc(0x4380, 0);
     i = 95;
-    p = &D_8012a0c0[i];
+    p = &g_hob_inst_free_stack[i];
     do {
         *p-- = i--;
     } while (i >= 0);
     i = 96;
-    D_8012a120 = i;
-    D_8012a124 = 0;
+    g_hob_inst_free_count = i;
+    g_hob_pool_active_count = 0;
 }
 
 void hob_model_load(char *arg0, void *arg1, u16 arg2, u32 arg3) {
     extern void *heap_alloc(s32, s32);
     extern void c_memcpy(void *, void *, s32);
     extern void hob_node_tree_set_flags(HalNode *, u32, s32);
-    extern s32 D_8012946c;
-    extern ModelDirEntry D_80129bf0[];
-    extern u16 D_8012a080[];
+    extern s32 g_RenderFrameCount;
+    extern ModelDirEntry g_hob_hash_nodes[];
+    extern u16 g_hob_hash_buckets[];
 
     u8 file[0x50];
     HobFile *opkg;
@@ -500,7 +500,7 @@ void hob_model_load(char *arg0, void *arg1, u16 arg2, u32 arg3) {
     ModelLodList *list;
 
     table = NULL;
-    type = D_80128c2c;
+    type = g_OpkgType;
     compile = arg2 & 1;
     sprintf(file, "%s_HMT", arg0);
     if (type > 0) {
@@ -512,20 +512,20 @@ void hob_model_load(char *arg0, void *arg1, u16 arg2, u32 arg3) {
             }
         }
         *variant = (u8)(type + '0');
-        if (drive_entry_kind_lookup(D_801288cc, file) != 1) {
+        if (drive_entry_kind_lookup(g_data_drive, file) != 1) {
             sprintf(file, "%s_HMT", arg0);
             type = 0;
         }
     }
 
-    size = drive_entry_stored_size(D_801288cc, file);
+    size = drive_entry_stored_size(g_data_drive, file);
     omat = (HmtFile *)heap_alloc(size, 4);
     if (omat == NULL) {
         omat = (HmtFile *)heap_alloc(size, 0);
     }
-    h = drive_ring_post_open(D_801294f0, 0, D_801288cc, file, 0);
-    drive_ring_post_read(D_801294f0, 0, h, 0, size, omat);
-    gsys_UnloadResource(D_801294f0, h);
+    h = drive_ring_post_open(g_GameThreadId, 0, g_data_drive, file, 0);
+    drive_ring_post_read(g_GameThreadId, 0, h, 0, size, omat);
+    gsys_UnloadResource(g_GameThreadId, h);
 
     if (omat->textures != NULL) {
         table = (TexTable *)((u8 *)omat + (u32)omat->textures);
@@ -572,16 +572,16 @@ void hob_model_load(char *arg0, void *arg1, u16 arg2, u32 arg3) {
     if (type > 0) {
         *variant = (u8)(type + '0');
     }
-    size = drive_entry_stored_size(D_801288cc, file);
+    size = drive_entry_stored_size(g_data_drive, file);
     opkg = (HobFile *)heap_alloc(size, compile ? 4 : 0x10);
     if (opkg == NULL) {
         opkg = (HobFile *)heap_alloc(size, 0x10);
     }
     srcBase = (u8 *)opkg;
     base = (u8 *)opkg;
-    h = drive_ring_post_open(D_801294f0, 0, D_801288cc, file, 0);
-    drive_ring_post_read(D_801294f0, 0, h, 0, size, opkg);
-    gsys_UnloadResource(D_801294f0, h);
+    h = drive_ring_post_open(g_GameThreadId, 0, g_data_drive, file, 0);
+    drive_ring_post_read(g_GameThreadId, 0, h, 0, size, opkg);
+    gsys_UnloadResource(g_GameThreadId, h);
 
     if (compile) {
         fileBlock = opkg;
@@ -597,7 +597,7 @@ void hob_model_load(char *arg0, void *arg1, u16 arg2, u32 arg3) {
 
         opkg->model[i].flags = 1;
         opkg->model[i].refCount = 0;
-        opkg->model[i].blinkFrame = D_8012946c;
+        opkg->model[i].blinkFrame = g_RenderFrameCount;
         opkg->model[i].nodeNames = (u8 *)opkg->model[i].nodeNames + (u32)base;
         names = (ModelNamedObj *)((u8 *)opkg->model[i].names2C + (u32)base);
         opkg->model[i].names2C = names;
@@ -699,15 +699,15 @@ void hob_model_load(char *arg0, void *arg1, u16 arg2, u32 arg3) {
             j += opkg->model[i].name[k];
         }
         j %= 25;
-        k = D_8012a070;
-        D_8012a070 = D_80129bf0[k].next;
-        D_80129bf0[k].next = D_8012a080[j];
-        D_8012a080[j] = k;
-        D_80129bf0[k].def = &opkg->model[i];
+        k = g_hob_hash_free_head;
+        g_hob_hash_free_head = g_hob_hash_nodes[k].next;
+        g_hob_hash_nodes[k].next = g_hob_hash_buckets[j];
+        g_hob_hash_buckets[j] = k;
+        g_hob_hash_nodes[k].def = &opkg->model[i];
         if (i == 0) {
-            D_80129bf0[k].block = opkg;
+            g_hob_hash_nodes[k].block = opkg;
         } else {
-            D_80129bf0[k].block = NULL;
+            g_hob_hash_nodes[k].block = NULL;
         }
     }
 
@@ -718,8 +718,8 @@ void hob_model_load(char *arg0, void *arg1, u16 arg2, u32 arg3) {
 }
 
 static inline s32 lookup(u8 *name) {
-    extern DirEntry_8004e608 D_80129bf0[];
-    extern u16 D_8012a080[25];
+    extern DirEntry_8004e608 g_hob_hash_nodes[];
+    extern u16 g_hob_hash_buckets[25];
 
     s32 sum = 0;
     u8 *p = name;
@@ -727,9 +727,9 @@ static inline s32 lookup(u8 *name) {
     while (*p != 0) {
         sum += *p++;
     }
-    idx = D_8012a080[sum % 25];
+    idx = g_hob_hash_buckets[sum % 25];
     while (idx != 0xFFFF) {
-        u8 *b = D_80129bf0[idx].def->name;
+        u8 *b = g_hob_hash_nodes[idx].def->name;
         s32 i = 0;
         while (name[i] != 0) {
             if (name[i] != b[i]) {
@@ -742,7 +742,7 @@ static inline s32 lookup(u8 *name) {
         if (name[i] == b[i]) {
             break;
         }
-        idx = D_80129bf0[idx].next;
+        idx = g_hob_hash_nodes[idx].next;
     }
     return idx;
 }
@@ -755,10 +755,10 @@ void *hob_inst_create(u8 *arg0) {
     extern void *heap_alloc(s32, s32);
     extern void node_pending_pair_clear(DrawNode *);
     extern void c_memcpy(void *, void *, s32);
-    extern HashEntry D_80129bf0[];
-    extern u16 D_8012a080[25];
-    extern u8 *D_8012a0b8;
-    extern u8 D_8012a0c0[];
+    extern HashEntry g_hob_hash_nodes[];
+    extern u16 g_hob_hash_buckets[25];
+    extern u8 *g_hob_inst_pool;
+    extern u8 g_hob_inst_free_stack[];
 
     u8 *p;
     s32 i;
@@ -775,9 +775,9 @@ void *hob_inst_create(u8 *arg0) {
         }
     }
 
-    idx = D_8012a080[i % 25];
+    idx = g_hob_hash_buckets[i % 25];
     while (idx != 0xFFFF) {
-        u8 *name = D_80129bf0[idx].asset->name;
+        u8 *name = g_hob_hash_nodes[idx].asset->name;
         i = 0;
         while (arg0[i] != 0) {
             if (arg0[i] != name[i]) {
@@ -791,22 +791,22 @@ void *hob_inst_create(u8 *arg0) {
         if (arg0[i] == name[i]) {
             break;
         }
-        idx = D_80129bf0[idx].next;
+        idx = g_hob_hash_nodes[idx].next;
     }
 
     if (idx != 0xFFFF) {
-        ModelAsset *asset = D_80129bf0[idx].asset;
+        ModelAsset *asset = g_hob_hash_nodes[idx].asset;
         ModelTree *tree = asset->tree;
         void **drawSrc = asset->drawTable + 1;
         ModelInst *inst;
         InstNode *nodes;
         DrawNode *draws;
 
-        if ((asset->flags & 1) && D_8012a120 != 0) {
-            u8 freeIdx = --D_8012a120;
-            inst = (ModelInst *)(D_8012a0b8 + D_8012a0c0[freeIdx] * 0xB4);
+        if ((asset->flags & 1) && g_hob_inst_free_count != 0) {
+            u8 freeIdx = --g_hob_inst_free_count;
+            inst = (ModelInst *)(g_hob_inst_pool + g_hob_inst_free_stack[freeIdx] * 0xB4);
             inst->flags = 4;
-            D_8012a124++;
+            g_hob_pool_active_count++;
         } else {
             s32 n = tree->numNodes * 0x4C;
             s32 m = tree->numDraws * 0x5C + 0xC;
@@ -814,8 +814,8 @@ void *hob_inst_create(u8 *arg0) {
             inst->flags = 0;
         }
 
-        D_80129bf0[idx].asset->refCount++;
-        inst->asset = D_80129bf0[idx].asset;
+        g_hob_hash_nodes[idx].asset->refCount++;
+        inst->asset = g_hob_hash_nodes[idx].asset;
         inst->pad4 = 0;
         inst->unkA = 0;
         inst->unkB = 0;
@@ -886,8 +886,8 @@ ModelInst_8004eb9c *hob_inst_create_cloned_mesh(u8 *name) {
     extern void *heap_alloc(u32, s32);
     extern void node_pending_pair_clear(void *);
     extern void c_memcpy(void *, void *, u32);
-    extern DirEntry_8004eb9c D_80129bf0[];
-    extern u16 D_8012a080[25];
+    extern DirEntry_8004eb9c g_hob_hash_nodes[];
+    extern u16 g_hob_hash_buckets[25];
 
     s32 sum = 0;
     u8 *p = name;
@@ -895,9 +895,9 @@ ModelInst_8004eb9c *hob_inst_create_cloned_mesh(u8 *name) {
     while (*p != 0) {
         sum += *p++;
     }
-    e = D_8012a080[sum % 25];
+    e = g_hob_hash_buckets[sum % 25];
     while (e != 0xFFFF) {
-        u8 *b = D_80129bf0[e].def->name;
+        u8 *b = g_hob_hash_nodes[e].def->name;
         s32 i = 0;
         while (name[i] != 0) {
             if (name[i] != b[i]) {
@@ -910,14 +910,14 @@ ModelInst_8004eb9c *hob_inst_create_cloned_mesh(u8 *name) {
         if (name[i] == b[i]) {
             break;
         }
-        e = D_80129bf0[e].next;
+        e = g_hob_hash_nodes[e].next;
     }
     if (e != 0xFFFF) {
-        u8 *src = (u8 *)D_80129bf0[e].def->lod[0]->obj[0];
+        u8 *src = (u8 *)g_hob_hash_nodes[e].def->lod[0]->obj[0];
         ModelInst_8004eb9c *in = heap_alloc(((u32 *)src)[-1] + 0x58, 0);
         HalObj_8004eb9c *obj = &in->obj;
         c_memcpy(obj, src, ((u32 *)src)[-1]);
-        in->def = D_80129bf0[e].def;
+        in->def = g_hob_hash_nodes[e].def;
         in->obj.flags &= ~8;
         in->flags = 0x1001;
         in->lodDist = NULL;
@@ -995,9 +995,9 @@ void hob_inst_tint_vertex_colors(void *arg0, void *arg1) {
 
 void hob_inst_destroy(ModelInst_8004f000 *inst) {
     extern u8 desc_chunk_list_append(HalObj_8004f000 *);
-    extern u8 *D_8012a0b8;
-    extern u8 D_8012a0c0[];
-    extern u8 D_8012b038[];
+    extern u8 *g_hob_inst_pool;
+    extern u8 g_hob_inst_free_stack[];
+    extern u8 g_hob_slot_free_stack[];
 
     ModelDef_8004f000 *def = inst->def;
     if ((inst->flags & 0x1000) == 0) {
@@ -1022,13 +1022,13 @@ void hob_inst_destroy(ModelInst_8004f000 *inst) {
         }
     }
     if (inst->sphereSlot != 0) {
-        D_8012b038[++D_8012b030] = inst->sphereSlot;
+        g_hob_slot_free_stack[++g_hob_slot_free_top] = inst->sphereSlot;
     }
-    if (inst->flags & 0x80) D_8012a0b2--;
-    if (inst->flags & 0x100) D_8012a0b4--;
+    if (inst->flags & 0x80) g_hob_tagged_inst_count--;
+    if (inst->flags & 0x100) g_hob_extra_inst_count--;
     if (inst->flags & 4) {
-        D_8012a0c0[D_8012a120++] = (u8)((u32)((u8 *)inst - D_8012a0b8) / 180U);
-        D_8012a124--;
+        g_hob_inst_free_stack[g_hob_inst_free_count++] = (u8)((u32)((u8 *)inst - g_hob_inst_pool) / 180U);
+        g_hob_pool_active_count--;
     } else if ((inst->flags & 1) == 0 || (inst->flags & 0x1000) != 0) {
         heap_free(inst);
     }
@@ -1056,19 +1056,19 @@ static inline void uncache_def(ModelDef_8004f1dc *def) {
 }
 
 void hob_model_evict_chunks(ModelInst_8004f1dc *arg0) {
-    extern DirEntry_8004f1dc D_80129bf0[];
-    extern u16 D_8012a080[25];
+    extern DirEntry_8004f1dc g_hob_hash_nodes[];
+    extern u16 g_hob_hash_buckets[25];
 
     if (arg0 == NULL) {
         s32 b;
         for (b = 0; b < 25; b++) {
-            s32 e = D_8012a080[b];
+            s32 e = g_hob_hash_buckets[b];
             while (e != 0xFFFF) {
-                ModelDef_8004f1dc *def = D_80129bf0[e].def;
+                ModelDef_8004f1dc *def = g_hob_hash_nodes[e].def;
                 if ((def->flags & 2) == 0) {
                     uncache_def(def);
                 }
-                e = D_80129bf0[e].next;
+                e = g_hob_hash_nodes[e].next;
             }
         }
     } else {
@@ -1077,11 +1077,11 @@ void hob_model_evict_chunks(ModelInst_8004f1dc *arg0) {
 }
 
 ModelDef_8004f3b0 *hob_model_find_simple(u8 *name) {
-    extern DirEntry_8004f3b0 D_80129bf0[];
+    extern DirEntry_8004f3b0 g_hob_hash_nodes[];
 
     s32 e = lookup(name);
     if (e != 0xFFFF) {
-        ModelDef_8004f3b0 *def = D_80129bf0[e].def;
+        ModelDef_8004f3b0 *def = g_hob_hash_nodes[e].def;
         if (def->flags & 1) {
             return def;
         }
@@ -1092,8 +1092,8 @@ ModelDef_8004f3b0 *hob_model_find_simple(u8 *name) {
 s32 Model_Draw(PartNode **arg0, ModelInst_u9 *arg1, void *arg2, f32 arg3) {
     extern u8 frustum_sphere_test(void *, void *, void *, f32, f32 *);
     extern void hob_node_tree_set_flags(s32, s32, s32);
-    extern u32 D_8012946c;
-    extern u8 D_8012b038[];
+    extern u32 g_RenderFrameCount;
+    extern u8 g_hob_slot_free_stack[];
 
     f32 dist;
     ModelDef_u9 *def = arg1->def;
@@ -1101,22 +1101,22 @@ s32 Model_Draw(PartNode **arg0, ModelInst_u9 *arg1, void *arg2, f32 arg3) {
 
     if (arg1->slot != 0) {
         if (!(arg1->flags & 0x20)) {
-            u16 idx = ++D_8012b030;
-            D_8012b038[idx] = arg1->slot;
+            u16 idx = ++g_hob_slot_free_top;
+            g_hob_slot_free_stack[idx] = arg1->slot;
             arg1->slot = 0;
         }
     }
 
-    if (D_80121709 == 0) {
-        if (D_8012946c & 1) {
+    if (g_InFrontend == 0) {
+        if (g_RenderFrameCount & 1) {
             if (!(arg1->flags & 0x80)) {
                 if (!(arg1->flags & 0x180)) {
-                    if (D_8012a0b2 < D_8012a0b4) {
+                    if (g_hob_tagged_inst_count < g_hob_extra_inst_count) {
                         arg1->flags |= 0x80;
-                        D_8012a0b2++;
+                        g_hob_tagged_inst_count++;
                     } else {
                         arg1->flags |= 0x100;
-                        D_8012a0b4++;
+                        g_hob_extra_inst_count++;
                     }
                 }
                 if (frustum_sphere_test(arg0, NULL, arg2, arg3, &dist)) {
@@ -1130,12 +1130,12 @@ s32 Model_Draw(PartNode **arg0, ModelInst_u9 *arg1, void *arg2, f32 arg3) {
         } else {
             if (!(arg1->flags & 0x100)) {
                 if (!(arg1->flags & 0x180)) {
-                    if (D_8012a0b2 < D_8012a0b4) {
+                    if (g_hob_tagged_inst_count < g_hob_extra_inst_count) {
                         arg1->flags |= 0x80;
-                        D_8012a0b2++;
+                        g_hob_tagged_inst_count++;
                     } else {
                         arg1->flags |= 0x100;
-                        D_8012a0b4++;
+                        g_hob_extra_inst_count++;
                     }
                 }
                 if (!frustum_sphere_test(arg0, NULL, arg2, arg3, &dist)) {
@@ -1158,7 +1158,7 @@ s32 Model_Draw(PartNode **arg0, ModelInst_u9 *arg1, void *arg2, f32 arg3) {
         if (def->lods[1] != NULL && lod == 0) {
             f32 *dists = arg1->lodDists;
             if (dists == NULL) {
-                dists = D_80092d80;
+                dists = k_hob_default_lod_dist_sq;
             }
             while (lod < 4) {
                 if (def->lods[lod + 1] == NULL) {
@@ -1220,8 +1220,8 @@ s32 Model_Draw(PartNode **arg0, ModelInst_u9 *arg1, void *arg2, f32 arg3) {
             }
         }
 
-        if ((arg1->flags & 8) && arg1->lod == 0 && def->frame <= D_8012946c) {
-            def->frame = D_8012946c + 1;
+        if ((arg1->flags & 8) && arg1->lod == 0 && def->frame <= g_RenderFrameCount) {
+            def->frame = g_RenderFrameCount + 1;
             def->flags ^= 0x10;
             if (def->flags & 0x10) {
                 hob_node_tree_set_flags(def->tex, 0x120, 0x100000);
@@ -1247,14 +1247,14 @@ s32 Model_Draw(PartNode **arg0, ModelInst_u9 *arg1, void *arg2, f32 arg3) {
 s32 hob_inst_submit_scaled_visible(DrawList *arg0, ModelInst_u10 *arg1, s32 arg2, f32 arg3, f32 arg4) {
     extern u8 frustum_sphere_test(DrawList *, s32, s32, f32, f32 *);
     extern void hob_node_tree_set_flags(s32, s32, s32);
-    extern u32 D_8012946c;
-    extern u8 D_8012b038[];
+    extern u32 g_RenderFrameCount;
+    extern u8 g_hob_slot_free_stack[];
 
     f32 dist;
     ModelDef_u10 *def = arg1->def;
 
     if (arg1->fB != 0 && !(arg1->flags & 0x20)) {
-        D_8012b038[++D_8012b030] = arg1->fB;
+        g_hob_slot_free_stack[++g_hob_slot_free_top] = arg1->fB;
         arg1->fB = 0;
     }
 
@@ -1264,7 +1264,7 @@ s32 hob_inst_submit_scaled_visible(DrawList *arg0, ModelInst_u10 *arg1, s32 arg2
             s32 lod = 0;
 
             if (dists == NULL) {
-                dists = D_80092d80;
+                dists = k_hob_default_lod_dist_sq;
             }
             do {
                 if (def->lods[lod + 1] == NULL || dist < dists[lod]) {
@@ -1323,8 +1323,8 @@ s32 hob_inst_submit_scaled_visible(DrawList *arg0, ModelInst_u10 *arg1, s32 arg2
             }
         }
 
-        if ((arg1->flags & 8) && arg1->lod == 0 && def->f3C <= D_8012946c) {
-            def->f3C = D_8012946c + 1;
+        if ((arg1->flags & 8) && arg1->lod == 0 && def->f3C <= g_RenderFrameCount) {
+            def->f3C = g_RenderFrameCount + 1;
             def->f38 ^= 0x10;
             if (def->f38 & 0x10) {
                 hob_node_tree_set_flags(def->f10, 0x120, 0x100000);
@@ -1646,25 +1646,25 @@ void hob_mesh_scale_vertex_colors(HalObj *arg0, ColorScale *arg1) {
 }
 
 void hob_model_shutdown(void) {
-    extern NodeC D_80129bf0[];
-    extern u16 D_8012a080[25];
+    extern NodeC g_hob_hash_nodes[];
+    extern u16 g_hob_hash_buckets[25];
 
     s32 i;
 
     for (i = 0; i < 25; i++) {
-        s32 id = D_8012a080[i];
+        s32 id = g_hob_hash_buckets[i];
         while (id != 0xFFFF) {
-            NodeC *node = &D_80129bf0[id];
+            NodeC *node = &g_hob_hash_nodes[id];
             u16 next;
             if (node->unk8 != NULL) {
                 heap_free(node->unk8);
             }
             next = node->next;
-            D_8012a080[i] = next;
+            g_hob_hash_buckets[i] = next;
             id = next;
             if (((u32)node << 1) & 1U) {
                 do {
-                    D_8012a080[i] = next;
+                    g_hob_hash_buckets[i] = next;
                 } while (0);
             }
         }
@@ -1978,13 +1978,13 @@ s32 hob_hardpoint_iter_next(void *arg0) {
 }
 
 void hob_inst_release_slot(void *arg0) {
-    extern u8 D_8012b038[];
+    extern u8 g_hob_slot_free_stack[];
 
     s32 temp_v0;
     if ((*(u8 *)((s8 *)arg0 + 0xB) != 0) && !((*(u16 *)((s8 *)arg0 + 8)) & 0x20)) {
-        temp_v0 = D_8012b030 + 1;
-        D_8012b030 = temp_v0;
-        D_8012b038[temp_v0 & 0xFFFF] = *(u8 *)((s8 *)arg0 + 0xB);
+        temp_v0 = g_hob_slot_free_top + 1;
+        g_hob_slot_free_top = temp_v0;
+        g_hob_slot_free_stack[temp_v0 & 0xFFFF] = *(u8 *)((s8 *)arg0 + 0xB);
         *(u8 *)((s8 *)arg0 + 0xB) = 0;
     }
 }

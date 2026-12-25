@@ -86,11 +86,11 @@ typedef struct {
     s32 count;
 } CamState;
 
-extern Vec3f ovl0_D_800fb260;
-extern s32 D_80128c28;
-extern Vp8 D_801298e8;
-extern s32 ovl0_D_800fd328;
-extern s32 D_80121720;
+extern Vec3f k_towUp;
+extern s32 g_HeightCache;
+extern Vp8 g_Viewports;
+extern s32 g_TowCableSerial;
+extern s32 g_GameInfoFlags;
 
 extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
 extern f32 hal_VecNormalize(Vec3f *);
@@ -108,9 +108,9 @@ static const char s_ro_tow_cable[] = "gnrc_stuff/tow_cable";
 static const char s_ro_cable[] = "cable";
 
 void TowCable_UpdateEnd(Target9e660 *arg0) {
-    extern SlotF8 *ovl0_D_800fd2d0;
+    extern SlotF8 *g_TowCableSegments;
 
-    SlotF8 *tbl = ovl0_D_800fd2d0;
+    SlotF8 *tbl = g_TowCableSegments;
     if (tbl[arg0->idx].active != 0) {
         arg0->x = tbl[arg0->idx].f0 + tbl[arg0->idx].f18;
         arg0->y = tbl[arg0->idx].f4 + tbl[arg0->idx].f24;
@@ -135,7 +135,7 @@ static __inline__ void TowCable_SegmentMatrix(TowSegment *seg, Vec3f *d, f32 len
     m->m[2] = d->x;
     m->m[5] = d->y;
     m->m[8] = d->z;
-    hal_VecCross(r, &ovl0_D_800fb260, d);
+    hal_VecCross(r, &k_towUp, d);
     hal_VecNormalize(r);
     m->m[0] = r->x;
     m->m[3] = r->y;
@@ -150,8 +150,8 @@ static __inline__ void TowCable_SegmentMatrix(TowSegment *seg, Vec3f *d, f32 len
 
 void TowCable_Update(Vec3f *hook, LegFrame *legs, f32 dt) {
     extern f32 vec3_length(Vec3f *);
-    extern TowSegment *ovl0_D_800fd2d0;
-    extern TowCable ovl0_D_800fd2d8;
+    extern TowSegment *g_TowCableSegments;
+    extern TowCable g_TowCable;
 
     Vec3f d;
     Vec3f bd;
@@ -159,7 +159,7 @@ void TowCable_Update(Vec3f *hook, LegFrame *legs, f32 dt) {
     Mat3x4 s;
     Vec3f r;
     Vec3f u;
-    TowCable *tc = &ovl0_D_800fd2d8;
+    TowCable *tc = &g_TowCable;
     f32 len;
     s32 i;
     s32 idx;
@@ -179,11 +179,11 @@ void TowCable_Update(Vec3f *hook, LegFrame *legs, f32 dt) {
             d.x /= len;
             d.y /= len;
             d.z /= len;
-            TowCable_SegmentMatrix(&ovl0_D_800fd2d0[0], &d, len, hook, &m, &s, &r, &u);
-            ovl0_D_800fd2d0[0].pos = *hook;
-            ovl0_D_800fd2d0[0].fallSpeed = 0.0f;
-            ovl0_D_800fd2d0[0].settled = 0;
-            ovl0_D_800fd2d0[0].active = 1;
+            TowCable_SegmentMatrix(&g_TowCableSegments[0], &d, len, hook, &m, &s, &r, &u);
+            g_TowCableSegments[0].pos = *hook;
+            g_TowCableSegments[0].fallSpeed = 0.0f;
+            g_TowCableSegments[0].settled = 0;
+            g_TowCableSegments[0].active = 1;
             tc->count = 1;
             tc->state = 2;
         }
@@ -193,27 +193,27 @@ void TowCable_Update(Vec3f *hook, LegFrame *legs, f32 dt) {
         if (tc->hasAnchor != 0) {
             tc->hasAnchor = 0;
         }
-        d.x = ovl0_D_800fd2d0[tc->head].pos.x - hook->x;
-        d.y = ovl0_D_800fd2d0[tc->head].pos.y - hook->y;
-        d.z = ovl0_D_800fd2d0[tc->head].pos.z - hook->z;
+        d.x = g_TowCableSegments[tc->head].pos.x - hook->x;
+        d.y = g_TowCableSegments[tc->head].pos.y - hook->y;
+        d.z = g_TowCableSegments[tc->head].pos.z - hook->z;
         len = vec3_length(&d);
         if (len != 0.0f) {
-            ovl0_D_800fd2d0[tc->head].active = 1;
+            g_TowCableSegments[tc->head].active = 1;
             d.x /= len;
             d.y /= len;
             d.z /= len;
         }
-        if (ovl0_D_800fd2d0[tc->head].active != 0) {
-            TowCable_SegmentMatrix(&ovl0_D_800fd2d0[tc->head], &d, len, hook, &m, &s, &r, &u);
+        if (g_TowCableSegments[tc->head].active != 0) {
+            TowCable_SegmentMatrix(&g_TowCableSegments[tc->head], &d, len, hook, &m, &s, &r, &u);
             if (len >= 0.33f) {
                 tc->head = (tc->head + 1) % 60;
                 if (tc->count < 60) {
                     tc->count++;
                 }
-                ovl0_D_800fd2d0[tc->head].pos = *hook;
-                ovl0_D_800fd2d0[tc->head].fallSpeed = 0.0f;
-                ovl0_D_800fd2d0[tc->head].settled = 0;
-                ovl0_D_800fd2d0[tc->head].active = 0;
+                g_TowCableSegments[tc->head].pos = *hook;
+                g_TowCableSegments[tc->head].fallSpeed = 0.0f;
+                g_TowCableSegments[tc->head].settled = 0;
+                g_TowCableSegments[tc->head].active = 0;
             }
         }
         /* fall through */
@@ -229,13 +229,13 @@ void TowCable_Update(Vec3f *hook, LegFrame *legs, f32 dt) {
                 if (idx < 0) {
                     idx += 60;
                 }
-                if (ovl0_D_800fd2d0[idx].active != 0) {
+                if (g_TowCableSegments[idx].active != 0) {
                     f32 best = 1000.0f;
                     s32 j;
                     for (j = 0; j < 4; j++) {
-                        d.x = legs[j].pos.x - ovl0_D_800fd2d0[idx].pos.x;
-                        d.y = legs[j].pos.y - ovl0_D_800fd2d0[idx].pos.y;
-                        d.z = legs[j].pos.z - ovl0_D_800fd2d0[idx].pos.z;
+                        d.x = legs[j].pos.x - g_TowCableSegments[idx].pos.x;
+                        d.y = legs[j].pos.y - g_TowCableSegments[idx].pos.y;
+                        d.z = legs[j].pos.z - g_TowCableSegments[idx].pos.z;
                         len = vec3_length(&d);
                         if (len < best) {
                             best = len;
@@ -244,9 +244,9 @@ void TowCable_Update(Vec3f *hook, LegFrame *legs, f32 dt) {
                     }
                     if (best > 0.17f) {
                         f32 f = step / best;
-                        ovl0_D_800fd2d0[idx].pos.x += bd.x * f;
-                        ovl0_D_800fd2d0[idx].pos.y += bd.y * f;
-                        ovl0_D_800fd2d0[idx].pos.z += bd.z * f;
+                        g_TowCableSegments[idx].pos.x += bd.x * f;
+                        g_TowCableSegments[idx].pos.y += bd.y * f;
+                        g_TowCableSegments[idx].pos.z += bd.z * f;
                     }
                 }
             }
@@ -263,22 +263,22 @@ void TowCable_Update(Vec3f *hook, LegFrame *legs, f32 dt) {
             if (idx < 0) {
                 idx += 60;
             }
-            seg = (TowSegment *)((s32)(idx * 0xF8) + (s32)ovl0_D_800fd2d0);
+            seg = (TowSegment *)((s32)(idx * 0xF8) + (s32)g_TowCableSegments);
             if (seg->active != 0) {
                 f32 h;
                 seg->pos.y += seg->fallSpeed * dt;
                 seg->fallSpeed += dt * 0.22f;
-                h = World_GetHeight(seg->pos.x, seg->pos.z, &D_80128c28, 0);
+                h = World_GetHeight(seg->pos.x, seg->pos.z, &g_HeightCache, 0);
                 if (h < seg->pos.y) {
-                    ovl0_D_800fd2d0[idx].pos.y = h;
-                    ovl0_D_800fd2d0[idx].settled = 1;
+                    g_TowCableSegments[idx].pos.y = h;
+                    g_TowCableSegments[idx].settled = 1;
                 }
             }
         }
         tc->end.y += tc->endFallSpeed * dt;
         tc->endFallSpeed += dt * 0.22f;
         {
-            f32 h = World_GetHeight(tc->end.x, tc->end.z, &D_80128c28, 0);
+            f32 h = World_GetHeight(tc->end.x, tc->end.z, &g_HeightCache, 0);
             if (h < tc->end.y) {
                 tc->end.y = h;
             }
@@ -298,23 +298,23 @@ void TowCable_Update(Vec3f *hook, LegFrame *legs, f32 dt) {
             if (idx < 0) {
                 idx += 60;
             }
-            if (ovl0_D_800fd2d0[idx].active != 0) {
+            if (g_TowCableSegments[idx].active != 0) {
                 if (i != 0) {
                     s32 prev = (1 - i) + tc->head;
                     if (prev < 0) {
                         prev += 60;
                     }
-                    d.x = ovl0_D_800fd2d0[prev].pos.x - ovl0_D_800fd2d0[idx].pos.x;
-                    d.y = ovl0_D_800fd2d0[prev].pos.y - ovl0_D_800fd2d0[idx].pos.y;
-                    d.z = ovl0_D_800fd2d0[prev].pos.z - ovl0_D_800fd2d0[idx].pos.z;
+                    d.x = g_TowCableSegments[prev].pos.x - g_TowCableSegments[idx].pos.x;
+                    d.y = g_TowCableSegments[prev].pos.y - g_TowCableSegments[idx].pos.y;
+                    d.z = g_TowCableSegments[prev].pos.z - g_TowCableSegments[idx].pos.z;
                 } else {
-                    d.x = tc->end.x - ovl0_D_800fd2d0[idx].pos.x;
-                    d.y = tc->end.y - ovl0_D_800fd2d0[idx].pos.y;
-                    d.z = tc->end.z - ovl0_D_800fd2d0[idx].pos.z;
+                    d.x = tc->end.x - g_TowCableSegments[idx].pos.x;
+                    d.y = tc->end.y - g_TowCableSegments[idx].pos.y;
+                    d.z = tc->end.z - g_TowCableSegments[idx].pos.z;
                 }
-                unsettled |= (ovl0_D_800fd2d0[idx].settled == 0);
+                unsettled |= (g_TowCableSegments[idx].settled == 0);
                 len = hal_VecNormalize(&d);
-                TowCable_SegmentMatrix(&ovl0_D_800fd2d0[idx], &d, len, &ovl0_D_800fd2d0[idx].pos, &m, &s, &r, &u);
+                TowCable_SegmentMatrix(&g_TowCableSegments[idx], &d, len, &g_TowCableSegments[idx].pos, &m, &s, &r, &u);
             }
         }
         if (unsettled == 0 && released) {
@@ -327,10 +327,10 @@ void TowCable_Draw(s32 *arg0) {
     extern void hal_MtxMul(void *, Mat34 *, void *);
     extern void hal_MtxSetScale(Mat34 *, f32, f32, f32);
     extern f32 vec3_length(Vec3 *);
-    extern LinkF8 *ovl0_D_800fd2d0;
-    extern CableState ovl0_D_800fd2d8;
+    extern LinkF8 *g_TowCableSegments;
+    extern CableState g_TowCable;
 
-    CableState *tc = &ovl0_D_800fd2d8;
+    CableState *tc = &g_TowCable;
     s32 i;
     if (tc->active == 0) {
         return;
@@ -340,15 +340,15 @@ void TowCable_Draw(s32 *arg0) {
         if (idx < 0) {
             idx += 0x3C;
         }
-        if (ovl0_D_800fd2d0[idx].active != 0) {
-            LinkF8 *link = &ovl0_D_800fd2d0[idx];
+        if (g_TowCableSegments[idx].active != 0) {
+            LinkF8 *link = &g_TowCableSegments[idx];
             Mat34 mat;
             Vec3 d;
             Vec3 p;
             f32 scale;
-            d.x = link->pos.x - *(f32 *)(D_801298e8.cam + 0x10);
-            d.y = link->pos.y - *(f32 *)(D_801298e8.cam + 0x14);
-            d.z = link->pos.z - *(f32 *)(D_801298e8.cam + 0x18);
+            d.x = link->pos.x - *(f32 *)(g_Viewports.cam + 0x10);
+            d.y = link->pos.y - *(f32 *)(g_Viewports.cam + 0x14);
+            d.z = link->pos.z - *(f32 *)(g_Viewports.cam + 0x18);
             scale = (vec3_length(&d) - 1.2f) * 6.2f;
             if (scale < 1.0f) {
                 scale = 1.0f;
@@ -432,46 +432,46 @@ s32 TowCable_CheckWrap(Vec3f *pos, u8 *state, Corner *corners, f32 max_dist, u8 
 }
 
 void TowCable_Create(void) {
-    extern LinkF8_u4 *ovl0_D_800fd2d0;
+    extern LinkF8_u4 *g_TowCableSegments;
 
     s32 model;
     u32 i;
-    ovl0_D_800fd2d0 = heap_alloc(0x3A20, 0);
+    g_TowCableSegments = heap_alloc(0x3A20, 0);
     hob_model_load(s_ro_tow_cable, 0, 0, 0);
     model = hob_model_find_simple(s_ro_cable);
     for (i = 0; i < 0x3C; i++) {
-        hob_inst_create_simple(model, ovl0_D_800fd2d0[i].sub);
+        hob_inst_create_simple(model, g_TowCableSegments[i].sub);
     }
-    if (!(D_80121720 & 1)) {
-        Model_SetDrawFlags(ovl0_D_800fd2d0[0].sub, 0, 0x30000000, 0);
+    if (!(g_GameInfoFlags & 1)) {
+        Model_SetDrawFlags(g_TowCableSegments[0].sub, 0, 0x30000000, 0);
     }
-    ovl0_D_800fd328 = 0;
+    g_TowCableSerial = 0;
 }
 
 void TowCable_Reset(void) {
-    extern u8 ovl0_D_800fd2d8;
+    extern u8 g_TowCable;
 
-    ovl0_D_800fd2d8 = 0;
+    g_TowCable = 0;
 }
 
 void TowCable_Free(void) {
-    extern TowElem *ovl0_D_800fd2d0;
+    extern TowElem *g_TowCableSegments;
 
     u32 i;
     for (i = 0; i < 0x3C; i++) {
-        hob_inst_destroy(&ovl0_D_800fd2d0[i].f40);
+        hob_inst_destroy(&g_TowCableSegments[i].f40);
     }
-    heap_free(ovl0_D_800fd2d0);
+    heap_free(g_TowCableSegments);
 }
 
 s32 TowCable_GetSerial(void) {
-    return ovl0_D_800fd328;
+    return g_TowCableSerial;
 }
 
 void TowCable_Attach(Mat3x4 *arg0, Vec3f *arg1, u8 *arg2) {
-    extern CamState ovl0_D_800fd2d8;
+    extern CamState g_TowCable;
 
-    CamState *cs = &ovl0_D_800fd2d8;
+    CamState *cs = &g_TowCable;
 
     if (arg1 != NULL) {
         cs->pos = *arg1;
@@ -489,36 +489,36 @@ void TowCable_Attach(Mat3x4 *arg0, Vec3f *arg1, u8 *arg2) {
 }
 
 void TowCable_Release(void) {
-    extern u8 ovl0_D_800fd2d8;
+    extern u8 g_TowCable;
 
-    (*(u8 *)(&ovl0_D_800fd2d8)) = 4;
-    TowCable_UpdateEnd(&ovl0_D_800fd2d8);
-    (*(s32 *)((s8 *)(&ovl0_D_800fd2d8) + (0x4C))) = 0;
+    (*(u8 *)(&g_TowCable)) = 4;
+    TowCable_UpdateEnd(&g_TowCable);
+    (*(s32 *)((s8 *)(&g_TowCable) + (0x4C))) = 0;
 }
 
 void TowCable_Wrap(void) {
-    extern u8 ovl0_D_800fd2d8;
+    extern u8 g_TowCable;
 
-    (*(u8 *)(&ovl0_D_800fd2d8)) = 3;
-    TowCable_UpdateEnd(&ovl0_D_800fd2d8);
-    (*(s32 *)((s8 *)(&ovl0_D_800fd2d8) + (0x4C))) = 0;
+    (*(u8 *)(&g_TowCable)) = 3;
+    TowCable_UpdateEnd(&g_TowCable);
+    (*(s32 *)((s8 *)(&g_TowCable) + (0x4C))) = 0;
 }
 
 void TowCable_CheckTarget(s32 arg0) {
-    extern u8 ovl0_D_800fd2d8;
+    extern u8 g_TowCable;
 
-    if (((*(u8 *)(&ovl0_D_800fd2d8)) == 3) && ((*(s32 *)((s8 *)(&ovl0_D_800fd2d8) + (0x50))) == arg0)) {
-        (*(u8 *)(&ovl0_D_800fd2d8)) = 4;
+    if (((*(u8 *)(&g_TowCable)) == 3) && ((*(s32 *)((s8 *)(&g_TowCable) + (0x50))) == arg0)) {
+        (*(u8 *)(&g_TowCable)) = 4;
     }
 }
 
 s32 TowCable_IsIdle(void) {
-    extern u8 ovl0_D_800fd2d8;
+    extern u8 g_TowCable;
 
     s32 var_a0;
 
     var_a0 = 0;
-    if ((ovl0_D_800fd2d8 == 0) || (ovl0_D_800fd2d8 == 4)) {
+    if ((g_TowCable == 0) || (g_TowCable == 4)) {
         var_a0 = 1;
     }
     return var_a0;

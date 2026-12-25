@@ -74,21 +74,21 @@ typedef struct {
     void *view;
 } DrawMsgArgs;
 
-extern char D_80033ca0[];
-extern char D_80033cb4[];
-extern u32 D_80033cc0[];
-extern char D_80033cd0[];
-extern f32 D_8012b450;
-extern f32 D_8012b454;
-extern f32 D_8012b458;
-extern Spray_800677f0 D_8012b460;
-extern Spray_800677f0 D_8012b490;
-extern Spray_800677f0 D_8012b4c0;
-extern u8 D_8012b4e4;
-extern u8 D_80121733;
-extern f32 D_80127b78;
-extern s32 D_80128c28;
-extern u16 D_8012a144[1];
+extern char k_str_gnrc_wtrspray[];
+extern char k_str_wtrspray[];
+extern u32 k_str_waterwhite_1[];
+extern char k_str_gnrc_wtrspray_anm[];
+extern f32 g_lastDecalTime;
+extern f32 g_sfxNextStrikeTime;
+extern f32 g_sfxNextImpactTime;
+extern Spray_800677f0 g_sfxForceDust;
+extern Spray_800677f0 g_sfxForceUpward;
+extern Spray_800677f0 g_sfxForceSmoke;
+extern u8 g_sfxWaterSpray;
+extern u8 g_ExpansionPakPresent;
+extern f32 g_WaterAmpY;
+extern s32 g_HeightCache;
+extern u16 g_ObjListMisc[1];
 
 extern void heap_free(void *);
 extern void hal_MaterialFree(u16);
@@ -129,39 +129,39 @@ void quad_particle_palettes_init(void) {
     Inst_800677f0 *inst;
     u16 mat, newMat;
     u8 *data;
-    D_8012b450 = 0.0f;
-    D_8012b460.f20 = 0;
-    D_8012b460.fC = 0;
-    D_8012b460.f14 = 0;
-    D_8012b490.f20 = 0;
-    D_8012b490.fC = 0;
-    D_8012b490.f14 = 0;
-    D_8012b4c0.f20 = 0;
-    D_8012b4c0.fC = 0;
-    D_8012b4c0.f14 = 0;
-    D_8012b460.f10 = 2.0f;
-    D_8012b490.f10 = 1.5f;
-    D_8012b4c0.f10 = 0.5f;
-    hob_model_load(D_80033ca0, 0, 0, 0);
-    inst = hob_inst_create(D_80033cb4);
-    mat = hal_MaterialFind(&D_80033cc0);
+    g_lastDecalTime = 0.0f;
+    g_sfxForceDust.f20 = 0;
+    g_sfxForceDust.fC = 0;
+    g_sfxForceDust.f14 = 0;
+    g_sfxForceUpward.f20 = 0;
+    g_sfxForceUpward.fC = 0;
+    g_sfxForceUpward.f14 = 0;
+    g_sfxForceSmoke.f20 = 0;
+    g_sfxForceSmoke.fC = 0;
+    g_sfxForceSmoke.f14 = 0;
+    g_sfxForceDust.f10 = 2.0f;
+    g_sfxForceUpward.f10 = 1.5f;
+    g_sfxForceSmoke.f10 = 0.5f;
+    hob_model_load(k_str_gnrc_wtrspray, 0, 0, 0);
+    inst = hob_inst_create(k_str_wtrspray);
+    mat = hal_MaterialFind(&k_str_waterwhite_1);
     hal_MaterialFree(mat);
-    data = asset_load_file(D_80033cd0);
+    data = asset_load_file(k_str_gnrc_wtrspray_anm);
     desc.f0 = 1;
     desc.fC = 0;
     desc.f10 = 1;
     desc.f4 = 1.0f;
     desc.f8 = 1.0f;
-    __builtin_memcpy(desc.name, D_80033cc0, 13);
+    __builtin_memcpy(desc.name, k_str_waterwhite_1, 13);
     tex_hdr_relocate(data + 4, data + 4);
     newMat = hal_MaterialCreateAuto(&desc, data + 4, 0);
     heap_free(data);
     hob_mesh_replace_material(inst->node->obj, mat, newMat);
     hob_inst_destroy(inst);
-    TexAnim_Play(TexAnim_Load(&D_80033cc0, D_80033cd0), 12.0f, 0);
-    D_8012b4e4 = 1;
-    D_8012b454 = 0.0f;
-    D_8012b458 = 0.0f;
+    TexAnim_Play(TexAnim_Load(&k_str_waterwhite_1, k_str_gnrc_wtrspray_anm), 12.0f, 0);
+    g_sfxWaterSpray = 1;
+    g_sfxNextStrikeTime = 0.0f;
+    g_sfxNextImpactTime = 0.0f;
 }
 
 s32 actor_water_spray_handler(GameObj *obj, u16 msg, void *data) {
@@ -175,7 +175,7 @@ s32 actor_water_spray_handler(GameObj *obj, u16 msg, void *data) {
         SfxSprayParams *p = (SfxSprayParams *)data;
         f32 big;
 
-        if (D_80121733 == 0 && p->parentObj == 0xFFFF && (heap_largest_free_cell_size() < 0x4E20U || coldtbl_record_bytes_total() < 0x7530)) {
+        if (g_ExpansionPakPresent == 0 && p->parentObj == 0xFFFF && (heap_largest_free_cell_size() < 0x4E20U || coldtbl_record_bytes_total() < 0x7530)) {
             water->ref = 0xFFFF;
             water->inst = NULL;
             actor_destroy(obj->id);
@@ -190,10 +190,10 @@ s32 actor_water_spray_handler(GameObj *obj, u16 msg, void *data) {
         water->type = (u8)p->type;
         switch (water->type) {
         case 0:
-            water->inst = hob_inst_create(D_80033cb4);
+            water->inst = hob_inst_create(k_str_wtrspray);
             Model_SetDrawFlags(water->inst, NULL, 0x09010000, 0);
             water->frame = *Obj_GetFrame(water->objId);
-            water->frame.pos.y = World_GetHeight(water->frame.pos.x, water->frame.pos.z, &D_80128c28, NULL);
+            water->frame.pos.y = World_GetHeight(water->frame.pos.x, water->frame.pos.z, &g_HeightCache, NULL);
             water->frame.vel.x = water->frame.vel.y = water->frame.vel.z = 0.0f;
             water->ref = Obj_MakeRef(0xFFFF, water->objId);
             if (water->ref == 0xFFFF) {
@@ -210,7 +210,7 @@ s32 actor_water_spray_handler(GameObj *obj, u16 msg, void *data) {
         case 1:
         case 2:
         case 3:
-            water->inst = hob_inst_create_cloned_mesh(D_80033cb4);
+            water->inst = hob_inst_create_cloned_mesh(k_str_wtrspray);
             Model_SetDrawFlags(water->inst, NULL, 0x09010000, 0);
             water->frame.pos = *p->pos;
             water->frame.fwd.x = 0.0f;
@@ -243,7 +243,7 @@ s32 actor_water_spray_handler(GameObj *obj, u16 msg, void *data) {
             }
             break;
         }
-        actor_list_add(D_8012a144[0], obj);
+        actor_list_add(g_ObjListMisc[0], obj);
         return 1;
     }
     case 2:
@@ -279,8 +279,8 @@ s32 actor_water_spray_handler(GameObj *obj, u16 msg, void *data) {
             water->frame.up.x = 0.0f;
             water->frame.up.y = 1.0f;
             water->frame.up.z = 0.0f;
-            water->frame.pos.y = World_GetHeight(water->frame.pos.x, water->frame.pos.z, &D_80128c28, NULL);
-            water->flag = World_GetSurfaceType(water->frame.pos.x, water->frame.pos.z, &D_80128c28) != 0;
+            water->frame.pos.y = World_GetHeight(water->frame.pos.x, water->frame.pos.z, &g_HeightCache, NULL);
+            water->flag = World_GetSurfaceType(water->frame.pos.x, water->frame.pos.z, &g_HeightCache) != 0;
             if (!water->flag) {
                 water->strength -= 2.0f * dt;
                 if (water->strength <= 0.0f) {
@@ -326,7 +326,7 @@ s32 actor_water_spray_handler(GameObj *obj, u16 msg, void *data) {
                         Vec3f pos;
                         water->flag = 1;
                         pos.x = water->frame.pos.x;
-                        pos.y = water->frame.pos.y - D_80127b78 - 0.05f;
+                        pos.y = water->frame.pos.y - g_WaterAmpY - 0.05f;
                         pos.z = water->frame.pos.z;
                         shockwave_spawn_oriented(&pos, NULL, NULL, 0.01f, water->strength * 0.6f, (1.0f / water->rate) * 2.2f);
                         return 1;

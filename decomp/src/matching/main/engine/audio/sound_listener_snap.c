@@ -12,21 +12,21 @@ typedef double f64;
 #define NULL ((void *)0)
 #endif
 
-extern s32 D_801298ec;
-extern f32 D_8012a6b0;
-extern f32 D_8012a6f8;
+extern s32 g_ViewCamera;
+extern f32 g_listener_prev_pos;
+extern f32 g_listener_pos;
 void sound_listener_snap_to_camera(void) {
     f32 temp_f0;
     f32 temp_f0_2;
     f32 temp_f0_3;
 
-    temp_f0 = (*(f32 *)((s8 *)(D_801298ec) + (0x4C)));
-    (*(f32 *)(&D_8012a6b0)) = temp_f0;
-    (*(f32 *)(&D_8012a6f8)) = temp_f0;
-    temp_f0_2 = (*(f32 *)((s8 *)(D_801298ec) + (0x50)));
-    (*(f32 *)((s8 *)(&D_8012a6b0) + (4))) = temp_f0_2;
-    (*(f32 *)((s8 *)(&D_8012a6f8) + (4))) = temp_f0_2;
-    temp_f0_3 = (*(f32 *)((s8 *)(D_801298ec) + (0x54)));
-    (*(f32 *)((s8 *)(&D_8012a6b0) + (8))) = temp_f0_3;
-    (*(f32 *)((s8 *)(&D_8012a6f8) + (8))) = temp_f0_3;
+    temp_f0 = (*(f32 *)((s8 *)(g_ViewCamera) + (0x4C)));
+    (*(f32 *)(&g_listener_prev_pos)) = temp_f0;
+    (*(f32 *)(&g_listener_pos)) = temp_f0;
+    temp_f0_2 = (*(f32 *)((s8 *)(g_ViewCamera) + (0x50)));
+    (*(f32 *)((s8 *)(&g_listener_prev_pos) + (4))) = temp_f0_2;
+    (*(f32 *)((s8 *)(&g_listener_pos) + (4))) = temp_f0_2;
+    temp_f0_3 = (*(f32 *)((s8 *)(g_ViewCamera) + (0x54)));
+    (*(f32 *)((s8 *)(&g_listener_prev_pos) + (8))) = temp_f0_3;
+    (*(f32 *)((s8 *)(&g_listener_pos) + (8))) = temp_f0_3;
 }

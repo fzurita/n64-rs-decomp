@@ -148,10 +148,10 @@ typedef struct { u8 pad0[0x6C]; s32 unk6C[8]; s32 unk8C; } Sub_8006dd4c;
 typedef struct { u8 pad0[0x68]; Sub_8006dd4c *unk68; s32 unk6C; u8 pad70[0x64]; s32 unkD4[8]; u8 padF4[0x31]; s8 unk125; } Obj_8006dd4c;
 typedef struct { u32 pad; Obj_8006dd4c *obj; } Arg_8006dd4c;
 
-extern u8 D_80121709;
-extern u8 D_80121770;
-extern u16 D_8012a130[];
-extern s32 D_801288b4;
+extern u8 g_InFrontend;
+extern u8 l3d_HideType32;
+extern u16 g_ObjListIds[];
+extern s32 g_Difficulty;
 
 extern void *memcpy(void *, const void *, u32);
 extern void *heap_alloc(s32, s32);
@@ -287,14 +287,14 @@ s32 PowerGen_Handler(GameObj *obj, u16 msg, void *data) {
         pgen->beamSize.x = pgen->scale * 1.8f;
         pgen->beamSize.y = 1.5f;
         pgen->beamSize.z = pgen->scale * 1.8f;
-        pgen->sideNode = actor_list_add(D_8012a130[(a->side == 1) ? 7 : 9], obj);
+        pgen->sideNode = actor_list_add(g_ObjListIds[(a->side == 1) ? 7 : 9], obj);
         if (a->inRadarList != 0) {
-            pgen->radarNode = actor_list_add(D_8012a130[(a->side == 1) ? 13 : 12], obj);
+            pgen->radarNode = actor_list_add(g_ObjListIds[(a->side == 1) ? 13 : 12], obj);
         } else {
             pgen->radarNode = 0xFFFF;
         }
-        pgen->objNode = actor_list_add(D_8012a130[14], obj);
-        pgen->targetNode = actor_list_add(D_8012a130[(a->side == 1) ? 19 : ((a->side == 0) ? 20 : 21)], obj);
+        pgen->objNode = actor_list_add(g_ObjListIds[14], obj);
+        pgen->targetNode = actor_list_add(g_ObjListIds[(a->side == 1) ? 19 : ((a->side == 0) ? 20 : 21)], obj);
         pgen->radius = pgen->inst->def->sphereScale * pgen->scale;
         pgen->middleAngle = 0.0f;
         pgen->bottomAngle = 0.0f;
@@ -310,11 +310,11 @@ s32 PowerGen_Handler(GameObj *obj, u16 msg, void *data) {
         pgen->farTicks = 0;
         pgen->humOn = 1;
         sndAddEmitterEx(pgen->hum, &pgen->body.frame.pos, &pgen->body.vel, 14.0f, 0.6f, 7, 0x13, 1, 0x7F, 0x3C);
-        if (D_80121709 == 0) {
+        if (g_InFrontend == 0) {
             actor_ai_create(&pgen->ai, 0, obj, PowerGen_OnAiReset, 0);
         } else {
             pgen->state = 0;
-            if (D_80121770 != 0) {
+            if (l3d_HideType32 != 0) {
                 for (i = 0; i < 7; i++) {
                     f32 p[12];
                     u8 loc[4];
@@ -343,7 +343,7 @@ s32 PowerGen_Handler(GameObj *obj, u16 msg, void *data) {
             pgen->humOn = 0;
             _sndRemoveEmitter(pgen->hum);
         }
-        if (D_80121709 == 0) {
+        if (g_InFrontend == 0) {
             Ai_OnDestroyed(pgen->ai, pgen->state == 1, pgen->actor, 0, &pgen->actor->evt0);
             actor_ai_destroy(&pgen->ai);
         }
@@ -395,7 +395,7 @@ s32 PowerGen_Handler(GameObj *obj, u16 msg, void *data) {
         if (pgen->glowsType != 0xFF) {
             Sfx_AnimateGlows(&pgen->glowsType, pgen->inst, *(f32 *)data);
         }
-        if (D_80121709 == 0) {
+        if (g_InFrontend == 0) {
             actor_ai_despawn_if_flagged(pgen->ai);
         }
         break;
@@ -459,7 +459,7 @@ s32 PowerGen_Handler(GameObj *obj, u16 msg, void *data) {
         HitMsg *hit = (HitMsg *)data;
         s32 i;
         u8 alive;
-        if (D_80121709 == 0) {
+        if (g_InFrontend == 0) {
             alive = ai_get_hp(pgen->ai) > 0;
         } else {
             alive = 1;
@@ -514,13 +514,13 @@ s32 PowerGen_Handler(GameObj *obj, u16 msg, void *data) {
                             p[11] = 45.0f;
                             p[6] = 3.4f;
                             pgen->flying[1] = SfxObj_Detach(p, obj, "base");
-                            if (D_80121709 == 0) {
+                            if (g_InFrontend == 0) {
                                 actor_list_remove(pgen->targetNode, obj);
                                 actor_list_remove(pgen->sideNode, obj);
                                 if (pgen->radarNode != 0xFFFF) {
                                     actor_list_remove(pgen->radarNode, obj);
                                 }
-                                actor_list_add(D_8012a130[10], obj);
+                                actor_list_add(g_ObjListIds[10], obj);
                                 Actor_ApplyFlags(pgen->actor->evt2, pgen->actor->evt3, pgen->actor->evt0, pgen->actor->evt1, pgen->actor->evt4, pgen->actor->evt5);
                                 Ai_CountMode1(obj);
                                 actor_entry_mark_dead(obj);
@@ -555,7 +555,7 @@ s32 PowerGen_Handler(GameObj *obj, u16 msg, void *data) {
         break;
     }
     case 7:
-        if (D_80121709 == 0) {
+        if (g_InFrontend == 0) {
             Ai_ForwardHit(obj, data);
         }
         break;
@@ -609,7 +609,7 @@ void PowerGen_OnAiReset(Arg_8006dd4c *arg0) {
     s32 i;
     s0->unk125 = 0;
     for (i = 0; i < 8; i++) {
-        s0->unkD4[i] = *(s32 *)((u32)(D_801288b4 * 4) + (u32)(s0->unk68) + 0x6C);
+        s0->unkD4[i] = *(s32 *)((u32)(g_Difficulty * 4) + (u32)(s0->unk68) + 0x6C);
     }
     Ai_InitHealth(s0->unk6C, s0->unk68->unk6C, s0->unk68);
     Ai_SetMode(s0->unk6C, s0->unk68->unk8C);

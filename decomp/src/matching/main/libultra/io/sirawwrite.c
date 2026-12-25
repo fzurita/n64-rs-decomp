@@ -14,11 +14,11 @@ typedef double f64;
 
 extern void __assert();
 extern s32 __osSiDeviceBusy();
-extern s32 D_80000f04;
-extern s32 D_80000f08;
+extern s32 k_sirawwrite_assert_expr;
+extern s32 k_sirawwrite_assert_file;
 s32 __osSiRawWriteIo(s32 arg0, s32 arg1) {
     if (arg0 & 3) {
-        __assert(&D_80000f04, &D_80000f08, 0x34);
+        __assert(&k_sirawwrite_assert_expr, &k_sirawwrite_assert_file, 0x34);
     }
     if (__osSiDeviceBusy() != 0) {
         return -1;

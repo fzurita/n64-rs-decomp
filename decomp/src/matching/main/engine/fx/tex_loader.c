@@ -49,8 +49,8 @@ typedef struct {
     TexHdr_8004ccd8 hdr;
 } TexRes_8004ccd8;
 
-extern s32 D_801288cc;
-extern s32 D_801294f0;
+extern s32 g_data_drive;
+extern s32 g_GameThreadId;
 
 extern void *heap_alloc(s32, s32);
 extern void heap_free(void *);
@@ -92,15 +92,15 @@ u16 *tex_load_pack(char *arg0, char *arg1, u16 *arg2, s32 arg3, s32 arg4) {
     u16 *ids;
     s32 i;
 
-    size = drive_entry_stored_size(D_801288cc, arg0);
+    size = drive_entry_stored_size(g_data_drive, arg0);
     data = (u8 *)heap_alloc(size, 4);
     if (data == NULL) {
         data = (u8 *)heap_alloc(size, 0);
     }
-    size = drive_entry_size_field_select(D_801288cc, arg0);
-    slot = drive_ring_post_open(D_801294f0, 0, D_801288cc, arg0, 0);
-    drive_ring_post_read(D_801294f0, 0, slot, 0, size, data);
-    gsys_UnloadResource(D_801294f0, slot);
+    size = drive_entry_size_field_select(g_data_drive, arg0);
+    slot = drive_ring_post_open(g_GameThreadId, 0, g_data_drive, arg0, 0);
+    drive_ring_post_read(g_GameThreadId, 0, slot, 0, size, data);
+    gsys_UnloadResource(g_GameThreadId, slot);
 
     rec = (BitmapRes *)data;
     off = 0;
@@ -160,11 +160,11 @@ void tex_load_strip_frames(char *arg0, char *arg1, u16 arg2, u16 *arg3, s32 arg4
     s32 rowBytes;
     s32 i;
 
-    length = drive_entry_stored_size(D_801288cc, arg0);
+    length = drive_entry_stored_size(g_data_drive, arg0);
     data = (BitmapRes_u1 *)heap_alloc(length, 0);
-    slot = drive_ring_post_open(D_801294f0, 0, D_801288cc, arg0, 0);
-    drive_ring_post_read(D_801294f0, 0, slot, 0, length, data);
-    gsys_UnloadResource(D_801294f0, slot);
+    slot = drive_ring_post_open(g_GameThreadId, 0, g_data_drive, arg0, 0);
+    drive_ring_post_read(g_GameThreadId, 0, slot, 0, length, data);
+    gsys_UnloadResource(g_GameThreadId, slot);
 
     Bitmap_Fixup(&data->tex, &data->tex);
 

@@ -10,22 +10,22 @@ typedef struct {
     u32 bssSize;
 } OvlLoad;
 
-extern s32 D_8002e520;
-extern u8 D_b0096ce0[];
-extern u8 D_b00fdec0[];
-extern u8 D_b0126660[];
-extern u8 D_800960e0[];
-extern u8 D_800fd2c0[];
-extern u8 D_800be880[];
-extern u8 D_800a1920[];
-extern u8 D_80145d90[];
-extern u8 D_000671e0[];
-extern u8 D_00001b30[];
-extern u8 D_000287a0[];
-extern u8 D_00002f20[];
-extern u8 D_0000b840[];
-extern u8 D_000015b0[];
-extern s32 D_8002e4d0;
+extern s32 g_current_overlay_id;
+extern u8 g_ovl0_rom_start[];
+extern u8 g_ovl1_rom_start[];
+extern u8 g_ovl2_rom_start[];
+extern u8 g_overlay_ram_start[];
+extern u8 g_ovl0_bss_start[];
+extern u8 g_ovl1_bss_start[];
+extern u8 g_ovl2_bss_start[];
+extern u8 g_ovl_region_ram_end[];
+extern u8 g_ovl0_segment_size[];
+extern u8 g_ovl0_bss_size[];
+extern u8 g_ovl1_segment_size[];
+extern u8 g_ovl1_bss_size[];
+extern u8 g_ovl2_segment_size[];
+extern u8 g_ovl2_bss_size[];
+extern s32 g_default_display_cfg;
 
 extern void osInvalICache(void *, s32);
 extern void osWritebackDCacheAll(void);
@@ -34,41 +34,41 @@ extern void overlay_dma_load(OvlLoad *);
 
 void overlay_load_by_id(s32 ovl) {
     OvlLoad desc;
-    if (ovl != D_8002e520) {
+    if (ovl != g_current_overlay_id) {
         switch (ovl) {
             case 0:
-                desc.rom[0] = D_b0096ce0;
-                desc.ram[0] = D_800960e0;
-                desc.size[0] = (u32)D_000671e0;
+                desc.rom[0] = g_ovl0_rom_start;
+                desc.ram[0] = g_overlay_ram_start;
+                desc.size[0] = (u32)g_ovl0_segment_size;
                 desc.count = 1;
-                desc.bss = D_800fd2c0;
-                desc.bssSize = (u32)D_00001b30;
+                desc.bss = g_ovl0_bss_start;
+                desc.bssSize = (u32)g_ovl0_bss_size;
                 break;
             case 1:
-                desc.rom[0] = D_b00fdec0;
-                desc.ram[0] = D_800960e0;
-                desc.size[0] = (u32)D_000287a0;
+                desc.rom[0] = g_ovl1_rom_start;
+                desc.ram[0] = g_overlay_ram_start;
+                desc.size[0] = (u32)g_ovl1_segment_size;
                 desc.count = 1;
-                desc.bss = D_800be880;
-                desc.bssSize = (u32)D_00002f20;
+                desc.bss = g_ovl1_bss_start;
+                desc.bssSize = (u32)g_ovl1_bss_size;
                 break;
             case 2:
-                desc.rom[0] = D_b0126660;
-                desc.ram[0] = D_800960e0;
-                desc.size[0] = (u32)D_0000b840;
+                desc.rom[0] = g_ovl2_rom_start;
+                desc.ram[0] = g_overlay_ram_start;
+                desc.size[0] = (u32)g_ovl2_segment_size;
                 desc.count = 1;
-                desc.bss = D_800a1920;
-                desc.bssSize = (u32)D_000015b0;
+                desc.bss = g_ovl2_bss_start;
+                desc.bssSize = (u32)g_ovl2_bss_size;
                 break;
         }
-        osInvalICache(D_800960e0, D_80145d90 - D_800960e0);
+        osInvalICache(g_overlay_ram_start, g_ovl_region_ram_end - g_overlay_ram_start);
         osWritebackDCacheAll();
-        osInvalDCache(D_800960e0, D_80145d90 - D_800960e0);
+        osInvalDCache(g_overlay_ram_start, g_ovl_region_ram_end - g_overlay_ram_start);
         overlay_dma_load(&desc);
-        D_8002e520 = ovl;
+        g_current_overlay_id = ovl;
     }
 }
 
 s32 *display_mode_latch_ff_screen_cfg_ptr_getter(void) {
-    return &D_8002e4d0;
+    return &g_default_display_cfg;
 }

@@ -856,75 +856,75 @@ typedef struct {
     Layer *layer;
 } Backdrop_u54;
 
-extern u8 ovl2_D_800a1990;
-extern void *ovl2_D_800a1adc;
-extern u8 ovl2_D_800a1af4;
-extern u8 ovl2_D_800a1afc;
-extern u8 ovl2_D_800a1afd;
-extern u8 ovl2_D_800a1afe;
-extern u8 ovl2_D_800a1aff;
-extern u16 ovl2_D_800a1b02;
-extern u16 ovl2_D_800a1b04;
-extern s32 ovl2_D_800a1b08;
-extern f32 ovl2_D_800a1b0c;
-extern u8 ovl2_D_800a2918[];
-extern u8 D_80121708;
-extern u8 D_80121709;
-extern u8 D_80121770;
-extern f32 D_80121774;
-extern s32 D_801288b4;
-extern s32 D_8012946c;
-extern u16 D_8012a130[];
-extern const char *ovl2_D_800a0690[];
-extern u16 ovl2_D_800a1b00;
-extern u16 ovl2_D_800a18ec[];
-extern void *ovl2_D_800a1ae4;
-extern void *ovl2_D_800a1ae8;
-extern void *ovl2_D_800a1aec;
-extern void *ovl2_D_800a1af0;
-extern u8 D_80121732;
-extern u16 D_80121772;
-extern f32 D_80127b7c;
-extern f32 D_80127b8c;
-extern s32 ovl2_D_800a19c0[];
-extern HalObject ovl2_D_800a1a30;
-extern Vec3 ovl2_D_800a1920;
-extern u16 ovl2_D_800a1994;
-extern u16 ovl2_D_800a1996;
-extern CsCamObj ovl2_D_800a28f0;
-extern CsCamObj *D_801298ec;
-extern Vec3 ovl2_D_800a1930;
-extern f32 ovl2_D_800a1b10;
-extern void *ovl2_D_800a1b20[0x20];
-extern u32 D_80121728;
-extern u8 ovl2_D_800a19a4[];
-extern u32 ovl2_D_800a069c;
-extern u16 ovl2_D_800a069e;
-extern u16 ovl2_D_800a06c8[];
-extern u8 ovl2_D_800a2a10;
-extern u32 ovl2_D_800a2e80[];
-extern u32 ovl2_D_800a2ec0;
-extern u32 ovl2_D_800a2ec4;
-extern s32 D_801294f0;
-extern MemCfg ovl2_D_800a170c[][20];
-extern u16 ovl2_D_800a1992;
-extern u16 ovl2_D_800a1998;
-extern s32 D_801288cc;
-extern u16 D_8012a14c;
-extern SparkForce ovl2_D_800a2ad0;
-extern u32 *D_801217d4;
-extern u16 *D_801217d8;
-extern u16 D_8012a440[];
-extern u32 D_80129468;
-extern u32 D_801294f8;
-extern f32 ovl2_D_800a06a0[][3];
-extern u8 ovl2_D_800a1b14[4];
-extern u16 ovl2_D_800a2b00[0x40];
-extern Vec3 ovl2_D_800a2b80[0x40];
-extern u8 ovl2_D_800a06c4;
-extern s32 D_8002e514;
-extern u8 ovl2_D_800a1918;
-extern f32 ovl2_D_800a2ec8;
+extern u8 g_CsBlankFrames;
+extern void *g_CsFadePool;
+extern u8 g_CsShowYWing;
+extern u8 g_CsEndAsked;
+extern u8 g_CsSkipListHead;
+extern u8 g_CsMedalTier;
+extern u8 g_CsBuildingHits;
+extern u16 g_CsLinearKeys;
+extern u16 g_CsTurretsBreak;
+extern s32 g_CsFrame;
+extern f32 g_CutsceneTime;
+extern u8 g_CsCamMtxBuf[];
+extern u8 g_MedalCutscene;
+extern u8 g_InFrontend;
+extern u8 l3d_HideType32;
+extern f32 g_MissionTime;
+extern s32 g_Difficulty;
+extern s32 g_RenderFrameCount;
+extern u16 g_ObjListIds[];
+extern const char *k_CsScriptSuffixes[];
+extern u16 g_CsEventIdx;
+extern u16 k_CsMaxTiles[];
+extern void *g_CsFactorBackdrop;
+extern void *g_CsFactor5Backdrop;
+extern void *g_CsNintendoBackdrop;
+extern void *g_CsLogoBackdrop;
+extern u8 g_SpeechVolume;
+extern u16 world_node_id;
+extern f32 g_WorldFogScale;
+extern f32 g_WorldFogBase;
+extern s32 g_CsClearRects[];
+extern HalObject g_CsOverlayObj;
+extern Vec3 g_CsCamPos;
+extern u16 g_CsPicHeight;
+extern u16 g_CsFullHeight;
+extern CsCamObj g_CsCamObj;
+extern CsCamObj *g_ViewCamera;
+extern Vec3 g_CsAttachPos;
+extern f32 g_CsScaleExtra;
+extern void *g_CsAnimData[0x20];
+extern u32 g_GameProgressFlags;
+extern u8 g_CsDrawListSecond[];
+extern u32 g_CsMusicFade;
+extern u16 g_CsMusicFadeLo;
+extern u16 k_CsFxIdTable[];
+extern u8 g_CsMusicVolume;
+extern u32 g_CsSongIds[];
+extern u32 g_CsNumGroups;
+extern u32 g_CsNumSongs;
+extern s32 g_GameThreadId;
+extern MemCfg k_CsMemCfgTable[][20];
+extern u16 g_CsWidth;
+extern u16 g_CsBarHeight;
+extern s32 g_data_drive;
+extern u16 g_ObjListSolid;
+extern SparkForce g_CsSparkForce;
+extern u32 *particle_colors;
+extern u16 *g_ParticleSprites;
+extern u16 g_explo_texmat_ids[];
+extern u32 g_HalRenderEnableMask;
+extern u32 g_HalRenderDisableMask;
+extern f32 k_CsMedalTint[][3];
+extern u8 g_CsMedalColour[4];
+extern u16 g_CsProjCache[0x40];
+extern Vec3 g_CsProjNorms[0x40];
+extern u8 g_CutsceneFadeCount;
+extern s32 g_render_opt_flags;
+extern u8 g_CutsceneFadeFull;
+extern f32 g_CutsceneFadeRate;
 
 extern void pad_records_pump(void);
 extern void ring_cursor_zeroer(void);
@@ -1110,11 +1110,11 @@ f32 Cutscene_GetFadeProgress(void);
 void FettMain_FruteLoop(u16 level, u8 type, u8 flag) {
     extern void actor_send_msg(u16, s32, f32 *);
     extern void sndVolume(s32, s32, s32);
-    extern void *ovl2_D_800a19a0[4];
-    extern CsScript *ovl2_D_800a28e4;
-    extern void *ovl2_D_800a29e8;
-    extern GameInfo D_80121710;
-    extern u32 D_80121740;
+    extern void *g_CsDrawLists[4];
+    extern CsScript *g_CsScript;
+    extern void *g_CsLastInst;
+    extern GameInfo g_GameInfo;
+    extern u32 g_CurrentLevelId;
 
     HalView view;
     f32 msgDt;
@@ -1130,54 +1130,54 @@ void FettMain_FruteLoop(u16 level, u8 type, u8 flag) {
     if (!Cutscene_IsPlayable((u8)level, type)) {
         return;
     }
-    wasEnhanced = D_80121710.flags & 1;
-    savedMaster = D_80121710.volume[0];
-    savedMusic = D_80121710.volume[1];
-    savedSpeech = D_80121710.volume[2];
-    if (type == 2 || (D_80121710.flags & 0x20)) {
-        D_80121710.volume[0] = 0x7F;
-        D_80121710.volume[1] = 0x7F;
-        D_80121710.volume[2] = 0x7F;
-        if (D_80121710.expansionPak != 0) {
-            D_80121710.flags |= 1;
+    wasEnhanced = g_GameInfo.flags & 1;
+    savedMaster = g_GameInfo.volume[0];
+    savedMusic = g_GameInfo.volume[1];
+    savedSpeech = g_GameInfo.volume[2];
+    if (type == 2 || (g_GameInfo.flags & 0x20)) {
+        g_GameInfo.volume[0] = 0x7F;
+        g_GameInfo.volume[1] = 0x7F;
+        g_GameInfo.volume[2] = 0x7F;
+        if (g_GameInfo.expansionPak != 0) {
+            g_GameInfo.flags |= 1;
         }
         audio_options_apply();
     }
-    D_80121710.level = (u8)(D_80121740 = level);
-    D_801288b4 = 0;
-    ovl2_D_800a1b02 = 0;
-    ovl2_D_800a1b0c = 0.0f;
-    ovl2_D_800a1aff = 0;
-    D_8012946c = 0;
-    ovl2_D_800a1990 = 3;
-    D_80121709 = 1;
-    D_80121770 = (type == 1);
-    D_80121708 = (type == 2 && level == 3);
-    ovl2_D_800a1afc = 0;
-    ovl2_D_800a1b04 = 0;
-    ovl2_D_800a1af4 = 0;
-    ovl2_D_800a1afd = 0;
-    D_80121774 = 0.0f;
+    g_GameInfo.level = (u8)(g_CurrentLevelId = level);
+    g_Difficulty = 0;
+    g_CsLinearKeys = 0;
+    g_CutsceneTime = 0.0f;
+    g_CsBuildingHits = 0;
+    g_RenderFrameCount = 0;
+    g_CsBlankFrames = 3;
+    g_InFrontend = 1;
+    l3d_HideType32 = (type == 1);
+    g_MedalCutscene = (type == 2 && level == 3);
+    g_CsEndAsked = 0;
+    g_CsTurretsBreak = 0;
+    g_CsShowYWing = 0;
+    g_CsSkipListHead = 0;
+    g_MissionTime = 0.0f;
     Cutscene_InitDisplay(&view, (u8)level, type);
     FloatBits(level, type);
     Cutscene_CreateObject((u8)level, type);
-    ovl2_D_800a28e4 = Cutscene_LoadScript((u8)level, type);
+    g_CsScript = Cutscene_LoadScript((u8)level, type);
     Cutscene_ClearSlots();
     Cutscene_ClearMissiles();
     speed = 1.0f;
     t = 0.0f;
-    ovl2_D_800a1b08 = 0;
+    g_CsFrame = 0;
     for (cam = 0; cam < 6; cam++) {
-        if (ovl2_D_800a28e4->cameras[cam].pos[0] != 0) {
+        if (g_CsScript->cameras[cam].pos[0] != 0) {
             break;
         }
     }
     view.root = NULL;
     for (k = 0; k < 4; k++) {
-        ovl2_D_800a19a0[k] = NULL;
+        g_CsDrawLists[k] = NULL;
     }
-    ovl2_D_800a29e8 = Cutscene_CreateInstance(&view, ovl2_D_800a28e4, (u8)cam, ovl2_D_800a2918, 0.0f);
-    Cutscene_UpdateListener(ovl2_D_800a28e4, ovl2_D_800a2918);
+    g_CsLastInst = Cutscene_CreateInstance(&view, g_CsScript, (u8)cam, g_CsCamMtxBuf, 0.0f);
+    Cutscene_UpdateListener(g_CsScript, g_CsCamMtxBuf);
 
     for (;;) {
         f32 dt = Cutscene_GetFrameTime();
@@ -1186,53 +1186,53 @@ void FettMain_FruteLoop(u16 level, u8 type, u8 flag) {
 
         pad_records_pump();
         pad_button_states_update();
-        ovl2_D_800a1b0c += dt;
-        D_80121774 += dt;
-        if (Cutscene_FadeUpdate(ovl2_D_800a1adc, &view, dt)) {
+        g_CutsceneTime += dt;
+        g_MissionTime += dt;
+        if (Cutscene_FadeUpdate(g_CsFadePool, &view, dt)) {
             break;
         }
         fade = Cutscene_GetFadeProgress();
         if (fade != 1.0f) {
             speech_set_volume_scale(fade);
         }
-        t += (dt * speed) / ovl2_D_800a28e4->seconds;
+        t += (dt * speed) / g_CsScript->seconds;
         t = (t < 0.99995f) ? t : 0.99995f;
-        ovl2_D_800a1b08 = (s32)(t * ovl2_D_800a28e4->fps * ovl2_D_800a28e4->seconds);
+        g_CsFrame = (s32)(t * g_CsScript->fps * g_CsScript->seconds);
 
         if (type != 2) {
-            if (D_80121710.flags & 0x20) {
+            if (g_GameInfo.flags & 0x20) {
                 skip = 1;
             } else {
                 skip = save_unlock_flag_get((u8)(level + (type == 0 ? 6 : 0x16)));
             }
         } else if (level == 0x13) {
-            skip = (ovl2_D_800a1b08 < 0x5F) ? 0 : save_unlock_flag_get(0);
+            skip = (g_CsFrame < 0x5F) ? 0 : save_unlock_flag_get(0);
         } else {
             skip = 0;
         }
-        if (D_80121708 != 0) {
-            switch (ovl2_D_800a1afe) {
+        if (g_MedalCutscene != 0) {
+            switch (g_CsMedalTier) {
             case 0:
-                if (ovl2_D_800a1b08 >= 0x222) {
-                    ovl2_D_800a1afc = 1;
+                if (g_CsFrame >= 0x222) {
+                    g_CsEndAsked = 1;
                 }
                 break;
             case 1:
-                if (ovl2_D_800a1b08 >= 0x222) {
-                    ovl2_D_800a1afc = 1;
+                if (g_CsFrame >= 0x222) {
+                    g_CsEndAsked = 1;
                 }
                 break;
             case 2:
-                if (ovl2_D_800a1b08 >= 0x47F) {
-                    ovl2_D_800a1afc = 1;
+                if (g_CsFrame >= 0x47F) {
+                    g_CsEndAsked = 1;
                 }
                 break;
             }
         }
-        if (D_80121710.flags & 0x400) {
+        if (g_GameInfo.flags & 0x400) {
             skip = 1;
         }
-        if (D_80121710.flags & 0x20) {
+        if (g_GameInfo.flags & 0x20) {
             skip = 1;
         }
         {
@@ -1241,51 +1241,51 @@ void FettMain_FruteLoop(u16 level, u8 type, u8 flag) {
                 pressed = (Input_GetMenuKeys(flag) & 0x9000) != 0;
             }
             skip = pressed;
-            if (((D_80121710.flags & 0x400) || (D_80121710.flags & 0x20)) && skip) {
-                D_80121710.flags |= 0x800;
+            if (((g_GameInfo.flags & 0x400) || (g_GameInfo.flags & 0x20)) && skip) {
+                g_GameInfo.flags |= 0x800;
             }
-            skip = (skip || ovl2_D_800a1afc != 0);
+            skip = (skip || g_CsEndAsked != 0);
         }
-        if ((u32)ovl2_D_800a1b08 >= ovl2_D_800a28e4->numFrames - 0xA || skip) {
+        if ((u32)g_CsFrame >= g_CsScript->numFrames - 0xA || skip) {
             if (!Cutscene_FadeIsActive()) {
-                Cutscene_FadeBegin(ovl2_D_800a1adc, &view, D_80121708 ? 6.0f : 16.0f);
-                sndVolume(0, D_80121708 ? 0x546 : 0x12C, 0xFD);
+                Cutscene_FadeBegin(g_CsFadePool, &view, g_MedalCutscene ? 6.0f : 16.0f);
+                sndVolume(0, g_MedalCutscene ? 0x546 : 0x12C, 0xFD);
                 sndVolume(0, 0x12C, 0xFE);
             }
         }
         dc0_retry_wait();
-        cam = Cutscene_ProcessEvent(ovl2_D_800a28e4, ovl2_D_800a1b08, (u8)cam, t, 0);
-        ovl2_D_800a29e8 = Cutscene_CreateInstance(&view, ovl2_D_800a28e4, (u8)cam, ovl2_D_800a2918, t);
-        Cutscene_InitNodeMatrices(&view, ovl2_D_800a2918);
-        Cutscene_UpdateTracks(&view, ovl2_D_800a28e4, t, dt);
+        cam = Cutscene_ProcessEvent(g_CsScript, g_CsFrame, (u8)cam, t, 0);
+        g_CsLastInst = Cutscene_CreateInstance(&view, g_CsScript, (u8)cam, g_CsCamMtxBuf, t);
+        Cutscene_InitNodeMatrices(&view, g_CsCamMtxBuf);
+        Cutscene_UpdateTracks(&view, g_CsScript, t, dt);
         Cutscene_UpdateWingRot(t);
         Cutscene_UpdateMissiles(&view, dt);
-        Cutscene_ComputeBounds(ovl2_D_800a28e4, dt);
+        Cutscene_ComputeBounds(g_CsScript, dt);
         msgDt = dt;
-        actor_send_msg(D_8012a130[6], 3, &msgDt);
-        actor_send_msg(D_8012a130[8], 3, &msgDt);
-        actor_send_msg(D_8012a130[10], 3, &msgDt);
-        actor_send_msg(D_8012a130[3], 3, &msgDt);
-        actor_send_msg(D_8012a130[4], 3, &msgDt);
-        actor_send_msg(D_8012a130[7], 3, &msgDt);
-        actor_send_msg(D_8012a130[27], 3, &msgDt);
+        actor_send_msg(g_ObjListIds[6], 3, &msgDt);
+        actor_send_msg(g_ObjListIds[8], 3, &msgDt);
+        actor_send_msg(g_ObjListIds[10], 3, &msgDt);
+        actor_send_msg(g_ObjListIds[3], 3, &msgDt);
+        actor_send_msg(g_ObjListIds[4], 3, &msgDt);
+        actor_send_msg(g_ObjListIds[7], 3, &msgDt);
+        actor_send_msg(g_ObjListIds[27], 3, &msgDt);
         Water_Update(dt);
         TexAnim_Tick(dt);
         World_UpdateTexAnims(dt);
         if (type == 2) {
             if (level != 3) {
                 if (level == 0x13) {
-                    speed = Cutscene_SetFovA(ovl2_D_800a1b08);
+                    speed = Cutscene_SetFovA(g_CsFrame);
                 }
             } else {
-                Cutscene_SetFovB(ovl2_D_800a1b08, dt);
+                Cutscene_SetFovB(g_CsFrame, dt);
             }
         }
-        L3d_UpdateTriggersAt(ovl2_D_800a29e8);
+        L3d_UpdateTriggersAt(g_CsLastInst);
         Cutscene_SendDrawMessages(&view, (u8)level);
         speech_update(dt);
         Subtitles_Update(dt);
-        Cutscene_UpdateSound3D(ovl2_D_800a28e4, ovl2_D_800a2918, dt);
+        Cutscene_UpdateSound3D(g_CsScript, g_CsCamMtxBuf, dt);
         ring_cursor_zeroer();
         Cutscene_RenderView(&view, (u8)level);
         dl_frame_seal();
@@ -1293,28 +1293,28 @@ void FettMain_FruteLoop(u16 level, u8 type, u8 flag) {
     }
 
     present_barrier_and_frame_record_drain();
-    Cutscene_FadeEnd(ovl2_D_800a1adc, &view);
+    Cutscene_FadeEnd(g_CsFadePool, &view);
     sound_bank_shutdown();
-    Cutscene_NoOp2(ovl2_D_800a28e4);
+    Cutscene_NoOp2(g_CsScript);
     Cutscene_ShutdownWorld();
     Cutscene_ReleaseResources();
-    if (type == 2 || (D_80121710.flags & 0x20)) {
-        D_80121710.volume[0] = savedMaster;
-        D_80121710.volume[1] = savedMusic;
-        D_80121710.volume[2] = savedSpeech;
+    if (type == 2 || (g_GameInfo.flags & 0x20)) {
+        g_GameInfo.volume[0] = savedMaster;
+        g_GameInfo.volume[1] = savedMusic;
+        g_GameInfo.volume[2] = savedSpeech;
         audio_options_apply();
-        D_80121710.flags &= ~1;
+        g_GameInfo.flags &= ~1;
         if (wasEnhanced != 0) {
-            D_80121710.flags |= 1;
+            g_GameInfo.flags |= 1;
         }
     }
-    D_80121709 = 0;
-    D_80121770 = 0;
-    D_80121708 = 0;
+    g_InFrontend = 0;
+    l3d_HideType32 = 0;
+    g_MedalCutscene = 0;
     if (type == 2 && level == 0x13) {
         save_unlock_flag_set(0);
     }
-    if (!(D_80121710.flags & 0x20) && type != 2) {
+    if (!(g_GameInfo.flags & 0x20) && type != 2) {
         save_unlock_flag_set((u8)(level + (type == 0 ? 6 : 0x16)));
     }
     ovl_heap_region_disable();
@@ -1329,41 +1329,41 @@ CsScript_u1 *Cutscene_LoadScript(u8 level, u8 type) {
     extern s32 mem_fill_byte_fast(void *, s32, u32);
     extern void hal_MtxIdentity(void *);
     extern CsScript_u1 *Data_LoadResourceEx(const char *, u32);
-    extern CsSlot *ovl2_D_800a28e0;
-    extern u32 ovl2_D_800a29f0[4];
-    extern u32 ovl2_D_800a2a00[4];
-    extern GameInfo_u1 D_80121710;
+    extern CsSlot *g_CsObjects;
+    extern u32 g_CsSeqIds[4];
+    extern u32 g_CsFxIds[4];
+    extern GameInfo_u1 g_GameInfo;
 
     char name[0x20];
     CsScript_u1 *script;
     u32 i;
 
-    sprintf(name, (char *)s_ovl2_611c, level, ovl2_D_800a0690[type]);
+    sprintf(name, (char *)s_ovl2_611c, level, k_CsScriptSuffixes[type]);
     script = Data_LoadResourceEx(name, 0x10);
-    Cutscene_LoadCraftModel(script, D_80121710.craft);
-    ovl2_D_800a1b00 = 0;
-    if (level == 0x13 && (D_80121710.progressFlags & 2)) {
+    Cutscene_LoadCraftModel(script, g_GameInfo.craft);
+    g_CsEventIdx = 0;
+    if (level == 0x13 && (g_GameInfo.progressFlags & 2)) {
         __builtin_memcpy(script->objects[32].model.w, (char *)s_ovl2_612c, 16);
         __builtin_memcpy(script->objects[35].model.w, (char *)s_ovl2_612c, 16);
     }
-    ovl2_D_800a28e0 = heap_alloc(script->numObjects * sizeof(CsSlot), 0x10);
-    mem_fill_byte_fast(ovl2_D_800a28e0, 0, script->numObjects * sizeof(CsSlot));
+    g_CsObjects = heap_alloc(script->numObjects * sizeof(CsSlot), 0x10);
+    mem_fill_byte_fast(g_CsObjects, 0, script->numObjects * sizeof(CsSlot));
     for (i = 0; i < script->numObjects; i++) {
         s32 k;
 
-        ovl2_D_800a28e0[i].hidden = 0;
-        ovl2_D_800a28e0[i].animSpeed = 5.0f;
-        ovl2_D_800a28e0[i].emitters = 0xFFFF;
-        hal_MtxIdentity(ovl2_D_800a28e0[i].world);
+        g_CsObjects[i].hidden = 0;
+        g_CsObjects[i].animSpeed = 5.0f;
+        g_CsObjects[i].emitters = 0xFFFF;
+        hal_MtxIdentity(g_CsObjects[i].world);
         k = strlen(script->objects[i].model.s) - 1;
-        ovl2_D_800a28e0[i].nameEnd = k;
+        g_CsObjects[i].nameEnd = k;
         if (string_compare_strlen_bound(script->objects[i].model.s, (char *)s_ovl2_613c) != 0 &&
             (u32)(script->objects[i].model.s[k] - '0') < 10) {
             do {
                 k--;
             } while ((u32)(script->objects[i].model.s[k] - '0') < 10 ||
                      script->objects[i].model.s[k] == '_');
-            ovl2_D_800a28e0[i].nameEnd = k;
+            g_CsObjects[i].nameEnd = k;
         }
     }
     Cutscene_UpdateExtraObjects(script);
@@ -1375,8 +1375,8 @@ CsScript_u1 *Cutscene_LoadScript(u8 level, u8 type) {
     }
     Cutscene_ResetState(script);
     for (i = 0; i < 4; i++) {
-        ovl2_D_800a29f0[i] = 0xFFFFFFFF;
-        ovl2_D_800a2a00[i] = 0xFFFFFFFF;
+        g_CsSeqIds[i] = 0xFFFFFFFF;
+        g_CsFxIds[i] = 0xFFFFFFFF;
     }
     return script;
 }
@@ -1394,7 +1394,7 @@ static inline u16 Cutscene_FindKeyframe(const CsKey *a, f32 *out, f32 t) {
 }
 
 void Cutscene_PlaceObject(const CsKey *a, f32 *out, f32 t, f32 c, u8 d) {
-    extern CsScript_u2 *ovl2_D_800a28e4;
+    extern CsScript_u2 *g_CsScript;
 
     u16 idxs[4];
     f32 v[4];
@@ -1405,12 +1405,12 @@ void Cutscene_PlaceObject(const CsKey *a, f32 *out, f32 t, f32 c, u8 d) {
     u16 j;
     f32 dt;
 
-    idx = (s32)(t * ((f32)ovl2_D_800a28e4->numFrames / c));
-    k[0] = (f32)(idx - 1) / ((f32)ovl2_D_800a28e4->numFrames / c);
-    k[1] = (f32)idx / ((f32)ovl2_D_800a28e4->numFrames / c);
-    k[2] = (f32)(idx + 1) / ((f32)ovl2_D_800a28e4->numFrames / c);
-    k[3] = (f32)(idx + 2) / ((f32)ovl2_D_800a28e4->numFrames / c);
-    if (k[0] < 0.0f || k[2] > 1.0f || k[3] > 1.0f || (ovl2_D_800a1b02 != 0 && d == 0)) {
+    idx = (s32)(t * ((f32)g_CsScript->numFrames / c));
+    k[0] = (f32)(idx - 1) / ((f32)g_CsScript->numFrames / c);
+    k[1] = (f32)idx / ((f32)g_CsScript->numFrames / c);
+    k[2] = (f32)(idx + 1) / ((f32)g_CsScript->numFrames / c);
+    k[3] = (f32)(idx + 2) / ((f32)g_CsScript->numFrames / c);
+    if (k[0] < 0.0f || k[2] > 1.0f || k[3] > 1.0f || (g_CsLinearKeys != 0 && d == 0)) {
         Cutscene_FindKeyframe(a, out, t);
         return;
     }
@@ -1443,28 +1443,28 @@ void FloatBits(s32 arg0, s32 unused1) {
     extern s32 World_SetDetail(f32, f32);
     extern s32 hob_model_load();
     extern void ui_layer_list_insert_sorted();
-    extern s32 ovl2_D_800a1ae0;
-    extern u8 D_801279e8[];
+    extern s32 g_CsLayerPool;
+    extern u8 g_WorldFogColor[];
 
     hob_model_init();
-    D_80127b8c = 0.9f;
-    D_80127b7c = 5.0f;
+    g_WorldFogBase = 0.9f;
+    g_WorldFogScale = 5.0f;
     tex_alt_state_flag_set(1);
-    World_Init(ovl2_D_800a18ec[arg0]);
+    World_Init(k_CsMaxTiles[arg0]);
     World_SetDetail(16.0f, 24.0f);
     World_SetViewAspect(1.4117647f);
-    D_80121772 = actor_create(&World_Handler, 0, 4, 0x64);
+    world_node_id = actor_create(&World_Handler, 0, 4, 0x64);
     switch (arg0) {
     case 2:
-        D_80127b8c = 0.3f;
+        g_WorldFogBase = 0.3f;
         break;
     case 3:
-        if (D_80121708 != 0) {
-            D_801279e8[0] = 0;
-            D_801279e8[1] = 0;
-            D_801279e8[2] = 0;
-            ovl2_D_800a1af0 = Cutscene_CreateBackdrop((char *)s_ovl2_6198, 0x40, 0x20, 0);
-            ui_layer_list_insert_sorted(ovl2_D_800a1ae0, Cutscene_GetBackdropLayer(ovl2_D_800a1af0), 0x14);
+        if (g_MedalCutscene != 0) {
+            g_WorldFogColor[0] = 0;
+            g_WorldFogColor[1] = 0;
+            g_WorldFogColor[2] = 0;
+            g_CsLogoBackdrop = Cutscene_CreateBackdrop((char *)s_ovl2_6198, 0x40, 0x20, 0);
+            ui_layer_list_insert_sorted(g_CsLayerPool, Cutscene_GetBackdropLayer(g_CsLogoBackdrop), 0x14);
             Cutscene_InitFire();
         }
         break;
@@ -1477,33 +1477,33 @@ void FloatBits(s32 arg0, s32 unused1) {
         break;
     case 19:
         World_SetViewAspect(1.0f);
-        D_801279e8[0] = 0xFF;
-        D_801279e8[1] = 0xFF;
-        D_801279e8[2] = 0xFF;
-        ovl2_D_800a1ae4 = Cutscene_CreateBackdrop((char *)s_ovl2_61d4, 0x40, 0x40, 0);
-        ovl2_D_800a1ae8 = Cutscene_CreateBackdrop((char *)s_ovl2_61d8, 0x40, 0x20, 0);
-        ovl2_D_800a1aec = Cutscene_CreateBackdrop((char *)s_ovl2_61dc, 0x80, 0x20, 1);
-        ui_layer_list_insert_sorted(ovl2_D_800a1ae0, Cutscene_GetBackdropLayer(ovl2_D_800a1ae4), 0x14);
-        ui_layer_list_insert_sorted(ovl2_D_800a1ae0, Cutscene_GetBackdropLayer(ovl2_D_800a1ae8), 0x16);
-        ui_layer_list_insert_sorted(ovl2_D_800a1ae0, Cutscene_GetBackdropLayer(ovl2_D_800a1aec), 0x14);
-        D_80127b8c = 0.975f;
-        D_80127b7c = 5.0f;
+        g_WorldFogColor[0] = 0xFF;
+        g_WorldFogColor[1] = 0xFF;
+        g_WorldFogColor[2] = 0xFF;
+        g_CsFactorBackdrop = Cutscene_CreateBackdrop((char *)s_ovl2_61d4, 0x40, 0x40, 0);
+        g_CsFactor5Backdrop = Cutscene_CreateBackdrop((char *)s_ovl2_61d8, 0x40, 0x20, 0);
+        g_CsNintendoBackdrop = Cutscene_CreateBackdrop((char *)s_ovl2_61dc, 0x80, 0x20, 1);
+        ui_layer_list_insert_sorted(g_CsLayerPool, Cutscene_GetBackdropLayer(g_CsFactorBackdrop), 0x14);
+        ui_layer_list_insert_sorted(g_CsLayerPool, Cutscene_GetBackdropLayer(g_CsFactor5Backdrop), 0x16);
+        ui_layer_list_insert_sorted(g_CsLayerPool, Cutscene_GetBackdropLayer(g_CsNintendoBackdrop), 0x14);
+        g_WorldFogBase = 0.975f;
+        g_WorldFogScale = 5.0f;
         break;
     }
     weapons_init();
     TexAnim_Init(0x10);
     shadow_tex_table_init();
     particles_init();
-    Speech_Init(0, D_80121732);
+    Speech_Init(0, g_SpeechVolume);
 }
 
 void Cutscene_InitNodeMatrices(HalView_u4 *view, void *m) {
     extern s32 cast_walk_rec_init_triple(void *, f32, f32, f32);
     extern void matrix_scatter_copy_orthonormalize(void *, void *);
-    extern void *ovl2_D_800a19a0[4];
-    extern ClearRectList ovl2_D_800a19b0;
-    extern DrawMsgArgs ovl2_D_800a19e0;
-    extern HalNode ovl2_D_800a1a90;
+    extern void *g_CsDrawLists[4];
+    extern ClearRectList g_CsClear;
+    extern DrawMsgArgs g_CsDraw;
+    extern HalNode g_CsOverlayNode;
 
     u8 i;
     HalNode *node;
@@ -1511,27 +1511,27 @@ void Cutscene_InitNodeMatrices(HalView_u4 *view, void *m) {
 
     view->root = NULL;
     for (i = 0; i < 4; i++) {
-        ovl2_D_800a19a0[i] = NULL;
+        g_CsDrawLists[i] = NULL;
     }
-    ovl2_D_800a19e0.view = view;
-    ovl2_D_800a19e0.drawList[0] = &ovl2_D_800a19a0[0];
-    ovl2_D_800a19e0.drawList[1] = &ovl2_D_800a19a0[1];
-    ovl2_D_800a19e0.drawList[2] = &ovl2_D_800a19a0[2];
-    ovl2_D_800a19e0.drawList[3] = &ovl2_D_800a19a0[3];
-    ovl2_D_800a19e0.clear = &ovl2_D_800a19b0;
-    ovl2_D_800a19e0.overlay = &ovl2_D_800a1a30;
-    ovl2_D_800a19b0.count = 0;
-    ovl2_D_800a19b0.rects = ovl2_D_800a19c0;
-    matrix_scatter_copy_orthonormalize(&ovl2_D_800a19e0.camPos, m);
-    node = &ovl2_D_800a1a90;
+    g_CsDraw.view = view;
+    g_CsDraw.drawList[0] = &g_CsDrawLists[0];
+    g_CsDraw.drawList[1] = &g_CsDrawLists[1];
+    g_CsDraw.drawList[2] = &g_CsDrawLists[2];
+    g_CsDraw.drawList[3] = &g_CsDrawLists[3];
+    g_CsDraw.clear = &g_CsClear;
+    g_CsDraw.overlay = &g_CsOverlayObj;
+    g_CsClear.count = 0;
+    g_CsClear.rects = g_CsClearRects;
+    matrix_scatter_copy_orthonormalize(&g_CsDraw.camPos, m);
+    node = &g_CsOverlayNode;
     node->children = NULL;
     node->parent = NULL;
     node->prev = NULL;
     node->next = NULL;
     node->unk_14 = 0;
-    node->objects = &ovl2_D_800a1a30;
-    cast_walk_rec_init_triple(node->local, ovl2_D_800a19e0.camPos.x, ovl2_D_800a19e0.camPos.y, ovl2_D_800a19e0.camPos.z);
-    obj = &ovl2_D_800a1a30;
+    node->objects = &g_CsOverlayObj;
+    cast_walk_rec_init_triple(node->local, g_CsDraw.camPos.x, g_CsDraw.camPos.y, g_CsDraw.camPos.z);
+    obj = &g_CsOverlayObj;
     obj->source = NULL;
     obj->prev = NULL;
     obj->next = NULL;
@@ -1545,36 +1545,36 @@ void Cutscene_InitNodeMatrices(HalView_u4 *view, void *m) {
 
 void Cutscene_SendDrawMessages(HalView_u5 *view, u8 unused1) {
     extern s32 actor_send_msg();
-    extern s32 ovl2_D_800a19e0;
-    extern HalNode_u5 ovl2_D_800a1a90;
+    extern s32 g_CsDraw;
+    extern HalNode_u5 g_CsOverlayNode;
 
-    actor_send_msg(D_8012a130[3], 4, &ovl2_D_800a19e0);
-    actor_send_msg(D_8012a130[4], 4, &ovl2_D_800a19e0);
-    actor_send_msg(D_8012a130[6], 4, &ovl2_D_800a19e0);
-    actor_send_msg(D_8012a130[8], 4, &ovl2_D_800a19e0);
-    actor_send_msg(D_8012a130[10], 4, &ovl2_D_800a19e0);
-    actor_send_msg(D_8012a130[7], 4, &ovl2_D_800a19e0);
-    actor_send_msg(D_80121772, 4, &ovl2_D_800a19e0);
+    actor_send_msg(g_ObjListIds[3], 4, &g_CsDraw);
+    actor_send_msg(g_ObjListIds[4], 4, &g_CsDraw);
+    actor_send_msg(g_ObjListIds[6], 4, &g_CsDraw);
+    actor_send_msg(g_ObjListIds[8], 4, &g_CsDraw);
+    actor_send_msg(g_ObjListIds[10], 4, &g_CsDraw);
+    actor_send_msg(g_ObjListIds[7], 4, &g_CsDraw);
+    actor_send_msg(world_node_id, 4, &g_CsDraw);
     do {
-        ovl2_D_800a1a90.next = view->root;
-        if (ovl2_D_800a1a90.next != NULL) {
-            ovl2_D_800a1a90.next->prev = &ovl2_D_800a1a90;
+        g_CsOverlayNode.next = view->root;
+        if (g_CsOverlayNode.next != NULL) {
+            g_CsOverlayNode.next->prev = &g_CsOverlayNode;
         }
-        ovl2_D_800a1a90.prev = NULL;
-        view->root = &ovl2_D_800a1a90;
+        g_CsOverlayNode.prev = NULL;
+        view->root = &g_CsOverlayNode;
     } while (0);
 }
 
 void Cutscene_RenderView(HalView_u6 *v, u8 flag) {
-    extern HalNode_u6 *ovl2_D_800a19a0[4];
-    extern s32 ovl2_D_800a19b0;
-    extern void *ovl2_D_800a1ae0;
-    extern ModelInstSlot ovl2_D_800a1af8;
-    extern u8 D_801279e8[];
+    extern HalNode_u6 *g_CsDrawLists[4];
+    extern s32 g_CsClear;
+    extern void *g_CsLayerPool;
+    extern ModelInstSlot g_CsYWingInst;
+    extern u8 g_WorldFogColor[];
 
     HalNode_u6 *savedList;
 
-    if (ovl2_D_800a1990 > 0) {
+    if (g_CsBlankFrames > 0) {
         color_rgb_bytes_store(0, 0, 0);
         dl_ushort_table_ptr_set(NULL);
         Model_InitSystem(1);
@@ -1583,41 +1583,41 @@ void Cutscene_RenderView(HalView_u6 *v, u8 flag) {
         v->backBitmaps = NULL;
         Subtitles_Draw(v);
         dl_segment_begin(v);
-        ovl2_D_800a1990--;
+        g_CsBlankFrames--;
         return;
     }
     if (flag != 0x13) {
         if (flag == 10) {
             Model_InitSystem(0);
-        } else if (ovl2_D_800a19b0 == 0) {
+        } else if (g_CsClear == 0) {
             Model_InitSystem(0);
         } else {
-            dl_ushort_table_ptr_set(&ovl2_D_800a19b0);
+            dl_ushort_table_ptr_set(&g_CsClear);
             Model_InitSystem(1);
         }
     } else {
         Model_InitSystem(1);
     }
     savedList = v->root;
-    v->root = ovl2_D_800a19a0[0];
+    v->root = g_CsDrawLists[0];
     v->bitmaps = NULL;
-    v->backBitmaps = LayerPool_BuildDrawList(ovl2_D_800a1ae0);
-    color_rgb_bytes_store(D_801279e8[0], D_801279e8[1], D_801279e8[2]);
+    v->backBitmaps = LayerPool_BuildDrawList(g_CsLayerPool);
+    color_rgb_bytes_store(g_WorldFogColor[0], g_WorldFogColor[1], g_WorldFogColor[2]);
     dl_segment_begin(v);
     frame_counter_reset();
     Model_InitSystem(0);
     v->backBitmaps = NULL;
-    v->root = ovl2_D_800a19a0[1];
-    if (ovl2_D_800a1afd != 0) {
+    v->root = g_CsDrawLists[1];
+    if (g_CsSkipListHead != 0) {
         v->root = v->root->next;
     }
     dl_segment_begin(v);
     frame_counter_reset();
     v->root = savedList;
-    v->bitmaps = LayerPool_BuildDrawList(ovl2_D_800a1adc);
+    v->bitmaps = LayerPool_BuildDrawList(g_CsFadePool);
     Subtitles_Draw(v);
     dl_segment_begin(v);
-    if (ovl2_D_800a1af8.p != NULL && ovl2_D_800a1af4 != 0) {
+    if (g_CsYWingInst.p != NULL && g_CsShowYWing != 0) {
         f32 saveA;
         f32 saveB;
         ModelInst *ywing;
@@ -1633,7 +1633,7 @@ void Cutscene_RenderView(HalView_u6 *v, u8 flag) {
         dl_append_rect_arg_b_set(1);
         dl_ushort_table_ptr_set(NULL);
         v->root = NULL;
-        ywing = ovl2_D_800a1af8.p;
+        ywing = g_CsYWingInst.p;
         do {
             ywing->draw.next = v->root;
             if (ywing->draw.next != NULL) {
@@ -1662,26 +1662,26 @@ void *Cutscene_CreateInstance(u8 *arg0, CsScript_u7 *arg1, u8 arg2, void *arg3, 
     CsCamera_u7 *cam;
 
     Cutscene_PlaceObject(&arg1->keys[arg1->cameras[arg2].fov], (f32 *)(arg0 + 0x20), arg4, 8.0f, 1);
-    Cutscene_PlaceObject(&arg1->keys[arg1->cameras[arg2].pos[0]], &ovl2_D_800a1920.x, arg4, 8.0f, 0);
-    Cutscene_PlaceObject(&arg1->keys[arg1->cameras[arg2].pos[1]], &ovl2_D_800a1920.y, arg4, 8.0f, 0);
-    Cutscene_PlaceObject(&arg1->keys[arg1->cameras[arg2].pos[2]], &ovl2_D_800a1920.z, arg4, 8.0f, 0);
+    Cutscene_PlaceObject(&arg1->keys[arg1->cameras[arg2].pos[0]], &g_CsCamPos.x, arg4, 8.0f, 0);
+    Cutscene_PlaceObject(&arg1->keys[arg1->cameras[arg2].pos[1]], &g_CsCamPos.y, arg4, 8.0f, 0);
+    Cutscene_PlaceObject(&arg1->keys[arg1->cameras[arg2].pos[2]], &g_CsCamPos.z, arg4, 8.0f, 0);
     Cutscene_PlaceObject(&arg1->keys[arg1->cameras[arg2].angle], &bank, arg4, 2.5f, 1);
     Cutscene_PlaceObject(&arg1->keys[arg1->cameras[arg2].axis[0]], &target.x, arg4, 2.5f, 1);
     Cutscene_PlaceObject(&arg1->keys[arg1->cameras[arg2].axis[1]], &target.y, arg4, 2.5f, 1);
     Cutscene_PlaceObject(&arg1->keys[arg1->cameras[arg2].axis[2]], &target.z, arg4, 2.5f, 1);
-    aspect = (f32)ovl2_D_800a1994 / (f32)ovl2_D_800a1996;
-    ovl2_D_800a1920.x *= 0.25f;
-    ovl2_D_800a1920.y *= 0.25f;
-    ovl2_D_800a1920.z *= 0.25f;
+    aspect = (f32)g_CsPicHeight / (f32)g_CsFullHeight;
+    g_CsCamPos.x *= 0.25f;
+    g_CsCamPos.y *= 0.25f;
+    g_CsCamPos.z *= 0.25f;
     hal_MtxSetScale(arg3, aspect, aspect, 1.0f);
     drive_trig_pair_step(rotMtx, &target, bank);
     quat_to_matrix_convert_b(arg3, rotMtx);
-    vec3_add_inplace(arg3, ovl2_D_800a1920.x, ovl2_D_800a1920.y, ovl2_D_800a1920.z);
-    D_801298ec = &ovl2_D_800a28f0;
-    ovl2_D_800a28f0.pos = ovl2_D_800a1920;
+    vec3_add_inplace(arg3, g_CsCamPos.x, g_CsCamPos.y, g_CsCamPos.z);
+    g_ViewCamera = &g_CsCamObj;
+    g_CsCamObj.pos = g_CsCamPos;
     hal_MtxInverse(arg0 + 0x2C, arg3);
-    Cutscene_UpdateYWing(&ovl2_D_800a1920, rotMtx);
-    return &ovl2_D_800a1920;
+    Cutscene_UpdateYWing(&g_CsCamPos, rotMtx);
+    return &g_CsCamPos;
 }
 
 static const char s_ovl2_6264[] = "l_";
@@ -1690,8 +1690,8 @@ Vec3 *Cutscene_AttachObject(CsScript_u8 *script, u8 id, void *m, f32 t) {
     extern void vec3_add_inplace(void *, f32, f32, f32);
     extern void cast_walk_rec_init_triple(void *, f32, f32, f32);
     extern void quat_to_matrix_convert_b(void *, void *);
-    extern CraftInfo ovl2_D_800a090c[];
-    extern CsSlot_u8 *ovl2_D_800a28e0;
+    extern CraftInfo g_CsCraftTable[];
+    extern CsSlot_u8 *g_CsObjects;
 
     f32 axis[3];
     f32 pivot[3];
@@ -1701,9 +1701,9 @@ Vec3 *Cutscene_AttachObject(CsScript_u8 *script, u8 id, void *m, f32 t) {
     CsObject_u8 *rec = &script->objects[id];
 
     if (rec->flags & 0x40) {
-        Cutscene_PlaceObject(&script->keys[rec->pos[0].track], &ovl2_D_800a1930.x, t, 6.0f, 0);
-        Cutscene_PlaceObject(&script->keys[rec->pos[1].track], &ovl2_D_800a1930.y, t, 6.0f, 0);
-        Cutscene_PlaceObject(&script->keys[rec->pos[2].track], &ovl2_D_800a1930.z, t, 6.0f, 0);
+        Cutscene_PlaceObject(&script->keys[rec->pos[0].track], &g_CsAttachPos.x, t, 6.0f, 0);
+        Cutscene_PlaceObject(&script->keys[rec->pos[1].track], &g_CsAttachPos.y, t, 6.0f, 0);
+        Cutscene_PlaceObject(&script->keys[rec->pos[2].track], &g_CsAttachPos.z, t, 6.0f, 0);
         Cutscene_PlaceObject(&script->keys[rec->scale.track], &scale, t, 6.0f, 0);
         Cutscene_PlaceObject(&script->keys[rec->pivot[0].track], &pivot[0], t, 3.5f, 0);
         Cutscene_PlaceObject(&script->keys[rec->pivot[1].track], &pivot[1], t, 3.5f, 0);
@@ -1714,10 +1714,10 @@ Vec3 *Cutscene_AttachObject(CsScript_u8 *script, u8 id, void *m, f32 t) {
         Cutscene_PlaceObject(&script->keys[rec->angle.track], &angle, t, 3.5f, 1);
     } else {
         float _htf0;
-        ovl2_D_800a1930.x = rec->pos[0].value;
+        g_CsAttachPos.x = rec->pos[0].value;
         _htf0 = rec->pos[1].value;
-        ovl2_D_800a1930.y = _htf0;
-        ovl2_D_800a1930.z = rec->pos[2].value;
+        g_CsAttachPos.y = _htf0;
+        g_CsAttachPos.z = rec->pos[2].value;
         do { scale = rec->scale.value; } while (0);
         pivot[0] = rec->pivot[0].value;
         do { pivot[1] = rec->pivot[1].value; pivot[2] = rec->pivot[2].value; } while (0);
@@ -1726,17 +1726,17 @@ Vec3 *Cutscene_AttachObject(CsScript_u8 *script, u8 id, void *m, f32 t) {
         axis[2] = rec->axis[2].value;
         angle = rec->angle.value;
     }
-    ovl2_D_800a1930.x *= 0.25f;
-    ovl2_D_800a1930.y *= 0.25f;
-    ovl2_D_800a1930.z *= 0.25f;
+    g_CsAttachPos.x *= 0.25f;
+    g_CsAttachPos.y *= 0.25f;
+    g_CsAttachPos.z *= 0.25f;
     pivot[0] *= 0.25f;
     pivot[1] *= 0.25f;
     pivot[2] *= 0.25f;
     if (rec->flags & 0x80) {
         if (!Cutscene_BytesDiffer(rec->name, (char *)s_ovl2_6264, 2)) {
-            scale = ovl2_D_800a090c[ovl2_D_800a28e0[id].craft].scale;
+            scale = g_CsCraftTable[g_CsObjects[id].craft].scale;
         } else {
-            f32 craftScale = ovl2_D_800a090c[ovl2_D_800a28e0[id].craft].scale;
+            f32 craftScale = g_CsCraftTable[g_CsObjects[id].craft].scale;
             scale *= 0.22222222f;
             if (craftScale != 0.0f) {
                 scale *= craftScale;
@@ -1745,21 +1745,21 @@ Vec3 *Cutscene_AttachObject(CsScript_u8 *script, u8 id, void *m, f32 t) {
     } else {
         scale = 1.0f;
     }
-    ovl2_D_800a28e0[id].scale = scale;
+    g_CsObjects[id].scale = scale;
     cast_walk_rec_init_triple(m, -pivot[0], -pivot[1], -pivot[2]);
-    if (ovl2_D_800a28e0[id].craft == 0x1A) {
+    if (g_CsObjects[id].craft == 0x1A) {
         rot_matrix_angle_neg_call(m, 180.0f);
-    } else if (ovl2_D_800a28e0[id].craft == 0x1B) {
+    } else if (g_CsObjects[id].craft == 0x1B) {
         rot_matrix_angle_neg_call(m, 180.0f);
     }
     drive_trig_pair_step(q, (Vec3 *)axis, angle);
     quat_to_matrix_convert_b(m, q);
     matrix_scale_mul(m, scale, scale, scale);
-    if (ovl2_D_800a28e0[id].craft == 0x1B) {
-        matrix_scale_mul(m, ovl2_D_800a1b10, ovl2_D_800a1b10, ovl2_D_800a1b10);
+    if (g_CsObjects[id].craft == 0x1B) {
+        matrix_scale_mul(m, g_CsScaleExtra, g_CsScaleExtra, g_CsScaleExtra);
     }
-    vec3_add_inplace(m, pivot[0] + ovl2_D_800a1930.x, pivot[1] + ovl2_D_800a1930.y, pivot[2] + ovl2_D_800a1930.z);
-    return &ovl2_D_800a1930;
+    vec3_add_inplace(m, pivot[0] + g_CsAttachPos.x, pivot[1] + g_CsAttachPos.y, pivot[2] + g_CsAttachPos.z);
+    return &g_CsAttachPos;
 }
 
 static __inline__ u8 bytes_differ(const u8 *a, const u8 *b, u32 len) {
@@ -1782,10 +1782,10 @@ void Cutscene_CreateCrafts(CsScript_u9 *script, u8 level, u8 pass) {
     extern void hob_model_load(const void *, void *, s32, u32);
     extern ModelInst_u9 *hob_inst_create(const void *);
     extern void *Data_LoadResourceEx(const void *, u32);
-    extern CsCraftInfo ovl2_D_800a090c[];
-    extern CsShadowInfo ovl2_D_800a148c[];
-    extern CsSlot_u9 *ovl2_D_800a28e0;
-    extern u32 D_80121720;
+    extern CsCraftInfo g_CsCraftTable[];
+    extern CsShadowInfo g_CsShadowTable[];
+    extern CsSlot_u9 *g_CsObjects;
+    extern u32 g_GameInfoFlags;
 
     u8 path[0x40];
     u8 name[0x40];
@@ -1794,7 +1794,7 @@ void Cutscene_CreateCrafts(CsScript_u9 *script, u8 level, u8 pass) {
     s16 i;
 
     for (i = 0; i < 0x20; i++) {
-        ovl2_D_800a1b20[i] = NULL;
+        g_CsAnimData[i] = NULL;
     }
     for (i = 0; i < script->numObjects; i++) {
         s16 k;
@@ -1805,7 +1805,7 @@ void Cutscene_CreateCrafts(CsScript_u9 *script, u8 level, u8 pass) {
             continue;
         }
         name_table_entry_walk(path, script->objects[i].model);
-        path[ovl2_D_800a28e0[i].nameEnd + 1] = 0;
+        path[g_CsObjects[i].nameEnd + 1] = 0;
         k = strlen(path) - 1;
         for (; k >= 0; k--) {
             if (path[k] == '/') {
@@ -1827,18 +1827,18 @@ void Cutscene_CreateCrafts(CsScript_u9 *script, u8 level, u8 pass) {
             j++;
         }
         lod_index = 0;
-        while (string_compare_strlen_bound(ovl2_D_800a090c[lod_index].name, (char *)s_ovl2_627c) != 0) {
-            if (string_compare_strlen_bound(&name[k], ovl2_D_800a090c[lod_index].name) == 0) {
+        while (string_compare_strlen_bound(g_CsCraftTable[lod_index].name, (char *)s_ovl2_627c) != 0) {
+            if (string_compare_strlen_bound(&name[k], g_CsCraftTable[lod_index].name) == 0) {
                 break;
             }
             lod_index++;
         }
         if (bytes_differ((const u8 *)path, (const u8 *)(char *)s_ovl2_6264, 2)) {
             u8 found = 0;
-            const void *pkg = (strlen(ovl2_D_800a090c[lod_index].package) != 0) ? (const void *)ovl2_D_800a090c[lod_index].package : (const void *)path;
+            const void *pkg = (strlen(g_CsCraftTable[lod_index].package) != 0) ? (const void *)g_CsCraftTable[lod_index].package : (const void *)path;
             u8 q;
 
-            if (level == 0x13 && (D_80121728 & 2) && string_compare_strlen_bound(pkg, (char *)s_ovl2_612c) == 0) {
+            if (level == 0x13 && (g_GameProgressFlags & 2) && string_compare_strlen_bound(pkg, (char *)s_ovl2_612c) == 0) {
                 pkg = (char *)s_ovl2_6280;
             }
             for (q = 0; q < nloaded; q++) {
@@ -1848,8 +1848,8 @@ void Cutscene_CreateCrafts(CsScript_u9 *script, u8 level, u8 pass) {
                 }
             }
             if (!found && pass == 0) {
-                hob_model_load(pkg, NULL, (ovl2_D_800a090c[lod_index].flags & 0x40) != 0,
-                              (ovl2_D_800a090c[lod_index].flags & 0x20) ? 0x10000 : 0);
+                hob_model_load(pkg, NULL, (g_CsCraftTable[lod_index].flags & 0x40) != 0,
+                              (g_CsCraftTable[lod_index].flags & 0x20) ? 0x10000 : 0);
                 name_table_entry_walk(loaded[nloaded], pkg);
                 nloaded++;
             }
@@ -1857,51 +1857,51 @@ void Cutscene_CreateCrafts(CsScript_u9 *script, u8 level, u8 pass) {
         if (pass == 0) {
             continue;
         }
-        ovl2_D_800a28e0[i].craft = lod_index;
-        ovl2_D_800a28e0[i].flags = (u8)ovl2_D_800a090c[lod_index].flags;
-        if (ovl2_D_800a28e0[i].flags & 0x10) {
-            ovl2_D_800a28e0[i].simpleInstance = hob_inst_create_cloned_mesh(&name[k]);
-            ovl2_D_800a28e0[i].instance = ovl2_D_800a28e0[i].simpleInstance;
-            ovl2_D_800a28e0[i].instance->def->root->objects->flags &= ~8;
-            ovl2_D_800a28e0[i].simpleInstance->singleObjFlags &= ~8;
+        g_CsObjects[i].craft = lod_index;
+        g_CsObjects[i].flags = (u8)g_CsCraftTable[lod_index].flags;
+        if (g_CsObjects[i].flags & 0x10) {
+            g_CsObjects[i].simpleInstance = hob_inst_create_cloned_mesh(&name[k]);
+            g_CsObjects[i].instance = g_CsObjects[i].simpleInstance;
+            g_CsObjects[i].instance->def->root->objects->flags &= ~8;
+            g_CsObjects[i].simpleInstance->singleObjFlags &= ~8;
         } else {
-            ovl2_D_800a28e0[i].instance = hob_inst_create(&name[k]);
-            ovl2_D_800a28e0[i].simpleInstance = NULL;
-            if (ovl2_D_800a28e0[i].flags & 0x20) {
-                if (!(ovl2_D_800a28e0[i].flags & 0x40)) {
-                    Model_SetDrawFlags(ovl2_D_800a28e0[i].instance, NULL, 0x10000, 0);
+            g_CsObjects[i].instance = hob_inst_create(&name[k]);
+            g_CsObjects[i].simpleInstance = NULL;
+            if (g_CsObjects[i].flags & 0x20) {
+                if (!(g_CsObjects[i].flags & 0x40)) {
+                    Model_SetDrawFlags(g_CsObjects[i].instance, NULL, 0x10000, 0);
                 }
             }
-            Sfx_AttachCraftGlows(ovl2_D_800a28e0[i].glows, ovl2_D_800a28e0[i].instance);
+            Sfx_AttachCraftGlows(g_CsObjects[i].glows, g_CsObjects[i].instance);
         }
-        ovl2_D_800a28e0[i].instance->lodDist = ovl2_D_800a090c[lod_index].lodDist;
-        ovl2_D_800a28e0[i].craftFX = NULL;
-        if (ovl2_D_800a28e0[i].flags & 1) {
-            ovl2_D_800a28e0[i].craftFX = Glow_Create(ovl2_D_800a28e0[i].instance);
+        g_CsObjects[i].instance->lodDist = g_CsCraftTable[lod_index].lodDist;
+        g_CsObjects[i].craftFX = NULL;
+        if (g_CsObjects[i].flags & 1) {
+            g_CsObjects[i].craftFX = Glow_Create(g_CsObjects[i].instance);
         }
-        if (ovl2_D_800a28e0[i].flags & 4) {
-            ovl2_D_800a28e0[i].shadow = shadow_mesh_alloc(ovl2_D_800a148c[lod_index].width,
-                                                      ovl2_D_800a148c[lod_index].length,
-                                                      ovl2_D_800a148c[lod_index].material);
-            ovl2_D_800a28e0[i].shadow->fadeHeight = 7.0f;
-            ovl2_D_800a28e0[i].shadow->heightShift = 0.2f;
+        if (g_CsObjects[i].flags & 4) {
+            g_CsObjects[i].shadow = shadow_mesh_alloc(g_CsShadowTable[lod_index].width,
+                                                      g_CsShadowTable[lod_index].length,
+                                                      g_CsShadowTable[lod_index].material);
+            g_CsObjects[i].shadow->fadeHeight = 7.0f;
+            g_CsObjects[i].shadow->heightShift = 0.2f;
         }
-        ovl2_D_800a28e0[i].anim = 0xFFFF;
-        if (ovl2_D_800a090c[lod_index].animFile[0] != 0) {
-            if (ovl2_D_800a1b20[lod_index] == NULL) {
-                ovl2_D_800a1b20[lod_index] = Data_LoadResourceEx(ovl2_D_800a090c[lod_index].animFile, 0x10);
-                asys_Relocate(ovl2_D_800a1b20[lod_index]);
+        g_CsObjects[i].anim = 0xFFFF;
+        if (g_CsCraftTable[lod_index].animFile[0] != 0) {
+            if (g_CsAnimData[lod_index] == NULL) {
+                g_CsAnimData[lod_index] = Data_LoadResourceEx(g_CsCraftTable[lod_index].animFile, 0x10);
+                asys_Relocate(g_CsAnimData[lod_index]);
             }
-            ovl2_D_800a28e0[i].anim = asys_Create(ovl2_D_800a28e0[i].instance->child, ovl2_D_800a1b20[lod_index]);
-            ovl2_D_800a28e0[i].animTrack = asys_EnableTrack(ovl2_D_800a28e0[i].anim, 0);
-            asys_SetLength(ovl2_D_800a28e0[i].anim, 1.0f);
+            g_CsObjects[i].anim = asys_Create(g_CsObjects[i].instance->child, g_CsAnimData[lod_index]);
+            g_CsObjects[i].animTrack = asys_EnableTrack(g_CsObjects[i].anim, 0);
+            asys_SetLength(g_CsObjects[i].anim, 1.0f);
         }
-        if ((ovl2_D_800a28e0[i].flags & 8) && !(D_80121720 & 1)) {
-            Model_SetDrawFlags(ovl2_D_800a28e0[i].instance, NULL, 0x20000000, 0);
-            Particle_UncacheModel(ovl2_D_800a28e0[i].instance);
+        if ((g_CsObjects[i].flags & 8) && !(g_GameInfoFlags & 1)) {
+            Model_SetDrawFlags(g_CsObjects[i].instance, NULL, 0x20000000, 0);
+            Particle_UncacheModel(g_CsObjects[i].instance);
         }
-        if (ovl2_D_800a28e0[i].craft == 0xE) {
-            Devastator_SplitDebris(NULL, ovl2_D_800a28e0[i].instance);
+        if (g_CsObjects[i].craft == 0xE) {
+            Devastator_SplitDebris(NULL, g_CsObjects[i].instance);
         }
     }
 }
@@ -1962,10 +1962,10 @@ static inline void unlink_node(CsNode **root, CsNode *node) {
 
 void Cutscene_UpdateTracks(HalView_u10 *view, CsScript_u10 *script, f32 dt, f32 glowDt) {
     extern void matrix_scatter_copy_orthonormalize(f32 *, void *);
-    extern ShadowInfo ovl2_D_800a148c[];
-    extern u8 ovl2_D_800a19e0[];
-    extern CsSlot_u10 *ovl2_D_800a28e0;
-    extern void *ovl2_D_800a29e8;
+    extern ShadowInfo g_CsShadowTable[];
+    extern u8 g_CsDraw[];
+    extern CsSlot_u10 *g_CsObjects;
+    extern void *g_CsLastInst;
 
     u32 i;
     f32 frame[12];
@@ -1974,84 +1974,84 @@ void Cutscene_UpdateTracks(HalView_u10 *view, CsScript_u10 *script, f32 dt, f32 
     for (i = 0; i < script->numObjects; i++) {
         u8 f = script->objects[i].flags & 0x80;
         if (f == 0x80) {
-            Cutscene_AttachObject(script, (u8)i, ovl2_D_800a28e0[i].instance->nodes[0].local, dt);
+            Cutscene_AttachObject(script, (u8)i, g_CsObjects[i].instance->nodes[0].local, dt);
         } else {
-            Cutscene_AttachObject(script, (u8)i, ovl2_D_800a28e0[i].node.local, dt);
+            Cutscene_AttachObject(script, (u8)i, g_CsObjects[i].node.local, dt);
         }
     }
     Cutscene_UpdateTimers(script);
     if (((u32)view << 1) & 1U) { view->root = (CsNode *)((u32)view->root ^ (u32)view); }
     for (i = 0; i < script->numObjects; i++) {
-        ModelInst_u10 *inst = ovl2_D_800a28e0[i].instance;
+        ModelInst_u10 *inst = g_CsObjects[i].instance;
         if (inst != NULL) {
             inst->nodes[0].prev = NULL;
             inst->nodes[0].next = NULL;
             inst->nodes[0].parent = NULL;
         } else {
-            ovl2_D_800a28e0[i].node.child = NULL;
-            ovl2_D_800a28e0[i].node.prev = NULL;
-            ovl2_D_800a28e0[i].node.next = NULL;
-            ovl2_D_800a28e0[i].node.parent = NULL;
+            g_CsObjects[i].node.child = NULL;
+            g_CsObjects[i].node.prev = NULL;
+            g_CsObjects[i].node.next = NULL;
+            g_CsObjects[i].node.parent = NULL;
         }
     }
     for (i = 0; i < script->numObjects; i++) {
         u8 rec = script->objects[i].flags;
         if (rec & 0x80) {
             if ((rec & 0x3F) == 0x3F) {
-                CsNode *n = &ovl2_D_800a28e0[i].instance->nodes[0];
+                CsNode *n = &g_CsObjects[i].instance->nodes[0];
                 CsNode *oldRoot = view->root;
                 n->next = oldRoot;
                 if (oldRoot != NULL) {
-                    ovl2_D_800a28e0[i].instance->nodes[0].next->prev = &ovl2_D_800a28e0[i].instance->nodes[0];
+                    g_CsObjects[i].instance->nodes[0].next->prev = &g_CsObjects[i].instance->nodes[0];
                 }
-                ovl2_D_800a28e0[i].instance->nodes[0].prev = NULL;
-                view->root = &ovl2_D_800a28e0[i].instance->nodes[0];
+                g_CsObjects[i].instance->nodes[0].prev = NULL;
+                view->root = &g_CsObjects[i].instance->nodes[0];
             } else {
-                link_node(&ovl2_D_800a28e0[i].instance->nodes[0], &ovl2_D_800a28e0[rec & 0x3F].node);
+                link_node(&g_CsObjects[i].instance->nodes[0], &g_CsObjects[rec & 0x3F].node);
             }
-            if ((ovl2_D_800a28e0[i].flags & 4) && ovl2_D_800a28e0[i].hidden == 0) {
-                matrix_scatter_copy_orthonormalize(frame, ovl2_D_800a28e0[i].world);
-                frame[0] += ovl2_D_800a148c[ovl2_D_800a28e0[i].craft].offsetX;
-                frame[2] += ovl2_D_800a148c[ovl2_D_800a28e0[i].craft].offsetZ;
-                shadow_mesh_submit(ovl2_D_800a19a4, view, frame, ovl2_D_800a28e0[i].shadow);
+            if ((g_CsObjects[i].flags & 4) && g_CsObjects[i].hidden == 0) {
+                matrix_scatter_copy_orthonormalize(frame, g_CsObjects[i].world);
+                frame[0] += g_CsShadowTable[g_CsObjects[i].craft].offsetX;
+                frame[2] += g_CsShadowTable[g_CsObjects[i].craft].offsetZ;
+                shadow_mesh_submit(g_CsDrawListSecond, view, frame, g_CsObjects[i].shadow);
             }
         } else {
             if ((rec & 0x3F) == 0x3F) {
-                CsNode *n = &((CsSlot_u10 *)((u32)(i * sizeof(CsSlot_u10)) + (u32)ovl2_D_800a28e0))->node;
+                CsNode *n = &((CsSlot_u10 *)((u32)(i * sizeof(CsSlot_u10)) + (u32)g_CsObjects))->node;
                 n->next = view->root;
                 if (n->next != NULL) {
                     n->next->prev = n;
                 }
                 {
-                    CsNode *n2 = &((CsSlot_u10 *)((u32)(i * sizeof(CsSlot_u10)) + (u32)ovl2_D_800a28e0))->node;
+                    CsNode *n2 = &((CsSlot_u10 *)((u32)(i * sizeof(CsSlot_u10)) + (u32)g_CsObjects))->node;
                     n2->prev = NULL;
                     view->root = n2;
                 }
             } else {
-                link_node(&ovl2_D_800a28e0[i].node, &ovl2_D_800a28e0[rec & 0x3F].node);
+                link_node(&g_CsObjects[i].node, &g_CsObjects[rec & 0x3F].node);
             }
         }
     }
     for (i = 0; i < script->numObjects; i++) {
         if (script->objects[i].flags & 0x80) {
-            CsSlot_u10 *sl = (CsSlot_u10 *)((u32)(i * sizeof(CsSlot_u10)) + (u32)ovl2_D_800a28e0);
+            CsSlot_u10 *sl = (CsSlot_u10 *)((u32)(i * sizeof(CsSlot_u10)) + (u32)g_CsObjects);
             if (!frustum_sphere_test(view, view->matrix, sl->pos,
                                sl->instance->def->sphereScale * sl->scale, &depth) ||
-                ovl2_D_800a28e0[i].hidden != 0) {
-                unlink_node(&view->root, &ovl2_D_800a28e0[i].instance->nodes[0]);
+                g_CsObjects[i].hidden != 0) {
+                unlink_node(&view->root, &g_CsObjects[i].instance->nodes[0]);
             } else {
-                if (ovl2_D_800a28e0[i].anim != 0xFFFF) {
-                    asys_SetTime(ovl2_D_800a28e0[i].anim, float_fmod_wrap(dt * ovl2_D_800a28e0[i].animSpeed, 1.0f));
-                    asys_Apply(ovl2_D_800a28e0[i].anim);
+                if (g_CsObjects[i].anim != 0xFFFF) {
+                    asys_SetTime(g_CsObjects[i].anim, float_fmod_wrap(dt * g_CsObjects[i].animSpeed, 1.0f));
+                    asys_Apply(g_CsObjects[i].anim);
                 }
-                if (ovl2_D_800a28e0[i].flags & 1) {
-                    Glow_Draw(ovl2_D_800a28e0[i].craftFX, ovl2_D_800a29e8, 6.0f);
+                if (g_CsObjects[i].flags & 1) {
+                    Glow_Draw(g_CsObjects[i].craftFX, g_CsLastInst, 6.0f);
                 }
-                if (ovl2_D_800a28e0[i].simpleInst == NULL) {
-                    u8 *glows = &ovl2_D_800a28e0[i].glowsType;
+                if (g_CsObjects[i].simpleInst == NULL) {
+                    u8 *glows = &g_CsObjects[i].glowsType;
                     if (*glows != 0xFF) {
-                        Sfx_AnimateGlows(glows, ovl2_D_800a28e0[i].instance, glowDt);
-                        model_flares_submit(&ovl2_D_800a28e0[i].glowsType, ovl2_D_800a28e0[i].instance, ovl2_D_800a19e0);
+                        Sfx_AnimateGlows(glows, g_CsObjects[i].instance, glowDt);
+                        model_flares_submit(&g_CsObjects[i].glowsType, g_CsObjects[i].instance, g_CsDraw);
                     }
                 }
             }
@@ -2077,11 +2077,11 @@ u8 Cutscene_ProcessEvent(CsScript_u11 *script, u32 id, u8 a, f32 b, u8 c) {
     extern void Sfx_SpawnDebris(Vec3 *, Vec3 *, f32, f32, f32);
     extern void shockwave_spawn(s32, Vec3 *, Vec3 *, CsFlashColor *, f32, f32, f32, f32);
     extern void sndVolume(u8, u16, s32);
-    extern u16 ovl2_D_800a0794[];
-    extern CsSlot_u11 *ovl2_D_800a28e0;
-    extern s32 ovl2_D_800a29f0[4];
-    extern s32 ovl2_D_800a2a00[4];
-    extern s32 D_80121740;
+    extern u16 k_CsSongMapTable[];
+    extern CsSlot_u11 *g_CsObjects;
+    extern s32 g_CsSeqIds[4];
+    extern s32 g_CsFxIds[4];
+    extern s32 g_CurrentLevelId;
 
     Vec3 up;
     CsFlashColor color;
@@ -2097,12 +2097,12 @@ u8 Cutscene_ProcessEvent(CsScript_u11 *script, u32 id, u8 a, f32 b, u8 c) {
     color.rgba = s_ovl2_62ac;
     result = a;
 
-    while (ovl2_D_800a1b00 < 200) {
+    while (g_CsEventIdx < 200) {
         CsEvent *ev;
-        if (id < script->events[ovl2_D_800a1b00].frame) {
+        if (id < script->events[g_CsEventIdx].frame) {
             break;
         }
-        ev = &script->events[ovl2_D_800a1b00];
+        ev = &script->events[g_CsEventIdx];
         switch (ev->kind) {
         case 0:
             if (c == 0) {
@@ -2111,13 +2111,13 @@ u8 Cutscene_ProcessEvent(CsScript_u11 *script, u32 id, u8 a, f32 b, u8 c) {
             break;
         case 4:
             result = (u8)ev->arg[0];
-            ovl2_D_800a1990 = 3;
+            g_CsBlankFrames = 3;
             break;
         case 3:
             if (c == 0) {
                 ev->arg[3] &= 3;
-                ovl2_D_800a2a00[ev->arg[3]] = sndFXStart(
-                    ovl2_D_800a06c8[ev->arg[0]],
+                g_CsFxIds[ev->arg[3]] = sndFXStart(
+                    k_CsFxIdTable[ev->arg[0]],
                     (ev->arg[1] == 0) ? 0x7F : (u8)ev->arg[1],
                     (ev->arg[2] == 0) ? 0x40 : (u8)ev->arg[2]
                 );
@@ -2127,18 +2127,18 @@ u8 Cutscene_ProcessEvent(CsScript_u11 *script, u32 id, u8 a, f32 b, u8 c) {
             f32 scale = (ev->arg[1] == 0) ? 1.0f : ((f32)ev->arg[1] / 500.0f);
             switch (ev->arg[2]) {
             case 0:
-                ion_spark_spawn(&ovl2_D_800a28e0[ev->arg[0]].pos, scale);
-                Shockwave_Spawn(&ovl2_D_800a28e0[ev->arg[0]].pos);
+                ion_spark_spawn(&g_CsObjects[ev->arg[0]].pos, scale);
+                Shockwave_Spawn(&g_CsObjects[ev->arg[0]].pos);
                 break;
             case 1:
-                spark_arc_actor_spawn(&ovl2_D_800a28e0[ev->arg[0]].pos, 0xFFFF, scale, 0);
+                spark_arc_actor_spawn(&g_CsObjects[ev->arg[0]].pos, 0xFFFF, scale, 0);
                 break;
             case 2:
-                shockwave_spawn(0, &ovl2_D_800a28e0[ev->arg[0]].pos, &up, &color, 0.5f, scale, 1.5f, 0.7f);
+                shockwave_spawn(0, &g_CsObjects[ev->arg[0]].pos, &up, &color, 0.5f, scale, 1.5f, 0.7f);
                 scale *= 0.9f;
-                shockwave_spawn(0, &ovl2_D_800a28e0[ev->arg[0]].pos, &up, &color, 0.5f, scale, 1.5f, 1.4f);
+                shockwave_spawn(0, &g_CsObjects[ev->arg[0]].pos, &up, &color, 0.5f, scale, 1.5f, 1.4f);
                 scale *= 0.9f;
-                shockwave_spawn(0, &ovl2_D_800a28e0[ev->arg[0]].pos, &up, &color, 0.5f, scale, 1.5f, 2.1f);
+                shockwave_spawn(0, &g_CsObjects[ev->arg[0]].pos, &up, &color, 0.5f, scale, 1.5f, 2.1f);
                 break;
             case 3: {
                 for (k = 0; k < 8; k++) {
@@ -2147,43 +2147,43 @@ u8 Cutscene_ProcessEvent(CsScript_u11 *script, u32 id, u8 a, f32 b, u8 c) {
                     vec3_scale_random_range(&vel, 0.3f, 0.8f);
                     spin = (((f32)(Rand_Next() & 0x7F) - 64.0f) / 12.8f) + 14.0f;
                     life = (((f32)(Rand_Next() & 0x7F) - 64.0f) / 256.0f) + 0.7f;
-                    Sfx_SpawnDebris(&ovl2_D_800a28e0[ev->arg[0]].pos, &vel, spin, life, 0.8f);
+                    Sfx_SpawnDebris(&g_CsObjects[ev->arg[0]].pos, &vel, spin, life, 0.8f);
                 }
                 break;
             }
             case 4:
-                water_splash_spawn(&ovl2_D_800a28e0[ev->arg[0]].pos, scale / 10.0f, scale, scale / 10.0f, scale, 1.0f);
+                water_splash_spawn(&g_CsObjects[ev->arg[0]].pos, scale / 10.0f, scale, scale / 10.0f, scale, 1.0f);
                 break;
             }
             break;
         }
         case 7:
-            ovl2_D_800a28e0[ev->arg[0]].hidden = 1;
+            g_CsObjects[ev->arg[0]].hidden = 1;
             if (ev->arg[0] < script->numObjects) {
                 Cutscene_SendListMessage((u8)ev->arg[0]);
             }
             break;
         case 6:
-            ovl2_D_800a28e0[ev->arg[0]].hidden = 0;
+            g_CsObjects[ev->arg[0]].hidden = 0;
             break;
         case 1:
             ev->arg[2] &= 3;
-            if (ovl2_D_800a29f0[ev->arg[2]] == -1) {
-                u16 song = ovl2_D_800a0794[ev->arg[0] * 2];
+            if (g_CsSeqIds[ev->arg[2]] == -1) {
+                u16 song = k_CsSongMapTable[ev->arg[0] * 2];
                 s32 grp = Cutscene_FindGroup(song);
                 s32 seq = sndSeqPlay((u16)grp, song, sound_get_song_data(song), NULL);
                 if (seq != -1) {
-                    ovl2_D_800a29f0[ev->arg[2]] = seq;
-                    sndSeqVolume((ev->arg[1] == 0) ? 0x7F : (u8)ev->arg[1], ovl2_D_800a069e, ovl2_D_800a29f0[ev->arg[2]], 0);
-                    ovl2_D_800a2a10 = (ev->arg[1] == 0) ? 0x7F : (u8)ev->arg[1];
+                    g_CsSeqIds[ev->arg[2]] = seq;
+                    sndSeqVolume((ev->arg[1] == 0) ? 0x7F : (u8)ev->arg[1], g_CsMusicFadeLo, g_CsSeqIds[ev->arg[2]], 0);
+                    g_CsMusicVolume = (ev->arg[1] == 0) ? 0x7F : (u8)ev->arg[1];
                 }
             }
             break;
         case 2:
             ev->arg[0] &= 3;
-            if (ovl2_D_800a29f0[ev->arg[0]] != -1) {
-                sndSeqVolume(0, ovl2_D_800a069e, ovl2_D_800a29f0[ev->arg[0]], 1);
-                ovl2_D_800a29f0[ev->arg[0]] = -1;
+            if (g_CsSeqIds[ev->arg[0]] != -1) {
+                sndSeqVolume(0, g_CsMusicFadeLo, g_CsSeqIds[ev->arg[0]], 1);
+                g_CsSeqIds[ev->arg[0]] = -1;
             }
             break;
         case 8:
@@ -2192,10 +2192,10 @@ u8 Cutscene_ProcessEvent(CsScript_u11 *script, u32 id, u8 a, f32 b, u8 c) {
 
                 names = s_ovl2_62c0;
                 params = s_ovl2_62d0;
-                if (ovl2_D_800a28e0[ev->arg[0]].instance != NULL) {
+                if (g_CsObjects[ev->arg[0]].instance != NULL) {
                     speed = (ev->arg[2] == 0) ? 2.5f : ((f32)ev->arg[2] / 10.0f);
                     if (ev->arg[1] == 0xD) {
-                        matrix_scatter_copy_orthonormalize(frame, ovl2_D_800a28e0[ev->arg[0]].world);
+                        matrix_scatter_copy_orthonormalize(frame, g_CsObjects[ev->arg[0]].world);
                         frame[9] = 0.0f;
                         frame[10] = 0.0f;
                         frame[11] = 0.0f;
@@ -2204,18 +2204,18 @@ u8 Cutscene_ProcessEvent(CsScript_u11 *script, u32 id, u8 a, f32 b, u8 c) {
                         frame[2] += 0.0f;
                         weapon_fire_projectile(ev->arg[1], 0xFFFF, frame, &params, 1, speed, 1.0f);
                     } else {
-                        if (D_80121740 == 0x13) {
+                        if (g_CurrentLevelId == 0x13) {
                             params.x *= 2.0f;
                             params.y *= 2.0f;
                             params.z *= 2.0f;
                         }
                         for (k = 0; k < 8; k++) {
-                            if (Cutscene_FindNode(ovl2_D_800a28e0[ev->arg[0]].instance, names.names[k >> 1], k & 1) &&
-                                hob_inst_get_hardpoint(ovl2_D_800a28e0[ev->arg[0]].instance, names.names[k >> 1], k & 1, frame, NULL, 0) != 0) {
+                            if (Cutscene_FindNode(g_CsObjects[ev->arg[0]].instance, names.names[k >> 1], k & 1) &&
+                                hob_inst_get_hardpoint(g_CsObjects[ev->arg[0]].instance, names.names[k >> 1], k & 1, frame, NULL, 0) != 0) {
                                 frame[9] = 0.0f;
                                 frame[10] = 0.0f;
                                 frame[11] = 0.0f;
-                                if (ovl2_D_800a28e0[ev->arg[0]].craft == 0xB) {
+                                if (g_CsObjects[ev->arg[0]].craft == 0xB) {
                                     frame[4] = 0.5f;
                                     hal_VecNormalize((Vec3 *)&frame[3]);
                                 }
@@ -2230,10 +2230,10 @@ u8 Cutscene_ProcessEvent(CsScript_u11 *script, u32 id, u8 a, f32 b, u8 c) {
             }
             break;
         case 9:
-            ovl2_D_800a069c = ev->arg[0];
+            g_CsMusicFade = ev->arg[0];
             break;
         case 10:
-            ovl2_D_800a1afc = 1;
+            g_CsEndAsked = 1;
             break;
         case 11:
             if (ev->arg[2] != 0) {
@@ -2246,13 +2246,13 @@ u8 Cutscene_ProcessEvent(CsScript_u11 *script, u32 id, u8 a, f32 b, u8 c) {
             }
             break;
         case 12:
-            if (ovl2_D_800a2a00[ev->arg[0]] != -1) {
-                sndFXKeyOff(ovl2_D_800a2a00[ev->arg[0]]);
-                ovl2_D_800a2a00[ev->arg[0]] = -1;
+            if (g_CsFxIds[ev->arg[0]] != -1) {
+                sndFXKeyOff(g_CsFxIds[ev->arg[0]]);
+                g_CsFxIds[ev->arg[0]] = -1;
             }
             break;
         case 13:
-            ovl2_D_800a28e0[ev->arg[0]].animSpeed = (f32)ev->arg[1] / 10.0f;
+            g_CsObjects[ev->arg[0]].animSpeed = (f32)ev->arg[1] / 10.0f;
             break;
         case 14:
             sndVolume((u8)ev->arg[0], (u16)ev->arg[1], 0xFD);
@@ -2267,20 +2267,20 @@ u8 Cutscene_ProcessEvent(CsScript_u11 *script, u32 id, u8 a, f32 b, u8 c) {
             World_SetDetail((f32)ev->arg[0], (f32)ev->arg[1]);
             break;
         case 19:
-            ovl2_D_800a1b02 = (u16)ev->arg[0];
+            g_CsLinearKeys = (u16)ev->arg[0];
             break;
         case 20:
             Cutscene_FreeList(3);
             break;
         case 21:
-            ovl2_D_800a1b04 = (u16)ev->arg[0];
+            g_CsTurretsBreak = (u16)ev->arg[0];
             break;
         case 22:
-            ovl2_D_800a1af4 = (ev->arg[0] != 0);
+            g_CsShowYWing = (ev->arg[0] != 0);
             break;
         }
-        ovl2_D_800a1b00++;
-        if (ovl2_D_800a1b00 == script->numEvents) {
+        g_CsEventIdx++;
+        if (g_CsEventIdx == script->numEvents) {
             break;
         }
     }
@@ -2288,14 +2288,14 @@ u8 Cutscene_ProcessEvent(CsScript_u11 *script, u32 id, u8 a, f32 b, u8 c) {
 }
 
 static __inline__ s32 find_group(u32 id) {
-    extern Pair16 ovl2_D_800a0794[];
+    extern Pair16 k_CsSongMapTable[];
 
     u16 ret = 0xFFFF;
     u16 i;
 
     for (i = 0; i < 94; i++) {
-        if (ovl2_D_800a0794[i].key == id) {
-            ret = ovl2_D_800a0794[i].val;
+        if (k_CsSongMapTable[i].key == id) {
+            ret = k_CsSongMapTable[i].val;
             break;
         }
     }
@@ -2304,14 +2304,14 @@ static __inline__ s32 find_group(u32 id) {
 
 void Cutscene_ResetState(CsScript_u12 *script) {
     extern void sndVolume(u8, u16, u8);
-    extern Pair16 ovl2_D_800a0794[];
+    extern Pair16 k_CsSongMapTable[];
 
     u32 i, j;
     u32 snd;
     s32 group;
 
-    ovl2_D_800a2ec4 = 0;
-    ovl2_D_800a2ec0 = 0;
+    g_CsNumSongs = 0;
+    g_CsNumGroups = 0;
     for (i = 0; i < script->numEvents; i++) {
         if (script->events[i].kind == 1) {
             script->events[i].arg[0] &= 0xFFFF;
@@ -2321,23 +2321,23 @@ void Cutscene_ResetState(CsScript_u12 *script) {
         CsEvent *r = &script->events[i];
         if (r->kind == 1) {
             if ((r->arg[0] & 0x10000) != 0x10000) {
-                snd = ovl2_D_800a0794[r->arg[0] & 0xFFFF].key;
+                snd = k_CsSongMapTable[r->arg[0] & 0xFFFF].key;
                 group = find_group(snd);
                 Audio_PushGroup(group);
-                ovl2_D_800a2ec0++;
+                g_CsNumGroups++;
                 for (j = i + 1; j < script->numEvents; j++) {
                     if (script->events[j].kind == 1) {
-                        if (find_group(ovl2_D_800a0794[script->events[j].arg[0] & 0xFFFF].key) == group) {
+                        if (find_group(k_CsSongMapTable[script->events[j].arg[0] & 0xFFFF].key) == group) {
                             script->events[j].arg[0] |= 0x10000;
                         }
                     }
                 }
             }
             if ((r->arg[0] & 0x20000) != 0x20000) {
-                snd = ovl2_D_800a0794[r->arg[0] & 0xFFFF].key;
-                sound_load_song_data(D_801294f0, snd);
-                ovl2_D_800a2e80[ovl2_D_800a2ec4] = snd;
-                ovl2_D_800a2ec4++;
+                snd = k_CsSongMapTable[r->arg[0] & 0xFFFF].key;
+                sound_load_song_data(g_GameThreadId, snd);
+                g_CsSongIds[g_CsNumSongs] = snd;
+                g_CsNumSongs++;
                 for (j = i + 1; j < script->numEvents; j++) {
                     if (script->events[j].kind == 1) {
                         if ((script->events[j].arg[0] & 0xFFFF) == (r->arg[0] & 0xFFFF)) {
@@ -2359,7 +2359,7 @@ void Cutscene_ResetState(CsScript_u12 *script) {
 
 void Cutscene_UpdateTimers(CsScript_u13 *script) {
     extern void hal_MtxIdentity(HalMatrix *);
-    extern CsSlot_u13 *ovl2_D_800a28e0;
+    extern CsSlot_u13 *g_CsObjects;
 
     s16 i;
 
@@ -2370,26 +2370,26 @@ void Cutscene_UpdateTimers(CsScript_u13 *script) {
         s16 k;
 
         if (!(script->objects[i].flags & 0x80)) {
-            ovl2_D_800a28e0[i].pos.x = 0.0f;
-            ovl2_D_800a28e0[i].pos.y = 0.0f;
-            ovl2_D_800a28e0[i].pos.z = 0.0f;
-            hal_MtxIdentity(&ovl2_D_800a28e0[i].world);
+            g_CsObjects[i].pos.x = 0.0f;
+            g_CsObjects[i].pos.y = 0.0f;
+            g_CsObjects[i].pos.z = 0.0f;
+            hal_MtxIdentity(&g_CsObjects[i].world);
             continue;
         }
-        node = ovl2_D_800a28e0[i].instance->nodes;
+        node = g_CsObjects[i].instance->nodes;
         for (n = 0; ; n++) {
             mats[n] = &node->local;
             if (node->parent == NULL) break;
             node = node->parent;
         }
-        hal_MtxIdentity(&ovl2_D_800a28e0[i].world);
+        hal_MtxIdentity(&g_CsObjects[i].world);
         for (k = n; k >= 0; k--) {
-            HalMatrix tmp = ovl2_D_800a28e0[i].world;
-            hal_MtxMul(&tmp, mats[k], &ovl2_D_800a28e0[i].world);
+            HalMatrix tmp = g_CsObjects[i].world;
+            hal_MtxMul(&tmp, mats[k], &g_CsObjects[i].world);
         }
-        ovl2_D_800a28e0[i].pos.x = ovl2_D_800a28e0[i].world.t.x;
-        ovl2_D_800a28e0[i].pos.y = ovl2_D_800a28e0[i].world.t.y;
-        ovl2_D_800a28e0[i].pos.z = ovl2_D_800a28e0[i].world.t.z;
+        g_CsObjects[i].pos.x = g_CsObjects[i].world.t.x;
+        g_CsObjects[i].pos.y = g_CsObjects[i].world.t.y;
+        g_CsObjects[i].pos.z = g_CsObjects[i].world.t.z;
     }
 }
 
@@ -2398,25 +2398,25 @@ static const char s_ovl2_63c0[] = "game_TXT";
 
 void Cutscene_InitDisplay(HalView_u14 *view, u8 level, u8 type) {
     extern void c_memcpy();
-    extern AppDescriptor D_8002e4d0;
-    extern AppDescriptor ovl2_D_800a1940;
-    extern void *ovl2_D_800a1ae0;
-    extern GameState D_80121710;
+    extern AppDescriptor g_default_display_cfg;
+    extern AppDescriptor g_CsSavedApp;
+    extern void *g_CsLayerPool;
+    extern GameState g_GameInfo;
 
-    AppDescriptor *app = &D_8002e4d0;
+    AppDescriptor *app = &g_default_display_cfg;
 
-    c_memcpy(&ovl2_D_800a1940, app, sizeof(AppDescriptor));
-    ovl2_D_800a1992 = 0x280;
-    ovl2_D_800a1994 = 0xAA;
-    ovl2_D_800a1992 = 0x140;
-    ovl2_D_800a1994 = 0x154;
-    ovl2_D_800a1998 = 0x46;
+    c_memcpy(&g_CsSavedApp, app, sizeof(AppDescriptor));
+    g_CsWidth = 0x280;
+    g_CsPicHeight = 0xAA;
+    g_CsWidth = 0x140;
+    g_CsPicHeight = 0x154;
+    g_CsBarHeight = 0x46;
     if (level == 0x13) {
-        ovl2_D_800a1994 = 0x1C0;
-        ovl2_D_800a1998 = 0x10;
+        g_CsPicHeight = 0x1C0;
+        g_CsBarHeight = 0x10;
     }
-    if (D_80121710.flags10 & 1) {
-        ovl2_D_800a1992 = 0x190;
+    if (g_GameInfo.flags10 & 1) {
+        g_CsWidth = 0x190;
     }
     app->video_unk16 = 0x10;
     app->sound_voices = 0x10;
@@ -2424,17 +2424,17 @@ void Cutscene_InitDisplay(HalView_u14 *view, u8 level, u8 type) {
     app->sound_channels = 7;
     app->sound_freq = 0x5622;
     app->video_unk18 = 2;
-    ovl2_D_800a1996 = ovl2_D_800a1994 + ovl2_D_800a1998 * 2;
-    app->borderTop = ovl2_D_800a1998;
-    app->borderBottom = ovl2_D_800a1998;
-    app->video_height = ovl2_D_800a1994;
-    app->video_width = ovl2_D_800a1992;
-    app->hal_flags44 = (ovl2_D_800a1996 >= 0xF1) ? 0x40 : 0;
-    app->hal_mem34 = ovl2_D_800a170c[type][level].f6 << 10;
-    app->hal_mem38 = ovl2_D_800a170c[type][level].f2 << 10;
-    app->hal_mem30 = ovl2_D_800a170c[type][level].f4 << 10;
-    app->hal_unk3e = ovl2_D_800a170c[type][level].f0;
-    if (D_80121710.flag23 != 0) {
+    g_CsFullHeight = g_CsPicHeight + g_CsBarHeight * 2;
+    app->borderTop = g_CsBarHeight;
+    app->borderBottom = g_CsBarHeight;
+    app->video_height = g_CsPicHeight;
+    app->video_width = g_CsWidth;
+    app->hal_flags44 = (g_CsFullHeight >= 0xF1) ? 0x40 : 0;
+    app->hal_mem34 = k_CsMemCfgTable[type][level].f6 << 10;
+    app->hal_mem38 = k_CsMemCfgTable[type][level].f2 << 10;
+    app->hal_mem30 = k_CsMemCfgTable[type][level].f4 << 10;
+    app->hal_unk3e = k_CsMemCfgTable[type][level].f0;
+    if (g_GameInfo.flag23 != 0) {
         app->hal_mem34 += 0x20000;
         app->hal_mem38 += 0x80000;
         app->hal_mem30 += 0x20000;
@@ -2443,7 +2443,7 @@ void Cutscene_InitDisplay(HalView_u14 *view, u8 level, u8 type) {
         app->hal_flags28 |= 0x40000;
     }
     level_load_core_dispatch(&app->video_unk10, &app->hal_unk2c, &app->sound_freq);
-    D_801288cc = drive_mount_load((char *)s_ovl2_63b8);
+    g_data_drive = drive_mount_load((char *)s_ovl2_63b8);
     ovl_heap_region_enable(2);
     actor_list_init();
     actor_pool_init();
@@ -2455,22 +2455,22 @@ void Cutscene_InitDisplay(HalView_u14 *view, u8 level, u8 type) {
     view->lights = NULL;
     view->bitmaps = NULL;
     view->backBitmaps = NULL;
-    view->width = ovl2_D_800a1992;
-    view->height = ovl2_D_800a1994;
-    view->centerX = ovl2_D_800a1992 >> 1;
-    view->centerY = ovl2_D_800a1994 >> 1;
+    view->width = g_CsWidth;
+    view->height = g_CsPicHeight;
+    view->centerX = g_CsWidth >> 1;
+    view->centerY = g_CsPicHeight >> 1;
     view->fovDeg = 65.0f;
     view->zNear = 0.1171875f;
     view->zFar = 93.75f;
     hal_SetDefaultRenderMode(1);
-    ovl2_D_800a1adc = LayerPool_Create(4);
-    ovl2_D_800a1ae0 = LayerPool_Create(4);
+    g_CsFadePool = LayerPool_Create(4);
+    g_CsLayerPool = LayerPool_Create(4);
 }
 
 void Cutscene_UpdateListener(CsScript_u15 *script, f32 *view) {
-    extern CsSlot_u15 *ovl2_D_800a28e0;
-    extern Vec3f ovl2_D_800a2a20;
-    extern u8 ovl2_D_800a2a30[];
+    extern CsSlot_u15 *g_CsObjects;
+    extern Vec3f g_CsListenerPos;
+    extern u8 g_CsListener[];
     extern void *mem_fill_byte_fast(void *dst, s32 val, u32 n);
     extern u32 sndAddEmitter(void *em, Vec3f *pos, Vec3f *dir, f32 maxDis, f32 comp, u32 flags, u16 fxId, u8 maxVol, u8 minVol);
 
@@ -2482,53 +2482,53 @@ void Cutscene_UpdateListener(CsScript_u15 *script, f32 *view) {
 
     mem_fill_byte_fast(&still, 0, sizeof(still));
     for (i = 0; i < script->numObjects; i++) {
-        if (ovl2_D_800a28e0[i].flags & 2) {
-            ovl2_D_800a28e0[i].volume = 0;
-            switch (ovl2_D_800a28e0[i].craft) {
+        if (g_CsObjects[i].flags & 2) {
+            g_CsObjects[i].volume = 0;
+            switch (g_CsObjects[i].craft) {
                 case 0:
-                    sndAddEmitter(&ovl2_D_800a28e0[i].sound, &ovl2_D_800a28e0[i].pos, &still, 10.0f, 0.3f, 0xF, 0x0E, 0x78, 0);
-                    ovl2_D_800a28e0[i].volume = 0x5A;
+                    sndAddEmitter(&g_CsObjects[i].sound, &g_CsObjects[i].pos, &still, 10.0f, 0.3f, 0xF, 0x0E, 0x78, 0);
+                    g_CsObjects[i].volume = 0x5A;
                     break;
                 case 4:
-                    sndAddEmitter(&ovl2_D_800a28e0[i].sound, &ovl2_D_800a28e0[i].pos, &still, 10.0f, 0.0f, 0xF, 0x12, 0x78, 0);
-                    ovl2_D_800a28e0[i].volume = 0x5A;
+                    sndAddEmitter(&g_CsObjects[i].sound, &g_CsObjects[i].pos, &still, 10.0f, 0.0f, 0xF, 0x12, 0x78, 0);
+                    g_CsObjects[i].volume = 0x5A;
                     break;
                 case 1:
-                    sndAddEmitter(&ovl2_D_800a28e0[i].sound, &ovl2_D_800a28e0[i].pos, &still, 10.0f, 0.3f, 0xF, 0x11, 0x78, 0);
-                    ovl2_D_800a28e0[i].volume = 0x64;
+                    sndAddEmitter(&g_CsObjects[i].sound, &g_CsObjects[i].pos, &still, 10.0f, 0.3f, 0xF, 0x11, 0x78, 0);
+                    g_CsObjects[i].volume = 0x64;
                     break;
                 case 2:
-                    sndAddEmitter(&ovl2_D_800a28e0[i].sound, &ovl2_D_800a28e0[i].pos, &still, 10.0f, 0.5f, 0xF, 0x0D, 0x78, 0);
-                    ovl2_D_800a28e0[i].volume = 0x64;
+                    sndAddEmitter(&g_CsObjects[i].sound, &g_CsObjects[i].pos, &still, 10.0f, 0.5f, 0xF, 0x0D, 0x78, 0);
+                    g_CsObjects[i].volume = 0x64;
                     break;
                 case 3:
-                    sndAddEmitter(&ovl2_D_800a28e0[i].sound, &ovl2_D_800a28e0[i].pos, &still, 10.0f, 0.3f, 0xF, 0x10, 0x78, 0);
-                    ovl2_D_800a28e0[i].volume = 0x64;
+                    sndAddEmitter(&g_CsObjects[i].sound, &g_CsObjects[i].pos, &still, 10.0f, 0.3f, 0xF, 0x10, 0x78, 0);
+                    g_CsObjects[i].volume = 0x64;
                     break;
                 case 5:
-                    sndAddEmitter(&ovl2_D_800a28e0[i].sound, &ovl2_D_800a28e0[i].pos, &still, 12.0f, 0.6f, 0xF, 0x2D, 0x78, 0);
-                    ovl2_D_800a28e0[i].volume = 0x78;
+                    sndAddEmitter(&g_CsObjects[i].sound, &g_CsObjects[i].pos, &still, 12.0f, 0.6f, 0xF, 0x2D, 0x78, 0);
+                    g_CsObjects[i].volume = 0x78;
                     break;
                 case 6:
-                    sndAddEmitter(&ovl2_D_800a28e0[i].sound, &ovl2_D_800a28e0[i].pos, &still, 10.0f, 0.7f, 0xF, 0x6E, 0x5A, 0);
-                    ovl2_D_800a28e0[i].volume = 0x6E;
+                    sndAddEmitter(&g_CsObjects[i].sound, &g_CsObjects[i].pos, &still, 10.0f, 0.7f, 0xF, 0x6E, 0x5A, 0);
+                    g_CsObjects[i].volume = 0x6E;
                     break;
                 case 7:
                 case 8:
                 case 9:
                 case 10:
-                    sndAddEmitterEx(&ovl2_D_800a28e0[i].sound, &ovl2_D_800a28e0[i].pos, &still, 21.0f, 0.6f, 0xF, 6, 1, 0x7F, 0x28);
-                    ovl2_D_800a28e0[i].volume = 0x7F;
+                    sndAddEmitterEx(&g_CsObjects[i].sound, &g_CsObjects[i].pos, &still, 21.0f, 0.6f, 0xF, 6, 1, 0x7F, 0x28);
+                    g_CsObjects[i].volume = 0x7F;
                     break;
                 case 15:
                 case 16:
                 case 17:
-                    sndAddEmitterEx(&ovl2_D_800a28e0[i].sound, &ovl2_D_800a28e0[i].pos, &still, 10.0f, 0.4f, 0xF, 0x38, 1, 0x5A, 0x28);
-                    ovl2_D_800a28e0[i].volume = 0x78;
+                    sndAddEmitterEx(&g_CsObjects[i].sound, &g_CsObjects[i].pos, &still, 10.0f, 0.4f, 0xF, 0x38, 1, 0x5A, 0x28);
+                    g_CsObjects[i].volume = 0x78;
                     break;
                 case 14:
-                    sndAddEmitterEx(&ovl2_D_800a28e0[i].sound, &ovl2_D_800a28e0[i].pos, &still, 34.0f, 0.8f, 0xF, 0x37, 1, 0x7F, 0x50);
-                    ovl2_D_800a28e0[i].volume = 0x7F;
+                    sndAddEmitterEx(&g_CsObjects[i].sound, &g_CsObjects[i].pos, &still, 34.0f, 0.8f, 0xF, 0x37, 1, 0x7F, 0x50);
+                    g_CsObjects[i].volume = 0x7F;
                     break;
             }
         }
@@ -2542,14 +2542,14 @@ void Cutscene_UpdateListener(CsScript_u15 *script, f32 *view) {
     up.x = -view[1];
     up.y = -view[4];
     up.z = -view[7];
-    sndAddListener(ovl2_D_800a2a30, &eye, &dir, &dir, &up, 2.0f, 2.0f, 50.0f, 1, 0x7F);
-    ovl2_D_800a2a20 = eye;
+    sndAddListener(g_CsListener, &eye, &dir, &dir, &up, 2.0f, 2.0f, 50.0f, 1, 0x7F);
+    g_CsListenerPos = eye;
 }
 
 void Cutscene_UpdateSound3D(CsScript_u16 *script, HalMatrix *view, f32 dt) {
-    extern CsSlot_u16 *ovl2_D_800a28e0;
-    extern Vec3 ovl2_D_800a2a20;
-    extern u8 ovl2_D_800a2a30[0x88];
+    extern CsSlot_u16 *g_CsObjects;
+    extern Vec3 g_CsListenerPos;
+    extern u8 g_CsListener[0x88];
 
     Vec3 pos;
     Vec3 fwd;
@@ -2563,15 +2563,15 @@ void Cutscene_UpdateSound3D(CsScript_u16 *script, HalMatrix *view, f32 dt) {
     pos.y = view->t.y;
     pos.z = view->t.z;
     if (dt > 0.0f) {
-        vel.x = (pos.x - ovl2_D_800a2a20.x) / dt;
-        vel.y = (pos.y - ovl2_D_800a2a20.y) / dt;
-        vel.z = (pos.z - ovl2_D_800a2a20.z) / dt;
+        vel.x = (pos.x - g_CsListenerPos.x) / dt;
+        vel.y = (pos.y - g_CsListenerPos.y) / dt;
+        vel.z = (pos.z - g_CsListenerPos.z) / dt;
     } else {
         vel.x = 0.0f;
         vel.y = 0.0f;
         vel.z = 0.0f;
     }
-    ovl2_D_800a2a20 = pos;
+    g_CsListenerPos = pos;
     len = vec3_length(&vel);
     if (len > 50.0f) {
         f32 scale = 50.0f / (len * 1.5f);
@@ -2585,12 +2585,12 @@ void Cutscene_UpdateSound3D(CsScript_u16 *script, HalMatrix *view, f32 dt) {
     up.x = -view->m[0][1];
     up.y = -view->m[1][1];
     up.z = -view->m[2][1];
-    sndUpdateListener(ovl2_D_800a2a30, &pos, &vel, &fwd, &up, 0x7F);
+    sndUpdateListener(g_CsListener, &pos, &vel, &fwd, &up, 0x7F);
 
     for (i = 0; i < script->numObjects; i++) {
-        if (ovl2_D_800a28e0[i].flags & 2) {
-            f32 vol = (ovl2_D_800a28e0[i].hidden == 1) ? 0.0f : (f32)ovl2_D_800a28e0[i].volume;
-            CsSlot_u16 *slot = (CsSlot_u16 *)((u32)(i * sizeof(CsSlot_u16)) + (u32)ovl2_D_800a28e0);
+        if (g_CsObjects[i].flags & 2) {
+            f32 vol = (g_CsObjects[i].hidden == 1) ? 0.0f : (f32)g_CsObjects[i].volume;
+            CsSlot_u16 *slot = (CsSlot_u16 *)((u32)(i * sizeof(CsSlot_u16)) + (u32)g_CsObjects);
             Vec3 *sp = &slot->pos;
             Vec3 *sprev = &slot->prevPos;
             ev.x = sp->x - sprev->x;
@@ -2603,7 +2603,7 @@ void Cutscene_UpdateSound3D(CsScript_u16 *script, HalMatrix *view, f32 dt) {
                 ev.z *= invDt;
             }
             sndUpdateEmitter(slot->sound, sp, &ev, (u8)(u32)vol);
-            ovl2_D_800a28e0[i].prevPos = ovl2_D_800a28e0[i].pos;
+            g_CsObjects[i].prevPos = g_CsObjects[i].pos;
         }
     }
 }
@@ -2613,25 +2613,25 @@ static const char s_ovl2_6464[] = "wngrot_b";
 
 void Cutscene_StartWingRot(void) {
     extern void *hob_inst_find_node_by_name(void *, void *, void **);
-    extern CsSlot_u17 *ovl2_D_800a28e0;
-    extern CsScript_u17 *ovl2_D_800a28e4;
+    extern CsSlot_u17 *g_CsObjects;
+    extern CsScript_u17 *g_CsScript;
 
     u16 i;
 
-    for (i = 0; i < ovl2_D_800a28e4->numEvents; i++) {
-        if (ovl2_D_800a28e4->events[i].kind == 0xB &&
-            ovl2_D_800a28e4->events[i].frame == 0 &&
-            ovl2_D_800a28e4->events[i].arg2 == 0) {
-            u16 craft = ovl2_D_800a28e4->events[i].craft;
-            switch (ovl2_D_800a28e0[craft].craft) {
+    for (i = 0; i < g_CsScript->numEvents; i++) {
+        if (g_CsScript->events[i].kind == 0xB &&
+            g_CsScript->events[i].frame == 0 &&
+            g_CsScript->events[i].arg2 == 0) {
+            u16 craft = g_CsScript->events[i].craft;
+            switch (g_CsObjects[craft].craft) {
             case 2:
             case 15:
             case 16: {
-                f32 angle = (f32)ovl2_D_800a28e4->events[i].angle;
+                f32 angle = (f32)g_CsScript->events[i].angle;
                 void *infoA;
                 void *infoB;
-                void *nodeA = hob_inst_find_node_by_name(ovl2_D_800a28e0[craft].instance, (char *)s_ovl2_6458, &infoA);
-                void *nodeB = hob_inst_find_node_by_name(ovl2_D_800a28e0[craft].instance, (char *)s_ovl2_6464, &infoB);
+                void *nodeA = hob_inst_find_node_by_name(g_CsObjects[craft].instance, (char *)s_ovl2_6458, &infoA);
+                void *nodeB = hob_inst_find_node_by_name(g_CsObjects[craft].instance, (char *)s_ovl2_6464, &infoB);
                 hob_node_build_xform_mtx(nodeA, nodeB, infoA, infoB, angle);
                 break;
             }
@@ -2642,14 +2642,14 @@ void Cutscene_StartWingRot(void) {
 
 void Cutscene_UpdateWingRot(f32 dt) {
     extern void *hob_inst_find_node_by_name(void *, const char *, void **);
-    extern CsWingRot ovl2_D_800a1ba0[16];
-    extern CsSlot_u18 *ovl2_D_800a28e0;
+    extern CsWingRot g_CsWingRots[16];
+    extern CsSlot_u18 *g_CsObjects;
 
     u16 i;
     for (i = 0; i < 0x10; i++) {
-        if (ovl2_D_800a1ba0[i].active != 0) {
-            CsWingRot *s = &ovl2_D_800a1ba0[i];
-            u16 type = ovl2_D_800a28e0[s->slot].craft;
+        if (g_CsWingRots[i].active != 0) {
+            CsWingRot *s = &g_CsWingRots[i];
+            u16 type = g_CsObjects[s->slot].craft;
             f32 k = (dt - s->start) / (s->end - s->start);
             if (k > 1.0f) {
                 k = 1.0f;
@@ -2666,8 +2666,8 @@ void Cutscene_UpdateWingRot(f32 dt) {
                 f32 angle = (s->to - s->from) * k + s->from;
                 void *infoA;
                 void *infoB;
-                void *nodeA = hob_inst_find_node_by_name(ovl2_D_800a28e0[s->slot].instance, (char *)s_ovl2_6458, &infoA);
-                void *nodeB = hob_inst_find_node_by_name(ovl2_D_800a28e0[s->slot].instance, (char *)s_ovl2_6464, &infoB);
+                void *nodeA = hob_inst_find_node_by_name(g_CsObjects[s->slot].instance, (char *)s_ovl2_6458, &infoA);
+                void *nodeB = hob_inst_find_node_by_name(g_CsObjects[s->slot].instance, (char *)s_ovl2_6464, &infoB);
                 hob_node_build_xform_mtx(nodeA, nodeB, infoA, infoB, angle);
                 break;
             }
@@ -2694,7 +2694,7 @@ static const char s_ovl2_6504[] = "bld_c_dst";
 static const char s_ovl2_6510[] = "fueltnk_dst";
 
 u8 Cutscene_SpawnTurretActor(const char *name, char *dst, void *obj, u8 c) {
-    extern u8 D_80121710;
+    extern u8 g_GameInfo;
     extern s32 string_compare_strlen_bound(const char *a, const char *b);
     extern void vec3_scale_random_range(f32 *v, f32 lo, f32 hi);
 
@@ -2704,7 +2704,7 @@ u8 Cutscene_SpawnTurretActor(const char *name, char *dst, void *obj, u8 c) {
 
     isTurret = 0;
     isBuilding = 0;
-    if (ovl2_D_800a1b04 != 0) {
+    if (g_CsTurretsBreak != 0) {
         if (string_compare_strlen_bound((char *)s_ovl2_647c, name) == 0) {
             if (dst != NULL) {
                 __builtin_memcpy(dst, (char *)s_ovl2_6488, 13);
@@ -2735,7 +2735,7 @@ u8 Cutscene_SpawnTurretActor(const char *name, char *dst, void *obj, u8 c) {
             }
             isTurret = 1;
         }
-        if (D_80121710 == 7 && !isTurret) {
+        if (g_GameInfo == 7 && !isTurret) {
             switch (c) {
                 case 1:
                     if (dst != NULL) {
@@ -2770,8 +2770,8 @@ u8 Cutscene_SpawnTurretActor(const char *name, char *dst, void *obj, u8 c) {
     }
     play = 1;
     if (isBuilding) {
-        ovl2_D_800a1aff++;
-        if (ovl2_D_800a1aff & 1) {
+        g_CsBuildingHits++;
+        if (g_CsBuildingHits & 1) {
             play = 0;
         }
     }
@@ -2819,7 +2819,7 @@ void Cutscene_BuildScene(CsEvent_u20 *ev) {
     extern void vec3_scale_random_range(Vec3_u20 *, f32, f32);
     extern void Sfx_SpawnDebris(Vec3_u20 *, Vec3_u20 *, f32, f32, f32);
     extern void shockwave_spawn(s32, Vec3_u20 *, Vec3_u20 *, Color4_u20 *, f32, f32, f32, f32);
-    extern CsSlot_u20 *ovl2_D_800a28e0;
+    extern CsSlot_u20 *g_CsObjects;
 
     Color4_u20 color = *(const Color4_u20 *)&s_ovl2_62ac;
     Vec3_u20 at;
@@ -2846,7 +2846,7 @@ void Cutscene_BuildScene(CsEvent_u20 *ev) {
 
     switch (ev->scene) {
     case 0:
-        obj = find_building((char *)s_ovl2_6550, D_8012a14c, NULL);
+        obj = find_building((char *)s_ovl2_6550, g_ObjListSolid, NULL);
         if (obj != NULL) {
             CsMissile rec0;
             BuildingVars *inst = obj->data;
@@ -2865,7 +2865,7 @@ void Cutscene_BuildScene(CsEvent_u20 *ev) {
         }
         break;
     case 1:
-        obj = find_building((char *)s_ovl2_6550, D_8012a14c, &id);
+        obj = find_building((char *)s_ovl2_6550, g_ObjListSolid, &id);
         if (obj != NULL) {
             msg.pos = *obj->frame;
             msg.pos.y -= 3.0f;
@@ -2877,7 +2877,7 @@ void Cutscene_BuildScene(CsEvent_u20 *ev) {
         }
         /* fall through */
     case 3:
-        obj = find_building((char *)s_ovl2_655c, D_8012a14c, &id);
+        obj = find_building((char *)s_ovl2_655c, g_ObjListSolid, &id);
         if (obj != NULL) {
             msg.pos = *obj->frame;
             msg.field34 = (char *)s_ovl2_656c;
@@ -2901,7 +2901,7 @@ void Cutscene_BuildScene(CsEvent_u20 *ev) {
         }
         /* fall through */
     case 4:
-        obj = find_building((char *)s_ovl2_6578, D_8012a14c, &id);
+        obj = find_building((char *)s_ovl2_6578, g_ObjListSolid, &id);
         if (obj != NULL) {
             msg.pos = *obj->frame;
             msg.pos.y -= 7.0f;
@@ -2984,9 +2984,9 @@ void Cutscene_BuildScene(CsEvent_u20 *ev) {
         break;
     }
     case 6:
-        pos2.x = ovl2_D_800a28e0[36].pos.x - 1.25f;
-        pos2.y = ovl2_D_800a28e0[36].pos.y;
-        pos2.z = ovl2_D_800a28e0[36].pos.z + 0.5f;
+        pos2.x = g_CsObjects[36].pos.x - 1.25f;
+        pos2.y = g_CsObjects[36].pos.y;
+        pos2.z = g_CsObjects[36].pos.z + 0.5f;
         rec.pos = pos2;
         rec.life = 3.5f;
         rec.spread.x = 0.0f;
@@ -3017,9 +3017,9 @@ void Cutscene_BuildScene(CsEvent_u20 *ev) {
         shockwave_spawn(0, &pos2, &vel, &color, 0.5f, 19.0f, 1.5f, 4.8f);
         break;
     case 7:
-        pos2.x = ovl2_D_800a28e0[36].pos.x - 1.25f;
-        pos2.y = ovl2_D_800a28e0[36].pos.y;
-        pos2.z = ovl2_D_800a28e0[36].pos.z + 0.5f;
+        pos2.x = g_CsObjects[36].pos.x - 1.25f;
+        pos2.y = g_CsObjects[36].pos.y;
+        pos2.z = g_CsObjects[36].pos.z + 0.5f;
         pos2.y += 2.9f;
         glow_pulse_spawn(&pos2, 0xFFFF, 10.0f, 20.0f, 1.0f, 3.0f, 2.0f, 0.45f, 0.5f, 0.2f);
         pos2.y -= 2.9f;
@@ -3064,12 +3064,12 @@ void Cutscene_BuildScene(CsEvent_u20 *ev) {
 
 static inline void find_free_missile(CsMissile_u21 *rec) {
     extern void c_memcpy(void *, const void *, u32);
-    extern CsMissile_u21 ovl2_D_800a1ce0[0x40];
+    extern CsMissile_u21 g_CsMissiles[0x40];
 
     u32 k;
     for (k = 0; k < 0x40; k++) {
-        if (ovl2_D_800a1ce0[k].state == 0) {
-            c_memcpy(&ovl2_D_800a1ce0[k], rec, sizeof(CsMissile_u21));
+        if (g_CsMissiles[k].state == 0) {
+            c_memcpy(&g_CsMissiles[k], rec, sizeof(CsMissile_u21));
             return;
         }
     }
@@ -3089,7 +3089,7 @@ void Cutscene_UpdateMissiles(HalView_u21 *view, f32 dt) {
     extern void Sfx_SpawnDebris(Vec3 *, Vec3 *, f32, f32, f32);
     extern void shockwave_spawn(s32, Vec3 *, Vec3 *, CsFlashColor_u21 *, f32, f32, f32, f32);
     extern void sndAddEmitter(void *, Vec3 *, Vec3 *, f32, f32, s32, s32, s32, s32);
-    extern CsMissile_u21 ovl2_D_800a1ce0[0x40];
+    extern CsMissile_u21 g_CsMissiles[0x40];
 
     Vec3 p;
     Vec3 at;
@@ -3102,7 +3102,7 @@ void Cutscene_UpdateMissiles(HalView_u21 *view, f32 dt) {
 
     mem_fill_byte_fast(&still, 0, sizeof(Vec3));
     for (i = 0; i < 0x40; i++) {
-        CsMissile_u21 *m = &ovl2_D_800a1ce0[i];
+        CsMissile_u21 *m = &g_CsMissiles[i];
         if (m->state != 0) {
             m->life -= dt;
             if (m->life < 0.0f) {
@@ -3229,13 +3229,13 @@ void Cutscene_UpdateMissiles(HalView_u21 *view, f32 dt) {
 }
 
 void Cutscene_InitFire(void) {
-    extern u8 *ovl2_D_800a2ac0[4];
+    extern u8 *g_CsFireColors[4];
 
     s8 i, j;
     u8 r, g, b, a;
 
     for (i = 0; i < 3; i++) {
-        ovl2_D_800a2ac0[i] = heap_alloc(0x80, 0x10);
+        g_CsFireColors[i] = heap_alloc(0x80, 0x10);
         for (j = 0; j < 0x20; j++) {
             r = g = b = 0;
             a = 0xFF;
@@ -3266,18 +3266,18 @@ void Cutscene_InitFire(void) {
                     break;
                 }
             }
-            ovl2_D_800a2ac0[i][j * 4 + 0] = r;
-            ovl2_D_800a2ac0[i][j * 4 + 1] = g;
-            ovl2_D_800a2ac0[i][j * 4 + 2] = b;
-            ovl2_D_800a2ac0[i][j * 4 + 3] = a;
+            g_CsFireColors[i][j * 4 + 0] = r;
+            g_CsFireColors[i][j * 4 + 1] = g;
+            g_CsFireColors[i][j * 4 + 2] = b;
+            g_CsFireColors[i][j * 4 + 3] = a;
         }
     }
 }
 
 void Cutscene_UpdateObject(u8 id, u8 kind, Vec3 *pos, Vec3 *out) {
     extern void matrix_scatter_copy_orthonormalize(f32 *, void *);
-    extern CsSlot_u23 *ovl2_D_800a28e0;
-    extern void *ovl2_D_800a2ac0[3];
+    extern CsSlot_u23 *g_CsObjects;
+    extern void *g_CsFireColors[3];
 
     f32 frame[12];
     ParticleEmitterParams p;
@@ -3296,14 +3296,14 @@ void Cutscene_UpdateObject(u8 id, u8 kind, Vec3 *pos, Vec3 *out) {
         frame[10] = 0.0f;
         frame[11] = 0.0f;
     } else {
-        matrix_scatter_copy_orthonormalize(frame, ovl2_D_800a28e0[id].world);
+        matrix_scatter_copy_orthonormalize(frame, g_CsObjects[id].world);
     }
     particle_emitter_cfg_init(&p, frame, 0);
     switch (kind) {
     case 0:
-        p.frames = D_801217d8 + 0xC;
+        p.frames = g_ParticleSprites + 0xC;
         p.numFrames = 2;
-        p.colors = D_801217d4;
+        p.colors = particle_colors;
         p.numColors = 0x10;
         p.sizeStart = 0xC;
         p.sizeEnd = 0x55;
@@ -3321,9 +3321,9 @@ void Cutscene_UpdateObject(u8 id, u8 kind, Vec3 *pos, Vec3 *out) {
         p.vel[1] -= 0.1f;
         break;
     case 1:
-        p.frames = D_801217d8 + 0xC;
+        p.frames = g_ParticleSprites + 0xC;
         p.numFrames = 2;
-        p.colors = D_801217d4;
+        p.colors = particle_colors;
         p.numColors = 0x10;
         p.sizeStart = 0xC;
         p.sizeEnd = 0x55;
@@ -3344,10 +3344,10 @@ void Cutscene_UpdateObject(u8 id, u8 kind, Vec3 *pos, Vec3 *out) {
         p.vel[2] *= 3.5f;
         break;
     case 2:
-        p.frames = D_8012a440;
+        p.frames = g_explo_texmat_ids;
         p.numFrames = 0xB;
         p.pad6e = 0x1E00;
-        p.colors = D_801217d4 + 0x10;
+        p.colors = particle_colors + 0x10;
         p.numColors = 0x10;
         p.flags |= 0x18;
         p.sizeStart = 0x40;
@@ -3372,10 +3372,10 @@ void Cutscene_UpdateObject(u8 id, u8 kind, Vec3 *pos, Vec3 *out) {
         p.vel[2] *= 1.75f;
         break;
     case 4:
-        p.frames = D_8012a440;
+        p.frames = g_explo_texmat_ids;
         p.numFrames = 0xB;
         p.pad6e = 0x1E00;
-        p.colors = D_801217d4 + 0x10;
+        p.colors = particle_colors + 0x10;
         p.numColors = 0x10;
         p.flags |= 0x18;
         p.sizeStart = 0x2C0;
@@ -3400,10 +3400,10 @@ void Cutscene_UpdateObject(u8 id, u8 kind, Vec3 *pos, Vec3 *out) {
         p.vel[2] *= 1.75f;
         break;
     case 5:
-        p.frames = D_8012a440;
+        p.frames = g_explo_texmat_ids;
         p.numFrames = 0xB;
         p.pad6e = 0x1E00;
-        p.colors = D_801217d4 + 0x10;
+        p.colors = particle_colors + 0x10;
         p.numColors = 0x10;
         p.flags |= 0x18;
         p.sizeStart = 0x230;
@@ -3428,7 +3428,7 @@ void Cutscene_UpdateObject(u8 id, u8 kind, Vec3 *pos, Vec3 *out) {
         p.vel[2] *= 2.25f;
         break;
     case 3:
-        p.frames = D_8012a440;
+        p.frames = g_explo_texmat_ids;
         p.numFrames = 0x14;
         p.pad6e = 0;
         p.colors = NULL;
@@ -3457,10 +3457,10 @@ void Cutscene_UpdateObject(u8 id, u8 kind, Vec3 *pos, Vec3 *out) {
         p.vel[2] *= 1.5f;
         break;
     case 6: {
-        p.frames = D_801217d8 + 0x10;
+        p.frames = g_ParticleSprites + 0x10;
         p.numFrames = 1;
         p.pad6e = 0;
-        p.colors = ovl2_D_800a2ac0[(s16)(Rand_Next() % 3)];
+        p.colors = g_CsFireColors[(s16)(Rand_Next() % 3)];
         p.numColors = 0x20;
         p.flags |= 8;
         p.sizeStart = 0x1E;
@@ -3483,20 +3483,20 @@ void Cutscene_UpdateObject(u8 id, u8 kind, Vec3 *pos, Vec3 *out) {
         p.spreadDir = 0x1C;
         p.spreadSide = 0x1C;
         p.spawnRadius = 0.02f;
-        ovl2_D_800a2ad0.accel[0] = 0.0f;
-        ovl2_D_800a2ad0.accel[1] = 0.25f;
-        ovl2_D_800a2ad0.accel[2] = 0.0f;
-        ovl2_D_800a2ad0.isPoint = 0;
-        particle_emitter_add_force_field(particle_emitter_create(&p), &ovl2_D_800a2ad0);
+        g_CsSparkForce.accel[0] = 0.0f;
+        g_CsSparkForce.accel[1] = 0.25f;
+        g_CsSparkForce.accel[2] = 0.0f;
+        g_CsSparkForce.isPoint = 0;
+        particle_emitter_add_force_field(particle_emitter_create(&p), &g_CsSparkForce);
         return;
     }
     }
 
     if (pos == NULL) {
-        if (ovl2_D_800a28e0[id].emitters != 0xFFFF) {
+        if (g_CsObjects[id].emitters != 0xFFFF) {
             Cutscene_SendListMessage(id);
         }
-        ovl2_D_800a28e0[id].emitters = Obj_MakeRef(0xFFFF, particle_emitter_create(&p));
+        g_CsObjects[id].emitters = Obj_MakeRef(0xFFFF, particle_emitter_create(&p));
     } else {
         particle_emitter_create(&p);
     }
@@ -3516,9 +3516,9 @@ void Cutscene_LoadCraftModel(CsScript_u24 *script, u8 craft) {
 
     for (i = 0; i < script->numEvents; i++) {
         if (script->events[i].kind == 0x15) {
-            ovl2_D_800a1b04 = (u16)script->events[i].arg[0];
+            g_CsTurretsBreak = (u16)script->events[i].arg[0];
         }
-        if (D_80121708 != 0 && ovl2_D_800a1afe == 0) {
+        if (g_MedalCutscene != 0 && g_CsMedalTier == 0) {
             if (script->events[i].kind == 6 && script->events[i].arg[0] == 0x1B) {
                 script->events[i].kind = 7;
             }
@@ -3571,38 +3571,38 @@ void Cutscene_LoadCraftModel(CsScript_u24 *script, u8 craft) {
 f32 Cutscene_SetFovA(u32 a) {
     extern void World_SetDetail(f32, f32);
     extern void LayerPool_SetVisible(void *, FontLayer *, s32);
-    extern void *ovl2_D_800a1ae0;
-    extern s32 D_80121720;
-    extern u8 D_801279e8[3];
+    extern void *g_CsLayerPool;
+    extern s32 g_GameInfoFlags;
+    extern u8 g_WorldFogColor[3];
 
     FontLayer *l;
     f32 speed;
 
-    l = Cutscene_GetBackdropLayer(ovl2_D_800a1aec);
-    l->scaleX = ((f32)ovl2_D_800a1992 * 0.34f) / 240.0f;
-    l->scaleY = ((f32)ovl2_D_800a1996 * 0.48f) / 240.0f;
+    l = Cutscene_GetBackdropLayer(g_CsNintendoBackdrop);
+    l->scaleX = ((f32)g_CsWidth * 0.34f) / 240.0f;
+    l->scaleY = ((f32)g_CsFullHeight * 0.48f) / 240.0f;
     l->x = l->scaleX * -256.0f;
     l->y = (l->scaleY * -48.0f) + 5.0f;
     l->flags |= 0x02400001;
-    LayerPool_SetVisible(ovl2_D_800a1ae0, l, a > 0x3E3);
+    LayerPool_SetVisible(g_CsLayerPool, l, a > 0x3E3);
 
     {
-        FontLayer *l2 = Cutscene_GetBackdropLayer(ovl2_D_800a1ae8);
-        l2->scaleX = ((f32)ovl2_D_800a1992 * 0.38f) / 240.0f;
-        l2->scaleY = ((f32)ovl2_D_800a1996 * 0.47f) / 240.0f;
+        FontLayer *l2 = Cutscene_GetBackdropLayer(g_CsFactor5Backdrop);
+        l2->scaleX = ((f32)g_CsWidth * 0.38f) / 240.0f;
+        l2->scaleY = ((f32)g_CsFullHeight * 0.47f) / 240.0f;
         l2->x = l2->scaleX * -96.0f;
         l2->y = l2->scaleY * -128.0f;
         l2->flags |= 0x02400001;
-        LayerPool_SetVisible(ovl2_D_800a1ae0, l2, a > 0x3E3);
+        LayerPool_SetVisible(g_CsLayerPool, l2, a > 0x3E3);
     }
 
-    l = Cutscene_GetBackdropLayer(ovl2_D_800a1ae4);
-    l->scaleX = ((f32)ovl2_D_800a1992 * 0.28f) / 240.0f;
-    l->scaleY = ((f32)ovl2_D_800a1996 * 0.37f) / 240.0f;
+    l = Cutscene_GetBackdropLayer(g_CsFactorBackdrop);
+    l->scaleX = ((f32)g_CsWidth * 0.28f) / 240.0f;
+    l->scaleY = ((f32)g_CsFullHeight * 0.37f) / 240.0f;
     l->x = l->scaleX * -128.0f;
     l->y = l->scaleY * -128.0f;
     l->flags |= 0x02400000;
-    LayerPool_SetVisible(ovl2_D_800a1ae0, l, a < 0x5F);
+    LayerPool_SetVisible(g_CsLayerPool, l, a < 0x5F);
 
     if (a >= 0x2E9 && a <= 0x307) {
         f32 x;
@@ -3611,14 +3611,14 @@ f32 Cutscene_SetFovA(u32 a) {
         x = 1.0f;
         x -= v;
         v = math_ease_in_out_quad(x) * 255.0f;
-        D_801279e8[0] = (u8)v;
-        D_801279e8[1] = (u8)v;
-        D_801279e8[2] = (u8)v;
+        g_WorldFogColor[0] = (u8)v;
+        g_WorldFogColor[1] = (u8)v;
+        g_WorldFogColor[2] = (u8)v;
     }
     if (a > 0x12C && a < 0x140) {
         World_SetDetail(19.75f, 19.75f);
     }
-    ovl2_D_800a1990 = 0;
+    g_CsBlankFrames = 0;
     speed = 1.0f;
     if (a < 0x50) {
         speed = 2.0f;
@@ -3629,13 +3629,13 @@ f32 Cutscene_SetFovA(u32 a) {
     if (a > 0x78 && a < 0x302) {
         speed = 2.0f;
     }
-    if (!(D_80121720 & 1)) {
+    if (!(g_GameInfoFlags & 1)) {
         if (a >= 0x30C && a <= 0x3E3) {
-            D_80129468 |= 0x11;
-            D_801294f8 &= ~0x11;
+            g_HalRenderEnableMask |= 0x11;
+            g_HalRenderDisableMask &= ~0x11;
         } else {
-            D_80129468 &= ~0x11;
-            D_801294f8 |= 0x11;
+            g_HalRenderEnableMask &= ~0x11;
+            g_HalRenderDisableMask |= 0x11;
         }
     }
     return speed;
@@ -3643,52 +3643,52 @@ f32 Cutscene_SetFovA(u32 a) {
 
 void Cutscene_SetFovB(u32 a, f32 unused1) {
     extern void LayerPool_SetVisible(void *, FontLayer_u26 *, s32);
-    extern void *ovl2_D_800a1ae0;
-    extern CsSlot_u26 *ovl2_D_800a28e0;
+    extern void *g_CsLayerPool;
+    extern CsSlot_u26 *g_CsObjects;
 
     FontLayer_u26 *l;
     f32 f;
 
-    l = Cutscene_GetBackdropLayer(ovl2_D_800a1af0);
-    l->scaleX = ((f32)ovl2_D_800a1992 * 0.8f) / 240.0f;
-    l->scaleY = ((f32)ovl2_D_800a1996 * 1.0f) / 240.0f;
+    l = Cutscene_GetBackdropLayer(g_CsLogoBackdrop);
+    l->scaleX = ((f32)g_CsWidth * 0.8f) / 240.0f;
+    l->scaleY = ((f32)g_CsFullHeight * 1.0f) / 240.0f;
     l->x = l->scaleX * -64.0f + 4.0f;
     l->y = l->scaleY * -64.0f + 5.0f;
     l->flags |= 0x02400003;
-    LayerPool_SetVisible(ovl2_D_800a1ae0, l, a < (ovl2_D_800a1afe ? 0xC8U : 0x1A4U));
+    LayerPool_SetVisible(g_CsLayerPool, l, a < (g_CsMedalTier ? 0xC8U : 0x1A4U));
 
     l->rgba[0] = 0xFF;
     l->rgba[1] = 0xFF;
     l->rgba[2] = 0xFF;
-    ovl2_D_800a1b14[0] = 0xFF;
-    ovl2_D_800a1b14[1] = 0xFF;
-    ovl2_D_800a1b14[2] = 0xFF;
+    g_CsMedalColour[0] = 0xFF;
+    g_CsMedalColour[1] = 0xFF;
+    g_CsMedalColour[2] = 0xFF;
     f = 1.0f;
-    ovl2_D_800a1b10 = 1.34f;
+    g_CsScaleExtra = 1.34f;
     if (a >= 0xAA && a <= 0xC8) {
         f = 1.0 - ((f64)(f32)a - 170.0) / 30.0;
     }
     if (a >= 0x186 && a <= 0x1A4) {
         f = ((f64)(f32)a - 390.0) / 30.0;
     }
-    ovl2_D_800a1b14[3] = (u8)((1.0f - f) * 255.0f);
-    l->rgba[3] = ovl2_D_800a1afe ? (u8)(f * 255.0f) : 0xFF;
-    if (ovl2_D_800a1afe != 0) {
+    g_CsMedalColour[3] = (u8)((1.0f - f) * 255.0f);
+    l->rgba[3] = g_CsMedalTier ? (u8)(f * 255.0f) : 0xFF;
+    if (g_CsMedalTier != 0) {
         if ((a >= 0xAA && a <= 0xC8) || (a >= 0x186 && a <= 0x1A4)) {
-            ovl2_D_800a1b14[0] = (u8)(ovl2_D_800a06a0[ovl2_D_800a1afe - 1][0] * 255.0f / 1.7f);
-            ovl2_D_800a1b14[1] = (u8)(ovl2_D_800a06a0[ovl2_D_800a1afe - 1][1] * 255.0f / 1.7f);
-            ovl2_D_800a1b14[2] = (u8)(ovl2_D_800a06a0[ovl2_D_800a1afe - 1][2] * 255.0f / 1.7f);
-            hob_inst_tint_vertex_colors(ovl2_D_800a28e0[27].simpleInst, ovl2_D_800a1b14);
+            g_CsMedalColour[0] = (u8)(k_CsMedalTint[g_CsMedalTier - 1][0] * 255.0f / 1.7f);
+            g_CsMedalColour[1] = (u8)(k_CsMedalTint[g_CsMedalTier - 1][1] * 255.0f / 1.7f);
+            g_CsMedalColour[2] = (u8)(k_CsMedalTint[g_CsMedalTier - 1][2] * 255.0f / 1.7f);
+            hob_inst_tint_vertex_colors(g_CsObjects[27].simpleInst, g_CsMedalColour);
         }
         if (a >= 0xAB && a <= 0x1A3) {
             f32 pt[3];
-            pt[0] = __cosf((ovl2_D_800a1b0c * 30.0f * 1.1f * 3.1415927f) / 180.0f) * 50.0f;
-            pt[1] = __sinf((ovl2_D_800a1b0c * 30.0f * 1.2f * 3.1415927f) / 180.0f) * 50.0f;
-            pt[2] = __sinf((ovl2_D_800a1b0c * 30.0f * 1.3f * 3.1415927f) / 180.0f) * 10.0f;
-            Cutscene_ProjectPoint(ovl2_D_800a28e0[27].simpleInst + 0x58, ovl2_D_800a28e0[27].world, pt, 0.9f);
+            pt[0] = __cosf((g_CutsceneTime * 30.0f * 1.1f * 3.1415927f) / 180.0f) * 50.0f;
+            pt[1] = __sinf((g_CutsceneTime * 30.0f * 1.2f * 3.1415927f) / 180.0f) * 50.0f;
+            pt[2] = __sinf((g_CutsceneTime * 30.0f * 1.3f * 3.1415927f) / 180.0f) * 10.0f;
+            Cutscene_ProjectPoint(g_CsObjects[27].simpleInst + 0x58, g_CsObjects[27].world, pt, 0.9f);
         }
     }
-    ovl2_D_800a1afd = a < 0x1A4U;
+    g_CsSkipListHead = a < 0x1A4U;
 }
 
 void Cutscene_ProjectPoint(HalObject_u27 *a, void *m, f32 *p, f32 scale) {
@@ -3700,7 +3700,7 @@ void Cutscene_ProjectPoint(HalObject_u27 *a, void *m, f32 *p, f32 scale) {
     s32 count;
 
     for (i = 0; i < 0x40; i++) {
-        ovl2_D_800a2b00[i] = 0xFFFF;
+        g_CsProjCache[i] = 0xFFFF;
     }
     mesh = a->prims;
     dl = mesh->polys;
@@ -3720,11 +3720,11 @@ void Cutscene_ProjectPoint(HalObject_u27 *a, void *m, f32 *p, f32 scale) {
                 f32 d;
                 i = *vidx++;
                 slot = i & 0x3F;
-                out = &ovl2_D_800a2b80[slot];
+                out = &g_CsProjNorms[slot];
 
-                if (ovl2_D_800a2b00[slot] != i) {
+                if (g_CsProjCache[slot] != i) {
                     s16 *vp;
-                    ovl2_D_800a2b00[slot] = i;
+                    g_CsProjCache[slot] = i;
                     vp = (s16 *)((u8 *)a->normals + i * 8);
                     in.x = (f32)vp[0];
                     in.y = (f32)vp[1];
@@ -3787,7 +3787,7 @@ Backdrop *Cutscene_CreateBackdrop(const char *name, u16 w, u16 h, u8 mode) {
     b->flags = 0;
     b->tileW = w;
     b->tileH = h;
-    b->index = ovl2_D_800a06c4++;
+    b->index = g_CutsceneFadeCount++;
     palEntries = 0x100;
     b->mipCount = 2;
     if ((b->image->kind & 0xF) == 0) {
@@ -3899,8 +3899,8 @@ Backdrop_u29 *Cutscene_CreateFadeLayer(s16 xsize, s16 ysize) {
     tex_info.mip[0] = heap_alloc(blockSize, 0x10);
     mem_fill_byte_fast(tex_info.mip[0], 0xFF, blockSize);
 
-    tex_info.name[1] = ovl2_D_800a06c4 + 0x41;
-    mat.name[1] = ovl2_D_800a06c4 + 0x41;
+    tex_info.name[1] = g_CutsceneFadeCount + 0x41;
+    mat.name[1] = g_CutsceneFadeCount + 0x41;
     l->tiles[0] = b->materialIDs[0] = hal_MaterialCreateAuto(&mat, &tex_info, 1);
     heap_free(tex_info.mip[0]);
 
@@ -3912,7 +3912,7 @@ Backdrop_u29 *Cutscene_CreateFadeLayer(s16 xsize, s16 ysize) {
         l->tiles[i] = l->tiles[0];
         b->materialIDs[i] = 0xFFFF;
     }
-    b->index = ovl2_D_800a06c4++;
+    b->index = g_CutsceneFadeCount++;
     return b;
 }
 
@@ -3934,15 +3934,15 @@ void Cheat_StartMedalCutscene(u8 *arg0, u8 arg1) {
             bronze = 0;
         }
     }
-    ovl2_D_800a1afe = 0;
+    g_CsMedalTier = 0;
     if (bronze) {
-        ovl2_D_800a1afe = 1;
+        g_CsMedalTier = 1;
     }
     if (silver) {
-        ovl2_D_800a1afe = 2;
+        g_CsMedalTier = 2;
     }
     if (gold) {
-        ovl2_D_800a1afe = 3;
+        g_CsMedalTier = 3;
     }
     FettMain_FruteLoop(3, 2, arg1);
 }
@@ -4006,9 +4006,9 @@ s32 *Frontend_GetTurretModelName(u8 arg0) {
 }
 
 s32 Cutscene_NoOp(void) {
-    extern s32 ovl2_D_800a29e8;
+    extern s32 g_CsLastInst;
 
-    return ovl2_D_800a29e8;
+    return g_CsLastInst;
 }
 
 void Cutscene_UpdateExtraObjects(CsScript_u34 *script) {
@@ -4039,16 +4039,16 @@ void Cutscene_NoOp2(void *unused0) {
 
 void Cutscene_ReleaseResources(void) {
     extern s32 c_memcpy();
-    extern s32 D_8002e4d0;
-    extern s32 ovl2_D_800a1940;
+    extern s32 g_default_display_cfg;
+    extern s32 g_CsSavedApp;
 
     string_table_free();
-    drive_mount_release(D_801288cc);
-    c_memcpy(&D_8002e4d0, &ovl2_D_800a1940, 0x50);
+    drive_mount_release(g_data_drive);
+    c_memcpy(&g_default_display_cfg, &g_CsSavedApp, 0x50);
 }
 
 void Cutscene_ClearSlots(void) {
-    extern s32 ovl2_D_800a1ba0;
+    extern s32 g_CsWingRots;
 
     s32 temp_v0;
     s32 var_a0;
@@ -4058,7 +4058,7 @@ void Cutscene_ClearSlots(void) {
     do {
         temp_v0 = var_a0 & 0xFFFF;
         var_a0 += 1;
-        temp_v1 = (s32 *)((unsigned char *)&ovl2_D_800a1ba0 + (temp_v0 * 0x14));
+        temp_v1 = (s32 *)((unsigned char *)&g_CsWingRots + (temp_v0 * 0x14));
         (*(s8 *)((s8 *)(temp_v1) + 0x12)) = 0;
         (*(s32 *)(temp_v1)) = 0;
     } while ((u32)(var_a0 & 0xFFFF) < 0x10U);
@@ -4066,17 +4066,17 @@ void Cutscene_ClearSlots(void) {
 }
 
 void Cutscene_AllocSlot(u16 arg0, f32 arg1, f32 arg2, f32 arg3) {
-    extern WingEntry ovl2_D_800a1ba0[];
+    extern WingEntry g_CsWingRots[];
 
     u16 i;
 
     for (i = 0; i < 16; i++) {
-        if (ovl2_D_800a1ba0[i].f12 == 0) {
-            ovl2_D_800a1ba0[i].f10 = arg0;
-            ovl2_D_800a1ba0[i].f12 = 1;
-            ovl2_D_800a1ba0[i].f8 = arg2;
-            ovl2_D_800a1ba0[i].fC = arg3;
-            ovl2_D_800a1ba0[i].f4 = arg1 - 180.0f;
+        if (g_CsWingRots[i].f12 == 0) {
+            g_CsWingRots[i].f10 = arg0;
+            g_CsWingRots[i].f12 = 1;
+            g_CsWingRots[i].f8 = arg2;
+            g_CsWingRots[i].fC = arg3;
+            g_CsWingRots[i].f4 = arg1 - 180.0f;
             return;
         }
     }
@@ -4123,12 +4123,12 @@ void hob_node_build_xform_mtx(ModelNode_u39 *nodeA, ModelNode_u39 *nodeB, CsNode
 void Cutscene_ComputeBounds(CsScript_u40 *script, f32 unused1) {
     extern void List_Free(u16);
     extern u16 Ref_GetId(u16);
-    extern CsSlot_u40 *ovl2_D_800a28e0;
+    extern CsSlot_u40 *g_CsObjects;
 
     u32 i;
 
     for (i = 0; i < script->numObjects; i++) {
-        u16 list = ovl2_D_800a28e0[i].emitters;
+        u16 list = g_CsObjects[i].emitters;
         if (list != 0xFFFF) {
             u16 emitter = Ref_GetId(list);
             if (emitter != 0xFFFF) {
@@ -4137,11 +4137,11 @@ void Cutscene_ComputeBounds(CsScript_u40 *script, f32 unused1) {
                 local.x = 0.0f;
                 local.y = -0.1f;
                 local.z = -0.4f;
-                hal_MtxTransformPoint(ovl2_D_800a28e0[i].world, &local, &world);
+                hal_MtxTransformPoint(g_CsObjects[i].world, &local, &world);
                 particle_emitter_set_pos(emitter, &world);
             } else {
                 List_Free(list);
-                ovl2_D_800a28e0[i].emitters = 0xFFFF;
+                g_CsObjects[i].emitters = 0xFFFF;
             }
         }
     }
@@ -4150,27 +4150,27 @@ void Cutscene_ComputeBounds(CsScript_u40 *script, f32 unused1) {
 void Cutscene_SendListMessage(u8 arg0) {
     extern void List_Free();
     extern u16 Ref_GetId();
-    extern CutObj *ovl2_D_800a28e0;
+    extern CutObj *g_CsObjects;
 
-    u16 list = ovl2_D_800a28e0[arg0].f_0xB8;
+    u16 list = g_CsObjects[arg0].f_0xB8;
     if (list != 0xFFFF) {
-        u16 id = Ref_GetId(ovl2_D_800a28e0[arg0].f_0xB8);
+        u16 id = Ref_GetId(g_CsObjects[arg0].f_0xB8);
         if (id != 0xFFFF) {
             particle_emitter_destroy(id);
         }
         List_Free(list);
-        ovl2_D_800a28e0[arg0].f_0xB8 = 0xFFFF;
+        g_CsObjects[arg0].f_0xB8 = 0xFFFF;
     }
 }
 
 void Cutscene_ClearMissiles(void) {
-    extern Ovl2Entry30 ovl2_D_800a1ce0[];
+    extern Ovl2Entry30 g_CsMissiles[];
 
     Ovl2Entry30 *var_v1;
     u32 var_a0;
 
     var_a0 = 0;
-    var_v1 = ovl2_D_800a1ce0;
+    var_v1 = g_CsMissiles;
     do {
         var_v1->f0 = 0;
         var_a0 += 1;
@@ -4180,13 +4180,13 @@ void Cutscene_ClearMissiles(void) {
 
 void Cutscene_FindFreeMissile(s32 arg0) {
     extern void c_memcpy();
-    extern Ovl2Entry30 ovl2_D_800a1ce0[];
+    extern Ovl2Entry30 g_CsMissiles[];
 
     Ovl2Entry30 *var_a0;
     u32 var_v1;
 
     var_v1 = 0;
-    var_a0 = ovl2_D_800a1ce0;
+    var_a0 = g_CsMissiles;
     do {
         var_v1 += 1;
         if (var_a0->f0 == 0) {
@@ -4198,14 +4198,14 @@ void Cutscene_FindFreeMissile(s32 arg0) {
 }
 
 s32 Cutscene_FindGroup(u32 arg0) {
-    extern Pair16 ovl2_D_800a0794[];
+    extern Pair16 k_CsSongMapTable[];
 
     u16 ret = 0xFFFF;
     u16 i;
 
     for (i = 0; i < 94; i++) {
-        if (ovl2_D_800a0794[i].key == arg0) {
-            ret = ovl2_D_800a0794[i].val;
+        if (k_CsSongMapTable[i].key == arg0) {
+            ret = k_CsSongMapTable[i].val;
             break;
         }
     }
@@ -4219,7 +4219,7 @@ void Cutscene_FreeList(s32 arg0) {
     s32 temp_a0;
 
     do {
-        temp_a0 = actor_list_iter_begin(D_8012a130[arg0], &sp10) & 0xFFFF;
+        temp_a0 = actor_list_iter_begin(g_ObjListIds[arg0], &sp10) & 0xFFFF;
         if (temp_a0 == 0xFFFF) {
             break;
         }
@@ -4230,15 +4230,15 @@ void Cutscene_FreeList(s32 arg0) {
 void Cutscene_CreateObject(u8 arg0, u8 arg1) {
     extern s32 hob_model_load();
     extern s32 hob_inst_create();
-    extern s32 ovl2_D_800a1af8;
+    extern s32 g_CsYWingInst;
 
     s32 temp_a0;
 
     temp_a0 = arg0;
-    ovl2_D_800a1af8 = 0;
+    g_CsYWingInst = 0;
     if (((temp_a0 == 4) && (arg1 == 1)) || ((temp_a0 == 7) && !arg1)) {
         hob_model_load((char *)s_ovl2_6528, 0, 1, 0x10000);
-        ovl2_D_800a1af8 = hob_inst_create((char *)s_ovl2_6544);
+        g_CsYWingInst = hob_inst_create((char *)s_ovl2_6544);
     }
 }
 
@@ -4248,14 +4248,14 @@ void Cutscene_UpdateYWing(f32 *pos, void *rotMtx) {
     extern void sincos_rotate_buffer_scaled(f32 *, f32);
     extern void vec3_add_inplace(f32 *, f32, f32, f32);
     extern void quat_to_matrix_convert_b(f32 *, void *);
-    extern ModelInst_u47 *ovl2_D_800a1af8;
+    extern ModelInst_u47 *g_CsYWingInst;
 
-    ModelInst_u47 *inst = ovl2_D_800a1af8;
+    ModelInst_u47 *inst = g_CsYWingInst;
     if (inst != 0) {
         f32 *m = inst->mtx;
         hal_MtxSetScale(m, 0.1f, 0.1f, 0.1f);
-        rot_matrix_angle_fill(m, __sinf(ovl2_D_800a1b0c * 1.2f) * 4.0f);
-        sincos_rotate_buffer_scaled(m, __sinf(ovl2_D_800a1b0c * 2.0f) * 1.5f);
+        rot_matrix_angle_fill(m, __sinf(g_CutsceneTime * 1.2f) * 4.0f);
+        sincos_rotate_buffer_scaled(m, __sinf(g_CutsceneTime * 2.0f) * 1.5f);
         vec3_add_inplace(m, 0.0f, 0.089999996f, 0.49f);
         quat_to_matrix_convert_b(m, rotMtx);
         vec3_add_inplace(m, pos[0], pos[1], pos[2]);
@@ -4309,7 +4309,7 @@ f32 Cutscene_GetFrameTime(void) {
 
     sample_frame_time_ratios(&timing);
     t = timing.flipTime;
-    D_8012946c++;
+    g_RenderFrameCount++;
     rem = float_fmod_wrap(t, timing.refreshPeriod);
     if (rem > 0.0f) {
         if ((rem / timing.refreshPeriod) < 0.5f) {
@@ -4327,14 +4327,14 @@ f32 Cutscene_GetFrameTime(void) {
 void Cutscene_FadeBegin(s32 arg0, HalView_u52 *arg1, f32 arg2) {
     extern void ui_layer_list_insert_sorted(s32, FontLayer_u52 *, s32);
     extern void LayerPool_SetVisible(s32, FontLayer_u52 *, s32);
-    extern Backdrop_u52 *ovl2_D_800a1914;
+    extern Backdrop_u52 *g_CutsceneFade;
 
     FontLayer_u52 *l;
-    if (ovl2_D_800a1914 == 0) {
-        ovl2_D_800a1918 = 0;
-        ovl2_D_800a2ec8 = arg2 * 30.0f;
-        ovl2_D_800a1914 = Cutscene_CreateFadeLayer(0x40, 0x10);
-        l = ovl2_D_800a1914->layer;
+    if (g_CutsceneFade == 0) {
+        g_CutsceneFadeFull = 0;
+        g_CutsceneFadeRate = arg2 * 30.0f;
+        g_CutsceneFade = Cutscene_CreateFadeLayer(0x40, 0x10);
+        l = g_CutsceneFade->layer;
         l->scaleX = (f32)arg1->width / 64.0f;
         l->scaleY = (f32)arg1->height / 16.0f;
         l->x = -((f32)arg1->width * 0.5f);
@@ -4344,41 +4344,41 @@ void Cutscene_FadeBegin(s32 arg0, HalView_u52 *arg1, f32 arg2) {
         ui_layer_list_insert_sorted(arg0, l, 0);
         LayerPool_SetVisible(arg0, l, 1);
     }
-    if (!(D_8002e514 & 0x80)) {
+    if (!(g_render_opt_flags & 0x80)) {
         attract_state_word_set_b(8);
     }
 }
 
 u8 Cutscene_FadeIsActive(void) {
-    extern s32 ovl2_D_800a1914;
+    extern s32 g_CutsceneFade;
 
-    return ovl2_D_800a1914 != 0;
+    return g_CutsceneFade != 0;
 }
 
 u8 Cutscene_FadeUpdate(s32 arg0, s32 arg1, f32 arg2) {
-    extern Backdrop_u54 *ovl2_D_800a1914;
+    extern Backdrop_u54 *g_CutsceneFade;
 
-    if (ovl2_D_800a1914) {
-        f32 a = ovl2_D_800a2ec8 * arg2 + (f32)ovl2_D_800a1914->layer->alpha;
+    if (g_CutsceneFade) {
+        f32 a = g_CutsceneFadeRate * arg2 + (f32)g_CutsceneFade->layer->alpha;
         if (a > 255.0f) {
-            ovl2_D_800a1914->layer->alpha = 0xFF;
-            if (++ovl2_D_800a1918 > 6) {
+            g_CutsceneFade->layer->alpha = 0xFF;
+            if (++g_CutsceneFadeFull > 6) {
                 return 1;
             }
         } else {
-            ovl2_D_800a1914->layer->alpha = (u8)a;
+            g_CutsceneFade->layer->alpha = (u8)a;
         }
     }
     return 0;
 }
 
 void Cutscene_FadeEnd(s32 arg0, void *unused1) {
-    extern s32 ovl2_D_800a1914;
+    extern s32 g_CutsceneFade;
 
-    if (ovl2_D_800a1914 != 0) {
-        ui_layer_list_remove(arg0, *(s32 *)((s8 *)ovl2_D_800a1914 + 0xC));
-        ovl2_D_800a1914 = 0;
-        if (!(D_8002e514 & 0x80)) {
+    if (g_CutsceneFade != 0) {
+        ui_layer_list_remove(arg0, *(s32 *)((s8 *)g_CutsceneFade + 0xC));
+        g_CutsceneFade = 0;
+        if (!(g_render_opt_flags & 0x80)) {
             attract_state_word_set_a(8);
         }
     }
@@ -4389,13 +4389,13 @@ s32 Cutscene_GetBackdropLayer(void *arg0) {
 }
 
 f32 Cutscene_GetFadeProgress(void) {
-    extern s32 ovl2_D_800a1914;
+    extern s32 g_CutsceneFade;
 
     f32 var_f4;
 
     var_f4 = 1.0f;
-    if (ovl2_D_800a1914 != 0) {
-        var_f4 = 1.0f - ((f32) (s32) (*(u8 *)((s8 *)((*(s32 **)((s8 *)(ovl2_D_800a1914) + (0xC)))) + (0x2F))) / 255.0f);
+    if (g_CutsceneFade != 0) {
+        var_f4 = 1.0f - ((f32) (s32) (*(u8 *)((s8 *)((*(s32 **)((s8 *)(g_CutsceneFade) + (0xC)))) + (0x2F))) / 255.0f);
     }
     return var_f4;
 }

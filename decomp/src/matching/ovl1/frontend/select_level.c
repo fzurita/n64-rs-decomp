@@ -231,66 +231,66 @@ typedef struct {
     s32 f64;
 } Unk800bf050;
 
-extern s32 ovl1_D_800bda30;
-extern s32 ovl1_D_800bda34;
-extern u8 ovl1_D_800bee1b;
-extern u8 ovl1_D_800bee1e;
-extern s8 ovl1_D_800bee20;
-extern u8 ovl1_D_800bee21;
-extern u8 ovl1_D_800bee22;
-extern u8 ovl1_D_800bee23;
-extern u8 ovl1_D_800bee24;
-extern u8 ovl1_D_800bee25;
-extern u8 ovl1_D_800bee27;
-extern u8 ovl1_D_800bee28;
-extern s32 ovl1_D_800bee2c;
-extern f32 ovl1_D_800bee64;
-extern f32 ovl1_D_800bee6c;
-extern f32 ovl1_D_800bee74;
-extern f32 ovl1_D_800bee78;
-extern s32 ovl1_D_800bf040;
-extern s32 ovl1_D_800bf044;
-extern s32 ovl1_D_800bf048;
-extern s32 ovl1_D_800bf0d0;
-extern Sprite ovl1_D_800bf0e0;
-extern s32 ovl1_D_800bf308;
-extern s32 ovl1_D_800bf30c;
-extern s32 ovl1_D_800bf310;
-extern f32 ovl1_D_800bfa04;
-extern f32 ovl1_D_800bfa08;
-extern u8 D_80121732;
-extern s32 D_801294f0;
-extern f32 ovl1_D_800bee5c;
-extern f32 ovl1_D_800bee70;
-extern s32 ovl1_D_800bda40;
-extern char ovl1_D_800bedf0[];
-extern u8 ovl1_D_800bee18;
-extern u8 ovl1_D_800bee19;
-extern u8 ovl1_D_800bee1a;
-extern u8 ovl1_D_800bee1d;
-extern s8 ovl1_D_800bee26;
-extern f32 ovl1_D_800bee34;
-extern f32 ovl1_D_800bee38;
-extern f32 ovl1_D_800bee3c;
-extern f32 ovl1_D_800bee40;
-extern f32 ovl1_D_800bee44;
-extern f32 ovl1_D_800bee48;
-extern f32 ovl1_D_800bee4c;
-extern f32 ovl1_D_800bee50;
-extern s32 ovl1_D_800bee54;
-extern f32 ovl1_D_800bee58;
-extern f32 ovl1_D_800bee60;
-extern f32 ovl1_D_800bee68;
-extern s32 ovl1_D_800bef30;
-extern HalMatrix_u2 ovl1_D_800bf00c;
+extern s32 g_BridgeTitleColour;
+extern s32 g_BridgeTextColour;
+extern u8 g_BridgeTextOn;
+extern u8 g_BridgeLeaveAsked;
+extern s8 g_BridgeGlowDir;
+extern u8 g_BridgeCurrLevel;
+extern u8 g_BridgeShown;
+extern u8 g_BridgePrevSel;
+extern u8 g_BridgeStateA;
+extern u8 g_BridgePopup;
+extern u8 g_BridgeBriefing;
+extern u8 g_BridgePlayer;
+extern s32 g_BridgeResult;
+extern f32 g_BridgeGlowAlpha;
+extern f32 g_BridgeSpeechTimer;
+extern f32 g_BridgeClock;
+extern f32 g_BridgePulse;
+extern s32 g_BridgeSong;
+extern s32 g_BridgeHumVoice;
+extern s32 g_BridgeLevelScene;
+extern s32 g_BridgeLevelBackdrop;
+extern Sprite g_BridgeCardCopy;
+extern s32 g_BridgeStatus;
+extern s32 g_BridgeGlowText;
+extern s32 g_BridgeSpeech;
+extern f32 g_BridgeHlAlpha;
+extern f32 g_BridgeHlRate;
+extern u8 g_SpeechVolume;
+extern s32 g_GameThreadId;
+extern f32 g_BridgeFadeScale;
+extern f32 g_BridgeDt;
+extern s32 g_BridgeVoice;
+extern char g_BridgePictureName[];
+extern u8 g_BridgeOpening;
+extern u8 g_BridgeChosen;
+extern u8 g_BridgeKeepPicture;
+extern u8 g_BridgeTextPending;
+extern s8 g_BridgePopupClosedFlag;
+extern f32 g_BridgeCamY;
+extern f32 g_BridgeCamZ;
+extern f32 g_BridgeCamPitch;
+extern f32 g_BridgeYaw;
+extern f32 g_BridgeLightY;
+extern f32 g_BridgeIntroT;
+extern f32 g_BridgeBob;
+extern f32 g_BridgeIntro;
+extern s32 g_BridgeOpeningReserved;
+extern f32 g_BridgeFlicker;
+extern f32 g_BridgeTransT;
+extern f32 g_BridgeFadeT;
+extern s32 g_BridgeLight2Next;
+extern HalMatrix_u2 g_BridgeViewMatrix;
 extern const Angles3 ovl1_D_80096964;
 extern const Spots3 ovl1_D_80096970;
 extern const Vec3_u3 ovl1_D_80096994;
-extern u16 ovl1_D_800bf2c0[];
-extern Rgba ovl1_D_800bda3c;
-extern Pos2 ovl1_D_800bda8c[9][8];
-extern s32 D_8012171c;
-extern u8 D_801216e0[];
+extern u16 g_BridgeShipImages[];
+extern Rgba g_BridgeCraftLockedTint;
+extern Pos2 g_BridgeShipSlotPos[9][8];
+extern s32 g_PlayerCtrlFlags;
+extern u8 g_GameState[];
 
 extern void Model_InitSystem(s32);
 extern s32 dl_append_rect_arg_b_set(s32);
@@ -400,213 +400,213 @@ void Bridge_Init(u8 arg0, u32 arg1, u32 arg2) {
     extern void *Font_SetText(s32, char *, s32, s16, s16);
     extern void Font_SetLayerColour(s32, s32, void *);
     extern s32 sndFXStart(s32, s32, s32);
-        extern s32 ovl1_D_800bda38;
-    extern u8 ovl1_D_800bee1c;
-    extern u8 ovl1_D_800bee1f;
-    extern s32 ovl1_D_800bee30;
-    extern HalLight ovl1_D_800bee80[4];
-    extern HalView ovl1_D_800befe0;
-    extern s32 ovl1_D_800bf03c;
-    extern BridgeModel ovl1_D_800bf050[4];
-    extern Sprite *ovl1_D_800bf0d4;
-    extern Sprite *ovl1_D_800bf0d8;
-    extern s32 ovl1_D_800bf304;
-    extern s32 D_8012946c;
+        extern s32 g_BridgeCraftAvailTint;
+    extern u8 g_BridgeGlowPending;
+    extern u8 g_BridgeSpeechDone;
+    extern s32 g_BridgeUnlockMask;
+    extern HalLight g_BridgeLights[4];
+    extern HalView g_BridgeView;
+    extern s32 g_BridgePool;
+    extern BridgeModel g_BridgeLevelObjs[4];
+    extern Sprite *g_BridgeCardA;
+    extern Sprite *g_BridgeCardB;
+    extern s32 g_BridgeTitleFade;
+    extern s32 g_RenderFrameCount;
 
     char buf[40];
     u32 i;
 
-    ovl1_D_800bee30 = arg2;
+    g_BridgeUnlockMask = arg2;
     if (!(arg1 & arg2)) {
         arg1 = 1;
     }
-    ovl1_D_800bee21 = 0xFF;
+    g_BridgeCurrLevel = 0xFF;
     for (i = 0; i < 19; i++) {
         if (arg1 & (1 << i)) {
-            ovl1_D_800bee23 = ovl1_D_800bee22 = ovl1_D_800bee21 = i;
+            g_BridgePrevSel = g_BridgeShown = g_BridgeCurrLevel = i;
             break;
         }
     }
-    ovl1_D_800bee27 = 0;
-    ovl1_D_800bee2c = 0xFFFFFF;
-    ovl1_D_800bee1b = 0;
-    ovl1_D_800bee1c = 0;
-    ovl1_D_800bee20 = 0;
-    ovl1_D_800bee1e = 0;
-    ovl1_D_800bfa04 = 0.0f;
-    ovl1_D_800bfa08 = 0.0f;
-    ovl1_D_800bee64 = 1.0f;
-    ovl1_D_800bee6c = 2.0f;
-    Speech_Init(0, D_80121732);
-    ovl1_D_800bf310 = 0;
-    ovl1_D_800bee1f = 0;
+    g_BridgeBriefing = 0;
+    g_BridgeResult = 0xFFFFFF;
+    g_BridgeTextOn = 0;
+    g_BridgeGlowPending = 0;
+    g_BridgeGlowDir = 0;
+    g_BridgeLeaveAsked = 0;
+    g_BridgeHlAlpha = 0.0f;
+    g_BridgeHlRate = 0.0f;
+    g_BridgeGlowAlpha = 1.0f;
+    g_BridgeSpeechTimer = 2.0f;
+    Speech_Init(0, g_SpeechVolume);
+    g_BridgeSpeech = 0;
+    g_BridgeSpeechDone = 0;
     Audio_PushGroup(3);
-    sound_load_song_data(D_801294f0, 5);
+    sound_load_song_data(g_GameThreadId, 5);
     sndVolume(0x74, 0, 0xFD);
     sndVolume(0x7F, 0, 0xFE);
-    ovl1_D_800bf040 = sndSeqPlay(3, 5, sound_get_song_data(5), 0);
-    ovl1_D_800bf044 = sndFXStart(0x2A, 0x3C, 0x40);
-    ovl1_D_800bee28 = arg0;
-    D_8012946c = 0;
-    ovl1_D_800bee74 = ovl1_D_800bee78 = 0.0f;
-    ovl1_D_800befe0.lights = ovl1_D_800bee80;
-    ovl1_D_800befe0.f08 = 0;
-    ovl1_D_800befe0.f0C = 0;
-    ovl1_D_800befe0.f10 = 0x200;
-    ovl1_D_800befe0.f14 = 0x154;
-    ovl1_D_800befe0.f18 = 0x100;
-    ovl1_D_800befe0.f1C = 0xAA;
-    ovl1_D_800befe0.fov = 45.0f;
-    ovl1_D_800befe0.nearClip = 0.1171875f;
-    ovl1_D_800befe0.farClip = 97.65625f;
-    hal_MtxIdentity(&ovl1_D_800befe0.mtx);
+    g_BridgeSong = sndSeqPlay(3, 5, sound_get_song_data(5), 0);
+    g_BridgeHumVoice = sndFXStart(0x2A, 0x3C, 0x40);
+    g_BridgePlayer = arg0;
+    g_RenderFrameCount = 0;
+    g_BridgeClock = g_BridgePulse = 0.0f;
+    g_BridgeView.lights = g_BridgeLights;
+    g_BridgeView.f08 = 0;
+    g_BridgeView.f0C = 0;
+    g_BridgeView.f10 = 0x200;
+    g_BridgeView.f14 = 0x154;
+    g_BridgeView.f18 = 0x100;
+    g_BridgeView.f1C = 0xAA;
+    g_BridgeView.fov = 45.0f;
+    g_BridgeView.nearClip = 0.1171875f;
+    g_BridgeView.farClip = 97.65625f;
+    hal_MtxIdentity(&g_BridgeView.mtx);
     Model_InitSystem(1);
     dl_append_rect_arg_b_set(1);
     dl_append_rect_arg_a_set(0);
-    ovl1_D_800bf03c = LayerPool_Create(0x40);
+    g_BridgePool = LayerPool_Create(0x40);
     for (i = 0; i < 4; i++) {
-        ovl1_D_800bee80[i].prev = (i == 0) ? NULL : &ovl1_D_800bee80[i - 1];
-        ovl1_D_800bee80[i].next = (i < 3) ? &ovl1_D_800bee80[i + 1] : NULL;
-        ovl1_D_800bee80[i].type = 1;
-        ovl1_D_800bee80[i].pos.x = 0.0f;
-        ovl1_D_800bee80[i].pos.y = 0.0f;
-        ovl1_D_800bee80[i].pos.z = 0.0f;
-        ovl1_D_800bee80[i].dir.x = 0.0f;
-        ovl1_D_800bee80[i].dir.y = 1.0f;
-        ovl1_D_800bee80[i].dir.z = 0.0f;
-        ovl1_D_800bee80[i].color.x = 0.3f;
-        ovl1_D_800bee80[i].color.y = 0.3f;
-        ovl1_D_800bee80[i].color.z = 0.3f;
-        ovl1_D_800bee80[i].range = 0.0f;
-        ovl1_D_800bee80[i].f34 = 1.0f;
+        g_BridgeLights[i].prev = (i == 0) ? NULL : &g_BridgeLights[i - 1];
+        g_BridgeLights[i].next = (i < 3) ? &g_BridgeLights[i + 1] : NULL;
+        g_BridgeLights[i].type = 1;
+        g_BridgeLights[i].pos.x = 0.0f;
+        g_BridgeLights[i].pos.y = 0.0f;
+        g_BridgeLights[i].pos.z = 0.0f;
+        g_BridgeLights[i].dir.x = 0.0f;
+        g_BridgeLights[i].dir.y = 1.0f;
+        g_BridgeLights[i].dir.z = 0.0f;
+        g_BridgeLights[i].color.x = 0.3f;
+        g_BridgeLights[i].color.y = 0.3f;
+        g_BridgeLights[i].color.z = 0.3f;
+        g_BridgeLights[i].range = 0.0f;
+        g_BridgeLights[i].f34 = 1.0f;
     }
-    ovl1_D_800bee80[1].type = 0;
-    ovl1_D_800bee80[1].color.x = 0.1f;
-    ovl1_D_800bee80[1].color.y = 0.1f;
-    ovl1_D_800bee80[1].color.z = 0.1f;
-    ovl1_D_800bee80[2].type = 2;
-    ovl1_D_800bee80[2].pos.x = 0.0f;
-    ovl1_D_800bee80[2].pos.z = 0.0f;
-    ovl1_D_800bee80[2].color.x = 1.0f;
-    ovl1_D_800bee80[2].color.y = 1.0f;
-    ovl1_D_800bee80[2].color.z = 1.8f;
-    ovl1_D_800bee80[2].pos.y = -8.0f;
-    ovl1_D_800bee80[2].range = 55.0f;
-    ovl1_D_800bee80[3].type = 2;
-    ovl1_D_800bee80[3].pos.x = 0.0f;
-    ovl1_D_800bee80[3].pos.y = 0.0f;
-    ovl1_D_800bee80[3].pos.z = 0.0f;
-    ovl1_D_800bee80[3].color.x = 0.8f;
-    ovl1_D_800bee80[3].color.y = 0.8f;
-    ovl1_D_800bee80[3].color.z = 0.8f;
-    ovl1_D_800bee80[3].range = 250.0f;
-    ovl1_D_800bf048 = level_objects_load("frontend/bridge");
-    ovl1_D_800bf050[0].name = "+bridge";
-    ovl1_D_800bf050[1].name = "-console";
-    ovl1_D_800bf050[2].name = "-steps";
-    ovl1_D_800bf050[3].name = "-lights";
+    g_BridgeLights[1].type = 0;
+    g_BridgeLights[1].color.x = 0.1f;
+    g_BridgeLights[1].color.y = 0.1f;
+    g_BridgeLights[1].color.z = 0.1f;
+    g_BridgeLights[2].type = 2;
+    g_BridgeLights[2].pos.x = 0.0f;
+    g_BridgeLights[2].pos.z = 0.0f;
+    g_BridgeLights[2].color.x = 1.0f;
+    g_BridgeLights[2].color.y = 1.0f;
+    g_BridgeLights[2].color.z = 1.8f;
+    g_BridgeLights[2].pos.y = -8.0f;
+    g_BridgeLights[2].range = 55.0f;
+    g_BridgeLights[3].type = 2;
+    g_BridgeLights[3].pos.x = 0.0f;
+    g_BridgeLights[3].pos.y = 0.0f;
+    g_BridgeLights[3].pos.z = 0.0f;
+    g_BridgeLights[3].color.x = 0.8f;
+    g_BridgeLights[3].color.y = 0.8f;
+    g_BridgeLights[3].color.z = 0.8f;
+    g_BridgeLights[3].range = 250.0f;
+    g_BridgeLevelScene = level_objects_load("frontend/bridge");
+    g_BridgeLevelObjs[0].name = "+bridge";
+    g_BridgeLevelObjs[1].name = "-console";
+    g_BridgeLevelObjs[2].name = "-steps";
+    g_BridgeLevelObjs[3].name = "-lights";
     hob_model_init();
     hob_model_load("frontend/bridge/bridge", 0, 0, 0);
     for (i = 0; i < 4; i++) {
         SceneObj *obj;
-        ovl1_D_800bf050[i].inst = hob_inst_create(Hangar_ExtractModelName(ovl1_D_800bf050[i].name));
-        hal_MtxIdentity(&ovl1_D_800bf050[i].inst->mtx);
-        Model_SetDrawFlags(ovl1_D_800bf050[i].inst, 0, 0x14800000, 0);
-        obj = Actor_FindIn(ovl1_D_800bf048, ovl1_D_800bf050[i].name + 1);
-        ovl1_D_800bf050[i].obj = obj;
-        ovl1_D_800bf050[i].pos = obj->pos;
-        ovl1_D_800bf050[i].rotPtr = &obj->rot;
-        ovl1_D_800bf050[i].scale = obj->scale;
+        g_BridgeLevelObjs[i].inst = hob_inst_create(Hangar_ExtractModelName(g_BridgeLevelObjs[i].name));
+        hal_MtxIdentity(&g_BridgeLevelObjs[i].inst->mtx);
+        Model_SetDrawFlags(g_BridgeLevelObjs[i].inst, 0, 0x14800000, 0);
+        obj = Actor_FindIn(g_BridgeLevelScene, g_BridgeLevelObjs[i].name + 1);
+        g_BridgeLevelObjs[i].obj = obj;
+        g_BridgeLevelObjs[i].pos = obj->pos;
+        g_BridgeLevelObjs[i].rotPtr = &obj->rot;
+        g_BridgeLevelObjs[i].scale = obj->scale;
     }
-    Model_SetDrawFlags(ovl1_D_800bf050[0].inst, 0, 0x40000, 0);
+    Model_SetDrawFlags(g_BridgeLevelObjs[0].inst, 0, 0x40000, 0);
     terrain_tex_cache_init(0);
-    Font_Load(ovl1_D_800bf03c, 0, 0xA, 0x80);
-    Font_Load(ovl1_D_800bf03c, 2, 2, 0x80);
-    Font_Load(ovl1_D_800bf03c, 6, 1, 0x200);
+    Font_Load(g_BridgePool, 0, 0xA, 0x80);
+    Font_Load(g_BridgePool, 2, 2, 0x80);
+    Font_Load(g_BridgePool, 6, 1, 0x200);
     Font_SetLayoutMode(2, 0x200, 0);
     Font_AddLayersToPool(0, 0xA);
     Font_AddLayersToPool(2, 0xA);
     Font_AddLayersToPool(6, 0x14);
-    Font_SetLayerColour(0, 0, &ovl1_D_800bda34);
-    Font_SetLayerColour(0, 1, &ovl1_D_800bda34);
-    Font_SetLayerColour(0, 2, &ovl1_D_800bda30);
-    Font_SetLayerColour(0, 3, &ovl1_D_800bda30);
+    Font_SetLayerColour(0, 0, &g_BridgeTextColour);
+    Font_SetLayerColour(0, 1, &g_BridgeTextColour);
+    Font_SetLayerColour(0, 2, &g_BridgeTitleColour);
+    Font_SetLayerColour(0, 3, &g_BridgeTitleColour);
     Bridge_SetBriefingText(0, 0);
-    ovl1_D_800bf304 = FontFade_Create(0, string_table_get(ovl1_D_800bee21), 0x10, 0, -0x100, 0x75);
-    ovl1_D_800bf308 = FontFade_Create(0, string_table_get(0x39), 0x10, 2, -0x100, -0xA3);
-    Font_SetLayerColour(2, 0, &ovl1_D_800bda34);
+    g_BridgeTitleFade = FontFade_Create(0, string_table_get(g_BridgeCurrLevel), 0x10, 0, -0x100, 0x75);
+    g_BridgeStatus = FontFade_Create(0, string_table_get(0x39), 0x10, 2, -0x100, -0xA3);
+    Font_SetLayerColour(2, 0, &g_BridgeTextColour);
     Font_SetText(2, string_table_get(0x36), 0, -0x100, 0x97);
-    Font_SetLayerColour(6, 0, &ovl1_D_800bda38);
-    ovl1_D_800bf30c = FontGlow_Create(6, 0x3C, 0, -0x94, -0x5F, 0x96, 1.35f);
-    sprintf(buf, "level%d", ovl1_D_800bee21);
-    ovl1_D_800bf0d0 = backdrop_jpeg_create(buf, 2, 0x40, 0x14, 4, D_801294f0);
-    ovl1_D_800bf0d4 = Backdrop_GetLayer(ovl1_D_800bf0d0);
-    ovl1_D_800bf0d8 = &ovl1_D_800bf0e0;
-    ovl1_D_800bf0d4->flags |= 0x09000003;
-    *ovl1_D_800bf0d8 = *ovl1_D_800bf0d4;
+    Font_SetLayerColour(6, 0, &g_BridgeCraftAvailTint);
+    g_BridgeGlowText = FontGlow_Create(6, 0x3C, 0, -0x94, -0x5F, 0x96, 1.35f);
+    sprintf(buf, "level%d", g_BridgeCurrLevel);
+    g_BridgeLevelBackdrop = backdrop_jpeg_create(buf, 2, 0x40, 0x14, 4, g_GameThreadId);
+    g_BridgeCardA = Backdrop_GetLayer(g_BridgeLevelBackdrop);
+    g_BridgeCardB = &g_BridgeCardCopy;
+    g_BridgeCardA->flags |= 0x09000003;
+    *g_BridgeCardB = *g_BridgeCardA;
     Bridge_UpdateIcons();
-    Bridge_LoadCraftIcons(ovl1_D_800bf03c);
-    Bridge_InitFonts(ovl1_D_800bee21);
-    ui_layer_list_insert_sorted(ovl1_D_800bf03c, ovl1_D_800bf0d4, 0xA);
-    ui_layer_list_insert_sorted(ovl1_D_800bf03c, ovl1_D_800bf0d8, 0xA);
-    LayerPool_SetVisible(ovl1_D_800bf03c, ovl1_D_800bf0d4, 1);
-    LayerPool_SetVisible(ovl1_D_800bf03c, ovl1_D_800bf0d8, 1);
-    Bridge_ShowCraftInfo(ovl1_D_800bf03c, ovl1_D_800bee21);
+    Bridge_LoadCraftIcons(g_BridgePool);
+    Bridge_InitFonts(g_BridgeCurrLevel);
+    ui_layer_list_insert_sorted(g_BridgePool, g_BridgeCardA, 0xA);
+    ui_layer_list_insert_sorted(g_BridgePool, g_BridgeCardB, 0xA);
+    LayerPool_SetVisible(g_BridgePool, g_BridgeCardA, 1);
+    LayerPool_SetVisible(g_BridgePool, g_BridgeCardB, 1);
+    Bridge_ShowCraftInfo(g_BridgePool, g_BridgeCurrLevel);
     jpeg_stream_start(5);
-    ovl1_D_800bee25 = 0;
-    ovl1_D_800bee24 = 0;
+    g_BridgePopup = 0;
+    g_BridgeStateA = 0;
 }
 
 #define LINK_MODEL(m) \
     do { \
-        if (((m)->node.next = ovl1_D_800befe0.root) != NULL) { \
+        if (((m)->node.next = g_BridgeView.root) != NULL) { \
             (m)->node.next->prev = &(m)->node; \
         } \
         (m)->node.prev = NULL; \
-        ovl1_D_800befe0.root = &(m)->node; \
+        g_BridgeView.root = &(m)->node; \
     } while (0)
 s32 Bridge_Run(void) {
     extern void Font_SetLayerAlpha(s32, s32, u8);
-    extern View ovl1_D_800befe0;
-    extern s32 ovl1_D_800bf03c;
-    extern LevelObj ovl1_D_800bf050[4];
-    extern s32 ovl1_D_800bf304;
+    extern View g_BridgeView;
+    extern s32 g_BridgePool;
+    extern LevelObj g_BridgeLevelObjs[4];
+    extern s32 g_BridgeTitleFade;
 
-    ovl1_D_800bee70 = frame_timer_step_dt();
+    g_BridgeDt = frame_timer_step_dt();
     pad_records_pump();
     pad_button_states_update();
-    ovl1_D_800bee74 += ovl1_D_800bee70 * 30.0f;
+    g_BridgeClock += g_BridgeDt * 30.0f;
     dc0_retry_wait();
-    Bridge_UpdateBriefing(ovl1_D_800bee70);
+    Bridge_UpdateBriefing(g_BridgeDt);
     Bridge_Update();
     Bridge_UpdateGlow();
-    Bridge_UpdateSpeech(ovl1_D_800bee70);
-    FontFade_Update(ovl1_D_800bf304, ovl1_D_800bee5c, ovl1_D_800bee70);
-    FontFade_Update(ovl1_D_800bf308, ovl1_D_800bee5c, ovl1_D_800bee70);
-    ovl1_D_800bfa04 += ovl1_D_800bfa08 * ovl1_D_800bee70;
-    if (ovl1_D_800bfa04 > 1.0f) {
-        ovl1_D_800bfa04 = 1.0f;
+    Bridge_UpdateSpeech(g_BridgeDt);
+    FontFade_Update(g_BridgeTitleFade, g_BridgeFadeScale, g_BridgeDt);
+    FontFade_Update(g_BridgeStatus, g_BridgeFadeScale, g_BridgeDt);
+    g_BridgeHlAlpha += g_BridgeHlRate * g_BridgeDt;
+    if (g_BridgeHlAlpha > 1.0f) {
+        g_BridgeHlAlpha = 1.0f;
     }
-    if (ovl1_D_800bfa04 < 0.0f) {
-        ovl1_D_800bfa04 = 0.0f;
+    if (g_BridgeHlAlpha < 0.0f) {
+        g_BridgeHlAlpha = 0.0f;
     }
-    Bridge_SetHighlight(ovl1_D_800bee21, ovl1_D_800bee23, ovl1_D_800bfa04);
-    Font_SetLayerAlpha(2, 0, (u8)(ovl1_D_800bee5c * 255.0f));
-    Bridge_UpdateModels(ovl1_D_800bee70);
-    ovl1_D_800befe0.root = NULL;
+    Bridge_SetHighlight(g_BridgeCurrLevel, g_BridgePrevSel, g_BridgeHlAlpha);
+    Font_SetLayerAlpha(2, 0, (u8)(g_BridgeFadeScale * 255.0f));
+    Bridge_UpdateModels(g_BridgeDt);
+    g_BridgeView.root = NULL;
     Bridge_UpdateCamera();
-    LINK_MODEL(ovl1_D_800bf050[3].inst);
-    LINK_MODEL(ovl1_D_800bf050[1].inst);
-    LINK_MODEL(ovl1_D_800bf050[2].inst);
-    LINK_MODEL(ovl1_D_800bf050[0].inst);
+    LINK_MODEL(g_BridgeLevelObjs[3].inst);
+    LINK_MODEL(g_BridgeLevelObjs[1].inst);
+    LINK_MODEL(g_BridgeLevelObjs[2].inst);
+    LINK_MODEL(g_BridgeLevelObjs[0].inst);
     ring_cursor_zeroer();
-    ovl1_D_800befe0.f08 = LayerPool_BuildDrawList(ovl1_D_800bf03c);
-    dl_segment_begin(&ovl1_D_800befe0);
+    g_BridgeView.f08 = LayerPool_BuildDrawList(g_BridgePool);
+    dl_segment_begin(&g_BridgeView);
     dl_frame_seal();
     frame_post_seal_gc();
     Bridge_CheckExit();
-    if (Fade_Update(ovl1_D_800bf03c, &ovl1_D_800befe0, ovl1_D_800bee70)) {
-        { s32 r = 0xFFFFFE; if (ovl1_D_800bee2c != 0xFFFFFE) r = ovl1_D_800bee2c; return r; }
+    if (Fade_Update(g_BridgePool, &g_BridgeView, g_BridgeDt)) {
+        { s32 r = 0xFFFFFE; if (g_BridgeResult != 0xFFFFFE) r = g_BridgeResult; return r; }
     }
     return 0xFFFFFF;
 }
@@ -615,10 +615,10 @@ static __inline__ void Bridge_StopGlowText(void) {
     extern void FontGlow_StartErase(s32);
     extern void sndFXKeyOff(s32);
 
-    FontGlow_StartErase(ovl1_D_800bf30c);
-    if (ovl1_D_800bda40 != -1) {
-        sndFXKeyOff(ovl1_D_800bda40);
-        ovl1_D_800bda40 = -1;
+    FontGlow_StartErase(g_BridgeGlowText);
+    if (g_BridgeVoice != -1) {
+        sndFXKeyOff(g_BridgeVoice);
+        g_BridgeVoice = -1;
     }
 }
 
@@ -631,204 +631,204 @@ void Bridge_Update(void) {
     extern void FontFade_SetText(s32, s32);
     extern s32 sndFXStart(s32, s32, s32);
     extern s32 sprintf(char *, const char *, ...);
-        extern s8 ovl1_D_800bee1c;
-    extern s8 ovl1_D_800bee1f;
-    extern s32 ovl1_D_800bee30;
-    extern s32 ovl1_D_800bf03c;
-    extern BridgeObj ovl1_D_800bf050[4];
-    extern s32 ovl1_D_800bf304;
+        extern s8 g_BridgeGlowPending;
+    extern s8 g_BridgeSpeechDone;
+    extern s32 g_BridgeUnlockMask;
+    extern s32 g_BridgePool;
+    extern BridgeObj g_BridgeLevelObjs[4];
+    extern s32 g_BridgeTitleFade;
 
     HalMatrix_u2 view;
     u8 scratch;
 
-    ovl1_D_800bee40 += ovl1_D_800bee70 * 5.0f;
-    if (ovl1_D_800bee40 >= 360.0f) {
-        ovl1_D_800bee40 -= 360.0f;
+    g_BridgeYaw += g_BridgeDt * 5.0f;
+    if (g_BridgeYaw >= 360.0f) {
+        g_BridgeYaw -= 360.0f;
     }
 
-    switch (ovl1_D_800bee25) {
+    switch (g_BridgePopup) {
     case 0:
-        if (ovl1_D_800bee22 != ovl1_D_800bee21) {
+        if (g_BridgeShown != g_BridgeCurrLevel) {
             sndFXPitchbend(sndFXStart(0x2B, 0x51, 0x40), 0);
-            ovl1_D_800bee60 = 0.0f;
-            ovl1_D_800bee25 = 1;
+            g_BridgeTransT = 0.0f;
+            g_BridgePopup = 1;
         }
         break;
     case 1:
-        ovl1_D_800bee60 += ovl1_D_800bee70 * 1.2717f;
-        if (ovl1_D_800bee60 > 1.0f) {
-            ovl1_D_800bee60 = 1.0f;
+        g_BridgeTransT += g_BridgeDt * 1.2717f;
+        if (g_BridgeTransT > 1.0f) {
+            g_BridgeTransT = 1.0f;
         }
-        ovl1_D_800bee50 = 1.0f - math_ease_in_out_quad(ovl1_D_800bee60);
-        if (ovl1_D_800bee60 >= 1.0f) {
-            if (ovl1_D_800bee19 == 1) {
+        g_BridgeIntro = 1.0f - math_ease_in_out_quad(g_BridgeTransT);
+        if (g_BridgeTransT >= 1.0f) {
+            if (g_BridgeChosen == 1) {
                 if (!Fade_IsActive()) {
                     Bridge_FadeMusic();
                 }
-                ovl1_D_800bee24 = 4;
-                ovl1_D_800bee2c = ovl1_D_800bee21;
+                g_BridgeStateA = 4;
+                g_BridgeResult = g_BridgeCurrLevel;
             } else {
-                ovl1_D_800bee26 = 0;
-                ovl1_D_800bee25 = 2;
-                ovl1_D_800bee22 = ovl1_D_800bee21;
-                if (ovl1_D_800bee1a == 0) {
-                    sprintf(ovl1_D_800bedf0, "level%d", ovl1_D_800bee22);
-                    jpeg_stream_request(ovl1_D_800bf0d0, ovl1_D_800bedf0);
-                    Bridge_ShowCraftInfo(ovl1_D_800bf03c, ovl1_D_800bee22);
+                g_BridgePopupClosedFlag = 0;
+                g_BridgePopup = 2;
+                g_BridgeShown = g_BridgeCurrLevel;
+                if (g_BridgeKeepPicture == 0) {
+                    sprintf(g_BridgePictureName, "level%d", g_BridgeShown);
+                    jpeg_stream_request(g_BridgeLevelBackdrop, g_BridgePictureName);
+                    Bridge_ShowCraftInfo(g_BridgePool, g_BridgeShown);
                 }
             }
         }
         break;
     case 2:
-        if (jpeg_stream_is_done(&scratch) || ovl1_D_800bee1a != 0) {
+        if (jpeg_stream_is_done(&scratch) || g_BridgeKeepPicture != 0) {
             sndFXPitchbend(sndFXStart(0x2B, 0x51, 0x40), 0x3000);
-            ovl1_D_800bee60 = 0.0f;
-            ovl1_D_800bee1a = 0;
-            ovl1_D_800bee25 = 3;
+            g_BridgeTransT = 0.0f;
+            g_BridgeKeepPicture = 0;
+            g_BridgePopup = 3;
         }
         break;
     case 3: {
         f32 s;
-        ovl1_D_800bee60 += ovl1_D_800bee70 * 1.2717f;
-        if (ovl1_D_800bee60 > 1.0f) {
-            ovl1_D_800bee60 = 1.0f;
+        g_BridgeTransT += g_BridgeDt * 1.2717f;
+        if (g_BridgeTransT > 1.0f) {
+            g_BridgeTransT = 1.0f;
         }
-        ovl1_D_800bee50 = s = math_ease_in_out_quad(ovl1_D_800bee60);
-        if (ovl1_D_800bee18 == 1) {
-            ovl1_D_800bee44 = math_ease_in_out_quad(ovl1_D_800bee60) * -300.0f;
-            ovl1_D_800bee5c = s;
-            ovl1_D_800bee3c = (1.0f - s) * -8.0f + s * -1.6f;
-            ovl1_D_800bee34 = (1.0f - s) * -6.1f + s * -3.6f;
-            ovl1_D_800bee38 = (1.0f - s) * -43.0f + s * -36.5f;
+        g_BridgeIntro = s = math_ease_in_out_quad(g_BridgeTransT);
+        if (g_BridgeOpening == 1) {
+            g_BridgeLightY = math_ease_in_out_quad(g_BridgeTransT) * -300.0f;
+            g_BridgeFadeScale = s;
+            g_BridgeCamPitch = (1.0f - s) * -8.0f + s * -1.6f;
+            g_BridgeCamY = (1.0f - s) * -6.1f + s * -3.6f;
+            g_BridgeCamZ = (1.0f - s) * -43.0f + s * -36.5f;
         }
-        if (ovl1_D_800bee60 == 1.0f) {
-            if (ovl1_D_800bee18 == 1) {
-                ovl1_D_800bef30 = 0;
-                Model_SetDrawFlags(ovl1_D_800bf050[2].inst, NULL, 0x20000000, 0);
-                Model_SetDrawFlags(ovl1_D_800bf050[3].inst, NULL, 0x20000000, 0);
-                Particle_UncacheModel(ovl1_D_800bf050[2].inst);
-                Particle_UncacheModel(ovl1_D_800bf050[3].inst);
+        if (g_BridgeTransT == 1.0f) {
+            if (g_BridgeOpening == 1) {
+                g_BridgeLight2Next = 0;
+                Model_SetDrawFlags(g_BridgeLevelObjs[2].inst, NULL, 0x20000000, 0);
+                Model_SetDrawFlags(g_BridgeLevelObjs[3].inst, NULL, 0x20000000, 0);
+                Particle_UncacheModel(g_BridgeLevelObjs[2].inst);
+                Particle_UncacheModel(g_BridgeLevelObjs[3].inst);
                 attract_state_word_set_a(1);
-                ovl1_D_800bee18 = 0;
+                g_BridgeOpening = 0;
             }
-            ovl1_D_800bee60 = 0.0f;
-            ovl1_D_800bee24 = (ovl1_D_800bee27 == 1) ? 3 : 2;
-            ovl1_D_800bee1f = 0;
-            ovl1_D_800bee25 = 0;
+            g_BridgeTransT = 0.0f;
+            g_BridgeStateA = (g_BridgeBriefing == 1) ? 3 : 2;
+            g_BridgeSpeechDone = 0;
+            g_BridgePopup = 0;
         }
         break;
     }
     }
 
-    if ((ovl1_D_800bee24 == 2 || ovl1_D_800bee24 == 3) && ovl1_D_800bee25 == 0 && ovl1_D_800bee20 == 0 &&
-        ((Input_GetMenuKeys(ovl1_D_800bee28) & 0xF) != 0 || ovl1_D_800bee1d != 0)) {
-        ovl1_D_800bee1d = 0;
-        if (ovl1_D_800bee1b == 0) {
-            if (FontGlow_IsIdle(ovl1_D_800bf30c)) {
-                ovl1_D_800bee1b = 1;
+    if ((g_BridgeStateA == 2 || g_BridgeStateA == 3) && g_BridgePopup == 0 && g_BridgeGlowDir == 0 &&
+        ((Input_GetMenuKeys(g_BridgePlayer) & 0xF) != 0 || g_BridgeTextPending != 0)) {
+        g_BridgeTextPending = 0;
+        if (g_BridgeTextOn == 0) {
+            if (FontGlow_IsIdle(g_BridgeGlowText)) {
+                g_BridgeTextOn = 1;
                 Font_SetLayoutMode(5, 0, 0x128);
-                FontGlow_Start(ovl1_D_800bf30c, string_table_get(ovl1_D_800bee21 + 0x21), 8);
+                FontGlow_Start(g_BridgeGlowText, string_table_get(g_BridgeCurrLevel + 0x21), 8);
                 Font_SetLayoutMode(2, 0x200, 0);
-                ovl1_D_800bee20 = -1;
+                g_BridgeGlowDir = -1;
             }
         } else {
             Bridge_StopGlowText();
-            ovl1_D_800bee1c = 1;
-            ovl1_D_800bee1f = 1;
-            ovl1_D_800bee6c = -10.0f;
+            g_BridgeGlowPending = 1;
+            g_BridgeSpeechDone = 1;
+            g_BridgeSpeechTimer = -10.0f;
         }
     }
 
-    switch (ovl1_D_800bee24) {
+    switch (g_BridgeStateA) {
     case 0:
-        ovl1_D_800bee48 = 0.0f;
-        ovl1_D_800bee4c = 0.0f;
-        ovl1_D_800bee44 = 0.0f;
-        ovl1_D_800bee18 = 1;
-        ovl1_D_800bee19 = 0;
-        ovl1_D_800bee50 = 0.0f;
-        ovl1_D_800bee54 = 0;
-        ovl1_D_800bee5c = 0.0f;
-        ovl1_D_800bee24 = 1;
-        ovl1_D_800bee1a = 0;
-        ovl1_D_800bee1d = 0;
-        ovl1_D_800bee58 = 5.0f;
-        ovl1_D_800bee3c = -8.0f;
-        ovl1_D_800bee34 = -6.1f;
-        ovl1_D_800bee38 = -43.0f;
-        ovl1_D_800bee68 = 0.8f;
+        g_BridgeIntroT = 0.0f;
+        g_BridgeBob = 0.0f;
+        g_BridgeLightY = 0.0f;
+        g_BridgeOpening = 1;
+        g_BridgeChosen = 0;
+        g_BridgeIntro = 0.0f;
+        g_BridgeOpeningReserved = 0;
+        g_BridgeFadeScale = 0.0f;
+        g_BridgeStateA = 1;
+        g_BridgeKeepPicture = 0;
+        g_BridgeTextPending = 0;
+        g_BridgeFlicker = 5.0f;
+        g_BridgeCamPitch = -8.0f;
+        g_BridgeCamY = -6.1f;
+        g_BridgeCamZ = -43.0f;
+        g_BridgeFadeT = 0.8f;
     case 1:
-        ovl1_D_800bee48 += ovl1_D_800bee70;
-        if (ovl1_D_800bee48 >= 0.5f) {
-            ovl1_D_800bee48 = 0.0f;
-            ovl1_D_800bee24 = 2;
-            ovl1_D_800bee60 = 0.0f;
-            ovl1_D_800bee25 = 3;
+        g_BridgeIntroT += g_BridgeDt;
+        if (g_BridgeIntroT >= 0.5f) {
+            g_BridgeIntroT = 0.0f;
+            g_BridgeStateA = 2;
+            g_BridgeTransT = 0.0f;
+            g_BridgePopup = 3;
             sndFXPitchbend(sndFXStart(0x2B, 0x51, 0x40), 0x3000);
-            ovl1_D_800bfa08 = 1.0f;
+            g_BridgeHlRate = 1.0f;
         }
         break;
     case 2:
-        ovl1_D_800bee48 += ovl1_D_800bee70;
-        ovl1_D_800bee4c = ovl1_D_800bee48 / 5.0f;
-        if (ovl1_D_800bee4c >= 0.3f) {
-            ovl1_D_800bee4c = 0.3f;
+        g_BridgeIntroT += g_BridgeDt;
+        g_BridgeBob = g_BridgeIntroT / 5.0f;
+        if (g_BridgeBob >= 0.3f) {
+            g_BridgeBob = 0.3f;
         }
-        if (Input_GetMenuKeys(ovl1_D_800bee28) & 0x800200) {
-            ovl1_D_800bee23 = ovl1_D_800bee21;
-            if (ovl1_D_800bee21 > 0) {
-                ovl1_D_800bee21--;
+        if (Input_GetMenuKeys(g_BridgePlayer) & 0x800200) {
+            g_BridgePrevSel = g_BridgeCurrLevel;
+            if (g_BridgeCurrLevel > 0) {
+                g_BridgeCurrLevel--;
             }
         check_level:
-            if (ovl1_D_800bee23 != ovl1_D_800bee21) {
+            if (g_BridgePrevSel != g_BridgeCurrLevel) {
                 sndFXStart(0x16, 0x64, 0x40);
-                FontFade_SetText(ovl1_D_800bf304, string_table_get(ovl1_D_800bee21));
-                if (ovl1_D_800bf310 != 0) {
-                    Scroller_RequestStop(ovl1_D_800bf310);
+                FontFade_SetText(g_BridgeTitleFade, string_table_get(g_BridgeCurrLevel));
+                if (g_BridgeSpeech != 0) {
+                    Scroller_RequestStop(g_BridgeSpeech);
                 }
-                ovl1_D_800bee6c = 1.0f;
-                if (ovl1_D_800bee1b != 0) {
+                g_BridgeSpeechTimer = 1.0f;
+                if (g_BridgeTextOn != 0) {
                     Bridge_StopGlowText();
-                    ovl1_D_800bee1c = 1;
-                    ovl1_D_800bee1b = 0;
-                    ovl1_D_800bee1d = 1;
+                    g_BridgeGlowPending = 1;
+                    g_BridgeTextOn = 0;
+                    g_BridgeTextPending = 1;
                 }
             }
-        } else if (Input_GetMenuKeys(ovl1_D_800bee28) & 0x400100) {
-            ovl1_D_800bee23 = ovl1_D_800bee21;
-            if ((1 << (ovl1_D_800bee21 + 1)) & ovl1_D_800bee30) {
-                ovl1_D_800bee21++;
+        } else if (Input_GetMenuKeys(g_BridgePlayer) & 0x400100) {
+            g_BridgePrevSel = g_BridgeCurrLevel;
+            if ((1 << (g_BridgeCurrLevel + 1)) & g_BridgeUnlockMask) {
+                g_BridgeCurrLevel++;
             }
             goto check_level;
-        } else if ((Input_GetMenuKeys(ovl1_D_800bee28) & 0x9000) && !FontFade_IsBusy(ovl1_D_800bf308) && ovl1_D_800bee25 == 0) {
-            if (ovl1_D_800bee1b != 0) {
+        } else if ((Input_GetMenuKeys(g_BridgePlayer) & 0x9000) && !FontFade_IsBusy(g_BridgeStatus) && g_BridgePopup == 0) {
+            if (g_BridgeTextOn != 0) {
                 Bridge_StopGlowText();
-                ovl1_D_800bee1b = 0;
-                ovl1_D_800bee1c = 1;
+                g_BridgeTextOn = 0;
+                g_BridgeGlowPending = 1;
             }
             sndFXStart(0x17, 0x5F, 0x40);
-            FontFade_SetText(ovl1_D_800bf308, string_table_get(0x3A));
-            Bridge_SetBriefingText(ovl1_D_800bee21, 0);
-            Bridge_ShowCraftInfo(ovl1_D_800bf03c, ovl1_D_800bee21);
-            ovl1_D_800bee24 = 3;
-            ovl1_D_800bee27 = 1;
-            ovl1_D_800bfa08 = -1.0f;
+            FontFade_SetText(g_BridgeStatus, string_table_get(0x3A));
+            Bridge_SetBriefingText(g_BridgeCurrLevel, 0);
+            Bridge_ShowCraftInfo(g_BridgePool, g_BridgeCurrLevel);
+            g_BridgeStateA = 3;
+            g_BridgeBriefing = 1;
+            g_BridgeHlRate = -1.0f;
         }
         break;
     case 3:
-        if ((Input_GetMenuKeys(ovl1_D_800bee28) & 0x9000) && !FontFade_IsBusy(ovl1_D_800bf308) && ovl1_D_800bee19 == 0) {
-            if (ovl1_D_800bee1b != 0) {
+        if ((Input_GetMenuKeys(g_BridgePlayer) & 0x9000) && !FontFade_IsBusy(g_BridgeStatus) && g_BridgeChosen == 0) {
+            if (g_BridgeTextOn != 0) {
                 Bridge_StopGlowText();
-                ovl1_D_800bee1b = 0;
-                ovl1_D_800bee1c = 1;
+                g_BridgeTextOn = 0;
+                g_BridgeGlowPending = 1;
             }
             sndFXStart(0x17, 0x5F, 0x40);
-            sndSeqVolume(0, 1000, ovl1_D_800bf040, 1);
+            sndSeqVolume(0, 1000, g_BridgeSong, 1);
             sndVolume(0, 1000, 0xFE);
-            ovl1_D_800bee19 = 1;
-            ovl1_D_800bee1a = 1;
-            ovl1_D_800bee22 = 0xFF;
-            ovl1_D_800bee24 = 4;
+            g_BridgeChosen = 1;
+            g_BridgeKeepPicture = 1;
+            g_BridgeShown = 0xFF;
+            g_BridgeStateA = 4;
         }
         break;
     case 4:
@@ -836,29 +836,29 @@ void Bridge_Update(void) {
     }
 
     hal_MtxIdentity(&view);
-    sincos_rotate_buffer_scaled(&view, ovl1_D_800bee3c);
-    vec3_add_inplace(&view, 0.0f, ovl1_D_800bee34, ovl1_D_800bee38 + __sinf(ovl1_D_800bee74 / 10.0f) * ovl1_D_800bee4c * 0.1f + 0.2f);
-    rot_matrix_angle_neg_call(&view, ovl1_D_800bee40);
-    hal_MtxInverse(&ovl1_D_800bf00c, &view);
+    sincos_rotate_buffer_scaled(&view, g_BridgeCamPitch);
+    vec3_add_inplace(&view, 0.0f, g_BridgeCamY, g_BridgeCamZ + __sinf(g_BridgeClock / 10.0f) * g_BridgeBob * 0.1f + 0.2f);
+    rot_matrix_angle_neg_call(&view, g_BridgeYaw);
+    hal_MtxInverse(&g_BridgeViewMatrix, &view);
 }
 
 #define Bridge_QueueIcon(idx) \
-    ovl1_D_800bf320[idx].flags |= 0x20; \
+    g_BridgeIcons[idx].flags |= 0x20; \
     do { \
-        ListNode *n = &ovl1_D_800bf320[idx].node; \
-        n->next = ovl1_D_800befe0; \
+        ListNode *n = &g_BridgeIcons[idx].node; \
+        n->next = g_BridgeView; \
         if (n->next != NULL) { \
             n->next->prev = n; \
         } \
         n->prev = NULL; \
-        ovl1_D_800befe0 = n; \
+        g_BridgeView = n; \
     } while (0)
 void Bridge_UpdateCamera(void) {
     extern s32 Rand_Next(void);
     extern void vec3_add_inplace(void *, f32, f32, f32);
     extern void rot_matrix_angle_neg_call(void *, f32);
-    extern ListNode *ovl1_D_800befe0;
-    extern BridgeIcon ovl1_D_800bf320[7];
+    extern ListNode *g_BridgeView;
+    extern BridgeIcon g_BridgeIcons[7];
 
     f32 angles[3] = {-67.0f, 9.37f, 82.82f};
     Vec3_u3 spots[3] = {{-11.31f, 3.39f, 4.71f}, {-1.47f, 3.39f, -12.15f}, {12.27f, 3.39f, 1.59f}};
@@ -868,37 +868,37 @@ void Bridge_UpdateCamera(void) {
     Quat q;
     u8 i;
 
-    hal_MtxSetScale(ovl1_D_800bf320[0].local, math_ease_in_out_quad(ovl1_D_800bee50) * 11.0f + 1.0f, 4.0f, 8.0f);
-    rot_matrix_angle_neg_call(ovl1_D_800bf320[0].local, ovl1_D_800bee40);
-    vec3_add_inplace(ovl1_D_800bf320[0].local, 0.0f, 5.8f, 0.0f);
-    ovl1_D_800bf320[0].alpha = (u8)(u32)(__sinf(ovl1_D_800bee78 / 8.0f) * 100.0f + 155.0f);
+    hal_MtxSetScale(g_BridgeIcons[0].local, math_ease_in_out_quad(g_BridgeIntro) * 11.0f + 1.0f, 4.0f, 8.0f);
+    rot_matrix_angle_neg_call(g_BridgeIcons[0].local, g_BridgeYaw);
+    vec3_add_inplace(g_BridgeIcons[0].local, 0.0f, 5.8f, 0.0f);
+    g_BridgeIcons[0].alpha = (u8)(u32)(__sinf(g_BridgePulse / 8.0f) * 100.0f + 155.0f);
     Bridge_QueueIcon(0);
 
     for (i = 1; i < 4; i++) {
-        hal_MtxSetScale(ovl1_D_800bf320[i].local, 0.2f,
-            ((1.0f - ovl1_D_800bee50) * 4.0f + 2.5f) + (f32)(Rand_Next() & 0x1F) / 64.0f, 8.0f);
-        rot_matrix_angle_fill(ovl1_D_800bf320[i].local,
-            ((ovl1_D_800bee50 * 0.9f + 0.1f) * (f32)((Rand_Next() & 0x7F) - 0x40)) / 1.3f);
-        rot_matrix_angle_neg_call(ovl1_D_800bf320[i].local, ovl1_D_800bee40);
-        vec3_add_inplace(ovl1_D_800bf320[i].local, 0.0f, 5.8f, 0.0f);
+        hal_MtxSetScale(g_BridgeIcons[i].local, 0.2f,
+            ((1.0f - g_BridgeIntro) * 4.0f + 2.5f) + (f32)(Rand_Next() & 0x1F) / 64.0f, 8.0f);
+        rot_matrix_angle_fill(g_BridgeIcons[i].local,
+            ((g_BridgeIntro * 0.9f + 0.1f) * (f32)((Rand_Next() & 0x7F) - 0x40)) / 1.3f);
+        rot_matrix_angle_neg_call(g_BridgeIcons[i].local, g_BridgeYaw);
+        vec3_add_inplace(g_BridgeIcons[i].local, 0.0f, 5.8f, 0.0f);
         Bridge_QueueIcon(i);
     }
 
     for (i = 4; i < 7; i++) {
-        f32 s = ovl1_D_800bee50 * 8.0f + 0.1f;
+        f32 s = g_BridgeIntro * 8.0f + 0.1f;
         s32 idx;
 
-        hal_MtxSetScale(ovl1_D_800bf320[i].local, s, s, s);
+        hal_MtxSetScale(g_BridgeIcons[i].local, s, s, s);
         idx = i - 4;
-        rot_matrix_angle_neg_call(ovl1_D_800bf320[i].local, angles[idx]);
+        rot_matrix_angle_neg_call(g_BridgeIcons[i].local, angles[idx]);
         dir.x = -(spots - 4)[i].x;
         dir.y = -(spots - 4)[i].y;
         dir.z = -(spots - 4)[i].z;
         hal_VecCross(&axis, &dir, &upv);
         drive_trig_pair_step(&q, &axis, 40.0f);
-        quat_to_matrix_convert_b(ovl1_D_800bf320[i].local, &q);
-        vec3_add_inplace(ovl1_D_800bf320[i].local, spots[idx].x, spots[idx].y, spots[idx].z);
-        ovl1_D_800bf320[i].alpha = (u8)(u32)(__sinf(ovl1_D_800bee78 / 8.0f) * 40.0f + 95.0f);
+        quat_to_matrix_convert_b(g_BridgeIcons[i].local, &q);
+        vec3_add_inplace(g_BridgeIcons[i].local, spots[idx].x, spots[idx].y, spots[idx].z);
+        g_BridgeIcons[i].alpha = (u8)(u32)(__sinf(g_BridgePulse / 8.0f) * 40.0f + 95.0f);
         Bridge_QueueIcon(i);
     }
 }
@@ -909,68 +909,68 @@ void Bridge_CheckExit(void) {
     extern s32 FontGlow_StartErase(s32);
     extern s32 sndFXStart(s32, s32, s32);
     extern s32 sndFXKeyOff(s32);
-    extern u8 ovl1_D_800bee1c;
+    extern u8 g_BridgeGlowPending;
 
     u8 cond = 0;
 
-    if (((ovl1_D_800bee24 == 2) || (ovl1_D_800bee24 == 3)) && (ovl1_D_800bee25 == 0) && (ovl1_D_800bee20 == 0)) {
-        if ((Input_GetMenuKeys(ovl1_D_800bee28) & 0x4000) && (ovl1_D_800bee1e == 0)) {
+    if (((g_BridgeStateA == 2) || (g_BridgeStateA == 3)) && (g_BridgePopup == 0) && (g_BridgeGlowDir == 0)) {
+        if ((Input_GetMenuKeys(g_BridgePlayer) & 0x4000) && (g_BridgeLeaveAsked == 0)) {
             cond = 1;
         }
     }
-    if ((cond || (ovl1_D_800bee1e != 0)) && !FontFade_IsBusy(ovl1_D_800bf308)) {
-        if (ovl1_D_800bee1b != 0) {
-            FontGlow_StartErase(ovl1_D_800bf30c);
-            if (ovl1_D_800bda40 != -1) {
-                sndFXKeyOff(ovl1_D_800bda40);
-                ovl1_D_800bda40 = -1;
+    if ((cond || (g_BridgeLeaveAsked != 0)) && !FontFade_IsBusy(g_BridgeStatus)) {
+        if (g_BridgeTextOn != 0) {
+            FontGlow_StartErase(g_BridgeGlowText);
+            if (g_BridgeVoice != -1) {
+                sndFXKeyOff(g_BridgeVoice);
+                g_BridgeVoice = -1;
             }
-            ovl1_D_800bee1b = 0;
-            ovl1_D_800bee1c = 1;
+            g_BridgeTextOn = 0;
+            g_BridgeGlowPending = 1;
         }
-        if (ovl1_D_800bee27 == 1) {
-            FontFade_SetText(ovl1_D_800bf308, string_table_get(0x39));
+        if (g_BridgeBriefing == 1) {
+            FontFade_SetText(g_BridgeStatus, string_table_get(0x39));
             sndFXStart(0x18, 0x5F, 0x40);
-            ovl1_D_800bee24 = 2;
-            ovl1_D_800bee27 = 0;
-            ovl1_D_800bfa08 = 1.0f;
+            g_BridgeStateA = 2;
+            g_BridgeBriefing = 0;
+            g_BridgeHlRate = 1.0f;
             return;
         }
         if (!Fade_IsActive()) {
             Bridge_FadeMusic();
-            ovl1_D_800bee24 = 4;
-            ovl1_D_800bee25 = 0;
-            ovl1_D_800bee2c = 0xFFFFFE;
+            g_BridgeStateA = 4;
+            g_BridgePopup = 0;
+            g_BridgeResult = 0xFFFFFE;
         }
     }
 }
 
 void Bridge_UpdateGlow(void) {
-    extern u8 ovl1_D_800bee1c;
+    extern u8 g_BridgeGlowPending;
 
-    if ((ovl1_D_800bee1c != 0) && FontGlow_IsIdle(ovl1_D_800bf30c)) {
-        ovl1_D_800bee20 = 1;
-        ovl1_D_800bee1c = 0;
+    if ((g_BridgeGlowPending != 0) && FontGlow_IsIdle(g_BridgeGlowText)) {
+        g_BridgeGlowDir = 1;
+        g_BridgeGlowPending = 0;
     }
-    if (ovl1_D_800bee20 == -1) {
-        if (ovl1_D_800bee64 <= 0.3f) {
-            ovl1_D_800bee64 = 0.3f;
-            ovl1_D_800bee20 = 0;
+    if (g_BridgeGlowDir == -1) {
+        if (g_BridgeGlowAlpha <= 0.3f) {
+            g_BridgeGlowAlpha = 0.3f;
+            g_BridgeGlowDir = 0;
         } else {
-            ovl1_D_800bee64 -= ovl1_D_800bee70;
-            if (ovl1_D_800bee64 <= 0.0f) {
-                ovl1_D_800bee64 = 0.0f;
+            g_BridgeGlowAlpha -= g_BridgeDt;
+            if (g_BridgeGlowAlpha <= 0.0f) {
+                g_BridgeGlowAlpha = 0.0f;
             }
         }
-    } else if (ovl1_D_800bee20 == 1) {
-        if (ovl1_D_800bee64 >= 1.0f) {
-            ovl1_D_800bee64 = 1.0f;
-            ovl1_D_800bee20 = 0;
-            ovl1_D_800bee1b = 0;
+    } else if (g_BridgeGlowDir == 1) {
+        if (g_BridgeGlowAlpha >= 1.0f) {
+            g_BridgeGlowAlpha = 1.0f;
+            g_BridgeGlowDir = 0;
+            g_BridgeTextOn = 0;
         } else {
-            ovl1_D_800bee64 += ovl1_D_800bee70;
-            if (ovl1_D_800bee64 >= 1.0f) {
-                ovl1_D_800bee64 = 1.0f;
+            g_BridgeGlowAlpha += g_BridgeDt;
+            if (g_BridgeGlowAlpha >= 1.0f) {
+                g_BridgeGlowAlpha = 1.0f;
             }
         }
     }
@@ -982,16 +982,16 @@ void Bridge_UpdateModels(f32 dt) {
     extern void LayerPool_SetVisible(void *, FontLayer *, s32);
     extern void Font_SetLayerAlpha(s32, s32, u8);
     extern void sndFXStart(s32, s32, s32);
-    extern u32 D_8012946c;
-    extern f32 ovl1_D_800bda44[9];
-    extern f32 ovl1_D_800bda68[9];
-    extern LightBlock ovl1_D_800bee80;
-    extern void *ovl1_D_800bf03c;
-    extern LevelObj_u6 ovl1_D_800bf050[4];
-    extern FontLayer *ovl1_D_800bf0d4;
-    extern FontLayer *ovl1_D_800bf0d8;
-    extern FontLayer ovl1_D_800bf110[9];
-    extern ShipPos ovl1_D_800bf2e0[9];
+    extern u32 g_RenderFrameCount;
+    extern f32 g_BridgeShipScaleX[9];
+    extern f32 g_BridgeShipScaleY[9];
+    extern LightBlock g_BridgeLights;
+    extern void *g_BridgePool;
+    extern LevelObj_u6 g_BridgeLevelObjs[4];
+    extern FontLayer *g_BridgeCardA;
+    extern FontLayer *g_BridgeCardB;
+    extern FontLayer g_BridgeShipLayers[9];
+    extern ShipPos g_BridgeShipPos[9];
 
     f32 pulse;
     f32 c;
@@ -1003,127 +1003,127 @@ void Bridge_UpdateModels(f32 dt) {
     f32 w;
     u32 i;
 
-    ovl1_D_800bf0d4->rgba[3] = 0xD2;
-    ovl1_D_800bf0d8->rgba[3] = 0x8C;
+    g_BridgeCardA->rgba[3] = 0xD2;
+    g_BridgeCardB->rgba[3] = 0x8C;
 
-    if (ovl1_D_800bee24 == 2 || ovl1_D_800bee24 == 3) {
-        ovl1_D_800bee58 -= dt;
-        if (ovl1_D_800bee58 < 0.0f) {
-            if (ovl1_D_800bee58 + dt >= 0.0f) {
+    if (g_BridgeStateA == 2 || g_BridgeStateA == 3) {
+        g_BridgeFlicker -= dt;
+        if (g_BridgeFlicker < 0.0f) {
+            if (g_BridgeFlicker + dt >= 0.0f) {
                 sndFXStart(0x2C, 0x50, 0x40);
             }
-            ovl1_D_800bf0d8->rgba[3] = (u8)((Rand_Next() % 63) + 0x50);
-            if (ovl1_D_800bee58 < -0.4f) {
-                ovl1_D_800bee58 = (f32)(Rand_Next() & 7) + 2.0f;
+            g_BridgeCardB->rgba[3] = (u8)((Rand_Next() % 63) + 0x50);
+            if (g_BridgeFlicker < -0.4f) {
+                g_BridgeFlicker = (f32)(Rand_Next() & 7) + 2.0f;
             }
         }
     }
 
-    pulse = __sinf(ovl1_D_800bee78 / 8.0f) * 0.3f + 0.6f;
-    if ((ovl1_D_800bee25 == 1 || ovl1_D_800bee25 == 3) && ovl1_D_800bee24 != 4) {
-        pulse *= ovl1_D_800bee50;
+    pulse = __sinf(g_BridgePulse / 8.0f) * 0.3f + 0.6f;
+    if ((g_BridgePopup == 1 || g_BridgePopup == 3) && g_BridgeStateA != 4) {
+        pulse *= g_BridgeIntro;
     }
-    ovl1_D_800bee80.color[2] = pulse;
-    ovl1_D_800bee80.lightY = ovl1_D_800bee44;
-    ovl1_D_800bee80.color[0] = pulse * 0.25f;
-    ovl1_D_800bee80.color[1] = pulse * 0.4f;
+    g_BridgeLights.color[2] = pulse;
+    g_BridgeLights.lightY = g_BridgeLightY;
+    g_BridgeLights.color[0] = pulse * 0.25f;
+    g_BridgeLights.color[1] = pulse * 0.4f;
 
-    if (ovl1_D_800bee25 != 2 && ovl1_D_800bee24 != 4) {
-        if ((D_8012946c & 1) == 0 || D_8012946c < 2 || ovl1_D_800bee18 == 0) {
-            Model_SetDrawFlags(ovl1_D_800bf050[0].inst, NULL, 0x20, 0x100000);
-            Model_SetDrawFlags(ovl1_D_800bf050[1].inst, NULL, 0x20, 0x100000);
+    if (g_BridgePopup != 2 && g_BridgeStateA != 4) {
+        if ((g_RenderFrameCount & 1) == 0 || g_RenderFrameCount < 2 || g_BridgeOpening == 0) {
+            Model_SetDrawFlags(g_BridgeLevelObjs[0].inst, NULL, 0x20, 0x100000);
+            Model_SetDrawFlags(g_BridgeLevelObjs[1].inst, NULL, 0x20, 0x100000);
         }
-        if ((D_8012946c & 1) != 0 || D_8012946c < 2 || ovl1_D_800bee18 == 0) {
-            Model_SetDrawFlags(ovl1_D_800bf050[2].inst, NULL, 0x20, 0x100000);
-            Model_SetDrawFlags(ovl1_D_800bf050[3].inst, NULL, 0x20, 0x100000);
+        if ((g_RenderFrameCount & 1) != 0 || g_RenderFrameCount < 2 || g_BridgeOpening == 0) {
+            Model_SetDrawFlags(g_BridgeLevelObjs[2].inst, NULL, 0x20, 0x100000);
+            Model_SetDrawFlags(g_BridgeLevelObjs[3].inst, NULL, 0x20, 0x100000);
         }
-        ovl1_D_800bee78 += dt * 30.0f;
+        g_BridgePulse += dt * 30.0f;
     } else {
-        Model_SetDrawFlags(ovl1_D_800bf050[0].inst, NULL, 0, 0x20);
-        Model_SetDrawFlags(ovl1_D_800bf050[1].inst, NULL, 0, 0x20);
-        Model_SetDrawFlags(ovl1_D_800bf050[2].inst, NULL, 0, 0x20);
-        Model_SetDrawFlags(ovl1_D_800bf050[3].inst, NULL, 0, 0x20);
+        Model_SetDrawFlags(g_BridgeLevelObjs[0].inst, NULL, 0, 0x20);
+        Model_SetDrawFlags(g_BridgeLevelObjs[1].inst, NULL, 0, 0x20);
+        Model_SetDrawFlags(g_BridgeLevelObjs[2].inst, NULL, 0, 0x20);
+        Model_SetDrawFlags(g_BridgeLevelObjs[3].inst, NULL, 0, 0x20);
     }
 
-    c = __sinf(ovl1_D_800bee74 / 3.0f);
-    base = (math_ease_in_out_quad(ovl1_D_800bee50) * 0.85f + 0.15f) * 0.9f;
-    ovl1_D_800bf0d4->rgba[0] = (u8)(u32)(c * 24.0f + 200.0f);
-    ovl1_D_800bf0d4->rgba[1] = (u8)(u32)(c * 24.0f + 200.0f);
-    ovl1_D_800bf0d4->rgba[2] = (u8)(u32)(c * 25.0f + 230.0f);
+    c = __sinf(g_BridgeClock / 3.0f);
+    base = (math_ease_in_out_quad(g_BridgeIntro) * 0.85f + 0.15f) * 0.9f;
+    g_BridgeCardA->rgba[0] = (u8)(u32)(c * 24.0f + 200.0f);
+    g_BridgeCardA->rgba[1] = (u8)(u32)(c * 24.0f + 200.0f);
+    g_BridgeCardA->rgba[2] = (u8)(u32)(c * 25.0f + 230.0f);
 
-    sx = __sinf(ovl1_D_800bee74 / 13.0f) * 0.03f + base;
-    sy = __sinf(ovl1_D_800bee74 / 19.0f) * 0.03f + base;
-    ovl1_D_800bf0d4->scaleX = sx;
-    ovl1_D_800bf0d4->x = sx * -160.0f;
-    ovl1_D_800bf0d4->scaleY = sy;
-    ovl1_D_800bf0d4->y = sy * -105.0f - 45.0f;
+    sx = __sinf(g_BridgeClock / 13.0f) * 0.03f + base;
+    sy = __sinf(g_BridgeClock / 19.0f) * 0.03f + base;
+    g_BridgeCardA->scaleX = sx;
+    g_BridgeCardA->x = sx * -160.0f;
+    g_BridgeCardA->scaleY = sy;
+    g_BridgeCardA->y = sy * -105.0f - 45.0f;
 
-    if (ovl1_D_800bee58 < 0.0f) {
+    if (g_BridgeFlicker < 0.0f) {
         sx += (f32)(Rand_Next() & 0xF) / 100.0f;
         sy += (f32)(Rand_Next() & 0xF) / 100.0f;
         c = (f32)(Rand_Next() & 0xF) / 15.0f;
     }
 
-    ovl1_D_800bf0d8->rgba[0] = (u8)(u32)(c * 25.0f + 230.0f);
-    ovl1_D_800bf0d8->rgba[2] = (u8)(u32)(c * 24.0f + 200.0f);
-    ovl1_D_800bf0d8->rgba[1] = (u8)(u32)(c * 24.0f + 200.0f);
-    ovl1_D_800bf0d8->x = sx * -160.0f + (f32)(Rand_Next() & 3);
-    ovl1_D_800bf0d8->y = sy * -105.0f - 45.0f + (f32)(Rand_Next() & 1);
-    ovl1_D_800bf0d8->scaleX = sx;
-    ovl1_D_800bf0d8->scaleY = sy;
+    g_BridgeCardB->rgba[0] = (u8)(u32)(c * 25.0f + 230.0f);
+    g_BridgeCardB->rgba[2] = (u8)(u32)(c * 24.0f + 200.0f);
+    g_BridgeCardB->rgba[1] = (u8)(u32)(c * 24.0f + 200.0f);
+    g_BridgeCardB->x = sx * -160.0f + (f32)(Rand_Next() & 3);
+    g_BridgeCardB->y = sy * -105.0f - 45.0f + (f32)(Rand_Next() & 1);
+    g_BridgeCardB->scaleX = sx;
+    g_BridgeCardB->scaleY = sy;
 
-    if (ovl1_D_800bee27 == 1) {
-        if (ovl1_D_800bee68 > 0.09f) {
-            ovl1_D_800bee68 -= dt;
-            if (ovl1_D_800bee68 < 0.09f) {
-                ovl1_D_800bee68 = 0.09f;
+    if (g_BridgeBriefing == 1) {
+        if (g_BridgeFadeT > 0.09f) {
+            g_BridgeFadeT -= dt;
+            if (g_BridgeFadeT < 0.09f) {
+                g_BridgeFadeT = 0.09f;
             }
         }
-    } else if (ovl1_D_800bee68 < 0.8f) {
-        ovl1_D_800bee68 += dt;
-        if (ovl1_D_800bee68 > 0.8f) {
-            ovl1_D_800bee68 = 0.8f;
+    } else if (g_BridgeFadeT < 0.8f) {
+        g_BridgeFadeT += dt;
+        if (g_BridgeFadeT > 0.8f) {
+            g_BridgeFadeT = 0.8f;
         }
     }
 
-    fadeT = ovl1_D_800bee68;
-    ovl1_D_800bf0d4->rgba[3] = (u8)(u32)((f32)ovl1_D_800bf0d4->rgba[3] * ovl1_D_800bee50 * math_ease_in_out_quad(ovl1_D_800bee64) * fadeT);
-    ovl1_D_800bf0d8->rgba[3] = (u8)(u32)((f32)ovl1_D_800bf0d8->rgba[3] * ovl1_D_800bee50 * math_ease_in_out_quad(ovl1_D_800bee64) * fadeT);
+    fadeT = g_BridgeFadeT;
+    g_BridgeCardA->rgba[3] = (u8)(u32)((f32)g_BridgeCardA->rgba[3] * g_BridgeIntro * math_ease_in_out_quad(g_BridgeGlowAlpha) * fadeT);
+    g_BridgeCardB->rgba[3] = (u8)(u32)((f32)g_BridgeCardB->rgba[3] * g_BridgeIntro * math_ease_in_out_quad(g_BridgeGlowAlpha) * fadeT);
 
-    pulse = ovl1_D_800bee64;
-    if (ovl1_D_800bee27 != 1) {
+    pulse = g_BridgeGlowAlpha;
+    if (g_BridgeBriefing != 1) {
         c = 0.0f;
     } else {
-        c = ovl1_D_800bee50 * 245.0f * pulse;
-        if (ovl1_D_800bee58 < 0.0f) {
-            c = ovl1_D_800bee50 * (f32)((s16)(Rand_Next() % 63) + 0x50);
+        c = g_BridgeIntro * 245.0f * pulse;
+        if (g_BridgeFlicker < 0.0f) {
+            c = g_BridgeIntro * (f32)((s16)(Rand_Next() % 63) + 0x50);
         }
     }
 
     for (i = 0; i < 9; i++) {
-        u32 mask = Level_GetCraftMaskBasic(ovl1_D_800bee21);
+        u32 mask = Level_GetCraftMaskBasic(g_BridgeCurrLevel);
         u32 bit = (1 << i) & ~0x100;
         if (mask & bit) {
-            ovl1_D_800bf110[i].rgba[3] = (u8)(u32)c;
-            ovl1_D_800bf110[i].scaleX = sx * ovl1_D_800bda44[i];
-            ovl1_D_800bf110[i].scaleY = sy * ovl1_D_800bda68[i];
-            ovl1_D_800bf110[i].x = (f32)ovl1_D_800bf2e0[i].x - ((ovl1_D_800bf110[i].scaleX * 64.0f - 64.0f) * 0.5f);
-            ovl1_D_800bf110[i].y = (f32)ovl1_D_800bf2e0[i].y - ((ovl1_D_800bf110[i].scaleY * 64.0f - 64.0f) * 0.5f);
-            LayerPool_SetVisible(ovl1_D_800bf03c, &ovl1_D_800bf110[i], c != 0.0f);
+            g_BridgeShipLayers[i].rgba[3] = (u8)(u32)c;
+            g_BridgeShipLayers[i].scaleX = sx * g_BridgeShipScaleX[i];
+            g_BridgeShipLayers[i].scaleY = sy * g_BridgeShipScaleY[i];
+            g_BridgeShipLayers[i].x = (f32)g_BridgeShipPos[i].x - ((g_BridgeShipLayers[i].scaleX * 64.0f - 64.0f) * 0.5f);
+            g_BridgeShipLayers[i].y = (f32)g_BridgeShipPos[i].y - ((g_BridgeShipLayers[i].scaleY * 64.0f - 64.0f) * 0.5f);
+            LayerPool_SetVisible(g_BridgePool, &g_BridgeShipLayers[i], c != 0.0f);
         }
     }
 
-    v = 1.0f - (ovl1_D_800bee68 - 0.09f) * 1.4084506f;
+    v = 1.0f - (g_BridgeFadeT - 0.09f) * 1.4084506f;
     if (v < 0.0f) {
         v = 0.0f;
     }
     if (v > 1.0f) {
         v = 1.0f;
     }
-    if (ovl1_D_800bee24 == 4) {
-        v *= ovl1_D_800bee50;
+    if (g_BridgeStateA == 4) {
+        v *= g_BridgeIntro;
     }
-    w = (ovl1_D_800bee64 - 0.3f) * 1.4285715f;
+    w = (g_BridgeGlowAlpha - 0.3f) * 1.4285715f;
     if (w < 0.0f) {
         w = 0.0f;
     }
@@ -1135,13 +1135,13 @@ void Bridge_UpdateModels(f32 dt) {
 }
 
 void Bridge_UpdateIcons(void) {
-    extern TriObj ovl1_D_800bf320[7];
+    extern TriObj g_BridgeIcons[7];
 
     u32 i;
     u32 j;
 
     for (i = 0; i < 7; i++) {
-        TriObj *obj = &ovl1_D_800bf320[i];
+        TriObj *obj = &g_BridgeIcons[i];
         obj->f0C = 0;
         obj->f08 = 0;
         obj->f04 = 0;
@@ -1234,9 +1234,9 @@ void Bridge_UpdateIcons(void) {
 void Bridge_LoadCraftIcons(s32 pool) {
     extern s32 sprintf(char *, char *, ...);
     extern void ui_layer_list_insert_sorted(s32, IconLayer *, s32);
-    extern f32 ovl1_D_800bda44[];
-    extern f32 ovl1_D_800bda68[];
-    extern IconLayer ovl1_D_800bf110[];
+    extern f32 g_BridgeShipScaleX[];
+    extern f32 g_BridgeShipScaleY[];
+    extern IconLayer g_BridgeShipLayers[];
 
     char path[0x20];
     NameList9 names = {{"xwing", "ywing", "awing", "vwing", "speeder", "falcon", "interceptor", "t16", "xwing"}};
@@ -1254,28 +1254,28 @@ void Bridge_LoadCraftIcons(s32 pool) {
         mat.flags = 1;
         name_table_entry_walk(mat.name, tex->name);
         tex->flags = 0x2004;
-        ovl1_D_800bf2c0[i] = hal_MaterialCreateAuto(&mat, tex, 1);
-        mem_fill_byte_fast(&ovl1_D_800bf110[i], 0, 0x30);
-        ovl1_D_800bf110[i].tiles = &ovl1_D_800bf2c0[i];
-        ovl1_D_800bf110[i].rows = 1;
-        ovl1_D_800bf110[i].cols = 1;
-        ovl1_D_800bf110[i].sx = ovl1_D_800bda44[i];
-        ovl1_D_800bf110[i].sy = ovl1_D_800bda68[i];
-        ovl1_D_800bf110[i].flags = 3;
-        ovl1_D_800bf110[i].r = 0;
-        ovl1_D_800bf110[i].g = 0;
-        ovl1_D_800bf110[i].b = 0;
-        ovl1_D_800bf110[i].a = 0xFF;
-        ui_layer_list_insert_sorted(pool, &ovl1_D_800bf110[i], 0xA);
+        g_BridgeShipImages[i] = hal_MaterialCreateAuto(&mat, tex, 1);
+        mem_fill_byte_fast(&g_BridgeShipLayers[i], 0, 0x30);
+        g_BridgeShipLayers[i].tiles = &g_BridgeShipImages[i];
+        g_BridgeShipLayers[i].rows = 1;
+        g_BridgeShipLayers[i].cols = 1;
+        g_BridgeShipLayers[i].sx = g_BridgeShipScaleX[i];
+        g_BridgeShipLayers[i].sy = g_BridgeShipScaleY[i];
+        g_BridgeShipLayers[i].flags = 3;
+        g_BridgeShipLayers[i].r = 0;
+        g_BridgeShipLayers[i].g = 0;
+        g_BridgeShipLayers[i].b = 0;
+        g_BridgeShipLayers[i].a = 0xFF;
+        ui_layer_list_insert_sorted(pool, &g_BridgeShipLayers[i], 0xA);
         heap_free(tf);
     }
 }
 
 void Bridge_ShowCraftInfo(s32 pool, u8 level) {
     extern void LayerPool_SetVisible(s32, IconLayer_u9 *, s32);
-    extern Rgba ovl1_D_800bda38;
-    extern IconLayer_u9 ovl1_D_800bf110[];
-    extern Pos2 ovl1_D_800bf2e0[];
+    extern Rgba g_BridgeCraftAvailTint;
+    extern IconLayer_u9 g_BridgeShipLayers[];
+    extern Pos2 g_BridgeShipPos[];
 
     u32 maskA;
     u32 maskB;
@@ -1294,21 +1294,21 @@ void Bridge_ShowCraftInfo(s32 pool, u8 level) {
     slot = 0;
     for (i = 0; i < 9; i++) {
         if (maskB & (1 << i)) {
-            f32 x = ((((f32)ovl1_D_800bda8c[count - 1][slot].x / 1.5f) - 32.0f) * 512.0f) / 512.0f;
+            f32 x = ((((f32)g_BridgeShipSlotPos[count - 1][slot].x / 1.5f) - 32.0f) * 512.0f) / 512.0f;
             f32 y;
-            ovl1_D_800bf110[i].x = x;
-            ovl1_D_800bf2e0[i].x = (s16)x;
-            y = ((((f32)ovl1_D_800bda8c[count - 1][slot].y / 1.1f) - 75.0f) * 340.0f) / 340.0f;
-            ovl1_D_800bf110[i].y = y;
-            ovl1_D_800bf2e0[i].y = (s16)y;
+            g_BridgeShipLayers[i].x = x;
+            g_BridgeShipPos[i].x = (s16)x;
+            y = ((((f32)g_BridgeShipSlotPos[count - 1][slot].y / 1.1f) - 75.0f) * 340.0f) / 340.0f;
+            g_BridgeShipLayers[i].y = y;
+            g_BridgeShipPos[i].y = (s16)y;
             slot++;
         }
         if (maskA & (1 << i)) {
-            ovl1_D_800bf110[i].rgba = ovl1_D_800bda38;
+            g_BridgeShipLayers[i].rgba = g_BridgeCraftAvailTint;
         } else {
-            ovl1_D_800bf110[i].rgba = ovl1_D_800bda3c;
+            g_BridgeShipLayers[i].rgba = g_BridgeCraftLockedTint;
         }
-        LayerPool_SetVisible(pool, &ovl1_D_800bf110[i], (maskB & (1 << i)) != 0);
+        LayerPool_SetVisible(pool, &g_BridgeShipLayers[i], (maskB & (1 << i)) != 0);
     }
 }
 
@@ -1329,56 +1329,56 @@ void Bridge_SetBriefingText(u8 arg0, s32 unused1) {
             cnt++;
         }
     }
-    sprintf(buf, "%s%s", string_table_get(0x5C), (D_8012171c & 0x200) ? string_table_get(0x5F) : "");
+    sprintf(buf, "%s%s", string_table_get(0x5C), (g_PlayerCtrlFlags & 0x200) ? string_table_get(0x5F) : "");
     sprintf(buf + strlen(buf), "%s\n%s", string_table_get(0x61), string_table_get(0x5E));
-    sprintf(buf + strlen(buf), "%s%s", (D_8012171c & 0x10000) ? string_table_get(0x5F) : "", string_table_get(0x60));
+    sprintf(buf + strlen(buf), "%s%s", (g_PlayerCtrlFlags & 0x10000) ? string_table_get(0x5F) : "", string_table_get(0x60));
     y = 0xFFD0;
     if (cnt == 1) {
         y = 0xFFFD;
     }
     Font_SetText(2, buf, 1, -0x100, (s16)y);
-    Font_SetLayerColour(2, 1, &ovl1_D_800bda34);
+    Font_SetLayerColour(2, 1, &g_BridgeTextColour);
 }
 
 void Bridge_UpdateBriefing(f32 arg0) {
     extern s32 sndFXStart(s32, s32, s32);
     extern s32 sndFXKeyOff(s32);
-    extern u8 ovl1_D_800bee1f;
+    extern u8 g_BridgeSpeechDone;
 
     u16 sp10[2] = { 0, 0xFFFF };
 
-    switch (FontGlow_Update(ovl1_D_800bf30c, arg0)) {
+    switch (FontGlow_Update(g_BridgeGlowText, arg0)) {
     case 1:
-        if (ovl1_D_800bf310 == 0) {
-            sp10[0] = ovl1_D_800bee21 + 0x279;
-            ovl1_D_800bf310 = SpeechQueue_Create(sp10, 0.7f, 0x6E);
-            ovl1_D_800bee1f = 1;
-            ovl1_D_800bee6c = -10.0f;
+        if (g_BridgeSpeech == 0) {
+            sp10[0] = g_BridgeCurrLevel + 0x279;
+            g_BridgeSpeech = SpeechQueue_Create(sp10, 0.7f, 0x6E);
+            g_BridgeSpeechDone = 1;
+            g_BridgeSpeechTimer = -10.0f;
         }
-        ovl1_D_800bda40 = sndFXStart(0x42, 0x32, 0x40);
+        g_BridgeVoice = sndFXStart(0x42, 0x32, 0x40);
         break;
     case 2:
-        sndFXKeyOff(ovl1_D_800bda40);
-        ovl1_D_800bda40 = -1;
+        sndFXKeyOff(g_BridgeVoice);
+        g_BridgeVoice = -1;
         break;
     case 3:
-        if (ovl1_D_800bf310 != 0) {
-            Scroller_RequestStop(ovl1_D_800bf310);
+        if (g_BridgeSpeech != 0) {
+            Scroller_RequestStop(g_BridgeSpeech);
         }
-        sndFXKeyOff(ovl1_D_800bda40);
+        sndFXKeyOff(g_BridgeVoice);
         sndFXStart(0x41, 0x55, 0x40);
         break;
     case 4:
         sndFXStart(0x41, 0x55, 0x40);
         break;
     }
-    if (ovl1_D_800bee25 == 0) {
-        ovl1_D_800bee6c -= arg0;
-        if ((ovl1_D_800bee6c > -5.0f) && (ovl1_D_800bee6c < 0.0f) && (ovl1_D_800bee1f == 0) && (ovl1_D_800bf310 == 0) && (ovl1_D_800bee24 != 4)) {
-            sp10[0] = ovl1_D_800bee21 + 0x279;
-            ovl1_D_800bf310 = SpeechQueue_Create(sp10, 0.7f, 0x6E);
-            ovl1_D_800bee1f = 1;
-            ovl1_D_800bee6c = -10.0f;
+    if (g_BridgePopup == 0) {
+        g_BridgeSpeechTimer -= arg0;
+        if ((g_BridgeSpeechTimer > -5.0f) && (g_BridgeSpeechTimer < 0.0f) && (g_BridgeSpeechDone == 0) && (g_BridgeSpeech == 0) && (g_BridgeStateA != 4)) {
+            sp10[0] = g_BridgeCurrLevel + 0x279;
+            g_BridgeSpeech = SpeechQueue_Create(sp10, 0.7f, 0x6E);
+            g_BridgeSpeechDone = 1;
+            g_BridgeSpeechTimer = -10.0f;
         }
     }
 }
@@ -1388,7 +1388,7 @@ void Bridge_InitFonts(s32 unused0) {
     extern void *Font_GetLayer(s32, s32);
     extern void *Font_SetText(s32, void *, s32, s32, s32);
     extern void Font_SetLayerColour(s32, u8, void *);
-    extern s32 ovl1_D_800bf03c;
+    extern s32 g_BridgePool;
 
     u8 i;
 
@@ -1396,15 +1396,15 @@ void Bridge_InitFonts(s32 unused0) {
     Font_SetText(0, "XX", 9, -0x100, 0x72);
     Font_CentreLayer(0, 6, 1.0f);
     Font_CentreLayer(0, 9, 1.0f);
-    LayerPool_SetPriority(ovl1_D_800bf03c, Font_GetLayer(0, 6), 0x19);
-    LayerPool_SetPriority(ovl1_D_800bf03c, Font_GetLayer(0, 9), 0x19);
+    LayerPool_SetPriority(g_BridgePool, Font_GetLayer(0, 6), 0x19);
+    LayerPool_SetPriority(g_BridgePool, Font_GetLayer(0, 9), 0x19);
     Font_SetText(0, "{", 4, -0x100, 0x76);
     Font_SetText(0, "{", 7, -0x100, 0x76);
     Font_SetText(0, "}", 5, -0x100, 0x76);
     Font_SetText(0, "}", 8, -0x100, 0x76);
     for (i = 4; i < 10; i++) {
         Font_SetLayerAlpha(0, i, 0);
-        Font_SetLayerColour(0, i, &ovl1_D_800bda34);
+        Font_SetLayerColour(0, i, &g_BridgeTextColour);
         Font_CentreLayer(0, i, 1.0f);
     }
 }
@@ -1418,7 +1418,7 @@ void Bridge_InitFonts(s32 unused0) {
         Font_GetLayer(0, (base) + 1)->positions[0] = right - 2; \
         mark = Font_GetLayer(0, (base) + 2); \
         { \
-            u8 medal = D_801216e0[(markIndex) + 0xC]; \
+            u8 medal = g_GameState[(markIndex) + 0xC]; \
             u16 *t0 = mark->tiles; u16 *t = (u16 *)((u32)t0 | (((u32)medal << 1) & 1U)); t0[0] = (medal != 0) ? (t[1] = Font_GetAlphaMaterial(0, medal + 1)) : (t[1] = 0xFFFF); \
         } \
         do { do { do { do { do { do { if (((u32)mark << 1) & 1U) mark = (FontLayer_u13 *)0; } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); \
@@ -1430,17 +1430,17 @@ void Bridge_InitFonts(s32 unused0) {
             a = (u8)(u32)((alpha) * 254.0f); \
         } \
         Font_SetLayerAlpha(0, (base) + 2, a); \
-        LayerPool_SetVisible(ovl1_D_800bf03c, mark, mark->tiles[0] != 0xFFFF); \
-        Font_SetLayerAlpha(0, (base), (arrowL) ? (u8)(u32)((f32)a * (__sinf(ovl1_D_800bee74 / 9.0f) * 0.5f + 0.5f)) : 0); \
-        Font_SetLayerAlpha(0, (base) + 1, (arrowR) ? (u8)(u32)((f32)a * (__sinf(ovl1_D_800bee74 / 9.0f) * 0.5f + 0.5f)) : 0); \
+        LayerPool_SetVisible(g_BridgePool, mark, mark->tiles[0] != 0xFFFF); \
+        Font_SetLayerAlpha(0, (base), (arrowL) ? (u8)(u32)((f32)a * (__sinf(g_BridgeClock / 9.0f) * 0.5f + 0.5f)) : 0); \
+        Font_SetLayerAlpha(0, (base) + 1, (arrowR) ? (u8)(u32)((f32)a * (__sinf(g_BridgeClock / 9.0f) * 0.5f + 0.5f)) : 0); \
     }
 void Bridge_SetHighlight(u8 index, u8 slot, f32 alpha) {
     extern void LayerPool_SetVisible(void *, FontLayer_u13 *, s32);
     extern void Font_SetLayerAlpha(s32, u16, u8);
     extern FontLayer_u13 *Font_GetLayer(s32, u16);
-    extern u32 ovl1_D_800bee30;
-    extern void *ovl1_D_800bf03c;
-    extern void *ovl1_D_800bf304;
+    extern u32 g_BridgeUnlockMask;
+    extern void *g_BridgePool;
+    extern void *g_BridgeTitleFade;
 
     FontLayer_u13 *text;
     s16 left;
@@ -1448,46 +1448,46 @@ void Bridge_SetHighlight(u8 index, u8 slot, f32 alpha) {
     FontLayer_u13 *mark;
     u8 a;
     u8 arrowL = index != 0;
-    u8 arrowR = (ovl1_D_800bee30 & (1 << (index + 1))) != 0;
-    BRIDGE_PLACE_HIGHLIGHT(FontFade_GetFront(ovl1_D_800bf304), 4, index, arrowL, arrowR, alpha)
-    BRIDGE_PLACE_HIGHLIGHT(FontFade_GetBack(ovl1_D_800bf304), 7, (u8)slot, arrowL, arrowR, alpha)
+    u8 arrowR = (g_BridgeUnlockMask & (1 << (index + 1))) != 0;
+    BRIDGE_PLACE_HIGHLIGHT(FontFade_GetFront(g_BridgeTitleFade), 4, index, arrowL, arrowR, alpha)
+    BRIDGE_PLACE_HIGHLIGHT(FontFade_GetBack(g_BridgeTitleFade), 7, (u8)slot, arrowL, arrowR, alpha)
 }
 
 void Bridge_Shutdown(void) {
-    extern s32 ovl1_D_800befe0;
-    extern s32 ovl1_D_800bf03c;
+    extern s32 g_BridgeView;
+    extern s32 g_BridgePool;
 
     sndSilence();
     do {
 
     } while (!(sndIsIdle() & 0xFF));
     present_barrier_and_frame_record_drain();
-    Fade_End(ovl1_D_800bf03c, &ovl1_D_800befe0);
+    Fade_End(g_BridgePool, &g_BridgeView);
     jpeg_stream_stop();
     speech_shutdown();
 }
 
 void Bridge_UpdateSpeech(f32 arg0) {
-    if ((ovl1_D_800bf310 != 0) && ((SpeechQueue_Update(ovl1_D_800bf310, arg0) & 0xFF) == 1)) {
-        ovl1_D_800bf310 = 0;
+    if ((g_BridgeSpeech != 0) && ((SpeechQueue_Update(g_BridgeSpeech, arg0) & 0xFF) == 1)) {
+        g_BridgeSpeech = 0;
     }
 }
 
 void Bridge_FadeMusic(void) {
     extern void Model_SetDrawFlags(s32, s32, s32, s32);
-    extern s32 ovl1_D_800befe0;
-    extern s32 ovl1_D_800bf03c;
-    extern Unk800bf050 ovl1_D_800bf050;
+    extern s32 g_BridgeView;
+    extern s32 g_BridgePool;
+    extern Unk800bf050 g_BridgeLevelObjs;
 
-    sndSeqVolume(0, 0x190, ovl1_D_800bf040, 1);
+    sndSeqVolume(0, 0x190, g_BridgeSong, 1);
     sndVolume(0, 0x190, 0xFE);
-    if (ovl1_D_800bf310 != 0) {
-        Scroller_RequestStop(ovl1_D_800bf310);
+    if (g_BridgeSpeech != 0) {
+        Scroller_RequestStop(g_BridgeSpeech);
     }
-    Model_SetDrawFlags(ovl1_D_800bf050.f44, 0, 0x10000000, 0);
-    Model_SetDrawFlags(ovl1_D_800bf050.f64, 0, 0x10000000, 0);
-    Particle_UncacheModel(ovl1_D_800bf050.f44);
-    Particle_UncacheModel(ovl1_D_800bf050.f64);
+    Model_SetDrawFlags(g_BridgeLevelObjs.f44, 0, 0x10000000, 0);
+    Model_SetDrawFlags(g_BridgeLevelObjs.f64, 0, 0x10000000, 0);
+    Particle_UncacheModel(g_BridgeLevelObjs.f44);
+    Particle_UncacheModel(g_BridgeLevelObjs.f64);
     attract_state_word_set_b(1);
-    Fade_Begin(ovl1_D_800bf03c, &ovl1_D_800befe0, 24.0f);
+    Fade_Begin(g_BridgePool, &g_BridgeView, 24.0f);
 }

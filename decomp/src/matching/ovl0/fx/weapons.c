@@ -188,17 +188,17 @@ typedef struct {
 typedef struct {
     u16 source_id;
 } HitMsg;
-extern s32 D_80121728;
-extern f32 ovl0_D_800fd9c8[][2];
-extern u16 ovl0_D_800fb464[];
-extern u16 D_8012a130[];
-extern s32 ovl0_D_800fb3f0;
-extern Vec3 ovl0_D_800fb470[];
-extern f32 ovl0_D_800fb478;
-extern Vec3f ovl0_D_800fb488;
-extern Vec3f ovl0_D_800fb494;
-extern s32 ovl0_D_800fb45c;
-extern s32 ovl0_D_800fe60c;
+extern s32 g_GameProgressFlags;
+extern f32 g_CtrlAxes[][2];
+extern u16 g_AimLists[];
+extern u16 g_ObjListIds[];
+extern s32 g_awing_laser_params;
+extern Vec3 g_awing_cockpit_gun_offsets[];
+extern f32 g_awing_cockpit_gun_offset_z;
+extern Vec3f kAwingUp;
+extern Vec3f kAwingRight;
+extern s32 g_awing_trail_params;
+extern s32 g_LoopFlags;
 
 extern s32 hob_inst_find_node_by_name(void *, const char *, void *);
 extern void Craft_InitSpeed(void *);
@@ -255,16 +255,16 @@ extern void craft_contrail_free(s32);
 extern void craft_contrail_reset(s32);
 
 void Awing_Init(void *arg0, s32 arg1, s16 arg2) {
-    extern Craft2A0 D_8012898c[];
+    extern Craft2A0 g_PlayerCraftVars[];
 
     f32 var_f30; u8 *temp_s0;
-    temp_s0 = (u8 *)&D_8012898c[arg1];
+    temp_s0 = (u8 *)&g_PlayerCraftVars[arg1];
     *(s16 *)(temp_s0 + 0x180) = arg2;
     *(s32 *)arg0 = arg1;
     *(s16 *)(temp_s0 + 0xB4) = 2;
     Craft_InitSpeed(temp_s0);
     var_f30 = 75.0f;
-    if (D_80121728 & 0x40) var_f30 = 40.0f;
+    if (g_GameProgressFlags & 0x40) var_f30 = 40.0f;
     *(f32 *)(temp_s0 + 0xC0) = var_f30;
     *(f32 *)(temp_s0 + 0xC4) = var_f30;
     *(s32 *)(temp_s0 + 0x13C) = 0;
@@ -342,23 +342,23 @@ static __inline__ void anim_flap_y(ModelNode *node, NodeAnimInfo *info, f32 yaw)
 }
 
 void Awing_Control(AwingVars *arg0, f32 arg1) {
-    extern CraftSlot D_8012898c[];
-    extern PadState D_80121758[];
-    extern u16 ovl0_D_800fda08[][18];
+    extern CraftSlot g_PlayerCraftVars[];
+    extern PadState g_PadStates[];
+    extern u16 g_CtrlBindings[][18];
 
-    CraftSlot *cv = &D_8012898c[arg0->craft_idx];
+    CraftSlot *cv = &g_PlayerCraftVars[arg0->craft_idx];
     f32 zoom;
 
-    if ((*(u16 *)((u8 *)D_8012898c + (u32)(cv->player * sizeof(CraftSlot)) + 0x180) & 1) != 0) {
+    if ((*(u16 *)((u8 *)g_PlayerCraftVars + (u32)(cv->player * sizeof(CraftSlot)) + 0x180) & 1) != 0) {
         f32 target = cv->target_speed;
 
-        if ((D_80121758[arg0->craft_idx].buttons & ovl0_D_800fda08[arg0->craft_idx][9]) != 0) {
+        if ((g_PadStates[arg0->craft_idx].buttons & g_CtrlBindings[arg0->craft_idx][9]) != 0) {
             target -= 0.09375f;
         }
         if (target < 2.25f) {
             target = 2.25f;
         }
-        if ((D_80121758[arg0->craft_idx].buttons & ovl0_D_800fda08[arg0->craft_idx][12]) != 0) {
+        if ((g_PadStates[arg0->craft_idx].buttons & g_CtrlBindings[arg0->craft_idx][12]) != 0) {
             target += 0.09375f;
             if (craft_contrail_get_prev_trigger(0) == 0) {
                 craft_contrail_set_trigger(0, 1, 0.0f);
@@ -367,8 +367,8 @@ void Awing_Control(AwingVars *arg0, f32 arg1) {
             craft_contrail_set_trigger(0, 1, 0.5f);
         }
 
-        if (((D_80121758[arg0->craft_idx].buttons & ovl0_D_800fda08[arg0->craft_idx][9]) == 0) &&
-            ((D_80121758[arg0->craft_idx].buttons & ovl0_D_800fda08[arg0->craft_idx][12]) == 0) &&
+        if (((g_PadStates[arg0->craft_idx].buttons & g_CtrlBindings[arg0->craft_idx][9]) == 0) &&
+            ((g_PadStates[arg0->craft_idx].buttons & g_CtrlBindings[arg0->craft_idx][12]) == 0) &&
             (cv->speed < 3.0f)) {
             target += 0.09375f;
             if (target > 3.0f) {
@@ -392,13 +392,13 @@ void Awing_Control(AwingVars *arg0, f32 arg1) {
     }
     Craft_Fly(cv, arg1);
     zoom = (cv->speed - 2.25f) / 3.375f + 1.5f;
-    Camera_UpdateCraft(arg0->craft_idx, 0.28125f, 0.28125f, D_8012898c[arg0->craft_idx].orient, zoom, arg1);
-    if (((D_80121758[arg0->craft_idx].buttons & ovl0_D_800fda08[arg0->craft_idx][3]) == 0) &&
-        ((D_80121758[arg0->craft_idx].buttons & ovl0_D_800fda08[arg0->craft_idx][16]) == 0)) {
-        anim_flap_y(arg0->flap_node[0], arg0->flap_info[0], (ovl0_D_800fd9c8[cv->player][0] * -20.25f) * 0.5f);
-        anim_flap_y(arg0->eng_node[0], arg0->eng_info[0], (ovl0_D_800fd9c8[cv->player][0] * -31.5f) * 0.5f);
-        anim_flap_y(arg0->flap_node[1], arg0->flap_info[1], (ovl0_D_800fd9c8[cv->player][0] * -20.25f) * 0.5f);
-        anim_flap_y(arg0->eng_node[1], arg0->eng_info[1], (ovl0_D_800fd9c8[cv->player][0] * -31.5f) * 0.5f);
+    Camera_UpdateCraft(arg0->craft_idx, 0.28125f, 0.28125f, g_PlayerCraftVars[arg0->craft_idx].orient, zoom, arg1);
+    if (((g_PadStates[arg0->craft_idx].buttons & g_CtrlBindings[arg0->craft_idx][3]) == 0) &&
+        ((g_PadStates[arg0->craft_idx].buttons & g_CtrlBindings[arg0->craft_idx][16]) == 0)) {
+        anim_flap_y(arg0->flap_node[0], arg0->flap_info[0], (g_CtrlAxes[cv->player][0] * -20.25f) * 0.5f);
+        anim_flap_y(arg0->eng_node[0], arg0->eng_info[0], (g_CtrlAxes[cv->player][0] * -31.5f) * 0.5f);
+        anim_flap_y(arg0->flap_node[1], arg0->flap_info[1], (g_CtrlAxes[cv->player][0] * -20.25f) * 0.5f);
+        anim_flap_y(arg0->eng_node[1], arg0->eng_info[1], (g_CtrlAxes[cv->player][0] * -31.5f) * 0.5f);
     }
 }
 
@@ -420,9 +420,9 @@ u16 weapon_find_autoaim_target(ObjBody *arg0, Vec3f *arg1, u16 arg2, f32 arg3, f
     best_id = 0xFFFF;
     arg3 *= 1.1f;
 
-    for (i = 0; ovl0_D_800fb464[i] != 0xFFFF; i++) {
+    for (i = 0; g_AimLists[i] != 0xFFFF; i++) {
         u16 id;
-        for (id = actor_list_iter_begin(D_8012a130[ovl0_D_800fb464[i]], &iter); id != 0xFFFF; id = List_Next(&iter)) {
+        for (id = actor_list_iter_begin(g_ObjListIds[g_AimLists[i]], &iter); id != 0xFFFF; id = List_Next(&iter)) {
             GameObj *obj = Obj_Get(id);
             if (!(obj->flags & 0x100)) {
                 f32 dist;
@@ -485,8 +485,8 @@ u16 weapon_find_autoaim_target(ObjBody *arg0, Vec3f *arg1, u16 arg2, f32 arg3, f
 }
 
 void Awing_FireLasers(ArgA7 *arg0, s32 arg1, Vec3 *arg2) {
-    extern s32 D_8012898c;
-    extern ElemA7 D_801298e8[];
+    extern s32 g_PlayerCraftVars;
+    extern ElemA7 g_Viewports[];
 
     Mat30 sp20;
     Vec3 sp50;
@@ -495,15 +495,15 @@ void Awing_FireLasers(ArgA7 *arg0, s32 arg1, Vec3 *arg2) {
     S1_A7 *temp_s1;
     s32 side;
 
-    temp_s1 = (S1_A7 *)((u8 *)&D_8012898c + (arg0->f_0x0 * 0x2A0));
+    temp_s1 = (S1_A7 *)((u8 *)&g_PlayerCraftVars + (arg0->f_0x0 * 0x2A0));
     if (arg1 & 1) {
         hob_inst_get_hardpoint(temp_s1->f_0x0, "b", 0, &sp20, 0, 0);
     } else {
         hob_inst_get_hardpoint(temp_s1->f_0x0, "a", 0, &sp20, 0, 0);
     }
-    if (*(u16 *)((s8 *)D_801298e8[arg0->f_0x0].f_0x4 + 4) == 3) {
+    if (*(u16 *)((s8 *)g_Viewports[arg0->f_0x0].f_0x4 + 4) == 3) {
         side = arg1 & 1;
-        FF_PlayEffect(&sp20, &ovl0_D_800fb470[side], temp_s1);
+        FF_PlayEffect(&sp20, &g_awing_cockpit_gun_offsets[side], temp_s1);
         if (side != 0) {
             var_f4 = arg0->f_0x44;
             if (var_f4 > 0.0f && var_f4 < 18.0f) {
@@ -520,7 +520,7 @@ void Awing_FireLasers(ArgA7 *arg0, s32 arg1, Vec3 *arg2) {
             }
         }
     }
-    weapon_fire_projectile(0, temp_s1->f_0xB6, &sp20, &ovl0_D_800fb3f0, 1, 15.0f, temp_s1->f_0x16C);
+    weapon_fire_projectile(0, temp_s1->f_0xB6, &sp20, &g_awing_laser_params, 1, 15.0f, temp_s1->f_0x16C);
     *arg2 = sp20.p0;
 }
 
@@ -556,10 +556,10 @@ static __inline__ u16 find_aim_w(void *a, Vec3f *b, u16 c, f32 d, f32 e, f32 f) 
 }
 
 void Awing_Update(AwingVars_u4 *vars, f32 dt) {
-    extern CraftSlot_u4 D_80128988[];
-    extern PadState_u4 D_80121758[];
-    extern InputMap ovl0_D_800fda08[];
-    extern Viewport D_801298e8[];
+    extern CraftSlot_u4 g_Players[];
+    extern PadState_u4 g_PadStates[];
+    extern InputMap g_CtrlBindings[];
+    extern Viewport g_Viewports[];
 
     Mat3x4 m;
     Mat3x4 inv;
@@ -569,14 +569,14 @@ void Awing_Update(AwingVars_u4 *vars, f32 dt) {
     Vec3f v1;
     Vec3f v0;
     u16 target;
-    CraftVars *cv = &D_80128988[vars->player].cv;
+    CraftVars *cv = &g_Players[vars->player].cv;
     u16 aim;
 
-    if (D_80128988[cv->ownerIdx].cv.statusFlags & 1) {
+    if (g_Players[cv->ownerIdx].cv.statusFlags & 1) {
         if (cv->refireTimer > 0.0f) {
             cv->refireTimer -= dt;
-        } else if (D_80121758[vars->player].cur & ovl0_D_800fda08[vars->player].fireMask) {
-            if (D_80128988[vars->player].cv.fireMode == 1) {
+        } else if (g_PadStates[vars->player].cur & g_CtrlBindings[vars->player].fireMask) {
+            if (g_Players[vars->player].cv.fireMode == 1) {
                 cv->refireTimer += cv->refireDelayMulti;
                 Awing_FireLasers(vars, cv->gunIndex, &shot);
                 sndAddEmitter(NULL, &shot, &cv->vel, 20.0f, 0.2f, 0, 1, 0x5A, 0x28);
@@ -591,12 +591,12 @@ void Awing_Update(AwingVars_u4 *vars, f32 dt) {
             }
         }
         if (hud_target_update(0, dt, &cv->pos, cv->inst,
-                D_80121758[vars->player].cur & ovl0_D_800fda08[vars->player].secMask,
+                g_PadStates[vars->player].cur & g_CtrlBindings[vars->player].secMask,
                 &target, cv->objId)) {
             hud_target_fire(0, cv->objId, &cv->pos, cv->inst, cv->secondaryType, vars->secGun, target);
             vars->secGun ^= 1;
         }
-        if (D_80121758[vars->player].cur & ovl0_D_800fda08[vars->player].modeMask) {
+        if (g_PadStates[vars->player].cur & g_CtrlBindings[vars->player].modeMask) {
             cv->fireMode ^= 1;
             cv->gunIndex = 0;
         }
@@ -607,10 +607,10 @@ void Awing_Update(AwingVars_u4 *vars, f32 dt) {
     if (aim != 0xFFFF) {
         vars->aimId = aim;
         pose_to_mtx34_scaled(&m, &cv->pos, 1.0f);
-        if (D_801298e8[vars->player].cam->mode == 3) {
-            m.m[9] += cv->fwd.x * ovl0_D_800fb478;
-            m.m[10] += cv->fwd.y * ovl0_D_800fb478;
-            m.m[11] += cv->fwd.z * ovl0_D_800fb478;
+        if (g_Viewports[vars->player].cam->mode == 3) {
+            m.m[9] += cv->fwd.x * g_awing_cockpit_gun_offset_z;
+            m.m[10] += cv->fwd.y * g_awing_cockpit_gun_offset_z;
+            m.m[11] += cv->fwd.z * g_awing_cockpit_gun_offset_z;
         }
         hal_MtxInverse(&inv, &m);
         hal_MtxTransformPoint(&inv, &aimPos, &local);
@@ -621,15 +621,15 @@ void Awing_Update(AwingVars_u4 *vars, f32 dt) {
         v0.y = 0.0f;
         v0.z = local.z;
         hal_VecNormalize(&v0);
-        vars->gunYaw[0] = math_scalar_util(three_component_dot_product(&v0, &ovl0_D_800fb494)) * 57.295776f;
+        vars->gunYaw[0] = math_scalar_util(three_component_dot_product(&v0, &kAwingRight)) * 57.295776f;
         v1.x = local.x + 0.4f;
         v1.y = 0.0f;
         v1.z = local.z;
         hal_VecNormalize(&v1);
-        vars->gunYaw[1] = math_scalar_util(three_component_dot_product(&v1, &ovl0_D_800fb494)) * 57.295776f;
+        vars->gunYaw[1] = math_scalar_util(three_component_dot_product(&v1, &kAwingRight)) * 57.295776f;
         local.x = 0.0f;
         hal_VecNormalize(&local);
-        vars->gunPitchTarget = math_scalar_util(three_component_dot_product(&local, &ovl0_D_800fb488)) * 57.295776f;
+        vars->gunPitchTarget = math_scalar_util(three_component_dot_product(&local, &kAwingUp)) * 57.295776f;
     } else {
 no_aim:
         vars->gunPitchTarget = vars->gunYaw[0] = vars->gunYaw[1] = 0.0f;
@@ -653,13 +653,13 @@ no_aim:
 }
 
 s32 Awing_Handler(GameObj_u5 *arg0, u16 arg1, void *arg2) {
-    extern PlayerEntry D_80128988[];
-    extern PlayerView D_801298e8[];
+    extern PlayerEntry g_Players[];
+    extern PlayerView g_Viewports[];
 
     s32 *vars = arg0->vars;
     CraftSlot_u5 *cv;
 
-    if (arg1 != 2 && (ovl0_D_800fe60c & 4) != 0) {
+    if (arg1 != 2 && (g_LoopFlags & 4) != 0) {
         return 1;
     }
     switch (arg1) {
@@ -670,13 +670,13 @@ s32 Awing_Handler(GameObj_u5 *arg0, u16 arg1, void *arg2) {
 
             vars = (s32 *)heap_alloc(0x4C, 0);
             arg0->vars = vars;
-            cv = &D_80128988[(s32)params[0]].craft;
+            cv = &g_Players[(s32)params[0]].craft;
             cv->inst = hob_inst_create("awing");
             cv->obj_id = arg0->id;
             arg0->inst = cv->inst;
             arg0->frame = cv->body;
             if (params[0] >= 0.0f) {
-                D_80128988[(s32)params[0]].player_obj_id = arg0->id;
+                g_Players[(s32)params[0]].player_obj_id = arg0->id;
                 cv->player = (s32)params[0];
                 status = 1;
             } else {
@@ -685,9 +685,9 @@ s32 Awing_Handler(GameObj_u5 *arg0, u16 arg1, void *arg2) {
             Craft_PlaceAtStart(cv, NULL);
             Awing_Init(vars, (s32)params[0], status);
             cv->secondary_type = hud_target_craft_state(0);
-            Trails_Create(cv, 0, &ovl0_D_800fb45c);
-            actor_list_add(D_8012a130[1], arg0);
-            actor_list_add(D_8012a130[14], arg0);
+            Trails_Create(cv, 0, &g_awing_trail_params);
+            actor_list_add(g_ObjListIds[1], arg0);
+            actor_list_add(g_ObjListIds[14], arg0);
             cv->shadow = shadow_mesh_alloc(0.125f, 0.125f, 0);
             sound_params[0] = arg0->id;
             sound_params[1] = cv->craft_type;
@@ -696,7 +696,7 @@ s32 Awing_Handler(GameObj_u5 *arg0, u16 arg1, void *arg2) {
             break;
         }
         case 12:
-            cv = &D_80128988[*vars].craft;
+            cv = &g_Players[*vars].craft;
             cv->invuln_timer = 2.0f;
             cv->status_flags = (cv->status_flags & ~0x20) | 0x40;
             Craft_PlaceAtStart(cv, cv->body);
@@ -705,7 +705,7 @@ s32 Awing_Handler(GameObj_u5 *arg0, u16 arg1, void *arg2) {
             craft_contrail_reset(0);
             break;
         case 2:
-            cv = &D_80128988[*vars].craft;
+            cv = &g_Players[*vars].craft;
             Craft_FreeAttached(cv);
             Craft_StopForceEffects(cv);
             heap_free(cv->shadow);
@@ -719,7 +719,7 @@ s32 Awing_Handler(GameObj_u5 *arg0, u16 arg1, void *arg2) {
             break;
         case 5: {
             HitMsg *hit = (HitMsg *)arg2;
-            Craft_OnHit(&D_80128988[*vars].craft, hit);
+            Craft_OnHit(&g_Players[*vars].craft, hit);
             if (hit->source_id != 0xFFFF) {
                 actor_destroy(hit->source_id);
             }
@@ -727,10 +727,10 @@ s32 Awing_Handler(GameObj_u5 *arg0, u16 arg1, void *arg2) {
         }
         case 4: {
             DrawArgs *da = (DrawArgs *)arg2;
-            cv = &D_80128988[*vars].craft;
+            cv = &g_Players[*vars].craft;
             hob_inst_release_slot(cv->inst);
             if ((cv->status_flags & 0x100) == 0) {
-                if (D_801298e8[cv->player].cam->mode != 3) {
+                if (g_Viewports[cv->player].cam->mode != 3) {
                     Model_Draw(da->view, cv->inst, cv->body, 1.0f);
                     if ((cv->status_flags & 0x80) == 0) {
                         shadow_mesh_submit(da->draw_list, da->view, cv->body, cv->shadow);

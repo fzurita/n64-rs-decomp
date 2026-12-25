@@ -23,8 +23,8 @@ typedef struct {
     s32 f80;
 } Rec;
 
-extern World_801281a8 *D_801281a8;
-extern s32 D_801288b4;
+extern World_801281a8 *g_TrigGrid;
+extern s32 g_Difficulty;
 
 extern void Actor_ApplyEventResult(void *, s32);
 extern void hud_craft_script_a(void);
@@ -39,7 +39,7 @@ s32 L3d_CheckZone(u8 *arg0, f32 arg1, u16 *arg2) {
         f32 px = *(f32 *)(arg0 + 0) + *(f32 *)(arg0 + 0x24) * arg1;
         f32 py = *(f32 *)(arg0 + 4) + *(f32 *)(arg0 + 0x28) * arg1;
         f32 pz = *(f32 *)(arg0 + 8) + *(f32 *)(arg0 + 0x2C) * arg1;
-        u8 **arr = D_801281a8->f3C;
+        u8 **arr = g_TrigGrid->f3C;
         while (*p != 0xFFFF) {
             u16 v = *p;
             u8 *obj = arr[v & 0xFFF];
@@ -131,7 +131,7 @@ void L3d_LinkZones(Rec **recs, s32 count) {
                 break;
         }
         if (p != NULL) {
-            if (Actor_GetStageCount(rec, D_801288b4) == 1) {
+            if (Actor_GetStageCount(rec, g_Difficulty) == 1) {
                 id = rec->id;
                 if (flag != 0) {
                     id |= 0x4000;

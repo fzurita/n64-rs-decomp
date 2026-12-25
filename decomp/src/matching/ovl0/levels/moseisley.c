@@ -1,13 +1,13 @@
 /* Merged Pure-C TU: ovl0/game/craft_thruster_fx_2 (6 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
-extern s32 ovl0_D_800fd280;
-extern s32 ovl0_D_800fd284;
-extern s32 ovl0_D_800fd288;
-extern s32 ovl0_D_800fd28c;
-extern s32 ovl0_D_800fd290;
-extern s32 ovl0_D_800fd294;
-extern s32 ovl0_D_800fd298;
+extern s32 g_moseisley_intro_started;
+extern s32 g_moseisley_intro_cue_said;
+extern s32 g_moseisley_objectives_shown;
+extern s32 g_moseisley_probe_alert_said;
+extern s32 g_moseisley_wave_alert_said;
+extern s32 g_moseisley_bombers_cutscene_done;
+extern s32 g_moseisley_dialogue_cooldown;
 extern s32 Script_AddEvent();
 extern s32 Script_SetVar70406c(f32);
 extern s32 Script_DamageActor(const char *, s32);
@@ -30,13 +30,13 @@ s32 Mission_MosEisley_Init(void) {
     extern s32 Script_SetObjectiveBit();
     extern f32 Script_SetTimer();
 
-    ovl0_D_800fd280 = 0;
-    ovl0_D_800fd284 = 0;
-    ovl0_D_800fd288 = 0;
-    ovl0_D_800fd28c = 0;
-    ovl0_D_800fd290 = 0;
-    ovl0_D_800fd294 = 0;
-    ovl0_D_800fd298 = 0;
+    g_moseisley_intro_started = 0;
+    g_moseisley_intro_cue_said = 0;
+    g_moseisley_objectives_shown = 0;
+    g_moseisley_probe_alert_said = 0;
+    g_moseisley_wave_alert_said = 0;
+    g_moseisley_bombers_cutscene_done = 0;
+    g_moseisley_dialogue_cooldown = 0;
     Script_SetFlag(0x61, 1);
     Script_SetFlag(0x62, 1);
     Script_SetFlag(5, 1);
@@ -78,7 +78,7 @@ s32 Mission_MosEisley_Update(void) {
     if (Script_GetTimer(2) >= 29.0f && Script_DistanceToActor("ROGUE_10") >= 32.0f && Script_GetActorHealth("ROGUE_10") > 0) {
         Script_DamageActor("ROGUE_10", 0x1E);
     }
-    if (Script_GetTimer(6) >= 6.0f && Script_GetFlag(0x3C) == 1 && ovl0_D_800fd294 == 1) {
+    if (Script_GetTimer(6) >= 6.0f && Script_GetFlag(0x3C) == 1 && g_moseisley_bombers_cutscene_done == 1) {
         Script_SetFlag(0x3C, 0);
         Script_SetFlag(0x3D, 1);
     }
@@ -109,48 +109,48 @@ s32 Mission_MosEisley_Update(void) {
     if (Script_GetFlag(0x2D) == 1 && Script_GetFlag(0x2E) == 1 && Script_GetFlag(0x2F) == 1 && Script_GetFlag(0x30) == 0) {
         Script_SetFlag(0x30, 1);
     }
-    if (ovl0_D_800fd298 == 1 && Script_GetTimer(7) >= 6.0f) {
-        ovl0_D_800fd298 = 0;
+    if (g_moseisley_dialogue_cooldown == 1 && Script_GetTimer(7) >= 6.0f) {
+        g_moseisley_dialogue_cooldown = 0;
     }
-    if (ovl0_D_800fd298 == 0) {
-        if (ovl0_D_800fd280 == 0) {
-            ovl0_D_800fd280 = 1;
-            ovl0_D_800fd298 = 1;
+    if (g_moseisley_dialogue_cooldown == 0) {
+        if (g_moseisley_intro_started == 0) {
+            g_moseisley_intro_started = 1;
+            g_moseisley_dialogue_cooldown = 1;
             Script_SetTimer(7, 5.0f);
             return 0;
         }
-        if (ovl0_D_800fd280 == 1 && ovl0_D_800fd284 == 0) {
-            ovl0_D_800fd284 = 1;
-            ovl0_D_800fd298 = 1;
+        if (g_moseisley_intro_started == 1 && g_moseisley_intro_cue_said == 0) {
+            g_moseisley_intro_cue_said = 1;
+            g_moseisley_dialogue_cooldown = 1;
             Script_SetTimer(7, 0.0f);
             Script_SayDelayed(0x224, 0.3f);
             return 0;
         }
-        if (ovl0_D_800fd284 == 1 && ovl0_D_800fd288 == 0) {
-            ovl0_D_800fd288 = 1;
-            ovl0_D_800fd298 = 1;
+        if (g_moseisley_intro_cue_said == 1 && g_moseisley_objectives_shown == 0) {
+            g_moseisley_objectives_shown = 1;
+            g_moseisley_dialogue_cooldown = 1;
             Script_SetTimer(7, 5.0f);
             Script_SetObjectiveBit(0, 1);
             Script_SetObjectiveBit(0, 2);
             return 0;
         }
-        if (Script_GetFlag(0x1F) == 0 && Script_GetFlag(5) == 0 && Script_GetFlag(0x1A) == 0 && ovl0_D_800fd28c == 0) {
-            ovl0_D_800fd28c = 1;
-            ovl0_D_800fd298 = 1;
+        if (Script_GetFlag(0x1F) == 0 && Script_GetFlag(5) == 0 && Script_GetFlag(0x1A) == 0 && g_moseisley_probe_alert_said == 0) {
+            g_moseisley_probe_alert_said = 1;
+            g_moseisley_dialogue_cooldown = 1;
             Script_SetTimer(7, 1.0f);
             Script_SayDelayed(0x225, 0.3f);
             return 0;
         }
-        if (Script_GetFlag(0x16) == 1 && ovl0_D_800fd290 == 0) {
-            ovl0_D_800fd290 = 1;
-            ovl0_D_800fd298 = 1;
+        if (Script_GetFlag(0x16) == 1 && g_moseisley_wave_alert_said == 0) {
+            g_moseisley_wave_alert_said = 1;
+            g_moseisley_dialogue_cooldown = 1;
             Script_SetTimer(7, 0.0f);
             Script_SayDelayed(0x1F0, 0.3f);
             return 0;
         }
-        if (Script_GetCounter(1) >= 0x15 && ovl0_D_800fd294 == 0) {
-            ovl0_D_800fd294 = 1;
-            ovl0_D_800fd298 = 1;
+        if (Script_GetCounter(1) >= 0x15 && g_moseisley_bombers_cutscene_done == 0) {
+            g_moseisley_bombers_cutscene_done = 1;
+            g_moseisley_dialogue_cooldown = 1;
             Script_SetBonusBit(1);
             Script_SetBonusBit(2);
             Script_PlayCutscene("CameraPosition_01");

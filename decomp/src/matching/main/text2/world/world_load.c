@@ -277,46 +277,46 @@ typedef struct {
 } FogOut;
 typedef struct { u8 pad[8]; void *f8; void *fC; } S_8003ca98;
 
-extern u16 D_80127b90;
-extern u16 D_80127b98;
-extern s16 D_80121840[];
-extern s16 D_801218e0[];
-extern s32 D_80123980;
-extern s32 D_80123984;
-extern s32 D_80123988;
-extern s32 D_8012398c;
-extern f32 D_801279a0;
-extern u16 D_8012181c;
-extern f32 D_80091f64[5];
-extern f32 D_80091f84;
-extern f32 D_80091f7c;
-extern f32 D_80091f80;
-extern Vec3f D_801217e0[5];
-extern f32 D_80121820;
-extern void *D_80128620;
-extern s32 D_80128630;
-extern void *D_80128638[2];
-extern s32 D_80128644;
-extern s32 D_8012946c;
-extern HalLight D_801279f0[];
-extern Vec3f D_80127b80;
-extern s32 D_801288cc;
-extern s32 D_801294f0;
-extern HalLight *D_801298f4;
-extern u32 D_800fe60c;
-extern u8 D_80121709;
-extern u32 D_80121720;
-extern s32 D_80121740;
-extern u8 D_801279e8[3];
-extern f32 D_80127b8c;
-extern u8 D_80129408;
-extern Viewport D_801298e8;
-extern f32 D_80121824;
-extern f32 D_80121828;
-extern f32 D_8012182c;
-extern f32 D_80121830;
-extern char D_80127b50[];
-extern f32 D_80127b7c;
+extern u16 g_MapNodeFree;
+extern u16 g_MapNodeUsed;
+extern s16 g_SpanLeft[];
+extern s16 g_SpanRight[];
+extern s32 g_GridX;
+extern s32 g_GridCols;
+extern s32 g_GridZ;
+extern s32 g_GridRows;
+extern f32 g_HeightScale;
+extern u16 g_WorldMaxTiles;
+extern f32 g_WorldDetailDefault[5];
+extern f32 g_world_patch_min_split_dist_sq;
+extern f32 g_WorldDistNear;
+extern f32 g_WorldViewDist;
+extern Vec3f g_ViewPyramid[5];
+extern f32 g_ViewScale;
+extern void *g_DynColorBuf;
+extern s32 g_DynColorMax;
+extern void *tile_dcol_bufs[2];
+extern s32 g_DynColorFree;
+extern s32 g_RenderFrameCount;
+extern HalLight g_WorldLights[];
+extern Vec3f g_WorldLightObj;
+extern s32 g_data_drive;
+extern s32 g_GameThreadId;
+extern HalLight *g_Viewport0Lights;
+extern u32 g_LoopFlags;
+extern u8 g_InFrontend;
+extern u32 g_GameInfoFlags;
+extern s32 g_CurrentLevelId;
+extern u8 g_WorldFogColor[3];
+extern f32 g_WorldFogBase;
+extern u8 g_PlayerDying;
+extern Viewport g_Viewports;
+extern f32 g_WorldDistNear_b2;
+extern f32 g_WorldDistFar;
+extern f32 g_WorldLodHighY;
+extern f32 g_WorldLodLowY;
+extern char g_WorldName[];
+extern f32 g_WorldFogScale;
 
 extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
 extern TileObj *TileCache_Get(s32, s32, s32);
@@ -366,22 +366,22 @@ void World_UpdateLod(FogOut *arg0);
 
 void World_InitMapNodes(s32 arg0) {
     extern void *heap_alloc(s32, s32);
-    extern NodeC *D_80127b9c;
+    extern NodeC *map_nodes_pool;
 
     s32 i;
     u16 inv;
 
-    D_80127b9c = heap_alloc(arg0 * 0xC, 0);
+    map_nodes_pool = heap_alloc(arg0 * 0xC, 0);
     for (i = 0; i < arg0; i++) {
-        D_80127b9c[i].prev = i - 1;
-        D_80127b9c[i].next = i + 1;
-        D_80127b9c[i].unk8 = 0;
+        map_nodes_pool[i].prev = i - 1;
+        map_nodes_pool[i].next = i + 1;
+        map_nodes_pool[i].unk8 = 0;
     }
     inv = 0xFFFF;
-    D_80127b98 = inv;
-    D_80127b90 = 0;
-    D_80127b9c[arg0 - 1].next = inv;
-    D_80127b9c[0].prev = inv;
+    g_MapNodeUsed = inv;
+    g_MapNodeFree = 0;
+    map_nodes_pool[arg0 - 1].next = inv;
+    map_nodes_pool[0].prev = inv;
 }
 
 s32 World_ScanLeftEdge(Vec3f *arg0, Vec3f *arg1, s32 arg2) {
@@ -391,17 +391,17 @@ s32 World_ScanLeftEdge(Vec3f *arg0, Vec3f *arg1, s32 arg2) {
         s32 z1 = (s32)arg1->z;
         if (slope < 0.0f) {
             for (; z0 < z1; z0++) {
-                D_80121840[arg2] = (s16)(arg0->x + ((f32)(z0 + 1) - arg0->z) * slope);
+                g_SpanLeft[arg2] = (s16)(arg0->x + ((f32)(z0 + 1) - arg0->z) * slope);
                 arg2++;
             }
-            D_80121840[arg2] = (s16)arg1->x;
+            g_SpanLeft[arg2] = (s16)arg1->x;
         } else {
-            if (arg2 == 0 || arg0->x < (f32)D_80121840[arg2]) {
-                D_80121840[arg2] = (s16)arg0->x;
+            if (arg2 == 0 || arg0->x < (f32)g_SpanLeft[arg2]) {
+                g_SpanLeft[arg2] = (s16)arg0->x;
             }
             for (z0 = z0 + 1; z0 <= z1; z0++) {
                 arg2++;
-                D_80121840[arg2] = (s16)(arg0->x + ((f32)z0 - arg0->z) * slope);
+                g_SpanLeft[arg2] = (s16)(arg0->x + ((f32)z0 - arg0->z) * slope);
             }
         }
     }
@@ -414,19 +414,19 @@ s32 World_ScanRightEdge(Vec3f *arg0, Vec3f *arg1, s32 arg2) {
         s32 z0 = (s32)arg0->z;
         s32 z1 = (s32)arg1->z;
         if (slope < 0.0f) {
-            if (arg2 == 0 || (f32)D_801218e0[arg2] < arg0->x) {
-                D_801218e0[arg2] = (s16)arg0->x;
+            if (arg2 == 0 || (f32)g_SpanRight[arg2] < arg0->x) {
+                g_SpanRight[arg2] = (s16)arg0->x;
             }
             for (z0 = z0 + 1; z0 <= z1; z0++) {
                 arg2++;
-                D_801218e0[arg2] = (s16)(arg0->x + ((f32)z0 - arg0->z) * slope);
+                g_SpanRight[arg2] = (s16)(arg0->x + ((f32)z0 - arg0->z) * slope);
             }
         } else {
             for (; z0 < z1; z0++) {
-                D_801218e0[arg2] = (s16)(arg0->x + ((f32)(z0 + 1) - arg0->z) * slope);
+                g_SpanRight[arg2] = (s16)(arg0->x + ((f32)(z0 + 1) - arg0->z) * slope);
                 arg2++;
             }
-            D_801218e0[arg2] = (s16)arg1->x;
+            g_SpanRight[arg2] = (s16)arg1->x;
         }
     }
     return arg2;
@@ -434,8 +434,8 @@ s32 World_ScanRightEdge(Vec3f *arg0, Vec3f *arg1, s32 arg2) {
 
 void World_ClipSpan(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, f32 arg3) {
     extern f32 hal_VecNormalize(Vec3f *);
-    extern s8 D_80121980[64][64];
-    extern s8 D_80122980[64][64];
+    extern s8 g_GridTop[64][64];
+    extern s8 g_GridBottom[64][64];
 
     Vec3f e1;
     Vec3f e2;
@@ -501,37 +501,37 @@ void World_ClipSpan(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, f32 arg3) {
     if (n.y > 0.0f) {
         s32 i = 0;
         for (z = zStart; z <= zEnd; z++, i++) {
-            s32 x = D_80121840[i];
-            s32 xEnd = D_801218e0[i];
+            s32 x = g_SpanLeft[i];
+            s32 xEnd = g_SpanRight[i];
             for (; x <= xEnd; x++) {
                 f32 val = -d / n.y;
                 if (n.x > 0.0f) val -= (n.x * (f32)(x + 1)) / n.y; else val -= (n.x * (f32)x) / n.y;
                 if (n.z > 0.0f) val -= (n.z * (f32)(z + 1)) / n.y; else val -= (n.z * (f32)z) / n.y;
                 val = (f32)(s32)(val * arg3);
                 val = (val > 127.0f) ? 127.0f : ((val < -128.0f) ? -128.0f : val);
-                D_80122980[z][x] = (s8)(s32)val;
+                g_GridBottom[z][x] = (s8)(s32)val;
             }
         }
     } else {
         s32 i = 0;
         for (z = zStart; z <= zEnd; z++, i++) {
-            s32 x = D_80121840[i];
-            s32 xEnd = D_801218e0[i];
+            s32 x = g_SpanLeft[i];
+            s32 xEnd = g_SpanRight[i];
             for (; x <= xEnd; x++) {
                 f32 val = -d / n.y;
                 if (n.x > 0.0f) val -= (n.x * (f32)(x + 1)) / n.y; else val -= (n.x * (f32)x) / n.y;
                 if (n.z > 0.0f) val -= (n.z * (f32)(z + 1)) / n.y; else val -= (n.z * (f32)z) / n.y;
                 val = (f32)(s32)(val * arg3);
                 val = (val > 127.0f) ? 127.0f : ((val < -128.0f) ? -128.0f : val);
-                D_80121980[z][x] = (s8)(s32)val;
+                g_GridTop[z][x] = (s8)(s32)val;
             }
         }
     }
 }
 
 void World_CullCells(Vec3f *arg0) {
-    extern s8 D_80121980[64][64];
-    extern s8 D_80122980[64][64];
+    extern s8 g_GridTop[64][64];
+    extern s8 g_GridBottom[64][64];
 
     Vec3f pts[5];
     f32 minX;
@@ -544,7 +544,7 @@ void World_CullCells(Vec3f *arg0) {
     s32 z;
     s32 adj;
 
-    scale = 512.0f / D_801279a0;
+    scale = 512.0f / g_HeightScale;
     minX = maxX = arg0[0].x;
     minZ = maxZ = arg0[0].z;
 
@@ -561,23 +561,23 @@ void World_CullCells(Vec3f *arg0) {
         }
     }
 
-    D_80123980 = (minX < 0.0f) ? ((s32)minX - 1) : (s32)minX;
-    D_80123984 = (maxX >= 0.0f) ? ((s32)maxX + 1) : (s32)maxX;
-    D_80123988 = (minZ < 0.0f) ? ((s32)minZ - 1) : (s32)minZ;
-    D_8012398c = (maxZ >= 0.0f) ? ((s32)maxZ + 1) : (s32)maxZ;
+    g_GridX = (minX < 0.0f) ? ((s32)minX - 1) : (s32)minX;
+    g_GridCols = (maxX >= 0.0f) ? ((s32)maxX + 1) : (s32)maxX;
+    g_GridZ = (minZ < 0.0f) ? ((s32)minZ - 1) : (s32)minZ;
+    g_GridRows = (maxZ >= 0.0f) ? ((s32)maxZ + 1) : (s32)maxZ;
 
     for (i = 0; i < 5; i++) {
-        pts[i].x = arg0[i].x - D_80123980;
+        pts[i].x = arg0[i].x - g_GridX;
         pts[i].y = arg0[i].y;
-        pts[i].z = arg0[i].z - D_80123988;
+        pts[i].z = arg0[i].z - g_GridZ;
     }
 
-    D_80123984 -= D_80123980;
-    D_8012398c -= D_80123988;
+    g_GridCols -= g_GridX;
+    g_GridRows -= g_GridZ;
 
-    for (z = 0; z < D_8012398c; z++) {
-        for (x = 0; x < D_80123984; x++) {
-            D_80121980[z][x] = D_80122980[z][x] = -128;
+    for (z = 0; z < g_GridRows; z++) {
+        for (x = 0; x < g_GridCols; x++) {
+            g_GridTop[z][x] = g_GridBottom[z][x] = -128;
         }
     }
 
@@ -590,27 +590,27 @@ void World_CullCells(Vec3f *arg0) {
 }
 
 TileNode *World_CollectTiles(Vec3f *arg0, Vec3f *arg1) {
-    extern s8 D_80121980[];
-    extern s8 D_80122980[];
-    extern TileNode *D_80123990[64][64];
-    extern TerrainInfo D_80127990;
-    extern TileNode *D_801279ec;
+    extern s8 g_GridTop[];
+    extern s8 g_GridBottom[];
+    extern TileNode *g_GridTiles[64][64];
+    extern TerrainInfo world_hmap;
+    extern TileNode *sorted_pool;
 
     TileNode *cur = NULL;
     TileNode *head = NULL;
     s32 count = 0;
     s32 clamped = 0;
-    s32 w = D_80123984;
-    s32 h = D_8012398c;
-    f32 dz = ((f32)D_80123988 - arg0->z) + 0.5f;
+    s32 w = g_GridCols;
+    s32 h = g_GridRows;
+    f32 dz = ((f32)g_GridZ - arg0->z) + 0.5f;
     u16 *gridPtr;
     s32 z;
     s32 x;
 
     {
-        s32 gridW = D_80127990.gridW;
-        s32 minX = D_80123980;
-        u16 *base = D_80127990.grid;
+        s32 gridW = world_hmap.gridW;
+        s32 minX = g_GridX;
+        u16 *base = world_hmap.grid;
         if (minX < 0) {
             gridPtr = base;
             clamped = 1;
@@ -622,40 +622,40 @@ TileNode *World_CollectTiles(Vec3f *arg0, Vec3f *arg1) {
         }
     }
 
-    if (D_80123988 >= (s32)D_80127990.gridH) {
+    if (g_GridZ >= (s32)world_hmap.gridH) {
         clamped = 1;
-        gridPtr += D_80127990.gridW * (D_80127990.gridH - 1);
-    } else if (D_80123988 < 0) {
+        gridPtr += world_hmap.gridW * (world_hmap.gridH - 1);
+    } else if (g_GridZ < 0) {
         clamped = 1;
     } else {
-        gridPtr += D_80127990.gridW * D_80123988;
+        gridPtr += world_hmap.gridW * g_GridZ;
     }
 
-    if (D_80123980 + D_80123984 >= (s32)D_80127990.gridW) {
+    if (g_GridX + g_GridCols >= (s32)world_hmap.gridW) {
         clamped = 1;
     }
-    if (D_80123988 + D_8012398c >= (s32)D_80127990.gridH) {
+    if (g_GridZ + g_GridRows >= (s32)world_hmap.gridH) {
         clamped = 1;
     }
 
     for (z = 0; z < h; z++) {
-        f32 dx = ((f32)D_80123980 - arg0->x) + 0.5f;
+        f32 dx = ((f32)g_GridX - arg0->x) + 0.5f;
         for (x = 0; x < w; x++) {
             s32 idx = x + (z << 6);
-            if (D_80121980[idx] != -128 || D_80122980[idx] != -128) {
-                TileMeta *meta = &D_80127990.meta[*gridPtr & 0x1FFF];
-                if (D_80121980[idx] < meta->f03 || meta->f04 < D_80122980[idx]) {
-                    D_80122980[idx] = 0x7F;
-                    D_80121980[idx] = 0x7F;
-                    D_80123990[z][x] = NULL;
+            if (g_GridTop[idx] != -128 || g_GridBottom[idx] != -128) {
+                TileMeta *meta = &world_hmap.meta[*gridPtr & 0x1FFF];
+                if (g_GridTop[idx] < meta->f03 || meta->f04 < g_GridBottom[idx]) {
+                    g_GridBottom[idx] = 0x7F;
+                    g_GridTop[idx] = 0x7F;
+                    g_GridTiles[z][x] = NULL;
                 } else {
-                    TileNode *node = &D_801279ec[count];
+                    TileNode *node = &sorted_pool[count];
                     count++;
-                    if (count >= (s32)D_8012181c) {
+                    if (count >= (s32)g_WorldMaxTiles) {
                         break;
                     }
                     {
-                        TileObj *obj = TileCache_Get(x + D_80123980, z + D_80123988, 1);
+                        TileObj *obj = TileCache_Get(x + g_GridX, z + g_GridZ, 1);
                         node->obj = obj;
                         if (obj != NULL) {
                             node->gx = x;
@@ -666,15 +666,15 @@ TileNode *World_CollectTiles(Vec3f *arg0, Vec3f *arg1) {
                     }
                     if (node->obj == NULL) {
                         count--;
-                        D_80122980[idx] = 0x7E;
-                        D_80121980[idx] = 0x7E;
-                        D_80123990[z][x] = NULL;
+                        g_GridBottom[idx] = 0x7E;
+                        g_GridTop[idx] = 0x7E;
+                        g_GridTiles[z][x] = NULL;
                     } else {
                         TileSubObj *sub;
-                        D_80123990[z][x] = node;
+                        g_GridTiles[z][x] = node;
                         sub = &node->obj->sub;
-                        sub->x = (s16)(s32)((((f32)(x + D_80123980) + (f32)(x + D_80123980)) + D_80127990.originX - arg1->x) * 512.0f * 0.5f);
-                        sub->z = (s16)(s32)((((f32)(z + D_80123988) + (f32)(z + D_80123988)) + D_80127990.originZ - arg1->z) * 512.0f * 0.5f);
+                        sub->x = (s16)(s32)((((f32)(x + g_GridX) + (f32)(x + g_GridX)) + world_hmap.originX - arg1->x) * 512.0f * 0.5f);
+                        sub->z = (s16)(s32)((((f32)(z + g_GridZ) + (f32)(z + g_GridZ)) + world_hmap.originZ - arg1->z) * 512.0f * 0.5f);
                         sub->y = 0;
                         sub->f10 = 0;
                         if (cur == NULL) {
@@ -721,27 +721,27 @@ TileNode *World_CollectTiles(Vec3f *arg0, Vec3f *arg1) {
                     }
                 }
             } else {
-                D_80123990[z][x] = NULL;
+                g_GridTiles[z][x] = NULL;
             }
-            if (!clamped || (x + D_80123980 >= 0 && x + D_80123980 + 1 < (s32)D_80127990.gridW)) {
+            if (!clamped || (x + g_GridX >= 0 && x + g_GridX + 1 < (s32)world_hmap.gridW)) {
                 gridPtr++;
             }
             dx += 1.0f;
         }
         if (!clamped) {
-            gridPtr += (D_80127990.gridW - w);
+            gridPtr += (world_hmap.gridW - w);
         } else {
-            if (D_80123980 < 0) {
-                gridPtr = D_80127990.grid;
-            } else if (D_80123980 >= (s32)D_80127990.gridW) {
-                gridPtr = D_80127990.grid + (D_80127990.gridW - 1);
+            if (g_GridX < 0) {
+                gridPtr = world_hmap.grid;
+            } else if (g_GridX >= (s32)world_hmap.gridW) {
+                gridPtr = world_hmap.grid + (world_hmap.gridW - 1);
             } else {
-                gridPtr = D_80127990.grid + D_80123980;
+                gridPtr = world_hmap.grid + g_GridX;
             }
-            if (D_80123988 + z + 1 >= (s32)D_80127990.gridH) {
-                gridPtr += D_80127990.gridW * (D_80127990.gridH - 1);
-            } else if (D_80123988 + z >= 0) {
-                gridPtr += D_80127990.gridW * (D_80123988 + z + 1);
+            if (g_GridZ + z + 1 >= (s32)world_hmap.gridH) {
+                gridPtr += world_hmap.gridW * (world_hmap.gridH - 1);
+            } else if (g_GridZ + z >= 0) {
+                gridPtr += world_hmap.gridW * (g_GridZ + z + 1);
             }
         }
         dz += 1.0f;
@@ -755,8 +755,8 @@ TileNode *World_CollectTiles(Vec3f *arg0, Vec3f *arg1) {
 }
 
 s32 World_LinkPatches(SortNode *arg0, DrawPatch **arg1) {
-    extern GlobalState D_80121710;
-    extern SortNode *D_80123990[64][64];
+    extern GlobalState g_GameInfo;
+    extern SortNode *g_GridTiles[64][64];
 
     DrawPatch *split = NULL;
     SortNode *node;
@@ -771,7 +771,7 @@ s32 World_LinkPatches(SortNode *arg0, DrawPatch **arg1) {
 
     band = 0;
     stopNode = NULL;
-    while (arg0->dist < D_80091f64[band + 1]) {
+    while (arg0->dist < g_WorldDetailDefault[band + 1]) {
         band++;
     }
 
@@ -784,7 +784,7 @@ s32 World_LinkPatches(SortNode *arg0, DrawPatch **arg1) {
         f32 morph;
         patch = &tile->patch;
 
-        while (node->dist < D_80091f64[band + 1]) {
+        while (node->dist < g_WorldDetailDefault[band + 1]) {
             band++;
             if (band == 3) {
                 stopNode = node->prev;
@@ -800,7 +800,7 @@ s32 World_LinkPatches(SortNode *arg0, DrawPatch **arg1) {
             case 1:
                 score += 2;
                 lod = 1;
-                morph = (node->dist - D_80091f64[2]) / (D_80091f64[1] - D_80091f64[2]);
+                morph = (node->dist - g_WorldDetailDefault[2]) / (g_WorldDetailDefault[1] - g_WorldDetailDefault[2]);
                 break;
             case 2:
                 score += 2;
@@ -810,7 +810,7 @@ s32 World_LinkPatches(SortNode *arg0, DrawPatch **arg1) {
             case 3:
                 score += 3;
                 lod = 0;
-                morph = (node->dist - D_80091f64[4]) / (D_80091f64[3] - D_80091f64[4]);
+                morph = (node->dist - g_WorldDetailDefault[4]) / (g_WorldDetailDefault[3] - g_WorldDetailDefault[4]);
                 break;
             default:
                 score += 3;
@@ -822,13 +822,13 @@ s32 World_LinkPatches(SortNode *arg0, DrawPatch **arg1) {
         if (flags & 8) {
             morph = 0.0f;
             lod = 1;
-            if (D_80121710.flags & 0x08000000) {
+            if (g_GameInfo.flags & 0x08000000) {
                 node->tile->col0[1] = node->tile->col0[2] = node->tile->col1[0] = node->tile->col1[2] =
                     node->tile->col2[0] = node->tile->col2[2] = node->tile->col3[1] = node->tile->col3[2] = 0;
             }
         } else if (flags & 4) {
             lod = 2;
-            if (D_80121710.flags & 0x08000000) {
+            if (g_GameInfo.flags & 0x08000000) {
                 node->tile->col0[0] = node->tile->col0[1] = node->tile->col0[2] = 0xFF;
                 node->tile->col1[0] = node->tile->col1[1] = node->tile->col1[2] = 0;
                 node->tile->col2[0] = 0xFF;
@@ -859,7 +859,7 @@ s32 World_LinkPatches(SortNode *arg0, DrawPatch **arg1) {
         }
         node->next->tile->patch.prev = &node->tile->patch;
         node->tile->patch.next = &node->next->tile->patch;
-        if (split == NULL && node->dist < D_80091f84) {
+        if (split == NULL && node->dist < g_world_patch_min_split_dist_sq) {
             node->next->tile->patch.prev = NULL;
             node->tile->patch.next = NULL;
             split = &node->next->tile->patch;
@@ -880,10 +880,10 @@ s32 World_LinkPatches(SortNode *arg0, DrawPatch **arg1) {
         band = node->gx;
         {
             SortNode *sn;
-            if ((gz > 0 && (sn = D_80123990[gz - 1][band]) != NULL && sn->tile->patch.lod[0] == 2) ||
-                (gz < D_8012398c - 1 && (sn = D_80123990[gz + 1][band]) != NULL && sn->tile->patch.lod[0] == 2) ||
-                (band > 0 && (sn = D_80123990[gz][band - 1]) != NULL && sn->tile->patch.lod[0] == 2) ||
-                (band < D_80123984 - 1 && (sn = D_80123990[gz][band + 1]) != NULL && sn->tile->patch.lod[0] == 2)) {
+            if ((gz > 0 && (sn = g_GridTiles[gz - 1][band]) != NULL && sn->tile->patch.lod[0] == 2) ||
+                (gz < g_GridRows - 1 && (sn = g_GridTiles[gz + 1][band]) != NULL && sn->tile->patch.lod[0] == 2) ||
+                (band > 0 && (sn = g_GridTiles[gz][band - 1]) != NULL && sn->tile->patch.lod[0] == 2) ||
+                (band < g_GridCols - 1 && (sn = g_GridTiles[gz][band + 1]) != NULL && sn->tile->patch.lod[0] == 2)) {
                 patch->lod[0] = patch->lod[1] = patch->lod[2] = patch->lod[3] = patch->lod[4] = 1;
                 patch->morph[0] = patch->morph[1] = patch->morph[2] = patch->morph[3] = patch->morph[4] = 0;
                 if ((((u32)node << 1) & 1U) != 0U) { ((u8 *)node)[0] = 1; ((u8 *)node)[1] = 1; ((u8 *)node)[2] = 1; ((u8 *)node)[3] = 1; ((u8 *)node)[4] = 1; ((u8 *)node)[5] = 1; ((u8 *)node)[6] = 1; ((u8 *)node)[7] = 1; ((u8 *)node)[8] = 1; ((u8 *)node)[9] = 1; ((u8 *)node)[10] = 1; ((u8 *)node)[11] = 1; ((u8 *)node)[12] = 1; ((u8 *)node)[13] = 1; ((u8 *)node)[14] = 1; ((u8 *)node)[15] = 1; ((u8 *)node)[16] = 1; ((u8 *)node)[17] = 1; ((u8 *)node)[18] = 1; ((u8 *)node)[19] = 1; ((u8 *)node)[20] = 1; ((u8 *)node)[21] = 1; ((u8 *)node)[22] = 1; ((u8 *)node)[23] = 1; ((u8 *)node)[24] = 1; ((u8 *)node)[25] = 1; ((u8 *)node)[26] = 1; ((u8 *)node)[27] = 1; ((u8 *)node)[28] = 1; ((u8 *)node)[29] = 1; }
@@ -899,7 +899,7 @@ s32 World_LinkPatches(SortNode *arg0, DrawPatch **arg1) {
         patch = &node->tile->patch;
         gz = node->gz;
 
-        if (gz > 0 && (sn = D_80123990[gz - 1][band]) != NULL) {
+        if (gz > 0 && (sn = g_GridTiles[gz - 1][band]) != NULL) {
             DrawPatch *nb = &sn->tile->patch;
             if (nb->lod[0] < patch->lod[0]) {
                 nb->lod[4] = patch->lod[3];
@@ -909,7 +909,7 @@ s32 World_LinkPatches(SortNode *arg0, DrawPatch **arg1) {
                 patch->morph[3] = nb->morph[4];
             }
         }
-        if (band > 0 && (sn = D_80123990[gz][band - 1]) != NULL) {
+        if (band > 0 && (sn = g_GridTiles[gz][band - 1]) != NULL) {
             DrawPatch *nb = &sn->tile->patch;
             if (nb->lod[0] < patch->lod[0]) {
                 nb->lod[2] = patch->lod[1];
@@ -927,53 +927,53 @@ s32 World_LinkPatches(SortNode *arg0, DrawPatch **arg1) {
 
 void *World_Draw(Vec3f *centre, void **nearList, f32 fovDeg) {
     extern void hal_VecNormalize(Vec3f *);
-    extern TerrainInfo_u7 D_80127990;
-    extern ViewCam *D_801298ec;
+    extern TerrainInfo_u7 world_hmap;
+    extern ViewCam *g_ViewCamera;
 
     Matrix m;
     Vec3f v;
-    Matrix *cam = &D_801298ec->view;
+    Matrix *cam = &g_ViewCamera->view;
     f32 halfFov;
     f32 rad;
     VisibleTile *list;
 
     TileCache_Age();
-    D_80128644 = D_80128630;
-    D_80128620 = D_80128638[D_8012946c & 1];
+    g_DynColorFree = g_DynColorMax;
+    g_DynColorBuf = tile_dcol_bufs[g_RenderFrameCount & 1];
 
-    D_801217e0[0].x = (cam->t.x - D_80127990.origin.x) * 0.5f;
-    D_801217e0[0].y = (cam->t.y - D_80127990.origin.y) * 0.5f;
-    D_801217e0[0].z = (cam->t.z - D_80127990.origin.z) * 0.5f;
+    g_ViewPyramid[0].x = (cam->t.x - world_hmap.origin.x) * 0.5f;
+    g_ViewPyramid[0].y = (cam->t.y - world_hmap.origin.y) * 0.5f;
+    g_ViewPyramid[0].z = (cam->t.z - world_hmap.origin.z) * 0.5f;
 
-    v.x = -4.0f * D_80121820;
+    v.x = -4.0f * g_ViewScale;
     v.y = -3.0f;
     halfFov = (fovDeg + 4.0f) * 0.5f;
     rad = (halfFov * 3.1415927f) / 180.0f;
     rad = __sinf(rad) / __cosf(rad);
     v.z = 3.0f / rad;
-    D_80091f80 = (D_80091f7c * D_80121820) / __sinf(((90.0f - halfFov) * 3.1415927f) / 180.0f);
+    g_WorldViewDist = (g_WorldDistNear * g_ViewScale) / __sinf(((90.0f - halfFov) * 3.1415927f) / 180.0f);
     hal_VecNormalize(&v);
-    v.x *= D_80091f80;
-    v.y *= D_80091f80;
-    v.z *= D_80091f80;
+    v.x *= g_WorldViewDist;
+    v.y *= g_WorldViewDist;
+    v.z *= g_WorldViewDist;
 
     m = *cam;
-    m.t.x = D_801217e0[0].x;
-    m.t.y = D_801217e0[0].y;
-    m.t.z = D_801217e0[0].z;
-    hal_MtxTransformPoint(&m, &v, &D_801217e0[1]);
+    m.t.x = g_ViewPyramid[0].x;
+    m.t.y = g_ViewPyramid[0].y;
+    m.t.z = g_ViewPyramid[0].z;
+    hal_MtxTransformPoint(&m, &v, &g_ViewPyramid[1]);
     v.x = -v.x;
-    hal_MtxTransformPoint(&m, &v, &D_801217e0[2]);
+    hal_MtxTransformPoint(&m, &v, &g_ViewPyramid[2]);
     v.y = -v.y;
-    hal_MtxTransformPoint(&m, &v, &D_801217e0[3]);
+    hal_MtxTransformPoint(&m, &v, &g_ViewPyramid[3]);
     v.x = -v.x;
-    hal_MtxTransformPoint(&m, &v, &D_801217e0[4]);
+    hal_MtxTransformPoint(&m, &v, &g_ViewPyramid[4]);
 
-    centre->x = (f32)(s32)(D_801217e0[0].x + D_80127990.origin.x * 0.5f) * 2.0f;
-    centre->z = (f32)(s32)(D_801217e0[0].z + D_80127990.origin.z * 0.5f) * 2.0f;
-    centre->y = D_80127990.origin.y;
-    World_CullCells(D_801217e0);
-    list = World_CollectTiles(D_801217e0, centre);
+    centre->x = (f32)(s32)(g_ViewPyramid[0].x + world_hmap.origin.x * 0.5f) * 2.0f;
+    centre->z = (f32)(s32)(g_ViewPyramid[0].z + world_hmap.origin.z * 0.5f) * 2.0f;
+    centre->y = world_hmap.origin.y;
+    World_CullCells(g_ViewPyramid);
+    list = World_CollectTiles(g_ViewPyramid, centre);
     if (list == NULL) {
         return NULL;
     }
@@ -982,9 +982,9 @@ void *World_Draw(Vec3f *centre, void **nearList, f32 fovDeg) {
 }
 
 void L3d_MarkTiles8000(f32 arg0, f32 arg1, f32 arg2, f32 arg3) {
-    extern MapState D_80127990;
+    extern MapState world_hmap;
 
-    s32 x0 = (s32)((arg0 - D_80127990.originX) * 0.5f);
+    s32 x0 = (s32)((arg0 - world_hmap.originX) * 0.5f);
     s32 x1;
     s32 z0;
     s32 z1;
@@ -993,30 +993,30 @@ void L3d_MarkTiles8000(f32 arg0, f32 arg1, f32 arg2, f32 arg3) {
     if (x0 < 0) {
         x0 = 0;
     }
-    x1 = (s32)((arg1 - D_80127990.originX) * 0.5f);
-    if (x1 >= D_80127990.width) {
-        x1 = D_80127990.width - 1;
+    x1 = (s32)((arg1 - world_hmap.originX) * 0.5f);
+    if (x1 >= world_hmap.width) {
+        x1 = world_hmap.width - 1;
     }
-    z0 = (s32)((arg2 - D_80127990.originZ) * 0.5f);
+    z0 = (s32)((arg2 - world_hmap.originZ) * 0.5f);
     if (z0 < 0) {
         z0 = 0;
     }
-    z1 = (s32)((arg3 - D_80127990.originZ) * 0.5f);
-    if (z1 >= D_80127990.height) {
-        z1 = D_80127990.height - 1;
+    z1 = (s32)((arg3 - world_hmap.originZ) * 0.5f);
+    if (z1 >= world_hmap.height) {
+        z1 = world_hmap.height - 1;
     }
     for (; z0 <= z1; z0++) {
         for (x = x0; x <= x1; x++) {
-            D_80127990.map[x + z0 * D_80127990.width] |= 0x8000;
-            D_80127990.tiles[D_80127990.map[x + z0 * D_80127990.width] & 0x1FFF].flags |= 1;
+            world_hmap.map[x + z0 * world_hmap.width] |= 0x8000;
+            world_hmap.tiles[world_hmap.map[x + z0 * world_hmap.width] & 0x1FFF].flags |= 1;
         }
     }
 }
 
 void L3d_MarkTiles4000(f32 arg0, f32 arg1, f32 arg2, f32 arg3) {
-    extern MapState D_80127990;
+    extern MapState world_hmap;
 
-    s32 x0 = (s32)((arg0 - D_80127990.originX) * 0.5f);
+    s32 x0 = (s32)((arg0 - world_hmap.originX) * 0.5f);
     s32 x1;
     s32 z0;
     s32 z1;
@@ -1025,22 +1025,22 @@ void L3d_MarkTiles4000(f32 arg0, f32 arg1, f32 arg2, f32 arg3) {
     if (x0 < 0) {
         x0 = 0;
     }
-    x1 = (s32)((arg1 - D_80127990.originX) * 0.5f);
-    if (x1 >= D_80127990.width) {
-        x1 = D_80127990.width - 1;
+    x1 = (s32)((arg1 - world_hmap.originX) * 0.5f);
+    if (x1 >= world_hmap.width) {
+        x1 = world_hmap.width - 1;
     }
-    z0 = (s32)((arg2 - D_80127990.originZ) * 0.5f);
+    z0 = (s32)((arg2 - world_hmap.originZ) * 0.5f);
     if (z0 < 0) {
         z0 = 0;
     }
-    z1 = (s32)((arg3 - D_80127990.originZ) * 0.5f);
-    if (z1 >= D_80127990.height) {
-        z1 = D_80127990.height - 1;
+    z1 = (s32)((arg3 - world_hmap.originZ) * 0.5f);
+    if (z1 >= world_hmap.height) {
+        z1 = world_hmap.height - 1;
     }
     for (; z0 <= z1; z0++) {
         for (x = x0; x <= x1; x++) {
-            D_80127990.map[x + z0 * D_80127990.width] |= 0x4000;
-            D_80127990.tiles[D_80127990.map[x + z0 * D_80127990.width] & 0x1FFF].flags |= 2;
+            world_hmap.map[x + z0 * world_hmap.width] |= 0x4000;
+            world_hmap.tiles[world_hmap.map[x + z0 * world_hmap.width] & 0x1FFF].flags |= 2;
         }
     }
 }
@@ -1048,9 +1048,9 @@ void L3d_MarkTiles4000(f32 arg0, f32 arg1, f32 arg2, f32 arg3) {
 s32 World_Load(const s32 arg0, char *arg1, char *arg2) {
     extern f32 hal_VecNormalize(Vec3f *);
     extern s32 sprintf(char *, const char *, ...);
-    extern u8 D_80121710[];
-    extern WorldMap D_80127990;
-    extern HmpHeader *D_80127b94;
+    extern u8 g_GameInfo[];
+    extern WorldMap world_hmap;
+    extern HmpHeader *world_map;
 
     char path[40];
     Vec3f normCol;
@@ -1066,123 +1066,123 @@ s32 World_Load(const s32 arg0, char *arg1, char *arg2) {
     s32 numNodes;
 
     sprintf(path, "%s/hmp", arg1);
-    sz = drive_entry_stored_size(D_801288cc, path);
-    D_80127b94 = gsys_malloc(sz, 0);
-    fd = drive_ring_post_open(D_801294f0, 0, D_801288cc, path, 0);
-    drive_ring_post_read(D_801294f0, 0, fd, 0, sz, D_80127b94);
-    gsys_UnloadResource(D_801294f0, fd);
+    sz = drive_entry_stored_size(g_data_drive, path);
+    world_map = gsys_malloc(sz, 0);
+    fd = drive_ring_post_open(g_GameThreadId, 0, g_data_drive, path, 0);
+    drive_ring_post_read(g_GameThreadId, 0, fd, 0, sz, world_map);
+    gsys_UnloadResource(g_GameThreadId, fd);
 
-    D_80127b94->tiles = (TileInfo_u10 *)((u8 *)D_80127b94->tiles + (u32)D_80127b94);
-    D_80127b94->lightTable = (WorldLightTable *)((u8 *)D_80127b94->lightTable + (u32)D_80127b94);
-    D_80127990.tileGrid = D_80127b94->tileGrid;
-    D_80127990.tiles = D_80127b94->tiles;
+    world_map->tiles = (TileInfo_u10 *)((u8 *)world_map->tiles + (u32)world_map);
+    world_map->lightTable = (WorldLightTable *)((u8 *)world_map->lightTable + (u32)world_map);
+    world_hmap.tileGrid = world_map->tileGrid;
+    world_hmap.tiles = world_map->tiles;
 
-    numTiles = D_80127b94->numTiles;
+    numTiles = world_map->numTiles;
     for (i = 0; i < numTiles; i++) {
         sz = 0;
         for (numDir = 1; numDir < 4; numDir++) {
             for (c = 1; c < 4; c++) {
-                s8 v = D_80127990.tiles[i].h[numDir][c];
-                sz += abs(v - D_80127990.tiles[i].h[numDir][c - 1]);
-                sz += abs(v - D_80127990.tiles[i].h[numDir][c + 1]);
-                sz += abs(v - D_80127990.tiles[i].h[numDir - 1][c]);
-                sz += abs(v - D_80127990.tiles[i].h[numDir + 1][c]);
+                s8 v = world_hmap.tiles[i].h[numDir][c];
+                sz += abs(v - world_hmap.tiles[i].h[numDir][c - 1]);
+                sz += abs(v - world_hmap.tiles[i].h[numDir][c + 1]);
+                sz += abs(v - world_hmap.tiles[i].h[numDir - 1][c]);
+                sz += abs(v - world_hmap.tiles[i].h[numDir + 1][c]);
             }
         }
         if (sz < 20) {
-            D_80127990.tiles[i].flags |= 1;
+            world_hmap.tiles[i].flags |= 1;
         }
     }
 
-    ox = D_80127b94->origin.x;
-    D_80127990.minX = ox;
-    D_80127990.maxX = ox + 2.0f * (f32)D_80127b94->width;
-    oz = D_80127b94->origin.z;
-    D_80127990.minZ = oz;
-    D_80127990.maxZ = oz + 2.0f * (f32)D_80127b94->height;
-    D_80127990.sizeX = 2.0f * (f32)D_80127b94->width;
-    D_80127990.sizeZ = 2.0f * (f32)D_80127b94->height;
-    D_80127990.width = D_80127b94->width;
-    D_80127990.height = D_80127b94->height;
-    D_80127990.heightScale = D_80127b94->heightScale * 256.0f;
-    D_80127990.origin.x = ox;
-    D_80127990.origin.y = D_80127b94->origin.y;
-    D_80127990.origin.z = oz;
+    ox = world_map->origin.x;
+    world_hmap.minX = ox;
+    world_hmap.maxX = ox + 2.0f * (f32)world_map->width;
+    oz = world_map->origin.z;
+    world_hmap.minZ = oz;
+    world_hmap.maxZ = oz + 2.0f * (f32)world_map->height;
+    world_hmap.sizeX = 2.0f * (f32)world_map->width;
+    world_hmap.sizeZ = 2.0f * (f32)world_map->height;
+    world_hmap.width = world_map->width;
+    world_hmap.height = world_map->height;
+    world_hmap.heightScale = world_map->heightScale * 256.0f;
+    world_hmap.origin.x = ox;
+    world_hmap.origin.y = world_map->origin.y;
+    world_hmap.origin.z = oz;
 
-    D_80127990.cellHeads = gsys_malloc(D_80127990.width * D_80127990.height * 2, 0);
-    for (i = 0; i < D_80127990.width * D_80127990.height; i++) {
-        D_80127990.cellHeads[i] = 0xFFFF;
+    world_hmap.cellHeads = gsys_malloc(world_hmap.width * world_hmap.height * 2, 0);
+    for (i = 0; i < world_hmap.width * world_hmap.height; i++) {
+        world_hmap.cellHeads[i] = 0xFFFF;
     }
-    for (i = 0; i < D_80127990.width * D_80127990.height; i++) {
-        if (D_80127990.tiles[D_80127990.tileGrid[i] & 0x1FFF].flags & 1) {
-            D_80127990.tileGrid[i] |= 0x8000;
+    for (i = 0; i < world_hmap.width * world_hmap.height; i++) {
+        if (world_hmap.tiles[world_hmap.tileGrid[i] & 0x1FFF].flags & 1) {
+            world_hmap.tileGrid[i] |= 0x8000;
         }
     }
 
     sprintf(path, "%s_TEX", arg1);
-    sz = drive_entry_stored_size(D_801288cc, path);
-    D_80127990.texTable = gsys_malloc(sz, 0);
-    fd = drive_ring_post_open(D_801294f0, 0, D_801288cc, path, 0);
-    drive_ring_post_read(D_801294f0, 0, fd, 0, sz, D_80127990.texTable);
-    gsys_UnloadResource(D_801294f0, fd);
+    sz = drive_entry_stored_size(g_data_drive, path);
+    world_hmap.texTable = gsys_malloc(sz, 0);
+    fd = drive_ring_post_open(g_GameThreadId, 0, g_data_drive, path, 0);
+    drive_ring_post_read(g_GameThreadId, 0, fd, 0, sz, world_hmap.texTable);
+    gsys_UnloadResource(g_GameThreadId, fd);
 
-    for (i = 0; i < D_80127b94->numTex; i++) {
-        D_80127990.texTable[(i << 1) | 1] = 0xFFFF;
+    for (i = 0; i < world_map->numTex; i++) {
+        world_hmap.texTable[(i << 1) | 1] = 0xFFFF;
     }
 
     pass = 0;
     numDir = 0;
     numNodes = 0;
-    World_InitTexAnims(D_80127b94->numTex);
+    World_InitTexAnims(world_map->numTex);
 
     for (; pass < 2; pass++) {
-        for (i = 0; i < D_80127b94->lightTable->count; i++) {
-            if (D_80127b94->lightTable->lights[i].type == 0) {
-                if ((D_80127b94->lightTable->lights[i].flag1B == 0 || D_80121710[0x23] != 0) && numDir <= 0 && pass == 0) {
-                    hal_VecNormalize(&D_80127b94->lightTable->lights[i].dir);
-                    if (D_80127b94->lightTable->lights[i].neg != 0) {
-                        D_80127b94->lightTable->lights[i].color.x = -D_80127b94->lightTable->lights[i].color.x;
-                        D_80127b94->lightTable->lights[i].color.y = -D_80127b94->lightTable->lights[i].color.y;
-                        D_80127b94->lightTable->lights[i].color.z = -D_80127b94->lightTable->lights[i].color.z;
+        for (i = 0; i < world_map->lightTable->count; i++) {
+            if (world_map->lightTable->lights[i].type == 0) {
+                if ((world_map->lightTable->lights[i].flag1B == 0 || g_GameInfo[0x23] != 0) && numDir <= 0 && pass == 0) {
+                    hal_VecNormalize(&world_map->lightTable->lights[i].dir);
+                    if (world_map->lightTable->lights[i].neg != 0) {
+                        world_map->lightTable->lights[i].color.x = -world_map->lightTable->lights[i].color.x;
+                        world_map->lightTable->lights[i].color.y = -world_map->lightTable->lights[i].color.y;
+                        world_map->lightTable->lights[i].color.z = -world_map->lightTable->lights[i].color.z;
                     }
                     if (arg0 == 0) {
-                        D_801279f0[numDir].next = NULL;
+                        g_WorldLights[numDir].next = NULL;
                         if (numDir == 0) {
-                            D_801279f0[0].prev = NULL;
+                            g_WorldLights[0].prev = NULL;
                         } else {
-                            D_801279f0[numDir].prev = &D_801279f0[numDir - 1];
-                            D_801279f0[numDir - 1].next = &D_801279f0[numDir];
+                            g_WorldLights[numDir].prev = &g_WorldLights[numDir - 1];
+                            g_WorldLights[numDir - 1].next = &g_WorldLights[numDir];
                         }
-                        D_801279f0[numDir].type = 1;
-                        D_801279f0[numDir].dir.x = D_80127b94->lightTable->lights[i].dir.x;
-                        D_801279f0[numDir].dir.y = D_80127b94->lightTable->lights[i].dir.y;
-                        D_801279f0[numDir].dir.z = D_80127b94->lightTable->lights[i].dir.z;
-                        normCol.x = D_80127b94->lightTable->lights[i].color.x / 255.0f;
-                        normCol.y = D_80127b94->lightTable->lights[i].color.y / 255.0f;
-                        normCol.z = D_80127b94->lightTable->lights[i].color.z / 255.0f;
+                        g_WorldLights[numDir].type = 1;
+                        g_WorldLights[numDir].dir.x = world_map->lightTable->lights[i].dir.x;
+                        g_WorldLights[numDir].dir.y = world_map->lightTable->lights[i].dir.y;
+                        g_WorldLights[numDir].dir.z = world_map->lightTable->lights[i].dir.z;
+                        normCol.x = world_map->lightTable->lights[i].color.x / 255.0f;
+                        normCol.y = world_map->lightTable->lights[i].color.y / 255.0f;
+                        normCol.z = world_map->lightTable->lights[i].color.z / 255.0f;
                         hal_VecNormalize(&normCol);
-                        D_801279f0[numDir].color.x = normCol.x;
-                        D_801279f0[numDir].color.y = normCol.y;
-                        D_801279f0[numDir].color.z = normCol.z;
+                        g_WorldLights[numDir].color.x = normCol.x;
+                        g_WorldLights[numDir].color.y = normCol.y;
+                        g_WorldLights[numDir].color.z = normCol.z;
                     }
-                    D_80127990.dirLights[numDir] = &D_80127b94->lightTable->lights[i];
+                    world_hmap.dirLights[numDir] = &world_map->lightTable->lights[i];
                     numDir++;
                 }
-            } else if (D_80127b94->lightTable->lights[i].type == 1) {
-                if (D_80127b94->lightTable->lights[i].neg != 0 && pass == 1) {
-                    D_80127b94->lightTable->lights[i].color.x = -D_80127b94->lightTable->lights[i].color.x;
-                    D_80127b94->lightTable->lights[i].color.y = -D_80127b94->lightTable->lights[i].color.y;
-                    D_80127b94->lightTable->lights[i].color.z = -D_80127b94->lightTable->lights[i].color.z;
+            } else if (world_map->lightTable->lights[i].type == 1) {
+                if (world_map->lightTable->lights[i].neg != 0 && pass == 1) {
+                    world_map->lightTable->lights[i].color.x = -world_map->lightTable->lights[i].color.x;
+                    world_map->lightTable->lights[i].color.y = -world_map->lightTable->lights[i].color.y;
+                    world_map->lightTable->lights[i].color.z = -world_map->lightTable->lights[i].color.z;
                 }
                 if (pass == 0) {
-                    numNodes += TileLight_AddToMap(&D_80127b94->lightTable->lights[i], 0);
+                    numNodes += TileLight_AddToMap(&world_map->lightTable->lights[i], 0);
                 } else {
-                    TileLight_AddToMap(&D_80127b94->lightTable->lights[i], 1);
+                    TileLight_AddToMap(&world_map->lightTable->lights[i], 1);
                 }
             }
         }
         if (pass == 0) {
-            World_InitMapNodes(numNodes + D_8012181c + level_config_get_extra_map_nodes());
+            World_InitMapNodes(numNodes + g_WorldMaxTiles + level_config_get_extra_map_nodes());
             if (numNodes == 0) {
                 break;
             }
@@ -1190,32 +1190,32 @@ s32 World_Load(const s32 arg0, char *arg1, char *arg2) {
     }
 
     if (numDir < 4) {
-        D_80127990.dirLights[numDir] = NULL;
+        world_hmap.dirLights[numDir] = NULL;
     }
-    D_80127990.ambColor.x = (f32)D_80127b94->lightTable->amb[0];
-    D_80127990.ambColor.y = (f32)D_80127b94->lightTable->amb[1];
-    D_80127990.ambColor.z = (f32)D_80127b94->lightTable->amb[2];
-    D_80127b80.x = (f32)D_80127b94->lightTable->fog[0] / 255.0f;
-    D_80127b80.y = (f32)D_80127b94->lightTable->fog[1] / 255.0f;
-    D_80127b80.z = (f32)D_80127b94->lightTable->fog[2] / 255.0f;
+    world_hmap.ambColor.x = (f32)world_map->lightTable->amb[0];
+    world_hmap.ambColor.y = (f32)world_map->lightTable->amb[1];
+    world_hmap.ambColor.z = (f32)world_map->lightTable->amb[2];
+    g_WorldLightObj.x = (f32)world_map->lightTable->fog[0] / 255.0f;
+    g_WorldLightObj.y = (f32)world_map->lightTable->fog[1] / 255.0f;
+    g_WorldLightObj.z = (f32)world_map->lightTable->fog[2] / 255.0f;
 
     if (arg0 == 0) {
         if (numDir < 4) {
-            D_801279f0[numDir].next = NULL;
+            g_WorldLights[numDir].next = NULL;
             if (numDir == 0) {
-                D_801279f0[0].prev = NULL;
+                g_WorldLights[0].prev = NULL;
             } else {
-                D_801279f0[numDir].prev = &D_801279f0[numDir - 1];
-                D_801279f0[numDir - 1].next = &D_801279f0[numDir];
+                g_WorldLights[numDir].prev = &g_WorldLights[numDir - 1];
+                g_WorldLights[numDir - 1].next = &g_WorldLights[numDir];
             }
-            D_801279f0[numDir].type = 0;
-            D_801279f0[numDir].color.x = 0.5f;
-            D_801279f0[numDir].color.y = 0.5f;
-            D_801279f0[numDir].color.z = 0.5f;
+            g_WorldLights[numDir].type = 0;
+            g_WorldLights[numDir].color.x = 0.5f;
+            g_WorldLights[numDir].color.y = 0.5f;
+            g_WorldLights[numDir].color.z = 0.5f;
             numDir++;
         }
         if (numDir > 0) {
-            D_801298f4 = D_801279f0;
+            g_Viewport0Lights = g_WorldLights;
         }
     }
     return 1;
@@ -1235,9 +1235,9 @@ s32 World_Load(const s32 arg0, char *arg1, char *arg2) {
 s32 World_Handler(GameObj *obj, u16 msg, void *arg2) {
     extern void *heap_alloc(s32, s32);
     extern void hal_VecNormalize(Vec3f *);
-    extern TerrainInfo_u11 D_80127990;
-    extern u32 D_80129468;
-    extern u32 D_801294f8;
+    extern TerrainInfo_u11 world_hmap;
+    extern u32 g_HalRenderEnableMask;
+    extern u32 g_HalRenderDisableMask;
 
     WorldVars *wv = obj->data;
     switch (msg) {
@@ -1269,7 +1269,7 @@ s32 World_Handler(GameObj *obj, u16 msg, void *arg2) {
         wv->node.objects = &wv->farObj;
         wv->node.unk_14 = 0;
         hal_MtxIdentity(&wv->node.local);
-        matrix_scale_mul(&wv->node.local, 1.0f, D_80127990.heightScale * 0.0625f, 1.0f);
+        matrix_scale_mul(&wv->node.local, 1.0f, world_hmap.heightScale * 0.0625f, 1.0f);
         wv->frames = 0;
         wv->skyObj = actor_create((void *)sky_weather_actor_handler, NULL, 4, 100);
         break;
@@ -1278,8 +1278,8 @@ s32 World_Handler(GameObj *obj, u16 msg, void *arg2) {
         Vec3f centre;
         void *patches;
         wv->nearObj.prims = NULL;
-        if (D_80121740 == 10) {
-            D_80091f7c = 22.0f;
+        if (g_CurrentLevelId == 10) {
+            g_WorldDistNear = 22.0f;
             patches = NULL;
         } else {
             patches = World_Draw(&centre, &wv->nearObj.prims, data->view->fovDeg);
@@ -1287,48 +1287,48 @@ s32 World_Handler(GameObj *obj, u16 msg, void *arg2) {
         World_UpdateLod(data->view);
         {
             f32 zFar = data->view->zFar;
-            f32 fogStart = zFar * D_80127b8c;
-            dl_color_store_and_coldtbl_gradient_set(D_801279e8[0], D_801279e8[1], D_801279e8[2], fogStart, 32.0f / (zFar - fogStart));
+            f32 fogStart = zFar * g_WorldFogBase;
+            dl_color_store_and_coldtbl_gradient_set(g_WorldFogColor[0], g_WorldFogColor[1], g_WorldFogColor[2], fogStart, 32.0f / (zFar - fogStart));
         }
         tex_alt_state_flag_set(1);
         {
             u8 ok = 0;
-            if (D_80121709 != 1) {
+            if (g_InFrontend != 1) {
                 wv->frames++;
-                if (wv->frames > 4 && !(D_80121720 & 1) && !(D_800fe60c & 1)) {
-                    ok = (D_80129408 == 0);
+                if (wv->frames > 4 && !(g_GameInfoFlags & 1) && !(g_LoopFlags & 1)) {
+                    ok = (g_PlayerDying == 0);
                 }
             }
             if (ok == 1) {
                 Vec3f dir;
-                dir.x = D_801298e8.cam->view.m[0][2];
-                dir.y = D_801298e8.cam->view.m[1][2];
-                dir.z = D_801298e8.cam->view.m[2][2];
+                dir.x = g_Viewports.cam->view.m[0][2];
+                dir.y = g_Viewports.cam->view.m[1][2];
+                dir.z = g_Viewports.cam->view.m[2][2];
                 hal_VecNormalize(&dir);
                 if (three_component_dot_product(&dir, &wv->lastDir) >= 0.9999f) {
-                    D_80129468 |= 0x11;
-                    D_801294f8 &= ~0x11;
+                    g_HalRenderEnableMask |= 0x11;
+                    g_HalRenderDisableMask &= ~0x11;
                     wv->farObj.flags = (wv->farObj.flags & ~0x30000000) | 0x30000000;
                     wv->nearObj.flags = (wv->farObj.flags & ~0x30000000) | 0x30000000;
                 } else {
-                    D_801294f8 |= 0x11;
-                    D_80129468 &= ~0x11;
+                    g_HalRenderDisableMask |= 0x11;
+                    g_HalRenderEnableMask &= ~0x11;
                     wv->farObj.flags &= ~0x30000000;
                     wv->nearObj.flags &= ~0x30000000;
                 }
-                if (D_80121709 == 0 && !(D_80129468 & 1) && !TowCable_IsIdle()) {
-                    D_80129468 |= 0x11;
-                    D_801294f8 &= ~0x11;
+                if (g_InFrontend == 0 && !(g_HalRenderEnableMask & 1) && !TowCable_IsIdle()) {
+                    g_HalRenderEnableMask |= 0x11;
+                    g_HalRenderDisableMask &= ~0x11;
                 }
             }
         }
-        wv->lastDir.x = D_801298e8.cam->view.m[0][2];
-        wv->lastDir.y = D_801298e8.cam->view.m[1][2];
-        wv->lastDir.z = D_801298e8.cam->view.m[2][2];
+        wv->lastDir.x = g_Viewports.cam->view.m[0][2];
+        wv->lastDir.y = g_Viewports.cam->view.m[1][2];
+        wv->lastDir.z = g_Viewports.cam->view.m[2][2];
         hal_VecNormalize(&wv->lastDir);
         if (patches != NULL) {
             wv->farObj.prims = patches;
-            hal_MtxSetScale(&wv->node.local, 1.0f, D_80127990.heightScale * 0.0625f, 1.0f);
+            hal_MtxSetScale(&wv->node.local, 1.0f, world_hmap.heightScale * 0.0625f, 1.0f);
             vec3_add_inplace(&wv->node.local, centre.x, centre.y, centre.z);
             wv->node.next = *data->drawList1;
             if (wv->node.next != NULL) {
@@ -1337,11 +1337,11 @@ s32 World_Handler(GameObj *obj, u16 msg, void *arg2) {
             *data->drawList1 = &wv->node;
             wv->node.prev = NULL;
         }
-        if (D_80121709 != 1 || D_80121740 != 19) {
+        if (g_InFrontend != 1 || g_CurrentLevelId != 19) {
             actor_send_msg(wv->skyObj, 4, data);
         }
-        attract_state_word_set_a(D_80129468);
-        attract_state_word_set_b(D_801294f8);
+        attract_state_word_set_a(g_HalRenderEnableMask);
+        attract_state_word_set_b(g_HalRenderDisableMask);
         break;
     }
     }
@@ -1350,8 +1350,8 @@ s32 World_Handler(GameObj *obj, u16 msg, void *arg2) {
 
 void World_FlattenTiles(s32 arg0) {
     extern void *heap_alloc(s32, s32);
-    extern WorldMap_u12 D_80127990;
-    extern WorldHeader *D_80127b94;
+    extern WorldMap_u12 world_hmap;
+    extern WorldHeader *world_map;
 
     u8 *mask;
     u16 *gridPtr;
@@ -1361,15 +1361,15 @@ void World_FlattenTiles(s32 arg0) {
     s32 i;
     TileInfo_u12 *tile;
 
-    mask = heap_alloc(D_80127b94->numTiles, 0);
-    mem_fill_byte_fast(mask, 0xFF, D_80127b94->numTiles);
+    mask = heap_alloc(world_map->numTiles, 0);
+    mem_fill_byte_fast(mask, 0xFF, world_map->numTiles);
 
-    gridPtr = D_80127990.grid;
-    for (z = 0; z < D_80127990.height; z++) {
-        for (x = 0; x < D_80127990.width; x++, gridPtr++) {
+    gridPtr = world_hmap.grid;
+    for (z = 0; z < world_hmap.height; z++) {
+        for (x = 0; x < world_hmap.width; x++, gridPtr++) {
             m = mask[*gridPtr & 0x1FFF];
             if (x > 0) {
-                u16 g = D_80127990.grid[z * D_80127990.width + x - 1];
+                u16 g = world_hmap.grid[z * world_hmap.width + x - 1];
                 if (!(g & 0xC000)) {
                     m &= ~0x10;
                 }
@@ -1377,8 +1377,8 @@ void World_FlattenTiles(s32 arg0) {
                     m &= ~1;
                 }
             }
-            if (x < D_80127990.width - 1) {
-                u16 g = D_80127990.grid[z * D_80127990.width + x + 1];
+            if (x < world_hmap.width - 1) {
+                u16 g = world_hmap.grid[z * world_hmap.width + x + 1];
                 if (!(g & 0xC000)) {
                     m &= ~0x20;
                 }
@@ -1387,7 +1387,7 @@ void World_FlattenTiles(s32 arg0) {
                 }
             }
             if (z > 0) {
-                u16 g = D_80127990.grid[x + (z - 1) * D_80127990.width];
+                u16 g = world_hmap.grid[x + (z - 1) * world_hmap.width];
                 if (!(g & 0xC000)) {
                     m &= ~0x40;
                 }
@@ -1395,8 +1395,8 @@ void World_FlattenTiles(s32 arg0) {
                     m &= ~4;
                 }
             }
-            if (z < D_80127990.height - 1) {
-                u16 g = D_80127990.grid[x + (z + 1) * D_80127990.width];
+            if (z < world_hmap.height - 1) {
+                u16 g = world_hmap.grid[x + (z + 1) * world_hmap.width];
                 if (!(g & 0xC000)) {
                     m &= ~0x80;
                 }
@@ -1408,8 +1408,8 @@ void World_FlattenTiles(s32 arg0) {
         }
     }
 
-    tile = D_80127990.tiles;
-    for (i = 0; i < D_80127b94->numTiles; i++, tile++) {
+    tile = world_hmap.tiles;
+    for (i = 0; i < world_map->numTiles; i++, tile++) {
         u8 flags = tile->flags;
         m = mask[i];
         if (!(flags & 0x18)) {
@@ -1498,98 +1498,98 @@ void World_FlattenTiles(s32 arg0) {
 void World_Init(s32 arg0) {
     extern void *heap_alloc(u32, s32);
     extern s32 sprintf(char *, char *, ...);
-    extern u8 D_80127990[];
-    extern void *D_801279ec;
-    extern World_8003c758 *D_80127b94;
-    extern s32 D_80129468;
-    extern s32 D_801294f8;
+    extern u8 world_hmap[];
+    extern void *sorted_pool;
+    extern World_8003c758 *world_map;
+    extern s32 g_HalRenderEnableMask;
+    extern s32 g_HalRenderDisableMask;
 
     char buf[40];
-    D_8012181c = arg0;
-    sprintf(D_80127b50, "level/lv_%c", D_80121740 < 10 ? D_80121740 + '0' : D_80121740 + 'W');
-    D_80127b94 = NULL;
-    if (D_80121740 != 10) {
+    g_WorldMaxTiles = arg0;
+    sprintf(g_WorldName, "level/lv_%c", g_CurrentLevelId < 10 ? g_CurrentLevelId + '0' : g_CurrentLevelId + 'W');
+    world_map = NULL;
+    if (g_CurrentLevelId != 10) {
         TileCache_Init(arg0);
-        D_801279ec = heap_alloc(arg0 * 0x18, 0);
+        sorted_pool = heap_alloc(arg0 * 0x18, 0);
     }
-    World_Load(0, D_80127b50, D_80127b50);
-    level_objects_load(D_80127b50);
-    sprintf(buf, "%s/ref_TM", D_80127b50);
+    World_Load(0, g_WorldName, g_WorldName);
+    level_objects_load(g_WorldName);
+    sprintf(buf, "%s/ref_TM", g_WorldName);
     Glow_LoadTexture(buf);
-    Water_Init(D_80127990, D_80127b94->f18);
-    D_80127b8c = 0.9f;
-    if (D_80121740 == 2) {
-        D_80127b8c = 0.3f;
+    Water_Init(world_hmap, world_map->f18);
+    g_WorldFogBase = 0.9f;
+    if (g_CurrentLevelId == 2) {
+        g_WorldFogBase = 0.3f;
     }
-    D_80127b7c = 5.0f;
-    level_config_get_sky_horizon_rgb(D_801279e8);
-    color_rgb_bytes_store(D_801279e8[0], D_801279e8[1], D_801279e8[2]);
+    g_WorldFogScale = 5.0f;
+    level_config_get_sky_horizon_rgb(g_WorldFogColor);
+    color_rgb_bytes_store(g_WorldFogColor[0], g_WorldFogColor[1], g_WorldFogColor[2]);
     tex_alt_state_flag_set(1);
-    D_80121824 = 16.0f;
-    D_80121828 = 24.0f;
-    D_80091f7c = 16.0f;
-    D_8012182c = (D_80121740 == 12) ? -2.0f : 2.0f;
-    D_80121830 = (D_80121740 == 12) ? -20.0f : -8.0f;
-    D_80121820 = 1.0f;
-    if (D_80121709 == 0 && D_80121740 != 17) {
-        World_FlattenTiles(D_80121740);
+    g_WorldDistNear_b2 = 16.0f;
+    g_WorldDistFar = 24.0f;
+    g_WorldDistNear = 16.0f;
+    g_WorldLodHighY = (g_CurrentLevelId == 12) ? -2.0f : 2.0f;
+    g_WorldLodLowY = (g_CurrentLevelId == 12) ? -20.0f : -8.0f;
+    g_ViewScale = 1.0f;
+    if (g_InFrontend == 0 && g_CurrentLevelId != 17) {
+        World_FlattenTiles(g_CurrentLevelId);
     }
-    D_801294f8 = 0;
-    D_80129468 = 0;
+    g_HalRenderDisableMask = 0;
+    g_HalRenderEnableMask = 0;
 }
 
 void World_UpdateLod(FogOut *arg0) {
-    extern ShipPos *D_801298ec;
+    extern ShipPos *g_ViewCamera;
 
-    f32 y = D_801298ec->y;
+    f32 y = g_ViewCamera->y;
     f32 f;
 
-    if (y > D_8012182c || D_8012182c <= D_80121830) {
-        D_80091f7c = D_80121824;
-    } else if (y < D_80121830) {
-        D_80091f7c = D_80121828;
+    if (y > g_WorldLodHighY || g_WorldLodHighY <= g_WorldLodLowY) {
+        g_WorldDistNear = g_WorldDistNear_b2;
+    } else if (y < g_WorldLodLowY) {
+        g_WorldDistNear = g_WorldDistFar;
     } else {
-        D_80091f7c = D_80121824 + ((D_80121828 - D_80121824) * (y - D_8012182c)) / (D_80121830 - D_8012182c);
+        g_WorldDistNear = g_WorldDistNear_b2 + ((g_WorldDistFar - g_WorldDistNear_b2) * (y - g_WorldLodHighY)) / (g_WorldLodLowY - g_WorldLodHighY);
     }
-    if (D_80121740 == 10) {
-        D_80091f7c = 22.0f;
+    if (g_CurrentLevelId == 10) {
+        g_WorldDistNear = 22.0f;
     }
-    if (D_80121740 == 2 || D_80121740 == 19) {
-        D_80091f84 = 0.0f;
+    if (g_CurrentLevelId == 2 || g_CurrentLevelId == 19) {
+        g_world_patch_min_split_dist_sq = 0.0f;
     } else {
-        f32 v = D_80127b8c * 0.7f;
-        D_80091f84 = v;
-        D_80091f84 = (v * v) * D_80091f7c * D_80091f7c;
+        f32 v = g_WorldFogBase * 0.7f;
+        g_world_patch_min_split_dist_sq = v;
+        g_world_patch_min_split_dist_sq = (v * v) * g_WorldDistNear * g_WorldDistNear;
     }
-    f = (D_80091f7c - D_80091f7c * 0.25f) + 1.0f;
+    f = (g_WorldDistNear - g_WorldDistNear * 0.25f) + 1.0f;
     arg0->unk28 = f + f;
 }
 
 void World_Shutdown(void) {
-    extern S_8003ca98 D_80127990;
-    extern void *D_801279ec;
-    extern void *D_80127b94;
-    extern void *D_80127b9c;
+    extern S_8003ca98 world_hmap;
+    extern void *sorted_pool;
+    extern void *world_map;
+    extern void *map_nodes_pool;
 
-    if (D_80127b94 != NULL) {
-        heap_free(D_80127990.f8);
-        heap_free(D_80127990.fC);
-        heap_free(D_80127b94);
-        D_80127b94 = NULL;
+    if (world_map != NULL) {
+        heap_free(world_hmap.f8);
+        heap_free(world_hmap.fC);
+        heap_free(world_map);
+        world_map = NULL;
     }
-    if (D_80121740 != 0xA) {
+    if (g_CurrentLevelId != 0xA) {
         TileTexCache_Free();
         TileCache_Free();
-        heap_free(D_80127b9c);
-        heap_free(D_801279ec);
+        heap_free(map_nodes_pool);
+        heap_free(sorted_pool);
     }
 }
 
 void World_SetViewAspect(f32 arg0) {
-    D_80121820 = arg0;
+    g_ViewScale = arg0;
 }
 
 void World_SetDetail(f32 arg0, f32 arg1) {
-    D_80121824 = arg0;
-    D_80121828 = arg1;
+    g_WorldDistNear_b2 = arg0;
+    g_WorldDistFar = arg1;
 }

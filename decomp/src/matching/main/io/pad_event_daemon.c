@@ -93,16 +93,11 @@ extern s32 g_pad_eeprom_probe_result;
 extern s32 event_gate_msgq;
 extern s32 event_gate_msgq_buf_second;
 extern volatile u8 event_service_thread_running_flag;
-extern JoybusPadReply joybus_pad_reply_records[4];
 extern volatile s32 event_gate_thread;
 extern u32 drive_mount_base_w;
 extern volatile u8 event_service_stop_requested_flag;
 extern volatile s32 pad_gate_msgq_msgq_buf;
-extern s32 D_80101b38;
-extern s32 D_80101b40;
-extern s32 D_80101b58;
-extern s32 D_80102388;
-extern u8 D_80102332;
+extern u8 g_pad_event_stop_requested;
 
 extern f32 vi_time_ratio_sample(void);
 extern s32 ftoi_trunc(f32);
@@ -307,16 +302,16 @@ void event_gate_service_daemon(void) {
     extern s32 osRecvMesg();
     extern s32 osSendMesg();
     extern void osSetEventMesg();
-    extern s32 D_80101b20;
+    extern s32 joybus_pad_reply_records;
     extern s32 pad_motor_ramp_tick_all_channels_msgq;
     extern s32 pad_type_entries;
 
-    osCreateMesgQueue(&pad_motor_ramp_tick_all_channels_msgq, &D_80101b38, 1);
+    osCreateMesgQueue(&pad_motor_ramp_tick_all_channels_msgq, &event_gate_msgq_buf_first, 1);
     osSetEventMesg(5, &pad_motor_ramp_tick_all_channels_msgq, 0);
-    osContInit(&pad_motor_ramp_tick_all_channels_msgq, &D_80102388, &pad_type_entries);
-    osCreateMesgQueue(&D_80101b40, &D_80101b58, 1);
+    osContInit(&pad_motor_ramp_tick_all_channels_msgq, &g_pad_connected_bitmask, &pad_type_entries);
+    osCreateMesgQueue(&event_gate_msgq, &event_gate_msgq_buf_second, 1);
     while (1) {
-        osRecvMesg(&D_80101b40, 0, 1);
+        osRecvMesg(&event_gate_msgq, 0, 1);
         osYieldThread();
         osRecvMesg(&pad_press_record_author_msgq, 0, 1);
         event_service_thread_running_flag = 1;
@@ -327,7 +322,7 @@ void event_gate_service_daemon(void) {
         osContStartReadData(&pad_motor_ramp_tick_all_channels_msgq);
         osRecvMesg(&pad_motor_ramp_tick_all_channels_msgq, 0, 1);
         osYieldThread();
-        osContGetReadData(&D_80101b20);
+        osContGetReadData(&joybus_pad_reply_records);
         pad_motor_ramp_tick_all_channels();
         event_service_thread_running_flag = 0;
         osSendMesg(&pad_press_record_author_msgq, 0, 0);
@@ -337,12 +332,12 @@ void event_gate_service_daemon(void) {
 void pad_records_zero_and_event_service_spawn(void) {
     extern void osCreateThread(void *, s32, void (*)(void *), void *, void *, s32);
     extern void osStartThread(void *);
-    extern PadStatus D_80101b20[4];
+    extern PadStatus joybus_pad_reply_records[4];
     extern PadRec pad_record_entries[4];
 
     s32 i;
     for (i = 0; i < 4; i++) {
-        D_80101b20[i].f4 = 8;
+        joybus_pad_reply_records[i].f4 = 8;
         pad_record_entries[i].f69 = 0;
         pad_record_entries[i].f68 = 0;
         pad_record_entries[i].f6b = 0;
@@ -356,7 +351,7 @@ void pad_records_zero_and_event_service_spawn(void) {
 s32 pad_records_pump(void) {
     extern void osRecvMesg(void *, void *, s32);
     extern void osSendMesg(void *, void *, s32);
-    extern PadReplyRecord_u7 D_80101b20[4];
+    extern PadReplyRecord_u7 joybus_pad_reply_records[4];
     extern PadStatusEntry pad_type_entries[4];
 
     s32 i;
@@ -365,15 +360,15 @@ s32 pad_records_pump(void) {
         for (i = 0; i < 4; i++) {
             u8 stat_type = pad_type_entries[i].type_byte;
             if (((stat_type != 8) && (stat_type != 4)) && (pad_type_entries[i].device_type & 1)) {
-                u8 rec_type = D_80101b20[i].pad_rec_type;
+                u8 rec_type = joybus_pad_reply_records[i].pad_rec_type;
                 if ((rec_type != 8) && (rec_type != 4)) {
                     PadReplyRecord_u7 *dst_hdr_rec = &((PadReplyRecord_u7 *)drive_mount_base_w)[i];
                     PadReplyRecord_u7 *dst_flag_rec;
                     PadReplyRecord_u7 *dst_state_rec;
-                    dst_hdr_rec->hdr_word = D_80101b20[i].hdr_word;
-                    dst_hdr_rec->hdr_byte = D_80101b20[i].hdr_byte;
+                    dst_hdr_rec->hdr_word = joybus_pad_reply_records[i].hdr_word;
+                    dst_hdr_rec->hdr_byte = joybus_pad_reply_records[i].hdr_byte;
                     dst_flag_rec = &((PadReplyRecord_u7 *)drive_mount_base_w)[i];
-                    dst_flag_rec->flag_byte = D_80101b20[i].flag_byte;
+                    dst_flag_rec->flag_byte = joybus_pad_reply_records[i].flag_byte;
                     dst_state_rec = &((PadReplyRecord_u7 *)drive_mount_base_w)[i];
                     dst_state_rec->pad_rec_type = 1;
                     continue;
@@ -453,8 +448,8 @@ s32 set_pad_gate_flag_and_release_active_pad_records(u8 gate_closed) {
 void post_to_event_service_queue_if_active(void) {
     extern s32 osSendMesg();
 
-    if (D_80102332 == 0) {
-        osSendMesg(&D_80101b40, 0, 0);
+    if (g_pad_event_stop_requested == 0) {
+        osSendMesg(&event_gate_msgq, 0, 0);
     }
 }
 

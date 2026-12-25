@@ -209,118 +209,72 @@ typedef struct HalCtx_u25 {
     s16 depth;
 } HalCtx_u25;
 
-extern s32 D_80105f78;
-extern s32 D_8010c0c0;
-extern s32 D_8011a8f0;
-extern s32 D_8011a908;
-extern u8 D_8010c0bc;
-extern volatile u8 D_8011a92c;
-extern u32 D_8011aad8;
-extern u32 D_8011aadc;
-extern u32 D_8011aae0;
-extern volatile u8 D_8002e798;
+extern s32 l7_service_gate;
+extern s32 vi_framebuffer_best_slot_msgq_buf;
+extern s32 l7_audio_cmd_worker_port;
+extern s32 l7_audio_cmd_worker_buf;
+extern u8 g_vi_reset_halt_flag_b2;
+extern volatile u8 g_vi_current_field;
+extern u32 g_vi_retrace_timestamp;
+extern u32 g_vi_callback_elapsed_ticks;
+extern u32 g_vi_callback_start_time;
+extern volatile u8 g_vi_reset_halt_flag;
 extern s32 ai_done_response_ring;
-extern s32 D_8010c4c8;
-extern u8 D_8011a870;
-extern s32 D_8010c410;
-extern s32 D_80105f74;
-extern s32 D_8010c3f8;
-extern s32 D_8011a860;
-extern s32 D_8011a938;
-extern s32 D_8011a93c;
-extern s32 D_8011a940;
-extern u8 D_8011a944;
-extern u32 D_8011a878;
-extern u32 D_8011aae8;
-extern u32 D_8011a930;
-extern u8 D_8002e79c[];
-extern u8 D_8002e7a0[];
-extern u8 D_8002e7a4[];
-extern u8 D_8002e7a8[];
-extern u8 D_8002e7ac[];
-extern u8 D_8002e7b0[];
-extern u8 D_8002e7b4[];
-extern u8 D_8002e7b8[];
-extern u8 D_8002e7bc[];
-extern u8 D_8002e7c0[];
-extern OSViMode D_800302e0[];
-extern u8 D_8010e520[];
-extern u8 D_8010e920[];
+extern s32 ai_done_rsp_msgq_buf_second;
+extern u8 ai_done_rsp_msgq_first;
+extern s32 present_barrier_and_frame_record_drain_msgq;
+extern s32 ai_done_rsp_msgq_buf_first;
+extern s32 ai_done_rsp_msgq_b2;
+extern s32 ai_done_rsp_msgq_buf_b2;
+extern s32 g_rsp_active_gfx_task_ptr;
+extern s32 ai_done_rsp_last_msg_payload;
+extern s32 ai_done_rsp_pending_task_ptr;
+extern u8 ai_done_rsp_flag;
+extern u32 g_vi_rsp_audio_start_time;
+extern u32 g_vi_rsp_audio_elapsed_ticks;
+extern u32 g_vi_gfx_task_start_time;
+extern u8 vi_mode_record_table[];
+extern u8 vi_mode_record_table_first[];
+extern u8 vi_mode_table_32bpp_noninterlace_a[];
+extern u8 vi_mode_table_32bpp_noninterlace_b[];
+extern u8 vi_mode_record_table_second[];
+extern u8 vi_mode_record_table_third[];
+extern u8 vi_mode_record_table_fourth[];
+extern u8 vi_mode_record_table_fifth[];
+extern u8 vi_mode_table_32bpp_interlace_b[];
+extern u8 vi_mode_table_32bpp_interlace_a[];
+extern OSViMode vi_display_mode_tables[];
+extern u8 vi_mode_record_thread_stack[];
+extern u8 vi_fb_slot_thread[];
 extern u8 D_8010e920_stack[];
-extern u8 D_8010ead0[];
-extern u8 D_8010f090[];
-extern u8 D_8010f690[];
-extern u8 D_8011a928[];
-extern FbModeBlock D_8011a9f0;
-extern FbModeBlock D_8011aa40;
-extern volatile u32 D_8011aa90;
-extern volatile u32 D_8011aa94;
-extern u8 gspF5Rogue_ucode_start[];
-extern u8 asys_Sample[];
-extern u32 D_8010c0b0;
-extern u32 D_8002e750;
-extern u32 D_8002e754;
-extern EngineMsg8_u5 D_8011a8e0;
-extern ViMode D_8011a890;
-extern s32 D_8010bff8;
-extern s32 D_8010c428;
-extern s32 D_8010c3e0;
-extern s32 D_8010f85c;
-extern u32 D_8011aae4;
-extern volatile u32 mix_tweak_word_b_w;
-extern volatile u32 mix_tweak_word_a_w;
-extern ColdTblState coldtbl_ptr;
-extern FbModeBlock g_vi_configured_modes[2];
+extern u8 vi_mode_record_thread[];
+extern u8 g_dl_seg_buckets[];
+extern u8 ai_done_rsp_thread[];
+extern u8 audio_cmd_ring_lock_buf[];
 extern FbModeBlock fb_mode_block;
 extern FbModeBlock fb_mode_block_first;
-extern u8 vi_mode_record_table[4];
-extern u8 vi_mode_record_table_first[4];
-extern u8 vi_mode_record_table_second[4];
-extern u8 vi_mode_record_table_third[4];
-extern u8 vi_mode_record_table_fourth[4];
-extern u8 vi_mode_record_table_fifth[4];
-extern s32 vi_mode_record_thread_stack;
-extern s32 vi_fb_slot_thread;
-extern s32 vi_mode_record_thread;
-extern s32 g_dl_seg_buckets;
-extern s32 ai_done_rsp_thread;
-extern FrameRecTbl vi_frame_record_table;
-extern EngineMsg8 g_vi_gfx_task_msg;
-extern ViLatchCfg_u24 vi_latch_cfg_entries;
-extern OSViMode_u24 vi_display_mode_tables[];
-extern ViMode vi_mode_block;
-extern volatile u8 g_vi_retrace_wait_pending;
-extern s32 l7_service_gate;
-extern volatile u8 g_vi_reset_halt_flag;
-extern s32 vi_framebuffer_best_slot_msgq_buf;
-extern volatile s32 l7_audio_cmd_worker_port;
-extern s32 l7_audio_cmd_worker_buf;
-extern s32 audio_cmd_ring_lock;
-extern volatile u8 g_vi_current_field;
-extern volatile s32 g_vi_retrace_timestamp;
-extern u8 ai_done_rsp_msgq_first;
-extern s32 ai_done_rsp_msgq_buf_second[];
-extern u8 present_barrier_and_frame_record_drain_msgq[];
-extern s32 ai_done_rsp_msgq_buf_first[];
-extern u8 ai_done_rsp_msgq[];
-extern s32 ai_done_rsp_msgq_buf[];
-extern s32 ai_done_rsp_last_msg_payload;
-extern u8 ai_done_rsp_flag;
-extern s32 ai_done_rsp_pending_task_ptr;
-extern u32 g_rsp_active_gfx_task_ptr;
-extern u16 g_dl_fb_patch_cmd_count;
-extern u32 g_dl_fb_patch_cmd_ptrs[];
-extern u16 g_dl_segment_stack_count;
-extern u32 dl_segment_addr_stack[];
+extern volatile u32 mix_tweak_word_a_w;
+extern volatile u32 mix_tweak_word_b_w;
+extern u8 gspF5Rogue_ucode_start[];
+extern u8 asys_Sample[];
 extern u32 dl_cursor_snapshot_w;
-extern u8 gspF5Indi_Naboo_ucode_start[];
-extern u8 gspF5Indi_Naboo_ucode_data[];
-extern EngineMsg8 vi_ring_type2_msg_msgq;
-extern s32 audio_cmd_ring_lock_buf;
+extern u32 g_vi_rsp_ucode_ptr;
+extern u32 g_vi_rsp_ucode_data_ptr;
+extern EngineMsg8_u5 g_vi_gfx_task_msg;
+extern ViMode vi_mode_block;
 extern s32 rs3d_park_event_msgq;
 extern s32 rs3d_overlay_park_msgq_buf;
 extern s32 present_barrier_msgq;
 extern s32 present_barrier_msgq_buf;
+extern u32 g_vi_rdp_elapsed_ticks;
+extern volatile u8 g_vi_retrace_wait_pending;
+extern u8 ai_done_rsp_msgq[];
+extern s32 ai_done_rsp_msgq_buf[];
+extern u16 g_dl_fb_patch_cmd_count;
+extern u32 g_dl_fb_patch_cmd_ptrs[];
+extern u16 g_dl_segment_stack_count;
+extern u32 dl_segment_addr_stack[];
+extern EngineMsg8 vi_ring_type2_msg_msgq;
 extern u32 scene_bundle_arm_p;
 extern s32 vi_mode_record_thread_stack_b;
 extern s32 g_dp_event_thread;
@@ -339,7 +293,7 @@ extern void osSpTaskStartGo(s32);
 extern u8 get_disk_complete_flag(void);
 extern void mem_fill_byte_fast(void *, s32, s32);
 extern void coldtbl_f64_slots_zero_all(void);
-extern void D_80014564(void *);
+extern void ai_done_rsp_task_launch_loop_entry(void *);
 extern void osCreateThread(void *, s32, void (*)(void *), void *, void *, s32);
 extern void osStartThread(void *);
 extern void osViSetSpecialFeatures(u32);
@@ -391,87 +345,87 @@ void vi_framebuffer_best_slot_install_loop(void) {
     extern void osViSetEvent(void *, void *, u32);
     extern s32 osRecvMesg(void *, void *, s32);
     extern s32 osSendMesg(void *, void *, s32);
-    extern s32 D_8011a910;
-    extern FrameRecTbl_u0 D_8011aa98;
-    extern ColdTblState_u0 D_8010c430;
+    extern s32 audio_cmd_ring_lock;
+    extern FrameRecTbl_u0 vi_frame_record_table;
+    extern ColdTblState_u0 coldtbl_ptr;
 
     s32 i;
     s32 j;
     s32 best;
     u64 t;
 
-    osCreateMesgQueue(&D_80105f78, &D_8010c0c0, 1);
-    osViSetEvent(&D_80105f78, 0, 1);
-    osCreateMesgQueue(&D_8011a8f0, &D_8011a908, 1);
+    osCreateMesgQueue(&l7_service_gate, &vi_framebuffer_best_slot_msgq_buf, 1);
+    osViSetEvent(&l7_service_gate, 0, 1);
+    osCreateMesgQueue(&l7_audio_cmd_worker_port, &l7_audio_cmd_worker_buf, 1);
 
     for (;;) {
-        osRecvMesg(&D_80105f78, 0, 1);
-        if (D_8010c0bc != 0) {
+        osRecvMesg(&l7_service_gate, 0, 1);
+        if (g_vi_reset_halt_flag_b2 != 0) {
             continue;
         }
 
-        D_8011a92c = osViGetCurrentField();
+        g_vi_current_field = osViGetCurrentField();
         t = osGetTime();
         fb_mode_apply_tweak_words();
-        osRecvMesg(&D_8011a910, 0, 1);
-        D_8011aad8 = (u32)t;
+        osRecvMesg(&audio_cmd_ring_lock, 0, 1);
+        g_vi_retrace_timestamp = (u32)t;
 
-        D_8011aa98.limit++;
-        for (i = 0; i < D_8011aa98.count; i++) {
-            if (D_8011aa98.states[i] == 4) {
-                for (j = 0; j < D_8011aa98.count; j++) {
-                    if (D_8011aa98.states[j] == 5) {
-                        D_8011aa98.states[j] = 0;
-                        D_8011aa98.frame_dt = (u32)osGetTime() - D_8011aa98.swap_time;
-                        D_8011aa98.unk24 = D_8011aa98.unk28[i];
-                        D_8011aa98.unk20 = D_8011aa98.unk34[i];
+        vi_frame_record_table.limit++;
+        for (i = 0; i < vi_frame_record_table.count; i++) {
+            if (vi_frame_record_table.states[i] == 4) {
+                for (j = 0; j < vi_frame_record_table.count; j++) {
+                    if (vi_frame_record_table.states[j] == 5) {
+                        vi_frame_record_table.states[j] = 0;
+                        vi_frame_record_table.frame_dt = (u32)osGetTime() - vi_frame_record_table.swap_time;
+                        vi_frame_record_table.unk24 = vi_frame_record_table.unk28[i];
+                        vi_frame_record_table.unk20 = vi_frame_record_table.unk34[i];
                         break;
                     }
                 }
-                D_8011aa98.states[i] = 5;
-                D_8011aa98.limit = 0;
-                D_8011aa98.swap_time = (u32)osGetTime();
+                vi_frame_record_table.states[i] = 5;
+                vi_frame_record_table.limit = 0;
+                vi_frame_record_table.swap_time = (u32)osGetTime();
             }
         }
 
         best = -1;
-        for (i = 0; i < D_8011aa98.count; i++) {
-            if (D_8011aa98.states[i] == 3) {
-                D_8011aa98.counters[i]++;
+        for (i = 0; i < vi_frame_record_table.count; i++) {
+            if (vi_frame_record_table.states[i] == 3) {
+                vi_frame_record_table.counters[i]++;
                 if (best == -1) {
                     best = i;
-                } else if (D_8011aa98.counters[best] < D_8011aa98.counters[i]) {
+                } else if (vi_frame_record_table.counters[best] < vi_frame_record_table.counters[i]) {
                     best = i;
                 }
             }
         }
 
         if (best != -1) {
-            for (j = 0; j < D_8011aa98.count; j++) {
-                if (D_8011aa98.states[j] == 5) {
-                    if (D_8011aa98.limit < D_8011aa98.def_val - 1) {
+            for (j = 0; j < vi_frame_record_table.count; j++) {
+                if (vi_frame_record_table.states[j] == 5) {
+                    if (vi_frame_record_table.limit < vi_frame_record_table.def_val - 1) {
                         goto skip_swap;
                     }
                     break;
                 }
             }
-            D_8011aa98.states[best] = 4;
-            osViSwapBuffer((void *)D_8011aa98.addrs[best]);
+            vi_frame_record_table.states[best] = 4;
+            osViSwapBuffer((void *)vi_frame_record_table.addrs[best]);
         }
     skip_swap:
         vi_slot_claim_dispatch();
-        osSendMesg(&D_8011a910, 0, 0);
-        if (D_8002e798 != 0) {
-            osSendMesg(&D_8011a8f0, 0, 1);
+        osSendMesg(&audio_cmd_ring_lock, 0, 0);
+        if (g_vi_reset_halt_flag != 0) {
+            osSendMesg(&l7_audio_cmd_worker_port, 0, 1);
         }
         osYieldThread();
-        D_8011aae0 = (u32)osGetTime();
+        g_vi_callback_start_time = (u32)osGetTime();
         for (i = 0; i < 4; i++) {
-            if (D_8010c430.cbs[i] != 0) {
-                D_8010c430.cbs[i]();
+            if (coldtbl_ptr.cbs[i] != 0) {
+                coldtbl_ptr.cbs[i]();
             }
         }
-        D_8011aadc = (u32)osGetTime() - D_8011aae0;
+        g_vi_callback_elapsed_ticks = (u32)osGetTime() - g_vi_callback_start_time;
     }
 }
 
@@ -481,103 +435,103 @@ void ai_done_rsp_task_launch_loop(void) {
     extern s32 osSendMesg(void *, void *, s32);
     extern void osSetEventMesg(s32, void *, void *);
     extern u32 osSpTaskYielded(void *);
-    extern ColdTblState_u0 D_8010c430;
-    extern s32 D_8011a934;
-    extern s32 D_8002e758;
+    extern ColdTblState_u0 coldtbl_ptr;
+    extern s32 g_vi_gfx_task_elapsed_ticks;
+    extern s32 vi_latch_cfg_entries;
 
     EngineMsg8_u0 *msg;
 
-    D_8011a870 = 0x81;
-    osCreateMesgQueue(&ai_done_response_ring, &D_8010c4c8, 8);
-    osSetEventMesg(4, &ai_done_response_ring, &D_8011a870);
-    osCreateMesgQueue(&D_8010c410, &D_80105f74, 1);
-    osCreateMesgQueue(&D_8010c3f8, &D_8011a860, 1);
-    D_8011a93c = 0;
-    D_8011a944 = 0;
-    D_8011a940 = 0;
-    D_8010c430.rsp_task2_pending = 0;
-    D_8011a934 = -1;
+    ai_done_rsp_msgq_first = 0x81;
+    osCreateMesgQueue(&ai_done_response_ring, &ai_done_rsp_msgq_buf_second, 8);
+    osSetEventMesg(4, &ai_done_response_ring, &ai_done_rsp_msgq_first);
+    osCreateMesgQueue(&present_barrier_and_frame_record_drain_msgq, &ai_done_rsp_msgq_buf_first, 1);
+    osCreateMesgQueue(&ai_done_rsp_msgq_b2, &ai_done_rsp_msgq_buf_b2, 1);
+    ai_done_rsp_last_msg_payload = 0;
+    ai_done_rsp_flag = 0;
+    ai_done_rsp_pending_task_ptr = 0;
+    coldtbl_ptr.rsp_task2_pending = 0;
+    g_vi_gfx_task_elapsed_ticks = -1;
 
     while (1) {
         osRecvMesg(&ai_done_response_ring, &msg, 1);
         switch (msg->kind) {
         case 1:
-            if (D_8010c430.rsp_task_active == 0 && D_8010c430.rsp_task2_pending == 0) {
-                D_8011a938 = msg->payload;
-                D_8011a944 = 1;
-                D_8010c430.rsp_task_active = 1;
-                osSpTaskLoad(D_8011a938);
-                osSpTaskStartGo(D_8011a938);
-                D_8011a930 = (u32)osGetTime();
+            if (coldtbl_ptr.rsp_task_active == 0 && coldtbl_ptr.rsp_task2_pending == 0) {
+                g_rsp_active_gfx_task_ptr = msg->payload;
+                ai_done_rsp_flag = 1;
+                coldtbl_ptr.rsp_task_active = 1;
+                osSpTaskLoad(g_rsp_active_gfx_task_ptr);
+                osSpTaskStartGo(g_rsp_active_gfx_task_ptr);
+                g_vi_gfx_task_start_time = (u32)osGetTime();
             } else {
-                D_8011a93c = msg->payload;
+                ai_done_rsp_last_msg_payload = msg->payload;
             }
             break;
         case 2:
-            if (D_8010c430.rsp_task2_pending == 0) {
-                D_8010c430.rsp_task2_pending = 1;
-                if (D_8010c430.rsp_task_active != 0) {
+            if (coldtbl_ptr.rsp_task2_pending == 0) {
+                coldtbl_ptr.rsp_task2_pending = 1;
+                if (coldtbl_ptr.rsp_task_active != 0) {
                     osSpTaskYield();
-                    D_8011a940 = msg->payload;
+                    ai_done_rsp_pending_task_ptr = msg->payload;
                 } else {
-                    D_8010c430.rsp_task_state = 2;
-                    D_8010c430.rsp_task_active = 1;
-                    D_8011a878 = prof_get_time();
+                    coldtbl_ptr.rsp_task_state = 2;
+                    coldtbl_ptr.rsp_task_active = 1;
+                    g_vi_rsp_audio_start_time = prof_get_time();
                     osSpTaskLoad(msg->payload);
                     osSpTaskStartGo(msg->payload);
                 }
             }
             break;
         case 0x81:
-            if (D_8011a940 != 0) {
+            if (ai_done_rsp_pending_task_ptr != 0) {
                 u32 res;
                 do {
-                    res = osSpTaskYielded(&D_8002e758);
+                    res = osSpTaskYielded(&vi_latch_cfg_entries);
                 } while (res >= 2U);
-                D_8011a878 = prof_get_time();
-                osSpTaskLoad(D_8011a940);
-                osSpTaskStartGo(D_8011a940);
-                D_8011a940 = 0;
+                g_vi_rsp_audio_start_time = prof_get_time();
+                osSpTaskLoad(ai_done_rsp_pending_task_ptr);
+                osSpTaskStartGo(ai_done_rsp_pending_task_ptr);
+                ai_done_rsp_pending_task_ptr = 0;
                 if (res == 0) {
-                    D_8010c430.rsp_task_state = 0;
+                    coldtbl_ptr.rsp_task_state = 0;
                 } else {
-                    D_8010c430.rsp_task_state = 1;
+                    coldtbl_ptr.rsp_task_state = 1;
                 }
             } else {
-                if (D_8010c430.rsp_task_state == 1) {
-                    D_8010c430.rsp_task2_pending = 0;
-                    osSendMesg(&D_8010c3f8, 0, 1);
-                    D_8011aae8 = prof_get_time() - D_8011a878;
-                    osSpTaskLoad(D_8011a938);
-                    osSpTaskStartGo(D_8011a938);
-                    D_8010c430.rsp_task_state = 0;
+                if (coldtbl_ptr.rsp_task_state == 1) {
+                    coldtbl_ptr.rsp_task2_pending = 0;
+                    osSendMesg(&ai_done_rsp_msgq_b2, 0, 1);
+                    g_vi_rsp_audio_elapsed_ticks = prof_get_time() - g_vi_rsp_audio_start_time;
+                    osSpTaskLoad(g_rsp_active_gfx_task_ptr);
+                    osSpTaskStartGo(g_rsp_active_gfx_task_ptr);
+                    coldtbl_ptr.rsp_task_state = 0;
                     continue;
                 }
-                if (D_8010c430.rsp_task_state == 0) {
-                    if (D_8011a944 != 0) {
-                        D_8011a944 = 0;
-                        osSendMesg(&D_8010c410, 0, 0);
+                if (coldtbl_ptr.rsp_task_state == 0) {
+                    if (ai_done_rsp_flag != 0) {
+                        ai_done_rsp_flag = 0;
+                        osSendMesg(&present_barrier_and_frame_record_drain_msgq, 0, 0);
                     }
-                    if (D_8010c430.rsp_task2_pending != 0) {
-                        D_8010c430.rsp_task2_pending = 0;
-                        osSendMesg(&D_8010c3f8, 0, 0);
-                        D_8011aae8 = prof_get_time() - D_8011a878;
+                    if (coldtbl_ptr.rsp_task2_pending != 0) {
+                        coldtbl_ptr.rsp_task2_pending = 0;
+                        osSendMesg(&ai_done_rsp_msgq_b2, 0, 0);
+                        g_vi_rsp_audio_elapsed_ticks = prof_get_time() - g_vi_rsp_audio_start_time;
                     }
                 } else {
-                    D_8011aae8 = prof_get_time() - D_8011a878;
-                    D_8010c430.rsp_task2_pending = 0;
-                    osSendMesg(&D_8010c3f8, 0, 0);
-                    D_8010c430.rsp_task_state = 0;
+                    g_vi_rsp_audio_elapsed_ticks = prof_get_time() - g_vi_rsp_audio_start_time;
+                    coldtbl_ptr.rsp_task2_pending = 0;
+                    osSendMesg(&ai_done_rsp_msgq_b2, 0, 0);
+                    coldtbl_ptr.rsp_task_state = 0;
                 }
-                if (D_8011a93c != 0) {
-                    D_8011a938 = D_8011a93c;
-                    D_8011a93c = 0;
-                    osSpTaskLoad(D_8011a938);
-                    osSpTaskStartGo(D_8011a938);
-                    D_8011a944 = 1;
-                    D_8011a930 = (u32)osGetTime();
+                if (ai_done_rsp_last_msg_payload != 0) {
+                    g_rsp_active_gfx_task_ptr = ai_done_rsp_last_msg_payload;
+                    ai_done_rsp_last_msg_payload = 0;
+                    osSpTaskLoad(g_rsp_active_gfx_task_ptr);
+                    osSpTaskStartGo(g_rsp_active_gfx_task_ptr);
+                    ai_done_rsp_flag = 1;
+                    g_vi_gfx_task_start_time = (u32)osGetTime();
                 } else {
-                    D_8010c430.rsp_task_active = 0;
+                    coldtbl_ptr.rsp_task_active = 0;
                 }
             }
             break;
@@ -594,9 +548,9 @@ void vi_mode_record_setup(
     extern void osCreateMesgQueue(void *, void *, s32);
     extern s32 osSendMesg(void *, void *, s32);
     extern void osViSetMode(OSViMode *);
-    extern u8 D_8011a910[];
-    extern OSViMode D_8011a950[4];
-    extern ViFrameRecordTable D_8011aa98;
+    extern u8 audio_cmd_ring_lock[];
+    extern OSViMode g_vi_configured_modes[4];
+    extern ViFrameRecordTable vi_frame_record_table;
 
     OSViMode modes[4];
     void *fb0;
@@ -608,35 +562,35 @@ void vi_mode_record_setup(
     u16 i;
     u16 *vs;
 
-    D_8011aa98.states[0] = 0;
-    D_8011aa98.states[1] = 0;
-    D_8011aa98.states[2] = 0;
-    D_8011aa98.addrs[0] = fbPtrs[0];
+    vi_frame_record_table.states[0] = 0;
+    vi_frame_record_table.states[1] = 0;
+    vi_frame_record_table.states[2] = 0;
+    vi_frame_record_table.addrs[0] = fbPtrs[0];
     if (dupFb != 0) {
-        D_8011aa98.addrs[1] = fbPtrs[0];
+        vi_frame_record_table.addrs[1] = fbPtrs[0];
     } else {
-        D_8011aa98.addrs[1] = fbPtrs[1];
+        vi_frame_record_table.addrs[1] = fbPtrs[1];
     }
-    D_8011aa98.addrs[2] = fbPtrs[2];
-    if (D_8011aa98.addrs[2] != 0) {
-        D_8011aa98.count = 3;
+    vi_frame_record_table.addrs[2] = fbPtrs[2];
+    if (vi_frame_record_table.addrs[2] != 0) {
+        vi_frame_record_table.count = 3;
     } else {
-        D_8011aa98.count = 2;
+        vi_frame_record_table.count = 2;
     }
-    D_8011aa98.def_val = defVal;
-    D_8011aa98.limit = -1;
+    vi_frame_record_table.def_val = defVal;
+    vi_frame_record_table.limit = -1;
 
-    osCreateMesgQueue(&D_8011a910, &D_8011a928, 1);
-    osSendMesg(&D_8011a910, 0, 0);
+    osCreateMesgQueue(&audio_cmd_ring_lock, &audio_cmd_ring_lock_buf, 1);
+    osSendMesg(&audio_cmd_ring_lock, 0, 0);
 
     if (skipThreadSpawn == 0) {
         coldtbl_f64_slots_zero_all();
-        osCreateThread(&D_8010e920, 0, vi_framebuffer_best_slot_install_loop, 0, &D_8010e520, 0x75);
-        osStartThread(&D_8010e920);
-        osCreateThread(&D_8010f690, 0, D_80014564, 0, &D_8010f090, 0x7A);
-        osStartThread(&D_8010f690);
-        osCreateThread(&D_8010ead0, 0, rs3d_overlay_park_dispatch_daemon, 0, &D_8010e920_stack, 0x7A);
-        osStartThread(&D_8010ead0);
+        osCreateThread(&vi_fb_slot_thread, 0, vi_framebuffer_best_slot_install_loop, 0, &vi_mode_record_thread_stack, 0x75);
+        osStartThread(&vi_fb_slot_thread);
+        osCreateThread(&ai_done_rsp_thread, 0, ai_done_rsp_task_launch_loop_entry, 0, &g_dl_seg_buckets, 0x7A);
+        osStartThread(&ai_done_rsp_thread);
+        osCreateThread(&vi_mode_record_thread, 0, rs3d_overlay_park_dispatch_daemon, 0, &D_8010e920_stack, 0x7A);
+        osStartThread(&vi_mode_record_thread);
     }
 
     fb0 = vi_slot_claim_wait_value(0);
@@ -665,8 +619,8 @@ void vi_mode_record_setup(
 
     if (is32bpp != 0) {
         if (interlace != 0) {
-            modes[1] = D_800302e0[D_8002e7c0[get_disk_complete_flag()]];
-            modes[3] = D_800302e0[D_8002e7bc[get_disk_complete_flag()]];
+            modes[1] = vi_display_mode_tables[vi_mode_table_32bpp_interlace_a[get_disk_complete_flag()]];
+            modes[3] = vi_display_mode_tables[vi_mode_table_32bpp_interlace_b[get_disk_complete_flag()]];
             modes[0] = modes[1];
             modes[2] = modes[3];
 
@@ -697,9 +651,9 @@ void vi_mode_record_setup(
                 }
             }
         } else {
-            modes[1] = D_800302e0[D_8002e7a8[get_disk_complete_flag()]];
+            modes[1] = vi_display_mode_tables[vi_mode_table_32bpp_noninterlace_b[get_disk_complete_flag()]];
             modes[3] = modes[1];
-            modes[0] = D_800302e0[D_8002e7a4[get_disk_complete_flag()]];
+            modes[0] = vi_display_mode_tables[vi_mode_table_32bpp_noninterlace_a[get_disk_complete_flag()]];
             modes[2] = modes[0];
 
             for (i = 0; i < 4; i++) {
@@ -725,10 +679,10 @@ void vi_mode_record_setup(
         }
     } else {
         if (interlace != 0) {
-            modes[1] = D_800302e0[D_8002e7b8[get_disk_complete_flag()]];
-            modes[0] = D_800302e0[D_8002e7b4[get_disk_complete_flag()]];
-            modes[3] = D_800302e0[D_8002e7b0[get_disk_complete_flag()]];
-            modes[2] = D_800302e0[D_8002e7ac[get_disk_complete_flag()]];
+            modes[1] = vi_display_mode_tables[vi_mode_record_table_fifth[get_disk_complete_flag()]];
+            modes[0] = vi_display_mode_tables[vi_mode_record_table_fourth[get_disk_complete_flag()]];
+            modes[3] = vi_display_mode_tables[vi_mode_record_table_third[get_disk_complete_flag()]];
+            modes[2] = vi_display_mode_tables[vi_mode_record_table_second[get_disk_complete_flag()]];
 
             for (i = 0; i < 4; i++) {
                 vs = (u16 *)&modes[i].fldRegs[0].vStart;
@@ -757,9 +711,9 @@ void vi_mode_record_setup(
                 }
             }
         } else {
-            modes[1] = D_800302e0[D_8002e7a0[get_disk_complete_flag()]];
+            modes[1] = vi_display_mode_tables[vi_mode_record_table_first[get_disk_complete_flag()]];
             modes[3] = modes[1];
-            modes[0] = D_800302e0[D_8002e79c[get_disk_complete_flag()]];
+            modes[0] = vi_display_mode_tables[vi_mode_record_table[get_disk_complete_flag()]];
             modes[2] = modes[0];
 
             for (i = 0; i < 4; i++) {
@@ -787,13 +741,13 @@ void vi_mode_record_setup(
 
     dc0_lock_round();
     for (i = 0; i < 4; i++) {
-        D_8011a950[i] = modes[i];
+        g_vi_configured_modes[i] = modes[i];
     }
 
     if ((fieldSel == 0) || (dupFb != 0)) {
-        osViSetMode(fbSlotSel != 0 ? &D_8011a950[0] : &D_8011a950[1]);
+        osViSetMode(fbSlotSel != 0 ? &g_vi_configured_modes[0] : &g_vi_configured_modes[1]);
     } else {
-        osViSetMode(fbSlotSel != 0 ? &D_8011a950[2] : &D_8011a950[3]);
+        osViSetMode(fbSlotSel != 0 ? &g_vi_configured_modes[2] : &g_vi_configured_modes[3]);
     }
 
     if (is32bpp == 0) {
@@ -805,120 +759,120 @@ void vi_mode_record_setup(
 
 void fb_mode_apply_tweak_words(void) {
     extern void osViSetMode(void *);
-    extern HalCtx D_8010c430;
-    extern FbModeBlock D_8011a950[2];
+    extern HalCtx coldtbl_ptr;
+    extern FbModeBlock g_vi_configured_modes[2];
 
-    if (D_8011aa94 & 1) {
-        D_8010c430.f2a = 0;
+    if (mix_tweak_word_b_w & 1) {
+        coldtbl_ptr.f2a = 0;
     }
-    if (D_8011aa94 & 8) {
-        D_8010c430.f2d = 0;
+    if (mix_tweak_word_b_w & 8) {
+        coldtbl_ptr.f2d = 0;
     }
-    if (D_8011aa90 & 1) {
-        D_8010c430.f2a = 1;
+    if (mix_tweak_word_a_w & 1) {
+        coldtbl_ptr.f2a = 1;
     }
-    if (D_8011aa90 & 8) {
-        D_8010c430.f2d = 1;
+    if (mix_tweak_word_a_w & 8) {
+        coldtbl_ptr.f2d = 1;
     }
-    if ((D_8011aa94 | D_8011aa90) & 9) {
+    if ((mix_tweak_word_b_w | mix_tweak_word_a_w) & 9) {
         FbModeBlock *blk;
-        if (D_8010c430.f2d == 0 || D_8010c430.f2c != 0) {
-            blk = (D_8010c430.f2a != 0) ? &D_8011a950[0] : &D_8011a950[1];
+        if (coldtbl_ptr.f2d == 0 || coldtbl_ptr.f2c != 0) {
+            blk = (coldtbl_ptr.f2a != 0) ? &g_vi_configured_modes[0] : &g_vi_configured_modes[1];
         } else {
-            blk = (D_8010c430.f2a != 0) ? &D_8011a9f0 : &D_8011aa40;
+            blk = (coldtbl_ptr.f2a != 0) ? &fb_mode_block : &fb_mode_block_first;
         }
         osViSetMode(blk);
-        if (!((D_8011aa90 | D_8011aa94) & 2)) {
-            osViSetSpecialFeatures((D_8010c430.f30 != 0) ? 1 : 2);
+        if (!((mix_tweak_word_a_w | mix_tweak_word_b_w) & 2)) {
+            osViSetSpecialFeatures((coldtbl_ptr.f30 != 0) ? 1 : 2);
         }
-        if (!((D_8011aa90 | D_8011aa94) & 4)) {
-            osViSetSpecialFeatures((D_8010c430.f2e != 0) ? 0x40 : 0x80);
+        if (!((mix_tweak_word_a_w | mix_tweak_word_b_w) & 4)) {
+            osViSetSpecialFeatures((coldtbl_ptr.f2e != 0) ? 0x40 : 0x80);
         }
-        if (!((D_8011aa90 | D_8011aa94) & 0x10)) {
-            osViSetSpecialFeatures((D_8010c430.f2f != 0) ? 0x10 : 0x20);
+        if (!((mix_tweak_word_a_w | mix_tweak_word_b_w) & 0x10)) {
+            osViSetSpecialFeatures((coldtbl_ptr.f2f != 0) ? 0x10 : 0x20);
         }
     }
-    if (D_8011aa94 & 2) {
+    if (mix_tweak_word_b_w & 2) {
         osViSetSpecialFeatures(2);
-        D_8010c430.f30 = 0;
+        coldtbl_ptr.f30 = 0;
     }
-    if (D_8011aa94 & 4) {
+    if (mix_tweak_word_b_w & 4) {
         osViSetSpecialFeatures(0x80);
-        D_8010c430.f2e = 0;
+        coldtbl_ptr.f2e = 0;
     }
-    if (D_8011aa94 & 0x10) {
+    if (mix_tweak_word_b_w & 0x10) {
         osViSetSpecialFeatures(0x20);
-        D_8010c430.f2f = 0;
+        coldtbl_ptr.f2f = 0;
     }
-    if (D_8011aa90 & 2) {
+    if (mix_tweak_word_a_w & 2) {
         osViSetSpecialFeatures(1);
-        D_8010c430.f30 = 1;
+        coldtbl_ptr.f30 = 1;
     }
-    if (D_8011aa90 & 4) {
+    if (mix_tweak_word_a_w & 4) {
         osViSetSpecialFeatures(0x40);
-        D_8010c430.f2e = 1;
+        coldtbl_ptr.f2e = 1;
     }
-    if (D_8011aa90 & 0x10) {
+    if (mix_tweak_word_a_w & 0x10) {
         osViSetSpecialFeatures(0x10);
-        D_8010c430.f2f = 1;
+        coldtbl_ptr.f2f = 1;
     }
-    D_8011aa94 = 0;
-    D_8011aa90 = 0;
+    mix_tweak_word_b_w = 0;
+    mix_tweak_word_a_w = 0;
 }
 
 void frame_record_table_scan(void) {
     extern s32 osRecvMesg(void *, void *, s32);
     extern s32 osSendMesg(void *, void *, s32);
-    extern s32 D_8011a910;
-    extern s32 D_8011a934;
-    extern FbMgr D_8011aa98;
+    extern s32 audio_cmd_ring_lock;
+    extern s32 g_vi_gfx_task_elapsed_ticks;
+    extern FbMgr vi_frame_record_table;
 
     s32 i, j;
-    osRecvMesg(&D_8011a910, NULL, 1);
-    for (i = 0; i < D_8011aa98.numBufs; i++) {
-        if (D_8011aa98.state[i] == 2) {
-            s32 m1 = -1; s32 v = D_8011a934; if (v == m1) v = 0; D_8011aa98.f34[i] = v;
-            for (j = 0; j < D_8011aa98.numBufs; j++) {
-                if (D_8011aa98.state[j] == 4) {
-                    D_8011aa98.state[i] = 3;
-                    D_8011aa98.f0C[i] = 0;
+    osRecvMesg(&audio_cmd_ring_lock, NULL, 1);
+    for (i = 0; i < vi_frame_record_table.numBufs; i++) {
+        if (vi_frame_record_table.state[i] == 2) {
+            s32 m1 = -1; s32 v = g_vi_gfx_task_elapsed_ticks; if (v == m1) v = 0; vi_frame_record_table.f34[i] = v;
+            for (j = 0; j < vi_frame_record_table.numBufs; j++) {
+                if (vi_frame_record_table.state[j] == 4) {
+                    vi_frame_record_table.state[i] = 3;
+                    vi_frame_record_table.f0C[i] = 0;
                     goto done;
                 }
             }
-            for (j = 0; j < D_8011aa98.numBufs; j++) {
-                if (D_8011aa98.state[j] == 5) {
-                    if (D_8011aa98.f16 < D_8011aa98.f17 - 1) {
-                        D_8011aa98.state[i] = 3;
-                        D_8011aa98.f0C[i] = 0;
+            for (j = 0; j < vi_frame_record_table.numBufs; j++) {
+                if (vi_frame_record_table.state[j] == 5) {
+                    if (vi_frame_record_table.f16 < vi_frame_record_table.f17 - 1) {
+                        vi_frame_record_table.state[i] = 3;
+                        vi_frame_record_table.f0C[i] = 0;
                         goto done;
                     }
                     break;
                 }
             }
-            osViSwapBuffer(D_8011aa98.fb[i]);
-            D_8011aa98.state[i] = 4;
+            osViSwapBuffer(vi_frame_record_table.fb[i]);
+            vi_frame_record_table.state[i] = 4;
             break;
         }
     }
 done:
-    osSendMesg(&D_8011a910, NULL, 0);
+    osSendMesg(&audio_cmd_ring_lock, NULL, 0);
 }
 
 void *vi_slot_claim_wait_value(u8 mode) {
     extern s32 osRecvMesg(void *, void *, s32);
-    extern s32 D_8010c430[];
-    extern FbMgr D_8011aa98;
+    extern s32 coldtbl_ptr[];
+    extern FbMgr vi_frame_record_table;
 
     u8 first = 1;
     s32 i;
 
     do {
-        for (i = 0; i < D_8011aa98.numBufs; i++) {
-            if (D_8011aa98.state[i] == 0) {
-                D_8011aa98.state[i] = 1;
-                D_8011aa98.f28[i] = D_8010c430[0x58 / 4];
+        for (i = 0; i < vi_frame_record_table.numBufs; i++) {
+            if (vi_frame_record_table.state[i] == 0) {
+                vi_frame_record_table.state[i] = 1;
+                vi_frame_record_table.f28[i] = coldtbl_ptr[0x58 / 4];
                 heap_tertiary_region_ptr_zero();
-                return D_8011aa98.fb[i];
+                return vi_frame_record_table.fb[i];
             }
         }
         if (mode == 1) {
@@ -926,18 +880,18 @@ void *vi_slot_claim_wait_value(u8 mode) {
         }
         switch (mode) {
             case 0:
-                D_8002e798 = 1;
-                osRecvMesg(&D_8011a8f0, NULL, 1);
-                D_8002e798 = 0;
+                g_vi_reset_halt_flag = 1;
+                osRecvMesg(&l7_audio_cmd_worker_port, NULL, 1);
+                g_vi_reset_halt_flag = 0;
                 osYieldThread();
                 break;
             case 2:
                 if (!first) {
-                    D_8002e798 = 0;
+                    g_vi_reset_halt_flag = 0;
                     osYieldThread();
                 }
-                D_8002e798 = 1;
-                osRecvMesg(&D_8011a8f0, NULL, 1);
+                g_vi_reset_halt_flag = 1;
+                osRecvMesg(&l7_audio_cmd_worker_port, NULL, 1);
                 break;
         }
         first = 0;
@@ -947,39 +901,39 @@ void *vi_slot_claim_wait_value(u8 mode) {
 
 void vi_slot_claim_dispatch(void) {
     extern s32 osSendMesg(void *, void *, s32);
-    extern HalCtx_u5 D_8010c430;
-    extern ViLatchCfg D_8002e758;
+    extern HalCtx_u5 coldtbl_ptr;
+    extern ViLatchCfg vi_latch_cfg_entries;
 
-    if (D_8010c430.f90 != 0) {
+    if (coldtbl_ptr.f90 != 0) {
         u32 slot = vi_slot_claim_wait_value(1);
         if (slot != 0) {
-            D_8010c430.f90 = 0;
-            dl_fb_and_scissor_patch(slot, D_8011a92c ^ 1);
+            coldtbl_ptr.f90 = 0;
+            dl_fb_and_scissor_patch(slot, g_vi_current_field ^ 1);
             frame_time_delta_latch();
             osWritebackDCacheAll();
-            D_8002e758.ucode_boot = (u32)gspF5Rogue_ucode_start;
-            D_8002e758.ucode_boot_size = (u32)asys_Sample - (u32)gspF5Rogue_ucode_start;
-            D_8002e758.data_size = 0;
-            D_8002e758.data_ptr = D_8010c0b0 - 8;
-            D_8002e758.ucode = D_8002e750;
-            D_8002e758.ucode_data = D_8002e754;
+            vi_latch_cfg_entries.ucode_boot = (u32)gspF5Rogue_ucode_start;
+            vi_latch_cfg_entries.ucode_boot_size = (u32)asys_Sample - (u32)gspF5Rogue_ucode_start;
+            vi_latch_cfg_entries.data_size = 0;
+            vi_latch_cfg_entries.data_ptr = dl_cursor_snapshot_w - 8;
+            vi_latch_cfg_entries.ucode = g_vi_rsp_ucode_ptr;
+            vi_latch_cfg_entries.ucode_data = g_vi_rsp_ucode_data_ptr;
             osDpSetStatus(0x1C0);
-            D_8010c430.f66 = 1;
-            D_8010c430.f65 = 1;
-            D_8011a8e0.kind = 1;
-            D_8011a8e0.ptr = &D_8002e758;
-            osSendMesg(&ai_done_response_ring, &D_8011a8e0, 0);
+            coldtbl_ptr.f66 = 1;
+            coldtbl_ptr.f65 = 1;
+            g_vi_gfx_task_msg.kind = 1;
+            g_vi_gfx_task_msg.ptr = &vi_latch_cfg_entries;
+            osSendMesg(&ai_done_response_ring, &g_vi_gfx_task_msg, 0);
         }
     }
 }
 
 s32 attract_state_word_set_a(s32 arg0) {
-    D_8011aa90 = arg0;
+    mix_tweak_word_a_w = arg0;
     return 1;
 }
 
 s32 attract_state_word_set_b(s32 arg0) {
-    D_8011aa94 = arg0;
+    mix_tweak_word_b_w = arg0;
     return 1;
 }
 
@@ -993,78 +947,78 @@ void vi_rdp_wait_yield(void) {
 
 void vi_mutex_acquire(void) {
     extern s32 osRecvMesg();
-    extern s32 D_8011a910;
+    extern s32 audio_cmd_ring_lock;
 
-    osRecvMesg(&D_8011a910, 0, 1);
+    osRecvMesg(&audio_cmd_ring_lock, 0, 1);
 }
 
 void sync_release_pair_post_b(void) {
     extern s32 osSendMesg();
-    extern s32 D_8011a910;
+    extern s32 audio_cmd_ring_lock;
 
-    osSendMesg(&D_8011a910, 0, 0);
+    osSendMesg(&audio_cmd_ring_lock, 0, 0);
 }
 
 void dc0_lock_round(void) {
     extern s32 osRecvMesg();
 
-    D_8002e798 = 1;
-    osRecvMesg(&D_8011a8f0, 0, 1);
-    D_8002e798 = 0;
+    g_vi_reset_halt_flag = 1;
+    osRecvMesg(&l7_audio_cmd_worker_port, 0, 1);
+    g_vi_reset_halt_flag = 0;
     osYieldThread();
 }
 
 void present_head_barrier(void) {
-    extern SlotState D_8011aa98;
+    extern SlotState vi_frame_record_table;
 
     s32 i;
-    for (i = 0; i < D_8011aa98.count; i++) {
-        if (D_8011aa98.slots[i] == 1) {
-            D_8011aa98.slots[i] = 2;
+    for (i = 0; i < vi_frame_record_table.count; i++) {
+        if (vi_frame_record_table.slots[i] == 1) {
+            vi_frame_record_table.slots[i] = 2;
             return;
         }
     }
 }
 
 void vi_sealed_frame_arm(void) {
-    extern HalCtx_u14 D_8010c430;
+    extern HalCtx_u14 coldtbl_ptr;
 
-    HalCtx_u14 *c = &D_8010c430;
+    HalCtx_u14 *c = &coldtbl_ptr;
     c->f90 = 1;
     c->f91 = 1;
 }
 
 void vi_sealed_frame_wait(void) {
     extern s32 osRecvMesg();
-    extern HalCtx_u15 D_8010c430;
+    extern HalCtx_u15 coldtbl_ptr;
 
-    if (D_8010c430.f91 != 0) {
-        while (D_8010c430.f90 != 0) {
-            D_8002e798 = 1;
-            osRecvMesg(&D_8011a8f0, 0, 1);
-            D_8002e798 = 0;
+    if (coldtbl_ptr.f91 != 0) {
+        while (coldtbl_ptr.f90 != 0) {
+            g_vi_reset_halt_flag = 1;
+            osRecvMesg(&l7_audio_cmd_worker_port, 0, 1);
+            g_vi_reset_halt_flag = 0;
             osYieldThread();
         }
-        D_8010c430.f91 = 0;
+        coldtbl_ptr.f91 = 0;
     }
 }
 
 void vi_sealed_frame_clear(void) {
-    extern HalCtx_u16 D_8010c430;
+    extern HalCtx_u16 coldtbl_ptr;
 
-    HalCtx_u16 *c = &D_8010c430;
+    HalCtx_u16 *c = &coldtbl_ptr;
     c->f90 = 0;
     c->f91 = 0;
 }
 
 s32 vi_next_field_get(void) {
-    return D_8011a92c ^ 1;
+    return g_vi_current_field ^ 1;
 }
 
 void vi_frame_timing_stats_get(s32 *arg0, s32 *arg1, s32 *arg2) {
-    extern SlotState_u18 D_8011aa98;
+    extern SlotState_u18 vi_frame_record_table;
 
-    SlotState_u18 *s = &D_8011aa98;
+    SlotState_u18 *s = &vi_frame_record_table;
     if (s->f1c == -1) {
         *arg0 = 0;
         *arg1 = 0;
@@ -1078,53 +1032,53 @@ void vi_frame_timing_stats_get(s32 *arg0, s32 *arg1, s32 *arg2) {
 
 void fb_display_mode_reinit_cycle(void) {
     extern void osViSetMode(void *);
-    extern HalCtx_u19 D_8010c430;
-    extern ViMode D_8011a950[4];
+    extern HalCtx_u19 coldtbl_ptr;
+    extern ViMode g_vi_configured_modes[4];
 
-    ViMode *dst = &D_8011a890;
-    u8 *modes_base = (u8 *)D_8011a950;
+    ViMode *dst = &vi_mode_block;
+    u8 *modes_base = (u8 *)g_vi_configured_modes;
     s32 mode_byte_off;
     u16 *vstart;
 
-    if (D_8010c430.mode_code_u8 == 0 || D_8010c430.dup_fb_flag != 0) {
-        mode_byte_off = (D_8010c430.fb_slot_sel == 0) ? (s32)sizeof(ViMode) : 0;
+    if (coldtbl_ptr.mode_code_u8 == 0 || coldtbl_ptr.dup_fb_flag != 0) {
+        mode_byte_off = (coldtbl_ptr.fb_slot_sel == 0) ? (s32)sizeof(ViMode) : 0;
     } else {
-        mode_byte_off = (D_8010c430.fb_slot_sel != 0) ? (s32)(2 * sizeof(ViMode)) : (s32)(3 * sizeof(ViMode));
+        mode_byte_off = (coldtbl_ptr.fb_slot_sel != 0) ? (s32)(2 * sizeof(ViMode)) : (s32)(3 * sizeof(ViMode));
     }
     *dst = *(ViMode *)(modes_base + mode_byte_off);
-    vstart = &D_8011a890.fldRegs[0].vStartHi;
+    vstart = &vi_mode_block.fldRegs[0].vStartHi;
     vstart[1] = vstart[0];
     vstart += 10;
     vstart[1] = vstart[0];
-    osViSetMode(&D_8011a890);
+    osViSetMode(&vi_mode_block);
 }
 
 void mix_tweak_word_pair_zero(void) {
-    D_8011aa90 = 0;
-    D_8011aa94 = 0;
+    mix_tweak_word_a_w = 0;
+    mix_tweak_word_b_w = 0;
 }
 
 void vi_mode_blank_and_retrace_wait(void) {
     extern void osViSetMode(void *);
-    extern HalCtx_u21 D_8010c430;
-    extern ViMode D_8011a950[4];
+    extern HalCtx_u21 coldtbl_ptr;
+    extern ViMode g_vi_configured_modes[4];
 
-    ViMode *dst = &D_8011a890;
-    u8 *modes_base = (u8 *)D_8011a950;
+    ViMode *dst = &vi_mode_block;
+    u8 *modes_base = (u8 *)g_vi_configured_modes;
     s32 mode_byte_off;
     u16 *vstart;
 
-    if (D_8010c430.mode_code_u8 == 0 || D_8010c430.dup_fb_flag != 0) {
-        mode_byte_off = (D_8010c430.fb_slot_sel == 0) ? (s32)sizeof(ViMode) : 0;
+    if (coldtbl_ptr.mode_code_u8 == 0 || coldtbl_ptr.dup_fb_flag != 0) {
+        mode_byte_off = (coldtbl_ptr.fb_slot_sel == 0) ? (s32)sizeof(ViMode) : 0;
     } else {
-        mode_byte_off = (D_8010c430.fb_slot_sel != 0) ? (s32)(2 * sizeof(ViMode)) : (s32)(3 * sizeof(ViMode));
+        mode_byte_off = (coldtbl_ptr.fb_slot_sel != 0) ? (s32)(2 * sizeof(ViMode)) : (s32)(3 * sizeof(ViMode));
     }
     *dst = *(ViMode *)(modes_base + mode_byte_off);
-    vstart = &D_8011a890.fldRegs[0].vStartHi;
+    vstart = &vi_mode_block.fldRegs[0].vStartHi;
     vstart[1] = vstart[0];
     vstart += 10;
     vstart[1] = vstart[0];
-    osViSetMode(&D_8011a890);
+    osViSetMode(&vi_mode_block);
     dc0_lock_round();
 }
 
@@ -1137,20 +1091,20 @@ void rs3d_overlay_park_dispatch_daemon(void) {
     extern void osSetEventMesg(s32, void *, s32);
     extern s32 osRecvMesg(void *, void *, s32);
     extern s32 osSendMesg(void *, void *, s32);
-    extern u32 D_8011a934;
-    extern HalCtx_u23 D_8010c430;
+    extern u32 g_vi_gfx_task_elapsed_ticks;
+    extern HalCtx_u23 coldtbl_ptr;
 
-    osCreateMesgQueue(&D_8010bff8, &D_8010c428, 1);
-    osSetEventMesg(9, &D_8010bff8, 0);
-    osCreateMesgQueue(&D_8010c3e0, &D_8010f85c, 1);
+    osCreateMesgQueue(&rs3d_park_event_msgq, &rs3d_overlay_park_msgq_buf, 1);
+    osSetEventMesg(9, &rs3d_park_event_msgq, 0);
+    osCreateMesgQueue(&present_barrier_msgq, &present_barrier_msgq_buf, 1);
     while (1) {
-        osRecvMesg(&D_8010bff8, NULL, 1);
-        D_8011a934 = (u32)osGetTime() - D_8011a930;
-        D_8011aae4 = prof_end();
-        if (D_8010c430.f65 != 0) {
-            osSendMesg(&D_8010c3e0, NULL, 0);
+        osRecvMesg(&rs3d_park_event_msgq, NULL, 1);
+        g_vi_gfx_task_elapsed_ticks = (u32)osGetTime() - g_vi_gfx_task_start_time;
+        g_vi_rdp_elapsed_ticks = prof_end();
+        if (coldtbl_ptr.f65 != 0) {
+            osSendMesg(&present_barrier_msgq, NULL, 0);
         }
-        D_8010c430.f63 = 0;
+        coldtbl_ptr.f63 = 0;
     }
 }
 
@@ -1188,9 +1142,9 @@ void post_vi_ring_type2_msg(s32 msgPayload) {
 }
 
 s32 coldtbl_wh_frame_size_bytes(void) {
-    extern HalCtx_u25 D_8010c430;
+    extern HalCtx_u25 coldtbl_ptr;
 
-    HalCtx_u25 *c = &D_8010c430;
+    HalCtx_u25 *c = &coldtbl_ptr;
     if (c->depth >= 0x18) {
         return c->w * c->h * 4;
     }

@@ -56,20 +56,20 @@ typedef struct StatRec {
     u32 num;
 } StatRec;
 
-extern s32 ovl1_D_800972a0;
+extern s32 k_str_medal_info;
 
 extern void * asset_load_file();
 u8 medal_eval_criteria_mask(MedalReq_u4 *req, MedalStats *stats);
 
 void medal_info_load(void) {
-    extern s32 ovl1_D_800bfe8c;
+    extern s32 g_MedalRawRequirements;
 
-    ovl1_D_800bfe8c = asset_load_file(&ovl1_D_800972a0);
+    g_MedalRawRequirements = asset_load_file(&k_str_medal_info);
 }
 
 u8 medal_eval_level_tier(u8 arg0, u8 *arg1) {
-    extern MedalCheck ovl1_D_800bfe80;
-    extern MedalReq *ovl1_D_800bfe8c;
+    extern MedalCheck g_MedalReqTemp;
+    extern MedalReq *g_MedalRawRequirements;
 
     s32 i;
 
@@ -77,13 +77,13 @@ u8 medal_eval_level_tier(u8 arg0, u8 *arg1) {
         return arg1[0xE];
     }
     for (i = 3; i > 0; i--) {
-        MedalReq *req = &ovl1_D_800bfe8c[arg0 * 3 + (u8)i - 1];
-        ovl1_D_800bfe80.time = (u32)(req->time * 60.0f);
-        ovl1_D_800bfe80.f04 = req->f04;
-        ovl1_D_800bfe80.f06 = req->f07;
-        ovl1_D_800bfe80.f07 = req->f09;
-        ovl1_D_800bfe80.f08 = req->f0B;
-        if (medal_eval_criteria_mask(&ovl1_D_800bfe80, arg1) == 0x1F) {
+        MedalReq *req = &g_MedalRawRequirements[arg0 * 3 + (u8)i - 1];
+        g_MedalReqTemp.time = (u32)(req->time * 60.0f);
+        g_MedalReqTemp.f04 = req->f04;
+        g_MedalReqTemp.f06 = req->f07;
+        g_MedalReqTemp.f07 = req->f09;
+        g_MedalReqTemp.f08 = req->f0B;
+        if (medal_eval_criteria_mask(&g_MedalReqTemp, arg1) == 0x1F) {
             return i;
         }
     }
@@ -107,16 +107,16 @@ u8 medal_calc_rank_from_levels(u8 *arg0) {
 }
 
 void medal_load_tier_threshold(u8 arg0, u8 arg1) {
-    extern MedalCur ovl1_D_800bfe80;
-    extern MedalReq_u3 *ovl1_D_800bfe8c;
+    extern MedalCur g_MedalReqTemp;
+    extern MedalReq_u3 *g_MedalRawRequirements;
 
-    MedalReq_u3 *req = &ovl1_D_800bfe8c[(arg0 * 3) + arg1 - 1];
+    MedalReq_u3 *req = &g_MedalRawRequirements[(arg0 * 3) + arg1 - 1];
     u8 t;
-    ovl1_D_800bfe80.time = (u32)(req->time * 60.0f);
-    ovl1_D_800bfe80.f04 = req->f04;
-    t = req->f07; ovl1_D_800bfe80.f06 = t;
-    t = req->f09; ovl1_D_800bfe80.f07 = t;
-    t = req->f0B; ovl1_D_800bfe80.f08 = t;
+    g_MedalReqTemp.time = (u32)(req->time * 60.0f);
+    g_MedalReqTemp.f04 = req->f04;
+    t = req->f07; g_MedalReqTemp.f06 = t;
+    t = req->f09; g_MedalReqTemp.f07 = t;
+    t = req->f0B; g_MedalReqTemp.f08 = t;
 }
 
 static inline u8 calc_acc(MedalStats *stats) {

@@ -111,10 +111,10 @@ typedef struct {
     u16 width;
 } World;
 
-extern s32 D_80128190;
+extern s32 g_WaterSampleLevel;
 
 f32 World_GetHeight(f32 x, f32 z, s32 cache, WorldHit *out) {
-    extern WorldMap D_80127990;
+    extern WorldMap world_hmap;
 
     f32 fx, fz;
     s32 ix, iz;
@@ -125,10 +125,10 @@ f32 World_GetHeight(f32 x, f32 z, s32 cache, WorldHit *out) {
     WorldMap *wm;
     s32 base, dx, dz;
 
-    fx = x - D_80127990.minX;
+    fx = x - world_hmap.minX;
     if (fx < 0.0f) {
         fx = fx - (f32)(s32)(fx * 0.5f) * 2.0f + 2.0f;
-    } else if (fx >= D_80127990.maxX) {
+    } else if (fx >= world_hmap.maxX) {
         fx = fx - (f32)(s32)(fx * 0.5f) * 2.0f;
     }
     fx *= 2.0f;
@@ -137,10 +137,10 @@ f32 World_GetHeight(f32 x, f32 z, s32 cache, WorldHit *out) {
     qx = ix % 4;
     ix /= 4;
 
-    fz = z - D_80127990.minZ;
+    fz = z - world_hmap.minZ;
     if (fz < 0.0f) {
         fz = fz - (f32)(s32)(fz * 0.5f) * 2.0f + 2.0f;
-    } else if (fz >= D_80127990.maxZ) {
+    } else if (fz >= world_hmap.maxZ) {
         fz = fz - (f32)(s32)(fz * 0.5f) * 2.0f;
     }
     fz *= 2.0f;
@@ -150,7 +150,7 @@ f32 World_GetHeight(f32 x, f32 z, s32 cache, WorldHit *out) {
     iz /= 4;
 
     if (ix < 0) goto oob;
-    wm = &D_80127990;
+    wm = &world_hmap;
     if (ix >= (s32)wm->mapWidth || iz < 0 || iz >= (s32)wm->mapHeight) {
         if ((((u32)out) << 1) & 1U) {
             s32 a, b;
@@ -179,7 +179,7 @@ f32 World_GetHeight(f32 x, f32 z, s32 cache, WorldHit *out) {
     }
 
     scale = wm->heightScale * 0.00390625f;
-    rec = &wm->tileRecords[D_80127990.tileMap[ix + iz * wm->mapWidth] & 0x1FFF];
+    rec = &wm->tileRecords[world_hmap.tileMap[ix + iz * wm->mapWidth] & 0x1FFF];
     if (fx - fz >= 0.0f) {
         s32 r0 = qz * 5;
         s32 r0p1 = r0 + 1;
@@ -212,7 +212,7 @@ f32 World_GetHeight(f32 x, f32 z, s32 cache, WorldHit *out) {
         }
     }
     h *= scale;
-    h += D_80127990.heightBase;
+    h += world_hmap.heightBase;
     if (out != NULL) {
         out->pos.x = x;
         out->pos.y = h;
@@ -226,7 +226,7 @@ f32 World_GetHeight(f32 x, f32 z, s32 cache, WorldHit *out) {
 }
 
 f32 World_GetHeightEx(const f32 x, const f32 z, s32 cache, WorldHit_u1 *out) {
-    extern WorldMap_u1 D_80127990;
+    extern WorldMap_u1 world_hmap;
 
         s8 h[4][4];
     Vec3 n[3];
@@ -238,11 +238,11 @@ f32 World_GetHeightEx(const f32 x, const f32 z, s32 cache, WorldHit_u1 *out) {
     f32 ht;
     f32 dx, dz, len, w;
 
-    rx = x - D_80127990.minX;
-    invScale = 256.0f / D_80127990.heightScale;
+    rx = x - world_hmap.minX;
+    invScale = 256.0f / world_hmap.heightScale;
     if (rx < 0.0f) {
         rx = (rx - 2.0f * (f32)(s32)(rx * 0.5f)) + 2.0f;
-    } else if (rx >= D_80127990.sizeX) {
+    } else if (rx >= world_hmap.sizeX) {
         rx -= 2.0f * (f32)(s32)(rx * 0.5f);
     }
     rx *= 2.0f;
@@ -251,10 +251,10 @@ f32 World_GetHeightEx(const f32 x, const f32 z, s32 cache, WorldHit_u1 *out) {
     subX = tx % 4;
     tx /= 4;
 
-    rz = z - D_80127990.minZ;
+    rz = z - world_hmap.minZ;
     if (rz < 0.0f) {
         rz = (rz - 2.0f * (f32)(s32)(rz * 0.5f)) + 2.0f;
-    } else if (rz >= D_80127990.sizeZ) {
+    } else if (rz >= world_hmap.sizeZ) {
         rz -= 2.0f * (f32)(s32)(rz * 0.5f);
     }
     rz *= 2.0f;
@@ -263,7 +263,7 @@ f32 World_GetHeightEx(const f32 x, const f32 z, s32 cache, WorldHit_u1 *out) {
     subZ = tz % 4;
     tz /= 4;
 
-    if (tx < 0 || tx >= D_80127990.width || tz < 0 || tz >= D_80127990.height) {
+    if (tx < 0 || tx >= world_hmap.width || tz < 0 || tz >= world_hmap.height) {
         if (out != NULL) {
             out->pos.x = x;
             out->pos.y = 0.0f;
@@ -275,15 +275,15 @@ f32 World_GetHeightEx(const f32 x, const f32 z, s32 cache, WorldHit_u1 *out) {
         return 0.0f;
     }
 
-    tile = &D_80127990.tiles[D_80127990.grid[tx + tz * D_80127990.width] & 0x1FFF];
+    tile = &world_hmap.tiles[world_hmap.grid[tx + tz * world_hmap.width] & 0x1FFF];
     h[1][1] = tile->h[subZ][subX];
     h[1][2] = tile->h[subZ][subX + 1];
     h[2][1] = tile->h[subZ + 1][subX];
     h[2][2] = tile->h[subZ + 1][subX + 1];
-    scaleY = D_80127990.heightScale * 0.00390625f;
+    scaleY = world_hmap.heightScale * 0.00390625f;
 
     if (subX == 0) {
-        adj = (tx > 0) ? &D_80127990.tiles[D_80127990.grid[tz * D_80127990.width + tx - 1] & 0x1FFF] : tile;
+        adj = (tx > 0) ? &world_hmap.tiles[world_hmap.grid[tz * world_hmap.width + tx - 1] & 0x1FFF] : tile;
         h[1][0] = adj->h[subZ][2];
         h[2][0] = adj->h[subZ + 1][2];
     } else {
@@ -291,7 +291,7 @@ f32 World_GetHeightEx(const f32 x, const f32 z, s32 cache, WorldHit_u1 *out) {
         h[2][0] = tile->h[subZ + 1][subX - 1];
     }
     if (subX == 3) {
-        adj = (tx < D_80127990.width - 1) ? &D_80127990.tiles[D_80127990.grid[tz * D_80127990.width + tx + 1] & 0x1FFF] : tile;
+        adj = (tx < world_hmap.width - 1) ? &world_hmap.tiles[world_hmap.grid[tz * world_hmap.width + tx + 1] & 0x1FFF] : tile;
         h[1][3] = adj->h[subZ][1];
         h[2][3] = adj->h[subZ + 1][1];
     } else {
@@ -299,7 +299,7 @@ f32 World_GetHeightEx(const f32 x, const f32 z, s32 cache, WorldHit_u1 *out) {
         h[2][3] = tile->h[subZ + 1][subX + 2];
     }
     if (subZ == 0) {
-        adj = (tz > 0) ? &D_80127990.tiles[D_80127990.grid[tx + (tz - 1) * D_80127990.width] & 0x1FFF] : tile;
+        adj = (tz > 0) ? &world_hmap.tiles[world_hmap.grid[tx + (tz - 1) * world_hmap.width] & 0x1FFF] : tile;
         h[0][1] = adj->h[2][subX];
         h[0][2] = adj->h[2][subX + 1];
     } else {
@@ -307,7 +307,7 @@ f32 World_GetHeightEx(const f32 x, const f32 z, s32 cache, WorldHit_u1 *out) {
         h[0][2] = tile->h[subZ - 1][subX + 1];
     }
     if (subZ == 3) {
-        adj = (tz < D_80127990.height - 1) ? &D_80127990.tiles[D_80127990.grid[tx + (tz + 1) * D_80127990.width] & 0x1FFF] : tile;
+        adj = (tz < world_hmap.height - 1) ? &world_hmap.tiles[world_hmap.grid[tx + (tz + 1) * world_hmap.width] & 0x1FFF] : tile;
         h[3][1] = adj->h[1][subX];
         h[3][2] = adj->h[1][subX + 1];
     } else {
@@ -376,7 +376,7 @@ f32 World_GetHeightEx(const f32 x, const f32 z, s32 cache, WorldHit_u1 *out) {
     }
 
     ht *= scaleY;
-    ht += D_80127990.baseHeight;
+    ht += world_hmap.baseHeight;
     if (out != NULL) {
         out->pos.x = x;
         out->pos.y = ht;
@@ -428,7 +428,7 @@ f32 World_LosStep(f32 x0, f32 y0, f32 z0, f32 dx, f32 dy, f32 dz, TileHeights *t
 }
 
 s32 World_LineOfSight(Vec3 *from, Vec3 *delta, s32 cache, WorldHit_u3 *out) {
-    extern WorldMap_u3 D_80127990;
+    extern WorldMap_u3 world_hmap;
 
     f32 x, y, z;
     f32 dx, dy, dz;
@@ -439,51 +439,51 @@ s32 World_LineOfSight(Vec3 *from, Vec3 *delta, s32 cache, WorldHit_u3 *out) {
     s32 oob;
     TerrainTile_u3 *tile;
 
-    x = (from->x - D_80127990.minX) * 0.5f;
+    x = (from->x - world_hmap.minX) * 0.5f;
     t = 0.0f;
     if (x == 0.0f) {
         x = 0.1f;
     }
-    z = (from->z - D_80127990.minZ) * 0.5f;
+    z = (from->z - world_hmap.minZ) * 0.5f;
     if (z == 0.0f) {
         z = 0.1f;
     }
     dx = delta->x * 0.5f;
     dz = delta->z * 0.5f;
     {
-        f32 hScale = D_80127990.heightScale;
+        f32 hScale = world_hmap.heightScale;
         dy = (delta->y / hScale) * 256.0f;
         oob = 0;
-        y = ((from->y - D_80127990.baseHeight) / hScale) * 256.0f;
+        y = ((from->y - world_hmap.baseHeight) / hScale) * 256.0f;
     }
 
     if (x < 0.0f) {
-        cell = D_80127990.grid;
+        cell = world_hmap.grid;
         oob = 1;
-    } else if (x >= (f32)D_80127990.width) {
+    } else if (x >= (f32)world_hmap.width) {
         oob = 1;
-        cell = &D_80127990.grid[D_80127990.width - 1];
+        cell = &world_hmap.grid[world_hmap.width - 1];
     } else if (dx < 0.0f && (x - (f32)(s32)x) == 0.0f) {
-        cell = &D_80127990.grid[(s32)x - 1];
+        cell = &world_hmap.grid[(s32)x - 1];
     } else {
-        cell = &D_80127990.grid[(s32)x];
+        cell = &world_hmap.grid[(s32)x];
     }
 
-    if (z >= (f32)D_80127990.height) {
+    if (z >= (f32)world_hmap.height) {
         oob = 1;
-        cell += D_80127990.width * (D_80127990.height - 1);
+        cell += world_hmap.width * (world_hmap.height - 1);
     } else if (z < 0.0f) {
         oob = 1;
     } else if (dz < 0.0f && (z - (f32)(s32)z) == 0.0f) {
-        cell += D_80127990.width * ((s32)z - 1);
+        cell += world_hmap.width * ((s32)z - 1);
     } else {
-        cell += D_80127990.width * (s32)z;
+        cell += world_hmap.width * (s32)z;
     }
 
-    if (x + dx >= (f32)D_80127990.width || x + dx < 0.0f) {
+    if (x + dx >= (f32)world_hmap.width || x + dx < 0.0f) {
         oob = 1;
     }
-    if (z + dz >= (f32)D_80127990.height || z + dz < 0.0f) {
+    if (z + dz >= (f32)world_hmap.height || z + dz < 0.0f) {
         oob = 1;
     }
 
@@ -533,7 +533,7 @@ s32 World_LineOfSight(Vec3 *from, Vec3 *delta, s32 cache, WorldHit_u3 *out) {
 
         if ((f64)tx >= 1.0 && tz >= 1.0f) {
             if (dx != 0.0f || dz != 0.0f) {
-                tile = &D_80127990.tiles[*cell & 0x1FFF];
+                tile = &world_hmap.tiles[*cell & 0x1FFF];
                 if ((f32)tile->maxH < y || (f32)tile->maxH < y + dy) {
                     f32 lx, lz;
                     if (x < 0.0f) {
@@ -558,7 +558,7 @@ s32 World_LineOfSight(Vec3 *from, Vec3 *delta, s32 cache, WorldHit_u3 *out) {
             }
             break;
         } else if (tx < tz) {
-            tile = &D_80127990.tiles[*cell & 0x1FFF];
+            tile = &world_hmap.tiles[*cell & 0x1FFF];
             if ((f32)tile->maxH < y || (f32)tile->maxH < y + dy * tx) {
                 f32 lx, lz;
                 if (x < 0.0f) {
@@ -589,7 +589,7 @@ s32 World_LineOfSight(Vec3 *from, Vec3 *delta, s32 cache, WorldHit_u3 *out) {
                 dy -= stepY2;
                 t += dt;
             }
-            if (!oob || ((s32)x > 0 && (s32)x < (s32)D_80127990.width)) {
+            if (!oob || ((s32)x > 0 && (s32)x < (s32)world_hmap.width)) {
                 if (dx >= 0.0f) {
                     cell++;
                 } else {
@@ -597,7 +597,7 @@ s32 World_LineOfSight(Vec3 *from, Vec3 *delta, s32 cache, WorldHit_u3 *out) {
                 }
             }
         } else {
-            tile = &D_80127990.tiles[*cell & 0x1FFF];
+            tile = &world_hmap.tiles[*cell & 0x1FFF];
             if ((f32)tile->maxH < y || (f32)tile->maxH < y + dy * tz) {
                 f32 lx, lz;
                 if (x < 0.0f) {
@@ -628,11 +628,11 @@ s32 World_LineOfSight(Vec3 *from, Vec3 *delta, s32 cache, WorldHit_u3 *out) {
                 dy -= stepY2;
                 t += dt;
             }
-            if (!oob || ((s32)z > 0 && (s32)z < (s32)D_80127990.height)) {
+            if (!oob || ((s32)z > 0 && (s32)z < (s32)world_hmap.height)) {
                 if (dz >= 0.0f) {
-                    cell += D_80127990.width;
+                    cell += world_hmap.width;
                 } else {
-                    cell -= D_80127990.width;
+                    cell -= world_hmap.width;
                 }
             }
         }
@@ -652,14 +652,14 @@ s32 World_LineOfSight(Vec3 *from, Vec3 *delta, s32 cache, WorldHit_u3 *out) {
 }
 
 s32 World_GetSurfaceType(f32 x, f32 z) {
-    extern World D_80127990;
+    extern World world_hmap;
 
     s32 ix, iz, subx, subz;
     Tile *tile;
-    x -= D_80127990.f_0x20;
+    x -= world_hmap.f_0x20;
     if (x < 0.0f) {
         x = (x - (f32)(s32)(x * 0.5f) * 2.0f) + 2.0f;
-    } else if (x >= D_80127990.f_0x24) {
+    } else if (x >= world_hmap.f_0x24) {
         x -= (f32)(s32)(x * 0.5f) * 2.0f;
     }
     x *= 2.0f;
@@ -667,10 +667,10 @@ s32 World_GetSurfaceType(f32 x, f32 z) {
     subx = ix % 4;
     ix /= 4;
 
-    z -= D_80127990.f_0x2c;
+    z -= world_hmap.f_0x2c;
     if (z < 0.0f) {
         z = (z - (f32)(s32)(z * 0.5f) * 2.0f) + 2.0f;
-    } else if (z >= D_80127990.f_0x30) {
+    } else if (z >= world_hmap.f_0x30) {
         z -= (f32)(s32)(z * 0.5f) * 2.0f;
     }
     z *= 2.0f;
@@ -678,8 +678,8 @@ s32 World_GetSurfaceType(f32 x, f32 z) {
     subz = iz % 4;
     iz /= 4;
 
-    tile = &D_80127990.tiles[D_80127990.grid[ix + iz * D_80127990.width] & 0x1FFF];
-    if ((tile->flags & 8) || ((tile->flags & 0x10) && tile->heights[subz][subx] >= D_80128190)) {
+    tile = &world_hmap.tiles[world_hmap.grid[ix + iz * world_hmap.width] & 0x1FFF];
+    if ((tile->flags & 8) || ((tile->flags & 0x10) && tile->heights[subz][subx] >= g_WaterSampleLevel)) {
         return 1;
     }
     return 0;

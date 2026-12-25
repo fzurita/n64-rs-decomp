@@ -31,15 +31,12 @@ typedef struct ProfilerTimer {
     /* 0x24 */ f32 percent;
 } ProfilerTimer;
 
-extern u8 D_8002fc70;
-extern u64 D_800300a0;
-extern Gfx_u0 *D_80107fc4;
-extern u32 D_8011ab10;
-extern ProfilerTimer g_profiler_timers[32];
 extern u8 g_profiler_enabled;
+extern u64 g_boot_os_clock_rate;
+extern Gfx_u0 *dl_capacity_watermark;
 extern u32 g_profiler_last_time;
+extern ProfilerTimer g_profiler_timers[32];
 extern u8 g_profiler_rdp_enabled;
-extern F5_PTR_CELL(Gfx) dl_capacity_watermark;
 extern u32 g_vi_ticks_per_frame;
 
 extern Gfx_u0 *dl_chunk_new(void);
@@ -63,14 +60,14 @@ void prof_set_color(u8 id, u8 r, u8 g, u8 b);
 void prof_set_rate(u8 id, f32 rate);
 void prof_set_enabled(u8 enabled);
 
-#define CHECK_DL(p) if ((p) >= D_80107fc4) { (p)->w0 = 0xB5000000; (p)->w1 = 0; (p) = dl_chunk_new(); }
+#define CHECK_DL(p) if ((p) >= dl_capacity_watermark) { (p)->w0 = 0xB5000000; (p)->w1 = 0; (p) = dl_chunk_new(); }
 #define EMIT_GFX(p, hi, lo) { Gfx_u0 *_g = (p)++; _g->w0 = (hi); _g->w1 = (lo); }
 #define GPACK_RGBA5551(r, g, b, a) ((((r) << 8) & 0xF800) | (((g) << 3) & 0x7C0) | (((b) >> 2) & 0x3E) | ((a) & 1))
 Gfx_u0 *prof_draw(Gfx_u0 *dl, u32 cycles, s16 y, u8 r, u8 g, u8 b) {
     u32 w;
 
-    if (D_8002fc70 != 0) {
-        u64 ns = ((u64)cycles * 1000000000ULL) / D_800300a0;
+    if (g_profiler_enabled != 0) {
+        u64 ns = ((u64)cycles * 1000000000ULL) / g_boot_os_clock_rate;
         w = (u32)((ns * 32) / 3333333);
         if (w > 320) {
             w = 320;
@@ -103,7 +100,7 @@ Gfx_u0 *prof_draw(Gfx_u0 *dl, u32 cycles, s16 y, u8 r, u8 g, u8 b) {
 }
 
 void prof_start(void) {
-    D_8011ab10 = (u32)osGetTime();
+    g_profiler_last_time = (u32)osGetTime();
 }
 
 #define PROF_TIMER_COUNT          32
@@ -142,9 +139,9 @@ u32 prof_get_time(void) {
 }
 
 u32 prof_end(void) {
-    return (u32)osGetTime() - D_8011ab10;
+    return (u32)osGetTime() - g_profiler_last_time;
 }
 
 void prof_set_enabled(u8 arg0) {
-    D_8002fc70 = arg0;
+    g_profiler_enabled = arg0;
 }

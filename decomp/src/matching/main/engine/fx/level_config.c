@@ -182,100 +182,100 @@ typedef struct {
     u8 f_0x23;
 } Unk80121710_u14;
 
-extern Unk8002e4d0 D_8002e4d0;
-extern u8 D_80121709;
-extern u16 D_8002e4e2;
-extern u16 D_8002e4e4;
+extern Unk8002e4d0 g_default_display_cfg;
+extern u8 g_InFrontend;
+extern u16 g_screen_dim;
+extern u16 g_screen_height;
 
 s32 level_config_get_flag(u32 arg0);
 
 void level_config_apply_display(void) {
-    extern Unk800937d0 D_800937d0[];
-    extern Unk80121710 D_80121710;
+    extern Unk800937d0 k_level_configs[];
+    extern Unk80121710 g_GameInfo;
 
-    D_8002e4d0.f_0x30 = D_800937d0[D_80121710.f_0x0].f_0x4 << 10;
-    D_8002e4d0.f_0x38 = D_800937d0[D_80121710.f_0x0].f_0x6 << 10;
-    D_8002e4d0.f_0x34 = D_800937d0[D_80121710.f_0x0].f_0x8 << 10;
-    D_8002e4d0.f_0x44 = 0;
-    if (D_80121710.f_0x10 & 1) {
-        D_8002e4d0.f_0x12 = 400;
-        D_8002e4d0.f_0x14 = 448;
-        D_8002e4d0.f_0x44 = 0x40;
-        D_8002e4d0.f_0x16 = 16;
+    g_default_display_cfg.f_0x30 = k_level_configs[g_GameInfo.f_0x0].f_0x4 << 10;
+    g_default_display_cfg.f_0x38 = k_level_configs[g_GameInfo.f_0x0].f_0x6 << 10;
+    g_default_display_cfg.f_0x34 = k_level_configs[g_GameInfo.f_0x0].f_0x8 << 10;
+    g_default_display_cfg.f_0x44 = 0;
+    if (g_GameInfo.f_0x10 & 1) {
+        g_default_display_cfg.f_0x12 = 400;
+        g_default_display_cfg.f_0x14 = 448;
+        g_default_display_cfg.f_0x44 = 0x40;
+        g_default_display_cfg.f_0x16 = 16;
     } else {
-        D_8002e4d0.f_0x12 = 320;
-        D_8002e4d0.f_0x14 = 224;
-        D_8002e4d0.f_0x44 = 0;
-        if (D_80121710.f_0x23) {
-            D_8002e4d0.f_0x16 = 16;
+        g_default_display_cfg.f_0x12 = 320;
+        g_default_display_cfg.f_0x14 = 224;
+        g_default_display_cfg.f_0x44 = 0;
+        if (g_GameInfo.f_0x23) {
+            g_default_display_cfg.f_0x16 = 16;
         }
     }
-    if (D_80121710.f_0x23) {
-        D_8002e4d0.f_0x34 = 0x40000;
-        D_8002e4d0.f_0x38 = 0x100000;
-        D_8002e4d0.f_0x28 = 0x40000;
-        D_8002e4d0.f_0x3c = 2000;
-        D_8002e4d0.f_0x3e = 2000;
-        D_8002e4d0.f_0x30 += 0x4B000;
+    if (g_GameInfo.f_0x23) {
+        g_default_display_cfg.f_0x34 = 0x40000;
+        g_default_display_cfg.f_0x38 = 0x100000;
+        g_default_display_cfg.f_0x28 = 0x40000;
+        g_default_display_cfg.f_0x3c = 2000;
+        g_default_display_cfg.f_0x3e = 2000;
+        g_default_display_cfg.f_0x30 += 0x4B000;
         return;
     }
     if (level_config_get_flag(5) == 0) {
-        D_8002e4d0.f_0x38 -= 0xB400;
+        g_default_display_cfg.f_0x38 -= 0xB400;
     }
-    D_8002e4d0.f_0x28 = 0;
-    switch (D_80121710.f_0x0) {
+    g_default_display_cfg.f_0x28 = 0;
+    switch (g_GameInfo.f_0x0) {
     case 3:
     case 6:
     case 9:
     case 12:
-        D_8002e4d0.f_0x28 = 0x80000;
+        g_default_display_cfg.f_0x28 = 0x80000;
         break;
     }
 }
 
 s32 level_config_get_flag(u32 arg0) {
-    extern Entry_8005fc00 D_800937d0[];
-    extern S1710_8005fc00 D_80121710;
+    extern Entry_8005fc00 k_level_configs[];
+    extern S1710_8005fc00 g_GameInfo;
 
     switch (arg0) {
     case 0:
-        if ((D_80121710.f23 == 0) && (D_80121709 == 0)) {
-            return D_800937d0[D_80121710.f0].flags & 1;
+        if ((g_GameInfo.f23 == 0) && (g_InFrontend == 0)) {
+            return k_level_configs[g_GameInfo.f0].flags & 1;
         }
         return 0;
     case 1:
-        if ((D_80121710.f23 == 0) && (D_80121709 == 0)) {
-            return D_800937d0[D_80121710.f0].flags & 2;
+        if ((g_GameInfo.f23 == 0) && (g_InFrontend == 0)) {
+            return k_level_configs[g_GameInfo.f0].flags & 2;
         }
         return 1;
     case 2:
-        if (D_80121710.f23 == 0) {
-            return D_800937d0[D_80121710.f0].flags & 4;
+        if (g_GameInfo.f23 == 0) {
+            return k_level_configs[g_GameInfo.f0].flags & 4;
         }
         return 1;
     case 5:
-        if ((D_80121710.f23 == 0) && (D_80121709 == 0)) {
-            return D_800937d0[D_80121710.f0].flags & 0x20;
+        if ((g_GameInfo.f23 == 0) && (g_InFrontend == 0)) {
+            return k_level_configs[g_GameInfo.f0].flags & 0x20;
         }
         return 1;
     case 6:
-        if ((D_80121710.f23 == 0) && (D_80121709 == 0)) {
-            return D_800937d0[D_80121710.f0].flags & 0x40;
+        if ((g_GameInfo.f23 == 0) && (g_InFrontend == 0)) {
+            return k_level_configs[g_GameInfo.f0].flags & 0x40;
         }
         return 0;
     case 7:
-        if ((D_80121710.f23 == 0) && (D_80121709 == 0)) {
-            return D_800937d0[D_80121710.f0].flags & 0x80;
+        if ((g_GameInfo.f23 == 0) && (g_InFrontend == 0)) {
+            return k_level_configs[g_GameInfo.f0].flags & 0x80;
         }
         return 0;
     case 3:
-        if ((D_80121710.f23 == 0) && (D_80121709 == 0)) {
-            return D_800937d0[D_80121710.f0].flags & 8;
+        if ((g_GameInfo.f23 == 0) && (g_InFrontend == 0)) {
+            return k_level_configs[g_GameInfo.f0].flags & 8;
         }
         return 0;
     case 4:
-        if ((D_80121710.f23 == 0) && (D_80121709 == 0)) {
-            return D_800937d0[D_80121710.f0].flags & 0x10;
+        if ((g_GameInfo.f23 == 0) && (g_InFrontend == 0)) {
+            return k_level_configs[g_GameInfo.f0].flags & 0x10;
         }
         return 0;
     default:
@@ -284,102 +284,102 @@ s32 level_config_get_flag(u32 arg0) {
 }
 
 u16 Subtitles_LayoutWidth(void) {
-    return D_8002e4e2;
+    return g_screen_dim;
 }
 
 u16 Subtitles_LayoutHeight(void) {
-    return D_8002e4e4;
+    return g_screen_height;
 }
 
 s32 Level_GetFarTerrainFlags(void) {
-    extern Unk800937d0_u4 D_800937d0[];
-    extern Unk80121710_u4 D_80121710;
+    extern Unk800937d0_u4 k_level_configs[];
+    extern Unk80121710_u4 g_GameInfo;
 
-    if ((D_80121710.f_0x10 & 1) && (D_80121710.f_0x0 == 13 || D_80121710.f_0x0 == 6 || D_80121710.f_0x0 == 7)) {
+    if ((g_GameInfo.f_0x10 & 1) && (g_GameInfo.f_0x0 == 13 || g_GameInfo.f_0x0 == 6 || g_GameInfo.f_0x0 == 7)) {
         return 0;
     }
-    return D_800937d0[D_80121710.f_0x0].f_0xc;
+    return k_level_configs[g_GameInfo.f_0x0].f_0xc;
 }
 
 s32 Level_GetNearTerrainFlags(void) {
-    extern Unk800937d0_u5 D_800937d0[];
-    extern Unk80121710_u5 D_80121710;
+    extern Unk800937d0_u5 k_level_configs[];
+    extern Unk80121710_u5 g_GameInfo;
 
-    if ((D_80121710.f_0x10 & 1) && (D_80121710.f_0x0 == 13 || D_80121710.f_0x0 == 6)) {
+    if ((g_GameInfo.f_0x10 & 1) && (g_GameInfo.f_0x0 == 13 || g_GameInfo.f_0x0 == 6)) {
         return 0;
     }
-    return D_800937d0[D_80121710.f_0x0].f_0xc;
+    return k_level_configs[g_GameInfo.f_0x0].f_0xc;
 }
 
 s32 Level_GetSkyDomeFlags(void) {
-    extern Unk800937d0_u6 D_800937d0[];
-    extern u8 D_80121710;
+    extern Unk800937d0_u6 k_level_configs[];
+    extern u8 g_GameInfo;
 
-    return D_800937d0[D_80121710].f_0x14;
+    return k_level_configs[g_GameInfo].f_0x14;
 }
 
 s32 Level_GetSkyStripFlags(void) {
-    extern Unk800937d0_u7 D_800937d0[];
-    extern u8 D_80121710;
+    extern Unk800937d0_u7 k_level_configs[];
+    extern u8 g_GameInfo;
 
-    return D_800937d0[D_80121710].f_0x18;
+    return k_level_configs[g_GameInfo].f_0x18;
 }
 
 f32 level_config_get_sky_y_off(void) {
-    extern Unk800937d0_u8 D_800937d0[];
-    extern u8 D_80121710;
+    extern Unk800937d0_u8 k_level_configs[];
+    extern u8 g_GameInfo;
 
-    return D_800937d0[D_80121710].f_0x1c;
+    return k_level_configs[g_GameInfo].f_0x1c;
 }
 
 f32 level_config_get_sky_y_div(void) {
-    extern Unk800937d0_u9 D_800937d0[];
-    extern u8 D_80121710;
+    extern Unk800937d0_u9 k_level_configs[];
+    extern u8 g_GameInfo;
 
-    return D_800937d0[D_80121710].f_0x20;
+    return k_level_configs[g_GameInfo].f_0x20;
 }
 
 void level_config_get_sky_horizon_rgb(u8 *arg0) {
-    extern Unk800937d0_u10 D_800937d0[];
-    extern u8 D_80121710;
+    extern Unk800937d0_u10 k_level_configs[];
+    extern u8 g_GameInfo;
 
-    arg0[0] = D_800937d0[D_80121710].f_0x28;
-    arg0[1] = D_800937d0[D_80121710].f_0x29;
-    arg0[2] = D_800937d0[D_80121710].f_0x2a;
+    arg0[0] = k_level_configs[g_GameInfo].f_0x28;
+    arg0[1] = k_level_configs[g_GameInfo].f_0x29;
+    arg0[2] = k_level_configs[g_GameInfo].f_0x2a;
 }
 
 void level_config_get_sky_zenith_rgba(U4_8006004c *arg0) {
-    extern Entry_8006004c D_800937d0[];
-    extern u8 D_80121710;
+    extern Entry_8006004c k_level_configs[];
+    extern u8 g_GameInfo;
 
-    *arg0 = D_800937d0[D_80121710].unk24;
+    *arg0 = k_level_configs[g_GameInfo].unk24;
 }
 
 s16 level_config_get_sky_skirt_height(void) {
-    extern Unk800937d0_u12 D_800937d0[];
-    extern u8 D_80121710;
+    extern Unk800937d0_u12 k_level_configs[];
+    extern u8 g_GameInfo;
 
-    return D_800937d0[D_80121710].f_0x2c;
+    return k_level_configs[g_GameInfo].f_0x2c;
 }
 
 s32 level_config_get_tile_cache_size(void) {
-    extern Unk80121710_u13 D_80121710;
+    extern Unk80121710_u13 g_GameInfo;
 
-    if (D_80121710.f_0x23 != 0) return 0x800;
-    if (D_80121710.f_0x0 == 3) return 400;
-    if (D_80121710.f_0x0 == 7) return 625;
-    if (D_80121710.f_0x0 == 5) return 600;
-    if (D_80121710.f_0x0 == 14) return 600;
+    if (g_GameInfo.f_0x23 != 0) return 0x800;
+    if (g_GameInfo.f_0x0 == 3) return 400;
+    if (g_GameInfo.f_0x0 == 7) return 625;
+    if (g_GameInfo.f_0x0 == 5) return 600;
+    if (g_GameInfo.f_0x0 == 14) return 600;
     return 500;
 }
 
 s32 level_config_get_extra_map_nodes(void) {
-    extern Unk80121710_u14 D_80121710;
+    extern Unk80121710_u14 g_GameInfo;
 
-    if (D_80121710.f_0x23 != 0) {
+    if (g_GameInfo.f_0x23 != 0) {
         return 2000;
     }
-    switch (D_80121710.f_0x0) {
+    switch (g_GameInfo.f_0x0) {
     case 4:
     case 9:
     case 13:

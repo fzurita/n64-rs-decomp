@@ -8,11 +8,11 @@ typedef struct {
     u8 count;
 } FrameRecTbl;
 
-extern FrameRecTbl D_8011aa98;
-extern volatile u8 D_8002e798;
-extern s32 D_8011a8f0;
-extern s32 D_8002e750;
-extern s32 D_8002e754;
+extern FrameRecTbl vi_frame_record_table;
+extern volatile u8 g_vi_reset_halt_flag;
+extern s32 l7_audio_cmd_worker_port;
+extern s32 g_vi_rsp_ucode_ptr;
+extern s32 g_vi_rsp_ucode_data_ptr;
 
 extern s32 osRecvMesg(void *, void *, s32);
 extern void osYieldThread(void);
@@ -20,19 +20,19 @@ extern void osYieldThread(void);
 u32 vi_free_slot_wait_value(void) {
     while (1) {
         s32 i;
-        for (i = 0; i < D_8011aa98.count; i++) {
-            if (D_8011aa98.states[i] == 0) {
-                return D_8011aa98.addrs[i];
+        for (i = 0; i < vi_frame_record_table.count; i++) {
+            if (vi_frame_record_table.states[i] == 0) {
+                return vi_frame_record_table.addrs[i];
             }
         }
-        D_8002e798 = 1;
-        osRecvMesg(&D_8011a8f0, NULL, 1);
-        D_8002e798 = 0;
+        g_vi_reset_halt_flag = 1;
+        osRecvMesg(&l7_audio_cmd_worker_port, NULL, 1);
+        g_vi_reset_halt_flag = 0;
         osYieldThread();
     }
 }
 
 void vi_rsp_ucode_set(s32 arg0, s32 arg1) {
-    D_8002e750 = arg0;
-    D_8002e754 = arg1;
+    g_vi_rsp_ucode_ptr = arg0;
+    g_vi_rsp_ucode_data_ptr = arg1;
 }

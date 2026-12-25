@@ -16,8 +16,8 @@ typedef struct SAMPLE_INFO_RS {
 
 extern u8 msx_synthInfo_voiceNum;
 extern HW_STREAM_VOICE_N64 msx_strm_voices[32];
-extern u8 D_80095660;
-extern s32 D_80138f0c;
+extern u8 g_musyx_snd_active;
+extern s32 mix_tscale_den_raw;
 extern s32 mix_tscale_den_w;
 extern u8 cast_walk_enable_latch;
 extern u8 sndActive;
@@ -77,7 +77,7 @@ s32 sndStreamAlloc(u8 prio, s16 *buf, u32 len, u32 frq, u8 vol, u8 pan, u8 span,
     s32 v;
     SAMPLE_INFO_RS smp;
 
-    if (D_80095660) {
+    if (g_musyx_snd_active) {
         hwDisableIrq();
         if ((v = voiceBlock(prio)) != -1) {
             msx_strm_voices[v].buf = (u32)buf;
@@ -94,7 +94,7 @@ s32 sndStreamAlloc(u8 prio, s16 *buf, u32 len, u32 frq, u8 vol, u8 pan, u8 span,
             smp.loopLength = len;
             smp.compType = 0;
             hwInitSamplePlayback(v, &smp, 1);
-            hwSetPitch(v, (u16)(u32)(((f32)frq / (f32)D_80138f0c) * 4096.0f));
+            hwSetPitch(v, (u16)(u32)(((f32)frq / (f32)mix_tscale_den_raw) * 4096.0f));
             hwSetVolume(v, vol << 16, pan << 16, span << 16, fx << 16);
             hwStart(v);
         }
@@ -140,7 +140,7 @@ void hwStreamUnblockVoice(int rec_index)
 }
 
 void sndStreamMixParameter(s32 voiceId, u8 vol, u8 pan, u8 span, u8 fx) {
-    if (D_80095660 != 0 && voiceId != -1) {
+    if (g_musyx_snd_active != 0 && voiceId != -1) {
         hwDisableIrq();
         hwSetVolume(voiceId, vol << 16, pan << 16, span << 16, fx << 16);
         hwEnableIrq();

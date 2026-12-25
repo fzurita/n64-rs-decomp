@@ -1,9 +1,9 @@
 /* Merged Pure-C TU: main/sys/boot_flags (5 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
-extern u8 D_80101b10;
-extern u32 D_8002e5b0;
-extern u64 D_800300a0;
+extern u8 g_disk_complete_state;
+extern u32 g_boot_elapsed_prev_count;
+extern u64 g_boot_os_clock_rate;
 extern u8 disk_complete_flag;
 extern u8 osResetType_low_byte;
 extern s32 osTvType;
@@ -17,22 +17,22 @@ f32 vi_time_ratio_sample(void) {
     f32 var_f0;
 
     var_f0 = 16.666666f;
-    if (D_80101b10 == 1) {
+    if (g_disk_complete_state == 1) {
         var_f0 = 20.0f;
     }
     return var_f0;
 }
 
 u8 get_disk_complete_flag(void) {
-    return D_80101b10;
+    return g_disk_complete_state;
 }
 
 u32 boot_elapsed_us_sample(void) {
-    u32 prev = D_8002e5b0;
+    u32 prev = g_boot_elapsed_prev_count;
     u32 now = (u32)osGetTime();
     u32 dt = now - prev;
-    D_8002e5b0 = now;
-    return (u32)((((u64)dt * 1000000000ULL) / D_800300a0) / 1000ULL);
+    g_boot_elapsed_prev_count = now;
+    return (u32)((((u64)dt * 1000000000ULL) / g_boot_os_clock_rate) / 1000ULL);
 }
 
 u8 get_os_reset_type_low_byte(void) {

@@ -69,23 +69,23 @@ typedef struct {
 } S_121710_u8;
 typedef struct { u8 pad[0x10]; s32 f10; } S_121710_u9;
 
-extern s32 ovl0_D_800fb6d0;
-extern s32 ovl0_D_800fd894;
-extern u8 ovl0_D_800fd8a0[3];
-extern s32 ovl0_D_800fe5d0;
-extern u8 D_801216e4;
-extern u16 *ovl0_D_800fb6c0[];
-extern u8 ovl0_D_800fd89c;
-extern u16 ovl0_D_800fda08[][18];
-extern PlayerEntry D_80128988[];
-extern u8 D_80121726;
-extern s32 ovl0_D_800fe610;
-extern u32 D_80121720;
-extern f32 ovl0_D_800fd9c8[4][2];
-extern s32 ovl0_D_800fd898;
-extern s16 D_801288d0;
-extern u16 D_80128c2c;
-extern const char *ovl0_D_800fb6d4[];
+extern s32 g_DemoFrame;
+extern s32 g_DemoSavedCheatFlags;
+extern u8 g_DemoSavedVolume[3];
+extern s32 g_LoopEvents;
+extern u8 g_MissionResult;
+extern u16 *g_CtrlDefaultBindings[];
+extern u8 g_DemoSavedControlScheme;
+extern u16 g_CtrlBindings[][18];
+extern PlayerEntry g_Players[];
+extern u8 g_GameInputLocked;
+extern s32 g_LoopMode;
+extern u32 g_GameInfoFlags;
+extern f32 g_CtrlAxes[4][2];
+extern s32 g_DemoSavedFlags;
+extern s16 g_HudVariant;
+extern u16 g_OpkgType;
+extern const char *g_DemoNames[];
 
 extern void Rand_Seed(s32);
 extern void audio_options_apply(void);
@@ -94,180 +94,180 @@ extern s32 sprintf(char *, const char *, ...);
 extern void *asset_load_file(char *);
 
 void Demo_SaveSettings(void) {
-    extern DemoHdr *ovl0_D_800fd890;
-    extern S_121710 D_80121710;
-    extern Pad4 D_80121758;
+    extern DemoHdr *g_CurrentDemoData;
+    extern S_121710 g_GameInfo;
+    extern Pad4 g_PadStates;
 
-    s32 oldC = D_80121710.fC;
-    D_80121710.fC = 0x11B;
-    ovl0_D_800fd894 = oldC;
-    ovl0_D_800fd8a0[0] = D_80121710.f20[0];
-    ovl0_D_800fd8a0[1] = D_80121710.f20[1];
-    ovl0_D_800fd8a0[2] = D_80121710.f20[2];
+    s32 oldC = g_GameInfo.fC;
+    g_GameInfo.fC = 0x11B;
+    g_DemoSavedCheatFlags = oldC;
+    g_DemoSavedVolume[0] = g_GameInfo.f20[0];
+    g_DemoSavedVolume[1] = g_GameInfo.f20[1];
+    g_DemoSavedVolume[2] = g_GameInfo.f20[2];
     if (oldC & 0x01000000) {
-        D_80121710.fC = 0x0100011B;
+        g_GameInfo.fC = 0x0100011B;
     }
-    D_80121710.f10 = 0x10;
-    if (D_80121710.f23 != 0) {
-        D_80121710.f10 = 0x11;
+    g_GameInfo.f10 = 0x10;
+    if (g_GameInfo.f23 != 0) {
+        g_GameInfo.f10 = 0x11;
     }
-    D_80121710.f20[0] = 0x7F;
-    D_80121710.f20[1] = 0x7F;
-    D_80121710.f20[2] = 0x7F;
+    g_GameInfo.f20[0] = 0x7F;
+    g_GameInfo.f20[1] = 0x7F;
+    g_GameInfo.f20[2] = 0x7F;
     audio_options_apply();
     Rand_Seed(1);
-    ovl0_D_800fb6d0 = 0;
-    D_80121758.f2 = 0;
-    D_80121758.f3 = 0;
-    D_80121758.f0 = 0;
-    ovl0_D_800fd890->f6 = 0;
-    ovl0_D_800fd890->f7 = 0;
-    ovl0_D_800fd890->f4 = 0;
-    ovl0_D_800fd890->f0 = 0.033333335f;
+    g_DemoFrame = 0;
+    g_PadStates.f2 = 0;
+    g_PadStates.f3 = 0;
+    g_PadStates.f0 = 0;
+    g_CurrentDemoData->f6 = 0;
+    g_CurrentDemoData->f7 = 0;
+    g_CurrentDemoData->f4 = 0;
+    g_CurrentDemoData->f0 = 0.033333335f;
 }
 
 void Demo_ReadFrame(s32 arg0, DemoFrame *arg1) {
-    extern Struct6 D_80121758[];
+    extern Struct6 g_PadStates[];
 
-    if (ovl0_D_800fb6d0 == 0x348 || (D_80121758[arg0].f0 != 0 && D_80121758[arg0].f4 == 1)) {
-        ovl0_D_800fe5d0 |= 1;
-        if (D_80121758[arg0].f0 != 0) {
-            D_801216e4 = 5;
+    if (g_DemoFrame == 0x348 || (g_PadStates[arg0].f0 != 0 && g_PadStates[arg0].f4 == 1)) {
+        g_LoopEvents |= 1;
+        if (g_PadStates[arg0].f0 != 0) {
+            g_MissionResult = 5;
         } else {
-            D_801216e4 = 4;
+            g_MissionResult = 4;
         }
     }
-    if (ovl0_D_800fb6d0 < 0x384) {
-        D_80121758[arg0].f2 = arg1[ovl0_D_800fb6d0].f6;
-        D_80121758[arg0].f3 = arg1[ovl0_D_800fb6d0].f7;
-        D_80121758[arg0].f0 = arg1[ovl0_D_800fb6d0].f4;
-        ovl0_D_800fb6d0++;
+    if (g_DemoFrame < 0x384) {
+        g_PadStates[arg0].f2 = arg1[g_DemoFrame].f6;
+        g_PadStates[arg0].f3 = arg1[g_DemoFrame].f7;
+        g_PadStates[arg0].f0 = arg1[g_DemoFrame].f4;
+        g_DemoFrame++;
     } else {
-        D_80121758[arg0].f2 = 0;
-        D_80121758[arg0].f3 = 0;
-        D_80121758[arg0].f0 = 0;
+        g_PadStates[arg0].f2 = 0;
+        g_PadStates[arg0].f3 = 0;
+        g_PadStates[arg0].f0 = 0;
     }
-    D_80121758[arg0].f4 = 1;
+    g_PadStates[arg0].f4 = 1;
 }
 
 void Ctrl_ResetDevice(s32 arg0) {
-    extern Struct8 ovl0_D_800fd9e8[];
-    extern s32 ovl0_D_800fda98[][16];
-    extern u16 ovl0_D_800fdb98[];
-    extern Struct6_u2 ovl0_D_800fdba0[];
-    extern Struct6_u2 D_80121758[];
+    extern Struct8 g_CtrlAxisTimers[];
+    extern s32 g_CtrlHeldTime[][16];
+    extern u16 g_CtrlKeyLatch_ovl0[];
+    extern Struct6_u2 g_CtrlPrevJoystick[];
+    extern Struct6_u2 g_PadStates[];
 
     s32 i;
     u16 val;
-    Struct6_u2 *b0 = D_80121758;
+    Struct6_u2 *b0 = g_PadStates;
     Struct6_u2 *p0 = &b0[arg0];
-    Struct6_u2 *p1 = &ovl0_D_800fdba0[arg0];
+    Struct6_u2 *p1 = &g_CtrlPrevJoystick[arg0];
 
     p0->f2 = 0;
     p0->f3 = 0;
     p0->f0 = 0;
-    val = ovl0_D_800fdb98[arg0];
+    val = g_CtrlKeyLatch_ovl0[arg0];
     p1->f2 = 0;
     p1->f3 = 0;
     p1->f0 = val;
     for (i = 0; i < 16; i++) {
-        ovl0_D_800fda98[arg0][i] = 0;
+        g_CtrlHeldTime[arg0][i] = 0;
     }
-    ovl0_D_800fd9e8[arg0].a = 0;
-    ovl0_D_800fd9e8[arg0].b = 0;
+    g_CtrlAxisTimers[arg0].a = 0;
+    g_CtrlAxisTimers[arg0].b = 0;
 }
 
 void shadow_system_init(void) {
-    extern u16 ovl0_D_800fdb98[];
-    extern GameCfg D_80121710;
+    extern u16 g_CtrlKeyLatch_ovl0[];
+    extern GameCfg g_GameInfo;
 
     s32 i;
     s32 j;
     u16 *src;
 
-    if ((D_80121710.flags & 0x60) != 0) {
-        ovl0_D_800fd89c = D_80121710.ctrl_mode;
-        D_80121710.ctrl_mode = 0;
+    if ((g_GameInfo.flags & 0x60) != 0) {
+        g_DemoSavedControlScheme = g_GameInfo.ctrl_mode;
+        g_GameInfo.ctrl_mode = 0;
     }
     for (i = 0; i < 4; i++) {
-        s32 mode = D_80121710.ctrl_mode;
-        ovl0_D_800fdb98[i] = 0;
+        s32 mode = g_GameInfo.ctrl_mode;
+        g_CtrlKeyLatch_ovl0[i] = 0;
         Ctrl_ResetDevice(i);
-        src = ovl0_D_800fb6c0[mode];
+        src = g_CtrlDefaultBindings[mode];
         for (j = 0; j < 18; j++) {
-            ovl0_D_800fda08[i][j] = src[j];
+            g_CtrlBindings[i][j] = src[j];
         }
     }
     for (i = 0; i < 1; i++) {
-        D_80128988[i].f298 = 0;
-        D_80128988[i].f29C = 0x1D;
+        g_Players[i].f298 = 0;
+        g_Players[i].f29C = 0x1D;
     }
 }
 
 static const char s_ro_demo_fmt[] = "demo/%s_DEM";
 
 void Ctrl_Update(f32 dt) {
-    extern s32 ovl0_D_800fd890;
-    extern PadState D_80121758[4];
-    extern PadState ovl0_D_800fdba0[4];
-    extern u16 ovl0_D_800fdb98[4];
-    extern f32 ovl0_D_800fd9e8[4][2];
-    extern f32 ovl0_D_800fda98[4][16];
+    extern s32 g_CurrentDemoData;
+    extern PadState g_PadStates[4];
+    extern PadState g_CtrlPrevJoystick[4];
+    extern u16 g_CtrlKeyLatch_ovl0[4];
+    extern f32 g_CtrlAxisTimers[4][2];
+    extern f32 g_CtrlHeldTime[4][16];
 
     s32 i;
     s32 j;
 
-    if (D_80121726 != 0 || ovl0_D_800fe610 == 7) {
-        D_80121758[0].stick_x = 0;
-        D_80121758[0].stick_y = 0;
-        D_80121758[0].buttons = 0;
+    if (g_GameInputLocked != 0 || g_LoopMode == 7) {
+        g_PadStates[0].stick_x = 0;
+        g_PadStates[0].stick_y = 0;
+        g_PadStates[0].buttons = 0;
     }
-    if ((D_80121720 & 0x20) != 0) {
-        Demo_ReadFrame(0, ovl0_D_800fd890);
+    if ((g_GameInfoFlags & 0x20) != 0) {
+        Demo_ReadFrame(0, g_CurrentDemoData);
     }
 
     for (i = 0; i < 4; i++) {
-        if (D_80121758[i].connected == 1) {
-            u16 raw = D_80121758[i].buttons;
-            D_80121758[i].buttons = raw & ~(ovl0_D_800fdba0[i].buttons & ovl0_D_800fdb98[i]);
-            ovl0_D_800fdba0[i].buttons = raw;
-            ovl0_D_800fdba0[i].stick_x = D_80121758[i].stick_x;
-            ovl0_D_800fdba0[i].stick_y = D_80121758[i].stick_y;
+        if (g_PadStates[i].connected == 1) {
+            u16 raw = g_PadStates[i].buttons;
+            g_PadStates[i].buttons = raw & ~(g_CtrlPrevJoystick[i].buttons & g_CtrlKeyLatch_ovl0[i]);
+            g_CtrlPrevJoystick[i].buttons = raw;
+            g_CtrlPrevJoystick[i].stick_x = g_PadStates[i].stick_x;
+            g_CtrlPrevJoystick[i].stick_y = g_PadStates[i].stick_y;
 
-            ovl0_D_800fd9c8[i][0] = (f32)D_80121758[i].stick_x / 75.0f;
-            if (ovl0_D_800fd9c8[i][0] > 1.0f) {
-                ovl0_D_800fd9c8[i][0] = 1.0f;
+            g_CtrlAxes[i][0] = (f32)g_PadStates[i].stick_x / 75.0f;
+            if (g_CtrlAxes[i][0] > 1.0f) {
+                g_CtrlAxes[i][0] = 1.0f;
             }
-            if (ovl0_D_800fd9c8[i][0] < -1.0f) {
-                ovl0_D_800fd9c8[i][0] = -1.0f;
+            if (g_CtrlAxes[i][0] < -1.0f) {
+                g_CtrlAxes[i][0] = -1.0f;
             }
-            if (fabs((f64)ovl0_D_800fd9c8[i][0]) < (f64)0.015f) {
-                ovl0_D_800fd9c8[i][0] = 0.0f;
-            }
-
-            ovl0_D_800fd9c8[i][1] = (f32)D_80121758[i].stick_y / 80.0f;
-            if (ovl0_D_800fd9c8[i][1] > 1.0f) {
-                ovl0_D_800fd9c8[i][1] = 1.0f;
-            }
-            if (ovl0_D_800fd9c8[i][1] < -1.0f) {
-                ovl0_D_800fd9c8[i][1] = -1.0f;
-            }
-            if (fabs((f64)ovl0_D_800fd9c8[i][1]) < (f64)0.015f) {
-                ovl0_D_800fd9c8[i][1] = 0.0f;
+            if (fabs((f64)g_CtrlAxes[i][0]) < (f64)0.015f) {
+                g_CtrlAxes[i][0] = 0.0f;
             }
 
-            if (ovl0_D_800fd9e8[i][0] > 0.0f) {
-                ovl0_D_800fd9e8[i][0] -= dt;
+            g_CtrlAxes[i][1] = (f32)g_PadStates[i].stick_y / 80.0f;
+            if (g_CtrlAxes[i][1] > 1.0f) {
+                g_CtrlAxes[i][1] = 1.0f;
             }
-            if (ovl0_D_800fd9e8[i][1] > 0.0f) {
-                ovl0_D_800fd9e8[i][1] -= dt;
+            if (g_CtrlAxes[i][1] < -1.0f) {
+                g_CtrlAxes[i][1] = -1.0f;
+            }
+            if (fabs((f64)g_CtrlAxes[i][1]) < (f64)0.015f) {
+                g_CtrlAxes[i][1] = 0.0f;
+            }
+
+            if (g_CtrlAxisTimers[i][0] > 0.0f) {
+                g_CtrlAxisTimers[i][0] -= dt;
+            }
+            if (g_CtrlAxisTimers[i][1] > 0.0f) {
+                g_CtrlAxisTimers[i][1] -= dt;
             }
 
             for (j = 0; j < 16; j++) {
                 if (((raw >> j) & 1) != 0) {
-                    ovl0_D_800fda98[i][j] += dt;
+                    g_CtrlHeldTime[i][j] += dt;
                 } else {
-                    ovl0_D_800fda98[i][j] = 0.0f;
+                    g_CtrlHeldTime[i][j] = 0.0f;
                 }
             }
         } else {
@@ -277,15 +277,15 @@ void Ctrl_Update(f32 dt) {
 }
 
 void Ctrl_LoadDefaultBindings(s32 arg0, s32 arg1) {
-    extern u16 ovl0_D_800fdb98[];
+    extern u16 g_CtrlKeyLatch_ovl0[];
 
     s32 i;
     u16 *src;
-    ovl0_D_800fdb98[arg0] = 0;
+    g_CtrlKeyLatch_ovl0[arg0] = 0;
     Ctrl_ResetDevice(arg0);
-    src = ovl0_D_800fb6c0[arg1];
+    src = g_CtrlDefaultBindings[arg1];
     for (i = 0; i < 18; i++) {
-        ovl0_D_800fda08[arg0][i] = src[i];
+        g_CtrlBindings[arg0][i] = src[i];
     }
 }
 
@@ -308,52 +308,52 @@ s32 Ctrl_ButtonBitIndex(u16 arg0) {
 }
 
 void Demo_UseHighRes(void) {
-    extern S_80121710 D_80121710;
+    extern S_80121710 g_GameInfo;
 
     s32 temp_v0;
 
-    if (D_80121710.f10 & 0x60) {
-        ovl0_D_800fd898 = D_80121710.f10;
-        if (D_80121710.f23 != 0) {
-            D_80121710.f10 |= 1;
+    if (g_GameInfo.f10 & 0x60) {
+        g_DemoSavedFlags = g_GameInfo.f10;
+        if (g_GameInfo.f23 != 0) {
+            g_GameInfo.f10 |= 1;
         }
-        temp_v0 = D_80121710.f10 & 1;
-        D_801288d0 = temp_v0;
-        D_80128c2c = temp_v0;
+        temp_v0 = g_GameInfo.f10 & 1;
+        g_HudVariant = temp_v0;
+        g_OpkgType = temp_v0;
     }
 }
 
 void Demo_RestoreSettings(void) {
-    extern S_121710_u8 D_80121710;
+    extern S_121710_u8 g_GameInfo;
 
-    D_80121710.fC = ovl0_D_800fd894;
-    D_80121710.f10 = ovl0_D_800fd898;
-    D_80121710.f5 = ovl0_D_800fd89c;
-    D_80121710.f20[0] = ovl0_D_800fd8a0[0];
-    D_80121710.f20[1] = ovl0_D_800fd8a0[1];
-    D_80121710.f20[2] = ovl0_D_800fd8a0[2];
+    g_GameInfo.fC = g_DemoSavedCheatFlags;
+    g_GameInfo.f10 = g_DemoSavedFlags;
+    g_GameInfo.f5 = g_DemoSavedControlScheme;
+    g_GameInfo.f20[0] = g_DemoSavedVolume[0];
+    g_GameInfo.f20[1] = g_DemoSavedVolume[1];
+    g_GameInfo.f20[2] = g_DemoSavedVolume[2];
     audio_options_apply();
 }
 
 void Demo_Start(s32 arg0) {
-    extern void *ovl0_D_800fd890;
-    extern S_121710_u9 D_80121710;
+    extern void *g_CurrentDemoData;
+    extern S_121710_u9 g_GameInfo;
 
     char buf[0x20];
-    sprintf(buf, s_ro_demo_fmt, ovl0_D_800fb6d4[arg0]);
-    ovl0_D_800fd890 = asset_load_file(buf);
+    sprintf(buf, s_ro_demo_fmt, g_DemoNames[arg0]);
+    g_CurrentDemoData = asset_load_file(buf);
     Demo_SaveSettings();
-    D_80121710.f10 |= 0x20;
+    g_GameInfo.f10 |= 0x20;
 }
 
 f32 Demo_GetFrameTime(f32 arg0) {
-    extern s32 ovl0_D_800fd890;
+    extern s32 g_CurrentDemoData;
 
     f32 var_f0;
 
     var_f0 = arg0;
-    if (ovl0_D_800fb6d0 < 0x384) {
-        var_f0 = (*(f32 *)(((ovl0_D_800fb6d0 * 8) + ovl0_D_800fd890)));
+    if (g_DemoFrame < 0x384) {
+        var_f0 = (*(f32 *)(((g_DemoFrame * 8) + g_CurrentDemoData)));
     }
     return var_f0;
 }

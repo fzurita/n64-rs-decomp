@@ -145,15 +145,15 @@ typedef struct {
     u16 source_id;
 } HitMsg;
 
-extern s32 D_80121728;
-extern s32 ovl0_D_800fb588[];
-extern s32 ovl0_D_800fb590;
-extern u8 D_80121710;
-extern s32 ovl0_D_800fb580;
-extern s32 ovl0_D_800fe60c;
-extern PlayerEntry D_80128988[];
-extern PlayerView D_801298e8[];
-extern u16 D_8012a130[];
+extern s32 g_GameProgressFlags;
+extern s32 g_falcon_gun_locator_names[];
+extern s32 g_falcon_laser_params;
+extern u8 g_GameInfo;
+extern s32 g_falcon_trail_params;
+extern s32 g_LoopFlags;
+extern PlayerEntry g_Players[];
+extern PlayerView g_Viewports[];
+extern u16 g_ObjListIds[];
 
 extern void Craft_InitSpeed(void *);
 extern s32 Ctrl_ButtonBitIndex(u16);
@@ -209,20 +209,20 @@ extern void craft_contrail_reset(s32);
 void Falcon_FindNodes(CraftVars *cv, FalconVars *fv);
 
 void Falcon_Init(void *arg0, s32 arg1, s16 arg2) {
-    extern Bind24 ovl0_D_800fda08[];
-    extern s32 ovl0_D_800fda98[][16];
-    extern Craft2A0 D_8012898c[];
+    extern Bind24 g_CtrlBindings[];
+    extern s32 g_CtrlHeldTime[][16];
+    extern Craft2A0 g_PlayerCraftVars[];
 
     f32 var_f30;
     u8 *temp_s0;
 
-    temp_s0 = (u8 *)&D_8012898c[arg1];
+    temp_s0 = (u8 *)&g_PlayerCraftVars[arg1];
     *(s16 *)(temp_s0 + 0x180) = arg2;
     *(s32 *)arg0 = arg1;
     *(s16 *)(temp_s0 + 0xB4) = 5;
     Craft_InitSpeed(temp_s0);
     var_f30 = 400.0f;
-    if (D_80121728 & 0x40) {
+    if (g_GameProgressFlags & 0x40) {
         var_f30 = 40.0f;
     }
     *(f32 *)(temp_s0 + 0xC0) = var_f30;
@@ -263,40 +263,40 @@ void Falcon_Init(void *arg0, s32 arg1, s16 arg2) {
     *(s32 *)(temp_s0 + 0x170) = 0;
     *(f32 *)(temp_s0 + 0x174) = 0.1f;
     *(f32 *)(temp_s0 + 0x168) = 0.5f;
-    ovl0_D_800fda98[*(s32 *)arg0][Ctrl_ButtonBitIndex(ovl0_D_800fda08[*(s32 *)arg0].f18)] = 0;
+    g_CtrlHeldTime[*(s32 *)arg0][Ctrl_ButtonBitIndex(g_CtrlBindings[*(s32 *)arg0].f18)] = 0;
     Falcon_FindNodes(temp_s0, arg0);
 }
 
 void Falcon_Control(CtrlVars *arg0, f32 arg1) {
-    extern CraftSlot D_8012898c[];
-    extern PadState D_80121758[];
-    extern u16 ovl0_D_800fda08[][18];
-    extern f32 ovl0_D_800fda98[][16];
+    extern CraftSlot g_PlayerCraftVars[];
+    extern PadState g_PadStates[];
+    extern u16 g_CtrlBindings[][18];
+    extern f32 g_CtrlHeldTime[][16];
 
-    CraftSlot *cv = &D_8012898c[arg0->craft_idx];
+    CraftSlot *cv = &g_PlayerCraftVars[arg0->craft_idx];
     f32 cam_dist;
     f32 zoom;
 
-    if ((*(u16 *)((u8 *)D_8012898c + (u32)(cv->player * sizeof(CraftSlot)) + 0x180) & 1) != 0) {
+    if ((*(u16 *)((u8 *)g_PlayerCraftVars + (u32)(cv->player * sizeof(CraftSlot)) + 0x180) & 1) != 0) {
         f32 target = cv->target_speed;
         cam_dist = 0.65625f;
 
-        if (((D_80121758[arg0->craft_idx].buttons & ovl0_D_800fda08[arg0->craft_idx][9]) != 0) &&
-            ((D_80121758[arg0->craft_idx].buttons & ovl0_D_800fda08[arg0->craft_idx][12]) == 0)) {
+        if (((g_PadStates[arg0->craft_idx].buttons & g_CtrlBindings[arg0->craft_idx][9]) != 0) &&
+            ((g_PadStates[arg0->craft_idx].buttons & g_CtrlBindings[arg0->craft_idx][12]) == 0)) {
             target -= 0.09375f;
             cam_dist -= 0.65625f;
         }
         if (target < 2.25f * arg0->speed_scale) {
             target = 2.25f * arg0->speed_scale;
         }
-        target += ovl0_D_800fda98[arg0->craft_idx][Ctrl_ButtonBitIndex(ovl0_D_800fda08[arg0->craft_idx][12])] * 0.1875f;
+        target += g_CtrlHeldTime[arg0->craft_idx][Ctrl_ButtonBitIndex(g_CtrlBindings[arg0->craft_idx][12])] * 0.1875f;
         {
-            f32 unused = ovl0_D_800fda98[arg0->craft_idx][Ctrl_ButtonBitIndex(ovl0_D_800fda08[arg0->craft_idx][12])];
+            f32 unused = g_CtrlHeldTime[arg0->craft_idx][Ctrl_ButtonBitIndex(g_CtrlBindings[arg0->craft_idx][12])];
             if (unused > 1.0f) {
                 unused = 1.0f;
             }
         }
-        if ((D_80121758[arg0->craft_idx].buttons & ovl0_D_800fda08[arg0->craft_idx][12]) != 0) {
+        if ((g_PadStates[arg0->craft_idx].buttons & g_CtrlBindings[arg0->craft_idx][12]) != 0) {
             if (craft_contrail_get_prev_trigger(0) == 0) {
                 craft_contrail_set_trigger(0, 1, 0.0f);
             }
@@ -304,8 +304,8 @@ void Falcon_Control(CtrlVars *arg0, f32 arg1) {
             craft_contrail_set_trigger(0, 1, 0.5f);
         }
 
-        if (((D_80121758[arg0->craft_idx].buttons & ovl0_D_800fda08[arg0->craft_idx][9]) == 0) &&
-            ((D_80121758[arg0->craft_idx].buttons & ovl0_D_800fda08[arg0->craft_idx][12]) == 0) &&
+        if (((g_PadStates[arg0->craft_idx].buttons & g_CtrlBindings[arg0->craft_idx][9]) == 0) &&
+            ((g_PadStates[arg0->craft_idx].buttons & g_CtrlBindings[arg0->craft_idx][12]) == 0) &&
             (cv->speed < 3.0f)) {
             target += 0.09375f;
             if (target > 3.0f * arg0->speed_scale) {
@@ -337,24 +337,24 @@ void Falcon_Control(CtrlVars *arg0, f32 arg1) {
     Craft_Fly(cv, arg1);
     zoom = (cv->speed - 2.25f * arg0->speed_scale) / (3.375f * arg0->speed_scale) + 1.0f;
     cam_dist = 0.65625f;
-    Camera_UpdateCraft(arg0->craft_idx, cam_dist, cam_dist, D_8012898c[arg0->craft_idx].orient, zoom, arg1);
+    Camera_UpdateCraft(arg0->craft_idx, cam_dist, cam_dist, g_PlayerCraftVars[arg0->craft_idx].orient, zoom, arg1);
 }
 
 static const char s_ro_cd[] = "c_d";
 static const char s_ro_ab[] = "a_b";
 
 void Falcon_FireLasers(s32 *arg0, u8 arg1) {
-    extern Craft2A0 D_8012898c[];
+    extern Craft2A0 g_PlayerCraftVars[];
 
     u8 sp28[0x30];
     u8 sp58[0x30];
-    u8 *craft = (u8 *)&D_8012898c[*arg0];
-    hob_inst_get_hardpoint(*(s32 *)craft, ovl0_D_800fb588[arg1], 0, sp28, sp58, 0);
-    weapon_fire_projectile(0, *(u16 *)(craft + 0xB6), sp28, &ovl0_D_800fb590, 1, 12.5f, *(f32 *)(craft + 0x16C));
-    hob_inst_get_hardpoint(*(s32 *)craft, ovl0_D_800fb588[arg1], 1, sp28, sp58, 1);
-    weapon_fire_projectile(0, *(u16 *)(craft + 0xB6), sp28, &ovl0_D_800fb590, 1, 12.5f, *(f32 *)(craft + 0x16C));
+    u8 *craft = (u8 *)&g_PlayerCraftVars[*arg0];
+    hob_inst_get_hardpoint(*(s32 *)craft, g_falcon_gun_locator_names[arg1], 0, sp28, sp58, 0);
+    weapon_fire_projectile(0, *(u16 *)(craft + 0xB6), sp28, &g_falcon_laser_params, 1, 12.5f, *(f32 *)(craft + 0x16C));
+    hob_inst_get_hardpoint(*(s32 *)craft, g_falcon_gun_locator_names[arg1], 1, sp28, sp58, 1);
+    weapon_fire_projectile(0, *(u16 *)(craft + 0xB6), sp28, &g_falcon_laser_params, 1, 12.5f, *(f32 *)(craft + 0x16C));
     sndAddEmitter(0, sp28, craft + 0x28, 20.0f, 0.2f, 0, 0x2E, 0x6E, 0x3C);
-    Craft_SayOnce((D_80121710 != 0xF) ? 0x133 : 0x28C, 9);
+    Craft_SayOnce((g_GameInfo != 0xF) ? 0x133 : 0x28C, 9);
 }
 
 static __inline__ void init_turret(Mat3x4 *out, ModelNode *node, ModelNode *root) {
@@ -510,9 +510,9 @@ void Falcon_AimTurrets(CraftObj *arg0, FalconData *arg1, f32 arg2) {
 }
 
 void Falcon_Update(s32 *arg0, f32 arg1) {
-    extern Bind24_u5 ovl0_D_800fda08[];
-    extern Pad6 D_80121758[];
-    extern Craft2A0 D_8012898c[];
+    extern Bind24_u5 g_CtrlBindings[];
+    extern Pad6 g_PadStates[];
+    extern Craft2A0 g_PlayerCraftVars[];
 
     u16 sp20;
     f32 temp_f2;
@@ -523,23 +523,23 @@ void Falcon_Update(s32 *arg0, f32 arg1) {
     u8 *temp_s1;
 
     temp_a1 = *arg0;
-    temp_s0 = (u8 *)&D_8012898c[temp_a1];
-    if ((*(u16 *)((u8 *)&D_8012898c[*(s32 *)(temp_s0 + 0xB8)] + 0x180)) & 1) {
+    temp_s0 = (u8 *)&g_PlayerCraftVars[temp_a1];
+    if ((*(u16 *)((u8 *)&g_PlayerCraftVars[*(s32 *)(temp_s0 + 0xB8)] + 0x180)) & 1) {
         temp_f2 = *(f32 *)(temp_s0 + 0x160);
         if (temp_f2 > 0.0f) {
             *(f32 *)(temp_s0 + 0x160) = temp_f2 - arg1;
-        } else if (D_80121758[temp_a1].f0 & ovl0_D_800fda08[temp_a1].f1A) {
+        } else if (g_PadStates[temp_a1].f0 & g_CtrlBindings[temp_a1].f1A) {
             *(f32 *)(temp_s0 + 0x160) = temp_f2 + *(f32 *)(temp_s0 + 0x164);
             Falcon_FireLasers(arg0, *(u8 *)(temp_s0 + 0x159));
             *(u16 *)(temp_s0 + 0x158) ^= 1;
         }
         temp_s1 = temp_s0 + 4;
         temp_a0 = *arg0;
-        if (hud_target_update(0, arg1, temp_s1, *(s32 *)temp_s0, ((u8)D_80121758[temp_a0].f0) & ovl0_D_800fda08[temp_a0].f1D, &sp20, *(u16 *)(temp_s0 + 0xB6)) & 0xFF) {
+        if (hud_target_update(0, arg1, temp_s1, *(s32 *)temp_s0, ((u8)g_PadStates[temp_a0].f0) & g_CtrlBindings[temp_a0].f1D, &sp20, *(u16 *)(temp_s0 + 0xB6)) & 0xFF) {
             hud_target_fire(0, *(u16 *)(temp_s0 + 0xB6), temp_s1, *(s32 *)temp_s0, *(s32 *)(temp_s0 + 0x178), *(u16 *)(temp_s0 + 0x158), sp20);
         }
         temp_a0_2 = *arg0;
-        if (D_80121758[temp_a0_2].f0 & ovl0_D_800fda08[temp_a0_2].f1E) {
+        if (g_PadStates[temp_a0_2].f0 & g_CtrlBindings[temp_a0_2].f1E) {
             *(u16 *)(temp_s0 + 0x158) = 0;
             *(s32 *)(temp_s0 + 0x15C) = (*(s32 *)(temp_s0 + 0x15C) + 1) & 3;
         }
@@ -552,7 +552,7 @@ s32 Falcon_Handler(GameObj *arg0, u16 arg1, void *arg2) {
     s32 *vars = arg0->vars;
     CraftSlot_u6 *cv;
 
-    if (arg1 != 2 && (ovl0_D_800fe60c & 4) != 0) {
+    if (arg1 != 2 && (g_LoopFlags & 4) != 0) {
         return 1;
     }
     switch (arg1) {
@@ -563,13 +563,13 @@ s32 Falcon_Handler(GameObj *arg0, u16 arg1, void *arg2) {
 
             vars = (s32 *)heap_alloc(0xC4, 0);
             arg0->vars = vars;
-            cv = &D_80128988[(s32)params[0]].craft;
+            cv = &g_Players[(s32)params[0]].craft;
             cv->inst = hob_inst_create("falcon");
             cv->obj_id = arg0->id;
             arg0->inst = cv->inst;
             arg0->frame = cv->body;
             if (params[0] >= 0.0f) {
-                D_80128988[(s32)params[0]].player_obj_id = arg0->id;
+                g_Players[(s32)params[0]].player_obj_id = arg0->id;
                 cv->player = (s32)params[0];
                 status = 1;
             } else {
@@ -578,9 +578,9 @@ s32 Falcon_Handler(GameObj *arg0, u16 arg1, void *arg2) {
             Craft_PlaceAtStart(cv, NULL);
             Falcon_Init(vars, (s32)params[0], status);
             cv->secondary_type = hud_target_craft_state(0);
-            Trails_Create(cv, 0, &ovl0_D_800fb580);
-            actor_list_add(D_8012a130[1], arg0);
-            actor_list_add(D_8012a130[14], arg0);
+            Trails_Create(cv, 0, &g_falcon_trail_params);
+            actor_list_add(g_ObjListIds[1], arg0);
+            actor_list_add(g_ObjListIds[14], arg0);
             cv->shadow = shadow_mesh_alloc(0.6125f, 0.6125f, 5);
             sound_params[0] = arg0->id;
             sound_params[1] = cv->craft_type;
@@ -589,7 +589,7 @@ s32 Falcon_Handler(GameObj *arg0, u16 arg1, void *arg2) {
             break;
         }
         case 12:
-            cv = &D_80128988[*vars].craft;
+            cv = &g_Players[*vars].craft;
             cv->invuln_timer = 2.0f;
             cv->status_flags = (cv->status_flags & ~0x20) | 0x40;
             Craft_PlaceAtStart(cv, cv->body);
@@ -598,7 +598,7 @@ s32 Falcon_Handler(GameObj *arg0, u16 arg1, void *arg2) {
             craft_contrail_reset(0);
             break;
         case 2:
-            cv = &D_80128988[*vars].craft;
+            cv = &g_Players[*vars].craft;
             Craft_FreeAttached(cv);
             Craft_StopForceEffects(cv);
             heap_free(cv->shadow);
@@ -612,7 +612,7 @@ s32 Falcon_Handler(GameObj *arg0, u16 arg1, void *arg2) {
             break;
         case 5: {
             HitMsg *hit = (HitMsg *)arg2;
-            Craft_OnHit(&D_80128988[*vars].craft, hit);
+            Craft_OnHit(&g_Players[*vars].craft, hit);
             if (hit->source_id != 0xFFFF) {
                 actor_destroy(hit->source_id);
             }
@@ -620,10 +620,10 @@ s32 Falcon_Handler(GameObj *arg0, u16 arg1, void *arg2) {
         }
         case 4: {
             DrawArgs *da = (DrawArgs *)arg2;
-            cv = &D_80128988[*vars].craft;
+            cv = &g_Players[*vars].craft;
             hob_inst_release_slot(cv->inst);
             if ((cv->status_flags & 0x100) == 0) {
-                if (D_801298e8[cv->player].cam->mode != 3) {
+                if (g_Viewports[cv->player].cam->mode != 3) {
                     Model_Draw(da->view, cv->inst, cv->body, 1.0f);
                     if ((cv->status_flags & 0x80) == 0) {
                         shadow_mesh_submit(da->draw_list, da->view, cv->body, cv->shadow);

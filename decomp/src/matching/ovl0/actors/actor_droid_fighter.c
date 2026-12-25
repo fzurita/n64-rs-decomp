@@ -329,22 +329,22 @@ typedef struct {
     Mat3x4_u9 view;
 } ActiveCam;
 
-extern char *ovl0_D_800fc24c[];
-extern s32 D_801288b4;
-extern s32 ovl0_D_800fc214;
-extern Vec3f ovl0_D_800fc208;
-extern u16 D_8012a152;
-extern u8 D_80121733;
-extern s32 D_80121740;
-extern u8 *D_801217d8;
-extern u8 D_8012a490[];
-extern u8 D_8012a4f0[];
-extern u16 D_8012a130[];
-extern ActiveCam *D_801298ec;
-extern f32 ovl0_D_800fc200;
-extern f32 ovl0_D_800fc204;
-extern u8 ovl0_D_800fc244[];
-extern s32 ovl0_D_800fe5d0;
+extern char *g_atat_tow_corner_locators[];
+extern s32 g_Difficulty;
+extern s32 g_atat_shot_spread;
+extern Vec3f g_atat_forward;
+extern u16 g_ObjListTroopers;
+extern u8 g_ExpansionPakPresent;
+extern s32 g_CurrentLevelId;
+extern u8 *g_ParticleSprites;
+extern u8 g_dust_ramp_secondary[];
+extern u8 g_dust_ramp_primary[];
+extern u16 g_ObjListIds[];
+extern ActiveCam *g_ViewCamera;
+extern f32 g_atat_lod_dist;
+extern f32 g_atat_lod_dist_single;
+extern u8 g_atat_walk_sfx_kinds[];
+extern s32 g_LoopEvents;
 
 extern u16 Player_GetObjId(s32);
 extern Vec3f *Obj_GetFrame(u16);
@@ -450,7 +450,7 @@ u16 TowCable_FindNearestLeg(f32 max_dist, f32 *out_dist, ObjFrame *out_frames, s
     extern u16 actor_list_iter_begin(u16, void *);
     extern void hob_inst_get_hardpoint(void *, char *, s32, ObjFrame *, void *, s32);
     extern u16 List_Next(void *);
-    extern u16 D_8012a150;
+    extern u16 g_ObjListTowable;
 
     u8 iter[8];
     ObjFrame frame;
@@ -464,7 +464,7 @@ u16 TowCable_FindNearestLeg(f32 max_dist, f32 *out_dist, ObjFrame *out_frames, s
     best_id = 0xFFFF;
     *out_dist = 1000000.0f;
 
-    id = actor_list_iter_begin(D_8012a150, iter);
+    id = actor_list_iter_begin(g_ObjListTowable, iter);
     while (id != 0xFFFF) {
         Vec3f *pos = Obj_GetFrame(id);
         diff.x = player_pos->x - pos->x;
@@ -473,9 +473,9 @@ u16 TowCable_FindNearestLeg(f32 max_dist, f32 *out_dist, ObjFrame *out_frames, s
         if (!(vec3_length(&diff) > max_dist)) {
             GameObj *obj = Obj_Get(id);
             s32 idx = 0;
-            while (ovl0_D_800fc24c[idx] != NULL) {
+            while (g_atat_tow_corner_locators[idx] != NULL) {
                 f32 d;
-                hob_inst_get_hardpoint(obj->model, ovl0_D_800fc24c[idx], 0, &frame, NULL, 0);
+                hob_inst_get_hardpoint(obj->model, g_atat_tow_corner_locators[idx], 0, &frame, NULL, 0);
                 diff.x = player_pos->x - frame.pos.x;
                 diff.y = player_pos->y - frame.pos.y;
                 diff.z = player_pos->z - frame.pos.z;
@@ -502,7 +502,7 @@ u16 TowCable_FindNearestLeg(f32 max_dist, f32 *out_dist, ObjFrame *out_frames, s
             if ((idx & 3) == 0) {
                 idx = base;
             }
-            hob_inst_get_hardpoint(best_obj->model, ovl0_D_800fc24c[idx], 0, &out_frames[i], NULL, 0);
+            hob_inst_get_hardpoint(best_obj->model, g_atat_tow_corner_locators[idx], 0, &out_frames[i], NULL, 0);
         }
     }
     return best_id;
@@ -517,12 +517,12 @@ void Atat_OnAiReset(void *arg0) {
         u8 *p = *(u8 **)(temp_s1 + 0x34);
         if (*(s32 *)(p + 0x4C) >= 0) {
             *(s8 *)(temp_s1 + 0xE6) = 0;
-            *(f32 *)(temp_s1 + 0xF8) = *(f32 *)(*(u8 **)(temp_s1 + 0x34) + D_801288b4 * 4 + 0xB8) * 3.0f;
+            *(f32 *)(temp_s1 + 0xF8) = *(f32 *)(*(u8 **)(temp_s1 + 0x34) + g_Difficulty * 4 + 0xB8) * 3.0f;
             ai_target_cone_init(*(s32 *)(temp_s1 + 0x38),
-                *(s32 *)(p + D_801288b4 * 4 + 0xB0),
-                *(s32 *)(p + D_801288b4 * 4 + 0xB4),
-                *(s32 *)(p + D_801288b4 * 4 + 0xBC),
-                *(f32 *)(p + D_801288b4 * 4 + 0xC0));
+                *(s32 *)(p + g_Difficulty * 4 + 0xB0),
+                *(s32 *)(p + g_Difficulty * 4 + 0xB4),
+                *(s32 *)(p + g_Difficulty * 4 + 0xBC),
+                *(f32 *)(p + g_Difficulty * 4 + 0xC0));
             ai_set_weapon_slot(*(s32 *)(temp_s1 + 0x38),
                 *(s32 *)(p + 0xC4), *(s32 *)(p + 0xC8), *(s32 *)(p + 0xCC),
                 *(f32 *)(p + 0xD0), (void *)&Atat_AimGun, 0, 10.0f, 15.0f, 0.0f);
@@ -554,7 +554,7 @@ Mat3x4 mat;
         msg.f2 = ai_get_target_id(obj->unk38);
         msg.fC = 5.0f;
         msg.f10 = 10.0f;
-        actor_send_msg(ai_fire_projectile(obj->unk38, 5, &mat, &ovl0_D_800fc214, 1, 10.0f, -1.0f), 10, &msg);
+        actor_send_msg(ai_fire_projectile(obj->unk38, 5, &mat, &g_atat_shot_spread, 1, 10.0f, -1.0f), 10, &msg);
         sndAddEmitter(NULL, obj, obj->vel, 20.0f, 0.4f, 0, 12, 120, 40);
     }
     return 0;
@@ -610,7 +610,7 @@ void Atat_UpdateMove(AtAtTurret *arg0, f32 arg1) {
         hal_VecNormalizeTo(&dir, &cur);
         sincos_rotate_buffer_apply(&mat, arg0->pitch);
         rot_matrix_angle_neg_call(&mat, arg0->yaw);
-        hal_MtxTransformPoint(&mat, &ovl0_D_800fc208, &cur);
+        hal_MtxTransformPoint(&mat, &g_atat_forward, &cur);
         ang = math_acos_via_asin_complement(three_component_dot_product(&cur, &dir)) * 57.29578f;
         if (ang > 0.001f) {
             Vec3f tmp;
@@ -635,12 +635,12 @@ void Atat_UpdateMove(AtAtTurret *arg0, f32 arg1) {
             tmp.x = dir.x;
             tmp.y = 0.0f;
             tmp.z = dir.z;
-            yaw = signed_angle(&ovl0_D_800fc208, &tmp);
+            yaw = signed_angle(&g_atat_forward, &tmp);
             rot_matrix_angle_fill_b(&mat, -yaw);
             hal_MtxTransformPoint(&mat, &dir, &tmp);
             tmp.x = 0.0f;
             arg0->yaw = yaw;
-            pitch = math_acos_via_asin_complement(three_component_dot_product(&ovl0_D_800fc208, &tmp) / (vec3_length(&ovl0_D_800fc208) * vec3_length(&tmp))) * 57.29578f;
+            pitch = math_acos_via_asin_complement(three_component_dot_product(&g_atat_forward, &tmp) / (vec3_length(&g_atat_forward) * vec3_length(&tmp))) * 57.29578f;
             if (!(tmp.y <= 0.0f)) {
                 pitch = -pitch;
             }
@@ -672,8 +672,8 @@ void Atat_UpdateMove(AtAtTurret *arg0, f32 arg1) {
 
         sincos_rotate_buffer_apply(&m2, arg0->pitch);
         rot_matrix_angle_neg_call(&m2, arg0->yaw);
-        hal_MtxTransformPoint(&m2, &ovl0_D_800fc208, &cur2);
-        ang = math_acos_via_asin_complement(three_component_dot_product(&ovl0_D_800fc208, &cur2)) * 57.29578f;
+        hal_MtxTransformPoint(&m2, &g_atat_forward, &cur2);
+        ang = math_acos_via_asin_complement(three_component_dot_product(&g_atat_forward, &cur2)) * 57.29578f;
         if (ang > 0.001f) {
             Vec3f tmp2;
             Quat q2;
@@ -690,19 +690,19 @@ void Atat_UpdateMove(AtAtTurret *arg0, f32 arg1) {
             if (ang > max_ang) {
                 ang = max_ang;
             }
-            hal_VecCross(&tmp2, &cur2, &ovl0_D_800fc208);
+            hal_VecCross(&tmp2, &cur2, &g_atat_forward);
             hal_VecNormalize(&tmp2);
             quat_from_unit_axis_angle(&q2, &tmp2, ang);
             quat_rotate_vector(&q2, &cur2, &dir2);
             tmp2.x = dir2.x;
             tmp2.y = 0.0f;
             tmp2.z = dir2.z;
-            yaw = signed_angle(&ovl0_D_800fc208, &tmp2);
+            yaw = signed_angle(&g_atat_forward, &tmp2);
             rot_matrix_angle_fill_b(&m2, -yaw);
             hal_MtxTransformPoint(&m2, &dir2, &tmp2);
             tmp2.x = 0.0f;
             arg0->yaw = yaw;
-            pitch = math_acos_via_asin_complement(three_component_dot_product(&ovl0_D_800fc208, &tmp2) / (vec3_length(&ovl0_D_800fc208) * vec3_length(&tmp2))) * 57.29578f;
+            pitch = math_acos_via_asin_complement(three_component_dot_product(&g_atat_forward, &tmp2) / (vec3_length(&g_atat_forward) * vec3_length(&tmp2))) * 57.29578f;
             if (!(tmp2.y <= 0.0f)) {
                 pitch = -pitch;
             }
@@ -723,7 +723,7 @@ void Atat_SwitchAnim(ArgBE2 *arg0) {
     extern s32 asys_DisableTrack();
     extern s32 asys_SetLength(s32, f32);
     extern s32 sndAddEmitter(s32, void *, void *, f32, f32, s32, s32, s32, s32);
-    extern f32 ovl0_D_800fc220[1];
+    extern f32 g_atat_walk_sfx_times[1];
 
     f32 temp_f2;
     f32 temp_f2_2;
@@ -752,7 +752,7 @@ void Atat_SwitchAnim(ArgBE2 *arg0) {
         if (temp_f2_2 > 1.0f) {
             arg0->fE7 = 0;
             arg0->fF0 = arg0->f80;
-            arg0->fF4 = ovl0_D_800fc220[0];
+            arg0->fF4 = g_atat_walk_sfx_times[0];
         }
     }
     arg0->f90 = 0;
@@ -781,7 +781,7 @@ void Atat_StompNearby(ObjBE43C *arg0) {
     name[2] = arg0->unk6E + '1';
     name[3] = '\0';
     hob_inst_get_hardpoint(arg0->model, name, 0, &mat, 0, 0);
-    for (id = actor_list_iter_begin(D_8012a152, &iter); id != 0xFFFF; id = List_Next(&iter)) {
+    for (id = actor_list_iter_begin(g_ObjListTroopers, &iter); id != 0xFFFF; id = List_Next(&iter)) {
         pos = Obj_GetFrame(id);
         diff.y = pos->y - mat.pos.y;
         if (diff.y < 0.05f) {
@@ -819,14 +819,14 @@ Vec3f p;
         ion_spark_spawn(&center, arg0->radius * 4.0f);
         Shockwave_Spawn(arg0);
         sndAddEmitter(NULL, arg0, &arg0->vel, 24.0f, 0.6f, 0, 0x20, 0x7D, 0x50);
-        if (D_80121733 != 0) {
+        if (g_ExpansionPakPresent != 0) {
             count = 0x50;
         do_fx:
             shockwave_spawn(0x8002, &center, NULL, NULL, sz * 2.2f, sz * 3.5f, 1.0f, 1.0f);
             shockwave_spawn(0x8003, &center, NULL, NULL, sz * 2.0f, sz * 3.3f, 1.0f, 0.9f);
             shockwave_spawn(1, &center, NULL, &color, sz, sz * 4.9f, 1.5f, 2.0f);
         } else {
-            switch (D_80121740) {
+            switch (g_CurrentLevelId) {
             case 3:
             case 6:
             case 9:
@@ -887,7 +887,7 @@ Vec3f p;
 }
 
 void Atpt_SpawnEffects(Vec3f *pos) {
-    extern u8 D_80128c28[];
+    extern u8 g_HeightCache[];
 
     FxDesc fx;
     f32 s = 1.5f;
@@ -916,9 +916,9 @@ void Atpt_SpawnEffects(Vec3f *pos) {
     fx.f54 = 0.8f;
     fx.f58 = 1.0f;
     fx.f5C = 0.0f;
-    fx.f64 = D_801217d8 + 0x1C;
+    fx.f64 = g_ParticleSprites + 0x1C;
     fx.f6C = 1;
-    fx.f68 = (World_GetSurfaceType(pos->x, pos->z, D_80128c28) == 0) ? D_8012a4f0 : D_8012a490;
+    fx.f68 = (World_GetSurfaceType(pos->x, pos->z, g_HeightCache) == 0) ? g_dust_ramp_primary : g_dust_ramp_secondary;
     fx.f6D = 0x10;
     fx.f70 = (u32)(s * 256.0f);
     fx.f72 = (u32)(s2 * 256.0f);
@@ -930,7 +930,7 @@ void Atpt_SpawnEffects(Vec3f *pos) {
 
 void Atat_SpawnEffects_B(ArgBE *arg0) {
     extern s32 hob_inst_get_hardpoint();
-extern s32 D_80128c28;
+extern s32 g_HeightCache;
 
     f32 sp18[3];
     f32 sp28[3];
@@ -956,22 +956,22 @@ extern s32 D_80128c28;
         temp_f14 = sp18[2] + (sp38[2] * 0.5f * temp_f20);
         sp48[0] = temp_f12;
         sp48[2] = temp_f14;
-        sp48[1] = World_GetHeight(temp_f12, temp_f14, &D_80128c28, 0);
+        sp48[1] = World_GetHeight(temp_f12, temp_f14, &g_HeightCache, 0);
         Atpt_SpawnEffects(sp48);
         temp_f12_2 = sp18[0] + sp28[0] + (sp38[0] * 0.5f * temp_f20);
         var_s0 += 1;
         temp_f14_2 = sp18[2] + sp28[2] + (sp38[2] * 0.5f * temp_f20);
         sp48[0] = temp_f12_2;
         sp48[2] = temp_f14_2;
-        sp48[1] = World_GetHeight(temp_f12_2, temp_f14_2, &D_80128c28, 0);
+        sp48[1] = World_GetHeight(temp_f12_2, temp_f14_2, &g_HeightCache, 0);
         Atpt_SpawnEffects(sp48);
     } while (var_s0 < 3);
 }
 
 s32 Atat_Handler(Obj *obj, u16 msg, void *data) {
-    extern u16 D_8012a150[];
-    extern u8 D_80128c28[];
-    extern f32 ovl0_D_800fc220[];
+    extern u16 g_ObjListTowable[];
+    extern u8 g_HeightCache[];
+    extern f32 g_atat_walk_sfx_times[];
 extern s16 Rand_Next(void);
     extern void rot_matrix_angle_neg_call(Mat3x4_u9 *, f32);
     extern void rot_matrix_angle_fill_b(Mat3x4_u9 *, f32);
@@ -1047,9 +1047,9 @@ extern s16 Rand_Next(void);
                 atat->body.pos.z = 0.0f;
             }
         }
-        health = ((AtatActor *)((D_801288b4 * 4) + (u8 *)atat->l3dParam))->health[0];
+        health = ((AtatActor *)((g_Difficulty * 4) + (u8 *)atat->l3dParam))->health[0];
         atat->inst = hob_inst_create("atat");
-        atat->inst->lodDist = &ovl0_D_800fc200;
+        atat->inst->lodDist = &g_atat_lod_dist;
         pose_set_euler(&atat->body, a->euler.x, a->euler.y, a->euler.z);
         atat->body.vel.x = atat->body.vel.y = atat->body.vel.z = 0.0f;
         inv = 1.0f / atat->inst->def->radius;
@@ -1062,12 +1062,12 @@ extern s16 Rand_Next(void);
         obj->frame = &atat->body;
         obj->model = atat->inst;
         if (health > 0) {
-            atat->objNode = actor_list_add(D_8012a130[14], obj);
+            atat->objNode = actor_list_add(g_ObjListIds[14], obj);
             atat->tnodeNeck = hob_inst_find_node_by_name(atat->inst, "joint_4", &atat->neckInfo);
             atat->tnodeHead = hob_inst_find_node_by_name(atat->inst, "head", &atat->headInfo);
-            atat->sideNode = actor_list_add(D_8012a130[a->side == 1 ? 7 : 9], obj);
+            atat->sideNode = actor_list_add(g_ObjListIds[a->side == 1 ? 7 : 9], obj);
             if (a->inRadar != 0) {
-                atat->radarNode = actor_list_add(D_8012a130[a->side == 1 ? 13 : 12], obj);
+                atat->radarNode = actor_list_add(g_ObjListIds[a->side == 1 ? 13 : 12], obj);
             } else {
                 atat->radarNode = 0xFFFF;
             }
@@ -1083,13 +1083,13 @@ extern s16 Rand_Next(void);
                 atat->headTarget = 0xFFFF;
             }
             if (!(atat->l3dParam->saved & 0xC0000000)) {
-                atat->targetNode = actor_list_add(D_8012a130[a->side == 1 ? 23 : 22], obj);
+                atat->targetNode = actor_list_add(g_ObjListIds[a->side == 1 ? 23 : 22], obj);
             } else {
                 atat->targetNode = 0xFFFF;
             }
         } else {
-            atat->objNode = actor_list_add(D_8012a130[14], obj);
-            actor_list_add(D_8012a130[10], obj);
+            atat->objNode = actor_list_add(g_ObjListIds[14], obj);
+            actor_list_add(g_ObjListIds[10], obj);
             atat->tnodeNeck = hob_inst_find_node_by_name(atat->inst, "joint_4", &atat->neckInfo);
             atat->tnodeHead = hob_inst_find_node_by_name(atat->inst, "head", &atat->headInfo);
             atat->bodyTarget = 0xFFFF;
@@ -1127,15 +1127,15 @@ extern s16 Rand_Next(void);
             atat->clip = 0;
             atat->soundPhase = 0.0f;
             atat->stride = 0.0379575f / atat->scale;
-            atat->nextSound = ovl0_D_800fc220[0];
+            atat->nextSound = g_atat_walk_sfx_times[0];
             atat->soundIndex = 0;
             atat->phase = fabsf(((f32)(Rand_Next() & 0x7F) - 64.0f) * 0.015625f);
-            atat->walkerNode = actor_list_add(D_8012a150[0], obj);
+            atat->walkerNode = actor_list_add(g_ObjListTowable[0], obj);
         } else {
             atat->clip = 1;
             atat->stride = 0.101220004f / atat->scale;
             atat->soundPhase = 2.0f;
-            atat->nextSound = ovl0_D_800fc220[0];
+            atat->nextSound = g_atat_walk_sfx_times[0];
             atat->soundIndex = 0;
             atat->phase = 1.0f;
             atat->inst->flags |= 0x40;
@@ -1215,13 +1215,13 @@ extern s16 Rand_Next(void);
                     }
                 }
                 if (atat->clip == 0) {
-                    const f32 *times = ovl0_D_800fc220;
-                    const u8 *kinds = ovl0_D_800fc244;
+                    const f32 *times = g_atat_walk_sfx_times;
+                    const u8 *kinds = g_atat_walk_sfx_kinds;
                     atat->soundPhase += dt / atat->clipLength;
                     if (atat->soundPhase > 1.0f) {
                         atat->soundIndex = 0;
                         atat->soundPhase = atat->phase;
-                        atat->nextSound = ovl0_D_800fc220[0];
+                        atat->nextSound = g_atat_walk_sfx_times[0];
                     } else if (atat->nextSound <= atat->soundPhase) {
                         if (kinds[atat->soundIndex++] == 0) {
                             sndAddEmitter(0, atat, &atat->body.vel, 24.0f, 0.5f, 0, 7, 0x7F, 0x5A);
@@ -1282,7 +1282,7 @@ extern s16 Rand_Next(void);
                 s32 health;
                 f32 fraction;
                 if (atat->scriptKill != 0) {
-                    ovl0_D_800fe5d0 |= 0x80;
+                    g_LoopEvents |= 0x80;
                 }
                 atat->phase = 1.0f;
                 atat->state = 3;
@@ -1294,7 +1294,7 @@ extern s16 Rand_Next(void);
                     ai_sub_hp(atat->ai, health + 10);
                     Atat_SpawnEffects_A(atat, 0);
                     atat->state = 5;
-                    ovl0_D_800fe5d0 &= ~0x80;
+                    g_LoopEvents &= ~0x80;
                     atat->blowTimer = 1.0f;
                     atat->destroyed = 1;
                     return 1;
@@ -1321,7 +1321,7 @@ extern s16 Rand_Next(void);
         case 5:
             atat->blowTimer -= dt;
             if (atat->blowTimer <= 0.0f) {
-                ovl0_D_800fe5d0 |= 0x80;
+                g_LoopEvents |= 0x80;
                 atat->destroyed = 1;
                 actor_destroy(obj->id);
             }
@@ -1334,7 +1334,7 @@ extern s16 Rand_Next(void);
             atat->lodTimer -= dt;
             if (atat->lodTimer <= 0.0f) {
                 atat->lodTimer = 0.0f;
-                atat->inst->lodDist = &ovl0_D_800fc200;
+                atat->inst->lodDist = &g_atat_lod_dist;
             }
         }
         if (atat->l3dParam->removeFar == 0 || level_obj_in_despawn_range(atat) != 0) {
@@ -1362,14 +1362,14 @@ extern s16 Rand_Next(void);
                 stk.c4.target.x = atat->body.pos.x;
                 stk.c4.target.y = atat->body.pos.y - atat->scale * 80.0f;
                 stk.c4.target.z = atat->body.pos.z;
-                m = &D_801298ec->view;
+                m = &g_ViewCamera->view;
                 stk.c4.from.x = m->m[2][1];
                 stk.c4.from.y = m->m[2][2];
                 stk.c4.from.z = m->m[2][3];
                 stk.c4.delta.x = stk.c4.target.x - stk.c4.from.x;
                 stk.c4.delta.y = stk.c4.target.y - stk.c4.from.y;
                 stk.c4.delta.z = stk.c4.target.z - stk.c4.from.z;
-                if (World_LineOfSight(&stk.c4.from, &stk.c4.delta, D_80128c28, 0) == 0) {
+                if (World_LineOfSight(&stk.c4.from, &stk.c4.delta, g_HeightCache, 0) == 0) {
                     asys_Apply(atat->animObj);
                 }
                 m = &atat->tnodeNeck->local;
@@ -1494,7 +1494,7 @@ extern s16 Rand_Next(void);
         case 12:
             atat->savedSpeed = ai_path_get_speed(atat->ai);
             ai_path_set_speed(atat->ai, 0.0f, 0.0f, 0.0f, 0);
-            atat->inst->lodDist = &ovl0_D_800fc204;
+            atat->inst->lodDist = &g_atat_lod_dist_single;
             atat->lodTimer = 0.0f;
             break;
         case 13:
@@ -1518,13 +1518,13 @@ extern s16 Rand_Next(void);
         case 8:
             if (ai_get_hp(atat->ai) > 0) {
                 actor_list_remove(atat->targetNode, obj);
-                atat->targetNode = actor_list_add(D_8012a130[note->u.side == 1 ? 23 : 22], obj);
+                atat->targetNode = actor_list_add(g_ObjListIds[note->u.side == 1 ? 23 : 22], obj);
                 actor_list_remove(atat->sideNode, obj);
-                atat->sideNode = actor_list_add(D_8012a130[note->u.side == 1 ? 7 : 9], obj);
+                atat->sideNode = actor_list_add(g_ObjListIds[note->u.side == 1 ? 7 : 9], obj);
                 if (atat->radarNode != 0xFFFF) {
                     actor_list_remove(atat->radarNode, obj);
                     if (atat->l3dParam->inRadar != 0) {
-                        atat->radarNode = actor_list_add(D_8012a130[note->u.side == 1 ? 13 : 12], obj);
+                        atat->radarNode = actor_list_add(g_ObjListIds[note->u.side == 1 ? 13 : 12], obj);
                     }
                 }
                 Ai_SetMode(atat->ai, note->u.side);

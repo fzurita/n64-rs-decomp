@@ -13,7 +13,7 @@ typedef double f64;
 #endif
 
 extern s32 osSendMesg();
-extern s32 D_80120408;
+extern s32 si_lock_msgq;
 void __osSiRelAccess(void) {
-    osSendMesg(&D_80120408, 0, 0);
+    osSendMesg(&si_lock_msgq, 0, 0);
 }

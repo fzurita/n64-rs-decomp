@@ -4,9 +4,9 @@
 
 extern s16 sndSintab[1024];
 extern s32 last_rnd;
-extern s32 D_80095670;
-extern void (*D_80135378)(void *, s32);
-extern s32 D_8013537c;
+extern s32 last_rnd;
+extern void (*global_alloc_fptr_w)(void *, s32);
+extern s32 msx_hw_hooks_freeFn;
 
 extern s32 synthGetTicksPerSec();
 s32 sndRand(void);
@@ -35,17 +35,17 @@ s16 sndSin(u16 angle) {
 s32 sndRand(void) {
     s32 temp_lo;
 
-    temp_lo = D_80095670 * 0xA8351D63;
-    D_80095670 = temp_lo;
+    temp_lo = last_rnd * 0xA8351D63;
+    last_rnd = temp_lo;
     return ((u32) temp_lo >> 6) & 0xFFFF;
 }
 
 void salMalloc(void *p) {
-    D_80135378(p, 0);
+    global_alloc_fptr_w(p, 0);
 }
 
 void salFree(void) {
-    ((s32 (*)()) D_8013537c)();
+    ((s32 (*)()) msx_hw_hooks_freeFn)();
 }
 
 #pragma pack(push, 4)

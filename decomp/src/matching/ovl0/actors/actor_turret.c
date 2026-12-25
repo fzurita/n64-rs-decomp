@@ -679,19 +679,19 @@ typedef struct {
     u8 kind;
 } NoteMsg;
 
-extern s32 D_801288b4;
-extern s32 D_80128c30[];
-extern u8 D_80129470[];
-extern Vec3 ovl0_D_800fc6f8;
-extern Table_800d383c *D_801281a8;
-extern s32 D_80128c28;
-extern s32 D_801217d4;
-extern s32 D_801217d8;
-extern u8 D_80121709;
-extern f32 D_80121774;
-extern u16 D_8012a130[];
-extern s32 ovl0_D_800fc6f0;
-extern TrainShadowInfo ovl0_D_800fc704[];
+extern s32 g_Difficulty;
+extern s32 g_GameCounters[];
+extern u8 g_ScriptFlags[];
+extern Vec3 g_train_forward;
+extern Table_800d383c *g_TrigGrid;
+extern s32 g_HeightCache;
+extern s32 particle_colors;
+extern s32 g_ParticleSprites;
+extern u8 g_InFrontend;
+extern f32 g_MissionTime;
+extern u16 g_ObjListIds[];
+extern s32 g_train_lod_dist;
+extern TrainShadowInfo g_TrainShadow[];
 
 extern s32 Ai_InitHealth(s32, void *, Param_800d15b0 *);
 extern s32 ai_set_weapon_slot(s32, s32, s32, s32, f32, void *, s32, f32, f32, s32);
@@ -783,9 +783,9 @@ void Train_AimGunCallback1(s32 arg0, s32 arg1);
 void Train_OnAiReset(Obj_800d15b0 *arg0, State_800d15b0 *arg1) {
     extern void Ai_SetMode(s32, s32);
     extern s32 ai_target_cone_init(s32, s32, s32, s32, f32);
-    extern Cfg_800d15b0 ovl0_D_800fc790[];
-    extern s32 ovl0_D_800fdca0;
-    extern s32 ovl0_D_800fdca4;
+    extern Cfg_800d15b0 g_TrainGuns[];
+    extern s32 g_TrainSpeechTimeB;
+    extern s32 g_TrainSpeechTimeA;
 
     Data_800d15b0 *s1 = arg0->data;
     Param_800d15b0 *s2 = s1->param;
@@ -807,40 +807,40 @@ void Train_OnAiReset(Obj_800d15b0 *arg0, State_800d15b0 *arg1) {
     Ai_SetMode(s1->unk38, s1->param->unkA4);
     switch (s1->unkB2) {
     case 0:
-        arg1->unk8 = ((Param_800d15b0 *)((u32)(D_801288b4 * 4) + (u32)s1->param))->unkD8;
+        arg1->unk8 = ((Param_800d15b0 *)((u32)(g_Difficulty * 4) + (u32)s1->param))->unkD8;
         ai_target_cone_init(s1->unk38,
-                           ((Param_800d15b0 *)((u32)(D_801288b4 * 4) + (u32)s1->param))->unkD0,
-                           ((Param_800d15b0 *)((u32)(D_801288b4 * 4) + (u32)s1->param))->unkD4,
-                           ((Param_800d15b0 *)((u32)(D_801288b4 * 4) + (u32)s1->param))->unkDC,
-                           ((Param_800d15b0 *)((u32)(D_801288b4 * 4) + (u32)s1->param))->unkE0);
+                           ((Param_800d15b0 *)((u32)(g_Difficulty * 4) + (u32)s1->param))->unkD0,
+                           ((Param_800d15b0 *)((u32)(g_Difficulty * 4) + (u32)s1->param))->unkD4,
+                           ((Param_800d15b0 *)((u32)(g_Difficulty * 4) + (u32)s1->param))->unkDC,
+                           ((Param_800d15b0 *)((u32)(g_Difficulty * 4) + (u32)s1->param))->unkE0);
         ai_set_weapon_slot(s1->unk38, s2->unkE4, s2->unkE8, s2->unkEC, s2->unkF0, Train_AimGun_A, 0,
-                           ovl0_D_800fc790[s1->unkB2].unk24, 15.0f, 0);
+                           g_TrainGuns[s1->unkB2].unk24, 15.0f, 0);
         ai_set_weapon_slot(s1->unk38, s2->unkE4, s2->unkE8, s2->unkEC, s2->unkF0, Train_AimGun_B, 1,
-                           ovl0_D_800fc790[s1->unkB2].unk28, 15.0f, 0);
+                           g_TrainGuns[s1->unkB2].unk28, 15.0f, 0);
         ai_weapon_slot_init(arg1->unkB4, s2->unk108, s2->unk10C, s2->unk110, s2->unk114, Train_AimGun_C,
-                           ovl0_D_800fc790[s1->unkB2].unk2C, 50.0f, 0);
+                           g_TrainGuns[s1->unkB2].unk2C, 50.0f, 0);
         s1->unkFC = 3;
         s1->unkFD = 0;
-        ovl0_D_800fdca4 = 0;
+        g_TrainSpeechTimeA = 0;
         break;
     case 1:
-        arg1->unk8 = ((Param_800d15b0 *)((u32)(D_801288b4 * 4) + (u32)s1->param))->unkD8;
+        arg1->unk8 = ((Param_800d15b0 *)((u32)(g_Difficulty * 4) + (u32)s1->param))->unkD8;
         ai_target_cone_init(s1->unk38,
-                           ((Param_800d15b0 *)((u32)(D_801288b4 * 4) + (u32)s1->param))->unkD0,
-                           ((Param_800d15b0 *)((u32)(D_801288b4 * 4) + (u32)s1->param))->unkD4,
-                           ((Param_800d15b0 *)((u32)(D_801288b4 * 4) + (u32)s1->param))->unkDC,
-                           ((Param_800d15b0 *)((u32)(D_801288b4 * 4) + (u32)s1->param))->unkE0);
+                           ((Param_800d15b0 *)((u32)(g_Difficulty * 4) + (u32)s1->param))->unkD0,
+                           ((Param_800d15b0 *)((u32)(g_Difficulty * 4) + (u32)s1->param))->unkD4,
+                           ((Param_800d15b0 *)((u32)(g_Difficulty * 4) + (u32)s1->param))->unkDC,
+                           ((Param_800d15b0 *)((u32)(g_Difficulty * 4) + (u32)s1->param))->unkE0);
         ai_set_weapon_slot(s1->unk38, s2->unkE4, s2->unkE8, s2->unkEC, s2->unkF0, Train_AimGunCallback0, 0,
-                           ovl0_D_800fc790[s1->unkB2].unk24, 15.0f, 0);
+                           g_TrainGuns[s1->unkB2].unk24, 15.0f, 0);
         ai_set_weapon_slot(s1->unk38, s2->unkE4, s2->unkE8, s2->unkEC, s2->unkF0, Train_AimGunCallback1, 1,
-                           ovl0_D_800fc790[s1->unkB2].unk28, 15.0f, 0);
+                           g_TrainGuns[s1->unkB2].unk28, 15.0f, 0);
         ai_weapon_slot_init(arg1->unkB4, s2->unk108, s2->unk10C, s2->unk110, s2->unk114, Train_AimGun_E,
-                           ovl0_D_800fc790[s1->unkB2].unk2C, 50.0f, 0);
+                           g_TrainGuns[s1->unkB2].unk2C, 50.0f, 0);
         break;
     case 3:
         s1->unkFC = 3;
         s1->unkFD = 0;
-        ovl0_D_800fdca0 = 0;
+        g_TrainSpeechTimeB = 0;
         break;
     }
 }
@@ -852,7 +852,7 @@ s32 Train_AimGun_A(void *arg0, s32 arg1) {
     extern void ai_set_weapon_sub_delay(void *, f32, s32);
     extern s32 ai_fire_projectile(void *, s32, void *, void *, s32, f32, f32);
     extern s32 sndAddEmitter(s32, void *, void *, f32, f32, s32, s32, s32, s32);
-extern ElemD1 ovl0_D_800fc790[];
+extern ElemD1 g_TrainGuns[];
 
     u8 sp28[0x30];
     f32 sp58;
@@ -869,12 +869,12 @@ extern ElemD1 ovl0_D_800fc790[];
             *(s32 *)(temp_s2 + 0x10) = 0;
         }
     }
-    temp_f2 = *(f32 *)((u8 *)(D_801288b4 * 4 + *(u32 *)(temp_s0 + 0x34)) + 0xF4);
+    temp_f2 = *(f32 *)((u8 *)(g_Difficulty * 4 + *(u32 *)(temp_s0 + 0x34)) + 0xF4);
     if (temp_f2 != 0.0f) {
-        ai_turn_toward_lead_target(*(void **)(temp_s0 + 0x38), sp28, ovl0_D_800fc790[*(u8 *)(temp_s0 + 0xB2)].f24, temp_f2);
+        ai_turn_toward_lead_target(*(void **)(temp_s0 + 0x38), sp28, g_TrainGuns[*(u8 *)(temp_s0 + 0xB2)].f24, temp_f2);
     }
     if ((ai_check_line_of_fire(*(void **)(temp_s0 + 0x38), sp28, 0, &sp58) & 0xFF) == 1) {
-        ai_fire_projectile(*(void **)(temp_s0 + 0x38), 2, sp28, &ovl0_D_800fc790[*(u8 *)(temp_s0 + 0xB2)], 0, ovl0_D_800fc790[*(u8 *)(temp_s0 + 0xB2)].f24, sp58);
+        ai_fire_projectile(*(void **)(temp_s0 + 0x38), 2, sp28, &g_TrainGuns[*(u8 *)(temp_s0 + 0xB2)], 0, g_TrainGuns[*(u8 *)(temp_s0 + 0xB2)].f24, sp58);
         sndAddEmitter(0, temp_s0, temp_s0 + 0x24, 15.0f, 0.31f, 0, 0x1C, 0x6E, 0x28);
     }
     return 0;
@@ -887,7 +887,7 @@ s32 Train_AimGun_B(Wrapper_800d1b04 *arg0, s32 arg1) {
     extern f32 ai_set_weapon_sub_delay(void *, f32, s32);
     extern s32 ai_fire_projectile(void *, s32, void *, void *, s32, f32, f32);
     extern s32 sndAddEmitter(s32, void *, void *, f32, f32, s32, s32, s32, s32);
-    extern WpnCfg_800d1b04 ovl0_D_800fc790[];
+    extern WpnCfg_800d1b04 g_TrainGuns[];
 
     Obj_800d1b04 *s1 = arg0->unk4;
     Extra_800d1b04 *s2 = s1->unk38->unk1A8;
@@ -900,12 +900,12 @@ s32 Train_AimGun_B(Wrapper_800d1b04 *arg0, s32 arg1) {
         ai_set_weapon_sub_delay(s1->unk38, 1.0f / 30.0f, 1);
         s2->unk14 = 0;
     }
-    f = ((Sub_800d1b04 *)((u32)(D_801288b4 * 4) + (u32)s1->unk34))->unkF4;
+    f = ((Sub_800d1b04 *)((u32)(g_Difficulty * 4) + (u32)s1->unk34))->unkF4;
     if (f != 0.0f) {
-        ai_turn_toward_lead_target(s1->unk38, &sp28, ovl0_D_800fc790[s1->unkB2].unk28, f);
+        ai_turn_toward_lead_target(s1->unk38, &sp28, g_TrainGuns[s1->unkB2].unk28, f);
     }
     if ((ai_check_line_of_fire(s1->unk38, &sp28, 1, &sp58) & 0xFF) == 1) {
-        ai_fire_projectile(s1->unk38, 2, &sp28, ovl0_D_800fc790[s1->unkB2].unkC, 0, ovl0_D_800fc790[s1->unkB2].unk28, sp58);
+        ai_fire_projectile(s1->unk38, 2, &sp28, g_TrainGuns[s1->unkB2].unkC, 0, g_TrainGuns[s1->unkB2].unk28, sp58);
         sndAddEmitter(0, s1, s1->unk24, 15.0f, 0.3f, 0, 12, 110, 40);
     }
     return 0;
@@ -917,7 +917,7 @@ s32 Train_AimGun_C(Wrapper_800d1c8c *arg0) {
     extern u8 ai_check_line_of_fire(void *, void *, void *, f32 *);
     extern u16 ai_fire_projectile(void *, s32, void *, void *, s32, f32, f32);
     extern s32 sndAddEmitter(s32, void *, void *, f32, f32, s32, s32, s32, s32);
-    extern WpnCfg_800d1c8c ovl0_D_800fc790[];
+    extern WpnCfg_800d1c8c g_TrainGuns[];
 
     Obj_800d1c8c *s1 = arg0->unk4;
     Extra_800d1c8c *extra = s1->unk38->unk1A8;
@@ -938,7 +938,7 @@ s32 Train_AimGun_C(Wrapper_800d1c8c *arg0) {
         sp58.unk8 = 5.0f;
         sp58.unkC = 6.0f;
         sp58.unk10 = 10.0f;
-        id = ai_fire_projectile(s1->unk38, 11, &sp28, NULL, 0, ovl0_D_800fc790[s1->unkB2].unk2C, sp78);
+        id = ai_fire_projectile(s1->unk38, 11, &sp28, NULL, 0, g_TrainGuns[s1->unkB2].unk2C, sp78);
         if (id != 0xFFFF) {
             actor_send_msg(id, 10, &sp58);
         }
@@ -953,7 +953,7 @@ s32 Train_AimGun_D(Obj_800d1e18 *arg0, s32 arg1, s32 arg2) {
     extern u8 ai_check_line_of_fire(Ai_800d1e18 *, Body_800d1e18 *, s32, f32 *);
     extern u16 ai_fire_projectile(Ai_800d1e18 *, s32, Body_800d1e18 *, Vec3_800d1e18 *, s32, f32, f32);
     extern s32 sndAddEmitter(s32, void *, void *, f32, f32, s32, s32, s32, s32);
-extern Cfg_800d1e18 ovl0_D_800fc790[];
+extern Cfg_800d1e18 g_TrainGuns[];
 
     Body_800d1e18 b0;
     Body_800d1e18 b1;
@@ -968,10 +968,10 @@ extern Cfg_800d1e18 ovl0_D_800fc790[];
 
     hob_inst_get_hardpoint(s3->unk30, arg2 == 0 ? "a" : "b", 0, &b0, &b2, 0);
     hob_inst_get_hardpoint(s3->unk30, arg2 == 0 ? "a" : "b", 1, &b1, &b2, 1);
-    lead = ((Sub_800d1e18 *)((u32)(D_801288b4 * 4) + (u32)s3->unk34))->unkF4;
+    lead = ((Sub_800d1e18 *)((u32)(g_Difficulty * 4) + (u32)s3->unk34))->unkF4;
     if (lead != 0.0f) {
-        ai_turn_toward_lead_target(s3->unk38, &b0, ovl0_D_800fc790[s3->unkB2].unk24[arg2], lead);
-        ai_turn_toward_lead_target(s3->unk38, &b1, ovl0_D_800fc790[s3->unkB2].unk24[arg2], lead);
+        ai_turn_toward_lead_target(s3->unk38, &b0, g_TrainGuns[s3->unkB2].unk24[arg2], lead);
+        ai_turn_toward_lead_target(s3->unk38, &b1, g_TrainGuns[s3->unkB2].unk24[arg2], lead);
     }
     canFire = 0;
     if (arg2 == 0) {
@@ -990,10 +990,10 @@ extern Cfg_800d1e18 ovl0_D_800fc790[];
     }
     if (canFire == 1) {
         s6->unk10[arg2] = 0;
-        ai_fire_projectile(s3->unk38, 2, &b0, &ovl0_D_800fc790[s3->unkB2].unk0[arg2], 0,
-                           ovl0_D_800fc790[s3->unkB2].unk24[arg2], dist0);
-        ai_fire_projectile(s3->unk38, 2, &b1, &ovl0_D_800fc790[s3->unkB2].unk0[arg2], 0,
-                           ovl0_D_800fc790[s3->unkB2].unk24[arg2], dist1);
+        ai_fire_projectile(s3->unk38, 2, &b0, &g_TrainGuns[s3->unkB2].unk0[arg2], 0,
+                           g_TrainGuns[s3->unkB2].unk24[arg2], dist0);
+        ai_fire_projectile(s3->unk38, 2, &b1, &g_TrainGuns[s3->unkB2].unk0[arg2], 0,
+                           g_TrainGuns[s3->unkB2].unk24[arg2], dist1);
         sndAddEmitter(0, s3, &s3->body.vel, 15.0f, 0.3f, 0, 0xC, 0x6E, 0x28);
     }
     return 0;
@@ -1005,7 +1005,7 @@ s32 Train_AimGun_E(Wrapper_800d2168 *arg0) {
     extern u8 ai_check_line_of_fire(void *, void *, void *, f32 *);
     extern u16 ai_fire_projectile(void *, s32, void *, void *, s32, f32, f32);
     extern s32 sndAddEmitter(s32, void *, void *, f32, f32, s32, s32, s32, s32);
-    extern WpnCfg_800d2168 ovl0_D_800fc790[];
+    extern WpnCfg_800d2168 g_TrainGuns[];
 
     Obj_800d2168 *s0 = arg0->unk4;
     Extra_800d2168 *extra = s0->unk38->unk1A8;
@@ -1020,15 +1020,15 @@ s32 Train_AimGun_E(Wrapper_800d2168 *arg0) {
     s0->dir.y = -s0->dir.y;
     s0->dir.z = -s0->dir.z;
     hob_inst_get_hardpoint(s0->unk30, "c", s0->unkB6, &sp28, 0, 0);
-    f = ((Sub_800d2168 *)((u32)(D_801288b4 * 4) + (u32)s0->unk34))->unkF4;
+    f = ((Sub_800d2168 *)((u32)(g_Difficulty * 4) + (u32)s0->unk34))->unkF4;
     if (f != 0.0f) {
-        ai_turn_toward_lead_target(s0->unk38, &sp28, ovl0_D_800fc790[s0->unkB2].unk2C, f);
+        ai_turn_toward_lead_target(s0->unk38, &sp28, g_TrainGuns[s0->unkB2].unk2C, f);
     }
     res = ai_check_line_of_fire(s0->unk38, &sp28, extra->unkB4, &sp68);
     s0->dir = saved;
     s0->unkB6 ^= 1;
     if (res == 1) {
-        ai_fire_projectile(s0->unk38, 11, &sp28, NULL, 0, ovl0_D_800fc790[s0->unkB2].unk2C, sp68);
+        ai_fire_projectile(s0->unk38, 11, &sp28, NULL, 0, g_TrainGuns[s0->unkB2].unk2C, sp68);
         sndAddEmitter(0, s0, s0->unk24, 15.0f, 0.3f, 0, 0x2F, 110, 40);
     }
     return 0;
@@ -1069,7 +1069,7 @@ void Train_UpdateFollow(Obj_800d2318 *arg0, f32 arg1) {
                 if (i == 0) {
                     res = ai_is_target_in_alt_cone(arg0->ai);
                 } else if (i == 1) {
-                    Param_800d2318 *p = (Param_800d2318 *)((u32)(D_801288b4 * 4) + (u32)arg0->param);
+                    Param_800d2318 *p = (Param_800d2318 *)((u32)(g_Difficulty * 4) + (u32)arg0->param);
                     res = Ai_TargetInCone(arg0->ai, p->unk104, p->unk100);
                 }
                 break;
@@ -1079,7 +1079,7 @@ void Train_UpdateFollow(Obj_800d2318 *arg0, f32 arg1) {
                 } else {
                     Param_800d2318 *p;
                     savedDir = arg0->tf.dir;
-                    p = (Param_800d2318 *)((u32)(D_801288b4 * 4) + (u32)arg0->param);
+                    p = (Param_800d2318 *)((u32)(g_Difficulty * 4) + (u32)arg0->param);
                     arg0->tf.dir.x = -arg0->tf.dir.x;
                     arg0->tf.dir.y = -arg0->tf.dir.y;
                     arg0->tf.dir.z = -arg0->tf.dir.z;
@@ -1108,16 +1108,16 @@ void Train_UpdateFollow(Obj_800d2318 *arg0, f32 arg1) {
     }
     if (arg0->unkB2 == 0) {
         Param_800d2318 *a0 = arg0->param;
-        if (a0->unk128 != 0 && D_80129470[a0->unk128 - 1] == 0) {
+        if (a0->unk128 != 0 && g_ScriptFlags[a0->unk128 - 1] == 0) {
             return;
         }
-        if (a0->unk12C != 0 && D_80128c30[a0->unk12C - 1] < a0->unk130) {
+        if (a0->unk12C != 0 && g_GameCounters[a0->unk12C - 1] < a0->unk130) {
             return;
         }
         if (s5->unkB3 == 0) {
             Param_800d2318 *p;
             s5->unkB3 = 1;
-            p = (Param_800d2318 *)((u32)(D_801288b4 * 4) + (u32)arg0->param);
+            p = (Param_800d2318 *)((u32)(g_Difficulty * 4) + (u32)arg0->param);
             ai_target_cone_init(arg0->ai, 180.0f, p->unkD4, p->unkDC, p->unkE0);
             TexAnim_Play(arg0->unkC8, 5000.0f, 0);
             arg0->unkC7 = 0;
@@ -1185,7 +1185,7 @@ void Train_UpdateMove_B(Obj *arg0, f32 arg1) {
     extern u8 ai_has_valid_target(AiRec *);
     extern u8 ai_is_target_in_cone(AiRec *);
     extern Vec3 *ai_get_target_pose(AiRec *, Mat34 *);
-    extern TurretTable ovl0_D_800fc880[];
+    extern TurretTable g_TrainAim[];
 
     s32 i;
     SfxData *sfx;
@@ -1207,12 +1207,12 @@ void Train_UpdateMove_B(Obj *arg0, f32 arg1) {
 
             hal_MtxTransformPoint(&m1, ai_get_target_pose(arg0->ai, &tgtFrame), &cur);
             cur.x = 0.0f;
-            cur.y += ovl0_D_800fc880[arg0->kind].aimOfs[i].y * arg0->scale;
-            cur.z += ovl0_D_800fc880[arg0->kind].aimOfs[i].z * arg0->scale;
+            cur.y += g_TrainAim[arg0->kind].aimOfs[i].y * arg0->scale;
+            cur.z += g_TrainAim[arg0->kind].aimOfs[i].z * arg0->scale;
             hal_VecNormalizeTo(&dir, &cur);
             sincos_rotate_buffer_apply(&m0, arg0->pitch[i]);
             rot_matrix_angle_neg_call(&m0, arg0->yaw[i]);
-            hal_MtxTransformPoint(&m0, &ovl0_D_800fc6f8, &cur);
+            hal_MtxTransformPoint(&m0, &g_train_forward, &cur);
             angle = math_acos_via_asin_complement(three_component_dot_product(&cur, &dir)) * 57.29578f;
             if (angle > 0.001f) {
                 u8 startSfx;
@@ -1235,14 +1235,14 @@ void Train_UpdateMove_B(Obj *arg0, f32 arg1) {
                 { u32 _p = (u32)arg0; if ((_p << 1) & 1U) { do { do { hal_VecNormalize(&cur); hal_VecNormalize(&dir); } while (0); } while (0); } }
                 arg0->yaw[i] = 0.0f;
                 {
-                    f32 val = SignedAnglePitch(&ovl0_D_800fc6f8, &dir);
+                    f32 val = SignedAnglePitch(&g_train_forward, &dir);
                     Obj *op = (Obj *)((u32)((u8 *)arg0 + i * 4) | ((((u32)((u8 *)arg0 + i * 4)) << 1) & 1U));
                     op->pitch[0] = val;
-                    if (val > ovl0_D_800fc880[arg0->kind].pitchMax[i]) {
-                        op->pitch[0] = ovl0_D_800fc880[arg0->kind].pitchMax[i];
+                    if (val > g_TrainAim[arg0->kind].pitchMax[i]) {
+                        op->pitch[0] = g_TrainAim[arg0->kind].pitchMax[i];
                         startSfx = 0;
-                    } else if (val < ovl0_D_800fc880[arg0->kind].pitchMin[i]) {
-                        arg0->pitch[i] = ovl0_D_800fc880[arg0->kind].pitchMin[i];
+                    } else if (val < g_TrainAim[arg0->kind].pitchMin[i]) {
+                        arg0->pitch[i] = g_TrainAim[arg0->kind].pitchMin[i];
                         startSfx = 0;
                     }
                 }
@@ -1268,8 +1268,8 @@ void Train_UpdateMove_B(Obj *arg0, f32 arg1) {
 
             sincos_rotate_buffer_apply(&m2, arg0->pitch[i]);
             rot_matrix_angle_neg_call(&m2, arg0->yaw[i]);
-            hal_MtxTransformPoint(&m2, &ovl0_D_800fc6f8, &cur2);
-            angle = math_acos_via_asin_complement(three_component_dot_product(&ovl0_D_800fc6f8, &cur2)) * 57.29578f;
+            hal_MtxTransformPoint(&m2, &g_train_forward, &cur2);
+            angle = math_acos_via_asin_complement(three_component_dot_product(&g_train_forward, &cur2)) * 57.29578f;
             if (angle > 0.001f) {
                 f32 maxTurn;
                 Vec3 axis;
@@ -1287,19 +1287,19 @@ void Train_UpdateMove_B(Obj *arg0, f32 arg1) {
                 if (maxTurn < angle) {
                     angle = maxTurn;
                 }
-                hal_VecCross(&axis, &cur2, &ovl0_D_800fc6f8);
+                hal_VecCross(&axis, &cur2, &g_train_forward);
                 hal_VecNormalize(&axis);
                 quat_from_unit_axis_angle(&q, &axis, angle);
                 quat_rotate_vector(&q, &cur2, &dir2);
                 axis.x = dir2.x;
                 axis.y = 0.0f;
                 axis.z = dir2.z;
-                yaw = SignedAngleXZ(&ovl0_D_800fc6f8, &axis);
+                yaw = SignedAngleXZ(&g_train_forward, &axis);
                 rot_matrix_angle_fill_b(&m2, -yaw);
                 hal_MtxTransformPoint(&m2, &dir2, &axis);
                 axis.x = 0.0f;
                 arg0->yaw[i] = yaw;
-                arg0->pitch[i] = SignedAnglePitch(&ovl0_D_800fc6f8, &axis);
+                arg0->pitch[i] = SignedAnglePitch(&g_train_forward, &axis);
             } else {
                 SfxData *s = arg0->ai->sfx;
                 if (s->sfxActive == 1) {
@@ -1325,7 +1325,7 @@ void Train_UpdateMove_A(Obj_u8 *arg0, f32 arg1) {
     extern u8 ai_is_target_in_cone(AiObj *);
     extern u8 Ai_TargetInCone(AiObj *, s32, s32);
     extern Vec3 *ai_get_target_pose(AiObj *, Mat34 *);
-    extern TrainTurretTable ovl0_D_800fc880[];
+    extern TrainTurretTable g_TrainAim[];
 
     TurretSnd *snd = arg0->ai->snd;
     s32 i;
@@ -1370,7 +1370,7 @@ void Train_UpdateMove_A(Obj_u8 *arg0, f32 arg1) {
                 arg0->fwd.y = -arg0->fwd.y;
                 arg0->fwd.z = -arg0->fwd.z;
                 if (ai_has_valid_target(arg0->ai) == 1) {
-                    u8 *p = (u8 *)((u32)(D_801288b4 * 4) + (u32)arg0->f34);
+                    u8 *p = (u8 *)((u32)(g_Difficulty * 4) + (u32)arg0->f34);
                     hasTarget = (Ai_TargetInCone(arg0->ai, *(s32 *)(p + 0xFC), *(s32 *)(p + 0xF8)) == 1);
                 }
                 arg0->fwd = dir;
@@ -1382,13 +1382,13 @@ void Train_UpdateMove_A(Obj_u8 *arg0, f32 arg1) {
             f32 angle;
 
             hal_MtxTransformPoint(&m1, ai_get_target_pose(arg0->ai, &tgtFrame), &cur);
-            cur.x += ovl0_D_800fc880[arg0->kind].aimOfs[i].x * arg0->scale;
-            cur.y += ovl0_D_800fc880[arg0->kind].aimOfs[i].y * arg0->scale;
-            cur.z += ovl0_D_800fc880[arg0->kind].aimOfs[i].z * arg0->scale;
+            cur.x += g_TrainAim[arg0->kind].aimOfs[i].x * arg0->scale;
+            cur.y += g_TrainAim[arg0->kind].aimOfs[i].y * arg0->scale;
+            cur.z += g_TrainAim[arg0->kind].aimOfs[i].z * arg0->scale;
             hal_VecNormalizeTo(&dir, &cur);
-            sincos_rotate_buffer_apply(&m0, arg0->pitch[i] + ovl0_D_800fc880[arg0->kind].baseAngle[i]);
+            sincos_rotate_buffer_apply(&m0, arg0->pitch[i] + g_TrainAim[arg0->kind].baseAngle[i]);
             rot_matrix_angle_neg_call(&m0, arg0->yaw[i]);
-            hal_MtxTransformPoint(&m0, &ovl0_D_800fc6f8, &cur);
+            hal_MtxTransformPoint(&m0, &g_train_forward, &cur);
             angle = math_acos_via_asin_complement(three_component_dot_product(&cur, &dir)) * 57.29578f;
             if (angle > 0.001f) {
                 u8 play = 0;
@@ -1412,48 +1412,48 @@ void Train_UpdateMove_A(Obj_u8 *arg0, f32 arg1) {
                 axis.y = 0.0f;
                 axis.x = dir.x;
                 axis.z = dir.z;
-                yaw = SignedAngleXZ(&ovl0_D_800fc6f8, &axis);
-                rot_matrix_angle_fill_b(&m0, -yaw + ovl0_D_800fc880[arg0->kind].baseAngle[i]);
+                yaw = SignedAngleXZ(&g_train_forward, &axis);
+                rot_matrix_angle_fill_b(&m0, -yaw + g_TrainAim[arg0->kind].baseAngle[i]);
                 hal_MtxTransformPoint(&m0, &dir, &axis);
                 *(s32 *)&axis.x = 0;
-                arg0->yaw[i] = yaw + ovl0_D_800fc880[arg0->kind].baseAngle[i];
-                pitch = SignedAnglePitch(&ovl0_D_800fc6f8, &axis);
-                arg0->pitch[i] = pitch + ovl0_D_800fc880[arg0->kind].baseAngle[i];
-                if (ovl0_D_800fc880[arg0->kind].baseAngle[i] == 0.0f) {
-                    if (arg0->yaw[i] > ovl0_D_800fc880[arg0->kind].yawMax[i]) {
-                        arg0->yaw[i] = ovl0_D_800fc880[arg0->kind].yawMax[i];
+                arg0->yaw[i] = yaw + g_TrainAim[arg0->kind].baseAngle[i];
+                pitch = SignedAnglePitch(&g_train_forward, &axis);
+                arg0->pitch[i] = pitch + g_TrainAim[arg0->kind].baseAngle[i];
+                if (g_TrainAim[arg0->kind].baseAngle[i] == 0.0f) {
+                    if (arg0->yaw[i] > g_TrainAim[arg0->kind].yawMax[i]) {
+                        arg0->yaw[i] = g_TrainAim[arg0->kind].yawMax[i];
                         play = 0;
-                    } else if (arg0->yaw[i] < ovl0_D_800fc880[arg0->kind].yawMin[i]) {
-                        arg0->yaw[i] = ovl0_D_800fc880[arg0->kind].yawMin[i];
+                    } else if (arg0->yaw[i] < g_TrainAim[arg0->kind].yawMin[i]) {
+                        arg0->yaw[i] = g_TrainAim[arg0->kind].yawMin[i];
                         play = 0;
                     }
-                    if (arg0->pitch[i] > ovl0_D_800fc880[arg0->kind].pitchMax[i]) {
-                        arg0->pitch[i] = ovl0_D_800fc880[arg0->kind].pitchMax[i];
+                    if (arg0->pitch[i] > g_TrainAim[arg0->kind].pitchMax[i]) {
+                        arg0->pitch[i] = g_TrainAim[arg0->kind].pitchMax[i];
                         play = 0;
-                    } else if (arg0->pitch[i] < ovl0_D_800fc880[arg0->kind].pitchMin[i]) {
-                        arg0->pitch[i] = ovl0_D_800fc880[arg0->kind].pitchMin[i];
+                    } else if (arg0->pitch[i] < g_TrainAim[arg0->kind].pitchMin[i]) {
+                        arg0->pitch[i] = g_TrainAim[arg0->kind].pitchMin[i];
                         play = 0;
                     }
                 } else {
                     if (arg0->yaw[i] > 180.0f) {
-                        if (360.0f - arg0->yaw[i] > ovl0_D_800fc880[arg0->kind].yawMax[i]) {
-                            arg0->yaw[i] = 360.0f - ovl0_D_800fc880[arg0->kind].yawMax[i];
+                        if (360.0f - arg0->yaw[i] > g_TrainAim[arg0->kind].yawMax[i]) {
+                            arg0->yaw[i] = 360.0f - g_TrainAim[arg0->kind].yawMax[i];
                             play = 0;
                         }
                     } else {
-                        if (arg0->yaw[i] > ovl0_D_800fc880[arg0->kind].yawMax[i]) {
-                            arg0->yaw[i] = ovl0_D_800fc880[arg0->kind].yawMax[i];
+                        if (arg0->yaw[i] > g_TrainAim[arg0->kind].yawMax[i]) {
+                            arg0->yaw[i] = g_TrainAim[arg0->kind].yawMax[i];
                             play = 0;
                         }
                     }
                     if (arg0->pitch[i] > 180.0f) {
-                        if (360.0f - arg0->pitch[i] > ovl0_D_800fc880[arg0->kind].pitchMax[i]) {
-                            arg0->pitch[i] = 360.0f - ovl0_D_800fc880[arg0->kind].pitchMax[i];
+                        if (360.0f - arg0->pitch[i] > g_TrainAim[arg0->kind].pitchMax[i]) {
+                            arg0->pitch[i] = 360.0f - g_TrainAim[arg0->kind].pitchMax[i];
                             play = 0;
                         }
                     } else {
-                        if (-arg0->pitch[i] < ovl0_D_800fc880[arg0->kind].pitchMin[i]) {
-                            arg0->pitch[i] = -ovl0_D_800fc880[arg0->kind].pitchMin[i];
+                        if (-arg0->pitch[i] < g_TrainAim[arg0->kind].pitchMin[i]) {
+                            arg0->pitch[i] = -g_TrainAim[arg0->kind].pitchMin[i];
                             play = 0;
                         }
                     }
@@ -1480,8 +1480,8 @@ void Train_UpdateMove_A(Obj_u8 *arg0, f32 arg1) {
 
             sincos_rotate_buffer_apply(&m2, arg0->pitch[i]);
             rot_matrix_angle_neg_call(&m2, arg0->yaw[i]);
-            hal_MtxTransformPoint(&m2, &ovl0_D_800fc6f8, &cur2);
-            angle = math_acos_via_asin_complement(three_component_dot_product(&ovl0_D_800fc6f8, &cur2)) * 57.29578f;
+            hal_MtxTransformPoint(&m2, &g_train_forward, &cur2);
+            angle = math_acos_via_asin_complement(three_component_dot_product(&g_train_forward, &cur2)) * 57.29578f;
             if (angle > 0.001f) {
                 f32 maxTurn;
                 Vec3 axis;
@@ -1499,7 +1499,7 @@ void Train_UpdateMove_A(Obj_u8 *arg0, f32 arg1) {
                 if (maxTurn < angle) {
                     angle = maxTurn;
                 }
-                hal_VecCross(&axis, &cur2, &ovl0_D_800fc6f8);
+                hal_VecCross(&axis, &cur2, &g_train_forward);
                 hal_VecNormalize(&axis);
                 quat_from_unit_axis_angle(&q, &axis, angle);
                 do {
@@ -1507,13 +1507,13 @@ void Train_UpdateMove_A(Obj_u8 *arg0, f32 arg1) {
                     axis.y = 0.0f;
                     axis.x = dir2.x;
                     axis.z = dir2.z;
-                    yaw = SignedAngleXZ(&ovl0_D_800fc6f8, &axis);
+                    yaw = SignedAngleXZ(&g_train_forward, &axis);
                 } while (0);
                 rot_matrix_angle_fill_b(&m2, -yaw);
                 hal_MtxTransformPoint(&m2, &dir2, &axis);
                 axis.x = 0.0f;
                 arg0->yaw[i] = yaw;
-                arg0->pitch[i] = SignedAnglePitch(&ovl0_D_800fc6f8, &axis);
+                arg0->pitch[i] = SignedAnglePitch(&g_train_forward, &axis);
             } else {
                 TurretSnd *s = arg0->ai->snd;
                 if (s->sndActive == 1) {
@@ -1550,7 +1550,7 @@ void Train_FindLinkedCars(Obj_800d383c *arg0) {
             }
 
             for (i = 0, hasNext = 1; i < 16 && hasNext != 0; i++) {
-                Node_800d383c *node = D_801281a8->nodes[ref->idx];
+                Node_800d383c *node = g_TrigGrid->nodes[ref->idx];
                 arg0->unkCA[i] = node->unk6;
                 arg0->unkEA[i] = 1;
                 switch (node->type) {
@@ -1611,7 +1611,7 @@ void actor_turret_update_state(Obj_800d397c *arg0, f32 arg1) {
     extern s32 rot_matrix_angle_neg_call(f32 *, f32);
     extern void pose_to_mtx34_scaled(void *, void *, f32);
     extern s32 ai_get_hp(Ai_800d397c *);
-    extern Cfg_800d397c ovl0_D_800fc880[];
+    extern Cfg_800d397c g_TrainAim[];
 
     AiSub_800d397c *sub = arg0->ai->sub;
     s32 i;
@@ -1630,7 +1630,7 @@ void actor_turret_update_state(Obj_800d397c *arg0, f32 arg1) {
                 Anim_800d397c *a = arg0->animB[i];
                 pre_xform_800d397c(m, a);
                 if (arg0->partC[i] == NULL) {
-                    vec3_add_inplace(m, 0.0f, 0.0f, -sub->recoil[i] * ovl0_D_800fc880[arg0->unkB2].recoilScale[i]);
+                    vec3_add_inplace(m, 0.0f, 0.0f, -sub->recoil[i] * g_TrainAim[arg0->unkB2].recoilScale[i]);
                 }
                 sincos_rotate_buffer_scaled(m, arg0->pitch[i]);
                 post_xform_800d397c(m, a);
@@ -1639,7 +1639,7 @@ void actor_turret_update_state(Obj_800d397c *arg0, f32 arg1) {
                 f32 *m = arg0->partC[i]->mat;
                 Anim_800d397c *a = arg0->animC[i];
                 pre_xform_800d397c(m, a);
-                vec3_add_inplace(m, 0.0f, 0.0f, -sub->recoil[i] * ovl0_D_800fc880[arg0->unkB2].recoilScale[i]);
+                vec3_add_inplace(m, 0.0f, 0.0f, -sub->recoil[i] * g_TrainAim[arg0->unkB2].recoilScale[i]);
                 post_xform_800d397c(m, a);
             }
         }
@@ -1685,7 +1685,7 @@ s32 Train_UpdateSlope(Obj_800d3e1c *arg0, f32 arg1) {
     arg0->pos.x += arg0->vel.x * arg1;
     arg0->pos.y += arg0->vel.y * arg1;
     arg0->pos.z += arg0->vel.z * arg1;
-    angle = World_GetHeight(arg0->pos.x, arg0->pos.z, &D_80128c28, 0);
+    angle = World_GetHeight(arg0->pos.x, arg0->pos.z, &g_HeightCache, 0);
     if (angle <= arg0->pos.y) {
         arg0->pos.y = angle;
         return 1;
@@ -1708,11 +1708,11 @@ void Train_SpawnEffects(Obj_800d4098 *arg0) {
     em.unk6D = 16;
     em.unk70 = 128;
     em.unk72 = 1024;
-    em.unk64 = D_801217d8 + 0x18;
+    em.unk64 = g_ParticleSprites + 0x18;
     em.unk10.y = -3.0f;
     em.unk3C = 0;
     em.unk3E = 0;
-    em.unk68 = D_801217d4;
+    em.unk68 = particle_colors;
     em.unk7C |= 2;
     em.unk58 = one;
     em.unk10.z = z;
@@ -1824,9 +1824,9 @@ s32 Train_Handler(GameObj *obj, u16 msg, void *data) {
     extern void sndAddEmitter(s32, TrainVars *, Vec3 *, f32, f32, s32, s32, s32, s32);
     extern s32 ai_get_hp(AiRec_u13 *);
     extern void Ai_SetMode(AiRec_u13 *, s32);
-    extern TrainNodeNames ovl0_D_800fc880[];
-    extern f32 ovl0_D_800fdca0;
-    extern f32 ovl0_D_800fdca4;
+    extern TrainNodeNames g_TrainAim[];
+    extern f32 g_TrainSpeechTimeB;
+    extern f32 g_TrainSpeechTimeA;
 
     TrainVars *train = obj->data;
 
@@ -1865,7 +1865,7 @@ s32 Train_Handler(GameObj *obj, u16 msg, void *data) {
                     break;
             }
             train->inst = hob_inst_create(modelName);
-            train->inst->lodDist = &ovl0_D_800fc6f0;
+            train->inst->lodDist = &g_train_lod_dist;
             if (train->type == 0) {
                 train->hatchAnimId = TexAnim_Load("trn_eng_topmain", "imp_stuff/trainhatch");
             }
@@ -1886,27 +1886,27 @@ s32 Train_Handler(GameObj *obj, u16 msg, void *data) {
             obj->inst = train->inst;
             train->farTicks = 0;
             for (i = 0; i < 3; i++) {
-                if (ovl0_D_800fc880[train->type].base[i] != NULL) {
-                    train->base[i] = hob_inst_find_node_by_name(train->inst, ovl0_D_800fc880[train->type].base[i], &train->baseInfo[i]);
+                if (g_TrainAim[train->type].base[i] != NULL) {
+                    train->base[i] = hob_inst_find_node_by_name(train->inst, g_TrainAim[train->type].base[i], &train->baseInfo[i]);
                 } else {
                     train->base[i] = NULL;
                 }
-                if (ovl0_D_800fc880[train->type].barrel[i] != NULL) {
-                    train->barrel[i] = hob_inst_find_node_by_name(train->inst, ovl0_D_800fc880[train->type].barrel[i], &train->barrelInfo[i]);
+                if (g_TrainAim[train->type].barrel[i] != NULL) {
+                    train->barrel[i] = hob_inst_find_node_by_name(train->inst, g_TrainAim[train->type].barrel[i], &train->barrelInfo[i]);
                 } else {
                     train->barrel[i] = NULL;
                 }
-                if (ovl0_D_800fc880[train->type].muzzle[i] != NULL) {
-                    train->muzzle[i] = hob_inst_find_node_by_name(train->inst, ovl0_D_800fc880[train->type].muzzle[i], &train->muzzleInfo[i]);
+                if (g_TrainAim[train->type].muzzle[i] != NULL) {
+                    train->muzzle[i] = hob_inst_find_node_by_name(train->inst, g_TrainAim[train->type].muzzle[i], &train->muzzleInfo[i]);
                 } else {
                     train->muzzle[i] = NULL;
                 }
             }
-            train->objNode = actor_list_add(D_8012a130[0xE], obj);
-            train->sideNode = actor_list_add(D_8012a130[a->side == 1 ? 0x17 : 0x16], obj);
-            train->groupNode = actor_list_add(D_8012a130[a->side == 1 ? 7 : 9], obj);
+            train->objNode = actor_list_add(g_ObjListIds[0xE], obj);
+            train->sideNode = actor_list_add(g_ObjListIds[a->side == 1 ? 0x17 : 0x16], obj);
+            train->groupNode = actor_list_add(g_ObjListIds[a->side == 1 ? 7 : 9], obj);
             if (a->inRadarList != 0) {
-                train->radarNode = actor_list_add(D_8012a130[a->side == 1 ? 0xD : 0xC], obj);
+                train->radarNode = actor_list_add(g_ObjListIds[a->side == 1 ? 0xD : 0xC], obj);
             } else {
                 train->radarNode = 0xFFFF;
             }
@@ -1922,7 +1922,7 @@ s32 Train_Handler(GameObj *obj, u16 msg, void *data) {
                 ai_path_update_flags(train->ai, 3, 0);
                 Train_StartLoopSfx_45(train);
             }
-            si = ovl0_D_800fc704;
+            si = g_TrainShadow;
             train->shadow = shadow_mesh_alloc(si[train->type].halfWidth * train->scale, si[train->type].halfLength * train->scale, si[train->type].type);
             train->shadow->fadeHeight = si[train->type].fadeHeight;
             train->shadow->offsFwd = si[train->type].offsFwd * train->scale;
@@ -2115,21 +2115,21 @@ s32 Train_Handler(GameObj *obj, u16 msg, void *data) {
                     case 2:
                         if (hit->type != 0xC && (Player_GetObjId(0) & 0xFFFF) == hit->shooterId) {
                             id = 0x15D;
-                            clock = &ovl0_D_800fdca4;
+                            clock = &g_TrainSpeechTimeA;
                         }
                         break;
                     case 3:
                     case 4:
                         if ((Player_GetObjId(0) & 0xFFFF) == hit->shooterId) {
                             id = (Rand_Next() & 1) ? 0xAA : 0xC4;
-                            clock = &ovl0_D_800fdca0;
+                            clock = &g_TrainSpeechTimeB;
                         }
                         break;
                     default:
                         goto done_speech;
                 }
-                if (id != -1 && (D_80121774 - *clock) >= 10.0f) {
-                    *clock = D_80121774;
+                if (id != -1 && (g_MissionTime - *clock) >= 10.0f) {
+                    *clock = g_MissionTime;
                     Speech_Queue(id, 0x73, 0, 2);
                 }
             }
@@ -2142,14 +2142,14 @@ s32 Train_Handler(GameObj *obj, u16 msg, void *data) {
                         explosion_spawn_tiny(&at, 0.4f);
                     }
                     sndAddEmitter(0, train, &train->body.vel, 18.0f, 0.3f, 0, 0x34, 0x78, 0x50);
-                    if (ai_get_faction(train->ai) == 1 && D_80121709 == 0) {
+                    if (ai_get_faction(train->ai) == 1 && g_InFrontend == 0) {
                         Speech_Stub(0x1F4);
                     }
                     {
                         s32 *health = train->actor->u.gunHealth;
                         if (train->gunsLost == 0) {
-                            health[D_801288b4] -= hit->damage;
-                            if (health[D_801288b4] <= 0) {
+                            health[g_Difficulty] -= hit->damage;
+                            if (health[g_Difficulty] <= 0) {
                                 s32 i;
                                 train->gunsLost = 1;
                                 Actor_ApplyFlags(train->actor->gunsEvB4, train->actor->gunsEvB8, train->actor->gunsEvAC, train->actor->gunsEvB0, train->actor->gunsEvBC, train->actor->gunsEvC0);
@@ -2169,22 +2169,22 @@ s32 Train_Handler(GameObj *obj, u16 msg, void *data) {
                         weapon_hit_fx_spawn(hit);
                         sndAddEmitter(0, train, &train->body.vel, 24.0f, 0.4f, 0, 0x29, 0x6E, 0x50);
                         if (train->type == 0) {
-                            if (train->actor->hitFlag != 0 && D_80129470[train->actor->hitFlag - 1] == 0) {
+                            if (train->actor->hitFlag != 0 && g_ScriptFlags[train->actor->hitFlag - 1] == 0) {
                                 goto hit_done;
                             }
-                            if (train->actor->hitCounter != 0 && D_80128c30[train->actor->hitCounter - 1] < train->actor->hitCount) {
+                            if (train->actor->hitCounter != 0 && g_GameCounters[train->actor->hitCounter - 1] < train->actor->hitCount) {
                                 goto hit_done;
                             }
                         }
                         if (train->type == 3) {
-                            if (train->actor->u.extra.targetMode1 != 0 && D_80129470[train->actor->u.extra.targetMode1 - 1] == 0) {
+                            if (train->actor->u.extra.targetMode1 != 0 && g_ScriptFlags[train->actor->u.extra.targetMode1 - 1] == 0) {
                                 goto hit_done;
                             }
-                            if (train->actor->u.extra.targetMode2 != 0 && D_80128c30[train->actor->u.extra.targetMode2 - 1] < train->actor->u.extra.rebelHitCount) {
+                            if (train->actor->u.extra.targetMode2 != 0 && g_GameCounters[train->actor->u.extra.targetMode2 - 1] < train->actor->u.extra.rebelHitCount) {
                                 goto hit_done;
                             }
                         }
-                        if (ai_get_faction(train->ai) == 1 && D_80121709 == 0) {
+                        if (ai_get_faction(train->ai) == 1 && g_InFrontend == 0) {
                             Speech_Stub(0x1F4);
                         }
                         if (ai_sub_hp(train->ai, hit->damage) <= 0) {
@@ -2245,13 +2245,13 @@ s32 Train_Handler(GameObj *obj, u16 msg, void *data) {
                 case 8:
                     if (ai_get_hp(train->ai) > 0) {
                         actor_list_remove(train->sideNode, obj);
-                        train->sideNode = actor_list_add(D_8012a130[note->u.side == 1 ? 0x17 : 0x16], obj);
+                        train->sideNode = actor_list_add(g_ObjListIds[note->u.side == 1 ? 0x17 : 0x16], obj);
                         actor_list_remove(train->groupNode, obj);
-                        train->groupNode = actor_list_add(D_8012a130[note->u.side == 1 ? 7 : 9], obj);
+                        train->groupNode = actor_list_add(g_ObjListIds[note->u.side == 1 ? 7 : 9], obj);
                         if (train->radarNode != 0xFFFF) {
                             actor_list_remove(train->radarNode, obj);
                             if (train->actor->inRadarList != 0) {
-                                train->radarNode = actor_list_add(D_8012a130[note->u.side == 1 ? 0xD : 0xC], obj);
+                                train->radarNode = actor_list_add(g_ObjListIds[note->u.side == 1 ? 0xD : 0xC], obj);
                             }
                         }
                         Ai_SetMode(train->ai, note->u.side);
