@@ -1,0 +1,541 @@
+/* Merged Pure-C TU: ovl0/objects/genericvehicle (3 TUs, profile=gcc281_o2_nofix4300_asn64) */
+#include "types.h"
+
+typedef struct {
+    f32 x;
+    f32 y;
+    f32 z;
+} Vec3_800da4c0;
+typedef struct {
+    Vec3_800da4c0 pos;
+    Vec3_800da4c0 dir;
+    Vec3_800da4c0 up;
+    Vec3_800da4c0 vel;
+} Body_800da4c0;
+typedef struct {
+    u8 pad0[0x198];
+    u16 myId;
+} Ai_800da4c0;
+typedef struct {
+    Body_800da4c0 body;
+    s32 inst;
+    u8 pad34[4];
+    Ai_800da4c0 *ai;
+    s16 kind;
+    u16 pad3E;
+    f32 radius;
+    f32 unk44;
+} Obj_800da4c0;
+typedef struct {
+    f32 x;
+    f32 y;
+    f32 z;
+} Vec3;
+typedef struct {
+    f32 m[12];
+} Mat34;
+typedef struct {
+    u8 pad0[0x44];
+    f32 sphereScale;
+} ModelDef;
+typedef struct {
+    ModelDef *def;
+    u8 pad4[0x24];
+    Mat34 local;
+} ModelInst;
+typedef struct {
+    u8 pad0[0x4];
+    f32 offsFwd;
+    u8 pad8[0x8];
+    f32 heightShift;
+    f32 fadeHeight;
+    f32 maxAlpha;
+} Shadow;
+typedef struct {
+    f32 enable;
+    f32 heightShift;
+    f32 length;
+    f32 width;
+    f32 depth;
+    f32 maxAlpha;
+    u16 pad18;
+    u16 type;
+} VehicleShadowDef;
+typedef struct {
+    u8 pad0[0x10];
+    Vec3 pos;
+    Vec3 euler;
+    Vec3 scale;
+    u8 zones[0x28];
+    s32 modelName;
+    u8 pad60[0x10];
+    s32 ev70;
+    s32 ev74;
+    s32 ev78;
+    s32 ev7C;
+    s32 ev80;
+    s32 ev84;
+    s32 removeWhenFar;
+    u8 pad8C[2];
+    u16 kind;
+    s32 pathNameOfs;
+    u8 pad94[4];
+    f32 liftDist;
+    f32 liftRoll;
+    s32 pathStart;
+    s32 pathA4;
+    f32 hoverHeight;
+    s32 side;
+    s32 inRadarList;
+} VehicleActor;
+typedef struct {
+    Vec3 pos;
+    u8 padC[0x18];
+    Vec3 vel;
+    ModelInst *inst;
+    VehicleActor *actor;
+    s32 ai;
+    s16 kind;
+    s16 state;
+    f32 radius;
+    f32 scale;
+    f32 hoverPhase;
+    f32 hoverRate;
+    f32 moveSpeed;
+    Shadow *shadow;
+    u16 objNode;
+    u16 targetNode;
+    u16 sideNode;
+    u16 radarNode;
+    u8 engine[0x44];
+    u8 engineOn;
+    u8 engineVolume;
+    u16 farTicks;
+} GenvVars;
+typedef struct {
+    u8 pad0[4];
+    GenvVars *data;
+    GenvVars *frame;
+    ModelInst *inst;
+    u8 pad10[6];
+    u16 id;
+} GameObj;
+typedef struct {
+    void *view;
+    u8 pad4[4];
+    s32 drawList;
+} DrawMsgArgs;
+typedef struct {
+    u16 sourceId;
+    u8 pad2[4];
+    u16 damage;
+} HitMsg;
+typedef struct {
+    s32 f0;
+    s32 f4;
+    u8 f8;
+    u8 f9;
+    u8 fA;
+    u8 padB;
+    s32 fC;
+    u8 f10;
+    u8 pad11[7];
+    u8 kind;
+} NoteMsg;
+
+extern u16 D_8012a130[];
+extern VehicleShadowDef ovl0_D_800fccc0[];
+
+extern double fabs(double);
+extern s32 func_80003b60(void);
+extern s32 func_80056438(Obj_800da4c0 *);
+extern s32 func_80058ba0(Obj_800da4c0 *, f32);
+extern void func_8005f6bc(s32, Vec3_800da4c0 *);
+extern s32 func_80061124(Obj_800da4c0 *, f32, f32, s32);
+extern s32 func_80066b2c(Vec3_800da4c0 *, Vec3_800da4c0 *, f32, s32, s32, s32);
+extern s32 func_80066e00(Vec3_800da4c0 *, f32, f32);
+extern s32 func_80066e84(Vec3_800da4c0 *, Vec3_800da4c0 *, f32, f32, f32);
+extern s32 func_800672c0(s32, Body_800da4c0 *, s32, f32, f32, f32);
+extern void func_80069674(u16, Vec3_800da4c0 *, s32);
+extern void func_8000227c(void *);
+extern void func_80013e38(Mat34 *, Vec3 *, Vec3 *);
+extern void func_80017e4c(Mat34 *, f32, f32, f32);
+extern void func_80017edc(Mat34 *, f32);
+extern void func_80017f78(Mat34 *, f32);
+extern void func_80018014(Mat34 *, f32);
+extern void func_800180f0(Mat34 *, f32, f32, f32);
+extern f32 __sinf(f32);
+extern u16 func_80035a54(u16, GameObj *);
+extern void func_80035ba0(u16, GameObj *);
+extern void func_80036144(u16);
+extern void *func_8003eed8(u8 *);
+extern s32 func_8003f0d0(GenvVars *);
+extern ModelInst *func_8004e714(s32);
+extern void func_8004f000(ModelInst *);
+extern void func_8004f4f0(void *, ModelInst *, GenvVars *, f32);
+extern void func_800513b0(Mat34 *, GenvVars *, f32);
+extern void func_800515d8(GenvVars *, f32, f32, f32);
+extern void func_8005a334(s32, s32, s32, s32, s32, s32);
+extern Shadow *func_80060798(f32, f32, u16);
+extern void func_80060948(s32, void *, GenvVars *, Shadow *);
+extern void func_8006ad68(void *);
+extern void func_800864bc(s32, GenvVars *, Vec3 *, f32, f32, s32, s32, s32, s32);
+extern void func_800866c0(void *, GenvVars *, Vec3 *, f32, f32, s32, s32, s32, s32, s32);
+extern void func_800868bc(void *);
+extern void sndUpdateEmitter(void *, GenvVars *, Vec3 *, u8);
+extern void ovl0_func_8009b9b0(GenvVars *, f32, u8 *);
+extern void ovl0_func_800de048(s32 *, s32, GameObj *, void (*)(GameObj *), s32);
+extern void ovl0_func_800de144(s32 *);
+extern void ovl0_func_800de180(s32);
+extern void ovl0_func_800e1840(GameObj *, void *);
+extern void ovl0_func_800e3968(s32, s32, VehicleActor *, s32, s32 *);
+extern s32 ovl0_func_800e3bd8(s32);
+extern s32 ovl0_func_800e3c0c(s32, u16);
+extern void ovl0_func_800e431c(s32, s32);
+extern void ovl0_func_800e4510(s32);
+extern void ovl0_func_800e4590(GameObj *);
+extern void ovl0_func_800e4d4c(GameObj *);
+extern void ovl0_func_800eb004(s32, void *, f32, s32, f32, f32, s32);
+extern void ovl0_func_800eb37c(s32, s32);
+extern void ovl0_func_800eb59c(s32, f32);
+extern void ovl0_func_800eb640(s32, f32, u8, u8, u8, s32);
+extern void ovl0_func_800eb67c(s32, s32, s32);
+extern void ovl0_func_800eb6bc(s32, f32, f32, f32, u8);
+extern s32 ovl0_func_800e3b5c(s32, void *, void *);
+void ovl0_func_800db52c(void *arg0);
+
+void ovl0_func_800da4c0(Obj_800da4c0 *arg0) {
+    Body_800da4c0 b;
+    Vec3_800da4c0 hitDir;
+    Vec3_800da4c0 center;
+    Vec3_800da4c0 p;
+    Vec3_800da4c0 v;
+    s32 i;
+    s32 count;
+
+    func_80069674(arg0->ai->myId, &hitDir, 0);
+    func_8005f6bc(arg0->inst, &center);
+    switch (arg0->kind) {
+    case 0:
+        func_80056438(arg0);
+        func_80058ba0(arg0, arg0->radius * 1.2f);
+        count = ((s16)func_80003b60()) % 3 + 5;
+        for (i = 0; i < count; i++) {
+            f32 a;
+            f32 c;
+            f32 d;
+            func_80066b2c(&p, &v, arg0->radius * 0.25f, 70, 0, 0);
+            p.x += arg0->body.pos.x;
+            p.y += arg0->body.pos.y;
+            p.z += arg0->body.pos.z;
+            func_80066e00(&v, 1.0f, 2.0f);
+            a = fabs(((f32)(func_80003b60() & 0x7F) - 64.0f) / 12.8f) + 12.0;
+            c = fabs(((f32)(func_80003b60() & 0x7F) - 64.0f) / 213.33333f) + 0.6000000238418579;
+            d = fabs(((f32)(func_80003b60() & 0x7F) - 64.0f) / 320.0f) + 0.20000000298023224;
+            func_80066e84(&p, &v, a, c, d);
+        }
+        func_80061124(arg0, arg0->unk44, arg0->unk44 * 1.5f, 12);
+        break;
+    case 1:
+        b.up = arg0->body.up;
+        b.dir = arg0->body.dir;
+        b.vel = hitDir;
+        b.pos = center;
+        func_800672c0(2, &b, 0, 0.8f, 1.2f, 0.6f);
+        func_80058ba0(arg0, arg0->radius * 5.0f);
+        func_80056438(arg0);
+        for (i = 0; i < 15; i++) {
+            f32 a;
+            f32 c;
+            f32 d;
+            func_80066b2c(&p, &v, arg0->radius * 0.25f, 50, 0, 0);
+            p.x += arg0->body.pos.x;
+            p.y += arg0->body.pos.y;
+            p.z += arg0->body.pos.z;
+            func_80066e00(&v, 1.5f, 4.0f);
+            a = fabs(((f32)(func_80003b60() & 0x7F) - 64.0f) / 12.8f) + 12.0;
+            c = fabs(((f32)(func_80003b60() & 0x7F) - 64.0f) / 25.6f) + 2.5;
+            d = fabs(((f32)(func_80003b60() & 0x7F) - 64.0f) / 320.0f) + 0.20000000298023224;
+            func_80066e84(&p, &v, a, c, d);
+        }
+        func_80061124(arg0, arg0->unk44 * 6.0f, arg0->unk44 * 10.0f, 12);
+        break;
+    case 2:
+        func_80058ba0(arg0, arg0->radius * 3.0f);
+        break;
+    case 3:
+        func_80058ba0(arg0, arg0->radius * 3.0f);
+        break;
+    case 4:
+        func_80058ba0(arg0, arg0->radius * 3.0f);
+        break;
+    }
+}
+
+s32 ovl0_func_800da984(GameObj *obj, u16 msg, void *data) {
+    GenvVars *genv = obj->data;
+
+    switch (msg) {
+        case 1: {
+            VehicleActor *a = (VehicleActor *)data;
+            u8 *pathName;
+            VehicleShadowDef *sd;
+
+            genv->actor = a;
+            genv->inst = func_8004e714(a->modelName);
+            genv->kind = a->kind;
+            genv->pos.x = a->pos.x;
+            genv->pos.y = a->pos.y;
+            genv->pos.z = a->pos.z;
+            func_800515d8(genv, a->euler.x, a->euler.y, a->euler.z);
+            genv->vel.x = genv->vel.y = genv->vel.z = 0.0f;
+            genv->scale = a->scale.x;
+            func_800180f0(&genv->inst->local, a->scale.x, a->scale.y, a->scale.z);
+            func_80017edc(&genv->inst->local, a->euler.x);
+            func_80017f78(&genv->inst->local, a->euler.y);
+            func_80018014(&genv->inst->local, a->euler.z);
+            func_80017e4c(&genv->inst->local, genv->pos.x, genv->pos.y, genv->pos.z);
+            genv->radius = genv->inst->def->sphereScale * genv->scale;
+            obj->frame = genv;
+            obj->inst = genv->inst;
+            genv->farTicks = 0;
+            genv->hoverPhase = ((f32)(func_80003b60() & 0x7F) - 64.0f) / 64.064064f;
+            genv->hoverRate = 1.0f;
+            genv->objNode = func_80035a54(D_8012a130[0xE], obj);
+            genv->targetNode = func_80035a54(D_8012a130[a->side == 1 ? 0x17 : (a->side == 0 ? 0x16 : 0x15)], obj);
+            genv->sideNode = func_80035a54(D_8012a130[a->side == 1 ? 7 : 9], obj);
+            if (a->inRadarList != 0) {
+                genv->radarNode = func_80035a54(D_8012a130[a->side == 1 ? 0xD : 0xC], obj);
+            } else {
+                genv->radarNode = 0xFFFF;
+            }
+            ovl0_func_800de048(&genv->ai, 0, obj, ovl0_func_800db52c, 0);
+            genv->engineOn = 0;
+            pathName = (u8 *)(a->pathNameOfs + (u32)a);
+            if (*pathName != '-') {
+                ovl0_func_800eb004(genv->ai, func_8003eed8(pathName), genv->moveSpeed, genv->actor->pathStart, genv->actor->liftDist, genv->actor->liftRoll, 0);
+                switch (genv->kind) {
+                    case 0:
+                    case 1:
+                    case 3:
+                    case 4:
+                        ovl0_func_800eb67c(genv->ai, 0x14, 0);
+                        ovl0_func_800eb37c(genv->ai, genv->actor->pathA4);
+                        break;
+                    default:
+                        break;
+                }
+                switch (genv->kind) {
+                    case 0:
+                        genv->engineOn = 1;
+                        genv->engineVolume = 0x78;
+                        func_800866c0(genv->engine, genv, &genv->vel, 9.0f, 0.6f, 0xF, 0x51, 1, 0x78, 0);
+                        break;
+                    case 1:
+                        genv->engineOn = 1;
+                        genv->engineVolume = 0x7D;
+                        func_800866c0(genv->engine, genv, &genv->vel, 18.0f, 0.8f, 0xF, 0x3C, 1, 0x7D, 0);
+                        break;
+                    case 2:
+                        genv->engineOn = 1;
+                        genv->engineVolume = 0x78;
+                        func_800866c0(genv->engine, genv, &genv->vel, 15.0f, 0.6f, 0xF, 0x6A, 1, 0x78, 0);
+                        break;
+                    case 3:
+                        genv->engineOn = 1;
+                        genv->engineVolume = 0x7C;
+                        func_800866c0(genv->engine, genv, &genv->vel, 15.0f, 0.6f, 0xF, 0x6B, 1, 0x7C, 0);
+                        break;
+                    default:
+                        break;
+                }
+            }
+            sd = ovl0_D_800fccc0;
+            if (sd[genv->kind].enable != 0.0f) {
+                genv->shadow = func_80060798(sd[genv->kind].width * genv->scale, sd[genv->kind].length * genv->scale, sd[genv->kind].type);
+                genv->shadow->fadeHeight = sd[genv->kind].enable;
+                genv->shadow->offsFwd = sd[genv->kind].depth * genv->scale;
+                genv->shadow->heightShift = sd[genv->kind].heightShift;
+                genv->shadow->maxAlpha = sd[genv->kind].maxAlpha;
+            } else {
+                genv->shadow = NULL;
+            }
+            break;
+        }
+        case 2: {
+            if (genv->engineOn == 1) {
+                genv->engineOn = 0;
+                func_800868bc(genv->engine);
+            }
+            if (genv->shadow != NULL) {
+                func_8000227c(genv->shadow);
+            }
+            ovl0_func_800e3968(genv->ai, ovl0_func_800e3bd8(genv->ai) <= 0, genv->actor, 0, &genv->actor->ev70);
+            ovl0_func_800de144(&genv->ai);
+            func_8004f000(genv->inst);
+            break;
+        }
+        case 3: {
+            f32 dt = *(f32 *)data;
+            switch (genv->state) {
+                case 0:
+                    genv->state = 1;
+                case 1: {
+                    Mat34 m;
+                    Vec3 ofs;
+                    Vec3 out;
+
+                    ovl0_func_8009b9b0(genv, dt, genv->actor->zones);
+                    ovl0_func_800eb59c(genv->ai, dt);
+                    func_800513b0(&genv->inst->local, genv, genv->scale);
+                    genv->hoverPhase += dt * genv->hoverRate;
+                    if (genv->hoverPhase > 1.0f) {
+                        genv->hoverPhase -= 2.0f;
+                    }
+                    func_800513b0(&m, genv, 1.0f);
+                    m.m[11] = 0.0f;
+                    m.m[10] = 0.0f;
+                    m.m[9] = 0.0f;
+                    ofs.z = 0.0f;
+                    ofs.x = 0.0f;
+                    ofs.y = __sinf(genv->hoverPhase * 3.1415927f) * genv->actor->hoverHeight * 0.25f;
+                    func_80013e38(&m, &ofs, &out);
+                    genv->pos.x += out.x;
+                    genv->pos.y += out.y;
+                    genv->pos.z += out.z;
+                    break;
+                }
+                case 2:
+                    ovl0_func_800da4c0(genv);
+                    switch (genv->kind) {
+                        case 0:
+                            func_800864bc(0, genv, &genv->vel, 20.0f, 0.8f, 0, 0x20, 0x7F, 0x50);
+                            break;
+                        case 1:
+                            func_800864bc(0, genv, &genv->vel, 24.0f, 0.8f, 0, 0x22, 0x7F, 0x50);
+                            break;
+                        case 2:
+                            func_800864bc(0, genv, &genv->vel, 24.0f, 0.8f, 0, 0x21, 0x7F, 0x50);
+                            break;
+                        case 3:
+                            func_800864bc(0, genv, &genv->vel, 24.0f, 0.8f, 0, 0x20, 0x7F, 0x50);
+                            break;
+                        case 4:
+                            func_800864bc(0, genv, &genv->vel, 24.0f, 0.8f, 0, 0x23, 0x7F, 0x50);
+                            break;
+                        default:
+                            break;
+                    }
+                    func_80036144(obj->id);
+                    return 1;
+                default:
+                    break;
+            }
+            if (genv->actor->removeWhenFar == 0 || func_8003f0d0(genv) != 0) {
+                genv->farTicks = 0;
+            } else {
+                genv->farTicks++;
+                if ((s16)genv->farTicks > 0x14) {
+                    func_80036144(obj->id);
+                    return 1;
+                }
+            }
+            ovl0_func_800de180(genv->ai);
+            break;
+        }
+        case 4: {
+            DrawMsgArgs *args = (DrawMsgArgs *)data;
+            if (genv->engineOn != 0) {
+                sndUpdateEmitter(genv->engine, genv, &genv->vel, genv->engineVolume);
+            }
+            func_8004f4f0(args->view, genv->inst, genv, genv->radius);
+            if (genv->shadow != NULL) {
+                func_80060948(args->drawList, args->view, genv, genv->shadow);
+            }
+            break;
+        }
+        case 5: {
+            HitMsg *hit = (HitMsg *)data;
+            if (ovl0_func_800e3bd8(genv->ai) > 0) {
+                func_8006ad68(data);
+                switch (genv->kind) {
+                    case 1:
+                        func_800864bc(0, genv, &genv->vel, 24.0f, 0.5f, 0, 0x29, 0x7D, 0x50);
+                        break;
+                    case 3:
+                        func_800864bc(0, genv, &genv->vel, 12.0f, 0.5f, 0, 0x29, 0x6E, 0x50);
+                        break;
+                    case 0:
+                    case 2:
+                    case 4:
+                        func_800864bc(0, genv, &genv->vel, 24.0f, 0.5f, 0, 0x29, 0x6E, 0x50);
+                        break;
+                    default:
+                        break;
+                }
+                if (ovl0_func_800e3c0c(genv->ai, hit->damage) <= 0) {
+                    genv->state = 2;
+                    func_80035ba0(genv->objNode, obj);
+                    if (genv->radarNode != 0xFFFF) {
+                        func_80035ba0(genv->radarNode, obj);
+                    }
+                    func_8005a334(genv->actor->ev78, genv->actor->ev7C, genv->actor->ev70, genv->actor->ev74, genv->actor->ev80, genv->actor->ev84);
+                    ovl0_func_800e4d4c(obj);
+                    ovl0_func_800e4510(genv->ai);
+                    ovl0_func_800e4590(obj);
+                    if (genv->engineOn == 1) {
+                        genv->engineOn = 0;
+                        func_800868bc(genv->engine);
+                    }
+                }
+            }
+            if (hit->sourceId != 0xFFFF) {
+                func_80036144(hit->sourceId);
+            }
+            break;
+        }
+        case 9: {
+            NoteMsg *note = (NoteMsg *)data;
+            switch (note->kind) {
+                case 1:
+                    ovl0_func_800eb640(genv->ai, *(f32 *)&note->f0, note->f9, note->fA, note->f8, note->f4);
+                    break;
+                case 5:
+                    ovl0_func_800eb6bc(genv->ai, *(f32 *)&note->f4, *(f32 *)&note->f8, *(f32 *)&note->fC, note->f10);
+                    break;
+                case 8:
+                    if (ovl0_func_800e3bd8(genv->ai) > 0) {
+                        func_80035ba0(genv->targetNode, obj);
+                        genv->targetNode = func_80035a54(D_8012a130[note->f0 == 1 ? 0x17 : 0x16], obj);
+                        func_80035ba0(genv->sideNode, obj);
+                        genv->sideNode = func_80035a54(D_8012a130[note->f0 == 1 ? 7 : 9], obj);
+                        if (genv->radarNode != 0xFFFF) {
+                            func_80035ba0(genv->radarNode, obj);
+                            if (genv->actor->inRadarList != 0) {
+                                genv->radarNode = func_80035a54(D_8012a130[note->f0 == 1 ? 0xD : 0xC], obj);
+                            }
+                        }
+                        ovl0_func_800e431c(genv->ai, note->f0);
+                    }
+                    break;
+                default:
+                    break;
+            }
+            break;
+        }
+        case 7:
+            ovl0_func_800e1840(obj, data);
+            break;
+        default:
+            break;
+    }
+    return 1;
+}
+
+void ovl0_func_800db52c(void *arg0) {
+    u8 *s0 = *(u8 **)((u8 *)arg0 + 4);
+    *(s16 *)(s0 + 0x3E) = 0;
+    *(f32 *)(s0 + 0x50) = *(f32 *)(*(u8 **)(s0 + 0x34) + 0x94);
+    ovl0_func_800e3b5c(*(s32 *)(s0 + 0x38), *(u8 **)(s0 + 0x34) + 0x6C, *(u8 **)(s0 + 0x34));
+    ovl0_func_800e431c(*(s32 *)(s0 + 0x38), *(s32 *)(*(u8 **)(s0 + 0x34) + 0xAC));
+}
