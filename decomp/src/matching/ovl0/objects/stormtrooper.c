@@ -120,11 +120,14 @@ typedef struct {
     u16 damage;
 } HitMsg;
 typedef struct {
-    s32 f0;
-    s32 f4;
-    u8 f8;
-    u8 f9;
-    u8 fA;
+    union {
+        f32 waitTime;
+        s32 side;
+    } u;
+    s32 count;
+    u8 counter;
+    u8 flag;
+    u8 flagValue;
     u8 padB;
     u8 padC[0xC];
     u8 kind;
@@ -557,21 +560,21 @@ s32 Trooper_Handler(GameObj *obj, u16 msg, void *data) {
             NoteMsg *note = (NoteMsg *)data;
             switch (note->kind) {
                 case 1:
-                    ai_path_set_trail_params(trooper->ai, *(f32 *)&note->f0, note->f9, note->fA, note->f8, note->f4);
+                    ai_path_set_trail_params(trooper->ai, note->u.waitTime, note->flag, note->flagValue, note->counter, note->count);
                     break;
                 case 8:
                     if (ai_get_hp(trooper->ai) > 0) {
                         actor_list_remove(trooper->targetNode, obj);
-                        trooper->targetNode = actor_list_add(g_ObjListIds[note->f0 == 1 ? 0x17 : 0x16], obj);
+                        trooper->targetNode = actor_list_add(g_ObjListIds[note->u.side == 1 ? 0x17 : 0x16], obj);
                         actor_list_remove(trooper->sideNode, obj);
-                        trooper->sideNode = actor_list_add(g_ObjListIds[note->f0 == 1 ? 7 : 9], obj);
+                        trooper->sideNode = actor_list_add(g_ObjListIds[note->u.side == 1 ? 7 : 9], obj);
                         if (trooper->radarNode != 0xFFFF) {
                             actor_list_remove(trooper->radarNode, obj);
                             if (trooper->actor->inRadarList != 0) {
-                                trooper->radarNode = actor_list_add(g_ObjListIds[note->f0 == 1 ? 0xD : 0xC], obj);
+                                trooper->radarNode = actor_list_add(g_ObjListIds[note->u.side == 1 ? 0xD : 0xC], obj);
                             }
                         }
-                        Ai_SetMode(trooper->ai, note->f0);
+                        Ai_SetMode(trooper->ai, note->u.side);
                     }
                     break;
                 case 9:

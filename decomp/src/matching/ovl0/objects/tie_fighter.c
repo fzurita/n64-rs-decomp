@@ -151,7 +151,8 @@ typedef struct {
     Vec3f pos;
     Vec3f rot;
     Vec3f scale;
-    u8 zones[0x70 - 0x34];
+    u8 zones[0x6C - 0x34];
+    s32 health;
     s32 destroyed[6];
     s32 removeWhenFar;
     s32 path_off;
@@ -167,6 +168,16 @@ typedef struct {
     s32 side;
     s32 in_radar;
     s32 targetMode;
+    s32 cone;
+    s32 range;
+    s32 playerCone;
+    f32 playerRange;
+    s32 gunPeriod;
+    s32 gunPause;
+    s32 gunShots;
+    f32 gunVariance;
+    f32 shotTurn;
+    s32 bombs;
 } TieActor;
 typedef struct {
     u8 pad0[2];
@@ -217,7 +228,7 @@ typedef struct {
     u16 enginePitch;
     u8 engineOn;
     u8 state;
-    u8 pad88[2];
+    s16 unk88;
     s16 kind;
     f32 radius;
     u16 objNode;
@@ -949,16 +960,16 @@ s32 AiMove_SetFlags(GameObj_u4 *arg0, u16 arg1, void *arg2) {
 void Tie_OnAiReset(void *arg0) {
     extern void Ai_SetMode();
 
-    u8 *temp_s0 = *(u8 **)((s8 *)arg0 + 4);
-    u8 *temp_a2 = *(u8 **)(temp_s0 + 0x34);
-    u8 *temp_v0;
+    TieVars *tie = ((GameObj_u4 *)arg0)->data;
+    TieActor *actor = tie->actor;
+    TieActor *diff_actor;
 
-    *(s8 *)(temp_s0 + 0x87) = 0;
-    *(s8 *)(temp_s0 + 0xBA) = 0;
-    *(s16 *)(temp_s0 + 0x88) = 0;
-    Ai_InitHealth(*(s32 *)(temp_s0 + 0x38), *(u8 **)(temp_s0 + 0x34) + 0x6C, *(u8 **)(temp_s0 + 0x34));
-    temp_v0 = (u8 *)((s32)g_Difficulty * 4 + (u32)temp_a2);
-    ai_target_cone_init(*(s32 *)(temp_s0 + 0x38), *(s32 *)(temp_v0 + 0xC0), *(s32 *)(temp_v0 + 0xC4), *(s32 *)(temp_v0 + 0xC8), *(f32 *)(temp_v0 + 0xCC));
-    Ai_SetMode(*(s32 *)(temp_s0 + 0x38), *(s32 *)(*(u8 **)(temp_s0 + 0x34) + 0xB4));
-    ai_set_weapon_slot(*(s32 *)(temp_s0 + 0x38), *(s32 *)(temp_a2 + 0xD0), *(s32 *)(temp_a2 + 0xD4), *(s32 *)(temp_a2 + 0xD8), *(f32 *)(temp_a2 + 0xDC), &Tie_AimGun, 0, 10.0f, 15.0f, 0.0f);
+    tie->state = 0;
+    tie->bombing = 0;
+    tie->unk88 = 0;
+    Ai_InitHealth(tie->ai, &tie->actor->health, tie->actor);
+    diff_actor = (TieActor *)((s32)g_Difficulty * 4 + (u32)actor);
+    ai_target_cone_init(tie->ai, diff_actor->cone, diff_actor->range, diff_actor->playerCone, diff_actor->playerRange);
+    Ai_SetMode(tie->ai, tie->actor->side);
+    ai_set_weapon_slot(tie->ai, actor->gunPeriod, actor->gunPause, actor->gunShots, actor->gunVariance, &Tie_AimGun, 0, 10.0f, 15.0f, 0.0f);
 }

@@ -302,6 +302,17 @@ typedef struct HW_VOICE_RS_u37 {
     u8 pad_62[6];
 } HW_VOICE_RS_u37;
 
+typedef struct SAL_HOOKS_RS {
+    F5Ptr32 startTask;
+    F5Ptr32 waitTask;
+    F5Ptr32 registerMixer;
+    F5Ptr32 frameCb;
+    u32 dmaCb;
+    F5Ptr32 transAddr;
+    F5Ptr32 mallocFn;
+    F5Ptr32 freeFn;
+} SAL_HOOKS_RS;
+
 extern u8 audio_voice_count_is_24_flag;
 extern u32 msx_daem_frq;
 extern u16 audio_voice_count_h;
@@ -314,7 +325,7 @@ extern u16 voice_obj_count_h;
 extern u32 msx_hw_obj_tbl;
 extern u8 salFrame;
 extern u16 per_tick_audio_budget_h;
-extern SAL_HOOKS_N64 msx_hw_hooks;
+extern SAL_HOOKS_RS msx_hw_hooks;
 extern u32 voice_rec_src_tbl_pp[2];
 extern u16 msx_hw_cnt_tab[2];
 extern u32 mixer_scratch_pp;
@@ -821,7 +832,7 @@ void hwFetchStreamSegments(STREAM_SPLIT_OUT *out, u32 req_start, u32 req_len, u3
                 {
                     STREAM_BLK_N64 *tail = (STREAM_BLK_N64 *)ctrl_blk_free_tail_pp;
                     ctrl_blk_free_tail_pp = (u32)blk;
-                    *(F5Ptr32 *)&tail->next_u.next_h = (F5Ptr32)(u32)blk;
+                    tail->next_u.next = (F5Ptr32)(u32)blk;
                     blk->prev_u.prev_h = (u32)tail;
                     blk->next_u.next_h = (F5Ptr32)0;
                 }
@@ -1352,7 +1363,7 @@ void hwInitBody(u32 *frq, u16 numVoices, u16 rate, u8 mode) {
     mix_stopped_sentinel_h = 0xFFFF;
     mixer_post_update_cb_pp = 0;
     mixer_pre_update_cb_pp = 0;
-    SAL_REGISTER_MIXER(msx_hw_hooks.pad_04[1], hwMixerUpdate);
+    SAL_REGISTER_MIXER(msx_hw_hooks.registerMixer, hwMixerUpdate);
     t = (f32)*frq / 60.0f;
     voice_cycle_count_w = (u32)(t / 192.0f + 0.5f);
     voice_disp_countdown_w = voice_cycle_count_w;
@@ -1417,7 +1428,7 @@ static __inline__ void hwYieldWait_rs_u18(void) {
     extern void osYieldThread(void);
 
     if (msx_hw_task_started != 0) {
-        ((void (*)(void))msx_hw_hooks.pad_04[0])();
+        ((void (*)(void))msx_hw_hooks.waitTask)();
         osYieldThread();
         msx_hw_task_started = 0;
     }
@@ -1462,7 +1473,7 @@ static __inline__ void hwYieldWait_rs_u19(void) {
     extern void osYieldThread(void);
 
     if (msx_hw_task_started != 0) {
-        ((void (*)(void))msx_hw_hooks.pad_04[0])();
+        ((void (*)(void))msx_hw_hooks.waitTask)();
         osYieldThread();
         msx_hw_task_started = 0;
     }

@@ -78,12 +78,22 @@ typedef struct {
     s32 destroyed_7C;
     s32 destroyed_80;
     s32 destroyed_84;
-    s32 unk88;
+    s32 removeWhenFar;
     s32 areaName;
     s32 side;
     s32 inRadarList;
     s32 targetMode1;
     s32 targetMode2;
+    s32 cone;
+    s32 range;
+    s32 playerCone;
+    f32 playerRange;
+    s32 gunPeriod;
+    s32 gunPause;
+    s32 gunShots;
+    f32 gunVariance;
+    f32 aimSpread;
+    s32 weaponRateScale;
 } ProbeActor;
 typedef struct {
     u8 pad0[0x10];
@@ -227,25 +237,25 @@ extern void dust_cloud_emitter_spawn(Vec3f *, u16, f32, f32, f32, f32);
 extern void smoke_trail_emitter_spawn(Vec3f *, u16, f32, f32, f32, f32);
 s32 ProbeDroid_FollowLeader(AiWrap *arg0);
 
-void ProbeDroid_OnAiReset(void *arg0) {
+void ProbeDroid_OnAiReset(GameObj *arg0) {
     extern double fabs(double);
     extern s32 Rand_Next(void);
 
-    u8 *temp_s0;
-    u8 *temp_s1;
-    u8 *temp_v0;
+    ProbeActor *actor;
+    ProbeVars *droid;
+    ProbeActor *diffActor;
 
-    temp_s1 = *(u8 **)((s8 *)arg0 + 4);
-    *(s16 *)(temp_s1 + 0xE2) = 0;
-    *(s32 *)(temp_s1 + 0x54) = 0;
-    *(f32 *)(temp_s1 + 0x58) = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) * 0.03125f)) + 1.0);
-    temp_s0 = *(u8 **)(temp_s1 + 0x34);
-    Ai_InitHealth(*(s32 *)(temp_s1 + 0x38), temp_s0 + 0x6C, temp_s0);
-    temp_v0 = (u8 *)((s32)g_Difficulty * 4 + (u32)temp_s0);
-    ai_target_cone_init(*(s32 *)(temp_s1 + 0x38), *(s32 *)(temp_v0 + 0xA0), *(s32 *)(temp_v0 + 0xA4), *(s32 *)(temp_v0 + 0xA8), *(f32 *)(temp_v0 + 0xAC));
-    Ai_SetMode(*(s32 *)(temp_s1 + 0x38), *(s32 *)(temp_s0 + 0x90));
-    ai_set_weapon_slot(*(s32 *)(temp_s1 + 0x38), *(s32 *)(temp_s0 + 0xB0), *(s32 *)(temp_s0 + 0xB4), *(s32 *)(temp_s0 + 0xB8), *(f32 *)(temp_s0 + 0xBC), &ProbeDroid_FollowLeader, 0, 10.0f, 15.0f, *(f32 *)((u8 *)((s32)g_Difficulty * 4 + (u32)temp_s0) + 0xC0));
-    ai_set_weapon_rate_scale(*(s32 *)(temp_s1 + 0x38), *(s32 *)(temp_s0 + 0xC4));
+    droid = arg0->data;
+    droid->state = 0;
+    droid->idleTime = 0.0f;
+    droid->idleLimit = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) * 0.03125f)) + 1.0);
+    actor = droid->actor;
+    Ai_InitHealth(droid->ai, actor->health, actor);
+    diffActor = (ProbeActor *)((s32)g_Difficulty * 4 + (u32)actor);
+    ai_target_cone_init((s32)droid->ai, diffActor->cone, diffActor->range, diffActor->playerCone, diffActor->playerRange);
+    Ai_SetMode(droid->ai, actor->side);
+    ai_set_weapon_slot((s32)droid->ai, actor->gunPeriod, actor->gunPause, actor->gunShots, actor->gunVariance, &ProbeDroid_FollowLeader, 0, 10.0f, 15.0f, ((ProbeActor *)((s32)g_Difficulty * 4 + (u32)actor))->aimSpread);
+    ai_set_weapon_rate_scale(droid->ai, actor->weaponRateScale);
 }
 
 s32 ProbeDroid_FollowLeader(AiWrap *arg0) {

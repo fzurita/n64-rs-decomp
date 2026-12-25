@@ -313,11 +313,14 @@ typedef struct {
     u16 damage;
 } HitMsg;
 typedef struct {
-    s32 f0;
-    s32 f4;
-    u8 f8;
-    u8 f9;
-    u8 fA;
+    union {
+        s32 side;
+        f32 waitTime;
+    } param;
+    s32 waitCount;
+    u8 waitCounter;
+    u8 waitFlag;
+    u8 waitFlagValue;
     u8 padB;
     u8 padC[0xC];
     u8 kind;
@@ -1185,7 +1188,7 @@ s32 Convoy_Handler(GameObj_u8 *obj, u16 msg, void *data) {
             AiRec *ai = convoy->ai;
             switch (note->kind) {
                 case 1:
-                    ai_path_set_trail_params(convoy->ai, *(f32 *)&note->f0, note->f9, note->fA, note->f8, note->f4);
+                    ai_path_set_trail_params(convoy->ai, note->param.waitTime, note->waitFlag, note->waitFlagValue, note->waitCounter, note->waitCount);
                     break;
                 case 2:
                 case 3:
@@ -1193,16 +1196,16 @@ s32 Convoy_Handler(GameObj_u8 *obj, u16 msg, void *data) {
                 case 8:
                     if (ai_get_hp(ai) > 0) {
                         actor_list_remove(convoy->targetNode, obj);
-                        convoy->targetNode = actor_list_add(g_ObjListIds[note->f0 == 1 ? 0x17 : 0x16], obj);
+                        convoy->targetNode = actor_list_add(g_ObjListIds[note->param.side == 1 ? 0x17 : 0x16], obj);
                         actor_list_remove(convoy->sideNode, obj);
-                        convoy->sideNode = actor_list_add(g_ObjListIds[note->f0 == 1 ? 7 : 9], obj);
+                        convoy->sideNode = actor_list_add(g_ObjListIds[note->param.side == 1 ? 7 : 9], obj);
                         if (convoy->radarNode != 0xFFFF) {
                             actor_list_remove(convoy->radarNode, obj);
                             if (convoy->actor->inRadarList != 0) {
-                                convoy->radarNode = actor_list_add(g_ObjListIds[note->f0 == 1 ? 0xD : 0xC], obj);
+                                convoy->radarNode = actor_list_add(g_ObjListIds[note->param.side == 1 ? 0xD : 0xC], obj);
                             }
                         }
-                        Ai_SetMode(convoy->ai, note->f0);
+                        Ai_SetMode(convoy->ai, note->param.side);
                     }
                     break;
                 default:

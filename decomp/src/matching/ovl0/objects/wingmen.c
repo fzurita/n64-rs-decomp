@@ -179,7 +179,7 @@ typedef struct {
     s32 f60;
     s32 f64;
     s32 f68;
-    u8 pad6C[4];
+    s32 health;
     s32 f70;
     s32 f74;
     s32 f78;
@@ -188,7 +188,7 @@ typedef struct {
     s32 f84;
     s32 f88;
     u32 model_type;
-    u8 pad90[4];
+    s32 pilot;
     s32 path_off;
     s32 f98;
     s32 f9C;
@@ -197,9 +197,18 @@ typedef struct {
     s32 fA8;
     s32 team;
     s32 fB0;
-    u8 padB4[4];
+    s32 wingsOpen;
     s32 fB8;
     s32 fBC;
+    s32 cone;
+    s32 range;
+    s32 playerCone;
+    f32 playerRange;
+    s32 gunPeriod;
+    s32 gunPause;
+    s32 gunShots;
+    f32 gunVariance;
+    f32 aimTurn;
 } WingmanCfg;
 typedef struct {
     u16 obj_id;
@@ -249,12 +258,23 @@ typedef struct {
     f32 f58;
     u8 state;
     u8 kind;
-    u8 pad5E[0xA0 - 0x5E];
+    u8 barrel;
+    u8 unk5F;
+    f32 crashTimer;
+    f32 groundY;
+    u8 speech[0x1C];
+    u8 introSaid;
+    u8 pad85[0x13];
+    s32 wing1;
+    s32 wing2;
     s32 snd_handle;
-    u8 padA4[0xEC - 0xA4];
+    u8 padA4[0x40];
+    f32 wingAngle;
+    f32 wingPhase;
     f32 sfoil_dir;
     u8 snd_active;
-    u8 padF1[3];
+    u8 snd_volume;
+    u16 padF2;
     u8 hit_flag;
 } WingmanData;
 typedef struct {
@@ -363,50 +383,50 @@ s32 Wingman_GunCallback_E(AiWrap *arg0);
 s32 Wingman_ReturnTrue(void);
 s32 Wingman_GunCallback_F(AiWrap *arg0);
 
-void Wingman_OnAiReset(void *arg0) {
+void Wingman_OnAiReset(ObjHandle *arg0) {
     extern s32 Ai_SetMode();
 
-    void *temp_s0;
-    void *temp_s1;
-    void *temp_v0;
+    WingmanData *data;
+    WingmanCfg *cfg;
+    WingmanCfg *diffCfg;
 
-    temp_s0 = (*(s32 **)((s8 *)(arg0) + (4)));
-    temp_s1 = (*(s32 **)((s8 *)(temp_s0) + (0x34)));
-    mem_fill_byte_fast((unsigned char *)(temp_s0) + 0x68, 0, 0x30);
-    if (Ai_InitHealth((*(s32 *)((s8 *)(temp_s0) + (0x38))), (unsigned char *)(temp_s1) + 0x6C, temp_s1) > 0) {
-        temp_v0 = (void *)((u32)(g_Difficulty * 4) + (u32)(temp_s1));
-        ai_target_cone_init((*(s32 *)((s8 *)(temp_s0) + (0x38))), (*(s32 *)((s8 *)(temp_v0) + (0xC0))), (*(s32 *)((s8 *)(temp_v0) + (0xC4))), (*(s32 *)((s8 *)(temp_v0) + (0xC8))), (*(f32 *)((s8 *)(temp_v0) + (0xCC))));
-        Ai_SetMode((*(s32 *)((s8 *)(temp_s0) + (0x38))), (*(s32 *)((s8 *)(temp_s1) + (0xAC))));
-        (*(s8 *)((s8 *)(temp_s0) + (0x5C))) = 0;
+    data = arg0->data;
+    cfg = data->cfg;
+    mem_fill_byte_fast(data->speech, 0, 0x30);
+    if (Ai_InitHealth(data->ai, &cfg->health, cfg) > 0) {
+        diffCfg = (WingmanCfg *)((u32)(g_Difficulty * 4) + (u32)cfg);
+        ai_target_cone_init(data->ai, diffCfg->cone, diffCfg->range, diffCfg->playerCone, diffCfg->playerRange);
+        Ai_SetMode(data->ai, cfg->team);
+        data->state = 0;
     } else {
-        (*(s8 *)((s8 *)(temp_s0) + (0x5C))) = 4;
-        (*(s8 *)((s8 *)(temp_s0) + (0x84))) = 1;
+        data->state = 4;
+        data->introSaid = 1;
     }
-    (*(s8 *)((s8 *)(temp_s0) + (0x53))) = 0;
-    (*(s8 *)((s8 *)(temp_s0) + (0xF4))) = 0;
-    if ((*(s32 *)((s8 *)(temp_s1) + (0x8C))) == 0) {
-        if ((*(s32 *)((s8 *)(temp_s1) + (0xB4))) == 0) {
-            (*(f32 *)((s8 *)(temp_s0) + (0xE4))) = 0.0f;
-            (*(f32 *)((s8 *)(temp_s0) + (0xE8))) = 0.0f;
+    data->f53 = 0;
+    data->hit_flag = 0;
+    if (cfg->model_type == 0) {
+        if (cfg->wingsOpen == 0) {
+            data->wingAngle = 0.0f;
+            data->wingPhase = 0.0f;
         } else {
-            (*(f32 *)((s8 *)(temp_s0) + (0xE4))) = 10.0f;
-            (*(f32 *)((s8 *)(temp_s0) + (0xE8))) = 1.0f;
+            data->wingAngle = 10.0f;
+            data->wingPhase = 1.0f;
         }
-        (*(s32 *)((s8 *)(temp_s0) + (0xEC))) = 0;
-        (*(s32 *)((s8 *)(temp_s0) + (0x98))) = hob_inst_find_node_by_name((*(s32 *)((s8 *)(temp_s0) + (0x30))), "wngrot_a", 0);
-        (*(s32 *)((s8 *)(temp_s0) + (0x9C))) = hob_inst_find_node_by_name((*(s32 *)((s8 *)(temp_s0) + (0x30))), "wngrot_b", 0);
-        (*(s8 *)((s8 *)(temp_s0) + (0xF0))) = 0;
+        data->sfoil_dir = 0.0f;
+        data->wing1 = hob_inst_find_node_by_name(data->model, "wngrot_a", 0);
+        data->wing2 = hob_inst_find_node_by_name(data->model, "wngrot_b", 0);
+        data->snd_active = 0;
     }
 }
 
-void Wingman_SetupGun(void *arg0) {
+void Wingman_SetupGun(WingmanData *arg0) {
     void *fn;
-    u8 *temp_a3;
+    WingmanCfg *cfg;
 
-    temp_a3 = *(u8 **)((s8 *)arg0 + 0x34);
-    *(s8 *)((s8 *)arg0 + 0x5E) = 0;
-    *(s8 *)((s8 *)arg0 + 0x5F) = 0;
-    switch (*(u8 *)((s8 *)arg0 + 0x5D)) {
+    cfg = arg0->cfg;
+    arg0->barrel = 0;
+    arg0->unk5F = 0;
+    switch (arg0->kind) {
     case 0: fn = &Wingman_GunCallback_A; break;
     case 1: fn = &Wingman_AimGun; break;
     case 2: fn = &Wingman_GunCallback_B; break;
@@ -417,7 +437,7 @@ void Wingman_SetupGun(void *arg0) {
     case 7: fn = &Wingman_GunCallback_F; break;
     default: return;
     }
-    ai_set_weapon_slot(*(s32 *)((s8 *)arg0 + 0x38), *(s32 *)(temp_a3 + 0xD0), *(s32 *)(temp_a3 + 0xD4), *(s32 *)(temp_a3 + 0xD8), *(f32 *)(temp_a3 + 0xDC), fn, 0, k_wingGunRanges[*(u8 *)((s8 *)arg0 + 0x5D)], 15.0f, 0.0f);
+    ai_set_weapon_slot(arg0->ai, cfg->gunPeriod, cfg->gunPause, cfg->gunShots, cfg->gunVariance, fn, 0, k_wingGunRanges[arg0->kind], 15.0f, 0.0f);
 }
 
 u8 Wingman_PlaySfx_46_47(ObjData *arg0, s32 arg1, f32 arg2, u32 arg3) {
@@ -982,41 +1002,39 @@ s32 Wingman_UpdateMove(CrashObj *arg0, f32 arg1) {
     return 0;
 }
 
-void Wingman_UpdateBank(void *arg0, f32 arg1) {
+void Wingman_UpdateBank(WingmanData *arg0, f32 arg1) {
     extern u32 sndCheckEmitter();
 
     f32 temp_f0;
     f32 temp_f0_2;
     f32 temp_f2;
     u8 temp_v0;
-    void *temp_s1;
 
-    temp_f2 = (*(f32 *)((s8 *)(arg0) + (0xEC)));
+    temp_f2 = arg0->sfoil_dir;
     if (temp_f2 > 0.0f) {
-        temp_f0 = (*(f32 *)((s8 *)(arg0) + (0xE8))) + (temp_f2 * arg1);
-        (*(f32 *)((s8 *)(arg0) + (0xE8))) = temp_f0;
+        temp_f0 = arg0->wingPhase + (temp_f2 * arg1);
+        arg0->wingPhase = temp_f0;
         if (temp_f0 > 1.0f) {
-            (*(f32 *)((s8 *)(arg0) + (0xE8))) = 1.0f;
-            (*(f32 *)((s8 *)(arg0) + (0xEC))) = 0.0f;
+            arg0->wingPhase = 1.0f;
+            arg0->sfoil_dir = 0.0f;
         }
-        (*(f32 *)((s8 *)(arg0) + (0xE4))) = (f32) ((1.0f - ((__cosf((*(f32 *)((s8 *)(arg0) + (0xE8))) * 3.1415927f) + 1.0f) * 0.5f)) * 10.0f);
+        arg0->wingAngle = (f32) ((1.0f - ((__cosf(arg0->wingPhase * 3.1415927f) + 1.0f) * 0.5f)) * 10.0f);
     } else if (temp_f2 < 0.0f) {
-        temp_f0_2 = (*(f32 *)((s8 *)(arg0) + (0xE8))) + (temp_f2 * arg1);
-        (*(f32 *)((s8 *)(arg0) + (0xE8))) = temp_f0_2;
+        temp_f0_2 = arg0->wingPhase + (temp_f2 * arg1);
+        arg0->wingPhase = temp_f0_2;
         if (temp_f0_2 < 0.0f) {
-            (*(f32 *)((s8 *)(arg0) + (0xE8))) = 0.0f;
-            (*(f32 *)((s8 *)(arg0) + (0xEC))) = 0.0f;
+            arg0->wingPhase = 0.0f;
+            arg0->sfoil_dir = 0.0f;
         }
-        (*(f32 *)((s8 *)(arg0) + (0xE4))) = (f32) ((1.0f - ((__cosf((*(f32 *)((s8 *)(arg0) + (0xE8))) * 3.1415927f) + 1.0f) * 0.5f)) * 10.0f);
+        arg0->wingAngle = (f32) ((1.0f - ((__cosf(arg0->wingPhase * 3.1415927f) + 1.0f) * 0.5f)) * 10.0f);
     }
-    hal_MtxSetRotZ((*(s32 *)((s8 *)(arg0) + (0x98))) + 0x1C, (*(f32 *)((s8 *)(arg0) + (0xE4))));
-    hal_MtxSetRotZ((*(s32 *)((s8 *)(arg0) + (0x9C))) + 0x1C, -(*(f32 *)((s8 *)(arg0) + (0xE4))));
-    temp_s1 = (unsigned char *)(arg0) + 0xA0;
-    if ((*(u8 *)((s8 *)(arg0) + (0xF0))) != 0) {
-        temp_v0 = sndCheckEmitter(temp_s1);
-        (*(u8 *)((s8 *)(arg0) + (0xF0))) = temp_v0;
+    hal_MtxSetRotZ(arg0->wing1 + 0x1C, arg0->wingAngle);
+    hal_MtxSetRotZ(arg0->wing2 + 0x1C, -arg0->wingAngle);
+    if (arg0->snd_active != 0) {
+        temp_v0 = sndCheckEmitter(&arg0->snd_handle);
+        arg0->snd_active = temp_v0;
         if (temp_v0) {
-            sndUpdateEmitter(temp_s1, arg0, (unsigned char *)(arg0) + 0x24, (*(u8 *)((s8 *)(arg0) + (0xF1))));
+            sndUpdateEmitter(&arg0->snd_handle, arg0, &arg0->vel, arg0->snd_volume);
         }
     }
 }

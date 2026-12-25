@@ -56,7 +56,15 @@ typedef struct {
     f32 turn_rate;
 } AtAtTurret;
 typedef struct {
-    u8 pad0[0x24]; u8 f24[0xC]; u8 *f30; s32 f34; s32 f38; u8 pad3C[0x18]; f32 f54;
+    u8 pad0[0x18];
+    s32 child;
+} ModelInstChild;
+typedef struct {
+    u8 pad0[0x198];
+    u16 myId;
+} AiRecId;
+typedef struct {
+    u8 pad0[0x24]; u8 f24[0xC]; ModelInstChild *f30; s32 f34; s32 f38; u8 pad3C[0x18]; f32 f54;
     u8 pad58[0x15]; s8 f6D; u8 f6E; u8 f6F; s32 f70[2]; s32 f78; s32 f7C;
     f32 f80; f32 f84; f32 f88; u8 pad8C[4]; s8 f90; u8 pad91[0x56]; s8 fE7; u8 padE8[8]; f32 fF0; f32 fF4;
 } ArgBE2;
@@ -145,7 +153,7 @@ typedef struct {
     u16 f7C;
     u16 pad7E;
 } FxDesc;
-typedef struct { u8 pad_0[0x30]; s32 f_0x30; u8 pad_1[0x4]; void *f_0x38; } ArgBE;
+typedef struct { u8 pad_0[0x30]; s32 f_0x30; u8 pad_1[0x4]; AiRecId *f_0x38; } ArgBE;
 typedef struct {
     f32 m[3][4];
 } Mat3x4_u9;
@@ -202,7 +210,17 @@ typedef struct {
     s32 inRadar;     /* 0xA4 */
     s32 targetMode1; /* 0xA8 */
     s32 targetMode2; /* 0xAC */
-    u8 padB0[0x2C];
+    s32 cone[1];     /* 0xB0 */
+    s32 range[1];    /* 0xB4 */
+    f32 trackSpeed[1]; /* 0xB8 */
+    s32 playerCone[1]; /* 0xBC */
+    f32 playerRange[1]; /* 0xC0 */
+    s32 gunPeriod;   /* 0xC4 */
+    s32 gunPause;    /* 0xC8 */
+    s32 gunShots;    /* 0xCC */
+    f32 gunVariance; /* 0xD0 */
+    s32 unkD4;       /* 0xD4 */
+    s32 aiVar14c;    /* 0xD8 */
     f32 downHealth;  /* 0xDC */
 } AtatActor;
 typedef struct {
@@ -508,30 +526,30 @@ u16 TowCable_FindNearestLeg(f32 max_dist, f32 *out_dist, ObjFrame *out_frames, s
     return best_id;
 }
 
-void Atat_OnAiReset(void *arg0) {
-    u8 *temp_s1 = *(u8 **)((u8 *)arg0 + 4);
-    u8 *temp_a2 = *(u8 **)(temp_s1 + 0x34);
-    s32 temp_s0 = Ai_InitHealth(*(s32 *)(temp_s1 + 0x38), temp_a2 + 0x6C, temp_a2);
-    Ai_SetMode(*(s32 *)(temp_s1 + 0x38), *(s32 *)(*(u8 **)(temp_s1 + 0x34) + 0xA0));
-    if (temp_s0 > 0) {
-        u8 *p = *(u8 **)(temp_s1 + 0x34);
-        if (*(s32 *)(p + 0x4C) >= 0) {
-            *(s8 *)(temp_s1 + 0xE6) = 0;
-            *(f32 *)(temp_s1 + 0xF8) = *(f32 *)(*(u8 **)(temp_s1 + 0x34) + g_Difficulty * 4 + 0xB8) * 3.0f;
-            ai_target_cone_init(*(s32 *)(temp_s1 + 0x38),
-                *(s32 *)(p + g_Difficulty * 4 + 0xB0),
-                *(s32 *)(p + g_Difficulty * 4 + 0xB4),
-                *(s32 *)(p + g_Difficulty * 4 + 0xBC),
-                *(f32 *)(p + g_Difficulty * 4 + 0xC0));
-            ai_set_weapon_slot(*(s32 *)(temp_s1 + 0x38),
-                *(s32 *)(p + 0xC4), *(s32 *)(p + 0xC8), *(s32 *)(p + 0xCC),
-                *(f32 *)(p + 0xD0), (void *)&Atat_AimGun, 0, 10.0f, 15.0f, 0.0f);
-            ai_set_weapon_rate_scale(*(s32 *)(temp_s1 + 0x38), *(s32 *)(p + 0xD8));
+void Atat_OnAiReset(Obj *arg0) {
+    Atat *atat = (Atat *)arg0->data;
+    AtatActor *actor = atat->l3dParam;
+    s32 health = Ai_InitHealth(atat->ai, actor->health, actor);
+    Ai_SetMode(atat->ai, atat->l3dParam->side);
+    if (health > 0) {
+        AtatActor *p = atat->l3dParam;
+        if (p->saved >= 0) {
+            atat->state = 0;
+            atat->blowTimer = *(g_Difficulty + atat->l3dParam->trackSpeed) * 3.0f;
+            ai_target_cone_init(atat->ai,
+                *(g_Difficulty + p->cone),
+                *(g_Difficulty + p->range),
+                *(g_Difficulty + p->playerCone),
+                *(g_Difficulty + p->playerRange));
+            ai_set_weapon_slot(atat->ai,
+                p->gunPeriod, p->gunPause, p->gunShots,
+                p->gunVariance, (void *)&Atat_AimGun, 0, 10.0f, 15.0f, 0.0f);
+            ai_set_weapon_rate_scale(atat->ai, p->aiVar14c);
         } else {
-            *(s8 *)(temp_s1 + 0xE6) = 3;
+            atat->state = 3;
         }
     } else {
-        *(s8 *)(temp_s1 + 0xE6) = 4;
+        atat->state = 4;
     }
 }
 
@@ -740,7 +758,7 @@ void Atat_SwitchAnim(ArgBE2 *arg0) {
     arg0->f6D = 0;
     Ai_SaveState(arg0->f38, arg0->f34);
     arg0->f84 = 1.0f / (arg0->f84 * arg0->f88);
-    temp_v0 = asys_Create(*(s32 *)(arg0->f30 + 0x18), arg0->f70[arg0->f6F]);
+    temp_v0 = asys_Create(arg0->f30->child, arg0->f70[arg0->f6F]);
     arg0->f78 = temp_v0;
     arg0->f7C = asys_EnableTrack(temp_v0, 0);
     rate = arg0->f84;
@@ -945,7 +963,7 @@ extern s32 g_HeightCache;
     f32 temp_f20;
     s32 var_s0;
     hob_inst_get_hardpoint(arg0->f_0x30, s_ro_sb, 0, sp58, 0, 0);
-    spark_arc_spawn_between((*(u16 *)((s8 *)(arg0->f_0x38) + (0x198))), sp18, sp28, sp38, 0.7f);
+    spark_arc_spawn_between(arg0->f_0x38->myId, sp18, sp28, sp38, 0.7f);
     var_s0 = 0;
     sp18[0] = (sp58[0] - (sp28[0] * 0.5f)) - (sp38[0] * 0.5f);
     sp18[1] = (sp58[1] - (sp28[1] * 0.5f)) - (sp38[1] * 0.5f);

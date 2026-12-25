@@ -956,13 +956,13 @@ s32 Craft_GetSecondaryAmmo(u8 arg0, u8 arg1) {
     switch (temp_v1) {
     case 0:
         var_a2 = 6;
-        if (arg1 == 1) {
-block_3:
-            var_a2 = 0xFF;
+        if (arg1 != 1) {
+            break;
         }
-        break;
+        /* fallthrough */
     case 7:
-        goto block_3;
+        var_a2 = 0xFF;
+        break;
     case 1:
         var_a2 = 0x14;
         break;

@@ -349,8 +349,7 @@ typedef struct {
     u16 hull;
     u16 objNode;
     u16 groupNode;
-    u8 unk52;
-    u8 locator;
+    u16 locator;
     u8 sound[0x44];
     u8 soundOn;
     u8 fading;
@@ -1429,7 +1428,7 @@ s32 Devastator_VortexHandler(GameObj_u3 *obj, u16 msg, void *data) {
         vortex->fading = 0;
         vortex->hull = init->owner;
         vortex->hullInst = init->ownerInst;
-        *(u16 *)&vortex->unk52 = init->locator;
+        vortex->locator = init->locator;
         vortex->soundOn = 1;
         vortex->spin = 0.0f;
         sndAddEmitterEx(vortex->sound, &vortex->body.frame.pos, &vortex->body.vel, 10.0f, 0.6f, 15, 0x65, 1, 0x78, 0x28);

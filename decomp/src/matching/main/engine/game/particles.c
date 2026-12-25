@@ -23,12 +23,16 @@ struct HalNode {
     u8 pad18[4];
     Mtx3x4 local;
 };
+typedef union {
+    f32 f;
+    u32 bits;
+} FloatBits;
 typedef struct {
     void *next;
     void *prev;
     void *source;
     u32 flags;
-    f32 fogDist;
+    FloatBits fogDist;
     u32 numVerts;
     void *lights;
     u32 numNormals;
@@ -53,8 +57,8 @@ typedef struct {
     u16 pad7E;
     HalNode node;
     HalObject obj;
-    f32 spawnAccum;
-    f32 dtAccum;
+    FloatBits spawnAccum;
+    FloatBits dtAccum;
     u16 particles;
     u16 pad132;
     void *forces[3];
@@ -388,8 +392,8 @@ s32 actor_particle_emitter_handler(GameObj *arg0, u16 arg1, void *arg2) {
             c_memcpy(vars, arg2, 0x80);
             vars->particles = 0xFFFF;
             vars->attachLink = 0xFFFF;
-            *(u32 *)&vars->spawnAccum = 0;
-            *(u32 *)&vars->dtAccum = 0;
+            vars->spawnAccum.bits = 0;
+            vars->dtAccum.bits = 0;
             vars->forces[0] = NULL;
             vars->dead = 0;
             vars->node.children = NULL;
@@ -401,7 +405,7 @@ s32 actor_particle_emitter_handler(GameObj *arg0, u16 arg1, void *arg2) {
             vars->obj.source = NULL;
             vars->obj.prev = NULL;
             vars->obj.next = NULL;
-            *(u32 *)&vars->obj.fogDist = 0;
+            vars->obj.fogDist.bits = 0;
             vars->obj.lights = NULL;
             vars->obj.numVerts = 0;
             vars->obj.prims = NULL;
@@ -420,14 +424,14 @@ s32 actor_particle_emitter_handler(GameObj *arg0, u16 arg1, void *arg2) {
             break;
         case 3:
             if (vars->dead != 0) {
-                vars->spawnAccum = 0.0f;
+                vars->spawnAccum.f = 0.0f;
                 if (vars->particles == 0xFFFF) {
                     actor_destroy(arg0->id);
                 }
             } else {
-                vars->spawnAccum += (*(f32 *)arg2) * (vars->rate + (vars->rateVar * (f32)(s16)(Rand_Next() % 100)) / 100.0f);
+                vars->spawnAccum.f += (*(f32 *)arg2) * (vars->rate + (vars->rateVar * (f32)(s16)(Rand_Next() % 100)) / 100.0f);
             }
-            vars->dtAccum += *(f32 *)arg2;
+            vars->dtAccum.f += *(f32 *)arg2;
             break;
         case 4:
         {
@@ -437,7 +441,7 @@ s32 actor_particle_emitter_handler(GameObj *arg0, u16 arg1, void *arg2) {
             if ((((u32)vars << 1) & 1U) != 0U) {
                 draw = (DrawMsgArgs *)vars;
             }
-            if (vars->attachLink != 0xFFFF && vars->dtAccum > 0.0f) {
+            if (vars->attachLink != 0xFFFF && vars->dtAccum.f > 0.0f) {
                 u16 target = Ref_GetId(vars->attachLink);
                 if (target != 0xFFFF) {
                     ShadowFrame *frame = Obj_GetFrame(target);
@@ -449,10 +453,10 @@ s32 actor_particle_emitter_handler(GameObj *arg0, u16 arg1, void *arg2) {
                     vars->pos.y += delta.y;
                     delta.z -= vars->pos.z;
                     vars->pos.z += delta.z;
-                    vars->vel.x = (delta.x / vars->dtAccum) * vars->velInherit;
-                    vars->vel.y = (delta.y / vars->dtAccum) * vars->velInherit;
-                    vars->vel.z = (delta.z / vars->dtAccum) * vars->velInherit;
-                    if ((vars->flags & 2) && vars->spawnAccum > 1.0f) {
+                    vars->vel.x = (delta.x / vars->dtAccum.f) * vars->velInherit;
+                    vars->vel.y = (delta.y / vars->dtAccum.f) * vars->velInherit;
+                    vars->vel.z = (delta.z / vars->dtAccum.f) * vars->velInherit;
+                    if ((vars->flags & 2) && vars->spawnAccum.f > 1.0f) {
                         vars->dir = frame->fwd;
                         hal_VecCross(&vars->side, &frame->fwd, &frame->up);
                     }
@@ -465,9 +469,9 @@ s32 actor_particle_emitter_handler(GameObj *arg0, u16 arg1, void *arg2) {
             delta.y = -delta.y * 0.25f;
             delta.z = -delta.z * 0.25f;
 
-            if (vars->spawnAccum >= 1.0f) {
-                for (n = 1.0f; n <= vars->spawnAccum; n += 1.0f) {
-                    f32 t = (n / vars->spawnAccum) + -1.0f;
+            if (vars->spawnAccum.f >= 1.0f) {
+                for (n = 1.0f; n <= vars->spawnAccum.f; n += 1.0f) {
+                    f32 t = (n / vars->spawnAccum.f) + -1.0f;
                     off.x = delta.x * t;
                     off.y = delta.y * t;
                     off.z = delta.z * t;
@@ -480,17 +484,17 @@ s32 actor_particle_emitter_handler(GameObj *arg0, u16 arg1, void *arg2) {
                         }
                     }
                 }
-                vars->spawnAccum -= (n - 1.0f);
+                vars->spawnAccum.f -= (n - 1.0f);
             }
 
-            vars->rate -= vars->rateDecay * vars->dtAccum;
+            vars->rate -= vars->rateDecay * vars->dtAccum.f;
             if (vars->rate < 0.0f) {
                 vars->dead = 1;
             }
 
             vars->obj.prims = NULL;
-            particle_list_update(vars, vars->dtAccum, &delta, &vars->obj.prims, draw);
-            vars->dtAccum = 0.0f;
+            particle_list_update(vars, vars->dtAccum.f, &delta, &vars->obj.prims, draw);
+            vars->dtAccum.f = 0.0f;
             if (vars->obj.prims != NULL) {
                 hal_MtxSetScale(&vars->node.local, 0.25f, 0.25f, 0.25f);
                 cast_walk_rec_init_triple(&vars->node.local, vars->pos.x, vars->pos.y, vars->pos.z);

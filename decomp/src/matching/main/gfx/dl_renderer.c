@@ -903,10 +903,15 @@ typedef struct ColdTblState_u43 {
     u8 pad18[0x14];
     u8 dup_fb;
     u8 pad2d[0x0b];
-    u8 clear_en;
-    u8 clear_depth;
-    u8 clear_color;
-    u8 fog_r;
+    union {
+        struct {
+            u8 clear_en;
+            u8 clear_depth;
+            u8 clear_color;
+            u8 fog_r;
+        } fields;
+        u32 clear_flags;
+    } clear;
     u8 fog_g;
     u8 fog_b;
     u8 pad3e[2];
@@ -4727,7 +4732,7 @@ u8 dl_segment_begin(HalView_u43 *view) {
 
         gp = dl_write_cursor_ptr++;
         gp->w0 = 0xF8000000;
-        gp->w1 = ((u32)coldtbl_ptr.fog_r << 24) | ((u32)coldtbl_ptr.fog_g << 16) | ((u32)coldtbl_ptr.fog_b << 8) | 0xFF;
+        gp->w1 = ((u32)coldtbl_ptr.clear.fields.fog_r << 24) | ((u32)coldtbl_ptr.fog_g << 16) | ((u32)coldtbl_ptr.fog_b << 8) | 0xFF;
     }
 
     if (coldtbl_ptr.dup_fb != 0) {
@@ -4740,8 +4745,8 @@ u8 dl_segment_begin(HalView_u43 *view) {
         gp->w1 = (((s32)((f32)coldtbl_ptr.w * 4.0f) & 0xFFF) << 12) | ((s32)((f32)coldtbl_ptr.h * 4.0f) & 0xFFF);
     }
 
-    if (coldtbl_ptr.clear_en != 0 && (*(u32 *)&coldtbl_ptr.clear_en & 0x00FFFF00) != 0) {
-        dl_cmd_append(coldtbl_ptr.clear_color, coldtbl_ptr.clear_depth);
+    if (coldtbl_ptr.clear.fields.clear_en != 0 && (coldtbl_ptr.clear.clear_flags & 0x00FFFF00) != 0) {
+        dl_cmd_append(coldtbl_ptr.clear.fields.clear_color, coldtbl_ptr.clear.fields.clear_depth);
     } else {
         Gfx_u43 *gp = dl_write_cursor_ptr++;
         gp->w0 = 0xFE000000;

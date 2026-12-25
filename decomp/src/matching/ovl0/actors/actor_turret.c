@@ -65,6 +65,31 @@ typedef struct {
 } Cfg_800d15b0;
 typedef struct { u8 pad[0x24]; f32 f24; u8 pad2[8]; } ElemD1;
 typedef struct {
+    u8 pad0[0x10];
+    s32 flash0;
+} TrainAi_A;
+typedef struct {
+    u8 pad0[0x1A8];
+    TrainAi_A *vars;
+} TrainAiRec_A;
+typedef struct {
+    u8 pad0[0xF4];
+    f32 aimTurn;
+} TrainActor_A;
+typedef struct {
+    u8 pad0[0x24];
+    u8 vel[0xC];
+    s32 inst;
+    TrainActor_A *actor;
+    TrainAiRec_A *ai;
+    u8 pad3C[0x76];
+    u8 type;
+} TrainVars_A;
+typedef struct {
+    u8 pad0[4];
+    TrainVars_A *data;
+} TrainWrap_A;
+typedef struct {
     u8 data[0x30];
 } Transform_800d1b04;
 typedef struct {
@@ -326,12 +351,17 @@ typedef struct {
     TurretSnd *snd;
 } AiObj;
 typedef struct {
+    u8 pad0[0xF8];
+    s32 rearRange;
+    s32 rearCone;
+} TrainActor_u8;
+typedef struct {
     u8 pad0[0xC];
     Vec3 fwd;
     u8 pad18[0xC];
     Vec3 vel;
     u8 pad30[4];
-    u8 *f34;
+    TrainActor_u8 *actor;
     AiObj *ai;
     u8 pad3C[0x4C];
     f32 scale;
@@ -665,17 +695,24 @@ typedef struct {
 } HitMsg;
 typedef struct {
     union {
-        f32 waitTime;
+        struct {
+            f32 waitTime;
+            s32 count;
+            u8 counter;
+            u8 flag;
+            u8 flagValue;
+            u8 padB;
+        } wait;
+        struct {
+            u32 unk0;
+            s32 speed;
+            s32 minSpeed;
+            s32 blendTime;
+            u8 relative;
+        } speed;
         s32 side;
     } u;
-    s32 count;
-    u8 counter;
-    u8 flag;
-    u8 flagValue;
-    u8 padB;
-    s32 speed3;
-    u8 relative;
-    u8 pad11[7];
+    u8 pad14[4];
     u8 kind;
 } NoteMsg;
 
@@ -773,7 +810,7 @@ extern void ai_path_update_flags(AiRec_u13 *, s32, s32);
 extern void ai_path_set_speed(AiRec_u13 *, s32, s32, s32, s32);
 extern f64 fabs(f64);
 extern f32 fabsf(f32);
-s32 Train_AimGun_A(void *arg0, s32 arg1);
+s32 Train_AimGun_A(TrainWrap_A *arg0, s32 arg1);
 s32 Train_AimGun_B(Wrapper_800d1b04 *arg0, s32 arg1);
 s32 Train_AimGun_C(Wrapper_800d1c8c *arg0);
 s32 Train_AimGun_E(Wrapper_800d2168 *arg0);
@@ -845,37 +882,37 @@ void Train_OnAiReset(Obj_800d15b0 *arg0, State_800d15b0 *arg1) {
     }
 }
 
-s32 Train_AimGun_A(void *arg0, s32 arg1) {
+s32 Train_AimGun_A(TrainWrap_A *arg0, s32 arg1) {
     extern s32 hob_inst_get_hardpoint();
     extern s32 ai_turn_toward_lead_target(void *, void *, f32, f32);
     extern s32 ai_check_line_of_fire(void *, void *, s32, f32 *);
     extern void ai_set_weapon_sub_delay(void *, f32, s32);
     extern s32 ai_fire_projectile(void *, s32, void *, void *, s32, f32, f32);
     extern s32 sndAddEmitter(s32, void *, void *, f32, f32, s32, s32, s32, s32);
-extern ElemD1 g_TrainGuns[];
+    extern ElemD1 g_TrainGuns[];
 
     u8 sp28[0x30];
     f32 sp58;
     f32 temp_f2;
-    u8 *temp_s0;
-    u8 *temp_s2;
+    TrainVars_A *s0;
+    TrainAi_A *s2;
 
-    temp_s0 = *(u8 **)((s8 *)arg0 + 4);
-    temp_s2 = *(u8 **)(*(u8 **)(temp_s0 + 0x38) + 0x1A8);
-    hob_inst_get_hardpoint(*(s32 *)(temp_s0 + 0x30), "a", arg1, sp28, 0, 0);
+    s0 = arg0->data;
+    s2 = s0->ai->vars;
+    hob_inst_get_hardpoint(s0->inst, "a", arg1, sp28, 0, 0);
     if (arg1 != 3) {
-        ai_set_weapon_sub_delay(*(void **)(temp_s0 + 0x38), 1.0f / 30.0f, 0);
+        ai_set_weapon_sub_delay(s0->ai, 1.0f / 30.0f, 0);
         if (arg1 == 0) {
-            *(s32 *)(temp_s2 + 0x10) = 0;
+            s2->flash0 = 0;
         }
     }
-    temp_f2 = *(f32 *)((u8 *)(g_Difficulty * 4 + *(u32 *)(temp_s0 + 0x34)) + 0xF4);
+    temp_f2 = ((TrainActor_A *)((u32)(g_Difficulty * 4) + (u32)s0->actor))->aimTurn;
     if (temp_f2 != 0.0f) {
-        ai_turn_toward_lead_target(*(void **)(temp_s0 + 0x38), sp28, g_TrainGuns[*(u8 *)(temp_s0 + 0xB2)].f24, temp_f2);
+        ai_turn_toward_lead_target(s0->ai, sp28, g_TrainGuns[s0->type].f24, temp_f2);
     }
-    if ((ai_check_line_of_fire(*(void **)(temp_s0 + 0x38), sp28, 0, &sp58) & 0xFF) == 1) {
-        ai_fire_projectile(*(void **)(temp_s0 + 0x38), 2, sp28, &g_TrainGuns[*(u8 *)(temp_s0 + 0xB2)], 0, g_TrainGuns[*(u8 *)(temp_s0 + 0xB2)].f24, sp58);
-        sndAddEmitter(0, temp_s0, temp_s0 + 0x24, 15.0f, 0.31f, 0, 0x1C, 0x6E, 0x28);
+    if ((ai_check_line_of_fire(s0->ai, sp28, 0, &sp58) & 0xFF) == 1) {
+        ai_fire_projectile(s0->ai, 2, sp28, &g_TrainGuns[s0->type], 0, g_TrainGuns[s0->type].f24, sp58);
+        sndAddEmitter(0, s0, s0->vel, 15.0f, 0.31f, 0, 0x1C, 0x6E, 0x28);
     }
     return 0;
 }
@@ -1370,8 +1407,8 @@ void Train_UpdateMove_A(Obj_u8 *arg0, f32 arg1) {
                 arg0->fwd.y = -arg0->fwd.y;
                 arg0->fwd.z = -arg0->fwd.z;
                 if (ai_has_valid_target(arg0->ai) == 1) {
-                    u8 *p = (u8 *)((u32)(g_Difficulty * 4) + (u32)arg0->f34);
-                    hasTarget = (Ai_TargetInCone(arg0->ai, *(s32 *)(p + 0xFC), *(s32 *)(p + 0xF8)) == 1);
+                    TrainActor_u8 *p = (TrainActor_u8 *)((u32)(g_Difficulty * 4) + (u32)arg0->actor);
+                    hasTarget = (Ai_TargetInCone(arg0->ai, p->rearCone, p->rearRange) == 1);
                 }
                 arg0->fwd = dir;
                 break;
@@ -1393,7 +1430,14 @@ void Train_UpdateMove_A(Obj_u8 *arg0, f32 arg1) {
             if (angle > 0.001f) {
                 u8 play = 0;
                 f32 maxTurn;
-                Vec3 axis;
+                union {
+                    Vec3 v;
+                    struct {
+                        s32 xBits;
+                        f32 y;
+                        f32 z;
+                    } raw;
+                } axis;
                 Quat q;
                 f32 yaw;
                 f32 pitch;
@@ -1405,19 +1449,19 @@ void Train_UpdateMove_A(Obj_u8 *arg0, f32 arg1) {
                 if (maxTurn < angle) {
                     angle = maxTurn;
                 }
-                hal_VecCross(&axis, &cur, &dir);
-                hal_VecNormalize(&axis);
-                quat_from_unit_axis_angle(&q, &axis, angle);
+                hal_VecCross(&axis.v, &cur, &dir);
+                hal_VecNormalize(&axis.v);
+                quat_from_unit_axis_angle(&q, &axis.v, angle);
                 quat_rotate_vector(&q, &cur, &dir);
-                axis.y = 0.0f;
-                axis.x = dir.x;
-                axis.z = dir.z;
-                yaw = SignedAngleXZ(&g_train_forward, &axis);
+                axis.v.y = 0.0f;
+                axis.v.x = dir.x;
+                axis.v.z = dir.z;
+                yaw = SignedAngleXZ(&g_train_forward, &axis.v);
                 rot_matrix_angle_fill_b(&m0, -yaw + g_TrainAim[arg0->kind].baseAngle[i]);
-                hal_MtxTransformPoint(&m0, &dir, &axis);
-                *(s32 *)&axis.x = 0;
+                hal_MtxTransformPoint(&m0, &dir, &axis.v);
+                axis.raw.xBits = 0;
                 arg0->yaw[i] = yaw + g_TrainAim[arg0->kind].baseAngle[i];
-                pitch = SignedAnglePitch(&g_train_forward, &axis);
+                pitch = SignedAnglePitch(&g_train_forward, &axis.v);
                 arg0->pitch[i] = pitch + g_TrainAim[arg0->kind].baseAngle[i];
                 if (g_TrainAim[arg0->kind].baseAngle[i] == 0.0f) {
                     if (arg0->yaw[i] > g_TrainAim[arg0->kind].yawMax[i]) {
@@ -2218,7 +2262,7 @@ s32 Train_Handler(GameObj *obj, u16 msg, void *data) {
             NoteMsg *note = (NoteMsg *)data;
             switch (note->kind) {
                 case 1:
-                    ai_path_set_trail_params(train->ai, note->u.waitTime, note->flag, note->flagValue, note->counter, note->count);
+                    ai_path_set_trail_params(train->ai, note->u.wait.waitTime, note->u.wait.flag, note->u.wait.flagValue, note->u.wait.counter, note->u.wait.count);
                     break;
                 case 2:
                 case 3:
@@ -2239,7 +2283,7 @@ s32 Train_Handler(GameObj *obj, u16 msg, void *data) {
                             }
                         }
                     }
-                    ai_path_set_speed(train->ai, note->count, *(s32 *)&note->counter, note->speed3, note->relative);
+                    ai_path_set_speed(train->ai, note->u.speed.speed, note->u.speed.minSpeed, note->u.speed.blendTime, note->u.speed.relative);
                     break;
                 }
                 case 8:

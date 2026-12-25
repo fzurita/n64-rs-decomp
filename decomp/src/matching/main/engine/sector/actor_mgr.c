@@ -54,8 +54,6 @@ typedef struct {
     u16 pad16;
     u8 slotId;
 } ObjNode_u5;
-typedef struct M2cAutoStruct_func_80035fe0_arg0 { u8 pad_0[0x4]; s32 f_0x4; u8 pad_1[0xC]; u16 f_0x14; u8 pad_2[0x2]; u8 f_0x18; } M2cAutoStruct_func_80035fe0_arg0;
-typedef struct M2cAutoStruct_func_80035fe0_temp_a1 { u8 f_0x0; u8 pad_0[0x43]; void *f_0x44; s32 f_0x48; } M2cAutoStruct_func_80035fe0_temp_a1;
 typedef struct ObjNode_u7 {
     void (*cb)(struct ObjNode_u7 *, s32, s32);
     s32 unk4;
@@ -481,80 +479,60 @@ void actor_buf_alloc(ObjNode_u5 *arg0) {
     }
 }
 
-void actor_buf_free(M2cAutoStruct_func_80035fe0_arg0 *arg0) {
-    extern void heap_free();
-    extern s32 g_objMemPagesSmall;
-    extern s32 g_objMemPagesLarge;
+void actor_buf_free(void *arg0) {
+    extern void heap_free(void *);
+    extern Slab *g_objMemPagesSmall;
+    extern Slab *g_objMemPagesLarge;
 
-    s32 *var_a3;
-    s32 temp_a0;
-    s32 temp_a2;
-    s32 temp_v0_2;
-    s32 temp_v0_5;
-    u16 temp_v1;
-    u8 temp_v0;
-    M2cAutoStruct_func_80035fe0_temp_a1 *temp_a1;
-    void *temp_v0_3;
-    void *temp_v0_4;
+    ObjNode_u5 *obj = (ObjNode_u5 *)arg0;
+    Slab **head;
+    Slab *page;
 
-    temp_v1 = arg0->f_0x14;
-    if (temp_v1 & 4) {
-        temp_a0 = arg0->f_0x4;
-        if (temp_a0 != 0) {
-            heap_free(temp_a0);
+    if (obj->flags & 4) {
+        if (obj->mem != NULL) {
+            heap_free(obj->mem);
         }
     } else {
-        if (temp_v1 & 1) {
-            var_a3 = &g_objMemPagesSmall;
+        if (obj->flags & 1) {
+            head = &g_objMemPagesSmall;
         } else {
-            var_a3 = &g_objMemPagesLarge;
+            head = &g_objMemPagesLarge;
         }
-        if (arg0->f_0x14 & 1) {
-            u32 base = (u32)arg0->f_0x4 - 0x4C;
-            u32 off = (u32)arg0->f_0x18 << 7;
-            temp_a1 = (M2cAutoStruct_func_80035fe0_temp_a1 *)(base - off);
+        if (obj->flags & 1) {
+            u32 base = (u32)obj->mem - 0x4C;
+            u32 off = (u32)obj->slotId << 7;
+            page = (Slab *)(base - off);
         } else {
-            u32 base = (u32)arg0->f_0x4 - 0x4C;
-            u32 off = (u32)arg0->f_0x18 << 8;
-            temp_a1 = (M2cAutoStruct_func_80035fe0_temp_a1 *)(base - off);
+            u32 base = (u32)obj->mem - 0x4C;
+            u32 off = (u32)obj->slotId << 8;
+            page = (Slab *)(base - off);
         }
-        temp_v0 = temp_a1->f_0x0 + 1;
-        temp_a1->f_0x0 = temp_v0;
-        (*(u8 *)((s8 *)(((unsigned char *)(temp_a1) + (s8) temp_v0)) + (1))) = (u8) arg0->f_0x18;
-        if (temp_a1->f_0x48 == 0) {
-            if ((temp_a1->f_0x44 == NULL) && ((s8) temp_a1->f_0x0 == 0)) {
-                temp_v0_2 = *var_a3;
-                temp_a1->f_0x48 = temp_v0_2;
-                if (temp_v0_2 != 0) {
-                    (*(s32 **)((s8 *)(temp_v0_2) + (0x44))) = temp_a1;
-                }
-                *var_a3 = (s32) temp_a1;
-            } else if (temp_a1->f_0x48 != 0) {
-                goto block_16;
+        page->top++;
+        page->freeIds[page->top] = (s8)obj->slotId;
+        if (page->next == NULL && page->prev == NULL && page->top == 0) {
+            page->next = *head;
+            if (page->next != NULL) {
+                page->next->prev = page;
             }
-        } else {
-block_16:
-            temp_a2 = temp_a1->f_0x48;
-            if ((*(s8 *)(temp_a2)) < (s8) temp_a1->f_0x0) {
-                temp_v0_3 = temp_a1->f_0x44;
-                if (temp_v0_3 != NULL) {
-                    (*(s32 *)((s8 *)(temp_v0_3) + (0x48))) = temp_a2;
-                } else {
-                    *var_a3 = temp_a2;
-                }
-                (*(s32 **)((s8 *)(temp_a1->f_0x48) + (0x44))) = (void *) temp_a1->f_0x44;
-                temp_v0_4 = (*(s32 **)((s8 *)(temp_a1->f_0x48) + (0x48)));
-                if (temp_v0_4 != NULL) {
-                    (*(s32 **)((s8 *)(temp_v0_4) + (0x44))) = temp_a1;
-                }
-                temp_v0_5 = temp_a1->f_0x48;
-                temp_a1->f_0x44 = (void *) temp_v0_5;
-                temp_a1->f_0x48 = (s32) (*(s32 **)((s8 *)(temp_v0_5) + (0x48)));
-                (*(s32 *)((s8 *)(temp_a1->f_0x44) + (0x48))) = (s32) temp_a1;
+            *head = page;
+        } else if (page->next != NULL && page->next->top < page->top) {
+            Slab *next;
+            if (page->prev != NULL) {
+                page->prev->next = page->next;
+            } else {
+                *head = page->next;
             }
+            page->next->prev = page->prev;
+            if (page->next->next != NULL) {
+                page->next->next->prev = page;
+            }
+            next = page->next;
+            page->prev = next;
+            page->next = next->next;
+            page->prev->next = page;
         }
-        arg0->f_0x4 = 0;
-        arg0->f_0x14 = (u16) (arg0->f_0x14 & 0xFFFC);
+        obj->mem = NULL;
+        obj->flags &= 0xFFFC;
     }
 }
 

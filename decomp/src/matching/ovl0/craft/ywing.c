@@ -1,6 +1,66 @@
 /* Merged Pure-C TU: ovl0/craft/ywing (6 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
+typedef struct {
+    void *inst;
+    u8 body[0xB0];
+    s16 craftType;
+    u16 objId;
+    s32 player;
+    void *shadow;
+    f32 health;
+    f32 maxHealth;
+    f32 crashGrace;
+    f32 yaw;
+    f32 pitch;
+    f32 roll;
+    f32 yawRate;
+    f32 pitchRate;
+    f32 rollRate;
+    f32 flipPitchRate;
+    f32 speed;
+    f32 targetSpeed;
+    f32 accelStep;
+    f32 decelStep;
+    f32 turnScale;
+    f32 bankTurnGain;
+    f32 altitude;
+    f32 unk104;
+    f32 hoverHeight;
+    f32 unk10C;
+    f32 rollGain;
+    f32 pitchGain;
+    f32 yawGain;
+    f32 unk11C;
+    f32 bankLimit;
+    f32 pitchLimit;
+    f32 deadzoneX;
+    f32 deadzoneY;
+    f32 pitchRecoverRate;
+    f32 levelRate;
+    f32 hitRollKick;
+    f32 rollImpulse;
+    f32 rollImpulseDecay;
+    f32 rollImpulseLimit;
+    f32 hitPitchKick;
+    f32 pitchImpulse;
+    f32 pitchImpulseDecay;
+    f32 pitchImpulseLimit;
+    s16 gunIndex;
+    u16 unk15A;
+    s32 fireMode;
+    f32 refireTimer;
+    f32 refireDelay;
+    f32 refireDelayMulti;
+    f32 damageScale;
+    f32 unk170;
+    f32 unk174;
+    s32 secondaryType;
+    f32 unk17C;
+    u16 statusFlags;
+    u16 unk182;
+    u8 pad184[0x2A0 - 0x184];
+} CraftVars;
 typedef struct { u8 pad[0x2A0]; } Craft2A0;
 typedef struct { u16 f0; u16 f2; u16 f4; } Pad6;
 typedef struct { u8 pad0[0x12]; u16 f12; u8 pad14[4]; u16 f18; u8 pad1A[0xA]; } Bind24;
@@ -200,89 +260,121 @@ extern void Trails_Create(CraftSlot_u4 *, s32, void *);
 extern void craft_contrail_free(s32);
 extern void craft_contrail_reset(s32);
 
-void Ywing_Init(void *arg0, s32 arg1, s16 arg2) {
-    extern Craft2A0 g_PlayerCraftVars[];
+void Ywing_Init(TurretVars *arg0, s32 arg1, s16 arg2) {
+    extern CraftVars g_PlayerCraftVars[];
 
-    f32 var_f30;
-    u8 *temp_s0;
+    f32 health;
+    CraftVars *cv;
 
-    temp_s0 = (u8 *)&g_PlayerCraftVars[arg1];
-    *(s16 *)(temp_s0 + 0x180) = arg2;
-    *(s32 *)arg0 = arg1;
-    *(s16 *)(temp_s0 + 0xB4) = 1;
-    Craft_InitSpeed(temp_s0);
-    var_f30 = 350.0f;
+    cv = &g_PlayerCraftVars[arg1];
+    cv->statusFlags = arg2;
+    arg0->player = arg1;
+    cv->craftType = 1;
+    Craft_InitSpeed(cv);
+    health = 350.0f;
     if (g_GameProgressFlags & 0x40) {
-        var_f30 = 40.0f;
+        health = 40.0f;
     }
-    *(f32 *)(temp_s0 + 0xC0) = var_f30;
-    *(f32 *)(temp_s0 + 0xC4) = var_f30;
-    *(s32 *)(temp_s0 + 0x13C) = 0;
-    *(s32 *)(temp_s0 + 0x14C) = 0;
-    *(s32 *)(temp_s0 + 0x11C) = 0;
-    *(s32 *)(temp_s0 + 0xD8) = 0;
-    *(s32 *)(temp_s0 + 0xDC) = 0;
-    *(s32 *)(temp_s0 + 0xE0) = 0;
-    *(f32 *)(temp_s0 + 0xF0) = 0.025f;
-    *(f32 *)(temp_s0 + 0xE8) = 2.25f;
-    *(f32 *)(temp_s0 + 0xEC) = 2.25f;
-    *(f32 *)(temp_s0 + 0xF4) = 0.112500004f;
-    *(f32 *)(temp_s0 + 0xF8) = 1.3f;
-    *(f32 *)(temp_s0 + 0xFC) = 2.0f;
-    *(f32 *)(temp_s0 + 0x104) = 15.0f;
-    *(f32 *)(temp_s0 + 0x108) = 10.0f;
-    *(f32 *)(temp_s0 + 0x110) = -40.0f;
-    *(f32 *)(temp_s0 + 0x114) = -35.0f;
-    *(f32 *)(temp_s0 + 0x118) = 60.0f;
-    *(f32 *)(temp_s0 + 0x120) = 60.0f;
-    *(f32 *)(temp_s0 + 0x124) = 180.0f;
-    *(f32 *)(temp_s0 + 0x130) = 0.75f;
-    *(f32 *)(temp_s0 + 0x134) = 2.0f;
-    *(f32 *)(temp_s0 + 0x138) = 10.0f;
-    *(f32 *)(temp_s0 + 0x140) = 5.0f;
-    *(f32 *)(temp_s0 + 0x144) = 40.0f;
-    *(f32 *)(temp_s0 + 0x148) = 5.0f;
-    *(f32 *)(temp_s0 + 0x150) = 5.0f;
-    *(f32 *)(temp_s0 + 0x154) = 40.0f;
-    *(f32 *)(temp_s0 + 0x128) = 0.1f;
-    *(f32 *)(temp_s0 + 0x12C) = 0.15f;
-    *(s16 *)(temp_s0 + 0x158) = 0;
-    *(s32 *)(temp_s0 + 0x160) = 0;
-    *(f32 *)(temp_s0 + 0x164) = 0.25f;
-    *(f32 *)(temp_s0 + 0x168) = 0.5f;
-    *(s32 *)(temp_s0 + 0x170) = 0;
-    *(f32 *)(temp_s0 + 0x174) = 0.25f;
-    *(u16 *)((s8 *)arg0 + 4) = 0xFFFF;
-    *(s32 *)((s8 *)arg0 + 8) = 0;
-    *(s32 *)((s8 *)arg0 + 0xC) = 0;
-    *(s32 *)((s8 *)arg0 + 0x14) = hob_inst_find_node_by_name(*(void **)temp_s0, "tpgn_trn", (u8 *)arg0 + 0x10);
+    cv->health = health;
+    cv->maxHealth = health;
+    cv->rollImpulse = 0.0f;
+    cv->pitchImpulse = 0.0f;
+    cv->unk11C = 0.0f;
+    cv->yawRate = 0.0f;
+    cv->pitchRate = 0.0f;
+    cv->rollRate = 0.0f;
+    cv->accelStep = 0.025f;
+    cv->speed = 2.25f;
+    cv->targetSpeed = 2.25f;
+    cv->decelStep = 0.112500004f;
+    cv->turnScale = 1.3f;
+    cv->bankTurnGain = 2.0f;
+    cv->unk104 = 15.0f;
+    cv->hoverHeight = 10.0f;
+    cv->rollGain = -40.0f;
+    cv->pitchGain = -35.0f;
+    cv->yawGain = 60.0f;
+    cv->bankLimit = 60.0f;
+    cv->pitchLimit = 180.0f;
+    cv->pitchRecoverRate = 0.75f;
+    cv->levelRate = 2.0f;
+    cv->hitRollKick = 10.0f;
+    cv->rollImpulseDecay = 5.0f;
+    cv->rollImpulseLimit = 40.0f;
+    cv->hitPitchKick = 5.0f;
+    cv->pitchImpulseDecay = 5.0f;
+    cv->pitchImpulseLimit = 40.0f;
+    cv->deadzoneX = 0.1f;
+    cv->deadzoneY = 0.15f;
+    cv->gunIndex = 0;
+    cv->refireTimer = 0.0f;
+    cv->refireDelay = 0.25f;
+    cv->refireDelayMulti = 0.5f;
+    cv->unk170 = 0.0f;
+    cv->unk174 = 0.25f;
+    arg0->target_id = 0xFFFF;
+    arg0->target_yaw = 0.0f;
+    arg0->cur_yaw = 0.0f;
+    arg0->node = (AnimNode *)hob_inst_find_node_by_name(cv->inst, "tpgn_trn", &arg0->node_info);
 }
 
 void Ywing_Control(s32 *arg0, f32 arg1) {
     extern Bind24 g_CtrlBindings[];
     extern Pad6 g_PadStates[];
-    extern Craft2A0 g_PlayerCraftVars[];
+    extern CraftVars g_PlayerCraftVars[];
 
-    f32 temp_f2; f32 temp_f4; f32 temp_f4_2; f32 temp_f6; f32 var_f20; s32 temp_a1; u16 temp_v1; u8 *temp_s0;
-    temp_a1 = *arg0; temp_s0 = (u8 *)&g_PlayerCraftVars[temp_a1];
-    if ((*(u16 *)((u8 *)&g_PlayerCraftVars[*(s32 *)(temp_s0 + 0xB8)] + 0x180)) & 1) {
-        temp_v1 = g_PadStates[temp_a1].f0; var_f20 = *(f32 *)(temp_s0 + 0xEC);
-        if ((temp_v1 & g_CtrlBindings[temp_a1].f12) && !(temp_v1 & g_CtrlBindings[temp_a1].f18)) var_f20 -= 0.112500004f;
-        if (var_f20 < 1.6875f) var_f20 = 1.6875f;
+    f32 accelStep;
+    f32 speed;
+    f32 decelStep;
+    f32 speed2;
+    f32 targetSpeed;
+    s32 player;
+    u16 buttons;
+    CraftVars *cv;
+
+    player = *arg0;
+    cv = &g_PlayerCraftVars[player];
+    if (*(&g_PlayerCraftVars[cv->player].statusFlags) & 1) {
+        buttons = g_PadStates[player].f0;
+        targetSpeed = cv->targetSpeed;
+        if ((buttons & g_CtrlBindings[player].f12) && !(buttons & g_CtrlBindings[player].f18)) {
+            targetSpeed -= 0.112500004f;
+        }
+        if (targetSpeed < 1.6875f) {
+            targetSpeed = 1.6875f;
+        }
         if (g_PadStates[*arg0].f0 & g_CtrlBindings[*arg0].f18) {
-            var_f20 += 0.075f;
-            if (!craft_contrail_get_prev_trigger(0)) craft_contrail_set_trigger(0, 1, 0.0f);
+            targetSpeed += 0.075f;
+            if (!craft_contrail_get_prev_trigger(0)) {
+                craft_contrail_set_trigger(0, 1, 0.0f);
+            }
         } else if (craft_contrail_get_prev_trigger(0) == 1 && craft_contrail_get_timer(0) == 0.0f) {
             craft_contrail_set_trigger(0, 1, 0.5f);
         }
-        if (var_f20 > 3.375f) var_f20 = 3.375f;
-        temp_f4 = *(f32 *)(temp_s0 + 0xE8); temp_f2 = *(f32 *)(temp_s0 + 0xF0); *(f32 *)(temp_s0 + 0xEC) = var_f20;
-        if ((var_f20 - temp_f4) > temp_f2) *(f32 *)(temp_s0 + 0xE8) = temp_f4 + temp_f2; else *(f32 *)(temp_s0 + 0xE8) = var_f20;
-        temp_f6 = *(f32 *)(temp_s0 + 0xE8); temp_f4_2 = *(f32 *)(temp_s0 + 0xF4);
-        if ((var_f20 - temp_f6) < -temp_f4_2) *(f32 *)(temp_s0 + 0xE8) = temp_f6 - temp_f4_2; else *(f32 *)(temp_s0 + 0xE8) = var_f20;
+        if (targetSpeed > 3.375f) {
+            targetSpeed = 3.375f;
+        }
+        speed = cv->speed;
+        accelStep = cv->accelStep;
+        cv->targetSpeed = targetSpeed;
+        if ((targetSpeed - speed) > accelStep) {
+            cv->speed = speed + accelStep;
+        } else {
+            cv->speed = targetSpeed;
+        }
+        speed2 = cv->speed;
+        decelStep = cv->decelStep;
+        if ((targetSpeed - speed2) < -decelStep) {
+            cv->speed = speed2 - decelStep;
+        } else {
+            cv->speed = targetSpeed;
+        }
     }
-    Craft_Fly(temp_s0, arg1);
-    { f32 one = 1.0f; Camera_UpdateCraft(*arg0, 0.28125f, 0.28125f, &g_PlayerOrientMtx[*arg0], one, arg1); }
+    Craft_Fly(cv, arg1);
+    {
+        f32 one = 1.0f;
+        Camera_UpdateCraft(*arg0, 0.28125f, 0.28125f, &g_PlayerOrientMtx[*arg0], one, arg1);
+    }
 }
 
 static const char s_ro_a[] = "a";
@@ -533,21 +625,21 @@ s32 Ywing_Handler(GameObj *arg0, u16 arg1, void *arg2) {
 }
 
 void Ywing_FireLasers(s32 *arg0, s32 arg1, Vec3 *arg2) {
-    extern s32 hob_inst_get_hardpoint(s32, const char *, s32, Vec3 *, s32, s32);
+    extern s32 hob_inst_get_hardpoint(void *, const char *, s32, Vec3 *, s32, s32);
     extern s32 weapon_fire_projectile(s32, u16, void *, void *, u16, f32, f32);
     extern u8 FF_PlayEffect();
 extern Vec3 g_ywing_cockpit_gun_offsets[];
-    extern s32 g_PlayerCraftVars;
-    extern ElemA9 g_Viewports[];
+    extern CraftVars g_PlayerCraftVars[];
+    extern PlayerView g_Viewports[];
 
     Vec3 sp20;
     f32 unused[8];
-    S1_A9 *temp_s1;
-    temp_s1 = (S1_A9 *)((unsigned char *)&g_PlayerCraftVars + (*arg0 * 0x2A0));
-    hob_inst_get_hardpoint(temp_s1->f_0x0, s_ro_a, arg1 & 1, &sp20, 0, 0);
-    if ((*(u16 *)((s8 *)(g_Viewports[*arg0].f_0x4) + 4)) == 3) {
-        FF_PlayEffect(&sp20, &g_ywing_cockpit_gun_offsets[arg1 & 1], temp_s1);
+    CraftVars *cv;
+    cv = &g_PlayerCraftVars[*arg0];
+    hob_inst_get_hardpoint(cv->inst, s_ro_a, arg1 & 1, &sp20, 0, 0);
+    if (g_Viewports[*arg0].cam->mode == 3) {
+        FF_PlayEffect(&sp20, &g_ywing_cockpit_gun_offsets[arg1 & 1], cv);
     }
-    weapon_fire_projectile(0, temp_s1->f_0xB6, &sp20, &g_ywing_laser_params, 1, 12.5f, temp_s1->f_0x16C);
+    weapon_fire_projectile(0, cv->objId, &sp20, &g_ywing_laser_params, 1, 12.5f, cv->damageScale);
     *arg2 = sp20;
 }

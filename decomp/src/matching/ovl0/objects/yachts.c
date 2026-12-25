@@ -38,9 +38,11 @@ typedef struct {
     Vec3f pos;
     Vec3f rot;
     Vec3f scale;
-    u8 zones[0x5C - 0x34];
+    u8 zones[0x58 - 0x34];
+    s32 fullHealth;
     const char *model_name;
-    u8 pad60[0x10];
+    u8 pad60[0xC];
+    s32 health;
     s32 destroyed[6];
     s32 removeWhenFar;
     s32 path_off;
@@ -101,7 +103,11 @@ typedef struct {
     s32 farTicks;
     s32 maxHitPoints;
     s32 hitPoints;
-    u8 pad58[0x6C - 0x58];
+    f32 bobPhaseX;
+    f32 bobPhaseZ;
+    f32 bobRateX;
+    f32 bobRateZ;
+    f32 bobAmount;
     Vec3f restFwd;
     Vec3f restUp;
     s32 engine;
@@ -191,42 +197,49 @@ extern void ai_path_trigger_pitch_up(s32);
 extern void ai_path_set_speed(s32, f32, f32, f32, s32);
 extern void ai_path_apply_impulse(s32, Vec3f *);
 
-void Yacht_OnAiReset(void *arg0, s32 arg1, void *arg2) {
+void Yacht_OnAiReset(GameObj *arg0, s32 arg1, SpawnAltParams *arg2) {
     extern s32 Rand_Next(void);
-    extern void Ai_SetMode();
+    extern void Ai_SetMode(s32, s32);
 
-    f32 temp_f0; f32 temp_f0_2; s32 temp_v0; s32 temp_v0_2; s32 temp_v0_3; u8 *temp_s1; u8 *temp_s2;
-    temp_s1 = *(u8 **)((s8 *)arg0 + 4);
-    temp_s2 = *(u8 **)(temp_s1 + 0x34);
-    Ai_InitHealth(*(s32 *)(temp_s1 + 0x38), temp_s2 + 0x6C, temp_s2);
-    Ai_SetMode(*(s32 *)(temp_s1 + 0x38), *(s32 *)(*(u8 **)(temp_s1 + 0x34) + 0xA4));
-    if (!(*(u16 *)((s8 *)arg0 + 0x14) & 0x20)) {
-        temp_v0_2 = *(s32 *)(temp_s2 + 0x58);
-        *(s32 *)(temp_s1 + 0x50) = temp_v0_2;
-        if (temp_v0_2 == 0) {
-            temp_v0_3 = *(s32 *)((u8 *)(g_Difficulty * 4 + (u32)temp_s2) + 0xC8);
-            *(s32 *)(temp_s1 + 0x50) = temp_v0_3;
-            if (temp_v0_3 == 0) { *(s32 *)(temp_s1 + 0x50) = 1; }
+    YachtVars *vars = arg0->data;
+    YachtActor *actor = vars->actor;
+    f32 r1;
+    f32 r2;
+
+    Ai_InitHealth(vars->ai, &actor->health, actor);
+    Ai_SetMode(vars->ai, vars->actor->side);
+    if ((arg0->flags & 0x20) == 0) {
+        vars->maxHitPoints = actor->fullHealth;
+        if (vars->maxHitPoints == 0) {
+            vars->maxHitPoints = g_Difficulty[actor->hitPoints];
+            if (vars->maxHitPoints == 0) {
+                vars->maxHitPoints = 1;
+            }
         }
-        *(s32 *)(temp_s1 + 0x54) = *(s32 *)((u8 *)(g_Difficulty * 4 + (u32)temp_s2) + 0xC8);
+        vars->hitPoints = g_Difficulty[actor->hitPoints];
     } else {
-        temp_s2 = *(u8 **)((s8 *)arg2 + 0xC);
-        temp_v0 = *(s32 *)((u8 *)(g_Difficulty * 4 + (u32)temp_s2) + 0xC8);
-        *(s32 *)(temp_s1 + 0x50) = temp_v0;
-        if (temp_v0 == 0) { *(s32 *)(temp_s1 + 0x50) = 1; }
-        *(s32 *)(temp_s1 + 0x54) = *(s32 *)(temp_s1 + 0x50);
+        actor = arg2->cloneParam;
+        vars->maxHitPoints = g_Difficulty[actor->hitPoints];
+        if (vars->maxHitPoints == 0) {
+            vars->maxHitPoints = 1;
+        }
+        vars->hitPoints = vars->maxHitPoints;
     }
-    if (*(s32 *)(temp_s1 + 0x54) > 0) { *(s8 *)(temp_s1 + 0xC9) = 0; } else { *(s8 *)(temp_s1 + 0xC9) = 2; }
-    *(s32 *)(temp_s1 + 0x58) = 0;
-    temp_f0 = (f32)(Rand_Next() & 0x7F) - 64.0f;
-    *(s32 *)(temp_s1 + 0x5C) = 0;
-    *(f32 *)(temp_s1 + 0x60) = __builtin_fabsf(temp_f0 / 320.0f);
-    temp_f0_2 = (f32)(Rand_Next() & 0x7F) - 64.0f;
-    *(s32 *)(temp_s1 + 0x68) = 0;
-    *(f32 *)(temp_s1 + 0x64) = __builtin_fabsf(temp_f0_2 / 320.0f);
-    *(Vec3 *)(temp_s1 + 0x6C) = *(Vec3 *)(temp_s1 + 0xC);
-    *(Vec3 *)(temp_s1 + 0x78) = *(Vec3 *)(temp_s1 + 0x18);
-    *(s8 *)(temp_s1 + 0xC8) = 0;
+    if (vars->hitPoints > 0) {
+        vars->state = 0;
+    } else {
+        vars->state = 2;
+    }
+    vars->bobPhaseX = 0.0f;
+    r1 = (f32)(Rand_Next() & 0x7F) - 64.0f;
+    vars->bobPhaseZ = 0.0f;
+    vars->bobRateX = __builtin_fabsf(r1 / 320.0f);
+    r2 = (f32)(Rand_Next() & 0x7F) - 64.0f;
+    vars->bobAmount = 0.0f;
+    vars->bobRateZ = __builtin_fabsf(r2 / 320.0f);
+    vars->restFwd = vars->fwd;
+    vars->restUp = vars->up;
+    vars->engineOn = 0;
 }
 
 void Yacht_UpdateBob(ArgC6 *arg0, f32 arg1) {

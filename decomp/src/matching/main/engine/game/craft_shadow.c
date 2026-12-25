@@ -2,6 +2,19 @@
 #include "types.h"
 
 typedef struct {
+    u8 pad00[0x2E];
+    u16 flags;
+} ShadowTexInfo;
+typedef struct {
+    s32 size;
+    ShadowTexInfo tex;
+} ShadowTexEntry;
+typedef struct {
+    void *view;
+    void *drawList0;
+    void *drawList1;
+} ShadowDrawMsg;
+typedef struct {
     s16 f_0x0;
     u8 pad_2[0x12];
     u8 f_0x14;
@@ -229,21 +242,21 @@ void Shadow_LoadMaterial(s32 arg0) {
     extern u16 g_shadow_tex_ids[];
 
     UnkSp10 sp10;
-    u8 *buf;
-    u8 *p;
+    ShadowTexEntry *buf;
+    ShadowTexEntry *p;
     s32 i;
     if (g_shadow_tex_ids[arg0] == 0xFFFF) {
-        buf = asset_load_file("pl_crafts/shadows_TM");
+        buf = (ShadowTexEntry *)asset_load_file("pl_crafts/shadows_TM");
         while (1) {
             p = buf;
             for (i = 0; i < arg0; i++) {
-                p = (u8 *)(((s32)(p + *(s32 *)p) + 7) & ~3);
+                p = (ShadowTexEntry *)(((s32)((u8 *)p + p->size) + 7) & ~3);
             }
-            tex_hdr_relocate(p + 4, p + 4);
-            *(u16 *)(p + 0x32) |= 0x2000;
+            tex_hdr_relocate(&p->tex, &p->tex);
+            p->tex.flags |= 0x2000;
             sp10.f_0x0 = 1;
             sp10.f_0x14 = 0;
-            g_shadow_tex_ids[arg0] = hal_MaterialCreateAuto(&sp10, p + 4, 1);
+            g_shadow_tex_ids[arg0] = hal_MaterialCreateAuto(&sp10, &p->tex, 1);
             if (g_shadow_tex_ids[9] == 0xFFFF) {
                 arg0 = 9;
                 continue;
@@ -472,14 +485,15 @@ void shadow_mesh_submit(HalNode **renderList, void *view, ShadowFrame_u3 *frame,
     }
 }
 
-s32 actor_static_decal_handler(UnkObj *arg0, u16 arg1, UnkMsg *arg2) {
+s32 actor_static_decal_handler(UnkObj *arg0, u16 arg1, void *arg2) {
     extern void actor_list_add(u16, UnkObj *);
 
     UnkState *state = arg0->state;
     Unk60798_u4 *res;
     switch (arg1) {
-    case 1:
-        res = shadow_mesh_alloc(arg2->f_0x4, arg2->f_0x8, arg2->f_0xc);
+    case 1: {
+        UnkMsg *in = (UnkMsg *)arg2;
+        res = shadow_mesh_alloc(in->f_0x4, in->f_0x8, in->f_0xc);
         state->f_0xc = res;
         if (res == NULL) {
             actor_destroy(arg0->f_0x16);
@@ -487,37 +501,41 @@ s32 actor_static_decal_handler(UnkObj *arg0, u16 arg1, UnkMsg *arg2) {
         }
         res->f_0x10 = 0;
         res->f_0x14 = 100.0f;
-        shadow_mesh_submit(0, 0, arg2->f_0x0, res);
+        shadow_mesh_submit(0, 0, in->f_0x0, res);
         res->f_0x78 = (res->f_0x78 & 0xF1FFFFFF) | 0x08000000;
         state->f_0x0 = res->f_0x60;
         state->f_0x4 = res->f_0x64;
         state->f_0x8 = res->f_0x68;
         actor_list_add(g_ObjListDrawOnly.f_0x0, arg0);
         return 1;
+    }
     case 2:
         heap_free(state->f_0xc);
         return 1;
-    case 4:
+    case 4: {
+        ShadowDrawMsg *draw = (ShadowDrawMsg *)arg2;
         if (level_obj_in_despawn_range(state) == 0) {
             actor_destroy(arg0->f_0x16);
             return 1;
         }
-        shadow_mesh_submit(*(s32 *)&arg2->f_0x8, arg2->f_0x0, 0, state->f_0xc);
+        shadow_mesh_submit(draw->drawList1, draw->view, 0, state->f_0xc);
         break;
+    }
     }
     return 1;
 }
 
-s32 actor_scorch_decal_handler(UnkObj_u5 *arg0, u16 arg1, UnkMsg_u5 *arg2) {
+s32 actor_scorch_decal_handler(UnkObj_u5 *arg0, u16 arg1, void *arg2) {
     extern void actor_list_add(u16, UnkObj_u5 *);
 
     UnkSp10_u5 sp10;
     UnkState_u5 *state = arg0->state;
     Unk60798_u5 *res;
     switch (arg1) {
-    case 1:
+    case 1: {
+        UnkMsg_u5 *in = (UnkMsg_u5 *)arg2;
         state->f_0x10 = 1.0f;
-        res = shadow_mesh_alloc(arg2->f_0x8, arg2->f_0xc, arg2->f_0x10);
+        res = shadow_mesh_alloc(in->f_0x8, in->f_0xc, in->f_0x10);
         state->f_0xc = res;
         if (res == NULL) {
             actor_destroy(arg0->f_0x16);
@@ -526,9 +544,9 @@ s32 actor_scorch_decal_handler(UnkObj_u5 *arg0, u16 arg1, UnkMsg_u5 *arg2) {
         res->f_0x18 = state->f_0x10;
         res->f_0x14 = 100.0f;
         res->f_0x10 = 0;
-        sp10.f_0x0 = arg2->f_0x0;
+        sp10.f_0x0 = in->f_0x0;
         sp10.f_0x4 = 0.0f;
-        sp10.f_0x8 = arg2->f_0x4;
+        sp10.f_0x8 = in->f_0x4;
         sp10.f_0xc = 0.0f;
         sp10.f_0x10 = 0.0f;
         sp10.f_0x14 = 1.0f;
@@ -542,20 +560,23 @@ s32 actor_scorch_decal_handler(UnkObj_u5 *arg0, u16 arg1, UnkMsg_u5 *arg2) {
         state->f_0x8 = res->f_0x68;
         actor_list_add(g_ObjListMisc.f_0x0, arg0);
         return 1;
+    }
     case 2:
         heap_free(state->f_0xc);
         return 1;
     case 3:
-        state->f_0x10 -= arg2->f_0x0 * 0.5f;
+        state->f_0x10 -= *(f32 *)arg2 * 0.5f;
         if (state->f_0x10 <= 0.0f) {
             actor_destroy(arg0->f_0x16);
             return 1;
         }
         state->f_0xc->f_0x18 = state->f_0x10;
         break;
-    case 4:
-        shadow_mesh_submit(*(s32 *)&arg2->f_0x8, *(s32 *)&arg2->f_0x0, 0, state->f_0xc);
+    case 4: {
+        ShadowDrawMsg *draw = (ShadowDrawMsg *)arg2;
+        shadow_mesh_submit(draw->drawList1, draw->view, 0, state->f_0xc);
         break;
+    }
     }
     return 1;
 }

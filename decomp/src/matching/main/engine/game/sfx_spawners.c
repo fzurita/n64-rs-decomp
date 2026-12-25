@@ -4,8 +4,13 @@
 typedef struct {
     u32 flags;
     u32 offsets;
-    u16 material;
-    u16 pad_0x0a;
+    union {
+        struct {
+            u16 id;
+            u16 pad;
+        } parts;
+        u32 packed;
+    } material;
     u8 pad_0x0c[8];
     s16 uv[4][2];
     u8 rgba[4][4];
@@ -217,7 +222,7 @@ void Sfx_Init(void) {
     for (i = 0; i < 7; i++) {
         q->flags = 0x9E;
         q->offsets = 0x0d0c9005;
-        *(u32 *)&q->material = (u32)tex << 16;
+        q->material.packed = (u32)tex << 16;
         q->uv[0][1] = q->uv[1][1] = ((7 - i) << 12) / 7;
         q->uv[2][1] = q->uv[3][1] = ((7 - i - 1) << 12) / 7;
         q->uv[0][0] = q->uv[3][0] = 0;
@@ -327,15 +332,15 @@ void random_cone_dir_offset(f32 *arg0, f32 *arg1, f32 arg2, s32 arg3, s32 arg4, 
     arg0[2] = arg1[2] * arg2;
 }
 
-void vec3_scale_random_range(void *arg0, f32 arg1, f32 arg2) {
+void vec3_scale_random_range(Vec3 *arg0, f32 arg1, f32 arg2) {
     extern s32 Rand_Next();
 
     f32 temp_f0;
 
     temp_f0 = (((f32) (Rand_Next() & 0xFFF) * (arg2 - arg1)) / 4095.0f) + arg1;
-    (*(f32 *)(arg0)) = (f32) ((*(f32 *)(arg0)) * temp_f0);
-    (*(f32 *)((s8 *)(arg0) + (4))) = (f32) ((*(f32 *)((s8 *)(arg0) + (4))) * temp_f0);
-    (*(f32 *)((s8 *)(arg0) + (8))) = (f32) ((*(f32 *)((s8 *)(arg0) + (8))) * temp_f0);
+    arg0->x = arg0->x * temp_f0;
+    arg0->y = arg0->y * temp_f0;
+    arg0->z = arg0->z * temp_f0;
 }
 
 void Sfx_SpawnDebris(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4) {

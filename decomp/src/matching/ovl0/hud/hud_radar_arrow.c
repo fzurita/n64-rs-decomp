@@ -84,8 +84,12 @@ typedef struct {
     u8 a;
 } Color4;
 typedef struct {
+    u8 pad0[0x18];
+    s32 rootNode;
+} AtstAnimModel;
+typedef struct {
     u8 pad0[0x30];
-    u8 *f30;
+    AtstAnimModel *inst;
     u8 pad34[0x20];
     f32 f54;
     u8 pad58[0x26];
@@ -158,6 +162,16 @@ typedef struct {
     s32 wreck;
     s32 targetMode1;
     s32 targetMode2;
+    s32 cone;
+    s32 range;
+    f32 trackSpeed;
+    s32 playerCone;
+    f32 playerRange;
+    s32 gunPeriod;
+    s32 gunPause;
+    s32 gunShots;
+    f32 gunVariance;
+    f32 aimTurn;
 } AtstActor;
 typedef struct {
     u8 pad0[2];
@@ -211,7 +225,7 @@ typedef struct {
     f32 scale;
     f32 yaw;
     f32 pitch;
-    u8 pad60[4];
+    f32 trackingSpeed;
     f32 flash;
     f32 recoil;
     f32 gunHeight;
@@ -221,7 +235,8 @@ typedef struct {
     u16 sideNode;
     u16 radarNode;
     u16 center;
-    u16 pad7C;
+    s8 unk7C;
+    u8 pad7D;
     s16 clip;
     void *animData[3];
     s32 animObj;
@@ -242,7 +257,7 @@ typedef struct {
     u8 turnSoundOn;
     u8 farTicks;
     u8 state;
-    s8 soundIndex;
+    u8 soundIndex;
 } AtstVars;
 typedef struct {
     u8 pad0[4];
@@ -253,7 +268,70 @@ typedef struct {
     u16 flags;
     u16 id;
 } GameObj_u5;
-typedef struct { u8 pad[0x2A0]; } Craft2A0;
+typedef struct {
+    u8 pad00[0xB4];
+    s16 craftType;
+    u16 objId;
+    s32 player;
+    void *shadow;
+    f32 health;
+    f32 maxHealth;
+    f32 crashGrace;
+    f32 yaw;
+    f32 pitch;
+    f32 roll;
+    f32 yawRate;
+    f32 pitchRate;
+    f32 rollRate;
+    f32 flipPitchRate;
+    f32 speed;
+    f32 targetSpeed;
+    f32 accelStep;
+    f32 decelStep;
+    f32 turnScale;
+    f32 bankTurnGain;
+    f32 altitude;
+    f32 unk104;
+    f32 hoverHeight;
+    f32 unk10C;
+    f32 rollGain;
+    f32 pitchGain;
+    f32 yawGain;
+    f32 unk11C;
+    f32 bankLimit;
+    f32 pitchLimit;
+    f32 deadzoneX;
+    f32 deadzoneY;
+    f32 pitchRecoverRate;
+    f32 levelRate;
+    f32 hitRollKick;
+    f32 rollImpulse;
+    f32 rollImpulseDecay;
+    f32 rollImpulseLimit;
+    f32 hitPitchKick;
+    f32 pitchImpulse;
+    f32 pitchImpulseDecay;
+    f32 pitchImpulseLimit;
+    s16 gunIndex;
+    u16 unk15A;
+    s32 fireMode;
+    f32 refireTimer;
+    f32 refireDelay;
+    f32 refireDelayMulti;
+    f32 damageScale;
+    f32 secondaryTimer;
+    f32 secondaryDelay;
+    s32 secondaryType;
+    f32 unk17C;
+    s16 statusFlags;
+    u16 unk182;
+    f32 invulnTimer;
+    f32 unk188;
+    f32 explodeTimer;
+    f32 boostTimer;
+    s32 walkerMode;
+    u8 pad198[0x2A0 - 0x198];
+} CraftVarsReset;
 typedef struct { u8 pad[0xC]; s32 fC; } S_121710;
 typedef struct {
     Vec3f pos;
@@ -340,7 +418,10 @@ typedef struct {
     f32 fire_cd;
     u8 fire_side;
     u8 pad5D[3];
-    f32 speed;
+    union {
+        f32 f;
+        s32 raw;
+    } speed;
     f32 aim_cd;
     f32 target_yaw;
     f32 target_pitch;
@@ -582,7 +663,7 @@ extern void asys_SetTime(s32, f32);
 extern void asys_Apply(s32);
 extern void sndUpdateEmitter(s32 *, Vec3f *, Vec3f *, s32);
 extern void L3d_CheckZone(AtstVars *, f32, u8 *);
-extern void actor_ai_create(s32 *, s32, GameObj_u5 *, void (*)(void), void *);
+extern void actor_ai_create(s32 *, s32, GameObj_u5 *, void (*)(GameObj_u5 *), void *);
 extern void actor_ai_destroy(s32 *);
 extern void actor_ai_despawn_if_flagged(s32);
 extern void Speech_Stub(s32);
@@ -626,34 +707,48 @@ extern void hud_target_entry_reset(void);
 extern s32 Ai_InitHealth();
 extern s32 ai_target_cone_init(s32, s32, s32, s32, f32);
 extern s32 ai_set_weapon_slot(s32, s32, s32, s32, f32, s32 *, s32, f32, f32, s32);
-void Atst_OnAiReset(void *arg0);
+void Atst_OnAiReset(GameObj_u5 *arg0);
 
-void Atst_AdvanceAnim(void *arg0, f32 arg1, u8 arg2) {
-    extern s32 sndAddEmitter(s32, void *, void *, f32, f32, s32, s32, s32, s32);
+void Atst_AdvanceAnim(AtstVars *arg0, f32 arg1, u8 arg2) {
+    extern s32 sndAddEmitter(s32, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
 
-    u8 *var_a0; f32 *var_s1; f32 temp_f2; u8 temp_v0;
-    switch (*(s16 *)((s8 *)arg0 + 0x7E)) {
-    case 0: var_s1 = g_atst_walk_sfx_times; var_a0 = g_atst_walk_sfx_kinds; break;
-    case 1: var_s1 = g_atst_start_sfx_times; var_a0 = g_atst_start_sfx_kinds; break;
-    case 2: var_s1 = g_atst_stop_sfx_times; var_a0 = g_atst_stop_sfx_kinds; break;
-    default: return;
+    u8 *kinds;
+    f32 *times;
+    f32 soundPhase;
+    u8 idx;
+
+    switch (arg0->clip) {
+    case 0:
+        times = g_atst_walk_sfx_times;
+        kinds = g_atst_walk_sfx_kinds;
+        break;
+    case 1:
+        times = g_atst_start_sfx_times;
+        kinds = g_atst_start_sfx_kinds;
+        break;
+    case 2:
+        times = g_atst_stop_sfx_times;
+        kinds = g_atst_stop_sfx_kinds;
+        break;
+    default:
+        return;
     }
-    temp_f2 = *(f32 *)((s8 *)arg0 + 0xAC) + (arg1 / *(f32 *)((s8 *)arg0 + 0x98));
-    *(f32 *)((s8 *)arg0 + 0xAC) = temp_f2;
-    if (temp_f2 > 1.0f) {
-        *(u8 *)((s8 *)arg0 + 0xFB) = 0;
-        *(f32 *)((s8 *)arg0 + 0xAC) = *(f32 *)((s8 *)arg0 + 0x94);
-        *(f32 *)((s8 *)arg0 + 0xB0) = var_s1[0];
+    soundPhase = arg0->soundPhase + (arg1 / arg0->clipLength);
+    arg0->soundPhase = soundPhase;
+    if (soundPhase > 1.0f) {
+        arg0->soundIndex = 0;
+        arg0->soundPhase = arg0->phase;
+        arg0->nextSound = times[0];
     }
-    if (!arg2 && *(f32 *)((s8 *)arg0 + 0xAC) >= *(f32 *)((s8 *)arg0 + 0xB0)) {
-        temp_v0 = *(u8 *)((s8 *)arg0 + 0xFB);
-        *(u8 *)((s8 *)arg0 + 0xFB) = temp_v0 + 1;
-        if (var_a0[temp_v0] == 0) {
-            sndAddEmitter(0, arg0, (u8 *)arg0 + 0x24, 18.0f, 0.6f, 0, 4, 0x78, 0x32);
+    if (!arg2 && arg0->soundPhase >= arg0->nextSound) {
+        idx = arg0->soundIndex;
+        arg0->soundIndex = idx + 1;
+        if (kinds[idx] == 0) {
+            sndAddEmitter(0, &arg0->body.pos, &arg0->body.vel, 18.0f, 0.6f, 0, 4, 0x78, 0x32);
         } else {
-            sndAddEmitter(0, arg0, (u8 *)arg0 + 0x24, 16.0f, 0.5f, 0, 5, 0x78, 0x32);
+            sndAddEmitter(0, &arg0->body.pos, &arg0->body.vel, 16.0f, 0.5f, 0, 5, 0x78, 0x32);
         }
-        *(f32 *)((s8 *)arg0 + 0xB0) = var_s1[*(u8 *)((s8 *)arg0 + 0xFB)];
+        arg0->nextSound = times[arg0->soundIndex];
     }
 }
 
@@ -933,7 +1028,7 @@ void Atst_SwitchAnim(S_c1670 *arg0) {
         return;
     }
     arg0->f98 = 1.0f / (arg0->f98 * arg0->f9C);
-    arg0->f8C = asys_Create(*(s32 *)(arg0->f30 + 0x18), arg0->f80[arg0->f7E]);
+    arg0->f8C = asys_Create(arg0->inst->rootNode, arg0->f80[arg0->f7E]);
     arg0->f90 = asys_EnableTrack(arg0->f8C, 0);
     asys_SetLength(arg0->f8C, arg0->f98);
     Atst_AdvanceAnim(arg0, 10.0f, 1);
@@ -1379,53 +1474,53 @@ extern s32 g_atst_lod_dist_hires;
 
 void PlayerAtst_Reset(void *arg0, s16 arg1) {
     extern S_121710 g_GameInfo;
-    extern Craft2A0 g_PlayerCraftVars[];
+    extern CraftVarsReset g_PlayerCraftVars[];
 
-    u8 *temp_s0 = (u8 *)&g_PlayerCraftVars[0];
-    *(s16 *)(temp_s0 + 0x180) = arg1;
-    *(s16 *)(temp_s0 + 0xB4) = 0;
-    Craft_InitSpeed(temp_s0);
-    *(f32 *)(temp_s0 + 0xC0) = 150.0f;
-    *(f32 *)(temp_s0 + 0xC4) = 150.0f;
-    *(s32 *)(temp_s0 + 0x13C) = 0;
-    *(s32 *)(temp_s0 + 0x14C) = 0;
-    *(s32 *)(temp_s0 + 0x11C) = 0;
-    *(s32 *)(temp_s0 + 0xD8) = 0;
-    *(s32 *)(temp_s0 + 0xDC) = 0;
-    *(s32 *)(temp_s0 + 0xE0) = 0;
-    *(f32 *)(temp_s0 + 0xE8) = 2.625f;
-    *(f32 *)(temp_s0 + 0xEC) = 2.625f;
-    *(f32 *)(temp_s0 + 0xF0) = 0.11875f;
-    *(f32 *)(temp_s0 + 0xF4) = 0.11875f;
-    *(f32 *)(temp_s0 + 0xF8) = 1.4f;
-    *(f32 *)(temp_s0 + 0xFC) = 1.8f;
-    *(f32 *)(temp_s0 + 0x104) = 15.0f;
-    *(f32 *)(temp_s0 + 0x108) = 10.0f;
-    *(f32 *)(temp_s0 + 0x10C) = 1.0f;
-    *(f32 *)(temp_s0 + 0x110) = -40.0f;
-    *(f32 *)(temp_s0 + 0x114) = -40.0f;
-    *(f32 *)(temp_s0 + 0x118) = 35.0f;
-    *(f32 *)(temp_s0 + 0x120) = 35.0f;
-    *(f32 *)(temp_s0 + 0x124) = 35.0f;
-    *(f32 *)(temp_s0 + 0x130) = 0.75f;
-    *(f32 *)(temp_s0 + 0x134) = 3.0f;
-    *(f32 *)(temp_s0 + 0x138) = 20.0f;
-    *(f32 *)(temp_s0 + 0x140) = 10.0f;
-    *(f32 *)(temp_s0 + 0x144) = 60.0f;
-    *(f32 *)(temp_s0 + 0x148) = 10.0f;
-    *(f32 *)(temp_s0 + 0x150) = 5.0f;
-    *(f32 *)(temp_s0 + 0x154) = 40.0f;
-    *(f32 *)(temp_s0 + 0x128) = 0.2f;
-    *(f32 *)(temp_s0 + 0x12C) = 0.15f;
-    *(s16 *)(temp_s0 + 0x158) = 0;
-    *(s32 *)(temp_s0 + 0x160) = 0;
-    *(s32 *)(temp_s0 + 0x170) = 0;
-    *(s32 *)(temp_s0 + 0x164) = 0;
-    *(s32 *)(temp_s0 + 0x168) = 0;
-    *(s32 *)(temp_s0 + 0x174) = 0;
-    *(s32 *)(temp_s0 + 0x194) = 4;
+    CraftVarsReset *cv = &g_PlayerCraftVars[0];
+    cv->statusFlags = arg1;
+    cv->craftType = 0;
+    Craft_InitSpeed(cv);
+    cv->health = 150.0f;
+    cv->maxHealth = 150.0f;
+    cv->rollImpulse = 0.0f;
+    cv->pitchImpulse = 0.0f;
+    cv->unk11C = 0.0f;
+    cv->yawRate = 0.0f;
+    cv->pitchRate = 0.0f;
+    cv->rollRate = 0.0f;
+    cv->speed = 2.625f;
+    cv->targetSpeed = 2.625f;
+    cv->accelStep = 0.11875f;
+    cv->decelStep = 0.11875f;
+    cv->turnScale = 1.4f;
+    cv->bankTurnGain = 1.8f;
+    cv->unk104 = 15.0f;
+    cv->hoverHeight = 10.0f;
+    cv->unk10C = 1.0f;
+    cv->rollGain = -40.0f;
+    cv->pitchGain = -40.0f;
+    cv->yawGain = 35.0f;
+    cv->bankLimit = 35.0f;
+    cv->pitchLimit = 35.0f;
+    cv->pitchRecoverRate = 0.75f;
+    cv->levelRate = 3.0f;
+    cv->hitRollKick = 20.0f;
+    cv->rollImpulseDecay = 10.0f;
+    cv->rollImpulseLimit = 60.0f;
+    cv->hitPitchKick = 10.0f;
+    cv->pitchImpulseDecay = 5.0f;
+    cv->pitchImpulseLimit = 40.0f;
+    cv->deadzoneX = 0.2f;
+    cv->deadzoneY = 0.15f;
+    cv->gunIndex = 0;
+    cv->refireTimer = 0.0f;
+    cv->secondaryTimer = 0.0f;
+    cv->refireDelay = 0.0f;
+    cv->refireDelayMulti = 0.0f;
+    cv->secondaryDelay = 0.0f;
+    cv->walkerMode = 4;
     g_GameInfo.fC &= ~0x01000000;
-    *(s32 *)(temp_s0 + 0x178) = hud_target_craft_state(0);
+    cv->secondaryType = hud_target_craft_state(0);
 }
 
 s32 PlayerAtst_Fire(GunObj *arg0, s32 arg1) {
@@ -1548,7 +1643,7 @@ void PlayerAtst_Control(AtstData *arg0, f32 arg1) {
         f32 sx = g_CtrlAxes[0].x;
         if (arg0->aim_cd == 0.0f) {
             if (((u32)arg0 << 1) & 1U) {
-                arg0->speed = sx - arg1;
+                arg0->speed.f = sx - arg1;
             }
             {
                 f64 lim;
@@ -1557,31 +1652,31 @@ void PlayerAtst_Control(AtstData *arg0, f32 arg1) {
                     sy = 0.0f;
                 }
             }
-            arg0->speed = sy * ((held & g_CtrlBindings[0].btn_run) ? 5.0f : 3.0f);
+            arg0->speed.f = sy * ((held & g_CtrlBindings[0].btn_run) ? 5.0f : 3.0f);
         } else {
             arg0->aim_cd -= arg1;
             if (arg0->aim_cd < 0.0f) {
                 arg0->aim_cd = 0.0f;
             }
         }
-        if (arg0->blk_fwd != 0 && arg0->speed > 0.0f) {
-            *(s32 *)&arg0->speed = 0;
-        } else if (arg0->blk_back != 0 && arg0->speed < 0.0f) {
-            *(s32 *)&arg0->speed = 0;
-        } else if (arg0->speed > 0.0f && arg0->blk_back != 0) {
+        if (arg0->blk_fwd != 0 && arg0->speed.f > 0.0f) {
+            arg0->speed.raw = 0;
+        } else if (arg0->blk_back != 0 && arg0->speed.f < 0.0f) {
+            arg0->speed.raw = 0;
+        } else if (arg0->speed.f > 0.0f && arg0->blk_back != 0) {
             arg0->blk_back = 0;
-        } else if (arg0->speed < 0.0f && arg0->blk_fwd != 0) {
+        } else if (arg0->speed.f < 0.0f && arg0->blk_fwd != 0) {
             arg0->blk_fwd = 0;
         }
         if (PlayerAtst_IsBlocked(arg0, arg1)) {
-            if (arg0->speed > 0.0f) {
+            if (arg0->speed.f > 0.0f) {
                 arg0->blk_fwd = 1;
-            } else if (arg0->speed < 0.0f) {
+            } else if (arg0->speed.f < 0.0f) {
                 arg0->blk_back = 1;
             }
-            arg0->speed = 0.0f;
+            arg0->speed.f = 0.0f;
         }
-        if (fabs((f64)arg0->speed) > 0.05000000074505805) {
+        if (fabs((f64)arg0->speed.f) > 0.05000000074505805) {
             Quat q;
             quat_from_unit_axis_angle(&q, &arg0->up, g_CtrlAxes[0].x * sy);
             quat_rotate_vector(&q, &arg0->fwd, &arg0->fwd);
@@ -1597,54 +1692,54 @@ void PlayerAtst_Control(AtstData *arg0, f32 arg1) {
             fire_pad = 1;
         }
     } else {
-        if (arg0->blk_fwd != 0 && arg0->speed > 0.0f) {
-            *(s32 *)&arg0->speed = 0;
-        } else if (arg0->blk_back != 0 && arg0->speed < 0.0f) {
-            *(s32 *)&arg0->speed = 0;
-        } else if (arg0->speed > 0.0f && arg0->blk_back != 0) {
+        if (arg0->blk_fwd != 0 && arg0->speed.f > 0.0f) {
+            arg0->speed.raw = 0;
+        } else if (arg0->blk_back != 0 && arg0->speed.f < 0.0f) {
+            arg0->speed.raw = 0;
+        } else if (arg0->speed.f > 0.0f && arg0->blk_back != 0) {
             arg0->blk_back = 0;
-        } else if (arg0->speed < 0.0f && arg0->blk_fwd != 0) {
+        } else if (arg0->speed.f < 0.0f && arg0->blk_fwd != 0) {
             arg0->blk_fwd = 0;
         }
         if (PlayerAtst_IsBlocked(arg0, arg1)) {
-            if (arg0->speed > 0.0f) {
+            if (arg0->speed.f > 0.0f) {
                 arg0->blk_fwd = 1;
-            } else if (arg0->speed < 0.0f) {
+            } else if (arg0->speed.f < 0.0f) {
                 arg0->blk_back = 1;
             }
-            arg0->speed = 0.0f;
+            arg0->speed.f = 0.0f;
         }
         if (arg0->auto_step != 0) {
-            arg0->speed = 0.0f;
+            arg0->speed.f = 0.0f;
         }
         arg0->target_yaw = g_CtrlAxes[fire_pad].x * 80.0f;
         arg0->target_pitch = g_CtrlAxes[fire_pad].y * -30.0f;
         arg0->aim_cd = 0.06f;
     }
 
-    if (arg0->speed == 0.0f) {
+    if (arg0->speed.f == 0.0f) {
         arg0->auto_step = 0;
         arg0->aim_cd = 0.0f;
         if (arg0->anim_t > 0.83f || arg0->anim_t < 0.36f) {
             if (arg0->anim_t > 0.13f && arg0->anim_t < 0.36f) {
-                arg0->speed = -2.0f;
+                arg0->speed.f = -2.0f;
                 arg0->auto_step = 1;
             } else if (arg0->anim_t > 0.83f) {
-                arg0->speed = 2.0f;
+                arg0->speed.f = 2.0f;
                 arg0->auto_step = 1;
             }
         } else {
             if (arg0->anim_t <= 0.83f && arg0->anim_t > 0.6f) {
-                arg0->speed = -2.0f;
+                arg0->speed.f = -2.0f;
                 arg0->auto_step = 1;
             } else if (arg0->anim_t < 0.53f) {
-                arg0->speed = 2.0f;
+                arg0->speed.f = 2.0f;
                 arg0->auto_step = 1;
             }
         }
     }
 
-    if (arg0->speed > 0.5f) {
+    if (arg0->speed.f > 0.5f) {
         if (arg0->anim_t >= 0.0176f && arg0->anim_t < 0.16f && arg0->step_b == 0) {
             arg0->step_b = 1;
             sndAddEmitter(0, &arg0->pos, &arg0->vel, 18.0f, 0.6f, 0, 4, 0x78, 0x32);
@@ -1662,7 +1757,7 @@ void PlayerAtst_Control(AtstData *arg0, f32 arg1) {
             sndAddEmitter(0, &arg0->pos, &arg0->vel, 16.0f, 0.5f, 0, 5, 0x78, 0x32);
             arg0->step_b = 0;
         }
-    } else if (arg0->speed < -0.5f) {
+    } else if (arg0->speed.f < -0.5f) {
         if (arg0->anim_t < 1.0f && arg0->anim_t > 0.625f && arg0->step_a == 0) {
             arg0->step_a = 1;
             sndAddEmitter(0, &arg0->pos, &arg0->vel, 16.0f, 0.5f, 0, 5, 0x78, 0x32);
@@ -1689,16 +1784,16 @@ void PlayerAtst_Control(AtstData *arg0, f32 arg1) {
         arg0->pitch += (arg0->target_pitch - arg0->pitch) * arg1 * 3.0f;
     }
 
-    if (arg0->speed > 0.0f) {
-        arg0->anim_rate = 1.0f / (arg0->speed * arg0->inv_scale);
+    if (arg0->speed.f > 0.0f) {
+        arg0->anim_rate = 1.0f / (arg0->speed.f * arg0->inv_scale);
         asys_SetLength(arg0->anim_inst, arg0->anim_rate);
         arg0->anim_t += arg1 / arg0->anim_rate;
         if (arg0->anim_t > 1.0f) {
             arg0->anim_t -= 1.0f;
         }
         asys_SetTime(arg0->anim_inst, arg0->anim_t * arg0->anim_rate);
-    } else if (arg0->speed < 0.0f) {
-        arg0->anim_rate = -1.0f / (arg0->speed * arg0->inv_scale);
+    } else if (arg0->speed.f < 0.0f) {
+        arg0->anim_rate = -1.0f / (arg0->speed.f * arg0->inv_scale);
         asys_SetLength(arg0->anim_inst, arg0->anim_rate);
         arg0->anim_t -= arg1 / arg0->anim_rate;
         if (arg0->anim_t < 0.0f) {
@@ -1707,9 +1802,9 @@ void PlayerAtst_Control(AtstData *arg0, f32 arg1) {
         asys_SetTime(arg0->anim_inst, arg0->anim_t * arg0->anim_rate);
     }
 
-    arg0->vel.x = arg0->fwd.x * arg0->speed * 0.1f;
-    arg0->vel.y = arg0->fwd.y * arg0->speed * 0.1f;
-    arg0->vel.z = arg0->fwd.z * arg0->speed * 0.1f;
+    arg0->vel.x = arg0->fwd.x * arg0->speed.f * 0.1f;
+    arg0->vel.y = arg0->fwd.y * arg0->speed.f * 0.1f;
+    arg0->vel.z = arg0->fwd.z * arg0->speed.f * 0.1f;
     arg0->pos.x += arg0->vel.x * arg1;
     arg0->pos.z += arg0->vel.z * arg1;
     arg0->pos.y = World_GetHeight(arg0->pos.x, arg0->pos.z, &g_HeightCache, 0);
@@ -1971,28 +2066,28 @@ s32 PlayerAtst_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
     return 1;
 }
 
-void Atst_OnAiReset(void *arg0) {
+void Atst_OnAiReset(GameObj_u5 *arg0) {
     extern s32 Ai_SetMode();
 
-    void *temp_s0;
-    void *temp_s1;
-    void *temp_v0;
+    AtstVars *atst;
+    AtstActor *actor;
+    AtstActor *diffActor;
 
-    temp_s0 = (*(s32 **)((s8 *)(arg0) + (4)));
-    temp_s1 = (*(s32 **)((s8 *)(temp_s0) + (0x34)));
-    (*(f32 *)((s8 *)(temp_s0) + (0x64))) = 1.0f;
-    (*(s32 *)((s8 *)(temp_s0) + (0x68))) = 0;
-    if (Ai_InitHealth((*(s32 *)((s8 *)(temp_s0) + (0x38))), (unsigned char *)(temp_s1) + 0x6C, temp_s1) > 0) {
-        (*(s8 *)((s8 *)(temp_s0) + (0xFA))) = 0;
-        (*(s8 *)((s8 *)(temp_s0) + (0x7C))) = 0;
-        temp_v0 = (void *)((u32)(g_Difficulty * 4) + (u32)(temp_s1));
-        (*(f32 *)((s8 *)(temp_s0) + (0x60))) = (f32) (*(f32 *)((s8 *)(temp_v0) + (0xBC)));
-        ai_target_cone_init((*(s32 *)((s8 *)(temp_s0) + (0x38))), (*(s32 *)((s8 *)(temp_v0) + (0xB4))), (*(s32 *)((s8 *)(temp_v0) + (0xB8))), (*(s32 *)((s8 *)(temp_v0) + (0xC0))), (*(f32 *)((s8 *)(temp_v0) + (0xC4))));
-        ai_set_weapon_slot((*(s32 *)((s8 *)(temp_s0) + (0x38))), (*(s32 *)((s8 *)(temp_s1) + (0xC8))), (*(s32 *)((s8 *)(temp_s1) + (0xCC))), (*(s32 *)((s8 *)(temp_s1) + (0xD0))), (*(f32 *)((s8 *)(temp_s1) + (0xD4))), &Atst_AimGun, 0, 10.0f, 15.0f, 0);
-        Ai_SetMode((*(s32 *)((s8 *)(temp_s0) + (0x38))), (*(s32 *)((s8 *)(temp_s1) + (0xA0))));
+    atst = arg0->data;
+    actor = atst->actor;
+    atst->flash = 1.0f;
+    atst->recoil = 0.0f;
+    if (Ai_InitHealth(atst->ai, actor->health, actor) > 0) {
+        atst->state = 0;
+        atst->unk7C = 0;
+        diffActor = (AtstActor *)((u32)(g_Difficulty * 4) + (u32)actor);
+        atst->trackingSpeed = diffActor->trackSpeed;
+        ai_target_cone_init(atst->ai, diffActor->cone, diffActor->range, diffActor->playerCone, diffActor->playerRange);
+        ai_set_weapon_slot(atst->ai, actor->gunPeriod, actor->gunPause, actor->gunShots, actor->gunVariance, &Atst_AimGun, 0, 10.0f, 15.0f, 0);
+        Ai_SetMode(atst->ai, actor->side);
         return;
     }
-    (*(s8 *)((s8 *)(temp_s0) + (0xFA))) = 2;
+    atst->state = 2;
 }
 
 static __inline__ void call_47084_c45c8(f32 d1, f32 z, f32 dt) {

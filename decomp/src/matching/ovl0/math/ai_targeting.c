@@ -137,6 +137,24 @@ typedef struct { Vec3 pos; Vec3 fwd; Vec3 up; Vec3 vel; } Body30;
 typedef struct { f32 x, y, z, w; } Quat;
 typedef struct { u8 pad[8]; Body30 *frame; void *inst; } GameObj_u6;
 typedef struct {
+    f32 period;
+    f32 pause;
+    f32 variance;
+    f32 timer;
+    f32 delay;
+    f32 damageScale;
+    s32 (*callback)(s32, s8);
+    s16 shots;
+    s16 shot;
+    f32 fireRange;
+    s16 rangeX100;
+    s16 unk26;
+    u8 burst;
+    u8 blocked;
+    u8 cone;
+    u8 armed;
+} AiGun;
+typedef struct {
     f32 x;
     f32 y;
     f32 z;
@@ -807,57 +825,45 @@ s32 Ai_TargetInCone(Ai_800e2664 *arg0, f32 arg1, f32 arg2) {
     return Ai_InRangeXZ_800e2664(Obj_GetFrame(arg0->myId), arg1 * 0.25f, __cosf(arg2 * 0.017453292f), Obj_GetFrame(id)) == 1 ? 1 : 0;
 }
 
-void ai_weapon_burst_update(void *arg0, void *arg1, f32 arg2, f32 arg3) {
-    extern s32 Rand_Next();
-    extern s32 Obj_Get();
+void ai_weapon_burst_update(AiRec_800e18a0 *ai, AiGun *gun, f32 arg2, f32 arg3) {
+    extern s32 Rand_Next(void);
+    extern s32 Obj_Get(u16);
 
-    f32 temp_f0;
-    f32 temp_f0_2;
-    f32 temp_f0_3;
-    f32 temp_f0_4;
-    u16 temp_v0;
-
-    if (((*(s32 (**)(s32, s8))((s8 *)(arg1) + (0x18))) != NULL) && ((temp_f0 = (*(f32 *)((s8 *)(arg1) + (0xC))) - arg2, (*(f32 *)((s8 *)(arg1) + (0xC))) = temp_f0, (temp_f0 <= 0.0f)) || ((*(f32 *)((s8 *)(arg1) + (0x10))) > 0.0f))) {
-        temp_f0_2 = (*(f32 *)((s8 *)(arg1) + (0x10)));
-        if (temp_f0_2 > 0.0f) {
-            temp_f0_3 = temp_f0_2 - arg2;
-            (*(f32 *)((s8 *)(arg1) + (0x10))) = temp_f0_3;
-            if ((temp_f0_3 <= 0.0f) && ((*(u8 *)((s8 *)(arg1) + (0x2B))) != 0)) {
-                (*(f32 *)((s8 *)(arg1) + (0x10))) = 0.0f;
-                (*(u8 *)((s8 *)(arg1) + (0x28))) = (u8) ((*(u8 *)((s8 *)(arg1) + (0x28))) + 1);
-                if ((*(s32 (**)(s32, s8))((s8 *)(arg1) + (0x18)))(Obj_Get((*(u16 *)((s8 *)(arg0) + (0x198)))), (s8) (*(u8 *)((s8 *)(arg1) + (0x28)))) != 0) {
-                    (*(s32 (**)(s32, s8))((s8 *)(arg1) + (0x18))) = NULL;
+    if (gun->callback != NULL && ((gun->timer -= arg2) <= 0.0f || gun->delay > 0.0f)) {
+        if (gun->delay > 0.0f) {
+            gun->delay -= arg2;
+            if (gun->delay <= 0.0f && gun->armed != 0) {
+                gun->delay = 0.0f;
+                gun->burst++;
+                if (gun->callback(Obj_Get(ai->myId), (s8)gun->burst) != 0) {
+                    gun->callback = NULL;
                 }
             }
-        } else if ((*(u8 *)((s8 *)(arg1) + (0x2B))) != 0) {
-            (*(f32 *)((s8 *)(arg1) + (0x10))) = 0.0f;
-            (*(u8 *)((s8 *)(arg1) + (0x28))) = 0U;
-            if ((*(s32 (**)(s32, s8))((s8 *)(arg1) + (0x18)))(Obj_Get((*(u16 *)((s8 *)(arg0) + (0x198)))), 0) != 0) {
-                (*(s32 (**)(s32, s8))((s8 *)(arg1) + (0x18))) = NULL;
+        } else if (gun->armed != 0) {
+            gun->delay = 0.0f;
+            gun->burst = 0;
+            if (gun->callback(Obj_Get(ai->myId), 0) != 0) {
+                gun->callback = NULL;
             }
-            temp_v0 = (*(u16 *)((s8 *)(arg1) + (0x1E))) + 1;
-            (*(u16 *)((s8 *)(arg1) + (0x1E))) = temp_v0;
-            if ((s16) temp_v0 >= (*(s16 *)((s8 *)(arg1) + (0x1C)))) {
-                temp_f0_4 = (*(f32 *)((s8 *)(arg1) + (4)));
-                if (temp_f0_4 == 0.0f) {
-                    (*(u16 *)((s8 *)(arg1) + (0x1E))) = 0U;
-                    goto block_18;
+            gun->shot++;
+            if (gun->shot >= gun->shots) {
+                if (gun->pause != 0.0f) {
+                    gun->armed = 0;
+                    gun->timer = gun->pause;
+                    return;
                 }
-                (*(u8 *)((s8 *)(arg1) + (0x2B))) = 0U;
-                (*(f32 *)((s8 *)(arg1) + (0xC))) = temp_f0_4;
-                return;
+                gun->shot = 0;
             }
-block_18:
-            (*(f32 *)((s8 *)(arg1) + (0xC))) = (f32) ((*(f32 *)(arg1)) / (f32) (s32) (*(s16 *)((s8 *)(arg1) + (0x1C))));
-            if ((*(f32 *)((s8 *)(arg1) + (8))) != 0.0f) {
-                (*(f32 *)((s8 *)(arg1) + (0xC))) = (f32) ((f64) (*(f32 *)((s8 *)(arg1) + (0xC))) + fabs((f64) (((f32) (Rand_Next() & 0x7F) - 64.0f) / (64.0f / (*(f32 *)((s8 *)(arg1) + (8)))))));
+            gun->timer = gun->period / (f32)gun->shots;
+            if (gun->variance != 0.0f) {
+                gun->timer = (f32)((f64)gun->timer + fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / (64.0f / gun->variance))));
             }
         } else {
-            (*(f32 *)((s8 *)(arg1) + (0xC))) = 0.0f;
-            (*(u8 *)((s8 *)(arg1) + (0x2B))) = 1U;
-            (*(u16 *)((s8 *)(arg1) + (0x1E))) = 0U;
-            (*(f32 *)((s8 *)(arg1) + (0x10))) = 0.0f;
-            (*(u8 *)((s8 *)(arg1) + (0x28))) = 0U;
+            gun->timer = 0.0f;
+            gun->armed = 1;
+            gun->shot = 0;
+            gun->delay = 0.0f;
+            gun->burst = 0;
         }
     }
 }
@@ -885,12 +891,12 @@ static inline f32 calc_ang(Body30 *arg1, Vec3 *target, Vec3 *outAxis) {
     return ang;
 }
 
-static inline Body30 *get_target_frame(u8 *arg0, Body30 *buf) {
+static inline Body30 *get_target_frame(AiRec_800e18a0 *arg0, Body30 *buf) {
     extern u16 actor_list_iter_begin(u16, s32);
     extern GameObj_u6 *Obj_Get(u16);
     extern void coll_model_world_center_get(void *, Body30 *);
 
-    GameObj_u6 *obj = Obj_Get(actor_list_iter_begin(*(u16 *)(arg0 + 0x130), 0));
+    GameObj_u6 *obj = Obj_Get(actor_list_iter_begin(arg0->target.group, 0));
     if (obj->inst == NULL) {
         return obj->frame;
     }
@@ -899,7 +905,7 @@ static inline Body30 *get_target_frame(u8 *arg0, Body30 *buf) {
     return buf;
 }
 
-void ai_turn_toward_lead_target(u8 *arg0, Body30 *arg1, f32 arg2, f32 arg3) {
+void ai_turn_toward_lead_target(AiRec_800e18a0 *arg0, Body30 *arg1, f32 arg2, f32 arg3) {
     extern void quat_rotate_vector(Quat *, Vec3 *, Vec3 *);
 
     Body30 tmpBody;
@@ -1721,7 +1727,7 @@ void ai_update_weapon(s32 arg0, f32 arg1, f32 arg2, s32 arg3) {
     } else {
         var_a1 = arg0 + 0x164;
     }
-    ai_weapon_burst_update(arg0, var_a1, arg1, arg2);
+    ai_weapon_burst_update((AiRec_800e18a0 *)arg0, (AiGun *)var_a1, arg1, arg2);
 }
 
 void ai_set_weapon_sub_delay(s32 arg0, f32 arg1, s32 arg2) {

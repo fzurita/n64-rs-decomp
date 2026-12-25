@@ -37,7 +37,8 @@ typedef struct {
     Vec3f pos;
     Vec3f rot;
     Vec3f scale;
-    u8 pad34[0x70 - 0x34];
+    u8 pad34[0x6C - 0x34];
+    s32 health;
     s32 f70;
     s32 f74;
     s32 f78;
@@ -47,9 +48,11 @@ typedef struct {
     u8 pad88[4];
     s32 team;
     s32 f90;
-    u8 pad94[4];
+    f32 track_speed;
     s32 spin_mode;
     s32 target_arg;
+    s32 cone;
+    s32 range;
 } SpawnCfg;
 typedef struct {
     u16 obj_id;
@@ -142,7 +145,7 @@ extern void sndAddEmitter(s32, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
 extern void _sndRemoveEmitter(s32 *);
 extern void sndUpdateEmitter(s32 *, Vec3f *, Vec3f *, s32);
 extern void RadarDish_UpdateMove(TurretData *, f32);
-extern void actor_ai_create(s32 *, s32, ObjHandle *, void (*)(void), s32);
+extern void actor_ai_create(s32 *, s32, ObjHandle *, void (*)(ObjHandle *), s32);
 extern void actor_ai_destroy(s32 *);
 extern void actor_ai_despawn_if_flagged(s32);
 extern void Speech_Stub(s32);
@@ -158,7 +161,7 @@ extern void Ai_CountMode1(ObjHandle *);
 extern s32 Ai_InitHealth(s32, void *, void *);
 extern void Ai_SetMode(s32, s32);
 extern s32 ai_target_cone_init(s32, s32, s32, f32, f32);
-void RadarDish_InitVars(void *arg0);
+void RadarDish_InitVars(ObjHandle *arg0);
 
 s32 RadarDish_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
     TurretData *data = arg0->data;
@@ -369,11 +372,11 @@ s32 RadarDish_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
     return 1;
 }
 
-void RadarDish_InitVars(void *arg0) {
-    u8 *s0 = *(u8 **)((u8 *)arg0 + 4);
-    *(s8 *)(s0 + 0xB1) = 1;
-    *(f32 *)(s0 + 0x60) = *(f32 *)(*(u8 **)(s0 + 0x34) + 0x94);
-    Ai_InitHealth(*(s32 *)(s0 + 0x38), *(u8 **)(s0 + 0x34) + 0x6C, *(u8 **)(s0 + 0x34));
-    ai_target_cone_init(*(s32 *)(s0 + 0x38), *(s32 *)(*(u8 **)(s0 + 0x34) + 0xA0), *(s32 *)(*(u8 **)(s0 + 0x34) + 0xA4), 0.0f, 0.0f);
-    Ai_SetMode(*(s32 *)(s0 + 0x38), *(s32 *)(*(u8 **)(s0 + 0x34) + 0x8C));
+void RadarDish_InitVars(ObjHandle *arg0) {
+    TurretData *rdish = arg0->data;
+    rdish->state = 1;
+    rdish->spin_speed = rdish->cfg->track_speed;
+    Ai_InitHealth(rdish->ai, &rdish->cfg->health, rdish->cfg);
+    ai_target_cone_init(rdish->ai, rdish->cfg->cone, rdish->cfg->range, 0.0f, 0.0f);
+    Ai_SetMode(rdish->ai, rdish->cfg->team);
 }

@@ -126,6 +126,20 @@ typedef struct RS_SEQ_INST {
   u8 pad_124[0x444];
   RS_CPAT cpat[64];
 } RS_SEQ_INST;
+typedef struct RS_TENTRY {
+  u32 time;
+  u8 prgChange;
+  u8 velocity;
+  u8 res[2];
+  u16 pattern;
+  union {
+    struct {
+      s8 transpose;
+      s8 velocityAdd;
+    } note;
+    u16 loopEntry;
+  } u;
+} RS_TENTRY;
 
 extern u32 chan_claim_count_w;
 extern u8 synth_voices_block_table[64];
@@ -696,7 +710,7 @@ u8 seqHandleTracks(void) {
       active = 1;
       while (F5_PTR(TENTRY, ((SEQ_INST_N64 *)unseeded_ptr_cell)->track[i].addr)->time <=
              ((SEQ_INST_N64 *)unseeded_ptr_cell)->track[i].high + ((SEQ_INST_N64 *)unseeded_ptr_cell)->halfTick) {
-        TENTRY *te = F5_PTR(TENTRY, ((SEQ_INST_N64 *)unseeded_ptr_cell)->track[i].addr);
+        RS_TENTRY *te = F5_PTR(RS_TENTRY, ((SEQ_INST_N64 *)unseeded_ptr_cell)->track[i].addr);
         switch (te->pattern) {
         case SEQ_TRACK_END:
           ((SEQ_INST_N64 *)unseeded_ptr_cell)->track[i].addr = (F5Ptr32)0;
@@ -706,7 +720,7 @@ u8 seqHandleTracks(void) {
             ((SEQ_INST_N64 *)unseeded_ptr_cell)->track[i].addr = (F5Ptr32)0;
             goto next_track;
           }
-          tmp = *(u16 *)&te->transpose;
+          tmp = te->u.loopEntry;
           ((SEQ_INST_N64 *)unseeded_ptr_cell)->track[i].addr = (F5Ptr32)(u32)&F5_PTR(TENTRY_N64, ((SEQ_INST_N64 *)unseeded_ptr_cell)->track[i].base_u.base_h)[tmp];
           ((SEQ_INST_N64 *)unseeded_ptr_cell)->track[i].high = ((ARR_N64 *)(*(F5Ptr32B *)&((SEQ_INST_N64 *)unseeded_ptr_cell)->arrbase))->loopPoint;
           ((SEQ_INST_N64 *)unseeded_ptr_cell)->track[i].low = 0;
@@ -739,8 +753,8 @@ u8 seqHandleTracks(void) {
           ((SEQ_INST_N64 *)unseeded_ptr_cell)->cpat[i].modTime = 0;
           ((SEQ_INST_N64 *)unseeded_ptr_cell)->cpat[i].modVal = 0;
           ((SEQ_INST_N64 *)unseeded_ptr_cell)->cpat[i].midi = ((u8 *)(((ARR_N64 *)(*(F5Ptr32B *)&((SEQ_INST_N64 *)unseeded_ptr_cell)->arrbase))->tmTab + ((SEQ_INST_N64 *)unseeded_ptr_cell)->arrbase))[i];
-          ((SEQ_INST_N64 *)unseeded_ptr_cell)->cpat[i].velocityAdd = te->velocityAdd;
-          ((SEQ_INST_N64 *)unseeded_ptr_cell)->cpat[i].transpose = te->transpose;
+          ((SEQ_INST_N64 *)unseeded_ptr_cell)->cpat[i].velocityAdd = te->u.note.velocityAdd;
+          ((SEQ_INST_N64 *)unseeded_ptr_cell)->cpat[i].transpose = te->u.note.transpose;
           ((SEQ_INST_N64 *)unseeded_ptr_cell)->cpat[i].track = i;
           if (te->prgChange != 0xFF) {
             DoTrackPrgChange_n64_u6((SEQ_INST_N64 *)unseeded_ptr_cell, te->prgChange, ((SEQ_INST_N64 *)unseeded_ptr_cell)->cpat[i].midi);

@@ -1,7 +1,30 @@
 /* Merged Pure-C TU: ovl0/tu_8009b9b0 (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
-typedef struct { u8 pad[0x3C]; u8 **f3C; } World_801281a8;
+typedef struct {
+    f32 x;
+    f32 y;
+    f32 z;
+} Vec3f;
+typedef struct {
+    Vec3f pos;
+    Vec3f fwd;
+    Vec3f up;
+} ObjFrame;
+typedef struct {
+    ObjFrame frame;
+    Vec3f vel;
+} ObjBody;
+typedef struct {
+    u16 baseType;
+    u8 pad02[0x0E];
+    Vec3f position;
+    f32 radius;
+} TriggerActor;
+typedef struct {
+    u8 pad[0x3C];
+    TriggerActor **zones;
+} LevelActors;
 typedef struct {
     u8 pad0[0x34];
     u16 refs[12];
@@ -23,7 +46,7 @@ typedef struct {
     s32 f80;
 } Rec;
 
-extern World_801281a8 *g_TrigGrid;
+extern LevelActors *g_TrigGrid;
 extern s32 g_Difficulty;
 
 extern void Actor_ApplyEventResult(void *, s32);
@@ -33,53 +56,53 @@ extern Actor *Actor_Find(u8 *);
 extern void hud_craft_script_b(Rec *);
 extern s32 Actor_GetStageCount(Rec *, s32);
 
-s32 L3d_CheckZone(u8 *arg0, f32 arg1, u16 *arg2) {
-    u16 *p = arg2;
+s32 L3d_CheckZone(ObjBody *body, f32 dt, u16 *zones) {
+    u16 *p = zones;
     if (*p != 0xFFFF) {
-        f32 px = *(f32 *)(arg0 + 0) + *(f32 *)(arg0 + 0x24) * arg1;
-        f32 py = *(f32 *)(arg0 + 4) + *(f32 *)(arg0 + 0x28) * arg1;
-        f32 pz = *(f32 *)(arg0 + 8) + *(f32 *)(arg0 + 0x2C) * arg1;
-        u8 **arr = g_TrigGrid->f3C;
+        f32 px = body->frame.pos.x + body->vel.x * dt;
+        f32 py = body->frame.pos.y + body->vel.y * dt;
+        f32 pz = body->frame.pos.z + body->vel.z * dt;
+        TriggerActor **arr = g_TrigGrid->zones;
         while (*p != 0xFFFF) {
             u16 v = *p;
-            u8 *obj = arr[v & 0xFFF];
+            TriggerActor *zone = arr[v & 0xFFF];
             f32 dist2;
             f32 rad, rad2;
             if (v & 0x4000) {
                 f32 d2, t;
-                dist2 = px - *(f32 *)(obj + 0x10);
+                dist2 = px - zone->position.x;
                 d2 = dist2 * dist2;
-                t = pz - *(f32 *)(obj + 0x18);
+                t = pz - zone->position.z;
                 dist2 = d2 + t * t;
             } else {
                 f32 d2, t;
-                dist2 = px - *(f32 *)(obj + 0x10);
+                dist2 = px - zone->position.x;
                 d2 = dist2 * dist2;
-                t = py - *(f32 *)(obj + 0x14);
+                t = py - zone->position.y;
                 d2 += t * t;
-                t = pz - *(f32 *)(obj + 0x18);
+                t = pz - zone->position.z;
                 dist2 = d2 + t * t;
             }
-            rad = *(f32 *)(obj + 0x1C);
+            rad = zone->radius;
             rad2 = rad * rad;
             if (v & 0x8000) {
                 if (dist2 > (f32)(rad2 + 0.010000000000000002)) {
                     s32 type;
                     *p = v & 0x7FFF;
-                    type = *(u16 *)obj;
+                    type = zone->baseType;
                     if (type <= 0x19) {
                         if (type >= 0x18) {
-                            Actor_ApplyEventResult(obj, 0);
+                            Actor_ApplyEventResult(zone, 0);
                         }
                     }
                 }
             } else if (dist2 < rad2) {
                 s32 type;
                 *p = v | 0x8000;
-                type = *(u16 *)obj;
+                type = zone->baseType;
                 if (type <= 0x19) {
                     if (type >= 0x18) {
-                        Actor_ApplyEventResult(obj, 1);
+                        Actor_ApplyEventResult(zone, 1);
                     }
                 }
             }

@@ -1,7 +1,65 @@
 /* Merged Pure-C TU: ovl0/craft/xwing (6 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
-typedef struct { u8 pad[0x2A0]; } Craft2A0;
+typedef struct {
+    void *inst;
+    u8 pad04[0xB0];
+    s16 craftType;
+    u16 objId;
+    s32 player;
+    void *shadow;
+    f32 health;
+    f32 maxHealth;
+    f32 crashGrace;
+    f32 yaw;
+    f32 pitch;
+    f32 roll;
+    f32 yawRate;
+    f32 pitchRate;
+    f32 rollRate;
+    f32 flipPitchRate;
+    f32 speed;
+    f32 targetSpeed;
+    f32 accelStep;
+    f32 decelStep;
+    f32 turnScale;
+    f32 bankTurnGain;
+    f32 altitude;
+    f32 unk104;
+    f32 hoverHeight;
+    f32 unk10c;
+    f32 rollGain;
+    f32 pitchGain;
+    f32 yawGain;
+    f32 unk11c;
+    f32 bankLimit;
+    f32 pitchLimit;
+    f32 deadzoneX;
+    f32 deadzoneY;
+    f32 pitchRecoverRate;
+    f32 levelRate;
+    f32 hitRollKick;
+    f32 rollImpulse;
+    f32 rollImpulseDecay;
+    f32 rollImpulseLimit;
+    f32 hitPitchKick;
+    f32 pitchImpulse;
+    f32 pitchImpulseDecay;
+    f32 pitchImpulseLimit;
+    s16 gunIndex;
+    u16 unk15a;
+    s32 fireMode;
+    f32 refireTimer;
+    f32 refireDelay;
+    f32 refireDelayMulti;
+    f32 damageScale;
+    f32 unk170;
+    f32 unk174;
+    u32 secondaryType;
+    f32 unk17c;
+    s16 statusFlags;
+    u8 pad182[0x2A0 - 0x182];
+} CraftInitVars;
 typedef struct { u8 pad[0x18]; u16 f18; u8 pad2[0xA]; } Bind24;
 typedef struct {
     f32 x;
@@ -18,7 +76,15 @@ typedef struct {
     s32 foils_closed;
     ModelNode *foil_node[2];
     f32 speed_scale;
+    u8 blocked_said;
+    u8 sec_gun;
+    u16 aim_id;
+    Vec3f aim_pos;
 } XwingVars;
+typedef struct {
+    u16 status_flags;
+    u8 pad[0x2A0 - 2];
+} CraftStatusSlot;
 typedef struct {
     s32 model;
     Vec3f pos;
@@ -182,7 +248,7 @@ extern s32 g_xwing_trail_params;
 extern s32 g_LoopFlags;
 extern u16 g_ObjListIds[];
 
-extern s32 hob_inst_find_node_by_name(void *, const char *, void *);
+extern ModelNode *hob_inst_find_node_by_name(void *, const char *, void *);
 extern void Mtx_SetEulerRot(void *, f32, f32, f32);
 extern void Craft_InitSpeed(void *);
 extern s32 Ctrl_ButtonBitIndex(u16);
@@ -233,73 +299,73 @@ extern void Trails_Create(CraftSlot_u4 *, s32, void *);
 extern void craft_contrail_free(s32);
 extern void craft_contrail_reset(s32);
 
-void Xwing_Init(void *arg0, s32 arg1, s16 arg2) {
+void Xwing_Init(XwingVars *xv, s32 player, s16 status) {
     extern Bind24 g_CtrlBindings[];
     extern s32 g_CtrlHeldTime[][16];
-    extern Craft2A0 g_PlayerCraftVars[];
+    extern CraftInitVars g_PlayerCraftVars[];
 
-    f32 var_f30;
-    u8 *temp_s0;
+    f32 health;
+    CraftInitVars *cv;
 
-    temp_s0 = (u8 *)&g_PlayerCraftVars[arg1];
-    *(s16 *)(temp_s0 + 0x180) = arg2;
-    *(s32 *)arg0 = arg1;
-    *(s16 *)(temp_s0 + 0xB4) = 0;
-    Craft_InitSpeed(temp_s0);
-    var_f30 = 150.0f;
+    cv = &g_PlayerCraftVars[player];
+    cv->statusFlags = status;
+    xv->craft_idx = player;
+    cv->craftType = 0;
+    Craft_InitSpeed(cv);
+    health = 150.0f;
     if (g_GameProgressFlags & 0x40) {
-        var_f30 = 40.0f;
+        health = 40.0f;
     }
-    *(f32 *)(temp_s0 + 0xC0) = var_f30;
-    *(f32 *)(temp_s0 + 0xC4) = var_f30;
-    *(s32 *)(temp_s0 + 0x13C) = 0;
-    *(s32 *)(temp_s0 + 0x14C) = 0;
-    *(s32 *)(temp_s0 + 0x11C) = 0;
-    *(s32 *)(temp_s0 + 0xD8) = 0;
-    *(s32 *)(temp_s0 + 0xDC) = 0;
-    *(s32 *)(temp_s0 + 0xE0) = 0;
-    *(f32 *)(temp_s0 + 0xE8) = 2.625f;
-    *(f32 *)(temp_s0 + 0xEC) = 2.625f;
-    *(f32 *)(temp_s0 + 0xF0) = 0.0625f;
-    *(f32 *)(temp_s0 + 0xF4) = 0.0625f;
-    *(f32 *)(temp_s0 + 0xF8) = 1.6f;
-    *(f32 *)(temp_s0 + 0xFC) = 1.75f;
-    *(f32 *)(temp_s0 + 0x104) = 15.0f;
-    *(f32 *)(temp_s0 + 0x108) = 10.0f;
-    *(f32 *)(temp_s0 + 0x110) = -30.0f;
-    *(f32 *)(temp_s0 + 0x114) = -30.0f;
-    *(f32 *)(temp_s0 + 0x118) = 40.0f;
-    *(f32 *)(temp_s0 + 0x120) = 60.0f;
-    *(f32 *)(temp_s0 + 0x124) = 180.0f;
-    *(f32 *)(temp_s0 + 0x130) = 0.75f;
-    *(f32 *)(temp_s0 + 0x134) = 2.0f;
-    *(f32 *)(temp_s0 + 0x138) = 20.0f;
-    *(f32 *)(temp_s0 + 0x140) = 10.0f;
-    *(f32 *)(temp_s0 + 0x144) = 60.0f;
-    *(f32 *)(temp_s0 + 0x148) = 10.0f;
-    *(f32 *)(temp_s0 + 0x150) = 5.0f;
-    *(f32 *)(temp_s0 + 0x154) = 40.0f;
-    *(f32 *)(temp_s0 + 0x128) = 0.1f;
-    *(f32 *)(temp_s0 + 0x12C) = 0.1f;
-    *(s16 *)(temp_s0 + 0x158) = 0;
-    *(s32 *)(temp_s0 + 0x160) = 0;
-    *(f32 *)(temp_s0 + 0x164) = 0.1f;
-    *(f32 *)(temp_s0 + 0x168) = 0.5f;
-    *(s32 *)(temp_s0 + 0x170) = 0;
-    *(f32 *)(temp_s0 + 0x174) = 0.1f;
-    g_CtrlHeldTime[*(s32 *)arg0][Ctrl_ButtonBitIndex(g_CtrlBindings[*(s32 *)arg0].f18)] = 0;
-    *(s32 *)((s8 *)arg0 + 4) = 0;
-    *(s32 *)((s8 *)arg0 + 8) = 0;
-    g_XwingFoilsClosed[*(s32 *)arg0] = 0;
-    g_XwingFoilT[*(s32 *)arg0] = *(f32 *)((s8 *)arg0 + 4);
-    *(f32 *)((s8 *)arg0 + 0x14) = 1.0f;
-    *(s32 *)((s8 *)arg0 + 0xC) = hob_inst_find_node_by_name(*(void **)temp_s0, "wngrot_a", NULL);
-    *(s32 *)((s8 *)arg0 + 0x10) = hob_inst_find_node_by_name(*(void **)temp_s0, "wngrot_b", NULL);
-    Mtx_SetEulerRot((u8 *)(*(s32 *)((s8 *)arg0 + 0xC)) + 0x1C, 0.0f, 0.0f, -10.0f);
-    Mtx_SetEulerRot((u8 *)(*(s32 *)((s8 *)arg0 + 0x10)) + 0x1C, 0.0f, 0.0f, 10.0f);
-    *(s8 *)((s8 *)arg0 + 0x19) = 0;
-    *(u16 *)((s8 *)arg0 + 0x1A) = 0xFFFF;
-    *(s8 *)((s8 *)arg0 + 0x18) = 0;
+    cv->health = health;
+    cv->maxHealth = health;
+    cv->rollImpulse = 0.0f;
+    cv->pitchImpulse = 0.0f;
+    cv->unk11c = 0.0f;
+    cv->yawRate = 0.0f;
+    cv->pitchRate = 0.0f;
+    cv->rollRate = 0.0f;
+    cv->speed = 2.625f;
+    cv->targetSpeed = 2.625f;
+    cv->accelStep = 0.0625f;
+    cv->decelStep = 0.0625f;
+    cv->turnScale = 1.6f;
+    cv->bankTurnGain = 1.75f;
+    cv->unk104 = 15.0f;
+    cv->hoverHeight = 10.0f;
+    cv->rollGain = -30.0f;
+    cv->pitchGain = -30.0f;
+    cv->yawGain = 40.0f;
+    cv->bankLimit = 60.0f;
+    cv->pitchLimit = 180.0f;
+    cv->pitchRecoverRate = 0.75f;
+    cv->levelRate = 2.0f;
+    cv->hitRollKick = 20.0f;
+    cv->rollImpulseDecay = 10.0f;
+    cv->rollImpulseLimit = 60.0f;
+    cv->hitPitchKick = 10.0f;
+    cv->pitchImpulseDecay = 5.0f;
+    cv->pitchImpulseLimit = 40.0f;
+    cv->deadzoneX = 0.1f;
+    cv->deadzoneY = 0.1f;
+    cv->gunIndex = 0;
+    cv->refireTimer = 0.0f;
+    cv->refireDelay = 0.1f;
+    cv->refireDelayMulti = 0.5f;
+    cv->unk170 = 0.0f;
+    cv->unk174 = 0.1f;
+    g_CtrlHeldTime[xv->craft_idx][Ctrl_ButtonBitIndex(g_CtrlBindings[xv->craft_idx].f18)] = 0;
+    xv->foil_t = 0.0f;
+    xv->foils_closed = 0;
+    g_XwingFoilsClosed[xv->craft_idx] = 0;
+    g_XwingFoilT[xv->craft_idx] = xv->foil_t;
+    xv->speed_scale = 1.0f;
+    xv->foil_node[0] = hob_inst_find_node_by_name(cv->inst, "wngrot_a", NULL);
+    xv->foil_node[1] = hob_inst_find_node_by_name(cv->inst, "wngrot_b", NULL);
+    Mtx_SetEulerRot(xv->foil_node[0]->local, 0.0f, 0.0f, -10.0f);
+    Mtx_SetEulerRot(xv->foil_node[1]->local, 0.0f, 0.0f, 10.0f);
+    xv->sec_gun = 0;
+    xv->aim_id = 0xFFFF;
+    xv->blocked_said = 0;
 }
 
 static __inline__ u8 is_boosting(u8 player) {
@@ -319,7 +385,7 @@ void Xwing_Control(XwingVars *arg0, f32 arg1) {
     CraftSlot *cv = &g_PlayerCraftVars[arg0->craft_idx];
     f32 cam_dist;
 
-    if ((*(u16 *)((u8 *)g_PlayerCraftVars + (u32)(cv->player * sizeof(CraftSlot)) + 0x180) & 1) != 0) {
+    if ((((CraftStatusSlot *)&g_PlayerCraftVars[0].status_flags)[cv->player].status_flags & 1) != 0) {
         f32 target = cv->target_speed;
         f32 angle;
         cam_dist = 0.28125f;

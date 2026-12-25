@@ -76,12 +76,8 @@ typedef struct {
 } PlayerMat;
 typedef struct {
     u8 pad0[0x58];
-    f32 f58;
-    f32 f5C;
-    f32 f60;
-    f32 f64;
-    f32 f68;
-    f32 f6C;
+    Vec3f offset;
+    Vec3f offsetAlt;
     u8 pad70[0x5D0 - 0x70];
 } PlayerCam;
 typedef struct {
@@ -340,10 +336,10 @@ s32 Cockpit_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
         }
         ((F32Box_800b8150 *)&g_CockpitHideTimer)->v = data->timer;
         {
-            u8 *cam = (u8 *)&g_Cameras[data->player];
-            *(f32 *)(cam + 0x58) = v1.x;
-            *(f32 *)(cam + 0x5C) = *(f32 *)(cam + 0x68) - v1.y;
-            *(f32 *)(cam + 0x60) = *(f32 *)(cam + 0x6C) - v1.z;
+            PlayerCam *cam = &g_Cameras[data->player];
+            cam->offset.x = v1.x;
+            cam->offset.y = cam->offsetAlt.y - v1.y;
+            cam->offset.z = cam->offsetAlt.z - v1.z;
         }
         v1.x = data->off_x;
         v1.y = data->off_y;

@@ -68,7 +68,8 @@ typedef struct {
     Vec3 scale;
     u8 zones[0x28];
     s32 modelName;
-    u8 pad60[0x10];
+    u8 pad60[0xC];
+    s32 health;
     s32 ev70;
     s32 ev74;
     s32 ev78;
@@ -79,7 +80,7 @@ typedef struct {
     u8 pad8C[2];
     u16 kind;
     s32 pathNameOfs;
-    u8 pad94[4];
+    f32 splineSpeed;
     f32 liftDist;
     f32 liftRoll;
     s32 pathStart;
@@ -131,15 +132,24 @@ typedef struct {
     u16 damage;
 } HitMsg;
 typedef struct {
-    s32 f0;
-    s32 f4;
-    u8 f8;
-    u8 f9;
-    u8 fA;
-    u8 padB;
-    s32 fC;
-    u8 f10;
-    u8 pad11[7];
+    union {
+        struct {
+            f32 waitTime;
+            s32 count;
+            u8 counter;
+            u8 flag;
+            u8 flagValue;
+        } wait;
+        struct {
+            u32 unk0;
+            f32 speed;
+            f32 minSpeed;
+            f32 blendTime;
+            u8 relative;
+        } speed;
+        s32 side;
+        u8 raw[0x18];
+    } u;
     u8 kind;
 } NoteMsg;
 
@@ -202,7 +212,7 @@ extern void ai_path_set_trail_params(s32, f32, u8, u8, u8, s32);
 extern void ai_path_update_flags(s32, s32, s32);
 extern void ai_path_set_speed(s32, f32, f32, f32, u8);
 extern s32 Ai_InitHealth(s32, void *, void *);
-void Vehicle_InitVars(void *arg0);
+void Vehicle_InitVars(GameObj *arg0);
 
 void Vehicle_SpawnEffects(Obj_800da4c0 *arg0) {
     Body_800da4c0 b;
@@ -498,24 +508,24 @@ s32 Vehicle_Handler(GameObj *obj, u16 msg, void *data) {
             NoteMsg *note = (NoteMsg *)data;
             switch (note->kind) {
                 case 1:
-                    ai_path_set_trail_params(genv->ai, *(f32 *)&note->f0, note->f9, note->fA, note->f8, note->f4);
+                    ai_path_set_trail_params(genv->ai, note->u.wait.waitTime, note->u.wait.flag, note->u.wait.flagValue, note->u.wait.counter, note->u.wait.count);
                     break;
                 case 5:
-                    ai_path_set_speed(genv->ai, *(f32 *)&note->f4, *(f32 *)&note->f8, *(f32 *)&note->fC, note->f10);
+                    ai_path_set_speed(genv->ai, note->u.speed.speed, note->u.speed.minSpeed, note->u.speed.blendTime, note->u.speed.relative);
                     break;
                 case 8:
                     if (ai_get_hp(genv->ai) > 0) {
                         actor_list_remove(genv->targetNode, obj);
-                        genv->targetNode = actor_list_add(g_ObjListIds[note->f0 == 1 ? 0x17 : 0x16], obj);
+                        genv->targetNode = actor_list_add(g_ObjListIds[note->u.side == 1 ? 0x17 : 0x16], obj);
                         actor_list_remove(genv->sideNode, obj);
-                        genv->sideNode = actor_list_add(g_ObjListIds[note->f0 == 1 ? 7 : 9], obj);
+                        genv->sideNode = actor_list_add(g_ObjListIds[note->u.side == 1 ? 7 : 9], obj);
                         if (genv->radarNode != 0xFFFF) {
                             actor_list_remove(genv->radarNode, obj);
                             if (genv->actor->inRadarList != 0) {
-                                genv->radarNode = actor_list_add(g_ObjListIds[note->f0 == 1 ? 0xD : 0xC], obj);
+                                genv->radarNode = actor_list_add(g_ObjListIds[note->u.side == 1 ? 0xD : 0xC], obj);
                             }
                         }
-                        Ai_SetMode(genv->ai, note->f0);
+                        Ai_SetMode(genv->ai, note->u.side);
                     }
                     break;
                 default:
@@ -532,10 +542,10 @@ s32 Vehicle_Handler(GameObj *obj, u16 msg, void *data) {
     return 1;
 }
 
-void Vehicle_InitVars(void *arg0) {
-    u8 *s0 = *(u8 **)((u8 *)arg0 + 4);
-    *(s16 *)(s0 + 0x3E) = 0;
-    *(f32 *)(s0 + 0x50) = *(f32 *)(*(u8 **)(s0 + 0x34) + 0x94);
-    Ai_InitHealth(*(s32 *)(s0 + 0x38), *(u8 **)(s0 + 0x34) + 0x6C, *(u8 **)(s0 + 0x34));
-    Ai_SetMode(*(s32 *)(s0 + 0x38), *(s32 *)(*(u8 **)(s0 + 0x34) + 0xAC));
+void Vehicle_InitVars(GameObj *arg0) {
+    GenvVars *genv = arg0->data;
+    genv->state = 0;
+    genv->moveSpeed = genv->actor->splineSpeed;
+    Ai_InitHealth(genv->ai, &genv->actor->health, genv->actor);
+    Ai_SetMode(genv->ai, genv->actor->side);
 }

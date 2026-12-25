@@ -74,7 +74,7 @@ extern s32 GameEvents_Add(s32, u8, u8, u8, s32, s32);
 extern s32 GameLoop_AddDeferredCall();
 extern Vec3f *Obj_GetFrame(u16);
 extern s32 Player_GetObjId(s32);
-extern s32 Player_GetFrame();
+extern Vec3f *Player_GetFrame(s32);
 extern s32 ai_path_attach_ex(void *, void *, f32, f32, f32, f32, f32);
 extern u8 ai_path_attach_keep_state(void *, void *, f32, f32, f32, f32, f32);
 extern f32 ai_get_hp_percent(s32);
@@ -325,7 +325,7 @@ f32 Script_DistanceToActor(void *arg0) {
 }
 
 f32 Script_GetPlayerHeight(void) {
-    return (*(f32 *)((s8 *)(Player_GetFrame(0)) + (4))) * 4.0f;
+    return Player_GetFrame(0)->y * 4.0f;
 }
 
 void Script_SendToActor(const char *arg0, f32 arg1, s8 arg2, f32 arg3) {
@@ -344,37 +344,32 @@ void Script_SendToActor(const char *arg0, f32 arg1, s8 arg2, f32 arg3) {
 }
 
 s32 Script_ActorFollowPathA(s32 arg0, s32 arg1) {
-    extern s32 Obj_Get();
-    extern s32 Actor_Find();
+    extern ObjWrap_u33 *Obj_Get(u16);
+    extern ObjRef_u33 *Actor_Find();
 
     f32 var_f2;
     f32 var_f4;
-    void *temp_a0;
-    void *temp_v0;
-    void *temp_v0_2;
+    AiActor *temp_a0;
+    ObjRef_u33 *temp_v0;
+    ObjRef_u33 *temp_v0_2;
 
-    temp_v0_2 = Actor_Find();
-    if (temp_v0_2 != NULL) {
-        if ((*(u16 *)((s8 *)(temp_v0_2) + (6))) != 0xFFFF) {
-            temp_v0 = Actor_Find(arg1);
-            if (temp_v0 != NULL) {
-                temp_a0 = (*(s32 **)((s8 *)(Obj_Get((*(u16 *)((s8 *)(temp_v0_2) + (6))))) + (0x10)));
-                if (temp_a0 != NULL) {
-                    if ((*(u8 *)((s8 *)(temp_a0) + (0x112))) == 1) {
-                        var_f4 = (*(f32 *)((s8 *)(temp_a0) + (0x4C)));
-                        var_f2 = (*(f32 *)((s8 *)(temp_a0) + (0x50)));
-                    } else {
-                        var_f2 = 0.0f;
-                        var_f4 = 0.0f;
-                    }
-                    return ai_path_attach_ex(temp_a0, temp_v0, var_f2, 0.0f, 0.0f, 0.0f, var_f4) & 0xFF;
+    temp_v0_2 = Actor_Find(arg0);
+    if (temp_v0_2 != NULL && temp_v0_2->f6 != 0xFFFF) {
+        temp_v0 = Actor_Find(arg1);
+        if (temp_v0 != NULL) {
+            temp_a0 = Obj_Get(temp_v0_2->f6)->f10;
+            if (temp_a0 != NULL) {
+                if (temp_a0->f112 == 1) {
+                    var_f4 = temp_a0->f4C;
+                    var_f2 = temp_a0->f50;
+                } else {
+                    var_f2 = 0.0f;
+                    var_f4 = 0.0f;
                 }
-                goto block_8;
+                return ai_path_attach_ex(temp_a0, temp_v0, var_f2, 0.0f, 0.0f, 0.0f, var_f4) & 0xFF;
             }
         }
-        return 0;
     }
-block_8:
     return 0;
 }
 
@@ -425,13 +420,15 @@ s32 Script_GetActorHealth(const char *arg0) {
 }
 
 f32 Script_GetActorAiValue(s32 arg0) {
-    extern void *Obj_Get(s32);
-    extern void *Actor_Find(s32);
+    extern ObjWrap_u34 *Obj_Get(u16);
+    extern ObjRef_u33 *Actor_Find(s32);
 
-    void *p = Actor_Find(arg0);
-    if (p != NULL && *(u16 *)((s8 *)p + 6) != 0xFFFF) {
-        s32 x = *(s32 *)((s8 *)Obj_Get(*(u16 *)((s8 *)p + 6)) + 0x10);
-        if (x != 0) return ai_get_hp_percent(x);
+    ObjRef_u33 *p = Actor_Find(arg0);
+    if (p != NULL && p->f6 != 0xFFFF) {
+        void *ai = Obj_Get(p->f6)->f10;
+        if (ai != NULL) {
+            return ai_get_hp_percent((s32)ai);
+        }
     }
     return 100.0f;
 }

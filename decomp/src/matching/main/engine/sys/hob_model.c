@@ -378,8 +378,13 @@ typedef struct { Def_80050d5c *def; } Inst_80050d5c;
 typedef struct {
     u32 f0;
     u32 f4;
-    u16 mat;
-    u16 rest;
+    union {
+        struct {
+            u16 mat;
+            u16 rest;
+        } parts;
+        u32 word;
+    } matWord;
 } Poly_80050e04;
 typedef struct Mesh_80050e04 {
     struct Mesh_80050e04 *next;
@@ -1834,8 +1839,8 @@ void hob_mesh_replace_material(Obj_80050e04 *arg0, u16 arg1, u32 arg2) {
         s32 n = m->count;
         Poly_80050e04 *p = m->polys;
         while (n > 0) {
-            if (arg1 == 0xFFFF || p->mat == arg1) {
-                *(u32 *)&p->mat = p->rest | (arg2 << 16);
+            if (arg1 == 0xFFFF || p->matWord.parts.mat == arg1) {
+                p->matWord.word = p->matWord.parts.rest | (arg2 << 16);
             }
             n--;
             p = (Poly_80050e04 *)((u8 *)p + ((p->f4 & 0x3F000000U) >> 22));

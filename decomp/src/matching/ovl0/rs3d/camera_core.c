@@ -534,12 +534,12 @@ s32 Speeder_Handler(GameObj *arg0, u16 arg1, void *arg2) {
 
 void Speeder_NotifyCableCut(void) {
     extern s32 actor_send_msg(u16, s32, Msg20 *);
-    extern u8 *g_SpeederVars;
+    extern SpeederVars_u1 *g_SpeederVars;
 
     Msg20 sp10;
 
-    if (Player_GetCraftType(0) == 4 && g_SpeederVars[0x2C] != 0 && g_SpeederVars[0x2D] != 0) {
+    if (Player_GetCraftType(0) == 4 && g_SpeederVars->towing != 0 && g_SpeederVars->slow != 0) {
         sp10.f18 = 0xD;
-        actor_send_msg(*(u16 *)(g_SpeederVars + 0xF0), 9, &sp10);
+        actor_send_msg(g_SpeederVars->leg_id, 9, &sp10);
     }
 }

@@ -1,7 +1,67 @@
 /* Merged Pure-C TU: ovl0/fx/craft_configs (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
-typedef struct { u8 pad[0x2A0]; } Craft2A0;
+typedef struct {
+    void *inst;
+    u8 pad04[0xB0];
+    s16 craftType;
+    u16 objId;
+    s32 player;
+    void *shadow;
+    f32 health;
+    f32 maxHealth;
+    f32 crashGrace;
+    f32 yaw;
+    f32 pitch;
+    f32 roll;
+    f32 yawRate;
+    f32 pitchRate;
+    f32 rollRate;
+    f32 flipPitchRate;
+    f32 speed;
+    f32 targetSpeed;
+    f32 accelStep;
+    f32 decelStep;
+    f32 turnScale;
+    f32 bankTurnGain;
+    f32 altitude;
+    f32 unk104;
+    f32 hoverHeight;
+    f32 unk10c;
+    f32 rollGain;
+    f32 pitchGain;
+    f32 yawGain;
+    f32 unk11c;
+    f32 bankLimit;
+    f32 pitchLimit;
+    f32 deadzoneX;
+    f32 deadzoneY;
+    f32 pitchRecoverRate;
+    f32 levelRate;
+    f32 hitRollKick;
+    f32 rollImpulse;
+    f32 rollImpulseDecay;
+    f32 rollImpulseLimit;
+    f32 hitPitchKick;
+    f32 pitchImpulse;
+    f32 pitchImpulseDecay;
+    f32 pitchImpulseLimit;
+    s16 gunIndex;
+    u16 unk15a;
+    s32 fireMode;
+    f32 refireTimer;
+    f32 refireDelay;
+    f32 refireDelayMulti;
+    f32 damageScale;
+    f32 unk170;
+    f32 unk174;
+    u32 secondaryType;
+    f32 unk17c;
+    s16 statusFlags;
+    u8 pad182[0x12];
+    s32 unk194;
+    u8 pad198[0x2A0 - 0x198];
+} CraftInitVars;
 typedef struct { u8 pad[0xC]; s32 fC[3]; s32 f18; } S_121710;
 typedef struct {
     f32 x;
@@ -11,6 +71,10 @@ typedef struct {
 typedef struct {
     f32 m[12];
 } Mat3x4;
+typedef struct {
+    u16 statusFlags;
+    u8 pad[0x2A0 - 2];
+} CraftStatusSlot;
 typedef struct {
     f32 m[12];
     u8 pad[0x2A0 - 0x30];
@@ -48,8 +112,16 @@ typedef struct {
     f32 brakeT[2];
     PartInst *partNode[4];
     PartDef *partInfo[4];
-    u8 pad2C;
+    u8 towing;
     u8 slow;
+    u8 wrapSaid;
+    u8 cablesLeft;
+    u8 pad30[0x10C - 0x30];
+    u16 aimId;
+    u16 pad10E;
+    Vec3f aimPos;
+    u8 secondaryLatch;
+    u8 pad11D[3];
 } SpeederVars;
 typedef struct {
     u16 cur;
@@ -79,7 +151,7 @@ extern PadState g_PadStates[];
 extern InputMap g_CtrlBindings[];
 extern CtrlAxes g_CtrlAxes[];
 
-extern s32 hob_inst_find_node_by_name(void *, const char *, void *);
+extern PartInst *hob_inst_find_node_by_name(void *, const char *, PartDef **);
 extern void TowCable_Reset(void);
 extern void Craft_InitSpeed(void *);
 extern void hal_MtxIdentity(Mat3x4 *);
@@ -92,74 +164,74 @@ extern f32 __cosf(f32);
 extern void Camera_UpdateCraft(s32, f32, f32, CraftOrient *, f32, f32);
 extern f32 Craft_Fly(CraftVars *, f32);
 
-void craft_cfg_init_gian(void *arg0, s32 arg1, s16 arg2) {
-    extern Craft2A0 g_PlayerCraftVars[];
+void craft_cfg_init_gian(SpeederVars *sv, s32 player, s16 status) {
+    extern CraftInitVars g_PlayerCraftVars[];
 
-    f32 var_f0;
-    u8 *temp_s0;
+    f32 health;
+    CraftInitVars *cv;
 
-    temp_s0 = (u8 *)&g_PlayerCraftVars[arg1];
-    *(s16 *)(temp_s0 + 0x180) = arg2;
-    *(s32 *)arg0 = arg1;
-    *(s16 *)(temp_s0 + 0xB4) = 4;
-    Craft_InitSpeed(temp_s0);
-    var_f0 = 150.0f;
+    cv = &g_PlayerCraftVars[player];
+    cv->statusFlags = status;
+    sv->player = player;
+    cv->craftType = 4;
+    Craft_InitSpeed(cv);
+    health = 150.0f;
     if (g_GameInfo.f18 & 0x40) {
-        var_f0 = 40.0f;
+        health = 40.0f;
     }
-    *(f32 *)(temp_s0 + 0xC0) = var_f0;
-    *(f32 *)(temp_s0 + 0xC4) = var_f0;
-    *(f32 *)(temp_s0 + 0xE8) = (*(u8 *)((s8 *)arg0 + 0x2D) == 0) ? 2.625f : 1.3125f;
-    *(f32 *)(temp_s0 + 0xEC) = (*(u8 *)((s8 *)arg0 + 0x2D) == 0) ? 2.625f : 1.3125f;
-    *(f32 *)(temp_s0 + 0xF0) = (*(u8 *)((s8 *)arg0 + 0x2D) == 0) ? 0.11875f : 0.059375f;
-    *(f32 *)(temp_s0 + 0xF4) = (*(u8 *)((s8 *)arg0 + 0x2D) == 0) ? 0.11875f : 0.059375f;
-    *(s32 *)(temp_s0 + 0x13C) = 0;
-    *(s32 *)(temp_s0 + 0x14C) = 0;
-    *(s32 *)(temp_s0 + 0x11C) = 0;
-    *(s32 *)(temp_s0 + 0xD8) = 0;
-    *(s32 *)(temp_s0 + 0xDC) = 0;
-    *(s32 *)(temp_s0 + 0xE0) = 0;
-    *(f32 *)(temp_s0 + 0xF8) = 1.4f;
-    *(f32 *)(temp_s0 + 0xFC) = 1.8f;
-    *(f32 *)(temp_s0 + 0x104) = 15.0f;
-    *(f32 *)(temp_s0 + 0x108) = 10.0f;
-    *(f32 *)(temp_s0 + 0x10C) = 1.0f;
-    *(f32 *)(temp_s0 + 0x110) = -40.0f;
-    *(f32 *)(temp_s0 + 0x114) = -40.0f;
-    *(f32 *)(temp_s0 + 0x118) = 35.0f;
-    *(f32 *)(temp_s0 + 0x120) = 35.0f;
-    *(f32 *)(temp_s0 + 0x124) = 35.0f;
-    *(f32 *)(temp_s0 + 0x130) = 0.75f;
-    *(f32 *)(temp_s0 + 0x134) = 3.0f;
-    *(f32 *)(temp_s0 + 0x138) = 20.0f;
-    *(f32 *)(temp_s0 + 0x140) = 10.0f;
-    *(f32 *)(temp_s0 + 0x144) = 60.0f;
-    *(f32 *)(temp_s0 + 0x148) = 10.0f;
-    *(f32 *)(temp_s0 + 0x150) = 5.0f;
-    *(f32 *)(temp_s0 + 0x154) = 40.0f;
-    *(f32 *)(temp_s0 + 0x128) = 0.2f;
-    *(f32 *)(temp_s0 + 0x12C) = 0.15f;
-    *(s16 *)(temp_s0 + 0x158) = 0;
-    *(s32 *)(temp_s0 + 0x160) = 0;
-    *(s32 *)(temp_s0 + 0x170) = 0;
-    *(f32 *)(temp_s0 + 0x164) = 0.137f;
-    *(s32 *)(temp_s0 + 0x168) = 0;
-    *(s32 *)(temp_s0 + 0x174) = 0;
-    g_GameInfo.fC[arg1] &= ~0x01000000;
-    *(s32 *)((s8 *)arg0 + 4) = 0;
-    *(s32 *)((s8 *)arg0 + 8) = 0;
-    *(s32 *)((s8 *)arg0 + 0xC) = hob_inst_find_node_by_name(*(void **)temp_s0, k_speeder_node_botrns_l, (u8 *)arg0 + 0x1C);
-    *(s32 *)((s8 *)arg0 + 0x10) = hob_inst_find_node_by_name(*(void **)temp_s0, k_speeder_node_botrns_r, (u8 *)arg0 + 0x20);
-    *(s32 *)((s8 *)arg0 + 0x14) = hob_inst_find_node_by_name(*(void **)temp_s0, k_speeder_node_uptrns_l, (u8 *)arg0 + 0x24);
-    *(s32 *)((s8 *)arg0 + 0x18) = hob_inst_find_node_by_name(*(void **)temp_s0, k_speeder_node_uptrns_r, (u8 *)arg0 + 0x28);
-    *(s32 *)(temp_s0 + 0x194) = 4;
+    cv->health = health;
+    cv->maxHealth = health;
+    cv->speed = (sv->slow == 0) ? 2.625f : 1.3125f;
+    cv->targetSpeed = (sv->slow == 0) ? 2.625f : 1.3125f;
+    cv->accelStep = (sv->slow == 0) ? 0.11875f : 0.059375f;
+    cv->decelStep = (sv->slow == 0) ? 0.11875f : 0.059375f;
+    cv->rollImpulse = 0.0f;
+    cv->pitchImpulse = 0.0f;
+    cv->unk11c = 0.0f;
+    cv->yawRate = 0.0f;
+    cv->pitchRate = 0.0f;
+    cv->rollRate = 0.0f;
+    cv->turnScale = 1.4f;
+    cv->bankTurnGain = 1.8f;
+    cv->unk104 = 15.0f;
+    cv->hoverHeight = 10.0f;
+    cv->unk10c = 1.0f;
+    cv->rollGain = -40.0f;
+    cv->pitchGain = -40.0f;
+    cv->yawGain = 35.0f;
+    cv->bankLimit = 35.0f;
+    cv->pitchLimit = 35.0f;
+    cv->pitchRecoverRate = 0.75f;
+    cv->levelRate = 3.0f;
+    cv->hitRollKick = 20.0f;
+    cv->rollImpulseDecay = 10.0f;
+    cv->rollImpulseLimit = 60.0f;
+    cv->hitPitchKick = 10.0f;
+    cv->pitchImpulseDecay = 5.0f;
+    cv->pitchImpulseLimit = 40.0f;
+    cv->deadzoneX = 0.2f;
+    cv->deadzoneY = 0.15f;
+    cv->gunIndex = 0;
+    cv->refireTimer = 0.0f;
+    cv->unk170 = 0.0f;
+    cv->refireDelay = 0.137f;
+    cv->refireDelayMulti = 0.0f;
+    cv->unk174 = 0.0f;
+    g_GameInfo.fC[player] &= ~0x01000000;
+    sv->brakeT[0] = 0.0f;
+    sv->brakeT[1] = 0.0f;
+    sv->partNode[0] = hob_inst_find_node_by_name(cv->inst, k_speeder_node_botrns_l, &sv->partInfo[0]);
+    sv->partNode[1] = hob_inst_find_node_by_name(cv->inst, k_speeder_node_botrns_r, &sv->partInfo[1]);
+    sv->partNode[2] = hob_inst_find_node_by_name(cv->inst, k_speeder_node_uptrns_l, &sv->partInfo[2]);
+    sv->partNode[3] = hob_inst_find_node_by_name(cv->inst, k_speeder_node_uptrns_r, &sv->partInfo[3]);
+    cv->unk194 = 4;
     TowCable_Reset();
-    *(u8 *)((s8 *)arg0 + 0x2F) = 0xFF;
-    *(s8 *)((s8 *)arg0 + 0x2C) = 0;
-    *(u8 *)((s8 *)arg0 + 0x2D) = 0;
-    *(s8 *)((s8 *)arg0 + 0x11C) = 0;
+    sv->cablesLeft = 0xFF;
+    sv->towing = 0;
+    sv->slow = 0;
+    sv->secondaryLatch = 0;
     g_CameraTracking = 0;
-    *(u16 *)((s8 *)arg0 + 0x10C) = 0xFFFF;
+    sv->aimId = 0xFFFF;
 }
 
 static __inline__ void Speeder_Flap(PartInst *inst, PartDef *pd, f32 ang) {
@@ -195,7 +267,7 @@ static __inline__ void call_47084(SpeederVars *v, f32 d, f32 dt) {
 
     s32 p = v->slow;
     f32 s = p ? 0.75f : 1.0f;
-    Camera_UpdateCraft(v->player, d, d, &((CraftOrient *)((u8 *)g_PlayerCraftVars + 0x250))[p = v->player], s, dt);
+    Camera_UpdateCraft(v->player, d, d, &((CraftOrient *)&g_PlayerCraftVars[0].orient)[p = v->player], s, dt);
 }
 
 #define MIN_SPD ((vars->slow == 0) ? 1.875f : 0.9375f)
@@ -207,14 +279,15 @@ void Speeder_Control(SpeederVars *vars, f32 dt) {
     CraftVars *cv = &g_PlayerCraftVars[vars->player];
     u8 rightWingUp = 0;
 
-    if (*(u16 *)(((u8 *)g_PlayerCraftVars + 0x180) + cv->ownerIdx * (s32)sizeof(CraftVars)) & 1) {
+    if (((CraftStatusSlot *)&g_PlayerCraftVars[0].statusFlags)[cv->ownerIdx].statusFlags & 1) {
+        CraftOrient *orients = (CraftOrient *)&g_PlayerCraftVars[0].orient;
         Vec3f right;
         Vec3f up;
         f32 target = cv->targetSpeed;
 
-        right.x = ((CraftOrient *)((u8 *)g_PlayerCraftVars + 0x250))[cv->ownerIdx].m[0];
-        right.y = ((CraftOrient *)((u8 *)g_PlayerCraftVars + 0x250))[cv->ownerIdx].m[3];
-        right.z = ((CraftOrient *)((u8 *)g_PlayerCraftVars + 0x250))[cv->ownerIdx].m[6];
+        right.x = orients[cv->ownerIdx].m[0];
+        right.y = orients[cv->ownerIdx].m[3];
+        right.z = orients[cv->ownerIdx].m[6];
         up.x = 0.0f;
         up.y = -1.0f;
         up.z = 0.0f;

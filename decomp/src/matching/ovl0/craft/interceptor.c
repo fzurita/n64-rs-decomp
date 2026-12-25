@@ -1,7 +1,77 @@
 /* Merged Pure-C TU: ovl0/tu_800ad3d0 (5 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
-typedef struct { u8 pad[0x2A0]; } Craft2A0;
+typedef struct {
+    s32 inst;
+    u8 body[0x24];
+    f32 vel[3];
+    u8 pad34[0x80];
+    s16 craftType;
+    u16 objId;
+    s32 player;
+    void *shadow;
+    f32 health;
+    f32 maxHealth;
+    f32 crashGrace;
+    f32 yaw;
+    f32 pitch;
+    f32 roll;
+    f32 yawRate;
+    f32 pitchRate;
+    f32 rollRate;
+    f32 flipPitchRate;
+    f32 speed;
+    f32 targetSpeed;
+    f32 accelStep;
+    f32 decelStep;
+    f32 turnScale;
+    f32 bankTurnGain;
+    f32 altitude;
+    f32 unk104;
+    f32 hoverHeight;
+    f32 unk10C;
+    f32 rollGain;
+    f32 pitchGain;
+    f32 yawGain;
+    f32 unk11C;
+    f32 bankLimit;
+    f32 pitchLimit;
+    f32 deadzoneX;
+    f32 deadzoneY;
+    f32 pitchRecoverRate;
+    f32 levelRate;
+    f32 hitRollKick;
+    f32 rollImpulse;
+    f32 rollImpulseDecay;
+    f32 rollImpulseLimit;
+    f32 hitPitchKick;
+    f32 pitchImpulse;
+    f32 pitchImpulseDecay;
+    f32 pitchImpulseLimit;
+    s16 gunIndex;
+    u16 pad15A;
+    s32 fireMode;
+    f32 refireTimer;
+    f32 refireDelay;
+    f32 refireDelayMulti;
+    f32 damageScale;
+    f32 unk170;
+    f32 secondaryRefireDelay;
+    s32 secondaryType;
+    s32 unk17C;
+    s16 statusFlags;
+    u16 pad182;
+    f32 invulnTimer;
+    u8 pad188[0xC8];
+    u8 orient[0x50];
+} CraftInitVars;
+typedef struct {
+    s32 craft_idx;
+    f32 speed_scale;
+    u16 aim_id;
+    u16 padA;
+    f32 aim_pos[3];
+} InterceptorInitVars;
 typedef struct { u8 pad[0x18]; u16 f18; u8 pad2[0xA]; } Bind24;
 typedef struct {
     s32 craft_idx;
@@ -186,63 +256,63 @@ extern void Trails_Create(CraftSlot_u4 *, s32, void *);
 extern void craft_contrail_free(s32);
 extern void craft_contrail_reset(s32);
 
-void Interceptor_Init(void *arg0, s32 arg1, s16 arg2) {
+void Interceptor_Init(InterceptorInitVars *arg0, s32 arg1, s16 arg2) {
     extern Bind24 g_CtrlBindings[];
     extern s32 g_CtrlHeldTime[][16];
-    extern Craft2A0 g_PlayerCraftVars[];
+    extern CraftInitVars g_PlayerCraftVars[];
 
     f32 var_f30;
-    u8 *temp_s0;
+    CraftInitVars *cv;
 
-    temp_s0 = (u8 *)&g_PlayerCraftVars[arg1];
-    *(s16 *)(temp_s0 + 0x180) = arg2;
-    *(s32 *)arg0 = arg1;
-    *(s16 *)(temp_s0 + 0xB4) = 6;
-    Craft_InitSpeed(temp_s0);
+    cv = &g_PlayerCraftVars[arg1];
+    cv->statusFlags = arg2;
+    arg0->craft_idx = arg1;
+    cv->craftType = 6;
+    Craft_InitSpeed(cv);
     var_f30 = 50.0f;
     if (g_GameProgressFlags & 0x40) {
         var_f30 = 40.0f;
     }
-    *(f32 *)(temp_s0 + 0xC0) = var_f30;
-    *(f32 *)(temp_s0 + 0xC4) = var_f30;
-    *(f32 *)(temp_s0 + 0xE8) = 3.375f;
-    *(f32 *)(temp_s0 + 0xEC) = 3.375f;
-    *(f32 *)((s8 *)arg0 + 4) = 1.0f;
-    *(f32 *)(temp_s0 + 0xF0) = 0.14999999f;
-    *(f32 *)(temp_s0 + 0xF4) = 0.074999996f;
-    *(f32 *)(temp_s0 + 0xF8) = 1.6f;
-    *(f32 *)(temp_s0 + 0xFC) = 2.0f;
-    *(f32 *)(temp_s0 + 0x104) = 15.0f;
-    *(f32 *)(temp_s0 + 0x108) = 10.0f;
-    *(s32 *)(temp_s0 + 0x13C) = 0;
-    *(s32 *)(temp_s0 + 0x14C) = 0;
-    *(f32 *)(temp_s0 + 0x110) = -35.0f;
-    *(f32 *)(temp_s0 + 0x114) = -45.0f;
-    *(f32 *)(temp_s0 + 0x118) = 40.0f;
-    *(f32 *)(temp_s0 + 0x120) = 60.0f;
-    *(f32 *)(temp_s0 + 0x124) = 180.0f;
-    *(f32 *)(temp_s0 + 0x130) = 0.75f;
-    *(f32 *)(temp_s0 + 0x134) = 2.0f;
-    *(f32 *)(temp_s0 + 0x138) = 20.0f;
-    *(f32 *)(temp_s0 + 0x140) = 10.0f;
-    *(f32 *)(temp_s0 + 0x144) = 60.0f;
-    *(f32 *)(temp_s0 + 0x148) = 10.0f;
-    *(f32 *)(temp_s0 + 0x154) = 40.0f;
-    *(s32 *)(temp_s0 + 0x11C) = 0;
-    *(f32 *)(temp_s0 + 0x128) = 0.1f;
-    *(f32 *)(temp_s0 + 0x12C) = 0.1f;
-    *(s32 *)(temp_s0 + 0xD8) = 0;
-    *(s32 *)(temp_s0 + 0xDC) = 0;
-    *(s32 *)(temp_s0 + 0xE0) = 0;
-    *(s16 *)(temp_s0 + 0x158) = 0;
-    *(f32 *)(temp_s0 + 0x150) = 5.0f;
-    *(s32 *)(temp_s0 + 0x160) = 0;
-    *(f32 *)(temp_s0 + 0x164) = 0.08f;
-    *(f32 *)(temp_s0 + 0x168) = 0.32f;
-    *(s32 *)(temp_s0 + 0x170) = 0;
-    *(f32 *)(temp_s0 + 0x174) = 0.08f;
-    g_CtrlHeldTime[*(s32 *)arg0][Ctrl_ButtonBitIndex(g_CtrlBindings[*(s32 *)arg0].f18)] = 0;
-    *(u16 *)((s8 *)arg0 + 8) = 0xFFFF;
+    cv->health = var_f30;
+    cv->maxHealth = var_f30;
+    cv->speed = 3.375f;
+    cv->targetSpeed = 3.375f;
+    arg0->speed_scale = 1.0f;
+    cv->accelStep = 0.14999999f;
+    cv->decelStep = 0.074999996f;
+    cv->turnScale = 1.6f;
+    cv->bankTurnGain = 2.0f;
+    cv->unk104 = 15.0f;
+    cv->hoverHeight = 10.0f;
+    cv->rollImpulse = 0.0f;
+    cv->pitchImpulse = 0.0f;
+    cv->rollGain = -35.0f;
+    cv->pitchGain = -45.0f;
+    cv->yawGain = 40.0f;
+    cv->bankLimit = 60.0f;
+    cv->pitchLimit = 180.0f;
+    cv->pitchRecoverRate = 0.75f;
+    cv->levelRate = 2.0f;
+    cv->hitRollKick = 20.0f;
+    cv->rollImpulseDecay = 10.0f;
+    cv->rollImpulseLimit = 60.0f;
+    cv->hitPitchKick = 10.0f;
+    cv->pitchImpulseLimit = 40.0f;
+    cv->unk11C = 0.0f;
+    cv->deadzoneX = 0.1f;
+    cv->deadzoneY = 0.1f;
+    cv->yawRate = 0.0f;
+    cv->pitchRate = 0.0f;
+    cv->rollRate = 0.0f;
+    cv->gunIndex = 0;
+    cv->pitchImpulseDecay = 5.0f;
+    cv->refireTimer = 0.0f;
+    cv->refireDelay = 0.08f;
+    cv->refireDelayMulti = 0.32f;
+    cv->unk170 = 0.0f;
+    cv->secondaryRefireDelay = 0.08f;
+    g_CtrlHeldTime[arg0->craft_idx][Ctrl_ButtonBitIndex(g_CtrlBindings[arg0->craft_idx].f18)] = 0;
+    arg0->aim_id = 0xFFFF;
 }
 
 void Interceptor_Control(CtrlVars *arg0, f32 arg1) {
@@ -254,7 +324,7 @@ void Interceptor_Control(CtrlVars *arg0, f32 arg1) {
     f32 cam_dist;
     f32 zoom;
 
-    if ((*(u16 *)((u8 *)g_PlayerCraftVars + (u32)(cv->player * sizeof(CraftSlot)) + 0x180) & 1) != 0) {
+    if ((*(&g_PlayerCraftVars[cv->player].status_flags) & 1) != 0) {
         f32 target = cv->target_speed;
         cam_dist = 0.375f;
 

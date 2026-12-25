@@ -147,7 +147,10 @@ typedef struct {
     s32 mode2;
     s32 actorName;
     s32 weapon;
-    s32 damageScale;
+    union {
+        s32 i;
+        f32 f;
+    } damageScale;
 } TargetEv_800e57c8;
 typedef struct {
     PathEvBase_800e57c8 base;
@@ -632,6 +635,159 @@ typedef struct {
     u8 padFF[5];
     f32 waitTime;
 } AiPath;
+typedef struct {
+    u8 pad0[2];
+    u8 type;
+    u8 pad3[0xD];
+    Vec3 pos;
+    f32 radius;
+    u8 pad20[8];
+    Vec3 size;
+} AreaActorFull;
+typedef struct {
+    f32 yawSpread;
+    f32 pitchSpread;
+    f32 range;
+    f32 minClear;
+    u8 grid[7][3];
+    u8 pad25[3];
+} AiSenseFull;
+typedef struct {
+    Vec3 pos;
+    Vec3 fwd;
+    Vec3 up;
+    Vec3 vel;
+} ObjBodyFull;
+typedef struct {
+    Vec3 targetPos;
+    Vec3 goal;
+    f32 cruiseSpeed;
+    f32 maxTurn;
+    f32 speed;
+    f32 turnRate;
+    f32 targetDist;
+    f32 escapeSpeed;
+    f32 chaseSpeed;
+    f32 skill;
+    f32 behindTurn;
+    f32 speedGoal;
+    f32 speedTime;
+    f32 speedRate;
+    AiSenseFull sense;
+    Vec3 escapePoint;
+    f32 escapeTime;
+    f32 escapePitch;
+    f32 escapeYaw;
+    f32 escapeClear;
+    f32 escapeTimer;
+    s16 sameDirCount;
+    s16 newDirCount;
+    s8 escapeDir;
+    s8 lastDir;
+    s8 escaping;
+    u8 pad97;
+    ObjBodyFull idleTarget;
+    Vec3 areaPos;
+    Vec3 areaCentre;
+    Vec3 areaSize;
+    s16 areaType;
+    u16 padEE;
+    u16 blockerId;
+    s16 returning;
+    f32 straightTime;
+    f32 lastGoalDist;
+    f32 escapeHold;
+    f32 closeTimer;
+    u8 pad104[4];
+} AiChaseFull;
+typedef struct {
+    s32 nPoints;
+    Vec3 *points;
+    Vec3 *pointsEnd;
+    Vec3 angles;
+    Vec3 groundUp;
+    PathActor *def;
+    void *next;
+    f32 paramRate;
+    f32 param;
+    s32 laps;
+    f32 groundHeight;
+    s32 eventIdx;
+    f32 eventParam;
+    f32 tangentSmooth;
+    f32 speed;
+    f32 blendFrom;
+    f32 targetSpeed;
+    f32 blendDelta;
+    f32 blendT;
+    f32 blendRate;
+    f32 maxVariance;
+    f32 varianceOverride;
+    f32 variance;
+    f32 varianceRate;
+    f32 varianceTime;
+    f32 bobStep;
+    f32 rollStep;
+    f32 bankScale;
+    f32 bob;
+    f32 bobGoal;
+    f32 bobTimer;
+    f32 bobT;
+    f32 bobDelta;
+    f32 bobFrom;
+    f32 roll;
+    f32 rollGoal;
+    f32 rollTimer;
+    f32 rollT;
+    f32 rollDelta;
+    f32 rollFrom;
+    Vec3 prevVel;
+    f32 turn[4];
+    f32 turnLimit;
+    Vec3 splinePos;
+    f32 liftDist;
+    f32 liftRoll;
+    f32 offsetAngle;
+    f32 offsetLen;
+    f32 offsetT;
+    f32 offsetRate;
+    f32 pitchRate;
+    f32 pitch;
+    u8 waitFlag;
+    u8 waitFlagValue;
+    u8 waitCounter;
+    u8 padFF;
+    s32 waitCount;
+    f32 waitTime;
+} AiPathFull;
+typedef struct {
+    Vec3 goal;
+    f32 turnRate;
+    f32 curTurnRate;
+    f32 speed;
+    f32 wanderTimer;
+    f32 wanderAngle;
+    f32 wanderAngleVar;
+    f32 wanderPeriod;
+    f32 wanderPeriodVar;
+    f32 wanderTurnRate;
+    s32 area;
+    s8 turning;
+    s8 aligned;
+    u8 pad36[2];
+} AiRoamFull;
+typedef struct {
+    u8 pad0[8];
+    union {
+        AiPathFull path;
+        AiRoamFull roam;
+        AiChaseFull chase;
+    } move;
+    u16 moveFlags;
+    u8 moveMode;
+    u8 pad113[0x85];
+    u16 myId;
+} AiMoveRec;
 typedef struct {
     u8 pad0[8];
     AiPath path;
@@ -1141,7 +1297,7 @@ u8 ai_path_trigger_event(AiRec_800e57c8 *arg0, void *arg1) {
         u8 *name;
         arg0->targetMode1 = (u8)e->mode1;
         arg0->targetMode2 = (u8)e->mode2;
-        ai_set_weapon_rate_scale(arg0, e->damageScale);
+        ai_set_weapon_rate_scale(arg0, e->damageScale.i);
         name = (u8 *)((u32)e->actorName + (u32)arg1);
         if (*name == 0 || *name == '-') {
             arg0->targetActorName = NULL;
@@ -1151,7 +1307,7 @@ u8 ai_path_trigger_event(AiRec_800e57c8 *arg0, void *arg1) {
         arg0->targetTimer = 0.0f;
         m.kind = 4;
         m.a0.i = e->weapon;
-        m.a1.f = *(f32 *)&e->damageScale;
+        m.a1.f = e->damageScale.f;
         actor_send_msg(arg0->myId, 9, &m);
         break;
     }
@@ -1741,61 +1897,61 @@ void ai_wander_box_update(Ai_800e6ef4 *ai, f32 dt) {
     }
 }
 
-s32 AiMove_StartFollow(u8 *arg0, const u8 *arg1, f32 arg2, f32 arg3, s32 arg4) {
+s32 AiMove_StartFollow(AiMoveRec *arg0, const u8 *arg1, f32 arg2, f32 arg3, s32 arg4) {
     extern Vec3 *Obj_GetFrame(u16);
-    extern u8 *Actor_Find(const char *);
+    extern AreaActorFull *Actor_Find(const char *);
 
-    u8 *s0 = arg0 + 8;
-    u8 *s2 = arg0 + 0x50;
+    AiChaseFull *s0 = &arg0->move.chase;
+    AiSenseFull *s2 = &arg0->move.chase.sense;
     f32 f20 = arg3;
     f32 scale;
-    *(s8 *)(arg0 + 0x112) = 4;
+    arg0->moveMode = 4;
     if (*arg1 != 0) {
-        u8 *act = Actor_Find(arg1);
+        AreaActorFull *act = Actor_Find(arg1);
         if (act != NULL) {
-            switch (*(u8 *)(act + 2)) {
+            switch (act->type) {
             case 6:
-                *(s16 *)(s0 + 0xEC) = 1;
-                *(Vec3 *)(arg0 + 0xD0) = *(Vec3 *)(act + 0x10);
-                *(Vec3 *)(arg0 + 0xE8) = *(Vec3 *)(act + 0x28);
-                *(f32 *)(s0 + 0xD4) = *(f32 *)(act + 0x10) + *(f32 *)(act + 0x28) * 0.5f;
-                *(f32 *)(s0 + 0xD8) = *(f32 *)(act + 0x14) + *(f32 *)(act + 0x2C) * 0.5f;
-                *(f32 *)(s0 + 0xDC) = *(f32 *)(act + 0x18) + *(f32 *)(act + 0x30) * 0.5f;
+                s0->areaType = 1;
+                arg0->move.chase.areaPos = act->pos;
+                arg0->move.chase.areaSize = act->size;
+                s0->areaCentre.x = act->pos.x + act->size.x * 0.5f;
+                s0->areaCentre.y = act->pos.y + act->size.y * 0.5f;
+                s0->areaCentre.z = act->pos.z + act->size.z * 0.5f;
                 goto done_area;
             case 7:
-                *(s16 *)(s0 + 0xEC) = 2;
-                *(Vec3 *)(arg0 + 0xD0) = *(Vec3 *)(act + 0x10);
-                *(f32 *)(s0 + 0xE0) = *(f32 *)(act + 0x1C);
-                *(f32 *)(s0 + 0xD4) = *(f32 *)(s0 + 0xC8);
-                *(f32 *)(s0 + 0xDC) = *(f32 *)(s0 + 0xD0);
-                *(f32 *)(s0 + 0xD8) = *(f32 *)(s0 + 0xCC) - *(f32 *)(s0 + 0xE0) * 0.5f;
+                s0->areaType = 2;
+                arg0->move.chase.areaPos = act->pos;
+                s0->areaSize.x = act->radius;
+                s0->areaCentre.x = s0->areaPos.x;
+                s0->areaCentre.z = s0->areaPos.z;
+                s0->areaCentre.y = s0->areaPos.y - s0->areaSize.x * 0.5f;
                 goto done_area;
             }
         }
     }
     {
-        Vec3 *pos = Obj_GetFrame(*(u16 *)(arg0 + 0x198));
-        *(Vec3 *)(s0 + 0xD4) = *pos;
-        *(Vec3 *)(s0 + 0xC8) = *(Vec3 *)(s0 + 0xD4);
-        *(s16 *)(s0 + 0xEC) = 0;
+        Vec3 *pos = Obj_GetFrame(arg0->myId);
+        s0->areaCentre = *pos;
+        s0->areaPos = s0->areaCentre;
+        s0->areaType = 0;
     }
 done_area:
-    *(Vec3 *)(s0 + 0x98) = *(Vec3 *)(s0 + 0xD4);
-    *(s32 *)(s0 + 0xA4) = 0;
-    *(s32 *)(s0 + 0xA8) = 0;
-    *(s32 *)(s0 + 0xB0) = 0;
-    *(s32 *)(s0 + 0xB8) = 0;
-    *(s32 *)(s0 + 0xBC) = 0;
-    *(s32 *)(s0 + 0xC0) = 0;
-    *(s32 *)(s0 + 0xC4) = 0;
-    *(s8 *)(s0 + 0x96) = 0;
-    *(f32 *)(s0 + 0x18) = arg2;
-    *(f32 *)(s0 + 0x20) = arg2;
-    *(f32 *)(s0 + 0x3C) = arg2;
-    *(s32 *)(s0 + 0x2C) = 0;
-    *(s32 *)(s0 + 0x30) = 0;
-    *(f32 *)(s0 + 0xAC) = 1.0f;
-    *(f32 *)(s0 + 0xB4) = 1.0f;
+    s0->idleTarget.pos = s0->areaCentre;
+    s0->idleTarget.fwd.x = 0.0f;
+    s0->idleTarget.fwd.y = 0.0f;
+    s0->idleTarget.up.x = 0.0f;
+    s0->idleTarget.up.z = 0.0f;
+    s0->idleTarget.vel.x = 0.0f;
+    s0->idleTarget.vel.y = 0.0f;
+    s0->idleTarget.vel.z = 0.0f;
+    s0->escaping = 0;
+    s0->cruiseSpeed = arg2;
+    s0->speed = arg2;
+    s0->speedGoal = arg2;
+    s0->escapeSpeed = 0.0f;
+    s0->chaseSpeed = 0.0f;
+    s0->idleTarget.fwd.z = 1.0f;
+    s0->idleTarget.up.y = 1.0f;
     if (f20 < 10.0f) {
         f20 = 10.0f;
     }
@@ -1803,29 +1959,29 @@ done_area:
         f20 = 180.0f;
     }
     scale = (f32)arg4 / 10.0f;
-    *(f32 *)(s0 + 0x1C) = f20;
-    *(f32 *)(s0 + 0x24) = f20;
-    *(f32 *)(s0 + 0x34) = 1.0f - scale;
-    if (*(f32 *)(s0 + 0x34) < 0.1f) {
-        *(f32 *)(s0 + 0x34) = 0.1f;
+    s0->maxTurn = f20;
+    s0->turnRate = f20;
+    s0->skill = 1.0f - scale;
+    if (s0->skill < 0.1f) {
+        s0->skill = 0.1f;
     }
-    *(f32 *)(s0 + 0xF8) = 10000000.0f;
-    *(f32 *)(s0 + 0x28) = 10000000.0f;
-    *(s32 *)(s0 + 0xF4) = 0;
-    *(s16 *)(s0 + 0xF2) = 0;
-    *(f32 *)(s0 + 0x38) = scale + 1.0f;
-    *(f32 *)(s2 + 0) = 11.25f;
-    *(f32 *)(s2 + 4) = 22.5f;
-    *(f32 *)(s2 + 8) = *(f32 *)(s0 + 0x34) * 5.0f;
-    if (*(f32 *)(s2 + 8) < 1.8f) {
-        *(f32 *)(s2 + 8) = 1.0f;
+    s0->lastGoalDist = 10000000.0f;
+    s0->targetDist = 10000000.0f;
+    s0->straightTime = 0.0f;
+    s0->returning = 0;
+    s0->behindTurn = scale + 1.0f;
+    s2->yawSpread = 11.25f;
+    s2->pitchSpread = 22.5f;
+    s2->range = s0->skill * 5.0f;
+    if (s2->range < 1.8f) {
+        s2->range = 1.0f;
     }
-    *(f32 *)(s2 + 0xC) = *(f32 *)(s0 + 0x34) + *(f32 *)(s0 + 0x34);
-    if (*(f32 *)(s2 + 0xC) < 1.0f) {
-        *(f32 *)(s2 + 0xC) = 0.4f;
+    s2->minClear = s0->skill + s0->skill;
+    if (s2->minClear < 1.0f) {
+        s2->minClear = 0.4f;
     }
-    *(s32 *)(s0 + 0x100) = 0;
-    mem_fill_byte_fast(s2 + 0x10, 0xFF, 0x15);
+    s0->closeTimer = 0.0f;
+    mem_fill_byte_fast(s2->grid, 0xFF, 0x15);
     return 1;
 }
 
@@ -2840,114 +2996,114 @@ s32 ai_path_attach_keep_state(Obj_800eb1fc *arg0, Path_800eb1fc *arg1, f32 arg2,
     return 1;
 }
 
-s32 ai_path_set_turbulence(void *arg0, f32 arg1, f32 arg2, f32 arg3) {
-    if (*(u8 *)((s8 *)arg0 + 0x112) == 1) {
-        u8 *p = (u8 *)arg0 + 8;
-        *(f32 *)(p + 0x7C) = arg2;
-        *(f32 *)(p + 0xCC) = arg3;
-        *(f32 *)(p + 0x60) = arg1 * 0.25f;
+s32 ai_path_set_turbulence(AiMoveRec *arg0, f32 arg1, f32 arg2, f32 arg3) {
+    if (arg0->moveMode == 1) {
+        AiPathFull *p = &arg0->move.path;
+        p->bankScale = arg2;
+        p->turnLimit = arg3;
+        p->maxVariance = arg1 * 0.25f;
         return 1;
     }
     return 0;
 }
 
-f32 ai_path_set_hover_height(void *arg0, f32 arg1) {
+f32 ai_path_set_hover_height(AiMoveRec *arg0, f32 arg1) {
     f32 var_f0;
 
     var_f0 = 0.0f;
-    if ((*(u8 *)((s8 *)(arg0) + (0x112))) == 1) {
-        var_f0 = (*(f32 *)((s8 *)(arg0) + (0x40)));
-        (*(f32 *)((s8 *)(arg0) + (0x40))) = arg1;
+    if (arg0->moveMode == 1) {
+        var_f0 = arg0->move.path.groundHeight;
+        arg0->move.path.groundHeight = arg1;
     }
     return var_f0;
 }
 
-s32 ai_wander_sphere_init(void *arg0, s32 arg1, f32 arg2, f32 arg3) {
-    extern void *Obj_GetFrame(u16);
+s32 ai_wander_sphere_init(AiMoveRec *arg0, s32 arg1, f32 arg2, f32 arg3) {
+    extern ObjBodyFull *Obj_GetFrame(u16);
 
     f32 temp_f0;
-    void *temp_s0;
-    void *temp_v0;
+    AiRoamFull *temp_s0;
+    ObjBodyFull *temp_v0;
 
-    temp_s0 = (unsigned char *)(arg0) + 8;
-    (*(s8 *)((s8 *)(arg0) + (0x112))) = 2;
-    temp_v0 = Obj_GetFrame((*(u16 *)((s8 *)(arg0) + (0x198))));
-    *(Vec3 *)((s8 *)arg0 + 8) = *(Vec3 *)((s8 *)temp_v0 + 0xC);
-    (*(f32 *)((s8 *)(temp_s0) + (0x18))) = 0.0f;
-    temp_f0 = (*(f32 *)((s8 *)(temp_s0) + (0x18)));
-    (*(f32 *)((s8 *)(temp_s0) + (0x10))) = arg3;
-    (*(f32 *)((s8 *)(temp_s0) + (0xC))) = arg3;
-    (*(f32 *)((s8 *)(temp_s0) + (0x14))) = arg2;
-    (*(s32 *)((s8 *)(temp_s0) + (0x30))) = arg1;
-    (*(s8 *)((s8 *)(temp_s0) + (0x35))) = 0;
-    (*(s8 *)((s8 *)(temp_s0) + (0x34))) = 0;
-    (*(f32 *)((s8 *)(temp_s0) + (0x28))) = temp_f0;
-    (*(f32 *)((s8 *)(temp_s0) + (0x24))) = temp_f0;
-    (*(f32 *)((s8 *)(temp_s0) + (0x20))) = temp_f0;
-    (*(f32 *)((s8 *)(temp_s0) + (0x1C))) = temp_f0;
-    (*(f32 *)((s8 *)(temp_s0) + (0x2C))) = temp_f0;
+    temp_s0 = &arg0->move.roam;
+    arg0->moveMode = 2;
+    temp_v0 = Obj_GetFrame(arg0->myId);
+    arg0->move.roam.goal = temp_v0->fwd;
+    temp_s0->wanderTimer = 0.0f;
+    temp_f0 = temp_s0->wanderTimer;
+    temp_s0->curTurnRate = arg3;
+    temp_s0->turnRate = arg3;
+    temp_s0->speed = arg2;
+    temp_s0->area = arg1;
+    temp_s0->aligned = 0;
+    temp_s0->turning = 0;
+    temp_s0->wanderPeriodVar = temp_f0;
+    temp_s0->wanderPeriod = temp_f0;
+    temp_s0->wanderAngleVar = temp_f0;
+    temp_s0->wanderAngle = temp_f0;
+    temp_s0->wanderTurnRate = temp_f0;
     return 1;
 }
 
-s32 ai_wander_sphere_set_random(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
-    if (*(u8 *)((s8 *)arg0 + 0x112) == 2) {
-        u8 *p = (u8 *)arg0 + 8;
-        *(s32 *)(p + 0x18) = 0;
-        *(f32 *)(p + 0x24) = arg1;
-        *(f32 *)(p + 0x28) = arg2;
-        *(f32 *)(p + 0x1C) = arg3;
-        *(f32 *)(p + 0x20) = arg4;
-        *(f32 *)(p + 0x2C) = arg5;
+s32 ai_wander_sphere_set_random(AiMoveRec *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
+    if (arg0->moveMode == 2) {
+        AiRoamFull *p = &arg0->move.roam;
+        p->wanderTimer = 0.0f;
+        p->wanderPeriod = arg1;
+        p->wanderPeriodVar = arg2;
+        p->wanderAngle = arg3;
+        p->wanderAngleVar = arg4;
+        p->wanderTurnRate = arg5;
         return 1;
     }
     return 0;
 }
 
-s32 ai_wander_box_init(void *arg0, s32 arg1, f32 arg2, f32 arg3) {
-    extern void *Obj_GetFrame(u16);
+s32 ai_wander_box_init(AiMoveRec *arg0, s32 arg1, f32 arg2, f32 arg3) {
+    extern ObjBodyFull *Obj_GetFrame(u16);
 
     f32 temp_f0;
-    void *temp_s0;
-    void *temp_v0;
+    AiRoamFull *temp_s0;
+    ObjBodyFull *temp_v0;
 
-    temp_s0 = (unsigned char *)(arg0) + 8;
-    (*(s8 *)((s8 *)(arg0) + (0x112))) = 3;
-    temp_v0 = Obj_GetFrame((*(u16 *)((s8 *)(arg0) + (0x198))));
-    *(Vec3 *)((s8 *)arg0 + 8) = *(Vec3 *)((s8 *)temp_v0 + 0xC);
-    (*(f32 *)((s8 *)(temp_s0) + (0x18))) = 0.0f;
-    temp_f0 = (*(f32 *)((s8 *)(temp_s0) + (0x18)));
-    (*(f32 *)((s8 *)(temp_s0) + (0x10))) = arg3;
-    (*(f32 *)((s8 *)(temp_s0) + (0xC))) = arg3;
-    (*(f32 *)((s8 *)(temp_s0) + (0x14))) = arg2;
-    (*(s32 *)((s8 *)(temp_s0) + (0x30))) = arg1;
-    (*(s8 *)((s8 *)(temp_s0) + (0x35))) = 0;
-    (*(s8 *)((s8 *)(temp_s0) + (0x34))) = 0;
-    (*(f32 *)((s8 *)(temp_s0) + (0x28))) = temp_f0;
-    (*(f32 *)((s8 *)(temp_s0) + (0x24))) = temp_f0;
-    (*(f32 *)((s8 *)(temp_s0) + (0x20))) = temp_f0;
-    (*(f32 *)((s8 *)(temp_s0) + (0x1C))) = temp_f0;
-    (*(f32 *)((s8 *)(temp_s0) + (0x2C))) = temp_f0;
+    temp_s0 = &arg0->move.roam;
+    arg0->moveMode = 3;
+    temp_v0 = Obj_GetFrame(arg0->myId);
+    arg0->move.roam.goal = temp_v0->fwd;
+    temp_s0->wanderTimer = 0.0f;
+    temp_f0 = temp_s0->wanderTimer;
+    temp_s0->curTurnRate = arg3;
+    temp_s0->turnRate = arg3;
+    temp_s0->speed = arg2;
+    temp_s0->area = arg1;
+    temp_s0->aligned = 0;
+    temp_s0->turning = 0;
+    temp_s0->wanderPeriodVar = temp_f0;
+    temp_s0->wanderPeriod = temp_f0;
+    temp_s0->wanderAngleVar = temp_f0;
+    temp_s0->wanderAngle = temp_f0;
+    temp_s0->wanderTurnRate = temp_f0;
     return 1;
 }
 
-s32 ai_wander_box_set_random(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
-    if (*(u8 *)((s8 *)arg0 + 0x112) == 3) {
-        u8 *p = (u8 *)arg0 + 8;
-        *(s32 *)(p + 0x18) = 0;
-        *(f32 *)(p + 0x24) = arg1;
-        *(f32 *)(p + 0x28) = arg2;
-        *(f32 *)(p + 0x1C) = arg3;
-        *(f32 *)(p + 0x20) = arg4;
-        *(f32 *)(p + 0x2C) = arg5;
+s32 ai_wander_box_set_random(AiMoveRec *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
+    if (arg0->moveMode == 3) {
+        AiRoamFull *p = &arg0->move.roam;
+        p->wanderTimer = 0.0f;
+        p->wanderPeriod = arg1;
+        p->wanderPeriodVar = arg2;
+        p->wanderAngle = arg3;
+        p->wanderAngleVar = arg4;
+        p->wanderTurnRate = arg5;
         return 1;
     }
     return 0;
 }
 
-void AiMove_Update(void *arg0, f32 arg1) {
+void AiMove_Update(AiMoveRec *arg0, f32 arg1) {
     u8 temp_v1;
 
-    temp_v1 = (*(u8 *)((s8 *)(arg0) + (0x112)));
+    temp_v1 = arg0->moveMode;
     switch (temp_v1) {
     case 1:
         ai_path_update(arg0, arg1);
@@ -2964,77 +3120,77 @@ void AiMove_Update(void *arg0, f32 arg1) {
     }
 }
 
-s32 ai_path_set_trail_params(void *arg0, f32 arg1, s8 arg2, s8 arg3, s8 arg4, s32 arg5) {
-    if ((*(u8 *)((s8 *)(arg0) + (0x112))) == 1) {
-        (*(f32 *)((s8 *)(arg0) + (0x10C))) = arg1;
-        (*(s8 *)((s8 *)(arg0) + (0x104))) = arg2;
-        (*(s8 *)((s8 *)(arg0) + (0x105))) = arg3;
-        (*(s8 *)((s8 *)(arg0) + (0x106))) = arg4;
-        (*(s32 *)((s8 *)(arg0) + (0x108))) = arg5;
+s32 ai_path_set_trail_params(AiMoveRec *arg0, f32 arg1, u8 arg2, u8 arg3, u8 arg4, s32 arg5) {
+    if (arg0->moveMode == 1) {
+        arg0->move.path.waitTime = arg1;
+        arg0->move.path.waitFlag = arg2;
+        arg0->move.path.waitFlagValue = arg3;
+        arg0->move.path.waitCounter = arg4;
+        arg0->move.path.waitCount = arg5;
         return 1;
     }
     return 0;
 }
 
-void ai_path_update_flags(void *arg0, s32 arg1, s32 arg2) {
-    (*(u16 *)((s8 *)(arg0) + (0x110))) = (u16) (((*(u16 *)((s8 *)(arg0) + (0x110))) | arg1) & ~arg2);
+void ai_path_update_flags(AiMoveRec *arg0, s32 arg1, s32 arg2) {
+    arg0->moveFlags = (u16) ((arg0->moveFlags | arg1) & ~arg2);
 }
 
-void ai_path_trigger_pitch_up(void *arg0) {
-    if ((*(u8 *)((s8 *)(arg0) + (0x112))) == 1) {
-        (*(s32 *)((s8 *)(arg0) + (0xFC))) = 0;
-        (*(f32 *)((s8 *)(arg0) + (0x100))) = 1.0f;
+void ai_path_trigger_pitch_up(AiMoveRec *arg0) {
+    if (arg0->moveMode == 1) {
+        arg0->move.path.pitchRate = 0.0f;
+        arg0->move.path.pitch = 1.0f;
     }
 }
 
-void ai_path_set_speed(void *arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4) {
+void ai_path_set_speed(AiMoveRec *arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4) {
     f32 temp_f0;
     f32 temp_f0_2;
     u8 temp_v1;
-    void *temp_a0;
+    AiPathFull *temp_a0;
 
-    temp_v1 = (*(u8 *)((s8 *)(arg0) + (0x112)));
+    temp_v1 = arg0->moveMode;
     if (temp_v1 == 1) {
-        temp_a0 = (unsigned char *)(arg0) + 8;
+        temp_a0 = &arg0->move.path;
         if (arg4 == temp_v1) {
-            (*(f32 *)((s8 *)(temp_a0) + (0x50))) = (f32) ((*(f32 *)((s8 *)(temp_a0) + (0x48))) * arg1);
+            temp_a0->targetSpeed = temp_a0->speed * arg1;
         } else {
-            (*(f32 *)((s8 *)(temp_a0) + (0x50))) = arg1;
+            temp_a0->targetSpeed = arg1;
         }
-        if ((*(f32 *)((s8 *)(temp_a0) + (0x50))) < arg2) {
-            (*(f32 *)((s8 *)(temp_a0) + (0x50))) = arg2;
+        if (temp_a0->targetSpeed < arg2) {
+            temp_a0->targetSpeed = arg2;
         }
-        temp_f0 = (*(f32 *)((s8 *)(temp_a0) + (0x50))) - (*(f32 *)((s8 *)(temp_a0) + (0x48)));
-        (*(f32 *)((s8 *)(temp_a0) + (0x4C))) = (*(f32 *)((s8 *)(temp_a0) + (0x48)));
-        (*(f32 *)((s8 *)(temp_a0) + (0x54))) = temp_f0;
+        temp_f0 = temp_a0->targetSpeed - temp_a0->speed;
+        temp_a0->blendFrom = temp_a0->speed;
+        temp_a0->blendDelta = temp_f0;
         if (temp_f0 != 0.0f) {
-            (*(f32 *)((s8 *)(temp_a0) + (0x58))) = 0.0f;
+            temp_a0->blendT = 0.0f;
             if (arg3 > 0.0f) {
-                (*(f32 *)((s8 *)(temp_a0) + (0x5C))) = (f32) (1.0f / arg3);
+                temp_a0->blendRate = 1.0f / arg3;
                 return;
             }
-            temp_f0_2 = (*(f32 *)((s8 *)(temp_a0) + (0x50)));
-            (*(f32 *)((s8 *)(temp_a0) + (0x48))) = temp_f0_2;
-            (*(f32 *)((s8 *)(temp_a0) + (0x2C))) = (f32) (temp_f0_2 / (*(f32 *)((s8 *)((*(s32 **)((s8 *)(temp_a0) + (0x24)))) + (0x24))));
+            temp_f0_2 = temp_a0->targetSpeed;
+            temp_a0->speed = temp_f0_2;
+            temp_a0->paramRate = temp_f0_2 / temp_a0->def->length;
         }
     }
 }
 
-f32 ai_path_get_speed(void *arg0) {
+f32 ai_path_get_speed(AiMoveRec *arg0) {
     u8 temp_v1;
 
-    temp_v1 = (*(u8 *)((s8 *)(arg0) + (0x112)));
+    temp_v1 = arg0->moveMode;
     switch (temp_v1) {                              
     case 1:
-        return (*(f32 *)((s8 *)(arg0) + (0x50)));
+        return arg0->move.path.speed;
     case 4:
-        return (*(f32 *)((s8 *)(arg0) + (0x28)));
+        return arg0->move.chase.speed;
     default:
         return 0.0f;
     }
 }
 
-void ai_path_apply_impulse(u8 *arg0, void *arg1) {
+void ai_path_apply_impulse(AiMoveRec *arg0, void *arg1) {
     extern void hal_MtxRotateVector(Mat34 *, void *, Vec3 *);
     extern void hal_MtxInverse(Mat34 *, Mat34 *);
     extern f32 vec3_length(void *);
@@ -3042,12 +3198,12 @@ void ai_path_apply_impulse(u8 *arg0, void *arg1) {
     extern void *Obj_GetFrame(u16);
     extern void pose_to_mtx34_scaled(Mat34 *, void *, f32);
 
-    if (*(u8 *)(arg0 + 0x112) == 1) {
-        u8 *sub = arg0 + 8;
-        if (*(f32 *)(sub + 0xE8) == 0.0f) {
+    if (arg0->moveMode == 1) {
+        AiPathFull *sub = &arg0->move.path;
+        if (sub->offsetLen == 0.0f) {
             Mat34 m1, m2;
             Vec3 v;
-            pose_to_mtx34_scaled(&m1, Obj_GetFrame(*(u16 *)(arg0 + 0x198)), 1.0f);
+            pose_to_mtx34_scaled(&m1, Obj_GetFrame(arg0->myId), 1.0f);
             hal_MtxInverse(&m2, &m1);
             hal_MtxRotateVector(&m2, arg1, &v);
             if (v.x != 0.0f || v.y != 0.0f) {
@@ -3055,11 +3211,11 @@ void ai_path_apply_impulse(u8 *arg0, void *arg1) {
                 hal_VecNormalize(&v);
                 ang = math_scalar_util_1(v.x, v.y);
                 s = __sinf(ang + ang) * 45.0f;
-                *(f32 *)(sub + 0xE4) = ang * 57.29578f;
-                *(f32 *)(sub + 0xE8) = vec3_length(arg1);
-                *(f32 *)(sub + 0xEC) = 0.0f;
-                *(f32 *)(sub + 0xF0) = 0.5f;
-                *(f32 *)(sub + 0x14) += s;
+                sub->offsetAngle = ang * 57.29578f;
+                sub->offsetLen = vec3_length(arg1);
+                sub->offsetT = 0.0f;
+                sub->offsetRate = 0.5f;
+                sub->angles.z += s;
             }
         }
     }

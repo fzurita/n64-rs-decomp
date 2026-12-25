@@ -254,11 +254,14 @@ typedef struct {
     u16 damage;
 } HitMsg;
 typedef struct {
-    s32 f0;
-    s32 f4;
-    u8 f8;
-    u8 f9;
-    u8 fA;
+    union {
+        s32 i;
+        f32 f;
+    } arg0;
+    s32 waitCount;
+    u8 waitCounter;
+    u8 waitFlag;
+    u8 waitFlagValue;
     u8 padB;
     u8 padC[0xC];
     u8 kind;
@@ -995,15 +998,15 @@ s32 Atpt_Handler(GameObj *obj, u16 msg, void *data) {
             NoteMsg *ev = (NoteMsg *)data;
             switch (ev->kind) {
                 case 1:
-                    atpt->waitFlag = ev->f9;
-                    atpt->waitFlagValue = ev->fA;
-                    atpt->waitCounter = ev->f8;
-                    atpt->waitCount = ev->f4;
-                    atpt->waitTime = *(f32 *)&ev->f0;
+                    atpt->waitFlag = ev->waitFlag;
+                    atpt->waitFlagValue = ev->waitFlagValue;
+                    atpt->waitCounter = ev->waitCounter;
+                    atpt->waitCount = ev->waitCount;
+                    atpt->waitTime = ev->arg0.f;
                     atpt->request = 1;
                     break;
                 case 2:
-                    atpt->clipLength = 1.0f / (*(f32 *)&ev->f0 * atpt->stride);
+                    atpt->clipLength = 1.0f / (ev->arg0.f * atpt->stride);
                     asys_SetLength(atpt->animObj, atpt->clipLength);
                     break;
                 case 3:
@@ -1012,16 +1015,16 @@ s32 Atpt_Handler(GameObj *obj, u16 msg, void *data) {
                 case 8:
                     if (ai_get_hp(atpt->ai) > 0) {
                         actor_list_remove(atpt->targetNode, obj);
-                        atpt->targetNode = actor_list_add(g_ObjListIds[ev->f0 == 1 ? 0x17 : 0x16], obj);
+                        atpt->targetNode = actor_list_add(g_ObjListIds[ev->arg0.i == 1 ? 0x17 : 0x16], obj);
                         actor_list_remove(atpt->sideNode, obj);
-                        atpt->sideNode = actor_list_add(g_ObjListIds[ev->f0 == 1 ? 7 : 9], obj);
+                        atpt->sideNode = actor_list_add(g_ObjListIds[ev->arg0.i == 1 ? 7 : 9], obj);
                         if (atpt->radarNode != 0xFFFF) {
                             actor_list_remove(atpt->radarNode, obj);
                             if (atpt->actor->inRadarList != 0) {
-                                atpt->radarNode = actor_list_add(g_ObjListIds[ev->f0 == 1 ? 0xD : 0xC], obj);
+                                atpt->radarNode = actor_list_add(g_ObjListIds[ev->arg0.i == 1 ? 0xD : 0xC], obj);
                             }
                         }
-                        Ai_SetMode(atpt->ai, ev->f0);
+                        Ai_SetMode(atpt->ai, ev->arg0.i);
                     }
                     break;
                 default:

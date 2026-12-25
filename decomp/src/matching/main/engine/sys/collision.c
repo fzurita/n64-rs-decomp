@@ -6,9 +6,16 @@ typedef struct {
     f32 x, y, z;
 } Vec3f;
 typedef struct {
+    s32 x, y, z;
+} Vec3i;
+typedef struct {
     Vec3f pos;
     Vec3f normal;
 } WorldHit;
+typedef struct {
+    Vec3i pos;
+    Vec3i normal;
+} WorldHitI;
 typedef struct {
     u8 pad[5];
     s8 h[25];
@@ -153,18 +160,19 @@ f32 World_GetHeight(f32 x, f32 z, s32 cache, WorldHit *out) {
     wm = &world_hmap;
     if (ix >= (s32)wm->mapWidth || iz < 0 || iz >= (s32)wm->mapHeight) {
         if ((((u32)out) << 1) & 1U) {
+            WorldHitI *outi = (WorldHitI *)out;
             s32 a, b;
             do { do { do { do { do { do { out->pos.x = wm->heightScale; } while (0); } while (0); } while (0); } while (0); } while (0); } while (0);
             rec = (TileRec *)out;
             do { do { do { do { do { do { out->pos.z = (f32)rec->h[0]; } while (0); } while (0); } while (0); } while (0); } while (0); } while (0);
-            base = *(s32 *)&out->pos.x;
-            do { do { do { *(s32 *)&out->pos.y = base; } while (0); } while (0); } while (0);
-            a = *(s32 *)&out->pos.x;
-            b = *(s32 *)&out->pos.z;
-            dx = *(s32 *)&out->normal.x;
-            dz = *(s32 *)&out->normal.z;
-            *(s32 *)&out->pos.y = a + dx + dz;
-            *(s32 *)&out->pos.z = b + dx - dz;
+            base = outi->pos.x;
+            do { do { do { outi->pos.y = base; } while (0); } while (0); } while (0);
+            a = outi->pos.x;
+            b = outi->pos.z;
+            dx = outi->normal.x;
+            dz = outi->normal.z;
+            outi->pos.y = a + dx + dz;
+            outi->pos.z = b + dx - dz;
         }
     oob:
         if (out != NULL) {
