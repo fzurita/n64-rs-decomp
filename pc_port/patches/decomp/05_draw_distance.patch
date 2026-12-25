@@ -1,0 +1,237 @@
+--- a/main/text2/world/world_load.c
++++ b/main/text2/world/world_load.c
+@@ -332,6 +332,23 @@
+ extern F5_PTR_CELL(void) g_GridTiles[64][64];
+ extern WorldMap world_hmap;
+ extern F5_PTR_CELL(TileNode) sorted_pool;
++
++/* [draw-distance] Expand private frustum-culling buffers from 64x64 to 128x128
++ * so extended terrain draw distance (up to 38 tiles) + widescreen never
++ * overflows the N64 BSS arrays. Only world_load.c accesses these buffers. */
++#define PC_GRID_DIM   128
++#define PC_GRID_SHIFT 7
++static s8 s_pc_GridTop[PC_GRID_DIM][PC_GRID_DIM];
++static s8 s_pc_GridBottom[PC_GRID_DIM][PC_GRID_DIM];
++static F5_PTR_CELL(void) s_pc_GridTiles[PC_GRID_DIM][PC_GRID_DIM];
++static s16 s_pc_SpanLeft[PC_GRID_DIM];
++static s16 s_pc_SpanRight[PC_GRID_DIM];
++#define g_GridTop    s_pc_GridTop
++#define g_GridBottom s_pc_GridBottom
++#define g_GridTiles  s_pc_GridTiles
++#define g_SpanLeft   s_pc_SpanLeft
++#define g_SpanRight  s_pc_SpanRight
++static const f32 s_pc_WorldDetail[6] = { 4096.0f, 169.0f, 100.0f, 49.0f, 20.25f, 0.0f };
+ extern GlobalState g_GameInfo;
+ extern F5_PTR_CELL(ViewCam) g_ViewCamera;
+ extern F5_PTR_CELL(HmpHeader) world_map;
+@@ -411,17 +428,17 @@
+         s32 z1 = (s32)arg1->z;
+         if (slope < 0.0f) {
+             for (; z0 < z1; z0++) {
+-                g_SpanLeft[arg2] = (s16)(arg0->x + ((f32)(z0 + 1) - arg0->z) * slope);
++                if ((u32)arg2 < PC_GRID_DIM) g_SpanLeft[arg2] = (s16)(arg0->x + ((f32)(z0 + 1) - arg0->z) * slope);
+                 arg2++;
+             }
+-            g_SpanLeft[arg2] = (s16)arg1->x;
++            if ((u32)arg2 < PC_GRID_DIM) g_SpanLeft[arg2] = (s16)arg1->x;
+         } else {
+-            if (arg2 == 0 || arg0->x < (f32)g_SpanLeft[arg2]) {
++            if ((u32)arg2 < PC_GRID_DIM && (arg2 == 0 || arg0->x < (f32)g_SpanLeft[arg2])) {
+                 g_SpanLeft[arg2] = (s16)arg0->x;
+             }
+             for (z0 = z0 + 1; z0 <= z1; z0++) {
+                 arg2++;
+-                g_SpanLeft[arg2] = (s16)(arg0->x + ((f32)z0 - arg0->z) * slope);
++                if ((u32)arg2 < PC_GRID_DIM) g_SpanLeft[arg2] = (s16)(arg0->x + ((f32)z0 - arg0->z) * slope);
+             }
+         }
+     }
+@@ -434,19 +451,19 @@
+         s32 z0 = (s32)arg0->z;
+         s32 z1 = (s32)arg1->z;
+         if (slope < 0.0f) {
+-            if (arg2 == 0 || (f32)g_SpanRight[arg2] < arg0->x) {
++            if ((u32)arg2 < PC_GRID_DIM && (arg2 == 0 || (f32)g_SpanRight[arg2] < arg0->x)) {
+                 g_SpanRight[arg2] = (s16)arg0->x;
+             }
+             for (z0 = z0 + 1; z0 <= z1; z0++) {
+                 arg2++;
+-                g_SpanRight[arg2] = (s16)(arg0->x + ((f32)z0 - arg0->z) * slope);
++                if ((u32)arg2 < PC_GRID_DIM) g_SpanRight[arg2] = (s16)(arg0->x + ((f32)z0 - arg0->z) * slope);
+             }
+         } else {
+             for (; z0 < z1; z0++) {
+-                g_SpanRight[arg2] = (s16)(arg0->x + ((f32)(z0 + 1) - arg0->z) * slope);
++                if ((u32)arg2 < PC_GRID_DIM) g_SpanRight[arg2] = (s16)(arg0->x + ((f32)(z0 + 1) - arg0->z) * slope);
+                 arg2++;
+             }
+-            g_SpanRight[arg2] = (s16)arg1->x;
++            if ((u32)arg2 < PC_GRID_DIM) g_SpanRight[arg2] = (s16)arg1->x;
+         }
+     }
+     return arg2;
+@@ -517,8 +534,13 @@
+     if (n.y > 0.0f) {
+         s32 i = 0;
+         for (z = zStart; z <= zEnd; z++, i++) {
+-            s32 x = g_SpanLeft[i];
+-            s32 xEnd = g_SpanRight[i];
++            s32 x;
++            s32 xEnd;
++            if ((u32)i >= PC_GRID_DIM || (u32)z >= PC_GRID_DIM) continue;
++            x = g_SpanLeft[i];
++            xEnd = g_SpanRight[i];
++            if (x < 0) x = 0;
++            if (xEnd >= PC_GRID_DIM) xEnd = PC_GRID_DIM - 1;
+             for (; x <= xEnd; x++) {
+                 f32 val = -d / n.y;
+                 if (n.x > 0.0f) val -= (n.x * (f32)(x + 1)) / n.y; else val -= (n.x * (f32)x) / n.y;
+@@ -531,8 +553,13 @@
+     } else {
+         s32 i = 0;
+         for (z = zStart; z <= zEnd; z++, i++) {
+-            s32 x = g_SpanLeft[i];
+-            s32 xEnd = g_SpanRight[i];
++            s32 x;
++            s32 xEnd;
++            if ((u32)i >= PC_GRID_DIM || (u32)z >= PC_GRID_DIM) continue;
++            x = g_SpanLeft[i];
++            xEnd = g_SpanRight[i];
++            if (x < 0) x = 0;
++            if (xEnd >= PC_GRID_DIM) xEnd = PC_GRID_DIM - 1;
+             for (; x <= xEnd; x++) {
+                 f32 val = -d / n.y;
+                 if (n.x > 0.0f) val -= (n.x * (f32)(x + 1)) / n.y; else val -= (n.x * (f32)x) / n.y;
+@@ -587,6 +614,8 @@
+ 
+     g_GridCols -= g_GridX;
+     g_GridRows -= g_GridZ;
++    if (g_GridCols > PC_GRID_DIM) g_GridCols = PC_GRID_DIM;
++    if (g_GridRows > PC_GRID_DIM) g_GridRows = PC_GRID_DIM;
+ 
+     for (z = 0; z < g_GridRows; z++) {
+         for (x = 0; x < g_GridCols; x++) {
+@@ -648,7 +677,7 @@
+     for (z = 0; z < h; z++) {
+         f32 dx = ((f32)g_GridX - arg0->x) + 0.5f;
+         for (x = 0; x < w; x++) {
+-            s32 idx = x + (z << 6);
++            s32 idx = x + (z << PC_GRID_SHIFT);
+             if (g_GridTop[0][idx] != -128 || g_GridBottom[0][idx] != -128) {
+                 HmpTileInfo *meta = &F5_PTR_GET(world_hmap.tiles, HmpTileInfo)[*gridPtr & 0x1FFF];
+                 if (g_GridTop[0][idx] < meta->minH || meta->maxH < g_GridBottom[0][idx]) {
+@@ -773,9 +802,11 @@
+         return 0;
+     }
+ 
++    {
++    const f32 *detail = (g_WorldMaxTiles >= 1024) ? s_pc_WorldDetail : g_WorldDetailDefault;
+     band = 0;
+     stopNode = NULL;
+-    while (arg0->dist < g_WorldDetailDefault[band + 1]) {
++    while (arg0->dist < detail[band + 1]) {
+         band++;
+     }
+ 
+@@ -790,7 +821,7 @@
+         patch = &tile->patch;
+ 
+         nextBand = band + 1;
+-        while (node->dist < g_WorldDetailDefault[nextBand]) {
++        while (node->dist < detail[nextBand]) {
+             band = nextBand;
+             if (band == 3) {
+                 stopNode = F5_PTR_GET(node->prev, SortNode);
+@@ -807,7 +838,7 @@
+             case TERRAIN_BAND_FAR_MORPH:
+                 score += 2;
+                 lod = 1;
+-                morph = (node->dist - g_WorldDetailDefault[2]) / (g_WorldDetailDefault[1] - g_WorldDetailDefault[2]);
++                morph = (node->dist - detail[2]) / (detail[1] - detail[2]);
+                 break;
+             case TERRAIN_BAND_MID:
+                 score += 2;
+@@ -817,7 +848,7 @@
+             case TERRAIN_BAND_MID_MORPH:
+                 score += 3;
+                 lod = 0;
+-                morph = (node->dist - g_WorldDetailDefault[4]) / (g_WorldDetailDefault[3] - g_WorldDetailDefault[4]);
++                morph = (node->dist - detail[4]) / (detail[3] - detail[4]);
+                 break;
+             default:
+                 score += 3;
+@@ -880,6 +911,7 @@
+         }
+         node = F5_PTR_GET(node->next, SortNode);
+     }
++    }
+ 
+     for (; node != stopNode; node = F5_PTR_GET(node->prev, SortNode)) {
+         s32 gz;
+@@ -1272,7 +1304,7 @@
+         void *patches;
+         F5_PTR_SET(wv->nearObj.prims, void, NULL);
+         if (g_CurrentLevelId == 10) {
+-            g_WorldDistNear = 22.0f;
++            g_WorldDistNear = (g_WorldMaxTiles >= 1024) ? 34.0f : 22.0f;
+             patches = NULL;
+         } else {
+             patches = World_Draw(&centre, &wv->nearObj.prims, F5_PTR_GET(data->view, HalView)->fovDeg);
+@@ -1498,17 +1530,26 @@
+     sprintf(buf, "%s/ref_TM", g_WorldName);
+     Glow_LoadTexture(buf);
+     Water_Init(&world_hmap, F5_PTR_GET(world_map, HmpHeader)->numTiles);
+-    g_WorldFogBase = 0.9f;
+-    if (g_CurrentLevelId == 2) {
+-        g_WorldFogBase = 0.3f;
++    /* [draw-distance] Extend terrain/object draw distance (~1.65x) and push
++     * distance fog out to the distant horizon when 8 MiB tile pool is active. */
++    if (g_WorldMaxTiles >= 1024) {
++        g_WorldFogBase = (g_CurrentLevelId == 2) ? 0.55f : 0.88f;
++    } else {
++        g_WorldFogBase = (g_CurrentLevelId == 2) ? 0.3f : 0.9f;
+     }
+     g_WorldFogScale = 5.0f;
+     level_config_get_sky_horizon_rgb(g_WorldFogColor);
+     color_rgb_bytes_store(g_WorldFogColor[0], g_WorldFogColor[1], g_WorldFogColor[2]);
+     tex_alt_state_flag_set(1);
+-    g_WorldDistNear_b2 = 16.0f;
+-    g_WorldDistFar = 24.0f;
+-    g_WorldDistNear = 16.0f;
++    if (g_WorldMaxTiles >= 1024) {
++        g_WorldDistNear_b2 = 28.0f;
++        g_WorldDistFar = 38.0f;
++        g_WorldDistNear = 28.0f;
++    } else {
++        g_WorldDistNear_b2 = 16.0f;
++        g_WorldDistFar = 24.0f;
++        g_WorldDistNear = 16.0f;
++    }
+     g_WorldLodHighY = (g_CurrentLevelId == 12) ? -2.0f : 2.0f;
+     g_WorldLodLowY = (g_CurrentLevelId == 12) ? -20.0f : -8.0f;
+     g_ViewScale = 1.0f;
+@@ -1531,7 +1572,7 @@
+         g_WorldDistNear = g_WorldDistNear_b2 + ((g_WorldDistFar - g_WorldDistNear_b2) * (y - g_WorldLodHighY)) / (g_WorldLodLowY - g_WorldLodHighY);
+     }
+     if (g_CurrentLevelId == 10) {
+-        g_WorldDistNear = 22.0f;
++        g_WorldDistNear = (g_WorldMaxTiles >= 1024) ? 34.0f : 22.0f;
+     }
+     if (g_CurrentLevelId == 2 || g_CurrentLevelId == 19) {
+         g_world_patch_min_split_dist_sq = 0.0f;
+@@ -1564,6 +1605,13 @@
+ }
+ 
+ void World_SetDetail(f32 arg0, f32 arg1) {
+-    g_WorldDistNear_b2 = arg0;
+-    g_WorldDistFar = arg1;
++    if (g_WorldMaxTiles >= 1024) {
++        f32 a = arg0 * 1.6f;
++        f32 b = arg1 * 1.6f;
++        g_WorldDistNear_b2 = (a > 36.0f) ? 36.0f : a;
++        g_WorldDistFar = (b > 38.0f) ? 38.0f : b;
++    } else {
++        g_WorldDistNear_b2 = arg0;
++        g_WorldDistFar = arg1;
++    }
+ }

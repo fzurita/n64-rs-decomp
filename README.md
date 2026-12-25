@@ -52,6 +52,7 @@ The native source-level PC port (`pc_port/`) compiles the matched C decompilatio
   - `02_fps60.patch`: 60 FPS smooth gameplay pacing (toggleable back to retail 30 FPS).
   - `03_widescreen.patch`: True 16:9 widescreen frustum/terrain/skybox expansion, 1-pixel viewport scissor clamp fix, left/right-edge HUD anchoring, and right-anchored 3D radar alignment.
   - `04_hd_hud.patch`: Anti-aliased I4 font & HUD combiner fix (`RGB = PRIM, A = TEX0*PRIM`) eliminating dark edge fringes.
+  - `05_draw_distance.patch`: Extended terrain & object draw distance (~1.65× `zFar`, `128×128` frustum culling grid), ~1.8× higher terrain LOD detail radii, and reduced distance fog.
 - **RS64 MusyX v1 Audio Synthesis HLE:** Native host stereo PCM synthesis for Factor 5's MusyX v1 `VOICE_REC_RS` command stream, output live via SDL3 (`22,050 Hz` stereo) with low-latency preroll buffering.
 - **Interactive SDL3 + Dear ImGui Front-End & Launcher (`rs_launcher`):** DPI-aware launcher with ROM picker and MD5 verification (`2e458d7cc355d7918493b0e0362c9a20`); single-window in-game menu bar (`Game`, `States`, `Help`), fullscreen (`F11`), pause (`P`), volume/mute, keyboard + SDL3 gamepad remapping, and persisted settings (`rs_pc.cfg`).
 - **Deterministic Scheduler & Persistence:** Deterministic `IJIM_TICK_TOKEN` cooperative scheduler, persistent EEPROM/Controller Pak storage, and save-state hooks.
