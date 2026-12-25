@@ -51,11 +51,11 @@ GENERIC_TYPEDEF_RE = re.compile(
     r"^(?:undefined[0-9]*|int3|uint3|pointer|string|code|"
     r"Unk[0-9A-Za-z_]*|M2cAuto[0-9A-Za-z_]*)$"
 )
-ADDR_GLOBAL_RE = re.compile(r"^g_ovl_[0-9A-Fa-f]{8}(?:_[A-Za-z0-9]+)*$")
+ADDR_GLOBAL_RE = re.compile(r"^(?:g_ovl_[0-9A-Fa-f]{8}(?:_[A-Za-z0-9]+)*|ovl[012]_(?:D|func)_[0-9A-Fa-f]{8})$")
 ADDR_LEGACY_RE = re.compile(r"^(?:D|func|g_ro)_[0-9A-Fa-f]{8}$")
-ADDR_HELPER_RE = re.compile(r"^.+_(?:410|400)[0-9A-Fa-f]{5}$")
+ADDR_HELPER_RE = re.compile(r"^.+_(?:410|400|800|801)[0-9A-Fa-f]{5}$")
 ADDR_LABEL_RE = re.compile(r"^do_[0-9A-Fa-f]{5,8}$")
-ADDR_TYPE_RE = re.compile(r"^Radar(?:400|410)[0-9A-Fa-f]{5,}$")
+ADDR_TYPE_RE = re.compile(r"^(?:Radar|Struct|Obj|Actor|Ctx|State)(?:400|410|800|801)[0-9A-Fa-f]{5,}$")
 
 
 def sanitize_source(text, keep_chars=False, keep_strings=False):
