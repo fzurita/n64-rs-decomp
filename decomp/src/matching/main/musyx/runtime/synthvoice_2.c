@@ -155,12 +155,12 @@ static __inline__ u32 get_newvid_u1() {
 
 static __inline__ void vidRemove_u1(F5_PTR_CELL(VID_LIST) *vidList) {
   if (F5_PTR(struct VID_LIST, (F5_PTR_LOAD(vidList, VID_LIST))->prev) != NULL) {
-    F5_PTR(struct VID_LIST, (F5_PTR_LOAD(vidList, VID_LIST))->prev)->next = F5_PTR(struct VID_LIST, (F5_PTR_LOAD(vidList, VID_LIST))->next);
+    F5_PTR(struct VID_LIST, (F5_PTR_LOAD(vidList, VID_LIST))->prev)->next = (F5_PTR_LOAD(vidList, VID_LIST))->next;
   } else {
     vidRoot = (u32)F5_PTR(struct VID_LIST, (F5_PTR_LOAD(vidList, VID_LIST))->next);
   }
   if (F5_PTR(struct VID_LIST, (F5_PTR_LOAD(vidList, VID_LIST))->next) != NULL) {
-    F5_PTR(struct VID_LIST, (F5_PTR_LOAD(vidList, VID_LIST))->next)->prev = F5_PTR(struct VID_LIST, (F5_PTR_LOAD(vidList, VID_LIST))->prev);
+    F5_PTR(struct VID_LIST, (F5_PTR_LOAD(vidList, VID_LIST))->next)->prev = (F5_PTR_LOAD(vidList, VID_LIST))->prev;
   }
   (F5_PTR_LOAD(vidList, VID_LIST))->next =vidFree;
   if (vidFree != 0) {

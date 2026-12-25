@@ -242,12 +242,12 @@ void actor_ai_pool_shutdown(void) {
     }
 }
 
-s32 actor_ai_create(AiRec **arg0, s32 arg1, AiGameObj *arg2, void (*arg3)(void *, void *, void *), AiSpawnParams *arg4) {
+s32 actor_ai_create(F5_PTR_CELL(AiRec) *arg0, s32 arg1, AiGameObj *arg2, void (*arg3)(void *, void *, void *), AiSpawnParams *arg4) {
     AiRec *obj = actor_ai_pool_alloc(arg1 + 0x1AC);
 
     if (obj != NULL) {
         u16 id;
-        *arg0 = obj;
+        F5_PTR_SET(*arg0, AiRec, obj);
         id = arg2->id;
         obj->ownsObject = 0;
         obj->leftByPath = 0;
@@ -281,9 +281,9 @@ s32 actor_ai_create(AiRec **arg0, s32 arg1, AiGameObj *arg2, void (*arg3)(void *
     return 0;
 }
 
-s32 actor_ai_destroy(s32 *arg0) {
-    ai_clear_target(*arg0);
-    actor_ai_pool_free(*arg0);
+s32 actor_ai_destroy(F5_PTR_CELL(void) *arg0) {
+    ai_clear_target(F5_PTR_GET(*arg0, void));
+    actor_ai_pool_free(F5_PTR_GET(*arg0, AiVarsHdr));
     return 1;
 }
 

@@ -68,9 +68,9 @@ s32 Mission_Fest_Init(void) {
     Script_SetByte7041c0(1, 0);
     Script_SetFlag(0xC, 1);
     Script_SetVar70406c(7.5f);
-    Script_AddEvent(&Mission_Fest_OnConvoyAlert, 0x37, 1, 0, 0);
-    Script_AddEvent(&Mission_Fest_OnAtptSquadCleared, 0, 0, 0xB, 4);
-    Script_AddEvent(&Mission_Fest_OnFacilityAlert, 0x5C, 1, 0, 0);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Fest_OnConvoyAlert), 0x37, 1, 0, 0);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Fest_OnAtptSquadCleared), 0, 0, 0xB, 4);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Fest_OnFacilityAlert), 0x5C, 1, 0, 0);
     return 0;
 }
 

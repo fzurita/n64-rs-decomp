@@ -1,11 +1,11 @@
 /* Merged Pure-C TU: main/engine/ui/ui_frontend_core (10 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
-typedef struct { u16 matIdx; u8 pad2[0xA]; s32 bufferSize; void *texels; } HalTexLock;
-typedef struct { HalTexLock *tex; s16 numFrames; u16 flags; u32 framePos; u32 speed; } TexAnim;
+typedef struct { u16 matIdx; u8 pad2[0xA]; s32 bufferSize; F5_PTR_CELL(void) texels; } HalTexLock;
+typedef struct { F5_PTR_CELL(HalTexLock) tex; s16 numFrames; u16 flags; u32 framePos; u32 speed; } TexAnim;
 typedef struct { u32 f0, f4, f8, bufferSize, f10; } HalTexLockRaw;
-typedef struct { void *buf; s16 numFrames; u16 flags; u32 framePos; u32 speed; } TexAnimLoadSlot;
-typedef struct { s32 size; u32 hdr; u8 pad[0x1C]; s32 palette; } BitmapRes;
+typedef struct { F5_PTR_CELL(void) buf; s16 numFrames; u16 flags; u32 framePos; u32 speed; } TexAnimLoadSlot;
+typedef struct { s32 size; u32 hdr; u8 pad[0x1C]; F5_PTR_CELL(void) palette; } BitmapRes;
 typedef struct { u8 pad[6]; s16 flags; u8 pad2[8]; } TexAnimInitSlot;
 typedef struct { u8 pad[4]; s16 flags; u8 pad2[4]; } PalAnimClearSlot;
 typedef struct {
@@ -59,8 +59,8 @@ void TexAnim_Tick(f32 dt) {
             if (frame != (a->framePos >> 8)) {
                 HalTexLock *tex;
                 frame = (a->framePos >> 8) % a->numFrames;
-                a->tex->texels = hal_MaterialLockTexels(a->tex->matIdx);
-                tex = a->tex;
+                F5_PTR_SET(F5_PTR_GET(a->tex, HalTexLock)->texels, void, hal_MaterialLockTexels(F5_PTR_GET(a->tex, HalTexLock)->matIdx));
+                tex = F5_PTR_GET(a->tex, HalTexLock);
                 hal_TexAnimUpload(tex, (u8 *)tex + ((tex->bufferSize * frame) + 0x14));
             }
         }
@@ -100,14 +100,14 @@ u16 TexAnim_Load(char *matName, char *resName) {
         rec = F5_PTR(BitmapRes, (F5_PTR_ADDR((u8 *)rec + rec->size) + 7) & ~3);
         ta->numFrames++;
     }
-    ta->tex = heap_alloc(ta->numFrames * lock.bufferSize + 0x14, 0);
-    c_memcpy(ta->tex, &lock, 0x14);
+    F5_PTR_SET(ta->tex, HalTexLock, heap_alloc(ta->numFrames * lock.bufferSize + 0x14, 0));
+    c_memcpy(F5_PTR_GET(ta->tex, HalTexLock), &lock, 0x14);
     rec = data;
     for (i = 0; i < ta->numFrames; i++) {
         void *dst;
         tex_hdr_relocate(&rec->hdr, &rec->hdr);
-        dst = (u8 *)ta->tex + (lock.bufferSize * i + 0x14);
-        hal_TexAnimConvertFrame(ta->tex, &dst, &rec->hdr, rec->palette);
+        dst = (u8 *)F5_PTR_GET(ta->tex, HalTexLock) + (lock.bufferSize * i + 0x14);
+        hal_TexAnimConvertFrame(F5_PTR_GET(ta->tex, HalTexLock), &dst, &rec->hdr, F5_PTR_GET(rec->palette, void));
         rec = F5_PTR(BitmapRes, (F5_PTR_ADDR((u8 *)rec + rec->size) + 7) & ~3);
     }
     heap_free(data);
@@ -130,7 +130,7 @@ void TexAnim_Shutdown(void) {
     if (g_texAnimCount > 0) {
         do {
             if (F5_PTR_GET(tanim_tab, TexAnim)[var_s0].flags & 0x8000) {
-                heap_free(F5_PTR_GET(tanim_tab, TexAnim)[var_s0].tex);
+                heap_free(F5_PTR_GET(F5_PTR_GET(tanim_tab, TexAnim)[var_s0].tex, HalTexLock));
             }
             var_s0 += 1;
         } while (var_s0 < g_texAnimCount);

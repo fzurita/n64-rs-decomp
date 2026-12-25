@@ -277,7 +277,7 @@ s32 Script_AddEvent(s32 arg0, u8 arg1, u8 arg2, u8 arg3, s32 arg4) {
 }
 
 s32 Script_AddDeferredCall(void *arg0, f32 arg1) {
-    return GameLoop_AddDeferredCall(arg0, arg1) & 0xFF;
+    return GameLoop_AddDeferredCall((s32)F5_PTR_ADDR(arg0), arg1) & 0xFF;
 }
 
 void Script_PlayCutscene(const char *arg0) {
@@ -392,7 +392,7 @@ f32 Script_GetActorAiValue(s32 arg0) {
     if (p != NULL && p->f6 != 0xFFFF) {
         void *ai = F5_PTR_GET(Obj_Get(p->f6)->f10, AiActor);
         if (ai != NULL) {
-            return ai_get_hp_percent((s32)ai);
+            return ai_get_hp_percent(ai);
         }
     }
     return 100.0f;

@@ -39,15 +39,15 @@ s32 Mission_Chandrila_Init(void) {
     g_chandrila_train_music_active = 0;
     g_chandrila_train_music_enabled = 1;
     Script_SetVar70406c(7.5f);
-    Script_AddEvent(&Mission_Chandrila_OnTrainApproachCue, 0xB, 1, 0, 0);
-    Script_AddEvent(&Mission_Chandrila_OnBuildingLoss2Cue, 0, 0, 0xA, 2);
-    Script_AddEvent(&Mission_Chandrila_ScheduleCityCam1, 0x3D, 1, 0, 0);
-    Script_AddEvent(&Mission_Chandrila_Bonus1, 0x61, 1, 0, 0);
-    Script_AddEvent(&Mission_Chandrila_OnTrainEngagedCue, 0xC, 1, 0, 0);
-    Script_AddEvent(&Mission_Chandrila_ScheduleCityCam2, 0, 0, 0x20, 1);
-    Script_AddEvent(&Mission_Chandrila_ScheduleAtstCam, 0, 0, 0x28, 3);
-    Script_AddEvent(&Mission_Chandrila_OnBombingRunCue, 0x4D, 1, 0, 0);
-    Script_AddEvent(&Mission_Chandrila_OnWalkersAlertCue, 0x5C, 1, 0, 0);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Chandrila_OnTrainApproachCue), 0xB, 1, 0, 0);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Chandrila_OnBuildingLoss2Cue), 0, 0, 0xA, 2);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Chandrila_ScheduleCityCam1), 0x3D, 1, 0, 0);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Chandrila_Bonus1), 0x61, 1, 0, 0);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Chandrila_OnTrainEngagedCue), 0xC, 1, 0, 0);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Chandrila_ScheduleCityCam2), 0, 0, 0x20, 1);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Chandrila_ScheduleAtstCam), 0, 0, 0x28, 3);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Chandrila_OnBombingRunCue), 0x4D, 1, 0, 0);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Chandrila_OnWalkersAlertCue), 0x5C, 1, 0, 0);
     return 0;
 }
 

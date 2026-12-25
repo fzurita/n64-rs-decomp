@@ -1,8 +1,8 @@
 /* Merged Pure-C TU: main/engine/audio/sound_bank (9 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
-typedef struct { s32 id; void *data; } LoadedSongSlot;
-typedef struct { s32 id; char *name; } SongNameEntry;
+typedef struct { s32 id; F5_PTR_CELL(void) data; } LoadedSongSlot;
+typedef struct { s32 id; F5_PTR_CELL(char) name; } SongNameEntry;
 typedef struct {
     f32 x, y, z;
 } Vec3f;
@@ -65,7 +65,7 @@ void sound_bank_init(void) {
     F5_PTR_SET(g_sound_pool_data, void, Data_LoadResourceEx("sound/pool_SND", 0));
     F5_PTR_SET(g_sound_sdir_data, void, Data_LoadResourceEx("sound/sdir_SND", 0));
     g_sound_samp_handle = drive_ring_post_open(g_GameThreadId, 0, g_data_drive, "sound/samp_SND", 0);
-    sndPushGroup(F5_PTR_GET(g_sound_proj_data, void), 0x24, g_sound_samp_handle, F5_PTR_GET(g_sound_sdir_data, void), F5_PTR_GET(g_sound_pool_data, void));
+    sndPushGroup(F5_PTR_GET(g_sound_proj_data, void), 0x24, F5_PTR(void, g_sound_samp_handle), F5_PTR_GET(g_sound_sdir_data, void), F5_PTR_GET(g_sound_pool_data, void));
     sndVolume(0, 0, 0xFE);
     sndVolume(0, 0, 0xFD);
     audio_options_apply();
@@ -99,11 +99,11 @@ s32 sound_load_song_data(s32 thread, s32 songId) {
                     char path[40];
                     u32 size;
                     s32 res;
-                    sprintf(path, "sound/%s_SNG", g_songNameTable[n].name);
+                    sprintf(path, "sound/%s_SNG", F5_PTR_GET(g_songNameTable[n].name, char));
                     size = drive_entry_stored_size(g_data_drive, path);
-                    g_loaded_songs[i].data = heap_alloc(size, 0);
+                    F5_PTR_SET(g_loaded_songs[i].data, void, heap_alloc(size, 0));
                     res = drive_ring_post_open(thread, 0, g_data_drive, path, 0);
-                    drive_ring_post_read(thread, 0, res, 0, size, g_loaded_songs[i].data);
+                    drive_ring_post_read(thread, 0, res, 0, size, F5_PTR_GET(g_loaded_songs[i].data, void));
                     gsys_UnloadResource(thread, res);
                     g_loaded_songs[i].id = songId;
                     return 1;
@@ -166,7 +166,7 @@ void sound_bank_shutdown(void) {
 }
 
 s32 Audio_PushGroup(u16 arg0) {
-    sndPushGroup(F5_PTR_GET(g_sound_proj_data, void), arg0, g_sound_samp_handle, F5_PTR_GET(g_sound_sdir_data, void), F5_PTR_GET(g_sound_pool_data, void));
+    sndPushGroup(F5_PTR_GET(g_sound_proj_data, void), arg0, F5_PTR(void, g_sound_samp_handle), F5_PTR_GET(g_sound_sdir_data, void), F5_PTR_GET(g_sound_pool_data, void));
     return 1;
 }
 
@@ -175,14 +175,14 @@ void Audio_FreeSong(s32 arg0) {
     if (arg0 == -1) {
         for (i = 0; i < 16; i++) {
             if (g_loaded_songs[i].id != -1) {
-                heap_free(g_loaded_songs[i].data);
+                heap_free(F5_PTR_GET(g_loaded_songs[i].data, void));
                 g_loaded_songs[i].id = -1;
             }
         }
     } else {
         for (i = 0; i < 16; i++) {
             if (g_loaded_songs[i].id == arg0) {
-                heap_free(g_loaded_songs[i].data);
+                heap_free(F5_PTR_GET(g_loaded_songs[i].data, void));
                 g_loaded_songs[i].id = -1;
             }
         }
@@ -194,7 +194,7 @@ void *sound_get_song_data(s32 arg0) {
     s32 i;
     for (i = 0; i < 16; i++) {
         if (g_loaded_songs[i].id == arg0) {
-            return g_loaded_songs[i].data;
+            return F5_PTR_GET(g_loaded_songs[i].data, void);
         }
     }
     return NULL;

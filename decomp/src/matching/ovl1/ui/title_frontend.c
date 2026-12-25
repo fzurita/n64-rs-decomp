@@ -1558,7 +1558,7 @@ extern u16 g_TitleProjCache[64];
 extern Vec3 g_TitleProjNorms[64];
 extern u8 g_ExpansionPakPresent;
 extern u8 g_TitleIntroRed[];
-extern char *g_TitleIntroLegalLines[2][14];
+extern F5_PTR_CELL(char) g_TitleIntroLegalLines[2][14];
 extern s32 g_JukeboxTaskId;
 extern SongGroup g_JukeboxSongGroups[0x5E];
 extern u8 g_EndingSongIndex;
@@ -1763,7 +1763,7 @@ extern void *heap_alloc(u32, u16);
 extern void *hob_inst_create(void *);
 extern void *hob_inst_find_node_by_name(void *, void *, s32 *);
 extern void hob_model_load(void *, void *, u16, u32);
-extern u8 jpeg_stream_request(s32, void *);
+extern u8 jpeg_stream_request(void *, void *);
 extern void jpeg_stream_stop(void);
 extern void matrix_scale_mul(void *, f32, f32, f32);
 extern void mem_fill_byte_fast(void *, s32, s32);
@@ -1850,7 +1850,7 @@ void Menu_ShowItems(MenuSimpleLayout *arg0, u32 arg1, u8 arg2);
 void *Star_Alloc(void);
 void Star_Init(void *arg0, s32 arg1, void *arg2, void *arg3);
 void ui_passcode_wheel_config(void *arg0, f32 arg1, f32 arg2);
-void Passcode_Submit(s32 arg0);
+void Passcode_Submit(char *arg0);
 s16 Title_GetTextWidth(s32 arg0);
 void *Passcode_Reset(void);
 void ui_screen_options_slider_create(void *arg0, u8 arg1);
@@ -1862,8 +1862,8 @@ void credits_scroll_buffers_alloc(CreditsScrollBufs *arg0);
 void Credits_Free(CreditsFreeBufs *arg0);
 void Medal_UpdateFade(f32 arg0, u8 arg1);
 void Title_SetFontAlpha(f32 arg0);
-void Menu_SetPending(void *arg0, s32 arg1);
-void SaveSlots_Select(u8 arg0, s32 arg1);
+void Menu_SetPending(void *arg0, void *arg1);
+void SaveSlots_Select(u8 arg0, char *arg1);
 Shuttle *Ending_CreateShuttle(void);
 void ui_jukebox_task_start(u8 arg0);
 void ui_jukebox_task_stop(void);
@@ -2469,7 +2469,7 @@ void Title_MainRun(u8 a, u8 b) {
                 if (jpeg_stream_is_done(&clr2) & 0xFF) {
                     F5_PTR_SET(g_TitleSpeechQueue, void, SpeechQueue_Create(g_TitleBiographyDefs[g_TitleBiographyPage].speech, 0.7f, 0x7D));
                     Font_SetLayoutMode(0xD, 0, 0x1A1);
-                    FontGlow_Start(F5_PTR_GET(g_TitleInfoGlow, void), string_table_get(g_TitleBiographyDefs[g_TitleBiographyPage].bioTextId), 8);
+                    FontGlow_Start(F5_PTR_GET(g_TitleInfoGlow, void), (s32)F5_PTR_ADDR(string_table_get(g_TitleBiographyDefs[g_TitleBiographyPage].bioTextId)), 8);
                     Font_SetLayoutMode(2, 0x200, 0);
                     LayerPool_SetVisible(F5_PTR_GET(g_TitleFrontendPool, void), layer, 1);
                     layer->flags |= 3;
@@ -3412,9 +3412,9 @@ void Title_FormatMedals(u8 *arg0) {
     Font_SetText(8, (char *)s_cr_953c, 1, -0x74, -0x7F);
     Font_SetText(8, buf, 2, -0x7C, -0x7F);
     Font_SetText(8, buf, 3, -0x7B, -0x7D);
-    LayerPool_SetPriority(F5_PTR_GET(g_TitleFrontendPool, void), Font_GetLayer(8, 1), 0xF);
-    LayerPool_SetPriority(F5_PTR_GET(g_TitleFrontendPool, void), Font_GetLayer(8, 2), 0xA);
-    LayerPool_SetPriority(F5_PTR_GET(g_TitleFrontendPool, void), Font_GetLayer(8, 3), 0xC);
+    LayerPool_SetPriority(F5_PTR_GET(g_TitleFrontendPool, void), (s32)F5_PTR_ADDR(Font_GetLayer(8, 1)), 0xF);
+    LayerPool_SetPriority(F5_PTR_GET(g_TitleFrontendPool, void), (s32)F5_PTR_ADDR(Font_GetLayer(8, 2)), 0xA);
+    LayerPool_SetPriority(F5_PTR_GET(g_TitleFrontendPool, void), (s32)F5_PTR_ADDR(Font_GetLayer(8, 3)), 0xC);
     Font_SetLayerColour(8, 1, &g_TitlePale);
     Font_SetLayerColour(8, 2, &g_TitlePale);
     Font_SetLayerColour(8, 3, &g_TitleBlack);
@@ -3457,9 +3457,9 @@ void Title_InitGoldMedals(void) {
     Font_SetLayerColour(5, 0xC, &g_TitleBlack);
     Font_AddLayersToPool(8, 0x14);
     Font_AddLayersToPool(5, 0x14);
-    LayerPool_SetPriority(F5_PTR_GET(g_TitleFrontendPool, void), Font_GetLayer(5, 8), 0x19);
-    LayerPool_SetPriority(F5_PTR_GET(g_TitleFrontendPool, void), Font_GetLayer(5, 0xA), 0x19);
-    LayerPool_SetPriority(F5_PTR_GET(g_TitleFrontendPool, void), Font_GetLayer(5, 0xC), 0x19);
+    LayerPool_SetPriority(F5_PTR_GET(g_TitleFrontendPool, void), (s32)F5_PTR_ADDR(Font_GetLayer(5, 8)), 0x19);
+    LayerPool_SetPriority(F5_PTR_GET(g_TitleFrontendPool, void), (s32)F5_PTR_ADDR(Font_GetLayer(5, 0xA)), 0x19);
+    LayerPool_SetPriority(F5_PTR_GET(g_TitleFrontendPool, void), (s32)F5_PTR_ADDR(Font_GetLayer(5, 0xC)), 0x19);
     Font_SetLineOffsetFn(&Title_GetTextWidth);
     F5_PTR_SET(g_TitleInfoGlow, void, FontGlow_Create(8, 0x28, 0xE, -0xC8, -0x80, 0xB4, 1.35f));
     Font_SetLayerColour(8, 0xE, &g_TitlePale);
@@ -4185,10 +4185,10 @@ void Menu_UpdatePending(void *arg0, f32 arg1) {
     void *temp_v0;
     void *temp_v0_2;
 
-    if (((*(s32 *)((s8 *)(arg0) + (0xAC))) != 0) && ((*(f32 *)((s8 *)(arg0) + (0xA4))) == 0.0f)) {
+    if ((F5_PTR_LOAD((s8 *)(arg0) + (0xAC), void) != NULL) && ((*(f32 *)((s8 *)(arg0) + (0xA4))) == 0.0f)) {
         temp_v0 = Font_GetLayer(5, 9);
-        Font_SetText(5, (*(s32 *)((s8 *)(arg0) + (0xAC))), 0xB, -0x100, (s32) (s16) (s32) (*(f32 *)((s8 *)(temp_v0) + (0x1C))));
-        Font_SetText(5, (*(s32 *)((s8 *)(arg0) + (0xAC))), 0xC, -0xFB, (s32) (s16) (s32) ((*(f32 *)((s8 *)(temp_v0) + (0x1C))) + 5.0f));
+        Font_SetText(5, F5_PTR_LOAD((s8 *)(arg0) + (0xAC), void), 0xB, -0x100, (s32) (s16) (s32) (*(f32 *)((s8 *)(temp_v0) + (0x1C))));
+        Font_SetText(5, F5_PTR_LOAD((s8 *)(arg0) + (0xAC), void), 0xC, -0xFB, (s32) (s16) (s32) ((*(f32 *)((s8 *)(temp_v0) + (0x1C))) + 5.0f));
         Font_CentreLayer(5, 0xB, 1.0f);
         Font_SetLayerColour(5, 0xB, &g_TitleGold);
         (*(f32 *)((s8 *)(arg0) + (0xA4))) = 1.0f;
@@ -4214,13 +4214,13 @@ void Menu_UpdatePending(void *arg0, f32 arg1) {
         Font_SetLayerAlpha(5, 0xC, var_a2_4 & 0xFF);
         if ((*(f32 *)((s8 *)(arg0) + (0xA4))) == 0.0f) {
             temp_v0_2 = Font_GetLayer(5, 9);
-            Font_SetText(5, (*(s32 *)((s8 *)(arg0) + (0xAC))), 9, -0x100, (s32) (s16) (s32) (*(f32 *)((s8 *)(temp_v0_2) + (0x1C))));
-            Font_SetText(5, (*(s32 *)((s8 *)(arg0) + (0xAC))), 0xA, -0xFB, (s32) (s16) (s32) ((*(f32 *)((s8 *)(temp_v0_2) + (0x1C))) + 5.0f));
+            Font_SetText(5, F5_PTR_LOAD((s8 *)(arg0) + (0xAC), void), 9, -0x100, (s32) (s16) (s32) (*(f32 *)((s8 *)(temp_v0_2) + (0x1C))));
+            Font_SetText(5, F5_PTR_LOAD((s8 *)(arg0) + (0xAC), void), 0xA, -0xFB, (s32) (s16) (s32) ((*(f32 *)((s8 *)(temp_v0_2) + (0x1C))) + 5.0f));
             Font_SetLayerAlpha(5, 9, 0xFE);
             Font_SetLayerAlpha(5, 0xA, 0x55);
             Font_SetLayerAlpha(5, 0xB, 0);
             Font_SetLayerAlpha(5, 0xC, 0);
-            (*(s32 *)((s8 *)(arg0) + (0xAC))) = 0;
+            F5_PTR_STORE((s8 *)(arg0) + (0xAC), void, NULL);
         }
     }
 }
@@ -5254,7 +5254,7 @@ void Passcode_Screen(HighScoreRecord *table, HighScoreScreenState *h_state, u8 p
         }
         Font_SetTabStops(8, tabs2, 7);
         Font_SetText(8, "\t\x04\t\x03\t\x02\n\n\n\t\x04\t\x03\t\x02\n\n\n\t\x04\t\x03\t\x02\n\n\n\t\x04\t\x03\t\x02\n\n\n\t\x04\t\x03\t\x02", 1, -0xC4, -0x5E);
-        LayerPool_SetPriority(F5_PTR_GET(g_TitleFrontendPool, void), Font_GetLayer(8, 1), 0x19);
+        LayerPool_SetPriority(F5_PTR_GET(g_TitleFrontendPool, void), (s32)F5_PTR_ADDR(Font_GetLayer(8, 1)), 0x19);
         Font_SetLayerColour(8, 1, &g_TitleWhite);
         Font_CentreLayer(8, 1, 1.0f);
         Font_SetLayoutMode(2, 0x200, 0);
@@ -5871,7 +5871,7 @@ u8 Tally_BuildText(MedalStats *stats, u8 level, u8 mode) {
         Font_CentreLayer(8, i, 1.0f);
         Font_SetLayerColour(8, i, &g_TitleBlack);
         if (i & 1) {
-            LayerPool_SetPriority(F5_PTR_GET(g_TitleFrontendPool, void), Font_GetLayer(8, i), 0x19);
+            LayerPool_SetPriority(F5_PTR_GET(g_TitleFrontendPool, void), (s32)F5_PTR_ADDR(Font_GetLayer(8, i)), 0x19);
         }
     }
     Font_SetLayerColour(8, 2, &g_TitlePale);
@@ -5887,7 +5887,7 @@ u8 Tally_BuildText(MedalStats *stats, u8 level, u8 mode) {
     for (i = 0; i < 4; i++) {
         if (i & 1) {
             Font_SetLayerColour(5, i, &g_TitleBlack);
-            LayerPool_SetPriority(F5_PTR_GET(g_TitleFrontendPool, void), Font_GetLayer(5, i), 0x19);
+            LayerPool_SetPriority(F5_PTR_GET(g_TitleFrontendPool, void), (s32)F5_PTR_ADDR(Font_GetLayer(5, i)), 0x19);
         } else {
             Font_SetLayerColour(5, i, &g_TitlePale);
         }
@@ -6600,7 +6600,7 @@ void Intro_InitView(void) {
 
     for (; i < 14; i++) {
         s16 xOff = (i == 8) ? -0x62 : ((i == 12) ? -0x13 : 0);
-        Font_SetText(9, g_TitleIntroLegalLines[lang][i], i, (s16)(xOff - 0x140), (s16)(ys.v[i] - (baseY + 0x14)));
+        Font_SetText(9, F5_PTR_GET(g_TitleIntroLegalLines[lang][i], char), i, (s16)(xOff - 0x140), (s16)(ys.v[i] - (baseY + 0x14)));
         Font_SetLayerColour(9, i, (i == 8 || i == 12) ? (void *)g_TitleIntroRed : (void *)&g_TitlePale);
         Font_CentreLayer(9, i, scales.v[i]);
         if (i == 12 && !g_GameInfo.volume[3]) {
@@ -6958,9 +6958,9 @@ void Ending_LoadLevel(void) {
     Font_Load(F5_PTR_GET(g_TitleFrontendPool, void), 5, 0xD, 0x80);
     Font_SetLayoutMode(2, 0x200, 0);
     Font_AddLayersToPool(5, 0x14);
-    LayerPool_SetPriority(F5_PTR_GET(g_TitleFrontendPool, void), Font_GetLayer(5, 8), 0x19);
-    LayerPool_SetPriority(F5_PTR_GET(g_TitleFrontendPool, void), Font_GetLayer(5, 0xA), 0x19);
-    LayerPool_SetPriority(F5_PTR_GET(g_TitleFrontendPool, void), Font_GetLayer(5, 0xC), 0x19);
+    LayerPool_SetPriority(F5_PTR_GET(g_TitleFrontendPool, void), (s32)F5_PTR_ADDR(Font_GetLayer(5, 8)), 0x19);
+    LayerPool_SetPriority(F5_PTR_GET(g_TitleFrontendPool, void), (s32)F5_PTR_ADDR(Font_GetLayer(5, 0xA)), 0x19);
+    LayerPool_SetPriority(F5_PTR_GET(g_TitleFrontendPool, void), (s32)F5_PTR_ADDR(Font_GetLayer(5, 0xC)), 0x19);
     hob_model_init();
     Speech_Init(0, g_SpeechVolume);
     jpeg_stream_start(5);
@@ -7049,9 +7049,9 @@ void actor_mission_obj_update_special(EndingHalView *view, EndingRec *rec, f32 f
             Sfx_AttachCraftGlows(rec->anim, F5_PTR_GET(rec->inst, EndingModelInst));
             if (string_compare_strlen_bound(&k_str_ending_imp_shuttle, F5_PTR_GET(g_EndingShuttleDefs[rec->idx].name, char)) == 0) {
                 s32 sp58, sp5C;
-                s32 a = hob_inst_find_node_by_name(F5_PTR_GET(rec->inst, EndingModelInst), (char *)s_cr_a0bc, &sp58);
-                s32 b = hob_inst_find_node_by_name(F5_PTR_GET(rec->inst, EndingModelInst), (char *)s_cr_a0c8, &sp5C);
-                Bridge_ApplyTransform(a, b, sp58, sp5C, 115.0f);
+                void *a = hob_inst_find_node_by_name(F5_PTR_GET(rec->inst, EndingModelInst), (char *)s_cr_a0bc, &sp58);
+                void *b = hob_inst_find_node_by_name(F5_PTR_GET(rec->inst, EndingModelInst), (char *)s_cr_a0c8, &sp5C);
+                Bridge_ApplyTransform(a, b, F5_PTR(void, sp58), F5_PTR(void, sp5C), 115.0f);
             }
             rec->alpha = 0.0f;
             rec->timer = 0.0f;
@@ -7234,7 +7234,7 @@ void *Star_Alloc(void) {
     void *temp_s0;
 
     temp_s0 = heap_alloc(0x18, 0);
-    (*(s32 *)((s8 *)(temp_s0) + (0x14))) = Starfield_Create();
+    F5_PTR_STORE((s8 *)(temp_s0) + (0x14), void, Starfield_Create());
     return temp_s0;
 }
 
@@ -7254,10 +7254,10 @@ void ui_passcode_wheel_config(void *arg0, f32 arg1, f32 arg2) {
     (*(f32 *)((s8 *)(arg0) + (0x14F0))) = 86.8997f;
 }
 
-void Passcode_Submit(s32 arg0) {
+void Passcode_Submit(char *arg0) {
     u8 sp10 = 0;
 
-    switch (Cheat_Apply(arg0, 0, &sp10)) {
+    switch (Cheat_Apply((s32)F5_PTR_ADDR(arg0), 0, &sp10)) {
     case PASSCODE_RESULT_INVALID:
         sndFXStart(0x66, 0x6E, 0x40);
         break;
@@ -7431,13 +7431,13 @@ void Title_SetFontAlpha(f32 arg0) {
     Font_SetLayerAlpha(8, 3, temp_s0);
 }
 
-void Menu_SetPending(void *arg0, s32 arg1) {
+void Menu_SetPending(void *arg0, void *arg1) {
     if ((*(f32 *)((s8 *)(arg0) + (0xA4))) == 0.0f) {
-        (*(s32 *)((s8 *)(arg0) + (0xAC))) = arg1;
+        F5_PTR_STORE((s8 *)(arg0) + (0xAC), void, arg1);
     }
 }
 
-void SaveSlots_Select(u8 arg0, s32 arg1) {
+void SaveSlots_Select(u8 arg0, char *arg1) {
     SaveSlots_Refresh(arg0, arg1, 0);
 }
 

@@ -51,7 +51,7 @@ typedef struct {
     Vec3f pos;
     u8 padC[0x18];
     Vec3f vel;
-    s32 model;
+    F5_PTR_CELL(void) model;
     s32 cfg;
     F5_PTR_CELL(void) ai;
     u8 pad3C[0x8A - 0x3C];
@@ -100,7 +100,7 @@ typedef struct {
     f32 vx;
     f32 vy;
     f32 vz;
-    s32 model;
+    F5_PTR_CELL(void) model;
     F5_PTR_CELL(AiCfg) cfg;
     F5_PTR_CELL(void) ai;
     u8 pad3C[0xA8 - 0x3C];
@@ -227,9 +227,9 @@ typedef struct {
     F5_PTR_CELL(Vec3f) pos;
 } HitMsg;
 typedef struct {
-    s32 f0;
+    F5_PTR_CELL(void) f0;
     s32 f4;
-    s32 f8;
+    F5_PTR_CELL(void) f8;
 } DrawArg;
 typedef struct {
     union {
@@ -395,9 +395,9 @@ s32 Tie_AimGun(GameObj *arg0, s32 arg1) {
     case TIE_DEFENDER:
         if (arg1 == 0) {
             ai_set_weapon_sub_delay(F5_PTR_GET(sv->ai, void), 1.0f / 30.0f, 0);
-            hob_inst_get_hardpoint(sv->model, "a_b", 0, &m0, NULL, 0);
+            hob_inst_get_hardpoint(F5_PTR_GET(sv->model, void), "a_b", 0, &m0, NULL, 0);
         } else {
-            hob_inst_get_hardpoint(sv->model, "a_b", 1, &m0, NULL, 0);
+            hob_inst_get_hardpoint(F5_PTR_GET(sv->model, void), "a_b", 1, &m0, NULL, 0);
         }
         msg.shotTurn = *F5_PTR(f32, (u32)(g_Difficulty * 4) + (u32)sv->cfg + 0xE0);
         if (ai_check_line_of_fire(F5_PTR_GET(sv->ai, void), &m0, NULL, NULL) == 1) {
@@ -408,11 +408,11 @@ s32 Tie_AimGun(GameObj *arg0, s32 arg1) {
     case TIE_INTERCEPTOR:
         if (arg1 == 0) {
             ai_set_weapon_sub_delay(F5_PTR_GET(sv->ai, void), 1.0f / 6.0f, 0);
-            hob_inst_get_hardpoint(sv->model, "a_b", 0, &m0, &tmp, 0);
-            hob_inst_get_hardpoint(sv->model, "a_b", 1, &m1, &tmp, 1);
+            hob_inst_get_hardpoint(F5_PTR_GET(sv->model, void), "a_b", 0, &m0, &tmp, 0);
+            hob_inst_get_hardpoint(F5_PTR_GET(sv->model, void), "a_b", 1, &m1, &tmp, 1);
         } else {
-            hob_inst_get_hardpoint(sv->model, "c_d", 0, &m0, &tmp, 0);
-            hob_inst_get_hardpoint(sv->model, "c_d", 1, &m1, &tmp, 1);
+            hob_inst_get_hardpoint(F5_PTR_GET(sv->model, void), "c_d", 0, &m0, &tmp, 0);
+            hob_inst_get_hardpoint(F5_PTR_GET(sv->model, void), "c_d", 1, &m1, &tmp, 1);
         }
         msg.shotTurn = *F5_PTR(f32, (u32)(g_Difficulty * 4) + (u32)sv->cfg + 0xE0);
         if (ai_check_line_of_fire(F5_PTR_GET(sv->ai, void), &m0, NULL, NULL) == 1) {
@@ -424,9 +424,9 @@ s32 Tie_AimGun(GameObj *arg0, s32 arg1) {
     case TIE_TCC:
         if (arg1 == 0) {
             ai_set_weapon_sub_delay(F5_PTR_GET(sv->ai, void), 1.0f / 15.0f, 0);
-            hob_inst_get_hardpoint(sv->model, "a_b", 0, &m0, NULL, 0);
+            hob_inst_get_hardpoint(F5_PTR_GET(sv->model, void), "a_b", 0, &m0, NULL, 0);
         } else {
-            hob_inst_get_hardpoint(sv->model, "a_b", 1, &m0, NULL, 0);
+            hob_inst_get_hardpoint(F5_PTR_GET(sv->model, void), "a_b", 1, &m0, NULL, 0);
         }
         if (ai_check_line_of_fire(F5_PTR_GET(sv->ai, void), &m0, NULL, NULL) == 1) {
             ai_fire_projectile(F5_PTR_GET(sv->ai, void), 0, &m0, &kTieSpread, 1, 10.0f, -1.0f);
@@ -484,7 +484,7 @@ void Tie_UpdateGuns(AiObj *arg0, f32 arg1) {
             if (*ammo > 0) {
                 (*ammo)--;
                 arg0->timer = arg0->reload;
-                hob_inst_get_hardpoint(arg0->model, "c", 0, &mat, 0, 0);
+                hob_inst_get_hardpoint(F5_PTR_GET(arg0->model, void), "c", 0, &mat, 0, 0);
                 if (arg0->bombsFall == 1) {
                     mat.vx = 0.0f;
                     mat.vz = 0.0f;
@@ -847,9 +847,9 @@ s32 AiMove_SetFlags(TieGameObj *arg0, u16 arg1, void *arg2) {
                 sndUpdateEmitter(&tie->engine, &tie->body.pos, &tie->body.vel, 0x7F);
             }
         }
-        Model_Draw(args->f0, F5_PTR_GET(tie->inst, ModelInst), tie, tie->radius);
+        Model_Draw(F5_PTR_GET(args->f0, void), F5_PTR_GET(tie->inst, ModelInst), tie, tie->radius);
         if (F5_PTR_GET(tie->shadow, ShadowObj) != NULL) {
-            shadow_mesh_submit(args->f8, args->f0, tie, F5_PTR_GET(tie->shadow, ShadowObj));
+            shadow_mesh_submit(F5_PTR_GET(args->f8, void), F5_PTR_GET(args->f0, void), tie, F5_PTR_GET(tie->shadow, ShadowObj));
         }
         break;
     }

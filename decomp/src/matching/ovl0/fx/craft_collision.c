@@ -182,7 +182,7 @@ typedef struct {
     Vec3 dir;
     Vec3 up;
     Vec3 vel;
-    s32 inst;
+    F5_PTR_CELL(void) inst;
     u8 pad34[0x38];
     f32 radius;
     f32 scale;
@@ -851,7 +851,7 @@ void AttackCraft_SpawnEffects(AttackCraftFxVars *arg0) {
 
     switch (arg0->kind) {
     case ATTACKCRAFT_ASSAULT_BOAT:
-        coll_model_world_center_get(arg0->inst, &center);
+        coll_model_world_center_get(F5_PTR_GET(arg0->inst, void), &center);
         s = arg0->scale * 13.333f;
         ion_spark_spawn(&center, arg0->radius * 2.5f);
         Shockwave_Spawn(arg0);
@@ -881,7 +881,7 @@ void AttackCraft_SpawnEffects(AttackCraftFxVars *arg0) {
         water_splash_spawn(arg0, s * 1.5f, s * 2.5f, s * 3.0f, s * 6.0f, 1.0f);
         break;
     case ATTACKCRAFT_WAVESKIMMER:
-        coll_model_world_center_get(arg0->inst, &center);
+        coll_model_world_center_get(F5_PTR_GET(arg0->inst, void), &center);
         s = arg0->scale * 40.0f;
         ion_spark_spawn(&center, arg0->radius * 2.5f);
         Shockwave_Spawn(arg0);

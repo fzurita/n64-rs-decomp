@@ -133,7 +133,12 @@ typedef struct TexDef {
     u8 pad30[4];
 } TexDef;
 typedef struct FadeMatDef {
-    u32 words[5];
+    u16 flags;
+    u16 pad02;
+    f32 scaleU;
+    f32 scaleV;
+    u32 blend;
+    u32 pad10;
     u8 f14;
     u8 nameChar;
     u8 pad16[0xE];
@@ -146,7 +151,8 @@ typedef struct FadeTexDef {
     u16 h;
     u8 f2C;
     u8 f2D;
-    u8 pad2E[6];
+    u16 flags;
+    u8 pad30[4];
 } FadeTexDef;
 typedef struct FadeBackdrop {
     u16 tileW;
@@ -195,13 +201,24 @@ typedef struct DecodeLoadState {
     F5_PTR_CELL(void) alphaDec;
 } DecodeLoadState;
 typedef struct GradMatDef {
-    u32 words[9];
+    u16 flags;
+    u16 pad02;
+    f32 scaleU;
+    f32 scaleV;
+    u32 blend;
+    u32 pad10;
+    char name[16];
 } GradMatDef;
 typedef struct GradTexDef {
     F5_PTR_CELL(u8) mip[2];
     u32 words[7];
     F5_PTR_CELL(const char) name;
-    u32 tail[3];
+    u16 w;
+    u16 h;
+    u8 mipCount;
+    u8 pad2D;
+    u16 flags;
+    u32 colorKey;
 } GradTexDef;
 typedef struct {
     u8 pad0[0x3C];
@@ -257,7 +274,7 @@ typedef struct BdLoadState {
 } BdLoadState;
 typedef struct {
     u8 pad0[0x14];
-    s32 f14;
+    F5_PTR_CELL(void) f14;
     char name[0x40];
     s32 f58;
     s32 id;
@@ -662,11 +679,11 @@ TiledBackdrop *backdrop_load_tiled(char *name, u16 tileW, u16 tileH, u8 arg3) {
 }
 
 static const char s_alpha_ext[] = "alpha";
-static const FadeMatDef s_mat_a4424 = {{0x00010000, 0x3f800000, 0x3f800000, 0, 0}, 'P', '_', {'_', '_', '_', 0}};
+static const FadeMatDef s_mat_a4424 = {1, 0, 1.0f, 1.0f, 0, 0, 'P', '_', {'_', '_', '_', 0}};
 #ifdef PC_PORT
-static const FadeTexDef s_tex_a4424 = {0, {0}, 0, 0, 0, 1, 0, {0, 4, 0, 0, 0, 0}};
+static const FadeTexDef s_tex_a4424 = {0, {0}, 0, 0, 0, 1, 0, 4, {0, 0, 0, 0}};
 #else
-static const FadeTexDef s_tex_a4424 = {NULL, {0}, (u8 *)s_p_name, 0, 0, 1, 0, {0, 4, 0, 0, 0, 0}};
+static const FadeTexDef s_tex_a4424 = {NULL, {0}, (u8 *)s_p_name, 0, 0, 1, 0, 4, {0, 0, 0, 0}};
 #endif
 
 FadeBackdrop *Fade_CreateLayer(s16 w, s16 h) {
@@ -773,17 +790,17 @@ void Backdrop_DecodeTiles(s32 *threadId) {
     }
 }
 
-static const GradMatDef s_mat_lr = {{0x00010000, 0x3f800000, 0x3f800000, 0, 0, 0x47524144, 0x31000000, 0, 0}};
-static const GradMatDef s_mat_td = {{0x00010000, 0x3f800000, 0x3f800000, 0, 0, 0x47524144, 0x32000000, 0, 0}};
+static const GradMatDef s_mat_lr = {1, 0, 1.0f, 1.0f, 0, 0, "GRAD1"};
+static const GradMatDef s_mat_td = {1, 0, 1.0f, 1.0f, 0, 0, "GRAD2"};
 static const char s_grad1a[] = "GRAD1A";
 #ifdef PC_PORT
-static const GradTexDef s_tex_lr = {{0, 0}, {0}, 0, {0x00400008, 0x01000405, 0}};
+static const GradTexDef s_tex_lr = {{0, 0}, {0}, 0, 64, 8, 1, 0, 0x0405, 0};
 static const char s_grad2a[] = "GRAD2A";
-static const GradTexDef s_tex_td = {{0, 0}, {0}, 0, {0x00080040, 0x01000405, 0}};
+static const GradTexDef s_tex_td = {{0, 0}, {0}, 0, 8, 64, 1, 0, 0x0405, 0};
 #else
-static const GradTexDef s_tex_lr = {{NULL, NULL}, {0}, s_grad1a, {0x00400008, 0x01000405, 0}};
+static const GradTexDef s_tex_lr = {{NULL, NULL}, {0}, s_grad1a, 64, 8, 1, 0, 0x0405, 0};
 static const char s_grad2a[] = "GRAD2A";
-static const GradTexDef s_tex_td = {{NULL, NULL}, {0}, s_grad2a, {0x00080040, 0x01000405, 0}};
+static const GradTexDef s_tex_td = {{NULL, NULL}, {0}, s_grad2a, 8, 64, 1, 0, 0x0405, 0};
 #endif
 
 void backdrop_gradient_tex_init(f32 scale) {
@@ -853,7 +870,7 @@ JpegCreateBackdrop *backdrop_jpeg_create(char *arg0, s32 arg1, s16 arg2, s16 arg
     return bd;
 }
 
-void Backdrop_Reload(void *arg0, s32 arg1, s32 arg2) {
+void Backdrop_Reload(void *arg0, char *arg1, s32 arg2) {
     u8 sp10[120];
 
     Backdrop_OpenImages(arg0, sp10, arg1, arg2);
@@ -920,11 +937,11 @@ void jpeg_stream_stop(void) {
     g_jpeg_stream_task_id = -1;
 }
 
-u8 jpeg_stream_request(s32 arg0, char *arg1) {
+u8 jpeg_stream_request(void *arg0, char *arg1) {
     JpegStreamReq *obj = (JpegStreamReq *)heap_alloc(0x60, 0);
 
     mem_fill_byte_fast(obj, 0, 0x60);
-    obj->f14 = arg0;
+    F5_PTR_SET(obj->f14, void, arg0);
     obj->f58 = g_GameThreadId;
     obj->id = g_jpeg_stream_next_seq;
     name_table_entry_walk(obj->name, arg1);
@@ -938,7 +955,13 @@ s32 jpeg_stream_is_done(u8 *arg0) {
 
     temp_v0 = queue_sync_acquire_gate(g_GameThreadId);
     if (temp_v0 != NULL) {
+#ifdef PC_PORT
+        /* N64 BE reads low byte of u32 msg.val at +0x17; on little-endian PC_PORT
+         * the low byte sits at +0x14. */
+        *arg0 = (*(u8 *)((s8 *)(temp_v0) + (0x14)));
+#else
         *arg0 = (*(u8 *)((s8 *)(temp_v0) + (0x17)));
+#endif
     }
     return temp_v0 != NULL;
 }

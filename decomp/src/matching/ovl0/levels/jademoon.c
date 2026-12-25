@@ -36,16 +36,16 @@ void Mission_JadeMoon_ReenableHudByte(void);
 s32 Mission_JadeMoon_Init(void) {
     g_jademoon_mission_failed = 0;
     g_jademoon_mission_won = 0;
-    Script_AddEvent(&Mission_JadeMoon_Flag32_Bonus2_CutsceneCamera1_Etc, 0x23, 1, 0, 0);
-    Script_AddEvent(&Mission_JadeMoon_OnStructure1Lost, 0, 0, 2, 1);
-    Script_AddEvent(&Mission_JadeMoon_OnStructure2Lost, 0, 0, 2, 2);
-    Script_AddEvent(&Mission_JadeMoon_OnStructure3Lost, 0, 0, 2, 3);
-    Script_AddEvent(&Mission_JadeMoon_OnMissileTurretCue, 0x20, 1, 0, 0);
-    Script_AddEvent(&Mission_JadeMoon_OnBaseDefensesCue, 4, 1, 0, 0);
-    Script_AddEvent(&Mission_JadeMoon_OnOpeningBriefCue, 2, 1, 0, 0);
-    Script_AddEvent(&Mission_JadeMoon_OnShieldDownCue, 0x28, 1, 0, 0);
-    Script_AddEvent(&Mission_JadeMoon_OnSupplyDepotCue, 0x1F, 1, 0, 0);
-    Script_AddEvent(&Mission_JadeMoon_OnReinforcementCue, 0x33, 1, 0, 0);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_JadeMoon_Flag32_Bonus2_CutsceneCamera1_Etc), 0x23, 1, 0, 0);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_JadeMoon_OnStructure1Lost), 0, 0, 2, 1);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_JadeMoon_OnStructure2Lost), 0, 0, 2, 2);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_JadeMoon_OnStructure3Lost), 0, 0, 2, 3);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_JadeMoon_OnMissileTurretCue), 0x20, 1, 0, 0);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_JadeMoon_OnBaseDefensesCue), 4, 1, 0, 0);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_JadeMoon_OnOpeningBriefCue), 2, 1, 0, 0);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_JadeMoon_OnShieldDownCue), 0x28, 1, 0, 0);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_JadeMoon_OnSupplyDepotCue), 0x1F, 1, 0, 0);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_JadeMoon_OnReinforcementCue), 0x33, 1, 0, 0);
     return 0;
 }
 

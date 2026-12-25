@@ -53,14 +53,14 @@ void drive_result_relay_ring_daemon(void) {
             DmaReq *req = (DmaReq *)&drive_relay_entry_entries[g_drive_relay_ring_head_idx];
             g_drive_relay_ring_head_idx = (g_drive_relay_ring_head_idx + 1) % 256;
             if (req->type == 0) {
-                osPiStartDma(&drive_result_relay_ring_ptr_value, 1, 0, req->src, req->dst, req->len, &drive_result_relay_ring_msgq);
+                osPiStartDma(&drive_result_relay_ring_ptr_value, 1, 0, req->src, F5_PTR(void, req->dst), req->len, &drive_result_relay_ring_msgq);
                 osRecvMesg(&drive_result_relay_ring_msgq, 0, 1);
                 engine_task_yield(secondary_task_handle_w);
             } else {
                 if (g_drive_relay_ring_head_idx == g_drive_relay_ring_tail_idx) {
                     async_ring_worker_busy_b = 0;
                 }
-                osSendMesg(req->mq, 1, 0);
+                osSendMesg(F5_PTR(void, req->mq), F5_PTR(void, 1), 0);
             }
         }
         async_ring_worker_busy_b = 0;

@@ -3,7 +3,7 @@
 #include "rs_enums.h"
 
 typedef struct {
-    s32 inst;
+    F5_PTR_CELL(void) inst;
     u8 body[0x24];
     f32 vel[3];
     u8 pad34[0x80];
@@ -219,7 +219,7 @@ typedef struct {
 } HitMsg;
 
 extern s32 g_GameProgressFlags;
-extern s32 g_falcon_gun_locator_names[];
+extern F5_PTR_CELL(char) g_falcon_gun_locator_names[];
 extern s32 g_falcon_laser_params;
 extern u8 g_GameInfo;
 extern s32 g_falcon_trail_params;
@@ -416,9 +416,9 @@ void Falcon_FireLasers(FalconVars *arg0, u8 arg1) {
     u8 sp28[0x30];
     u8 sp58[0x30];
     CraftInitVars *craft = &g_PlayerCraftVars[arg0->player];
-    hob_inst_get_hardpoint(craft->inst, g_falcon_gun_locator_names[arg1], 0, sp28, sp58, 0);
+    hob_inst_get_hardpoint(F5_PTR_GET(craft->inst, void), F5_PTR_GET(g_falcon_gun_locator_names[arg1], char), 0, sp28, sp58, 0);
     weapon_fire_projectile(0, craft->objId, sp28, &g_falcon_laser_params, 1, 12.5f, craft->damageScale);
-    hob_inst_get_hardpoint(craft->inst, g_falcon_gun_locator_names[arg1], 1, sp28, sp58, 1);
+    hob_inst_get_hardpoint(F5_PTR_GET(craft->inst, void), F5_PTR_GET(g_falcon_gun_locator_names[arg1], char), 1, sp28, sp58, 1);
     weapon_fire_projectile(0, craft->objId, sp28, &g_falcon_laser_params, 1, 12.5f, craft->damageScale);
     sndAddEmitter(0, sp28, craft->vel, 20.0f, 0.2f, 0, 0x2E, 0x6E, 0x3C);
     Craft_SayOnce((g_GameInfo != 0xF) ? 0x133 : 0x28C, 9);
@@ -594,8 +594,8 @@ void Falcon_Update(FalconVars *arg0, f32 arg1) {
             cv->gunIndex ^= 1;
         }
         temp_a0 = arg0->player;
-        if (hud_target_update(0, arg1, cv->body, cv->inst, ((u8)g_PadStates[temp_a0].buttons) & g_CtrlBindings[temp_a0].secondaryBtn, &sp20, cv->objId) & 0xFF) {
-            hud_target_fire(0, cv->objId, cv->body, cv->inst, cv->secondaryType, cv->gunIndex, sp20);
+        if (hud_target_update(0, arg1, cv->body, F5_PTR_GET(cv->inst, void), ((u8)g_PadStates[temp_a0].buttons) & g_CtrlBindings[temp_a0].secondaryBtn, &sp20, cv->objId) & 0xFF) {
+            hud_target_fire(0, cv->objId, cv->body, F5_PTR_GET(cv->inst, void), cv->secondaryType, cv->gunIndex, sp20);
         }
         temp_a0_2 = arg0->player;
         if (g_PadStates[temp_a0_2].buttons & g_CtrlBindings[temp_a0_2].fireModeBtn) {

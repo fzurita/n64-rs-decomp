@@ -14,7 +14,7 @@ extern F5_PTR_CELL(char) k_speech_bank_paths[];
 extern s32 g_data_drive;
 extern s32 g_GameThreadId;
 extern s32 g_speech_drive_handle;
-extern s32 SpeechRAM;
+extern F5_PTR_CELL(void) SpeechRAM;
 extern s16 g_speech_next_slot;
 extern u8 g_speech_q_head;
 extern u8 g_speech_q_tail;
@@ -72,11 +72,11 @@ u8 Speech_Init(s32 arg0, s32 arg1) {
     if ((arg0 & 0xFF) == 0) {
         s32 h = drive_ring_post_open(g_GameThreadId, 0, g_data_drive, F5_PTR_GET(k_speech_bank_paths[0], char), 1);
         g_speech_drive_handle = h;
-        SpeechRAM = 0;
-        ret = speech_player_set_bank(h, g_GameThreadId);
+        F5_PTR_SET(SpeechRAM, void, NULL);
+        ret = speech_player_set_bank(F5_PTR(void, h), g_GameThreadId);
     } else {
-        s32 h = asset_load_file(F5_PTR_GET(k_speech_bank_paths[arg0 & 0xFF], char));
-        SpeechRAM = h;
+        void *h = asset_load_file(F5_PTR_GET(k_speech_bank_paths[arg0 & 0xFF], char));
+        F5_PTR_SET(SpeechRAM, void, h);
         ret = speech_player_set_bank(h, g_GameThreadId);
     }
     for (i = 0; i < 8; i++) {
@@ -303,8 +303,8 @@ void speech_stop_and_lock(void) {
 
 s32 speech_shutdown(void) {
     speech_player_exit();
-    if (SpeechRAM != 0) {
-        heap_free(SpeechRAM);
+    if (F5_PTR_GET(SpeechRAM, void) != NULL) {
+        heap_free(F5_PTR_GET(SpeechRAM, void));
     } else {
         gsys_UnloadResource(g_GameThreadId, g_speech_drive_handle);
     }
@@ -423,7 +423,13 @@ void Speech_StopAll(void) {
 }
 
 void Speech_StopLast(void) {
+#ifdef PC_PORT
+    /* N64 BE g_speech_next_slot_lo aliases the low byte (+1) of s16 g_speech_next_slot;
+     * on little-endian PC_PORT read the low byte directly from g_speech_next_slot. */
+    u32 idx = (u8)g_speech_next_slot;
+#else
     u32 idx = g_speech_next_slot_lo;
+#endif
     if (g_speech_stream_ids[idx] != -1) {
         if (speech_player_is_playing(g_speech_stream_ids[idx])) {
             speech_player_stop(g_speech_stream_ids[idx]);

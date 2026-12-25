@@ -80,7 +80,13 @@ void Subtitles_Init(void) {
     Font_SetText(g_subtitleWindow, &k_str_subtitle_measure_sample, 0, -0x64, 0xA);
     layer = Font_GetLayer(g_subtitleWindow, 0);
     (*(s32 *)((s8 *)layer + 0x14)) |= 0x20;
+#ifdef PC_PORT
+    /* On N64 big-endian, byte +7 of layer->positions (s16[2] pairs) is the low
+     * byte of glyph[1].y; on little-endian PC hosts, read s16 positions[3]. */
+    F5_PTR_GET(g_subtitle, SubtitleState)->lineHeight = (u8)(F5_PTR_LOAD((s8 *)layer + 0x10, s16)[3]);
+#else
     F5_PTR_GET(g_subtitle, SubtitleState)->lineHeight = (*(u8 *)(F5_PTR_LOAD((s8 *)layer + 0x10, s8) + 7));
+#endif
     if ((Subtitles_LayoutHeight() == 0x154) && (Subtitles_LayoutWidth() == 0x140)) {
         (*(f32 *)((s8 *)layer + 0x28)) = 2.0f;
     }

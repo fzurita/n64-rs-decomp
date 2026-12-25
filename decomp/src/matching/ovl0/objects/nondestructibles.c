@@ -20,7 +20,7 @@ typedef struct {
     f32 f1C, f20, f24;
     Vec3 f28;
     u8 pad34[0x28];
-    s32 f5C;
+    F5_PTR_CELL(void) f5C;
     u8 pad60[0x10];
     s32 f70;
     s32 f74, f78, f7C, f80, f84, f88;
@@ -99,7 +99,7 @@ s32 NonDestructible_Handler_ovl0(ObjNode *arg0, u16 arg1, void *arg2) {
         s1->f28 = s1->f2C = s1->f30 = 0.0f;
         s1->f3C = 0;
         F5_PTR_SET(s1->f34, ActorDef, def);
-        F5_PTR_SET(s1->f0, ModelObj, (ModelObj *)hob_inst_create(def->f5C));
+        F5_PTR_SET(s1->f0, ModelObj, (ModelObj *)hob_inst_create(F5_PTR_GET(def->f5C, void)));
         F5_PTR_GET(s1->f0, ModelObj)->f8 |= 0x20;
         pose_to_mtx34_vec_scale(&F5_PTR_GET(s1->f0, ModelObj)->f28, &s1->f4, &def->f28);
         F5_PTR_SET(arg0->fC, ModelObj, F5_PTR_GET(s1->f0, ModelObj));
@@ -162,7 +162,7 @@ s32 NonDestructible_Handler_ovl0(ObjNode *arg0, u16 arg1, void *arg2) {
         }
         break;
     case MSG_DRAW:
-        s1->f3F = Model_Draw(*(s32 *)arg2, F5_PTR_GET(s1->f0, ModelObj), &s1->f4, s1->f38);
+        s1->f3F = Model_Draw(F5_PTR_LOAD(arg2, void), F5_PTR_GET(s1->f0, ModelObj), &s1->f4, s1->f38);
         if (s1->f3F != 0 && s1->f40 != 0xFF) {
             model_flares_submit(&s1->f40, F5_PTR_GET(s1->f0, ModelObj), arg2);
         }

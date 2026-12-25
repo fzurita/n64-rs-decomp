@@ -85,11 +85,11 @@ s32 Mission_Bonus3_Init(void) {
     g_bonus3_atat_cue_done = 0;
     g_bonus3_win_triggered = 0;
     g_bonus3_music_stage = 0;
-    Script_AddEvent(&Mission_Bonus3_ScheduleAtatCutscene, 0, 0, 2, 3);
-    Script_AddEvent(&Mission_Bonus3_OnAtstWaveCue, 0, 0, 3, 4);
-    Script_AddEvent(&Mission_Bonus3_ScheduleRogueCutscene, 0, 0, 3, 6);
-    Script_AddEvent(&Mission_Bonus3_OnWalkersAdvancingCue, 6, 1, 0, 0);
-    Script_AddEvent(&Mission_Bonus3_OnProbeWaveCue, 0, 0, 4, 4);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Bonus3_ScheduleAtatCutscene), 0, 0, 2, 3);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Bonus3_OnAtstWaveCue), 0, 0, 3, 4);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Bonus3_ScheduleRogueCutscene), 0, 0, 3, 6);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Bonus3_OnWalkersAdvancingCue), 6, 1, 0, 0);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Bonus3_OnProbeWaveCue), 0, 0, 4, 4);
     Script_SayDelayed(0x2BC, 0.0f);
     return 0;
 }

@@ -2593,7 +2593,7 @@ have_marker:
     }
 }
 
-void hud_craft_shield_update(HudData *arg0, s32 arg1, f32 arg2, f32 arg3) {
+void hud_craft_shield_update(HudData *arg0, void *arg1, f32 arg2, f32 arg3) {
     Color4 col;
     RadarArrowTri *tri = &arg0->tri_base;
     Vtx3s *verts = F5_PTR_GET(arg0->verts, Vtx3s);

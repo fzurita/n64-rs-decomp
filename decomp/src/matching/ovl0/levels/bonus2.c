@@ -25,14 +25,14 @@ void Mission_Bonus2_OnFinalRunCue(void);
 
 s32 Mission_Bonus2_Init(void) {
     Script_SetVar70406c(7.5f);
-    Script_AddEvent(&Mission_Bonus2_CutsceneCam01_Say8d_Say13d_Etc, 7, 1, 0, 0);
-    Script_AddEvent(&Mission_Bonus2_OnTrenchEntryCue, 0xF, 1, 0, 0);
-    Script_AddEvent(&Mission_Bonus2_OnVaderPursuitCue, 0x10, 1, 0, 0);
-    Script_AddEvent(&Mission_Bonus2_OnTowersClearedCue, 0x11, 1, 0, 0);
-    Script_AddEvent(&Mission_Bonus2_OnTrenchMidpointCue, 0x15, 1, 0, 0);
-    Script_AddEvent(&Mission_Bonus2_OnWingmenCoverCue, 0x16, 1, 0, 0);
-    Script_AddEvent(&Mission_Bonus2_OnExhaustApproachCue, 0x17, 1, 0, 0);
-    Script_AddEvent(&Mission_Bonus2_OnFinalRunCue, 0x18, 1, 0, 0);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Bonus2_CutsceneCam01_Say8d_Say13d_Etc), 7, 1, 0, 0);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Bonus2_OnTrenchEntryCue), 0xF, 1, 0, 0);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Bonus2_OnVaderPursuitCue), 0x10, 1, 0, 0);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Bonus2_OnTowersClearedCue), 0x11, 1, 0, 0);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Bonus2_OnTrenchMidpointCue), 0x15, 1, 0, 0);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Bonus2_OnWingmenCoverCue), 0x16, 1, 0, 0);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Bonus2_OnExhaustApproachCue), 0x17, 1, 0, 0);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Bonus2_OnFinalRunCue), 0x18, 1, 0, 0);
     return 0;
 }
 

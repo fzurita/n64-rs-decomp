@@ -230,11 +230,13 @@ extern SynthInfoRS msx_synth_info_block;
 extern s32 hwIrqLevel;
 extern s32 global_crit_section_mutex;
 extern s32 global_crit_section_mutex_buf;
-extern s32 (*msx_hw_hooks_freeFn)(s32);
+typedef s32 (*MsxFreeFn)(s32);
+typedef void *(*MsxTransAddrFn)(void *);
+extern F5_FPTR_CELL(MsxFreeFn) msx_hw_hooks_freeFn;
 extern u32 obj_rec_tbl_pp;
 extern SYNTH_INFO_N64 synth_global_info_block;
 extern u8 sndActive;
-extern void *(*msx_hw_hooks_transAddr)(void *);
+extern F5_FPTR_CELL(MsxTransAddrFn) msx_hw_hooks_transAddr;
 extern u32 msx_hw_ai_dma_buf_ptrs[24];
 extern s32 msx_hw_studio_pos;
 extern u32 msx_hw_studio_buf;
@@ -1500,7 +1502,7 @@ void hwAddInput(STUDIO_IN_RS *in) {
 
 void hwRemoveInput(void) {
     if (msx_hw_studio_buf != 0) {
-        msx_hw_hooks_freeFn((s32)msx_hw_studio_buf);
+        F5_FPTR_GET(msx_hw_hooks_freeFn, MsxFreeFn)((s32)msx_hw_studio_buf);
         msx_hw_studio_buf = 0;
     }
 }
@@ -1554,7 +1556,7 @@ void *hwTransAddr(void *arg0) {
     var_a0 = arg0;
     temp_v1 = F5_PTR_ADDR(var_a0) & 0xFF000000;
     if ((temp_v1 != 0x80000000) && (temp_v1 != 0xB0000000)) {
-        var_a0 = msx_hw_hooks_transAddr(var_a0);
+        var_a0 = F5_FPTR_GET(msx_hw_hooks_transAddr, MsxTransAddrFn)(var_a0);
     }
     return var_a0;
 }

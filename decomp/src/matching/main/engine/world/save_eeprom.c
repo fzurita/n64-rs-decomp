@@ -891,16 +891,16 @@ void eeprom_write_save_ctl(void) {
 }
 
 void eeprom_async_request_write(void) {
-    s32 temp_v0;
+    void *temp_v0;
 
     temp_v0 = heap_alloc(0x14, 0);
-    mem_fill_byte_fast(F5_PTR(void, temp_v0), 0, 0x14);
+    mem_fill_byte_fast(temp_v0, 0, 0x14);
     drive_completion_release(g_GameThreadId, g_eeprom_async_task, temp_v0, 0);
 }
 
 void eeprom_async_task_main(s32 *arg0) {
     u8 buf[0x10];
-    s32 msg;
+    void *msg;
     mem_fill_byte_fast(buf, 0, 0x10);
     while (1) {
         msg = drive_sync_wait_result(*arg0);

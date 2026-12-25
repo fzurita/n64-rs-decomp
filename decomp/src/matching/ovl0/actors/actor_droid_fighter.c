@@ -79,15 +79,15 @@ typedef struct {
 } AtAtTurret;
 typedef struct {
     u8 pad0[0x18];
-    s32 child;
+    F5_PTR_CELL(void) child;
 } ModelInstChild;
 typedef struct {
     u8 pad0[0x198];
     u16 myId;
 } AiRecId;
 typedef struct {
-    u8 pad0[0x24]; u8 f24[0xC]; F5_PTR_CELL(ModelInstChild) f30; s32 f34; s32 f38; u8 pad3C[0x18]; f32 f54;
-    u8 pad58[0x15]; s8 f6D; u8 f6E; u8 f6F; s32 f70[2]; s32 f78; s32 f7C;
+    u8 pad0[0x24]; u8 f24[0xC]; F5_PTR_CELL(ModelInstChild) f30; F5_PTR_CELL(void) f34; F5_PTR_CELL(void) f38; u8 pad3C[0x18]; f32 f54;
+    u8 pad58[0x15]; s8 f6D; u8 f6E; u8 f6F; F5_PTR_CELL(void) f70[2]; s32 f78; s32 f7C;
     f32 f80; f32 f84; f32 f88; u8 pad8C[4]; s8 f90; u8 pad91[0x56]; s8 fE7; u8 padE8[8]; f32 fF0; f32 fF4;
 } AtatAnimVars;
 typedef struct {
@@ -268,7 +268,7 @@ typedef struct {
     F5_PTR_CELL(f32) lodDist;    /* 0x04 */
     u16 flags;       /* 0x08 */
     u8 pad0A[0x0E];
-    s32 child;       /* 0x18 */
+    F5_PTR_CELL(void) child;       /* 0x18 */
     u8 pad1C[0x0C];
     AtatMtx34 local;    /* 0x28 */
 } ModelInst;
@@ -304,7 +304,7 @@ typedef struct {
     s8 fallStep;             /* 0x6D */
     s8 foot;                 /* 0x6E */
     u8 clip;                 /* 0x6F */
-    s32 animData[2];         /* 0x70 */
+    F5_PTR_CELL(void) animData[2];         /* 0x70 */
     s32 animObj;             /* 0x78 */
     s32 animHandle;          /* 0x7C */
     f32 phase;               /* 0x80 */
@@ -775,9 +775,9 @@ void Atat_SwitchAnim(AtatAnimVars *arg0) {
     arg0->f84 = 1.0f / temp_f2;
     sndAddEmitter(0, arg0, arg0->f24, 24.0f, 0.8f, 0, 0x5F, 0x7F, 0x7F);
     arg0->f6D = 0;
-    Ai_SaveState(arg0->f38, arg0->f34);
+    Ai_SaveState(F5_PTR_GET(arg0->f38, void), F5_PTR_GET(arg0->f34, void));
     arg0->f84 = 1.0f / (arg0->f84 * arg0->f88);
-    temp_v0 = asys_Create(F5_PTR_GET(arg0->f30, ModelInstChild)->child, arg0->f70[arg0->f6F]);
+    temp_v0 = asys_Create(F5_PTR_GET(F5_PTR_GET(arg0->f30, ModelInstChild)->child, void), F5_PTR_GET(arg0->f70[arg0->f6F], void));
     arg0->f78 = temp_v0;
     arg0->f7C = asys_EnableTrack(temp_v0, 0);
     rate = arg0->f84;
@@ -1128,8 +1128,8 @@ s32 Atat_Handler(Obj *obj, u16 msg, void *data) {
             }
         }
         atat->nextClip = 0;
-        atat->animData[0] = AnimSystem_Load("imp_stuff/atat_walk");
-        atat->animData[1] = AnimSystem_Load("imp_stuff/atat_die");
+        F5_PTR_SET(atat->animData[0], void, AnimSystem_Load("imp_stuff/atat_walk"));
+        F5_PTR_SET(atat->animData[1], void, AnimSystem_Load("imp_stuff/atat_die"));
         if (health > 0 && F5_PTR_GET(atat->l3dParam, AtatActor)->saved >= 0) {
             atat->clip = 0;
             atat->soundPhase = 0.0f;
@@ -1151,7 +1151,7 @@ s32 Atat_Handler(Obj *obj, u16 msg, void *data) {
             ai_clear_target(F5_PTR_GET(atat->ai, void));
             actor_entry_mark_dead(obj);
         }
-        atat->animObj = asys_Create(F5_PTR_GET(atat->inst, ModelInst)->child, atat->animData[atat->clip]);
+        atat->animObj = asys_Create(F5_PTR_GET(F5_PTR_GET(atat->inst, ModelInst)->child, void), F5_PTR_GET(atat->animData[atat->clip], void));
         atat->animHandle = asys_EnableTrack(atat->animObj, 0);
         atat->clipLength = 1.0f / (F5_PTR_GET(atat->l3dParam, AtatActor)->splineSpeed * atat->stride);
         if (atat->state != 4 && !(F5_PTR_GET(atat->l3dParam, AtatActor)->saved & 0x40000000)) {
@@ -1167,8 +1167,8 @@ s32 Atat_Handler(Obj *obj, u16 msg, void *data) {
         return 1;
     }
     case MSG_DESTROY:
-        if (atat->animData[0] != 0) {
-            atat->animData[0] = 0;
+        if (F5_PTR_GET(atat->animData[0], void) != NULL) {
+            F5_PTR_SET(atat->animData[0], void, NULL);
             asys_DisableTrack(atat->animHandle);
             asys_Free(atat->animObj);
         }

@@ -21,8 +21,8 @@ void Mission_Sullust_OnShieldTowerAlert(void);
 s32 Mission_Sullust_Init(void) {
     g_sullust_capacitors_cutscene_done = 0;
     Script_SetVar70406c(7.5f);
-    Script_AddEvent(&Mission_Sullust_OnFirstCapacitorDestroyed, 0, 0, 0x32, 1);
-    Script_AddEvent(&Mission_Sullust_OnShieldTowerAlert, 0, 0, 0x64, 1);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Sullust_OnFirstCapacitorDestroyed), 0, 0, 0x32, 1);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Sullust_OnShieldTowerAlert), 0, 0, 0x64, 1);
     return 0;
 }
 

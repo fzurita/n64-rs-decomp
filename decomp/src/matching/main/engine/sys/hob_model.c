@@ -376,8 +376,14 @@ typedef struct {
     u32 f4;
     union {
         struct {
+#ifdef PC_PORT
+            /* On N64 BE, mat is the high 16 bits of word +8 (offset +8); on PC LE, high 16 bits are at +10. */
+            u16 rest;
+            u16 mat;
+#else
             u16 mat;
             u16 rest;
+#endif
         } parts;
         u32 word;
     } matWord;
@@ -561,9 +567,9 @@ void hob_model_load(char *arg0, void *arg1, u16 arg2, u32 arg3) {
     }
     for (i = 0; i < (s32)omat->numMaterials; i++) {
         if (omat->mat[i].flags & 1) {
-            mat_list[i] = hal_MaterialCreateAuto(&omat->mat[i], &table->tex[omat->mat[i].texture], NULL);
+            mat_list[i] = hal_MaterialCreateAuto(&omat->mat[i], &table->tex[omat->mat[i].texture], 0);
         } else {
-            mat_list[i] = hal_MaterialCreateAuto(&omat->mat[i], NULL, NULL);
+            mat_list[i] = hal_MaterialCreateAuto(&omat->mat[i], NULL, 0);
         }
     }
     heap_free(omat);
@@ -1060,7 +1066,7 @@ ModelDefLookup *hob_model_find_simple(u8 *name) {
     return NULL;
 }
 
-s32 Model_Draw(PartNode **arg0, DrawModelInst *arg1, void *arg2, f32 arg3) {
+s32 Model_Draw(F5_PTR_CELL(PartNode) *arg0, DrawModelInst *arg1, void *arg2, f32 arg3) {
     f32 dist;
     DrawModelDef *def = F5_PTR_GET(arg1->def, DrawModelDef);
     s32 lod = -1;
@@ -1197,13 +1203,13 @@ s32 Model_Draw(PartNode **arg0, DrawModelInst *arg1, void *arg2, f32 arg3) {
         }
 
         {
-            PartNode *head = *arg0;
+            PartNode *head = F5_PTR_GET(*arg0, PartNode);
             F5_PTR_SET(arg1->parts[0].next, PartNode, head);
             if (head != NULL) {
                 F5_PTR_SET(head->prev, PartNode, &arg1->parts[0]);
             }
             F5_PTR_SET(arg1->parts[0].prev, PartNode, NULL);
-            *arg0 = &arg1->parts[0];
+            F5_PTR_SET(*arg0, PartNode, &arg1->parts[0]);
         }
         return 1;
     }
@@ -1743,8 +1749,8 @@ void *hob_inst_find_node_by_name(NodeLookupInst *arg0, u8 *arg1, s32 *arg2) {
     return NULL;
 }
 
-f32 hob_inst_get_bounding_radius(void **arg0) {
-    return (*(f32 *)((s8 *)(*arg0) + (0x34)));
+f32 hob_inst_get_bounding_radius(F5_PTR_CELL(void) *arg0) {
+    return (*(f32 *)((s8 *)F5_PTR_GET(*arg0, void) + (0x34)));
 }
 
 ModelTagEntry *hob_inst_find_tag_by_name(TagModelInst *arg0, u8 *arg1) {
@@ -1767,9 +1773,9 @@ ModelTagEntry *hob_inst_find_tag_by_name(TagModelInst *arg0, u8 *arg1) {
     return NULL;
 }
 
-void Model_SetDrawFlags(void **arg0, void *arg1, s32 arg2, s32 arg3) {
+void Model_SetDrawFlags(F5_PTR_CELL(void) *arg0, void *arg1, s32 arg2, s32 arg3) {
     if (arg0 != NULL) {
-        hob_node_tree_set_flags(F5_PTR_LOAD((s8 *)(*arg0) + (0x10), void), arg2, arg3);
+        hob_node_tree_set_flags(F5_PTR_LOAD((s8 *)F5_PTR_GET(*arg0, void) + (0x10), void), arg2, arg3);
         return;
     }
     hob_mesh_list_set_flags(arg1, arg2, arg3);
@@ -1791,8 +1797,8 @@ void hob_mesh_replace_material(MatHalObj *arg0, u16 arg1, u32 arg2) {
     }
 }
 
-void Particle_UncacheModel(void **arg0) {
-    Particle_UncacheModelNodes(F5_PTR(void, (*(s32 *)((s8 *)(*arg0) + (0x10)))));
+void Particle_UncacheModel(F5_PTR_CELL(void) *arg0) {
+    Particle_UncacheModelNodes(F5_PTR(void, (*(s32 *)((s8 *)F5_PTR_GET(*arg0, void) + (0x10)))));
 }
 
 void Particle_UncacheModelNodes(void *arg0) {
@@ -1836,8 +1842,8 @@ void hob_node_tree_scale_colors(ColorHalNode *arg0, s32 arg1) {
     }
 }
 
-u8 hob_inst_get_hardpoint_count(void **arg0, u8 *arg1, s32 *arg2) {
-    u8 *p = F5_PTR_LOAD((u8 *)(*arg0) + 0x30, u8);
+u8 hob_inst_get_hardpoint_count(F5_PTR_CELL(void) *arg0, u8 *arg1, s32 *arg2) {
+    u8 *p = F5_PTR_LOAD((u8 *)F5_PTR_GET(*arg0, void) + 0x30, u8);
     s32 idx = 0;
 
     while (*p != 0) {
@@ -1862,8 +1868,8 @@ u8 hob_inst_get_hardpoint_count(void **arg0, u8 *arg1, s32 *arg2) {
     return 0;
 }
 
-void *hob_inst_get_hardpoint_local(void **arg0, u8 *arg1, s32 arg2) {
-    u8 *p = F5_PTR_LOAD((u8 *)(*arg0) + 0x30, u8);
+void *hob_inst_get_hardpoint_local(F5_PTR_CELL(void) *arg0, u8 *arg1, s32 arg2) {
+    u8 *p = F5_PTR_LOAD((u8 *)F5_PTR_GET(*arg0, void) + 0x30, u8);
 
     while (*p != 0) {
         s32 i;
@@ -1883,13 +1889,13 @@ void *hob_inst_get_hardpoint_local(void **arg0, u8 *arg1, s32 arg2) {
     return NULL;
 }
 
-s32 hob_hardpoint_iter_begin(void **arg0, void *arg1) {
+s32 hob_hardpoint_iter_begin(F5_PTR_CELL(void) *arg0, void *arg1) {
     void *temp_s0;
 
     F5_PTR_STORE((s8 *)(arg1) + (8), s32, NULL);
     (*(s8 *)(arg1)) = 0;
     (*(s16 *)((s8 *)(arg1) + (6))) = 0;
-    temp_s0 = F5_PTR_LOAD((s8 *)(*arg0) + (0x30), s32);
+    temp_s0 = F5_PTR_LOAD((s8 *)F5_PTR_GET(*arg0, void) + (0x30), s32);
     if (temp_s0 != NULL) {
         if ((*(u8 *)(temp_s0)) != 0) {
             name_table_entry_walk(arg1, temp_s0);

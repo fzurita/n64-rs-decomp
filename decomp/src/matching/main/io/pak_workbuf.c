@@ -86,7 +86,8 @@ extern u8 pad_motor_ramp_tick_all_channels_msgq[];
 extern u8 g_pad_connected_bitmask;
 extern OSContStatus pad_type_entries[];
 extern SaveCfg pak_eeprom_cfg_block;
-extern s32 (*engine_event_cb_pp)(s32);
+typedef s32 (*PakEventCb)(s32);
+extern F5_FPTR_CELL(PakEventCb) engine_event_cb_pp;
 extern F5_PTR_CELL(SaveBuf) g_pak_io_workbuf_ptr;
 
 extern s32 osContStartQuery(void *);
@@ -135,8 +136,8 @@ retry:
                     break;
                 case PAK_PFS_ERR_ID_FATAL: {
                     res = 0;
-                    if (engine_event_cb_pp != NULL) {
-                        res = engine_event_cb_pp(8);
+                    if (F5_FPTR_GET(engine_event_cb_pp, PakEventCb) != NULL) {
+                        res = F5_FPTR_GET(engine_event_cb_pp, PakEventCb)(8);
                     }
                     switch (res) {
                         case PAK_ACTION_RETRY:
@@ -152,15 +153,15 @@ retry:
                 case PAK_PFS_OK:
                     return 0;
                 case PAK_PFS_ERR_DEVICE:
-                    if (engine_event_cb_pp != NULL) {
-                        engine_event_cb_pp(13);
+                    if (F5_FPTR_GET(engine_event_cb_pp, PakEventCb) != NULL) {
+                        F5_FPTR_GET(engine_event_cb_pp, PakEventCb)(13);
                     }
                     return 13;
             }
             {
                 res = 0;
-                if (engine_event_cb_pp != NULL) {
-                    res = engine_event_cb_pp(err);
+                if (F5_FPTR_GET(engine_event_cb_pp, PakEventCb) != NULL) {
+                    res = F5_FPTR_GET(engine_event_cb_pp, PakEventCb)(err);
                 }
                 switch (res) {
                     case PAK_ACTION_ABORT:
@@ -171,15 +172,15 @@ retry:
                 }
             }
         } else {
-            if (engine_event_cb_pp != NULL) {
-                engine_event_cb_pp(12);
+            if (F5_FPTR_GET(engine_event_cb_pp, PakEventCb) != NULL) {
+                F5_FPTR_GET(engine_event_cb_pp, PakEventCb)(12);
             }
             return 12;
         }
     } else {
 no_cont:
-        if (engine_event_cb_pp != NULL) {
-            engine_event_cb_pp(11);
+        if (F5_FPTR_GET(engine_event_cb_pp, PakEventCb) != NULL) {
+            F5_FPTR_GET(engine_event_cb_pp, PakEventCb)(11);
         }
         return 11;
     }
@@ -216,8 +217,8 @@ retry_alloc:
             osRecvMesg(F5_PTR_GET(pak_resp_queue_h_w, void), NULL, 1);
             osContGetQuery(F5_PTR_GET(g_pak_pad_status_ptr, OSContStatus));
             if (F5_PTR_GET(g_pak_pad_status_ptr, OSContStatus)[chan].errno == 8) {
-                if (engine_event_cb_pp != NULL) {
-                    engine_event_cb_pp(11);
+                if (F5_FPTR_GET(engine_event_cb_pp, PakEventCb) != NULL) {
+                    F5_FPTR_GET(engine_event_cb_pp, PakEventCb)(11);
                 }
                 return 11;
             }
@@ -241,8 +242,8 @@ retry_alloc:
     }
     if (err != 0) {
         res = 0;
-        if (engine_event_cb_pp != NULL) {
-            res = engine_event_cb_pp(err);
+        if (F5_FPTR_GET(engine_event_cb_pp, PakEventCb) != NULL) {
+            res = F5_FPTR_GET(engine_event_cb_pp, PakEventCb)(err);
         }
         switch (err) {
             case PAK_SAVE_ERR_NO_PAK:
@@ -255,8 +256,8 @@ retry_alloc:
                 if (res != 0) {
                     if (osPfsDeleteFile(&pak_pfs_entries[chan], pak_eeprom_cfg_block.companyCode, pak_eeprom_cfg_block.gameCode, pak_eeprom_cfg_block.gameName, extName) != 0) {
                         err = 5;
-                        if (engine_event_cb_pp != NULL) {
-                            engine_event_cb_pp(err);
+                        if (F5_FPTR_GET(engine_event_cb_pp, PakEventCb) != NULL) {
+                            F5_FPTR_GET(engine_event_cb_pp, PakEventCb)(err);
                         }
                         goto ret_err;
                     }
@@ -279,8 +280,8 @@ retry_alloc:
         buf->dataCrc = adler32(adler32(0, NULL, 0), buf->data, pak_eeprom_cfg_block.dataSize);
         if (osPfsReadWriteFile(&pak_pfs_entries[chan], fileNo, 1, 0, allocSize, F5_PTR_GET(g_pak_io_workbuf_ptr, SaveBuf)) != 0) {
             err = 5;
-            if (engine_event_cb_pp != NULL) {
-                res = engine_event_cb_pp(err);
+            if (F5_FPTR_GET(engine_event_cb_pp, PakEventCb) != NULL) {
+                res = F5_FPTR_GET(engine_event_cb_pp, PakEventCb)(err);
             } else {
                 res = 0;
             }
@@ -346,8 +347,8 @@ retry:
     }
     if (osPfsReadWriteFile(&pak_pfs_entries[chan], fileNo, 0, 0, readSize, F5_PTR_GET(g_pak_io_workbuf_ptr, SaveBuf)) != 0) {
         findErr = 4;
-        if (engine_event_cb_pp != NULL) {
-            res = engine_event_cb_pp(4);
+        if (F5_FPTR_GET(engine_event_cb_pp, PakEventCb) != NULL) {
+            res = F5_FPTR_GET(engine_event_cb_pp, PakEventCb)(4);
         } else {
             res = 0;
         }
@@ -404,7 +405,7 @@ s32 pak_workbuf_eeprom_format_verify(SaveCfg *cfg, s32 (*cb)(s32)) {
     s32 err;
     s32 res;
 
-    engine_event_cb_pp = cb;
+    F5_FPTR_SET(engine_event_cb_pp, PakEventCb, cb);
     memcpy(&pak_eeprom_cfg_block, cfg, 0x20);
     g_pak_workbuf_initialized = 1;
     F5_PTR_SET(pak_resp_queue_h_w, void, pad_motor_ramp_tick_all_channels_msgq);
@@ -418,8 +419,8 @@ s32 pak_workbuf_eeprom_format_verify(SaveCfg *cfg, s32 (*cb)(s32)) {
     event_gate_reset_start_thread();
     if (pak_eeprom_cfg_block.eepromSize != 0) {
         if (g_pak_eeprom_present == 0) {
-            if (engine_event_cb_pp != NULL) {
-                engine_event_cb_pp(8);
+            if (F5_FPTR_GET(engine_event_cb_pp, PakEventCb) != NULL) {
+                F5_FPTR_GET(engine_event_cb_pp, PakEventCb)(8);
             }
             return 0;
         }
@@ -438,8 +439,8 @@ s32 pak_workbuf_eeprom_format_verify(SaveCfg *cfg, s32 (*cb)(s32)) {
             event_gate_reset_start_thread();
             if (err != 0) {
                 res = 0;
-                if (engine_event_cb_pp != NULL) {
-                    res = engine_event_cb_pp(9);
+                if (F5_FPTR_GET(engine_event_cb_pp, PakEventCb) != NULL) {
+                    res = F5_FPTR_GET(engine_event_cb_pp, PakEventCb)(9);
                 }
                 if (res == 1) {
                     goto retry_read;
@@ -450,8 +451,8 @@ s32 pak_workbuf_eeprom_format_verify(SaveCfg *cfg, s32 (*cb)(s32)) {
             }
             if (bcmp(&hdr, &pak_workbuf_eeprom_format_flag, 0x20) != 0) {
                 res = 0;
-                if (engine_event_cb_pp != NULL) {
-                    res = engine_event_cb_pp(8);
+                if (F5_FPTR_GET(engine_event_cb_pp, PakEventCb) != NULL) {
+                    res = F5_FPTR_GET(engine_event_cb_pp, PakEventCb)(8);
                 }
                 if (res == 1) {
                     goto retry_read;
@@ -462,8 +463,8 @@ s32 pak_workbuf_eeprom_format_verify(SaveCfg *cfg, s32 (*cb)(s32)) {
                     s32 (*fn)(s32);
                     if (pak_eeprom_cfg_block.eepromSize < pak_eeprom_cfg_block.numSlots * g_pak_eeprom_entry_stride + 0x20) {
                         { u32 ee = pak_eeprom_cfg_block.eepromSize; if ((ee << 1) & 1U) { if (ee & 2U) err = 1; else err = 2; } }
-                        if (engine_event_cb_pp != NULL) {
-                            engine_event_cb_pp(2);
+                        if (F5_FPTR_GET(engine_event_cb_pp, PakEventCb) != NULL) {
+                            F5_FPTR_GET(engine_event_cb_pp, PakEventCb)(2);
                         }
                         return 0;
                     }
@@ -478,7 +479,7 @@ s32 pak_workbuf_eeprom_format_verify(SaveCfg *cfg, s32 (*cb)(s32)) {
                     event_gate_idle_stop_thread();
                     if (osEepromLongWrite(F5_PTR_GET(pak_resp_queue_h_w, void), 0, buf, pak_eeprom_cfg_block.eepromSize) != 0) {
                         event_gate_reset_start_thread();
-                        fn = engine_event_cb_pp;
+                        fn = F5_FPTR_GET(engine_event_cb_pp, PakEventCb);
                         if (fn != NULL) {
                             goto call_cb9;
                         }
@@ -490,7 +491,7 @@ s32 pak_workbuf_eeprom_format_verify(SaveCfg *cfg, s32 (*cb)(s32)) {
                         event_gate_reset_start_thread();
                         if (err2 != 0) {
                             res = 0;
-                            fn = engine_event_cb_pp;
+                            fn = F5_FPTR_GET(engine_event_cb_pp, PakEventCb);
                             if (fn != NULL) {
                             call_cb9:
                                 res = fn(9);
@@ -522,7 +523,7 @@ s32 pak_workbuf_free(void) {
 }
 
 void set_engine_event_callback(s32 (*arg0)(s32)) {
-    engine_event_cb_pp = arg0;
+    F5_FPTR_SET(engine_event_cb_pp, PakEventCb, arg0);
 }
 
 s32 pak_workbuf_write_gated_dispatch(s32 dev, u32 chan, s32 slot, void *hdr, void *data, s32 size) {

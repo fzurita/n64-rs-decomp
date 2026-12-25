@@ -18,7 +18,7 @@ extern s32 g_timer_thread_mq;
 extern void *heap_alloc(s32, s32);
 extern void osCreateMesgQueue(void *, void *, s32);
 extern void osCreateThread(void *, s32, void (*)(void *), void *, void *, s32);
-extern int osSetTimer(void *, u64, u64, void *, s32);
+extern int osSetTimer(void *, u64, u64, void *, void *);
 extern void osStartThread(void *);
 extern s32 osRecvMesg(void *, void *, s32);
 extern void osYieldThread(void);

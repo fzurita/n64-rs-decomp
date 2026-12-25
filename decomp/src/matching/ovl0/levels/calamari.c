@@ -34,16 +34,16 @@ s32 Mission_Calamari_Init(void) {
     g_calamari_cleanup_cue_said = 0;
     g_calamari_music_state = 0;
     g_calamari_music_timer = 0.0f;
-    Script_AddEvent(&Mission_Calamari_OnDevastator1Destroyed, 0, 0, 2, 1);
-    Script_AddEvent(&Mission_Calamari_OnDevastator2Destroyed, 0, 0, 2, 2);
-    Script_AddEvent(&Mission_Calamari_OnTieDroidsCleared, 0, 0, 3, 5);
-    Script_AddEvent(&Mission_Calamari_OnShieldDropCue, 0x12, 1, 0, 0);
-    Script_AddEvent(&Mission_Calamari_OnCityLoss8, 0, 0, 1, 8);
-    Script_AddEvent(&Mission_Calamari_OnCityLoss5, 0, 0, 1, 5);
-    Script_AddEvent(&Mission_Calamari_OnCityLoss2, 0, 0, 1, 2);
-    Script_AddEvent(&Mission_Calamari_ResetMusicTimer, 0, 0, 0x78, 1);
-    Script_AddEvent(&Mission_Calamari_ResetMusicTimer, 0, 0, 0x79, 1);
-    Script_AddEvent(&Mission_Calamari_ResetMusicTimer, 0, 0, 0x7A, 1);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Calamari_OnDevastator1Destroyed), 0, 0, 2, 1);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Calamari_OnDevastator2Destroyed), 0, 0, 2, 2);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Calamari_OnTieDroidsCleared), 0, 0, 3, 5);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Calamari_OnShieldDropCue), 0x12, 1, 0, 0);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Calamari_OnCityLoss8), 0, 0, 1, 8);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Calamari_OnCityLoss5), 0, 0, 1, 5);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Calamari_OnCityLoss2), 0, 0, 1, 2);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Calamari_ResetMusicTimer), 0, 0, 0x78, 1);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Calamari_ResetMusicTimer), 0, 0, 0x79, 1);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Calamari_ResetMusicTimer), 0, 0, 0x7A, 1);
     return 0;
 }
 

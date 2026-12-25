@@ -4,7 +4,8 @@
 
 extern s16 sndSintab[1024];
 extern s32 last_rnd;
-extern void (*global_alloc_fptr_w)(void *, s32);
+typedef void (*SalAllocCb)(void *, s32);
+extern F5_FPTR_CELL(SalAllocCb) global_alloc_fptr_w;
 typedef void (*SalVoidCb)(void);
 extern F5_FPTR_CELL(SalVoidCb) msx_hw_hooks_freeFn;
 
@@ -41,7 +42,7 @@ s32 sndRand(void) {
 }
 
 void salMalloc(void *p) {
-    global_alloc_fptr_w(p, 0);
+    F5_FPTR_GET(global_alloc_fptr_w, SalAllocCb)(p, 0);
 }
 
 void salFree(void) {

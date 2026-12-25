@@ -24,7 +24,7 @@ typedef struct {
 } TriggerActor;
 typedef struct {
     u8 pad[0x3C];
-    TriggerActor **zones;
+    F5_PTR_CELL(F5Ptr32) zones;
 } LevelActors;
 typedef struct {
     u8 pad0[0x34];
@@ -63,10 +63,10 @@ s32 L3d_CheckZone(ObjBody *body, f32 dt, u16 *zones) {
         f32 px = body->frame.pos.x + body->vel.x * dt;
         f32 py = body->frame.pos.y + body->vel.y * dt;
         f32 pz = body->frame.pos.z + body->vel.z * dt;
-        TriggerActor **arr = F5_PTR_GET(g_TrigGrid, LevelActors)->zones;
+        F5Ptr32 *arr = F5_PTR_GET(F5_PTR_GET(g_TrigGrid, LevelActors)->zones, F5Ptr32);
         while (*p != 0xFFFF) {
             u16 v = *p;
-            TriggerActor *zone = arr[v & 0xFFF];
+            TriggerActor *zone = F5_PTR(TriggerActor, arr[v & 0xFFF]);
             f32 dist2;
             f32 rad, rad2;
             if (v & 0x4000) {
@@ -113,7 +113,7 @@ s32 L3d_CheckZone(ObjBody *body, f32 dt, u16 *zones) {
     do { return 0; } while (0);
 }
 
-void L3d_LinkZones(Rec **recs, s32 count) {
+void L3d_LinkZones(F5_PTR_CELL(Rec) *recs, s32 count) {
     u16 *ply_list;
     Rec *rec;
     u8 *p;
@@ -128,7 +128,7 @@ void L3d_LinkZones(Rec **recs, s32 count) {
     ply_list[0] = 0xFFFF;
 
     while (count > 0) {
-        rec = *recs;
+        rec = F5_PTR_GET(*recs, Rec);
         flag = 0;
         switch (rec->type) {
             case ACTORTYPE_TRIGGER:

@@ -67,7 +67,7 @@ typedef struct {
 typedef struct {
     u8 pad0[0x24];
     f32 vel[3];
-    s32 model;
+    F5_PTR_CELL(void) model;
     F5_PTR_CELL(void) cfg;
     F5_PTR_CELL(void) ai;
     u8 pad3C[0x5C - 0x3C];
@@ -121,7 +121,7 @@ typedef struct {
     u8 kind;
 } ShipObj;
 typedef struct {
-    s32 f0;
+    F5_PTR_CELL(void) f0;
     s32 f4;
     s32 f8;
 } DrawArg;
@@ -411,18 +411,18 @@ s32 Shuttle_AimGun_A(ShuttleAimWrap *arg0, s32 arg1) {
     }
     if (obj->barrel == 0) {
         if (arg1 == 0) {
-            hob_inst_get_hardpoint(obj->model, "a_c", 0, &mat, 0, 0);
+            hob_inst_get_hardpoint(F5_PTR_GET(obj->model, void), "a_c", 0, &mat, 0, 0);
             ai_set_weapon_sub_delay(F5_PTR_GET(obj->ai, void), 1.0f / 6.0f, 0);
         } else {
-            hob_inst_get_hardpoint(obj->model, "a_c", 1, &mat, 0, 0);
+            hob_inst_get_hardpoint(F5_PTR_GET(obj->model, void), "a_c", 1, &mat, 0, 0);
             obj->barrel ^= 1;
         }
     } else {
         if (arg1 == 0) {
-            hob_inst_get_hardpoint(obj->model, "b_d", 0, &mat, 0, 0);
+            hob_inst_get_hardpoint(F5_PTR_GET(obj->model, void), "b_d", 0, &mat, 0, 0);
             ai_set_weapon_sub_delay(F5_PTR_GET(obj->ai, void), 1.0f / 6.0f, 0);
         } else {
-            hob_inst_get_hardpoint(obj->model, "b_d", 1, &mat, 0, 0);
+            hob_inst_get_hardpoint(F5_PTR_GET(obj->model, void), "b_d", 1, &mat, 0, 0);
             obj->barrel ^= 1;
         }
     }
@@ -449,18 +449,18 @@ s32 Shuttle_AimGun_B(ShuttleAimWrap *arg0, s32 arg1) {
     }
     if (obj->barrel == 0) {
         if (arg1 == 0) {
-            hob_inst_get_hardpoint(obj->model, "a_b", 0, &mat, 0, 0);
+            hob_inst_get_hardpoint(F5_PTR_GET(obj->model, void), "a_b", 0, &mat, 0, 0);
             ai_set_weapon_sub_delay(F5_PTR_GET(obj->ai, void), 1.0f / 6.0f, 0);
         } else {
-            hob_inst_get_hardpoint(obj->model, "a_b", 1, &mat, 0, 0);
+            hob_inst_get_hardpoint(F5_PTR_GET(obj->model, void), "a_b", 1, &mat, 0, 0);
             obj->barrel ^= 1;
         }
     } else {
         if (arg1 == 0) {
-            hob_inst_get_hardpoint(obj->model, "c_d", 0, &mat, 0, 0);
+            hob_inst_get_hardpoint(F5_PTR_GET(obj->model, void), "c_d", 0, &mat, 0, 0);
             ai_set_weapon_sub_delay(F5_PTR_GET(obj->ai, void), 1.0f / 6.0f, 0);
         } else {
-            hob_inst_get_hardpoint(obj->model, "c_d", 1, &mat, 0, 0);
+            hob_inst_get_hardpoint(F5_PTR_GET(obj->model, void), "c_d", 1, &mat, 0, 0);
             obj->barrel ^= 1;
         }
     }
@@ -491,7 +491,7 @@ s32 Shuttle_AimGun_C(ShuttleAimWrap *arg0) {
     if (obj->wingAngle < 70.0f) {
         return 0;
     }
-    hob_inst_get_hardpoint(obj->model, "scnd", obj->barrel, &mat, 0, 0);
+    hob_inst_get_hardpoint(F5_PTR_GET(obj->model, void), "scnd", obj->barrel, &mat, 0, 0);
     obj->barrel ^= 1;
     val = *F5_PTR(f32, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(obj->cfg, void)) + 0x100);
     if (val != 0.0f) {
@@ -899,7 +899,7 @@ s32 Shuttle_Handler(ShuttleGameObj *arg0, u16 arg1, void *arg2) {
             node_mtx_end(m, info);
         }
         pose_to_mtx34_scaled(&F5_PTR_GET(shuttle->inst, ModelInst)->mat, shuttle, shuttle->scale);
-        if (Model_Draw(args->f0, F5_PTR_GET(shuttle->inst, ModelInst), shuttle, shuttle->radius) != 0 && shuttle->glows != 0xFF) {
+        if (Model_Draw(F5_PTR_GET(args->f0, void), F5_PTR_GET(shuttle->inst, ModelInst), shuttle, shuttle->radius) != 0 && shuttle->glows != 0xFF) {
             model_flares_submit(&shuttle->glows, F5_PTR_GET(shuttle->inst, ModelInst), args);
         }
         if (shuttle->engineOn == 1) {

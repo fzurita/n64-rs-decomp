@@ -122,10 +122,10 @@ s32 Mission_Kessel1_Init(void) {
     g_kessel1_train_music_active = 0;
     g_kessel1_train_music_enabled = 0;
     g_kessel1_train_music_timer = 0.0f;
-    Script_AddEvent(&Mission_Kessel1_OnTrainCheckpoint1, 0xA, 1, 0, 0);
-    Script_AddEvent(&Mission_Kessel1_OnTrainCheckpoint2, 0xC, 1, 0, 0);
-    Script_AddEvent(&Mission_Kessel1_OnTrainCheckpoint3, 0xE, 1, 0, 0);
-    Script_AddEvent(&Mission_Kessel1_Say26c_Say15c, 0, 0, 5, 2);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Kessel1_OnTrainCheckpoint1), 0xA, 1, 0, 0);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Kessel1_OnTrainCheckpoint2), 0xC, 1, 0, 0);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Kessel1_OnTrainCheckpoint3), 0xE, 1, 0, 0);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Kessel1_Say26c_Say15c), 0, 0, 5, 2);
     Script_SetObjectiveBit(1, 1);
     Mission_Kessel1_ResetTrainMusicState();
     return 0;

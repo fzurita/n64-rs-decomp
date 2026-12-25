@@ -774,7 +774,7 @@ s32 NonDestructible_Handler(GameObj *arg0, u16 arg1, void *arg2) {
         }
         return 1;
     case MSG_DRAW:
-        if (Model_Draw(*(s32 *)arg2, F5_PTR_GET(vars->inst, ModelInst), &vars->pos, vars->cullRadius) != 0 && vars->anim[0] != 0xFF) {
+        if (Model_Draw(F5_PTR_LOAD(arg2, void), F5_PTR_GET(vars->inst, ModelInst), &vars->pos, vars->cullRadius) != 0 && vars->anim[0] != 0xFF) {
             model_flares_submit(vars->anim, F5_PTR_GET(vars->inst, ModelInst), arg2);
         }
         return 1;

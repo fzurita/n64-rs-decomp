@@ -46,8 +46,15 @@ typedef struct JpegComp {
     union {
         s32 width;
         struct {
+#ifdef PC_PORT
+            /* N64 is big-endian so the low 16 bits of s32 width sit at +2;
+             * on little-endian PC_PORT swap u16w fields so stride accesses low 16 bits. */
+            u16 stride;
+            u16 hi;
+#else
             u16 hi;
             u16 stride;
+#endif
         } u16w;
     } w;
     s32 height;
@@ -75,8 +82,15 @@ typedef struct JpegDec {
     union {
         s32 allocFlags;
         struct {
+#ifdef PC_PORT
+            /* N64 is big-endian so the low 16 bits of s32 allocFlags sit at +2;
+             * on little-endian PC_PORT swap u16f fields so memFlags accesses low 16 bits. */
+            u16 memFlags;
+            u16 hi;
+#else
             u16 hi;
             u16 memFlags;
+#endif
         } u16f;
     } mem;
     s16 bias[3];
@@ -1180,7 +1194,9 @@ s32 jpeg_decode_tile(JpegDec *d, u8 *out) {
                         r = lutR[yy + F5_PTR_GET(d->crToR, s32)[cr]];
                         g = lutG[yy + ((F5_PTR_GET(d->cbToG, s32)[cb] + F5_PTR_GET(d->crToG, s32)[cr]) >> 16)];
                         b = lutB[yy + F5_PTR_GET(d->cbToB, s32)[cb]];
-                        ((u16 *)out)[idx++] = b | (g << 5) | (r << 10);
+                        /* N64 writes BE u16; coldtbl_tex reads b0=src[0], b1=src[1]
+                         * expecting big-endian byte order, so byte-swap on PC_PORT. */
+                        ((u16 *)out)[idx++] = F5_BE16(b | (g << 5) | (r << 10));
                     }
                 }
             } else {
@@ -1195,7 +1211,9 @@ s32 jpeg_decode_tile(JpegDec *d, u8 *out) {
                         r = lutR[yy + F5_PTR_GET(d->crToR, s32)[cr]];
                         g = lutG[yy + ((F5_PTR_GET(d->cbToG, s32)[cb] + F5_PTR_GET(d->crToG, s32)[cr]) >> 16)];
                         b = lutB[yy + F5_PTR_GET(d->cbToB, s32)[cb]];
-                        ((u16 *)out)[idx++] = b | (g << 5) | (r << 10);
+                        /* N64 writes BE u16; coldtbl_tex reads b0=src[0], b1=src[1]
+                         * expecting big-endian byte order, so byte-swap on PC_PORT. */
+                        ((u16 *)out)[idx++] = F5_BE16(b | (g << 5) | (r << 10));
                     }
                 }
             }
@@ -1243,7 +1261,7 @@ s32 jpeg_decode_tile(JpegDec *d, u8 *out) {
                     r = lutR[d->dither[dIdx].r + r];
                     g = lutG[d->dither[dIdx].g + g];
                     b = lutB[d->dither[dIdx].b + b];
-                    ((u16 *)out)[idx++] = (b >> 3) | ((g >> 3) << 5) | ((r >> 3) << 10);
+                    ((u16 *)out)[idx++] = F5_BE16((b >> 3) | ((g >> 3) << 5) | ((r >> 3) << 10));
                     er = r & 7;
                     eg = g & 7;
                     eb = b & 7;

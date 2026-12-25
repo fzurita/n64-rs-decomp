@@ -2,7 +2,8 @@
 #include "types.h"
 
 typedef struct {
-    u32 flags;
+    u16 flags;
+    u16 pad02;
     f32 scaleU;
     f32 scaleV;
     u32 texHandle;
@@ -349,8 +350,8 @@ typedef struct {
     s16 width;
     s16 height;
     u8 mipCount;
-    u8 pad_2d[2];
-    u8 flags;
+    u8 pad_2d;
+    u16 flags;
     s32 pad_30;
 } HalGlowTexInfo;
 typedef struct {
@@ -454,7 +455,8 @@ extern u8 g_font_layout_flags;
 extern s16 g_font_wrap_width;
 extern s16 g_font_align_width;
 extern F5_PTR_CELL(Font) g_Fonts[];
-extern s16 (*g_FontLineOffsetFn)(s16);
+typedef s16 (*FontLineOffsetCb)(s16);
+extern F5_FPTR_CELL(FontLineOffsetCb) g_FontLineOffsetFn;
 
 extern void *heap_alloc(u32, u16);
 extern void heap_free(void *);
@@ -500,7 +502,7 @@ static inline void build_char_map(u8 font_id) {
 void Font_Load(void *pool, u16 font_id, u16 num_layers, u16 maxChars) {
     char name[64];
     u8 mipmap_level = 0;
-    HalMaterial mat = { 0x00010000, 1.0f, 1.0f, 0, 0, "___" };
+    HalMaterial mat = { 1, 0, 1.0f, 1.0f, 0, 0, "___" };
 #ifdef PC_PORT
     HalTexInfo tex = { { 0 }, 0, 0, 0, 1, 0, 4, { 0, 0, 0, 0 } };
 #else
@@ -998,7 +1000,7 @@ void FontGlow_Start(TextBox *arg0, s32 arg1, u8 arg2) {
         F5_PTR_SET(layer->positions, void, tmp);
     }
     F5_PTR_SET(layer->tiles, void, F5_PTR_GET(font->materialPool, u8) + font->maxChars * layer_id * 2);
-    Font_Layout(font_id, layer, font->maxChars, arg1, x, y);
+    Font_Layout(font_id, layer, font->maxChars, F5_PTR(u8, arg1), x, y);
     if (font->pool != 0) {
         LayerPool_SetVisible(F5_PTR(void, font->pool), F5_PTR_GET(font->layers[layer_id], FontStartLayer), layer->cols != 0);
     }
@@ -1190,9 +1192,11 @@ done:
 GlowLayer *FontGlow_CreateGlowLayer(s16 xsize, s16 ysize) {
     HalMaterialDef mat = { 1, 0, 1.0f, 1.0f, 0, 0, "ZA_fnt" };
 #ifdef PC_PORT
-    HalGlowTexInfo tex_info = { { 0 }, 0, 0, 0, 1, { 0, 0 }, 5, 0 };
+    /* N64 uses 32-bit char* directly in static aggregate; on 64-bit PC_PORT
+     * zero-init F5Ptr32 slot and populate via F5_PTR_SET below. */
+    HalGlowTexInfo tex_info = { { 0 }, 0, 0, 0, 1, 0, 5, 0 };
 #else
-    HalGlowTexInfo tex_info = { { NULL }, "ZA_fnt", 0, 0, 1, { 0, 0 }, 5, 0 };
+    HalGlowTexInfo tex_info = { { NULL }, "ZA_fnt", 0, 0, 1, 0, 5, 0 };
 #endif
     GlowLayer *b;
 #ifdef PC_PORT
@@ -1314,7 +1318,7 @@ void Font_SetLayoutMode(u8 arg0, u16 arg1, s16 arg2) {
 }
 
 void Font_SetLineOffsetFn(void *arg0) {
-    g_FontLineOffsetFn = (s16 (*)(s16))arg0;
+    F5_FPTR_SET(g_FontLineOffsetFn, FontLineOffsetCb, (FontLineOffsetCb)arg0);
 }
 
 void Font_SetLayerColour(u32 arg0, u16 arg1, u8 *arg2) {
@@ -1431,7 +1435,7 @@ void Font_UseSolidMaterials(u32 arg0, u8 arg1) {
 s16 Font_GetLineOffset(s16 arg0) {
     s16 res;
     if (g_font_layout_flags & 8) {
-        res = g_FontLineOffsetFn(arg0);
+        res = F5_FPTR_GET(g_FontLineOffsetFn, FontLineOffsetCb)(arg0);
     } else {
         res = 0;
     }

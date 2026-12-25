@@ -59,7 +59,7 @@ typedef struct {
     u8 pad0[0x10];
     Vec3 pos;
 } ViewportCam;
-typedef struct { s32 f0; ViewportCam *cam; } Vp8;
+typedef struct { s32 f0; F5_PTR_CELL(ViewportCam) cam; } Vp8;
 typedef struct {
     Vec3f pos;
     u8 padC[0x30 - 0xC];
@@ -297,7 +297,7 @@ void TowCable_Update(Vec3f *hook, LegFrame *legs, f32 dt) {
     }
 }
 
-void TowCable_Draw(s32 *arg0) {
+void TowCable_Draw(F5_PTR_CELL(void) *arg0) {
     TowCable *tc = &g_TowCable;
     s32 i;
     if (tc->state == 0) {
@@ -314,9 +314,9 @@ void TowCable_Draw(s32 *arg0) {
             Vec3 d;
             Vec3 p;
             f32 scale;
-            d.x = link->pos.x - g_Viewports.cam->pos.x;
-            d.y = link->pos.y - g_Viewports.cam->pos.y;
-            d.z = link->pos.z - g_Viewports.cam->pos.z;
+            d.x = link->pos.x - F5_PTR_GET(g_Viewports.cam, ViewportCam)->pos.x;
+            d.y = link->pos.y - F5_PTR_GET(g_Viewports.cam, ViewportCam)->pos.y;
+            d.z = link->pos.z - F5_PTR_GET(g_Viewports.cam, ViewportCam)->pos.z;
             scale = (vec3_length(&d) - 1.2f) * 6.2f;
             if (scale < 1.0f) {
                 scale = 1.0f;
@@ -328,7 +328,7 @@ void TowCable_Draw(s32 *arg0) {
             p.z = link->pos.z + link->mat.m[8] * 0.165f;
             hal_MtxSetScale(&mat, scale, scale, 1.0f);
             hal_MtxMul(&link->mat, &mat, link->modelMtx);
-            Model_Draw(*arg0, link->modelInst, &p, 0.33f);
+            Model_Draw(F5_PTR_GET(*arg0, void), link->modelInst, &p, 0.33f);
         }
     }
 }
@@ -398,7 +398,7 @@ s32 TowCable_CheckWrap(Vec3f *pos, u8 *state, Corner *corners, f32 max_dist, u8 
 }
 
 void TowCable_Create(void) {
-    s32 model;
+    void *model;
     u32 i;
     F5_PTR_SET(g_TowCableSegments, TowSegment, heap_alloc(0x3A20, 0));
     hob_model_load(s_ro_tow_cable, 0, 0, 0);

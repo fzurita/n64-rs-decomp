@@ -70,24 +70,24 @@ s32 Mission_Kessel2_Init(void) {
     g_kessel2_shuttle_hp2_warned = 0;
     g_kessel2_loss_count = 0;
     Script_SetVar70406c(7.5f);
-    Script_AddEvent(&Mission_Kessel2_OnShieldGenDestroyed, 0, 0, 1, 1);
-    Script_AddEvent(&Mission_Kessel2_OnPrisonArrival, 0, 0, 2, 1);
-    Script_AddEvent(&Mission_Kessel2_ScheduleGenCutscene, 0, 0, 3, 1);
-    Script_AddEvent(&Mission_Kessel2_ScheduleBonusCheck, 0, 0, 4, 1);
-    Script_AddEvent(&Mission_Kessel2_OnPrisonBlock1Freed, 7, 1, 0, 0);
-    Script_AddEvent(&Mission_Kessel2_OnPrisonBlock2Freed, 8, 1, 0, 0);
-    Script_AddEvent(&Mission_Kessel2_OnPrisonBlock3Freed, 9, 1, 0, 0);
-    Script_AddEvent(&Mission_Kessel2_OnEvacLaunchCue, 0xA, 1, 0, 0);
-    Script_AddEvent(&Mission_Kessel2_OnEvacEscaped, 0xB, 1, 0, 0);
-    Script_AddEvent(&Mission_Kessel2_OnShuttleUnderAttack, 0, 0, 8, 1);
-    Script_AddEvent(&Mission_Kessel2_OnWave1Alert, 0, 0, 7, 3);
-    Script_AddEvent(&Mission_Kessel2_Wave1Start, 0, 0, 7, 3);
-    Script_AddEvent(&Mission_Kessel2_Wave2Start, 0, 0, 0x20, 1);
-    Script_AddEvent(&Mission_Kessel2_Wave3Start, 0, 0, 0xB, 3);
-    Script_AddEvent(&Mission_Kessel2_Wave4Start, 0, 0, 0xE, 3);
-    Script_AddEvent(&Mission_Kessel2_OnShuttleClearCue, 0x23, 1, 0, 0);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Kessel2_OnShieldGenDestroyed), 0, 0, 1, 1);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Kessel2_OnPrisonArrival), 0, 0, 2, 1);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Kessel2_ScheduleGenCutscene), 0, 0, 3, 1);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Kessel2_ScheduleBonusCheck), 0, 0, 4, 1);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Kessel2_OnPrisonBlock1Freed), 7, 1, 0, 0);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Kessel2_OnPrisonBlock2Freed), 8, 1, 0, 0);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Kessel2_OnPrisonBlock3Freed), 9, 1, 0, 0);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Kessel2_OnEvacLaunchCue), 0xA, 1, 0, 0);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Kessel2_OnEvacEscaped), 0xB, 1, 0, 0);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Kessel2_OnShuttleUnderAttack), 0, 0, 8, 1);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Kessel2_OnWave1Alert), 0, 0, 7, 3);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Kessel2_Wave1Start), 0, 0, 7, 3);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Kessel2_Wave2Start), 0, 0, 0x20, 1);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Kessel2_Wave3Start), 0, 0, 0xB, 3);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Kessel2_Wave4Start), 0, 0, 0xE, 3);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Kessel2_OnShuttleClearCue), 0x23, 1, 0, 0);
     Script_SetObjectiveBit(1, 2);
-    Script_AddEvent(&Mission_Kessel2_OnBonusTriggerFlag, 2, 1, 0, 0);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Kessel2_OnBonusTriggerFlag), 2, 1, 0, 0);
     return 0;
 }
 
@@ -101,15 +101,15 @@ s32 Mission_Kessel2_Update(void) {
         Script_WinMission();
         Script_SetBonusBit(1);
     }
-    if ((Script_GetActorAiValue("Evac_Shuttle") < 35.0f) && (g_kessel2_shuttle_hp35_warned == 0)) {
+    if ((Script_GetActorAiValue(F5_PTR_ADDR("Evac_Shuttle")) < 35.0f) && (g_kessel2_shuttle_hp35_warned == 0)) {
         g_kessel2_shuttle_hp35_warned = 1;
         Script_SayDelayed(0xB, 0);
     }
-    if ((Script_GetActorAiValue("Evac_Shuttle") < 15.0f) && (g_kessel2_shuttle_hp15_warned == 0)) {
+    if ((Script_GetActorAiValue(F5_PTR_ADDR("Evac_Shuttle")) < 15.0f) && (g_kessel2_shuttle_hp15_warned == 0)) {
         g_kessel2_shuttle_hp15_warned = 1;
         Script_SayDelayed(0x1A, 0);
     }
-    if ((Script_GetActorAiValue("Evac_Shuttle") < 2.0f) && (g_kessel2_shuttle_hp2_warned == 0)) {
+    if ((Script_GetActorAiValue(F5_PTR_ADDR("Evac_Shuttle")) < 2.0f) && (g_kessel2_shuttle_hp2_warned == 0)) {
         g_kessel2_shuttle_hp2_warned = 1;
         Script_SayDelayed(0x1C, 0);
     }

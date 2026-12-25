@@ -45,10 +45,10 @@ typedef struct
 } MatDesc;
 typedef struct 
 {
-  void *pixels;
+  F5_PTR_CELL(void) pixels;
   u8 pad4[0x1C];
-  void *pal;
-  void *name;
+  F5_PTR_CELL(void) pal;
+  F5_PTR_CELL(void) name;
   u16 w;
   u16 h;
   u8 f2c;
@@ -257,9 +257,9 @@ void debug_font_init(s32 arg0)
     fd = drive_ring_post_open(arg0, (void *) 0, drive, k_str_dbg_font, 0);
     drive_ring_post_read(arg0, (void *) 0, fd, 0, sz, buf);
     gsys_UnloadResource(arg0, fd);
-    tex.pixels = buf->pixels;
-    tex.pal = buf->pal;
-    tex.name = (void *) k_str_dbg_fonttex;
+    F5_PTR_SET(tex.pixels, void, buf->pixels);
+    F5_PTR_SET(tex.pal, void, buf->pal);
+    F5_PTR_SET(tex.name, void, (void *) k_str_dbg_fonttex);
     tex.w = buf->w;
     tmp2 = buf->h;
     tex.f2c = 1;

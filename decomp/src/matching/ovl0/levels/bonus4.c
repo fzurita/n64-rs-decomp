@@ -48,7 +48,7 @@ void Mission_Bonus4_Fail(void) {
 }
 
 s32 Mission_Bonus4_Init(void) {
-    Script_AddEvent(&Mission_Bonus4_EnableTargets, 1, 1, 0, 0);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_Bonus4_EnableTargets), 1, 1, 0, 0);
     g_bonus4_mission_ended = 0;
     return 0;
 }

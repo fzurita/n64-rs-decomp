@@ -1,0 +1,862 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -374,6 +374,7 @@
+     "${PROJECT_SOURCE_DIR}/src/gbi/rt64_gbi_f3dzex2.cpp"
+     "${PROJECT_SOURCE_DIR}/src/gbi/rt64_gbi_l3dex2.cpp"
+     "${PROJECT_SOURCE_DIR}/src/gbi/rt64_gbi_naboo.cpp"
++    "${PROJECT_SOURCE_DIR}/src/gbi/rt64_gbi_rogue.cpp"
+     "${PROJECT_SOURCE_DIR}/src/gbi/rt64_gbi_rdp.cpp"
+     "${PROJECT_SOURCE_DIR}/src/gbi/rt64_gbi_s2dex.cpp"
+     "${PROJECT_SOURCE_DIR}/src/gbi/rt64_gbi_s2dex2.cpp"
+--- a/src/gbi/rt64_gbi.cpp
++++ b/src/gbi/rt64_gbi.cpp
+@@ -17,6 +17,7 @@
+ #include "rt64_gbi_f3dzex2.h"
+ #include "rt64_gbi_l3dex2.h"
+ #include "rt64_gbi_naboo.h"
++#include "rt64_gbi_rogue.h"
+ #include "rt64_gbi_rdp.h"
+ #include "rt64_gbi_s2dex.h"
+ #include "rt64_gbi_s2dex2.h"
+@@ -156,6 +157,7 @@
+     const GBIInstance   ZSORTP_0_33               = { "ZSortp 0.33",                               GBIUCode::Unknown,     { false,  false,  false,  false,  false } }; // Needs confirmation.
+     const GBIInstance   F5_NABOO_IJ               = { "Factor5 Naboo (Indiana Jones)",             GBIUCode::F5NABOO,     { false,  false,  false,  false,  false } }; // IJIM pc_port: gspF5Indi_Naboo_ucode @0x400371b0, data @0x40047610.
+     const GBIInstance   F5_NABOO_BFN              = { "Factor5 Naboo (Battle for Naboo)",          GBIUCode::F5NABOO,     { false,  false,  false,  false,  false } }; // BFN pc_port: gspF5Indi_Naboo_ucode @0x4003A8C0, data @0x4004E8E0.
++    const GBIInstance   F5_ROGUE_RS               = { "Factor5 Rogue (Rogue Squadron)",            GBIUCode::F5ROGUE,     { false,  false,  false,  false,  false } }; // RS64 pc_port: gspF5Rogue text @0x8001EBE0, data @0x8002FC90.
+     
+     // ****************************************************************************************
+     // * Database of known UCode text and data segments.                                      *
+@@ -163,9 +165,10 @@
+     // 
+     //                  Length      Hash                    Known instances               
+     //     
+-    static std::array<GBISegment, 96> textSegments = {
++    static std::array<GBISegment, 97> textSegments = {
+             GBISegment{ 0x1000,     0x6326DDEF39B95B19ULL,  { &F5_NABOO_IJ } }, // IJIM pc_port: Naboo text, swap32 mirror bytes, OSTask ucode_size 0x1000.
+             GBISegment{ 0x1000,     0x4B79F85075B03B40ULL,  { &F5_NABOO_BFN } }, // BFN pc_port: Naboo text, swap32 mirror bytes, OSTask ucode_size 0x1000.
++            GBISegment{ 0x1000,     0x8FA73326CC37F993ULL,  { &F5_ROGUE_RS } }, // RS64 pc_port: Rogue text, swap32 mirror bytes, OSTask ucode_size 0x1000.
+             GBISegment{ 0x1408,     0x9C0926F5E466BE70ULL,  { &F3D_SDK_E } }, // Needs confirmation.
+             GBISegment{ 0x1400,     0x34EAA6E921BCF1B2ULL,  { &F3D_SDK_F, &F3D_SDK_UNKNOWN_G, &F3D_SDK_UNKNOWN_H } }, // Needs confirmation.
+             GBISegment{ 0x1408,     0x3E05E9BBE814C700ULL,  { &F3D_FIFO_SDK_E } }, // Needs confirmation.
+@@ -262,9 +265,10 @@
+             GBISegment{ 0x10B0,     0xE8028E4BC6529E6EULL,  { &ZSORTP_0_33 } }, // Needs confirmation.
+     };
+ 
+-    static std::array<GBISegment, 107> dataSegments = {
++    static std::array<GBISegment, 108> dataSegments = {
+             GBISegment{ 0xEC,       0x6B5092487903A81AULL,  { &F5_NABOO_IJ } }, // IJIM pc_port: Naboo data, swap32 mirror bytes, OSTask data_size 0xEC.
+             GBISegment{ 0xEC,       0x9AD45F4661015594ULL,  { &F5_NABOO_BFN } }, // BFN pc_port: Naboo data, swap32 mirror bytes, OSTask data_size 0xEC.
++            GBISegment{ 0x100,      0x4A48B6030E439173ULL,  { &F5_ROGUE_RS } }, // RS64 pc_port: Rogue data, raw BE bytes, OSTask data_size 0x100.
+             GBISegment{ 0x800,      0xEEB10D73400213B3ULL,  { &F3D_SDK_E } }, // Needs confirmation.
+             GBISegment{ 0x800,      0x49651E384B48F694ULL,  { &F3D_SDK_F } }, // Needs confirmation.
+             GBISegment{ 0x800,      0x1A736198F90E81C5ULL,  { &F3D_SDK_UNKNOWN_G } }, // Needs confirmation.
+@@ -509,6 +513,9 @@
+             case GBIUCode::F5NABOO:
+                 GBI_F5NABOO::setup(&gbi);
+                 break;
++            case GBIUCode::F5ROGUE:
++                GBI_F5ROGUE::setup(&gbi);
++                break;
+             default:
+                 assert(false && "Unknown UCode.");
+                 break;
+--- a/src/gbi/rt64_gbi.h
++++ b/src/gbi/rt64_gbi.h
+@@ -29,6 +29,7 @@
+         S2DEX2,
+         L3DEX2,
+         F5NABOO,
++        F5ROGUE,
+         Count
+     };
+ 
+--- /dev/null
++++ b/src/gbi/rt64_gbi_rogue.cpp
+@@ -0,0 +1,719 @@
++//
++// RT64
++//
++// Factor 5 "Rogue" GBI (Star Wars: Rogue Squadron, N64).
++// Implements gspF5Rogue:
++//   - Factor 5 0x108-byte chunk-chain walking (8B [next, prev] header + 32 Gfx pairs,
++//     0x06 G_DL call, 0x07 G_BRANCH, 0xB5 F5_JumpDL, 0xB8 G_ENDDL).
++//   - 0x01 G_MTX (0x01030040 Projection / 0x01020040 ModelView).
++//   - 0x02 Color batch DMA into 256B DMEM color buffer (RGBA linear bytes).
++//   - 0x03 Inline 3-pair MOVEMEM: 0x03800000 Viewport, 0x03820000 Texture UV scale.
++//   - 0x04 Vertex batch DMA (Vtx8: s16 x, y, z, pad -> 32-slot transformed cache).
++//   - 0x05 Inline 5-pair Heightmap terrain tile (flat LOD-2 & subdivided s8/RGBA grid).
++//   - 0xB4 Quad (2 tris) & 0xBF Tri1 (1 tri), optional textured bit (w0 & 2) with
++//     inline 0.12 fixed-point UVs scaled by 0x03820000.
++//   - 0xB6/0xB7 Clear/SetGeometryMode (preserving smooth shading, mapping CULL_BACK=0x2000).
++//   - 0xB9/0xBA Standard F3D SetOtherMode_L / SetOtherMode_H.
++//   - 0xBB Standard F3D G_TEXTURE.
++//   - 0xBC G_MOVEWORD (0x08 fog mul, 0x0A fog offset, 0x0E perspNorm).
++//   - 0xBE Inline 2-pair Masked SetOtherMode_H: H = (H & dl[1].w0) | dl[0].w1.
++
++#include "rt64_gbi_rogue.h"
++
++#include <algorithm>
++#include <cmath>
++#include <cstdint>
++#include <cstdio>
++#include <cstring>
++
++#include "common/rt64_common.h"
++#include "rt64_f3d.h"
++#include "rt64_gbi_f3d.h"
++#include "rt64_gbi_rdp.h"
++
++namespace RT64 {
++    namespace GBI_F5ROGUE {
++        static constexpr uint32_t RDRAM_ADDR_MASK     = 0x00FFFFFFu;
++        static constexpr uint32_t ROGUE_SMOOTH_BIT    = 0x40000000u;
++        static constexpr uint32_t ROGUE_CULL_FRONT    = 0x80000000u;
++        static constexpr uint32_t ROGUE_CULL_BACK     = 0x00002000u;
++        static constexpr uint32_t ROGUE_GEOM_MASK     = 0x3FFFFFFFu;
++
++        static constexpr int F5DL_MAX_DEPTH = 64;
++        struct F5DlFrame {
++            uint32_t nextChunk;
++            DisplayList *chunkEnd;
++            DisplayList *retDl;
++            uint32_t targetPhys;
++        };
++        static F5DlFrame f5dlStack[F5DL_MAX_DEPTH] = {};
++        static int f5dlDepth = 0;
++
++        struct RogueVertex {
++            float x = 0.0f;
++            float y = 0.0f;
++            float z = 0.0f;
++            uint16_t viewProjIdx = 0;
++            uint16_t worldIdx = 0;
++            hlslpp::float4 tfPos = { 0.0f, 0.0f, 0.0f, 1.0f };
++            hlslpp::float3 screenPos = { 0.0f, 0.0f, 0.0f };
++            bool valid = false;
++        };
++        static RogueVertex rogueVerts[32] = {};
++        static uint8_t rogueColors[256] = {};
++        static uint32_t rogueTexScaleU = 31u << 9;
++        static uint32_t rogueTexScaleV = 31u << 9;
++
++        static inline uint32_t rd32RDRAM(State *state, uint32_t phys) {
++            phys &= RDRAM_ADDR_MASK;
++            if (phys + 4u > RDRAMSize) return 0;
++            uint32_t v = 0;
++            memcpy(&v, state->fromRDRAM(phys), 4);
++            return v;
++        }
++
++        static bool enterChunk(State *state, uint32_t targetPhys, DisplayList **dl, bool forHandler) {
++            targetPhys &= RDRAM_ADDR_MASK;
++            if (targetPhys == 0 || targetPhys + 8u > RDRAMSize) {
++                *dl = nullptr;
++                return false;
++            }
++            const uint32_t next = rd32RDRAM(state, targetPhys) & RDRAM_ADDR_MASK;
++            DisplayList *base = reinterpret_cast<DisplayList *>(state->fromRDRAM(targetPhys));
++            f5dlStack[f5dlDepth].nextChunk = next;
++            f5dlStack[f5dlDepth].chunkEnd = base + 33; // 8B header + 32 Gfx pairs = 0x108B
++            *dl = forHandler ? base : (base + 1);
++            return true;
++        }
++
++        static bool pushSubDl(State *state, DisplayList **dl, uint32_t targetAddr, DisplayList *retDl) {
++            if (f5dlDepth + 1 >= F5DL_MAX_DEPTH) {
++                static int s_ovf = 0;
++                if (s_ovf < 5) {
++                    uint32_t from = static_cast<uint32_t>(reinterpret_cast<const uint8_t *>(retDl) - state->fromRDRAM(0));
++                    fprintf(stderr, "[rogue-gbi] F5DL stack overflow at depth %d from=0x%06x target=0x%08x\n",
++                            f5dlDepth, from, targetAddr);
++                    s_ovf++;
++                }
++                *dl = nullptr;
++                return false;
++            }
++            f5dlDepth++;
++            f5dlStack[f5dlDepth].retDl = retDl;
++            f5dlStack[f5dlDepth].targetPhys = targetAddr & RDRAM_ADDR_MASK;
++            return enterChunk(state, targetAddr, dl, true);
++        }
++
++        static uint32_t s_cntMtx = 0, s_cntVtx = 0, s_cntCol = 0, s_cntHm = 0, s_cntQuad = 0, s_cntTri = 0, s_cntRect = 0;
++
++        void beginTask(State *state, uint32_t startPhys, DisplayList **dl) {
++            f5dlDepth = 0;
++            for (auto &v : rogueVerts) v.valid = false;
++            memset(rogueColors, 0xFF, sizeof(rogueColors));
++            rogueTexScaleU = 31u << 9;
++            rogueTexScaleV = 31u << 9;
++
++            state->rsp->otherModeStack[0].H = 0;
++            state->rsp->otherModeStack[0].L = 0;
++            state->rdp->setOtherMode(0, 0);
++            state->rsp->geometryModeStack[0] = ROGUE_SMOOTH_BIT;
++            state->rsp->modelMatrixStack[0] = hlslpp::float4x4::identity();
++            state->rsp->viewMatrixStack[0] = hlslpp::float4x4::identity();
++            state->rsp->projMatrixStack[0] = hlslpp::float4x4::identity();
++            state->rsp->viewProjMatrixStack[0] = hlslpp::float4x4::identity();
++            state->rsp->invViewProjMatrixStack[0] = hlslpp::float4x4::identity();
++            state->rsp->projectionMatrixChanged = true;
++            state->rsp->projectionMatrixInversed = true;
++            state->rsp->modelViewProjChanged = true;
++
++            f5dlStack[0].retDl = nullptr;
++            enterChunk(state, startPhys, dl, false);
++        }
++
++        bool checkChunkBoundary(State *state, DisplayList **dl) {
++            if (*dl != nullptr && *dl >= f5dlStack[f5dlDepth].chunkEnd) {
++                const uint32_t next = f5dlStack[f5dlDepth].nextChunk;
++                enterChunk(state, next, dl, false);
++                return true;
++            }
++            return false;
++        }
++
++        static void ensureTransformAndProjection(State *state) {
++            RSP *rsp = state->rsp.get();
++            state->rdp->checkFramebufferPair();
++
++            const int workloadCursor = state->ext.workloadQueue->writeCursor;
++            Workload &workload = state->ext.workloadQueue->workloads[workloadCursor];
++            DrawData &drawData = workload.drawData;
++
++            if (rsp->extended.modelMatrixIdStackChanged) {
++                const int stackIndex = rsp->extended.modelMatrixIdStackSize - 1;
++                rsp->extended.curModelMatrixIdGroupIndex = int(drawData.transformGroups.size());
++                drawData.transformGroups.emplace_back(rsp->extended.modelMatrixIdStack[stackIndex]);
++                rsp->extended.modelMatrixIdStackChanged = false;
++            }
++
++            if (rsp->modelViewProjChanged || drawData.worldTransforms.empty()) {
++                rsp->computeModelViewProj();
++                rsp->curTransformIndex = static_cast<uint16_t>(drawData.worldTransforms.size());
++                drawData.worldTransforms.emplace_back(
++                    hlslpp::mul(rsp->modelMatrixStack[rsp->modelMatrixStackSize - 1],
++                                rsp->extended.viewProjMatrix));
++                const uint32_t physicalAddress = rsp->modelMatrixPhysicalAddressStack[rsp->modelMatrixStackSize - 1];
++                workload.physicalAddressTransformMap.emplace(
++                    physicalAddress, uint32_t(drawData.worldTransformGroups.size()));
++                drawData.worldTransformGroups.emplace_back(rsp->extended.curModelMatrixIdGroupIndex);
++                drawData.worldTransformSegmentedAddresses.emplace_back(
++                    rsp->modelMatrixSegmentedAddressStack[rsp->modelMatrixStackSize - 1]);
++                drawData.worldTransformPhysicalAddresses.emplace_back(physicalAddress);
++                drawData.worldTransformVertexIndices.emplace_back(drawData.vertexCount());
++            }
++
++            if ((rsp->projectionIndex < 0) || rsp->projectionMatrixChanged ||
++                rsp->viewportChanged || drawData.viewTransforms.empty()) {
++                state->flush();
++                rsp->addCurrentProjection(rsp->getCurrentProjectionType());
++            }
++        }
++
++        static inline uint16_t ensureFogIndex(State *state) {
++            RSP *rsp = state->rsp.get();
++            const uint32_t geom = rsp->geometryModeStack[rsp->geometryModeStackSize - 1];
++            if ((geom & G_FOG) == 0) {
++                rsp->curFogIndex = 0;
++                return 0;
++            }
++            const int workloadCursor = state->ext.workloadQueue->writeCursor;
++            Workload &workload = state->ext.workloadQueue->workloads[workloadCursor];
++            auto &rspFogVector = workload.drawData.rspFog;
++            if (rsp->fogChanged || rspFogVector.empty()) {
++                rsp->vertexFogIndex = static_cast<uint32_t>(rspFogVector.size());
++                rspFogVector.emplace_back(rsp->fog);
++                rsp->fogChanged = false;
++            }
++            rsp->curFogIndex = static_cast<uint16_t>(rsp->vertexFogIndex + 1);
++            return rsp->curFogIndex;
++        }
++
++        static inline RogueVertex transformPoint(State *state, float x, float y, float z) {
++            RSP *rsp = state->rsp.get();
++            const hlslpp::float4 tfPos = hlslpp::mul(hlslpp::float4(x, y, z, 1.0f), rsp->modelViewProjMatrix);
++            const float w = (tfPos.w == 0.0f) ? 1e-6f : tfPos.w;
++            const interop::RSPViewport &vp = rsp->viewportStack[rsp->viewportStackSize - 1];
++            RogueVertex v;
++            v.x = x;
++            v.y = y;
++            v.z = z;
++            v.viewProjIdx = rsp->curViewProjIndex;
++            v.worldIdx = rsp->curTransformIndex;
++            v.tfPos = tfPos;
++            v.screenPos = (tfPos.xyz / hlslpp::float3(w, -w, w)) * vp.scale + vp.translate;
++            v.valid = true;
++            return v;
++        }
++
++        static uint32_t emitDrawDataVertex(DrawData &dd, const RogueVertex &v,
++                                           uint8_t r, uint8_t g, uint8_t b, uint8_t a,
++                                           float s, float t, uint16_t fogIdx) {
++            const uint32_t gIdx = dd.vertexCount();
++            dd.posFloats.emplace_back(v.x);
++            dd.posFloats.emplace_back(v.y);
++            dd.posFloats.emplace_back(v.z);
++            dd.velFloats.emplace_back(0.0f);
++            dd.velFloats.emplace_back(0.0f);
++            dd.velFloats.emplace_back(0.0f);
++            dd.tcFloats.emplace_back(s);
++            dd.tcFloats.emplace_back(t);
++            dd.tcVelFloats.emplace_back(0.0f);
++            dd.tcVelFloats.emplace_back(0.0f);
++            dd.normColBytes.emplace_back(r);
++            dd.normColBytes.emplace_back(g);
++            dd.normColBytes.emplace_back(b);
++            dd.normColBytes.emplace_back(a);
++            dd.viewProjIndices.emplace_back(v.viewProjIdx);
++            dd.worldIndices.emplace_back(v.worldIdx);
++            dd.fogIndices.emplace_back(fogIdx);
++            dd.lightIndices.emplace_back(0);
++            dd.lightCounts.emplace_back(0);
++            dd.lookAtIndices.emplace_back(0);
++            dd.posTransformed.emplace_back(v.tfPos);
++            dd.posScreen.emplace_back(v.screenPos);
++            return gIdx;
++        }
++
++        // ---- 0x01: G_MTX (0x01030040 Projection, 0x01020040 ModelView) ----
++        static inline hlslpp::float4x4 flipClipY(const hlslpp::float4x4 &m) {
++            // Factor 5 Rogue Squadron uses +Y down on screen (matching gspF5Indi_Naboo);
++            // negate clip-space Y on projection load so RT64's +Y-up rasterizer and
++            // backface culling match retail N64.
++            static const hlslpp::float4x4 kFlipY(
++                1.0f,  0.0f, 0.0f, 0.0f,
++                0.0f, -1.0f, 0.0f, 0.0f,
++                0.0f,  0.0f, 1.0f, 0.0f,
++                0.0f,  0.0f, 0.0f, 1.0f
++            );
++            return hlslpp::mul(m, kFlipY);
++        }
++
++        static void rogueMatrix(State *state, DisplayList **dl) {
++            s_cntMtx++;
++            const uint32_t phys = (*dl)->w1 & RDRAM_ADDR_MASK;
++            const uint8_t params = static_cast<uint8_t>((*dl)->p0(16, 8));
++            if (phys + 64u > RDRAMSize) return;
++            const FixedMatrix *fm = reinterpret_cast<const FixedMatrix *>(state->fromRDRAM(phys));
++            hlslpp::float4x4 m = fm->toMatrix4x4();
++            if (params & state->rsp->projMask) {
++                m = flipClipY(m);
++            }
++            state->rsp->matrixCommon(m, phys, params);
++        }
++
++        // ---- 0x02: Color batch DMA ----
++        static void rogueColorBatch(State *state, DisplayList **dl) {
++            s_cntCol++;
++            uint32_t len = ((*dl)->w0 & 0xFFFFu) + 1u;
++            const uint32_t phys = (*dl)->w1 & RDRAM_ADDR_MASK;
++            if (len > sizeof(rogueColors)) len = sizeof(rogueColors);
++            if (phys >= RDRAMSize) return;
++            if (phys + len > RDRAMSize) len = RDRAMSize - phys;
++            memcpy(rogueColors, state->fromRDRAM(phys), len);
++        }
++
++        // ---- 0x03: Inline 3-pair MOVEMEM (0x03800000 Viewport, 0x03820000 TexScale) ----
++        static void rogueMoveMem(State *state, DisplayList **dl) {
++            const DisplayList *gp = *dl;
++            const uint32_t sub = (gp[0].w0 >> 16) & 0xFFu;
++            *dl = *dl + 2; // 3-pair command (interpreter adds +1)
++            if (sub == 0x80u) {
++                const int16_t sx = static_cast<int16_t>(gp[1].w0 >> 16);
++                const int16_t sy = static_cast<int16_t>(gp[1].w0 & 0xFFFFu);
++                const int16_t sz = static_cast<int16_t>(gp[1].w1 >> 16);
++                const int16_t tx = static_cast<int16_t>(gp[2].w0 >> 16);
++                const int16_t ty = static_cast<int16_t>(gp[2].w0 & 0xFFFFu);
++                const int16_t tz = static_cast<int16_t>(gp[2].w1 >> 16);
++                RSP *rsp = state->rsp.get();
++                interop::RSPViewport &vp = rsp->viewportStack[rsp->viewportStackSize - 1];
++                vp.scale.x = float(sx) / 4.0f;
++                vp.scale.y = float(sy) / 4.0f;
++                vp.scale.z = float(sz) / 1024.0f;
++                vp.translate.x = float(tx) / 4.0f;
++                vp.translate.y = float(ty) / 4.0f;
++                vp.translate.z = float(tz) / 1024.0f;
++                rsp->viewportChanged = true;
++            } else if (sub == 0x82u) {
++                rogueTexScaleU = (gp[1].w0 & 0xFFFF0000u) | ((gp[2].w0 >> 16) & 0xFFFFu);
++                rogueTexScaleV = ((gp[1].w0 & 0xFFFFu) << 16) | (gp[2].w0 & 0xFFFFu);
++            }
++        }
++
++        // ---- 0x04: Vertex batch DMA (Vtx8: s16 x, y, z, pad) ----
++        static void rogueVertexBatch(State *state, DisplayList **dl) {
++            s_cntVtx++;
++            uint32_t count = ((*dl)->w0 >> 10) & 0x3Fu;
++            const uint32_t phys = (*dl)->w1 & RDRAM_ADDR_MASK;
++            if (count == 0) return;
++            if (count > 32u) count = 32u;
++            if (phys + count * 8u > RDRAMSize) return;
++
++            ensureTransformAndProjection(state);
++            const int16_t *vsrc = reinterpret_cast<const int16_t *>(state->fromRDRAM(phys));
++            for (uint32_t i = 0; i < count; ++i) {
++                const float x = float(vsrc[i * 4 + 0]);
++                const float y = float(vsrc[i * 4 + 1]);
++                const float z = float(vsrc[i * 4 + 2]);
++                rogueVerts[i] = transformPoint(state, x, y, z);
++            }
++        }
++
++        // ---- 0x05: Inline 5-pair Heightmap terrain tile ----
++        static void rogueHeightmap(State *state, DisplayList **dl) {
++            s_cntHm++;
++            const uint32_t *cmd = reinterpret_cast<const uint32_t *>(*dl);
++            *dl = *dl + 4; // 5-pair command (interpreter adds +1)
++
++            if (state->rdp->otherMode.cycleType() == G_CYC_COPY) {
++                return;
++            }
++
++            ensureTransformAndProjection(state);
++            const uint16_t fogIdx = ensureFogIndex(state);
++            const int workloadCursor = state->ext.workloadQueue->writeCursor;
++            Workload &workload = state->ext.workloadQueue->workloads[workloadCursor];
++            DrawData &dd = workload.drawData;
++
++            const bool diagFlip = (cmd[0] & 0x0100u) != 0;
++            const float bx = float(static_cast<int16_t>(cmd[8] >> 16));
++            const float by = float(static_cast<int16_t>(cmd[8] & 0xFFFFu));
++            const float bz = float(static_cast<int16_t>(cmd[9] >> 16));
++
++            if ((cmd[0] & 0x0200u) != 0) {
++                // Flat LOD-2 single quad
++                const float h00 = float(static_cast<int16_t>(cmd[1] >> 16));
++                const float h10 = float(static_cast<int16_t>(cmd[1] & 0xFFFFu));
++                const float h01 = float(static_cast<int16_t>(cmd[2] >> 16));
++                const float h11 = float(static_cast<int16_t>(cmd[2] & 0xFFFFu));
++                const uint32_t cols[4] = { cmd[3], cmd[4], cmd[5], cmd[6] };
++                const float uvMax = float(cmd[7] & 0xFFFFu) / 32.0f;
++                const float span = float(static_cast<int16_t>(cmd[9] & 0xFFFFu));
++
++                const RogueVertex rv[4] = {
++                    transformPoint(state, bx,        by + h00, bz),
++                    transformPoint(state, bx + span, by + h10, bz),
++                    transformPoint(state, bx,        by + h01, bz + span),
++                    transformPoint(state, bx + span, by + h11, bz + span)
++                };
++                const float uv[4][2] = {
++                    { 0.0f,  uvMax },
++                    { uvMax, uvMax },
++                    { 0.0f,  0.0f  },
++                    { uvMax, 0.0f  }
++                };
++                uint32_t gIdx[4];
++                for (int i = 0; i < 4; ++i) {
++                    const uint32_t c = cols[i];
++                    gIdx[i] = emitDrawDataVertex(dd, rv[i],
++                        uint8_t(c >> 24), uint8_t(c >> 16), uint8_t(c >> 8), uint8_t(c),
++                        uv[i][0], uv[i][1], fogIdx);
++                }
++                if (diagFlip) {
++                    state->rsp->drawIndexedTri(gIdx[0], gIdx[1], gIdx[3], true);
++                    state->rsp->drawIndexedTri(gIdx[0], gIdx[3], gIdx[2], true);
++                } else {
++                    state->rsp->drawIndexedTri(gIdx[0], gIdx[1], gIdx[2], true);
++                    state->rsp->drawIndexedTri(gIdx[1], gIdx[3], gIdx[2], true);
++                }
++            } else {
++                // Subdivided grid
++                const uint32_t gs = (cmd[0] >> 16) & 0xFFu;
++                const uint32_t lod = cmd[0] & 0x0Fu;
++                const uint32_t step = 1u << lod;
++                if (gs < 2u || gs > 33u || step == 0 || step >= gs) return;
++
++                const uint32_t hPhys = cmd[2] & RDRAM_ADDR_MASK;
++                const uint32_t cPhys = cmd[3] & RDRAM_ADDR_MASK;
++                if (hPhys + gs * gs > RDRAMSize || cPhys + gs * gs * 4u > RDRAMSize) return;
++
++                const int8_t *heights = reinterpret_cast<const int8_t *>(state->fromRDRAM(hPhys));
++                const uint8_t *colors = reinterpret_cast<const uint8_t *>(state->fromRDRAM(cPhys));
++                const float uvStep = float(cmd[7] & 0xFFFFu) / 32.0f;
++                const float quadSpan = float(static_cast<int16_t>(cmd[9] & 0xFFFFu));
++
++                const uint32_t cells = (gs - 1u) / step;
++                if (cells == 0 || cells > 16u) return;
++
++                uint32_t gridIdx[17][17];
++                for (uint32_t ri = 0; ri <= cells; ++ri) {
++                    const uint32_t r = ri * step;
++                    const float z = bz + float(ri) * quadSpan;
++                    const float tv = float(cells - ri) * uvStep;
++                    for (uint32_t ci = 0; ci <= cells; ++ci) {
++                        const uint32_t c = ci * step;
++                        const uint32_t idx = r * gs + c;
++                        const float x = bx + float(ci) * quadSpan;
++                        const float y = by + float(int16_t(heights[idx]) << 4);
++                        const float su = float(ci) * uvStep;
++                        const uint8_t *cp = colors + idx * 4u;
++                        const RogueVertex rv = transformPoint(state, x, y, z);
++                        gridIdx[ri][ci] = emitDrawDataVertex(dd, rv, cp[0], cp[1], cp[2], cp[3], su, tv, fogIdx);
++                    }
++                }
++                for (uint32_t ri = 0; ri < cells; ++ri) {
++                    for (uint32_t ci = 0; ci < cells; ++ci) {
++                        const uint32_t i00 = gridIdx[ri][ci];
++                        const uint32_t i10 = gridIdx[ri][ci + 1];
++                        const uint32_t i01 = gridIdx[ri + 1][ci];
++                        const uint32_t i11 = gridIdx[ri + 1][ci + 1];
++                        if (diagFlip) {
++                            state->rsp->drawIndexedTri(i00, i10, i11, true);
++                            state->rsp->drawIndexedTri(i00, i11, i01, true);
++                        } else {
++                            state->rsp->drawIndexedTri(i00, i10, i01, true);
++                            state->rsp->drawIndexedTri(i10, i11, i01, true);
++                        }
++                    }
++                }
++            }
++        }
++
++        // ---- 0x06 / 0x07 / 0xB5 / 0xB8: Chunk-chain control flow ----
++        static void rogueRunDl(State *state, DisplayList **dl) {
++            pushSubDl(state, dl, (*dl)->w1, *dl);
++        }
++
++        static void rogueBranchDl(State *state, DisplayList **dl) {
++            enterChunk(state, (*dl)->w1, dl, true);
++        }
++
++        static void rogueJumpDl(State *state, DisplayList **dl) {
++            const uint32_t next = f5dlStack[f5dlDepth].nextChunk;
++            enterChunk(state, next, dl, true);
++        }
++
++        static void rogueEndDl(State *state, DisplayList **dl) {
++            (void)state;
++            if (f5dlDepth > 0) {
++                DisplayList *ret = f5dlStack[f5dlDepth].retDl;
++                f5dlDepth--;
++                *dl = ret;
++            } else {
++                *dl = nullptr;
++            }
++        }
++
++        // ---- 0xB4 (Quad) & 0xBF (Tri1) ----
++        static void roguePolyCommon(State *state, DisplayList **dl, bool isQuad) {
++            const DisplayList *gp = *dl;
++            const uint32_t w0 = gp[0].w0;
++            const uint32_t w1 = gp[0].w1;
++            const bool useTex = (w0 & 2u) != 0;
++            *dl = *dl + (useTex ? 3 : 1);
++
++            if (state->rdp->otherMode.cycleType() == G_CYC_COPY) {
++                return;
++            }
++
++            const uint32_t vIdx[4] = {
++                ((w1 >> 16) & 0xFFu) / 5u,
++                ((w1 >> 8)  & 0xFFu) / 5u,
++                ( w1        & 0xFFu) / 5u,
++                ((w1 >> 24) & 0xFFu) / 5u
++            };
++            const uint32_t count = isQuad ? 4u : 3u;
++            for (uint32_t i = 0; i < count; ++i) {
++                if (vIdx[i] >= 32u || !rogueVerts[vIdx[i]].valid) return;
++            }
++
++            // alloc_colors writes colIdx[0..3] via (u8 *)&colIdx:
++            //   byte[1] = v0, byte[2] = v1, byte[3] = v2, byte[0] = v3.
++            const uint8_t *cb = reinterpret_cast<const uint8_t *>(&gp[1].w0);
++            const uint32_t colOff[4] = { cb[1], cb[2], cb[3], cb[0] };
++
++            const uint16_t fogIdx = ensureFogIndex(state);
++            const int workloadCursor = state->ext.workloadQueue->writeCursor;
++            Workload &workload = state->ext.workloadQueue->workloads[workloadCursor];
++            DrawData &dd = workload.drawData;
++
++            const float scaleS = float(rogueTexScaleU) / 2097152.0f;
++            const float scaleT = float(rogueTexScaleV) / 2097152.0f;
++            const uint32_t uvWords[4] = { gp[2].w0, gp[2].w1, gp[3].w0, gp[3].w1 };
++            // All poly/HOB/CPU-built/sprite UVs are stored as host-LE { s16 u, s16 v }
++            // (lo16 = u, hi16 = v) so ROM meshes, CPU-built meshes, and sprites match.
++            uint32_t gIdx[4] = {};
++            for (uint32_t i = 0; i < count; ++i) {
++                const uint32_t off = colOff[i] & 0xFCu;
++                const uint8_t r = rogueColors[off + 0];
++                const uint8_t g = rogueColors[off + 1];
++                const uint8_t b = rogueColors[off + 2];
++                const uint8_t a = rogueColors[off + 3];
++                float s = 0.0f, t = 0.0f;
++                if (useTex) {
++                    const int16_t ur = static_cast<int16_t>( uvWords[i]        & 0xFFFFu);
++                    const int16_t vr = static_cast<int16_t>((uvWords[i] >> 16) & 0xFFFFu);
++                    s = float(ur) * scaleS;
++                    t = float(vr) * scaleT;
++                }
++                gIdx[i] = emitDrawDataVertex(dd, rogueVerts[vIdx[i]], r, g, b, a, s, t, fogIdx);
++            }
++
++            state->rsp->drawIndexedTri(gIdx[0], gIdx[1], gIdx[2], true);
++            if (isQuad) {
++                state->rsp->drawIndexedTri(gIdx[0], gIdx[2], gIdx[3], true);
++            }
++        }
++
++        static void rogueQuad(State *state, DisplayList **dl) {
++            s_cntQuad++;
++            roguePolyCommon(state, dl, true);
++        }
++
++        static void rogueTri1(State *state, DisplayList **dl) {
++            s_cntTri++;
++            roguePolyCommon(state, dl, false);
++        }
++
++        // ---- 0xB6 / 0xB7: Clear/SetGeometryMode ----
++        static void rogueClearGeometryMode(State *state, DisplayList **dl) {
++            state->rsp->clearGeometryMode((*dl)->w1 & ROGUE_GEOM_MASK);
++        }
++
++        static void rogueSetGeometryMode(State *state, DisplayList **dl) {
++            state->rsp->setGeometryMode((*dl)->w1 & ROGUE_GEOM_MASK);
++        }
++
++        // ---- 0xBC: G_MOVEWORD (fog mul/off, perspNorm) ----
++        static void rogueMoveWord(State *state, DisplayList **dl) {
++            const uint32_t idx = (*dl)->w0 & 0xFFu;
++            const uint32_t w1 = (*dl)->w1;
++            if (idx == 0x08u) {
++                state->rsp->fog.mul = float(static_cast<int32_t>(w1)) * (255.0f / 65536.0f);
++                state->rsp->fogChanged = true;
++            } else if (idx == 0x0Au) {
++                state->rsp->fog.offset = float(static_cast<int32_t>(w1)) * (255.0f / 65536.0f);
++                state->rsp->fogChanged = true;
++            }
++        }
++
++        // ---- 0xBD: 3-pair Billboard / Particle Sprite Quad ----
++        static void rogueBillboard(State *state, DisplayList **dl) {
++            const DisplayList *gp = *dl;
++            const uint32_t w0 = gp[0].w0;
++            const uint32_t rgba = gp[0].w1;
++            const uint32_t sizeW = gp[1].w1;
++            const uint32_t texDim = gp[2].w0;
++            *dl = *dl + 2; // 3-pair command (interpreter adds +1)
++
++            if (state->rdp->otherMode.cycleType() == G_CYC_COPY) {
++                return;
++            }
++
++            const uint32_t vIdx = ((w0 >> 8) & 0xFFu) / 5u;
++            if (vIdx >= 32u || !rogueVerts[vIdx].valid) return;
++
++            const RogueVertex &vc = rogueVerts[vIdx];
++            if (vc.tfPos.w <= 1e-4f) return;
++
++            const uint8_t r = uint8_t(rgba >> 24);
++            const uint8_t g = uint8_t(rgba >> 16);
++            const uint8_t b = uint8_t(rgba >> 8);
++            const uint8_t a = uint8_t(rgba);
++            state->rdp->setPrimColor(0, 0, rgba);
++
++            const float halfW = float((sizeW >> 16) & 0xFFFFu) * 0.5f;
++            const float halfH = float(sizeW & 0xFFFFu) * 0.5f;
++            const float texW = float((texDim >> 16) & 0xFFFFu) / 32.0f;
++            const float texH = float(texDim & 0xFFFFu) / 32.0f;
++
++            RSP *rsp = state->rsp.get();
++            const hlslpp::float4x4 &proj = rsp->projMatrixStack[rsp->projectionMatrixStackSize - 1];
++            const float clipDX = halfW * std::fabs(float(proj[0][0]));
++            const float clipDY = halfH * std::fabs(float(proj[1][1]));
++            const interop::RSPViewport &vp = rsp->viewportStack[rsp->viewportStackSize - 1];
++
++            // Build 4 clip-space corners around vc.tfPos using identity world/viewproj?
++            // Simpler & RT64-exact: offset vc.x/y/z in camera right/up directions or
++            // transform directly using view inverse basis! Since modelMatrix*viewMatrix
++            // maps object space to eye space, extract eye-space right/up from inv(MV)
++            // or compute screen-space quad via inv(MVP).
++            const hlslpp::float4x4 &mvp = rsp->modelViewProjMatrix;
++            // Use screen-aligned offsets directly via inverse of upper 3x3 of modelview
++            const hlslpp::float4x4 &mv = rsp->modelMatrixStack[rsp->modelMatrixStackSize - 1];
++            const float rx = float(mv[0][0]), ry = float(mv[1][0]), rz = float(mv[2][0]);
++            const float ux = float(mv[0][1]), uy = float(mv[1][1]), uz = float(mv[2][1]);
++            const float rLen = std::sqrt(rx * rx + ry * ry + rz * rz);
++            const float uLen = std::sqrt(ux * ux + uy * uy + uz * uz);
++            const float invR = (rLen > 1e-6f) ? (halfW / rLen) : 0.0f;
++            const float invU = (uLen > 1e-6f) ? (halfH / uLen) : 0.0f;
++            (void)clipDX; (void)clipDY; (void)vp; (void)mvp;
++
++            const float dx[4] = { -1.0f,  1.0f,  1.0f, -1.0f };
++            const float dy[4] = { -1.0f, -1.0f,  1.0f,  1.0f };
++            const float su[4] = {  0.0f,  texW,  texW,  0.0f };
++            const float tv[4] = {  0.0f,  0.0f,  texH,  texH };
++
++            const uint16_t fogIdx = ensureFogIndex(state);
++            const int workloadCursor = state->ext.workloadQueue->writeCursor;
++            Workload &workload = state->ext.workloadQueue->workloads[workloadCursor];
++            DrawData &dd = workload.drawData;
++
++            uint32_t gIdx[4];
++            for (int i = 0; i < 4; ++i) {
++                const float px = vc.x + dx[i] * rx * invR + dy[i] * ux * invU;
++                const float py = vc.y + dx[i] * ry * invR + dy[i] * uy * invU;
++                const float pz = vc.z + dx[i] * rz * invR + dy[i] * uz * invU;
++                const RogueVertex rv = transformPoint(state, px, py, pz);
++                gIdx[i] = emitDrawDataVertex(dd, rv, r, g, b, a, su[i], tv[i], fogIdx);
++            }
++            state->rsp->drawIndexedTri(gIdx[0], gIdx[1], gIdx[2], true);
++            state->rsp->drawIndexedTri(gIdx[0], gIdx[2], gIdx[3], true);
++        }
++
++        // ---- 0xBE: 2-pair Masked SetOtherMode_H ----
++        static void rogueMaskedOtherModeH(State *state, DisplayList **dl) {
++            const DisplayList *gp = *dl;
++            const uint32_t val = gp[0].w1;
++            const uint32_t mask = gp[1].w0;
++            *dl = *dl + 1;
++            RSP *rsp = state->rsp.get();
++            uint32_t &omH = rsp->otherModeStack[rsp->otherModeStackSize - 1].H;
++            const uint32_t omL = rsp->otherModeStack[rsp->otherModeStackSize - 1].L;
++            omH = (omH & mask) | val;
++            state->rdp->setOtherMode(omH, omL);
++        }
++
++        // ---- 0xE4 / 0xE5: 2-pair Factor 5 TexRect / TexRectFlip ----
++        static void rogueTexRectCommon(State *state, DisplayList **dl, bool flip) {
++            s_cntRect++;
++            const int32_t ulx = (*dl)->p1(12, 12);
++            const int32_t uly = (*dl)->p1(0, 12);
++            const int32_t lrx = (*dl)->p0(12, 12);
++            const int32_t lry = (*dl)->p0(0, 12);
++            const uint8_t tile = (*dl)->p1(24, 3);
++            *dl = *dl + 1;
++            const int16_t uls = static_cast<int16_t>((*dl)->p0(16, 16));
++            const int16_t ult = static_cast<int16_t>((*dl)->p0(0, 16));
++            const int16_t dsdx = static_cast<int16_t>((*dl)->p1(16, 16));
++            const int16_t dtdy = static_cast<int16_t>((*dl)->p1(0, 16));
++            state->rdp->drawTexRect(ulx, uly, lrx, lry, tile, uls, ult, dsdx, dtdy, flip);
++        }
++
++        static void rogueTexRect(State *state, DisplayList **dl) {
++            rogueTexRectCommon(state, dl, false);
++        }
++
++        static void rogueTexRectFlip(State *state, DisplayList **dl) {
++            rogueTexRectCommon(state, dl, true);
++        }
++
++        static void rogueSetScissor(State *state, DisplayList **dl) {
++            const uint8_t mode = (*dl)->p1(24, 2);
++            const int32_t ulx = (*dl)->p0(12, 12);
++            const int32_t uly = (*dl)->p0(0, 12);
++            const int32_t lrx = (*dl)->p1(12, 12);
++            const int32_t lry = (*dl)->p1(0, 12);
++            state->rdp->setScissor(mode, ulx, uly, lrx, lry);
++        }
++
++        static GBIReset f3dReset = nullptr;
++
++        static void rogueReset(State *state) {
++            if (f3dReset != nullptr) {
++                f3dReset(state);
++            }
++            f5dlDepth = 0;
++            for (auto &v : rogueVerts) v.valid = false;
++            memset(rogueColors, 0xFF, sizeof(rogueColors));
++        }
++
++        void setup(GBI *gbi) {
++            GBI_F3D::setup(gbi);
++            f3dReset = gbi->resetFromTask;
++            gbi->resetFromTask = &rogueReset;
++
++            gbi->constants[F3DENUM::G_SHADING_SMOOTH] = ROGUE_SMOOTH_BIT;
++            gbi->constants[F3DENUM::G_CULL_FRONT]     = ROGUE_CULL_FRONT;
++            gbi->constants[F3DENUM::G_CULL_BACK]      = ROGUE_CULL_BACK;
++            gbi->constants[F3DENUM::G_CULL_BOTH]      = ROGUE_CULL_FRONT | ROGUE_CULL_BACK;
++
++            gbi->map[0x01] = &rogueMatrix;
++            gbi->map[0x02] = &rogueColorBatch;
++            gbi->map[0x03] = &rogueMoveMem;
++            gbi->map[0x04] = &rogueVertexBatch;
++            gbi->map[0x05] = &rogueHeightmap;
++            gbi->map[0x06] = &rogueRunDl;
++            gbi->map[0x07] = &rogueBranchDl;
++            gbi->map[0xB4] = &rogueQuad;
++            gbi->map[0xB5] = &rogueJumpDl;
++            gbi->map[0xB6] = &rogueClearGeometryMode;
++            gbi->map[0xB7] = &rogueSetGeometryMode;
++            gbi->map[0xB8] = &rogueEndDl;
++            gbi->map[0xBC] = &rogueMoveWord;
++            gbi->map[0xBD] = &rogueBillboard;
++            gbi->map[0xBE] = &rogueMaskedOtherModeH;
++            gbi->map[0xBF] = &rogueTri1;
++            gbi->map[0xE4] = &rogueTexRect;
++            gbi->map[0xE5] = &rogueTexRectFlip;
++            gbi->map[0xED] = &rogueSetScissor;
++        }
++    };
++};
+--- /dev/null
++++ b/src/gbi/rt64_gbi_rogue.h
+@@ -0,0 +1,15 @@
++//
++// RT64
++//
++
++#pragma once
++
++#include "rt64_gbi.h"
++
++namespace RT64 {
++    namespace GBI_F5ROGUE {
++        void setup(GBI *gbi);
++        void beginTask(State *state, uint32_t startPhys, DisplayList **dl);
++        bool checkChunkBoundary(State *state, DisplayList **dl);
++    };
++};
+--- a/src/hle/rt64_framebuffer.cpp
++++ b/src/hle/rt64_framebuffer.cpp
+@@ -117,7 +117,14 @@
+ 
+         uint32_t rowBytes = imageRowBytes(width);
+         const FramebufferStorage::Handle *storageHandle = fbStorage.get(maxFbPairIndex, addressStart + rowBytes * rowStart);
+-        if (storageHandle != nullptr) {
++        if (storageHandle != nullptr && rowBytes > 0) {
++            const uint32_t maxRows = storageHandle->size / rowBytes;
++            if (rowCount > maxRows) {
++                rowCount = maxRows;
++            }
++            if (rowCount == 0) {
++                return nullptr;
++            }
+             const uint8_t *RDRAM = fbStorage.getRDRAM(*storageHandle);
+             return readChangeFromBytes(worker, fbChangePool, type, fmt, RDRAM, rowStart, rowCount, shaderLibrary);
+         }
+--- a/src/hle/rt64_interpreter.cpp
++++ b/src/hle/rt64_interpreter.cpp
+@@ -5,6 +5,7 @@
+ #include "rt64_interpreter.h"
+ 
+ #include "gbi/rt64_gbi_naboo.h"
++#include "gbi/rt64_gbi_rogue.h"
+ 
+ #include <cassert>
+ #include <cstdio>
+@@ -222,14 +223,21 @@
+         uint8_t opCode;
+         GBIFunction func;
+         const bool isNaboo = (hleGBI->ucode == GBIUCode::F5NABOO);
++        const bool isRogue = (hleGBI->ucode == GBIUCode::F5ROGUE);
+         if (isNaboo && dl != nullptr && dlEnd == nullptr) {
+             GBI_F5NABOO::beginTask(state, dlStartAdddress, &dl);
++        } else if (isRogue && dl != nullptr && dlEnd == nullptr) {
++            GBI_F5ROGUE::beginTask(state, dlStartAdddress, &dl);
+         }
+         while (dl != nullptr) {
+             if (isNaboo && dlEnd == nullptr) {
+                 if (GBI_F5NABOO::checkChunkBoundary(state, &dl)) {
+                     if (dl == nullptr) break;
+                 }
++            } else if (isRogue && dlEnd == nullptr) {
++                if (GBI_F5ROGUE::checkChunkBoundary(state, &dl)) {
++                    if (dl == nullptr) break;
++                }
+             }
+             if (ijimWalkDispatchCap && ++ijimDispatches > ijimWalkDispatchCap) {
+                 ijimWalkTripped = true;

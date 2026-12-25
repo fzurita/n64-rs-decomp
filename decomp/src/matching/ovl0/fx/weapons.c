@@ -130,7 +130,7 @@ typedef struct {
 typedef struct {
     u8 pad0[8];
     F5_PTR_CELL(ObjVars) vars;
-    s32 model;
+    F5_PTR_CELL(void) model;
     u8 pad10[4];
     u16 flags;
 } GameObj;
@@ -138,7 +138,7 @@ typedef struct { f32 x, y, z; } Vec3;
 typedef struct { f32 x, y, z, w; } Quat;
 typedef struct { Vec3 p0; Vec3 p1; Vec3 p2; f32 pad[3]; } Mat30;
 typedef struct { s32 player; u8 pad_0[0x3C]; f32 gunYawL; f32 gunYawR; } AwingLaserVars;
-typedef struct { s32 model; u8 pad_0[0xB2]; u16 objId; u8 pad_1[0xB4]; f32 damageScale; } AwingCraftFireVars;
+typedef struct { F5_PTR_CELL(void) model; u8 pad_0[0xB2]; u16 objId; u8 pad_1[0xB4]; f32 damageScale; } AwingCraftFireVars;
 typedef struct { u8 pad_0[0x4]; F5_PTR_CELL(void) cam; u8 pad_end[0x13C]; } AwingViewport;
 typedef struct {
     f32 m[12];
@@ -517,8 +517,8 @@ u16 weapon_find_autoaim_target(ObjBody *arg0, Vec3f *arg1, u16 arg2, f32 arg3, f
             GameObj *obj = Obj_Get(id);
             if (!(obj->flags & 0x100)) {
                 f32 dist;
-                if (obj->model != 0) {
-                    coll_model_world_center_get(obj->model, &target_pos);
+                if (F5_PTR_GET(obj->model, void) != NULL) {
+                    coll_model_world_center_get(F5_PTR_GET(obj->model, void), &target_pos);
                 } else {
                     target_pos = F5_PTR_GET(obj->vars, ObjVars)->pos;
                 }
@@ -585,9 +585,9 @@ void Awing_FireLasers(AwingLaserVars *arg0, s32 arg1, Vec3 *arg2) {
 
     temp_s1 = (AwingCraftFireVars *)&g_PlayerCraftVars[arg0->player];
     if (arg1 & 1) {
-        hob_inst_get_hardpoint(temp_s1->model, "b", 0, &sp20, 0, 0);
+        hob_inst_get_hardpoint(F5_PTR_GET(temp_s1->model, void), "b", 0, &sp20, 0, 0);
     } else {
-        hob_inst_get_hardpoint(temp_s1->model, "a", 0, &sp20, 0, 0);
+        hob_inst_get_hardpoint(F5_PTR_GET(temp_s1->model, void), "a", 0, &sp20, 0, 0);
     }
     if (F5_PTR_GET(g_Viewports[arg0->player].cam, CamObj)->mode == 3) {
         side = arg1 & 1;

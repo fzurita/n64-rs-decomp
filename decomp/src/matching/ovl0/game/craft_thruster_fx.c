@@ -63,7 +63,7 @@ typedef struct {
     f32 maxAccel;
 } TrailGlowTuning;
 typedef struct {
-    s32 inst;
+    F5_PTR_CELL(void) inst;
     u8 pad4[0x18];
     HalVec3 up;
     u8 pad28[0x8C];
@@ -124,15 +124,15 @@ void Trails_SetupGlow(CraftVars *cv) {
 
     switch (cv->craftType) {
     case CRAFT_XWING:
-        F5_PTR_SET(g_TrailGlowState.entries[0], ModelNamedObj, (ModelNamedObj *)hob_inst_find_tag_by_name(cv->inst, "glw_a"));
-        F5_PTR_SET(g_TrailGlowState.entries[1], ModelNamedObj, (ModelNamedObj *)hob_inst_find_tag_by_name(cv->inst, "glw_b"));
+        F5_PTR_SET(g_TrailGlowState.entries[0], ModelNamedObj, (ModelNamedObj *)hob_inst_find_tag_by_name(F5_PTR_GET(cv->inst, void), "glw_a"));
+        F5_PTR_SET(g_TrailGlowState.entries[1], ModelNamedObj, (ModelNamedObj *)hob_inst_find_tag_by_name(F5_PTR_GET(cv->inst, void), "glw_b"));
         g_TrailGlowState.count = 2;
         break;
     case CRAFT_YWING:
     case CRAFT_AWING:
     case CRAFT_VWING:
     case CRAFT_T16:
-        F5_PTR_SET(g_TrailGlowState.entries[0], ModelNamedObj, (ModelNamedObj *)hob_inst_find_tag_by_name(cv->inst, "glw_a"));
+        F5_PTR_SET(g_TrailGlowState.entries[0], ModelNamedObj, (ModelNamedObj *)hob_inst_find_tag_by_name(F5_PTR_GET(cv->inst, void), "glw_a"));
         g_TrailGlowState.count = 1;
         break;
     default:

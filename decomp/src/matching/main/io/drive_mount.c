@@ -59,8 +59,15 @@ typedef struct {
     union {
         u16 op;
         struct {
+#ifdef PC_PORT
+            /* On N64 big-endian, op=0x8000|kind stores kind in the high-offset
+             * byte (offset +1); on little-endian PC hosts, low byte is +0. */
+            u8 kind;
+            u8 pad0;
+#else
             u8 pad0;
             u8 kind;
+#endif
         } bytes;
     } hdr;
     u8 pad2[0x0E];
@@ -274,7 +281,7 @@ s32 drive_dma_read_slot_request(u32 rom_addr, u8 *buf, u32 len) {
     osPiStartDma(&msg_q_table[slot], 0, 0, rom_addr, buf, chunk, &spawn_boot_asset_tasks_msgq[slot]);
     g_drive_dma_busy_flag = 1;
     drive_slot_countdown_w--;
-    osSendMesg(&boot_asset_task_msgq, 1, 1);
+    osSendMesg(&boot_asset_task_msgq, F5_PTR(void, 1), 1);
     return slot;
 }
 
@@ -684,7 +691,7 @@ u8 spawn_boot_asset_tasks(s32 arg0, void *arg1) {
         osCreateMesgQueue(&spawn_boot_asset_tasks_msgq[i], &spawn_boot_asset_tasks_msgq_buf_first[i], 1);
     }
     osCreateMesgQueue(&boot_asset_task_msgq, &spawn_boot_asset_tasks_msgq_buf_second, 1);
-    osSendMesg(&boot_asset_task_msgq, 1, 0);
+    osSendMesg(&boot_asset_task_msgq, F5_PTR(void, 1), 0);
     osCreatePiManager(0x96, &g_pi_mgr_cmd_queue, &g_pi_mgr_cmd_buf, 8);
     for (i = 3; (s32)i >= 0; i--) {
         drive_slot_entries[i].active = 0;

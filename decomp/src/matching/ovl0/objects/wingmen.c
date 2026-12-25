@@ -198,9 +198,9 @@ typedef struct {
     Vec3f up;
     Vec3f vel;
     s32 model;
-    s32 actor;
+    F5_PTR_CELL(void) actor;
     F5_PTR_CELL(void) ai;
-    s32 shadow;
+    F5_PTR_CELL(void) shadow;
     s32 radius;
     f32 scale;
     u8 pad48[8];
@@ -284,9 +284,9 @@ typedef struct {
     u8 kind;
 } CmdArg;
 typedef struct {
-    s32 f0;
+    F5_PTR_CELL(void) f0;
     s32 f4;
-    s32 f8;
+    F5_PTR_CELL(void) f8;
 } DrawArg;
 typedef struct {
     u16 id;
@@ -299,7 +299,7 @@ typedef struct {
     F5_PTR_CELL(ModelInst) model;
     F5_PTR_CELL(WingmanCfg) cfg;
     F5_PTR_CELL(void) ai;
-    s32 shadow;
+    F5_PTR_CELL(void) shadow;
     f32 bound_r;
     f32 scale;
     u16 g0;
@@ -320,8 +320,8 @@ typedef struct {
     u8 speech[0x1C];
     u8 introSaid;
     u8 pad85[0x13];
-    s32 wing1;
-    s32 wing2;
+    F5_PTR_CELL(u8) wing1;
+    F5_PTR_CELL(u8) wing2;
     s32 snd_handle;
     u8 padA4[0x40];
     f32 wingAngle;
@@ -471,8 +471,8 @@ void Wingman_OnAiReset(ObjHandle *arg0) {
             data->wingPhase = 1.0f;
         }
         data->sfoil_dir = 0.0f;
-        data->wing1 = hob_inst_find_node_by_name(F5_PTR_GET(data->model, ModelInst), "wngrot_a", 0);
-        data->wing2 = hob_inst_find_node_by_name(F5_PTR_GET(data->model, ModelInst), "wngrot_b", 0);
+        F5_PTR_SET(data->wing1, u8, hob_inst_find_node_by_name(F5_PTR_GET(data->model, ModelInst), "wngrot_a", 0));
+        F5_PTR_SET(data->wing2, u8, hob_inst_find_node_by_name(F5_PTR_GET(data->model, ModelInst), "wngrot_b", 0));
         data->snd_active = 0;
     }
 }
@@ -996,9 +996,9 @@ s32 Wingman_UpdateMove(CrashObj *arg0, f32 arg1) {
                 actor_destroy(arg0->engine_obj);
                 arg0->engine_obj = 0xFFFF;
             }
-            if (arg0->shadow != 0) {
-                heap_free(arg0->shadow);
-                arg0->shadow = 0;
+            if (F5_PTR_GET(arg0->shadow, void) != NULL) {
+                heap_free(F5_PTR_GET(arg0->shadow, void));
+                F5_PTR_SET(arg0->shadow, void, NULL);
             }
         }
     } else {
@@ -1041,7 +1041,7 @@ s32 Wingman_UpdateMove(CrashObj *arg0, f32 arg1) {
                 arg0->timer = 0.0f;
             }
         } else {
-            Ai_SaveState(F5_PTR_GET(arg0->ai, void), arg0->actor);
+            Ai_SaveState(F5_PTR_GET(arg0->ai, void), F5_PTR_GET(arg0->actor, void));
             arg0->state = 4;
             sndAddEmitter(NULL, arg0, &arg0->vel, 24.0f, 0.5f, 0, 0x21, 0x7E, 0x32);
         }
@@ -1074,8 +1074,8 @@ void Wingman_UpdateBank(WingmanData *arg0, f32 arg1) {
         }
         arg0->wingAngle = (f32) ((1.0f - ((__cosf(arg0->wingPhase * 3.1415927f) + 1.0f) * 0.5f)) * 10.0f);
     }
-    hal_MtxSetRotZ(arg0->wing1 + 0x1C, arg0->wingAngle);
-    hal_MtxSetRotZ(arg0->wing2 + 0x1C, -arg0->wingAngle);
+    hal_MtxSetRotZ(F5_PTR_GET(arg0->wing1, u8) + 0x1C, arg0->wingAngle);
+    hal_MtxSetRotZ(F5_PTR_GET(arg0->wing2, u8) + 0x1C, -arg0->wingAngle);
     if (arg0->snd_active != 0) {
         temp_v0 = sndCheckEmitter(&arg0->snd_handle);
         arg0->snd_active = temp_v0;
@@ -1168,26 +1168,26 @@ s32 Wingman_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
         }
         switch (data->kind) {
         case WINGMAN_X:
-            data->shadow = shadow_mesh_alloc(0.25f, 0.25f, 2);
+            F5_PTR_SET(data->shadow, void, shadow_mesh_alloc(0.25f, 0.25f, 2));
             break;
         case WINGMAN_Y:
-            data->shadow = shadow_mesh_alloc(0.15f, 0.3f, 3);
+            F5_PTR_SET(data->shadow, void, shadow_mesh_alloc(0.15f, 0.3f, 3));
             break;
         case WINGMAN_A:
-            data->shadow = shadow_mesh_alloc(0.125f, 0.125f, 0);
+            F5_PTR_SET(data->shadow, void, shadow_mesh_alloc(0.125f, 0.125f, 0));
             break;
         case WINGMAN_V:
-            data->shadow = shadow_mesh_alloc(0.2f, 0.15f, 1);
+            F5_PTR_SET(data->shadow, void, shadow_mesh_alloc(0.2f, 0.15f, 1));
             break;
         case WINGMAN_SPEEDER:
-            data->shadow = shadow_mesh_alloc(0.125f, 0.125f, 4);
+            F5_PTR_SET(data->shadow, void, shadow_mesh_alloc(0.125f, 0.125f, 4));
             break;
         case WINGMAN_FALCON:
         case WINGMAN_TIE:
-            data->shadow = 0;
+            F5_PTR_SET(data->shadow, void, NULL);
             break;
         case WINGMAN_T16:
-            data->shadow = shadow_mesh_alloc(0.25f, 0.25f, 6);
+            F5_PTR_SET(data->shadow, void, shadow_mesh_alloc(0.25f, 0.25f, 6));
             break;
         }
         data->timer = 0;
@@ -1200,8 +1200,8 @@ s32 Wingman_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
                 _sndRemoveEmitter(&data->snd_handle);
             }
         }
-        if (data->shadow != 0) {
-            heap_free(data->shadow);
+        if (F5_PTR_GET(data->shadow, void) != NULL) {
+            heap_free(F5_PTR_GET(data->shadow, void));
         }
         Ai_OnDestroyed(F5_PTR_GET(data->ai, void), 0, F5_PTR_GET(data->cfg, WingmanCfg), 0, &F5_PTR_GET(data->cfg, WingmanCfg)->f70);
         actor_ai_destroy(&data->ai);
@@ -1259,9 +1259,9 @@ s32 Wingman_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
     }
     case MSG_DRAW: {
         DrawArg *da = (DrawArg *)arg2;
-        Model_Draw(da->f0, F5_PTR_GET(data->model, ModelInst), data, data->bound_r);
-        if (data->shadow != 0) {
-            shadow_mesh_submit(da->f8, da->f0, data, data->shadow);
+        Model_Draw(F5_PTR_GET(da->f0, void), F5_PTR_GET(data->model, ModelInst), data, data->bound_r);
+        if (F5_PTR_GET(data->shadow, void) != NULL) {
+            shadow_mesh_submit(F5_PTR_GET(da->f8, void), F5_PTR_GET(da->f0, void), data, F5_PTR_GET(data->shadow, void));
         }
         return 1;
     }

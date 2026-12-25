@@ -68,7 +68,7 @@ typedef struct {
     Vec3f vel;
     u8 pad30[8];
     F5_PTR_CELL(void) ai;
-    s32 shadow;
+    F5_PTR_CELL(void) shadow;
     u8 pad40[8];
     f32 pulse;
     f32 pulse_cur;
@@ -440,9 +440,9 @@ void ProbeDroid_UpdateMove(ProbeObj *arg0, f32 arg1) {
         if (Ai_FindTargetNear(F5_PTR_GET(arg0->ai, void), arg1, 10) == 1) {
         set_state4:
             arg0->state = 4;
-            if (arg0->shadow != 0) {
-                heap_free(arg0->shadow);
-                arg0->shadow = 0;
+            if (F5_PTR_GET(arg0->shadow, void) != NULL) {
+                heap_free(F5_PTR_GET(arg0->shadow, void));
+                F5_PTR_SET(arg0->shadow, void, NULL);
             }
         } else {
             f = World_GetHeight(arg0->pos.x, arg0->pos.z, &g_HeightCache, NULL);
@@ -450,9 +450,9 @@ void ProbeDroid_UpdateMove(ProbeObj *arg0, f32 arg1) {
                 arg0->blast = 2;
                 arg0->pos.y = f;
                 arg0->state = (World_GetSurfaceType(arg0->pos.x, arg0->pos.z, &g_HeightCache) == 0) ? 4 : 5;
-                if (arg0->shadow != 0) {
-                    heap_free(arg0->shadow);
-                    arg0->shadow = 0;
+                if (F5_PTR_GET(arg0->shadow, void) != NULL) {
+                    heap_free(F5_PTR_GET(arg0->shadow, void));
+                    F5_PTR_SET(arg0->shadow, void, NULL);
                 }
             }
         }

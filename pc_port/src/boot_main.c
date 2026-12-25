@@ -1,0 +1,543 @@
+/* boot_main.c — RS64 native matched-source boot harness.
+ *
+ * Brings up Rogue Squadron 64 natively on host x86_64:
+ *   1. Reserves & backs the 32-bit guest VA mirror (pc_guestmem_init);
+ *   2. Loads the user-supplied retail .z64 ROM into host memory;
+ *   3. Loads main segments (.main.rodata1, .main.data1, .main.data2, .main.text,
+ *      .main.rsp_ucode, .main.bss) with typed endian spans & fnptr fixups;
+ *   4. Intercepts overlay_load_by_id(0/1/2) via --wrap=overlay_load_by_id to
+ *      hot-swap ovl0/ovl1/ovl2 .rodata/.data/.bss + overlay fnptr table;
+ *   5. Runs the virtual-tick hardware device poller (PI DMA from retail ROM,
+ *      VI retrace ticks + __osViSwapContext, SI PIF joybus/EEPROM, AI audio,
+ *      SP graphics/MusyX task execution);
+ *   6. Launches RS64's retail entry point boot_config_zero_and_aux_pump_spawn().
+ */
+#define _GNU_SOURCE
+#include <execinfo.h>
+#include <errno.h>
+#include <pthread.h>
+#include <signal.h>
+#include <ucontext.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+
+#include "pc_config.h"
+#include "pc_gfx.h"
+#include "pc_guestmem.h"
+#include "pc_hle.h"
+#include "pc_loader.h"
+#include "pc_persistence.h"
+#include "pc_savestate.h"
+
+#define REG32(va) (*(volatile uint32_t *)(uintptr_t)(va))
+
+/* N64 MMIO shadow registers in KSEG1 mirror */
+#define PI_DRAM_ADDR         0xA4600000u
+#define PI_CART_ADDR         0xA4600004u
+#define PI_RD_LEN            0xA4600008u
+#define PI_WR_LEN            0xA460000Cu
+#define PI_STATUS            0xA4600010u
+
+#define AI_DRAM_ADDR         0xA4500000u
+#define AI_LEN               0xA4500004u
+#define AI_STATUS            0xA450000Cu
+
+#define SI_DRAM_ADDR         0xA4800000u
+#define SI_PIF_ADDR_RD64B    0xA4800004u
+#define SI_PIF_ADDR_WR64B    0xA4800010u
+#define SI_STATUS            0xA4800018u
+
+#define SP_STATUS            0xA4040010u
+#define SP_DMEM_TASK_VA      0xA4000FC0u
+#define SP_DMEM_TASK_UCODE   0xA4000FD0u
+#define SP_DMEM_TASK_DATA    0xA4000FF0u
+#define SP_DMEM_TASK_DSIZE   0xA4000FF4u
+#define OS_TASK_TYPE_GFX     1u
+#define OS_TASK_TYPE_AUDIO   2u
+
+#define VI_ORIGIN            0xA4400004u
+#define VI_WIDTH             0xA4400008u
+
+/* RS64 guest OS event table & hardware cells */
+#define RS_EVENT_STATE_TAB_VA 0x80120380u
+#define OS_EVENT_SP           4u
+#define OS_EVENT_SI           5u
+#define OS_EVENT_AI           6u
+#define OS_EVENT_VI           7u
+#define OS_EVENT_PI           8u
+#define OS_EVENT_DP           9u
+
+#define PC_IPL3_TV_TYPE_VA    0x80000300u
+#define PC_IPL3_RESET_TYPE_VA 0x8000030Cu
+#define PC_IPL3_MEMSIZE_VA    0x80000318u
+
+/* External RS64 game & libultra functions */
+extern void boot_config_zero_and_aux_pump_spawn(void);
+extern int32_t osSendMesg(void *mq, void *msg, int32_t flags);
+extern void __osViSwapContext(void);
+extern void *__osViGetCurrentContext(void);
+extern void pc_spdma_service_pending(void);
+extern void pc_spdma_flush_charge(void);
+extern int pc_spdma_exec_audio_task(uint32_t data_ptr, uint32_t data_size);
+extern unsigned pc_hle_threads_created(void);
+extern unsigned pc_hle_threads_started(void);
+extern unsigned pc_spdma_rd_count(void);
+extern unsigned pc_spdma_wr_count(void);
+extern void pc_rs_on_pi_dma_complete(uint32_t dev_addr, uint32_t dram_va, uint32_t len);
+extern void pc_hle_timers_tick(uint64_t delta_counts);
+
+/* Weak token-scheduler hooks from pc_hle_thread.c */
+extern void pc_hle_token_on_vi_field(void) __attribute__((weak));
+extern void pc_hle_token_set_poller_cb(void (*cb)(void)) __attribute__((weak));
+extern int pc_hle_token_enabled(void) __attribute__((weak));
+
+/* Retail ROM buffer */
+static uint8_t *g_rom_buf;
+static size_t g_rom_size;
+
+/* Device poller statistics */
+static volatile int g_stop_poller;
+static unsigned g_pi_dmas, g_vi_ticks, g_vi_posts, g_si_dmas, g_sp_gfx, g_sp_aud, g_ai_bufs;
+
+/* Helper: post an OS event message from __osEventStateTab[ev] */
+static int post_os_event(uint32_t ev)
+{
+    uint32_t mq_va = REG32(RS_EVENT_STATE_TAB_VA + ev * 8u + 0u);
+    uint32_t msg   = REG32(RS_EVENT_STATE_TAB_VA + ev * 8u + 4u);
+    if (mq_va >= 0x80000000u && mq_va < 0x81000000u) {
+        osSendMesg((void *)(uintptr_t)mq_va, (void *)(uintptr_t)msg, 0);
+        return 1;
+    }
+    return 0;
+}
+
+/* ---------------- Linker --wrap hooks ------------------------------------ */
+
+/* 1. Overlay hot-swap hook: intercept overlay_load_by_id(ovl) */
+extern int32_t g_current_overlay_id;
+extern void __real_overlay_load_by_id(int32_t ovl);
+void __wrap_overlay_load_by_id(int32_t ovl)
+{
+    if (ovl == g_current_overlay_id && pc_loader_active_overlay() == ovl)
+        return;
+    fprintf(stderr, "[rs_boot] overlay_load_by_id(%d) (prev=%d)\n", ovl, g_current_overlay_id);
+    if (pc_loader_load_overlay(ovl) == 0) {
+        g_current_overlay_id = ovl;
+    } else {
+        fprintf(stderr, "[rs_boot] FATAL: pc_loader_load_overlay(%d) failed!\n", ovl);
+    }
+}
+
+/* 2. SP DMA synchronous service hook */
+extern int32_t __real___osSpRawStartDma(int32_t, uint32_t, void *, uint32_t);
+int32_t __wrap___osSpRawStartDma(int32_t dir, uint32_t sp_addr, void *dram_addr, uint32_t len)
+{
+    int32_t r = __real___osSpRawStartDma(dir, sp_addr, dram_addr, len);
+    if (r == 0)
+        pc_spdma_service_pending();
+    return r;
+}
+
+/* 3. SP Status kick hook (executes GFX / MusyX Audio OSTask immediately when unhalted) */
+extern void __real___osSpSetStatus(uint32_t status);
+void __wrap___osSpSetStatus(uint32_t status)
+{
+    __real___osSpSetStatus(status);
+    /* Bit 0 (0x01) = SP_CLR_HALT: game just started an RSP task! */
+    if (status & 0x00000001u) {
+        uint32_t task_type = REG32(SP_DMEM_TASK_VA);
+        if (task_type == OS_TASK_TYPE_GFX) {
+            uint32_t dl_phys = REG32(SP_DMEM_TASK_DATA) & 0x1FFFFFFFu;
+            g_sp_gfx++;
+            /* Factor 5 chunk-chain DLs terminate on 0xB8 G_ENDDL, not linear data_size */
+            pc_gfx_submit_dl(dl_phys, 0);
+            /* Mark SP halted + broke + taskdone and post SP + DP completion events */
+            REG32(SP_STATUS) = 0x00000203u;
+            post_os_event(OS_EVENT_SP);
+            post_os_event(OS_EVENT_DP);
+        } else if (task_type == OS_TASK_TYPE_AUDIO) {
+            uint32_t data_ptr  = REG32(SP_DMEM_TASK_DATA);
+            uint32_t data_size = REG32(SP_DMEM_TASK_DSIZE);
+            g_sp_aud++;
+            pc_spdma_exec_audio_task(data_ptr, data_size);
+            REG32(SP_STATUS) = 0x00000203u;
+            post_os_event(OS_EVENT_SP);
+        } else {
+            REG32(SP_STATUS) = 0x00000203u;
+            post_os_event(OS_EVENT_SP);
+        }
+    }
+}
+
+/* 4. PI DMA synchronous ROM copy hook */
+static void service_pi_dma(int32_t dir, uint32_t dev_addr, void *dram_ptr, uint32_t size)
+{
+    if (dir == 0 /* OS_READ: ROM -> RDRAM */ && g_rom_buf) {
+        uint32_t rom_off = dev_addr & 0x0FFFFFFFu;
+        uint32_t dram_va = (uint32_t)(uintptr_t)dram_ptr;
+        if (dram_va < 0x80000000u)
+            dram_va = 0x80000000u | (dram_va & 0x1FFFFFFFu);
+        if ((uint64_t)rom_off + size <= g_rom_size) {
+            memcpy(pc_guest_ptr(dram_va), g_rom_buf + rom_off, size);
+            g_pi_dmas++;
+            pc_rs_on_pi_dma_complete(dev_addr, dram_va, size);
+            if (g_pi_dmas <= 10 || (g_pi_dmas % 200) == 0) {
+                fprintf(stderr, "[rs_pi] #%u ROM 0x%08x -> RAM 0x%08x (%u B)\n",
+                        g_pi_dmas, rom_off, dram_va, size);
+            }
+        } else {
+            fprintf(stderr, "[rs_pi] OOB read ROM 0x%08x len=%u (rom_size=%zu)\n",
+                    rom_off, size, g_rom_size);
+        }
+    }
+    REG32(PI_STATUS) = 0;
+    post_os_event(OS_EVENT_PI);
+}
+
+extern int32_t __real___osPiRawStartDma(int32_t, uint32_t, void *, uint32_t);
+int32_t __wrap___osPiRawStartDma(int32_t dir, uint32_t dev_addr, void *dram_ptr, uint32_t size)
+{
+    int32_t r = __real___osPiRawStartDma(dir, dev_addr, dram_ptr, size);
+    if (r == 0)
+        service_pi_dma(dir, dev_addr, dram_ptr, size);
+    return r;
+}
+
+extern int32_t __real_osEPiRawStartDma(void *, int32_t, uint32_t, void *, uint32_t);
+int32_t __wrap_osEPiRawStartDma(void *h, int32_t dir, uint32_t dev_addr, void *dram_ptr, uint32_t size)
+{
+    int32_t r = __real_osEPiRawStartDma(h, dir, dev_addr, dram_ptr, size);
+    if (r == 0)
+        service_pi_dma(dir, dev_addr, dram_ptr, size);
+    return r;
+}
+
+/* 5. SI DMA synchronous PIF controller/EEPROM service hook + RS_PAD_SCRIPT */
+struct rs_pad_entry {
+    unsigned start_vi, end_vi;
+    uint16_t buttons;
+    int8_t sx, sy;
+};
+static struct rs_pad_entry g_pad_script[256];
+static int g_pad_script_n = 0;
+static int g_pad_script_parsed = 0;
+static uint8_t g_pif_ram[64];
+
+static void rs_pad_script_parse(void)
+{
+    if (g_pad_script_parsed) return;
+    g_pad_script_parsed = 1;
+    const char *env = getenv("RS_PAD_SCRIPT");
+    if (!env || !env[0]) return;
+    const char *p = env;
+    while (*p && g_pad_script_n < 256) {
+        while (*p == ';' || *p == ' ') p++;
+        if (!*p) break;
+        unsigned s = 0, e = 0, btn = 0;
+        int sx = 0, sy = 0;
+        int matched = sscanf(p, "%u-%u=%x,%d,%d", &s, &e, &btn, &sx, &sy);
+        if (matched >= 3) {
+            g_pad_script[g_pad_script_n].start_vi = s;
+            g_pad_script[g_pad_script_n].end_vi = e;
+            g_pad_script[g_pad_script_n].buttons = (uint16_t)btn;
+            g_pad_script[g_pad_script_n].sx = (int8_t)sx;
+            g_pad_script[g_pad_script_n].sy = (int8_t)sy;
+            g_pad_script_n++;
+        }
+        while (*p && *p != ';') p++;
+    }
+    fprintf(stderr, "[rs_pad] parsed %d RS_PAD_SCRIPT entries\n", g_pad_script_n);
+}
+
+static void rs_pad_sample(uint16_t *out_btn, int8_t *out_sx, int8_t *out_sy)
+{
+    static uint16_t s_last_btn = 0;
+    rs_pad_script_parse();
+    uint16_t btn = 0;
+    int8_t sx = 0, sy = 0;
+    unsigned vi = g_vi_ticks;
+    for (int i = 0; i < g_pad_script_n; i++) {
+        if (vi >= g_pad_script[i].start_vi && vi <= g_pad_script[i].end_vi) {
+            btn |= g_pad_script[i].buttons;
+            if (g_pad_script[i].sx) sx = g_pad_script[i].sx;
+            if (g_pad_script[i].sy) sy = g_pad_script[i].sy;
+        }
+    }
+    if (btn != s_last_btn) {
+        fprintf(stderr, "[rs_pad] vi=%u btn=0x%04x sx=%d sy=%d\n", vi, btn, (int)sx, (int)sy);
+        s_last_btn = btn;
+    }
+    *out_btn = btn;
+    *out_sx = sx;
+    *out_sy = sy;
+}
+
+static void rs_pif_process(uint8_t pif[64])
+{
+    int ch = 0;
+    int i = 0;
+    while (i < 63 && ch < 5) {
+        uint8_t tx = pif[i];
+        if (tx == 0xFEu) break;
+        if (tx == 0xFFu) { i++; continue; }
+        if (tx == 0x00u) { i++; ch++; continue; }
+        if (i + 1 >= 63) break;
+        uint8_t rx = pif[i + 1];
+        if (rx == 0xFEu) break;
+        int tx_len = tx & 0x3Fu;
+        int rx_len = rx & 0x3Fu;
+        if (i + 2 + tx_len + rx_len > 63) break;
+        uint8_t cmd = (tx_len > 0) ? pif[i + 2] : 0;
+        uint8_t *res = &pif[i + 2 + tx_len];
+        if (ch == 0) {
+            if ((cmd == 0x00u || cmd == 0xFFu) && rx_len >= 3) {
+                /* Standard N64 controller present (0x0005), no pak */
+                res[0] = 0x05u;
+                res[1] = 0x00u;
+                res[2] = 0x02u;
+            } else if (cmd == 0x01u && rx_len >= 4) {
+                uint16_t btn = 0;
+                int8_t sx = 0, sy = 0;
+                rs_pad_sample(&btn, &sx, &sy);
+                res[0] = (uint8_t)(btn >> 8);
+                res[1] = (uint8_t)(btn & 0xFFu);
+                res[2] = (uint8_t)sx;
+                res[3] = (uint8_t)sy;
+            }
+        } else if (ch >= 1 && ch <= 3) {
+            /* Channels 1..3 disconnected */
+            pif[i + 1] = rx | 0x80u;
+        }
+        i += 2 + tx_len + rx_len;
+        ch++;
+    }
+    pif[63] = 0;
+}
+
+extern int32_t __real___osSiRawStartDma(int32_t, void *);
+int32_t __wrap___osSiRawStartDma(int32_t dir, void *dram_ptr)
+{
+    int32_t r = __real___osSiRawStartDma(dir, dram_ptr);
+    if (r == 0) {
+        g_si_dmas++;
+        uint32_t va = (uint32_t)(uintptr_t)dram_ptr;
+        if (va < 0x80000000u) va = 0x80000000u | (va & 0x1FFFFFFFu);
+        uint8_t *buf = (uint8_t *)pc_guest_ptr(va);
+        if (dir == 1) { /* OS_WRITE: RDRAM -> PIF */
+            memcpy(g_pif_ram, buf, 64);
+        } else { /* OS_READ: re-execute PIF command buffer & return fresh pad state */
+            rs_pif_process(g_pif_ram);
+            memcpy(buf, g_pif_ram, 64);
+        }
+        REG32(SI_STATUS) = 0;
+        post_os_event(OS_EVENT_SI);
+    }
+    return r;
+}
+
+/* 6. AI buffer submit hook (paced by poller at ~60 Hz, not synchronous spin) */
+extern int32_t __real_osAiSetNextBuffer(void *, uint32_t);
+int32_t __wrap_osAiSetNextBuffer(void *buf, uint32_t len)
+{
+    g_ai_bufs++;
+    int32_t r = __real_osAiSetNextBuffer(buf, len);
+    REG32(AI_STATUS) = 0;
+    return r;
+}
+
+/* ---------------- VI Retrace / Virtual-Tick Device Poller ---------------- */
+static void rs_poller_step(void)
+{
+    pc_spdma_flush_charge();
+    g_vi_ticks++;
+    __osViSwapContext();
+    uint8_t *vc = (uint8_t *)__osViGetCurrentContext();
+    if (vc) {
+        uint16_t rc = 0;
+        memcpy(&rc, vc + 2, 2);
+        if (rc > 0) rc--;
+        if (rc == 0) {
+            uint32_t mq_va = 0, msg = 0;
+            memcpy(&mq_va, vc + 16, 4);
+            memcpy(&msg, vc + 20, 4);
+            if (mq_va >= 0x80000000u && mq_va < 0x81000000u) {
+                osSendMesg((void *)(uintptr_t)mq_va, (void *)(uintptr_t)msg, 0);
+                g_vi_posts++;
+            }
+            rc = 1;
+        }
+        memcpy(vc + 2, &rc, 2);
+    }
+    /* Also post AI completion & advance OS timers (781250 counts/field @ 60Hz) */
+    pc_hle_timers_tick(781250ull);
+    post_os_event(OS_EVENT_AI);
+    if (pc_hle_token_on_vi_field)
+        pc_hle_token_on_vi_field();
+}
+
+static void *poller_thread_fn(void *arg)
+{
+    (void)arg;
+    unsigned vi_us = 16667u;
+    const char *env_us = getenv("RS_VI_USLEEP");
+    if (env_us && env_us[0]) {
+        int v = atoi(env_us);
+        if (v >= 500 && v <= 100000) vi_us = (unsigned)v;
+    }
+    while (!g_stop_poller) {
+        rs_poller_step();
+        usleep(vi_us); /* ~60 Hz VI retrace (or RS_VI_USLEEP for fast soak) */
+    }
+    return NULL;
+}
+
+/* ---------------- Main Entry --------------------------------------------- */
+static uint8_t *load_file(const char *path, size_t *out_sz)
+{
+    FILE *f = fopen(path, "rb");
+    if (!f) {
+        fprintf(stderr, "[rs_boot] open %s: %s\n", path, strerror(errno));
+        return NULL;
+    }
+    fseek(f, 0, SEEK_END);
+    long sz = ftell(f);
+    fseek(f, 0, SEEK_SET);
+    uint8_t *buf = malloc((size_t)sz);
+    if (!buf || fread(buf, 1, (size_t)sz, f) != (size_t)sz) {
+        fclose(f);
+        free(buf);
+        return NULL;
+    }
+    fclose(f);
+    *out_sz = (size_t)sz;
+    return buf;
+}
+
+static void crash_handler(int sig, siginfo_t *si, void *ucv)
+{
+    void *bt[32];
+    int n = backtrace(bt, 32);
+    unsigned long rip = 0, rsp = 0, caller = 0;
+#ifdef __x86_64__
+    if (ucv) {
+        rip = (unsigned long)((ucontext_t *)ucv)->uc_mcontext.gregs[REG_RIP];
+        rsp = (unsigned long)((ucontext_t *)ucv)->uc_mcontext.gregs[REG_RSP];
+        if (rip == 0 && rsp > 0x10000) caller = *(unsigned long *)rsp;
+    }
+#endif
+    fprintf(stderr, "\n[CRASH] sig=%d addr=%p rip=0x%lx rsp=0x%lx caller=0x%lx ovl=%d\n",
+            sig, si ? si->si_addr : NULL, rip, rsp, caller, pc_loader_active_overlay());
+#ifdef __x86_64__
+    if (ucv) {
+        const greg_t *g = ((ucontext_t *)ucv)->uc_mcontext.gregs;
+        fprintf(stderr, "  rax=0x%lx rbx=0x%lx rbp=0x%lx r12=0x%lx r13=0x%lx r14=0x%lx r15=0x%lx\n",
+                (unsigned long)g[REG_RAX], (unsigned long)g[REG_RBX], (unsigned long)g[REG_RBP],
+                (unsigned long)g[REG_R12], (unsigned long)g[REG_R13], (unsigned long)g[REG_R14], (unsigned long)g[REG_R15]);
+        if (rsp > 0x10000) {
+            const unsigned long *st = (const unsigned long *)rsp;
+            fprintf(stderr, "  stk: [0]=0x%lx [1]=0x%lx [2]=0x%lx [3]=0x%lx\n", st[0], st[1], st[2], st[3]);
+        }
+    }
+#endif
+    backtrace_symbols_fd(bt, n, 2);
+    fflush(stderr);
+    _exit(128 + sig);
+}
+
+int main(int argc, char **argv)
+{
+    pc_guestmem_ensure_low_brk(argv);
+    {
+        struct sigaction sa;
+        memset(&sa, 0, sizeof(sa));
+        sa.sa_sigaction = crash_handler;
+        sa.sa_flags = SA_SIGINFO;
+        sigaction(SIGSEGV, &sa, NULL);
+        sigaction(SIGABRT, &sa, NULL);
+        sigaction(SIGBUS, &sa, NULL);
+        sigaction(SIGFPE, &sa, NULL);
+    }
+
+    const char *rom_path = NULL;
+    const char *capture_prefix = NULL;
+    int capture_every = 2;
+    int run_seconds = 5;
+    for (int i = 1; i < argc; i++) {
+        if (strncmp(argv[i], "--rom=", 6) == 0)
+            rom_path = argv[i] + 6;
+        else if (strncmp(argv[i], "--seconds=", 10) == 0)
+            run_seconds = atoi(argv[i] + 10);
+        else if (strncmp(argv[i], "--capture=", 10) == 0)
+            capture_prefix = argv[i] + 10;
+        else if (strncmp(argv[i], "--capture-every=", 16) == 0)
+            capture_every = atoi(argv[i] + 16);
+    }
+    if (capture_every < 1) capture_every = 1;
+    if (!rom_path) {
+        fprintf(stderr, "Usage: %s --rom=<path/to/rs.z64> [--seconds=N] [--capture=PREFIX] [--capture-every=S]\n", argv[0]);
+        return 2;
+    }
+
+    pc_config_init_once();
+
+    if (pc_guestmem_init() != 0) {
+        fprintf(stderr, "[rs_boot] pc_guestmem_init failed\n");
+        return 1;
+    }
+
+    g_rom_buf = load_file(rom_path, &g_rom_size);
+    if (!g_rom_buf)
+        return 1;
+    fprintf(stderr, "[rs_boot] ROM loaded: %s (%zu bytes)\n", rom_path, g_rom_size);
+
+    pc_persist_init_once();
+
+    pc_loader_stats_t stats;
+    if (pc_loader_load_embedded(g_rom_buf, g_rom_size, NULL, 0, &stats) < 0) {
+        fprintf(stderr, "[rs_boot] pc_loader_load_embedded failed\n");
+        return 1;
+    }
+
+    /* Populate IPL3 hardware detect words in KSEG0 low RAM */
+    REG32(PC_IPL3_TV_TYPE_VA)    = 1u;          /* OS_TV_NTSC */
+    REG32(PC_IPL3_RESET_TYPE_VA) = 0u;          /* cold reset */
+    REG32(PC_IPL3_MEMSIZE_VA)    = 0x00800000u; /* 8 MiB Expansion Pak */
+    g_current_overlay_id         = -1;
+
+    if (pc_gfx_init() != 0) {
+        fprintf(stderr, "[rs_boot] pc_gfx_init failed\n");
+        return 1;
+    }
+
+    if (pc_hle_token_set_poller_cb)
+        pc_hle_token_set_poller_cb(rs_poller_step);
+
+    pthread_t poller_thr;
+    pthread_create(&poller_thr, NULL, poller_thread_fn, NULL);
+
+    fprintf(stderr, "[rs_boot] Launching boot_config_zero_and_aux_pump_spawn()...\n");
+    boot_config_zero_and_aux_pump_spawn();
+
+    unsigned cap_seq = 0;
+    for (int s = 1; s <= run_seconds; s++) {
+        sleep(1);
+        fprintf(stderr,
+                "[rs_boot t=%ds] threads=%u/%u ovl=%d vi=%u(posts=%u) pi=%u si=%u sp_gfx=%u sp_aud=%u ai=%u\n",
+                s, pc_hle_threads_started(), pc_hle_threads_created(),
+                pc_loader_active_overlay(), g_vi_ticks, g_vi_posts,
+                g_pi_dmas, g_si_dmas, g_sp_gfx, g_sp_aud, g_ai_bufs);
+        if (capture_prefix && g_sp_gfx > 0 && (s % capture_every) == 0) {
+            pc_gfx_capture_png(capture_prefix, cap_seq++);
+        }
+    }
+
+    g_stop_poller = 1;
+    pthread_join(poller_thr, NULL);
+    pc_gfx_shutdown();
+    free(g_rom_buf);
+    fprintf(stderr, "[rs_boot] Clean exit after %ds.\n", run_seconds);
+    return 0;
+}

@@ -560,7 +560,7 @@ typedef struct {
     u16 pad2;
     u16 pad4;
     u16 dmg;
-    s32 hit_ptr;
+    F5_PTR_CELL(void) hit_ptr;
 } HitArg;
 typedef struct {
     s32 f0;
@@ -1946,8 +1946,8 @@ s32 PlayerAtst_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
         }
         case MSG_HIT: {
             HitArg *hit = (HitArg *)arg2;
-            if (hit->hit_ptr != 0) {
-                fx_predict_position(hit->hit_ptr, 0, &hit_pos, -0.1f);
+            if (F5_PTR_GET(hit->hit_ptr, void) != NULL) {
+                fx_predict_position(F5_PTR_GET(hit->hit_ptr, void), 0, &hit_pos, -0.1f);
                 Sfx_SpawnSmokePuff(&hit_pos, 0.05f, 0.2f);
                 ion_spark_spawn(&hit_pos, 0.2f);
             }

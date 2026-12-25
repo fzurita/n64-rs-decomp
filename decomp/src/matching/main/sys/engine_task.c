@@ -60,7 +60,7 @@ extern void osSetThreadPri(void *, s32);
 extern void osYieldThread(void);
 extern void osStopThread(void *);
 extern s32 osRecvMesg(void *, void *, s32);
-extern s32 osJamMesg(void *, s32, s32);
+extern s32 osJamMesg(void *, void *, s32);
 extern s32 osSendMesg(void *, void *, s32);
 
 s32 engine_task_roster_and_id_counter_zero(void) {

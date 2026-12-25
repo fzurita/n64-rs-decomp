@@ -844,7 +844,12 @@ typedef struct {
     u8 pad20[0x18];
 } FadeBackdrop;
 typedef struct {
-    u32 w[5];
+    u16 flags;
+    u16 pad02;
+    f32 scaleU;
+    f32 scaleV;
+    u32 blend;
+    u32 pad10;
     char name[0x10];
 } HalMaterialWords;
 typedef struct {
@@ -1218,8 +1223,8 @@ u8 Cutscene_FindNode(LocatorModelInst *model, const u8 *name, s32 flag);
 f32 Cutscene_GetFrameTime(void);
 void Cutscene_FadeBegin(void *arg0, FadeHalView *arg1, f32 arg2);
 u8 Cutscene_FadeIsActive(void);
-u8 Cutscene_FadeUpdate(s32 arg0, s32 arg1, f32 arg2);
-void Cutscene_FadeEnd(s32 arg0, void *unused1);
+u8 Cutscene_FadeUpdate(void *arg0, void *arg1, f32 arg2);
+void Cutscene_FadeEnd(void *arg0, void *unused1);
 void *Cutscene_GetBackdropLayer(void *arg0);
 f32 Cutscene_GetFadeProgress(void);
 
@@ -3825,7 +3830,7 @@ Backdrop *Cutscene_CreateBackdrop(const char *name, u16 w, u16 h, u8 mode) {
     return b;
 }
 
-static const HalMaterialWords s_ovl2_6b58 = {{0x00010000, 0x3f800000, 0x3f800000, 0, 0}, "P____"};
+static const HalMaterialWords s_ovl2_6b58 = {1, 0, 1.0f, 1.0f, 0, 0, "P____"};
 #ifdef PC_PORT
 static const HalTexInfo s_ovl2_6b7c = {{0}, 0, 0, 0, 0, 1, 0, 2, 0, 0};
 #else
@@ -4270,7 +4275,7 @@ u8 Cutscene_FadeIsActive(void) {
     return F5_PTR_GET(g_CutsceneFade, FadeBackdrop) != NULL;
 }
 
-u8 Cutscene_FadeUpdate(s32 arg0, s32 arg1, f32 arg2) {
+u8 Cutscene_FadeUpdate(void *arg0, void *arg1, f32 arg2) {
     if (F5_PTR_GET(g_CutsceneFade, FadeBackdrop) != NULL) {
         FadeUpdateBackdrop *fade = (FadeUpdateBackdrop *)F5_PTR_GET(g_CutsceneFade, FadeBackdrop);
         f32 a = g_CutsceneFadeRate * arg2 + (f32)F5_PTR_GET(fade->layer, Layer)->alpha;
@@ -4286,7 +4291,7 @@ u8 Cutscene_FadeUpdate(s32 arg0, s32 arg1, f32 arg2) {
     return 0;
 }
 
-void Cutscene_FadeEnd(s32 arg0, void *unused1) {
+void Cutscene_FadeEnd(void *arg0, void *unused1) {
     if (F5_PTR_GET(g_CutsceneFade, FadeBackdrop) != NULL) {
         ui_layer_list_remove(arg0, F5_PTR_GET(F5_PTR_GET(g_CutsceneFade, FadeBackdrop)->layer, BackdropFontLayer));
         F5_PTR_SET(g_CutsceneFade, FadeBackdrop, NULL);

@@ -104,8 +104,15 @@ typedef struct {
 typedef union {
     s32 word;
     struct {
+#ifdef PC_PORT
+        /* N64 is big-endian so the low byte of s32 word sits at +3; on
+         * little-endian PC_PORT swap field order so defaultCraft reads byte 0. */
+        u8 defaultCraft;
+        u8 pad0[3];
+#else
         u8 pad0[3];
         u8 defaultCraft;
+#endif
     } s;
 } LevelInfo;
 typedef struct {

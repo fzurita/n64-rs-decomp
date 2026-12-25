@@ -63,7 +63,7 @@ extern void osCreateMesgQueue(void *, void *, s32);
 extern u64 osGetTime(void);
 extern s32 osRecvMesg(void *, void *, s32);
 extern s32 osSendMesg(void *, void *, s32);
-extern s32 sndStreamAlloc(u8, void *, u32, u32, u8, u8, u8, u8, s32, u32);
+extern s32 sndStreamAlloc(u8, void *, u32, u32, u8, u8, u8, u8, void *, u32);
 extern u32 sndStreamAllocLength(u32);
 extern void sndStreamFree(s32);
 extern void sndStreamMixParameter(s32, u8, u8, u8, u8);
@@ -291,24 +291,24 @@ u8 speech_player_set_bank(void *bank, s32 arg1) {
         if (F5_PTR_GET(g_speechBankEntries, u32) != NULL && g_speechOwnsBank != 0) {
             heap_free(F5_PTR_GET(g_speechBankEntries, u32));
         }
-        if (((u32)bank & 0xF0000000U) != 0x80000000U) {
+        if ((F5_PTR_ADDR(bank) & 0xF0000000U) != 0x80000000U) {
             u32 *tmp;
-            g_speechBankRomBase = drive_handle_position_compute_forward_thunk(bank);
+            g_speechBankRomBase = drive_handle_position_compute_forward_thunk((s32)F5_PTR_ADDR(bank));
             tmp = (u32 *)heap_alloc(4, 8);
             if (tmp == NULL) {
                 return 0;
             }
-            drive_ring_post_read(arg1, 0, bank, 0, 4, tmp);
+            drive_ring_post_read(arg1, 0, (s32)F5_PTR_ADDR(bank), 0, 4, tmp);
             g_speechBankCount = *tmp;
             heap_free(tmp);
             F5_PTR_SET(g_speechBankEntries, u32, (u32 *)heap_alloc(g_speechBankCount * 4, 0));
             if (F5_PTR_GET(g_speechBankEntries, u32) == NULL) {
                 return 0;
             }
-            drive_ring_post_read(arg1, 0, bank, 4, g_speechBankCount * 4, F5_PTR_GET(g_speechBankEntries, u32));
+            drive_ring_post_read(arg1, 0, (s32)F5_PTR_ADDR(bank), 4, g_speechBankCount * 4, F5_PTR_GET(g_speechBankEntries, u32));
             g_speechOwnsBank = 1;
         } else {
-            g_speechBankRomBase = (u32)bank;
+            g_speechBankRomBase = F5_PTR_ADDR(bank);
             F5_PTR_SET(g_speechBankEntries, u32, (u32 *)((u8 *)bank + 4));
             g_speechBankCount = *(u32 *)bank;
             g_speechOwnsBank = 0;
@@ -378,6 +378,6 @@ u8 speech_player_stream_callback(s16 *buf1, u32 len1, s16 *buf2, u32 len2, u32 s
 }
 
 void speech_player_dma_callback(s32 arg0, u32 arg1, s32 arg2, void *mq) {
-    drive_dma_slot_request_then_remainder_pump(arg0, arg1, arg2);
+    drive_dma_slot_request_then_remainder_pump(arg0, F5_PTR(void, arg1), arg2);
     osSendMesg(mq, NULL, 1);
 }

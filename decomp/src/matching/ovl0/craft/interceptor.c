@@ -3,7 +3,7 @@
 #include "rs_enums.h"
 
 typedef struct {
-    s32 inst;
+    F5_PTR_CELL(void) inst;
     u8 body[0x24];
     f32 vel[3];
     u8 pad34[0x80];
@@ -346,9 +346,9 @@ void Interceptor_FireLasers(LaserArg *arg0, s32 arg1) {
     f32 ang;
 
     if ((arg1 & 2) != 0) {
-        hob_inst_get_hardpoint(c->inst, "c_d", arg1 & 1, &mat, 0, 0);
+        hob_inst_get_hardpoint(F5_PTR_GET(c->inst, void), "c_d", arg1 & 1, &mat, 0, 0);
     } else {
-        hob_inst_get_hardpoint(c->inst, "a_b", arg1 & 1, &mat, 0, 0);
+        hob_inst_get_hardpoint(F5_PTR_GET(c->inst, void), "a_b", arg1 & 1, &mat, 0, 0);
     }
     if (F5_PTR_GET(g_Viewports[arg0->craft_idx].cam, CamMode)->mode == 3) {
         FF_PlayEffect(&mat, &g_interceptor_cockpit_gun_offsets[arg1 & 3], c);

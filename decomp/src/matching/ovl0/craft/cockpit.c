@@ -2301,7 +2301,7 @@ void Craft_InitSpeed(CraftInitVars *arg0) {
     if (g_GameInfo.playerCtrlFlags[arg0->player] & 0x200) { arg0->damageScale = 2.0f; } else { arg0->damageScale = 1.0f; }
     var_f0 = 0.0f; if (g_SavedCheatFlags & 0x10000) var_f0 = 1.0f; arg0->crashGrace = var_f0;
     arg0->crashState = 0; arg0->deathTimerBits = 0; arg0->boostState = 0;
-    Camera_Setup(arg0->player, arg0->craftType, (unsigned char *)(arg0) + 4);
+    Camera_Setup(arg0->player, arg0->craftType, (s32)F5_PTR_ADDR((unsigned char *)(arg0) + 4));
     g_GroundPitchBlend = 0.0f; g_GroundRollBlend = 0.0f; arg0->impulseZBits = 0; arg0->impulseYBits = 0; arg0->impulseXBits = 0;
     g_LoopFlags &= ~0x100; Craft_ResetControls(arg0); Craft_ResetGlobals();
 

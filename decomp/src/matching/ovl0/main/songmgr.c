@@ -43,7 +43,7 @@ typedef struct {
     s32 newHandle;  /* 0x08 (sp18) */
     u16 fadeIn;     /* 0x0C (sp1C) */
     u16 pad_E;      /* 0x0E */
-    s32 data;       /* 0x10 (sp20) */
+    F5_PTR_CELL(void) data; /* 0x10 (sp20) */
     u16 groupId;    /* 0x14 (sp24) */
     u16 songId;     /* 0x16 (sp26) */
     u8 vol;         /* 0x18 (sp28) */
@@ -127,7 +127,7 @@ typedef struct {
 typedef struct {
     u8 pad0[0x30];
     u32 count;
-    LevelSongObj **objs;
+    F5_PTR_CELL(F5Ptr32) objs;
 } LevelSongTable;
 typedef struct {
     f32 enterDelay;
@@ -221,9 +221,9 @@ extern u8 g_smResetStateB;
 extern u8 g_smResetStateC;
 extern s32 g_sound_samp_handle;
 extern u8 g_smStarted;
-extern s32 g_sound_sdir_data;
-extern s32 g_sound_pool_data;
-extern s32 g_sound_proj_data;
+extern F5_PTR_CELL(void) g_sound_sdir_data;
+extern F5_PTR_CELL(void) g_sound_pool_data;
+extern F5_PTR_CELL(void) g_sound_proj_data;
 extern s32 g_LoopMode;
 extern u16 g_jingleSongs[];
 extern u8 g_smCurrentSongVolume;
@@ -398,7 +398,7 @@ void SongMgr_StartNext(void) {
         FIND_CACHE(e, g_smNext.groupId, g_smNext.songId, found2);
         if (g_smNext.resumeCached == 1) {
             if (e == NULL) {
-                xf.data = sound_get_song_data(g_smNext.songId);
+                F5_PTR_SET(xf.data, void, sound_get_song_data(g_smNext.songId));
                 xf.groupId = g_smNext.groupId;
                 xf.songId = g_smNext.songId;
                 EVICT_OLDEST();
@@ -412,7 +412,7 @@ void SongMgr_StartNext(void) {
                 CLEAR_CACHE(e);
             } else {
                 CLEAR_CACHE(e);
-                xf.data = sound_get_song_data(g_smNext.songId);
+                F5_PTR_SET(xf.data, void, sound_get_song_data(g_smNext.songId));
                 xf.groupId = g_smNext.groupId;
                 xf.songId = g_smNext.songId;
                 EVICT_OLDEST();
@@ -422,7 +422,7 @@ void SongMgr_StartNext(void) {
                 sndSeqStop(e->handle);
                 CLEAR_CACHE(e);
             }
-            xf.data = sound_get_song_data(g_smNext.songId);
+            F5_PTR_SET(xf.data, void, sound_get_song_data(g_smNext.songId));
             xf.groupId = g_smNext.groupId;
             xf.songId = g_smNext.songId;
             EVICT_OLDEST();
@@ -775,7 +775,7 @@ void SongMgr_LoadLevelSongs(void) {
     used = heap_alloc(total, 0);
     mem_fill_byte_fast(used, 0, total);
     for (i = 0; (u32)i < F5_PTR_GET(g_TrigGrid, LevelSongTable)->count; i++) {
-        LevelSongObj *obj = F5_PTR_GET(g_TrigGrid, LevelSongTable)->objs[i];
+        LevelSongObj *obj = F5_PTR_IDX_LOAD(F5_PTR_GET(g_TrigGrid, LevelSongTable)->objs, i, LevelSongObj);
         if ((obj->flags & 0x80) != 0) {
             if (obj->deps[0] >= 2) {
                 used[obj->deps[0] - 2] = 1;
@@ -926,7 +926,7 @@ s32 SongMgr_LoadJingles(void) {
     g_smBoxInfo.interruptLoops = 0;
     g_smBoxInfo.isEnterFlag = 0;
     g_smBoxInfo.leaveDelay = 0.0f;
-    sndPushGroup(g_sound_proj_data, 0x1D, g_sound_samp_handle, g_sound_sdir_data, g_sound_pool_data);
+    sndPushGroup(F5_PTR_GET(g_sound_proj_data, void), 0x1D, F5_PTR(void, g_sound_samp_handle), F5_PTR_GET(g_sound_sdir_data, void), F5_PTR_GET(g_sound_pool_data, void));
     sound_load_song_data(g_GameThreadId, 0x35);
     sound_load_song_data(g_GameThreadId, 0x36);
     sound_load_song_data(g_GameThreadId, 0x37);
@@ -946,7 +946,7 @@ s32 SongMgr_LoadJingles(void) {
         sound_load_song_data(g_GameThreadId, 0x3B);
         break;
     }
-    sndPushGroup(g_sound_proj_data, 0x1E, g_sound_samp_handle, g_sound_sdir_data, g_sound_pool_data);
+    sndPushGroup(F5_PTR_GET(g_sound_proj_data, void), 0x1E, F5_PTR(void, g_sound_samp_handle), F5_PTR_GET(g_sound_sdir_data, void), F5_PTR_GET(g_sound_pool_data, void));
     sound_load_song_data(g_GameThreadId, 0x59);
     return 1;
 }

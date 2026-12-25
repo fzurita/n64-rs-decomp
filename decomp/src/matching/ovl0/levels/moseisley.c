@@ -41,8 +41,8 @@ s32 Mission_MosEisley_Init(void) {
     Script_SetFlag(0x61, 1);
     Script_SetFlag(0x62, 1);
     Script_SetFlag(5, 1);
-    Script_AddEvent(&Mission_MosEisley_OnAllTargetsCleared, 0, 0, 1, 0x15);
-    Script_AddEvent(&Mission_MosEisley_OnProbesClearedCue, 0, 0, 0x14, 1);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_MosEisley_OnAllTargetsCleared), 0, 0, 1, 0x15);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_MosEisley_OnProbesClearedCue), 0, 0, 0x14, 1);
     Script_SetVar70406c(7.5f);
     Script_SetFlag(0x3C, 1);
     Script_SetTimer(2, 0.0f);

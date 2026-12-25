@@ -329,7 +329,7 @@ extern f32 g_WorldFogScale;
 extern F5_PTR_CELL(NodeC) map_nodes_pool;
 extern s8 g_GridTop[64][64];
 extern s8 g_GridBottom[64][64];
-extern void *g_GridTiles[64][64];
+extern F5_PTR_CELL(void) g_GridTiles[64][64];
 extern WorldMap world_hmap;
 extern F5_PTR_CELL(TileNode) sorted_pool;
 extern GlobalState g_GameInfo;
@@ -654,7 +654,7 @@ TileNode *World_CollectTiles(Vec3f *arg0, Vec3f *arg1) {
                 if (g_GridTop[0][idx] < meta->minH || meta->maxH < g_GridBottom[0][idx]) {
                     g_GridBottom[0][idx] = 0x7F;
                     g_GridTop[0][idx] = 0x7F;
-                    g_GridTiles[z][x] = NULL;
+                    F5_PTR_SET(g_GridTiles[z][x], void, NULL);
                 } else {
                     TileNode *node = &F5_PTR_GET(sorted_pool, TileNode)[count];
                     count++;
@@ -675,10 +675,10 @@ TileNode *World_CollectTiles(Vec3f *arg0, Vec3f *arg1) {
                         count--;
                         g_GridBottom[0][idx] = 0x7E;
                         g_GridTop[0][idx] = 0x7E;
-                        g_GridTiles[z][x] = NULL;
+                        F5_PTR_SET(g_GridTiles[z][x], void, NULL);
                     } else {
                         TileSubObj *sub;
-                        g_GridTiles[z][x] = node;
+                        F5_PTR_SET(g_GridTiles[z][x], void, node);
                         sub = &F5_PTR_GET(node->obj, TileObj)->sub;
                         sub->x = (s16)(s32)((((f32)(x + g_GridX) + (f32)(x + g_GridX)) + world_hmap.minX - arg1->x) * 512.0f * 0.5f);
                         sub->z = (s16)(s32)((((f32)(z + g_GridZ) + (f32)(z + g_GridZ)) + world_hmap.minZ - arg1->z) * 512.0f * 0.5f);
@@ -728,7 +728,7 @@ TileNode *World_CollectTiles(Vec3f *arg0, Vec3f *arg1) {
                     }
                 }
             } else {
-                g_GridTiles[z][x] = NULL;
+                F5_PTR_SET(g_GridTiles[z][x], void, NULL);
             }
             if (!clamped || (x + g_GridX >= 0 && x + g_GridX + 1 < (s32)world_hmap.width)) {
                 gridPtr++;
@@ -893,10 +893,10 @@ s32 World_LinkPatches(SortNode *arg0, F5_PTR_CELL(DrawPatch) *arg1) {
         band = node->gx;
         {
             SortNode *sn;
-            if ((gz > 0 && (sn = g_GridTiles[gz - 1][band]) != NULL && F5_PTR_GET(sn->tile, TerrainTile)->patch.lod[0] == 2) ||
-                (gz < g_GridRows - 1 && (sn = g_GridTiles[gz + 1][band]) != NULL && F5_PTR_GET(sn->tile, TerrainTile)->patch.lod[0] == 2) ||
-                (band > 0 && (sn = g_GridTiles[gz][band - 1]) != NULL && F5_PTR_GET(sn->tile, TerrainTile)->patch.lod[0] == 2) ||
-                (band < g_GridCols - 1 && (sn = g_GridTiles[gz][band + 1]) != NULL && F5_PTR_GET(sn->tile, TerrainTile)->patch.lod[0] == 2)) {
+            if ((gz > 0 && (sn = F5_PTR_GET(g_GridTiles[gz - 1][band], void)) != NULL && F5_PTR_GET(sn->tile, TerrainTile)->patch.lod[0] == 2) ||
+                (gz < g_GridRows - 1 && (sn = F5_PTR_GET(g_GridTiles[gz + 1][band], void)) != NULL && F5_PTR_GET(sn->tile, TerrainTile)->patch.lod[0] == 2) ||
+                (band > 0 && (sn = F5_PTR_GET(g_GridTiles[gz][band - 1], void)) != NULL && F5_PTR_GET(sn->tile, TerrainTile)->patch.lod[0] == 2) ||
+                (band < g_GridCols - 1 && (sn = F5_PTR_GET(g_GridTiles[gz][band + 1], void)) != NULL && F5_PTR_GET(sn->tile, TerrainTile)->patch.lod[0] == 2)) {
                 patch->lod[0] = patch->lod[1] = patch->lod[2] = patch->lod[3] = patch->lod[4] = 1;
                 patch->morph[0] = patch->morph[1] = patch->morph[2] = patch->morph[3] = patch->morph[4] = 0;
                 if (((F5_PTR_ADDR(node) << 1) & 1U) != 0U) { ((u8 *)node)[0] = 1; ((u8 *)node)[1] = 1; ((u8 *)node)[2] = 1; ((u8 *)node)[3] = 1; ((u8 *)node)[4] = 1; ((u8 *)node)[5] = 1; ((u8 *)node)[6] = 1; ((u8 *)node)[7] = 1; ((u8 *)node)[8] = 1; ((u8 *)node)[9] = 1; ((u8 *)node)[10] = 1; ((u8 *)node)[11] = 1; ((u8 *)node)[12] = 1; ((u8 *)node)[13] = 1; ((u8 *)node)[14] = 1; ((u8 *)node)[15] = 1; ((u8 *)node)[16] = 1; ((u8 *)node)[17] = 1; ((u8 *)node)[18] = 1; ((u8 *)node)[19] = 1; ((u8 *)node)[20] = 1; ((u8 *)node)[21] = 1; ((u8 *)node)[22] = 1; ((u8 *)node)[23] = 1; ((u8 *)node)[24] = 1; ((u8 *)node)[25] = 1; ((u8 *)node)[26] = 1; ((u8 *)node)[27] = 1; ((u8 *)node)[28] = 1; ((u8 *)node)[29] = 1; }
@@ -912,7 +912,7 @@ s32 World_LinkPatches(SortNode *arg0, F5_PTR_CELL(DrawPatch) *arg1) {
         patch = &F5_PTR_GET(node->tile, TerrainTile)->patch;
         gz = node->gz;
 
-        if (gz > 0 && (sn = g_GridTiles[gz - 1][band]) != NULL) {
+        if (gz > 0 && (sn = F5_PTR_GET(g_GridTiles[gz - 1][band], void)) != NULL) {
             DrawPatch *nb = &F5_PTR_GET(sn->tile, TerrainTile)->patch;
             if (nb->lod[0] < patch->lod[0]) {
                 nb->lod[4] = patch->lod[3];
@@ -922,7 +922,7 @@ s32 World_LinkPatches(SortNode *arg0, F5_PTR_CELL(DrawPatch) *arg1) {
                 patch->morph[3] = nb->morph[4];
             }
         }
-        if (band > 0 && (sn = g_GridTiles[gz][band - 1]) != NULL) {
+        if (band > 0 && (sn = F5_PTR_GET(g_GridTiles[gz][band - 1], void)) != NULL) {
             DrawPatch *nb = &F5_PTR_GET(sn->tile, TerrainTile)->patch;
             if (nb->lod[0] < patch->lod[0]) {
                 nb->lod[2] = patch->lod[1];

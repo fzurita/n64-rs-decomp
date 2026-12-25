@@ -32,7 +32,7 @@ s32 Cheat_Apply(s32 arg0, u8 arg1, u8 *arg2) {
     s32 ret;
 
     tbl = crc32_table_build();
-    hash = crc32_hash_8bytes(tbl, arg0, 8);
+    hash = crc32_hash_8bytes(tbl, F5_PTR(u8, arg0), 8);
     for (i = 0; i < 29; i++) {
         if (is_eq(g_CheatCodeCrc[i], hash) == 1) {
             s32 bit;

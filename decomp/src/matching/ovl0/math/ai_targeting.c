@@ -102,8 +102,15 @@ typedef struct {
     union {
         u16 flags;
         struct {
+#ifdef PC_PORT
+            /* N64 is big-endian so the low byte of u16 flags sits at +1; on
+             * little-endian PC_PORT swap field order so bytes.lo reads byte 0. */
+            u8 lo;
+            u8 hi;
+#else
             u8 hi;
             u8 lo;
+#endif
         } bytes;
     } f;
 } GameObj;

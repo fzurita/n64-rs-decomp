@@ -304,7 +304,7 @@ void mode_starter_boot_thread_entry(void) {
         a1 = NULL;
         a3 = sp48; base = F5_PTR_ADDR(g_main_bss_start);
     }
-    heap_region_init_reserve_desc_blocks(a0, a1, F5_PTR(void, base + F5_PTR_ADDR(g_main_bss_size)), a3);
+    heap_region_init_reserve_desc_blocks(a0, a1, F5_PTR(void, base + F5_PTR_ADDR(g_main_bss_size)), F5_PTR(void, a3));
     if (!engine_task_roster_and_id_counter_zero()) {
         while (1);
     }
@@ -323,7 +323,7 @@ void mode_starter_boot_thread_entry(void) {
     if (F5_FPTR_GET(F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->entry, BootEntryFn) != NULL) {
         engine_task_start(engine_task_alloc(8, 0x2000, 0xA, mode_starter_task_entry_sndinit_dispatch));
     }
-    while (1);
+    F5_IDLE_FOREVER();
 }
 
 s32 level_load_core_dispatch(Cfg0 *arg0, Cfg1 *arg1, Cfg2 *arg2) {
@@ -344,9 +344,9 @@ s32 level_load_core_dispatch(Cfg0 *arg0, Cfg1 *arg1, Cfg2 *arg2) {
         bpp = 0x20;
     }
     if (fb_mode_cursor_reserve(&g_fb_mode_cursor_desc, &sp48, w, h, bpp, ((arg1->flags >> 9) ^ 1) & 1)) {
-        heap_region_reinit_and_reserve_descs(1, &g_fb_mode_cursor_desc, g_main_bss_start + (u32)g_main_bss_size, g_fb_zbuf_pool_end);
+        heap_region_reinit_and_reserve_descs(1, &g_fb_mode_cursor_desc, F5_PTR(void, F5_PTR_ADDR(g_main_bss_start) + F5_PTR_ADDR(g_main_bss_size)), F5_PTR(void, g_fb_zbuf_pool_end));
     } else {
-        heap_region_reinit_and_reserve_descs(0, NULL, g_main_bss_start + (u32)g_main_bss_size, sp48);
+        heap_region_reinit_and_reserve_descs(0, NULL, F5_PTR(void, F5_PTR_ADDR(g_main_bss_start) + F5_PTR_ADDR(g_main_bss_size)), F5_PTR(void, sp48));
     }
     if (vi_mode_reinit_with_coldtbl(w, h, f14, f16, bpp, &fb0_base_w, fb0_base_w.fb[3], fb0_base_w.f10,
             (arg1->f04 + 0xF) & ~0xF, fb0_base_w.f18, fb0_base_w.f20,
@@ -423,7 +423,5 @@ void boot_threads_spawn_then_yield_loop(void) {
     osCreateThread(&boot_threads_then_yield_thread, 0, &mode_starter_boot_thread_entry, 0, &dl_arena_freelist_pp, 9);
     osStartThread(&boot_threads_then_yield_thread);
     osSetThreadPri(0, 0);
-    do {
-
-    } while (1);
+    F5_IDLE_FOREVER();
 }

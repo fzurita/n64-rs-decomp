@@ -171,8 +171,8 @@ extern u8 g_SelectedCraft;
 extern F5_PTR_CELL(void) g_ScrollerBufB;
 extern F5_PTR_CELL(void) g_ScrollerBufC;
 extern F5_PTR_CELL(void) g_ScrollerLevel;
-extern char *g_ScrollerCraftModels[][4];
-extern char *g_ScrollerCraftPackages[][4];
+extern F5_PTR_CELL(char) g_ScrollerCraftModels[][4];
+extern F5_PTR_CELL(char) g_ScrollerCraftPackages[][4];
 extern ScrollerModel g_ScrollerObjs[2];
 extern ScrollerCraft g_ScrollerFlyObjs[];
 extern F5_PTR_CELL(ScrollerLetter) g_ScrollerLetters;
@@ -315,7 +315,7 @@ void ui_hangar_viewer_run(u8 mode, u8 chapter) {
 
     Scroller_InitView();
     sprintf(name, "planet_%d", chapter);
-    planet = backdrop_jpeg_create(name, 2, 0x40, 0x20, NULL, g_GameThreadId);
+    planet = backdrop_jpeg_create(name, 2, 0x40, 0x20, 0, g_GameThreadId);
     camY = -5.0f;
     fogEnd = 1.1f;
     fogStart = 15.0f;
@@ -755,7 +755,7 @@ void ui_hangar_audio_init(u8 idx) {
         Vec3 *epos = &g_ScrollerFlyObjs[i].pos;
         u8 *name;
         m = Scroller_SetMatrix(0.0f);
-        name = (u8 *)g_ScrollerCraftModels[idx][i];
+        name = (u8 *)F5_PTR_GET(g_ScrollerCraftModels[idx][i], char);
         if (name == NULL) {
             break;
         }
@@ -901,7 +901,7 @@ void ui_hangar_models_init(u8 idx) {
     Model_SetDrawFlags(F5_PTR_GET(g_ScrollerObjs[1].inst, ModelInst), NULL, 0x60000, 0);
 
     for (i = 0; i < 4; i++) {
-        char *pkg = g_ScrollerCraftPackages[idx][i];
+        char *pkg = F5_PTR_GET(g_ScrollerCraftPackages[idx][i], char);
         if (pkg == NULL) {
             break;
         }
@@ -910,7 +910,7 @@ void ui_hangar_models_init(u8 idx) {
 
     for (i = 0; i < g_ScrollerFlyByCraftCount[idx]; i++) {
         Actor *a;
-        F5_PTR_SET(g_ScrollerFlyObjs[i].inst, ModelInst, hob_inst_create(g_ScrollerCraftModels[idx][i]));
+        F5_PTR_SET(g_ScrollerFlyObjs[i].inst, ModelInst, hob_inst_create(F5_PTR_GET(g_ScrollerCraftModels[idx][i], char)));
         F5_PTR_SET(F5_PTR_GET(g_ScrollerFlyObjs[i].inst, ModelInst)->f04, void, g_ScrollerLodDist);
         g_ScrollerFlyObjs[i].routePos = (f32)i * -0.05f;
         F5_PTR_SET(g_ScrollerFlyObjs[i].craftFX, void, Glow_Create(F5_PTR_GET(g_ScrollerFlyObjs[i].inst, ModelInst)));
@@ -969,13 +969,13 @@ void Scroller_LoadPlayerCraft(u8 arg0) {
     default:
         return;
     }
-    g_ScrollerCraftModels[arg0][0] = (char *)a;
+    F5_PTR_SET(g_ScrollerCraftModels[arg0][0], char, (char *)a);
     for (i = 0; i < 4; i++) {
-        if (g_ScrollerCraftPackages[arg0][i] == NULL) {
-            g_ScrollerCraftPackages[arg0][i] = (char *)b;
+        if (F5_PTR_GET(g_ScrollerCraftPackages[arg0][i], char) == NULL) {
+            F5_PTR_SET(g_ScrollerCraftPackages[arg0][i], char, (char *)b);
             return;
         }
-        if (string_compare_strlen_bound(g_ScrollerCraftPackages[arg0][i], b) == 0) {
+        if (string_compare_strlen_bound(F5_PTR_GET(g_ScrollerCraftPackages[arg0][i], char), b) == 0) {
             break;
         }
     }

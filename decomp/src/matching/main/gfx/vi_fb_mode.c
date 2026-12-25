@@ -342,7 +342,7 @@ extern void osViSetEvent(void *, s32, u32);
 extern u32 osSpTaskYielded(void *);
 extern s32 osRecvMesg(void *, void *, s32);
 extern s32 osSendMesg(void *, void *, s32);
-extern void osSetEventMesg(s32, void *, s32);
+extern void osSetEventMesg(s32, void *, void *);
 extern void osViSetMode(void *);
 
 extern s32 audio_cmd_ring_lock;
@@ -455,8 +455,8 @@ void ai_done_rsp_task_launch_loop(void) {
                 g_rsp_active_gfx_task_ptr = msg->payload;
                 ai_done_rsp_flag = 1;
                 coldtbl_ptr.rsp_task_active = 1;
-                osSpTaskLoad(g_rsp_active_gfx_task_ptr);
-                osSpTaskStartGo(g_rsp_active_gfx_task_ptr);
+                osSpTaskLoad(F5_PTR(void, g_rsp_active_gfx_task_ptr));
+                osSpTaskStartGo(F5_PTR(void, g_rsp_active_gfx_task_ptr));
                 g_vi_gfx_task_start_time = (u32)osGetTime();
             } else {
                 ai_done_rsp_last_msg_payload = msg->payload;
@@ -472,8 +472,8 @@ void ai_done_rsp_task_launch_loop(void) {
                     coldtbl_ptr.rsp_task_state = 2;
                     coldtbl_ptr.rsp_task_active = 1;
                     g_vi_rsp_audio_start_time = prof_get_time();
-                    osSpTaskLoad(msg->payload);
-                    osSpTaskStartGo(msg->payload);
+                    osSpTaskLoad(F5_PTR(void, msg->payload));
+                    osSpTaskStartGo(F5_PTR(void, msg->payload));
                 }
             }
             break;
@@ -484,8 +484,8 @@ void ai_done_rsp_task_launch_loop(void) {
                     res = osSpTaskYielded(&vi_latch_cfg_entries);
                 } while (res >= 2U);
                 g_vi_rsp_audio_start_time = prof_get_time();
-                osSpTaskLoad(ai_done_rsp_pending_task_ptr);
-                osSpTaskStartGo(ai_done_rsp_pending_task_ptr);
+                osSpTaskLoad(F5_PTR(void, ai_done_rsp_pending_task_ptr));
+                osSpTaskStartGo(F5_PTR(void, ai_done_rsp_pending_task_ptr));
                 ai_done_rsp_pending_task_ptr = 0;
                 if (res == 0) {
                     coldtbl_ptr.rsp_task_state = 0;
@@ -497,8 +497,8 @@ void ai_done_rsp_task_launch_loop(void) {
                     coldtbl_ptr.rsp_task2_pending = 0;
                     osSendMesg(&ai_done_rsp_msgq_b2, 0, 1);
                     g_vi_rsp_audio_elapsed_ticks = prof_get_time() - g_vi_rsp_audio_start_time;
-                    osSpTaskLoad(g_rsp_active_gfx_task_ptr);
-                    osSpTaskStartGo(g_rsp_active_gfx_task_ptr);
+                    osSpTaskLoad(F5_PTR(void, g_rsp_active_gfx_task_ptr));
+                    osSpTaskStartGo(F5_PTR(void, g_rsp_active_gfx_task_ptr));
                     coldtbl_ptr.rsp_task_state = 0;
                     continue;
                 }
@@ -521,8 +521,8 @@ void ai_done_rsp_task_launch_loop(void) {
                 if (ai_done_rsp_last_msg_payload != 0) {
                     g_rsp_active_gfx_task_ptr = ai_done_rsp_last_msg_payload;
                     ai_done_rsp_last_msg_payload = 0;
-                    osSpTaskLoad(g_rsp_active_gfx_task_ptr);
-                    osSpTaskStartGo(g_rsp_active_gfx_task_ptr);
+                    osSpTaskLoad(F5_PTR(void, g_rsp_active_gfx_task_ptr));
+                    osSpTaskStartGo(F5_PTR(void, g_rsp_active_gfx_task_ptr));
                     ai_done_rsp_flag = 1;
                     g_vi_gfx_task_start_time = (u32)osGetTime();
                 } else {
@@ -605,6 +605,16 @@ void vi_mode_record_setup(
         bot = vBot;
     }
 
+#ifdef PC_PORT
+/* N64 is big-endian so (u16 *)&vStart indexes start=[0], end=[1];
+ * on little-endian PC_PORT swap indices so start=[1], end=[0]. */
+#define VI_VS_HI 1
+#define VI_VS_LO 0
+#else
+#define VI_VS_HI 0
+#define VI_VS_LO 1
+#endif
+
     if (is32bpp != 0) {
         if (interlace != 0) {
             modes[1] = vi_display_mode_tables[vi_mode_table_32bpp_interlace_a[get_disk_complete_flag()]];
@@ -614,15 +624,15 @@ void vi_mode_record_setup(
 
             for (i = 0; i < 4; i++) {
                 vs = (u16 *)&modes[i].fldRegs[0].vStart;
-                vs[0] += (u32)((f32)vTop * invScale);
-                vs[1] -= (u32)((f32)bot * invScale);
-                vs[0] -= palOff * 2;
-                vs[1] += palOff * 2;
+                vs[VI_VS_HI] += (u32)((f32)vTop * invScale);
+                vs[VI_VS_LO] -= (u32)((f32)bot * invScale);
+                vs[VI_VS_HI] -= palOff * 2;
+                vs[VI_VS_LO] += palOff * 2;
                 vs = (u16 *)&modes[i].fldRegs[1].vStart;
-                vs[0] += (u32)((f32)vTop * invScale);
-                vs[1] -= (u32)((f32)bot * invScale);
-                vs[0] -= palOff * 2;
-                vs[1] += palOff * 2;
+                vs[VI_VS_HI] += (u32)((f32)vTop * invScale);
+                vs[VI_VS_LO] -= (u32)((f32)bot * invScale);
+                vs[VI_VS_HI] -= palOff * 2;
+                vs[VI_VS_LO] += palOff * 2;
                 modes[i].fldRegs[0].origin = width * 4;
                 modes[i].fldRegs[1].origin = width * 8;
                 modes[i].comRegs.xScale = (width << 10) / 640;
@@ -646,15 +656,15 @@ void vi_mode_record_setup(
 
             for (i = 0; i < 4; i++) {
                 vs = (u16 *)&modes[i].fldRegs[0].vStart;
-                vs[0] += (u16)(u32)((f32)vTop * invScale) * 2;
-                vs[1] -= (u16)(u32)((f32)bot * invScale) * 2;
-                vs[0] -= palOff * 2;
-                vs[1] += palOff * 2;
+                vs[VI_VS_HI] += (u16)(u32)((f32)vTop * invScale) * 2;
+                vs[VI_VS_LO] -= (u16)(u32)((f32)bot * invScale) * 2;
+                vs[VI_VS_HI] -= palOff * 2;
+                vs[VI_VS_LO] += palOff * 2;
                 vs = (u16 *)&modes[i].fldRegs[1].vStart;
-                vs[0] += (u16)(u32)((f32)vTop * invScale) * 2;
-                vs[1] -= (u16)(u32)((f32)bot * invScale) * 2;
-                vs[0] -= palOff * 2;
-                vs[1] += palOff * 2;
+                vs[VI_VS_HI] += (u16)(u32)((f32)vTop * invScale) * 2;
+                vs[VI_VS_LO] -= (u16)(u32)((f32)bot * invScale) * 2;
+                vs[VI_VS_HI] -= palOff * 2;
+                vs[VI_VS_LO] += palOff * 2;
                 modes[i].fldRegs[1].origin = modes[i].fldRegs[0].origin = (vTop != 0) ? (width * 4) : 0;
                 modes[i].comRegs.width = width;
                 modes[i].comRegs.xScale = (width << 10) / 640;
@@ -674,15 +684,15 @@ void vi_mode_record_setup(
 
             for (i = 0; i < 4; i++) {
                 vs = (u16 *)&modes[i].fldRegs[0].vStart;
-                vs[0] += (u32)((f32)vTop * invScale);
-                vs[1] -= (u32)((f32)bot * invScale);
-                vs[0] -= palOff * 2;
-                vs[1] += palOff * 2;
+                vs[VI_VS_HI] += (u32)((f32)vTop * invScale);
+                vs[VI_VS_LO] -= (u32)((f32)bot * invScale);
+                vs[VI_VS_HI] -= palOff * 2;
+                vs[VI_VS_LO] += palOff * 2;
                 vs = (u16 *)&modes[i].fldRegs[1].vStart;
-                vs[0] += (u32)((f32)vTop * invScale);
-                vs[1] -= (u32)((f32)bot * invScale);
-                vs[0] -= palOff * 2;
-                vs[1] += palOff * 2;
+                vs[VI_VS_HI] += (u32)((f32)vTop * invScale);
+                vs[VI_VS_LO] -= (u32)((f32)bot * invScale);
+                vs[VI_VS_HI] -= palOff * 2;
+                vs[VI_VS_LO] += palOff * 2;
                 modes[i].fldRegs[1].origin = width * 4;
                 modes[i].fldRegs[0].origin = width * 2;
                 modes[i].comRegs.xScale = (width << 10) / 640;
@@ -706,15 +716,15 @@ void vi_mode_record_setup(
 
             for (i = 0; i < 4; i++) {
                 vs = (u16 *)&modes[i].fldRegs[0].vStart;
-                vs[0] += (u16)(u32)((f32)vTop * invScale) * 2;
-                vs[1] -= (u16)(u32)((f32)bot * invScale) * 2;
-                vs[0] -= palOff * 2;
-                vs[1] += palOff * 2;
+                vs[VI_VS_HI] += (u16)(u32)((f32)vTop * invScale) * 2;
+                vs[VI_VS_LO] -= (u16)(u32)((f32)bot * invScale) * 2;
+                vs[VI_VS_HI] -= palOff * 2;
+                vs[VI_VS_LO] += palOff * 2;
                 vs = (u16 *)&modes[i].fldRegs[1].vStart;
-                vs[0] += (u16)(u32)((f32)vTop * invScale) * 2;
-                vs[1] -= (u16)(u32)((f32)bot * invScale) * 2;
-                vs[0] -= palOff * 2;
-                vs[1] += palOff * 2;
+                vs[VI_VS_HI] += (u16)(u32)((f32)vTop * invScale) * 2;
+                vs[VI_VS_LO] -= (u16)(u32)((f32)bot * invScale) * 2;
+                vs[VI_VS_HI] -= palOff * 2;
+                vs[VI_VS_LO] += palOff * 2;
                 modes[i].fldRegs[1].origin = modes[i].fldRegs[0].origin = (vTop != 0) ? (width * 2) : 0;
                 modes[i].comRegs.width = width;
                 modes[i].comRegs.xScale = (width << 10) / 640;

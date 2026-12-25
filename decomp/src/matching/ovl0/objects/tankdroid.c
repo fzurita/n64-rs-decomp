@@ -50,7 +50,7 @@ typedef struct {
 typedef struct {
     u8 pad0[0x24];
     f32 vel[3];
-    s32 model;
+    F5_PTR_CELL(void) model;
     F5_PTR_CELL(void) cfg;
     F5_PTR_CELL(void) ai;
     u8 pad3C[0xF8 - 0x3C];
@@ -279,8 +279,8 @@ extern void ai_path_update_flags(void *, s32, s32);
 extern void Ai_SetMode(void *, s32);
 extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
 extern void pose_to_mtx34_scaled(void *, void *, f32);
-void TankDroid_AimGunCallback0(s32 arg0, s32 arg1);
-void TankDroid_AimGunCallback1(s32 arg0, s32 arg1);
+void TankDroid_AimGunCallback0(TankDroidGunWrap *arg0, s32 arg1);
+void TankDroid_AimGunCallback1(TankDroidGunWrap *arg0, s32 arg1);
 
 void TankDroid_OnAiReset(AiWrap *arg0) {
     AiObj *obj = F5_PTR_GET(arg0->obj, AiObj);
@@ -307,7 +307,7 @@ s32 TankDroid_AimGun(TankDroidGunWrap *arg0, s32 arg1, s32 arg2) {
     f32 val;
 
     if (arg2 == 0) {
-        hob_inst_get_hardpoint(obj->model, "a", 0, &mat, 0, 0);
+        hob_inst_get_hardpoint(F5_PTR_GET(obj->model, void), "a", 0, &mat, 0, 0);
         if (ai_check_line_of_fire(F5_PTR_GET(obj->ai, void), &mat, NULL, &spd) == 1) {
             val = *F5_PTR(f32, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(obj->cfg, void)) + 0xC0);
             val += 10.0f;
@@ -323,7 +323,7 @@ s32 TankDroid_AimGun(TankDroidGunWrap *arg0, s32 arg1, s32 arg2) {
             sndAddEmitter(NULL, obj, obj->vel, 10.0f, 0.3f, 0, 0xC, 0x7D, 0x28);
         }
     } else {
-        hob_inst_get_hardpoint(obj->model, "b", 0, &mat, 0, 0);
+        hob_inst_get_hardpoint(F5_PTR_GET(obj->model, void), "b", 0, &mat, 0, 0);
         val = *F5_PTR(f32, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(obj->cfg, void)) + 0xD4);
         if (val != 0.0f) {
             ai_turn_toward_lead_target(F5_PTR_GET(obj->ai, void), &mat, 10.0f, val);
@@ -671,7 +671,7 @@ s32 TankDroid_Handler(GameObj *arg0, u16 arg1, void *arg2) {
             sndUpdateEmitter(&tdroid->turnSound, &tdroid->body.pos, &tdroid->body.vel, 0x64);
         }
         pose_to_mtx34_scaled(&F5_PTR_GET(tdroid->inst, ModelInst)->mat, tdroid, tdroid->scale);
-        Model_Draw(*(s32 *)arg2, F5_PTR_GET(tdroid->inst, ModelInst), tdroid, tdroid->radius);
+        Model_Draw(F5_PTR_LOAD(arg2, void), F5_PTR_GET(tdroid->inst, ModelInst), tdroid, tdroid->radius);
         break;
     }
     case MSG_HIT: {
@@ -750,10 +750,10 @@ s32 TankDroid_Handler(GameObj *arg0, u16 arg1, void *arg2) {
     return 1;
 }
 
-void TankDroid_AimGunCallback0(s32 arg0, s32 arg1) {
+void TankDroid_AimGunCallback0(TankDroidGunWrap *arg0, s32 arg1) {
     TankDroid_AimGun(arg0, arg1, 0);
 }
 
-void TankDroid_AimGunCallback1(s32 arg0, s32 arg1) {
+void TankDroid_AimGunCallback1(TankDroidGunWrap *arg0, s32 arg1) {
     TankDroid_AimGun(arg0, arg1, 1);
 }

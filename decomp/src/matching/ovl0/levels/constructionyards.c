@@ -76,10 +76,10 @@ s32 Mission_ConstructionYards_Update(void) {
 
 s32 Mission_ConstructionYards_Init(void) {
     Script_SetVar70406c(15.0f);
-    Script_AddEvent(&Mission_ConstructionYards_OnDepot1Destroyed, 0, 0, 0x14, 1);
-    Script_AddEvent(&Mission_ConstructionYards_OnDepot2Destroyed, 0, 0, 0x15, 1);
-    Script_AddEvent(&Mission_ConstructionYards_OnWalkersDestroyed, 0, 0, 0xD, 1);
-    Script_AddEvent(&Mission_ConstructionYards_OnMusicReset, 0x7F, 1, 0, 0);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_ConstructionYards_OnDepot1Destroyed), 0, 0, 0x14, 1);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_ConstructionYards_OnDepot2Destroyed), 0, 0, 0x15, 1);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_ConstructionYards_OnWalkersDestroyed), 0, 0, 0xD, 1);
+    Script_AddEvent(F5_PTR_ADDR(&Mission_ConstructionYards_OnMusicReset), 0x7F, 1, 0, 0);
     return 0;
 }
 

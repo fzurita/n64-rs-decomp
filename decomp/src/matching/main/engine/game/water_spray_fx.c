@@ -1872,7 +1872,7 @@ void fx_predict_position(void *arg0, void *arg1, void *arg2, f32 arg3) {
     (*(f32 *)((s8 *)(arg2) + (8))) = (f32) ((*(f32 *)((s8 *)(arg0) + (8))) - ((*(f32 *)((s8 *)(arg0) + (0x14))) * arg3));
 }
 
-void spark_arc_spawn_simple(u16 arg0, s32 arg1, f32 arg2) {
+void spark_arc_spawn_simple(u16 arg0, Vec3 *arg1, f32 arg2) {
     spark_arc_spawn(arg0, arg1, NULL, arg2);
 }
 

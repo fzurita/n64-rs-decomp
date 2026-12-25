@@ -164,7 +164,8 @@ extern u8 tex_state_id_edc;
 extern u8 g_dl_frame_parity;
 extern F5_PTR_CELL(F5Ptr32) g_dl_lane_tail_ptr_slots;
 extern F5_PTR_CELL(DLChunk) g_dl_parity_chunk_tails[2];
-extern char (*g_dl_mat_name_table)[16];
+typedef struct { char s[16]; } MatName16;
+extern F5_PTR_CELL(MatName16) g_dl_mat_name_table;
 extern F5_PTR_CELL(MatProps) g_dl_mat_props_table;
 
 extern void *heap_alloc(s32, s32);
@@ -210,15 +211,25 @@ void coldtbl_init(u16 arg0, u16 arg1) {
     F5_PTR_SET(ci_palette_rewind_cur, u8, F5_PTR(u8, coldtbl_ptr.paletteBase));
 }
 
+#ifdef PC_PORT
+/* PC_PORT: N64 R4300 writes RGBA5551 u16 pixels/TLUT entries in big-endian;
+ * vendored RT64 reads RDRAM TMEM sources as raw linear big-endian bytes, so
+ * little-endian PC hosts must byte-swap 16-bit RGBA5551 writes to big-endian. */
+static inline u16 f5_be16_tex(u16 v) { return (u16)((v >> 8) | (v << 8)); }
+#define F5_BE16_TEX(v) f5_be16_tex((u16)(v))
+#else
+#define F5_BE16_TEX(v) ((u16)(v))
+#endif
+
 u16 *texture_rec_fill_from_format(u16 *dst, u16 flags, u8 *src, u16 count_u, u8 *key) {
     s16 count = (s16)count_u;
     s16 i;
     if (flags & 0x8000) {
         for (i = 0; i < count; i++, dst++, src += 4) {
             if (src[3] != 0) {
-                *dst = ((src[0] << 8) & 0xF800) | ((src[1] << 3) & 0x07C0) | ((src[2] >> 2) & 0x003E) | 1;
+                *dst = F5_BE16_TEX(((src[0] << 8) & 0xF800) | ((src[1] << 3) & 0x07C0) | ((src[2] >> 2) & 0x003E) | 1);
             } else {
-                *dst = ((src[0] << 8) & 0xF800) | ((src[1] << 3) & 0x07C0) | ((src[2] >> 2) & 0x003E);
+                *dst = F5_BE16_TEX(((src[0] << 8) & 0xF800) | ((src[1] << 3) & 0x07C0) | ((src[2] >> 2) & 0x003E));
             }
         }
     } else if (flags & 0x4000) {
@@ -227,14 +238,14 @@ u16 *texture_rec_fill_from_format(u16 *dst, u16 flags, u8 *src, u16 count_u, u8 
         u8 kb = key[2];
         for (i = 0; i < count; i++, dst++, src += 3) {
             if (kr != src[0] || kg != src[1] || kb != src[2]) {
-                *dst = ((src[0] << 8) & 0xF800) | ((src[1] << 3) & 0x07C0) | ((src[2] >> 2) & 0x003E) | 1;
+                *dst = F5_BE16_TEX(((src[0] << 8) & 0xF800) | ((src[1] << 3) & 0x07C0) | ((src[2] >> 2) & 0x003E) | 1);
             } else {
-                *dst = ((src[0] << 8) & 0xF800) | ((src[1] << 3) & 0x07C0) | (u8)((kb >> 2) & 0x003E);
+                *dst = F5_BE16_TEX(((src[0] << 8) & 0xF800) | ((src[1] << 3) & 0x07C0) | (u8)((kb >> 2) & 0x003E));
             }
         }
     } else {
         for (i = 0; i < count; i++, dst++, src += 3) {
-            *dst = ((src[0] << 8) & 0xF800) | ((src[1] << 3) & 0x07C0) | ((src[2] >> 2) & 0x003E) | 1;
+            *dst = F5_BE16_TEX(((src[0] << 8) & 0xF800) | ((src[1] << 3) & 0x07C0) | ((src[2] >> 2) & 0x003E) | 1);
         }
     }
     return dst;
@@ -621,11 +632,11 @@ u8 *texture_upload_mip_levels_swizzled(u8 *dst, u16 flags, u16 w, u16 h, u8 leve
                         b1 = src[1];
                         src += 2;
                         last16 = (b0 >> 7) | ((b0 << 9) | (b1 << 1));
-                        *p = last16;
+                        *p = F5_BE16_TEX(last16);
                     }
                     for (; x < stride; x++) {
                         s32 off = (x ^ swiz) * 2;
-                        *(u16 *)(dst + off) = last16;
+                        *(u16 *)(dst + off) = F5_BE16_TEX(last16);
                     }
                     dst += stride * 2;
                 }
@@ -640,9 +651,9 @@ u8 *texture_upload_mip_levels_swizzled(u8 *dst, u16 flags, u16 w, u16 h, u8 leve
                         last16 = (b0 << 9) | (b1 << 1);
                         p = (u16 *)(dst + (x ^ swiz) * 2);
                         if (last16 != key16) {
-                            *p = last16 | 1;
+                            *p = F5_BE16_TEX(last16 | 1);
                         } else {
-                            *p = last16;
+                            *p = F5_BE16_TEX(last16);
                         }
                         src += 2;
                     }
@@ -651,7 +662,7 @@ u8 *texture_upload_mip_levels_swizzled(u8 *dst, u16 flags, u16 w, u16 h, u8 leve
                     }
                     for (; x < stride; x++) {
                         s32 off = (x ^ swiz) * 2;
-                        *(u16 *)(dst + off) = last16;
+                        *(u16 *)(dst + off) = F5_BE16_TEX(last16);
                     }
                     dst += stride * 2;
                 }
@@ -666,12 +677,12 @@ u8 *texture_upload_mip_levels_swizzled(u8 *dst, u16 flags, u16 w, u16 h, u8 leve
                         b0 = src[0];
                         b1 = src[1];
                         last16 = (b0 << 9) | (b1 << 1) | 1;
-                        *p = last16;
+                        *p = F5_BE16_TEX(last16);
                         src += 2;
                     }
                     for (; x < stride; x++) {
                         s32 off = (x ^ swiz) * 2;
-                        *(u16 *)(dst + off) = last16;
+                        *(u16 *)(dst + off) = F5_BE16_TEX(last16);
                     }
                     dst += stride * 2;
                 }
@@ -1462,8 +1473,8 @@ u16 tex_record_alloc_gate(s32 idx, HalMaterial *mat, HalTexInfo *tex, u8 reset, 
         if (F5_PTR_GET(g_dl_mat_props_table, MatProps) != NULL) {
             F5_PTR_GET(g_dl_mat_props_table, MatProps)[idx] = mat->props;
         }
-        if (g_dl_mat_name_table != NULL) {
-            record_name_field_copy(g_dl_mat_name_table[idx], mat->name, 16);
+        if (F5_PTR_GET(g_dl_mat_name_table, MatName16) != NULL) {
+            record_name_field_copy(F5_PTR_GET(g_dl_mat_name_table, MatName16)[idx].s, mat->name, 16);
         }
         F5_PTR_GET(texmat_table, MatSlot)[idx].flags = mat->flags;
         F5_PTR_GET(texmat_table, MatSlot)[idx].texIdx = mat->texture;
@@ -1510,9 +1521,9 @@ u16 hal_MaterialFind(const char *arg0) {
     for (i = 0; i < coldtbl_ptr.matCount; i++) {
         MatSlot *s = F5_PTR(MatSlot, (u32)(i * 4) + F5_PTR_ADDR(F5_PTR_GET(texmat_table, MatSlot)));
         if (s->flags != 0) {
-            if (g_dl_mat_name_table != NULL) {
+            if (F5_PTR_GET(g_dl_mat_name_table, MatName16) != NULL) {
                 if (s->flags & 2) {
-                    if (string_compare_max_len_bound(g_dl_mat_name_table[i], arg0, 16) == 0) {
+                    if (string_compare_max_len_bound(F5_PTR_GET(g_dl_mat_name_table, MatName16)[i].s, arg0, 16) == 0) {
                         return i;
                     }
                 } else {

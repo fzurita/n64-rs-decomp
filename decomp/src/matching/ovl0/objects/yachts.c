@@ -409,7 +409,7 @@ s32 Yacht_Handler(GameObj *arg0, u16 arg1, void *arg2) {
     }
     case MSG_DRAW:
         pose_to_mtx34_vec_scale(&F5_PTR_GET(yacht->inst, ModelInst)->mat, yacht, &F5_PTR_GET(yacht->actor, YachtActor)->scale);
-        if (Model_Draw(*(s32 *)arg2, F5_PTR_GET(yacht->inst, ModelInst), yacht, yacht->radius) != 0 && yacht->glows != 0xFF) {
+        if (Model_Draw(F5_PTR_LOAD(arg2, void), F5_PTR_GET(yacht->inst, ModelInst), yacht, yacht->radius) != 0 && yacht->glows != 0xFF) {
             model_flares_submit(&yacht->glows, F5_PTR_GET(yacht->inst, ModelInst), arg2);
         }
         if (yacht->engineOn == 1) {

@@ -184,7 +184,7 @@ typedef struct {
     f32 scale;
     u16 flags;
     u8 pad42[0x1CA];
-    s32 glow;
+    F5_PTR_CELL(void) glow;
     u8 f210[0xC];
     f32 splineT;
     f32 splineDur;
@@ -362,7 +362,7 @@ extern Vec3f g_HangarBackTarget;
 extern u32 g_HangarTakeoffSong;
 extern u8 g_HangarListener[];
 extern QuadFace g_HangarShadowPolyTemplate[4];
-extern s32 g_HangarSpeechIds[];
+extern F5_PTR_CELL(void) g_HangarSpeechIds[];
 extern f32 g_HangarTargetBlend;
 extern f32 g_HangarCamBlend;
 extern char k_str_hangar_weapon_plain[];
@@ -906,7 +906,14 @@ s32 Hangar_Run(u8 arg0) {
         Hangar_UpdateVisible(g_HangarPlanetEntry);
     }
     for (i = 0; i < (s32)g_HangarEntryTotal; i++) {
+#ifdef PC_PORT
+        /* On N64 big-endian, reading u32 at +0x40 puts u16 HangarCraftEntry.flags
+         * in bits 31..16 (0x08040000 / 0x00040000); on little-endian PC hosts,
+         * u16 flags sits in the low 16 bits. */
+        if ((F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].flags & 0x0804) == 0x0004) {
+#else
         if ((((HangarObj *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].flags & 0x08040000) == 0x40000) {
+#endif
             Hangar_UpdateVisible((u16)i);
         }
     }
@@ -917,7 +924,14 @@ s32 Hangar_Run(u8 arg0) {
     F5_PTR_SET(((View *)&g_HangarView)->bitmaps, void, LayerPool_BuildDrawList(F5_PTR_GET(g_HangarPool, void)));
     Hangar_DrawObjects();
     for (i = 0; i < (s32)g_HangarEntryTotal; i++) {
+#ifdef PC_PORT
+        /* On N64 big-endian, reading u32 at +0x40 puts u16 HangarCraftEntry.flags
+         * in bits 31..16 (0x08060000 / 0x00020000); on little-endian PC hosts,
+         * u16 flags sits in the low 16 bits. */
+        if ((F5_PTR_GET(g_HangarObjs, HangarCraftEntry)[i].flags & 0x0806) == 0x0002) {
+#else
         if ((((HangarObj *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].flags & 0x08060000) == 0x20000) {
+#endif
             Hangar_UpdateVisible((u16)i);
         }
     }
@@ -1619,7 +1633,7 @@ void Hangar_DrawObjects(void) {
             vec3_add_inplace(&F5_PTR_GET(((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].inst, ModelInst)->local, ((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].pos.x, ((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].pos.y, ((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].pos.z);
             if (((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].flags & 1) {
                 if (((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].flags & 0x200) {
-                    Glow_Draw(((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].glow, (s32 *)&g_HangarEye, (i == g_HangarPlayerEntry) ? g_HangarPlayerGlow : 3.0f);
+                    Glow_Draw(F5_PTR_GET(((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].glow, void), (s32 *)&g_HangarEye, (i == g_HangarPlayerEntry) ? g_HangarPlayerGlow : 3.0f);
                 }
                 if (((HangarDrawEntry *)F5_PTR_GET(g_HangarObjs, HangarCraftEntry))[i].emitterActive != 0) {
                     Vec3f *pos;
@@ -1731,7 +1745,7 @@ void Hangar_HandleInput(void) {
                 s32 idx_m1 = idx - 1;
                 u8 *flag = &base[idx_m1];
                 if (*flag == 0) {
-                    F5_PTR_SET(g_HangarSpeech, void, (void *)SpeechQueue_Create(g_HangarSpeechIds[idx_m1], 0.7f, 0x78));
+                    F5_PTR_SET(g_HangarSpeech, void, (void *)SpeechQueue_Create(F5_PTR_GET(g_HangarSpeechIds[idx_m1], void), 0.7f, 0x78));
                     *flag = 1;
                     g_HangarSpeechTimer = 6.0f;
                     g_HangarSpeechCraft = idx;

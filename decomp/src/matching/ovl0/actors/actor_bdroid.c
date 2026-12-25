@@ -75,7 +75,7 @@ typedef struct {
 typedef struct {
     u8 pad0[0x24];
     f32 vel[3];
-    s32 model;
+    F5_PTR_CELL(void) model;
     F5_PTR_CELL(AiCfg) cfg;
     F5_PTR_CELL(void) ai;
     u8 pad3C[0xCF - 0x3C];
@@ -90,7 +90,7 @@ typedef struct {
 typedef struct {
     u8 pad0[0x24];
     f32 vel[3];
-    s32 model;
+    F5_PTR_CELL(void) model;
     F5_PTR_CELL(void) cfg;
     F5_PTR_CELL(void) ai;
     u8 pad3C[0xE0 - 0x3C];
@@ -495,7 +495,7 @@ s32 Convoy_AimGun_A(AiWrap *arg0) {
     AiObj *obj = F5_PTR_GET(arg0->obj, AiObj);
     f32 val;
 
-    hob_inst_get_hardpoint(obj->model, "a", 0, &mat, 0, 0);
+    hob_inst_get_hardpoint(F5_PTR_GET(obj->model, void), "a", 0, &mat, 0, 0);
     val = *F5_PTR(f32, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(obj->cfg, AiCfg)) + 0xDC);
     if (val != 0.0f) {
         ai_turn_toward_lead_target(F5_PTR_GET(obj->ai, void), &mat, g_ConvoyGuns[obj->kind].fC, val);
@@ -514,7 +514,7 @@ s32 Convoy_AimGun_B(AiWrap *arg0) {
     AiObj *obj = F5_PTR_GET(arg0->obj, AiObj);
     f32 val;
 
-    hob_inst_get_hardpoint(obj->model, "a", 0, &mat, 0, 0);
+    hob_inst_get_hardpoint(F5_PTR_GET(obj->model, void), "a", 0, &mat, 0, 0);
     val = *F5_PTR(f32, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(obj->cfg, AiCfg)) + 0xDC);
     if (val != 0.0f) {
         ai_turn_toward_lead_target(F5_PTR_GET(obj->ai, void), &mat, g_ConvoyGuns[obj->kind].fC, val);
@@ -535,8 +535,8 @@ s32 Convoy_AimGun_C(ConvoyDualGunObj *arg0) {
     ConvoyDualGunVars *obj = F5_PTR_GET(arg0->obj, ConvoyDualGunVars);
     f32 val;
 
-    hob_inst_get_hardpoint(obj->model, "a_b", 0, &mat0, &mat2, 0);
-    hob_inst_get_hardpoint(obj->model, "a_b", 1, &mat1, &mat2, 1);
+    hob_inst_get_hardpoint(F5_PTR_GET(obj->model, void), "a_b", 0, &mat0, &mat2, 0);
+    hob_inst_get_hardpoint(F5_PTR_GET(obj->model, void), "a_b", 1, &mat1, &mat2, 1);
     val = *F5_PTR(f32, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(obj->cfg, void)) + 0xDC);
     if (val != 0.0f) {
         ai_turn_toward_lead_target(F5_PTR_GET(obj->ai, void), &mat0, g_convoy_gun_c_params.fC, val);
@@ -557,7 +557,7 @@ s32 Convoy_AimGun_D(AiWrap *arg0) {
     AiObj *obj = F5_PTR_GET(arg0->obj, AiObj);
     f32 val;
 
-    hob_inst_get_hardpoint(obj->model, "a", 0, &mat, 0, 0);
+    hob_inst_get_hardpoint(F5_PTR_GET(obj->model, void), "a", 0, &mat, 0, 0);
     val = *F5_PTR(f32, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(obj->cfg, AiCfg)) + 0xDC);
     if (val != 0.0f) {
         ai_turn_toward_lead_target(F5_PTR_GET(obj->ai, void), &mat, g_ConvoyGuns[obj->kind].fC, val);

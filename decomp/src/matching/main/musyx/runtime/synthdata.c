@@ -263,7 +263,7 @@ bool dataRemoveSDir(u16 sid) {
     for (i = 0; i < dataSmpSDirNum && dataSmpSDirs[i].id != sid; ++i)
         ;
     if (i != dataSmpSDirNum && --dataSmpSDirs[i].refCount == 0) {
-        hwRemoveSample(dataSmpSDirs[i].data, dataSmpSDirs[i].base);
+        hwRemoveSample(F5_PTR(void, dataSmpSDirs[i].data), F5_PTR(void, dataSmpSDirs[i].base));
         for (j = i + 1; j < dataSmpSDirNum; j++) {
             dataSmpSDirs[j - 1] = dataSmpSDirs[j];
         }

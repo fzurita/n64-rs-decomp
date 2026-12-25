@@ -33,7 +33,7 @@ typedef struct {
 } VehicleAi;
 typedef struct {
     ObjBody body;
-    s32 inst;
+    F5_PTR_CELL(void) inst;
     u8 pad34[4];
     F5_PTR_CELL(VehicleAi) ai;
     s16 kind;
@@ -77,7 +77,7 @@ typedef struct {
     Vec3 euler;
     Vec3 scale;
     u8 zones[0x28];
-    s32 modelName;
+    F5_PTR_CELL(void) modelName;
     u8 pad60[0xC];
     s32 health;
     s32 ev70;
@@ -134,7 +134,7 @@ typedef struct {
 typedef struct {
     F5_PTR_CELL(void) view;
     u8 pad4[4];
-    s32 drawList;
+    F5_PTR_CELL(void) drawList;
 } DrawMsgArgs;
 typedef struct {
     u16 sourceId;
@@ -234,7 +234,7 @@ void Vehicle_SpawnEffects(VehicleFxVars *arg0) {
     s32 count;
 
     actor_local_to_world_pos(F5_PTR_GET(arg0->ai, VehicleAi)->myId, &hitDir, 0);
-    coll_model_world_center_get(arg0->inst, &center);
+    coll_model_world_center_get(F5_PTR_GET(arg0->inst, void), &center);
     switch (arg0->kind) {
     case VEHICLE_LIGHT:
         Shockwave_Spawn(arg0);
@@ -302,7 +302,7 @@ s32 Vehicle_Handler(GameObj *obj, u16 msg, void *data) {
             VehicleShadowDef *sd;
 
             F5_PTR_SET(genv->actor, VehicleActor, a);
-            F5_PTR_SET(genv->inst, ModelInst, hob_inst_create(a->modelName));
+            F5_PTR_SET(genv->inst, ModelInst, hob_inst_create(F5_PTR_GET(a->modelName, void)));
             genv->kind = a->kind;
             genv->pos.x = a->pos.x;
             genv->pos.y = a->pos.y;
@@ -470,7 +470,7 @@ s32 Vehicle_Handler(GameObj *obj, u16 msg, void *data) {
             }
             Model_Draw(F5_PTR_GET(args->view, void), F5_PTR_GET(genv->inst, ModelInst), genv, genv->radius);
             if (F5_PTR_GET(genv->shadow, Shadow) != NULL) {
-                shadow_mesh_submit(args->drawList, F5_PTR_GET(args->view, void), genv, F5_PTR_GET(genv->shadow, Shadow));
+                shadow_mesh_submit(F5_PTR_GET(args->drawList, void), F5_PTR_GET(args->view, void), genv, F5_PTR_GET(genv->shadow, Shadow));
             }
             break;
         }
