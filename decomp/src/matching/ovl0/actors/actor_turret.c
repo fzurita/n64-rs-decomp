@@ -1,6 +1,34 @@
 /* @rodata_base_mod8 4 */
 /* Merged Pure-C TU: ovl0/actors/actor_turret (16 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_enums.h"
+
+typedef enum TrainType {
+    TRAIN_ENGINE       = 0,
+    TRAIN_DEFENSE      = 1,
+    TRAIN_CONTAINER    = 2,
+    TRAIN_REBEL_ENGINE = 3,
+    TRAIN_REBEL_CARGO  = 4
+} TrainType;
+
+typedef enum TrainState {
+    TRAIN_NEW           = 0,
+    TRAIN_RUNNING       = 1,
+    TRAIN_BLOWING_UP    = 2,
+    TRAIN_WRECK_MOVING  = 3,
+    TRAIN_WRECK_FALLING = 4
+} TrainState;
+
+typedef enum TrainGunSlot {
+    TRAINGUN_FRONT = 0,
+    TRAINGUN_REAR  = 1,
+    TRAINGUN_HEAVY = 2
+} TrainGunSlot;
+
+typedef enum TrainHatchTick {
+    TRAIN_HATCH_STOP = 3,
+    TRAIN_HATCH_OPEN = 4
+} TrainHatchTick;
 
 typedef struct {
     f32 x;
@@ -443,7 +471,7 @@ void Train_OnAiReset(GameObj *arg0, TrainAi *arg1) {
     Ai_InitHealth(s1->ai, &s1->actor->health, s1->actor);
     Ai_SetMode(s1->ai, s1->actor->side);
     switch (s1->type) {
-    case 0:
+    case TRAIN_ENGINE:
         arg1->trackingSpeed = ((TrainActor *)((u32)(g_Difficulty * 4) + (u32)s1->actor))->u.extra.trackSpeed.f;
         ai_target_cone_init(s1->ai,
                            ((TrainActor *)((u32)(g_Difficulty * 4) + (u32)s1->actor))->u.extra.cone,
@@ -460,7 +488,7 @@ void Train_OnAiReset(GameObj *arg0, TrainAi *arg1) {
         s1->linked = 0;
         g_TrainSpeechTimeA = 0;
         break;
-    case 1:
+    case TRAIN_DEFENSE:
         arg1->trackingSpeed = ((TrainActor *)((u32)(g_Difficulty * 4) + (u32)s1->actor))->u.extra.trackSpeed.f;
         ai_target_cone_init(s1->ai,
                            ((TrainActor *)((u32)(g_Difficulty * 4) + (u32)s1->actor))->u.extra.cone,
@@ -474,7 +502,7 @@ void Train_OnAiReset(GameObj *arg0, TrainAi *arg1) {
         ai_weapon_slot_init(arg1->heavyGun, s2->u.extra.heavyPeriod, s2->u.extra.heavyPause, s2->u.extra.heavyShots, s2->u.extra.heavyVariance, Train_AimGun_E,
                            g_TrainGuns[s1->type].speed[2], 50.0f, 0);
         break;
-    case 3:
+    case TRAIN_REBEL_ENGINE:
         s1->linkDelay = 3;
         s1->linked = 0;
         g_TrainSpeechTimeB = 0;
@@ -687,9 +715,9 @@ void Train_UpdateFollow(TrainVars *arg0, f32 arg1) {
     u8 res;
 
     switch (arg0->type) {
-    case 2:
-    case 3:
-    case 4:
+    case TRAIN_CONTAINER:
+    case TRAIN_REBEL_ENGINE:
+    case TRAIN_REBEL_CARGO:
         return;
     }
     s5 = arg0->ai->vars;
@@ -702,7 +730,7 @@ void Train_UpdateFollow(TrainVars *arg0, f32 arg1) {
             hal_MtxTransformPoint(&mat, &saved.fwd, &arg0->body.fwd);
             hal_MtxTransformPoint(&mat, &saved.up, &arg0->body.up);
             switch (arg0->type) {
-            case 0:
+            case TRAIN_ENGINE:
                 if (i == 0) {
                     res = ai_is_target_in_alt_cone(arg0->ai);
                 } else if (i == 1) {
@@ -710,7 +738,7 @@ void Train_UpdateFollow(TrainVars *arg0, f32 arg1) {
                     res = Ai_TargetInCone(arg0->ai, p->u.extra.rearFireCone, p->u.extra.rearFireRange);
                 }
                 break;
-            case 1:
+            case TRAIN_DEFENSE:
                 if (i == 0) {
                     res = ai_is_target_in_alt_cone(arg0->ai);
                 } else {
@@ -729,13 +757,13 @@ void Train_UpdateFollow(TrainVars *arg0, f32 arg1) {
             }
             if (res == 1) {
                 switch (i) {
-                case 0:
+                case TRAINGUN_FRONT:
                     ai_update_weapon(arg0->ai, arg1, 0.0f, 0);
                     break;
-                case 1:
+                case TRAINGUN_REAR:
                     ai_update_weapon(arg0->ai, arg1, 0.0f, 1);
                     break;
-                case 2:
+                case TRAINGUN_HEAVY:
                     ai_weapon_burst_update(arg0->ai, s5->heavyGun, arg1, 0.0f);
                     break;
                 }
@@ -760,11 +788,11 @@ void Train_UpdateFollow(TrainVars *arg0, f32 arg1) {
             arg0->hatchTicks = 0;
         }
         switch (arg0->hatchTicks) {
-        case 3:
+        case TRAIN_HATCH_STOP:
             TexAnim_SetSpeed(arg0->hatchAnimId, 0);
             arg0->hatchTicks++;
             break;
-        case 4:
+        case TRAIN_HATCH_OPEN:
             break;
         default:
             arg0->hatchTicks++;
@@ -993,14 +1021,14 @@ void Train_UpdateMove_A(TrainVars *arg0, f32 arg1) {
             break;
         }
         switch (i) {
-            case 0:
+            case TRAINGUN_FRONT:
                 hasTarget = 0;
                 if (ai_has_valid_target(arg0->ai) == 1) {
                     hasTarget = (ai_is_target_in_cone(arg0->ai) == 1);
                 }
                 break;
-            case 1:
-            case 2:
+            case TRAINGUN_REAR:
+            case TRAINGUN_HEAVY:
                 hasTarget = 0;
                 dir = arg0->body.fwd;
                 arg0->body.fwd.x = -arg0->body.fwd.x;
@@ -1198,20 +1226,20 @@ void Train_FindLinkedCars(TrainVars *arg0) {
                 arg0->linkId[i] = node->objId;
                 arg0->carAlive[i] = 1;
                 switch (node->baseType) {
-                case 0x2F:
+                case ACTORTYPE_TRAIN_ENGINE:
                     hasNext = node->u.extra.engineLinksCount;
                     ref = (ActorLink *)((u8 *)node + (node->u.extra.engineLinksOfs + 0x134));
                     break;
-                case 0x30:
+                case ACTORTYPE_TRAIN_DEFENSE:
                     hasNext = node->u.extra.hitFlag;
                     ref = (ActorLink *)((u8 *)node + (node->u.extra.hitCounter + 0x11C));
                     break;
-                case 0x34:
+                case ACTORTYPE_REBEL_TRAIN_ENGINE:
                     hasNext = node->u.extra.range;
                     ref = (ActorLink *)((u8 *)node + (node->u.extra.trackSpeed.i + 0xD4));
                     break;
-                case 0x31:
-                case 0x35:
+                case ACTORTYPE_TRAIN_CONTAINER:
+                case ACTORTYPE_REBEL_TRAIN_CARGO:
                     hasNext = node->u.extra.targetMode1;
                     ref = (ActorLink *)((u8 *)node + (node->u.extra.targetMode2 + 0xC8));
                     break;
@@ -1391,8 +1419,8 @@ static inline void Train_StartLoopSfx_45(TrainVars *train) {
 
     TrainAi *p = train->ai->vars;
     switch (train->type) {
-        case 0:
-        case 3:
+        case TRAIN_ENGINE:
+        case TRAIN_REBEL_ENGINE:
             p->engineSoundOn = 1;
             p->engineVolume = 0x78;
             sndAddEmitterEx(p->engineSound, train, &train->body.vel, 10.0f, 0.6f, 0xF, 0x44, 1, 0x78, 0);
@@ -1475,7 +1503,7 @@ s32 Train_Handler(GameObj *obj, u16 msg, void *data) {
     TrainVars *train = obj->data;
 
     switch (msg) {
-        case 1: {
+        case MSG_CREATE: {
             TrainActor *a = (TrainActor *)data;
             const char *modelName;
             f32 inv;
@@ -1487,23 +1515,23 @@ s32 Train_Handler(GameObj *obj, u16 msg, void *data) {
             train->actor = a;
             switch (a->baseType) {
                 default:
-                case 0x2F:
+                case ACTORTYPE_TRAIN_ENGINE:
                     train->type = 0;
                     modelName = "tr_engine";
                     break;
-                case 0x30:
+                case ACTORTYPE_TRAIN_DEFENSE:
                     train->type = 1;
                     modelName = "tr_defense";
                     break;
-                case 0x31:
+                case ACTORTYPE_TRAIN_CONTAINER:
                     train->type = 2;
                     modelName = "tr_container";
                     break;
-                case 0x34:
+                case ACTORTYPE_REBEL_TRAIN_ENGINE:
                     train->type = 3;
                     modelName = "r_tr_engine";
                     break;
-                case 0x35:
+                case ACTORTYPE_REBEL_TRAIN_CARGO:
                     train->type = 4;
                     modelName = "r_tr_cargo";
                     break;
@@ -1574,7 +1602,7 @@ s32 Train_Handler(GameObj *obj, u16 msg, void *data) {
             train->shadow->maxAlpha = si[train->type].maxAlpha;
             break;
         }
-        case 2: {
+        case MSG_DESTROY: {
             Train_StopLoopSfx_A(train);
             Train_StopLoopSfx_B(train);
             if (train->shadow != NULL) {
@@ -1585,7 +1613,7 @@ s32 Train_Handler(GameObj *obj, u16 msg, void *data) {
             hob_inst_destroy(train->inst);
             break;
         }
-        case 3: {
+        case MSG_UPDATE: {
             f32 dt = *(f32 *)data;
             f32 step = dt * 4.0f;
             TrainAi *t = train->ai->vars;
@@ -1604,22 +1632,22 @@ s32 Train_Handler(GameObj *obj, u16 msg, void *data) {
                 }
             }
             switch (train->state) {
-                case 0:
+                case TRAIN_NEW:
                     train->state = 1;
-                case 1:
+                case TRAIN_RUNNING:
                     L3d_CheckZone(train, dt, train->actor->zones);
                     AiMove_Update(train->ai, dt);
                     Train_UpdateWheelRoll(train, dt);
                     actor_turret_update_state(train, dt);
                     switch (train->type) {
-                        case 3:
+                        case TRAIN_REBEL_ENGINE:
                             Train_FindLinkedCars(train);
                             Train_ChainExplosion(train);
                             break;
-                        case 0:
+                        case TRAIN_ENGINE:
                             Train_FindLinkedCars(train);
                             Train_ChainExplosion(train);
-                        case 1:
+                        case TRAIN_DEFENSE:
                             if (train->gunsLost == 0) {
                                 ai_acquire_target(train->ai, train->actor->u.extra.targetMode1, train->actor->u.extra.targetMode2, dt);
                                 Train_UpdateMove_A(train, dt);
@@ -1630,7 +1658,7 @@ s32 Train_Handler(GameObj *obj, u16 msg, void *data) {
                             break;
                     }
                     break;
-                case 2:
+                case TRAIN_BLOWING_UP:
                     AiMove_Update(train->ai, dt);
                     Train_UpdateWheelRoll(train, dt);
                     actor_turret_update_state(train, dt);
@@ -1672,7 +1700,7 @@ s32 Train_Handler(GameObj *obj, u16 msg, void *data) {
                         }
                     }
                     break;
-                case 4: {
+                case TRAIN_WRECK_FALLING: {
                     u8 stopped = Train_UpdateSlope(train, dt);
                     actor_turret_update_state(train, dt);
                     if (stopped == 1) {
@@ -1710,7 +1738,7 @@ s32 Train_Handler(GameObj *obj, u16 msg, void *data) {
                     }
                     break;
                 }
-                case 3:
+                case TRAIN_WRECK_MOVING:
                     AiMove_Update(train->ai, dt);
                     Train_UpdateWheelRoll(train, dt);
                     actor_turret_update_state(train, dt);
@@ -1733,7 +1761,7 @@ s32 Train_Handler(GameObj *obj, u16 msg, void *data) {
             actor_ai_despawn_if_flagged(train->ai);
             break;
         }
-        case 4: {
+        case MSG_DRAW: {
             DrawMsgArgs *args = (DrawMsgArgs *)data;
             TrainAi *user = train->ai->vars;
             if (user->turnSoundOn != 0) {
@@ -1748,22 +1776,22 @@ s32 Train_Handler(GameObj *obj, u16 msg, void *data) {
             }
             break;
         }
-        case 5: {
+        case MSG_HIT: {
             HitMsg *hit = (HitMsg *)data;
             if (hit->sourceId != 0xFFFF) {
                 s32 id = -1;
                 f32 *clock = NULL;
                 switch (train->type) {
-                    case 0:
-                    case 1:
-                    case 2:
+                    case TRAIN_ENGINE:
+                    case TRAIN_DEFENSE:
+                    case TRAIN_CONTAINER:
                         if (hit->type != 0xC && (Player_GetObjId(0) & 0xFFFF) == hit->shooterId) {
                             id = 0x15D;
                             clock = &g_TrainSpeechTimeA;
                         }
                         break;
-                    case 3:
-                    case 4:
+                    case TRAIN_REBEL_ENGINE:
+                    case TRAIN_REBEL_CARGO:
                         if ((Player_GetObjId(0) & 0xFFFF) == hit->shooterId) {
                             id = (Rand_Next() & 1) ? 0xAA : 0xC4;
                             clock = &g_TrainSpeechTimeB;
@@ -1779,7 +1807,7 @@ s32 Train_Handler(GameObj *obj, u16 msg, void *data) {
             }
         done_speech:
             switch (hit->type) {
-                case 0xC:
+                case SHOT_ION:
                     if (hit->pos != NULL) {
                         Vec3 at;
                         fx_predict_position(hit->pos, 0, &at, 0.05f);
@@ -1804,7 +1832,7 @@ s32 Train_Handler(GameObj *obj, u16 msg, void *data) {
                         }
                     }
                     break;
-                case 0xB:
+                case SHOT_AI_MISSILE:
                     if (hit->shooterId == obj->id) {
                         break;
                     }
@@ -1858,23 +1886,23 @@ s32 Train_Handler(GameObj *obj, u16 msg, void *data) {
             }
             break;
         }
-        case 9: {
+        case MSG_NOTE: {
             NoteMsg *note = (NoteMsg *)data;
             switch (note->kind) {
-                case 1:
+                case NOTE_PATH_WAIT:
                     ai_path_set_trail_params(train->ai, note->u.wait.waitTime, note->u.wait.flag, note->u.wait.flagValue, note->u.wait.counter, note->u.wait.count);
                     break;
-                case 2:
-                case 3:
-                case 4:
-                case 6:
-                case 7:
-                case 9:
+                case NOTE_CLIP_SPEED:
+                case NOTE_WALK:
+                case NOTE_WEAPON:
+                case NOTE_RELAY_HIT:
+                case NOTE_FOLLOW:
+                case NOTE_STOMP:
                     break;
-                case 10:
+                case NOTE_WRECK:
                     train->wreckWanted = 1;
                     break;
-                case 5: {
+                case NOTE_SPEED: {
                     if ((train->type == 0 || train->type == 3) && train->linked != 0) {
                         s32 i;
                         for (i = 0; i < train->numCars; i++) {
@@ -1886,7 +1914,7 @@ s32 Train_Handler(GameObj *obj, u16 msg, void *data) {
                     ai_path_set_speed(train->ai, note->u.speed.speed, note->u.speed.minSpeed, note->u.speed.blendTime, note->u.speed.relative);
                     break;
                 }
-                case 8:
+                case NOTE_SIDE:
                     if (ai_get_hp(train->ai) > 0) {
                         actor_list_remove(train->sideNode, obj);
                         train->sideNode = actor_list_add(g_ObjListIds[note->u.side == 1 ? 0x17 : 0x16], obj);
@@ -1906,7 +1934,7 @@ s32 Train_Handler(GameObj *obj, u16 msg, void *data) {
             }
             break;
         }
-        case 7:
+        case MSG_FORWARD_HIT:
             Ai_ForwardHit(obj, data);
             break;
         default:

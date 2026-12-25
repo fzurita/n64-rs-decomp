@@ -1,6 +1,28 @@
 /* Merged Pure-C TU: ovl1/libjpeg/f5jpeg (21 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
+enum JpegMarker {
+    JPEG_M_SOF0  = 0xC0,
+    JPEG_M_SOF1  = 0xC1,
+    JPEG_M_SOF2  = 0xC2,
+    JPEG_M_SOF3  = 0xC3,
+    JPEG_M_DHT   = 0xC4,
+    JPEG_M_SOF5  = 0xC5,
+    JPEG_M_SOF6  = 0xC6,
+    JPEG_M_SOF7  = 0xC7,
+    JPEG_M_JPG   = 0xC8,
+    JPEG_M_SOF9  = 0xC9,
+    JPEG_M_SOF10 = 0xCA,
+    JPEG_M_SOF11 = 0xCB,
+    JPEG_M_SOF13 = 0xCD,
+    JPEG_M_SOF14 = 0xCE,
+    JPEG_M_SOF15 = 0xCF,
+    JPEG_M_SOI   = 0xD8,
+    JPEG_M_SOS   = 0xDA,
+    JPEG_M_DQT   = 0xDB,
+    JPEG_M_COM   = 0xFE
+};
+
 typedef struct HuffTbl {
     u8 *bits;
     s8 *huffsize;
@@ -178,38 +200,38 @@ JpegDec *jpeg_open(s32 arg0, s32 arg1, u8 *errOut, s32 arg3) {
         }
         err = *dec->ptr++;
         switch (err) {
-        case 0xD8:
+        case JPEG_M_SOI:
             err = get_app0(dec);
             goto check_err;
-        case 0xC1:
-        case 0xC2:
-        case 0xC3:
-        case 0xC5:
-        case 0xC6:
-        case 0xC7:
-        case 0xC8:
-        case 0xC9:
-        case 0xCA:
-        case 0xCB:
-        case 0xCD:
-        case 0xCE:
-        case 0xCF:
+        case JPEG_M_SOF1:
+        case JPEG_M_SOF2:
+        case JPEG_M_SOF3:
+        case JPEG_M_SOF5:
+        case JPEG_M_SOF6:
+        case JPEG_M_SOF7:
+        case JPEG_M_JPG:
+        case JPEG_M_SOF9:
+        case JPEG_M_SOF10:
+        case JPEG_M_SOF11:
+        case JPEG_M_SOF13:
+        case JPEG_M_SOF14:
+        case JPEG_M_SOF15:
             *errOut = 5;
             return NULL;
-        case 0xC0:
+        case JPEG_M_SOF0:
             err = get_sof(dec);
             goto check_err;
-        case 0xDB:
+        case JPEG_M_DQT:
             err = get_dqt(dec);
             goto check_err;
-        case 0xC4:
+        case JPEG_M_DHT:
             err = get_dht(dec);
         check_err:
             if (err != 0) {
                 goto err_ret;
             }
             break;
-        case 0xDA:
+        case JPEG_M_SOS:
             err = get_sos(dec);
             done = 1;
             if (err != 0) {
@@ -217,7 +239,7 @@ JpegDec *jpeg_open(s32 arg0, s32 arg1, u8 *errOut, s32 arg3) {
             }
             dec->scanPtr = dec->ptr;
             break;
-        case 0xFE: {
+        case JPEG_M_COM: {
             u32 hi = dec->ptr[0]; u32 lo = dec->ptr[1]; u32 len = (lo | (hi << 8)) - 2;
             u32 i;
             dec->ptr += 2;

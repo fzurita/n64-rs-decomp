@@ -1,6 +1,37 @@
 /* @rodata_base_mod8 4 */
 /* Merged Pure-C TU: main/engine/game/water_spray_fx_2 (16 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_enums.h"
+
+enum DevTurretKind {
+    DEVTURRET_TPT = 0,
+    DEVTURRET_BTG = 1,
+    DEVTURRET_SDH = 2,
+    DEVTURRET_SPT = 3,
+    DEVTURRET_BTM = 4
+};
+
+enum DevGunBarrel {
+    DEVGUN_BARREL_A = 0,
+    DEVGUN_BARREL_B = 1
+};
+
+enum DevSectionsLost {
+    DEV_SECTIONS_LOST_0 = 0,
+    DEV_SECTIONS_LOST_1 = 1,
+    DEV_SECTIONS_LOST_2 = 2,
+    DEV_SECTIONS_LOST_3 = 3,
+    DEV_SECTIONS_LOST_4 = 4
+};
+
+enum DevSectionMask {
+    DEV_SEC_MASK_01 = 3,
+    DEV_SEC_MASK_02 = 5,
+    DEV_SEC_MASK_12 = 6,
+    DEV_SEC_MASK_03 = 9,
+    DEV_SEC_MASK_13 = 10,
+    DEV_SEC_MASK_23 = 12
+};
 
 typedef struct {
     f32 x, y, z;
@@ -428,21 +459,21 @@ void Devastator_OnAiReset_B(DevTurretArg *arg0) {
     ai_target_cone_init(obj->ai, a, b, c, d);
 
     switch (obj->weaponType) {
-        case 0:
+        case DEVTURRET_TPT:
             fn = Devastator_AimGun_A;
             goto common_fire;
-        case 1:
+        case DEVTURRET_BTG:
             fn = Devastator_AimGun_D;
             goto common_fire;
-        case 2:
+        case DEVTURRET_SDH:
             fn = Devastator_AimGun_B;
             goto common_fire;
-        case 3:
+        case DEVTURRET_SPT:
             fn = Devastator_AimGun_C;
         common_fire:
             ai_set_weapon_slot(obj->ai, vars->gunPeriod, vars->gunPause, vars->gunShots, vars->gunVariance, fn, 0, g_DevKinds[obj->weaponType].shotSpeed, 15.0f, 0);
             break;
-        case 4:
+        case DEVTURRET_BTM:
             ai_set_weapon_slot(obj->ai, vars->gunPeriod, vars->gunPause, vars->gunShots, vars->gunVariance, Devastator_AimGun_E, 0, g_DevKinds[obj->weaponType].shotSpeed, 50.0f, 0);
             obj->shotsLeft = *(s32 *)((u8 *)vars + g_Difficulty * 4 + 0xa8);
             break;
@@ -535,9 +566,9 @@ s32 Devastator_AimGun_D(DevTurretFireArg *arg0, s32 arg1) {
     f32 sp58;
     DevTurretFireObj *obj = arg0->obj;
     switch (arg1) {
-    case 0:
+    case DEVGUN_BARREL_A:
         ai_set_weapon_sub_delay(obj->ai, 1.0f / 30.0f, 0);
-    case 1:
+    case DEVGUN_BARREL_B:
         hob_inst_get_hardpoint(obj->model, "a_b", arg1, &sp28, 0, 0);
         break;
     }
@@ -862,9 +893,9 @@ void Devastator_UpdateState(DevVars *arg0, f32 arg1) {
 
     pose_to_mtx34_scaled(&sp10, arg0, 1.0f);
     switch (arg0->numGone) {
-    case 0:
+    case DEV_SECTIONS_LOST_0:
         break;
-    case 1: {
+    case DEV_SECTIONS_LOST_1: {
         arg0->firstGone = arg0->sectionsGone;
         if (arg0->sectionsGone & 5) {
             if (arg0->sectionsGone & 1) {
@@ -896,29 +927,29 @@ void Devastator_UpdateState(DevVars *arg0, f32 arg1) {
         arg0->up = sp50;
         break;
     }
-    case 2: {
+    case DEV_SECTIONS_LOST_2: {
         switch (arg0->sectionsGone) {
-        case 3:
+        case DEV_SEC_MASK_01:
             hal_MtxTransformPoint(&sp10, &arg0->corners[0], &sp70);
             hal_MtxTransformPoint(&sp10, &arg0->corners[1], &sp60);
             arg0->breaksUp = 1;
             break;
-        case 12:
+        case DEV_SEC_MASK_23:
             hal_MtxTransformPoint(&sp10, &arg0->corners[0], &sp60);
             hal_MtxTransformPoint(&sp10, &arg0->corners[1], &sp70);
             arg0->breaksUp = 1;
             break;
-        case 6:
+        case DEV_SEC_MASK_12:
             hal_MtxTransformPoint(&sp10, &arg0->corners[1], &sp60);
             hal_MtxTransformPoint(&sp10, &arg0->corners[2], &sp70);
             arg0->breaksUp = 1;
             break;
-        case 9:
+        case DEV_SEC_MASK_03:
             hal_MtxTransformPoint(&sp10, &arg0->corners[1], &sp70);
             hal_MtxTransformPoint(&sp10, &arg0->corners[2], &sp60);
             arg0->breaksUp = 1;
             break;
-        case 5:
+        case DEV_SEC_MASK_02:
             if (arg0->firstGone & 1) {
                 hal_MtxTransformPoint(&sp10, &arg0->corners[0], &sp60);
                 hal_MtxTransformPoint(&sp10, &arg0->corners[2], &sp70);
@@ -927,7 +958,7 @@ void Devastator_UpdateState(DevVars *arg0, f32 arg1) {
                 hal_MtxTransformPoint(&sp10, &arg0->corners[2], &sp60);
             }
             break;
-        case 10:
+        case DEV_SEC_MASK_13:
             if (arg0->firstGone & 2) {
                 hal_MtxTransformPoint(&sp10, &arg0->corners[1], &sp70);
                 hal_MtxTransformPoint(&sp10, &arg0->corners[3], &sp60);
@@ -969,8 +1000,8 @@ void Devastator_UpdateState(DevVars *arg0, f32 arg1) {
         }
         break;
     }
-    case 3:
-    case 4: {
+    case DEV_SECTIONS_LOST_3:
+    case DEV_SECTIONS_LOST_4: {
         f32 angle;
         arg0->breaksUp = 1;
         arg0->tiltPhase += arg1 * arg0->tiltRate;
@@ -1174,7 +1205,7 @@ s32 Devastator_DebrisHandler(ActorArg *arg0, u16 msg, DebrisMsg *arg2) {
     Quat q;
 
     switch (msg) {
-        case 1: {
+        case MSG_CREATE: {
             f32 s0, s1;
             obj->model = hob_inst_create("debris1");
             obj->pos.x = arg2->em->pos.x + arg2->pt->offset.x;
@@ -1209,10 +1240,10 @@ s32 Devastator_DebrisHandler(ActorArg *arg0, u16 msg, DebrisMsg *arg2) {
             obj->rotSpeed = ((f32)(Rand_Next() & 0x7F) - 64.0f) / (64.0f / 180.0f);
             break;
         }
-        case 2:
+        case MSG_DESTROY:
             hob_inst_destroy(obj->model);
             break;
-        case 4: {
+        case MSG_DRAW: {
             f32 dt = arg2->dt;
             f32 sz;
             obj->pos.x = arg2->em->pos.x + arg2->pt->offset.x;

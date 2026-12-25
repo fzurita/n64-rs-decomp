@@ -1,5 +1,12 @@
 /* Merged Pure-C TU: main/engine/world/save_manager_3 (41 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_enums.h"
+
+enum PakSaveErr {
+    PAK_SAVE_ERR_EXISTS  = 6,
+    PAK_SAVE_ERR_DAMAGED = 8,
+    PAK_SAVE_ERR_IO      = 9
+};
 
 typedef struct {
     u8 pad_0x00[0x0c];
@@ -827,10 +834,10 @@ void Demo_NextIndex(void) {
 
 s32 eeprom_format_verify_cb(s32 arg0) {
     switch (arg0) {
-    case 6:
-    case 9:
+    case PAK_SAVE_ERR_EXISTS:
+    case PAK_SAVE_ERR_IO:
         return 1;
-    case 8:
+    case PAK_SAVE_ERR_DAMAGED:
         g_eeprom_needs_format = 1;
         return 2;
     default:
@@ -943,30 +950,30 @@ s32 Craft_GetSecondaryAmmo(u8 arg0, u8 arg1) {
     temp_v1 = arg0;
     var_a2 = 0;
     switch (temp_v1) {
-    case 0:
+    case CRAFT_XWING:
         var_a2 = 6;
         if (arg1 != 1) {
             break;
         }
         /* fallthrough */
-    case 7:
+    case CRAFT_T16:
         var_a2 = 0xFF;
         break;
-    case 1:
+    case CRAFT_YWING:
         var_a2 = 0x14;
         break;
-    case 3:
-    case 4:
+    case CRAFT_VWING:
+    case CRAFT_SPEEDER:
         var_a2 = 6;
         break;
-    case 5:
+    case CRAFT_FALCON:
         var_a2 = 0xF;
         break;
-    case 2:
-    case 6:
+    case CRAFT_AWING:
+    case CRAFT_TIE:
         var_a2 = 8;
         break;
-    case 8:
+    case CRAFT_NABOO:
         var_a2 = 0xA;
         break;
     }

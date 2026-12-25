@@ -1,4 +1,5 @@
 /* @rodata_f32 0x3f4ccccd=k_nondest_hit_snd_min_dist */
+#include "rs_enums.h"
 typedef unsigned char u8;
 typedef signed char s8;
 typedef unsigned short u16;
@@ -99,7 +100,7 @@ extern ObjLists g_ObjListIds;
 s32 NonDestructible_Handler_ovl0(ObjNode *arg0, u16 arg1, void *arg2) {
     NonDest *s1 = arg0->f4;
     switch (arg1) {
-    case 1: {
+    case MSG_CREATE: {
         ActorDef *def = (ActorDef *)arg2;
         f32 maxScale;
         arg0->f8 = &s1->f4;
@@ -149,13 +150,13 @@ s32 NonDestructible_Handler_ovl0(ObjNode *arg0, u16 arg1, void *arg2) {
         s1->f3D = 0;
         break;
     }
-    case 2:
+    case MSG_DESTROY:
         s1->f34->f6 = 0xFFFF;
         Map_AllocNode(s1->f34, &s1->f4);
         Sfx_FreeGlows(&s1->f40, s1->f0);
         hob_inst_destroy(s1->f0);
         return 1;
-    case 3:
+    case MSG_UPDATE:
         if (level_obj_in_despawn_range(&s1->f4) != 0) {
             s1->f3C = 0;
         } else {
@@ -172,13 +173,13 @@ s32 NonDestructible_Handler_ovl0(ObjNode *arg0, u16 arg1, void *arg2) {
             return 1;
         }
         break;
-    case 4:
+    case MSG_DRAW:
         s1->f3F = Model_Draw(*(s32 *)arg2, s1->f0, &s1->f4, s1->f38);
         if (s1->f3F != 0 && s1->f40 != 0xFF) {
             model_flares_submit(&s1->f40, s1->f0, arg2);
         }
         break;
-    case 5: {
+    case MSG_HIT: {
         MsgArg *msg = (MsgArg *)arg2;
         if (msg->f4 != 7) {
             if (msg->f4 == 0xD && s1->f3E == 1) {

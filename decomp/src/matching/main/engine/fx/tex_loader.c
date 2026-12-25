@@ -1,6 +1,15 @@
 /* Merged Pure-C TU: main/engine/fx/tex_loader (4 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
+enum HalTexFormat {
+    HALTEX_CI4    = 0,
+    HALTEX_CI8    = 1,
+    HALTEX_RGBA16 = 2,
+    HALTEX_RGBA32 = 3,
+    HALTEX_I4     = 4,
+    HALTEX_I8     = 5
+};
+
 typedef struct {
     u8 *mips[8];
     void *palette;
@@ -171,30 +180,30 @@ void tex_load_strip_frames(char *arg0, char *arg1, u16 arg2, u16 *arg3, s32 arg4
     data->tex.height = arg2;
 
     switch (data->tex.flags & 0xF) {
-    case 0:
+    case HALTEX_CI4:
         rowBytes = (data->tex.width + 1) >> 1;
         break;
-    case 1:
+    case HALTEX_CI8:
         rowBytes = data->tex.width;
         break;
-    case 2:
+    case HALTEX_RGBA16:
         rowBytes = data->tex.width * 2;
         break;
-    case 3:
+    case HALTEX_RGBA32:
         if (data->tex.flags & 0x8000) {
             rowBytes = data->tex.width * 4;
         } else {
             rowBytes = data->tex.width * 3;
         }
         break;
-    case 4:
+    case HALTEX_I4:
         if (data->tex.flags & 0x8000) {
             rowBytes = data->tex.width;
         } else {
             rowBytes = (data->tex.width + 1) >> 1;
         }
         break;
-    case 5:
+    case HALTEX_I8:
         rowBytes = data->tex.width;
         break;
     default:

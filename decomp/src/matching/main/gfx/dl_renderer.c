@@ -2,6 +2,24 @@
 #include "types.h"
 #include "f5_fpu_intrinsics.h"
 
+typedef enum DlPatchKind {
+    DL_PATCH_VTX = 0,
+    DL_PATCH_COL = 1
+} DlPatchKind;
+
+typedef enum HalLightType {
+    HALLIGHT_AMBIENT     = 0,
+    HALLIGHT_DIRECTIONAL = 1,
+    HALLIGHT_POINT       = 2,
+    HALLIGHT_SPOT        = 3
+} HalLightType;
+
+typedef enum HalObjAaModeFlag {
+    HALOBJ_AA_OFF  = 0x10000000,
+    HALOBJ_AA_ALT  = 0x20000000,
+    HALOBJ_AA_FULL = 0x30000000
+} HalObjAaModeFlag;
+
 typedef struct HalCtx {
     u8 pad[0x61];
     volatile u8 parity;
@@ -1352,11 +1370,11 @@ void dl_cached_obj_patch_buffers(CachedMeshObj *arg0) {
             u32 entry = pt->data[i++];
             u32 *cmd = (u32 *)((entry & 0xFFFFFF) | 0x80000000U);
             switch (entry >> 24) {
-            case 0:
+            case DL_PATCH_VTX:
                 cmd[1] = (u32)p2->data;
                 p2 = p2->prev;
                 break;
-            case 1:
+            case DL_PATCH_COL:
                 cmd[1] = (u32)p1->data;
                 p1 = p1->prev;
                 break;
@@ -2261,11 +2279,11 @@ void light_Transform(Light *arg0, void *arg1) {
     f32 sp10[3];
     f32 sp20[3];
     switch (arg0->type) {
-    case 1:
+    case HALLIGHT_DIRECTIONAL:
         hal_MtxRotateVector(arg1, arg0->dir, arg0->xform_dir);
         hal_VecNormalize(arg0->xform_dir);
         return;
-    case 2:
+    case HALLIGHT_POINT:
         hal_MtxTransformPoint(arg1, arg0->pos, arg0->xform_pos);
         if (arg0->radius != 0.0f) {
             sp10[0] = arg0->radius;
@@ -2275,7 +2293,7 @@ void light_Transform(Light *arg0, void *arg1) {
             arg0->xform_radius = vec3_length(sp20);
         }
         return;
-    case 3:
+    case HALLIGHT_SPOT:
         hal_MtxTransformPoint(arg1, arg0->pos, arg0->xform_pos);
         hal_MtxRotateVector(arg1, arg0->dir, arg0->xform_dir);
         hal_VecNormalize(arg0->xform_dir);
@@ -2364,13 +2382,13 @@ Gfx *rsp_render_state_block_build(Gfx *dl, u32 flags, u8 *arg2, u8 *arg3) {
 
     if ((flags & 0x30000000) != 0) {
         switch (flags & 0x30000000) {
-            case 0x30000000:
+            case HALOBJ_AA_FULL:
                 g_coldtbl_aa_mode_cur = 1;
                 break;
-            case 0x20000000:
+            case HALOBJ_AA_ALT:
                 g_coldtbl_aa_mode_cur = 2;
                 break;
-            case 0x10000000:
+            case HALOBJ_AA_OFF:
                 g_coldtbl_aa_mode_cur = 0;
                 break;
         }

@@ -165,7 +165,9 @@ def main():
     toks = set(re.findall(r'\b[A-Za-z_][A-Za-z0-9_]*\b', txt))
     n_addr = sum(1 for t in toks if (da.ADDR_GLOBAL_RE.fullmatch(t) or da.ADDR_LEGACY_RE.fullmatch(t) or
         da.ADDR_HELPER_RE.fullmatch(t) or da.ADDR_LABEL_RE.fullmatch(t) or da.ADDR_TYPE_RE.fullmatch(t)))
-    print(f"AUDIT: ptr={counts['untyped_ptr_index']} tbaa={counts['tbaa_field_cast']} pad={counts['pad_field_access']} goto={counts['goto_block_n']} unk_td={n_unk_td} _uN={n_u_td} addr_id={n_addr} unk_fld={n_unk_fld} mid_ext={counts['midfile_externs']}")
+    crows = da._case_rows(p, str(p), txt)
+    n_raw_sw = sum(1 for r in crows if r.get("category") == "raw_int")
+    print(f"AUDIT: ptr={counts['untyped_ptr_index']} tbaa={counts['tbaa_field_cast']} pad={counts['pad_field_access']} goto={counts['goto_block_n']} unk_td={n_unk_td} _uN={n_u_td} addr_id={n_addr} unk_fld={n_unk_fld} raw_sw={n_raw_sw} mid_ext={counts['midfile_externs']}")
 
     sys.exit(0 if ok else 1)
 

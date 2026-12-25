@@ -1,5 +1,6 @@
 /* Merged Pure-C TU: main/gfx/vi_fb_mode (6 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_enums.h"
 
 typedef struct {
     f32 x, y, z;
@@ -144,7 +145,7 @@ s32 SfxObj_DetachHandler(GameObj *obj, u16 msg, void *data) {
     Vec3f tmp;
 
     switch (msg) {
-    case 1: {
+    case MSG_CREATE: {
         m->node = hob_inst_find_node_by_name(Obj_Get(((SfxDetachParams *)data)->objId)->inst, ((SfxDetachParams *)data)->nodeName, NULL);
         m->ref = Obj_MakeRef(obj->id, ((SfxDetachParams *)data)->objId);
         get_world_mtx(m->node, &m->world);
@@ -197,10 +198,10 @@ s32 SfxObj_DetachHandler(GameObj *obj, u16 msg, void *data) {
         actor_send_msg(obj->id, 14, NULL);
         break;
     }
-    case 2:
+    case MSG_DESTROY:
         List_Free(m->ref);
         break;
-    case 3: {
+    case MSG_UPDATE: {
         f32 dt = *(f32 *)data;
         f32 hit[10];
         Quat qt;
@@ -284,7 +285,7 @@ s32 SfxObj_DetachHandler(GameObj *obj, u16 msg, void *data) {
         basis_orthonormalize(&m->frame);
         break;
     }
-    case 14: {
+    case MSG_DRAW_CHILD: {
         DrawMsgArgs *args = (DrawMsgArgs *)data;
         ModelNode *node = m->node;
         Mtx mat;

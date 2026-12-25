@@ -1,6 +1,28 @@
 /* Merged Pure-C TU: ovl1/fx/font_atlas (17 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
+enum BridgePopupState {
+    BRIDGE_POPUP_IDLE    = 0,
+    BRIDGE_POPUP_CLOSING = 1,
+    BRIDGE_POPUP_LOADING = 2,
+    BRIDGE_POPUP_OPENING = 3
+};
+
+enum BridgeScreenState {
+    BRIDGE_STATE_START      = 0,
+    BRIDGE_STATE_INTRO_WAIT = 1,
+    BRIDGE_STATE_LEVEL_LIST = 2,
+    BRIDGE_STATE_BRIEFING   = 3,
+    BRIDGE_STATE_LEAVING    = 4
+};
+
+enum FontGlowEvent {
+    FONTGLOW_EV_START     = 1,
+    FONTGLOW_EV_STEP_DONE = 2,
+    FONTGLOW_EV_END       = 3,
+    FONTGLOW_EV_CLICK     = 4
+};
+
 typedef struct {
     f32 x, y, z;
 } Vec3;
@@ -600,14 +622,14 @@ void Bridge_Update(void) {
     }
 
     switch (g_BridgePopup) {
-    case 0:
+    case BRIDGE_POPUP_IDLE:
         if (g_BridgeShown != g_BridgeCurrLevel) {
             sndFXPitchbend(sndFXStart(0x2B, 0x51, 0x40), 0);
             g_BridgeTransT = 0.0f;
-            g_BridgePopup = 1;
+            g_BridgePopup = BRIDGE_POPUP_CLOSING;
         }
         break;
-    case 1:
+    case BRIDGE_POPUP_CLOSING:
         g_BridgeTransT += g_BridgeDt * 1.2717f;
         if (g_BridgeTransT > 1.0f) {
             g_BridgeTransT = 1.0f;
@@ -618,11 +640,11 @@ void Bridge_Update(void) {
                 if (!Fade_IsActive()) {
                     Bridge_FadeMusic();
                 }
-                g_BridgeStateA = 4;
+                g_BridgeStateA = BRIDGE_STATE_LEAVING;
                 g_BridgeResult = g_BridgeCurrLevel;
             } else {
                 g_BridgePopupClosedFlag = 0;
-                g_BridgePopup = 2;
+                g_BridgePopup = BRIDGE_POPUP_LOADING;
                 g_BridgeShown = g_BridgeCurrLevel;
                 if (g_BridgeKeepPicture == 0) {
                     sprintf(g_BridgePictureName, "level%d", g_BridgeShown);
@@ -632,15 +654,15 @@ void Bridge_Update(void) {
             }
         }
         break;
-    case 2:
+    case BRIDGE_POPUP_LOADING:
         if (jpeg_stream_is_done(&scratch) || g_BridgeKeepPicture != 0) {
             sndFXPitchbend(sndFXStart(0x2B, 0x51, 0x40), 0x3000);
             g_BridgeTransT = 0.0f;
             g_BridgeKeepPicture = 0;
-            g_BridgePopup = 3;
+            g_BridgePopup = BRIDGE_POPUP_OPENING;
         }
         break;
-    case 3: {
+    case BRIDGE_POPUP_OPENING: {
         f32 s;
         g_BridgeTransT += g_BridgeDt * 1.2717f;
         if (g_BridgeTransT > 1.0f) {
@@ -693,7 +715,7 @@ void Bridge_Update(void) {
     }
 
     switch (g_BridgeStateA) {
-    case 0:
+    case BRIDGE_STATE_START:
         g_BridgeIntroT = 0.0f;
         g_BridgeBob = 0.0f;
         g_BridgeLightY = 0.0f;
@@ -702,7 +724,7 @@ void Bridge_Update(void) {
         g_BridgeIntro = 0.0f;
         g_BridgeOpeningReserved = 0;
         g_BridgeFadeScale = 0.0f;
-        g_BridgeStateA = 1;
+        g_BridgeStateA = BRIDGE_STATE_INTRO_WAIT;
         g_BridgeKeepPicture = 0;
         g_BridgeTextPending = 0;
         g_BridgeFlicker = 5.0f;
@@ -710,18 +732,18 @@ void Bridge_Update(void) {
         g_BridgeCamY = -6.1f;
         g_BridgeCamZ = -43.0f;
         g_BridgeFadeT = 0.8f;
-    case 1:
+    case BRIDGE_STATE_INTRO_WAIT:
         g_BridgeIntroT += g_BridgeDt;
         if (g_BridgeIntroT >= 0.5f) {
             g_BridgeIntroT = 0.0f;
-            g_BridgeStateA = 2;
+            g_BridgeStateA = BRIDGE_STATE_LEVEL_LIST;
             g_BridgeTransT = 0.0f;
-            g_BridgePopup = 3;
+            g_BridgePopup = BRIDGE_POPUP_OPENING;
             sndFXPitchbend(sndFXStart(0x2B, 0x51, 0x40), 0x3000);
             g_BridgeHlRate = 1.0f;
         }
         break;
-    case 2:
+    case BRIDGE_STATE_LEVEL_LIST:
         g_BridgeIntroT += g_BridgeDt;
         g_BridgeBob = g_BridgeIntroT / 5.0f;
         if (g_BridgeBob >= 0.3f) {
@@ -763,12 +785,12 @@ void Bridge_Update(void) {
             FontFade_SetText(g_BridgeStatus, string_table_get(0x3A));
             Bridge_SetBriefingText(g_BridgeCurrLevel, 0);
             Bridge_ShowCraftInfo(g_BridgePool, g_BridgeCurrLevel);
-            g_BridgeStateA = 3;
+            g_BridgeStateA = BRIDGE_STATE_BRIEFING;
             g_BridgeBriefing = 1;
             g_BridgeHlRate = -1.0f;
         }
         break;
-    case 3:
+    case BRIDGE_STATE_BRIEFING:
         if ((Input_GetMenuKeys(g_BridgePlayer) & 0x9000) && !FontFade_IsBusy(g_BridgeStatus) && g_BridgeChosen == 0) {
             if (g_BridgeTextOn != 0) {
                 Bridge_StopGlowText();
@@ -781,10 +803,10 @@ void Bridge_Update(void) {
             g_BridgeChosen = 1;
             g_BridgeKeepPicture = 1;
             g_BridgeShown = 0xFF;
-            g_BridgeStateA = 4;
+            g_BridgeStateA = BRIDGE_STATE_LEAVING;
         }
         break;
-    case 4:
+    case BRIDGE_STATE_LEAVING:
         break;
     }
 
@@ -1301,7 +1323,7 @@ void Bridge_UpdateBriefing(f32 arg0) {
     u16 sp10[2] = { 0, 0xFFFF };
 
     switch (FontGlow_Update(g_BridgeGlowText, arg0)) {
-    case 1:
+    case FONTGLOW_EV_START:
         if (g_BridgeSpeech == 0) {
             sp10[0] = g_BridgeCurrLevel + 0x279;
             g_BridgeSpeech = SpeechQueue_Create(sp10, 0.7f, 0x6E);
@@ -1310,18 +1332,18 @@ void Bridge_UpdateBriefing(f32 arg0) {
         }
         g_BridgeVoice = sndFXStart(0x42, 0x32, 0x40);
         break;
-    case 2:
+    case FONTGLOW_EV_STEP_DONE:
         sndFXKeyOff(g_BridgeVoice);
         g_BridgeVoice = -1;
         break;
-    case 3:
+    case FONTGLOW_EV_END:
         if (g_BridgeSpeech != 0) {
             Scroller_RequestStop(g_BridgeSpeech);
         }
         sndFXKeyOff(g_BridgeVoice);
         sndFXStart(0x41, 0x55, 0x40);
         break;
-    case 4:
+    case FONTGLOW_EV_CLICK:
         sndFXStart(0x41, 0x55, 0x40);
         break;
     }

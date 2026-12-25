@@ -1,6 +1,13 @@
 /* Merged Pure-C TU: main/engine/fx/weapons_bomb (4 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "f5_fpu_intrinsics.h"
+#include "rs_enums.h"
+
+enum WeaponPhaseSlot {
+    WEAPON_PHASE_0 = 0,
+    WEAPON_PHASE_1 = 1,
+    WEAPON_PHASE_2 = 2
+};
 
 typedef struct {
     f32 x;
@@ -433,16 +440,16 @@ s32 Laser_Create(GameObj *obj, u16 msg, void *data) {
     WorldHit hit;
 
     switch (msg) {
-    case 1: {
+    case MSG_CREATE: {
         ProjectileParams *p = (ProjectileParams *)data;
         u16 player = Player_GetObjId(0);
         f32 ahead;
 
         switch (g_weapon_phase_idx) {
-        case 1:
+        case WEAPON_PHASE_1:
             obj->flags |= 0x200;
             break;
-        case 2:
+        case WEAPON_PHASE_2:
             obj->flags |= 0x400;
             break;
         }
@@ -450,9 +457,9 @@ s32 Laser_Create(GameObj *obj, u16 msg, void *data) {
 
         p->type &= 0x1F;
         switch (p->type) {
-        case 1:
-        case 4:
-        case 5:
+        case SHOT_LASER_HOMING:
+        case SHOT_LASER_TIE:
+        case SHOT_LASER_ATAT:
             obj->data = gsys_malloc(sizeof(LaserVars), 0);
             v = (LaserVars *)obj->data;
             break;
@@ -490,15 +497,15 @@ s32 Laser_Create(GameObj *obj, u16 msg, void *data) {
         v->type = (u8)p->type;
 
         switch (v->type) {
-        case 1:
-        case 4:
-        case 5:
+        case SHOT_LASER_HOMING:
+        case SHOT_LASER_TIE:
+        case SHOT_LASER_ATAT:
             v->targetList = 0xFFFF;
             v->homing = 0;
             v->homeSpeed = p->speed;
-        case 2:
-        case 3:
-        case 6:
+        case SHOT_LASER_GREEN:
+        case SHOT_LASER_ATST:
+        case SHOT_LASER_TROOPER:
             actor_list_add(g_ObjListShotsB, obj);
             break;
         default:
@@ -537,11 +544,11 @@ s32 Laser_Create(GameObj *obj, u16 msg, void *data) {
         break;
     }
 
-    case 2: {
+    case MSG_DESTROY: {
         switch (v->type & 0x1F) {
-        case 1:
-        case 4:
-        case 5:
+        case SHOT_LASER_HOMING:
+        case SHOT_LASER_TIE:
+        case SHOT_LASER_ATAT:
             if (v->targetList != 0xFFFF && actor_list_iter_begin(v->targetList, NULL) != 0xFFFF) {
                 actor_list_remove(v->targetNode, Obj_Get(v->targetNode));
             }
@@ -557,7 +564,7 @@ s32 Laser_Create(GameObj *obj, u16 msg, void *data) {
         break;
     }
 
-    case 3: {
+    case MSG_UPDATE: {
         f32 *dtp = (f32 *)data;
         u8 groundHit = 0;
         u8 waterImpact = 0;
@@ -713,15 +720,15 @@ s32 Laser_Create(GameObj *obj, u16 msg, void *data) {
         break;
     }
 
-    case 4:
+    case MSG_DRAW:
         pose_to_mtx34_vec_scale(v->inst.mat, &v->body.frame, &v->size);
         Model_Draw(*(void **)data, &v->inst, &v->body.frame, 1.0f);
         break;
 
-    case 10: {
+    case MSG_MODIFY_SHOT: {
         LaserModifyMsg *mm = (LaserModifyMsg *)data;
         switch (mm->kind) {
-        case 1: {
+        case SHOTMOD_DAMAGE: {
             f32 dmg = (f32)v->damage * mm->value;
             if (dmg > 65535.0f) {
                 dmg = 65535.0f;
@@ -729,7 +736,7 @@ s32 Laser_Create(GameObj *obj, u16 msg, void *data) {
             v->damage = (u16)dmg;
             break;
         }
-        case 2:
+        case SHOTMOD_RANGE:
             if (mm->value != 0.0f) {
                 v->lifetime = mm->value / vec3_length(&v->body.vel);
             }
@@ -740,7 +747,7 @@ s32 Laser_Create(GameObj *obj, u16 msg, void *data) {
                 }
             }
             break;
-        case 0: {
+        case SHOTMOD_TARGET: {
             u32 t = v->type & 0x1F;
             if (t != 4 && t != 5 && t != 1) {
                 break;
@@ -769,7 +776,7 @@ s32 Laser_Create(GameObj *obj, u16 msg, void *data) {
         break;
     }
 
-    case 11: {
+    case MSG_QUERY: {
         u16 *out = (u16 *)data;
         if ((v->type & 0x1F) == 12) {
             out[1] = 0x1001;
@@ -847,7 +854,7 @@ s32 bomb_actor_handler(BombGameObj *arg0, u16 arg1, void *arg2) {
     BombVars *bv = arg0->vars;
 
     switch (arg1) {
-        case 1: {
+        case MSG_CREATE: {
             BombCreateParams *p = (BombCreateParams *)arg2;
             bv = heap_alloc(sizeof(BombVars), 0);
             arg0->vars = bv;
@@ -890,7 +897,7 @@ s32 bomb_actor_handler(BombGameObj *arg0, u16 arg1, void *arg2) {
             return 1;
         }
 
-        case 2:
+        case MSG_DESTROY:
             if (bv->hit != 0) {
                 mem_fill_byte_fast(&tmpVec, 0, sizeof(Vec3f));
                 ground_shockwave_spawn(&bv->pos, 1.0f);
@@ -902,7 +909,7 @@ s32 bomb_actor_handler(BombGameObj *arg0, u16 arg1, void *arg2) {
             }
             return 1;
 
-        case 3: {
+        case MSG_UPDATE: {
             f32 dt = *(f32 *)arg2;
             u16 skipId;
             u16 bestId;
@@ -998,7 +1005,7 @@ s32 bomb_actor_handler(BombGameObj *arg0, u16 arg1, void *arg2) {
             return 1;
         }
 
-        case 4: {
+        case MSG_DRAW: {
             DrawCtx *ctx = (DrawCtx *)arg2;
             if (frustum_sphere_test(ctx->view, NULL, &bv->pos, 0.5f, NULL)) {
                 HalSprite *head;
@@ -1029,10 +1036,10 @@ s32 bomb_actor_handler(BombGameObj *arg0, u16 arg1, void *arg2) {
             return 1;
         }
 
-        case 10: {
+        case MSG_MODIFY_SHOT: {
             SetPropMsg *m = (SetPropMsg *)arg2;
             switch (m->cmd) {
-                case 1: {
+                case SHOTMOD_DAMAGE: {
                     f32 dmg = (f32)bv->damage * m->val;
                     if (dmg > 65535.0f) {
                         dmg = 65535.0f;
@@ -1040,7 +1047,7 @@ s32 bomb_actor_handler(BombGameObj *arg0, u16 arg1, void *arg2) {
                     bv->damage = (u16)dmg;
                     break;
                 }
-                case 6:
+                case SHOTMOD_RADIUS:
                     bv->blastRadius = m->val;
                     break;
                 default:
@@ -1049,7 +1056,7 @@ s32 bomb_actor_handler(BombGameObj *arg0, u16 arg1, void *arg2) {
             break;
         }
 
-        case 11:
+        case MSG_QUERY:
             ((TypeQueryMsg *)arg2)->type = 0x1005;
             break;
 

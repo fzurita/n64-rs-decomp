@@ -1,5 +1,21 @@
 /* Merged Pure-C TU: ovl0/fx/level_objects_2 (8 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_enums.h"
+
+typedef enum TurretKind {
+    TURRET_GUN       = 0,
+    TURRET_ARTILLERY = 1,
+    TURRET_MEGA      = 2,
+    TURRET_REBEL     = 3,
+    TURRET_TWIN      = 4
+} TurretKind;
+
+typedef enum TurretState {
+    TURRET_NEW       = 0,
+    TURRET_ACTIVE    = 1,
+    TURRET_EXPLODING = 2,
+    TURRET_WRECK     = 3
+} TurretState;
 
 typedef struct {
     u8 pad0[0x6C];
@@ -360,15 +376,15 @@ void Turret_OnAiReset(GameObj *arg0) {
     Ai_SetMode(s->ai, s->cfg->f8C);
 
     switch (s->type) {
-        case 1:
+        case TURRET_ARTILLERY:
             cfg = s->cfg;
             ai_set_weapon_slot(s->ai, cfg->fAC, cfg->fB0, cfg->fB4, cfg->fB8, Turret_AimGun_C, 0, 5.0f, 50.0f, *(f32 *)((u32)(g_Difficulty * 4) + (u32)cfg + 0xBC));
             break;
-        case 3:
+        case TURRET_REBEL:
             cfg = s->cfg;
             ai_set_weapon_slot(s->ai, cfg->fAC, cfg->fB0, cfg->fB4, cfg->fB8, Turret_AimGun_B, 0, 10.0f, 15.0f, *(f32 *)((u32)(g_Difficulty * 4) + (u32)cfg + 0xBC));
             break;
-        case 4:
+        case TURRET_TWIN:
             cfg = s->cfg;
             ai_set_weapon_slot(s->ai, cfg->fAC, cfg->fB0, cfg->fB4, cfg->fB8, Turret_AimGun_D, 0, 10.0f, 50.0f, *(f32 *)((u32)(g_Difficulty * 4) + (u32)cfg + 0xBC));
             break;
@@ -720,13 +736,13 @@ void static_prop_actor_handler(void *arg0) {
 
     hob_inst_destroy(*(s32 *)((s8 *)arg0 + 0x30));
     switch (*(s16 *)((s8 *)arg0 + 0x70)) {
-    case 2:
+    case TURRET_MEGA:
         *(s32 *)((s8 *)arg0 + 0x30) = hob_inst_create("megaturdst");
         break;
-    case 3:
+    case TURRET_REBEL:
         *(s32 *)((s8 *)arg0 + 0x30) = hob_inst_create("r_tur_dst");
         break;
-    case 4:
+    case TURRET_TWIN:
         *(s32 *)((s8 *)arg0 + 0x30) = hob_inst_create("b_ttu_dst");
         break;
     default:
@@ -784,27 +800,27 @@ s32 Turret_Handler(TurretObj *obj, s16 msg, void *data) {
     TurretVars *turret = obj->data;
 
     switch ((u16)msg) {
-    case 1: {
+    case MSG_CREATE: {
         TurretActor *a = (TurretActor *)data;
         s16 type;
         s32 health;
         const char *modelName;
 
         switch (a->baseType) {
-        case 0x0D:
+        case ACTORTYPE_GUN_TURRET:
         default:
             type = 0;
             break;
-        case 0x1E:
+        case ACTORTYPE_MISSILE_TURRET:
             type = 1;
             break;
-        case 0x28:
+        case ACTORTYPE_MEGA_TURRET:
             type = 2;
             break;
-        case 0x41:
+        case ACTORTYPE_REBEL_TURRET:
             type = 3;
             break;
-        case 0x42:
+        case ACTORTYPE_TWIN_TURRET:
             type = 4;
             break;
         }
@@ -814,16 +830,16 @@ s32 Turret_Handler(TurretObj *obj, s16 msg, void *data) {
         default:
             modelName = health > 0 ? "i_gtu_hi" : "i_gtu_hi_dst";
             break;
-        case 1:
+        case TURRET_ARTILLERY:
             modelName = health > 0 ? "i_mtu_hi" : "i_gtu_hi_dst";
             break;
-        case 2:
+        case TURRET_MEGA:
             modelName = health > 0 ? "megaturret" : "megaturdst";
             break;
-        case 3:
+        case TURRET_REBEL:
             modelName = health > 0 ? "r_tur_hi" : "r_tur_dst";
             break;
-        case 4:
+        case TURRET_TWIN:
             modelName = health > 0 ? "b_ttu_hi" : "b_ttu_dst";
             break;
         }
@@ -878,7 +894,7 @@ s32 Turret_Handler(TurretObj *obj, s16 msg, void *data) {
         turret->turnSoundOn = 0;
         break;
     }
-    case 2:
+    case MSG_DESTROY:
         if (turret->turnSoundOn == 1) {
             turret->turnSoundOn = 0;
             _sndRemoveEmitter(turret->turnSound);
@@ -887,30 +903,30 @@ s32 Turret_Handler(TurretObj *obj, s16 msg, void *data) {
         actor_ai_destroy(&turret->ai);
         hob_inst_destroy(turret->inst);
         break;
-    case 3: {
+    case MSG_UPDATE: {
         f32 dt = *(f32 *)data;
         turret->blastTimer -= dt;
         switch (turret->state) {
-        case 0:
+        case TURRET_NEW:
             ai_acquire_target(turret->ai, turret->actor->targetMode1, 6, 10.0f);
             turret->state = 1;
             break;
-        case 1: {
+        case TURRET_ACTIVE: {
             s32 scriptIndex = 0;
             switch (turret->kind) {
-            case 0:
+            case TURRET_GUN:
                 scriptIndex = 0;
                 break;
-            case 1:
+            case TURRET_ARTILLERY:
                 scriptIndex = 1;
                 break;
-            case 2:
+            case TURRET_MEGA:
                 scriptIndex = 2;
                 break;
-            case 3:
+            case TURRET_REBEL:
                 scriptIndex = 4;
                 break;
-            case 4:
+            case TURRET_TWIN:
                 scriptIndex = 5;
                 break;
             }
@@ -934,7 +950,7 @@ s32 Turret_Handler(TurretObj *obj, s16 msg, void *data) {
             }
             break;
         }
-        case 2:
+        case TURRET_EXPLODING:
             turret->blastTimer -= dt;
             if ((f64)turret->blastTimer <= 0.0) {
                 Vec3f pos;
@@ -1009,7 +1025,7 @@ s32 Turret_Handler(TurretObj *obj, s16 msg, void *data) {
         actor_ai_despawn_if_flagged(turret->ai);
         break;
     }
-    case 4: {
+    case MSG_DRAW: {
         DrawMsgArgs *args = (DrawMsgArgs *)data;
         if (turret->state != 3) {
             Matrix3x4 *m;
@@ -1040,7 +1056,7 @@ s32 Turret_Handler(TurretObj *obj, s16 msg, void *data) {
         Model_Draw(args->view, turret->inst, turret, turret->radius);
         break;
     }
-    case 5: {
+    case MSG_HIT: {
         ObjHitMsg *hit = (ObjHitMsg *)data;
         if (ai_get_hp(turret->ai) > 0) {
             weapon_hit_fx_spawn(hit);
@@ -1075,7 +1091,7 @@ s32 Turret_Handler(TurretObj *obj, s16 msg, void *data) {
         }
         break;
     }
-    case 9: {
+    case MSG_NOTE: {
         ActorNote *note = (ActorNote *)data;
         if (note->kind == 8 && ai_get_hp(turret->ai) > 0) {
             actor_list_remove(turret->targetNode, obj);
@@ -1093,10 +1109,10 @@ s32 Turret_Handler(TurretObj *obj, s16 msg, void *data) {
         Ai_ForwardHit(obj, data);
         break;
     }
-    case 7:
+    case MSG_FORWARD_HIT:
         Ai_ForwardHit(obj, data);
         break;
-    case 11:
+    case MSG_QUERY:
         ((ActorQuery *)data)->type = turret->actor->baseType;
         return 1;
     }

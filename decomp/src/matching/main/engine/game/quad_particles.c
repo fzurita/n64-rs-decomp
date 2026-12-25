@@ -1,5 +1,13 @@
 /* Merged Pure-C TU: main/engine/game/quad_particles (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_enums.h"
+
+typedef enum SfxSprayType {
+    SFX_SPRAY_ATTACHED = 0,
+    SFX_SPRAY_RING     = 1,
+    SFX_SPRAY_SPLASH   = 2,
+    SFX_SPRAY_COLUMN   = 3
+} SfxSprayType;
 
 typedef struct { u8 pad0[0xC]; s32 accelX; f32 accelY; s32 accelZ; u8 pad18[8]; u8 isPoint; u8 pad21[0xF]; } ParticleForce;
 typedef struct {
@@ -171,7 +179,7 @@ s32 actor_water_spray_handler(GameObj *obj, u16 msg, void *data) {
     SfxSpray *water = obj->data;
 
     switch (msg) {
-    case 1: {
+    case MSG_CREATE: {
         SfxSprayParams *p = (SfxSprayParams *)data;
         f32 big;
 
@@ -189,7 +197,7 @@ s32 actor_water_spray_handler(GameObj *obj, u16 msg, void *data) {
         }
         water->type = (u8)p->type;
         switch (water->type) {
-        case 0:
+        case SFX_SPRAY_ATTACHED:
             water->inst = hob_inst_create(k_str_wtrspray);
             Model_SetDrawFlags(water->inst, NULL, 0x09010000, 0);
             water->frame = *Obj_GetFrame(water->objId);
@@ -207,9 +215,9 @@ s32 actor_water_spray_handler(GameObj *obj, u16 msg, void *data) {
             water->flag = 1;
             water->strength = 1.0f;
             break;
-        case 1:
-        case 2:
-        case 3:
+        case SFX_SPRAY_RING:
+        case SFX_SPRAY_SPLASH:
+        case SFX_SPRAY_COLUMN:
             water->inst = hob_inst_create_cloned_mesh(k_str_wtrspray);
             Model_SetDrawFlags(water->inst, NULL, 0x09010000, 0);
             water->frame.pos = *p->pos;
@@ -246,28 +254,28 @@ s32 actor_water_spray_handler(GameObj *obj, u16 msg, void *data) {
         actor_list_add(g_ObjListMisc[0], obj);
         return 1;
     }
-    case 2:
+    case MSG_DESTROY:
         if (water->ref != 0xFFFF) {
             List_Free(water->ref);
         }
         if (water->inst != NULL) {
             switch (water->type) {
-            case 0:
+            case SFX_SPRAY_ATTACHED:
                 hob_inst_destroy(water->inst);
                 break;
-            case 1:
-            case 2:
-            case 3:
+            case SFX_SPRAY_RING:
+            case SFX_SPRAY_SPLASH:
+            case SFX_SPRAY_COLUMN:
                 hob_inst_destroy(water->inst);
                 break;
             }
         }
         return 1;
-    case 3: {
+    case MSG_UPDATE: {
         f32 dt = *(f32 *)data;
 
         switch (water->type) {
-        case 0:
+        case SFX_SPRAY_ATTACHED:
             if (Ref_GetId(water->ref) == 0xFFFF) {
                 actor_destroy(obj->id);
                 return 1;
@@ -305,9 +313,9 @@ s32 actor_water_spray_handler(GameObj *obj, u16 msg, void *data) {
                 water->size.y = 0.0001f;
             }
             break;
-        case 1:
-        case 2:
-        case 3:
+        case SFX_SPRAY_RING:
+        case SFX_SPRAY_SPLASH:
+        case SFX_SPRAY_COLUMN:
             water->age += water->rate * dt;
             if (water->age < 1.0f) {
                 water->size.x += water->growth * water->rate * dt;
@@ -339,11 +347,11 @@ s32 actor_water_spray_handler(GameObj *obj, u16 msg, void *data) {
         }
         return 1;
     }
-    case 4: {
+    case MSG_DRAW: {
         DrawMsgArgs *args = (DrawMsgArgs *)data;
 
         switch (water->type) {
-        case 0: {
+        case SFX_SPRAY_ATTACHED: {
             Vec3f v;
             v.x = water->size.x;
             v.y = water->size.y * water->strength;
@@ -354,9 +362,9 @@ s32 actor_water_spray_handler(GameObj *obj, u16 msg, void *data) {
             }
             break;
         }
-        case 1:
-        case 2:
-        case 3:
+        case SFX_SPRAY_RING:
+        case SFX_SPRAY_SPLASH:
+        case SFX_SPRAY_COLUMN:
             pose_to_mtx34_vec_scale(&water->inst->local, &water->frame, &water->size);
             Model_Draw(args->view, water->inst, &water->frame, water->radius);
             break;

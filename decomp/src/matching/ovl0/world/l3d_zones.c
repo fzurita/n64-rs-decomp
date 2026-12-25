@@ -1,5 +1,6 @@
 /* Merged Pure-C TU: ovl0/world/l3d_zones (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_enums.h"
 
 typedef struct {
     f32 x;
@@ -130,11 +131,11 @@ void L3d_LinkZones(Rec **recs, s32 count) {
         rec = *recs;
         flag = 0;
         switch (rec->type) {
-            case 0x18:
+            case ACTORTYPE_TRIGGER:
                 p = (u8 *)(rec->f58 + (u32)rec);
                 flag = rec->f34;
                 break;
-            case 0x19:
+            case ACTORTYPE_OBJ_GENERATOR:
                 {
                     Actor *a;
                     flag = rec->f44;
@@ -145,7 +146,7 @@ void L3d_LinkZones(Rec **recs, s32 count) {
                     }
                 }
                 break;
-            case 0x3A:
+            case ACTORTYPE_RADAR_MARKER:
                 hud_craft_script_b(rec);
                 p = NULL;
                 break;

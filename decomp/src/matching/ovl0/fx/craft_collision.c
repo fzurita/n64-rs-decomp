@@ -1,5 +1,22 @@
 /* Merged Pure-C TU: ovl0/fx/craft_collision (9 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_enums.h"
+
+enum AttackCraftKind {
+    ATTACKCRAFT_ASSAULT_BOAT = 0,
+    ATTACKCRAFT_WAVESKIMMER  = 1
+};
+
+enum AttackCraftTurretSlot {
+    ATTACKCRAFT_TURRET_FRONT = 0,
+    ATTACKCRAFT_TURRET_REAR  = 1
+};
+
+enum AttackCraftState {
+    ATTACKCRAFT_STATE_INIT  = 0,
+    ATTACKCRAFT_STATE_ALIVE = 1,
+    ATTACKCRAFT_STATE_DYING = 2
+};
 
 typedef struct {
     u8 pad0[0x6C];
@@ -454,11 +471,11 @@ void AttackCraft_OnAiReset(AttackCraftResetObj *arg0) {
     p = (AttackCraftResetActor *)((u32)off + (u32)s1->actor);
     ai_target_cone_init(s1->ai, p->cone, p->range, p->playerCone, p->playerRange);
     switch (s1->kind) {
-    case 0:
+    case ATTACKCRAFT_ASSAULT_BOAT:
         ai_set_weapon_slot(s1->ai, s2->gunPeriod, s2->gunPause, s2->gunShots, s2->gunVariance, (void *)&AttackCraft_AimGun_A, 0, g_AttackCraftGuns[s1->kind].speedA, 15.0f, 0);
         ai_set_weapon_slot(s1->ai, s2->gunPeriod, s2->gunPause, s2->gunShots, s2->gunVariance, (void *)&AttackCraft_AimGun_B, 1, g_AttackCraftGuns[s1->kind].speedB, 15.0f, 0);
         break;
-    case 1:
+    case ATTACKCRAFT_WAVESKIMMER:
         ai_set_weapon_slot(s1->ai, s2->gunPeriod, s2->gunPause, s2->gunShots, s2->gunVariance, (void *)&AttackCraft_AimGun_C, 0, g_AttackCraftGuns[s1->kind].speedA, 15.0f, 0);
         break;
     }
@@ -581,8 +598,8 @@ void AttackCraft_UpdateFollowLeader(AttackCraftFollowVars *arg0, f32 arg1) {
             hal_MtxTransformPoint(&mat, &saved.dir, &arg0->tf.dir);
             hal_MtxTransformPoint(&mat, &saved.up, &arg0->tf.up);
             switch (arg0->kind) {
-            case 0:
-            case 1:
+            case ATTACKCRAFT_ASSAULT_BOAT:
+            case ATTACKCRAFT_WAVESKIMMER:
                 res = ai_is_target_in_alt_cone(arg0->ai);
                 break;
             default:
@@ -591,10 +608,10 @@ void AttackCraft_UpdateFollowLeader(AttackCraftFollowVars *arg0, f32 arg1) {
             }
             if (res == 1) {
                 switch (i) {
-                case 0:
+                case ATTACKCRAFT_TURRET_FRONT:
                     ai_update_weapon(arg0->ai, arg1, 0.0f, 0);
                     break;
-                case 1:
+                case ATTACKCRAFT_TURRET_REAR:
                     ai_update_weapon(arg0->ai, arg1, 0.0f, 1);
                     break;
                 }
@@ -660,13 +677,13 @@ void AttackCraft_UpdateMove(Obj *arg0, f32 arg1) {
             }
         } else {
             switch (i) {
-                case 0:
+                case ATTACKCRAFT_TURRET_FRONT:
                     hasTarget = 0;
                     if (ai_has_valid_target(arg0->ai) == 1) {
                         hasTarget = (ai_is_target_in_cone(arg0->ai) == 1);
                     }
                     break;
-                case 1:
+                case ATTACKCRAFT_TURRET_REAR:
                     hasTarget = 0;
                     dir = arg0->fwd;
                     arg0->fwd.x = -arg0->fwd.x;
@@ -884,16 +901,16 @@ void AttackCraft_SpawnEffects(AttackCraftFxVars *arg0) {
     f32 s;
 
     switch (arg0->kind) {
-    case 0:
+    case ATTACKCRAFT_ASSAULT_BOAT:
         coll_model_world_center_get(arg0->inst, &center);
         s = arg0->scale * 13.333f;
         ion_spark_spawn(&center, arg0->radius * 2.5f);
         Shockwave_Spawn(arg0);
         switch (arg0->kind) {
-        case 0:
+        case ATTACKCRAFT_ASSAULT_BOAT:
             sndAddEmitter(0, arg0, &arg0->vel, 24.0f, 0.5f, 0, 0x20, 0x7D, 0x50);
             break;
-        case 1:
+        case ATTACKCRAFT_WAVESKIMMER:
             sndAddEmitter(0, arg0, &arg0->vel, 24.0f, 0.7f, 0, 0x20, 0x7D, 0x50);
             break;
         }
@@ -914,16 +931,16 @@ void AttackCraft_SpawnEffects(AttackCraftFxVars *arg0) {
         }
         water_splash_spawn(arg0, s * 1.5f, s * 2.5f, s * 3.0f, s * 6.0f, 1.0f);
         break;
-    case 1:
+    case ATTACKCRAFT_WAVESKIMMER:
         coll_model_world_center_get(arg0->inst, &center);
         s = arg0->scale * 40.0f;
         ion_spark_spawn(&center, arg0->radius * 2.5f);
         Shockwave_Spawn(arg0);
         switch (arg0->kind) {
-        case 0:
+        case ATTACKCRAFT_ASSAULT_BOAT:
             sndAddEmitter(0, arg0, &arg0->vel, 24.0f, 0.5f, 0, 0x20, 0x7D, 0x50);
             break;
-        case 1:
+        case ATTACKCRAFT_WAVESKIMMER:
             sndAddEmitter(0, arg0, &arg0->vel, 24.0f, 0.7f, 0, 0x20, 0x7D, 0x50);
             break;
         }
@@ -985,7 +1002,7 @@ s32 AttackCraft_Handler(GameObj *obj, u16 msg, void *data) {
     AttackCraftVars *acraft = obj->data;
 
     switch (msg) {
-        case 1: {
+        case MSG_CREATE: {
             CraftActor *a = (CraftActor *)data;
             const char *modelName = NULL;
             f32 inv;
@@ -997,11 +1014,11 @@ s32 AttackCraft_Handler(GameObj *obj, u16 msg, void *data) {
             obj->data = acraft;
             acraft->actor = a;
             switch (a->baseType) {
-                case 0x3E:
+                case ACTORTYPE_ASSAULT_BOAT:
                     acraft->kind = 0;
                     modelName = "assault_boat";
                     break;
-                case 0x40:
+                case ACTORTYPE_SKIMMER:
                     acraft->kind = 1;
                     modelName = "waveskimmer";
                     break;
@@ -1062,12 +1079,12 @@ s32 AttackCraft_Handler(GameObj *obj, u16 msg, void *data) {
                 ai_path_update_flags(acraft->ai, 0x14, 0);
                 ai_path_set_hover_height(acraft->ai, acraft->actor->pathA0);
                 switch (acraft->kind) {
-                    case 0:
+                    case ATTACKCRAFT_ASSAULT_BOAT:
                         acraft->engineOn = 1;
                         acraft->engineVolume = 0x78;
                         sndAddEmitterEx(acraft->engine, acraft, &acraft->vel, 8.0f, 0.6f, 0xF, 0x4B, 1, 0x78, 0);
                         break;
-                    case 1:
+                    case ATTACKCRAFT_WAVESKIMMER:
                         acraft->engineOn = 1;
                         acraft->engineVolume = 0x78;
                         sndAddEmitterEx(acraft->engine, acraft, &acraft->vel, 8.0f, 0.6f, 0xF, 0x4B, 1, 0x78, 0);
@@ -1089,7 +1106,7 @@ s32 AttackCraft_Handler(GameObj *obj, u16 msg, void *data) {
             Sfx_AttachCraftGlows(&acraft->glowsType, acraft->inst);
             break;
         }
-        case 2: {
+        case MSG_DESTROY: {
             if (acraft->engineOn == 1) {
                 acraft->engineOn = 0;
                 _sndRemoveEmitter(acraft->engine);
@@ -1103,7 +1120,7 @@ s32 AttackCraft_Handler(GameObj *obj, u16 msg, void *data) {
             hob_inst_destroy(acraft->inst);
             break;
         }
-        case 3: {
+        case MSG_UPDATE: {
             f32 dt = *(f32 *)data;
             s32 i;
             f32 step;
@@ -1123,9 +1140,9 @@ s32 AttackCraft_Handler(GameObj *obj, u16 msg, void *data) {
                 }
             }
             switch (acraft->state) {
-                case 0:
+                case ATTACKCRAFT_STATE_INIT:
                     acraft->state = 1;
-                case 1: {
+                case ATTACKCRAFT_STATE_ALIVE: {
                     Vec3 vel;
 
                     L3d_CheckZone(acraft, dt, acraft->actor->zones);
@@ -1133,7 +1150,7 @@ s32 AttackCraft_Handler(GameObj *obj, u16 msg, void *data) {
                     AttackCraft_UpdateSpin(acraft, dt);
                     AttackCraft_UpdateDrawFrames(acraft, dt);
                     switch (acraft->kind) {
-                        case 0:
+                        case ATTACKCRAFT_ASSAULT_BOAT:
                             ai_acquire_target(acraft->ai, acraft->actor->targetMode1, acraft->actor->targetMode2, dt);
                             AttackCraft_UpdateMove(acraft, dt);
                             AttackCraft_UpdateFollowLeader(acraft, dt);
@@ -1150,7 +1167,7 @@ s32 AttackCraft_Handler(GameObj *obj, u16 msg, void *data) {
                                 craft_wake_spawn(obj->id, acraft, (acraft->scale / 0.05f) * 0.5f, 8.0f, 50.0f, 1.0f, 0.6f, &vel, (acraft->scale / 0.05f) * 0.8f);
                             }
                             break;
-                        case 1: {
+                        case ATTACKCRAFT_WAVESKIMMER: {
                             ai_acquire_target(acraft->ai, acraft->actor->targetMode1, acraft->actor->targetMode2, dt);
                             AttackCraft_UpdateMove(acraft, dt);
                             AttackCraft_UpdateFollowLeader(acraft, dt);
@@ -1183,7 +1200,7 @@ s32 AttackCraft_Handler(GameObj *obj, u16 msg, void *data) {
                     }
                     break;
                 }
-                case 2:
+                case ATTACKCRAFT_STATE_DYING:
                     AttackCraft_SpawnEffects(acraft);
                     actor_destroy(obj->id);
                     return 1;
@@ -1205,7 +1222,7 @@ s32 AttackCraft_Handler(GameObj *obj, u16 msg, void *data) {
             }
             break;
         }
-        case 4: {
+        case MSG_DRAW: {
             DrawMsgArgs *args = (DrawMsgArgs *)data;
             if (acraft->engineOn != 0) {
                 sndUpdateEmitter(acraft->engine, acraft, &acraft->vel, acraft->engineVolume);
@@ -1218,15 +1235,15 @@ s32 AttackCraft_Handler(GameObj *obj, u16 msg, void *data) {
             }
             break;
         }
-        case 5: {
+        case MSG_HIT: {
             HitMsg *hit = (HitMsg *)data;
             if (ai_get_hp(acraft->ai) > 0) {
                 weapon_hit_fx_spawn(data);
                 switch (acraft->kind) {
-                    case 0:
+                    case ATTACKCRAFT_ASSAULT_BOAT:
                         sndAddEmitter(0, acraft, &acraft->vel, 20.0f, 0.5f, 0, 0x29, 0x7D, 0x50);
                         break;
-                    case 1:
+                    case ATTACKCRAFT_WAVESKIMMER:
                         sndAddEmitter(0, acraft, &acraft->vel, 24.0f, 0.4f, 0, 0x29, 0x7D, 0x50);
                         break;
                     default:
@@ -1256,22 +1273,22 @@ s32 AttackCraft_Handler(GameObj *obj, u16 msg, void *data) {
             }
             break;
         }
-        case 9: {
+        case MSG_NOTE: {
             NoteMsg *note = (NoteMsg *)data;
             switch (note->kind) {
-                case 1:
+                case NOTE_PATH_WAIT:
                     ai_path_set_trail_params(acraft->ai, note->a0.f, note->a2.b.b9, note->a2.b.bA, note->a2.b.b8, note->a1.i);
                     break;
-                case 2:
-                case 3:
-                case 4:
-                case 6:
-                case 7:
+                case NOTE_CLIP_SPEED:
+                case NOTE_WALK:
+                case NOTE_WEAPON:
+                case NOTE_RELAY_HIT:
+                case NOTE_FOLLOW:
                     break;
-                case 5:
+                case NOTE_SPEED:
                     ai_path_set_speed(acraft->ai, note->a1.f, note->a2.f, note->a3, note->b10);
                     break;
-                case 8:
+                case NOTE_SIDE:
                     if (ai_get_hp(acraft->ai) > 0) {
                         actor_list_remove(acraft->targetNode, obj);
                         acraft->targetNode = actor_list_add(g_ObjListIds[note->a0.i == 1 ? 0x17 : 0x16], obj);
@@ -1291,7 +1308,7 @@ s32 AttackCraft_Handler(GameObj *obj, u16 msg, void *data) {
             }
             break;
         }
-        case 7:
+        case MSG_FORWARD_HIT:
             Ai_ForwardHit(obj, data);
             break;
         default:

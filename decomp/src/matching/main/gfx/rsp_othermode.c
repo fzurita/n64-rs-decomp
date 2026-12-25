@@ -1,6 +1,12 @@
 /* Merged Pure-C TU: main/gfx/rsp_othermode (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
+enum RspOthermodeState {
+    RSP_OTHERMODE_NORMAL      = 0,
+    RSP_OTHERMODE_FOG         = 1,
+    RSP_OTHERMODE_FOG_NO_IMRD = 2
+};
+
 typedef struct Gfx {
     u32 w0;
     u32 w1;
@@ -33,10 +39,10 @@ Gfx *rsp_othermode_cond_write(Gfx *cur, u32 flags, u32 mode) {
         idx |= 4;
     }
     switch (coldtbl_ptr.othermode_state) {
-    case 1:
+    case RSP_OTHERMODE_FOG:
         idx |= 0x20;
         break;
-    case 2:
+    case RSP_OTHERMODE_FOG_NO_IMRD:
         idx |= 0x20;
         mask &= ~0x40U;
         break;
@@ -68,8 +74,8 @@ Gfx *rsp_othermode_state_write(Gfx *cur, u32 flags, u32 mode) {
         idx |= 4;
     }
     switch (coldtbl_ptr.othermode_state) {
-    case 1:
-    case 2:
+    case RSP_OTHERMODE_FOG:
+    case RSP_OTHERMODE_FOG_NO_IMRD:
         idx |= 0x20;
         break;
     }

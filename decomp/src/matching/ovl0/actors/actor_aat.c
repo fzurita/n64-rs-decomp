@@ -1,5 +1,12 @@
 /* Merged Pure-C TU: ovl0/actors/actor_aat (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_enums.h"
+
+typedef enum DishState {
+    DISH_IDLE  = 0,
+    DISH_ALIVE = 1,
+    DISH_DYING = 2
+} DishState;
 
 typedef struct {
     f32 x;
@@ -167,7 +174,7 @@ s32 RadarDish_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
     TurretData *data = arg0->data;
 
     switch (arg1) {
-    case 1: {
+    case MSG_CREATE: {
         SpawnCfg *cfg = (SpawnCfg *)arg2;
         f32 inv_r;
         data->cfg = cfg;
@@ -206,7 +213,7 @@ s32 RadarDish_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
         Sfx_AttachCraftGlows(data->fire_fx, data->model);
         return 1;
     }
-    case 2:
+    case MSG_DESTROY:
         if (data->snd_active == 1) {
             data->snd_active = 0;
             _sndRemoveEmitter(&data->snd_handle);
@@ -216,12 +223,12 @@ s32 RadarDish_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
         Sfx_FreeGlows(data->fire_fx, data->model);
         hob_inst_destroy(data->model);
         return 1;
-    case 3: {
+    case MSG_UPDATE: {
         f32 dt = *(f32 *)arg2;
         switch (data->state) {
-        case 0:
+        case DISH_IDLE:
             break;
-        case 1:
+        case DISH_ALIVE:
             if (g_ScriptByteTurret3 == 1) {
                 if (data->cfg->spin_mode != 0) {
                     data->yaw = float_fmod_wrap(data->yaw + data->spin_speed * (dt * 30.0f), 360.0f);
@@ -231,7 +238,7 @@ s32 RadarDish_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
                 }
             }
             break;
-        case 2: {
+        case DISH_DYING: {
             Vec3f center;
             Vec3f ppos;
             Vec3f pvel;
@@ -278,7 +285,7 @@ s32 RadarDish_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
         }
         return 1;
     }
-    case 4: {
+    case MSG_DRAW: {
         PartDef *pd;
         Mat3x4 *pm;
 
@@ -333,7 +340,7 @@ s32 RadarDish_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
         }
         return 1;
     }
-    case 5: {
+    case MSG_HIT: {
         HitArg *hit = (HitArg *)arg2;
         if (ai_get_hp(data->ai) > 0) {
             weapon_hit_fx_spawn(arg2);
@@ -365,7 +372,7 @@ s32 RadarDish_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
         }
         return 1;
     }
-    case 7:
+    case MSG_FORWARD_HIT:
         Ai_ForwardHit(arg0, arg2);
         return 1;
     }

@@ -1,5 +1,29 @@
 /* Merged Pure-C TU: main/engine/rs3d/camera_core (35 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_enums.h"
+
+typedef enum CameraType {
+    CAMTYPE_FIXED  = 0,
+    CAMTYPE_ATTACH = 1,
+    CAMTYPE_EULER  = 2,
+    CAMTYPE_CHASE  = 3,
+    CAM_HAND_OFF   = 4
+} CameraType;
+
+typedef enum CameraMode {
+    CAMMODE_FREE    = 0,
+    CAMMODE_CHASE_1 = 1,
+    CAMMODE_CHASE_2 = 2,
+    CAMMODE_COCKPIT = 3,
+    CAMMODE_ORBIT   = 4
+} CameraMode;
+
+typedef enum DeathCamKind {
+    DEATHCAM_FLYBY       = 0,
+    DEATHCAM_ORBIT_ZOOM  = 1,
+    DEATHCAM_ORBIT_FIXED = 2,
+    DEATHCAM_CHASE       = 3
+} DeathCamKind;
 
 typedef struct {
     f32 x;
@@ -603,11 +627,11 @@ void Camera_UpdateChase(CameraChase *arg0, f32 arg1) {
     oldPos = arg0->pos;
 
     switch (arg0->u.s.mode) {
-        case 0:
+        case CAMTYPE_FIXED:
             Mtx_FromPosEuler(&arg0->mtx, &arg0->pos, &arg0->euler);
             break;
 
-        case 2:
+        case CAMTYPE_EULER:
             v1 = arg0->offset;
             Mtx_FromPosEuler(&arg0->mtx, &arg0->pos, &arg0->euler);
             if (v1.x != 0.0f || v1.y != 0.0f || v1.z != 0.0f) {
@@ -618,7 +642,7 @@ void Camera_UpdateChase(CameraChase *arg0, f32 arg1) {
             }
             break;
 
-        case 1:
+        case CAMTYPE_ATTACH:
             if (arg0->u.s.flags & 0x200) {
                 mtx43_decompose_pos_euler(arg0->targetMtx, &arg0->pos, &arg0->euler);
                 arg0->euler.y = 0.0f;
@@ -644,7 +668,7 @@ void Camera_UpdateChase(CameraChase *arg0, f32 arg1) {
             }
             break;
 
-        case 3: {
+        case CAMTYPE_CHASE: {
             f32 dist;
             tmpMtx = *arg0->targetMtx;
             v1 = arg0->offset;
@@ -724,7 +748,7 @@ void Camera_UpdateChase(CameraChase *arg0, f32 arg1) {
             break;
         }
 
-        case 4:
+        case CAM_HAND_OFF:
             if (arg0->blendDelay > 0.0f) {
                 break;
             }
@@ -1030,8 +1054,8 @@ void Camera_Update(Viewport *mv, CameraView *cam, f32 dt) {
     }
 
     switch (cam->type) {
-    case 2:
-    case 3:
+    case CAMTYPE_EULER:
+    case CAMTYPE_CHASE:
         m = *cam->targetMtx;
         v1 = cam->targetOffset;
         hal_MtxTransformPoint(&m, &v1, &v2);
@@ -1152,7 +1176,7 @@ void Camera_Update(Viewport *mv, CameraView *cam, f32 dt) {
             mtx43_decompose_pos_euler(&cam->view, &cam->pos, cam->euler);
         }
         break;
-    case 1:
+    case CAMTYPE_ATTACH:
         if (cam->targetMtx != NULL) {
             m = *cam->targetMtx;
             v1 = cam->targetOffset;
@@ -1167,7 +1191,7 @@ void Camera_Update(Viewport *mv, CameraView *cam, f32 dt) {
             Mtx_SetEulerRot(&cam->view, cam->euler[0], cam->euler[1], cam->euler[2]);
         }
         break;
-    case 4:
+    case CAM_HAND_OFF:
         if (cam->blendDelay > 0.0f) {
             cam->view = cam->blendA->view;
         } else if (blendT >= 1.0f) {
@@ -1336,9 +1360,9 @@ void Camera_UpdateLook(Camera *arg0, f32 arg1) {
 
     if (g_LoopMode == 0) {
         switch (arg0->mode) {
-            case 1:
-            case 2:
-            case 3:
+            case CAMMODE_CHASE_1:
+            case CAMMODE_CHASE_2:
+            case CAMMODE_COCKPIT:
             if (g_PadStates[arg0->vp].buttons & g_CtrlBindings[arg0->vp].lookBtn) {
                 if (g_CtrlAxes[arg0->vp].x != 0.0f || g_CtrlAxes[arg0->vp].y != 0.0f) {
                     if (g_CtrlAxes[arg0->vp].x != 0.0f) {
@@ -1530,10 +1554,10 @@ void Camera_UpdateCraft(s32 arg0, f32 arg1, f32 arg2, void *arg3, f32 arg4, f32 
             Vec3f b;
 
             switch (cam->mode) {
-                case 2:
+                case CAMMODE_CHASE_2:
                     cam->restDist = arg2 / 5.0f;
                     break;
-                case 3:
+                case CAMMODE_COCKPIT:
                     cam->restDist = arg2;
                     break;
                 default:
@@ -1924,7 +1948,7 @@ void Camera_SetupForCraft(CameraDef *arg0, s32 arg1, void *arg2, f32 arg3, s32 a
         Vec_Scale(&cam->targetOffset, arg3, &arg0->targetOffset);
         Vec_Scale(&cam->lerpFrom, arg3, &arg0->targetOffset);
         switch (cam->type) {
-            case 1:
+            case CAMTYPE_ATTACH:
                 cam->follow = &g_Players[arg1].orient;
                 if (cam->mode != 3) {
                     cam->targetMtx = &g_Players[arg1].orient;
@@ -1943,8 +1967,8 @@ void Camera_SetupForCraft(CameraDef *arg0, s32 arg1, void *arg2, f32 arg3, s32 a
                 cam->view.pos.z = p.z;
                 cam->pos = p;
                 break;
-            case 2:
-            case 3:
+            case CAMTYPE_EULER:
+            case CAMTYPE_CHASE:
                 if (cam->mode == 2) {
                     cam->eulerSrc = &g_Players[arg1].eulerCopy;
                 }
@@ -1964,10 +1988,10 @@ void Camera_SetupForCraft(CameraDef *arg0, s32 arg1, void *arg2, f32 arg3, s32 a
                 break;
         }
         switch (g_Players[arg1].craftType) {
-            case 4:
+            case CRAFT_SPEEDER:
                 cam->rollRate = 0.065f;
                 break;
-            case 3:
+            case CRAFT_VWING:
                 cam->rollRate = 0.05f;
                 break;
             default:
@@ -2188,7 +2212,7 @@ void Camera_StartDeathView(CraftDeathArg *arg0) {
     dir.z = orient->m[2][2];
 
     switch (kind) {
-        case 0:
+        case DEATHCAM_FLYBY:
         default:
             cam->type = 2;
             cam->mode = 0;
@@ -2219,7 +2243,7 @@ void Camera_StartDeathView(CraftDeathArg *arg0) {
             cam->view.pos.z = p.z;
             camera_clamp_above_terrain(cam);
             break;
-        case 1:
+        case DEATHCAM_ORBIT_ZOOM:
             cam->type = 2;
             cam->mode = 4;
             cam->restDist = (f32)((fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 6.4f)) + 10.0) * 0.25);
@@ -2236,7 +2260,7 @@ void Camera_StartDeathView(CraftDeathArg *arg0) {
             cam->offset.z = 0.0f;
             cam->view = g_Viewports[arg0->player].cam->view;
             break;
-        case 2:
+        case DEATHCAM_ORBIT_FIXED:
             cam->type = 2;
             cam->mode = 4;
             cam->maxSpeed = 5.0f;
@@ -2256,7 +2280,7 @@ void Camera_StartDeathView(CraftDeathArg *arg0) {
             cam->offset.z = 0.0f;
             cam->view = g_Viewports[arg0->player].cam->view;
             break;
-        case 3:
+        case DEATHCAM_CHASE:
             cam->type = 3;
             cam->mode = 1;
             cam->maxSpeed = 6.0f;
@@ -2706,7 +2730,7 @@ void Camera_Respawn(s32 arg0, u8 *arg1) {
             ScriptObj *target = Actor_Find(nextName);
             u16 type = target->type;
             switch (type) {
-                case 2:
+                case ACTORTYPE_CHECKPOINT:
                     st->posX = target->x;
                     st->posY = target->y;
                     g_LoopEvents |= 0x80;
@@ -2719,11 +2743,11 @@ void Camera_Respawn(s32 arg0, u8 *arg1) {
                         } while (0);
                     }
                     return;
-                case 1:
+                case ACTORTYPE_START:
                     craft_contrail_stop_all(0);
                     Craft_PlaceAtStart(st, 0);
                     break;
-                case 38:
+                case ACTORTYPE_CUTSCENE_CAMERA:
                     cut_scene_camera_name = nextName;
                     g_LoopEvents |= 0x40;
                     return;

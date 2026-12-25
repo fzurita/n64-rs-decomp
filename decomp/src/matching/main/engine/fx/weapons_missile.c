@@ -1,6 +1,7 @@
 /* Merged Pure-C TU: main/engine/fx/weapons_missile (5 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "f5_fpu_intrinsics.h"
+#include "rs_enums.h"
 
 typedef struct {
     f32 x;
@@ -520,7 +521,7 @@ s32 missile_actor_handler(GameObj *obj, u16 msg, void *data) {
     ObjFrameBody aim;
 
     switch (msg) {
-    case 1: {
+    case MSG_CREATE: {
         ObjFrame *src;
         f32 ahead;
         u8 *colours;
@@ -584,12 +585,12 @@ s32 missile_actor_handler(GameObj *obj, u16 msg, void *data) {
         lp.flags = 0x100;
         v->lightId = actor_create((void *)DLight_Handler, &lp, 2, (u8)(obj->priority + 10));
         switch (v->type) {
-        case 10:
-        case 14:
+        case SHOT_MISSILE:
+        case SHOT_CLUSTER:
             colours = particle_colors + 0x140;
             actor_list_add(g_ObjListShotsA, obj);
             break;
-        case 13:
+        case SHOT_TORPEDO:
             colours = particle_colors + 0x180;
             actor_list_add(g_ObjListShotsA, obj);
             if (((ProjectileParams *)data)->ownerId == Player_GetObjId(0) && Player_GetCraftType(0) == 8) {
@@ -619,7 +620,7 @@ s32 missile_actor_handler(GameObj *obj, u16 msg, void *data) {
         v->trailId = ribbon_trail_spawn(obj->id, 0.03f, 0xC, &offset, colours, 0, 1);
         return 1;
     }
-    case 2:
+    case MSG_DESTROY:
         if (v->lightId != 0xFFFF) {
             actor_destroy(v->lightId);
         }
@@ -636,7 +637,7 @@ s32 missile_actor_handler(GameObj *obj, u16 msg, void *data) {
         }
         hob_inst_destroy(v->inst);
         return 1;
-    case 3: {
+    case MSG_UPDATE: {
         f32 dt = *(f32 *)data;
         f32 h;
         f32 d, distSq;
@@ -743,17 +744,17 @@ explode:
         }
         return 1;
     }
-    case 4:
+    case MSG_DRAW:
         pose_to_mtx34_vec_scale(v->inst->mtx, &v->body.frame, &v->scale);
         Model_Draw(*(void **)data, v->inst, &v->body.frame, 1.0f);
         if (v->soundOn != 0) {
             sndUpdateEmitter(&v->emitter, &v->body.frame.pos, &v->body.vel, 0x28);
         }
         return 1;
-    case 10: {
+    case MSG_MODIFY_SHOT: {
         MissileModifyMsg *mc = (MissileModifyMsg *)data;
         switch (mc->kind) {
-        case 0:
+        case SHOTMOD_TARGET:
             if (v->type == 14) {
                 v->passTarget = 1;
             } else if (mc->targetId != 0xFFFF && (v->targetList != 0xFFFF || (v->targetList = actor_list_alloc_node(obj)) != 0xFFFF)) {
@@ -783,9 +784,9 @@ explode:
                 }
             }
             break;
-        case 3:
+        case SHOTMOD_MAX_SPEED:
             v->maxSpeed = mc->value;
-        case 1: {
+        case SHOTMOD_DAMAGE: {
             f32 dmg = (f32)v->damage * mc->value;
             if (dmg > 65535.0f) {
                 dmg = 65535.0f;
@@ -793,16 +794,16 @@ explode:
             v->damage = (u16)(u32)dmg;
             break;
         }
-        case 4:
+        case SHOTMOD_HOME_DELAY:
             v->homeDelay = mc->value;
             break;
-        case 5:
+        case SHOTMOD_CLUSTER_PART:
             v->isClusterPart = 1;
             break;
         }
         return 1;
     }
-    case 5:
+    case MSG_HIT:
         if (v->type == 11) {
             ObjHitMsg *hitMsg = (ObjHitMsg *)data;
             if (hitMsg->pos != NULL) {
@@ -817,17 +818,17 @@ delete_self:
             return 1;
         }
         return 1;
-    case 11: {
+    case MSG_QUERY: {
         u16 *reply = (u16 *)data;
         switch (v->type) {
-        case 10:
-        case 11:
+        case SHOT_MISSILE:
+        case SHOT_AI_MISSILE:
             reply[1] = 0x1002;
             break;
-        case 13:
+        case SHOT_TORPEDO:
             reply[1] = 0x1003;
             break;
-        case 14:
+        case SHOT_CLUSTER:
             reply[1] = 0x1004;
             break;
         }

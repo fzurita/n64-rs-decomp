@@ -1,6 +1,21 @@
 /* @rodata_base_mod8 4 */
 /* Merged Pure-C TU: ovl0/hud/hud_target_2 (1 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_enums.h"
+
+typedef enum CollideKind {
+    COLLIDE_OBJECT = 0,
+    COLLIDE_GROUND = 1
+} CollideKind;
+
+typedef enum CollideProbe {
+    PROBE_CENTER = 0,
+    PROBE_TOP    = 1,
+    PROBE_BOTTOM = 2,
+    PROBE_LEFT   = 3,
+    PROBE_RIGHT  = 4,
+    PROBE_FRONT  = 5
+} CollideProbe;
 
 typedef struct {
     f32 x;
@@ -177,11 +192,11 @@ retry:
 
                 if (g_ViewCamera->mode == 3) {
                     switch (cv->craftType) {
-                    case 0:
+                    case CRAFT_XWING:
                         ofs.x = ofs.z = 0.0f;
                         ofs.y = -8.2f;
                         break;
-                    case 3:
+                    case CRAFT_VWING:
                         ofs.x = ofs.z = 0.0f;
                         ofs.y = -1.0f;
                         break;
@@ -232,22 +247,22 @@ retry:
                 }
 
                 switch (hits[best].point) {
-                case 3:
+                case PROBE_LEFT:
                     rot_matrix_angle_fill_b(&rot, dt * 120.0f);
                     *yaw -= dt * 120.0f;
                     if (cv->yawRate > 0.0f) {
                         cv->yawRate = 0.0f;
                     }
                     break;
-                case 4:
+                case PROBE_RIGHT:
                     rot_matrix_angle_fill_b(&rot, dt * -120.0f);
                     *yaw += dt * 120.0f;
                     if (cv->yawRate < 0.0f) {
                         cv->yawRate = 0.0f;
                     }
                     break;
-                case 1:
-                    if (hits[best].kind == 1) {
+                case PROBE_TOP:
+                    if (hits[best].kind == COLLIDE_GROUND) {
                         goto groundBump;
                     }
                     sincos_rotate_buffer_apply(&rot, dt * -180.0f);
@@ -256,8 +271,8 @@ retry:
                         cv->pitchRate = 0.0f;
                     }
                     break;
-                case 2:
-                    if (hits[best].kind == 1) {
+                case PROBE_BOTTOM:
+                    if (hits[best].kind == COLLIDE_GROUND) {
                         goto groundBump;
                     }
                     sincos_rotate_buffer_apply(&rot, dt * 180.0f);
@@ -266,18 +281,18 @@ retry:
                         cv->pitchRate = 0.0f;
                     }
                     break;
-                case 0:
-                case 5:
+                case PROBE_CENTER:
+                case PROBE_FRONT:
                     upAngle = math_scalar_util(three_component_dot_product(&cv->body.up, &hits[best].info.normal)) * 57.2957763671875f;
                     fwdAngle = math_acos_via_asin_complement(three_component_dot_product(&cv->body.fwd, &hits[best].info.normal)) * 57.2957763671875f;
                     if (fabs((f64)upAngle) < 15.0) {
                         if (fwdAngle < 90.0f) {
                             switch (hits[best].kind) {
-                            case 0:
+                            case COLLIDE_OBJECT:
                                 if (hits[best].info.impact < 0.7f) {
                                     goto steep;
                                 }
-                            case 1:
+                            case COLLIDE_GROUND:
                                 result = 2;
                                 cv->body.pos = hits[best].info.pos;
                                 cv->speed = cv->body.vel.x = cv->body.vel.y = cv->body.vel.z = 0.0f;

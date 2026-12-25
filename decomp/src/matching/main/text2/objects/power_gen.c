@@ -1,5 +1,11 @@
 /* Merged Pure-C TU: main/engine/game/water_spray_fx_3 (3 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_enums.h"
+
+typedef enum PowerGenState {
+    PGEN_INTACT     = 0,
+    PGEN_COLLAPSING = 1
+} PowerGenState;
 
 typedef struct {
     f32 x;
@@ -238,7 +244,7 @@ s32 PowerGen_Handler(GameObj *obj, u16 msg, void *data) {
 
     PowerGenVars *pgen = obj->data;
     switch (msg) {
-    case 1: {
+    case MSG_CREATE: {
         PowerGenActor *a = (PowerGenActor *)data;
         f32 inv;
         u8 name[12];
@@ -335,7 +341,7 @@ s32 PowerGen_Handler(GameObj *obj, u16 msg, void *data) {
         Sfx_AttachCraftGlows(&pgen->glowsType, pgen->inst);
         break;
     }
-    case 2:
+    case MSG_DESTROY:
         if (pgen->humOn == 1) {
             pgen->humOn = 0;
             _sndRemoveEmitter(pgen->hum);
@@ -347,18 +353,18 @@ s32 PowerGen_Handler(GameObj *obj, u16 msg, void *data) {
         Sfx_FreeGlows(&pgen->glowsType, pgen->inst);
         hob_inst_destroy(pgen->inst);
         break;
-    case 3: {
+    case MSG_UPDATE: {
         f32 dt = *(f32 *)data;
         f32 rot;
         Sfx_UpdateLevelStrikes();
         switch (pgen->state) {
-        case 0:
+        case PGEN_INTACT:
             rot = pgen->actor->spinSpeed * dt * 30.0f;
             pgen->bottomAngle = float_fmod_wrap(pgen->bottomAngle + rot, 360.0f);
             pgen->middleAngle = float_fmod_wrap(pgen->middleAngle - rot, 360.0f);
             pgen->plateAngle = float_fmod_wrap(pgen->plateAngle + 2.0f * rot, 360.0f);
             break;
-        case 1:
+        case PGEN_COLLAPSING:
             pgen->liftTime += dt / 1.5f;
             if (pgen->liftTime > 1.0f) {
                 pgen->liftTime = 1.0f;
@@ -397,7 +403,7 @@ s32 PowerGen_Handler(GameObj *obj, u16 msg, void *data) {
         }
         break;
     }
-    case 4: {
+    case MSG_DRAW: {
         DrawMsg *args = (DrawMsg *)data;
         Mat34 *m;
         NodeInfo *info;
@@ -452,7 +458,7 @@ s32 PowerGen_Handler(GameObj *obj, u16 msg, void *data) {
         }
         break;
     }
-    case 5: {
+    case MSG_HIT: {
         HitMsg *hit = (HitMsg *)data;
         s32 i;
         u8 alive;
@@ -538,7 +544,7 @@ s32 PowerGen_Handler(GameObj *obj, u16 msg, void *data) {
         }
         break;
     }
-    case 15: {
+    case MSG_PIECE_LANDED: {
         LandedMsg *landed = (LandedMsg *)data;
         s32 i;
         for (i = 0; i < 2; i++) {
@@ -551,7 +557,7 @@ s32 PowerGen_Handler(GameObj *obj, u16 msg, void *data) {
         }
         break;
     }
-    case 7:
+    case MSG_FORWARD_HIT:
         if (g_InFrontend == 0) {
             Ai_ForwardHit(obj, data);
         }

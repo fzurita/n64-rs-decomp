@@ -1,5 +1,23 @@
 /* Merged Pure-C TU: ovl0/actors/actor_bdroid (10 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_enums.h"
+
+enum ConvoyKind {
+    CONVOY_REBEL_TRANSPORT = 0,
+    CONVOY_CARGO           = 1,
+    CONVOY_REBEL_COMBAT    = 2
+};
+
+enum ConvoyGunSlot {
+    CONVOY_GUN_PRIMARY   = 0,
+    CONVOY_GUN_SECONDARY = 1
+};
+
+enum ConvoyState {
+    CONVOY_STATE_INIT  = 0,
+    CONVOY_STATE_ALIVE = 1,
+    CONVOY_STATE_DYING = 2
+};
 
 typedef struct {
     u8 pad0[0x6C];
@@ -446,13 +464,13 @@ void Convoy_OnAiReset(GameObj *arg0) {
     ai_target_cone_init(s->ai, dcfg->fB8, dcfg->fBC, dcfg->fC4, dcfg->fC8);
 
     switch (s->type) {
-        case 0:
+        case CONVOY_REBEL_TRANSPORT:
             ai_set_weapon_slot(s->ai, cfg->fCC, cfg->fD0, cfg->fD4, cfg->fD8, Convoy_AimGun_A, 0, g_ConvoyGuns[s->type].range, 15.0f, 0.0f);
             break;
-        case 1:
+        case CONVOY_CARGO:
             ai_set_weapon_slot(s->ai, cfg->fCC, cfg->fD0, cfg->fD4, cfg->fD8, Convoy_AimGun_B, 0, g_ConvoyGuns[s->type].range, 15.0f, 0.0f);
             break;
-        case 2:
+        case CONVOY_REBEL_COMBAT:
             ai_set_weapon_slot(s->ai, cfg->fCC, cfg->fD0, cfg->fD4, cfg->fD8, Convoy_AimGun_D, 0, g_ConvoyGuns[s->type].range, 15.0f, 0.0f);
             ai_set_weapon_slot(s->ai, cfg->fCC, cfg->fD0, cfg->fD4, cfg->fD8, Convoy_AimGun_C, 1, g_convoy_gun_c_range, 15.0f, 0.0f);
             break;
@@ -574,10 +592,10 @@ void Convoy_UpdateFollowLeader(TurretObj *arg0, f32 arg1) {
             hal_MtxTransformPoint(&rot, &saved.up, &arg0->frame.up);
             if (ai_is_target_in_alt_cone(arg0->ai) == 1) {
                 switch (i) {
-                    case 0:
+                    case CONVOY_GUN_PRIMARY:
                         ai_update_weapon(arg0->ai, arg1, 0.0f, 0);
                         break;
-                    case 1:
+                    case CONVOY_GUN_SECONDARY:
                         ai_update_weapon(arg0->ai, arg1, 0.0f, 1);
                         break;
                 }
@@ -614,13 +632,13 @@ static __inline__ void start_turret_snd(ConvoyMoveVars *arg0) {
         snd->snd_active = 1;
         snd->snd_id = 0x2000;
         switch (arg0->kind) {
-        case 0:
+        case CONVOY_REBEL_TRANSPORT:
             do { sndAddEmitterEx(snd, arg0, &arg0->vel, 8.0f, 0.1f, 7, 0x4A, 1, 0x7F, 0x28); } while (0);
             break;
-        case 1:
+        case CONVOY_CARGO:
             sndAddEmitterEx(snd, arg0, &arg0->vel, 8.0f, 0.1f, 7, 0x4A, 1, 0x7F, 0x28);
             break;
-        case 2:
+        case CONVOY_REBEL_COMBAT:
             sndAddEmitterEx(snd, arg0, &arg0->vel, 8.0f, 0.1f, 7, 0x4A, 1, 0x7F, 0x28);
             break;
         }
@@ -869,7 +887,7 @@ s32 Convoy_Handler(ConvoyGameObj *obj, u16 msg, void *data) {
     ConvoyVars *convoy = obj->data;
 
     switch (msg) {
-        case 1: {
+        case MSG_CREATE: {
             CraftActor *a = (CraftActor *)data;
             const char *modelName = NULL;
             ConvoyAi *block;
@@ -880,15 +898,15 @@ s32 Convoy_Handler(ConvoyGameObj *obj, u16 msg, void *data) {
 
             convoy->actor = a;
             switch (a->baseType) {
-                case 0x2B:
+                case ACTORTYPE_REBEL_TRANSPORT:
                     convoy->kind = 0;
                     modelName = "reb_transport";
                     break;
-                case 0x2D:
+                case ACTORTYPE_CARGO:
                     convoy->kind = 1;
                     modelName = "cargo_v01";
                     break;
-                case 0x2E:
+                case ACTORTYPE_REBEL_COMBAT:
                     convoy->kind = 2;
                     modelName = "r_combat";
                     break;
@@ -947,13 +965,13 @@ s32 Convoy_Handler(ConvoyGameObj *obj, u16 msg, void *data) {
                 convoy->engineOn = 1;
                 convoy->enginePitch = 0x2000;
                 switch (convoy->kind) {
-                    case 0:
+                    case CONVOY_REBEL_TRANSPORT:
                         sndAddEmitterEx(convoy->engine, convoy, &convoy->vel, 5.0f, 0.4f, 0xF, 0x4B, 1, 0x50, 0);
                         break;
-                    case 1:
+                    case CONVOY_CARGO:
                         sndAddEmitterEx(convoy->engine, convoy, &convoy->vel, 5.0f, 0.1f, 0xF, 0x4B, 1, 0x50, 0);
                         break;
-                    case 2:
+                    case CONVOY_REBEL_COMBAT:
                         sndAddEmitterEx(convoy->engine, convoy, &convoy->vel, 8.0f, 0.6f, 0xF, 0x4B, 1, 0x78, 0);
                         break;
                     default:
@@ -969,7 +987,7 @@ s32 Convoy_Handler(ConvoyGameObj *obj, u16 msg, void *data) {
             Sfx_AttachCraftGlows(&block->glowsType, convoy->inst);
             break;
         }
-        case 2: {
+        case MSG_DESTROY: {
             ConvoyAi *block = convoy->ai->vars;
             if (block->turnSoundOn == 1) {
                 block->turnSoundOn = 0;
@@ -988,7 +1006,7 @@ s32 Convoy_Handler(ConvoyGameObj *obj, u16 msg, void *data) {
             hob_inst_destroy(convoy->inst);
             break;
         }
-        case 3: {
+        case MSG_UPDATE: {
             f32 dt = *(f32 *)data;
             ConvoyAi *block = convoy->ai->vars;
             s32 i;
@@ -1009,9 +1027,9 @@ s32 Convoy_Handler(ConvoyGameObj *obj, u16 msg, void *data) {
                 }
             }
             switch (convoy->state) {
-                case 0:
+                case CONVOY_STATE_INIT:
                     convoy->state = 1;
-                case 1:
+                case CONVOY_STATE_ALIVE:
                     L3d_CheckZone(convoy, dt, convoy->actor->zones);
                     AiMove_Update(convoy->ai, dt);
                     Convoy_UpdateSpin(convoy, dt);
@@ -1020,7 +1038,7 @@ s32 Convoy_Handler(ConvoyGameObj *obj, u16 msg, void *data) {
                     Convoy_UpdateMove(convoy, dt);
                     Convoy_UpdateFollowLeader(convoy, dt);
                     break;
-                case 2: {
+                case CONVOY_STATE_DYING: {
                     Vec3 pos;
                     Vec3 vel;
                     ObjBody sw;
@@ -1028,8 +1046,8 @@ s32 Convoy_Handler(ConvoyGameObj *obj, u16 msg, void *data) {
 
                     Convoy_UpdateDrawFrames(convoy, dt);
                     switch (convoy->kind) {
-                        case 0:
-                        case 1: {
+                        case CONVOY_REBEL_TRANSPORT:
+                        case CONVOY_CARGO: {
                             s32 pieces = (Rand_Next() & 1) + 2;
 
                             for (j = 0; j < pieces; j++) {
@@ -1079,13 +1097,13 @@ s32 Convoy_Handler(ConvoyGameObj *obj, u16 msg, void *data) {
                     }
                     ion_spark_spawn(convoy, convoy->radius * 5.0f);
                     switch (convoy->kind) {
-                        case 0:
+                        case CONVOY_REBEL_TRANSPORT:
                             sndAddEmitter(0, convoy, &convoy->vel, 24.0f, 0.5f, 0, 0x20, 0x7D, 0x50);
                             break;
-                        case 1:
+                        case CONVOY_CARGO:
                             sndAddEmitter(0, convoy, &convoy->vel, 24.0f, 0.5f, 0, 0x20, 0x7D, 0x50);
                             break;
-                        case 2:
+                        case CONVOY_REBEL_COMBAT:
                             sndAddEmitter(0, convoy, &convoy->vel, 24.0f, 0.5f, 0, 0x21, 0x7D, 0x50);
                             break;
                         default:
@@ -1112,7 +1130,7 @@ s32 Convoy_Handler(ConvoyGameObj *obj, u16 msg, void *data) {
             }
             break;
         }
-        case 4: {
+        case MSG_DRAW: {
             DrawMsgArgs *args = (DrawMsgArgs *)data;
             ConvoyAi *block = convoy->ai->vars;
 
@@ -1130,18 +1148,18 @@ s32 Convoy_Handler(ConvoyGameObj *obj, u16 msg, void *data) {
             }
             break;
         }
-        case 5: {
+        case MSG_HIT: {
             HitMsg *hit = (HitMsg *)data;
             if (ai_get_hp(convoy->ai) > 0) {
                 weapon_hit_fx_spawn(data);
                 switch (convoy->kind) {
-                    case 0:
+                    case CONVOY_REBEL_TRANSPORT:
                         sndAddEmitter(0, convoy, &convoy->vel, 20.0f, 0.5f, 0, 0x29, 0x78, 0x50);
                         break;
-                    case 1:
+                    case CONVOY_CARGO:
                         sndAddEmitter(0, convoy, &convoy->vel, 20.0f, 0.5f, 0, 0x29, 0x78, 0x50);
                         break;
-                    case 2:
+                    case CONVOY_REBEL_COMBAT:
                         sndAddEmitter(0, convoy, &convoy->vel, 20.0f, 0.5f, 0, 0x29, 0x78, 0x50);
                         break;
                     default:
@@ -1183,17 +1201,17 @@ s32 Convoy_Handler(ConvoyGameObj *obj, u16 msg, void *data) {
             }
             break;
         }
-        case 9: {
+        case MSG_NOTE: {
             NoteMsg *note = (NoteMsg *)data;
             AiRec *ai = convoy->ai;
             switch (note->kind) {
-                case 1:
+                case NOTE_PATH_WAIT:
                     ai_path_set_trail_params(convoy->ai, note->param.waitTime, note->waitFlag, note->waitFlagValue, note->waitCounter, note->waitCount);
                     break;
-                case 2:
-                case 3:
+                case NOTE_CLIP_SPEED:
+                case NOTE_WALK:
                     break;
-                case 8:
+                case NOTE_SIDE:
                     if (ai_get_hp(ai) > 0) {
                         actor_list_remove(convoy->targetNode, obj);
                         convoy->targetNode = actor_list_add(g_ObjListIds[note->param.side == 1 ? 0x17 : 0x16], obj);
@@ -1213,7 +1231,7 @@ s32 Convoy_Handler(ConvoyGameObj *obj, u16 msg, void *data) {
             }
             break;
         }
-        case 7:
+        case MSG_FORWARD_HIT:
             Ai_ForwardHit(obj, data);
             break;
         default:

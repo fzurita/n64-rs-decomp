@@ -769,10 +769,10 @@ void Font_Layout(u16 font_id, FontLayoutLayer *l, u32 max_len, u8 *text, s16 x, 
         u8 c = *text++;
 
         switch (c) {
-        case 0x20:
+        case ' ':
             curX += f->glyphWidth + f->letterSpacing + f->spaceExtra;
             break;
-        case 9:
+        case '\t':
             if (f->tabStops != NULL) {
                 curX = f->tabStops[tab];
                 if ((s32)tab < f->numTabStops - 1) {
@@ -780,17 +780,17 @@ void Font_Layout(u16 font_id, FontLayoutLayer *l, u32 max_len, u8 *text, s16 x, 
                 }
             }
             break;
-        case 0x7E:
+        case '~':
             lineY += 1;
             curX = Font_GetLineOffset(lineY);
             tab = 0;
             break;
-        case 10:
+        case '\n':
             lineY += f->glyphHeight + f->lineSpacing;
             curX = Font_GetLineOffset(lineY);
             tab = 0;
             break;
-        case 0:
+        case '\0':
             goto done;
         default:
             if (c >= 0x20) {

@@ -1,5 +1,21 @@
 /* Merged Pure-C TU: main/text2/objects/worldobjects (8 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_enums.h"
+
+enum {
+    ACTORTYPE_RESERVED = 0x45
+};
+
+typedef enum WingmanKind {
+    WINGMAN_X       = 0,
+    WINGMAN_Y       = 1,
+    WINGMAN_A       = 2,
+    WINGMAN_V       = 3,
+    WINGMAN_SPEEDER = 4,
+    WINGMAN_FALCON  = 5,
+    WINGMAN_TIE     = 6,
+    WINGMAN_T16     = 7
+} WingmanKind;
 
 typedef struct {
     u16 baseType;
@@ -146,134 +162,134 @@ s32 Actor_LoadModels(void) {
         }
         g_ActorModelLoaded[type] = 1;
         switch (type) {
-        case 0x0C:
+        case ACTORTYPE_TIE_FIGHTER:
             prefix = "imp_stuff/";
             name = "tiefighter";
             break;
-        case 0x12:
+        case ACTORTYPE_TIE_INTERCEPTOR:
             prefix = "imp_stuff/";
             name = "tieinter";
             break;
-        case 0x13:
+        case ACTORTYPE_TIE_BOMBER:
             Shadow_LoadMaterial(0xD);
             prefix = "imp_stuff/";
             name = "tiebomber";
             break;
-        case 0x29:
+        case ACTORTYPE_TIE_D:
             prefix = "imp_stuff/";
             name = g_GameInfo.hiRes ? "tie_d" : "tie_dl";
             break;
-        case 0x0D:
+        case ACTORTYPE_GUN_TURRET:
             prefix = "imp_stuff/";
             name = level_config_get_flag(4) ? "gun_turretl" : "gun_turret";
             break;
-        case 0x0E:
+        case ACTORTYPE_PROBE_DROID:
             prefix = "imp_stuff/";
             name = "prbdroid";
             break;
-        case 0x1E:
+        case ACTORTYPE_MISSILE_TURRET:
             prefix = "imp_stuff/";
             name = level_config_get_flag(4) ? "mis_turret" : "mis_turretl";
             break;
-        case 0x14:
+        case ACTORTYPE_DESTROYABLE:
             prefix = "gnrc_stuff/";
             name = "destbuild";
             break;
-        case 0x2A:
+        case ACTORTYPE_RADAR_DISH:
             prefix = "gnrc_stuff/";
             name = "radardish";
             break;
-        case 0x24:
+        case ACTORTYPE_SHUTTLE:
             prefix = "imp_stuff/";
             name = "shuttle";
             break;
-        case 0x25:
+        case ACTORTYPE_TANK_DROID:
             prefix = "imp_stuff/";
             name = "tankdroid";
             break;
-        case 0x2B:
+        case ACTORTYPE_REBEL_TRANSPORT:
             prefix = "reb_stuff/";
             name = "r_transp";
             break;
-        case 0x2D:
+        case ACTORTYPE_CARGO:
             prefix = "imp_stuff/";
             name = "cargo01";
             break;
-        case 0x3E:
+        case ACTORTYPE_ASSAULT_BOAT:
             prefix = "imp_stuff/";
             name = "assboat";
             break;
-        case 0x40:
+        case ACTORTYPE_SKIMMER:
             prefix = "imp_stuff/";
             name = "wskimmer";
             break;
-        case 0x2E:
+        case ACTORTYPE_REBEL_COMBAT:
             prefix = "reb_stuff/";
             name = "r_combat";
             break;
-        case 0x32:
+        case ACTORTYPE_SHIELD:
             prefix = "gnrc_stuff/";
             name = g_TrigGrid->actors[n]->modelH ? "shield_h" : "shield";
             whole = 0;
             break;
-        case 0x37:
+        case ACTORTYPE_DEVASTATOR:
             hob_model_load("imp_stuff/wrld_dvfx", tint, 0, 0);
             prefix = "imp_stuff/";
             name = "wrld_dvstr";
             break;
-        case 0x3B:
+        case ACTORTYPE_STORMTROOPER:
             prefix = "imp_stuff/";
             name = "trooper";
             break;
-        case 0x50:
+        case ACTORTYPE_BLACK_TROOPER:
             prefix = "imp_stuff/";
             name = "bsoldier";
             break;
-        case 0x3C:
+        case ACTORTYPE_REBEL_PILOT:
             prefix = "reb_stuff/";
             name = "r_pilot";
             break;
-        case 0x3D:
+        case ACTORTYPE_CIVILIAN:
             prefix = "gnrc_stuff/";
             name = "civilian";
             break;
-        case 0x41:
+        case ACTORTYPE_REBEL_TURRET:
             prefix = "reb_stuff/";
             name = "r_turret";
             break;
-        case 0x42:
+        case ACTORTYPE_TWIN_TURRET:
             prefix = "imp_stuff/";
             name = "tal_turret";
             break;
-        case 0x43:
+        case ACTORTYPE_CLOUD_CAR:
             prefix = "gnrc_stuff/";
             name = "cloudcar";
             break;
-        case 0x44:
+        case ACTORTYPE_LANDING_PLATFORM:
             hob_model_load(level_config_get_flag(3) ? "imp_stuff/lplatformlo" : "imp_stuff/lplatform", tint, 1, 0x10000);
             continue;
-        case 0x4A:
+        case ACTORTYPE_POWER_GENERATOR:
             prefix = "imp_stuff/";
             name = "pwrgen";
             break;
-        case 0x4C:
+        case ACTORTYPE_TECH_ITEM:
             prefix = "gnrc_stuff/";
             name = "powerup";
             whole = 0;
             break;
-        case 0x4D:
+        case ACTORTYPE_RAPTOR:
             prefix = "imp_stuff/";
             name = "raptor";
             break;
-        case 0x2C:
+        case ACTORTYPE_HEAVY_SHUTTLE:
             prefix = "imp_stuff/";
             name = "hvyshut";
             break;
-        case 0x48:
+        case ACTORTYPE_BOSS_SHUTTLE:
             prefix = "imp_stuff/";
             name = "bosshut";
             break;
-        case 0x0F:
+        case ACTORTYPE_ATAT:
             prefix = "imp_stuff/";
             name = g_GameInfo.hiRes ? "atat" : "atat_lo";
             if (g_CurrentLevelId == 6) {
@@ -282,7 +298,7 @@ s32 Actor_LoadModels(void) {
             AnimSystem_Load("imp_stuff/atat_walk");
             AnimSystem_Load("imp_stuff/atat_die");
             break;
-        case 0x1F:
+        case ACTORTYPE_ATST:
             prefix = "imp_stuff/";
             name = level_config_get_flag(1) ? "atst_hi" : "atst";
             if (g_CurrentLevelId == 6) {
@@ -292,20 +308,20 @@ s32 Actor_LoadModels(void) {
             AnimSystem_Load("imp_stuff/atst_start");
             AnimSystem_Load("imp_stuff/atst_stop");
             break;
-        case 0x47:
+        case ACTORTYPE_ATPT:
             prefix = "reb_stuff/";
             name = g_GameInfo.hiRes ? "atpt_i_hi" : "atpt_i";
             AnimSystem_Load("reb_stuff/atpt_walk");
             AnimSystem_Load("reb_stuff/atpt_start");
             AnimSystem_Load("reb_stuff/atpt_stop");
             break;
-        case 0x28:
+        case ACTORTYPE_MEGA_TURRET:
             prefix = "imp_stuff/";
             switch (g_CurrentLevelId) {
-            case 4:
+            case LEVEL_GERRARD_V:
                 name = "g5turret";
                 break;
-            case 0x11:
+            case LEVEL_BONUS_2:
                 name = "dsturret";
                 break;
             default:
@@ -313,63 +329,63 @@ s32 Actor_LoadModels(void) {
                 break;
             }
             break;
-        case 0x2F:
-        case 0x30:
-        case 0x31:
-            g_ActorModelLoaded[0x2F] = g_ActorModelLoaded[0x30] = g_ActorModelLoaded[0x31] = 1;
+        case ACTORTYPE_TRAIN_ENGINE:
+        case ACTORTYPE_TRAIN_DEFENSE:
+        case ACTORTYPE_TRAIN_CONTAINER:
+            g_ActorModelLoaded[ACTORTYPE_TRAIN_ENGINE] = g_ActorModelLoaded[ACTORTYPE_TRAIN_DEFENSE] = g_ActorModelLoaded[ACTORTYPE_TRAIN_CONTAINER] = 1;
             prefix = "imp_stuff/";
             name = "train";
             break;
-        case 0x33:
+        case ACTORTYPE_TRAIN_PILLAR:
             prefix = "imp_stuff/";
             name = "train_pil";
             break;
-        case 0x34:
-        case 0x35:
-            g_ActorModelLoaded[0x34] = g_ActorModelLoaded[0x35] = 1;
+        case ACTORTYPE_REBEL_TRAIN_ENGINE:
+        case ACTORTYPE_REBEL_TRAIN_CARGO:
+            g_ActorModelLoaded[ACTORTYPE_REBEL_TRAIN_ENGINE] = g_ActorModelLoaded[ACTORTYPE_REBEL_TRAIN_CARGO] = 1;
             prefix = "reb_stuff/";
             name = "r_train";
             break;
-        case 0x36:
+        case ACTORTYPE_REBEL_TRAIN_PILLAR:
             prefix = "reb_stuff/";
             name = "r_tr_pil";
             break;
-        case 0x45:
+        case ACTORTYPE_RESERVED:
             break;
-        case 0x27: {
+        case ACTORTYPE_WINGMAN: {
             s32 craft;
             g_ActorModelLoaded[type] = 0;
             switch (g_TrigGrid->actors[n]->wingmanKind) {
-            case 0:
+            case WINGMAN_X:
             default:
                 name = "wmxwng";
                 craft = 2;
                 break;
-            case 1:
+            case WINGMAN_Y:
                 name = "wmywng";
                 craft = 3;
                 break;
-            case 2:
+            case WINGMAN_A:
                 name = "wmawng";
                 craft = 0;
                 break;
-            case 3:
+            case WINGMAN_V:
                 name = "wmvwng";
                 craft = 1;
                 break;
-            case 4:
+            case WINGMAN_SPEEDER:
                 name = "wmspdr";
                 craft = 4;
                 break;
-            case 5:
+            case WINGMAN_FALCON:
                 name = "wmfalc";
                 craft = 5;
                 break;
-            case 6:
+            case WINGMAN_TIE:
                 name = "tie";
                 craft = 7;
                 break;
-            case 7:
+            case WINGMAN_T16:
                 name = "t16";
                 craft = 6;
                 break;
@@ -396,12 +412,12 @@ s32 Actor_LoadModels(void) {
     }
 
     switch (g_CurrentLevelId) {
-    case 5:
-    case 6:
-    case 9:
-    case 11:
-    case 13:
-    case 14:
+    case LEVEL_JADE_MOON:
+    case LEVEL_CONSTRUCTION_YARDS:
+    case LEVEL_KESSEL_2:
+    case LEVEL_FEST:
+    case LEVEL_SULLUST:
+    case LEVEL_MOFF_SEERDON:
         hob_model_load("gnrc_stuff/lamps", tint, 1, 0x10000);
         break;
     default:
@@ -478,106 +494,106 @@ u16 Actor_Spawn(ActorVars *vars) {
     f32 dt;
 
     switch (vars->type) {
-        case 0x14:
+        case ACTORTYPE_DESTROYABLE:
             id = actor_create(Destroyable_Handler, vars, (((3 - vars->side) << 6) | 1) & 0xFFC1, 0x28);
             break;
-        case 0x0C:
-        case 0x12:
-        case 0x13:
-        case 0x29:
-        case 0x43:
+        case ACTORTYPE_TIE_FIGHTER:
+        case ACTORTYPE_TIE_INTERCEPTOR:
+        case ACTORTYPE_TIE_BOMBER:
+        case ACTORTYPE_TIE_D:
+        case ACTORTYPE_CLOUD_CAR:
             id = actor_create(ovl0_TieFighter_Handler_ref, vars, 2, 0x55);
             break;
-        case 0x0D:
-        case 0x1E:
-        case 0x28:
-        case 0x41:
-        case 0x42:
+        case ACTORTYPE_GUN_TURRET:
+        case ACTORTYPE_MISSILE_TURRET:
+        case ACTORTYPE_MEGA_TURRET:
+        case ACTORTYPE_REBEL_TURRET:
+        case ACTORTYPE_TWIN_TURRET:
             id = actor_create(ovl0_Turret_Handler_ref, vars, 2, 0x50);
             break;
-        case 0x0E:
+        case ACTORTYPE_PROBE_DROID:
             id = actor_create(ovl0_ProbeDroid_Handler_ref, vars, 4, 0x55);
             break;
-        case 0x0F:
+        case ACTORTYPE_ATAT:
             id = actor_create(ovl0_Atat_Handler_ref, vars, 2, 0x55);
             break;
-        case 0x1F:
+        case ACTORTYPE_ATST:
             id = actor_create(ovl0_Atst_Handler_ref, vars, 2, 0x55);
             break;
-        case 0x47:
+        case ACTORTYPE_ATPT:
             id = actor_create(ovl0_Atpt_Handler_ref, vars, 2, 0x55);
             break;
-        case 0x21:
+        case ACTORTYPE_YACHT:
             id = actor_create(ovl0_Yacht_Handler_ref, vars, 4, 0x55);
             break;
-        case 0x24:
-        case 0x2C:
-        case 0x48:
-        case 0x4D:
+        case ACTORTYPE_SHUTTLE:
+        case ACTORTYPE_HEAVY_SHUTTLE:
+        case ACTORTYPE_BOSS_SHUTTLE:
+        case ACTORTYPE_RAPTOR:
             id = actor_create(ovl0_Shuttle_Handler_ref, vars, 2, 0x55);
             break;
-        case 0x25:
+        case ACTORTYPE_TANK_DROID:
             id = actor_create(ovl0_TankDroid_Handler_ref, vars, 2, 0x55);
             break;
-        case 0x3B:
-        case 0x3C:
-        case 0x3D:
-        case 0x50:
+        case ACTORTYPE_STORMTROOPER:
+        case ACTORTYPE_REBEL_PILOT:
+        case ACTORTYPE_CIVILIAN:
+        case ACTORTYPE_BLACK_TROOPER:
             id = actor_create(ovl0_Trooper_Handler_ref, vars, 2, 0x55);
             break;
-        case 0x27:
+        case ACTORTYPE_WINGMAN:
             id = actor_create(ovl0_Wingman_Handler_ref, vars, 2, 0x5A);
             break;
-        case 0x2A:
+        case ACTORTYPE_RADAR_DISH:
             id = actor_create(ovl0_RadarDish_Handler_ref, vars, 2, 0x5A);
             break;
-        case 0x2B:
-        case 0x2D:
-        case 0x2E:
+        case ACTORTYPE_REBEL_TRANSPORT:
+        case ACTORTYPE_CARGO:
+        case ACTORTYPE_REBEL_COMBAT:
             id = actor_create(ovl0_Convoy_Handler_ref, vars, 2, 0x5A);
             break;
-        case 0x10:
+        case ACTORTYPE_MUSIC_SWITCH:
             id = actor_create(ovl0_SoundBox_Handler_ref, vars, 1, 0x64);
             break;
-        case 0x19:
+        case ACTORTYPE_OBJ_GENERATOR:
             id = actor_create(ovl0_ObjGen_Handler_ref, vars, 1, 0x64);
             break;
-        case 0x2F:
-        case 0x30:
-        case 0x31:
-        case 0x34:
-        case 0x35:
+        case ACTORTYPE_TRAIN_ENGINE:
+        case ACTORTYPE_TRAIN_DEFENSE:
+        case ACTORTYPE_TRAIN_CONTAINER:
+        case ACTORTYPE_REBEL_TRAIN_ENGINE:
+        case ACTORTYPE_REBEL_TRAIN_CARGO:
             id = actor_create(ovl0_Train_Handler_ref, vars, 2, 0x64);
             break;
-        case 0x32:
+        case ACTORTYPE_SHIELD:
             id = actor_create(Shield_Handler, vars, 4, 0x64);
             break;
-        case 0x33:
-        case 0x36:
-        case 0x44:
-        case 0x4B:
-        case 0x4F:
+        case ACTORTYPE_TRAIN_PILLAR:
+        case ACTORTYPE_REBEL_TRAIN_PILLAR:
+        case ACTORTYPE_LANDING_PLATFORM:
+        case ACTORTYPE_NON_DESTRUCTIBLE:
+        case ACTORTYPE_TORPEDO_TARGET:
             id = actor_create(ovl0_NonDestructible_Handler_ref, vars, 1, 0x28);
             break;
-        case 0x3E:
+        case ACTORTYPE_ASSAULT_BOAT:
             id = actor_create(ovl0_AttackCraft_Handler_ref, vars, 4, 0x55);
             break;
-        case 0x40:
+        case ACTORTYPE_SKIMMER:
             id = actor_create(ovl0_AttackCraft_Handler_ref, vars, 4, 0x5A);
             break;
-        case 0x37:
+        case ACTORTYPE_DEVASTATOR:
             id = actor_create(actor_comm_tower_handler, vars, 4, 0x55);
             break;
-        case 0x46:
+        case ACTORTYPE_VEHICLE:
             id = actor_create(ovl0_Vehicle_Handler_ref, vars, 2, 0x28);
             break;
-        case 0x4A:
+        case ACTORTYPE_POWER_GENERATOR:
             id = actor_create(PowerGen_Handler, vars, 4, 0x64);
             break;
-        case 0x4C:
+        case ACTORTYPE_TECH_ITEM:
             id = actor_create(ovl0_Powerup_Handler_ref, vars, 1, 0x64);
             break;
-        case 0x52:
+        case ACTORTYPE_END:
         default:
             id = actor_create(NonDestructible_Handler, vars, 1, 0x28);
             break;
@@ -601,29 +617,29 @@ u16 Actor_SpawnAlt(SpawnAltParams *arg0) {
     f32 sp10;
     u16 id = 0xFFFF;
     switch (arg0->cloneParam->baseType) {
-    case 0x0c:
-    case 0x12:
-    case 0x13:
-    case 0x29:
-    case 0x43:
+    case ACTORTYPE_TIE_FIGHTER:
+    case ACTORTYPE_TIE_INTERCEPTOR:
+    case ACTORTYPE_TIE_BOMBER:
+    case ACTORTYPE_TIE_D:
+    case ACTORTYPE_CLOUD_CAR:
         id = Obj_CreateAlt(&ovl0_TieFighter_Handler_ref, arg0, 0x22, 0x55);
         break;
-    case 0x24:
-    case 0x2c:
-    case 0x48:
-    case 0x4d:
+    case ACTORTYPE_SHUTTLE:
+    case ACTORTYPE_HEAVY_SHUTTLE:
+    case ACTORTYPE_BOSS_SHUTTLE:
+    case ACTORTYPE_RAPTOR:
         id = Obj_CreateAlt(&ovl0_Shuttle_Handler_ref, arg0, 0x22, 0x55);
         break;
-    case 0x21:
+    case ACTORTYPE_YACHT:
         id = Obj_CreateAlt(&ovl0_Yacht_Handler_ref, arg0, 0x22, 0x55);
         break;
-    case 0x1f:
+    case ACTORTYPE_ATST:
         id = Obj_CreateAlt(&ovl0_Atst_Handler_ref, arg0, 0x22, 0x55);
         break;
-    case 0x3b:
-    case 0x3c:
-    case 0x3d:
-    case 0x50:
+    case ACTORTYPE_STORMTROOPER:
+    case ACTORTYPE_REBEL_PILOT:
+    case ACTORTYPE_CIVILIAN:
+    case ACTORTYPE_BLACK_TROOPER:
         id = Obj_CreateAlt(&ovl0_Trooper_Handler_ref, arg0, 0x22, 0x55);
         break;
     }
@@ -640,61 +656,61 @@ s32 Actor_GetStageCount(ActorStageInfo *arg0) {
         return 0;
     }
     switch (arg0->baseType) {
-    case 0x00:
-    case 0x14:
-    case 0x18:
-    case 0x4c:
-    case 0x52:
+    case ACTORTYPE_NONE:
+    case ACTORTYPE_DESTROYABLE:
+    case ACTORTYPE_TRIGGER:
+    case ACTORTYPE_TECH_ITEM:
+    case ACTORTYPE_END:
         return 1;
-    case 0x0c:
-    case 0x0d:
-    case 0x0e:
-    case 0x0f:
-    case 0x12:
-    case 0x13:
-    case 0x1e:
-    case 0x1f:
-    case 0x21:
-    case 0x24:
-    case 0x25:
-    case 0x27:
-    case 0x28:
-    case 0x29:
-    case 0x2a:
-    case 0x2b:
-    case 0x2c:
-    case 0x2d:
-    case 0x2e:
-    case 0x2f:
-    case 0x30:
-    case 0x31:
-    case 0x34:
-    case 0x35:
-    case 0x37:
-    case 0x3b:
-    case 0x3c:
-    case 0x3d:
-    case 0x3e:
-    case 0x40:
-    case 0x41:
-    case 0x42:
-    case 0x43:
-    case 0x46:
-    case 0x47:
-    case 0x48:
-    case 0x4a:
-    case 0x4d:
-    case 0x50:
+    case ACTORTYPE_TIE_FIGHTER:
+    case ACTORTYPE_GUN_TURRET:
+    case ACTORTYPE_PROBE_DROID:
+    case ACTORTYPE_ATAT:
+    case ACTORTYPE_TIE_INTERCEPTOR:
+    case ACTORTYPE_TIE_BOMBER:
+    case ACTORTYPE_MISSILE_TURRET:
+    case ACTORTYPE_ATST:
+    case ACTORTYPE_YACHT:
+    case ACTORTYPE_SHUTTLE:
+    case ACTORTYPE_TANK_DROID:
+    case ACTORTYPE_WINGMAN:
+    case ACTORTYPE_MEGA_TURRET:
+    case ACTORTYPE_TIE_D:
+    case ACTORTYPE_RADAR_DISH:
+    case ACTORTYPE_REBEL_TRANSPORT:
+    case ACTORTYPE_HEAVY_SHUTTLE:
+    case ACTORTYPE_CARGO:
+    case ACTORTYPE_REBEL_COMBAT:
+    case ACTORTYPE_TRAIN_ENGINE:
+    case ACTORTYPE_TRAIN_DEFENSE:
+    case ACTORTYPE_TRAIN_CONTAINER:
+    case ACTORTYPE_REBEL_TRAIN_ENGINE:
+    case ACTORTYPE_REBEL_TRAIN_CARGO:
+    case ACTORTYPE_DEVASTATOR:
+    case ACTORTYPE_STORMTROOPER:
+    case ACTORTYPE_REBEL_PILOT:
+    case ACTORTYPE_CIVILIAN:
+    case ACTORTYPE_ASSAULT_BOAT:
+    case ACTORTYPE_SKIMMER:
+    case ACTORTYPE_REBEL_TURRET:
+    case ACTORTYPE_TWIN_TURRET:
+    case ACTORTYPE_CLOUD_CAR:
+    case ACTORTYPE_VEHICLE:
+    case ACTORTYPE_ATPT:
+    case ACTORTYPE_BOSS_SHUTTLE:
+    case ACTORTYPE_POWER_GENERATOR:
+    case ACTORTYPE_RAPTOR:
+    case ACTORTYPE_BLACK_TROOPER:
         return (arg0->removeWhenFar != 0) ? 1 : 2;
-    case 0x33:
-    case 0x36:
-    case 0x44:
-    case 0x4b:
-    case 0x4f:
+    case ACTORTYPE_TRAIN_PILLAR:
+    case ACTORTYPE_REBEL_TRAIN_PILLAR:
+    case ACTORTYPE_LANDING_PLATFORM:
+    case ACTORTYPE_NON_DESTRUCTIBLE:
+    case ACTORTYPE_TORPEDO_TARGET:
         return (arg0->shieldRemoveWhenFar != 0) ? 1 : 2;
-    case 0x32:
+    case ACTORTYPE_SHIELD:
         return (arg0->shieldRemoveWhenFar != 0) ? 1 : 2;
-    case 0x19:
+    case ACTORTYPE_OBJ_GENERATOR:
         return (arg0->genStageFlag != 0) ? 1 : 2;
     default:
         return 0;
@@ -703,54 +719,54 @@ s32 Actor_GetStageCount(ActorStageInfo *arg0) {
 
 s32 level_obj_check_spawn_cond(ActorSpawnCond *arg0) {
     switch (arg0->baseType) {
-    case 0x0c:
-    case 0x0d:
-    case 0x0e:
-    case 0x0f:
-    case 0x12:
-    case 0x13:
-    case 0x14:
-    case 0x1e:
-    case 0x1f:
-    case 0x21:
-    case 0x24:
-    case 0x25:
-    case 0x27:
-    case 0x28:
-    case 0x29:
-    case 0x2a:
-    case 0x2b:
-    case 0x2c:
-    case 0x2d:
-    case 0x2e:
-    case 0x2f:
-    case 0x30:
-    case 0x31:
-    case 0x32:
-    case 0x33:
-    case 0x34:
-    case 0x35:
-    case 0x36:
-    case 0x37:
-    case 0x3b:
-    case 0x3c:
-    case 0x3d:
-    case 0x3e:
-    case 0x40:
-    case 0x41:
-    case 0x42:
-    case 0x43:
-    case 0x44:
-    case 0x46:
-    case 0x47:
-    case 0x48:
-    case 0x4a:
-    case 0x4b:
-    case 0x4c:
-    case 0x4d:
-    case 0x4f:
-    case 0x50:
-    case 0x52:
+    case ACTORTYPE_TIE_FIGHTER:
+    case ACTORTYPE_GUN_TURRET:
+    case ACTORTYPE_PROBE_DROID:
+    case ACTORTYPE_ATAT:
+    case ACTORTYPE_TIE_INTERCEPTOR:
+    case ACTORTYPE_TIE_BOMBER:
+    case ACTORTYPE_DESTROYABLE:
+    case ACTORTYPE_MISSILE_TURRET:
+    case ACTORTYPE_ATST:
+    case ACTORTYPE_YACHT:
+    case ACTORTYPE_SHUTTLE:
+    case ACTORTYPE_TANK_DROID:
+    case ACTORTYPE_WINGMAN:
+    case ACTORTYPE_MEGA_TURRET:
+    case ACTORTYPE_TIE_D:
+    case ACTORTYPE_RADAR_DISH:
+    case ACTORTYPE_REBEL_TRANSPORT:
+    case ACTORTYPE_HEAVY_SHUTTLE:
+    case ACTORTYPE_CARGO:
+    case ACTORTYPE_REBEL_COMBAT:
+    case ACTORTYPE_TRAIN_ENGINE:
+    case ACTORTYPE_TRAIN_DEFENSE:
+    case ACTORTYPE_TRAIN_CONTAINER:
+    case ACTORTYPE_SHIELD:
+    case ACTORTYPE_TRAIN_PILLAR:
+    case ACTORTYPE_REBEL_TRAIN_ENGINE:
+    case ACTORTYPE_REBEL_TRAIN_CARGO:
+    case ACTORTYPE_REBEL_TRAIN_PILLAR:
+    case ACTORTYPE_DEVASTATOR:
+    case ACTORTYPE_STORMTROOPER:
+    case ACTORTYPE_REBEL_PILOT:
+    case ACTORTYPE_CIVILIAN:
+    case ACTORTYPE_ASSAULT_BOAT:
+    case ACTORTYPE_SKIMMER:
+    case ACTORTYPE_REBEL_TURRET:
+    case ACTORTYPE_TWIN_TURRET:
+    case ACTORTYPE_CLOUD_CAR:
+    case ACTORTYPE_LANDING_PLATFORM:
+    case ACTORTYPE_VEHICLE:
+    case ACTORTYPE_ATPT:
+    case ACTORTYPE_BOSS_SHUTTLE:
+    case ACTORTYPE_POWER_GENERATOR:
+    case ACTORTYPE_NON_DESTRUCTIBLE:
+    case ACTORTYPE_TECH_ITEM:
+    case ACTORTYPE_RAPTOR:
+    case ACTORTYPE_TORPEDO_TARGET:
+    case ACTORTYPE_BLACK_TROOPER:
+    case ACTORTYPE_END:
         if (arg0->validateFlag != 0 && g_ScriptFlags[arg0->validateFlag - 1] == 0) {
             return 0;
         }
@@ -758,7 +774,7 @@ s32 level_obj_check_spawn_cond(ActorSpawnCond *arg0) {
             return 0;
         }
         return 1;
-    case 0x19:
+    case ACTORTYPE_OBJ_GENERATOR:
         if (arg0->genValidateFlag != 0 && g_ScriptFlags[arg0->genValidateFlag - 1] == 0) {
             return 0;
         }
@@ -790,7 +806,7 @@ void Actor_ApplyFlags(s32 arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5)
 void Actor_ApplyEventResult(ActorEventData *arg0, u8 arg1) {
     ActorOutcome *act;
     switch (arg0->baseType) {
-    case 0x18:
+    case ACTORTYPE_TRIGGER:
         act = &arg0->outcomes[0];
         if (arg0->validateFlag != 0 && g_ScriptFlags[arg0->validateFlag - 1] == 0) {
             return;
@@ -799,7 +815,7 @@ void Actor_ApplyEventResult(ActorEventData *arg0, u8 arg1) {
             return;
         }
         break;
-    case 0x19:
+    case ACTORTYPE_OBJ_GENERATOR:
         act = &arg0->outcomes[1];
         break;
     default:

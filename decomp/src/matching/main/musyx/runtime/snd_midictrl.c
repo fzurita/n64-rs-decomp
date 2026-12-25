@@ -703,22 +703,22 @@ s32 inpTranslateExCtrl(u8 arg0) {
     var_a0 = arg0;
     temp_v0 = var_a0;
     switch (temp_v0) {
-    case 0x80:
+    case MIDI_EX_CTRL_PITCHBEND:
         var_a0 = 0x80;
         break;
-    case 0x81:
+    case MIDI_EX_CTRL_AFTERTOUCH:
         var_a0 = 0x82;
         break;
-    case 0x82:
+    case MIDI_EX_CTRL_LFO1:
         var_a0 = 0xA0;
         break;
-    case 0x83:
+    case MIDI_EX_CTRL_LFO2:
         var_a0 = 0xA1;
         break;
-    case 0x84:
+    case MIDI_EX_CTRL_SURROUND_PAN:
         var_a0 = 0x83;
         break;
-    case 0x85:
+    case MIDI_EX_CTRL_DOPPLER:
         var_a0 = 0x84;
         break;
     }

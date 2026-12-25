@@ -1,5 +1,6 @@
 /* Merged Pure-C TU: ovl0/sys/level_load (8 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_enums.h"
 
 typedef struct {
     u8 level;
@@ -447,22 +448,22 @@ void level_run_main_loop(void) {
             }
         }
         switch (g_LoopMode) {
-        case 5:
+        case LOOPMODE_PAUSED:
             GameLoop_ModeNop(dt);
             break;
-        case 6:
+        case LOOPMODE_QUIT_FADE:
             GameLoop_ModeQuitFade(dt);
             break;
-        case 1:
+        case LOOPMODE_DEATH:
             GameLoop_ModeDeath(dt);
             break;
-        case 4:
+        case LOOPMODE_ENDING_LOSE:
             GameLoop_ModeEndingLose(dt);
             break;
-        case 3:
+        case LOOPMODE_ENDING_WIN:
             GameLoop_ModeEndingWin(dt);
             break;
-        case 0:
+        case LOOPMODE_PLAY:
             GameLoop_ModePlay(dt);
             break;
         }

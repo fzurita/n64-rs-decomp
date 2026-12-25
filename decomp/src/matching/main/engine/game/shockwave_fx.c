@@ -1,6 +1,14 @@
 /* Merged Pure-C TU: main/engine/game/shockwave_fx_3 (5 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "f5_fpu_intrinsics.h"
 #include "types.h"
+#include "rs_enums.h"
+
+typedef enum GlowAnimPhase {
+    GLOW_PHASE_ON       = 0,
+    GLOW_PHASE_FADE_OUT = 1,
+    GLOW_PHASE_OFF      = 2,
+    GLOW_PHASE_FADE_IN  = 3
+} GlowAnimPhase;
 
 typedef struct {
     f32 x, y, z;
@@ -251,7 +259,7 @@ s32 actor_shockwave_handler(GameObj *obj, u16 msg, void *data) {
     SfxShockwave *m = obj->data;
 
     switch (msg) {
-    case 1: {
+    case MSG_CREATE: {
         m->frame = *((SfxShockwaveParams *)data)->frame;
         obj->frame = &m->frame;
         m->type = ((SfxShockwaveParams *)data)->type;
@@ -273,10 +281,10 @@ s32 actor_shockwave_handler(GameObj *obj, u16 msg, void *data) {
         actor_list_add(g_ObjListMisc, obj);
         return 1;
     }
-    case 2:
+    case MSG_DESTROY:
         hob_inst_destroy(m->inst);
         return 1;
-    case 3: {
+    case MSG_UPDATE: {
         f32 dt = *(f32 *)data;
         m->left -= dt * m->rate;
         if (m->left <= 0.0f) {
@@ -286,7 +294,7 @@ s32 actor_shockwave_handler(GameObj *obj, u16 msg, void *data) {
         m->spin += m->spinSpeed * dt;
         break;
     }
-    case 4: {
+    case MSG_DRAW: {
         void **args = (void **)data;
         f32 s;
         Vec3f scale;
@@ -331,7 +339,7 @@ s32 actor_ribbon_trail_handler(TrailGameObj *obj, u16 msg, void *data) {
     f32 fade;
 
     switch (msg) {
-    case 1: {
+    case MSG_CREATE: {
         TrailPoly *p;
 
         t = (TrailData *)gsys_malloc(0x2E0, 0);
@@ -377,14 +385,14 @@ s32 actor_ribbon_trail_handler(TrailGameObj *obj, u16 msg, void *data) {
         g_sfxTrailCount++;
         break;
     }
-    case 2:
+    case MSG_DESTROY:
         List_Free(t->ownerHandle);
         g_sfxTrailCount--;
         break;
-    case 12:
+    case MSG_RESET:
         t->fadeRate = 0x80;
         break;
-    case 3:
+    case MSG_UPDATE:
         if (t->detached != 0 || (t->ownerHandle != 0xFFFF && Ref_GetId(t->ownerHandle) == 0xFFFF)) {
             t->maxSegs--;
             if (t->maxSegs == 0) {
@@ -416,7 +424,7 @@ s32 actor_ribbon_trail_handler(TrailGameObj *obj, u16 msg, void *data) {
             return 1;
         }
         break;
-    case 4: {
+    case MSG_DRAW: {
         Vec3 pt[4];
         Vec3s prevL;
         Vec3s prevR;
@@ -815,15 +823,15 @@ void model_flares_submit(SfxGlow *glow, GlowModelInst *inst, DrawMsgArgs *draw) 
     }
 
     switch (glow->animPhase) {
-    case 0:
+    case GLOW_PHASE_ON:
         break;
-    case 1:
+    case GLOW_PHASE_FADE_OUT:
         a = (f32)(0x100 - glow->animCounter) * 0.00390625f * a;
         break;
-    case 2:
+    case GLOW_PHASE_OFF:
         a = 0.0f;
         break;
-    case 3:
+    case GLOW_PHASE_FADE_IN:
         a = (f32)glow->animCounter * 0.00390625f * a;
         break;
     }

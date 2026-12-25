@@ -1,6 +1,222 @@
 /* Merged Pure-C TU: ovl1/ui/ui_credits (88 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
+enum TitleLoopState {
+    TITLE_STATE_MENU              = 0,
+    TITLE_STATE_SCREEN_OUT        = 1,
+    TITLE_STATE_STAR_WIPE         = 2,
+    TITLE_STATE_FADE_GAME         = 3,
+    TITLE_STATE_CONTROLLER        = 4,
+    TITLE_STATE_BIOGRAPHY         = 5,
+    TITLE_STATE_SAVE_SLOTS        = 6,
+    TITLE_STATE_NEW_PILOT         = 7,
+    TITLE_STATE_NEW_PILOT_CONFIRM = 8,
+    TITLE_STATE_SLOT_CANCEL       = 9,
+    TITLE_STATE_SLOT_EXIT         = 10,
+    TITLE_STATE_ERASE_CONFIRM     = 11,
+    TITLE_STATE_ERASE_CARD        = 12,
+    TITLE_STATE_PASSCODE          = 13,
+    TITLE_STATE_PASSCODE_EXIT     = 14,
+    TITLE_STATE_HIGHSCORE         = 15,
+    TITLE_STATE_RESET_CONFIRM     = 16,
+    TITLE_STATE_VOLUME_SLIDER     = 17
+};
+
+enum MenuPageId {
+    MENUPAGE_TITLE            = 0,
+    MENUPAGE_SAVE_SLOTS       = 1,
+    MENUPAGE_OPTIONS          = 2,
+    MENUPAGE_GAME_OPTIONS     = 3,
+    MENUPAGE_HIGHSCORES       = 4,
+    MENUPAGE_CONTROLLER       = 5,
+    MENUPAGE_AUDIO            = 6,
+    MENUPAGE_PASSCODE         = 7,
+    MENUPAGE_BIOGRAPHY        = 8,
+    MENUPAGE_LANGUAGE         = 9,
+    MENUPAGE_ERASE_HIGHSCORES = 10,
+    MENUPAGE_BONUS            = 11,
+    MENUPAGE_CONCERT_HALL     = 12,
+    MENUPAGE_CUTSCENES        = 13
+};
+
+enum MenuItemType {
+    MENUITEM_NONE              = 0,
+    MENUITEM_SUBMENU           = 1,
+    MENUITEM_START_GAME        = 2,
+    MENUITEM_SELECT_SLOT       = 3,
+    MENUITEM_OPTION_TOGGLE     = 5,
+    MENUITEM_BIO_BACK          = 6,
+    MENUITEM_BIO_PREV          = 7,
+    MENUITEM_BIO_NEXT          = 8,
+    MENUITEM_ERASE_SLOT        = 9,
+    MENUITEM_CONFIRM_NEW_PILOT = 11,
+    MENUITEM_CANCEL_NEW_PILOT  = 12,
+    MENUITEM_RESET_GAME_OPTS   = 14,
+    MENUITEM_RESET_AUDIO_OPTS  = 15,
+    MENUITEM_CONFIRM_RESET     = 16,
+    MENUITEM_CANCEL_RESET      = 17,
+    MENUITEM_PASSCODE_SUBMIT   = 18,
+    MENUITEM_PASSCODE_BACK     = 19,
+    MENUITEM_PASSCODE_FIELD    = 20,
+    MENUITEM_VOL_MUSIC         = 21,
+    MENUITEM_VOL_SFX           = 22,
+    MENUITEM_VOL_SPEECH        = 23,
+    MENUITEM_LANGUAGE          = 24,
+    MENUITEM_BACK              = 25,
+    MENUITEM_BONUS_ENDING      = 26,
+    MENUITEM_ERASE_HIGHSCORES  = 27,
+    MENUITEM_JUKEBOX_PREV      = 28,
+    MENUITEM_JUKEBOX_NEXT      = 29,
+    MENUITEM_JUKEBOX_PLAY      = 30
+};
+
+enum OptionsResetKind {
+    RESET_KIND_GAME_OPTIONS  = 0,
+    RESET_KIND_AUDIO_OPTIONS = 1
+};
+
+enum BioStage {
+    BIO_STAGE_LOAD        = 0,
+    BIO_STAGE_WAIT_STREAM = 1,
+    BIO_STAGE_FADE_IN     = 2,
+    BIO_STAGE_ACTIVE      = 3,
+    BIO_STAGE_FADE_OUT    = 4
+};
+
+enum NewPilotStage {
+    NEWPILOT_STAGE_FADE_OUT  = 0,
+    NEWPILOT_STAGE_WAIT_CARD = 1,
+    NEWPILOT_STAGE_ENTRY     = 2
+};
+
+enum EraseCancelStage {
+    ERASE_CANCEL_IDLE      = 0,
+    ERASE_CANCEL_FADE_OUT  = 1,
+    ERASE_CANCEL_WAIT_CARD = 2,
+    ERASE_CANCEL_DONE      = 3
+};
+
+enum EraseCardStage {
+    ERASE_CARD_FADE_OUT  = 0,
+    ERASE_CARD_WAIT_LOAD = 1
+};
+
+enum ResetConfirmStage {
+    RESET_STAGE_FADE_OUT = 0,
+    RESET_STAGE_FADE_IN  = 1,
+    RESET_STAGE_PROMPT   = 2,
+    RESET_STAGE_DISMISS  = 3,
+    RESET_STAGE_RESTORE  = 4
+};
+
+enum VolumeSliderStage {
+    VOL_STAGE_INIT     = 0,
+    VOL_STAGE_FADE_IN  = 1,
+    VOL_STAGE_ADJUST   = 2,
+    VOL_STAGE_FADE_OUT = 3
+};
+
+enum SaveSlotBgState {
+    SLOT_BG_STREAMING = 0,
+    SLOT_BG_FADE_OUT  = 1,
+    SLOT_BG_FADE_IN   = 2,
+    SLOT_BG_READY     = 3,
+    SLOT_BG_QUEUED    = 4
+};
+
+enum StarWipeDir {
+    WIPE_DIR_LEFT_TO_RIGHT = 0,
+    WIPE_DIR_RIGHT_TO_LEFT = 1,
+    WIPE_DIR_TOP_TO_BOTTOM = 2,
+    WIPE_DIR_BOTTOM_TO_TOP = 3
+};
+
+enum StarWipeStrip {
+    WIPE_STRIP_LEADING  = 0,
+    WIPE_STRIP_TRAILING = 1,
+    WIPE_STRIP_SOLID    = 2
+};
+
+enum TitleConfirmState {
+    CONFIRM_STATE_FADE_OUT = 0,
+    CONFIRM_STATE_FADE_IN  = 1,
+    CONFIRM_STATE_INPUT    = 2
+};
+
+enum HighScorePhase {
+    HS_PHASE_BUILD    = 0,
+    HS_PHASE_FADE_IN  = 1,
+    HS_PHASE_HOLD     = 2,
+    HS_PHASE_FADE_OUT = 3
+};
+
+enum TallyLoopState {
+    TALLY_STATE_FADE_BANNER = 0,
+    TALLY_STATE_WAIT_BANNER = 1,
+    TALLY_STATE_FADE_STATS  = 2,
+    TALLY_STATE_SHOW_STATS  = 3,
+    TALLY_STATE_EXIT_WIPE   = 5
+};
+
+enum MedalTier {
+    MEDAL_TIER_NONE   = 0,
+    MEDAL_TIER_BRONZE = 1,
+    MEDAL_TIER_SILVER = 2,
+    MEDAL_TIER_GOLD   = 3
+};
+
+enum TallyCriteriaRow {
+    TALLY_CRIT_TIME       = 0,
+    TALLY_CRIT_KILLS      = 1,
+    TALLY_CRIT_ACCURACY   = 2,
+    TALLY_CRIT_FRIENDLIES = 3,
+    TALLY_CRIT_BONUSES    = 4
+};
+
+enum CreditsRunState {
+    CREDITS_RUN_ACTIVE    = 0,
+    CREDITS_RUN_FADE_OUT  = 1,
+    CREDITS_RUN_WAIT_FADE = 2
+};
+
+enum CreditsPageState {
+    CREDITS_PAGE_LOAD     = 0,
+    CREDITS_PAGE_FADE_IN  = 1,
+    CREDITS_PAGE_HOLD     = 2,
+    CREDITS_PAGE_FADE_OUT = 3,
+    CREDITS_PAGE_SCROLL   = 4
+};
+
+enum IntroLegalState {
+    INTRO_STATE_FADE_IN  = 0,
+    INTRO_STATE_HOLD     = 1,
+    INTRO_STATE_FADE_OUT = 2
+};
+
+enum JukeboxLoopState {
+    JUKEBOX_STATE_FADE_IN     = 0,
+    JUKEBOX_STATE_ACTIVE      = 1,
+    JUKEBOX_STATE_SWITCH_MENU = 2,
+    JUKEBOX_STATE_FADE_OUT    = 3
+};
+
+enum JukeboxSongState {
+    JUKEBOX_SONG_IDLE       = 0,
+    JUKEBOX_SONG_LOADING    = 1,
+    JUKEBOX_SONG_FADING_OUT = 2
+};
+
+enum EndingShowcaseState {
+    SHOWCASE_STATE_FADE_IN  = 0,
+    SHOWCASE_STATE_DISPLAY  = 1,
+    SHOWCASE_STATE_FADE_OUT = 2
+};
+
+enum PasscodeResult {
+    PASSCODE_RESULT_INVALID = 0,
+    PASSCODE_RESULT_VALID   = 1
+};
+
 typedef struct Color4 {
     u8 r;
     u8 g;
@@ -1763,7 +1979,7 @@ void Title_MainRun(u8 a, u8 b) {
         g_TitleView.backBitmaps = NULL;
 
         switch (state) {
-        case 0:
+        case TITLE_STATE_MENU:
             if (menu->pageId == 0) {
                 lb8 -= dt;
                 if (lb8 < 0.0f) {
@@ -1840,17 +2056,17 @@ void Title_MainRun(u8 a, u8 b) {
                 }
                 if (Input_GetMenuKeys(a) & 0x9000) {
                     switch (menu->itemType[menu->selected]) {
-                    case 25:
+                    case MENUITEM_BACK:
                         sndFXStart(0x6C, 0x64, 0x40);
                         nextScreen = menu->backPage;
                         save_options_commit();
                         goto L_switch_screen;
-                    case 6:
-                    case 7:
-                    case 8:
+                    case MENUITEM_BIO_BACK:
+                    case MENUITEM_BIO_PREV:
+                    case MENUITEM_BIO_NEXT:
                         infoKey = menu->itemType[menu->selected];
                         break;
-                    case 1:
+                    case MENUITEM_SUBMENU:
                         sndFXStart(0x17, 0x6E, 0x40);
                         nextScreen = menu->itemParam[menu->selected];
                         if (nextScreen == 8) {
@@ -1873,13 +2089,13 @@ void Title_MainRun(u8 a, u8 b) {
                         }
                         state = 1;
                         break;
-                    case 26:
+                    case MENUITEM_BONUS_ENDING:
                     L_ending:
                         sndFXStart(0x17, 0x5F, 0x40);
                         b |= 2;
                         g_GameInfo.flags |= 0x200;
                         goto L_switch_screen;
-                    case 3:
+                    case MENUITEM_SELECT_SLOT:
                         if (g_TitleSaveSlots[g_TitleCardSel].savedGame == NULL) {
                             sndFXStart(0x7A, 0x3C, 0x40);
                             nameLen = 0;
@@ -1899,7 +2115,7 @@ void Title_MainRun(u8 a, u8 b) {
                             state = 0xA;
                         }
                         break;
-                    case 2:
+                    case MENUITEM_START_GAME:
                     L_fade_game:
                         if (!(Fade_IsActive() & 0xFF)) {
                             Fade_Begin(g_TitleFrontendPool2, &g_TitleView, 16.0f);
@@ -1907,7 +2123,7 @@ void Title_MainRun(u8 a, u8 b) {
                             state = 3;
                         }
                         break;
-                    case 5:
+                    case MENUITEM_OPTION_TOGGLE:
                     L_toggle_opt: {
                         u16 row = (u16)menu->itemParam[menu->selected];
                         if (g_TitleMenuOptionDefs[row].global == 1) {
@@ -1921,12 +2137,12 @@ void Title_MainRun(u8 a, u8 b) {
                         audio_options_apply();
                         break;
                     }
-                    case 11:
+                    case MENUITEM_CONFIRM_NEW_PILOT:
                         sndFXStart(0x17, 0x5F, 0x40);
                         save_slot_new_game(menu->items[0], g_TitleCardSel);
                         slotUsed = 0;
                         goto L_slot_out;
-                    case 12:
+                    case MENUITEM_CANCEL_NEW_PILOT:
                         sndFXStart(0x18, 0x64, 0x40);
                         strcpy(g_TitleSaveSlots[g_TitleCardSel].name, "---");
                         g_TitleSlotMenuSet = 0;
@@ -1934,7 +2150,7 @@ void Title_MainRun(u8 a, u8 b) {
                         eraseFade = 0.0f;
                         state = 9;
                         break;
-                    case 9:
+                    case MENUITEM_ERASE_SLOT:
                         if (g_TitleSaveSlots[g_TitleCardSel].savedGame != NULL) {
                             sndFXStart(0x69, 0x64, 0x40);
                             Menu_SetPending(menu, string_table_get(0xBD));
@@ -1944,7 +2160,7 @@ void Title_MainRun(u8 a, u8 b) {
                             sndFXStart(0x18, 0x64, 0x40);
                         }
                         break;
-                    case 14:
+                    case MENUITEM_RESET_GAME_OPTS:
                         sndFXStart(0x17, 0x6E, 0x40);
                         optFade = 0.0f;
                         resetKind = 0;
@@ -1954,7 +2170,7 @@ void Title_MainRun(u8 a, u8 b) {
                         savedRgba = layer->color;
                         state = 0x10;
                         break;
-                    case 15:
+                    case MENUITEM_RESET_AUDIO_OPTS:
                         sndFXStart(0x17, 0x6E, 0x40);
                         optFade = 0.0f;
                         resetKind = 1;
@@ -1964,7 +2180,7 @@ void Title_MainRun(u8 a, u8 b) {
                         savedRgba = layer->color;
                         state = 0x10;
                         break;
-                    case 18:
+                    case MENUITEM_PASSCODE_SUBMIT:
                         Passcode_Submit(menu->items[0]);
                         strcpy(menu->items[0], "--------");
                         Menu_ShowItems(menu, 1, 0);
@@ -1983,25 +2199,25 @@ void Title_MainRun(u8 a, u8 b) {
                             goto L_switch_screen;
                         }
                         break;
-                    case 21:
+                    case MENUITEM_VOL_MUSIC:
                         sndFXStart(0x69, 0x64, 0x40);
                         volIdx = 0;
                         volStage = 0;
                         state = 0x11;
                         break;
-                    case 22:
+                    case MENUITEM_VOL_SFX:
                         sndFXStart(0x69, 0x64, 0x40);
                         volIdx = 1;
                         volStage = 0;
                         state = 0x11;
                         break;
-                    case 23:
+                    case MENUITEM_VOL_SPEECH:
                         sndFXStart(0x69, 0x64, 0x40);
                         volIdx = 2;
                         volStage = 0;
                         state = 0x11;
                         break;
-                    case 24:
+                    case MENUITEM_LANGUAGE:
                         sndFXStart(0x17, 0x6E, 0x40);
                         string_table_free();
                         g_GameInfo.language = menu->itemParam[menu->selected];
@@ -2010,9 +2226,9 @@ void Title_MainRun(u8 a, u8 b) {
                             g_GameInfo.flags &= ~0x10;
                         }
                         goto L_back_screen;
-                    case 16:
+                    case MENUITEM_CONFIRM_RESET:
                         switch (resetKind) {
-                        case 0: {
+                        case RESET_KIND_GAME_OPTIONS: {
                             u8 keep = g_GameInfo.flags & 0x80;
                             game_options_reset_defaults();
                             save_options_commit();
@@ -2022,7 +2238,7 @@ void Title_MainRun(u8 a, u8 b) {
                             audio_options_apply();
                             break;
                         }
-                        case 1:
+                        case RESET_KIND_AUDIO_OPTIONS:
                             audio_options_reset_defaults();
                             save_options_commit();
                             audio_options_apply();
@@ -2031,16 +2247,16 @@ void Title_MainRun(u8 a, u8 b) {
                         sndFXStart(0x17, 0x5F, 0x40);
                         optStage = 3;
                         break;
-                    case 17:
+                    case MENUITEM_CANCEL_RESET:
                         sndFXStart(0x18, 0x64, 0x40);
                         optStage = 3;
                         break;
-                    case 19:
+                    case MENUITEM_PASSCODE_BACK:
                         sndFXStart(0x6C, 0x64, 0x40);
                         passFade = 1.0f;
                         state = 0xE;
                         break;
-                    case 27:
+                    case MENUITEM_ERASE_HIGHSCORES:
                         sndFXStart(0x17, 0x5F, 0x40);
                         save_highscore_reset_defaults();
                         nextScreen = menu->backPage;
@@ -2051,7 +2267,7 @@ void Title_MainRun(u8 a, u8 b) {
             Menu_Update(menu, dt, menuT, menuT != prevMenuT, 1);
             break;
 
-        case 1:
+        case TITLE_STATE_SCREEN_OUT:
             if (menuT > 0.0f) {
                 menuT -= dt;
                 if (menuT < 0.0f) {
@@ -2069,42 +2285,42 @@ void Title_MainRun(u8 a, u8 b) {
             }
             break;
 
-        case 2:
+        case TITLE_STATE_STAR_WIPE:
             if ((Star_Update(star, dt) & 0xFF) || g_TitleKeepBackdrop != 0) {
                 if (b & 2) {
                     quit = 1;
                 } else {
                     g_TitleKeepBackdrop = 0;
                     switch (nextScreen) {
-                    case 0:
+                    case MENUPAGE_TITLE:
                         lb8 = 23.2717f;
                         state = 0;
                         break;
-                    case 5:
+                    case MENUPAGE_CONTROLLER:
                         carVel = 0.0f;
                         carPos = carVel;
                         logoFade = carPos;
                         ControlDiagram_SetLabels(ctrlBtns, g_GameInfo.controlScheme);
                         state = 4;
                         break;
-                    case 8:
+                    case MENUPAGE_BIOGRAPHY:
                         leaveToMenu = 0;
                         infoStage = 0;
                         state = 5;
                         break;
-                    case 1:
+                    case MENUPAGE_SAVE_SLOTS:
                         SaveSlots_Load();
                         g_TitleCardScroll = 0.0f;
                         state = 6;
                         break;
-                    case 7:
+                    case MENUPAGE_PASSCODE:
                         sndFXStart(0x7A, 0x3C, 0x40);
                         ui_passcode_wheel_config(g_TitleWheelText, 0.14f, -2.7f);
                         passFade = 0.0f;
                         codeLen = 0;
                         state = 0xD;
                         break;
-                    case 4:
+                    case MENUPAGE_HIGHSCORES:
                         passState = Passcode_Reset();
                         g_TitleHsFade = 0.0f;
                         g_TitleHsFadeSpeed = 1.0f;
@@ -2121,7 +2337,7 @@ void Title_MainRun(u8 a, u8 b) {
             }
             break;
 
-        case 3:
+        case TITLE_STATE_FADE_GAME:
             menuT -= dt;
             if (menuT < 0.0f) {
                 menuT = 0.0f;
@@ -2132,7 +2348,7 @@ void Title_MainRun(u8 a, u8 b) {
             Menu_Update(menu, dt, menuT, 1, 1);
             break;
 
-        case 4:
+        case TITLE_STATE_CONTROLLER:
             if (carVel != 0.0f) {
                 carPos += carVel * dt;
                 if (carPos <= 0.0f) {
@@ -2171,12 +2387,12 @@ void Title_MainRun(u8 a, u8 b) {
             }
             goto L_menu_nav;
 
-        case 5:
+        case TITLE_STATE_BIOGRAPHY:
             layer = Backdrop_GetLayer(g_TitlePanelBackdrop);
             backdrop_shadow_update(g_TitleFrontendPool, g_TitleFrontendPool, g_TitlePanelBackdrop, 0.0f);
             FontGlow_Update(g_TitleInfoGlow, dt);
             switch (infoStage) {
-            case 0:
+            case BIO_STAGE_LOAD:
                 layer = Backdrop_GetLayer(g_TitlePanelBackdrop);
                 layer->cols = g_TitleBiographyDefs[g_TitleBiographyPage].width / 64;
                 layer->rows = g_TitleBiographyDefs[g_TitleBiographyPage].height / 32;
@@ -2189,7 +2405,7 @@ void Title_MainRun(u8 a, u8 b) {
                                    (s16)(g_TitleBiographyDefs[g_TitleBiographyPage].y + (u16)-0xE0));
                 sndSeqVolume(0x3C, 0x1F4, g_TitleSongSeq, 0);
                 break;
-            case 1:
+            case BIO_STAGE_WAIT_STREAM:
                 if (jpeg_stream_is_done(&clr2) & 0xFF) {
                     g_TitleSpeechQueue = SpeechQueue_Create(g_TitleBiographyDefs[g_TitleBiographyPage].speech, 0.7f, 0x7D);
                     Font_SetLayoutMode(0xD, 0, 0x1A1);
@@ -2202,7 +2418,7 @@ void Title_MainRun(u8 a, u8 b) {
                     infoStage = 2;
                 }
                 break;
-            case 2:
+            case BIO_STAGE_FADE_IN:
                 infoFade += dt;
                 if (infoFade > 1.0f) {
                     infoFade = 1.0f;
@@ -2214,25 +2430,25 @@ void Title_MainRun(u8 a, u8 b) {
                     infoStage = 3;
                 }
                 break;
-            case 3:
+            case BIO_STAGE_ACTIVE:
                 if (Input_GetMenuKeys(a) & 0x4000) {
                     infoKey = 6;
                 }
                 switch (infoKey) {
-                case 6:
+                case MENUITEM_BIO_BACK:
                     leaveToMenu = 1;
                     infoKey = 0;
                     g_TitleBiographyTurning = 0;
                     sndFXStart(0x6C, 0x64, 0x40);
                     goto L_info_erase;
-                case 8:
+                case MENUITEM_BIO_NEXT:
                     g_TitleKeepBackdrop = 1;
                     g_TitleBiographyTurning = 1;
                     g_TitleMenuLastItem = 2;
                     g_TitleBiographyPage++;
                     sndFXStart(0x17, 0x6E, 0x40);
                     goto L_info_erase;
-                case 7:
+                case MENUITEM_BIO_PREV:
                     g_TitleKeepBackdrop = 1;
                     g_TitleBiographyTurning = 1;
                     g_TitleMenuLastItem = 0;
@@ -2251,7 +2467,7 @@ void Title_MainRun(u8 a, u8 b) {
                 }
                 pad_button_states_clear(a, 0x4000);
                 goto L_menu_nav;
-            case 4:
+            case BIO_STAGE_FADE_OUT:
                 infoFade += dt;
                 if (infoFade > 1.0f) {
                     infoFade = 1.0f;
@@ -2268,7 +2484,7 @@ void Title_MainRun(u8 a, u8 b) {
             }
             break;
 
-        case 6:
+        case TITLE_STATE_SAVE_SLOTS:
             SaveSlots_UpdateScroll(menu, dt);
             if (g_TitleCardSpeed == 0.0f) {
                 if (Input_GetMenuKeys(a) & 0x400100) {
@@ -2311,7 +2527,7 @@ void Title_MainRun(u8 a, u8 b) {
             }
             goto L_menu_nav;
 
-        case 7: {
+        case TITLE_STATE_NEW_PILOT: {
             u8 letter;
             if (g_TitleSlotFade > 0.0f) {
                 g_TitleSlotFade -= dt;
@@ -2323,7 +2539,7 @@ void Title_MainRun(u8 a, u8 b) {
             SaveSlots_SetColours((t - 0.5f) * 2.0f, 1, 1, 0, 0);
             layer = Backdrop_GetLayer(g_TitleSaveSlots[g_TitleCardSel].picture);
             switch (newStage) {
-            case 0:
+            case NEWPILOT_STAGE_FADE_OUT:
                 layer->flags |= 1;
                 layer->color.a = (u8)(u32)(g_TitleSlotFade * 255.0f);
                 if (g_TitleSlotFade == 0.0f) {
@@ -2332,13 +2548,13 @@ void Title_MainRun(u8 a, u8 b) {
                     newStage = 1;
                 }
                 break;
-            case 1:
+            case NEWPILOT_STAGE_WAIT_CARD:
                 if (g_TitleSaveSlots[g_TitleCardSel].isLoaded != 0 &&
                     g_TitleSaveSlots[g_TitleCardSel].fade == 1.0f) {
                     newStage = 2;
                 }
                 break;
-            case 2:
+            case NEWPILOT_STAGE_ENTRY:
                 if (nameLen == 3) {
                     Menu_SetupConfirm(menu, 0, 1);
                     Menu_Update(menu, dt, menuT, 0, 1);
@@ -2377,7 +2593,7 @@ void Title_MainRun(u8 a, u8 b) {
             break;
         }
 
-        case 8:
+        case TITLE_STATE_NEW_PILOT_CONFIRM:
             if (g_TitleSlotFade < 1.0f) {
                 g_TitleSlotFade += dt;
                 if (g_TitleSlotFade > 1.0f) {
@@ -2390,10 +2606,10 @@ void Title_MainRun(u8 a, u8 b) {
             }
             break;
 
-        case 9:
+        case TITLE_STATE_SLOT_CANCEL:
             layer = Backdrop_GetLayer(g_TitleSaveSlots[g_TitleCardSel].picture);
             switch (eraseStage) {
-            case 1:
+            case ERASE_CANCEL_FADE_OUT:
                 eraseFade += dt * 2.0f;
                 if (eraseFade > 1.0f) {
                     eraseFade = 1.0f;
@@ -2401,7 +2617,7 @@ void Title_MainRun(u8 a, u8 b) {
                     eraseStage = 2;
                 }
                 break;
-            case 2:
+            case ERASE_CANCEL_WAIT_CARD:
                 if (g_TitleSaveSlots[g_TitleCardSel].isLoaded != 0 &&
                     g_TitleSaveSlots[g_TitleCardSel].fade == 1.0f) {
                     eraseStage = 3;
@@ -2436,7 +2652,7 @@ void Title_MainRun(u8 a, u8 b) {
             }
             break;
 
-        case 10:
+        case TITLE_STATE_SLOT_EXIT:
             slotFade -= dt * 3.0f;
             if (slotFade < 0.0f) {
                 slotFade = 0.0f;
@@ -2451,7 +2667,7 @@ void Title_MainRun(u8 a, u8 b) {
             }
             break;
 
-        case 11: {
+        case TITLE_STATE_ERASE_CONFIRM: {
             u16 r = Title_StepConfirm(0, state, dt, menu, menuT, a);
             if (r == 0xFFFF) {
                 goto L_menu_nav;
@@ -2460,9 +2676,9 @@ void Title_MainRun(u8 a, u8 b) {
             break;
         }
 
-        case 12:
+        case TITLE_STATE_ERASE_CARD:
             switch (g_TitleEraseStage) {
-            case 0:
+            case ERASE_CARD_FADE_OUT:
                 g_TitleEraseFade += dt * 2.0;
                 if (g_TitleEraseFade > 1.0f) {
                     g_TitleEraseFade = 1.0f;
@@ -2475,7 +2691,7 @@ void Title_MainRun(u8 a, u8 b) {
                     g_TitleEraseStage = 1;
                 }
                 break;
-            case 1:
+            case ERASE_CARD_WAIT_LOAD:
                 if (g_TitleSaveSlots[g_TitleCardSel].isLoaded != 0 &&
                     g_TitleSaveSlots[g_TitleCardSel].fade == 1.0f) {
                     state = 6;
@@ -2484,7 +2700,7 @@ void Title_MainRun(u8 a, u8 b) {
             }
             break;
 
-        case 13:
+        case TITLE_STATE_PASSCODE:
             passFade += dt;
             if (passFade > 1.0f) {
                 passFade = 1.0f;
@@ -2519,7 +2735,7 @@ void Title_MainRun(u8 a, u8 b) {
             }
             goto L_menu_nav;
 
-        case 14:
+        case TITLE_STATE_PASSCODE_EXIT:
             passFade -= dt;
             if (passFade < 0.0f) {
                 passFade = 0.0f;
@@ -2531,7 +2747,7 @@ void Title_MainRun(u8 a, u8 b) {
             }
             break;
 
-        case 15:
+        case TITLE_STATE_HIGHSCORE:
             g_TitleHsFade += g_TitleHsFadeSpeed * dt;
             if (g_TitleHsFade > 1.0f) {
                 g_TitleHsFade = 1.0f;
@@ -2558,9 +2774,9 @@ void Title_MainRun(u8 a, u8 b) {
             }
             goto L_menu_nav;
 
-        case 16:
+        case TITLE_STATE_RESET_CONFIRM:
             switch (optStage) {
-            case 0:
+            case RESET_STAGE_FADE_OUT:
                 optFade += dt;
                 if (optFade > 1.0f) {
                     optFade = 1.0f;
@@ -2581,7 +2797,7 @@ void Title_MainRun(u8 a, u8 b) {
                     optStage = 1;
                 }
                 break;
-            case 1:
+            case RESET_STAGE_FADE_IN:
                 optFade -= dt;
                 if (optFade < 0.0f) {
                     optFade = 0.0f;
@@ -2595,9 +2811,9 @@ void Title_MainRun(u8 a, u8 b) {
                     optStage = 2;
                 }
                 break;
-            case 2:
+            case RESET_STAGE_PROMPT:
                 goto L_menu_nav;
-            case 3:
+            case RESET_STAGE_DISMISS:
                 optFade += dt;
                 if (optFade > 1.0f) {
                     optFade = 1.0f;
@@ -2614,7 +2830,7 @@ void Title_MainRun(u8 a, u8 b) {
                     optStage = 4;
                 }
                 break;
-            case 4:
+            case RESET_STAGE_RESTORE:
                 optFade += dt;
                 if (optFade > 1.0f) {
                     optFade = 1.0f;
@@ -2631,11 +2847,11 @@ void Title_MainRun(u8 a, u8 b) {
             }
             break;
 
-        case 17: {
+        case TITLE_STATE_VOLUME_SLIDER: {
             u8 *vol = g_GameVolume;
             f32 yF = (f32)((menu->selected * 0x24 - (menu->count * 0x24) / 2) + menu->baseY + menu->offset[menu->selected].y + 7);
             switch (volStage) {
-            case 0:
+            case VOL_STAGE_INIT:
                 volFade = 0.0f;
                 lastMusicVol = g_GameInfo.volume[1];
                 lastSpeechVol = g_GameInfo.volume[2];
@@ -2647,7 +2863,7 @@ void Title_MainRun(u8 a, u8 b) {
                 Font_CentreLayer(8, 2, 1.0f);
                 volStage = 1;
                 /* fallthrough */
-            case 1:
+            case VOL_STAGE_FADE_IN:
                 volFade += dt * 3.0f;
                 if (volFade > 1.0f) {
                     volFade = 1.0f;
@@ -2660,7 +2876,7 @@ void Title_MainRun(u8 a, u8 b) {
                     volStage = 2;
                 }
                 break;
-            case 2:
+            case VOL_STAGE_ADJUST:
                 if (lastMusicVol != vol[1] && !(pad_read_buttons(a) & 0xC00300)) {
                     sndFXStart((Rand_Next() & 1) ? 0x19 : 0xA, 0x7F, 0x40);
                     lastMusicVol = vol[1];
@@ -2691,7 +2907,7 @@ void Title_MainRun(u8 a, u8 b) {
                     volStage = 3;
                 }
                 break;
-            case 3:
+            case VOL_STAGE_FADE_OUT:
                 volFade += dt * 3.0f;
                 if (volFade > 1.0f) {
                     volFade = 1.0f;
@@ -3026,7 +3242,7 @@ void SaveSlots_Refresh(u8 slot, char *newName, f32 dt) {
     for (j = 0; j < 3; j++) {
         i = (g_TitleCardSel + j) % 3;
         switch (g_TitleSaveSlots[i].state) {
-        case 4:
+        case SLOT_BG_QUEUED:
             if (g_TitleSaveSlots[i].fade > 0.0f) {
                 g_TitleSaveSlots[i].fade -= dt;
             }
@@ -3037,7 +3253,7 @@ void SaveSlots_Refresh(u8 slot, char *newName, f32 dt) {
                 g_TitleSaveSlots[i].state = 0;
             }
             break;
-        case 0:
+        case SLOT_BG_STREAMING:
             if (finished == 1) {
                 u8 k;
                 for (k = 0; k < 3; k++) {
@@ -3050,21 +3266,21 @@ void SaveSlots_Refresh(u8 slot, char *newName, f32 dt) {
                 }
             }
             break;
-        case 1:
+        case SLOT_BG_FADE_OUT:
             g_TitleSaveSlots[i].fade -= dt;
             if (g_TitleSaveSlots[i].fade < 0.0f) {
                 g_TitleSaveSlots[i].fade = 0.0f;
                 g_TitleSaveSlots[i].state = 3;
             }
             break;
-        case 2:
+        case SLOT_BG_FADE_IN:
             g_TitleSaveSlots[i].fade += dt;
             if (g_TitleSaveSlots[i].fade > 1.0f) {
                 g_TitleSaveSlots[i].fade = 1.0f;
                 g_TitleSaveSlots[i].state = 3;
             }
             break;
-        case 3:
+        case SLOT_BG_READY:
             break;
         }
     }
@@ -3535,7 +3751,7 @@ MenuPageLayout *DeviceText(u8 page, u8 arg1, u8 arg2) {
     i = 0;
 
     switch (page) {
-    case 0:
+    case MENUPAGE_TITLE:
         g_TitleMenuLayout.title = k_str_title_empty;
         g_TitleMenuLayout.baseY = 0xA5;
         g_TitleMenuLayout.items[i] = string_table_get(0xB6);
@@ -3549,7 +3765,7 @@ MenuPageLayout *DeviceText(u8 page, u8 arg1, u8 arg2) {
         g_TitleMenuLayout.offset[0].x = -0x9C;
         g_TitleMenuLayout.offset[1].x = -0x8F;
         break;
-    case 1:
+    case MENUPAGE_SAVE_SLOTS:
         g_TitleMenuLayout.title = string_table_get(0xBC);
         g_TitleMenuLayout.baseY = -0x23;
         g_TitleMenuLayout.items[i] = k_str_title_empty;
@@ -3580,7 +3796,7 @@ MenuPageLayout *DeviceText(u8 page, u8 arg1, u8 arg2) {
         g_TitleMenuLayout.scale[2] = 0.6f;
         g_TitleMenuLayout.scale[3] = 0.6f;
         break;
-    case 2:
+    case MENUPAGE_OPTIONS:
         g_TitleMenuLayout.backPage = 0;
         g_TitleMenuLayout.title = string_table_get(0xB7);
         if (g_GameProgressFlags & 0x180000) {
@@ -3658,7 +3874,7 @@ MenuPageLayout *DeviceText(u8 page, u8 arg1, u8 arg2) {
             g_TitleMenuLayout.offset[4].y = -0xA;
         }
         break;
-    case 3:
+    case MENUPAGE_GAME_OPTIONS:
         g_TitleMenuLayout.backPage = 2;
         g_TitleMenuLayout.title = string_table_get(0xC4);
         i = Menu_FindItem(arg1, &g_TitleMenuLayout, 3, i, 0);
@@ -3679,7 +3895,7 @@ MenuPageLayout *DeviceText(u8 page, u8 arg1, u8 arg2) {
         g_TitleMenuLayout.itemType[i] = 0x19;
         i++;
         break;
-    case 4:
+    case MENUPAGE_HIGHSCORES:
         g_TitleMenuLayout.backPage = 2;
         g_TitleMenuLayout.title = string_table_get(0xC1);
         g_TitleMenuLayout.items[i] = string_table_get(0xB8);
@@ -3688,7 +3904,7 @@ MenuPageLayout *DeviceText(u8 page, u8 arg1, u8 arg2) {
         g_TitleMenuLayout.baseY = -0x5A;
         g_TitleMenuLayout.offset[0].y = 0xFA;
         break;
-    case 8:
+    case MENUPAGE_BIOGRAPHY:
         g_TitleMenuLayout.backPage = 2;
         g_TitleMenuLayout.title = string_table_get(g_TitleBiographyDefs[g_TitleBiographyPage].textId);
         g_TitleMenuLayout.baseY = -0x28;
@@ -3722,7 +3938,7 @@ MenuPageLayout *DeviceText(u8 page, u8 arg1, u8 arg2) {
         g_TitleMenuLayout.titleOffY = -0xA;
         g_TitleMenuLayout.selected = (g_TitleMenuLastItem != -1 && strlen(g_TitleMenuLayout.items[g_TitleMenuLastItem]) != 0) ? g_TitleMenuLastItem : 1;
         break;
-    case 5:
+    case MENUPAGE_CONTROLLER:
         g_TitleMenuLayout.backPage = 2;
         Frontend_FormatTitle(g_TitleMenuText);
         g_TitleMenuLayout.title = g_TitleMenuText;
@@ -3732,7 +3948,7 @@ MenuPageLayout *DeviceText(u8 page, u8 arg1, u8 arg2) {
         i++;
         g_TitleMenuLayout.offset[0].y = 0x109;
         break;
-    case 6:
+    case MENUPAGE_AUDIO:
         g_TitleMenuLayout.backPage = 2;
         g_TitleMenuLayout.title = string_table_get(0xC5);
         g_TitleMenuLayout.items[i] = string_table_get(0xCA);
@@ -3754,7 +3970,7 @@ MenuPageLayout *DeviceText(u8 page, u8 arg1, u8 arg2) {
         g_TitleMenuLayout.itemType[i] = 0x19;
         i++;
         break;
-    case 7:
+    case MENUPAGE_PASSCODE:
         g_TitleMenuLayout.backPage = 2;
         g_TitleMenuLayout.title = string_table_get(0xC3);
         g_TitleMenuLayout.baseY = -0x19;
@@ -3775,7 +3991,7 @@ MenuPageLayout *DeviceText(u8 page, u8 arg1, u8 arg2) {
         g_TitleMenuLayout.offset[3].y = 0xA5;
         g_TitleMenuLayout.scale[0] = 1.4f;
         break;
-    case 9:
+    case MENUPAGE_LANGUAGE:
         g_TitleMenuLayout.backPage = 3;
         g_TitleMenuLayout.title = string_table_get(0xC8);
         g_TitleMenuLayout.items[i] = string_table_get(0x8E);
@@ -3796,7 +4012,7 @@ MenuPageLayout *DeviceText(u8 page, u8 arg1, u8 arg2) {
             i++;
         }
         break;
-    case 11:
+    case MENUPAGE_BONUS:
         g_TitleMenuLayout.title = string_table_get(0xF1);
         g_TitleMenuLayout.items[i] = string_table_get(0xF2);
         g_TitleMenuLayout.itemType[i] = 1;
@@ -3813,7 +4029,7 @@ MenuPageLayout *DeviceText(u8 page, u8 arg1, u8 arg2) {
         g_TitleMenuLayout.scale[1] = 0.9f;
         g_TitleMenuLayout.scale[2] = 0.9f;
         break;
-    case 12:
+    case MENUPAGE_CONCERT_HALL:
         g_TitleMenuLayout.title = k_str_title_empty;
         g_TitleMenuLayout.backPage = 0xB;
         g_TitleMenuLayout.items[i] = "<<<";
@@ -3836,14 +4052,14 @@ MenuPageLayout *DeviceText(u8 page, u8 arg1, u8 arg2) {
         g_TitleMenuLayout.scale[1] = 0.9f;
         g_TitleMenuLayout.scale[2] = 0.9f;
         break;
-    case 13:
+    case MENUPAGE_CUTSCENES:
         g_TitleMenuLayout.title = k_str_title_empty;
         g_TitleMenuLayout.items[i] = string_table_get(0xB8);
         g_TitleMenuLayout.itemType[i] = 1;
         g_TitleMenuLayout.itemParam[i] = 0xB;
         i++;
         break;
-    case 10:
+    case MENUPAGE_ERASE_HIGHSCORES:
         g_TitleMenuLayout.backPage = 4;
         sprintf(g_TitleEraseTitleText, "%s %s", string_table_get(0xBE), string_table_get(0xC1));
         g_TitleMenuLayout.title = g_TitleEraseTitleText;
@@ -4270,7 +4486,7 @@ s32 Star_Update(WipeState *st, f32 dt) {
     st->pos += dt * 10.5f;
 
     switch (st->dir) {
-    case 0:
+    case WIPE_DIR_LEFT_TO_RIGHT:
         col = (s32)st->pos - 2;
         if (col != st->lastCol && col >= 0 && col < w) {
             for (row = 0; row < st->imgA->buf->h; row++) {
@@ -4290,7 +4506,7 @@ s32 Star_Update(WipeState *st, f32 dt) {
         }
         break;
 
-    case 1:
+    case WIPE_DIR_RIGHT_TO_LEFT:
         { s32 w1 = w + 1; col = w1 - (s32)st->pos; }
         if (col != st->lastCol && col >= 0 && col < w) {
             for (row = 0; row < st->imgA->buf->h; row++) {
@@ -4364,7 +4580,7 @@ void Starfield_BuildMesh(Star *s) {
     s32 k;
 
     switch (mode) {
-    case 0:
+    case WIPE_DIR_LEFT_TO_RIGHT:
         y0 = -(f32)shown->rows / 2.0f;
         x0 = -(f32)shown->cols / 2.0f + s->time - 1.0f;
         step = 1;
@@ -4372,7 +4588,7 @@ void Starfield_BuildMesh(Star *s) {
         startCol = (s32)s->time;
         startCol--;
         break;
-    case 1:
+    case WIPE_DIR_RIGHT_TO_LEFT:
         y0 = -(f32)shown->rows / 2.0f;
         x0 = (f32)shown->cols / 2.0f - s->time;
         step = -1;
@@ -4380,8 +4596,8 @@ void Starfield_BuildMesh(Star *s) {
         startCol = (s32)s->time;
         startCol = shown->cols - startCol;
         break;
-    case 2:
-    case 3:
+    case WIPE_DIR_TOP_TO_BOTTOM:
+    case WIPE_DIR_BOTTOM_TO_TOP:
         break;
     }
 
@@ -4423,11 +4639,11 @@ void Starfield_BuildMesh(Star *s) {
         f = x0 - (f32)xi + 1.0f;
 
         switch (s->mode) {
-        case 0: {
+        case WIPE_DIR_LEFT_TO_RIGHT: {
             u16 u = (u16)(u32)(f * 4096.0f);
             u8 c = (u8)(u32)(f * 255.0f);
             switch (i % 3) {
-            case 2:
+            case WIPE_STRIP_SOLID:
                 m->verts[k].x = (f32)(xi - 1);
                 m->verts[k + 2].x = (f32)(xi - 1);
                 m->verts[k + 1].x -= 1.0f;
@@ -4441,7 +4657,7 @@ void Starfield_BuildMesh(Star *s) {
                 tile->rgba[1][3] = 0xFF;
                 tile->rgba[0][3] = 0xFF;
                 break;
-            case 0:
+            case WIPE_STRIP_LEADING:
                 m->verts[k + 1].x = (f32)xi;
                 m->verts[k + 3].x = (f32)xi;
                 tile->uv[0][0] = u;
@@ -4453,7 +4669,7 @@ void Starfield_BuildMesh(Star *s) {
                 tile->rgba[2][3] = c;
                 tile->rgba[3][3] = 0xFF;
                 break;
-            case 1:
+            case WIPE_STRIP_TRAILING:
                 m->verts[k].x = (f32)xi;
                 m->verts[k + 2].x = (f32)xi;
                 tile->uv[0][0] = 0;
@@ -4468,11 +4684,11 @@ void Starfield_BuildMesh(Star *s) {
             }
             break;
         }
-        case 1: {
+        case WIPE_DIR_RIGHT_TO_LEFT: {
             u16 u = (u16)(u32)((1.0f - f) * 4096.0f);
             u8 c = (u8)(u32)((1.0f - f) * 255.0f);
             switch (i % 3) {
-            case 2:
+            case WIPE_STRIP_SOLID:
                 m->verts[k + 1].x = (f32)(xi + 1);
                 m->verts[k + 3].x = (f32)(xi + 1);
                 m->verts[k].x += 1.0f;
@@ -4486,7 +4702,7 @@ void Starfield_BuildMesh(Star *s) {
                 tile->rgba[1][3] = 0xFF;
                 tile->rgba[0][3] = 0xFF;
                 break;
-            case 0:
+            case WIPE_STRIP_LEADING:
                 m->verts[k].x = (f32)xi;
                 m->verts[k + 2].x = (f32)xi;
                 tile->uv[0][0] = 0;
@@ -4498,7 +4714,7 @@ void Starfield_BuildMesh(Star *s) {
                 tile->rgba[2][3] = 0xFF;
                 tile->rgba[3][3] = c;
                 break;
-            case 1:
+            case WIPE_STRIP_TRAILING:
                 m->verts[k + 1].x = (f32)xi;
                 m->verts[k + 3].x = (f32)xi;
                 tile->uv[0][0] = 0x1000 - u;
@@ -5044,7 +5260,7 @@ u16 Title_StepConfirm(u8 reset, u16 retVal, f32 dt, MenuConfirmPrompt *menu, f32
         return 0;
     }
     switch (g_TitleConfirmState) {
-    case 0: {
+    case CONFIRM_STATE_FADE_OUT: {
         f32 inv;
         u8 isFirst;
         g_TitleConfirmFade += 2.0f * dt;
@@ -5086,7 +5302,7 @@ u16 Title_StepConfirm(u8 reset, u16 retVal, f32 dt, MenuConfirmPrompt *menu, f32
         }
         break;
     }
-    case 1: {
+    case CONFIRM_STATE_FADE_IN: {
         f32 inv;
         g_TitleConfirmFade -= 2.0f * dt;
         if (g_TitleConfirmFade < 0.0f) {
@@ -5100,7 +5316,7 @@ u16 Title_StepConfirm(u8 reset, u16 retVal, f32 dt, MenuConfirmPrompt *menu, f32
         Font_SetLayerAlpha(5, 8, (u8)(u32)(fade * 85.0f * ((f32)Font_GetLayer(5, menu->sel)->alpha / 255.0f)));
         break;
     }
-    case 2:
+    case CONFIRM_STATE_INPUT:
         if (Input_GetMenuKeys(pad) & 0x9000) {
             if (menu->sel == 3) {
                 if (g_TitleConfirmCount == 0) {
@@ -5177,7 +5393,7 @@ void Passcode_Screen(HighScoreRecord *table, HighScoreScreenState *h_state, u8 p
 
     amp = 0.0f;
     switch (h_state->phase) {
-    case 0: {
+    case HS_PHASE_BUILD: {
         s8 i;
         s8 row;
         Font_SetTabStops(0xB, tabs1, 5);
@@ -5251,7 +5467,7 @@ void Passcode_Screen(HighScoreRecord *table, HighScoreScreenState *h_state, u8 p
         }
         h_state->phase = 1;
     }
-    case 1:
+    case HS_PHASE_FADE_IN:
         h_state->time += dt * 1.2717f;
         if (h_state->time > 1.0f) {
             h_state->time = 1.0f;
@@ -5262,7 +5478,7 @@ void Passcode_Screen(HighScoreRecord *table, HighScoreScreenState *h_state, u8 p
             h_state->phase = 2;
         }
         break;
-    case 2: {
+    case HS_PHASE_HOLD: {
         s8 dir = 1;
         h_state->time += dt;
         amp = 254.0f;
@@ -5283,7 +5499,7 @@ void Passcode_Screen(HighScoreRecord *table, HighScoreScreenState *h_state, u8 p
         }
         break;
     }
-    case 3:
+    case HS_PHASE_FADE_OUT:
         h_state->time += dt * 1.2717f;
         if (h_state->time > 1.0f) {
             h_state->time = 1.0f;
@@ -5482,7 +5698,7 @@ void Title_Run(u8 pad, s32 stats, u8 level, u8 mode) {
         ring_cursor_zeroer();
         g_TitleView.root = NULL;
         switch (state) {
-        case 0:
+        case TALLY_STATE_FADE_BANNER:
             if (alpha1 == 1.0f) {
                 alpha3 += dt;
                 if (alpha3 > 1.0f) {
@@ -5494,14 +5710,14 @@ void Title_Run(u8 pad, s32 stats, u8 level, u8 mode) {
                 }
             }
             break;
-        case 1:
+        case TALLY_STATE_WAIT_BANNER:
             if (Input_GetMenuKeys(pad) & 0x9000) {
                 state = 2;
             } else if (songDone) {
                 state = 2;
             }
             break;
-        case 2:
+        case TALLY_STATE_FADE_STATS:
             alpha2 += dt;
             if (alpha2 > 1.0f) {
                 alpha2 = 1.0f;
@@ -5513,7 +5729,7 @@ void Title_Run(u8 pad, s32 stats, u8 level, u8 mode) {
                 state = 3;
             }
             break;
-        case 3:
+        case TALLY_STATE_SHOW_STATS:
             waitT += dt;
             if (!speechDone && (waitT > 1.5f) && (mode == 0)) {
                 speechDone = 1;
@@ -5529,7 +5745,7 @@ void Title_Run(u8 pad, s32 stats, u8 level, u8 mode) {
             }
             Tally_SetFontAlpha(alpha2, dt);
             break;
-        case 5:
+        case TALLY_STATE_EXIT_WIPE:
             fadeOut += dt * 0.5f;
             if (fadeOut > 1.0f) {
                 fadeOut = 1.0f;
@@ -5691,7 +5907,7 @@ void craft_cfg_init_default(s32 arg0, u8 arg1) {
     extern TitleLightPair g_TitleMedalLights;
 
     switch (arg1) {
-    case 0:
+    case MEDAL_TIER_NONE:
         g_TitleRebelLights.f24 = 0.20769233f;
         g_TitleRebelLights.f28 = 0.2f;
         g_TitleRebelLights.f2C = 0.1923077f;
@@ -5699,7 +5915,7 @@ void craft_cfg_init_default(s32 arg0, u8 arg1) {
         g_TitleRebelLights.f80 = 1.344f;
         g_TitleRebelLights.f84 = 1.316f;
         break;
-    case 1:
+    case MEDAL_TIER_BRONZE:
         g_TitleMedalLights.f24 = 0.1f;
         g_TitleMedalLights.f28 = 0.078f;
         g_TitleMedalLights.f2C = 0.078f;
@@ -5707,7 +5923,7 @@ void craft_cfg_init_default(s32 arg0, u8 arg1) {
         g_TitleMedalLights.f80 = 0.7f;
         g_TitleMedalLights.f84 = 0.49f;
         break;
-    case 2:
+    case MEDAL_TIER_SILVER:
         g_TitleMedalLights.f24 = 0.1f;
         g_TitleMedalLights.f28 = 0.1f;
         g_TitleMedalLights.f2C = 0.1f;
@@ -5715,7 +5931,7 @@ void craft_cfg_init_default(s32 arg0, u8 arg1) {
         g_TitleMedalLights.f80 = 1.4f;
         g_TitleMedalLights.f84 = 1.4f;
         break;
-    case 3:
+    case MEDAL_TIER_GOLD:
         g_TitleMedalLights.f24 = 0.0f;
         g_TitleMedalLights.f28 = 0.0f;
         g_TitleMedalLights.f2C = 0.0f;
@@ -5906,23 +6122,23 @@ u8 Tally_BuildText(MedalStats *stats, u8 level, u8 mode) {
         for (i = 0; i < 5; i++) {
             char *out = ((met >> i) & 1) ? &textA[lenA] : &textB[lenB];
             switch (i) {
-            case 0:
+            case TALLY_CRIT_TIME:
                 sprintf(out, string_table_get(0xDC), stats->time / 60, stats->time % 60);
                 sprintf(&textA[strlen(textA)], string_table_get(0xE1), req->time / 60, req->time % 60);
                 break;
-            case 1:
+            case TALLY_CRIT_KILLS:
                 sprintf(out, string_table_get(0xDD), stats->kills);
                 sprintf(&textA[strlen(textA)], string_table_get(0xE2), req->kills);
                 break;
-            case 2:
+            case TALLY_CRIT_ACCURACY:
                 sprintf(out, string_table_get(0xDE), pct);
                 sprintf(&textA[strlen(textA)], string_table_get(0xE3), req->accuracy);
                 break;
-            case 3:
+            case TALLY_CRIT_FRIENDLIES:
                 sprintf(out, string_table_get(0xDF), stats->friendlies);
                 sprintf(&textA[strlen(textA)], string_table_get(0xE4), req->friendlies);
                 break;
-            case 4:
+            case TALLY_CRIT_BONUSES:
                 sprintf(out, string_table_get(0xE0), stats->bonuses);
                 sprintf(&textA[strlen(textA)], string_table_get(0xE5), req->bonuses);
                 break;
@@ -6059,7 +6275,7 @@ void ui_credits_run(void) {
         }
         g_TitleView.root = NULL;
         switch (state) {
-        case 0:
+        case CREDITS_RUN_ACTIVE:
             fade -= dt * 1.5f;
             if (fade < 0.0f) {
                 fade = 0.0f;
@@ -6069,7 +6285,7 @@ void ui_credits_run(void) {
                 state = 1;
             }
             break;
-        case 1:
+        case CREDITS_RUN_FADE_OUT:
             alpha -= dt;
             if (alpha < 0.0f) {
                 alpha = 0.0f;
@@ -6081,7 +6297,7 @@ void ui_credits_run(void) {
                 sndSeqVolume(0, 0x190, g_TitleSongSeq, 1);
             }
             break;
-        case 2:
+        case CREDITS_RUN_WAIT_FADE:
             if (Fade_Update(g_TitleFrontendPool2, &g_TitleView, dt)) {
                 done = 1;
             }
@@ -6152,7 +6368,7 @@ void credits_update(CreditsCtx *ctx, f32 fade, f32 dt) {
     u8 a;
 
     switch (ctx->state) {
-    case 0:
+    case CREDITS_PAGE_LOAD:
         ctx->mask = credits_layout_page(ctx);
         if (ctx->mask != 0) {
             for (i = 0; i < 16; i++) {
@@ -6169,7 +6385,7 @@ void credits_update(CreditsCtx *ctx, f32 fade, f32 dt) {
             break;
         }
         /* fallthrough */
-    case 1:
+    case CREDITS_PAGE_FADE_IN:
         ctx->alpha += dt * 3.0f;
         if (ctx->alpha > 1.0f) {
             ctx->alpha = 1.0f;
@@ -6177,7 +6393,7 @@ void credits_update(CreditsCtx *ctx, f32 fade, f32 dt) {
             ctx->timer = 6.0f;
         }
         break;
-    case 2:
+    case CREDITS_PAGE_HOLD:
         ctx->timer -= dt;
         if (ctx->timer < 0.0f) {
             if (ctx->endFlag != 0) {
@@ -6187,14 +6403,14 @@ void credits_update(CreditsCtx *ctx, f32 fade, f32 dt) {
             }
         }
         break;
-    case 3:
+    case CREDITS_PAGE_FADE_OUT:
         ctx->alpha -= dt * 3.0f;
         if (ctx->alpha < 0.0f) {
             ctx->alpha = 0.0f;
             ctx->state = 0;
         }
         break;
-    case 4:
+    case CREDITS_PAGE_SCROLL:
         ctx->alpha += dt / 3.0f;
         if (ctx->alpha > 1.0f) {
             ctx->alpha = 1.0f;
@@ -6628,7 +6844,7 @@ void ui_legal_screen_run(void) {
         g_TitleView.root = NULL;
         g_TitleFrontendTimer += dt;
         switch (state) {
-        case 0:
+        case INTRO_STATE_FADE_IN:
             alpha += 2.0f * dt;
             if (alpha > 1.0f) {
                 alpha = 1.0f;
@@ -6640,14 +6856,14 @@ void ui_legal_screen_run(void) {
                 state = 1;
             }
             break;
-        case 1:
+        case INTRO_STATE_HOLD:
             timer += dt;
             if (timer > holdTime) {
                 timer = holdTime;
                 state = 2;
             }
             break;
-        case 2:
+        case INTRO_STATE_FADE_OUT:
             alpha -= 2.0f * dt;
             if (alpha < 0.0f) {
                 alpha = 0.0f;
@@ -6898,14 +7114,14 @@ void ui_jukebox_run(u8 pad) {
         }
         g_TitleView.root = NULL;
         switch (state) {
-        case 0:
+        case JUKEBOX_STATE_FADE_IN:
             fade -= dt * 0.5f;
             if (fade < 0.0f) {
                 fade = 0.0f;
                 state = 1;
             }
             break;
-        case 1:
+        case JUKEBOX_STATE_ACTIVE:
             if (g_GameInfo.progressFlags & 0x20) {
                 if (Input_GetMenuKeys(pad) & 0xD000) {
                     sndFXStart(0x17, 0x6E, 0x40);
@@ -6950,7 +7166,7 @@ void ui_jukebox_run(u8 pad) {
                 }
                 if (Input_GetMenuKeys(pad) & 0x9000) {
                     switch (menu->kind[menu->selected]) {
-                    case 1:
+                    case MENUITEM_SUBMENU:
                         nextMenu = menu->value[menu->selected];
                         if (((nextMenu == 0xC) && !(g_GameInfo.progressFlags & 0x80000)) || ((nextMenu == 0xD) && !(g_GameInfo.progressFlags & 0x100000))) {
                             sndFXStart(0x18, 0x64, 0x40);
@@ -6963,26 +7179,26 @@ void ui_jukebox_run(u8 pad) {
                             state = 2;
                         }
                         break;
-                    case 2:
+                    case MENUITEM_START_GAME:
                         sndFXStart(0x43, 0x6E, 0x40);
                         sndSeqVolume(0, 0x6D6, g_TitleSongSeq, 1);
                         attract_state_word_set_b(8);
                         state = 3;
                         break;
-                    case 0x19:
+                    case MENUITEM_BACK:
                     do_exit:
                         sndFXStart(0x17, 0x6E, 0x40);
                         sndSeqVolume(0, 0x3E8, g_TitleSongSeq, 1);
                         state = 3;
                         break;
-                    case 0x1D:
+                    case MENUITEM_JUKEBOX_NEXT:
                         sndFXStart(0x6C, 0x37, 0x40);
                         g_JukeboxSelectedIndex++;
                         if (g_JukeboxSongs[g_JukeboxSelectedIndex].name[0] == 0) {
                             g_JukeboxSelectedIndex = 0;
                         }
                         goto update_song_name;
-                    case 0x1C:
+                    case MENUITEM_JUKEBOX_PREV:
                         sndFXStart(0x6C, 0x37, 0x40);
                         if (g_JukeboxSelectedIndex == 0) {
                             do {
@@ -7007,7 +7223,7 @@ void ui_jukebox_run(u8 pad) {
                         }
                         break;
                     }
-                    case 0x1E:
+                    case MENUITEM_JUKEBOX_PLAY:
                         sndFXStart(0x6C, 0x37, 0x40);
                         if (songState == 0) {
                             pending = g_JukeboxSelectedIndex;
@@ -7018,7 +7234,7 @@ void ui_jukebox_run(u8 pad) {
                 }
             }
             break;
-        case 2:
+        case JUKEBOX_STATE_SWITCH_MENU:
             t -= dt;
             if (t < 0.0f) {
                 t = 0.0f;
@@ -7026,7 +7242,7 @@ void ui_jukebox_run(u8 pad) {
                 state = 1;
             }
             break;
-        case 3:
+        case JUKEBOX_STATE_FADE_OUT:
             fade += dt * 0.5f;
             if (fade > 1.0f) {
                 fade = 1.0f;
@@ -7035,13 +7251,13 @@ void ui_jukebox_run(u8 pad) {
             break;
         }
         switch (songState) {
-        case 0:
+        case JUKEBOX_SONG_IDLE:
             if (pending != -1) {
                 sndSeqVolume(0, 0x7D0, g_TitleSongSeq, 1);
                 songState = 2;
             }
             break;
-        case 2:
+        case JUKEBOX_SONG_FADING_OUT:
             if (!sndSeqGetValid(g_TitleSongSeq)) {
                 u32 i;
                 AudioMsg *msg;
@@ -7065,7 +7281,7 @@ void ui_jukebox_run(u8 pad) {
                 songState = 1;
             }
             break;
-        case 1:
+        case JUKEBOX_SONG_LOADING:
             if (queue_sync_acquire_gate(g_GameThreadId) != NULL) {
                 g_TitleSongSeq = sndSeqPlay((u16)group, (u16)song, sound_get_song_data(song), NULL);
                 sndSeqVolume(0x78, 0xA, g_TitleSongSeq, 0);
@@ -7235,14 +7451,14 @@ void actor_mission_obj_update_special(EndingHalView *view, EndingRec *rec, f32 f
     g_EndingObj.f20 = 0;
     node_pending_pair_clear(&g_EndingObj);
     switch (rec->state) {
-    case 0:
+    case SHOWCASE_STATE_FADE_IN:
         rec->alpha += dt;
         if (rec->alpha > 1.0f) {
             rec->alpha = 1.0f;
             rec->state = 1;
         }
         break;
-    case 1:
+    case SHOWCASE_STATE_DISPLAY:
         if (rec->glow != NULL) {
             Vec3 pos;
             pos.x = __cosf((g_TitleFrontendTimer * 1.1f * 3.1415927f) / 180.0f) * 0.4f;
@@ -7259,7 +7475,7 @@ void actor_mission_obj_update_special(EndingHalView *view, EndingRec *rec, f32 f
             rec->state = 2;
         }
         break;
-    case 2:
+    case SHOWCASE_STATE_FADE_OUT:
         rec->alpha -= dt;
         if (rec->alpha < 0.0f) {
             if (rec->inst != NULL) {
@@ -7540,10 +7756,10 @@ void Passcode_Submit(s32 arg0) {
     u8 sp10 = 0;
 
     switch (Cheat_Apply(arg0, 0, &sp10)) {
-    case 0:
+    case PASSCODE_RESULT_INVALID:
         sndFXStart(0x66, 0x6E, 0x40);
         break;
-    case 1:
+    case PASSCODE_RESULT_VALID:
         sndFXStart(0x17, 0x5F, 0x40);
         break;
     }

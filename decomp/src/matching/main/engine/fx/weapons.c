@@ -1,5 +1,6 @@
 /* Merged Pure-C TU: main/engine/fx/weapons (9 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_enums.h"
 
 typedef struct {
     f32 x;
@@ -123,11 +124,11 @@ u16 weapon_fire_projectile(s32 arg0, u16 arg1, void *arg2, Vec3f *arg3, s32 arg4
     p.target = arg4;
 
     switch (arg0) {
-        case 9:
+        case SHOT_AI_BOMB:
             if (g_InFrontend == 0) {
                 Speech_Stub(0xFA);
             }
-        case 8: {
+        case SHOT_BOMB: {
             u16 dmg = g_weapon_info_table[g_Difficulty + 8];
             p.scale.z = 0.1f;
             p.scale.y = 0.1f;
@@ -136,7 +137,7 @@ u16 weapon_fire_projectile(s32 arg0, u16 arg1, void *arg2, Vec3f *arg3, s32 arg4
             break;
         }
 
-        case 6:
+        case SHOT_LASER_TROOPER:
             if (g_InFrontend == 0) {
                 Speech_Stub(0xFA);
             }
@@ -146,11 +147,11 @@ u16 weapon_fire_projectile(s32 arg0, u16 arg1, void *arg2, Vec3f *arg3, s32 arg4
             p.damage = g_weapon_info_table[g_Difficulty + 4];
             break;
 
-        case 11:
+        case SHOT_AI_MISSILE:
             if (g_InFrontend == 0) {
                 Speech_Stub(0xFA);
             }
-        case 10: {
+        case SHOT_MISSILE: {
             u16 dmg = g_weapon_info_table[g_Difficulty + 12];
             p.scale.z = 0.25f;
             p.scale.y = 0.25f;
@@ -159,14 +160,14 @@ u16 weapon_fire_projectile(s32 arg0, u16 arg1, void *arg2, Vec3f *arg3, s32 arg4
             break;
         }
 
-        case 14:
+        case SHOT_CLUSTER:
             p.damage = g_weapon_info_table[g_Difficulty + 12];
             p.scale.x = arg3->x * 0.25f;
             p.scale.y = arg3->y * 0.25f;
             p.scale.z = arg3->z * 0.25f;
             break;
 
-        case 13: {
+        case SHOT_TORPEDO: {
             u16 dmg = g_weapon_info_table[g_Difficulty + 20];
             p.scale.z = 0.25f;
             p.scale.y = 0.25f;
@@ -175,14 +176,14 @@ u16 weapon_fire_projectile(s32 arg0, u16 arg1, void *arg2, Vec3f *arg3, s32 arg4
             break;
         }
 
-        case 12:
+        case SHOT_ION:
             p.damage = g_weapon_info_table[g_Difficulty + 16];
             goto scale_vec;
 
-        case 2:
-        case 3:
-        case 4:
-        case 5:
+        case SHOT_LASER_GREEN:
+        case SHOT_LASER_ATST:
+        case SHOT_LASER_TIE:
+        case SHOT_LASER_ATAT:
             if (g_InFrontend == 0) {
                 Speech_Stub(0xFA);
             }
@@ -208,28 +209,28 @@ u16 weapon_fire_projectile(s32 arg0, u16 arg1, void *arg2, Vec3f *arg3, s32 arg4
     p.damage = (u16)((f32)p.damage * arg6);
 
     switch (arg0) {
-        case 11:
+        case SHOT_AI_MISSILE:
             ret = actor_create(missile_actor_handler, &p, 2, 0xC);
             break;
-        case 10:
-        case 13:
-        case 14:
+        case SHOT_MISSILE:
+        case SHOT_TORPEDO:
+        case SHOT_CLUSTER:
             ret = actor_create(missile_actor_handler, &p, 2, 0x23);
             break;
-        case 9:
+        case SHOT_AI_BOMB:
             ret = actor_create(bomb_actor_handler, &p, 4, 0xC);
             break;
-        case 8:
+        case SHOT_BOMB:
             ret = actor_create(bomb_actor_handler, &p, 4, 0x23);
             break;
-        case 12:
+        case SHOT_ION:
             ret = actor_create(Laser_Create, &p, 2, 0x23);
             break;
-        case 4:
-        case 5:
+        case SHOT_LASER_TIE:
+        case SHOT_LASER_ATAT:
             ret = actor_create(Laser_Create, &p, 4, 0xC);
             break;
-        case 1:
+        case SHOT_LASER_HOMING:
             ret = actor_create(Laser_Create, &p, 4, 0x23);
             break;
         default:

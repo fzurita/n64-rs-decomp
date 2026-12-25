@@ -1,6 +1,12 @@
 /* Merged Pure-C TU: ovl0/math/ai_targeting (49 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "f5_fpu_intrinsics.h"
+#include "rs_enums.h"
+
+typedef enum AiGunSlot {
+    AIGUN_PRIMARY   = 0,
+    AIGUN_SECONDARY = 1
+} AiGunSlot;
 
 typedef struct {
     f32 x;
@@ -275,50 +281,50 @@ s32 ai_acquire_target(AiRec *ai, s32 mode1, s32 mode2, f32 dt) {
         noPlayerRoll = 0;
         idleOnly = 0;
         switch (mode1) {
-        case 7:
+        case AITARGET_IDLE_PLAYER:
             idleOnly = 1;
-        case 0:
+        case AITARGET_PLAYER:
             lists[0] = 1;
             noPlayerRoll = 1;
             break;
-        case 8:
+        case AITARGET_IDLE_GROUND:
             noPlayerRoll = 1;
             idleOnly = 1;
-        case 1:
+        case AITARGET_GROUND:
             if (ai->side == 1) {
                 lists[0] = 9;
             } else {
                 lists[0] = 7;
             }
             break;
-        case 9:
+        case AITARGET_IDLE_AIR:
             noPlayerRoll = 1;
             idleOnly = 1;
-        case 2:
+        case AITARGET_AIR:
             if (ai->side == 1) {
                 lists[0] = 0;
             } else {
                 lists[0] = 5;
             }
             break;
-        case 10:
+        case AITARGET_IDLE_BUILDING:
             noPlayerRoll = 1;
             idleOnly = 1;
-        case 3:
+        case AITARGET_BUILDING:
             if (ai->side == 1) {
                 lists[0] = 8;
             } else {
                 lists[0] = 6;
             }
             break;
-        case 5:
+        case AITARGET_MARKED:
             if (ai->side == 1) {
                 lists[0] = 12;
             } else {
                 lists[0] = 13;
             }
             break;
-        case 4:
+        case AITARGET_ANY:
             count = 4;
             if (ai->side == 1) {
                 lists[0] = 12;
@@ -332,7 +338,7 @@ s32 ai_acquire_target(AiRec *ai, s32 mode1, s32 mode2, f32 dt) {
                 lists[3] = 6;
             }
             break;
-        case 6:
+        case AITARGET_NONE:
             ai_target_link_clear(t);
             return 0;
         }
@@ -891,10 +897,10 @@ s32 ai_check_line_of_fire(AiRec *arg0, void *arg1, AiGun *arg2, f32 *arg3) {
     s32 rawRange;
 
     switch ((s32)arg2) {
-    case 0:
+    case AIGUN_PRIMARY:
         maxRange = (f32)arg0->guns[0].rangeX100 / 100.0f;
         break;
-    case 1:
+    case AIGUN_SECONDARY:
         maxRange = (f32)arg0->guns[1].rangeX100 / 100.0f;
         break;
     default:
@@ -913,11 +919,11 @@ s32 ai_check_line_of_fire(AiRec *arg0, void *arg1, AiGun *arg2, f32 *arg3) {
         *arg3 = 0.0f;
     }
     switch ((s32)arg2) {
-    case 0:
+    case AIGUN_PRIMARY:
         arg0->guns[0].blocked = hitTerrain;
         arg0->guns[0].fireRange = q.range;
         break;
-    case 1:
+    case AIGUN_SECONDARY:
         arg0->guns[1].blocked = hitTerrain;
         arg0->guns[1].fireRange = q.range;
         break;

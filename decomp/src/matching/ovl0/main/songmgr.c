@@ -1,5 +1,18 @@
 /* Merged Pure-C TU: ovl0/main/songmgr (26 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_enums.h"
+
+typedef enum SongIndexSpecial {
+    SONG_IDX_NONE = 0,
+    SONG_IDX_KEEP = 1
+} SongIndexSpecial;
+
+typedef enum SongBoxSlot {
+    BOX_SONG_ENTER    = 0,
+    BOX_SONG_CHOICE1  = 1,
+    BOX_SONG_FALLBACK = 2,
+    BOX_SONG_LEAVE    = 3
+} SongBoxSlot;
 
 typedef struct {
     s32 handle;     /* 0x00 */
@@ -958,17 +971,17 @@ s32 SongMgr_LoadJingles(void) {
     sound_load_song_data(g_GameThreadId, 0x37);
     sound_load_song_data(g_GameThreadId, 0x3C);
     switch (g_CurrentLevelId) {
-    case 3:
+    case LEVEL_CORELLIA:
         sound_load_song_data(g_GameThreadId, 0x3A);
         break;
-    case 8:
+    case LEVEL_KESSEL_1:
         sound_load_song_data(g_GameThreadId, 0x39);
         break;
-    case 9:
+    case LEVEL_KESSEL_2:
         sound_load_song_data(g_GameThreadId, 0x3A);
         sound_load_song_data(g_GameThreadId, 0x3B);
         break;
-    case 18:
+    case LEVEL_BONUS_3:
         sound_load_song_data(g_GameThreadId, 0x3B);
         break;
     }
@@ -1066,12 +1079,12 @@ s32 SongMgr_EnterBox(MusicBoxParams *arg0) {
     if (arg0->pushCurrent == 1) {
         SongMgr_PushSong();
         switch (arg0->enterSong) {
-        case 0:
+        case SONG_IDX_NONE:
             g_smBoxSong.songIndex = 0;
             g_smBoxSong.songId = 0xFFFF;
             g_smBoxSong.groupId = 0xFFFF;
             break;
-        case 1:
+        case SONG_IDX_KEEP:
             g_smBoxSong.songIndex = 1;
             g_smBoxSong.groupId = g_smSaved.groupId;
             g_smBoxSong.songId = g_smSaved.songId;
@@ -1139,19 +1152,19 @@ void SongMgr_QueueBoxSong(const char *arg0, s32 arg1) {
         return;
     }
     switch (arg1) {
-    case 0:
+    case BOX_SONG_ENTER:
         idx = box->songs[0];
         idx -= 2;
         break;
-    case 1:
+    case BOX_SONG_CHOICE1:
         idx = box->songs[1];
         idx -= 2;
         break;
-    case 2:
+    case BOX_SONG_FALLBACK:
         idx = box->songs[2];
         idx -= 2;
         break;
-    case 3:
+    case BOX_SONG_LEAVE:
         idx = box->songs[3];
         idx -= 2;
         break;
@@ -1191,19 +1204,19 @@ void SongMgr_ForceBoxSong(const char *arg0, s32 arg1) {
         return;
     }
     switch (arg1) {
-    case 0:
+    case BOX_SONG_ENTER:
         idx = box->songs[0];
         idx -= 2;
         break;
-    case 1:
+    case BOX_SONG_CHOICE1:
         idx = box->songs[1];
         idx -= 2;
         break;
-    case 2:
+    case BOX_SONG_FALLBACK:
         idx = box->songs[2];
         idx -= 2;
         break;
-    case 3:
+    case BOX_SONG_LEAVE:
         idx = box->songs[3];
         idx -= 2;
         break;

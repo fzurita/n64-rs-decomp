@@ -1,5 +1,13 @@
 /* Merged Pure-C TU: ovl0/objects/yachts (3 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_enums.h"
+
+typedef enum YachtState {
+    YACHT_NEW     = 0,
+    YACHT_MOVING  = 1,
+    YACHT_STOPPED = 2,
+    YACHT_DYING   = 3
+} YachtState;
 
 typedef struct { f32 x, y, z, w; } Quat;
 typedef struct {
@@ -269,8 +277,8 @@ s32 Yacht_Handler(GameObj *arg0, u16 arg1, void *arg2) {
     Vec3f v;
 
     switch (arg1) {
-    case 1:
-    case 8: {
+    case MSG_CREATE:
+    case MSG_CREATE_ALT: {
         YachtActor *a = (YachtActor *)arg2;
         SpawnAltParams *alt = (SpawnAltParams *)arg2;
         u8 *pathName;
@@ -340,7 +348,7 @@ s32 Yacht_Handler(GameObj *arg0, u16 arg1, void *arg2) {
         Sfx_AttachCraftGlows(&yacht->glows, yacht->inst);
         break;
     }
-    case 2:
+    case MSG_DESTROY:
         if (yacht->engineOn == 1) {
             _sndRemoveEmitter(&yacht->engine);
         }
@@ -349,16 +357,16 @@ s32 Yacht_Handler(GameObj *arg0, u16 arg1, void *arg2) {
         Sfx_FreeGlows(&yacht->glows, yacht->inst);
         hob_inst_destroy(yacht->inst);
         break;
-    case 3: {
+    case MSG_UPDATE: {
         f32 dt = *(f32 *)arg2;
         L3d_CheckZone(yacht, dt, yacht->actor->zones);
         switch (yacht->state) {
-        case 0:
+        case YACHT_NEW:
             break;
-        case 1:
+        case YACHT_MOVING:
             AiMove_Update(yacht->ai, dt);
             break;
-        case 3: {
+        case YACHT_DYING: {
             s32 count = (s16)(Rand_Next() % 5) + 5;
             s32 i;
             for (i = 0; i < count; i++) {
@@ -381,7 +389,7 @@ s32 Yacht_Handler(GameObj *arg0, u16 arg1, void *arg2) {
             actor_destroy(arg0->id);
             return 1;
         }
-        case 2:
+        case YACHT_STOPPED:
             Yacht_UpdateBob(yacht, dt);
             break;
         default:
@@ -402,7 +410,7 @@ s32 Yacht_Handler(GameObj *arg0, u16 arg1, void *arg2) {
         actor_ai_despawn_if_flagged(yacht->ai);
         break;
     }
-    case 4:
+    case MSG_DRAW:
         pose_to_mtx34_vec_scale(&yacht->inst->mat, yacht, &yacht->actor->scale);
         if (Model_Draw(*(s32 *)arg2, yacht->inst, yacht, yacht->radius) != 0 && yacht->glows != 0xFF) {
             model_flares_submit(&yacht->glows, yacht->inst, arg2);
@@ -411,7 +419,7 @@ s32 Yacht_Handler(GameObj *arg0, u16 arg1, void *arg2) {
             sndUpdateEmitter(&yacht->engine, &yacht->pos, &yacht->vel, 0x6E);
         }
         break;
-    case 6: {
+    case MSG_CONTACT: {
         u16 *who = (u16 *)arg2;
         if (*who != 0xFFFF) {
             Vec3f *other = Obj_GetFrame(*who);
@@ -429,7 +437,7 @@ s32 Yacht_Handler(GameObj *arg0, u16 arg1, void *arg2) {
         }
         break;
     }
-    case 5: {
+    case MSG_HIT: {
         HitMsg *hit = (HitMsg *)arg2;
         if (hit->type == 0xC && yacht->actor->fireproof == 0) {
             if (hit->pos != NULL) {
@@ -485,13 +493,13 @@ s32 Yacht_Handler(GameObj *arg0, u16 arg1, void *arg2) {
         }
         break;
     }
-    case 9: {
+    case MSG_NOTE: {
         NoteMsg *note = (NoteMsg *)arg2;
         switch (note->kind) {
-        case 1:
+        case NOTE_PATH_WAIT:
             ai_path_set_trail_params(yacht->ai, note->u.i, note->f9, note->fA, note->f8, note->f4);
             break;
-        case 2:
+        case NOTE_CLIP_SPEED:
             if (note->u.f == 0.0f) {
                 ai_movement_stop(yacht->ai);
                 yacht->state = 2;
@@ -499,7 +507,7 @@ s32 Yacht_Handler(GameObj *arg0, u16 arg1, void *arg2) {
                 yacht->restUp = yacht->up;
             }
             break;
-        case 8:
+        case NOTE_SIDE:
             if (ai_get_hp(yacht->ai) > 0) {
                 actor_list_remove(yacht->targetNode, arg0);
                 yacht->targetNode = actor_list_add(g_ObjListIds[(note->u.i == 1) ? (0x2E / 2) : (0x2C / 2)], arg0);
@@ -519,7 +527,7 @@ s32 Yacht_Handler(GameObj *arg0, u16 arg1, void *arg2) {
         }
         break;
     }
-    case 7:
+    case MSG_FORWARD_HIT:
         Ai_ForwardHit(arg0, arg2);
         break;
     default:

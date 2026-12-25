@@ -1,5 +1,10 @@
 /* Merged Pure-C TU: main/engine/terrain/sky_weather (6 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_enums.h"
+
+enum {
+    LEVEL_BONUS_ATST = 20
+};
 
 typedef struct {
     void *next;
@@ -984,9 +989,9 @@ s32 sky_weather_actor_handler(GameObj *arg0, u16 arg1, void *arg2) {
     SkyActorVars *sv = arg0->data;
     s32 i;
     switch (arg1) {
-    case 3:
+    case MSG_UPDATE:
         break;
-    case 1: {
+    case MSG_CREATE: {
         char buf[40];
         sv = (SkyActorVars *)heap_alloc(sizeof(SkyActorVars), 0);
         arg0->data = sv;
@@ -1000,17 +1005,17 @@ s32 sky_weather_actor_handler(GameObj *arg0, u16 arg1, void *arg2) {
             }
         }
         switch (i) {
-        case 9:
-            i = 8;
+        case LEVEL_KESSEL_2:
+            i = LEVEL_KESSEL_1;
             break;
-        case 16:
-            i = 0;
+        case LEVEL_BONUS_1:
+            i = LEVEL_MOS_EISLEY;
             break;
-        case 17:
-            i = 5;
+        case LEVEL_BONUS_2:
+            i = LEVEL_JADE_MOON;
             break;
-        case 20:
-            i = 1;
+        case LEVEL_BONUS_ATST:
+            i = LEVEL_BARKHESH;
             break;
         }
         sprintf(buf, "level/sky_%c", i < 10 ? i + '0' : i + 'a' - 10);
@@ -1028,10 +1033,10 @@ s32 sky_weather_actor_handler(GameObj *arg0, u16 arg1, void *arg2) {
         sv->numMoons = 0;
         sv->clouds = NULL;
         switch (g_CurrentLevelId) {
-        case 10:
+        case LEVEL_TALORAAN:
             Sky_LoadClouds(sv);
             break;
-        case 5: {
+        case LEVEL_JADE_MOON: {
             const char *pkg;
             if (g_ExpansionPakPresent != 0 || g_InFrontend != 0) {
                 pkg = "gnrc_stuff/1ade_moon";
@@ -1046,8 +1051,8 @@ s32 sky_weather_actor_handler(GameObj *arg0, u16 arg1, void *arg2) {
             sv->numMoons = 1;
             break;
         }
-        case 0:
-        case 16:
+        case LEVEL_MOS_EISLEY:
+        case LEVEL_BONUS_1:
             hob_model_load("gnrc_stuff/tat_sun", NULL, 0, 0);
             sv->moons[0] = hob_inst_create("tat_sun");
             setup_sun(&sv->moonDir[0], 1.8f, 0.0f, 0.0f, 0.0f);
@@ -1059,7 +1064,7 @@ s32 sky_weather_actor_handler(GameObj *arg0, u16 arg1, void *arg2) {
             Model_SetDrawFlags(sv->moons[1], NULL, 0x09070000, 0);
             sv->numMoons = 2;
             break;
-        case 1:
+        case LEVEL_BARKHESH:
             hob_model_load("gnrc_stuff/bark_moon", NULL, 0, 0);
             sv->moons[0] = hob_inst_create("moon");
             setup_sun(&sv->moonDir[0], 1.8f, 5.0f, 30.0f, 0.0f);
@@ -1072,7 +1077,7 @@ s32 sky_weather_actor_handler(GameObj *arg0, u16 arg1, void *arg2) {
         sv->sunState = 0;
         break;
     }
-    case 2: {
+    case MSG_DESTROY: {
         for (i = 0; i < sv->numMoons; i++) {
             hob_inst_destroy(sv->moons[i]);
         }
@@ -1083,7 +1088,7 @@ s32 sky_weather_actor_handler(GameObj *arg0, u16 arg1, void *arg2) {
         }
         break;
     }
-    case 4: {
+    case MSG_DRAW: {
         SkyDrawMsgArgs *msg = (SkyDrawMsgArgs *)arg2;
         Vec3f centre;
         SkyActorFrame cam;

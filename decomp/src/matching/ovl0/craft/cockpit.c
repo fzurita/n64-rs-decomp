@@ -1,5 +1,16 @@
 /* Merged Pure-C TU: ovl0/craft/cockpit (28 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_enums.h"
+
+typedef enum SurfaceType {
+    SURFACE_GROUND = 0,
+    SURFACE_WATER  = 1
+} SurfaceType;
+
+typedef enum CraftCollisionResult {
+    CRAFT_COLL_GLANCE = 1,
+    CRAFT_COLL_CRASH  = 2
+} CraftCollisionResult;
 
 typedef struct {
     u16 duration;
@@ -690,9 +701,9 @@ void CraftFx_DamageSpeech(void *arg0) {
             }
         }
         switch (*(u16 *)((s8 *)(arg0) + (0xB4))) {
-        case 0:
-        case 1:
-        case 8:
+        case CRAFT_XWING:
+        case CRAFT_YWING:
+        case CRAFT_NABOO:
             if (g_RegenEnabled == 1) {
                 if ((((f32) (Rand_Next() & 0x3F) * 0.015625f) < 0.2f) && (g_LastPilotLine != 0x112) && (((*(f32 *)((s8 *)(arg0) + (0xC0))) / (*(f32 *)((s8 *)(arg0) + (0xC4)))) > 0.25f)) {
                     var_s0 = 0x112;
@@ -798,11 +809,11 @@ void Craft_PlayScrapeSound(CraftScrapeState *arg0) {
     arg0->flag24C = 1;
     surf = World_GetSurfaceType(arg0->pos_x, arg0->pos_z, &g_HeightCache);
     switch (surf) {
-        case 0:
+        case SURFACE_GROUND:
         default:
             sndAddEmitter(arg0->scrapeEmitter, &arg0->pos_x, &arg0->vel_x, 18.0f, 0.6f, 15, 125, 125, 80);
             break;
-        case 1:
+        case SURFACE_WATER:
             sndAddEmitter(arg0->scrapeEmitter, &arg0->pos_x, &arg0->vel_x, 18.0f, 0.6f, 15, 126, 125, 80);
             break;
     }
@@ -849,16 +860,16 @@ void Craft_LimitAltitude(CraftAltVars *cv, f32 dt, f32 *pitch, f32 *yaw, f32 *ro
     scrapeHeight = 0.2f;
 
     switch (cv->craftType) {
-    case 0:
-    case 1:
+    case CRAFT_XWING:
+    case CRAFT_YWING:
         break;
-    case 2:
+    case CRAFT_AWING:
         sfxSize = 0.2f;
         break;
-    case 3:
+    case CRAFT_VWING:
         scrapeHeight = 0.3f;
         break;
-    case 4:
+    case CRAFT_SPEEDER:
         scrapeHeight = 0.25f;
         sfxSize = -0.2f;
         sfxScale = 0.2f;
@@ -875,21 +886,21 @@ void Craft_LimitAltitude(CraftAltVars *cv, f32 dt, f32 *pitch, f32 *yaw, f32 *ro
         }
         scrapeHeight = -10.0f;
         break;
-    case 5:
+    case CRAFT_FALCON:
         scrapeHeight = 0.4f;
         sfxSize = 1.0f;
         sfxScale = 1.8f;
         break;
-    case 6:
+    case CRAFT_TIE:
         sfxSize = 0.2f;
         sfxScale = 0.5f;
         break;
-    case 7:
+    case CRAFT_T16:
         sfxSize = 0.5f;
         scrapeHeight = 0.4f;
         sfxScale = 1.0f;
         break;
-    case 8:
+    case CRAFT_NABOO:
         sfxSize = 0.2f;
         sfxScale = 0.2f;
         break;
@@ -1504,7 +1515,7 @@ void Sfx_DebrisHandler(CraftDebrisObj *arg0, f32 arg1) {
     }
     Craft_ApplyKnockback((CraftKnockbackSlot *)arg0, arg1);
     switch (Craft_Collide(arg0, arg1, &arg0->eul.x, &arg0->eul.y, &arg0->eul.z, &hit_ground)) {
-    case 1:
+    case CRAFT_COLL_GLANCE:
         if (hit_ground == 0) {
             sndAddEmitter(NULL, &arg0->pos, &arg0->vel, 20.0f, 0.2f, 0, 0x3D, 0x7A, 0x28);
         } else {
@@ -1522,7 +1533,7 @@ void Sfx_DebrisHandler(CraftDebrisObj *arg0, f32 arg1) {
         }
         Craft_Explode((CraftExplodeSlot *)arg0, hit_ground);
         break;
-    case 2:
+    case CRAFT_COLL_CRASH:
         if (hit_ground == 0) {
             sndAddEmitter(NULL, &arg0->pos, &arg0->vel, 20.0f, 0.2f, 0, 0x3D, 0x7A, 0x28);
         } else {
@@ -1711,8 +1722,8 @@ s32 CraftFx_ApplyDamage(CraftDamageVars *arg0, f32 arg1) {
     }
 
     switch (arg0->craft_id) {
-    case 0:
-    case 8:
+    case CRAFT_XWING:
+    case CRAFT_NABOO:
         if (g_RegenEnabled != 0 && (arg0->hp / arg0->max_hp) < 0.25f) {
                         play_once(pick_snd(0x28C, 0x272), 0);
                         play_once(pick_snd(0x28C, 0x104), 1);
@@ -1721,7 +1732,7 @@ s32 CraftFx_ApplyDamage(CraftDamageVars *arg0, f32 arg1) {
             CraftFx_DamageSpeech(arg0);
         }
         break;
-    case 1:
+    case CRAFT_YWING:
                 if (!play_once(pick_snd(0x206, 0x122), 1)) {
                         if (!play_once(pick_snd(0x207, 0x123), 1)) {
                 if (g_RegenEnabled != 0 && (arg0->hp / arg0->max_hp) < 0.25f) {
@@ -1734,12 +1745,12 @@ s32 CraftFx_ApplyDamage(CraftDamageVars *arg0, f32 arg1) {
             }
         }
         break;
-    case 2:
+    case CRAFT_AWING:
                 if (!play_once(pick_snd(0x208, 0x124), 1)) {
             CraftFx_DamageSpeech(arg0);
         }
         break;
-    case 5:
+    case CRAFT_FALCON:
                 if (!play_once(pick_snd(0x28C, 0x132), 1)) {
             CraftFx_DamageSpeech(arg0);
         }
@@ -1904,8 +1915,8 @@ void Craft_Fly(CraftVars *cv, f32 dt) {
     }
     if (!(g_GameInfo.playerCtrlFlags[cv->player] & 0x40)) {
         switch (cv->craftType) {
-            case 3:
-            case 4:
+            case CRAFT_VWING:
+            case CRAFT_SPEEDER:
                 break;
             default:
                 turnIn = (f32)((f64)turnIn * fabs(turnIn));
@@ -1943,10 +1954,10 @@ void Craft_Fly(CraftVars *cv, f32 dt) {
 
     if (!(cv->health <= 0.0f) && g_Difficulty != 3 && cv->health != cv->maxHealth && g_RegenEnabled != 0) {
         switch (cv->craftType) {
-            case 0:
-            case 1:
-            case 5:
-            case 8:
+            case CRAFT_XWING:
+            case CRAFT_YWING:
+            case CRAFT_FALCON:
+            case CRAFT_NABOO:
                 cv->health += (cv->maxHealth / 180.0f) * dt;
                 if (cv->health > cv->maxHealth) {
                     cv->health = cv->maxHealth;
@@ -1986,13 +1997,13 @@ void Craft_Fly(CraftVars *cv, f32 dt) {
         scaledTurn = turnIn * cv->turnScale;
         yawRate -= scaledTurn * cv->yawGain * cv->turnScale;
         switch (cv->craftType) {
-            case 0:
-            case 1:
-            case 2:
-            case 5:
-            case 6:
-            case 7:
-            case 8:
+            case CRAFT_XWING:
+            case CRAFT_YWING:
+            case CRAFT_AWING:
+            case CRAFT_FALCON:
+            case CRAFT_TIE:
+            case CRAFT_T16:
+            case CRAFT_NABOO:
                 levelUp.x = 0.0f;
                 levelUp.y = 1.0f;
                 levelUp.z = 0.0f;
@@ -2158,7 +2169,7 @@ void Craft_Fly(CraftVars *cv, f32 dt) {
 
     a = cv->body.fwd;
     switch (Craft_Collide(cv, dt, &pitch0, &yaw0, &roll0, &groundHit)) {
-        case 1:
+        case CRAFT_COLL_GLANCE:
             g_AutoPitchActive = 0;
             if (!(g_GameInfo.playerCtrlFlags[cv->player] & 0x800000) && !(g_Players[cv->player].statusFlags & 0x78)) {
                 cv->health = cv->health - (Craft_InCrashGrace(cv) ? 0.0f : 20.0f);
@@ -2186,7 +2197,7 @@ void Craft_Fly(CraftVars *cv, f32 dt) {
                 }
             }
             break;
-        case 2:
+        case CRAFT_COLL_CRASH:
             g_AutoPitchActive = 0;
             Craft_PlayWindSound(cv);
             if (!(g_GameInfo.playerCtrlFlags[cv->player] & 0x800000) && !(g_Players[cv->player].statusFlags & 0x78)) {
@@ -2318,25 +2329,25 @@ void Craft_Fly(CraftVars *cv, f32 dt) {
     }
 
     switch (cv->craftType) {
-        case 3:
-        case 4:
+        case CRAFT_VWING:
+        case CRAFT_SPEEDER:
             mtx33_from_euler_deg(m, cv->angles.x, cv->angles.y, 0.0f);
             break;
-        case 0:
-        case 1:
-        case 2:
-        case 5:
-        case 6:
-        case 7:
-        case 8:
+        case CRAFT_XWING:
+        case CRAFT_YWING:
+        case CRAFT_AWING:
+        case CRAFT_FALCON:
+        case CRAFT_TIE:
+        case CRAFT_T16:
+        case CRAFT_NABOO:
         default:
             mtx33_from_euler_deg((Matrix3x4 *)&rot, cv->yawRate, cv->pitchRate, cv->rollRate);
             hal_MtxMul(m, (Matrix3x4 *)&rot, m);
             break;
     }
     switch (cv->craftType) {
-        case 3:
-        case 4:
+        case CRAFT_VWING:
+        case CRAFT_SPEEDER:
             mtx33_from_euler_deg((Matrix3x4 *)&rot, 0.0f, 0.0f, cv->angles.z);
             hal_MtxMul(m, (Matrix3x4 *)&rot, m);
             break;
@@ -2406,8 +2417,8 @@ void Craft_InitSpeed(CraftInitVars *arg0) {
     g_LoopFlags &= ~0x100; Craft_ResetControls(arg0); Craft_ResetGlobals();
 
     switch (arg0->craftType) {
-    case 3:
-    case 4:
+    case CRAFT_VWING:
+    case CRAFT_SPEEDER:
         g_GameInfo.playerCtrlFlags[arg0->player] &= ~0x01000000;
         break;
     default:
@@ -2449,32 +2460,32 @@ void Craft_OnHit(void *arg0, CraftHitMsg *arg1) {
             if (temp_s2 != NULL) {
                 sndAddEmitter(0, (u8 *)arg0 + 4, (u8 *)arg0 + 0x28, 24.0f, 0.6f, 0, 0x1A, 0x7F, 0x5A);
                 switch (*(u16 *)((s8 *)arg0 + 0xB4)) {
-                case 0:
-                case 2:
-                case 8:
+                case CRAFT_XWING:
+                case CRAFT_AWING:
+                case CRAFT_NABOO:
                     var_f20 = 0.2f;
                     break;
-                case 3:
-                case 4:
-                case 6:
+                case CRAFT_VWING:
+                case CRAFT_SPEEDER:
+                case CRAFT_TIE:
                     var_f20 = 0.3f;
                     break;
-                case 1:
-                case 7:
+                case CRAFT_YWING:
+                case CRAFT_T16:
                     var_f20 = 0.55f;
                     break;
-                case 5:
+                case CRAFT_FALCON:
                     var_f20 = 0.8f;
                     break;
                 }
                 switch (arg1->shotType) {
-                case 0xA:
-                case 0xB:
-                case 0xD:
+                case SHOT_MISSILE:
+                case SHOT_AI_MISSILE:
+                case SHOT_TORPEDO:
                     fx_predict_position(temp_s2, 0, &sp58, -0.1f);
                     ion_spark_spawn(&sp58, var_f20 * 0.6f);
                     break;
-                case 0xC:
+                case SHOT_ION:
                     fx_predict_position(temp_s2, 0, &sp58, -0.1f);
                     spark_arc_actor_spawn(&sp58, 0xFFFF, var_f20 * 0.5f, 0);
                     break;
@@ -2699,10 +2710,10 @@ void Craft_RegenShields(CraftShield *arg0, f32 arg1) {
         return;
     }
     switch (arg0->type) {
-        case 0:
-        case 1:
-        case 5:
-        case 8:
+        case CRAFT_XWING:
+        case CRAFT_YWING:
+        case CRAFT_FALCON:
+        case CRAFT_NABOO:
             arg0->cur += (arg0->max / 180.0f) * arg1;
             if (arg0->cur > arg0->max) {
                 arg0->cur = arg0->max;

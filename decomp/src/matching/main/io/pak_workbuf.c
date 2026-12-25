@@ -1,6 +1,44 @@
 /* Merged Pure-C TU: main/io/pak_workbuf (10 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
+typedef enum PakPfsErr {
+    PAK_PFS_OK               = 0,
+    PAK_PFS_ERR_NOPACK       = 1,
+    PAK_PFS_ERR_NEW_PACK     = 2,
+    PAK_PFS_ERR_INCONSISTENT = 3,
+    PAK_PFS_ERR_CONTRFAIL    = 4,
+    PAK_PFS_ERR_INVALID      = 5,
+    PAK_PFS_ERR_BAD_DATA     = 6,
+    PAK_PFS_DATA_FULL        = 7,
+    PAK_PFS_DIR_FULL         = 8,
+    PAK_PFS_ERR_EXIST        = 9,
+    PAK_PFS_ERR_ID_FATAL     = 10,
+    PAK_PFS_ERR_DEVICE       = 11
+} PakPfsErr;
+
+typedef enum PakEventAction {
+    PAK_ACTION_ABORT  = 0,
+    PAK_ACTION_RETRY  = 1,
+    PAK_ACTION_REPAIR = 2
+} PakEventAction;
+
+typedef enum PakSaveErr {
+    PAK_SAVE_ERR_NO_PAK     = 1,
+    PAK_SAVE_ERR_FULL       = 2,
+    PAK_SAVE_ERR_NOT_FOUND  = 3,
+    PAK_SAVE_ERR_READ_FAIL  = 4,
+    PAK_SAVE_ERR_WRITE_FAIL = 5,
+    PAK_SAVE_ERR_EXISTS     = 6,
+    PAK_SAVE_ERR_CHANGED    = 7,
+    PAK_SAVE_ERR_DAMAGED    = 8,
+    PAK_SAVE_ERR_IO         = 9
+} PakSaveErr;
+
+typedef enum PakSaveDev {
+    PAK_DEV_EEPROM = 1,
+    PAK_DEV_MEMPAK = 2
+} PakSaveDev;
+
 typedef struct {
     u16 type;
     u8 status;
@@ -78,7 +116,7 @@ retry:
     if ((*g_pak_pad_bitmask_ptr >> chan) & 1) {
         if ((g_pak_pad_status_ptr[chan].type & 5) == 5) {
             switch (osPfsInitPak(pak_resp_queue_h_w, &pak_pfs_entries[chan], chan)) {
-                case 1:
+                case PAK_PFS_ERR_NOPACK:
                     osContStartQuery(pak_resp_queue_h_w);
                     osRecvMesg(pak_resp_queue_h_w, NULL, 1);
                     osContGetQuery(g_pak_pad_status_ptr);
@@ -87,31 +125,31 @@ retry:
                     }
                     err = 1;
                     break;
-                case 2:
+                case PAK_PFS_ERR_NEW_PACK:
                     err = 7;
                     break;
-                case 4:
+                case PAK_PFS_ERR_CONTRFAIL:
                     err = 9;
                     break;
-                case 10: {
+                case PAK_PFS_ERR_ID_FATAL: {
                     res = 0;
                     if (engine_event_cb_pp != NULL) {
                         res = engine_event_cb_pp(8);
                     }
                     switch (res) {
-                        case 1:
+                        case PAK_ACTION_RETRY:
                             goto retry;
-                        case 2:
+                        case PAK_ACTION_REPAIR:
                             osPfsRepairId(&pak_pfs_entries[chan]);
                             goto retry;
-                        case 0:
+                        case PAK_ACTION_ABORT:
                             return 0;
                     }
                     break;
                 }
-                case 0:
+                case PAK_PFS_OK:
                     return 0;
-                case 11:
+                case PAK_PFS_ERR_DEVICE:
                     if (engine_event_cb_pp != NULL) {
                         engine_event_cb_pp(13);
                     }
@@ -123,10 +161,10 @@ retry:
                     res = engine_event_cb_pp(err);
                 }
                 switch (res) {
-                    case 0:
+                    case PAK_ACTION_ABORT:
                         return err;
-                    case 1:
-                    case 2:
+                    case PAK_ACTION_RETRY:
+                    case PAK_ACTION_REPAIR:
                         goto retry;
                 }
             }
@@ -172,10 +210,10 @@ retry_init:
     allocSize = (size + 0x117) & ~0xFF;
 retry_alloc:
     switch (osPfsAllocateFile(&pak_pfs_entries[chan], pak_eeprom_cfg_block.companyCode, pak_eeprom_cfg_block.gameCode, pak_eeprom_cfg_block.gameName, extName, allocSize, &fileNo)) {
-        case 0:
+        case PAK_PFS_OK:
             err = 0;
             break;
-        case 1:
+        case PAK_PFS_ERR_NOPACK:
             osContStartQuery(pak_resp_queue_h_w);
             osRecvMesg(pak_resp_queue_h_w, NULL, 1);
             osContGetQuery(g_pak_pad_status_ptr);
@@ -187,19 +225,19 @@ retry_alloc:
             }
             err = 1;
             break;
-        case 2:
+        case PAK_PFS_ERR_NEW_PACK:
             err = 7;
             break;
-        case 3:
-        case 4:
-        case 5:
+        case PAK_PFS_ERR_INCONSISTENT:
+        case PAK_PFS_ERR_CONTRFAIL:
+        case PAK_PFS_ERR_INVALID:
             err = 9;
             break;
-        case 7:
-        case 8:
+        case PAK_PFS_DATA_FULL:
+        case PAK_PFS_DIR_FULL:
             err = 2;
             break;
-        case 9:
+        case PAK_PFS_ERR_EXIST:
             err = 6;
             break;
     }
@@ -209,13 +247,13 @@ retry_alloc:
             res = engine_event_cb_pp(err);
         }
         switch (err) {
-            case 1:
-            case 9:
+            case PAK_SAVE_ERR_NO_PAK:
+            case PAK_SAVE_ERR_IO:
                 if (res != 0) {
                     goto retry_alloc;
                 }
                 goto ret_err;
-            case 6:
+            case PAK_SAVE_ERR_EXISTS:
                 if (res != 0) {
                     if (osPfsDeleteFile(&pak_pfs_entries[chan], pak_eeprom_cfg_block.companyCode, pak_eeprom_cfg_block.gameCode, pak_eeprom_cfg_block.gameName, extName) != 0) {
                         err = 5;
@@ -227,9 +265,9 @@ retry_alloc:
                     goto retry_alloc;
                 }
                 goto ret_err;
-            case 2:
+            case PAK_SAVE_ERR_FULL:
                 goto ret_err;
-            case 7:
+            case PAK_SAVE_ERR_CHANGED:
                 goto check_retry_init;
             default:
                 goto ret_err;
@@ -286,10 +324,10 @@ retry:
     }
     readSize = (size + 0x117) & ~0xFF;
     switch (osPfsFindFile(&pak_pfs_entries[chan], pak_eeprom_cfg_block.companyCode, pak_eeprom_cfg_block.gameCode, pak_eeprom_cfg_block.gameName, extName, &fileNo)) {
-        case 0:
+        case PAK_PFS_OK:
             findErr = 0;
             break;
-        case 1:
+        case PAK_PFS_ERR_NOPACK:
             findErr = 1;
             osContStartQuery(pak_resp_queue_h_w);
             osRecvMesg(pak_resp_queue_h_w, NULL, 1);
@@ -298,14 +336,14 @@ retry:
                 findErr = 11;
             }
             break;
-        case 2:
+        case PAK_PFS_ERR_NEW_PACK:
             findErr = 7;
             break;
-        case 3:
-        case 4:
+        case PAK_PFS_ERR_INCONSISTENT:
+        case PAK_PFS_ERR_CONTRFAIL:
             findErr = 9;
             break;
-        case 5:
+        case PAK_PFS_ERR_INVALID:
             findErr = 3;
             break;
     }
@@ -516,7 +554,7 @@ s32 pak_workbuf_write_gated_dispatch(s32 dev, u32 chan, s32 slot, void *hdr, voi
     }
     event_gate_idle_stop_thread();
     switch (dev) {
-        case 1: {
+        case PAK_DEV_EEPROM: {
             SaveBuf *buf = g_pak_io_workbuf_ptr;
             mem_fill_byte_fast(buf, 0, g_pak_eeprom_entry_stride);
             memcpy(buf->data, data, size);
@@ -527,7 +565,7 @@ s32 pak_workbuf_write_gated_dispatch(s32 dev, u32 chan, s32 slot, void *hdr, voi
             ret = 0;
             break;
         }
-        case 2:
+        case PAK_DEV_MEMPAK:
             if (chan >= 4) {
                 return 10;
             }
@@ -548,7 +586,7 @@ s32 pak_workbuf_read_gated_dispatch(s32 dev, u32 chan, s32 slot, void *dst, s32 
     }
     event_gate_idle_stop_thread();
     switch (dev) {
-        case 1: {
+        case PAK_DEV_EEPROM: {
             SaveBuf *buf;
             osEepromLongRead(pak_resp_queue_h_w, (u8)((slot * g_pak_eeprom_entry_stride + 0x20) >> 3), g_pak_io_workbuf_ptr, g_pak_eeprom_entry_stride);
             buf = g_pak_io_workbuf_ptr;
@@ -564,7 +602,7 @@ s32 pak_workbuf_read_gated_dispatch(s32 dev, u32 chan, s32 slot, void *dst, s32 
             }
             break;
         }
-        case 2:
+        case PAK_DEV_MEMPAK:
             if (chan >= 4) {
                 return 10;
             }
@@ -584,7 +622,7 @@ void pak_workbuf_read_headers_gated_dispatch(s32 dev, s32 chan, u8 *dst) {
     }
     event_gate_idle_stop_thread();
     switch (dev) {
-        case 1: {
+        case PAK_DEV_EEPROM: {
             s32 i;
             for (i = 0; i < pak_eeprom_cfg_block.numSlots; i++) {
                 SaveBuf *buf;
@@ -601,7 +639,7 @@ void pak_workbuf_read_headers_gated_dispatch(s32 dev, s32 chan, u8 *dst) {
             }
             break;
         }
-        case 2:
+        case PAK_DEV_MEMPAK:
             pak_mempak_read_headers(chan, dst);
             break;
     }

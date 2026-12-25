@@ -321,11 +321,11 @@ void hwDaemonThread(void *arg) {
         osRecvMesg(msx_daem_mq, &msg, 1);
         if (msx_hw_ai_paused == 0) {
             switch (*msg) {
-            case 1:
+            case HW_DAEMON_MSG_AI_DMA:
                 msx_hw_ai_buf_idx = (msx_hw_ai_buf_idx + 1) % audio_voice_count_h;
                 osAiSetNextBuffer((void *)msx_hw_ai_dma_buf_ptrs[msx_hw_ai_buf_idx], 0x300);
                 break;
-            case 0xFF:
+            case HW_DAEMON_MSG_EXIT:
                 done = 1;
                 break;
             }

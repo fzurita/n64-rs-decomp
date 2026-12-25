@@ -12,6 +12,18 @@ typedef double f64;
 #ifndef NULL
 #define NULL ((void *)0)
 #endif
+#include "rs_enums.h"
+
+typedef enum TechItemKind {
+    TECH_ADV_BLASTERS     = 0,
+    TECH_HOMING_MISSILES  = 1,
+    TECH_HOMING_TORPEDOES = 2,
+    TECH_HOMING_CLUSTER   = 3,
+    TECH_ADV_SHIELD       = 4,
+    TECH_ADV_MISSILES     = 5,
+    TECH_ADV_TORPEDOES    = 6,
+    TECH_ADV_BOMBS        = 7
+} TechItemKind;
 
 typedef struct {
     f32 x, y, z;
@@ -148,7 +160,7 @@ s32 actor_powerup_handler(GameObj *arg0, u16 arg1, void *arg2) {
     TechVars *item = arg0->data;
 
     switch (arg1) {
-    case 1: {
+    case MSG_CREATE: {
         TechActor *a = (TechActor *)arg2;
         f32 largest;
 
@@ -194,14 +206,14 @@ s32 actor_powerup_handler(GameObj *arg0, u16 arg1, void *arg2) {
         item->tnode = hob_inst_find_node_by_name(item->inst, k_techitem_node_rot_a, &item->nodeInfo);
         break;
     }
-    case 2:
+    case MSG_DESTROY:
         item->actor->objId = 0xFFFF;
         if (item->collected == 0) {
             Map_AllocNode(item->actor, item->actor->pos);
         }
         hob_inst_destroy(item->inst);
         break;
-    case 3: {
+    case MSG_UPDATE: {
         f32 dt = *(f32 *)arg2;
 
         if (item->collected == 0) {
@@ -232,28 +244,28 @@ s32 actor_powerup_handler(GameObj *arg0, u16 arg1, void *arg2) {
                 g_MissionStats.techPickups++;
                 sndAddEmitter(0, &item->body.frame.pos, &item->body.vel, 18.0f, 0.5f, 0, 0x17, 0x50, 0x14);
                 switch (item->actor->kind) {
-                case 0:
+                case TECH_ADV_BLASTERS:
                     g_GameInfo.cheatFlags |= 0x200;
                     break;
-                case 1:
+                case TECH_HOMING_MISSILES:
                     g_GameInfo.cheatFlags |= 0x800;
                     break;
-                case 2:
+                case TECH_HOMING_TORPEDOES:
                     g_GameInfo.cheatFlags |= 0x2000;
                     break;
-                case 3:
+                case TECH_HOMING_CLUSTER:
                     g_GameInfo.cheatFlags |= 0x4000;
                     break;
-                case 4:
+                case TECH_ADV_SHIELD:
                     g_GameInfo.cheatFlags |= 0x10000;
                     break;
-                case 5:
+                case TECH_ADV_MISSILES:
                     g_GameInfo.cheatFlags |= 0x400;
                     break;
-                case 6:
+                case TECH_ADV_TORPEDOES:
                     g_GameInfo.cheatFlags |= 0x1000;
                     break;
-                case 7:
+                case TECH_ADV_BOMBS:
                     g_GameInfo.cheatFlags |= 0x8000;
                     break;
                 }
@@ -285,7 +297,7 @@ s32 actor_powerup_handler(GameObj *arg0, u16 arg1, void *arg2) {
         }
         break;
     }
-    case 4: {
+    case MSG_DRAW: {
         void *m = item->tnode->local;
         ModelNodeInfo *info = item->nodeInfo;
 

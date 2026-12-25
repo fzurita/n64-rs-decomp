@@ -1,5 +1,14 @@
 /* Merged Pure-C TU: ovl0/objects/stormtrooper (3 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_enums.h"
+
+typedef enum TrooperState {
+    TROOPER_NEW      = 0,
+    TROOPER_WALKING  = 1,
+    TROOPER_DYING    = 2,
+    TROOPER_STOPPING = 3,
+    TROOPER_SHOOTING = 4
+} TrooperState;
 
 typedef struct {
     f32 x;
@@ -249,8 +258,8 @@ s32 Trooper_Handler(GameObj *obj, u16 msg, void *data) {
     TrooperVars *trooper = obj->data;
 
     switch (msg) {
-        case 1:
-        case 8: {
+        case MSG_CREATE:
+        case MSG_CREATE_ALT: {
             TrooperActor *a = (TrooperActor *)data;
             SpawnAltParams *alt = (SpawnAltParams *)data;
             void *altData = (void *)((u32)data | (((u32)data << 1) & 1U));
@@ -280,9 +289,9 @@ s32 Trooper_Handler(GameObj *obj, u16 msg, void *data) {
                 a = alt->cloneParam;
                 trooper->actor = a;
                 switch (alt->appearObj[2]) {
-                    case 3:
-                    case 6:
-                    case 7:
+                    case ACTORCAT_PATH:
+                    case ACTORCAT_BOX:
+                    case ACTORCAT_SPHERE:
                         trooper->pos = *alt->appearPos;
                         pathName = alt->name;
                         break;
@@ -295,24 +304,24 @@ s32 Trooper_Handler(GameObj *obj, u16 msg, void *data) {
                 }
             }
             switch (a->baseType) {
-                case 0x3B:
+                case ACTORTYPE_STORMTROOPER:
                     trooper->kind = 0;
                     modelName = "gt_strun";
                     TexAnim_SetSpeed(g_TrooperAnimIds[0], animRate * a->splineSpeed);
                     TexAnim_SetSpeed(g_TrooperAnimIds[1], animRate * a->splineSpeed);
                     break;
-                case 0x3C:
+                case ACTORTYPE_REBEL_PILOT:
                     trooper->kind = 1;
                     modelName = "gt_rprun";
                     TexAnim_SetSpeed(g_TrooperAnimIds[2], animRate * a->splineSpeed);
                     break;
-                case 0x3D:
+                case ACTORTYPE_CIVILIAN:
                 default:
                     trooper->kind = 2;
                     modelName = "gt_civrun";
                     TexAnim_SetSpeed(g_TrooperAnimIds[4], animRate * a->splineSpeed);
                     break;
-                case 0x50:
+                case ACTORTYPE_BLACK_TROOPER:
                     trooper->kind = 3;
                     modelName = "gt_iburun";
                     TexAnim_SetSpeed(g_TrooperAnimIds[6], animRate * a->splineSpeed);
@@ -349,11 +358,11 @@ s32 Trooper_Handler(GameObj *obj, u16 msg, void *data) {
             if (*pathName != '-') {
                 AreaActor *linkObj = Actor_Find(pathName);
                 switch (linkObj->shape) {
-                    case 3:
+                    case ACTORCAT_PATH:
                         ai_path_attach_ex(trooper->ai, linkObj, trooper->moveSpeed, trooper->actor->pathStart, trooper->actor->liftDist, trooper->actor->liftRoll, 0);
                         ai_path_update_flags(trooper->ai, 4, 0);
                         break;
-                    case 7:
+                    case ACTORCAT_SPHERE:
                         ai_wander_sphere_init(trooper->ai, linkObj, trooper->moveSpeed, 5.0f);
                         ai_wander_sphere_set_random(trooper->ai, 4.0f, 3.0f, 22.5f, 180.0f, 1.0f);
                         if (obj->flags & 0x20) {
@@ -378,7 +387,7 @@ s32 Trooper_Handler(GameObj *obj, u16 msg, void *data) {
                             hal_VecNormalize(&trooper->fwd);
                         }
                         break;
-                    case 6:
+                    case ACTORCAT_BOX:
                         ai_wander_box_init(trooper->ai, linkObj, trooper->moveSpeed, 5.0f);
                         ai_wander_box_set_random(trooper->ai, 4.0f, 3.0f, 22.5f, 180.0f, 1.0f);
                         if (obj->flags & 0x20) {
@@ -402,7 +411,7 @@ s32 Trooper_Handler(GameObj *obj, u16 msg, void *data) {
             trooper->shadow->maxAlpha = 0.8f;
             break;
         }
-        case 2: {
+        case MSG_DESTROY: {
             if (trooper->shadow != NULL) {
                 heap_free(trooper->shadow);
             }
@@ -411,7 +420,7 @@ s32 Trooper_Handler(GameObj *obj, u16 msg, void *data) {
             hob_inst_destroy(trooper->inst);
             break;
         }
-        case 3: {
+        case MSG_UPDATE: {
             f32 dt = *(f32 *)data;
             if (g_CurrentLevelId == 0x14) {
                 TrooperActor *a = trooper->actor;
@@ -421,9 +430,9 @@ s32 Trooper_Handler(GameObj *obj, u16 msg, void *data) {
                 }
             }
             switch (trooper->state) {
-                case 0:
+                case TROOPER_NEW:
                     trooper->state = 1;
-                case 1:
+                case TROOPER_WALKING:
                     trooper->animFrame = TexAnim_GetFrame(g_TrooperAnimIds[trooper->kind * 2]);
                     L3d_CheckZone(trooper, dt, trooper->actor->zones);
                     AiMove_Update(trooper->ai, dt);
@@ -449,7 +458,7 @@ s32 Trooper_Handler(GameObj *obj, u16 msg, void *data) {
                         }
                     }
                     break;
-                case 3:
+                case TROOPER_STOPPING:
                     trooper->animFrame = TexAnim_GetFrame(g_TrooperAnimIds[0]);
                     if (trooper->animFrame == 0) {
                         Trooper_SwapModel(trooper, 0);
@@ -460,7 +469,7 @@ s32 Trooper_Handler(GameObj *obj, u16 msg, void *data) {
                         AiMove_Update(trooper->ai, dt);
                     }
                     break;
-                case 4:
+                case TROOPER_SHOOTING:
                     trooper->animFrame = TexAnim_GetFrame(g_TrooperAnimIds[1]);
                     if (trooper->animFrame == 0 && trooper->hasShot == 1) {
                         Trooper_SwapModel(trooper, 1);
@@ -473,7 +482,7 @@ s32 Trooper_Handler(GameObj *obj, u16 msg, void *data) {
                         trooper->hasShot = 1;
                     }
                     break;
-                case 2:
+                case TROOPER_DYING:
                     ion_spark_spawn(trooper, trooper->radius * 3.0f);
                     sndAddEmitter(0, trooper, &trooper->vel, 24.0f, 0.5f, 0, 0x4D, 0x78, 0x3C);
                     actor_destroy(obj->id);
@@ -493,7 +502,7 @@ s32 Trooper_Handler(GameObj *obj, u16 msg, void *data) {
             actor_ai_despawn_if_flagged(trooper->ai);
             break;
         }
-        case 4: {
+        case MSG_DRAW: {
             DrawMsgArgs *args = (DrawMsgArgs *)data;
             pose_to_mtx34_scaled(&trooper->inst->local, trooper, trooper->scale);
             Model_Draw(args->view, trooper->inst, trooper, trooper->radius);
@@ -502,7 +511,7 @@ s32 Trooper_Handler(GameObj *obj, u16 msg, void *data) {
             }
             break;
         }
-        case 5: {
+        case MSG_HIT: {
             HitMsg *hit = (HitMsg *)data;
             if (ai_get_hp(trooper->ai) > 0) {
                 sndAddEmitter(0, trooper, &trooper->vel, 24.0f, 0.5f, 0, 0xB, 0x78, 0x3C);
@@ -529,13 +538,13 @@ s32 Trooper_Handler(GameObj *obj, u16 msg, void *data) {
             }
             break;
         }
-        case 9: {
+        case MSG_NOTE: {
             NoteMsg *note = (NoteMsg *)data;
             switch (note->kind) {
-                case 1:
+                case NOTE_PATH_WAIT:
                     ai_path_set_trail_params(trooper->ai, note->u.waitTime, note->flag, note->flagValue, note->counter, note->count);
                     break;
-                case 8:
+                case NOTE_SIDE:
                     if (ai_get_hp(trooper->ai) > 0) {
                         actor_list_remove(trooper->targetNode, obj);
                         trooper->targetNode = actor_list_add(g_ObjListIds[note->u.side == 1 ? 0x17 : 0x16], obj);
@@ -550,7 +559,7 @@ s32 Trooper_Handler(GameObj *obj, u16 msg, void *data) {
                         Ai_SetMode(trooper->ai, note->u.side);
                     }
                     break;
-                case 9:
+                case NOTE_STOMP:
                     sndAddEmitter(0, trooper, &trooper->vel, 24.0f, 0.5f, 0, 0x4D, 0x78, 0x3C);
                     Actor_ApplyFlags(trooper->actor->ev78, trooper->actor->ev7C, trooper->actor->ev70, trooper->actor->ev74, trooper->actor->ev80, trooper->actor->ev84);
                     shadow_spawn_static_decal(trooper, trooper->scale, trooper->scale, 0xC);
@@ -561,7 +570,7 @@ s32 Trooper_Handler(GameObj *obj, u16 msg, void *data) {
             }
             break;
         }
-        case 7:
+        case MSG_FORWARD_HIT:
             Ai_ForwardHit(obj, data);
             break;
         default:

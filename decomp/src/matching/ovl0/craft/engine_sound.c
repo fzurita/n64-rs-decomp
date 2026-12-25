@@ -1,5 +1,6 @@
 /* Merged Pure-C TU: ovl0/game/craft_shadow_2 (1 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_enums.h"
 #include "f5_fpu_intrinsics.h"
 
 typedef struct {
@@ -71,7 +72,7 @@ s32 EngineSound_Handler(GameObj *arg0, u16 msg, CreateMsg *arg2) {
     s32 bend;
 
     switch (msg) {
-        case 1:
+        case MSG_CREATE:
             {
                 u16 fx_id;
                 s->target_id = arg2->target_id;
@@ -92,11 +93,11 @@ s32 EngineSound_Handler(GameObj *arg0, u16 msg, CreateMsg *arg2) {
                 actor_list_add(g_ObjListEngineSounds, arg0);
             }
             break;
-        case 2:
+        case MSG_DESTROY:
             List_Free(s->link_id);
             _sndRemoveEmitter(s->emitter);
             break;
-        case 3:
+        case MSG_UPDATE:
             owner = Ref_GetId(s->link_id);
             if (owner == 0xFFFF) {
                 actor_destroy(arg0->id);

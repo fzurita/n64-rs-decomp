@@ -1,5 +1,33 @@
 /* Merged Pure-C TU: main/engine/game/actor_comm_tower (7 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_enums.h"
+
+typedef enum DevState {
+    DEV_NEW     = 0,
+    DEV_FLYING  = 1,
+    DEV_FALLING = 2,
+    DEV_LANDED  = 3,
+    DEV_DONE    = 4
+} DevState;
+
+typedef enum DevTurretKind {
+    DEVTURRET_TPT = 0,
+    DEVTURRET_BTG = 1,
+    DEVTURRET_SDH = 2,
+    DEVTURRET_SPT = 3,
+    DEVTURRET_BTM = 4
+} DevTurretKind;
+
+typedef enum DevChildKind {
+    DEVCHILD_TURRET    = 0,
+    DEVCHILD_GENERATOR = 1,
+    DEVCHILD_VORTEX    = 2
+} DevChildKind;
+
+typedef enum DevSubState {
+    DEVSUB_ACTIVE = 0,
+    DEVSUB_DYING  = 1
+} DevSubState;
 
 typedef struct {
     f32 x;
@@ -572,7 +600,7 @@ s32 actor_comm_tower_handler(GameObj *obj, u16 msg, void *data) {
 
     DevVars *wdev = obj->data;
     switch (msg) {
-    case 1: {
+    case MSG_CREATE: {
         DevActor *a = (DevActor *)data;
         f32 inv;
         u8 *pathName;
@@ -629,7 +657,7 @@ s32 actor_comm_tower_handler(GameObj *obj, u16 msg, void *data) {
         Sfx_AttachCraftGlows(&wdev->glowsType, wdev->inst);
         break;
     }
-    case 2: {
+    case MSG_DESTROY: {
         s32 i;
         for (i = 0; i < wdev->numChildren; i++) {
             if (wdev->turrets[i] != 0xFFFF) {
@@ -659,12 +687,12 @@ s32 actor_comm_tower_handler(GameObj *obj, u16 msg, void *data) {
         hob_inst_destroy(wdev->inst);
         break;
     }
-    case 3: {
+    case MSG_UPDATE: {
         f32 dt = *(f32 *)data;
         switch (wdev->state) {
-        case 0:
+        case DEV_NEW:
             wdev->state = 1;
-        case 1:
+        case DEV_FLYING:
             L3d_CheckZone(&wdev->body, dt, wdev->actor->zones);
             AiMove_Update(wdev->ai, dt);
             if (wdev->ai->moveMode == 0) {
@@ -690,16 +718,16 @@ s32 actor_comm_tower_handler(GameObj *obj, u16 msg, void *data) {
                 Ai_CountMode1(obj);
             }
             break;
-        case 2:
+        case DEV_FALLING:
             L3d_CheckZone(&wdev->body, dt, wdev->actor->zones);
             Devastator_UpdateDebrisFall(wdev, dt);
             Devastator_UpdateState(wdev, dt);
             pose_to_mtx34_scaled(&wdev->inst->local, &wdev->body.frame, wdev->scale);
             break;
-        case 3:
+        case DEV_LANDED:
             Devastator_UpdateLanded(wdev, dt);
             break;
-        case 4:
+        case DEV_DONE:
             ion_spark_spawn(&wdev->body.frame.pos, wdev->radius * 3.0f);
             sndAddEmitter(NULL, &wdev->body.frame.pos, &wdev->body.vel, 25.0f, 0.8f, 0, 0x22, 0x7F, 0x64);
             actor_destroy(obj->id);
@@ -722,7 +750,7 @@ s32 actor_comm_tower_handler(GameObj *obj, u16 msg, void *data) {
         actor_ai_despawn_if_flagged(wdev->ai);
         break;
     }
-    case 4: {
+    case MSG_DRAW: {
         DrawMsg *args = (DrawMsg *)data;
         ObjBody vent;
         Vec3 center;
@@ -745,7 +773,7 @@ s32 actor_comm_tower_handler(GameObj *obj, u16 msg, void *data) {
         }
         break;
     }
-    case 5: {
+    case MSG_HIT: {
         HitMsg *hit = (HitMsg *)data;
         if (hit->pos != NULL) {
             if (wdev->shielded == 0) {
@@ -805,7 +833,7 @@ s32 actor_comm_tower_handler(GameObj *obj, u16 msg, void *data) {
         }
         break;
     }
-    case 15: {
+    case MSG_PIECE_LANDED: {
         LandedMsg *landed = (LandedMsg *)data;
         s32 i;
         for (i = 0; i < 4; i++) {
@@ -847,25 +875,25 @@ s32 actor_comm_tower_handler(GameObj *obj, u16 msg, void *data) {
         }
         break;
     }
-    case 9: {
+    case MSG_NOTE: {
         ActorNote *note = (ActorNote *)data;
         s32 i;
         switch (note->kind) {
-        case 1: {
+        case NOTE_PATH_WAIT: {
             WaitNote *wn = (WaitNote *)data;
             ai_path_set_trail_params(wdev->ai, wn->waitTime, wn->flag, wn->flagValue, wn->counter, wn->count);
             break;
         }
-        case 15:
+        case NOTE_CHILD_GONE:
             switch (note->what) {
-            case 0:
+            case DEVCHILD_TURRET:
                 for (i = 0; i < wdev->numChildren; i++) {
                     if (wdev->turrets[i] == note->id) {
                         wdev->turrets[i] = 0xFFFF;
                     }
                 }
                 break;
-            case 1:
+            case DEVCHILD_GENERATOR:
                 wdev->generatorId = 0xFFFF;
                 wdev->shielded = 0;
                 for (i = 0; i < 4; i++) {
@@ -876,7 +904,7 @@ s32 actor_comm_tower_handler(GameObj *obj, u16 msg, void *data) {
                 }
                 Actor_ApplyFlags(wdev->actor->genEvt2, wdev->actor->genEvt3, wdev->actor->genEvt0, wdev->actor->genEvt1, wdev->actor->genEvt4, wdev->actor->genEvt5);
                 break;
-            case 2:
+            case DEVCHILD_VORTEX:
                 for (i = 0; i < 4; i++) {
                     if (wdev->oldVortex[i] == note->id) {
                         wdev->oldVortex[i] = 0xFFFF;
@@ -888,7 +916,7 @@ s32 actor_comm_tower_handler(GameObj *obj, u16 msg, void *data) {
         }
         break;
     }
-    case 7:
+    case MSG_FORWARD_HIT:
         Ai_ForwardHit(obj, data);
         break;
     }
@@ -978,7 +1006,7 @@ s32 Devastator_TurretHandler(DevTurretObj *obj, u16 msg, void *data) {
 
     WdevGunVars *wgun = obj->data;
     switch (msg) {
-    case 1: {
+    case MSG_CREATE: {
         DevTurretInit *init = (DevTurretInit *)data;
         void *modelName = NULL;
         ObjBody *hull;
@@ -988,19 +1016,19 @@ s32 Devastator_TurretHandler(DevTurretObj *obj, u16 msg, void *data) {
         ObjBody rel;
         wgun->actor = init->actor;
         switch (init->kind) {
-        case 0:
+        case DEVTURRET_TPT:
             modelName = "tpt";
             break;
-        case 1:
+        case DEVTURRET_BTG:
             modelName = "btg";
             break;
-        case 2:
+        case DEVTURRET_SDH:
             modelName = "sdh";
             break;
-        case 3:
+        case DEVTURRET_SPT:
             modelName = "spt";
             break;
-        case 4:
+        case DEVTURRET_BTM:
             modelName = "btm";
             break;
         }
@@ -1035,11 +1063,11 @@ s32 Devastator_TurretHandler(DevTurretObj *obj, u16 msg, void *data) {
         pose_to_mtx34_scaled(&wgun->onHull, &rel.frame, 1.0f);
         break;
     }
-    case 2:
+    case MSG_DESTROY:
         actor_ai_destroy(&wgun->ai);
         hob_inst_destroy(wgun->inst);
         break;
-    case 3: {
+    case MSG_UPDATE: {
         f32 dt = *(f32 *)data;
         ObjBody *hull = Obj_GetFrame(wgun->hull);
         Mat34 hullM;
@@ -1049,7 +1077,7 @@ s32 Devastator_TurretHandler(DevTurretObj *obj, u16 msg, void *data) {
         matrix_scatter_copy_orthonormalize(&wgun->body.frame, &world);
         wgun->body.vel = hull->vel;
         switch (wgun->dying) {
-        case 0:
+        case DEVSUB_ACTIVE:
             Devastator_UpdateTimers(wgun, dt * 4.0f);
             ai_acquire_target(wgun->ai, wgun->actor->targetMode1, wgun->actor->targetMode2, dt);
             Devastator_UpdateMove(wgun, dt);
@@ -1057,7 +1085,7 @@ s32 Devastator_TurretHandler(DevTurretObj *obj, u16 msg, void *data) {
                 ai_update_weapon(wgun->ai, dt, 0.0f, 0);
             }
             break;
-        case 1:
+        case DEVSUB_DYING:
             Devastator_UpdateTimers(wgun, dt * 4.0f);
             wgun->explosionTimer -= dt;
             if (wgun->explosionTimer <= 0.0f) {
@@ -1083,7 +1111,7 @@ s32 Devastator_TurretHandler(DevTurretObj *obj, u16 msg, void *data) {
         actor_ai_despawn_if_flagged(wgun->ai);
         break;
     }
-    case 4: {
+    case MSG_DRAW: {
         DrawMsg *args = (DrawMsg *)data;
         Mat34 *m;
         NodeInfo *info;
@@ -1106,7 +1134,7 @@ s32 Devastator_TurretHandler(DevTurretObj *obj, u16 msg, void *data) {
             vec3_add_inplace(m, 0.0f, 0.0f, wgun->recoil * g_DevKinds[wgun->kind].recoilDist);
             Obj_NodeMatrixEnd(m, info);
             break;
-        case 4:
+        case DEVTURRET_BTM:
             m = &wgun->node[0]->local;
             info = wgun->nodeInfo[0];
             Obj_NodeMatrixBegin(m, info);
@@ -1123,7 +1151,7 @@ s32 Devastator_TurretHandler(DevTurretObj *obj, u16 msg, void *data) {
             sincos_rotate_buffer_scaled(m, wgun->pitch);
             Obj_NodeMatrixEnd(m, info);
             break;
-        case 2:
+        case DEVTURRET_SDH:
             m = &wgun->node[1]->local;
             info = wgun->nodeInfo[1];
             Obj_NodeMatrixBegin(m, info);
@@ -1140,7 +1168,7 @@ s32 Devastator_TurretHandler(DevTurretObj *obj, u16 msg, void *data) {
         Model_Draw(args->view, wgun->inst, &wgun->body.frame, wgun->radius);
         break;
     }
-    case 5: {
+    case MSG_HIT: {
         TurretHitMsg *hit = (TurretHitMsg *)data;
         if (ai_get_hp(wgun->ai) > 0) {
             weapon_hit_fx_spawn(hit);
@@ -1167,7 +1195,7 @@ s32 Devastator_TurretHandler(DevTurretObj *obj, u16 msg, void *data) {
         }
         break;
     }
-    case 7:
+    case MSG_FORWARD_HIT:
         Ai_ForwardHit(obj, data);
         break;
     }
@@ -1207,7 +1235,7 @@ s32 Devastator_ShieldGenActorHandler(DevShieldGenObj *obj, u16 msg, void *data) 
     ShieldGenVars *wgen = obj->data;
 
     switch (msg) {
-    case 1: {
+    case MSG_CREATE: {
         ShieldGenInit *init = (ShieldGenInit *)data;
         ObjBody *hull;
         Mat34 hullM, inv;
@@ -1241,14 +1269,14 @@ s32 Devastator_ShieldGenActorHandler(DevShieldGenObj *obj, u16 msg, void *data) 
         sndAddEmitterEx(wgen->sound, &wgen->body.frame.pos, &wgen->body.vel, 18.0f, 0.6f, 7, 0x65, 1, 0x7D, 0x50);
         return 1;
     }
-    case 2:
+    case MSG_DESTROY:
         if (wgen->soundOn == 1) {
             _sndRemoveEmitter(wgen->sound);
         }
         actor_ai_destroy(&wgen->ai);
         hob_inst_destroy(wgen->inst);
         return 1;
-    case 3: {
+    case MSG_UPDATE: {
         ObjBody *hull = Obj_GetFrame(wgen->hull);
         Mat34 hullM, world;
 
@@ -1257,7 +1285,7 @@ s32 Devastator_ShieldGenActorHandler(DevShieldGenObj *obj, u16 msg, void *data) 
         matrix_scatter_copy_orthonormalize(&wgen->body.frame, &world);
         wgen->body.vel = hull->vel;
         switch (wgen->destroyed) {
-        case 1: {
+        case DEVSUB_DYING: {
             s32 i;
             s32 pieces = (s16)(Rand_Next() % 3) + 7;
 
@@ -1283,13 +1311,13 @@ s32 Devastator_ShieldGenActorHandler(DevShieldGenObj *obj, u16 msg, void *data) 
             actor_destroy(obj->id);
             return 1;
         }
-        case 0:
+        case DEVSUB_ACTIVE:
         default:
             actor_ai_despawn_if_flagged(wgen->ai);
             return 1;
         }
     }
-    case 4: {
+    case MSG_DRAW: {
         DrawMsgArgs *args = (DrawMsgArgs *)data;
 
         pose_to_mtx34_scaled(&wgen->inst->local, &wgen->body.frame, wgen->scale);
@@ -1300,7 +1328,7 @@ s32 Devastator_ShieldGenActorHandler(DevShieldGenObj *obj, u16 msg, void *data) 
         }
         break;
     }
-    case 5: {
+    case MSG_HIT: {
         ObjHitMsg *hit = (ObjHitMsg *)data;
         if (hit->type != 7 || ai_get_hp(wgen->ai) >= 0) {
             weapon_hit_fx_spawn(hit);
@@ -1328,7 +1356,7 @@ s32 Devastator_ShieldGenActorHandler(DevShieldGenObj *obj, u16 msg, void *data) 
         }
         return 1;
     }
-    case 7:
+    case MSG_FORWARD_HIT:
         Ai_ForwardHit(obj, data);
         break;
     default:
@@ -1352,7 +1380,7 @@ s32 Devastator_VortexHandler(DevVortexObj *obj, u16 msg, void *data) {
     DevVortexVars *vortex = obj->data;
 
     switch (msg) {
-    case 1: {
+    case MSG_CREATE: {
         DevVortexInit *init = (DevVortexInit *)data;
         f32 modelScale;
         f32 dims[3];
@@ -1388,13 +1416,13 @@ s32 Devastator_VortexHandler(DevVortexObj *obj, u16 msg, void *data) {
         vortex->spray = water_spray_spawn_at_actor(obj->id, dims);
         break;
     }
-    case 2:
+    case MSG_DESTROY:
         if (vortex->soundOn == 1) {
             _sndRemoveEmitter(vortex->sound);
         }
         hob_inst_destroy(vortex->inst);
         return 1;
-    case 3: {
+    case MSG_UPDATE: {
         f32 dt = *(f32 *)data;
         char name[3];
         Quat q;
@@ -1448,7 +1476,7 @@ s32 Devastator_VortexHandler(DevVortexObj *obj, u16 msg, void *data) {
         vortex->radius = vortex->inst->def->sphereScale * vortex->scale.y;
         break;
     }
-    case 4: {
+    case MSG_DRAW: {
         VortexDrawMsgArgs *args = (VortexDrawMsgArgs *)data;
 
         pose_to_mtx34_vec_scale(&vortex->inst->local, &vortex->body.frame, &vortex->scale);
@@ -1467,7 +1495,7 @@ s32 Devastator_VortexHandler(DevVortexObj *obj, u16 msg, void *data) {
         }
         break;
     }
-    case 5: {
+    case MSG_HIT: {
         VortexHitMsg *hit = (VortexHitMsg *)data;
         if (hit->pos != NULL) {
             explosion_spawn_tiny(hit->pos, 0.4f);
@@ -1479,7 +1507,7 @@ s32 Devastator_VortexHandler(DevVortexObj *obj, u16 msg, void *data) {
         }
         return 1;
     }
-    case 9:
+    case MSG_NOTE:
         if (((ChildGoneNote *)data)->kind == 0x10) {
             vortex->fading = 1;
         }

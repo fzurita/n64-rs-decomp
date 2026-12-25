@@ -1,5 +1,6 @@
 /* Merged Pure-C TU: ovl0/rs3d/camera_core (4 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_enums.h"
 
 typedef struct {
     f32 x;
@@ -384,7 +385,7 @@ s32 Speeder_Handler(GameObj *arg0, u16 arg1, void *arg2) {
 
     if (g_CameraTracking != 0) {
         switch (arg1) {
-            case 2:
+            case MSG_DESTROY:
                 cv = &g_Players[*vars].craft;
                 Craft_FreeAttached(cv);
                 heap_free(cv->shadow);
@@ -393,7 +394,7 @@ s32 Speeder_Handler(GameObj *arg0, u16 arg1, void *arg2) {
                 craft_contrail_free(0);
                 TowCable_Free();
                 break;
-            case 3: {
+            case MSG_UPDATE: {
                 Mat3x4Flat mat;
                 cv = &g_Players[*vars].craft;
                 hob_inst_get_hardpoint(cv->inst, "scnd", 0, &mat, 0, 0);
@@ -401,12 +402,12 @@ s32 Speeder_Handler(GameObj *arg0, u16 arg1, void *arg2) {
                 craft_contrail_update(0, *(f32 *)arg2);
                 break;
             }
-            case 4:
+            case MSG_DRAW:
                 cv = &g_Players[*vars].craft;
                 hob_inst_release_slot(cv->inst);
                 TowCable_Draw(arg2);
                 break;
-            case 9:
+            case MSG_NOTE:
                 if (((Msg9 *)arg2)->f18 == 14) {
                     TowCable_CheckTarget(((Msg9 *)arg2)->f4);
                 }
@@ -417,7 +418,7 @@ s32 Speeder_Handler(GameObj *arg0, u16 arg1, void *arg2) {
             return 1;
         }
     switch (arg1) {
-        case 1: {
+        case MSG_CREATE: {
             u16 sound_params[2];
             u16 status;
             f32 *params = (f32 *)arg2;
@@ -451,7 +452,7 @@ s32 Speeder_Handler(GameObj *arg0, u16 arg1, void *arg2) {
             actor_create(Glow_Handler, &arg0->id, 1, 100);
             break;
         }
-        case 12:
+        case MSG_RESET:
             cv = &g_Players[*vars].craft;
             cv->invuln_timer = 2.0f;
             cv->status_flags = (cv->status_flags & ~0x20) | 0x40;
@@ -460,7 +461,7 @@ s32 Speeder_Handler(GameObj *arg0, u16 arg1, void *arg2) {
             hud_target_entry_reset();
             craft_contrail_reset(0);
             break;
-        case 2:
+        case MSG_DESTROY:
             cv = &g_Players[*vars].craft;
             Craft_StopForceEffects(cv);
             Craft_FreeAttached(cv);
@@ -470,16 +471,16 @@ s32 Speeder_Handler(GameObj *arg0, u16 arg1, void *arg2) {
             craft_contrail_free(0);
             TowCable_Free();
             break;
-        case 3:
+        case MSG_UPDATE:
             Speeder_Control(vars, *(f32 *)arg2);
             Speeder_Update(vars, *(f32 *)arg2);
             break;
-        case 9:
+        case MSG_NOTE:
             if (((Msg9 *)arg2)->f18 == 14) {
                 TowCable_CheckTarget(((Msg9 *)arg2)->f4);
             }
             break;
-        case 5: {
+        case MSG_HIT: {
             HitMsg *hit = (HitMsg *)arg2;
             Craft_OnHit(&g_Players[*vars].craft, hit);
             if (hit->source_id != 0xFFFF) {
@@ -487,7 +488,7 @@ s32 Speeder_Handler(GameObj *arg0, u16 arg1, void *arg2) {
             }
             break;
         }
-        case 4: {
+        case MSG_DRAW: {
             DrawArgs *da = (DrawArgs *)arg2;
             cv = &g_Players[*vars].craft;
             hob_inst_release_slot(cv->inst);

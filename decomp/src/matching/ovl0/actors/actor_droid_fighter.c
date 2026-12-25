@@ -1,5 +1,27 @@
 /* Merged Pure-C TU: ovl0/actors/actor_droid_fighter (10 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_enums.h"
+
+typedef enum AtatState {
+    ATAT_NEW      = 0,
+    ATAT_WALKING  = 1,
+    ATAT_FALLING  = 2,
+    ATAT_DOWN     = 3,
+    ATAT_HEADLESS = 4,
+    ATAT_BLOWN_UP = 5
+} AtatState;
+
+typedef enum AtatFxKind {
+    ATAT_FX_BODY = 0,
+    ATAT_FX_HEAD = 1
+} AtatFxKind;
+
+typedef enum AtatFallStep {
+    ATAT_FALL_KNEE_DROP_1 = 0,
+    ATAT_FALL_KNEE_DROP_2 = 1,
+    ATAT_FALL_BODY_IMPACT = 2,
+    ATAT_FALL_HEAD_SETTLE = 3
+} AtatFallStep;
 
 typedef struct {
     f32 x;
@@ -829,7 +851,7 @@ Vec3f p;
     s32 count;
 
     switch (arg1) {
-    case 0:
+    case ATAT_FX_BODY:
         hob_inst_get_hardpoint(arg0->model, s_ro_sb, 0, &mat, 0, 0);
         center = mat.pos;
         sz = arg0->scale * 23.71073f;
@@ -845,10 +867,10 @@ Vec3f p;
             shockwave_spawn(1, &center, NULL, &color, sz, sz * 4.9f, 1.5f, 2.0f);
         } else {
             switch (g_CurrentLevelId) {
-            case 3:
-            case 6:
-            case 9:
-            case 13:
+            case LEVEL_CORELLIA:
+            case LEVEL_CONSTRUCTION_YARDS:
+            case LEVEL_KESSEL_2:
+            case LEVEL_SULLUST:
                 count = 15;
                 break;
             default:
@@ -874,7 +896,7 @@ Vec3f p;
         hob_inst_get_hardpoint(arg0->model, s_ro_sh, 0, &mat, 0, 0);
         shadow_spawn_static_decal(&mat, arg0->scale * 30.0f, arg0->scale * 35.0f, 0xC);
         break;
-    case 1:
+    case ATAT_FX_HEAD:
         hob_inst_get_hardpoint(arg0->model, s_ro_sh, 0, &mat, 0, 0);
         center = mat.pos;
         sz = arg0->scale * 23.71073f;
@@ -1035,8 +1057,8 @@ extern s16 Rand_Next(void);
 
     atat = (Atat *)obj->data;
     switch (msg) {
-    case 1:
-    case 8: {
+    case MSG_CREATE:
+    case MSG_CREATE_ALT: {
         AtatActor *a;
         void *savedData;
         const u8 *pathName;
@@ -1177,7 +1199,7 @@ extern s16 Rand_Next(void);
         }
         return 1;
     }
-    case 2:
+    case MSG_DESTROY:
         if (atat->animData[0] != 0) {
             atat->animData[0] = 0;
             asys_DisableTrack(atat->animHandle);
@@ -1200,13 +1222,13 @@ extern s16 Rand_Next(void);
         actor_ai_destroy(&atat->ai);
         hob_inst_destroy(atat->inst);
         return 1;
-    case 3: {
+    case MSG_UPDATE: {
         f32 dt = *(f32 *)data;
         switch (atat->state) {
-        case 0:
+        case ATAT_NEW:
             atat->state = 1;
             /* fallthrough */
-        case 1: {
+        case ATAT_WALKING: {
             s32 followOk;
             if (atat->clip == 0) {
                 L3d_CheckZone(atat, dt, atat->l3dParam->zones);
@@ -1268,28 +1290,28 @@ extern s16 Rand_Next(void);
             Atat_StompNearby(atat);
             break;
         }
-        case 2:
+        case ATAT_FALLING:
             atat->phase += dt / atat->clipLength;
             switch (atat->fallStep) {
-            case 0:
+            case ATAT_FALL_KNEE_DROP_1:
                 if (atat->phase > 0.42f) {
                     atat->fallStep++;
                     sndAddEmitter(0, atat, &atat->body.vel, 24.0f, 0.8f, 0, 0x60, 0x7F, 0x7F);
                 }
                 break;
-            case 1:
+            case ATAT_FALL_KNEE_DROP_2:
                 if (atat->phase > 0.68f) {
                     atat->fallStep++;
                     sndAddEmitter(0, atat, &atat->body.vel, 24.0f, 0.8f, 0, 0x60, 0x7F, 0x7F);
                 }
                 break;
-            case 2:
+            case ATAT_FALL_BODY_IMPACT:
                 if (atat->phase > 0.75f) {
                     atat->fallStep++;
                     Atat_SpawnEffects_B(atat);
                 }
                 /* fallthrough */
-            case 3:
+            case ATAT_FALL_HEAD_SETTLE:
                 if (atat->phase > 0.92f) {
                     atat->fallStep++;
                     sndAddEmitter(0, atat, &atat->body.vel, 24.0f, 0.6f, 0, 0x76, 0x7D, 0x7D);
@@ -1327,7 +1349,7 @@ extern s16 Rand_Next(void);
             ai_acquire_target(atat->ai, 6, 6, dt);
             Atat_UpdateMove(atat, dt);
             break;
-        case 3:
+        case ATAT_DOWN:
             asys_SetLength(atat->animObj, 1.0f);
             asys_SetTime(atat->animObj, 1.0f);
             if (ai_get_hp(atat->ai) <= 0) {
@@ -1336,7 +1358,7 @@ extern s16 Rand_Next(void);
                 return 1;
             }
             break;
-        case 5:
+        case ATAT_BLOWN_UP:
             atat->blowTimer -= dt;
             if (atat->blowTimer <= 0.0f) {
                 g_LoopEvents |= 0x80;
@@ -1344,7 +1366,7 @@ extern s16 Rand_Next(void);
                 actor_destroy(obj->id);
             }
             return 1;
-        case 4:
+        case ATAT_HEADLESS:
         default:
             break;
         }
@@ -1367,7 +1389,7 @@ extern s16 Rand_Next(void);
         actor_ai_despawn_if_flagged(atat->ai);
         return 1;
     }
-    case 4: {
+    case MSG_DRAW: {
         DrawMsgArgs *args = (DrawMsgArgs *)data;
         if (atat->state == 5) {
             return 1;
@@ -1437,7 +1459,7 @@ extern s16 Rand_Next(void);
         }
         break;
     }
-    case 5: {
+    case MSG_HIT: {
         ObjHitMsg *hit = (ObjHitMsg *)data;
         weapon_hit_fx_spawn(data);
         sndAddEmitter(0, atat, &atat->body.vel, 20.0f, 0.5f, 0, 0x29, 0x78, 0x50);
@@ -1463,12 +1485,12 @@ extern s16 Rand_Next(void);
             }
             early = 0;
             switch (atat->state) {
-            case 0:
-            case 1:
+            case ATAT_NEW:
+            case ATAT_WALKING:
                 early = 1;
                 /* fallthrough */
-            case 2:
-            case 3:
+            case ATAT_FALLING:
+            case ATAT_DOWN:
                 hit->damage = (u16)((f32)hit->damage * factor);
                 break;
             }
@@ -1506,20 +1528,20 @@ extern s16 Rand_Next(void);
         }
         return 1;
     }
-    case 9: {
+    case MSG_NOTE: {
         ActorNote *note = (ActorNote *)data;
         switch (note->kind) {
-        case 12:
+        case NOTE_HALT:
             atat->savedSpeed = ai_path_get_speed(atat->ai);
             ai_path_set_speed(atat->ai, 0.0f, 0.0f, 0.0f, 0);
             atat->inst->lodDist = &g_atat_lod_dist_single;
             atat->lodTimer = 0.0f;
             break;
-        case 13:
+        case NOTE_GO_ON:
             ai_path_set_speed(atat->ai, atat->savedSpeed, 0.0f, 0.0f, 0);
             atat->lodTimer = 3.0f;
             break;
-        case 14:
+        case NOTE_KILL:
             atat->killed = 1;
             atat->l3dParam->saved |= 0x80000000;
             atat->killArg = note->u.kill.arg;
@@ -1533,7 +1555,7 @@ extern s16 Rand_Next(void);
             ai_clear_target(atat->ai);
             actor_entry_mark_dead(obj);
             return 1;
-        case 8:
+        case NOTE_SIDE:
             if (ai_get_hp(atat->ai) > 0) {
                 actor_list_remove(atat->targetNode, obj);
                 atat->targetNode = actor_list_add(g_ObjListIds[note->u.side == 1 ? 23 : 22], obj);
@@ -1553,7 +1575,7 @@ extern s16 Rand_Next(void);
         }
         break;
     }
-    case 7:
+    case MSG_FORWARD_HIT:
         Ai_ForwardHit(obj, data);
         break;
     }

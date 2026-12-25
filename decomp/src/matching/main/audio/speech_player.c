@@ -1,5 +1,12 @@
 #include "types.h"
 
+enum SpeechSlotState {
+    SPEECH_STATE_IDLE     = 0,
+    SPEECH_STATE_STARTING = 1,
+    SPEECH_STATE_PLAYING  = 2,
+    SPEECH_STATE_STOPPING = 3
+};
+
 typedef struct SpeechMesgQueue {
     u8 pad[0x18];
 } SpeechMesgQueue;
@@ -150,13 +157,13 @@ s32 speech_player_play(u32 index, u32 rate, u32 prio, u8 vol, u8 pan, u8 span, u
 
 void speech_player_stop_slot(u32 slot) {
     switch (g_speechSlots[slot].state) {
-    case 1:
-        g_speechSlots[slot].state = 0;
+    case SPEECH_STATE_STARTING:
+        g_speechSlots[slot].state = SPEECH_STATE_IDLE;
         break;
-    case 2:
+    case SPEECH_STATE_PLAYING:
         osRecvMesg(&g_speechSem, NULL, 1);
         gsm_finish(&g_speechSlots[slot]);
-        g_speechSlots[slot].state = 3;
+        g_speechSlots[slot].state = SPEECH_STATE_STOPPING;
         g_speechSlots[slot].stopCountdown = 4;
         osSendMesg(&g_speechSem, NULL, 0);
         break;
@@ -213,11 +220,11 @@ void speech_player_timer_tick(void) {
         if (g_speechSlots[i].state != 0) {
             audio_stream_decode_pump(&g_speechSlots[i]);
             switch (g_speechSlots[i].state) {
-            case 1:
+            case SPEECH_STATE_STARTING:
                 if (g_speechSlots[i].decState == 2) {
                     g_speechSlots[i].durationSec = ((f32)g_speechSlots[i].framesLeft * 160.0f) / (f32)g_speechSlots[i].rate;
                     g_speechSlots[i].samplesPlayed = 0;
-                    g_speechSlots[i].state = 2;
+                    g_speechSlots[i].state = SPEECH_STATE_PLAYING;
                     gsm_start_playback(&g_speechSlots[i]);
                     if ((g_speechSlots[i].streamId = sndStreamAlloc(
                         g_speechSlots[i].prio,
@@ -232,19 +239,19 @@ void speech_player_timer_tick(void) {
                         (u32)i
                     )) == -1) {
                         gsm_finish(&g_speechSlots[i]);
-                        g_speechSlots[i].state = 0;
+                        g_speechSlots[i].state = SPEECH_STATE_IDLE;
                     }
                 }
                 break;
-            case 2:
+            case SPEECH_STATE_PLAYING:
                 if (g_speechSlots[i].decState == 4) {
-                    g_speechSlots[i].state = 3;
+                    g_speechSlots[i].state = SPEECH_STATE_STOPPING;
                     g_speechSlots[i].stopCountdown = 4;
                 }
                 break;
-            case 3:
+            case SPEECH_STATE_STOPPING:
                 if (g_speechSlots[i].stopCountdown == 0) {
-                    g_speechSlots[i].state = 0;
+                    g_speechSlots[i].state = SPEECH_STATE_IDLE;
                 } else {
                     if (g_speechSlots[i].stopCountdown == 2) {
                         sndStreamFree(g_speechSlots[i].streamId);

@@ -1,6 +1,7 @@
 /* Merged Pure-C TU: main/text2/objects/shield (6 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "f5_fpu_intrinsics.h"
+#include "rs_enums.h"
 
 typedef struct {
     s16 x, y, z, pad;
@@ -488,7 +489,7 @@ s32 Shield_Handler(GameObj *obj, u16 msg, void *data) {
     s32 i;
 
     switch (msg) {
-    case 1: {
+    case MSG_CREATE: {
         a = (ShieldActor *)data;
         shield = (ShieldVars *)heap_alloc(sizeof(ShieldVars), 0);
         obj->data = shield;
@@ -531,7 +532,7 @@ s32 Shield_Handler(GameObj *obj, u16 msg, void *data) {
         actor_list_add(g_ObjListIds[14], obj);
         break;
     }
-    case 2:
+    case MSG_DESTROY:
         heap_free(shield->fx.colors);
         shield->actor->objId = 0xFFFF;
         if (shield->state == 0) {
@@ -539,7 +540,7 @@ s32 Shield_Handler(GameObj *obj, u16 msg, void *data) {
         }
         hob_inst_destroy(shield->inst);
         break;
-    case 3: {
+    case MSG_UPDATE: {
         f32 dt = *(f32 *)data;
         u8 state = shield->state;
         if (state == 0) {
@@ -618,7 +619,7 @@ s32 Shield_Handler(GameObj *obj, u16 msg, void *data) {
         Shield_FxUpdate(&shield->fx, dt);
         break;
     }
-    case 4: {
+    case MSG_DRAW: {
         DrawMsg *draw = (DrawMsg *)data;
         if (Model_IsVisible(draw->view, shield->inst, &shield->body.frame, shield->radius) != 0) {
             void *root;
@@ -634,21 +635,21 @@ s32 Shield_Handler(GameObj *obj, u16 msg, void *data) {
         }
         break;
     }
-    case 5: {
+    case MSG_HIT: {
         HitMsg *hit = (HitMsg *)data;
         if (hit->type != 7 && hit->pos != NULL) {
             void *color;
             i = 0xC;
             switch (hit->type) {
-            case 0:
-            case 1:
-            case 3:
-            case 5:
-            case 6:
+            case SHOT_LASER:
+            case SHOT_LASER_HOMING:
+            case SHOT_LASER_ATST:
+            case SHOT_LASER_ATAT:
+            case SHOT_LASER_TROOPER:
                 color = &k_shield_hit_color_red;
                 break;
-            case 2:
-            case 4:
+            case SHOT_LASER_GREEN:
+            case SHOT_LASER_TIE:
                 color = &k_shield_hit_color_green;
                 i = 0xE;
                 break;
@@ -737,7 +738,7 @@ s32 Shield_FxHandler(ShieldFxObj *obj, u16 msg, void *data) {
     ShieldFxVars *shield = obj->data;
 
     switch (msg) {
-    case 1: {
+    case MSG_CREATE: {
         ShieldFxParams *d = (ShieldFxParams *)data;
         ShieldFxBody *parent;
         Mtx pm, pinv;
@@ -787,11 +788,11 @@ s32 Shield_FxHandler(ShieldFxObj *obj, u16 msg, void *data) {
         pose_to_mtx34_scaled(&shield->attach, &local.frame, 1.0f);
         break;
     }
-    case 2:
+    case MSG_DESTROY:
         heap_free(shield->fx.fxData);
         hob_inst_destroy(shield->inst);
         break;
-    case 3: {
+    case MSG_UPDATE: {
         f32 dt = *(f32 *)data;
         ShieldFxBody *parent = Obj_GetFrame(shield->parent);
         Mtx pm, world;
@@ -803,7 +804,7 @@ s32 Shield_FxHandler(ShieldFxObj *obj, u16 msg, void *data) {
         Shield_FxUpdate(&shield->fx, dt);
         break;
     }
-    case 4: {
+    case MSG_DRAW: {
         DrawMsgArgs *args = (DrawMsgArgs *)data;
         s32 i;
 
@@ -829,7 +830,7 @@ s32 Shield_FxHandler(ShieldFxObj *obj, u16 msg, void *data) {
         }
         break;
     }
-    case 5: {
+    case MSG_HIT: {
         ObjHitMsg *hit = (ObjHitMsg *)data;
         if (hit->type != 7) {
             s32 palIdx = 0xC;
@@ -838,15 +839,15 @@ s32 Shield_FxHandler(ShieldFxObj *obj, u16 msg, void *data) {
                 ShieldFxRipple *rip;
 
                 switch (hit->type) {
-                case 0:
-                case 1:
-                case 3:
-                case 5:
-                case 6:
+                case SHOT_LASER:
+                case SHOT_LASER_HOMING:
+                case SHOT_LASER_ATST:
+                case SHOT_LASER_ATAT:
+                case SHOT_LASER_TROOPER:
                     color = &k_shield_hit_color_red;
                     break;
-                case 2:
-                case 4:
+                case SHOT_LASER_GREEN:
+                case SHOT_LASER_TIE:
                     color = &k_shield_hit_color_green;
                     palIdx = 0xE;
                     break;

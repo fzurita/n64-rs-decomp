@@ -1,6 +1,13 @@
 /* Merged Pure-C TU: main/engine/game/water_spray_fx (29 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "f5_fpu_intrinsics.h"
+#include "rs_enums.h"
+
+enum SparkFaceAxis {
+    SPARK_FACE_Z = 0,
+    SPARK_FACE_Y = 1,
+    SPARK_FACE_X = 2
+};
 
 typedef struct { f32 x, y, z; } Vec3;
 typedef struct {
@@ -827,7 +834,7 @@ s32 Sfx_EmberHandler(GameObj *obj, u16 msg, void *data) {
     SfxEmber *m = obj->data;
 
     switch (msg) {
-    case 1: {
+    case MSG_CREATE: {
         m->spr.flags = 0x201;
         m->spr.rgba = *((SfxEmberParams *)data)->colour;
         m->spr.pivotY = 0;
@@ -849,9 +856,9 @@ s32 Sfx_EmberHandler(GameObj *obj, u16 msg, void *data) {
         actor_list_add(g_ObjListMisc[0], obj);
         return 1;
     }
-    case 2:
+    case MSG_DESTROY:
         return 1;
-    case 3: {
+    case MSG_UPDATE: {
         Vec3 cr;
         Vec3 v = { 0.0f, -1.0f, 0.0f };
         f32 dt = *(f32 *)data;
@@ -891,7 +898,7 @@ s32 Sfx_EmberHandler(GameObj *obj, u16 msg, void *data) {
         }
         return 1;
     }
-    case 4: {
+    case MSG_DRAW: {
         DrawMsgArgs *args = (DrawMsgArgs *)data;
         if (!frustum_sphere_test(args->view, NULL, &m->pos, 1.0f, NULL)) {
             return 1;
@@ -1100,7 +1107,7 @@ s32 actor_spark_arc_handler(WreckSmokeObj *obj, u16 msg, void *data) {
     SfxWreckSmoke *m = obj->data;
 
     switch (msg) {
-    case 1: {
+    case MSG_CREATE: {
         m = (SfxWreckSmoke *)heap_alloc(sizeof(SfxWreckSmoke), 0);
         obj->data = m;
         m->node.children = NULL;
@@ -1153,12 +1160,12 @@ s32 actor_spark_arc_handler(WreckSmokeObj *obj, u16 msg, void *data) {
         spark_arc_spawn_tmp(m->objId, &m->local, m->surfaceScale);
         return 1;
     }
-    case 2:
+    case MSG_DESTROY:
         if (m->ref != 0xFFFF) {
             List_Free(m->ref);
         }
         return 1;
-    case 3: {
+    case MSG_UPDATE: {
         HalMatrix fm;
         if (Ref_GetId(m->ref) == 0xFFFF) {
             actor_destroy(obj->id);
@@ -1186,7 +1193,7 @@ s32 actor_spark_arc_handler(WreckSmokeObj *obj, u16 msg, void *data) {
         hal_MtxTransformPoint(&fm, &m->local, &m->pos);
         return 1;
     }
-    case 4: {
+    case MSG_DRAW: {
         cast_walk_rec_init_triple(&m->node.local, m->pos.x, m->pos.y, m->pos.z);
         m->spr.material = g_ion_exp2_texmat_ids[(s32)m->frame % 8];
         if (frustum_sphere_test(((WreckSmokeDrawArgs *)data)->view, NULL, &m->pos, 1.0f, NULL)) {
@@ -1306,7 +1313,7 @@ s32 actor_glow_pulse_handler(GlowPulseObj *arg0, u16 arg1, void *arg2) {
     SfxSprite *s0 = (SfxSprite *)arg0->data;
 
     switch (arg1) {
-    case 1: {
+    case MSG_CREATE: {
         SfxSpriteParams *init = (SfxSpriteParams *)arg2;
         s0->flags = 0x301;
         s0->r = 0xFF;
@@ -1340,9 +1347,9 @@ s32 actor_glow_pulse_handler(GlowPulseObj *arg0, u16 arg1, void *arg2) {
         actor_list_add(g_ObjListMisc, arg0);
         return 1;
     }
-    case 2:
+    case MSG_DESTROY:
         break;
-    case 3: {
+    case MSG_UPDATE: {
         f32 dt = *(f32 *)arg2;
         s0->age += s0->rate * dt;
         if (s0->age < 1.0f) {
@@ -1375,7 +1382,7 @@ s32 actor_glow_pulse_handler(GlowPulseObj *arg0, u16 arg1, void *arg2) {
         }
         break;
     }
-    case 4: {
+    case MSG_DRAW: {
         GlowPulseDrawArgs *draw = (GlowPulseDrawArgs *)arg2;
         if (frustum_sphere_test(draw->cam, NULL, &s0->pos, (s0->width > s0->height) ? s0->width : s0->height, NULL)) {
             void *head;
@@ -1435,7 +1442,7 @@ void spark_arc_spawn(u16 objId, Vec3 *outWorld, Vec3 *outLocal, f32 scale) {
     dotRight = three_component_dot_product(&p, &v);
     actor_local_to_world_pos(objId, &v, &center);
     switch ((s16)((s16)Rand_Next() % 3)) {
-    case 0:
+    case SPARK_FACE_Z:
         p.x = RAND_AXIS(v.x, scale);
         p.y = RAND_AXIS(v.y, scale);
         if (dotFwd >= 0.0f) {
@@ -1444,7 +1451,7 @@ void spark_arc_spawn(u16 objId, Vec3 *outWorld, Vec3 *outLocal, f32 scale) {
             p.z = v.z * 0.5f * scale;
         }
         break;
-    case 1:
+    case SPARK_FACE_Y:
         p.x = RAND_AXIS(v.x, scale);
         if (dotUp >= 0.0f) {
             p.y = v.y * -0.5f * scale;
@@ -1453,7 +1460,7 @@ void spark_arc_spawn(u16 objId, Vec3 *outWorld, Vec3 *outLocal, f32 scale) {
         }
         p.z = RAND_AXIS(v.z, scale);
         break;
-    case 2:
+    case SPARK_FACE_X:
         if (dotRight >= 0.0f) {
             p.x = v.x * -0.5f * scale;
         } else {
@@ -1525,16 +1532,16 @@ void weapon_hit_fx_spawn(WeaponHitInfo *arg0) {
             *(Vec3i *)&pos = *(Vec3i *)src;
         }
         switch (arg0->type) {
-        case 8:
-        case 9:
+        case SHOT_BOMB:
+        case SHOT_AI_BOMB:
             break;
-        case 12:
+        case SHOT_ION:
             ion_flash_spawn(&pos, 0.4f, 0.8f, 0);
             break;
-        case 10:
-        case 11:
-        case 13:
-        case 14:
+        case SHOT_MISSILE:
+        case SHOT_AI_MISSILE:
+        case SHOT_TORPEDO:
+        case SHOT_CLUSTER:
             ion_spark_spawn(&pos, 0.6f);
             break;
         default:
@@ -1741,7 +1748,7 @@ s32 actor_craft_wake_handler(WakeObj *obj, u16 msg, void *data) {
     SfxWake *wake = obj->data;
 
     switch (msg) {
-    case 1: {
+    case MSG_CREATE: {
         SfxWakeParams *p = (SfxWakeParams *)data;
         Vec3 right;
         Vec3 at;
@@ -1810,11 +1817,11 @@ s32 actor_craft_wake_handler(WakeObj *obj, u16 msg, void *data) {
         actor_list_add(g_ObjListMisc[0], obj);
         break;
     }
-    case 2:
+    case MSG_DESTROY:
         hob_inst_destroy(wake->inst);
         hob_inst_destroy(wake->inst2);
         return 1;
-    case 3: {
+    case MSG_UPDATE: {
         f32 dt = *(f32 *)data;
 
         wake->age += dt * wake->rate;
@@ -1832,7 +1839,7 @@ s32 actor_craft_wake_handler(WakeObj *obj, u16 msg, void *data) {
         actor_destroy(obj->id);
         return 1;
     }
-    case 4: {
+    case MSG_DRAW: {
         WakeDrawArgs *args = (WakeDrawArgs *)data;
 
         pose_to_mtx34_vec_scale(&wake->inst->local, &wake->left, &wake->scale);

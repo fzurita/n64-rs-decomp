@@ -1,5 +1,59 @@
 /* Merged Pure-C TU: ovl0/objects/wingmen (16 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_enums.h"
+
+typedef enum WingmanKind {
+    WINGMAN_X       = 0,
+    WINGMAN_Y       = 1,
+    WINGMAN_A       = 2,
+    WINGMAN_V       = 3,
+    WINGMAN_SPEEDER = 4,
+    WINGMAN_FALCON  = 5,
+    WINGMAN_TIE     = 6,
+    WINGMAN_T16     = 7
+} WingmanKind;
+
+typedef enum WingmanState {
+    WINGMAN_NEW     = 0,
+    WINGMAN_FLYING  = 1,
+    WINGMAN_FALLING = 2,
+    WINGMAN_SLIDING = 3,
+    WINGMAN_DOWN    = 4
+} WingmanState;
+
+typedef enum WingmanWeapon {
+    WINGWPN_LASER          = 0,
+    WINGWPN_ION            = 1,
+    WINGWPN_MISSILE        = 2,
+    WINGWPN_HOMING_MISSILE = 3,
+    WINGWPN_BOMB           = 4,
+    WINGWPN_TORPEDO        = 5
+} WingmanWeapon;
+
+typedef enum WingmanSpeechLine {
+    WINGSAY_CHATTER    = 0,
+    WINGSAY_OPENING    = 2,
+    WINGSAY_SHOT_DOWN  = 3,
+    WINGSAY_CRASHED    = 4,
+    WINGSAY_PLAYER_HIT = 5
+} WingmanSpeechLine;
+
+typedef enum WingmanPilotVoice {
+    WINGPILOT_VOICE_0 = 0,
+    WINGPILOT_VOICE_1 = 1,
+    WINGPILOT_VOICE_2 = 2,
+    WINGPILOT_VOICE_3 = 3,
+    WINGPILOT_VOICE_4 = 4,
+    WINGPILOT_VOICE_5 = 5,
+    WINGPILOT_VOICE_6 = 6
+} WingmanPilotVoice;
+
+typedef enum WingmanBarrel {
+    WINGBARREL_A0 = 0,
+    WINGBARREL_A1 = 1,
+    WINGBARREL_B0 = 2,
+    WINGBARREL_B1 = 3
+} WingmanBarrel;
 
 typedef struct {
     f32 x;
@@ -427,14 +481,14 @@ void Wingman_SetupGun(WingmanData *arg0) {
     arg0->barrel = 0;
     arg0->gun_flags = 0;
     switch (arg0->kind) {
-    case 0: fn = &Wingman_GunCallback_A; break;
-    case 1: fn = &Wingman_AimGun; break;
-    case 2: fn = &Wingman_GunCallback_B; break;
-    case 3: fn = &Wingman_GunCallback_C; break;
-    case 4: fn = &Wingman_GunCallback_D; break;
-    case 5: fn = &Wingman_GunCallback_E; break;
-    case 6: fn = &Wingman_ReturnTrue; break;
-    case 7: fn = &Wingman_GunCallback_F; break;
+    case WINGMAN_X: fn = &Wingman_GunCallback_A; break;
+    case WINGMAN_Y: fn = &Wingman_AimGun; break;
+    case WINGMAN_A: fn = &Wingman_GunCallback_B; break;
+    case WINGMAN_V: fn = &Wingman_GunCallback_C; break;
+    case WINGMAN_SPEEDER: fn = &Wingman_GunCallback_D; break;
+    case WINGMAN_FALCON: fn = &Wingman_GunCallback_E; break;
+    case WINGMAN_TIE: fn = &Wingman_ReturnTrue; break;
+    case WINGMAN_T16: fn = &Wingman_GunCallback_F; break;
     default: return;
     }
     ai_set_weapon_slot(arg0->ai, cfg->gunPeriod, cfg->gunPause, cfg->gunShots, cfg->gunVariance, fn, 0, k_wingGunRanges[arg0->kind], 15.0f, 0.0f);
@@ -454,16 +508,16 @@ u8 Wingman_PlaySfx_46_47(ObjData *arg0, s32 arg1, f32 arg2, u32 arg3) {
     if (ai_check_line_of_fire(arg0->ai, arg1, 0, &sp48) == 1) {
         ret = 1;
         switch (arg3) {
-            case 0:
-            case 1:
+            case WINGWPN_LASER:
+            case WINGWPN_ION:
             default:
                 ai_fire_projectile(arg0->ai, arg3 == 1 ? 0xC : 0, arg1, &kWingSpread[arg0->f5D], 1, k_wingGunRanges[arg0->f5D], sp48);
                 break;
-            case 2:
+            case WINGWPN_MISSILE:
                 ai_fire_projectile(arg0->ai, 0xA, arg1, NULL, 0, 6.0f, sp48);
                 sndAddEmitter(NULL, &arg0->pos, &arg0->vel, 18.0f, 0.2f, 0, 0x45, 0x78, 0);
                 break;
-            case 3:
+            case WINGWPN_HOMING_MISSILE:
                 {
                     u16 id;
                     msg.f0 = 0;
@@ -480,11 +534,11 @@ u8 Wingman_PlaySfx_46_47(ObjData *arg0, s32 arg1, f32 arg2, u32 arg3) {
                     sndAddEmitter(NULL, &arg0->pos, &arg0->vel, 18.0f, 0.2f, 0, 0x45, 0x78, 0);
                 }
                 break;
-            case 4:
+            case WINGWPN_BOMB:
                 ai_fire_projectile(arg0->ai, 8, arg1, NULL, 0, 0.0f, 0.0f);
                 sndAddEmitter(NULL, &arg0->pos, &arg0->vel, 18.0f, 0.2f, 0, 0x46, 0x78, 0);
                 break;
-            case 5:
+            case WINGWPN_TORPEDO:
                 ai_fire_projectile(arg0->ai, 0xD, arg1, NULL, 1, 6.0f, sp48);
                 sndAddEmitter(NULL, &arg0->pos, &arg0->vel, 18.0f, 0.2f, 0, 0x45, 0x78, 0);
                 break;
@@ -511,19 +565,19 @@ s32 Wingman_GunCallback_A(AiWrap *arg0) {
         }
     }
     switch (obj->barrel) {
-        case 0:
+        case WINGBARREL_A0:
             node = "a";
             idx = 0;
             break;
-        case 1:
+        case WINGBARREL_A1:
             node = "a";
             idx = 1;
             break;
-        case 2:
+        case WINGBARREL_B0:
             node = "b";
             idx = 0;
             break;
-        case 3:
+        case WINGBARREL_B1:
             node = "b";
             idx = 1;
             break;
@@ -558,13 +612,13 @@ Mat3x4Pos mat;
     obj = arg0->obj;
     type = obj->weapon;
     switch (type) {
-        case 0:
+        case WINGWPN_LASER:
         default:
             switch (obj->barrel) {
-                case 0:
+                case WINGBARREL_A0:
                     node = "a";
                     break;
-                case 1:
+                case WINGBARREL_A1:
                     node = "a";
                     idx = 1;
                     break;
@@ -579,7 +633,7 @@ Mat3x4Pos mat;
                 sndAddEmitter(NULL, obj, &obj->vx, 20.0f, 0.2f, 0, 1, 0x5A, 0x28);
             }
             break;
-        case 1:
+        case WINGWPN_ION:
             if (obj->barrel == 0) {
                 node = "scnd";
             }
@@ -588,7 +642,7 @@ Mat3x4Pos mat;
                 sndAddEmitter(NULL, obj, &obj->vx, 20.0f, 0.2f, 0, 0x33, 0x78, 0x3C);
             }
             break;
-        case 4:
+        case WINGWPN_BOMB:
             hob_inst_get_hardpoint(obj->model, "zb", 0, &mat, 0, 0);
             mat.vx = obj->vx;
             mat.vy = obj->vy + 4.0f;
@@ -619,10 +673,10 @@ void Wingman_PlaySpeech(PilotObj *arg0, f32 arg1, s32 arg2) {
     delay = 0.0f;
     sp = &arg0->sp;
     switch (arg2) {
-    case 0:
+    case WINGSAY_CHATTER:
         snd2 = -1;
         switch (arg0->cfg->type) {
-        case 0:
+        case WINGPILOT_VOICE_0:
             if (sp->t0 == 0.0f) {
                 snd1 = 0x1E4;
                 sp->t0 = g_MissionTime;
@@ -637,7 +691,7 @@ void Wingman_PlaySpeech(PilotObj *arg0, f32 arg1, s32 arg2) {
                 snd2 = 0x1EE;
             }
             break;
-        case 1:
+        case WINGPILOT_VOICE_1:
             if (sp->t0 == 0.0f) {
                 snd1 = 0x26;
                 sp->t0 = g_MissionTime;
@@ -652,7 +706,7 @@ void Wingman_PlaySpeech(PilotObj *arg0, f32 arg1, s32 arg2) {
                 snd2 = 0x29;
             }
             break;
-        case 2:
+        case WINGPILOT_VOICE_2:
             if (sp->t0 == 0.0f) {
                 snd1 = 0x257;
                 sp->t0 = g_MissionTime;
@@ -667,7 +721,7 @@ void Wingman_PlaySpeech(PilotObj *arg0, f32 arg1, s32 arg2) {
                 snd2 = 0x25A;
             }
             break;
-        case 3:
+        case WINGPILOT_VOICE_3:
             if (sp->t0 == 0.0f) {
                 snd1 = 0x96;
                 sp->t0 = g_MissionTime;
@@ -682,7 +736,7 @@ void Wingman_PlaySpeech(PilotObj *arg0, f32 arg1, s32 arg2) {
                 snd2 = 0x99;
             }
             break;
-        case 4:
+        case WINGPILOT_VOICE_4:
             if (sp->t0 == 0.0f) {
                 snd1 = 0xBC;
                 sp->t0 = g_MissionTime;
@@ -697,7 +751,7 @@ void Wingman_PlaySpeech(PilotObj *arg0, f32 arg1, s32 arg2) {
                 snd2 = 0xCB;
             }
             break;
-        case 6:
+        case WINGPILOT_VOICE_6:
             if (sp->t0 == 0.0f) {
                 snd1 = 0x3B;
                 sp->t0 = g_MissionTime;
@@ -712,7 +766,7 @@ void Wingman_PlaySpeech(PilotObj *arg0, f32 arg1, s32 arg2) {
                 snd2 = 0x41;
             }
             break;
-        case 5:
+        case WINGPILOT_VOICE_5:
             if (sp->t0 == 0.0f) {
                 snd1 = 0x1AF;
                 sp->t0 = g_MissionTime;
@@ -735,7 +789,7 @@ void Wingman_PlaySpeech(PilotObj *arg0, f32 arg1, s32 arg2) {
             Speech_Queue(snd2, 0x73, delay, 0);
         }
         break;
-    case 2:
+    case WINGSAY_OPENING:
         if (sp->flag1 == 0) {
             if (sp->t2 == 0.0f) {
                 sp->t2 = g_MissionTime + 5.0f + (f32)((s16)Rand_Next() % 8) * 3.5f;
@@ -743,10 +797,10 @@ void Wingman_PlaySpeech(PilotObj *arg0, f32 arg1, s32 arg2) {
             if (g_MissionTime >= sp->t2) {
                 sp->flag1 = 1;
                 switch (arg0->cfg->type) {
-                case 0:
+                case WINGPILOT_VOICE_0:
                     snd1 = 0x1EA;
                     break;
-                case 4:
+                case WINGPILOT_VOICE_4:
                     snd1 = 0xCC;
                     break;
                 }
@@ -756,27 +810,27 @@ void Wingman_PlaySpeech(PilotObj *arg0, f32 arg1, s32 arg2) {
             }
         }
         break;
-    case 3:
+    case WINGSAY_SHOT_DOWN:
         switch (arg0->cfg->type) {
-        case 0:
+        case WINGPILOT_VOICE_0:
             snd1 = (s16)Rand_Next() % 6 + 0x1FD;
             break;
-        case 1:
+        case WINGPILOT_VOICE_1:
             snd1 = (s16)Rand_Next() % 5 + 0x1E;
             break;
-        case 2:
+        case WINGPILOT_VOICE_2:
             snd1 = (s16)Rand_Next() % 3 + 0x260;
             break;
-        case 3:
+        case WINGPILOT_VOICE_3:
             snd1 = 0x9F;
             break;
-        case 4:
+        case WINGPILOT_VOICE_4:
             snd1 = (s16)Rand_Next() % 4 + 0xD1;
             break;
-        case 6:
+        case WINGPILOT_VOICE_6:
             snd1 = 0x47;
             break;
-        case 5:
+        case WINGPILOT_VOICE_5:
             snd1 = (s16)Rand_Next() % 6 + 0x1B8;
             break;
         }
@@ -784,7 +838,7 @@ void Wingman_PlaySpeech(PilotObj *arg0, f32 arg1, s32 arg2) {
             Speech_Queue(snd1, 0x73, delay, 1);
         }
         break;
-    case 4:
+    case WINGSAY_CRASHED:
         if (sp->flag2 == 0) {
             if (sp->t3 == 0.0f) {
                 sp->t3 = (f32)((f64)g_MissionTime + fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) * 0.03125f)) + 3.0);
@@ -792,25 +846,25 @@ void Wingman_PlaySpeech(PilotObj *arg0, f32 arg1, s32 arg2) {
             if (g_MissionTime >= sp->t3) {
                 sp->flag2 = 1;
                 switch (arg0->cfg->type) {
-                case 0:
+                case WINGPILOT_VOICE_0:
                     snd1 = 0x1E7;
                     break;
-                case 1:
+                case WINGPILOT_VOICE_1:
                     snd1 = 0x24;
                     break;
-                case 2:
+                case WINGPILOT_VOICE_2:
                     snd1 = 0x255;
                     break;
-                case 3:
+                case WINGPILOT_VOICE_3:
                     snd1 = 0x94;
                     break;
-                case 4:
+                case WINGPILOT_VOICE_4:
                     snd1 = 0xBB;
                     break;
-                case 6:
+                case WINGPILOT_VOICE_6:
                     snd1 = 0x3C;
                     break;
-                case 5:
+                case WINGPILOT_VOICE_5:
                     snd1 = 0x1AD;
                     break;
                 }
@@ -1051,34 +1105,34 @@ WingmanData *data = arg0->data;
     Mat3x4 pt;
 
     switch (arg1) {
-    case 1: {
+    case MSG_CREATE: {
         void *p = arg2;
         const char *mname;
         f32 inv_r;
         switch (((WingmanCfg *)arg2)->model_type) {
-        case 0:
+        case WINGMAN_X:
         default:
             mname = "wmxwng";
             break;
-        case 1:
+        case WINGMAN_Y:
             mname = "wmywng";
             break;
-        case 2:
+        case WINGMAN_A:
             mname = "wmawng";
             break;
-        case 3:
+        case WINGMAN_V:
             mname = "wmvwng";
             break;
-        case 4:
+        case WINGMAN_SPEEDER:
             mname = "wmspdr";
             break;
-        case 5:
+        case WINGMAN_FALCON:
             mname = "wmfalc";
             break;
-        case 6:
+        case WINGMAN_TIE:
             mname = "tie";
             break;
-        case 7:
+        case WINGMAN_T16:
             mname = "t16";
             break;
         }
@@ -1126,33 +1180,33 @@ WingmanData *data = arg0->data;
             data->icon_id = 0xFFFF;
         }
         switch (data->kind) {
-        case 0:
+        case WINGMAN_X:
             data->shadow = shadow_mesh_alloc(0.25f, 0.25f, 2);
             break;
-        case 1:
+        case WINGMAN_Y:
             data->shadow = shadow_mesh_alloc(0.15f, 0.3f, 3);
             break;
-        case 2:
+        case WINGMAN_A:
             data->shadow = shadow_mesh_alloc(0.125f, 0.125f, 0);
             break;
-        case 3:
+        case WINGMAN_V:
             data->shadow = shadow_mesh_alloc(0.2f, 0.15f, 1);
             break;
-        case 4:
+        case WINGMAN_SPEEDER:
             data->shadow = shadow_mesh_alloc(0.125f, 0.125f, 4);
             break;
-        case 5:
-        case 6:
+        case WINGMAN_FALCON:
+        case WINGMAN_TIE:
             data->shadow = 0;
             break;
-        case 7:
+        case WINGMAN_T16:
             data->shadow = shadow_mesh_alloc(0.25f, 0.25f, 6);
             break;
         }
         data->timer = 0;
         return 1;
     }
-    case 2:
+    case MSG_DESTROY:
         if (data->kind == 0) {
             if (data->snd_active != 0 && sndCheckEmitter(&data->snd_handle)) {
                 data->snd_active = 0;
@@ -1166,7 +1220,7 @@ WingmanData *data = arg0->data;
         actor_ai_destroy(&data->ai);
         hob_inst_destroy(data->model);
         return 1;
-    case 3: {
+    case MSG_UPDATE: {
         f32 dt = *(f32 *)arg2;
         if ((data->cfg->f60 != 0 && g_ScriptFlags[data->cfg->f60 - 1] == 0) ||
             (data->cfg->f64 != 0 && g_GameCounters[data->cfg->f64 - 1] < data->cfg->f68)) {
@@ -1175,9 +1229,9 @@ WingmanData *data = arg0->data;
         }
         L3d_CheckZone(data, dt, data->cfg->f34);
         switch (data->state) {
-        case 0:
+        case WINGMAN_NEW:
             break;
-        case 1:
+        case WINGMAN_FLYING:
             AiMove_Update(data->ai, dt);
             if (data->kind == 0) {
                 Wingman_UpdateBank(data, dt);
@@ -1189,11 +1243,11 @@ WingmanData *data = arg0->data;
             }
             Wingman_PlaySpeech(data, dt, 2);
             break;
-        case 2:
-        case 3:
+        case WINGMAN_FALLING:
+        case WINGMAN_SLIDING:
             Wingman_UpdateMove(data, dt);
             break;
-        case 4:
+        case WINGMAN_DOWN:
             Wingman_PlaySpeech(data, dt, 4);
             break;
         }
@@ -1216,7 +1270,7 @@ WingmanData *data = arg0->data;
         actor_ai_despawn_if_flagged(data->ai);
         return 1;
     }
-    case 4: {
+    case MSG_DRAW: {
         DrawArg *da = (DrawArg *)arg2;
         Model_Draw(da->f0, data->model, data, data->bound_r);
         if (data->shadow != 0) {
@@ -1224,7 +1278,7 @@ WingmanData *data = arg0->data;
         }
         return 1;
     }
-    case 6: {
+    case MSG_CONTACT: {
         HitArg *hit = (HitArg *)arg2;
         if (hit->obj_id != 0xFFFF) {
             Vec3f *other = Obj_GetFrame(hit->obj_id);
@@ -1244,7 +1298,7 @@ WingmanData *data = arg0->data;
         sndAddEmitter(0, &data->pos, &data->vel, 14.0f, 0.4f, 0, 0x3D, 0x7E, 0x5A);
         return 1;
     }
-    case 5: {
+    case MSG_HIT: {
         HitArg *hit = (HitArg *)arg2;
         if (ai_get_hp(data->ai) > 0) {
             weapon_hit_fx_spawn(arg2);
@@ -1278,18 +1332,18 @@ WingmanData *data = arg0->data;
         }
         return 1;
     }
-    case 9:
+    case MSG_NOTE:
         switch (((CmdArg *)arg2)->kind) {
-        case 11:
+        case NOTE_PLAYER_HIT:
             Wingman_PlaySpeech(data, 0.0f, 5);
             return 1;
-        case 1:
+        case NOTE_PATH_WAIT:
             ai_path_set_trail_params(data->ai, ((CmdArg *)arg2)->u.f0, ((CmdArg *)arg2)->f9, ((CmdArg *)arg2)->fA, ((CmdArg *)arg2)->f8, *(s32 *)&((CmdArg *)arg2)->f4);
             return 1;
-        case 4:
+        case NOTE_WEAPON:
             data->f53 = ((CmdArg *)arg2)->u.b[3];
             break;
-        case 0:
+        case NOTE_USER:
             if (((CmdArg *)arg2)->u.f0 == 2 && data->kind == 0) {
                 if ((s32)((CmdArg *)arg2)->f4 == 0) {
                     data->sfoil_dir = -1.0f;
@@ -1300,7 +1354,7 @@ WingmanData *data = arg0->data;
                 }
             }
             return 1;
-        case 8:
+        case NOTE_SIDE:
             if (ai_get_hp(data->ai) > 0) {
                 actor_list_remove(data->g1, arg0);
                 data->g1 = actor_list_add(g_ObjListIds[(((CmdArg *)arg2)->u.f0 == 1) ? (0x2E / 2) : (0x2C / 2)], arg0);
@@ -1317,10 +1371,10 @@ WingmanData *data = arg0->data;
             return 1;
         }
         break;
-    case 7:
+    case MSG_FORWARD_HIT:
         Ai_ForwardHit(arg0, arg2);
         return 1;
-    case 11:
+    case MSG_QUERY:
         ((u16 *)arg2)[1] = 0x27;
         break;
     }
@@ -1336,10 +1390,10 @@ s32 Wingman_GunCallback_B(AiWrap *arg0) {
     void *node = NULL;
 
     switch (obj->barrel) {
-        case 0:
+        case WINGBARREL_A0:
             node = "a";
             break;
-        case 1:
+        case WINGBARREL_A1:
             node = "b";
             break;
     }
@@ -1361,10 +1415,10 @@ s32 Wingman_GunCallback_C(AiWrap *arg0) {
     s32 idx = 0;
 
     switch (obj->barrel) {
-        case 0:
+        case WINGBARREL_A0:
             node = s_ro_a_b;
             break;
-        case 1:
+        case WINGBARREL_A1:
             node = s_ro_a_b;
             idx = 1;
             break;
@@ -1405,10 +1459,10 @@ s32 Wingman_GunCallback_E(AiWrap *arg0) {
     u8 fired;
 
     switch (obj->barrel) {
-        case 0:
+        case WINGBARREL_A0:
             node = s_ro_a_b;
             break;
-        case 1:
+        case WINGBARREL_A1:
             node = s_ro_c_d;
             break;
     }
@@ -1437,10 +1491,10 @@ s32 Wingman_GunCallback_F(AiWrap *arg0) {
     s32 idx = 0;
 
     switch (obj->barrel) {
-        case 0:
+        case WINGBARREL_A0:
             node = s_ro_a_b;
             break;
-        case 1:
+        case WINGBARREL_A1:
             node = s_ro_a_b;
             idx = 1;
             break;

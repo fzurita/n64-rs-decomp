@@ -1,5 +1,28 @@
 /* Merged Pure-C TU: ovl1/fx/frame_timer (12 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_enums.h"
+
+typedef enum FrontendState {
+    FE_STATE_HANGAR           = 0,
+    FE_STATE_LEVEL_SELECT     = 1,
+    FE_STATE_TITLE            = 2,
+    FE_STATE_DEBRIEF          = 3,
+    FE_STATE_DEBUG_DIFFICULTY = 4,
+    FE_STATE_DEBUG_CONTROLLER = 5,
+    FE_STATE_CHAPTER_INTRO    = 6,
+    FE_STATE_DEBUG_CUTSCENE   = 7,
+    FE_STATE_CREDITS          = 8,
+    FE_STATE_LEGAL            = 9,
+    FE_STATE_JUKEBOX          = 10
+} FrontendState;
+
+typedef enum FrontendDebugMode {
+    FE_DBG_LEVEL      = 1,
+    FE_DBG_CRAFT      = 2,
+    FE_DBG_DIFFICULTY = 3,
+    FE_DBG_CONTROLLER = 4,
+    FE_DBG_CUTSCENE   = 5
+} FrontendDebugMode;
 
 typedef struct {
     u16 f00;
@@ -202,7 +225,7 @@ void Frontend_Run(GameInfo *info, u8 state, s32 arg2) {
         eeprom_async_task_start(6);
         Fade_Init();
         switch (g_FrontendState) {
-        case 0:
+        case FE_STATE_HANGAR:
             if (!Frontend_SelectCraft(info, 0, info->level)) {
                 g_FrontendState = 1;
             } else {
@@ -214,7 +237,7 @@ void Frontend_Run(GameInfo *info, u8 state, s32 arg2) {
                 }
             }
             break;
-        case 1:
+        case FE_STATE_LEVEL_SELECT:
             if (!Frontend_SelectLevel(info, 0)) {
                 g_FrontendState = 2;
             } else if (info->level == 0x10) {
@@ -224,15 +247,15 @@ void Frontend_Run(GameInfo *info, u8 state, s32 arg2) {
                 g_FrontendState = 0;
             }
             break;
-        case 4:
+        case FE_STATE_DEBUG_DIFFICULTY:
             info->f02 = Frontend_DebugMenu(3, "CHOOSE DIFFICULTY:");
             g_FrontendState = 5;
             break;
-        case 5:
+        case FE_STATE_DEBUG_CONTROLLER:
             info->f05 = Frontend_DebugMenu(4, "CHOOSE CONTROLLER STYLE:");
             g_FrontendState = 0;
             break;
-        case 2:
+        case FE_STATE_TITLE:
             Title_MainRun(0, arg2);
             g_GameInfo.f24 = 0;
             if (arg2 == 0xB) {
@@ -261,15 +284,15 @@ void Frontend_Run(GameInfo *info, u8 state, s32 arg2) {
             }
             arg2 = 0;
             break;
-        case 6:
+        case FE_STATE_CHAPTER_INTRO:
             ui_hangar_viewer_run(0, Frontend_LevelToChapter(info->level));
             g_FrontendState = 0xB;
             break;
-        case 3:
+        case FE_STATE_DEBRIEF:
             Title_Run(0, &g_MissionStats, info->level, arg2);
             g_FrontendState = 0xC;
             break;
-        case 8:
+        case FE_STATE_CREDITS:
             ui_credits_run(0);
             g_FrontendState = 0xC;
             if (g_GameInfo.flags18 & 0x200000) {
@@ -277,15 +300,15 @@ void Frontend_Run(GameInfo *info, u8 state, s32 arg2) {
                 g_FrontendState = 2;
             }
             break;
-        case 9:
+        case FE_STATE_LEGAL:
             ui_legal_screen_run(0);
             g_FrontendState = 0xC;
             break;
-        case 7:
+        case FE_STATE_DEBUG_CUTSCENE:
             info->f2D = Frontend_DebugMenu(5, "CHOOSE CUTSCENE TYPE:");
             g_FrontendState = 0xB;
             break;
-        case 10:
+        case FE_STATE_JUKEBOX:
             ui_jukebox_run(0);
             g_FrontendState = 2;
             g_GameInfo.flags18 &= ~0x20;
@@ -358,32 +381,32 @@ u32 Frontend_DebugMenu(u8 mode, void *unused1) {
 
     hal_MtxIdentity(g_FrontendDebugMenuViewMtx);
     switch (mode) {
-    case 1:
+    case FE_DBG_LEVEL:
         count = 0x12;
         for (i = 0; i <= count; i++) {
             items[i] = string_table_get(i);
         }
         break;
-    case 2:
+    case FE_DBG_CRAFT:
         count = 8;
         for (i = 0; i <= count; i++) {
             items[i] = string_table_get(i + 0x18);
         }
         break;
-    case 3:
+    case FE_DBG_DIFFICULTY:
         count = 3;
         for (i = 0; i <= count; i++) {
             items[i] = string_table_get(i + 0x14);
         }
         sel = Frontend_ReturnZero(g_GameInfo);
         break;
-    case 4:
+    case FE_DBG_CONTROLLER:
         count = 3;
         for (i = 0; i <= count; i++) {
             items[i] = list4.s[i];
         }
         break;
-    case 5:
+    case FE_DBG_CUTSCENE:
         count = 2;
         for (i = 0; i <= count; i++) {
             items[i] = list5.s[i];
@@ -614,27 +637,27 @@ s32 Craft_GetSecondaryWeapon(u8 arg0, u8 arg1, u8 arg2) {
 
     var_a3 = 0xFF;
     switch (arg1) {
-    case 0:
+    case CRAFT_XWING:
         var_a3 = 5;
         break;
-    case 1:
+    case CRAFT_YWING:
         var_a3 = 4;
         break;
-    case 2:
+    case CRAFT_AWING:
         var_a3 = 2;
         break;
-    case 3:
+    case CRAFT_VWING:
         var_a3 = 7;
         break;
-    case 4:
+    case CRAFT_SPEEDER:
         var_a3 = 6;
         break;
-    case 6:
-    case 7:
+    case CRAFT_TIE:
+    case CRAFT_T16:
         var_a3 = 0xFF;
         break;
-    case 5:
-    case 8:
+    case CRAFT_FALCON:
+    case CRAFT_NABOO:
         var_a3 = 8;
         break;
     }
@@ -688,13 +711,13 @@ u8 Frontend_SelectCraft(u8 *arg0, s32 arg1, s32 arg2) {
 
 u8 Frontend_LevelToChapter(u8 arg0) {
     switch (arg0) {
-    case 0:
+    case LEVEL_MOS_EISLEY:
         return 0;
-    case 5:
+    case LEVEL_JADE_MOON:
         return 1;
-    case 10:
+    case LEVEL_TALORAAN:
         return 2;
-    case 15:
+    case LEVEL_CALAMARI:
         return 3;
     default:
         return 0xFF;

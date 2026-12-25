@@ -1,6 +1,15 @@
 /* Merged Pure-C TU: ovl1/ui/ui_backdrop (30 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
+enum HalTexFmt {
+    HALTEX_CI4    = 0,
+    HALTEX_CI8    = 1,
+    HALTEX_RGBA16 = 2,
+    HALTEX_RGBA32 = 3,
+    HALTEX_I4     = 4,
+    HALTEX_I8     = 5
+};
+
 typedef struct ImgFmt {
     u16 fmt;
     u16 pad02;
@@ -406,16 +415,16 @@ void Backdrop_OpenImages(Backdrop *bd, LoadState *st, char *name, u32 threadId) 
         bd->fmt->w = st->dec->imgW;
         bd->fmt->h = st->dec->imgH;
         switch (bd->fmt->fmt) {
-        case 2:
+        case HALTEX_RGBA16:
             bd->bpp = 4;
             break;
-        case 3:
+        case HALTEX_RGBA32:
             bd->bpp = 8;
             break;
-        case 5:
+        case HALTEX_I8:
             bd->bpp = 2;
             break;
-        case 4:
+        case HALTEX_I4:
             bd->bpp = 1;
             break;
         }
@@ -515,16 +524,16 @@ BackdropSub *Backdrop_CreateSub(BackdropSub *src, u16 w, u16 h, s32 flags, s16 o
     bd->offY = offY;
 
     switch (bd->fmt->fmt) {
-    case 2:
+    case HALTEX_RGBA16:
         bd->bpp = 4;
         break;
-    case 3:
+    case HALTEX_RGBA32:
         bd->bpp = 8;
         break;
-    case 5:
+    case HALTEX_I8:
         bd->bpp = 2;
         break;
-    case 4:
+    case HALTEX_I4:
         bd->bpp = 1;
         break;
     }

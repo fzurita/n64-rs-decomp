@@ -1,5 +1,31 @@
 /* Merged Pure-C TU: ovl0/hud/hud_radar_arrow (13 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_enums.h"
+
+typedef enum WalkerAnimClip {
+    ANIM_TYPE_WALK  = 0,
+    ANIM_TYPE_START = 1,
+    ANIM_TYPE_STOP  = 2
+} WalkerAnimClip;
+
+typedef enum WalkerRequest {
+    WALKER_REQ_NONE  = 0,
+    WALKER_REQ_STOP  = 1,
+    WALKER_REQ_START = 2,
+    WALKER_REQ_WALK  = 3
+} WalkerRequest;
+
+typedef enum AtstState {
+    ATST_NEW     = 0,
+    ATST_WALKING = 1,
+    ATST_WRECK   = 2,
+    ATST_GONE    = 3
+} AtstState;
+
+typedef enum AtstWreckMode {
+    ATST_WRECK_MODEL = 0,
+    ATST_WRECK_DECAL = 1
+} AtstWreckMode;
 
 typedef struct {
     f32 m[12];
@@ -718,15 +744,15 @@ void Atst_AdvanceAnim(AtstVars *arg0, f32 arg1, u8 arg2) {
     u8 idx;
 
     switch (arg0->clip) {
-    case 0:
+    case ANIM_TYPE_WALK:
         times = g_atst_walk_sfx_times;
         kinds = g_atst_walk_sfx_kinds;
         break;
-    case 1:
+    case ANIM_TYPE_START:
         times = g_atst_start_sfx_times;
         kinds = g_atst_start_sfx_kinds;
         break;
-    case 2:
+    case ANIM_TYPE_STOP:
         times = g_atst_stop_sfx_times;
         kinds = g_atst_stop_sfx_kinds;
         break;
@@ -959,10 +985,10 @@ extern u8 g_ExpansionPakPresent;
         shockwave_spawn(0x8001, &center, NULL, &color, sz * 0.75f, sz * 0.9f, 1.0f, 0.4f);
     } else {
         switch (g_CurrentLevelId) {
-        case 3:
-        case 6:
-        case 9:
-        case 13:
+        case LEVEL_CORELLIA:
+        case LEVEL_CONSTRUCTION_YARDS:
+        case LEVEL_KESSEL_2:
+        case LEVEL_SULLUST:
             break;
         default:
             goto do_fx;
@@ -985,7 +1011,7 @@ extern u8 g_ExpansionPakPresent;
         Sfx_SpawnDebris(&p, &v, a, b, c);
     }
     switch (arg0->cfg->kind) {
-    case 0:
+    case ATST_WRECK_MODEL:
         hob_inst_destroy(arg0->model);
         arg0->model = hob_inst_create("atstdest");
         pose_to_mtx34_scaled(arg0->model + 0x28, arg0, arg0->scale);
@@ -993,7 +1019,7 @@ extern u8 g_ExpansionPakPresent;
         arg0->state = 2;
         Ai_SaveState(arg0->ai, arg0->cfg);
         break;
-    case 1:
+    case ATST_WRECK_DECAL:
         shadow_spawn_static_decal(arg0, arg0->scale * 1.75f, arg0->scale * 2.25f, 0xC);
     default:
         arg0->state = 3;
@@ -1008,18 +1034,18 @@ void Atst_SwitchAnim(S_c1670 *arg0) {
     asys_DisableTrack(arg0->f90);
     asys_Free(arg0->f8C);
     switch (arg0->fAB) {
-    case 1:
+    case WALKER_REQ_STOP:
         arg0->f98 = 1.0f / (arg0->f98 * arg0->f9C);
         arg0->f9C = 0.35576922f / arg0->f54;
         arg0->f7E = 2;
         break;
-    case 2:
+    case WALKER_REQ_START:
         arg0->f98 = 1.0f / (arg0->f98 * arg0->f9C);
         arg0->f9C = 1.6818181f / arg0->f54;
         arg0->f94 = 0;
         arg0->f7E = 1;
         break;
-    case 3:
+    case WALKER_REQ_WALK:
         arg0->f98 = 1.0f / (arg0->f98 * arg0->f9C);
         arg0->f9C = 0.5f / arg0->f54;
         arg0->f7E = 0;
@@ -1111,8 +1137,8 @@ extern s32 g_atst_lod_dist_hires;
     AtstVars *atst = arg0->data;
 
     switch (arg1) {
-    case 1:
-    case 8: {
+    case MSG_CREATE:
+    case MSG_CREATE_ALT: {
         AtstActor *a = (AtstActor *)arg2;
         SpawnAltParams *alt = (SpawnAltParams *)arg2;
         u8 *pathName;
@@ -1214,7 +1240,7 @@ extern s32 g_atst_lod_dist_hires;
         }
         break;
     }
-    case 2:
+    case MSG_DESTROY:
         if (atst->animData[0] != NULL) {
             atst->animData[0] = NULL;
             asys_DisableTrack(atst->animTrack);
@@ -1239,15 +1265,15 @@ extern s32 g_atst_lod_dist_hires;
         actor_ai_destroy(&atst->ai);
         hob_inst_destroy(atst->inst);
         break;
-    case 3: {
+    case MSG_UPDATE: {
         f32 dt = *(f32 *)arg2;
         update_timers(atst, dt * 4.0f);
         switch (atst->state) {
-        case 0:
+        case ATST_NEW:
             atst->state = 1;
-        case 1:
+        case ATST_WALKING:
             switch (atst->clip) {
-            case 0:
+            case ANIM_TYPE_WALK:
                 L3d_CheckZone(atst, dt, atst->actor->zones);
                 AiMove_Update(atst->ai, dt);
                 atst->phase += dt / atst->clipLength;
@@ -1259,7 +1285,7 @@ extern s32 g_atst_lod_dist_hires;
                 }
                 Atst_AdvanceAnim(atst, dt, 0);
                 break;
-            case 1:
+            case ANIM_TYPE_START:
                 L3d_CheckZone(atst, dt, atst->actor->zones);
                 AiMove_Update(atst->ai, dt);
                 atst->phase += dt / atst->clipLength;
@@ -1270,7 +1296,7 @@ extern s32 g_atst_lod_dist_hires;
                 }
                 Atst_AdvanceAnim(atst, dt, 0);
                 break;
-            case 2:
+            case ANIM_TYPE_STOP:
                 if (atst->phase < 1.0f) {
                     atst->phase += dt / atst->clipLength;
                     if (atst->phase >= 1.0f) {
@@ -1301,10 +1327,10 @@ extern s32 g_atst_lod_dist_hires;
                 ai_update_weapon(atst->ai, dt, 0.0f, 0);
             }
             break;
-        case 3:
+        case ATST_GONE:
             actor_destroy(arg0->id);
             return 1;
-        case 2:
+        case ATST_WRECK:
         default:
             break;
         }
@@ -1320,7 +1346,7 @@ extern s32 g_atst_lod_dist_hires;
         actor_ai_despawn_if_flagged(atst->ai);
         break;
     }
-    case 4: {
+    case MSG_DRAW: {
         DrawArg *args = (DrawArg *)arg2;
         if (Model_IsVisible(args->f0, atst->inst, atst, atst->radius) != 0) {
             if (atst->state != 2) {
@@ -1374,7 +1400,7 @@ extern s32 g_atst_lod_dist_hires;
         }
         break;
     }
-    case 5: {
+    case MSG_HIT: {
         HitMsg *hit = (HitMsg *)arg2;
         if (atst->state == 2) {
             if (hit->pos != NULL) {
@@ -1425,10 +1451,10 @@ extern s32 g_atst_lod_dist_hires;
         }
         break;
     }
-    case 9: {
+    case MSG_NOTE: {
         NoteMsg *ev = (NoteMsg *)arg2;
         switch (ev->kind) {
-        case 1:
+        case NOTE_PATH_WAIT:
             atst->waitFlag = ev->f9;
             atst->waitFlagValue = ev->fA;
             atst->waitCounter = ev->f8;
@@ -1436,14 +1462,14 @@ extern s32 g_atst_lod_dist_hires;
             atst->waitTime = ev->u.f;
             atst->request = 1;
             break;
-        case 2:
+        case NOTE_CLIP_SPEED:
             atst->clipLength = 1.0f / (ev->u.f * atst->stride);
             asys_SetLength(atst->animObj, atst->clipLength);
             break;
-        case 3:
+        case NOTE_WALK:
             atst->request = 2;
             break;
-        case 8:
+        case NOTE_SIDE:
             if (ai_get_hp(atst->ai) > 0) {
                 actor_list_remove(atst->targetNode, arg0);
                 atst->targetNode = actor_list_add(g_ObjListIds[(ev->u.i == 1) ? (0x2E / 2) : (0x2C / 2)], arg0);
@@ -1463,7 +1489,7 @@ extern s32 g_atst_lod_dist_hires;
         }
         break;
     }
-    case 7:
+    case MSG_FORWARD_HIT:
         Ai_ForwardHit(arg0, arg2);
         break;
     default:
@@ -1876,7 +1902,7 @@ s32 PlayerAtst_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
     {
         Player0Craft *pc = &g_PlayerCraftVars;
         switch (arg1) {
-        case 1: {
+        case MSG_CREATE: {
             ShadowCfg *sh;
             f32 rate;
             data->saved_cam = heap_alloc(0x168, 0);
@@ -1944,12 +1970,12 @@ s32 PlayerAtst_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
             data->phys = pc->phys;
             return 1;
         }
-        case 12:
+        case MSG_RESET:
             Craft_PlaceAtStart(&pc->model, &pc->phys);
             PlayerAtst_Reset(data, 0x40);
             hud_target_entry_reset();
             return 1;
-        case 2:
+        case MSG_DESTROY:
             c_memcpy(g_craft_cam_table_xwing, data->saved_cam, 0x168);
             heap_free(data->saved_cam);
             g_CtrlBindingsAtstSavedBtn = data->saved_btn;
@@ -1960,7 +1986,7 @@ s32 PlayerAtst_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
             hob_inst_destroy(pc->model);
             hud_target_emitter_cleanup();
             return 1;
-        case 3: {
+        case MSG_UPDATE: {
             f32 *pdt = (f32 *)arg2;
             g_PadStates &= 0xF0FF;
             g_GameInfo.flags &= ~0x80;
@@ -1971,7 +1997,7 @@ s32 PlayerAtst_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
             call_47084(0, 0.046875f, 1.0f, pdt);
             return 1;
         }
-        case 5: {
+        case MSG_HIT: {
             HitArg *hit = (HitArg *)arg2;
             if (hit->hit_ptr != 0) {
                 fx_predict_position(hit->hit_ptr, 0, &hit_pos, -0.1f);
@@ -2007,10 +2033,10 @@ s32 PlayerAtst_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
             }
             return 1;
         }
-        case 15:
+        case MSG_PIECE_LANDED:
             *(u16 *)arg2 = 0xFFFF;
             return 1;
-        case 4: {
+        case MSG_DRAW: {
             DrawArg *da = (DrawArg *)arg2;
             if (data->hp > 0) {
                 PartDef *pd;

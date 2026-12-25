@@ -1,6 +1,24 @@
 /* Merged Pure-C TU: main/gfx/coldtbl_tex (46 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
+typedef enum HalTexFormat {
+    HALTEX_CI4    = 0,
+    HALTEX_CI8    = 1,
+    HALTEX_RGBA16 = 2,
+    HALTEX_RGBA32 = 3,
+    HALTEX_I4     = 4,
+    HALTEX_I8     = 5
+} HalTexFormat;
+
+typedef enum TexInternalFormat {
+    TEXFMT_INT_CI4    = 1,
+    TEXFMT_INT_CI8    = 2,
+    TEXFMT_INT_RGBA16 = 3,
+    TEXFMT_INT_RGBA32 = 4,
+    TEXFMT_INT_I4     = 5,
+    TEXFMT_INT_I8     = 6
+} TexInternalFormat;
+
 typedef struct {
     u8 r, g, b, a;
 } ColorRGBA;
@@ -217,10 +235,10 @@ u16 tex_palette_alloc_or_update(u16 arg0, void *arg1, u16 arg2, s32 arg3) {
     s16 count;
 
     switch (arg2 & 0xF) {
-    case 0:
+    case HALTEX_CI4:
         count = 0x10;
         break;
-    case 1:
+    case HALTEX_CI8:
         count = 0x100;
         break;
     default:
@@ -325,22 +343,22 @@ u16 tex_flags_internal_to_hal(u16 arg0) {
     u16 ret;
 
     switch (arg0 & 0x1F) {
-    case 1:
+    case TEXFMT_INT_CI4:
         ret = 0;
         break;
-    case 2:
+    case TEXFMT_INT_CI8:
         ret = 1;
         break;
-    case 3:
+    case TEXFMT_INT_RGBA16:
         ret = 2;
         break;
-    case 4:
+    case TEXFMT_INT_RGBA32:
         ret = 3;
         break;
-    case 5:
+    case TEXFMT_INT_I4:
         ret = 4;
         break;
-    case 6:
+    case TEXFMT_INT_I8:
         ret = 5;
         break;
     }
@@ -361,22 +379,22 @@ u16 tex_flags_hal_to_internal(u16 arg0) {
     u16 ret;
 
     switch (arg0 & 0xF) {
-    case 4:
+    case HALTEX_I4:
         ret = 5;
         break;
-    case 0:
+    case HALTEX_CI4:
         ret = 1;
         break;
-    case 5:
+    case HALTEX_I8:
         ret = 6;
         break;
-    case 1:
+    case HALTEX_CI8:
         ret = 2;
         break;
-    case 2:
+    case HALTEX_RGBA16:
         ret = 3;
         break;
-    case 3:
+    case HALTEX_RGBA32:
         ret = 4;
         break;
     }
@@ -403,7 +421,7 @@ u8 *texture_upload_mip_levels_swizzled(u8 *dst, u16 flags, u16 w, u16 h, u8 leve
     u16 last16;
 
     switch (flags & 0xF) {
-    case 4:
+    case HALTEX_I4:
         if (flags & 0x8000) {
             stride = (w + 7) & ~7;
             for (lv = 0; lv < levels; lv++) {
@@ -468,7 +486,7 @@ u8 *texture_upload_mip_levels_swizzled(u8 *dst, u16 flags, u16 w, u16 h, u8 leve
         }
         break;
 
-    case 0:
+    case HALTEX_CI4:
         stride = (w + 15) & ~15;
         if (((u32)dst & 7) == 0) {
             for (lv = 0; lv < levels; lv++) {
@@ -497,7 +515,7 @@ u8 *texture_upload_mip_levels_swizzled(u8 *dst, u16 flags, u16 w, u16 h, u8 leve
         }
         break;
 
-    case 5:
+    case HALTEX_I8:
         if (flags & 0x8000) {
             stride = (w + 3) & ~3;
             for (lv = 0; lv < levels; lv++) {
@@ -564,7 +582,7 @@ u8 *texture_upload_mip_levels_swizzled(u8 *dst, u16 flags, u16 w, u16 h, u8 leve
         }
         break;
 
-    case 1:
+    case HALTEX_CI8:
         stride = (w + 7) & ~7;
         for (lv = 0; lv < levels; lv++) {
             src = src_ptrs[lv];
@@ -584,7 +602,7 @@ u8 *texture_upload_mip_levels_swizzled(u8 *dst, u16 flags, u16 w, u16 h, u8 leve
         }
         break;
 
-    case 2:
+    case HALTEX_RGBA16:
         stride = (w + 3) & ~3;
         for (lv = 0; lv < levels; lv++) {
             src = src_ptrs[lv];
@@ -661,7 +679,7 @@ u8 *texture_upload_mip_levels_swizzled(u8 *dst, u16 flags, u16 w, u16 h, u8 leve
         }
         break;
 
-    case 3:
+    case HALTEX_RGBA32:
         stride = (w + 3) & ~3;
         for (lv = 0; lv < levels; lv++) {
             src = src_ptrs[lv];
@@ -780,10 +798,10 @@ u16 alloc_texture_records(void *mipData, s32 palette, u16 w, u16 h, u16 flags, u
             addr = (end + 15) & ~15;
             if (flags & 0x10) {
                 switch (flags & 0xF) {
-                case 0:
+                case HALTEX_CI4:
                     addr += 0x20;
                     break;
-                case 1:
+                case HALTEX_CI8:
                     addr += 0x200;
                     break;
                 }
@@ -890,7 +908,7 @@ Gfx *tex_subdl_emitter(Gfx *cur, TexRecEntry *rec, u8 shift, u8 startLvl, u8 loa
     }
 
     switch (rec->flags & 0x1F) {
-        case 1:
+        case TEXFMT_INT_CI4:
             if (loadPal != 0) {
                 EMIT_GFX(cur, 0xE6000000, 0);
                 EMIT_GFX(cur, 0xFD100000, palette_table[rec->pal]);
@@ -929,7 +947,7 @@ Gfx *tex_subdl_emitter(Gfx *cur, TexRecEntry *rec, u8 shift, u8 startLvl, u8 loa
             }
             break;
 
-        case 5:
+        case TEXFMT_INT_I4:
         case5_body:
             h = (s32)rec->h >> shift;
             if ((rec->flags & 0xC000) && !(rec->flags & 0x2000)) {
@@ -987,7 +1005,7 @@ Gfx *tex_subdl_emitter(Gfx *cur, TexRecEntry *rec, u8 shift, u8 startLvl, u8 loa
             }
             break;
 
-        case 2:
+        case TEXFMT_INT_CI8:
             if (loadPal != 0) {
                 EMIT_GFX(cur, 0xE6000000, 0);
                 EMIT_GFX(cur, 0xFD100000, palette_table[rec->pal]);
@@ -1022,7 +1040,7 @@ Gfx *tex_subdl_emitter(Gfx *cur, TexRecEntry *rec, u8 shift, u8 startLvl, u8 loa
             }
             break;
 
-        case 6:
+        case TEXFMT_INT_I8:
         case6_body:
             h = (s32)rec->h >> shift;
             if ((rec->flags & 0xC000) && !(rec->flags & 0x2000)) {
@@ -1074,7 +1092,7 @@ Gfx *tex_subdl_emitter(Gfx *cur, TexRecEntry *rec, u8 shift, u8 startLvl, u8 loa
             }
             break;
 
-        case 3:
+        case TEXFMT_INT_RGBA16:
             w = (((s32)rec->w >> shift) + 3) & 0xFFFC;
             h = (s32)rec->h >> shift;
             lvl = startLvl;
@@ -1104,7 +1122,7 @@ Gfx *tex_subdl_emitter(Gfx *cur, TexRecEntry *rec, u8 shift, u8 startLvl, u8 loa
             }
             break;
 
-        case 4:
+        case TEXFMT_INT_RGBA32:
             w = (((s32)rec->w >> shift) + 3) & 0xFFFC;
             h = (s32)rec->h >> shift;
             lvl = startLvl;

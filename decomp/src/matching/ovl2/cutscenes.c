@@ -1,6 +1,116 @@
 /* Merged Pure-C TU: ovl2/cutscenes (58 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "f5_fpu_intrinsics.h"
+#include "rs_enums.h"
+
+enum CsMedalTier {
+    CS_MEDAL_NONE   = 0,
+    CS_MEDAL_BRONZE = 1,
+    CS_MEDAL_SILVER = 2,
+    CS_MEDAL_GOLD   = 3
+};
+
+enum CsEventKind {
+    CSEV_SPEECH          = 0,
+    CSEV_MUSIC_START     = 1,
+    CSEV_MUSIC_STOP      = 2,
+    CSEV_SFX_START       = 3,
+    CSEV_SET_CAMERA      = 4,
+    CSEV_EFFECT          = 5,
+    CSEV_SHOW_OBJECT     = 6,
+    CSEV_HIDE_OBJECT     = 7,
+    CSEV_FIRE_WEAPON     = 8,
+    CSEV_MUSIC_FADE      = 9,
+    CSEV_END_CUTSCENE    = 10,
+    CSEV_WING_ROT        = 11,
+    CSEV_SFX_KEYOFF      = 12,
+    CSEV_ANIM_SPEED      = 13,
+    CSEV_MUSIC_VOLUME    = 14,
+    CSEV_BUILD_SCENE     = 15,
+    CSEV_SPAWN_EMITTER   = 16,
+    CSEV_WORLD_DETAIL    = 17,
+    CSEV_SET_CRAFT_MODEL = 18,
+    CSEV_LINEAR_KEYS     = 19,
+    CSEV_CLEAR_SHOTS     = 20,
+    CSEV_TURRETS_BREAK   = 21,
+    CSEV_SHOW_YWING      = 22
+};
+
+enum CsEffectKind {
+    CSFX_EXPLOSION    = 0,
+    CSFX_SPARK_ARC    = 1,
+    CSFX_SHOCKWAVES   = 2,
+    CSFX_DEBRIS       = 3,
+    CSFX_WATER_SPLASH = 4
+};
+
+enum CsCraftEntry {
+    CSCRAFT_ID_AWING         = 0,
+    CSCRAFT_ID_VWING         = 1,
+    CSCRAFT_ID_XWING         = 2,
+    CSCRAFT_ID_YWING         = 3,
+    CSCRAFT_ID_SNOWSPEEDER   = 4,
+    CSCRAFT_ID_FALCON        = 5,
+    CSCRAFT_ID_KOELSCH       = 6,
+    CSCRAFT_ID_TIE_FIGHTER   = 7,
+    CSCRAFT_ID_TIE_BOMBER    = 8,
+    CSCRAFT_ID_TIE_INTER     = 9,
+    CSCRAFT_ID_TIE_D         = 10,
+    CSCRAFT_ID_WORLD_DEV     = 14,
+    CSCRAFT_ID_IMP_SHUTTLE   = 15,
+    CSCRAFT_ID_HEAVY_SHUTTLE = 16,
+    CSCRAFT_ID_RAPTOR        = 17
+};
+
+enum CsKileBldVariant {
+    CS_KILE_BLD_A    = 1,
+    CS_KILE_BLD_B    = 2,
+    CS_KILE_BLD_C    = 3,
+    CS_KILE_FUELTANK = 4
+};
+
+enum CsScriptedScene {
+    CSSCENE_FACTORY_SPARKS    = 0,
+    CSSCENE_FACTORY_BLAST     = 1,
+    CSSCENE_POWER_TRANS_BLAST = 3,
+    CSSCENE_SENSOR_BLDG_BLAST = 4,
+    CSSCENE_CANYON_DEBRIS     = 5,
+    CSSCENE_DEVASTATOR_BLAST  = 6,
+    CSSCENE_DEVASTATOR_FLASH  = 7,
+    CSSCENE_MISSILE_BARRAGE_A = 8,
+    CSSCENE_MISSILE_BARRAGE_B = 9
+};
+
+enum CsMissileState {
+    CSMISSILE_FREE            = 0,
+    CSMISSILE_RANDOM_SPARKS   = 1,
+    CSMISSILE_DEBRIS_STREAM   = 2,
+    CSMISSILE_SHOCKWAVE_BURST = 3,
+    CSMISSILE_FALLING_MISSILE = 4,
+    CSMISSILE_MISSILE_SPAWNER = 5
+};
+
+enum CsFallingMissileSub {
+    CSMISSILE_SUB_INIT     = 0,
+    CSMISSILE_SUB_FALLING  = 1,
+    CSMISSILE_SUB_EXPLODED = 2
+};
+
+enum CsFirePalette {
+    CSFIRE_PAL_WHITE  = 0,
+    CSFIRE_PAL_GREEN  = 1,
+    CSFIRE_PAL_ORANGE = 2
+};
+
+enum CsEmitterKind {
+    CSEMIT_TRAIL_LIGHT  = 0,
+    CSEMIT_TRAIL_HEAVY  = 1,
+    CSEMIT_SMOKE_SMALL  = 2,
+    CSEMIT_EXPLO_PUFF   = 3,
+    CSEMIT_SMOKE_LARGE  = 4,
+    CSEMIT_SMOKE_DEBRIS = 5,
+    CSEMIT_FIREWORK     = 6
+};
 
 typedef struct {
     u8 level;
@@ -1158,17 +1268,17 @@ void FettMain_FruteLoop(u16 level, u8 type, u8 flag) {
         }
         if (g_MedalCutscene != 0) {
             switch (g_CsMedalTier) {
-            case 0:
+            case CS_MEDAL_NONE:
                 if (g_CsFrame >= 0x222) {
                     g_CsEndAsked = 1;
                 }
                 break;
-            case 1:
+            case CS_MEDAL_BRONZE:
                 if (g_CsFrame >= 0x222) {
                     g_CsEndAsked = 1;
                 }
                 break;
-            case 2:
+            case CS_MEDAL_SILVER:
                 if (g_CsFrame >= 0x47F) {
                     g_CsEndAsked = 1;
                 }
@@ -1401,10 +1511,10 @@ void FloatBits(s32 arg0, s32 unused1) {
     World_SetViewAspect(1.4117647f);
     world_node_id = actor_create(&World_Handler, 0, 4, 0x64);
     switch (arg0) {
-    case 2:
+    case LEVEL_NONNAH:
         g_WorldFogBase = 0.3f;
         break;
-    case 3:
+    case LEVEL_CORELLIA:
         if (g_MedalCutscene != 0) {
             g_WorldFogColor[0] = 0;
             g_WorldFogColor[1] = 0;
@@ -1414,14 +1524,14 @@ void FloatBits(s32 arg0, s32 unused1) {
             Cutscene_InitFire();
         }
         break;
-    case 6:
+    case LEVEL_CONSTRUCTION_YARDS:
         hob_model_load((char *)s_ovl2_61a0, 0, 1, 0);
         hob_model_load((char *)s_ovl2_61b0, 0, 1, 0);
         break;
-    case 15:
+    case LEVEL_CALAMARI:
         hob_model_load((char *)s_ovl2_61c0, 0, 0, 0);
         break;
-    case 19:
+    case LEVEL_TEST:
         World_SetViewAspect(1.0f);
         g_WorldFogColor[0] = 0xFF;
         g_WorldFogColor[1] = 0xFF;
@@ -2050,16 +2160,16 @@ u8 Cutscene_ProcessEvent(CsScriptEvents *script, u32 id, u8 a, f32 b, u8 c) {
         }
         ev = &script->events[g_CsEventIdx];
         switch (ev->kind) {
-        case 0:
+        case CSEV_SPEECH:
             if (c == 0) {
                 Speech_Queue(ev->arg[0], (ev->arg[1] == 0) ? 0x7F : (u8)ev->arg[1], 0.0f, 3);
             }
             break;
-        case 4:
+        case CSEV_SET_CAMERA:
             result = (u8)ev->arg[0];
             g_CsBlankFrames = 3;
             break;
-        case 3:
+        case CSEV_SFX_START:
             if (c == 0) {
                 ev->arg[3] &= 3;
                 g_CsFxIds[ev->arg[3]] = sndFXStart(
@@ -2069,24 +2179,24 @@ u8 Cutscene_ProcessEvent(CsScriptEvents *script, u32 id, u8 a, f32 b, u8 c) {
                 );
             }
             break;
-        case 5: {
+        case CSEV_EFFECT: {
             f32 scale = (ev->arg[1] == 0) ? 1.0f : ((f32)ev->arg[1] / 500.0f);
             switch (ev->arg[2]) {
-            case 0:
+            case CSFX_EXPLOSION:
                 ion_spark_spawn(&g_CsObjects[ev->arg[0]].pos, scale);
                 Shockwave_Spawn(&g_CsObjects[ev->arg[0]].pos);
                 break;
-            case 1:
+            case CSFX_SPARK_ARC:
                 spark_arc_actor_spawn(&g_CsObjects[ev->arg[0]].pos, 0xFFFF, scale, 0);
                 break;
-            case 2:
+            case CSFX_SHOCKWAVES:
                 shockwave_spawn(0, &g_CsObjects[ev->arg[0]].pos, &up, &color, 0.5f, scale, 1.5f, 0.7f);
                 scale *= 0.9f;
                 shockwave_spawn(0, &g_CsObjects[ev->arg[0]].pos, &up, &color, 0.5f, scale, 1.5f, 1.4f);
                 scale *= 0.9f;
                 shockwave_spawn(0, &g_CsObjects[ev->arg[0]].pos, &up, &color, 0.5f, scale, 1.5f, 2.1f);
                 break;
-            case 3: {
+            case CSFX_DEBRIS: {
                 for (k = 0; k < 8; k++) {
                     f32 spin, life;
                     random_cone_dir(&dir, &vel, 1.0f, 0xF, 0x4B, k * 0x2D);
@@ -2097,22 +2207,22 @@ u8 Cutscene_ProcessEvent(CsScriptEvents *script, u32 id, u8 a, f32 b, u8 c) {
                 }
                 break;
             }
-            case 4:
+            case CSFX_WATER_SPLASH:
                 water_splash_spawn(&g_CsObjects[ev->arg[0]].pos, scale / 10.0f, scale, scale / 10.0f, scale, 1.0f);
                 break;
             }
             break;
         }
-        case 7:
+        case CSEV_HIDE_OBJECT:
             g_CsObjects[ev->arg[0]].hidden = 1;
             if (ev->arg[0] < script->numObjects) {
                 Cutscene_SendListMessage((u8)ev->arg[0]);
             }
             break;
-        case 6:
+        case CSEV_SHOW_OBJECT:
             g_CsObjects[ev->arg[0]].hidden = 0;
             break;
-        case 1:
+        case CSEV_MUSIC_START:
             ev->arg[2] &= 3;
             if (g_CsSeqIds[ev->arg[2]] == -1) {
                 u16 song = k_CsSongMapTable[ev->arg[0] * 2];
@@ -2125,14 +2235,14 @@ u8 Cutscene_ProcessEvent(CsScriptEvents *script, u32 id, u8 a, f32 b, u8 c) {
                 }
             }
             break;
-        case 2:
+        case CSEV_MUSIC_STOP:
             ev->arg[0] &= 3;
             if (g_CsSeqIds[ev->arg[0]] != -1) {
                 sndSeqVolume(0, g_CsMusicFadeLo, g_CsSeqIds[ev->arg[0]], 1);
                 g_CsSeqIds[ev->arg[0]] = -1;
             }
             break;
-        case 8:
+        case CSEV_FIRE_WEAPON:
             if (ev->arg[1] < 0xF) {
                 f32 speed;
 
@@ -2175,13 +2285,13 @@ u8 Cutscene_ProcessEvent(CsScriptEvents *script, u32 id, u8 a, f32 b, u8 c) {
                 }
             }
             break;
-        case 9:
+        case CSEV_MUSIC_FADE:
             g_CsMusicFade = ev->arg[0];
             break;
-        case 10:
+        case CSEV_END_CUTSCENE:
             g_CsEndAsked = 1;
             break;
-        case 11:
+        case CSEV_WING_ROT:
             if (ev->arg[2] != 0) {
                 Cutscene_AllocSlot(
                     (u16)ev->arg[0],
@@ -2191,37 +2301,37 @@ u8 Cutscene_ProcessEvent(CsScriptEvents *script, u32 id, u8 a, f32 b, u8 c) {
                 );
             }
             break;
-        case 12:
+        case CSEV_SFX_KEYOFF:
             if (g_CsFxIds[ev->arg[0]] != -1) {
                 sndFXKeyOff(g_CsFxIds[ev->arg[0]]);
                 g_CsFxIds[ev->arg[0]] = -1;
             }
             break;
-        case 13:
+        case CSEV_ANIM_SPEED:
             g_CsObjects[ev->arg[0]].animSpeed = (f32)ev->arg[1] / 10.0f;
             break;
-        case 14:
+        case CSEV_MUSIC_VOLUME:
             sndVolume((u8)ev->arg[0], (u16)ev->arg[1], 0xFD);
             break;
-        case 15:
+        case CSEV_BUILD_SCENE:
             Cutscene_BuildScene(ev);
             break;
-        case 16:
+        case CSEV_SPAWN_EMITTER:
             Cutscene_UpdateObject((u8)ev->arg[0], (u8)ev->arg[1], NULL, NULL);
             break;
-        case 17:
+        case CSEV_WORLD_DETAIL:
             World_SetDetail((f32)ev->arg[0], (f32)ev->arg[1]);
             break;
-        case 19:
+        case CSEV_LINEAR_KEYS:
             g_CsLinearKeys = (u16)ev->arg[0];
             break;
-        case 20:
+        case CSEV_CLEAR_SHOTS:
             Cutscene_FreeList(3);
             break;
-        case 21:
+        case CSEV_TURRETS_BREAK:
             g_CsTurretsBreak = (u16)ev->arg[0];
             break;
-        case 22:
+        case CSEV_SHOW_YWING:
             g_CsShowYWing = (ev->arg[0] != 0);
             break;
         }
@@ -2431,48 +2541,48 @@ void Cutscene_UpdateListener(CsScriptCount *script, f32 *view) {
         if (g_CsObjects[i].flags & 2) {
             g_CsObjects[i].volume = 0;
             switch (g_CsObjects[i].craft) {
-                case 0:
+                case CSCRAFT_ID_AWING:
                     sndAddEmitter(&g_CsObjects[i].sound, &g_CsObjects[i].pos, &still, 10.0f, 0.3f, 0xF, 0x0E, 0x78, 0);
                     g_CsObjects[i].volume = 0x5A;
                     break;
-                case 4:
+                case CSCRAFT_ID_SNOWSPEEDER:
                     sndAddEmitter(&g_CsObjects[i].sound, &g_CsObjects[i].pos, &still, 10.0f, 0.0f, 0xF, 0x12, 0x78, 0);
                     g_CsObjects[i].volume = 0x5A;
                     break;
-                case 1:
+                case CSCRAFT_ID_VWING:
                     sndAddEmitter(&g_CsObjects[i].sound, &g_CsObjects[i].pos, &still, 10.0f, 0.3f, 0xF, 0x11, 0x78, 0);
                     g_CsObjects[i].volume = 0x64;
                     break;
-                case 2:
+                case CSCRAFT_ID_XWING:
                     sndAddEmitter(&g_CsObjects[i].sound, &g_CsObjects[i].pos, &still, 10.0f, 0.5f, 0xF, 0x0D, 0x78, 0);
                     g_CsObjects[i].volume = 0x64;
                     break;
-                case 3:
+                case CSCRAFT_ID_YWING:
                     sndAddEmitter(&g_CsObjects[i].sound, &g_CsObjects[i].pos, &still, 10.0f, 0.3f, 0xF, 0x10, 0x78, 0);
                     g_CsObjects[i].volume = 0x64;
                     break;
-                case 5:
+                case CSCRAFT_ID_FALCON:
                     sndAddEmitter(&g_CsObjects[i].sound, &g_CsObjects[i].pos, &still, 12.0f, 0.6f, 0xF, 0x2D, 0x78, 0);
                     g_CsObjects[i].volume = 0x78;
                     break;
-                case 6:
+                case CSCRAFT_ID_KOELSCH:
                     sndAddEmitter(&g_CsObjects[i].sound, &g_CsObjects[i].pos, &still, 10.0f, 0.7f, 0xF, 0x6E, 0x5A, 0);
                     g_CsObjects[i].volume = 0x6E;
                     break;
-                case 7:
-                case 8:
-                case 9:
-                case 10:
+                case CSCRAFT_ID_TIE_FIGHTER:
+                case CSCRAFT_ID_TIE_BOMBER:
+                case CSCRAFT_ID_TIE_INTER:
+                case CSCRAFT_ID_TIE_D:
                     sndAddEmitterEx(&g_CsObjects[i].sound, &g_CsObjects[i].pos, &still, 21.0f, 0.6f, 0xF, 6, 1, 0x7F, 0x28);
                     g_CsObjects[i].volume = 0x7F;
                     break;
-                case 15:
-                case 16:
-                case 17:
+                case CSCRAFT_ID_IMP_SHUTTLE:
+                case CSCRAFT_ID_HEAVY_SHUTTLE:
+                case CSCRAFT_ID_RAPTOR:
                     sndAddEmitterEx(&g_CsObjects[i].sound, &g_CsObjects[i].pos, &still, 10.0f, 0.4f, 0xF, 0x38, 1, 0x5A, 0x28);
                     g_CsObjects[i].volume = 0x78;
                     break;
-                case 14:
+                case CSCRAFT_ID_WORLD_DEV:
                     sndAddEmitterEx(&g_CsObjects[i].sound, &g_CsObjects[i].pos, &still, 34.0f, 0.8f, 0xF, 0x37, 1, 0x7F, 0x50);
                     g_CsObjects[i].volume = 0x7F;
                     break;
@@ -2570,9 +2680,9 @@ void Cutscene_StartWingRot(void) {
             g_CsScript->events[i].arg2 == 0) {
             u16 craft = g_CsScript->events[i].craft;
             switch (g_CsObjects[craft].craft) {
-            case 2:
-            case 15:
-            case 16: {
+            case CSCRAFT_ID_XWING:
+            case CSCRAFT_ID_IMP_SHUTTLE:
+            case CSCRAFT_ID_HEAVY_SHUTTLE: {
                 f32 angle = (f32)g_CsScript->events[i].angle;
                 void *infoA;
                 void *infoB;
@@ -2606,9 +2716,9 @@ void Cutscene_UpdateWingRot(f32 dt) {
             }
             k = math_ease_in_out_quad(k);
             switch (type) {
-            case 2:
-            case 15:
-            case 16: {
+            case CSCRAFT_ID_XWING:
+            case CSCRAFT_ID_IMP_SHUTTLE:
+            case CSCRAFT_ID_HEAVY_SHUTTLE: {
                 f32 angle = (s->to - s->from) * k + s->from;
                 void *infoA;
                 void *infoB;
@@ -2683,28 +2793,28 @@ u8 Cutscene_SpawnTurretActor(const char *name, char *dst, void *obj, u8 c) {
         }
         if (g_GameInfo == 7 && !isTurret) {
             switch (c) {
-                case 1:
+                case CS_KILE_BLD_A:
                     if (dst != NULL) {
                         __builtin_memcpy(dst, (char *)s_ovl2_64ec, 10);
                     }
                     isBuilding = 1;
                     isTurret = 1;
                     break;
-                case 2:
+                case CS_KILE_BLD_B:
                     if (dst != NULL) {
                         __builtin_memcpy(dst, (char *)s_ovl2_64f8, 10);
                     }
                     isBuilding = 1;
                     isTurret = 1;
                     break;
-                case 3:
+                case CS_KILE_BLD_C:
                     if (dst != NULL) {
                         __builtin_memcpy(dst, (char *)s_ovl2_6504, 10);
                     }
                     isBuilding = 1;
                     isTurret = 1;
                     break;
-                case 4:
+                case CS_KILE_FUELTANK:
                     if (dst != NULL) {
                         __builtin_memcpy(dst, (char *)s_ovl2_6510, 12);
                     }
@@ -2791,7 +2901,7 @@ void Cutscene_BuildScene(CsSceneEvent *ev) {
     msg.up.y = 1.0f;
 
     switch (ev->scene) {
-    case 0:
+    case CSSCENE_FACTORY_SPARKS:
         obj = find_building((char *)s_ovl2_6550, g_ObjListSolid, NULL);
         if (obj != NULL) {
             CsMissile rec0;
@@ -2810,7 +2920,7 @@ void Cutscene_BuildScene(CsSceneEvent *ev) {
             Cutscene_FindFreeMissile(&rec0);
         }
         break;
-    case 1:
+    case CSSCENE_FACTORY_BLAST:
         obj = find_building((char *)s_ovl2_6550, g_ObjListSolid, &id);
         if (obj != NULL) {
             msg.pos = *obj->frame;
@@ -2822,7 +2932,7 @@ void Cutscene_BuildScene(CsSceneEvent *ev) {
             actor_send_msg(id, 5, &msg);
         }
         /* fall through */
-    case 3:
+    case CSSCENE_POWER_TRANS_BLAST:
         obj = find_building((char *)s_ovl2_655c, g_ObjListSolid, &id);
         if (obj != NULL) {
             msg.pos = *obj->frame;
@@ -2846,7 +2956,7 @@ void Cutscene_BuildScene(CsSceneEvent *ev) {
             actor_send_msg(id, 5, &msg);
         }
         /* fall through */
-    case 4:
+    case CSSCENE_SENSOR_BLDG_BLAST:
         obj = find_building((char *)s_ovl2_6578, g_ObjListSolid, &id);
         if (obj != NULL) {
             msg.pos = *obj->frame;
@@ -2894,7 +3004,7 @@ void Cutscene_BuildScene(CsSceneEvent *ev) {
             Cutscene_UpdateObject(0, 4, &at, &vel);
         }
         break;
-    case 5: {
+    case CSSCENE_CANYON_DEBRIS: {
         Vec3 dummyAt;
         pos2.x = 191.93f;
         pos2.y = 4.04f;
@@ -2929,7 +3039,7 @@ void Cutscene_BuildScene(CsSceneEvent *ev) {
         Cutscene_FindFreeMissile(&rec);
         break;
     }
-    case 6:
+    case CSSCENE_DEVASTATOR_BLAST:
         pos2.x = g_CsObjects[36].pos.x - 1.25f;
         pos2.y = g_CsObjects[36].pos.y;
         pos2.z = g_CsObjects[36].pos.z + 0.5f;
@@ -2962,7 +3072,7 @@ void Cutscene_BuildScene(CsSceneEvent *ev) {
         shockwave_spawn(0, &pos2, &vel, &color, 0.5f, 20.0f, 1.5f, 3.6f);
         shockwave_spawn(0, &pos2, &vel, &color, 0.5f, 19.0f, 1.5f, 4.8f);
         break;
-    case 7:
+    case CSSCENE_DEVASTATOR_FLASH:
         pos2.x = g_CsObjects[36].pos.x - 1.25f;
         pos2.y = g_CsObjects[36].pos.y;
         pos2.z = g_CsObjects[36].pos.z + 0.5f;
@@ -2979,7 +3089,7 @@ void Cutscene_BuildScene(CsSceneEvent *ev) {
         shockwave_spawn(1, &pos2, &vel, &color, 0.5f, 6.0f, 6.5f, 1.5f);
         shockwave_spawn(1, &pos2, &vel, &color, 0.5f, 5.0f, 5.0f, 1.0f);
         break;
-    case 8:
+    case CSSCENE_MISSILE_BARRAGE_A:
         rec.t = 0;
         rec.state = 5;
         rec.life = 6.0f;
@@ -2991,7 +3101,7 @@ void Cutscene_BuildScene(CsSceneEvent *ev) {
         rec.spread.z = 1.6f;
         Cutscene_FindFreeMissile(&rec);
         break;
-    case 9:
+    case CSSCENE_MISSILE_BARRAGE_B:
         rec.t = 0;
         rec.state = 5;
         rec.life = 20.0f;
@@ -3057,9 +3167,9 @@ void Cutscene_UpdateMissiles(MissileHalView *view, f32 dt) {
             }
         }
         switch (m->state) {
-        case 0:
+        case CSMISSILE_FREE:
             break;
-        case 1:
+        case CSMISSILE_RANDOM_SPARKS:
             if ((Rand_Next() % (s32)m->sub) == 0) {
                 p.x = m->pos.x + (((f32)(Rand_Next() & 0x7F) - 64.0f) / (64.0f / m->spread.x));
                 p.y = m->pos.y + (((f32)(Rand_Next() & 0x7F) - 64.0f) / (64.0f / m->spread.y));
@@ -3067,7 +3177,7 @@ void Cutscene_UpdateMissiles(MissileHalView *view, f32 dt) {
                 ion_spark_spawn(&p, m->scaleBase + (((f32)(Rand_Next() & 0x7F) - 64.0f) / (64.0f / m->scaleSpread)));
             }
             break;
-        case 2: {
+        case CSMISSILE_DEBRIS_STREAM: {
             u32 k;
             for (k = 0; k < 3; k++) {
                 if (Rand_Next() & 1) {
@@ -3083,7 +3193,7 @@ void Cutscene_UpdateMissiles(MissileHalView *view, f32 dt) {
             }
             break;
         }
-        case 3:
+        case CSMISSILE_SHOCKWAVE_BURST:
             m->spread.x += dt;
             if (m->spread.x > 0.075f) {
                 u32 k;
@@ -3105,9 +3215,9 @@ void Cutscene_UpdateMissiles(MissileHalView *view, f32 dt) {
                 m->spread.x = 0.0f;
             }
             break;
-        case 4:
+        case CSMISSILE_FALLING_MISSILE:
             switch (m->sub) {
-            case 0:
+            case CSMISSILE_SUB_INIT:
                 m->inst = hob_inst_create((char *)s_ovl2_67e8);
                 m->t = 0.0f;
                 m->sub = 1;
@@ -3118,7 +3228,7 @@ void Cutscene_UpdateMissiles(MissileHalView *view, f32 dt) {
                     sndAddEmitter(NULL, &at, &still, 24.0f, 0.2f, 0, !(Rand_Next() & 1) ? 0x34 : 0x2F, 0x55, 0);
                 }
                 /* fallthrough */
-            case 1:
+            case CSMISSILE_SUB_FALLING:
                 m->t += dt * 1.1f;
                 at.x = m->pos.x;
                 at.y = m->pos.y + __sinf((1.0f - m->t) * 1.5707964f) * 1.5f;
@@ -3147,7 +3257,7 @@ void Cutscene_UpdateMissiles(MissileHalView *view, f32 dt) {
                     }
                 }
                 break;
-            case 2:
+            case CSMISSILE_SUB_EXPLODED:
                 m->t += 1.0f;
                 if (m->t > 3.0f) {
                     hob_inst_destroy(m->inst);
@@ -3156,7 +3266,7 @@ void Cutscene_UpdateMissiles(MissileHalView *view, f32 dt) {
                 break;
             }
             break;
-        case 5:
+        case CSMISSILE_MISSILE_SPAWNER:
             m->t += dt;
             if (m->t > 0.3f) {
                 rec.pos.x = m->pos.x + (((f32)(Rand_Next() & 0x7F) - 64.0f) / (64.0f / m->spread.x));
@@ -3187,26 +3297,26 @@ void Cutscene_InitFire(void) {
             a = 0xFF;
             if (j & 1) {
                 switch (i) {
-                case 0:
+                case CSFIRE_PAL_WHITE:
                     r = g = b = a = (u8)(0xFF - j * 7);
                     break;
-                case 1:
+                case CSFIRE_PAL_GREEN:
                     g = (u8)(0xFF - j * 7);
                     break;
-                case 2:
+                case CSFIRE_PAL_ORANGE:
                     r = (u8)(0xFF - j * 7);
                     g = r / 3;
                     break;
                 }
             } else {
                 switch (i) {
-                case 0:
+                case CSFIRE_PAL_WHITE:
                     r = g = b = a = 0;
                     break;
-                case 1:
+                case CSFIRE_PAL_GREEN:
                     r = g = b = a = 0;
                     break;
-                case 2:
+                case CSFIRE_PAL_ORANGE:
                     b = a = 0xC8;
                     r = g = 0x50;
                     break;
@@ -3246,7 +3356,7 @@ void Cutscene_UpdateObject(u8 id, u8 kind, Vec3 *pos, Vec3 *out) {
     }
     particle_emitter_cfg_init(&p, frame, 0);
     switch (kind) {
-    case 0:
+    case CSEMIT_TRAIL_LIGHT:
         p.frames = g_ParticleSprites + 0xC;
         p.numFrames = 2;
         p.colors = particle_colors;
@@ -3266,7 +3376,7 @@ void Cutscene_UpdateObject(u8 id, u8 kind, Vec3 *pos, Vec3 *out) {
         p.vel[2] = -frame[5];
         p.vel[1] -= 0.1f;
         break;
-    case 1:
+    case CSEMIT_TRAIL_HEAVY:
         p.frames = g_ParticleSprites + 0xC;
         p.numFrames = 2;
         p.colors = particle_colors;
@@ -3289,7 +3399,7 @@ void Cutscene_UpdateObject(u8 id, u8 kind, Vec3 *pos, Vec3 *out) {
         p.vel[1] *= 3.5f;
         p.vel[2] *= 3.5f;
         break;
-    case 2:
+    case CSEMIT_SMOKE_SMALL:
         p.frames = g_explo_texmat_ids;
         p.numFrames = 0xB;
         p.pad6e = 0x1E00;
@@ -3317,7 +3427,7 @@ void Cutscene_UpdateObject(u8 id, u8 kind, Vec3 *pos, Vec3 *out) {
         p.vel[1] *= 1.75f;
         p.vel[2] *= 1.75f;
         break;
-    case 4:
+    case CSEMIT_SMOKE_LARGE:
         p.frames = g_explo_texmat_ids;
         p.numFrames = 0xB;
         p.pad6e = 0x1E00;
@@ -3345,7 +3455,7 @@ void Cutscene_UpdateObject(u8 id, u8 kind, Vec3 *pos, Vec3 *out) {
         p.vel[1] *= 1.75f;
         p.vel[2] *= 1.75f;
         break;
-    case 5:
+    case CSEMIT_SMOKE_DEBRIS:
         p.frames = g_explo_texmat_ids;
         p.numFrames = 0xB;
         p.pad6e = 0x1E00;
@@ -3373,7 +3483,7 @@ void Cutscene_UpdateObject(u8 id, u8 kind, Vec3 *pos, Vec3 *out) {
         p.vel[1] *= 2.25f;
         p.vel[2] *= 2.25f;
         break;
-    case 3:
+    case CSEMIT_EXPLO_PUFF:
         p.frames = g_explo_texmat_ids;
         p.numFrames = 0x14;
         p.pad6e = 0;
@@ -3402,7 +3512,7 @@ void Cutscene_UpdateObject(u8 id, u8 kind, Vec3 *pos, Vec3 *out) {
         p.vel[1] *= 1.5f;
         p.vel[2] *= 1.5f;
         break;
-    case 6: {
+    case CSEMIT_FIREWORK: {
         p.frames = g_ParticleSprites + 0x10;
         p.numFrames = 1;
         p.pad6e = 0;
@@ -3482,31 +3592,31 @@ void Cutscene_LoadCraftModel(CsScriptModels *script, u8 craft) {
                 }
             }
             switch (craft) {
-            case 0:
+            case CRAFT_XWING:
                 __builtin_memcpy(script->objects[slot].model, (char *)s_ovl2_6954, 16);
                 break;
-            case 1:
+            case CRAFT_YWING:
                 __builtin_memcpy(script->objects[slot].model, (char *)s_ovl2_6964, 16);
                 break;
-            case 2:
+            case CRAFT_AWING:
                 __builtin_memcpy(script->objects[slot].model, (char *)s_ovl2_6974, 16);
                 break;
-            case 3:
+            case CRAFT_VWING:
                 __builtin_memcpy(script->objects[slot].model, (char *)s_ovl2_612c, 16);
                 break;
-            case 4:
+            case CRAFT_SPEEDER:
                 __builtin_memcpy(script->objects[slot].model, (char *)s_ovl2_6984, 22);
                 break;
-            case 5:
+            case CRAFT_FALCON:
                 __builtin_memcpy(script->objects[slot].model, (char *)s_ovl2_699c, 17);
                 break;
-            case 6:
+            case CRAFT_TIE:
                 __builtin_memcpy(script->objects[slot].model, (char *)s_ovl2_69b0, 10);
                 break;
-            case 7:
+            case CRAFT_T16:
                 __builtin_memcpy(script->objects[slot].model, (char *)s_ovl2_613c, 14);
                 break;
-            case 8:
+            case CRAFT_NABOO:
                 __builtin_memcpy(script->objects[slot].model, (char *)s_ovl2_69bc, 18);
                 break;
             }
@@ -3924,27 +4034,27 @@ s32 *Frontend_GetTurretModelName(u8 arg0) {
 
     temp_v1 = arg0;
     switch (temp_v1) {
-    case 0x0:
-    case 0x14:
-    case 0x21:
-    case 0x33:
-    case 0x44:
-    case 0x4A:
-    case 0x4B:
+    case ACTORTYPE_NONE:
+    case ACTORTYPE_DESTROYABLE:
+    case ACTORTYPE_YACHT:
+    case ACTORTYPE_TRAIN_PILLAR:
+    case ACTORTYPE_LANDING_PLATFORM:
+    case ACTORTYPE_POWER_GENERATOR:
+    case ACTORTYPE_NON_DESTRUCTIBLE:
         return NULL;
-    case 0x42:
+    case ACTORTYPE_TWIN_TURRET:
         return (char *)s_ovl2_64d4;
-    case 0x2A:
+    case ACTORTYPE_RADAR_DISH:
         return (char *)s_ovl2_6bb4;
-    case 0x2B:
+    case ACTORTYPE_REBEL_TRANSPORT:
         return (char *)s_ovl2_6bbc;
-    case 0x2E:
+    case ACTORTYPE_REBEL_COMBAT:
         return (char *)s_ovl2_6bcc;
-    case 0x28:
+    case ACTORTYPE_MEGA_TURRET:
         return (char *)s_ovl2_64a4;
-    case 0x41:
+    case ACTORTYPE_REBEL_TURRET:
         return (char *)s_ovl2_64bc;
-    case 0xD:
+    case ACTORTYPE_GUN_TURRET:
         return (char *)s_ovl2_647c;
     default:
         return NULL;

@@ -447,13 +447,13 @@ s32 vi_retrace_boot_gate_release_thread_entry(void) {
     osRecvMesg(&vi_retrace_event_port, 0, 1);
     g_vi_reset_halt_flag_b2 = 1;
     switch (osTvType) {
-    case 0:
+    case OS_TV_PAL:
         osViSetMode(&g_vi_boot_blank_mode_pal);
         break;
-    case 1:
+    case OS_TV_NTSC:
         osViSetMode(&vi_display_mode_tables);
         break;
-    case 2:
+    case OS_TV_MPAL:
         osViSetMode(&g_vi_boot_blank_mode_mpal);
         break;
     }

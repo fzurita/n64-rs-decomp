@@ -1,6 +1,11 @@
 /* Merged Pure-C TU: main/engine/terrain/tile_lighting (12 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_enums.h"
 #include "f5_fpu_intrinsics.h"
+
+enum {
+    DLIGHT_MSG_SET = 0x1000
+};
 
 typedef struct {
     f32 x;
@@ -1101,7 +1106,7 @@ s32 DLight_Handler(GameObj *arg0, u32 arg1, void *arg2) {
     s32 prev;
 
     switch (msg) {
-        case 1:
+        case MSG_CREATE:
             actor_list_add(g_ObjListLights, arg0);
             vars->flags = 0;
             vars->nodes[0] = 0xFFFF;
@@ -1116,7 +1121,7 @@ s32 DLight_Handler(GameObj *arg0, u32 arg1, void *arg2) {
             vars->flags = 0x10000;
             break;
 
-        case 0x1000:
+        case DLIGHT_MSG_SET:
             if (arg2 != NULL) {
                 LightParams *p = (LightParams *)arg2;
                 if (p->flags & 1) {
@@ -1146,7 +1151,7 @@ s32 DLight_Handler(GameObj *arg0, u32 arg1, void *arg2) {
             }
             return 1;
 
-        case 2: {
+        case MSG_DESTROY: {
             for (i = 0; i < 64; i++) {
                 idx = vars->nodes[i];
                 if (idx == 0xFFFF) {
@@ -1172,7 +1177,7 @@ s32 DLight_Handler(GameObj *arg0, u32 arg1, void *arg2) {
             break;
         }
 
-        case 3:
+        case MSG_UPDATE:
             if (vars->flags & 0x100) {
                 f32 dt = *(f32 *)arg2;
                 vars->frame += dt * vars->speed;
@@ -1217,7 +1222,7 @@ s32 DLight_Handler(GameObj *arg0, u32 arg1, void *arg2) {
             }
             break;
 
-        case 4:
+        case MSG_DRAW:
             break;
 
         default:

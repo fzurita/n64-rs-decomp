@@ -1,5 +1,6 @@
 /* Merged Pure-C TU: main/engine/game/craft_shadow (8 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_enums.h"
 
 typedef struct {
     u8 pad00[0x2E];
@@ -412,7 +413,7 @@ s32 actor_static_decal_handler(ShadowGameObj *arg0, u16 arg1, void *arg2) {
     ShadowObjVars *state = arg0->vars;
     Shadow *res;
     switch (arg1) {
-    case 1: {
+    case MSG_CREATE: {
         ShadowObjParams *in = (ShadowObjParams *)arg2;
         res = shadow_mesh_alloc(in->halfWidth, in->halfLength, in->type);
         state->shadow = res;
@@ -430,10 +431,10 @@ s32 actor_static_decal_handler(ShadowGameObj *arg0, u16 arg1, void *arg2) {
         actor_list_add(g_ObjListDrawOnly.id, arg0);
         return 1;
     }
-    case 2:
+    case MSG_DESTROY:
         heap_free(state->shadow);
         return 1;
-    case 4: {
+    case MSG_DRAW: {
         ShadowDrawMsg *draw = (ShadowDrawMsg *)arg2;
         if (level_obj_in_despawn_range(state) == 0) {
             actor_destroy(arg0->id);
@@ -453,7 +454,7 @@ s32 actor_scorch_decal_handler(ShadowGameObj *arg0, u16 arg1, void *arg2) {
     ShadowObjVars *state = arg0->vars;
     Shadow *res;
     switch (arg1) {
-    case 1: {
+    case MSG_CREATE: {
         ShadowDecalParams *in = (ShadowDecalParams *)arg2;
         state->fade = 1.0f;
         res = shadow_mesh_alloc(in->halfWidth, in->halfLength, in->type);
@@ -482,10 +483,10 @@ s32 actor_scorch_decal_handler(ShadowGameObj *arg0, u16 arg1, void *arg2) {
         actor_list_add(g_ObjListMisc.id, arg0);
         return 1;
     }
-    case 2:
+    case MSG_DESTROY:
         heap_free(state->shadow);
         return 1;
-    case 3:
+    case MSG_UPDATE:
         state->fade -= *(f32 *)arg2 * 0.5f;
         if (state->fade <= 0.0f) {
             actor_destroy(arg0->id);
@@ -493,7 +494,7 @@ s32 actor_scorch_decal_handler(ShadowGameObj *arg0, u16 arg1, void *arg2) {
         }
         state->shadow->maxAlpha = state->fade;
         break;
-    case 4: {
+    case MSG_DRAW: {
         ShadowDrawMsg *draw = (ShadowDrawMsg *)arg2;
         shadow_mesh_submit(draw->drawList1, draw->view, 0, state->shadow);
         break;

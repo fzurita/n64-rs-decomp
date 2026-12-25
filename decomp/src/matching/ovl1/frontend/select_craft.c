@@ -1,6 +1,19 @@
 /* @rodata_base_mod8 4 */
 /* Merged Pure-C TU: ovl1/rs3d/camera_modes (18 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_enums.h"
+
+typedef enum HangarState {
+    HANGAR_STATE_INIT     = 0,
+    HANGAR_STATE_INTRO    = 1,
+    HANGAR_STATE_PAN      = 2,
+    HANGAR_STATE_IDLE     = 3,
+    HANGAR_STATE_DETOUR   = 4,
+    HANGAR_STATE_LAUNCH   = 5,
+    HANGAR_STATE_TURN_OUT = 6,
+    HANGAR_STATE_FLY_OUT  = 7,
+    HANGAR_STATE_FADE_OUT = 8
+} HangarState;
 
 typedef struct 
 {
@@ -791,35 +804,35 @@ void Hangar_Init(u8 player, s8 level, u32 craftMask, u8 index) {
 
     for (i = 1; i <= 8; i++) {
         switch (g_HangarEntryToCraft[i]) {
-        case 2:
+        case CRAFT_AWING:
             sndAddEmitter(g_HangarObjs[i].sound, &g_HangarObjs[i].pos, &g_HangarObjs[i].vel, 10.0f, 0.7f, 0xF, 0xE, 0x5A, 0);
             g_HangarObjs[i].volume = 0x5A;
             break;
-        case 4:
+        case CRAFT_SPEEDER:
             sndAddEmitter(g_HangarObjs[i].sound, &g_HangarObjs[i].pos, &g_HangarObjs[i].vel, 10.0f, 0.7f, 0xF, 0x12, 0x5A, 0);
             g_HangarObjs[i].volume = 0x5A;
             break;
-        case 3:
+        case CRAFT_VWING:
             sndAddEmitter(g_HangarObjs[i].sound, &g_HangarObjs[i].pos, &g_HangarObjs[i].vel, 10.0f, 0.7f, 0xF, 0x11, 0x5A, 0);
             g_HangarObjs[i].volume = 0x5A;
             break;
-        case 0:
+        case CRAFT_XWING:
             sndAddEmitter(g_HangarObjs[i].sound, &g_HangarObjs[i].pos, &g_HangarObjs[i].vel, 10.0f, 0.7f, 0xF, 0xD, 0x5A, 0);
             g_HangarObjs[i].volume = 0x5A;
             break;
-        case 1:
+        case CRAFT_YWING:
             sndAddEmitter(g_HangarObjs[i].sound, &g_HangarObjs[i].pos, &g_HangarObjs[i].vel, 10.0f, 0.7f, 0xF, 0x10, 0x5A, 0);
             g_HangarObjs[i].volume = 0x5A;
             break;
-        case 5:
+        case CRAFT_FALCON:
             sndAddEmitter(g_HangarObjs[i].sound, &g_HangarObjs[i].pos, &g_HangarObjs[i].vel, 10.0f, 0.7f, 0xF, 0x2D, 0x5A, 0);
             g_HangarObjs[i].volume = 0x5A;
             break;
-        case 8:
+        case CRAFT_NABOO:
             sndAddEmitter(g_HangarObjs[i].sound, &g_HangarObjs[i].pos, &g_HangarObjs[i].vel, 10.0f, 0.7f, 0xF, 0x6E, 0x5A, 0);
             g_HangarObjs[i].volume = 0x5A;
             break;
-        case 6:
+        case CRAFT_TIE:
             sndAddEmitter(g_HangarObjs[i].sound, &g_HangarObjs[i].pos, &g_HangarObjs[i].vel, 10.0f, 0.7f, 0xF, 6, 0x5A, 0);
             g_HangarObjs[i].volume = 0x5A;
             break;
@@ -1158,7 +1171,7 @@ void Hangar_Draw(u8 arg0) {
     first = 0;
 
     switch (g_HangarState) {
-    case 0:
+    case HANGAR_STATE_INIT:
         g_HangarCamSplinePos = 0.0f;
         g_HangarState = 1;
         first = 1;
@@ -1172,7 +1185,7 @@ void Hangar_Draw(u8 arg0) {
         g_HangarWobble = 0.5f;
         g_HangarCraftY = g_HangarObjs[g_HangarPlayerEntry].actor->pos.y;
         /* fall through */
-    case 1:
+    case HANGAR_STATE_INTRO:
         g_HangarCamSplinePos += g_HangarDt / 3.0f;
         for (i = 0; i < 8; i++) {
             if (g_HangarCraftMap[i] == g_HangarPlayerEntry) {
@@ -1201,7 +1214,7 @@ void Hangar_Draw(u8 arg0) {
             Vec3_Lerp(&g_HangarCamPos, &g_HangarCamStart[g_HangarPlayerEntry - 1], &g_HangarCamPos, math_ease_in_out_quad(g_HangarCamSplinePos));
         }
         break;
-    case 2:
+    case HANGAR_STATE_PAN:
         g_HangarCamSplinePos += g_HangarCamPosVel * g_HangarDt;
         g_HangarCamSplineTgt += g_HangarCamTargetVel * g_HangarDt;
         if (g_HangarCamSplinePos < 0.0f) {
@@ -1225,7 +1238,7 @@ void Hangar_Draw(u8 arg0) {
         g_HangarCamPos.y += g_HangarRoutes[g_HangarPosRoute].origin->y;
         g_HangarCamPos.z += g_HangarRoutes[g_HangarPosRoute].origin->z;
         /* fall through */
-    case 3:
+    case HANGAR_STATE_IDLE:
         g_HangarLabelAlpha += g_HangarDt * ((g_HangarEntryToCraft[g_HangarPlayerEntry] == 8) ? -1.0f : 1.0f);
         if (g_HangarLabelAlpha > 1.0f) {
             g_HangarLabelAlpha = 1.0f;
@@ -1313,7 +1326,7 @@ void Hangar_Draw(u8 arg0) {
             }
         }
         break;
-    case 4: {
+    case HANGAR_STATE_DETOUR: {
         u8 back = (g_HangarDetourDir < 0.0f) && (g_HangarDetourT == 0.0f);
         if (Hangar_UpdateCamera(!back ? &g_HangarDetourPos : &g_HangarBackPos,
                                !back ? &g_HangarDetourTarget : &g_HangarBackTarget,
@@ -1359,7 +1372,7 @@ void Hangar_Draw(u8 arg0) {
         }
         break;
     }
-    case 5:
+    case HANGAR_STATE_LAUNCH:
         if (Input_GetMenuKeys(g_HangarMenuPlayer) & 0x9000) {
         leave:
             if (!Fade_IsActive()) {
@@ -1425,7 +1438,7 @@ void Hangar_Draw(u8 arg0) {
             }
         }
         break;
-    case 6:
+    case HANGAR_STATE_TURN_OUT:
         if (Input_GetMenuKeys(g_HangarMenuPlayer) & 0x9000) {
             goto leave;
         }
@@ -1444,7 +1457,7 @@ void Hangar_Draw(u8 arg0) {
         }
         g_HangarCamTarget = g_HangarObjs[g_HangarPlayerEntry].pos;
         break;
-    case 7:
+    case HANGAR_STATE_FLY_OUT:
         if (Input_GetMenuKeys(g_HangarMenuPlayer) & 0x9000) {
             goto leave;
         }
@@ -1474,7 +1487,7 @@ void Hangar_Draw(u8 arg0) {
                       g_HangarObjs[g_HangarPlayerEntry].scale,
                       math_ease_in_out_quad(g_HangarFlyT / 2.0f) * 2.0f);
         break;
-    case 8:
+    case HANGAR_STATE_FADE_OUT:
         break;
     }
 

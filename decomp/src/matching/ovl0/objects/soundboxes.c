@@ -1,5 +1,6 @@
 /* Merged Pure-C TU: ovl0/objects/stormtrooper_2 (3 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_enums.h"
 
 typedef struct {
     f32 x, y, z;
@@ -276,7 +277,7 @@ s32 SoundBox_Handler(SoundBoxObj *arg0, u16 arg1, void *arg2) {
     SoundBoxInst *gen = arg0->vars;
 
     switch (arg1) {
-    case 1: {
+    case MSG_CREATE: {
         SoundBoxDef *def = (SoundBoxDef *)arg2;
         arg0->frame = &gen->x;
         gen->def = def;
@@ -301,9 +302,9 @@ s32 SoundBox_Handler(SoundBoxObj *arg0, u16 arg1, void *arg2) {
         actor_list_add(g_ObjListSoundBoxes, arg0);
         return 1;
     }
-    case 2:
+    case MSG_DESTROY:
         break;
-    case 3: {
+    case MSG_UPDATE: {
         SoundBoxDef *def = gen->def;
         f32 dt = *(f32 *)arg2;
         if ((def->flagIdx == 0 || g_ScriptFlags[def->flagIdx - 1] == def->flagVal) &&
@@ -314,7 +315,7 @@ s32 SoundBox_Handler(SoundBoxObj *arg0, u16 arg1, void *arg2) {
         }
         return 1;
     }
-    case 12:
+    case MSG_RESET:
         gen->inside = 0;
         gen->timerBits = 0;
         gen->timerActive = 0;

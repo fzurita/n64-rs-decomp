@@ -1,5 +1,33 @@
 /* Merged Pure-C TU: ovl0/objects/shuttle (6 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_enums.h"
+
+enum ShuttleKind {
+    SHUTTLE_KIND_IMPERIAL = 0,
+    SHUTTLE_KIND_HEAVY    = 1,
+    SHUTTLE_KIND_BOSS     = 2,
+    SHUTTLE_KIND_RAPTOR   = 3
+};
+
+enum ShuttleState {
+    SHUTTLE_STATE_IDLE     = 0,
+    SHUTTLE_STATE_FLYING   = 1,
+    SHUTTLE_STATE_FALLING  = 2,
+    SHUTTLE_STATE_CRASHING = 3,
+    SHUTTLE_STATE_DEAD     = 4
+};
+
+enum ShuttleDeathMode {
+    SHUTTLE_DEATH_INSTANT    = 0,
+    SHUTTLE_DEATH_TRAIL_FALL = 1,
+    SHUTTLE_DEATH_ION_FALL   = 2
+};
+
+enum ShuttleTrailKind {
+    SHUTTLE_TRAIL_DUST   = 0,
+    SHUTTLE_TRAIL_DEBRIS = 1,
+    SHUTTLE_TRAIL_SMOKE  = 2
+};
 
 typedef struct {
     u8 pad0[0x6C];
@@ -348,17 +376,17 @@ void Shuttle_OnAiReset(GameObj *arg0) {
     Ai_SetMode(s->ai, s->cfg->fBC);
 
     switch (s->type) {
-        case 0:
+        case SHUTTLE_KIND_IMPERIAL:
             dcfg = (Cfg *)((u32)(g_Difficulty * 4) + (u32)cfg);
             ai_target_cone_init(s->ai, dcfg->fC8, dcfg->fCC, dcfg->fC8, dcfg->fCC);
             ai_set_weapon_slot(s->ai, cfg->fD0, cfg->fD4, cfg->fD8, cfg->fDC, Shuttle_AimGun_A, 0, 10.0f, 15.0f, 0.0f);
             break;
-        case 1:
+        case SHUTTLE_KIND_HEAVY:
             dcfg = (Cfg *)((u32)(g_Difficulty * 4) + (u32)cfg);
             ai_target_cone_init(s->ai, dcfg->fC8, dcfg->fCC, dcfg->fC8, dcfg->fCC);
             ai_set_weapon_slot(s->ai, cfg->fD0, cfg->fD4, cfg->fD8, cfg->fDC, Shuttle_AimGun_B, 0, 10.0f, 15.0f, 0.0f);
             break;
-        case 2:
+        case SHUTTLE_KIND_BOSS:
             dcfg = (Cfg *)((u32)(g_Difficulty * 4) + (u32)cfg);
             ai_target_cone_init(s->ai, dcfg->fCC, dcfg->fD0, dcfg->fCC, dcfg->fD0);
             ai_set_weapon_slot(s->ai, cfg->fD4, cfg->fD8, cfg->fDC, cfg->fE0, Shuttle_AimGun_B, 0, 10.0f, 15.0f, 0.0f);
@@ -501,7 +529,7 @@ void Shuttle_SpawnEffects(ShipObj *arg0, s32 arg1, s32 arg2, s32 arg3) {
         mode = 2;
     }
     switch (mode) {
-    case 0:
+    case SHUTTLE_DEATH_INSTANT:
         ion_spark_spawn(arg0, arg0->radius * 4.0f);
         arg0->state = 4;
         c_memcpy(&frame, arg0, 0x30);
@@ -534,23 +562,23 @@ void Shuttle_SpawnEffects(ShipObj *arg0, s32 arg1, s32 arg2, s32 arg3) {
             }
         }
         break;
-    case 1:
-        arg0->state = 2;
+    case SHUTTLE_DEATH_TRAIL_FALL:
+        arg0->state = SHUTTLE_STATE_FALLING;
         switch ((s16)Rand_Next() % 3) {
-        case 0:
+        case SHUTTLE_TRAIL_DUST:
             dust_cloud_emitter_spawn(arg0, arg0->ai->obj_id, 2.0f, 0.7f, 1.2f, 1.5f);
             break;
-        case 1:
+        case SHUTTLE_TRAIL_DEBRIS:
             debris_trail_emitter_create(arg0->ai->obj_id, arg0, 0.6f, 20.0f, 3.0f);
             break;
-        case 2:
+        case SHUTTLE_TRAIL_SMOKE:
             smoke_trail_emitter_spawn(arg0, arg0->ai->obj_id, 1.0f, 0.5f, 0, 5.0f);
             break;
         }
         break;
-    case 2:
+    case SHUTTLE_DEATH_ION_FALL:
     default:
-        arg0->state = 2;
+        arg0->state = SHUTTLE_STATE_FALLING;
         break;
     }
     do {
@@ -624,8 +652,8 @@ s32 Shuttle_Handler(ShuttleGameObj *arg0, u16 arg1, void *arg2) {
     ObjBody frame;
 
     switch (arg1) {
-    case 1:
-    case 8: {
+    case MSG_CREATE:
+    case MSG_CREATE_ALT: {
         ShuttleActor *a = (ShuttleActor *)arg2;
         SpawnAltParams *alt = (SpawnAltParams *)arg2;
         u8 *pathName;
@@ -652,20 +680,20 @@ s32 Shuttle_Handler(ShuttleGameObj *arg0, u16 arg1, void *arg2) {
             }
         }
         switch (a->baseType) {
-        case 0x24:
-            kind = 0;
+        case ACTORTYPE_SHUTTLE:
+            kind = SHUTTLE_KIND_IMPERIAL;
             shuttle->inst = hob_inst_create("imp_shuttle");
             break;
-        case 0x2C:
-            kind = 1;
+        case ACTORTYPE_HEAVY_SHUTTLE:
+            kind = SHUTTLE_KIND_HEAVY;
             shuttle->inst = hob_inst_create("v_hls_hi");
             break;
-        case 0x48:
-            kind = 2;
+        case ACTORTYPE_BOSS_SHUTTLE:
+            kind = SHUTTLE_KIND_BOSS;
             shuttle->inst = hob_inst_create("mshuttle");
             break;
-        case 0x4D:
-            kind = 3;
+        case ACTORTYPE_RAPTOR:
+            kind = SHUTTLE_KIND_RAPTOR;
             shuttle->inst = hob_inst_create("raptor");
             break;
         default:
@@ -744,7 +772,7 @@ s32 Shuttle_Handler(ShuttleGameObj *arg0, u16 arg1, void *arg2) {
         }
         break;
     }
-    case 2:
+    case MSG_DESTROY:
         if (shuttle->engineOn == 1) {
             _sndRemoveEmitter(&shuttle->engine);
         }
@@ -753,25 +781,25 @@ s32 Shuttle_Handler(ShuttleGameObj *arg0, u16 arg1, void *arg2) {
         Sfx_FreeGlows(&shuttle->glows, shuttle->inst);
         hob_inst_destroy(shuttle->inst);
         break;
-    case 3: {
+    case MSG_UPDATE: {
         f32 dt = *(f32 *)arg2;
         L3d_CheckZone(shuttle, dt, shuttle->actor->zones);
         switch (shuttle->state) {
-        case 0:
+        case SHUTTLE_STATE_IDLE:
             update_wings(shuttle, dt);
             break;
-        case 1:
+        case SHUTTLE_STATE_FLYING:
             AiMove_Update(shuttle->ai, dt);
             update_wings(shuttle, dt);
             switch (shuttle->kind) {
-            case 0:
-            case 1:
+            case SHUTTLE_KIND_IMPERIAL:
+            case SHUTTLE_KIND_HEAVY:
                 ai_acquire_target(shuttle->ai, shuttle->actor->targetMode, 6, dt);
                 if (ai_is_target_in_alt_cone(shuttle->ai) == 1) {
                     ai_update_weapon(shuttle->ai, dt, 0.0f, 0);
                 }
                 break;
-            case 2: {
+            case SHUTTLE_KIND_BOSS: {
                 ShuttleActor *a = shuttle->actor;
                 ai_acquire_target(shuttle->ai, a->targetMode, a->targetMode2, dt);
                 if (ai_is_target_in_alt_cone(shuttle->ai) == 1) {
@@ -788,7 +816,7 @@ s32 Shuttle_Handler(ShuttleGameObj *arg0, u16 arg1, void *arg2) {
                 break;
             }
             break;
-        case 2:
+        case SHUTTLE_STATE_FALLING:
             if (shuttle->state == 2) {
                 f32 gy;
                 shuttle->body.pos.x += shuttle->body.vel.x * dt;
@@ -810,7 +838,7 @@ s32 Shuttle_Handler(ShuttleGameObj *arg0, u16 arg1, void *arg2) {
                 shuttle->body.up = u38.v;
             }
             break;
-        case 3: {
+        case SHUTTLE_STATE_CRASHING: {
             s32 count = (s16)(Rand_Next() % 5) + 5;
             s32 i;
             for (i = 0; i < count; i++) {
@@ -849,7 +877,7 @@ s32 Shuttle_Handler(ShuttleGameObj *arg0, u16 arg1, void *arg2) {
             actor_destroy(arg0->id);
             return 1;
         }
-        case 4:
+        case SHUTTLE_STATE_DEAD:
             actor_destroy(arg0->id);
             return 1;
         default:
@@ -870,7 +898,7 @@ s32 Shuttle_Handler(ShuttleGameObj *arg0, u16 arg1, void *arg2) {
         }
         break;
     }
-    case 4: {
+    case MSG_DRAW: {
         DrawArg *args = (DrawArg *)arg2;
         if (shuttle->kind != 3) {
             Mat3x4 *m = &shuttle->tnode_Wing1->mat;
@@ -894,7 +922,7 @@ s32 Shuttle_Handler(ShuttleGameObj *arg0, u16 arg1, void *arg2) {
         }
         break;
     }
-    case 6: {
+    case MSG_CONTACT: {
         u16 *who = (u16 *)arg2;
         if (*who != 0xFFFF) {
             Vec3f *other = Obj_GetFrame(*who);
@@ -912,7 +940,7 @@ s32 Shuttle_Handler(ShuttleGameObj *arg0, u16 arg1, void *arg2) {
         }
         break;
     }
-    case 5: {
+    case MSG_HIT: {
         HitMsg *hit = (HitMsg *)arg2;
         if (ai_get_hp(shuttle->ai) > 0) {
             if (hit->pos != NULL) {
@@ -952,10 +980,10 @@ s32 Shuttle_Handler(ShuttleGameObj *arg0, u16 arg1, void *arg2) {
         }
         break;
     }
-    case 9: {
+    case MSG_NOTE: {
         NoteMsg *ev = (NoteMsg *)arg2;
         switch (ev->kind) {
-        case 0:
+        case NOTE_USER:
             if (ev->u.i == 1) {
                 if ((s32)ev->p1.f == 0) {
                     shuttle->wingRate = -1.0f / ev->p2.f;
@@ -970,10 +998,10 @@ s32 Shuttle_Handler(ShuttleGameObj *arg0, u16 arg1, void *arg2) {
                 }
             }
             break;
-        case 1:
+        case NOTE_PATH_WAIT:
             ai_path_set_trail_params(shuttle->ai, ev->u.f, ev->p2.w.f9, ev->p2.w.fA, ev->p2.w.f8, ev->p1.i);
             break;
-        case 6:
+        case NOTE_RELAY_HIT:
             if (shuttle->kind != 2) {
                 u38.hit.sourceId = ev->u.hit.sourceId;
                 u38.hit.shooterId = 0xFFFF;
@@ -983,7 +1011,7 @@ s32 Shuttle_Handler(ShuttleGameObj *arg0, u16 arg1, void *arg2) {
                 actor_send_msg(arg0->id, 5, &u38.hit);
             }
             break;
-        case 7: {
+        case NOTE_FOLLOW: {
             u8 *name = ev->u.str;
             if (name[0] == '+') {
                 u16 flags = 0;
@@ -999,7 +1027,7 @@ s32 Shuttle_Handler(ShuttleGameObj *arg0, u16 arg1, void *arg2) {
             }
             break;
         }
-        case 8:
+        case NOTE_SIDE:
             if (ai_get_hp(shuttle->ai) > 0) {
                 actor_list_remove(shuttle->targetNode, arg0);
                 shuttle->targetNode = actor_list_add(g_ObjListIds[(ev->u.i == 1) ? (0x2E / 2) : (0x2C / 2)], arg0);
@@ -1019,7 +1047,7 @@ s32 Shuttle_Handler(ShuttleGameObj *arg0, u16 arg1, void *arg2) {
         }
         break;
     }
-    case 7:
+    case MSG_FORWARD_HIT:
         Ai_ForwardHit(arg0, arg2);
         break;
     default:

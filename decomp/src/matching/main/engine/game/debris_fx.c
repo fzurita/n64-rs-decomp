@@ -1,5 +1,6 @@
 /* Merged Pure-C TU: main/engine/game/shockwave_fx_2 (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_enums.h"
 
 typedef struct {
     f32 x, y, z;
@@ -159,7 +160,7 @@ s32 actor_debris_chunk_handler(GameObj *obj, u16 msg, void *data) {
     SfxDebris *m = obj->data;
 
     switch (msg) {
-    case 1: {
+    case MSG_CREATE: {
         SfxDebrisParams *p = (SfxDebrisParams *)data;
         f32 a;
 
@@ -207,12 +208,12 @@ s32 actor_debris_chunk_handler(GameObj *obj, u16 msg, void *data) {
         m->smoke = debris_trail_emitter_create(obj->id, obj->frame, (m->inst != NULL) ? p->smokeA : -p->smokeA, p->smokeB, p->scale);
         break;
     }
-    case 2:
+    case MSG_DESTROY:
         if (m->inst != NULL) {
             hob_inst_destroy(m->inst);
         }
         return 1;
-    case 3: {
+    case MSG_UPDATE: {
         f32 dt = *(f32 *)data;
         Vec3f tmp;
         f32 hit[10];
@@ -276,7 +277,7 @@ s32 actor_debris_chunk_handler(GameObj *obj, u16 msg, void *data) {
         basis_orthonormalize(&m->frame);
         return 1;
     }
-    case 4: {
+    case MSG_DRAW: {
         DrawMsgArgs *args = (DrawMsgArgs *)data;
 
         if (m->inst != NULL) {

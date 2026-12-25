@@ -1,5 +1,11 @@
 /* Merged Pure-C TU: ovl0/hud/hud_target (14 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_enums.h"
+
+typedef enum SecondaryTapState {
+    SECTAP_IDLE = 0,
+    SECTAP_HELD = 1
+} SecondaryTapState;
 
 typedef struct {
     f32 x;
@@ -333,16 +339,16 @@ u8 hud_target_entry_init(u8 slot, u8 type, u8 ammo, u8 upgraded) {
         l->hudSprites[3 + i].tiles = &l->mid[3 + i];
     }
     switch (l->type) {
-    case 3:
-    case 8:
+    case SECONDARY_HOMING_MISSILE:
+    case SECONDARY_HOMING_TORPEDO:
         l->state = 0;
         l->locked = 0;
         l->quickShot = 0;
         break;
-    case 1:
-    case 2:
-    case 4:
-    case 5:
+    case SECONDARY_CHARGED:
+    case SECONDARY_MISSILE:
+    case SECONDARY_BOMB:
+    case SECONDARY_TORPEDO:
         l->state = 0;
         break;
     }
@@ -376,16 +382,16 @@ void hud_target_visibility(void) {
             slot->emitterActive = 0;
         }
         switch (slot->type) {
-        case 3:
-        case 8:
+        case SECONDARY_HOMING_MISSILE:
+        case SECONDARY_HOMING_TORPEDO:
             slot->state = 0;
             slot->locked = 0;
             slot->quickShot = 0;
             break;
-        case 1:
-        case 2:
-        case 4:
-        case 5:
+        case SECONDARY_CHARGED:
+        case SECONDARY_MISSILE:
+        case SECONDARY_BOMB:
+        case SECONDARY_TORPEDO:
             slot->state = 0;
             break;
         }
@@ -533,10 +539,10 @@ u8 hud_target_update(u8 slot, f32 dt, ObjBody *body, void *inst, u8 held, u16 *o
     }
 
     switch (s->type) {
-    case 3:
-    case 8:
+    case SECONDARY_HOMING_MISSILE:
+    case SECONDARY_HOMING_TORPEDO:
         switch (s->state) {
-        case 0:
+        case SECLOCK_IDLE:
             if (held) {
                 if (s->ammo != 0 && !offline) {
                     s->state = 1;
@@ -550,7 +556,7 @@ u8 hud_target_update(u8 slot, f32 dt, ObjBody *body, void *inst, u8 held, u16 *o
                 }
             }
             break;
-        case 1:
+        case SECLOCK_ARMING:
             if (!offline) {
                 s->holdTime += dt;
                 s->timer -= dt;
@@ -587,7 +593,7 @@ u8 hud_target_update(u8 slot, f32 dt, ObjBody *body, void *inst, u8 held, u16 *o
             s->state = 3;
             s->timer = 0.5f - s->timer;
             break;
-        case 2:
+        case SECLOCK_READY:
             if (offline) {
                 if (s->locked) {
                     List_Free(s->lockRef);
@@ -673,7 +679,7 @@ clear_lock:
             s->state = 3;
             s->timer = 0.5f;
             break;
-        case 3:
+        case SECLOCK_COOLDOWN:
             s->timer -= dt;
             if (s->timer > 0.0f) {
                 s->gauge = (u8)(u32)(190.0f * s->timer / 0.5f);
@@ -700,16 +706,16 @@ clear_lock:
                 s->state = 0;
             }
             break;
-        case 4:
+        case SECLOCK_WAIT:
             if (!held) {
                 s->state = 0;
             }
             break;
         }
         break;
-    case 4:
+    case SECONDARY_BOMB:
         switch (s->state) {
-        case 0:
+        case SECLOCK_IDLE:
             if (held) {
                 if (s->ammo != 0 && !offline) {
                     if (body->up.y > 0.0f) {
@@ -724,7 +730,7 @@ clear_lock:
                 }
             }
             break;
-        case 1:
+        case SECLOCK_ARMING:
             if (!offline) {
                 s->timer -= dt;
                 if (s->timer > 0.0f) {
@@ -755,7 +761,7 @@ bomb_cd1:
             s->state = 3;
             s->timer = 0.5f - s->timer;
             break;
-        case 2:
+        case SECLOCK_READY:
             s->launchPt = hud_target_weapon_raycast(&s->targetPos, body, inst);
             if (!offline) {
                 if (s->fireOnRel) {
@@ -783,7 +789,7 @@ bomb_cd2:
             s->state = 3;
             s->timer = 0.5f;
             break;
-        case 3:
+        case SECLOCK_COOLDOWN:
             s->timer -= dt;
             if (s->timer > 0.0f) {
                 s->gauge = (u8)(u32)(200.0f * s->timer / 0.5f);
@@ -813,19 +819,19 @@ bomb_cd2:
                 s->timer = 0.5f;
             }
             break;
-        case 4:
+        case SECLOCK_WAIT:
             if (!held) {
                 s->state = 0;
             }
             break;
         }
         break;
-    case 2:
-    case 5:
-    case 7:
-    case 9:
+    case SECONDARY_MISSILE:
+    case SECONDARY_TORPEDO:
+    case SECONDARY_CLUSTER:
+    case SECONDARY_HOMING_CLUSTER:
         switch (s->state) {
-        case 0:
+        case SECTAP_IDLE:
             if (held) {
                 if (s->ammo != 0 && !offline) {
                     fire = 1;
@@ -835,16 +841,16 @@ bomb_cd2:
                 s->state = 1;
             }
             break;
-        case 1:
+        case SECTAP_HELD:
             if (!held) {
                 s->state = 0;
             }
             break;
         }
         break;
-    case 1:
+    case SECONDARY_CHARGED:
         switch (s->state) {
-        case 0:
+        case SECCHARGE_IDLE:
             if (held) {
                 if (s->ammo != 0 && !offline) {
                     s->state = 1;
@@ -858,7 +864,7 @@ bomb_cd2:
                 }
             }
             break;
-        case 1: {
+        case SECCHARGE_CHARGING: {
             f32 level;
             s->charge += dt;
             level = s->charge / 3.0f + 0.1f;
@@ -882,14 +888,14 @@ bomb_cd2:
             }
             break;
         }
-        case 2:
+        case SECCHARGE_WAIT:
             if (!held) {
                 s->state = 0;
             }
             break;
         }
         break;
-    case 6:
+    case SECONDARY_TOW_CABLE:
         break;
     }
 
@@ -1029,8 +1035,8 @@ void hud_target_reticle_update(u8 slot, DrawMsgArgs *drawArgs, ObjFrame *frame) 
     }
 
     switch (s->type) {
-    case 3:
-    case 8:
+    case SECONDARY_HOMING_MISSILE:
+    case SECONDARY_HOMING_TORPEDO:
         if (s->state != 0) {
                 if (g_Viewports[0].cam->mode != 3) {
                 pt[0].x = frame->pos.x + frame->fwd.x * 2.0f;
@@ -1124,7 +1130,7 @@ void hud_target_reticle_update(u8 slot, DrawMsgArgs *drawArgs, ObjFrame *frame) 
             }
         }
         break;
-    case 4:
+    case SECONDARY_BOMB:
         if (s->state != 0 && s->launchPoint != 0) {
             f32 cot;
             HalView *v;
@@ -1181,8 +1187,8 @@ void hud_target_fire(u8 arg0, u16 arg1, ObjBody *arg2, void *arg3, s32 arg4, s32
     u16 proj;
 
     switch (arg4) {
-    case 3:
-    case 8:
+    case SECONDARY_HOMING_MISSILE:
+    case SECONDARY_HOMING_TORPEDO:
         if (g_Secondary[arg0].quickShot != 0) {
             g_Secondary[arg0].quickShot = 0;
             goto unguided;
@@ -1210,7 +1216,7 @@ void hud_target_fire(u8 arg0, u16 arg1, ObjBody *arg2, void *arg3, s32 arg4, s32
             }
         }
         break;
-    case 4:
+    case SECONDARY_BOMB:
         hob_inst_get_hardpoint(arg3, "zb", 0, &shot, &locMtx, 0);
         shot.vel.x = arg2->fwd.x * 4.0f + arg2->vel.x;
         shot.vel.y = arg2->fwd.y * 4.0f + arg2->vel.y + 2.0f;
@@ -1218,8 +1224,8 @@ void hud_target_fire(u8 arg0, u16 arg1, ObjBody *arg2, void *arg3, s32 arg4, s32
         weapon_fire_projectile(8, arg1, &shot, NULL, 0, 0.0f, g_SecDamageBomb[g_Secondary[arg0].upgraded]);
         sndAddEmitter(0, arg2, &arg2->vel, 18.0f, 0.2f, 0, 0x46, 0x78, 0);
         break;
-    case 2:
-    case 5:
+    case SECONDARY_MISSILE:
+    case SECONDARY_TORPEDO:
     unguided:
         hob_inst_get_hardpoint(arg3, "scnd", arg5, &shot, &locMtx, 0);
         if (arg4 == 2) {
@@ -1230,8 +1236,8 @@ void hud_target_fire(u8 arg0, u16 arg1, ObjBody *arg2, void *arg3, s32 arg4, s32
             sndAddEmitter(0, arg2, &arg2->vel, 18.0f, 0.2f, 0, 0x45, 0x78, 0);
         }
         break;
-    case 7:
-    case 9:
+    case SECONDARY_CLUSTER:
+    case SECONDARY_HOMING_CLUSTER:
         hob_inst_get_hardpoint(arg3, "scnd", arg5, &shot, &locMtx, 0);
         proj = weapon_fire_projectile(0xE, arg1, &shot, &g_SecParamsOne, 1, g_SecSpeedType7[g_Secondary[arg0].upgraded], g_SecDamageType7[g_Secondary[arg0].upgraded]);
         if (arg4 == 9) {
@@ -1240,7 +1246,7 @@ void hud_target_fire(u8 arg0, u16 arg1, ObjBody *arg2, void *arg3, s32 arg4, s32
         }
         sndAddEmitter(0, arg2, &arg2->vel, 18.0f, 0.2f, 0, 0x45, 0x78, 0);
         break;
-    case 1: {
+    case SECONDARY_CHARGED: {
         f32 level;
         f32 size;
         hob_inst_get_hardpoint(arg3, "scnd", arg5, &shot, &locMtx, 0);
@@ -1274,15 +1280,15 @@ s32 hud_target_craft_state(u8 arg0) {
 
     if (!arg0) {
         switch (g_ProfileSecondary) {
-        case 2:
-        case 3:
+        case SECONDARY_MISSILE:
+        case SECONDARY_HOMING_MISSILE:
             var_a3 = ((u32) g_PlayerCtrlFlags >> 0xA) & 1;
             break;
-        case 5:
-        case 8:
+        case SECONDARY_TORPEDO:
+        case SECONDARY_HOMING_TORPEDO:
             var_a3 = ((u32) g_PlayerCtrlFlags >> 0xC) & 1;
             break;
-        case 4:
+        case SECONDARY_BOMB:
             var_a3 = ((u32) g_PlayerCtrlFlags >> 0xF) & 1;
             break;
         default:
@@ -1302,16 +1308,16 @@ void hud_target_entry_reset(void) {
     for (i = 0; i < 2; i++) {
         SecondarySlotReset *e = &g_Secondary[i];
         switch (e->f0) {
-        case 3:
-        case 8:
+        case SECONDARY_HOMING_MISSILE:
+        case SECONDARY_HOMING_TORPEDO:
             e->f1 = 0;
             e->f210 = 0;
             e->f211 = 0;
             break;
-        case 1:
-        case 2:
-        case 4:
-        case 5:
+        case SECONDARY_CHARGED:
+        case SECONDARY_MISSILE:
+        case SECONDARY_BOMB:
+        case SECONDARY_TORPEDO:
             e->f1 = 0;
             break;
         }

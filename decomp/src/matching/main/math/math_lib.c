@@ -1,6 +1,16 @@
 /* Merged Pure-C TU: main/math/math_lib (32 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_enums.h"
 #include "f5_fpu_intrinsics.h"
+
+typedef enum CardinalAxis {
+    AXIS_POS_X = 0,
+    AXIS_POS_Y = 1,
+    AXIS_POS_Z = 2,
+    AXIS_NEG_X = 3,
+    AXIS_NEG_Y = 4,
+    AXIS_NEG_Z = 5
+} CardinalAxis;
 
 typedef struct F5Mat3x4 {
     f32 m[3][3];
@@ -480,12 +490,12 @@ void quat_from_cardinal_axis_angle(f32 *q, u8 axis_idx, f32 deg) {
     q[1] = z;
     half = deg * 0.008726646f;
     switch (axis_idx) {
-    case 0: q[1] = 1.0f; break;
-    case 1: q[2] = 1.0f; break;
-    case 2: q[3] = 1.0f; break;
-    case 3: q[1] = -1.0f; break;
-    case 4: q[2] = -1.0f; break;
-    case 5: q[3] = -1.0f; break;
+    case AXIS_POS_X: q[1] = 1.0f; break;
+    case AXIS_POS_Y: q[2] = 1.0f; break;
+    case AXIS_POS_Z: q[3] = 1.0f; break;
+    case AXIS_NEG_X: q[1] = -1.0f; break;
+    case AXIS_NEG_Y: q[2] = -1.0f; break;
+    case AXIS_NEG_Z: q[3] = -1.0f; break;
     }
     q[0] = __cosf(half);
     half = __sinf(half);

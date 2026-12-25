@@ -1,5 +1,12 @@
 /* Merged Pure-C TU: main/engine/sector/actor_mgr (28 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_enums.h"
+
+typedef enum AttachMode {
+    ATTACH_RELATIVE  = 0,
+    ATTACH_HARDPOINT = 1,
+    ATTACH_OFFSET    = 2
+} AttachMode;
 
 typedef struct {
     s32 obj;
@@ -624,7 +631,7 @@ s32 Attach_Handler(GameObj *arg0, u32 arg1, void *arg2) {
     s32 part;
 
     switch (msg) {
-        case 1: {
+        case MSG_CREATE: {
             AttachParams *p = (AttachParams *)arg2;
             u16 ref;
 
@@ -642,7 +649,7 @@ s32 Attach_Handler(GameObj *arg0, u32 arg1, void *arg2) {
             vars->parentId = p->parentId;
 
             switch (vars->mode) {
-                case 0:
+                case ATTACH_RELATIVE:
                     pf = GET_OBJ_FRAME(p->parentId);
 
                     pose_to_mtx34_scaled(&pm, pf, 1.0f);
@@ -656,12 +663,12 @@ s32 Attach_Handler(GameObj *arg0, u32 arg1, void *arg2) {
                     hal_MtxTransformPoint(&inv, &vars->frame.up, &rel.up);
                     pose_to_mtx34_scaled(&vars->relMtx, &rel, 1.0f);
                     break;
-                case 1:
+                case ATTACH_HARDPOINT:
                     if (vars->flags & 1) {
                         vars->offset = *p->offset;
                     }
                     break;
-                case 2:
+                case ATTACH_OFFSET:
                     pf = GET_OBJ_FRAME(p->parentId);
                     c_memcpy(&vars->frame, pf, sizeof(ObjFrame));
                     vars->offset = *p->offset;
@@ -682,27 +689,27 @@ s32 Attach_Handler(GameObj *arg0, u32 arg1, void *arg2) {
             return 1;
         }
 
-        case 2:
+        case MSG_DESTROY:
             if (vars->refNode != 0xFFFF) {
                 List_Free(vars->refNode);
                 return 1;
             }
             return 1;
 
-        case 3: {
+        case MSG_UPDATE: {
             u16 ref = vars->refNode;
             if (ref != 0xFFFF) {
                 u16 id = ref_get_id(ref);
                 if (id == vars->parentId) {
                     switch (vars->mode) {
-                        case 0:
+                        case ATTACH_RELATIVE:
                             pf = GET_OBJ_FRAME(id);
                             pose_to_mtx34_scaled(&pm2, pf, 1.0f);
                             hal_MtxMul(&pm2, &vars->relMtx, &wm);
                             matrix_scatter_copy_orthonormalize(&vars->frame, &wm);
                             vars->frame.vel = pf->vel;
                             break;
-                        case 1:
+                        case ATTACH_HARDPOINT:
                             part = vars->partIdx;
                             hob_inst_get_hardpoint_indexed(vars->model, 0, 0, &part, &vars->frame, 0, 0);
                             if (vars->flags & 1) {
@@ -713,7 +720,7 @@ s32 Attach_Handler(GameObj *arg0, u32 arg1, void *arg2) {
                             pf = GET_OBJ_FRAME(vars->parentId);
                             vars->frame.vel = pf->vel;
                             break;
-                        case 2:
+                        case ATTACH_OFFSET:
                             pf = GET_OBJ_FRAME(id);
                             pose_to_mtx34_scaled(&pm2, pf, 1.0f);
                             hal_MtxTransformPoint(&pm2, &vars->offset, &vars->frame.pos);

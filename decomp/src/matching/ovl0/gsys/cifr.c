@@ -1,6 +1,14 @@
 /* @rodata_base_mod8 4 */
 /* Merged Pure-C TU: ovl0/gsys/cifr (9 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_enums.h"
+
+typedef enum CockpitLightPhase {
+    COCKPIT_LIGHT_OFF      = 0,
+    COCKPIT_LIGHT_FADE_IN  = 1,
+    COCKPIT_LIGHT_ON       = 2,
+    COCKPIT_LIGHT_FADE_OUT = 3
+} CockpitLightPhase;
 
 typedef struct { s32 name; u8 blink; u8 pad[3]; } CockpitLightEntry;
 typedef struct { f32 first; u8 pad[12]; } CockpitBlinkRow;
@@ -198,16 +206,16 @@ void Cockpit_UpdateLights(LightCtrl *arg0, u8 arg1, f32 arg2) {
             }
             t = arg0->timer[i] / g_CockpitBlink[g_CockpitLights[arg1][i].pattern][arg0->phase[i]];
             switch (arg0->phase[i]) {
-                case 0:
+                case COCKPIT_LIGHT_OFF:
                     alpha = 0;
                     break;
-                case 1:
+                case COCKPIT_LIGHT_FADE_IN:
                     alpha = (u32)((1.0f - t) * 255.0f);
                     break;
-                case 2:
+                case COCKPIT_LIGHT_ON:
                     alpha = 0xFF;
                     break;
-                case 3:
+                case COCKPIT_LIGHT_FADE_OUT:
                     alpha = (u32)(t * 255.0f);
                     break;
             }
@@ -240,7 +248,7 @@ s32 Cockpit_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
     f32 *pdt = (f32 *)arg2;
 
     switch (arg1) {
-    case 1:
+    case MSG_CREATE:
         data = heap_alloc(0x1E8, 0);
         arg0->data = data;
         data->player = (s32)(*(f32 *)arg2);
@@ -257,10 +265,10 @@ s32 Cockpit_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
         hal_MtxIdentity(&data->model->mat);
         Cockpit_InitLights(data, Player_GetCraftType(data->player));
         break;
-    case 2:
+    case MSG_DESTROY:
         hob_inst_destroy(data->model);
         break;
-    case 3: {
+    case MSG_UPDATE: {
         Vec3f v1;
         Vec3f v2;
         Vec3f v3;
@@ -351,7 +359,7 @@ s32 Cockpit_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
         Cockpit_UpdateLights(data, Player_GetCraftType(data->player), *pdt);
         break;
     }
-    case 4: {
+    case MSG_DRAW: {
         s32 p = data->player;
         DrawArg *da = (DrawArg *)arg2;
         if (g_Viewports[p].view->mode == 3 && (g_GameInfo.flags[p] & 0x10) && !(g_Players[p].flags & 0x100) && data->timer == 0.0f) {

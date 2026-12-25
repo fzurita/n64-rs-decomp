@@ -1,5 +1,26 @@
 /* Merged Pure-C TU: ovl0/objects/genericvehicle_2 (7 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_enums.h"
+
+enum AtptState {
+    ATPT_STATE_IDLE      = 0,
+    ATPT_STATE_ACTIVE    = 1,
+    ATPT_STATE_EXPLODING = 2,
+    ATPT_STATE_DEAD      = 3
+};
+
+enum AtptClip {
+    ATPT_CLIP_WALK  = 0,
+    ATPT_CLIP_START = 1,
+    ATPT_CLIP_STOP  = 2
+};
+
+enum AtptAnimRequest {
+    ATPT_REQ_NONE  = 0,
+    ATPT_REQ_STOP  = 1,
+    ATPT_REQ_START = 2,
+    ATPT_REQ_WALK  = 3
+};
 
 typedef struct {
     f32 x;
@@ -335,15 +356,15 @@ void Atpt_AdvanceAnim(AtptVars *arg0, f32 arg1, u8 arg2) {
     u8 *kinds;
 
     switch (arg0->clip) {
-    case 0:
+    case ATPT_CLIP_WALK:
         times = g_atpt_walk_sfx_times;
         kinds = g_atpt_walk_sfx_kinds;
         break;
-    case 1:
+    case ATPT_CLIP_START:
         times = g_atpt_start_sfx_times;
         kinds = g_atpt_start_sfx_kinds;
         break;
-    case 2:
+    case ATPT_CLIP_STOP:
         times = g_atpt_stop_sfx_times;
         kinds = g_atpt_stop_sfx_kinds;
         break;
@@ -530,19 +551,19 @@ void Atpt_SwitchAnim(AtptVars *arg0) {
     asys_DisableTrack(arg0->animTrack);
     asys_Free(arg0->animObj);
     switch (arg0->request) {
-    case 1:
-        arg0->clip = 2;
+    case ATPT_REQ_STOP:
+        arg0->clip = ATPT_CLIP_STOP;
         arg0->clipLength = 1.0f / (arg0->clipLength * arg0->stride);
         arg0->stride = 0.14400001f / arg0->scale;
         break;
-    case 2:
+    case ATPT_REQ_START:
         arg0->phase.raw = 0;
-        arg0->clip = 1;
+        arg0->clip = ATPT_CLIP_START;
         arg0->clipLength = 1.0f / (arg0->clipLength * arg0->stride);
         arg0->stride = 0.074999996f / arg0->scale;
         break;
-    case 3:
-        arg0->clip = 0;
+    case ATPT_REQ_WALK:
+        arg0->clip = ATPT_CLIP_WALK;
         arg0->clipLength = 1.0f / (arg0->clipLength * arg0->stride);
         arg0->stride = 0.06f / arg0->scale;
         break;
@@ -592,8 +613,8 @@ s32 Atpt_Handler(GameObj *obj, u16 msg, void *data) {
     AtptVars *atpt = obj->data;
 
     switch (msg) {
-        case 1:
-        case 8: {
+        case MSG_CREATE:
+        case MSG_CREATE_ALT: {
             AtptActor *a = (AtptActor *)data;
             SpawnAltParams *alt = (SpawnAltParams *)data;
             const u8 *pathName;
@@ -672,7 +693,7 @@ s32 Atpt_Handler(GameObj *obj, u16 msg, void *data) {
             asys_SetTime(atpt->animObj, 0.0f);
             break;
         }
-        case 2: {
+        case MSG_DESTROY: {
             if (atpt->animData[0] != NULL) {
                 atpt->animData[0] = NULL;
                 asys_DisableTrack(atpt->animTrack);
@@ -684,7 +705,7 @@ s32 Atpt_Handler(GameObj *obj, u16 msg, void *data) {
             hob_inst_destroy(atpt->inst);
             break;
         }
-        case 3: {
+        case MSG_UPDATE: {
             f32 dt = *(f32 *)data;
             f32 step = dt * 4.0f;
             if (atpt->recoilTimer < 1.0f) {
@@ -699,11 +720,11 @@ s32 Atpt_Handler(GameObj *obj, u16 msg, void *data) {
                 }
             }
             switch (atpt->state) {
-                case 0:
-                    atpt->state = 1;
-                case 1: {
+                case ATPT_STATE_IDLE:
+                    atpt->state = ATPT_STATE_ACTIVE;
+                case ATPT_STATE_ACTIVE: {
                     switch (atpt->clip) {
-                        case 0:
+                        case ATPT_CLIP_WALK:
                             L3d_CheckZone(atpt, dt, atpt->actor->zones);
                             AiMove_Update(atpt->ai, dt);
                             atpt->phase.f += dt / atpt->clipLength;
@@ -715,18 +736,18 @@ s32 Atpt_Handler(GameObj *obj, u16 msg, void *data) {
                             }
                             Atpt_AdvanceAnim(atpt, dt, 0);
                             break;
-                        case 1:
+                        case ATPT_CLIP_START:
                             L3d_CheckZone(atpt, dt, atpt->actor->zones);
                             AiMove_Update(atpt->ai, dt);
                             atpt->phase.f += dt / atpt->clipLength;
                             if (atpt->phase.f >= 1.0f) {
                                 atpt->phase.f -= 1.0f;
-                                atpt->request = 3;
+                                atpt->request = ATPT_REQ_WALK;
                                 Atpt_SwitchAnim(atpt);
                             }
                             Atpt_AdvanceAnim(atpt, dt, 0);
                             break;
-                        case 2:
+                        case ATPT_CLIP_STOP:
                             if (atpt->phase.f < 1.0f) {
                                 atpt->phase.f += dt / atpt->clipLength;
                                 if (atpt->phase.f >= 1.0f) {
@@ -749,7 +770,7 @@ s32 Atpt_Handler(GameObj *obj, u16 msg, void *data) {
                     }
                     asys_SetTime(atpt->animObj, atpt->phase.f * atpt->clipLength);
                     if (ai_acquire_target(atpt->ai, atpt->actor->targetMode1, atpt->actor->targetMode2, dt) != 0) {
-                        atpt->state = 1;
+                        atpt->state = ATPT_STATE_ACTIVE;
                     }
                     Atpt_UpdateMove(atpt, dt);
                     if (Atpt_UpdateFollowLeader(atpt) == 1) {
@@ -757,7 +778,7 @@ s32 Atpt_Handler(GameObj *obj, u16 msg, void *data) {
                     }
                     break;
                 }
-                case 2: {
+                case ATPT_STATE_EXPLODING: {
                     Vec3 p;
                     Vec3 v;
                     Vec3 center;
@@ -777,10 +798,10 @@ s32 Atpt_Handler(GameObj *obj, u16 msg, void *data) {
                         shockwave_spawn(0x8003, &center, 0, color, size * 0.6f, size, 1.0f, 0.6f);
                     } else {
                         switch (g_CurrentLevelId) {
-                            case 3:
-                            case 6:
-                            case 9:
-                            case 0xD:
+                            case LEVEL_CORELLIA:
+                            case LEVEL_CONSTRUCTION_YARDS:
+                            case LEVEL_KESSEL_2:
+                            case LEVEL_SULLUST:
                                 break;
                             default:
                                 goto do_flash;
@@ -824,7 +845,7 @@ s32 Atpt_Handler(GameObj *obj, u16 msg, void *data) {
             actor_ai_despawn_if_flagged(atpt->ai);
             break;
         }
-        case 4: {
+        case MSG_DRAW: {
             DrawMsgArgs *args = (DrawMsgArgs *)data;
             if (Model_IsVisible(args->view, atpt->inst, atpt, atpt->radius) != 0) {
                 if (atpt->state != 3) {
@@ -885,7 +906,7 @@ s32 Atpt_Handler(GameObj *obj, u16 msg, void *data) {
             }
             break;
         }
-        case 5: {
+        case MSG_HIT: {
             HitMsg *hit = (HitMsg *)data;
             if (ai_get_hp(atpt->ai) > 0) {
                 weapon_hit_fx_spawn(data);
@@ -917,25 +938,25 @@ s32 Atpt_Handler(GameObj *obj, u16 msg, void *data) {
             }
             break;
         }
-        case 9: {
+        case MSG_NOTE: {
             NoteMsg *ev = (NoteMsg *)data;
             switch (ev->kind) {
-                case 1:
+                case NOTE_PATH_WAIT:
                     atpt->waitFlag = ev->waitFlag;
                     atpt->waitFlagValue = ev->waitFlagValue;
                     atpt->waitCounter = ev->waitCounter;
                     atpt->waitCount = ev->waitCount;
                     atpt->waitTime = ev->arg0.f;
-                    atpt->request = 1;
+                    atpt->request = ATPT_REQ_STOP;
                     break;
-                case 2:
+                case NOTE_CLIP_SPEED:
                     atpt->clipLength = 1.0f / (ev->arg0.f * atpt->stride);
                     asys_SetLength(atpt->animObj, atpt->clipLength);
                     break;
-                case 3:
-                    atpt->request = 2;
+                case NOTE_WALK:
+                    atpt->request = ATPT_REQ_START;
                     break;
-                case 8:
+                case NOTE_SIDE:
                     if (ai_get_hp(atpt->ai) > 0) {
                         actor_list_remove(atpt->targetNode, obj);
                         atpt->targetNode = actor_list_add(g_ObjListIds[ev->arg0.i == 1 ? 0x17 : 0x16], obj);
@@ -955,7 +976,7 @@ s32 Atpt_Handler(GameObj *obj, u16 msg, void *data) {
             }
             break;
         }
-        case 7:
+        case MSG_FORWARD_HIT:
             Ai_ForwardHit(obj, data);
             break;
         default:

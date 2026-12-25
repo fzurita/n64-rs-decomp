@@ -1,5 +1,6 @@
 /* Merged Pure-C TU: ovl0/craft/xwing (6 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_enums.h"
 
 typedef struct {
     void *inst;
@@ -587,7 +588,7 @@ s32 Xwing_Handler(GameObj *arg0, u16 arg1, void *arg2) {
         return 1;
     }
     switch (arg1) {
-        case 1: {
+        case MSG_CREATE: {
             u16 sound_params[2];
             u16 status;
             f32 *params = (f32 *)arg2;
@@ -619,7 +620,7 @@ s32 Xwing_Handler(GameObj *arg0, u16 arg1, void *arg2) {
             actor_create(Glow_Handler, &arg0->id, 1, 100);
             break;
         }
-        case 12:
+        case MSG_RESET:
             cv = &g_Players[*vars].craft;
             cv->invuln_timer = 2.0f;
             cv->status_flags = (cv->status_flags & ~0x20) | 0x40;
@@ -628,7 +629,7 @@ s32 Xwing_Handler(GameObj *arg0, u16 arg1, void *arg2) {
             hud_target_entry_reset();
             craft_contrail_reset(0);
             break;
-        case 2:
+        case MSG_DESTROY:
             cv = &g_Players[*vars].craft;
             Craft_StopForceEffects(cv);
             Craft_FreeAttached(cv);
@@ -637,11 +638,11 @@ s32 Xwing_Handler(GameObj *arg0, u16 arg1, void *arg2) {
             heap_free(cv->shadow);
             hob_inst_destroy(cv->inst);
             break;
-        case 3:
+        case MSG_UPDATE:
             Xwing_Control(vars, *(f32 *)arg2);
             Xwing_Update(vars, *(f32 *)arg2);
             break;
-        case 5: {
+        case MSG_HIT: {
             HitMsg *hit = (HitMsg *)arg2;
             Craft_OnHit(&g_Players[*vars].craft, hit);
             if (hit->source_id != 0xFFFF) {
@@ -649,7 +650,7 @@ s32 Xwing_Handler(GameObj *arg0, u16 arg1, void *arg2) {
             }
             break;
         }
-        case 4: {
+        case MSG_DRAW: {
             DrawArgs *da = (DrawArgs *)arg2;
             cv = &g_Players[*vars].craft;
             hob_inst_release_slot(cv->inst);

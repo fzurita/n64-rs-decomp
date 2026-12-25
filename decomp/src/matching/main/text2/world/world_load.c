@@ -1,5 +1,13 @@
 /* Merged Pure-C TU: main/text2/world/world_load (18 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_enums.h"
+
+enum TerrainLodBand {
+    TERRAIN_BAND_FAR       = 0,
+    TERRAIN_BAND_FAR_MORPH = 1,
+    TERRAIN_BAND_MID       = 2,
+    TERRAIN_BAND_MID_MORPH = 3
+};
 
 typedef struct {
     u16 prev;
@@ -791,22 +799,22 @@ s32 World_LinkPatches(SortNode *arg0, DrawPatch **arg1) {
         }
 
         switch (band) {
-            case 0:
+            case TERRAIN_BAND_FAR:
                 score += 1;
                 lod = 2;
                 morph = 0.0f;
                 break;
-            case 1:
+            case TERRAIN_BAND_FAR_MORPH:
                 score += 2;
                 lod = 1;
                 morph = (node->dist - g_WorldDetailDefault[2]) / (g_WorldDetailDefault[1] - g_WorldDetailDefault[2]);
                 break;
-            case 2:
+            case TERRAIN_BAND_MID:
                 score += 2;
                 lod = 1;
                 morph = 0.0f;
                 break;
-            case 3:
+            case TERRAIN_BAND_MID_MORPH:
                 score += 3;
                 lod = 0;
                 morph = (node->dist - g_WorldDetailDefault[4]) / (g_WorldDetailDefault[3] - g_WorldDetailDefault[4]);
@@ -1240,9 +1248,9 @@ s32 World_Handler(GameObj *obj, u16 msg, void *arg2) {
 
     WorldVars *wv = obj->data;
     switch (msg) {
-    case 2:
+    case MSG_DESTROY:
         break;
-    case 1:
+    case MSG_CREATE:
         wv = (WorldVars *)heap_alloc(sizeof(WorldVars), 0);
         obj->data = wv;
         wv->farObj.next = &wv->nearObj;
@@ -1272,7 +1280,7 @@ s32 World_Handler(GameObj *obj, u16 msg, void *arg2) {
         wv->frames = 0;
         wv->skyObj = actor_create((void *)sky_weather_actor_handler, NULL, 4, 100);
         break;
-    case 4: {
+    case MSG_DRAW: {
         DrawMsgArgs *data = (DrawMsgArgs *)arg2;
         Vec3f centre;
         void *patches;

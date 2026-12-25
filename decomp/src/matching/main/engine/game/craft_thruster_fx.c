@@ -1,6 +1,19 @@
 /* Merged Pure-C TU: main/engine/game/craft_thruster_fx (9 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "f5_fpu_intrinsics.h"
+#include "rs_enums.h"
+
+enum GlowCraftKind {
+    GLOWCRAFT_AWING       = 0,
+    GLOWCRAFT_VWING       = 1,
+    GLOWCRAFT_XWING       = 2,
+    GLOWCRAFT_YWING       = 3,
+    GLOWCRAFT_SNOWSPEEDER = 4,
+    GLOWCRAFT_FALCON      = 5,
+    GLOWCRAFT_TIE_INTER   = 6,
+    GLOWCRAFT_T16         = 7,
+    GLOWCRAFT_KOELSCH     = 8
+};
 
 typedef struct {
     f32 x;
@@ -346,35 +359,35 @@ void craft_thruster_fx_create(ModelInst *arg0, CraftFx *arg1, u16 arg2) {
     }
 
     switch (arg1->kind) {
-    case 0:
+    case GLOWCRAFT_AWING:
         arg1->minSpeed = 3.0f;
         arg1->maxSpeed = 5.625f;
         break;
-    case 1:
+    case GLOWCRAFT_VWING:
         arg1->minSpeed = 3.0f;
         arg1->maxSpeed = 4.5f;
         break;
-    case 2:
+    case GLOWCRAFT_XWING:
         arg1->minSpeed = 1.875f;
         arg1->maxSpeed = 3.75f;
         break;
-    case 3:
+    case GLOWCRAFT_YWING:
         arg1->minSpeed = 2.25f;
         arg1->maxSpeed = 3.375f;
         break;
-    case 4:
+    case GLOWCRAFT_SNOWSPEEDER:
         arg1->minSpeed = 2.625f;
         arg1->maxSpeed = 3.5625f;
         break;
-    case 5:
+    case GLOWCRAFT_FALCON:
         arg1->minSpeed = 2.25f;
         arg1->maxSpeed = 5.625f;
         break;
-    case 6:
+    case GLOWCRAFT_TIE_INTER:
         arg1->minSpeed = 2.625f;
         arg1->maxSpeed = 4.5f;
         break;
-    case 8:
+    case GLOWCRAFT_KOELSCH:
         arg1->crmA = hob_inst_find_tag_by_name(arg0, "crm_a");
         if (arg1->crmA != NULL) {
             (*arg1->crmA)->flags &= ~8;
@@ -384,7 +397,7 @@ void craft_thruster_fx_create(ModelInst *arg0, CraftFx *arg1, u16 arg2) {
             (*arg1->crmB)->flags &= ~8;
         }
         /* fallthrough */
-    case 7:
+    case GLOWCRAFT_T16:
         arg1->minSpeed = 2.25f;
         arg1->maxSpeed = 6.0f;
         if (((u32)arg1 << 1) & 1U) {
@@ -466,7 +479,7 @@ s32 Glow_Handler(ObjArg *arg0, u16 arg1, u16 *arg2) {
     EntityObj *ent;
 
     switch (arg1) {
-        case 1:
+        case MSG_CREATE:
             data->id = *arg2;
             ent = (EntityObj *)Obj_Get(data->id)->inst;
             if (ent == NULL) {
@@ -477,14 +490,14 @@ s32 Glow_Handler(ObjArg *arg0, u16 arg1, u16 *arg2) {
             ent->lodDist = &k_glow_lod_dists;
             actor_list_add(g_ObjListDrawOnly[0], arg0);
             break;
-        case 2: {
+        case MSG_DESTROY: {
             s32 i;
             for (i = 0; i < 2; i++) {
                 heap_free(data->ptrs[i]);
             }
             break;
         }
-        case 4:
+        case MSG_DRAW:
             ent = (EntityObj *)Obj_Get(data->id)->inst;
             if (ent != NULL) {
                 PhysObj *phys = Obj_GetFrame(data->id);

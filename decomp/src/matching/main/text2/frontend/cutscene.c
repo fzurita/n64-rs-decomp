@@ -1,6 +1,15 @@
 /* Merged Pure-C TU: main/text2/frontend/cutscene (8 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "f5_fpu_intrinsics.h"
+#include "rs_enums.h"
+
+typedef enum DestroyableWreckType {
+    WRECK_BLD_A    = 1,
+    WRECK_BLD_B    = 2,
+    WRECK_BLD_C    = 3,
+    WRECK_FUELTANK = 4,
+    WRECK_NONE     = 5
+} DestroyableWreckType;
 
 typedef struct {
     u32 nameOffset;
@@ -276,19 +285,19 @@ u8 Cutscene_CreateTurret(GameObj *arg0, DestroyableModelObj *arg1) {
         default:
             name = arg1->vars->modelName;
             break;
-        case 1:
+        case WRECK_BLD_A:
             name = "bld_a_dst";
             break;
-        case 2:
+        case WRECK_BLD_B:
             name = "bld_b_dst";
             break;
-        case 3:
+        case WRECK_BLD_C:
             name = "bld_c_dst";
             break;
-        case 4:
+        case WRECK_FUELTANK:
             name = "fueltnk_dst";
             break;
-        case 5:
+        case WRECK_NONE:
             arg1->model = NULL;
             return 0;
     }
@@ -317,7 +326,7 @@ s32 Destroyable_Handler(GameObj *obj, u16 msg, void *data) {
     DestroyableVars *generic = obj->data;
 
     switch (msg) {
-    case 1: {
+    case MSG_CREATE: {
         DestroyableActor *a = (DestroyableActor *)data;
         ModelInst *inst;
         f32 big;
@@ -378,7 +387,7 @@ s32 Destroyable_Handler(GameObj *obj, u16 msg, void *data) {
         generic->hasGlows = 1;
         break;
     }
-    case 2:
+    case MSG_DESTROY:
         generic->actor->objId = 0xFFFF;
         if (generic->isWreck == 0) {
             Map_AllocNode(generic->actor, &generic->actor->pos);
@@ -388,7 +397,7 @@ s32 Destroyable_Handler(GameObj *obj, u16 msg, void *data) {
             hob_inst_destroy(generic->inst);
         }
         break;
-    case 3:
+    case MSG_UPDATE:
         if (level_obj_in_despawn_range(&generic->pos) != 0) {
             generic->farTicks = 0;
         } else {
@@ -402,13 +411,13 @@ s32 Destroyable_Handler(GameObj *obj, u16 msg, void *data) {
             Sfx_AnimateGlows(generic->glows, generic->inst, *(f32 *)data);
         }
         break;
-    case 4:
+    case MSG_DRAW:
         generic->hasGlows = Model_Draw(*(void **)data, generic->inst, &generic->pos, generic->radius);
         if (generic->hasGlows != 0 && generic->glows[0] != 0xFF) {
             model_flares_submit(generic->glows, generic->inst, data);
         }
         break;
-    case 5: {
+    case MSG_HIT: {
         ObjHitMsg *hit = (ObjHitMsg *)data;
         DestroyableActor *a = generic->actor;
         s32 *health = &a->health;
@@ -434,16 +443,16 @@ s32 Destroyable_Handler(GameObj *obj, u16 msg, void *data) {
                     p = *hit->pos;
                 }
                 switch (hit->type) {
-                case 8:
-                case 9:
+                case SHOT_BOMB:
+                case SHOT_AI_BOMB:
                     break;
-                case 12:
+                case SHOT_ION:
                     spark_arc_actor_spawn(&p, 0xFFFF, 0.4f, 0);
                     break;
-                case 10:
-                case 11:
-                case 13:
-                case 14:
+                case SHOT_MISSILE:
+                case SHOT_AI_MISSILE:
+                case SHOT_TORPEDO:
+                case SHOT_CLUSTER:
                     ion_spark_spawn(&p, 0.6f);
                     debris = 1;
                     break;
@@ -550,7 +559,7 @@ s32 Destroyable_Handler(GameObj *obj, u16 msg, void *data) {
         }
         break;
     }
-    case 9: {
+    case MSG_NOTE: {
         ActorNote *note = (ActorNote *)data;
         if ((u8)note->kind == 8 && (&generic->actor->health)[g_Difficulty] > 0) {
             if (generic->targetNode != 0xFFFF) {
@@ -570,7 +579,7 @@ s32 Destroyable_Handler(GameObj *obj, u16 msg, void *data) {
             obj->flags |= (u16)((3 - (u16)note->side) << 6);
         }
     }
-    case 11:
+    case MSG_QUERY:
         ((ActorQuery *)data)->type = 0x14;
         ((ActorQuery *)data)->health = (&generic->actor->health)[g_Difficulty];
         return 1;

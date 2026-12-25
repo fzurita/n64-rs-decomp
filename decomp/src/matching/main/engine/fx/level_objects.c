@@ -1,5 +1,6 @@
 /* Merged Pure-C TU: main/engine/fx/level_objects (11 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_enums.h"
 
 typedef struct {
     f32 x, y, z;
@@ -301,22 +302,22 @@ void *level_objects_load(const char *level) {
             }
             if (g_InFrontend != 0) {
                 switch (a->rec.baseType) {
-                case 0:
-                case 13:
-                case 20:
-                case 33:
-                case 40:
-                case 42:
-                case 43:
-                case 46:
-                case 51:
-                case 65:
-                case 66:
-                case 68:
-                case 74:
-                case 75:
+                case ACTORTYPE_NONE:
+                case ACTORTYPE_GUN_TURRET:
+                case ACTORTYPE_DESTROYABLE:
+                case ACTORTYPE_YACHT:
+                case ACTORTYPE_MEGA_TURRET:
+                case ACTORTYPE_RADAR_DISH:
+                case ACTORTYPE_REBEL_TRANSPORT:
+                case ACTORTYPE_REBEL_COMBAT:
+                case ACTORTYPE_TRAIN_PILLAR:
+                case ACTORTYPE_REBEL_TURRET:
+                case ACTORTYPE_TWIN_TURRET:
+                case ACTORTYPE_LANDING_PLATFORM:
+                case ACTORTYPE_POWER_GENERATOR:
+                case ACTORTYPE_NON_DESTRUCTIBLE:
                     break;
-                case 50:
+                case ACTORTYPE_SHIELD:
                     if (l3d_HideType32 != 0) {
                         a->rec.baseType = 0xFFFF;
                     }
@@ -410,10 +411,10 @@ void *level_objects_load(const char *level) {
                 a->rec.objId = 0xFFFF;
             }
             switch (a->rec.baseType) {
-            case 4:
+            case ACTORTYPE_TILE_AREA_4:
                 L3d_MarkTiles4000(a->rec.pos.x, a->rec.pos.x + a->size.x, a->rec.pos.z, a->rec.pos.z + a->size.z);
                 break;
-            case 5:
+            case ACTORTYPE_TILE_AREA_8:
                 L3d_MarkTiles8000(a->rec.pos.x, a->rec.pos.x + a->size.x, a->rec.pos.z, a->rec.pos.z + a->size.z);
                 break;
             }
@@ -445,23 +446,23 @@ void *level_objects_load(const char *level) {
                 f->names[i] = e;
                 while (e->file.kind != -1) {
                     switch (e->file.kind) {
-                    case 0:
+                    case ACTORCAT_GEOMETRY:
                         e->mem.actor = (ActorRec *)f->actors[e->file.index];
                         e->mem.name = e->mem.actor->name;
                         break;
-                    case 2:
+                    case ACTORCAT_POINT:
                         e->mem.actor = f->points[e->file.index];
                         e->mem.name = e->mem.actor->name;
                         break;
-                    case 3:
+                    case ACTORCAT_PATH:
                         e->mem.actor = (ActorRec *)f->paths[e->file.index];
                         e->mem.name = e->mem.actor->name;
                         break;
-                    case 6:
+                    case ACTORCAT_BOX:
                         e->mem.actor = (ActorRec *)f->areas[e->file.index];
                         e->mem.name = e->mem.actor->name;
                         break;
-                    case 7:
+                    case ACTORCAT_SPHERE:
                         e->mem.actor = (ActorRec *)f->zones[e->file.index];
                         e->mem.name = e->mem.actor->name;
                         break;
@@ -698,7 +699,7 @@ s32 NonDestructible_Handler(GameObj *arg0, u16 arg1, void *arg2) {
     NonDestVars *vars = arg0->vars;
 
     switch (arg1) {
-    case 1: {
+    case MSG_CREATE: {
         ActorInit *init = (ActorInit *)arg2;
         char *name = init->modelName;
         f32 maxScale;
@@ -744,7 +745,7 @@ s32 NonDestructible_Handler(GameObj *arg0, u16 arg1, void *arg2) {
         Sfx_AttachCraftGlows(vars->anim, vars->inst);
         return 1;
     }
-    case 2:
+    case MSG_DESTROY:
         if (vars->inst != NULL) {
             Map_AllocNode(vars->init, &vars->init->pos);
             Sfx_FreeGlows(vars->anim, vars->inst);
@@ -752,7 +753,7 @@ s32 NonDestructible_Handler(GameObj *arg0, u16 arg1, void *arg2) {
         }
         arg0->id = 0xFFFF;
         return 1;
-    case 3: {
+    case MSG_UPDATE: {
         void *ref;
         Vec3f *pos = &vars->pos;
         if (g_InFrontend == 0) {
@@ -778,12 +779,12 @@ s32 NonDestructible_Handler(GameObj *arg0, u16 arg1, void *arg2) {
         }
         return 1;
     }
-    case 5:
+    case MSG_HIT:
         if (*(u16 *)arg2 != 0xFFFF) {
             *(u16 *)arg2 = 0xFFFF;
         }
         return 1;
-    case 4:
+    case MSG_DRAW:
         if (Model_Draw(*(s32 *)arg2, vars->inst, &vars->pos, vars->cullRadius) != 0 && vars->anim[0] != 0xFF) {
             model_flares_submit(vars->anim, vars->inst, arg2);
         }

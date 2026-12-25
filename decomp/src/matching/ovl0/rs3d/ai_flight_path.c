@@ -1,5 +1,28 @@
 /* Merged Pure-C TU: ovl0/rs3d/ai_flight_path (36 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_enums.h"
+
+typedef enum RoamBoxSide {
+    BOXSIDE_X0    = 1,
+    BOXSIDE_X1    = 2,
+    BOXSIDE_Z0    = 4,
+    BOXSIDE_X0_Z0 = 5,
+    BOXSIDE_X1_Z0 = 6,
+    BOXSIDE_Z1    = 8,
+    BOXSIDE_X0_Z1 = 9,
+    BOXSIDE_X1_Z1 = 10
+} RoamBoxSide;
+
+typedef enum AiSenseProbe {
+    AISENSE_PROBE_CENTER = 0,
+    AISENSE_PROBE_LEFT   = 1,
+    AISENSE_PROBE_RIGHT  = 2
+} AiSenseProbe;
+
+typedef enum GameEventMode {
+    GAME_EVENT_COND  = 0,
+    GAME_EVENT_TIMER = 1
+} GameEventMode;
 
 typedef struct {
     f32 x, y, z;
@@ -866,13 +889,13 @@ u8 ai_path_select_next_branch(AiBranchRec *arg0, AiPathBranchState *arg1) {
         void *target = (u8 *)cur + b->nameOff;
 
         switch (b->type) {
-        case 1:
+        case PATHCHOICE_LAPS:
             if (arg1->laps <= (s32)b->p0) {
                 arg1->next = arg1->cur;
                 return 1;
             }
             break;
-        case 2:
+        case PATHCHOICE_FLAG:
             if (ai_branch_test_flag(arg0, (s32)b->p0) == (u32)(s32)b->p1) {
                 Ai_GetChoice(target, 0, nameBuf);
                 arg1->next = Actor_Find(nameBuf);
@@ -880,7 +903,7 @@ u8 ai_path_select_next_branch(AiBranchRec *arg0, AiPathBranchState *arg1) {
                 return 1;
             }
             break;
-        case 3:
+        case PATHCHOICE_COUNTER:
             if ((s32)b->p0 > 0 && g_GameCounters[(s32)b->p0 - 1] >= (s32)b->p1) {
                 Ai_GetChoice(target, 0, nameBuf);
                 arg1->next = Actor_Find(nameBuf);
@@ -888,22 +911,22 @@ u8 ai_path_select_next_branch(AiBranchRec *arg0, AiPathBranchState *arg1) {
                 return 1;
             }
             break;
-        case 4:
+        case PATHCHOICE_RANDOM:
             Ai_GetRandomChoice(target, nameBuf);
             arg1->next = Actor_Find(nameBuf);
             arg1->laps = 0;
             return 1;
-        case 5:
+        case PATHCHOICE_ALWAYS:
             Ai_GetChoice(target, 0, nameBuf);
             arg1->next = Actor_Find(nameBuf);
             arg1->laps = 0;
             return 1;
-        case 6:
+        case PATHCHOICE_END:
             if ((s32)b->p0 == 1) {
                 arg0->leftByPath = 1;
             }
             return 0;
-        case 7:
+        case PATHCHOICE_TURN:
             Ai_GetChoice(target, 0, nameBuf);
             arg1->next = Actor_Find(nameBuf);
             arg1->laps = 0;
@@ -1128,7 +1151,7 @@ u8 ai_path_trigger_event(AiPathEventRec *arg0, void *arg1) {
     }
 
     switch (((PathActorHead *)arg1)->type) {
-    case 0x1A: {
+    case PATHEV_NOTE: {
         PathNoteEv *e = (PathNoteEv *)arg1;
         m.kind = 0;
         m.a0.i = e->a0;
@@ -1140,7 +1163,7 @@ u8 ai_path_trigger_event(AiPathEventRec *arg0, void *arg1) {
         actor_send_msg(arg0->myId, 9, &m);
         break;
     }
-    case 0x1B: {
+    case PATHEV_SPEED: {
         PathChangeEv *e = (PathChangeEv *)arg1;
         if (!(arg0->moveFlags & 0x20)) {
             AiPathEventState *p = &arg0->path;
@@ -1166,7 +1189,7 @@ u8 ai_path_trigger_event(AiPathEventRec *arg0, void *arg1) {
         }
         break;
     }
-    case 0x1C: {
+    case PATHEV_VARIANCE: {
         if (!(arg0->moveFlags & 0x20)) {
             PathChangeEv *e = (PathChangeEv *)arg1;
             if (e->relative == 0) {
@@ -1178,7 +1201,7 @@ u8 ai_path_trigger_event(AiPathEventRec *arg0, void *arg1) {
         }
         break;
     }
-    case 0x1D: {
+    case PATHEV_LEAVE: {
         PathLeaveEv *e = (PathLeaveEv *)arg1;
         if (e->leaveOutcome != 0) {
             arg0->applyFlags = 1;
@@ -1186,7 +1209,7 @@ u8 ai_path_trigger_event(AiPathEventRec *arg0, void *arg1) {
         arg0->leftByPath = 1;
         break;
     }
-    case 0x20: {
+    case PATHEV_TARGET: {
         PathTargetEv *e = (PathTargetEv *)arg1;
         u8 *name;
         arg0->targetMode1 = (u8)e->mode1;
@@ -1205,7 +1228,7 @@ u8 ai_path_trigger_event(AiPathEventRec *arg0, void *arg1) {
         actor_send_msg(arg0->myId, 9, &m);
         break;
     }
-    case 0x22: {
+    case PATHEV_WAIT: {
         if (!(arg0->moveFlags & 0x20)) {
             PathWaitEv *e = (PathWaitEv *)arg1;
             m.kind = 1;
@@ -1230,7 +1253,7 @@ u8 ai_path_trigger_event(AiPathEventRec *arg0, void *arg1) {
         }
         break;
     }
-    case 0x23: {
+    case PATHEV_PITCH: {
         PathPitchEv *e = (PathPitchEv *)arg1;
         if (e->up != 0) {
             arg0->path.pitchRate = 1.0f / e->time;
@@ -1241,7 +1264,7 @@ u8 ai_path_trigger_event(AiPathEventRec *arg0, void *arg1) {
         }
         break;
     }
-    case 0x4E: {
+    case PATHEV_RECORD: {
         PathRecordEv *e = (PathRecordEv *)arg1;
         g_AiPathEventMsg.kind = 7;
         g_AiPathEventMsg.a0.p = (u8 *)((u32)e->recordOfs + (u32)arg1);
@@ -1685,35 +1708,35 @@ void ai_wander_box_update(AiRoamBoxRec *ai, f32 dt) {
     if (out != 0) {
         normal.y = 0.0f;
         switch (out) {
-        case 1:
+        case BOXSIDE_X0:
             normal.z = 0.0f;
             normal.x = 1.0f;
             break;
-        case 2:
+        case BOXSIDE_X1:
             normal.z = 0.0f;
             normal.x = -1.0f;
             break;
-        case 5:
+        case BOXSIDE_X0_Z0:
             normal.z = 0.70710677f;
             normal.x = 0.70710677f;
             break;
-        case 6:
+        case BOXSIDE_X1_Z0:
             normal.x = -0.70710677f;
             normal.z = 0.70710677f;
             break;
-        case 4:
+        case BOXSIDE_Z0:
             normal.x = 0.0f;
             normal.z = 1.0f;
             break;
-        case 8:
+        case BOXSIDE_Z1:
             normal.x = 0.0f;
             normal.z = -1.0f;
             break;
-        case 9:
+        case BOXSIDE_X0_Z1:
             normal.x = 0.70710677f;
             normal.z = -0.70710677f;
             break;
-        case 10:
+        case BOXSIDE_X1_Z1:
             normal.z = -0.70710677f;
             normal.x = -0.70710677f;
             break;
@@ -1804,7 +1827,7 @@ s32 AiMove_StartFollow(AiMoveRec *arg0, const u8 *arg1, f32 arg2, f32 arg3, s32 
         AreaActorFull *act = Actor_Find(arg1);
         if (act != NULL) {
             switch (act->type) {
-            case 6:
+            case ACTORCAT_BOX:
                 s0->areaType = 1;
                 arg0->move.chase.areaPos = act->pos;
                 arg0->move.chase.areaSize = act->size;
@@ -1812,7 +1835,7 @@ s32 AiMove_StartFollow(AiMoveRec *arg0, const u8 *arg1, f32 arg2, f32 arg3, s32 
                 s0->areaCentre.y = act->pos.y + act->size.y * 0.5f;
                 s0->areaCentre.z = act->pos.z + act->size.z * 0.5f;
                 goto done_area;
-            case 7:
+            case ACTORCAT_SPHERE:
                 s0->areaType = 2;
                 arg0->move.chase.areaPos = act->pos;
                 s0->areaSize.x = act->radius;
@@ -1905,7 +1928,7 @@ void AiMove_SenseHit(s32 probe, Vec3 *n, f32 dist, AiSenseGrid *s) {
     dirs[2] = dist - k;
 
     switch (probe) {
-    case 0:
+    case AISENSE_PROBE_CENTER:
         s->grid[3][0] = (u8)(dirs[0] * toByte);
         s->grid[3][2] = (u8)(dirs[4] * toByte);
         if (s->grid[1][1] == 0xFF) {
@@ -1939,7 +1962,7 @@ void AiMove_SenseHit(s32 probe, Vec3 *n, f32 dist, AiSenseGrid *s) {
         }
         s->grid[4][2] = (u8)(dirs[3] * toByte);
         break;
-    case 1:
+    case AISENSE_PROBE_LEFT:
         s->grid[1][0] = (u8)(dirs[0] * toByte);
         s->grid[1][2] = (u8)(dirs[4] * toByte);
         if (s->grid[3][1] == 0xFF) {
@@ -1977,7 +2000,7 @@ void AiMove_SenseHit(s32 probe, Vec3 *n, f32 dist, AiSenseGrid *s) {
         }
         s->grid[0][2] = (u8)(dirs[5] * toByte);
         break;
-    case 2:
+    case AISENSE_PROBE_RIGHT:
         s->grid[5][0] = (u8)(dirs[0] * toByte);
         s->grid[5][2] = (u8)(dirs[4] * toByte);
         if (s->grid[3][1] == 0xFF) {
@@ -2044,7 +2067,7 @@ void AiMove_SenseHitLow(s32 probe, Vec3 *n, f32 dist, AiSenseGrid *s) {
     dirs[2] = dist - k;
 
     switch (probe) {
-    case 0:
+    case AISENSE_PROBE_CENTER:
         s->grid[3][1] = (u8)(dirs[0] * toByte);
         s->grid[2][2] = (u8)(dirs[6] * toByte);
         s->grid[4][2] = (u8)(dirs[2] * toByte);
@@ -2059,7 +2082,7 @@ void AiMove_SenseHitLow(s32 probe, Vec3 *n, f32 dist, AiSenseGrid *s) {
         }
         s->grid[4][1] = (u8)(dirs[1] * toByte);
         break;
-    case 1:
+    case AISENSE_PROBE_LEFT:
         s->grid[1][1] = (u8)(dirs[0] * toByte);
         if (s->grid[3][1] == 0xFF) {
             s->grid[2][2] = (u8)(dirs[2] * toByte);
@@ -2079,7 +2102,7 @@ void AiMove_SenseHitLow(s32 probe, Vec3 *n, f32 dist, AiSenseGrid *s) {
         }
         s->grid[0][1] = (u8)(dirs[7] * toByte);
         break;
-    case 2:
+    case AISENSE_PROBE_RIGHT:
         s->grid[5][1] = (u8)(dirs[0] * toByte);
         if (s->grid[3][1] == 0xFF) {
             s->grid[4][2] = (u8)(dirs[6] * toByte);
@@ -2152,7 +2175,7 @@ void AiMove_Sense(AiChaseSenseRec *ai, f32 dt) {
                 { Vec3 *_np1 = &normals[i]; do { hal_MtxRotateVector(&inv, _np1, _np1); } while (0); { f32 _d1; do { do { _d1 = dists[i]; } while (0); } while (0); AiMove_SenseHit(i, _np1, _d1, s); } }
             } else {
                 switch (i) {
-                case 0:
+                case AISENSE_PROBE_CENTER:
                     if (!haveSide) {
                         haveSide = 1;
                         hal_VecCross(&side, &bp->up, &bp->fwd);
@@ -2161,7 +2184,7 @@ void AiMove_Sense(AiChaseSenseRec *ai, f32 dt) {
                     quat_rotate_vector(&qDown, &bp->fwd, &dir);
                     s->grid[3][2] = (u8)(AiMove_AvoidTerrain(&bp->pos, &dir, ai->myId, &hitId, s->range, 0.0f, &dists[0], &normals[0], ptype, &hits[0]) * (255.0f / s->range));
                     break;
-                case 1:
+                case AISENSE_PROBE_LEFT:
                     if (!haveSide) {
                         haveSide = 1;
                         hal_VecCross(&side, &bp->up, &bp->fwd);
@@ -2171,7 +2194,7 @@ void AiMove_Sense(AiChaseSenseRec *ai, f32 dt) {
                     quat_rotate_vector(&q, &bp->fwd, &dir);
                     s->grid[1][2] = (u8)(AiMove_AvoidTerrain(&bp->pos, &dir, ai->myId, &hitId, s->range, 0.0f, &dists[1], &normals[1], ptype, &hits[1]) * (255.0f / s->range));
                     break;
-                case 2:
+                case AISENSE_PROBE_RIGHT:
                     if (!haveSide) {
                         haveSide = 1;
                         hal_VecCross(&side, &bp->up, &bp->fwd);
@@ -2999,16 +3022,16 @@ void AiMove_Update(AiMoveRec *arg0, f32 arg1) {
 
     temp_v1 = arg0->moveMode;
     switch (temp_v1) {
-    case 1:
+    case AIMOVE_PATH:
         ai_path_update(arg0, arg1);
         return;
-    case 2:
+    case AIMOVE_ROAM:
         ai_wander_sphere_update(arg0, arg1);
         return;
-    case 3:
+    case AIMOVE_ROAM_BOX:
         ai_wander_box_update(arg0, arg1);
         return;
-    case 4:
+    case AIMOVE_CHASE:
         AiMove_UpdateFollow(arg0, arg1);
         return;
     }
@@ -3075,9 +3098,9 @@ f32 ai_path_get_speed(AiMoveRec *arg0) {
 
     temp_v1 = arg0->moveMode;
     switch (temp_v1) {                              
-    case 1:
+    case AIMOVE_PATH:
         return arg0->move.path.speed;
-    case 4:
+    case AIMOVE_CHASE:
         return arg0->move.chase.speed;
     default:
         return 0.0f;
@@ -3213,7 +3236,7 @@ s32 GameEvents_Update(f32 arg0) {
     for (i = 0, p = g_DeferredCalls; i < 48; i++, p++) {
         if (p->active == 1) {
             switch (p->mode) {
-            case 0:
+            case GAME_EVENT_COND:
                 if (p->u.cond.flagIdx != 0 && g_ScriptFlags[p->u.cond.flagIdx - 1] != p->u.cond.flagVal) {
                     continue;
                 }
@@ -3226,7 +3249,7 @@ s32 GameEvents_Update(f32 arg0) {
                     }
                 }
                 break;
-            case 1:
+            case GAME_EVENT_TIMER:
                 p->u.timer -= arg0;
                 if (p->u.timer > 0.0f) {
                     continue;

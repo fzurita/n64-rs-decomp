@@ -44,7 +44,7 @@
     "tus_complete": 293,
     "tus_funcs_done": 0,
     "tus_pending": 0,
-    "source_files_scanned": 422,
+    "source_files_scanned": 423,
     "source_undefined_type_tokens": 0,
     "source_untyped_ptr_index": 0,
     "source_midfile_externs": 4899,
@@ -53,11 +53,11 @@
     "source_address_based_identifiers": 0,
     "source_address_based_identifier_names": 0,
     "source_address_based_identifier_files": 0,
-    "source_raw_int_switch_cases": 2074,
-    "source_named_switch_cases": 195,
-    "source_char_switch_cases": 44,
+    "source_raw_int_switch_cases": 0,
+    "source_named_switch_cases": 2264,
+    "source_char_switch_cases": 49,
     "source_expression_switch_cases": 5,
-    "source_raw_int_switch_case_files": 93,
+    "source_raw_int_switch_case_files": 0,
     "source_switch_cases_total": 2318
   },
   "anon_filenames": [],
@@ -4471,9 +4471,9 @@
       },
       "switches": {
         "cases_total": 2318,
-        "cases_raw_int": 2074,
-        "cases_named": 195,
-        "cases_char": 44,
+        "cases_raw_int": 0,
+        "cases_named": 2264,
+        "cases_char": 49,
         "cases_expression": 5
       },
       "naming": {
@@ -4512,7 +4512,7 @@
       }
     },
     "include": {
-      "files_scanned": 129,
+      "files_scanned": 130,
       "patterns": {
         "undefined_types": 0,
         "pad_field_access": 0,

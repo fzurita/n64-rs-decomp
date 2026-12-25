@@ -1,5 +1,17 @@
 /* Merged Pure-C TU: main/engine/fx/level_config (15 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_enums.h"
+
+enum LevelConfigFlag {
+    LEVELCFG_FLAG_LOW_SKY         = 0,
+    LEVELCFG_FLAG_HIRES_ATST      = 1,
+    LEVELCFG_FLAG_TERRAIN_DETAIL  = 2,
+    LEVELCFG_FLAG_LORES_PLATFORM  = 3,
+    LEVELCFG_FLAG_LORES_TURRET    = 4,
+    LEVELCFG_FLAG_HIRES_EXPLOSION = 5,
+    LEVELCFG_FLAG_LOWMEM_6        = 6,
+    LEVELCFG_FLAG_LOWMEM_WATER    = 7
+};
 
 typedef struct {
     u8 bytes[4];
@@ -95,10 +107,10 @@ void level_config_apply_display(void) {
     }
     g_default_display_cfg.extraPoolSize = 0;
     switch (g_GameInfo.levelId) {
-    case 3:
-    case 6:
-    case 9:
-    case 12:
+    case LEVEL_CORELLIA:
+    case LEVEL_CONSTRUCTION_YARDS:
+    case LEVEL_KESSEL_2:
+    case LEVEL_CHANDRILA:
         g_default_display_cfg.extraPoolSize = 0x80000;
         break;
     }
@@ -108,42 +120,42 @@ s32 level_config_get_flag(u32 arg0) {
     extern GameInfoState g_GameInfo;
 
     switch (arg0) {
-    case 0:
+    case LEVELCFG_FLAG_LOW_SKY:
         if ((g_GameInfo.expansionPak == 0) && (g_InFrontend == 0)) {
             return k_level_configs[g_GameInfo.levelId].flags & 1;
         }
         return 0;
-    case 1:
+    case LEVELCFG_FLAG_HIRES_ATST:
         if ((g_GameInfo.expansionPak == 0) && (g_InFrontend == 0)) {
             return k_level_configs[g_GameInfo.levelId].flags & 2;
         }
         return 1;
-    case 2:
+    case LEVELCFG_FLAG_TERRAIN_DETAIL:
         if (g_GameInfo.expansionPak == 0) {
             return k_level_configs[g_GameInfo.levelId].flags & 4;
         }
         return 1;
-    case 5:
+    case LEVELCFG_FLAG_HIRES_EXPLOSION:
         if ((g_GameInfo.expansionPak == 0) && (g_InFrontend == 0)) {
             return k_level_configs[g_GameInfo.levelId].flags & 0x20;
         }
         return 1;
-    case 6:
+    case LEVELCFG_FLAG_LOWMEM_6:
         if ((g_GameInfo.expansionPak == 0) && (g_InFrontend == 0)) {
             return k_level_configs[g_GameInfo.levelId].flags & 0x40;
         }
         return 0;
-    case 7:
+    case LEVELCFG_FLAG_LOWMEM_WATER:
         if ((g_GameInfo.expansionPak == 0) && (g_InFrontend == 0)) {
             return k_level_configs[g_GameInfo.levelId].flags & 0x80;
         }
         return 0;
-    case 3:
+    case LEVELCFG_FLAG_LORES_PLATFORM:
         if ((g_GameInfo.expansionPak == 0) && (g_InFrontend == 0)) {
             return k_level_configs[g_GameInfo.levelId].flags & 8;
         }
         return 0;
-    case 4:
+    case LEVELCFG_FLAG_LORES_TURRET:
         if ((g_GameInfo.expansionPak == 0) && (g_InFrontend == 0)) {
             return k_level_configs[g_GameInfo.levelId].flags & 0x10;
         }
@@ -241,15 +253,15 @@ s32 level_config_get_extra_map_nodes(void) {
         return 2000;
     }
     switch (g_GameInfo.levelId) {
-    case 4:
-    case 9:
-    case 13:
+    case LEVEL_GERRARD_V:
+    case LEVEL_KESSEL_2:
+    case LEVEL_SULLUST:
         return 400;
-    case 7:
+    case LEVEL_KILE_II:
         return 500;
-    case 14:
+    case LEVEL_MOFF_SEERDON:
         return 600;
-    case 17:
+    case LEVEL_BONUS_2:
         return 1000;
     default:
         return 300;

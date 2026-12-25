@@ -1,6 +1,11 @@
 /* Merged Pure-C TU: main/engine/game/particles (13 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "f5_fpu_intrinsics.h"
+#include "rs_enums.h"
+
+enum {
+    MSG_GET_VARS = 0x1000
+};
 
 typedef struct { u16 prev; u16 next; u8 pad[0x68]; } ParticlePoolSlot;
 typedef struct {
@@ -373,7 +378,7 @@ s32 actor_particle_emitter_handler(GameObj *arg0, u16 arg1, void *arg2) {
     f32 n;
 
     switch (arg1) {
-        case 1:
+        case MSG_CREATE:
             vars = heap_alloc(sizeof(ParticleEmitter), 0);
             arg0->data = vars;
             c_memcpy(vars, arg2, 0x80);
@@ -402,14 +407,14 @@ s32 actor_particle_emitter_handler(GameObj *arg0, u16 arg1, void *arg2) {
             node_pending_pair_clear(&vars->obj);
             actor_list_add(g_ObjListMisc, arg0);
             break;
-        case 2:
+        case MSG_DESTROY:
             List_Free(vars->attachLink);
             if (vars->particles != 0xFFFF) {
                 delta.x = delta.y = delta.z = 0.0f;
                 particle_list_update(vars, 10000.0f, &delta, NULL, NULL);
             }
             break;
-        case 3:
+        case MSG_UPDATE:
             if (vars->dead != 0) {
                 vars->spawnAccum.f = 0.0f;
                 if (vars->particles == 0xFFFF) {
@@ -420,7 +425,7 @@ s32 actor_particle_emitter_handler(GameObj *arg0, u16 arg1, void *arg2) {
             }
             vars->dtAccum.f += *(f32 *)arg2;
             break;
-        case 4:
+        case MSG_DRAW:
         {
             DrawMsgArgs *draw;
             delta.x = delta.y = delta.z = 0.0f;
@@ -497,7 +502,7 @@ s32 actor_particle_emitter_handler(GameObj *arg0, u16 arg1, void *arg2) {
             }
             break;
         }
-        case 0x1000:
+        case MSG_GET_VARS:
             *(ParticleEmitter **)arg2 = vars;
             break;
     }

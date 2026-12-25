@@ -1,6 +1,29 @@
 /* Merged Pure-C TU: ovl0/hud/hud_craft_overlay (28 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_enums.h"
 #include "f5_fpu_intrinsics.h"
+
+typedef enum HudSpriteSlot {
+    HUDSPR_WIPE        = 0,
+    HUDSPR_LIVES       = 1,
+    HUDSPR_CRAFT       = 2,
+    HUDSPR_CRAFT_GLOW  = 3,
+    HUDSPR_AMMO        = 4,
+    HUDSPR_SECONDARY   = 5,
+    HUDSPR_SEC_LEVEL   = 6,
+    HUDSPR_RADAR_FRAME = 7,
+    HUDSPR_PLAYER_ID   = 8
+} HudSpriteSlot;
+
+typedef enum PauseInputAction {
+    PAUSEIN_UP     = 0,
+    PAUSEIN_DOWN   = 1,
+    PAUSEIN_LEFT   = 2,
+    PAUSEIN_RIGHT  = 3,
+    PAUSEIN_BACK   = 4,
+    PAUSEIN_START  = 5,
+    PAUSEIN_SELECT = 6
+} PauseInputAction;
 
 typedef struct { u8 pad0[0xCC]; f32 fCC; u8 pad1[0x2A0 - 0xD0]; } CraftB0;
 typedef struct {
@@ -784,23 +807,23 @@ void hud_craft_sprite_init(void *arg0) {
     s8 var_v1;
 
     switch (g_ProfileSecondary) {
-    case 2:
+    case SECONDARY_MISSILE:
         var_v1 = 0;
         var_v0 = ((u32) g_PlayerCtrlFlags >> 0xA) & 1;
         break;
-    case 3:
+    case SECONDARY_HOMING_MISSILE:
         var_v1 = 0;
         var_v0 = 2;
         break;
-    case 7:
+    case SECONDARY_CLUSTER:
         var_v1 = 1;
         var_v0 = ((u32) g_PlayerCtrlFlags >> 0xE) & 1;
         break;
-    case 9:
+    case SECONDARY_HOMING_CLUSTER:
         var_v1 = 1;
         var_v0 = 2;
         break;
-    case 5:
+    case SECONDARY_TORPEDO:
         var_v1 = 2;
         if (!(g_PlayerCtrlFlags & 0x1000)) {
             var_v0 = ((g_PlayerCtrlFlags & 0x2000) != 0) * 2;
@@ -808,11 +831,11 @@ void hud_craft_sprite_init(void *arg0) {
             var_v0 = 1;
         }
         break;
-    case 8:
+    case SECONDARY_HOMING_TORPEDO:
         var_v1 = 2;
         var_v0 = 2;
         break;
-    case 4:
+    case SECONDARY_BOMB:
         var_v1 = 3;
         var_v0 = ((u32) g_PlayerCtrlFlags >> 0xF) & 1;
         break;
@@ -981,7 +1004,7 @@ s32 hud_craft_actor_handler(GameObj *obj, u16 msg, void *data) {
     s32 i;
 
     switch (msg) {
-        case 1: {
+        case MSG_CREATE: {
             void *o;
 
             sv = heap_alloc(0xF80, 0);
@@ -1098,23 +1121,23 @@ s32 hud_craft_actor_handler(GameObj *obj, u16 msg, void *data) {
             sv->player = 0;
             break;
         }
-        case 12:
+        case MSG_RESET:
             sv->spr[1].tiles = &sv->font[g_GameState.lives];
             sv->introTime = 0;
             sv->pulse = 0.0f;
             sv->flash = 0.0f;
             sv->lastHealth = 0.0f;
             break;
-        case 5:
+        case MSG_HIT:
             sv->wipe = 1.0f;
             sv->wipeRate = *(f32 *)data;
             sv->wipeRand = (u8)(Rand_Next() & 1);
             break;
-        case 2:
+        case MSG_DESTROY:
             hob_inst_destroy(sv->logo);
             heap_free(sv->radar);
             break;
-        case 3: {
+        case MSG_UPDATE: {
             f32 *dtp = (f32 *)data;
             u16 step = (u16)(u32)(*dtp * 256.0f);
 
@@ -1172,7 +1195,7 @@ s32 hud_craft_actor_handler(GameObj *obj, u16 msg, void *data) {
             }
             break;
         }
-        case 4: {
+        case MSG_DRAW: {
             DrawMsgArgs *args = (DrawMsgArgs *)data;
             inCockpit = 0;
             if (g_CurrentLevelId != 0x14) {
@@ -1198,12 +1221,12 @@ s32 hud_craft_actor_handler(GameObj *obj, u16 msg, void *data) {
                     for (i = 8; i >= 0; i--) {
                         s32 slot;
                         switch (i) {
-                            case 1:
+                            case HUDSPR_LIVES:
                                 slot = (!inCockpit && sv->introTime < 0xFFFF) ? i : -1;
                                 break;
-                            case 4:
-                            case 5:
-                            case 6:
+                            case HUDSPR_AMMO:
+                            case HUDSPR_SECONDARY:
+                            case HUDSPR_SEC_LEVEL:
                                 if (!((Player_GetCraftType(0) == 0 && g_GameState.profileSecondary == 1) ||
                                     Player_GetCraftType(0) == 4 ||
                                     g_GameState.profileSecondary == 0xFF) &&
@@ -1213,13 +1236,13 @@ s32 hud_craft_actor_handler(GameObj *obj, u16 msg, void *data) {
                                     slot = -1;
                                 }
                                 break;
-                            case 2:
-                            case 3:
-                            case 7:
-                            case 8:
+                            case HUDSPR_CRAFT:
+                            case HUDSPR_CRAFT_GLOW:
+                            case HUDSPR_RADAR_FRAME:
+                            case HUDSPR_PLAYER_ID:
                                 slot = inCockpit ? -1 : i;
                                 break;
-                            case 0:
+                            case HUDSPR_WIPE:
                                 slot = -1;
                                 break;
                             default:
@@ -1239,14 +1262,14 @@ s32 hud_craft_actor_handler(GameObj *obj, u16 msg, void *data) {
                         }
                         if (sv->hasCockpit && g_ViewCamera->mode == 3) {
                             switch (i) {
-                                case 5:
+                                case HUDSPR_SECONDARY:
                                     if (Player_GetCraftType(0) != 4 && g_GameState.profileSecondary != 0xFF) {
                                         Hud_SetText(&sv->faces[0], sv->spr[i].tiles[0], &sv->colour[i]);
                                     } else {
                                         Hud_SetText(&sv->faces[0], 0xFFFF, &sv->colour[i]);
                                     }
                                     break;
-                                case 4:
+                                case HUDSPR_AMMO:
                                     if (Player_GetCraftType(0) != 4 && g_GameState.profileSecondary != 0xFF) {
                                         if (sv->spr[i].cols > 1) {
                                             Hud_SetText(&sv->faces[1], sv->spr[i].tiles[0], &sv->colour[i]);
@@ -1263,17 +1286,17 @@ s32 hud_craft_actor_handler(GameObj *obj, u16 msg, void *data) {
                                         Hud_SetText(&sv->faces[3], 0xFFFF, &sv->colour[i]);
                                     }
                                     break;
-                                case 6:
+                                case HUDSPR_SEC_LEVEL:
                                     if (Player_GetCraftType(0) != 4 && g_GameState.profileSecondary != 0xFF) {
                                         Hud_SetText(&sv->faces[6], sv->spr[i].tiles[0], &sv->colour[i]);
                                     } else {
                                         Hud_SetText(&sv->faces[6], 0xFFFF, &sv->colour[i]);
                                     }
                                     break;
-                                case 1:
+                                case HUDSPR_LIVES:
                                     Hud_SetText(&sv->faces[4], sv->spr[i].tiles[0], &sv->colour[i]);
                                     break;
-                                case 2:
+                                case HUDSPR_CRAFT:
                                     Hud_SetText(&sv->faces[5], sv->spr[i].tiles[0], &sv->colour[i]);
                                     break;
                             }
@@ -1313,25 +1336,25 @@ u8 hud_craft_menu_init(s32 player, u32 action) {
     u32 res = 0;
 
     switch (action) {
-        case 0:
+        case PAUSEIN_UP:
             res = (g_CtrlAxes[player][1] > 0.4f) | (g_PadStates[player].buttons & 0x800);
             break;
-        case 1:
+        case PAUSEIN_DOWN:
             res = (g_CtrlAxes[player][1] < -0.4f) | (g_PadStates[player].buttons & 0x400);
             break;
-        case 2:
+        case PAUSEIN_LEFT:
             res = (g_CtrlAxes[player][0] < -0.4f) | (g_PadStates[player].buttons & 0x200);
             break;
-        case 3:
+        case PAUSEIN_RIGHT:
             res = (g_CtrlAxes[player][0] > 0.4f) | (g_PadStates[player].buttons & 0x100);
             break;
-        case 4:
+        case PAUSEIN_BACK:
             res = g_PadStates[player].buttons & 0x4000;
             break;
-        case 5:
+        case PAUSEIN_START:
             res = g_PadStates[player].buttons & 0x1000;
             break;
-        case 6:
+        case PAUSEIN_SELECT:
             res = g_PadStates[player].buttons & 0x8000;
             break;
     }

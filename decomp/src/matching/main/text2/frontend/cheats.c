@@ -1,6 +1,11 @@
 /* Merged Pure-C TU: main/engine/world/save_manager_2 (4 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
+typedef enum CheatApplyMode {
+    CHEAT_MODE_ENABLE  = 0,
+    CHEAT_MODE_DISABLE = 1
+} CheatApplyMode;
+
 typedef struct {
     u8 pad_0[0x18];
     s32 progressFlags[2];
@@ -32,10 +37,10 @@ s32 Cheat_Apply(s32 arg0, u8 arg1, u8 *arg2) {
         if (is_eq(g_CheatCodeCrc[i], hash) == 1) {
             s32 bit;
             switch (arg1) {
-            case 0:
+            case CHEAT_MODE_ENABLE:
                 g_GameInfo.progressFlags[i >> 5] |= 1 << (i & 31);
                 break;
-            case 1:
+            case CHEAT_MODE_DISABLE:
                 g_GameInfo.progressFlags[i >> 5] &= ~(1 << (i & 31));
                 break;
             default:

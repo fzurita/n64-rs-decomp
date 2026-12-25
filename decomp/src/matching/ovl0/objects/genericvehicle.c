@@ -1,5 +1,20 @@
 /* Merged Pure-C TU: ovl0/objects/genericvehicle (3 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_enums.h"
+
+typedef enum VehicleKind {
+    VEHICLE_LIGHT  = 0,
+    VEHICLE_HEAVY  = 1,
+    VEHICLE_MEDIUM = 2,
+    VEHICLE_HOVER  = 3,
+    VEHICLE_LARGE  = 4
+} VehicleKind;
+
+typedef enum VehicleState {
+    VEHICLE_NEW    = 0,
+    VEHICLE_MOVING = 1,
+    VEHICLE_DYING  = 2
+} VehicleState;
 
 typedef struct {
     f32 x;
@@ -221,7 +236,7 @@ void Vehicle_SpawnEffects(VehicleFxVars *arg0) {
     actor_local_to_world_pos(arg0->ai->myId, &hitDir, 0);
     coll_model_world_center_get(arg0->inst, &center);
     switch (arg0->kind) {
-    case 0:
+    case VEHICLE_LIGHT:
         Shockwave_Spawn(arg0);
         ion_spark_spawn(arg0, arg0->radius * 1.2f);
         count = ((s16)Rand_Next()) % 3 + 5;
@@ -241,7 +256,7 @@ void Vehicle_SpawnEffects(VehicleFxVars *arg0) {
         }
         shadow_spawn_static_decal(arg0, arg0->scale, arg0->scale * 1.5f, 12);
         break;
-    case 1:
+    case VEHICLE_HEAVY:
         b.up = arg0->body.up;
         b.dir = arg0->body.dir;
         b.vel = hitDir;
@@ -265,13 +280,13 @@ void Vehicle_SpawnEffects(VehicleFxVars *arg0) {
         }
         shadow_spawn_static_decal(arg0, arg0->scale * 6.0f, arg0->scale * 10.0f, 12);
         break;
-    case 2:
+    case VEHICLE_MEDIUM:
         ion_spark_spawn(arg0, arg0->radius * 3.0f);
         break;
-    case 3:
+    case VEHICLE_HOVER:
         ion_spark_spawn(arg0, arg0->radius * 3.0f);
         break;
-    case 4:
+    case VEHICLE_LARGE:
         ion_spark_spawn(arg0, arg0->radius * 3.0f);
         break;
     }
@@ -281,7 +296,7 @@ s32 Vehicle_Handler(GameObj *obj, u16 msg, void *data) {
     GenvVars *genv = obj->data;
 
     switch (msg) {
-        case 1: {
+        case MSG_CREATE: {
             VehicleActor *a = (VehicleActor *)data;
             u8 *pathName;
             VehicleShadowDef *sd;
@@ -320,10 +335,10 @@ s32 Vehicle_Handler(GameObj *obj, u16 msg, void *data) {
             if (*pathName != '-') {
                 ai_path_attach_ex(genv->ai, Actor_Find(pathName), genv->moveSpeed, genv->actor->pathStart, genv->actor->liftDist, genv->actor->liftRoll, 0);
                 switch (genv->kind) {
-                    case 0:
-                    case 1:
-                    case 3:
-                    case 4:
+                    case VEHICLE_LIGHT:
+                    case VEHICLE_HEAVY:
+                    case VEHICLE_HOVER:
+                    case VEHICLE_LARGE:
                         ai_path_update_flags(genv->ai, 0x14, 0);
                         ai_path_set_hover_height(genv->ai, genv->actor->pathA4);
                         break;
@@ -331,22 +346,22 @@ s32 Vehicle_Handler(GameObj *obj, u16 msg, void *data) {
                         break;
                 }
                 switch (genv->kind) {
-                    case 0:
+                    case VEHICLE_LIGHT:
                         genv->engineOn = 1;
                         genv->engineVolume = 0x78;
                         sndAddEmitterEx(genv->engine, genv, &genv->vel, 9.0f, 0.6f, 0xF, 0x51, 1, 0x78, 0);
                         break;
-                    case 1:
+                    case VEHICLE_HEAVY:
                         genv->engineOn = 1;
                         genv->engineVolume = 0x7D;
                         sndAddEmitterEx(genv->engine, genv, &genv->vel, 18.0f, 0.8f, 0xF, 0x3C, 1, 0x7D, 0);
                         break;
-                    case 2:
+                    case VEHICLE_MEDIUM:
                         genv->engineOn = 1;
                         genv->engineVolume = 0x78;
                         sndAddEmitterEx(genv->engine, genv, &genv->vel, 15.0f, 0.6f, 0xF, 0x6A, 1, 0x78, 0);
                         break;
-                    case 3:
+                    case VEHICLE_HOVER:
                         genv->engineOn = 1;
                         genv->engineVolume = 0x7C;
                         sndAddEmitterEx(genv->engine, genv, &genv->vel, 15.0f, 0.6f, 0xF, 0x6B, 1, 0x7C, 0);
@@ -367,7 +382,7 @@ s32 Vehicle_Handler(GameObj *obj, u16 msg, void *data) {
             }
             break;
         }
-        case 2: {
+        case MSG_DESTROY: {
             if (genv->engineOn == 1) {
                 genv->engineOn = 0;
                 _sndRemoveEmitter(genv->engine);
@@ -380,12 +395,12 @@ s32 Vehicle_Handler(GameObj *obj, u16 msg, void *data) {
             hob_inst_destroy(genv->inst);
             break;
         }
-        case 3: {
+        case MSG_UPDATE: {
             f32 dt = *(f32 *)data;
             switch (genv->state) {
-                case 0:
+                case VEHICLE_NEW:
                     genv->state = 1;
-                case 1: {
+                case VEHICLE_MOVING: {
                     Mat34 m;
                     Vec3 ofs;
                     Vec3 out;
@@ -410,22 +425,22 @@ s32 Vehicle_Handler(GameObj *obj, u16 msg, void *data) {
                     genv->pos.z += out.z;
                     break;
                 }
-                case 2:
+                case VEHICLE_DYING:
                     Vehicle_SpawnEffects(genv);
                     switch (genv->kind) {
-                        case 0:
+                        case VEHICLE_LIGHT:
                             sndAddEmitter(0, genv, &genv->vel, 20.0f, 0.8f, 0, 0x20, 0x7F, 0x50);
                             break;
-                        case 1:
+                        case VEHICLE_HEAVY:
                             sndAddEmitter(0, genv, &genv->vel, 24.0f, 0.8f, 0, 0x22, 0x7F, 0x50);
                             break;
-                        case 2:
+                        case VEHICLE_MEDIUM:
                             sndAddEmitter(0, genv, &genv->vel, 24.0f, 0.8f, 0, 0x21, 0x7F, 0x50);
                             break;
-                        case 3:
+                        case VEHICLE_HOVER:
                             sndAddEmitter(0, genv, &genv->vel, 24.0f, 0.8f, 0, 0x20, 0x7F, 0x50);
                             break;
-                        case 4:
+                        case VEHICLE_LARGE:
                             sndAddEmitter(0, genv, &genv->vel, 24.0f, 0.8f, 0, 0x23, 0x7F, 0x50);
                             break;
                         default:
@@ -448,7 +463,7 @@ s32 Vehicle_Handler(GameObj *obj, u16 msg, void *data) {
             actor_ai_despawn_if_flagged(genv->ai);
             break;
         }
-        case 4: {
+        case MSG_DRAW: {
             DrawMsgArgs *args = (DrawMsgArgs *)data;
             if (genv->engineOn != 0) {
                 sndUpdateEmitter(genv->engine, genv, &genv->vel, genv->engineVolume);
@@ -459,20 +474,20 @@ s32 Vehicle_Handler(GameObj *obj, u16 msg, void *data) {
             }
             break;
         }
-        case 5: {
+        case MSG_HIT: {
             HitMsg *hit = (HitMsg *)data;
             if (ai_get_hp(genv->ai) > 0) {
                 weapon_hit_fx_spawn(data);
                 switch (genv->kind) {
-                    case 1:
+                    case VEHICLE_HEAVY:
                         sndAddEmitter(0, genv, &genv->vel, 24.0f, 0.5f, 0, 0x29, 0x7D, 0x50);
                         break;
-                    case 3:
+                    case VEHICLE_HOVER:
                         sndAddEmitter(0, genv, &genv->vel, 12.0f, 0.5f, 0, 0x29, 0x6E, 0x50);
                         break;
-                    case 0:
-                    case 2:
-                    case 4:
+                    case VEHICLE_LIGHT:
+                    case VEHICLE_MEDIUM:
+                    case VEHICLE_LARGE:
                         sndAddEmitter(0, genv, &genv->vel, 24.0f, 0.5f, 0, 0x29, 0x6E, 0x50);
                         break;
                     default:
@@ -499,16 +514,16 @@ s32 Vehicle_Handler(GameObj *obj, u16 msg, void *data) {
             }
             break;
         }
-        case 9: {
+        case MSG_NOTE: {
             NoteMsg *note = (NoteMsg *)data;
             switch (note->kind) {
-                case 1:
+                case NOTE_PATH_WAIT:
                     ai_path_set_trail_params(genv->ai, note->u.wait.waitTime, note->u.wait.flag, note->u.wait.flagValue, note->u.wait.counter, note->u.wait.count);
                     break;
-                case 5:
+                case NOTE_SPEED:
                     ai_path_set_speed(genv->ai, note->u.speed.speed, note->u.speed.minSpeed, note->u.speed.blendTime, note->u.speed.relative);
                     break;
-                case 8:
+                case NOTE_SIDE:
                     if (ai_get_hp(genv->ai) > 0) {
                         actor_list_remove(genv->targetNode, obj);
                         genv->targetNode = actor_list_add(g_ObjListIds[note->u.side == 1 ? 0x17 : 0x16], obj);
@@ -528,7 +543,7 @@ s32 Vehicle_Handler(GameObj *obj, u16 msg, void *data) {
             }
             break;
         }
-        case 7:
+        case MSG_FORWARD_HIT:
             Ai_ForwardHit(obj, data);
             break;
         default:

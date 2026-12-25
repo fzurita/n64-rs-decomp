@@ -1,5 +1,11 @@
 /* Merged Pure-C TU: main/engine/fx/explosions (9 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_enums.h"
+
+enum IonSparkType {
+    ION_SPARK_FIREBALL = 0,
+    ION_SPARK_FLASH    = 1
+};
 
 typedef struct {
     f32 x, y, z;
@@ -98,7 +104,7 @@ s32 explosion_sprite_actor_handler(ObjArg *arg0, u16 arg1, void *arg2) {
     EffectVars *p = arg0->data;
 
     switch (arg1) {
-        case 1: {
+        case MSG_CREATE: {
             InitParams *init = (InitParams *)arg2;
             f32 sc;
             p->flags = 0x100;
@@ -111,16 +117,16 @@ s32 explosion_sprite_actor_handler(ObjArg *arg0, u16 arg1, void *arg2) {
             actor_list_add(g_ObjListMisc[0], arg0);
             return 1;
         }
-        case 2:
+        case MSG_DESTROY:
             return 1;
-        case 3:
+        case MSG_UPDATE:
             p->frame += *(f32 *)arg2 * 20.0f;
             if ((s32)p->frame >= 20) {
                 actor_destroy(arg0->selfId);
                 return 1;
             }
             return 1;
-        case 4: {
+        case MSG_DRAW: {
             RenderCtx *ctx = (RenderCtx *)arg2;
             if (frustum_sphere_test(ctx->cam, 0, &p->pos, 1.0f, 0)) {
                 p->texId = g_explo_texmat_ids[(s32)p->frame];
@@ -156,7 +162,7 @@ s32 ion_spark_actor_handler(ObjArg *obj, u16 msg, void *data) {
     EffectVars *p = obj->data;
 
     switch (msg) {
-    case 1: {
+    case MSG_CREATE: {
         CreateParams *cp = (CreateParams *)data;
 
         p->flags = 0x300;
@@ -165,11 +171,11 @@ s32 ion_spark_actor_handler(ObjArg *obj, u16 msg, void *data) {
         p->alpha = 255.0f;
         p->type = cp->type;
         switch (p->type) {
-        case 0:
+        case ION_SPARK_FIREBALL:
         default:
             p->texId = g_ion_exp_texmat_ids[0];
             break;
-        case 1:
+        case ION_SPARK_FLASH:
             p->texId = g_ion_exp2_texmat_ids[0];
             break;
         }
@@ -187,12 +193,12 @@ s32 ion_spark_actor_handler(ObjArg *obj, u16 msg, void *data) {
         actor_list_add(g_ObjListMisc[0], obj);
         return 1;
     }
-    case 2:
+    case MSG_DESTROY:
         break;
-    case 3:
+    case MSG_UPDATE:
         p->age += *(f32 *)data;
         switch (p->type) {
-        case 0:
+        case ION_SPARK_FIREBALL:
         default:
             p->frame += *(f32 *)data * 20.0f;
             p->size += p->growRate * *(f32 *)data;
@@ -207,7 +213,7 @@ s32 ion_spark_actor_handler(ObjArg *obj, u16 msg, void *data) {
                 }
             }
             break;
-        case 1:
+        case ION_SPARK_FLASH:
             p->frame = 2.0f * (p->age * 8.0f);
             p->alpha = 255.0f - 2.0f * (p->age * 255.0f);
             p->size += 2.0f * (p->growRate * *(f32 *)data);
@@ -221,16 +227,16 @@ s32 ion_spark_actor_handler(ObjArg *obj, u16 msg, void *data) {
             break;
         }
         break;
-    case 4: {
+    case MSG_DRAW: {
         RenderCtx *rc = (RenderCtx *)data;
         if (frustum_sphere_test(rc->cam, 0, &p->pos, 1.0f, 0)) {
             EffectVars *head;
             switch (p->type) {
-            case 0:
+            case ION_SPARK_FIREBALL:
             default:
                 p->texId = g_ion_exp_texmat_ids[(s32)p->frame % 6];
                 break;
-            case 1:
+            case ION_SPARK_FLASH:
                 p->texId = g_ion_exp2_texmat_ids[(s32)p->frame % 8];
                 break;
             }
@@ -259,7 +265,7 @@ s32 smoke_puff_actor_handler(ObjArg *arg0, u16 msg, void *arg2) {
     EffectVars *obj = arg0->data;
 
     switch (msg) {
-        case 1: {
+        case MSG_CREATE: {
             SpawnArg *sp = (SpawnArg *)arg2;
             f32 s;
             obj->flags = 0x300;
@@ -279,9 +285,9 @@ s32 smoke_puff_actor_handler(ObjArg *arg0, u16 msg, void *arg2) {
             actor_list_add(g_ObjListMisc.f, arg0);
             return 1;
         }
-        case 2:
+        case MSG_DESTROY:
             break;
-        case 3: {
+        case MSG_UPDATE: {
             f32 *dt = (f32 *)arg2;
             f32 da;
             obj->age += *dt;
@@ -297,7 +303,7 @@ s32 smoke_puff_actor_handler(ObjArg *arg0, u16 msg, void *arg2) {
             actor_destroy(arg0->selfId);
             return 1;
         }
-        case 4: {
+        case MSG_DRAW: {
             RenderCtx *d = (RenderCtx *)arg2;
             if (!frustum_sphere_test(d->cam, 0, &obj->pos, 1.0f, 0)) {
                 return 1;

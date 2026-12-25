@@ -162,6 +162,12 @@ typedef struct {
     u8 pad64;
     u8 f65;
 } ViParkHalCtx;
+typedef enum ViSlotClaimMode {
+    VI_CLAIM_WAIT_BLOCK = 0,
+    VI_CLAIM_TRY        = 1,
+    VI_CLAIM_WAIT_RETRY = 2
+} ViSlotClaimMode;
+
 typedef enum ViFbSlotState {
     VI_SLOT_FREE      = 0,
     VI_SLOT_DRAWING   = 1,
@@ -427,7 +433,7 @@ void ai_done_rsp_task_launch_loop(void) {
     while (1) {
         osRecvMesg(&ai_done_response_ring, &msg, 1);
         switch (msg->kind) {
-        case 1:
+        case RSP_SCHED_MSG_GFX_TASK:
             if (coldtbl_ptr.rsp_task_active == 0 && coldtbl_ptr.rsp_task2_pending == 0) {
                 g_rsp_active_gfx_task_ptr = msg->payload;
                 ai_done_rsp_flag = 1;
@@ -439,7 +445,7 @@ void ai_done_rsp_task_launch_loop(void) {
                 ai_done_rsp_last_msg_payload = msg->payload;
             }
             break;
-        case 2:
+        case RSP_SCHED_MSG_AUDIO_TASK:
             if (coldtbl_ptr.rsp_task2_pending == 0) {
                 coldtbl_ptr.rsp_task2_pending = 1;
                 if (coldtbl_ptr.rsp_task_active != 0) {
@@ -454,7 +460,7 @@ void ai_done_rsp_task_launch_loop(void) {
                 }
             }
             break;
-        case 0x81:
+        case RSP_SCHED_MSG_SP_DONE:
             if (ai_done_rsp_pending_task_ptr != 0) {
                 u32 res;
                 do {
@@ -850,13 +856,13 @@ void *vi_slot_claim_wait_value(u8 mode) {
             break;
         }
         switch (mode) {
-            case 0:
+            case VI_CLAIM_WAIT_BLOCK:
                 g_vi_reset_halt_flag = 1;
                 osRecvMesg(&l7_audio_cmd_worker_port, NULL, 1);
                 g_vi_reset_halt_flag = 0;
                 osYieldThread();
                 break;
-            case 2:
+            case VI_CLAIM_WAIT_RETRY:
                 if (!first) {
                     g_vi_reset_halt_flag = 0;
                     osYieldThread();

@@ -1,5 +1,22 @@
 /* Merged Pure-C TU: ovl0/fx/level_objects_3 (5 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_enums.h"
+
+enum ProbeDroidState {
+    PROBE_STATE_IDLE        = 0,
+    PROBE_STATE_WANDER      = 1,
+    PROBE_STATE_FALLING     = 2,
+    PROBE_STATE_DYING_TIMED = 3,
+    PROBE_STATE_EXPLODE     = 4,
+    PROBE_STATE_SPLASH      = 5
+};
+
+enum ProbeDeathVariant {
+    PROBE_DEATH_INSTANT_BLAST = 0,
+    PROBE_DEATH_TIMED_FALL    = 1,
+    PROBE_DEATH_DUST_FALL     = 2,
+    PROBE_DEATH_SMOKE_FALL    = 3
+};
 
 typedef struct {
     f32 x;
@@ -353,7 +370,7 @@ void ProbeDroid_UpdateMove(ProbeObj *arg0, f32 arg1) {
     f32 f;
 
     switch (arg0->state) {
-    case 1:
+    case PROBE_STATE_WANDER:
         diff.x = arg0->goal.x - arg0->pos.x;
         diff.y = arg0->goal.y - arg0->pos.y;
         diff.z = arg0->goal.z - arg0->pos.z;
@@ -392,7 +409,7 @@ void ProbeDroid_UpdateMove(ProbeObj *arg0, f32 arg1) {
             arg0->vel.z = 0.0f;
             arg0->timer = t;
         }
-    case 0:
+    case PROBE_STATE_IDLE:
         if (arg0->pulse_cur > 0.0f) {
             if (arg0->pulse > 0.5f) {
                 arg0->pulse_mul *= 0.98f;
@@ -413,8 +430,8 @@ void ProbeDroid_UpdateMove(ProbeObj *arg0, f32 arg1) {
             }
         }
         break;
-    case 2:
-    case 3:
+    case PROBE_STATE_FALLING:
+    case PROBE_STATE_DYING_TIMED:
         quat_from_unit_axis_angle(&q2, &arg0->spin_axis, arg0->spin_speed * arg1 * 5.0f);
         quat_rotate_vector(&q2, &arg0->fwd, &arg0->fwd);
         quat_rotate_vector(&q2, &arg0->up, &arg0->up);
@@ -464,7 +481,7 @@ s32 ProbeDroid_Handler(GameObj *obj, s16 msg, void *data) {
     ProbeVars *droid = obj->data;
 
     switch ((u16)msg) {
-    case 1: {
+    case MSG_CREATE: {
         ProbeActor *a = (ProbeActor *)data;
         const u8 *pathName;
         AreaActor *link;
@@ -522,7 +539,7 @@ s32 ProbeDroid_Handler(GameObj *obj, s16 msg, void *data) {
         Sfx_AttachCraftGlows(droid->glows, droid->inst);
         break;
     }
-    case 2:
+    case MSG_DESTROY:
         if (droid->hoverOn == 1) {
             _sndRemoveEmitter(droid->hover);
         }
@@ -534,11 +551,11 @@ s32 ProbeDroid_Handler(GameObj *obj, s16 msg, void *data) {
         actor_ai_destroy(&droid->ai);
         hob_inst_destroy(droid->inst);
         break;
-    case 3: {
+    case MSG_UPDATE: {
         f32 dt = *(f32 *)data;
         L3d_CheckZone(droid, dt, droid->actor->zones);
         switch (droid->state) {
-        case 0:
+        case PROBE_STATE_IDLE:
             droid->idleTime += dt;
             if (droid->idleTime >= droid->idleLimit) {
                 ProbeDroid_PickWanderTarget((ProbeWanderVars *)droid);
@@ -549,7 +566,7 @@ s32 ProbeDroid_Handler(GameObj *obj, s16 msg, void *data) {
                 ai_update_weapon(droid->ai, dt, 0, 0.0f);
             }
             break;
-        case 1:
+        case PROBE_STATE_WANDER:
             ProbeDroid_UpdateMove((ProbeObj *)droid, dt);
             droid->humTimer -= dt;
             if (droid->humTimer <= 0.0f) {
@@ -572,11 +589,11 @@ s32 ProbeDroid_Handler(GameObj *obj, s16 msg, void *data) {
                 ai_update_weapon(droid->ai, dt, 0, 0.0f);
             }
             break;
-        case 2:
-        case 3:
+        case PROBE_STATE_FALLING:
+        case PROBE_STATE_DYING_TIMED:
             ProbeDroid_UpdateMove((ProbeObj *)droid, dt);
             break;
-        case 4: {
+        case PROBE_STATE_EXPLODE: {
             if (droid->blast != 0) {
                 s32 i;
                 s32 pieces = (s16)(Rand_Next() % 3) + 2;
@@ -603,7 +620,7 @@ s32 ProbeDroid_Handler(GameObj *obj, s16 msg, void *data) {
             actor_destroy(obj->id);
             return 1;
         }
-        case 5: {
+        case PROBE_STATE_SPLASH: {
             s32 i;
             s32 pieces = (s16)(Rand_Next() % 3) + 3;
             for (i = 0; i < pieces; i++) {
@@ -642,7 +659,7 @@ s32 ProbeDroid_Handler(GameObj *obj, s16 msg, void *data) {
         }
         break;
     }
-    case 4: {
+    case MSG_DRAW: {
         DrawMsgArgs *args = (DrawMsgArgs *)data;
         Vec3f saved = droid->pos;
         droid->pos.y += (droid->bob - 0.5f) * -0.08f;
@@ -659,7 +676,7 @@ s32 ProbeDroid_Handler(GameObj *obj, s16 msg, void *data) {
         }
         break;
     }
-    case 6: {
+    case MSG_CONTACT: {
         ContactMsg *cm = (ContactMsg *)data;
         if (droid->state != 2 && cm->otherId != 0xFFFF) {
             Vec3f *of = Obj_GetFrame(cm->otherId);
@@ -709,7 +726,7 @@ s32 ProbeDroid_Handler(GameObj *obj, s16 msg, void *data) {
         cm->handled = 1;
         break;
     }
-    case 5: {
+    case MSG_HIT: {
         ObjHitMsg *hit = (ObjHitMsg *)data;
         if (ai_get_hp(droid->ai) > 0) {
             weapon_hit_fx_spawn(hit);
@@ -733,7 +750,7 @@ s32 ProbeDroid_Handler(GameObj *obj, s16 msg, void *data) {
                 }
                 if (hit->type != 0xC) {
                     switch (Rand_Next() & 3) {
-                    case 0: {
+                    case PROBE_DEATH_INSTANT_BLAST: {
                         Vec3f dir;
                         droid->state = 4;
                         droid->blast = Rand_Next() & 1;
@@ -741,7 +758,7 @@ s32 ProbeDroid_Handler(GameObj *obj, s16 msg, void *data) {
                         shockwave_spawn(1, &droid->pos, &dir, NULL, 0.1f, 0.5f, 0.1f, 1.0f);
                         break;
                     }
-                    case 1:
+                    case PROBE_DEATH_TIMED_FALL:
                         droid->state = 3;
                         droid->vel.x *= 1.5f;
                         droid->vel.y *= 1.5f;
@@ -750,13 +767,13 @@ s32 ProbeDroid_Handler(GameObj *obj, s16 msg, void *data) {
                         explosion_spawn(&droid->pos);
                         sndAddEmitter(0, &droid->pos, &droid->vel, 24.0f, 0.4f, 0, 0x23, 0x7D, 0x28);
                         break;
-                    case 2:
+                    case PROBE_DEATH_DUST_FALL:
                         droid->state = 2;
                         explosion_spawn(&droid->pos);
                         sndAddEmitter(0, &droid->pos, &droid->vel, 24.0f, 0.4f, 0, 0x23, 0x7D, 0x28);
                         dust_cloud_emitter_spawn(&droid->pos, obj->id, 1.5f, 0.7f, 1.2f, 1.0f);
                         break;
-                    case 3:
+                    case PROBE_DEATH_SMOKE_FALL:
                         droid->state = 2;
                         explosion_spawn(&droid->pos);
                         sndAddEmitter(0, &droid->pos, &droid->vel, 24.0f, 0.4f, 0, 0x23, 0x7D, 0x28);

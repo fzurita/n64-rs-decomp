@@ -1,5 +1,12 @@
 /* Merged Pure-C TU: ovl0/objects/tankdroid (6 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_enums.h"
+
+typedef enum TankState {
+    TANK_NEW    = 0,
+    TANK_MOVING = 1,
+    TANK_DYING  = 2
+} TankState;
 
 typedef struct {
     u8 pad0[0x6C];
@@ -526,7 +533,7 @@ s32 TankDroid_Handler(GameObj *arg0, u16 arg1, void *arg2) {
     TankDroidVars *tdroid = arg0->data;
 
     switch (arg1) {
-    case 1: {
+    case MSG_CREATE: {
         TankDroidActor *a = (TankDroidActor *)arg2;
         f32 inv;
         u8 *pathName;
@@ -577,7 +584,7 @@ s32 TankDroid_Handler(GameObj *arg0, u16 arg1, void *arg2) {
         }
         break;
     }
-    case 2:
+    case MSG_DESTROY:
         if (tdroid->turnSoundOn == 1) {
             tdroid->turnSoundOn = 0;
             _sndRemoveEmitter(&tdroid->turnSound);
@@ -590,13 +597,13 @@ s32 TankDroid_Handler(GameObj *arg0, u16 arg1, void *arg2) {
         actor_ai_destroy(&tdroid->ai);
         hob_inst_destroy(tdroid->inst);
         break;
-    case 3: {
+    case MSG_UPDATE: {
         f32 dt = *(f32 *)arg2;
         update_timers(tdroid, dt * 4.0f);
         switch (tdroid->state) {
-        case 0:
+        case TANK_NEW:
             tdroid->state = 1;
-        case 1:
+        case TANK_MOVING:
             L3d_CheckZone(tdroid, dt, tdroid->actor->zones);
             AiMove_Update(tdroid->ai, dt);
             if (ai_acquire_target(tdroid->ai, tdroid->actor->targetMode1, tdroid->actor->targetMode2, dt) != 0) {
@@ -605,7 +612,7 @@ s32 TankDroid_Handler(GameObj *arg0, u16 arg1, void *arg2) {
             TankDroid_UpdateMove(tdroid, dt);
             update_follow(tdroid, dt);
             break;
-        case 2: {
+        case TANK_DYING: {
             s32 count = (s16)(Rand_Next() % 2) + 3;
             s32 i;
             for (i = 0; i < count; i++) {
@@ -647,7 +654,7 @@ s32 TankDroid_Handler(GameObj *arg0, u16 arg1, void *arg2) {
         actor_ai_despawn_if_flagged(tdroid->ai);
         break;
     }
-    case 4: {
+    case MSG_DRAW: {
         Mat3x4 *nm;
         NodeInfo *info;
 
@@ -671,7 +678,7 @@ s32 TankDroid_Handler(GameObj *arg0, u16 arg1, void *arg2) {
         Model_Draw(*(s32 *)arg2, tdroid->inst, tdroid, tdroid->radius);
         break;
     }
-    case 5: {
+    case MSG_HIT: {
         HitMsg *hit = (HitMsg *)arg2;
         if (ai_get_hp(tdroid->ai) > 0) {
             weapon_hit_fx_spawn(hit);
@@ -708,17 +715,17 @@ s32 TankDroid_Handler(GameObj *arg0, u16 arg1, void *arg2) {
         }
         break;
     }
-    case 9: {
+    case MSG_NOTE: {
         NoteMsg *note = (NoteMsg *)arg2;
         switch (note->kind) {
-        case 1:
+        case NOTE_PATH_WAIT:
             ai_path_set_trail_params(tdroid->ai, note->f0, note->f9, note->fA, note->f8, note->f4);
             break;
-        case 2:
+        case NOTE_CLIP_SPEED:
             break;
-        case 3:
+        case NOTE_WALK:
             break;
-        case 8:
+        case NOTE_SIDE:
             if (ai_get_hp(tdroid->ai) > 0) {
                 actor_list_remove(tdroid->targetNode, arg0);
                 tdroid->targetNode = actor_list_add(g_ObjListIds[(note->f0 == 1) ? (0x2E / 2) : (0x2C / 2)], arg0);
@@ -738,7 +745,7 @@ s32 TankDroid_Handler(GameObj *arg0, u16 arg1, void *arg2) {
         }
         break;
     }
-    case 7:
+    case MSG_FORWARD_HIT:
         Ai_ForwardHit(arg0, arg2);
         break;
     default:

@@ -1,5 +1,6 @@
 /* Merged Pure-C TU: main/libultra/io/motor (3 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_enums.h"
 
 typedef struct {
     u8 lives;
@@ -186,7 +187,7 @@ void main_GameStateLoop(s32 *arg0) {
             }
 
             switch (g_GameState.status) {
-            case 1: {
+            case MISSION_RESULT_SUCCESS: {
                 u8 prevMax;
                 u8 lvl;
                 overlay_load_by_id(2);
@@ -215,7 +216,7 @@ void main_GameStateLoop(s32 *arg0) {
                 }
                 goto next_outer;
             }
-            case 2:
+            case MISSION_RESULT_RESTART:
                 g_FirstAttempt = 0;
                 if ((s8)(--g_GameState.lives) > 0) {
                     overlay_load_by_id(1);
@@ -223,23 +224,23 @@ void main_GameStateLoop(s32 *arg0) {
                     break;
                 }
                 goto game_over;
-            case 0:
+            case MISSION_RESULT_FAILED_RETRY:
                 if ((s8)(--g_GameState.lives) <= 0) {
                     goto game_over;
                 }
                 overlay_load_by_id(1);
                 Frontend_Run(&g_GameInfo, 3, 2);
                 goto next_outer;
-            case 3:
+            case MISSION_RESULT_GAME_OVER:
             game_over:
                 g_GameState.inProgress = 0;
-                g_GameState.status = 3;
+                g_GameState.status = MISSION_RESULT_GAME_OVER;
                 overlay_load_by_id(1);
                 Frontend_Run(&g_GameInfo, 3, 3);
                 g_GameState.f22 = 1;
                 goto next_outer;
-            case 4:
-            case 5:
+            case MISSION_RESULT_QUIT:
+            case MISSION_RESULT_QUIT_DEMO:
                 Demo_RestoreSettings();
                 g_GameState.inProgress = 0;
                 Demo_NextIndex();

@@ -1,5 +1,12 @@
 /* Merged Pure-C TU: ovl0/game/craft_thruster_fx (11 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_enums.h"
+
+enum ContrailState {
+    CONTRAIL_IDLE     = 0,
+    CONTRAIL_ACTIVE   = 1,
+    CONTRAIL_DISABLED = 2
+};
 
 typedef struct {
     f32 x;
@@ -119,15 +126,15 @@ void Trails_SetupGlow(CraftVars *cv) {
     u8 g;
 
     switch (cv->craftType) {
-    case 0:
+    case CRAFT_XWING:
         g_TrailGlowState.entries[0] = hob_inst_find_tag_by_name(cv->inst, "glw_a");
         g_TrailGlowState.entries[1] = hob_inst_find_tag_by_name(cv->inst, "glw_b");
         g_TrailGlowState.count = 2;
         break;
-    case 1:
-    case 2:
-    case 3:
-    case 7:
+    case CRAFT_YWING:
+    case CRAFT_AWING:
+    case CRAFT_VWING:
+    case CRAFT_T16:
         g_TrailGlowState.entries[0] = hob_inst_find_tag_by_name(cv->inst, "glw_a");
         g_TrailGlowState.count = 1;
         break;
@@ -312,7 +319,7 @@ void craft_contrail_update(u8 arg0, f32 arg1) {
     t = &g_CraftTrails[arg0];
     if (t->params->count != 0) {
         switch (t->state) {
-        case 0:
+        case CONTRAIL_IDLE:
             if (t->sfoilSet != 0) {
                 for (i = 0; i < t->params->count; i++) {
                     if ((t->params->defs[i].flags & 1) && (enabled || (t->params->defs[i].flags & 0xF0))) {
@@ -327,7 +334,7 @@ void craft_contrail_update(u8 arg0, f32 arg1) {
                 t->sfoil = t->sfoilSet;
             }
             break;
-        case 1:
+        case CONTRAIL_ACTIVE:
             if (t->sfoilTime != 0.0f) {
                 t->sfoilTime -= arg1;
                 if (t->sfoilTime <= 0.0f) {
@@ -347,26 +354,26 @@ void craft_contrail_update(u8 arg0, f32 arg1) {
                 t->state = 0;
             }
             break;
-        case 2:
+        case CONTRAIL_DISABLED:
             break;
         }
 
         if (enabled) {
             u8 boost;
             switch (t->cv->craftType) {
-            case 0:
+            case CRAFT_XWING:
                 boost = Craft_IsBoosting(0) == 0;
                 break;
-            case 2:
+            case CRAFT_AWING:
                 boost = t->cv->speed > 4.5f;
                 break;
-            case 3:
+            case CRAFT_VWING:
                 boost = t->cv->speed > 3.6000001f;
                 break;
-            case 7:
+            case CRAFT_T16:
                 boost = t->cv->speed > 3.8999999f;
                 break;
-            case 8:
+            case CRAFT_NABOO:
                 boost = t->cv->speed > 4.8f;
                 break;
             default:

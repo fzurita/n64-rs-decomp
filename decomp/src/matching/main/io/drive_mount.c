@@ -3,6 +3,12 @@
 #include "f5_main_types.h"
 #include "f5_main_ext_types.h"
 
+typedef enum GsysResJobKind {
+    RESJOB_LOAD     = 0,
+    RESJOB_UNLOAD   = 1,
+    RESJOB_GET_DATA = 2
+} GsysResJobKind;
+
 typedef struct {
     u8 raw[0x18];
 } GsysMsgQ;
@@ -399,14 +405,14 @@ s32 drive_task_ring_stage_by_kind(GsysResRequest *arg0) {
     g_drive_task_ring_slots[idx].req = arg0;
     g_drive_task_ring_slots[idx].active = 1;
     switch (arg0->hdr.bytes.kind) {
-    case 0:
-        g_drive_task_ring_slots[idx].kind = 0;
+    case RESJOB_LOAD:
+        g_drive_task_ring_slots[idx].kind = RESJOB_LOAD;
         break;
-    case 1:
-        g_drive_task_ring_slots[idx].kind = 1;
+    case RESJOB_UNLOAD:
+        g_drive_task_ring_slots[idx].kind = RESJOB_UNLOAD;
         break;
-    case 2:
-        g_drive_task_ring_slots[idx].kind = 2;
+    case RESJOB_GET_DATA:
+        g_drive_task_ring_slots[idx].kind = RESJOB_GET_DATA;
         g_drive_task_ring_slots[idx].flags = 0;
         g_drive_task_ring_slots[idx].dmaBuf = NULL;
         break;
@@ -648,17 +654,17 @@ void drive_task_ring_worker_loop(s32 *arg0) {
                 GsysResJob *slot = &g_drive_task_ring_slots[drive_worker_head_index];
                 if (slot->active == 1) {
                     switch (slot->kind) {
-                    case 0:
+                    case RESJOB_LOAD:
                         done = drive_handle_slot_allocate(&open_handle);
                         if ((u8)done == 1) {
                             slot->req->reply->result = open_handle;
                         }
                         break;
-                    case 1:
+                    case RESJOB_UNLOAD:
                         done = 1;
                         drive_handle_table[slot->req->body.close.handleIdx].active = 0;
                         break;
-                    case 2:
+                    case RESJOB_GET_DATA:
                         done = inst_rec_table_author_family(&read_status);
                         if ((u8)done == 1) {
                             heap_free(slot->dmaBuf);

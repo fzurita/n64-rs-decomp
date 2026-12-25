@@ -32,11 +32,17 @@ extern void osWritebackDCacheAll(void);
 extern void osInvalDCache(void *, s32);
 extern void overlay_dma_load(OvlLoad *);
 
+enum OverlayId {
+    OVERLAY_GAME     = 0,
+    OVERLAY_FRONTEND = 1,
+    OVERLAY_CUTSCENE = 2
+};
+
 void overlay_load_by_id(s32 ovl) {
     OvlLoad desc;
     if (ovl != g_current_overlay_id) {
         switch (ovl) {
-            case 0:
+            case OVERLAY_GAME:
                 desc.rom[0] = g_ovl0_rom_start;
                 desc.ram[0] = g_overlay_ram_start;
                 desc.size[0] = (u32)g_ovl0_segment_size;
@@ -44,7 +50,7 @@ void overlay_load_by_id(s32 ovl) {
                 desc.bss = g_ovl0_bss_start;
                 desc.bssSize = (u32)g_ovl0_bss_size;
                 break;
-            case 1:
+            case OVERLAY_FRONTEND:
                 desc.rom[0] = g_ovl1_rom_start;
                 desc.ram[0] = g_overlay_ram_start;
                 desc.size[0] = (u32)g_ovl1_segment_size;
@@ -52,7 +58,7 @@ void overlay_load_by_id(s32 ovl) {
                 desc.bss = g_ovl1_bss_start;
                 desc.bssSize = (u32)g_ovl1_bss_size;
                 break;
-            case 2:
+            case OVERLAY_CUTSCENE:
                 desc.rom[0] = g_ovl2_rom_start;
                 desc.ram[0] = g_overlay_ram_start;
                 desc.size[0] = (u32)g_ovl2_segment_size;

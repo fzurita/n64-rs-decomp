@@ -1,5 +1,6 @@
 /* Merged Pure-C TU: main/engine/game/shockwave_fx_4 (14 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_enums.h"
 
 typedef struct {
     u32 flags;
@@ -211,10 +212,10 @@ void Sfx_Init(void) {
         g_glowFreeCount = 0xFF;
     } else {
         switch (g_CurrentLevelId) {
-            case 0:
-            case 4:
-            case 9:
-            case 10:
+            case LEVEL_MOS_EISLEY:
+            case LEVEL_GERRARD_V:
+            case LEVEL_KESSEL_2:
+            case LEVEL_TALORAAN:
                 g_glowFreeCount = 0xAA;
                 break;
             default:

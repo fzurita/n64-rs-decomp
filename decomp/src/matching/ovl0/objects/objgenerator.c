@@ -1,4 +1,5 @@
 /* Object generator handler (ovl0/objects/objgenerator) */
+#include "rs_enums.h"
 typedef unsigned char u8;
 typedef signed char s8;
 typedef unsigned short u16;
@@ -91,7 +92,7 @@ s32 ObjGen_Handler(GameObj *obj, u16 msg, void *data) {
     ObjGenVars *gen = obj->data;
 
     switch (msg) {
-    case 1: {
+    case MSG_CREATE: {
         ObjGenActor *a = (ObjGenActor *)data;
         gen->l3dParam = a;
         gen->body.pos.x = a->pos.x;
@@ -105,13 +106,13 @@ s32 ObjGen_Handler(GameObj *obj, u16 msg, void *data) {
         gen->timer = 0.0f;
         break;
     }
-    case 2:
+    case MSG_DESTROY:
         gen->l3dParam->objId = 0xFFFF;
         if (gen->l3dParam->killed < gen->l3dParam->maxTotal || gen->l3dParam->maxTotal <= 0) {
             Map_AllocNode(gen->l3dParam, &gen->l3dParam->pos);
         }
         break;
-    case 3: {
+    case MSG_UPDATE: {
         f32 dt = *(f32 *)data;
         if (gen->l3dParam->validateFlag != 0) {
             if (g_ScriptFlags[gen->l3dParam->validateFlag - 1] == 0) {
@@ -142,15 +143,15 @@ s32 ObjGen_Handler(GameObj *obj, u16 msg, void *data) {
                 }
                 appear = Actor_Find(name);
                 switch (appear->category) {
-                case 3:
+                case ACTORCAT_PATH:
                     nm.appearObj = appear;
                     nm.appearPos = &appear->pos;
                     break;
-                case 7:
+                case ACTORCAT_SPHERE:
                     nm.appearObj = appear;
                     nm.appearPos = &appear->pos;
                     break;
-                case 6:
+                case ACTORCAT_BOX:
                     nm.appearObj = appear;
                     nm.appearPos = &appear->pos;
                     break;
@@ -182,7 +183,7 @@ s32 ObjGen_Handler(GameObj *obj, u16 msg, void *data) {
         }
         break;
     }
-    case 7:
+    case MSG_FORWARD_HIT:
         Ai_ForwardHit(obj, data);
         break;
     default:

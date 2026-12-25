@@ -1,5 +1,14 @@
 /* Merged Pure-C TU: ovl1/ui/ui_hangar_viewer (15 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_enums.h"
+
+typedef enum ScrollerState {
+    SCROLLER_INIT_LOGO   = 0,
+    SCROLLER_LOGO_RECEDE = 1,
+    SCROLLER_TEXT_CRAWL  = 2,
+    SCROLLER_PAN_PLANET  = 3,
+    SCROLLER_FLYBY       = 4
+} ScrollerState;
 
 typedef struct {
     f32 x;
@@ -397,13 +406,13 @@ void ui_hangar_viewer_run(u8 mode, u8 chapter) {
         g_ScrollerView.root = NULL;
         g_ScrollerView.bitmaps = LayerPool_BuildDrawList(g_ScrollerBufB);
         switch (state) {
-        case 0:
+        case SCROLLER_INIT_LOGO:
             cast_walk_rec_init_triple(&node.local, 0.6f, camY, 4.2f);
             sincos_rotate_buffer_scaled(&node.local, -72.0f);
             vec3_add_inplace(&node.local, 0.0f, -0.12f, 0.0f);
             LIST_PREPEND(g_ScrollerView.root, &node);
             state = 1;
-        case 1:
+        case SCROLLER_LOGO_RECEDE:
             planetZ += dt * 10.0f;
             if (planetZ > 140.0f) {
                 planetOn = 0;
@@ -416,7 +425,7 @@ void ui_hangar_viewer_run(u8 mode, u8 chapter) {
                 goto draw_crawl;
             }
             break;
-        case 2:
+        case SCROLLER_TEXT_CRAWL:
             camY -= (dt * speed) / 1.65f;
             if (timer > 82.5f) {
                 fogEnd += dt * 0.5f;
@@ -431,7 +440,7 @@ void ui_hangar_viewer_run(u8 mode, u8 chapter) {
             vec3_add_inplace(&node.local, 0.0f, -0.12f, 0.0f);
             LIST_PREPEND(g_ScrollerView.root, &node);
             break;
-        case 3: {
+        case SCROLLER_PAN_PLANET: {
             f32 y;
             phase3 += dt * 0.25f;
             if (phase3 > 1.0f) {
@@ -451,7 +460,7 @@ void ui_hangar_viewer_run(u8 mode, u8 chapter) {
             }
             break;
         }
-        case 4: {
+        case SCROLLER_FLYBY: {
             u8 n;
             tail += dt;
             if ((tail > 0.3f) && !sfxDone) {
@@ -1003,39 +1012,39 @@ void Scroller_LoadPlayerCraft(u8 arg0) {
     u8 i;
 
     switch (g_SelectedCraft) {
-    case 0:
+    case CRAFT_XWING:
         b = &k_str_scroller_pkg_xwing;
         a = &k_str_scroller_model_xwing;
         break;
-    case 1:
+    case CRAFT_YWING:
         b = "pl_crafts/ywing";
         a = "ywing";
         break;
-    case 2:
+    case CRAFT_AWING:
         b = &k_str_scroller_pkg_awing;
         a = &k_str_scroller_model_awing;
         break;
-    case 3:
+    case CRAFT_VWING:
         b = &k_str_scroller_pkg_vwing;
         a = &k_str_scroller_model_vwing;
         break;
-    case 4:
+    case CRAFT_SPEEDER:
         b = "pl_crafts/snowspeeder";
         a = "snowspeeder";
         break;
-    case 5:
+    case CRAFT_FALCON:
         b = "pl_crafts/falcon";
         a = "falcon";
         break;
-    case 6:
+    case CRAFT_TIE:
         b = "imp_stuff/tieinter";
         a = "tie_inter";
         break;
-    case 7:
+    case CRAFT_T16:
         b = "pl_crafts/t16";
         a = "t16";
         break;
-    case 8:
+    case CRAFT_NABOO:
         b = "pl_crafts/koelsch";
         a = "koelsch";
         break;

@@ -1,5 +1,35 @@
 /* Merged Pure-C TU: ovl0/objects/wingmen_2 (6 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_enums.h"
+
+typedef enum TieKind {
+    TIE_FIGHTER     = 0,
+    TIE_INTERCEPTOR = 1,
+    TIE_BOMBER      = 2,
+    TIE_DEFENDER    = 3,
+    TIE_TCC         = 4
+} TieKind;
+
+typedef enum TieState {
+    TIE_NEW      = 0,
+    TIE_FLYING   = 1,
+    TIE_FALLING  = 2,
+    TIE_ON_LAND  = 3,
+    TIE_IN_WATER = 4,
+    TIE_VANISH   = 5
+} TieState;
+
+typedef enum TieDeathMode {
+    TIE_DEATH_INSTANT = 0,
+    TIE_DEATH_TRAIL   = 1,
+    TIE_DEATH_ION     = 2
+} TieDeathMode;
+
+typedef enum TieTrailFx {
+    TIE_TRAIL_DUST   = 0,
+    TIE_TRAIL_DEBRIS = 1,
+    TIE_TRAIL_SMOKE  = 2
+} TieTrailFx;
 
 typedef struct {
     f32 x;
@@ -356,9 +386,9 @@ s32 Tie_AimGun(GameObj *arg0, s32 arg1) {
     msg.target_id = ai_get_target_id(sv->ai);
     msg.scriptVal = g_ScriptValue;
     switch (sv->kind) {
-    case 0:
-    case 2:
-    case 3:
+    case TIE_FIGHTER:
+    case TIE_BOMBER:
+    case TIE_DEFENDER:
         if (arg1 == 0) {
             ai_set_weapon_sub_delay(sv->ai, 1.0f / 30.0f, 0);
             hob_inst_get_hardpoint(sv->model, "a_b", 0, &m0, NULL, 0);
@@ -371,7 +401,7 @@ s32 Tie_AimGun(GameObj *arg0, s32 arg1) {
             sndAddEmitter(NULL, sv, &sv->vel, 10.0f, 0.4f, 0, 0xA, 0x6E, 0x3C);
         }
         break;
-    case 1:
+    case TIE_INTERCEPTOR:
         if (arg1 == 0) {
             ai_set_weapon_sub_delay(sv->ai, 1.0f / 6.0f, 0);
             hob_inst_get_hardpoint(sv->model, "a_b", 0, &m0, &tmp, 0);
@@ -387,7 +417,7 @@ s32 Tie_AimGun(GameObj *arg0, s32 arg1) {
             sndAddEmitter(NULL, sv, &sv->vel, 10.0f, 0.4f, 0, 0xA, 0x6E, 0x3C);
         }
         break;
-    case 4:
+    case TIE_TCC:
         if (arg1 == 0) {
             ai_set_weapon_sub_delay(sv->ai, 1.0f / 15.0f, 0);
             hob_inst_get_hardpoint(sv->model, "a_b", 0, &m0, NULL, 0);
@@ -512,7 +542,7 @@ void Tie_SpawnEffects(ShipObj *arg0, u16 arg1, u16 arg2, s32 arg3) {
         mode = 2;
     }
     switch (mode) {
-    case 0:
+    case TIE_DEATH_INSTANT:
         ion_spark_spawn(arg0, arg0->radius * 4.0f);
         fx_random_dir_toward_camera(NULL, &v, 0.0f, 0, 5, 1);
         shockwave_spawn(1, arg0, &v, NULL, 0.1f, 0.7f, 0.15f, 1.0f);
@@ -535,22 +565,22 @@ void Tie_SpawnEffects(ShipObj *arg0, u16 arg1, u16 arg2, s32 arg3) {
             }
         }
         break;
-    case 1:
+    case TIE_DEATH_TRAIL:
         arg0->state = 2;
         arg0->trailing = 1;
         switch ((s16)Rand_Next() % 3) {
-        case 0:
+        case TIE_TRAIL_DUST:
             dust_cloud_emitter_spawn(arg0, arg0->ai->obj_id, 2.0f, 0.7f, 1.2f, 1.5f);
             break;
-        case 1:
+        case TIE_TRAIL_DEBRIS:
             debris_trail_emitter_create(arg0->ai->obj_id, arg0, 0.6f, 20.0f, 3.0f);
             break;
-        case 2:
+        case TIE_TRAIL_SMOKE:
             smoke_trail_emitter_spawn(arg0, arg0->ai->obj_id, 1.0f, 0.5f, 0, 5.0f);
             break;
         }
         break;
-    case 2:
+    case TIE_DEATH_ION:
     default:
         arg0->state = 2;
         arg0->trailing = 1;
@@ -602,8 +632,8 @@ s32 AiMove_SetFlags(TieGameObj *arg0, u16 arg1, void *arg2) {
     } u1;
 
     switch (arg1) {
-    case 1:
-    case 8: {
+    case MSG_CREATE:
+    case MSG_CREATE_ALT: {
         TieActor *a = (TieActor *)arg2;
         SpawnAltParams *alt = (SpawnAltParams *)arg2;
         u8 *pathName;
@@ -616,23 +646,23 @@ s32 AiMove_SetFlags(TieGameObj *arg0, u16 arg1, void *arg2) {
             tie->actor = a;
         }
         switch (a->baseType) {
-        case 0x13:
+        case ACTORTYPE_TIE_BOMBER:
             variant = 2;
             tie->inst = hob_inst_create("tie_bomber");
             break;
-        case 0x12:
+        case ACTORTYPE_TIE_INTERCEPTOR:
             variant = 1;
             tie->inst = hob_inst_create("tie_inter");
             break;
-        case 0x29:
+        case ACTORTYPE_TIE_D:
             variant = 3;
             tie->inst = hob_inst_create("tie_d");
             break;
-        case 0x43:
+        case ACTORTYPE_CLOUD_CAR:
             variant = 4;
             tie->inst = hob_inst_create("v_tcc_hi");
             break;
-        case 0xC:
+        case ACTORTYPE_TIE_FIGHTER:
         default:
             variant = 0;
             tie->inst = hob_inst_create("tie_fighter");
@@ -695,19 +725,19 @@ s32 AiMove_SetFlags(TieGameObj *arg0, u16 arg1, void *arg2) {
             start_tie_sfx(tie, variant);
         }
         switch (tie->kind) {
-        case 1:
+        case TIE_INTERCEPTOR:
             tie->shadow = shadow_mesh_alloc(0.22f, 0.35f, 9);
             break;
-        case 2:
+        case TIE_BOMBER:
             tie->shadow = shadow_mesh_alloc(0.35f, 0.23f, 0xD);
             break;
-        case 3:
+        case TIE_DEFENDER:
             tie->shadow = shadow_mesh_alloc(0.22f, 0.35f, 9);
             break;
-        case 4:
+        case TIE_TCC:
             tie->shadow = NULL;
             break;
-        case 0:
+        case TIE_FIGHTER:
         default:
             tie->shadow = shadow_mesh_alloc(0.24f, 0.24f, 9);
             break;
@@ -720,7 +750,7 @@ s32 AiMove_SetFlags(TieGameObj *arg0, u16 arg1, void *arg2) {
         tie->radius = tie->inst->def->sphereScale * tie->actor->scale.x;
         break;
     }
-    case 2:
+    case MSG_DESTROY:
         Ai_OnDestroyed(tie->ai, ai_get_hp(tie->ai) <= 0, tie->actor, 0, tie->actor->destroyed);
         if (tie->engineOn != 0) {
             _sndRemoveEmitter(&tie->engine);
@@ -731,21 +761,21 @@ s32 AiMove_SetFlags(TieGameObj *arg0, u16 arg1, void *arg2) {
         actor_ai_destroy(&tie->ai);
         hob_inst_destroy(tie->inst);
         break;
-    case 3: {
+    case MSG_UPDATE: {
         f32 dt = *(f32 *)arg2;
         L3d_CheckZone(tie, dt, tie->actor->zones);
         switch (tie->state) {
-        case 0:
+        case TIE_NEW:
             tie->state = 1;
-        case 1:
+        case TIE_FLYING:
             AiMove_Update(tie->ai, dt);
             ai_acquire_target(tie->ai, tie->actor->targetMode, 6, dt);
             Tie_UpdateGuns(tie, dt);
             break;
-        case 2:
+        case TIE_FALLING:
             Tie_UpdateDying(tie, dt);
             break;
-        case 3: {
+        case TIE_ON_LAND: {
             if (tie->trailing != 0) {
                 s32 count = (s16)(Rand_Next() % 2) + 3;
                 s32 i;
@@ -771,10 +801,10 @@ s32 AiMove_SetFlags(TieGameObj *arg0, u16 arg1, void *arg2) {
             actor_destroy(arg0->id);
             return 1;
         }
-        case 5:
+        case TIE_VANISH:
             actor_destroy(arg0->id);
             return 1;
-        case 4: {
+        case TIE_IN_WATER: {
             s32 count = (s16)(Rand_Next() % 3) + 5;
             s32 i;
             for (i = 0; i < count; i++) {
@@ -815,10 +845,10 @@ s32 AiMove_SetFlags(TieGameObj *arg0, u16 arg1, void *arg2) {
         actor_ai_despawn_if_flagged(tie->ai);
         break;
     }
-    case 7:
+    case MSG_FORWARD_HIT:
         Ai_ForwardHit(arg0, arg2);
         return 1;
-    case 4: {
+    case MSG_DRAW: {
         DrawArg *args = (DrawArg *)arg2;
         if (tie->state == 2) {
             pose_to_mtx34_scaled(&tie->inst->mat, tie, tie->actor->scale.x);
@@ -838,7 +868,7 @@ s32 AiMove_SetFlags(TieGameObj *arg0, u16 arg1, void *arg2) {
         }
         break;
     }
-    case 6: {
+    case MSG_CONTACT: {
         u16 *who = (u16 *)arg2;
         if (*who != 0xFFFF) {
             Vec3f *other = Obj_GetFrame(*who);
@@ -856,7 +886,7 @@ s32 AiMove_SetFlags(TieGameObj *arg0, u16 arg1, void *arg2) {
         }
         break;
     }
-    case 5: {
+    case MSG_HIT: {
         HitMsg *hit = (HitMsg *)arg2;
         if (ai_get_hp(tie->ai) > 0) {
             weapon_hit_fx_spawn(hit);
@@ -888,10 +918,10 @@ s32 AiMove_SetFlags(TieGameObj *arg0, u16 arg1, void *arg2) {
         }
         break;
     }
-    case 9: {
+    case MSG_NOTE: {
         NoteMsg *note = (NoteMsg *)arg2;
         switch (note->kind) {
-        case 0:
+        case NOTE_USER:
             if (note->u.i == 0 && tie->kind == 2) {
                 tie->bombing = 1;
                 if (note->param3 == 0.0f) {
@@ -906,7 +936,7 @@ s32 AiMove_SetFlags(TieGameObj *arg0, u16 arg1, void *arg2) {
                 tie->bombValue = note->param5;
             }
             break;
-        case 6: {
+        case NOTE_RELAY_HIT: {
             u1.hit.sourceId = note->u.hit.sourceId;
             u1.hit.shooterId = 0xFFFF;
             u1.hit.type = 7;
@@ -915,7 +945,7 @@ s32 AiMove_SetFlags(TieGameObj *arg0, u16 arg1, void *arg2) {
             actor_send_msg(arg0->id, 5, &u1.hit);
             break;
         }
-        case 7: {
+        case NOTE_FOLLOW: {
             u8 *name = note->u.str;
             if (name[0] == '+') {
                 u16 flags = 0;
@@ -931,7 +961,7 @@ s32 AiMove_SetFlags(TieGameObj *arg0, u16 arg1, void *arg2) {
             }
             break;
         }
-        case 8:
+        case NOTE_SIDE:
             if (ai_get_hp(tie->ai) > 0) {
                 actor_list_remove(tie->targetNode, arg0);
                 tie->targetNode = actor_list_add(g_ObjListIds[(note->u.i == 1) ? (0x2E / 2) : (0x2C / 2)], arg0);

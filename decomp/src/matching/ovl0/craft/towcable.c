@@ -1,6 +1,20 @@
 /* Merged Pure-C TU: ovl0/rs3d/camera_core_2 (13 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
+typedef enum TowCableState {
+    TOWST_IDLE     = 0,
+    TOWST_ATTACH   = 1,
+    TOWST_PAYOUT   = 2,
+    TOWST_WRAPPED  = 3,
+    TOWST_RELEASED = 4
+} TowCableState;
+
+typedef enum TowWrapDir {
+    TOWWRAP_NONE = 0,
+    TOWWRAP_CW   = 1,
+    TOWWRAP_CCW  = 2
+} TowWrapDir;
+
 typedef struct {
     f32 f0;
     f32 f4;
@@ -171,7 +185,7 @@ void TowCable_Update(Vec3f *hook, LegFrame *legs, f32 dt) {
     u8 state = tc->state;
 
     switch (state) {
-    case 1:
+    case TOWST_ATTACH:
         if (tc->hasAnchor != 0) {
             tc->hasAnchor = 0;
         }
@@ -193,7 +207,7 @@ void TowCable_Update(Vec3f *hook, LegFrame *legs, f32 dt) {
         }
         return;
 
-    case 2:
+    case TOWST_PAYOUT:
         if (tc->hasAnchor != 0) {
             tc->hasAnchor = 0;
         }
@@ -222,7 +236,7 @@ void TowCable_Update(Vec3f *hook, LegFrame *legs, f32 dt) {
         }
         /* fall through */
 
-    case 3:
+    case TOWST_WRAPPED:
         if (legs == NULL) {
             return;
         }
@@ -260,7 +274,7 @@ void TowCable_Update(Vec3f *hook, LegFrame *legs, f32 dt) {
         released = 0;
         break;
 
-    case 4:
+    case TOWST_RELEASED:
         for (i = 0; i < tc->count; i++) {
             TowSegment *seg;
             idx = tc->head - i;
@@ -397,21 +411,21 @@ s32 TowCable_CheckWrap(Vec3f *pos, u8 *state, Corner *corners, f32 max_dist, u8 
     }
 
     switch (state[0]) {
-        case 0:
+        case TOWWRAP_NONE:
             i = (state[1] == 3) ? 0 : (state[1] + 1);
             if (best == i) {
                 state[1] = best;
-                state[0] = 1;
+                state[0] = TOWWRAP_CW;
                 return 1;
             }
             i = (state[1] == 0) ? 3 : (state[1] - 1);
             if (best == i) {
                 state[1] = best;
-                state[0] = 2;
+                state[0] = TOWWRAP_CCW;
                 return 1;
             }
             return 0;
-        case 1:
+        case TOWWRAP_CW:
             i = (state[1] == 3) ? 0 : (state[1] + 1);
             if (best == i) {
                 if (best == 0) {
@@ -421,7 +435,7 @@ s32 TowCable_CheckWrap(Vec3f *pos, u8 *state, Corner *corners, f32 max_dist, u8 
                 return 1;
             }
             return 0;
-        case 2:
+        case TOWWRAP_CCW:
             i = (state[1] == 0) ? 3 : (state[1] - 1);
             if (best == i) {
                 if (best == 3) {
