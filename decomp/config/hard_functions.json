@@ -49,16 +49,6 @@
       "best_dw": 49,
       "wip": "decomp/build/sub_hard_t2_m2la/still_hard/func_800475c0.c",
       "notes": "HARD T2 improved size=2488/2492, aligned_op_dw=94->49, exact -64 frame & 16B rodata (only s3=&craft.mtx GIV split; see sub_hard_t2_m2la/still_hard/func_800475c0.txt)"
-    },
-    {
-      "vaddr": "0x800523b4",
-      "name": "func_800523b4",
-      "size": 2096,
-      "section": ".main.text2",
-      "profile": "gcc281_o2_nofix4300_asn64",
-      "best_dw": 188,
-      "wip": "decomp/build/sub_hard_t2_m2la/still_hard/func_800523b4.c",
-      "notes": "HARD T2 improved size=2088/2096, aligned_dw=188, aligned_op_dw=23, exact -224 frame & 28B rodata (only s8 priority swap; see sub_hard_t2_m2la/still_hard/func_800523b4.txt)"
     }
   ],
   "handwritten_asm": [

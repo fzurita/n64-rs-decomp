@@ -4652,6 +4652,17 @@
    "rodata_seg": "main_data1"
   },
   {
+   "id": "main/text2/func_800523b4",
+   "src": "src/matching/main/text2/func_800523b4.c",
+   "profile": "gcc281_o2_nofix4300_asn64",
+   "section": ".main.text2",
+   "text_vma": "0x800523b4",
+   "text_size": 2096,
+   "rodata_vma": "0x80031f70",
+   "rodata_size": 28,
+   "rodata_seg": "main_data1"
+  },
+  {
    "id": "main/text2/func_80052be4",
    "src": "src/matching/main/text2/func_80052be4.c",
    "profile": "gcc281_o2_nofix4300_asn64",
