@@ -1,0 +1,889 @@
+/* Merged Pure-C TU: main/text2/objects/shield (6 TUs, profile=gcc281_o2_nofix4300_asn64) */
+#include "types.h"
+#include "f5_fpu_intrinsics.h"
+
+typedef struct {
+    s16 x, y, z, pad;
+} Vec3s;
+typedef struct {
+    u8 r, g, b, a;
+    f32 dr, dg, db, da;
+    f32 threshold;
+    s16 nx, ny, nz;
+    u16 pad_0x1e;
+    u16 flags;
+    u8 pad_0x22[0x1a];
+} LightInfo;
+typedef struct {
+    u8 pad_0x00[0x0c];
+    u32 flags;
+    u8 pad_0x10[4];
+    s32 numVerts;
+    u8 pad_0x18[0x0c];
+    Vec3s *normals;
+} MeshObj;
+typedef struct {
+    u32 **colorLists;
+    MeshObj *mesh;
+    LightInfo lights[4];
+} LightCtx;
+typedef struct { f32 m[4][3]; } Mat43;
+typedef struct { f32 x, y, z, pad; } Vec4;
+typedef struct {
+    u8 pad_0[16];
+    f32 f_0x0;
+    u8 pad_14[4];
+    s16 dir[3];
+    u8 pad_1e[2];
+    u16 active;
+    u8 pad_22[2];
+    f32 rx;
+    f32 ry;
+    f32 rz;
+    f32 t;
+    f32 dt;
+    f32 amp;
+} Light;
+typedef struct {
+    u8 pad_0[8];
+    Light lights[4];
+} LightSet;
+typedef struct {
+    f32 x, y, z;
+} Vec3;
+typedef struct {
+    f32 m[12];
+} Mat34;
+typedef struct {
+    Vec3 pos;
+    Vec3 fwd;
+    Vec3 up;
+} ObjFrame;
+typedef struct {
+    ObjFrame frame;
+    Vec3 vel;
+} ObjBody;
+typedef struct {
+    u8 color[4];
+    f32 delta[4];
+    f32 threshold;
+    s16 dir[3];
+    u16 pad_1E;
+    u16 flags;
+    u16 pad_22;
+    Vec3 spin;
+    f32 age;
+    f32 rate;
+    f32 fade;
+} ShieldRipple;
+typedef struct {
+    void *colors;
+    void *unk4;
+    ShieldRipple ripples[4];
+} ShieldFx;
+typedef struct {
+    u8 pad_0[0x34];
+    f32 radius;
+    u8 pad_38[0xC];
+    f32 sphereScale;
+    f32 radiusSq;
+    Vec3 center;
+    void *shapes;
+} ModelDef;
+typedef struct {
+    ModelDef *def;
+    u8 pad_4[0x8];
+    void *drawNext;
+    void *drawPrev;
+    u8 pad_14[0x14];
+    Mat34 local;
+} ModelInst;
+typedef struct {
+    u8 pad_0[0x6];
+    u16 objId;
+    u8 pad_8[0x8];
+    Vec3 pos;
+    u8 pad_1C[0xC];
+    Vec3 scale;
+    u8 pad_34[0x38];
+    s32 removeWhenFar;
+    u8 pad_70[0x4];
+    s32 counter;
+    s32 counterValue;
+    s32 flag;
+    s32 flagValue;
+} ShieldActor;
+typedef struct {
+    ModelInst *inst;
+    ShieldActor *actor;
+    ObjBody body;
+    ShieldFx fx;
+    f32 timer;
+    u8 pad_134[0x4];
+    f32 radius;
+    Vec3 scale;
+    u8 pad_148[0x32];
+    u16 farTicks;
+    u8 state;
+    u8 pad_17D[3];
+} ShieldVars;
+typedef struct {
+    u8 pad_0[0x4];
+    void *data;
+    ObjFrame *frame;
+    ModelInst *inst;
+    u8 pad_10[0x6];
+    u16 id;
+} GameObj;
+typedef struct {
+    u16 sourceId;
+    u16 pad_2;
+    u16 type;
+    u16 pad_6;
+    void *pos;
+} HitMsg;
+typedef struct {
+    void **view;
+} DrawMsg;
+typedef struct {
+    f32 x, y, z;
+} Vec3f;
+typedef struct {
+    f32 m[3][3];
+    Vec3f t;
+} Mtx;
+typedef struct {
+    Vec3f pos;
+    Vec3f fwd;
+    Vec3f up;
+} Frame;
+typedef struct {
+    Frame frame;
+    Vec3f vel;
+} ObjBody_u4;
+typedef struct {
+    u8 pad00[0x34];
+    f32 radius;
+    u8 pad38[0x0C];
+    f32 sphereScale;
+    u8 pad48[0x10];
+    void *shapes;
+} ModelDef_u4;
+typedef struct ModelNode ModelNode;
+struct ModelNode {
+    ModelNode *drawNext;
+    ModelNode *drawPrev;
+};
+typedef struct {
+    ModelDef_u4 *def;
+    u8 pad04[0x08];
+    ModelNode node;
+    u8 pad14[0x14];
+    Mtx local;
+} ModelInst_u4;
+typedef struct {
+    u8 color[4];
+    f32 delta[4];
+    f32 threshold;
+    s16 dir[3];
+    u16 pad1E;
+    u16 flags;
+    u16 pad22;
+    Vec3f spin;
+    f32 age;
+    f32 rate;
+    f32 fade;
+} ShieldRipple_u4;
+typedef struct {
+    void *fxData;
+    u32 pad04;
+    ShieldRipple_u4 ripples[4];
+    u32 padF8[2];
+} ShieldFx_u4;
+typedef struct {
+    ModelInst_u4 *inst;
+    u32 pad04;
+    ObjBody_u4 body;
+    ShieldFx_u4 fx;
+    f32 radius;
+    Vec3f scale;
+    Mtx attach;
+    u16 parent;
+    u16 pad17A;
+    s8 state;
+} ShieldVars_u4;
+typedef struct {
+    ObjBody_u4 body;
+    Vec3f scale;
+    u16 parent;
+    u16 pad3E;
+    char *model;
+} ShieldFxParams;
+typedef struct {
+    u32 f00;
+    ShieldVars_u4 *data;
+    Frame *frame;
+    ModelInst_u4 *inst;
+} GameObj_u4;
+typedef struct {
+    ModelNode *root;
+} HalView;
+typedef struct {
+    HalView *view;
+} DrawMsgArgs;
+typedef struct {
+    Vec3f pos;
+    Vec3f normal;
+} WorldHit;
+typedef struct {
+    u16 sourceId;
+    u16 pad02;
+    u16 type;
+    u16 pad06;
+    WorldHit *hit;
+} ObjHitMsg;
+
+extern f32 D_80093f80;
+extern s32 D_80093f84;
+extern s32 D_80093f88;
+extern s32 D_80128c30[];
+extern u8 D_80129470[];
+extern u16 D_8012a130[];
+
+extern void func_80018128(Mat43 *, f32);
+extern void func_80017f78(Mat43 *, f32);
+extern void func_80018014(Mat43 *, f32);
+extern f32 __sinf(f32);
+extern void func_8000227c(void *);
+extern s16 func_80003b60(void);
+extern void func_80036144(u16);
+extern void func_8003d9b0(void *, Vec3 *);
+extern s32 func_8003f0d0(Vec3 *);
+extern f64 fabs(f64);
+extern void func_80013c14(Mtx *, Mtx *, Mtx *);
+extern void func_80013e38(Mtx *, Vec3f *, Vec3f *);
+extern ObjBody_u4 *func_8003752c(u16);
+extern void func_80051484(Mtx *, Frame *, Vec3f *);
+extern void func_80051578(Frame *, Mtx *);
+extern void * func_800592ac();
+
+void func_8006f3c0(void *arg0, void *arg1) {
+    extern void * func_800020c0();
+
+    void **var_t0;
+    u32 var_t1;
+    s32 var_a3;
+    s32 var_a0;
+    u16 *var_a2;
+    void *temp_s0;
+    void *temp_s1;
+    void *var_a0_2;
+    void *var_a1;
+
+    temp_s0 = (*(s32 **)((s8 *)((*(s32 **)((s8 *)(arg1) + (0x1C)))) + (8)));
+    (*(s32 **)((s8 *)(arg0) + (4))) = temp_s0;
+    temp_s1 = (*(s32 **)((s8 *)((*(s32 **)((s8 *)((*(s32 **)((s8 *)(arg1) + (0x1C)))) + (8)))) + (0x20)));
+    var_t0 = func_800020c0(((*(u32 *)((s8 *)(temp_s0) + (0x14))) + ((*(s32 *)((s8 *)(temp_s1) + (0xC))) * 4)) * 4, 0);
+    (*(s32 ***)(arg0)) = var_t0;
+    var_t1 = 0;
+    if ((*(u32 *)((s8 *)(temp_s0) + (0x14))) != 0) {
+        do {
+            var_a3 = (*(s32 *)((s8 *)(temp_s1) + (0xC)));
+            var_a1 = (*(s32 **)((s8 *)(temp_s1) + (8)));
+            if (var_a3 > 0) {
+                do {
+                    if (((*(s32 *)(var_a1)) & 0x18) == 0x18) {
+                        var_a0 = 0;
+                        var_a2 = (unsigned char *)(var_a1) + ((u32) ((*(s32 *)((s8 *)(var_a1) + (4))) & 0xFC0000) >> 0x10);
+                        do {
+                            if (*var_a2 == var_t1) {
+                                *var_t0 = (unsigned char *)(((unsigned char *)(var_a1) + ((u32) ((*(s32 *)((s8 *)(var_a1) + (4))) & 0x3F000) >> 0xA))) + (var_a0 * 4);
+                                var_t0 += 1;
+                            }
+                            var_a0 += 1;
+                            var_a2 += 1;
+                        } while (var_a0 < 4);
+                    }
+                    var_a3 -= 1;
+                    var_a1 += (u32) ((*(s32 *)((s8 *)(var_a1) + (4))) & 0x3F000000) >> 0x16;
+                } while (var_a3 > 0);
+            }
+            *var_t0++ = NULL;
+            var_t1 += 1;
+        } while (var_t1 < (u32) (*(u32 *)((s8 *)(temp_s0) + (0x14))));
+    }
+    var_a3 = 3;
+    var_a0_2 = (unsigned char *)(arg0) + 0xB4;
+    do {
+        (*(s16 *)((s8 *)(var_a0_2) + (0x28))) = 0;
+        var_a3 -= 1;
+        var_a0_2 -= 0x3C;
+    } while (var_a3 >= 0);
+    (*(s32 *)((s8 *)(temp_s0) + (0xC))) = (s32) ((*(s32 *)((s8 *)(temp_s0) + (0xC))) | 0x09010008);
+}
+
+void func_8006f518(LightCtx *ctx) {
+    MeshObj *mesh = ctx->mesh;
+    u32 **lists = ctx->colorLists;
+    s32 count = mesh->numVerts;
+    Vec3s *norm = mesh->normals;
+
+    while (count > 0) {
+        f32 r, g, b, a;
+        s32 i;
+        u32 rgba;
+
+        r = g = b = a = 0.0f;
+
+        {
+            LightInfo *l;
+            for (i = 0, l = ctx->lights; i < 4; l++, i++) {
+            f32 dot;
+
+            if (l->flags == 0) {
+                continue;
+            }
+            if (l->flags & 2) {
+                s32 nx = norm->x;
+                s32 nz = norm->z;
+                dot = sqrtf((f32)(nx * nx + nz * nz));
+                if (dot > 0.0f) {
+                    dot = (f32)(l->nx * nx + l->nz * nz) * 256.0f / dot;
+                }
+            } else if (l->flags & 4) {
+                s32 dy = (norm->y < l->ny) ? (l->ny - norm->y) : (norm->y - l->ny);
+                dot = (256.0f - (f32)dy) * 256.0f;
+            } else {
+                dot = (f32)(l->nx * norm->x + l->ny * norm->y + l->nz * norm->z);
+            }
+
+            dot -= l->threshold;
+            if (dot <= 0.0f) {
+                continue;
+            }
+            {
+                dot /= (65536.0f - l->threshold);
+                { s32 da = (s32)l ^ 1; s32 db = (s32)ctx ^ 2; da ^= db; db ^= da; }
+                r += (f32)l->r + l->dr * dot;
+                g += (f32)l->g + l->dg * dot;
+                b += (f32)l->b + l->db * dot;
+                a += (f32)l->a + l->da * dot;
+            }
+            }
+        }
+
+        r = (r < 0.0f) ? 0.0f : ((r > 255.0f) ? 255.0f : r);
+        g = (g < 0.0f) ? 0.0f : ((g > 255.0f) ? 255.0f : g);
+        b = (b < 0.0f) ? 0.0f : ((b > 255.0f) ? 255.0f : b);
+        a = (a < 0.0f) ? 0.0f : ((a > 255.0f) ? 255.0f : a);
+
+        rgba = ((s32)r << 24) | ((s32)g << 16) | ((s32)b << 8) | (s32)a;
+        while (*lists != NULL) {
+            **lists = rgba;
+            lists++;
+        }
+        count--;
+        norm++;
+        lists++;
+    }
+
+    ctx->mesh->flags |= 0x20;
+    ctx->mesh->flags &= ~0x180;
+}
+
+void func_8006f880(LightSet *arg0, f32 arg1) {
+    extern void func_80013ef4(Mat43 *, Vec4 *, Vec4 *);
+
+    Mat43 m;
+    Vec4 in_v;
+    Vec4 out_v;
+    s32 i;
+    Light *l = arg0->lights;
+
+    for (i = 0; i < 4; l++, i++) {
+        if (l->active != 0) {
+            l->t += l->dt * arg1;
+            if (l->t < 1.0f) {
+                f32 norm;
+
+                func_80018128(&m, l->rx * arg1);
+                if (l->ry != 0.0f) {
+                    func_80017f78(&m, l->ry * arg1);
+                }
+                if (l->rz != 0.0f) {
+                    func_80018014(&m, l->rz * arg1);
+                }
+                in_v.x = (f32)l->dir[0];
+                in_v.y = (f32)l->dir[1];
+                in_v.z = (f32)l->dir[2];
+                func_80013ef4(&m, &in_v, &out_v);
+                norm = sqrtf(out_v.x * out_v.x + out_v.y * out_v.y + out_v.z * out_v.z) * (1.0f / 256.0f);
+                if (norm > 0.0f) {
+                    l->dir[0] = (s16)(out_v.x / norm);
+                    l->dir[1] = (s16)(out_v.y / norm);
+                    l->dir[2] = (s16)(out_v.z / norm);
+                }
+                l->f_0x0 = l->amp * __sinf(l->t * 3.1415927f);
+            } else {
+                l->active = 0;
+            }
+        }
+    }
+}
+
+static __inline__ ShieldRipple *Shield_FxFindFree(ShieldFx *fx) {
+    s32 k;
+    for (k = 0; k < 4; k++) {
+        if (fx->ripples[k].flags == 0) {
+            return &fx->ripples[k];
+        }
+    }
+    return NULL;
+}
+
+static __inline__ void Shield_FxStartRipple(ShieldRipple *rip, u8 *colors, s32 count) {
+    extern void func_800181b4(Mat34 *, f32);
+
+    Mat34 m;
+    func_800181b4(&m, (f32)func_80003b60());
+    colors += (func_80003b60() % count) * 8;
+    rip->dir[0] = (s16)(s32)(m.m[0] * 256.0f);
+    rip->dir[0] = (s16)(s32)(m.m[3] * 256.0f);
+    rip->dir[0] = (s16)(s32)(m.m[6] * 256.0f);
+    rip->color[0] = colors[0];
+    rip->color[1] = colors[1];
+    rip->color[2] = colors[2];
+    rip->color[3] = 0;
+    rip->delta[0] = (f32)(colors[4] - colors[0]);
+    rip->delta[1] = (f32)(colors[5] - colors[1]);
+    rip->delta[2] = (f32)(colors[6] - colors[2]);
+    rip->delta[3] = 255.0f;
+    rip->threshold = 0.0f;
+    rip->flags = 1;
+    rip->spin.x = 0.0f;
+    rip->spin.y = 0.0f;
+    rip->spin.z = 0.0f;
+    rip->age = 0.0f;
+    rip->rate = 1.0f;
+    rip->fade = 128.0f;
+}
+
+s32 func_8006fa48(GameObj *obj, u16 msg, void *data) {
+    extern void *func_800020c0(s32, s32);
+    extern void func_80013ef4(Mat34 *, void *, Vec3 *);
+    extern void func_8001700c(Mat34 *, Mat34 *);
+    extern f32 func_800188d0(Vec3 *);
+    extern void func_80035a54(u16, GameObj *);
+    extern ModelInst *func_8004e714(char *);
+    extern void func_8004f000(ModelInst *);
+    extern s32 func_80050c70(void *, ModelInst *, ObjFrame *, f32);
+    extern void func_800513b0(Mat34 *, ObjFrame *, f32);
+    extern void func_80058c38(void *, f32, f32, void *);
+    extern void func_800864bc(s32, Vec3 *, Vec3 *, f32, f32, s32, s32, s32, s32);
+    extern u8 *D_8012b510;
+
+    ShieldVars *shield = (ShieldVars *)obj->data;
+    ShieldActor *a;
+    ShieldRipple *rip;
+    s32 i;
+
+    switch (msg) {
+    case 1: {
+        a = (ShieldActor *)data;
+        shield = (ShieldVars *)func_800020c0(sizeof(ShieldVars), 0);
+        obj->data = shield;
+        obj->frame = &shield->body.frame;
+        shield->actor = a;
+        shield->body.frame.pos.x = a->pos.x;
+        shield->body.frame.pos.y = a->pos.y;
+        shield->body.frame.pos.z = a->pos.z;
+        shield->body.frame.up.x = 0.0f;
+        shield->body.frame.up.y = 1.0f;
+        shield->body.frame.up.z = 0.0f;
+        shield->body.frame.fwd.x = 0.0f;
+        shield->body.frame.fwd.y = 0.0f;
+        shield->body.frame.fwd.z = 1.0f;
+        shield->body.vel.x = shield->body.vel.y = shield->body.vel.z = 0.0f;
+        shield->farTicks = 0;
+        shield->state = 0;
+        shield->inst = func_8004e714("shield");
+        obj->inst = shield->inst;
+        func_8006f3c0(&shield->fx, shield->inst);
+        shield->inst->def->shapes = NULL;
+        shield->inst->def->radiusSq = 1.0f;
+        shield->inst->def->center.x = shield->inst->def->center.y = shield->inst->def->center.z = 0.0f;
+        rip = Shield_FxFindFree(&shield->fx);
+        Shield_FxStartRipple(rip, D_8012b510 + 0x18, 1);
+        rip->threshold = 40000.0f;
+        rip->dir[0] = 0x100;
+        rip->dir[2] = 0;
+        rip->dir[1] = 0;
+        rip->spin.z = 180.0f;
+        rip->spin.x = rip->spin.y = 0.0f;
+        rip->flags |= 4;
+        rip->rate = 0.0f;
+        rip->age = 0.5f;
+        shield->timer = 0.0f;
+        shield->scale.x = (1.0f / shield->inst->def->radius) * a->scale.x;
+        shield->radius = shield->inst->def->sphereScale * shield->actor->scale.x;
+        func_800513b0(&shield->inst->local, &shield->body.frame, shield->scale.x);
+        func_80035a54(D_8012a130[6], obj);
+        func_80035a54(D_8012a130[14], obj);
+        break;
+    }
+    case 2:
+        func_8000227c(shield->fx.colors);
+        shield->actor->objId = 0xFFFF;
+        if (shield->state == 0) {
+            func_8003d9b0(shield->actor, &shield->actor->pos);
+        }
+        func_8004f000(shield->inst);
+        break;
+    case 3: {
+        f32 dt = *(f32 *)data;
+        u8 state = shield->state;
+        if (state == 0) {
+            if (shield->actor->removeWhenFar != 0) {
+                if (func_8003f0d0(&shield->body.frame.pos) != 0) {
+                    shield->farTicks = 0;
+                } else {
+                    shield->farTicks++;
+                    if ((s16)shield->farTicks > 0x14) {
+                        func_80036144(obj->id);
+                        return 1;
+                    }
+                }
+            }
+            a = shield->actor;
+            if (a->flag != 0 && D_80129470[a->flag - 1] == a->flagValue) {
+                shield->state = 1;
+            }
+            if (a->counter != 0 && D_80128c30[a->counter - 1] >= a->counterValue) {
+                shield->state = 1;
+            }
+            shield->timer -= dt;
+            if (shield->timer < 0.0f) {
+                rip = Shield_FxFindFree(&shield->fx);
+                if (rip != NULL) {
+                    Shield_FxStartRipple(rip, D_8012b510, 3);
+                    rip->threshold = 40000.0f;
+                    rip->spin.y = (f32)(0xB4 - (func_80003b60() % 0x168));
+                    if (fabs((f64)rip->spin.y) < 90.0) {
+                        rip->spin.y += (rip->spin.y < 0.0f) ? -90.0f : 90.0f;
+                    }
+                    rip->flags |= 2;
+                    shield->timer = (f32)(func_80003b60() & 0xFF) / 255.0f + 1.0f;
+                }
+            }
+        } else if (state == 1) {
+            for (i = 0; i < 4; i++) {
+                if (shield->fx.ripples[i].flags != 0 && shield->fx.ripples[i].rate == 0.0f) {
+                    shield->fx.ripples[i].rate = 1.0f;
+                }
+            }
+            rip = Shield_FxFindFree(&shield->fx);
+            if (rip != NULL) {
+                Shield_FxStartRipple(rip, D_8012b510 + 0x18, 1);
+                rip->dir[2] = 0;
+                rip->dir[0] = 0;
+                rip->dir[1] = -256;
+                rip->fade = 255.0f;
+                rip->flags |= 4;
+                rip->threshold = 50000.0f;
+                rip->age = 0.5f;
+                rip->rate = 0.0f;
+                shield->timer = 1.0f;
+                shield->state = 2;
+            }
+        } else if (state == 2) {
+            for (i = 0; i < 4; i++) {
+                if (shield->fx.ripples[i].flags != 0 && shield->fx.ripples[i].dir[1] == -256) {
+                    shield->fx.ripples[i].threshold = shield->timer * 50000.0f;
+                    break;
+                }
+            }
+            shield->timer -= dt;
+            if (shield->timer < -1.0f) {
+                shield->fx.ripples[i].rate = 0.5f;
+                shield->state = 3;
+            }
+        } else {
+            for (i = 0; i < 4 && shield->fx.ripples[i].flags == 0; i++) {
+            }
+            if (i >= 4) {
+                func_80036144(obj->id);
+                return 1;
+            }
+        }
+        func_8006f880(&shield->fx, dt);
+        break;
+    }
+    case 4: {
+        DrawMsg *draw = (DrawMsg *)data;
+        if (func_80050c70(draw->view, shield->inst, &shield->body.frame, shield->radius) != 0) {
+            void *root;
+            func_8006f518(&shield->fx);
+            do {
+                shield->inst->drawNext = (root = *draw->view);
+            } while (0);
+            if (root != NULL) {
+                *(void **)((u8 *)shield->inst->drawNext + 4) = &shield->inst->drawNext;
+            }
+            shield->inst->drawPrev = NULL;
+            *draw->view = &shield->inst->drawNext;
+        }
+        break;
+    }
+    case 5: {
+        HitMsg *hit = (HitMsg *)data;
+        if (hit->type != 7 && hit->pos != NULL) {
+            void *color;
+            i = 0xC;
+            switch (hit->type) {
+            case 0:
+            case 1:
+            case 3:
+            case 5:
+            case 6:
+                color = &D_80093f84;
+                break;
+            case 2:
+            case 4:
+                color = &D_80093f88;
+                i = 0xE;
+                break;
+            default:
+                color = NULL;
+                break;
+            }
+            func_80058c38(hit->pos, 0.2f, 1.4f, color);
+            func_800864bc(0, &shield->body.frame.pos, &shield->body.vel, 16.0f, 0.8f, 0, 0xB, 0x7F, 0x50);
+            if (shield->state == 0) {
+                rip = Shield_FxFindFree(&shield->fx);
+                if (rip != NULL) {
+                    Mat34 inv;
+                    Vec3 dir;
+                    func_8001700c(&inv, &shield->inst->local);
+                    func_80013ef4(&inv, (u8 *)hit->pos + 0xC, &dir);
+                    func_800188d0(&dir);
+                    Shield_FxStartRipple(rip, D_8012b510 + i * 4, 1);
+                    rip->threshold = D_80093f80;
+                    rip->dir[0] = (s16)(s32)(dir.x * -256.0f);
+                    rip->dir[1] = (s16)(s32)(dir.y * -256.0f);
+                    rip->dir[2] = (s16)(s32)(dir.z * -256.0f);
+                }
+            }
+        }
+        if (hit->sourceId != 0xFFFF) {
+            func_80036144(hit->sourceId);
+        }
+        break;
+    }
+    }
+    return 1;
+}
+
+static inline ShieldRipple_u4 *find_free_ripple(ShieldFx_u4 *fx) {
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        if (fx->ripples[i].flags == 0) {
+            return &fx->ripples[i];
+        }
+    }
+    return NULL;
+}
+
+static inline void start_ripple(ShieldRipple_u4 *rip, u8 *colors, s32 count) {
+    extern void func_800181b4(Mtx *, f32);
+
+    Mtx m;
+    func_800181b4(&m, (f32)func_80003b60());
+    colors += (func_80003b60() % count) * 8;
+    rip->dir[0] = (s16)(s32)(m.m[0][0] * 256.0f);
+    rip->dir[0] = (s16)(s32)(m.m[1][0] * 256.0f);
+    rip->dir[0] = (s16)(s32)(m.m[2][0] * 256.0f);
+    rip->color[0] = colors[0];
+    rip->color[1] = colors[1];
+    rip->color[2] = colors[2];
+    rip->color[3] = 0;
+    rip->delta[0] = (f32)(colors[4] - colors[0]);
+    rip->delta[1] = (f32)(colors[5] - colors[1]);
+    rip->delta[2] = (f32)(colors[6] - colors[2]);
+    rip->delta[3] = 255.0f;
+    rip->threshold = 0.0f;
+    rip->flags = 1;
+    rip->spin.x = 0.0f;
+    rip->spin.y = 0.0f;
+    rip->spin.z = 0.0f;
+    rip->age = 0.0f;
+    rip->rate = 1.0f;
+    rip->fade = 128.0f;
+}
+
+s32 func_8007076c(GameObj_u4 *obj, u16 msg, void *data) {
+    extern void *func_800020c0(s32, s32);
+    extern void func_80013ef4(Mtx *, Vec3f *, Vec3f *);
+    extern void func_8001700c(Mtx *, Mtx *);
+    extern f32 func_800188d0(Vec3f *);
+    extern void func_80035a54(u16, GameObj_u4 *);
+    extern ModelInst_u4 *func_8004e714(char *);
+    extern void func_8004f000(ModelInst_u4 *);
+    extern s32 func_80050c70(HalView *, ModelInst_u4 *, Frame *, f32);
+    extern void func_800513b0(Mtx *, Frame *, f32);
+    extern void func_80058c38(WorldHit *, f32, f32, void *);
+    extern void func_800864bc(void *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
+    extern u8 *D_8012b510;
+
+    ShieldVars_u4 *shield = obj->data;
+
+    switch (msg) {
+    case 1: {
+        ShieldFxParams *d = (ShieldFxParams *)data;
+        ObjBody_u4 *parent;
+        Mtx pm, pinv;
+        Vec3f rel;
+        ObjBody_u4 local;
+        f32 inv;
+        f32 big;
+
+        shield = (ShieldVars_u4 *)func_800020c0(0x180, 0);
+        obj->data = shield;
+        obj->frame = &shield->body.frame;
+        shield->body = d->body;
+        shield->state = 0;
+        shield->inst = func_8004e714(d->model);
+        obj->inst = shield->inst;
+        func_8006f3c0(&shield->fx, shield->inst);
+        shield->inst->def->shapes = NULL;
+        inv = 1.0f / shield->inst->def->radius;
+        shield->scale.x = inv * d->scale.x;
+        shield->scale.y = inv * d->scale.y;
+        {
+            f32 sz = inv * d->scale.z;
+            shield->scale.z = sz;
+            big = shield->scale.x;
+            if (big < shield->scale.y) {
+                big = shield->scale.y;
+            }
+            if (big < sz) {
+                big = sz;
+            }
+            if ((((u32)shield) << 1) & 1U) { f32 a = shield->scale.x; f32 b = shield->scale.y; sz = a + a; shield->scale.x = sz + b; }
+            shield->radius = shield->inst->def->sphereScale * big;
+        }
+        func_80035a54(D_8012a130[6], obj);
+        func_80035a54(D_8012a130[14], obj);
+        shield->parent = d->parent;
+        parent = func_8003752c(d->parent);
+        func_800513b0(&pm, &parent->frame, 1.0f);
+        pm.t.x = pm.t.y = pm.t.z = 0.0f;
+        func_8001700c(&pinv, &pm);
+        rel.x = shield->body.frame.pos.x - parent->frame.pos.x;
+        rel.y = shield->body.frame.pos.y - parent->frame.pos.y;
+        rel.z = shield->body.frame.pos.z - parent->frame.pos.z;
+        func_80013e38(&pinv, &rel, &local.frame.pos);
+        func_80013e38(&pinv, &shield->body.frame.fwd, &local.frame.fwd);
+        func_80013e38(&pinv, &shield->body.frame.up, &local.frame.up);
+        func_800513b0(&shield->attach, &local.frame, 1.0f);
+        break;
+    }
+    case 2:
+        func_8000227c(shield->fx.fxData);
+        func_8004f000(shield->inst);
+        break;
+    case 3: {
+        f32 dt = *(f32 *)data;
+        ObjBody_u4 *parent = func_8003752c(shield->parent);
+        Mtx pm, world;
+
+        func_800513b0(&pm, &parent->frame, 1.0f);
+        func_80013c14(&pm, &shield->attach, &world);
+        func_80051578(&shield->body.frame, &world);
+        shield->body.vel = parent->vel;
+        func_8006f880(&shield->fx, dt);
+        break;
+    }
+    case 4: {
+        DrawMsgArgs *args = (DrawMsgArgs *)data;
+        s32 i;
+
+        for (i = 0; i < 4; i++) {
+            if (shield->fx.ripples[i].flags != 0) {
+                break;
+            }
+        }
+        if (i < 4) {
+            if (func_80050c70(args->view, shield->inst, &shield->body.frame, shield->radius) != 0) {
+                func_80051484(&shield->inst->local, &shield->body.frame, &shield->scale);
+                func_8006f518(&shield->fx);
+                {
+                    ModelInst_u4 *inst = shield->inst;
+                    if ((((u32)shield) << 1) & 1U) { shield->state = 1; }
+                    if ((inst->node.drawNext = args->view->root) != NULL) {
+                        shield->inst->node.drawNext->drawPrev = &shield->inst->node;
+                    }
+                }
+                shield->inst->node.drawPrev = NULL;
+                args->view->root = &shield->inst->node;
+            }
+        }
+        break;
+    }
+    case 5: {
+        ObjHitMsg *hit = (ObjHitMsg *)data;
+        if (hit->type != 7) {
+            s32 palIdx = 0xC;
+            if (hit->hit != NULL) {
+                void *color;
+                ShieldRipple_u4 *rip;
+
+                switch (hit->type) {
+                case 0:
+                case 1:
+                case 3:
+                case 5:
+                case 6:
+                    color = &D_80093f84;
+                    break;
+                case 2:
+                case 4:
+                    color = &D_80093f88;
+                    palIdx = 0xE;
+                    break;
+                default:
+                    color = NULL;
+                    break;
+                }
+                func_80058c38(hit->hit, 0.2f, 1.4f, color);
+                func_800864bc(NULL, &shield->body.frame.pos, &shield->body.vel, 16.0f, 0.8f, 0, 0xB, 0x7F, 0x50);
+                rip = find_free_ripple(&shield->fx);
+                if (rip != NULL) {
+                    Mtx inv;
+                    Vec3f dir;
+                    func_8001700c(&inv, &shield->inst->local);
+                    func_80013ef4(&inv, &hit->hit->normal, &dir);
+                    func_800188d0(&dir);
+                    start_ripple(rip, D_8012b510 + palIdx * 4, 1);
+                    rip->threshold = D_80093f80;
+                    rip->dir[0] = (s16)(s32)(dir.x * -256.0f);
+                    rip->dir[1] = (s16)(s32)(dir.y * -256.0f);
+                    rip->dir[2] = (s16)(s32)(dir.z * -256.0f);
+                }
+            }
+        }
+        if (hit->sourceId != 0xFFFF) {
+            func_80036144(hit->sourceId);
+        }
+        break;
+    }
+    default:
+        break;
+    }
+    return 1;
+}
+
+void func_80070dbc(void) {
+    extern s32 D_8012b510;
+
+    D_8012b510 = func_800592ac("shield_PAL");
+}
