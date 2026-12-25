@@ -363,6 +363,10 @@ extern f32 level_config_get_sky_y_off(void);
 extern f32 level_config_get_sky_y_div(void);
 
 extern float fabsf(float);
+extern void *heap_alloc(u32, u16);
+extern s32 node_pending_pair_clear(void *);
+extern void vec3_add_inplace(void *, f32, f32, f32);
+extern f32 hal_VecNormalize(Vec3f *);
 
 static inline void InitMesh(HalMesh *m, void *polys, s32 n) {
     m->prev = NULL;
@@ -372,9 +376,6 @@ static inline void InitMesh(HalMesh *m, void *polys, s32 n) {
 }
 
 void Sky_LoadClouds(SkyVars *arg0) {
-    extern void *heap_alloc(s32, s32);
-    extern void node_pending_pair_clear(HalObject *);
-
     CloudVars *cv = heap_alloc(sizeof(CloudVars), 0);
     s32 i;
     s32 l;
@@ -467,9 +468,6 @@ void Sky_LoadClouds(SkyVars *arg0) {
 }
 
 void Sky_DrawClouds(CloudDrawNode **arg0, void *arg1, SkyCloudDrawVars *arg2, ObjFrame *arg3, Vec3f *arg4) {
-    extern void vec3_add_inplace(Matrix *, f32, f32, f32);
-    extern f32 hal_VecNormalize(Vec3f *);
-
     CloudDrawVars *cv = arg2->clouds;
     HalShape *shapes = cv->shapes;
     s32 used = 0;
@@ -593,9 +591,6 @@ void Sky_DrawClouds(CloudDrawNode **arg0, void *arg1, SkyCloudDrawVars *arg2, Ob
 }
 
 void sky_dome_build_octants(SkyOctantVars *arg0) {
-    extern void *heap_alloc(u32, s32);
-    extern void node_pending_pair_clear(SkyOctantObj *);
-
     u16 *pie_faces[16];
     u16 count[16];
     SkyVert mid;
@@ -790,9 +785,6 @@ static inline s32 s_max(s32 a, s32 b) {
 #include "f5_fpu_intrinsics.h"
 
 void Sky_AddClearRects(DrawMsgArgs *arg0, SkyClearVars *arg1, SkyFwdFrame *arg2) {
-    extern void vec3_add_inplace(SkyClearMtx *, f32, f32, f32);
-    extern f32 hal_VecNormalize(Vec3f *);
-
     Vec3f dir;
     Vec3f world;
     Vec3f v;
@@ -964,8 +956,6 @@ void Sky_AddClearRects(DrawMsgArgs *arg0, SkyClearVars *arg1, SkyFwdFrame *arg2)
 }
 
 static __inline__ void setup_sun(Vec3f *out, f32 div, f32 rx, f32 ry, f32 rz) {
-    extern void hal_VecNormalize(Vec3f *);
-
     Vec3f dir;
     Matrix mtx;
     dir.x = -world_hmap.lightInfo->dir.x;
@@ -983,9 +973,6 @@ static __inline__ void setup_sun(Vec3f *out, f32 div, f32 rx, f32 ry, f32 rz) {
 }
 
 s32 sky_weather_actor_handler(GameObj *arg0, u16 arg1, void *arg2) {
-    extern void *heap_alloc(s32, s32);
-    extern void vec3_add_inplace(Matrix *, f32, f32, f32);
-
     SkyActorVars *sv = arg0->data;
     s32 i;
     switch (arg1) {

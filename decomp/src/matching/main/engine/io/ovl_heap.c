@@ -5,9 +5,9 @@ extern u8 g_ovl2_bss_end[];
 extern u8 g_ovl1_bss_end[];
 extern u8 g_main_bss_start[];
 
-void ovl_heap_region_enable(u8 arg0) {
-    extern void heap_role_region_build_from_base_size(void *, s32);
+extern s32 heap_role_region_build_from_base_size(void *, s32);
 
+void ovl_heap_region_enable(u8 arg0) {
     u8 *var_v1 = NULL;
     s32 var_a1 = 0;
     if (arg0 == 2) {
@@ -21,7 +21,5 @@ void ovl_heap_region_enable(u8 arg0) {
 }
 
 void ovl_heap_region_disable(void) {
-    extern s32 heap_role_region_build_from_base_size();
-
     heap_role_region_build_from_base_size(0, 0);
 }

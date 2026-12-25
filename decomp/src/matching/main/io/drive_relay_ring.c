@@ -31,6 +31,7 @@ extern volatile s32 async_ring_worker_busy_b;
 extern s32 secondary_task_handle_w;
 extern s32 secondary_task_bootstrap_msgq_buf;
 extern s32 drive_max_chunk_w;
+extern DriveRelayEntry drive_relay_entry_entries[256];
 
 extern s32 drive_sync_wait_result(s32);
 extern void engine_task_yield(s32);
@@ -42,15 +43,14 @@ extern s32 engine_task_alloc();
 extern s32 engine_task_start();
 extern s32 osCreateMesgQueue();
 extern s32 drive_handle_position_compute();
+extern s32 drive_completion_release(s32, s32, void *, s32);
 
 void drive_result_relay_ring_daemon(void) {
-    extern DmaReq drive_relay_entry_entries[];
-
     while (1) {
         drive_sync_wait_result(secondary_task_handle_w);
         async_ring_worker_busy_b = 1;
         while (g_drive_relay_ring_head_idx != g_drive_relay_ring_tail_idx) {
-            DmaReq *req = &drive_relay_entry_entries[g_drive_relay_ring_head_idx];
+            DmaReq *req = (DmaReq *)&drive_relay_entry_entries[g_drive_relay_ring_head_idx];
             g_drive_relay_ring_head_idx = (g_drive_relay_ring_head_idx + 1) % 256;
             if (req->type == 0) {
                 osPiStartDma(&drive_result_relay_ring_ptr_value, 1, 0, req->src, req->dst, req->len, &drive_result_relay_ring_msgq);
@@ -68,9 +68,6 @@ void drive_result_relay_ring_daemon(void) {
 }
 
 s32 src_item_ring_enqueue_batch(SrcItem *items, s32 count, void *tail_mq) {
-    extern s32 drive_completion_release(s32, s32, void *, s32);
-    extern DriveRelayEntry drive_relay_entry_entries[256];
-
     u8 msg[0x18];
     s32 i;
     s32 used;
@@ -128,8 +125,6 @@ s32 secondary_task_bootstrap(void)
 }
 
 s32 drive_dma_completion_release_cycle(void) {
-    extern s32 drive_completion_release();
-
     s32 sp10[6];
 
     if (g_drive_relay_ring_head_idx != g_drive_relay_ring_tail_idx) {

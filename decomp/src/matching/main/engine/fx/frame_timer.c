@@ -27,12 +27,11 @@ extern f32 math_scalar_util(f32);
 extern void rot_matrix_angle_fill_b(HalMatrix *, f32);
 extern f32 hal_VecNormalize(Vec3f *);
 extern void hal_MtxMul(Mat43 *, Mat43 *, Mat43 *);
+extern f64 fabs(f64);
+extern void hal_SplineEval(void *, f32, void *);
+extern void hal_MtxTransformPoint(void *, void *, void *);
 
 void Camera_SplineLookAtEx(void *spline, Vec3f *offset, Vec3f *outPos, Vec3f *angles, f32 smooth, f32 unused, f32 t) {
-    extern f64 fabs(f64);
-    extern void hal_SplineEval(void *, f32, Vec3f *);
-    extern void hal_MtxTransformPoint(HalMatrix *, Vec3f *, Vec3f *);
-
     Vec3f p0;
     Vec3f p1;
     Vec3f dir;
@@ -91,9 +90,6 @@ void Camera_SplineLookAtEx(void *spline, Vec3f *offset, Vec3f *outPos, Vec3f *an
 }
 
 u32 Frustum_TestBox(FrustumView *view, Mat43 *mtx, Vec3 *minPt, Vec3 *maxPt, u8 skipDepth) {
-    extern void hal_MtxTransformPoint(Mat43 *, Vec3 *, Vec3 *);
-    extern double fabs(double);
-
     Vec3 corners[8];
     Vec3 proj;
     Mat43 mv;
@@ -150,9 +146,7 @@ u32 Frustum_TestBox(FrustumView *view, Mat43 *mtx, Vec3 *minPt, Vec3 *maxPt, u8 
 }
 
 void Spline_EvalOffset(s32 arg0, void *arg1, void *arg2) {
-    extern void hal_SplineEval(s32, s32, void *);
-
-    hal_SplineEval(arg0, 0, arg2);
+    hal_SplineEval((void *)arg0, 0.0f, arg2);
     (*(f32 *)(arg2)) = (f32) ((*(f32 *)(arg2)) + (*(f32 *)(arg1)));
     (*(f32 *)((s8 *)(arg2) + (4))) = (f32) ((*(f32 *)((s8 *)(arg2) + (4))) + (*(f32 *)((s8 *)(arg1) + (4))));
     (*(f32 *)((s8 *)(arg2) + (8))) = (f32) ((*(f32 *)((s8 *)(arg2) + (8))) + (*(f32 *)((s8 *)(arg1) + (8))));

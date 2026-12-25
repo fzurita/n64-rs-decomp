@@ -47,6 +47,7 @@ typedef struct MidiSetupRS {
 
 extern u8 g_musyx_snd_active;
 extern s16 cast_walk_depth_counter;
+extern GroupRS *cast_owner_record_ptr_tbl[128];
 
 extern void dataInsertMacro(u16 id, void *macro);
 extern void *hwTransAddr(void *);
@@ -146,8 +147,6 @@ static __inline__ void InsertLayers(u16 *ids, void *pool) {
 }
 
 u8 sndPushGroup(void *proj, u16 groupId, void *samp, SdirEntryRS *sdir, void *pool) {
-    extern GroupRS *cast_owner_record_ptr_tbl[128];
-
     GroupRS *g;
     if (g_musyx_snd_active != 0 && cast_walk_depth_counter < 0x80) {
         g = (GroupRS *)proj;
@@ -209,8 +208,6 @@ static __inline__ void RemoveLayers(u16 *ids) {
 }
 
 u8 sndPopGroup(void) {
-    extern GroupRS *cast_owner_record_ptr_tbl[128];
-
     GroupRS *g;
     if (g_musyx_snd_active != 0 && cast_walk_depth_counter != 0) {
         g = cast_owner_record_ptr_tbl[--cast_walk_depth_counter];
@@ -232,8 +229,6 @@ s32 sndCheckGroup(void) {
 }
 
 u32 sndSeqPlay(u16 sgid, u16 sid, void *arrfile, void *para) {
-    extern SongGroupRS *cast_owner_record_ptr_tbl[16];
-
     s32 i;
     SongGroupRS *g;
     void *norm;
@@ -247,7 +242,7 @@ u32 sndSeqPlay(u16 sgid, u16 sid, void *arrfile, void *para) {
                 continue;
             }
             if (cast_owner_record_ptr_tbl[i]->type == 0) {
-                g = cast_owner_record_ptr_tbl[i];
+                g = (SongGroupRS *)cast_owner_record_ptr_tbl[i];
                 norm = (u8 *)g + (g->normpageOff + 8);
                 drum = (u8 *)g + (g->drumpageOff + 8);
                 midiSetup = (MidiSetupRS *)((u8 *)g + (g->midiSetupOff + 8));
@@ -274,8 +269,6 @@ void dataInitStack(void) {
 }
 
 u32 seqPlaySong(u16 sgid, u16 sid, void *arrfile, void *para, u8 irq_call) {
-    extern SongGroupRS *cast_owner_record_ptr_tbl[16];
-
     s32 i;
     SongGroupRS *g;
     void *norm;
@@ -289,7 +282,7 @@ u32 seqPlaySong(u16 sgid, u16 sid, void *arrfile, void *para, u8 irq_call) {
                 continue;
             }
             if (cast_owner_record_ptr_tbl[i]->type == 0) {
-                g = cast_owner_record_ptr_tbl[i];
+                g = (SongGroupRS *)cast_owner_record_ptr_tbl[i];
                 norm = (u8 *)g + (g->normpageOff + 8);
                 drum = (u8 *)g + (g->drumpageOff + 8);
                 midiSetup = (MidiSetupRS *)((u8 *)g + (g->midiSetupOff + 8));

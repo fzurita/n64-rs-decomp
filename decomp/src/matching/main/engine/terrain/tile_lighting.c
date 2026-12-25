@@ -124,13 +124,15 @@ extern u16 g_MapNodeFree;
 extern Color4 (*g_DynColorBuf)[25];
 extern s32 g_DynColorFree;
 extern u16 g_ObjListLights;
+extern CachedTile *cached_tiles_pool;
+extern WorldMap world_hmap;
+extern MapNode *map_nodes_pool;
 
 extern void actor_list_add(u16, GameObj *);
 extern void actor_destroy(u16);
+extern Color4 *Water_TileLevel(CachedTile *);
 
 s32 TileNorm_Reclaim(void) {
-    extern CachedTile *cached_tiles_pool;
-
     CachedTile *cur = &cached_tiles_pool[cached_tiles_pool[3].next];
 
     while (g_CnormFreeCount < 10) {
@@ -454,8 +456,6 @@ void TileNorm_Rest(CachedTile *arg0, WorldMap *arg1) {
 }
 
 void TileLight_BakeVertex(Color4 *arg0, Vec3f *arg1, TileLight **arg2, f32 arg3, f32 arg4, f32 arg5) {
-    extern WorldMap world_hmap;
-
     f32 r;
     f32 g;
     f32 b;
@@ -551,9 +551,6 @@ void TileLight_BakeVertex(Color4 *arg0, Vec3f *arg1, TileLight **arg2, f32 arg3,
 }
 
 void TileLight_Bake(CachedTile *arg0) {
-    extern WorldMap world_hmap;
-    extern MapNode *map_nodes_pool;
-
     void *lights[10];
     u16 idx;
     s32 count = 0;
@@ -629,9 +626,6 @@ void TileLight_Bake(CachedTile *arg0) {
 }
 
 s32 TileLight_AddToMap(TileLight *arg0, s32 arg1) {
-    extern WorldMap world_hmap;
-    extern MapNode *map_nodes_pool;
-
     f32 r;
     f32 rSq;
     f32 hScale;
@@ -828,11 +822,6 @@ void TileLight_AddLights(u8 *arg0, Vec3f *arg1, TileLight **arg2, u8 *arg3, f32 
 }
 
 void TileLight_UpdateTile(CachedTile *arg0) {
-    extern Color4 *Water_TileLevel(CachedTile *);
-    extern WorldMap world_hmap;
-    extern MapNode *map_nodes_pool;
-    extern CachedTile *cached_tiles_pool;
-
     void *lights[10];
     Color4 *baseColors;
     Color4 *dstColors;
@@ -962,9 +951,6 @@ void TileLight_UpdateTile(CachedTile *arg0) {
 }
 
 void DLight_AddToMap(TileLight *arg0, u16 *arg1) {
-    extern WorldMap world_hmap;
-    extern MapNode *map_nodes_pool;
-
     f32 hScale = world_hmap.heightScale * 0.00390625f * 0.5f;
     f32 r = arg0->radius;
     f32 cz = arg0->pos.z;
@@ -1095,9 +1081,6 @@ void DLight_AddToMap(TileLight *arg0, u16 *arg1) {
 }
 
 s32 DLight_Handler(GameObj *arg0, u32 arg1, void *arg2) {
-    extern WorldMap world_hmap;
-    extern MapNode *map_nodes_pool;
-
     LightVars *vars = arg0->vars;
     u16 msg = (u16)arg1;
     s32 i;
@@ -1232,10 +1215,6 @@ s32 DLight_Handler(GameObj *arg0, u32 arg1, void *arg2) {
 }
 
 void TileLight_UpdateCopy(CachedTile *arg0) {
-    extern Color4 *Water_TileLevel(CachedTile *);
-    extern WorldMap world_hmap;
-    extern CachedTile *cached_tiles_pool;
-
     if (arg0->flags & 0x40) {
         arg0->colorPtr = Water_TileLevel(arg0);
     } else {

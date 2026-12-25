@@ -13,15 +13,14 @@ extern void Script_WinMission(void);
 extern s32 Script_AddEvent();
 extern s32 Script_SetVar70406c(f32);
 extern void Script_QueueBoxSong();
+extern void Script_Say(s32);
+extern void Script_SayDelayed(s32, f32);
 void Mission_ConstructionYards_OnDepot1Destroyed(void);
 void Mission_ConstructionYards_OnDepot2Destroyed(void);
 void Mission_ConstructionYards_OnWalkersDestroyed(void);
 void Mission_ConstructionYards_OnMusicReset(void);
 
 s32 Mission_ConstructionYards_Update(void) {
-    extern void Script_Say(s32);
-    extern void Script_SayDelayed(s32, f32);
-
     if (Script_GetCounter(0x22) == 1) {
         Script_FailMission();
         Script_Say(0x65);
@@ -93,21 +92,15 @@ s32 Mission_ConstructionYards_End(void) {
 }
 
 void Mission_ConstructionYards_OnDepot1Destroyed(void) {
-    extern f32 Script_SayDelayed(s32, f32);
-
     Script_SayDelayed(0x63, 1.0f);
     Script_SayDelayed(0x101, 1.600000023841858f);
 }
 
 void Mission_ConstructionYards_OnDepot2Destroyed(void) {
-    extern void Script_Say();
-
     Script_Say(0x150);
 }
 
 void Mission_ConstructionYards_OnWalkersDestroyed(void) {
-    extern void Script_Say();
-
     Script_Say(0x296);
 }
 

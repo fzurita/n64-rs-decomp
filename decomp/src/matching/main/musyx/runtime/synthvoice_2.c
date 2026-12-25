@@ -24,6 +24,9 @@ extern u8 cast_walk_enable_latch;
 
 extern void voiceResetLastStarted();
 extern void hwOff(s32 vid);
+extern u8 hwIsActive(u32 v);
+extern void hwBreak(u32 v);
+extern void voiceFree(SYNTH_VOICE *svoice);
 void vidRemoveVoiceReferences(SYNTH_VOICE *svoice);
 u32 vidMakeNew(SYNTH_VOICE *svoice);
 void voiceRemovePriority(SYNTH_VOICE *svoice);
@@ -72,8 +75,6 @@ void synthKillAllVoices(u8 musiconly);
 #pragma pack()
 #pragma pack(push, 4)
 #pragma pack(pop)
-extern u8 hwIsActive(u32 v);
-extern void hwBreak(u32 v);
 
 void vidInit() {
   int i;
@@ -219,8 +220,6 @@ static __inline__ u32 _vidGetInternalId_n64_u1(u32 vid) {
 }
 
 static __inline__ void _voiceKill_n64_u1(u32 vi) {
-    extern void voiceFree(u8 *svoice);
-
   SYNTH_VOICE *sv = &synthVoice[vi];
   if (F5_PTR(MSTEP, sv->addr) != NULL) {
     vidRemoveVoiceReferences(sv);
@@ -242,8 +241,6 @@ u32 vidGetInternalId(u32 vid) {
 }
 
 void voiceUnblock(u32 voice) {
-    extern void voiceFree(SYNTH_VOICE *svoice);
-
     if (voice != INVALID_HANDLE_U32) {
         if (hwIsActive(voice)) {
             hwBreak(voice);

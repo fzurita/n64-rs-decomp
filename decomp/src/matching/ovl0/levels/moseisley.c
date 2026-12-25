@@ -22,14 +22,15 @@ extern s32 Script_GetActorHealth(const char *);
 extern void Script_PlayJingle(s32);
 extern s32 Script_SetCounter();
 extern s32 Script_SetByte7041de();
+extern s32 Script_SetFlag(s32, u8);
+extern s32 Script_GetCounter(s32);
+extern void Script_SetObjectiveBit(s32, s32);
+extern f32 Script_SetTimer(s32, f32);
+extern void Script_SayDelayed(s32, f32);
 void Mission_MosEisley_OnProbesClearedCue(void);
 void Mission_MosEisley_OnAllTargetsCleared(void);
 
 s32 Mission_MosEisley_Init(void) {
-    extern s32 Script_SetFlag();
-    extern s32 Script_SetObjectiveBit();
-    extern f32 Script_SetTimer();
-
     g_moseisley_intro_started = 0;
     g_moseisley_intro_cue_said = 0;
     g_moseisley_objectives_shown = 0;
@@ -44,7 +45,7 @@ s32 Mission_MosEisley_Init(void) {
     Script_AddEvent(&Mission_MosEisley_OnProbesClearedCue, 0, 0, 0x14, 1);
     Script_SetVar70406c(7.5f);
     Script_SetFlag(0x3C, 1);
-    Script_SetTimer(2, 0);
+    Script_SetTimer(2, 0.0f);
     Script_SetObjectiveBit(1, 1);
     Script_SetObjectiveBit(1, 2);
     Script_SetObjectiveBit(1, 3);
@@ -53,12 +54,6 @@ s32 Mission_MosEisley_Init(void) {
 }
 
 s32 Mission_MosEisley_Update(void) {
-    extern s32 Script_SetFlag(s32, s32);
-    extern s32 Script_GetCounter(s32);
-    extern void Script_SetObjectiveBit(s32, s32);
-    extern f32 Script_SetTimer(s32, f32);
-    extern void Script_SayDelayed(s32, f32);
-
     if (Script_GetCounter(2) >= 3) {
         Script_FailMission();
         Script_SayDelayed(0x229, 0.3f);
@@ -167,8 +162,6 @@ s32 Mission_MosEisley_Update(void) {
 }
 
 void Mission_MosEisley_OnProbesClearedCue(void) {
-    extern s32 Script_SayDelayed(s32, f32);
-
     Script_SayDelayed(0x26E, 0.3f);
     Script_SayDelayed(0x148, 0.3f);
     Script_SayDelayed(0x270, 0.3f);
@@ -183,8 +176,6 @@ s32 Mission_MosEisley_Start(void) {
 }
 
 s32 Mission_MosEisley_End(void) {
-    extern s32 Script_GetCounter();
-
     s32 temp_s0;
 
     temp_s0 = Script_GetCounter(2);

@@ -44,11 +44,23 @@ typedef struct {
     u8 pad31[0x87];
 } WaterQuad;
 typedef struct {
-    u8 pad0[68];
+    u8 r, g, b, a;
+} ColorRGBA;
+typedef struct {
+    u8 pad0[0xA];
+    u16 items[5];
+    u16 flags;
+    u16 pad16;
+    s16 tx;
+    s16 tz;
+    u16 pad1C;
+    u16 mapNode;
+    u8 pad20[0x10];
+    s8 patchFlag;
+    u8 pad31[0x13];
     s8 *heights;
-    u8 pad48[15];
-    u8 baked03;
-    u8 pad58[96];
+    u8 pad48[0xC];
+    ColorRGBA data[25];
 } CachedTile;
 typedef struct {
     u8 pad0[0xA];
@@ -61,9 +73,6 @@ typedef struct {
     u8 *heights;
     u8 pad48[0xB8 - 0x48];
 } WaterTileDraw;
-typedef struct {
-    u8 r, g, b, a;
-} ColorRGBA;
 typedef struct {
     u8 pad0[0x14];
     u16 flags;
@@ -84,7 +93,7 @@ typedef struct {
 } AnimHdr;
 typedef struct {
     AnimHdr *hdr;
-    s16 off;
+    u16 off;
     u16 count;
     u16 code;
     u16 padA;
@@ -123,6 +132,14 @@ extern u16 g_WaterMapTiles[];
 extern f32 g_WaterSines[8];
 extern s32 g_WaterBufMax;
 extern s32 g_TexAnimCount;
+extern WorldMap g_WaterMap;
+extern WorldMap world_hmap;
+extern u8 *hmap_buffer_t[2];
+extern CachedTile g_WaterTemplates[4];
+extern TileRec g_WaterRecs[2][4];
+extern s32 g_WaterSampleLevel;
+extern AnimTrack g_TexAnims[16];
+extern u8 g_TexAnimOrder[16];
 
 extern void *heap_alloc(s32, s32);
 extern void c_memcpy(void *, void *, s32);
@@ -134,14 +151,7 @@ extern void TileNorm_Rest(CachedTile *, WorldMap *);
 extern void TileLight_Bake(CachedTile *);
 extern s32 level_config_get_flag(s32);
 
-extern WorldMap g_WaterMap;
-
 void Water_Init(WorldMap *arg0, s32 arg1) {
-    extern void *hmap_buffer_t[2];
-    extern WaterQuad g_WaterTemplates[4];
-    extern TileRec g_WaterRecs[];
-    extern s32 g_WaterSampleLevel;
-
     WaterObj *water;
     TileRec *tile;
     s32 i;
@@ -193,18 +203,18 @@ void Water_Init(WorldMap *arg0, s32 arg1) {
             g_WaterMap.grid = g_WaterMapTiles;
             g_WaterMap.height = 4;
             g_WaterMap.width = 4;
-            g_WaterMap.tiles = g_WaterRecs;
+            g_WaterMap.tiles = g_WaterRecs[0];
             g_WaterMap.f8 = 0;
 
             for (i = 0; i < 4; i++) {
-                g_WaterTemplates[i].x = (i % 2) + 1;
-                g_WaterTemplates[i].z = (i / 2) + 1;
+                g_WaterTemplates[i].tx = (i % 2) + 1;
+                g_WaterTemplates[i].tz = (i / 2) + 1;
                 g_WaterTemplates[i].patchFlag = 0;
-                g_WaterTemplates[i].norm4 = 0;
-                g_WaterTemplates[i].norm3 = 0;
-                g_WaterTemplates[i].norm2 = 0;
-                g_WaterTemplates[i].norm1 = 0;
-                g_WaterTemplates[i].norm0 = 0;
+                g_WaterTemplates[i].items[4] = 0;
+                g_WaterTemplates[i].items[3] = 0;
+                g_WaterTemplates[i].items[2] = 0;
+                g_WaterTemplates[i].items[1] = 0;
+                g_WaterTemplates[i].items[0] = 0;
                 g_WaterTemplates[i].flags = 0;
                 g_WaterTemplates[i].mapNode = 0xFFFF;
             }
@@ -223,10 +233,6 @@ void Water_Init(WorldMap *arg0, s32 arg1) {
 }
 
 void Water_Update(f32 dt) {
-    extern CachedTile g_WaterTemplates[4];
-    extern TileRec g_WaterRecs[2][4];
-    extern s32 g_WaterSampleLevel;
-
     s32 i;
     s32 j;
     f32 phaseX;
@@ -294,17 +300,11 @@ void Water_Update(f32 dt) {
         TileNorm_Middles(&g_WaterTemplates[j], &g_WaterMap);
         TileNorm_Rest(&g_WaterTemplates[j], &g_WaterMap);
         TileLight_Bake(&g_WaterTemplates[j]);
-        g_WaterTemplates[j].baked03 = 1;
+        g_WaterTemplates[j].data[0].a = 1;
     }
 }
 
 void Water_DrawTile(WaterTileDraw *arg0) {
-    extern WorldMap world_hmap;
-    extern u8 *hmap_buffer_t[];
-    extern WaterTileDraw g_WaterTemplates[4];
-    extern TileRec g_WaterRecs[2][4];
-    extern s32 g_WaterSampleLevel[1];
-
     s32 i;
     u8 *dst;
     s8 *src;
@@ -324,7 +324,7 @@ void Water_DrawTile(WaterTileDraw *arg0) {
     src = world_hmap.tiles[world_hmap.grid[arg0->tx + arg0->tz * world_hmap.width] & 0x1FFF].h;
     ov = g_WaterRecs[g_WaterFrame][(arg0->tz & 1) * 2 + (arg0->tx & 1)].h;
     for (i = 0; i < 25; i++) {
-        dst[i] = (src[i] >= g_WaterSampleLevel[0]) ? ov[i] : src[i];
+        dst[i] = (src[i] >= g_WaterSampleLevel) ? ov[i] : src[i];
     }
     arg0->heights = dst;
     g_WaterBufUsed++;
@@ -334,10 +334,6 @@ void Water_DrawTile(WaterTileDraw *arg0) {
 }
 
 ColorRGBA *Water_TileLevel(WaterTileBake *arg0) {
-    extern WorldMap world_hmap;
-    extern WaterTileBake g_WaterTemplates[4];
-    extern s32 g_WaterSampleLevel[1];
-
     u16 tz = arg0->tz;
     u16 tx = arg0->tx;
     ColorRGBA *src = g_WaterTemplates[(tz & 1) * 2 + (tx & 1)].data;
@@ -349,7 +345,7 @@ ColorRGBA *Water_TileLevel(WaterTileBake *arg0) {
     }
     mask = world_hmap.tiles[world_hmap.grid[(s16)tx + (s16)tz * world_hmap.width] & 0x1FFF].h;
     for (i = 0; i < 25; i++) {
-        if (mask[i] >= g_WaterSampleLevel[0]) {
+        if (mask[i] >= g_WaterSampleLevel) {
             arg0->data[i] = src[i];
         }
     }
@@ -358,10 +354,6 @@ ColorRGBA *Water_TileLevel(WaterTileBake *arg0) {
 }
 
 void World_InitTexAnims(s32 arg0) {
-    extern WorldMap world_hmap;
-    extern AnimTrack g_TexAnims[16];
-    extern s8 g_TexAnimOrder[16];
-
     f32 phase = 0.0f;
     s32 i;
     s16 off;
@@ -373,7 +365,7 @@ void World_InitTexAnims(s32 arg0) {
         return;
     }
     i = 15;
-    q = &g_TexAnimOrder[i];
+    q = (s8 *)&g_TexAnimOrder[i];
     do {
         *q-- = i--;
     } while (i >= 0);
@@ -411,22 +403,18 @@ void World_InitTexAnims(s32 arg0) {
 }
 
 void World_UpdateTexAnims(f32 arg0) {
-    extern WorldCodeMap world_hmap;
-    extern TexAnimState g_TexAnims[];
-    extern u8 g_TexAnimOrder[];
-
     u8 moved[4];
     s32 i, count;
     for (i = 0, count = 0; i < g_TexAnimCount; i++) {
-        TexAnimState *t = &g_TexAnims[g_TexAnimOrder[i]];
+        AnimTrack *t = &g_TexAnims[g_TexAnimOrder[i]];
         u16 frame;
 
-        t->phase += t->rate * arg0;
-        frame = (t->first + ((s32)t->phase % (s32)t->count)) | 0x8000;
+        t->phase += t->speed * arg0;
+        frame = (t->off + ((s32)t->phase % (s32)t->count)) | 0x8000;
         if (count < 4) {
-            if ((world_hmap.tiles[t->code].code & 0x4000) && (world_hmap.tiles[t->code].code & ~0x4000) != frame) {
+            if ((((TileCodePair *)world_hmap.codes)[t->code].code & 0x4000) && (((TileCodePair *)world_hmap.codes)[t->code].code & ~0x4000) != frame) {
                 moved[count++] = i;
-                world_hmap.tiles[t->code].code = frame;
+                ((TileCodePair *)world_hmap.codes)[t->code].code = frame;
             }
         }
     }

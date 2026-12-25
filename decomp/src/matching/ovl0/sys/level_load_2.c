@@ -62,6 +62,7 @@ extern void hud_craft_actor_message(void);
 extern s32 Level_CallStart(void);
 extern void SoundBox_ResetAll(void);
 extern s32 SongMgr_Restart(void);
+extern void SongMgr_FadeOutAll(f32);
 extern void sndVolume(s32, s32, s32);
 
 void GameLoop_CreatePlayerCraft(s32 *arg0) {
@@ -105,8 +106,6 @@ void GameLoop_CreatePlayerCraft(s32 *arg0) {
 }
 
 void level_unload_cleanup(void) {
-    extern void SongMgr_FadeOutAll(f32);
-
     if ((g_MissionStats = (u32)g_MissionTime) >= 0x1735U) {
         g_MissionStats = 0x1734;
     }
@@ -210,8 +209,6 @@ s32 GameLoop_OnQuitFade(void) {
 }
 
 s32 GameLoop_OnEvent8(void) {
-    extern f32 SongMgr_FadeOutAll(f32);
-
     if (g_LoopMode == 1) {
         SongMgr_FadeOutAll(0.75f);
         g_LoopSubState += 1;

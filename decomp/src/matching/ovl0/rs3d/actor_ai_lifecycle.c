@@ -23,7 +23,7 @@ typedef struct AiVarsPageNode {
     struct AiVarsPageNode *next;
 } AiVarsPageNode;
 typedef struct AiVarsHdr {
-    AiVarsPageNode *page;
+    AiVarsPage *page;
     u8 count;
     u8 slot;
 } AiVarsHdr;
@@ -68,7 +68,11 @@ typedef struct {
     s32 alive;
 } AiSpawnParams;
 
+extern AiVarsPage *g_AiFreePages;
+extern AiVarsPage *g_AiFullPages;
+
 extern AiVarsPage *heap_alloc(s32, s32);
+extern void heap_free(void *);
 extern s32 Devastator_ResetLevel();
 extern s32 Convoy_ResetLevel();
 extern s32 Atpt_ResetLevel();
@@ -77,9 +81,6 @@ extern s32 ai_clear_target();
 extern s32 actor_destroy();
 
 void *actor_ai_pool_alloc(u32 size) {
-    extern AiVarsPage *g_AiFreePages;
-    extern AiVarsPage *g_AiFullPages;
-
     s32 i;
     s32 need;
     AiVarsPage *cur;
@@ -166,17 +167,13 @@ found:
 }
 
 void actor_ai_pool_free(AiVarsHdr *arg0) {
-    extern void heap_free(void *);
-    extern AiVarsPageNode *g_AiFreePages;
-    extern AiVarsPageNode *g_AiFullPages;
-
-    AiVarsPageNode *node = arg0->page;
+    AiVarsPage *node = arg0->page;
     s32 count = arg0->count;
     s32 cur = node->freeCount;
     s32 i;
     u8 was_empty;
     if (cur + count == 4) {
-        AiVarsPageNode **head = (cur == 0) ? &g_AiFullPages : &g_AiFreePages;
+        AiVarsPage **head = (cur == 0) ? &g_AiFullPages : &g_AiFreePages;
         if (node->prev != NULL) {
             node->prev->next = node->next;
         }
@@ -217,38 +214,31 @@ void actor_ai_pool_free(AiVarsHdr *arg0) {
 }
 
 void actor_ai_pool_init(void) {
-    extern s32 g_AiFreePages;
-    extern s32 g_AiFullPages;
-
-    g_AiFreePages = 0;
-    g_AiFullPages = 0;
-    g_AiFreePages = 0;
+    g_AiFreePages = NULL;
+    g_AiFullPages = NULL;
+    g_AiFreePages = NULL;
     Convoy_ResetLevel();
     Atpt_ResetLevel();
     Devastator_ResetLevel();
 }
 
 void actor_ai_pool_shutdown(void) {
-    extern s32 heap_free();
-    extern s32 g_AiFreePages;
-    extern s32 g_AiFullPages;
+    AiVarsPage *temp_a0;
+    AiVarsPage *temp_a0_2;
 
-    s32 temp_a0;
-    s32 temp_a0_2;
-
-    if (g_AiFreePages != 0) {
+    if (g_AiFreePages != NULL) {
         do {
             temp_a0 = g_AiFreePages;
-            g_AiFreePages = (*(s32 *)((s8 *)(temp_a0) + (0xC)));
+            g_AiFreePages = temp_a0->next;
             heap_free(temp_a0);
-        } while (g_AiFreePages != 0);
+        } while (g_AiFreePages != NULL);
     }
-    if (g_AiFullPages != 0) {
+    if (g_AiFullPages != NULL) {
         do {
             temp_a0_2 = g_AiFullPages;
-            g_AiFullPages = (*(s32 *)((s8 *)(temp_a0_2) + (0xC)));
+            g_AiFullPages = temp_a0_2->next;
             heap_free(temp_a0_2);
-        } while (g_AiFullPages != 0);
+        } while (g_AiFullPages != NULL);
     }
 }
 

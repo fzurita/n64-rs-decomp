@@ -2,6 +2,9 @@
 #include "types.h"
 
 typedef struct {
+    f32 m[12];
+} Mat3x4;
+typedef struct {
     void *inst;
     u8 pad04[0xB0];
     s16 craftType;
@@ -57,10 +60,12 @@ typedef struct {
     f32 secondaryRefireDelay;
     u32 secondaryType;
     f32 secondaryCharge;
-    s16 statusFlags;
+    u16 statusFlags;
     u8 pad182[0x12];
     s32 groundPreset;
-    u8 pad198[0x2A0 - 0x198];
+    u8 pad198[0x250 - 0x198];
+    Mat3x4 orient;
+    u8 pad280[0x2A0 - 0x280];
 } CraftInitVars;
 typedef struct { u8 pad[0xC]; s32 cheatFlags[3]; s32 flags; } GameInfo;
 typedef struct {
@@ -68,9 +73,6 @@ typedef struct {
     f32 y;
     f32 z;
 } Vec3f;
-typedef struct {
-    f32 m[12];
-} Mat3x4;
 typedef struct {
     u16 statusFlags;
     u8 pad[0x2A0 - 2];
@@ -150,6 +152,7 @@ extern GameInfo g_GameInfo;
 extern PadState g_PadStates[];
 extern InputMap g_CtrlBindings[];
 extern CtrlAxes g_CtrlAxes[];
+extern CraftVars g_PlayerCraftVars[];
 
 extern PartInst *hob_inst_find_node_by_name(void *, const char *, PartDef **);
 extern void TowCable_Reset(void);
@@ -165,12 +168,10 @@ extern void Camera_UpdateCraft(s32, f32, f32, CraftOrient *, f32, f32);
 extern f32 Craft_Fly(CraftVars *, f32);
 
 void craft_cfg_init_gian(SpeederVars *sv, s32 player, s16 status) {
-    extern CraftInitVars g_PlayerCraftVars[];
-
     f32 health;
     CraftInitVars *cv;
 
-    cv = &g_PlayerCraftVars[player];
+    cv = (CraftInitVars *)&g_PlayerCraftVars[player];
     cv->statusFlags = status;
     sv->player = player;
     cv->craftType = 4;
@@ -263,8 +264,6 @@ static __inline__ void stub_engine(f32 max_s, f32 min_s, f32 cur_s) {
 }
 
 static __inline__ void speeder_update_camera(SpeederVars *v, f32 d, f32 dt) {
-    extern CraftVars g_PlayerCraftVars[];
-
     s32 p = v->slow;
     f32 s = p ? 0.75f : 1.0f;
     Camera_UpdateCraft(v->player, d, d, &((CraftOrient *)&g_PlayerCraftVars[0].orient)[p = v->player], s, dt);
@@ -274,8 +273,6 @@ static __inline__ void speeder_update_camera(SpeederVars *v, f32 d, f32 dt) {
 #define CRU_SPD ((vars->slow == 0) ? 2.625f : 1.3125f)
 #define MAX_SPD ((vars->slow == 0) ? 3.5625f : 1.78125f)
 void Speeder_Control(SpeederVars *vars, f32 dt) {
-    extern CraftVars g_PlayerCraftVars[];
-
     CraftVars *cv = &g_PlayerCraftVars[vars->player];
     u8 rightWingUp = 0;
 

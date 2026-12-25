@@ -13,6 +13,7 @@ extern s32 Script_AddCounter();
 extern s32 Script_FailMission();
 extern s32 Script_WinMission();
 extern f32 Script_GetPlayerHeight();
+extern void Script_SayDelayed(s32, f32);
 void Mission_Bonus2_CutsceneCam01_Say8d_Say13d_Etc(void);
 void Mission_Bonus2_OnTrenchEntryCue(void);
 void Mission_Bonus2_OnVaderPursuitCue(void);
@@ -36,8 +37,6 @@ s32 Mission_Bonus2_Init(void) {
 }
 
 void Mission_Bonus2_CutsceneCam01_Say8d_Say13d_Etc(void) {
-    extern s32 Script_SayDelayed(s32, f32);
-
     Script_PlayCutscene("Cam_01");
     Script_SayDelayed(0x8D, 0.0f);
     Script_SayDelayed(0x13D, 0.5f);
@@ -49,8 +48,6 @@ void Mission_Bonus2_CutsceneCam01_Say8d_Say13d_Etc(void) {
 }
 
 void Mission_Bonus2_OnTrenchEntryCue(void) {
-    extern s32 Script_SayDelayed(s32, f32);
-
     Script_SayDelayed(0x2B4, 0.0f);
     Script_SayDelayed(0x142, 0.0f);
     Script_SayDelayed(0x1E6, 0.0f);
@@ -58,42 +55,30 @@ void Mission_Bonus2_OnTrenchEntryCue(void) {
 }
 
 void Mission_Bonus2_OnVaderPursuitCue(void) {
-    extern f32 Script_SayDelayed(s32, f32);
-
     Script_SayDelayed(0x93, 0.0f);
     Script_SayDelayed(0x96, 3.5f);
 }
 
 void Mission_Bonus2_OnTowersClearedCue(void) {
-    extern f32 Script_SayDelayed(s32, f32);
-
     Script_SayDelayed(0x1EB, 0.0f);
     Script_SayDelayed(0x1AC, 2.5f);
 }
 
 void Mission_Bonus2_OnExhaustApproachCue(void) {
-    extern f32 Script_SayDelayed(s32, f32);
-
     Script_SayDelayed(0x246, 0.0f);
     Script_SayDelayed(0x11A, 0.5f);
 }
 
 void Mission_Bonus2_OnTrenchMidpointCue(void) {
-    extern f32 Script_SayDelayed(s32, f32);
-
     Script_SayDelayed(0x22E, 8.0f);
 }
 
 void Mission_Bonus2_OnWingmenCoverCue(void) {
-    extern s32 Script_SayDelayed(s32, f32);
-
     Script_SayDelayed(0x1F7, 0.0f);
     Script_SayDelayed(0x1F3, 0.0f);
 }
 
 void Mission_Bonus2_OnFinalRunCue(void) {
-    extern f32 Script_SayDelayed(s32, f32);
-
     Script_SayDelayed(0x219, 8.0f);
 }
 
@@ -110,8 +95,6 @@ s32 Mission_Bonus2_End(void) {
 }
 
 s32 Mission_Bonus2_Update(void) {
-    extern s32 Script_SayDelayed(s32, f32);
-
     if (((f64) Script_GetPlayerHeight() < -0.3) && (Script_GetFlag(0x64) == 0)) {
         Script_SetFlag(0x64, 1);
         Script_AddCounter(0x65, 1);

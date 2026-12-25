@@ -149,6 +149,8 @@ extern u32 drive_entry_stored_size(s32, s32);
 extern u8 drive_ring_post_read(s32, s32, s32, s32, s32, void *);
 extern u16 hal_MaterialCreateAuto(HalMaterialDesc *, void *, s32);
 extern s32 tex_hdr_relocate(void *, void *);
+extern void *heap_alloc(u32, u16);
+extern void heap_free(void *);
 
 void Glow_MapCanopy(MeshObj *arg0, void *arg1, Vec3f *arg2) {
     Vec3f tmp;
@@ -288,8 +290,6 @@ void Glow_MapChrome(MeshObj *arg0, void *arg1, Vec3f *arg2) {
 }
 
 void craft_thruster_fx_create(ModelInst *arg0, CraftFx *arg1, u16 arg2) {
-    extern void *heap_alloc(s32, s32);
-
     char nameBuf[16];
     char *name = arg0->name;
     s16 type;
@@ -473,8 +473,6 @@ void Glow_Draw(CraftGlowDraw *arg0, Vec3f *arg1, f32 arg2) {
 }
 
 s32 Glow_Handler(ObjArg *arg0, u16 arg1, u16 *arg2) {
-    extern void heap_free(void *);
-
     CompData *data = arg0->data;
     EntityObj *ent;
 
@@ -514,9 +512,6 @@ s32 Glow_Handler(ObjArg *arg0, u16 arg1, u16 *arg2) {
 }
 
 u16 Glow_LoadTexture(s32 arg0) {
-    extern void *heap_alloc(s32, s32);
-    extern void heap_free(void *);
-
     HalMaterialDesc sp;
     s32 sz;
     s32 handle;
@@ -542,15 +537,13 @@ u16 Glow_LoadTexture(s32 arg0) {
 }
 
 s32 Glow_Create(s32 arg0) {
-    extern s32 heap_alloc();
-
-    s32 temp_v0;
+    void *temp_v0;
 
     temp_v0 = heap_alloc(0x34, 0);
-    if (temp_v0 != 0) {
-        craft_thruster_fx_create(arg0, temp_v0, 0xFFFF);
+    if (temp_v0 != NULL) {
+        craft_thruster_fx_create((ModelInst *)arg0, (CraftFx *)temp_v0, 0xFFFF);
     }
-    return temp_v0;
+    return (s32)temp_v0;
 }
 
 void Glow_Flicker(Vtx8 *arg0, Vtx8 *arg1, u16 arg2) {
@@ -568,16 +561,14 @@ void Glow_Flicker(Vtx8 *arg0, Vtx8 *arg1, u16 arg2) {
 }
 
 void Glow_Free(void *arg0) {
-    extern s32 heap_free();
-
-    s32 temp_a0;
+    void *temp_a0;
     s32 var_s1;
-    void *var_s0;
+    u8 *var_s0;
 
     var_s1 = 0;
-    var_s0 = arg0;
+    var_s0 = (u8 *)arg0;
     do {
-        temp_a0 = (*(s32 *)((s8 *)(var_s0) + (0x1C)));
+        temp_a0 = *(void **)(var_s0 + 0x1C);
         var_s0 += 4;
         var_s1 += 1;
         heap_free(temp_a0);

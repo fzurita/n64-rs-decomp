@@ -216,6 +216,7 @@ void PowerGen_SpawnEffects(PowerGenFxVars *obj, u8 idx);
 void PowerGen_OnAiReset(PowerGenResetObj *arg0);
 
 extern void ion_spark_spawn(Vec3 *, f32);
+extern void shockwave_spawn(s32, Vec3 *, Vec3 *, void *, f32, f32, f32, f32);
 
 static __inline__ void Obj_NodeMatrixBegin(Mat34 *m, NodeInfo *info) {
     hal_MtxIdentity(m);
@@ -241,8 +242,6 @@ static __inline__ void Obj_NodeMatrixEnd(Mat34 *m, NodeInfo *info) {
 }
 
 s32 PowerGen_Handler(GameObj *obj, u16 msg, void *data) {
-    extern void shockwave_spawn(s32, Vec3 *, s32, void *, f32, f32, f32, f32);
-
     PowerGenVars *pgen = obj->data;
     switch (msg) {
     case MSG_CREATE: {
@@ -568,8 +567,6 @@ s32 PowerGen_Handler(GameObj *obj, u16 msg, void *data) {
 }
 
 void PowerGen_SpawnEffects(PowerGenFxVars *obj, u8 idx) {
-    extern void shockwave_spawn(s32, Vec3 *, Vec3 *, Col4 *, f32, f32, f32, f32);
-
     Vec3 v0;
     Vec3 v1;
     Vec3 up = {0.0f, 1.0f, 0.0f};

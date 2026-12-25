@@ -44,6 +44,7 @@ extern s32 k_str_voice_txt;
 extern s32 g_GameInfoFlags;
 extern u16 g_subtitleWindow;
 extern GlobalFlags g_GameInfo;
+extern SubtitleState *g_subtitle;
 
 extern void *heap_alloc(u32, s32);
 extern void TextRes_LoadSay(void *);
@@ -55,19 +56,18 @@ extern u8 *Font_GetCharMap(u8);
 extern f32 speech_player_get_progress(s32, f32 *);
 extern s32 heap_free();
 extern s32 Font_Detach();
+extern u16 Subtitles_LayoutWidth(void);
+extern u16 Subtitles_LayoutHeight(void);
+extern void *Font_GetLayer(u32, u16);
+extern void *Font_SetText(u16, void *, u16, s16, s16);
+extern void TextRes_DecodeSay(s32);
 void Subtitles_SetPosition(s16 arg0, s16 arg1);
 
 void Subtitles_Init(void) {
-    extern u16 Subtitles_LayoutWidth(void);
-    extern u16 Subtitles_LayoutHeight(void);
-    extern void *Font_GetLayer(u16, s32);
-    extern void *Font_SetText(u16, void *, s32, s32, s32);
-    extern s32 g_subtitle;
-
     RgbaColor sp18 = k_subtitle_text_color;
     u16 h;
     void *layer;
-    g_subtitle = (s32)heap_alloc(0x20, 0);
+    g_subtitle = (SubtitleState *)heap_alloc(0x20, 0);
     h = Subtitles_LayoutHeight();
     if (((f32)h / (f32)Subtitles_LayoutWidth()) < 0.5f) {
         g_subtitleWindow = 0xA;
@@ -80,21 +80,16 @@ void Subtitles_Init(void) {
     Font_SetText(g_subtitleWindow, &k_str_subtitle_measure_sample, 0, -0x64, 0xA);
     layer = Font_GetLayer(g_subtitleWindow, 0);
     (*(s32 *)((s8 *)layer + 0x14)) |= 0x20;
-    (*(u8 *)((s8 *)g_subtitle + 5)) = (*(u8 *)((*(s8 **)((s8 *)layer + 0x10)) + 7));
+    g_subtitle->lineHeight = (*(u8 *)((*(s8 **)((s8 *)layer + 0x10)) + 7));
     if ((Subtitles_LayoutHeight() == 0x154) && (Subtitles_LayoutWidth() == 0x140)) {
         (*(f32 *)((s8 *)layer + 0x28)) = 2.0f;
     }
     TextRes_LoadSay(&k_str_voice_txt);
-    (*(u16 *)g_subtitle) = 0xFFFFU;
+    g_subtitle->textIndex = 0xFFFFU;
     Subtitles_SetPosition(0, 0);
 }
 
 void Subtitles_Draw(HalView *arg0) {
-    extern u16 Subtitles_LayoutWidth(void);
-    extern u16 Subtitles_LayoutHeight(void);
-    extern FontLayer *Font_GetLayer(u16, s32);
-    extern SubtitleState *g_subtitle;
-
     FontLayer *temp_v0;
     void *temp_v1;
 
@@ -120,12 +115,6 @@ void Subtitles_Draw(HalView *arg0) {
 }
 
 void Subtitles_Update(f32 arg0) {
-    extern void TextRes_DecodeSay(u16);
-    extern u16 Subtitles_LayoutWidth(void);
-    extern FontLayer *Font_GetLayer(u16, s32);
-    extern void Font_SetText(u16, u8 *, s32, s16, s32);
-    extern SubtitleState *g_subtitle;
-
     s32 maxWidth = g_subtitle->width;
     u8 *text;
     FontLayer *layer;
@@ -259,26 +248,17 @@ void Subtitles_Update(f32 arg0) {
 }
 
 void Subtitles_SetPosition(s16 arg0, s16 arg1) {
-    extern s32 Subtitles_LayoutWidth();
-    extern s32 Subtitles_LayoutHeight();
-    extern s32 g_subtitle;
-
-    (*(u16 *)((s8 *)(g_subtitle) + (0x12))) = (u16) (((arg0 + 0x18) * (Subtitles_LayoutWidth() & 0xFFFF)) / 320);
-    (*(s16 *)((s8 *)(g_subtitle) + (0x14))) = (s16) ((arg1 * (Subtitles_LayoutHeight() & 0xFFFF)) / 224);
-    (*(s16 *)((s8 *)(g_subtitle) + (0x16))) = (s16) ((((Subtitles_LayoutWidth() & 0xFFFF) * 0x128) / 320) - (*(u16 *)((s8 *)(g_subtitle) + (0x12))));
+    g_subtitle->x = (s16) (((arg0 + 0x18) * (Subtitles_LayoutWidth() & 0xFFFF)) / 320);
+    g_subtitle->y = (s16) ((arg1 * (Subtitles_LayoutHeight() & 0xFFFF)) / 224);
+    g_subtitle->width = (s16) ((((Subtitles_LayoutWidth() & 0xFFFF) * 0x128) / 320) - (u16)g_subtitle->x);
 }
 
 void Subtitles_Shutdown(void) {
-    extern s32 g_subtitle;
-
     Font_Detach(g_subtitleWindow);
     heap_free(g_subtitle);
 }
 
 void Subtitles_Show(s16 arg0, s32 arg1) {
-    extern s32 TextRes_DecodeSay(u32);
-    extern SubtitleState *g_subtitle;
-
     SubtitleState *p;
 
     g_subtitle->textIndex = arg0;
@@ -290,7 +270,5 @@ void Subtitles_Show(s16 arg0, s32 arg1) {
 }
 
 void Subtitles_Clear(void) {
-    extern u16 *g_subtitle;
-
-    *g_subtitle = 0xFFFFU;
+    g_subtitle->textIndex = 0xFFFFU;
 }

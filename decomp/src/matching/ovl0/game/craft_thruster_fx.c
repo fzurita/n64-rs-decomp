@@ -119,8 +119,10 @@ extern s32 ribbon_trail_spawn_hardpoint(u16, f32, u8, void *, u8, u32 *, s32);
 extern void ribbon_trail_stop(u16);
 extern u8 Craft_IsBoosting(s32);
 extern void heap_free(void *);
+extern void actor_destroy(u16);
 
 extern TrailGlowState g_TrailGlowState;
+extern TrailSet g_CraftTrails[];
 
 void Trails_SetupGlow(CraftVars *cv) {
 
@@ -245,9 +247,6 @@ void craft_thruster_glow_update(CraftVars *cv, f32 dt) {
 }
 
 void craft_contrail_stop_all(u8 arg0) {
-    extern void actor_destroy(u16);
-    extern TrailSet g_CraftTrails[];
-
     u8 i, j;
     g_CraftTrails[arg0].state = 0;
     for (i = 0; i < 2; i++) {
@@ -261,9 +260,6 @@ void craft_contrail_stop_all(u8 arg0) {
 }
 
 void craft_contrail_disable(u8 arg0) {
-    extern s32 actor_destroy(u16);
-    extern TrailSet g_CraftTrails[];
-
     u8 i;
     u8 j;
 
@@ -279,8 +275,6 @@ void craft_contrail_disable(u8 arg0) {
 }
 
 void Trails_Create(CraftVars *arg0, u8 arg1, TrailParams *arg2) {
-    extern TrailSet g_CraftTrails[];
-
     g_CraftTrails[arg1].params = arg2;
     g_CraftTrails[arg1].cv = arg0;
     if (arg2->count != 0) {
@@ -304,8 +298,6 @@ void Trails_Create(CraftVars *arg0, u8 arg1, TrailParams *arg2) {
 }
 
 void craft_contrail_update(u8 arg0, f32 arg1) {
-    extern TrailSet g_CraftTrails[];
-
     u8 enabled;
     TrailSet *t;
     u8 i;
@@ -403,8 +395,6 @@ void craft_contrail_update(u8 arg0, f32 arg1) {
 }
 
 void craft_contrail_free(s32 arg0) {
-    extern TrailSet g_CraftTrails[];
-
     if (g_CraftTrails[(u8)arg0].params->count != 0) {
         craft_contrail_stop_all(arg0);
         heap_free(g_CraftTrails[(u8)arg0].loc[0]);
@@ -413,8 +403,6 @@ void craft_contrail_free(s32 arg0) {
 }
 
 void craft_contrail_reset(u8 arg0) {
-    extern TrailSet g_CraftTrails[];
-
     craft_contrail_stop_all(arg0);
     g_CraftTrails[arg0].state = 0;
     g_CraftTrails[arg0].boostOn = 0;
@@ -425,20 +413,16 @@ void craft_contrail_reset(u8 arg0) {
 }
 
 void craft_contrail_set_trigger(s32 arg0, s8 arg1, s32 arg2) {
-    extern TrailSetTrigger g_CraftTrails[];
+    TrailSetTrigger *trails = (TrailSetTrigger *)g_CraftTrails;
 
-    g_CraftTrails[(u8)arg0].sfoilSet = arg1;
-    g_CraftTrails[(u8)arg0].sfoilTimeBits = arg2;
+    trails[(u8)arg0].sfoilSet = arg1;
+    trails[(u8)arg0].sfoilTimeBits = arg2;
 }
 
 u8 craft_contrail_get_prev_trigger(s32 arg0) {
-    extern TrailSet g_CraftTrails[];
-
     return g_CraftTrails[(u8)arg0].sfoil;
 }
 
 f32 craft_contrail_get_timer(s32 arg0) {
-    extern TrailSet g_CraftTrails[];
-
     return g_CraftTrails[(u8)arg0].sfoilTime;
 }

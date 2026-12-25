@@ -85,6 +85,9 @@ extern u8 g_pak_workbuf_initialized;
 extern u8 pad_motor_ramp_tick_all_channels_msgq[];
 extern u8 g_pad_connected_bitmask;
 extern OSContStatus pad_type_entries[];
+extern SaveCfg pak_eeprom_cfg_block;
+extern s32 (*engine_event_cb_pp)(s32);
+extern SaveBuf *g_pak_io_workbuf_ptr;
 
 extern s32 osContStartQuery(void *);
 extern void osContGetQuery(OSContStatus *);
@@ -105,10 +108,9 @@ extern s32 osEepromProbe(void *);
 extern s32 osEepromLongRead(void *, u8, void *, s32);
 extern s32 osEepromLongWrite(void *, u8, void *, s32);
 extern s32 bcmp(void *, void *, s32);
+extern void heap_free(void *);
 
 s32 pak_mempak_probe_init(s32 chan) {
-    extern s32 (*engine_event_cb_pp)(s32);
-
     s32 err;
     s32 res;
 retry:
@@ -185,10 +187,6 @@ no_cont:
 }
 
 s32 pak_mempak_write(s32 chan, s32 slot, void *hdr, void *data, s32 size) {
-    extern SaveCfg pak_eeprom_cfg_block;
-    extern s32 (*engine_event_cb_pp)(s32);
-    extern SaveBuf *g_pak_io_workbuf_ptr;
-
     u8 extName[4];
     s32 fileNo;
     s32 initErr;
@@ -300,10 +298,6 @@ ret_init:
 }
 
 s32 pak_mempak_read(s32 chan, s32 slot, void *dst, s32 size) {
-    extern SaveCfg pak_eeprom_cfg_block;
-    extern s32 (*engine_event_cb_pp)(s32);
-    extern SaveBuf *g_pak_io_workbuf_ptr;
-
     u8 extName[4];
     s32 fileNo;
     s32 readSize;
@@ -377,9 +371,6 @@ ret_init:
 }
 
 void pak_mempak_read_headers(s32 chan, u8 *dst) {
-    extern SaveCfg pak_eeprom_cfg_block;
-    extern SaveBuf *g_pak_io_workbuf_ptr;
-
     u8 extName[4];
     s32 fileNo;
     s32 i;
@@ -409,11 +400,6 @@ void pak_mempak_read_headers(s32 chan, u8 *dst) {
 }
 
 s32 pak_workbuf_eeprom_format_verify(SaveCfg *cfg, s32 (*cb)(s32)) {
-    extern void heap_free(void *);
-    extern SaveCfg pak_eeprom_cfg_block;
-    extern s32 (*engine_event_cb_pp)(s32);
-    extern SaveBuf *g_pak_io_workbuf_ptr;
-
     EepromHdr hdr;
     s32 err;
     s32 res;
@@ -531,23 +517,15 @@ s32 pak_workbuf_eeprom_format_verify(SaveCfg *cfg, s32 (*cb)(s32)) {
 }
 
 s32 pak_workbuf_free(void) {
-    extern s32 heap_free();
-    extern s32 g_pak_io_workbuf_ptr;
-
     heap_free(g_pak_io_workbuf_ptr);
     return 1;
 }
 
 void set_engine_event_callback(s32 arg0) {
-    extern s32 engine_event_cb_pp;
-
-    engine_event_cb_pp = arg0;
+    engine_event_cb_pp = (s32 (*)(s32))arg0;
 }
 
 s32 pak_workbuf_write_gated_dispatch(s32 dev, u32 chan, s32 slot, void *hdr, void *data, s32 size) {
-    extern SaveCfg pak_eeprom_cfg_block;
-    extern SaveBuf *g_pak_io_workbuf_ptr;
-
     s32 ret;
     if (dev == 0) {
         dev = g_pak_dispatch_mode;
@@ -577,9 +555,6 @@ s32 pak_workbuf_write_gated_dispatch(s32 dev, u32 chan, s32 slot, void *hdr, voi
 }
 
 s32 pak_workbuf_read_gated_dispatch(s32 dev, u32 chan, s32 slot, void *dst, s32 size) {
-    extern SaveCfg pak_eeprom_cfg_block;
-    extern SaveBuf *g_pak_io_workbuf_ptr;
-
     s32 ret;
     if (dev == 0) {
         dev = g_pak_dispatch_mode;
@@ -614,9 +589,6 @@ s32 pak_workbuf_read_gated_dispatch(s32 dev, u32 chan, s32 slot, void *dst, s32 
 }
 
 void pak_workbuf_read_headers_gated_dispatch(s32 dev, s32 chan, u8 *dst) {
-    extern SaveCfg pak_eeprom_cfg_block;
-    extern SaveBuf *g_pak_io_workbuf_ptr;
-
     if (dev == 0) {
         dev = g_pak_dispatch_mode;
     }

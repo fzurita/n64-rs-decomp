@@ -29,10 +29,10 @@ extern void Script_SayDelayed(s32, f32);
 extern void Script_QueueBoxSong(const char *, s32);
 extern void Script_PlayJingle(s32);
 extern s32 Script_SetByte7041de();
+extern s32 Script_SetFlag(s32, u8);
+extern s32 Script_GetCounter(s32);
 
 s32 Mission_MoffSeerdon_Init(void) {
-    extern u8 Script_SetFlag(s32, s32);
-
     g_seerdon_dialogue_cooldown = 0;
     g_seerdon_intro_cue_said = 0;
     g_seerdon_bacta_alert_said = 0;
@@ -83,9 +83,6 @@ s32 Mission_MoffSeerdon_Init(void) {
 }
 
 s32 Mission_MoffSeerdon_Update(void) {
-    extern s32 Script_SetFlag(s32, s32);
-    extern s32 Script_GetCounter(s32);
-
     if (Script_GetCounter(0x1F) >= 5) {
         Script_FailMission();
         Script_SayDelayed(0x17C, 0.3f);
@@ -273,8 +270,6 @@ s32 Mission_MoffSeerdon_Start(void) {
 }
 
 s32 Mission_MoffSeerdon_End(void) {
-    extern s32 Script_GetCounter();
-
     s32 temp_s0;
 
     temp_s0 = Script_GetCounter(0x1E);

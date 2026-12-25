@@ -327,6 +327,10 @@ extern void rot_matrix_angle_neg_call(Mat34 *, f32);
 extern void sincos_rotate_buffer_apply(Mat34 *, f32);
 extern void pose_to_mtx34_scaled(Mat34 *, AtptVars *, f32);
 extern s32 asys_Create(void *, void *);
+extern void asys_Free(s32);
+extern void asys_DisableTrack(s32);
+extern void asys_SetLength(s32, f32);
+extern void sndAddEmitter(s32, void *, void *, f32, f32, s32, s32, s32, s32);
 
 void Atpt_OnAiReset(GameObj *arg0) {
     AtptVars *s1 = arg0->data;
@@ -356,8 +360,6 @@ void Atpt_OnAiReset(GameObj *arg0) {
 }
 
 void Atpt_AdvanceAnim(AtptVars *arg0, f32 arg1, u8 arg2) {
-    extern s32 sndAddEmitter(s32, void *, void *, f32, f32, s32, s32, s32, s32);
-
     f32 *times;
     u8 *kinds;
 
@@ -398,8 +400,6 @@ void Atpt_AdvanceAnim(AtptVars *arg0, f32 arg1, u8 arg2) {
 }
 
 s32 Atpt_AimGun(GameObj *arg0, s32 arg1) {
-    extern s32 sndAddEmitter(s32, void *, void *, f32, f32, s32, s32, s32, s32);
-
     AtptVars *s1 = arg0->data;
     GunLocatorFrame sp28;
     PtShotInit sp58;
@@ -545,10 +545,6 @@ void Atpt_UpdateMove(AtptVars *arg0, f32 arg1) {
 }
 
 void Atpt_SwitchAnim(AtptVars *arg0) {
-    extern s32 asys_Free(s32);
-    extern s32 asys_DisableTrack(s32);
-    extern s32 asys_SetLength(s32, f32);
-
     asys_DisableTrack(arg0->animTrack);
     asys_Free(arg0->animObj);
     switch (arg0->request) {
@@ -600,11 +596,6 @@ static inline s32 Atpt_UpdateFollowLeader(AtptVars *atpt) {
 }
 
 s32 Atpt_Handler(GameObj *obj, u16 msg, void *data) {
-    extern void asys_Free(s32);
-    extern void asys_DisableTrack(s32);
-    extern void asys_SetLength(s32, f32);
-    extern void sndAddEmitter(s32, AtptVars *, Vec3 *, f32, f32, s32, s32, s32, s32);
-
     AtptVars *atpt = obj->data;
 
     switch (msg) {

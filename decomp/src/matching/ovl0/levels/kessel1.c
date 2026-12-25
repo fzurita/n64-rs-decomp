@@ -23,6 +23,9 @@ extern void Script_QueueBoxSong();
 extern s32 Script_AddEvent();
 extern void Script_ForceBoxSong();
 extern void Script_Say();
+extern s32 Script_GetCounter(s32);
+extern void Script_SetObjectiveBit(s32, s32);
+extern f32 Script_DistanceToActor(void *);
 void Mission_Kessel1_Song_Vare4(f32 arg0);
 void Mission_Kessel1_OnTrainCheckpoint1(void);
 void Mission_Kessel1_OnTrainCheckpoint2(void);
@@ -33,8 +36,6 @@ static const char s_musicrng[] = "MUSICRNG_LevelSettings";
 
 
 s32 Mission_KileII_End(void) {
-    extern s32 Script_GetCounter();
-
     s32 temp_s0;
 
     temp_s0 = Script_GetCounter(0x80);
@@ -43,10 +44,6 @@ s32 Mission_KileII_End(void) {
 }
 
 s32 Mission_Kessel1_Update(f32 arg0) {
-    extern s32 Script_GetCounter(s32);
-    extern void Script_SetObjectiveBit(s32, s32);
-    extern f32 Script_DistanceToActor(void *);
-
     s32 temp_v0;
     s32 temp_v0_2;
 
@@ -95,8 +92,6 @@ s32 Mission_Kessel1_Update(f32 arg0) {
 }
 
 void Mission_Kessel1_Song_Vare4(f32 arg0) {
-    extern f32 Script_DistanceToActor();
-
     f32 temp_f0;
 
     if (g_kessel1_train_music_enabled != 0) {
@@ -120,8 +115,6 @@ void Mission_Kessel1_Song_Vare4(f32 arg0) {
 }
 
 s32 Mission_Kessel1_Init(void) {
-    extern s32 Script_SetObjectiveBit();
-
     g_kessel1_train_spotted = 0;
     g_kessel1_transport_spotted = 0;
     g_kessel1_mission_failed = 0;
@@ -146,8 +139,6 @@ s32 Mission_Kessel1_Start(void) {
 }
 
 s32 Mission_Kessel1_End(void) {
-    extern s32 Script_GetCounter();
-
     Script_SetByte7041de(6 - Script_GetCounter(6));
     return 0;
 }

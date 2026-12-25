@@ -13,6 +13,8 @@ extern u8 midi_lastNote[8][16];
 extern u8 fx_lastNote[64];
 extern u8 midi_portstate[8][16];
 extern u8 fx_portstate[64];
+extern u8 midi_ctrl[8][16][134];
+extern u8 fx_ctrl[64][134];
 
 extern s32 hwInit(s32 *, u8, u16, s32);
 extern void dataInitStack(void);
@@ -117,9 +119,6 @@ void sndHandle(void) {
 }
 
 static __inline__ void _set_ctrl_raw_n64_u7(u8 ctrl, u8 channel, u8 set, u8 value) {
-    extern u8 midi_ctrl[3][16][134];
-    extern u8 fx_ctrl[32][134];
-
     if (set != 0xFF) {
         midi_ctrl[set][channel][ctrl] = value & 0x7F;
     } else {
@@ -178,9 +177,6 @@ void inpSetMidiCtrl14(u8 ctrl, u8 channel, u8 set, u16 value) {
 #pragma pack(push, 1)
 #pragma pack(pop)
 static __inline__ void _set_ctrl_raw_n64_u8(u8 ctrl, u8 channel, u8 set, u8 value) {
-    extern u8 midi_ctrl[3][16][134];
-    extern u8 fx_ctrl[32][134];
-
   if (set != 0xFF) {
     midi_ctrl[set][channel][ctrl] = value & 0x7F;
   } else {
@@ -189,9 +185,6 @@ static __inline__ void _set_ctrl_raw_n64_u8(u8 ctrl, u8 channel, u8 set, u8 valu
 }
 
 static __inline__ void _set_ctrl_raw_n64_g1_u8(u8 ctrl, u8 channel, u8 set, u8 value) {
-    extern u8 midi_ctrl[3][16][134];
-    extern u8 fx_ctrl[32][134];
-
   if (set != 0xFF) {
     midi_ctrl[set][channel][ctrl] = value & 0x7F;
   } else {
@@ -224,9 +217,6 @@ static __inline__ u8 _inpTranslateExCtrl_inl_u8(u8 ctrl) {
 }
 
 void inpResetMidiCtrl(u8 ch, u8 set) {
-    extern u8 midi_ctrl[3][16][134];
-    extern u8 fx_ctrl[32][134];
-
   u32 i;
   if (set != 0xFF) {
     for (i = 0; i < 134; ++i) {
@@ -252,9 +242,6 @@ void inpResetMidiCtrl(u8 ch, u8 set) {
 }
 
 u16 inpGetMidiCtrl(u8 ctrl, u8 channel, u8 set) {
-    extern u8 midi_ctrl[8][16][134];
-    extern u8 fx_ctrl[64][134];
-
     if (set != 0xFF) {
         if (ctrl < 64) {
             return (midi_ctrl[set][channel][ctrl & 31] << 7) | midi_ctrl[set][channel][(ctrl & 31) + 32];
@@ -391,9 +378,6 @@ u16 _GetInputValue(SYNTH_VOICE *svoice, CTRL_DEST *inp) {
 #pragma pack(push, 1)
 #pragma pack(pop)
 void inpSetMidiCtrl(u8 ctrl, u8 channel, u8 set, u8 value) {
-    extern u8 midi_ctrl[3][16][134];
-    extern u8 fx_ctrl[32][134];
-
   if (set != 0xFF) {
     midi_ctrl[set][channel][ctrl] = value & 0x7F;
   } else {
@@ -812,9 +796,6 @@ u16 inpGetExCtrl(SYNTH_VOICE *svoice, u8 ctrl) {
 #pragma pack(push, 1)
 #pragma pack(pop)
 static __inline__ void _set_ctrl_raw_n64_u28(u8 ctrl, u8 channel, u8 set, u8 value) {
-    extern u8 midi_ctrl[3][16][134];
-    extern u8 fx_ctrl[32][134];
-
   if (set != 0xFF) {
     midi_ctrl[set][channel][ctrl] = value & 0x7F;
   } else {
@@ -823,9 +804,6 @@ static __inline__ void _set_ctrl_raw_n64_u28(u8 ctrl, u8 channel, u8 set, u8 val
 }
 
 static __inline__ void _set_ctrl_raw_n64_g1_u28(u8 ctrl, u8 channel, u8 set, u8 value) {
-    extern u8 midi_ctrl[3][16][134];
-    extern u8 fx_ctrl[32][134];
-
   if (set != 0xFF) {
     midi_ctrl[set][channel][ctrl] = value & 0x7F;
   } else {

@@ -22,10 +22,9 @@ extern f32 __cosf(f32);
 extern f32 __sinf(f32);
 extern double fabs(double);
 extern f32 float_fmod_wrap(f32, f32);
+extern f32 vec3_length(void *);
 
 void mtx43_decompose_pos_euler(f32 *mtx, Vec3f *pos, Vec3f *rot) {
-    extern f32 vec3_length(Vec3f *);
-
     Vec3f fwd;
     Vec3f up;
     Vec3f right;
@@ -185,8 +184,6 @@ void Euler_Lerp(Vec3f *arg0, Vec3f *arg1, f32 arg2, Vec3f *arg3) {
 }
 
 void Vec_SafeNormalize(Vec3 *arg0) {
-    extern f32 vec3_length(Vec3 *);
-
     f32 temp_f0;
 
     temp_f0 = vec3_length(arg0);

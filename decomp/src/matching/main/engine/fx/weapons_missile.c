@@ -212,6 +212,7 @@ extern u16 g_ObjListSolid;
 extern void *g_weapon_lights_pal;
 extern SndEmitter g_missile_snd_emitters[];
 extern u8 g_missile_snd_free_count;
+extern u8 g_missile_snd_free_slots[4];
 extern Vec3 g_listener_pos;
 
 extern f32 math_acos_via_asin_complement(f32);
@@ -252,14 +253,13 @@ extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
 extern f32 three_component_dot_product(Vec3f *, Vec3f *);
 extern void basis_orthonormalize(Vec3f *);
 extern void quat_from_unit_axis_angle(Quat *, Vec3f *, f32);
+extern f32 vec3_length(void *);
+extern f32 World_GetHeight(f32, f32, void *, void *);
+extern s32 _sndRemoveEmitter(void *);
+extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
+extern void sndAddEmitterEx(void *, void *, void *, f32, f32, s32, s32, s32, s32, s32);
 
 void missile_update_guidance(MissileSteerVars *arg0, Vec3f *arg1, f32 arg2) {
-    extern f32 vec3_length(Vec3f *);
-    extern f32 World_GetHeight(f32, f32, void *, void *);
-    extern void _sndRemoveEmitter(s32 *);
-    extern void sndAddEmitter(s32, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
-    extern void sndAddEmitterEx(s32 *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32, s32);
-
     Vec3f toTarget;
     Vec3f dir;
     Vec3f axis;
@@ -382,8 +382,6 @@ void missile_update_guidance(MissileSteerVars *arg0, Vec3f *arg1, f32 arg2) {
 }
 
 void Missile_Turn(FallObj *arg0, f32 arg1) {
-    extern f32 vec3_length(Vec3f *);
-
     Vec3f down = { 0.0f, 1.0f, 0.0f };
     Quat q;
     Vec3f axis;
@@ -500,13 +498,6 @@ s32 missile_split_cluster_warheads(MissileSplitVars *arg0, f32 arg1) {
 }
 
 s32 missile_actor_handler(GameObj *obj, u16 msg, void *data) {
-    extern f32 vec3_length(Vec3 *);
-    extern f32 World_GetHeight(f32, f32, void *, s32);
-    extern void sndAddEmitter(void *, Vec3 *, Vec3 *, f32, f32, s32, s32, s32, s32);
-    extern void sndAddEmitterEx(SndEmitter *, Vec3 *, Vec3 *, f32, f32, s32, s32, s32, s32, s32);
-    extern void _sndRemoveEmitter(SndEmitter *);
-    extern u8 g_missile_snd_free_slots[];
-
     MissileVars *v = (MissileVars *)obj->data;
     DLightParams lp;
     Vec3 offset;
@@ -833,10 +824,8 @@ delete_self:
 }
 
 void missile_sound_pool_init(void) {
-    extern s8 g_missile_snd_free_slots[4];
-
     s32 i = 3;
-    s8 *p = g_missile_snd_free_slots + i;
+    s8 *p = (s8 *)g_missile_snd_free_slots + i;
     do {
         *p = i;
         i--;

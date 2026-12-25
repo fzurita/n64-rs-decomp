@@ -250,27 +250,38 @@ extern s32 k_shield_hit_color_green;
 extern s32 g_GameCounters[];
 extern u8 g_ScriptFlags[];
 extern u16 g_ObjListIds[];
+extern u8 *shield_col;
 
 extern void sincos_rotate_buffer_apply(Mat43 *, f32);
 extern void rot_matrix_angle_neg_call(Mat43 *, f32);
 extern void rot_matrix_angle_fill(Mat43 *, f32);
+extern void rot_matrix_angle_fill_b(void *, f32);
 extern f32 __sinf(f32);
+extern void *heap_alloc(s32, s32);
 extern void heap_free(void *);
 extern s16 Rand_Next(void);
+extern void actor_list_add(u16, void *);
 extern void actor_destroy(u16);
 extern void Map_AllocNode(void *, Vec3 *);
 extern s32 level_obj_in_despawn_range(Vec3 *);
 extern f64 fabs(f64);
 extern void hal_MtxMul(Mtx *, Mtx *, Mtx *);
+extern void hal_MtxInverse(void *, void *);
 extern void hal_MtxTransformPoint(Mtx *, Vec3f *, Vec3f *);
+extern void hal_MtxRotateVector(void *, void *, void *);
+extern f32 hal_VecNormalize(void *);
 extern ShieldFxBody *Obj_GetFrame(u16);
+extern void *hob_inst_create(const char *);
+extern void hob_inst_destroy(void *);
+extern s32 Model_IsVisible(void *, void *, void *, f32);
+extern void pose_to_mtx34_scaled(void *, void *, f32);
 extern void pose_to_mtx34_vec_scale(Mtx *, Frame *, Vec3f *);
 extern void matrix_scatter_copy_orthonormalize(Frame *, Mtx *);
+extern void ion_flash_spawn(void *, f32, f32, void *);
+extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
 extern void * asset_load_file();
 
 void Shield_FxInit(void *arg0, void *arg1) {
-    extern void * heap_alloc();
-
     void **var_t0;
     u32 var_t1;
     s32 var_a3;
@@ -393,8 +404,6 @@ void Shield_FxDraw(LightCtx *ctx) {
 }
 
 void Shield_FxUpdate(LightSet *arg0, f32 arg1) {
-    extern void hal_MtxRotateVector(Mat43 *, Vec4 *, Vec4 *);
-
     Mat43 m;
     Vec4 in_v;
     Vec4 out_v;
@@ -443,8 +452,6 @@ static __inline__ ShieldRipple *Shield_FxFindFree(ShieldFx *fx) {
 }
 
 static __inline__ void Shield_FxStartRipple(ShieldRipple *rip, u8 *colors, s32 count) {
-    extern void rot_matrix_angle_fill_b(Mat34 *, f32);
-
     Mat34 m;
     rot_matrix_angle_fill_b(&m, (f32)Rand_Next());
     colors += (Rand_Next() % count) * 8;
@@ -470,19 +477,6 @@ static __inline__ void Shield_FxStartRipple(ShieldRipple *rip, u8 *colors, s32 c
 }
 
 s32 Shield_Handler(GameObj *obj, u16 msg, void *data) {
-    extern void *heap_alloc(s32, s32);
-    extern void hal_MtxRotateVector(Mat34 *, void *, Vec3 *);
-    extern void hal_MtxInverse(Mat34 *, Mat34 *);
-    extern f32 hal_VecNormalize(Vec3 *);
-    extern void actor_list_add(u16, GameObj *);
-    extern ModelInst *hob_inst_create(char *);
-    extern void hob_inst_destroy(ModelInst *);
-    extern s32 Model_IsVisible(void *, ModelInst *, ObjFrame *, f32);
-    extern void pose_to_mtx34_scaled(Mat34 *, ObjFrame *, f32);
-    extern void ion_flash_spawn(void *, f32, f32, void *);
-    extern void sndAddEmitter(s32, Vec3 *, Vec3 *, f32, f32, s32, s32, s32, s32);
-    extern u8 *shield_col;
-
     ShieldVars *shield = (ShieldVars *)obj->data;
     ShieldActor *a;
     ShieldRipple *rip;
@@ -695,8 +689,6 @@ static inline ShieldFxRipple *find_free_ripple(ShieldFxState *fx) {
 }
 
 static inline void start_ripple(ShieldFxRipple *rip, u8 *colors, s32 count) {
-    extern void rot_matrix_angle_fill_b(Mtx *, f32);
-
     Mtx m;
     rot_matrix_angle_fill_b(&m, (f32)Rand_Next());
     colors += (Rand_Next() % count) * 8;
@@ -722,19 +714,6 @@ static inline void start_ripple(ShieldFxRipple *rip, u8 *colors, s32 count) {
 }
 
 s32 Shield_FxHandler(ShieldFxObj *obj, u16 msg, void *data) {
-    extern void *heap_alloc(s32, s32);
-    extern void hal_MtxRotateVector(Mtx *, Vec3f *, Vec3f *);
-    extern void hal_MtxInverse(Mtx *, Mtx *);
-    extern f32 hal_VecNormalize(Vec3f *);
-    extern void actor_list_add(u16, ShieldFxObj *);
-    extern ShieldModelInst *hob_inst_create(char *);
-    extern void hob_inst_destroy(ShieldModelInst *);
-    extern s32 Model_IsVisible(HalView *, ShieldModelInst *, Frame *, f32);
-    extern void pose_to_mtx34_scaled(Mtx *, Frame *, f32);
-    extern void ion_flash_spawn(WorldHit *, f32, f32, void *);
-    extern void sndAddEmitter(void *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
-    extern u8 *shield_col;
-
     ShieldFxVars *shield = obj->data;
 
     switch (msg) {
@@ -884,7 +863,5 @@ s32 Shield_FxHandler(ShieldFxObj *obj, u16 msg, void *data) {
 }
 
 void Shield_LoadPalette(void) {
-    extern s32 shield_col;
-
     shield_col = asset_load_file("shield_PAL");
 }

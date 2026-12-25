@@ -9,6 +9,7 @@ extern s32 Script_GetCounter();
 extern s32 Script_SetByte7041de();
 extern s32 Script_FailMission();
 extern s32 Script_WinMission();
+extern void Script_SayDelayed(s32, f32);
 void Mission_Taloraan_OnZone1Speech(void);
 void Mission_Taloraan_OnFriendlyFireWarn(void);
 void Mission_Taloraan_OnZone3Speech(void);
@@ -126,8 +127,6 @@ void Mission_Taloraan_OnGasLossWarn4(void) {
 }
 
 void Mission_Taloraan_OnPlatform4PostCue(void) {
-    extern f32 Script_SayDelayed(s32, f32);
-
     Script_SayDelayed(0xEE, 1.5f);
 }
 
@@ -144,23 +143,17 @@ void Mission_Taloraan_OnTurretWave2Cue(void) {
 }
 
 void Mission_Taloraan_OnTurretWave1Cue(void) {
-    extern f32 Script_SayDelayed(s32, f32);
-
     Script_SayDelayed(0x244, 0.0f);
     Script_SayDelayed(0xEB, 0.5f);
 }
 
 void Mission_Taloraan_OnInterceptorWaveCue(void) {
-    extern f32 Script_SayDelayed(s32, f32);
-
     Script_SayDelayed(0x246, 0.0f);
     Script_SayDelayed(0xED, 0.5f);
 }
 
 void Mission_Taloraan_OnBonusTargetCue(void) {
-    extern f32 Script_SayDelayed();
-
-    Script_SayDelayed(0x159, 0);
+    Script_SayDelayed(0x159, 0.0f);
 }
 
 s32 Mission_Taloraan_Start(void) {
@@ -173,15 +166,13 @@ s32 Mission_Taloraan_End(void) {
 }
 
 s32 Mission_Taloraan_Update(void) {
-    extern f32 Script_SayDelayed();
-
     if (Script_GetCounter(0x63) >= 6) {
         Script_WinMission();
-        Script_SayDelayed(0x21D, 0);
+        Script_SayDelayed(0x21D, 0.0f);
     }
     if (Script_GetCounter(0x33) >= 0xA) {
         Script_FailMission();
-        Script_SayDelayed(0x55, 0);
+        Script_SayDelayed(0x55, 0.0f);
     }
     return 0;
 }

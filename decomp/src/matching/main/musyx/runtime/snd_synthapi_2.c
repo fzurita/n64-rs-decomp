@@ -40,6 +40,8 @@ extern s32 voiceKillSound(u32 voiceid);
 extern s32 hwAddStudioCallback();
 extern s32 hwRemoveStudioCallback();
 extern void streamKillAll(void);
+extern u32 vidGetInternalId(SND_VOICEID id);
+extern void inpSetMidiCtrl(u8 ctrl, u8 channel, u8 set, u8 value);
 u32 synthTicks2Samples(u32 ticks);
 void sndSetHooks(void *hooks);
 void sndSetActive(void);
@@ -79,9 +81,6 @@ void synthAddStudioInput(u8 studioByteForward, void *in);
 void synthRemoveStudioInput(u8 studioByteForward);
 
 s32 sndFXModulation(u32 vid, u16 mod) {
-    extern u32 vidGetInternalId(SND_VOICEID id);
-    extern void inpSetMidiCtrl(u8 ctrl, u8 channel, u8 set, u8 value);
-
     u32 i;
     s32 ret = -1;
     if (sndActive != 0) {
@@ -125,9 +124,6 @@ s32 sndFXModulation(u32 vid, u16 mod) {
 typedef char *va_list;
 
 s32 sndFXReverb(u32 vid, u8 rev) {
-    extern u32 vidGetInternalId();
-    extern void inpSetMidiCtrl(u8, u8, u8, u8);
-
   u32 i;
   s32 ret;
   ret = -1;
@@ -169,9 +165,6 @@ s32 sndFXReverb(u32 vid, u8 rev) {
 #pragma pack(2)
 #pragma pack()
 s32 sndFXPedal(u32 vid, u8 ped) {
-    extern u32 vidGetInternalId();
-    extern void inpSetMidiCtrl(u8, u8, u8, u8);
-
   u32 i;
   s32 ret;
   ret = -1;

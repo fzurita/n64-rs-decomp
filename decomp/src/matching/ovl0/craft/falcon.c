@@ -66,7 +66,17 @@ typedef struct {
     u8 pad188[0xC8];
     u8 orient[0x50];
 } CraftInitVars;
-typedef struct { u8 pad[0x18]; u16 f18; u8 pad2[0xA]; } Bind24;
+typedef struct {
+    u8 pad0[0x12];
+    u16 brakeBtn;
+    u8 pad14[4];
+    u16 boostBtn;
+    u16 fireBtn;
+    u8 f1C;
+    u8 secondaryBtn;
+    u16 fireModeBtn;
+    u8 pad20[4];
+} CtrlBinding;
 typedef struct {
     s32 craft_idx;
     f32 speed_scale;
@@ -217,6 +227,10 @@ extern s32 g_LoopFlags;
 extern PlayerEntry g_Players[];
 extern PlayerView g_Viewports[];
 extern u16 g_ObjListIds[];
+extern PadState g_PadStates[];
+extern CtrlBinding g_CtrlBindings[];
+extern f32 g_CtrlHeldTime[][16];
+extern CraftInitVars g_PlayerCraftVars[];
 
 extern void Craft_InitSpeed(void *);
 extern s32 Ctrl_ButtonBitIndex(u16);
@@ -269,15 +283,10 @@ extern void hud_target_entry_reset(void);
 extern void Trails_Create(CraftHandlerSlot *, s32, void *);
 extern void craft_contrail_free(s32);
 extern void craft_contrail_reset(s32);
+extern f64 fabs(f64);
 void Falcon_FindNodes(CraftVars *cv, FalconVars *fv);
 
-extern PadState g_PadStates[];
-
 void Falcon_Init(FalconVars *arg0, s32 arg1, s16 arg2) {
-    extern Bind24 g_CtrlBindings[];
-    extern s32 g_CtrlHeldTime[][16];
-    extern CraftInitVars g_PlayerCraftVars[];
-
     f32 var_f30;
     CraftInitVars *cv;
 
@@ -328,39 +337,35 @@ void Falcon_Init(FalconVars *arg0, s32 arg1, s16 arg2) {
     cv->secondaryTimer = 0.0f;
     cv->secondaryRefireDelay = 0.1f;
     cv->refireDelayMulti = 0.5f;
-    g_CtrlHeldTime[arg0->player][Ctrl_ButtonBitIndex(g_CtrlBindings[arg0->player].f18)] = 0;
+    g_CtrlHeldTime[arg0->player][Ctrl_ButtonBitIndex(g_CtrlBindings[arg0->player].boostBtn)] = 0.0f;
     Falcon_FindNodes((CraftVars *)cv, arg0);
 }
 
 void Falcon_Control(CtrlVars *arg0, f32 arg1) {
-    extern CraftSlot g_PlayerCraftVars[];
-    extern u16 g_CtrlBindings[][18];
-    extern f32 g_CtrlHeldTime[][16];
-
-    CraftSlot *cv = &g_PlayerCraftVars[arg0->craft_idx];
+    CraftSlot *cv = (CraftSlot *)&g_PlayerCraftVars[arg0->craft_idx];
     f32 cam_dist;
     f32 zoom;
 
-    if ((*(&g_PlayerCraftVars[cv->player].status_flags) & 1) != 0) {
+    if ((*(&g_PlayerCraftVars[cv->player].statusFlags) & 1) != 0) {
         f32 target = cv->target_speed;
         cam_dist = 0.65625f;
 
-        if (((g_PadStates[arg0->craft_idx].buttons & g_CtrlBindings[arg0->craft_idx][9]) != 0) &&
-            ((g_PadStates[arg0->craft_idx].buttons & g_CtrlBindings[arg0->craft_idx][12]) == 0)) {
+        if (((g_PadStates[arg0->craft_idx].buttons & g_CtrlBindings[arg0->craft_idx].brakeBtn) != 0) &&
+            ((g_PadStates[arg0->craft_idx].buttons & g_CtrlBindings[arg0->craft_idx].boostBtn) == 0)) {
             target -= 0.09375f;
             cam_dist -= 0.65625f;
         }
         if (target < 2.25f * arg0->speed_scale) {
             target = 2.25f * arg0->speed_scale;
         }
-        target += g_CtrlHeldTime[arg0->craft_idx][Ctrl_ButtonBitIndex(g_CtrlBindings[arg0->craft_idx][12])] * 0.1875f;
+        target += g_CtrlHeldTime[arg0->craft_idx][Ctrl_ButtonBitIndex(g_CtrlBindings[arg0->craft_idx].boostBtn)] * 0.1875f;
         {
-            f32 unused = g_CtrlHeldTime[arg0->craft_idx][Ctrl_ButtonBitIndex(g_CtrlBindings[arg0->craft_idx][12])];
+            f32 unused = g_CtrlHeldTime[arg0->craft_idx][Ctrl_ButtonBitIndex(g_CtrlBindings[arg0->craft_idx].boostBtn)];
             if (unused > 1.0f) {
                 unused = 1.0f;
             }
         }
-        if ((g_PadStates[arg0->craft_idx].buttons & g_CtrlBindings[arg0->craft_idx][12]) != 0) {
+        if ((g_PadStates[arg0->craft_idx].buttons & g_CtrlBindings[arg0->craft_idx].boostBtn) != 0) {
             if (craft_contrail_get_prev_trigger(0) == 0) {
                 craft_contrail_set_trigger(0, 1, 0.0f);
             }
@@ -368,8 +373,8 @@ void Falcon_Control(CtrlVars *arg0, f32 arg1) {
             craft_contrail_set_trigger(0, 1, 0.5f);
         }
 
-        if (((g_PadStates[arg0->craft_idx].buttons & g_CtrlBindings[arg0->craft_idx][9]) == 0) &&
-            ((g_PadStates[arg0->craft_idx].buttons & g_CtrlBindings[arg0->craft_idx][12]) == 0) &&
+        if (((g_PadStates[arg0->craft_idx].buttons & g_CtrlBindings[arg0->craft_idx].brakeBtn) == 0) &&
+            ((g_PadStates[arg0->craft_idx].buttons & g_CtrlBindings[arg0->craft_idx].boostBtn) == 0) &&
             (cv->speed < 3.0f)) {
             target += 0.09375f;
             if (target > 3.0f * arg0->speed_scale) {
@@ -408,8 +413,6 @@ static const char s_ro_cd[] = "c_d";
 static const char s_ro_ab[] = "a_b";
 
 void Falcon_FireLasers(FalconVars *arg0, u8 arg1) {
-    extern CraftInitVars g_PlayerCraftVars[];
-
     u8 sp28[0x30];
     u8 sp58[0x30];
     CraftInitVars *craft = &g_PlayerCraftVars[arg0->player];
@@ -501,8 +504,6 @@ static __inline__ void apply_part_x(PartInst *inst, PartDef *pd, f32 ang) {
 }
 
 static __inline__ f32 Falcon_TurretAngle(f32 cur, f32 target, f32 dt) {
-    extern f64 fabs(f64);
-
     if (fabs((f64)(target - cur)) > (f64)0.35f) {
         f32 step;
         if (cur < target) {
@@ -574,9 +575,6 @@ void Falcon_AimTurrets(CraftObj *arg0, FalconData *arg1, f32 arg2) {
 }
 
 void Falcon_Update(FalconVars *arg0, f32 arg1) {
-    extern CtrlFireBind g_CtrlBindings[];
-    extern CraftInitVars g_PlayerCraftVars[];
-
     u16 sp20;
     f32 temp_f2;
     s32 temp_a0;
@@ -590,17 +588,17 @@ void Falcon_Update(FalconVars *arg0, f32 arg1) {
         temp_f2 = cv->refireTimer;
         if (temp_f2 > 0.0f) {
             cv->refireTimer = temp_f2 - arg1;
-        } else if (g_PadStates[temp_a1].buttons & g_CtrlBindings[temp_a1].f1A) {
+        } else if (g_PadStates[temp_a1].buttons & g_CtrlBindings[temp_a1].fireBtn) {
             cv->refireTimer = temp_f2 + cv->refireDelay;
             Falcon_FireLasers(arg0, (u8)cv->gunIndex);
             cv->gunIndex ^= 1;
         }
         temp_a0 = arg0->player;
-        if (hud_target_update(0, arg1, cv->body, cv->inst, ((u8)g_PadStates[temp_a0].buttons) & g_CtrlBindings[temp_a0].f1D, &sp20, cv->objId) & 0xFF) {
+        if (hud_target_update(0, arg1, cv->body, cv->inst, ((u8)g_PadStates[temp_a0].buttons) & g_CtrlBindings[temp_a0].secondaryBtn, &sp20, cv->objId) & 0xFF) {
             hud_target_fire(0, cv->objId, cv->body, cv->inst, cv->secondaryType, cv->gunIndex, sp20);
         }
         temp_a0_2 = arg0->player;
-        if (g_PadStates[temp_a0_2].buttons & g_CtrlBindings[temp_a0_2].f1E) {
+        if (g_PadStates[temp_a0_2].buttons & g_CtrlBindings[temp_a0_2].fireModeBtn) {
             cv->gunIndex = 0;
             cv->fireMode = (cv->fireMode + 1) & 3;
         }
@@ -699,8 +697,6 @@ s32 Falcon_Handler(GameObj *arg0, u16 arg1, void *arg2) {
 }
 
 f32 falcon_turret_angle_step(f32 arg0, f32 arg1, f32 arg2) {
-    extern double fabs(double);
-
     if (fabs(arg1 - arg0) > 0.35f) {
         if (arg0 < arg1) {
             if (arg1 - arg0 > 180.0f) {

@@ -32,7 +32,7 @@ enum ShuttleTrailKind {
 typedef struct {
     u8 pad0[0x6C];
     u8 f6C[0x50];
-    f32 fBC;
+    s32 fBC;
     u8 padC0[8];
     f32 fC8;
     f32 fCC;
@@ -359,13 +359,18 @@ extern void ai_path_trigger_pitch_up(s32);
 extern f32 ai_path_get_speed(s32);
 extern void ai_path_apply_impulse(s32, Vec3f *);
 extern u8 Ai_FindTargetNear(s32, f32, s32);
+extern void Ai_SetMode(void *, s32);
+extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
+extern s32 actor_send_msg(u16, u32, void *);
+extern s16 Rand_Next(void);
+extern void ion_spark_spawn(void *, f32);
+extern void shockwave_spawn_raw(s32, void *, s32, f32, f32, f32);
+extern u16 dust_cloud_emitter_spawn(void *, u16, f32, f32, f32, f32);
 s32 Shuttle_AimGun_A(ShuttleAimWrap *arg0, s32 arg1);
 s32 Shuttle_AimGun_B(ShuttleAimWrap *arg0, s32 arg1);
 s32 Shuttle_AimGun_C(ShuttleAimWrap *arg0);
 
 void Shuttle_OnAiReset(GameObj *arg0) {
-    extern void Ai_SetMode(void *, f32);
-
     EnemyData *s = arg0->data;
     Cfg *cfg = s->cfg;
     Cfg *dcfg;
@@ -396,8 +401,6 @@ void Shuttle_OnAiReset(GameObj *arg0) {
 }
 
 s32 Shuttle_AimGun_A(ShuttleAimWrap *arg0, s32 arg1) {
-    extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
-
     Mat3x4 mat;
     f32 spd;
     ShuttleAimObj *obj = arg0->obj;
@@ -436,8 +439,6 @@ s32 Shuttle_AimGun_A(ShuttleAimWrap *arg0, s32 arg1) {
 }
 
 s32 Shuttle_AimGun_B(ShuttleAimWrap *arg0, s32 arg1) {
-    extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
-
     Mat3x4 mat;
     f32 spd;
     ShuttleAimObj *obj = arg0->obj;
@@ -480,9 +481,6 @@ s32 Shuttle_AimGun_B(ShuttleAimWrap *arg0, s32 arg1) {
 }
 
 s32 Shuttle_AimGun_C(ShuttleAimWrap *arg0) {
-    extern void actor_send_msg(u16, s32, Msg58 *);
-    extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
-
     Mat3x4 mat;
     Msg58 msg;
     f32 spd;
@@ -515,11 +513,6 @@ s32 Shuttle_AimGun_C(ShuttleAimWrap *arg0) {
 }
 
 void Shuttle_SpawnEffects(ShipObj *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    extern s32 Rand_Next(void);
-    extern void ion_spark_spawn(ShipObj *, f32);
-    extern void shockwave_spawn_raw(s32, ObjFrame *, s32, f32, f32, f32);
-    extern u16 dust_cloud_emitter_spawn(ShipObj *, u16, f32, f32, f32, f32);
-
     Vec3f v;
     Vec3f p;
     ObjFrame frame;
@@ -632,14 +625,6 @@ static __inline__ void node_mtx_end(Mat3x4 *m, NodeInfo *info) {
 }
 
 s32 Shuttle_Handler(ShuttleGameObj *arg0, u16 arg1, void *arg2) {
-    extern s16 Rand_Next(void);
-    extern void actor_send_msg(u16, s32, HitMsg *);
-    extern void ion_spark_spawn(Vec3f *, f32);
-    extern void shockwave_spawn_raw(s32, ObjBody *, s32, f32, f32, f32);
-    extern void dust_cloud_emitter_spawn(Vec3f *, u16, f32, f32, f32, f32);
-    extern void sndAddEmitter(s32, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
-    extern void Ai_SetMode(s32, s32);
-
     ShuttleVars *shuttle = arg0->data;
     union {
         Quat q;
@@ -1039,7 +1024,7 @@ s32 Shuttle_Handler(ShuttleGameObj *arg0, u16 arg1, void *arg2) {
                         shuttle->radarNode = actor_list_add(g_ObjListIds[(ev->u.i == 1) ? (0x1A / 2) : (0x18 / 2)], arg0);
                     }
                 }
-                Ai_SetMode(shuttle->ai, ev->u.i);
+                Ai_SetMode((void *)shuttle->ai, ev->u.i);
             }
             break;
         default:

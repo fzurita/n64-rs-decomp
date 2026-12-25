@@ -57,7 +57,7 @@ typedef struct {
     f32 radius;
     s16 flags;
     s16 pad12;
-    s32 palette;
+    void *palette;
     s8 colour;
     s8 colour2;
     s16 pad1A;
@@ -85,6 +85,8 @@ extern u8 g_weapon_phase_idx;
 extern f32 g_ScriptValue;
 extern Vec3f g_MissileRayDelta;
 extern WorldHit g_MissileRayHit;
+extern u16 *g_weapon_info_table;
+extern void *g_weapon_lights_pal;
 
 extern s32 Laser_Create(void *, u32, void *);
 extern s32 bomb_actor_handler(void *, u32, void *);
@@ -103,13 +105,13 @@ extern void *asset_load_file(void *);
 extern u16 List_Next(Iter *);
 extern u16 actor_list_iter_begin(u16, Iter *);
 extern Entity *Obj_Get(u16);
-extern s32 heap_free();
+extern void heap_free(void *);
 extern void DLight_Handler(void);
+extern u16 actor_create(void *, void *, s32, s8);
+extern u16 tex_load_single(const void *, s32, u16);
+extern s32 coll_ray_vs_model(void *, void *, Vec3f *, void *);
 
 u16 weapon_fire_projectile(s32 arg0, u16 arg1, void *arg2, Vec3f *arg3, s32 arg4, f32 arg5, f32 arg6) {
-    extern s32 actor_create(void *, WeaponParams *, s32, s32);
-    extern u16 *g_weapon_info_table;
-
     WeaponParams p;
     u16 ret;
 
@@ -243,10 +245,6 @@ u16 weapon_fire_projectile(s32 arg0, u16 arg1, void *arg2, Vec3f *arg3, s32 arg4
 static const char sTieBomb[] = "weapon_spr/tie_bomb";
 
 void weapons_init(void) {
-    extern u16 tex_load_single(void *, s32, s32);
-    extern void *g_weapon_info_table;
-    extern void *g_weapon_lights_pal;
-
     s32 i;
     s32 slot;
     s8 *p;
@@ -281,8 +279,6 @@ void weapons_init(void) {
 }
 
 u16 Weapon_FindTargetAhead(RaySrc *arg0, f32 arg1, u16 arg2, u16 arg3, WorldHit *arg4) {
-    extern s32 coll_ray_vs_model(void *, RaySrc *, Vec3f *, WorldHit *);
-
     Iter iter;
     Vec3f scaled;
     u16 cur;
@@ -309,8 +305,6 @@ u16 Weapon_FindTargetAhead(RaySrc *arg0, f32 arg1, u16 arg2, u16 arg3, WorldHit 
 }
 
 u16 Weapon_FindTargetNear(RaySrc *arg0, u16 arg1, f32 arg2, u16 arg3, u16 arg4, void *arg5) {
-    extern s32 coll_ray_vs_model(void *, RaySrc *, Vec3f *, void *);
-
     Iter iter;
     Vec3f scaled;
     u16 cur;
@@ -330,17 +324,11 @@ u16 Weapon_FindTargetNear(RaySrc *arg0, u16 arg1, f32 arg2, u16 arg3, u16 arg4, 
 }
 
 void weapons_shutdown(void) {
-    extern s32 g_weapon_info_table;
-    extern s32 g_weapon_lights_pal;
-
     heap_free(g_weapon_info_table);
     heap_free(g_weapon_lights_pal);
 }
 
 void Shockwave_Spawn(Vec3f *arg0) {
-    extern void actor_create(void *, void *, s32, s32);
-    extern s32 g_weapon_lights_pal;
-
     DLightParams sp;
     sp.x = arg0->x;
     sp.y = arg0->y - 1.0f;
@@ -355,9 +343,6 @@ void Shockwave_Spawn(Vec3f *arg0) {
 }
 
 void Shockwave_SpawnType(Vec3f *arg0, s8 arg1) {
-    extern void actor_create(void *, void *, s32, s32);
-    extern s32 g_weapon_lights_pal;
-
     DLightParams sp;
     sp.x = arg0->x;
     sp.y = arg0->y - 1.0f;
@@ -372,14 +357,10 @@ void Shockwave_SpawnType(Vec3f *arg0, s8 arg1) {
 }
 
 void weapon_reload_bomb_sprite(void) {
-    extern u16 tex_load_single();
-
     g_weapon_bomb_texmat = tex_load_single(sTieBomb, 0, 0);
 }
 
 s32 Missile_FindTarget(Mover *arg0, s32 arg1, Vec3f *arg2, u16 arg3) {
-    extern s32 coll_ray_vs_model(void *, Vec3f *, Vec3f *, WorldHit *);
-
     Iter iter;
     u16 cur;
 

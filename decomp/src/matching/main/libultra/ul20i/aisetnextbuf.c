@@ -20,8 +20,9 @@
  * @param size Length of next audio buffer in bytes, maximum size 0x40000 bytes / 256 KiB. Should be a multiple of 8.
  * @return 0 if the DMA was enqueued successfully, -1 if the DMA could not yet be queued.
  */
+extern u8 hdwrBugFlag;
+
 s32 osAiSetNextBuffer(void* bufPtr, u32 size) {
-    extern u8 hdwrBugFlag;
     char* bptr;
 
 #if BUILD_VERSION >= VERSION_J

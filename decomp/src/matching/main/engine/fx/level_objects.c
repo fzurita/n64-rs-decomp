@@ -128,7 +128,7 @@ typedef struct {
     u16 prev;
     u16 next;
     u16 kind;
-    u16 pad6;
+    s16 cell;
     TriggerDef *def;
 } TriggerMapNode;
 typedef struct {
@@ -190,6 +190,9 @@ extern s32 g_Difficulty;
 extern s32 g_LoopFlags;
 extern s32 g_FixedCamPos;
 extern u16 g_ObjListMisc[1];
+extern TriggerMapNode *map_nodes_pool;
+extern TriggerDef **NonGridObjects;
+extern TrigGrid g_TrigGrid;
 
 extern void *gsys_malloc(u32 size, s32 flags);
 extern f32 float_fmod_wrap(f32 x, f32 y);
@@ -197,8 +200,11 @@ extern s32 sprintf(char *buf, const char *fmt, ...);
 extern void L3d_MarkTiles8000(f32 x0, f32 x1, f32 z0, f32 z1);
 extern void L3d_MarkTiles4000(f32 x0, f32 x1, f32 z0, f32 z1);
 extern void hob_model_load(const char *path, void *tint, s32 a2, s32 a3);
+extern ModelInst *hob_inst_create(const char *name);
+extern void hob_inst_destroy(ModelInst *inst);
 extern LevelFile *asset_load_file(const char *path);
 extern void Actor_LoadModels(void);
+extern u16 Actor_Spawn(void *actor);
 extern s32 Actor_GetStageCount(void *actor, s32 diff);
 extern void L3d_LinkZones(ZoneRec **zones, u32 count);
 extern char *Frontend_GetTurretModelName(u8 type);
@@ -223,53 +229,44 @@ s32 Actor_FindIn(LevelActorLookup *arg0, u8 *arg1);
 s32 L3d_InRange2D(void *arg0, void *arg1);
 
 void Map_AllocNode(s32 arg0, Vec3f *arg1) {
-    extern NodeC *map_nodes_pool;
-    extern GridState g_TrigGrid;
-
-    s32 gx = (s32)((arg1->x - g_TrigGrid.originX) * 0.25f);
+    s32 gx = (s32)((arg1->x - g_TrigGrid.minX) * 0.25f);
     s32 gz;
     s32 cell;
     u16 id;
 
     if (gx < 0) {
         gx = 0;
-    } else if (gx >= g_TrigGrid.width) {
-        gx = g_TrigGrid.width - 1;
+    } else if (gx >= g_TrigGrid.w) {
+        gx = g_TrigGrid.w - 1;
     }
-    gz = (s32)((arg1->z - g_TrigGrid.originZ) * 0.25f);
+    gz = (s32)((arg1->z - g_TrigGrid.minZ) * 0.25f);
     if (gz < 0) {
         gz = 0;
-    } else if (gz >= g_TrigGrid.height) {
-        gz = g_TrigGrid.height - 1;
+    } else if (gz >= g_TrigGrid.h) {
+        gz = g_TrigGrid.h - 1;
     }
     id = g_MapNodeFree;
-    cell = gx + gz * g_TrigGrid.width;
+    cell = gx + gz * g_TrigGrid.w;
     if (id != 0xFFFF) {
-        NodeC *node = &map_nodes_pool[id];
+        TriggerMapNode *node = &map_nodes_pool[id];
         g_MapNodeFree = node->next;
         if (g_MapNodeFree != 0xFFFF) {
             map_nodes_pool[g_MapNodeFree].prev = 0xFFFF;
         }
-        node->next = g_TrigGrid.cells[cell];
+        node->next = g_TrigGrid.grid[cell];
         if (node->next != 0xFFFF) {
             map_nodes_pool[node->next].prev = id;
         }
         node->prev = 0xFFFF;
         node->cell = cell;
         node->kind = 3;
-        node->obj = arg0;
-        g_TrigGrid.cells[cell] = id;
+        node->def = (TriggerDef *)arg0;
+        g_TrigGrid.grid[cell] = id;
     }
 }
 
 #define NULL ((void *)0)
 void *level_objects_load(const char *level) {
-    extern void **NonGridObjects;
-    extern TrigGrid g_TrigGrid;
-    extern ModelInst *hob_inst_create(const char *name);
-    extern void hob_inst_destroy(ModelInst *inst);
-    extern void Actor_Spawn(void *actor);
-
     char path[40];
     Vec3f minB;
     Vec3f maxB;
@@ -538,12 +535,12 @@ void *level_objects_load(const char *level) {
 
     if (g_PendingCount != 0) {
         s32 n;
-        NonGridObjects = (void **)gsys_malloc((u32)g_PendingCount * 4, 0);
+        NonGridObjects = (TriggerDef **)gsys_malloc((u32)g_PendingCount * 4, 0);
         n = 0;
         for (i = 0; (u32)i < f->numActors; i++) {
             if ((f->actors[i]->flags & 4) == 0) {
                 if (Actor_GetStageCount(f->actors[i], g_Difficulty) == 2) {
-                    NonGridObjects[n++] = f->actors[i];
+                    NonGridObjects[n++] = (TriggerDef *)f->actors[i];
                 }
             }
         }
@@ -583,11 +580,6 @@ void *level_objects_load(const char *level) {
 }
 
 void L3d_UpdateTriggersAt(Vec3f *arg0) {
-    extern u16 Actor_Spawn(TriggerDef *);
-    extern TriggerMapNode *map_nodes_pool;
-    extern TriggerDef **NonGridObjects;
-    extern GridState g_TrigGrid;
-
     f32 gx;
     f32 gz;
     f32 r = 10.0f;
@@ -598,43 +590,43 @@ void L3d_UpdateTriggersAt(Vec3f *arg0) {
     s32 z;
     s32 i;
 
-    gx = (arg0->x - g_TrigGrid.originX) * 0.25f;
-    gz = (arg0->z - g_TrigGrid.originZ) * 0.25f;
+    gx = (arg0->x - g_TrigGrid.minX) * 0.25f;
+    gz = (arg0->z - g_TrigGrid.minZ) * 0.25f;
 
     minX = (s32)(gx - r);
     if (minX < 0) {
         minX = 0;
-    } else if (minX >= g_TrigGrid.width) {
-        minX = g_TrigGrid.width - 1;
+    } else if (minX >= g_TrigGrid.w) {
+        minX = g_TrigGrid.w - 1;
     }
 
     z = (s32)(gz - r);
     if (z < 0) {
         z = 0;
-    } else if (z >= g_TrigGrid.height) {
-        z = g_TrigGrid.height - 1;
+    } else if (z >= g_TrigGrid.h) {
+        z = g_TrigGrid.h - 1;
     }
 
     maxX = (s32)(gx + r);
     if (maxX < 0) {
         maxX = 0;
-    } else if (maxX >= g_TrigGrid.width) {
-        maxX = g_TrigGrid.width - 1;
+    } else if (maxX >= g_TrigGrid.w) {
+        maxX = g_TrigGrid.w - 1;
     }
 
     maxZ = (s32)(gz + r);
     if (maxZ < 0) {
         maxZ = 0;
-    } else if (maxZ >= g_TrigGrid.height) {
-        maxZ = g_TrigGrid.height - 1;
+    } else if (maxZ >= g_TrigGrid.h) {
+        maxZ = g_TrigGrid.h - 1;
     }
 
     for (; z < maxZ; z++) {
         s32 cell;
         x = minX;
-        cell = x + z * g_TrigGrid.width;
+        cell = x + z * g_TrigGrid.w;
         for (; x < maxX; x++, cell++) {
-            u16 idx = g_TrigGrid.cells[(u16)cell];
+            u16 idx = g_TrigGrid.grid[(u16)cell];
             while (idx != 0xFFFF) {
                 TriggerDef *def = map_nodes_pool[idx].def;
                 s32 type = def->type;
@@ -662,7 +654,7 @@ void L3d_UpdateTriggersAt(Vec3f *arg0) {
                     if (prev != 0xFFFF) {
                         map_nodes_pool[prev].next = next;
                     } else {
-                        g_TrigGrid.cells[(u16)cell] = next;
+                        g_TrigGrid.grid[(u16)cell] = next;
                     }
 
                     if (type != 0xFFFF) {
@@ -692,9 +684,6 @@ void L3d_UpdateTriggersAt(Vec3f *arg0) {
 }
 
 s32 NonDestructible_Handler(GameObj *arg0, u16 arg1, void *arg2) {
-    extern ModelInst *hob_inst_create(char *);
-    extern void hob_inst_destroy(ModelInst *);
-
     char nameBuf[16];
     NonDestVars *vars = arg0->vars;
 
@@ -794,19 +783,14 @@ s32 NonDestructible_Handler(GameObj *arg0, u16 arg1, void *arg2) {
 }
 
 void level_objects_unload(void) {
-    extern s32 NonGridObjects;
-    extern s32 g_TrigGrid;
-
     heap_free(NonGridObjects);
-    NonGridObjects = 0;
-    heap_free((*(s32 *)(&g_TrigGrid)));
-    heap_free((*(s32 *)((s8 *)(&g_TrigGrid) + (0x1C))));
+    NonGridObjects = NULL;
+    heap_free(g_TrigGrid.actors);
+    heap_free(g_TrigGrid.grid);
 }
 
 void Actor_Find(s32 arg0) {
-    extern s32 g_TrigGrid;
-
-    Actor_FindIn(g_TrigGrid, arg0);
+    Actor_FindIn((LevelActorLookup *)g_TrigGrid.actors, (u8 *)arg0);
 }
 
 s32 Actor_FindIn(LevelActorLookup *arg0, u8 *arg1) {

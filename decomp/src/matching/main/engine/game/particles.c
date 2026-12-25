@@ -224,7 +224,7 @@ typedef struct {
 } ParticleEmitterUpdate;
 typedef struct {
     ParticleEmitterUpdate *em;
-    ParticleUpdate *pt;
+    Particle *pt;
     f32 dt;
     void *drawCtx;
 } ChildDrawMsg;
@@ -322,6 +322,9 @@ extern u16 g_ObjListMisc;
 extern s32 next_free_obj;
 extern ParticleTestForce g_particleTestForce;
 extern u16 g_PlayerTargetObjId[1];
+extern Particle *particle_pool;
+extern u8 *particle_colors;
+extern void *g_ParticleSprites;
 
 extern void *tex_load_pack(void *, s32, s32, s32, s32);
 extern u8 *asset_load_file(void *);
@@ -342,17 +345,17 @@ extern void drive_trig_pair_step(Quat *, Vec3f *, f32);
 extern void quat_from_unit_axis_angle(Quat *, Vec3f *, f32);
 extern void hal_QuatMul(Quat *, Quat *, Quat *);
 extern s32 heap_free();
-u16 particle_spawn(ParticleEmitterSpawn *arg0, Vec3f *arg1, u16 *arg2, Vec3f *arg3);
-void particle_list_update(ParticleEmitterUpdate *arg0, f32 arg1, Vec3f *arg2, HalSpriteUpdate **arg3, void *arg4);
-
+extern void *heap_alloc(u32, s32);
+extern void actor_destroy(u16);
+extern void *Obj_GetFrame(u16);
+extern u16 actor_create(void *, void *, s32, s32);
+extern u16 Obj_MakeRef(s32, u16);
+extern s32 actor_send_msg(u16, u32, void *);
 extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
+u16 particle_spawn(ParticleEmitterSpawn *arg0, Vec3f *arg1, u16 *arg2, Vec3f *arg3);
+void particle_list_update(ParticleEmitterUpdate *arg0, f32 arg1, Vec3f *arg2, HalSprite **arg3, void *arg4);
 
 void particles_init(void) {
-    extern ParticlePoolSlot *heap_alloc(u32, s32);
-    extern ParticlePoolSlot *particle_pool;
-    extern u8 *particle_colors;
-    extern void *g_ParticleSprites;
-
     s32 i;
     particle_pool = heap_alloc(0x3600, 0);
     for (i = 0; i < 128; i++) {
@@ -368,10 +371,6 @@ void particles_init(void) {
 }
 
 s32 actor_particle_emitter_handler(GameObj *arg0, u16 arg1, void *arg2) {
-    extern void *heap_alloc(s32, s32);
-    extern void actor_destroy(u16);
-    extern ShadowFrame *Obj_GetFrame(u16);
-
     ParticleEmitter *vars = arg0->data;
     Vec3f delta;
     Vec3f off;
@@ -511,10 +510,6 @@ s32 actor_particle_emitter_handler(GameObj *arg0, u16 arg1, void *arg2) {
 }
 
 u16 particle_spawn(ParticleEmitterSpawn *arg0, Vec3f *arg1, u16 *arg2, Vec3f *arg3) {
-    extern u16 actor_create(void *, ChildCreateMsg *, s32, s32);
-    extern u16 Obj_MakeRef(u16, u16);
-    extern Particle *particle_pool;
-
     u16 idx = g_particleFreeHead;
     Particle *pt;
     Vec3f v;
@@ -645,11 +640,7 @@ u16 particle_spawn(ParticleEmitterSpawn *arg0, Vec3f *arg1, u16 *arg2, Vec3f *ar
     return idx;
 }
 
-void particle_list_update(ParticleEmitterUpdate *arg0, f32 arg1, Vec3f *arg2, HalSpriteUpdate **arg3, void *arg4) {
-    extern void actor_send_msg(u16, s32, ChildDrawMsg *);
-    extern void actor_destroy(u16);
-    extern ParticleUpdate *particle_pool;
-
+void particle_list_update(ParticleEmitterUpdate *arg0, f32 arg1, Vec3f *arg2, HalSprite **arg3, void *arg4) {
     f32 dGravity[3];
     ChildDrawMsg msg;
     f32 drag = arg0->drag;
@@ -680,7 +671,7 @@ void particle_list_update(ParticleEmitterUpdate *arg0, f32 arg1, Vec3f *arg2, Ha
     }
 
     for (idx = arg0->particles; idx != 0xFFFF; idx = numPoint) {
-        ParticleUpdate *pt = &particle_pool[idx];
+        Particle *pt = &particle_pool[idx];
 
         numPoint = pt->next;
         pt->life -= arg1;
@@ -778,12 +769,12 @@ void particle_list_update(ParticleEmitterUpdate *arg0, f32 arg1, Vec3f *arg2, Ha
         pt->spr.pos[2] = (s16)(s32)(pt->pos.z * 256.0f * 4.0f);
 
         j = pt->framePos & 0xFF00;
-        pt->framePos = (u16)((f32)pt->framePos + (f32)pt->frameSpeed * arg1);
+        pt->framePos = (u16)((f32)pt->framePos + (f32)pt->u.s.frameSpeed * arg1);
         if ((pt->framePos & 0xFF00) != j) {
             if (pt->framePos >= pt->frameCount) {
                 if (pt->flags & 0x10) {
                     pt->framePos = pt->frameCount - 0x100;
-                    pt->frameSpeed = 0;
+                    pt->u.s.frameSpeed = 0;
                 } else {
                     pt->framePos -= pt->frameCount;
                 }
@@ -804,7 +795,7 @@ void particle_list_update(ParticleEmitterUpdate *arg0, f32 arg1, Vec3f *arg2, Ha
         pt->spr.height = pt->spr.width;
 
         if (arg3 != NULL) {
-            HalSpriteUpdate *head = *arg3;
+            HalSprite *head = *arg3;
             pt->spr.next = head;
             if (head != NULL) {
                 head->prev = &pt->spr;
@@ -816,14 +807,12 @@ void particle_list_update(ParticleEmitterUpdate *arg0, f32 arg1, Vec3f *arg2, Ha
 }
 
 static __inline__ void init_emitter_defaults(ParticleEmitterParams *em, ParticleOriginFrame *arg1) {
-    extern s32 g_ParticleSprites;
-
     s32 tmp;
     float fval;
     em->pos = arg1->pos;
     em->dir = arg1->fwd;
     hal_VecCross(&em->side, &arg1->fwd, &arg1->up);
-    tmp = g_ParticleSprites;
+    tmp = (s32)g_ParticleSprites;
     em->vel.z = 0.0f;
     em->vel.y = 0.0f;
     em->vel.x = 0.0f;
@@ -854,13 +843,6 @@ static __inline__ void init_emitter_defaults(ParticleEmitterParams *em, Particle
 }
 
 void particle_emitter_spawn_test(u16 arg0) {
-    extern s32 actor_send_msg(s32, s32, ParticleEmitterAttach **);
-    extern u16 actor_create(void *, ParticleEmitterParams *, s32, s32);
-    extern ParticleOriginFrame *Obj_GetFrame(u16);
-    extern u16 Obj_MakeRef(s32, u16);
-    extern s32 particle_colors;
-    extern s32 g_ParticleSprites;
-
     ParticleEmitterParams sp;
     ParticleEmitterAttach *inst;
     ParticleOriginFrame *src = Obj_GetFrame(arg0);
@@ -872,10 +854,10 @@ void particle_emitter_spawn_test(u16 arg0) {
         unsigned int ival;
         float fval;
         init_emitter_defaults(&sp, src);
-        sp.frames = g_ParticleSprites;
+        sp.frames = (s32)g_ParticleSprites;
         ival = 0x100;
         sp.numFrames = 6;
-        sp.colors = particle_colors;
+        sp.colors = (s32)particle_colors;
         sp.numColors = 0x10;
         sp.sizeStart = 0x19;
         sp.sizeEnd = ival;
@@ -910,18 +892,12 @@ void particle_emitter_spawn_test(u16 arg0) {
 }
 
 void particles_shutdown(void) {
-    extern s32 particle_pool;
-    extern s32 particle_colors;
-    extern s32 g_ParticleSprites;
-
     heap_free(particle_pool);
     heap_free(g_ParticleSprites);
     heap_free(particle_colors);
 }
 
 void particle_emitter_cfg_init(ParticleEmitterInitParams *arg0, ParticleOriginFrame *arg1) {
-    extern s32 g_ParticleSprites;
-
     s32 tmp;
 
     if (arg1 != NULL) {
@@ -936,7 +912,7 @@ void particle_emitter_cfg_init(ParticleEmitterInitParams *arg0, ParticleOriginFr
         arg0->dir.z = 1.0f;
         arg0->side.x = 1.0f;
     }
-    tmp = g_ParticleSprites;
+    tmp = (s32)g_ParticleSprites;
     arg0->sizeStart = 0xC;
     arg0->spreadSide = 0;
     arg0->spreadDir = 0;
@@ -963,20 +939,14 @@ void particle_emitter_cfg_init(ParticleEmitterInitParams *arg0, ParticleOriginFr
 }
 
 s32 particle_emitter_create(s32 arg0) {
-    extern s32 actor_create();
-
-    return actor_create(&actor_particle_emitter_handler, arg0, 4, 0xF) & 0xFFFF;
+    return actor_create(&actor_particle_emitter_handler, (void *)arg0, 4, 0xF) & 0xFFFF;
 }
 
 void particle_emitter_destroy(u16 arg0) {
-    extern s32 actor_destroy();
-
     actor_destroy(arg0);
 }
 
 void particle_emitter_add_force_field(u16 arg0, s32 arg1) {
-    extern s32 actor_send_msg(u16, s32, ParticleEmitterForces **);
-
     ParticleEmitterForces *sp10 = NULL;
     s32 i;
     if (arg0 != 0xFFFF) {
@@ -994,9 +964,6 @@ void particle_emitter_add_force_field(u16 arg0, s32 arg1) {
 }
 
 void Particle_AttachEmitter(u16 arg0, u16 arg1, Vec3f *arg2, f32 arg3) {
-    extern s32 actor_send_msg(u16, s32, void **);
-    extern u16 Obj_MakeRef(u16, u16);
-
     void *sp10 = NULL;
     if (arg0 != 0xFFFF && arg1 != 0xFFFF) {
         actor_send_msg(arg0, 0x1000, &sp10);
@@ -1013,8 +980,6 @@ void Particle_AttachEmitter(u16 arg0, u16 arg1, Vec3f *arg2, f32 arg3) {
 }
 
 void particle_emitter_set_pos(u16 arg0, Vec3f *arg1) {
-    extern s32 actor_send_msg(u16, s32, void **);
-
     void *sp10 = NULL;
     if (arg0 != 0xFFFF) {
         actor_send_msg(arg0, 0x1000, &sp10);
@@ -1025,8 +990,6 @@ void particle_emitter_set_pos(u16 arg0, Vec3f *arg1) {
 }
 
 s32 particle_emitter_get_state(u16 arg0) {
-    extern s32 actor_send_msg(u16, s32, s32 *);
-
     s32 sp10 = 0;
     if (arg0 != 0xFFFF) {
         actor_send_msg(arg0, 0x1000, &sp10);

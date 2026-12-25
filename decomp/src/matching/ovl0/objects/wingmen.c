@@ -428,6 +428,11 @@ extern void ai_path_set_turbulence(s32, s32, f32, f32);
 extern void AiMove_Update(s32, f32);
 extern void ai_path_set_trail_params(s32, s32, u8, u8, s32, s32);
 extern void ai_path_apply_impulse(s32, Vec3f *);
+extern void Ai_SetMode(s32, s32);
+extern void hob_inst_get_hardpoint(void *, const char *, s32, void *, s32, s32);
+extern void pose_to_mtx34_scaled(void *, void *, f32);
+extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
+extern u8 sndCheckEmitter(s32 *);
 s32 Wingman_GunCallback_A(AiWrap *arg0);
 s32 Wingman_AimGun(WingmanAimWrap *arg0, s32 arg1);
 s32 Wingman_GunCallback_B(AiWrap *arg0);
@@ -438,8 +443,6 @@ s32 Wingman_ReturnTrue(void);
 s32 Wingman_GunCallback_F(AiWrap *arg0);
 
 void Wingman_OnAiReset(ObjHandle *arg0) {
-    extern s32 Ai_SetMode();
-
     WingmanData *data;
     WingmanCfg *cfg;
     WingmanCfg *diffCfg;
@@ -495,8 +498,6 @@ void Wingman_SetupGun(WingmanData *arg0) {
 }
 
 u8 Wingman_PlaySfx_46_47(ObjData *arg0, s32 arg1, f32 arg2, u32 arg3) {
-    extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
-
     Msg28 msg;
     f32 sp48;
     s32 ret = 0;
@@ -548,12 +549,9 @@ u8 Wingman_PlaySfx_46_47(ObjData *arg0, s32 arg1, f32 arg2, u32 arg3) {
 }
 
 s32 Wingman_GunCallback_A(AiWrap *arg0) {
-    extern void hob_inst_get_hardpoint(s32, void *, s32, Mat3x4 *, s32, s32);
-    extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
-
     Mat3x4 mat;
     AiObj *obj = arg0->obj;
-    void *node = NULL;
+    const char *node = NULL;
     s32 idx = 0;
 
     {
@@ -583,7 +581,7 @@ s32 Wingman_GunCallback_A(AiWrap *arg0) {
             break;
     }
     obj->barrel = (obj->barrel + 1) & 3;
-    hob_inst_get_hardpoint(obj->model, node, idx, &mat, 0, 0);
+    hob_inst_get_hardpoint((void *)obj->model, node, idx, &mat, 0, 0);
     if (Wingman_PlaySfx_46_47(obj, &mat, 0.0f, obj->weapon) == 1) {
         if (obj->weapon == 1) {
             sndAddEmitter(NULL, obj, obj->vel, 20.0f, 0.2f, 0, 0x33, 0x78, 0x3C);
@@ -594,19 +592,17 @@ s32 Wingman_GunCallback_A(AiWrap *arg0) {
     goto done;
 c235:
     obj->barrel = (obj->barrel & 1) ^ 1;
-    hob_inst_get_hardpoint(obj->model, "scnd", obj->barrel, &mat, 0, 0);
+    hob_inst_get_hardpoint((void *)obj->model, "scnd", obj->barrel, &mat, 0, 0);
     Wingman_PlaySfx_46_47(obj, &mat, 0.0f, obj->weapon);
 done:
     return 0;
 }
 
 s32 Wingman_AimGun(WingmanAimWrap *arg0, s32 arg1) {
-    extern void hob_inst_get_hardpoint(s32, void *, s32, Mat3x4Pos *, s32, s32);
-    extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
-Mat3x4Pos mat;
+    Mat3x4Pos mat;
     u8 type;
     WingmanAimObj *obj;
-    void *node = NULL;
+    const char *node = NULL;
     s32 idx = 0;
 
     obj = arg0->obj;
@@ -624,7 +620,7 @@ Mat3x4Pos mat;
                     break;
             }
             obj->barrel ^= 1;
-            hob_inst_get_hardpoint(obj->model, node, idx, &mat, 0, 0);
+            hob_inst_get_hardpoint((void *)obj->model, node, idx, &mat, 0, 0);
             do { type = Wingman_PlaySfx_46_47(obj, &mat, 0.0f, obj->weapon); } while (0);
             if (arg1 == 0) {
                 ai_set_weapon_sub_delay(obj->ai, 1.0f / 30.0f, 0);
@@ -637,13 +633,13 @@ Mat3x4Pos mat;
             if (obj->barrel == 0) {
                 node = "scnd";
             }
-            hob_inst_get_hardpoint(obj->model, node, 0, &mat, 0, 0);
+            hob_inst_get_hardpoint((void *)obj->model, node, 0, &mat, 0, 0);
             if (Wingman_PlaySfx_46_47(obj, &mat, 0.0f, obj->weapon) == type) {
                 sndAddEmitter(NULL, obj, &obj->vx, 20.0f, 0.2f, 0, 0x33, 0x78, 0x3C);
             }
             break;
         case WINGWPN_BOMB:
-            hob_inst_get_hardpoint(obj->model, "zb", 0, &mat, 0, 0);
+            hob_inst_get_hardpoint((void *)obj->model, "zb", 0, &mat, 0, 0);
             mat.vx = obj->vx;
             mat.vy = obj->vy + 4.0f;
             mat.vz = obj->vz;
@@ -960,9 +956,6 @@ void Wingman_SpawnEffects(WingmanObj *arg0) {
 }
 
 s32 Wingman_UpdateMove(CrashObj *arg0, f32 arg1) {
-    extern void pose_to_mtx34_scaled(s32, CrashObj *, f32);
-    extern void sndAddEmitter(void *, CrashObj *, Vec3f *, f32, f32, s32, s32, s32, s32);
-
     Vec3f down = { 0.0f, 1.0f, 0.0f };
     GroundInfo ground;
     Quat q0;
@@ -1052,13 +1045,11 @@ s32 Wingman_UpdateMove(CrashObj *arg0, f32 arg1) {
             sndAddEmitter(NULL, arg0, &arg0->vel, 24.0f, 0.5f, 0, 0x21, 0x7E, 0x32);
         }
     }
-    pose_to_mtx34_scaled(arg0->model + 0x28, arg0, arg0->scale);
+    pose_to_mtx34_scaled((void *)(arg0->model + 0x28), arg0, arg0->scale);
     return 0;
 }
 
 void Wingman_UpdateBank(WingmanData *arg0, f32 arg1) {
-    extern u32 sndCheckEmitter();
-
     f32 temp_f0;
     f32 temp_f0_2;
     f32 temp_f2;
@@ -1094,12 +1085,7 @@ void Wingman_UpdateBank(WingmanData *arg0, f32 arg1) {
 }
 
 s32 Wingman_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
-    extern void hob_inst_get_hardpoint(ModelInst *, const char *, s32, Mat3x4 *, s32, s32);
-    extern void pose_to_mtx34_scaled(Mat3x4 *, WingmanData *, f32);
-    extern void sndAddEmitter(s32, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
-    extern u8 sndCheckEmitter(s32 *);
-    extern void Ai_SetMode(s32, s32);
-WingmanData *data = arg0->data;
+    WingmanData *data = arg0->data;
     IconInit icon;
     Vec3f diff;
     Mat3x4 pt;
@@ -1382,12 +1368,9 @@ WingmanData *data = arg0->data;
 }
 
 s32 Wingman_GunCallback_B(AiWrap *arg0) {
-    extern void hob_inst_get_hardpoint(s32, void *, s32, Mat3x4 *, s32, s32);
-    extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
-
     Mat3x4 mat;
     AiObj *obj = arg0->obj;
-    void *node = NULL;
+    const char *node = NULL;
 
     switch (obj->barrel) {
         case WINGBARREL_A0:
@@ -1398,7 +1381,7 @@ s32 Wingman_GunCallback_B(AiWrap *arg0) {
             break;
     }
     obj->barrel ^= 1;
-    hob_inst_get_hardpoint(obj->model, node, 0, &mat, 0, 0);
+    hob_inst_get_hardpoint((void *)obj->model, node, 0, &mat, 0, 0);
     if (Wingman_PlaySfx_46_47(obj, &mat, 0.0f, obj->weapon) == 1) {
         sndAddEmitter(NULL, obj, obj->vel, 20.0f, 0.2f, 0, 1, 0x5A, 0x28);
     }
@@ -1406,12 +1389,9 @@ s32 Wingman_GunCallback_B(AiWrap *arg0) {
 }
 
 s32 Wingman_GunCallback_C(AiWrap *arg0) {
-    extern void hob_inst_get_hardpoint(s32, void *, s32, Mat3x4 *, s32, s32);
-    extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
-
     Mat3x4 mat;
     AiObj *obj = arg0->obj;
-    void *node = NULL;
+    const char *node = NULL;
     s32 idx = 0;
 
     switch (obj->barrel) {
@@ -1424,7 +1404,7 @@ s32 Wingman_GunCallback_C(AiWrap *arg0) {
             break;
     }
     obj->barrel ^= 1;
-    hob_inst_get_hardpoint(obj->model, node, idx, &mat, 0, 0);
+    hob_inst_get_hardpoint((void *)obj->model, node, idx, &mat, 0, 0);
     if (Wingman_PlaySfx_46_47(obj, &mat, 0.0f, obj->weapon) == 1) {
         sndAddEmitter(NULL, obj, obj->vel, 20.0f, 0.2f, 0, 1, 0x5A, 0x28);
     }
@@ -1432,16 +1412,13 @@ s32 Wingman_GunCallback_C(AiWrap *arg0) {
 }
 
 s32 Wingman_GunCallback_D(AiWrap *arg0) {
-    extern void hob_inst_get_hardpoint(s32, void *, s32, Mat3x4 *, s32, s32);
-    extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
-
     Mat3x4 mat;
     AiObj *obj = arg0->obj;
     u8 fired;
 
-    hob_inst_get_hardpoint(obj->model, s_ro_ab, 0, &mat, 0, 0);
+    hob_inst_get_hardpoint((void *)obj->model, s_ro_ab, 0, &mat, 0, 0);
     fired = Wingman_PlaySfx_46_47(obj, &mat, 0.0f, obj->weapon);
-    hob_inst_get_hardpoint(obj->model, s_ro_ab, 1, &mat, 0, 0);
+    hob_inst_get_hardpoint((void *)obj->model, s_ro_ab, 1, &mat, 0, 0);
     fired |= Wingman_PlaySfx_46_47(obj, &mat, 0.0f, obj->weapon);
     if (fired == 1) {
         sndAddEmitter(NULL, obj, obj->vel, 20.0f, 0.2f, 0, 1, 0x5A, 0x28);
@@ -1450,12 +1427,9 @@ s32 Wingman_GunCallback_D(AiWrap *arg0) {
 }
 
 s32 Wingman_GunCallback_E(AiWrap *arg0) {
-    extern void hob_inst_get_hardpoint(s32, void *, s32, Mat3x4 *, s32, s32);
-    extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
-
     Mat3x4 mat;
     AiObj *obj = arg0->obj;
-    void *node = NULL;
+    const char *node = NULL;
     u8 fired;
 
     switch (obj->barrel) {
@@ -1467,9 +1441,9 @@ s32 Wingman_GunCallback_E(AiWrap *arg0) {
             break;
     }
     obj->barrel ^= 1;
-    hob_inst_get_hardpoint(obj->model, node, 0, &mat, 0, 0);
+    hob_inst_get_hardpoint((void *)obj->model, node, 0, &mat, 0, 0);
     fired = Wingman_PlaySfx_46_47(obj, &mat, 0.0f, obj->weapon);
-    hob_inst_get_hardpoint(obj->model, node, 1, &mat, 0, 0);
+    hob_inst_get_hardpoint((void *)obj->model, node, 1, &mat, 0, 0);
     fired |= Wingman_PlaySfx_46_47(obj, &mat, 0.0f, obj->weapon);
     if (fired == 1) {
         sndAddEmitter(NULL, obj, obj->vel, 20.0f, 0.2f, 0, 0x2E, 0x6E, 0x3C);
@@ -1482,12 +1456,9 @@ s32 Wingman_ReturnTrue(void) {
 }
 
 s32 Wingman_GunCallback_F(AiWrap *arg0) {
-    extern void hob_inst_get_hardpoint(s32, void *, s32, Mat3x4 *, s32, s32);
-    extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
-
     Mat3x4 mat;
     AiObj *obj = arg0->obj;
-    void *node = NULL;
+    const char *node = NULL;
     s32 idx = 0;
 
     switch (obj->barrel) {
@@ -1500,7 +1471,7 @@ s32 Wingman_GunCallback_F(AiWrap *arg0) {
             break;
     }
     obj->barrel ^= 1;
-    hob_inst_get_hardpoint(obj->model, node, idx, &mat, 0, 0);
+    hob_inst_get_hardpoint((void *)obj->model, node, idx, &mat, 0, 0);
     if (Wingman_PlaySfx_46_47(obj, &mat, 0.0f, obj->weapon) == 1) {
         sndAddEmitter(NULL, obj, obj->vel, 20.0f, 0.2f, 0, 0x30, 0x64, 0x32);
     }

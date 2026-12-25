@@ -48,8 +48,10 @@ typedef struct { f32 x, y, z, r2; } ColSphere;
 typedef struct { u8 *def; } ColInstRaw;
 
 extern void hal_MtxMul(Mtx34 *, Mtx34 *, Mtx34 *);
+extern void hal_MtxTransformPoint(void *, void *, void *);
 extern void hal_VecNormalize(Vec3 *);
 extern void hal_VecNormalizeTo(Vec3 *, Vec3 *);
+extern void *coll_SphereRayAsm(void *, void *, Vec3 *, Vec3 *);
 
 static __inline__ Mtx34 *Object_GetWorldMatrix(ColNode *n, Mtx34 *scratch) {
     u32 depth = 0;
@@ -69,8 +71,6 @@ static __inline__ Mtx34 *Object_GetWorldMatrix(ColNode *n, Mtx34 *scratch) {
 }
 
 s32 coll_ray_vs_model_prims(ModelInst *inst, Vec3 *origin, Vec3 *dir, RayHit *hit) {
-    extern void hal_MtxTransformPoint(Mtx34 *, Vec3 *, Vec3 *);
-
     Mtx34 mtxBuf[2];
     f32 pMin[4];
     f32 pMax[4];
@@ -348,8 +348,6 @@ next_shape:
 }
 
 s32 coll_ray_vs_model(ColObj *arg0, Vec3 *arg1, Vec3 *arg2, RayHit *arg3) {
-    extern Sphere *coll_SphereRayAsm(ColObj *, void *, Vec3 *, Vec3 *);
-
     Sphere *s;
     f32 dx, dy, dz;
     f32 dot, dd, aa;
@@ -394,8 +392,6 @@ s32 coll_ray_vs_model(ColObj *arg0, Vec3 *arg1, Vec3 *arg2, RayHit *arg3) {
 }
 
 f32 coll_ray_vs_model_sphere_t(ColInstRaw *arg0, Vec3 *arg1, Vec3 *arg2) {
-    extern ColSphere *coll_SphereRayAsm(ColInstRaw *, u8 *, Vec3 *, Vec3 *);
-
     ColSphere *s = coll_SphereRayAsm(arg0, arg0->def + 0x48, arg1, arg2);
     f32 dx, dy, dz;
     f32 dotx, doty, dotz, dot;
@@ -430,7 +426,5 @@ f32 coll_ray_vs_model_sphere_t(ColInstRaw *arg0, Vec3 *arg1, Vec3 *arg2) {
 }
 
 void coll_model_world_center_get(s32 *arg0, s32 arg1) {
-    extern f32 hal_MtxTransformPoint();
-
-    hal_MtxTransformPoint(arg0 + 0xA, *arg0 + 0x4C, arg1);
+    hal_MtxTransformPoint(arg0 + 0xA, (void *)(*arg0 + 0x4C), (void *)arg1);
 }

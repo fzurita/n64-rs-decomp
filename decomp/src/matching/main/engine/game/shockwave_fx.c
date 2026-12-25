@@ -222,6 +222,8 @@ extern f32 k_sfx_glow_normal_offsets[];
 extern u8 g_glowFreeCount;
 extern u8 *g_glowFreeList;
 extern SfxGlowFrame *g_glowFrames;
+extern u16 g_ObjListMisc[];
+extern Col4 k_sfx_glow_colors[];
 
 extern void hal_MtxMul(HalMatrix *, HalMatrix *, HalMatrix *);
 extern void rot_matrix_angle_fill_b(HalMatrix *, f32);
@@ -251,11 +253,10 @@ extern s32 hob_inst_get_hardpoint_count(void *, void *, s32 *);
 extern void *heap_alloc(s32, s32);
 extern s32 Rand_Next();
 extern void hal_VecNormalizeTo(Vec3f *, Vec3f *);
+extern u16 actor_list_add(u16, void *);
+extern s32 hob_inst_get_hardpoint_indexed(void *, void *, s32, s32 *, void *, void *, s32);
 
 s32 actor_shockwave_handler(GameObj *obj, u16 msg, void *data) {
-    extern void actor_list_add(u16, GameObj *);
-    extern u16 g_ObjListMisc;
-
     SfxShockwave *m = obj->data;
 
     switch (msg) {
@@ -278,7 +279,7 @@ s32 actor_shockwave_handler(GameObj *obj, u16 msg, void *data) {
         } else {
             m->tint = *((SfxShockwaveParams *)data)->colour;
         }
-        actor_list_add(g_ObjListMisc, obj);
+        actor_list_add(g_ObjListMisc[0], obj);
         return 1;
     }
     case MSG_DESTROY:
@@ -330,10 +331,6 @@ s32 actor_shockwave_handler(GameObj *obj, u16 msg, void *data) {
 }
 
 s32 actor_ribbon_trail_handler(TrailGameObj *obj, u16 msg, void *data) {
-    extern void actor_list_add(u16, TrailGameObj *);
-    extern void hob_inst_get_hardpoint_indexed(void *, s32, u8, s32 *, Vec3 *, s32, s32);
-    extern u16 g_ObjListMisc[1];
-
     TrailData *t = obj->data;
     s32 i;
     f32 fade;
@@ -632,8 +629,6 @@ s32 actor_ribbon_trail_handler(TrailGameObj *obj, u16 msg, void *data) {
 }
 
 s32 Sfx_AttachGlow(LightNode *node, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5) {
-    extern Col4 k_sfx_glow_colors[];
-
     s32 sp18;
     s32 count;
     f32 val;
@@ -776,9 +771,6 @@ s32 Sfx_AttachCraftGlows(u8 *arg0, void **arg1) {
 }
 
 void model_flares_submit(SfxGlow *glow, GlowModelInst *inst, DrawMsgArgs *draw) {
-    extern void hob_inst_get_hardpoint_indexed(GlowModelInst *, void *, u8, s32 *, SfxGlowFrame *, void *, s32);
-    extern u8 k_sfx_glow_colors[][4];
-
     SfxGlowFrame local;
     SfxGlowFrame *fr;
     Vec3f nrm;
@@ -836,7 +828,7 @@ void model_flares_submit(SfxGlow *glow, GlowModelInst *inst, DrawMsgArgs *draw) 
         break;
     }
 
-    glow->u.spr.rgba[3] = (u8)(u32)((f32)k_sfx_glow_colors[glow->type & 0x1F][3] * a);
+    glow->u.spr.rgba[3] = (u8)(u32)((f32)k_sfx_glow_colors[glow->type & 0x1F].c[3] * a);
     if (glow->u.spr.rgba[3] < 4) {
         return;
     }

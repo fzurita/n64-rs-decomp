@@ -27,17 +27,27 @@ extern SongNameEntry g_songNameTable[];
 extern Vec3f g_listener_prev_pos;
 extern Vec3f g_listener_vel;
 extern u8 g_InFrontend;
+extern void *g_sound_sdir_data;
+extern void *g_sound_pool_data;
+extern void *g_sound_proj_data;
+extern ListenerCam *g_ViewCamera;
+extern Vec3f g_listener_dir;
+extern Vec3f g_listener_up;
+extern Vec3f g_listener_pos;
 
 extern void *Data_LoadResourceEx(void *, s32);
 extern void audio_options_apply(void);
 extern void sndVolume(s32, s32, s32);
-extern s32 sndAddListener(s32 *, f32 *, f32 *, f32 *, f32 *, f32, f32, f32, s32, s32);
+extern s32 sndAddListener(s32 *, Vec3f *, Vec3f *, Vec3f *, Vec3f *, f32, f32, f32, s32, s32);
 extern void *heap_alloc(u32, s32);
+extern void heap_free(void *);
+extern s32 drive_ring_post_open(s32, s32, s32, const void *, s32);
 extern u8 gsys_UnloadResource(s32, s32);
 extern u32 drive_entry_stored_size(s32, char *);
 extern u8 drive_ring_post_read(s32, s32, s32, s32, u32, void *);
 extern s32 sprintf(char *, const char *, ...);
 extern f32 vec3_length(Vec3f *);
+extern u8 sndPushGroup(void *, u16, s32, void *, void *);
 extern u32 sndUpdateListener(void *, Vec3f *, Vec3f *, Vec3f *, Vec3f *, s32);
 extern s32 sndRemoveEmitter();
 extern s32 sndSilence();
@@ -46,12 +56,6 @@ extern s32 sndIsIdle();
 extern LoadedSongSlot g_loaded_songs[16];
 
 void sound_bank_init(void) {
-    extern s32 drive_ring_post_open(s32, s32, s32, void *, s32);
-    extern void sndPushGroup(void *, s32, s32, void *, void *);
-    extern void *g_sound_sdir_data;
-    extern void *g_sound_pool_data;
-    extern void *g_sound_proj_data;
-
     s32 i;
     s32 neg1 = -1;
     for (i = 15; i >= 0; i--) {
@@ -68,26 +72,19 @@ void sound_bank_init(void) {
 }
 
 void sound_listener_init(void) {
-    extern s32 g_ViewCamera;
-    extern f32 g_listener_dir;
-    extern f32 g_listener_up;
-    extern f32 g_listener_pos;
-
-    (*(f32 *)(&g_listener_pos)) = (*(f32 *)((s8 *)(g_ViewCamera) + (0x4C)));
-    (*(f32 *)((s8 *)(&g_listener_pos) + (4))) = (f32) (*(f32 *)((s8 *)(g_ViewCamera) + (0x50)));
-    (*(f32 *)((s8 *)(&g_listener_pos) + (8))) = (f32) (*(f32 *)((s8 *)(g_ViewCamera) + (0x54)));
-    (*(f32 *)(&g_listener_dir)) = (*(f32 *)((s8 *)(g_ViewCamera) + (0x30)));
-    (*(f32 *)((s8 *)(&g_listener_dir) + (4))) = (f32) (*(f32 *)((s8 *)(g_ViewCamera) + (0x3C)));
-    (*(f32 *)((s8 *)(&g_listener_dir) + (8))) = (f32) (*(f32 *)((s8 *)(g_ViewCamera) + (0x48)));
-    (*(f32 *)(&g_listener_up)) = -(*(f32 *)((s8 *)(g_ViewCamera) + (0x2C)));
-    (*(f32 *)((s8 *)(&g_listener_up) + (4))) = (f32) -(*(f32 *)((s8 *)(g_ViewCamera) + (0x38)));
-    (*(f32 *)((s8 *)(&g_listener_up) + (8))) = (f32) -(*(f32 *)((s8 *)(g_ViewCamera) + (0x44)));
+    g_listener_pos.x = g_ViewCamera->pos.x;
+    g_listener_pos.y = g_ViewCamera->pos.y;
+    g_listener_pos.z = g_ViewCamera->pos.z;
+    g_listener_dir.x = g_ViewCamera->f30;
+    g_listener_dir.y = g_ViewCamera->f3C;
+    g_listener_dir.z = g_ViewCamera->f48;
+    g_listener_up.x = -g_ViewCamera->f2C;
+    g_listener_up.y = -g_ViewCamera->f38;
+    g_listener_up.z = -g_ViewCamera->f44;
     sndAddListener(&g_sound_listener, &g_listener_pos, &g_listener_dir, &g_listener_dir, &g_listener_up, 2.0f, 2.0f, 50.0f, 0, 0x7F);
 }
 
 s32 sound_load_song_data(s32 thread, s32 songId) {
-    extern s32 drive_ring_post_open(s32, s32, s32, char *, s32);
-
     s32 i;
     for (i = 0; i < 16; i++) {
         if (g_loaded_songs[i].id == songId) {
@@ -118,11 +115,6 @@ s32 sound_load_song_data(s32 thread, s32 songId) {
 }
 
 void sound_listener_update(f32 dt) {
-    extern ListenerCam *g_ViewCamera;
-    extern Vec3f g_listener_dir;
-    extern Vec3f g_listener_up;
-    extern Vec3f g_listener_pos;
-
     ListenerCam *cam = g_ViewCamera;
     f32 spd;
     f32 scale;
@@ -162,11 +154,6 @@ void sound_listener_remove(void) {
 }
 
 void sound_bank_shutdown(void) {
-    extern s32 heap_free();
-    extern s32 g_sound_sdir_data;
-    extern s32 g_sound_pool_data;
-    extern s32 g_sound_proj_data;
-
     sndSilence();
     do {
 
@@ -179,18 +166,11 @@ void sound_bank_shutdown(void) {
 }
 
 s32 Audio_PushGroup(u16 arg0) {
-    extern s32 sndPushGroup();
-    extern s32 g_sound_sdir_data;
-    extern s32 g_sound_pool_data;
-    extern s32 g_sound_proj_data;
-
     sndPushGroup(g_sound_proj_data, arg0, g_sound_samp_handle, g_sound_sdir_data, g_sound_pool_data);
     return 1;
 }
 
 void Audio_FreeSong(s32 arg0) {
-    extern void heap_free(void *);
-
     s32 i;
     if (arg0 == -1) {
         for (i = 0; i < 16; i++) {

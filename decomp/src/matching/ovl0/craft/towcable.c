@@ -16,28 +16,6 @@ typedef enum TowWrapDir {
 } TowWrapDir;
 
 typedef struct {
-    f32 f0;
-    f32 f4;
-    f32 f8;
-    u8 padC[0x0C];
-    f32 f18;
-    u8 pad1C[0x08];
-    f32 f24;
-    u8 pad28[0x08];
-    f32 f30;
-    u8 pad34[0xF4 - 0x34];
-    u8 active;
-    u8 padF5[3];
-} SlotF8;
-typedef struct {
-    u8 pad0;
-    u8 idx;
-    u8 pad2[0x3E];
-    f32 x;
-    f32 y;
-    f32 z;
-} Target9e660;
-typedef struct {
     f32 x;
     f32 y;
     f32 z;
@@ -53,7 +31,8 @@ typedef struct {
     Vec3f pos;
     f32 fallSpeed;
     Mat3x4 mat;
-    u8 pad40[0xF4 - 0x40];
+    u8 modelInst[0x28];
+    u8 modelMtx[0x8C];
     u8 active;
     u8 settled;
     u8 padF6[2];
@@ -63,26 +42,19 @@ typedef struct {
     u8 head;
     u8 count;
     u8 hasAnchor;
-    Vec3f hook;
-    u8 pad10[0x30];
+    union {
+        Vec3f hook;
+        struct {
+            Mat3x4 mat;
+            Vec3f pos;
+        } attach;
+    } u;
     Vec3f end;
     f32 endFallSpeed;
     s32 serial;
 } TowCable;
 typedef struct { f32 x, y, z; } Vec3;
 typedef struct { f32 m[3][4]; } Mat34;
-typedef struct {
-    Vec3 pos;
-    f32 padC;
-    u8 mat10[0x18];
-    Vec3 vel;
-    u8 pad34[0xC];
-    u8 sub40[0x28];
-    u8 mat68[0x8C];
-    u8 active;
-    u8 padF5[3];
-} LinkF8;
-typedef struct { u8 active; u8 head; u8 count; } CableState;
 typedef struct {
     u8 pad0[0x10];
     Vec3 pos;
@@ -92,61 +64,49 @@ typedef struct {
     Vec3f pos;
     u8 padC[0x30 - 0xC];
 } Corner;
-typedef struct { u8 pad[0x40]; u8 modelInst[0xB8]; } TowElem;
-typedef struct {
-    u8 f0;
-    u8 f1;
-    u8 f2;
-    u8 f3;
-    Mat3x4 mat;
-    Vec3f pos;
-    u8 pad40[0x10];
-    s32 count;
-} CamState;
 
 extern Vec3f k_towUp;
 extern s32 g_HeightCache;
 extern Vp8 g_Viewports;
 extern s32 g_TowCableSerial;
 extern s32 g_GameInfoFlags;
+extern TowSegment *g_TowCableSegments;
+extern TowCable g_TowCable;
 
 extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
 extern f32 hal_VecNormalize(Vec3f *);
 extern f32 World_GetHeight(f32, f32, void *, s32);
 extern void Model_Draw(s32, void *, Vec3 *, f32);
-extern TowElem *heap_alloc(s32, s32);
+extern TowSegment *heap_alloc(s32, s32);
 extern void hob_model_load(const char *, s32, s32, s32);
 extern s32 hob_model_find_simple(const char *);
 extern void hob_inst_create_simple(s32, void *);
 extern void Model_SetDrawFlags(void *, s32, s32, s32);
 extern void heap_free(void *);
 extern void hob_inst_destroy(void *);
+extern void hal_MtxSetScale(void *, f32, f32, f32);
+extern void hal_MtxMul(void *, void *, void *);
+extern f32 vec3_length(void *);
 
 static const char s_ro_tow_cable[] = "gnrc_stuff/tow_cable";
 static const char s_ro_cable[] = "cable";
 
-void TowCable_UpdateEnd(Target9e660 *arg0) {
-    extern SlotF8 *g_TowCableSegments;
-
-    SlotF8 *tbl = g_TowCableSegments;
-    if (tbl[arg0->idx].active != 0) {
-        arg0->x = tbl[arg0->idx].f0 + tbl[arg0->idx].f18;
-        arg0->y = tbl[arg0->idx].f4 + tbl[arg0->idx].f24;
-        arg0->z = tbl[arg0->idx].f8 + tbl[arg0->idx].f30;
+void TowCable_UpdateEnd(TowCable *arg0) {
+    TowSegment *tbl = g_TowCableSegments;
+    if (tbl[arg0->head].active != 0) {
+        arg0->end.x = tbl[arg0->head].pos.x + tbl[arg0->head].mat.m[2];
+        arg0->end.y = tbl[arg0->head].pos.y + tbl[arg0->head].mat.m[5];
+        arg0->end.z = tbl[arg0->head].pos.z + tbl[arg0->head].mat.m[8];
     } else {
-        arg0->x = arg0->y = arg0->z = 0.0f;
+        arg0->end.x = arg0->end.y = arg0->end.z = 0.0f;
     }
 }
 
 static __inline__ void call_180f0(Mat3x4 *s, f32 w, f32 len) {
-    extern void hal_MtxSetScale(Mat3x4 *, f32, f32, f32);
-
     hal_MtxSetScale(s, w, w, len);
 }
 
 static __inline__ void TowCable_SegmentMatrix(TowSegment *seg, Vec3f *d, f32 len, Vec3f *pos, Mat3x4 *m, Mat3x4 *s, Vec3f *r, Vec3f *u) {
-    extern void hal_MtxMul(Mat3x4 *, Mat3x4 *, Mat3x4 *);
-
     m->m[9] = pos->x;
     m->m[10] = pos->y;
     m->m[11] = pos->z;
@@ -167,10 +127,6 @@ static __inline__ void TowCable_SegmentMatrix(TowSegment *seg, Vec3f *d, f32 len
 }
 
 void TowCable_Update(Vec3f *hook, LegFrame *legs, f32 dt) {
-    extern f32 vec3_length(Vec3f *);
-    extern TowSegment *g_TowCableSegments;
-    extern TowCable g_TowCable;
-
     Vec3f d;
     Vec3f bd;
     Mat3x4 m;
@@ -189,9 +145,9 @@ void TowCable_Update(Vec3f *hook, LegFrame *legs, f32 dt) {
         if (tc->hasAnchor != 0) {
             tc->hasAnchor = 0;
         }
-        d.x = tc->hook.x - hook->x;
-        d.y = tc->hook.y - hook->y;
-        d.z = tc->hook.z - hook->z;
+        d.x = tc->u.hook.x - hook->x;
+        d.y = tc->u.hook.y - hook->y;
+        d.z = tc->u.hook.z - hook->z;
         len = vec3_length(&d);
         if (len != 0.0f) {
             d.x /= len;
@@ -342,15 +298,9 @@ void TowCable_Update(Vec3f *hook, LegFrame *legs, f32 dt) {
 }
 
 void TowCable_Draw(s32 *arg0) {
-    extern void hal_MtxMul(void *, Mat34 *, void *);
-    extern void hal_MtxSetScale(Mat34 *, f32, f32, f32);
-    extern f32 vec3_length(Vec3 *);
-    extern LinkF8 *g_TowCableSegments;
-    extern CableState g_TowCable;
-
-    CableState *tc = &g_TowCable;
+    TowCable *tc = &g_TowCable;
     s32 i;
-    if (tc->active == 0) {
+    if (tc->state == 0) {
         return;
     }
     for (i = 0; i < tc->count; i++) {
@@ -359,7 +309,7 @@ void TowCable_Draw(s32 *arg0) {
             idx += 0x3C;
         }
         if (g_TowCableSegments[idx].active != 0) {
-            LinkF8 *link = &g_TowCableSegments[idx];
+            TowSegment *link = &g_TowCableSegments[idx];
             Mat34 mat;
             Vec3 d;
             Vec3 p;
@@ -373,19 +323,17 @@ void TowCable_Draw(s32 *arg0) {
             } else if (scale > 15.0f) {
                 scale = 15.0f;
             }
-            p.x = link->pos.x + link->vel.x * 0.165f;
-            p.y = link->pos.y + link->vel.y * 0.165f;
-            p.z = link->pos.z + link->vel.z * 0.165f;
+            p.x = link->pos.x + link->mat.m[6] * 0.165f;
+            p.y = link->pos.y + link->mat.m[7] * 0.165f;
+            p.z = link->pos.z + link->mat.m[8] * 0.165f;
             hal_MtxSetScale(&mat, scale, scale, 1.0f);
-            hal_MtxMul(link->mat10, &mat, link->mat68);
-            Model_Draw(*arg0, link->sub40, &p, 0.33f);
+            hal_MtxMul(&link->mat, &mat, link->modelMtx);
+            Model_Draw(*arg0, link->modelInst, &p, 0.33f);
         }
     }
 }
 
 s32 TowCable_CheckWrap(Vec3f *pos, u8 *state, Corner *corners, f32 max_dist, u8 *laps) {
-    extern f32 vec3_length(Vec3f *);
-
     Vec3f d;
     f32 best_dist = 1000.0f;
     u8 i;
@@ -450,8 +398,6 @@ s32 TowCable_CheckWrap(Vec3f *pos, u8 *state, Corner *corners, f32 max_dist, u8 
 }
 
 void TowCable_Create(void) {
-    extern TowElem *g_TowCableSegments;
-
     s32 model;
     u32 i;
     g_TowCableSegments = heap_alloc(0x3A20, 0);
@@ -467,14 +413,10 @@ void TowCable_Create(void) {
 }
 
 void TowCable_Reset(void) {
-    extern TowCable g_TowCable;
-
     g_TowCable.state = 0;
 }
 
 void TowCable_Free(void) {
-    extern TowElem *g_TowCableSegments;
-
     u32 i;
     for (i = 0; i < 0x3C; i++) {
         hob_inst_destroy(&g_TowCableSegments[i].modelInst);
@@ -487,52 +429,42 @@ s32 TowCable_GetSerial(void) {
 }
 
 void TowCable_Attach(Mat3x4 *arg0, Vec3f *arg1, u8 *arg2) {
-    extern CamState g_TowCable;
-
-    CamState *cs = &g_TowCable;
+    TowCable *cs = &g_TowCable;
 
     if (arg1 != NULL) {
-        cs->pos = *arg1;
-        cs->f3 = 1;
+        cs->u.attach.pos = *arg1;
+        cs->hasAnchor = 1;
     } else {
-        cs->f3 = 0;
+        cs->hasAnchor = 0;
     }
-    cs->f0 = 1;
-    cs->mat = *arg0;
-    cs->f1 = 0;
-    cs->f2 = 0;
+    cs->state = 1;
+    cs->u.attach.mat = *arg0;
+    cs->head = 0;
+    cs->count = 0;
     arg2[0] = 0;
     arg2[1] = 0;
-    cs->count++;
+    cs->serial++;
 }
 
 void TowCable_Release(void) {
-    extern TowCable g_TowCable;
-
     g_TowCable.state = 4;
     TowCable_UpdateEnd(&g_TowCable);
     g_TowCable.endFallSpeed = 0.0f;
 }
 
 void TowCable_Wrap(void) {
-    extern TowCable g_TowCable;
-
     g_TowCable.state = 3;
     TowCable_UpdateEnd(&g_TowCable);
     g_TowCable.endFallSpeed = 0.0f;
 }
 
 void TowCable_CheckTarget(s32 arg0) {
-    extern TowCable g_TowCable;
-
     if ((g_TowCable.state == 3) && (g_TowCable.serial == arg0)) {
         g_TowCable.state = 4;
     }
 }
 
 s32 TowCable_IsIdle(void) {
-    extern TowCable g_TowCable;
-
     s32 var_a0;
 
     var_a0 = 0;

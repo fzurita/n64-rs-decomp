@@ -75,7 +75,9 @@ typedef struct {
 typedef struct {
     u8 pad0[0x184];
     u16 flags;
-    u8 pad186[0x2A0 - 0x186];
+    u8 pad186[0x292 - 0x186];
+    u16 cockpitId;
+    u8 pad294[0x2A0 - 0x294];
 } PlayerCraft;
 typedef struct {
     Mat3x4 mat;
@@ -144,6 +146,10 @@ extern PlayerMat g_PlayerOrientMtx[];
 extern PlayerCam g_Cameras[];
 extern PlayerViewWrap g_Viewports[];
 extern u16 g_ObjListMisc;
+extern f32 g_CockpitBlink[][4];
+extern LightDef *g_CockpitLights[];
+extern CockpitData *g_Cockpit;
+extern PlayerCraft g_Players[];
 
 extern s32 Hud_SetupFace(void *, s32, s32);
 extern void hud_set_cockpit_face_tex(LightSlot *, u16, u8 *);
@@ -168,19 +174,16 @@ extern s32 hob_inst_find_tag_by_name();
 s32 Cockpit_FindNamed(s32 arg0);
 
 void Cockpit_InitLights(CockpitLightInit *arg0, u8 arg1) {
-    extern CockpitBlinkRow g_CockpitBlink[];
-    extern CockpitLightEntry *g_CockpitLights[];
-
     u8 i;
     s32 v;
 
     if (g_CockpitLights[(u8)arg1] != NULL) {
         arg0->count = 0;
-        for (i = 0; g_CockpitLights[(u8)arg1][i].name != 0; i++) {
-            v = Cockpit_FindNamed(g_CockpitLights[(u8)arg1][i].name);
+        for (i = 0; g_CockpitLights[(u8)arg1][i].name != NULL; i++) {
+            v = Cockpit_FindNamed((s32)g_CockpitLights[(u8)arg1][i].name);
             if (v != 0) {
                 Hud_SetupFace(&arg0->slots[arg0->count], v, 1);
-                arg0->timer[arg0->count] = g_CockpitBlink[g_CockpitLights[(u8)arg1][arg0->count].blink].first;
+                arg0->timer[arg0->count] = g_CockpitBlink[g_CockpitLights[(u8)arg1][arg0->count].pattern][0];
                 arg0->phase[arg0->count] = 0;
                 arg0->count++;
             }
@@ -189,9 +192,6 @@ void Cockpit_InitLights(CockpitLightInit *arg0, u8 arg1) {
 }
 
 void Cockpit_UpdateLights(LightCtrl *arg0, u8 arg1, f32 arg2) {
-    extern LightDef *g_CockpitLights[];
-    extern f32 g_CockpitBlink[][4];
-
     u8 i;
     u8 alpha;
     u8 *col;
@@ -241,9 +241,6 @@ void Cockpit_UpdateLights(LightCtrl *arg0, u8 arg1, f32 arg2) {
 }
 
 s32 Cockpit_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
-    extern CockpitData *g_Cockpit;
-    extern PlayerCraft g_Players[];
-
     CockpitData *data = arg0->data;
     f32 *pdt = (f32 *)arg2;
 
@@ -379,8 +376,6 @@ s32 Cockpit_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
 }
 
 void Cockpit_HitShake(CraftShakeVars *arg0, void *arg1) {
-    extern PlayerCockpitSlot g_Players[];
-
     f32 temp_f4;
     CockpitSway *temp_s0;
 
@@ -416,13 +411,10 @@ f32 Cockpit_GetHideTimer(void) {
 }
 
 s32 Cockpit_FindNamed(s32 arg0) {
-    extern s32 g_Cockpit;
-
-    return hob_inst_find_tag_by_name((*(s32 *)(g_Cockpit)), arg0);
+    return hob_inst_find_tag_by_name(g_Cockpit->model, arg0);
 }
 
 void Cockpit_GetMatrix(Mat34 *arg0) {
-    extern CockpitModelHolder *g_Cockpit;
-
-    *arg0 = g_Cockpit->model->mat;
+    CockpitModelHolder *holder = (CockpitModelHolder *)g_Cockpit;
+    *arg0 = holder->model->mat;
 }

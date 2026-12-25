@@ -128,11 +128,10 @@ extern void pose_to_mtx34_vec_scale(void *, SfxFrame *, Vec3f *);
 extern f32 World_GetHeight(f32, f32, void *, void *);
 extern s32 World_GetSurfaceType(f32, f32, void *);
 extern void shockwave_spawn_oriented(Vec3f *, void *, void *, f32, f32, f32);
+extern void *hob_inst_create(void *);
+extern void hob_inst_destroy(void *);
 
 void quad_particle_palettes_init(void) {
-    extern ModelInstRoot *hob_inst_create(void *);
-    extern void hob_inst_destroy(ModelInstRoot *);
-
     HalMaterialDesc desc;
     ModelInstRoot *inst;
     u16 mat, newMat;
@@ -173,9 +172,6 @@ void quad_particle_palettes_init(void) {
 }
 
 s32 actor_water_spray_handler(GameObj *obj, u16 msg, void *data) {
-    extern ModelInst *hob_inst_create(char *);
-    extern void hob_inst_destroy(ModelInst *);
-
     SfxSpray *water = obj->data;
 
     switch (msg) {

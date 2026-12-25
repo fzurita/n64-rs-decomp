@@ -273,12 +273,13 @@ extern void ai_path_attach_ex(s32, void *, s32, f32, f32, f32, f32);
 extern void AiMove_Update(s32, f32);
 extern void ai_path_set_trail_params(s32, s32, u8, u8, s32, s32);
 extern void ai_path_update_flags(s32, s32, s32);
+extern void Ai_SetMode(void *, s32);
+extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
+extern void pose_to_mtx34_scaled(void *, void *, f32);
 void TankDroid_AimGunCallback0(s32 arg0, s32 arg1);
 void TankDroid_AimGunCallback1(s32 arg0, s32 arg1);
 
 void TankDroid_OnAiReset(AiWrap *arg0) {
-    extern void Ai_SetMode(void *, s32);
-
     AiObj *obj = arg0->obj;
     AiCfg *cfg = obj->cfg;
     AiCfg *diff_cfg;
@@ -296,8 +297,6 @@ void TankDroid_OnAiReset(AiWrap *arg0) {
 }
 
 s32 TankDroid_AimGun(TankDroidGunWrap *arg0, s32 arg1, s32 arg2) {
-    extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
-
     Mat3x4 mat;
     Msg58 msg;
     f32 spd;
@@ -354,8 +353,6 @@ static __inline__ f32 signed_angle(Vec3f *u, Vec3f *v) {
 }
 
 void TankDroid_UpdateMove(TurretObj *arg0, f32 arg1) {
-    extern void pose_to_mtx34_scaled(Mat3x4 *, TurretObj *, f32);
-
     Mat3x4 mat;
     Mat3x4 inv;
     Vec3f dir;
@@ -526,10 +523,6 @@ static __inline__ void update_follow(TankDroidVars *tdroid, f32 dt) {
 }
 
 s32 TankDroid_Handler(GameObj *arg0, u16 arg1, void *arg2) {
-    extern void pose_to_mtx34_scaled(Mat3x4 *, TankDroidVars *, f32);
-    extern void sndAddEmitter(s32, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
-    extern void Ai_SetMode(s32, s32);
-
     TankDroidVars *tdroid = arg0->data;
 
     switch (arg1) {
@@ -737,7 +730,7 @@ s32 TankDroid_Handler(GameObj *arg0, u16 arg1, void *arg2) {
                         tdroid->radarNode = actor_list_add(g_ObjListIds[(note->f0 == 1) ? (0x1A / 2) : (0x18 / 2)], arg0);
                     }
                 }
-                Ai_SetMode(tdroid->ai, note->f0);
+                Ai_SetMode((void *)tdroid->ai, note->f0);
             }
             break;
         default:

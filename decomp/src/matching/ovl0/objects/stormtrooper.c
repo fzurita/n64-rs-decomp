@@ -231,12 +231,13 @@ extern s32 ai_check_line_of_fire(void *, void *, s32, f32 *);
 extern u16 ai_fire_projectile(void *, s32, void *, void *, s32, f32, f32);
 extern s32 Ai_InitHealth(AiRec *, void *, void *);
 extern s32 ai_target_cone_init(AiRec *, s32, s32, s32, f32);
+extern void ai_set_weapon_slot(AiRec *, f32, f32, f32, f32, void *, s32, f32, f32, f32);
+extern void sndAddEmitter(s32, void *, void *, f32, f32, s32, s32, s32, s32);
+extern void Ai_SetMode(AiRec *, s32);
 s32 Trooper_GunCallback(GameObj *arg0);
 void Trooper_OnAiReset(GameObj *arg0);
 
 static __inline__ void call_4674(TrooperVars *obj, f32 a, f32 b, f32 c, f32 d, s32 (*fn)(GameObj *), s32 e, f32 f, f32 g, f32 k) {
-    extern void ai_set_weapon_slot(AiRec *, f32, f32, f32, f32, s32 (*)(GameObj *), s32, f32, f32, f32);
-
     ai_set_weapon_slot(obj->ai, a, b, c, d, fn, e, f, g, k);
 }
 
@@ -252,9 +253,6 @@ static inline void Trooper_SwapModel(TrooperVars *trooper, s32 run) {
 }
 
 s32 Trooper_Handler(GameObj *obj, u16 msg, void *data) {
-    extern void sndAddEmitter(s32, TrooperVars *, Vec3 *, f32, f32, s32, s32, s32, s32);
-    extern void Ai_SetMode(AiRec *, s32);
-
     TrooperVars *trooper = obj->data;
 
     switch (msg) {
@@ -580,8 +578,6 @@ s32 Trooper_Handler(GameObj *obj, u16 msg, void *data) {
 }
 
 s32 Trooper_GunCallback(GameObj *arg0) {
-    extern s32 sndAddEmitter(s32, void *, void *, f32, f32, s32, s32, s32, s32);
-
     TrooperGunVars *s0 = (TrooperGunVars *)arg0->data;
     TrooperGunFrame sp28;
     f32 sp58;
@@ -599,9 +595,6 @@ s32 Trooper_GunCallback(GameObj *arg0) {
 }
 
 void Trooper_OnAiReset(GameObj *arg0) {
-    extern void Ai_SetMode(AiRec *, s32);
-    extern s32 ai_set_weapon_slot(AiRec *, f32, f32, f32, f32, void *, s32, f32, f32, f32);
-
     TrooperVars *s0 = arg0->data;
 
     s0->state = 0;

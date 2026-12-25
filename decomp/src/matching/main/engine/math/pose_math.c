@@ -54,6 +54,7 @@ void basis_orthonormalize(PoseFrame3 *arg0);
 
 extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
 extern f32 hal_VecNormalize(Vec3f *);
+extern void sincos_rotate_buffer_apply(void *, f32);
 
 void hob_node_tree_set_flags(void *arg0, s32 arg1, s32 arg2) {
     void *temp_a0;
@@ -146,12 +147,10 @@ void matrix_scatter_copy_orthonormalize(void *arg0, void *arg1) {
     basis_orthonormalize((PoseFrame3 *)arg0);
 }
 
-void pose_set_euler(PoseEulerTarget *arg0, s32 arg1, f32 arg2, f32 arg3) {
-    extern void sincos_rotate_buffer_apply(Mtx3x4 *);
-
+void pose_set_euler(PoseEulerTarget *arg0, f32 arg1, f32 arg2, f32 arg3) {
     Mtx3x4 mat;
 
-    sincos_rotate_buffer_apply(&mat);
+    sincos_rotate_buffer_apply(&mat, arg1);
     rot_matrix_angle_neg_call(&mat, arg2);
     rot_matrix_angle_fill(&mat, arg3);
     arg0->fwdX = mat.m[0][2];
@@ -163,8 +162,6 @@ void pose_set_euler(PoseEulerTarget *arg0, s32 arg1, f32 arg2, f32 arg3) {
 }
 
 void Frame_GetEuler(PoseFrame4 *arg0, Vec3f *arg1) {
-    extern void sincos_rotate_buffer_apply(Mtx34Flat *, f32);
-
     Vec3f v1, v2;
     Mtx34Flat m;
     arg1->y = math_scalar_util_1(arg0->up.x, arg0->up.z) * 57.29578f;

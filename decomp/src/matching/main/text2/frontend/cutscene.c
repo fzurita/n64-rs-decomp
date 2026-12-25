@@ -156,6 +156,7 @@ extern s32 g_Difficulty;
 extern s32 g_HeightCache;
 extern u16 g_ObjListIds[];
 extern u16 g_ObjListSolid;
+extern PlayerCraftVars g_PlayerCraftVars[];
 
 extern u32 drive_entry_stored_size(s32, char *);
 extern u8 *heap_alloc(u32, s32);
@@ -201,6 +202,9 @@ extern u8 Cutscene_SpawnTurretActor(char *, void *, Vec3 *, u8);
 extern void actor_entry_mark_dead(GameObj *);
 extern void Ai_CountMode1(GameObj *);
 extern f64 fabs(f64);
+extern void hob_inst_destroy(ModelInst *);
+extern ModelInst *hob_inst_create(char *);
+extern u16 actor_list_add(u16, GameObj *);
 
 s32 AddCraft_LoadKoelsch(s32 arg0) {
     u32 sz;
@@ -239,10 +243,6 @@ s32 AddCraft_LoadKoelsch(s32 arg0) {
     return res;
 }
 
-extern PlayerCraftVars g_PlayerCraftVars[];
-extern void hob_inst_destroy(ModelInst *);
-extern ModelInst *hob_inst_create(char *);
-
 static inline void *get_player_frame(PlayerCraftVars *p) { return &p->frame; }
 
 void *Player_GetFrame(s32 arg0) {
@@ -271,8 +271,6 @@ u16 Player_GetObjId(s32 arg0) {
 }
 
 u8 Cutscene_CreateTurret(GameObj *arg0, DestroyableModelObj *arg1) {
-    extern void actor_list_add(u16, GameObj *);
-
     f32 scale;
     char *name;
     f32 sx, sy, sz;
@@ -318,8 +316,6 @@ u8 Cutscene_CreateTurret(GameObj *arg0, DestroyableModelObj *arg1) {
 }
 
 s32 Destroyable_Handler(GameObj *obj, u16 msg, void *data) {
-    extern u16 actor_list_add(u16, GameObj *);
-
     DestroyableVars *generic = obj->data;
 
     switch (msg) {

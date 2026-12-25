@@ -29,6 +29,9 @@ extern void Script_PlayJingle(s32);
 extern f32 Script_ActorFollowPathB();
 extern s32 Script_DamageActor();
 extern s32 Script_SetByte7041de();
+extern s32 Script_GetCounter(s32);
+extern void Script_Say(s32);
+extern void Script_SayDelayed(s32, f32);
 void Mission_GerrardV_OnPatrolAlert(void);
 void Mission_GerrardV_OnYacht1Lost(void);
 void Mission_GerrardV_OnYacht2Lost(void);
@@ -48,8 +51,6 @@ void Mission_GerrardV_DamageYWing2(void);
 void Mission_GerrardV_DamageYWing3(void);
 
 s32 Mission_GerrardV_Init(void) {
-    extern f32 Script_SayDelayed(s32, f32);
-
     g_gerrardv_yachts_escaped = 0;
     g_gerrardv_kasan_cue_said = 0;
     g_gerrardv_escort_cleared_said = 0;
@@ -74,10 +75,6 @@ s32 Mission_GerrardV_Init(void) {
 }
 
 s32 Mission_GerrardV_Update(void) {
-    extern s32 Script_GetCounter(s32);
-    extern void Script_Say(s32);
-    extern f32 Script_SayDelayed(s32, f32);
-
     s32 temp_v0;
     s32 temp_v0_2;
     s32 temp_v0_3;
@@ -137,15 +134,10 @@ s32 Mission_GerrardV_Update(void) {
 }
 
 void Mission_GerrardV_OnPatrolAlert(void) {
-    extern void Script_Say();
-
     Script_Say(0xA);
 }
 
 void Mission_GerrardV_OnYacht1Lost(void) {
-    extern s32 Script_GetCounter(s32);
-    extern void Script_SayDelayed(s32, f32);
-
     if (Script_GetCounter(0x1E) >= 3) {
         Script_SayDelayed(0xB, 1.0f);
     } else {
@@ -155,9 +147,6 @@ void Mission_GerrardV_OnYacht1Lost(void) {
 }
 
 void Mission_GerrardV_OnYacht2Lost(void) {
-    extern s32 Script_GetCounter(s32);
-    extern void Script_SayDelayed(s32, f32);
-
     if (Script_GetCounter(0x1E) >= 3) {
         Script_SayDelayed(0x33, 0.5f);
     } else {
@@ -167,26 +156,18 @@ void Mission_GerrardV_OnYacht2Lost(void) {
 }
 
 void Mission_GerrardV_OnYacht3Lost(void) {
-    extern f32 Script_SayDelayed(s32, f32);
-
     Script_SayDelayed(0x34, 1.0f);
 }
 
 void Mission_GerrardV_OnEscortWaveCleared(void) {
-    extern f32 Script_SayDelayed(s32, f32);
-
     Script_SayDelayed(0x28, 0.75f);
 }
 
 void Mission_GerrardV_OnYachtEscaped(void) {
-    extern f32 Script_SayDelayed(s32, f32);
-
     Script_SayDelayed(0x27, 1.0f);
 }
 
 void Mission_GerrardV_CutsceneCutCamera_Say238_Say30_Etc(void) {
-    extern s32 Script_SayDelayed(s32, f32);
-
     Script_PlayCutscene(&k_gerrardv_cut_camera);
     Script_SayDelayed(0x238, 0.0f);
     Script_SayDelayed(0x30, 0.0f);
@@ -209,22 +190,16 @@ void Mission_GerrardV_Damagecuttieint1_Damagecuttieint2(void) {
 }
 
 void Mission_GerrardV_Say27_Bonus3_Vara8(void) {
-    extern f32 Script_SayDelayed(s32, f32);
-
     g_gerrardv_yachts_escaped = 1;
     Script_SayDelayed(0x27, 2.0f);
     Script_SetBonusBit(3);
 }
 
 void Mission_GerrardV_OnTownDefenseCue(void) {
-    extern f32 Script_SayDelayed(s32, f32);
-
     Script_SayDelayed(0x32, 2.0f);
 }
 
 void Mission_GerrardV_OnKasanMoorIntro(void) {
-    extern f32 Script_SayDelayed(s32, f32);
-
     Script_SayDelayed(0xFE, 1.0f);
 }
 
@@ -253,8 +228,6 @@ s32 Mission_GerrardV_Start(void) {
 }
 
 s32 Mission_GerrardV_End(void) {
-    extern s32 Script_GetCounter();
-
     s32 temp_s0;
 
     temp_s0 = Script_GetCounter(0x28);

@@ -111,6 +111,11 @@ extern u8 ovl0_NonDestructible_Handler_ref[];
 extern u8 ovl0_AttackCraft_Handler_ref[];
 extern u8 ovl0_Vehicle_Handler_ref[];
 extern u8 ovl0_Powerup_Handler_ref[];
+extern u8 ovl0_TieFighter_Handler_ref[];
+extern u8 ovl0_Atst_Handler_ref[];
+extern u8 ovl0_Yacht_Handler_ref[];
+extern u8 ovl0_Shuttle_Handler_ref[];
+extern u8 ovl0_Trooper_Handler_ref[];
 extern u8 g_ExpansionPakPresent;
 extern u8 g_ScriptFlags[];
 extern s32 g_GameCounters[];
@@ -484,12 +489,6 @@ s32 Actor_LoadModels(void) {
 }
 
 u16 Actor_Spawn(ActorVars *vars) {
-    extern u8 ovl0_TieFighter_Handler_ref[];
-    extern u8 ovl0_Atst_Handler_ref[];
-    extern u8 ovl0_Yacht_Handler_ref[];
-    extern u8 ovl0_Shuttle_Handler_ref[];
-    extern u8 ovl0_Trooper_Handler_ref[];
-
     u16 id;
     f32 dt;
 
@@ -608,12 +607,6 @@ u16 Actor_Spawn(ActorVars *vars) {
 }
 
 u16 Actor_SpawnAlt(SpawnAltParams *arg0) {
-    extern s32 ovl0_TieFighter_Handler_ref;
-    extern s32 ovl0_Shuttle_Handler_ref;
-    extern s32 ovl0_Yacht_Handler_ref;
-    extern s32 ovl0_Atst_Handler_ref;
-    extern s32 ovl0_Trooper_Handler_ref;
-
     f32 sp10;
     u16 id = 0xFFFF;
     switch (arg0->cloneParam->baseType) {
@@ -622,25 +615,25 @@ u16 Actor_SpawnAlt(SpawnAltParams *arg0) {
     case ACTORTYPE_TIE_BOMBER:
     case ACTORTYPE_TIE_D:
     case ACTORTYPE_CLOUD_CAR:
-        id = Obj_CreateAlt(&ovl0_TieFighter_Handler_ref, arg0, 0x22, 0x55);
+        id = Obj_CreateAlt(ovl0_TieFighter_Handler_ref, arg0, 0x22, 0x55);
         break;
     case ACTORTYPE_SHUTTLE:
     case ACTORTYPE_HEAVY_SHUTTLE:
     case ACTORTYPE_BOSS_SHUTTLE:
     case ACTORTYPE_RAPTOR:
-        id = Obj_CreateAlt(&ovl0_Shuttle_Handler_ref, arg0, 0x22, 0x55);
+        id = Obj_CreateAlt(ovl0_Shuttle_Handler_ref, arg0, 0x22, 0x55);
         break;
     case ACTORTYPE_YACHT:
-        id = Obj_CreateAlt(&ovl0_Yacht_Handler_ref, arg0, 0x22, 0x55);
+        id = Obj_CreateAlt(ovl0_Yacht_Handler_ref, arg0, 0x22, 0x55);
         break;
     case ACTORTYPE_ATST:
-        id = Obj_CreateAlt(&ovl0_Atst_Handler_ref, arg0, 0x22, 0x55);
+        id = Obj_CreateAlt(ovl0_Atst_Handler_ref, arg0, 0x22, 0x55);
         break;
     case ACTORTYPE_STORMTROOPER:
     case ACTORTYPE_REBEL_PILOT:
     case ACTORTYPE_CIVILIAN:
     case ACTORTYPE_BLACK_TROOPER:
-        id = Obj_CreateAlt(&ovl0_Trooper_Handler_ref, arg0, 0x22, 0x55);
+        id = Obj_CreateAlt(ovl0_Trooper_Handler_ref, arg0, 0x22, 0x55);
         break;
     }
     sp10 = 1.0f / 30.0f;

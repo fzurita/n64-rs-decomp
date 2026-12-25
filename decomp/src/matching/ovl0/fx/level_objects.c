@@ -28,7 +28,8 @@ typedef struct {
     s32 f84;
 } ObjRef;
 typedef struct { u8 pad[6]; u16 f6; } ObjBase;
-typedef struct { u8 pad[0x10]; void *f10; u8 pad14[2]; u16 f16; } ObjWrap;
+typedef struct { u8 pad[0x4C]; f32 f4C; f32 f50; u8 pad2[0xBE]; u8 f112; } AiActor;
+typedef struct { u8 pad[0x10]; AiActor *f10; u8 pad14[2]; u16 f16; } ObjWrap;
 typedef struct { u8 pad[5]; u8 bonusBits; u8 objectiveBits; } MissionGameState;
 typedef struct {
     f32 x;
@@ -36,8 +37,6 @@ typedef struct {
     f32 z;
 } Vec3f;
 typedef struct { s32 f0; f32 f4; s32 f8; f32 fC; s8 f10; u8 pad[7]; s8 f18; u8 pad2[7]; } Msg20;
-typedef struct { u8 pad[0x4C]; f32 f4C; f32 f50; u8 pad2[0xBE]; u8 f112; } AiActor;
-typedef struct { u8 pad[0x10]; AiActor *f10; } AiObjWrap;
 typedef struct { u8 pad[2]; u8 f2; u8 pad3[3]; u16 f6; u8 pad8[0x64]; s32 f6C[4]; } ActorHealthRef;
 
 extern s32 g_CurrentLevelId;
@@ -53,6 +52,8 @@ extern u8 g_FirstAttempt;
 extern u8 g_ScriptMissionByte;
 extern s32 cut_scene_camera_name;
 extern f32 g_ScriptValue;
+extern LevelFuncs g_LevelFuncs[];
+extern f32 g_LevelTimers[];
 
 extern void actor_send_msg(u16, s32, void *);
 extern void Actor_ApplyFlags(s32, s32, s32, s32, s32, s32);
@@ -71,37 +72,29 @@ extern f32 ai_get_hp_percent(s32);
 extern s32 SongMgr_QueueBoxSong();
 extern s32 SongMgr_ForceBoxSong();
 extern s32 SongMgr_PlayJingle();
+extern ObjWrap *Obj_Get(u16);
+extern void *Actor_Find(const void *);
+extern void Speech_Queue(s32, u8, f32, s16);
 
 extern MissionGameState g_GameState;
 
 void Level_CallInit(void) {
-    extern FnEntry g_LevelFuncs[];
-
-    g_LevelFuncs[g_CurrentLevelId].fn();
+    g_LevelFuncs[g_CurrentLevelId].f0();
 }
 
 void Level_CallStart(void) {
-    extern LevelFuncs g_LevelFuncs[];
-
     g_LevelFuncs[g_CurrentLevelId].f4();
 }
 
 void Level_CallEnd(void) {
-    extern LevelFuncs g_LevelFuncs[];
-
     g_LevelFuncs[g_CurrentLevelId].f8();
 }
 
 void Level_CallUpdate(void) {
-    extern LevelFuncs g_LevelFuncs[];
-
     g_LevelFuncs[g_CurrentLevelId].fc();
 }
 
 s32 Script_DamageActor(const char *arg0, s32 arg1) {
-    extern ObjWrap *Obj_Get(u16);
-    extern ObjBase *Actor_Find(const char *);
-
     s32 res = 0;
     ObjBase *obj = Actor_Find(arg0);
     if (obj != NULL) {
@@ -225,14 +218,10 @@ void Script_SetBonusBit(s32 arg0) {
 }
 
 f32 Script_GetTimer(s32 arg0) {
-    extern s32 g_LevelTimers;
-
-    return *(f32 *) &((&g_LevelTimers)[arg0]);
+    return g_LevelTimers[arg0];
 }
 
 f32 Script_SetTimer(s32 arg0, f32 arg1) {
-    extern f32 g_LevelTimers[];
-
     f32 old = g_LevelTimers[arg0];
     g_LevelTimers[arg0] = arg1;
     return old;
@@ -295,8 +284,6 @@ void Script_PlayCutscene(s32 arg0) {
 }
 
 f32 Script_DistanceToActor(void *arg0) {
-    extern ObjBase *Actor_Find(void *);
-
     ObjBase *p;
     Vec3f *a;
     Vec3f *b;
@@ -319,8 +306,6 @@ f32 Script_GetPlayerHeight(void) {
 }
 
 void Script_SendToActor(const char *arg0, f32 arg1, s8 arg2, f32 arg3) {
-    extern ObjBase *Actor_Find(const char *);
-
     Msg20 msg;
     ObjBase *obj = Actor_Find(arg0);
     if (obj != NULL && obj->f6 != 0xFFFF) {
@@ -334,18 +319,15 @@ void Script_SendToActor(const char *arg0, f32 arg1, s8 arg2, f32 arg3) {
 }
 
 s32 Script_ActorFollowPathA(s32 arg0, s32 arg1) {
-    extern AiObjWrap *Obj_Get(u16);
-    extern ObjBase *Actor_Find();
-
     f32 var_f2;
     f32 var_f4;
     AiActor *temp_a0;
     ObjBase *temp_v0;
     ObjBase *temp_v0_2;
 
-    temp_v0_2 = Actor_Find(arg0);
+    temp_v0_2 = Actor_Find((const void *)arg0);
     if (temp_v0_2 != NULL && temp_v0_2->f6 != 0xFFFF) {
-        temp_v0 = Actor_Find(arg1);
+        temp_v0 = Actor_Find((const void *)arg1);
         if (temp_v0 != NULL) {
             temp_a0 = Obj_Get(temp_v0_2->f6)->f10;
             if (temp_a0 != NULL) {
@@ -364,9 +346,6 @@ s32 Script_ActorFollowPathA(s32 arg0, s32 arg1) {
 }
 
 s32 Script_ActorFollowPathB(const char *arg0, const char *arg1) {
-    extern ObjBase *Actor_Find(const char *);
-    extern AiObjWrap *Obj_Get(u16);
-
     ObjBase *a = Actor_Find(arg0);
     if (a != NULL && a->f6 != 0xFFFF) {
         ObjBase *b = Actor_Find(arg1);
@@ -383,9 +362,6 @@ s32 Script_ActorFollowPathB(const char *arg0, const char *arg1) {
 }
 
 s32 Script_GetActorHealth(const char *arg0) {
-    extern ActorHealthRef *Actor_Find(const char *);
-    extern ObjWrap *Obj_Get(u16);
-
     MsgHealth msg;
     ActorHealthRef *obj = Actor_Find(arg0);
     if (obj != NULL) {
@@ -410,10 +386,7 @@ s32 Script_GetActorHealth(const char *arg0) {
 }
 
 f32 Script_GetActorAiValue(s32 arg0) {
-    extern ObjWrap *Obj_Get(u16);
-    extern ObjBase *Actor_Find(s32);
-
-    ObjBase *p = Actor_Find(arg0);
+    ObjBase *p = Actor_Find((const void *)arg0);
     if (p != NULL && p->f6 != 0xFFFF) {
         void *ai = Obj_Get(p->f6)->f10;
         if (ai != NULL) {
@@ -424,8 +397,6 @@ f32 Script_GetActorAiValue(s32 arg0) {
 }
 
 void Script_SetActorMode(const char *arg0, s32 arg1) {
-    extern ObjBase *Actor_Find(const char *);
-
     Msg20 msg;
     ObjBase *obj = Actor_Find(arg0);
     if (obj != NULL && obj->f6 != 0xFFFF && arg1 >= 0 && arg1 < 3) {
@@ -440,14 +411,10 @@ void Script_SetVar70406c(f32 arg0) {
 }
 
 void Script_Say(s32 arg0) {
-    extern void Speech_Queue(s32, s32, s32, s32);
-
-    Speech_Queue(arg0, 0x73, 0, 0x43);
+    Speech_Queue(arg0, 0x73, 0.0f, 0x43);
 }
 
 void Script_SayDelayed(s32 arg0, f32 arg1) {
-    extern s32 Speech_Queue(s32, s32, f32, s32);
-
     Speech_Queue(arg0, 0x73, arg1, 0x43);
 }
 

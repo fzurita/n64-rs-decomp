@@ -280,18 +280,17 @@ extern GameInfo g_GameInfo;
 extern PadState g_PadStates[];
 extern PlayerState g_Players[];
 extern GameState g_GameState;
+extern ActorPos *Actor_Find(const char *);
+extern u32 g_LoopEvents;
+extern f32 g_LevelTimers[8];
+extern u32 g_LoopFlags;
+extern u16 world_node_id;
+extern u8 g_PauseActive;
+extern u8 g_PlayerDying;
+extern u8 g_PauseRequested;
+extern Viewport g_Viewports[];
 
 void level_load_init(void) {
-    extern void Actor_Find(const char *);
-    extern s32 g_LoopEvents;
-    extern s32 g_LevelTimers[8];
-    extern s32 g_LoopFlags;
-    extern s16 world_node_id;
-    extern s8 g_PauseActive;
-    extern s8 g_PlayerDying;
-    extern s8 g_PauseRequested;
-    extern ViewportSlot g_Viewports[];
-
     char unused[0x50];
     s32 crafts[1];
     s32 i;
@@ -386,7 +385,7 @@ void level_load_init(void) {
     g_MissionTime = 0.0f;
     g_MissionTime_ovl0 = 0.0f;
     for (i = 7; i >= 0; i--) {
-        g_LevelTimers[i] = 0;
+        g_LevelTimers[i] = 0.0f;
     }
     g_MissionStats.f0 = 0;
     g_MissionStats.f4 = 0;
@@ -404,12 +403,6 @@ void level_load_init(void) {
 }
 
 void level_run_main_loop(void) {
-    extern u32 g_LoopEvents;
-    extern f32 g_LevelTimers[8];
-    extern s32 g_LoopFlags;
-    extern u16 world_node_id;
-    extern Viewport g_Viewports[];
-
     HalFrameTiming timing;
     DrawMsgArgs draw;
     f32 upd;
@@ -602,11 +595,6 @@ void level_run_main_loop(void) {
 }
 
 void GameLoop_ModePlay(f32 arg0) {
-    extern u8 g_PauseActive;
-    extern u8 g_PlayerDying;
-    extern u8 g_PauseRequested;
-    extern u32 g_LoopEvents;
-
     s32 i;
 
     for (i = 0; i < 1; i++) {
@@ -624,11 +612,6 @@ void GameLoop_ModePlay(f32 arg0) {
 }
 
 s32 level_pause_enter(void) {
-    extern u32 g_LoopFlags;
-    extern u8 g_PauseActive;
-    extern u8 g_PlayerDying;
-    extern u8 g_PauseRequested;
-
     s32 i;
 
     if (coldtbl_record_bytes_total() < 0x3A98) {
@@ -658,11 +641,6 @@ s32 level_pause_enter(void) {
 }
 
 s32 level_pause_exit(void) {
-    extern s32 g_LoopFlags;
-    extern u8 g_PauseActive;
-    extern u8 g_PlayerDying;
-    extern u8 g_PauseRequested;
-
     s32 i;
 
     if (g_LoopMode == 5) {
@@ -687,8 +665,6 @@ s32 level_pause_exit(void) {
 }
 
 s32 GameLoop_OnMissionEnd(s32 arg0) {
-    extern s32 g_LoopEvents;
-
     if (g_LoopMode != 0) {
         return 0;
     }
@@ -724,9 +700,6 @@ s32 GameLoop_OnMissionEnd(s32 arg0) {
 }
 
 s32 GameLoop_OnCutscene(void) {
-    extern ActorPos *Actor_Find(const char *);
-    extern s32 g_LoopFlags;
-
     ViewportView *view;
     s32 y0;
     if (g_LoopMode != 7 && g_LoopMode != 0) {
@@ -760,9 +733,6 @@ s32 GameLoop_OnCutscene(void) {
 }
 
 s32 GameLoop_OnRespawn(void) {
-    extern s32 g_LoopEvents;
-    extern s32 g_LoopFlags;
-
     ViewportView *view;
     if (g_PlayerCraftVars.statusFlags & 0x380000) {
         if (--g_GameState.lives[g_CurPlayer] == 0) {

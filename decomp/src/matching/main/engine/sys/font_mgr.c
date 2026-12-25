@@ -50,6 +50,7 @@ typedef struct {
 } LayerIdTable;
 
 extern void *heap_alloc(u32, s32);
+extern void heap_free(void *);
 
 void ui_layer_list_insert_sorted(LayerPool *pool, void *layer, u8 priority) {
     u8 i, j;
@@ -90,8 +91,6 @@ void ui_layer_list_remove(LayerPool *pool, void *layer) {
 }
 
 FontLayer *LayerPool_BuildDrawList(FontLayerPool *pool) {
-    extern void heap_free(void *);
-
     FontLayer **layers = heap_alloc(0x400, 0);
     FontLayer *l;
     u8 n = 0;
@@ -123,9 +122,7 @@ LayerPoolAlloc *LayerPool_Create(s16 arg0) {
 }
 
 void ui_layer_list_destroy(s32 *arg0) {
-    extern s32 heap_free();
-
-    heap_free(*arg0);
+    heap_free((void *)*arg0);
     heap_free(arg0);
 }
 

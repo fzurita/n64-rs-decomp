@@ -38,16 +38,13 @@ extern void * asset_load_file();
 u8 medal_eval_criteria_mask(MedalRequirement *req, MedalStats *stats);
 
 extern MedalRequirement g_MedalReqTemp;
+extern MedalRecord *g_MedalRawRequirements;
 
 void medal_info_load(void) {
-    extern s32 g_MedalRawRequirements;
-
     g_MedalRawRequirements = asset_load_file(&k_str_medal_info);
 }
 
 u8 medal_eval_level_tier(u8 arg0, u8 *arg1) {
-    extern MedalRecord *g_MedalRawRequirements;
-
     s32 i;
 
     if (arg0 == 16) {
@@ -84,8 +81,6 @@ u8 medal_calc_rank_from_levels(u8 *arg0) {
 }
 
 void medal_load_tier_threshold(u8 arg0, u8 arg1) {
-    extern MedalRecord *g_MedalRawRequirements;
-
     MedalRecord *req = &g_MedalRawRequirements[(arg0 * 3) + arg1 - 1];
     u8 t;
     g_MedalReqTemp.maxTime = (u32)(req->time * 60.0f);

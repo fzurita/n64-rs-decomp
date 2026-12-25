@@ -269,12 +269,14 @@ extern void fx_random_dir_toward_camera(void *, Vec3f *, f32, s32, s32, s32);
 extern void shockwave_spawn(s32, Vec3f *, Vec3f *, void *, f32, f32, f32, f32);
 extern void dust_cloud_emitter_spawn(Vec3f *, u16, f32, f32, f32, f32);
 extern void smoke_trail_emitter_spawn(Vec3f *, u16, f32, f32, f32, f32);
+extern f64 fabs(f64);
+extern s16 Rand_Next(void);
+extern f32 hal_VecNormalize(void *);
+extern f32 vec3_length(void *);
+extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
 s32 ProbeDroid_FollowLeader(AiWrap *arg0);
 
 void ProbeDroid_OnAiReset(GameObj *arg0) {
-    extern double fabs(double);
-    extern s32 Rand_Next(void);
-
     ProbeActor *actor;
     ProbeVars *droid;
     ProbeActor *diffActor;
@@ -293,9 +295,6 @@ void ProbeDroid_OnAiReset(GameObj *arg0) {
 }
 
 s32 ProbeDroid_FollowLeader(AiWrap *arg0) {
-    extern f32 hal_VecNormalize(Vec3f *);
-    extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
-
     Vec3f up = { 0.0f, 1.0f, 0.0f };
     Vec3f fwd;
     Vec3f right;
@@ -327,11 +326,6 @@ s32 ProbeDroid_FollowLeader(AiWrap *arg0) {
 }
 
 void ProbeDroid_PickWanderTarget(ProbeWanderVars *arg0) {
-    extern double fabs(double);
-    extern s32 Rand_Next(void);
-    extern f32 vec3_length(f32 *);
-    extern f32 hal_VecNormalize(f32 *);
-
     f32 sp10[3];
     f64 temp_f0;
     if (arg0->wanderRange > 0.0f) {
@@ -358,11 +352,6 @@ void ProbeDroid_PickWanderTarget(ProbeWanderVars *arg0) {
 }
 
 void ProbeDroid_UpdateMove(ProbeObj *arg0, f32 arg1) {
-    extern f64 fabs(f64);
-    extern s32 Rand_Next(void);
-    extern f32 vec3_length(Vec3f *);
-    extern f32 hal_VecNormalize(Vec3f *);
-
     Vec3f diff;
     Vec3f flat_fwd;
     Quat q;
@@ -472,12 +461,6 @@ void ProbeDroid_UpdateMove(ProbeObj *arg0, f32 arg1) {
 }
 
 s32 ProbeDroid_Handler(GameObj *obj, s16 msg, void *data) {
-    extern void sndAddEmitter(s32, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
-    extern f32 vec3_length(Vec3f *);
-    extern void hal_VecNormalize(Vec3f *);
-    extern s16 Rand_Next(void);
-    extern f64 fabs(f64);
-
     ProbeVars *droid = obj->data;
 
     switch ((u16)msg) {

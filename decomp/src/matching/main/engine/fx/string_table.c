@@ -10,18 +10,18 @@ extern s32 g_data_drive;
 extern s32 g_GameThreadId;
 extern StringTableHdr g_string_table_hdr;
 extern u16 g_string_table_count;
+extern u8 *g_string_table_buf;
+extern u16 *g_string_table_aux_buf;
+extern u32 g_string_table_lang_offset;
+extern u8 g_subtitleText[];
 
-extern void *heap_alloc(u32, s32);
-extern s32 drive_ring_post_open(s32, s32, s32, void *, s32);
-extern s32 heap_free();
+extern void *heap_alloc(u32, u16);
+extern s32 drive_ring_post_open(s32, void *, s32, void *, u16);
+extern void heap_free(void *);
+extern u8 gsys_UnloadResource(s32, s32);
+extern s32 drive_ring_post_read(s32, void *, s32, u32, u32, void *);
 
 s32 string_table_load(void *arg0, s32 arg1) {
-    extern u8 gsys_UnloadResource(s32, s32);
-    extern u8 drive_ring_post_read(s32, s32, s32, u32, u32, void *);
-    extern u8 *g_string_table_buf;
-    extern void *g_string_table_aux_buf;
-    extern u32 g_string_table_lang_offset;
-
     s32 slot = drive_ring_post_open(g_GameThreadId, 0, g_data_drive, arg0, 1);
     u32 size;
     drive_ring_post_read(g_GameThreadId, 0, slot, 0, 0x1C, &g_string_table_hdr);
@@ -58,31 +58,26 @@ s32 TextRes_LoadGame(void *arg0) {
 }
 
 s32 string_table_get(s32 arg0) {
-    extern s32 g_string_table_buf;
-
     if ((arg0 >= 0) && (arg0 < (s32) g_string_table_count)) {
-        return g_string_table_buf + (*(u16 *)(((arg0 * 2) + g_string_table_buf)));
+        u16 *offs = (u16 *)g_string_table_buf;
+        return (s32)(g_string_table_buf + offs[arg0]);
     }
     return 0;
 }
 
 void string_table_free(void) {
-    extern s32 gsys_UnloadResource();
-    extern s32 g_string_table_buf;
-    extern s32 g_string_table_aux_buf;
-
-    if (g_string_table_buf != 0) {
+    if (g_string_table_buf != NULL) {
         heap_free(g_string_table_buf);
     }
-    if (g_string_table_aux_buf != 0) {
+    if (g_string_table_aux_buf != NULL) {
         heap_free(g_string_table_aux_buf);
     }
     if (g_string_table_res_handle != -1) {
         gsys_UnloadResource(g_GameThreadId, g_string_table_res_handle);
         g_string_table_res_handle = -1;
     }
-    g_string_table_buf = 0;
-    g_string_table_aux_buf = 0;
+    g_string_table_buf = NULL;
+    g_string_table_aux_buf = NULL;
 }
 
 s32 TextRes_LoadSay(void *arg0) {
@@ -90,11 +85,6 @@ s32 TextRes_LoadSay(void *arg0) {
 }
 
 void TextRes_DecodeSay(s32 arg0) {
-    extern u8 drive_ring_post_read(s32, s32, s32, s32, s32, u8 *);
-    extern u16 *g_string_table_aux_buf;
-    extern s32 g_string_table_lang_offset;
-    extern u8 g_subtitleText[];
-
     u16 off = g_string_table_aux_buf[arg0];
     s32 len = g_string_table_aux_buf[arg0 + 1] - off;
     u8 *p;
@@ -117,7 +107,5 @@ void TextRes_DecodeSay(s32 arg0) {
 }
 
 s32 *TextRes_GetSayString(void) {
-    extern s32 g_subtitleText;
-
-    return &g_subtitleText;
+    return (s32 *)g_subtitleText;
 }

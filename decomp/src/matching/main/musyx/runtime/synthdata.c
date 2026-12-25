@@ -53,6 +53,7 @@ extern SAMPLE_HEADER *msx_st_dataGetSample_sheader;
 extern s32 curvecmp(void *first_cmp_rec_ptr, void *second_cmp_rec_ptr);
 extern s32 layercmp(void *first_cmp_rec_ptr, void *second_cmp_rec_ptr);
 extern int fxcmp(u16 *first_cmp_entry_ptr,u16 *second_cmp_entry_ptr);
+extern void *sndBSearch(void *key, void *base, s32 num, s32 len, SND_COMPARE cmp);
 
 bool dataInsertKeymap(u16 cid, void *keymapdata) {
     long i;
@@ -350,10 +351,6 @@ bool dataRemoveMacro(u16 mid) {
 }
 
 MSTEP *dataGetMacro(u16 mid) {
-    extern void* sndBSearch(void* key, void* base, s32 num, s32 len, SND_COMPARE cmp);
-
-
-
   msx_st_dataGetMacro_main = mid >> 6;
   if (dataMacMainTab[msx_st_dataGetMacro_main].num != 0) {
     msx_st_dataGetMacro_base = dataMacMainTab[msx_st_dataGetMacro_main].subTabIndex;
@@ -405,8 +402,6 @@ bool dataRemoveFX(u16 gid) {
 }
 
 s32 dataGetSample(u16 sid, SAMPLE_INFO *newsmp) {
-    extern void *sndBSearch(void *key, void *base, s32 num, s32 len, SND_COMPARE cmp);
-
     msx_st_dataGetSample_key.id = sid;
     if ((msx_st_dataGetSample_result = (SDIR_ENTRY_RS *)sndBSearch(
              &msx_st_dataGetSample_key, dataSmpSDirs, dataSmpSDirNum, sizeof(SDIR_ENTRY_RS), smpcmp)) != 0) {
@@ -424,10 +419,6 @@ s32 dataGetSample(u16 sid, SAMPLE_INFO *newsmp) {
 }
 
 void *dataGetCurve(u16 cid) {
-    extern void* sndBSearch(void* key, void* base, s32 num, s32 len, SND_COMPARE cmp);
-
-
-
   msx_st_dataGetCurve_key.id = cid;
   if ((msx_st_dataGetCurve_result =
            (u32)(DATA_TAB *)sndBSearch(&msx_st_dataGetCurve_key, dataCurveTab, dataCurveNum, sizeof(DATA_TAB), curvecmp))) {
@@ -437,10 +428,6 @@ void *dataGetCurve(u16 cid) {
 }
 
 void *dataGetKeymap(u16 cid) {
-    extern void* sndBSearch(void* key, void* base, s32 num, s32 len, SND_COMPARE cmp);
-
-
-
   msx_st_dataGetKeymap_key.id = cid;
   if ((msx_st_dataGetKeymap_result =
            (u32)(DATA_TAB *)sndBSearch(&msx_st_dataGetKeymap_key, dataKeymapTab, msx_dataKeymapNum, sizeof(DATA_TAB), curvecmp))) {
@@ -450,10 +437,6 @@ void *dataGetKeymap(u16 cid) {
 }
 
 void *dataGetLayer(u16 cid, u16 *n) {
-    extern void* sndBSearch(void* key, void* base, s32 num, s32 len, SND_COMPARE cmp);
-
-
-
   msx_st_dataGetLayer_key.id = cid;
   if ((msx_st_dataGetLayer_result = (u32)(LAYER_TAB *)sndBSearch(&msx_st_dataGetLayer_key, dataLayerTab, dataLayerNum, sizeof(LAYER_TAB),
                                         layercmp))) {
@@ -464,9 +447,6 @@ void *dataGetLayer(u16 cid, u16 *n) {
 }
 
 FX_TAB *dataGetFX(u16 fid) {
-    extern void* sndBSearch(void* key, void* base, s32 num, s32 len, SND_COMPARE cmp);
-
-
   FX_TAB *ret;
   long i;
   msx_st_dataGetFX_key.id = fid;

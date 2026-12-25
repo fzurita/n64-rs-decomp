@@ -47,7 +47,7 @@
     "source_files_scanned": 423,
     "source_undefined_type_tokens": 0,
     "source_untyped_ptr_index": 0,
-    "source_midfile_externs": 1166,
+    "source_midfile_externs": 4,
     "source_goto_block_n": 0,
     "source_generic_typedef_aliases": 0,
     "source_address_based_identifiers": 0,
@@ -4467,7 +4467,7 @@
         "goto_block_n": 0,
         "untyped_ptr_index": 0,
         "tbaa_field_cast": 0,
-        "midfile_externs": 1162
+        "midfile_externs": 0
       },
       "switches": {
         "cases_total": 2318,
@@ -4487,28 +4487,7 @@
         "goto_block_n": [],
         "untyped_ptr_index": [],
         "tbaa_field_cast": [],
-        "midfile_externs": [
-          [
-            "ovl0/actors/actor_bdroid.c",
-            40
-          ],
-          [
-            "main/engine/game/space_skybox.c",
-            38
-          ],
-          [
-            "main/engine/game/particles.c",
-            31
-          ],
-          [
-            "ovl0/sys/level_load.c",
-            31
-          ],
-          [
-            "ovl0/levels/nonnah.c",
-            30
-          ]
-        ]
+        "midfile_externs": []
       }
     },
     "include": {

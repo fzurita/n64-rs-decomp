@@ -28,6 +28,12 @@ typedef struct {
 extern s32 g_texAnimCount;
 extern s32 g_data_drive;
 extern s32 g_GameThreadId;
+extern TexAnim *tanim_tab;
+extern PalAnimUpdateSlot g_texAnims[8];
+
+extern void *heap_alloc(u32, s32);
+extern void heap_free(void *);
+extern u16 hal_MaterialFind(const char *);
 
 extern void hal_TexAnimUpload(HalTexLock *, void *);
 extern s32 hal_MaterialLockTexels(u16);
@@ -44,8 +50,6 @@ extern u16 hal_TexGetPalette(u16);
 extern void hal_TexRotatePalette(u16, u8, u8, s32);
 
 void TexAnim_Tick(f32 dt) {
-    extern TexAnim *tanim_tab;
-
     s32 n;
     TexAnim *a = tanim_tab;
     for (n = g_texAnimCount; n > 0; n--, a++) {
@@ -64,15 +68,10 @@ void TexAnim_Tick(f32 dt) {
 }
 
 u16 TexAnim_Load(char *matName, char *resName) {
-    extern void *heap_alloc(u32, s32);
-    extern void heap_free(void *);
-    extern u16 hal_MaterialFind(char *);
-    extern TexAnimLoadSlot *tanim_tab;
-
     u16 mat = hal_MaterialFind(matName);
     HalTexLockRaw lock;
     u16 slot;
-    TexAnimLoadSlot *ta;
+    TexAnim *ta;
     u32 len, size;
     BitmapRes *data, *rec;
     u8 *end;
@@ -101,14 +100,14 @@ u16 TexAnim_Load(char *matName, char *resName) {
         rec = (BitmapRes *)(((u32)((u8 *)rec + rec->size) + 7) & ~3);
         ta->numFrames++;
     }
-    ta->buf = heap_alloc(ta->numFrames * lock.bufferSize + 0x14, 0);
-    c_memcpy(ta->buf, &lock, 0x14);
+    ta->tex = heap_alloc(ta->numFrames * lock.bufferSize + 0x14, 0);
+    c_memcpy(ta->tex, &lock, 0x14);
     rec = data;
     for (i = 0; i < ta->numFrames; i++) {
         void *dst;
         tex_hdr_relocate(&rec->hdr, &rec->hdr);
-        dst = (u8 *)ta->buf + (lock.bufferSize * i + 0x14);
-        hal_TexAnimConvertFrame(ta->buf, &dst, &rec->hdr, rec->palette);
+        dst = (u8 *)ta->tex + (lock.bufferSize * i + 0x14);
+        hal_TexAnimConvertFrame(ta->tex, &dst, &rec->hdr, rec->palette);
         rec = (BitmapRes *)(((u32)((u8 *)rec + rec->size) + 7) & ~3);
     }
     heap_free(data);
@@ -116,9 +115,6 @@ u16 TexAnim_Load(char *matName, char *resName) {
 }
 
 void TexAnim_Init(s32 arg0) {
-    extern void *heap_alloc(s32, s32);
-    extern TexAnimInitSlot *tanim_tab;
-
     s32 i;
     g_texAnimCount = arg0;
     tanim_tab = heap_alloc(arg0 * 0x1C, 0);
@@ -128,18 +124,13 @@ void TexAnim_Init(s32 arg0) {
 }
 
 void TexAnim_Shutdown(void) {
-    extern s32 heap_free();
-    extern s32 tanim_tab;
-
     s32 var_s0;
-    void *temp_a0;
 
     var_s0 = 0;
     if (g_texAnimCount > 0) {
         do {
-            temp_a0 = (var_s0 * 0x10) + tanim_tab;
-            if ((*(u16 *)((s8 *)(temp_a0) + (6))) & 0x8000) {
-                heap_free((*(s32 *)(temp_a0)));
+            if (tanim_tab[var_s0].flags & 0x8000) {
+                heap_free(tanim_tab[var_s0].tex);
             }
             var_s0 += 1;
         } while (var_s0 < g_texAnimCount);
@@ -148,8 +139,6 @@ void TexAnim_Shutdown(void) {
 }
 
 void TexAnim_Play(u16 arg0, f32 arg1, u16 arg2) {
-    extern TexAnim *tanim_tab;
-
     if (arg0 < g_texAnimCount) {
         tanim_tab[arg0].speed = (u32)(arg1 * 256.0f);
         tanim_tab[arg0].flags = arg2 | 0xC000;
@@ -157,25 +146,17 @@ void TexAnim_Play(u16 arg0, f32 arg1, u16 arg2) {
 }
 
 void TexAnim_SetSpeed(u16 arg0, f32 arg1) {
-    extern TexAnim *tanim_tab;
-
     if (arg0 < g_texAnimCount) {
         tanim_tab[arg0].speed = (u32)(arg1 * 256.0f);
     }
 }
 
 u32 TexAnim_GetFrame(u16 arg0) {
-    extern s32 tanim_tab;
-
-    void *temp_a0;
-
-    temp_a0 = (arg0 * 0x10) + tanim_tab;
-    return (u32) ((u32) (*(u32 *)((s8 *)(temp_a0) + (8))) >> 8) % (u32) (*(s16 *)((s8 *)(temp_a0) + (4)));
+    TexAnim *ta = (TexAnim *)((arg0 * sizeof(TexAnim)) + (u32)tanim_tab);
+    return (u32)(ta->framePos >> 8) % (u32)ta->numFrames;
 }
 
 void TexAnim_ClearSlots(void) {
-    extern PalAnimClearSlot g_texAnims[8];
-
     s32 i;
     for (i = 7; i >= 0; i--) {
         g_texAnims[i].flags = 0;
@@ -183,15 +164,12 @@ void TexAnim_ClearSlots(void) {
 }
 
 u16 TexAnim_Add(s32 arg0, s8 arg1, s8 arg2, f32 arg3, u16 arg4) {
-    extern u16 hal_MaterialFind(s32);
-    extern PalAnimSlot g_texAnims[8];
-
     s32 i;
     PalAnimSlot *slot;
 
-    for (i = 0, slot = g_texAnims; i < 8; i++, slot++) {
+    for (i = 0, slot = (PalAnimSlot *)g_texAnims; i < 8; i++, slot++) {
         if (slot->flags == 0) {
-            u16 tex = hal_MaterialFind(arg0);
+            u16 tex = hal_MaterialFind((const char *)arg0);
             if (tex != 0xFFFF) {
                 u16 h = hal_TexGetPalette(tex);
                 if (h != 0xFFFF) {
@@ -210,8 +188,6 @@ u16 TexAnim_Add(s32 arg0, s8 arg1, s8 arg2, f32 arg3, u16 arg4) {
 }
 
 void TexAnim_Update(f32 arg0) {
-    extern PalAnimUpdateSlot g_texAnims[8];
-
     s32 i;
     PalAnimUpdateSlot *slot;
 

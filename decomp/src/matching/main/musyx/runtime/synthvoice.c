@@ -2,10 +2,12 @@
 #include "bfn_constants.h"
 #include "musyx_types.h"
 
+extern SYNTH_VOICE synthVoice[32];
 extern VID_LIST vidList[32];
 extern u32 vidRoot;
 extern u32 vidFree;
 extern u32 vidCurrentId;
+extern SYNTH_VOICELIST voicePrioSortVoices[32];
 extern u8 voicePrioSortVoicesRoot[256];
 extern SYNTH_ROOTLIST voicePrioSortRootList[256];
 extern u16 voicePrioSortRootListRoot;
@@ -16,11 +18,14 @@ extern u8 msx_synthInfo_maxMusic;
 extern u8 msx_synthInfo_maxSFX;
 extern u8 msx_synthInfo_voiceNum;
 extern u8 voiceListRoot;
+extern SYNTH_VOICELIST voiceList[32];
 extern u8 voiceListInsert;
 extern u8 cast_walk_enable_latch;
 
 extern void voiceResetLastStarted();
 extern void hwOff(s32 vid);
+extern u8 hwIsActive(u32 voice);
+extern void hwBreak(u32 voice);
 void vidInit();
 u32 vidGetInternalId(u32 vid);
 void voiceUnblock(u32 voice);
@@ -30,12 +35,8 @@ void voiceFree(SYNTH_VOICE *svoice);
 #pragma pack()
 #pragma pack(push, 4)
 #pragma pack(pop)
-extern u8 hwIsActive(u32 voice);
-extern void hwBreak(u32 voice);
 
 void vidRemoveVoiceReferences(SYNTH_VOICE *svoice) {
-    extern SYNTH_VOICE synthVoice[32];
-
   voiceResetLastStarted(svoice);
   if (svoice->id == INVALID_HANDLE_U32) {
     return;
@@ -147,8 +148,6 @@ static __inline__ void vidRemove_u1(F5_PTR_CELL(VID_LIST) *vidList) {
 }
 
 static __inline__ void _voiceInitFreeList_n64_u1(void) {
-    extern SYNTH_VOICELIST voiceList[32];
-
   u32 i;
   for (i = 0; i < msx_synthInfo_voiceNum; ++i) {
     voiceList[i].prev = i - 1;
@@ -162,8 +161,6 @@ static __inline__ void _voiceInitFreeList_n64_u1(void) {
 }
 
 static __inline__ void _voiceInitPrioSort_n64_u1(void) {
-    extern SYNTH_VOICELIST voicePrioSortVoices[32];
-
   u32 i;
   for (i = 0; i < msx_synthInfo_voiceNum; ++i) {
     voicePrioSortVoices[i].user = 0;
@@ -199,8 +196,6 @@ static __inline__ u32 _vidGetInternalId_n64_u1(u32 vid) {
 }
 
 static __inline__ void _voiceKill_n64_u1(u32 vi) {
-    extern SYNTH_VOICE synthVoice[32];
-
   SYNTH_VOICE *sv = &synthVoice[vi];
   if (F5_PTR(MSTEP, sv->addr) != NULL) {
     vidRemoveVoiceReferences(sv);
@@ -287,8 +282,6 @@ u32 vidMakeNew(SYNTH_VOICE *svoice) {
 #pragma pack(push, 4)
 #pragma pack(pop)
 void voiceRemovePriority(SYNTH_VOICE *svoice) {
-    extern SYNTH_VOICELIST voicePrioSortVoices[32];
-
   SYNTH_VOICELIST *vps;
   SYNTH_ROOTLIST *rps;
   vps = &voicePrioSortVoices[svoice->id & 0xFF];
@@ -321,8 +314,6 @@ void voiceRemovePriority(SYNTH_VOICE *svoice) {
 #pragma pack(push, 4)
 #pragma pack(pop)
 void voiceSetPriority(SYNTH_VOICE *svoice, u8 prio) {
-    extern SYNTH_VOICELIST voicePrioSortVoices[32];
-
   u16 li;
   SYNTH_VOICELIST *vps;
   u16 i;
@@ -404,10 +395,6 @@ void voiceSetPriority(SYNTH_VOICE *svoice, u8 prio) {
 #pragma pack(push, 4)
 #pragma pack(pop)
 u32 voiceAllocate(u8 priority, u8 maxVoices, u16 allocId, u8 fxFlag) {
-    extern SYNTH_VOICE synthVoice[32];
-    extern SYNTH_VOICELIST voicePrioSortVoices[32];
-    extern SYNTH_VOICELIST voiceList[32];
-
     s32 i;
     s32 num;
     s32 voice;
@@ -540,8 +527,6 @@ _fail:
 }
 
 void voiceFree(SYNTH_VOICE *svoice) {
-    extern SYNTH_VOICELIST voiceList[64];
-
     u32 idx;
     SYNTH_VOICELIST *slot;
     voiceRemovePriority(svoice);
@@ -571,8 +556,6 @@ void voiceFree(SYNTH_VOICE *svoice) {
 }
 
 static __inline__ void _voiceInitFreeList_n64_u6(void) {
-    extern SYNTH_VOICELIST voiceList[64];
-
     u32 i;
     for (i = 0; i < msx_synthInfo_voiceNum; ++i) {
         voiceList[i].prev = i - 1;
@@ -586,8 +569,6 @@ static __inline__ void _voiceInitFreeList_n64_u6(void) {
 }
 
 static __inline__ void _voiceInitPrioSort_n64_u6(void) {
-    extern SYNTH_VOICELIST voicePrioSortVoices[64];
-
     u32 i;
     for (i = 0; i < msx_synthInfo_voiceNum; ++i) {
         voicePrioSortVoices[i].user = 0;
@@ -606,8 +587,6 @@ void synthInitAllocationAids(void) {
 }
 
 u32 voiceBlock(u8 prio) {
-    extern SYNTH_VOICE synthVoice[64];
-
     u32 voice;
     if ((voice = voiceAllocate(prio, 0xFF, 0xFFFF, 1)) != INVALID_HANDLE_U32) {
         synthVoice[voice].block = 1;
@@ -702,8 +681,6 @@ static __inline__ void vidRemove_u8(F5_PTR_CELL(VID_LIST) *vidList) {
 }
 
 static __inline__ void _voiceInitFreeList_n64_u8(void) {
-    extern SYNTH_VOICELIST voiceList[32];
-
   u32 i;
   for (i = 0; i < msx_synthInfo_voiceNum; ++i) {
     voiceList[i].prev = i - 1;
@@ -717,8 +694,6 @@ static __inline__ void _voiceInitFreeList_n64_u8(void) {
 }
 
 static __inline__ void _voiceInitPrioSort_n64_u8(void) {
-    extern SYNTH_VOICELIST voicePrioSortVoices[32];
-
   u32 i;
   for (i = 0; i < msx_synthInfo_voiceNum; ++i) {
     voicePrioSortVoices[i].user = 0;
@@ -754,8 +729,6 @@ static __inline__ u32 _vidGetInternalId_n64_u8(u32 vid) {
 }
 
 static __inline__ void _voiceKill_n64_u8(u32 vi) {
-    extern SYNTH_VOICE synthVoice[32];
-
   SYNTH_VOICE *sv = &synthVoice[vi];
   if (F5_PTR(MSTEP, sv->addr) != NULL) {
     vidRemoveVoiceReferences(sv);
@@ -767,8 +740,6 @@ static __inline__ void _voiceKill_n64_u8(u32 vi) {
 }
 
 s32 voiceKillSound(u32 voiceid) {
-    extern SYNTH_VOICE synthVoice[32];
-
   s32 ret = -1;
   u32 next_voiceid;
   u32 i;
@@ -824,8 +795,6 @@ s32 voiceKillSound(u32 voiceid) {
 #pragma pack(push, 4)
 #pragma pack(pop)
 void synthKillAllVoices(u8 musiconly) {
-    extern SYNTH_VOICE synthVoice[32];
-
   s32 i;
   for (i = 0; i < msx_synthInfo_voiceNum; ++i) {
     if (F5_PTR(MSTEP, synthVoice[i].addr) != NULL) {

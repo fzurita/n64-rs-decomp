@@ -135,6 +135,8 @@ extern s32 drive_entry_stored_size(s32, s32);
 extern u8 drive_ring_post_read(s32, s32, s32, s32, s32, u8 *);
 extern void heap_free(void *);
 extern void c_memcpy(void *, void *, s32);
+extern void *heap_alloc(u32, u16);
+extern void mem_fill_byte_fast(void *, s32, s32);
 s32 jpeg_reset_params(JpegDec *arg0, void *arg1);
 s32 get_app0(JpegDec *dec);
 u8 get_sof(JpegDec *ctx);
@@ -154,9 +156,6 @@ void prepare_range_limit_table(JpegDec *dec);
 void jpeg_alloc_row_pool(JpegDec *arg0);
 
 JpegDec *jpeg_open(s32 arg0, s32 arg1, u8 *errOut, s32 arg3) {
-    extern void *heap_alloc(s32, u32);
-    extern s32 mem_fill_byte_fast(void *, s32, s32);
-
     JpegDec *dec;
     s32 size;
     s32 fh;
@@ -560,8 +559,6 @@ s32 get_dht(JpegDec *dec) {
 }
 
 u8 get_sos(JpegDec *ctx) {
-    extern void *heap_alloc(s32, u16);
-
     u8 ns;
     u8 i;
     u8 ss, se, ahAl;
@@ -813,8 +810,6 @@ static __inline__ s16 huff_extend(s16 x, s32 s) {
 }
 
 void decode_mcu_block(JpegDec *dec, u8 ci, s16 *block) {
-    extern void mem_fill_byte_fast(void *, s32, s32);
-
     s16 diff;
     s32 s;
     s32 r;
@@ -866,8 +861,6 @@ void decode_mcu_block(JpegDec *dec, u8 ci, s16 *block) {
 }
 
 s32 jpeg_make_d_derived_tbl_size(JpegDec *dec, u8 idx, u8 *bits) {
-    extern void *heap_alloc(s32, s32);
-
     s32 p;
     s32 i;
     s32 j;
@@ -899,8 +892,6 @@ s32 jpeg_make_d_derived_tbl_size(JpegDec *dec, u8 idx, u8 *bits) {
 }
 
 s32 jpeg_make_d_derived_tbl_code(JpegDec *dec, u8 idx) {
-    extern void *heap_alloc(s32, s32);
-
     s32 p;
     s32 code;
     s32 si;
@@ -1073,8 +1064,6 @@ s32 jpeg_huff_decode(JpegDec *dec, u8 idx) {
 }
 
 void build_ycc_rgb_table(JpegDec *dec) {
-    extern void *heap_alloc(s32, s32);
-
     f32 c[4];
     s32 i;
     s32 x;
@@ -1102,8 +1091,6 @@ void build_ycc_rgb_table(JpegDec *dec) {
 }
 
 s32 jpeg_decode_tile(JpegDec *d, u8 *out) {
-    extern void mem_fill_byte_fast(void *, s32, s32);
-
     u8 *lutR;
     u8 *lutG;
     u8 *lutB;
@@ -1327,9 +1314,6 @@ s32 jpeg_decode_tile(JpegDec *d, u8 *out) {
 }
 
 void prepare_range_limit_table(JpegDec *dec) {
-    extern void *heap_alloc(s32, s32);
-    extern void mem_fill_byte_fast(void *, s32, s32);
-
     u8 *tbl;
     u8 *p;
     s32 i;
@@ -1356,8 +1340,6 @@ void prepare_range_limit_table(JpegDec *dec) {
 }
 
 void jpeg_alloc_row_pool(JpegDec *arg0) {
-    extern void *heap_alloc(s32, u16);
-
     u8 *ptr;
     u8 i;
 

@@ -67,6 +67,8 @@ extern u32 drive_entry_size_field_select(s32, char *);
 extern s32 sprintf(char *, const char *, ...);
 extern char *name_table_entry_walk(char *, char *);
 extern TexResource *asset_load_file(char *);
+extern char *record_name_field_copy(char *, char *, s32);
+extern u16 hal_MaterialCreateAuto(void *, void *, s32);
 
 static inline void Bitmap_Fixup(TexInfo *tex, void *base) {
     s32 i;
@@ -84,9 +86,6 @@ static inline void Bitmap_Fixup(TexInfo *tex, void *base) {
 }
 
 u16 *tex_load_pack(char *arg0, char *arg1, u16 *arg2, s32 arg3, s32 arg4) {
-    extern char *record_name_field_copy(char *, char *, s32);
-    extern u32 hal_MaterialCreateAuto(HalMaterial *, TexInfo *, s32);
-
     HalMaterial mat;
     u8 *data;
     u32 size;
@@ -155,8 +154,6 @@ u16 *tex_load_pack(char *arg0, char *arg1, u16 *arg2, s32 arg3, s32 arg4) {
 }
 
 void tex_load_strip_frames(char *arg0, char *arg1, u16 arg2, u16 *arg3, s32 arg4, s32 arg5) {
-    extern u32 hal_MaterialCreateAuto(HalMaterial *, TexInfo *, s32);
-
     HalMaterial mat;
     u32 length;
     BitmapRes *data;
@@ -273,9 +270,6 @@ static inline void fixup_tex(TexHeader *hdr, u32 base) {
 }
 
 u16 tex_load_single(char *arg0, char *arg1, u16 arg2) {
-    extern void record_name_field_copy(char *, char *, s32);
-    extern u16 hal_MaterialCreateAuto(HalMaterialDesc *, void *, s32);
-
     HalMaterialDesc desc;
     TexResource *res = asset_load_file(arg0);
     u16 ret;

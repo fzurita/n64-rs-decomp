@@ -33,6 +33,10 @@ extern u8 g_speech_slot_vols[];
 extern s32 g_GameInfoFlags;
 extern u8 g_speech_next_slot_lo;
 extern s32 g_LoopMode;
+extern s32 g_speech_stream_ids[8];
+extern u16 g_speechSampleMap[];
+extern SpeechEntry g_speech_queue[16];
+extern u16 g_speech_active_id;
 
 extern s32 drive_ring_post_open(s32, s32, s32, char *, s32);
 extern s32 asset_load_file(char *);
@@ -51,8 +55,6 @@ extern s32 speech_player_exit();
 extern f32 speech_player_get_progress(s32, f32 *);
 
 u8 Speech_Init(s32 arg0, s32 arg1) {
-    extern s32 g_speech_stream_ids[];
-
     f32 vol;
     u8 ret;
     s32 i;
@@ -89,9 +91,6 @@ u8 Speech_Init(s32 arg0, s32 arg1) {
 }
 
 u8 speech_play_stream(u32 arg0, u8 arg1) {
-    extern s16 g_speechSampleMap[];
-    extern s32 g_speech_stream_ids[];
-
     s32 res;
 
     if (arg0 < 0x2F4U) {
@@ -104,7 +103,7 @@ u8 speech_play_stream(u32 arg0, u8 arg1) {
             }
             g_speech_stream_ids[idx] = -1;
         }
-        res = speech_player_play(g_speechSampleMap[arg0], 0, 0xFF, (u8)(u32)(g_speech_eff_vol * (f32)arg1), 0x40, 0, 0);
+        res = speech_player_play(((s16 *)g_speechSampleMap)[arg0], 0, 0xFF, (u8)(u32)(g_speech_eff_vol * (f32)arg1), 0x40, 0, 0);
         if (res != -1) {
             g_speech_stream_ids[g_speech_next_slot] = res;
             g_speech_slot_vols[g_speech_next_slot] = arg1;
@@ -116,8 +115,6 @@ u8 speech_play_stream(u32 arg0, u8 arg1) {
 }
 
 static inline u8 is_playing(u8 id) {
-    extern s32 g_speech_stream_ids[];
-
     if (id != 0 && g_speech_stream_ids[id - 1] != -1) {
         return speech_player_is_playing(g_speech_stream_ids[id - 1]);
     }
@@ -125,8 +122,6 @@ static inline u8 is_playing(u8 id) {
 }
 
 void speech_set_volume_scale(f32 arg0) {
-    extern s32 g_speech_stream_ids[];
-
     u8 i;
 
     g_speech_vol_scale = arg0;
@@ -142,8 +137,6 @@ void speech_set_volume_scale(f32 arg0) {
 }
 
 static inline void stop_slot(u32 slot) {
-    extern s32 g_speech_stream_ids[];
-
     if (g_speech_stream_ids[slot & 0xFF] != -1) {
         if (speech_player_is_playing(g_speech_stream_ids[slot & 0xFF])) {
             speech_player_stop(g_speech_stream_ids[slot & 0xFF]);
@@ -160,8 +153,6 @@ static inline void stop_handle(u32 h) {
 }
 
 void Speech_Queue(s32 arg0, u8 arg1, f32 arg2, s16 arg3) {
-    extern SpeechQueueEntry g_speech_queue[16];
-
     if ((arg0 < 0x2F4) && (g_speech_disabled == 0) && ((g_speech_locked == 0) || (arg3 & 0x40)) && ((g_speech_q_free == 0x10) || !(arg3 & 8)) && !(g_GameInfoFlags & 8) && (arg0 != 0x28C)) {
         if (arg3 & 0x10) {
             stop_handle(g_speech_active_slot);
@@ -193,8 +184,6 @@ void Speech_Queue(s32 arg0, u8 arg1, f32 arg2, s16 arg3) {
 }
 
 void speech_queue_front(s32 arg0, s8 arg1, f32 arg2, s16 arg3) {
-    extern SpeechQueueEntry g_speech_queue[16];
-
     if ((g_speech_disabled == 0) && ((g_speech_locked == 0) || (arg3 & 0x40)) && ((g_speech_q_free == 0x10) || !(arg3 & 8)) && !(g_GameInfoFlags & 8)) {
         if (arg3 & 0x10) {
             stop_handle(g_speech_active_slot);
@@ -225,8 +214,6 @@ void speech_queue_front(s32 arg0, s8 arg1, f32 arg2, s16 arg3) {
 }
 
 static inline u8 is_voice_playing(u8 slot) {
-    extern s32 g_speech_stream_ids[];
-
     if (slot != 0 && g_speech_stream_ids[slot - 1] != -1) {
         return speech_player_is_playing(g_speech_stream_ids[slot - 1]);
     }
@@ -234,8 +221,6 @@ static inline u8 is_voice_playing(u8 slot) {
 }
 
 static inline void stop_voice(u8 slot) {
-    extern s32 g_speech_stream_ids[];
-
     if (slot > 0 && slot <= 8) {
         u8 ch = slot - 1;
         if (g_speech_stream_ids[ch] != -1) {
@@ -248,11 +233,6 @@ static inline void stop_voice(u8 slot) {
 }
 
 void speech_update(f32 dt) {
-    extern u16 g_speechSampleMap[];
-    extern s32 g_speech_stream_ids[];
-    extern SpeechEntry g_speech_queue[];
-    extern u16 g_speech_active_id;
-
     if (g_speech_q_tail != g_speech_q_head || g_speech_q_free != 0x10) {
         if (!is_voice_playing(g_speech_active_slot)) {
             if (g_speech_paused == 0 || (g_speech_fade_timer <= 0.0f && (g_speech_queue[g_speech_q_head].flags & 0x80))) {
@@ -363,9 +343,6 @@ void Speech_EndHold(void) {
 }
 
 s32 speech_get_current_remaining(f32 *arg0) {
-    extern s32 g_speech_stream_ids[];
-    extern s16 g_speech_active_id;
-
     u8 playing;
     u8 idx = g_speech_active_slot;
     if (idx == 0) {
@@ -390,8 +367,6 @@ s32 speech_get_current_remaining(f32 *arg0) {
 }
 
 s32 speech_is_idle(void) {
-    extern s32 g_speech_stream_ids[];
-
     if (g_speech_q_tail == g_speech_q_head) {
         u8 playing;
         u8 idx = g_speech_active_slot;
@@ -418,8 +393,6 @@ void speech_set_master_volume(u32 arg0) {
 }
 
 s32 speech_is_slot_active(u8 arg0) {
-    extern s32 g_speech_stream_ids[];
-
     if (arg0 != 0) {
         s32 ch = g_speech_stream_ids[(s32)arg0 - 1];
         if (ch != -1) {
@@ -437,8 +410,6 @@ void speech_stop_slot(u32 arg0) {
 }
 
 void Speech_StopAll(void) {
-    extern s32 g_speech_stream_ids[8];
-
     u8 i;
     for (i = 0; i < 8; i++) {
         if (g_speech_stream_ids[i] != -1) {
@@ -452,8 +423,6 @@ void Speech_StopAll(void) {
 }
 
 void Speech_StopLast(void) {
-    extern s32 g_speech_stream_ids[];
-
     u32 idx = g_speech_next_slot_lo;
     if (g_speech_stream_ids[idx] != -1) {
         if (speech_player_is_playing(g_speech_stream_ids[idx])) {

@@ -22,8 +22,11 @@ extern s32 g_fest_dialogue_cooldown;
 extern s32 Script_AddEvent();
 extern s32 Script_SetVar70406c(f32);
 extern s32 Script_GetFlag(s32);
+extern s32 Script_SetFlag(s32, u8);
+extern s32 Script_GetCounter(s32);
 extern s32 Script_AddCounter(s32, s32);
 extern void Script_SetBonusBit(s32);
+extern void Script_SetObjectiveBit(s32, s32);
 extern f32 Script_GetTimer(s32);
 extern f32 Script_SetTimer(s32, f32);
 extern void Script_FailMission(void);
@@ -31,8 +34,10 @@ extern void Script_WinMission(void);
 extern void Script_PlayCutscene(const char *);
 extern f32 Script_DistanceToActor(const char *);
 extern void Script_StopSpeech(void);
+extern void Script_SayDelayed(s32, f32);
 extern void Script_PlayJingle(s32);
 extern void Script_QueueBoxSong(const char *, s32);
+extern s32 Script_SetByte7041c0(s32, u8);
 extern s32 Script_SetByte7041de();
 void Mission_Fest_UpdateMusic(f32 arg0);
 void Mission_Fest_OnConvoyAlert(void);
@@ -40,10 +45,6 @@ void Mission_Fest_OnAtptSquadCleared(void);
 void Mission_Fest_OnFacilityAlert(void);
 
 s32 Mission_Fest_Init(void) {
-    extern s32 Script_SetFlag();
-    extern s32 Script_SetByte7041c0();
-    extern s32 Script_SetObjectiveBit();
-
     g_fest_shuttle_extracted_first = 0;
     g_fest_facility_destroyed_first = 0;
     g_fest_primary_obj_done = 0;
@@ -74,12 +75,6 @@ s32 Mission_Fest_Init(void) {
 }
 
 s32 Mission_Fest_Update(f32 arg0) {
-    extern s32 Script_SetFlag(s32, s32);
-    extern s32 Script_GetCounter(s32);
-    extern s32 Script_SetByte7041c0(s32, u8);
-    extern void Script_SetObjectiveBit(s32, s32);
-    extern void Script_SayDelayed(s32, f32);
-
     if (Script_GetCounter(0x56) >= 3) {
         Script_FailMission();
         Script_SayDelayed(0x16B, 1.0f);
@@ -264,22 +259,16 @@ void Mission_Fest_UpdateMusic(f32 arg0) {
 }
 
 void Mission_Fest_OnConvoyAlert(void) {
-    extern s32 Script_SayDelayed(s32, f32);
-
     Script_SayDelayed(0xAD, 0.0f);
     Script_SayDelayed(0x11A, 0.0f);
 }
 
 void Mission_Fest_OnAtptSquadCleared(void) {
-    extern s32 Script_SayDelayed(s32, f32);
-
     Script_SayDelayed(0x1F8, 0.0f);
     Script_SayDelayed(0x11B, 0.0f);
 }
 
 void Mission_Fest_OnFacilityAlert(void) {
-    extern f32 Script_SayDelayed(s32, f32);
-
     Script_SayDelayed(0x2F2, 2.0f);
 }
 
@@ -288,8 +277,6 @@ s32 Mission_Fest_Start(void) {
 }
 
 s32 Mission_Fest_End(void) {
-    extern s32 Script_GetCounter();
-
     s32 temp_s0;
 
     temp_s0 = Script_GetCounter(0x56);

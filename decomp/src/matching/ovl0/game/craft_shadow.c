@@ -60,11 +60,14 @@ extern s32 sprintf(char *, const char *, ...);
 extern void *asset_load_file(char *);
 
 extern GameInfo g_GameInfo;
+extern DemoHdr *g_CurrentDemoData;
+extern PadState g_PadStates[4];
+extern PadState g_CtrlPrevJoystick[4];
+extern u16 g_CtrlKeyLatch_ovl0[4];
+extern f32 g_CtrlAxisTimers[4][2];
+extern f32 g_CtrlHeldTime[4][16];
 
 void Demo_SaveSettings(void) {
-    extern DemoHdr *g_CurrentDemoData;
-    extern PadState g_PadStates;
-
     s32 oldC = g_GameInfo.cheatFlags;
     g_GameInfo.cheatFlags = 0x11B;
     g_DemoSavedCheatFlags = oldC;
@@ -84,9 +87,9 @@ void Demo_SaveSettings(void) {
     audio_options_apply();
     Rand_Seed(1);
     g_DemoFrame = 0;
-    g_PadStates.stick_x = 0;
-    g_PadStates.stick_y = 0;
-    g_PadStates.buttons = 0;
+    g_PadStates[0].stick_x = 0;
+    g_PadStates[0].stick_y = 0;
+    g_PadStates[0].buttons = 0;
     g_CurrentDemoData->f6 = 0;
     g_CurrentDemoData->f7 = 0;
     g_CurrentDemoData->f4 = 0;
@@ -94,8 +97,6 @@ void Demo_SaveSettings(void) {
 }
 
 void Demo_ReadFrame(s32 arg0, DemoFrame *arg1) {
-    extern PadState g_PadStates[];
-
     if (g_DemoFrame == 0x348 || (g_PadStates[arg0].buttons != 0 && g_PadStates[arg0].connected == 1)) {
         g_LoopEvents |= 1;
         if (g_PadStates[arg0].buttons != 0) {
@@ -118,12 +119,6 @@ void Demo_ReadFrame(s32 arg0, DemoFrame *arg1) {
 }
 
 void Ctrl_ResetDevice(s32 arg0) {
-    extern AxisTimers g_CtrlAxisTimers[];
-    extern s32 g_CtrlHeldTime[][16];
-    extern u16 g_CtrlKeyLatch_ovl0[];
-    extern PadState g_CtrlPrevJoystick[];
-    extern PadState g_PadStates[];
-
     s32 i;
     u16 val;
     PadState *b0 = g_PadStates;
@@ -138,15 +133,13 @@ void Ctrl_ResetDevice(s32 arg0) {
     p1->stick_y = 0;
     p1->buttons = val;
     for (i = 0; i < 16; i++) {
-        g_CtrlHeldTime[arg0][i] = 0;
+        g_CtrlHeldTime[arg0][i] = 0.0f;
     }
-    g_CtrlAxisTimers[arg0].x = 0;
-    g_CtrlAxisTimers[arg0].y = 0;
+    g_CtrlAxisTimers[arg0][0] = 0.0f;
+    g_CtrlAxisTimers[arg0][1] = 0.0f;
 }
 
 void shadow_system_init(void) {
-    extern u16 g_CtrlKeyLatch_ovl0[];
-
     s32 i;
     s32 j;
     u16 *src;
@@ -173,13 +166,6 @@ void shadow_system_init(void) {
 static const char s_ro_demo_fmt[] = "demo/%s_DEM";
 
 void Ctrl_Update(f32 dt) {
-    extern s32 g_CurrentDemoData;
-    extern PadState g_PadStates[4];
-    extern PadState g_CtrlPrevJoystick[4];
-    extern u16 g_CtrlKeyLatch_ovl0[4];
-    extern f32 g_CtrlAxisTimers[4][2];
-    extern f32 g_CtrlHeldTime[4][16];
-
     s32 i;
     s32 j;
 
@@ -189,7 +175,7 @@ void Ctrl_Update(f32 dt) {
         g_PadStates[0].buttons = 0;
     }
     if ((g_GameInfoFlags & 0x20) != 0) {
-        Demo_ReadFrame(0, g_CurrentDemoData);
+        Demo_ReadFrame(0, (DemoFrame *)g_CurrentDemoData);
     }
 
     for (i = 0; i < 4; i++) {
@@ -243,8 +229,6 @@ void Ctrl_Update(f32 dt) {
 }
 
 void Ctrl_LoadDefaultBindings(s32 arg0, s32 arg1) {
-    extern u16 g_CtrlKeyLatch_ovl0[];
-
     s32 i;
     u16 *src;
     g_CtrlKeyLatch_ovl0[arg0] = 0;
@@ -300,8 +284,6 @@ void Demo_RestoreSettings(void) {
 }
 
 void Demo_Start(s32 arg0) {
-    extern void *g_CurrentDemoData;
-
     char buf[0x20];
     sprintf(buf, s_ro_demo_fmt, g_DemoNames[arg0]);
     g_CurrentDemoData = asset_load_file(buf);
@@ -310,13 +292,11 @@ void Demo_Start(s32 arg0) {
 }
 
 f32 Demo_GetFrameTime(f32 arg0) {
-    extern s32 g_CurrentDemoData;
-
     f32 var_f0;
 
     var_f0 = arg0;
     if (g_DemoFrame < 0x384) {
-        var_f0 = (*(f32 *)(((g_DemoFrame * 8) + g_CurrentDemoData)));
+        var_f0 = g_CurrentDemoData[g_DemoFrame].f0;
     }
     return var_f0;
 }

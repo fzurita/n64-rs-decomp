@@ -14,13 +14,12 @@ typedef struct MemNode {
     s32 flags;
 } MemNode;
 
+extern HeapBlock *g_ArenaHead;
 extern HeapBlock *g_ArenaEnd;
 extern s32 g_ArenaSize;
+extern s32 g_ArenaFree;
 
 s32 gsys_InitArena(HeapBlock *arg0, s32 arg1) {
-    extern HeapBlock *g_ArenaHead;
-    extern s32 g_ArenaFree;
-
     if (arg0 != NULL) {
         s32 sz = arg1 - 0x10;
         g_ArenaHead = arg0;
@@ -42,25 +41,19 @@ s32 gsys_InitArena(HeapBlock *arg0, s32 arg1) {
 }
 
 s32 gsys_ArenaGetFree(void) {
-    extern s32 g_ArenaHead;
-    extern s32 g_ArenaFree;
-
-    if (g_ArenaHead != 0) {
+    if (g_ArenaHead != NULL) {
         return g_ArenaFree - 0x23;
     }
     return 0;
 }
 
 void *gsys_ArenaAlloc(s32 arg0, s32 arg1) {
-    extern MemNode *g_ArenaHead;
-    extern u32 g_ArenaFree;
-
     MemNode *cur;
     u32 need;
     void *ret;
 
     if (g_ArenaHead != NULL) {
-        cur = g_ArenaHead;
+        cur = (MemNode *)g_ArenaHead;
         need = ((arg0 + 0xF) & ~0xF) + 0x10;
         while (cur->next != NULL) {
             if (cur->size >= need && cur->flags == 0) {
@@ -87,8 +80,6 @@ done:
 }
 
 void gsys_ArenaFree(void *arg0) {
-    extern s32 g_ArenaFree;
-
     HeapBlock *blk;
     HeapBlock *next;
     HeapBlock *prev;

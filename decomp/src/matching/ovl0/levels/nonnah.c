@@ -19,6 +19,11 @@ extern void Script_QueueBoxSong(const char *, s32);
 extern s32 Script_AddDeferredCall(void *, f32);
 extern void Script_PlayJingle(s32);
 extern s32 Script_SetByte7041de();
+extern s32 Script_SetFlag(s32, u8);
+extern s32 Script_GetCounter(s32);
+extern void Script_SetObjectiveBit(s32, s32);
+extern void Script_PlayCutscene(const char *);
+extern void Script_SayDelayed(s32, f32);
 void Mission_Nonnah_OnShuttleUnderFire(void);
 void Mission_Nonnah_OnSite1Attacked(void);
 void Mission_Nonnah_OnSite2Attacked(void);
@@ -40,9 +45,6 @@ void Mission_Nonnah_ScheduleSite3Cutscene(void);
 void Mission_Nonnah_Say11d_Say1e3_CutsceneCamera06_Etc(void);
 
 s32 Mission_Nonnah_Init(void) {
-    extern s32 Script_SetFlag();
-    extern s32 Script_SetObjectiveBit();
-
     g_nonnah_site1_cutscene_done = 0;
     g_nonnah_site2_cutscene_done = 0;
     g_nonnah_site3_cutscene_done = 0;
@@ -71,12 +73,6 @@ static const char s_musicrng[] = "MUSICRNG_LevelSettings";
 
 
 s32 Mission_Nonnah_Update(void) {
-    extern s32 Script_SetFlag(s32, s32);
-    extern s32 Script_GetCounter(s32);
-    extern void Script_SetObjectiveBit(s32, s32);
-    extern void Script_PlayCutscene(const char *);
-    extern s32 Script_SayDelayed(s32, f32);
-
     if (Script_GetFlag(0x65) == 1 && Script_GetTimer(7) >= 6.0f) {
         Script_SetFlag(0x65, 0);
     }
@@ -211,93 +207,64 @@ s32 Mission_Nonnah_Update(void) {
 }
 
 void Mission_Nonnah_OnShuttleUnderFire(void) {
-    extern f32 Script_SayDelayed();
-
-    Script_SayDelayed(0xA4, 0);
+    Script_SayDelayed(0xA4, 0.0f);
 }
 
 void Mission_Nonnah_OnSite1Attacked(void) {
-    extern f32 Script_SayDelayed();
-
-    Script_SayDelayed(0x139, 0);
+    Script_SayDelayed(0x139, 0.0f);
 }
 
 void Mission_Nonnah_OnSite2Attacked(void) {
-    extern f32 Script_SayDelayed();
-
-    Script_SayDelayed(0x139, 0);
+    Script_SayDelayed(0x139, 0.0f);
 }
 
 void Mission_Nonnah_OnSite3Attacked(void) {
-    extern f32 Script_SayDelayed();
-
-    Script_SayDelayed(0x139, 0);
+    Script_SayDelayed(0x139, 0.0f);
 }
 
 void Mission_Nonnah_OnSite1Reinforcements(void) {
-    extern f32 Script_SayDelayed();
-
-    Script_SayDelayed(0x1F5, 0);
+    Script_SayDelayed(0x1F5, 0.0f);
 }
 
 void Mission_Nonnah_OnSite2Reinforcements(void) {
-    extern f32 Script_SayDelayed();
-
-    Script_SayDelayed(0x1F5, 0);
+    Script_SayDelayed(0x1F5, 0.0f);
 }
 
 void Mission_Nonnah_OnSite3Reinforcements(void) {
-    extern f32 Script_SayDelayed();
-
-    Script_SayDelayed(0x1F5, 0);
+    Script_SayDelayed(0x1F5, 0.0f);
 }
 
 void Mission_Nonnah_OnSite1Approach(void) {
-    extern s32 Script_SayDelayed(s32, f32);
-
     Script_SayDelayed(0x138, 0.0f);
     Script_SayDelayed(0x1EF, 0.0f);
     Script_SayDelayed(0x10D, 1.0f);
 }
 
 void Mission_Nonnah_OnSite2Approach(void) {
-    extern s32 Script_SayDelayed(s32, f32);
-
     Script_SayDelayed(0x138, 0.0f);
     Script_SayDelayed(0x1EF, 0.0f);
     Script_SayDelayed(0x10D, 1.0f);
 }
 
 void Mission_Nonnah_OnSite3Approach(void) {
-    extern s32 Script_SayDelayed(s32, f32);
-
     Script_SayDelayed(0x138, 0.0f);
     Script_SayDelayed(0x1EF, 0.0f);
     Script_SayDelayed(0x10D, 1.0f);
 }
 
 void Mission_Nonnah_OnSite1Secured(void) {
-    extern s32 Script_SetFlag(s32, u8);
-    extern f32 Script_SayDelayed(s32, f32);
-
     Script_SayDelayed(0x53, 3.0f);
     Script_SayDelayed(0x25, 0.5f);
     Script_SetFlag(0x6E, 1);
 }
 
 void Mission_Nonnah_OnSite2Secured(void) {
-    extern s32 Script_SetFlag();
-    extern s32 Script_SayDelayed(s32, f32);
-
     Script_SayDelayed(0x53, 0.0f);
     Script_SayDelayed(0x25, 0.0f);
     Script_SetFlag(0x6F, 1);
 }
 
 void Mission_Nonnah_OnSite3Secured(void) {
-    extern s32 Script_SetFlag();
-    extern s32 Script_SayDelayed(s32, f32);
-
     Script_SayDelayed(0x53, 0.0f);
     Script_SayDelayed(0x25, 0.0f);
     Script_SetFlag(0x70, 1);
@@ -308,9 +275,6 @@ void Mission_Nonnah_ScheduleSite1Cutscene(void) {
 }
 
 void Mission_Nonnah_Say11d_Say1e3_CutsceneCamera04_Etc(void) {
-    extern s32 Script_PlayCutscene(void *);
-    extern f32 Script_SayDelayed(s32, f32);
-
     Script_SayDelayed(0x11D, 0.0f);
     Script_SayDelayed(0x1E3, 0.5f);
     Script_PlayCutscene("Camera_04");
@@ -322,9 +286,6 @@ void Mission_Nonnah_ScheduleSite2Cutscene(void) {
 }
 
 void Mission_Nonnah_Say11d_Say1e3_CutsceneCamera05_Etc(void) {
-    extern s32 Script_PlayCutscene(void *);
-    extern f32 Script_SayDelayed(s32, f32);
-
     Script_SayDelayed(0x11D, 0.0f);
     Script_SayDelayed(0x1E3, 0.5f);
     Script_PlayCutscene("Camera_05");
@@ -336,9 +297,6 @@ void Mission_Nonnah_ScheduleSite3Cutscene(void) {
 }
 
 void Mission_Nonnah_Say11d_Say1e3_CutsceneCamera06_Etc(void) {
-    extern s32 Script_PlayCutscene(void *);
-    extern f32 Script_SayDelayed(s32, f32);
-
     Script_SayDelayed(0x11D, 0.0f);
     Script_SayDelayed(0x1E3, 0.5f);
     Script_PlayCutscene("Camera_06");
@@ -350,8 +308,6 @@ s32 Mission_Nonnah_Start(void) {
 }
 
 s32 Mission_Nonnah_End(void) {
-    extern s32 Script_GetCounter();
-
     Script_SetByte7041de(1 - Script_GetCounter(0x28));
     return 0;
 }

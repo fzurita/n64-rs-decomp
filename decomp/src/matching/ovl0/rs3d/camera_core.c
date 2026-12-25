@@ -42,7 +42,7 @@ typedef struct {
     u8 secondary_latch;
 } SpeederVars;
 typedef struct {
-    s32 model;
+    void *model;
     Vec3f pos;
     u8 pad10[0x28 - 0x10];
     Vec3f vel;
@@ -139,6 +139,8 @@ extern u8 g_CameraTracking;
 extern s32 g_speeder_trail_params;
 extern PlayerEntry g_Players[];
 extern u16 g_ObjListIds[];
+extern SpeederVars *g_SpeederVars;
+extern PlayerView g_Viewports[];
 
 extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
 extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
@@ -168,7 +170,7 @@ extern void Craft_SayOnce(s32, u16);
 extern void Craft_ResetSayOnce(s32);
 extern u16 Craft_FindAimTargetW(Vec3f *, Vec3f *, u16, f32, f32, f32);
 extern u16 TowCable_FindNearestLeg(f32, f32 *, Vec3f *, u32 *);
-extern u8 hud_target_update(s32, f32, Vec3f *, s32, s32, u16 *, u16);
+extern u8 hud_target_update(s32, f32, Vec3f *, void *, s32, u16 *, u16);
 extern void craft_contrail_update(s32, f32);
 extern void *heap_alloc(s32, s32);
 extern void heap_free(void *);
@@ -201,8 +203,9 @@ extern void Trails_Create(PlayerCraftSlot *, s32, void *);
 extern void craft_contrail_free(s32);
 extern void craft_contrail_reset(s32);
 extern s32 Player_GetCraftType(s32);
-
-extern PlayerView g_Viewports[];
+extern s32 hob_inst_get_hardpoint(void *, void *, s32, void *, void *, s32);
+extern s32 actor_send_msg(u16, u32, void *);
+extern void TowCable_Update(void *, void *, f32);
 
 static __inline__ void speeder_aim_dir(SpeederVars *vars, Mat3x4 *shot) {
     if (vars->aim_id != 0xFFFF) {
@@ -225,8 +228,6 @@ static __inline__ void speeder_aim_dir(SpeederVars *vars, Mat3x4 *shot) {
 }
 
 void camera_slerp_look_at_leveled(SpeederVars *arg0, CraftSlot *arg1, f32 arg2) {
-    extern void hob_inst_get_hardpoint(s32, void *, s32, Mat3x4 *, Mat3x4 *, s32);
-
     Mat3x4 shot;
     Mat3x4 mtx;
     Vec3f mid;
@@ -255,10 +256,6 @@ void camera_slerp_look_at_leveled(SpeederVars *arg0, CraftSlot *arg1, f32 arg2) 
 }
 
 void Speeder_Update(SpeederVars *arg0, f32 arg1) {
-    extern void actor_send_msg(u16, s32, TowMsg *);
-    extern void hob_inst_get_hardpoint(s32, void *, s32, Mat3x4 *, s32, s32);
-    extern void TowCable_Update(Mat3x4 *, Vec3f *, f32);
-
     Mat3x4 hook;
     TowMsg msg;
     f32 dist;
@@ -376,10 +373,6 @@ void Speeder_Update(SpeederVars *arg0, f32 arg1) {
 }
 
 s32 Speeder_Handler(GameObj *arg0, u16 arg1, void *arg2) {
-    extern void hob_inst_get_hardpoint(void *, void *, s32, Mat3x4Flat *, s32, s32);
-    extern void TowCable_Update(Mat3x4Flat *, s32 *, f32);
-    extern s32 *g_SpeederVars;
-
     s32 *vars = arg0->vars;
     PlayerCraftSlot *cv;
 
@@ -426,7 +419,7 @@ s32 Speeder_Handler(GameObj *arg0, u16 arg1, void *arg2) {
             vars = (s32 *)heap_alloc(0x120, 0);
             arg0->vars = vars;
             cv = &g_Players[(s32)params[0]].craft;
-            g_SpeederVars = vars;
+            g_SpeederVars = (SpeederVars *)vars;
             cv->inst = hob_inst_create("snowspeeder");
             cv->obj_id = arg0->id;
             arg0->inst = cv->inst;
@@ -510,9 +503,6 @@ s32 Speeder_Handler(GameObj *arg0, u16 arg1, void *arg2) {
 }
 
 void Speeder_NotifyCableCut(void) {
-    extern s32 actor_send_msg(u16, s32, Msg20 *);
-    extern SpeederVars *g_SpeederVars;
-
     Msg20 sp10;
 
     if (Player_GetCraftType(0) == 4 && g_SpeederVars->towing != 0 && g_SpeederVars->slow != 0) {

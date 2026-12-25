@@ -143,10 +143,11 @@ extern void heap_free(void *);
 
 extern void basis_orthonormalize(SfxFrame *);
 extern TrailParentObj *Obj_Get(u16);
+extern s32 g_sfxTrailCount;
+extern s16 Rand_Next(void);
+extern u16 actor_create(void *, void *, s32, u8);
 
 void Sfx_Init(void) {
-    extern u32 g_sfxTrailCount;
-
     SfxTrailQuad *q;
     u16 tex;
     s32 i;
@@ -237,8 +238,6 @@ void Sfx_Init(void) {
 }
 
 void random_cone_dir(f32 *arg0, f32 *arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5) {
-    extern s16 Rand_Next(void);
-
     Mat43 m;
     f32 angle;
     if (arg3 != 0) {
@@ -263,8 +262,6 @@ void random_cone_dir(f32 *arg0, f32 *arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg
 }
 
 void random_cone_dir_offset(f32 *arg0, f32 *arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
-    extern s16 Rand_Next(void);
-
     Mat43 m;
     f32 angle;
     if (arg3 != 0) {
@@ -289,8 +286,6 @@ void random_cone_dir_offset(f32 *arg0, f32 *arg1, f32 arg2, s32 arg3, s32 arg4, 
 }
 
 void vec3_scale_random_range(Vec3f *arg0, f32 arg1, f32 arg2) {
-    extern s32 Rand_Next();
-
     f32 temp_f0;
 
     temp_f0 = (((f32) (Rand_Next() & 0xFFF) * (arg2 - arg1)) / 4095.0f) + arg1;
@@ -300,8 +295,6 @@ void vec3_scale_random_range(Vec3f *arg0, f32 arg1, f32 arg2) {
 }
 
 void Sfx_SpawnDebris(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4) {
-    extern u16 actor_create(void *, void *, s32, s32);
-
     DebrisSpawnParams args;
     if (g_ExpansionPakPresent != 0 || heap_largest_free_cell_size() >= 15000U) {
         args.pos = arg0;
@@ -314,8 +307,6 @@ void Sfx_SpawnDebris(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4) {
 }
 
 void shockwave_spawn_flat(Vec3f *arg0, Vec3f *arg1, s32 arg2, f32 arg3, f32 arg4) {
-    extern u16 actor_create(void *, void *, s32, s32);
-
     SfxFrame frame;
     ShockwaveParams args;
     SfxFrame *p;
@@ -347,8 +338,6 @@ void shockwave_spawn_flat(Vec3f *arg0, Vec3f *arg1, s32 arg2, f32 arg3, f32 arg4
 }
 
 static inline void spawn_shockwave_oriented(s32 type, SfxFrame *fr, s32 color, f32 s0, f32 s1, f32 life) {
-    extern u16 actor_create(void *, void *, s32, u8);
-
     ShockwaveParams p;
     if (g_ExpansionPakPresent != 0 || (heap_largest_free_cell_size() >= 15000U && coldtbl_record_bytes_total() >= 20000)) {
         p.endScale = s1;
@@ -383,8 +372,6 @@ void shockwave_spawn_oriented(Vec3f *arg0, Vec3f *arg1, s32 arg2, f32 arg3, f32 
 }
 
 static inline void spawn_shockwave_typed(s32 type, SfxFrame *fr, s32 color, f32 s0, f32 s1, f32 life) {
-    extern u16 actor_create(void *, void *, s32, u8);
-
     ShockwaveParams p;
     if (g_ExpansionPakPresent != 0 || (heap_largest_free_cell_size() >= 15000U && coldtbl_record_bytes_total() >= 20000)) {
         p.startScale = s0;
@@ -419,8 +406,6 @@ void shockwave_spawn(s32 arg0, Vec3f *arg1, Vec3f *arg2, s32 arg3, f32 arg4, f32
 }
 
 void shockwave_spawn_raw(s32 arg0, s32 arg1, s32 arg2, f32 arg3, f32 arg4, f32 arg5) {
-    extern u16 actor_create(void *, void *, s32, s32);
-
     ShockwaveParams args;
     if (g_ExpansionPakPresent != 0 || (heap_largest_free_cell_size() >= 15000U && coldtbl_record_bytes_total() >= 20000)) {
         args.endScale = arg4;
@@ -434,9 +419,6 @@ void shockwave_spawn_raw(s32 arg0, s32 arg1, s32 arg2, f32 arg3, f32 arg4, f32 a
 }
 
 u16 ribbon_trail_spawn(u16 arg0, f32 arg1, s32 arg2, s32 arg3, s32 arg4, u8 arg5, u8 arg6) {
-    extern u16 actor_create(void *, void *, s32, u8);
-    extern s32 g_sfxTrailCount;
-
     TrailNewMsg p;
     TrailParentObj *obj = Obj_Get(arg0);
     if (obj != NULL) {
@@ -462,9 +444,6 @@ u16 ribbon_trail_spawn(u16 arg0, f32 arg1, s32 arg2, s32 arg3, s32 arg4, u8 arg5
 }
 
 u16 ribbon_trail_spawn_hardpoint(u16 arg0, f32 arg1, s32 arg2, char *arg3, u8 arg4, s32 arg5, u8 arg6) {
-    extern u16 actor_create(void *, void *, s32, u8);
-    extern s32 g_sfxTrailCount;
-
     TrailNewMsg p;
     u8 loc[0x30];
     TrailParentObj *obj = Obj_Get(arg0);

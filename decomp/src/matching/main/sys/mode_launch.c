@@ -6,68 +6,13 @@ typedef struct DmaReq {
     void *src;
     void *dst;
 } DmaReq;
-typedef struct BootCfg {
-    s32 f0;
-    void (*entry)(s32 *);
-    s32 timer_cb;
-    s32 timer_ms;
-    u8 pad10[0xC];
-    s32 f1c;
-    u8 f20;
-    u8 f21;
-    u8 f22;
-    u8 pad23;
-    u16 f24;
-    u16 pad26;
-    s32 f28;
-} BootCfg;
-typedef struct {
-    u8 pad0[0x19];
-    u8 triple_buf;
-    u8 pad1a[0x12];
-    u32 f2c;
-    u32 f30;
-    u32 f34;
-    u32 f38;
-    u8 pad3c[8];
-    u32 flags;
-} BootFbCfg;
-typedef struct {
-    s32 f0;
-    s32 f4;
-    u8 pad8[0xA];
-    s16 f12;
-    s16 f14;
-    s16 f16;
-    u8 f18;
-    u8 pad19[0x17];
-    s32 f30;
-    s32 f34;
-    s32 f38;
-    u16 f3C;
-    u16 f3E;
-    u16 f40;
-    u16 f42;
-    u32 f44;
-} BootScreenCfg;
-typedef struct {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-    s32 fC;
-    s32 f10;
-    s32 f14;
-    s32 f18;
-    s32 f1C;
-    s32 f20;
-} MemCfg;
 typedef struct {
     u16 f00;
     s16 w;
     s16 h;
     s16 bpp;
     u8 f08;
-    u8 pad09;
+    u8 triple_buf;
 } Cfg0;
 typedef struct {
     u32 f00;
@@ -90,16 +35,18 @@ typedef struct {
     u16 f0A;
     u32 f0C;
 } Cfg2;
-typedef struct {
-    u8 pad00[0x10];
+typedef struct BootCfg {
+    s32 f0;
+    void (*entry)(s32 *);
+    s32 timer_cb;
+    s32 timer_ms;
     Cfg0 cfg0;
     u16 pad1A;
     Cfg2 cfg2;
     Cfg1 cfg1;
-} ModeLaunchState;
+} BootCfg;
 typedef struct {
-    u32 f00[3];
-    u32 f0C;
+    u32 fb[4];
     u32 f10;
     u32 f14;
     u32 f18[2];
@@ -120,7 +67,10 @@ extern u32 g_fb_xform_stream0_base;
 extern u32 g_fb_xform_stream1_base;
 extern u32 g_fb_texel_base;
 s32 boot_asset_task_noop_cb(void);
+extern u8 g_main_bss_start[];
 extern u8 g_main_bss_size[];
+extern BootCfg *mode_starter_fptr_pp;
+extern HalMem fb0_base_w;
 extern s32 ai_done_rsp_msgq;
 extern u8 g_vi_retrace_thread_stack[0x800];
 extern s32 boot_threads_then_yield_thread_first;
@@ -148,7 +98,7 @@ extern void osInvalICache(void *, s32);
 extern void osStopThread(void *);
 extern s32 sndInit(s32, u8, u8, u8, u16, s32);
 extern void hwSetHooks(void *);
-extern BootScreenCfg *display_mode_latch_ff_screen_cfg_ptr_getter(s32);
+extern BootCfg *display_mode_latch_ff_screen_cfg_ptr_getter(s32);
 extern void heap_region_init_reserve_desc_blocks(s32, void *, void *, s32);
 extern void tv_boot_flag_latch_apply(void);
 extern u8 overlay_dma_init(void);
@@ -170,15 +120,14 @@ extern void osInitialize(void);
 extern u32 mem_zero_dcache(void *, void *);
 extern s32 osSetThreadPri();
 extern s32 osCreateViManager();
+extern void osCreateMesgQueue(void *, void *, s32);
+extern s32 osRecvMesg(void *, s32, s32);
+extern void osCreateThread(void *, s32, void (*)(void *), void *, void *, s32);
+extern void osStartThread(void *);
 s32 vi_retrace_boot_gate_release_thread_entry(void);
 void boot_threads_spawn_then_yield_loop(void);
 
 void mode_starter_task_entry_sndinit_dispatch(s32 *arg0) {
-    extern void osCreateMesgQueue(void *, void *, s32);
-    extern s32 osRecvMesg(void *, s32, s32);
-    extern u8 g_main_bss_start[];
-    extern BootCfg *mode_starter_fptr_pp;
-
     s32 sz;
     osStopThread(&boot_threads_then_yield_thread);
     g_boot_debug_font_ctx = *arg0;
@@ -201,9 +150,9 @@ void mode_starter_task_entry_sndinit_dispatch(s32 *arg0) {
         timer_thread_start(mode_starter_fptr_pp->timer_cb, mode_starter_fptr_pp->timer_ms);
     }
     g_boot_snd_initialized = 0;
-    if (mode_starter_fptr_pp->f20 != 0) {
+    if (mode_starter_fptr_pp->cfg2.f04 != 0) {
         hwSetHooks(&hw_hooks_fn_table);
-        if (sndInit(mode_starter_fptr_pp->f1c, mode_starter_fptr_pp->f20, mode_starter_fptr_pp->f21, mode_starter_fptr_pp->f22, mode_starter_fptr_pp->f24, mode_starter_fptr_pp->f28) == 0) {
+        if (sndInit(mode_starter_fptr_pp->cfg2.f00, mode_starter_fptr_pp->cfg2.f04, mode_starter_fptr_pp->cfg2.f05, mode_starter_fptr_pp->cfg2.f06, mode_starter_fptr_pp->cfg2.f08, mode_starter_fptr_pp->cfg2.f0C) == 0) {
             g_boot_snd_initialized = 1;
         }
     }
@@ -211,9 +160,6 @@ void mode_starter_task_entry_sndinit_dispatch(s32 *arg0) {
 }
 
 u8 fb_mode_cursor_reserve(u32 *out_hi, u32 *out_lo, s16 w, s16 h, s16 bpp, u8 has_zbuf) {
-    extern BootFbCfg *mode_starter_fptr_pp;
-    extern u32 fb0_base_w[4];
-
     u32 fb_sz;
     u32 zb_sz;
     u32 s0_sz;
@@ -237,39 +183,39 @@ u8 fb_mode_cursor_reserve(u32 *out_hi, u32 *out_lo, s16 w, s16 h, s16 bpp, u8 ha
     }
     zb_sz = (zb_sz + 0x3F) & ~0x3F;
     fb_sz = (fb_sz + 0x3F) & ~0x3F;
-    s0_sz = mode_starter_fptr_pp->f2c << 6;
-    s1_sz = (mode_starter_fptr_pp->f30 + 0xF) & ~0xF;
-    s2_sz = (mode_starter_fptr_pp->f34 + 0xF) & ~0xF;
-    s3_sz = (mode_starter_fptr_pp->f38 + 0xF) & ~0xF;
+    s0_sz = mode_starter_fptr_pp->cfg1.f00 << 6;
+    s1_sz = (mode_starter_fptr_pp->cfg1.f04 + 0xF) & ~0xF;
+    s2_sz = (mode_starter_fptr_pp->cfg1.f08 + 0xF) & ~0xF;
+    s3_sz = (mode_starter_fptr_pp->cfg1.f0C + 0xF) & ~0xF;
 
-    if (mode_starter_fptr_pp->flags & 0x2000) {
+    if (mode_starter_fptr_pp->cfg1.flags & 0x2000) {
         top = 0x80400000;
     } else {
         top = osMemSize | 0x80000000;
     }
-    fb0_base_w[3] = top - zb_sz;
-    if ((mode_starter_fptr_pp->flags & 0x400) || zb_sz == 0) {
-        fb0_base_w[0] = (top - zb_sz) - fb_sz;
+    fb0_base_w.fb[3] = top - zb_sz;
+    if ((mode_starter_fptr_pp->cfg1.flags & 0x400) || zb_sz == 0) {
+        fb0_base_w.fb[0] = (top - zb_sz) - fb_sz;
         gap_sz = 0;
         gap_ptr = 0;
     } else {
         u32 tmp = fb_sz + 0x100000;
-        fb0_base_w[0] = top - tmp;
+        fb0_base_w.fb[0] = top - tmp;
         gap_sz = 0x100000 - zb_sz;
         gap_ptr = top - 0x100000;
     }
-    fb0_base_w[1] = fb0_base_w[0] - fb_sz;
-    if (mode_starter_fptr_pp->triple_buf != 0) {
-        fb0_base_w[2] = fb0_base_w[1] - fb_sz;
+    fb0_base_w.fb[1] = fb0_base_w.fb[0] - fb_sz;
+    if (mode_starter_fptr_pp->cfg0.triple_buf != 0) {
+        fb0_base_w.fb[2] = fb0_base_w.fb[1] - fb_sz;
     } else {
-        fb0_base_w[2] = 0;
+        fb0_base_w.fb[2] = 0;
     }
-    if (mode_starter_fptr_pp->flags & 0x80) {
-        cur = fb0_base_w[0];
-    } else if (fb0_base_w[2] != 0) {
-        cur = fb0_base_w[2];
+    if (mode_starter_fptr_pp->cfg1.flags & 0x80) {
+        cur = fb0_base_w.fb[0];
+    } else if (fb0_base_w.fb[2] != 0) {
+        cur = fb0_base_w.fb[2];
     } else {
-        cur = fb0_base_w[1];
+        cur = fb0_base_w.fb[1];
     }
 
     if (gap_sz > s0_sz) {
@@ -322,20 +268,13 @@ u8 fb_mode_cursor_reserve(u32 *out_hi, u32 *out_lo, s16 w, s16 h, s16 bpp, u8 ha
 }
 
 void mode_starter_boot_thread_entry(void) {
-    extern void osCreateMesgQueue(void *, void *, s32);
-    extern void osCreateThread(void *, s32, void (*)(void *), void *, void *, s32);
-    extern void osStartThread(void *);
-    extern u8 g_main_bss_start[];
-    extern BootScreenCfg *mode_starter_fptr_pp;
-    extern MemCfg fb0_base_w;
-
     s32 sp48;
     s16 w;
     s16 h;
     s16 bpp;
     u16 f40;
     u16 f42;
-    BootScreenCfg *cfg;
+    BootCfg *cfg;
     s32 a0;
     void *a1;
     s32 a3; u32 base;
@@ -346,16 +285,16 @@ void mode_starter_boot_thread_entry(void) {
     cfg = display_mode_latch_ff_screen_cfg_ptr_getter(0);
     mode_starter_fptr_pp = cfg;
     if (cfg->f0 == 0) {
-        w = cfg->f12;
-        h = cfg->f14;
-        bpp = cfg->f16;
-        f40 = cfg->f40;
-        f42 = cfg->f42;
+        w = cfg->cfg0.w;
+        h = cfg->cfg0.h;
+        bpp = cfg->cfg0.bpp;
+        f40 = cfg->cfg1.f14;
+        f42 = cfg->cfg1.f16;
     }
     if (bpp == 0x18) {
         bpp = 0x20;
     }
-    if (fb_mode_cursor_reserve(g_main_bss_start, &sp48, w, h, bpp, ((cfg->f44 >> 9) ^ 1) & 1)) {
+    if (fb_mode_cursor_reserve(g_main_bss_start, &sp48, w, h, bpp, ((cfg->cfg1.flags >> 9) ^ 1) & 1)) {
         a0 = 1;
         a1 = g_main_bss_start;
         a3 = g_fb_zbuf_pool_end; base = (u32)g_main_bss_start;
@@ -376,21 +315,17 @@ void mode_starter_boot_thread_entry(void) {
     }
     tv_boot_flag_latch_apply();
     vi_mode_apply_with_coldtbl(w, h, f40, f42, bpp,
-                  &fb0_base_w, fb0_base_w.fC, fb0_base_w.f10, (mode_starter_fptr_pp->f30 + 0xF) & ~0xF,
-                  &fb0_base_w.f18, fb0_base_w.f20, (mode_starter_fptr_pp->f38 + 0xF) & ~0xF,
-                  fb0_base_w.f14, (mode_starter_fptr_pp->f34 + 0xF) & ~0xF,
-                  mode_starter_fptr_pp->f44, mode_starter_fptr_pp->f18, mode_starter_fptr_pp->f3C, mode_starter_fptr_pp->f3E);
-    if (mode_starter_fptr_pp->f4 != 0) {
+                  &fb0_base_w, fb0_base_w.fb[3], fb0_base_w.f10, (mode_starter_fptr_pp->cfg1.f04 + 0xF) & ~0xF,
+                  fb0_base_w.f18, fb0_base_w.f20, (mode_starter_fptr_pp->cfg1.f0C + 0xF) & ~0xF,
+                  fb0_base_w.f14, (mode_starter_fptr_pp->cfg1.f08 + 0xF) & ~0xF,
+                  mode_starter_fptr_pp->cfg1.flags, mode_starter_fptr_pp->cfg0.f08, mode_starter_fptr_pp->cfg1.f10, mode_starter_fptr_pp->cfg1.f12);
+    if (mode_starter_fptr_pp->entry != 0) {
         engine_task_start(engine_task_alloc(8, 0x2000, 0xA, mode_starter_task_entry_sndinit_dispatch));
     }
     while (1);
 }
 
 s32 level_load_core_dispatch(Cfg0 *arg0, Cfg1 *arg1, Cfg2 *arg2) {
-    extern u8 g_main_bss_start[];
-    extern ModeLaunchState *mode_starter_fptr_pp;
-    extern HalMem fb0_base_w;
-
     s32 sp48;
     s16 bpp;
     s16 w;
@@ -412,7 +347,7 @@ s32 level_load_core_dispatch(Cfg0 *arg0, Cfg1 *arg1, Cfg2 *arg2) {
     } else {
         heap_region_reinit_and_reserve_descs(0, NULL, g_main_bss_start + (u32)g_main_bss_size, sp48);
     }
-    if (vi_mode_reinit_with_coldtbl(w, h, f14, f16, bpp, &fb0_base_w, fb0_base_w.f0C, fb0_base_w.f10,
+    if (vi_mode_reinit_with_coldtbl(w, h, f14, f16, bpp, &fb0_base_w, fb0_base_w.fb[3], fb0_base_w.f10,
             (arg1->f04 + 0xF) & ~0xF, fb0_base_w.f18, fb0_base_w.f20,
             (arg1->f0C + 0xF) & ~0xF, fb0_base_w.f14, (arg1->f08 + 0xF) & ~0xF,
             arg1->flags, arg0->f08, arg1->f10, arg1->f12)) {
@@ -439,9 +374,6 @@ u8 gsys_IsQuitRequested(void) {
 }
 
 s32 vi_retrace_boot_gate_release_thread_entry(void) {
-    extern s32 osCreateMesgQueue();
-    extern s32 osRecvMesg();
-
     osCreateMesgQueue(&vi_retrace_event_port, &vi_retrace_event_msgq_buf, 1);
     osSetEventMesg(0xE, &vi_retrace_event_port, 0);
     osRecvMesg(&vi_retrace_event_port, 0, 1);
@@ -470,19 +402,13 @@ s32 boot_asset_task_noop_cb(void) {
 }
 
 void aux_completion_gate_acquire_once(void) {
-    extern s32 osRecvMesg();
-
     osRecvMesg(&ai_done_rsp_msgq_b2, 0, 1);
 }
 
 void boot_config_zero_and_aux_pump_spawn(void) {
-    extern void osCreateThread(void *, s32, void (*)(void *), void *, void *, s32);
-    extern void osStartThread(void *);
-    extern s32 g_main_bss_start;
-
-    u32 r = mem_zero_dcache(&g_main_bss_start, boot_bss_clear_len);
+    u32 r = mem_zero_dcache(g_main_bss_start, boot_bss_clear_len);
     if ((r << 1) & 1U) { g_vi_reset_halt_flag_b2 = 1; } else if ((r << 2) & 1U) { g_vi_reset_halt_flag_b2 = 2; }
-    mem_zero_dcache(&g_main_bss_start, g_main_bss_size);
+    mem_zero_dcache(g_main_bss_start, g_main_bss_size);
     osInitialize();
     g_vi_reset_halt_flag_b2 = 0;
     osCreateThread(&boot_config_zero_aux_thread, 0, boot_threads_spawn_then_yield_loop, NULL, &g_boot_aux_thread_stack_top, 10);
@@ -490,9 +416,6 @@ void boot_config_zero_and_aux_pump_spawn(void) {
 }
 
 void boot_threads_spawn_then_yield_loop(void) {
-    extern s32 osCreateThread();
-    extern s32 osStartThread();
-
     osCreateViManager(0xFE);
     osViBlack(1);
     osCreateThread(&boot_threads_then_yield_thread, 0, &mode_starter_boot_thread_entry, 0, &dl_arena_freelist_pp, 9);

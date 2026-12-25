@@ -27,11 +27,10 @@ f32 pad_stick_x_normalized(u32 arg0);
 f32 pad_stick_y_normalized(u32 arg0);
 
 extern PadState g_PadStates[];
+extern s32 g_pad_prev_buttons[];
+extern s32 g_pad_pressed_buttons[];
 
 void pad_button_states_update(void) {
-    extern s32 g_pad_prev_buttons[];
-    extern s32 g_pad_pressed_buttons[];
-
     s32 pad[2];
     u32 i;
 
@@ -67,9 +66,6 @@ u32 pad_buttons_and_sticks_read(u8 arg0) {
 }
 
 void pad_button_states_reset(void) {
-    extern s32 g_pad_prev_buttons;
-    extern s32 g_pad_pressed_buttons;
-
     s32 temp_v1;
     s32 var_a0;
 
@@ -77,8 +73,8 @@ void pad_button_states_reset(void) {
     do {
         temp_v1 = var_a0 & 0xFF;
         var_a0 += 1;
-        (&g_pad_pressed_buttons)[temp_v1] = 0;
-        (&g_pad_prev_buttons)[temp_v1] = 0;
+        g_pad_pressed_buttons[temp_v1] = 0;
+        g_pad_prev_buttons[temp_v1] = 0;
     } while ((u32) (var_a0 & 0xFF) < 4U);
 }
 
@@ -98,8 +94,6 @@ s32 pad_read_buttons(u8 arg0) {
 }
 
 s32 Input_GetMenuKeys(u32 arg0) {
-    extern s32 g_pad_pressed_buttons[];
-
     return g_pad_pressed_buttons[arg0 & 0xFF];
 }
 
@@ -112,8 +106,6 @@ void pad_wait_all_released(u8 arg0) {
 }
 
 void pad_button_states_clear(u32 arg0, s32 arg1) {
-    extern s32 g_pad_pressed_buttons[];
-
     g_pad_pressed_buttons[arg0 & 0xFF] &= ~arg1;
 }
 

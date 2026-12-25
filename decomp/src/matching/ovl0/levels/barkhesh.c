@@ -11,6 +11,8 @@ extern s32 Script_GetFlag(s32);
 extern void Script_SetBonusBit(s32);
 extern void Script_FailMission(void);
 extern void Script_WinMission(void);
+extern void Script_SayDelayed(s32, f32);
+extern s32 Script_GetCounter(s32);
 void Mission_Barkhesh_OnConvoyLoss2(void);
 void Mission_Barkhesh_Say4c_Say29c_Song(void);
 void Mission_Barkhesh_OnTieWaveAlert(void);
@@ -20,8 +22,6 @@ void Mission_Barkhesh_OnConvoyLoss3(void);
 void Mission_Barkhesh_OnFinalApproachCue(void);
 
 s32 Mission_Barkhesh_Init(void) {
-    extern f32 Script_SayDelayed(s32, f32);
-
     g_barkhesh_mission_ended = 0;
     g_barkhesh_unused_state = 0;
     g_barkhesh_init_flag = 1;
@@ -40,46 +40,32 @@ s32 Mission_Barkhesh_Init(void) {
 }
 
 void Mission_Barkhesh_OnConvoyLoss2(void) {
-    extern f32 Script_SayDelayed();
-
-    Script_SayDelayed(0xB, 0);
+    Script_SayDelayed(0xB, 0.0f);
 }
 
 void Mission_Barkhesh_Say4c_Say29c_Song(void) {
-    extern f32 Script_SayDelayed(s32, f32);
-
     Script_SayDelayed(0x4C, 0.0f);
     Script_SayDelayed(0x29C, 3.0f);
     Script_QueueBoxSong("MUSICRNG_ConvoyStart", 0);
 }
 
 void Mission_Barkhesh_OnTieWaveAlert(void) {
-    extern f32 Script_SayDelayed(s32, f32);
-
     Script_SayDelayed(0x21C, 1.0f);
 }
 
 void Mission_Barkhesh_OnTurretZoneCue(void) {
-    extern f32 Script_SayDelayed(s32, f32);
-
     Script_SayDelayed(0x4D, 0.5f);
 }
 
 void Mission_Barkhesh_OnCanyonAmbushCue(void) {
-    extern f32 Script_SayDelayed();
-
-    Script_SayDelayed(0x1F8, 0x3E99999A);
+    Script_SayDelayed(0x1F8, 0.3f);
 }
 
 void Mission_Barkhesh_OnConvoyLoss3(void) {
-    extern f32 Script_SayDelayed(s32, f32);
-
     Script_SayDelayed(0x22C, 0.5f);
 }
 
 void Mission_Barkhesh_OnFinalApproachCue(void) {
-    extern f32 Script_SayDelayed(s32, f32);
-
     Script_SayDelayed(0x21C, 0.0f);
     Script_SayDelayed(0x4D, 2.0f);
 }
@@ -89,8 +75,6 @@ s32 Mission_Barkhesh_Start(void) {
 }
 
 s32 Mission_Barkhesh_End(void) {
-    extern s32 Script_GetCounter();
-
     s32 temp_s0;
     s32 temp_s1;
 
@@ -101,9 +85,6 @@ s32 Mission_Barkhesh_End(void) {
 }
 
 s32 Mission_Barkhesh_Update(void) {
-    extern s32 Script_GetCounter(s32);
-    extern void Script_SayDelayed(s32, f32);
-
     s32 temp_v0;
 
     if (g_barkhesh_mission_ended == 0) {

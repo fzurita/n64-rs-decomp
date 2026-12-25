@@ -143,6 +143,7 @@ extern u16 g_shadow_raycast_frame_cnt;
 extern s32 g_shadow_raycast_last_frame;
 extern ObjListRef g_ObjListDrawOnly;
 extern ObjListRef g_ObjListMisc;
+extern u16 g_shadow_tex_ids[14];
 
 extern u8 *asset_load_file(char *);
 extern void tex_hdr_relocate(void *, void *);
@@ -163,8 +164,6 @@ extern u16 actor_create(void *, void *, s32, s32);
 extern void actor_list_add(u16, ShadowGameObj *);
 
 void Shadow_LoadMaterial(s32 arg0) {
-    extern u16 g_shadow_tex_ids[];
-
     HalMaterialTmpl sp10;
     ShadowTexEntry *buf;
     ShadowTexEntry *p;
@@ -252,8 +251,6 @@ void shadow_project_grid_verts(Vec3f *center, Shadow *sh, ShadowFrame *frame, f3
 }
 
 Shadow *shadow_mesh_alloc(f32 arg0, f32 arg1, s32 arg2) {
-    extern u16 g_shadow_tex_ids[];
-
     Shadow *obj = (Shadow *)heap_alloc(0x1e4, 0);
     u16 mat;
 
@@ -504,8 +501,6 @@ s32 actor_scorch_decal_handler(ShadowGameObj *arg0, u16 arg1, void *arg2) {
 }
 
 void shadow_tex_table_init(void) {
-    extern u16 g_shadow_tex_ids[14];
-
     s32 i;
     u16 v = 0xFFFF;
     for (i = 13; i >= 0; i--) {

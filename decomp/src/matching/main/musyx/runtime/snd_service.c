@@ -4,7 +4,6 @@
 
 extern s16 sndSintab[1024];
 extern s32 last_rnd;
-extern s32 last_rnd;
 extern void (*global_alloc_fptr_w)(void *, s32);
 extern s32 msx_hw_hooks_freeFn;
 
@@ -45,7 +44,7 @@ void salMalloc(void *p) {
 }
 
 void salFree(void) {
-    ((s32 (*)()) msx_hw_hooks_freeFn)();
+    SAL_CALL_VOID_CB(msx_hw_hooks_freeFn);
 }
 
 #pragma pack(push, 4)

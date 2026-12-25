@@ -100,10 +100,9 @@ extern void save_medals_unpack(ProfileProgress *, u8 *);
 extern void eeprom_write_save_ctl(SaveFile *);
 
 extern ProfileInfo g_GameState;
+extern SaveFile g_SettingsBlock;
 
 void save_system_init(void) {
-    extern u8 g_SettingsBlock[];
-
     SaveInitCamera cam;
     u32 i;
     void *ptr;
@@ -128,7 +127,7 @@ void save_system_init(void) {
         frame_post_seal_gc();
     }
 
-    mem_fill_byte_fast(g_SettingsBlock, 0, 0xB0);
+    mem_fill_byte_fast(&g_SettingsBlock, 0, 0xB0);
     save_game_ctx_init();
     g_data_drive = drive_mount_load("data");
     g_eeprom_needs_format = 0;
@@ -167,8 +166,6 @@ void save_system_init(void) {
 }
 
 void save_slot_load(u8 slot) {
-    extern SaveFile g_SettingsBlock;
-
     u8 medals[0x14];
     ProfileProgress *p;
     u8 i;
@@ -202,8 +199,6 @@ void save_slot_load(u8 slot) {
 }
 
 void save_highscore_reset_defaults(void) {
-    extern SaveFile g_SettingsBlock;
-
     s8 i;
     for (i = 0; i < 10; i++) {
         g_SettingsBlock.highScores[i].name0 = g_HighScoreDefaultNames[i][0];

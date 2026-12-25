@@ -15,6 +15,9 @@ extern void Script_Say();
 extern s32 Script_QueueBoxSong(const char *, s32);
 extern s32 Script_SetFlag();
 extern s32 Script_SetByte7041de();
+extern s32 Script_GetCounter(s32);
+extern f32 Script_DistanceToActor(const char *);
+extern void Script_SayDelayed(s32, f32);
 void Mission_Calamari_Song_Vara0(f32 arg0);
 void Mission_Calamari_OnDevastator1Destroyed(void);
 void Mission_Calamari_OnDevastator2Destroyed(void);
@@ -45,10 +48,7 @@ s32 Mission_Calamari_Init(void) {
 }
 
 s32 Mission_Calamari_Update(f32 arg0) {
-    extern s32 Script_GetCounter();
-    extern f32 Script_DistanceToActor();
-    extern s32 Script_SayDelayed(s32, f32);
-s32 temp_s0;
+    s32 temp_s0;
     s32 temp_s0_2;
     s32 temp_s1;
     s32 temp_v0;
@@ -101,9 +101,7 @@ s32 temp_s0;
 }
 
 void Mission_Calamari_Song_Vara0(f32 arg0) {
-    extern s32 Script_GetCounter(s32);
-    extern f32 Script_DistanceToActor(const char *);
-f32 d;
+    f32 d;
     if (Script_GetCounter(0x78) == 0) {
         d = Script_DistanceToActor("Dev_South");
     } else if (Script_GetCounter(0x79) == 0) {
@@ -147,8 +145,6 @@ void Mission_Calamari_OnTieDroidsCleared(void) {
 }
 
 void Mission_Calamari_OnShieldDropCue(void) {
-    extern s32 Script_SayDelayed(s32, f32);
-
     Script_SayDelayed(0x2AF, 0.0f);
     Script_SayDelayed(0x2B0, 0.0f);
 }
@@ -158,15 +154,11 @@ void Mission_Calamari_OnCityLoss8(void) {
 }
 
 void Mission_Calamari_OnCityLoss5(void) {
-    extern f32 Script_SayDelayed();
-
-    Script_SayDelayed(0x293, 0);
+    Script_SayDelayed(0x293, 0.0f);
 }
 
 void Mission_Calamari_OnCityLoss2(void) {
-    extern f32 Script_SayDelayed();
-
-    Script_SayDelayed(0xBA, 0);
+    Script_SayDelayed(0xBA, 0.0f);
 }
 
 void Mission_Calamari_ResetMusicTimer(void) {
@@ -178,8 +170,6 @@ s32 Mission_Calamari_Start(void) {
 }
 
 s32 Mission_Calamari_End(void) {
-    extern s32 Script_GetCounter();
-
     s32 temp_s0;
 
     temp_s0 = Script_GetCounter(1);

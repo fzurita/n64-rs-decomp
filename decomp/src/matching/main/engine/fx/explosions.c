@@ -65,9 +65,6 @@ typedef struct {
     f32 size;
     u8 *rgba;
 } SpawnArg;
-typedef struct {
-    u16 f;
-} U16Wrap;
 typedef struct { u8 r, g, b, a; } DustRgba;
 typedef struct { s32 pos; s32 colour; f32 size; s32 growth; s32 kind; } ExplosionSpawnParams;
 typedef struct { s32 pos; s32 colour; f32 size; f32 growth; s32 kind; } IonSparkSpawnParams;
@@ -84,6 +81,12 @@ extern u16 g_smoke_exp_texmat_id;
 extern s32 g_CurrentLevelId;
 extern DustRgba g_dust_ramp_secondary[16];
 extern DustRgba g_dust_ramp_primary[16];
+extern u8 g_ExpansionPakPresent[1];
+extern u16 g_ObjListMisc[];
+extern u16 g_explo_texmat_ids[];
+extern u16 g_explo_hi_texmat_ids[];
+extern u16 g_ion_exp_texmat_ids[];
+extern u16 g_ion_exp2_texmat_ids[];
 
 extern s32 Rand_Next(void);
 extern void actor_destroy(u16);
@@ -92,15 +95,11 @@ extern void heap_free(void *);
 extern void tex_load_pack(void *, void *, void *, s32, s32);
 extern u8 *asset_load_file(void *);
 extern s32 level_config_get_flag(s32);
+extern u8 frustum_sphere_test(void *, void *, Vec3f *, f32, void *);
+extern u16 actor_list_add(u16, ObjArg *);
+extern u16 actor_create(void *, void *, s32, s8);
 
 s32 explosion_sprite_actor_handler(ObjArg *arg0, u16 arg1, void *arg2) {
-    extern u8 frustum_sphere_test(void *, s32, Vec3f *, f32, s32);
-    extern void actor_list_add(u16, ObjArg *);
-    extern u8 g_ExpansionPakPresent[1];
-    extern u16 g_ObjListMisc[1];
-    extern u16 g_explo_texmat_ids[];
-    extern u16 g_explo_hi_texmat_ids[];
-
     EffectVars *p = arg0->data;
 
     switch (arg1) {
@@ -153,12 +152,6 @@ s32 explosion_sprite_actor_handler(ObjArg *arg0, u16 arg1, void *arg2) {
 }
 
 s32 ion_spark_actor_handler(ObjArg *obj, u16 msg, void *data) {
-    extern u8 frustum_sphere_test(void *, s32, Vec3f *, f32, s32);
-    extern void actor_list_add(u16, ObjArg *);
-    extern u16 g_ObjListMisc[];
-    extern u16 g_ion_exp_texmat_ids[];
-    extern u16 g_ion_exp2_texmat_ids[];
-
     EffectVars *p = obj->data;
 
     switch (msg) {
@@ -258,10 +251,6 @@ s32 ion_spark_actor_handler(ObjArg *obj, u16 msg, void *data) {
 }
 
 s32 smoke_puff_actor_handler(ObjArg *arg0, u16 msg, void *arg2) {
-    extern U16Wrap g_ObjListMisc;
-    extern void actor_list_add(u16, ObjArg *);
-    extern u8 frustum_sphere_test(void *, s32, Vec3f *, f32, s32);
-
     EffectVars *obj = arg0->data;
 
     switch (msg) {
@@ -282,7 +271,7 @@ s32 smoke_puff_actor_handler(ObjArg *arg0, u16 msg, void *arg2) {
             obj->pos = *sp->pos;
             obj->frame = 0.0f;
             obj->age = 0.0f;
-            actor_list_add(g_ObjListMisc.f, arg0);
+            actor_list_add(g_ObjListMisc[0], arg0);
             return 1;
         }
         case MSG_DESTROY:
@@ -324,22 +313,16 @@ s32 smoke_puff_actor_handler(ObjArg *arg0, u16 msg, void *arg2) {
 }
 
 void explosions_init(void) {
-    extern u8 g_ExpansionPakPresent;
-    extern s32 g_explo_texmat_ids;
-    extern s32 g_explo_hi_texmat_ids;
-    extern u16 g_ion_exp_texmat_ids;
-    extern u16 g_ion_exp2_texmat_ids;
-
     u8 *pal;
     s32 i;
-    if (g_ExpansionPakPresent == 0) {
-        tex_load_pack("explo2_IMGS", "explo_tex", &g_explo_texmat_ids, 0, level_config_get_flag(5) ? 0 : 3);
+    if (g_ExpansionPakPresent[0] == 0) {
+        tex_load_pack("explo2_IMGS", "explo_tex", g_explo_texmat_ids, 0, level_config_get_flag(5) ? 0 : 3);
     } else {
-        tex_load_pack("explo2_IMGS", "explo_tex", &g_explo_texmat_ids, 0, 0);
-        tex_load_pack("explo2hi_IMGS", "explh_tex", &g_explo_hi_texmat_ids, 0, 0);
+        tex_load_pack("explo2_IMGS", "explo_tex", g_explo_texmat_ids, 0, 0);
+        tex_load_pack("explo2hi_IMGS", "explh_tex", g_explo_hi_texmat_ids, 0, 0);
     }
-    tex_load_pack("ionexp_IMGS", "iexplo_tx", &g_ion_exp_texmat_ids, 0, 0);
-    tex_load_pack("ionex2_IMGS", "iexpl2_tx", &g_ion_exp2_texmat_ids, 0, 0);
+    tex_load_pack("ionexp_IMGS", "iexplo_tx", g_ion_exp_texmat_ids, 0, 0);
+    tex_load_pack("ionex2_IMGS", "iexpl2_tx", g_ion_exp2_texmat_ids, 0, 0);
     tex_load_pack("smkexp_IMGS", "sexplo_tx", &g_smoke_exp_texmat_id, 0, 0);
     pal = asset_load_file("smkexp_PAL");
     for (i = 0; i < 16; i++) {
@@ -356,8 +339,6 @@ void explosions_init(void) {
 }
 
 void explosion_spawn(s32 arg0) {
-    extern u16 actor_create(void *, void *, s32, s32);
-
     ExplosionSpawnParams sp10;
     sp10.pos = arg0;
     sp10.size = 1.0f;
@@ -365,8 +346,6 @@ void explosion_spawn(s32 arg0) {
 }
 
 void ion_spark_spawn(s32 arg0, f32 arg1) {
-    extern u16 actor_create(void *, void *, s32, s32);
-
     IonSparkSpawnParams sp10;
     sp10.pos = arg0;
     sp10.size = arg1;
@@ -375,8 +354,6 @@ void ion_spark_spawn(s32 arg0, f32 arg1) {
 }
 
 void explosion_spawn_tiny(void *arg0, f32 arg1) {
-    extern u16 actor_create(void *, void *, s32, s8);
-
     FireballSpawnParams p;
     p.pos = arg0;
     p.type = 0;
@@ -387,8 +364,6 @@ void explosion_spawn_tiny(void *arg0, f32 arg1) {
 }
 
 void ion_flash_spawn(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    extern u16 actor_create(void *, void *, s32, s32);
-
     IonFlashSpawnParams sp10;
     sp10.pos = arg0;
     sp10.startSize = arg1;
@@ -399,8 +374,6 @@ void ion_flash_spawn(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 }
 
 void smoke_puff_spawn(s32 arg0, s32 arg1, s32 arg2) {
-    extern s32 actor_create();
-
     s32 sp10[3];
     sp10[0] = arg0;
     sp10[1] = arg1;

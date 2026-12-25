@@ -116,6 +116,7 @@ extern const char k_str_dbg_fonttex[];
 extern Vec3W k_str_dbg_fontmat;
 extern s16 g_dbg_font_y;
 extern F5_PTR_CELL(const char) s_dbg_font_charset;
+extern DbgFontChar g_dbg_font_chars[2048];
 
 extern GfxCmd *dl_chunk_new(void);
 extern GfxCmd *dl_instance_material_state_emit(GfxCmd *, u16, s32);
@@ -148,8 +149,6 @@ void debug_font_set_cursor(s32 col, s32 row);
         _g->w1 = (b); \
     }
 GfxCmd *debug_font_dl_flush(GfxCmd *dl) {
-    extern DbgChar g_dbg_font_chars[];
-
     if (g_dbg_font_char_count != 0) {
         s16 i;
 
@@ -170,7 +169,7 @@ GfxCmd *debug_font_dl_flush(GfxCmd *dl) {
         DL_EMIT(dl, 0xF9000000, 0);
 
         for (i = 0; i < g_dbg_font_char_count; i++) {
-            DbgChar *dc = &g_dbg_font_chars[i];
+            DbgFontChar *dc = &g_dbg_font_chars[i];
             u8 ch = dc->ch;
             char *found;
             if (ch >= 'a' && ch <= 'z') {
@@ -204,10 +203,8 @@ GfxCmd *debug_font_dl_flush(GfxCmd *dl) {
 }
 
 static __inline__ void put_dbg_char(u16 x, u16 y, u8 ch) {
-    extern DbgCharSlot g_dbg_font_chars[0x800];
-
     if (g_dbg_font_char_count < 0x800 && g_dbg_font_ready != 0) {
-        DbgCharSlot *c = &g_dbg_font_chars[g_dbg_font_char_count];
+        DbgFontChar *c = &g_dbg_font_chars[g_dbg_font_char_count];
         c->ch = ch;
         c->x = x;
         c->y = y;
@@ -282,8 +279,6 @@ void debug_font_init(s32 arg0)
 }
 
 void debug_font_putchar(s16 x, s16 y, u8 ch) {
-    extern DbgFontChar g_dbg_font_chars[2048];
-
     if (g_dbg_font_char_count < 0x800 && g_dbg_font_ready != 0) {
         g_dbg_font_chars[g_dbg_font_char_count].x = x;
         g_dbg_font_chars[g_dbg_font_char_count].y = y;
