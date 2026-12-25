@@ -1,0 +1,1189 @@
+/* Merged Pure-C TU: main/engine/sector/actor_mgr (28 TUs, profile=gcc281_o2_nofix4300_asn64) */
+#include "types.h"
+
+typedef struct {
+    s32 unk0;
+    u16 next;
+    u16 prev;
+} PoolNode;
+typedef struct {
+    u8 pad0[0x1B];
+    u8 count;
+    u16 items[1];
+} Holder;
+typedef struct {
+    u8 pad0[0x19];
+    u8 prio;
+    u8 lock;
+    u8 count;
+    u16 items[16];
+} ObjNode;
+typedef struct {
+    ObjNode *obj;
+    u16 next;
+    u16 prev;
+} PoolNode_u2;
+typedef struct {
+    void *obj;
+    u16 next;
+    u16 prev;
+} PoolNode_u3;
+typedef struct {
+    s32 (*handler)(void *, u16, void *);
+    u8 pad4[0x10];
+    u16 flags;
+    u16 id;
+    u8 pad18[2];
+    u8 lock;
+    u8 pad1B;
+} GameObj_80035cac;
+typedef struct { GameObj_80035cac *obj; u16 next; u16 prev; } Node_80035cac;
+typedef struct Slab {
+    s8 top;
+    s8 freeIds[64];
+    u8 pad41[3];
+    struct Slab *prev;
+    struct Slab *next;
+    u8 data[0x2000];
+} Slab;
+typedef struct {
+    u8 pad0[4];
+    void *mem;
+    u8 pad8[0xC];
+    u16 flags;
+    u16 pad16;
+    u8 slotId;
+} ObjNode_u5;
+typedef struct M2cAutoStruct_func_80035fe0_arg0 { u8 pad_0[0x4]; s32 f_0x4; u8 pad_1[0xC]; u16 f_0x14; u8 pad_2[0x2]; u8 f_0x18; } M2cAutoStruct_func_80035fe0_arg0;
+typedef struct M2cAutoStruct_func_80035fe0_temp_a1 { u8 f_0x0; u8 pad_0[0x43]; void *f_0x44; s32 f_0x48; } M2cAutoStruct_func_80035fe0_temp_a1;
+typedef struct ObjNode_u7 {
+    void (*cb)(struct ObjNode_u7 *, s32, s32);
+    s32 unk4;
+    s32 unk8;
+    u8 padC[8];
+    u16 flags;
+    u8 pad16[4];
+    u8 lock;
+    u8 count;
+    u16 items[1];
+} ObjNode_u7;
+typedef struct {
+    ObjNode_u7 *obj;
+    u16 next;
+    u16 prev;
+} PoolNode_u7;
+typedef struct {
+    u16 cur;
+    u16 next;
+    u16 next2;
+} Iter_800362c4;
+typedef struct {
+    void *obj;
+    u16 next;
+    u16 prev;
+} Node_800362c4;
+typedef struct {
+    u8 pad0[8];
+    s32 unk8;
+} ObjNode_u9;
+typedef struct {
+    ObjNode_u9 *obj;
+    u16 next;
+    u16 prev;
+} PoolNode_u9;
+typedef struct {
+    u16 unk0;
+    u16 unk2;
+    u16 unk4;
+} Iter;
+typedef struct { void *obj; u16 next; u16 prev; } Node_80036498;
+typedef struct {
+    f32 x;
+    f32 y;
+    f32 z;
+} Vec3f;
+typedef struct {
+    Vec3f pos;
+    Vec3f fwd;
+    Vec3f up;
+    Vec3f vel;
+} ObjFrame;
+typedef struct {
+    f32 m[9];
+    Vec3f t;
+} Matrix;
+typedef struct {
+    u16 mode;
+    u16 parentId;
+    ObjFrame *initFrame;
+    Vec3f *offset;
+    void *model;
+    u16 pad10;
+    s16 partIdx;
+    u16 flags;
+} AttachParams;
+typedef struct {
+    ObjFrame frame;
+    Matrix relMtx;
+    Vec3f offset;
+    u16 parentId;
+    u16 refNode;
+    void *model;
+    s16 partIdx;
+    s16 mode;
+    u16 flags;
+} AttachVars;
+typedef struct {
+    u32 pad0;
+    AttachVars *vars;
+    ObjFrame *frame;
+    u32 padC;
+    u8 pad10[6];
+    u16 id;
+} GameObj;
+typedef struct {
+    GameObj *obj;
+    u16 next;
+    u16 pad6;
+} RefEntry;
+typedef struct {
+    void *handler;
+    u32 f4;
+    u32 f8;
+    void *inst;
+    u32 f10;
+    u16 flags;
+    u16 id;
+    u8 f18;
+    s8 prio;
+    u8 lock;
+    u8 f1B;
+} GameObj_att;
+typedef struct { GameObj_att *obj; u16 next; u16 prev; } Node_att;
+typedef struct {
+    u16 mode;
+    u16 parentId;
+    void *frame;
+    void *offset;
+    void *inst;
+    s32 index;
+    u16 flags;
+} AttachParams_att;
+typedef struct {
+    void *handler;
+    u32 f4;
+    u32 f8;
+    void *inst;
+    u32 f10;
+    u16 flags;
+    u16 id;
+    u8 f18;
+    s8 prio;
+    u8 lock;
+    u8 f1B;
+} GameObj_80036de4;
+typedef struct { GameObj_80036de4 *obj; u16 next; u16 prev; } Node_80036de4;
+typedef struct {
+    u16 mode;
+    u16 parentId;
+    void *frame;
+    void *offset;
+    void *inst;
+    s32 index;
+    u16 flags;
+} AttachParams_80036de4;
+typedef struct { u16 f0; u16 f2; u16 f4; } Iter_80036ff8;
+typedef struct { void *ptr; u16 next; u16 unk6; } Ref_80036ff8;
+typedef struct {
+    u8 pad0[8];
+    s32 unk8;
+} ObjNode_u17;
+typedef struct {
+    ObjNode_u17 *obj;
+    u16 next;
+    u16 prev;
+} PoolNode_u17;
+typedef struct Node {
+    u8 pad[0x48];
+    struct Node *next;
+} Node;
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+    s32 unk8;
+    s32 unkC;
+    s32 unk10;
+    s16 unk14;
+    u16 unk16;
+    u8 pad18;
+    s8 unk19;
+    u8 lock;
+    s8 unk1B;
+} ObjNode_u20;
+typedef struct {
+    ObjNode_u20 *obj;
+    u16 next;
+    u16 prev;
+} PoolNode_u20;
+typedef struct {
+    void *handler;
+    u32 f4;
+    u32 f8;
+    u32 fC;
+    u32 f10;
+    u16 flags;
+    u16 id;
+    u8 f18;
+    s8 prio;
+    u8 lock;
+    u8 f1B;
+} GameObj_800373bc;
+typedef struct { GameObj_800373bc *obj; u16 next; u16 prev; } Node_800373bc;
+typedef struct { void *ptr; u16 unk4; u16 unk6; } Ref_80037558;
+typedef struct 
+{
+  void *ptr;
+  u16 unk4;
+  u16 unk6;
+} Ref_800375e8;
+typedef struct { void *ptr; u16 unk4; u16 unk6; } Ref_8003762c;
+typedef struct { u8 pad[0x1A]; u8 lock; } GameObj_8003765c;
+typedef struct { GameObj_8003765c *obj; u16 next; u16 prev; } Node_8003765c;
+
+extern u16 D_80121784;
+extern s32 D_80121798;
+extern u16 D_8012a16e[];
+
+extern void c_memcpy(void *, void *, s32);
+extern void func_80013c14(Matrix *, Matrix *, Matrix *);
+extern void func_80013e38(Matrix *, Vec3f *, Vec3f *);
+extern void func_8001700c(Matrix *, Matrix *);
+extern void func_800513b0(Matrix *, ObjFrame *, f32);
+extern void func_80051578(ObjFrame *, Matrix *);
+void func_80036144(u16 arg0);
+void func_8003765c(void);
+
+void func_80035930(void) {
+    extern void *func_800020c0(s32, s32);
+    extern PoolNode *D_80121780;
+
+    s32 i;
+
+    D_80121780 = func_800020c0(0x4000, 0);
+    for (i = 0; i < 0x800; i++) {
+        D_80121780[i].unk0 = 0;
+        D_80121780[i].prev = i - 1;
+        D_80121780[i].next = i + 1;
+    }
+    D_80121784 = 2;
+    D_80121780[0].prev = 0xFFFF;
+    D_80121780[0].next = 1;
+    D_80121780[1].prev = 0;
+    D_80121780[1].next = 0xFFFF;
+    D_80121780[1].prev = 0xFFFF;
+    D_80121780[2].prev = 0xFFFF;
+    D_80121780[0x7FF].next = 0xFFFF;
+}
+
+s32 func_800359c8(Holder *arg0) {
+    extern PoolNode *D_80121780;
+
+    u16 id = D_80121784;
+
+    if (id == 0xFFFF) {
+        return 0xFFFF;
+    }
+    D_80121784 = D_80121780[id].next;
+    if (D_80121784 != 0xFFFF) {
+        D_80121780[D_80121784].prev = 0xFFFF;
+    }
+    D_80121780[id].prev = 0xFFFF;
+    D_80121780[id].next = 0xFFFF;
+    D_80121780[id].unk0 = 0;
+    if (arg0 != NULL) {
+        arg0->items[arg0->count++] = id;
+    }
+    return id;
+}
+
+u16 func_80035a54(u16 arg0, ObjNode *arg1) {
+    extern PoolNode_u2 *D_80121780;
+
+    u8 prio;
+    u16 id;
+    u16 cur;
+
+    if (arg1 != NULL && arg1->count >= 16) {
+        return 0xFFFF;
+    }
+    if (arg1 != NULL) {
+        prio = arg1->prio;
+    } else {
+        prio = 0;
+    }
+    id = D_80121784;
+    if (id == 0xFFFF) {
+        return 0xFFFF;
+    }
+    D_80121784 = D_80121780[id].next;
+    if (D_80121784 != 0xFFFF) {
+        do { D_80121780[D_80121784].prev = 0xFFFF; } while (0);
+    }
+    if (((u32)arg0 << 1) & 1U) { do { D_80121784 = 0; } while (0); }
+    cur = arg0;
+    while (cur != 0xFFFF) {
+        ObjNode *o = D_80121780[cur].obj;
+        if (o != NULL && prio >= o->prio) {
+            break;
+        }
+        if (o != NULL) {
+            arg0 = cur;
+        }
+        cur = D_80121780[cur].next;
+    }
+    D_80121780[id].next = D_80121780[arg0].next;
+    if (D_80121780[id].next != 0xFFFF) {
+        D_80121780[D_80121780[id].next].prev = id;
+    }
+    D_80121780[id].prev = arg0;
+    D_80121780[arg0].next = id;
+    D_80121780[id].obj = arg1;
+    if (arg1 != NULL) {
+        arg1->items[arg1->count++] = id;
+    }
+    return id;
+}
+
+void func_80035ba0(u16 arg0, Holder *arg1) {
+    extern PoolNode_u3 *D_80121780;
+
+    s32 i;
+
+    for (i = arg1->count - 1; i >= 0; i--) {
+        if (arg1->items[i] == arg0) {
+            arg1->count--;
+            for (; i < arg1->count; i++) {
+                arg1->items[i] = arg1->items[i + 1];
+            }
+            if (D_80121780[arg0].next != 0xFFFF) {
+                D_80121780[D_80121780[arg0].next].prev = D_80121780[arg0].prev;
+            }
+            if (D_80121780[arg0].prev != 0xFFFF) {
+                D_80121780[D_80121780[arg0].prev].next = D_80121780[arg0].next;
+            }
+            D_80121780[arg0].next = D_80121784;
+            if (D_80121784 != 0xFFFF) {
+                D_80121780[D_80121784].prev = arg0;
+            }
+            D_80121784 = arg0;
+            D_80121780[arg0].prev = 0xFFFF;
+            break;
+        }
+    }
+}
+
+s32 func_80035cac(u16 list, u32 msg, void *data) {
+    extern Node_80035cac *D_80121780;
+
+    u16 node = list;
+    while (node != 0xFFFF) {
+        u16 next;
+        if (D_80121780[node].obj != NULL) {
+            GameObj_80035cac *obj = D_80121780[node].obj;
+            obj->lock++;
+            if ((obj->flags & 8) == 0) {
+                u16 prev = D_80121780[node].prev;
+                next = D_80121780[node].next;
+                if (obj->handler(obj, msg, data) == 0) {
+                    next = 0xFFFF;
+                } else if (D_80121780[node].prev == prev) {
+                    next = D_80121780[node].next;
+                } else if (next != 0xFFFF && D_80121780[next].prev != prev) {
+                    next = 0xFFFF;
+                }
+            } else {
+                next = D_80121780[node].next;
+            }
+            obj->lock--;
+            if (obj->lock == 0 && (obj->flags & 8) != 0) {
+                func_80036144(node);
+            }
+        } else {
+            next = D_80121780[node].next;
+        }
+        node = next;
+    }
+    return 1;
+}
+
+void func_80035e1c(ObjNode_u5 *arg0) {
+    extern void *func_800020c0(s32, s32);
+    extern Slab *D_80121790;
+    extern Slab *D_80121794;
+
+    Slab **head;
+    Slab *slab;
+
+    if (arg0->flags & 4) {
+        return;
+    }
+    if (arg0->flags & 1) {
+        head = &D_80121790;
+    } else {
+        head = &D_80121794;
+    }
+    slab = *head;
+    if (slab == NULL) {
+        s32 i;
+        u8 *q;
+        slab = (Slab *)func_800020c0(0x204C, 0);
+        slab->prev = NULL;
+        slab->next = NULL;
+        i = 63;
+        q = (u8 *)slab + i;
+        do {
+            q[1] = i--;
+            q--;
+        } while (i >= 0);
+        slab->top = (arg0->flags & 1) ? 63 : 31;
+        *head = slab;
+    }
+    arg0->slotId = slab->freeIds[slab->top];
+    if (arg0->flags & 1) {
+        arg0->mem = &slab->data[slab->freeIds[slab->top--] << 7];
+    } else {
+        arg0->mem = &slab->data[slab->freeIds[slab->top--] << 8];
+    }
+    if (slab->top < 0) {
+        if (slab->prev != NULL) {
+            slab->prev->next = slab->next;
+        } else {
+            *head = slab->next;
+        }
+        if (slab->next != NULL) {
+            slab->next->prev = slab->prev;
+        }
+        slab->prev = NULL;
+        slab->next = NULL;
+    } else if (slab->prev != NULL && slab->top < slab->prev->top) {
+        if (slab->next != NULL) {
+            slab->next->prev = slab->prev;
+        }
+        slab->prev->next = slab->next;
+        slab->next = slab->prev;
+        if (slab->prev->prev != NULL) {
+            slab->prev->prev->next = slab;
+        } else {
+            *head = slab;
+        }
+        slab->prev = slab->prev->prev;
+        slab->next->prev = slab;
+    }
+}
+
+void func_80035fe0(M2cAutoStruct_func_80035fe0_arg0 *arg0) {
+    extern void func_8000227c();
+    extern s32 D_80121790;
+    extern s32 D_80121794;
+
+    s32 *var_a3;
+    s32 temp_a0;
+    s32 temp_a2;
+    s32 temp_v0_2;
+    s32 temp_v0_5;
+    u16 temp_v1;
+    u8 temp_v0;
+    M2cAutoStruct_func_80035fe0_temp_a1 *temp_a1;
+    void *temp_v0_3;
+    void *temp_v0_4;
+
+    temp_v1 = arg0->f_0x14;
+    if (temp_v1 & 4) {
+        temp_a0 = arg0->f_0x4;
+        if (temp_a0 != 0) {
+            func_8000227c(temp_a0);
+        }
+    } else {
+        if (temp_v1 & 1) {
+            var_a3 = &D_80121790;
+        } else {
+            var_a3 = &D_80121794;
+        }
+        if (arg0->f_0x14 & 1) {
+            u32 base = (u32)arg0->f_0x4 - 0x4C;
+            u32 off = (u32)arg0->f_0x18 << 7;
+            temp_a1 = (M2cAutoStruct_func_80035fe0_temp_a1 *)(base - off);
+        } else {
+            u32 base = (u32)arg0->f_0x4 - 0x4C;
+            u32 off = (u32)arg0->f_0x18 << 8;
+            temp_a1 = (M2cAutoStruct_func_80035fe0_temp_a1 *)(base - off);
+        }
+        temp_v0 = temp_a1->f_0x0 + 1;
+        temp_a1->f_0x0 = temp_v0;
+        (*(u8 *)((s8 *)(((unsigned char *)(temp_a1) + (s8) temp_v0)) + (1))) = (u8) arg0->f_0x18;
+        if (temp_a1->f_0x48 == 0) {
+            if ((temp_a1->f_0x44 == NULL) && ((s8) temp_a1->f_0x0 == 0)) {
+                temp_v0_2 = *var_a3;
+                temp_a1->f_0x48 = temp_v0_2;
+                if (temp_v0_2 != 0) {
+                    (*(s32 **)((s8 *)(temp_v0_2) + (0x44))) = temp_a1;
+                }
+                *var_a3 = (s32) temp_a1;
+            } else if (temp_a1->f_0x48 != 0) {
+                goto block_16;
+            }
+        } else {
+block_16:
+            temp_a2 = temp_a1->f_0x48;
+            if ((*(s8 *)(temp_a2)) < (s8) temp_a1->f_0x0) {
+                temp_v0_3 = temp_a1->f_0x44;
+                if (temp_v0_3 != NULL) {
+                    (*(s32 *)((s8 *)(temp_v0_3) + (0x48))) = temp_a2;
+                } else {
+                    *var_a3 = temp_a2;
+                }
+                (*(s32 **)((s8 *)(temp_a1->f_0x48) + (0x44))) = (void *) temp_a1->f_0x44;
+                temp_v0_4 = (*(s32 **)((s8 *)(temp_a1->f_0x48) + (0x48)));
+                if (temp_v0_4 != NULL) {
+                    (*(s32 **)((s8 *)(temp_v0_4) + (0x44))) = temp_a1;
+                }
+                temp_v0_5 = temp_a1->f_0x48;
+                temp_a1->f_0x44 = (void *) temp_v0_5;
+                temp_a1->f_0x48 = (s32) (*(s32 **)((s8 *)(temp_v0_5) + (0x48)));
+                (*(s32 *)((s8 *)(temp_a1->f_0x44) + (0x48))) = (s32) temp_a1;
+            }
+        }
+        arg0->f_0x4 = 0;
+        arg0->f_0x14 = (u16) (arg0->f_0x14 & 0xFFFC);
+    }
+}
+
+void func_80036144(u16 arg0) {
+    extern PoolNode_u7 *D_80121780;
+    extern ObjNode_u7 **D_8012178c;
+
+    ObjNode_u7 *obj = D_80121780[arg0].obj;
+
+    if (obj != NULL) {
+        s32 i;
+        if (obj->lock != 0) {
+            obj->flags |= 8;
+            return;
+        }
+        obj->unk8 = 0;
+        obj->lock++;
+        if (obj->cb != NULL) {
+            obj->cb(obj, 2, 0);
+        }
+        obj->lock--;
+        func_80035fe0(obj);
+        for (i = obj->count - 1; i >= 0; i--) {
+            if (D_80121780[obj->items[i]].next != 0xFFFF) {
+                D_80121780[D_80121780[obj->items[i]].next].prev = D_80121780[obj->items[i]].prev;
+            }
+            if (D_80121780[obj->items[i]].prev != 0xFFFF) {
+                D_80121780[D_80121780[obj->items[i]].prev].next = D_80121780[obj->items[i]].next;
+            }
+            D_80121780[obj->items[i]].next = D_80121784;
+            if (D_80121784 != 0xFFFF) {
+                D_80121780[D_80121784].prev = obj->items[i];
+            }
+            D_80121780[obj->items[i]].prev = 0xFFFF;
+            D_80121784 = obj->items[i];
+        }
+        D_80121798++;
+        D_8012178c[D_80121798] = obj;
+    }
+}
+
+u16 func_800362c4(Iter_800362c4 *it) {
+    extern Node_800362c4 *D_80121780;
+
+    u16 node = it->next;
+
+    if (node != D_80121780[it->cur].next) {
+        if (node == 0xFFFF || it->next2 != D_80121780[node].next ||
+            (it->next2 != 0xFFFF && node != D_80121780[it->next2].prev)) {
+            return 0xFFFF;
+        }
+    }
+    while (node != 0xFFFF) {
+        if (D_80121780[node].obj != NULL) {
+            it->cur = node;
+            it->next = D_80121780[node].next;
+            if (it->next != 0xFFFF) {
+                it->next2 = D_80121780[it->next].next;
+            } else {
+                it->next2 = 0xFFFF;
+            }
+            return *(u16 *)((u8 *)D_80121780[node].obj + 0x16);
+        }
+        node = D_80121780[node].next;
+    }
+    return 0xFFFF;
+}
+
+s32 func_800363ac(Iter *arg0) {
+    extern PoolNode_u9 *D_80121780;
+
+    u16 id = arg0->unk2;
+
+    if (id != D_80121780[arg0->unk0].next) {
+        if (id == 0xFFFF || arg0->unk4 != D_80121780[id].next || (arg0->unk4 != 0xFFFF && id != D_80121780[arg0->unk4].prev)) {
+            return 0;
+        }
+    }
+    while (id != 0xFFFF) {
+        ObjNode_u9 *obj = D_80121780[id].obj;
+        if (obj != NULL && obj->unk8 != 0) {
+            arg0->unk0 = id;
+            arg0->unk2 = D_80121780[id].next;
+            if (arg0->unk2 != 0xFFFF) {
+                arg0->unk4 = D_80121780[arg0->unk2].next;
+            } else {
+                arg0->unk4 = 0xFFFF;
+            }
+            return obj->unk8;
+        }
+        id = D_80121780[id].next;
+    }
+    return 0;
+}
+
+void func_80036498(u16 node) {
+    extern Node_80036498 *D_80121780;
+
+    while (node != 0xFFFF) {
+        void *obj = D_80121780[node].obj;
+        u16 next = D_80121780[node].next;
+        if (obj != NULL) {
+            func_80035ba0(node, obj);
+        } else {
+            if (D_80121780[node].next != 0xFFFF) {
+                D_80121780[D_80121780[node].next].prev = D_80121780[node].prev;
+            }
+            if (D_80121780[node].prev != 0xFFFF) {
+                D_80121780[D_80121780[node].prev].next = D_80121780[node].next;
+            }
+            D_80121780[node].next = D_80121784;
+            if (D_80121784 != 0xFFFF) {
+                D_80121780[D_80121784].prev = node;
+            }
+            D_80121784 = node;
+            D_80121780[node].prev = 0xFFFF;
+        }
+        node = next;
+    }
+}
+
+#define GET_OBJ_FRAME(id) ((D_80121780[(id)].obj != NULL) ? D_80121780[(id)].obj->frame : NULL)
+static inline u16 ref_get_id(u16 ref) {
+    extern RefEntry *D_80121780;
+
+    if (D_80121780[ref].next == 0xFFFF) return 0xFFFF; return D_80121780[D_80121780[ref].next].obj->id;
+}
+
+s32 func_800365a0(GameObj *arg0, u32 arg1, void *arg2) {
+    extern void func_8004fde0(void *, s32, s32, s32 *, ObjFrame *, s32, s32);
+    extern RefEntry *D_80121780;
+
+    AttachVars *vars = arg0->vars;
+    u16 msg = (u16)arg1;
+    ObjFrame *pf;
+    Matrix pm;
+    Matrix inv;
+    Vec3f diff;
+    ObjFrame rel;
+    Matrix pm2;
+    Matrix wm;
+    s32 part;
+
+    switch (msg) {
+        case 1: {
+            AttachParams *p = (AttachParams *)arg2;
+            u16 ref;
+
+            if (p->initFrame != NULL) {
+                c_memcpy(&vars->frame, p->initFrame, sizeof(ObjFrame));
+            }
+            vars->frame.vel.x = vars->frame.vel.y = vars->frame.vel.z = 0.0f;
+            arg0->frame = &vars->frame;
+            arg0->padC = 0;
+            func_80035a54(D_8012a16e[0], arg0);
+            vars->flags = p->flags;
+            vars->mode = p->mode;
+            vars->model = p->model;
+            vars->partIdx = p->partIdx;
+            vars->parentId = p->parentId;
+
+            switch (vars->mode) {
+                case 0:
+                    pf = GET_OBJ_FRAME(p->parentId);
+
+                    func_800513b0(&pm, pf, 1.0f);
+                    pm.t.x = pm.t.y = pm.t.z = 0.0f;
+                    func_8001700c(&inv, &pm);
+                    diff.x = vars->frame.pos.x - pf->pos.x;
+                    diff.y = vars->frame.pos.y - pf->pos.y;
+                    diff.z = vars->frame.pos.z - pf->pos.z;
+                    func_80013e38(&inv, &diff, &rel.pos);
+                    func_80013e38(&inv, &vars->frame.fwd, &rel.fwd);
+                    func_80013e38(&inv, &vars->frame.up, &rel.up);
+                    func_800513b0(&vars->relMtx, &rel, 1.0f);
+                    break;
+                case 1:
+                    if (vars->flags & 1) {
+                        vars->offset = *p->offset;
+                    }
+                    break;
+                case 2:
+                    pf = GET_OBJ_FRAME(p->parentId);
+                    c_memcpy(&vars->frame, pf, sizeof(ObjFrame));
+                    vars->offset = *p->offset;
+                    break;
+            }
+
+            ref = 0xFFFF;
+            if (vars->parentId != 0xFFFF) {
+                u16 pid = vars->parentId;
+                if (D_80121780[pid].obj != NULL) {
+                    ref = func_800359c8(0);
+                    if (ref != 0xFFFF) {
+                        func_80035a54(ref, D_80121780[pid].obj);
+                    }
+                }
+            }
+            vars->refNode = ref;
+            return 1;
+        }
+
+        case 2:
+            if (vars->refNode != 0xFFFF) {
+                func_80036498(vars->refNode);
+                return 1;
+            }
+            return 1;
+
+        case 3: {
+            u16 ref = vars->refNode;
+            if (ref != 0xFFFF) {
+                u16 id = ref_get_id(ref);
+                if (id == vars->parentId) {
+                    switch (vars->mode) {
+                        case 0:
+                            pf = GET_OBJ_FRAME(id);
+                            func_800513b0(&pm2, pf, 1.0f);
+                            func_80013c14(&pm2, &vars->relMtx, &wm);
+                            func_80051578(&vars->frame, &wm);
+                            vars->frame.vel = pf->vel;
+                            break;
+                        case 1:
+                            part = vars->partIdx;
+                            func_8004fde0(vars->model, 0, 0, &part, &vars->frame, 0, 0);
+                            if (vars->flags & 1) {
+                                vars->frame.pos.x += vars->frame.fwd.x * vars->offset.x;
+                                vars->frame.pos.y += vars->frame.fwd.y * vars->offset.y;
+                                vars->frame.pos.z += vars->frame.fwd.z * vars->offset.z;
+                            }
+                            pf = GET_OBJ_FRAME(vars->parentId);
+                            vars->frame.vel = pf->vel;
+                            break;
+                        case 2:
+                            pf = GET_OBJ_FRAME(id);
+                            func_800513b0(&pm2, pf, 1.0f);
+                            func_80013e38(&pm2, &vars->offset, &vars->frame.pos);
+                            vars->frame.fwd = pf->fwd;
+                            vars->frame.up = pf->up;
+                            vars->frame.vel = pf->vel;
+                            break;
+                        default:
+                            return 1;
+                    }
+                    return 1;
+                }
+            }
+            func_80036144(arg0->id);
+            return 1;
+        }
+    }
+    return 1;
+}
+
+static inline u16 obj_create(void *handler, void *params, s32 flags, s8 prio) {
+    extern Node_att *D_80121780;
+    extern GameObj_att **D_8012178c;
+
+    GameObj_att *obj;
+    if (D_80121798 < 0) {
+        u16 n = D_80121780[1].prev;
+        while (n != 0xFFFF) {
+            if (D_80121780[n].obj != NULL && D_80121780[n].obj->lock == 0) {
+                func_80036144(n);
+                break;
+            }
+            n = D_80121780[n].prev;
+        }
+    }
+    obj = D_8012178c[D_80121798--];
+    obj->f4 = 0;
+    obj->f8 = 0;
+    obj->inst = NULL;
+    obj->handler = handler;
+    obj->f10 = 0;
+    obj->flags = flags;
+    obj->f1B = 0;
+    obj->lock = 0;
+    obj->prio = prio;
+    obj->id = func_800359c8(obj);
+    D_80121780[obj->id].obj = obj;
+    func_80035a54(0, obj);
+    func_80035e1c(obj);
+    func_80035cac(obj->id, 1, params);
+    return obj->id;
+}
+
+u16 func_80036ab4(u16 parentId, void *offset) {
+    extern Node_att *D_80121780;
+
+    AttachParams_att p;
+    u16 id;
+    p.mode = 2;
+    p.offset = offset;
+    p.parentId = parentId;
+    p.flags = 0;
+    p.frame = NULL;
+    id = obj_create(&func_800365a0, &p, 1, D_80121780[parentId].obj->prio + 1);
+    if (id != 0xFFFF) {
+        f32 dt = 1.0f / 30.0f;
+        func_80035cac(id, 3, &dt);
+    }
+    return id;
+}
+
+u16 func_80036c50(u16 parentId, void *frame) {
+    extern Node_att *D_80121780;
+
+    AttachParams_att p;
+    u16 id;
+    p.mode = 0;
+    p.frame = frame;
+    p.parentId = parentId;
+    p.flags = 0;
+    id = obj_create(&func_800365a0, &p, 1, D_80121780[parentId].obj->prio + 1);
+    if (id != 0xFFFF) {
+        f32 dt = 1.0f / 30.0f;
+        func_80035cac(id, 3, &dt);
+    }
+    return id;
+}
+
+static inline u16 obj_create_u14(void *handler, void *params, s32 flags, s8 prio) {
+    extern Node_80036de4 *D_80121780;
+    extern GameObj_80036de4 **D_8012178c;
+
+    GameObj_80036de4 *obj;
+    if (D_80121798 < 0) {
+        u16 n = D_80121780[1].prev;
+        while (n != 0xFFFF) {
+            if (D_80121780[n].obj != NULL && D_80121780[n].obj->lock == 0) {
+                func_80036144(n);
+                break;
+            }
+            n = D_80121780[n].prev;
+        }
+    }
+    obj = D_8012178c[D_80121798--];
+    obj->f4 = 0;
+    obj->f8 = 0;
+    obj->inst = NULL;
+    obj->handler = handler;
+    obj->f10 = 0;
+    obj->flags = flags;
+    obj->f1B = 0;
+    obj->lock = 0;
+    obj->prio = prio;
+    obj->id = func_800359c8(obj);
+    D_80121780[obj->id].obj = obj;
+    func_80035a54(0, obj);
+    func_80035e1c(obj);
+    func_80035cac(obj->id, 1, params);
+    return obj->id;
+}
+
+u16 func_80036de4(u16 parentId, char *name, void *offset) {
+    extern void func_8004fde0(void *, char *, s32, s32 *, void *, void *, s32);
+    extern Node_80036de4 *D_80121780;
+
+    GameObj_80036de4 *parent = D_80121780[parentId].obj;
+    AttachParams_80036de4 p;
+    u8 frame[0x30];
+    s32 index;
+    u16 id;
+    func_8004fde0(parent->inst, name, 0, &index, frame, NULL, 0);
+    p.mode = 1;
+    p.parentId = parentId;
+    p.inst = parent->inst;
+    p.frame = frame;
+    p.index = index;
+    if (offset != NULL) {
+        p.flags = 1;
+        p.offset = offset;
+    } else {
+        p.flags = 0;
+    }
+    id = obj_create_u14(&func_800365a0, &p, 1, parent->prio + 1);
+    if (id != 0xFFFF) {
+        f32 dt = 1.0f / 30.0f;
+        func_80035cac(id, 3, &dt);
+    }
+    return id;
+}
+
+void func_80036fc8(void) {
+    extern s32 func_8000227c();
+    extern s32 D_80121780;
+
+    func_8000227c(D_80121780);
+    D_80121780 = 0;
+}
+
+u16 func_80036ff8(u16 arg0, Iter_80036ff8 *arg1) {
+    extern Ref_80036ff8 *D_80121780;
+
+    while (arg0 != 0xFFFF) {
+        if (D_80121780[arg0].ptr != NULL) {
+            if (arg1 != NULL) {
+                arg1->f0 = arg0;
+                arg1->f2 = D_80121780[arg0].next;
+                if (arg1->f2 != 0xFFFF) {
+                    arg1->f4 = D_80121780[arg1->f2].next;
+                } else {
+                    arg1->f4 = 0xFFFF;
+                }
+            }
+            return *(u16 *)((u8 *)D_80121780[arg0].ptr + 0x16);
+        }
+        arg0 = D_80121780[arg0].next;
+    }
+    return 0xFFFF;
+}
+
+s32 func_8003708c(u16 arg0, Iter *arg1) {
+    extern PoolNode_u17 *D_80121780;
+
+    while (arg0 != 0xFFFF) {
+        ObjNode_u17 *obj = D_80121780[arg0].obj;
+        if (obj != NULL && obj->unk8 != 0) {
+            if (arg1 != NULL) {
+                arg1->unk0 = arg0;
+                arg1->unk2 = D_80121780[arg0].next;
+                if (arg1->unk2 != 0xFFFF) {
+                    arg1->unk4 = D_80121780[arg1->unk2].next;
+                } else {
+                    arg1->unk4 = 0xFFFF;
+                }
+            }
+            return obj->unk8;
+        }
+        arg0 = D_80121780[arg0].next;
+    }
+    return 0;
+}
+
+void func_80037124(void) {
+    extern s32 func_800020c0();
+    extern s32 D_80121788;
+    extern s32 D_8012178c;
+    extern s32 D_80121790;
+    extern s32 D_80121794;
+
+    s32 *var_a1;
+    s32 temp_v0;
+    s32 var_a0;
+    s32 var_a2;
+
+    D_80121788 = func_800020c0(0x2D00, 0);
+    temp_v0 = func_800020c0(0x300, 0);
+    var_a2 = 0xBF;
+    var_a1 = temp_v0 + 0x2FC;
+    D_8012178c = temp_v0;
+    var_a0 = D_80121788 + 0x2CC4;
+    do {
+        *var_a1 = var_a0;
+        var_a1 -= 1;
+        var_a2 -= 1;
+        var_a0 -= 0x3C;
+    } while (var_a2 >= 0);
+    D_80121798 = 0xBF;
+    D_80121794 = 0;
+    D_80121790 = 0;
+}
+
+void func_800371a8(void) {
+    extern void func_8000227c(void *);
+    extern void *D_80121788;
+    extern void *D_8012178c;
+    extern Node *D_80121790;
+    extern Node *D_80121794;
+
+    Node *p;
+
+    while (D_80121798 < 0xBF) {
+        func_8003765c();
+    }
+    while ((p = D_80121790) != NULL) {
+        D_80121790 = p->next;
+        func_8000227c(p);
+    }
+    while ((p = D_80121794) != NULL) {
+        D_80121794 = p->next;
+        func_8000227c(p);
+    }
+    func_8000227c(D_8012178c);
+    func_8000227c(D_80121788);
+    D_8012178c = NULL;
+    D_80121788 = NULL;
+}
+
+u16 func_8003726c(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    extern PoolNode_u20 *D_80121780;
+    extern ObjNode_u20 **D_8012178c;
+
+    ObjNode_u20 *obj;
+
+    if (D_80121798 < 0) {
+        u16 id = D_80121780[1].prev;
+        while (id != 0xFFFF) {
+            if (D_80121780[id].obj != NULL && D_80121780[id].obj->lock == 0) {
+                func_80036144(id);
+                break;
+            }
+            id = D_80121780[id].prev;
+        }
+    }
+    obj = D_8012178c[D_80121798];
+    D_80121798--;
+    obj->unk4 = 0;
+    obj->unk8 = 0;
+    obj->unkC = 0;
+    obj->unk0 = arg0;
+    obj->unk10 = 0;
+    obj->unk14 = arg2;
+    obj->unk1B = 0;
+    obj->lock = 0;
+    obj->unk19 = arg3;
+    obj->unk16 = func_800359c8(obj);
+    D_80121780[obj->unk16].obj = obj;
+    func_80035a54(0, obj);
+    func_80035e1c(obj);
+    func_80035cac(obj->unk16, 8, arg1);
+    if (((u32)obj << 1) & 1U) {
+        do {
+            obj->unk19 = arg3;
+        } while (0);
+    }
+    return obj->unk16;
+}
+
+u16 func_800373bc(void *handler, void *params, s32 flags, s8 prio) {
+    extern Node_800373bc *D_80121780;
+    extern GameObj_800373bc **D_8012178c;
+
+    GameObj_800373bc *obj;
+    if (D_80121798 < 0) {
+        u16 n = D_80121780[1].prev;
+        while (n != 0xFFFF) {
+            if (D_80121780[n].obj != NULL && D_80121780[n].obj->lock == 0) {
+                func_80036144(n);
+                break;
+            }
+            n = D_80121780[n].prev;
+        }
+    }
+    obj = D_8012178c[D_80121798--];
+    obj->f4 = 0;
+    obj->f8 = 0;
+    obj->fC = 0;
+    obj->handler = handler;
+    obj->f10 = 0;
+    obj->flags = flags;
+    obj->f1B = 0;
+    obj->lock = 0;
+    obj->prio = prio;
+    obj->id = func_800359c8(obj);
+    D_80121780[obj->id].obj = obj;
+    func_80035a54(0, obj);
+    func_80035e1c(obj);
+    func_80035cac(obj->id, 1, params);
+    return obj->id;
+}
+
+s32 func_8003750c(u16 arg0) {
+    extern s32 D_80121780;
+
+    return (*(s32 *)(((arg0 * 8) + D_80121780)));
+}
+
+s32 func_8003752c(u16 arg0) {
+    extern s32 D_80121780;
+
+    s32 var_v0;
+    void *temp_a0;
+
+    temp_a0 = (*(s32 **)(((arg0 * 8) + D_80121780)));
+    var_v0 = 0;
+    if (temp_a0 != NULL) {
+        var_v0 = (*(s32 *)((s8 *)(temp_a0) + (8)));
+    }
+    return var_v0;
+}
+
+u16 func_80037558(s32 arg0, u16 arg1) {
+    extern Ref_80037558 *D_80121780;
+
+    u16 res = 0xFFFF;
+    if (arg1 != 0xFFFF) {
+        if (D_80121780[arg1].ptr != NULL) {
+            res = func_800359c8(0);
+            if (res != 0xFFFF) {
+                func_80035a54(res, D_80121780[arg1].ptr);
+            }
+        }
+    }
+    return res;
+}
+
+u16 func_800375e8(u16 arg0)
+{
+    extern Ref_800375e8 *D_80121780;
+
+  Ref_800375e8 *tbl;
+  u16 id;
+  if ((arg0 == 0xFFFF) || ((tbl = D_80121780, (id = tbl[arg0].unk4) == 0xFFFF)))
+  {
+    return 0xFFFF;
+  }
+  return *((u16 *) (((u8 *) tbl[tbl[arg0].unk4].ptr) + 0x16));
+}
+
+u16 func_8003762c(u16 arg0) {
+    extern Ref_8003762c *D_80121780;
+
+    if (arg0 == 0xFFFF) {
+        return 0xFFFF;
+    }
+    return D_80121780[arg0].unk4;
+}
+
+void func_8003765c(void) {
+    extern Node_8003765c *D_80121780;
+
+    u16 n = D_80121780[1].prev;
+    while (n != 0xFFFF) {
+        if (D_80121780[n].obj != NULL && D_80121780[n].obj->lock == 0) {
+            func_80036144(n);
+            return;
+        }
+        n = D_80121780[n].prev;
+    }
+}

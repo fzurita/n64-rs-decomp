@@ -1,0 +1,226 @@
+/* Merged Pure-C TU: main/engine/audio/sound_bank (9 TUs, profile=gcc281_o2_nofix4300_asn64) */
+#include "types.h"
+
+typedef struct { s32 id; void *ptr; } Song_8005ae00;
+typedef struct { s32 id; void *data; } Song_8005afcc;
+typedef struct { s32 id; char *name; } SongName_8005afcc;
+typedef struct {
+    f32 x, y, z;
+} Vec3f;
+typedef struct {
+    u8 pad0[0x2C];
+    f32 f2C;
+    f32 f30;
+    u8 pad34[4];
+    f32 f38;
+    f32 f3C;
+    u8 pad40[4];
+    f32 f44;
+    f32 f48;
+    Vec3f pos;
+} ListenerCam;
+typedef struct { s32 id; void *ptr; } Song_8005b3b0;
+typedef struct { s32 id; void *ptr; } Song_8005b468;
+
+extern s32 D_80092ed0;
+extern s32 D_801288cc;
+extern s32 D_801294f0;
+extern s32 D_8012a620;
+extern SongName_8005afcc D_80092ed4[];
+extern Vec3f D_8012a6b0;
+extern Vec3f D_8012a6c0;
+extern u8 D_80121709;
+
+extern void *func_80059200(void *, s32);
+extern void func_80062ef4(void);
+extern void func_8008d91c(s32, s32, s32);
+extern s32 func_80086074(s32 *, f32 *, f32 *, f32 *, f32 *, f32, f32, f32, s32, s32);
+extern void *func_800020c0(u32, s32);
+extern u8 func_800053a0(s32, s32);
+extern u32 func_8000548c(s32, char *);
+extern u8 func_800055a0(s32, s32, s32, s32, u32, void *);
+extern s32 sprintf(char *, const char *, ...);
+extern f32 func_800188a4(Vec3f *);
+extern u32 sndUpdateListener(void *, Vec3f *, Vec3f *, Vec3f *, Vec3f *, s32);
+extern s32 func_800863b8();
+extern s32 func_8008da98();
+extern s32 func_8008dae0();
+
+void func_8005ae00(void) {
+    extern s32 func_800051dc(s32, s32, s32, void *, s32);
+    extern void func_80084290(void *, s32, s32, void *, void *);
+    extern Song_8005ae00 D_8012a5a0[16];
+    extern void *D_8012a6ec;
+    extern void *D_8012a6f0;
+    extern void *D_8012a6f4;
+
+    s32 i;
+    s32 neg1 = -1;
+    for (i = 15; i >= 0; i--) {
+        D_8012a5a0[i].id = neg1;
+    }
+    D_8012a6f4 = func_80059200("sound/proj_SND", 0);
+    D_8012a6f0 = func_80059200("sound/pool_SND", 0);
+    D_8012a6ec = func_80059200("sound/sdir_SND", 0);
+    D_80092ed0 = func_800051dc(D_801294f0, 0, D_801288cc, "sound/samp_SND", 0);
+    func_80084290(D_8012a6f4, 0x24, D_80092ed0, D_8012a6ec, D_8012a6f0);
+    func_8008d91c(0, 0, 0xFE);
+    func_8008d91c(0, 0, 0xFD);
+    func_80062ef4();
+}
+
+void func_8005af08(void) {
+    extern s32 D_801298ec;
+    extern f32 D_8012a6d0;
+    extern f32 D_8012a6e0;
+    extern f32 D_8012a6f8;
+
+    (*(f32 *)(&D_8012a6f8)) = (*(f32 *)((s8 *)(D_801298ec) + (0x4C)));
+    (*(f32 *)((s8 *)(&D_8012a6f8) + (4))) = (f32) (*(f32 *)((s8 *)(D_801298ec) + (0x50)));
+    (*(f32 *)((s8 *)(&D_8012a6f8) + (8))) = (f32) (*(f32 *)((s8 *)(D_801298ec) + (0x54)));
+    (*(f32 *)(&D_8012a6d0)) = (*(f32 *)((s8 *)(D_801298ec) + (0x30)));
+    (*(f32 *)((s8 *)(&D_8012a6d0) + (4))) = (f32) (*(f32 *)((s8 *)(D_801298ec) + (0x3C)));
+    (*(f32 *)((s8 *)(&D_8012a6d0) + (8))) = (f32) (*(f32 *)((s8 *)(D_801298ec) + (0x48)));
+    (*(f32 *)(&D_8012a6e0)) = -(*(f32 *)((s8 *)(D_801298ec) + (0x2C)));
+    (*(f32 *)((s8 *)(&D_8012a6e0) + (4))) = (f32) -(*(f32 *)((s8 *)(D_801298ec) + (0x38)));
+    (*(f32 *)((s8 *)(&D_8012a6e0) + (8))) = (f32) -(*(f32 *)((s8 *)(D_801298ec) + (0x44)));
+    func_80086074(&D_8012a620, &D_8012a6f8, &D_8012a6d0, &D_8012a6d0, &D_8012a6e0, 2.0f, 2.0f, 50.0f, 0, 0x7F);
+}
+
+s32 func_8005afcc(s32 thread, s32 songId) {
+    extern s32 func_800051dc(s32, s32, s32, char *, s32);
+    extern Song_8005afcc D_8012a5a0[16];
+
+    s32 i;
+    for (i = 0; i < 16; i++) {
+        if (D_8012a5a0[i].id == songId) {
+            return 1;
+        }
+    }
+    for (i = 0; i < 16; i++) {
+        if (D_8012a5a0[i].id == -1) {
+            s32 n;
+            for (n = 0; D_80092ed4[n].id != -1; n++) {
+                if (D_80092ed4[n].id == songId) {
+                    char path[40];
+                    u32 size;
+                    s32 res;
+                    sprintf(path, "sound/%s_SNG", D_80092ed4[n].name);
+                    size = func_8000548c(D_801288cc, path);
+                    D_8012a5a0[i].data = func_800020c0(size, 0);
+                    res = func_800051dc(thread, 0, D_801288cc, path, 0);
+                    func_800055a0(thread, 0, res, 0, size, D_8012a5a0[i].data);
+                    func_800053a0(thread, res);
+                    D_8012a5a0[i].id = songId;
+                    return 1;
+                }
+            }
+        }
+    }
+    return 0;
+}
+
+void func_8005b12c(f32 dt) {
+    extern ListenerCam *D_801298ec;
+    extern Vec3f D_8012a6d0;
+    extern Vec3f D_8012a6e0;
+    extern Vec3f D_8012a6f8;
+
+    ListenerCam *cam = D_801298ec;
+    f32 spd;
+    f32 scale;
+
+    D_8012a6f8.x = cam->pos.x;
+    D_8012a6f8.y = cam->pos.y;
+    D_8012a6f8.z = cam->pos.z;
+    if (dt > 0.0f) {
+        D_8012a6c0.x = (D_8012a6f8.x - D_8012a6b0.x) / dt;
+        D_8012a6c0.y = (D_8012a6f8.y - D_8012a6b0.y) / dt;
+        D_8012a6c0.z = (D_8012a6f8.z - D_8012a6b0.z) / dt;
+    } else {
+        D_8012a6c0.z = 0.0f;
+        D_8012a6c0.y = 0.0f;
+        D_8012a6c0.x = 0.0f;
+    }
+    spd = func_800188a4(&D_8012a6c0);
+    if (spd > 37.5f) {
+        spd /= 0.75f;
+        scale = 50.0f / spd;
+        D_8012a6c0.x *= scale;
+        D_8012a6c0.y *= scale;
+        D_8012a6c0.z *= scale;
+    }
+    D_8012a6b0 = D_8012a6f8;
+    D_8012a6d0.x = cam->f30;
+    D_8012a6d0.y = cam->f3C;
+    D_8012a6d0.z = cam->f48;
+    D_8012a6e0.x = -cam->f2C;
+    D_8012a6e0.y = -cam->f38;
+    D_8012a6e0.z = -cam->f44;
+    sndUpdateListener(&D_8012a620, &D_8012a6f8, &D_8012a6c0, &D_8012a6d0, &D_8012a6e0, 0x7F);
+}
+
+void func_8005b2e0(void) {
+    func_800863b8(&D_8012a620);
+}
+
+void func_8005b300(void) {
+    extern s32 func_8000227c();
+    extern s32 D_8012a6ec;
+    extern s32 D_8012a6f0;
+    extern s32 D_8012a6f4;
+
+    func_8008da98();
+    do {
+
+    } while (!(func_8008dae0() & 0xFF));
+    if (D_80121709 == 0) {
+        func_8000227c(D_8012a6f4);
+        func_8000227c(D_8012a6f0);
+        func_8000227c(D_8012a6ec);
+    }
+}
+
+s32 func_8005b368(u16 arg0) {
+    extern s32 func_80084290();
+    extern s32 D_8012a6ec;
+    extern s32 D_8012a6f0;
+    extern s32 D_8012a6f4;
+
+    func_80084290(D_8012a6f4, arg0, D_80092ed0, D_8012a6ec, D_8012a6f0);
+    return 1;
+}
+
+void func_8005b3b0(s32 arg0) {
+    extern void func_8000227c(void *);
+    extern Song_8005b3b0 D_8012a5a0[16];
+
+    s32 i;
+    if (arg0 == -1) {
+        for (i = 0; i < 16; i++) {
+            if (D_8012a5a0[i].id != -1) {
+                func_8000227c(D_8012a5a0[i].ptr);
+                D_8012a5a0[i].id = -1;
+            }
+        }
+    } else {
+        for (i = 0; i < 16; i++) {
+            if (D_8012a5a0[i].id == arg0) {
+                func_8000227c(D_8012a5a0[i].ptr);
+                D_8012a5a0[i].id = -1;
+            }
+        }
+    }
+}
+
+void *func_8005b468(s32 arg0) {
+    extern Song_8005b468 D_8012a5a0[16];
+
+    s32 i;
+    for (i = 0; i < 16; i++) {
+        if (D_8012a5a0[i].id == arg0) {
+            return D_8012a5a0[i].ptr;
+        }
+    }
+    return NULL;
+}

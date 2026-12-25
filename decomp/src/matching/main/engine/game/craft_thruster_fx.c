@@ -1,0 +1,590 @@
+/* Merged Pure-C TU: main/engine/game/craft_thruster_fx (9 TUs, profile=gcc281_o2_nofix4300_asn64) */
+#include "types.h"
+#include "f5_fpu_intrinsics.h"
+
+typedef struct {
+    f32 x;
+    f32 y;
+    f32 z;
+} Vec3f;
+typedef struct {
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 w;
+} Vtx8;
+typedef struct {
+    u16 u;
+    u16 v;
+} UV4;
+typedef struct {
+    u32 flags;
+    u32 info;
+} Poly;
+typedef struct {
+    u8 pad0[8];
+    Poly *polys;
+    s32 count;
+} PolyList;
+typedef struct {
+    u8 pad0[0x20];
+    PolyList *polyList;
+    Vtx8 *verts;
+    Vtx8 *norms;
+} MeshObj;
+typedef struct {
+    u8 pad0[0xC];
+    u32 flags;
+    u8 pad10[0x14];
+    void *verts;
+} MeshObj_u2;
+typedef struct {
+    char *name;
+} ModelInst;
+typedef struct {
+    s16 f0;
+    s16 type;
+    ModelInst *inst;
+    MeshObj_u2 **f8;
+    MeshObj_u2 **fC;
+    MeshObj_u2 **f10;
+    MeshObj_u2 **engMesh[2];
+    void *engVerts[2];
+    s16 engState[2];
+    u8 pad28[4];
+    f32 f2C;
+    f32 f30;
+} CraftFx;
+typedef struct {
+    u8 pad0[0x24];
+    Vtx8 *verts;
+} MeshObj_u3;
+typedef struct {
+    u8 pad0[0x28];
+    f32 m[3][3];
+    Vec3f pos;
+} ModelInst_u3;
+typedef struct {
+    s32 f0;
+    ModelInst_u3 *f4;
+    void **f8;
+    void **fC;
+    void **f10;
+    MeshObj_u3 **f14;
+    MeshObj_u3 **f18;
+    Vtx8 *f1C;
+    Vtx8 *f20;
+    u8 pad24[8];
+    f32 f2C;
+    f32 f30;
+} WaterObj;
+typedef struct {
+    f32 x, y, z;
+} Vec3f_u4;
+typedef struct {
+    u16 id;
+    u8 pad2[0x1A];
+    void *ptrs[2];
+} CompData;
+typedef struct {
+    u8 pad0[4];
+    CompData *data;
+    u8 pad8[0xE];
+    u16 selfId;
+} ObjArg;
+typedef struct {
+    u8 pad0[4];
+    void *unk4;
+    s32 unk8;
+    void *unkC;
+} EntityObj;
+typedef struct {
+    u8 pad0[0x24];
+    Vec3f_u4 vel;
+} PhysObj;
+typedef struct {
+    u8 pad0[0x4C];
+    Vec3f_u4 pos;
+} GlobalShip;
+typedef struct {
+    s16 unk0;
+    s16 pad2;
+    f32 unk4;
+    f32 unk8;
+    s32 unkC;
+    s8 unk10;
+    u8 pad11[0x28 - 0x11];
+} ObjDesc;
+typedef struct {
+    u8 pad0[4];
+    s16 unk4;
+    s16 unk6;
+} Entry8;
+
+extern u16 D_80128680[16];
+extern u16 D_801286a0[16];
+extern Vec3f D_801286c0[16];
+extern Vec3f D_80128780[16];
+extern u16 D_80128840;
+extern u8 D_8012170a;
+extern s32 D_8012946c;
+extern s32 D_80092ca0;
+extern GlobalShip *D_801298ec;
+extern u16 D_8012a164[1];
+extern s32 D_801288cc;
+extern s32 D_801294f0;
+
+extern void func_80013e38(void *, Vec3f *, Vec3f *);
+extern void func_80013ef4(void *, Vec3f *, Vec3f *);
+extern void func_800188d0(Vec3f *);
+extern void func_80018918(Vec3f *, Vec3f *);
+extern s32 func_80007e08(const char *, const char *);
+extern void c_memcpy(void *, void *, s32);
+extern s32 sprintf(char *, const char *, ...);
+extern MeshObj_u2 **func_80050d5c(ModelInst *, const char *);
+extern void func_80050e04(MeshObj_u2 *, u16, u16);
+extern s16 func_80003b60(void);
+extern void func_80035a54(u16, ObjArg *);
+extern void func_80036144(u16);
+extern EntityObj *func_8003750c(u16);
+extern PhysObj *func_8003752c(u16);
+extern s32 func_800051dc(s32, s32, s32, s32, s32);
+extern u8 func_800053a0(s32, s32);
+extern u32 func_8000548c(s32, s32);
+extern u8 func_800055a0(s32, s32, s32, s32, s32, void *);
+extern u16 func_8001d284(ObjDesc *, void *, s32);
+extern s32 func_8004cc88(void *, void *);
+
+void func_8004ada0(MeshObj *arg0, void *arg1, Vec3f *arg2) {
+    Vec3f tmp;
+    s32 i;
+    s32 count;
+    Poly *poly;
+
+    for (i = 0; i < 16; i++) {
+        D_801286a0[i] = 0xFFFF;
+        D_80128680[i] = 0xFFFF;
+    }
+
+    count = arg0->polyList->count;
+    poly = arg0->polyList->polys;
+    while (count > 0) {
+        u32 info = poly->info;
+        s32 n = 2;
+        u16 *normIdx = (u16 *)((u8 *)poly + ((info & 0xFC0) >> 4));
+        u16 *vtxIdx = (u16 *)((u8 *)poly + ((info >> 16) & 0xFC));
+        UV4 *uv = (UV4 *)((u8 *)poly + ((info & 0x3F) << 2));
+
+        if (poly->flags & 8) {
+            n = 3;
+        }
+        while (n >= 0) {
+            u32 ni = *normIdx++;
+            s32 nslot = ni & 0xF;
+            u32 vi;
+            s32 vslot;
+            Vec3f *nVec = &D_801286c0[nslot];
+            Vec3f *vVec;
+
+            if (D_80128680[nslot] != ni) {
+                Vtx8 *nrm;
+                D_80128680[nslot] = ni;
+                nrm = &arg0->norms[ni];
+                tmp.x = nrm->x;
+                tmp.y = nrm->y;
+                tmp.z = nrm->z;
+                func_80013ef4(arg1, &tmp, nVec);
+                func_800188d0(nVec);
+            }
+
+            vi = *vtxIdx++;
+            vslot = vi & 0xF;
+            vVec = &D_80128780[vslot];
+            if (D_801286a0[vslot] != vi) {
+                Vtx8 *vtx;
+                D_801286a0[vslot] = vi;
+                vtx = &arg0->verts[vi];
+                tmp.x = vtx->x * 0.00390625f;
+                tmp.y = vtx->y * 0.00390625f;
+                tmp.z = vtx->z * 0.00390625f;
+                func_80013e38(arg1, &tmp, vVec);
+                vVec->x -= arg2->x;
+                vVec->y -= arg2->y;
+                vVec->z -= arg2->z;
+                func_800188d0(vVec);
+            }
+
+            uv->u = (u16)((1.0f - vVec->x) * 4.0f * 4096.0f);
+            uv->v = (u16)((1.0f - vVec->z) * 4.0f * 4096.0f);
+
+            n--;
+            uv++;
+        }
+        count--;
+        poly = (Poly *)((u8 *)poly + ((poly->info >> 22) & 0xFC));
+    }
+}
+
+void func_8004b0f4(MeshObj *arg0, void *arg1, Vec3f *arg2) {
+    Vec3f v10;
+    Vec3f v20;
+    Vec3f norm;
+    Vec3f view;
+    Vec3f refl;
+    s32 i;
+    s32 count;
+    Poly *poly;
+
+    (void)v20;
+    for (i = 0; i < 16; i++) {
+        D_801286a0[i] = 0xFFFF;
+        D_80128680[i] = 0xFFFF;
+    }
+
+    count = arg0->polyList->count;
+    poly = arg0->polyList->polys;
+    while (count > 0) {
+        u32 info = poly->info;
+        s32 n = 2;
+        u16 *normIdx = (u16 *)((u8 *)poly + ((info & 0xFC0) >> 4));
+        u16 *vtxIdx = (u16 *)((u8 *)poly + ((info >> 16) & 0xFC));
+        UV4 *uv = (UV4 *)((u8 *)poly + ((info & 0x3F) << 2));
+
+        if (poly->flags & 8) {
+            n = 3;
+        }
+        while (n >= 0) {
+            Vtx8 *vtx = &arg0->verts[*vtxIdx];
+            Vtx8 *nrm = &arg0->norms[*normIdx];
+            f32 dot2;
+
+            v10.x = vtx->x * 0.00390625f;
+            v10.y = vtx->y * 0.00390625f;
+            v10.z = vtx->z * 0.00390625f;
+            func_80013e38(arg1, &v10, &view);
+
+            view.x -= arg2->x;
+            view.y -= arg2->y;
+            view.z -= arg2->z;
+            func_800188d0(&view);
+
+            v10.x = nrm->x;
+            v10.y = nrm->y;
+            v10.z = nrm->z;
+            func_80018918(&norm, &v10);
+
+            dot2 = 2.0f * (norm.x * view.x + norm.y * view.y + norm.z * view.z);
+            refl.x = view.x - dot2 * norm.x;
+            refl.y = view.y - dot2 * norm.y;
+            refl.z = view.z - dot2 * norm.z;
+            func_800188d0(&refl);
+
+            uv->u = (u16)(refl.x * 4096.0f);
+            uv->v = (u16)(refl.z * 4096.0f);
+
+            vtxIdx++;
+            normIdx++;
+            n--;
+            uv++;
+        }
+        count--;
+        poly = (Poly *)((u8 *)poly + ((poly->info >> 22) & 0xFC));
+    }
+}
+
+void func_8004b408(ModelInst *arg0, CraftFx *arg1, u16 arg2) {
+    extern void *func_800020c0(s32, s32);
+
+    char nameBuf[16];
+    char *name = arg0->name;
+    s16 type;
+    s32 i;
+
+    if (func_80007e08(name, "awing") != 0) {
+        if (func_80007e08(name, "vwing") != 0) {
+            if (func_80007e08(name, "xwing") != 0) {
+                if (func_80007e08(name, "ywing") != 0) {
+                    if (func_80007e08(name, "snowspeeder") != 0) {
+                        if (func_80007e08(name, "falcon") != 0) {
+                            if (func_80007e08(name, "tie_inter") != 0) {
+                                if (func_80007e08(name, "koelsch") != 0) {
+                                    if (func_80007e08(name, "t16") == 0) {
+                                        type = 7;
+                                    } else {
+                                        type = -1;
+                                    }
+                                } else {
+                                    type = 8;
+                                }
+                            } else {
+                                type = 6;
+                            }
+                        } else {
+                            type = 5;
+                        }
+                    } else {
+                        type = 4;
+                    }
+                } else {
+                    type = 3;
+                }
+            } else {
+                type = 2;
+            }
+        } else {
+            type = 1;
+        }
+    } else {
+        type = 0;
+    }
+
+    arg1->type = type;
+    if (type < 0) {
+        return;
+    }
+
+    arg1->inst = arg0;
+    arg1->f8 = func_80050d5c(arg0, "wnd_a");
+    if (arg1->f8 != NULL) {
+        (*arg1->f8)->flags &= ~8;
+        func_80050e04(*arg1->f8, 0xFFFF, D_80128840);
+    }
+
+    arg1->fC = NULL;
+    arg1->f10 = NULL;
+    for (i = 0; i < 2; i++) {
+        arg1->engVerts[i] = func_800020c0(0x80, 0);
+        sprintf(nameBuf, "eng_%c", i + 'a');
+        arg1->engMesh[i] = func_80050d5c(arg0, nameBuf);
+        if (arg1->engMesh[i] != NULL) {
+            (*arg1->engMesh[i])->flags &= ~8;
+            c_memcpy(arg1->engVerts[i], (*arg1->engMesh[i])->verts, 0x80);
+        }
+        arg1->engState[i] = 0;
+    }
+
+    switch (arg1->type) {
+    case 0:
+        arg1->f2C = 3.0f;
+        arg1->f30 = 5.625f;
+        break;
+    case 1:
+        arg1->f2C = 3.0f;
+        arg1->f30 = 4.5f;
+        break;
+    case 2:
+        arg1->f2C = 1.875f;
+        arg1->f30 = 3.75f;
+        break;
+    case 3:
+        arg1->f2C = 2.25f;
+        arg1->f30 = 3.375f;
+        break;
+    case 4:
+        arg1->f2C = 2.625f;
+        arg1->f30 = 3.5625f;
+        break;
+    case 5:
+        arg1->f2C = 2.25f;
+        arg1->f30 = 5.625f;
+        break;
+    case 6:
+        arg1->f2C = 2.625f;
+        arg1->f30 = 4.5f;
+        break;
+    case 8:
+        arg1->fC = func_80050d5c(arg0, "crm_a");
+        if (arg1->fC != NULL) {
+            (*arg1->fC)->flags &= ~8;
+        }
+        arg1->f10 = func_80050d5c(arg0, "crm_b");
+        if (arg1->f10 != NULL) {
+            (*arg1->f10)->flags &= ~8;
+        }
+        /* fallthrough */
+    case 7:
+        arg1->f2C = 2.25f;
+        arg1->f30 = 6.0f;
+        if (((u32)arg1 << 1) & 1U) {
+            arg1->f0 = i;
+        }
+        break;
+    }
+}
+
+void func_8004b780(WaterObj *arg0, Vec3f *arg1, f32 arg2) {
+    Vec3f pt;
+    f32 t;
+    u16 amp;
+
+    t = ((f64)arg2 + 0.5 - (f64)arg0->f2C) / (f64)(arg0->f30 - arg0->f2C);
+    if (t < 0.0f) {
+        t = 0.0f;
+    }
+    amp = (u16)(t * 1024.0f + 1.0f);
+
+    if (arg0->f8 != NULL) {
+        func_8004ada0(*arg0->f8, arg0->f4->m, arg1);
+    }
+
+    if (arg0->fC != NULL) {
+        if (D_8012170a != 0) {
+            pt.x = arg1->x - arg0->f4->pos.x;
+            pt.y = arg1->y - arg0->f4->pos.y;
+            pt.z = arg1->z - arg0->f4->pos.z;
+            pt.x = arg0->f4->pos.x + pt.x * 0.7f;
+            pt.y = arg0->f4->pos.y + pt.y * 0.7f;
+            pt.z = arg0->f4->pos.z + pt.z * 0.7f;
+        } else {
+            pt = *arg1;
+        }
+        func_8004b0f4(*arg0->fC, arg0->f4->m, &pt);
+        if (arg0->f10 != NULL) {
+            func_8004b0f4(*arg0->f10, arg0->f4->m, &pt);
+        }
+    }
+
+    if (D_8012946c & 1) {
+        if (arg0->f14 != NULL) {
+            s32 mod = amp;
+            Vtx8 *base = arg0->f1C;
+            Vtx8 *src = base;
+            u16 z = base->z;
+            Vtx8 *dst = (*arg0->f14)->verts;
+
+            do {
+                src++;
+                dst->z = z - (func_80003b60() % mod);
+                z = src->z;
+                dst++;
+            } while (src->z - base->z < 16);
+        }
+    } else {
+        if (arg0->f18 != NULL) {
+            s32 mod = amp;
+            Vtx8 *base = arg0->f20;
+            Vtx8 *src = base;
+            u16 z = base->z;
+            Vtx8 *dst = (*arg0->f18)->verts;
+
+            do {
+                src++;
+                dst->z = z - (func_80003b60() % mod);
+                z = src->z;
+                dst++;
+            } while (src->z - base->z < 16);
+        }
+    }
+}
+
+s32 func_8004ba80(ObjArg *arg0, u16 arg1, u16 *arg2) {
+    extern void func_8000227c(void *);
+
+    CompData *data = arg0->data;
+    EntityObj *ent;
+
+    switch (arg1) {
+        case 1:
+            data->id = *arg2;
+            ent = (EntityObj *)func_8003750c(data->id)->unkC;
+            if (ent == NULL) {
+                func_80036144(arg0->selfId);
+                return 1;
+            }
+            func_8004b408(ent, data, data->id);
+            ent->unk4 = &D_80092ca0;
+            func_80035a54(D_8012a164[0], arg0);
+            break;
+        case 2: {
+            s32 i;
+            for (i = 0; i < 2; i++) {
+                func_8000227c(data->ptrs[i]);
+            }
+            break;
+        }
+        case 4:
+            ent = (EntityObj *)func_8003750c(data->id)->unkC;
+            if (ent != NULL) {
+                PhysObj *phys = func_8003752c(data->id);
+                Vec3f_u4 pos;
+                f32 speed = sqrtf(phys->vel.x * phys->vel.x + phys->vel.y * phys->vel.y + phys->vel.z * phys->vel.z);
+                pos.x = D_801298ec->pos.x;
+                pos.y = D_801298ec->pos.y;
+                pos.z = D_801298ec->pos.z;
+                func_8004b780(data, &pos, speed);
+            }
+            break;
+    }
+    return 1;
+}
+
+u16 func_8004bbf8(s32 arg0) {
+    extern void *func_800020c0(s32, s32);
+    extern void func_8000227c(void *);
+
+    ObjDesc sp;
+    s32 sz;
+    s32 handle;
+    void *buf;
+    void *p;
+
+    sz = func_8000548c(D_801288cc, arg0);
+    buf = func_800020c0(sz, 0);
+    handle = func_800051dc(D_801294f0, 0, D_801288cc, arg0, 0);
+    func_800055a0(D_801294f0, 0, handle, 0, sz, buf);
+    func_800053a0(D_801294f0, handle);
+    p = (u8 *)buf + 4;
+    func_8004cc88(p, p);
+    sp.unk0 = 1;
+    sp.unkC = 0;
+    sp.unk10 = 1;
+    sp.unk4 = 0.2f;
+    sp.unk8 = 1.0f;
+    *(u16 *)((u8 *)buf + 0x32) |= 0x300;
+    D_80128840 = func_8001d284(&sp, p, 1);
+    func_8000227c(buf);
+    return D_80128840;
+}
+
+s32 func_8004bd04(s32 arg0) {
+    extern s32 func_800020c0();
+
+    s32 temp_v0;
+
+    temp_v0 = func_800020c0(0x34, 0);
+    if (temp_v0 != 0) {
+        func_8004b408(arg0, temp_v0, 0xFFFF);
+    }
+    return temp_v0;
+}
+
+void func_8004bd54(Entry8 *arg0, Entry8 *arg1, u16 arg2) {
+    s32 mod = arg2;
+    Entry8 *src = arg1;
+    Entry8 *dst = arg0;
+    u16 cur = src->unk4;
+
+    do {
+        src++;
+        dst->unk4 = cur - (func_80003b60() % mod);
+        cur = src->unk4;
+        dst++;
+    } while ((src->unk4 - arg1->unk4) < 0x10);
+}
+
+void func_8004be04(void *arg0) {
+    extern s32 func_8000227c();
+
+    s32 temp_a0;
+    s32 var_s1;
+    void *var_s0;
+
+    var_s1 = 0;
+    var_s0 = arg0;
+    do {
+        temp_a0 = (*(s32 *)((s8 *)(var_s0) + (0x1C)));
+        var_s0 += 4;
+        var_s1 += 1;
+        func_8000227c(temp_a0);
+    } while (var_s1 < 2);
+}

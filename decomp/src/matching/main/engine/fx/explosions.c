@@ -1,0 +1,475 @@
+/* Merged Pure-C TU: main/engine/fx/explosions (9 TUs, profile=gcc281_o2_nofix4300_asn64) */
+#include "types.h"
+
+typedef struct {
+    f32 x, y, z;
+} Vec3f;
+typedef struct Particle {
+    struct Particle *next;
+    struct Particle *prev;
+    s16 sx, sy, sz;
+    s16 padE;
+    u16 flags;
+    u16 texId;
+    u8 pad14[0xC];
+    f32 scaleX;
+    f32 scaleY;
+    u8 pad28[8];
+    Vec3f pos;
+    f32 frame;
+} Particle;
+typedef struct {
+    u8 pad0[4];
+    Particle *data;
+    u8 pad8[0xE];
+    u16 selfId;
+} ObjArg;
+typedef struct {
+    Vec3f *pos;
+    s32 unk4;
+    f32 scale;
+} InitParams;
+typedef struct {
+    u8 pad0[0x20];
+    Particle *head;
+} RenderList;
+typedef struct {
+    void *cam;
+    u8 pad4[0x14];
+    Vec3f camPos;
+    u8 pad24[0x24];
+    RenderList *list;
+} RenderCtx;
+typedef struct {
+    f32 x, y, z;
+} Vec3;
+typedef struct Particle_u1 {
+    struct Particle_u1 *next;
+    struct Particle_u1 *prev;
+    s16 sx, sy, sz;
+    u16 pad0E;
+    u16 flags;
+    u16 mat;
+    u32 pad14[3];
+    f32 scaleX;
+    f32 scaleY;
+    u32 pad28;
+    u8 r, g, b, a;
+    Vec3 pos;
+    f32 frame;
+    f32 age;
+    f32 alpha;
+    f32 size;
+    f32 growRate;
+    u8 type;
+} Particle_u1;
+typedef struct {
+    u32 pad00;
+    Particle_u1 *data;
+    u8 pad08[0x0E];
+    u16 id;
+} GameObj;
+typedef struct {
+    Vec3 *pos;
+    u8 *color;
+    f32 startSize;
+    f32 endSize;
+    u8 type;
+} CreateParams;
+typedef struct {
+    void *cam;
+    u8 pad04[0x14];
+    Vec3 camPos;
+    u8 pad24[0x24];
+    struct {
+        u8 pad00[0x20];
+        Particle_u1 *head;
+    } *list;
+} RenderCtx_u1;
+typedef struct SpriteNode {
+    struct SpriteNode *next;
+    struct SpriteNode *prev;
+    s16 sx;
+    s16 sy;
+    s16 sz;
+    u16 pad_0x0e;
+    u16 flags;
+    u16 mat;
+    u8 pad_0x14[8];
+    u32 f_0x1c;
+    f32 scaleX;
+    f32 scaleY;
+    u8 pad_0x28[4];
+    u8 r;
+    u8 g;
+    u8 b;
+    u8 a;
+    Vec3 pos;
+    f32 f_0x3c;
+    f32 f_0x40;
+    f32 alpha;
+} SpriteNode;
+typedef struct {
+    u32 f_0x00;
+    SpriteNode *obj;
+    u8 pad_0x08[0x0e];
+    u16 id;
+} ActorArg;
+typedef struct {
+    Vec3 *pos;
+    f32 size;
+    u8 *rgba;
+} SpawnArg;
+typedef struct {
+    u8 pad_0x00[0x20];
+    SpriteNode *head;
+} RenderList_u2;
+typedef struct {
+    void *cam;
+    u8 pad_0x04[0x14];
+    Vec3 camPos;
+    u8 pad_0x24[0x24];
+    RenderList_u2 *list;
+} DrawArg;
+typedef struct {
+    u16 f;
+} U16Wrap;
+typedef struct { u8 r, g, b, a; } Rgba_80058988;
+typedef struct { s32 a; s32 b; f32 c; s32 d; s32 e; } Msg_80058b64;
+typedef struct { s32 a; s32 b; f32 c; f32 d; s32 e; } Msg_80058ba0;
+typedef struct {
+    void *f0;
+    s32 f4;
+    f32 f8;
+    f32 fC;
+    u8 f10;
+} Param_80058bdc;
+typedef struct { s32 a; s32 b; s32 c; s32 d; s8 e; s32 pad; } Msg_80058c38;
+
+extern u16 D_8012a4dc;
+extern s32 D_80121740;
+extern Rgba_80058988 D_8012a490[16];
+extern Rgba_80058988 D_8012a4f0[16];
+
+extern s32 func_80003b60(void);
+extern void func_80036144(u16);
+extern f64 fabs(f64);
+extern void func_8000227c(void *);
+extern void func_8004c6f0(void *, void *, void *, s32, s32);
+extern u8 *func_800592ac(void *);
+extern s32 func_8005fc00(s32);
+
+s32 func_80057f80(ObjArg *arg0, u16 arg1, void *arg2) {
+    extern u8 func_8001780c(void *, s32, Vec3f *, f32, s32);
+    extern void func_80035a54(u16, ObjArg *);
+    extern u8 D_80121733[1];
+    extern u16 D_8012a144[1];
+    extern u16 D_8012a440[];
+    extern u16 D_8012a468[];
+
+    Particle *p = arg0->data;
+
+    switch (arg1) {
+        case 1: {
+            InitParams *init = (InitParams *)arg2;
+            f32 sc;
+            p->flags = 0x100;
+            p->flags |= func_80003b60() & 0x1C00;
+            sc = (((f32)(func_80003b60() & 0xFF) / 255.0f) + 2.5f) * (init->scale * 0.25f);
+            p->scaleY = sc;
+            p->scaleX = sc;
+            p->pos = *init->pos;
+            p->frame = 0.0f;
+            func_80035a54(D_8012a144[0], arg0);
+            return 1;
+        }
+        case 2:
+            return 1;
+        case 3:
+            p->frame += *(f32 *)arg2 * 20.0f;
+            if ((s32)p->frame >= 20) {
+                func_80036144(arg0->selfId);
+                return 1;
+            }
+            return 1;
+        case 4: {
+            RenderCtx *ctx = (RenderCtx *)arg2;
+            if (func_8001780c(ctx->cam, 0, &p->pos, 1.0f, 0)) {
+                p->texId = D_8012a440[(s32)p->frame];
+                if (D_80121733[0] != 0) {
+                    s32 idx = (s32)p->frame;
+                    if (idx < 19 && (p->frame - (f32)idx) > 0.5f) {
+                        p->texId = D_8012a468[idx];
+                    }
+                }
+                p->sx = (s16)((p->pos.x - ctx->camPos.x) * 256.0f);
+                p->sy = (s16)((p->pos.y - ctx->camPos.y) * 256.0f);
+                p->sz = (s16)((p->pos.z - ctx->camPos.z) * 256.0f);
+                p->next = ctx->list->head;
+                if (p->next != NULL) {
+                    p->next->prev = p;
+                }
+                p->prev = NULL;
+                ctx->list->head = p;
+            }
+            return 1;
+        }
+    }
+    return 1;
+}
+
+s32 func_800581f0(GameObj *obj, u16 msg, void *data) {
+    extern u8 func_8001780c(void *, s32, Vec3 *, f32, s32);
+    extern void func_80035a54(u16, GameObj *);
+    extern u16 D_8012a144[];
+    extern u16 D_8012a4d0[];
+    extern u16 D_8012a4e0[];
+
+    Particle_u1 *p = obj->data;
+
+    switch (msg) {
+    case 1: {
+        CreateParams *cp = (CreateParams *)data;
+
+        p->flags = 0x300;
+        p->flags |= func_80003b60() & 0x1C00;
+        p->a = p->r = p->g = p->b = 0xFF;
+        p->alpha = 255.0f;
+        p->type = cp->type;
+        switch (p->type) {
+        case 0:
+        default:
+            p->mat = D_8012a4d0[0];
+            break;
+        case 1:
+            p->mat = D_8012a4e0[0];
+            break;
+        }
+        p->size = (f32)((fabs((f64)(((f32)(func_80003b60() & 0x7F) - 64.0f) * 0.00390625f)) + 0.625) * (f64)cp->startSize);
+        p->growRate = cp->endSize * 0.875f - p->size;
+        p->scaleX = p->scaleY = p->size;
+        if (cp->color != NULL) {
+            p->r = cp->color[0];
+            p->g = cp->color[1];
+            p->b = cp->color[2];
+        }
+        p->pos = *cp->pos;
+        p->frame = 0.0f;
+        p->age = 0.0f;
+        func_80035a54(D_8012a144[0], obj);
+        return 1;
+    }
+    case 2:
+        break;
+    case 3:
+        p->age += *(f32 *)data;
+        switch (p->type) {
+        case 0:
+        default:
+            p->frame += *(f32 *)data * 20.0f;
+            p->size += p->growRate * *(f32 *)data;
+            p->scaleX = p->scaleY = p->size;
+            if (p->age >= 0.5f) {
+                p->alpha -= *(f32 *)data * 512.0f;
+                if (p->alpha > 0.0f) {
+                    p->a = (u8)p->alpha;
+                } else {
+                    func_80036144(obj->id);
+                    return 1;
+                }
+            }
+            break;
+        case 1:
+            p->frame = 2.0f * (p->age * 8.0f);
+            p->alpha = 255.0f - 2.0f * (p->age * 255.0f);
+            p->size += 2.0f * (p->growRate * *(f32 *)data);
+            p->scaleX = p->scaleY = p->size;
+            if (p->age <= 0.5f) {
+                p->a = (u8)p->alpha;
+            } else {
+                func_80036144(obj->id);
+                return 1;
+            }
+            break;
+        }
+        break;
+    case 4: {
+        RenderCtx_u1 *rc = (RenderCtx_u1 *)data;
+        if (func_8001780c(rc->cam, 0, &p->pos, 1.0f, 0)) {
+            Particle_u1 *head;
+            switch (p->type) {
+            case 0:
+            default:
+                p->mat = D_8012a4d0[(s32)p->frame % 6];
+                break;
+            case 1:
+                p->mat = D_8012a4e0[(s32)p->frame % 8];
+                break;
+            }
+            p->sx = (s16)(s32)((p->pos.x - rc->camPos.x) * 256.0f);
+            p->sy = (s16)(s32)((p->pos.y - rc->camPos.y) * 256.0f);
+            p->sz = (s16)(s32)((p->pos.z - rc->camPos.z) * 256.0f);
+            head = rc->list->head;
+            p->next = head;
+            if (head != NULL) {
+                head->prev = p;
+            }
+            p->prev = NULL;
+            rc->list->head = p;
+        }
+        return 1;
+    }
+    }
+    return 1;
+}
+
+s32 func_80058688(ActorArg *arg0, u16 msg, void *arg2) {
+    extern U16Wrap D_8012a144;
+    extern void func_80035a54(u16, ActorArg *);
+    extern u8 func_8001780c(void *, s32, Vec3 *, f32, s32);
+
+    SpriteNode *obj = arg0->obj;
+
+    switch (msg) {
+        case 1: {
+            SpawnArg *sp = (SpawnArg *)arg2;
+            f32 s;
+            obj->flags = 0x300;
+            obj->flags |= func_80003b60() & 0x1C00;
+            obj->f_0x1c = 0;
+            obj->r = sp->rgba[0];
+            obj->g = sp->rgba[1];
+            obj->b = sp->rgba[2];
+            obj->alpha = (f32)sp->rgba[3];
+            obj->a = (u8)obj->alpha;
+            obj->mat = D_8012a4dc;
+            s = ((f32)(func_80003b60() & 0xFF) / 255.0f + 2.5f) * (sp->size * 0.25f);
+            obj->scaleX = obj->scaleY = s;
+            obj->pos = *sp->pos;
+            obj->f_0x3c = 0.0f;
+            obj->f_0x40 = 0.0f;
+            func_80035a54(D_8012a144.f, arg0);
+            return 1;
+        }
+        case 2:
+            break;
+        case 3: {
+            f32 *dt = (f32 *)arg2;
+            f32 da;
+            obj->f_0x40 += *dt;
+            da = *dt * 512.0f;
+            obj->scaleX *= 1.1f;
+            obj->scaleY *= 1.1f;
+            obj->alpha -= da;
+            obj->pos.y -= *dt;
+            if (obj->alpha > 0.0f) {
+                obj->a = (u8)obj->alpha;
+                break;
+            }
+            func_80036144(arg0->id);
+            return 1;
+        }
+        case 4: {
+            DrawArg *d = (DrawArg *)arg2;
+            if (!func_8001780c(d->cam, 0, &obj->pos, 1.0f, 0)) {
+                return 1;
+            }
+            obj->sx = (s16)((obj->pos.x - d->camPos.x) * 256.0f);
+            obj->sy = (s16)((obj->pos.y - d->camPos.y) * 256.0f);
+            obj->sz = (s16)((obj->pos.z - d->camPos.z) * 256.0f);
+            obj->next = d->list->head;
+            if (obj->next != NULL) {
+                obj->next->prev = obj;
+            }
+            obj->prev = NULL;
+            d->list->head = obj;
+            break;
+        }
+    }
+    return 1;
+}
+
+void func_80058988(void) {
+    extern u8 D_80121733;
+    extern s32 D_8012a440;
+    extern s32 D_8012a468;
+    extern u16 D_8012a4d0;
+    extern u16 D_8012a4e0;
+
+    u8 *pal;
+    s32 i;
+    if (D_80121733 == 0) {
+        func_8004c6f0("explo2_IMGS", "explo_tex", &D_8012a440, 0, func_8005fc00(5) ? 0 : 3);
+    } else {
+        func_8004c6f0("explo2_IMGS", "explo_tex", &D_8012a440, 0, 0);
+        func_8004c6f0("explo2hi_IMGS", "explh_tex", &D_8012a468, 0, 0);
+    }
+    func_8004c6f0("ionexp_IMGS", "iexplo_tx", &D_8012a4d0, 0, 0);
+    func_8004c6f0("ionex2_IMGS", "iexpl2_tx", &D_8012a4e0, 0, 0);
+    func_8004c6f0("smkexp_IMGS", "sexplo_tx", &D_8012a4dc, 0, 0);
+    pal = func_800592ac("smkexp_PAL");
+    for (i = 0; i < 16; i++) {
+        D_8012a4f0[i].r = pal[D_80121740 * 4 + 0];
+        D_8012a4f0[i].g = pal[D_80121740 * 4 + 1];
+        D_8012a4f0[i].b = pal[D_80121740 * 4 + 2];
+        D_8012a4f0[i].a = (u8)(0xFF - (i << 4));
+        D_8012a490[i].r = pal[D_80121740 * 4 + 0x80];
+        D_8012a490[i].g = pal[D_80121740 * 4 + 0x81];
+        D_8012a490[i].b = pal[D_80121740 * 4 + 0x82];
+        D_8012a490[i].a = (u8)(0xFF - (i << 4));
+    }
+    func_8000227c(pal);
+}
+
+void func_80058b64(s32 arg0) {
+    extern u16 func_800373bc(void *, void *, s32, s32);
+
+    Msg_80058b64 sp10;
+    sp10.a = arg0;
+    sp10.c = 1.0f;
+    func_800373bc(&func_80057f80, &sp10, 1, 0xA);
+}
+
+void func_80058ba0(s32 arg0, f32 arg1) {
+    extern u16 func_800373bc(void *, void *, s32, s32);
+
+    Msg_80058ba0 sp10;
+    sp10.a = arg0;
+    sp10.c = arg1;
+    sp10.d = arg1;
+    func_800373bc(&func_80057f80, &sp10, 1, 0xA);
+}
+
+void func_80058bdc(void *arg0, f32 arg1) {
+    extern u16 func_800373bc(void *, void *, s32, s8);
+
+    Param_80058bdc p;
+    p.f0 = arg0;
+    p.f10 = 0;
+    p.f4 = 0;
+    p.f8 = arg1 * 0.4f;
+    p.fC = arg1 * 0.85f;
+    func_800373bc(&func_800581f0, &p, 1, 10);
+}
+
+void func_80058c38(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    extern u16 func_800373bc(void *, void *, s32, s32);
+
+    Msg_80058c38 sp10;
+    sp10.a = arg0;
+    sp10.c = arg1;
+    sp10.d = arg2;
+    sp10.b = arg3;
+    sp10.e = 1;
+    func_800373bc(&func_800581f0, &sp10, 1, 0xA);
+}
+
+void func_80058c7c(s32 arg0, s32 arg1, s32 arg2) {
+    extern s32 func_800373bc();
+
+    s32 sp10[3];
+    sp10[0] = arg0;
+    sp10[1] = arg1;
+    sp10[2] = arg2;
+    func_800373bc(&func_80058688, sp10, 1, 0xA);
+}
