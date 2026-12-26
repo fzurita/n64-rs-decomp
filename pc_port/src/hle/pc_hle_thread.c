@@ -348,6 +348,18 @@ int pc_hle_run_on_low_stack(void (*fn)(void))
 {
     int slot = -1;
     void *base = low_stack_alloc(&slot);
+#ifdef _WIN32
+    /* [pcWinDeploy] MinGW winpthreads ignores pthread_attr_setstack(), leaving
+     * threads on arbitrary Win64 ASLR stacks (>= 4 GiB or colliding with the
+     * KSEG0 mirror). Switch %rsp and TEB StackBase/StackLimit explicitly onto
+     * the pre-reserved <2 GiB slot in [0x20000000, 0x30000000). */
+    {
+        uintptr_t sp_top = ((uintptr_t)base + PC_LOW_STACK_SIZE - 32u) & ~(uintptr_t)15u;
+        pc_fiber_run_on_stack_asm(fn, (void *)sp_top);
+        low_stack_free(base, slot);
+        return 0;
+    }
+#else
     if (pc_hle_fiber_mode_active()) {
         uintptr_t sp_top = ((uintptr_t)base + PC_LOW_STACK_SIZE - 32u) & ~(uintptr_t)15u;
         pc_fiber_run_on_stack_asm(fn, (void *)sp_top);
@@ -376,6 +388,7 @@ int pc_hle_run_on_low_stack(void (*fn)(void))
     pthread_join(thr, NULL);
     low_stack_free(base, slot);
     return 0;
+#endif
 }
 
 extern unsigned pc_hle_thread_created_count;
@@ -420,6 +433,24 @@ static uint64_t g_dead_ctx[8];
 static void *g_dead_stack_base;
 static int g_dead_stack_slot = -1;
 static __thread reg_t *g_tls_self_reg;
+#ifdef _WIN32
+static __thread uint64_t *g_tls_win_parent_ctx;
+static __thread int g_tls_win_exit_early;
+#endif
+
+/* Safe thread exit that restores the original Win64 OS stack and TEB
+ * StackBase/StackLimit before terminating when running on a <2 GiB stack. */
+void pc_hle_pthread_exit(void)
+{
+#ifdef _WIN32
+    if (g_tls_win_parent_ctx) {
+        uint64_t dead_ctx[32];
+        g_tls_win_exit_early = 1;
+        pc_fiber_switch(dead_ctx, g_tls_win_parent_ctx);
+    }
+#endif
+    pthread_exit(NULL);
+}
 
 int pc_hle_token_enabled(void);
 /* [tickBurst] driver-side service atomicity helpers (boot_main.c
@@ -1441,6 +1472,14 @@ static void fiber_exit_self(reg_t *r)
 
 void pc_fiber_entry_c(reg_t *r)
 {
+#ifdef _WIN32
+    if (!g_in_fiber_loop && g_tls_win_parent_ctx) {
+        uint64_t dead_ctx[32];
+        r->entry(r->arg);
+        pc_fiber_switch(dead_ctx, g_tls_win_parent_ctx);
+        return;
+    }
+#endif
     fiber_reap_dead_stack();
     if (pc_verbose()) fprintf(stderr, "[pc_hle_thread] guest thread start %p entry=%p arg=%p\n",
             r->thread, (void *)r->entry, r->arg);
@@ -1559,7 +1598,7 @@ static void tok_yield_point(reg_t *self)
     int dead = tok_acquire_locked(self);
     pthread_mutex_unlock(&g_tok_mu);
     if (dead)
-        pthread_exit(NULL);
+        pc_hle_pthread_exit();
 }
 
 /* Cooperative wait step for bare-flag hardware-wait spin loops
@@ -1586,7 +1625,7 @@ void pc_hle_token_yield_for_event(void)
         pthread_mutex_lock(&g_tok_mu);
         tok_release_locked(self);
         pthread_mutex_unlock(&g_tok_mu);
-        pthread_exit(NULL);
+        pc_hle_pthread_exit();
     }
     if (g_in_fiber_loop) {
         if (tok_tls_in_service)
@@ -1632,7 +1671,7 @@ void pc_hle_token_yield_for_event(void)
     int dead = tok_acquire_locked(self);
     pthread_mutex_unlock(&g_tok_mu);
     if (dead)
-        pthread_exit(NULL);
+        pc_hle_pthread_exit();
 }
 
 /* Message-queue wakeup hook (pc_hle_os.c, called with pc_queue_depth==0):
@@ -1708,7 +1747,7 @@ void pc_hle_token_on_noblock_miss(void)
         pthread_mutex_lock(&g_tok_mu);
         tok_release_locked(self);
         pthread_mutex_unlock(&g_tok_mu);
-        pthread_exit(NULL);
+        pc_hle_pthread_exit();
     }
     if (g_in_fiber_loop) {
         g_virt_tick += 8ull;
@@ -1737,7 +1776,7 @@ void pc_hle_idle_forever(void)
     if (!pc_hle_token_enabled()) {
         while (!pc_hle_self_destroyed())
             usleep(500);
-        pthread_exit(NULL);
+        pc_hle_pthread_exit();
     }
     reg_t *self = tok_self_reg();
     if (!self) {
@@ -1776,7 +1815,7 @@ void pc_hle_idle_forever(void)
         tok__timedwait_cv_ms(self->tok_cv_init ? &self->tok_cv : &g_tok_cv, 50);
     }
     pthread_mutex_unlock(&g_tok_mu);
-    pthread_exit(NULL);
+    pc_hle_pthread_exit();
 }
 
 /* Coarse safety quantum: if a VI field boundary passed since the
@@ -2667,7 +2706,38 @@ static void *thread_main(void *p)
             return NULL;
         }
     }
+#ifdef _WIN32
+    {
+        /* [pcWinDeploy] MinGW winpthreads ignores pthread_attr_setstack(), so
+         * switch this guest pthread onto its pre-allocated <2 GiB stack in
+         * [0x20000000, 0x30000000) via pc_fiber_switch (also updating Win64
+         * TEB StackBase/StackLimit). Every stack-local address (&reply, etc.)
+         * now fits losslessly in 32-bit F5_PTR_CELL without colliding with the
+         * KSEG0 mirror [0x80000000, 0xC0000000) or truncating >4 GiB VAs. */
+        uint64_t parent_ctx[32];
+        uint64_t child_ctx[32];
+        void *sbase = r->low_stack_base;
+        uintptr_t sp_top = ((uintptr_t)sbase + PC_LOW_STACK_SIZE - 32u) & ~(uintptr_t)15u;
+        memset(child_ctx, 0, sizeof(child_ctx));
+        child_ctx[4]  = (uint64_t)(uintptr_t)r; /* r12 = reg_t * */
+        child_ctx[8]  = (uint64_t)sp_top;       /* rsp (16B aligned) */
+        child_ctx[9]  = (uint64_t)(uintptr_t)&pc_fiber_trampoline_asm;
+        child_ctx[10] = (uint64_t)((uintptr_t)sbase + PC_LOW_STACK_SIZE);  /* TEB StackBase */
+        child_ctx[11] = (uint64_t)((uintptr_t)sbase + PC_LOW_STACK_GUARD); /* TEB StackLimit */
+        g_tls_win_parent_ctx = parent_ctx;
+        g_tls_win_exit_early = 0;
+        pc_fiber_switch(parent_ctx, child_ctx);
+        g_tls_win_parent_ctx = NULL;
+        if (g_tls_win_exit_early) {
+            g_tls_win_exit_early = 0;
+            r->exited = 1;
+            g_tls_self_reg = NULL;
+            return NULL;
+        }
+    }
+#else
     r->entry(r->arg);
+#endif
     if (pc_hle_token_enabled()) {
         pthread_mutex_lock(&g_tok_mu);
         r->tok_state = 0;
@@ -2815,6 +2885,7 @@ void os_start_thread(void *t)
         }
         return;
     }
+#ifndef _WIN32
     pthread_attr_t attr;
     pthread_attr_init(&attr);
     if (pthread_attr_setstack(&attr,
@@ -2825,6 +2896,7 @@ void os_start_thread(void *t)
         low_stack_free(sbase, slot);
         return;
     }
+#endif
     if (pc_hle_virtual_inject_enabled()) {
         /* Make the newly started thread deterministically READY before
          * pthread_create so host thread-startup latency can never affect
@@ -2843,9 +2915,15 @@ void os_start_thread(void *t)
         r->low_stack_base = sbase;
         r->low_stack_slot = slot;
     }
+#ifdef _WIN32
+    if (pthread_create(&r->host, NULL, thread_main, r) != 0) {
+#else
     if (pthread_create(&r->host, &attr, thread_main, r) != 0) {
+#endif
         if (pc_verbose()) fprintf(stderr, "[pc_hle_thread] pthread_create failed for %p\n", t);
+#ifndef _WIN32
         pthread_attr_destroy(&attr);
+#endif
         pthread_mutex_lock(&g_tok_mu);
         r->spawned = 0;
         r->tok_state = 0;
@@ -2855,7 +2933,9 @@ void os_start_thread(void *t)
         low_stack_free(sbase, slot);
         return;
     }
+#ifndef _WIN32
     pthread_attr_destroy(&attr);
+#endif
     g_started++;
     pc_hle_thread_started_count = g_started;
     if (pc_hle_token_enabled())
@@ -2987,7 +3067,7 @@ void os_destroy_thread(void *t)
     if (!spawned)
         return;
     if (pthread_equal(host, pthread_self()))
-        pthread_exit(NULL);
+        pc_hle_pthread_exit();
     /* Synchronous stop (timed): retail destroy is immediate, and every
      * in-tree caller frees the thread's block right after (engine_task_destroy
      * heap_free). The target notices at its next park (500us poll) or
@@ -3093,7 +3173,7 @@ void os_thread_yield(void)
         }
     }
     if (pc_hle_self_destroyed())
-        pthread_exit(NULL);
+        pc_hle_pthread_exit();
     sched_yield();
 }
 
