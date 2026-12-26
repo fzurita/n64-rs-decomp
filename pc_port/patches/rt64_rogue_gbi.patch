@@ -95,7 +95,7 @@
 +};
 --- a/src/gbi/rt64_gbi_rogue.cpp
 +++ b/src/gbi/rt64_gbi_rogue.cpp
-@@ -0,0 +1,1037 @@
+@@ -0,0 +1,1063 @@
 +//
 +// RT64
 +//
@@ -187,6 +187,8 @@
 +
 +        static bool curSplitActive = false;
 +        static uint32_t curSplitCamSlot = 0u;
++        static float curSplitWorldOffX = 0.0f;
++        static float curSplitWorldOffZ = 0.0f;
 +        static hlslpp::float4x4 curSplitCamView = hlslpp::float4x4::identity();
 +        static hlslpp::float4x4 lastRawProj = hlslpp::float4x4::identity();
 +
@@ -320,6 +322,8 @@
 +            f5dlDepth = 0;
 +            curSplitActive = false;
 +            curSplitCamSlot = 0u;
++            curSplitWorldOffX = 0.0f;
++            curSplitWorldOffZ = 0.0f;
 +            curSplitCamView = hlslpp::float4x4::identity();
 +            lastRawProj = hlslpp::float4x4::identity();
 +            for (auto &v : rogueVerts) v.valid = false;
@@ -487,6 +491,8 @@
 +                lastRawProj = m;
 +                curSplitActive = false;
 +                curSplitCamSlot = 0u;
++                curSplitWorldOffX = 0.0f;
++                curSplitWorldOffZ = 0.0f;
 +                curSplitCamView = hlslpp::float4x4::identity();
 +                setRogueViewProjGroupId(rsp, G_EX_ID_AUTO);
 +                rsp->matrixCommon(m, phys, params);
@@ -507,7 +513,23 @@
 +                        curSplitCamView = camView;
 +                    }
 +                    setRogueModelGroupId(rsp, e->matrixId);
-+                    rsp->matrixCommon(float16ToMatrix(e->model), phys, params);
++                    if (e->isWorldOffset) {
++                        // Heightmap terrain uses a 2-unit snapping floating origin (centre.x/z)
++                        // on N64 to keep s16 tile coordinates in range. Fold centre.x/z into
++                        // rogueHeightmap's float32 vertex positions and keep worldTransform static
++                        // so 120+ FPS RT64 interpolation never shifts terrain by 1 unit on snaps.
++                        float staticModel[16];
++                        memcpy(staticModel, e->model, sizeof(staticModel));
++                        curSplitWorldOffX = staticModel[12];
++                        curSplitWorldOffZ = staticModel[14];
++                        staticModel[12] = 0.0f;
++                        staticModel[14] = 0.0f;
++                        rsp->matrixCommon(float16ToMatrix(staticModel), phys, params);
++                    } else {
++                        curSplitWorldOffX = 0.0f;
++                        curSplitWorldOffZ = 0.0f;
++                        rsp->matrixCommon(float16ToMatrix(e->model), phys, params);
++                    }
 +                    return;
 +                }
 +            }
@@ -518,6 +540,8 @@
 +                curSplitCamSlot = 0u;
 +                curSplitCamView = hlslpp::float4x4::identity();
 +            }
++            curSplitWorldOffX = 0.0f;
++            curSplitWorldOffZ = 0.0f;
 +            setRogueModelGroupId(rsp, (e != nullptr && e->matrixId != 0u) ? e->matrixId : G_EX_ID_AUTO);
 +            const FixedMatrix *fm = reinterpret_cast<const FixedMatrix *>(state->fromRDRAM(phys));
 +            rsp->matrixCommon(fm->toMatrix4x4(), phys, params);
@@ -598,9 +622,9 @@
 +
 +            const bool diagFlip = (cmd[0] & 0x0100u) != 0;
 +            const float uvDiv = (state->rdp->otherMode.textPersp() != 0) ? 32.0f : 16.0f;
-+            const float bx = float(static_cast<int16_t>(cmd[8] >> 16));
++            const float bx = float(static_cast<int16_t>(cmd[8] >> 16)) + curSplitWorldOffX;
 +            const float by = float(static_cast<int16_t>(cmd[8] & 0xFFFFu));
-+            const float bz = float(static_cast<int16_t>(cmd[9] >> 16));
++            const float bz = float(static_cast<int16_t>(cmd[9] >> 16)) + curSplitWorldOffZ;
 +
 +            if ((cmd[0] & 0x0200u) != 0) {
 +                // Flat LOD-2 single quad
@@ -1090,6 +1114,8 @@
 +            f5dlDepth = 0;
 +            curSplitActive = false;
 +            curSplitCamSlot = 0u;
++            curSplitWorldOffX = 0.0f;
++            curSplitWorldOffZ = 0.0f;
 +            curSplitCamView = hlslpp::float4x4::identity();
 +            lastRawProj = hlslpp::float4x4::identity();
 +            for (auto &v : rogueVerts) v.valid = false;

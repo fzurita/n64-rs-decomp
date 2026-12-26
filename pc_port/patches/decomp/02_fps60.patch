@@ -177,7 +177,7 @@
      dl_frame_consume();
      F5_PTR_SET(dl_write_cursor_ptr, Gfx, F5_PTR_GET(dl_cursor_snapshot, Gfx));
      F5_PTR_SET(dl_write_cursor_ptr, Gfx, prof_draw(F5_PTR_GET(dl_write_cursor_ptr, Gfx), g_vi_callback_elapsed_ticks, rec_span_hi_b - 0x2E, 0xFF, 0xFF, 0xFF));
-@@ -3967,19 +4072,32 @@
+@@ -3967,19 +4072,33 @@
  u8 hal_DrawNodeList(SceneNode *node, Mat34Flat *parent_mtx, Mat34Flat *parent_inv, ViewCtx *view) {
      Mat34Flat cur_mtx;
      Mat34Flat cur_inv;
@@ -198,12 +198,13 @@
              rsp_matrix_pack(F5_PTR_GET(ring_write_cursor, FixedMtx), &cur_mtx);
 +            if (g_pc_seg_split_active && g_pc_world_depth < 31) {
 +                f32 model16[16];
++                s32 is_hm = (F5_PTR_GET(node->objs, DrawObj)->flags < 0) ? 1 : 0;
 +                u32 hist_key = pc_mix_rogue_id(g_pc_cam_pass_idx, F5_PTR_ADDR(node));
-+                u32 gen = pc_xform_discontinuity_gen(hist_key, cur_world.m[9], cur_world.m[10], cur_world.m[11]);
++                u32 gen = pc_xform_discontinuity_gen(hist_key, is_hm ? 0.0f : cur_world.m[9], cur_world.m[10], is_hm ? 0.0f : cur_world.m[11]);
 +                u32 mtx_id = pc_mix_rogue_id(hist_key, gen + 1U);
 +                pc_mat34_to_f16(cur_world.m, model16);
 +                pc_gfx_tag_matrix_split(F5_PTR_ADDR(F5_PTR_GET(ring_write_cursor, FixedMtx)),
-+                                        mtx_id, g_pc_cur_cam_slot, model16, 0);
++                                        mtx_id, g_pc_cur_cam_slot, model16, is_hm);
 +            }
              F5_PTR_SET(g_dl_segment_light_list, SceneLightLink, F5_PTR_GET(view->lights, SceneLightLink));
              while (F5_PTR_GET(g_dl_segment_light_list, SceneLightLink) != NULL) {
