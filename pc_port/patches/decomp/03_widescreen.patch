@@ -162,7 +162,7 @@
 +        u8 has_clear = (((HalCtxPass *)&coldtbl_ptr)->clear.fields.clear_en != 0);
 +        u8 do_color = (has_clear && ((HalCtxPass *)&coldtbl_ptr)->clear.fields.clear_color != 0)
 +            ? ((HalCtxPass *)&coldtbl_ptr)->clear.fields.clear_color
-+            : (pc_widescreen_enabled() ? 2 : 0);
++            : ((pc_widescreen_enabled() && g_dl_fb_patch_cmd_count == 0) ? 2 : 0);
 +        u8 do_depth = has_clear ? ((HalCtxPass *)&coldtbl_ptr)->clear.fields.clear_depth : 0;
 +        dl_cmd_append(do_color, do_depth);
      } else {
