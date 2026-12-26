@@ -1230,8 +1230,18 @@ static void swap_asys(uint8_t *buf, size_t sz)
     free(vis);
 }
 
-/* Phase 4 runtime audit counter (read by boot_main.c when RS_AUDIT_INVARIANTS=1) */
+/* Phase 4 runtime audit counters (read by boot_main.c when RS_AUDIT_INVARIANTS=1) */
 volatile uint32_t g_pc_audit_unhandled_assets = 0;
+volatile uint32_t g_pc_audit_oob_mat = 0;
+
+void pc_audit_note_oob_material(const char *site, uint32_t idx, uint32_t cap)
+{
+    uint32_t n = ++g_pc_audit_oob_mat;
+    if (n <= 10) {
+        fprintf(stderr, "[rs_audit] OOB material/tex lookup in %s: idx=0x%04x cap=%u (#%u)\n",
+                site ? site : "?", idx, cap, n);
+    }
+}
 
 static void pc_rs_swap_asset_full(const char *path, uint8_t *buf, size_t sz)
 {

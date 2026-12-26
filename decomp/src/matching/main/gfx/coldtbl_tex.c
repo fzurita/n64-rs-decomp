@@ -188,6 +188,9 @@ extern F5_PTR_CELL(TexCacheNode) inst_node_freelist_pp;
 extern F5_PTR_CELL(F5Ptr32) g_dl_lane_head_ptr_slots;
 extern F5_PTR_CELL(DLChunk) g_dl_parity_chunk_heads[2];
 extern u16 g_dl_mat_slot_capacity[1];
+#ifdef PC_PORT
+extern void pc_audit_note_oob_material(const char *site, u32 idx, u32 cap);
+#endif
 
 extern void free_list_pair_unlink(void *);
 extern void heap_free(void *);
@@ -1392,6 +1395,16 @@ Gfx *dl_instance_material_state_emit(Gfx *arg0, u16 arg1, s32 arg2) {
     TexCacheNode *node;
     TexCacheNode *found;
 
+#ifdef PC_PORT
+    /* PC_PORT: Reject out-of-bounds texture record index (e.g. 0xFFFF sentinel)
+     * before indexing inst_entry_ptrs / inst_rec_tbl. N64 has no MMU protection
+     * on KSEG0 reads, whereas x86-64 immediately faults dereferencing unmapped
+     * pointers loaded from OOB table slots. */
+    if (arg1 >= inst_rec_count) {
+        pc_audit_note_oob_material("dl_instance_material_state_emit", arg1, inst_rec_count);
+        return arg0;
+    }
+#endif
     if (F5_PTR_GET(g_dl_lane_head_ptr_slots, void) == (void *)&g_dl_parity_chunk_heads[g_dl_frame_parity] && (node = F5_PTR_IDX_LOAD(F5_PTR_GET(inst_entry_ptrs, F5Ptr32), arg1, TexCacheNode)) != NULL) {
         u32 mode = arg2 & 7;
         u32 flag = tex_state_id_edc & 0x80;
@@ -1852,6 +1865,15 @@ void coldtbl_age_pump(void) {
 }
 
 TexCacheNode *coldtbl_find_instance(u16 arg0, s32 arg1) {
+#ifdef PC_PORT
+    /* PC_PORT: Reject out-of-bounds rec_idx (e.g. 0xFFFF sentinel) before indexing
+     * inst_entry_ptrs[arg0]. N64 has no MMU fault if KSEG0 memory past inst_entry_ptrs
+     * reads zero, whereas x86-64 immediately SIGSEGVs dereferencing garbage words. */
+    if (arg0 >= inst_rec_count) {
+        pc_audit_note_oob_material("coldtbl_find_instance", arg0, inst_rec_count);
+        return NULL;
+    }
+#endif
     if (F5_PTR_GET(g_dl_lane_head_ptr_slots, void) == (void *)&g_dl_parity_chunk_heads[g_dl_frame_parity]) {
         TexCacheNode *cur = F5_PTR_IDX_LOAD(F5_PTR_GET(inst_entry_ptrs, F5Ptr32), arg0, TexCacheNode);
         while (cur != NULL) {
@@ -1888,9 +1910,23 @@ s32 inst_node_alloc_from_freelist_link_at_head(u16 arg0) {
 }
 
 u16 tex_rec_get_width(u16 arg0) {
+#ifdef PC_PORT
+    /* PC_PORT: Guard against OOB texture record index (e.g. 0xFFFF). */
+    if (arg0 >= inst_rec_count) {
+        pc_audit_note_oob_material("tex_rec_get_width", arg0, inst_rec_count);
+        return 0;
+    }
+#endif
     return F5_PTR_GET(inst_rec_tbl, TexRecEntry)[arg0].w;
 }
 
 u16 tex_rec_get_height(u16 arg0) {
+#ifdef PC_PORT
+    /* PC_PORT: Guard against OOB texture record index (e.g. 0xFFFF). */
+    if (arg0 >= inst_rec_count) {
+        pc_audit_note_oob_material("tex_rec_get_height", arg0, inst_rec_count);
+        return 0;
+    }
+#endif
     return F5_PTR_GET(inst_rec_tbl, TexRecEntry)[arg0].h;
 }

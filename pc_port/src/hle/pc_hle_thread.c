@@ -1842,8 +1842,11 @@ void pc_hle_token_maybe_quantum(void)
             return;
         }
         if (!ready_other && pc_virtual_advance_next_event) {
+            /* Raise pri<=6 idle-quantum threshold to 1024 so heavy multi-sector
+             * streaming bursts in low-priority background workers never falsely
+             * advance virtual time mid-load and cause frame-dt spikes. */
             if ((pc_virtual_service_due && pc_virtual_service_due()) ||
-                ++self->noblock_misses >= (self->pri <= 6 ? 8 : 1024)) {
+                ++self->noblock_misses >= 1024u) {
                 self->noblock_misses = 0;
                 pc_hle_token_yield_for_event();
                 return;

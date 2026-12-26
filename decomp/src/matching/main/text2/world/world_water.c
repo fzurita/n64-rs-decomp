@@ -250,6 +250,23 @@ void Water_Update(f32 dt) {
 
     g_WaterPhaseX += (g_WaterRateX * 3.1415927f) * dt;
     g_WaterPhaseZ += (g_WaterRateZ * 3.1415927f) * dt;
+#ifdef PC_PORT
+    /* PC_PORT: Wrap water sine phases across large frame deltas or long sessions
+     * so float32 precision never degrades in __sinf(); retail N64 sessions are short
+     * and fixed-cadence so unbounded accumulation stays small. */
+    while (g_WaterPhaseX >= 6.2831855f) {
+        g_WaterPhaseX -= 6.2831855f;
+    }
+    while (g_WaterPhaseX < 0.0f) {
+        g_WaterPhaseX += 6.2831855f;
+    }
+    while (g_WaterPhaseZ >= 6.2831855f) {
+        g_WaterPhaseZ -= 6.2831855f;
+    }
+    while (g_WaterPhaseZ < 0.0f) {
+        g_WaterPhaseZ += 6.2831855f;
+    }
+#endif
     phaseX = g_WaterPhaseX;
 
     for (i = 0; i < 8; i++) {
@@ -410,7 +427,31 @@ void World_UpdateTexAnims(f32 arg0) {
         u16 frame;
 
         t->phase += t->speed * arg0;
+#ifdef PC_PORT
+        /* PC_PORT: Guard against t->count == 0 and wrap t->phase with a while loop
+         * so large dt spikes or long sessions never overflow (s32)t->phase or index
+         * out-of-range terrain animation frames. */
+        if (t->count == 0) {
+            continue;
+        }
+        {
+            f32 limit = (f32)t->count;
+            s32 idx;
+            while (t->phase >= limit) {
+                t->phase -= limit;
+            }
+            while (t->phase < 0.0f) {
+                t->phase += limit;
+            }
+            idx = (s32)t->phase;
+            if (idx < 0 || idx >= (s32)t->count) {
+                idx = 0;
+            }
+            frame = (t->off + idx) | 0x8000;
+        }
+#else
         frame = (t->off + ((s32)t->phase % (s32)t->count)) | 0x8000;
+#endif
         if (count < 4) {
             if ((((TileCodePair *)F5_PTR_GET(world_hmap.codes, u16))[t->code].code & 0x4000) && (((TileCodePair *)F5_PTR_GET(world_hmap.codes, u16))[t->code].code & ~0x4000) != frame) {
                 moved[count++] = i;

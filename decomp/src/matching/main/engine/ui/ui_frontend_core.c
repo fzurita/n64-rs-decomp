@@ -55,7 +55,27 @@ void TexAnim_Tick(f32 dt) {
     for (n = g_texAnimCount; n > 0; n--, a++) {
         if (a->flags & 0x4000) {
             u16 frame = a->framePos >> 8;
+#ifdef PC_PORT
+            /* PC_PORT: Guard against numFrames <= 0 and wrap framePos inside the
+             * animation period so long play sessions or large dt spikes never wrap
+             * u32 framePos or compute an out-of-bounds frame index. */
+            if (a->numFrames <= 0) {
+                continue;
+            }
+            {
+                f32 nextPos = (f32)a->framePos + (f32)a->speed * dt;
+                f32 period = (f32)((u32)a->numFrames << 8);
+                while (nextPos >= period) {
+                    nextPos -= period;
+                }
+                while (nextPos < 0.0f) {
+                    nextPos += period;
+                }
+                a->framePos = (u32)nextPos;
+            }
+#else
             a->framePos = (u32)((f32)a->framePos + (f32)a->speed * dt);
+#endif
             if (frame != (a->framePos >> 8)) {
                 HalTexLock *tex;
                 frame = (a->framePos >> 8) % a->numFrames;
@@ -153,6 +173,12 @@ void TexAnim_SetSpeed(u16 arg0, f32 arg1) {
 
 u32 TexAnim_GetFrame(u16 arg0) {
     TexAnim *ta = F5_PTR(TexAnim, (arg0 * sizeof(TexAnim)) + F5_PTR_ADDR(F5_PTR_GET(tanim_tab, TexAnim)));
+#ifdef PC_PORT
+    /* PC_PORT: Prevent OOB slot lookup or divide-by-zero if numFrames == 0. */
+    if ((s32)arg0 >= g_texAnimCount || ta->numFrames <= 0) {
+        return 0;
+    }
+#endif
     return (u32)(ta->framePos >> 8) % (u32)ta->numFrames;
 }
 

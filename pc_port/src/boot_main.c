@@ -704,6 +704,7 @@ static int g_audit_4mb = 0;
 static int g_audit_invariants = 0;
 static volatile uint32_t g_audit_oob_obj_get = 0;
 static volatile uint32_t g_audit_null_models = 0;
+extern volatile uint32_t g_pc_audit_oob_mat;
 
 static void rs_audit_init_env(void)
 {
@@ -925,10 +926,10 @@ int main(int argc, char **argv)
 #endif
     if (g_audit_level >= 0 || g_audit_invariants || g_audit_4mb) {
         fprintf(stderr,
-                "[rs_audit] SUMMARY level=%d craft=%d mem=%s ovl=%d vi=%u sp_gfx=%u sp_aud=%u oob_obj=%u null_models=%u unhandled_assets=%u stagnant=%u\n",
+                "[rs_audit] SUMMARY level=%d craft=%d mem=%s ovl=%d vi=%u sp_gfx=%u sp_aud=%u oob_obj=%u oob_mat=%u null_models=%u unhandled_assets=%u stagnant=%u\n",
                 g_audit_level, g_audit_craft, g_audit_4mb ? "4MB" : "8MB",
                 pc_loader_active_overlay(), g_vi_ticks, g_sp_gfx, g_sp_aud,
-                g_audit_oob_obj_get, g_audit_null_models,
+                g_audit_oob_obj_get, g_pc_audit_oob_mat, g_audit_null_models,
                 g_pc_audit_unhandled_assets, stagnant_secs);
     }
 

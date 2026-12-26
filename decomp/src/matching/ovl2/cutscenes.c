@@ -1035,7 +1035,7 @@ extern void *hob_inst_create(const void *);
 extern void *hob_inst_find_node_by_name(void *, const void *, void **);
 extern void hob_model_load(const void *, void *, s32, u32);
 extern void matrix_scatter_copy_orthonormalize(void *, void *);
-extern void *mem_fill_byte_fast(void *, s32, u32);
+extern void mem_fill_byte_fast(void *, s32, u32);
 extern void * name_table_entry_walk(void *, void *);
 extern void quat_to_matrix_convert_b(void *, void *);
 extern void rot_matrix_angle_fill(void *, f32);

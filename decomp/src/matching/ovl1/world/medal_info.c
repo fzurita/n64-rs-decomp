@@ -81,6 +81,20 @@ u8 medal_calc_rank_from_levels(u8 *arg0) {
 }
 
 MedalRequirement *medal_load_tier_threshold(u8 arg0, u8 arg1) {
+#ifdef PC_PORT
+    /* PC_PORT: Bounds-check the 19-level x 3-tier (57-entry) medal_info table and
+     * NULL pointer before indexing g_MedalRawRequirements; N64 KSEG0 tolerates OOB
+     * reads silently while x86-64 immediately faults on unmapped addresses. */
+    if (F5_PTR_GET(g_MedalRawRequirements, MedalRecord) == NULL || arg1 == 0 ||
+        ((u32)arg0 * 3U + (u32)arg1 - 1U) >= 57U) {
+        g_MedalReqTemp.maxTime = 0;
+        g_MedalReqTemp.minScore = 0;
+        g_MedalReqTemp.minPercent = 0;
+        g_MedalReqTemp.minLives = 0;
+        g_MedalReqTemp.minOther = 0;
+        return &g_MedalReqTemp;
+    }
+#endif
     MedalRecord *req = &F5_PTR_GET(g_MedalRawRequirements, MedalRecord)[(arg0 * 3) + arg1 - 1];
     u8 t;
     g_MedalReqTemp.maxTime = (u32)(req->time * 60.0f);

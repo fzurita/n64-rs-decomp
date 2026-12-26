@@ -1150,6 +1150,9 @@ extern u16 g_dl_renderer_table_cursor_lo;
 extern f32 g_dl_cam_far_z;
 extern u8 g_dl_view_inv_mtx;
 extern u16 g_dl_mat_slot_capacity;
+#ifdef PC_PORT
+extern void pc_audit_note_oob_material(const char *site, u32 idx, u32 cap);
+#endif
 extern s32 g_boot_debug_font_ctx;
 extern u8 g_heap_tertiary_inhibit_flag;
 extern u8 g_coldtbl_clear_pass_en_b2;
@@ -2406,7 +2409,17 @@ Gfx *rsp_render_state_block_build(Gfx *dl, u32 flags, u8 *arg2, u8 *arg3) {
 }
 
 void bucket_dl_emit(u16 arg0, s32 arg1, s32 arg2, u8 *arg3, u8 *arg4) {
+#ifdef PC_PORT
+    /* PC_PORT: Guard against out-of-range / 0xFFFF material indices before
+     * indexing texmat_table[arg0]; fall through to untextured branch if OOB. */
+    if (arg0 >= g_dl_mat_slot_capacity) {
+        pc_audit_note_oob_material("bucket_dl_emit", arg0, g_dl_mat_slot_capacity);
+        arg2 |= 8;
+    }
+    if (!(arg2 & 8) && (F5_PTR_GET(texmat_table, MatSlot)[arg0].flags & 1)) {
+#else
     if ((F5_PTR_GET(texmat_table, MatSlot)[arg0].flags & 1) && !(arg2 & 8)) {
+#endif
         CHECK_DL_CUR();
         EMIT_GFX_CUR(0xE7000000, 0);
         F5_PTR_SET(dl_write_cursor_ptr, Gfx, dl_instance_material_state_emit(F5_PTR_GET(dl_write_cursor_ptr, Gfx), F5_PTR_GET(texmat_table, MatSlot)[arg0].idx, arg2));
@@ -2435,7 +2448,17 @@ void bucket_dl_emit(u16 arg0, s32 arg1, s32 arg2, u8 *arg3, u8 *arg4) {
 
 void material_stamp_pair_emit(u16 arg0, s32 arg1, s32 arg2, u8 *arg3) {
     arg2 |= 1;
+#ifdef PC_PORT
+    /* PC_PORT: Guard against out-of-range / 0xFFFF material indices before
+     * indexing texmat_table[arg0]; fall through to untextured branch if OOB. */
+    if (arg0 >= g_dl_mat_slot_capacity) {
+        pc_audit_note_oob_material("material_stamp_pair_emit", arg0, g_dl_mat_slot_capacity);
+        arg2 |= 8;
+    }
+    if (!(arg2 & 8) && (F5_PTR_GET(texmat_table, MatSlot)[arg0].flags & 1)) {
+#else
     if ((F5_PTR_GET(texmat_table, MatSlot)[arg0].flags & 1) && !(arg2 & 8)) {
+#endif
         CHECK_DL_CUR();
         EMIT_GFX_CUR(0xE7000000, 0);
         F5_PTR_SET(dl_write_cursor_ptr, Gfx, dl_instance_material_state_emit(F5_PTR_GET(dl_write_cursor_ptr, Gfx), F5_PTR_GET(texmat_table, MatSlot)[arg0].idx, arg2));
@@ -4069,6 +4092,13 @@ void sprite_layer_tile_dl_emit(HalBitmap *bm, HalViewOrigin *view) {
         for (col = 0; col < bm->cols; col++) {
             tile = F5_PTR_GET(bm->tiles, u16)[idx];
             if (tile != 0xFFFF) {
+#ifdef PC_PORT
+                if (tile >= g_dl_mat_slot_capacity) {
+                    pc_audit_note_oob_material("sprite_layer_tile_dl_emit", tile, g_dl_mat_slot_capacity);
+                    idx++;
+                    continue;
+                }
+#endif
                 if (F5_PTR_GET(texmat_table, MatSlot)[tile].flags & 1) {
                     mat = F5_PTR_GET(texmat_table, MatSlot)[tile].idx + 1;
                 } else {
@@ -4147,12 +4177,30 @@ void sprite_layer_tile_dl_emit(HalBitmap *bm, HalViewOrigin *view) {
     } else {
         u32 mat_id;
         idx = 0;
+#ifdef PC_PORT
+        {
+            u32 ntiles = (u32)bm->rows * (u32)bm->cols;
+            while (idx < ntiles && (F5_PTR_GET(bm->tiles, u16)[idx] == 0xFFFF ||
+                                    F5_PTR_GET(bm->tiles, u16)[idx] >= g_dl_mat_slot_capacity)) {
+                idx++;
+            }
+            if (idx >= ntiles) {
+                w = 0;
+                h = 0;
+            } else {
+                mat_id = F5_PTR_GET(texmat_table, MatSlot)[F5_PTR_GET(bm->tiles, u16)[idx]].idx;
+                w = (u32)((f32)tex_rec_get_width(mat_id) * bm->scale_x * 4.0f);
+                h = (u32)((f32)tex_rec_get_height(mat_id) * bm->scale_y * 4.0f);
+            }
+        }
+#else
         while (F5_PTR_GET(bm->tiles, u16)[idx] == 0xFFFF) {
             idx++;
         }
         mat_id = F5_PTR_GET(texmat_table, MatSlot)[F5_PTR_GET(bm->tiles, u16)[idx]].idx;
         w = (u32)((f32)tex_rec_get_width(mat_id) * bm->scale_x * 4.0f);
         h = (u32)((f32)tex_rec_get_height(mat_id) * bm->scale_y * 4.0f);
+#endif
     }
 
     if (!(bm->flags & 1)) {
@@ -4172,6 +4220,32 @@ void sprite_layer_tile_dl_emit(HalBitmap *bm, HalViewOrigin *view) {
                 while (node != 0) {
                     s16 qx;
                     s16 qy;
+#ifdef PC_PORT
+                    /* PC_PORT: Compute tile end coordinates directly from
+                     * base + (pos + dim) * scale so adjacent tiles share exact
+                     * float32->s16 boundaries without 1-px hairline seams. */
+                    s16 qx_end;
+                    s16 qy_end;
+                    if (bm->flags & 0x10) {
+                        u32 mat_id = F5_PTR_GET(texmat_table, MatSlot)[tile].idx;
+                        u16 tw = tex_rec_get_width(mat_id);
+                        u16 th = tex_rec_get_height(mat_id);
+                        idx = node->x + node->y * bm->cols;
+                        qx = base_x + (s32)((f32)coords[idx].x * bm->scale_x * 4.0f);
+                        qy = base_y + (s32)((f32)coords[idx].y * bm->scale_y * 4.0f);
+                        qx_end = base_x + (s32)((f32)(coords[idx].x + tw) * bm->scale_x * 4.0f);
+                        qy_end = base_y + (s32)((f32)(coords[idx].y + th) * bm->scale_y * 4.0f);
+                    } else {
+                        u32 mat_id = F5_PTR_GET(texmat_table, MatSlot)[tile].idx;
+                        f32 tw_s = (f32)tex_rec_get_width(mat_id) * bm->scale_x * 4.0f;
+                        f32 th_s = (f32)tex_rec_get_height(mat_id) * bm->scale_y * 4.0f;
+                        qx = base_x + (s32)(tw_s * (f32)node->x);
+                        qy = base_y + (s32)(th_s * (f32)node->y);
+                        qx_end = base_x + (s32)(tw_s * (f32)(node->x + 1));
+                        qy_end = base_y + (s32)(th_s * (f32)(node->y + 1));
+                    }
+                    dl_quad_emit(F5_PTR_ADDR(F5_PTR_GET(dl_write_cursor_ptr, Gfx)), qx, qy, qx_end, qy_end, dsdx, dtdy);
+#else
                     if (bm->flags & 0x10) {
                         u32 mat_id = F5_PTR_GET(texmat_table, MatSlot)[tile].idx;
                         idx = node->x + node->y * bm->cols;
@@ -4184,6 +4258,7 @@ void sprite_layer_tile_dl_emit(HalBitmap *bm, HalViewOrigin *view) {
                         qy = base_y + h * node->y;
                     }
                     dl_quad_emit(F5_PTR_ADDR(F5_PTR_GET(dl_write_cursor_ptr, Gfx)), qx, qy, (s16)(qx + w), (s16)(qy + h), dsdx, dtdy);
+#endif
                     node = F5_PTR_GET(node->next, StampNode);
                 }
             }
@@ -4216,6 +4291,32 @@ void sprite_layer_tile_dl_emit(HalBitmap *bm, HalViewOrigin *view) {
                 while (node != 0) {
                     s16 qx;
                     s16 qy;
+#ifdef PC_PORT
+                    /* PC_PORT: Compute tile end coordinates directly from
+                     * base + (pos + dim) * scale so adjacent tiles share exact
+                     * float32->s16 boundaries without 1-px hairline seams. */
+                    s16 qx_end;
+                    s16 qy_end;
+                    if (bm->flags & 0x10) {
+                        u32 mat_id = F5_PTR_GET(texmat_table, MatSlot)[tile].idx;
+                        u16 tw = tex_rec_get_width(mat_id);
+                        u16 th = tex_rec_get_height(mat_id);
+                        idx = node->x + node->y * bm->cols;
+                        qx = base_x + (s32)((f32)coords[idx].x * bm->scale_x * 4.0f);
+                        qy = base_y + (s32)((f32)coords[idx].y * bm->scale_y * 4.0f);
+                        qx_end = base_x + (s32)((f32)(coords[idx].x + tw) * bm->scale_x * 4.0f);
+                        qy_end = base_y + (s32)((f32)(coords[idx].y + th) * bm->scale_y * 4.0f);
+                    } else {
+                        u32 mat_id = F5_PTR_GET(texmat_table, MatSlot)[tile].idx;
+                        f32 tw_s = (f32)tex_rec_get_width(mat_id) * bm->scale_x * 4.0f;
+                        f32 th_s = (f32)tex_rec_get_height(mat_id) * bm->scale_y * 4.0f;
+                        qx = base_x + (s32)(tw_s * (f32)node->x);
+                        qy = base_y + (s32)(th_s * (f32)node->y);
+                        qx_end = base_x + (s32)(tw_s * (f32)(node->x + 1));
+                        qy_end = base_y + (s32)(th_s * (f32)(node->y + 1));
+                    }
+                    dl_quad_emit(F5_PTR_ADDR(F5_PTR_GET(dl_write_cursor_ptr, Gfx)), qx, qy, qx_end, qy_end, dsdx, dtdy);
+#else
                     if (bm->flags & 0x10) {
                         u32 mat_id = F5_PTR_GET(texmat_table, MatSlot)[tile].idx;
                         idx = node->x + node->y * bm->cols;
@@ -4228,6 +4329,7 @@ void sprite_layer_tile_dl_emit(HalBitmap *bm, HalViewOrigin *view) {
                         qy = base_y + h * node->y;
                     }
                     dl_quad_emit(F5_PTR_ADDR(F5_PTR_GET(dl_write_cursor_ptr, Gfx)), qx, qy, (s16)(qx + w), (s16)(qy + h), dsdx, dtdy);
+#endif
                     node = F5_PTR_GET(node->next, StampNode);
                 }
             }

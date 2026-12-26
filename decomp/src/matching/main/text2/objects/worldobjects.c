@@ -127,7 +127,7 @@ extern u8 g_ExpansionPakPresent;
 extern u8 g_ScriptFlags[];
 extern s32 g_GameCounters[];
 
-extern void *mem_fill_byte_fast(void *, s32, u32);
+extern void mem_fill_byte_fast(void *, s32, u32);
 extern s32 sprintf(char *, const char *, ...);
 extern u16 TexAnim_Load(const char *, const char *);
 extern void TexAnim_Play(u16, f32, u16);
