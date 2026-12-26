@@ -47,14 +47,14 @@ typedef struct {
     uint32_t control;
     uint32_t msgq;
     uint32_t msg;
-    uint32_t rdp_yScale;
+    uint32_t x_factor;
+    uint32_t x_offset_pad;
     uint32_t x_scale;
+    uint32_t y_factor;
+    uint32_t y_offset_pad;
     uint32_t y_scale;
-    uint32_t f28;
-    uint32_t f2c;
-    uint32_t pad30;
-    uint32_t pad34;
 } GuestOSViContext;
+_Static_assert(sizeof(GuestOSViContext) == 0x30, "GuestOSViContext must match N64 __OSViContext (0x30 B)");
 
 typedef struct {
     uint32_t type;
@@ -373,13 +373,12 @@ void __osViSwapContext(void)
     uint32_t tmp = __osViCurr;
     __osViCurr = __osViNext;
     __osViNext = tmp;
-    /* Copy current mode/control forward if next isn't dirty */
+    /* Match real libultra viswapcontext.c (*__osViNext = *__osViCurr) so
+     * msgq, msg, retraceCount, framep, modep, control, and x/y scale persist
+     * across every VI field instead of dropping alternate VI retraces. */
     vc = (GuestOSViContext *)u32_to_ptr(__osViCurr);
     vn = (GuestOSViContext *)u32_to_ptr(__osViNext);
-    if ((vn->state & 0x0001u) == 0) {
-        vn->modep = vc->modep;
-        vn->control = vc->control;
-    }
+    *vn = *vc;
 }
 
 void *__osViGetCurrentContext(void)

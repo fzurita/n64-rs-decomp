@@ -223,7 +223,7 @@ int32_t __wrap_osEPiRawStartDma(void *h, int32_t dir, uint32_t dev_addr, void *d
     return r;
 }
 
-/* 5. SI DMA synchronous PIF controller/EEPROM service hook + RS_PAD_SCRIPT */
+/* 5. SI DMA synchronous PIF controller/EEPROM service hook + RS_PAD_SCRIPT / RS_PAD_SCRIPT_CSV */
 struct rs_pad_entry {
     unsigned start_vi, end_vi;
     uint16_t buttons;
@@ -234,10 +234,71 @@ static int g_pad_script_n = 0;
 static int g_pad_script_parsed = 0;
 static uint8_t g_pif_ram[64];
 
+/* Unified Ares-compatible CSV pad script (t_emu_seconds,node_name,value) */
+struct rs_csv_pad_ev {
+    double t_sec;
+    int kind; /* 0..13 = button bit index, 14 = X-Axis, 15 = Y-Axis */
+    long val;
+};
+static struct rs_csv_pad_ev g_csv_pad[1024];
+static int g_csv_pad_n = 0;
+
+static int rs_csv_node_to_kind(const char *nm)
+{
+    if (!strcmp(nm, "A"))       return 0;
+    if (!strcmp(nm, "B"))       return 1;
+    if (!strcmp(nm, "Z"))       return 2;
+    if (!strcmp(nm, "Start"))   return 3;
+    if (!strcmp(nm, "Up"))      return 4;
+    if (!strcmp(nm, "Down"))    return 5;
+    if (!strcmp(nm, "Left"))    return 6;
+    if (!strcmp(nm, "Right"))   return 7;
+    if (!strcmp(nm, "L"))       return 8;
+    if (!strcmp(nm, "R"))       return 9;
+    if (!strcmp(nm, "C-Up"))    return 10;
+    if (!strcmp(nm, "C-Down"))  return 11;
+    if (!strcmp(nm, "C-Left"))  return 12;
+    if (!strcmp(nm, "C-Right")) return 13;
+    if (!strcmp(nm, "X-Axis"))  return 14;
+    if (!strcmp(nm, "Y-Axis"))  return 15;
+    return -1;
+}
+
+static const uint16_t k_csv_btn_bits[14] = {
+    0x8000u, 0x4000u, 0x2000u, 0x1000u,
+    0x0800u, 0x0400u, 0x0200u, 0x0100u,
+    0x0020u, 0x0010u, 0x0008u, 0x0004u, 0x0002u, 0x0001u
+};
+
 static void rs_pad_script_parse(void)
 {
     if (g_pad_script_parsed) return;
     g_pad_script_parsed = 1;
+    const char *csv_path = getenv("RS_PAD_SCRIPT_CSV");
+    if (csv_path && csv_path[0]) {
+        FILE *f = fopen(csv_path, "rb");
+        if (f) {
+            char line[256];
+            while (fgets(line, sizeof(line), f) && g_csv_pad_n < 1024) {
+                char *h = strchr(line, '#');
+                if (h) *h = '\0';
+                double t = 0.0;
+                char node[32] = {0};
+                long val = 0;
+                if (sscanf(line, " %lf , %31[^, \t\r\n] , %ld", &t, node, &val) == 3) {
+                    int k = rs_csv_node_to_kind(node);
+                    if (k >= 0) {
+                        g_csv_pad[g_csv_pad_n].t_sec = t;
+                        g_csv_pad[g_csv_pad_n].kind = k;
+                        g_csv_pad[g_csv_pad_n].val = val;
+                        g_csv_pad_n++;
+                    }
+                }
+            }
+            fclose(f);
+            fprintf(stderr, "[rs_pad] parsed %d CSV pad events from %s\n", g_csv_pad_n, csv_path);
+        }
+    }
     const char *env = getenv("RS_PAD_SCRIPT");
     if (!env || !env[0]) return;
     const char *p = env;
@@ -267,6 +328,29 @@ static void rs_pad_sample(uint16_t *out_btn, int8_t *out_sx, int8_t *out_sy)
     uint16_t btn = 0;
     int8_t sx = 0, sy = 0;
     unsigned vi = g_vi_ticks;
+    if (g_csv_pad_n > 0) {
+        double t_emu = (double)vi / 60.0;
+        long state[16] = {0};
+        for (int i = 0; i < g_csv_pad_n; i++) {
+            if (g_csv_pad[i].t_sec <= t_emu)
+                state[g_csv_pad[i].kind] = g_csv_pad[i].val;
+        }
+        for (int k = 0; k < 14; k++) {
+            if (state[k]) btn |= k_csv_btn_bits[k];
+        }
+        if (state[14]) {
+            long ax = (state[14] * 85L) / 32767L;
+            if (ax > 85) ax = 85;
+            if (ax < -85) ax = -85;
+            sx = (int8_t)ax;
+        }
+        if (state[15]) {
+            long ay = -(state[15] * 85L) / 32767L;
+            if (ay > 85) ay = 85;
+            if (ay < -85) ay = -85;
+            sy = (int8_t)ay;
+        }
+    }
     for (int i = 0; i < g_pad_script_n; i++) {
         if (vi >= g_pad_script[i].start_vi && vi <= g_pad_script[i].end_vi) {
             btn |= g_pad_script[i].buttons;
@@ -287,8 +371,8 @@ static void rs_pad_sample(uint16_t *out_btn, int8_t *out_sx, int8_t *out_sy)
         }
     }
 #endif
-    if (btn != s_last_btn && g_pad_script_n > 0) {
-        fprintf(stderr, "[rs_pad] vi=%u btn=0x%04x sx=%d sy=%d\n", vi, btn, (int)sx, (int)sy);
+    if (btn != s_last_btn && (g_pad_script_n > 0 || g_csv_pad_n > 0)) {
+        fprintf(stderr, "[rs_pad] vi=%u t=%.2fs btn=0x%04x sx=%d sy=%d\n", vi, (double)vi / 60.0, btn, (int)sx, (int)sy);
         s_last_btn = btn;
     }
     *out_btn = btn;
@@ -379,6 +463,13 @@ int32_t __wrap_osAiSetNextBuffer(void *buf, uint32_t len)
 }
 
 /* ---------------- VI Retrace / Virtual-Tick Device Poller ---------------- */
+/* [oracle] Exact-timestamp RDRAM + PNG snapshot coordination (inert unless RS_ORACLE_DUMP_DIR set) */
+static volatile int g_oracle_png_pending = 0;
+static char g_oracle_png_prefix[512];
+static volatile unsigned g_oracle_png_seq = 0;
+static volatile int g_oracle_stop = 0;
+static double g_oracle_max_sec = 0.0;
+
 static void rs_poller_step(void)
 {
 #ifdef PC_PORT_INTERACTIVE
@@ -387,28 +478,79 @@ static void rs_poller_step(void)
     pc_spdma_flush_charge();
     g_vi_ticks++;
     __osViSwapContext();
-    uint8_t *vc = (uint8_t *)__osViGetCurrentContext();
-    if (vc) {
-        uint16_t rc = 0;
-        memcpy(&rc, vc + 2, 2);
-        if (rc > 0) rc--;
-        if (rc == 0) {
-            uint32_t mq_va = 0, msg = 0;
-            memcpy(&mq_va, vc + 16, 4);
-            memcpy(&msg, vc + 20, 4);
-            if (mq_va >= 0x80000000u && mq_va < 0x81000000u) {
-                osSendMesg((void *)(uintptr_t)mq_va, (void *)(uintptr_t)msg, 0);
-                g_vi_posts++;
+    {
+        static uint16_t s_vi_retrace = 1;
+        uint8_t *vc = (uint8_t *)__osViGetCurrentContext();
+        if (vc) {
+            if (s_vi_retrace > 0) s_vi_retrace--;
+            if (s_vi_retrace == 0) {
+                uint32_t mq_va = 0, msg = 0;
+                uint16_t rc = 1;
+                memcpy(&rc, vc + 2, 2);
+                memcpy(&mq_va, vc + 16, 4);
+                memcpy(&msg, vc + 20, 4);
+                if (mq_va >= 0x80000000u && mq_va < 0x81000000u) {
+                    osSendMesg((void *)(uintptr_t)mq_va, (void *)(uintptr_t)msg, 0);
+                    g_vi_posts++;
+                }
+                s_vi_retrace = (rc > 0) ? rc : 1;
             }
-            rc = 1;
         }
-        memcpy(vc + 2, &rc, 2);
     }
     /* Also post AI completion & advance OS timers (781250 counts/field @ 60Hz) */
     pc_hle_timers_tick(781250ull);
     post_os_event(OS_EVENT_AI);
     if (pc_hle_token_on_vi_field)
         pc_hle_token_on_vi_field();
+    {
+        /* [oracle] Inert RDRAM snapshot hook (RS_ORACLE_DUMP_DIR + RS_ORACLE_DUMP_SECONDS) */
+        static int s_init = 0;
+        static const char *s_dir = NULL;
+        static double s_secs[64];
+        static int s_done[64];
+        static int s_n = 0;
+        if (!s_init) {
+            s_init = 1;
+            s_dir = getenv("RS_ORACLE_DUMP_DIR");
+            const char *es = getenv("RS_ORACLE_DUMP_SECONDS");
+            if (s_dir && s_dir[0] && es && es[0]) {
+                const char *p = es;
+                while (*p && s_n < 64) {
+                    while (*p == ',' || *p == ' ') p++;
+                    if (!*p) break;
+                    char *endp = NULL;
+                    double v = strtod(p, &endp);
+                    if (endp == p) break;
+                    s_secs[s_n++] = v;
+                    p = endp;
+                }
+            }
+        }
+        if (s_n > 0) {
+            double t = (double)g_vi_ticks / 60.0;
+            for (int i = 0; i < s_n; i++) {
+                if (!s_done[i] && t >= s_secs[i]) {
+                    s_done[i] = 1;
+                    char path[512];
+                    snprintf(path, sizeof(path), "%s/rdram_f%05u_t%06.2fs.bin", s_dir, g_vi_ticks, t);
+                    FILE *f = fopen(path, "wb");
+                    if (f) {
+                        uint8_t *ram = (uint8_t *)pc_guest_ptr(0x80000000u);
+                        size_t sz = 0x00800000u;
+                        fwrite(ram, 1, sz, f);
+                        fclose(f);
+                        fprintf(stderr, "[rs_oracle] RDRAM dump vi=%u t=%.2fs -> %s\n", g_vi_ticks, t, path);
+                    }
+                    snprintf(g_oracle_png_prefix, sizeof(g_oracle_png_prefix), "%s/frame_f%05u_t%06.2fs", s_dir, g_vi_ticks, t);
+                    g_oracle_png_seq = (unsigned)i;
+                    g_oracle_png_pending = 1;
+                }
+            }
+            if (g_oracle_max_sec > 0.0 && t >= g_oracle_max_sec) {
+                g_oracle_stop = 1;
+            }
+        }
+    }
 }
 
 static void *poller_thread_fn(void *arg)
@@ -654,6 +796,12 @@ int main(int argc, char **argv)
     }
 
     pc_config_init_once();
+    {
+        const char *e43 = getenv("RS_ORACLE_43");
+        if (e43 && atoi(e43) != 0) {
+            pc_config_mut()->widescreen = 0;
+        }
+    }
     rs_audit_init_env();
 
     if (pc_guestmem_init() != 0) {
@@ -723,17 +871,31 @@ int main(int argc, char **argv)
         }
     }
 #else
-    for (int s = 1; s <= run_seconds; s++) {
-        sleep(1);
-        if (s >= 3 && g_sp_gfx == prev_sp_gfx) stagnant_secs++;
-        prev_sp_gfx = g_sp_gfx;
-        fprintf(stderr,
-                "[rs_boot t=%ds] threads=%u/%u ovl=%d vi=%u(posts=%u) pi=%u si=%u sp_gfx=%u sp_aud=%u ai=%u\n",
-                s, pc_hle_threads_started(), pc_hle_threads_created(),
-                pc_loader_active_overlay(), g_vi_ticks, g_vi_posts,
-                g_pi_dmas, g_si_dmas, g_sp_gfx, g_sp_aud, g_ai_bufs);
-        if (capture_prefix && g_sp_gfx > 0 && (s % capture_every) == 0) {
-            pc_gfx_capture_png(capture_prefix, cap_seq++);
+    {
+        const char *em = getenv("RS_ORACLE_MAX_SECONDS");
+        if (em && em[0]) g_oracle_max_sec = atof(em);
+    }
+    int elapsed_ms = 0;
+    while (!g_oracle_stop && (g_oracle_max_sec > 0.0 || elapsed_ms < run_seconds * 1000)) {
+        if (g_oracle_png_pending) {
+            g_oracle_png_pending = 0;
+            if (g_sp_gfx > 0)
+                pc_gfx_capture_png(g_oracle_png_prefix, g_oracle_png_seq);
+        }
+        usleep(10000);
+        elapsed_ms += 10;
+        if ((elapsed_ms % 1000) == 0) {
+            int s = elapsed_ms / 1000;
+            if (s >= 3 && g_sp_gfx == prev_sp_gfx) stagnant_secs++;
+            prev_sp_gfx = g_sp_gfx;
+            fprintf(stderr,
+                    "[rs_boot t=%ds] threads=%u/%u ovl=%d vi=%u(posts=%u) pi=%u si=%u sp_gfx=%u sp_aud=%u ai=%u\n",
+                    s, pc_hle_threads_started(), pc_hle_threads_created(),
+                    pc_loader_active_overlay(), g_vi_ticks, g_vi_posts,
+                    g_pi_dmas, g_si_dmas, g_sp_gfx, g_sp_aud, g_ai_bufs);
+            if (capture_prefix && g_sp_gfx > 0 && (s % capture_every) == 0) {
+                pc_gfx_capture_png(capture_prefix, cap_seq++);
+            }
         }
     }
 #endif
