@@ -88,6 +88,7 @@ extern int32_t osSendMesg(void *mq, void *msg, int32_t flags);
 extern void __osViSwapContext(void);
 extern void *__osViGetCurrentContext(void);
 extern void pc_spdma_service_pending(void);
+extern void pc_spdma_service_pending_with_host(void *host_dram_ptr);
 extern void pc_spdma_flush_charge(void);
 extern int pc_spdma_exec_audio_task(uint32_t data_ptr, uint32_t data_size);
 extern unsigned pc_hle_threads_created(void);
@@ -145,7 +146,7 @@ int32_t __wrap___osSpRawStartDma(int32_t dir, uint32_t sp_addr, void *dram_addr,
 {
     int32_t r = __real___osSpRawStartDma(dir, sp_addr, dram_addr, len);
     if (r == 0)
-        pc_spdma_service_pending();
+        pc_spdma_service_pending_with_host(dram_addr);
     return r;
 }
 

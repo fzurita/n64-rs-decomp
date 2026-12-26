@@ -283,6 +283,30 @@ int pc_guestmem_init(void)
         pc_hle_reserve_low_stack_pool();
     }
 
+    /* Match Linux's .rodata mprotect above: N64 string literals live in writable
+     * RDRAM and some matched Factor 5 routines mutate placeholder strings in-place.
+     * Mark the host PE executable's .rdata section PAGE_READWRITE on Win64 too. */
+    {
+        uint8_t *base = (uint8_t *)GetModuleHandleA(NULL);
+        if (base) {
+            IMAGE_DOS_HEADER *dos = (IMAGE_DOS_HEADER *)base;
+            if (dos->e_magic == IMAGE_DOS_SIGNATURE) {
+                IMAGE_NT_HEADERS *nt = (IMAGE_NT_HEADERS *)(base + dos->e_lfanew);
+                if (nt->Signature == IMAGE_NT_SIGNATURE) {
+                    IMAGE_SECTION_HEADER *sec = IMAGE_FIRST_SECTION(nt);
+                    for (WORD i = 0; i < nt->FileHeader.NumberOfSections; i++) {
+                        if (memcmp(sec[i].Name, ".rdata", 6) == 0 && sec[i].Misc.VirtualSize > 0) {
+                            DWORD oldp = 0;
+                            VirtualProtect(base + sec[i].VirtualAddress,
+                                           sec[i].Misc.VirtualSize,
+                                           PAGE_READWRITE, &oldp);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     fprintf(stderr, "[pc_guestmem] mirror installed: KUSEG [0x40000000,0x48000000) "
                     "+ KSEG0/KSEG1 [0x80000000,0xC0000000) backed by 512 MiB mapping\n");
     return 0;

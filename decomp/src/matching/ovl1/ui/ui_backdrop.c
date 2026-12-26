@@ -681,6 +681,11 @@ TiledBackdrop *backdrop_load_tiled(char *name, u16 tileW, u16 tileH, u8 arg3) {
 static const char s_alpha_ext[] = "alpha";
 static const FadeMatDef s_mat_a4424 = {1, 0, 1.0f, 1.0f, 0, 0, 'P', '_', {'_', '_', '_', 0}};
 #ifdef PC_PORT
+/* On N64, .ovl1.rodata lives in writable RDRAM so mutating s_p_name[1] in
+ * Fade_CreateLayer succeeds. On PC (Win64/ELF), static const lives in
+ * read-only .rdata/.rodata and faults (0xC0000005); use writable .data
+ * (<4 GiB in PE/no-pie image) so F5_PTR_SET remains 32-bit safe. */
+static char s_pc_fade_tex_name[8] = "P____";
 static const FadeTexDef s_tex_a4424 = {0, {0}, 0, 0, 0, 1, 0, 4, {0, 0, 0, 0}};
 #else
 static const FadeTexDef s_tex_a4424 = {NULL, {0}, (u8 *)s_p_name, 0, 0, 1, 0, 4, {0, 0, 0, 0}};
@@ -698,7 +703,7 @@ FadeBackdrop *Fade_CreateLayer(s16 w, s16 h) {
     mat = s_mat_a4424;
     tex = s_tex_a4424;
 #ifdef PC_PORT
-    F5_PTR_SET(tex.namePtr, u8, (u8 *)s_p_name);
+    F5_PTR_SET(tex.namePtr, u8, (u8 *)s_pc_fade_tex_name);
 #endif
 
     bd = heap_alloc(0x38, 0);

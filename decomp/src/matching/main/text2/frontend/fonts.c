@@ -514,7 +514,11 @@ void Font_Load(void *pool, u16 font_id, u16 num_layers, u16 maxChars) {
     u32 i;
 
 #ifdef PC_PORT
-    F5_PTR_SET(tex.name, char, "___");
+    /* On N64, string literals live in writable RDRAM; on PC (Win64/ELF),
+     * "___" is in read-only .rdata/.rodata and faults when tex.name[0..2]
+     * is mutated below. Use writable .data (<4 GiB) for F5_PTR_SET safety. */
+    static char s_pc_font_tex_name[8] = "___";
+    F5_PTR_SET(tex.name, char, s_pc_font_tex_name);
 #endif
     f = F5_PTR_GET(g_Fonts[font_id], Font);
     build_char_map((u8)font_id);
