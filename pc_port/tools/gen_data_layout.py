@@ -325,8 +325,15 @@ def main() -> int:
 
     # Explicit known RS64 raw blobs & mixed structs (by symbol name -> (size, pattern_or_width))
     explicit_blobs = {
-        "msx_hw_ucode": (0xEA0, 1),          # RSP audio microcode text/data blob (raw BE bytes!)
-        "msx_hw_ucode_data": (0x1000, 1),    # RSP audio microcode data
+        "msx_hw_ucode": (0x20, 1),           # 6-insn MIPS dcache helper @ 0x80095030 (before snd_pitch_float_table @ 0x80095050)
+        "msx_hw_ucode_data": (0x230, 1),     # RSP audio microcode data @ 0x80095EA0..0x800960D0 (raw BE bytes!)
+        "snd_pitch_float_table": (0x200, 4),       # 128x f32 upward semitone pitch ratios @ 0x80095050
+        "snd_pitch_float_table_first": (0x200, 4), # 128x f32 downward semitone pitch ratios @ 0x80095250
+        "msx_hw_pitch_tab": (0x204, 4),            # 129x f32 volume attenuation curve @ 0x80095450
+        "audio_pan_gain_lookup_table": (0x0C, 4),  # 3x f32 pan gain curve (0.0, 0.7079, 1.0) @ 0x80095654
+        "last_rnd": (4, 4),                        # s32 MusyX RNG state @ 0x80095670
+        "sndSintab": (0x800, 2),                   # 1024x s16 MusyX sine lookup table @ 0x80095674
+        "msx_kf": (0x1A, 2),                       # 13x u16 MusyX key-fraction detune table @ 0x80095E80
         "vi_display_mode_tables": (80, pat_os_vi_mode()),
         "g_vi_boot_blank_mode_pal": (80, pat_os_vi_mode()),
         "g_vi_boot_blank_mode_mpal": (80, pat_os_vi_mode()),

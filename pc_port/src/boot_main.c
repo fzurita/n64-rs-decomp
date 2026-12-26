@@ -444,21 +444,27 @@ int32_t __wrap___osSiRawStartDma(int32_t dir, void *dram_ptr)
     return r;
 }
 
-/* 6. AI buffer submit hook (paced by poller at ~60 Hz, not synchronous spin) */
+/* 6. AI buffer submit hook (paced by poller at AI DAC sample rate) */
+static uint32_t g_ai_last_len = 0x300u;
 extern int32_t __real_osAiSetNextBuffer(void *, uint32_t);
 int32_t __wrap_osAiSetNextBuffer(void *buf, uint32_t len)
 {
     g_ai_bufs++;
+    /* Clear AI_STATUS busy bit before calling libultra's osAiSetNextBuffer so
+     * a stale busy bit set on thread park (pc_hle_thread.c) never rejects a
+     * legitimate ring slot submission (e.g. slot 1 at startup). */
+    REG32(AI_STATUS) = 0;
     int32_t r = __real_osAiSetNextBuffer(buf, len);
-#ifdef PC_PORT_INTERACTIVE
     if (r == 0 && buf && len > 0) {
+        g_ai_last_len = len;
+#ifdef PC_PORT_INTERACTIVE
         uint32_t va = (uint32_t)(uintptr_t)buf;
         uint32_t phys = va & 0x1FFFFFFFu;
         uint32_t dac = REG32(AI_DACRATE);
         uint32_t hz = (dac > 0u && dac < 8192u) ? (48681812u / (dac + 1u)) : 22050u;
         pc_interactive_audio_feed(phys, len, hz);
-    }
 #endif
+    }
     REG32(AI_STATUS) = 0;
     return r;
 }
@@ -498,9 +504,26 @@ static void rs_poller_step(void)
             }
         }
     }
-    /* Also post AI completion & advance OS timers (781250 counts/field @ 60Hz) */
+    /* Advance OS timers (781250 counts/field @ 60Hz) and pace OS_EVENT_AI
+     * completions to the real AI DAC sample rate (e.g. 22047 Hz / 192 frames
+     * = 114.83 Hz, ~1.91 buffers per 60 Hz VI tick). Posting only once per VI
+     * tick starves SDL3 by ~48% and runs MusyX music/SFX at half tempo. */
     pc_hle_timers_tick(781250ull);
-    post_os_event(OS_EVENT_AI);
+    {
+        static uint64_t s_ai_frame_accum = 0;
+        uint32_t dac = REG32(AI_DACRATE);
+        uint32_t hz = (dac > 0u && dac < 8192u) ? (48681812u / (dac + 1u)) : 22050u;
+        uint32_t buf_frames = (g_ai_last_len >= 4u) ? (g_ai_last_len / 4u) : 192u;
+        uint64_t step_ticks = (uint64_t)buf_frames * 60ull;
+        s_ai_frame_accum += (uint64_t)hz;
+        int posts = 0;
+        while (s_ai_frame_accum >= step_ticks && posts < 4) {
+            s_ai_frame_accum -= step_ticks;
+            REG32(AI_STATUS) = 0;
+            post_os_event(OS_EVENT_AI);
+            posts++;
+        }
+    }
     if (pc_hle_token_on_vi_field)
         pc_hle_token_on_vi_field();
     {
