@@ -95,7 +95,7 @@
 +};
 --- a/src/gbi/rt64_gbi_rogue.cpp
 +++ b/src/gbi/rt64_gbi_rogue.cpp
-@@ -0,0 +1,1063 @@
+@@ -0,0 +1,1099 @@
 +//
 +// RT64
 +//
@@ -947,6 +947,27 @@
 +            const uint8_t a = uint8_t(rgba);
 +            state->rdp->setPrimColor(0, 0, rgba);
 +
++            // gspF5Rogue 0xBD billboards render with cycle-1 blender 0xC4xxxxxx
++            // (CLR_FOG * A_FOG + CLR_IN * (1 - A_FOG)). gp[1].w0 carries the
++            // scene fog RGB (R<<24 | G<<16 | B<<8), and the RSP computes one
++            // scalar fog alpha from the billboard center vertex and issues
++            // G_SETFOGCOLOR(fogRGB | fogA). Without this, fogColor.a stays stuck
++            // at 0xFF from the pass-start G_SETFOGCOLOR, replacing every
++            // explosion and electrical billboard with solid fog color.
++            const uint32_t fogRGB = gp[1].w0 & 0xFFFFFF00u;
++            const uint32_t geom = state->rsp->geometryModeStack[state->rsp->geometryModeStackSize - 1];
++            uint32_t fogA = 0u;
++            if ((geom & G_FOG) != 0) {
++                const float zNdc = (vc.tfPos.z > 0.0f ? vc.tfPos.z : 0.0f) / vc.tfPos.w;
++                const float f = zNdc * state->rsp->fog.mul + state->rsp->fog.offset;
++                if (f >= 255.0f) {
++                    fogA = 255u;
++                } else if (f > 0.0f) {
++                    fogA = static_cast<uint32_t>(f);
++                }
++            }
++            state->rdp->setFogColor(fogRGB | fogA);
++
 +            const float halfW = float((sizeW >> 16) & 0xFFFFu) * 0.5f;
 +            const float halfH = float(sizeW & 0xFFFFu) * 0.5f;
 +            const float uvDiv = (state->rdp->otherMode.textPersp() != 0) ? 32.0f : 16.0f;
@@ -978,8 +999,23 @@
 +
 +            const float dx[4] = { -1.0f,  1.0f,  1.0f, -1.0f };
 +            const float dy[4] = { -1.0f, -1.0f,  1.0f,  1.0f };
-+            const float su[4] = {  0.0f,  texW,  texW,  0.0f };
-+            const float tv[4] = {  0.0f,  0.0f,  texH,  texH };
++            const uint32_t triFlags = w0 & 0x7u;
++            const float uL = (triFlags & 2u) ? texW : 0.0f;
++            const float uR = (triFlags & 2u) ? 0.0f : texW;
++            const float vT = (triFlags & 4u) ? texH : 0.0f;
++            const float vB = (triFlags & 4u) ? 0.0f : texH;
++            float su[4], tv[4];
++            if (triFlags & 1u) {
++                su[0] = uL; tv[0] = vB;
++                su[1] = uL; tv[1] = vT;
++                su[2] = uR; tv[2] = vT;
++                su[3] = uR; tv[3] = vB;
++            } else {
++                su[0] = uL; tv[0] = vT;
++                su[1] = uR; tv[1] = vT;
++                su[2] = uR; tv[2] = vB;
++                su[3] = uL; tv[3] = vB;
++            }
 +
 +            const uint16_t fogIdx = ensureFogIndex(state);
 +            const int workloadCursor = state->ext.workloadQueue->writeCursor;
