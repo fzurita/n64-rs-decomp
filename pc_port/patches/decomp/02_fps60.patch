@@ -215,6 +215,20 @@
      dl_frame_consume();
      F5_PTR_SET(dl_write_cursor_ptr, Gfx, F5_PTR_GET(dl_cursor_snapshot, Gfx));
      F5_PTR_SET(dl_write_cursor_ptr, Gfx, prof_draw(F5_PTR_GET(dl_write_cursor_ptr, Gfx), g_vi_callback_elapsed_ticks, rec_span_hi_b - 0x2E, 0xFF, 0xFF, 0xFF));
+@@ -1881,8 +2054,11 @@
+             frameStep = 0.0f;
+         } else {
+             f32 dt = (f32)(g_vi_retrace_timestamp - g_vi_prev_timestamp.prevRetraceTime) / (f32)g_os_clock_rate_box.clockRate;
+-            if ((vi_frame_record_table.defVal - vi_frame_record_table.limit) >= 2) {
+-                dt += (vi_time_ratio_sample() * 0.001f) * (f32)(vi_frame_record_table.defVal - vi_frame_record_table.limit);
++            /* [60fps] Use effective swap cadence (1 field @ 60 FPS, retail defVal @ 30 FPS)
++             * so 60 FPS gameplay predicts dt = 1/60s instead of 2/60s (2x physics speed). */
++            u8 effDefVal = (pc_physics_fps_mode() >= 60) ? 1U : vi_frame_record_table.defVal;
++            if ((effDefVal - vi_frame_record_table.limit) >= 2) {
++                dt += (vi_time_ratio_sample() * 0.001f) * (f32)(effDefVal - vi_frame_record_table.limit);
+             } else {
+                 dt += vi_time_ratio_sample() * 0.001f;
+             }
 @@ -3967,19 +4072,53 @@
  u8 hal_DrawNodeList(SceneNode *node, Mat34Flat *parent_mtx, Mat34Flat *parent_inv, ViewCtx *view) {
      Mat34Flat cur_mtx;

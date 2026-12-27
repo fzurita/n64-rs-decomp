@@ -158,6 +158,9 @@ static void set_emulation_speed(int nxt) {
     apply_fps_to_rt64();
     if (prev != nxt) {
         g_audio_flush_req.store(true);
+        std::fprintf(stderr, "[pc-interactive] speed %d -> %d (%s)\n",
+                     prev, nxt,
+                     nxt == 0 ? "TURBO" : nxt == 4 ? "4x" : nxt == 2 ? "2x" : "1x");
     }
 }
 
@@ -1289,7 +1292,7 @@ void draw_frame_overlay() {
             }
             if (ImGui::IsKeyPressed(ImGuiKey_F8, false)) {
                 const int cur = g_speed_mult.load();
-                const int nxt = (cur == 2) ? 1 : 2;
+                const int nxt = (cur != 1) ? 1 : 2;
                 set_emulation_speed(nxt);
                 std::fprintf(stderr, "[pc-interactive] fast-forward %s -> speed=%dx (F8)\n",
                              nxt == 2 ? "ON" : "OFF", nxt);

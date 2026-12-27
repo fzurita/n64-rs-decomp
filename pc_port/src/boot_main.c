@@ -102,7 +102,7 @@ extern void pc_rs_on_pi_dma_complete(uint32_t dev_addr, uint32_t dram_va, uint32
 extern void pc_hle_timers_tick(uint64_t delta_counts);
 
 /* Weak token-scheduler hooks from pc_hle_thread.c */
-extern void pc_hle_token_on_vi_field(void) __attribute__((weak));
+extern void pc_hle_token_on_vi_field(int driver_pass) __attribute__((weak));
 extern void pc_hle_token_note_io(void) __attribute__((weak));
 extern void pc_hle_token_set_poller_cb(void (*cb)(void)) __attribute__((weak));
 extern int pc_hle_token_enabled(void) __attribute__((weak));
@@ -550,7 +550,7 @@ static void rs_poller_vi_step(int post_ai_inline)
         }
     }
     if (pc_hle_token_on_vi_field)
-        pc_hle_token_on_vi_field();
+        pc_hle_token_on_vi_field(1);
     {
         /* [oracle] Inert RDRAM snapshot hook (RS_ORACLE_DUMP_DIR + RS_ORACLE_DUMP_SECONDS) */
         static int s_init = 0;

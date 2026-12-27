@@ -164,6 +164,11 @@ void osInitialize(void)
 {
     if (osMemSize == 0)
         osMemSize = 0x00800000u; /* 8 MiB Expansion Pak */
+    /* Match authentic libultra initialize.c:106 (`osClockRate = osClockRate * 3 / 4`):
+     * ROM .data initializes g_os_clock_rate_box (0x800300A4) to 62,500,000 Hz, and
+     * COP0 Count / osGetTime() runs at 46,875,000 Hz (3/4 of 62.5 MHz). */
+    if (REG32(0x800300A4u) == 62500000u)
+        REG32(0x800300A4u) = 46875000u;
     __osTimerServicesInit();
     __osViInit();
     /* Ensure SP starts halted */
@@ -194,6 +199,19 @@ uint64_t __osInsertTimer(void *t_in)
     uint64_t val = t->value;
     pthread_mutex_unlock(&s_timer_mtx);
     return val;
+}
+
+uint64_t osGetTime(void)
+{
+    pthread_mutex_lock(&s_timer_mtx);
+    uint32_t tmptime = (uint32_t)osGetCount();
+    uint32_t elapse = tmptime - __osBaseCounter;
+    /* Guard against cross-thread counter jitter; cap sub-field delta to <2 VI fields. */
+    if (elapse > 1562500u)
+        elapse = 0u;
+    uint64_t res = __osCurrentTime + (uint64_t)elapse;
+    pthread_mutex_unlock(&s_timer_mtx);
+    return res;
 }
 
 void pc_hle_timers_tick(uint64_t delta_counts)

@@ -243,6 +243,12 @@ fi
 if [ -f "$ROOT/patches/rt64_cam_interp.patch" ]; then
   patch -d "$DEST" -p1 --fuzz=0 < "$ROOT/patches/rt64_cam_interp.patch"
 fi
+# Apply the thread-safe Inspector SDL event queue patch (drains main-thread
+# SDL events safely on the ImGui frame thread so high-FPS Turbo mode never
+# races ImGui::GetIO().InputEventsQueue and drops menu clicks).
+if [ -f "$ROOT/patches/rt64_inspector_event_queue.patch" ]; then
+  patch -d "$DEST" -p1 --fuzz=0 < "$ROOT/patches/rt64_inspector_event_queue.patch"
+fi
 rm -f "$DEST/src/imgui/imgui_impl_sdl2_custom.cpp" \
       "$DEST/src/imgui/imgui_impl_sdl2_custom.h"
 

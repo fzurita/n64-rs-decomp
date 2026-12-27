@@ -221,6 +221,7 @@ if(PC_PORT_MATCHED_SOURCES)
     main/libultra/ul20i/xldtob.c
     main/libultra/ul20i/xprintf.c
     main/libultra/os/createmesgqueue.c
+    main/libultra/os/gettime.c
     main/libultra/ul20i/jammesg.c
     main/libultra/osRecvMesg.c
     main/libultra/osSendMesg.c
