@@ -71,7 +71,7 @@ extern u8 g_InFrontend;
 extern u16 g_screen_dim;
 extern u16 g_screen_height;
 
-s32 level_config_get_flag(u32 arg0);
+s32 level_config_get_flag(u32 flagId);
 
 extern GameInfoState g_GameInfo;
 
@@ -117,9 +117,9 @@ void level_config_apply_display(void) {
     }
 }
 
-s32 level_config_get_flag(u32 arg0) {
+s32 level_config_get_flag(u32 flagId) {
 
-    switch (arg0) {
+    switch (flagId) {
     case LEVELCFG_FLAG_LOW_SKY:
         if ((g_GameInfo.expansionPak == 0) && (g_InFrontend == 0)) {
             return k_level_configs[g_GameInfo.levelId].flags & 1;
@@ -209,16 +209,16 @@ f32 level_config_get_sky_y_div(void) {
     return k_level_configs[g_GameInfo.levelId].skyYDiv;
 }
 
-void level_config_get_sky_horizon_rgb(u8 *arg0) {
+void level_config_get_sky_horizon_rgb(u8 *outRgb) {
 
-    arg0[0] = k_level_configs[g_GameInfo.levelId].skyHorizonR;
-    arg0[1] = k_level_configs[g_GameInfo.levelId].skyHorizonG;
-    arg0[2] = k_level_configs[g_GameInfo.levelId].skyHorizonB;
+    outRgb[0] = k_level_configs[g_GameInfo.levelId].skyHorizonR;
+    outRgb[1] = k_level_configs[g_GameInfo.levelId].skyHorizonG;
+    outRgb[2] = k_level_configs[g_GameInfo.levelId].skyHorizonB;
 }
 
-void level_config_get_sky_zenith_rgba(LevelRgbaBytes *arg0) {
+void level_config_get_sky_zenith_rgba(LevelRgbaBytes *outRgba) {
 
-    *arg0 = k_level_configs[g_GameInfo.levelId].skyZenithRgba;
+    *outRgba = k_level_configs[g_GameInfo.levelId].skyZenithRgba;
 }
 
 s16 level_config_get_sky_skirt_height(void) {

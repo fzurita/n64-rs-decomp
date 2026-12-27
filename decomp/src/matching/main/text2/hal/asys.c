@@ -110,20 +110,20 @@ void asys_Sample(u32 handle, u32 track, f32 u) {
 }
 
 s32 asys_Init(void) {
-    s32 temp_v0;
-    s32 temp_v1;
-    s32 var_a0;
+    s32 idx;
+    s32 offset;
+    s32 i;
 
-    var_a0 = 0;
+    i = 0;
     do {
-        temp_v0 = var_a0 & 0xFFFF;
-        var_a0 += 1;
-        temp_v1 = temp_v0 * 0x14;
-        (*F5_PTR(s32, (u32)temp_v1 + 0x8012B560U)) = 0;
-        (*F5_PTR(s32, (u32)temp_v1 + 0x8012B564U)) = 0;
-        (*F5_PTR(s32, (u32)temp_v1 + 0x8012B568U)) = 0;
-        (*F5_PTR(s8, (u32)temp_v1 + 0x8012B570U)) = 0;
-    } while ((u32) (var_a0 & 0xFFFF) < 0x20U);
+        idx = i & 0xFFFF;
+        i += 1;
+        offset = idx * 0x14;
+        (*F5_PTR(s32, (u32)offset + 0x8012B560U)) = 0;
+        (*F5_PTR(s32, (u32)offset + 0x8012B564U)) = 0;
+        (*F5_PTR(s32, (u32)offset + 0x8012B568U)) = 0;
+        (*F5_PTR(s8, (u32)offset + 0x8012B570U)) = 0;
+    } while ((u32) (i & 0xFFFF) < 0x20U);
     return 1;
 }
 
@@ -156,21 +156,21 @@ u32 asys_Alloc(HalMatrix **targets, AsysData *data, u32 numTargets) {
     return handle;
 }
 
-void asys_FlattenNodes(void *arg0) {
-    s32 temp_v0;
-    void *temp_a0;
-    void *temp_a0_2;
+void asys_FlattenNodes(void *node) {
+    s32 flatSlot;
+    void *child;
+    void *next;
 
-    temp_v0 = g_asysFlatPtr_raw;
-    g_asysFlatPtr_raw = temp_v0 + 4;
-    (*F5_PTR(s32, temp_v0)) = (s32) F5_PTR_ADDR((unsigned char *)(arg0) + 0x1C);
-    temp_a0 = F5_PTR_LOAD((s8 *)(arg0) + (0xC), s32);
-    if (temp_a0 != NULL) {
-        asys_FlattenNodes(temp_a0);
+    flatSlot = g_asysFlatPtr_raw;
+    g_asysFlatPtr_raw = flatSlot + 4;
+    (*F5_PTR(s32, flatSlot)) = (s32) F5_PTR_ADDR((unsigned char *)(node) + 0x1C);
+    child = F5_PTR_LOAD((s8 *)(node) + (0xC), s32);
+    if (child != NULL) {
+        asys_FlattenNodes(child);
     }
-    temp_a0_2 = F5_PTR_LOAD(arg0, s32);
-    if (temp_a0_2 != NULL) {
-        asys_FlattenNodes(temp_a0_2);
+    next = F5_PTR_LOAD(node, s32);
+    if (next != NULL) {
+        asys_FlattenNodes(next);
     }
 }
 

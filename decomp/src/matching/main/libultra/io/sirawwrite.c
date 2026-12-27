@@ -16,13 +16,13 @@ extern void __assert();
 extern s32 __osSiDeviceBusy();
 extern s32 k_sirawwrite_assert_expr;
 extern s32 k_sirawwrite_assert_file;
-s32 __osSiRawWriteIo(s32 arg0, s32 arg1) {
-    if (arg0 & 3) {
+s32 __osSiRawWriteIo(s32 devAddr, s32 data) {
+    if (devAddr & 3) {
         __assert(&k_sirawwrite_assert_expr, &k_sirawwrite_assert_file, 0x34);
     }
     if (__osSiDeviceBusy() != 0) {
         return -1;
     }
-    (*(s32 *)((arg0 | 0xA0000000))) = arg1;
+    (*(s32 *)((devAddr | 0xA0000000))) = data;
     return 0;
 }

@@ -191,7 +191,7 @@ void craft_thruster_glow_update(CraftVars *cv, f32 dt) {
 
     HalQuat rot;
     HalVec3 off[4];
-    HalVec3 tmp;
+    HalVec3 vec;
     TrailGlowTuning *k;
     f32 base;
     f32 target;
@@ -241,78 +241,78 @@ void craft_thruster_glow_update(CraftVars *cv, f32 dt) {
             off[v].z = (f32)(g_TrailGlowState.rest[q][v].z - c->z) * target;
         }
         angle = three_component_dot_product(&g_TrailWorldUp, &cv->up) * 90.0f;
-        hal_VecCross(&tmp, &off[0], &off[1]);
-        drive_trig_pair_step(&rot, &tmp, angle);
+        hal_VecCross(&vec, &off[0], &off[1]);
+        drive_trig_pair_step(&rot, &vec, angle);
         for (v = 0; v < 4; v++) {
-            quat_rotate_vector(&rot, &off[v], &tmp);
+            quat_rotate_vector(&rot, &off[v], &vec);
 #ifdef PC_PORT
             /* On N64 MIPS, trunc.w.s converts negative floats to signed 32-bit
-             * before truncating to 16 bits; avoid C UB from (u32)tmp on x86-64. */
-            F5_PTR_GET(g_TrailGlowState.verts[q][v], TrailGlowVert)->x = c->x + (s16)(s32)tmp.x;
-            F5_PTR_GET(g_TrailGlowState.verts[q][v], TrailGlowVert)->y = c->y + (s16)(s32)tmp.y;
-            F5_PTR_GET(g_TrailGlowState.verts[q][v], TrailGlowVert)->z = c->z + (s16)(s32)tmp.z;
+             * before truncating to 16 bits; avoid C UB from (u32)vec on x86-64. */
+            F5_PTR_GET(g_TrailGlowState.verts[q][v], TrailGlowVert)->x = c->x + (s16)(s32)vec.x;
+            F5_PTR_GET(g_TrailGlowState.verts[q][v], TrailGlowVert)->y = c->y + (s16)(s32)vec.y;
+            F5_PTR_GET(g_TrailGlowState.verts[q][v], TrailGlowVert)->z = c->z + (s16)(s32)vec.z;
 #else
-            F5_PTR_GET(g_TrailGlowState.verts[q][v], TrailGlowVert)->x = c->x + (u16)(u32)tmp.x;
-            F5_PTR_GET(g_TrailGlowState.verts[q][v], TrailGlowVert)->y = c->y + (u16)(u32)tmp.y;
-            F5_PTR_GET(g_TrailGlowState.verts[q][v], TrailGlowVert)->z = c->z + (u16)(u32)tmp.z;
+            F5_PTR_GET(g_TrailGlowState.verts[q][v], TrailGlowVert)->x = c->x + (u16)(u32)vec.x;
+            F5_PTR_GET(g_TrailGlowState.verts[q][v], TrailGlowVert)->y = c->y + (u16)(u32)vec.y;
+            F5_PTR_GET(g_TrailGlowState.verts[q][v], TrailGlowVert)->z = c->z + (u16)(u32)vec.z;
 #endif
         }
     }
     g_TrailGlowState.prevSpeed = cv->speed;
 }
 
-void craft_contrail_stop_all(u8 arg0) {
+void craft_contrail_stop_all(u8 player) {
     u8 i, j;
-    g_CraftTrails[arg0].state = 0;
+    g_CraftTrails[player].state = 0;
     for (i = 0; i < 2; i++) {
-        for (j = 0; j < F5_PTR_GET(g_CraftTrails[arg0].params, TrailParams)->count; j++) {
-            if (F5_PTR_GET(g_CraftTrails[arg0].loc[i], u16)[j] != 0xFFFF) {
-                actor_destroy(F5_PTR_GET(g_CraftTrails[arg0].loc[i], u16)[j]);
-                F5_PTR_GET(g_CraftTrails[arg0].loc[i], u16)[j] = 0xFFFF;
+        for (j = 0; j < F5_PTR_GET(g_CraftTrails[player].params, TrailParams)->count; j++) {
+            if (F5_PTR_GET(g_CraftTrails[player].loc[i], u16)[j] != 0xFFFF) {
+                actor_destroy(F5_PTR_GET(g_CraftTrails[player].loc[i], u16)[j]);
+                F5_PTR_GET(g_CraftTrails[player].loc[i], u16)[j] = 0xFFFF;
             }
         }
     }
 }
 
-void craft_contrail_disable(u8 arg0) {
+void craft_contrail_disable(u8 player) {
     u8 i;
     u8 j;
 
-    g_CraftTrails[arg0].state = 2;
+    g_CraftTrails[player].state = 2;
     for (i = 0; i < 2; i++) {
-        for (j = 0; j < F5_PTR_GET(g_CraftTrails[arg0].params, TrailParams)->count; j++) {
-            if (F5_PTR_GET(g_CraftTrails[arg0].loc[i], u16)[j] != 0xFFFF) {
-                actor_destroy(F5_PTR_GET(g_CraftTrails[arg0].loc[i], u16)[j]);
-                F5_PTR_GET(g_CraftTrails[arg0].loc[i], u16)[j] = 0xFFFF;
+        for (j = 0; j < F5_PTR_GET(g_CraftTrails[player].params, TrailParams)->count; j++) {
+            if (F5_PTR_GET(g_CraftTrails[player].loc[i], u16)[j] != 0xFFFF) {
+                actor_destroy(F5_PTR_GET(g_CraftTrails[player].loc[i], u16)[j]);
+                F5_PTR_GET(g_CraftTrails[player].loc[i], u16)[j] = 0xFFFF;
             }
         }
     }
 }
 
-void Trails_Create(CraftVars *arg0, u8 arg1, TrailParams *arg2) {
-    F5_PTR_SET(g_CraftTrails[arg1].params, TrailParams, arg2);
-    F5_PTR_SET(g_CraftTrails[arg1].cv, CraftVars, arg0);
-    if (arg2->count != 0) {
+void Trails_Create(CraftVars *cv, u8 player, TrailParams *params) {
+    F5_PTR_SET(g_CraftTrails[player].params, TrailParams, params);
+    F5_PTR_SET(g_CraftTrails[player].cv, CraftVars, cv);
+    if (params->count != 0) {
         u8 i, j;
-        F5_PTR_SET(g_CraftTrails[arg1].loc[0], u16, heap_alloc(arg2->count * 2, 0));
-        F5_PTR_SET(g_CraftTrails[arg1].loc[1], u16, heap_alloc(arg2->count * 2, 0));
+        F5_PTR_SET(g_CraftTrails[player].loc[0], u16, heap_alloc(params->count * 2, 0));
+        F5_PTR_SET(g_CraftTrails[player].loc[1], u16, heap_alloc(params->count * 2, 0));
         for (i = 0; i < 2; i++) {
-            for (j = 0; j < F5_PTR_GET(g_CraftTrails[arg1].params, TrailParams)->count; j++) {
-                F5_PTR_GET(g_CraftTrails[arg1].loc[i], u16)[j] = 0xFFFF;
+            for (j = 0; j < F5_PTR_GET(g_CraftTrails[player].params, TrailParams)->count; j++) {
+                F5_PTR_GET(g_CraftTrails[player].loc[i], u16)[j] = 0xFFFF;
             }
         }
-        craft_contrail_stop_all(arg1);
-        g_CraftTrails[arg1].state = 0;
-        g_CraftTrails[arg1].boostOn = 0;
-        g_CraftTrails[arg1].sfoilSet = 0;
-        g_CraftTrails[arg1].sfoil = 0;
-        g_TrailGlowState.prevSpeed = F5_PTR_GET(g_CraftTrails[arg1].cv, CraftVars)->speed;
+        craft_contrail_stop_all(player);
+        g_CraftTrails[player].state = 0;
+        g_CraftTrails[player].boostOn = 0;
+        g_CraftTrails[player].sfoilSet = 0;
+        g_CraftTrails[player].sfoil = 0;
+        g_TrailGlowState.prevSpeed = F5_PTR_GET(g_CraftTrails[player].cv, CraftVars)->speed;
         g_TrailGlowState.glowScale = 1.0f;
     }
-    Trails_SetupGlow(arg0);
+    Trails_SetupGlow(cv);
 }
 
-void craft_contrail_update(u8 arg0, f32 arg1) {
+void craft_contrail_update(u8 player, f32 dt) {
     u8 enabled;
     TrailSet *t;
     u8 i;
@@ -322,7 +322,7 @@ void craft_contrail_update(u8 arg0, f32 arg1) {
     } else {
         enabled = 1;
     }
-    t = &g_CraftTrails[arg0];
+    t = &g_CraftTrails[player];
     if (F5_PTR_GET(t->params, TrailParams)->count != 0) {
         switch (t->state) {
         case CONTRAIL_IDLE:
@@ -342,7 +342,7 @@ void craft_contrail_update(u8 arg0, f32 arg1) {
             break;
         case CONTRAIL_ACTIVE:
             if (t->sfoilTime != 0.0f) {
-                t->sfoilTime -= arg1;
+                t->sfoilTime -= dt;
                 if (t->sfoilTime <= 0.0f) {
                     t->sfoilSet = 0;
                     goto kill;
@@ -406,36 +406,36 @@ void craft_contrail_update(u8 arg0, f32 arg1) {
             }
         }
     }
-    craft_thruster_glow_update(F5_PTR_GET(t->cv, CraftVars), arg1);
+    craft_thruster_glow_update(F5_PTR_GET(t->cv, CraftVars), dt);
 }
 
-void craft_contrail_free(s32 arg0) {
-    if (F5_PTR_GET(g_CraftTrails[(u8)arg0].params, TrailParams)->count != 0) {
-        craft_contrail_stop_all(arg0);
-        heap_free(F5_PTR_GET(g_CraftTrails[(u8)arg0].loc[0], u16));
-        heap_free(F5_PTR_GET(g_CraftTrails[(u8)arg0].loc[1], u16));
+void craft_contrail_free(s32 player) {
+    if (F5_PTR_GET(g_CraftTrails[(u8)player].params, TrailParams)->count != 0) {
+        craft_contrail_stop_all(player);
+        heap_free(F5_PTR_GET(g_CraftTrails[(u8)player].loc[0], u16));
+        heap_free(F5_PTR_GET(g_CraftTrails[(u8)player].loc[1], u16));
     }
 }
 
-void craft_contrail_reset(u8 arg0) {
-    craft_contrail_stop_all(arg0);
-    g_CraftTrails[arg0].state = 0;
-    g_CraftTrails[arg0].boostOn = 0;
-    g_CraftTrails[arg0].sfoilSet = 0;
-    g_CraftTrails[arg0].sfoil = 0;
-    g_TrailGlowState.prevSpeed = F5_PTR_GET(g_CraftTrails[arg0].cv, CraftVars)->speed;
+void craft_contrail_reset(u8 player) {
+    craft_contrail_stop_all(player);
+    g_CraftTrails[player].state = 0;
+    g_CraftTrails[player].boostOn = 0;
+    g_CraftTrails[player].sfoilSet = 0;
+    g_CraftTrails[player].sfoil = 0;
+    g_TrailGlowState.prevSpeed = F5_PTR_GET(g_CraftTrails[player].cv, CraftVars)->speed;
     g_TrailGlowState.glowScale = 1.0f;
 }
 
-void craft_contrail_set_trigger(s32 arg0, s8 arg1, f32 arg2) {
-    g_CraftTrails[(u8)arg0].sfoilSet = arg1;
-    g_CraftTrails[(u8)arg0].sfoilTime = arg2;
+void craft_contrail_set_trigger(s32 player, s8 trigger, f32 duration) {
+    g_CraftTrails[(u8)player].sfoilSet = trigger;
+    g_CraftTrails[(u8)player].sfoilTime = duration;
 }
 
-u8 craft_contrail_get_prev_trigger(s32 arg0) {
-    return g_CraftTrails[(u8)arg0].sfoil;
+u8 craft_contrail_get_prev_trigger(s32 player) {
+    return g_CraftTrails[(u8)player].sfoil;
 }
 
-f32 craft_contrail_get_timer(s32 arg0) {
-    return g_CraftTrails[(u8)arg0].sfoilTime;
+f32 craft_contrail_get_timer(s32 player) {
+    return g_CraftTrails[(u8)player].sfoilTime;
 }

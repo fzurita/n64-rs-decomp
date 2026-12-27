@@ -1692,7 +1692,7 @@ void hud_craft_pause_render(HudMenuDrawArgs *args, HudMenuState *h) {
     u8 buf[80];
     ObjFrame f;
     Vec3f v;
-    s32 tmp = 0;
+    s32 scratch = 0;
     s32 maxCol = 0x1B;
     s32 sel;
     s32 maxW;
@@ -1792,10 +1792,10 @@ void hud_craft_pause_render(HudMenuDrawArgs *args, HudMenuState *h) {
                     if (col > maxCol) {
                         for (col = j; col > 0; col--) {
                             if (buf[col] == ' ') {
-                                for (tmp = col; buf[tmp] != 0; tmp++) {
+                                for (scratch = col; buf[scratch] != 0; scratch++) {
                                 }
-                                for (; tmp > col; tmp--) {
-                                    buf[tmp + 3] = buf[tmp];
+                                for (; scratch > col; scratch--) {
+                                    buf[scratch + 3] = buf[scratch];
                                 }
                                 buf[col++] = '\n';
                                 buf[col++] = ' ';
@@ -1835,26 +1835,26 @@ void hud_craft_pause_render(HudMenuDrawArgs *args, HudMenuState *h) {
             continue;
         } else if (it->flags & 0xE) {
             if (it->flags & 4) {
-                tmp = g_GameInfo.ctrlFlags[h->player] & (1 << it->arg);
+                scratch = g_GameInfo.ctrlFlags[h->player] & (1 << it->arg);
             } else if (it->flags & 8) {
-                tmp = g_GameInfo.optFlags & (1 << it->arg);
+                scratch = g_GameInfo.optFlags & (1 << it->arg);
             } else if (it->flags & 2) {
-                tmp = g_LoopFlags & (1 << it->arg);
+                scratch = g_LoopFlags & (1 << it->arg);
             } else {
-                tmp = 1;
+                scratch = 1;
             }
             if (it->flags & 0x100) {
-                tmp = (tmp == 0);
+                scratch = (scratch == 0);
             }
             if ((it->flags & 8) && it->arg == 4 && g_GameInfo.vol[2] == 0) {
-                tmp = 0;
+                scratch = 0;
             }
             sprintf(buf, "%s  A", string_table_get(it->text));
             Font_Layout(g_subtitleWindow, s, 0x50, buf, 0, 0);
             if (maxW < F5_PTR_GET(s->positions, Pos2s)[s->cols - 1][0] + valW) {
                 maxW = F5_PTR_GET(s->positions, Pos2s)[s->cols - 1][0] + valW;
             }
-            sprintf(buf, "%s\n%sAAA", string_table_get(it->text), string_table_get(tmp != 0 ? 0x2C : 0x2D));
+            sprintf(buf, "%s\n%sAAA", string_table_get(it->text), string_table_get(scratch != 0 ? 0x2C : 0x2D));
             Font_Layout(g_subtitleWindow, s, 0x50, buf, 0, 0);
             s->y = (f32)y;
             s->cols -= 2;
@@ -1871,14 +1871,14 @@ void hud_craft_pause_render(HudMenuDrawArgs *args, HudMenuState *h) {
             F5_PTR_GET(s->tiles, u16)[0] = h->wipeTex[0];
             if (it->arg == 0) {
                 if (it->text == 0) {
-                    tmp = g_GameInfo.vol[0];
+                    scratch = g_GameInfo.vol[0];
                 } else if (it->text == 1) {
-                    tmp = g_GameInfo.vol[1];
+                    scratch = g_GameInfo.vol[1];
                 } else {
-                    tmp = g_GameInfo.vol[2];
+                    scratch = g_GameInfo.vol[2];
                 }
                 s->rgba[3] = 0xFF;
-                s->scaleX = ((f32)barW / 16.0f) / 127.0f * (f32)tmp;
+                s->scaleX = ((f32)barW / 16.0f) / 127.0f * (f32)scratch;
                 if (s->scaleX < 0.01f) {
                     s->scaleX = 1.0f;
                     s->rgba[3] = 0;
@@ -1920,11 +1920,11 @@ void hud_craft_pause_render(HudMenuDrawArgs *args, HudMenuState *h) {
     }
     if (goalEnd > 0) {
         y -= goalEnd;
-        tmp = (F5_PTR_GET(args->view, HudMenuView)->height / 2 - goalEnd) / 2 + F5_PTR_GET(args->view, HudMenuView)->height / 10;
-        if (tmp < 0x10) {
-            tmp = 0x10;
+        scratch = (F5_PTR_GET(args->view, HudMenuView)->height / 2 - goalEnd) / 2 + F5_PTR_GET(args->view, HudMenuView)->height / 10;
+        if (scratch < 0x10) {
+            scratch = 0x10;
         }
-        tmp -= F5_PTR_GET(args->view, HudMenuView)->height / 2;
+        scratch -= F5_PTR_GET(args->view, HudMenuView)->height / 2;
     }
 
     it = Hud_MenuItems(h->menuId);
@@ -1955,14 +1955,14 @@ void hud_craft_pause_render(HudMenuDrawArgs *args, HudMenuState *h) {
             }
             F5_PTR_GET(s->tiles, u16)[j - 2] = F5_PTR_GET(s->tiles, u16)[j - 1] = F5_PTR_GET(s->tiles, u16)[j] = 0xFFFF;
             s->x = (f32)(-barW / 2 - F5_PTR_GET(s->positions, Pos2s)[j - 1][0]);
-            tmp = F5_PTR_GET(s->positions, Pos2s)[j - 1][0] + barW;
+            scratch = F5_PTR_GET(s->positions, Pos2s)[j - 1][0] + barW;
             for (; j < s->cols; j++) {
-                F5_PTR_GET(s->positions, Pos2s)[j][0] += tmp;
+                F5_PTR_GET(s->positions, Pos2s)[j][0] += scratch;
                 F5_PTR_GET(s->positions, Pos2s)[j][1] = F5_PTR_GET(s->positions, Pos2s)[0][1];
             }
         }
         if (goalEnd > 0 && s->y < (f32)goalEnd) {
-            s->y = (f32)tmp + s->y;
+            s->y = (f32)scratch + s->y;
         } else if (goalEnd > 0) {
             s->y = (f32)((F5_PTR_GET(args->view, HudMenuView)->height / 2 - y) / 2 - goalEnd) + s->y;
         } else {

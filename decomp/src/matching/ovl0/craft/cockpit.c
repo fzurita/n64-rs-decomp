@@ -662,10 +662,10 @@ void Craft_SteerInBounds(CraftSteerState *craft, f32 dt) {
 
     dot = three_component_dot_product(&v1, &v2);
     {
-        f32 tmp = math_scalar_util(dot) * 57.295780181884766f;
+        f32 deg = math_scalar_util(dot) * 57.295780181884766f;
         do {
             do {
-                ang = fabsf(tmp);
+                ang = fabsf(deg);
             } while (0);
         } while (0);
     }
@@ -1044,15 +1044,15 @@ flying_alt:
                 cv->groundNormalValid = 1;
             }
             {
-                f32 tmp;
+                f32 fwdZ;
                 oldFwd.x = __sinf(*yaw * -0.01745329238474369f);
                 oldFwd.y = 0.0f;
                 oldFwd.z = __cosf(*yaw * -0.01745329238474369f);
                 gp[0] = -math_scalar_util(three_component_dot_product(&cv->groundNormal[0], &oldFwd)) * 57.2957763671875f;
                 gp[1] = -math_scalar_util(three_component_dot_product(&cv->groundNormal[1], &oldFwd)) * 57.2957763671875f;
-                tmp = oldFwd.z;
+                fwdZ = oldFwd.z;
                 oldFwd.z = -oldFwd.x;
-                oldFwd.x = tmp;
+                oldFwd.x = fwdZ;
                 gr[0] = -math_scalar_util(three_component_dot_product(&cv->groundNormal[0], &oldFwd)) * 57.2957763671875f;
                 gr[1] = -math_scalar_util(three_component_dot_product(&cv->groundNormal[1], &oldFwd)) * 57.2957763671875f;
                 gp[0] = gp[0] * 0.6f + gp[1] * 0.4f;

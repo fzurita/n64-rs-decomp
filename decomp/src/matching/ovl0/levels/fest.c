@@ -39,7 +39,7 @@ extern void Script_PlayJingle(s32);
 extern void Script_QueueBoxSong(const char *, s32);
 extern s32 Script_SetByte7041c0(s32, u8);
 extern void Script_SetByte7041de(s32);
-void Mission_Fest_UpdateMusic(f32 arg0);
+void Mission_Fest_UpdateMusic(f32 dt);
 void Mission_Fest_OnConvoyAlert(void);
 void Mission_Fest_OnAtptSquadCleared(void);
 void Mission_Fest_OnFacilityAlert(void);
@@ -74,7 +74,7 @@ s32 Mission_Fest_Init(void) {
     return 0;
 }
 
-s32 Mission_Fest_Update(f32 arg0) {
+s32 Mission_Fest_Update(f32 dt) {
     if (Script_GetCounter(0x56) >= 3) {
         Script_FailMission();
         Script_SayDelayed(0x16B, 1.0f);
@@ -213,11 +213,11 @@ s32 Mission_Fest_Update(f32 arg0) {
             return 0;
         }
     }
-    Mission_Fest_UpdateMusic(arg0);
+    Mission_Fest_UpdateMusic(dt);
     return 0;
 }
 
-void Mission_Fest_UpdateMusic(f32 arg0) {
+void Mission_Fest_UpdateMusic(f32 dt) {
     if (g_fest_music_phase1_done == 0 && Script_GetFlag(1) == 1) {
         if (Script_GetFlag(0x64) == 0 || Script_GetFlag(0x7D) == 1) {
             g_fest_music_base_track = 0;
@@ -246,7 +246,7 @@ void Mission_Fest_UpdateMusic(f32 arg0) {
             return;
         }
         if (g_fest_music_cur_track == 2) {
-            g_fest_music_combat_timer -= arg0;
+            g_fest_music_combat_timer -= dt;
             if (g_fest_music_combat_timer <= 0.0f) {
                 g_fest_music_cur_track = g_fest_music_base_track;
                 Script_QueueBoxSong("MUSICRNG_LevelSettings", g_fest_music_base_track);
@@ -277,9 +277,9 @@ s32 Mission_Fest_Start(void) {
 }
 
 s32 Mission_Fest_End(void) {
-    s32 temp_s0;
+    s32 atptLost;
 
-    temp_s0 = Script_GetCounter(0x56);
-    Script_SetByte7041de(7 - (temp_s0 + Script_GetCounter(0x58)));
+    atptLost = Script_GetCounter(0x56);
+    Script_SetByte7041de(7 - (atptLost + Script_GetCounter(0x58)));
     return 0;
 }

@@ -87,10 +87,10 @@ s32 Mission_Bonus2_Start(void) {
 }
 
 s32 Mission_Bonus2_End(void) {
-    s32 temp_s0;
+    s32 counter;
 
-    temp_s0 = Script_GetCounter(0x80);
-    Script_SetByte7041de(-(temp_s0 + Script_GetCounter(0x80)));
+    counter = Script_GetCounter(0x80);
+    Script_SetByte7041de(-(counter + Script_GetCounter(0x80)));
     return 0;
 }
 

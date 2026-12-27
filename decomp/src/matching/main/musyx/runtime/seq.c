@@ -686,7 +686,7 @@ u8 seqHandleTracks(void) {
   s32 i;
   u8 rewind = 1;
   u8 active = 0;
-  u32 tmp;
+  u32 accum;
 
   for (i = 0; i < 64; ++i) {
     if (F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->track[i].addr != (F5Ptr32)0) {
@@ -703,8 +703,8 @@ u8 seqHandleTracks(void) {
             F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->track[i].addr = (F5Ptr32)0;
             goto next_track;
           }
-          tmp = te->u.loopEntry;
-          F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->track[i].addr = (F5Ptr32)F5_PTR_ADDR(&F5_PTR(TENTRY_N64, F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->track[i].base_u.base_h)[tmp]);
+          accum = te->u.loopEntry;
+          F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->track[i].addr = (F5Ptr32)F5_PTR_ADDR(&F5_PTR(TENTRY_N64, F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->track[i].base_u.base_h)[accum]);
           F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->track[i].high = F5_PTR(ARR_N64, *(F5Ptr32B *)&F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->arrbase)->loopPoint;
           F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->track[i].low = 0;
           if (rewind != 0) {
@@ -753,10 +753,10 @@ u8 seqHandleTracks(void) {
         }
         }
       }
-      tmp = F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->track[i].low + F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->tickDeltaLow;
-      F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->track[i].low = tmp & 0xFFFF;
-      tmp >>= 16;
-      F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->track[i].high += tmp + F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->tickDeltaHigh;
+      accum = F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->track[i].low + F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->tickDeltaLow;
+      F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->track[i].low = accum & 0xFFFF;
+      accum >>= 16;
+      F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->track[i].high += accum + F5_PTR(SEQ_INST_N64, unseeded_ptr_cell)->tickDeltaHigh;
     }
 next_track:;
   }
@@ -3125,34 +3125,34 @@ void seqInit(void) {
   chan_claim_count_w = 0;
 }
 
-void sndSeqStop(s32 arg0) {
+void sndSeqStop(s32 seqId) {
     if (g_musyx_snd_active != 0) {
         hwDisableIrq();
-        seqStop(arg0);
+        seqStop(seqId);
         hwEnableIrq();
     }
 }
 
-void sndSeqPause(s32 arg0) {
+void sndSeqPause(s32 seqId) {
     if (g_musyx_snd_active != 0) {
         hwDisableIrq();
-        seqPause(arg0);
+        seqPause(seqId);
         hwEnableIrq();
     }
 }
 
-void sndSeqContinue(s32 arg0) {
+void sndSeqContinue(s32 seqId) {
     if (g_musyx_snd_active != 0) {
         hwDisableIrq();
-        seqContinue(arg0);
+        seqContinue(seqId);
         hwEnableIrq();
     }
 }
 
-void sndSeqMute(s32 arg0, s32 arg1, s32 arg2) {
+void sndSeqMute(s32 seqId, s32 mask1, s32 mask2) {
     if (g_musyx_snd_active != 0) {
         hwDisableIrq();
-        seqMute(arg0, arg1, arg2);
+        seqMute(seqId, mask1, mask2);
         hwEnableIrq();
     }
 }
@@ -4880,10 +4880,10 @@ void sndSeqAssignVolGroup2Track(u32 seqId, u8 track, u8 vGroup) {
   }
 }
 
-void sndSeqCrossFade(SND_CROSSFADE *arg0, u32 *arg1) {
+void sndSeqCrossFade(SND_CROSSFADE *cf, u32 *newSeqId) {
     if (g_musyx_snd_active != 0) {
         hwDisableIrq();
-        seqCrossFade(arg0, arg1, 0);
+        seqCrossFade(cf, newSeqId, 0);
         hwEnableIrq();
     }
 }
@@ -4924,18 +4924,18 @@ s32 sndSeqCrossFadeDone(u32 *new_seq_id_ptr)
 }
 
 void seqKillAllInstances(void) {
-    s32 *var_s0;
-    s32 temp_a0;
-    u32 var_s1;
+    s32 *seqIdPtr;
+    s32 seqId;
+    u32 idx;
 
-    var_s1 = 0;
-    var_s0 = &msx_seq_instances_head;
+    idx = 0;
+    seqIdPtr = &msx_seq_instances_head;
     do {
-        temp_a0 = *var_s0;
-        var_s0 += 0x3FE;
-        var_s1 += 1;
-        seqStop(temp_a0);
-    } while (var_s1 < 8U);
+        seqId = *seqIdPtr;
+        seqIdPtr += 0x3FE;
+        idx += 1;
+        seqStop(seqId);
+    } while (idx < 8U);
 }
 
 #pragma pack(2)

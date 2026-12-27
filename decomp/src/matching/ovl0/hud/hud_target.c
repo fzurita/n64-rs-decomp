@@ -379,17 +379,17 @@ u16 hud_target_raycast(TargetAimRay *body, u16 curTarget, Vec3 *outPos, Secondar
     return best;
 }
 
-s32 hud_target_weapon_raycast(Vec3 *arg0, ObjBody *arg1, void *arg2) {
+s32 hud_target_weapon_raycast(Vec3 *outHitPos, ObjBody *body, void *inst) {
     HitInfo hit;
     Vec3 p0, p1, vel, dir;
     Mat34 mat;
     ObjBody launch;
     f32 t;
-    hob_inst_get_hardpoint(arg2, "a", 0, &launch, &mat, 0);
+    hob_inst_get_hardpoint(inst, "a", 0, &launch, &mat, 0);
     p0 = launch.pos;
-    vel.x = arg1->fwd.x * 4.0f + arg1->vel.x;
-    vel.y = arg1->fwd.y * 4.0f + arg1->vel.y + 2.0f;
-    vel.z = arg1->fwd.z * 4.0f + arg1->vel.z;
+    vel.x = body->fwd.x * 4.0f + body->vel.x;
+    vel.y = body->fwd.y * 4.0f + body->vel.y + 2.0f;
+    vel.z = body->fwd.z * 4.0f + body->vel.z;
     for (t = 0.0f; t < 5.0f; t += 0.1f) {
         p1.x = p0.x + vel.x * 0.1f;
         p1.y = p0.y + vel.y * 0.1f;
@@ -399,7 +399,7 @@ s32 hud_target_weapon_raycast(Vec3 *arg0, ObjBody *arg1, void *arg2) {
         dir.y = p1.y - p0.y;
         dir.z = p1.z - p0.z;
         if (World_LineOfSight(&p0, &dir, &g_HeightCache, &hit) != 0) {
-            *arg0 = hit.hit;
+            *outHitPos = hit.hit;
             return 1;
         }
         p0 = p1;
@@ -835,7 +835,7 @@ static inline void Hud_SetColor(u8 *rgba, u8 gauge, u8 on, u8 armed, u8 bomb, f3
 void hud_target_reticle_update(u8 slot, DrawMsgArgs *drawArgs, ObjFrame *frame) {
     Vec3 pt[2];
     Vec3 padVec;
-    Vec3 tmp;
+    Vec3 workVec;
     SecondarySlot *s;
     f32 sx;
     f32 sy;
@@ -856,27 +856,27 @@ void hud_target_reticle_update(u8 slot, DrawMsgArgs *drawArgs, ObjFrame *frame) 
 
     if (s->cheat100 || ((s->type == 3 || s->type == 8) && s->state != 0)) {
         if (Player_GetCraftType(0) == 4) {
-            tmp.x = frame->up.x * 0.35f;
-            tmp.y = frame->up.y * 0.35f;
-            tmp.z = frame->up.z * 0.35f;
+            workVec.x = frame->up.x * 0.35f;
+            workVec.y = frame->up.y * 0.35f;
+            workVec.z = frame->up.z * 0.35f;
         } else if (Player_GetCraftType(0) == 7) {
-            tmp.x = frame->up.x * 0.7f;
-            tmp.y = frame->up.y * 0.7f;
-            tmp.z = frame->up.z * 0.7f;
+            workVec.x = frame->up.x * 0.7f;
+            workVec.y = frame->up.y * 0.7f;
+            workVec.z = frame->up.z * 0.7f;
         } else {
             f32 z = 0.0f;
-            tmp.z = z;
-            tmp.y = z;
-            tmp.x = z;
+            workVec.z = z;
+            workVec.y = z;
+            workVec.x = z;
         }
 
         if (F5_PTR_GET(g_Viewports[0].cam, Camera)->mode != 3) {
-            pt[0].x = frame->pos.x + tmp.x * 0.3f + frame->fwd.x * 2.0f;
-            pt[0].y = frame->pos.y + tmp.y * 0.3f + frame->fwd.y * 2.0f;
-            pt[0].z = frame->pos.z + tmp.z * 0.3f + frame->fwd.z * 2.0f;
-            pt[1].x = frame->pos.x + tmp.x + frame->fwd.x * 6.0f;
-            pt[1].y = frame->pos.y + tmp.y + frame->fwd.y * 6.0f;
-            pt[1].z = frame->pos.z + tmp.z + frame->fwd.z * 6.0f;
+            pt[0].x = frame->pos.x + workVec.x * 0.3f + frame->fwd.x * 2.0f;
+            pt[0].y = frame->pos.y + workVec.y * 0.3f + frame->fwd.y * 2.0f;
+            pt[0].z = frame->pos.z + workVec.z * 0.3f + frame->fwd.z * 2.0f;
+            pt[1].x = frame->pos.x + workVec.x + frame->fwd.x * 6.0f;
+            pt[1].y = frame->pos.y + workVec.y + frame->fwd.y * 6.0f;
+            pt[1].z = frame->pos.z + workVec.z + frame->fwd.z * 6.0f;
         } else {
             for (i = 0; i < 1; i++) {
                 if (g_Viewports[i].active) {
@@ -905,10 +905,10 @@ void hud_target_reticle_update(u8 slot, DrawMsgArgs *drawArgs, ObjFrame *frame) 
             f32 cot = F5_PTR_GET(drawArgs->view, HalView)->fovDeg * 0.008726646f;
             cot = __cosf(cot) / __sinf(cot);
             for (i = 0; i < 2; i++) {
-                hal_MtxTransformPoint(F5_PTR_GET(drawArgs->view, HalView)->matrix, &pt[i], &tmp);
-                pt[i].x = tmp.x * cot / tmp.z * 0.75f;
-                pt[i].y = tmp.y * cot / tmp.z;
-                pt[i].z = tmp.z;
+                hal_MtxTransformPoint(F5_PTR_GET(drawArgs->view, HalView)->matrix, &pt[i], &workVec);
+                pt[i].x = workVec.x * cot / workVec.z * 0.75f;
+                pt[i].y = workVec.y * cot / workVec.z;
+                pt[i].z = workVec.z;
             }
         }
 
@@ -966,10 +966,10 @@ void hud_target_reticle_update(u8 slot, DrawMsgArgs *drawArgs, ObjFrame *frame) 
                 f32 cot = F5_PTR_GET(drawArgs->view, HalView)->fovDeg * 0.008726646f;
             cot = __cosf(cot) / __sinf(cot);
                 for (i = 0; i < 2; i++) {
-                    hal_MtxTransformPoint(F5_PTR_GET(drawArgs->view, HalView)->matrix, &pt[i], &tmp);
-                    pt[i].x = tmp.x * cot / tmp.z * 0.75f;
-                    pt[i].y = tmp.y * cot / tmp.z;
-                    pt[i].z = tmp.z;
+                    hal_MtxTransformPoint(F5_PTR_GET(drawArgs->view, HalView)->matrix, &pt[i], &workVec);
+                    pt[i].x = workVec.x * cot / workVec.z * 0.75f;
+                    pt[i].y = workVec.y * cot / workVec.z;
+                    pt[i].z = workVec.z;
                 }
             }
 
@@ -992,11 +992,11 @@ void hud_target_reticle_update(u8 slot, DrawMsgArgs *drawArgs, ObjFrame *frame) 
                 pt[0] = s->targetPos;
                 cot = F5_PTR_GET(drawArgs->view, HalView)->fovDeg * 0.008726646f;
                 cot = __cosf(cot) / __sinf(cot);
-                hal_MtxTransformPoint(F5_PTR_GET(drawArgs->view, HalView)->matrix, &pt[0], &tmp);
-                if (tmp.z < 0.1f ||
-                    (pt[0].x = tmp.x * cot / tmp.z * 0.75f,
-                     pt[0].y = tmp.y * cot / tmp.z,
-                     pt[0].z = tmp.z,
+                hal_MtxTransformPoint(F5_PTR_GET(drawArgs->view, HalView)->matrix, &pt[0], &workVec);
+                if (workVec.z < 0.1f ||
+                    (pt[0].x = workVec.x * cot / workVec.z * 0.75f,
+                     pt[0].y = workVec.y * cot / workVec.z,
+                     pt[0].z = workVec.z,
                      fabs((f64)pt[0].x) > (f64)1.1f) ||
                     fabs((f64)pt[0].y) > (f64)1.1f) {
                     List_Free(s->lockRef);
@@ -1005,7 +1005,7 @@ void hud_target_reticle_update(u8 slot, DrawMsgArgs *drawArgs, ObjFrame *frame) 
                     return;
                 }
                 {
-                    f32 k = cot * 3.0f / tmp.z;
+                    f32 k = cot * 3.0f / workVec.z;
                     f32 ky;
                     HalView *v;
                     k = (k < 1.0f) ? 1.0f : ((k > 5.0f) ? 5.0f : k);
@@ -1063,7 +1063,7 @@ void hud_target_emitter_cleanup(void) {
     }
 }
 
-void hud_target_fire(u8 arg0, u16 arg1, ObjBody *arg2, void *arg3, s32 arg4, s32 arg5, u16 arg6) {
+void hud_target_fire(u8 slot, u16 ownerObjId, ObjBody *body, void *inst, s32 secType, s32 hardpointIdx, u16 targetObjId) {
     ObjBody shot;
     Mat34 locMtx;
     Mat34 unused;
@@ -1071,75 +1071,75 @@ void hud_target_fire(u8 arg0, u16 arg1, ObjBody *arg2, void *arg3, s32 arg4, s32
     Vec3 params;
     u16 proj;
 
-    switch (arg4) {
+    switch (secType) {
     case SECONDARY_HOMING_MISSILE:
     case SECONDARY_HOMING_TORPEDO:
-        if (g_Secondary[arg0].quickShot != 0) {
-            g_Secondary[arg0].quickShot = 0;
+        if (g_Secondary[slot].quickShot != 0) {
+            g_Secondary[slot].quickShot = 0;
             goto unguided;
         } else {
-            hob_inst_get_hardpoint(arg3, "scnd", arg5, &shot, &locMtx, 0);
-            if (arg4 == 3) {
-                proj = weapon_fire_projectile(0xA, arg1, &shot, &g_SecParamsOne, 1, 4.0f, g_SecDamageType3[g_Secondary[arg0].upgraded]);
-                msg.maxSpeed = g_SecHomingA3[g_Secondary[arg0].upgraded];
-                msg.turnRate = g_SecHomingB3[g_Secondary[arg0].upgraded];
+            hob_inst_get_hardpoint(inst, "scnd", hardpointIdx, &shot, &locMtx, 0);
+            if (secType == 3) {
+                proj = weapon_fire_projectile(0xA, ownerObjId, &shot, &g_SecParamsOne, 1, 4.0f, g_SecDamageType3[g_Secondary[slot].upgraded]);
+                msg.maxSpeed = g_SecHomingA3[g_Secondary[slot].upgraded];
+                msg.turnRate = g_SecHomingB3[g_Secondary[slot].upgraded];
             } else {
-                proj = weapon_fire_projectile(0xD, arg1, &shot, &g_SecParamsOne, 1, 4.0f, g_SecDamageType8[g_Secondary[arg0].upgraded]);
-                msg.maxSpeed = g_SecHomingA8[g_Secondary[arg0].upgraded];
-                msg.turnRate = g_SecHomingB8[g_Secondary[arg0].upgraded];
+                proj = weapon_fire_projectile(0xD, ownerObjId, &shot, &g_SecParamsOne, 1, 4.0f, g_SecDamageType8[g_Secondary[slot].upgraded]);
+                msg.maxSpeed = g_SecHomingA8[g_Secondary[slot].upgraded];
+                msg.turnRate = g_SecHomingB8[g_Secondary[slot].upgraded];
             }
             msg.kind = 0;
-            msg.target = arg6;
+            msg.target = targetObjId;
             msg.steerInterval = 0;
             msg.maxActiveTime = 10.0f;
             msg.mode = 0;
             actor_send_msg(proj, 0xA, &msg);
-            if (arg4 == 3) {
-                sndAddEmitter(0, arg2, &arg2->vel, 18.0f, 0.2f, 0, 0x45, 0x78, 0);
+            if (secType == 3) {
+                sndAddEmitter(0, body, &body->vel, 18.0f, 0.2f, 0, 0x45, 0x78, 0);
             } else {
-                sndAddEmitter(0, arg2, &arg2->vel, 18.0f, 0.2f, 0, 0x45, 0x78, 0);
+                sndAddEmitter(0, body, &body->vel, 18.0f, 0.2f, 0, 0x45, 0x78, 0);
             }
         }
         break;
     case SECONDARY_BOMB:
-        hob_inst_get_hardpoint(arg3, "zb", 0, &shot, &locMtx, 0);
-        shot.vel.x = arg2->fwd.x * 4.0f + arg2->vel.x;
-        shot.vel.y = arg2->fwd.y * 4.0f + arg2->vel.y + 2.0f;
-        shot.vel.z = arg2->fwd.z * 4.0f + arg2->vel.z;
-        weapon_fire_projectile(8, arg1, &shot, NULL, 0, 0.0f, g_SecDamageBomb[g_Secondary[arg0].upgraded]);
-        sndAddEmitter(0, arg2, &arg2->vel, 18.0f, 0.2f, 0, 0x46, 0x78, 0);
+        hob_inst_get_hardpoint(inst, "zb", 0, &shot, &locMtx, 0);
+        shot.vel.x = body->fwd.x * 4.0f + body->vel.x;
+        shot.vel.y = body->fwd.y * 4.0f + body->vel.y + 2.0f;
+        shot.vel.z = body->fwd.z * 4.0f + body->vel.z;
+        weapon_fire_projectile(8, ownerObjId, &shot, NULL, 0, 0.0f, g_SecDamageBomb[g_Secondary[slot].upgraded]);
+        sndAddEmitter(0, body, &body->vel, 18.0f, 0.2f, 0, 0x46, 0x78, 0);
         break;
     case SECONDARY_MISSILE:
     case SECONDARY_TORPEDO:
     unguided:
-        hob_inst_get_hardpoint(arg3, "scnd", arg5, &shot, &locMtx, 0);
-        if (arg4 == 2) {
-            weapon_fire_projectile(0xA, arg1, &shot, &g_SecParamsOne, 1, g_SecSpeedType2[g_Secondary[arg0].upgraded], g_SecDamageType2[g_Secondary[arg0].upgraded]);
-            sndAddEmitter(0, arg2, &arg2->vel, 18.0f, 0.2f, 0, 0x45, 0x78, 0);
+        hob_inst_get_hardpoint(inst, "scnd", hardpointIdx, &shot, &locMtx, 0);
+        if (secType == 2) {
+            weapon_fire_projectile(0xA, ownerObjId, &shot, &g_SecParamsOne, 1, g_SecSpeedType2[g_Secondary[slot].upgraded], g_SecDamageType2[g_Secondary[slot].upgraded]);
+            sndAddEmitter(0, body, &body->vel, 18.0f, 0.2f, 0, 0x45, 0x78, 0);
         } else {
-            weapon_fire_projectile(0xD, arg1, &shot, &g_SecParamsOne, 1, g_SecSpeedType5[g_Secondary[arg0].upgraded], g_SecDamageType5[g_Secondary[arg0].upgraded]);
-            sndAddEmitter(0, arg2, &arg2->vel, 18.0f, 0.2f, 0, 0x45, 0x78, 0);
+            weapon_fire_projectile(0xD, ownerObjId, &shot, &g_SecParamsOne, 1, g_SecSpeedType5[g_Secondary[slot].upgraded], g_SecDamageType5[g_Secondary[slot].upgraded]);
+            sndAddEmitter(0, body, &body->vel, 18.0f, 0.2f, 0, 0x45, 0x78, 0);
         }
         break;
     case SECONDARY_CLUSTER:
     case SECONDARY_HOMING_CLUSTER:
-        hob_inst_get_hardpoint(arg3, "scnd", arg5, &shot, &locMtx, 0);
-        proj = weapon_fire_projectile(0xE, arg1, &shot, &g_SecParamsOne, 1, g_SecSpeedType7[g_Secondary[arg0].upgraded], g_SecDamageType7[g_Secondary[arg0].upgraded]);
-        if (arg4 == 9) {
+        hob_inst_get_hardpoint(inst, "scnd", hardpointIdx, &shot, &locMtx, 0);
+        proj = weapon_fire_projectile(0xE, ownerObjId, &shot, &g_SecParamsOne, 1, g_SecSpeedType7[g_Secondary[slot].upgraded], g_SecDamageType7[g_Secondary[slot].upgraded]);
+        if (secType == 9) {
             msg.kind = 0;
             actor_send_msg(proj, 0xA, &msg);
         }
-        sndAddEmitter(0, arg2, &arg2->vel, 18.0f, 0.2f, 0, 0x45, 0x78, 0);
+        sndAddEmitter(0, body, &body->vel, 18.0f, 0.2f, 0, 0x45, 0x78, 0);
         break;
     case SECONDARY_CHARGED: {
         f32 level;
         f32 size;
-        hob_inst_get_hardpoint(arg3, "scnd", arg5, &shot, &locMtx, 0);
+        hob_inst_get_hardpoint(inst, "scnd", hardpointIdx, &shot, &locMtx, 0);
         if (F5_PTR_GET(g_Viewports[g_Players.player].cam, Camera)->mode == 3 && g_Players.craftType == 1) {
             FF_PlayEffect(&shot, &g_SecCockpitOffset, &g_Players.craft);
         }
         pose_to_mtx34_scaled(&unused, &shot, 1.0f);
-        level = g_Secondary[arg0].charge / 3.0f;
+        level = g_Secondary[slot].charge / 3.0f;
         if (level > 1.0f) {
             level = 1.0f;
         }
@@ -1151,37 +1151,37 @@ void hud_target_fire(u8 arg0, u16 arg1, ObjBody *arg2, void *arg3, s32 arg4, s32
         if (level > 1.0f) {
             level = 1.0f;
         }
-        weapon_fire_projectile(0xC, arg1, &shot, &params, 1, 10.0f, level * 4.0f);
-        sndAddEmitter(0, arg2, &arg2->vel, 20.0f, 0.2f, 0, 0x33, 0x78, 0x3C);
+        weapon_fire_projectile(0xC, ownerObjId, &shot, &params, 1, 10.0f, level * 4.0f);
+        sndAddEmitter(0, body, &body->vel, 20.0f, 0.2f, 0, 0x33, 0x78, 0x3C);
         break;
     }
     }
 }
 
-s32 hud_target_craft_state(u8 arg0) {
-    s32 var_a3;
+s32 hud_target_craft_state(u8 slot) {
+    s32 upgraded;
 
-    if (!arg0) {
+    if (!slot) {
         switch (g_ProfileSecondary) {
         case SECONDARY_MISSILE:
         case SECONDARY_HOMING_MISSILE:
-            var_a3 = (g_PlayerCtrlFlags >> 0xA) & 1;
+            upgraded = (g_PlayerCtrlFlags >> 0xA) & 1;
             break;
         case SECONDARY_TORPEDO:
         case SECONDARY_HOMING_TORPEDO:
-            var_a3 = (g_PlayerCtrlFlags >> 0xC) & 1;
+            upgraded = (g_PlayerCtrlFlags >> 0xC) & 1;
             break;
         case SECONDARY_BOMB:
-            var_a3 = (g_PlayerCtrlFlags >> 0xF) & 1;
+            upgraded = (g_PlayerCtrlFlags >> 0xF) & 1;
             break;
         default:
-            var_a3 = 0;
+            upgraded = 0;
             break;
         }
     } else {
-        var_a3 = 0;
+        upgraded = 0;
     }
-    return hud_target_entry_init(arg0, g_GameState.f2, g_GameState.f3, var_a3);
+    return hud_target_entry_init(slot, g_GameState.f2, g_GameState.f3, upgraded);
 }
 
 void hud_target_entry_reset(void) {
@@ -1217,22 +1217,22 @@ void hud_target_entry_update(void) {
     }
 }
 
-s32 Secondary_GetBombTarget(Vec3 *arg0) {
+s32 Secondary_GetBombTarget(Vec3 *outPos) {
     if (g_Secondary[0].type == 4 && g_Secondary[0].state != 0 && g_Secondary[0].launchPoint != 0) {
-        *arg0 = g_Secondary[0].targetPos;
+        *outPos = g_Secondary[0].targetPos;
         return 1;
     }
     return 0;
 }
 
 s32 Secondary_IsType4Active(void) {
-    s32 var_a0;
+    s32 isActive;
 
-    var_a0 = 0;
+    isActive = 0;
     if (g_Secondary[0].type == 4) {
-        var_a0 = g_Secondary[0].state > 0U;
+        isActive = g_Secondary[0].state > 0U;
     }
-    return var_a0;
+    return isActive;
 }
 
 u8 Secondary_GetAmmo(void) {

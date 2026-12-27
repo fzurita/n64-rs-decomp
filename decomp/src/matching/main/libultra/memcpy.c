@@ -12,23 +12,23 @@ typedef double f64;
 #define NULL ((void *)0)
 #endif
 
-u8 *memcpy(u8 *arg0, u8 *arg1, s32 arg2) {
-    s32 var_a2;
-    u8 *var_a1;
-    u8 *var_v1;
-    u8 temp_v0;
+u8 *memcpy(u8 *dst, u8 *src, s32 len) {
+    s32 remaining;
+    u8 *srcPtr;
+    u8 *dstPtr;
+    u8 byteVal;
 
-    var_a1 = arg1;
-    var_a2 = arg2;
-    var_v1 = arg0;
-    if (var_a2 > 0) {
+    srcPtr = src;
+    remaining = len;
+    dstPtr = dst;
+    if (remaining > 0) {
         do {
-            temp_v0 = *var_a1;
-            var_a1 += 1;
-            var_a2 -= 1;
-            *var_v1 = temp_v0;
-            var_v1 += 1;
-        } while (var_a2 > 0);
+            byteVal = *srcPtr;
+            srcPtr += 1;
+            remaining -= 1;
+            *dstPtr = byteVal;
+            dstPtr += 1;
+        } while (remaining > 0);
     }
-    return arg0;
+    return dst;
 }

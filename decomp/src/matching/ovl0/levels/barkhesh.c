@@ -75,17 +75,17 @@ s32 Mission_Barkhesh_Start(void) {
 }
 
 s32 Mission_Barkhesh_End(void) {
-    s32 temp_s0;
-    s32 temp_s1;
+    s32 destroyedA;
+    s32 convoyLost;
 
-    temp_s0 = Script_GetCounter(0x28);
-    temp_s1 = Script_GetCounter(0xD);
-    Script_SetByte7041de(0x13 - (temp_s0 + temp_s1 + Script_GetCounter(0x29)));
+    destroyedA = Script_GetCounter(0x28);
+    convoyLost = Script_GetCounter(0xD);
+    Script_SetByte7041de(0x13 - (destroyedA + convoyLost + Script_GetCounter(0x29)));
     return 0;
 }
 
 s32 Mission_Barkhesh_Update(void) {
-    s32 temp_v0;
+    s32 winFlag;
 
     if (g_barkhesh_mission_ended == 0) {
         if (Script_GetCounter(0xD) >= 5) {
@@ -93,9 +93,9 @@ s32 Mission_Barkhesh_Update(void) {
             Script_SayDelayed(0x50, 1.0f);
             g_barkhesh_mission_ended = 1;
         }
-        temp_v0 = Script_GetFlag(6);
-        if (temp_v0 == 1) {
-            g_barkhesh_mission_ended = temp_v0;
+        winFlag = Script_GetFlag(6);
+        if (winFlag == 1) {
+            g_barkhesh_mission_ended = winFlag;
             Script_WinMission();
             Script_SetBonusBit(1);
         }

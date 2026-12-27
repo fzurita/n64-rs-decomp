@@ -91,14 +91,14 @@ extern f32 vec3_length(void *);
 static const char s_ro_tow_cable[] = "gnrc_stuff/tow_cable";
 static const char s_ro_cable[] = "cable";
 
-void TowCable_UpdateEnd(TowCable *arg0) {
+void TowCable_UpdateEnd(TowCable *cable) {
     TowSegment *tbl = F5_PTR_GET(g_TowCableSegments, TowSegment);
-    if (tbl[arg0->head].active != 0) {
-        arg0->end.x = tbl[arg0->head].pos.x + tbl[arg0->head].mat.m[2];
-        arg0->end.y = tbl[arg0->head].pos.y + tbl[arg0->head].mat.m[5];
-        arg0->end.z = tbl[arg0->head].pos.z + tbl[arg0->head].mat.m[8];
+    if (tbl[cable->head].active != 0) {
+        cable->end.x = tbl[cable->head].pos.x + tbl[cable->head].mat.m[2];
+        cable->end.y = tbl[cable->head].pos.y + tbl[cable->head].mat.m[5];
+        cable->end.z = tbl[cable->head].pos.z + tbl[cable->head].mat.m[8];
     } else {
-        arg0->end.x = arg0->end.y = arg0->end.z = 0.0f;
+        cable->end.x = cable->end.y = cable->end.z = 0.0f;
     }
 }
 
@@ -297,7 +297,7 @@ void TowCable_Update(Vec3f *hook, LegFrame *legs, f32 dt) {
     }
 }
 
-void TowCable_Draw(F5_PTR_CELL(void) *arg0) {
+void TowCable_Draw(F5_PTR_CELL(void) *viewPtr) {
     TowCable *tc = &g_TowCable;
     s32 i;
     if (tc->state == 0) {
@@ -328,7 +328,7 @@ void TowCable_Draw(F5_PTR_CELL(void) *arg0) {
             p.z = link->pos.z + link->mat.m[8] * 0.165f;
             hal_MtxSetScale(&mat, scale, scale, 1.0f);
             hal_MtxMul(&link->mat, &mat, link->modelMtx);
-            Model_Draw(F5_PTR_GET(*arg0, void), link->modelInst, &p, 0.33f);
+            Model_Draw(F5_PTR_GET(*viewPtr, void), link->modelInst, &p, 0.33f);
         }
     }
 }
@@ -428,21 +428,21 @@ s32 TowCable_GetSerial(void) {
     return g_TowCableSerial;
 }
 
-void TowCable_Attach(Mat3x4 *arg0, Vec3f *arg1, u8 *arg2) {
+void TowCable_Attach(Mat3x4 *attachMat, Vec3f *anchorPos, u8 *wrapState) {
     TowCable *cs = &g_TowCable;
 
-    if (arg1 != NULL) {
-        cs->u.attach.pos = *arg1;
+    if (anchorPos != NULL) {
+        cs->u.attach.pos = *anchorPos;
         cs->hasAnchor = 1;
     } else {
         cs->hasAnchor = 0;
     }
     cs->state = 1;
-    cs->u.attach.mat = *arg0;
+    cs->u.attach.mat = *attachMat;
     cs->head = 0;
     cs->count = 0;
-    arg2[0] = 0;
-    arg2[1] = 0;
+    wrapState[0] = 0;
+    wrapState[1] = 0;
     cs->serial++;
 }
 
@@ -458,18 +458,18 @@ void TowCable_Wrap(void) {
     g_TowCable.endFallSpeed = 0.0f;
 }
 
-void TowCable_CheckTarget(s32 arg0) {
-    if ((g_TowCable.state == 3) && (g_TowCable.serial == arg0)) {
+void TowCable_CheckTarget(s32 serial) {
+    if ((g_TowCable.state == 3) && (g_TowCable.serial == serial)) {
         g_TowCable.state = 4;
     }
 }
 
 s32 TowCable_IsIdle(void) {
-    s32 var_a0;
+    s32 idle;
 
-    var_a0 = 0;
+    idle = 0;
     if ((g_TowCable.state == 0) || (g_TowCable.state == 4)) {
-        var_a0 = 1;
+        idle = 1;
     }
-    return var_a0;
+    return idle;
 }

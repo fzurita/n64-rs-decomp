@@ -25,51 +25,51 @@
  extern F5_PTR_CELL(ViewCam) g_ViewCamera;
  extern F5_PTR_CELL(HmpHeader) world_map;
 @@ -411,17 +428,17 @@
-         s32 z1 = (s32)arg1->z;
+         s32 z1 = (s32)v1->z;
          if (slope < 0.0f) {
              for (; z0 < z1; z0++) {
--                g_SpanLeft[arg2] = (s16)(arg0->x + ((f32)(z0 + 1) - arg0->z) * slope);
-+                if ((u32)arg2 < PC_GRID_DIM) g_SpanLeft[arg2] = (s16)(arg0->x + ((f32)(z0 + 1) - arg0->z) * slope);
-                 arg2++;
+-                g_SpanLeft[spanIdx] = (s16)(v0->x + ((f32)(z0 + 1) - v0->z) * slope);
++                if ((u32)spanIdx < PC_GRID_DIM) g_SpanLeft[spanIdx] = (s16)(v0->x + ((f32)(z0 + 1) - v0->z) * slope);
+                 spanIdx++;
              }
--            g_SpanLeft[arg2] = (s16)arg1->x;
-+            if ((u32)arg2 < PC_GRID_DIM) g_SpanLeft[arg2] = (s16)arg1->x;
+-            g_SpanLeft[spanIdx] = (s16)v1->x;
++            if ((u32)spanIdx < PC_GRID_DIM) g_SpanLeft[spanIdx] = (s16)v1->x;
          } else {
--            if (arg2 == 0 || arg0->x < (f32)g_SpanLeft[arg2]) {
-+            if ((u32)arg2 < PC_GRID_DIM && (arg2 == 0 || arg0->x < (f32)g_SpanLeft[arg2])) {
-                 g_SpanLeft[arg2] = (s16)arg0->x;
+-            if (spanIdx == 0 || v0->x < (f32)g_SpanLeft[spanIdx]) {
++            if ((u32)spanIdx < PC_GRID_DIM && (spanIdx == 0 || v0->x < (f32)g_SpanLeft[spanIdx])) {
+                 g_SpanLeft[spanIdx] = (s16)v0->x;
              }
              for (z0 = z0 + 1; z0 <= z1; z0++) {
-                 arg2++;
--                g_SpanLeft[arg2] = (s16)(arg0->x + ((f32)z0 - arg0->z) * slope);
-+                if ((u32)arg2 < PC_GRID_DIM) g_SpanLeft[arg2] = (s16)(arg0->x + ((f32)z0 - arg0->z) * slope);
+                 spanIdx++;
+-                g_SpanLeft[spanIdx] = (s16)(v0->x + ((f32)z0 - v0->z) * slope);
++                if ((u32)spanIdx < PC_GRID_DIM) g_SpanLeft[spanIdx] = (s16)(v0->x + ((f32)z0 - v0->z) * slope);
              }
          }
      }
 @@ -434,19 +451,19 @@
-         s32 z0 = (s32)arg0->z;
-         s32 z1 = (s32)arg1->z;
+         s32 z0 = (s32)v0->z;
+         s32 z1 = (s32)v1->z;
          if (slope < 0.0f) {
--            if (arg2 == 0 || (f32)g_SpanRight[arg2] < arg0->x) {
-+            if ((u32)arg2 < PC_GRID_DIM && (arg2 == 0 || (f32)g_SpanRight[arg2] < arg0->x)) {
-                 g_SpanRight[arg2] = (s16)arg0->x;
+-            if (spanIdx == 0 || (f32)g_SpanRight[spanIdx] < v0->x) {
++            if ((u32)spanIdx < PC_GRID_DIM && (spanIdx == 0 || (f32)g_SpanRight[spanIdx] < v0->x)) {
+                 g_SpanRight[spanIdx] = (s16)v0->x;
              }
              for (z0 = z0 + 1; z0 <= z1; z0++) {
-                 arg2++;
--                g_SpanRight[arg2] = (s16)(arg0->x + ((f32)z0 - arg0->z) * slope);
-+                if ((u32)arg2 < PC_GRID_DIM) g_SpanRight[arg2] = (s16)(arg0->x + ((f32)z0 - arg0->z) * slope);
+                 spanIdx++;
+-                g_SpanRight[spanIdx] = (s16)(v0->x + ((f32)z0 - v0->z) * slope);
++                if ((u32)spanIdx < PC_GRID_DIM) g_SpanRight[spanIdx] = (s16)(v0->x + ((f32)z0 - v0->z) * slope);
              }
          } else {
              for (; z0 < z1; z0++) {
--                g_SpanRight[arg2] = (s16)(arg0->x + ((f32)(z0 + 1) - arg0->z) * slope);
-+                if ((u32)arg2 < PC_GRID_DIM) g_SpanRight[arg2] = (s16)(arg0->x + ((f32)(z0 + 1) - arg0->z) * slope);
-                 arg2++;
+-                g_SpanRight[spanIdx] = (s16)(v0->x + ((f32)(z0 + 1) - v0->z) * slope);
++                if ((u32)spanIdx < PC_GRID_DIM) g_SpanRight[spanIdx] = (s16)(v0->x + ((f32)(z0 + 1) - v0->z) * slope);
+                 spanIdx++;
              }
--            g_SpanRight[arg2] = (s16)arg1->x;
-+            if ((u32)arg2 < PC_GRID_DIM) g_SpanRight[arg2] = (s16)arg1->x;
+-            g_SpanRight[spanIdx] = (s16)v1->x;
++            if ((u32)spanIdx < PC_GRID_DIM) g_SpanRight[spanIdx] = (s16)v1->x;
          }
      }
-     return arg2;
+     return spanIdx;
 @@ -517,8 +534,13 @@
      if (n.y > 0.0f) {
          s32 i = 0;
@@ -113,7 +113,7 @@
          for (x = 0; x < g_GridCols; x++) {
 @@ -648,7 +677,7 @@
      for (z = 0; z < h; z++) {
-         f32 dx = ((f32)g_GridX - arg0->x) + 0.5f;
+         f32 dx = ((f32)g_GridX - frustumPts->x) + 0.5f;
          for (x = 0; x < w; x++) {
 -            s32 idx = x + (z << 6);
 +            s32 idx = x + (z << PC_GRID_SHIFT);
@@ -128,8 +128,8 @@
 +    const f32 *detail = (g_WorldMaxTiles >= 1024) ? s_pc_WorldDetail : g_WorldDetailDefault;
      band = 0;
      stopNode = NULL;
--    while (arg0->dist < g_WorldDetailDefault[band + 1]) {
-+    while (arg0->dist < detail[band + 1]) {
+-    while (headNode->dist < g_WorldDetailDefault[band + 1]) {
++    while (headNode->dist < detail[band + 1]) {
          band++;
      }
  
@@ -222,16 +222,16 @@
 @@ -1564,6 +1605,13 @@
  }
  
- void World_SetDetail(f32 arg0, f32 arg1) {
--    g_WorldDistNear_b2 = arg0;
--    g_WorldDistFar = arg1;
+ void World_SetDetail(f32 distNear, f32 distFar) {
+-    g_WorldDistNear_b2 = distNear;
+-    g_WorldDistFar = distFar;
 +    if (g_WorldMaxTiles >= 1024) {
-+        f32 a = arg0 * 1.6f;
-+        f32 b = arg1 * 1.6f;
++        f32 a = distNear * 1.6f;
++        f32 b = distFar * 1.6f;
 +        g_WorldDistNear_b2 = (a > 36.0f) ? 36.0f : a;
 +        g_WorldDistFar = (b > 38.0f) ? 38.0f : b;
 +    } else {
-+        g_WorldDistNear_b2 = arg0;
-+        g_WorldDistFar = arg1;
++        g_WorldDistNear_b2 = distNear;
++        g_WorldDistFar = distFar;
 +    }
  }

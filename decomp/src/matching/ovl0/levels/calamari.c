@@ -18,7 +18,7 @@ extern void Script_SetByte7041de(s32);
 extern s32 Script_GetCounter(s32);
 extern f32 Script_DistanceToActor(const char *);
 extern void Script_SayDelayed(s32, f32);
-void Mission_Calamari_Song_Vara0(f32 arg0);
+void Mission_Calamari_Song_Vara0(f32 dt);
 void Mission_Calamari_OnDevastator1Destroyed(void);
 void Mission_Calamari_OnDevastator2Destroyed(void);
 void Mission_Calamari_OnTieDroidsCleared(void);
@@ -47,15 +47,15 @@ s32 Mission_Calamari_Init(void) {
     return 0;
 }
 
-s32 Mission_Calamari_Update(f32 arg0) {
-    s32 temp_s0;
-    s32 temp_s0_2;
-    s32 temp_s1;
-    s32 temp_v0;
+s32 Mission_Calamari_Update(f32 dt) {
+    s32 cntA;
+    s32 totalDestroyed;
+    s32 cntB;
+    s32 difficulty;
 
-    temp_s0 = Script_GetCounter(0xA);
-    temp_s1 = Script_GetCounter(0xB);
-    temp_s0_2 = temp_s0 + temp_s1 + Script_GetCounter(0xC);
+    cntA = Script_GetCounter(0xA);
+    cntB = Script_GetCounter(0xB);
+    totalDestroyed = cntA + cntB + Script_GetCounter(0xC);
     if (g_calamari_mission_ended == 0) {
         if ((Script_GetCounter(1) >= 0x19) && (Script_GetDifficulty() == 0)) {
             g_calamari_mission_ended = 1;
@@ -63,9 +63,9 @@ s32 Mission_Calamari_Update(f32 arg0) {
             Script_Say(0x250);
         }
         if (Script_GetCounter(1) >= 0x12) {
-            temp_v0 = Script_GetDifficulty();
-            if (temp_v0 == 1) {
-                g_calamari_mission_ended = temp_v0;
+            difficulty = Script_GetDifficulty();
+            if (difficulty == 1) {
+                g_calamari_mission_ended = difficulty;
                 Script_FailMission();
                 Script_Say(0x250);
             }
@@ -80,7 +80,7 @@ s32 Mission_Calamari_Update(f32 arg0) {
             Script_FailMission();
             Script_Say(0x250);
         }
-        if ((Script_GetCounter(2) >= 3) && (temp_s0_2 == 0x14)) {
+        if ((Script_GetCounter(2) >= 3) && (totalDestroyed == 0x14)) {
             g_calamari_mission_ended = 1;
             Script_WinMission();
             Script_SetBonusBit(2);
@@ -90,17 +90,17 @@ s32 Mission_Calamari_Update(f32 arg0) {
             Script_SayDelayed(0x270, 0.0f);
             Script_SayDelayed(0x2AE, 1.0f);
         }
-        if ((g_calamari_cleanup_cue_said == 0) && (temp_s0_2 < 0x14) && (Script_GetCounter(2) == 3)) {
+        if ((g_calamari_cleanup_cue_said == 0) && (totalDestroyed < 0x14) && (Script_GetCounter(2) == 3)) {
             g_calamari_cleanup_cue_said = 1;
             Script_SayDelayed(0x24F, 2.0f);
             Script_SayDelayed(0x2AD, 2.0f);
         }
     }
-    Mission_Calamari_Song_Vara0(arg0);
+    Mission_Calamari_Song_Vara0(dt);
     return 0;
 }
 
-void Mission_Calamari_Song_Vara0(f32 arg0) {
+void Mission_Calamari_Song_Vara0(f32 dt) {
     f32 d;
     if (Script_GetCounter(0x78) == 0) {
         d = Script_DistanceToActor("Dev_South");
@@ -122,7 +122,7 @@ void Mission_Calamari_Song_Vara0(f32 arg0) {
         }
         g_calamari_music_timer = 6.0f;
     } else if (g_calamari_music_state == 1) {
-        g_calamari_music_timer -= arg0;
+        g_calamari_music_timer -= dt;
         if (g_calamari_music_timer <= 0.0f) {
             g_calamari_music_state = 0;
             Script_QueueBoxSong("MUSICRNG_LevelSettings", 0);
@@ -170,9 +170,9 @@ s32 Mission_Calamari_Start(void) {
 }
 
 s32 Mission_Calamari_End(void) {
-    s32 temp_s0;
+    s32 cityLosses;
 
-    temp_s0 = Script_GetCounter(1);
-    Script_SetByte7041de(0x5C - (temp_s0 + Script_GetCounter(5)));
+    cityLosses = Script_GetCounter(1);
+    Script_SetByte7041de(0x5C - (cityLosses + Script_GetCounter(5)));
     return 0;
 }

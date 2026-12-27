@@ -113,49 +113,49 @@ FontLayer *LayerPool_BuildDrawList(FontLayerPool *pool) {
     return l;
 }
 
-LayerPoolAlloc *LayerPool_Create(s16 arg0) {
+LayerPoolAlloc *LayerPool_Create(s16 maxLayers) {
     LayerPoolAlloc *p = heap_alloc(8, 0);
-    F5_PTR_SET(p->arr, void, heap_alloc((u16)arg0 * 8, 0));
+    F5_PTR_SET(p->arr, void, heap_alloc((u16)maxLayers * 8, 0));
     p->count = 0;
-    p->cap = arg0;
+    p->cap = maxLayers;
     return p;
 }
 
-void ui_layer_list_destroy(s32 *arg0) {
-    heap_free(F5_PTR(void, *arg0));
-    heap_free(arg0);
+void ui_layer_list_destroy(s32 *pool) {
+    heap_free(F5_PTR(void, *pool));
+    heap_free(pool);
 }
 
-u8 ui_layer_list_is_visible(LayerPool *arg0, void *arg1) {
+u8 ui_layer_list_is_visible(LayerPool *pool, void *layer) {
     u8 i;
-    for (i = 0; i < arg0->numLayers; i++) {
-        if (F5_PTR_GET(F5_PTR_GET(arg0->items, LayerPoolItem)[i].layer, void) == arg1) {
-            return F5_PTR_GET(arg0->items, LayerPoolItem)[i].visible;
+    for (i = 0; i < pool->numLayers; i++) {
+        if (F5_PTR_GET(F5_PTR_GET(pool->items, LayerPoolItem)[i].layer, void) == layer) {
+            return F5_PTR_GET(pool->items, LayerPoolItem)[i].visible;
         }
     }
     return 0;
 }
 
-void LayerPool_SetVisible(LayerPool *arg0, void *arg1, s8 arg2) {
+void LayerPool_SetVisible(LayerPool *pool, void *layer, s8 visible) {
     u8 i;
-    for (i = 0; i < arg0->numLayers; i++) {
-        if (F5_PTR_GET(F5_PTR_GET(arg0->items, LayerPoolItem)[i].layer, void) == arg1) {
-            F5_PTR_GET(arg0->items, LayerPoolItem)[i].visible = (u8)arg2;
+    for (i = 0; i < pool->numLayers; i++) {
+        if (F5_PTR_GET(F5_PTR_GET(pool->items, LayerPoolItem)[i].layer, void) == layer) {
+            F5_PTR_GET(pool->items, LayerPoolItem)[i].visible = (u8)visible;
             return;
         }
     }
 }
 
-void LayerPool_SetPriority(LayerIdTable *arg0, s32 arg1, u8 arg2) {
+void LayerPool_SetPriority(LayerIdTable *table, s32 layerId, u8 priority) {
     u8 i;
-    for (i = 0; i < arg0->count; i++) {
-        if (F5_PTR_GET(arg0->entries, LayerIdItem)[i].id == arg1) {
-            u8 vis = F5_PTR_GET(arg0->entries, LayerIdItem)[i].visible;
-            ui_layer_list_remove((LayerPool *)arg0, F5_PTR(void, arg1));
-            ui_layer_list_insert_sorted((LayerPool *)arg0, F5_PTR(void, arg1), arg2);
-            for (i = 0; i < arg0->count; i++) {
-                if (F5_PTR_GET(arg0->entries, LayerIdItem)[i].id == arg1) {
-                    F5_PTR_GET(arg0->entries, LayerIdItem)[i].visible = vis;
+    for (i = 0; i < table->count; i++) {
+        if (F5_PTR_GET(table->entries, LayerIdItem)[i].id == layerId) {
+            u8 vis = F5_PTR_GET(table->entries, LayerIdItem)[i].visible;
+            ui_layer_list_remove((LayerPool *)table, F5_PTR(void, layerId));
+            ui_layer_list_insert_sorted((LayerPool *)table, F5_PTR(void, layerId), priority);
+            for (i = 0; i < table->count; i++) {
+                if (F5_PTR_GET(table->entries, LayerIdItem)[i].id == layerId) {
+                    F5_PTR_GET(table->entries, LayerIdItem)[i].visible = vis;
                     return;
                 }
             }

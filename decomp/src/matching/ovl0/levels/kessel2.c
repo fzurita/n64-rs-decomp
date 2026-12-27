@@ -160,10 +160,10 @@ void Mission_Kessel2_ScheduleBonusCheck(void) {
 }
 
 void Mission_Kessel2_Say14_Count6_Bonus2_Etc(void) {
-    s32 temp_v0;
+    s32 flag2;
 
-    temp_v0 = Script_GetFlag(2);
-    if ((temp_v0 == 1) && (Script_GetFlag(6) == temp_v0)) {
+    flag2 = Script_GetFlag(2);
+    if ((flag2 == 1) && (Script_GetFlag(6) == flag2)) {
         Script_SayDelayed(0x14, 0);
         Script_AddCounter(6, 1);
         Script_SetBonusBit(2);

@@ -85,7 +85,7 @@ static inline void Bitmap_Fixup(TexInfo *tex, void *base) {
     }
 }
 
-u16 *tex_load_pack(char *arg0, char *arg1, u16 *arg2, s32 arg3, s32 arg4) {
+u16 *tex_load_pack(char *path, char *namePrefix, u16 *outIds, s32 texFlags, s32 groupStride) {
     HalMaterial mat;
     u8 *data;
     u32 size;
@@ -96,13 +96,13 @@ u16 *tex_load_pack(char *arg0, char *arg1, u16 *arg2, s32 arg3, s32 arg4) {
     u16 *ids;
     s32 i;
 
-    size = drive_entry_stored_size(g_data_drive, arg0);
+    size = drive_entry_stored_size(g_data_drive, path);
     data = (u8 *)heap_alloc(size, 4);
     if (data == NULL) {
         data = (u8 *)heap_alloc(size, 0);
     }
-    size = drive_entry_size_field_select(g_data_drive, arg0);
-    slot = drive_ring_post_open(g_GameThreadId, 0, g_data_drive, arg0, 0);
+    size = drive_entry_size_field_select(g_data_drive, path);
+    slot = drive_ring_post_open(g_GameThreadId, 0, g_data_drive, path, 0);
     drive_ring_post_read(g_GameThreadId, 0, slot, 0, size, data);
     gsys_UnloadResource(g_GameThreadId, slot);
 
@@ -115,7 +115,7 @@ u16 *tex_load_pack(char *arg0, char *arg1, u16 *arg2, s32 arg3, s32 arg4) {
         count++;
     }
 
-    ids = arg2;
+    ids = outIds;
     if (ids == NULL) {
         ids = (u16 *)heap_alloc((count + 1) * 2, 0);
     }
@@ -130,30 +130,30 @@ u16 *tex_load_pack(char *arg0, char *arg1, u16 *arg2, s32 arg3, s32 arg4) {
     off = 0;
     for (i = 0; i < count; i++) {
         Bitmap_Fixup(&rec->tex, &rec->tex);
-        if (arg4 == 0 || i % arg4 == 0) {
-            rec->tex.flags |= arg3;
-            if (arg1 != NULL) {
-                sprintf(mat.name, "%s%d", arg1, i);
+        if (groupStride == 0 || i % groupStride == 0) {
+            rec->tex.flags |= texFlags;
+            if (namePrefix != NULL) {
+                sprintf(mat.name, "%s%d", namePrefix, i);
                 F5_PTR_SET(rec->tex.name, char, mat.name);
             } else {
                 record_name_field_copy(mat.name, F5_PTR_GET(rec->tex.name, char), 0x10);
             }
             ids[i] = hal_MaterialCreateAuto(&mat, &rec->tex, 0);
         } else {
-            ids[i] = ids[i - (i % arg4)];
+            ids[i] = ids[i - (i % groupStride)];
         }
         off += (rec->size + 7) & ~3;
         rec = (BitmapRes *)(data + off);
     }
 
-    if (arg2 == NULL) {
+    if (outIds == NULL) {
         ids[i] = 0xFFFF;
     }
     heap_free(data);
     return ids;
 }
 
-void tex_load_strip_frames(char *arg0, char *arg1, u16 arg2, u16 *arg3, s32 arg4, s32 arg5) {
+void tex_load_strip_frames(char *path, char *namePrefix, u16 frameHeight, u16 *outIds, s32 maxFrames, s32 texFlags) {
     HalMaterial mat;
     u32 length;
     BitmapRes *data;
@@ -162,19 +162,19 @@ void tex_load_strip_frames(char *arg0, char *arg1, u16 arg2, u16 *arg3, s32 arg4
     s32 rowBytes;
     s32 i;
 
-    length = drive_entry_stored_size(g_data_drive, arg0);
+    length = drive_entry_stored_size(g_data_drive, path);
     data = (BitmapRes *)heap_alloc(length, 0);
-    slot = drive_ring_post_open(g_GameThreadId, 0, g_data_drive, arg0, 0);
+    slot = drive_ring_post_open(g_GameThreadId, 0, g_data_drive, path, 0);
     drive_ring_post_read(g_GameThreadId, 0, slot, 0, length, data);
     gsys_UnloadResource(g_GameThreadId, slot);
 
     Bitmap_Fixup(&data->tex, &data->tex);
 
-    frames = data->tex.height / (s32)arg2;
-    if (frames > arg4) {
-        frames = arg4;
+    frames = data->tex.height / (s32)frameHeight;
+    if (frames > maxFrames) {
+        frames = maxFrames;
     }
-    data->tex.height = arg2;
+    data->tex.height = frameHeight;
 
     switch (data->tex.flags & 0xF) {
     case HALTEX_CI4:
@@ -208,38 +208,38 @@ void tex_load_strip_frames(char *arg0, char *arg1, u16 arg2, u16 *arg3, s32 arg4
         break;
     }
 
-    rowBytes *= (s32)arg2;
+    rowBytes *= (s32)frameHeight;
 
     mat.flags = 1;
     mat.scaleU = 0.2f;
     mat.scaleV = 1.0f;
     mat.extraFlags = 0;
     mat.active = 1;
-    data->tex.flags |= arg5;
+    data->tex.flags |= texFlags;
 
     for (i = 0; i < frames; i++) {
-        sprintf(mat.name, "%s_%d", arg1, i);
+        sprintf(mat.name, "%s_%d", namePrefix, i);
         name_table_entry_walk(F5_PTR_GET(data->tex.name, char), mat.name);
-        *arg3 = hal_MaterialCreateAuto(&mat, &data->tex, 0);
+        *outIds = hal_MaterialCreateAuto(&mat, &data->tex, 0);
         F5_PTR_ADD(data->tex.mips[0], u8, rowBytes);
-        arg3++;
+        outIds++;
     }
     heap_free(data);
 }
 
-void tex_hdr_relocate(TexHeader *arg0, void *arg1) {
+void tex_hdr_relocate(TexHeader *hdr, void *base) {
     s32 i;
 
     for (i = 0; i < 8; i++) {
-        if (F5_PTR_GET(arg0->mips[i], u8) != NULL) {
-            F5_PTR_ADD(arg0->mips[i], u8, F5_PTR_ADDR(arg1));
+        if (F5_PTR_GET(hdr->mips[i], u8) != NULL) {
+            F5_PTR_ADD(hdr->mips[i], u8, F5_PTR_ADDR(base));
         }
     }
-    if (F5_PTR_GET(arg0->palette, u8) != NULL) {
-        F5_PTR_ADD(arg0->palette, u8, F5_PTR_ADDR(arg1));
+    if (F5_PTR_GET(hdr->palette, u8) != NULL) {
+        F5_PTR_ADD(hdr->palette, u8, F5_PTR_ADDR(base));
     }
-    if (F5_PTR_GET(arg0->name, u8) != NULL) {
-        F5_PTR_ADD(arg0->name, u8, F5_PTR_ADDR(arg1));
+    if (F5_PTR_GET(hdr->name, u8) != NULL) {
+        F5_PTR_ADD(hdr->name, u8, F5_PTR_ADDR(base));
     }
 }
 
@@ -258,9 +258,9 @@ static inline void fixup_tex(TexHeader *hdr, u32 base) {
     }
 }
 
-u16 tex_load_single(char *arg0, char *arg1, u16 arg2) {
+u16 tex_load_single(char *path, char *nameOverride, u16 texFlags) {
     HalMaterialDesc desc;
-    TexResource *res = asset_load_file(arg0);
+    TexResource *res = asset_load_file(path);
     u16 ret;
     fixup_tex(&res->hdr, F5_PTR_ADDR(&res->hdr));
     desc.flags = 1;
@@ -268,9 +268,9 @@ u16 tex_load_single(char *arg0, char *arg1, u16 arg2) {
     desc.active = 1;
     desc.scaleU = 0.2f;
     desc.scaleV = 1.0f;
-    res->hdr.flags |= arg2;
-    if (arg1 != NULL) {
-        record_name_field_copy(desc.name, arg1, 16);
+    res->hdr.flags |= texFlags;
+    if (nameOverride != NULL) {
+        record_name_field_copy(desc.name, nameOverride, 16);
         F5_PTR_SET(res->hdr.name, u8, (u8 *)desc.name);
     } else {
         record_name_field_copy(desc.name, (char *)F5_PTR_GET(res->hdr.name, u8), 16);

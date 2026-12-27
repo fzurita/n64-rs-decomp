@@ -918,7 +918,7 @@ void Ai_FindNearest(Camera *cam, f32 dt) {
 
 void Camera_UpdateFreeLook(Camera *cam, f32 dt) {
     Mtx3x4 rot;
-    Vec3f tmp;
+    Vec3f savedVec;
     f32 speed;
     f32 roll;
     f32 pitch;
@@ -962,22 +962,22 @@ void Camera_UpdateFreeLook(Camera *cam, f32 dt) {
     }
 
     mtx33_from_euler_deg(&rot, yaw, pitch, roll);
-    tmp.x = cam->view.pos.x;
-    tmp.y = cam->view.pos.y;
-    tmp.z = cam->view.pos.z;
+    savedVec.x = cam->view.pos.x;
+    savedVec.y = cam->view.pos.y;
+    savedVec.z = cam->view.pos.z;
     hal_MtxMul(&cam->view, &rot, &cam->view);
-    cam->view.pos.x = tmp.x;
-    cam->view.pos.y = tmp.y;
-    cam->view.pos.z = tmp.z;
+    cam->view.pos.x = savedVec.x;
+    cam->view.pos.y = savedVec.y;
+    cam->view.pos.z = savedVec.z;
     mtx43_decompose_pos_euler(&cam->view, &cam->pos, &cam->euler);
 
     if (speed != 0.0f) {
-        tmp.x = cam->view.m[0][2];
-        tmp.y = cam->view.m[1][2];
-        tmp.z = cam->view.m[2][2];
-        cam->pos.x += speed * dt * tmp.x;
-        cam->pos.y += speed * dt * tmp.y;
-        cam->pos.z += speed * dt * tmp.z;
+        savedVec.x = cam->view.m[0][2];
+        savedVec.y = cam->view.m[1][2];
+        savedVec.z = cam->view.m[2][2];
+        cam->pos.x += speed * dt * savedVec.x;
+        cam->pos.y += speed * dt * savedVec.y;
+        cam->pos.z += speed * dt * savedVec.z;
         cam->view.pos.y = cam->pos.y;
         cam->view.pos.x = cam->pos.x;
         cam->view.pos.z = cam->pos.z;

@@ -221,24 +221,24 @@ extern void Trails_Create(CraftUpdateSlot *, s32, void *);
 extern void craft_contrail_free(s32);
 extern void craft_contrail_reset(s32);
 
-void Interceptor_Init(InterceptorInitVars *arg0, s32 arg1, s16 arg2) {
-    f32 var_f30;
+void Interceptor_Init(InterceptorInitVars *vars, s32 craftIdx, s16 statusFlags) {
+    f32 maxHealth;
     CraftInitVars *cv;
 
-    cv = &g_PlayerCraftVars[arg1];
-    cv->statusFlags = arg2;
-    arg0->craft_idx = arg1;
+    cv = &g_PlayerCraftVars[craftIdx];
+    cv->statusFlags = statusFlags;
+    vars->craft_idx = craftIdx;
     cv->craftType = 6;
     Craft_InitSpeed(cv);
-    var_f30 = 50.0f;
+    maxHealth = 50.0f;
     if (g_GameProgressFlags & 0x40) {
-        var_f30 = 40.0f;
+        maxHealth = 40.0f;
     }
-    cv->health = var_f30;
-    cv->maxHealth = var_f30;
+    cv->health = maxHealth;
+    cv->maxHealth = maxHealth;
     cv->speed = 3.375f;
     cv->targetSpeed = 3.375f;
-    arg0->speed_scale = 1.0f;
+    vars->speed_scale = 1.0f;
     cv->accelStep = 0.14999999f;
     cv->decelStep = 0.074999996f;
     cv->turnScale = 1.6f;
@@ -272,12 +272,12 @@ void Interceptor_Init(InterceptorInitVars *arg0, s32 arg1, s16 arg2) {
     cv->refireDelayMulti = 0.32f;
     cv->secondaryTimer = 0.0f;
     cv->secondaryRefireDelay = 0.08f;
-    g_CtrlHeldTime[arg0->craft_idx][Ctrl_ButtonBitIndex(g_CtrlBindings[arg0->craft_idx][12])] = 0.0f;
-    arg0->aim_id = 0xFFFF;
+    g_CtrlHeldTime[vars->craft_idx][Ctrl_ButtonBitIndex(g_CtrlBindings[vars->craft_idx][12])] = 0.0f;
+    vars->aim_id = 0xFFFF;
 }
 
-void Interceptor_Control(CtrlVars *arg0, f32 arg1) {
-    CraftInitVars *cv = &g_PlayerCraftVars[arg0->craft_idx];
+void Interceptor_Control(CtrlVars *vars, f32 dt) {
+    CraftInitVars *cv = &g_PlayerCraftVars[vars->craft_idx];
     f32 cam_dist;
     f32 zoom;
 
@@ -285,38 +285,38 @@ void Interceptor_Control(CtrlVars *arg0, f32 arg1) {
         f32 target = cv->targetSpeed;
         cam_dist = 0.375f;
 
-        if (((g_PadStates[arg0->craft_idx].buttons & g_CtrlBindings[arg0->craft_idx][9]) != 0) &&
-            ((g_PadStates[arg0->craft_idx].buttons & g_CtrlBindings[arg0->craft_idx][12]) == 0)) {
+        if (((g_PadStates[vars->craft_idx].buttons & g_CtrlBindings[vars->craft_idx][9]) != 0) &&
+            ((g_PadStates[vars->craft_idx].buttons & g_CtrlBindings[vars->craft_idx][12]) == 0)) {
             target -= 0.225f;
             cam_dist -= 0.375f;
         }
-        if (target < 2.25f * arg0->speed_scale) {
-            target = 2.25f * arg0->speed_scale;
+        if (target < 2.25f * vars->speed_scale) {
+            target = 2.25f * vars->speed_scale;
         }
-        target += g_CtrlHeldTime[arg0->craft_idx][Ctrl_ButtonBitIndex(g_CtrlBindings[arg0->craft_idx][12])] * 0.45f;
+        target += g_CtrlHeldTime[vars->craft_idx][Ctrl_ButtonBitIndex(g_CtrlBindings[vars->craft_idx][12])] * 0.45f;
         {
-            f32 unused = g_CtrlHeldTime[arg0->craft_idx][Ctrl_ButtonBitIndex(g_CtrlBindings[arg0->craft_idx][12])];
+            f32 unused = g_CtrlHeldTime[vars->craft_idx][Ctrl_ButtonBitIndex(g_CtrlBindings[vars->craft_idx][12])];
             if (unused > 1.0f) {
                 unused = 1.0f;
             }
         }
 
-        if (((g_PadStates[arg0->craft_idx].buttons & g_CtrlBindings[arg0->craft_idx][9]) == 0) &&
-            ((g_PadStates[arg0->craft_idx].buttons & g_CtrlBindings[arg0->craft_idx][12]) == 0) &&
+        if (((g_PadStates[vars->craft_idx].buttons & g_CtrlBindings[vars->craft_idx][9]) == 0) &&
+            ((g_PadStates[vars->craft_idx].buttons & g_CtrlBindings[vars->craft_idx][12]) == 0) &&
             (cv->speed < 3.375f)) {
             target += 0.225f;
-            if (target > 3.375f * arg0->speed_scale) {
-                target = 3.375f * arg0->speed_scale;
+            if (target > 3.375f * vars->speed_scale) {
+                target = 3.375f * vars->speed_scale;
             }
         }
         if (cam_dist < 0.0f) {
             cam_dist = 0.0f;
         }
-        if (cv->speed >= arg0->speed_scale * 4.5f) {
+        if (cv->speed >= vars->speed_scale * 4.5f) {
             cam_dist = 0.0f;
         }
-        if (target > arg0->speed_scale * 4.5f) {
-            target = arg0->speed_scale * 4.5f;
+        if (target > vars->speed_scale * 4.5f) {
+            target = vars->speed_scale * 4.5f;
         }
         cv->targetSpeed = target;
         if (target - cv->speed > cv->accelStep) {
@@ -329,33 +329,33 @@ void Interceptor_Control(CtrlVars *arg0, f32 arg1) {
         } else {
             cv->speed = target;
         }
-        arg0->speed_scale = 1.0f;
+        vars->speed_scale = 1.0f;
     }
-    Craft_Fly(cv, arg1);
-    zoom = (cv->speed - 2.25f * arg0->speed_scale) / (2.25f * arg0->speed_scale) + 1.0f;
+    Craft_Fly(cv, dt);
+    zoom = (cv->speed - 2.25f * vars->speed_scale) / (2.25f * vars->speed_scale) + 1.0f;
     cam_dist = 0.375f;
-    Camera_UpdateCraft(arg0->craft_idx, cam_dist, cam_dist, g_PlayerCraftVars[arg0->craft_idx].orient, zoom, arg1);
+    Camera_UpdateCraft(vars->craft_idx, cam_dist, cam_dist, g_PlayerCraftVars[vars->craft_idx].orient, zoom, dt);
 }
 
-void Interceptor_FireLasers(LaserArg *arg0, s32 arg1) {
+void Interceptor_FireLasers(LaserArg *vars, s32 gunIdx) {
     Mat3x4 mat;
     Vec3f dir;
     Vec3f axis;
     Quat rot;
-    CraftInitVars *c = &g_PlayerCraftVars[arg0->craft_idx];
+    CraftInitVars *c = &g_PlayerCraftVars[vars->craft_idx];
     f32 ang;
 
-    if ((arg1 & 2) != 0) {
-        hob_inst_get_hardpoint(F5_PTR_GET(c->inst, void), "c_d", arg1 & 1, &mat, 0, 0);
+    if ((gunIdx & 2) != 0) {
+        hob_inst_get_hardpoint(F5_PTR_GET(c->inst, void), "c_d", gunIdx & 1, &mat, 0, 0);
     } else {
-        hob_inst_get_hardpoint(F5_PTR_GET(c->inst, void), "a_b", arg1 & 1, &mat, 0, 0);
+        hob_inst_get_hardpoint(F5_PTR_GET(c->inst, void), "a_b", gunIdx & 1, &mat, 0, 0);
     }
-    if (F5_PTR_GET(g_Viewports[arg0->craft_idx].cam, CamMode)->mode == 3) {
-        FF_PlayEffect(&mat, &g_interceptor_cockpit_gun_offsets[arg1 & 3], c);
-        if (arg0->target_id != 0xFFFF) {
-            dir.x = arg0->target_pos.x - mat.pos.x;
-            dir.y = arg0->target_pos.y - mat.pos.y;
-            dir.z = arg0->target_pos.z - mat.pos.z;
+    if (F5_PTR_GET(g_Viewports[vars->craft_idx].cam, CamMode)->mode == 3) {
+        FF_PlayEffect(&mat, &g_interceptor_cockpit_gun_offsets[gunIdx & 3], c);
+        if (vars->target_id != 0xFFFF) {
+            dir.x = vars->target_pos.x - mat.pos.x;
+            dir.y = vars->target_pos.y - mat.pos.y;
+            dir.z = vars->target_pos.z - mat.pos.z;
             hal_VecNormalize(&dir);
             ang = math_acos_via_asin_complement(three_component_dot_product(&mat.fwd, &dir)) * 57.295776f;
             hal_VecCross(&axis, &mat.fwd, &dir);
@@ -370,35 +370,35 @@ void Interceptor_FireLasers(LaserArg *arg0, s32 arg1) {
     sndAddEmitter(NULL, &mat, c->vel, 15.0f, 0.2f, 0, 10, 110, 60);
 }
 
-void Interceptor_Update(CraftObjVars *arg0, f32 arg1) {
+void Interceptor_Update(CraftObjVars *vars, f32 dt) {
     u16 target;
-    CraftUpdateSlot *cv = &g_Players[arg0->craft_idx].craft;
+    CraftUpdateSlot *cv = &g_Players[vars->craft_idx].craft;
 
     if ((g_Players[cv->player].craft.status_flags & 1) != 0) {
         if (cv->refire_timer > 0.0f) {
-            cv->refire_timer -= arg1;
-        } else if ((g_PadStates[arg0->craft_idx].buttons & g_CtrlBindings[arg0->craft_idx][13]) != 0) {
-            if (g_Players[arg0->craft_idx].craft.fire_mode == 1) {
+            cv->refire_timer -= dt;
+        } else if ((g_PadStates[vars->craft_idx].buttons & g_CtrlBindings[vars->craft_idx][13]) != 0) {
+            if (g_Players[vars->craft_idx].craft.fire_mode == 1) {
                 cv->refire_timer += cv->refire_delay_multi;
-                Interceptor_FireLasers(arg0, cv->gun_idx);
-                Interceptor_FireLasers(arg0, cv->gun_idx + 1);
+                Interceptor_FireLasers(vars, cv->gun_idx);
+                Interceptor_FireLasers(vars, cv->gun_idx + 1);
                 cv->gun_idx ^= 2;
-            } else if (g_Players[arg0->craft_idx].craft.fire_mode == 2) {
+            } else if (g_Players[vars->craft_idx].craft.fire_mode == 2) {
                 cv->refire_timer = (f32)(cv->refire_timer + cv->refire_delay_multi * 1.5);
-                Interceptor_FireLasers(arg0, 0);
-                Interceptor_FireLasers(arg0, 1);
-                Interceptor_FireLasers(arg0, 2);
-                Interceptor_FireLasers(arg0, 3);
+                Interceptor_FireLasers(vars, 0);
+                Interceptor_FireLasers(vars, 1);
+                Interceptor_FireLasers(vars, 2);
+                Interceptor_FireLasers(vars, 3);
             } else {
                 cv->refire_timer += cv->refire_delay;
-                Interceptor_FireLasers(arg0, cv->gun_idx);
+                Interceptor_FireLasers(vars, cv->gun_idx);
                 cv->gun_idx = (cv->gun_idx + 1) & 3;
             }
         }
-        if (hud_target_update(0, arg1, cv->body, F5_PTR_GET(cv->inst, void), g_PadStates[arg0->craft_idx].buttons & g_CtrlBindings[arg0->craft_idx][14], &target, cv->obj_id) != 0) {
+        if (hud_target_update(0, dt, cv->body, F5_PTR_GET(cv->inst, void), g_PadStates[vars->craft_idx].buttons & g_CtrlBindings[vars->craft_idx][14], &target, cv->obj_id) != 0) {
             hud_target_fire(0, cv->obj_id, cv->body, F5_PTR_GET(cv->inst, void), cv->secondary_type, cv->gun_idx, target);
         }
-        if ((g_PadStates[arg0->craft_idx].buttons & g_CtrlBindings[arg0->craft_idx][15]) != 0) {
+        if ((g_PadStates[vars->craft_idx].buttons & g_CtrlBindings[vars->craft_idx][15]) != 0) {
             cv->fire_mode++;
             if (cv->fire_mode >= 3) {
                 cv->fire_mode = 0;
@@ -406,37 +406,37 @@ void Interceptor_Update(CraftObjVars *arg0, f32 arg1) {
             cv->gun_idx = 0;
         }
     }
-    target = Craft_FindAimTargetW(cv->body, &arg0->aim_pos, arg0->aim_id, 8.0f, 0.992f, 12.5f);
+    target = Craft_FindAimTargetW(cv->body, &vars->aim_pos, vars->aim_id, 8.0f, 0.992f, 12.5f);
     if (target != 0xFFFF) {
-        arg0->aim_id = target;
+        vars->aim_id = target;
     } else {
-        arg0->aim_id = 0xFFFF;
+        vars->aim_id = 0xFFFF;
     }
-    craft_contrail_update(0, arg1);
+    craft_contrail_update(0, dt);
 }
 
-s32 Interceptor_Handler(GameObj *arg0, u16 arg1, void *arg2) {
-    s32 *vars = F5_PTR_GET(arg0->vars, s32);
+s32 Interceptor_Handler(GameObj *obj, u16 msg, void *data) {
+    s32 *vars = F5_PTR_GET(obj->vars, s32);
     CraftUpdateSlot *cv;
 
-    if (arg1 != 2 && (g_LoopFlags & 4) != 0) {
+    if (msg != 2 && (g_LoopFlags & 4) != 0) {
         return 1;
     }
-    switch (arg1) {
+    switch (msg) {
         case MSG_CREATE: {
             u16 sound_params[2];
             u16 status;
-            f32 *params = (f32 *)arg2;
+            f32 *params = (f32 *)data;
 
             vars = (s32 *)heap_alloc(0x18, 0);
-            F5_PTR_SET(arg0->vars, s32, vars);
+            F5_PTR_SET(obj->vars, s32, vars);
             cv = &g_Players[(s32)params[0]].craft;
             F5_PTR_SET(cv->inst, void, hob_inst_create("tie_inter"));
-            cv->obj_id = arg0->id;
-            F5_PTR_SET(arg0->inst, void, F5_PTR_GET(cv->inst, void));
-            F5_PTR_SET(arg0->frame, void, cv->body);
+            cv->obj_id = obj->id;
+            F5_PTR_SET(obj->inst, void, F5_PTR_GET(cv->inst, void));
+            F5_PTR_SET(obj->frame, void, cv->body);
             if (params[0] >= 0.0f) {
-                g_Players[(s32)params[0]].player_obj_id = arg0->id;
+                g_Players[(s32)params[0]].player_obj_id = obj->id;
                 cv->player = (s32)params[0];
                 status = 1;
             } else {
@@ -446,13 +446,13 @@ s32 Interceptor_Handler(GameObj *arg0, u16 arg1, void *arg2) {
             Interceptor_Init(vars, (s32)params[0], status);
             cv->secondary_type = hud_target_craft_state(0);
             Trails_Create(cv, 0, &g_interceptor_trail_params);
-            actor_list_add(g_ObjListIds[1], arg0);
-            actor_list_add(g_ObjListIds[14], arg0);
+            actor_list_add(g_ObjListIds[1], obj);
+            actor_list_add(g_ObjListIds[14], obj);
             F5_PTR_SET(cv->shadow, void, shadow_mesh_alloc(0.125f, 0.125f, 7));
-            sound_params[0] = arg0->id;
+            sound_params[0] = obj->id;
             sound_params[1] = cv->craft_type;
             actor_create(EngineSound_Handler, sound_params, 1, 100);
-            actor_create(Glow_Handler, &arg0->id, 1, 100);
+            actor_create(Glow_Handler, &obj->id, 1, 100);
             break;
         }
         case MSG_RESET:
@@ -474,11 +474,11 @@ s32 Interceptor_Handler(GameObj *arg0, u16 arg1, void *arg2) {
             craft_contrail_free(0);
             break;
         case MSG_UPDATE:
-            Interceptor_Control(vars, *(f32 *)arg2);
-            Interceptor_Update(vars, *(f32 *)arg2);
+            Interceptor_Control(vars, *(f32 *)data);
+            Interceptor_Update(vars, *(f32 *)data);
             break;
         case MSG_HIT: {
-            HitMsg *hit = (HitMsg *)arg2;
+            HitMsg *hit = (HitMsg *)data;
             Craft_OnHit(&g_Players[*vars].craft, hit);
             if (hit->source_id != 0xFFFF) {
                 actor_destroy(hit->source_id);
@@ -486,7 +486,7 @@ s32 Interceptor_Handler(GameObj *arg0, u16 arg1, void *arg2) {
             break;
         }
         case MSG_DRAW: {
-            DrawArgs *da = (DrawArgs *)arg2;
+            DrawArgs *da = (DrawArgs *)data;
             cv = &g_Players[*vars].craft;
             hob_inst_release_slot(F5_PTR_GET(cv->inst, void));
             if ((cv->status_flags & 0x100) == 0) {

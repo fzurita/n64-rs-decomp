@@ -3513,9 +3513,9 @@ void RebelLogo_Load(u8 multiLogo, u8 attachRef) {
         F5_PTR_GET(*node, SubNode)->flags &= ~8;
         F5_PTR_GET(*node, SubNode)->flags |= 0x01000000;
         {
-            SubNode *tmp = F5_PTR_GET(*node, SubNode);
+            SubNode *faceNode = F5_PTR_GET(*node, SubNode);
             F5_PTR_SET(g_TitleRebelRefFaceNode, F5Ptr32, (F5Ptr32 *)node);
-            hob_mesh_replace_material(tmp, 0xFFFF, g_TitleRefMat);
+            hob_mesh_replace_material(faceNode, 0xFFFF, g_TitleRefMat);
         }
     } else {
         F5_PTR_SET(g_TitleRebelRefFaceNode, F5Ptr32, NULL);
@@ -4398,13 +4398,13 @@ s32 Star_Update(WipeState *st, f32 dt) {
         if (col != st->lastCol && col >= 0 && col < w) {
             for (row = 0; row < F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->buf, TileBuf)->h; row++) {
                 s32 idx = (row * w) + col;
-                u16 tmp;
-                tmp = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->buf, TileBuf)->tiles, u16)[idx];
+                u16 swapTile;
+                swapTile = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->buf, TileBuf)->tiles, u16)[idx];
                 F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->buf, TileBuf)->tiles, u16)[idx] = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->buf, TileBuf)->tiles, u16)[idx];
-                F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->buf, TileBuf)->tiles, u16)[idx] = tmp;
-                tmp = F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->aux, u16)[idx];
+                F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->buf, TileBuf)->tiles, u16)[idx] = swapTile;
+                swapTile = F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->aux, u16)[idx];
                 F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->aux, u16)[idx] = F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->aux, u16)[idx];
-                F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->aux, u16)[idx] = tmp;
+                F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->aux, u16)[idx] = swapTile;
             }
             st->lastCol = col;
         }
@@ -4418,13 +4418,13 @@ s32 Star_Update(WipeState *st, f32 dt) {
         if (col != st->lastCol && col >= 0 && col < w) {
             for (row = 0; row < F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->buf, TileBuf)->h; row++) {
                 s32 idx = (row * w) + col;
-                u16 tmp;
-                tmp = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->buf, TileBuf)->tiles, u16)[idx];
+                u16 swapTile;
+                swapTile = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->buf, TileBuf)->tiles, u16)[idx];
                 F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->buf, TileBuf)->tiles, u16)[idx] = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->buf, TileBuf)->tiles, u16)[idx];
-                F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->buf, TileBuf)->tiles, u16)[idx] = tmp;
-                tmp = F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->aux, u16)[idx];
+                F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->buf, TileBuf)->tiles, u16)[idx] = swapTile;
+                swapTile = F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->aux, u16)[idx];
                 F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->aux, u16)[idx] = F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->aux, u16)[idx];
-                F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->aux, u16)[idx] = tmp;
+                F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->aux, u16)[idx] = swapTile;
             }
             st->lastCol = col;
         }
@@ -6391,7 +6391,7 @@ u8 credits_scroll_step(CreditsScrollState *c, f32 dt) {
 }
 
 void Frontend_ProjectPoint(MeshObj *obj, void *mtx, Vec3 *cam, f32 scale) {
-    Vec3 tmp;
+    Vec3 localVec;
     Vec3 view;
     s32 i;
     s32 count;
@@ -6424,20 +6424,20 @@ void Frontend_ProjectPoint(MeshObj *obj, void *mtx, Vec3 *cam, f32 scale) {
                     S16Vec *srcN;
                     g_TitleProjCache[slot] = i;
                     srcN = &F5_PTR_GET(obj->norms, S16Vec)[i];
-                    tmp.x = (f32)srcN->x;
-                    tmp.y = (f32)srcN->y;
-                    tmp.z = (f32)srcN->z;
-                    hal_MtxRotateVector(mtx, &tmp, nrm);
+                    localVec.x = (f32)srcN->x;
+                    localVec.y = (f32)srcN->y;
+                    localVec.z = (f32)srcN->z;
+                    hal_MtxRotateVector(mtx, &localVec, nrm);
                     hal_VecNormalize(nrm);
                 }
 
                 {
                     S16Vec *srcV = &F5_PTR_GET(obj->verts, S16Vec)[*vertIdx++];
-                    tmp.x = (f32)srcV->x * 0.00390625f;
-                    tmp.y = (f32)srcV->y * 0.00390625f;
-                    tmp.z = (f32)srcV->z * 0.00390625f;
+                    localVec.x = (f32)srcV->x * 0.00390625f;
+                    localVec.y = (f32)srcV->y * 0.00390625f;
+                    localVec.z = (f32)srcV->z * 0.00390625f;
                 }
-                hal_MtxTransformPoint(mtx, &tmp, &view);
+                hal_MtxTransformPoint(mtx, &localVec, &view);
                 view.x -= cam->x;
                 view.y -= cam->y;
                 view.z -= cam->z;
@@ -7299,9 +7299,9 @@ s16 Title_GetTextWidth(s32 lineIdx)
 {
 
   u16 res = 0;
-  u16 tmp0;
-  tmp0 = g_TitleBiographyDefs[g_TitleBiographyPage].f16;
-  if (((s16) lineIdx) < tmp0)
+  u16 lineCount;
+  lineCount = g_TitleBiographyDefs[g_TitleBiographyPage].f16;
+  if (((s16) lineIdx) < lineCount)
   {
     res = g_TitleBiographyDefs[g_TitleBiographyPage].f14;
   }

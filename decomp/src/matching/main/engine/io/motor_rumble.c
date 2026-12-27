@@ -75,8 +75,8 @@ extern void level_run_main_loop(void);
 extern void level_unload_cleanup(void);
 extern s32 __osMotorAccess(void *, s32);
 
-void main_GameStateLoop(s32 *arg0) {
-    g_GameThreadId = *arg0;
+void main_GameStateLoop(s32 *threadIdPtr) {
+    g_GameThreadId = *threadIdPtr;
     prof_set_enabled(0);
     drive_mount_cells_store(1, g_PadStates);
     Font_InitAll();
@@ -263,10 +263,10 @@ void main_GameStateLoop(s32 *arg0) {
 void Main_Nop(void) {
 }
 
-s32 motor_rumble_stop(void *arg0) {
-    return __osMotorAccess(arg0, 0);
+s32 motor_rumble_stop(void *pfs) {
+    return __osMotorAccess(pfs, 0);
 }
 
-s32 motor_rumble_start(void *arg0) {
-    return __osMotorAccess(arg0, 1);
+s32 motor_rumble_start(void *pfs) {
+    return __osMotorAccess(pfs, 1);
 }

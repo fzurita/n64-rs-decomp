@@ -75,10 +75,10 @@ s32 Mission_GerrardV_Init(void) {
 }
 
 s32 Mission_GerrardV_Update(void) {
-    s32 temp_v0;
-    s32 temp_v0_2;
-    s32 temp_v0_3;
-    s32 temp_v0_4;
+    s32 cutsceneFlag;
+    s32 kasanFlag;
+    s32 failFlag;
+    s32 waveCount;
 
     if (Script_GetCounter(0x10) >= 3) {
         Script_FailMission();
@@ -91,11 +91,11 @@ s32 Mission_GerrardV_Update(void) {
         Script_SetBonusBit(1);
         Script_SetBonusBit(2);
     }
-    temp_v0 = Script_GetFlag(0xC);
-    if (temp_v0 == 1) {
-        temp_v0_2 = Script_GetFlag(0x20);
-        if ((temp_v0_2 == temp_v0) && (g_gerrardv_kasan_cue_said == 0)) {
-            g_gerrardv_kasan_cue_said = temp_v0_2;
+    cutsceneFlag = Script_GetFlag(0xC);
+    if (cutsceneFlag == 1) {
+        kasanFlag = Script_GetFlag(0x20);
+        if ((kasanFlag == cutsceneFlag) && (g_gerrardv_kasan_cue_said == 0)) {
+            g_gerrardv_kasan_cue_said = kasanFlag;
             Script_SayDelayed(0x31, 2.0f);
             Script_SayDelayed(0x143, 0.5f);
         }
@@ -104,15 +104,15 @@ s32 Mission_GerrardV_Update(void) {
         g_gerrardv_escort_cleared_said = 1;
         Script_Say(7);
     }
-    temp_v0_3 = Script_GetFlag(0x1A);
-    if ((temp_v0_3 == 1) && (g_gerrardv_fail_triggered == 0)) {
-        g_gerrardv_fail_triggered = temp_v0_3;
+    failFlag = Script_GetFlag(0x1A);
+    if ((failFlag == 1) && (g_gerrardv_fail_triggered == 0)) {
+        g_gerrardv_fail_triggered = failFlag;
         Script_FailMission();
         Script_Say(0xC);
     }
     if (Script_GetFlag(0xC) == 0) {
-        temp_v0_4 = Script_GetCounter(0x1F);
-        if ((temp_v0_4 == 1) && (g_gerrardv_intro_warn_armed == temp_v0_4)) {
+        waveCount = Script_GetCounter(0x1F);
+        if ((waveCount == 1) && (g_gerrardv_intro_warn_armed == waveCount)) {
             Script_SayDelayed(0xB, 1.0f);
             Script_AddDeferredCall(&Mission_GerrardV_ArmYWing1Damage, 5.0f);
             g_gerrardv_intro_warn_armed = 0;
@@ -228,9 +228,9 @@ s32 Mission_GerrardV_Start(void) {
 }
 
 s32 Mission_GerrardV_End(void) {
-    s32 temp_s0;
+    s32 lostCount;
 
-    temp_s0 = Script_GetCounter(0x28);
-    Script_SetByte7041de(6 - (temp_s0 + Script_GetCounter(0xF)));
+    lostCount = Script_GetCounter(0x28);
+    Script_SetByte7041de(6 - (lostCount + Script_GetCounter(0xF)));
     return 0;
 }

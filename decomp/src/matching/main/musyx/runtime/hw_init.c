@@ -839,7 +839,7 @@ void hwBuildVoiceSubRec(HW_VOICE_RS *hv, u16 offset, u8 ch) {
             src1_lo = (u8)(src[0] & 0x3F);
             hwFetchStreamSegments((STREAM_SPLIT_OUT *)&sub->src0_addr, F5_PTR_ADDR(F5_PTR(u8, hv->addr) + ((src[0] >> 6) * 0x28 + 0x100)), ((((padLen[0] + (src1_lo & 0x1F) + 0x1F) >> 5) + (src1_lo >> 5) + 1) >> 1) * 0x28, F5_PTR_ADDR(F5_PTR(u8, hv->addr) + 0x100));
             sub->samp_u.samp_addr = F5_PTR_ADDR(hwAllocSampleBlock(F5_PTR_ADDR(F5_PTR(u8, hv->addr))));
-            goto lbl_case3_tail;
+            goto adpcm_src0_finish;
         case SND_COMP_PCM16:
             if (len[1] != 0) {
                 src2_lo = (u8)(src[1] & 3);
@@ -852,7 +852,7 @@ void hwBuildVoiceSubRec(HW_VOICE_RS *hv, u16 offset, u8 ch) {
             }
             src1_lo = (u8)(src[0] & 3);
             hwFetchStreamSegments((STREAM_SPLIT_OUT *)&sub->src0_addr, F5_PTR_ADDR(F5_PTR(u8, hv->addr) + ((src[0] & 0xFFFC) << 1)), ((src1_lo + padLen[0] + 3) & 0xFFFC) << 1, F5_PTR_ADDR(F5_PTR(u8, hv->addr)));
-            goto lbl_case0_tail;
+            goto pcm16_src0_finish;
         }
     } else {
         switch (hv->compType) {
@@ -880,7 +880,7 @@ void hwBuildVoiceSubRec(HW_VOICE_RS *hv, u16 offset, u8 ch) {
                 sub->src0_len = sz;
                 sub->samp_u.samp_addr = hv->addr;
             }
-        lbl_case3_tail:
+        adpcm_src0_finish:
             sub->src0_lo = src1_lo;
             src1_lo &= 0x1F;
             sub->src0_seg_cnt = (padLen[0] + src1_lo + 0x1F) >> 5;
@@ -907,7 +907,7 @@ void hwBuildVoiceSubRec(HW_VOICE_RS *hv, u16 offset, u8 ch) {
                 sub->src0_seg2_len = 0;
                 sub->src0_len = sz;
             }
-        lbl_case0_tail:
+        pcm16_src0_finish:
             {
                 u16 h40 = padLen[0];
                 sub->src0_seg_cnt = 0;

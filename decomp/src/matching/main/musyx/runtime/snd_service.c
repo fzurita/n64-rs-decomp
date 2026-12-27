@@ -34,11 +34,11 @@ s16 sndSin(u16 angle) {
 }
 
 s32 sndRand(void) {
-    s32 temp_lo;
+    s32 nextRnd;
 
-    temp_lo = last_rnd * 0xA8351D63;
-    last_rnd = temp_lo;
-    return ((u32) temp_lo >> 6) & 0xFFFF;
+    nextRnd = last_rnd * 0xA8351D63;
+    last_rnd = nextRnd;
+    return ((u32) nextRnd >> 6) & 0xFFFF;
 }
 
 void salMalloc(void *p) {
@@ -76,14 +76,14 @@ void *sndBSearch(void *key, void *base, s32 num, s32 len, SND_COMPARE cmp) {
   return NULL;
 }
 
-void sndConvertMs(s32 *arg0) {
-    *arg0 <<= 8;
+void sndConvertMs(s32 *timeMs) {
+    *timeMs <<= 8;
 }
 
-void sndConvertTicks(u32 *arg0, SYNTH_VOICE *arg1) {
-    *arg0 = (u32) (((u32) (*arg0 << 0x10) / synthGetTicksPerSec(arg1)) * 0x3E8) >> 5;
+void sndConvertTicks(u32 *ticks, SYNTH_VOICE *svoice) {
+    *ticks = (u32) (((u32) (*ticks << 0x10) / synthGetTicksPerSec(svoice)) * 0x3E8) >> 5;
 }
 
-u32 sndConvert2Ms(u32 arg0) {
-    return arg0 >> 8;
+u32 sndConvert2Ms(u32 timeFixed) {
+    return timeFixed >> 8;
 }

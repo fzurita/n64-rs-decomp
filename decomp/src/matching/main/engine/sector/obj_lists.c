@@ -15,14 +15,14 @@ typedef double f64;
 extern s32 actor_list_alloc_node(void *);
 extern s16 g_ObjListIds[];
 void ObjLists_Create(void) {
-    s16 *var_s0;
-    s32 var_s1;
+    s16 *slot;
+    s32 i;
 
-    var_s1 = 0;
-    var_s0 = g_ObjListIds;
+    i = 0;
+    slot = g_ObjListIds;
     do {
-        *var_s0 = actor_list_alloc_node(0);
-        var_s1 += 1;
-        var_s0 += 1;
-    } while (var_s1 < 0x20);
+        *slot = actor_list_alloc_node(0);
+        i += 1;
+        slot += 1;
+    } while (i < 0x20);
 }

@@ -35,71 +35,71 @@ extern u8 speech_is_slot_active(u8);
 extern void speech_stop_slot(u32);
 extern void *heap_alloc(s32, s32);
 
-s32 SpeechQueue_Update(SpeechQueue *arg0, f32 arg1) {
-    if (arg0 == NULL) {
+s32 SpeechQueue_Update(SpeechQueue *queue, f32 dt) {
+    if (queue == NULL) {
         return 1;
     }
-    if (arg0->stopping == 1) {
-        if (arg0->handle != 0) {
-            arg0->fade += arg1;
-            if (arg0->fade > 1.0f) {
-                arg0->fade = 1.0f;
+    if (queue->stopping == 1) {
+        if (queue->handle != 0) {
+            queue->fade += dt;
+            if (queue->fade > 1.0f) {
+                queue->fade = 1.0f;
             }
-            speech_set_volume_scale(1.0f - arg0->fade);
-            if (arg0->fade == 1.0f) {
-                speech_stop_slot(arg0->handle);
+            speech_set_volume_scale(1.0f - queue->fade);
+            if (queue->fade == 1.0f) {
+                speech_stop_slot(queue->handle);
                 return 1;
             }
             return 0;
         }
-        heap_free(arg0);
+        heap_free(queue);
         return 1;
     }
-    if (arg0->active != 0) {
-        if (arg0->handle != 0) {
-            if (!speech_is_slot_active(arg0->handle)) {
-                arg0->handle = 0;
+    if (queue->active != 0) {
+        if (queue->handle != 0) {
+            if (!speech_is_slot_active(queue->handle)) {
+                queue->handle = 0;
             }
         } else {
-            arg0->timer += arg1;
-            if (arg0->timer > arg0->delay) {
-                arg0->timer = 0.0f;
-                arg0->active = 0;
+            queue->timer += dt;
+            if (queue->timer > queue->delay) {
+                queue->timer = 0.0f;
+                queue->active = 0;
             }
         }
     } else {
-        if (arg0->idx == arg0->count) {
-            heap_free(arg0);
+        if (queue->idx == queue->count) {
+            heap_free(queue);
             return 1;
         }
-        arg0->handle = speech_play_stream(arg0->samples[arg0->idx], arg0->vol);
-        arg0->active = 1;
-        arg0->idx += 1;
+        queue->handle = speech_play_stream(queue->samples[queue->idx], queue->vol);
+        queue->active = 1;
+        queue->idx += 1;
     }
     return 0;
 }
 
-SpeechQueueInit *SpeechQueue_Create(u16 *arg0, f32 arg1, s8 arg2) {
+SpeechQueueInit *SpeechQueue_Create(u16 *samples, f32 delay, s8 vol) {
     u16 i;
     SpeechQueueInit *obj;
 
     obj = (SpeechQueueInit *)heap_alloc(0x24, 0);
-    obj->vol = arg2;
+    obj->vol = vol;
     obj->timerRaw = 0;
     obj->idx = 0;
     obj->handle = 0;
     obj->active = 0;
     obj->stopping = 0;
     obj->fadeRaw = 0;
-    obj->delay = arg1;
+    obj->delay = delay;
     speech_set_volume_scale(1.0f);
-    for (i = 0; arg0[i] != 0xFFFF; i++) {
-        obj->samples[i] = arg0[i];
+    for (i = 0; samples[i] != 0xFFFF; i++) {
+        obj->samples[i] = samples[i];
     }
     obj->count = i;
     return obj;
 }
 
-void Scroller_RequestStop(SpeechQueue *arg0) {
-    arg0->stopping = 1;
+void Scroller_RequestStop(SpeechQueue *queue) {
+    queue->stopping = 1;
 }

@@ -2437,8 +2437,8 @@ void Cutscene_UpdateTimers(CsScriptTimers *script) {
         }
         hal_MtxIdentity(&((CsSlotTimer *)F5_PTR_GET(g_CsObjects, CsSlot))[i].world);
         for (k = n; k >= 0; k--) {
-            HalMatrix tmp = ((CsSlotTimer *)F5_PTR_GET(g_CsObjects, CsSlot))[i].world;
-            hal_MtxMul(&tmp, mats[k], &((CsSlotTimer *)F5_PTR_GET(g_CsObjects, CsSlot))[i].world);
+            HalMatrix prevWorld = ((CsSlotTimer *)F5_PTR_GET(g_CsObjects, CsSlot))[i].world;
+            hal_MtxMul(&prevWorld, mats[k], &((CsSlotTimer *)F5_PTR_GET(g_CsObjects, CsSlot))[i].world);
         }
         ((CsSlotTimer *)F5_PTR_GET(g_CsObjects, CsSlot))[i].pos.x = ((CsSlotTimer *)F5_PTR_GET(g_CsObjects, CsSlot))[i].world.t.x;
         ((CsSlotTimer *)F5_PTR_GET(g_CsObjects, CsSlot))[i].pos.y = ((CsSlotTimer *)F5_PTR_GET(g_CsObjects, CsSlot))[i].world.t.y;
@@ -3991,7 +3991,7 @@ void *Cutscene_NoOp(void) {
 
 void Cutscene_UpdateExtraObjects(CsScriptExtra *script) {
     u16 i, j;
-    CsExtraEvent tmp;
+    CsExtraEvent swapBuf;
 
     if (script->numEvents <= 1) {
         return;
@@ -4001,9 +4001,9 @@ void Cutscene_UpdateExtraObjects(CsScriptExtra *script) {
             CsExtraEvent *a = &script->events[i];
             CsExtraEvent *b = &script->events[j];
             if (a->frame > b->frame) {
-                c_memcpy(&tmp, a, sizeof(CsExtraEvent));
+                c_memcpy(&swapBuf, a, sizeof(CsExtraEvent));
                 c_memcpy(a, b, sizeof(CsExtraEvent));
-                c_memcpy(b, &tmp, sizeof(CsExtraEvent));
+                c_memcpy(b, &swapBuf, sizeof(CsExtraEvent));
             }
         }
     }

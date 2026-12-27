@@ -21,15 +21,15 @@ extern void heap_free(void *);
 extern u8 gsys_UnloadResource(s32, s32);
 extern s32 drive_ring_post_read(s32, void *, s32, s32, s32, void *);
 
-s32 string_table_load(void *arg0, s32 arg1) {
-    s32 slot = drive_ring_post_open(g_GameThreadId, 0, g_data_drive, arg0, 1);
+s32 string_table_load(void *path, s32 isSay) {
+    s32 slot = drive_ring_post_open(g_GameThreadId, 0, g_data_drive, path, 1);
     u32 size;
     drive_ring_post_read(g_GameThreadId, 0, slot, 0, 0x1C, &g_string_table_hdr);
     g_string_table_count = g_string_table_hdr.numStrings;
     if (g_GameInfo.lang >= g_string_table_hdr.numLangs) {
         g_GameInfo.lang = 0;
     }
-    if (!(arg1 & 0xFF)) {
+    if (!(isSay & 0xFF)) {
         u8 *p;
         u8 key;
         size = g_string_table_hdr.langOffset[g_GameInfo.lang + 1] - g_string_table_hdr.langOffset[g_GameInfo.lang];
@@ -53,14 +53,14 @@ s32 string_table_load(void *arg0, s32 arg1) {
     return 1;
 }
 
-s32 TextRes_LoadGame(void *arg0) {
-    return string_table_load(arg0, 0);
+s32 TextRes_LoadGame(void *path) {
+    return string_table_load(path, 0);
 }
 
-char *string_table_get(s32 arg0) {
-    if ((arg0 >= 0) && (arg0 < (s32) g_string_table_count)) {
+char *string_table_get(s32 index) {
+    if ((index >= 0) && (index < (s32) g_string_table_count)) {
         u16 *offs = (u16 *)F5_PTR_GET(g_string_table_buf, u8);
-        return (char *)(F5_PTR_GET(g_string_table_buf, u8) + offs[arg0]);
+        return (char *)(F5_PTR_GET(g_string_table_buf, u8) + offs[index]);
     }
     return NULL;
 }
@@ -80,13 +80,13 @@ void string_table_free(void) {
     F5_PTR_SET(g_string_table_aux_buf, u16, NULL);
 }
 
-s32 TextRes_LoadSay(void *arg0) {
-    return string_table_load(arg0, 1);
+s32 TextRes_LoadSay(void *path) {
+    return string_table_load(path, 1);
 }
 
-void TextRes_DecodeSay(s32 arg0) {
-    u16 off = F5_PTR_GET(g_string_table_aux_buf, u16)[arg0];
-    s32 len = F5_PTR_GET(g_string_table_aux_buf, u16)[arg0 + 1] - off;
+void TextRes_DecodeSay(s32 index) {
+    u16 off = F5_PTR_GET(g_string_table_aux_buf, u16)[index];
+    s32 len = F5_PTR_GET(g_string_table_aux_buf, u16)[index + 1] - off;
     u8 *p;
     u8 key;
     drive_ring_post_read(g_GameThreadId, 0, g_string_table_res_handle, g_string_table_lang_offset + off, len, g_subtitleText);
@@ -106,6 +106,6 @@ void TextRes_DecodeSay(s32 arg0) {
     }
 }
 
-u8 *TextRes_GetSayString(u16 arg0) {
+u8 *TextRes_GetSayString(u16 index) {
     return g_subtitleText;
 }

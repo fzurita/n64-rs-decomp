@@ -430,7 +430,7 @@ s32 actor_particle_emitter_handler(GameObj *obj, u16 msg, void *data) {
             DrawMsgArgs *draw;
             delta.x = delta.y = delta.z = 0.0f;
             draw = (DrawMsgArgs *)data;
-            if ((((u32)vars << 1) & 1U) != 0U) {
+            if (((F5_PTR_ADDR(vars) << 1) & 1U) != 0U) {
                 draw = (DrawMsgArgs *)vars;
             }
             if (vars->attachLink != 0xFFFF && vars->dtAccum.f > 0.0f) {
@@ -710,25 +710,25 @@ void particle_list_update(ParticleEmitterUpdate *emitter, f32 dt, Vec3f *posOffs
             for (j = 0; F5_PTR_GET(forces[j], ParticleForce) != NULL; j++) {
                 ParticleForce *f = F5_PTR_GET(forces[j], ParticleForce);
                 if (f->isPoint != 0) {
-                    f32 tmp;
+                    f32 diff;
                     f32 xx;
                     f32 yy;
                     f32 distSq;
 
-                    tmp = (pt->pos.x + emitter->pos.x) - f->pos.x;
-                    xx = tmp * tmp;
-                    tmp = (pt->pos.y + emitter->pos.y) - f->pos.y;
-                    yy = tmp * tmp;
-                    tmp = (pt->pos.z + emitter->pos.z) - f->pos.z;
-                    distSq = xx + yy + tmp * tmp;
+                    diff = (pt->pos.x + emitter->pos.x) - f->pos.x;
+                    xx = diff * diff;
+                    diff = (pt->pos.y + emitter->pos.y) - f->pos.y;
+                    yy = diff * diff;
+                    diff = (pt->pos.z + emitter->pos.z) - f->pos.z;
+                    distSq = xx + yy + diff * diff;
                     if (distSq < f->radiusSq) {
                         f32 dist = sqrtf(distSq);
                         distSq = (1.0f - distSq / f->radiusSq) * dt;
-                        tmp = (f->strength * distSq) / dist;
-                        if (tmp != 0.0f) {
-                            gx += ((f->pos.x - pt->pos.x) - emitter->pos.x) * tmp;
-                            gy += ((f->pos.y - pt->pos.y) - emitter->pos.y) * tmp;
-                            gz += ((f->pos.z - pt->pos.z) - emitter->pos.z) * tmp;
+                        diff = (f->strength * distSq) / dist;
+                        if (diff != 0.0f) {
+                            gx += ((f->pos.x - pt->pos.x) - emitter->pos.x) * diff;
+                            gy += ((f->pos.y - pt->pos.y) - emitter->pos.y) * diff;
+                            gz += ((f->pos.z - pt->pos.z) - emitter->pos.z) * diff;
                         }
                         gx += f->accel.x * distSq;
                         gy += f->accel.y * distSq;
@@ -807,12 +807,12 @@ void particle_list_update(ParticleEmitterUpdate *emitter, f32 dt, Vec3f *posOffs
 }
 
 static __inline__ void init_emitter_defaults(ParticleEmitterParams *em, ParticleOriginFrame *origin) {
-    s32 tmp;
+    s32 spritesAddr;
     float fval;
     em->pos = origin->pos;
     em->dir = origin->fwd;
     hal_VecCross(&em->side, &origin->fwd, &origin->up);
-    tmp = (s32)F5_PTR_ADDR(F5_PTR_GET(g_ParticleSprites, void));
+    spritesAddr = (s32)F5_PTR_ADDR(F5_PTR_GET(g_ParticleSprites, void));
     em->vel.z = 0.0f;
     em->vel.y = 0.0f;
     em->vel.x = 0.0f;
@@ -838,7 +838,7 @@ static __inline__ void init_emitter_defaults(ParticleEmitterParams *em, Particle
     em->life = 2.0f;
     em->alphaScale = 1.0f;
     em->alphaDecay = 0.7f;
-    em->frames = tmp;
+    em->frames = spritesAddr;
     em->radius = 5.0f;
 }
 
@@ -898,7 +898,7 @@ void particles_shutdown(void) {
 }
 
 void particle_emitter_cfg_init(ParticleEmitterInitParams *params, ParticleOriginFrame *origin, s32 unused) {
-    s32 tmp;
+    s32 spritesAddr;
 
     if (origin != NULL) {
         params->pos = origin->pos;
@@ -912,7 +912,7 @@ void particle_emitter_cfg_init(ParticleEmitterInitParams *params, ParticleOrigin
         params->dir.z = 1.0f;
         params->side.x = 1.0f;
     }
-    tmp = (s32)F5_PTR_ADDR(F5_PTR_GET(g_ParticleSprites, void));
+    spritesAddr = (s32)F5_PTR_ADDR(F5_PTR_GET(g_ParticleSprites, void));
     params->sizeStart = 0xC;
     params->spreadSide = 0;
     params->spreadDir = 0;
@@ -934,7 +934,7 @@ void particle_emitter_cfg_init(ParticleEmitterInitParams *params, ParticleOrigin
     params->drag = 0.0f;
     params->alphaScale = 1.0f;
     params->alphaDecay = 0.7f;
-    params->frames = tmp;
+    params->frames = spritesAddr;
     params->radius = 5.0f;
 }
 

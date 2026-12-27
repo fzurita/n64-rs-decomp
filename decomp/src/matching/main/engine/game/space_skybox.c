@@ -152,24 +152,24 @@ extern void *hal_MaterialLockTexels(u16);
 extern s32 hal_MaterialUnlockTexels(u16, void *);
 extern s32 *hal_PaletteLock(u16);
 extern s32 hal_PaletteUnlock(u16, void *);
-CachedTile *TileCache_GetOutside(s32 arg0, s32 arg1);
+CachedTile *TileCache_GetOutside(s32 tileX, s32 tileZ);
 void TileCache_Touch(CachedTile *t, f32 use);
-void TileTexCache_WorkerThread(s32 *arg0);
+void TileTexCache_WorkerThread(s32 *taskId);
 
-void TileCache_Init(s32 arg0) {
+void TileCache_Init(s32 poolCount) {
     s32 i;
     s32 j;
     s32 off;
     u8 *buf;
     CachedTile *t;
 
-    F5_PTR_SET(cached_tiles_pool, CachedTile, (CachedTile *)heap_alloc(arg0 * sizeof(CachedTile), 0));
-    g_TilePoolCount = arg0;
-    for (i = 0; i < arg0; i++) {
+    F5_PTR_SET(cached_tiles_pool, CachedTile, (CachedTile *)heap_alloc(poolCount * sizeof(CachedTile), 0));
+    g_TilePoolCount = poolCount;
+    for (i = 0; i < poolCount; i++) {
         F5_PTR_GET(cached_tiles_pool, CachedTile)[i].index = i;
     }
     off = 5 * sizeof(CachedTile);
-    for (i = 5; i < arg0; i++) {
+    for (i = 5; i < poolCount; i++) {
         t = (CachedTile *)((u8 *)F5_PTR_GET(cached_tiles_pool, CachedTile) + off);
         t->prev = i - 1;
         t->next = i + 1;
@@ -194,7 +194,7 @@ void TileCache_Init(s32 arg0) {
     }
     if (((u32)off << 1) & 1U) { do { do { g_TilePoolCount = off; g_CnormCount = off; } while (0); } while (0); }
     F5_PTR_GET(cached_tiles_pool, CachedTile)[5].prev = 3;
-    F5_PTR_GET(cached_tiles_pool, CachedTile)[arg0 - 1].next = 4;
+    F5_PTR_GET(cached_tiles_pool, CachedTile)[poolCount - 1].next = 4;
     for (i = 0; i < 3; i++) {
         F5_PTR_GET(cached_tiles_pool, CachedTile)[i].next = 0xFFFF;
         F5_PTR_GET(cached_tiles_pool, CachedTile)[i].prev = 0xFFFF;
@@ -209,29 +209,29 @@ void TileCache_Init(s32 arg0) {
     t->nextCopy = 0xFFFF;
     t->owner = 0xFFFF;
     t = &F5_PTR_GET(cached_tiles_pool, CachedTile)[4];
-    F5_PTR_GET(cached_tiles_pool, CachedTile)[4].prev = arg0 - 1;
+    F5_PTR_GET(cached_tiles_pool, CachedTile)[4].prev = poolCount - 1;
     t->next = 0xFFFF;
     t->prevCopy = 0xFFFF;
     t->nextCopy = 0xFFFF;
     t->owner = 0xFFFF;
-    g_CnormCount = arg0 * 2;
-    F5_PTR_SET(cnorm_pool, void, heap_alloc((arg0 * 8 + g_CnormCount + 1) * 12, 0));
+    g_CnormCount = poolCount * 2;
+    F5_PTR_SET(cnorm_pool, void, heap_alloc((poolCount * 8 + g_CnormCount + 1) * 12, 0));
     F5_PTR_SET(cnorm_free, s16, (s16 *)heap_alloc(g_CnormCount * 2, 0));
     for (i = 0; i < g_CnormCount; i++) {
         F5_PTR_GET(cnorm_free, s16)[i] = i * 5 + 1;
     }
     g_CnormFreeCount = g_CnormCount;
-    g_DynColorMax = arg0 / 10;
+    g_DynColorMax = poolCount / 10;
     buf = (u8 *)heap_alloc(g_DynColorMax * 200, 0);
     F5_PTR_SET(tile_dcol_bufs[0], u8, buf);
     F5_PTR_SET(tile_dcol_bufs[1], u8, buf + g_DynColorMax * 100);
 }
 
-void TileTexCache_Init(u32 arg0) {
+void TileTexCache_Init(u32 reserveBytes) {
     s32 i;
     TempTexBuf *buf;
 
-    g_TileTexCacheCount = ((get_palette_texel_cursor_gap() - arg0) / 2112U) + 4;
+    g_TileTexCacheCount = ((get_palette_texel_cursor_gap() - reserveBytes) / 2112U) + 4;
     F5_PTR_SET(g_TileTexCacheSlots, TileTexSlot, (TileTexSlot *)heap_alloc(g_TileTexCacheCount * sizeof(TileTexSlot), 0));
 
     for (i = 5; i < g_TileTexCacheCount; i++) {
@@ -315,20 +315,20 @@ void TileTexCache_Reset(void) {
     F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[4].next = 0xFFFF;
 }
 
-void *TileCache_Get(s32 arg0, s32 arg1, s32 arg2) {
+void *TileCache_Get(s32 tileX, s32 tileZ, s32 returnCached) {
     s32 cellIdx;
     u16 head;
 
-    if (arg0 < 0 || arg0 >= world_hmap.width || arg1 < 0 || arg1 >= world_hmap.height) {
-        return TileCache_GetOutside(arg0, arg1);
+    if (tileX < 0 || tileX >= world_hmap.width || tileZ < 0 || tileZ >= world_hmap.height) {
+        return TileCache_GetOutside(tileX, tileZ);
     }
 
-    cellIdx = arg0 + arg1 * world_hmap.width;
+    cellIdx = tileX + tileZ * world_hmap.width;
     head = F5_PTR_GET(world_hmap.cells, u16)[cellIdx];
     {
         u32 h = head;
         if (h != 0xFFFF) {
-            if ((head & 0x8000) && arg2 != 0) {
+            if ((head & 0x8000) && returnCached != 0) {
                 return F5_PTR_GET(F5_PTR_GET(map_nodes_pool, MapNode)[h & 0x7FFF].data, void);
             }
         }
@@ -390,8 +390,8 @@ void *TileCache_Get(s32 arg0, s32 arg1, s32 arg2) {
             tile->mapNode = 0xFFFF;
         }
 
-        tile->x = arg0;
-        tile->z = arg1;
+        tile->x = tileX;
+        tile->z = tileZ;
         {
             TileRec *ti = &F5_PTR_GET(world_hmap.recs, TileRec)[F5_PTR_GET(world_hmap.grid, u16)[cellIdx] & 0x1FFF];
             tile->midY = ((f32)ti->minY + (f32)(ti->maxY - ti->minY) * 0.5f) * world_hmap.scaleY * 0.00390625f * 0.5f;
@@ -403,24 +403,24 @@ void *TileCache_Get(s32 arg0, s32 arg1, s32 arg2) {
 
 #define CLAMP_X(x) ((x) < 0 ? 0 : ((x) >= world_hmap.width ? world_hmap.width - 1 : (x)))
 #define CLAMP_Y(y) ((y) < 0 ? 0 : ((y) >= world_hmap.height ? world_hmap.height - 1 : (y)))
-CachedTile *TileCache_GetOutside(s32 arg0, s32 arg1) {
+CachedTile *TileCache_GetOutside(s32 tileX, s32 tileZ) {
     s32 x;
     s32 y;
     CachedTile *base;
     u16 tile;
     u32 t32;
 
-    if (arg0 < 0) {
+    if (tileX < 0) {
         x = 0;
-        y = CLAMP_Y(arg1);
-    } else if (arg0 >= world_hmap.width) {
+        y = CLAMP_Y(tileZ);
+    } else if (tileX >= world_hmap.width) {
         x = world_hmap.width - 1;
-        y = CLAMP_Y(arg1);
-    } else if (arg1 < 0) {
-        x = CLAMP_X(arg0);
+        y = CLAMP_Y(tileZ);
+    } else if (tileZ < 0) {
+        x = CLAMP_X(tileX);
         y = 0;
     } else {
-        x = CLAMP_X(arg0);
+        x = CLAMP_X(tileX);
         y = world_hmap.height - 1;
     }
 
@@ -435,7 +435,7 @@ CachedTile *TileCache_GetOutside(s32 arg0, s32 arg1) {
 
         while (idx != 0xFFFF) {
             cur = &F5_PTR_GET(cached_tiles_pool, CachedTile)[idx];
-            if (cur->x == arg0 && cur->z == arg1) {
+            if (cur->x == tileX && cur->z == tileZ) {
                 break;
             }
             idx = cur->nextCopy;
@@ -448,8 +448,8 @@ CachedTile *TileCache_GetOutside(s32 arg0, s32 arg1) {
         TileCache_Touch(base, 1.0f);
         cur = TileCache_Get(x, y, 0);
         if (cur != NULL) {
-            cur->x = arg0;
-            cur->z = arg1;
+            cur->x = tileX;
+            cur->z = tileZ;
             cur->flags |= 0x20;
             if ((cur->nextCopy = base->nextCopy) != 0xFFFF) {
                 F5_PTR_GET(cached_tiles_pool, CachedTile)[base->nextCopy].prevCopy = cur->index;
@@ -466,7 +466,7 @@ CachedTile *TileCache_GetOutside(s32 arg0, s32 arg1) {
         if (base != NULL) {
             if (((u32)base << 1) & 1U) { do { do { base->prev = 0; base->next = 0; } while (0); } while (0); }
         TileCache_Touch(base, 1.0f);
-            return TileCache_GetOutside(arg0, arg1);
+            return TileCache_GetOutside(tileX, tileZ);
         }
         return NULL;
     }
@@ -699,15 +699,15 @@ void TileTexCache_Free(void) {
     gsys_UnloadResource(g_GameThreadId, g_TileTexFileHandle);
 }
 
-void TileTexCache_WorkerThread(s32 *arg0) {
+void TileTexCache_WorkerThread(s32 *taskId) {
     while (1) {
-        ReqItem *req = drive_sync_wait_result(*arg0);
+        ReqItem *req = drive_sync_wait_result(*taskId);
         s32 *buf1 = (s32 *)hal_MaterialLockTexels(F5_PTR_GET(req->info, TexInfo)->matId);
         s32 *buf2 = hal_PaletteLock(F5_PTR_GET(req->info, TexInfo)->palId);
         s32 i;
         s32 sz = 0x820;
 
-        drive_ring_post_read(*arg0, 0, g_TileTexFileHandle, req->offset * 0x820, sz, buf1);
+        drive_ring_post_read(*taskId, 0, g_TileTexFileHandle, req->offset * 0x820, sz, buf1);
         for (i = 0; i < 8; i++) {
             buf2[i] = buf1[0x200 + i];
         }

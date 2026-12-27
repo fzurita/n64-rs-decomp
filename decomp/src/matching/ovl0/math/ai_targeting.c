@@ -60,7 +60,7 @@ typedef struct {
     u8 idleOnly;
     u8 playerLock;
 } AiTarget;
-typedef s32 (*AiGunCallback)(s32, s8);
+typedef s32 (*AiGunCallback)(void *, s8);
 typedef struct {
     f32 period;
     f32 pause;
@@ -590,14 +590,14 @@ void ai_weapon_burst_update(AiRec *ai, AiGun *gun, f32 dt, f32 unused) {
             if (gun->delay <= 0.0f && gun->armed != 0) {
                 gun->delay = 0.0f;
                 gun->burst++;
-                if (F5_FPTR_GET(gun->callback, AiGunCallback)((s32)Obj_Get(ai->myId), (s8)gun->burst) != 0) {
+                if (F5_FPTR_GET(gun->callback, AiGunCallback)(Obj_Get(ai->myId), (s8)gun->burst) != 0) {
                     F5_FPTR_SET(gun->callback, AiGunCallback, NULL);
                 }
             }
         } else if (gun->armed != 0) {
             gun->delay = 0.0f;
             gun->burst = 0;
-            if (F5_FPTR_GET(gun->callback, AiGunCallback)((s32)Obj_Get(ai->myId), 0) != 0) {
+            if (F5_FPTR_GET(gun->callback, AiGunCallback)(Obj_Get(ai->myId), 0) != 0) {
                 F5_FPTR_SET(gun->callback, AiGunCallback, NULL);
             }
             gun->shot++;
@@ -855,7 +855,12 @@ s32 ai_check_line_of_fire(AiRec *ai, void *frame, AiGun *gunOrSlot, f32 *outHitD
     s32 i;
     s32 rawRange;
 
+#ifdef PC_PORT
+    /* Avoid truncating 64-bit AiGun* pointers to s32 on LP64 hosts. */
+    switch ((unsigned long long)gunOrSlot) {
+#else
     switch ((s32)gunOrSlot) {
+#endif
     case AIGUN_PRIMARY:
         maxRange = (f32)ai->guns[0].rangeX100 / 100.0f;
         break;
@@ -877,7 +882,11 @@ s32 ai_check_line_of_fire(AiRec *ai, void *frame, AiGun *gunOrSlot, f32 *outHitD
     } else if (outHitDist != NULL) {
         *outHitDist = 0.0f;
     }
+#ifdef PC_PORT
+    switch ((unsigned long long)gunOrSlot) {
+#else
     switch ((s32)gunOrSlot) {
+#endif
     case AIGUN_PRIMARY:
         ai->guns[0].blocked = hitTerrain;
         ai->guns[0].fireRange = q.range;

@@ -347,43 +347,43 @@ next_shape:
     return 0;
 }
 
-s32 coll_ray_vs_model(ColObj *arg0, Vec3 *arg1, Vec3 *arg2, RayHit *arg3) {
+s32 coll_ray_vs_model(ColObj *obj, Vec3 *origin, Vec3 *dir, RayHit *hit) {
     Sphere *s;
     f32 dx, dy, dz;
     f32 dot, dd, aa;
     f32 len;
 
-    s = coll_SphereRayAsm(arg0, F5_PTR_GET(arg0->def, ColDef)->boundSphere, arg1, arg2);
+    s = coll_SphereRayAsm(obj, F5_PTR_GET(obj->def, ColDef)->boundSphere, origin, dir);
     if (s != NULL) {
-        if (F5_PTR_GET(F5_PTR_GET(arg0->def, ColDef)->shapes, void) == NULL) {
-            if (arg3 != NULL) {
-                dx = s->center.x - arg1->x;
-                dy = s->center.y - arg1->y;
-                dz = s->center.z - arg1->z;
-                dot = dx * arg2->x + dy * arg2->y + dz * arg2->z;
+        if (F5_PTR_GET(F5_PTR_GET(obj->def, ColDef)->shapes, void) == NULL) {
+            if (hit != NULL) {
+                dx = s->center.x - origin->x;
+                dy = s->center.y - origin->y;
+                dz = s->center.z - origin->z;
+                dot = dx * dir->x + dy * dir->y + dz * dir->z;
                 dd = dx * dx + dy * dy + dz * dz;
-                aa = arg2->x * arg2->x + arg2->y * arg2->y + arg2->z * arg2->z;
+                aa = dir->x * dir->x + dir->y * dir->y + dir->z * dir->z;
                 len = sqrtf(aa);
                 dd = s->r2 - dd + (dot * dot) / aa;
                 dot = dot / len - sqrtf(dd);
                 len = dot / len;
-                arg3->t = len;
-                arg3->hitPos.x = arg1->x + arg2->x * arg3->t;
-                arg3->hitPos.y = arg1->y + arg2->y * arg3->t;
-                arg3->hitPos.z = arg1->z + arg2->z * arg3->t;
+                hit->t = len;
+                hit->hitPos.x = origin->x + dir->x * hit->t;
+                hit->hitPos.y = origin->y + dir->y * hit->t;
+                hit->hitPos.z = origin->z + dir->z * hit->t;
 
-                arg3->normal.x = s->center.x - arg3->hitPos.x;
-                arg3->normal.y = s->center.y - arg3->hitPos.y;
-                arg3->normal.z = s->center.z - arg3->hitPos.z;
-                hal_VecNormalize(&arg3->normal);
+                hit->normal.x = s->center.x - hit->hitPos.x;
+                hit->normal.y = s->center.y - hit->hitPos.y;
+                hit->normal.z = s->center.z - hit->hitPos.z;
+                hal_VecNormalize(&hit->normal);
 
-                arg3->dist = sqrtf((arg2->x * arg2->x + arg2->y * arg2->y + arg2->z * arg2->z) * arg3->t * arg3->t);
-                arg3->volume = s->r2 * 4.1887903f * sqrtf(s->r2);
-                F5_PTR_SET(arg3->partName, u8, NULL);
+                hit->dist = sqrtf((dir->x * dir->x + dir->y * dir->y + dir->z * dir->z) * hit->t * hit->t);
+                hit->volume = s->r2 * 4.1887903f * sqrtf(s->r2);
+                F5_PTR_SET(hit->partName, u8, NULL);
             }
             return 1;
         } else {
-            if (coll_ray_vs_model_prims(arg0, arg1, arg2, arg3) != 0) {
+            if (coll_ray_vs_model_prims(obj, origin, dir, hit) != 0) {
                 return 1;
             }
         }
@@ -391,8 +391,8 @@ s32 coll_ray_vs_model(ColObj *arg0, Vec3 *arg1, Vec3 *arg2, RayHit *arg3) {
     return 0;
 }
 
-f32 coll_ray_vs_model_sphere_t(ColInstRaw *arg0, Vec3 *arg1, Vec3 *arg2) {
-    ColSphere *s = coll_SphereRayAsm(arg0, F5_PTR_GET(arg0->def, u8) + 0x48, arg1, arg2);
+f32 coll_ray_vs_model_sphere_t(ColInstRaw *inst, Vec3 *origin, Vec3 *dir) {
+    ColSphere *s = coll_SphereRayAsm(inst, F5_PTR_GET(inst->def, u8) + 0x48, origin, dir);
     f32 dx, dy, dz;
     f32 dotx, doty, dotz, dot;
     f32 dx2, dy2, dz2, d2;
@@ -401,18 +401,18 @@ f32 coll_ray_vs_model_sphere_t(ColInstRaw *arg0, Vec3 *arg1, Vec3 *arg2) {
     if (s == NULL) {
         ret = -1.0f;
     } else {
-        dx = s->x - arg1->x;
-        dotx = dx * arg2->x;
+        dx = s->x - origin->x;
+        dotx = dx * dir->x;
         dx2 = dx * dx;
-        lx2 = arg2->x * arg2->x;
-        dy = s->y - arg1->y;
-        doty = dy * arg2->y;
+        lx2 = dir->x * dir->x;
+        dy = s->y - origin->y;
+        doty = dy * dir->y;
         dy2 = dy * dy;
-        ly2 = arg2->y * arg2->y;
-        do { dz = s->z - arg1->z; } while (0);
-        dotz = dz * arg2->z;
+        ly2 = dir->y * dir->y;
+        do { dz = s->z - origin->z; } while (0);
+        dotz = dz * dir->z;
         dz2 = dz * dz;
-        lz2 = arg2->z * arg2->z;
+        lz2 = dir->z * dir->z;
         dot = (dotx + doty) + dotz;
         d2 = dx2 + dy2 + dz2;
         l2 = lx2 + ly2 + lz2;
@@ -420,11 +420,11 @@ f32 coll_ray_vs_model_sphere_t(ColInstRaw *arg0, Vec3 *arg1, Vec3 *arg2) {
         do { len = sqrtf(l2); } while (0);
         dot = dot / len - sqrtf(disc);
         ret = dot / len;
-        if ((((u32)arg1) << 1) & 1U) { arg1->x = disc; dotz = arg1->y; arg1->y = dotz; do { arg1->z = doty; } while (0); }
+        if ((F5_PTR_ADDR(origin) << 1) & 1U) { origin->x = disc; dotz = origin->y; origin->y = dotz; do { origin->z = doty; } while (0); }
     }
     return ret;
 }
 
-void coll_model_world_center_get(ModelInst *arg0, Vec3 *arg1) {
-    hal_MtxTransformPoint(&arg0->nodes[0].local, ((ColDef *)F5_PTR_GET(arg0->def, ModelDef))->boundSphere + 4, arg1);
+void coll_model_world_center_get(ModelInst *inst, Vec3 *outCenter) {
+    hal_MtxTransformPoint(&inst->nodes[0].local, ((ColDef *)F5_PTR_GET(inst->def, ModelDef))->boundSphere + 4, outCenter);
 }

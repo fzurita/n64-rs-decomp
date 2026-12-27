@@ -439,7 +439,7 @@ s32 Craft_GetSecondaryAmmo(u8 craftType, u8 weaponType);
 
 void save_highscore_submit(u8 mission) {
     u8 counts[3];
-    HighScoreEntry tmp;
+    HighScoreEntry swap_entry;
     s32 i, j;
     s32 score;
     s32 idx;
@@ -480,9 +480,9 @@ void save_highscore_submit(u8 mission) {
     for (i = 0; i < 10; i++) {
         for (j = i + 1; j < 10; j++) {
             if (save_highscore_weighted_score((u8)i) < save_highscore_weighted_score((u8)j)) {
-                tmp = g_SettingsBlock.hs.raw[i];
+                swap_entry = g_SettingsBlock.hs.raw[i];
                 g_SettingsBlock.hs.raw[i] = g_SettingsBlock.hs.raw[j];
-                g_SettingsBlock.hs.raw[j] = tmp;
+                g_SettingsBlock.hs.raw[j] = swap_entry;
             }
         }
     }

@@ -274,7 +274,7 @@ extern s32 hal_ClearRectOff(void);
 extern void Camera_OnRespawn(s32);
 extern void Craft_PlaceAtStart(void *, void *);
 extern void hud_target_entry_reset(void);
-void GameLoop_ModePlay(f32 arg0);
+void GameLoop_ModePlay(f32 dt);
 
 extern CtrlBindings g_CtrlBindings[];
 extern GameInfo g_GameInfo;
@@ -595,7 +595,7 @@ void level_run_main_loop(void) {
     present_barrier_and_frame_record_drain();
 }
 
-void GameLoop_ModePlay(f32 arg0) {
+void GameLoop_ModePlay(f32 dt) {
     s32 i;
 
     for (i = 0; i < 1; i++) {
@@ -665,13 +665,13 @@ s32 level_pause_exit(void) {
     return 1;
 }
 
-s32 GameLoop_OnMissionEnd(s32 arg0) {
+s32 GameLoop_OnMissionEnd(s32 eventId) {
     if (g_LoopMode != 0) {
         return 0;
     }
-    if (arg0 == 3) {
+    if (eventId == 3) {
         g_LoopMode = 3;
-    } else if (arg0 == 2) {
+    } else if (eventId == 2) {
         g_LoopMode = 4;
     } else {
         if (g_GameInfo.flags & 0x20) {

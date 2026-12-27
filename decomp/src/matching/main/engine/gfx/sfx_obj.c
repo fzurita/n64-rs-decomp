@@ -143,7 +143,7 @@ static inline void get_world_mtx(ModelNode *node, Mtx *out) {
 s32 SfxObj_DetachHandler(GameObj *obj, u16 msg, void *data) {
 
     SfxDetach *m = F5_PTR_GET(obj->data, SfxDetach);
-    Vec3f tmp;
+    Vec3f vec;
 
     switch (msg) {
     case MSG_CREATE: {
@@ -238,8 +238,8 @@ s32 SfxObj_DetachHandler(GameObj *obj, u16 msg, void *data) {
         }
         m->age += dt;
         if (World_GetHeight(m->frame.pos.x + m->offset.x, m->frame.pos.z + m->offset.z, &g_HeightCache, hit) < m->frame.pos.y + m->offset.y + 0.0f) {
-            f32 len = hal_VecNormalizeTo(&tmp, &m->vel);
-            f32 dot = 2.0f * (tmp.x * hit[3] + tmp.y * hit[4] + tmp.z * hit[5]);
+            f32 len = hal_VecNormalizeTo(&vec, &m->vel);
+            f32 dot = 2.0f * (vec.x * hit[3] + vec.y * hit[4] + vec.z * hit[5]);
 
             if (dot > 0.0f) {
                 if (m->age < 0.25f) {
@@ -260,9 +260,9 @@ s32 SfxObj_DetachHandler(GameObj *obj, u16 msg, void *data) {
                             break;
                         }
                     }
-                    m->vel.x = (tmp.x - dot * hit[3]) * len;
-                    m->vel.y = (tmp.y - dot * hit[4]) * len;
-                    m->vel.z = (tmp.z - dot * hit[5]) * len;
+                    m->vel.x = (vec.x - dot * hit[3]) * len;
+                    m->vel.y = (vec.y - dot * hit[4]) * len;
+                    m->vel.z = (vec.z - dot * hit[5]) * len;
                     m->axis.x = -m->vel.z;
                     m->axis.y = 0.0f;
                     m->axis.z = m->vel.x;
@@ -279,10 +279,10 @@ s32 SfxObj_DetachHandler(GameObj *obj, u16 msg, void *data) {
         m->frame.pos.z += m->vel.z * dt;
         m->vel.y += m->gravity * dt;
         quat_from_unit_axis_angle(&qt, &m->axis, m->spin * dt);
-        tmp = m->frame.fwd;
-        quat_rotate_vector(&qt, &tmp, &m->frame.fwd);
-        tmp = m->frame.up;
-        quat_rotate_vector(&qt, &tmp, &m->frame.up);
+        vec = m->frame.fwd;
+        quat_rotate_vector(&qt, &vec, &m->frame.fwd);
+        vec = m->frame.up;
+        quat_rotate_vector(&qt, &vec, &m->frame.up);
         basis_orthonormalize(&m->frame);
         break;
     }
@@ -313,28 +313,28 @@ s32 SfxObj_DetachHandler(GameObj *obj, u16 msg, void *data) {
     return 1;
 }
 
-void SfxObj_GetWorldMatrix(ModelNode *arg0, Mtx *arg1) {
+void SfxObj_GetWorldMatrix(ModelNode *node, Mtx *out) {
     Mtx buf[2];
     s32 n = 0;
     Mtx *acc;
-    if (F5_PTR_GET(arg0->parent, ModelNode) == NULL) {
-        c_memcpy(arg1, &arg0->local, 0x30);
+    if (F5_PTR_GET(node->parent, ModelNode) == NULL) {
+        c_memcpy(out, &node->local, 0x30);
         return;
     }
-    acc = &arg0->local;
-    arg0 = F5_PTR_GET(arg0->parent, ModelNode);
+    acc = &node->local;
+    node = F5_PTR_GET(node->parent, ModelNode);
     do {
         Mtx *t;
-        if (F5_PTR_GET(arg0->parent, ModelNode) != NULL) {
+        if (F5_PTR_GET(node->parent, ModelNode) != NULL) {
             n++;
             t = &buf[n & 1];
         } else {
-            t = arg1;
+            t = out;
         }
-        hal_MtxMul(&arg0->local, acc, t);
+        hal_MtxMul(&node->local, acc, t);
         acc = t;
-        arg0 = F5_PTR_GET(arg0->parent, ModelNode);
-    } while (arg0 != NULL);
+        node = F5_PTR_GET(node->parent, ModelNode);
+    } while (node != NULL);
 }
 
 void fb_reinit_then_dc0_lock_sequence(void) {
@@ -342,40 +342,40 @@ void fb_reinit_then_dc0_lock_sequence(void) {
     quad_particle_palettes_init();
 }
 
-static inline void rand_dir(f32 *arg0, s16 arg1) {
+static inline void rand_dir(f32 *out, s16 max_angle) {
     Mat43 m;
-    sincos_rotate_buffer_apply(&m, (f32)(Rand_Next() % arg1));
+    sincos_rotate_buffer_apply(&m, (f32)(Rand_Next() % max_angle));
     rot_matrix_angle_neg_call(&m, (f32)Rand_Next());
-    arg0[0] = -m.m[0][1];
-    arg0[1] = -m.m[1][1];
-    arg0[2] = -m.m[2][1];
+    out[0] = -m.m[0][1];
+    out[1] = -m.m[1][1];
+    out[2] = -m.m[2][1];
 }
 
-void SfxObj_InitDetachParams(SfxDetachInitParams *arg0) {
-    rand_dir(arg0->vel, 45);
-    arg0->gravity = 8.0f;
-    arg0->vel[0] *= 4.0f;
-    arg0->vel[1] *= 4.0f;
-    arg0->vel[2] *= 4.0f;
-    arg0->spin = 360.0f;
-    arg0->bounce = 0.5f;
-    arg0->life = -2.0f;
-    arg0->offsetX = 0;
-    arg0->offsetY = -0.05f;
-    arg0->offsetZ = 0;
+void SfxObj_InitDetachParams(SfxDetachInitParams *params) {
+    rand_dir(params->vel, 45);
+    params->gravity = 8.0f;
+    params->vel[0] *= 4.0f;
+    params->vel[1] *= 4.0f;
+    params->vel[2] *= 4.0f;
+    params->spin = 360.0f;
+    params->bounce = 0.5f;
+    params->life = -2.0f;
+    params->offsetX = 0;
+    params->offsetY = -0.05f;
+    params->offsetZ = 0;
 }
 
-u16 SfxObj_Detach(SfxDetachParams *arg0, GameObj *arg1, const char *arg2) {
-    arg0->objId = arg1->id;
-    F5_PTR_SET(arg0->nodeName, char, (char *)arg2);
-    return actor_create(&SfxObj_DetachHandler, arg0, 2, (arg1->priority + 1) & 0xFF);
+u16 SfxObj_Detach(SfxDetachParams *params, GameObj *owner, const char *node_name) {
+    params->objId = owner->id;
+    F5_PTR_SET(params->nodeName, char, (char *)node_name);
+    return actor_create(&SfxObj_DetachHandler, params, 2, (owner->priority + 1) & 0xFF);
 }
 
-void SfxObj_RandomDir(f32 *arg0, s16 arg1) {
+void SfxObj_RandomDir(f32 *out, s16 max_angle) {
     Mat43 m;
-    sincos_rotate_buffer_apply(&m, (f32)(Rand_Next() % arg1));
+    sincos_rotate_buffer_apply(&m, (f32)(Rand_Next() % max_angle));
     rot_matrix_angle_neg_call(&m, (f32)Rand_Next());
-    arg0[0] = -m.m[0][1];
-    arg0[1] = -m.m[1][1];
-    arg0[2] = -m.m[2][1];
+    out[0] = -m.m[0][1];
+    out[1] = -m.m[1][1];
+    out[2] = -m.m[2][1];
 }

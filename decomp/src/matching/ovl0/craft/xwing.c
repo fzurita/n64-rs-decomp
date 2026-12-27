@@ -313,8 +313,8 @@ static __inline__ u8 is_boosting(u8 player) {
     return ret;
 }
 
-void Xwing_Control(XwingVars *arg0, f32 arg1) {
-    CraftVars *cv = &g_PlayerCraftVars[arg0->craft_idx];
+void Xwing_Control(XwingVars *xv, f32 dt) {
+    CraftVars *cv = &g_PlayerCraftVars[xv->craft_idx];
     f32 cam_dist;
 
     if ((((CraftStatusSlot *)&g_PlayerCraftVars[0].statusFlags)[cv->player].status_flags & 1) != 0) {
@@ -322,24 +322,24 @@ void Xwing_Control(XwingVars *arg0, f32 arg1) {
         f32 angle;
         cam_dist = 0.28125f;
 
-        if (((g_PadStates[arg0->craft_idx].buttons & g_CtrlBindings[arg0->craft_idx][9]) != 0) &&
-            ((g_PadStates[arg0->craft_idx].buttons & g_CtrlBindings[arg0->craft_idx][12]) == 0)) {
+        if (((g_PadStates[xv->craft_idx].buttons & g_CtrlBindings[xv->craft_idx][9]) != 0) &&
+            ((g_PadStates[xv->craft_idx].buttons & g_CtrlBindings[xv->craft_idx][12]) == 0)) {
             target -= 0.1875f;
             cam_dist -= 0.375f;
         }
         cv->bankLimit = 60.0f;
-        if (target < 2.25f * arg0->speed_scale) {
-            target = 2.25f * arg0->speed_scale;
+        if (target < 2.25f * xv->speed_scale) {
+            target = 2.25f * xv->speed_scale;
         }
-        target += g_CtrlHeldTime[arg0->craft_idx][Ctrl_ButtonBitIndex(g_CtrlBindings[arg0->craft_idx][12])].f * 0.1875f;
+        target += g_CtrlHeldTime[xv->craft_idx][Ctrl_ButtonBitIndex(g_CtrlBindings[xv->craft_idx][12])].f * 0.1875f;
         {
-            f32 unused = g_CtrlHeldTime[arg0->craft_idx][Ctrl_ButtonBitIndex(g_CtrlBindings[arg0->craft_idx][12])].f;
+            f32 unused = g_CtrlHeldTime[xv->craft_idx][Ctrl_ButtonBitIndex(g_CtrlBindings[xv->craft_idx][12])].f;
             if (unused > 1.0f) {
                 unused = 1.0f;
             }
         }
-        if (((g_PadStates[arg0->craft_idx].buttons & g_CtrlBindings[arg0->craft_idx][12]) != 0) &&
-            is_boosting((u8)arg0->craft_idx)) {
+        if (((g_PadStates[xv->craft_idx].buttons & g_CtrlBindings[xv->craft_idx][12]) != 0) &&
+            is_boosting((u8)xv->craft_idx)) {
             if (craft_contrail_get_prev_trigger(0) == 0) {
                 craft_contrail_set_trigger(0, 1, 0.0f);
             }
@@ -347,24 +347,24 @@ void Xwing_Control(XwingVars *arg0, f32 arg1) {
             craft_contrail_set_trigger(0, 1, 0.5f);
         }
 
-        if (((g_PadStates[arg0->craft_idx].buttons & g_CtrlBindings[arg0->craft_idx][9]) == 0) &&
-            ((g_PadStates[arg0->craft_idx].buttons & g_CtrlBindings[arg0->craft_idx][12]) == 0) &&
+        if (((g_PadStates[xv->craft_idx].buttons & g_CtrlBindings[xv->craft_idx][9]) == 0) &&
+            ((g_PadStates[xv->craft_idx].buttons & g_CtrlBindings[xv->craft_idx][12]) == 0) &&
             (cv->speed < 2.625f)) {
             target += 0.1875f;
-            if (target > 2.625f * arg0->speed_scale) {
-                target = 2.625f * arg0->speed_scale;
+            if (target > 2.625f * xv->speed_scale) {
+                target = 2.625f * xv->speed_scale;
             }
         }
-        if (arg0->foil_t != 0.0f) {
-            target = arg0->speed_scale * 3.75f;
+        if (xv->foil_t != 0.0f) {
+            target = xv->speed_scale * 3.75f;
         }
-        if (target > arg0->speed_scale * 3.75f) {
-            target = arg0->speed_scale * 3.75f;
+        if (target > xv->speed_scale * 3.75f) {
+            target = xv->speed_scale * 3.75f;
         }
         if (cam_dist < 0.0f) {
             cam_dist = 0.0f;
         }
-        if (cv->speed >= arg0->speed_scale * 3.75f) {
+        if (cv->speed >= xv->speed_scale * 3.75f) {
             cam_dist = 0.0f;
         }
         cv->targetSpeed = target;
@@ -379,78 +379,78 @@ void Xwing_Control(XwingVars *arg0, f32 arg1) {
             cv->speed = target;
         }
 
-        if (arg0->foils_closed == 0) {
-            if (arg0->foil_t == 0.0f) {
-                if ((g_PadStates[arg0->craft_idx].buttons & g_CtrlBindings[arg0->craft_idx][17]) != 0) {
-                    if (F5_PTR_GET(g_Viewports[arg0->craft_idx].cam, CamMode)->mode == 3) {
+        if (xv->foils_closed == 0) {
+            if (xv->foil_t == 0.0f) {
+                if ((g_PadStates[xv->craft_idx].buttons & g_CtrlBindings[xv->craft_idx][17]) != 0) {
+                    if (F5_PTR_GET(g_Viewports[xv->craft_idx].cam, CamMode)->mode == 3) {
                         sndFXStart(0x4C, 0x78, 0x40);
                     } else {
                         sndAddEmitter(NULL, &cv->pos, &cv->vel, 20.0f, 0.0f, 0, 0x1F, 0x5A, 0);
                     }
-                    arg0->foil_t += arg1;
+                    xv->foil_t += dt;
                     sndAddEmitter(NULL, &cv->pos, &cv->vel, 20.0f, 0.4f, 0, 0x24, 0x7A, 0);
                     craft_play_force_effect(cv, 8);
                     craft_contrail_set_trigger(0, 2, 1.5f);
                 }
             } else {
-                arg0->foil_t += arg1;
-                if (arg0->foil_t > 1.0f) {
-                    arg0->foil_t = 1.0f;
-                    arg0->foils_closed = 1;
+                xv->foil_t += dt;
+                if (xv->foil_t > 1.0f) {
+                    xv->foil_t = 1.0f;
+                    xv->foils_closed = 1;
                     cv->turnScale = 1.2800001f;
                 }
             }
-        } else if (arg0->foil_t == 1.0f) {
-            if (((g_PadStates[arg0->craft_idx].buttons & g_CtrlBindings[arg0->craft_idx][17]) != 0) ||
-                ((g_PadStates[arg0->craft_idx].buttons & g_CtrlBindings[arg0->craft_idx][9]) != 0)) {
-                if (F5_PTR_GET(g_Viewports[arg0->craft_idx].cam, CamMode)->mode == 3) {
+        } else if (xv->foil_t == 1.0f) {
+            if (((g_PadStates[xv->craft_idx].buttons & g_CtrlBindings[xv->craft_idx][17]) != 0) ||
+                ((g_PadStates[xv->craft_idx].buttons & g_CtrlBindings[xv->craft_idx][9]) != 0)) {
+                if (F5_PTR_GET(g_Viewports[xv->craft_idx].cam, CamMode)->mode == 3) {
                     sndFXStart(0x36, 0x78, 0x40);
                 } else {
                     sndAddEmitter(NULL, &cv->pos, &cv->vel, 20.0f, 0.0f, 0, 0x1E, 0x5A, 0);
                 }
-                arg0->foil_t -= arg1;
+                xv->foil_t -= dt;
             }
         } else {
-            arg0->foil_t -= arg1;
-            if (arg0->foil_t < 0.0f) {
-                arg0->foil_t = 0.0f;
-                arg0->foils_closed = 0;
+            xv->foil_t -= dt;
+            if (xv->foil_t < 0.0f) {
+                xv->foil_t = 0.0f;
+                xv->foils_closed = 0;
                 cv->turnScale = 1.6f;
             }
         }
-        arg0->speed_scale = arg0->foil_t * 0.5f + 1.0f;
-        angle = (1.0f - arg0->foil_t) * 10.0f;
-        Mtx_SetEulerRot(F5_PTR_GET(arg0->foil_node[0], ModelNode)->local, 0.0f, 0.0f, -angle);
-        Mtx_SetEulerRot(F5_PTR_GET(arg0->foil_node[1], ModelNode)->local, 0.0f, 0.0f, angle);
+        xv->speed_scale = xv->foil_t * 0.5f + 1.0f;
+        angle = (1.0f - xv->foil_t) * 10.0f;
+        Mtx_SetEulerRot(F5_PTR_GET(xv->foil_node[0], ModelNode)->local, 0.0f, 0.0f, -angle);
+        Mtx_SetEulerRot(F5_PTR_GET(xv->foil_node[1], ModelNode)->local, 0.0f, 0.0f, angle);
     }
-    Craft_Fly(cv, arg1);
+    Craft_Fly(cv, dt);
     cam_dist = 0.28125f;
     {
-        f32 zoom = arg0->speed_scale;
-        Camera_UpdateCraft(arg0->craft_idx, cam_dist, cam_dist, g_PlayerCraftVars[arg0->craft_idx].orient, zoom, arg1);
+        f32 zoom = xv->speed_scale;
+        Camera_UpdateCraft(xv->craft_idx, cam_dist, cam_dist, g_PlayerCraftVars[xv->craft_idx].orient, zoom, dt);
     }
 }
 
-void Xwing_FireLasers(LaserArg *arg0, u32 arg1, Vec3f *arg2) {
+void Xwing_FireLasers(LaserArg *xv, u32 gunIdx, Vec3f *outMuzzle) {
     Mat3x4 mat;
     Vec3f dir;
     Vec3f axis;
     Quat rot;
-    CraftVars *c = &g_PlayerCraftVars[arg0->craft_idx];
+    CraftVars *c = &g_PlayerCraftVars[xv->craft_idx];
     f32 ang;
 
-    hob_inst_get_hardpoint(F5_PTR_GET(c->inst, void), (arg1 & 2) ? "b" : "a", arg1 & 1, &mat, 0, 0);
-    if (F5_PTR_GET(g_Viewports[arg0->craft_idx].cam, CamMode)->mode == 3) {
-        FF_PlayEffect(&mat, &g_xwing_cockpit_gun_offsets[arg1], c);
+    hob_inst_get_hardpoint(F5_PTR_GET(c->inst, void), (gunIdx & 2) ? "b" : "a", gunIdx & 1, &mat, 0, 0);
+    if (F5_PTR_GET(g_Viewports[xv->craft_idx].cam, CamMode)->mode == 3) {
+        FF_PlayEffect(&mat, &g_xwing_cockpit_gun_offsets[gunIdx], c);
     }
-    if (arg0->target_id != 0xFFFF) {
-        dir.x = arg0->target_pos.x - mat.pos.x;
-        dir.y = arg0->target_pos.y - mat.pos.y;
-        dir.z = arg0->target_pos.z - mat.pos.z;
+    if (xv->target_id != 0xFFFF) {
+        dir.x = xv->target_pos.x - mat.pos.x;
+        dir.y = xv->target_pos.y - mat.pos.y;
+        dir.z = xv->target_pos.z - mat.pos.z;
         hal_VecNormalize(&dir);
         ang = math_acos_via_asin_complement(three_component_dot_product(&mat.fwd, &dir)) * 57.295776f;
         hal_VecCross(&axis, &mat.fwd, &dir);
-        if (F5_PTR_GET(g_Viewports[arg0->craft_idx].cam, CamMode)->mode != 3) {
+        if (F5_PTR_GET(g_Viewports[xv->craft_idx].cam, CamMode)->mode != 3) {
             ang *= 0.4f;
             drive_trig_pair_step(&rot, &axis, ang);
         } else {
@@ -463,56 +463,56 @@ void Xwing_FireLasers(LaserArg *arg0, u32 arg1, Vec3f *arg2) {
         quat_rotate_vector(&rot, &dir, &mat.up);
     }
     weapon_fire_projectile(0, c->objId, &mat, &g_xwing_laser_params, 1, 12.5f, c->damageScale);
-    if (arg2 != NULL) {
-        *arg2 = mat.pos;
+    if (outMuzzle != NULL) {
+        *outMuzzle = mat.pos;
     }
 }
 
-void Xwing_Update(XwingVars *arg0, f32 arg1) {
+void Xwing_Update(XwingVars *xv, f32 dt) {
     Vec3f muzzle;
     u16 target;
-    PlayerCraftVars *cv = &g_Players[arg0->craft_idx].craft;
+    PlayerCraftVars *cv = &g_Players[xv->craft_idx].craft;
 
     if ((g_Players[cv->player].craft.statusFlags & 1) != 0) {
-        g_XwingFoilsClosed[arg0->craft_idx] = arg0->foils_closed;
-        g_XwingFoilT[arg0->craft_idx] = arg0->foil_t;
+        g_XwingFoilsClosed[xv->craft_idx] = xv->foils_closed;
+        g_XwingFoilT[xv->craft_idx] = xv->foil_t;
         if (cv->refireTimer > 0.0f) {
-            cv->refireTimer -= arg1;
-        } else if ((g_PadStates[arg0->craft_idx].buttons & g_CtrlBindings[arg0->craft_idx][13]) != 0) {
-            if (arg0->foils_closed != 1) {
-                if (g_Players[arg0->craft_idx].craft.fireMode == 1) {
+            cv->refireTimer -= dt;
+        } else if ((g_PadStates[xv->craft_idx].buttons & g_CtrlBindings[xv->craft_idx][13]) != 0) {
+            if (xv->foils_closed != 1) {
+                if (g_Players[xv->craft_idx].craft.fireMode == 1) {
                     cv->refireTimer += cv->refireDelayMulti;
-                    Xwing_FireLasers(arg0, cv->gunIndex, NULL);
-                    Xwing_FireLasers(arg0, cv->gunIndex + 1, NULL);
+                    Xwing_FireLasers(xv, cv->gunIndex, NULL);
+                    Xwing_FireLasers(xv, cv->gunIndex + 1, NULL);
                     cv->gunIndex ^= 2;
                     sndAddEmitter(NULL, &cv->pos, &cv->vel, 20.0f, 0.2f, 0, 2, 0x5A, 0x28);
-                } else if (g_Players[arg0->craft_idx].craft.fireMode == 2) {
+                } else if (g_Players[xv->craft_idx].craft.fireMode == 2) {
                     cv->refireTimer = (f32)(cv->refireTimer + cv->refireDelayMulti * 1.5);
-                    Xwing_FireLasers(arg0, 0, NULL);
-                    Xwing_FireLasers(arg0, 1, NULL);
-                    Xwing_FireLasers(arg0, 2, NULL);
-                    Xwing_FireLasers(arg0, 3, NULL);
+                    Xwing_FireLasers(xv, 0, NULL);
+                    Xwing_FireLasers(xv, 1, NULL);
+                    Xwing_FireLasers(xv, 2, NULL);
+                    Xwing_FireLasers(xv, 3, NULL);
                     sndAddEmitter(NULL, &cv->pos, &cv->vel, 20.0f, 0.2f, 0, 3, 0x5A, 0x28);
                 } else {
                     cv->refireTimer += cv->refireDelay;
-                    Xwing_FireLasers(arg0, cv->gunIndex, &muzzle);
+                    Xwing_FireLasers(xv, cv->gunIndex, &muzzle);
                     cv->gunIndex = (cv->gunIndex + 1) & 3;
                     sndAddEmitter(NULL, &muzzle, &cv->vel, 20.0f, 0.2f, 0, 1, 0x5A, 0x28);
                 }
-            } else if (arg0->blocked_said == 0) {
-                arg0->blocked_said = 1;
-                if (arg0->foil_t > 0.95f) {
+            } else if (xv->blocked_said == 0) {
+                xv->blocked_said = 1;
+                if (xv->foil_t > 0.95f) {
                     Craft_SayOnce(g_GameInfo != 0xF ? 0x134 : 0x28C, 9);
                 }
             }
         } else {
-            arg0->blocked_said = 0;
+            xv->blocked_said = 0;
         }
-        if (hud_target_update(0, arg1, &cv->pos, F5_PTR_GET(cv->inst, void), g_PadStates[arg0->craft_idx].buttons & g_CtrlBindings[arg0->craft_idx][14], &target, cv->objId) != 0) {
-            hud_target_fire(0, cv->objId, &cv->pos, F5_PTR_GET(cv->inst, void), cv->secondaryType, arg0->sec_gun, target);
-            arg0->sec_gun ^= 1;
+        if (hud_target_update(0, dt, &cv->pos, F5_PTR_GET(cv->inst, void), g_PadStates[xv->craft_idx].buttons & g_CtrlBindings[xv->craft_idx][14], &target, cv->objId) != 0) {
+            hud_target_fire(0, cv->objId, &cv->pos, F5_PTR_GET(cv->inst, void), cv->secondaryType, xv->sec_gun, target);
+            xv->sec_gun ^= 1;
         }
-        if ((g_PadStates[arg0->craft_idx].buttons & g_CtrlBindings[arg0->craft_idx][15]) != 0) {
+        if ((g_PadStates[xv->craft_idx].buttons & g_CtrlBindings[xv->craft_idx][15]) != 0) {
             cv->fireMode++;
             if (cv->fireMode >= 3) {
                 cv->fireMode = 0;
@@ -520,38 +520,38 @@ void Xwing_Update(XwingVars *arg0, f32 arg1) {
             cv->gunIndex = 0;
         }
     }
-    target = Craft_FindAimTargetW(&cv->pos, &arg0->aim_pos, arg0->aim_id,
-                                F5_PTR_GET(g_Viewports[arg0->craft_idx].cam, CamMode)->mode == 3 ? 16.0f : 9.0f, 0.992f, 12.5f);
+    target = Craft_FindAimTargetW(&cv->pos, &xv->aim_pos, xv->aim_id,
+                                F5_PTR_GET(g_Viewports[xv->craft_idx].cam, CamMode)->mode == 3 ? 16.0f : 9.0f, 0.992f, 12.5f);
     if (target != 0xFFFF) {
-        arg0->aim_id = target;
+        xv->aim_id = target;
     } else {
-        arg0->aim_id = 0xFFFF;
+        xv->aim_id = 0xFFFF;
     }
-    craft_contrail_update(0, arg1);
+    craft_contrail_update(0, dt);
 }
 
-s32 Xwing_Handler(GameObj *arg0, u16 arg1, void *arg2) {
-    s32 *vars = F5_PTR_GET(arg0->vars, s32);
+s32 Xwing_Handler(GameObj *obj, u16 msg, void *data) {
+    s32 *vars = F5_PTR_GET(obj->vars, s32);
     PlayerCraftVars *cv;
 
-    if (arg1 != 2 && (g_LoopFlags & 4) != 0) {
+    if (msg != 2 && (g_LoopFlags & 4) != 0) {
         return 1;
     }
-    switch (arg1) {
+    switch (msg) {
         case MSG_CREATE: {
             u16 sound_params[2];
             u16 status;
-            f32 *params = (f32 *)arg2;
+            f32 *params = (f32 *)data;
 
             vars = (s32 *)heap_alloc(0x28, 0);
-            F5_PTR_SET(arg0->vars, s32, vars);
+            F5_PTR_SET(obj->vars, s32, vars);
             cv = &g_Players[(s32)params[0]].craft;
             F5_PTR_SET(cv->inst, void, hob_inst_create("xwing"));
-            cv->objId = arg0->id;
-            F5_PTR_SET(arg0->inst, void, F5_PTR_GET(cv->inst, void));
-            F5_PTR_SET(arg0->frame, void, &cv->pos);
+            cv->objId = obj->id;
+            F5_PTR_SET(obj->inst, void, F5_PTR_GET(cv->inst, void));
+            F5_PTR_SET(obj->frame, void, &cv->pos);
             if (params[0] >= 0.0f) {
-                g_Players[(s32)params[0]].player_obj_id = arg0->id;
+                g_Players[(s32)params[0]].player_obj_id = obj->id;
                 cv->player = (s32)params[0];
                 status = 1;
             } else {
@@ -561,13 +561,13 @@ s32 Xwing_Handler(GameObj *arg0, u16 arg1, void *arg2) {
             Xwing_Init(vars, (s32)params[0], status);
             cv->secondaryType = hud_target_craft_state(0);
             Trails_Create(cv, 0, &g_xwing_trail_params);
-            actor_list_add(g_ObjListIds[1], arg0);
-            actor_list_add(g_ObjListIds[14], arg0);
+            actor_list_add(g_ObjListIds[1], obj);
+            actor_list_add(g_ObjListIds[14], obj);
             F5_PTR_SET(cv->shadow, void, shadow_mesh_alloc(0.25f, 0.25f, 2));
-            sound_params[0] = arg0->id;
+            sound_params[0] = obj->id;
             sound_params[1] = cv->craftType;
             actor_create(EngineSound_Handler, sound_params, 1, 100);
-            actor_create(Glow_Handler, &arg0->id, 1, 100);
+            actor_create(Glow_Handler, &obj->id, 1, 100);
             break;
         }
         case MSG_RESET:
@@ -589,11 +589,11 @@ s32 Xwing_Handler(GameObj *arg0, u16 arg1, void *arg2) {
             hob_inst_destroy(F5_PTR_GET(cv->inst, void));
             break;
         case MSG_UPDATE:
-            Xwing_Control(vars, *(f32 *)arg2);
-            Xwing_Update(vars, *(f32 *)arg2);
+            Xwing_Control(vars, *(f32 *)data);
+            Xwing_Update(vars, *(f32 *)data);
             break;
         case MSG_HIT: {
-            HitMsg *hit = (HitMsg *)arg2;
+            HitMsg *hit = (HitMsg *)data;
             Craft_OnHit(&g_Players[*vars].craft, hit);
             if (hit->source_id != 0xFFFF) {
                 actor_destroy(hit->source_id);
@@ -601,7 +601,7 @@ s32 Xwing_Handler(GameObj *arg0, u16 arg1, void *arg2) {
             break;
         }
         case MSG_DRAW: {
-            DrawArgs *da = (DrawArgs *)arg2;
+            DrawArgs *da = (DrawArgs *)data;
             cv = &g_Players[*vars].craft;
             hob_inst_release_slot(F5_PTR_GET(cv->inst, void));
             if ((cv->statusFlags & 0x100) == 0) {
@@ -619,11 +619,11 @@ s32 Xwing_Handler(GameObj *arg0, u16 arg1, void *arg2) {
     return 1;
 }
 
-s32 Craft_IsBoosting(s32 arg0) {
-    u8 idx = arg0;
-    s32 var_a1 = 0;
+s32 Craft_IsBoosting(s32 player) {
+    u8 idx = player;
+    s32 boosting = 0;
     if (g_XwingFoilsClosed[idx] != 1 || !(g_XwingFoilT[idx] > 0.95f)) {
-        var_a1 = 1;
+        boosting = 1;
     }
-    return var_a1;
+    return boosting;
 }

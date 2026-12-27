@@ -874,7 +874,7 @@ void Atst_UpdateMove(TurretObj *turret, f32 dt) {
         hal_MtxTransformPoint(&mat, &g_atst_forward, &cur);
         ang = math_acos_via_asin_complement(three_component_dot_product(&cur, &dir)) * 57.29578f;
         if (ang > 0.001f) {
-            Vec3f tmp;
+            Vec3f axis;
             Quat q;
             if (ang > 5.0f && turret->snd_active == 0) {
                 turret->snd_active = 1;
@@ -884,20 +884,20 @@ void Atst_UpdateMove(TurretObj *turret, f32 dt) {
             if (ang > max_ang) {
                 ang = max_ang;
             }
-            hal_VecCross(&tmp, &cur, &dir);
-            hal_VecNormalize(&tmp);
-            quat_from_unit_axis_angle(&q, &tmp, ang);
+            hal_VecCross(&axis, &cur, &dir);
+            hal_VecNormalize(&axis);
+            quat_from_unit_axis_angle(&q, &axis, ang);
             quat_rotate_vector(&q, &cur, &dir);
-            tmp.x = dir.x;
-            tmp.y = 0.0f;
-            tmp.z = dir.z;
-            yaw = signed_angle(&g_atst_forward, &tmp);
+            axis.x = dir.x;
+            axis.y = 0.0f;
+            axis.z = dir.z;
+            yaw = signed_angle(&g_atst_forward, &axis);
             rot_matrix_angle_fill_b(&mat, -yaw);
-            hal_MtxTransformPoint(&mat, &dir, &tmp);
-            tmp.x = 0.0f;
+            hal_MtxTransformPoint(&mat, &dir, &axis);
+            axis.x = 0.0f;
             turret->yaw = yaw;
-            pitch = math_acos_via_asin_complement(three_component_dot_product(&g_atst_forward, &tmp) / (vec3_length(&g_atst_forward) * vec3_length(&tmp))) * 57.29578f;
-            if (!(tmp.y <= 0.0f)) {
+            pitch = math_acos_via_asin_complement(three_component_dot_product(&g_atst_forward, &axis) / (vec3_length(&g_atst_forward) * vec3_length(&axis))) * 57.29578f;
+            if (!(axis.y <= 0.0f)) {
                 pitch = -pitch;
             }
             turret->pitch = pitch;
@@ -931,7 +931,7 @@ void Atst_UpdateMove(TurretObj *turret, f32 dt) {
         hal_MtxTransformPoint(&m2, &g_atst_forward, &cur2);
         ang = math_acos_via_asin_complement(three_component_dot_product(&g_atst_forward, &cur2)) * 57.29578f;
         if (ang > 0.001f) {
-            Vec3f tmp2;
+            Vec3f axis2;
             Quat q2;
             if (ang > 5.0f && turret->snd_active == 0) {
                 turret->snd_active = 1;
@@ -941,20 +941,20 @@ void Atst_UpdateMove(TurretObj *turret, f32 dt) {
             if (ang > max_ang) {
                 ang = max_ang;
             }
-            hal_VecCross(&tmp2, &cur2, &g_atst_forward);
-            hal_VecNormalize(&tmp2);
-            quat_from_unit_axis_angle(&q2, &tmp2, ang);
+            hal_VecCross(&axis2, &cur2, &g_atst_forward);
+            hal_VecNormalize(&axis2);
+            quat_from_unit_axis_angle(&q2, &axis2, ang);
             quat_rotate_vector(&q2, &cur2, &dir2);
-            tmp2.x = dir2.x;
-            tmp2.y = 0.0f;
-            tmp2.z = dir2.z;
-            yaw = signed_angle(&g_atst_forward, &tmp2);
+            axis2.x = dir2.x;
+            axis2.y = 0.0f;
+            axis2.z = dir2.z;
+            yaw = signed_angle(&g_atst_forward, &axis2);
             rot_matrix_angle_fill_b(&m2, -yaw);
-            hal_MtxTransformPoint(&m2, &dir2, &tmp2);
-            tmp2.x = 0.0f;
+            hal_MtxTransformPoint(&m2, &dir2, &axis2);
+            axis2.x = 0.0f;
             turret->yaw = yaw;
-            pitch = math_acos_via_asin_complement(three_component_dot_product(&g_atst_forward, &tmp2) / (vec3_length(&g_atst_forward) * vec3_length(&tmp2))) * 57.29578f;
-            if (!(tmp2.y <= 0.0f)) {
+            pitch = math_acos_via_asin_complement(three_component_dot_product(&g_atst_forward, &axis2) / (vec3_length(&g_atst_forward) * vec3_length(&axis2))) * 57.29578f;
+            if (!(axis2.y <= 0.0f)) {
                 pitch = -pitch;
             }
             turret->pitch = pitch;
@@ -1849,7 +1849,7 @@ s32 PlayerAtst_Handler(ObjHandle *obj, u16 msg, void *param) {
     Vec3f hit_pos;
     union { FireFxInit fx; Mat3x4 rot; } u;
     Vec3f center;
-    Mat3x4 tmp;
+    Mat3x4 nodeMtx;
 
     if (msg != 2 && (g_LoopFlags & 4)) {
         return 1;
@@ -2001,8 +2001,8 @@ s32 PlayerAtst_Handler(ObjHandle *obj, u16 msg, void *param) {
                 pm = &F5_PTR_GET(data->part1, PartInst)->mat;
                 sincos_rotate_buffer_apply(&u.rot, -data->pitch);
                 rot_matrix_angle_neg_call(&u.rot, data->yaw);
-                c_memcpy(&tmp, pm, 0x30);
-                hal_MtxMul(&tmp, &u.rot, pm);
+                c_memcpy(&nodeMtx, pm, 0x30);
+                hal_MtxMul(&nodeMtx, &u.rot, pm);
 
                 pd = F5_PTR_GET(data->part2_def, PartDef);
                 pm = &F5_PTR_GET(data->part2, PartInst)->mat;

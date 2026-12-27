@@ -99,12 +99,12 @@ extern u8 frustum_sphere_test(void *, void *, Vec3f *, f32, void *);
 extern u16 actor_list_add(u16, ObjArg *);
 extern u16 actor_create(void *, void *, s32, s8);
 
-s32 explosion_sprite_actor_handler(ObjArg *arg0, u16 arg1, void *arg2) {
-    EffectVars *p = F5_PTR_GET(arg0->data, EffectVars);
+s32 explosion_sprite_actor_handler(ObjArg *obj, u16 msg, void *data) {
+    EffectVars *p = F5_PTR_GET(obj->data, EffectVars);
 
-    switch (arg1) {
+    switch (msg) {
         case MSG_CREATE: {
-            InitParams *init = (InitParams *)arg2;
+            InitParams *init = (InitParams *)data;
             f32 sc;
             p->flags = 0x100;
             p->flags |= Rand_Next() & 0x1C00;
@@ -113,20 +113,20 @@ s32 explosion_sprite_actor_handler(ObjArg *arg0, u16 arg1, void *arg2) {
             p->scaleX = sc;
             p->pos = *F5_PTR_GET(init->pos, Vec3f);
             p->frame = 0.0f;
-            actor_list_add(g_ObjListMisc[0], arg0);
+            actor_list_add(g_ObjListMisc[0], obj);
             return 1;
         }
         case MSG_DESTROY:
             return 1;
         case MSG_UPDATE:
-            p->frame += *(f32 *)arg2 * 20.0f;
+            p->frame += *(f32 *)data * 20.0f;
             if ((s32)p->frame >= 20) {
-                actor_destroy(arg0->selfId);
+                actor_destroy(obj->selfId);
                 return 1;
             }
             return 1;
         case MSG_DRAW: {
-            RenderCtx *ctx = (RenderCtx *)arg2;
+            RenderCtx *ctx = (RenderCtx *)data;
             if (frustum_sphere_test(F5_PTR_GET(ctx->cam, void), 0, &p->pos, 1.0f, 0)) {
                 p->texId = g_explo_texmat_ids[(s32)p->frame];
                 if (g_ExpansionPakPresent[0] != 0) {
@@ -250,12 +250,12 @@ s32 ion_spark_actor_handler(ObjArg *obj, u16 msg, void *data) {
     return 1;
 }
 
-s32 smoke_puff_actor_handler(ObjArg *arg0, u16 msg, void *arg2) {
-    EffectVars *obj = F5_PTR_GET(arg0->data, EffectVars);
+s32 smoke_puff_actor_handler(ObjArg *actor, u16 msg, void *data) {
+    EffectVars *obj = F5_PTR_GET(actor->data, EffectVars);
 
     switch (msg) {
         case MSG_CREATE: {
-            SpawnArg *sp = (SpawnArg *)arg2;
+            SpawnArg *sp = (SpawnArg *)data;
             f32 s;
             obj->flags = 0x300;
             obj->flags |= Rand_Next() & 0x1C00;
@@ -271,13 +271,13 @@ s32 smoke_puff_actor_handler(ObjArg *arg0, u16 msg, void *arg2) {
             obj->pos = *F5_PTR_GET(sp->pos, Vec3f);
             obj->frame = 0.0f;
             obj->age = 0.0f;
-            actor_list_add(g_ObjListMisc[0], arg0);
+            actor_list_add(g_ObjListMisc[0], actor);
             return 1;
         }
         case MSG_DESTROY:
             break;
         case MSG_UPDATE: {
-            f32 *dt = (f32 *)arg2;
+            f32 *dt = (f32 *)data;
             f32 da;
             obj->age += *dt;
             da = *dt * 512.0f;
@@ -289,11 +289,11 @@ s32 smoke_puff_actor_handler(ObjArg *arg0, u16 msg, void *arg2) {
                 obj->a = (u8)obj->alpha;
                 break;
             }
-            actor_destroy(arg0->selfId);
+            actor_destroy(actor->selfId);
             return 1;
         }
         case MSG_DRAW: {
-            RenderCtx *d = (RenderCtx *)arg2;
+            RenderCtx *d = (RenderCtx *)data;
             if (!frustum_sphere_test(F5_PTR_GET(d->cam, void), 0, &obj->pos, 1.0f, 0)) {
                 return 1;
             }
@@ -338,45 +338,45 @@ void explosions_init(void) {
     heap_free(pal);
 }
 
-void explosion_spawn(Vec3f *arg0) {
-    ExplosionSpawnParams sp10;
-    F5_PTR_SET(sp10.pos, Vec3f, arg0);
-    sp10.size = 1.0f;
-    actor_create(&explosion_sprite_actor_handler, &sp10, 1, 0xA);
+void explosion_spawn(Vec3f *pos) {
+    ExplosionSpawnParams params;
+    F5_PTR_SET(params.pos, Vec3f, pos);
+    params.size = 1.0f;
+    actor_create(&explosion_sprite_actor_handler, &params, 1, 0xA);
 }
 
-void ion_spark_spawn(Vec3f *arg0, f32 arg1) {
-    IonSparkSpawnParams sp10;
-    F5_PTR_SET(sp10.pos, Vec3f, arg0);
-    sp10.size = arg1;
-    sp10.growth = arg1;
-    actor_create(&explosion_sprite_actor_handler, &sp10, 1, 0xA);
+void ion_spark_spawn(Vec3f *pos, f32 size) {
+    IonSparkSpawnParams params;
+    F5_PTR_SET(params.pos, Vec3f, pos);
+    params.size = size;
+    params.growth = size;
+    actor_create(&explosion_sprite_actor_handler, &params, 1, 0xA);
 }
 
-void explosion_spawn_tiny(void *arg0, f32 arg1) {
+void explosion_spawn_tiny(void *pos, f32 size) {
     FireballSpawnParams p;
-    F5_PTR_SET(p.pos, void, arg0);
+    F5_PTR_SET(p.pos, void, pos);
     p.type = 0;
     p.colour = 0;
-    p.startSize = arg1 * 0.4f;
-    p.endSize = arg1 * 0.85f;
+    p.startSize = size * 0.4f;
+    p.endSize = size * 0.85f;
     actor_create(&ion_spark_actor_handler, &p, 1, 10);
 }
 
-void ion_flash_spawn(Vec3f *arg0, f32 arg1, f32 arg2, u8 *arg3) {
-    IonFlashSpawnParams sp10;
-    F5_PTR_SET(sp10.pos, Vec3f, arg0);
-    sp10.startSize = arg1;
-    sp10.endSize = arg2;
-    F5_PTR_SET(sp10.colour, u8, arg3);
-    sp10.type = 1;
-    actor_create(&ion_spark_actor_handler, &sp10, 1, 0xA);
+void ion_flash_spawn(Vec3f *pos, f32 startSize, f32 endSize, u8 *colour) {
+    IonFlashSpawnParams params;
+    F5_PTR_SET(params.pos, Vec3f, pos);
+    params.startSize = startSize;
+    params.endSize = endSize;
+    F5_PTR_SET(params.colour, u8, colour);
+    params.type = 1;
+    actor_create(&ion_spark_actor_handler, &params, 1, 0xA);
 }
 
-void smoke_puff_spawn(Vec3f *arg0, f32 arg1, u8 *arg2) {
-    SpawnArg sp10;
-    F5_PTR_SET(sp10.pos, Vec3f, arg0);
-    sp10.size = arg1;
-    F5_PTR_SET(sp10.rgba, u8, arg2);
-    actor_create(&smoke_puff_actor_handler, &sp10, 1, 0xA);
+void smoke_puff_spawn(Vec3f *pos, f32 size, u8 *rgba) {
+    SpawnArg params;
+    F5_PTR_SET(params.pos, Vec3f, pos);
+    params.size = size;
+    F5_PTR_SET(params.rgba, u8, rgba);
+    actor_create(&smoke_puff_actor_handler, &params, 1, 0xA);
 }

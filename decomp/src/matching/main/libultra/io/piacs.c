@@ -16,14 +16,14 @@ void __osPiCreateAccessQueue(void) {
 }
 
 void __osPiGetAccess(void) {
-    s32 sp10;
+    s32 dummy_msg;
 
     if (pi_devmgr_mutex_flag_w == 0) {
         pi_devmgr_mutex_flag_w = 1;
         osCreateMesgQueue(&pi_devmgr_mutex_msgq, &pi_devmgr_mutex_create_and_unlock_msgq_buf, 1);
         osSendMesg(&pi_devmgr_mutex_msgq, 0, 0);
     }
-    osRecvMesg(&pi_devmgr_mutex_msgq, &sp10, 1);
+    osRecvMesg(&pi_devmgr_mutex_msgq, &dummy_msg, 1);
 }
 
 void __osPiRelAccess(void) {

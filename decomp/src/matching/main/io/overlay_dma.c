@@ -25,13 +25,13 @@ s32 overlay_dma_shutdown(void) {
     return 1;
 }
 
-s32 overlay_dma_load(OverlayDmaDesc *arg0) {
+s32 overlay_dma_load(OverlayDmaDesc *desc) {
     s32 i;
-    for (i = 0; i < arg0->count; i++) {
-        drive_dma_slot_request_then_remainder_pump(arg0->a[i], F5_PTR_GET(arg0->b[i], void), arg0->c[i]);
+    for (i = 0; i < desc->count; i++) {
+        drive_dma_slot_request_then_remainder_pump(desc->a[i], F5_PTR_GET(desc->b[i], void), desc->c[i]);
     }
-    if (F5_PTR_GET(arg0->buf, void) != NULL) {
-        mem_fill_byte_fast(F5_PTR_GET(arg0->buf, void), 0, arg0->buf_len);
+    if (F5_PTR_GET(desc->buf, void) != NULL) {
+        mem_fill_byte_fast(F5_PTR_GET(desc->buf, void), 0, desc->buf_len);
     }
     return 1;
 }

@@ -259,7 +259,7 @@ extern s32 _sndRemoveEmitter(void *);
 extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
 extern void sndAddEmitterEx(void *, void *, void *, f32, f32, s32, s32, s32, s32, s32);
 
-void missile_update_guidance(MissileSteerVars *arg0, Vec3f *arg1, f32 arg2) {
+void missile_update_guidance(MissileSteerVars *missile, Vec3f *targetPos, f32 dt) {
     Vec3f toTarget;
     Vec3f dir;
     Vec3f axis;
@@ -270,67 +270,67 @@ void missile_update_guidance(MissileSteerVars *arg0, Vec3f *arg1, f32 arg2) {
     Vec3f downAxis;
     Vec3f pitchAxis;
 
-    arg0->steerTimer -= arg2;
-    if (arg0->steerTimer <= 0.0f) {
-        arg0->steerTimer = arg0->steerInterval;
-        toTarget.x = arg1->x - arg0->pos.x;
-        toTarget.y = arg1->y - arg0->pos.y;
-        toTarget.z = arg1->z - arg0->pos.z;
+    missile->steerTimer -= dt;
+    if (missile->steerTimer <= 0.0f) {
+        missile->steerTimer = missile->steerInterval;
+        toTarget.x = targetPos->x - missile->pos.x;
+        toTarget.y = targetPos->y - missile->pos.y;
+        toTarget.z = targetPos->z - missile->pos.z;
 
-        if (arg0->hasSound != 0) {
+        if (missile->hasSound != 0) {
             f32 dist;
             f32 t = vec3_length(&toTarget);
             dist = t;
-            arg0->soundTimer -= arg2;
+            missile->soundTimer -= dt;
             if (t > 6.0f) {
-                if (arg0->soundTimer <= 0.0f) {
-                    if (arg0->soundLooping == 1) {
-                        arg0->soundLooping = 0;
-                        _sndRemoveEmitter(&arg0->soundHandle);
+                if (missile->soundTimer <= 0.0f) {
+                    if (missile->soundLooping == 1) {
+                        missile->soundLooping = 0;
+                        _sndRemoveEmitter(&missile->soundHandle);
                     }
-                    arg0->soundTimer = dist / 25.0f;
-                    sndAddEmitter(0, &arg0->pos, &arg0->vel, 24.0f, 0.1f, 0, 0x3F, 0x7F, 0x28);
+                    missile->soundTimer = dist / 25.0f;
+                    sndAddEmitter(0, &missile->pos, &missile->vel, 24.0f, 0.1f, 0, 0x3F, 0x7F, 0x28);
                 }
             } else {
-                arg0->soundTimer = 0.0f;
-                if (arg0->soundLooping == 0) {
-                    arg0->soundLooping = 1;
-                    sndAddEmitterEx(&arg0->soundHandle, &arg0->pos, &arg0->vel, 24.0f, 0.1f, 7, 0x40, 1, 0x7F, 0x28);
+                missile->soundTimer = 0.0f;
+                if (missile->soundLooping == 0) {
+                    missile->soundLooping = 1;
+                    sndAddEmitterEx(&missile->soundHandle, &missile->pos, &missile->vel, 24.0f, 0.1f, 7, 0x40, 1, 0x7F, 0x28);
                 }
             }
         }
 
         if (vec3_length(&toTarget) < 4.0f) {
-            arg0->avoidGround = 0;
+            missile->avoidGround = 0;
         }
 
         hal_VecNormalizeTo(&dir, &toTarget);
-        hal_VecCross(&axis, &arg0->fwd, &dir);
+        hal_VecCross(&axis, &missile->fwd, &dir);
         if (vec3_length(&axis) > 0.00001f) {
-            f32 maxTurn = arg0->turnRate * 30.0f * arg2;
-            f32 ang = math_acos_via_asin_complement(three_component_dot_product(&dir, &arg0->fwd)) * 57.29578f;
+            f32 maxTurn = missile->turnRate * 30.0f * dt;
+            f32 ang = math_acos_via_asin_complement(three_component_dot_product(&dir, &missile->fwd)) * 57.29578f;
             if (ang > maxTurn) {
                 ang = maxTurn;
             } else if (ang < -maxTurn) {
                 ang = -maxTurn;
             }
             drive_trig_pair_step(&q, &axis, ang);
-            quat_rotate_vector(&q, &arg0->fwd, &dir);
-            arg0->fwd = dir;
-            quat_rotate_vector(&q, &arg0->up, &dir);
-            arg0->up = dir;
-            basis_orthonormalize(&arg0->pos);
+            quat_rotate_vector(&q, &missile->fwd, &dir);
+            missile->fwd = dir;
+            quat_rotate_vector(&q, &missile->up, &dir);
+            missile->up = dir;
+            basis_orthonormalize(&missile->pos);
         }
 
-        if (arg0->avoidGround == 1) {
-            probe.x = arg0->pos.x + ((arg0->vel.x != 0.0f) ? (1.0f / arg0->vel.x) * 4.0f : 0.0f) * (arg2 * 30.0f);
-            probe.y = arg0->pos.y + ((arg0->vel.y != 0.0f) ? (1.0f / arg0->vel.y) * 4.0f : 0.0f) * (arg2 * 30.0f);
-            probe.z = arg0->pos.z + ((arg0->vel.z != 0.0f) ? (1.0f / arg0->vel.z) * 4.0f : 0.0f) * (arg2 * 30.0f);
-            if (World_GetHeight(probe.x, probe.z, &g_HeightCache, NULL) - arg0->pos.y < 0.1f) {
-                f32 pull = (arg0->turnRate + 2.0f) * arg0->speed * (arg2 * 30.0f);
-                flatFwd.x = arg0->fwd.x;
+        if (missile->avoidGround == 1) {
+            probe.x = missile->pos.x + ((missile->vel.x != 0.0f) ? (1.0f / missile->vel.x) * 4.0f : 0.0f) * (dt * 30.0f);
+            probe.y = missile->pos.y + ((missile->vel.y != 0.0f) ? (1.0f / missile->vel.y) * 4.0f : 0.0f) * (dt * 30.0f);
+            probe.z = missile->pos.z + ((missile->vel.z != 0.0f) ? (1.0f / missile->vel.z) * 4.0f : 0.0f) * (dt * 30.0f);
+            if (World_GetHeight(probe.x, probe.z, &g_HeightCache, NULL) - missile->pos.y < 0.1f) {
+                f32 pull = (missile->turnRate + 2.0f) * missile->speed * (dt * 30.0f);
+                flatFwd.x = missile->fwd.x;
                 flatFwd.y = 0.0f;
-                flatFwd.z = arg0->fwd.z;
+                flatFwd.z = missile->fwd.z;
                 downAxis.x = 0.0f;
                 downAxis.y = 1.0f;
                 downAxis.z = 0.0f;
@@ -345,11 +345,11 @@ void missile_update_guidance(MissileSteerVars *arg0, Vec3f *arg1, f32 arg2) {
                             ang = -15.0f;
                         }
                         drive_trig_pair_step(pq, &pitchAxis, ang);
-                        quat_rotate_vector(pq, &arg0->fwd, &dir);
-                        arg0->fwd = dir;
-                        quat_rotate_vector(pq, &arg0->up, &dir);
-                        arg0->up = dir;
-                        basis_orthonormalize(&arg0->pos);
+                        quat_rotate_vector(pq, &missile->fwd, &dir);
+                        missile->fwd = dir;
+                        quat_rotate_vector(pq, &missile->up, &dir);
+                        missile->up = dir;
+                        basis_orthonormalize(&missile->pos);
                     } else if (pull > 0.0f) {
                         Quat *pq = &q2;
                         ang = pull;
@@ -357,64 +357,64 @@ void missile_update_guidance(MissileSteerVars *arg0, Vec3f *arg1, f32 arg2) {
                             ang = 15.0f;
                         }
                         drive_trig_pair_step(pq, &pitchAxis, ang);
-                        quat_rotate_vector(pq, &arg0->fwd, &dir);
-                        arg0->fwd = dir;
-                        quat_rotate_vector(pq, &arg0->up, &dir);
-                        arg0->up = dir;
-                        basis_orthonormalize(&arg0->pos);
+                        quat_rotate_vector(pq, &missile->fwd, &dir);
+                        missile->fwd = dir;
+                        quat_rotate_vector(pq, &missile->up, &dir);
+                        missile->up = dir;
+                        basis_orthonormalize(&missile->pos);
                     }
                 }
             }
         }
     }
 
-    arg0->accel += 0.4f;
-    arg0->speed += arg0->accel;
-    if (arg0->speed > arg0->maxSpeed) {
-        arg0->speed = arg0->maxSpeed;
+    missile->accel += 0.4f;
+    missile->speed += missile->accel;
+    if (missile->speed > missile->maxSpeed) {
+        missile->speed = missile->maxSpeed;
     }
-    arg0->vel.x = arg0->fwd.x * arg0->speed;
-    arg0->vel.y = arg0->fwd.y * arg0->speed;
-    arg0->vel.z = arg0->fwd.z * arg0->speed;
-    arg0->pos.x += arg0->vel.x * arg2;
-    arg0->pos.y += arg0->vel.y * arg2;
-    arg0->pos.z += arg0->vel.z * arg2;
+    missile->vel.x = missile->fwd.x * missile->speed;
+    missile->vel.y = missile->fwd.y * missile->speed;
+    missile->vel.z = missile->fwd.z * missile->speed;
+    missile->pos.x += missile->vel.x * dt;
+    missile->pos.y += missile->vel.y * dt;
+    missile->pos.z += missile->vel.z * dt;
 }
 
-void Missile_Turn(FallObj *arg0, f32 arg1) {
+void Missile_Turn(FallObj *missile, f32 dt) {
     Vec3f down = { 0.0f, 1.0f, 0.0f };
     Quat q;
     Vec3f axis;
     f32 ang;
 
-    ang = math_acos_via_asin_complement(three_component_dot_product(&down, &arg0->fwd)) * 57.29578f;
+    ang = math_acos_via_asin_complement(three_component_dot_product(&down, &missile->fwd)) * 57.29578f;
     if (fabs((f64)ang) > 1.0) {
-        hal_VecCross(&axis, &arg0->fwd, &down);
+        hal_VecCross(&axis, &missile->fwd, &down);
         if (vec3_length(&axis) > 0.00001f) {
             if (ang < 0.0f) {
                 quat_from_unit_axis_angle(&q, &axis, (ang < -15.0f) ? -15.0f : ang);
             } else if (ang > 0.0f) {
                 quat_from_unit_axis_angle(&q, &axis, (ang > 15.0f) ? 15.0f : ang);
             }
-            quat_rotate_vector(&q, &arg0->fwd, &axis);
-            arg0->fwd = axis;
-            quat_rotate_vector(&q, &arg0->up, &axis);
-            arg0->up = axis;
-            basis_orthonormalize(&arg0->pos);
+            quat_rotate_vector(&q, &missile->fwd, &axis);
+            missile->fwd = axis;
+            quat_rotate_vector(&q, &missile->up, &axis);
+            missile->up = axis;
+            basis_orthonormalize(&missile->pos);
         }
     }
     {
-        f32 vx = arg0->fwd.x * arg0->speed;
-        f32 vy = arg0->fwd.y * arg0->speed;
+        f32 vx = missile->fwd.x * missile->speed;
+        f32 vy = missile->fwd.y * missile->speed;
         f32 vz;
-        arg0->fallVel += 0.4f;
-        vz = arg0->fwd.z * arg0->speed;
-        arg0->vel.x = vx;
-        arg0->vel.y = vy + arg0->fallVel;
-        arg0->vel.z = vz;
-        arg0->pos.x += arg0->vel.x * arg1;
-        arg0->pos.y += arg0->vel.y * arg1;
-        arg0->pos.z += arg0->vel.z * arg1;
+        missile->fallVel += 0.4f;
+        vz = missile->fwd.z * missile->speed;
+        missile->vel.x = vx;
+        missile->vel.y = vy + missile->fallVel;
+        missile->vel.z = vz;
+        missile->pos.x += missile->vel.x * dt;
+        missile->pos.y += missile->vel.y * dt;
+        missile->pos.z += missile->vel.z * dt;
     }
 }
 
@@ -444,12 +444,12 @@ static inline s32 Missile_PickTarget(ObjBody *body, s32 count, f32 w, f32 h, u16
     return n;
 }
 
-s32 missile_split_cluster_warheads(MissileSplitVars *arg0, f32 arg1) {
+s32 missile_split_cluster_warheads(MissileSplitVars *missile, f32 dt) {
 
     u16 targets[7];
 
-    if (arg0->passTarget == 0 || Missile_PickTarget(&arg0->body, 7, 35.0f, 35.0f, targets) == 0) {
-        arg0->passTarget = 0;
+    if (missile->passTarget == 0 || Missile_PickTarget(&missile->body, 7, 35.0f, 35.0f, targets) == 0) {
+        missile->passTarget = 0;
     }
 
     {
@@ -466,26 +466,26 @@ s32 missile_split_cluster_warheads(MissileSplitVars *arg0, f32 arg1) {
         msg.maxActiveTime = 15.0f;
         msg.maxSpeed = 10.0f;
         msg.turnRate = 7.5f;
-        launch.pos = arg0->body.pos;
+        launch.pos = missile->body.pos;
 
         for (i = 0; i < 7; i++) {
             u16 id;
 
             if (i == 0) {
-                launch.fwd = arg0->body.fwd;
-                launch.up = arg0->body.up;
+                launch.fwd = missile->body.fwd;
+                launch.up = missile->body.up;
                 launch.vel = launch.fwd;
-                hal_VecCross(&axis, &arg0->body.up, &arg0->body.fwd);
+                hal_VecCross(&axis, &missile->body.up, &missile->body.fwd);
                 quat_from_unit_axis_angle(&tilt, &axis, 6.25f);
             } else {
-                quat_from_unit_axis_angle(&spin, &arg0->body.fwd, (f32)i * 60.0f);
+                quat_from_unit_axis_angle(&spin, &missile->body.fwd, (f32)i * 60.0f);
                 hal_QuatMul(&spin, &tilt, &rot);
-                quat_rotate_vector(&rot, &arg0->body.fwd, &launch.fwd);
-                quat_rotate_vector(&rot, &arg0->body.up, &launch.up);
+                quat_rotate_vector(&rot, &missile->body.fwd, &launch.fwd);
+                quat_rotate_vector(&rot, &missile->body.up, &launch.up);
                 launch.vel = launch.fwd;
             }
-            id = weapon_fire_projectile(10, arg0->ownerId, &launch, &k_cluster_submissile_scale, 0, arg0->damage, 1.0f);
-            if (arg0->passTarget != 0) {
+            id = weapon_fire_projectile(10, missile->ownerId, &launch, &k_cluster_submissile_scale, 0, missile->damage, 1.0f);
+            if (missile->passTarget != 0) {
                 msg.msg = 0;
                 msg.target = targets[i];
                 actor_send_msg(id, 10, &msg);

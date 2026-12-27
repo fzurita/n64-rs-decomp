@@ -108,13 +108,13 @@ extern f32 World_GetHeight(f32, f32, void *, f32 *);
 extern s32 World_GetSurfaceType(f32, f32, void *);
 extern s32 weapon_impact_fx_spawn(Vec3f *, Vec3f *, u16, s32);
 
-u16 debris_trail_emitter_create(u16 arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4) {
+u16 debris_trail_emitter_create(u16 attachObjId, void *frame, f32 life, f32 rate, f32 scale) {
     SfxEmitterParams p;
     Vec3 offset;
     u16 id;
     f32 zero;
 
-    particle_emitter_cfg_init(&p, arg1, 0);
+    particle_emitter_cfg_init(&p, frame, 0);
     F5_PTR_SET(p.frames, void, g_explo_texmat_ids);
     p.numFrames = 11;
     p.pad6e = 0x1E00;
@@ -122,8 +122,8 @@ u16 debris_trail_emitter_create(u16 arg0, void *arg1, f32 arg2, f32 arg3, f32 ar
     F5_PTR_SET(p.colors, void, F5_PTR_GET(particle_colors, u8) + 0x40);
     p.flags |= 0x18;
 
-    if (arg2 < 0.0f) {
-        arg2 = -arg2;
+    if (life < 0.0f) {
+        life = -life;
         p.numFrames = 20;
         p.pad6e = 0;
         F5_PTR_SET(p.colors, void, NULL);
@@ -131,12 +131,12 @@ u16 debris_trail_emitter_create(u16 arg0, void *arg1, f32 arg2, f32 arg3, f32 ar
         p.flags &= ~0x10;
     }
 
-    p.sizeStart = (u16)(arg4 * 0.125f * 256.0f);
-    p.sizeEnd = (u16)(arg4 / 6.0f * 256.0f);
+    p.sizeStart = (u16)(scale * 0.125f * 256.0f);
+    p.sizeEnd = (u16)(scale / 6.0f * 256.0f);
     p.spreadDir = 0;
     p.spreadSide = 0;
-    p.rate = arg3;
-    p.life = arg2;
+    p.rate = rate;
+    p.life = life;
     p.gravityScale = 1.0f;
     zero = 0.0f;
     p.vel.z = zero;
@@ -147,11 +147,11 @@ u16 debris_trail_emitter_create(u16 arg0, void *arg1, f32 arg2, f32 arg3, f32 ar
     p.meshFlags |= 0x09000000;
 
     id = particle_emitter_create(&p);
-    if (arg0 != 0xFFFF) {
+    if (attachObjId != 0xFFFF) {
         offset.x = zero;
         offset.z = zero;
         offset.y = zero;
-        Particle_AttachEmitter(id, arg0, &offset, zero);
+        Particle_AttachEmitter(id, attachObjId, &offset, zero);
     }
     return id;
 }
@@ -215,7 +215,7 @@ s32 actor_debris_chunk_handler(GameObj *obj, u16 msg, void *data) {
         return 1;
     case MSG_UPDATE: {
         f32 dt = *(f32 *)data;
-        Vec3f tmp;
+        Vec3f dir;
         f32 hit[10];
         Quat q;
 
@@ -234,8 +234,8 @@ s32 actor_debris_chunk_handler(GameObj *obj, u16 msg, void *data) {
                 return 1;
             }
             {
-                f32 len = hal_VecNormalizeTo(&tmp, &m->vel);
-                f32 dot = 2.0f * (tmp.x * hit[3] + tmp.y * hit[4] + tmp.z * hit[5]);
+                f32 len = hal_VecNormalizeTo(&dir, &m->vel);
+                f32 dot = 2.0f * (dir.x * hit[3] + dir.y * hit[4] + dir.z * hit[5]);
 
                 if (dot > 0.0f) {
                     if (m->age < 0.25f) {
@@ -255,9 +255,9 @@ s32 actor_debris_chunk_handler(GameObj *obj, u16 msg, void *data) {
                                 return 1;
                             }
                         }
-                        m->vel.x = (tmp.x - dot * hit[3]) * len;
-                        m->vel.y = (tmp.y - dot * hit[4]) * len;
-                        m->vel.z = (tmp.z - dot * hit[5]) * len;
+                        m->vel.x = (dir.x - dot * hit[3]) * len;
+                        m->vel.y = (dir.y - dot * hit[4]) * len;
+                        m->vel.z = (dir.z - dot * hit[5]) * len;
                     }
                 }
             }
@@ -270,10 +270,10 @@ s32 actor_debris_chunk_handler(GameObj *obj, u16 msg, void *data) {
         m->vel.y -= m->vel.y * m->drag * dt;
         m->vel.z -= m->vel.z * m->drag * dt;
         quat_from_unit_axis_angle(&q, &m->axis, m->spin * dt);
-        tmp = m->frame.fwd;
-        quat_rotate_vector(&q, &tmp, &m->frame.fwd);
-        tmp = m->frame.up;
-        quat_rotate_vector(&q, &tmp, &m->frame.up);
+        dir = m->frame.fwd;
+        quat_rotate_vector(&q, &dir, &m->frame.fwd);
+        dir = m->frame.up;
+        quat_rotate_vector(&q, &dir, &m->frame.up);
         basis_orthonormalize(&m->frame);
         return 1;
     }

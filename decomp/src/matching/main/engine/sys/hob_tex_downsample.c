@@ -48,7 +48,7 @@ void hob_tex_sample_2x2_rgb(u16 *out, u8 *img, s32 stride, f32 x, f32 y) {
     out[2] = (out[2] + 2) >> 2;
 }
 
-s32 hob_tex_downsample_half(HobTex *arg0) {
+s32 hob_tex_downsample_half(HobTex *tex) {
     u16 rgb[3];
     s32 h16;
     s32 w16;
@@ -67,19 +67,19 @@ s32 hob_tex_downsample_half(HobTex *arg0) {
     s32 sy;
     u16 flags;
 
-    w16 = (s32)arg0->w << 16;
+    w16 = (s32)tex->w << 16;
     w = w16 >> 16;
-    h16 = (s32)arg0->h << 16;
+    h16 = (s32)tex->h << 16;
     h = h16 >> 16;
     if (w >= 3 || h >= 3) {
-        flags = arg0->flags;
+        flags = tex->flags;
         if ((flags & 0xF) == 3) {
             if (!(flags & 0x8000)) {
                 s32 sz;
                 sz = w * h * 3;
                 new_w = w16 >> 17;
                 new_h = h16 >> 17;
-                dst = F5_PTR_GET(arg0->data, u8);
+                dst = F5_PTR_GET(tex->data, u8);
                 src = heap_alloc(sz, 0);
                 c_memcpy(src, dst, sz);
                 dx = (f32)(w - 2) / (f32)(new_w - 2);
@@ -149,12 +149,12 @@ s32 hob_tex_downsample_half(HobTex *arg0) {
 
                 heap_free(src);
             } else {
-                arg0->w = new_w;
-                arg0->h = new_h;
+                tex->w = new_w;
+                tex->h = new_h;
                 return 1;
             }
-            arg0->w = new_w;
-            arg0->h = new_h;
+            tex->w = new_w;
+            tex->h = new_h;
             return 1;
         }
     }

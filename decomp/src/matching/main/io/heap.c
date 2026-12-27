@@ -382,18 +382,18 @@ u32 heap_largest_free_cell_size(void) {
     return best;
 }
 
-s32 heap_role_region_build_from_base_size(void *arg0, s32 arg1) {
-    if ((arg0 != NULL) && (arg1 != 0)) {
-        heap_region_build_and_reserve_descs(&g_heap_region_secondary_head, 0, 0, (u32)arg0, (u32)arg0 + arg1, 1);
+s32 heap_role_region_build_from_base_size(void *basePtr, s32 regionSize) {
+    if ((basePtr != NULL) && (regionSize != 0)) {
+        heap_region_build_and_reserve_descs(&g_heap_region_secondary_head, 0, 0, (u32)basePtr, (u32)basePtr + regionSize, 1);
     } else {
         F5_PTR_SET(g_heap_region_secondary_head, HeapBlockHdr, NULL);
     }
     return 1;
 }
 
-s32 write_app_nmi_buffer_addr_and_size(s32 *arg0, s32 *arg1) {
-    *arg0 = (s32)&g_os_app_nmi_buf_start;
-    *arg1 = (s32)0x80000400 - (s32)&g_os_app_nmi_buf_start;
+s32 write_app_nmi_buffer_addr_and_size(s32 *outAddr, s32 *outSize) {
+    *outAddr = (s32)&g_os_app_nmi_buf_start;
+    *outSize = (s32)0x80000400 - (s32)&g_os_app_nmi_buf_start;
     return 1;
 }
 

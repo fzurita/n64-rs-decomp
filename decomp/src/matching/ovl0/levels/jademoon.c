@@ -122,10 +122,10 @@ s32 Mission_JadeMoon_Start(void) {
 }
 
 s32 Mission_JadeMoon_End(void) {
-    s32 temp_s0;
+    s32 bonusCount;
 
-    temp_s0 = Script_GetCounter(0x28);
-    Script_SetByte7041de(7 - (temp_s0 + Script_GetCounter(2)));
+    bonusCount = Script_GetCounter(0x28);
+    Script_SetByte7041de(7 - (bonusCount + Script_GetCounter(2)));
     return 0;
 }
 

@@ -5,7 +5,7 @@ extern s32 strlen(const u8 *);
 extern s32 get_string_length(u8 *);
 extern __inline__ s32 cmp_max(u8 *a, u8 *b, s32 n);
 s32 string_compare_strlen_bound(const u8 *str1, const u8 *str2);
-u8 *name_table_entry_walk(u8 *arg_passthru_1, u8 *arg_walk_2);
+u8 *name_table_entry_walk(u8 *dst, u8 *src);
 u8 *dir_name_entry_walk(u8 *dstNamePtr, u8 *srcNamePtr);
 u8 *append_string_to_end_of_dst(u8 *dstStrPtr, u8 *srcStrPtr, s32 copyLimitWord);
 
@@ -23,20 +23,20 @@ static __inline__ s32 my_strnicmp(const u8 *s1, const u8 *s2, s32 n) {
 
 s32 string_compare_icase_strlen_bound(const u8 *a, const u8 *b) { s32 l0=strlen(a), l1=strlen(b); if (l1<l0) l1=l0; return my_strnicmp(a,b,l1); }
 
-u8 *name_table_entry_walk(u8 *arg0, u8 *arg1) {
-    u8 *var_a1;
-    u8 *var_v1;
-    u8 temp_v0;
+u8 *name_table_entry_walk(u8 *dst, u8 *src) {
+    u8 *srcPtr;
+    u8 *dstPtr;
+    u8 ch;
 
-    var_a1 = arg1;
-    var_v1 = arg0;
+    srcPtr = src;
+    dstPtr = dst;
     do {
-        temp_v0 = *var_a1;
-        var_a1 += 1;
-        *var_v1 = temp_v0;
-        var_v1 += 1;
-    } while (temp_v0);
-    return arg0;
+        ch = *srcPtr;
+        srcPtr += 1;
+        *dstPtr = ch;
+        dstPtr += 1;
+    } while (ch);
+    return dst;
 }
 
 u8 *record_name_field_copy(u8 *dst, const u8 *src, s32 n) {
@@ -47,36 +47,36 @@ u8 *record_name_field_copy(u8 *dst, const u8 *src, s32 n) {
     return dst;
 }
 
-u8 *dir_name_entry_walk(u8 *arg0, u8 *arg1) {
-    u8 *var_a1;
-    u8 *var_v1;
-    u8 temp_v0;
+u8 *dir_name_entry_walk(u8 *dst, u8 *src) {
+    u8 *srcPtr;
+    u8 *dstPtr;
+    u8 ch;
 
-    var_a1 = arg1;
-    var_v1 = arg0;
-    if (*arg0 != 0) {
+    srcPtr = src;
+    dstPtr = dst;
+    if (*dst != 0) {
         do {
-            var_v1 += 1;
-        } while (*var_v1 != 0);
+            dstPtr += 1;
+        } while (*dstPtr != 0);
     }
     do {
-        temp_v0 = *var_a1;
-        var_a1 += 1;
-        *var_v1 = temp_v0;
-        var_v1 += 1;
-    } while (temp_v0);
-    return arg0;
+        ch = *srcPtr;
+        srcPtr += 1;
+        *dstPtr = ch;
+        dstPtr += 1;
+    } while (ch);
+    return dst;
 }
 
-u8 *append_string_to_end_of_dst(u8 *arg0, u8 *arg1, s32 arg2) {
-    u8 *dst = arg0;
+u8 *append_string_to_end_of_dst(u8 *dstStr, u8 *srcStr, s32 copyLimit) {
+    u8 *dst = dstStr;
     while (*dst != 0) {
         dst++;
     }
     do {
-        *dst++ = *arg1;
-    } while (arg2 > 0 && *arg1++ != 0);
-    return arg0;
+        *dst++ = *srcStr;
+    } while (copyLimit > 0 && *srcStr++ != 0);
+    return dstStr;
 }
 
 static __inline__ s32 my_strncmp(const u8 *s1, const u8 *s2, s32 n) {
@@ -97,13 +97,13 @@ static __inline__ s32 my_strncmp(const u8 *s1, const u8 *s2, s32 n) {
     return 0;
 }
 
-s32 string_compare_strlen_bound(const u8 *arg0, const u8 *arg1) {
-    s32 len0 = strlen(arg0);
-    s32 len1 = strlen(arg1);
+s32 string_compare_strlen_bound(const u8 *str1, const u8 *str2) {
+    s32 len0 = strlen(str1);
+    s32 len1 = strlen(str2);
     if (len1 < len0) {
         len1 = len0;
     }
-    return my_strncmp(arg0, arg1, len1);
+    return my_strncmp(str1, str2, len1);
 }
 
 s32 string_compare_max_len_bound(u8 *a, u8 *b, s32 n) {
@@ -149,29 +149,29 @@ s32 string_compare_icase_max_len_bound(const u8 *s1, const u8 *s2, s32 n) {
     return 0;
 }
 
-u8 char_to_lower(u8 arg0) {
-    if (arg0 >= 'A' && arg0 <= 'Z') {
-        arg0 += 0x20;
+u8 char_to_lower(u8 ch) {
+    if (ch >= 'A' && ch <= 'Z') {
+        ch += 0x20;
     }
-    return arg0;
+    return ch;
 }
 
-void mem_fill_byte_fast(s8 *arg0, s8 arg1, u32 arg2)
+void mem_fill_byte_fast(s8 *dst, s8 fillByte, u32 count)
 {
-  s8 *var_v0;
-  u32 var_v1;
-  int tmp0;
-  tmp0 = arg2 != 0;
-  var_v1 = 0;
-  if (tmp0)
+  s8 *cur;
+  u32 idx;
+  int nonZero;
+  nonZero = count != 0;
+  idx = 0;
+  if (nonZero)
   {
-    var_v0 = arg0;
+    cur = dst;
     do
     {
-      var_v0 = arg0 + var_v1;
-      *var_v0 = arg1;
-      var_v1 += 1;
+      cur = dst + idx;
+      *cur = fillByte;
+      idx += 1;
     }
-    while (var_v1 < arg2);
+    while (idx < count);
   }
 }

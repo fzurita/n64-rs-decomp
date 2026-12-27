@@ -16,12 +16,12 @@ void __osSiCreateAccessQueue(void) {
 }
 
 void __osSiGetAccess(void) {
-    s32 sp10;
+    s32 dummy;
 
     if (__osSiAccessQueueEnabled == 0) {
         __osSiAccessQueueEnabled = 1;
         osCreateMesgQueue(&si_lock_msgq, &si_lock_queue_init_and_release_msgq_buf, 1);
         osSendMesg(&si_lock_msgq, 0, 0);
     }
-    osRecvMesg(&si_lock_msgq, &sp10, 1);
+    osRecvMesg(&si_lock_msgq, &dummy, 1);
 }

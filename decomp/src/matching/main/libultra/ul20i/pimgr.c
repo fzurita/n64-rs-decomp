@@ -95,7 +95,7 @@ void osCreatePiManager(OSPri pri, OSMesgQueue* cmdQ, OSMesg* cmdBuf, s32 cmdMsgC
 #ifndef _FINALROM
 static void ramromMain(void* arg) {
     u32 sent;
-    u8 tmp[3];
+    u8 rdbBuf[3];
 
     osCreateMesgQueue(&getRamromQ, getRamromBuf, 1);
     osCreateMesgQueue(&freeRamromQ, freeRamromBuf, 1);
@@ -110,7 +110,7 @@ static void ramromMain(void* arg) {
         sent = 0;
 
         while (sent < 1) {
-            sent += __osRdbSend(tmp, 1, RDB_TYPE_GtoH_RAMROM);
+            sent += __osRdbSend(rdbBuf, 1, RDB_TYPE_GtoH_RAMROM);
         }
 
         osRecvMesg(&freeRamromQ, NULL, OS_MESG_BLOCK);

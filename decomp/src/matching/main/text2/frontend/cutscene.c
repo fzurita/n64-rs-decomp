@@ -213,7 +213,7 @@ extern void hob_inst_destroy(ModelInst *);
 extern ModelInst *hob_inst_create(char *);
 extern u16 actor_list_add(u16, GameObj *);
 
-s32 AddCraft_LoadKoelsch(s32 arg0) {
+s32 AddCraft_LoadKoelsch(s32 key) {
     u32 sz;
     u8 *buf;
     s32 fh;
@@ -227,7 +227,7 @@ s32 AddCraft_LoadKoelsch(s32 arg0) {
     fh = drive_ring_post_open(g_GameThreadId, 0, g_data_drive, k_str_koelsch_hmt, 0);
     drive_ring_post_read(g_GameThreadId, 0, fh, 0, sz, buf);
     gsys_UnloadResource(g_GameThreadId, fh);
-    cutscene_XorDecrypt(buf, sz, arg0);
+    cutscene_XorDecrypt(buf, sz, key);
 
     off = *(u32 *)(buf + 4);
     if (off <= sz && (off & 3) == 0) {
@@ -242,7 +242,7 @@ s32 AddCraft_LoadKoelsch(s32 arg0) {
                 off += 0x34;
             }
             if (i == cnt) {
-                res = arg0;
+                res = key;
             }
         }
     }
@@ -252,42 +252,42 @@ s32 AddCraft_LoadKoelsch(s32 arg0) {
 
 static inline void *get_player_frame(PlayerCraftVars *p) { return &p->frame; }
 
-void *Player_GetFrame(s32 arg0) {
+void *Player_GetFrame(s32 playerIdx) {
 
-    return get_player_frame(&g_PlayerCraftVars[arg0]);
+    return get_player_frame(&g_PlayerCraftVars[playerIdx]);
 }
 
-void *Player_GetFrame2(s32 arg0) {
+void *Player_GetFrame2(s32 playerIdx) {
 
-    return get_player_frame(&g_PlayerCraftVars[arg0]);
+    return get_player_frame(&g_PlayerCraftVars[playerIdx]);
 }
 
-s32 Player_GetCraftType(s32 arg0) {
-    return ((PlayerCraftVars *)&g_Players)[arg0].craftType;
+s32 Player_GetCraftType(s32 playerIdx) {
+    return ((PlayerCraftVars *)&g_Players)[playerIdx].craftType;
 }
 
 static inline void *get_player_zone_list(PlayerCraftVars *p) { return &p->zoneList; }
 
-void *Player_GetZoneList(s32 arg0) {
+void *Player_GetZoneList(s32 playerIdx) {
 
-    return get_player_zone_list(&g_PlayerCraftVars[arg0]);
+    return get_player_zone_list(&g_PlayerCraftVars[playerIdx]);
 }
 
-u16 Player_GetObjId(s32 arg0) {
-    return ((PlayerCraftVars *)&g_Players)[arg0].objId;
+u16 Player_GetObjId(s32 playerIdx) {
+    return ((PlayerCraftVars *)&g_Players)[playerIdx].objId;
 }
 
-u8 Cutscene_CreateTurret(GameObj *arg0, DestroyableModelObj *arg1) {
+u8 Cutscene_CreateTurret(GameObj *obj, DestroyableModelObj *modelObj) {
     f32 scale;
     char *name;
     f32 sx, sy, sz;
 
-    scale = F5_PTR_GET(F5_PTR_GET(arg1->model, ModelInst)->def, ModelDef)->scale;
-    hob_inst_destroy(F5_PTR_GET(arg1->model, ModelInst));
+    scale = F5_PTR_GET(F5_PTR_GET(modelObj->model, ModelInst)->def, ModelDef)->scale;
+    hob_inst_destroy(F5_PTR_GET(modelObj->model, ModelInst));
 
-    switch (F5_PTR_GET(arg1->vars, ObjVars)->destroyType) {
+    switch (F5_PTR_GET(modelObj->vars, ObjVars)->destroyType) {
         default:
-            name = F5_PTR_GET(F5_PTR_GET(arg1->vars, ObjVars)->modelName, char);
+            name = F5_PTR_GET(F5_PTR_GET(modelObj->vars, ObjVars)->modelName, char);
             break;
         case WRECK_BLD_A:
             name = "bld_a_dst";
@@ -302,23 +302,23 @@ u8 Cutscene_CreateTurret(GameObj *arg0, DestroyableModelObj *arg1) {
             name = "fueltnk_dst";
             break;
         case WRECK_NONE:
-            F5_PTR_SET(arg1->model, ModelInst, NULL);
+            F5_PTR_SET(modelObj->model, ModelInst, NULL);
             return 0;
     }
 
-    F5_PTR_SET(arg0->inst, ModelInst, NULL);
-    F5_PTR_SET(arg1->model, ModelInst, hob_inst_create(name));
+    F5_PTR_SET(obj->inst, ModelInst, NULL);
+    F5_PTR_SET(modelObj->model, ModelInst, hob_inst_create(name));
     hal_MtxSetScale(
-        F5_PTR_GET(arg1->model, ModelInst)->local,
-        (F5_PTR_GET(arg1->vars, ObjVars)->dstSx != 0.0f) ? (F5_PTR_GET(arg1->vars, ObjVars)->dstSx * 0.25f) : (F5_PTR_GET(arg1->vars, ObjVars)->sx * scale),
-        (F5_PTR_GET(arg1->vars, ObjVars)->dstSy != 0.0f) ? (F5_PTR_GET(arg1->vars, ObjVars)->dstSy * 0.25f) : (F5_PTR_GET(arg1->vars, ObjVars)->sy * scale),
-        (F5_PTR_GET(arg1->vars, ObjVars)->dstSz != 0.0f) ? (F5_PTR_GET(arg1->vars, ObjVars)->dstSz * 0.25f) : (F5_PTR_GET(arg1->vars, ObjVars)->sz * scale)
+        F5_PTR_GET(modelObj->model, ModelInst)->local,
+        (F5_PTR_GET(modelObj->vars, ObjVars)->dstSx != 0.0f) ? (F5_PTR_GET(modelObj->vars, ObjVars)->dstSx * 0.25f) : (F5_PTR_GET(modelObj->vars, ObjVars)->sx * scale),
+        (F5_PTR_GET(modelObj->vars, ObjVars)->dstSy != 0.0f) ? (F5_PTR_GET(modelObj->vars, ObjVars)->dstSy * 0.25f) : (F5_PTR_GET(modelObj->vars, ObjVars)->sy * scale),
+        (F5_PTR_GET(modelObj->vars, ObjVars)->dstSz != 0.0f) ? (F5_PTR_GET(modelObj->vars, ObjVars)->dstSz * 0.25f) : (F5_PTR_GET(modelObj->vars, ObjVars)->sz * scale)
     );
-    sincos_rotate_buffer_scaled(F5_PTR_GET(arg1->model, ModelInst)->local, F5_PTR_GET(arg1->vars, ObjVars)->rx);
-    rot_matrix_angle_neg_call(F5_PTR_GET(arg1->model, ModelInst)->local, F5_PTR_GET(arg1->vars, ObjVars)->ry);
-    rot_matrix_angle_fill(F5_PTR_GET(arg1->model, ModelInst)->local, F5_PTR_GET(arg1->vars, ObjVars)->rz);
-    vec3_add_inplace(F5_PTR_GET(arg1->model, ModelInst)->local, arg1->x, arg1->y, arg1->z);
-    actor_list_add(g_ObjListMisc, arg0);
+    sincos_rotate_buffer_scaled(F5_PTR_GET(modelObj->model, ModelInst)->local, F5_PTR_GET(modelObj->vars, ObjVars)->rx);
+    rot_matrix_angle_neg_call(F5_PTR_GET(modelObj->model, ModelInst)->local, F5_PTR_GET(modelObj->vars, ObjVars)->ry);
+    rot_matrix_angle_fill(F5_PTR_GET(modelObj->model, ModelInst)->local, F5_PTR_GET(modelObj->vars, ObjVars)->rz);
+    vec3_add_inplace(F5_PTR_GET(modelObj->model, ModelInst)->local, modelObj->x, modelObj->y, modelObj->z);
+    actor_list_add(g_ObjListMisc, obj);
     return 1;
 }
 

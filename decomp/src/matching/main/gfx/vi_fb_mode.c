@@ -907,13 +907,13 @@ void vi_slot_claim_dispatch(void) {
     }
 }
 
-s32 attract_state_word_set_a(s32 arg0) {
-    mix_tweak_word_a_w = arg0;
+s32 attract_state_word_set_a(s32 val) {
+    mix_tweak_word_a_w = val;
     return 1;
 }
 
-s32 attract_state_word_set_b(s32 arg0) {
-    mix_tweak_word_b_w = arg0;
+s32 attract_state_word_set_b(s32 val) {
+    mix_tweak_word_b_w = val;
     return 1;
 }
 
@@ -978,16 +978,16 @@ s32 vi_next_field_get(void) {
     return g_vi_current_field ^ 1;
 }
 
-void vi_frame_timing_stats_get(s32 *arg0, s32 *arg1, s32 *arg2) {
+void vi_frame_timing_stats_get(s32 *outFrameTime, s32 *outStatA, s32 *outStatB) {
     ViTimingStats *s = (ViTimingStats *)&vi_frame_record_table;
     if (s->f1c == -1) {
-        *arg0 = 0;
-        *arg1 = 0;
-        *arg2 = 0;
+        *outFrameTime = 0;
+        *outStatA = 0;
+        *outStatB = 0;
     } else {
-        *arg1 = s->f1c;
-        *arg2 = s->f20;
-        *arg0 = s->f24;
+        *outStatA = s->f1c;
+        *outStatB = s->f20;
+        *outFrameTime = s->f24;
     }
 }
 

@@ -96,16 +96,16 @@ bool sndIsIdle(void) {
     return res == 0;
 }
 
-s32 sndFXStart(s32 arg0, s32 arg1, s32 arg2) {
-    s32 var_s0;
+s32 sndFXStart(s32 fxId, s32 vol, s32 pan) {
+    s32 voiceId;
 
-    var_s0 = -1;
+    voiceId = -1;
     if (g_musyx_snd_active != 0) {
         hwDisableIrq();
-        var_s0 = synthFXStart(arg0 & 0xFFFF, arg1 & 0xFF, arg2 & 0xFF);
+        voiceId = synthFXStart(fxId & 0xFFFF, vol & 0xFF, pan & 0xFF);
         hwEnableIrq();
     }
-    return var_s0;
+    return voiceId;
 }
 
 #pragma pack(2)
@@ -132,16 +132,16 @@ SND_VOICEID sndFXCheck(SND_VOICEID vid) {
   return -1;
 }
 
-s32 sndFXKeyOff(s32 arg0) {
-    s32 var_s0;
+s32 sndFXKeyOff(s32 voiceId) {
+    s32 res;
 
-    var_s0 = -1;
+    res = -1;
     if (g_musyx_snd_active != 0) {
         hwDisableIrq();
-        var_s0 = synthSendKeyOff(arg0);
+        res = synthSendKeyOff(voiceId);
         hwEnableIrq();
     }
-    return var_s0;
+    return res;
 }
 
 #pragma pack(2)

@@ -221,8 +221,16 @@ typedef struct {
     f32 scale;
     u8 pad4[8];
     F5_PTR_CELL(SpawnSrc) src;
+#ifdef PC_PORT
+    /* On N64 BE, weaponType at +0x17 is the low byte of WeaponParams.type (s32 at +0x14);
+     * on little-endian PC hosts, the low byte sits at +0x14. */
+    u8 pad10[4];
+    u8 weaponType;
+    u8 pad15[3];
+#else
     u8 pad10[7];
     u8 weaponType;
+#endif
     u16 owner;
     u16 pad1A;
     u16 damage;
@@ -334,14 +342,14 @@ extern f32 World_GetHeight(f32 x, f32 z, void *cache, void *outNorm);
 extern u16 Player_GetObjId(s32 player);
 extern void sndAddEmitter(void *em, void *pos, void *vel, f32 a3, f32 a4, s32 a5, s32 a6, s32 a7, s32 a8);
 
-void Laser_Home(LaserObj *arg0, f32 arg1) {
+void Laser_Home(LaserObj *laser, f32 dt) {
     Mtx3x4 mtx;
     Vec3f toTarget;
     Vec3f axis;
     Quat rot;
 
-    if (arg0->homing == 1) {
-        u16 handle = actor_list_iter_begin(arg0->targetId, 0);
+    if (laser->homing == 1) {
+        u16 handle = actor_list_iter_begin(laser->targetId, 0);
 
         if (handle != 0xFFFF) {
             TargetObj *tgt = Obj_Get(handle);
@@ -350,36 +358,36 @@ void Laser_Home(LaserObj *arg0, f32 arg1) {
                 coll_model_world_center_get(F5_PTR_GET(tgt->fC, void), &mtx);
             }
 
-            toTarget.x = mtx.pos.x - arg0->pos.x;
-            toTarget.y = mtx.pos.y - arg0->pos.y;
-            toTarget.z = mtx.pos.z - arg0->pos.z;
-            hal_VecCross(&axis, &arg0->dir, &toTarget);
+            toTarget.x = mtx.pos.x - laser->pos.x;
+            toTarget.y = mtx.pos.y - laser->pos.y;
+            toTarget.z = mtx.pos.z - laser->pos.z;
+            hal_VecCross(&axis, &laser->dir, &toTarget);
             if (vec3_length(&axis) > 0.00001f) {
-                f32 maxAngle = arg0->turnRate * 30.0f * arg1;
+                f32 maxAngle = laser->turnRate * 30.0f * dt;
                 f32 angle;
 
                 hal_VecNormalize(&toTarget);
-                angle = math_acos_via_asin_complement(three_component_dot_product(&toTarget, &arg0->dir)) * 57.29578f;
+                angle = math_acos_via_asin_complement(three_component_dot_product(&toTarget, &laser->dir)) * 57.29578f;
                 if (angle > maxAngle) {
                     angle = maxAngle;
                 } else if (angle < -maxAngle) {
                     angle = -maxAngle;
                 }
                 drive_trig_pair_step(&rot, &axis, angle);
-                quat_rotate_vector(&rot, &arg0->dir, &toTarget);
-                arg0->dir = toTarget;
-                quat_rotate_vector(&rot, &arg0->up, &toTarget);
-                arg0->up = toTarget;
-                basis_orthonormalize(&arg0->pos);
-                if (three_component_dot_product(&arg0->initDir, &arg0->dir) <= arg0->maxDot) {
-                    arg0->homing = 0;
+                quat_rotate_vector(&rot, &laser->dir, &toTarget);
+                laser->dir = toTarget;
+                quat_rotate_vector(&rot, &laser->up, &toTarget);
+                laser->up = toTarget;
+                basis_orthonormalize(&laser->pos);
+                if (three_component_dot_product(&laser->initDir, &laser->dir) <= laser->maxDot) {
+                    laser->homing = 0;
                 }
             }
-            arg0->vel.x = arg0->dir.x * arg0->speed;
-            arg0->vel.y = arg0->dir.y * arg0->speed;
-            arg0->vel.z = arg0->dir.z * arg0->speed;
+            laser->vel.x = laser->dir.x * laser->speed;
+            laser->vel.y = laser->dir.y * laser->speed;
+            laser->vel.z = laser->dir.z * laser->speed;
         } else {
-            arg0->homing = 0;
+            laser->homing = 0;
         }
     }
 }
@@ -651,19 +659,19 @@ s32 Laser_Create(GameObj *obj, u16 msg, void *data) {
 
     impact:
         if (groundHit) {
-            Vec3 tmp;
-            tmp.x = v->body.frame.pos.x - v->body.vel.x * *dtp;
-            tmp.y = v->body.frame.pos.y - v->body.vel.y * *dtp;
-            tmp.z = v->body.frame.pos.z - v->body.vel.z * *dtp;
-            waterImpact = weapon_impact_fx_spawn(&tmp, &v->body.frame.fwd, v->ownerId, 0);
+            Vec3 impactVec;
+            impactVec.x = v->body.frame.pos.x - v->body.vel.x * *dtp;
+            impactVec.y = v->body.frame.pos.y - v->body.vel.y * *dtp;
+            impactVec.z = v->body.frame.pos.z - v->body.vel.z * *dtp;
+            waterImpact = weapon_impact_fx_spawn(&impactVec, &v->body.frame.fwd, v->ownerId, 0);
         sound:
-            tmp.x = 0.0f;
-            tmp.y = 0.0f;
-            tmp.z = 0.0f;
+            impactVec.x = 0.0f;
+            impactVec.y = 0.0f;
+            impactVec.z = 0.0f;
             if (!waterImpact) {
-                sndAddEmitter(NULL, &v->body.frame.pos, &tmp, 24.0f, 0.5f, 0, 0xB, 0x78, 0x1E);
+                sndAddEmitter(NULL, &v->body.frame.pos, &impactVec, 24.0f, 0.5f, 0, 0xB, 0x78, 0x1E);
             } else {
-                sndAddEmitter(NULL, &v->body.frame.pos, &tmp, 18.0f, 0.5f, 0, 0x73, 0x78, 0x1E);
+                sndAddEmitter(NULL, &v->body.frame.pos, &impactVec, 18.0f, 0.5f, 0, 0x73, 0x78, 0x1E);
             }
             actor_destroy(obj->id);
             return 1;
@@ -781,7 +789,7 @@ s32 Laser_Create(GameObj *obj, u16 msg, void *data) {
     return 1;
 }
 
-void Bomb_DamageArea(BombSplashVars *arg0, u16 arg1) {
+void Bomb_DamageArea(BombSplashVars *bomb, u16 direct_hit_id) {
     ObjListIter it;
     BombSplashMsg msg;
     Vec3f delta;
@@ -792,18 +800,18 @@ void Bomb_DamageArea(BombSplashVars *arg0, u16 arg1) {
     msg.f8 = 0;
     id = actor_list_iter_begin(g_ObjListSolid, &it);
     while (id != 0xFFFF) {
-        if (id != arg1) {
+        if (id != direct_hit_id) {
             void *inst = F5_PTR_GET(((BombTargetObj *)Obj_Get(id))->inst, void);
             if (inst != NULL) {
                 f32 r, d2;
                 coll_model_world_center_get(inst, &delta);
-                delta.x -= arg0->pos.x;
-                delta.y -= arg0->pos.y;
-                delta.z -= arg0->pos.z;
-                r = arg0->radius;
+                delta.x -= bomb->pos.x;
+                delta.y -= bomb->pos.y;
+                delta.z -= bomb->pos.z;
+                r = bomb->radius;
                 d2 = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
                 if (d2 <= r * r) {
-                    msg.dmg = (u32)((f32)arg0->damage * sqrtf((r - sqrtf(d2)) / r));
+                    msg.dmg = (u32)((f32)bomb->damage * sqrtf((r - sqrtf(d2)) / r));
                     actor_send_msg(id, 5, &msg);
                 }
             }
@@ -812,21 +820,21 @@ void Bomb_DamageArea(BombSplashVars *arg0, u16 arg1) {
     }
 }
 
-s32 bomb_actor_handler(BombGameObj *arg0, u16 arg1, void *arg2) {
+s32 bomb_actor_handler(BombGameObj *obj, u16 msg_id, void *msg_data) {
     HitResult hit;
-    Vec3f tmpVec;
+    Vec3f deltaVec;
     BombRay ray;
     union {
         RayIter iter;
         DamageMsg dmg;
     } msg;
-    BombVars *bv = F5_PTR_GET(arg0->vars, BombVars);
+    BombVars *bv = F5_PTR_GET(obj->vars, BombVars);
 
-    switch (arg1) {
+    switch (msg_id) {
         case MSG_CREATE: {
-            BombCreateParams *p = (BombCreateParams *)arg2;
+            BombCreateParams *p = (BombCreateParams *)msg_data;
             bv = heap_alloc(sizeof(BombVars), 0);
-            F5_PTR_SET(arg0->vars, BombVars, bv);
+            F5_PTR_SET(obj->vars, BombVars, bv);
             bv->spr.flags = 0x300;
             bv->spr.r = 0xFF;
             bv->spr.g = 0xFF;
@@ -862,24 +870,24 @@ s32 bomb_actor_handler(BombGameObj *arg0, u16 arg1, void *arg2) {
             bv->weaponType = p->weaponType;
             bv->blastRadius = 2.5f;
             bv->hit = 0;
-            actor_list_add(g_ObjListShotsB[0], arg0);
+            actor_list_add(g_ObjListShotsB[0], obj);
             return 1;
         }
 
         case MSG_DESTROY:
             if (bv->hit != 0) {
-                mem_fill_byte_fast(&tmpVec, 0, sizeof(Vec3f));
+                mem_fill_byte_fast(&deltaVec, 0, sizeof(Vec3f));
                 ground_shockwave_spawn(&bv->pos, 1.0f);
                 if (bv->weaponType == 8) {
-                    sndAddEmitter(0, &bv->pos, &tmpVec, 24.0f, 0.4f, 0, 0x20, 0x78, 0x50);
+                    sndAddEmitter(0, &bv->pos, &deltaVec, 24.0f, 0.4f, 0, 0x20, 0x78, 0x50);
                 } else {
-                    sndAddEmitter(0, &bv->pos, &tmpVec, 24.0f, 0.4f, 0, 0x6D, 0x78, 0x50);
+                    sndAddEmitter(0, &bv->pos, &deltaVec, 24.0f, 0.4f, 0, 0x6D, 0x78, 0x50);
                 }
             }
             return 1;
 
         case MSG_UPDATE: {
-            f32 dt = *(f32 *)arg2;
+            f32 dt = *(f32 *)msg_data;
             u16 skipId;
             u16 bestId;
             f32 bestT;
@@ -891,18 +899,18 @@ s32 bomb_actor_handler(BombGameObj *arg0, u16 arg1, void *arg2) {
             bv->pos.x += bv->vel.x * dt;
             bv->pos.y += bv->vel.y * dt;
             bv->pos.z += bv->vel.z * dt;
-            tmpVec.x = bv->trailPos[0].x - bv->pos.x;
-            tmpVec.y = bv->trailPos[0].y - bv->pos.y;
-            tmpVec.z = bv->trailPos[0].z - bv->pos.z;
-            bv->trailPos[0].x = bv->pos.x + tmpVec.x * 0.1f;
-            bv->trailPos[0].y = bv->pos.y + tmpVec.y * 0.1f;
-            bv->trailPos[0].z = bv->pos.z + tmpVec.z * 0.1f;
-            tmpVec.x = bv->trailPos[1].x - bv->trailPos[0].x;
-            tmpVec.y = bv->trailPos[1].y - bv->trailPos[0].y;
-            tmpVec.z = bv->trailPos[1].z - bv->trailPos[0].z;
-            bv->trailPos[1].x = bv->trailPos[0].x + tmpVec.x * 0.1f;
-            bv->trailPos[1].y = bv->trailPos[0].y + tmpVec.y * 0.1f;
-            bv->trailPos[1].z = bv->trailPos[0].z + tmpVec.z * 0.1f;
+            deltaVec.x = bv->trailPos[0].x - bv->pos.x;
+            deltaVec.y = bv->trailPos[0].y - bv->pos.y;
+            deltaVec.z = bv->trailPos[0].z - bv->pos.z;
+            bv->trailPos[0].x = bv->pos.x + deltaVec.x * 0.1f;
+            bv->trailPos[0].y = bv->pos.y + deltaVec.y * 0.1f;
+            bv->trailPos[0].z = bv->pos.z + deltaVec.z * 0.1f;
+            deltaVec.x = bv->trailPos[1].x - bv->trailPos[0].x;
+            deltaVec.y = bv->trailPos[1].y - bv->trailPos[0].y;
+            deltaVec.z = bv->trailPos[1].z - bv->trailPos[0].z;
+            bv->trailPos[1].x = bv->trailPos[0].x + deltaVec.x * 0.1f;
+            bv->trailPos[1].y = bv->trailPos[0].y + deltaVec.y * 0.1f;
+            bv->trailPos[1].z = bv->trailPos[0].z + deltaVec.z * 0.1f;
             bv->vel.y += dt * 12.0f;
 
             ray.pos = bv->pos;
@@ -918,7 +926,7 @@ s32 bomb_actor_handler(BombGameObj *arg0, u16 arg1, void *arg2) {
             if (bv->age < 1.0f) {
                 skipId = bv->owner;
             }
-            dt2 = *(f32 *)arg2;
+            dt2 = *(f32 *)msg_data;
             bestId = 0xFFFF;
             { u16 grp = g_ObjListSolid;
             bestT = 2.0f;
@@ -947,7 +955,7 @@ s32 bomb_actor_handler(BombGameObj *arg0, u16 arg1, void *arg2) {
                 if (g_InFrontend == 0 && bv->owner == Player_GetObjId(0)) {
                     g_MissionStats.hitCount++;
                 }
-                msg.dmg.srcId = arg0->id;
+                msg.dmg.srcId = obj->id;
                 msg.dmg.ownerId = bv->owner;
                 msg.dmg.weaponType = bv->weaponType;
                 msg.dmg.damage = bv->damage;
@@ -968,14 +976,14 @@ s32 bomb_actor_handler(BombGameObj *arg0, u16 arg1, void *arg2) {
                     Bomb_DamageArea(bv, curId);
                 }
                 bv->hit = 1;
-                actor_destroy(arg0->id);
+                actor_destroy(obj->id);
                 return 1;
             }
             return 1;
         }
 
         case MSG_DRAW: {
-            DrawCtx *ctx = (DrawCtx *)arg2;
+            DrawCtx *ctx = (DrawCtx *)msg_data;
             if (frustum_sphere_test(F5_PTR_GET(ctx->view, void), NULL, &bv->pos, 0.5f, NULL)) {
                 HalSprite *head;
                 s32 i;
@@ -1006,7 +1014,7 @@ s32 bomb_actor_handler(BombGameObj *arg0, u16 arg1, void *arg2) {
         }
 
         case MSG_MODIFY_SHOT: {
-            SetPropMsg *m = (SetPropMsg *)arg2;
+            SetPropMsg *m = (SetPropMsg *)msg_data;
             switch (m->cmd) {
                 case SHOTMOD_DAMAGE: {
                     f32 dmg = (f32)bv->damage * m->val;
@@ -1026,7 +1034,7 @@ s32 bomb_actor_handler(BombGameObj *arg0, u16 arg1, void *arg2) {
         }
 
         case MSG_QUERY:
-            ((TypeQueryMsg *)arg2)->type = 0x1005;
+            ((TypeQueryMsg *)msg_data)->type = 0x1005;
             break;
 
         default:

@@ -24,14 +24,14 @@ extern s32 osRecvMesg(void *, void *, s32);
 extern void osYieldThread(void);
 void timer_thread_entry(void);
 
-void timer_thread_start(s32 arg0, u32 arg1) {
+void timer_thread_start(s32 callback, u32 interval_ms) {
     u32 ticks;
     osCreateMesgQueue(&g_timer_thread_ctx.mq, &g_timer_thread_ctx.msgbuf, 2);
     F5_PTR_SET(g_timer_thread_ctx.stack, void, heap_alloc(0x2000, 0x80));
     osCreateThread(&g_timer_thread_ctx.thread, 0, timer_thread_entry, NULL, (u8 *)F5_PTR_GET(g_timer_thread_ctx.stack, void) + 0x400, 0x14);
     osStartThread(&g_timer_thread_ctx.thread);
-    ticks = arg1 * 0xB71B;
-    g_timer_thread_ctx.f0 = arg0;
+    ticks = interval_ms * 0xB71B;
+    g_timer_thread_ctx.f0 = callback;
     g_timer_thread_ctx.interval = ticks;
     osSetTimer(&g_timer_thread_ctx.timer, 0, (u64)ticks, &g_timer_thread_ctx.mq, NULL);
 }

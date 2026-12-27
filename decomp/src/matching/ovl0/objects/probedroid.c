@@ -274,14 +274,14 @@ extern s16 Rand_Next(void);
 extern f32 hal_VecNormalize(void *);
 extern f32 vec3_length(void *);
 extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
-s32 ProbeDroid_FollowLeader(AiWrap *arg0);
+s32 ProbeDroid_FollowLeader(AiWrap *wrap);
 
-void ProbeDroid_OnAiReset(GameObj *arg0) {
+void ProbeDroid_OnAiReset(GameObj *obj) {
     ProbeActor *actor;
     ProbeVars *droid;
     ProbeActor *diffActor;
 
-    droid = F5_PTR_GET(arg0->data, ProbeVars);
+    droid = F5_PTR_GET(obj->data, ProbeVars);
     droid->state = 0;
     droid->idleTime = 0.0f;
     droid->idleLimit = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) * 0.03125f)) + 1.0);
@@ -294,7 +294,7 @@ void ProbeDroid_OnAiReset(GameObj *arg0) {
     ai_set_weapon_rate_scale(F5_PTR_GET(droid->ai, void), actor->weaponRateScale);
 }
 
-s32 ProbeDroid_FollowLeader(AiWrap *arg0) {
+s32 ProbeDroid_FollowLeader(AiWrap *wrap) {
     Vec3f up = { 0.0f, 1.0f, 0.0f };
     Vec3f fwd;
     Vec3f right;
@@ -304,7 +304,7 @@ s32 ProbeDroid_FollowLeader(AiWrap *arg0) {
     AiObj *obj;
     Vec3f *tgt;
 
-    obj = F5_PTR_GET(arg0->obj, AiObj);
+    obj = F5_PTR_GET(wrap->obj, AiObj);
     tgt = ai_get_target_pose(F5_PTR_GET(obj->ai, void), &tmp_mat);
     fwd.x = tgt->x - obj->pos.x;
     fwd.y = tgt->y - obj->pos.y;
@@ -325,134 +325,134 @@ s32 ProbeDroid_FollowLeader(AiWrap *arg0) {
     return 0;
 }
 
-void ProbeDroid_PickWanderTarget(ProbeWanderVars *arg0) {
-    f32 sp10[3];
-    f64 temp_f0;
-    if (arg0->wanderRange > 0.0f) {
-        sp10[0] = ((f32) (Rand_Next() & 0x7F) - 64.0f) / (64.0f / arg0->wanderRange);
-        sp10[1] = ((f32) (Rand_Next() & 0x7F) - 64.0f) / (64.0f / arg0->wanderRange);
-        sp10[2] = ((f32) (Rand_Next() & 0x7F) - 64.0f) / (64.0f / arg0->wanderRange);
-        if (vec3_length(sp10) > (arg0->wanderRange - arg0->radius)) {
-            hal_VecNormalize(sp10);
-            sp10[0] *= arg0->wanderRange - arg0->radius;
-            sp10[1] *= arg0->wanderRange - arg0->radius;
-            sp10[2] *= arg0->wanderRange - arg0->radius;
+void ProbeDroid_PickWanderTarget(ProbeWanderVars *droid) {
+    f32 offset[3];
+    f64 moveSpeed;
+    if (droid->wanderRange > 0.0f) {
+        offset[0] = ((f32) (Rand_Next() & 0x7F) - 64.0f) / (64.0f / droid->wanderRange);
+        offset[1] = ((f32) (Rand_Next() & 0x7F) - 64.0f) / (64.0f / droid->wanderRange);
+        offset[2] = ((f32) (Rand_Next() & 0x7F) - 64.0f) / (64.0f / droid->wanderRange);
+        if (vec3_length(offset) > (droid->wanderRange - droid->radius)) {
+            hal_VecNormalize(offset);
+            offset[0] *= droid->wanderRange - droid->radius;
+            offset[1] *= droid->wanderRange - droid->radius;
+            offset[2] *= droid->wanderRange - droid->radius;
         }
-        arg0->targetX = (f32) (arg0->homeX + sp10[0]);
-        arg0->targetY = (f32) (arg0->homeY + sp10[1]);
-        arg0->targetZ = (f32) (arg0->homeZ + sp10[2]);
+        droid->targetX = (f32) (droid->homeX + offset[0]);
+        droid->targetY = (f32) (droid->homeY + offset[1]);
+        droid->targetZ = (f32) (droid->homeZ + offset[2]);
     } else {
-        arg0->targetX = (f32) arg0->posX;
-        arg0->targetY = (f32) arg0->posY;
-        arg0->targetZ = (f32) arg0->posZ;
+        droid->targetX = (f32) droid->posX;
+        droid->targetY = (f32) droid->posY;
+        droid->targetZ = (f32) droid->posZ;
     }
-    temp_f0 = fabs((f64) (((f32) (Rand_Next() & 0x7F) - 64.0f) * 0.0078125f)) + 0.25;
-    arg0->state = 1;
-    arg0->speed = (f32) temp_f0;
+    moveSpeed = fabs((f64) (((f32) (Rand_Next() & 0x7F) - 64.0f) * 0.0078125f)) + 0.25;
+    droid->state = 1;
+    droid->speed = (f32) moveSpeed;
 }
 
-void ProbeDroid_UpdateMove(ProbeObj *arg0, f32 arg1) {
+void ProbeDroid_UpdateMove(ProbeObj *droid, f32 dt) {
     Vec3f diff;
     Vec3f flat_fwd;
     Quat q;
     Quat q2;
     f32 f;
 
-    switch (arg0->state) {
+    switch (droid->state) {
     case PROBE_STATE_WANDER:
-        diff.x = arg0->goal.x - arg0->pos.x;
-        diff.y = arg0->goal.y - arg0->pos.y;
-        diff.z = arg0->goal.z - arg0->pos.z;
-        hal_VecNormalizeTo(&arg0->vel, &diff);
+        diff.x = droid->goal.x - droid->pos.x;
+        diff.y = droid->goal.y - droid->pos.y;
+        diff.z = droid->goal.z - droid->pos.z;
+        hal_VecNormalizeTo(&droid->vel, &diff);
         if (vec3_length(&diff) > 0.5f) {
             f32 max_f;
             diff.y = 0.0f;
             hal_VecNormalize(&diff);
-            flat_fwd.x = arg0->fwd.x;
+            flat_fwd.x = droid->fwd.x;
             flat_fwd.y = 0.0f;
-            flat_fwd.z = arg0->fwd.z;
+            flat_fwd.z = droid->fwd.z;
             hal_VecNormalize(&flat_fwd);
             f = -math_scalar_util(three_component_dot_product(&flat_fwd, &diff)) * 57.29578f;
-            max_f = arg1 * 15.0f;
+            max_f = dt * 15.0f;
             if (fabs((f64)f) > (f64)max_f) {
-                f = (f < 0.0f) ? (arg1 * -15.0f) : max_f;
+                f = (f < 0.0f) ? (dt * -15.0f) : max_f;
             }
             if (fabs((f64)f) > (f64)0.0001f) {
-                quat_from_unit_axis_angle(&q, &arg0->up, f);
-                quat_rotate_vector(&q, &arg0->fwd, &arg0->fwd);
-                basis_orthonormalize(arg0);
+                quat_from_unit_axis_angle(&q, &droid->up, f);
+                quat_rotate_vector(&q, &droid->fwd, &droid->fwd);
+                basis_orthonormalize(droid);
             }
-            arg0->vel.x *= arg0->speed;
-            arg0->vel.y *= arg0->speed;
-            arg0->vel.z *= arg0->speed;
-            arg0->pos.x += arg0->vel.x * arg1;
-            arg0->pos.y += arg0->vel.y * arg1;
-            arg0->pos.z += arg0->vel.z * arg1;
+            droid->vel.x *= droid->speed;
+            droid->vel.y *= droid->speed;
+            droid->vel.z *= droid->speed;
+            droid->pos.x += droid->vel.x * dt;
+            droid->pos.y += droid->vel.y * dt;
+            droid->pos.z += droid->vel.z * dt;
         } else {
             f32 t;
-            arg0->state = 0;
-            arg0->idleTimeBits = 0;
+            droid->state = 0;
+            droid->idleTimeBits = 0;
             t = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) * 0.03125f)) + 1.0);
-            arg0->vel.x = 0.0f;
-            arg0->vel.y = 0.0f;
-            arg0->vel.z = 0.0f;
-            arg0->timer = t;
+            droid->vel.x = 0.0f;
+            droid->vel.y = 0.0f;
+            droid->vel.z = 0.0f;
+            droid->timer = t;
         }
     case PROBE_STATE_IDLE:
-        if (arg0->pulse_cur > 0.0f) {
-            if (arg0->pulse > 0.5f) {
-                arg0->pulse_mul *= 0.98f;
-                if (arg0->pulse_mul < 1.0f) {
-                    arg0->pulse_mul = 1.0f;
+        if (droid->pulse_cur > 0.0f) {
+            if (droid->pulse > 0.5f) {
+                droid->pulse_mul *= 0.98f;
+                if (droid->pulse_mul < 1.0f) {
+                    droid->pulse_mul = 1.0f;
                 }
             }
-            arg0->pulse_cur *= arg0->pulse_mul;
-            arg0->pulse = arg0->pulse_cur;
-            if (arg0->pulse_mul == 1.0f || arg0->pulse >= 1.0f) {
-                arg0->pulse_cur = 0.0f;
+            droid->pulse_cur *= droid->pulse_mul;
+            droid->pulse = droid->pulse_cur;
+            if (droid->pulse_mul == 1.0f || droid->pulse >= 1.0f) {
+                droid->pulse_cur = 0.0f;
             }
         } else {
-            arg0->pulse *= 0.9f;
-            if (arg0->pulse < 0.05f) {
-                arg0->pulse_cur = 0.05f;
-                arg0->pulse_mul = 1.1f;
+            droid->pulse *= 0.9f;
+            if (droid->pulse < 0.05f) {
+                droid->pulse_cur = 0.05f;
+                droid->pulse_mul = 1.1f;
             }
         }
         break;
     case PROBE_STATE_FALLING:
     case PROBE_STATE_DYING_TIMED:
-        quat_from_unit_axis_angle(&q2, &arg0->spin_axis, arg0->spin_speed * arg1 * 5.0f);
-        quat_rotate_vector(&q2, &arg0->fwd, &arg0->fwd);
-        quat_rotate_vector(&q2, &arg0->up, &arg0->up);
-        if (arg0->state == 3) {
-            arg0->vel.y += arg1 * 1.2f;
-            arg0->timer -= arg1;
-            if (arg0->timer <= 0.0f) {
-                arg0->blast = 1;
-                goto set_state4;
+        quat_from_unit_axis_angle(&q2, &droid->spin_axis, droid->spin_speed * dt * 5.0f);
+        quat_rotate_vector(&q2, &droid->fwd, &droid->fwd);
+        quat_rotate_vector(&q2, &droid->up, &droid->up);
+        if (droid->state == 3) {
+            droid->vel.y += dt * 1.2f;
+            droid->timer -= dt;
+            if (droid->timer <= 0.0f) {
+                droid->blast = 1;
+                goto enter_explode;
             }
         } else {
-            arg0->vel.y += arg1 * 2.2f;
+            droid->vel.y += dt * 2.2f;
         }
-        arg0->pos.y += arg0->vel.y * arg1;
-        arg0->pos.x += arg0->vel.x * arg1;
-        arg0->pos.z += arg0->vel.z * arg1;
-        if (Ai_FindTargetNear(F5_PTR_GET(arg0->ai, void), arg1, 10) == 1) {
-        set_state4:
-            arg0->state = 4;
-            if (F5_PTR_GET(arg0->shadow, void) != NULL) {
-                heap_free(F5_PTR_GET(arg0->shadow, void));
-                F5_PTR_SET(arg0->shadow, void, NULL);
+        droid->pos.y += droid->vel.y * dt;
+        droid->pos.x += droid->vel.x * dt;
+        droid->pos.z += droid->vel.z * dt;
+        if (Ai_FindTargetNear(F5_PTR_GET(droid->ai, void), dt, 10) == 1) {
+        enter_explode:
+            droid->state = 4;
+            if (F5_PTR_GET(droid->shadow, void) != NULL) {
+                heap_free(F5_PTR_GET(droid->shadow, void));
+                F5_PTR_SET(droid->shadow, void, NULL);
             }
         } else {
-            f = World_GetHeight(arg0->pos.x, arg0->pos.z, &g_HeightCache, NULL);
-            if (f < arg0->pos.y) {
-                arg0->blast = 2;
-                arg0->pos.y = f;
-                arg0->state = (World_GetSurfaceType(arg0->pos.x, arg0->pos.z, &g_HeightCache) == 0) ? 4 : 5;
-                if (F5_PTR_GET(arg0->shadow, void) != NULL) {
-                    heap_free(F5_PTR_GET(arg0->shadow, void));
-                    F5_PTR_SET(arg0->shadow, void, NULL);
+            f = World_GetHeight(droid->pos.x, droid->pos.z, &g_HeightCache, NULL);
+            if (f < droid->pos.y) {
+                droid->blast = 2;
+                droid->pos.y = f;
+                droid->state = (World_GetSurfaceType(droid->pos.x, droid->pos.z, &g_HeightCache) == 0) ? 4 : 5;
+                if (F5_PTR_GET(droid->shadow, void) != NULL) {
+                    heap_free(F5_PTR_GET(droid->shadow, void));
+                    F5_PTR_SET(droid->shadow, void, NULL);
                 }
             }
         }

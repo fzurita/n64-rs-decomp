@@ -502,7 +502,7 @@ extern void pose_to_mtx34_scaled(void *, void *, f32);
 extern void rot_matrix_angle_fill_b(void *, f32);
 extern void rot_matrix_angle_neg_call(void *, f32);
 extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
-s32 Atat_AimGun(AiWrap *arg0, s32 arg1);
+s32 Atat_AimGun(AiWrap *wrap, s32 barrel);
 
 u16 TowCable_FindNearestLeg(f32 max_dist, f32 *out_dist, ObjFrame *out_frames, s32 *out_corner) {
     u8 iter[8];
@@ -561,8 +561,8 @@ u16 TowCable_FindNearestLeg(f32 max_dist, f32 *out_dist, ObjFrame *out_frames, s
     return best_id;
 }
 
-void Atat_OnAiReset(Obj *arg0) {
-    Atat *atat = (Atat *)F5_PTR_GET(arg0->data, void);
+void Atat_OnAiReset(Obj *obj) {
+    Atat *atat = (Atat *)F5_PTR_GET(obj->data, void);
     AtatActor *actor = F5_PTR_GET(atat->l3dParam, AtatActor);
     s32 health = Ai_InitHealth(F5_PTR_GET(atat->ai, void), actor->health, actor);
     Ai_SetMode(F5_PTR_GET(atat->ai, void), F5_PTR_GET(atat->l3dParam, AtatActor)->side);
@@ -588,12 +588,12 @@ void Atat_OnAiReset(Obj *arg0) {
     }
 }
 
-s32 Atat_AimGun(AiWrap *arg0, s32 arg1) {
+s32 Atat_AimGun(AiWrap *wrap, s32 barrel) {
     Mat3x4 mat;
     Msg58 msg;
-    AiObj *obj = F5_PTR_GET(arg0->obj, AiObj);
+    AiObj *obj = F5_PTR_GET(wrap->obj, AiObj);
 
-    if (arg1 == 0) {
+    if (barrel == 0) {
         hob_inst_get_hardpoint(F5_PTR(void, obj->model), "a", 0, &mat, 0, 0);
         ai_set_weapon_sub_delay(F5_PTR_GET(obj->ai, void), 1.0f / 15.0f, 0);
     } else {
@@ -629,7 +629,7 @@ static __inline__ f32 signed_angle(Vec3f *u, Vec3f *v) {
     return ang;
 }
 
-void Atat_UpdateMove(AtAtTurret *arg0, f32 arg1) {
+void Atat_UpdateMove(AtAtTurret *turret, f32 dt) {
     Mat3x4 mat;
     Mat3x4 inv;
     Vec3f dir;
@@ -637,73 +637,73 @@ void Atat_UpdateMove(AtAtTurret *arg0, f32 arg1) {
     Vec3f lead;
     Mat3x4 dummy_m;
 
-    if (ai_has_valid_target(F5_PTR_GET(arg0->ai, void)) == 1 && ai_is_target_in_cone(F5_PTR_GET(arg0->ai, void)) == 1) {
+    if (ai_has_valid_target(F5_PTR_GET(turret->ai, void)) == 1 && ai_is_target_in_cone(F5_PTR_GET(turret->ai, void)) == 1) {
         Vec3f *target;
         f32 ang;
         f32 max_ang;
         f32 yaw;
         f32 pitch;
 
-        target = ai_get_target_pose(F5_PTR_GET(arg0->ai, void), &dummy_m);
-        ai_predict_target_pos(arg0, target, 10.0f, &lead);
-        pose_to_mtx34_scaled(&mat, arg0, 1.0f);
+        target = ai_get_target_pose(F5_PTR_GET(turret->ai, void), &dummy_m);
+        ai_predict_target_pos(turret, target, 10.0f, &lead);
+        pose_to_mtx34_scaled(&mat, turret, 1.0f);
         hal_MtxInverse(&inv, &mat);
         hal_MtxTransformPoint(&inv, &lead, &cur);
-        cur.x += arg0->scale * -0.851765f;
-        cur.y += arg0->scale * 55.2586f;
-        cur.z += arg0->scale * -33.5938f;
+        cur.x += turret->scale * -0.851765f;
+        cur.y += turret->scale * 55.2586f;
+        cur.z += turret->scale * -33.5938f;
         hal_VecNormalizeTo(&dir, &cur);
-        sincos_rotate_buffer_apply(&mat, arg0->pitch);
-        rot_matrix_angle_neg_call(&mat, arg0->yaw);
+        sincos_rotate_buffer_apply(&mat, turret->pitch);
+        rot_matrix_angle_neg_call(&mat, turret->yaw);
         hal_MtxTransformPoint(&mat, &g_atat_forward, &cur);
         ang = math_acos_via_asin_complement(three_component_dot_product(&cur, &dir)) * 57.29578f;
         if (ang > 0.001f) {
-            Vec3f tmp;
+            Vec3f axis;
             Quat q;
             if (ang > 5.0f) {
-                if (arg0->snd_active == 0) {
-                    arg0->snd_active = 1;
-                    sndAddEmitterEx(&arg0->snd_handle, &arg0->pos, &arg0->vel, 9.0f, 0.1f, 7, 0x48, 1, 0x6E, 0x28);
+                if (turret->snd_active == 0) {
+                    turret->snd_active = 1;
+                    sndAddEmitterEx(&turret->snd_handle, &turret->pos, &turret->vel, 9.0f, 0.1f, 7, 0x48, 1, 0x6E, 0x28);
                 }
-            } else if (arg0->snd_active == 1) {
-                arg0->snd_active = 0;
-                _sndRemoveEmitter(&arg0->snd_handle);
+            } else if (turret->snd_active == 1) {
+                turret->snd_active = 0;
+                _sndRemoveEmitter(&turret->snd_handle);
             }
-            max_ang = arg0->turn_rate * arg1;
+            max_ang = turret->turn_rate * dt;
             if (ang > max_ang) {
                 ang = max_ang;
             }
-            hal_VecCross(&tmp, &cur, &dir);
-            hal_VecNormalize(&tmp);
-            quat_from_unit_axis_angle(&q, &tmp, ang);
+            hal_VecCross(&axis, &cur, &dir);
+            hal_VecNormalize(&axis);
+            quat_from_unit_axis_angle(&q, &axis, ang);
             quat_rotate_vector(&q, &cur, &dir);
-            tmp.x = dir.x;
-            tmp.y = 0.0f;
-            tmp.z = dir.z;
-            yaw = signed_angle(&g_atat_forward, &tmp);
+            axis.x = dir.x;
+            axis.y = 0.0f;
+            axis.z = dir.z;
+            yaw = signed_angle(&g_atat_forward, &axis);
             rot_matrix_angle_fill_b(&mat, -yaw);
-            hal_MtxTransformPoint(&mat, &dir, &tmp);
-            tmp.x = 0.0f;
-            arg0->yaw = yaw;
-            pitch = math_acos_via_asin_complement(three_component_dot_product(&g_atat_forward, &tmp) / (vec3_length(&g_atat_forward) * vec3_length(&tmp))) * 57.29578f;
-            if (!(tmp.y <= 0.0f)) {
+            hal_MtxTransformPoint(&mat, &dir, &axis);
+            axis.x = 0.0f;
+            turret->yaw = yaw;
+            pitch = math_acos_via_asin_complement(three_component_dot_product(&g_atat_forward, &axis) / (vec3_length(&g_atat_forward) * vec3_length(&axis))) * 57.29578f;
+            if (!(axis.y <= 0.0f)) {
                 pitch = -pitch;
             }
-            arg0->pitch = pitch;
-            if (arg0->yaw > 22.0f) {
-                arg0->yaw = 22.0f;
-            } else if (arg0->yaw < -22.0f) {
-                arg0->yaw = -22.0f;
+            turret->pitch = pitch;
+            if (turret->yaw > 22.0f) {
+                turret->yaw = 22.0f;
+            } else if (turret->yaw < -22.0f) {
+                turret->yaw = -22.0f;
             }
-            if (arg0->pitch > 30.0f) {
-                arg0->pitch = 30.0f;
-            } else if (arg0->pitch < -30.0f) {
-                arg0->pitch = -30.0f;
+            if (turret->pitch > 30.0f) {
+                turret->pitch = 30.0f;
+            } else if (turret->pitch < -30.0f) {
+                turret->pitch = -30.0f;
             }
         } else {
-            if (arg0->snd_active == 1) {
-                arg0->snd_active = 0;
-                _sndRemoveEmitter(&arg0->snd_handle);
+            if (turret->snd_active == 1) {
+                turret->snd_active = 0;
+                _sndRemoveEmitter(&turret->snd_handle);
             }
         }
     } else {
@@ -715,90 +715,90 @@ void Atat_UpdateMove(AtAtTurret *arg0, f32 arg1) {
         f32 yaw;
         f32 pitch;
 
-        sincos_rotate_buffer_apply(&m2, arg0->pitch);
-        rot_matrix_angle_neg_call(&m2, arg0->yaw);
+        sincos_rotate_buffer_apply(&m2, turret->pitch);
+        rot_matrix_angle_neg_call(&m2, turret->yaw);
         hal_MtxTransformPoint(&m2, &g_atat_forward, &cur2);
         ang = math_acos_via_asin_complement(three_component_dot_product(&g_atat_forward, &cur2)) * 57.29578f;
         if (ang > 0.001f) {
-            Vec3f tmp2;
+            Vec3f axis2;
             Quat q2;
             if (ang > 5.0f) {
-                if (arg0->snd_active == 0) {
-                    arg0->snd_active = 1;
-                    sndAddEmitterEx(&arg0->snd_handle, &arg0->pos, &arg0->vel, 9.0f, 0.1f, 7, 0x48, 1, 0x6E, 0x28);
+                if (turret->snd_active == 0) {
+                    turret->snd_active = 1;
+                    sndAddEmitterEx(&turret->snd_handle, &turret->pos, &turret->vel, 9.0f, 0.1f, 7, 0x48, 1, 0x6E, 0x28);
                 }
-            } else if (arg0->snd_active == 1) {
-                arg0->snd_active = 0;
-                _sndRemoveEmitter(&arg0->snd_handle);
+            } else if (turret->snd_active == 1) {
+                turret->snd_active = 0;
+                _sndRemoveEmitter(&turret->snd_handle);
             }
-            max_ang = arg0->turn_rate * arg1;
+            max_ang = turret->turn_rate * dt;
             if (ang > max_ang) {
                 ang = max_ang;
             }
-            hal_VecCross(&tmp2, &cur2, &g_atat_forward);
-            hal_VecNormalize(&tmp2);
-            quat_from_unit_axis_angle(&q2, &tmp2, ang);
+            hal_VecCross(&axis2, &cur2, &g_atat_forward);
+            hal_VecNormalize(&axis2);
+            quat_from_unit_axis_angle(&q2, &axis2, ang);
             quat_rotate_vector(&q2, &cur2, &dir2);
-            tmp2.x = dir2.x;
-            tmp2.y = 0.0f;
-            tmp2.z = dir2.z;
-            yaw = signed_angle(&g_atat_forward, &tmp2);
+            axis2.x = dir2.x;
+            axis2.y = 0.0f;
+            axis2.z = dir2.z;
+            yaw = signed_angle(&g_atat_forward, &axis2);
             rot_matrix_angle_fill_b(&m2, -yaw);
-            hal_MtxTransformPoint(&m2, &dir2, &tmp2);
-            tmp2.x = 0.0f;
-            arg0->yaw = yaw;
-            pitch = math_acos_via_asin_complement(three_component_dot_product(&g_atat_forward, &tmp2) / (vec3_length(&g_atat_forward) * vec3_length(&tmp2))) * 57.29578f;
-            if (!(tmp2.y <= 0.0f)) {
+            hal_MtxTransformPoint(&m2, &dir2, &axis2);
+            axis2.x = 0.0f;
+            turret->yaw = yaw;
+            pitch = math_acos_via_asin_complement(three_component_dot_product(&g_atat_forward, &axis2) / (vec3_length(&g_atat_forward) * vec3_length(&axis2))) * 57.29578f;
+            if (!(axis2.y <= 0.0f)) {
                 pitch = -pitch;
             }
-            arg0->pitch = pitch;
+            turret->pitch = pitch;
         } else {
-            if (arg0->snd_active == 1) {
-                arg0->snd_active = 0;
-                _sndRemoveEmitter(&arg0->snd_handle);
+            if (turret->snd_active == 1) {
+                turret->snd_active = 0;
+                _sndRemoveEmitter(&turret->snd_handle);
             }
         }
     }
 }
 
-void Atat_SwitchAnim(AtatAnimVars *arg0) {
-    f32 temp_f2;
-    f32 temp_f2_2;
+void Atat_SwitchAnim(AtatAnimVars *atat) {
+    f32 strideSpeed;
+    f32 nextPhase;
     f32 rate;
-    s32 temp_v0;
+    s32 animObj;
 
-    asys_DisableTrack(arg0->f7C);
-    asys_Free(arg0->f78);
-    arg0->f6F = 1;
-    temp_f2 = arg0->f84 * arg0->f88;
-    arg0->f88 = 0.101220004f / arg0->f54;
-    arg0->f84 = 1.0f / temp_f2;
-    sndAddEmitter(0, arg0, arg0->f24, 24.0f, 0.8f, 0, 0x5F, 0x7F, 0x7F);
-    arg0->f6D = 0;
-    Ai_SaveState(F5_PTR_GET(arg0->f38, void), F5_PTR_GET(arg0->f34, void));
-    arg0->f84 = 1.0f / (arg0->f84 * arg0->f88);
-    temp_v0 = asys_Create(F5_PTR_GET(F5_PTR_GET(arg0->f30, ModelInstChild)->child, void), F5_PTR_GET(arg0->f70[arg0->f6F], void));
-    arg0->f78 = temp_v0;
-    arg0->f7C = asys_EnableTrack(temp_v0, 0);
-    rate = arg0->f84;
-    asys_SetLength(arg0->f78, rate);
-    if (arg0->f6F == 0) {
-        rate = arg0->f84;
-        temp_f2_2 = arg0->fF0 + (10.0f / rate);
-        arg0->fF0 = temp_f2_2;
-        if (temp_f2_2 > 1.0f) {
-            arg0->fE7 = 0;
-            arg0->fF0 = arg0->f80;
-            arg0->fF4 = g_atat_walk_sfx_times[0];
+    asys_DisableTrack(atat->f7C);
+    asys_Free(atat->f78);
+    atat->f6F = 1;
+    strideSpeed = atat->f84 * atat->f88;
+    atat->f88 = 0.101220004f / atat->f54;
+    atat->f84 = 1.0f / strideSpeed;
+    sndAddEmitter(0, atat, atat->f24, 24.0f, 0.8f, 0, 0x5F, 0x7F, 0x7F);
+    atat->f6D = 0;
+    Ai_SaveState(F5_PTR_GET(atat->f38, void), F5_PTR_GET(atat->f34, void));
+    atat->f84 = 1.0f / (atat->f84 * atat->f88);
+    animObj = asys_Create(F5_PTR_GET(F5_PTR_GET(atat->f30, ModelInstChild)->child, void), F5_PTR_GET(atat->f70[atat->f6F], void));
+    atat->f78 = animObj;
+    atat->f7C = asys_EnableTrack(animObj, 0);
+    rate = atat->f84;
+    asys_SetLength(atat->f78, rate);
+    if (atat->f6F == 0) {
+        rate = atat->f84;
+        nextPhase = atat->fF0 + (10.0f / rate);
+        atat->fF0 = nextPhase;
+        if (nextPhase > 1.0f) {
+            atat->fE7 = 0;
+            atat->fF0 = atat->f80;
+            atat->fF4 = g_atat_walk_sfx_times[0];
         }
     }
-    arg0->f90 = 0;
+    atat->f90 = 0;
 }
 
 static const char s_ro_sb[] = "sb";
 static const char s_ro_sh[] = "sh";
 
-void Atat_StompNearby(AtatStompVars *arg0) {
+void Atat_StompNearby(AtatStompVars *atat) {
     HardpointFrame mat;
     Iter iter;
     Vec3f diff;
@@ -810,26 +810,26 @@ void Atat_StompNearby(AtatStompVars *arg0) {
 
     name[0] = 's';
     name[1] = 'f';
-    name[2] = arg0->foot + '1';
+    name[2] = atat->foot + '1';
     name[3] = '\0';
-    hob_inst_get_hardpoint(F5_PTR(void, arg0->model), name, 0, &mat, 0, 0);
+    hob_inst_get_hardpoint(F5_PTR(void, atat->model), name, 0, &mat, 0, 0);
     for (id = actor_list_iter_begin(g_ObjListTroopers, &iter); id != 0xFFFF; id = List_Next(&iter)) {
         pos = Obj_GetFrame(id);
         diff.y = pos->y - mat.pos.y;
         if (diff.y < 0.05f) {
             diff.x = pos->x - mat.pos.x;
             diff.z = pos->z - mat.pos.z;
-            r = (arg0->scale / 0.042175f) * 0.3239f;
+            r = (atat->scale / 0.042175f) * 0.3239f;
             if (diff.x * diff.x + diff.z * diff.z <= r * r) {
                 msg.f18 = 9;
                 actor_send_msg(id, 9, &msg);
             }
         }
     }
-    arg0->foot = (arg0->foot + 1) & 3;
+    atat->foot = (atat->foot + 1) & 3;
 }
 
-void Atat_SpawnEffects_A(BigObj *arg0, s32 arg1) {
+void Atat_SpawnEffects_A(BigObj *atat, s32 fxKind) {
     Vec3f p;
     Vec3f v;
     Vec3f center;
@@ -839,15 +839,15 @@ void Atat_SpawnEffects_A(BigObj *arg0, s32 arg1) {
     s32 i;
     s32 count;
 
-    switch (arg1) {
+    switch (fxKind) {
     case ATAT_FX_BODY:
-        hob_inst_get_hardpoint(F5_PTR(void, arg0->model), s_ro_sb, 0, &mat, 0, 0);
+        hob_inst_get_hardpoint(F5_PTR(void, atat->model), s_ro_sb, 0, &mat, 0, 0);
         center = mat.pos;
-        sz = arg0->scale * 23.71073f;
+        sz = atat->scale * 23.71073f;
         glow_pulse_spawn_simple(&center, 0xFFFF, sz * 10.0f, sz * 30.0f, 0.5f);
-        ion_spark_spawn(&center, arg0->radius * 4.0f);
-        Shockwave_Spawn(arg0);
-        sndAddEmitter(NULL, arg0, &arg0->vel, 24.0f, 0.6f, 0, 0x20, 0x7D, 0x50);
+        ion_spark_spawn(&center, atat->radius * 4.0f);
+        Shockwave_Spawn(atat);
+        sndAddEmitter(NULL, atat, &atat->vel, 24.0f, 0.6f, 0, 0x20, 0x7D, 0x50);
         if (g_ExpansionPakPresent != 0) {
             count = 0x50;
         do_fx:
@@ -871,7 +871,7 @@ void Atat_SpawnEffects_A(BigObj *arg0, s32 arg1) {
             f32 a;
             f32 b;
             f32 c;
-            random_cone_dir(&p, &v, arg0->radius * 0.5f, 0xA0, 0, 0);
+            random_cone_dir(&p, &v, atat->radius * 0.5f, 0xA0, 0, 0);
             p.x += center.x;
             p.y += center.y;
             p.z += center.z;
@@ -881,15 +881,15 @@ void Atat_SpawnEffects_A(BigObj *arg0, s32 arg1) {
             c = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 213.33333f)) + (f64)0.3f);
             Sfx_SpawnDebris(&p, &v, a, b, c);
         }
-        shadow_spawn_static_decal(&mat, arg0->scale * 38.4f, arg0->scale * 64.0f, 0xC);
-        hob_inst_get_hardpoint(F5_PTR(void, arg0->model), s_ro_sh, 0, &mat, 0, 0);
-        shadow_spawn_static_decal(&mat, arg0->scale * 30.0f, arg0->scale * 35.0f, 0xC);
+        shadow_spawn_static_decal(&mat, atat->scale * 38.4f, atat->scale * 64.0f, 0xC);
+        hob_inst_get_hardpoint(F5_PTR(void, atat->model), s_ro_sh, 0, &mat, 0, 0);
+        shadow_spawn_static_decal(&mat, atat->scale * 30.0f, atat->scale * 35.0f, 0xC);
         break;
     case ATAT_FX_HEAD:
-        hob_inst_get_hardpoint(F5_PTR(void, arg0->model), s_ro_sh, 0, &mat, 0, 0);
+        hob_inst_get_hardpoint(F5_PTR(void, atat->model), s_ro_sh, 0, &mat, 0, 0);
         center = mat.pos;
-        sz = arg0->scale * 23.71073f;
-        sndAddEmitter(NULL, arg0, &arg0->vel, 24.0f, 0.6f, 0, 0x20, 0x7D, 0x50);
+        sz = atat->scale * 23.71073f;
+        sndAddEmitter(NULL, atat, &atat->vel, 24.0f, 0.6f, 0, 0x20, 0x7D, 0x50);
         center.y -= 0.5f;
         ion_spark_spawn(&center, sz * 3.0f);
         shockwave_spawn(2, &center, NULL, NULL, sz * 0.4f, sz * 0.7f, 1.0f, 1.0f);
@@ -898,7 +898,7 @@ void Atat_SpawnEffects_A(BigObj *arg0, s32 arg1) {
             f32 a;
             f32 b;
             f32 c;
-            random_cone_dir(&p, &v, arg0->radius * 0.125f, 0xA0, 0, 0);
+            random_cone_dir(&p, &v, atat->radius * 0.125f, 0xA0, 0, 0);
             p.x += center.x;
             p.y += center.y;
             p.z += center.z;
@@ -908,9 +908,9 @@ void Atat_SpawnEffects_A(BigObj *arg0, s32 arg1) {
             c = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 320.0f)) + (f64)0.3f);
             Sfx_SpawnDebris(&p, &v, a, b, c);
         }
-        Shockwave_Spawn(arg0);
-        shadow_spawn_static_decal(&mat, arg0->scale * 30.0f, arg0->scale * 35.0f, 0xC);
-        F5_PTR_GET(arg0->cfg, ObjCfg)->flags |= 0x40000000;
+        Shockwave_Spawn(atat);
+        shadow_spawn_static_decal(&mat, atat->scale * 30.0f, atat->scale * 35.0f, 0xC);
+        F5_PTR_GET(atat->cfg, ObjCfg)->flags |= 0x40000000;
         break;
     }
 }
@@ -955,41 +955,41 @@ void Atpt_SpawnEffects(Vec3f *pos) {
     particle_emitter_create(&fx);
 }
 
-void Atat_SpawnEffects_B(AtatFallFxVars *arg0) {
-    f32 sp18[3];
-    f32 sp28[3];
-    f32 sp38[3];
-    f32 sp48[3];
-    f32 sp58[3];
+void Atat_SpawnEffects_B(AtatFallFxVars *atat) {
+    f32 origin[3];
+    f32 edgeX[3];
+    f32 edgeZ[3];
+    f32 fxPos[3];
+    f32 bodyPos[3];
     f32 unused[8];
-    f32 temp_f12;
-    f32 temp_f12_2;
-    f32 temp_f14;
-    f32 temp_f14_2;
-    f32 temp_f20;
-    s32 var_s0;
-    hob_inst_get_hardpoint(F5_PTR(void, arg0->inst), s_ro_sb, 0, sp58, 0, 0);
-    spark_arc_spawn_between(F5_PTR_GET(arg0->ai, AiRecId)->myId, sp18, sp28, sp38, 0.7f);
-    var_s0 = 0;
-    sp18[0] = (sp58[0] - (sp28[0] * 0.5f)) - (sp38[0] * 0.5f);
-    sp18[1] = (sp58[1] - (sp28[1] * 0.5f)) - (sp38[1] * 0.5f);
-    sp18[2] = (sp58[2] - (sp28[2] * 0.5f)) - (sp38[2] * 0.5f);
+    f32 posX;
+    f32 posX2;
+    f32 posZ;
+    f32 posZ2;
+    f32 stepF;
+    s32 i;
+    hob_inst_get_hardpoint(F5_PTR(void, atat->inst), s_ro_sb, 0, bodyPos, 0, 0);
+    spark_arc_spawn_between(F5_PTR_GET(atat->ai, AiRecId)->myId, origin, edgeX, edgeZ, 0.7f);
+    i = 0;
+    origin[0] = (bodyPos[0] - (edgeX[0] * 0.5f)) - (edgeZ[0] * 0.5f);
+    origin[1] = (bodyPos[1] - (edgeX[1] * 0.5f)) - (edgeZ[1] * 0.5f);
+    origin[2] = (bodyPos[2] - (edgeX[2] * 0.5f)) - (edgeZ[2] * 0.5f);
     do {
-        temp_f20 = (f32) var_s0;
-        temp_f12 = sp18[0] + (sp38[0] * 0.5f * temp_f20);
-        temp_f14 = sp18[2] + (sp38[2] * 0.5f * temp_f20);
-        sp48[0] = temp_f12;
-        sp48[2] = temp_f14;
-        sp48[1] = World_GetHeight(temp_f12, temp_f14, g_HeightCache, 0);
-        Atpt_SpawnEffects((Vec3f *)sp48);
-        temp_f12_2 = sp18[0] + sp28[0] + (sp38[0] * 0.5f * temp_f20);
-        var_s0 += 1;
-        temp_f14_2 = sp18[2] + sp28[2] + (sp38[2] * 0.5f * temp_f20);
-        sp48[0] = temp_f12_2;
-        sp48[2] = temp_f14_2;
-        sp48[1] = World_GetHeight(temp_f12_2, temp_f14_2, g_HeightCache, 0);
-        Atpt_SpawnEffects((Vec3f *)sp48);
-    } while (var_s0 < 3);
+        stepF = (f32) i;
+        posX = origin[0] + (edgeZ[0] * 0.5f * stepF);
+        posZ = origin[2] + (edgeZ[2] * 0.5f * stepF);
+        fxPos[0] = posX;
+        fxPos[2] = posZ;
+        fxPos[1] = World_GetHeight(posX, posZ, g_HeightCache, 0);
+        Atpt_SpawnEffects((Vec3f *)fxPos);
+        posX2 = origin[0] + edgeX[0] + (edgeZ[0] * 0.5f * stepF);
+        i += 1;
+        posZ2 = origin[2] + edgeX[2] + (edgeZ[2] * 0.5f * stepF);
+        fxPos[0] = posX2;
+        fxPos[2] = posZ2;
+        fxPos[1] = World_GetHeight(posX2, posZ2, g_HeightCache, 0);
+        Atpt_SpawnEffects((Vec3f *)fxPos);
+    } while (i < 3);
 }
 
 s32 Atat_Handler(Obj *obj, u16 msg, void *data) {

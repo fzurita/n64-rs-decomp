@@ -158,7 +158,7 @@ extern void *heap_alloc(u32, u16);
 extern void heap_free(void *);
 
 void Glow_MapCanopy(MeshObj *mesh, void *mtx, Vec3f *camPos) {
-    Vec3f tmp;
+    Vec3f localVec;
     s32 i;
     s32 count;
     Poly *poly;
@@ -192,10 +192,10 @@ void Glow_MapCanopy(MeshObj *mesh, void *mtx, Vec3f *camPos) {
                 Vtx8 *nrm;
                 g_GlowNormalKey[nslot] = ni;
                 nrm = &F5_PTR_GET(mesh->norms, Vtx8)[ni];
-                tmp.x = nrm->x;
-                tmp.y = nrm->y;
-                tmp.z = nrm->z;
-                hal_MtxRotateVector(mtx, &tmp, nVec);
+                localVec.x = nrm->x;
+                localVec.y = nrm->y;
+                localVec.z = nrm->z;
+                hal_MtxRotateVector(mtx, &localVec, nVec);
                 hal_VecNormalize(nVec);
             }
 
@@ -206,10 +206,10 @@ void Glow_MapCanopy(MeshObj *mesh, void *mtx, Vec3f *camPos) {
                 Vtx8 *vtx;
                 g_GlowDirKey[vslot] = vi;
                 vtx = &F5_PTR_GET(mesh->verts, Vtx8)[vi];
-                tmp.x = vtx->x * 0.00390625f;
-                tmp.y = vtx->y * 0.00390625f;
-                tmp.z = vtx->z * 0.00390625f;
-                hal_MtxTransformPoint(mtx, &tmp, vVec);
+                localVec.x = vtx->x * 0.00390625f;
+                localVec.y = vtx->y * 0.00390625f;
+                localVec.z = vtx->z * 0.00390625f;
+                hal_MtxTransformPoint(mtx, &localVec, vVec);
                 vVec->x -= camPos->x;
                 vVec->y -= camPos->y;
                 vVec->z -= camPos->z;

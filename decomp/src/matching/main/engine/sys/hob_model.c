@@ -1370,7 +1370,7 @@ s32 hob_inst_submit_scaled_visible(DrawList *drawList, ScaledModelInst *inst, vo
 }
 
 s32 hob_inst_get_hardpoint(ModelObj *inst, u8 *name, s32 pointIdx, u8 *outFrame, Mtx3x4 *outMtx, s32 useCachedMtx) {
-    Mtx3x4 tmp[2];
+    Mtx3x4 scratch[2];
     u8 *p = F5_PTR_GET(F5_PTR_GET(inst->hdr, ModelDef)->locators, u8);
 
     while (*p != 0) {
@@ -1410,7 +1410,7 @@ s32 hob_inst_get_hardpoint(ModelObj *inst, u8 *name, s32 pointIdx, u8 *outFrame,
                             mat = outMtx;
                         } else {
                             i++;
-                            mat = &tmp[i & 1];
+                            mat = &scratch[i & 1];
                         }
                         hal_MtxMul(&node->mtx, cur, mat);
                         node = F5_PTR_GET(node->parent, HardpointNode);
@@ -1431,7 +1431,7 @@ s32 hob_inst_get_hardpoint(ModelObj *inst, u8 *name, s32 pointIdx, u8 *outFrame,
 }
 
 s32 hob_inst_get_hardpoint_indexed(ModelObj *inst, u8 *name, s32 pointIdx, s32 *inOutIdx, u8 *outFrame, Mtx3x4 *outMtx, s32 useCachedMtx) {
-    Mtx3x4 tmp[2];
+    Mtx3x4 scratch[2];
     u8 *p = F5_PTR_GET(F5_PTR_GET(inst->hdr, ModelDef)->locators, u8);
     s32 idx = 0;
     s32 i;
@@ -1481,7 +1481,7 @@ s32 hob_inst_get_hardpoint_indexed(ModelObj *inst, u8 *name, s32 pointIdx, s32 *
                             mat = outMtx;
                         } else {
                             i++;
-                            mat = &tmp[i & 1];
+                            mat = &scratch[i & 1];
                         }
                         hal_MtxMul(&node->mtx, cur, mat);
                         node = F5_PTR_GET(node->parent, HardpointNode);

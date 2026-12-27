@@ -85,13 +85,13 @@ extern void weapon_hit_fx_spawn(void *);
 extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
 extern ObjLists g_ObjListIds;
 
-s32 NonDestructible_Handler_ovl0(ObjNode *arg0, u16 arg1, void *arg2) {
-    NonDest *s1 = F5_PTR_GET(arg0->f4, NonDest);
-    switch (arg1) {
+s32 NonDestructible_Handler_ovl0(ObjNode *obj, u16 msg_id, void *msg_data) {
+    NonDest *s1 = F5_PTR_GET(obj->f4, NonDest);
+    switch (msg_id) {
     case MSG_CREATE: {
-        ActorDef *def = (ActorDef *)arg2;
+        ActorDef *def = (ActorDef *)msg_data;
         f32 maxScale;
-        F5_PTR_SET(arg0->f8, void, &s1->f4);
+        F5_PTR_SET(obj->f8, void, &s1->f4);
         pose_set_euler(&s1->f4, def->f1C, def->f20, def->f24);
         s1->f4 = def->f10;
         s1->f8 = def->f14;
@@ -102,7 +102,7 @@ s32 NonDestructible_Handler_ovl0(ObjNode *arg0, u16 arg1, void *arg2) {
         F5_PTR_SET(s1->f0, ModelObj, (ModelObj *)hob_inst_create(F5_PTR_GET(def->f5C, void)));
         F5_PTR_GET(s1->f0, ModelObj)->f8 |= 0x20;
         pose_to_mtx34_vec_scale(&F5_PTR_GET(s1->f0, ModelObj)->f28, &s1->f4, &def->f28);
-        F5_PTR_SET(arg0->fC, ModelObj, F5_PTR_GET(s1->f0, ModelObj));
+        F5_PTR_SET(obj->fC, ModelObj, F5_PTR_GET(s1->f0, ModelObj));
         if (F5_PTR_GET(s1->f34, ActorDef)->f28.y > F5_PTR_GET(s1->f34, ActorDef)->f28.x) {
             if (F5_PTR_GET(s1->f34, ActorDef)->f28.y > F5_PTR_GET(s1->f34, ActorDef)->f28.z) {
                 F5_PTR_GET(s1->f0, ModelObj)->f8 |= 0x400;
@@ -118,20 +118,20 @@ s32 NonDestructible_Handler_ovl0(ObjNode *arg0, u16 arg1, void *arg2) {
             maxScale = F5_PTR_GET(s1->f34, ActorDef)->f28.x;
         }
         s1->f38 = F5_PTR_GET(F5_PTR_GET(s1->f0, ModelObj)->f0, ModelSrc)->f44 * maxScale;
-        actor_list_add(g_ObjListIds.f1C, arg0);
+        actor_list_add(g_ObjListIds.f1C, obj);
         if (def->f0 != 0x4F) {
-            arg0->f14 |= 0x100;
+            obj->f14 |= 0x100;
             s1->f3E = 0;
             if (def->f70 == 0) {
-                actor_list_add(g_ObjListIds.f2A, arg0);
+                actor_list_add(g_ObjListIds.f2A, obj);
             }
-            actor_list_add(g_ObjListIds.f14, arg0);
+            actor_list_add(g_ObjListIds.f14, obj);
         } else {
             s1->f3E = 1;
             if (def->f70 == 0) {
-                actor_list_add(g_ObjListIds.f26, arg0);
+                actor_list_add(g_ObjListIds.f26, obj);
             }
-            actor_list_add(g_ObjListIds.fC, arg0);
+            actor_list_add(g_ObjListIds.fC, obj);
         }
         Sfx_AttachCraftGlows(&s1->f40, F5_PTR_GET(s1->f0, ModelObj));
         s1->f3F = 1;
@@ -150,25 +150,25 @@ s32 NonDestructible_Handler_ovl0(ObjNode *arg0, u16 arg1, void *arg2) {
         } else {
             s1->f3C++;
             if (s1->f3C >= 0x15) {
-                actor_destroy(arg0->f16);
+                actor_destroy(obj->f16);
                 break;
             }
         }
         if (s1->f3F != 0) {
             if (s1->f40 != 0xFF) {
-                Sfx_AnimateGlows(&s1->f40, F5_PTR_GET(s1->f0, ModelObj), *(f32 *)arg2);
+                Sfx_AnimateGlows(&s1->f40, F5_PTR_GET(s1->f0, ModelObj), *(f32 *)msg_data);
             }
             return 1;
         }
         break;
     case MSG_DRAW:
-        s1->f3F = Model_Draw(F5_PTR_LOAD(arg2, void), F5_PTR_GET(s1->f0, ModelObj), &s1->f4, s1->f38);
+        s1->f3F = Model_Draw(F5_PTR_LOAD(msg_data, void), F5_PTR_GET(s1->f0, ModelObj), &s1->f4, s1->f38);
         if (s1->f3F != 0 && s1->f40 != 0xFF) {
-            model_flares_submit(&s1->f40, F5_PTR_GET(s1->f0, ModelObj), arg2);
+            model_flares_submit(&s1->f40, F5_PTR_GET(s1->f0, ModelObj), msg_data);
         }
         break;
     case MSG_HIT: {
-        MsgArg *msg = (MsgArg *)arg2;
+        MsgArg *msg = (MsgArg *)msg_data;
         if (msg->f4 != 7) {
             if (msg->f4 == 0xD && s1->f3E == 1) {
                 ActorDef *def = F5_PTR_GET(s1->f34, ActorDef);

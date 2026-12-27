@@ -270,9 +270,9 @@ s32 Mission_MoffSeerdon_Start(void) {
 }
 
 s32 Mission_MoffSeerdon_End(void) {
-    s32 temp_s0;
+    s32 losses;
 
-    temp_s0 = Script_GetCounter(0x1E);
-    Script_SetByte7041de(0x3B - (temp_s0 + Script_GetCounter(0x1F)));
+    losses = Script_GetCounter(0x1E);
+    Script_SetByte7041de(0x3B - (losses + Script_GetCounter(0x1F)));
     return 0;
 }

@@ -35,12 +35,12 @@ extern s32 osStartThread(OSThread *);
 extern OSThread *os_running_thread;
 
 s32 osSendMesg(OSMesgQueue *mq, void *msg, s32 flags) {
-    s32 temp_s1;
+    s32 saveMask;
 
-    temp_s1 = __osDisableInt();
+    saveMask = __osDisableInt();
     while (mq->validCount >= mq->msgCount) {
         if (flags != 1) {
-            __osRestoreInt(temp_s1);
+            __osRestoreInt(saveMask);
             return -1;
         }
         os_running_thread->state = 8;
@@ -51,6 +51,6 @@ s32 osSendMesg(OSMesgQueue *mq, void *msg, s32 flags) {
     if (mq->mtqueue->next != NULL) {
         osStartThread(os_thread_pop(&mq->mtqueue));
     }
-    __osRestoreInt(temp_s1);
+    __osRestoreInt(saveMask);
     return 0;
 }

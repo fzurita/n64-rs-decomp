@@ -176,9 +176,9 @@ s32 Mission_MosEisley_Start(void) {
 }
 
 s32 Mission_MosEisley_End(void) {
-    s32 temp_s0;
+    s32 lossCount;
 
-    temp_s0 = Script_GetCounter(2);
-    Script_SetByte7041de(0x33 - (temp_s0 + Script_GetCounter(3)));
+    lossCount = Script_GetCounter(2);
+    Script_SetByte7041de(0x33 - (lossCount + Script_GetCounter(3)));
     return 0;
 }

@@ -438,7 +438,7 @@ s32 Turret_AimGun_C(TurretArtilleryObj *obj) {
     MissileMsg msg;
     Mat3x4 m0;
     Mat3x4 m1;
-    Mat3x4 tmp;
+    Mat3x4 localMtx;
     f32 dmg0;
     f32 dmg1;
     ShipVars *sv = F5_PTR_GET(obj->vars, ShipVars);
@@ -467,8 +467,8 @@ s32 Turret_AimGun_C(TurretArtilleryObj *obj) {
             msg.maxSpeed = 0;
             msg.turnRate = -1.0f;
             msg.avoidGround = 2;
-            hob_inst_get_hardpoint(F5_PTR(void, sv->model), "a_b", 0, &m0, &tmp, 0);
-            hob_inst_get_hardpoint(F5_PTR(void, sv->model), "a_b", 1, &m1, &tmp, 1);
+            hob_inst_get_hardpoint(F5_PTR(void, sv->model), "a_b", 0, &m0, &localMtx, 0);
+            hob_inst_get_hardpoint(F5_PTR(void, sv->model), "a_b", 1, &m1, &localMtx, 1);
             ai_apply_aim_spread(F5_PTR_GET(sv->ai, void), &m0, 0);
             ai_apply_aim_spread(F5_PTR_GET(sv->ai, void), &m1, 1);
             id0 = 0xFFFF;
@@ -514,7 +514,7 @@ s32 Turret_AimGun_C(TurretArtilleryObj *obj) {
 s32 Turret_AimGun_D(TwinTurretObj *obj) {
     Mat3x4 m0;
     Mat3x4 m1;
-    Mat3x4 tmp;
+    Mat3x4 localMtx;
     MissileMsg msg;
     f32 dmg0;
     f32 dmg1;
@@ -522,8 +522,8 @@ s32 Turret_AimGun_D(TwinTurretObj *obj) {
     TwinTurretCfg *cfg = F5_PTR_GET(sv->cfg, TwinTurretCfg);
 
     if (cfg->mode == 0) {
-        hob_inst_get_hardpoint(F5_PTR(void, sv->model), "a_b", 0, &m0, &tmp, 0);
-        hob_inst_get_hardpoint(F5_PTR(void, sv->model), "a_b", 1, &m1, &tmp, 1);
+        hob_inst_get_hardpoint(F5_PTR(void, sv->model), "a_b", 0, &m0, &localMtx, 0);
+        hob_inst_get_hardpoint(F5_PTR(void, sv->model), "a_b", 1, &m1, &localMtx, 1);
         ai_apply_aim_spread(F5_PTR_GET(sv->ai, void), &m0, 0);
         ai_apply_aim_spread(F5_PTR_GET(sv->ai, void), &m1, 1);
         if (ai_check_line_of_fire(F5_PTR_GET(sv->ai, void), &m0, 0, &dmg0) != 1) {
@@ -557,8 +557,8 @@ s32 Turret_AimGun_D(TwinTurretObj *obj) {
             msg.maxSpeed = 0;
             msg.turnRate = -1.0f;
             msg.avoidGround = 2;
-            hob_inst_get_hardpoint(F5_PTR(void, sv->model), "a_b", 0, &m0, &tmp, 0);
-            hob_inst_get_hardpoint(F5_PTR(void, sv->model), "a_b", 1, &m1, &tmp, 1);
+            hob_inst_get_hardpoint(F5_PTR(void, sv->model), "a_b", 0, &m0, &localMtx, 0);
+            hob_inst_get_hardpoint(F5_PTR(void, sv->model), "a_b", 1, &m1, &localMtx, 1);
             ai_apply_aim_spread(F5_PTR_GET(sv->ai, void), &m0, 0);
             ai_apply_aim_spread(F5_PTR_GET(sv->ai, void), &m1, 1);
             id0 = 0xFFFF;
@@ -660,7 +660,7 @@ void Turret_UpdateMove(GunTurret *turret, f32 dt) {
         hal_MtxTransformPoint(&mat, &g_gunturret_forward, &cur);
         ang = math_acos_via_asin_complement(three_component_dot_product(&cur, &dir)) * 57.29578f;
         if (ang > 0.001f) {
-            Vec3f tmp;
+            Vec3f aimVec;
             Quat q;
             play_snd = 0;
             if (ang > 10.0f) {
@@ -670,20 +670,20 @@ void Turret_UpdateMove(GunTurret *turret, f32 dt) {
             if (ang > max_ang) {
                 ang = max_ang;
             }
-            hal_VecCross(&tmp, &cur, &dir);
-            hal_VecNormalize(&tmp);
-            quat_from_unit_axis_angle(&q, &tmp, ang);
+            hal_VecCross(&aimVec, &cur, &dir);
+            hal_VecNormalize(&aimVec);
+            quat_from_unit_axis_angle(&q, &aimVec, ang);
             quat_rotate_vector(&q, &cur, &dir);
-            tmp.x = dir.x;
-            tmp.y = 0.0f;
-            tmp.z = dir.z;
-            yaw = signed_angle(&g_gunturret_forward, &tmp);
+            aimVec.x = dir.x;
+            aimVec.y = 0.0f;
+            aimVec.z = dir.z;
+            yaw = signed_angle(&g_gunturret_forward, &aimVec);
             rot_matrix_angle_fill_b(&mat, -yaw + 180.0f);
-            hal_MtxTransformPoint(&mat, &dir, &tmp);
-            tmp.x = 0.0f;
+            hal_MtxTransformPoint(&mat, &dir, &aimVec);
+            aimVec.x = 0.0f;
             turret->yaw = yaw + 180.0f;
-            pitch = math_acos_via_asin_complement(three_component_dot_product(&g_gunturret_forward, &tmp) / (vec3_length(&g_gunturret_forward) * vec3_length(&tmp))) * 57.29578f;
-            if (!(tmp.y <= 0.0f)) {
+            pitch = math_acos_via_asin_complement(three_component_dot_product(&g_gunturret_forward, &aimVec) / (vec3_length(&g_gunturret_forward) * vec3_length(&aimVec))) * 57.29578f;
+            if (!(aimVec.y <= 0.0f)) {
                 pitch = -pitch;
             }
             turret->pitch = pitch + 180.0f;

@@ -447,13 +447,13 @@ extern void sincos_rotate_buffer_scaled(void *, f32);
 extern void vec3_add_inplace(void *, f32, f32, f32);
 extern void pose_to_mtx34_scaled(void *, void *, f32);
 extern u8 ai_has_valid_target(void *);
-s32 Convoy_AimGun_A(AiWrap *arg0);
-s32 Convoy_AimGun_B(AiWrap *arg0);
-s32 Convoy_AimGun_C(ConvoyDualGunObj *arg0);
-s32 Convoy_AimGun_D(AiWrap *arg0);
+s32 Convoy_AimGun_A(AiWrap *wrap);
+s32 Convoy_AimGun_B(AiWrap *wrap);
+s32 Convoy_AimGun_C(ConvoyDualGunObj *wrap);
+s32 Convoy_AimGun_D(AiWrap *wrap);
 
-void Convoy_OnAiReset(GameObj *arg0) {
-    EnemyData *s = F5_PTR_GET(arg0->data, EnemyData);
+void Convoy_OnAiReset(GameObj *obj) {
+    EnemyData *s = F5_PTR_GET(obj->data, EnemyData);
     Cfg *cfg = F5_PTR_GET(s->cfg, Cfg);
     Cfg *dcfg;
     s32 i;
@@ -489,10 +489,10 @@ void Convoy_OnAiReset(GameObj *arg0) {
     }
 }
 
-s32 Convoy_AimGun_A(AiWrap *arg0) {
+s32 Convoy_AimGun_A(AiWrap *wrap) {
     Mat3x4 mat;
     f32 spd;
-    AiObj *obj = F5_PTR_GET(arg0->obj, AiObj);
+    AiObj *obj = F5_PTR_GET(wrap->obj, AiObj);
     f32 val;
 
     hob_inst_get_hardpoint(F5_PTR_GET(obj->model, void), "a", 0, &mat, 0, 0);
@@ -508,10 +508,10 @@ s32 Convoy_AimGun_A(AiWrap *arg0) {
     return 0;
 }
 
-s32 Convoy_AimGun_B(AiWrap *arg0) {
+s32 Convoy_AimGun_B(AiWrap *wrap) {
     Mat3x4 mat;
     f32 spd;
-    AiObj *obj = F5_PTR_GET(arg0->obj, AiObj);
+    AiObj *obj = F5_PTR_GET(wrap->obj, AiObj);
     f32 val;
 
     hob_inst_get_hardpoint(F5_PTR_GET(obj->model, void), "a", 0, &mat, 0, 0);
@@ -527,12 +527,12 @@ s32 Convoy_AimGun_B(AiWrap *arg0) {
     return 0;
 }
 
-s32 Convoy_AimGun_C(ConvoyDualGunObj *arg0) {
+s32 Convoy_AimGun_C(ConvoyDualGunObj *wrap) {
     Mat3x4 mat0;
     Mat3x4 mat1;
     Mat3x4 mat2;
     f32 spd;
-    ConvoyDualGunVars *obj = F5_PTR_GET(arg0->obj, ConvoyDualGunVars);
+    ConvoyDualGunVars *obj = F5_PTR_GET(wrap->obj, ConvoyDualGunVars);
     f32 val;
 
     hob_inst_get_hardpoint(F5_PTR_GET(obj->model, void), "a_b", 0, &mat0, &mat2, 0);
@@ -551,10 +551,10 @@ s32 Convoy_AimGun_C(ConvoyDualGunObj *arg0) {
     return 0;
 }
 
-s32 Convoy_AimGun_D(AiWrap *arg0) {
+s32 Convoy_AimGun_D(AiWrap *wrap) {
     Mat3x4 mat;
     f32 spd;
-    AiObj *obj = F5_PTR_GET(arg0->obj, AiObj);
+    AiObj *obj = F5_PTR_GET(wrap->obj, AiObj);
     f32 val;
 
     hob_inst_get_hardpoint(F5_PTR_GET(obj->model, void), "a", 0, &mat, 0, 0);
@@ -570,29 +570,29 @@ s32 Convoy_AimGun_D(AiWrap *arg0) {
     return 0;
 }
 
-void Convoy_UpdateFollowLeader(TurretObj *arg0, f32 arg1) {
+void Convoy_UpdateFollowLeader(TurretObj *turret, f32 dt) {
     ConvoyFrame saved;
     ConvoyFrame rot;
     s32 i;
 
     for (i = 0; i < 2; i++) {
-        if (ai_has_valid_target(F5_PTR_GET(arg0->ai, void)) == 1) {
-            saved = arg0->frame;
-            sincos_rotate_buffer_apply(&rot, arg0->pitch[i]);
-            rot_matrix_angle_neg_call(&rot, arg0->yaw[i]);
-            hal_MtxTransformPoint(&rot, &saved.fwd, &arg0->frame.fwd);
-            hal_MtxTransformPoint(&rot, &saved.up, &arg0->frame.up);
-            if (ai_is_target_in_alt_cone(F5_PTR_GET(arg0->ai, void)) == 1) {
+        if (ai_has_valid_target(F5_PTR_GET(turret->ai, void)) == 1) {
+            saved = turret->frame;
+            sincos_rotate_buffer_apply(&rot, turret->pitch[i]);
+            rot_matrix_angle_neg_call(&rot, turret->yaw[i]);
+            hal_MtxTransformPoint(&rot, &saved.fwd, &turret->frame.fwd);
+            hal_MtxTransformPoint(&rot, &saved.up, &turret->frame.up);
+            if (ai_is_target_in_alt_cone(F5_PTR_GET(turret->ai, void)) == 1) {
                 switch (i) {
                     case CONVOY_GUN_PRIMARY:
-                        ai_update_weapon(F5_PTR_GET(arg0->ai, void), arg1, 0.0f, 0);
+                        ai_update_weapon(F5_PTR_GET(turret->ai, void), dt, 0.0f, 0);
                         break;
                     case CONVOY_GUN_SECONDARY:
-                        ai_update_weapon(F5_PTR_GET(arg0->ai, void), arg1, 0.0f, 1);
+                        ai_update_weapon(F5_PTR_GET(turret->ai, void), dt, 0.0f, 1);
                         break;
                 }
             }
-            arg0->frame = saved;
+            turret->frame = saved;
         }
     }
 }
@@ -616,26 +616,26 @@ static __inline__ f32 signed_angle(Vec3f *u, Vec3f *v) {
     return ang;
 }
 
-static __inline__ void start_turret_snd(ConvoyMoveVars *arg0) {
-    SndObj *snd = F5_PTR_GET(F5_PTR_GET(arg0->ai, ConvoyMoveAi)->snd, SndObj);
+static __inline__ void start_turret_snd(ConvoyMoveVars *convoy) {
+    SndObj *snd = F5_PTR_GET(F5_PTR_GET(convoy->ai, ConvoyMoveAi)->snd, SndObj);
     if (snd->snd_active == 0) {
         snd->snd_active = 1;
         snd->snd_id = 0x2000;
-        switch (arg0->kind) {
+        switch (convoy->kind) {
         case CONVOY_REBEL_TRANSPORT:
-            do { sndAddEmitterEx(snd, arg0, &arg0->vel, 8.0f, 0.1f, 7, 0x4A, 1, 0x7F, 0x28); } while (0);
+            do { sndAddEmitterEx(snd, convoy, &convoy->vel, 8.0f, 0.1f, 7, 0x4A, 1, 0x7F, 0x28); } while (0);
             break;
         case CONVOY_CARGO:
-            sndAddEmitterEx(snd, arg0, &arg0->vel, 8.0f, 0.1f, 7, 0x4A, 1, 0x7F, 0x28);
+            sndAddEmitterEx(snd, convoy, &convoy->vel, 8.0f, 0.1f, 7, 0x4A, 1, 0x7F, 0x28);
             break;
         case CONVOY_REBEL_COMBAT:
-            sndAddEmitterEx(snd, arg0, &arg0->vel, 8.0f, 0.1f, 7, 0x4A, 1, 0x7F, 0x28);
+            sndAddEmitterEx(snd, convoy, &convoy->vel, 8.0f, 0.1f, 7, 0x4A, 1, 0x7F, 0x28);
             break;
         }
     }
 }
 
-void Convoy_UpdateMove(ConvoyMoveVars *arg0, f32 arg1) {
+void Convoy_UpdateMove(ConvoyMoveVars *convoy, f32 dt) {
     Mat3x4 mat;
     Mat3x4 inv;
     Vec3f dir;
@@ -644,25 +644,25 @@ void Convoy_UpdateMove(ConvoyMoveVars *arg0, f32 arg1) {
     s32 i;
 
     for (i = 0; i < 2; i++) {
-        if (ai_has_valid_target(F5_PTR_GET(arg0->ai, ConvoyMoveAi)) == 1 && ai_is_target_in_cone(F5_PTR_GET(arg0->ai, ConvoyMoveAi)) == 1) {
-            Vec3f *target = ai_get_target_pose(F5_PTR_GET(arg0->ai, ConvoyMoveAi), &dummy_m);
+        if (ai_has_valid_target(F5_PTR_GET(convoy->ai, ConvoyMoveAi)) == 1 && ai_is_target_in_cone(F5_PTR_GET(convoy->ai, ConvoyMoveAi)) == 1) {
+            Vec3f *target = ai_get_target_pose(F5_PTR_GET(convoy->ai, ConvoyMoveAi), &dummy_m);
             f32 ang;
 
-            pose_to_mtx34_scaled(&mat, arg0, 1.0f);
+            pose_to_mtx34_scaled(&mat, convoy, 1.0f);
             hal_MtxInverse(&inv, &mat);
             hal_MtxTransformPoint(&inv, target, &cur);
-            cur.x += g_ConvoyTurrets[arg0->kind].off[i].x * arg0->scale;
-            cur.y += g_ConvoyTurrets[arg0->kind].off[i].y * arg0->scale;
-            cur.z += g_ConvoyTurrets[arg0->kind].off[i].z * arg0->scale;
+            cur.x += g_ConvoyTurrets[convoy->kind].off[i].x * convoy->scale;
+            cur.y += g_ConvoyTurrets[convoy->kind].off[i].y * convoy->scale;
+            cur.z += g_ConvoyTurrets[convoy->kind].off[i].z * convoy->scale;
             hal_VecNormalizeTo(&dir, &cur);
-            sincos_rotate_buffer_apply(&mat, arg0->pitch[i]);
-            rot_matrix_angle_neg_call(&mat, arg0->yaw[i]);
+            sincos_rotate_buffer_apply(&mat, convoy->pitch[i]);
+            rot_matrix_angle_neg_call(&mat, convoy->yaw[i]);
             hal_MtxTransformPoint(&mat, &g_convoy_forward, &cur);
             ang = math_acos_via_asin_complement(three_component_dot_product(&cur, &dir)) * 57.29578f;
             if (ang > 0.001f) {
                 u8 play = 0;
                 f32 max_ang;
-                Vec3f tmp;
+                Vec3f axis;
                 Quat q;
                 f32 yaw;
                 f32 pitch;
@@ -670,49 +670,49 @@ void Convoy_UpdateMove(ConvoyMoveVars *arg0, f32 arg1) {
                 if (ang > 10.0f) {
                     play = 1;
                 }
-                max_ang = arg0->turn_rate * (arg1 * 30.0f);
+                max_ang = convoy->turn_rate * (dt * 30.0f);
                 if (ang > max_ang) {
                     ang = max_ang;
                 }
-                hal_VecCross(&tmp, &cur, &dir);
-                hal_VecNormalize(&tmp);
-                quat_from_unit_axis_angle(&q, &tmp, ang);
+                hal_VecCross(&axis, &cur, &dir);
+                hal_VecNormalize(&axis);
+                quat_from_unit_axis_angle(&q, &axis, ang);
                 do {
                 quat_rotate_vector(&q, &cur, &dir);
-                tmp.x = dir.x;
-                tmp.y = 0.0f;
-                tmp.z = dir.z;
-                yaw = signed_angle(&g_convoy_forward, &tmp);
+                axis.x = dir.x;
+                axis.y = 0.0f;
+                axis.z = dir.z;
+                yaw = signed_angle(&g_convoy_forward, &axis);
                 } while (0);
                 rot_matrix_angle_fill_b(&mat, -yaw);
-                hal_MtxTransformPoint(&mat, &dir, &tmp);
-                tmp.x = 0.0f;
-                arg0->yaw[i] = yaw;
-                pitch = math_acos_via_asin_complement(three_component_dot_product(&g_convoy_forward, &tmp) / (vec3_length(&g_convoy_forward) * vec3_length(&tmp))) * 57.29578f;
-                if (!(tmp.y <= 0.0f)) {
+                hal_MtxTransformPoint(&mat, &dir, &axis);
+                axis.x = 0.0f;
+                convoy->yaw[i] = yaw;
+                pitch = math_acos_via_asin_complement(three_component_dot_product(&g_convoy_forward, &axis) / (vec3_length(&g_convoy_forward) * vec3_length(&axis))) * 57.29578f;
+                if (!(axis.y <= 0.0f)) {
                     pitch = -pitch;
                 }
-                arg0->pitch[i] = pitch;
+                convoy->pitch[i] = pitch;
 
-                if (arg0->yaw[i] > g_ConvoyTurrets[arg0->kind].yaw_max[i]) {
-                    arg0->yaw[i] = g_ConvoyTurrets[arg0->kind].yaw_max[i];
+                if (convoy->yaw[i] > g_ConvoyTurrets[convoy->kind].yaw_max[i]) {
+                    convoy->yaw[i] = g_ConvoyTurrets[convoy->kind].yaw_max[i];
                     play = 0;
-                } else if (arg0->yaw[i] < g_ConvoyTurrets[arg0->kind].yaw_min[i]) {
-                    arg0->yaw[i] = g_ConvoyTurrets[arg0->kind].yaw_min[i];
+                } else if (convoy->yaw[i] < g_ConvoyTurrets[convoy->kind].yaw_min[i]) {
+                    convoy->yaw[i] = g_ConvoyTurrets[convoy->kind].yaw_min[i];
                     play = 0;
                 }
-                if (arg0->pitch[i] > g_ConvoyTurrets[arg0->kind].pitch_max[i]) {
-                    arg0->pitch[i] = g_ConvoyTurrets[arg0->kind].pitch_max[i];
+                if (convoy->pitch[i] > g_ConvoyTurrets[convoy->kind].pitch_max[i]) {
+                    convoy->pitch[i] = g_ConvoyTurrets[convoy->kind].pitch_max[i];
                     play = 0;
-                } else if (arg0->pitch[i] < g_ConvoyTurrets[arg0->kind].pitch_min[i]) {
-                    arg0->pitch[i] = g_ConvoyTurrets[arg0->kind].pitch_min[i];
+                } else if (convoy->pitch[i] < g_ConvoyTurrets[convoy->kind].pitch_min[i]) {
+                    convoy->pitch[i] = g_ConvoyTurrets[convoy->kind].pitch_min[i];
                     play = 0;
                 }
                 if (play) {
-                    start_turret_snd(arg0);
+                    start_turret_snd(convoy);
                 }
             } else {
-                SndObj *snd = F5_PTR_GET(F5_PTR_GET(arg0->ai, ConvoyMoveAi)->snd, SndObj);
+                SndObj *snd = F5_PTR_GET(F5_PTR_GET(convoy->ai, ConvoyMoveAi)->snd, SndObj);
                 if (snd->snd_active == 1) {
                     snd->snd_active = 0;
                     _sndRemoveEmitter(snd);
@@ -724,45 +724,45 @@ void Convoy_UpdateMove(ConvoyMoveVars *arg0, f32 arg1) {
             Vec3f cur2;
             f32 ang;
 
-            sincos_rotate_buffer_apply(&mat2, arg0->pitch[i]);
-            rot_matrix_angle_neg_call(&mat2, arg0->yaw[i]);
+            sincos_rotate_buffer_apply(&mat2, convoy->pitch[i]);
+            rot_matrix_angle_neg_call(&mat2, convoy->yaw[i]);
             hal_MtxTransformPoint(&mat2, &g_convoy_forward, &cur2);
             ang = math_acos_via_asin_complement(three_component_dot_product(&g_convoy_forward, &cur2)) * 57.29578f;
             if (ang > 0.001f) {
                 f32 max_ang;
-                Vec3f tmp;
+                Vec3f axis;
                 Quat q;
                 f32 yaw;
                 f32 pitch;
 
                 if (ang > 10.0f) {
-                    start_turret_snd(arg0);
+                    start_turret_snd(convoy);
                 }
-                max_ang = arg0->turn_rate * (arg1 * 30.0f);
+                max_ang = convoy->turn_rate * (dt * 30.0f);
                 if (ang > max_ang) {
                     ang = max_ang;
                 }
-                hal_VecCross(&tmp, &cur2, &g_convoy_forward);
-                hal_VecNormalize(&tmp);
-                quat_from_unit_axis_angle(&q, &tmp, ang);
+                hal_VecCross(&axis, &cur2, &g_convoy_forward);
+                hal_VecNormalize(&axis);
+                quat_from_unit_axis_angle(&q, &axis, ang);
                 do {
                 quat_rotate_vector(&q, &cur2, &dir2);
-                tmp.x = dir2.x;
-                tmp.y = 0.0f;
-                tmp.z = dir2.z;
-                yaw = signed_angle(&g_convoy_forward, &tmp);
+                axis.x = dir2.x;
+                axis.y = 0.0f;
+                axis.z = dir2.z;
+                yaw = signed_angle(&g_convoy_forward, &axis);
                 } while (0);
                 rot_matrix_angle_fill_b(&mat2, -yaw);
-                hal_MtxTransformPoint(&mat2, &dir2, &tmp);
-                tmp.x = 0.0f;
-                arg0->yaw[i] = yaw;
-                pitch = math_acos_via_asin_complement(three_component_dot_product(&g_convoy_forward, &tmp) / (vec3_length(&g_convoy_forward) * vec3_length(&tmp))) * 57.29578f;
-                if (!(tmp.y <= 0.0f)) {
+                hal_MtxTransformPoint(&mat2, &dir2, &axis);
+                axis.x = 0.0f;
+                convoy->yaw[i] = yaw;
+                pitch = math_acos_via_asin_complement(three_component_dot_product(&g_convoy_forward, &axis) / (vec3_length(&g_convoy_forward) * vec3_length(&axis))) * 57.29578f;
+                if (!(axis.y <= 0.0f)) {
                     pitch = -pitch;
                 }
-                arg0->pitch[i] = pitch;
+                convoy->pitch[i] = pitch;
             } else {
-                SndObj *snd = F5_PTR_GET(F5_PTR_GET(arg0->ai, ConvoyMoveAi)->snd, SndObj);
+                SndObj *snd = F5_PTR_GET(F5_PTR_GET(convoy->ai, ConvoyMoveAi)->snd, SndObj);
                 if (snd->snd_active == 1) {
                     snd->snd_active = 0;
                     _sndRemoveEmitter(snd);
@@ -772,13 +772,13 @@ void Convoy_UpdateMove(ConvoyMoveVars *arg0, f32 arg1) {
     }
 }
 
-void Convoy_UpdateDrawFrames(ConvoyDrawVars *arg0, f32 arg1) {
+void Convoy_UpdateDrawFrames(ConvoyDrawVars *convoy, f32 dt) {
     s32 i;
 
     for (i = 0; i < 2; i++) {
-        if (F5_PTR_GET(arg0->yaw_node[i], ModelNode) != NULL) {
-            f32 *m = F5_PTR_GET(arg0->yaw_node[i], ModelNode)->local;
-            NodeAnimInfo *info = F5_PTR_GET(arg0->yaw_info[i], NodeAnimInfo);
+        if (F5_PTR_GET(convoy->yaw_node[i], ModelNode) != NULL) {
+            f32 *m = F5_PTR_GET(convoy->yaw_node[i], ModelNode)->local;
+            NodeAnimInfo *info = F5_PTR_GET(convoy->yaw_info[i], NodeAnimInfo);
             hal_MtxIdentity(m);
             if ((info->flags & 1) != 0) {
                 vec3_add_inplace(m, -info->pivot.x, -info->pivot.y, -info->pivot.z);
@@ -789,7 +789,7 @@ void Convoy_UpdateDrawFrames(ConvoyDrawVars *arg0, f32 arg1) {
             if ((info->flags & 4) != 0) {
                 quat_to_matrix_convert_b(m, info->rot);
             }
-            rot_matrix_angle_neg_call(m, arg0->yaw[i]);
+            rot_matrix_angle_neg_call(m, convoy->yaw[i]);
             if ((info->flags & 9) == 9) {
                 vec3_add_inplace(m, info->trans.x + info->pivot.x, info->trans.y + info->pivot.y, info->trans.z + info->pivot.z);
             } else if ((info->flags & 9) == 8) {
@@ -798,9 +798,9 @@ void Convoy_UpdateDrawFrames(ConvoyDrawVars *arg0, f32 arg1) {
                 vec3_add_inplace(m, info->pivot.x, info->pivot.y, info->pivot.z);
             }
         }
-        if (F5_PTR_GET(arg0->pitch_node[i], ModelNode) != NULL) {
-            f32 *m = F5_PTR_GET(arg0->pitch_node[i], ModelNode)->local;
-            NodeAnimInfo *info = F5_PTR_GET(arg0->pitch_info[i], NodeAnimInfo);
+        if (F5_PTR_GET(convoy->pitch_node[i], ModelNode) != NULL) {
+            f32 *m = F5_PTR_GET(convoy->pitch_node[i], ModelNode)->local;
+            NodeAnimInfo *info = F5_PTR_GET(convoy->pitch_info[i], NodeAnimInfo);
             hal_MtxIdentity(m);
             if ((info->flags & 1) != 0) {
                 vec3_add_inplace(m, -info->pivot.x, -info->pivot.y, -info->pivot.z);
@@ -811,8 +811,8 @@ void Convoy_UpdateDrawFrames(ConvoyDrawVars *arg0, f32 arg1) {
             if ((info->flags & 4) != 0) {
                 quat_to_matrix_convert_b(m, info->rot);
             }
-            vec3_add_inplace(m, 0.0f, 0.0f, -arg0->recoil[i] * g_ConvoyTurrets[arg0->type].recoil_scale[i]);
-            sincos_rotate_buffer_scaled(m, arg0->pitch[i]);
+            vec3_add_inplace(m, 0.0f, 0.0f, -convoy->recoil[i] * g_ConvoyTurrets[convoy->type].recoil_scale[i]);
+            sincos_rotate_buffer_scaled(m, convoy->pitch[i]);
             if ((info->flags & 9) == 9) {
                 vec3_add_inplace(m, info->trans.x + info->pivot.x, info->trans.y + info->pivot.y, info->trans.z + info->pivot.z);
             } else if ((info->flags & 9) == 8) {
@@ -822,7 +822,7 @@ void Convoy_UpdateDrawFrames(ConvoyDrawVars *arg0, f32 arg1) {
             }
         }
     }
-    pose_to_mtx34_scaled(F5_PTR_GET(arg0->model, ModelInst)->root, arg0, arg0->f60);
+    pose_to_mtx34_scaled(F5_PTR_GET(convoy->model, ModelInst)->root, convoy, convoy->f60);
 }
 
 static inline void Convoy_UpdateSpin(ConvoyVars *convoy, f32 dt) {

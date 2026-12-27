@@ -144,16 +144,16 @@ extern GameInfo g_GameInfo;
 extern MissionStats g_MissionStats;
 extern u16 g_ObjListIds[];
 
-s32 actor_powerup_handler(GameObj *arg0, u16 arg1, void *arg2) {
-    TechVars *item = F5_PTR_GET(arg0->data, TechVars);
+s32 actor_powerup_handler(GameObj *obj, u16 msg, void *msg_data) {
+    TechVars *item = F5_PTR_GET(obj->data, TechVars);
 
-    switch (arg1) {
+    switch (msg) {
     case MSG_CREATE: {
-        TechActor *a = (TechActor *)arg2;
+        TechActor *a = (TechActor *)msg_data;
         f32 largest;
 
-        arg0->flags |= 0x110;
-        F5_PTR_SET(arg0->frame, ObjFrame, &item->body.frame);
+        obj->flags |= 0x110;
+        F5_PTR_SET(obj->frame, ObjFrame, &item->body.frame);
         pose_set_euler(&item->body.frame, a->rot[0], a->rot[1], a->rot[2]);
         item->body.frame.pos.x = a->pos[0];
         item->body.frame.pos.y = a->pos[1];
@@ -173,7 +173,7 @@ s32 actor_powerup_handler(GameObj *arg0, u16 arg1, void *arg2) {
         item->hoverT = 0.0f;
         item->collected = 0;
         pose_to_mtx34_scaled(F5_PTR_GET(item->inst, ModelInst)->mtx, &item->body.frame, item->scale);
-        F5_PTR_SET(arg0->inst, ModelInst, F5_PTR_GET(item->inst, ModelInst));
+        F5_PTR_SET(obj->inst, ModelInst, F5_PTR_GET(item->inst, ModelInst));
 
         if (F5_PTR_GET(item->actor, TechActor)->scale[1] > F5_PTR_GET(item->actor, TechActor)->scale[0]) {
             if (F5_PTR_GET(item->actor, TechActor)->scale[1] > F5_PTR_GET(item->actor, TechActor)->scale[2]) {
@@ -190,7 +190,7 @@ s32 actor_powerup_handler(GameObj *arg0, u16 arg1, void *arg2) {
             largest = F5_PTR_GET(item->actor, TechActor)->scale[0];
         }
         item->cullRadius = F5_PTR_GET(F5_PTR_GET(item->inst, ModelInst)->def, ModelDef)->sphereScale * largest;
-        actor_list_add(g_ObjListIds[10], arg0);
+        actor_list_add(g_ObjListIds[10], obj);
         F5_PTR_SET(item->tnode, ModelNode, hob_inst_find_node_by_name(F5_PTR_GET(item->inst, ModelInst), k_techitem_node_rot_a, &item->nodeInfo));
         break;
     }
@@ -202,7 +202,7 @@ s32 actor_powerup_handler(GameObj *arg0, u16 arg1, void *arg2) {
         hob_inst_destroy(F5_PTR_GET(item->inst, ModelInst));
         break;
     case MSG_UPDATE: {
-        f32 dt = *(f32 *)arg2;
+        f32 dt = *(f32 *)msg_data;
 
         if (item->collected == 0) {
             f32 lift = 0.0f;
@@ -264,7 +264,7 @@ s32 actor_powerup_handler(GameObj *arg0, u16 arg1, void *arg2) {
         } else {
             item->scale -= item->shrinkRate;
             if (item->scale <= 0.0f) {
-                actor_destroy(arg0->id);
+                actor_destroy(obj->id);
                 return 1;
             }
         }
@@ -279,7 +279,7 @@ s32 actor_powerup_handler(GameObj *arg0, u16 arg1, void *arg2) {
         } else {
             item->unseen++;
             if (item->unseen > 0x14) {
-                actor_destroy(arg0->id);
+                actor_destroy(obj->id);
                 return 1;
             }
         }
@@ -309,7 +309,7 @@ s32 actor_powerup_handler(GameObj *arg0, u16 arg1, void *arg2) {
             vec3_add_inplace(m, info->pivot.x, info->pivot.y, info->pivot.z);
         }
         pose_to_mtx34_scaled(F5_PTR_GET(item->inst, ModelInst)->mtx, &item->body.frame, item->scale);
-        Model_Draw(F5_PTR_LOAD(arg2, void), F5_PTR_GET(item->inst, ModelInst), &item->body.frame, item->cullRadius);
+        Model_Draw(F5_PTR_LOAD(msg_data, void), F5_PTR_GET(item->inst, ModelInst), &item->body.frame, item->cullRadius);
         break;
     }
     }

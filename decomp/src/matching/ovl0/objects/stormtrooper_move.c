@@ -47,8 +47,8 @@ extern u8 ai_is_target_in_cone(void *);
 extern void * ai_get_target_pose(void *, void *);
 extern Vec3f g_trooper_forward;
 
-void Trooper_UpdateMove(TrooperObj *arg0, f32 arg1) {
-    if (ai_has_valid_target(F5_PTR_GET(arg0->ai, void)) == 1 && ai_is_target_in_cone(F5_PTR_GET(arg0->ai, void)) == 1) {
+void Trooper_UpdateMove(TrooperObj *trooper, f32 dt) {
+    if (ai_has_valid_target(F5_PTR_GET(trooper->ai, void)) == 1 && ai_is_target_in_cone(F5_PTR_GET(trooper->ai, void)) == 1) {
         Mat34f m0;
         Mat34f m1;
         Vec3f target;
@@ -57,13 +57,13 @@ void Trooper_UpdateMove(TrooperObj *arg0, f32 arg1) {
         Vec3f *tgtPos;
         f32 angle;
 
-        tgtPos = ai_get_target_pose(F5_PTR_GET(arg0->ai, void), &tgtFrame);
-        pose_to_mtx34_scaled(&m0, arg0, 1.0f);
+        tgtPos = ai_get_target_pose(F5_PTR_GET(trooper->ai, void), &tgtFrame);
+        pose_to_mtx34_scaled(&m0, trooper, 1.0f);
         hal_MtxInverse(&m1, &m0);
         hal_MtxTransformPoint(&m1, tgtPos, &cur);
         hal_VecNormalizeTo(&target, &cur);
-        sincos_rotate_buffer_apply(&m0, arg0->pitch);
-        rot_matrix_angle_neg_call(&m0, arg0->yaw);
+        sincos_rotate_buffer_apply(&m0, trooper->pitch);
+        rot_matrix_angle_neg_call(&m0, trooper->yaw);
         hal_MtxTransformPoint(&m0, &g_trooper_forward, &cur);
         angle = math_acos_via_asin_complement(three_component_dot_product(&cur, &target)) * 57.29578f;
         if (angle > 0.001f) {
@@ -72,7 +72,7 @@ void Trooper_UpdateMove(TrooperObj *arg0, f32 arg1) {
             Vec3f cross;
             struct { Vec3f s; f32 pad; } a_w;
             struct { Vec3f s; f32 pad; } b_w;
-            f32 maxStep = arg0->turnRate * (arg1 * 30.0f);
+            f32 maxStep = trooper->turnRate * (dt * 30.0f);
             f32 yaw;
             f32 pitch;
 
@@ -98,12 +98,12 @@ void Trooper_UpdateMove(TrooperObj *arg0, f32 arg1) {
             rot_matrix_angle_fill_b(&m0, -yaw);
             hal_MtxTransformPoint(&m0, &target, &v_w.s);
             v_w.s.x = 0.0f;
-            arg0->yaw = yaw;
+            trooper->yaw = yaw;
             pitch = math_acos_via_asin_complement(three_component_dot_product(&g_trooper_forward, &v_w.s) / (vec3_length(&g_trooper_forward) * vec3_length(&v_w.s))) * 57.29578f;
             if (!(v_w.s.y <= 0.0f)) {
                 pitch = -pitch;
             }
-            arg0->pitch = pitch;
+            trooper->pitch = pitch;
         }
     } else {
         Mat34f m0;
@@ -111,8 +111,8 @@ void Trooper_UpdateMove(TrooperObj *arg0, f32 arg1) {
         Vec3f cur;
         f32 angle;
 
-        sincos_rotate_buffer_apply(&m0, arg0->pitch);
-        rot_matrix_angle_neg_call(&m0, arg0->yaw);
+        sincos_rotate_buffer_apply(&m0, trooper->pitch);
+        rot_matrix_angle_neg_call(&m0, trooper->yaw);
         hal_MtxTransformPoint(&m0, &g_trooper_forward, &cur);
         angle = math_acos_via_asin_complement(three_component_dot_product(&g_trooper_forward, &cur)) * 57.29578f;
         if (angle > 0.001f) {
@@ -121,7 +121,7 @@ void Trooper_UpdateMove(TrooperObj *arg0, f32 arg1) {
             Vec3f cross;
             Vec3f a;
             Vec3f b;
-            f32 maxStep = arg0->turnRate * (arg1 * 30.0f);
+            f32 maxStep = trooper->turnRate * (dt * 30.0f);
             f32 yaw;
             f32 pitch;
 
@@ -147,12 +147,12 @@ void Trooper_UpdateMove(TrooperObj *arg0, f32 arg1) {
             rot_matrix_angle_fill_b(&m0, -yaw);
             hal_MtxTransformPoint(&m0, &target, &v);
             v.x = 0.0f;
-            arg0->yaw = yaw;
+            trooper->yaw = yaw;
             pitch = math_acos_via_asin_complement(three_component_dot_product(&g_trooper_forward, &v) / (vec3_length(&g_trooper_forward) * vec3_length(&v))) * 57.29578f;
             if (!(v.y <= 0.0f)) {
                 pitch = -pitch;
             }
-            arg0->pitch = pitch;
+            trooper->pitch = pitch;
         }
     }
 }

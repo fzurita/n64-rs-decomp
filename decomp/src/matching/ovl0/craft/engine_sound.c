@@ -64,8 +64,8 @@ extern s32 sndUpdateEmitter(void *, void *, void *, u8);
 extern s32 sndEmitterVoiceID(void *);
 extern void sndFXPitchbend(s32, u16);
 
-s32 EngineSound_Handler(GameObj *arg0, u16 msg, CreateMsg *arg2) {
-    EngineData *s = F5_PTR_GET(arg0->data, EngineData);
+s32 EngineSound_Handler(GameObj *obj, u16 msg, CreateMsg *createMsg) {
+    EngineData *s = F5_PTR_GET(obj->data, EngineData);
     EngineDef *def = F5_PTR_GET(s->def, EngineDef);
     ObjBody *body;
     u16 owner;
@@ -75,22 +75,22 @@ s32 EngineSound_Handler(GameObj *arg0, u16 msg, CreateMsg *arg2) {
         case MSG_CREATE:
             {
                 u16 fx_id;
-                s->target_id = arg2->target_id;
-                s->def_idx = arg2->def_idx;
+                s->target_id = createMsg->target_id;
+                s->def_idx = createMsg->def_idx;
                 s->f6 = 0;
                 def = &g_EngineSoundDefs[s->def_idx];
                 F5_PTR_SET(s->def, EngineDef, def);
                 body = Obj_GetFrame(s->target_id);
                 if (body == NULL) {
-                    actor_destroy(arg0->id);
+                    actor_destroy(obj->id);
                     return 1;
                 }
                 do {
-                    s->link_id = Obj_MakeRef(arg0->id, s->target_id);
+                    s->link_id = Obj_MakeRef(obj->id, s->target_id);
                 } while (0);
                 fx_id = ((g_GameProgressFlags & 2) != 0 && s->def_idx == 3 && s->target_id == Player_GetObjId(0)) ? 0x77 : def->fx_id;
                 sndAddEmitter(s->emitter, &body->pos, &body->vel, def->f8, def->max_dist, 0xF, fx_id, def->vol, def->prio);
-                actor_list_add(g_ObjListEngineSounds, arg0);
+                actor_list_add(g_ObjListEngineSounds, obj);
             }
             break;
         case MSG_DESTROY:
@@ -100,12 +100,12 @@ s32 EngineSound_Handler(GameObj *arg0, u16 msg, CreateMsg *arg2) {
         case MSG_UPDATE:
             owner = Ref_GetId(s->link_id);
             if (owner == 0xFFFF) {
-                actor_destroy(arg0->id);
+                actor_destroy(obj->id);
                 return 1;
             }
             body = Obj_GetFrame(owner);
             if (body == NULL) {
-                actor_destroy(arg0->id);
+                actor_destroy(obj->id);
                 return 1;
             }
             if (owner == Player_GetObjId(0) && (g_PlayerStatusFlags & 0x100) != 0) {

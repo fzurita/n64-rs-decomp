@@ -17,13 +17,13 @@ extern u8 g_CheatSavableList[];
 
 extern void heap_free(void *);
 extern u32 *heap_alloc(u32, s32);
-u8 Cheat_IsSavable(u8 arg0);
-u32 crc32_hash_8bytes(u32 *arg0, u8 *arg1, u32 arg2);
+u8 Cheat_IsSavable(u8 cheatIdx);
+u32 crc32_hash_8bytes(u32 *table, u8 *data, u32 len);
 u32 *crc32_table_build(void);
 
 static inline s32 is_eq(s32 a, s32 b) { return a == b; }
 
-s32 Cheat_Apply(s32 arg0, u8 arg1, u8 *arg2) {
+s32 Cheat_Apply(s32 codePtr, u8 mode, u8 *outSavable) {
     void *tbl;
     s32 hash;
     u8 i;
@@ -32,11 +32,11 @@ s32 Cheat_Apply(s32 arg0, u8 arg1, u8 *arg2) {
     s32 ret;
 
     tbl = crc32_table_build();
-    hash = crc32_hash_8bytes(tbl, F5_PTR(u8, arg0), 8);
+    hash = crc32_hash_8bytes(tbl, F5_PTR(u8, codePtr), 8);
     for (i = 0; i < 29; i++) {
         if (is_eq(g_CheatCodeCrc[i], hash) == 1) {
             s32 bit;
-            switch (arg1) {
+            switch (mode) {
             case CHEAT_MODE_ENABLE:
                 g_GameInfo.progressFlags[i >> 5] |= 1 << (i & 31);
                 break;
@@ -60,10 +60,10 @@ s32 Cheat_Apply(s32 arg0, u8 arg1, u8 *arg2) {
         }
     }
     heap_free(tbl);
-    *arg2 = 0;
+    *outSavable = 0;
     if (found) {
         if (Cheat_IsSavable(i) != 0) {
-            *arg2 = 1;
+            *outSavable = 1;
         }
         if (i == 4) {
             found = 0;
@@ -81,27 +81,27 @@ s32 Cheat_Apply(s32 arg0, u8 arg1, u8 *arg2) {
     return ret;
 }
 
-u8 Cheat_IsSavable(u8 arg0) {
+u8 Cheat_IsSavable(u8 cheatIdx) {
     u8 i = 0;
     while (1) {
         u8 c = g_CheatSavableList[i];
         if (c == 0xFF) {
             return 0;
         }
-        if (c == arg0) {
+        if (c == cheatIdx) {
             return 1;
         }
         i++;
     }
 }
 
-u32 crc32_hash_8bytes(u32 *arg0, u8 *arg1, u32 arg2) {
-    u32 var_t0 = 0xFAC5FAC5;
-    u32 var_a3;
-    for (var_a3 = 0; var_a3 < arg2; var_a3++) {
-        var_t0 = arg0[(var_t0 ^ arg1[var_a3]) & 0xFF] ^ (var_t0 >> 8);
+u32 crc32_hash_8bytes(u32 *table, u8 *data, u32 len) {
+    u32 crc = 0xFAC5FAC5;
+    u32 idx;
+    for (idx = 0; idx < len; idx++) {
+        crc = table[(crc ^ data[idx]) & 0xFF] ^ (crc >> 8);
     }
-    return var_t0;
+    return crc;
 }
 
 u32 *crc32_table_build(void) {

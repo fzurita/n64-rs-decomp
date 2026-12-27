@@ -1011,9 +1011,9 @@ void FontGlow_Start(TextBox *glow, s32 text, u8 glowLen) {
     font->visibleMask |= 1 << layer_id;
     font->solidState[layer_id] = font->hasSolid;
     {
-        void *tmp = F5_PTR_GET(font->offsetPool, u8) + font->maxChars * layer_id * 4;
+        void *positions = F5_PTR_GET(font->offsetPool, u8) + font->maxChars * layer_id * 4;
         layer = F5_PTR_GET(font->layers[layer_id], FontStartLayer);
-        F5_PTR_SET(layer->positions, void, tmp);
+        F5_PTR_SET(layer->positions, void, positions);
     }
     F5_PTR_SET(layer->tiles, void, F5_PTR_GET(font->materialPool, u8) + font->maxChars * layer_id * 2);
     Font_Layout(font_id, layer, font->maxChars, F5_PTR(u8, text), x, y);

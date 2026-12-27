@@ -23,12 +23,12 @@ typedef struct {
 extern u16 actor_create(void *, void *, s32, s32);
 extern s32 actor_scorch_decal_handler(void *, u16, void *);
 
-u16 debris_chunk_spawn(f32 arg0, f32 arg1, f32 arg2, f32 arg3, s16 arg4) {
+u16 debris_chunk_spawn(f32 x, f32 z, f32 halfWidth, f32 halfLength, s16 type) {
     ScorchDecalParams args;
-    args.x = arg0;
-    args.z = arg1;
-    args.halfWidth = arg2;
-    args.halfLength = arg3;
-    args.type = arg4;
+    args.x = x;
+    args.z = z;
+    args.halfWidth = halfWidth;
+    args.halfLength = halfLength;
+    args.type = type;
     return actor_create(actor_scorch_decal_handler, &args, 1, 10);
 }

@@ -438,12 +438,12 @@ extern void AiMove_Update(void *, f32);
 extern s32 ai_path_set_trail_params(void *, f32, u8, u8, u8, s32);
 extern void ai_path_update_flags(void *, s32, s32);
 extern void ai_path_set_speed(void *, f32, f32, f32, u8);
-s32 AttackCraft_AimGun_A(AttackCraftGunObj *arg0);
-s32 AttackCraft_AimGun_B(AttackCraftGunObj *arg0);
-s32 AttackCraft_AimGun_C(AttackCraftGunObj *arg0);
+s32 AttackCraft_AimGun_A(AttackCraftGunObj *obj);
+s32 AttackCraft_AimGun_B(AttackCraftGunObj *obj);
+s32 AttackCraft_AimGun_C(AttackCraftGunObj *obj);
 
-void AttackCraft_OnAiReset(AttackCraftResetObj *arg0) {
-    AttackCraftResetVars *s1 = F5_PTR_GET(arg0->data, AttackCraftResetVars);
+void AttackCraft_OnAiReset(AttackCraftResetObj *obj) {
+    AttackCraftResetVars *s1 = F5_PTR_GET(obj->data, AttackCraftResetVars);
     AttackCraftResetActor *s2 = F5_PTR_GET(s1->actor, AttackCraftResetActor);
     s32 i;
     s32 off;
@@ -475,116 +475,116 @@ void AttackCraft_OnAiReset(AttackCraftResetObj *arg0) {
     }
 }
 
-s32 AttackCraft_AimGun_A(AttackCraftGunObj *arg0) {
-    GunFrameBuf sp28;
-    GunFrameBuf sp58;
-    GunFrameBuf sp88;
-    f32 spB8;
-    f32 spBC;
+s32 AttackCraft_AimGun_A(AttackCraftGunObj *obj) {
+    GunFrameBuf frame0;
+    GunFrameBuf frame1;
+    GunFrameBuf baseFrame;
+    f32 dist0;
+    f32 dist1;
     f32 aim;
-    AttackCraftGunVars *s2 = F5_PTR_GET(arg0->data, AttackCraftGunVars);
-    hob_inst_get_hardpoint(F5_PTR_GET(s2->inst, void), "b_c", 0, &sp28, &sp88, 0);
-    hob_inst_get_hardpoint(F5_PTR_GET(s2->inst, void), "b_c", 1, &sp58, &sp88, 1);
+    AttackCraftGunVars *s2 = F5_PTR_GET(obj->data, AttackCraftGunVars);
+    hob_inst_get_hardpoint(F5_PTR_GET(s2->inst, void), "b_c", 0, &frame0, &baseFrame, 0);
+    hob_inst_get_hardpoint(F5_PTR_GET(s2->inst, void), "b_c", 1, &frame1, &baseFrame, 1);
     aim = F5_PTR(AttackCraftAimActor, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(s2->actor, AttackCraftAimActor)))->aimTurn;
     if (aim != 0.0f) {
-        ai_turn_toward_lead_target(F5_PTR_GET(s2->ai, void), &sp28, g_AttackCraftGuns[s2->kind].speed.f.speedA, aim);
-        ai_turn_toward_lead_target(F5_PTR_GET(s2->ai, void), &sp58, g_AttackCraftGuns[s2->kind].speed.f.speedA, aim);
+        ai_turn_toward_lead_target(F5_PTR_GET(s2->ai, void), &frame0, g_AttackCraftGuns[s2->kind].speed.f.speedA, aim);
+        ai_turn_toward_lead_target(F5_PTR_GET(s2->ai, void), &frame1, g_AttackCraftGuns[s2->kind].speed.f.speedA, aim);
     }
-    if (ai_check_line_of_fire(F5_PTR_GET(s2->ai, void), &sp28, NULL, &spB8) == 1 &&
-        ai_check_line_of_fire(F5_PTR_GET(s2->ai, void), &sp58, NULL, &spBC) == 1) {
+    if (ai_check_line_of_fire(F5_PTR_GET(s2->ai, void), &frame0, NULL, &dist0) == 1 &&
+        ai_check_line_of_fire(F5_PTR_GET(s2->ai, void), &frame1, NULL, &dist1) == 1) {
         s2->flash0 = 0.0f;
-        ai_fire_projectile(F5_PTR_GET(s2->ai, void), 2, &sp28, &g_AttackCraftGuns[s2->kind], 1, g_AttackCraftGuns[s2->kind].speed.f.speedA, spB8);
-        ai_fire_projectile(F5_PTR_GET(s2->ai, void), 2, &sp58, &g_AttackCraftGuns[s2->kind], 0, g_AttackCraftGuns[s2->kind].speed.f.speedA, spBC);
+        ai_fire_projectile(F5_PTR_GET(s2->ai, void), 2, &frame0, &g_AttackCraftGuns[s2->kind], 1, g_AttackCraftGuns[s2->kind].speed.f.speedA, dist0);
+        ai_fire_projectile(F5_PTR_GET(s2->ai, void), 2, &frame1, &g_AttackCraftGuns[s2->kind], 0, g_AttackCraftGuns[s2->kind].speed.f.speedA, dist1);
         sndAddEmitter(0, s2, s2->vel, 14.0f, 0.1f, 0, 0x1C, 0x78, 0x28);
     }
     return 0;
 }
 
-s32 AttackCraft_AimGun_B(AttackCraftGunObj *arg0) {
-    AttackCraftGunVars *s0 = F5_PTR_GET(arg0->data, AttackCraftGunVars);
-    GunFrameBuf sp28;
-    f32 sp58;
+s32 AttackCraft_AimGun_B(AttackCraftGunObj *obj) {
+    AttackCraftGunVars *s0 = F5_PTR_GET(obj->data, AttackCraftGunVars);
+    GunFrameBuf frame;
+    f32 dist;
     f32 f;
     u8 res;
 
-    hob_inst_get_hardpoint(F5_PTR_GET(s0->inst, void), "a", 0, &sp28, 0, 0);
+    hob_inst_get_hardpoint(F5_PTR_GET(s0->inst, void), "a", 0, &frame, 0, 0);
     f = F5_PTR(AttackCraftAimActor, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(s0->actor, AttackCraftAimActor)))->aimTurn;
     if (f != 0.0f) {
-        ai_turn_toward_lead_target(F5_PTR_GET(s0->ai, void), &sp28, g_AttackCraftGuns[s0->kind].speed.f.speedB, f);
+        ai_turn_toward_lead_target(F5_PTR_GET(s0->ai, void), &frame, g_AttackCraftGuns[s0->kind].speed.f.speedB, f);
     }
-    res = ai_check_line_of_fire(F5_PTR_GET(s0->ai, void), &sp28, (void *)1, &sp58);
+    res = ai_check_line_of_fire(F5_PTR_GET(s0->ai, void), &frame, (void *)1, &dist);
     if (res == 1) {
         s0->flash1 = 0.0f;
-        ai_fire_projectile(F5_PTR_GET(s0->ai, void), 2, &sp28, g_AttackCraftGuns[s0->kind].spreadB, res, g_AttackCraftGuns[s0->kind].speed.f.speedB, sp58);
+        ai_fire_projectile(F5_PTR_GET(s0->ai, void), 2, &frame, g_AttackCraftGuns[s0->kind].spreadB, res, g_AttackCraftGuns[s0->kind].speed.f.speedB, dist);
         sndAddEmitter(0, s0, s0->vel, 14.0f, 0.1f, 0, 0x1C, 0x78, 0x28);
     }
     return 0;
 }
 
-s32 AttackCraft_AimGun_C(AttackCraftGunObj *arg0) {
-    AttackCraftGunVars *s1 = F5_PTR_GET(arg0->data, AttackCraftGunVars);
-    GunFrameBuf sp28;
-    GunFrameBuf sp58;
-    f32 sp88;
-    f32 sp8C;
+s32 AttackCraft_AimGun_C(AttackCraftGunObj *obj) {
+    AttackCraftGunVars *s1 = F5_PTR_GET(obj->data, AttackCraftGunVars);
+    GunFrameBuf frame0;
+    GunFrameBuf frame1;
+    f32 dist0;
+    f32 dist1;
     f32 f;
     s32 res1;
     s32 res2;
 
-    hob_inst_get_hardpoint(F5_PTR_GET(s1->inst, void), "a", 0, &sp28, 0, 0);
-    hob_inst_get_hardpoint(F5_PTR_GET(s1->inst, void), "b", 0, &sp58, 0, 0);
+    hob_inst_get_hardpoint(F5_PTR_GET(s1->inst, void), "a", 0, &frame0, 0, 0);
+    hob_inst_get_hardpoint(F5_PTR_GET(s1->inst, void), "b", 0, &frame1, 0, 0);
     f = F5_PTR(AttackCraftAimActor, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(s1->actor, AttackCraftAimActor)))->aimTurn;
     if (f != 0.0f) {
-        ai_turn_toward_lead_target(F5_PTR_GET(s1->ai, void), &sp28, g_AttackCraftGuns[s1->kind].speed.f.speedA, f);
-        ai_turn_toward_lead_target(F5_PTR_GET(s1->ai, void), &sp58, g_AttackCraftGuns[s1->kind].speed.f.speedB, f);
+        ai_turn_toward_lead_target(F5_PTR_GET(s1->ai, void), &frame0, g_AttackCraftGuns[s1->kind].speed.f.speedA, f);
+        ai_turn_toward_lead_target(F5_PTR_GET(s1->ai, void), &frame1, g_AttackCraftGuns[s1->kind].speed.f.speedB, f);
     }
-    res1 = ai_check_line_of_fire(F5_PTR_GET(s1->ai, void), &sp28, NULL, &sp88);
+    res1 = ai_check_line_of_fire(F5_PTR_GET(s1->ai, void), &frame0, NULL, &dist0);
     if (res1 == 1) {
-        res2 = ai_check_line_of_fire(F5_PTR_GET(s1->ai, void), &sp58, NULL, &sp8C);
+        res2 = ai_check_line_of_fire(F5_PTR_GET(s1->ai, void), &frame1, NULL, &dist1);
         if (res2 == 1) {
             s1->flash0 = 0.0f;
             s1->flash1 = 0.0f;
-            ai_fire_projectile(F5_PTR_GET(s1->ai, void), 2, &sp28, g_AttackCraftGuns[s1->kind].spreadA, res2, g_AttackCraftGuns[s1->kind].speed.f.speedA, sp88);
-            ai_fire_projectile(F5_PTR_GET(s1->ai, void), 2, &sp58, g_AttackCraftGuns[s1->kind].spreadB, 0, g_AttackCraftGuns[s1->kind].speed.f.speedB, sp8C);
+            ai_fire_projectile(F5_PTR_GET(s1->ai, void), 2, &frame0, g_AttackCraftGuns[s1->kind].spreadA, res2, g_AttackCraftGuns[s1->kind].speed.f.speedA, dist0);
+            ai_fire_projectile(F5_PTR_GET(s1->ai, void), 2, &frame1, g_AttackCraftGuns[s1->kind].spreadB, 0, g_AttackCraftGuns[s1->kind].speed.f.speedB, dist1);
             sndAddEmitter(0, s1, s1->vel, 14.0f, 0.1f, 0, 0x1C, 110, 40);
         }
     }
     return 0;
 }
 
-void AttackCraft_UpdateFollowLeader(AttackCraftFollowVars *arg0, f32 arg1) {
+void AttackCraft_UpdateFollowLeader(AttackCraftFollowVars *acraft, f32 dt) {
     AttackCraftBody saved;
     Mat34 mat;
     s32 i;
     u8 res;
 
     for (i = 0; i < 2; i++) {
-        if (ai_has_valid_target(F5_PTR_GET(arg0->ai, void)) == 1) {
-            saved = arg0->tf;
-            sincos_rotate_buffer_apply(&mat, arg0->pitch[i] + g_AttackCraftAim[arg0->kind].baseAngle[i]);
-            rot_matrix_angle_neg_call(&mat, arg0->yaw[i]);
-            hal_MtxTransformPoint(&mat, &saved.dir, &arg0->tf.dir);
-            hal_MtxTransformPoint(&mat, &saved.up, &arg0->tf.up);
-            switch (arg0->kind) {
+        if (ai_has_valid_target(F5_PTR_GET(acraft->ai, void)) == 1) {
+            saved = acraft->tf;
+            sincos_rotate_buffer_apply(&mat, acraft->pitch[i] + g_AttackCraftAim[acraft->kind].baseAngle[i]);
+            rot_matrix_angle_neg_call(&mat, acraft->yaw[i]);
+            hal_MtxTransformPoint(&mat, &saved.dir, &acraft->tf.dir);
+            hal_MtxTransformPoint(&mat, &saved.up, &acraft->tf.up);
+            switch (acraft->kind) {
             case ATTACKCRAFT_ASSAULT_BOAT:
             case ATTACKCRAFT_WAVESKIMMER:
-                res = ai_is_target_in_alt_cone(F5_PTR_GET(arg0->ai, void));
+                res = ai_is_target_in_alt_cone(F5_PTR_GET(acraft->ai, void));
                 break;
             default:
-                arg0->tf = saved;
+                acraft->tf = saved;
                 continue;
             }
             if (res == 1) {
                 switch (i) {
                 case ATTACKCRAFT_TURRET_FRONT:
-                    ai_update_weapon(F5_PTR_GET(arg0->ai, void), arg1, 0.0f, 0);
+                    ai_update_weapon(F5_PTR_GET(acraft->ai, void), dt, 0.0f, 0);
                     break;
                 case ATTACKCRAFT_TURRET_REAR:
-                    ai_update_weapon(F5_PTR_GET(arg0->ai, void), arg1, 0.0f, 1);
+                    ai_update_weapon(F5_PTR_GET(acraft->ai, void), dt, 0.0f, 1);
                     break;
                 }
             }
-            arg0->tf = saved;
+            acraft->tf = saved;
         }
     }
 }
@@ -617,7 +617,7 @@ static inline f32 SignedAnglePitch(Vec3 *v1, Vec3 *v2) {
     return angle;
 }
 
-void AttackCraft_UpdateMove(Obj *arg0, f32 arg1) {
+void AttackCraft_UpdateMove(Obj *acraft, f32 dt) {
     s32 i;
     Mat34 m0;
     Mat34 m1;
@@ -629,31 +629,31 @@ void AttackCraft_UpdateMove(Obj *arg0, f32 arg1) {
     for (i = 0; i < 2; i++) {
         u8 hasTarget;
 
-        pose_to_mtx34_scaled(&m0, arg0, 1.0f);
+        pose_to_mtx34_scaled(&m0, acraft, 1.0f);
         hal_MtxInverse(&m1, &m0);
-        if (arg0->kind != 0) {
+        if (acraft->kind != 0) {
             hasTarget = 0;
-            if (ai_has_valid_target(F5_PTR_GET(arg0->ai, void)) == 1) {
-                hasTarget = (ai_is_target_in_cone(F5_PTR_GET(arg0->ai, void)) == 1);
+            if (ai_has_valid_target(F5_PTR_GET(acraft->ai, void)) == 1) {
+                hasTarget = (ai_is_target_in_cone(F5_PTR_GET(acraft->ai, void)) == 1);
             }
         } else {
             switch (i) {
                 case ATTACKCRAFT_TURRET_FRONT:
                     hasTarget = 0;
-                    if (ai_has_valid_target(F5_PTR_GET(arg0->ai, void)) == 1) {
-                        hasTarget = (ai_is_target_in_cone(F5_PTR_GET(arg0->ai, void)) == 1);
+                    if (ai_has_valid_target(F5_PTR_GET(acraft->ai, void)) == 1) {
+                        hasTarget = (ai_is_target_in_cone(F5_PTR_GET(acraft->ai, void)) == 1);
                     }
                     break;
                 case ATTACKCRAFT_TURRET_REAR:
                     hasTarget = 0;
-                    dir = arg0->fwd;
-                    arg0->fwd.x = -arg0->fwd.x;
-                    arg0->fwd.y = -arg0->fwd.y;
-                    arg0->fwd.z = -arg0->fwd.z;
-                    if (ai_has_valid_target(F5_PTR_GET(arg0->ai, void)) == 1) {
-                        hasTarget = (ai_is_target_in_cone(F5_PTR_GET(arg0->ai, void)) == 1);
+                    dir = acraft->fwd;
+                    acraft->fwd.x = -acraft->fwd.x;
+                    acraft->fwd.y = -acraft->fwd.y;
+                    acraft->fwd.z = -acraft->fwd.z;
+                    if (ai_has_valid_target(F5_PTR_GET(acraft->ai, void)) == 1) {
+                        hasTarget = (ai_is_target_in_cone(F5_PTR_GET(acraft->ai, void)) == 1);
                     }
-                    arg0->fwd = dir;
+                    acraft->fwd = dir;
                     break;
                 default:
                     continue;
@@ -662,14 +662,14 @@ void AttackCraft_UpdateMove(Obj *arg0, f32 arg1) {
         if (hasTarget == 1) {
             f32 angle;
 
-            ai_predict_target_pos(arg0, ai_get_target_pose(F5_PTR_GET(arg0->ai, void), &tgtFrame), g_AttackCraftGuns[arg0->kind].speed.leadSpeed[i], &leadPos);
+            ai_predict_target_pos(acraft, ai_get_target_pose(F5_PTR_GET(acraft->ai, void), &tgtFrame), g_AttackCraftGuns[acraft->kind].speed.leadSpeed[i], &leadPos);
             hal_MtxTransformPoint(&m1, &leadPos, &cur);
-            cur.x += g_AttackCraftAim[arg0->kind].aimOfs[i].x * arg0->scale;
-            cur.y += g_AttackCraftAim[arg0->kind].aimOfs[i].y * arg0->scale;
-            cur.z += g_AttackCraftAim[arg0->kind].aimOfs[i].z * arg0->scale;
+            cur.x += g_AttackCraftAim[acraft->kind].aimOfs[i].x * acraft->scale;
+            cur.y += g_AttackCraftAim[acraft->kind].aimOfs[i].y * acraft->scale;
+            cur.z += g_AttackCraftAim[acraft->kind].aimOfs[i].z * acraft->scale;
             hal_VecNormalizeTo(&dir, &cur);
-            sincos_rotate_buffer_apply(&m0, arg0->pitch[i] + g_AttackCraftAim[arg0->kind].baseAngle[i]);
-            rot_matrix_angle_neg_call(&m0, arg0->yaw[i]);
+            sincos_rotate_buffer_apply(&m0, acraft->pitch[i] + g_AttackCraftAim[acraft->kind].baseAngle[i]);
+            rot_matrix_angle_neg_call(&m0, acraft->yaw[i]);
             hal_MtxTransformPoint(&m0, &g_attackcraft_forward, &cur);
             angle = math_acos_via_asin_complement(three_component_dot_product(&cur, &dir)) * 57.29578f;
             if (angle > 0.001f) {
@@ -686,7 +686,7 @@ void AttackCraft_UpdateMove(Obj *arg0, f32 arg1) {
                 f32 yaw;
                 f32 pitch;
 
-                maxTurn = arg0->trackingSpeed * (arg1 * 30.0f);
+                maxTurn = acraft->trackingSpeed * (dt * 30.0f);
                 if (maxTurn < angle) {
                     angle = maxTurn;
                 }
@@ -698,40 +698,40 @@ void AttackCraft_UpdateMove(Obj *arg0, f32 arg1) {
                 axis.v.x = dir.x;
                 axis.v.z = dir.z;
                 yaw = SignedAngleXZ(&g_attackcraft_forward, &axis.v);
-                rot_matrix_angle_fill_b(&m0, -yaw + g_AttackCraftAim[arg0->kind].baseAngle[i]);
+                rot_matrix_angle_fill_b(&m0, -yaw + g_AttackCraftAim[acraft->kind].baseAngle[i]);
                 hal_MtxTransformPoint(&m0, &dir, &axis.v);
                 axis.raw.ix = 0;
-                arg0->yaw[i] = yaw + g_AttackCraftAim[arg0->kind].baseAngle[i];
+                acraft->yaw[i] = yaw + g_AttackCraftAim[acraft->kind].baseAngle[i];
                 pitch = SignedAnglePitch(&g_attackcraft_forward, &axis.v);
-                arg0->pitch[i] = pitch + g_AttackCraftAim[arg0->kind].baseAngle[i];
-                if (g_AttackCraftAim[arg0->kind].baseAngle[i] == 0.0f) {
-                    if (arg0->yaw[i] > g_AttackCraftAim[arg0->kind].yawMax[i]) {
-                        arg0->yaw[i] = g_AttackCraftAim[arg0->kind].yawMax[i];
-                    } else if (arg0->yaw[i] < g_AttackCraftAim[arg0->kind].yawMin[i]) {
-                        arg0->yaw[i] = g_AttackCraftAim[arg0->kind].yawMin[i];
+                acraft->pitch[i] = pitch + g_AttackCraftAim[acraft->kind].baseAngle[i];
+                if (g_AttackCraftAim[acraft->kind].baseAngle[i] == 0.0f) {
+                    if (acraft->yaw[i] > g_AttackCraftAim[acraft->kind].yawMax[i]) {
+                        acraft->yaw[i] = g_AttackCraftAim[acraft->kind].yawMax[i];
+                    } else if (acraft->yaw[i] < g_AttackCraftAim[acraft->kind].yawMin[i]) {
+                        acraft->yaw[i] = g_AttackCraftAim[acraft->kind].yawMin[i];
                     }
-                    if (arg0->pitch[i] > g_AttackCraftAim[arg0->kind].pitchMax[i]) {
-                        arg0->pitch[i] = g_AttackCraftAim[arg0->kind].pitchMax[i];
-                    } else if (arg0->pitch[i] < g_AttackCraftAim[arg0->kind].pitchMin[i]) {
-                        arg0->pitch[i] = g_AttackCraftAim[arg0->kind].pitchMin[i];
+                    if (acraft->pitch[i] > g_AttackCraftAim[acraft->kind].pitchMax[i]) {
+                        acraft->pitch[i] = g_AttackCraftAim[acraft->kind].pitchMax[i];
+                    } else if (acraft->pitch[i] < g_AttackCraftAim[acraft->kind].pitchMin[i]) {
+                        acraft->pitch[i] = g_AttackCraftAim[acraft->kind].pitchMin[i];
                     }
                 } else {
-                    if (arg0->yaw[i] > 180.0f) {
-                        if (360.0f - arg0->yaw[i] > g_AttackCraftAim[arg0->kind].yawMax[i]) {
-                            arg0->yaw[i] = 360.0f - g_AttackCraftAim[arg0->kind].yawMax[i];
+                    if (acraft->yaw[i] > 180.0f) {
+                        if (360.0f - acraft->yaw[i] > g_AttackCraftAim[acraft->kind].yawMax[i]) {
+                            acraft->yaw[i] = 360.0f - g_AttackCraftAim[acraft->kind].yawMax[i];
                         }
                     } else {
-                        if (arg0->yaw[i] > g_AttackCraftAim[arg0->kind].yawMax[i]) {
-                            arg0->yaw[i] = g_AttackCraftAim[arg0->kind].yawMax[i];
+                        if (acraft->yaw[i] > g_AttackCraftAim[acraft->kind].yawMax[i]) {
+                            acraft->yaw[i] = g_AttackCraftAim[acraft->kind].yawMax[i];
                         }
                     }
-                    if (arg0->pitch[i] > 180.0f) {
-                        if (360.0f - arg0->pitch[i] > g_AttackCraftAim[arg0->kind].pitchMax[i]) {
-                            arg0->pitch[i] = 360.0f - g_AttackCraftAim[arg0->kind].pitchMax[i];
+                    if (acraft->pitch[i] > 180.0f) {
+                        if (360.0f - acraft->pitch[i] > g_AttackCraftAim[acraft->kind].pitchMax[i]) {
+                            acraft->pitch[i] = 360.0f - g_AttackCraftAim[acraft->kind].pitchMax[i];
                         }
                     } else {
-                        if (-arg0->pitch[i] < g_AttackCraftAim[arg0->kind].pitchMin[i]) {
-                            arg0->pitch[i] = -g_AttackCraftAim[arg0->kind].pitchMin[i];
+                        if (-acraft->pitch[i] < g_AttackCraftAim[acraft->kind].pitchMin[i]) {
+                            acraft->pitch[i] = -g_AttackCraftAim[acraft->kind].pitchMin[i];
                         }
                     }
                 }
@@ -742,8 +742,8 @@ void AttackCraft_UpdateMove(Obj *arg0, f32 arg1) {
             Vec3 cur2;
             f32 angle;
 
-            sincos_rotate_buffer_apply(&m2, arg0->pitch[i]);
-            rot_matrix_angle_neg_call(&m2, arg0->yaw[i]);
+            sincos_rotate_buffer_apply(&m2, acraft->pitch[i]);
+            rot_matrix_angle_neg_call(&m2, acraft->yaw[i]);
             hal_MtxTransformPoint(&m2, &g_attackcraft_forward, &cur2);
             angle = math_acos_via_asin_complement(three_component_dot_product(&g_attackcraft_forward, &cur2)) * 57.29578f;
             if (angle > 0.001f) {
@@ -759,7 +759,7 @@ void AttackCraft_UpdateMove(Obj *arg0, f32 arg1) {
                 Quat q;
                 f32 yaw;
 
-                maxTurn = arg0->trackingSpeed * (arg1 * 30.0f);
+                maxTurn = acraft->trackingSpeed * (dt * 30.0f);
                 if (maxTurn < angle) {
                     angle = maxTurn;
                 }
@@ -776,8 +776,8 @@ void AttackCraft_UpdateMove(Obj *arg0, f32 arg1) {
                 rot_matrix_angle_fill_b(&m2, -yaw);
                 hal_MtxTransformPoint(&m2, &dir2, &axis.v);
                 axis.raw.ix = 0;
-                arg0->yaw[i] = yaw;
-                arg0->pitch[i] = SignedAnglePitch(&g_attackcraft_forward, &axis.v);
+                acraft->yaw[i] = yaw;
+                acraft->pitch[i] = SignedAnglePitch(&g_attackcraft_forward, &axis.v);
             }
         }
     }
@@ -806,41 +806,41 @@ static inline void model_node_post_xform(f32 *m, ModelNodeRest *a) {
     }
 }
 
-void AttackCraft_UpdateDrawFrames(AttackCraftDrawVars *arg0, f32 arg1) {
+void AttackCraft_UpdateDrawFrames(AttackCraftDrawVars *acraft, f32 dt) {
     s32 i;
 
-    pose_to_mtx34_scaled(F5_PTR_GET(arg0->model, u8) + 0x28, arg0, arg0->scale);
-    if (ai_get_hp(F5_PTR_GET(arg0->ai, void)) > 0) {
+    pose_to_mtx34_scaled(F5_PTR_GET(acraft->model, u8) + 0x28, acraft, acraft->scale);
+    if (ai_get_hp(F5_PTR_GET(acraft->ai, void)) > 0) {
         for (i = 0; i < 2; i++) {
-            if (F5_PTR_GET(arg0->partA[i], ModelNodeMtx) != NULL) {
-                f32 *m = F5_PTR_GET(arg0->partA[i], ModelNodeMtx)->mat;
-                ModelNodeRest *a = F5_PTR_GET(arg0->animA[i], ModelNodeRest);
+            if (F5_PTR_GET(acraft->partA[i], ModelNodeMtx) != NULL) {
+                f32 *m = F5_PTR_GET(acraft->partA[i], ModelNodeMtx)->mat;
+                ModelNodeRest *a = F5_PTR_GET(acraft->animA[i], ModelNodeRest);
                 model_node_pre_xform(m, a);
-                rot_matrix_angle_neg_call(m, arg0->yaw[i]);
+                rot_matrix_angle_neg_call(m, acraft->yaw[i]);
                 model_node_post_xform(m, a);
             }
-            if (F5_PTR_GET(arg0->partB[i], ModelNodeMtx) != NULL) {
-                f32 *m = F5_PTR_GET(arg0->partB[i], ModelNodeMtx)->mat;
-                ModelNodeRest *a = F5_PTR_GET(arg0->animB[i], ModelNodeRest);
+            if (F5_PTR_GET(acraft->partB[i], ModelNodeMtx) != NULL) {
+                f32 *m = F5_PTR_GET(acraft->partB[i], ModelNodeMtx)->mat;
+                ModelNodeRest *a = F5_PTR_GET(acraft->animB[i], ModelNodeRest);
                 model_node_pre_xform(m, a);
-                if (F5_PTR_GET(arg0->partC[i], ModelNodeMtx) == NULL) {
-                    vec3_add_inplace(m, 0.0f, 0.0f, -arg0->recoil[i] * g_AttackCraftAim[arg0->kind].recoilScale[i]);
+                if (F5_PTR_GET(acraft->partC[i], ModelNodeMtx) == NULL) {
+                    vec3_add_inplace(m, 0.0f, 0.0f, -acraft->recoil[i] * g_AttackCraftAim[acraft->kind].recoilScale[i]);
                 }
-                sincos_rotate_buffer_scaled(m, arg0->pitch[i]);
+                sincos_rotate_buffer_scaled(m, acraft->pitch[i]);
                 model_node_post_xform(m, a);
             }
-            if (F5_PTR_GET(arg0->partC[i], ModelNodeMtx) != NULL) {
-                f32 *m = F5_PTR_GET(arg0->partC[i], ModelNodeMtx)->mat;
-                ModelNodeRest *a = F5_PTR_GET(arg0->animC[i], ModelNodeRest);
+            if (F5_PTR_GET(acraft->partC[i], ModelNodeMtx) != NULL) {
+                f32 *m = F5_PTR_GET(acraft->partC[i], ModelNodeMtx)->mat;
+                ModelNodeRest *a = F5_PTR_GET(acraft->animC[i], ModelNodeRest);
                 model_node_pre_xform(m, a);
-                vec3_add_inplace(m, 0.0f, 0.0f, -arg0->recoil[i] * g_AttackCraftAim[arg0->kind].recoilScale[i]);
+                vec3_add_inplace(m, 0.0f, 0.0f, -acraft->recoil[i] * g_AttackCraftAim[acraft->kind].recoilScale[i]);
                 model_node_post_xform(m, a);
             }
         }
     }
 }
 
-void AttackCraft_SpawnEffects(AttackCraftFxVars *arg0) {
+void AttackCraft_SpawnEffects(AttackCraftFxVars *acraft) {
     Vec3 p;
     Vec3 v;
     Vec3 center;
@@ -849,18 +849,18 @@ void AttackCraft_SpawnEffects(AttackCraftFxVars *arg0) {
     s32 count;
     f32 s;
 
-    switch (arg0->kind) {
+    switch (acraft->kind) {
     case ATTACKCRAFT_ASSAULT_BOAT:
-        coll_model_world_center_get(F5_PTR_GET(arg0->inst, void), &center);
-        s = arg0->scale * 13.333f;
-        ion_spark_spawn(&center, arg0->radius * 2.5f);
-        Shockwave_Spawn(arg0);
-        switch (arg0->kind) {
+        coll_model_world_center_get(F5_PTR_GET(acraft->inst, void), &center);
+        s = acraft->scale * 13.333f;
+        ion_spark_spawn(&center, acraft->radius * 2.5f);
+        Shockwave_Spawn(acraft);
+        switch (acraft->kind) {
         case ATTACKCRAFT_ASSAULT_BOAT:
-            sndAddEmitter(0, arg0, &arg0->vel, 24.0f, 0.5f, 0, 0x20, 0x7D, 0x50);
+            sndAddEmitter(0, acraft, &acraft->vel, 24.0f, 0.5f, 0, 0x20, 0x7D, 0x50);
             break;
         case ATTACKCRAFT_WAVESKIMMER:
-            sndAddEmitter(0, arg0, &arg0->vel, 24.0f, 0.7f, 0, 0x20, 0x7D, 0x50);
+            sndAddEmitter(0, acraft, &acraft->vel, 24.0f, 0.7f, 0, 0x20, 0x7D, 0x50);
             break;
         }
         count = ((s16)Rand_Next()) % 3 + 4;
@@ -868,7 +868,7 @@ void AttackCraft_SpawnEffects(AttackCraftFxVars *arg0) {
             f32 a;
             f32 c;
             f32 d;
-            random_cone_dir(&p, &v, arg0->radius * 0.5f, 60, 0, 0);
+            random_cone_dir(&p, &v, acraft->radius * 0.5f, 60, 0, 0);
             p.x += center.x;
             p.y += center.y;
             p.z += center.z;
@@ -878,19 +878,19 @@ void AttackCraft_SpawnEffects(AttackCraftFxVars *arg0) {
             d = fabs(((f32)(Rand_Next() & 0x7F) - 64.0f) / 320.0f) + 0.20000000298023224;
             Sfx_SpawnDebris(&p, &v, a, c, d);
         }
-        water_splash_spawn(arg0, s * 1.5f, s * 2.5f, s * 3.0f, s * 6.0f, 1.0f);
+        water_splash_spawn(acraft, s * 1.5f, s * 2.5f, s * 3.0f, s * 6.0f, 1.0f);
         break;
     case ATTACKCRAFT_WAVESKIMMER:
-        coll_model_world_center_get(F5_PTR_GET(arg0->inst, void), &center);
-        s = arg0->scale * 40.0f;
-        ion_spark_spawn(&center, arg0->radius * 2.5f);
-        Shockwave_Spawn(arg0);
-        switch (arg0->kind) {
+        coll_model_world_center_get(F5_PTR_GET(acraft->inst, void), &center);
+        s = acraft->scale * 40.0f;
+        ion_spark_spawn(&center, acraft->radius * 2.5f);
+        Shockwave_Spawn(acraft);
+        switch (acraft->kind) {
         case ATTACKCRAFT_ASSAULT_BOAT:
-            sndAddEmitter(0, arg0, &arg0->vel, 24.0f, 0.5f, 0, 0x20, 0x7D, 0x50);
+            sndAddEmitter(0, acraft, &acraft->vel, 24.0f, 0.5f, 0, 0x20, 0x7D, 0x50);
             break;
         case ATTACKCRAFT_WAVESKIMMER:
-            sndAddEmitter(0, arg0, &arg0->vel, 24.0f, 0.7f, 0, 0x20, 0x7D, 0x50);
+            sndAddEmitter(0, acraft, &acraft->vel, 24.0f, 0.7f, 0, 0x20, 0x7D, 0x50);
             break;
         }
         shockwave_spawn(0x8002, &center, 0, NULL, s * 0.75f, s * 1.2f, 1.0f, 0.6f);
@@ -900,7 +900,7 @@ void AttackCraft_SpawnEffects(AttackCraftFxVars *arg0) {
             f32 a;
             f32 c;
             f32 d;
-            random_cone_dir(&p, &v, arg0->radius * 0.5f, 60, 0, 0);
+            random_cone_dir(&p, &v, acraft->radius * 0.5f, 60, 0, 0);
             p.x += center.x;
             p.y += center.y;
             p.z += center.z;
@@ -910,7 +910,7 @@ void AttackCraft_SpawnEffects(AttackCraftFxVars *arg0) {
             d = fabs(((f32)(Rand_Next() & 0x7F) - 64.0f) / 320.0f) + 0.20000000298023224;
             Sfx_SpawnDebris(&p, &v, a, c, d);
         }
-        water_splash_spawn(arg0, s * 4.0f, s * 6.0f, s * 5.0f, s * 10.0f, 2.0f);
+        water_splash_spawn(acraft, s * 4.0f, s * 6.0f, s * 5.0f, s * 10.0f, 2.0f);
         break;
     }
 }

@@ -372,11 +372,11 @@ void Bridge_UpdateModels(f32 dt);
 void Bridge_UpdateIcons(void);
 void Bridge_LoadCraftIcons(void *pool);
 void Bridge_ShowCraftInfo(void *pool, u8 level);
-void Bridge_SetBriefingText(u8 arg0, s32 unused1);
-void Bridge_UpdateBriefing(f32 arg0);
+void Bridge_SetBriefingText(u8 level, s32 unused1);
+void Bridge_UpdateBriefing(f32 dt);
 void Bridge_InitFonts(s32 unused0);
 void Bridge_SetHighlight(u8 index, u8 slot, f32 alpha);
-void Bridge_UpdateSpeech(f32 arg0);
+void Bridge_UpdateSpeech(f32 dt);
 void Bridge_FadeMusic(void);
 
 extern void hal_MtxIdentity(HalMatrix *);
@@ -397,17 +397,17 @@ extern char *string_table_get(s32);
 extern void ui_layer_list_insert_sorted(void *, void *, u8);
 extern void vec3_add_inplace(void *, f32, f32, f32);
 
-void Bridge_Init(u8 arg0, u32 arg1, u32 arg2) {
+void Bridge_Init(u8 player, u32 level_mask, u32 unlock_mask) {
     char buf[40];
     u32 i;
 
-    g_BridgeUnlockMask = arg2;
-    if (!(arg1 & arg2)) {
-        arg1 = 1;
+    g_BridgeUnlockMask = unlock_mask;
+    if (!(level_mask & unlock_mask)) {
+        level_mask = 1;
     }
     g_BridgeCurrLevel = 0xFF;
     for (i = 0; i < 19; i++) {
-        if (arg1 & (1 << i)) {
+        if (level_mask & (1 << i)) {
             g_BridgePrevSel = g_BridgeShown = g_BridgeCurrLevel = i;
             break;
         }
@@ -431,7 +431,7 @@ void Bridge_Init(u8 arg0, u32 arg1, u32 arg2) {
     sndVolume(0x7F, 0, 0xFE);
     g_BridgeSong = sndSeqPlay(3, 5, sound_get_song_data(5), 0);
     g_BridgeHumVoice = sndFXStart(0x2A, 0x3C, 0x40);
-    g_BridgePlayer = arg0;
+    g_BridgePlayer = player;
     g_RenderFrameCount = 0;
     g_BridgeClock = g_BridgePulse = 0.0f;
     F5_PTR_SET(g_BridgeView.lights, HalLight, g_BridgeLights);
@@ -1229,11 +1229,11 @@ void Bridge_ShowCraftInfo(void *pool, u8 level) {
     }
 }
 
-void Bridge_SetBriefingText(u8 arg0, s32 unused1) {
+void Bridge_SetBriefingText(u8 level, s32 unused1) {
     char buf[256];
     u8 i;
     s32 cnt = 0;
-    u32 mask = Level_GetCraftMaskBasic(arg0) & ~0x100;
+    u32 mask = Level_GetCraftMaskBasic(level) & ~0x100;
     u16 y;
 
     for (i = 0; i < 9; i++) {
@@ -1252,14 +1252,14 @@ void Bridge_SetBriefingText(u8 arg0, s32 unused1) {
     Font_SetLayerColour(2, 1, &g_BridgeTextColour);
 }
 
-void Bridge_UpdateBriefing(f32 arg0) {
-    u16 sp10[2] = { 0, 0xFFFF };
+void Bridge_UpdateBriefing(f32 dt) {
+    u16 speech_seq[2] = { 0, 0xFFFF };
 
-    switch (FontGlow_Update(F5_PTR_GET(g_BridgeGlowText, void), arg0)) {
+    switch (FontGlow_Update(F5_PTR_GET(g_BridgeGlowText, void), dt)) {
     case FONTGLOW_EV_START:
         if (F5_PTR_GET(g_BridgeSpeech, void) == NULL) {
-            sp10[0] = g_BridgeCurrLevel + 0x279;
-            F5_PTR_SET(g_BridgeSpeech, void, SpeechQueue_Create(sp10, 0.7f, 0x6E));
+            speech_seq[0] = g_BridgeCurrLevel + 0x279;
+            F5_PTR_SET(g_BridgeSpeech, void, SpeechQueue_Create(speech_seq, 0.7f, 0x6E));
             g_BridgeSpeechDone = 1;
             g_BridgeSpeechTimer = -10.0f;
         }
@@ -1281,10 +1281,10 @@ void Bridge_UpdateBriefing(f32 arg0) {
         break;
     }
     if (g_BridgePopup == 0) {
-        g_BridgeSpeechTimer -= arg0;
+        g_BridgeSpeechTimer -= dt;
         if ((g_BridgeSpeechTimer > -5.0f) && (g_BridgeSpeechTimer < 0.0f) && (g_BridgeSpeechDone == 0) && (F5_PTR_GET(g_BridgeSpeech, void) == NULL) && (g_BridgeStateA != 4)) {
-            sp10[0] = g_BridgeCurrLevel + 0x279;
-            F5_PTR_SET(g_BridgeSpeech, void, SpeechQueue_Create(sp10, 0.7f, 0x6E));
+            speech_seq[0] = g_BridgeCurrLevel + 0x279;
+            F5_PTR_SET(g_BridgeSpeech, void, SpeechQueue_Create(speech_seq, 0.7f, 0x6E));
             g_BridgeSpeechDone = 1;
             g_BridgeSpeechTimer = -10.0f;
         }
@@ -1359,8 +1359,8 @@ void Bridge_Shutdown(void) {
     speech_shutdown();
 }
 
-void Bridge_UpdateSpeech(f32 arg0) {
-    if ((F5_PTR_GET(g_BridgeSpeech, void) != NULL) && ((SpeechQueue_Update(F5_PTR_GET(g_BridgeSpeech, void), arg0) & 0xFF) == 1)) {
+void Bridge_UpdateSpeech(f32 dt) {
+    if ((F5_PTR_GET(g_BridgeSpeech, void) != NULL) && ((SpeechQueue_Update(F5_PTR_GET(g_BridgeSpeech, void), dt) & 0xFF) == 1)) {
         F5_PTR_SET(g_BridgeSpeech, void, NULL);
     }
 }

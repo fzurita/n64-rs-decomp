@@ -41,7 +41,7 @@ void Mission_Bonus3_OnProbeWaveCue(void);
 void Mission_Bonus3_OnWalkersAdvancingCue(void);
 
 s32 Mission_Bonus3_Update(void) {
-    s32 temp_v0;
+    s32 failFlag;
 
     if ((Script_GetActorHealth(&k_bonus3_actor_reb_generator) < 0x41) && (g_bonus3_fail_triggered == 0)) {
         Script_FailMission();
@@ -51,10 +51,10 @@ s32 Mission_Bonus3_Update(void) {
         Script_SayDelayed(6, 0.0f);
         Script_AddDeferredCall(&Mission_Bonus3_Damagerebgenerator_e5c3b, 5.0f);
     }
-    temp_v0 = Script_GetFlag(7);
-    if ((temp_v0 == 1) && (g_bonus3_fail_triggered == 0)) {
+    failFlag = Script_GetFlag(7);
+    if ((failFlag == 1) && (g_bonus3_fail_triggered == 0)) {
         Script_FailMission();
-        g_bonus3_fail_triggered = temp_v0;
+        g_bonus3_fail_triggered = failFlag;
         Script_PlayCutscene(&k_bonus3_cut_camera_fail);
         Script_SayDelayed(0x11, 0.0f);
         Script_SayDelayed(6, 0.0f);

@@ -35,7 +35,7 @@ void inpSetMidiPortState(u8 midi, u8 midiSet, u8 state);
 
 s32 sndInit(s32 frq, u8 voiceNum, u8 maxMusic, u8 maxSFX, u16 flags, s32 hwArg) {
     s32 ret;
-    s32 tmp;
+    s32 sampleRate;
 
     g_musyx_snd_active = 0;
     if (voiceNum < 0x21U) {
@@ -47,12 +47,12 @@ s32 sndInit(s32 frq, u8 voiceNum, u8 maxMusic, u8 maxSFX, u16 flags, s32 hwArg) 
     msx_synthInfo_maxSFX = maxSFX;
     ret = hwInit(&frq, msx_synthInfo_voiceNum, flags, hwArg);
     if (ret == 0) {
-        tmp = frq;
+        sampleRate = frq;
         dataInitStack();
         dataInit();
         seqInit();
         synthIdleWaitActive = 0;
-        synthInit(tmp);
+        synthInit(sampleRate);
         hwStreamClearVoices();
         s3dInit();
         g_musyx_snd_active = 1;
@@ -70,7 +70,7 @@ void snd_exit_if_active(void) {
 
 s32 snd_init_ai_freq_variant(s32 frq, u8 voiceNum, u8 maxMusic, u8 maxSFX, u16 flags, s32 hwArg) {
     s32 ret;
-    s32 tmp;
+    s32 sampleRate;
 
     g_musyx_snd_active = 0;
     if (voiceNum < 0x21U) {
@@ -82,12 +82,12 @@ s32 snd_init_ai_freq_variant(s32 frq, u8 voiceNum, u8 maxMusic, u8 maxSFX, u16 f
     msx_synthInfo_maxSFX = maxSFX;
     ret = hwInitEx(&frq, msx_synthInfo_voiceNum, flags, hwArg);
     if (ret == 0) {
-        tmp = frq;
+        sampleRate = frq;
         dataInitStack();
         dataInit();
         seqInit();
         synthIdleWaitActive = 0;
-        synthInit(tmp);
+        synthInit(sampleRate);
         hwStreamClearVoices();
         s3dInit();
         g_musyx_snd_active = 1;
@@ -275,9 +275,9 @@ u16 inpGetMidiCtrl(u8 ctrl, u8 channel, u8 set) {
 u16 _GetInputValue(SYNTH_VOICE *svoice, CTRL_DEST *inp) {
     u32 i;
     u32 value;
-    s32 vtmp;
+    s32 combined;
     u8 ctrl;
-    s32 tmp;
+    s32 srcVal;
     CTRL_SOURCE *src;
 
     i = 0;
@@ -288,49 +288,49 @@ u16 _GetInputValue(SYNTH_VOICE *svoice, CTRL_DEST *inp) {
             if (ctrl == 0x80 || ctrl == 1 || ctrl == 10 || ctrl == 0xA0 || ctrl == 0xA1 || ctrl == 0x83 || ctrl == 0x84) {
                 switch (ctrl) {
                 case MIDI_INT_CTRL_LFO1:
-                    tmp = svoice->lfo[0].value << 1;
+                    srcVal = svoice->lfo[0].value << 1;
                     break;
                 case MIDI_INT_CTRL_LFO2:
-                    tmp = svoice->lfo[1].value << 1;
+                    srcVal = svoice->lfo[1].value << 1;
                     break;
                 default:
-                    tmp = inpGetMidiCtrl(ctrl, svoice->midi, svoice->midiSet) - 0x2000;
+                    srcVal = inpGetMidiCtrl(ctrl, svoice->midi, svoice->midiSet) - 0x2000;
                     break;
                 }
-                tmp = (tmp * src->scale) >> 8;
-                tmp = tmp < -0x2000 ? (tmp = -0x2000) : tmp > 0x1FFF ? 0x1FFF : tmp;
+                srcVal = (srcVal * src->scale) >> 8;
+                srcVal = srcVal < -0x2000 ? (srcVal = -0x2000) : srcVal > 0x1FFF ? 0x1FFF : srcVal;
                 switch (src->combine) {
                 case CTRL_COMBINE_SET:
-                    vtmp = tmp;
+                    combined = srcVal;
                     break;
                 case CTRL_COMBINE_ADD:
                     {
-                        s32 d = tmp - 0x2000;
-                        vtmp = value + d;
+                        s32 d = srcVal - 0x2000;
+                        combined = value + d;
                     }
-                    vtmp = vtmp < -0x2000 ? -0x2000 : vtmp > 0x1FFF ? 0x1FFF : vtmp;
+                    combined = combined < -0x2000 ? -0x2000 : combined > 0x1FFF ? 0x1FFF : combined;
                     break;
                 case CTRL_COMBINE_MUL:
-                    vtmp = (s32)((value - 0x2000) * tmp) >> 13;
-                    vtmp = vtmp < -0x2000 ? -0x2000 : vtmp > 0x1FFF ? 0x1FFF : vtmp;
+                    combined = (s32)((value - 0x2000) * srcVal) >> 13;
+                    combined = combined < -0x2000 ? -0x2000 : combined > 0x1FFF ? 0x1FFF : combined;
                     break;
                 }
-                value = vtmp + 0x2000;
+                value = combined + 0x2000;
             } else {
-                tmp = (inpGetMidiCtrl(ctrl, svoice->midi, svoice->midiSet) * src->scale) >> 8;
-                if (tmp > 0x3FFF) {
-                    tmp = 0x3FFF;
+                srcVal = (inpGetMidiCtrl(ctrl, svoice->midi, svoice->midiSet) * src->scale) >> 8;
+                if (srcVal > 0x3FFF) {
+                    srcVal = 0x3FFF;
                 }
                 switch (src->combine) {
                 case CTRL_COMBINE_SET:
-                    value = tmp;
+                    value = srcVal;
                     break;
                 case CTRL_COMBINE_ADD:
-                    value += tmp;
+                    value += srcVal;
                     value = value > 0x3FFF ? 0x3FFF : value;
                     break;
                 case CTRL_COMBINE_MUL:
-                    value = (value * tmp) >> 14;
+                    value = (value * srcVal) >> 14;
                     value = value > 0x3FFF ? 0x3FFF : value;
                     break;
                 }
@@ -680,33 +680,33 @@ u16 inpGetReverb(SYNTH_VOICE *svoice) {
     return _GetInputValue(svoice, &svoice->inpReverb);
 }
 
-s32 inpTranslateExCtrl(u8 arg0) {
-    s32 temp_v0;
-    u8 var_a0;
+s32 inpTranslateExCtrl(u8 ctrl) {
+    s32 ctrlVal;
+    u8 mappedCtrl;
 
-    var_a0 = arg0;
-    temp_v0 = var_a0;
-    switch (temp_v0) {
+    mappedCtrl = ctrl;
+    ctrlVal = mappedCtrl;
+    switch (ctrlVal) {
     case MIDI_EX_CTRL_PITCHBEND:
-        var_a0 = 0x80;
+        mappedCtrl = 0x80;
         break;
     case MIDI_EX_CTRL_AFTERTOUCH:
-        var_a0 = 0x82;
+        mappedCtrl = 0x82;
         break;
     case MIDI_EX_CTRL_LFO1:
-        var_a0 = 0xA0;
+        mappedCtrl = 0xA0;
         break;
     case MIDI_EX_CTRL_LFO2:
-        var_a0 = 0xA1;
+        mappedCtrl = 0xA1;
         break;
     case MIDI_EX_CTRL_SURROUND_PAN:
-        var_a0 = 0x83;
+        mappedCtrl = 0x83;
         break;
     case MIDI_EX_CTRL_DOPPLER:
-        var_a0 = 0x84;
+        mappedCtrl = 0x84;
         break;
     }
-    return var_a0;
+    return mappedCtrl;
 }
 
 #pragma pack(2)

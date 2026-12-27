@@ -45,24 +45,24 @@ static __inline__ void trooper_update_weapon(TrooperVars *obj, f32 t, f32 x, s32
 }
 extern u8 g_ExpansionPakPresent;
 
-void Trooper_UpdateFollowLeader(TrooperVars *arg0, f32 arg1) {
+void Trooper_UpdateFollowLeader(TrooperVars *trooper, f32 dt) {
     ObjBody saved;
     Mat34 mat;
 
-    if (ai_has_valid_target(F5_PTR_GET(arg0->ai, void)) == 1) {
-        saved = arg0->tf;
-        sincos_rotate_buffer_apply(&mat, arg0->pitch);
-        rot_matrix_angle_neg_call(&mat, arg0->yaw);
-        hal_MtxTransformPoint(&mat, &saved.dir, &arg0->tf.dir);
-        hal_MtxTransformPoint(&mat, &saved.up, &arg0->tf.up);
-        if (ai_is_target_in_alt_cone(F5_PTR_GET(arg0->ai, void)) == 1) {
+    if (ai_has_valid_target(F5_PTR_GET(trooper->ai, void)) == 1) {
+        saved = trooper->tf;
+        sincos_rotate_buffer_apply(&mat, trooper->pitch);
+        rot_matrix_angle_neg_call(&mat, trooper->yaw);
+        hal_MtxTransformPoint(&mat, &saved.dir, &trooper->tf.dir);
+        hal_MtxTransformPoint(&mat, &saved.up, &trooper->tf.up);
+        if (ai_is_target_in_alt_cone(F5_PTR_GET(trooper->ai, void)) == 1) {
             if (g_ExpansionPakPresent != 0) {
-                arg0->state = 3;
-            } else if (ai_has_valid_target(F5_PTR_GET(arg0->ai, void)) == 1 && ai_is_target_in_alt_cone(F5_PTR_GET(arg0->ai, void)) == 1) {
-                trooper_set_weapon_slot(arg0, 1.0f, 0.0f, 1.0f, 0.0f, (void *)&Trooper_GunCallback, 0, 10.0f, 15.0f, 0.0f);
-                trooper_update_weapon(arg0, arg1, 0.0f, 0);
+                trooper->state = 3;
+            } else if (ai_has_valid_target(F5_PTR_GET(trooper->ai, void)) == 1 && ai_is_target_in_alt_cone(F5_PTR_GET(trooper->ai, void)) == 1) {
+                trooper_set_weapon_slot(trooper, 1.0f, 0.0f, 1.0f, 0.0f, (void *)&Trooper_GunCallback, 0, 10.0f, 15.0f, 0.0f);
+                trooper_update_weapon(trooper, dt, 0.0f, 0);
             }
         }
-        arg0->tf = saved;
+        trooper->tf = saved;
     }
 }

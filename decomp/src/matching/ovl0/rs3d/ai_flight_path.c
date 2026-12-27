@@ -2390,8 +2390,8 @@ void AiMove_UpdateFollow(AiRec *ai, f32 dt) {
     ObjBody *f = Obj_GetFrame(ai->myId);
     ObjBody *target;
     s32 dir;
-    f32 tmp1;
-    f32 tmp2;
+    f32 limit;
+    f32 dist;
     f32 dodgeScale;
     f32 ground;
     f32 turnK;
@@ -2439,13 +2439,13 @@ do_dodge:
             c->escapeHold = s->range / c->speed;
         } else {
             c->escapeTime = c->escapeTime + dt;
-            tmp2 = (f32)s->grid_3_1 * (s->range / 255.0f);
+            dist = (f32)s->grid_3_1 * (s->range / 255.0f);
             if (dir == c->escapeDir) {
                 c->sameDirCount++;
                 c->escapeTimer = c->escapeTimer - dt;
                 if (c->escapeTimer <= 0.0f) {
                     c->escapeTimer = 0.2f;
-                    if (tmp2 > c->escapeClear) {
+                    if (dist > c->escapeClear) {
                         dodgeScale = c->skill * 0.4f;
                     } else {
                         dodgeScale = c->skill;
@@ -2458,7 +2458,7 @@ do_dodge:
                 }
             } else if (dir == c->lastDir) {
                 c->newDirCount++;
-                if (c->newDirCount >= 20 || tmp2 < 1.0f) {
+                if (c->newDirCount >= 20 || dist < 1.0f) {
                     goto do_dodge;
                 }
             } else {
@@ -2497,18 +2497,18 @@ do_dodge:
                 v3.x = f->pos.x - c->areaPos.x;
                 v3.y = f->pos.y - c->areaPos.y;
                 v3.z = f->pos.z - c->areaPos.z;
-                tmp2 = vec3_length(&v3);
+                dist = vec3_length(&v3);
                 if (c->returning == 1) {
-                    tmp1 = c->areaSize.x - 4.0f;
-                    if (tmp1 <= 0.0f) {
-                        tmp1 = 0.5f;
+                    limit = c->areaSize.x - 4.0f;
+                    if (limit <= 0.0f) {
+                        limit = 0.5f;
                     }
-                    if (tmp2 < tmp1) {
+                    if (dist < limit) {
                         c->returning = 0;
                     } else {
                         c->goal = c->areaCentre;
                     }
-                } else if (tmp2 >= c->areaSize.x) {
+                } else if (dist >= c->areaSize.x) {
                     c->returning = 1;
                     c->goal = c->areaCentre;
                 }
@@ -2560,13 +2560,13 @@ do_dodge:
         if (three_component_dot_product(&v1, &f->fwd) >= 0.0f) {
             u8 watched;
             turnK = 1.0f;
-            tmp1 = s->range + 0.1f;
+            limit = s->range + 0.1f;
             watched = (F5_PTR_GET(g_ViewCamera, Camera)->slot >= 4 || (F5_PTR_GET(g_ViewCamera, Camera)->flags & 0x10) != 0) ? 1 : 0;
             if (watched) {
-                if (tmp1 < 3.0f) {
-                    tmp1 = 3.0f;
+                if (limit < 3.0f) {
+                    limit = 3.0f;
                 }
-                if (c->targetDist <= tmp1) {
+                if (c->targetDist <= limit) {
                     c->chaseSpeed = vec3_length(&target->vel);
                     if (c->cruiseSpeed + 1.0f < c->chaseSpeed) {
                         c->chaseSpeed = c->cruiseSpeed + 1.0f;
@@ -2577,11 +2577,11 @@ do_dodge:
                     c->chaseSpeed = 0.0f;
                 }
             } else {
-                tmp2 = c->closeTimer > 0.0f ? 4.0f + c->skill : 3.0f;
-                if (tmp1 < tmp2) {
-                    tmp1 = tmp2;
+                dist = c->closeTimer > 0.0f ? 4.0f + c->skill : 3.0f;
+                if (limit < dist) {
+                    limit = dist;
                 }
-                if (c->targetDist <= tmp1) {
+                if (c->targetDist <= limit) {
                     c->chaseSpeed = vec3_length(&target->vel);
                     if (c->closeTimer > 0.0f) {
                         c->chaseSpeed = c->chaseSpeed - c->chaseSpeed / 0.075f;
@@ -2618,17 +2618,17 @@ do_dodge:
         }
     } else {
         if (c->chaseSpeed == 0.0f && c->escapeSpeed == 0.0f) {
-            tmp2 = 0.0f;
+            dist = 0.0f;
         } else if (c->chaseSpeed == 0.0f && c->escapeSpeed != 0.0f) {
-            tmp2 = c->escapeSpeed;
+            dist = c->escapeSpeed;
         } else if (c->chaseSpeed != 0.0f && c->escapeSpeed == 0.0f) {
-            tmp2 = c->chaseSpeed;
+            dist = c->chaseSpeed;
         } else {
-            tmp2 = c->escapeSpeed > c->chaseSpeed ? c->escapeSpeed : c->chaseSpeed;
+            dist = c->escapeSpeed > c->chaseSpeed ? c->escapeSpeed : c->chaseSpeed;
         }
-        if (tmp2 != 0.0f) {
-            c->speedGoal = tmp2;
-            if (tmp2 < 1.0f) {
+        if (dist != 0.0f) {
+            c->speedGoal = dist;
+            if (dist < 1.0f) {
                 c->speedGoal = 1.0f;
             }
             if (c->speedGoal > c->speed) {
@@ -2656,26 +2656,26 @@ do_dodge:
     v1.x = c->goal.x - f->pos.x;
     v1.y = c->goal.y - f->pos.y;
     v1.z = c->goal.z - f->pos.z;
-    tmp2 = vec3_length(&v1);
-    if (tmp2 != 0.0f) {
+    dist = vec3_length(&v1);
+    if (dist != 0.0f) {
         hal_VecNormalize(&v1);
-        tmp1 = math_acos_via_asin_complement(three_component_dot_product(&v1, &f->fwd)) * 57.29578f;
-        if (tmp1 != 0.0f) {
-            if (c->turnRate * turnK * dt < tmp1) {
-                tmp1 = c->turnRate * turnK * dt;
+        limit = math_acos_via_asin_complement(three_component_dot_product(&v1, &f->fwd)) * 57.29578f;
+        if (limit != 0.0f) {
+            if (c->turnRate * turnK * dt < limit) {
+                limit = c->turnRate * turnK * dt;
             }
             hal_VecCross(&v2, &f->fwd, &v1);
-            drive_trig_pair_step(&q, &v2, tmp1);
+            drive_trig_pair_step(&q, &v2, limit);
             quat_rotate_vector(&q, &f->fwd, &v2);
             f->fwd = v2;
             quat_rotate_vector(&q, &f->up, &v2);
             f->up = v2;
             pose_orthonormalize_clamp(f);
             c->straightTime = 0.0f;
-            c->lastGoalDist = tmp2;
+            c->lastGoalDist = dist;
         } else {
             c->straightTime = c->straightTime + dt;
-            if (tmp2 > c->lastGoalDist && c->straightTime > 0.5f) {
+            if (dist > c->lastGoalDist && c->straightTime > 0.5f) {
                 f32 r = (f32)(Rand_Next() & 0x7f) - 64.0f;
                 quat_from_unit_axis_angle(&q, &f->up, r / (64.0f / (c->turnRate * dt)));
                 quat_rotate_vector(&q, &f->fwd, &v2);
@@ -2684,7 +2684,7 @@ do_dodge:
                 f->up = v2;
                 pose_orthonormalize_clamp(f);
             }
-            c->lastGoalDist = tmp2;
+            c->lastGoalDist = dist;
         }
     }
 
@@ -2700,20 +2700,20 @@ do_dodge:
     v1.z = 0.0f;
     hal_VecCross(&v3, &f->up, &f->fwd);
     hal_VecCross(&v4, &v1, &f->fwd);
-    tmp2 = vec3_length(&v4);
-    if (tmp2 > 0.000001f) {
+    dist = vec3_length(&v4);
+    if (dist > 0.000001f) {
         f32 maxRoll;
-        v4.x = v4.x / tmp2;
-        v4.y = v4.y / tmp2;
-        v4.z = v4.z / tmp2;
+        v4.x = v4.x / dist;
+        v4.y = v4.y / dist;
+        v4.z = v4.z / dist;
         hal_VecCross(&v1, &f->fwd, &v4);
         hal_VecNormalize(&v1);
-        tmp1 = -math_scalar_util(three_component_dot_product(&v3, &v1)) * 57.29578f;
+        limit = -math_scalar_util(three_component_dot_product(&v3, &v1)) * 57.29578f;
         maxRoll = c->turnRate * dt;
-        if (fabs((f64)tmp1) > (f64)maxRoll) {
-            tmp1 = maxRoll * (tmp1 < 0.0f ? -1.0f : 1.0f);
+        if (fabs((f64)limit) > (f64)maxRoll) {
+            limit = maxRoll * (limit < 0.0f ? -1.0f : 1.0f);
         }
-        quat_from_unit_axis_angle(&q, &f->fwd, tmp1);
+        quat_from_unit_axis_angle(&q, &f->fwd, limit);
         quat_rotate_vector(&q, &f->up, &v4);
         f->up = v4;
     }
@@ -2728,12 +2728,12 @@ crash:
         GameObj *hit = Obj_Get(c->blockerId);
         void *inst = F5_PTR_GET(hit->inst, F5Ptr32);
         if (inst != NULL) {
-            tmp2 = 3.0f - F5_PTR_LOAD(inst, ModelDef)->radiusSq;
-            if (tmp2 > 0.0f) {
+            dist = 3.0f - F5_PTR_LOAD(inst, ModelDef)->radiusSq;
+            if (dist > 0.0f) {
                 hitMsg.sourceId = 0xFFFF;
                 hitMsg.shooterId = 0xFFFF;
                 hitMsg.type = 0;
-                hitMsg.damage = (u16)(u32)(66.666664f * tmp2);
+                hitMsg.damage = (u16)(u32)(66.666664f * dist);
                 F5_PTR_SET(hitMsg.pos, void, NULL);
                 actor_send_msg(c->blockerId, 5, &hitMsg);
             }

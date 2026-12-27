@@ -20,7 +20,7 @@ extern void Script_SayDelayed(s32, f32);
 extern void Script_QueueBoxSong(const char *, s32);
 extern void Script_PlayCutscene(const char *);
 extern void Script_PlayJingle(s32);
-void Mission_Chandrila_Song_Var50(f32 arg0);
+void Mission_Chandrila_Song_Var50(f32 dt);
 void Mission_Chandrila_OnTrainApproachCue(void);
 void Mission_Chandrila_OnBuildingLoss2Cue(void);
 void Mission_Chandrila_ScheduleCityCam1(void);
@@ -51,7 +51,7 @@ s32 Mission_Chandrila_Init(void) {
     return 0;
 }
 
-s32 Mission_Chandrila_Update(f32 arg0) {
+s32 Mission_Chandrila_Update(f32 dt) {
     if (Script_GetFlag(0x51) == 1) {
         Script_FailMission();
         Script_SayDelayed(0x5D, 0.0f);
@@ -75,7 +75,7 @@ s32 Mission_Chandrila_Update(f32 arg0) {
         Script_WinMission();
     }
     if (g_chandrila_train_music_enabled != 0) {
-        Mission_Chandrila_Song_Var50(arg0);
+        Mission_Chandrila_Song_Var50(dt);
     }
     return 0;
 }
@@ -86,7 +86,7 @@ static const char s_city_cam_02[] = "City_Cam_02";
 static const char s_train_engine[] = "Train_Engine";
 
 
-void Mission_Chandrila_Song_Var50(f32 arg0) {
+void Mission_Chandrila_Song_Var50(f32 dt) {
     f32 d;
     if (Script_GetCounter(0x78) == 0) {
         d = Script_DistanceToActor("Train_Cargo_02");
@@ -102,7 +102,7 @@ void Mission_Chandrila_Song_Var50(f32 arg0) {
         }
         g_chandrila_train_music_timer = 10.0f;
     } else if (g_chandrila_train_music_active != 0) {
-        g_chandrila_train_music_timer -= arg0;
+        g_chandrila_train_music_timer -= dt;
         if (g_chandrila_train_music_timer <= 0.0f) {
             g_chandrila_train_music_active = 0;
             Script_QueueBoxSong(s_musicrng, 0);

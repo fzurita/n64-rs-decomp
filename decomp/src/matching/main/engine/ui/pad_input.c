@@ -22,9 +22,9 @@ extern u8 g_GameInputLocked;
 extern GameInfo g_GameInfo;
 
 extern s32 pad_records_pump(void);
-s32 pad_read_buttons(u8 arg0);
-f32 pad_stick_x_normalized(u32 arg0);
-f32 pad_stick_y_normalized(u32 arg0);
+s32 pad_read_buttons(u8 pad);
+f32 pad_stick_x_normalized(u32 pad);
+f32 pad_stick_y_normalized(u32 pad);
 
 extern PadState g_PadStates[];
 extern s32 g_pad_prev_buttons[];
@@ -47,94 +47,94 @@ void pad_button_states_update(void) {
     }
 }
 
-u32 pad_buttons_and_sticks_read(u8 arg0) {
+u32 pad_buttons_and_sticks_read(u8 pad) {
 
     u32 res = 0;
     f32 v;
-    if (g_PadStates[arg0].connected == 1) {
-        res = g_PadStates[arg0].buttons;
+    if (g_PadStates[pad].connected == 1) {
+        res = g_PadStates[pad].buttons;
     }
-    v = g_GameInputLocked ? 0.0f : pad_stick_x_normalized(arg0);
+    v = g_GameInputLocked ? 0.0f : pad_stick_x_normalized(pad);
     if (v < -0.53f) res |= 0x800000;
-    v = g_GameInputLocked ? 0.0f : pad_stick_x_normalized(arg0);
+    v = g_GameInputLocked ? 0.0f : pad_stick_x_normalized(pad);
     if (v > 0.53f) res |= 0x400000;
-    v = g_GameInputLocked ? 0.0f : pad_stick_y_normalized(arg0);
+    v = g_GameInputLocked ? 0.0f : pad_stick_y_normalized(pad);
     if (v < -0.53f) res |= 0x100000;
-    v = g_GameInputLocked ? 0.0f : pad_stick_y_normalized(arg0);
+    v = g_GameInputLocked ? 0.0f : pad_stick_y_normalized(pad);
     if (v > 0.53f) res |= 0x200000;
     return res;
 }
 
 void pad_button_states_reset(void) {
-    s32 temp_v1;
-    s32 var_a0;
+    s32 idx;
+    s32 i;
 
-    var_a0 = 0;
+    i = 0;
     do {
-        temp_v1 = var_a0 & 0xFF;
-        var_a0 += 1;
-        g_pad_pressed_buttons[temp_v1] = 0;
-        g_pad_prev_buttons[temp_v1] = 0;
-    } while ((u32) (var_a0 & 0xFF) < 4U);
+        idx = i & 0xFF;
+        i += 1;
+        g_pad_pressed_buttons[idx] = 0;
+        g_pad_prev_buttons[idx] = 0;
+    } while ((u32) (i & 0xFF) < 4U);
 }
 
-s32 pad_is_connected(u32 arg0) {
+s32 pad_is_connected(u32 pad) {
 
-    return g_PadStates[arg0 & 0xFF].connected == 1;
+    return g_PadStates[pad & 0xFF].connected == 1;
 }
 
-s32 pad_read_buttons(u8 arg0) {
+s32 pad_read_buttons(u8 pad) {
     s32 res;
     if (g_GameInputLocked != 0) {
         res = 0;
     } else {
-        res = pad_buttons_and_sticks_read(arg0);
+        res = pad_buttons_and_sticks_read(pad);
     }
     return res;
 }
 
-s32 Input_GetMenuKeys(u32 arg0) {
-    return g_pad_pressed_buttons[arg0 & 0xFF];
+s32 Input_GetMenuKeys(u32 pad) {
+    return g_pad_pressed_buttons[pad & 0xFF];
 }
 
-void pad_wait_all_released(u8 arg0) {
+void pad_wait_all_released(u8 pad) {
     while (1) {
-        u16 r = g_GameInfo.inputLocked ? 0 : (u16)pad_buttons_and_sticks_read(arg0);
+        u16 r = g_GameInfo.inputLocked ? 0 : (u16)pad_buttons_and_sticks_read(pad);
         if (!r) break;
         pad_records_pump();
     }
 }
 
-void pad_button_states_clear(u32 arg0, s32 arg1) {
-    g_pad_pressed_buttons[arg0 & 0xFF] &= ~arg1;
+void pad_button_states_clear(u32 pad, s32 mask) {
+    g_pad_pressed_buttons[pad & 0xFF] &= ~mask;
 }
 
-f32 pad_stick_x_read(u8 arg0) {
+f32 pad_stick_x_read(u8 pad) {
     f32 res;
     if (g_GameInputLocked != 0) {
         res = 0.0f;
     } else {
-        res = pad_stick_x_normalized(arg0);
+        res = pad_stick_x_normalized(pad);
     }
     return res;
 }
 
-f32 pad_stick_y_read(u8 arg0) {
+f32 pad_stick_y_read(u8 pad) {
     f32 res;
     if (g_GameInputLocked != 0) {
         res = 0.0f;
     } else {
-        res = pad_stick_y_normalized(arg0);
+        res = pad_stick_y_normalized(pad);
     }
     return res;
 }
 
-f32 pad_stick_x_normalized(u32 arg0) {
+f32 pad_stick_x_normalized(u32 pad) {
 
-    return (f32) ((f64) (f32) (s32) g_PadStates[arg0 & 0xFF].stickX * 0.0078125);
+    return (f32) ((f64) (f32) (s32) g_PadStates[pad & 0xFF].stickX * 0.0078125);
 }
 
-f32 pad_stick_y_normalized(u32 arg0) {
+f32 pad_stick_y_normalized(u32 pad) {
 
-    return (f32) ((f64) (f32) (s32) g_PadStates[arg0 & 0xFF].stickY * 0.0078125);
+    return (f32) ((f64) (f32) (s32) g_PadStates[pad & 0xFF].stickY * 0.0078125);
 }

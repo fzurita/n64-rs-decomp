@@ -15,13 +15,13 @@ u8 get_disk_complete_flag(void);
 u8 get_os_reset_type_low_byte(void);
 
 f32 vi_time_ratio_sample(void) {
-    f32 var_f0;
+    f32 frameMs;
 
-    var_f0 = 16.666666f;
+    frameMs = 16.666666f;
     if (g_disk_complete_state == 1) {
-        var_f0 = 20.0f;
+        frameMs = 20.0f;
     }
-    return var_f0;
+    return frameMs;
 }
 
 u8 get_disk_complete_flag(void) {

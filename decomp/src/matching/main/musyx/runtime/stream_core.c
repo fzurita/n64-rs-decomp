@@ -104,8 +104,8 @@ s32 sndStreamAlloc(u8 prio, s16 *buf, u32 len, u32 frq, u8 vol, u8 pan, u8 span,
     return -1;
 }
 
-s32 sndStreamAllocLength(s32 arg0) {
-    return (arg0 + 4) * 2;
+s32 sndStreamAllocLength(s32 numSamples) {
+    return (numSamples + 4) * 2;
 }
 
 #pragma pack(2)

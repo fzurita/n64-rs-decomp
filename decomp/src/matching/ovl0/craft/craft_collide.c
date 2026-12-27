@@ -153,7 +153,7 @@ static inline u16 Craft_SweepObjects(ObjBody *pt, Vec3 *delta, u16 selfId, f32 d
 u8 Craft_Collide(CraftVars *cv, f32 dt, f32 *pitch, f32 *yaw, f32 *roll, u8 *groundHit) {
     Vec3 delta;
     Vec3 axis;
-    Vec3 tmp;
+    Vec3 scratch;
     Vec3 dir;
     Vec3 side;
     Vec3 ofs;
@@ -322,12 +322,12 @@ groundBump:
                             if (hits[best].point == 0) {
                                 cv->body.pos = hits[best].info.pos;
                                 if (fwdAngle < 90.0f) {
-                                    hal_VecCross(&tmp, &cv->body.up, &hits[best].info.normal);
-                                    drive_trig_pair_step(&q, &tmp, (90.0f - fwdAngle) * 1.25f);
-                                    tmp = cv->body.fwd;
-                                    quat_rotate_vector(&q, &tmp, &cv->body.fwd);
-                                    tmp = cv->body.up;
-                                    quat_rotate_vector(&q, &tmp, &cv->body.up);
+                                    hal_VecCross(&scratch, &cv->body.up, &hits[best].info.normal);
+                                    drive_trig_pair_step(&q, &scratch, (90.0f - fwdAngle) * 1.25f);
+                                    scratch = cv->body.fwd;
+                                    quat_rotate_vector(&q, &scratch, &cv->body.fwd);
+                                    scratch = cv->body.up;
+                                    quat_rotate_vector(&q, &scratch, &cv->body.up);
                                 }
                             }
                             sincos_rotate_buffer_apply(&rot, dt * 180.0f);
@@ -370,21 +370,21 @@ done_rounds:
                 ground = Craft_GetMinHeight();
             }
             if (ground < cv->body.pos.y + delta.y) {
-                tmp.x = (cv->body.pos.x + delta.x) - groundInfo.normal.x * 0.02f;
-                tmp.y = ground - groundInfo.normal.y * 0.02f;
-                tmp.z = (cv->body.pos.z + delta.z) - groundInfo.normal.z * 0.02f;
-                dir.x = tmp.x - cv->body.pos.x;
-                dir.y = tmp.y - cv->body.pos.y;
-                dir.z = tmp.z - cv->body.pos.z;
+                scratch.x = (cv->body.pos.x + delta.x) - groundInfo.normal.x * 0.02f;
+                scratch.y = ground - groundInfo.normal.y * 0.02f;
+                scratch.z = (cv->body.pos.z + delta.z) - groundInfo.normal.z * 0.02f;
+                dir.x = scratch.x - cv->body.pos.x;
+                dir.y = scratch.y - cv->body.pos.y;
+                dir.z = scratch.z - cv->body.pos.z;
                 hal_VecNormalize(&dir);
-                cv->body.pos = tmp;
+                cv->body.pos = scratch;
                 fwdAngle = math_acos_via_asin_complement(three_component_dot_product(&cv->body.fwd, &dir)) * 57.2957763671875f;
                 hal_VecCross(&axis, &cv->body.fwd, &dir);
                 drive_trig_pair_step(&q, &axis, fwdAngle);
-                tmp = cv->body.fwd;
-                quat_rotate_vector(&q, &tmp, &cv->body.fwd);
-                tmp = cv->body.up;
-                quat_rotate_vector(&q, &tmp, &cv->body.up);
+                scratch = cv->body.fwd;
+                quat_rotate_vector(&q, &scratch, &cv->body.fwd);
+                scratch = cv->body.up;
+                quat_rotate_vector(&q, &scratch, &cv->body.up);
                 cv->body.vel.x = cv->body.fwd.x * cv->speed;
                 cv->body.vel.y = cv->body.fwd.y * cv->speed;
                 cv->body.vel.z = cv->body.fwd.z * cv->speed;

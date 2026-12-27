@@ -44,33 +44,33 @@ void medal_info_load(void) {
     F5_PTR_SET(g_MedalRawRequirements, MedalRecord, asset_load_file(&k_str_medal_info));
 }
 
-u8 medal_eval_level_tier(u8 arg0, u8 *arg1) {
+u8 medal_eval_level_tier(u8 levelId, u8 *stats) {
     s32 i;
 
-    if (arg0 == 16) {
-        return arg1[0xE];
+    if (levelId == 16) {
+        return stats[0xE];
     }
     for (i = 3; i > 0; i--) {
-        MedalRecord *req = &F5_PTR_GET(g_MedalRawRequirements, MedalRecord)[arg0 * 3 + (u8)i - 1];
+        MedalRecord *req = &F5_PTR_GET(g_MedalRawRequirements, MedalRecord)[levelId * 3 + (u8)i - 1];
         g_MedalReqTemp.maxTime = (u32)(req->time * 60.0f);
         g_MedalReqTemp.minScore = req->score;
         g_MedalReqTemp.minPercent = req->percent;
         g_MedalReqTemp.minLives = req->lives;
         g_MedalReqTemp.minOther = req->other;
-        if (medal_eval_criteria_mask(&g_MedalReqTemp, arg1) == 0x1F) {
+        if (medal_eval_criteria_mask(&g_MedalReqTemp, stats) == 0x1F) {
             return i;
         }
     }
     return i;
 }
 
-u8 medal_calc_rank_from_levels(u8 *arg0) {
+u8 medal_calc_rank_from_levels(u8 *medals) {
     u8 i;
     u8 acc = 0;
 
     for (i = 0; i < 19; i++) {
-        if (arg0[i] != 0) {
-            acc += 1 << (arg0[i] - 1);
+        if (medals[i] != 0) {
+            acc += 1 << (medals[i] - 1);
         }
     }
     acc >>= 2;
@@ -80,13 +80,13 @@ u8 medal_calc_rank_from_levels(u8 *arg0) {
     return acc;
 }
 
-MedalRequirement *medal_load_tier_threshold(u8 arg0, u8 arg1) {
+MedalRequirement *medal_load_tier_threshold(u8 levelId, u8 tier) {
 #ifdef PC_PORT
     /* PC_PORT: Bounds-check the 19-level x 3-tier (57-entry) medal_info table and
      * NULL pointer before indexing g_MedalRawRequirements; N64 KSEG0 tolerates OOB
      * reads silently while x86-64 immediately faults on unmapped addresses. */
-    if (F5_PTR_GET(g_MedalRawRequirements, MedalRecord) == NULL || arg1 == 0 ||
-        ((u32)arg0 * 3U + (u32)arg1 - 1U) >= 57U) {
+    if (F5_PTR_GET(g_MedalRawRequirements, MedalRecord) == NULL || tier == 0 ||
+        ((u32)levelId * 3U + (u32)tier - 1U) >= 57U) {
         g_MedalReqTemp.maxTime = 0;
         g_MedalReqTemp.minScore = 0;
         g_MedalReqTemp.minPercent = 0;
@@ -95,7 +95,7 @@ MedalRequirement *medal_load_tier_threshold(u8 arg0, u8 arg1) {
         return &g_MedalReqTemp;
     }
 #endif
-    MedalRecord *req = &F5_PTR_GET(g_MedalRawRequirements, MedalRecord)[(arg0 * 3) + arg1 - 1];
+    MedalRecord *req = &F5_PTR_GET(g_MedalRawRequirements, MedalRecord)[(levelId * 3) + tier - 1];
     u8 t;
     g_MedalReqTemp.maxTime = (u32)(req->time * 60.0f);
     g_MedalReqTemp.minScore = req->score;

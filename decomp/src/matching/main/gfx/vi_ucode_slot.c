@@ -32,7 +32,7 @@ u32 vi_free_slot_wait_value(void) {
     }
 }
 
-void vi_rsp_ucode_set(s32 arg0, s32 arg1) {
-    g_vi_rsp_ucode_ptr = arg0;
-    g_vi_rsp_ucode_data_ptr = arg1;
+void vi_rsp_ucode_set(s32 ucodePtr, s32 ucodeDataPtr) {
+    g_vi_rsp_ucode_ptr = ucodePtr;
+    g_vi_rsp_ucode_data_ptr = ucodeDataPtr;
 }

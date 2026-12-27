@@ -158,14 +158,14 @@ void hal_MtxInverse(f32 *dst, f32 *src) {
 }
 
 void quat_rotate_vector(f32 *q, f32 *v, f32 *out) {
-    f32 tmp[4];
-    tmp[0] = -(q[1] * v[0] + q[2] * v[1] + q[3] * v[2]);
-    tmp[1] = q[0] * v[0] + q[2] * v[2] - q[3] * v[1];
-    tmp[2] = q[0] * v[1] + q[3] * v[0] - q[1] * v[2];
-    tmp[3] = q[0] * v[2] + q[1] * v[1] - q[2] * v[0];
-    out[0] = q[0] * tmp[1] - tmp[0] * q[1] + tmp[3] * q[2] - tmp[2] * q[3];
-    out[1] = q[0] * tmp[2] - tmp[0] * q[2] + tmp[1] * q[3] - tmp[3] * q[1];
-    out[2] = q[0] * tmp[3] - tmp[0] * q[3] + tmp[2] * q[1] - tmp[1] * q[2];
+    f32 qv[4];
+    qv[0] = -(q[1] * v[0] + q[2] * v[1] + q[3] * v[2]);
+    qv[1] = q[0] * v[0] + q[2] * v[2] - q[3] * v[1];
+    qv[2] = q[0] * v[1] + q[3] * v[0] - q[1] * v[2];
+    qv[3] = q[0] * v[2] + q[1] * v[1] - q[2] * v[0];
+    out[0] = q[0] * qv[1] - qv[0] * q[1] + qv[3] * q[2] - qv[2] * q[3];
+    out[1] = q[0] * qv[2] - qv[0] * q[2] + qv[1] * q[3] - qv[3] * q[1];
+    out[2] = q[0] * qv[3] - qv[0] * q[3] + qv[2] * q[1] - qv[1] * q[2];
 }
 
 void matrix_to_quat(F5Mat3x4 *mat, f32 *q) {

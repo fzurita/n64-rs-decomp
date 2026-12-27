@@ -19,19 +19,19 @@ extern F5_PTR_CELL(HeapBlock) g_ArenaEnd;
 extern s32 g_ArenaSize;
 extern s32 g_ArenaFree;
 
-s32 gsys_InitArena(HeapBlock *arg0, s32 arg1) {
-    if (arg0 != NULL) {
-        s32 sz = arg1 - 0x10;
-        F5_PTR_SET(g_ArenaHead, HeapBlock, arg0);
-        F5_PTR_SET(g_ArenaEnd, HeapBlock, (HeapBlock *)((u8 *)arg0 + sz));
+s32 gsys_InitArena(HeapBlock *memBase, s32 memSize) {
+    if (memBase != NULL) {
+        s32 sz = memSize - 0x10;
+        F5_PTR_SET(g_ArenaHead, HeapBlock, memBase);
+        F5_PTR_SET(g_ArenaEnd, HeapBlock, (HeapBlock *)((u8 *)memBase + sz));
         g_ArenaSize = sz;
-        g_ArenaFree = arg1 - 0x36;
-        F5_PTR_SET(arg0->next, HeapBlock, F5_PTR_GET(g_ArenaEnd, HeapBlock));
-        F5_PTR_SET(arg0->prev, HeapBlock, NULL);
-        arg0->size = sz;
-        F5_PTR_SET(arg0->owner, s32, NULL);
+        g_ArenaFree = memSize - 0x36;
+        F5_PTR_SET(memBase->next, HeapBlock, F5_PTR_GET(g_ArenaEnd, HeapBlock));
+        F5_PTR_SET(memBase->prev, HeapBlock, NULL);
+        memBase->size = sz;
+        F5_PTR_SET(memBase->owner, s32, NULL);
         F5_PTR_SET(F5_PTR_GET(g_ArenaEnd, HeapBlock)->next, HeapBlock, NULL);
-        F5_PTR_SET(F5_PTR_GET(g_ArenaEnd, HeapBlock)->prev, HeapBlock, arg0);
+        F5_PTR_SET(F5_PTR_GET(g_ArenaEnd, HeapBlock)->prev, HeapBlock, memBase);
         F5_PTR_GET(g_ArenaEnd, HeapBlock)->size = 0;
         F5_PTR_SET(F5_PTR_GET(g_ArenaEnd, HeapBlock)->owner, s32, NULL);
         return 1;
@@ -47,14 +47,14 @@ s32 gsys_ArenaGetFree(void) {
     return 0;
 }
 
-void *gsys_ArenaAlloc(s32 arg0, s32 arg1) {
+void *gsys_ArenaAlloc(s32 size, s32 flags) {
     MemNode *cur;
     u32 need;
     void *ret;
 
     if (F5_PTR_GET(g_ArenaHead, HeapBlock) != NULL) {
         cur = (MemNode *)F5_PTR_GET(g_ArenaHead, HeapBlock);
-        need = ((arg0 + 0xF) & ~0xF) + 0x10;
+        need = ((size + 0xF) & ~0xF) + 0x10;
         while (F5_PTR_GET(cur->next, MemNode) != NULL) {
             if (cur->size >= need && cur->flags == 0) {
                 MemNode *split = (MemNode *)((u8 *)cur + need);
@@ -66,7 +66,7 @@ void *gsys_ArenaAlloc(s32 arg0, s32 arg1) {
                 g_ArenaFree -= need;
                 F5_PTR_SET(F5_PTR_GET(cur->next, MemNode)->prev, MemNode, cur);
                 cur->size = need;
-                cur->flags = arg1;
+                cur->flags = flags;
                 F5_PTR_SET(cur->next, MemNode, split);
                 goto done;
             }
@@ -79,22 +79,22 @@ done:
     return NULL;
 }
 
-void gsys_ArenaFree(void *arg0) {
+void gsys_ArenaFree(void *ptr) {
     HeapBlock *blk;
     HeapBlock *next;
     HeapBlock *prev;
 
-    blk = (HeapBlock *)((u8 *)arg0 - 0x10);
-    if (arg0 != NULL) {
+    blk = (HeapBlock *)((u8 *)ptr - 0x10);
+    if (ptr != NULL) {
         g_ArenaFree += blk->size;
         *F5_PTR_GET(blk->owner, s32) = 0;
         F5_PTR_SET(blk->owner, s32, NULL);
-        next = F5_PTR_IDX_LOAD(arg0, -4, HeapBlock);
+        next = F5_PTR_IDX_LOAD(ptr, -4, HeapBlock);
         if (F5_PTR_GET(next->owner, s32) == NULL) {
             blk->size += next->size;
-            next = F5_PTR_IDX_LOAD(arg0, -4, HeapBlock);
+            next = F5_PTR_IDX_LOAD(ptr, -4, HeapBlock);
             if (F5_PTR_GET(next->next, HeapBlock) != NULL) {
-                F5_PTR_IDX_STORE(arg0, -4, HeapBlock, F5_PTR_GET(next->next, HeapBlock));
+                F5_PTR_IDX_STORE(ptr, -4, HeapBlock, F5_PTR_GET(next->next, HeapBlock));
             } else {
                 F5_PTR_SET(next->prev, HeapBlock, blk);
             }

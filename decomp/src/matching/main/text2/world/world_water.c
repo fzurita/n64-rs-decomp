@@ -151,7 +151,7 @@ extern void TileNorm_Rest(CachedTile *, WorldMap *);
 extern void TileLight_Bake(CachedTile *);
 extern s32 level_config_get_flag(s32);
 
-void Water_Init(WorldMap *arg0, s32 arg1) {
+void Water_Init(WorldMap *map, s32 numTiles) {
     WaterObj *water;
     TileRec *tile;
     s32 i;
@@ -165,10 +165,10 @@ void Water_Init(WorldMap *arg0, s32 arg1) {
             g_WaterAmp = (f32)water->waveAmp;
             g_WaterRateX = water->waveFreq;
             g_WaterRateZ = water->waveSpeed;
-            g_WaterAmpY = (g_WaterAmp * arg0->scaleY) * 0.00390625f;
+            g_WaterAmpY = (g_WaterAmp * map->scaleY) * 0.00390625f;
 
-            tile = F5_PTR_GET(arg0->tiles, TileRec);
-            for (j = 0; j < arg1; j++, tile++) {
+            tile = F5_PTR_GET(map->tiles, TileRec);
+            for (j = 0; j < numTiles; j++, tile++) {
                 if (tile->minY >= g_WaterSampleLevel) {
                     tile->flags |= 8;
                     tile->minY = (s8)(s32)((f32)g_WaterSampleLevel - g_WaterAmp);
@@ -181,14 +181,14 @@ void Water_Init(WorldMap *arg0, s32 arg1) {
                 }
             }
 
-            tile = F5_PTR_GET(arg0->tiles, TileRec);
+            tile = F5_PTR_GET(map->tiles, TileRec);
             j = 0;
             i = 0;
-            for (; j < arg0->width * arg0->height; j++) {
-                if (tile[F5_PTR_GET(arg0->grid, u16)[j] & 0x1FFF].flags & 0x18) {
-                    F5_PTR_GET(arg0->grid, u16)[j] |= 0x2000;
-                    F5_PTR_GET(arg0->grid, u16)[j] &= 0x3FFF;
-                    if (tile[F5_PTR_GET(arg0->grid, u16)[j] & 0x1FFF].flags & 0x10) {
+            for (; j < map->width * map->height; j++) {
+                if (tile[F5_PTR_GET(map->grid, u16)[j] & 0x1FFF].flags & 0x18) {
+                    F5_PTR_GET(map->grid, u16)[j] |= 0x2000;
+                    F5_PTR_GET(map->grid, u16)[j] &= 0x3FFF;
+                    if (tile[F5_PTR_GET(map->grid, u16)[j] & 0x1FFF].flags & 0x10) {
                         i++;
                     }
                 }
@@ -199,7 +199,7 @@ void Water_Init(WorldMap *arg0, s32 arg1) {
                 F5_PTR_SET(hmap_buffer_t[1], u8, heap_alloc(i * 0x19, 0));
             }
 
-            c_memcpy(&g_WaterMap, arg0, sizeof(WorldMap));
+            c_memcpy(&g_WaterMap, map, sizeof(WorldMap));
             F5_PTR_SET(g_WaterMap.grid, u16, g_WaterMapTiles);
             g_WaterMap.height = 4;
             g_WaterMap.width = 4;
@@ -321,56 +321,56 @@ void Water_Update(f32 dt) {
     }
 }
 
-void Water_DrawTile(WaterTileDraw *arg0) {
+void Water_DrawTile(WaterTileDraw *tile) {
     s32 i;
     u8 *dst;
     s8 *src;
     s8 *ov;
 
-    if (arg0->flags & 0x40) {
-        s32 idx = (arg0->tz & 1) * 2 + (arg0->tx & 1);
-        F5_PTR_SET(arg0->heights, u8, (u8 *)g_WaterRecs[g_WaterFrame][idx].h);
-        arg0->items[0] = g_WaterTemplates[idx].items[0];
-        arg0->items[1] = g_WaterTemplates[idx].items[1];
-        arg0->items[2] = g_WaterTemplates[idx].items[2];
-        arg0->items[3] = g_WaterTemplates[idx].items[3];
-        arg0->items[4] = g_WaterTemplates[idx].items[4];
+    if (tile->flags & 0x40) {
+        s32 idx = (tile->tz & 1) * 2 + (tile->tx & 1);
+        F5_PTR_SET(tile->heights, u8, (u8 *)g_WaterRecs[g_WaterFrame][idx].h);
+        tile->items[0] = g_WaterTemplates[idx].items[0];
+        tile->items[1] = g_WaterTemplates[idx].items[1];
+        tile->items[2] = g_WaterTemplates[idx].items[2];
+        tile->items[3] = g_WaterTemplates[idx].items[3];
+        tile->items[4] = g_WaterTemplates[idx].items[4];
         return;
     }
     dst = F5_PTR_GET(hmap_buffer_t[g_WaterFrame], u8) + g_WaterBufUsed * 25;
-    src = F5_PTR_GET(world_hmap.tiles, TileRec)[F5_PTR_GET(world_hmap.grid, u16)[arg0->tx + arg0->tz * world_hmap.width] & 0x1FFF].h;
-    ov = g_WaterRecs[g_WaterFrame][(arg0->tz & 1) * 2 + (arg0->tx & 1)].h;
+    src = F5_PTR_GET(world_hmap.tiles, TileRec)[F5_PTR_GET(world_hmap.grid, u16)[tile->tx + tile->tz * world_hmap.width] & 0x1FFF].h;
+    ov = g_WaterRecs[g_WaterFrame][(tile->tz & 1) * 2 + (tile->tx & 1)].h;
     for (i = 0; i < 25; i++) {
         dst[i] = (src[i] >= g_WaterSampleLevel) ? ov[i] : src[i];
     }
-    F5_PTR_SET(arg0->heights, u8, dst);
+    F5_PTR_SET(tile->heights, u8, dst);
     g_WaterBufUsed++;
     if (g_WaterBufMax < g_WaterBufUsed) {
         g_WaterBufMax = g_WaterBufUsed;
     }
 }
 
-ColorRGBA *Water_TileLevel(WaterTileBake *arg0) {
-    u16 tz = arg0->tz;
-    u16 tx = arg0->tx;
+ColorRGBA *Water_TileLevel(WaterTileBake *tile) {
+    u16 tz = tile->tz;
+    u16 tx = tile->tx;
     ColorRGBA *src = g_WaterTemplates[(tz & 1) * 2 + (tx & 1)].data;
     s8 *mask;
     s32 i;
 
-    if (arg0->flags & 0x40) {
+    if (tile->flags & 0x40) {
         return src;
     }
     mask = F5_PTR_GET(world_hmap.tiles, TileRec)[F5_PTR_GET(world_hmap.grid, u16)[(s16)tx + (s16)tz * world_hmap.width] & 0x1FFF].h;
     for (i = 0; i < 25; i++) {
         if (mask[i] >= g_WaterSampleLevel) {
-            arg0->data[i] = src[i];
+            tile->data[i] = src[i];
         }
     }
-    arg0->data[0].a = 1;
-    return arg0->data;
+    tile->data[0].a = 1;
+    return tile->data;
 }
 
-void World_InitTexAnims(s32 arg0) {
+void World_InitTexAnims(s32 baseCode) {
     f32 phase = 0.0f;
     s32 i;
     s16 off;
@@ -386,9 +386,9 @@ void World_InitTexAnims(s32 arg0) {
     do {
         *q-- = i--;
     } while (i >= 0);
-    p = (AnimHdr *)((u8 *)F5_PTR_GET(world_hmap.codes, u16) + arg0 * 4);
+    p = (AnimHdr *)((u8 *)F5_PTR_GET(world_hmap.codes, u16) + baseCode * 4);
     i = 0;
-    off = arg0 + 3;
+    off = baseCode + 3;
     for (; i < 16; i++) {
         s32 j;
         f32 spd;
@@ -419,14 +419,14 @@ void World_InitTexAnims(s32 arg0) {
     g_TexAnimCount = i;
 }
 
-void World_UpdateTexAnims(f32 arg0) {
+void World_UpdateTexAnims(f32 dt) {
     u8 moved[4];
     s32 i, count;
     for (i = 0, count = 0; i < g_TexAnimCount; i++) {
         AnimTrack *t = &g_TexAnims[g_TexAnimOrder[i]];
         u16 frame;
 
-        t->phase += t->speed * arg0;
+        t->phase += t->speed * dt;
 #ifdef PC_PORT
         /* PC_PORT: Guard against t->count == 0 and wrap t->phase with a while loop
          * so large dt spikes or long sessions never overflow (s32)t->phase or index

@@ -134,48 +134,48 @@ u16 TexAnim_Load(char *matName, char *resName) {
     return slot;
 }
 
-void TexAnim_Init(s32 arg0) {
+void TexAnim_Init(s32 count) {
     s32 i;
-    g_texAnimCount = arg0;
-    F5_PTR_SET(tanim_tab, TexAnim, heap_alloc(arg0 * 0x1C, 0));
-    for (i = 0; i < arg0; i++) {
+    g_texAnimCount = count;
+    F5_PTR_SET(tanim_tab, TexAnim, heap_alloc(count * 0x1C, 0));
+    for (i = 0; i < count; i++) {
         F5_PTR_GET(tanim_tab, TexAnim)[i].flags = 0;
     }
 }
 
 void TexAnim_Shutdown(void) {
-    s32 var_s0;
+    s32 i;
 
-    var_s0 = 0;
+    i = 0;
     if (g_texAnimCount > 0) {
         do {
-            if (F5_PTR_GET(tanim_tab, TexAnim)[var_s0].flags & 0x8000) {
-                heap_free(F5_PTR_GET(F5_PTR_GET(tanim_tab, TexAnim)[var_s0].tex, HalTexLock));
+            if (F5_PTR_GET(tanim_tab, TexAnim)[i].flags & 0x8000) {
+                heap_free(F5_PTR_GET(F5_PTR_GET(tanim_tab, TexAnim)[i].tex, HalTexLock));
             }
-            var_s0 += 1;
-        } while (var_s0 < g_texAnimCount);
+            i += 1;
+        } while (i < g_texAnimCount);
     }
     heap_free(F5_PTR_GET(tanim_tab, TexAnim));
 }
 
-void TexAnim_Play(u16 arg0, f32 arg1, u16 arg2) {
-    if (arg0 < g_texAnimCount) {
-        F5_PTR_GET(tanim_tab, TexAnim)[arg0].speed = (u32)(arg1 * 256.0f);
-        F5_PTR_GET(tanim_tab, TexAnim)[arg0].flags = arg2 | 0xC000;
+void TexAnim_Play(u16 slot, f32 speed, u16 flags) {
+    if (slot < g_texAnimCount) {
+        F5_PTR_GET(tanim_tab, TexAnim)[slot].speed = (u32)(speed * 256.0f);
+        F5_PTR_GET(tanim_tab, TexAnim)[slot].flags = flags | 0xC000;
     }
 }
 
-void TexAnim_SetSpeed(u16 arg0, f32 arg1) {
-    if (arg0 < g_texAnimCount) {
-        F5_PTR_GET(tanim_tab, TexAnim)[arg0].speed = (u32)(arg1 * 256.0f);
+void TexAnim_SetSpeed(u16 slot, f32 speed) {
+    if (slot < g_texAnimCount) {
+        F5_PTR_GET(tanim_tab, TexAnim)[slot].speed = (u32)(speed * 256.0f);
     }
 }
 
-u32 TexAnim_GetFrame(u16 arg0) {
-    TexAnim *ta = F5_PTR(TexAnim, (arg0 * sizeof(TexAnim)) + F5_PTR_ADDR(F5_PTR_GET(tanim_tab, TexAnim)));
+u32 TexAnim_GetFrame(u16 slot) {
+    TexAnim *ta = F5_PTR(TexAnim, (slot * sizeof(TexAnim)) + F5_PTR_ADDR(F5_PTR_GET(tanim_tab, TexAnim)));
 #ifdef PC_PORT
     /* PC_PORT: Prevent OOB slot lookup or divide-by-zero if numFrames == 0. */
-    if ((s32)arg0 >= g_texAnimCount || ta->numFrames <= 0) {
+    if ((s32)slot >= g_texAnimCount || ta->numFrames <= 0) {
         return 0;
     }
 #endif
@@ -189,22 +189,22 @@ void TexAnim_ClearSlots(void) {
     }
 }
 
-u16 TexAnim_Add(const char *arg0, s8 arg1, s8 arg2, f32 arg3, u16 arg4) {
+u16 TexAnim_Add(const char *matName, s8 first, s8 count, f32 rate, u16 flags) {
     s32 i;
     PalAnimSlot *slot;
 
     for (i = 0, slot = (PalAnimSlot *)g_texAnims; i < 8; i++, slot++) {
         if (slot->flags == 0) {
-            u16 tex = hal_MaterialFind(arg0);
+            u16 tex = hal_MaterialFind(matName);
             if (tex != 0xFFFF) {
                 u16 h = hal_TexGetPalette(tex);
                 if (h != 0xFFFF) {
                     slot->tex = h;
-                    slot->first = arg1;
-                    slot->count = arg2;
-                    slot->rate = (u32)(arg3 * 256.0f);
+                    slot->first = first;
+                    slot->count = count;
+                    slot->rate = (u32)(rate * 256.0f);
                     slot->accum = 0;
-                    slot->flags = arg4;
+                    slot->flags = flags;
                     return i;
                 }
             }
@@ -213,13 +213,13 @@ u16 TexAnim_Add(const char *arg0, s8 arg1, s8 arg2, f32 arg3, u16 arg4) {
     return 0xFFFF;
 }
 
-void TexAnim_Update(f32 arg0) {
+void TexAnim_Update(f32 dt) {
     s32 i;
     PalAnimUpdateSlot *slot;
 
     for (i = 0, slot = g_texAnims; i < 8; i++, slot++) {
         if (slot->flags != 0) {
-            u16 acc = (u32)((f32)slot->accum + arg0 * (f32)slot->rate);
+            u16 acc = (u32)((f32)slot->accum + dt * (f32)slot->rate);
             slot->accum = acc;
             if (acc & 0xFF00) {
                 do {

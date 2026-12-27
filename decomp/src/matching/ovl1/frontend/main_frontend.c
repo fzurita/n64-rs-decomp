@@ -184,18 +184,18 @@ extern u8 save_unlock_flag_get(s32);
 extern void Hangar_Init(u8, u8, u32, u8);
 extern u32 Hangar_Run(u8);
 extern void Hangar_Shutdown(void);
-u8 Frontend_SelectLevel(u8 *arg0, s32 arg1);
+u8 Frontend_SelectLevel(u8 *info, s32 slot);
 u32 Frontend_DebugMenu(u8 mode, void *unused1);
 s32 Frontend_ReturnZero(s32 unused0);
-s32 Craft_GetSecondaryWeapon(u8 arg0, u8 arg1, u8 arg2);
-u8 Frontend_SelectCraft(u8 *arg0, s32 arg1, s32 arg2);
-u8 Frontend_LevelToChapter(u8 arg0);
+s32 Craft_GetSecondaryWeapon(u8 level, u8 craft, u8 playerIdx);
+u8 Frontend_SelectCraft(u8 *info, s32 slot, s32 level);
+u8 Frontend_LevelToChapter(u8 level);
 
 extern GameState g_GameState;
 extern LevelInfo g_LevelParams[];
 extern GameInfo g_GameInfo;
 
-void Frontend_Run(GameInfo *info, u8 state, s32 arg2) {
+void Frontend_Run(GameInfo *info, u8 state, s32 subState) {
     g_FrontendState = state;
     g_FrontendActive = 1;
     c_memcpy(&g_SavedAppDescriptor, &g_default_display_cfg, 0x50);
@@ -265,9 +265,9 @@ void Frontend_Run(GameInfo *info, u8 state, s32 arg2) {
             g_FrontendState = 0;
             break;
         case FE_STATE_TITLE:
-            Title_MainRun(0, arg2);
+            Title_MainRun(0, subState);
             g_GameInfo.u.s.f24 = 0;
-            if (arg2 == 0xB) {
+            if (subState == 0xB) {
                 g_FrontendState = 0xC;
             } else if (g_GameInfo.u.s.flags10 & 0x20) {
                 g_GameInfo.level = g_FrontendDemoLevelTable[g_GameInfo.u.s.demoIdx];
@@ -291,14 +291,14 @@ void Frontend_Run(GameInfo *info, u8 state, s32 arg2) {
                 g_GameState.f23 = 0;
                 g_FrontendState = 1;
             }
-            arg2 = 0;
+            subState = 0;
             break;
         case FE_STATE_CHAPTER_INTRO:
             ui_hangar_viewer_run(0, Frontend_LevelToChapter(info->level));
             g_FrontendState = 0xB;
             break;
         case FE_STATE_DEBRIEF:
-            Title_Run(0, &g_MissionStats, info->level, arg2);
+            Title_Run(0, &g_MissionStats, info->level, subState);
             g_FrontendState = 0xC;
             break;
         case FE_STATE_CREDITS:
@@ -338,7 +338,7 @@ void Frontend_Run(GameInfo *info, u8 state, s32 arg2) {
     g_FrontendActive = 0;
 }
 
-u8 Frontend_SelectLevel(u8 *arg0, s32 arg1) {
+u8 Frontend_SelectLevel(u8 *info, s32 slot) {
     u32 res;
     u32 maxLv;
     u32 startLv;
@@ -359,15 +359,15 @@ u8 Frontend_SelectLevel(u8 *arg0, s32 arg1) {
     if ((g_GameInfo.u.s.cheatFlags & 0x400000) || (g_GameInfo.u.s.flags18 & 0x10000000)) {
         maxLv = 18;
     }
-    startLv = (arg0[0] > maxLv) ? maxLv : arg0[0];
-    Bridge_Init(arg1, 1 << startLv, (1 << (maxLv + 1)) - 1);
+    startLv = (info[0] > maxLv) ? maxLv : info[0];
+    Bridge_Init(slot, 1 << startLv, (1 << (maxLv + 1)) - 1);
     do {
         res = Bridge_Run();
     } while (res == 0xFFFFFF);
     Bridge_Shutdown();
     if (res != 0xFFFFFE) {
-        arg0[0] = (u8)res;
-        arg0[2] = 0;
+        info[0] = (u8)res;
+        info[2] = 0;
         return 1;
     }
     return 0;
@@ -454,16 +454,16 @@ u32 Frontend_DebugMenu(u8 mode, void *unused1) {
     return sel;
 }
 
-s32 Level_GetCraftMask(u32 arg0) {
-    s32 mask = 1 << g_LevelParams[arg0].word;
+s32 Level_GetCraftMask(u32 level) {
+    s32 mask = 1 << g_LevelParams[level].word;
 
-    if ((g_GameState.highestCompleted >= 5) && (arg0 < g_GameState.highestCompleted) && (mask & 0xD)) {
+    if ((g_GameState.highestCompleted >= 5) && (level < g_GameState.highestCompleted) && (mask & 0xD)) {
         mask |= 4;
     }
-    if ((g_GameState.highestCompleted >= 10) && (arg0 < g_GameState.highestCompleted) && (mask & 0xD)) {
+    if ((g_GameState.highestCompleted >= 10) && (level < g_GameState.highestCompleted) && (mask & 0xD)) {
         mask |= 8;
     }
-    if ((g_GameState.highestCompleted >= 15) && (arg0 < g_GameState.highestCompleted) && (mask & 0xD)) {
+    if ((g_GameState.highestCompleted >= 15) && (level < g_GameState.highestCompleted) && (mask & 0xD)) {
         mask |= 1;
     }
     if (g_GameInfo.u.s.cheatFlags & 0x80000) {
@@ -475,30 +475,30 @@ s32 Level_GetCraftMask(u32 arg0) {
     if ((g_GameInfo.u.s.flags18 & 8) || (g_GameInfo.u.s.cheatFlags & 0x40000)) {
         mask |= 0x40;
     }
-    if (arg0 < g_HighestLevel) {
+    if (level < g_HighestLevel) {
         mask |= 0x100;
     }
-    if (arg0 == 0xA) {
+    if (level == 0xA) {
         mask &= ~8;
         mask &= ~0x10;
     }
-    if (arg0 == 0x11) {
+    if (level == 0x11) {
         mask &= 0x101;
     }
-    if (arg0 == 8) {
+    if (level == 8) {
         mask &= 3;
     }
-    if ((arg0 == 3) || (arg0 == 6) || (arg0 == 0xB) || (arg0 == 0x12)) {
+    if ((level == 3) || (level == 6) || (level == 0xB) || (level == 0x12)) {
         mask &= 0x10;
     }
-    if (arg0 == 0x10) {
+    if (level == 0x10) {
         mask &= 0x80;
     }
     return mask;
 }
 
-s32 Level_GetCraftMaskBasic(s32 arg0) {
-    s32 mask = 1 << g_LevelParams[arg0].word;
+s32 Level_GetCraftMaskBasic(s32 level) {
+    s32 mask = 1 << g_LevelParams[level].word;
 
     if (mask & 0xD) {
         mask |= 0xD;
@@ -515,26 +515,26 @@ s32 Level_GetCraftMaskBasic(s32 arg0) {
     if (mask & 1) {
         mask |= 0x100;
     }
-    if (arg0 == 0xA) {
+    if (level == 0xA) {
         mask &= ~8;
         mask &= ~0x10;
     }
-    if (arg0 == 0x11) {
+    if (level == 0x11) {
         mask &= 0x101;
     }
-    if (arg0 == 8) {
+    if (level == 8) {
         mask &= 3;
     }
-    if ((arg0 == 3) || (arg0 == 6) || (arg0 == 0xB) || (arg0 == 0x12)) {
+    if ((level == 3) || (level == 6) || (level == 0xB) || (level == 0x12)) {
         mask &= 0x10;
     }
-    if (arg0 == 0x10) {
+    if (level == 0x10) {
         mask &= 0x80;
     }
     return mask;
 }
 
-void Medals_UpdateCheatUnlocks(u8 *arg0) {
+void Medals_UpdateCheatUnlocks(u8 *medals) {
     u8 i;
     u8 unlocked = 0;
     u8 bronze = 1;
@@ -542,13 +542,13 @@ void Medals_UpdateCheatUnlocks(u8 *arg0) {
     u8 gold = 1;
 
     for (i = 0; i < 16; i++) {
-        if (arg0[i] < 3) {
+        if (medals[i] < 3) {
             gold = 0;
         }
-        if (arg0[i] < 2) {
+        if (medals[i] < 2) {
             silver = 0;
         }
-        if (arg0[i] == 0) {
+        if (medals[i] == 0) {
             bronze = 0;
         }
     }
@@ -576,13 +576,13 @@ void Medals_UpdateCheatUnlocks(u8 *arg0) {
     silver = 1;
     gold = 1;
     for (i = 16; i < 19; i++) {
-        if (arg0[i] < 3) {
+        if (medals[i] < 3) {
             gold = 0;
         }
-        if (arg0[i] < 2) {
+        if (medals[i] < 2) {
             silver = 0;
         }
-        if (arg0[i] == 0) {
+        if (medals[i] == 0) {
             bronze = 0;
         }
     }
@@ -598,19 +598,19 @@ void Medals_UpdateCheatUnlocks(u8 *arg0) {
 }
 
 f32 frame_timer_step_dt(void) {
-    FrameInfo sp10;
+    FrameInfo frameInfo;
     f32 rem;
     f32 dt;
 
-    sample_frame_time_ratios(&sp10);
-    dt = sp10.f20;
+    sample_frame_time_ratios(&frameInfo);
+    dt = frameInfo.f20;
     g_RenderFrameCount += 1;
-    rem = float_fmod_wrap(dt, sp10.f1C);
+    rem = float_fmod_wrap(dt, frameInfo.f1C);
     if (rem > 0.0f) {
-        if ((rem / sp10.f1C) < 0.5f) {
+        if ((rem / frameInfo.f1C) < 0.5f) {
             dt -= rem;
         } else {
-            dt = (dt + sp10.f1C) - rem;
+            dt = (dt + frameInfo.f1C) - rem;
         }
     }
     if (dt <= 0.0f) {
@@ -626,57 +626,57 @@ s32 Frontend_ReturnZero(s32 unused0) {
     return 0;
 }
 
-s32 Craft_GetSecondaryWeapon(u8 arg0, u8 arg1, u8 arg2) {
-    s32 var_a3;
+s32 Craft_GetSecondaryWeapon(u8 level, u8 craft, u8 playerIdx) {
+    s32 weapon;
 
-    var_a3 = 0xFF;
-    switch (arg1) {
+    weapon = 0xFF;
+    switch (craft) {
     case CRAFT_XWING:
-        var_a3 = 5;
+        weapon = 5;
         break;
     case CRAFT_YWING:
-        var_a3 = 4;
+        weapon = 4;
         break;
     case CRAFT_AWING:
-        var_a3 = 2;
+        weapon = 2;
         break;
     case CRAFT_VWING:
-        var_a3 = 7;
+        weapon = 7;
         break;
     case CRAFT_SPEEDER:
-        var_a3 = 6;
+        weapon = 6;
         break;
     case CRAFT_TIE:
     case CRAFT_T16:
-        var_a3 = 0xFF;
+        weapon = 0xFF;
         break;
     case CRAFT_FALCON:
     case CRAFT_NABOO:
-        var_a3 = 8;
+        weapon = 8;
         break;
     }
-    if (arg0 == 8) {
-        if (!arg1) {
-            var_a3 = 1;
+    if (level == 8) {
+        if (!craft) {
+            weapon = 1;
         }
     }
-    if (var_a3 == 2) {
-        if (g_GameInfo.u.flags[arg2] & 0x800) {
-            var_a3 = 3;
+    if (weapon == 2) {
+        if (g_GameInfo.u.flags[playerIdx] & 0x800) {
+            weapon = 3;
         }
     }
-    if (var_a3 == 5) {
-        if (g_GameInfo.u.flags[arg2] & 0x2000) {
-            var_a3 = 8;
+    if (weapon == 5) {
+        if (g_GameInfo.u.flags[playerIdx] & 0x2000) {
+            weapon = 8;
         }
     }
-    if ((var_a3 == 7) && (g_GameInfo.u.flags[arg2] & 0x4000)) {
-        var_a3 = 9;
+    if ((weapon == 7) && (g_GameInfo.u.flags[playerIdx] & 0x4000)) {
+        weapon = 9;
     }
-    return var_a3;
+    return weapon;
 }
 
-u8 Frontend_GetLastBiography(u8 arg0) {
+u8 Frontend_GetLastBiography(u8 slot) {
     s32 ret;
     u8 ok = save_unlock_flag_get(0x26);
     ret = 4;
@@ -686,23 +686,23 @@ u8 Frontend_GetLastBiography(u8 arg0) {
     return ret;
 }
 
-u8 Frontend_SelectCraft(u8 *arg0, s32 arg1, s32 arg2) {
+u8 Frontend_SelectCraft(u8 *info, s32 slot, s32 level) {
     u32 res;
 
-    Hangar_Init(arg1, (u8)g_LevelParams[arg2].word, Level_GetCraftMask(arg2), arg2);
+    Hangar_Init(slot, (u8)g_LevelParams[level].word, Level_GetCraftMask(level), level);
     do {
-        res = Hangar_Run(arg2);
+        res = Hangar_Run(level);
     } while (res == 0xFFFFFF);
     Hangar_Shutdown();
     if (res != 0xFFFFFE) {
-        arg0[1] = (u8)res;
+        info[1] = (u8)res;
         return 1;
     }
     return 0;
 }
 
-u8 Frontend_LevelToChapter(u8 arg0) {
-    switch (arg0) {
+u8 Frontend_LevelToChapter(u8 level) {
+    switch (level) {
     case LEVEL_MOS_EISLEY:
         return 0;
     case LEVEL_JADE_MOON:

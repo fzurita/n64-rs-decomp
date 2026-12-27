@@ -165,14 +165,14 @@ void sound_bank_shutdown(void) {
     }
 }
 
-s32 Audio_PushGroup(u16 arg0) {
-    sndPushGroup(F5_PTR_GET(g_sound_proj_data, void), arg0, F5_PTR(void, g_sound_samp_handle), F5_PTR_GET(g_sound_sdir_data, void), F5_PTR_GET(g_sound_pool_data, void));
+s32 Audio_PushGroup(u16 groupId) {
+    sndPushGroup(F5_PTR_GET(g_sound_proj_data, void), groupId, F5_PTR(void, g_sound_samp_handle), F5_PTR_GET(g_sound_sdir_data, void), F5_PTR_GET(g_sound_pool_data, void));
     return 1;
 }
 
-void Audio_FreeSong(s32 arg0) {
+void Audio_FreeSong(s32 songId) {
     s32 i;
-    if (arg0 == -1) {
+    if (songId == -1) {
         for (i = 0; i < 16; i++) {
             if (g_loaded_songs[i].id != -1) {
                 heap_free(F5_PTR_GET(g_loaded_songs[i].data, void));
@@ -181,7 +181,7 @@ void Audio_FreeSong(s32 arg0) {
         }
     } else {
         for (i = 0; i < 16; i++) {
-            if (g_loaded_songs[i].id == arg0) {
+            if (g_loaded_songs[i].id == songId) {
                 heap_free(F5_PTR_GET(g_loaded_songs[i].data, void));
                 g_loaded_songs[i].id = -1;
             }
@@ -189,11 +189,11 @@ void Audio_FreeSong(s32 arg0) {
     }
 }
 
-void *sound_get_song_data(s32 arg0) {
+void *sound_get_song_data(s32 songId) {
 
     s32 i;
     for (i = 0; i < 16; i++) {
-        if (g_loaded_songs[i].id == arg0) {
+        if (g_loaded_songs[i].id == songId) {
             return F5_PTR_GET(g_loaded_songs[i].data, void);
         }
     }

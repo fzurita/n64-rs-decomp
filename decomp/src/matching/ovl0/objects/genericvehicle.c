@@ -222,9 +222,9 @@ extern s32 ai_path_set_trail_params(void *, f32, u8, u8, u8, s32);
 extern void ai_path_update_flags(void *, s32, s32);
 extern void ai_path_set_speed(void *, f32, f32, f32, u8);
 extern s32 Ai_InitHealth(void *, void *, void *);
-void Vehicle_InitVars(GameObj *arg0);
+void Vehicle_InitVars(GameObj *obj);
 
-void Vehicle_SpawnEffects(VehicleFxVars *arg0) {
+void Vehicle_SpawnEffects(VehicleFxVars *fx) {
     ObjBody b;
     Vec3 hitDir;
     Vec3 center;
@@ -233,61 +233,61 @@ void Vehicle_SpawnEffects(VehicleFxVars *arg0) {
     s32 i;
     s32 count;
 
-    actor_local_to_world_pos(F5_PTR_GET(arg0->ai, VehicleAi)->myId, &hitDir, 0);
-    coll_model_world_center_get(F5_PTR_GET(arg0->inst, void), &center);
-    switch (arg0->kind) {
+    actor_local_to_world_pos(F5_PTR_GET(fx->ai, VehicleAi)->myId, &hitDir, 0);
+    coll_model_world_center_get(F5_PTR_GET(fx->inst, void), &center);
+    switch (fx->kind) {
     case VEHICLE_LIGHT:
-        Shockwave_Spawn(arg0);
-        ion_spark_spawn(arg0, arg0->radius * 1.2f);
+        Shockwave_Spawn(fx);
+        ion_spark_spawn(fx, fx->radius * 1.2f);
         count = ((s16)Rand_Next()) % 3 + 5;
         for (i = 0; i < count; i++) {
             f32 a;
             f32 c;
             f32 d;
-            random_cone_dir(&p, &v, arg0->radius * 0.25f, 70, 0, 0);
-            p.x += arg0->body.pos.x;
-            p.y += arg0->body.pos.y;
-            p.z += arg0->body.pos.z;
+            random_cone_dir(&p, &v, fx->radius * 0.25f, 70, 0, 0);
+            p.x += fx->body.pos.x;
+            p.y += fx->body.pos.y;
+            p.z += fx->body.pos.z;
             vec3_scale_random_range(&v, 1.0f, 2.0f);
             a = fabs(((f32)(Rand_Next() & 0x7F) - 64.0f) / 12.8f) + 12.0;
             c = fabs(((f32)(Rand_Next() & 0x7F) - 64.0f) / 213.33333f) + 0.6000000238418579;
             d = fabs(((f32)(Rand_Next() & 0x7F) - 64.0f) / 320.0f) + 0.20000000298023224;
             Sfx_SpawnDebris(&p, &v, a, c, d);
         }
-        shadow_spawn_static_decal(arg0, arg0->scale, arg0->scale * 1.5f, 12);
+        shadow_spawn_static_decal(fx, fx->scale, fx->scale * 1.5f, 12);
         break;
     case VEHICLE_HEAVY:
-        b.up = arg0->body.up;
-        b.dir = arg0->body.dir;
+        b.up = fx->body.up;
+        b.dir = fx->body.dir;
         b.vel = hitDir;
         b.pos = center;
         shockwave_spawn_raw(2, &b, 0, 0.8f, 1.2f, 0.6f);
-        ion_spark_spawn(arg0, arg0->radius * 5.0f);
-        Shockwave_Spawn(arg0);
+        ion_spark_spawn(fx, fx->radius * 5.0f);
+        Shockwave_Spawn(fx);
         for (i = 0; i < 15; i++) {
             f32 a;
             f32 c;
             f32 d;
-            random_cone_dir(&p, &v, arg0->radius * 0.25f, 50, 0, 0);
-            p.x += arg0->body.pos.x;
-            p.y += arg0->body.pos.y;
-            p.z += arg0->body.pos.z;
+            random_cone_dir(&p, &v, fx->radius * 0.25f, 50, 0, 0);
+            p.x += fx->body.pos.x;
+            p.y += fx->body.pos.y;
+            p.z += fx->body.pos.z;
             vec3_scale_random_range(&v, 1.5f, 4.0f);
             a = fabs(((f32)(Rand_Next() & 0x7F) - 64.0f) / 12.8f) + 12.0;
             c = fabs(((f32)(Rand_Next() & 0x7F) - 64.0f) / 25.6f) + 2.5;
             d = fabs(((f32)(Rand_Next() & 0x7F) - 64.0f) / 320.0f) + 0.20000000298023224;
             Sfx_SpawnDebris(&p, &v, a, c, d);
         }
-        shadow_spawn_static_decal(arg0, arg0->scale * 6.0f, arg0->scale * 10.0f, 12);
+        shadow_spawn_static_decal(fx, fx->scale * 6.0f, fx->scale * 10.0f, 12);
         break;
     case VEHICLE_MEDIUM:
-        ion_spark_spawn(arg0, arg0->radius * 3.0f);
+        ion_spark_spawn(fx, fx->radius * 3.0f);
         break;
     case VEHICLE_HOVER:
-        ion_spark_spawn(arg0, arg0->radius * 3.0f);
+        ion_spark_spawn(fx, fx->radius * 3.0f);
         break;
     case VEHICLE_LARGE:
-        ion_spark_spawn(arg0, arg0->radius * 3.0f);
+        ion_spark_spawn(fx, fx->radius * 3.0f);
         break;
     }
 }
@@ -552,8 +552,8 @@ s32 Vehicle_Handler(GameObj *obj, u16 msg, void *data) {
     return 1;
 }
 
-void Vehicle_InitVars(GameObj *arg0) {
-    GenvVars *genv = F5_PTR_GET(arg0->data, GenvVars);
+void Vehicle_InitVars(GameObj *obj) {
+    GenvVars *genv = F5_PTR_GET(obj->data, GenvVars);
     genv->state = 0;
     genv->moveSpeed = F5_PTR_GET(genv->actor, VehicleActor)->splineSpeed;
     Ai_InitHealth(F5_PTR_GET(genv->ai, void), &F5_PTR_GET(genv->actor, VehicleActor)->health, F5_PTR_GET(genv->actor, VehicleActor));

@@ -142,6 +142,6 @@ u32 prof_end(void) {
     return (u32)osGetTime() - g_profiler_last_time;
 }
 
-void prof_set_enabled(u8 arg0) {
-    g_profiler_enabled = arg0;
+void prof_set_enabled(u8 enabled) {
+    g_profiler_enabled = enabled;
 }

@@ -345,13 +345,13 @@
 -        if (col != st->lastCol && col >= 0 && col < w) {
 -            for (row = 0; row < F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->buf, TileBuf)->h; row++) {
 -                s32 idx = (row * w) + col;
--                u16 tmp;
--                tmp = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->buf, TileBuf)->tiles, u16)[idx];
+-                u16 swapTile;
+-                swapTile = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->buf, TileBuf)->tiles, u16)[idx];
 -                F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->buf, TileBuf)->tiles, u16)[idx] = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->buf, TileBuf)->tiles, u16)[idx];
--                F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->buf, TileBuf)->tiles, u16)[idx] = tmp;
--                tmp = F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->aux, u16)[idx];
+-                F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->buf, TileBuf)->tiles, u16)[idx] = swapTile;
+-                swapTile = F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->aux, u16)[idx];
 -                F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->aux, u16)[idx] = F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->aux, u16)[idx];
--                F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->aux, u16)[idx] = tmp;
+-                F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->aux, u16)[idx] = swapTile;
 +        /* [pc_port] Swap every column up to min(col, w-1) rather than only the
 +         * single column `col`, so a frame hitch (>95ms, e.g. shader compile or
 +         * JPEG decode) never skips columns and leaves the backdrop scrambled. */
@@ -362,13 +362,13 @@
 +            for (c = c_start; c <= c_end; c++) {
 +                for (row = 0; row < F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->buf, TileBuf)->h; row++) {
 +                    s32 idx = (row * w) + c;
-+                    u16 tmp;
-+                    tmp = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->buf, TileBuf)->tiles, u16)[idx];
++                    u16 swapTile;
++                    swapTile = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->buf, TileBuf)->tiles, u16)[idx];
 +                    F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->buf, TileBuf)->tiles, u16)[idx] = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->buf, TileBuf)->tiles, u16)[idx];
-+                    F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->buf, TileBuf)->tiles, u16)[idx] = tmp;
-+                    tmp = F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->aux, u16)[idx];
++                    F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->buf, TileBuf)->tiles, u16)[idx] = swapTile;
++                    swapTile = F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->aux, u16)[idx];
 +                    F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->aux, u16)[idx] = F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->aux, u16)[idx];
-+                    F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->aux, u16)[idx] = tmp;
++                    F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->aux, u16)[idx] = swapTile;
 +                }
 +                st->lastCol = c;
              }
@@ -385,13 +385,13 @@
 -        if (col != st->lastCol && col >= 0 && col < w) {
 -            for (row = 0; row < F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->buf, TileBuf)->h; row++) {
 -                s32 idx = (row * w) + col;
--                u16 tmp;
--                tmp = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->buf, TileBuf)->tiles, u16)[idx];
+-                u16 swapTile;
+-                swapTile = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->buf, TileBuf)->tiles, u16)[idx];
 -                F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->buf, TileBuf)->tiles, u16)[idx] = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->buf, TileBuf)->tiles, u16)[idx];
--                F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->buf, TileBuf)->tiles, u16)[idx] = tmp;
--                tmp = F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->aux, u16)[idx];
+-                F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->buf, TileBuf)->tiles, u16)[idx] = swapTile;
+-                swapTile = F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->aux, u16)[idx];
 -                F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->aux, u16)[idx] = F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->aux, u16)[idx];
--                F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->aux, u16)[idx] = tmp;
+-                F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->aux, u16)[idx] = swapTile;
 +        if (col < w) {
 +            s32 c_end = (col >= 0) ? col : 0;
 +            s32 c_start = (st->lastCol == 0xCDCD) ? (w - 1) : (st->lastCol - 1);
@@ -399,13 +399,13 @@
 +            for (c = c_start; c >= c_end; c--) {
 +                for (row = 0; row < F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->buf, TileBuf)->h; row++) {
 +                    s32 idx = (row * w) + c;
-+                    u16 tmp;
-+                    tmp = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->buf, TileBuf)->tiles, u16)[idx];
++                    u16 swapTile;
++                    swapTile = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->buf, TileBuf)->tiles, u16)[idx];
 +                    F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->buf, TileBuf)->tiles, u16)[idx] = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->buf, TileBuf)->tiles, u16)[idx];
-+                    F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->buf, TileBuf)->tiles, u16)[idx] = tmp;
-+                    tmp = F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->aux, u16)[idx];
++                    F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->buf, TileBuf)->tiles, u16)[idx] = swapTile;
++                    swapTile = F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->aux, u16)[idx];
 +                    F5_PTR_GET(F5_PTR_GET(st->imgA, ImgObj)->aux, u16)[idx] = F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->aux, u16)[idx];
-+                    F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->aux, u16)[idx] = tmp;
++                    F5_PTR_GET(F5_PTR_GET(st->imgB, ImgObj)->aux, u16)[idx] = swapTile;
 +                }
 +                st->lastCol = c;
              }

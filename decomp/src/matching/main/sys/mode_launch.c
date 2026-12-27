@@ -128,10 +128,10 @@ extern void osStartThread(void *);
 s32 vi_retrace_boot_gate_release_thread_entry(void);
 void boot_threads_spawn_then_yield_loop(void);
 
-void mode_starter_task_entry_sndinit_dispatch(s32 *arg0) {
+void mode_starter_task_entry_sndinit_dispatch(s32 *fontCtxPtr) {
     s32 sz;
     osStopThread(&boot_threads_then_yield_thread);
-    g_boot_debug_font_ctx = *arg0;
+    g_boot_debug_font_ctx = *fontCtxPtr;
     debug_font_init(g_boot_debug_font_ctx);
     sz = (s32)(g_main_bss_start - EntryPoint) - 0x100000;
     if (sz > 0) {
@@ -157,7 +157,7 @@ void mode_starter_task_entry_sndinit_dispatch(s32 *arg0) {
             g_boot_snd_initialized = 1;
         }
     }
-    F5_FPTR_GET(F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->entry, BootEntryFn)(arg0);
+    F5_FPTR_GET(F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->entry, BootEntryFn)(fontCtxPtr);
 }
 
 u8 fb_mode_cursor_reserve(u32 *out_hi, u32 *out_lo, s16 w, s16 h, s16 bpp, u8 has_zbuf) {
@@ -200,8 +200,8 @@ u8 fb_mode_cursor_reserve(u32 *out_hi, u32 *out_lo, s16 w, s16 h, s16 bpp, u8 ha
         gap_sz = 0;
         gap_ptr = 0;
     } else {
-        u32 tmp = fb_sz + 0x100000;
-        fb0_base_w.fb[0] = top - tmp;
+        u32 fbPlusGap = fb_sz + 0x100000;
+        fb0_base_w.fb[0] = top - fbPlusGap;
         gap_sz = 0x100000 - zb_sz;
         gap_ptr = top - 0x100000;
     }
@@ -269,7 +269,7 @@ u8 fb_mode_cursor_reserve(u32 *out_hi, u32 *out_lo, s16 w, s16 h, s16 bpp, u8 ha
 }
 
 void mode_starter_boot_thread_entry(void) {
-    s32 sp48;
+    s32 heapEnd;
     s16 w;
     s16 h;
     s16 bpp;
@@ -295,14 +295,14 @@ void mode_starter_boot_thread_entry(void) {
     if (bpp == 0x18) {
         bpp = 0x20;
     }
-    if (fb_mode_cursor_reserve(g_main_bss_start, &sp48, w, h, bpp, ((cfg->cfg1.flags >> 9) ^ 1) & 1)) {
+    if (fb_mode_cursor_reserve(g_main_bss_start, &heapEnd, w, h, bpp, ((cfg->cfg1.flags >> 9) ^ 1) & 1)) {
         a0 = 1;
         a1 = g_main_bss_start;
         a3 = g_fb_zbuf_pool_end; base = F5_PTR_ADDR(g_main_bss_start);
     } else {
         a0 = 0;
         a1 = NULL;
-        a3 = sp48; base = F5_PTR_ADDR(g_main_bss_start);
+        a3 = heapEnd; base = F5_PTR_ADDR(g_main_bss_start);
     }
     heap_region_init_reserve_desc_blocks(a0, a1, F5_PTR(void, base + F5_PTR_ADDR(g_main_bss_size)), F5_PTR(void, a3));
     if (!engine_task_roster_and_id_counter_zero()) {
@@ -326,8 +326,8 @@ void mode_starter_boot_thread_entry(void) {
     F5_IDLE_FOREVER();
 }
 
-s32 level_load_core_dispatch(Cfg0 *arg0, Cfg1 *arg1, Cfg2 *arg2) {
-    s32 sp48;
+s32 level_load_core_dispatch(Cfg0 *videoCfg, Cfg1 *gfxCfg, Cfg2 *audioCfg) {
+    s32 heapEnd;
     s16 bpp;
     s16 w;
     s16 h;
@@ -335,34 +335,34 @@ s32 level_load_core_dispatch(Cfg0 *arg0, Cfg1 *arg1, Cfg2 *arg2) {
     u16 f16;
 
     sndQuitEx();
-    bpp = arg0->bpp;
-    w = arg0->w;
-    h = arg0->h;
-    f14 = arg1->f14;
-    f16 = arg1->f16;
+    bpp = videoCfg->bpp;
+    w = videoCfg->w;
+    h = videoCfg->h;
+    f14 = gfxCfg->f14;
+    f16 = gfxCfg->f16;
     if (bpp == 0x18) {
         bpp = 0x20;
     }
-    if (fb_mode_cursor_reserve(&g_fb_mode_cursor_desc, &sp48, w, h, bpp, ((arg1->flags >> 9) ^ 1) & 1)) {
+    if (fb_mode_cursor_reserve(&g_fb_mode_cursor_desc, &heapEnd, w, h, bpp, ((gfxCfg->flags >> 9) ^ 1) & 1)) {
         heap_region_reinit_and_reserve_descs(1, &g_fb_mode_cursor_desc, F5_PTR(void, F5_PTR_ADDR(g_main_bss_start) + F5_PTR_ADDR(g_main_bss_size)), F5_PTR(void, g_fb_zbuf_pool_end));
     } else {
-        heap_region_reinit_and_reserve_descs(0, NULL, F5_PTR(void, F5_PTR_ADDR(g_main_bss_start) + F5_PTR_ADDR(g_main_bss_size)), F5_PTR(void, sp48));
+        heap_region_reinit_and_reserve_descs(0, NULL, F5_PTR(void, F5_PTR_ADDR(g_main_bss_start) + F5_PTR_ADDR(g_main_bss_size)), F5_PTR(void, heapEnd));
     }
     if (vi_mode_reinit_with_coldtbl(w, h, f14, f16, bpp, &fb0_base_w, fb0_base_w.fb[3], fb0_base_w.f10,
-            (arg1->f04 + 0xF) & ~0xF, fb0_base_w.f18, fb0_base_w.f20,
-            (arg1->f0C + 0xF) & ~0xF, fb0_base_w.f14, (arg1->f08 + 0xF) & ~0xF,
-            arg1->flags, arg0->f08, arg1->f10, arg1->f12)) {
+            (gfxCfg->f04 + 0xF) & ~0xF, fb0_base_w.f18, fb0_base_w.f20,
+            (gfxCfg->f0C + 0xF) & ~0xF, fb0_base_w.f14, (gfxCfg->f08 + 0xF) & ~0xF,
+            gfxCfg->flags, videoCfg->f08, gfxCfg->f10, gfxCfg->f12)) {
         if (g_boot_snd_initialized == 0) {
-        ret1:
+        return_ok:
             return 1;
         }
-        if (arg2->f04 == 0) {
-            goto ret1;
+        if (audioCfg->f04 == 0) {
+            goto return_ok;
         }
-        if (snd_init_ai_freq_variant(arg2->f00, arg2->f04, arg2->f05, arg2->f06, arg2->f08, arg2->f0C) == 0) {
-            F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg0 = *arg0;
-            F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg1 = *arg1;
-            F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg2 = *arg2;
+        if (snd_init_ai_freq_variant(audioCfg->f00, audioCfg->f04, audioCfg->f05, audioCfg->f06, audioCfg->f08, audioCfg->f0C) == 0) {
+            F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg0 = *videoCfg;
+            F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg1 = *gfxCfg;
+            F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg2 = *audioCfg;
             return 1;
         }
         return 0;

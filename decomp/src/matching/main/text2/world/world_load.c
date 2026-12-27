@@ -385,14 +385,14 @@ extern u16 Glow_LoadTexture(void *);
 extern void level_config_get_sky_horizon_rgb(u8 *);
 extern void TileCache_Free(void);
 extern void TileTexCache_Free(void);
-void World_UpdateLod(FogOut *arg0);
+void World_UpdateLod(FogOut *fogOut);
 
-void World_InitMapNodes(s32 arg0) {
+void World_InitMapNodes(s32 maxNodes) {
     s32 i;
     u16 inv;
 
-    F5_PTR_SET(map_nodes_pool, NodeC, heap_alloc(arg0 * 0xC, 0));
-    for (i = 0; i < arg0; i++) {
+    F5_PTR_SET(map_nodes_pool, NodeC, heap_alloc(maxNodes * 0xC, 0));
+    for (i = 0; i < maxNodes; i++) {
         F5_PTR_GET(map_nodes_pool, NodeC)[i].prev = i - 1;
         F5_PTR_GET(map_nodes_pool, NodeC)[i].next = i + 1;
         F5_PTR_GET(map_nodes_pool, NodeC)[i].data = 0;
@@ -400,65 +400,65 @@ void World_InitMapNodes(s32 arg0) {
     inv = 0xFFFF;
     g_MapNodeUsed = inv;
     g_MapNodeFree = 0;
-    F5_PTR_GET(map_nodes_pool, NodeC)[arg0 - 1].next = inv;
+    F5_PTR_GET(map_nodes_pool, NodeC)[maxNodes - 1].next = inv;
     F5_PTR_GET(map_nodes_pool, NodeC)[0].prev = inv;
 }
 
-s32 World_ScanLeftEdge(Vec3f *arg0, Vec3f *arg1, s32 arg2) {
-    if (arg1->z > arg0->z) {
-        f32 slope = (arg1->x - arg0->x) / (arg1->z - arg0->z);
-        s32 z0 = (s32)arg0->z;
-        s32 z1 = (s32)arg1->z;
+s32 World_ScanLeftEdge(Vec3f *v0, Vec3f *v1, s32 spanIdx) {
+    if (v1->z > v0->z) {
+        f32 slope = (v1->x - v0->x) / (v1->z - v0->z);
+        s32 z0 = (s32)v0->z;
+        s32 z1 = (s32)v1->z;
         if (slope < 0.0f) {
             for (; z0 < z1; z0++) {
-                g_SpanLeft[arg2] = (s16)(arg0->x + ((f32)(z0 + 1) - arg0->z) * slope);
-                arg2++;
+                g_SpanLeft[spanIdx] = (s16)(v0->x + ((f32)(z0 + 1) - v0->z) * slope);
+                spanIdx++;
             }
-            g_SpanLeft[arg2] = (s16)arg1->x;
+            g_SpanLeft[spanIdx] = (s16)v1->x;
         } else {
-            if (arg2 == 0 || arg0->x < (f32)g_SpanLeft[arg2]) {
-                g_SpanLeft[arg2] = (s16)arg0->x;
+            if (spanIdx == 0 || v0->x < (f32)g_SpanLeft[spanIdx]) {
+                g_SpanLeft[spanIdx] = (s16)v0->x;
             }
             for (z0 = z0 + 1; z0 <= z1; z0++) {
-                arg2++;
-                g_SpanLeft[arg2] = (s16)(arg0->x + ((f32)z0 - arg0->z) * slope);
+                spanIdx++;
+                g_SpanLeft[spanIdx] = (s16)(v0->x + ((f32)z0 - v0->z) * slope);
             }
         }
     }
-    return arg2;
+    return spanIdx;
 }
 
-s32 World_ScanRightEdge(Vec3f *arg0, Vec3f *arg1, s32 arg2) {
-    if (arg1->z > arg0->z) {
-        f32 slope = (arg1->x - arg0->x) / (arg1->z - arg0->z);
-        s32 z0 = (s32)arg0->z;
-        s32 z1 = (s32)arg1->z;
+s32 World_ScanRightEdge(Vec3f *v0, Vec3f *v1, s32 spanIdx) {
+    if (v1->z > v0->z) {
+        f32 slope = (v1->x - v0->x) / (v1->z - v0->z);
+        s32 z0 = (s32)v0->z;
+        s32 z1 = (s32)v1->z;
         if (slope < 0.0f) {
-            if (arg2 == 0 || (f32)g_SpanRight[arg2] < arg0->x) {
-                g_SpanRight[arg2] = (s16)arg0->x;
+            if (spanIdx == 0 || (f32)g_SpanRight[spanIdx] < v0->x) {
+                g_SpanRight[spanIdx] = (s16)v0->x;
             }
             for (z0 = z0 + 1; z0 <= z1; z0++) {
-                arg2++;
-                g_SpanRight[arg2] = (s16)(arg0->x + ((f32)z0 - arg0->z) * slope);
+                spanIdx++;
+                g_SpanRight[spanIdx] = (s16)(v0->x + ((f32)z0 - v0->z) * slope);
             }
         } else {
             for (; z0 < z1; z0++) {
-                g_SpanRight[arg2] = (s16)(arg0->x + ((f32)(z0 + 1) - arg0->z) * slope);
-                arg2++;
+                g_SpanRight[spanIdx] = (s16)(v0->x + ((f32)(z0 + 1) - v0->z) * slope);
+                spanIdx++;
             }
-            g_SpanRight[arg2] = (s16)arg1->x;
+            g_SpanRight[spanIdx] = (s16)v1->x;
         }
     }
-    return arg2;
+    return spanIdx;
 }
 
-void World_ClipSpan(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, f32 arg3) {
+void World_ClipSpan(Vec3f *p0, Vec3f *p1, Vec3f *p2, f32 heightScale) {
     Vec3f e1;
     Vec3f e2;
     Vec3f n;
-    Vec3f *v0 = arg0;
-    Vec3f *v1 = arg1;
-    Vec3f *v2 = arg2;
+    Vec3f *v0 = p0;
+    Vec3f *v1 = p1;
+    Vec3f *v2 = p2;
     f32 d;
     s32 zCount;
     s32 zStart;
@@ -466,10 +466,10 @@ void World_ClipSpan(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, f32 arg3) {
     s32 z;
 
     while (v0->z > v1->z || v0->z > v2->z) {
-        Vec3f *tmp = v0;
+        Vec3f *swapV = v0;
         v0 = v1;
         v1 = v2;
-        v2 = tmp;
+        v2 = swapV;
     }
 
     e1.x = v1->x - v0->x;
@@ -523,7 +523,7 @@ void World_ClipSpan(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, f32 arg3) {
                 f32 val = -d / n.y;
                 if (n.x > 0.0f) val -= (n.x * (f32)(x + 1)) / n.y; else val -= (n.x * (f32)x) / n.y;
                 if (n.z > 0.0f) val -= (n.z * (f32)(z + 1)) / n.y; else val -= (n.z * (f32)z) / n.y;
-                val = (f32)(s32)(val * arg3);
+                val = (f32)(s32)(val * heightScale);
                 val = (val > 127.0f) ? 127.0f : ((val < -128.0f) ? -128.0f : val);
                 g_GridBottom[z][x] = (s8)(s32)val;
             }
@@ -537,7 +537,7 @@ void World_ClipSpan(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, f32 arg3) {
                 f32 val = -d / n.y;
                 if (n.x > 0.0f) val -= (n.x * (f32)(x + 1)) / n.y; else val -= (n.x * (f32)x) / n.y;
                 if (n.z > 0.0f) val -= (n.z * (f32)(z + 1)) / n.y; else val -= (n.z * (f32)z) / n.y;
-                val = (f32)(s32)(val * arg3);
+                val = (f32)(s32)(val * heightScale);
                 val = (val > 127.0f) ? 127.0f : ((val < -128.0f) ? -128.0f : val);
                 g_GridTop[z][x] = (s8)(s32)val;
             }
@@ -545,7 +545,7 @@ void World_ClipSpan(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, f32 arg3) {
     }
 }
 
-void World_CullCells(Vec3f *arg0) {
+void World_CullCells(Vec3f *frustumPts) {
     Vec3f pts[5];
     f32 minX;
     f32 maxX;
@@ -558,19 +558,19 @@ void World_CullCells(Vec3f *arg0) {
     s32 adj;
 
     scale = 512.0f / g_HeightScale;
-    minX = maxX = arg0[0].x;
-    minZ = maxZ = arg0[0].z;
+    minX = maxX = frustumPts[0].x;
+    minZ = maxZ = frustumPts[0].z;
 
     for (i = 1; i < 5; i++) {
-        if (arg0[i].x < minX) {
-            minX = arg0[i].x;
-        } else if (arg0[i].x > maxX) {
-            maxX = arg0[i].x;
+        if (frustumPts[i].x < minX) {
+            minX = frustumPts[i].x;
+        } else if (frustumPts[i].x > maxX) {
+            maxX = frustumPts[i].x;
         }
-        if (arg0[i].z < minZ) {
-            minZ = arg0[i].z;
-        } else if (arg0[i].z > maxZ) {
-            maxZ = arg0[i].z;
+        if (frustumPts[i].z < minZ) {
+            minZ = frustumPts[i].z;
+        } else if (frustumPts[i].z > maxZ) {
+            maxZ = frustumPts[i].z;
         }
     }
 
@@ -580,9 +580,9 @@ void World_CullCells(Vec3f *arg0) {
     g_GridRows = (maxZ >= 0.0f) ? ((s32)maxZ + 1) : (s32)maxZ;
 
     for (i = 0; i < 5; i++) {
-        pts[i].x = arg0[i].x - g_GridX;
-        pts[i].y = arg0[i].y;
-        pts[i].z = arg0[i].z - g_GridZ;
+        pts[i].x = frustumPts[i].x - g_GridX;
+        pts[i].y = frustumPts[i].y;
+        pts[i].z = frustumPts[i].z - g_GridZ;
     }
 
     g_GridCols -= g_GridX;
@@ -602,14 +602,14 @@ void World_CullCells(Vec3f *arg0) {
     World_ClipSpan(&pts[3], &pts[2], &pts[1], scale);
 }
 
-TileNode *World_CollectTiles(Vec3f *arg0, Vec3f *arg1) {
+TileNode *World_CollectTiles(Vec3f *frustumPts, Vec3f *centre) {
     TileNode *cur = NULL;
     TileNode *head = NULL;
     s32 count = 0;
     s32 clamped = 0;
     s32 w = g_GridCols;
     s32 h = g_GridRows;
-    f32 dz = ((f32)g_GridZ - arg0->z) + 0.5f;
+    f32 dz = ((f32)g_GridZ - frustumPts->z) + 0.5f;
     u16 *gridPtr;
     s32 z;
     s32 x;
@@ -646,7 +646,7 @@ TileNode *World_CollectTiles(Vec3f *arg0, Vec3f *arg1) {
     }
 
     for (z = 0; z < h; z++) {
-        f32 dx = ((f32)g_GridX - arg0->x) + 0.5f;
+        f32 dx = ((f32)g_GridX - frustumPts->x) + 0.5f;
         for (x = 0; x < w; x++) {
             s32 idx = x + (z << 6);
             if (g_GridTop[0][idx] != -128 || g_GridBottom[0][idx] != -128) {
@@ -680,8 +680,8 @@ TileNode *World_CollectTiles(Vec3f *arg0, Vec3f *arg1) {
                         TileSubObj *sub;
                         F5_PTR_SET(g_GridTiles[z][x], void, node);
                         sub = &F5_PTR_GET(node->obj, TileObj)->sub;
-                        sub->x = (s16)(s32)((((f32)(x + g_GridX) + (f32)(x + g_GridX)) + world_hmap.minX - arg1->x) * 512.0f * 0.5f);
-                        sub->z = (s16)(s32)((((f32)(z + g_GridZ) + (f32)(z + g_GridZ)) + world_hmap.minZ - arg1->z) * 512.0f * 0.5f);
+                        sub->x = (s16)(s32)((((f32)(x + g_GridX) + (f32)(x + g_GridX)) + world_hmap.minX - centre->x) * 512.0f * 0.5f);
+                        sub->z = (s16)(s32)((((f32)(z + g_GridZ) + (f32)(z + g_GridZ)) + world_hmap.minZ - centre->z) * 512.0f * 0.5f);
                         sub->y = 0;
                         sub->f10 = 0;
                         if (cur == NULL) {
@@ -753,15 +753,15 @@ TileNode *World_CollectTiles(Vec3f *arg0, Vec3f *arg1) {
         }
         dz += 1.0f;
     }
-    if (((F5_PTR_ADDR(arg0) << 1) & 1U) != 0U) {
+    if (((F5_PTR_ADDR(frustumPts) << 1) & 1U) != 0U) {
         s32 z = (s32)F5_PTR_ADDR(gridPtr);
         do { z += (s32)F5_PTR_ADDR(gridPtr); z += (s32)F5_PTR_ADDR(gridPtr); z += (s32)F5_PTR_ADDR(gridPtr); } while (0);
-        *(s32 *)arg0 = z;
+        *(s32 *)frustumPts = z;
     }
     return head;
 }
 
-s32 World_LinkPatches(SortNode *arg0, F5_PTR_CELL(DrawPatch) *arg1) {
+s32 World_LinkPatches(SortNode *headNode, F5_PTR_CELL(DrawPatch) *outNearList) {
     DrawPatch *split = NULL;
     SortNode *node;
     SortNode *stopNode;
@@ -769,17 +769,17 @@ s32 World_LinkPatches(SortNode *arg0, F5_PTR_CELL(DrawPatch) *arg1) {
     s32 score;
     DrawPatch *patch;
 
-    if (arg0 == NULL) {
+    if (headNode == NULL) {
         return 0;
     }
 
     band = 0;
     stopNode = NULL;
-    while (arg0->dist < g_WorldDetailDefault[band + 1]) {
+    while (headNode->dist < g_WorldDetailDefault[band + 1]) {
         band++;
     }
 
-    node = arg0;
+    node = headNode;
     score = 0;
     while (1) {
         TerrainTile *tile = F5_PTR_GET(node->tile, TerrainTile);
@@ -876,7 +876,7 @@ s32 World_LinkPatches(SortNode *arg0, F5_PTR_CELL(DrawPatch) *arg1) {
             F5_PTR_SET(F5_PTR_GET(F5_PTR_GET(node->next, SortNode)->tile, TerrainTile)->patch.prev, DrawPatch, NULL);
             F5_PTR_SET(F5_PTR_GET(node->tile, TerrainTile)->patch.next, DrawPatch, NULL);
             split = &F5_PTR_GET(F5_PTR_GET(node->next, SortNode)->tile, TerrainTile)->patch;
-            F5_PTR_SET(*arg1, DrawPatch, split);
+            F5_PTR_SET(*outNearList, DrawPatch, split);
         }
         node = F5_PTR_GET(node->next, SortNode);
     }
@@ -904,7 +904,7 @@ s32 World_LinkPatches(SortNode *arg0, F5_PTR_CELL(DrawPatch) *arg1) {
         }
     }
 
-    for (node = arg0; node != NULL; node = F5_PTR_GET(node->next, SortNode)) {
+    for (node = headNode; node != NULL; node = F5_PTR_GET(node->next, SortNode)) {
         s32 gz;
         SortNode *sn;
 
@@ -934,7 +934,7 @@ s32 World_LinkPatches(SortNode *arg0, F5_PTR_CELL(DrawPatch) *arg1) {
         }
     }
 
-    F5_PTR_SET(F5_PTR_GET(arg0->tile, TerrainTile)->patch.prev, DrawPatch, NULL);
+    F5_PTR_SET(F5_PTR_GET(headNode->tile, TerrainTile)->patch.prev, DrawPatch, NULL);
     return score;
 }
 
@@ -990,8 +990,8 @@ void *World_Draw(Vec3f *centre, F5_PTR_CELL(void) *nearList, f32 fovDeg) {
     return &F5_PTR_GET(list->tile, TilePatchObj)->patch;
 }
 
-void L3d_MarkTiles8000(f32 arg0, f32 arg1, f32 arg2, f32 arg3) {
-    s32 x0 = (s32)((arg0 - world_hmap.minX) * 0.5f);
+void L3d_MarkTiles8000(f32 minX, f32 maxX, f32 minZ, f32 maxZ) {
+    s32 x0 = (s32)((minX - world_hmap.minX) * 0.5f);
     s32 x1;
     s32 z0;
     s32 z1;
@@ -1000,15 +1000,15 @@ void L3d_MarkTiles8000(f32 arg0, f32 arg1, f32 arg2, f32 arg3) {
     if (x0 < 0) {
         x0 = 0;
     }
-    x1 = (s32)((arg1 - world_hmap.minX) * 0.5f);
+    x1 = (s32)((maxX - world_hmap.minX) * 0.5f);
     if (x1 >= world_hmap.width) {
         x1 = world_hmap.width - 1;
     }
-    z0 = (s32)((arg2 - world_hmap.minZ) * 0.5f);
+    z0 = (s32)((minZ - world_hmap.minZ) * 0.5f);
     if (z0 < 0) {
         z0 = 0;
     }
-    z1 = (s32)((arg3 - world_hmap.minZ) * 0.5f);
+    z1 = (s32)((maxZ - world_hmap.minZ) * 0.5f);
     if (z1 >= world_hmap.height) {
         z1 = world_hmap.height - 1;
     }
@@ -1020,8 +1020,8 @@ void L3d_MarkTiles8000(f32 arg0, f32 arg1, f32 arg2, f32 arg3) {
     }
 }
 
-void L3d_MarkTiles4000(f32 arg0, f32 arg1, f32 arg2, f32 arg3) {
-    s32 x0 = (s32)((arg0 - world_hmap.minX) * 0.5f);
+void L3d_MarkTiles4000(f32 minX, f32 maxX, f32 minZ, f32 maxZ) {
+    s32 x0 = (s32)((minX - world_hmap.minX) * 0.5f);
     s32 x1;
     s32 z0;
     s32 z1;
@@ -1030,15 +1030,15 @@ void L3d_MarkTiles4000(f32 arg0, f32 arg1, f32 arg2, f32 arg3) {
     if (x0 < 0) {
         x0 = 0;
     }
-    x1 = (s32)((arg1 - world_hmap.minX) * 0.5f);
+    x1 = (s32)((maxX - world_hmap.minX) * 0.5f);
     if (x1 >= world_hmap.width) {
         x1 = world_hmap.width - 1;
     }
-    z0 = (s32)((arg2 - world_hmap.minZ) * 0.5f);
+    z0 = (s32)((minZ - world_hmap.minZ) * 0.5f);
     if (z0 < 0) {
         z0 = 0;
     }
-    z1 = (s32)((arg3 - world_hmap.minZ) * 0.5f);
+    z1 = (s32)((maxZ - world_hmap.minZ) * 0.5f);
     if (z1 >= world_hmap.height) {
         z1 = world_hmap.height - 1;
     }
@@ -1050,7 +1050,7 @@ void L3d_MarkTiles4000(f32 arg0, f32 arg1, f32 arg2, f32 arg3) {
     }
 }
 
-s32 World_Load(const s32 arg0, char *arg1, char *arg2) {
+s32 World_Load(const s32 skipLights, char *worldName, char *unusedName) {
     char path[40];
     Vec3f normCol;
     s32 sz;
@@ -1064,7 +1064,7 @@ s32 World_Load(const s32 arg0, char *arg1, char *arg2) {
     s32 numDir;
     s32 numNodes;
 
-    sprintf(path, "%s/hmp", arg1);
+    sprintf(path, "%s/hmp", worldName);
     sz = drive_entry_stored_size(g_data_drive, path);
     F5_PTR_SET(world_map, HmpHeader, gsys_malloc(sz, 0));
     fd = drive_ring_post_open(g_GameThreadId, 0, g_data_drive, path, 0);
@@ -1118,7 +1118,7 @@ s32 World_Load(const s32 arg0, char *arg1, char *arg2) {
         }
     }
 
-    sprintf(path, "%s_TEX", arg1);
+    sprintf(path, "%s_TEX", worldName);
     sz = drive_entry_stored_size(g_data_drive, path);
     F5_PTR_SET(world_hmap.texTable, u16, gsys_malloc(sz, 0));
     fd = drive_ring_post_open(g_GameThreadId, 0, g_data_drive, path, 0);
@@ -1144,7 +1144,7 @@ s32 World_Load(const s32 arg0, char *arg1, char *arg2) {
                         F5_PTR_GET(F5_PTR_GET(world_map, HmpHeader)->lightTable, WorldLightTable)->lights[i].color.y = -F5_PTR_GET(F5_PTR_GET(world_map, HmpHeader)->lightTable, WorldLightTable)->lights[i].color.y;
                         F5_PTR_GET(F5_PTR_GET(world_map, HmpHeader)->lightTable, WorldLightTable)->lights[i].color.z = -F5_PTR_GET(F5_PTR_GET(world_map, HmpHeader)->lightTable, WorldLightTable)->lights[i].color.z;
                     }
-                    if (arg0 == 0) {
+                    if (skipLights == 0) {
                         F5_PTR_SET(g_WorldLights[numDir].next, HalLight, NULL);
                         if (numDir == 0) {
                             F5_PTR_SET(g_WorldLights[0].prev, HalLight, NULL);
@@ -1198,7 +1198,7 @@ s32 World_Load(const s32 arg0, char *arg1, char *arg2) {
     g_WorldLightObj.y = (f32)F5_PTR_GET(F5_PTR_GET(world_map, HmpHeader)->lightTable, WorldLightTable)->fog[1] / 255.0f;
     g_WorldLightObj.z = (f32)F5_PTR_GET(F5_PTR_GET(world_map, HmpHeader)->lightTable, WorldLightTable)->fog[2] / 255.0f;
 
-    if (arg0 == 0) {
+    if (skipLights == 0) {
         if (numDir < 4) {
             F5_PTR_SET(g_WorldLights[numDir].next, HalLight, NULL);
             if (numDir == 0) {
@@ -1231,7 +1231,7 @@ s32 World_Load(const s32 arg0, char *arg1, char *arg2) {
         F5_PTR_SET((o).verts, void, NULL); \
         node_pending_pair_clear(&(o)); \
     } while (0)
-s32 World_Handler(GameObj *obj, u16 msg, void *arg2) {
+s32 World_Handler(GameObj *obj, u16 msg, void *msgData) {
     WorldVars *wv = F5_PTR_GET(obj->data, WorldVars);
     switch (msg) {
     case MSG_DESTROY:
@@ -1267,7 +1267,7 @@ s32 World_Handler(GameObj *obj, u16 msg, void *arg2) {
         wv->skyObj = actor_create((void *)sky_weather_actor_handler, NULL, 4, 100);
         break;
     case MSG_DRAW: {
-        DrawMsgArgs *data = (DrawMsgArgs *)arg2;
+        DrawMsgArgs *data = (DrawMsgArgs *)msgData;
         Vec3f centre;
         void *patches;
         F5_PTR_SET(wv->nearObj.prims, void, NULL);
@@ -1341,7 +1341,7 @@ s32 World_Handler(GameObj *obj, u16 msg, void *arg2) {
     return 1;
 }
 
-void World_FlattenTiles(s32 arg0) {
+void World_FlattenTiles(s32 levelId) {
     u8 *mask;
     u16 *gridPtr;
     s32 x;
@@ -1484,14 +1484,14 @@ void World_FlattenTiles(s32 arg0) {
     heap_free(mask);
 }
 
-void World_Init(s32 arg0) {
+void World_Init(s32 maxTiles) {
     char buf[40];
-    g_WorldMaxTiles = arg0;
+    g_WorldMaxTiles = maxTiles;
     sprintf(g_WorldName, "level/lv_%c", g_CurrentLevelId < 10 ? g_CurrentLevelId + '0' : g_CurrentLevelId + 'W');
     F5_PTR_SET(world_map, HmpHeader, NULL);
     if (g_CurrentLevelId != 10) {
-        TileCache_Init(arg0);
-        F5_PTR_SET(sorted_pool, TileNode, heap_alloc(arg0 * 0x18, 0));
+        TileCache_Init(maxTiles);
+        F5_PTR_SET(sorted_pool, TileNode, heap_alloc(maxTiles * 0x18, 0));
     }
     World_Load(0, g_WorldName, g_WorldName);
     level_objects_load(g_WorldName);
@@ -1519,7 +1519,7 @@ void World_Init(s32 arg0) {
     g_HalRenderEnableMask = 0;
 }
 
-void World_UpdateLod(FogOut *arg0) {
+void World_UpdateLod(FogOut *fogOut) {
     f32 y = F5_PTR_GET(g_ViewCamera, ViewCam)->view.t.y;
     f32 f;
 
@@ -1541,7 +1541,7 @@ void World_UpdateLod(FogOut *arg0) {
         g_world_patch_min_split_dist_sq = (v * v) * g_WorldDistNear * g_WorldDistNear;
     }
     f = (g_WorldDistNear - g_WorldDistNear * 0.25f) + 1.0f;
-    arg0->zFar = f + f;
+    fogOut->zFar = f + f;
 }
 
 void World_Shutdown(void) {
@@ -1559,11 +1559,11 @@ void World_Shutdown(void) {
     }
 }
 
-void World_SetViewAspect(f32 arg0) {
-    g_ViewScale = arg0;
+void World_SetViewAspect(f32 aspectScale) {
+    g_ViewScale = aspectScale;
 }
 
-void World_SetDetail(f32 arg0, f32 arg1) {
-    g_WorldDistNear_b2 = arg0;
-    g_WorldDistFar = arg1;
+void World_SetDetail(f32 distNear, f32 distFar) {
+    g_WorldDistNear_b2 = distNear;
+    g_WorldDistFar = distFar;
 }

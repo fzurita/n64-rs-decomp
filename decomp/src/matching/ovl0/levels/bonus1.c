@@ -26,25 +26,25 @@ extern void Script_SayDelayed(s32, f32);
 extern void Script_QueueBoxSong(const char *, s32);
 extern void Script_PlayJingle(s32);
 void Mission_Bonus1_ResetAltitudeWarn(void);
-void Mission_Bonus1_UpdateMusic(f32 arg0);
+void Mission_Bonus1_UpdateMusic(f32 dt);
 
-s32 Mission_Bonus1_Update(f32 arg0) {
-    s32 temp_v0;
-    s32 temp_v0_10;
-    s32 temp_v0_11;
-    s32 temp_v0_12;
-    s32 temp_v0_13;
-    s32 temp_v0_14;
-    s32 temp_v0_15;
-    s32 temp_v0_16;
-    s32 temp_v0_2;
-    s32 temp_v0_3;
-    s32 temp_v0_4;
-    s32 temp_v0_5;
-    s32 temp_v0_6;
-    s32 temp_v0_7;
-    s32 temp_v0_8;
-    s32 temp_v0_9;
+s32 Mission_Bonus1_Update(f32 dt) {
+    s32 finishFlag;
+    s32 loseBronzeTier;
+    s32 loseSilverFlag;
+    s32 loseSilverTier;
+    s32 finishFailFlag;
+    s32 ring1Missed;
+    s32 ring2Missed;
+    s32 ring3Missed;
+    s32 goldTierFlag;
+    s32 finishSilverFlag;
+    s32 silverTierFlag;
+    s32 finishBronzeFlag;
+    s32 bronzeTierFlag;
+    s32 loseGoldFlag;
+    s32 loseGoldTier;
+    s32 loseBronzeFlag;
 
     if ((Script_IsRetry() == 0) && (g_bonus1_intro_said == 0)) {
         g_bonus1_intro_said = 1;
@@ -55,10 +55,10 @@ s32 Mission_Bonus1_Update(f32 arg0) {
         Script_SayDelayed(0x180, 0.0f);
         Script_SayDelayed(0x252, 0.0f);
     }
-    temp_v0 = Script_GetFlag(3);
-    if (temp_v0 == 1) {
-        temp_v0_2 = Script_GetFlag(7);
-        if ((temp_v0_2 == temp_v0) && (g_bonus1_race_ended == 0)) {
+    finishFlag = Script_GetFlag(3);
+    if (finishFlag == 1) {
+        goldTierFlag = Script_GetFlag(7);
+        if ((goldTierFlag == finishFlag) && (g_bonus1_race_ended == 0)) {
             Script_WinMission();
             Script_PlayCutscene("Camera_Win");
             Script_SayDelayed(0x182, 0.0f);
@@ -66,77 +66,77 @@ s32 Mission_Bonus1_Update(f32 arg0) {
             Script_SayDelayed(0x148, 0.0f);
             Script_SetFlag(0xB, 1);
             Script_SetByte7041de(3);
-            g_bonus1_race_ended = temp_v0_2;
+            g_bonus1_race_ended = goldTierFlag;
         }
     }
-    temp_v0_3 = Script_GetFlag(3);
-    if (temp_v0_3 == 1) {
-        temp_v0_4 = Script_GetFlag(8);
-        if ((temp_v0_4 == temp_v0_3) && (g_bonus1_race_ended == 0)) {
+    finishSilverFlag = Script_GetFlag(3);
+    if (finishSilverFlag == 1) {
+        silverTierFlag = Script_GetFlag(8);
+        if ((silverTierFlag == finishSilverFlag) && (g_bonus1_race_ended == 0)) {
             Script_WinMission();
             Script_PlayCutscene("Camera_Win");
             Script_SayDelayed(0x181, 0.0f);
             Script_SetFlag(0xB, 1);
             Script_SetByte7041de(2);
-            g_bonus1_race_ended = temp_v0_4;
+            g_bonus1_race_ended = silverTierFlag;
         }
     }
-    temp_v0_5 = Script_GetFlag(3);
-    if (temp_v0_5 == 1) {
-        temp_v0_6 = Script_GetFlag(9);
-        if ((temp_v0_6 == temp_v0_5) && (g_bonus1_race_ended == 0)) {
+    finishBronzeFlag = Script_GetFlag(3);
+    if (finishBronzeFlag == 1) {
+        bronzeTierFlag = Script_GetFlag(9);
+        if ((bronzeTierFlag == finishBronzeFlag) && (g_bonus1_race_ended == 0)) {
             Script_WinMission();
             Script_PlayCutscene("Camera_Win");
             Script_SayDelayed(0x181, 0.0f);
             Script_SetFlag(0xB, 1);
             Script_SetByte7041de(1);
-            g_bonus1_race_ended = temp_v0_6;
+            g_bonus1_race_ended = bronzeTierFlag;
         }
     }
-    temp_v0_7 = Script_GetFlag(5);
-    if (temp_v0_7 == 1) {
-        temp_v0_8 = Script_GetFlag(7);
-        if ((temp_v0_8 == temp_v0_7) && (g_bonus1_race_ended == 0)) {
+    loseGoldFlag = Script_GetFlag(5);
+    if (loseGoldFlag == 1) {
+        loseGoldTier = Script_GetFlag(7);
+        if ((loseGoldTier == loseGoldFlag) && (g_bonus1_race_ended == 0)) {
             Script_FailMission();
             Script_PlayCutscene("Camera_Lose");
             Script_SayDelayed(0x3A, 0.0f);
             Script_SetFlag(0xA, 1);
             Script_SetByte7041de(0);
-            g_bonus1_race_ended = temp_v0_8;
+            g_bonus1_race_ended = loseGoldTier;
         }
     }
-    temp_v0_9 = Script_GetFlag(4);
-    if (temp_v0_9 == 1) {
-        temp_v0_10 = Script_GetFlag(9);
-        if ((temp_v0_10 == temp_v0_9) && (g_bonus1_race_ended == 0)) {
+    loseBronzeFlag = Script_GetFlag(4);
+    if (loseBronzeFlag == 1) {
+        loseBronzeTier = Script_GetFlag(9);
+        if ((loseBronzeTier == loseBronzeFlag) && (g_bonus1_race_ended == 0)) {
             Script_FailMission();
             Script_PlayCutscene("Camera_Lose");
             Script_SayDelayed(0x3A, 0.0f);
             Script_SetFlag(0xA, 1);
             Script_SetByte7041de(0);
-            g_bonus1_race_ended = temp_v0_10;
+            g_bonus1_race_ended = loseBronzeTier;
         }
     }
-    temp_v0_11 = Script_GetFlag(6);
-    if (temp_v0_11 == 1) {
-        temp_v0_12 = Script_GetFlag(8);
-        if ((temp_v0_12 == temp_v0_11) && (g_bonus1_race_ended == 0)) {
+    loseSilverFlag = Script_GetFlag(6);
+    if (loseSilverFlag == 1) {
+        loseSilverTier = Script_GetFlag(8);
+        if ((loseSilverTier == loseSilverFlag) && (g_bonus1_race_ended == 0)) {
             Script_FailMission();
             Script_PlayCutscene("Camera_Lose");
             Script_SayDelayed(0x3A, 0.0f);
             Script_SayDelayed(0x143, 0.0f);
             Script_SetFlag(0xA, 1);
             Script_SetByte7041de(0);
-            g_bonus1_race_ended = temp_v0_12;
+            g_bonus1_race_ended = loseSilverTier;
         }
     }
-    temp_v0_13 = Script_GetFlag(3);
-    if ((temp_v0_13 == 1) && (Script_GetFlag(8) == 0) && (Script_GetFlag(9) == 0) && (Script_GetFlag(7) == 0) && (g_bonus1_race_ended == 0)) {
+    finishFailFlag = Script_GetFlag(3);
+    if ((finishFailFlag == 1) && (Script_GetFlag(8) == 0) && (Script_GetFlag(9) == 0) && (Script_GetFlag(7) == 0) && (g_bonus1_race_ended == 0)) {
         Script_FailMission();
         Script_PlayCutscene("Camera_Lose");
         Script_SayDelayed(0x26B, 0.0f);
         Script_SayDelayed(0x3A, 0.0f);
-        g_bonus1_race_ended = temp_v0_13;
+        g_bonus1_race_ended = finishFailFlag;
         Script_SetFlag(0xA, 1);
         Script_SetByte7041de(0);
     }
@@ -155,25 +155,25 @@ s32 Mission_Bonus1_Update(f32 arg0) {
         Script_SetFlag(0xA, 1);
         Script_SetByte7041de(0);
     }
-    temp_v0_14 = Script_GetFlag(0x14);
-    if ((temp_v0_14 == 1) && (g_bonus1_ring1_missed_fail == 0)) {
+    ring1Missed = Script_GetFlag(0x14);
+    if ((ring1Missed == 1) && (g_bonus1_ring1_missed_fail == 0)) {
         Script_FailMission();
         Script_SayDelayed(0x1F0, 0.0f);
-        g_bonus1_ring1_missed_fail = temp_v0_14;
+        g_bonus1_ring1_missed_fail = ring1Missed;
     }
-    temp_v0_15 = Script_GetFlag(0x15);
-    if ((temp_v0_15 == 1) && (g_bonus1_ring2_missed_fail == 0)) {
+    ring2Missed = Script_GetFlag(0x15);
+    if ((ring2Missed == 1) && (g_bonus1_ring2_missed_fail == 0)) {
         Script_FailMission();
         Script_SayDelayed(0x1F0, 0.0f);
-        g_bonus1_ring2_missed_fail = temp_v0_15;
+        g_bonus1_ring2_missed_fail = ring2Missed;
     }
-    temp_v0_16 = Script_GetFlag(0x16);
-    if ((temp_v0_16 == 1) && (g_bonus1_ring3_missed_fail == 0)) {
+    ring3Missed = Script_GetFlag(0x16);
+    if ((ring3Missed == 1) && (g_bonus1_ring3_missed_fail == 0)) {
         Script_FailMission();
         Script_SayDelayed(0x1F0, 0.0f);
-        g_bonus1_ring3_missed_fail = temp_v0_16;
+        g_bonus1_ring3_missed_fail = ring3Missed;
     }
-    Mission_Bonus1_UpdateMusic(arg0);
+    Mission_Bonus1_UpdateMusic(dt);
     return 0;
 }
 
@@ -181,7 +181,7 @@ void Mission_Bonus1_ResetAltitudeWarn(void) {
     g_bonus1_altitude_warn_active = 0;
 }
 
-void Mission_Bonus1_UpdateMusic(f32 arg0) {
+void Mission_Bonus1_UpdateMusic(f32 dt) {
     if (g_bonus1_music_place == 0) {
         if (Script_GetFlag(9) != 0) {
             g_bonus1_music_place = 1;

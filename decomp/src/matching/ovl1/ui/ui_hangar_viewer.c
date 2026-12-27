@@ -274,12 +274,12 @@ f32 ui_hangar_text_layout(u8 row, HalTextNode *node);
 void ui_hangar_audio_init(u8 idx);
 void ui_hangar_audio_update(f32 dt, f32 yOff, u32 group);
 void ui_hangar_models_init(u8 idx);
-void Scroller_LoadPlayerCraft(u8 arg0);
+void Scroller_LoadPlayerCraft(u8 chapter);
 void Scroller_Free(void);
-void ui_hangar_list_clear(void *arg0);
+void ui_hangar_list_clear(void *node);
 void Scroller_FreeObjects(ItemList *list);
-void Scroller_FreeFlyBy(u8 arg0);
-s32 *ui_hangar_camera_update(f32 arg0);
+void Scroller_FreeFlyBy(u8 chapter);
+s32 *ui_hangar_camera_update(f32 yOff);
 void Scroller_HwCallLocked(s32 unused0);
 void ui_hangar_list_append(ListHead20 *list, ListNode *node);
 void ui_hangar_node_append(ListHead10 *list, ListNode *node);
@@ -924,7 +924,7 @@ void ui_hangar_models_init(u8 idx) {
     }
 }
 
-void Scroller_LoadPlayerCraft(u8 arg0) {
+void Scroller_LoadPlayerCraft(u8 chapter) {
     void *a = NULL;
     void *b = NULL;
     u8 i;
@@ -969,13 +969,13 @@ void Scroller_LoadPlayerCraft(u8 arg0) {
     default:
         return;
     }
-    F5_PTR_SET(g_ScrollerCraftModels[arg0][0], char, (char *)a);
+    F5_PTR_SET(g_ScrollerCraftModels[chapter][0], char, (char *)a);
     for (i = 0; i < 4; i++) {
-        if (F5_PTR_GET(g_ScrollerCraftPackages[arg0][i], char) == NULL) {
-            F5_PTR_SET(g_ScrollerCraftPackages[arg0][i], char, (char *)b);
+        if (F5_PTR_GET(g_ScrollerCraftPackages[chapter][i], char) == NULL) {
+            F5_PTR_SET(g_ScrollerCraftPackages[chapter][i], char, (char *)b);
             return;
         }
-        if (string_compare_strlen_bound(F5_PTR_GET(g_ScrollerCraftPackages[arg0][i], char), b) == 0) {
+        if (string_compare_strlen_bound(F5_PTR_GET(g_ScrollerCraftPackages[chapter][i], char), b) == 0) {
             break;
         }
     }
@@ -988,15 +988,15 @@ void Scroller_Free(void) {
     heap_free(F5_PTR_GET(g_ScrollerBufC, void));
 }
 
-void ui_hangar_list_clear(void *arg0) {
-    s32 *var_s0;
+void ui_hangar_list_clear(void *node) {
+    s32 *cur;
 
-    var_s0 = F5_PTR_LOAD((s8 *)(arg0) + 0x10, s32);
-    if (var_s0 != NULL) {
+    cur = F5_PTR_LOAD((s8 *)(node) + 0x10, s32);
+    if (cur != NULL) {
         do {
-            desc_chunk_list_append(var_s0);
-            var_s0 = F5_PTR(s32, *var_s0);
-        } while (var_s0 != NULL);
+            desc_chunk_list_append(cur);
+            cur = F5_PTR(s32, *cur);
+        } while (cur != NULL);
     }
 }
 
@@ -1004,17 +1004,17 @@ void Scroller_FreeObjects(ItemList *list) {
     ItemNode *cur = F5_PTR_GET(list->head, ItemNode);
 
     while (cur != NULL) {
-        ItemNode *tmp = cur;
+        ItemNode *node = cur;
         cur = F5_PTR_GET(cur->next, ItemNode);
-        if (F5_PTR_GET(tmp->data, void) != NULL) {
-            heap_free(F5_PTR_GET(tmp->data, void));
+        if (F5_PTR_GET(node->data, void) != NULL) {
+            heap_free(F5_PTR_GET(node->data, void));
         }
-        heap_free(tmp);
+        heap_free(node);
     }
     heap_free(F5_PTR_GET(g_ScrollerLetters, ScrollerLetter));
 }
 
-void Scroller_FreeFlyBy(u8 arg0) {
+void Scroller_FreeFlyBy(u8 chapter) {
     u8 i;
 
     for (i = 0; i < 2; i++) {
@@ -1022,14 +1022,14 @@ void Scroller_FreeFlyBy(u8 arg0) {
             hob_inst_destroy(F5_PTR_GET(g_ScrollerObjs[i].inst, ModelInst));
         }
     }
-    for (i = 0; i < g_ScrollerFlyByCraftCount[arg0]; i++) {
+    for (i = 0; i < g_ScrollerFlyByCraftCount[chapter]; i++) {
         hob_inst_destroy(F5_PTR_GET(g_ScrollerFlyObjs[i].inst, ModelInst));
     }
 }
 
-s32 *ui_hangar_camera_update(f32 arg0) {
+s32 *ui_hangar_camera_update(f32 yOff) {
     hal_MtxSetScale(&g_ScrollerMatrix, 0.625f, 0.625f, 1.0f);
-    vec3_add_inplace(&g_ScrollerMatrix, 0.0f, arg0, 0.0f);
+    vec3_add_inplace(&g_ScrollerMatrix, 0.0f, yOff, 0.0f);
     hal_MtxInverse(g_ScrollerViewMatrix, &g_ScrollerMatrix);
     return (s32 *)&g_ScrollerMatrix;
 }

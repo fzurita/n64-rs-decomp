@@ -13,15 +13,15 @@
      v.y *= g_WorldViewDist;
      v.z *= g_WorldViewDist;
 @@ -1487,5 +1490,11 @@
- void World_Init(s32 arg0) {
+ void World_Init(s32 maxTiles) {
      char buf[40];
 +    /* [widescreen] Widescreen widens the terrain frustum by ~1.46x, which
 +     * overflows the 400-tile pool used by intro/cutscenes (k_CsMaxTiles) and
 +     * drops/thrashes visible terrain tiles. Expand to 768 in 8 MiB mode. */
-+    if (arg0 > 0 && arg0 < 768 && pc_widescreen_aspect_scale() > 1.01f && g_GameInfo.flag23 != 0) {
-+        arg0 = 768;
++    if (maxTiles > 0 && maxTiles < 768 && pc_widescreen_aspect_scale() > 1.01f && g_GameInfo.flag23 != 0) {
++        maxTiles = 768;
 +    }
-     g_WorldMaxTiles = arg0;
+     g_WorldMaxTiles = maxTiles;
      sprintf(g_WorldName, "level/lv_%c", g_CurrentLevelId < 10 ? g_CurrentLevelId + '0' : g_CurrentLevelId + 'W');
      F5_PTR_SET(world_map, HmpHeader, NULL);
 --- a/main/math/math_lib.c

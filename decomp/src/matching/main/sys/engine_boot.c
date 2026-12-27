@@ -236,34 +236,34 @@ void debug_font_puts(u8 *s) {
     g_dbg_font_cursor_x = 0x28;
 }
 
-void debug_font_init(s32 arg0)
+void debug_font_init(s32 threadId)
 {
   MatDesc mat;
   TexDesc tex;
   s32 drive;
-  u16 tmp2;
+  u16 height;
   u32 sz;
   FontImg *buf;
-  int tmp0;
+  int ready;
   s32 fd;
-  tmp0 = 0;
-  g_dbg_font_ready = tmp0;
+  ready = 0;
+  g_dbg_font_ready = ready;
   g_dbg_font_char_count = 0;
   drive = drive_mount_load(k_str_dbg_data);
   if (drive != (-1))
   {
     sz = drive_entry_stored_size(drive, k_str_dbg_font);
     buf = heap_alloc(sz, 8);
-    fd = drive_ring_post_open(arg0, (void *) 0, drive, k_str_dbg_font, 0);
-    drive_ring_post_read(arg0, (void *) 0, fd, 0, sz, buf);
-    gsys_UnloadResource(arg0, fd);
+    fd = drive_ring_post_open(threadId, (void *) 0, drive, k_str_dbg_font, 0);
+    drive_ring_post_read(threadId, (void *) 0, fd, 0, sz, buf);
+    gsys_UnloadResource(threadId, fd);
     F5_PTR_SET(tex.pixels, void, buf->pixels);
     F5_PTR_SET(tex.pal, void, buf->pal);
     F5_PTR_SET(tex.name, void, (void *) k_str_dbg_fonttex);
     tex.w = buf->w;
-    tmp2 = buf->h;
+    height = buf->h;
     tex.f2c = 1;
-    tex.h = tmp2;
+    tex.h = height;
     tex.flags = buf->fmt | 0x4000;
     tex.f30 = 0;
     tex.f31 = 0;
@@ -287,7 +287,7 @@ void debug_font_putchar(s16 x, s16 y, u8 ch) {
     }
 }
 
-void debug_font_set_cursor(s32 arg0, s32 arg1) {
-    g_dbg_font_cursor_x = ((s32) (arg0 << 0x10) >> 0xD) + 0x28;
-    g_dbg_font_cursor_y = ((s32) (arg1 << 0x10) >> 0xD) + 0x10;
+void debug_font_set_cursor(s32 col, s32 row) {
+    g_dbg_font_cursor_x = ((s32) (col << 0x10) >> 0xD) + 0x28;
+    g_dbg_font_cursor_y = ((s32) (row << 0x10) >> 0xD) + 0x10;
 }

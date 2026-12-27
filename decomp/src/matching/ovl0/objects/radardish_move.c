@@ -54,12 +54,12 @@ extern u8 ai_is_target_in_cone(void *);
 extern void * ai_get_target_pose(void *, void *);
 extern Vec3f g_radardish_back_vec;
 
-void RadarDish_UpdateMove(TurretObj *arg0, f32 arg1) {
+void RadarDish_UpdateMove(TurretObj *dish, f32 dt) {
     Mat3x4 mat;
     Mat3x4 inv;
     Vec3f dir;
     Vec3f cur;
-    Vec3f tmp;
+    Vec3f axis;
     Quat q;
     Vec3f cross;
     Vec3f a;
@@ -70,63 +70,63 @@ void RadarDish_UpdateMove(TurretObj *arg0, f32 arg1) {
     f32 yaw;
     f32 pitch;
 
-    if (ai_has_valid_target(F5_PTR_GET(arg0->ai, void)) == 1 && ai_is_target_in_cone(F5_PTR_GET(arg0->ai, void)) == 1) {
-        target = ai_get_target_pose(F5_PTR_GET(arg0->ai, void), 0);
-        pose_to_mtx34_scaled(&mat, arg0, 1.0f);
+    if (ai_has_valid_target(F5_PTR_GET(dish->ai, void)) == 1 && ai_is_target_in_cone(F5_PTR_GET(dish->ai, void)) == 1) {
+        target = ai_get_target_pose(F5_PTR_GET(dish->ai, void), 0);
+        pose_to_mtx34_scaled(&mat, dish, 1.0f);
         hal_MtxInverse(&inv, &mat);
         hal_MtxTransformPoint(&inv, target, &cur);
-        cur.y -= arg0->pivot_y;
+        cur.y -= dish->pivot_y;
         hal_VecNormalizeTo(&dir, &cur);
-        sincos_rotate_buffer_apply(&mat, arg0->pitch);
-        rot_matrix_angle_neg_call(&mat, arg0->yaw);
+        sincos_rotate_buffer_apply(&mat, dish->pitch);
+        rot_matrix_angle_neg_call(&mat, dish->yaw);
         hal_MtxTransformPoint(&mat, &g_radardish_back_vec, &cur);
         ang = math_acos_via_asin_complement(three_component_dot_product(&cur, &dir)) * 57.29578f;
         if (ang > 0.001f) {
-            if (ang > 10.0f && arg0->snd_active == 0) {
-                arg0->snd_active = 1;
-                sndAddEmitterEx(&arg0->snd_handle, &arg0->pos, &arg0->vel, 8.0f, 0.1f, 7, 0x4A, 1, 0x64, 0x28);
+            if (ang > 10.0f && dish->snd_active == 0) {
+                dish->snd_active = 1;
+                sndAddEmitterEx(&dish->snd_handle, &dish->pos, &dish->vel, 8.0f, 0.1f, 7, 0x4A, 1, 0x64, 0x28);
             }
-            max_ang = arg0->turn_rate * (arg1 * 30.0f);
+            max_ang = dish->turn_rate * (dt * 30.0f);
             if (ang > max_ang) {
                 ang = max_ang;
             }
-            hal_VecCross(&tmp, &cur, &dir);
-            hal_VecNormalize(&tmp);
-            quat_from_unit_axis_angle(&q, &tmp, ang);
+            hal_VecCross(&axis, &cur, &dir);
+            hal_VecNormalize(&axis);
+            quat_from_unit_axis_angle(&q, &axis, ang);
             quat_rotate_vector(&q, &cur, &dir);
-            tmp.x = dir.x;
-            tmp.y = 0.0f;
-            tmp.z = dir.z;
-            yaw = math_acos_via_asin_complement(three_component_dot_product(&g_radardish_back_vec, &tmp) / (vec3_length(&g_radardish_back_vec) * vec3_length(&tmp))) * 57.29578f;
+            axis.x = dir.x;
+            axis.y = 0.0f;
+            axis.z = dir.z;
+            yaw = math_acos_via_asin_complement(three_component_dot_product(&g_radardish_back_vec, &axis) / (vec3_length(&g_radardish_back_vec) * vec3_length(&axis))) * 57.29578f;
             a = g_radardish_back_vec;
             a.y = 0.0f;
-            b = tmp;
+            b = axis;
             b.y = 0.0f;
             hal_VecCross(&cross, &a, &b);
             if (!(cross.y >= 0.0f)) {
                 yaw = -yaw;
             }
             rot_matrix_angle_fill_b(&mat, -yaw);
-            hal_MtxTransformPoint(&mat, &dir, &tmp);
-            tmp.x = 0.0f;
-            arg0->yaw = yaw;
-            pitch = math_acos_via_asin_complement(three_component_dot_product(&g_radardish_back_vec, &tmp) / (vec3_length(&g_radardish_back_vec) * vec3_length(&tmp))) * 57.29578f;
-            if (!(tmp.y <= 0.0f)) {
+            hal_MtxTransformPoint(&mat, &dir, &axis);
+            axis.x = 0.0f;
+            dish->yaw = yaw;
+            pitch = math_acos_via_asin_complement(three_component_dot_product(&g_radardish_back_vec, &axis) / (vec3_length(&g_radardish_back_vec) * vec3_length(&axis))) * 57.29578f;
+            if (!(axis.y <= 0.0f)) {
                 pitch = -pitch;
             }
-            arg0->pitch = -pitch;
-            if (arg0->pitch > 24.0f) {
-                arg0->pitch = 24.0f;
-            } else if (arg0->pitch < -50.0f) {
-                arg0->pitch = -50.0f;
+            dish->pitch = -pitch;
+            if (dish->pitch > 24.0f) {
+                dish->pitch = 24.0f;
+            } else if (dish->pitch < -50.0f) {
+                dish->pitch = -50.0f;
             }
         } else {
-            if (arg0->snd_active == 1) {
-                arg0->snd_active = 0;
-                _sndRemoveEmitter(&arg0->snd_handle);
+            if (dish->snd_active == 1) {
+                dish->snd_active = 0;
+                _sndRemoveEmitter(&dish->snd_handle);
             }
         }
     } else {
-        arg0->yaw = float_fmod_wrap(arg0->yaw + arg0->turn_rate * (arg1 * 30.0f), 360.0f);
+        dish->yaw = float_fmod_wrap(dish->yaw + dish->turn_rate * (dt * 30.0f), 360.0f);
     }
 }

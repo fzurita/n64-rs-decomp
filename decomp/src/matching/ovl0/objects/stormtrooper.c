@@ -234,8 +234,8 @@ extern void ai_target_cone_init(AiRec *, f32, f32, f32, f32);
 extern void ai_set_weapon_slot(AiRec *, f32, f32, f32, f32, void *, s32, f32, f32, f32);
 extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
 extern void Ai_SetMode(AiRec *, s32);
-s32 Trooper_GunCallback(GameObj *arg0);
-void Trooper_OnAiReset(GameObj *arg0);
+s32 Trooper_GunCallback(GameObj *obj);
+void Trooper_OnAiReset(GameObj *obj);
 
 static __inline__ void call_4674(TrooperVars *obj, f32 a, f32 b, f32 c, f32 d, s32 (*fn)(GameObj *), s32 e, f32 f, f32 g, f32 k) {
     ai_set_weapon_slot(F5_PTR_GET(obj->ai, AiRec), a, b, c, d, fn, e, f, g, k);
@@ -577,25 +577,25 @@ s32 Trooper_Handler(GameObj *obj, u16 msg, void *data) {
     return 1;
 }
 
-s32 Trooper_GunCallback(GameObj *arg0) {
-    TrooperGunVars *s0 = (TrooperGunVars *)F5_PTR_GET(arg0->data, TrooperVars);
-    TrooperGunFrame sp28;
-    f32 sp58;
+s32 Trooper_GunCallback(GameObj *obj) {
+    TrooperGunVars *s0 = (TrooperGunVars *)F5_PTR_GET(obj->data, TrooperVars);
+    TrooperGunFrame gunFrame;
+    f32 fireDist;
     u8 res;
 
-    sp28 = s0->tf;
-    sp28.y -= s0->scale * 2.4f;
-    ai_turn_toward_lead_target(F5_PTR_GET(s0->ai, AiRec), &sp28, 10.0f, 45.0f);
-    res = ai_check_line_of_fire(F5_PTR_GET(s0->ai, AiRec), &sp28, 0, &sp58);
+    gunFrame = s0->tf;
+    gunFrame.y -= s0->scale * 2.4f;
+    ai_turn_toward_lead_target(F5_PTR_GET(s0->ai, AiRec), &gunFrame, 10.0f, 45.0f);
+    res = ai_check_line_of_fire(F5_PTR_GET(s0->ai, AiRec), &gunFrame, 0, &fireDist);
     if (res == 1) {
-        ai_fire_projectile(F5_PTR_GET(s0->ai, AiRec), 6, &sp28, &g_trooper_shot_spread, res, 10.0f, sp58);
+        ai_fire_projectile(F5_PTR_GET(s0->ai, AiRec), 6, &gunFrame, &g_trooper_shot_spread, res, 10.0f, fireDist);
         sndAddEmitter(0, s0, (u8 *)s0 + 0x24, 12.0f, 0.8f, 0, 0x1C, 0x6E, 0x28);
     }
     return 0;
 }
 
-void Trooper_OnAiReset(GameObj *arg0) {
-    TrooperVars *s0 = F5_PTR_GET(arg0->data, TrooperVars);
+void Trooper_OnAiReset(GameObj *obj) {
+    TrooperVars *s0 = F5_PTR_GET(obj->data, TrooperVars);
 
     s0->state = 0;
     s0->moveSpeed = F5_PTR_GET(s0->actor, TrooperActor)->splineSpeed;

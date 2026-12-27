@@ -105,51 +105,51 @@ s32 src_item_ring_enqueue_batch(SrcItem *items, s32 count, void *tail_mq) {
 
 s32 secondary_task_bootstrap(void)
 {
-  s32 (*tmp0)();
-  s32 temp_v0;
-  long tmp3;
-  s32 (*tmp2)();
+  s32 (*daemonFn)();
+  s32 taskHandle;
+  long busyInit;
+  s32 (*daemonEntry)();
   osCreateMesgQueue(&drive_result_relay_ring_msgq, &secondary_task_bootstrap_msgq_buf, 1);
-  temp_v0 = 0;
-  g_drive_relay_ring_tail_idx = temp_v0;
-  g_drive_relay_ring_head_idx = temp_v0;
-  tmp2 = &drive_result_relay_ring_daemon;
-  tmp2 = tmp2;
-  tmp0 = tmp2;
-  tmp3 = temp_v0;
-  async_ring_worker_busy_b = tmp3;
-  temp_v0 = engine_task_alloc(4, 0x200, 0x78, tmp0);
-  secondary_task_handle_w = temp_v0;
-  engine_task_start(temp_v0);
+  taskHandle = 0;
+  g_drive_relay_ring_tail_idx = taskHandle;
+  g_drive_relay_ring_head_idx = taskHandle;
+  daemonEntry = &drive_result_relay_ring_daemon;
+  daemonEntry = daemonEntry;
+  daemonFn = daemonEntry;
+  busyInit = taskHandle;
+  async_ring_worker_busy_b = busyInit;
+  taskHandle = engine_task_alloc(4, 0x200, 0x78, daemonFn);
+  secondary_task_handle_w = taskHandle;
+  engine_task_start(taskHandle);
   return 1;
 }
 
-s32 drive_dma_completion_release_cycle(s32 arg0) {
-    s32 sp10[6];
+s32 drive_dma_completion_release_cycle(s32 unused) {
+    s32 msgBuf[6];
 
-    (void)arg0;
+    (void)unused;
     if (g_drive_relay_ring_head_idx != g_drive_relay_ring_tail_idx) {
         if (async_ring_worker_busy_b == 0) {
-            drive_completion_release(secondary_task_handle_w, secondary_task_handle_w, sp10, 0);
+            drive_completion_release(secondary_task_handle_w, secondary_task_handle_w, msgBuf, 0);
         }
         return 1;
     }
     return 0;
 }
 
-s32 drive_handle_position_compute_forward_thunk(s32 arg0) {
-    return drive_handle_position_compute(arg0);
+s32 drive_handle_position_compute_forward_thunk(s32 handle) {
+    return drive_handle_position_compute(handle);
 }
 
-s32 set_drive_max_chunk_aligned16(s32 arg0) {
-    s32 temp_v0;
-    s32 var_a0;
+s32 set_drive_max_chunk_aligned16(s32 chunkSize) {
+    s32 prevMaxChunk;
+    s32 alignedSize;
 
-    var_a0 = (arg0 + 0xF) & ~0xF;
-    temp_v0 = drive_max_chunk_w;
-    if (var_a0 == 0) {
-        var_a0 = 0x10;
+    alignedSize = (chunkSize + 0xF) & ~0xF;
+    prevMaxChunk = drive_max_chunk_w;
+    if (alignedSize == 0) {
+        alignedSize = 0x10;
     }
-    drive_max_chunk_w = var_a0;
-    return temp_v0;
+    drive_max_chunk_w = alignedSize;
+    return prevMaxChunk;
 }

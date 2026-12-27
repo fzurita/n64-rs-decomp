@@ -613,49 +613,49 @@ u16 Actor_Spawn(ActorVars *vars) {
     return id;
 }
 
-u16 Actor_SpawnAlt(SpawnAltParams *arg0) {
-    f32 sp10;
+u16 Actor_SpawnAlt(SpawnAltParams *params) {
+    f32 dt;
     u16 id = 0xFFFF;
-    switch (F5_PTR_GET(arg0->cloneParam, SpawnAltActor)->baseType) {
+    switch (F5_PTR_GET(params->cloneParam, SpawnAltActor)->baseType) {
     case ACTORTYPE_TIE_FIGHTER:
     case ACTORTYPE_TIE_INTERCEPTOR:
     case ACTORTYPE_TIE_BOMBER:
     case ACTORTYPE_TIE_D:
     case ACTORTYPE_CLOUD_CAR:
-        id = Obj_CreateAlt(ovl0_TieFighter_Handler_ref, arg0, 0x22, 0x55);
+        id = Obj_CreateAlt(ovl0_TieFighter_Handler_ref, params, 0x22, 0x55);
         break;
     case ACTORTYPE_SHUTTLE:
     case ACTORTYPE_HEAVY_SHUTTLE:
     case ACTORTYPE_BOSS_SHUTTLE:
     case ACTORTYPE_RAPTOR:
-        id = Obj_CreateAlt(ovl0_Shuttle_Handler_ref, arg0, 0x22, 0x55);
+        id = Obj_CreateAlt(ovl0_Shuttle_Handler_ref, params, 0x22, 0x55);
         break;
     case ACTORTYPE_YACHT:
-        id = Obj_CreateAlt(ovl0_Yacht_Handler_ref, arg0, 0x22, 0x55);
+        id = Obj_CreateAlt(ovl0_Yacht_Handler_ref, params, 0x22, 0x55);
         break;
     case ACTORTYPE_ATST:
-        id = Obj_CreateAlt(ovl0_Atst_Handler_ref, arg0, 0x22, 0x55);
+        id = Obj_CreateAlt(ovl0_Atst_Handler_ref, params, 0x22, 0x55);
         break;
     case ACTORTYPE_STORMTROOPER:
     case ACTORTYPE_REBEL_PILOT:
     case ACTORTYPE_CIVILIAN:
     case ACTORTYPE_BLACK_TROOPER:
-        id = Obj_CreateAlt(ovl0_Trooper_Handler_ref, arg0, 0x22, 0x55);
+        id = Obj_CreateAlt(ovl0_Trooper_Handler_ref, params, 0x22, 0x55);
         break;
     }
-    sp10 = 1.0f / 30.0f;
+    dt = 1.0f / 30.0f;
     if (id != 0xFFFF) {
-        F5_PTR_GET(arg0->cloneParam, SpawnAltActor)->objId = id;
-        actor_send_msg(id, 3, &sp10);
+        F5_PTR_GET(params->cloneParam, SpawnAltActor)->objId = id;
+        actor_send_msg(id, 3, &dt);
     }
     return id;
 }
 
-s32 Actor_GetStageCount(ActorStageInfo *arg0, s32 difficulty) {
-    if (g_ExpansionPakPresent == 0 && arg0->hiResOnly != 0) {
+s32 Actor_GetStageCount(ActorStageInfo *info, s32 difficulty) {
+    if (g_ExpansionPakPresent == 0 && info->hiResOnly != 0) {
         return 0;
     }
-    switch (arg0->baseType) {
+    switch (info->baseType) {
     case ACTORTYPE_NONE:
     case ACTORTYPE_DESTROYABLE:
     case ACTORTYPE_TRIGGER:
@@ -701,24 +701,24 @@ s32 Actor_GetStageCount(ActorStageInfo *arg0, s32 difficulty) {
     case ACTORTYPE_POWER_GENERATOR:
     case ACTORTYPE_RAPTOR:
     case ACTORTYPE_BLACK_TROOPER:
-        return (arg0->removeWhenFar != 0) ? 1 : 2;
+        return (info->removeWhenFar != 0) ? 1 : 2;
     case ACTORTYPE_TRAIN_PILLAR:
     case ACTORTYPE_REBEL_TRAIN_PILLAR:
     case ACTORTYPE_LANDING_PLATFORM:
     case ACTORTYPE_NON_DESTRUCTIBLE:
     case ACTORTYPE_TORPEDO_TARGET:
-        return (arg0->shieldRemoveWhenFar != 0) ? 1 : 2;
+        return (info->shieldRemoveWhenFar != 0) ? 1 : 2;
     case ACTORTYPE_SHIELD:
-        return (arg0->shieldRemoveWhenFar != 0) ? 1 : 2;
+        return (info->shieldRemoveWhenFar != 0) ? 1 : 2;
     case ACTORTYPE_OBJ_GENERATOR:
-        return (arg0->genStageFlag != 0) ? 1 : 2;
+        return (info->genStageFlag != 0) ? 1 : 2;
     default:
         return 0;
     }
 }
 
-s32 level_obj_check_spawn_cond(ActorSpawnCond *arg0) {
-    switch (arg0->baseType) {
+s32 level_obj_check_spawn_cond(ActorSpawnCond *cond) {
+    switch (cond->baseType) {
     case ACTORTYPE_TIE_FIGHTER:
     case ACTORTYPE_GUN_TURRET:
     case ACTORTYPE_PROBE_DROID:
@@ -767,18 +767,18 @@ s32 level_obj_check_spawn_cond(ActorSpawnCond *arg0) {
     case ACTORTYPE_TORPEDO_TARGET:
     case ACTORTYPE_BLACK_TROOPER:
     case ACTORTYPE_END:
-        if (arg0->validateFlag != 0 && g_ScriptFlags[arg0->validateFlag - 1] == 0) {
+        if (cond->validateFlag != 0 && g_ScriptFlags[cond->validateFlag - 1] == 0) {
             return 0;
         }
-        if (arg0->validateCounter != 0 && g_GameCounters[arg0->validateCounter - 1] < arg0->counterMin) {
+        if (cond->validateCounter != 0 && g_GameCounters[cond->validateCounter - 1] < cond->counterMin) {
             return 0;
         }
         return 1;
     case ACTORTYPE_OBJ_GENERATOR:
-        if (arg0->genValidateFlag != 0 && g_ScriptFlags[arg0->genValidateFlag - 1] == 0) {
+        if (cond->genValidateFlag != 0 && g_ScriptFlags[cond->genValidateFlag - 1] == 0) {
             return 0;
         }
-        if (arg0->genValidateCounter != 0 && g_GameCounters[arg0->genValidateCounter - 1] < arg0->genCounterMin) {
+        if (cond->genValidateCounter != 0 && g_GameCounters[cond->genValidateCounter - 1] < cond->genCounterMin) {
             return 0;
         }
         return 1;
@@ -791,37 +791,37 @@ s32 Actor_ReturnTrue(void) {
     return 1;
 }
 
-void Actor_ApplyFlags(s32 arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
-    if (arg0 != 0) {
-        g_ScriptFlags[arg0 - 1] = arg1;
+void Actor_ApplyFlags(s32 flagIdx, u8 flagVal, s32 counterA, s32 deltaA, s32 counterB, s32 deltaB) {
+    if (flagIdx != 0) {
+        g_ScriptFlags[flagIdx - 1] = flagVal;
     }
-    if (arg2 != 0) {
-        g_GameCounters[arg2 - 1] += arg3;
+    if (counterA != 0) {
+        g_GameCounters[counterA - 1] += deltaA;
     }
-    if (arg4 != 0) {
-        g_GameCounters[arg4 - 1] += arg5;
+    if (counterB != 0) {
+        g_GameCounters[counterB - 1] += deltaB;
     }
 }
 
-void Actor_ApplyEventResult(ActorEventData *arg0, u8 arg1) {
+void Actor_ApplyEventResult(ActorEventData *event, u8 outcomeIdx) {
     ActorOutcome *act;
-    switch (arg0->baseType) {
+    switch (event->baseType) {
     case ACTORTYPE_TRIGGER:
-        act = &arg0->outcomes[0];
-        if (arg0->validateFlag != 0 && g_ScriptFlags[arg0->validateFlag - 1] == 0) {
+        act = &event->outcomes[0];
+        if (event->validateFlag != 0 && g_ScriptFlags[event->validateFlag - 1] == 0) {
             return;
         }
-        if (arg0->validateCounter != 0 && g_GameCounters[arg0->validateCounter - 1] < arg0->counterMin) {
+        if (event->validateCounter != 0 && g_GameCounters[event->validateCounter - 1] < event->counterMin) {
             return;
         }
         break;
     case ACTORTYPE_OBJ_GENERATOR:
-        act = &arg0->outcomes[1];
+        act = &event->outcomes[1];
         break;
     default:
         return;
     }
-    if (arg1 != 1) {
+    if (outcomeIdx != 1) {
         act++;
     }
     if (act->modCount != 0) {

@@ -444,12 +444,12 @@ extern void ai_path_update_flags(AiRec *, s32, s32);
 extern void ai_path_set_speed(AiRec *, f32, f32, f32, u8);
 extern f64 fabs(f64);
 extern f32 fabsf(f32);
-s32 Train_AimGun_A(GameObj *arg0, s32 arg1);
-s32 Train_AimGun_B(GameObj *arg0, s32 arg1);
-s32 Train_AimGun_C(GameObj *arg0);
-s32 Train_AimGun_E(GameObj *arg0);
-void Train_AimGunCallback0(GameObj *arg0, s32 arg1);
-void Train_AimGunCallback1(GameObj *arg0, s32 arg1);
+s32 Train_AimGun_A(GameObj *obj, s32 barrelIdx);
+s32 Train_AimGun_B(GameObj *obj, s32 barrelIdx);
+s32 Train_AimGun_C(GameObj *obj);
+s32 Train_AimGun_E(GameObj *obj);
+void Train_AimGunCallback0(GameObj *obj, s32 barrelIdx);
+void Train_AimGunCallback1(GameObj *obj, s32 barrelIdx);
 
 extern void Ai_SetMode(AiRec *, s32);
 extern TrainGunTable g_TrainGuns[];
@@ -483,8 +483,8 @@ extern void sincos_rotate_buffer_scaled(void *, f32);
 extern s32 sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
 extern void vec3_add_inplace(void *, f32, f32, f32);
 
-void Train_OnAiReset(GameObj *arg0, TrainAi *arg1) {
-    TrainVars *s1 = F5_PTR_GET(arg0->data, TrainVars);
+void Train_OnAiReset(GameObj *obj, TrainAi *aiVars) {
+    TrainVars *s1 = F5_PTR_GET(obj->data, TrainVars);
     TrainActor *s2 = F5_PTR_GET(s1->actor, TrainActor);
     s32 i;
 
@@ -492,19 +492,19 @@ void Train_OnAiReset(GameObj *arg0, TrainAi *arg1) {
     for (i = 0; i < 3; i++) {
         s1->yaw.i[i] = 0;
         s1->pitch.i[i] = 0;
-        arg1->flash.f[i] = 1.0f;
-        arg1->recoil.i[i] = 0;
+        aiVars->flash.f[i] = 1.0f;
+        aiVars->recoil.i[i] = 0;
     }
     s1->heavyBarrel = 0;
-    arg1->heavyStarted = 0;
-    arg1->moveSpeed = F5_PTR_GET(s1->actor, TrainActor)->moveSpeed;
+    aiVars->heavyStarted = 0;
+    aiVars->moveSpeed = F5_PTR_GET(s1->actor, TrainActor)->moveSpeed;
     s1->wreckWanted = 0;
     s1->gunsLost = 0;
     Ai_InitHealth(F5_PTR_GET(s1->ai, AiRec), &F5_PTR_GET(s1->actor, TrainActor)->health, F5_PTR_GET(s1->actor, TrainActor));
     Ai_SetMode(F5_PTR_GET(s1->ai, AiRec), F5_PTR_GET(s1->actor, TrainActor)->side);
     switch (s1->type) {
     case TRAIN_ENGINE:
-        arg1->trackingSpeed = F5_PTR(TrainActor, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(s1->actor, TrainActor)))->u.extra.trackSpeed.f;
+        aiVars->trackingSpeed = F5_PTR(TrainActor, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(s1->actor, TrainActor)))->u.extra.trackSpeed.f;
         ai_target_cone_init(F5_PTR_GET(s1->ai, AiRec),
                            F5_PTR(TrainActor, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(s1->actor, TrainActor)))->u.extra.cone.f,
                            F5_PTR(TrainActor, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(s1->actor, TrainActor)))->u.extra.range.f,
@@ -514,14 +514,14 @@ void Train_OnAiReset(GameObj *arg0, TrainAi *arg1) {
                            g_TrainGuns[s1->type].speed[0], 15.0f, 0.0f);
         ai_set_weapon_slot(F5_PTR_GET(s1->ai, AiRec), s2->u.extra.gunPeriod, s2->u.extra.gunPause, s2->u.extra.gunShots, s2->u.extra.gunVariance, Train_AimGun_B, 1,
                            g_TrainGuns[s1->type].speed[1], 15.0f, 0.0f);
-        ai_weapon_slot_init(arg1->heavyGun, s2->u.extra.heavyPeriod, s2->u.extra.heavyPause, s2->u.extra.heavyShots, s2->u.extra.heavyVariance, Train_AimGun_C,
+        ai_weapon_slot_init(aiVars->heavyGun, s2->u.extra.heavyPeriod, s2->u.extra.heavyPause, s2->u.extra.heavyShots, s2->u.extra.heavyVariance, Train_AimGun_C,
                            g_TrainGuns[s1->type].speed[2], 50.0f, 0.0f);
         s1->linkDelay = 3;
         s1->linked = 0;
         g_TrainSpeechTimeA = 0.0f;
         break;
     case TRAIN_DEFENSE:
-        arg1->trackingSpeed = F5_PTR(TrainActor, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(s1->actor, TrainActor)))->u.extra.trackSpeed.f;
+        aiVars->trackingSpeed = F5_PTR(TrainActor, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(s1->actor, TrainActor)))->u.extra.trackSpeed.f;
         ai_target_cone_init(F5_PTR_GET(s1->ai, AiRec),
                            F5_PTR(TrainActor, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(s1->actor, TrainActor)))->u.extra.cone.f,
                            F5_PTR(TrainActor, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(s1->actor, TrainActor)))->u.extra.range.f,
@@ -531,7 +531,7 @@ void Train_OnAiReset(GameObj *arg0, TrainAi *arg1) {
                            g_TrainGuns[s1->type].speed[0], 15.0f, 0.0f);
         ai_set_weapon_slot(F5_PTR_GET(s1->ai, AiRec), s2->u.extra.gunPeriod, s2->u.extra.gunPause, s2->u.extra.gunShots, s2->u.extra.gunVariance, Train_AimGunCallback1, 1,
                            g_TrainGuns[s1->type].speed[1], 15.0f, 0.0f);
-        ai_weapon_slot_init(arg1->heavyGun, s2->u.extra.heavyPeriod, s2->u.extra.heavyPause, s2->u.extra.heavyShots, s2->u.extra.heavyVariance, Train_AimGun_E,
+        ai_weapon_slot_init(aiVars->heavyGun, s2->u.extra.heavyPeriod, s2->u.extra.heavyPause, s2->u.extra.heavyShots, s2->u.extra.heavyVariance, Train_AimGun_E,
                            g_TrainGuns[s1->type].speed[2], 50.0f, 0.0f);
         break;
     case TRAIN_REBEL_ENGINE:
@@ -542,106 +542,106 @@ void Train_OnAiReset(GameObj *arg0, TrainAi *arg1) {
     }
 }
 
-s32 Train_AimGun_A(GameObj *arg0, s32 arg1) {
-    ObjBody sp28;
-    f32 sp58;
-    f32 temp_f2;
+s32 Train_AimGun_A(GameObj *obj, s32 barrelIdx) {
+    ObjBody gunFrame;
+    f32 hitDist;
+    f32 aimTurn;
     TrainVars *s0;
     TrainAi *s2;
 
-    s0 = F5_PTR_GET(arg0->data, TrainVars);
+    s0 = F5_PTR_GET(obj->data, TrainVars);
     s2 = F5_PTR_GET(F5_PTR_GET(s0->ai, AiRec)->vars, TrainAi);
-    hob_inst_get_hardpoint(F5_PTR_GET(s0->inst, ModelInst), "a", arg1, &sp28, 0, 0);
-    if (arg1 != 3) {
+    hob_inst_get_hardpoint(F5_PTR_GET(s0->inst, ModelInst), "a", barrelIdx, &gunFrame, 0, 0);
+    if (barrelIdx != 3) {
         ai_set_weapon_sub_delay(F5_PTR_GET(s0->ai, AiRec), 1.0f / 30.0f, 0);
-        if (arg1 == 0) {
+        if (barrelIdx == 0) {
             s2->flash.i[0] = 0;
         }
     }
-    temp_f2 = F5_PTR(TrainActor, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(s0->actor, TrainActor)))->u.extra.aimTurn;
-    if (temp_f2 != 0.0f) {
-        ai_turn_toward_lead_target(F5_PTR_GET(s0->ai, AiRec), &sp28, g_TrainGuns[s0->type].speed[0], temp_f2);
+    aimTurn = F5_PTR(TrainActor, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(s0->actor, TrainActor)))->u.extra.aimTurn;
+    if (aimTurn != 0.0f) {
+        ai_turn_toward_lead_target(F5_PTR_GET(s0->ai, AiRec), &gunFrame, g_TrainGuns[s0->type].speed[0], aimTurn);
     }
-    if ((ai_check_line_of_fire(F5_PTR_GET(s0->ai, AiRec), &sp28, 0, &sp58) & 0xFF) == 1) {
-        ai_fire_projectile(F5_PTR_GET(s0->ai, AiRec), 2, &sp28, &g_TrainGuns[s0->type].spread[0], 0, g_TrainGuns[s0->type].speed[0], sp58);
+    if ((ai_check_line_of_fire(F5_PTR_GET(s0->ai, AiRec), &gunFrame, 0, &hitDist) & 0xFF) == 1) {
+        ai_fire_projectile(F5_PTR_GET(s0->ai, AiRec), 2, &gunFrame, &g_TrainGuns[s0->type].spread[0], 0, g_TrainGuns[s0->type].speed[0], hitDist);
         sndAddEmitter(0, s0, &s0->body.vel, 15.0f, 0.31f, 0, 0x1C, 0x6E, 0x28);
     }
     return 0;
 }
 
-s32 Train_AimGun_B(GameObj *arg0, s32 arg1) {
-    TrainVars *s1 = F5_PTR_GET(arg0->data, TrainVars);
+s32 Train_AimGun_B(GameObj *obj, s32 barrelIdx) {
+    TrainVars *s1 = F5_PTR_GET(obj->data, TrainVars);
     TrainAi *s2 = F5_PTR_GET(F5_PTR_GET(s1->ai, AiRec)->vars, TrainAi);
-    ObjBody sp28;
-    f32 sp58;
+    ObjBody gunFrame;
+    f32 hitDist;
     f32 f;
 
-    hob_inst_get_hardpoint(F5_PTR_GET(s1->inst, ModelInst), "b", arg1, &sp28, 0, 0);
-    if (arg1 == 0) {
+    hob_inst_get_hardpoint(F5_PTR_GET(s1->inst, ModelInst), "b", barrelIdx, &gunFrame, 0, 0);
+    if (barrelIdx == 0) {
         ai_set_weapon_sub_delay(F5_PTR_GET(s1->ai, AiRec), 1.0f / 30.0f, 1);
         s2->flash.i[1] = 0;
     }
     f = F5_PTR(TrainActor, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(s1->actor, TrainActor)))->u.extra.aimTurn;
     if (f != 0.0f) {
-        ai_turn_toward_lead_target(F5_PTR_GET(s1->ai, AiRec), &sp28, g_TrainGuns[s1->type].speed[1], f);
+        ai_turn_toward_lead_target(F5_PTR_GET(s1->ai, AiRec), &gunFrame, g_TrainGuns[s1->type].speed[1], f);
     }
-    if ((ai_check_line_of_fire(F5_PTR_GET(s1->ai, AiRec), &sp28, (void *)1, &sp58) & 0xFF) == 1) {
-        ai_fire_projectile(F5_PTR_GET(s1->ai, AiRec), 2, &sp28, &g_TrainGuns[s1->type].spread[1], 0, g_TrainGuns[s1->type].speed[1], sp58);
+    if ((ai_check_line_of_fire(F5_PTR_GET(s1->ai, AiRec), &gunFrame, (void *)1, &hitDist) & 0xFF) == 1) {
+        ai_fire_projectile(F5_PTR_GET(s1->ai, AiRec), 2, &gunFrame, &g_TrainGuns[s1->type].spread[1], 0, g_TrainGuns[s1->type].speed[1], hitDist);
         sndAddEmitter(0, s1, &s1->body.vel, 15.0f, 0.3f, 0, 12, 110, 40);
     }
     return 0;
 }
 
-s32 Train_AimGun_C(GameObj *arg0) {
-    TrainVars *s1 = F5_PTR_GET(arg0->data, TrainVars);
+s32 Train_AimGun_C(GameObj *obj) {
+    TrainVars *s1 = F5_PTR_GET(obj->data, TrainVars);
     TrainAi *extra = F5_PTR_GET(F5_PTR_GET(s1->ai, AiRec)->vars, TrainAi);
-    ObjBody sp28;
-    ShotModifyMsg sp58;
-    f32 sp78;
+    ObjBody gunFrame;
+    ShotModifyMsg shotMod;
+    f32 hitDist;
     s32 res;
 
-    hob_inst_get_hardpoint(F5_PTR_GET(s1->inst, ModelInst), "c", s1->heavyBarrel, &sp28, 0, 0);
+    hob_inst_get_hardpoint(F5_PTR_GET(s1->inst, ModelInst), "c", s1->heavyBarrel, &gunFrame, 0, 0);
     s1->heavyBarrel = (s1->heavyBarrel + 1) % 5;
-    res = ai_check_line_of_fire(F5_PTR_GET(s1->ai, AiRec), &sp28, extra->heavyGun, &sp78);
+    res = ai_check_line_of_fire(F5_PTR_GET(s1->ai, AiRec), &gunFrame, extra->heavyGun, &hitDist);
     if (res == 1) {
         u16 id;
-        sp58.type = 0;
-        sp58.targetId = ai_get_target_id(F5_PTR_GET(s1->ai, AiRec));
-        sp58.mode = res;
-        sp58.delay = 1.0f / 30.0f;
-        sp58.speed = 5.0f;
-        sp58.turnRate = 6.0f;
-        sp58.life = 10.0f;
-        id = ai_fire_projectile(F5_PTR_GET(s1->ai, AiRec), 11, &sp28, NULL, 0, g_TrainGuns[s1->type].speed[2], sp78);
+        shotMod.type = 0;
+        shotMod.targetId = ai_get_target_id(F5_PTR_GET(s1->ai, AiRec));
+        shotMod.mode = res;
+        shotMod.delay = 1.0f / 30.0f;
+        shotMod.speed = 5.0f;
+        shotMod.turnRate = 6.0f;
+        shotMod.life = 10.0f;
+        id = ai_fire_projectile(F5_PTR_GET(s1->ai, AiRec), 11, &gunFrame, NULL, 0, g_TrainGuns[s1->type].speed[2], hitDist);
         if (id != 0xFFFF) {
-            actor_send_msg(id, 10, &sp58);
+            actor_send_msg(id, 10, &shotMod);
         }
         sndAddEmitter(0, s1, &s1->body.vel, 15.0f, 0.3f, 0, 0x2F, 110, 40);
     }
     return 0;
 }
 
-s32 Train_AimGun_D(GameObj *arg0, s32 arg1, s32 arg2) {
+s32 Train_AimGun_D(GameObj *obj, s32 barrelIdx, s32 gunSlot) {
     ObjBody b0;
     ObjBody b1;
     ObjBody b2;
     Vec3 savedDir;
     f32 dist0;
     f32 dist1;
-    TrainVars *s3 = F5_PTR_GET(arg0->data, TrainVars);
+    TrainVars *s3 = F5_PTR_GET(obj->data, TrainVars);
     TrainAi *s6 = F5_PTR_GET(F5_PTR_GET(s3->ai, AiRec)->vars, TrainAi);
     f32 lead;
     u8 canFire;
 
-    hob_inst_get_hardpoint(F5_PTR_GET(s3->inst, ModelInst), arg2 == 0 ? "a" : "b", 0, &b0, &b2, 0);
-    hob_inst_get_hardpoint(F5_PTR_GET(s3->inst, ModelInst), arg2 == 0 ? "a" : "b", 1, &b1, &b2, 1);
+    hob_inst_get_hardpoint(F5_PTR_GET(s3->inst, ModelInst), gunSlot == 0 ? "a" : "b", 0, &b0, &b2, 0);
+    hob_inst_get_hardpoint(F5_PTR_GET(s3->inst, ModelInst), gunSlot == 0 ? "a" : "b", 1, &b1, &b2, 1);
     lead = F5_PTR(TrainActor, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(s3->actor, TrainActor)))->u.extra.aimTurn;
     if (lead != 0.0f) {
-        ai_turn_toward_lead_target(F5_PTR_GET(s3->ai, AiRec), &b0, g_TrainGuns[s3->type].speed[arg2], lead);
-        ai_turn_toward_lead_target(F5_PTR_GET(s3->ai, AiRec), &b1, g_TrainGuns[s3->type].speed[arg2], lead);
+        ai_turn_toward_lead_target(F5_PTR_GET(s3->ai, AiRec), &b0, g_TrainGuns[s3->type].speed[gunSlot], lead);
+        ai_turn_toward_lead_target(F5_PTR_GET(s3->ai, AiRec), &b1, g_TrainGuns[s3->type].speed[gunSlot], lead);
     }
     canFire = 0;
-    if (arg2 == 0) {
+    if (gunSlot == 0) {
         if (ai_check_line_of_fire(F5_PTR_GET(s3->ai, AiRec), &b0, 0, &dist0) == 1) {
             canFire = ai_check_line_of_fire(F5_PTR_GET(s3->ai, AiRec), &b1, 0, &dist1) == 1;
         }
@@ -656,22 +656,22 @@ s32 Train_AimGun_D(GameObj *arg0, s32 arg1, s32 arg2) {
         s3->body.fwd = savedDir;
     }
     if (canFire == 1) {
-        s6->flash.i[arg2] = 0;
-        ai_fire_projectile(F5_PTR_GET(s3->ai, AiRec), 2, &b0, &g_TrainGuns[s3->type].spread[arg2], 0,
-                           g_TrainGuns[s3->type].speed[arg2], dist0);
-        ai_fire_projectile(F5_PTR_GET(s3->ai, AiRec), 2, &b1, &g_TrainGuns[s3->type].spread[arg2], 0,
-                           g_TrainGuns[s3->type].speed[arg2], dist1);
+        s6->flash.i[gunSlot] = 0;
+        ai_fire_projectile(F5_PTR_GET(s3->ai, AiRec), 2, &b0, &g_TrainGuns[s3->type].spread[gunSlot], 0,
+                           g_TrainGuns[s3->type].speed[gunSlot], dist0);
+        ai_fire_projectile(F5_PTR_GET(s3->ai, AiRec), 2, &b1, &g_TrainGuns[s3->type].spread[gunSlot], 0,
+                           g_TrainGuns[s3->type].speed[gunSlot], dist1);
         sndAddEmitter(0, s3, &s3->body.vel, 15.0f, 0.3f, 0, 0xC, 0x6E, 0x28);
     }
     return 0;
 }
 
-s32 Train_AimGun_E(GameObj *arg0) {
-    TrainVars *s0 = F5_PTR_GET(arg0->data, TrainVars);
+s32 Train_AimGun_E(GameObj *obj) {
+    TrainVars *s0 = F5_PTR_GET(obj->data, TrainVars);
     TrainAi *extra = F5_PTR_GET(F5_PTR_GET(s0->ai, AiRec)->vars, TrainAi);
-    ObjBody sp28;
+    ObjBody gunFrame;
     Vec3 saved;
-    f32 sp68;
+    f32 hitDist;
     f32 f;
     u8 res;
 
@@ -679,22 +679,22 @@ s32 Train_AimGun_E(GameObj *arg0) {
     s0->body.fwd.x = -s0->body.fwd.x;
     s0->body.fwd.y = -s0->body.fwd.y;
     s0->body.fwd.z = -s0->body.fwd.z;
-    hob_inst_get_hardpoint(F5_PTR_GET(s0->inst, ModelInst), "c", s0->heavyBarrel, &sp28, 0, 0);
+    hob_inst_get_hardpoint(F5_PTR_GET(s0->inst, ModelInst), "c", s0->heavyBarrel, &gunFrame, 0, 0);
     f = F5_PTR(TrainActor, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(s0->actor, TrainActor)))->u.extra.aimTurn;
     if (f != 0.0f) {
-        ai_turn_toward_lead_target(F5_PTR_GET(s0->ai, AiRec), &sp28, g_TrainGuns[s0->type].speed[2], f);
+        ai_turn_toward_lead_target(F5_PTR_GET(s0->ai, AiRec), &gunFrame, g_TrainGuns[s0->type].speed[2], f);
     }
-    res = ai_check_line_of_fire(F5_PTR_GET(s0->ai, AiRec), &sp28, extra->heavyGun, &sp68);
+    res = ai_check_line_of_fire(F5_PTR_GET(s0->ai, AiRec), &gunFrame, extra->heavyGun, &hitDist);
     s0->body.fwd = saved;
     s0->heavyBarrel ^= 1;
     if (res == 1) {
-        ai_fire_projectile(F5_PTR_GET(s0->ai, AiRec), 11, &sp28, NULL, 0, g_TrainGuns[s0->type].speed[2], sp68);
+        ai_fire_projectile(F5_PTR_GET(s0->ai, AiRec), 11, &gunFrame, NULL, 0, g_TrainGuns[s0->type].speed[2], hitDist);
         sndAddEmitter(0, s0, &s0->body.vel, 15.0f, 0.3f, 0, 0x2F, 110, 40);
     }
     return 0;
 }
 
-void Train_UpdateFollow(TrainVars *arg0, f32 arg1) {
+void Train_UpdateFollow(TrainVars *train, f32 dt) {
     ObjBody saved;
     Mat34 mat;
     Vec3 savedDir;
@@ -702,42 +702,42 @@ void Train_UpdateFollow(TrainVars *arg0, f32 arg1) {
     s32 i;
     u8 res;
 
-    switch (arg0->type) {
+    switch (train->type) {
     case TRAIN_CONTAINER:
     case TRAIN_REBEL_ENGINE:
     case TRAIN_REBEL_CARGO:
         return;
     }
-    s5 = F5_PTR_GET(F5_PTR_GET(arg0->ai, AiRec)->vars, TrainAi);
-    for (i = 0; (arg0->type == 0) ? (i < 2) : (i < 3); i++) {
-        if (ai_has_valid_target(F5_PTR_GET(arg0->ai, AiRec)) == 1) {
+    s5 = F5_PTR_GET(F5_PTR_GET(train->ai, AiRec)->vars, TrainAi);
+    for (i = 0; (train->type == 0) ? (i < 2) : (i < 3); i++) {
+        if (ai_has_valid_target(F5_PTR_GET(train->ai, AiRec)) == 1) {
             res = 0;
-            saved = arg0->body;
-            sincos_rotate_buffer_apply(&mat, arg0->pitch.f[i]);
-            rot_matrix_angle_neg_call(&mat, arg0->yaw.f[i]);
-            hal_MtxTransformPoint(&mat, &saved.fwd, &arg0->body.fwd);
-            hal_MtxTransformPoint(&mat, &saved.up, &arg0->body.up);
-            switch (arg0->type) {
+            saved = train->body;
+            sincos_rotate_buffer_apply(&mat, train->pitch.f[i]);
+            rot_matrix_angle_neg_call(&mat, train->yaw.f[i]);
+            hal_MtxTransformPoint(&mat, &saved.fwd, &train->body.fwd);
+            hal_MtxTransformPoint(&mat, &saved.up, &train->body.up);
+            switch (train->type) {
             case TRAIN_ENGINE:
                 if (i == 0) {
-                    res = ai_is_target_in_alt_cone(F5_PTR_GET(arg0->ai, AiRec));
+                    res = ai_is_target_in_alt_cone(F5_PTR_GET(train->ai, AiRec));
                 } else if (i == 1) {
-                    TrainActor *p = F5_PTR(TrainActor, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(arg0->actor, TrainActor)));
-                    res = Ai_TargetInCone(F5_PTR_GET(arg0->ai, AiRec), p->u.extra.rearFireCone, p->u.extra.rearFireRange);
+                    TrainActor *p = F5_PTR(TrainActor, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(train->actor, TrainActor)));
+                    res = Ai_TargetInCone(F5_PTR_GET(train->ai, AiRec), p->u.extra.rearFireCone, p->u.extra.rearFireRange);
                 }
                 break;
             case TRAIN_DEFENSE:
                 if (i == 0) {
-                    res = ai_is_target_in_alt_cone(F5_PTR_GET(arg0->ai, AiRec));
+                    res = ai_is_target_in_alt_cone(F5_PTR_GET(train->ai, AiRec));
                 } else {
                     TrainActor *p;
-                    savedDir = arg0->body.fwd;
-                    p = F5_PTR(TrainActor, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(arg0->actor, TrainActor)));
-                    arg0->body.fwd.x = -arg0->body.fwd.x;
-                    arg0->body.fwd.y = -arg0->body.fwd.y;
-                    arg0->body.fwd.z = -arg0->body.fwd.z;
-                    res = Ai_TargetInCone(F5_PTR_GET(arg0->ai, AiRec), p->u.extra.rearFireCone, p->u.extra.rearFireRange);
-                    arg0->body.fwd = savedDir;
+                    savedDir = train->body.fwd;
+                    p = F5_PTR(TrainActor, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(train->actor, TrainActor)));
+                    train->body.fwd.x = -train->body.fwd.x;
+                    train->body.fwd.y = -train->body.fwd.y;
+                    train->body.fwd.z = -train->body.fwd.z;
+                    res = Ai_TargetInCone(F5_PTR_GET(train->ai, AiRec), p->u.extra.rearFireCone, p->u.extra.rearFireRange);
+                    train->body.fwd = savedDir;
                 }
                 break;
             default:
@@ -746,21 +746,21 @@ void Train_UpdateFollow(TrainVars *arg0, f32 arg1) {
             if (res == 1) {
                 switch (i) {
                 case TRAINGUN_FRONT:
-                    ai_update_weapon(F5_PTR_GET(arg0->ai, AiRec), arg1, 0.0f, 0);
+                    ai_update_weapon(F5_PTR_GET(train->ai, AiRec), dt, 0.0f, 0);
                     break;
                 case TRAINGUN_REAR:
-                    ai_update_weapon(F5_PTR_GET(arg0->ai, AiRec), arg1, 0.0f, 1);
+                    ai_update_weapon(F5_PTR_GET(train->ai, AiRec), dt, 0.0f, 1);
                     break;
                 case TRAINGUN_HEAVY:
-                    ai_weapon_burst_update(F5_PTR_GET(arg0->ai, AiRec), s5->heavyGun, arg1, 0.0f);
+                    ai_weapon_burst_update(F5_PTR_GET(train->ai, AiRec), s5->heavyGun, dt, 0.0f);
                     break;
                 }
             }
-            arg0->body = saved;
+            train->body = saved;
         }
     }
-    if (arg0->type == 0) {
-        TrainActor *a0 = F5_PTR_GET(arg0->actor, TrainActor);
+    if (train->type == 0) {
+        TrainActor *a0 = F5_PTR_GET(train->actor, TrainActor);
         if (a0->u.extra.heavyFlag != 0 && g_ScriptFlags[a0->u.extra.heavyFlag - 1] == 0) {
             return;
         }
@@ -770,23 +770,23 @@ void Train_UpdateFollow(TrainVars *arg0, f32 arg1) {
         if (s5->heavyStarted == 0) {
             TrainActor *p;
             s5->heavyStarted = 1;
-            p = F5_PTR(TrainActor, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(arg0->actor, TrainActor)));
-            ai_target_cone_init(F5_PTR_GET(arg0->ai, AiRec), 180.0f, p->u.extra.range.f, p->u.extra.playerCone, p->u.extra.playerRange);
-            TexAnim_Play(arg0->hatchAnimId, 5000.0f, 0);
-            arg0->hatchTicks = 0;
+            p = F5_PTR(TrainActor, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(train->actor, TrainActor)));
+            ai_target_cone_init(F5_PTR_GET(train->ai, AiRec), 180.0f, p->u.extra.range.f, p->u.extra.playerCone, p->u.extra.playerRange);
+            TexAnim_Play(train->hatchAnimId, 5000.0f, 0);
+            train->hatchTicks = 0;
         }
-        switch (arg0->hatchTicks) {
+        switch (train->hatchTicks) {
         case TRAIN_HATCH_STOP:
-            TexAnim_SetSpeed(arg0->hatchAnimId, 0);
-            arg0->hatchTicks++;
+            TexAnim_SetSpeed(train->hatchAnimId, 0);
+            train->hatchTicks++;
             break;
         case TRAIN_HATCH_OPEN:
             break;
         default:
-            arg0->hatchTicks++;
+            train->hatchTicks++;
             break;
         }
-        ai_weapon_burst_update(F5_PTR_GET(arg0->ai, AiRec), s5->heavyGun, arg1, 0.0f);
+        ai_weapon_burst_update(F5_PTR_GET(train->ai, AiRec), s5->heavyGun, dt, 0.0f);
     }
 }
 
@@ -820,7 +820,7 @@ static inline f32 SignedAnglePitch(Vec3 *v1, Vec3 *v2) {
     return angle;
 }
 
-void Train_UpdateMove_B(TrainVars *arg0, f32 arg1) {
+void Train_UpdateMove_B(TrainVars *train, f32 dt) {
     s32 i;
     TrainAi *sfx;
 
@@ -830,22 +830,22 @@ void Train_UpdateMove_B(TrainVars *arg0, f32 arg1) {
     Vec3 cur;
     Mat34 tgtFrame;
 
-    sfx = F5_PTR_GET(F5_PTR_GET(arg0->ai, AiRec)->vars, TrainAi);
+    sfx = F5_PTR_GET(F5_PTR_GET(train->ai, AiRec)->vars, TrainAi);
     for (i = 0; ; i++) {
-        if (arg0->type == 0) { if (i >= 2) break; } else { if (i >= 3) break; }
+        if (train->type == 0) { if (i >= 2) break; } else { if (i >= 3) break; }
 
-        pose_to_mtx34_scaled(&m0, arg0, 1.0f);
+        pose_to_mtx34_scaled(&m0, train, 1.0f);
         hal_MtxInverse(&m1, &m0);
-        if (ai_has_valid_target(F5_PTR_GET(arg0->ai, AiRec)) == 1 && ai_is_target_in_cone(F5_PTR_GET(arg0->ai, AiRec)) == 1) {
+        if (ai_has_valid_target(F5_PTR_GET(train->ai, AiRec)) == 1 && ai_is_target_in_cone(F5_PTR_GET(train->ai, AiRec)) == 1) {
             f32 angle;
 
-            hal_MtxTransformPoint(&m1, ai_get_target_pose(F5_PTR_GET(arg0->ai, AiRec), &tgtFrame), &cur);
+            hal_MtxTransformPoint(&m1, ai_get_target_pose(F5_PTR_GET(train->ai, AiRec), &tgtFrame), &cur);
             cur.x = 0.0f;
-            cur.y += g_TrainAim[arg0->type].aimOfs[i].y * arg0->scale;
-            cur.z += g_TrainAim[arg0->type].aimOfs[i].z * arg0->scale;
+            cur.y += g_TrainAim[train->type].aimOfs[i].y * train->scale;
+            cur.z += g_TrainAim[train->type].aimOfs[i].z * train->scale;
             hal_VecNormalizeTo(&dir, &cur);
-            sincos_rotate_buffer_apply(&m0, arg0->pitch.f[i]);
-            rot_matrix_angle_neg_call(&m0, arg0->yaw.f[i]);
+            sincos_rotate_buffer_apply(&m0, train->pitch.f[i]);
+            rot_matrix_angle_neg_call(&m0, train->yaw.f[i]);
             hal_MtxTransformPoint(&m0, &g_train_forward, &cur);
             angle = math_acos_via_asin_complement(three_component_dot_product(&cur, &dir)) * 57.29578f;
             if (angle > 0.001f) {
@@ -858,7 +858,7 @@ void Train_UpdateMove_B(TrainVars *arg0, f32 arg1) {
                 if (angle > 10.0f) {
                     do { startSfx = 1; } while (0);
                 }
-                maxTurn = sfx->trackingSpeed * (arg1 * 30.0f);
+                maxTurn = sfx->trackingSpeed * (dt * 30.0f);
                 if (maxTurn < angle) {
                     angle = maxTurn;
                 }
@@ -866,29 +866,29 @@ void Train_UpdateMove_B(TrainVars *arg0, f32 arg1) {
                 hal_VecNormalize(&axis);
                 quat_from_unit_axis_angle(&q, &axis, angle);
                 quat_rotate_vector(&q, &cur, &dir);
-                { u32 _p = (u32)arg0; if ((_p << 1) & 1U) { do { do { hal_VecNormalize(&cur); hal_VecNormalize(&dir); } while (0); } while (0); } }
-                arg0->yaw.f[i] = 0.0f;
+                { u32 _p = (u32)train; if ((_p << 1) & 1U) { do { do { hal_VecNormalize(&cur); hal_VecNormalize(&dir); } while (0); } while (0); } }
+                train->yaw.f[i] = 0.0f;
                 {
                     f32 val = SignedAnglePitch(&g_train_forward, &dir);
-                    TrainVars *op = F5_PTR(TrainVars, F5_PTR_ADDR((u8 *)arg0 + i * 4) | ((F5_PTR_ADDR((u8 *)arg0 + i * 4) << 1) & 1U));
+                    TrainVars *op = F5_PTR(TrainVars, F5_PTR_ADDR((u8 *)train + i * 4) | ((F5_PTR_ADDR((u8 *)train + i * 4) << 1) & 1U));
                     op->pitch.f[0] = val;
-                    if (val > g_TrainAim[arg0->type].pitchMax[i]) {
-                        op->pitch.f[0] = g_TrainAim[arg0->type].pitchMax[i];
+                    if (val > g_TrainAim[train->type].pitchMax[i]) {
+                        op->pitch.f[0] = g_TrainAim[train->type].pitchMax[i];
                         startSfx = 0;
-                    } else if (val < g_TrainAim[arg0->type].pitchMin[i]) {
-                        arg0->pitch.f[i] = g_TrainAim[arg0->type].pitchMin[i];
+                    } else if (val < g_TrainAim[train->type].pitchMin[i]) {
+                        train->pitch.f[i] = g_TrainAim[train->type].pitchMin[i];
                         startSfx = 0;
                     }
                 }
                 if (startSfx != 0) {
-                    TrainAi *s = F5_PTR_GET(F5_PTR_GET(arg0->ai, AiRec)->vars, TrainAi);
+                    TrainAi *s = F5_PTR_GET(F5_PTR_GET(train->ai, AiRec)->vars, TrainAi);
                     if (s->turnSoundOn == 0) {
                         s->turnSoundOn = 1;
-                        sndAddEmitterEx(s->turnSound, arg0, &arg0->body.vel, 8.0f, 0.1f, 7, 0x26, 1, 0x6E, 0x28);
+                        sndAddEmitterEx(s->turnSound, train, &train->body.vel, 8.0f, 0.1f, 7, 0x26, 1, 0x6E, 0x28);
                     }
                 }
             } else {
-                TrainAi *s = F5_PTR_GET(F5_PTR_GET(arg0->ai, AiRec)->vars, TrainAi);
+                TrainAi *s = F5_PTR_GET(F5_PTR_GET(train->ai, AiRec)->vars, TrainAi);
                 if (s->turnSoundOn == 1) {
                     s->turnSoundOn = 0;
                     _sndRemoveEmitter(s->turnSound);
@@ -900,8 +900,8 @@ void Train_UpdateMove_B(TrainVars *arg0, f32 arg1) {
             Mat34 m2;
             f32 angle;
 
-            sincos_rotate_buffer_apply(&m2, arg0->pitch.f[i]);
-            rot_matrix_angle_neg_call(&m2, arg0->yaw.f[i]);
+            sincos_rotate_buffer_apply(&m2, train->pitch.f[i]);
+            rot_matrix_angle_neg_call(&m2, train->yaw.f[i]);
             hal_MtxTransformPoint(&m2, &g_train_forward, &cur2);
             angle = math_acos_via_asin_complement(three_component_dot_product(&g_train_forward, &cur2)) * 57.29578f;
             if (angle > 0.001f) {
@@ -911,13 +911,13 @@ void Train_UpdateMove_B(TrainVars *arg0, f32 arg1) {
                 f32 yaw;
 
                 if (angle > 10.0f) {
-                    TrainAi *s = F5_PTR_GET(F5_PTR_GET(arg0->ai, AiRec)->vars, TrainAi);
+                    TrainAi *s = F5_PTR_GET(F5_PTR_GET(train->ai, AiRec)->vars, TrainAi);
                     if (s->turnSoundOn == 0) {
                         s->turnSoundOn = 1;
-                        sndAddEmitterEx(s->turnSound, arg0, &arg0->body.vel, 8.0f, 0.1f, 7, 0x26, 1, 0x6E, 0x28);
+                        sndAddEmitterEx(s->turnSound, train, &train->body.vel, 8.0f, 0.1f, 7, 0x26, 1, 0x6E, 0x28);
                     }
                 }
-                maxTurn = sfx->trackingSpeed * (arg1 * 30.0f);
+                maxTurn = sfx->trackingSpeed * (dt * 30.0f);
                 if (maxTurn < angle) {
                     angle = maxTurn;
                 }
@@ -932,10 +932,10 @@ void Train_UpdateMove_B(TrainVars *arg0, f32 arg1) {
                 rot_matrix_angle_fill_b(&m2, -yaw);
                 hal_MtxTransformPoint(&m2, &dir2, &axis);
                 axis.x = 0.0f;
-                arg0->yaw.f[i] = yaw;
-                arg0->pitch.f[i] = SignedAnglePitch(&g_train_forward, &axis);
+                train->yaw.f[i] = yaw;
+                train->pitch.f[i] = SignedAnglePitch(&g_train_forward, &axis);
             } else {
-                TrainAi *s = F5_PTR_GET(F5_PTR_GET(arg0->ai, AiRec)->vars, TrainAi);
+                TrainAi *s = F5_PTR_GET(F5_PTR_GET(train->ai, AiRec)->vars, TrainAi);
                 if (s->turnSoundOn == 1) {
                     s->turnSoundOn = 0;
                     _sndRemoveEmitter(s->turnSound);
@@ -945,8 +945,8 @@ void Train_UpdateMove_B(TrainVars *arg0, f32 arg1) {
     }
 }
 
-void Train_UpdateMove_A(TrainVars *arg0, f32 arg1) {
-    TrainAi *snd = F5_PTR_GET(F5_PTR_GET(arg0->ai, AiRec)->vars, TrainAi);
+void Train_UpdateMove_A(TrainVars *train, f32 dt) {
+    TrainAi *snd = F5_PTR_GET(F5_PTR_GET(train->ai, AiRec)->vars, TrainAi);
     s32 i;
     Mat34 m0;
     Mat34 m1;
@@ -955,44 +955,44 @@ void Train_UpdateMove_A(TrainVars *arg0, f32 arg1) {
     Mat34 tgtFrame;
 
     {
-        s32 k = arg0->type;
+        s32 k = train->type;
         if (k < 5) {
             if (k >= 2) {
                 return;
             }
         }
         if (k == 0) {
-            Train_UpdateMove_B(arg0, arg1);
+            Train_UpdateMove_B(train, dt);
             return;
         }
     }
     for (i = 0; i < 3; i++) {
         u8 hasTarget;
 
-        pose_to_mtx34_scaled(&m0, arg0, 1.0f);
+        pose_to_mtx34_scaled(&m0, train, 1.0f);
         hal_MtxInverse(&m1, &m0);
-        if (arg0->type != 1) {
+        if (train->type != 1) {
             break;
         }
         switch (i) {
             case TRAINGUN_FRONT:
                 hasTarget = 0;
-                if (ai_has_valid_target(F5_PTR_GET(arg0->ai, AiRec)) == 1) {
-                    hasTarget = (ai_is_target_in_cone(F5_PTR_GET(arg0->ai, AiRec)) == 1);
+                if (ai_has_valid_target(F5_PTR_GET(train->ai, AiRec)) == 1) {
+                    hasTarget = (ai_is_target_in_cone(F5_PTR_GET(train->ai, AiRec)) == 1);
                 }
                 break;
             case TRAINGUN_REAR:
             case TRAINGUN_HEAVY:
                 hasTarget = 0;
-                dir = arg0->body.fwd;
-                arg0->body.fwd.x = -arg0->body.fwd.x;
-                arg0->body.fwd.y = -arg0->body.fwd.y;
-                arg0->body.fwd.z = -arg0->body.fwd.z;
-                if (ai_has_valid_target(F5_PTR_GET(arg0->ai, AiRec)) == 1) {
-                    TrainActor *p = F5_PTR(TrainActor, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(arg0->actor, TrainActor)));
-                    hasTarget = (Ai_TargetInCone(F5_PTR_GET(arg0->ai, AiRec), p->u.extra.rearCone, p->u.extra.rearRange) == 1);
+                dir = train->body.fwd;
+                train->body.fwd.x = -train->body.fwd.x;
+                train->body.fwd.y = -train->body.fwd.y;
+                train->body.fwd.z = -train->body.fwd.z;
+                if (ai_has_valid_target(F5_PTR_GET(train->ai, AiRec)) == 1) {
+                    TrainActor *p = F5_PTR(TrainActor, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(train->actor, TrainActor)));
+                    hasTarget = (Ai_TargetInCone(F5_PTR_GET(train->ai, AiRec), p->u.extra.rearCone, p->u.extra.rearRange) == 1);
                 }
-                arg0->body.fwd = dir;
+                train->body.fwd = dir;
                 break;
             default:
                 continue;
@@ -1000,13 +1000,13 @@ void Train_UpdateMove_A(TrainVars *arg0, f32 arg1) {
         if (hasTarget == 1) {
             f32 angle;
 
-            hal_MtxTransformPoint(&m1, ai_get_target_pose(F5_PTR_GET(arg0->ai, AiRec), &tgtFrame), &cur);
-            cur.x += g_TrainAim[arg0->type].aimOfs[i].x * arg0->scale;
-            cur.y += g_TrainAim[arg0->type].aimOfs[i].y * arg0->scale;
-            cur.z += g_TrainAim[arg0->type].aimOfs[i].z * arg0->scale;
+            hal_MtxTransformPoint(&m1, ai_get_target_pose(F5_PTR_GET(train->ai, AiRec), &tgtFrame), &cur);
+            cur.x += g_TrainAim[train->type].aimOfs[i].x * train->scale;
+            cur.y += g_TrainAim[train->type].aimOfs[i].y * train->scale;
+            cur.z += g_TrainAim[train->type].aimOfs[i].z * train->scale;
             hal_VecNormalizeTo(&dir, &cur);
-            sincos_rotate_buffer_apply(&m0, arg0->pitch.f[i] + g_TrainAim[arg0->type].baseAngle[i]);
-            rot_matrix_angle_neg_call(&m0, arg0->yaw.f[i]);
+            sincos_rotate_buffer_apply(&m0, train->pitch.f[i] + g_TrainAim[train->type].baseAngle[i]);
+            rot_matrix_angle_neg_call(&m0, train->yaw.f[i]);
             hal_MtxTransformPoint(&m0, &g_train_forward, &cur);
             angle = math_acos_via_asin_complement(three_component_dot_product(&cur, &dir)) * 57.29578f;
             if (angle > 0.001f) {
@@ -1027,7 +1027,7 @@ void Train_UpdateMove_A(TrainVars *arg0, f32 arg1) {
                 if (angle > 10.0f) {
                     play = 1;
                 }
-                maxTurn = snd->trackingSpeed * (arg1 * 30.0f);
+                maxTurn = snd->trackingSpeed * (dt * 30.0f);
                 if (maxTurn < angle) {
                     angle = maxTurn;
                 }
@@ -1039,60 +1039,60 @@ void Train_UpdateMove_A(TrainVars *arg0, f32 arg1) {
                 axis.v.x = dir.x;
                 axis.v.z = dir.z;
                 yaw = SignedAngleXZ(&g_train_forward, &axis.v);
-                rot_matrix_angle_fill_b(&m0, -yaw + g_TrainAim[arg0->type].baseAngle[i]);
+                rot_matrix_angle_fill_b(&m0, -yaw + g_TrainAim[train->type].baseAngle[i]);
                 hal_MtxTransformPoint(&m0, &dir, &axis.v);
                 axis.raw.xBits = 0;
-                arg0->yaw.f[i] = yaw + g_TrainAim[arg0->type].baseAngle[i];
+                train->yaw.f[i] = yaw + g_TrainAim[train->type].baseAngle[i];
                 pitch = SignedAnglePitch(&g_train_forward, &axis.v);
-                arg0->pitch.f[i] = pitch + g_TrainAim[arg0->type].baseAngle[i];
-                if (g_TrainAim[arg0->type].baseAngle[i] == 0.0f) {
-                    if (arg0->yaw.f[i] > g_TrainAim[arg0->type].yawMax[i]) {
-                        arg0->yaw.f[i] = g_TrainAim[arg0->type].yawMax[i];
+                train->pitch.f[i] = pitch + g_TrainAim[train->type].baseAngle[i];
+                if (g_TrainAim[train->type].baseAngle[i] == 0.0f) {
+                    if (train->yaw.f[i] > g_TrainAim[train->type].yawMax[i]) {
+                        train->yaw.f[i] = g_TrainAim[train->type].yawMax[i];
                         play = 0;
-                    } else if (arg0->yaw.f[i] < g_TrainAim[arg0->type].yawMin[i]) {
-                        arg0->yaw.f[i] = g_TrainAim[arg0->type].yawMin[i];
+                    } else if (train->yaw.f[i] < g_TrainAim[train->type].yawMin[i]) {
+                        train->yaw.f[i] = g_TrainAim[train->type].yawMin[i];
                         play = 0;
                     }
-                    if (arg0->pitch.f[i] > g_TrainAim[arg0->type].pitchMax[i]) {
-                        arg0->pitch.f[i] = g_TrainAim[arg0->type].pitchMax[i];
+                    if (train->pitch.f[i] > g_TrainAim[train->type].pitchMax[i]) {
+                        train->pitch.f[i] = g_TrainAim[train->type].pitchMax[i];
                         play = 0;
-                    } else if (arg0->pitch.f[i] < g_TrainAim[arg0->type].pitchMin[i]) {
-                        arg0->pitch.f[i] = g_TrainAim[arg0->type].pitchMin[i];
+                    } else if (train->pitch.f[i] < g_TrainAim[train->type].pitchMin[i]) {
+                        train->pitch.f[i] = g_TrainAim[train->type].pitchMin[i];
                         play = 0;
                     }
                 } else {
-                    if (arg0->yaw.f[i] > 180.0f) {
-                        if (360.0f - arg0->yaw.f[i] > g_TrainAim[arg0->type].yawMax[i]) {
-                            arg0->yaw.f[i] = 360.0f - g_TrainAim[arg0->type].yawMax[i];
+                    if (train->yaw.f[i] > 180.0f) {
+                        if (360.0f - train->yaw.f[i] > g_TrainAim[train->type].yawMax[i]) {
+                            train->yaw.f[i] = 360.0f - g_TrainAim[train->type].yawMax[i];
                             play = 0;
                         }
                     } else {
-                        if (arg0->yaw.f[i] > g_TrainAim[arg0->type].yawMax[i]) {
-                            arg0->yaw.f[i] = g_TrainAim[arg0->type].yawMax[i];
+                        if (train->yaw.f[i] > g_TrainAim[train->type].yawMax[i]) {
+                            train->yaw.f[i] = g_TrainAim[train->type].yawMax[i];
                             play = 0;
                         }
                     }
-                    if (arg0->pitch.f[i] > 180.0f) {
-                        if (360.0f - arg0->pitch.f[i] > g_TrainAim[arg0->type].pitchMax[i]) {
-                            arg0->pitch.f[i] = 360.0f - g_TrainAim[arg0->type].pitchMax[i];
+                    if (train->pitch.f[i] > 180.0f) {
+                        if (360.0f - train->pitch.f[i] > g_TrainAim[train->type].pitchMax[i]) {
+                            train->pitch.f[i] = 360.0f - g_TrainAim[train->type].pitchMax[i];
                             play = 0;
                         }
                     } else {
-                        if (-arg0->pitch.f[i] < g_TrainAim[arg0->type].pitchMin[i]) {
-                            arg0->pitch.f[i] = -g_TrainAim[arg0->type].pitchMin[i];
+                        if (-train->pitch.f[i] < g_TrainAim[train->type].pitchMin[i]) {
+                            train->pitch.f[i] = -g_TrainAim[train->type].pitchMin[i];
                             play = 0;
                         }
                     }
                 }
                 if (play != 0) {
-                    TrainAi *s = F5_PTR_GET(F5_PTR_GET(arg0->ai, AiRec)->vars, TrainAi);
+                    TrainAi *s = F5_PTR_GET(F5_PTR_GET(train->ai, AiRec)->vars, TrainAi);
                     if (s->turnSoundOn == 0) {
                         s->turnSoundOn = 1;
-                        sndAddEmitterEx(s->turnSound, arg0, &arg0->body.vel, 8.0f, 0.1f, 7, 0x26, 1, 0x6E, 0x28);
+                        sndAddEmitterEx(s->turnSound, train, &train->body.vel, 8.0f, 0.1f, 7, 0x26, 1, 0x6E, 0x28);
                     }
                 }
             } else {
-                TrainAi *s = F5_PTR_GET(F5_PTR_GET(arg0->ai, AiRec)->vars, TrainAi);
+                TrainAi *s = F5_PTR_GET(F5_PTR_GET(train->ai, AiRec)->vars, TrainAi);
                 if (s->turnSoundOn == 1) {
                     s->turnSoundOn = 0;
                     _sndRemoveEmitter(s->turnSound);
@@ -1104,8 +1104,8 @@ void Train_UpdateMove_A(TrainVars *arg0, f32 arg1) {
             Vec3 cur2;
             f32 angle;
 
-            sincos_rotate_buffer_apply(&m2, arg0->pitch.f[i]);
-            rot_matrix_angle_neg_call(&m2, arg0->yaw.f[i]);
+            sincos_rotate_buffer_apply(&m2, train->pitch.f[i]);
+            rot_matrix_angle_neg_call(&m2, train->yaw.f[i]);
             hal_MtxTransformPoint(&m2, &g_train_forward, &cur2);
             angle = math_acos_via_asin_complement(three_component_dot_product(&g_train_forward, &cur2)) * 57.29578f;
             if (angle > 0.001f) {
@@ -1115,13 +1115,13 @@ void Train_UpdateMove_A(TrainVars *arg0, f32 arg1) {
                 f32 yaw;
 
                 if (angle > 10.0f) {
-                    TrainAi *s = F5_PTR_GET(F5_PTR_GET(arg0->ai, AiRec)->vars, TrainAi);
+                    TrainAi *s = F5_PTR_GET(F5_PTR_GET(train->ai, AiRec)->vars, TrainAi);
                     if (s->turnSoundOn == 0) {
                         s->turnSoundOn = 1;
-                        sndAddEmitterEx(s->turnSound, arg0, &arg0->body.vel, 8.0f, 0.1f, 7, 0x26, 1, 0x6E, 0x28);
+                        sndAddEmitterEx(s->turnSound, train, &train->body.vel, 8.0f, 0.1f, 7, 0x26, 1, 0x6E, 0x28);
                     }
                 }
-                maxTurn = snd->trackingSpeed * (arg1 * 30.0f);
+                maxTurn = snd->trackingSpeed * (dt * 30.0f);
                 if (maxTurn < angle) {
                     angle = maxTurn;
                 }
@@ -1138,10 +1138,10 @@ void Train_UpdateMove_A(TrainVars *arg0, f32 arg1) {
                 rot_matrix_angle_fill_b(&m2, -yaw);
                 hal_MtxTransformPoint(&m2, &dir2, &axis);
                 axis.x = 0.0f;
-                arg0->yaw.f[i] = yaw;
-                arg0->pitch.f[i] = SignedAnglePitch(&g_train_forward, &axis);
+                train->yaw.f[i] = yaw;
+                train->pitch.f[i] = SignedAnglePitch(&g_train_forward, &axis);
             } else {
-                TrainAi *s = F5_PTR_GET(F5_PTR_GET(arg0->ai, AiRec)->vars, TrainAi);
+                TrainAi *s = F5_PTR_GET(F5_PTR_GET(train->ai, AiRec)->vars, TrainAi);
                 if (s->turnSoundOn == 1) {
                     s->turnSoundOn = 0;
                     _sndRemoveEmitter(s->turnSound);
@@ -1151,25 +1151,25 @@ void Train_UpdateMove_A(TrainVars *arg0, f32 arg1) {
     }
 }
 
-void Train_FindLinkedCars(TrainVars *arg0) {
-    if (arg0->linked == 0) {
-        if (--arg0->linkDelay <= 0) {
+void Train_FindLinkedCars(TrainVars *train) {
+    if (train->linked == 0) {
+        if (--train->linkDelay <= 0) {
             ActorLink *ref;
             s32 i;
             s32 hasNext;
 
-            arg0->linked = 1;
-            if (arg0->type == 0) {
-                TrainActor *sub = F5_PTR_GET(arg0->actor, TrainActor);
+            train->linked = 1;
+            if (train->type == 0) {
+                TrainActor *sub = F5_PTR_GET(train->actor, TrainActor);
                 if (sub->u.extra.engineLinksCount == 0) {
-                    arg0->numCars = 0;
+                    train->numCars = 0;
                     return;
                 }
                 ref = (ActorLink *)((u8 *)sub + (sub->u.extra.engineLinksOfs + 0x134));
             } else {
-                TrainActor *sub = F5_PTR_GET(arg0->actor, TrainActor);
+                TrainActor *sub = F5_PTR_GET(train->actor, TrainActor);
                 if (sub->u.extra.range.i == 0) {
-                    arg0->numCars = 0;
+                    train->numCars = 0;
                     return;
                 }
                 ref = (ActorLink *)((u8 *)sub + (sub->u.extra.trackSpeed.i + 0xD4));
@@ -1177,8 +1177,8 @@ void Train_FindLinkedCars(TrainVars *arg0) {
 
             for (i = 0, hasNext = 1; i < 16 && hasNext != 0; i++) {
                 TrainActor *node = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(g_TrigGrid, LevelActors)->actors, F5_PTR_CELL(TrainActor))[ref->idx], TrainActor);
-                arg0->linkId[i] = node->objId;
-                arg0->carAlive[i] = 1;
+                train->linkId[i] = node->objId;
+                train->carAlive[i] = 1;
                 switch (node->baseType) {
                 case ACTORTYPE_TRAIN_ENGINE:
                     hasNext = node->u.extra.engineLinksCount;
@@ -1199,7 +1199,7 @@ void Train_FindLinkedCars(TrainVars *arg0) {
                     break;
                 }
             }
-            arg0->numCars = i;
+            train->numCars = i;
         }
     }
 }
@@ -1227,42 +1227,42 @@ static inline void train_node_mtx_end(f32 *m, ModelNodeInfo *a) {
     }
 }
 
-void actor_turret_update_state(TrainVars *arg0, f32 arg1) {
-    TrainAi *sub = F5_PTR_GET(F5_PTR_GET(arg0->ai, AiRec)->vars, TrainAi);
+void actor_turret_update_state(TrainVars *train, f32 dt) {
+    TrainAi *sub = F5_PTR_GET(F5_PTR_GET(train->ai, AiRec)->vars, TrainAi);
     s32 i;
 
-    if (ai_get_hp(F5_PTR_GET(arg0->ai, AiRec)) > 0) {
+    if (ai_get_hp(F5_PTR_GET(train->ai, AiRec)) > 0) {
         for (i = 0; i < 3; i++) {
-            if (F5_PTR_GET(arg0->base[i], ModelNode) != NULL) {
-                f32 *m = F5_PTR_GET(arg0->base[i], ModelNode)->mat;
-                ModelNodeInfo *a = F5_PTR_GET(arg0->baseInfo[i], ModelNodeInfo);
+            if (F5_PTR_GET(train->base[i], ModelNode) != NULL) {
+                f32 *m = F5_PTR_GET(train->base[i], ModelNode)->mat;
+                ModelNodeInfo *a = F5_PTR_GET(train->baseInfo[i], ModelNodeInfo);
                 train_node_mtx_begin(m, a);
-                rot_matrix_angle_neg_call(m, arg0->yaw.f[i]);
+                rot_matrix_angle_neg_call(m, train->yaw.f[i]);
                 train_node_mtx_end(m, a);
             }
-            if (F5_PTR_GET(arg0->barrel[i], ModelNode) != NULL) {
-                f32 *m = F5_PTR_GET(arg0->barrel[i], ModelNode)->mat;
-                ModelNodeInfo *a = F5_PTR_GET(arg0->barrelInfo[i], ModelNodeInfo);
+            if (F5_PTR_GET(train->barrel[i], ModelNode) != NULL) {
+                f32 *m = F5_PTR_GET(train->barrel[i], ModelNode)->mat;
+                ModelNodeInfo *a = F5_PTR_GET(train->barrelInfo[i], ModelNodeInfo);
                 train_node_mtx_begin(m, a);
-                if (F5_PTR_GET(arg0->muzzle[i], ModelNode) == NULL) {
-                    vec3_add_inplace(m, 0.0f, 0.0f, -sub->recoil.f[i] * g_TrainAim[arg0->type].recoilScale[i]);
+                if (F5_PTR_GET(train->muzzle[i], ModelNode) == NULL) {
+                    vec3_add_inplace(m, 0.0f, 0.0f, -sub->recoil.f[i] * g_TrainAim[train->type].recoilScale[i]);
                 }
-                sincos_rotate_buffer_scaled(m, arg0->pitch.f[i]);
+                sincos_rotate_buffer_scaled(m, train->pitch.f[i]);
                 train_node_mtx_end(m, a);
             }
-            if (F5_PTR_GET(arg0->muzzle[i], ModelNode) != NULL) {
-                f32 *m = F5_PTR_GET(arg0->muzzle[i], ModelNode)->mat;
-                ModelNodeInfo *a = F5_PTR_GET(arg0->muzzleInfo[i], ModelNodeInfo);
+            if (F5_PTR_GET(train->muzzle[i], ModelNode) != NULL) {
+                f32 *m = F5_PTR_GET(train->muzzle[i], ModelNode)->mat;
+                ModelNodeInfo *a = F5_PTR_GET(train->muzzleInfo[i], ModelNodeInfo);
                 train_node_mtx_begin(m, a);
-                vec3_add_inplace(m, 0.0f, 0.0f, -sub->recoil.f[i] * g_TrainAim[arg0->type].recoilScale[i]);
+                vec3_add_inplace(m, 0.0f, 0.0f, -sub->recoil.f[i] * g_TrainAim[train->type].recoilScale[i]);
                 train_node_mtx_end(m, a);
             }
         }
     }
-    pose_to_mtx34_scaled(&F5_PTR_GET(arg0->inst, ModelInst)->local, arg0, arg0->scale);
+    pose_to_mtx34_scaled(&F5_PTR_GET(train->inst, ModelInst)->local, train, train->scale);
 }
 
-s32 Train_UpdateSlope(TrainVars *arg0, f32 arg1) {
+s32 Train_UpdateSlope(TrainVars *train, f32 dt) {
 
     Vec3 down = { 0.0f, 1.0f, 0.0f };
     Quat q1;
@@ -1271,33 +1271,33 @@ s32 Train_UpdateSlope(TrainVars *arg0, f32 arg1) {
     Quat q3;
     f32 angle;
 
-    angle = math_acos_via_asin_complement(three_component_dot_product(&down, &arg0->body.fwd)) * 57.29578f;
+    angle = math_acos_via_asin_complement(three_component_dot_product(&down, &train->body.fwd)) * 57.29578f;
     if (fabs((f64)angle) > 1.0) {
-        hal_VecCross(&v, &arg0->body.fwd, &down);
+        hal_VecCross(&v, &train->body.fwd, &down);
         if (vec3_length(&v) > 0.00001f) {
             if (angle < 0.0f) {
                 quat_from_unit_axis_angle(&q1, &v, angle < -5.0f ? -5.0f : angle);
             } else if (angle > 0.0f) {
                 quat_from_unit_axis_angle(&q1, &v, angle > 5.0f ? 5.0f : angle);
             }
-            quat_from_cardinal_axis_angle(&q2, arg0->spinAxis, arg0->spin);
-            arg0->spin += arg1 * 10.0f;
+            quat_from_cardinal_axis_angle(&q2, train->spinAxis, train->spin);
+            train->spin += dt * 10.0f;
             hal_QuatMul(&q2, &q1, &q3);
-            quat_rotate_vector(&q3, &arg0->body.fwd, &v);
-            arg0->body.fwd = v;
-            quat_rotate_vector(&q3, &arg0->body.up, &v);
-            arg0->body.up = v;
-            basis_orthonormalize(arg0);
+            quat_rotate_vector(&q3, &train->body.fwd, &v);
+            train->body.fwd = v;
+            quat_rotate_vector(&q3, &train->body.up, &v);
+            train->body.up = v;
+            basis_orthonormalize(train);
         }
     }
-    arg0->fallSpeed += arg1 * 0.6f;
-    arg0->body.vel.y += arg0->fallSpeed;
-    arg0->body.pos.x += arg0->body.vel.x * arg1;
-    arg0->body.pos.y += arg0->body.vel.y * arg1;
-    arg0->body.pos.z += arg0->body.vel.z * arg1;
-    angle = World_GetHeight(arg0->body.pos.x, arg0->body.pos.z, &g_HeightCache, 0);
-    if (angle <= arg0->body.pos.y) {
-        arg0->body.pos.y = angle;
+    train->fallSpeed += dt * 0.6f;
+    train->body.vel.y += train->fallSpeed;
+    train->body.pos.x += train->body.vel.x * dt;
+    train->body.pos.y += train->body.vel.y * dt;
+    train->body.pos.z += train->body.vel.z * dt;
+    angle = World_GetHeight(train->body.pos.x, train->body.pos.z, &g_HeightCache, 0);
+    if (angle <= train->body.pos.y) {
+        train->body.pos.y = angle;
         return 1;
     }
     return 0;
@@ -1306,14 +1306,14 @@ static const char s_r_tr_dst[] = "r_tr_dst";
 static const char s_tr_destro[] = "tr_destro";
 
 
-void Train_SpawnEffects(TrainVars *arg0) {
+void Train_SpawnEffects(TrainVars *train) {
     ParticleEmitterParams em;
     Vec3 pos;
     f32 one = 1.0f;
     f32 z = 0.0f;
     u16 id;
 
-    particle_emitter_cfg_init(&em, arg0, 0);
+    particle_emitter_cfg_init(&em, train, 0);
     em.numFrames = 2;
     em.numColors = 16;
     em.sizeStart = 128;
@@ -1337,19 +1337,19 @@ void Train_SpawnEffects(TrainVars *arg0) {
     pos.x = z;
     pos.z = z;
     pos.y = -0.1f;
-    Particle_AttachEmitter(id, F5_PTR_GET(arg0->ai, AiRec)->myId, &pos, 0.3f);
+    Particle_AttachEmitter(id, F5_PTR_GET(train->ai, AiRec)->myId, &pos, 0.3f);
 
     id = particle_emitter_create(&em);
     pos.x = z;
     pos.y = -0.1f;
     pos.z = -0.6f;
-    Particle_AttachEmitter(id, F5_PTR_GET(arg0->ai, AiRec)->myId, &pos, 0.3f);
+    Particle_AttachEmitter(id, F5_PTR_GET(train->ai, AiRec)->myId, &pos, 0.3f);
 
     id = particle_emitter_create(&em);
     pos.x = z;
     pos.y = -0.1f;
     pos.z = 0.6f;
-    Particle_AttachEmitter(id, F5_PTR_GET(arg0->ai, AiRec)->myId, &pos, 0.3f);
+    Particle_AttachEmitter(id, F5_PTR_GET(train->ai, AiRec)->myId, &pos, 0.3f);
 }
 
 static inline void Train_StartLoopSfx_45(TrainVars *train) {
@@ -1864,10 +1864,10 @@ s32 Train_Handler(GameObj *obj, u16 msg, void *data) {
     return 1;
 }
 
-void Train_AimGunCallback0(GameObj *arg0, s32 arg1) {
-    Train_AimGun_D(arg0, arg1, 0);
+void Train_AimGunCallback0(GameObj *obj, s32 barrelIdx) {
+    Train_AimGun_D(obj, barrelIdx, 0);
 }
 
-void Train_AimGunCallback1(GameObj *arg0, s32 arg1) {
-    Train_AimGun_D(arg0, arg1, 1);
+void Train_AimGunCallback1(GameObj *obj, s32 barrelIdx) {
+    Train_AimGun_D(obj, barrelIdx, 1);
 }

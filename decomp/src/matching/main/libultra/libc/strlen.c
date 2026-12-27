@@ -12,14 +12,14 @@ typedef double f64;
 #define NULL ((void *)0)
 #endif
 
-s32 strlen(u8 *arg0) {
-    u8 *var_v1;
+s32 strlen(u8 *str) {
+    u8 *ptr;
 
-    var_v1 = arg0;
-    if (*arg0 != 0) {
+    ptr = str;
+    if (*str != 0) {
         do {
-            var_v1 += 1;
-        } while (*var_v1 != 0);
+            ptr += 1;
+        } while (*ptr != 0);
     }
-    return var_v1 - arg0;
+    return ptr - str;
 }

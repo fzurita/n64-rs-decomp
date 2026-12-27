@@ -94,35 +94,35 @@ void sndSetActive(void) {
     hwSetActive();
 }
 
-void sndVolume(s32 arg0, s32 arg1, s32 arg2) {
+void sndVolume(s32 volume, s32 time, s32 volGroup) {
     if (g_musyx_snd_active != 0) {
         hwDisableIrq();
-        synthVolume(arg0 & 0xFF, arg1 & 0xFFFF, arg2 & 0xFF, 0, 0);
+        synthVolume(volume & 0xFF, time & 0xFFFF, volGroup & 0xFF, 0, 0);
         hwEnableIrq();
     }
 }
 
-void sndMasterVolume(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+void sndMasterVolume(s32 volume, s32 time, s32 music, s32 fx) {
     if (g_musyx_snd_active != 0) {
         hwDisableIrq();
-        if (arg2 & 0xFF) {
-            synthVolume(arg0 & 0xFF, arg1 & 0xFFFF, 0x15, 0, 0);
+        if (music & 0xFF) {
+            synthVolume(volume & 0xFF, time & 0xFFFF, 0x15, 0, 0);
         }
-        if (arg3 & 0xFF) {
-            synthVolume(arg0 & 0xFF, arg1 & 0xFFFF, 0x16, 0, 0);
+        if (fx & 0xFF) {
+            synthVolume(volume & 0xFF, time & 0xFFFF, 0x16, 0, 0);
         }
         hwEnableIrq();
     }
 }
 
-void sndOutputMode(u8 arg0) {
-    g_sndMonoOutput = arg0;
+void sndOutputMode(u8 mono) {
+    g_sndMonoOutput = mono;
 }
 
-void sndPauseVolume(s32 arg0, s32 arg1, s32 arg2) {
+void sndPauseVolume(s32 volume, s32 time, s32 volGroup) {
     if (g_musyx_snd_active != 0) {
         hwDisableIrq();
-        synthPauseVolume(arg0 & 0xFF, arg1 & 0xFFFF, arg2 & 0xFF);
+        synthPauseVolume(volume & 0xFF, time & 0xFFFF, volGroup & 0xFF);
         hwEnableIrq();
     }
 }
