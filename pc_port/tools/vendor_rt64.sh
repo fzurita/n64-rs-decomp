@@ -237,6 +237,12 @@ fi
 if [ -f "$ROOT/patches/rt64_win32_timer.patch" ]; then
   patch -d "$DEST" -p1 --fuzz=0 < "$ROOT/patches/rt64_win32_timer.patch"
 fi
+# Apply the camera-pose interpolation patch (invert affine camera view matrices
+# to world camera-pose space before RigidBody SLERP/LERP decomposition so high-FPS
+# turns far from the world origin do not wobble/double).
+if [ -f "$ROOT/patches/rt64_cam_interp.patch" ]; then
+  patch -d "$DEST" -p1 --fuzz=0 < "$ROOT/patches/rt64_cam_interp.patch"
+fi
 rm -f "$DEST/src/imgui/imgui_impl_sdl2_custom.cpp" \
       "$DEST/src/imgui/imgui_impl_sdl2_custom.h"
 

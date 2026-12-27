@@ -447,6 +447,19 @@ def main() -> int:
             for k in range(ucd_off, min(sec_sz, ucd_off + 0x100)):
                 widths[k] = 1
         if sec_name == ".main.data2":
+            # 0x80091ea0..0x80091f30: 4x u16[18] default controller binding tables
+            # (mode1 @ 0x80091ea0, mode2 @ 0x80091ec4, mode0 @ 0x80091ee8, mode3 @ 0x80091f0c)
+            # referenced by g_CtrlDefaultBindings[0..3] (ovl0) and g_TitleControlSchemes[0..3] (ovl1).
+            ctrl_off = 0x80091ea0 - sec_va
+            for k in range(ctrl_off, min(sec_sz, ctrl_off + 0x90)):
+                widths[k] = 2
+            # 0x80091fc0..0x800926c8: 5 craft x 6 CraftCamEntry (0x3C B each) presets
+            # immediately preceding g_craft_cam_table_xwing @ 0x800926c8 (crafts 5..8).
+            cam_off = 0x80091fc0 - sec_va
+            cam_pat = pat_craft_cam_table(30)
+            for i, w in enumerate(cam_pat):
+                if cam_off + i < sec_sz:
+                    widths[cam_off + i] = w
             for fva, pat, flen in font_va_pats:
                 off = fva - sec_va
                 if 0 <= off < sec_sz:
