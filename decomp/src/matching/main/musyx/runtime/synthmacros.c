@@ -128,7 +128,7 @@ extern void hwBreak(u8 v);
 extern u8 inpGetMidiLastNote(u8 midi, u8 midiSet);
 extern MSTEP *dataGetMacro(u16 mid);
 extern void hwSetADSR(u8 v, ADSR_N64 *adsr);
-extern void hwRelease(u8 v, u32 unk);
+extern void hwRelease(u8 v, u32 stopNow);
 extern void inpSetMidiPortState(u8 midi, u8 midiSet, u8 state);
 extern s32 synthTicks2Samples(s32 val);
 extern u8 inpTranslateExCtrl(u8 ctrl);

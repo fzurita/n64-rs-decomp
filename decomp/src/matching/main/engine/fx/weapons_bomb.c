@@ -24,7 +24,7 @@ typedef struct {
 typedef struct {
     u8 pad0[0x8];
     F5_PTR_CELL(Mtx3x4) mtx;
-    F5_PTR_CELL(void) fC;
+    F5_PTR_CELL(void) inst;
 } TargetObj;
 typedef struct {
     u8 pad0[0xB4];
@@ -153,7 +153,7 @@ typedef struct {
     s32 hitCount;
 } PlayerStats;
 typedef struct { u16 cur, next, next2; } ObjListIter;
-typedef struct { u16 f0, f2, f4, dmg; s32 f8; } BombSplashMsg;
+typedef struct { u16 sourceId, shooterId, weaponType, dmg; s32 hitPos; } BombSplashMsg;
 typedef struct { u8 pad[0xC]; F5_PTR_CELL(void) inst; } BombTargetObj;
 typedef struct {
     u8 pad0[0x90];
@@ -354,8 +354,8 @@ void Laser_Home(LaserObj *laser, f32 dt) {
         if (handle != 0xFFFF) {
             TargetObj *tgt = Obj_Get(handle);
             mtx = *F5_PTR_GET(tgt->mtx, Mtx3x4);
-            if (F5_PTR_GET(tgt->fC, void) != 0) {
-                coll_model_world_center_get(F5_PTR_GET(tgt->fC, void), &mtx);
+            if (F5_PTR_GET(tgt->inst, void) != 0) {
+                coll_model_world_center_get(F5_PTR_GET(tgt->inst, void), &mtx);
             }
 
             toTarget.x = mtx.pos.x - laser->pos.x;
@@ -794,10 +794,10 @@ void Bomb_DamageArea(BombSplashVars *bomb, u16 direct_hit_id) {
     BombSplashMsg msg;
     Vec3f delta;
     u16 id;
-    msg.f0 = 0xFFFF;
-    msg.f2 = 0xFFFF;
-    msg.f4 = 9;
-    msg.f8 = 0;
+    msg.sourceId = 0xFFFF;
+    msg.shooterId = 0xFFFF;
+    msg.weaponType = 9;
+    msg.hitPos = 0;
     id = actor_list_iter_begin(g_ObjListSolid, &it);
     while (id != 0xFFFF) {
         if (id != direct_hit_id) {

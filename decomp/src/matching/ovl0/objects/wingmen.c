@@ -62,7 +62,7 @@ typedef struct {
 } Vec3f;
 typedef struct {
     u8 pad0[0xE0];
-    f32 fE0;
+    f32 aimTurn;
 } Cfg;
 typedef struct {
     Vec3f pos;
@@ -72,16 +72,16 @@ typedef struct {
     F5_PTR_CELL(Cfg) cfg;
     F5_PTR_CELL(void) ai;
     u8 pad3C[0x5D - 0x3C];
-    u8 f5D;
+    u8 kind;
 } ObjData;
 typedef struct {
-    s16 f0;
-    s16 f2;
-    s32 f4;
-    f32 f8;
-    f32 fC;
-    f32 f10;
-    u8 f14;
+    s16 kind;
+    s16 targetId;
+    s32 steerInterval;
+    f32 maxActiveTime;
+    f32 maxSpeed;
+    f32 turnRate;
+    u8 mode;
     u8 pad15[0x20 - 0x15];
 } Msg28;
 typedef struct {
@@ -153,27 +153,27 @@ typedef struct {
     u8 pad0[0x10];
     Vec3f vel;
     u8 pad1C[0x38 - 0x1C];
-    f32 f38;
-    s16 f3C;
-    s16 f3E;
-    f32 f40;
+    f32 spawnRadius;
+    s16 spreadDir;
+    s16 spreadSide;
+    f32 rate;
     u8 pad44[8];
-    f32 f4C;
+    f32 life;
     u8 pad50[4];
-    f32 f54;
-    f32 f58;
+    f32 drag;
+    f32 alphaScale;
     u8 pad5C[8];
-    s32 f64;
-    s32 f68;
-    s8 f6C;
-    s8 f6D;
+    s32 frames;
+    s32 colors;
+    s8 numFrames;
+    s8 numColors;
     u8 pad6E[2];
-    s16 f70;
-    s16 f72;
-    s16 f74;
+    s16 sizeStart;
+    s16 sizeEnd;
+    s16 maxParticles;
     u8 pad76[2];
-    u32 f78;
-    u16 f7C;
+    u32 meshFlags;
+    u16 flags;
     u8 pad7E[2];
 } ParticleCfg;
 typedef struct {
@@ -229,31 +229,31 @@ typedef struct {
     Vec3f pos;
     Vec3f rot;
     Vec3f scale;
-    u8 f34[0x2C];
-    s32 f60;
-    s32 f64;
-    s32 f68;
+    u8 zones[0x2C];
+    s32 reqFlag;
+    s32 reqCounter;
+    s32 reqCounterMin;
     s32 health;
-    s32 f70;
-    s32 f74;
-    s32 f78;
-    s32 f7C;
-    s32 f80;
-    s32 f84;
-    s32 f88;
+    s32 destroyedCounter;
+    s32 destroyedCounterDelta;
+    s32 destroyedFlag;
+    s32 destroyedFlagState;
+    s32 destroyedExtra0;
+    s32 destroyedExtra1;
+    s32 removeWhenFar;
     u32 model_type;
     s32 pilot;
     s32 path_off;
-    f32 f98;
-    f32 f9C;
-    f32 fA0;
-    f32 fA4;
-    f32 fA8;
+    f32 splineSpeed;
+    f32 turbulence;
+    f32 liftDist;
+    f32 liftRoll;
+    f32 pathStart;
     s32 team;
-    s32 fB0;
+    s32 inRadar;
     s32 wingsOpen;
-    s32 fB8;
-    s32 fBC;
+    s32 targetMode;
+    s32 targetMode2;
     f32 cone;
     f32 range;
     f32 playerCone;
@@ -272,21 +272,21 @@ typedef struct {
 } HitArg;
 typedef struct {
     union {
-        s32 f0;
+        s32 i;
         f32 f;
         u8 b[4];
     } u;
-    f32 f4;
-    u8 f8;
-    u8 f9;
-    u8 fA;
+    f32 param1;
+    u8 waitCounter;
+    u8 waitFlag;
+    u8 waitFlagValue;
     u8 padB[0x18 - 0xB];
     u8 kind;
 } CmdArg;
 typedef struct {
-    F5_PTR_CELL(void) f0;
-    s32 f4;
-    F5_PTR_CELL(void) f8;
+    F5_PTR_CELL(void) view;
+    s32 flags;
+    F5_PTR_CELL(void) drawList;
 } DrawArg;
 typedef struct {
     u16 id;
@@ -308,9 +308,9 @@ typedef struct {
     u16 g3;
     u16 icon_id;
     u8 timer;
-    u8 f53;
+    u8 weapon;
     u8 pad54[4];
-    f32 f58;
+    f32 heightOff;
     u8 state;
     u8 kind;
     u8 barrel;
@@ -460,7 +460,7 @@ void Wingman_OnAiReset(ObjHandle *obj) {
         data->state = 4;
         data->introSaid = 1;
     }
-    data->f53 = 0;
+    data->weapon = 0;
     data->hit_flag = 0;
     if (cfg->model_type == 0) {
         if (cfg->wingsOpen == 0) {
@@ -502,10 +502,10 @@ u8 Wingman_PlaySfx_46_47(ObjData *data, void *muzzleMtx, f32 unused, u32 weaponT
     Msg28 msg;
     f32 fireDist;
     s32 ret = 0;
-    f32 f2 = *F5_PTR(f32, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(data->cfg, Cfg)) + 0xE0);
+    f32 aimTurn = *F5_PTR(f32, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(data->cfg, Cfg)) + 0xE0);
 
-    if (f2 != 0.0f) {
-        ai_turn_toward_lead_target(F5_PTR_GET(data->ai, void), muzzleMtx, k_wingGunRanges[data->f5D], f2);
+    if (aimTurn != 0.0f) {
+        ai_turn_toward_lead_target(F5_PTR_GET(data->ai, void), muzzleMtx, k_wingGunRanges[data->kind], aimTurn);
     }
     if (ai_check_line_of_fire(F5_PTR_GET(data->ai, void), muzzleMtx, NULL, &fireDist) == 1) {
         ret = 1;
@@ -513,7 +513,7 @@ u8 Wingman_PlaySfx_46_47(ObjData *data, void *muzzleMtx, f32 unused, u32 weaponT
             case WINGWPN_LASER:
             case WINGWPN_ION:
             default:
-                ai_fire_projectile(F5_PTR_GET(data->ai, void), weaponType == 1 ? 0xC : 0, muzzleMtx, &kWingSpread[data->f5D], 1, k_wingGunRanges[data->f5D], fireDist);
+                ai_fire_projectile(F5_PTR_GET(data->ai, void), weaponType == 1 ? 0xC : 0, muzzleMtx, &kWingSpread[data->kind], 1, k_wingGunRanges[data->kind], fireDist);
                 break;
             case WINGWPN_MISSILE:
                 ai_fire_projectile(F5_PTR_GET(data->ai, void), 0xA, muzzleMtx, NULL, 0, 6.0f, fireDist);
@@ -522,13 +522,13 @@ u8 Wingman_PlaySfx_46_47(ObjData *data, void *muzzleMtx, f32 unused, u32 weaponT
             case WINGWPN_HOMING_MISSILE:
                 {
                     u16 id;
-                    msg.f0 = 0;
-                    msg.f2 = ai_get_target_id(F5_PTR_GET(data->ai, void));
-                    msg.f4 = 0;
-                    msg.f8 = 10.0f;
-                    msg.fC = 6.0f;
-                    msg.f10 = -1.0f;
-                    msg.f14 = 0;
+                    msg.kind = 0;
+                    msg.targetId = ai_get_target_id(F5_PTR_GET(data->ai, void));
+                    msg.steerInterval = 0;
+                    msg.maxActiveTime = 10.0f;
+                    msg.maxSpeed = 6.0f;
+                    msg.turnRate = -1.0f;
+                    msg.mode = 0;
                     id = ai_fire_projectile(F5_PTR_GET(data->ai, void), 0xA, muzzleMtx, NULL, 1, 6.0f, 0.0f);
                     if (id != 0xFFFF) {
                         actor_send_msg(id, 0xA, &msg);
@@ -880,25 +880,25 @@ void Wingman_SpawnEffects(WingmanObj *wingman) {
     u16 id;
 
     particle_emitter_cfg_init(&cfg, wingman, 0);
-    cfg.f64 = g_ParticleSprites + 0x18;
-    cfg.f6C = 2;
-    cfg.f6D = 0x10;
-    cfg.f70 = 0x55;
-    cfg.f72 = 0x100;
-    cfg.f58 = 1.0f;
-    cfg.f3C = 5;
-    cfg.f3E = 5;
-    cfg.f74 = 0x50;
-    cfg.f68 = particle_colors;
-    cfg.f7C |= 2;
+    cfg.frames = g_ParticleSprites + 0x18;
+    cfg.numFrames = 2;
+    cfg.numColors = 0x10;
+    cfg.sizeStart = 0x55;
+    cfg.sizeEnd = 0x100;
+    cfg.alphaScale = 1.0f;
+    cfg.spreadDir = 5;
+    cfg.spreadSide = 5;
+    cfg.maxParticles = 0x50;
+    cfg.colors = particle_colors;
+    cfg.flags |= 2;
     cfg.vel.z = -1.0f;
     cfg.vel.x = -1.0f;
     cfg.vel.y = -0.4f;
-    cfg.f54 = 0.8f;
-    cfg.f78 |= 0x09000000;
-    cfg.f40 = 20.0f;
-    cfg.f4C = 1.2f;
-    cfg.f38 = 0.1f;
+    cfg.drag = 0.8f;
+    cfg.meshFlags |= 0x09000000;
+    cfg.rate = 20.0f;
+    cfg.life = 1.2f;
+    cfg.spawnRadius = 0.1f;
     id = particle_emitter_create(&cfg);
     off.x = 0.0f;
     off.z = -0.2f;
@@ -906,24 +906,24 @@ void Wingman_SpawnEffects(WingmanObj *wingman) {
     Particle_AttachEmitter(id, F5_PTR_GET(wingman->ai, WingmanAiRec)->id, &off, 0.0f);
 
     particle_emitter_cfg_init(&cfg, wingman, 0);
-    cfg.f6C = 6;
-    cfg.f6D = 0x10;
-    cfg.f70 = 4;
-    cfg.f72 = 4;
+    cfg.numFrames = 6;
+    cfg.numColors = 0x10;
+    cfg.sizeStart = 4;
+    cfg.sizeEnd = 4;
     cfg.vel.z = -1.0f;
     cfg.vel.x = -1.0f;
     cfg.vel.y = -0.4f;
-    cfg.f3C = 5;
-    cfg.f3E = 5;
-    cfg.f54 = 0.8f;
-    cfg.f40 = 20.0f;
-    cfg.f4C = 1.2f;
-    cfg.f74 = 0x50;
-    cfg.f58 = 1.0f;
-    cfg.f64 = g_ParticleSprites + 0xC;
-    cfg.f68 = particle_colors;
-    cfg.f7C = (cfg.f7C | 2) & ~1;
-    cfg.f38 = 0.1f;
+    cfg.spreadDir = 5;
+    cfg.spreadSide = 5;
+    cfg.drag = 0.8f;
+    cfg.rate = 20.0f;
+    cfg.life = 1.2f;
+    cfg.maxParticles = 0x50;
+    cfg.alphaScale = 1.0f;
+    cfg.frames = g_ParticleSprites + 0xC;
+    cfg.colors = particle_colors;
+    cfg.flags = (cfg.flags | 2) & ~1;
+    cfg.spawnRadius = 0.1f;
     id = particle_emitter_create(&cfg);
     off.x = 0.0f;
     off.z = -0.2f;
@@ -931,24 +931,24 @@ void Wingman_SpawnEffects(WingmanObj *wingman) {
     Particle_AttachEmitter(id, F5_PTR_GET(wingman->ai, WingmanAiRec)->id, &off, 0.0f);
 
     particle_emitter_cfg_init(&cfg, wingman, 0);
-    cfg.f6C = 6;
-    cfg.f6D = 0x10;
-    cfg.f70 = 8;
-    cfg.f72 = 0x15;
+    cfg.numFrames = 6;
+    cfg.numColors = 0x10;
+    cfg.sizeStart = 8;
+    cfg.sizeEnd = 0x15;
     cfg.vel.z = 0.0f;
     cfg.vel.x = 0.0f;
-    cfg.f3C = 5;
-    cfg.f3E = 5;
-    cfg.f54 = 0.0f;
-    cfg.f40 = 20.0f;
-    cfg.f58 = 1.0f;
-    cfg.f74 = 0x14;
-    cfg.f64 = g_ParticleSprites;
-    cfg.f68 = particle_colors;
-    cfg.f7C = (cfg.f7C | 2) & ~1;
+    cfg.spreadDir = 5;
+    cfg.spreadSide = 5;
+    cfg.drag = 0.0f;
+    cfg.rate = 20.0f;
+    cfg.alphaScale = 1.0f;
+    cfg.maxParticles = 0x14;
+    cfg.frames = g_ParticleSprites;
+    cfg.colors = particle_colors;
+    cfg.flags = (cfg.flags | 2) & ~1;
     cfg.vel.y = 0.5f;
-    cfg.f4C = 0.5f;
-    cfg.f38 = 0.1f;
+    cfg.life = 0.5f;
+    cfg.spawnRadius = 0.1f;
     id = particle_emitter_create(&cfg);
     off.x = 0.0f;
     off.z = -0.2f;
@@ -1146,15 +1146,15 @@ s32 Wingman_Handler(ObjHandle *obj, u16 msg, void *param) {
         if (data->state != 4) {
             u8 *pstr = F5_PTR(u8, ((WingmanCfg *)param)->path_off + F5_PTR_ADDR(param));
             if (*pstr != '-') {
-                ai_path_attach_ex(F5_PTR_GET(data->ai, void), Actor_Find(pstr), F5_PTR_GET(data->cfg, WingmanCfg)->f98, F5_PTR_GET(data->cfg, WingmanCfg)->fA8, F5_PTR_GET(data->cfg, WingmanCfg)->fA0, F5_PTR_GET(data->cfg, WingmanCfg)->fA4, 1.5f);
-                ai_path_set_turbulence(F5_PTR_GET(data->ai, void), F5_PTR_GET(data->cfg, WingmanCfg)->f9C, 2.0f, 10.0f);
+                ai_path_attach_ex(F5_PTR_GET(data->ai, void), Actor_Find(pstr), F5_PTR_GET(data->cfg, WingmanCfg)->splineSpeed, F5_PTR_GET(data->cfg, WingmanCfg)->pathStart, F5_PTR_GET(data->cfg, WingmanCfg)->liftDist, F5_PTR_GET(data->cfg, WingmanCfg)->liftRoll, 1.5f);
+                ai_path_set_turbulence(F5_PTR_GET(data->ai, void), F5_PTR_GET(data->cfg, WingmanCfg)->turbulence, 2.0f, 10.0f);
                 data->state = 1;
             }
             data->g0 = actor_list_add(g_ObjListIds[0x1C / 2], obj);
             data->g1 = actor_list_add(g_ObjListIds[0x24 / 2], obj);
             data->g2 = actor_list_add(g_ObjListIds[(((WingmanCfg *)param)->team == 1) ? (0xA / 2) : 0], obj);
             actor_list_add(g_ObjListIds[0x1E / 2], obj);
-            if (((WingmanCfg *)param)->fB0 != 0) {
+            if (((WingmanCfg *)param)->inRadar != 0) {
                 data->g3 = actor_list_add(g_ObjListIds[(((WingmanCfg *)param)->team == 1) ? (0x1A / 2) : (0x18 / 2)], obj);
             } else {
                 data->g3 = 0xFFFF;
@@ -1203,18 +1203,18 @@ s32 Wingman_Handler(ObjHandle *obj, u16 msg, void *param) {
         if (F5_PTR_GET(data->shadow, void) != NULL) {
             heap_free(F5_PTR_GET(data->shadow, void));
         }
-        Ai_OnDestroyed(F5_PTR_GET(data->ai, void), 0, F5_PTR_GET(data->cfg, WingmanCfg), 0, &F5_PTR_GET(data->cfg, WingmanCfg)->f70);
+        Ai_OnDestroyed(F5_PTR_GET(data->ai, void), 0, F5_PTR_GET(data->cfg, WingmanCfg), 0, &F5_PTR_GET(data->cfg, WingmanCfg)->destroyedCounter);
         actor_ai_destroy(&data->ai);
         hob_inst_destroy(F5_PTR_GET(data->model, ModelInst));
         return 1;
     case MSG_UPDATE: {
         f32 dt = *(f32 *)param;
-        if ((F5_PTR_GET(data->cfg, WingmanCfg)->f60 != 0 && g_ScriptFlags[F5_PTR_GET(data->cfg, WingmanCfg)->f60 - 1] == 0) ||
-            (F5_PTR_GET(data->cfg, WingmanCfg)->f64 != 0 && g_GameCounters[F5_PTR_GET(data->cfg, WingmanCfg)->f64 - 1] < F5_PTR_GET(data->cfg, WingmanCfg)->f68)) {
+        if ((F5_PTR_GET(data->cfg, WingmanCfg)->reqFlag != 0 && g_ScriptFlags[F5_PTR_GET(data->cfg, WingmanCfg)->reqFlag - 1] == 0) ||
+            (F5_PTR_GET(data->cfg, WingmanCfg)->reqCounter != 0 && g_GameCounters[F5_PTR_GET(data->cfg, WingmanCfg)->reqCounter - 1] < F5_PTR_GET(data->cfg, WingmanCfg)->reqCounterMin)) {
             actor_destroy(obj->id);
             return 1;
         }
-        L3d_CheckZone(data, dt, F5_PTR_GET(data->cfg, WingmanCfg)->f34);
+        L3d_CheckZone(data, dt, F5_PTR_GET(data->cfg, WingmanCfg)->zones);
         switch (data->state) {
         case WINGMAN_NEW:
             break;
@@ -1224,7 +1224,7 @@ s32 Wingman_Handler(ObjHandle *obj, u16 msg, void *param) {
                 Wingman_UpdateBank(data, dt);
             }
             pose_to_mtx34_scaled(&F5_PTR_GET(data->model, ModelInst)->mat, data, data->scale);
-            ai_acquire_target(F5_PTR_GET(data->ai, void), F5_PTR_GET(data->cfg, WingmanCfg)->fB8, F5_PTR_GET(data->cfg, WingmanCfg)->fBC, dt);
+            ai_acquire_target(F5_PTR_GET(data->ai, void), F5_PTR_GET(data->cfg, WingmanCfg)->targetMode, F5_PTR_GET(data->cfg, WingmanCfg)->targetMode2, dt);
             if (ai_is_target_in_alt_cone(F5_PTR_GET(data->ai, void)) == 1) {
                 ai_update_weapon(F5_PTR_GET(data->ai, void), dt, 0, 0.0f);
             }
@@ -1238,7 +1238,7 @@ s32 Wingman_Handler(ObjHandle *obj, u16 msg, void *param) {
             Wingman_PlaySpeech(data, dt, 4);
             break;
         }
-        if (F5_PTR_GET(data->cfg, WingmanCfg)->f88 != 0) {
+        if (F5_PTR_GET(data->cfg, WingmanCfg)->removeWhenFar != 0) {
             if (data->state == 1 || data->state == 4) {
                 if (level_obj_in_despawn_range(data) != 0) {
                     data->timer = 0;
@@ -1259,9 +1259,9 @@ s32 Wingman_Handler(ObjHandle *obj, u16 msg, void *param) {
     }
     case MSG_DRAW: {
         DrawArg *da = (DrawArg *)param;
-        Model_Draw(F5_PTR_GET(da->f0, void), F5_PTR_GET(data->model, ModelInst), data, data->bound_r);
+        Model_Draw(F5_PTR_GET(da->view, void), F5_PTR_GET(data->model, ModelInst), data, data->bound_r);
         if (F5_PTR_GET(data->shadow, void) != NULL) {
-            shadow_mesh_submit(F5_PTR_GET(da->f8, void), F5_PTR_GET(da->f0, void), data, F5_PTR_GET(data->shadow, void));
+            shadow_mesh_submit(F5_PTR_GET(da->drawList, void), F5_PTR_GET(da->view, void), data, F5_PTR_GET(data->shadow, void));
         }
         return 1;
     }
@@ -1298,7 +1298,7 @@ s32 Wingman_Handler(ObjHandle *obj, u16 msg, void *param) {
             }
             if (ai_sub_hp(F5_PTR_GET(data->ai, void), hit->dmg) <= 0) {
                 hob_inst_get_hardpoint(F5_PTR_GET(data->model, ModelInst), "zb", 0, &pt, 0, 0);
-                data->f58 = pt.m[1] - data->pos.y;
+                data->heightOff = pt.m[1] - data->pos.y;
                 data->state = 2;
                 Wingman_PlaySpeech(data, 0.0f, 3);
                 Wingman_SpawnEffects(data);
@@ -1309,7 +1309,7 @@ s32 Wingman_Handler(ObjHandle *obj, u16 msg, void *param) {
                     actor_list_remove(data->g3, obj);
                 }
                 actor_list_add(g_ObjListMisc, obj);
-                Actor_ApplyFlags(F5_PTR_GET(data->cfg, WingmanCfg)->f78, F5_PTR_GET(data->cfg, WingmanCfg)->f7C, F5_PTR_GET(data->cfg, WingmanCfg)->f70, F5_PTR_GET(data->cfg, WingmanCfg)->f74, F5_PTR_GET(data->cfg, WingmanCfg)->f80, F5_PTR_GET(data->cfg, WingmanCfg)->f84);
+                Actor_ApplyFlags(F5_PTR_GET(data->cfg, WingmanCfg)->destroyedFlag, F5_PTR_GET(data->cfg, WingmanCfg)->destroyedFlagState, F5_PTR_GET(data->cfg, WingmanCfg)->destroyedCounter, F5_PTR_GET(data->cfg, WingmanCfg)->destroyedCounterDelta, F5_PTR_GET(data->cfg, WingmanCfg)->destroyedExtra0, F5_PTR_GET(data->cfg, WingmanCfg)->destroyedExtra1);
                 Ai_CountMode1(obj);
                 actor_entry_mark_dead(obj);
             }
@@ -1325,14 +1325,14 @@ s32 Wingman_Handler(ObjHandle *obj, u16 msg, void *param) {
             Wingman_PlaySpeech(data, 0.0f, 5);
             return 1;
         case NOTE_PATH_WAIT:
-            ai_path_set_trail_params(F5_PTR_GET(data->ai, void), ((CmdArg *)param)->u.f, ((CmdArg *)param)->f9, ((CmdArg *)param)->fA, ((CmdArg *)param)->f8, *(s32 *)&((CmdArg *)param)->f4);
+            ai_path_set_trail_params(F5_PTR_GET(data->ai, void), ((CmdArg *)param)->u.f, ((CmdArg *)param)->waitFlag, ((CmdArg *)param)->waitFlagValue, ((CmdArg *)param)->waitCounter, *(s32 *)&((CmdArg *)param)->param1);
             return 1;
         case NOTE_WEAPON:
-            data->f53 = F5_U32_B3(&((CmdArg *)param)->u.f0);
+            data->weapon = F5_U32_B3(&((CmdArg *)param)->u.i);
             break;
         case NOTE_USER:
-            if (((CmdArg *)param)->u.f0 == 2 && data->kind == 0) {
-                if ((s32)((CmdArg *)param)->f4 == 0) {
+            if (((CmdArg *)param)->u.i == 2 && data->kind == 0) {
+                if ((s32)((CmdArg *)param)->param1 == 0) {
                     data->sfoil_dir = -1.0f;
                     sndAddEmitter(0, &data->pos, &data->vel, 20.0f, 0.0f, 0, 0x1F, 0x5A, 0);
                 } else {
@@ -1344,16 +1344,16 @@ s32 Wingman_Handler(ObjHandle *obj, u16 msg, void *param) {
         case NOTE_SIDE:
             if (ai_get_hp(F5_PTR_GET(data->ai, void)) > 0) {
                 actor_list_remove(data->g1, obj);
-                data->g1 = actor_list_add(g_ObjListIds[(((CmdArg *)param)->u.f0 == 1) ? (0x2E / 2) : (0x2C / 2)], obj);
+                data->g1 = actor_list_add(g_ObjListIds[(((CmdArg *)param)->u.i == 1) ? (0x2E / 2) : (0x2C / 2)], obj);
                 actor_list_remove(data->g2, obj);
-                data->g2 = actor_list_add(g_ObjListIds[(((CmdArg *)param)->u.f0 == 1) ? (0xE / 2) : (0x12 / 2)], obj);
+                data->g2 = actor_list_add(g_ObjListIds[(((CmdArg *)param)->u.i == 1) ? (0xE / 2) : (0x12 / 2)], obj);
                 if (data->g3 != 0xFFFF) {
                     actor_list_remove(data->g3, obj);
-                    if (F5_PTR_GET(data->cfg, WingmanCfg)->fB0 != 0) {
-                        data->g3 = actor_list_add(g_ObjListIds[(((CmdArg *)param)->u.f0 == 1) ? (0x1A / 2) : (0x18 / 2)], obj);
+                    if (F5_PTR_GET(data->cfg, WingmanCfg)->inRadar != 0) {
+                        data->g3 = actor_list_add(g_ObjListIds[(((CmdArg *)param)->u.i == 1) ? (0x1A / 2) : (0x18 / 2)], obj);
                     }
                 }
-                Ai_SetMode(F5_PTR_GET(data->ai, void), ((CmdArg *)param)->u.f0);
+                Ai_SetMode(F5_PTR_GET(data->ai, void), ((CmdArg *)param)->u.i);
             }
             return 1;
         }

@@ -65,7 +65,7 @@ typedef struct JpegInfo {
 typedef struct LoadState {
     u32 matName[2];
     u32 texName[2];
-    u32 f10;
+    u32 tileIdx;
     u8 mat[0x14];
     char matStr[0x10];
     F5_PTR_CELL(void) texData;
@@ -74,8 +74,8 @@ typedef struct LoadState {
     F5_PTR_CELL(void) texNamePtr;
     u16 w;
     u16 h;
-    u8 f64;
-    u8 f65;
+    u8 mipCount;
+    u8 hasAlpha;
     u16 texFmt;
     u8 pad68[4];
     F5_PTR_CELL(JpegDec) dec;
@@ -130,7 +130,7 @@ typedef struct TexDef {
     F5_PTR_CELL(char) namePtr;
     u16 w;
     u16 h;
-    u8 f2C;
+    u8 mipCount;
     u8 pad2D;
     u16 fmt;
     u8 pad30[4];
@@ -142,7 +142,7 @@ typedef struct FadeMatDef {
     f32 scaleV;
     u32 blend;
     u32 pad10;
-    u8 f14;
+    u8 namePrefix;
     u8 nameChar;
     u8 pad16[0xE];
 } FadeMatDef;
@@ -152,8 +152,8 @@ typedef struct FadeTexDef {
     F5_PTR_CELL(u8) namePtr;
     u16 w;
     u16 h;
-    u8 f2C;
-    u8 f2D;
+    u8 mipCount;
+    u8 alphaShift;
     u16 flags;
     u8 pad30[4];
 } FadeTexDef;
@@ -286,9 +286,9 @@ typedef struct BdLoadState {
 } BdLoadState;
 typedef struct {
     u8 pad0[0x14];
-    F5_PTR_CELL(void) f14;
+    F5_PTR_CELL(void) backdrop;
     char name[0x40];
-    s32 f58;
+    s32 replyThreadId;
     s32 id;
 } JpegStreamReq;
 typedef struct {
@@ -318,18 +318,18 @@ typedef struct FadeActiveObj {
     F5_PTR_CELL(FadeSub) sub;
 } FadeActiveObj;
 typedef struct {
-    s16 f00;
+    s16 fmt;
     u8 pad02[0xE];
 } BackdropFmtHdr;
 typedef struct {
-    s16 f00;
-    s16 f02;
+    s16 tileW;
+    s16 tileH;
     u8 pad04[0xC];
-    F5_PTR_CELL(BackdropFmtHdr) f10;
+    F5_PTR_CELL(BackdropFmtHdr) fmtHdr;
     u8 pad14[4];
-    u8 f18;
+    u8 id;
     u8 pad19[3];
-    s32 f1C;
+    s32 flags;
 } BackdropPage;
 typedef struct {
     u8 pad0[0xC];
@@ -502,7 +502,7 @@ void Backdrop_OpenImages(Backdrop *bd, LoadState *st, char *name, u32 threadId) 
     F5_PTR_SET(st->texNamePtr, void, &st->texName);
     st->w = bd->tileW;
     st->h = bd->tileH;
-    st->f64 = 1;
+    st->mipCount = 1;
     st->texFmt = F5_PTR_GET(bd->fmt, ImgFmt)->fmt;
 
     if (bd->flags & 6) {
@@ -516,7 +516,7 @@ void Backdrop_OpenImages(Backdrop *bd, LoadState *st, char *name, u32 threadId) 
         }
         ji.tileW = bd->tileW >> 1;
         ji.tileH = bd->tileH >> 1;
-        st->f65 = 1;
+        st->hasAlpha = 1;
         F5_PTR_SET(st->alphaDec, JpegDec, jpeg_open(Backdrop_MakeAlphaName(path), &ji, err, threadId));
     }
 
@@ -529,7 +529,7 @@ void Backdrop_OpenImages(Backdrop *bd, LoadState *st, char *name, u32 threadId) 
     if (bd->flags & 6) {
         F5_PTR_SET(st->alphaData, void, heap_alloc(alphaSz, 0));
     }
-    st->f10 = 0;
+    st->tileIdx = 0;
 }
 
 static __inline__ BackdropSub *Backdrop_Alloc(u16 fmt, s16 tileW, s16 tileH, u32 flags) {
@@ -649,7 +649,7 @@ TiledBackdrop *backdrop_load_tiled(char *name, u16 tileW, u16 tileH, u8 useClamp
     F5_PTR_SET(tex.namePtr, char, (char *)texName);
     tex.w = bd->tileW;
     tex.h = bd->tileH;
-    tex.f2C = 1;
+    tex.mipCount = 1;
     tex.fmt = F5_PTR_GET(bd->img, ImgHdr)->fmt | (useClamp != 0 ? 0x2000 : 0);
     F5_PTR_SET(tex.pal, u8, F5_PTR_GET(bd->img, ImgHdr)->data);
     F5_PTR_SET(tex.data, u8, heap_alloc((bd->tileW * bd->tileH * bd->bpp) / 2, 0));
@@ -691,16 +691,16 @@ TiledBackdrop *backdrop_load_tiled(char *name, u16 tileW, u16 tileH, u8 useClamp
 }
 
 static const char s_alpha_ext[] = "alpha";
-static const FadeMatDef s_mat_a4424 = {1, 0, 1.0f, 1.0f, 0, 0, 'P', '_', {'_', '_', '_', 0}};
+static const FadeMatDef s_fade_mat_template = {1, 0, 1.0f, 1.0f, 0, 0, 'P', '_', {'_', '_', '_', 0}};
 #ifdef PC_PORT
 /* On N64, .ovl1.rodata lives in writable RDRAM so mutating s_p_name[1] in
  * Fade_CreateLayer succeeds. On PC (Win64/ELF), static const lives in
  * read-only .rdata/.rodata and faults (0xC0000005); use writable .data
  * (<4 GiB in PE/no-pie image) so F5_PTR_SET remains 32-bit safe. */
 static char s_pc_fade_tex_name[8] = "P____";
-static const FadeTexDef s_tex_a4424 = {0, {0}, 0, 0, 0, 1, 0, 4, {0, 0, 0, 0}};
+static const FadeTexDef s_fade_tex_template = {0, {0}, 0, 0, 0, 1, 0, 4, {0, 0, 0, 0}};
 #else
-static const FadeTexDef s_tex_a4424 = {NULL, {0}, (u8 *)s_p_name, 0, 0, 1, 0, 4, {0, 0, 0, 0}};
+static const FadeTexDef s_fade_tex_template = {NULL, {0}, (u8 *)s_p_name, 0, 0, 1, 0, 4, {0, 0, 0, 0}};
 #endif
 
 FadeBackdrop *Fade_CreateLayer(s16 w, s16 h) {
@@ -712,8 +712,8 @@ FadeBackdrop *Fade_CreateLayer(s16 w, s16 h) {
     u16 matId;
     u32 i;
 
-    mat = s_mat_a4424;
-    tex = s_tex_a4424;
+    mat = s_fade_mat_template;
+    tex = s_fade_tex_template;
 #ifdef PC_PORT
     F5_PTR_SET(tex.namePtr, u8, (u8 *)s_pc_fade_tex_name);
 #endif
@@ -734,8 +734,8 @@ FadeBackdrop *Fade_CreateLayer(s16 w, s16 h) {
     bufSz = (s32)(bd->tileW * bd->tileH * bd->bpp) / 2;
     tex.w = bd->tileW;
     tex.h = bd->tileH;
-    tex.f2C = 1;
-    tex.f2D = 0;
+    tex.mipCount = 1;
+    tex.alphaShift = 0;
     F5_PTR_SET(tex.data, void, heap_alloc(bufSz, 0));
     mem_fill_byte_fast(F5_PTR_GET(tex.data, void), 0xFF, bufSz);
 
@@ -958,8 +958,8 @@ u8 jpeg_stream_request(void *bd, char *name) {
     JpegStreamReq *obj = (JpegStreamReq *)heap_alloc(0x60, 0);
 
     mem_fill_byte_fast(obj, 0, 0x60);
-    F5_PTR_SET(obj->f14, void, bd);
-    obj->f58 = g_GameThreadId;
+    F5_PTR_SET(obj->backdrop, void, bd);
+    obj->replyThreadId = g_GameThreadId;
     obj->id = g_jpeg_stream_next_seq;
     name_table_entry_walk(obj->name, name);
     drive_completion_release(g_GameThreadId, g_jpeg_stream_task_id, obj, 0);
@@ -1052,13 +1052,13 @@ BackdropPage *backdrop_page_alloc(s32 fmt, s16 tileW, s16 tileH, s32 flags) {
     obj = heap_alloc(0x38, 0);
     mem_fill_byte_fast(obj, 0, 0x38);
     sub = heap_alloc(0x10, 0);
-    F5_PTR_SET(obj->f10, BackdropFmtHdr, sub);
+    F5_PTR_SET(obj->fmtHdr, BackdropFmtHdr, sub);
     mem_fill_byte_fast(sub, 0, 0x10);
-    F5_PTR_GET(obj->f10, BackdropFmtHdr)->f00 = fmt;
-    obj->f1C = flags;
-    obj->f00 = tileW;
-    obj->f02 = tileH;
-    obj->f18 = g_BackdropCount++;
+    F5_PTR_GET(obj->fmtHdr, BackdropFmtHdr)->fmt = fmt;
+    obj->flags = flags;
+    obj->tileW = tileW;
+    obj->tileH = tileH;
+    obj->id = g_BackdropCount++;
     return obj;
 }
 
@@ -1085,9 +1085,9 @@ char *Backdrop_MakeAlphaName(const char *path) {
 
 void backdrop_shadow_create(void *pool, BackdropShadowHost *host, f32 size, u8 layerOrder) {
     BackdropSizeInfo *sub = F5_PTR_GET(host->sizeInfo, BackdropSizeInfo);
-    Layer *f0c = F5_PTR_GET(host->layer, Layer);
+    Layer *layer = F5_PTR_GET(host->layer, Layer);
 
-    ui_layer_shadow_create(pool, &host->shadow, f0c, sub->w, sub->h, size, layerOrder);
+    ui_layer_shadow_create(pool, &host->shadow, layer, sub->w, sub->h, size, layerOrder);
 }
 
 void backdrop_shadow_update(void *view, void *pool, BackdropShadowHost *host, f32 offset) {

@@ -41,12 +41,12 @@ typedef struct {
     f32 m[12];
 } Mat3x4;
 typedef struct {
-    s16 f0;
+    s16 kind;
     u8 pad2[0x16];
-    f32 f18;
-    s8 f1C;
+    f32 range;
+    s8 mode;
     u8 pad1D[3];
-} Msg58;
+} ShotModifyMsg;
 typedef struct {
     u8 pad0[0x24];
     f32 vel[3];
@@ -143,11 +143,11 @@ typedef struct {
     union {
         s32 i;
         f32 f;
-    } f0;
-    s32 f4;
-    u8 f8;
-    u8 f9;
-    u8 fA;
+    } val;
+    s32 waitCount;
+    u8 waitCounter;
+    u8 waitFlag;
+    u8 waitFlagValue;
     u8 padB[0x18 - 0xB];
     u8 kind;
 } NoteMsg;
@@ -301,7 +301,7 @@ void TankDroid_OnAiReset(AiWrap *wrap) {
 
 s32 TankDroid_AimGun(TankDroidGunWrap *wrap, s32 subStep, s32 weaponSlot) {
     Mat3x4 mat;
-    Msg58 msg;
+    ShotModifyMsg msg;
     f32 spd;
     TankDroidGunObj *obj = F5_PTR_GET(wrap->obj, TankDroidGunObj);
     f32 val;
@@ -312,12 +312,12 @@ s32 TankDroid_AimGun(TankDroidGunWrap *wrap, s32 subStep, s32 weaponSlot) {
             val = *F5_PTR(f32, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(obj->cfg, void)) + 0xC0);
             val += 10.0f;
             val *= 0.25f;
-            msg.f1C = 0;
-            msg.f18 = val;
+            msg.mode = 0;
+            msg.range = val;
             if (val > 50.0f) {
-                msg.f18 = 50.0f;
+                msg.range = 50.0f;
             }
-            msg.f0 = 2;
+            msg.kind = 2;
             obj->flash = 0;
             actor_send_msg(ai_fire_projectile(F5_PTR_GET(obj->ai, void), 2, &mat, &g_tankdroid_cannon_spread, 1, 10.0f, spd), 10, &msg);
             sndAddEmitter(NULL, obj, obj->vel, 10.0f, 0.3f, 0, 0xC, 0x7D, 0x28);
@@ -715,7 +715,7 @@ s32 TankDroid_Handler(GameObj *obj, u16 msg, void *param) {
         NoteMsg *note = (NoteMsg *)param;
         switch (note->kind) {
         case NOTE_PATH_WAIT:
-            ai_path_set_trail_params(F5_PTR_GET(tdroid->ai, void), note->f0.f, note->f9, note->fA, note->f8, note->f4);
+            ai_path_set_trail_params(F5_PTR_GET(tdroid->ai, void), note->val.f, note->waitFlag, note->waitFlagValue, note->waitCounter, note->waitCount);
             break;
         case NOTE_CLIP_SPEED:
             break;
@@ -724,16 +724,16 @@ s32 TankDroid_Handler(GameObj *obj, u16 msg, void *param) {
         case NOTE_SIDE:
             if (ai_get_hp(F5_PTR_GET(tdroid->ai, void)) > 0) {
                 actor_list_remove(tdroid->targetNode, obj);
-                tdroid->targetNode = actor_list_add(g_ObjListIds[(note->f0.i == 1) ? (0x2E / 2) : (0x2C / 2)], obj);
+                tdroid->targetNode = actor_list_add(g_ObjListIds[(note->val.i == 1) ? (0x2E / 2) : (0x2C / 2)], obj);
                 actor_list_remove(tdroid->sideNode, obj);
-                tdroid->sideNode = actor_list_add(g_ObjListIds[(note->f0.i == 1) ? (0xE / 2) : (0x12 / 2)], obj);
+                tdroid->sideNode = actor_list_add(g_ObjListIds[(note->val.i == 1) ? (0xE / 2) : (0x12 / 2)], obj);
                 if (tdroid->radarNode != 0xFFFF) {
                     actor_list_remove(tdroid->radarNode, obj);
                     if (F5_PTR_GET(tdroid->actor, TankDroidActor)->in_radar != 0) {
-                        tdroid->radarNode = actor_list_add(g_ObjListIds[(note->f0.i == 1) ? (0x1A / 2) : (0x18 / 2)], obj);
+                        tdroid->radarNode = actor_list_add(g_ObjListIds[(note->val.i == 1) ? (0x1A / 2) : (0x18 / 2)], obj);
                     }
                 }
-                Ai_SetMode(F5_PTR_GET(tdroid->ai, void), note->f0.i);
+                Ai_SetMode(F5_PTR_GET(tdroid->ai, void), note->val.i);
             }
             break;
         default:

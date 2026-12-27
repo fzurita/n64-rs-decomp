@@ -53,7 +53,7 @@ typedef struct {
     f32 spin;
 } SfxDetachParams;
 typedef struct {
-    u32 f00;
+    u32 pad00;
     F5_PTR_CELL(SfxDetach) data;
     F5_PTR_CELL(Frame) frame;
     F5_PTR_CELL(void) inst;

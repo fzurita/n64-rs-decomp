@@ -76,9 +76,9 @@ typedef struct {
     /* On N64 BE, secondaryBtn at +0x1D is the low byte of u16 keys[14];
      * on little-endian PC hosts, the low byte of keys[14] sits at +0x1C. */
     u8 secondaryBtn;
-    u8 f1D;
+    u8 secondaryBtnHi;
 #else
-    u8 f1C;
+    u8 secondaryBtnHi;
     u8 secondaryBtn;
 #endif
     u16 fireModeBtn;
@@ -103,9 +103,9 @@ typedef struct {
 } CraftSlot;
 typedef struct {
     u16 buttons;
-    u8 f2;
-    u8 f3;
-    u16 f4;
+    u8 stickX;
+    u8 stickY;
+    u16 status;
 } PadState;
 typedef struct {
     f32 x;
@@ -178,7 +178,7 @@ typedef struct {
     f32 aim_pitch[2];
     f32 cur_pitch[2];
 } FalconData;
-typedef struct { u8 pad0[0x1A]; u16 f1A; u8 f1C; u8 f1D; u16 f1E; u8 pad20[4]; } CtrlFireBind;
+typedef struct { u8 pad0[0x1A]; u16 fireBtn; u8 secondaryBtnHi; u8 secondaryBtnLo; u16 fireModeBtn; u8 pad20[4]; } CtrlFireBind;
 typedef struct {
     s32 pad0;
     F5_PTR_CELL(s32) vars;

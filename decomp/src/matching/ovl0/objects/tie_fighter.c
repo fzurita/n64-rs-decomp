@@ -193,8 +193,8 @@ typedef struct {
     f32 pathStart;
     s32 followFlag40;
     s32 followFlag80;
-    s32 follow_ac;
-    f32 follow_b0;
+    s32 followSkill;
+    f32 followTurnRate;
     s32 side;
     s32 in_radar;
     s32 targetMode;
@@ -227,9 +227,9 @@ typedef struct {
     F5_PTR_CELL(Vec3f) pos;
 } HitMsg;
 typedef struct {
-    F5_PTR_CELL(void) f0;
-    s32 f4;
-    F5_PTR_CELL(void) f8;
+    F5_PTR_CELL(void) view;
+    s32 pad4;
+    F5_PTR_CELL(void) drawList;
 } DrawArg;
 typedef struct {
     union {
@@ -693,7 +693,7 @@ s32 AiMove_SetFlags(TieGameObj *obj, u16 msg, void *param) {
             u16 flags = 0;
             AiMove_StartFollow(F5_PTR_GET(tie->ai, void), pathName + 1,
                                *F5_PTR(f32, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(tie->actor, TieActor)) + 0x90),
-                               F5_PTR_GET(tie->actor, TieActor)->follow_b0, F5_PTR_GET(tie->actor, TieActor)->follow_ac);
+                               F5_PTR_GET(tie->actor, TieActor)->followTurnRate, F5_PTR_GET(tie->actor, TieActor)->followSkill);
             if (F5_PTR_GET(tie->actor, TieActor)->followFlag40 != 0) {
                 flags |= 0x40;
             }
@@ -847,9 +847,9 @@ s32 AiMove_SetFlags(TieGameObj *obj, u16 msg, void *param) {
                 sndUpdateEmitter(&tie->engine, &tie->body.pos, &tie->body.vel, 0x7F);
             }
         }
-        Model_Draw(F5_PTR_GET(args->f0, void), F5_PTR_GET(tie->inst, ModelInst), tie, tie->radius);
+        Model_Draw(F5_PTR_GET(args->view, void), F5_PTR_GET(tie->inst, ModelInst), tie, tie->radius);
         if (F5_PTR_GET(tie->shadow, ShadowObj) != NULL) {
-            shadow_mesh_submit(F5_PTR_GET(args->f8, void), F5_PTR_GET(args->f0, void), tie, F5_PTR_GET(tie->shadow, ShadowObj));
+            shadow_mesh_submit(F5_PTR_GET(args->drawList, void), F5_PTR_GET(args->view, void), tie, F5_PTR_GET(tie->shadow, ShadowObj));
         }
         break;
     }
@@ -935,7 +935,7 @@ s32 AiMove_SetFlags(TieGameObj *obj, u16 msg, void *param) {
             if (name[0] == '+') {
                 u16 flags = 0;
                 AiMove_StartFollow(F5_PTR_GET(tie->ai, void), name + 1, ai_path_get_speed(F5_PTR_GET(tie->ai, void)),
-                                   F5_PTR_GET(tie->actor, TieActor)->follow_b0, F5_PTR_GET(tie->actor, TieActor)->follow_ac);
+                                   F5_PTR_GET(tie->actor, TieActor)->followTurnRate, F5_PTR_GET(tie->actor, TieActor)->followSkill);
                 if (F5_PTR_GET(tie->actor, TieActor)->followFlag40 != 0) {
                     flags |= 0x40;
                 }

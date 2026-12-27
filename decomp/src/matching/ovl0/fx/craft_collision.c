@@ -1112,25 +1112,25 @@ s32 AttackCraft_Handler(GameObj *obj, u16 msg, void *data) {
                             AttackCraft_UpdateFollowLeader(acraft, dt);
                             acraft->wakeTimer -= dt;
                             if (acraft->wakeTimer <= 0.0f) {
-                                ObjBody f0;
-                                ObjBody f1;
+                                ObjBody leftWake;
+                                ObjBody rightWake;
                                 Mat34 m;
 
                                 acraft->wakeTimer = 0.1f;
-                                hob_inst_get_hardpoint(F5_PTR_GET(acraft->inst, ModelInst), "wk1", 0, &f0, &m, 0);
-                                hob_inst_get_hardpoint(F5_PTR_GET(acraft->inst, ModelInst), "wk1", 1, &f1, &m, 1);
-                                f0.vel = acraft->vel;
-                                f1.vel = acraft->vel;
-                                f0.pos.y -= 0.1f;
-                                f1.pos.y -= 0.1f;
+                                hob_inst_get_hardpoint(F5_PTR_GET(acraft->inst, ModelInst), "wk1", 0, &leftWake, &m, 0);
+                                hob_inst_get_hardpoint(F5_PTR_GET(acraft->inst, ModelInst), "wk1", 1, &rightWake, &m, 1);
+                                leftWake.vel = acraft->vel;
+                                rightWake.vel = acraft->vel;
+                                leftWake.pos.y -= 0.1f;
+                                rightWake.pos.y -= 0.1f;
                                 vel.x = (acraft->scale / 0.0375f) * -1.52f;
                                 vel.y = -0.1f;
                                 vel.z = (acraft->scale / 0.0375f) * -0.8f;
-                                craft_wake_spawn(obj->id, &f0, (acraft->scale / 0.0375f) * 0.35f, 12.0f, 50.0f, 1.0f, 0.6f, &vel, (acraft->scale / 0.0375f) * 0.8f);
+                                craft_wake_spawn(obj->id, &leftWake, (acraft->scale / 0.0375f) * 0.35f, 12.0f, 50.0f, 1.0f, 0.6f, &vel, (acraft->scale / 0.0375f) * 0.8f);
                                 vel.x = (acraft->scale / 0.0375f) * 1.52f;
                                 vel.y = -0.1f;
                                 vel.z = (acraft->scale / 0.0375f) * -0.8f;
-                                craft_wake_spawn(obj->id, &f1, (acraft->scale / 0.0375f) * 0.35f, 12.0f, 50.0f, 1.0f, 0.6f, &vel, (acraft->scale / 0.0375f) * 0.8f);
+                                craft_wake_spawn(obj->id, &rightWake, (acraft->scale / 0.0375f) * 0.35f, 12.0f, 50.0f, 1.0f, 0.6f, &vel, (acraft->scale / 0.0375f) * 0.8f);
                             }
                             break;
                         }

@@ -159,10 +159,10 @@ typedef struct {
 typedef struct { s32 a, b, c, d, e, f; } Params6;
 typedef struct { u8 active; u8 pad[7]; s32 view; u8 pad2[0x138]; } Viewport144;
 typedef struct {
-    s16 f0;
+    s16 kind;
     u8 pad2[0x16];
-    f32 f18;
-    s8 f1C;
+    f32 homingTime;
+    s8 homingMode;
     u8 pad1D[3];
 } MsgFire;
 typedef struct { u8 pad[0xC]; u16 kills; } MissionStats;
@@ -1483,9 +1483,9 @@ u16 ai_fire_projectile(AiRec *ai, s32 weaponType, void *frame, void *vel, u8 fla
     u16 id;
     id = weapon_fire_projectile(weaponType, ai->myId, frame, vel, flags, speed, ai_get_weapon_rate_scale(ai));
     if (homingTime >= 0.0f) {
-        msg.f18 = homingTime;
-        msg.f1C = (homingTime == 0.0f) ? 2 : 1;
-        msg.f0 = 2;
+        msg.homingTime = homingTime;
+        msg.homingMode = (homingTime == 0.0f) ? 2 : 1;
+        msg.kind = 2;
         actor_send_msg(id, 0xA, &msg);
     }
     return id;

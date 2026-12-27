@@ -343,14 +343,14 @@
  
                      hal_MtxSetScale(mtx, sc, sc, sc);
                      sincos_rotate_buffer_scaled(mtx, 180.0f);
--                    s->rot += (s->f08 * 0.5f) + 2.0f;
+-                    s->rot += (s->posScale * 0.5f) + 2.0f;
 -                    ang = float_fmod_wrap(s->rot, 180.0f) - 90.0f;
 -                    s->rot += math_ease_in_out_quad((f32)(fabs((f64)ang) / 90.0)) * 3.5f;
 +                    /* [60fps] Title_UpdateLogoFade uses fixed per-frame angle steps
 +                     * tuned for 30 Hz; halve them at 60 Hz to keep retail spin speed. */
 +                    {
 +                        f32 rot_scale = (pc_physics_fps_mode() >= 60) ? 0.5f : 1.0f;
-+                        s->rot += ((s->f08 * 0.5f) + 2.0f) * rot_scale;
++                        s->rot += ((s->posScale * 0.5f) + 2.0f) * rot_scale;
 +                        ang = float_fmod_wrap(s->rot, 180.0f) - 90.0f;
 +                        s->rot += math_ease_in_out_quad((f32)(fabs((f64)ang) / 90.0)) * (3.5f * rot_scale);
 +                    }

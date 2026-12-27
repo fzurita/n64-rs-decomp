@@ -79,9 +79,9 @@ typedef struct {
 } CtrlVars;
 typedef struct {
     u16 buttons;
-    u8 f2;
-    u8 f3;
-    u16 f4;
+    u8 stickX;
+    u8 stickY;
+    u16 status;
 } PadState;
 typedef struct {
     f32 x;

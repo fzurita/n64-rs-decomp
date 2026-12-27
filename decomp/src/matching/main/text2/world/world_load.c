@@ -22,8 +22,8 @@ typedef struct {
 } Vec3f;
 typedef struct {
     u8 pad0[3];
-    s8 f03;
-    s8 f04;
+    s8 minH;
+    s8 maxH;
     u8 pad5[0x19];
 } TileMeta;
 typedef struct {
@@ -43,7 +43,7 @@ typedef struct {
     s16 y;
     s16 z;
     u8 padE[2];
-    s8 f10;
+    s8 drawFlags;
 } TileSubObj;
 typedef struct {
     u8 pad0[0x20];
@@ -683,7 +683,7 @@ TileNode *World_CollectTiles(Vec3f *frustumPts, Vec3f *centre) {
                         sub->x = (s16)(s32)((((f32)(x + g_GridX) + (f32)(x + g_GridX)) + world_hmap.minX - centre->x) * 512.0f * 0.5f);
                         sub->z = (s16)(s32)((((f32)(z + g_GridZ) + (f32)(z + g_GridZ)) + world_hmap.minZ - centre->z) * 512.0f * 0.5f);
                         sub->y = 0;
-                        sub->f10 = 0;
+                        sub->drawFlags = 0;
                         if (cur == NULL) {
                             head = node;
                             F5_PTR_SET(head->prev, TileNode, NULL);

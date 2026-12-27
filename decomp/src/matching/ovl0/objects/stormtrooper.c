@@ -50,12 +50,12 @@ typedef struct {
     s32 condCounter;
     s32 condCount;
     s32 health;
-    s32 ev70;
-    s32 ev74;
-    s32 ev78;
-    s32 ev7C;
-    s32 ev80;
-    s32 ev84;
+    s32 destroyCounter;
+    s32 destroyCounterDelta;
+    s32 destroyFlag;
+    s32 destroyFlagState;
+    s32 destroyExtraArg0;
+    s32 destroyExtraArg1;
     s32 removeWhenFar;
     s32 pathNameOfs;
     f32 splineSpeed;
@@ -237,11 +237,11 @@ extern void Ai_SetMode(AiRec *, s32);
 s32 Trooper_GunCallback(GameObj *obj);
 void Trooper_OnAiReset(GameObj *obj);
 
-static __inline__ void call_4674(TrooperVars *obj, f32 a, f32 b, f32 c, f32 d, s32 (*fn)(GameObj *), s32 e, f32 f, f32 g, f32 k) {
+static __inline__ void Trooper_SetWeaponSlot(TrooperVars *obj, f32 a, f32 b, f32 c, f32 d, s32 (*fn)(GameObj *), s32 e, f32 f, f32 g, f32 k) {
     ai_set_weapon_slot(F5_PTR_GET(obj->ai, AiRec), a, b, c, d, fn, e, f, g, k);
 }
 
-static __inline__ void call_4824(TrooperVars *obj, f32 t, f32 x, s32 y) {
+static __inline__ void Trooper_UpdateWeapon(TrooperVars *obj, f32 t, f32 x, s32 y) {
     ai_update_weapon(F5_PTR_GET(obj->ai, AiRec), t, x, y);
 }
 
@@ -413,7 +413,7 @@ s32 Trooper_Handler(GameObj *obj, u16 msg, void *data) {
             if (F5_PTR_GET(trooper->shadow, Shadow) != NULL) {
                 heap_free(F5_PTR_GET(trooper->shadow, Shadow));
             }
-            Ai_OnDestroyed(F5_PTR_GET(trooper->ai, AiRec), ai_get_hp(F5_PTR_GET(trooper->ai, AiRec)) <= 0, F5_PTR_GET(trooper->actor, TrooperActor), 0, &F5_PTR_GET(trooper->actor, TrooperActor)->ev70);
+            Ai_OnDestroyed(F5_PTR_GET(trooper->ai, AiRec), ai_get_hp(F5_PTR_GET(trooper->ai, AiRec)) <= 0, F5_PTR_GET(trooper->actor, TrooperActor), 0, &F5_PTR_GET(trooper->actor, TrooperActor)->destroyCounter);
             actor_ai_destroy(&trooper->ai);
             hob_inst_destroy(F5_PTR_GET(trooper->inst, ModelInst));
             break;
@@ -474,8 +474,8 @@ s32 Trooper_Handler(GameObj *obj, u16 msg, void *data) {
                         trooper->state = 1;
                     } else if (trooper->animFrame == 4) {
                         if (ai_has_valid_target(F5_PTR_GET(trooper->ai, AiRec)) == 1 && ai_is_target_in_alt_cone(F5_PTR_GET(trooper->ai, AiRec)) == 1) {
-                            call_4674(trooper, 1.0f, 0.0f, 1.0f, 0.0f, Trooper_GunCallback, 0, 10.0f, 15.0f, 0.0f);
-                            call_4824(trooper, dt, 0.0f, 0);
+                            Trooper_SetWeaponSlot(trooper, 1.0f, 0.0f, 1.0f, 0.0f, Trooper_GunCallback, 0, 10.0f, 15.0f, 0.0f);
+                            Trooper_UpdateWeapon(trooper, dt, 0.0f, 0);
                         }
                         trooper->hasShot = 1;
                     }
@@ -525,7 +525,7 @@ s32 Trooper_Handler(GameObj *obj, u16 msg, void *data) {
                         actor_list_remove(trooper->radarNode, obj);
                     }
                     actor_list_add(g_ObjListIds[0xA], obj);
-                    Actor_ApplyFlags(F5_PTR_GET(trooper->actor, TrooperActor)->ev78, F5_PTR_GET(trooper->actor, TrooperActor)->ev7C, F5_PTR_GET(trooper->actor, TrooperActor)->ev70, F5_PTR_GET(trooper->actor, TrooperActor)->ev74, F5_PTR_GET(trooper->actor, TrooperActor)->ev80, F5_PTR_GET(trooper->actor, TrooperActor)->ev84);
+                    Actor_ApplyFlags(F5_PTR_GET(trooper->actor, TrooperActor)->destroyFlag, F5_PTR_GET(trooper->actor, TrooperActor)->destroyFlagState, F5_PTR_GET(trooper->actor, TrooperActor)->destroyCounter, F5_PTR_GET(trooper->actor, TrooperActor)->destroyCounterDelta, F5_PTR_GET(trooper->actor, TrooperActor)->destroyExtraArg0, F5_PTR_GET(trooper->actor, TrooperActor)->destroyExtraArg1);
                     Ai_CountMode1(obj);
                     ai_clear_target(F5_PTR_GET(trooper->ai, AiRec));
                     actor_entry_mark_dead(obj);
@@ -559,7 +559,7 @@ s32 Trooper_Handler(GameObj *obj, u16 msg, void *data) {
                     break;
                 case NOTE_STOMP:
                     sndAddEmitter(0, trooper, &trooper->vel, 24.0f, 0.5f, 0, 0x4D, 0x78, 0x3C);
-                    Actor_ApplyFlags(F5_PTR_GET(trooper->actor, TrooperActor)->ev78, F5_PTR_GET(trooper->actor, TrooperActor)->ev7C, F5_PTR_GET(trooper->actor, TrooperActor)->ev70, F5_PTR_GET(trooper->actor, TrooperActor)->ev74, F5_PTR_GET(trooper->actor, TrooperActor)->ev80, F5_PTR_GET(trooper->actor, TrooperActor)->ev84);
+                    Actor_ApplyFlags(F5_PTR_GET(trooper->actor, TrooperActor)->destroyFlag, F5_PTR_GET(trooper->actor, TrooperActor)->destroyFlagState, F5_PTR_GET(trooper->actor, TrooperActor)->destroyCounter, F5_PTR_GET(trooper->actor, TrooperActor)->destroyCounterDelta, F5_PTR_GET(trooper->actor, TrooperActor)->destroyExtraArg0, F5_PTR_GET(trooper->actor, TrooperActor)->destroyExtraArg1);
                     shadow_spawn_static_decal(trooper, trooper->scale, trooper->scale, 0xC);
                     actor_destroy(obj->id);
                     return 1;

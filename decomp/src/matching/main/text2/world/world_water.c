@@ -11,7 +11,7 @@ typedef struct {
 typedef struct {
     F5_PTR_CELL(u16) grid;
     F5_PTR_CELL(TileRec) tiles;
-    s32 f8;
+    s32 cellHeads;
     F5_PTR_CELL(u16) codes;
     f32 scaleY;
     u8 pad14[0x24];
@@ -204,7 +204,7 @@ void Water_Init(WorldMap *map, s32 numTiles) {
             g_WaterMap.height = 4;
             g_WaterMap.width = 4;
             F5_PTR_SET(g_WaterMap.tiles, TileRec, g_WaterRecs[0]);
-            g_WaterMap.f8 = 0;
+            g_WaterMap.cellHeads = 0;
 
             for (i = 0; i < 4; i++) {
                 g_WaterTemplates[i].tx = (i % 2) + 1;

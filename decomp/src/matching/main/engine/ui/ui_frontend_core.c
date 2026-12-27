@@ -3,7 +3,7 @@
 
 typedef struct { u16 matIdx; u8 pad2[0xA]; s32 bufferSize; F5_PTR_CELL(void) texels; } HalTexLock;
 typedef struct { F5_PTR_CELL(HalTexLock) tex; s16 numFrames; u16 flags; u32 framePos; u32 speed; } TexAnim;
-typedef struct { u32 f0, f4, f8, bufferSize, f10; } HalTexLockRaw;
+typedef struct { u32 hdr0, hdr1, hdr2, bufferSize, texels; } HalTexLockRaw;
 typedef struct { F5_PTR_CELL(void) buf; s16 numFrames; u16 flags; u32 framePos; u32 speed; } TexAnimLoadSlot;
 typedef struct { s32 size; u32 hdr; u8 pad[0x1C]; F5_PTR_CELL(void) palette; } BitmapRes;
 typedef struct { u8 pad[6]; s16 flags; u8 pad2[8]; } TexAnimInitSlot;

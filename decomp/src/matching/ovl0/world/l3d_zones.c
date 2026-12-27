@@ -36,15 +36,15 @@ typedef struct {
     u16 pad2;
     u16 id;
     u8 pad6[0x34 - 6];
-    s32 f34;
+    s32 triggerIs2D;
     u8 pad38[0x44 - 0x38];
-    s32 f44;
+    s32 genIs2D;
     u8 pad48[0x58 - 0x48];
-    s32 f58;
+    s32 triggerTargetsOff;
     u8 pad5C[0x68 - 0x5C];
-    s32 f68;
+    s32 genTargetsOff;
     u8 pad6C[0x80 - 0x6C];
-    s32 f80;
+    s32 genActorNameOff;
 } Rec;
 
 extern F5_PTR_CELL(LevelActors) g_TrigGrid;
@@ -132,15 +132,15 @@ void L3d_LinkZones(F5_PTR_CELL(Rec) *recs, s32 count) {
         flag = 0;
         switch (rec->type) {
             case ACTORTYPE_TRIGGER:
-                p = F5_PTR(u8, rec->f58 + F5_PTR_ADDR(rec));
-                flag = rec->f34;
+                p = F5_PTR(u8, rec->triggerTargetsOff + F5_PTR_ADDR(rec));
+                flag = rec->triggerIs2D;
                 break;
             case ACTORTYPE_OBJ_GENERATOR:
                 {
                     Actor *a;
-                    flag = rec->f44;
-                    p = F5_PTR(u8, rec->f68 + F5_PTR_ADDR(rec));
-                    a = Actor_Find(F5_PTR(u8, rec->f80 + F5_PTR_ADDR(rec)));
+                    flag = rec->genIs2D;
+                    p = F5_PTR(u8, rec->genTargetsOff + F5_PTR_ADDR(rec));
+                    a = Actor_Find(F5_PTR(u8, rec->genActorNameOff + F5_PTR_ADDR(rec)));
                     if (a != NULL) {
                         a->flags |= 4;
                     }

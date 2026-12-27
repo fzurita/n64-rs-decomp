@@ -2,7 +2,7 @@
 #include "types.h"
 
 typedef struct {
-    s32 f0;
+    s32 callback;
     F5_PTR_CELL(void) stack;
     u32 interval;
     u32 padC;
@@ -31,7 +31,7 @@ void timer_thread_start(s32 callback, u32 interval_ms) {
     osCreateThread(&g_timer_thread_ctx.thread, 0, timer_thread_entry, NULL, (u8 *)F5_PTR_GET(g_timer_thread_ctx.stack, void) + 0x400, 0x14);
     osStartThread(&g_timer_thread_ctx.thread);
     ticks = interval_ms * 0xB71B;
-    g_timer_thread_ctx.f0 = callback;
+    g_timer_thread_ctx.callback = callback;
     g_timer_thread_ctx.interval = ticks;
     osSetTimer(&g_timer_thread_ctx.timer, 0, (u64)ticks, &g_timer_thread_ctx.mq, NULL);
 }

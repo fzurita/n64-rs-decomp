@@ -59,7 +59,7 @@ typedef struct {
     u8 pad0[0x10];
     Vec3 pos;
 } ViewportCam;
-typedef struct { s32 f0; F5_PTR_CELL(ViewportCam) cam; } Vp8;
+typedef struct { s32 flags; F5_PTR_CELL(ViewportCam) cam; } Vp8;
 typedef struct {
     Vec3f pos;
     u8 padC[0x30 - 0xC];
@@ -102,7 +102,7 @@ void TowCable_UpdateEnd(TowCable *cable) {
     }
 }
 
-static __inline__ void call_180f0(Mat3x4 *s, f32 w, f32 len) {
+static __inline__ void TowCable_SetSegmentScale(Mat3x4 *s, f32 w, f32 len) {
     hal_MtxSetScale(s, w, w, len);
 }
 
@@ -122,7 +122,7 @@ static __inline__ void TowCable_SegmentMatrix(TowSegment *seg, Vec3f *d, f32 len
     m->m[1] = u->x;
     m->m[4] = u->y;
     m->m[7] = u->z;
-    call_180f0(s, 0.00065f, len);
+    TowCable_SetSegmentScale(s, 0.00065f, len);
     hal_MtxMul(m, s, &seg->mat);
 }
 

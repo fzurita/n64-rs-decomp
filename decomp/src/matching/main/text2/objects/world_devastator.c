@@ -165,10 +165,10 @@ typedef struct {
 typedef struct {
     u16 id;
     s16 what;
-    f32 f4;
-    u8 b8;
-    u8 b9;
-    u8 bA;
+    f32 param;
+    u8 counter;
+    u8 flag;
+    u8 flagValue;
     u8 padB[0xD];
     u8 kind;
     u8 pad19[0x3];
@@ -202,7 +202,7 @@ typedef struct {
 } NodeInfo;
 typedef struct {
     F5_PTR_CELL(void) names[3];
-    f32 f0C[11];
+    f32 params[11];
     f32 recoilDist;
 } DevKindInfo;
 typedef struct {
@@ -288,7 +288,7 @@ typedef struct {
     u16 owner;
 } ShieldGenInit;
 typedef struct {
-    u32 f00;
+    u32 handler;
     F5_PTR_CELL(ShieldGenVars) data;
     F5_PTR_CELL(ObjFrame) frame;
     F5_PTR_CELL(ModelInst) inst;
@@ -350,7 +350,7 @@ typedef struct {
     F5_PTR_CELL(VortexModelInst) ownerInst;
 } DevVortexInit;
 typedef struct {
-    u32 f00;
+    u32 handler;
     F5_PTR_CELL(DevVortexVars) data;
     F5_PTR_CELL(ObjFrame) frame;
     F5_PTR_CELL(VortexModelInst) inst;
@@ -415,7 +415,7 @@ typedef struct {
     s32 smokeTimerBits;
 } DevVarsReset;
 typedef struct {
-    u32 f0;
+    u32 handler;
     F5_PTR_CELL(DevVarsReset) inst;
 } ObjArg;
 

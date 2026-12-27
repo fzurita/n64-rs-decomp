@@ -63,7 +63,7 @@ typedef struct {
     u8 pad184[0x250 - 0x184];
     u8 orient[0x50];
 } CraftVars;
-typedef struct { u8 pad[0x18]; u16 f18; u8 pad2[0xA]; } Bind24;
+typedef struct { u8 pad[0x18]; u16 button_mask; u8 pad2[0xA]; } Bind24;
 typedef struct {
     f32 x;
     f32 y;
@@ -107,9 +107,9 @@ typedef struct {
 } CraftSlot;
 typedef struct {
     u16 buttons;
-    u8 f2;
-    u8 f3;
-    u16 f4;
+    u8 stick_x;
+    u8 stick_y;
+    u16 prev_buttons;
 } PadState;
 typedef struct {
     Vec3f pos;

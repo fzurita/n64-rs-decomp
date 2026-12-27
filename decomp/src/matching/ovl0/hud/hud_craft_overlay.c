@@ -25,7 +25,7 @@ typedef enum PauseInputAction {
     PAUSEIN_SELECT = 6
 } PauseInputAction;
 
-typedef struct { u8 pad0[0xCC]; f32 fCC; u8 pad1[0x2A0 - 0xD0]; } CraftB0;
+typedef struct { u8 pad0[0xCC]; f32 shield; u8 pad1[0x2A0 - 0xD0]; } CraftB0;
 typedef struct {
     s16 x;
     s16 y;
@@ -34,7 +34,7 @@ typedef struct {
 } Vert8;
 typedef struct {
     u8 pad0[8];
-    F5_PTR_CELL(void) f8;
+    F5_PTR_CELL(void) prims;
 } SubObj;
 typedef struct {
     u8 pad0[0xC];
@@ -48,9 +48,9 @@ typedef struct {
 } Holder;
 typedef struct {
     u8 pad0[0x20];
-    u32 f20;
-    u32 f24;
-    u32 f28;
+    u32 flags;
+    u32 offsets;
+    u32 texShift;
     s16 c0;
     s16 c1;
     s16 c2;
@@ -155,7 +155,7 @@ typedef struct {
     u8 pad1;
     u8 profileSecondary;
     u8 pad3;
-    u8 f4;
+    u8 result;
     u8 goalsDone;
     u8 goalsHidden;
 } GoalState;
@@ -168,9 +168,9 @@ typedef struct {
 } GameInfo;
 typedef struct {
     u16 buttons;
-    u8 f2;
-    u8 f3;
-    u16 f4;
+    u8 stickX;
+    u8 stickY;
+    u16 stateFlags;
 } PadState;
 typedef struct {
     u16 flags;
@@ -201,7 +201,7 @@ typedef struct {
     F5_PTR_CELL(void) node_parent;
     F5_PTR_CELL(void) node_child;
     F5_PTR_CELL(void) node_obj;
-    s32 node_unk14;
+    s32 node_flags;
     u8 padC90[4];
     f32 node_mtx[12];
     F5_PTR_CELL(void) obj_next;
@@ -242,9 +242,9 @@ typedef struct {
 } PauseMenu;
 typedef struct {
     u8 pad0[4];
-    u8 f4;
-    u8 f5;
-    u8 f6;
+    u8 result;
+    u8 goalsDone;
+    u8 goalsHidden;
 } MissionProg;
 typedef struct {
     u8 pad0[0xC];
@@ -378,7 +378,7 @@ typedef struct {
     u8 pad0[0xC4];
     f32 cur;
     f32 max;
-    f32 fCC;
+    f32 shield;
     u8 padD0[0x2A0 - 0xD0];
 } CraftSlot;
 typedef struct {
@@ -440,8 +440,8 @@ typedef struct {
     s16 mat_pad2;
     f32 mat_scaleU;
     f32 mat_scaleV;
-    s32 mat_unk0C;
-    s8 mat_unk10;
+    s32 mat_blend;
+    s8 mat_alphaMode;
     s8 mat_pad11[3];
     char mat_name[0x10];
     F5_PTR_CELL(void) tex_mip0;
@@ -464,7 +464,7 @@ typedef struct {
     F5_PTR_CELL(void) node_parent;
     F5_PTR_CELL(void) node_children;
     F5_PTR_CELL(HalObj) node_objects;
-    s32 node_unk14;
+    s32 node_flags;
     u8 node_pad[0x34];
     HalObj obj;
     u8 obj_pad[0x30];
@@ -768,7 +768,7 @@ void hud_craft_gauge_update(Hud *hud, f32 dt) {
         frac = (0.25f - health) * 4.0f;
         pal = g_hud_health_pal_critical;
     } else {
-        shield = g_Players[hud->player].fCC;
+        shield = g_Players[hud->player].shield;
         if (shield > 0.0f) {
             pal = g_HudHealthPal;
             hud->lastHealth = health;
@@ -891,9 +891,9 @@ void Hud_SetupFace(QuadInfo *quad, Holder *holder, u8 translucent) {
 
     F5_PTR_GET(holder->mesh, MeshObj)->flags &= ~8U;
     F5_PTR_GET(holder->mesh, MeshObj)->flags |= 0x20000U;
-    quad->f20 = 0xC;
-    quad->f24 = 0x0A0C9005U;
-    quad->f28 = 0;
+    quad->flags = 0xC;
+    quad->offsets = 0x0A0C9005U;
+    quad->texShift = 0;
 
     verts = F5_PTR_GET(F5_PTR_GET(holder->mesh, MeshObj)->verts, Vert8);
 
@@ -938,11 +938,11 @@ void Hud_SetupFace(QuadInfo *quad, Holder *holder, u8 translucent) {
     quad->uv[6] = 0;
     quad->uv[7] = 0x1000;
 
-    quad->f20 |= 0x180;
+    quad->flags |= 0x180;
     if (translucent != 0) {
-        quad->f20 |= 2;
+        quad->flags |= 2;
     }
-    F5_PTR_SET(F5_PTR_GET(F5_PTR_GET(holder->mesh, MeshObj)->sub, SubObj)->f8, void, &quad->f20);
+    F5_PTR_SET(F5_PTR_GET(F5_PTR_GET(holder->mesh, MeshObj)->sub, SubObj)->prims, void, &quad->flags);
 }
 
 static __inline__ void Hud_Layout(Hud *h, s32 slot, u16 *tex, s16 (*pos)[2], s16 x, s16 y, f64 scale, u32 flags) {
@@ -1396,7 +1396,7 @@ void hud_craft_pause_init(PauseMenu *pm, f32 dt) {
         F5_PTR_SET(pm->node_prev, void, NULL);
         F5_PTR_SET(pm->node_next, void, NULL);
         F5_PTR_SET(pm->node_obj, void, &pm->obj_next);
-        pm->node_unk14 = 0;
+        pm->node_flags = 0;
         pm->repeat_t2 = pm->repeat_t = pm->anim_t = pm->blink_t = pm->spin = pm->fade = 0.0f;
         cast_walk_rec_init_triple(pm->node_mtx, 0.0f, 0.0f, 1.0f);
         pm->obj_flags = 0x02560000;
@@ -1583,7 +1583,7 @@ void hud_craft_pause_init(PauseMenu *pm, f32 dt) {
                         pm->hint_idx = 0;
                         pm->hint_t = 8.0f;
                     } else if (cur->flags & 0x80) {
-                        g_GameState.f4 = 0;
+                        g_GameState.result = 0;
                         g_LoopEvents |= 1;
                     } else if (cur->flags & 4) {
                         g_GameInfo.ctrlFlags[pm->player] ^= 1 << cur->param;
@@ -2198,8 +2198,8 @@ RadarState *hud_craft_radar_assets_init(void *outNode, Mat3x4 **outMtx) {
     }
 
     r->mat_flags = 1;
-    r->mat_unk10 = 1;
-    r->mat_unk0C = 0;
+    r->mat_alphaMode = 1;
+    r->mat_blend = 0;
     r->mat_scaleU = 0.2f;
     r->mat_scaleV = 1.0f;
     strcpy(r->mat_name, "radar_disp");
@@ -2225,7 +2225,7 @@ RadarState *hud_craft_radar_assets_init(void *outNode, Mat3x4 **outMtx) {
     F5_PTR_SET(r->node_prev, void, NULL);
     F5_PTR_SET(r->node_next, void, NULL);
     F5_PTR_SET(r->node_objects, HalObj, &r->obj);
-    r->node_unk14 = 0;
+    r->node_flags = 0;
 
     r->obj.flags = 0x02770000;
     r->obj.numVerts = 0xB;

@@ -784,7 +784,7 @@ typedef struct {
     F5_PTR_CELL(void) ptr;
     char name[0x20];
 } Anim24;
-typedef struct { s32 f0; u8 pad[0x20]; } ElemBA;
+typedef struct { s32 ptr; u8 pad[0x20]; } ElemBA;
 typedef void (*DeferredCallCb)(void);
 typedef struct {
     F5_FPTR_CELL(DeferredCallCb) cb;
@@ -803,7 +803,7 @@ typedef struct {
     u8 active;
     u8 padF;
 } DeferredCall;
-typedef struct { u8 pad[0xE]; s8 fE; u8 fF; } ElemCF4;
+typedef struct { u8 pad[0xE]; s8 active; u8 reserved; } ElemCF4;
 typedef struct {
     s32 fn;
     s8 flag;
@@ -817,13 +817,13 @@ typedef struct {
     u8 padF;
 } DeferredCallAdd;
 typedef struct {
-    s32 f0;
-    f32 f4;
+    s32 cb;
+    f32 timer;
     u8 pad[4];
-    s8 fC;
-    s8 fD;
-    u8 fE;
-    u8 fF;
+    s8 mode;
+    s8 suppressed;
+    u8 active;
+    u8 reserved;
 } Defer10;
 
 extern s32 g_GameCounters[];
@@ -1790,7 +1790,7 @@ void ai_wander_box_update(AiRoamBoxRec *ai, f32 dt) {
 s32 AiMove_StartFollow(AiMoveRec *ai, const u8 *areaName, f32 cruiseSpeed, f32 turnRate, s32 skillLevel) {
     AiChaseFull *s0 = &ai->move.chase;
     AiSenseFull *s2 = &ai->move.chase.sense;
-    f32 f20 = turnRate;
+    f32 clampedTurn = turnRate;
     f32 scale;
     ai->moveMode = 4;
     if (*areaName != 0) {
@@ -1839,15 +1839,15 @@ done_area:
     s0->chaseSpeed = 0.0f;
     s0->idleTarget.fwd.z = 1.0f;
     s0->idleTarget.up.y = 1.0f;
-    if (f20 < 10.0f) {
-        f20 = 10.0f;
+    if (clampedTurn < 10.0f) {
+        clampedTurn = 10.0f;
     }
-    if (f20 > 180.0f) {
-        f20 = 180.0f;
+    if (clampedTurn > 180.0f) {
+        clampedTurn = 180.0f;
     }
     scale = (f32)skillLevel / 10.0f;
-    s0->maxTurn = f20;
-    s0->turnRate = f20;
+    s0->maxTurn = clampedTurn;
+    s0->turnRate = clampedTurn;
     s0->skill = 1.0f - scale;
     if (s0->skill < 0.1f) {
         s0->skill = 0.1f;

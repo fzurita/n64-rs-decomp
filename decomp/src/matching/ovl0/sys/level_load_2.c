@@ -2,17 +2,17 @@
 #include "types.h"
 
 typedef struct { f32 x, y, z; } Vec3;
-typedef struct { u8 pad[0x20]; f32 f20, f24, f28, f2C, f30; } Bounds_7990;
-typedef struct { u8 active; u8 pad[0x291]; s16 f292; s32 f294; u8 pad2[8]; } Player2A0;
-typedef struct { u8 pad[0x18]; s32 f18; } S_121710;
+typedef struct { u8 pad[0x20]; f32 boxMinX, boxMaxX, pad28, boxMinZ, boxMaxZ; } WorldHmap;
+typedef struct { u8 active; u8 pad[0x291]; s16 cockpitObjId; s32 craftType; u8 pad2[8]; } Player2A0;
+typedef struct { u8 pad[0x18]; s32 unlockFlags; } GameInfo;
 typedef struct { u8 pad0[0x1A]; u16 fireBtn; u8 pad1C[8]; } CtrlBindings;
 
 extern F5_PTR_CELL(const char) g_CockpitModels[];
 extern F5_PTR_CELL(const char) g_CraftNames[];
 extern F5_PTR_CELL(void) g_CraftCreateFns[];
-extern S_121710 g_GameInfo;
+extern GameInfo g_GameInfo;
 extern s32 g_CurrentLevelId;
-extern Bounds_7990 world_hmap;
+extern WorldHmap world_hmap;
 extern Vec3 g_LevelCentre;
 extern Player2A0 g_Players[];
 extern u32 g_MissionStats;
@@ -70,37 +70,37 @@ void GameLoop_CreatePlayerCraft(s32 *craftTypes) {
     f32 id[8];
     s32 i;
     g_LevelCentre.y = 0.0f;
-    g_LevelCentre.x = world_hmap.f20 + (world_hmap.f24 - world_hmap.f20) * 0.5f;
-    g_LevelCentre.z = world_hmap.f2C + (world_hmap.f30 - world_hmap.f2C) * 0.5f;
+    g_LevelCentre.x = world_hmap.boxMinX + (world_hmap.boxMaxX - world_hmap.boxMinX) * 0.5f;
+    g_LevelCentre.z = world_hmap.boxMinZ + (world_hmap.boxMaxZ - world_hmap.boxMinZ) * 0.5f;
     if (g_CurrentLevelId == 0x14) {
-        g_Players[0].f294 = 0;
+        g_Players[0].craftType = 0;
         sprintf(buf, "imp_stuff/atst_hi");
         hob_model_load(buf, 0, 0, 0);
         id[0] = 0.0f;
         actor_create((void *)&PlayerAtst_Handler, id, 2, 0x64);
         sprintf(buf, "pl_crafts/%s", F5_PTR_GET(g_CockpitModels[0], const char));
         hob_model_load(buf, 0, 0, 0);
-        g_Players[0].f292 = actor_create((void *)&Cockpit_Handler, id, 4, 0x64);
+        g_Players[0].cockpitObjId = actor_create((void *)&Cockpit_Handler, id, 4, 0x64);
         return;
     }
     for (i = 0; i < 1; i++) {
         Player2A0 *p = &g_Players[i];
         if (p->active != 0) {
-            p->f294 = craftTypes[i];
-            if (!Model_Exists(F5_PTR_GET(g_CraftNames[p->f294], const char))) {
-                sprintf(buf, "%s/%s", (p->f294 != 6) ? "pl_crafts" : "imp_stuff", F5_PTR_GET(g_CraftNames[p->f294], const char));
-                if (p->f294 == 3 && (g_GameInfo.f18 & 2)) {
+            p->craftType = craftTypes[i];
+            if (!Model_Exists(F5_PTR_GET(g_CraftNames[p->craftType], const char))) {
+                sprintf(buf, "%s/%s", (p->craftType != 6) ? "pl_crafts" : "imp_stuff", F5_PTR_GET(g_CraftNames[p->craftType], const char));
+                if (p->craftType == 3 && (g_GameInfo.unlockFlags & 2)) {
                     __builtin_memcpy(buf, "pl_crafts/rmobil", 17);
                 }
                 hob_model_load(buf, 0, 1, 0x10000);
             }
             id[0] = (f32)i;
-            actor_create(F5_PTR_GET(g_CraftCreateFns[p->f294], void), id, 4, 0x64);
-            if (!Model_Exists(F5_PTR_GET(g_CockpitModels[p->f294], const char))) {
-                sprintf(buf, "pl_crafts/%s", F5_PTR_GET(g_CockpitModels[p->f294], const char));
+            actor_create(F5_PTR_GET(g_CraftCreateFns[p->craftType], void), id, 4, 0x64);
+            if (!Model_Exists(F5_PTR_GET(g_CockpitModels[p->craftType], const char))) {
+                sprintf(buf, "pl_crafts/%s", F5_PTR_GET(g_CockpitModels[p->craftType], const char));
                 hob_model_load(buf, 0, 1, 0x10000);
             }
-            p->f292 = actor_create((void *)&Cockpit_Handler, id, 4, 0x64);
+            p->cockpitObjId = actor_create((void *)&Cockpit_Handler, id, 4, 0x64);
         }
     }
 }

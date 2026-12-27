@@ -51,12 +51,12 @@ typedef struct
   F5_PTR_CELL(void) name;
   u16 w;
   u16 h;
-  u8 f2c;
+  u8 mipCount;
   u8 pad2d;
   u16 flags;
-  u8 f30;
-  u8 f31;
-  u8 f32;
+  u8 keyR;
+  u8 keyG;
+  u8 keyB;
   u8 pad33[5];
 } TexDesc;
 typedef struct DbgFontChar
@@ -262,12 +262,12 @@ void debug_font_init(s32 threadId)
     F5_PTR_SET(tex.name, void, (void *) k_str_dbg_fonttex);
     tex.w = buf->w;
     height = buf->h;
-    tex.f2c = 1;
+    tex.mipCount = 1;
     tex.h = height;
     tex.flags = buf->fmt | 0x4000;
-    tex.f30 = 0;
-    tex.f31 = 0;
-    tex.f32 = 0;
+    tex.keyR = 0;
+    tex.keyG = 0;
+    tex.keyB = 0;
     mat.v = k_str_dbg_fontmat;
     g_boot_texmat_slot_index = hal_MaterialCreateAuto(&mat, &tex, 1);
     heap_free(buf);

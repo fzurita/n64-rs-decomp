@@ -31,29 +31,29 @@ enum ShuttleTrailKind {
 
 typedef struct {
     u8 pad0[0x6C];
-    u8 f6C[0x50];
-    s32 fBC;
+    u8 healthData[0x50];
+    s32 side;
     u8 padC0[8];
-    f32 fC8;
-    f32 fCC;
-    f32 fD0;
-    f32 fD4;
-    f32 fD8;
-    f32 fDC;
-    f32 fE0;
+    f32 coneDeg;
+    f32 coneRange;
+    f32 gunPeriod;
+    f32 gunPause;
+    f32 gunShots;
+    f32 gunVariance;
+    f32 bossGunVariance;
     u8 padE4[0xF0 - 0xE4];
-    f32 fF0;
-    f32 fF4;
-    f32 fF8;
-    f32 fFC;
+    f32 secGunPeriod;
+    f32 secGunPause;
+    f32 secGunShots;
+    f32 secGunVariance;
 } Cfg;
 typedef struct {
     u8 pad0[0x34];
     F5_PTR_CELL(Cfg) cfg;
     F5_PTR_CELL(void) ai;
     u8 pad3C[0x5C - 0x3C];
-    s16 f5C;
-    s16 f5E;
+    s16 barrel;
+    s16 state;
     u8 pad60[0xC5 - 0x60];
     u8 type;
 } EnemyData;
@@ -82,13 +82,13 @@ typedef struct {
     F5_PTR_CELL(ShuttleAimObj) obj;
 } ShuttleAimWrap;
 typedef struct {
-    s16 f0;
-    s16 f2;
-    f32 f4;
-    f32 f8;
-    f32 fC;
-    f32 f10;
-    s8 f14;
+    s16 kind;
+    s16 targetId;
+    f32 steerInterval;
+    f32 maxActiveTime;
+    f32 maxSpeed;
+    f32 turnRate;
+    s8 mode;
     u8 pad15[0x0B];
 } Msg58;
 typedef struct {
@@ -121,9 +121,9 @@ typedef struct {
     u8 kind;
 } ShipObj;
 typedef struct {
-    F5_PTR_CELL(void) f0;
-    s32 f4;
-    s32 f8;
+    F5_PTR_CELL(void) view;
+    s32 flags;
+    s32 drawList;
 } DrawArg;
 typedef struct {
     f32 q[4];
@@ -222,9 +222,9 @@ typedef struct {
     union {
         f32 f;
         struct {
-            u8 f8;
-            u8 f9;
-            u8 fA;
+            u8 waitCounter;
+            u8 waitFlag;
+            u8 waitFlagValue;
         } w;
     } p2;
     u8 padC[0x18 - 0xC];
@@ -375,27 +375,27 @@ void Shuttle_OnAiReset(GameObj *obj) {
     Cfg *cfg = F5_PTR_GET(s->cfg, Cfg);
     Cfg *dcfg;
 
-    s->f5E = 0;
-    s->f5C = 0;
-    Ai_InitHealth(F5_PTR_GET(s->ai, void), cfg->f6C, cfg);
-    Ai_SetMode(F5_PTR_GET(s->ai, void), F5_PTR_GET(s->cfg, Cfg)->fBC);
+    s->state = 0;
+    s->barrel = 0;
+    Ai_InitHealth(F5_PTR_GET(s->ai, void), cfg->healthData, cfg);
+    Ai_SetMode(F5_PTR_GET(s->ai, void), F5_PTR_GET(s->cfg, Cfg)->side);
 
     switch (s->type) {
         case SHUTTLE_KIND_IMPERIAL:
             dcfg = F5_PTR(Cfg, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(cfg));
-            ai_target_cone_init(F5_PTR_GET(s->ai, void), dcfg->fC8, dcfg->fCC, dcfg->fC8, dcfg->fCC);
-            ai_set_weapon_slot(F5_PTR_GET(s->ai, void), cfg->fD0, cfg->fD4, cfg->fD8, cfg->fDC, Shuttle_AimGun_A, 0, 10.0f, 15.0f, 0.0f);
+            ai_target_cone_init(F5_PTR_GET(s->ai, void), dcfg->coneDeg, dcfg->coneRange, dcfg->coneDeg, dcfg->coneRange);
+            ai_set_weapon_slot(F5_PTR_GET(s->ai, void), cfg->gunPeriod, cfg->gunPause, cfg->gunShots, cfg->gunVariance, Shuttle_AimGun_A, 0, 10.0f, 15.0f, 0.0f);
             break;
         case SHUTTLE_KIND_HEAVY:
             dcfg = F5_PTR(Cfg, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(cfg));
-            ai_target_cone_init(F5_PTR_GET(s->ai, void), dcfg->fC8, dcfg->fCC, dcfg->fC8, dcfg->fCC);
-            ai_set_weapon_slot(F5_PTR_GET(s->ai, void), cfg->fD0, cfg->fD4, cfg->fD8, cfg->fDC, Shuttle_AimGun_B, 0, 10.0f, 15.0f, 0.0f);
+            ai_target_cone_init(F5_PTR_GET(s->ai, void), dcfg->coneDeg, dcfg->coneRange, dcfg->coneDeg, dcfg->coneRange);
+            ai_set_weapon_slot(F5_PTR_GET(s->ai, void), cfg->gunPeriod, cfg->gunPause, cfg->gunShots, cfg->gunVariance, Shuttle_AimGun_B, 0, 10.0f, 15.0f, 0.0f);
             break;
         case SHUTTLE_KIND_BOSS:
             dcfg = F5_PTR(Cfg, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(cfg));
-            ai_target_cone_init(F5_PTR_GET(s->ai, void), dcfg->fCC, dcfg->fD0, dcfg->fCC, dcfg->fD0);
-            ai_set_weapon_slot(F5_PTR_GET(s->ai, void), cfg->fD4, cfg->fD8, cfg->fDC, cfg->fE0, Shuttle_AimGun_B, 0, 10.0f, 15.0f, 0.0f);
-            ai_set_weapon_slot(F5_PTR_GET(s->ai, void), cfg->fF0, cfg->fF4, cfg->fF8, cfg->fFC, Shuttle_AimGun_C, 1, 5.0f, 50.0f, 0.0f);
+            ai_target_cone_init(F5_PTR_GET(s->ai, void), dcfg->coneRange, dcfg->gunPeriod, dcfg->coneRange, dcfg->gunPeriod);
+            ai_set_weapon_slot(F5_PTR_GET(s->ai, void), cfg->gunPause, cfg->gunShots, cfg->gunVariance, cfg->bossGunVariance, Shuttle_AimGun_B, 0, 10.0f, 15.0f, 0.0f);
+            ai_set_weapon_slot(F5_PTR_GET(s->ai, void), cfg->secGunPeriod, cfg->secGunPause, cfg->secGunShots, cfg->secGunVariance, Shuttle_AimGun_C, 1, 5.0f, 50.0f, 0.0f);
             break;
     }
 }
@@ -499,13 +499,13 @@ s32 Shuttle_AimGun_C(ShuttleAimWrap *wrap) {
     }
     if ((u8)ai_check_line_of_fire(F5_PTR_GET(obj->ai, void), &mat, (void *)1, &spd) == 1) {
         id = ai_fire_projectile(F5_PTR_GET(obj->ai, void), 11, &mat, &g_shuttle_gun_c_spread, 0, 5.0f, spd);
-        msg.f0 = 0;
-        msg.f4 = 0.0f;
-        msg.f8 = 0.0f;
-        msg.fC = 0.0f;
-        msg.f14 = 1;
-        msg.f10 = -1.0f;
-        msg.f2 = ai_get_target_id(F5_PTR_GET(obj->ai, void));
+        msg.kind = 0;
+        msg.steerInterval = 0.0f;
+        msg.maxActiveTime = 0.0f;
+        msg.maxSpeed = 0.0f;
+        msg.mode = 1;
+        msg.turnRate = -1.0f;
+        msg.targetId = ai_get_target_id(F5_PTR_GET(obj->ai, void));
         actor_send_msg(id, 10, &msg);
         sndAddEmitter(NULL, obj, obj->vel, 18.0f, 0.3f, 0, 0x2F, 0x78, 0x50);
     }
@@ -905,7 +905,7 @@ s32 Shuttle_Handler(ShuttleGameObj *obj, u16 msg, void *param) {
             node_mtx_end(m, info);
         }
         pose_to_mtx34_scaled(&F5_PTR_GET(shuttle->inst, ModelInst)->mat, shuttle, shuttle->scale);
-        if (Model_Draw(F5_PTR_GET(args->f0, void), F5_PTR_GET(shuttle->inst, ModelInst), shuttle, shuttle->radius) != 0 && shuttle->glows != 0xFF) {
+        if (Model_Draw(F5_PTR_GET(args->view, void), F5_PTR_GET(shuttle->inst, ModelInst), shuttle, shuttle->radius) != 0 && shuttle->glows != 0xFF) {
             model_flares_submit(&shuttle->glows, F5_PTR_GET(shuttle->inst, ModelInst), args);
         }
         if (shuttle->engineOn == 1) {
@@ -990,7 +990,7 @@ s32 Shuttle_Handler(ShuttleGameObj *obj, u16 msg, void *param) {
             }
             break;
         case NOTE_PATH_WAIT:
-            ai_path_set_trail_params(F5_PTR_GET(shuttle->ai, void), ev->u.f, ev->p2.w.f9, ev->p2.w.fA, ev->p2.w.f8, ev->p1.i);
+            ai_path_set_trail_params(F5_PTR_GET(shuttle->ai, void), ev->u.f, ev->p2.w.waitFlag, ev->p2.w.waitFlagValue, ev->p2.w.waitCounter, ev->p1.i);
             break;
         case NOTE_RELAY_HIT:
             if (shuttle->kind != 2) {

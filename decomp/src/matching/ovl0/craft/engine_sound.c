@@ -10,8 +10,8 @@ typedef struct {
 } Vec3f;
 typedef struct {
     Vec3f pos;
-    f32 fC;
-    f32 f10;
+    f32 fwd_x;
+    f32 fwd_y;
     u8 pad14[0x24 - 0x14];
     Vec3f vel;
 } ObjBody;
@@ -20,7 +20,7 @@ typedef struct {
     u8 prio;
     u8 vol;
     f32 max_dist;
-    f32 f8;
+    f32 emit_dist;
     f32 min_speed;
     f32 max_speed;
     u16 speed_bend;
@@ -30,7 +30,7 @@ typedef struct {
     u16 target_id;
     u16 link_id;
     u16 def_idx;
-    u8 f6;
+    u8 state;
     u8 pad7;
     u8 emitter[0x44];
     F5_PTR_CELL(EngineDef) def;
@@ -77,7 +77,7 @@ s32 EngineSound_Handler(GameObj *obj, u16 msg, CreateMsg *createMsg) {
                 u16 fx_id;
                 s->target_id = createMsg->target_id;
                 s->def_idx = createMsg->def_idx;
-                s->f6 = 0;
+                s->state = 0;
                 def = &g_EngineSoundDefs[s->def_idx];
                 F5_PTR_SET(s->def, EngineDef, def);
                 body = Obj_GetFrame(s->target_id);
@@ -89,7 +89,7 @@ s32 EngineSound_Handler(GameObj *obj, u16 msg, CreateMsg *createMsg) {
                     s->link_id = Obj_MakeRef(obj->id, s->target_id);
                 } while (0);
                 fx_id = ((g_GameProgressFlags & 2) != 0 && s->def_idx == 3 && s->target_id == Player_GetObjId(0)) ? 0x77 : def->fx_id;
-                sndAddEmitter(s->emitter, &body->pos, &body->vel, def->f8, def->max_dist, 0xF, fx_id, def->vol, def->prio);
+                sndAddEmitter(s->emitter, &body->pos, &body->vel, def->emit_dist, def->max_dist, 0xF, fx_id, def->vol, def->prio);
                 actor_list_add(g_ObjListEngineSounds, obj);
             }
             break;
@@ -113,7 +113,7 @@ s32 EngineSound_Handler(GameObj *obj, u16 msg, CreateMsg *createMsg) {
                 return 1;
             }
             sndUpdateEmitter(s->emitter, &body->pos, &body->vel, def->vol);
-            bend = (s32)(-body->f10 * (f32)def->pitch_bend + 8192.0f);
+            bend = (s32)(-body->fwd_y * (f32)def->pitch_bend + 8192.0f);
             bend = (s32)((f32)bend + ((sqrtf(body->vel.x * body->vel.x + body->vel.y * body->vel.y + body->vel.z * body->vel.z) + 0.5f) - def->min_speed) / (def->max_speed - def->min_speed) * (f32)def->speed_bend);
             bend = (bend < 0) ? 0 : ((bend >= 0x4000) ? 0x3FFF : bend);
             sndFXPitchbend(sndEmitterVoiceID(s->emitter), (u16)bend);

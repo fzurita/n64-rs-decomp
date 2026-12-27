@@ -11,12 +11,12 @@ typedef struct {
     u8 volume[3];
     u8 expansionPak;
 } GameInfo;
-typedef struct { f32 f0; s16 f4; s8 f6; s8 f7; } DemoHdr;
+typedef struct { f32 frameDt; s16 buttons; s8 stickX; s8 stickY; } DemoHdr;
 typedef struct {
-    s32 f0;
-    u16 f4;
-    u8 f6;
-    u8 f7;
+    s32 frameDtRaw;
+    u16 buttons;
+    u8 stickX;
+    u8 stickY;
 } DemoFrame;
 typedef struct {
     s32 x;
@@ -24,8 +24,8 @@ typedef struct {
 } AxisTimers;
 typedef struct {
     u8 pad0[0x298];
-    s32 f298;
-    s32 f29C;
+    s32 ctrlSlot;
+    s32 ctrlConfig;
 } PlayerEntry;
 typedef struct {
     u16 buttons;
@@ -90,10 +90,10 @@ void Demo_SaveSettings(void) {
     g_PadStates[0].stick_x = 0;
     g_PadStates[0].stick_y = 0;
     g_PadStates[0].buttons = 0;
-    F5_PTR_GET(g_CurrentDemoData, DemoHdr)->f6 = 0;
-    F5_PTR_GET(g_CurrentDemoData, DemoHdr)->f7 = 0;
-    F5_PTR_GET(g_CurrentDemoData, DemoHdr)->f4 = 0;
-    F5_PTR_GET(g_CurrentDemoData, DemoHdr)->f0 = 0.033333335f;
+    F5_PTR_GET(g_CurrentDemoData, DemoHdr)->stickX = 0;
+    F5_PTR_GET(g_CurrentDemoData, DemoHdr)->stickY = 0;
+    F5_PTR_GET(g_CurrentDemoData, DemoHdr)->buttons = 0;
+    F5_PTR_GET(g_CurrentDemoData, DemoHdr)->frameDt = 0.033333335f;
 }
 
 void Demo_ReadFrame(s32 padIdx, DemoFrame *frames) {
@@ -106,9 +106,9 @@ void Demo_ReadFrame(s32 padIdx, DemoFrame *frames) {
         }
     }
     if (g_DemoFrame < 0x384) {
-        g_PadStates[padIdx].stick_x = frames[g_DemoFrame].f6;
-        g_PadStates[padIdx].stick_y = frames[g_DemoFrame].f7;
-        g_PadStates[padIdx].buttons = frames[g_DemoFrame].f4;
+        g_PadStates[padIdx].stick_x = frames[g_DemoFrame].stickX;
+        g_PadStates[padIdx].stick_y = frames[g_DemoFrame].stickY;
+        g_PadStates[padIdx].buttons = frames[g_DemoFrame].buttons;
         g_DemoFrame++;
     } else {
         g_PadStates[padIdx].stick_x = 0;
@@ -158,8 +158,8 @@ void shadow_system_init(void) {
         }
     }
     for (i = 0; i < 1; i++) {
-        g_Players[i].f298 = 0;
-        g_Players[i].f29C = 0x1D;
+        g_Players[i].ctrlSlot = 0;
+        g_Players[i].ctrlConfig = 0x1D;
     }
 }
 
@@ -296,7 +296,7 @@ f32 Demo_GetFrameTime(f32 defaultDt) {
 
     frameDt = defaultDt;
     if (g_DemoFrame < 0x384) {
-        frameDt = F5_PTR_GET(g_CurrentDemoData, DemoHdr)[g_DemoFrame].f0;
+        frameDt = F5_PTR_GET(g_CurrentDemoData, DemoHdr)[g_DemoFrame].frameDt;
     }
     return frameDt;
 }

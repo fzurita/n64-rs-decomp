@@ -73,7 +73,7 @@ typedef struct {
     u16 type;
 } SfxSprayParams;
 typedef struct {
-    u32 f00;
+    u32 handler;
     F5_PTR_CELL(SfxSpray) data;
     u8 pad08[0x0E];
     u16 id;

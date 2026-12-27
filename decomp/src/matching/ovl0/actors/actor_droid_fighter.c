@@ -40,11 +40,11 @@ typedef struct {
     f32 m[12];
 } Mat3x4;
 typedef struct {
-    s16 f0;
-    s16 f2;
+    s16 kind;
+    s16 targetId;
     u8 pad4[8];
-    f32 fC;
-    f32 f10;
+    f32 maxSpeed;
+    f32 turnRate;
     u8 pad14[0xC];
 } Msg58;
 typedef struct {
@@ -86,9 +86,9 @@ typedef struct {
     u16 myId;
 } AiRecId;
 typedef struct {
-    u8 pad0[0x24]; u8 f24[0xC]; F5_PTR_CELL(ModelInstChild) f30; F5_PTR_CELL(void) f34; F5_PTR_CELL(void) f38; u8 pad3C[0x18]; f32 f54;
-    u8 pad58[0x15]; s8 f6D; u8 f6E; u8 f6F; F5_PTR_CELL(void) f70[2]; s32 f78; s32 f7C;
-    f32 f80; f32 f84; f32 f88; u8 pad8C[4]; s8 f90; u8 pad91[0x56]; s8 fE7; u8 padE8[8]; f32 fF0; f32 fF4;
+    u8 pad0[0x24]; u8 vel[0xC]; F5_PTR_CELL(ModelInstChild) inst; F5_PTR_CELL(void) l3dParam; F5_PTR_CELL(void) ai; u8 pad3C[0x18]; f32 scale;
+    u8 pad58[0x15]; s8 fallStep; u8 foot; u8 clip; F5_PTR_CELL(void) animData[2]; s32 animObj; s32 animHandle;
+    f32 phase; f32 clipLength; f32 stride; u8 pad8C[4]; s8 nextClip; u8 pad91[0x56]; s8 soundIndex; u8 padE8[8]; f32 soundPhase; f32 nextSound;
 } AtatAnimVars;
 typedef struct {
     Vec3f pos;
@@ -100,7 +100,7 @@ typedef struct {
 } Iter;
 typedef struct {
     u8 pad0[0x18];
-    s8 f18;
+    s8 kind;
     u8 pad19[0x07];
 } Msg68;
 typedef struct {
@@ -138,41 +138,41 @@ typedef struct {
     f32 scale;
 } BigObj;
 typedef struct {
-    f32 f0;
+    f32 radius;
     Vec3f pos;
-    f32 f10;
-    f32 f14;
-    f32 f18;
-    f32 f1C;
-    f32 f20;
-    f32 f24;
-    f32 f28;
-    f32 f2C;
-    f32 f30;
-    f32 f34;
-    f32 f38;
-    s16 f3C;
-    s16 f3E;
-    f32 f40;
-    f32 f44;
-    f32 f48;
-    f32 f4C;
-    f32 f50;
-    f32 f54;
-    f32 f58;
-    f32 f5C;
+    f32 velX;
+    f32 velY;
+    f32 velZ;
+    f32 speedVar;
+    f32 dirX;
+    f32 dirY;
+    f32 dirZ;
+    f32 sideX;
+    f32 sideY;
+    f32 sideZ;
+    f32 spawnRadius;
+    s16 spreadDir;
+    s16 spreadSide;
+    f32 rate;
+    f32 rateVar;
+    f32 rateDecay;
+    f32 life;
+    f32 lifeVar;
+    f32 drag;
+    f32 gravityScale;
+    f32 bounceScale;
     u8 pad60[4];
-    F5_PTR_CELL(void) f64;
-    F5_PTR_CELL(void) f68;
-    u8 f6C;
-    u8 f6D;
+    F5_PTR_CELL(void) frames;
+    F5_PTR_CELL(void) colors;
+    u8 numFrames;
+    u8 numColors;
     u8 pad6E[2];
-    u16 f70;
-    u16 f72;
-    u16 f74;
+    u16 sizeStart;
+    u16 sizeEnd;
+    u16 maxParticles;
     u8 pad76[2];
-    u32 f78;
-    u16 f7C;
+    u32 meshFlags;
+    u16 flags;
     u16 pad7E;
 } FxDesc;
 typedef struct { u8 pad_0[0x30]; s32 inst; u8 pad_1[0x4]; F5_PTR_CELL(AiRecId) ai; } AtatFallFxVars;
@@ -242,7 +242,7 @@ typedef struct {
     f32 gunShots;    /* 0xCC */
     f32 gunVariance; /* 0xD0 */
     s32 padD4;       /* 0xD4 */
-    f32 aiVar14c;    /* 0xD8 */
+    f32 weaponRateScale; /* 0xD8 */
     f32 downHealth;  /* 0xDC */
 } AtatActor;
 typedef struct {
@@ -579,7 +579,7 @@ void Atat_OnAiReset(Obj *obj) {
             ai_set_weapon_slot(F5_PTR_GET(atat->ai, void),
                 p->gunPeriod, p->gunPause, p->gunShots,
                 p->gunVariance, (void *)&Atat_AimGun, 0, 10.0f, 15.0f, 0.0f);
-            ai_set_weapon_rate_scale(F5_PTR_GET(atat->ai, void), p->aiVar14c);
+            ai_set_weapon_rate_scale(F5_PTR_GET(atat->ai, void), p->weaponRateScale);
         } else {
             atat->state = 3;
         }
@@ -600,10 +600,10 @@ s32 Atat_AimGun(AiWrap *wrap, s32 barrel) {
         hob_inst_get_hardpoint(F5_PTR(void, obj->model), "b", 0, &mat, 0, 0);
     }
     if (ai_check_line_of_fire(F5_PTR_GET(obj->ai, void), &mat, NULL, NULL) == 1) {
-        msg.f0 = 0;
-        msg.f2 = ai_get_target_id(F5_PTR_GET(obj->ai, void));
-        msg.fC = 5.0f;
-        msg.f10 = 10.0f;
+        msg.kind = 0;
+        msg.targetId = ai_get_target_id(F5_PTR_GET(obj->ai, void));
+        msg.maxSpeed = 5.0f;
+        msg.turnRate = 10.0f;
         actor_send_msg(ai_fire_projectile(F5_PTR_GET(obj->ai, void), 5, &mat, &g_atat_shot_spread, 1, 10.0f, -1.0f), 10, &msg);
         sndAddEmitter(NULL, obj, obj->vel, 20.0f, 0.4f, 0, 12, 120, 40);
     }
@@ -767,32 +767,32 @@ void Atat_SwitchAnim(AtatAnimVars *atat) {
     f32 rate;
     s32 animObj;
 
-    asys_DisableTrack(atat->f7C);
-    asys_Free(atat->f78);
-    atat->f6F = 1;
-    strideSpeed = atat->f84 * atat->f88;
-    atat->f88 = 0.101220004f / atat->f54;
-    atat->f84 = 1.0f / strideSpeed;
-    sndAddEmitter(0, atat, atat->f24, 24.0f, 0.8f, 0, 0x5F, 0x7F, 0x7F);
-    atat->f6D = 0;
-    Ai_SaveState(F5_PTR_GET(atat->f38, void), F5_PTR_GET(atat->f34, void));
-    atat->f84 = 1.0f / (atat->f84 * atat->f88);
-    animObj = asys_Create(F5_PTR_GET(F5_PTR_GET(atat->f30, ModelInstChild)->child, void), F5_PTR_GET(atat->f70[atat->f6F], void));
-    atat->f78 = animObj;
-    atat->f7C = asys_EnableTrack(animObj, 0);
-    rate = atat->f84;
-    asys_SetLength(atat->f78, rate);
-    if (atat->f6F == 0) {
-        rate = atat->f84;
-        nextPhase = atat->fF0 + (10.0f / rate);
-        atat->fF0 = nextPhase;
+    asys_DisableTrack(atat->animHandle);
+    asys_Free(atat->animObj);
+    atat->clip = 1;
+    strideSpeed = atat->clipLength * atat->stride;
+    atat->stride = 0.101220004f / atat->scale;
+    atat->clipLength = 1.0f / strideSpeed;
+    sndAddEmitter(0, atat, atat->vel, 24.0f, 0.8f, 0, 0x5F, 0x7F, 0x7F);
+    atat->fallStep = 0;
+    Ai_SaveState(F5_PTR_GET(atat->ai, void), F5_PTR_GET(atat->l3dParam, void));
+    atat->clipLength = 1.0f / (atat->clipLength * atat->stride);
+    animObj = asys_Create(F5_PTR_GET(F5_PTR_GET(atat->inst, ModelInstChild)->child, void), F5_PTR_GET(atat->animData[atat->clip], void));
+    atat->animObj = animObj;
+    atat->animHandle = asys_EnableTrack(animObj, 0);
+    rate = atat->clipLength;
+    asys_SetLength(atat->animObj, rate);
+    if (atat->clip == 0) {
+        rate = atat->clipLength;
+        nextPhase = atat->soundPhase + (10.0f / rate);
+        atat->soundPhase = nextPhase;
         if (nextPhase > 1.0f) {
-            atat->fE7 = 0;
-            atat->fF0 = atat->f80;
-            atat->fF4 = g_atat_walk_sfx_times[0];
+            atat->soundIndex = 0;
+            atat->soundPhase = atat->phase;
+            atat->nextSound = g_atat_walk_sfx_times[0];
         }
     }
-    atat->f90 = 0;
+    atat->nextClip = 0;
 }
 
 static const char s_ro_sb[] = "sb";
@@ -821,7 +821,7 @@ void Atat_StompNearby(AtatStompVars *atat) {
             diff.z = pos->z - mat.pos.z;
             r = (atat->scale / 0.042175f) * 0.3239f;
             if (diff.x * diff.x + diff.z * diff.z <= r * r) {
-                msg.f18 = 9;
+                msg.kind = 9;
                 actor_send_msg(id, 9, &msg);
             }
         }
@@ -920,38 +920,38 @@ void Atpt_SpawnEffects(Vec3f *pos) {
     f32 s = 1.5f;
     f32 s2 = 2.25f;
 
-    fx.f0 = 5.0f;
+    fx.radius = 5.0f;
     fx.pos = *pos;
-    fx.f10 = 0.0f;
-    fx.f14 = -2.0f;
-    fx.f18 = 0.0f;
-    fx.f1C = 0.0f;
-    fx.f20 = 0.0f;
-    fx.f24 = 0.0f;
-    fx.f28 = 1.0f;
-    fx.f2C = 1.0f;
-    fx.f30 = 0.0f;
-    fx.f34 = 0.0f;
-    fx.f38 = 0.1f;
-    fx.f3C = 0;
-    fx.f3E = 0;
-    fx.f40 = 16.0f;
-    fx.f44 = 0.0f;
-    fx.f48 = 0.0f;
-    fx.f4C = s;
-    fx.f50 = 0.0f;
-    fx.f54 = 0.8f;
-    fx.f58 = 1.0f;
-    fx.f5C = 0.0f;
-    F5_PTR_SET(fx.f64, void, F5_PTR_GET(g_ParticleSprites, u8) + 0x1C);
-    fx.f6C = 1;
-    F5_PTR_SET(fx.f68, void, (World_GetSurfaceType(pos->x, pos->z, g_HeightCache) == 0) ? g_dust_ramp_primary : g_dust_ramp_secondary);
-    fx.f6D = 0x10;
-    fx.f70 = (u32)(s * 256.0f);
-    fx.f72 = (u32)(s2 * 256.0f);
-    fx.f74 = 8;
-    fx.f78 = 0x09000000U;
-    fx.f7C = 1;
+    fx.velX = 0.0f;
+    fx.velY = -2.0f;
+    fx.velZ = 0.0f;
+    fx.speedVar = 0.0f;
+    fx.dirX = 0.0f;
+    fx.dirY = 0.0f;
+    fx.dirZ = 1.0f;
+    fx.sideX = 1.0f;
+    fx.sideY = 0.0f;
+    fx.sideZ = 0.0f;
+    fx.spawnRadius = 0.1f;
+    fx.spreadDir = 0;
+    fx.spreadSide = 0;
+    fx.rate = 16.0f;
+    fx.rateVar = 0.0f;
+    fx.rateDecay = 0.0f;
+    fx.life = s;
+    fx.lifeVar = 0.0f;
+    fx.drag = 0.8f;
+    fx.gravityScale = 1.0f;
+    fx.bounceScale = 0.0f;
+    F5_PTR_SET(fx.frames, void, F5_PTR_GET(g_ParticleSprites, u8) + 0x1C);
+    fx.numFrames = 1;
+    F5_PTR_SET(fx.colors, void, (World_GetSurfaceType(pos->x, pos->z, g_HeightCache) == 0) ? g_dust_ramp_primary : g_dust_ramp_secondary);
+    fx.numColors = 0x10;
+    fx.sizeStart = (u32)(s * 256.0f);
+    fx.sizeEnd = (u32)(s2 * 256.0f);
+    fx.maxParticles = 8;
+    fx.meshFlags = 0x09000000U;
+    fx.flags = 1;
     particle_emitter_create(&fx);
 }
 

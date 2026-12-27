@@ -21,37 +21,37 @@ enum ConvoyState {
 
 typedef struct {
     u8 pad0[0x6C];
-    u8 f6C[0x24];
-    f32 f90;
+    u8 healthBlock[0x24];
+    f32 moveSpeed;
     u8 pad94[0xA8 - 0x94];
-    s32 fA8;
+    s32 side;
     u8 padAC[0xB8 - 0xAC];
-    f32 fB8;
-    f32 fBC;
-    f32 fC0;
-    f32 fC4;
-    f32 fC8;
-    f32 fCC;
-    f32 fD0;
-    f32 fD4;
-    f32 fD8;
+    f32 cone;
+    f32 range;
+    f32 turnRate;
+    f32 playerCone;
+    f32 playerRange;
+    f32 gunPeriod;
+    f32 gunPause;
+    f32 gunShots;
+    f32 gunVariance;
 } Cfg;
 typedef struct {
     u8 pad0[0x34];
     F5_PTR_CELL(Cfg) cfg;
     F5_PTR_CELL(void) ai;
     u8 pad3C[0x64 - 0x3C];
-    s32 f64[2];
-    s32 f6C[2];
+    s32 yawRaw[2];
+    s32 pitchRaw[2];
     u8 pad74[0xCF - 0x74];
     u8 type;
     u8 padD0;
-    u8 fD1;
-    s16 fD2;
-    f32 fD4;
-    f32 fD8;
-    f32 fDC[2];
-    f32 fE4[2];
+    u8 state;
+    s16 resetFlags;
+    f32 turnRate;
+    f32 moveSpeed;
+    f32 recoilTimer[2];
+    f32 recoil[2];
 } EnemyData;
 typedef struct {
     u32 pad0;
@@ -66,11 +66,11 @@ typedef struct {
 } Mat3x4;
 typedef struct {
     u8 pad0[0xC];
-    f32 fC;
+    f32 projSpeed;
 } WepEntry;
 typedef struct {
     u8 pad0[0xDC];
-    f32 fDC[4];
+    f32 shotTurn[4];
 } AiCfg;
 typedef struct {
     u8 pad0[0x24];
@@ -181,7 +181,7 @@ typedef struct {
     F5_PTR_CELL(NodeAnimInfo) yaw_info[2];
     F5_PTR_CELL(NodeAnimInfo) pitch_info[2];
     u8 pad5C[4];
-    f32 f60;
+    f32 scale;
     f32 yaw[2];
     f32 pitch[2];
     u8 pad74[0xCF - 0x74];
@@ -458,33 +458,33 @@ void Convoy_OnAiReset(GameObj *obj) {
     Cfg *dcfg;
     s32 i;
 
-    s->fD1 = 0;
+    s->state = 0;
     for (i = 0; i < 2; i++) {
-        s->f64[i] = 0;
-        s->f6C[i] = 0;
-        s->fDC[i] = 1.0f;
-        s->fE4[i] = 0.0f;
+        s->yawRaw[i] = 0;
+        s->pitchRaw[i] = 0;
+        s->recoilTimer[i] = 1.0f;
+        s->recoil[i] = 0.0f;
     }
 
-    s->fD2 = 0;
-    s->fD8 = F5_PTR_GET(s->cfg, Cfg)->f90;
-    Ai_InitHealth(F5_PTR_GET(s->ai, void), F5_PTR_GET(s->cfg, Cfg)->f6C, F5_PTR_GET(s->cfg, Cfg));
-    Ai_SetMode(F5_PTR_GET(s->ai, void), F5_PTR_GET(s->cfg, Cfg)->fA8);
+    s->resetFlags = 0;
+    s->moveSpeed = F5_PTR_GET(s->cfg, Cfg)->moveSpeed;
+    Ai_InitHealth(F5_PTR_GET(s->ai, void), F5_PTR_GET(s->cfg, Cfg)->healthBlock, F5_PTR_GET(s->cfg, Cfg));
+    Ai_SetMode(F5_PTR_GET(s->ai, void), F5_PTR_GET(s->cfg, Cfg)->side);
 
-    s->fD4 = *F5_PTR(f32, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(s->cfg, Cfg)) + 0xC0);
+    s->turnRate = *F5_PTR(f32, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(s->cfg, Cfg)) + 0xC0);
     dcfg = F5_PTR(Cfg, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(s->cfg, Cfg)));
-    ai_target_cone_init(F5_PTR_GET(s->ai, void), dcfg->fB8, dcfg->fBC, dcfg->fC4, dcfg->fC8);
+    ai_target_cone_init(F5_PTR_GET(s->ai, void), dcfg->cone, dcfg->range, dcfg->playerCone, dcfg->playerRange);
 
     switch (s->type) {
         case CONVOY_REBEL_TRANSPORT:
-            ai_set_weapon_slot(F5_PTR_GET(s->ai, void), cfg->fCC, cfg->fD0, cfg->fD4, cfg->fD8, Convoy_AimGun_A, 0, g_ConvoyGuns[s->type].fC, 15.0f, 0.0f);
+            ai_set_weapon_slot(F5_PTR_GET(s->ai, void), cfg->gunPeriod, cfg->gunPause, cfg->gunShots, cfg->gunVariance, Convoy_AimGun_A, 0, g_ConvoyGuns[s->type].projSpeed, 15.0f, 0.0f);
             break;
         case CONVOY_CARGO:
-            ai_set_weapon_slot(F5_PTR_GET(s->ai, void), cfg->fCC, cfg->fD0, cfg->fD4, cfg->fD8, Convoy_AimGun_B, 0, g_ConvoyGuns[s->type].fC, 15.0f, 0.0f);
+            ai_set_weapon_slot(F5_PTR_GET(s->ai, void), cfg->gunPeriod, cfg->gunPause, cfg->gunShots, cfg->gunVariance, Convoy_AimGun_B, 0, g_ConvoyGuns[s->type].projSpeed, 15.0f, 0.0f);
             break;
         case CONVOY_REBEL_COMBAT:
-            ai_set_weapon_slot(F5_PTR_GET(s->ai, void), cfg->fCC, cfg->fD0, cfg->fD4, cfg->fD8, Convoy_AimGun_D, 0, g_ConvoyGuns[s->type].fC, 15.0f, 0.0f);
-            ai_set_weapon_slot(F5_PTR_GET(s->ai, void), cfg->fCC, cfg->fD0, cfg->fD4, cfg->fD8, Convoy_AimGun_C, 1, g_convoy_gun_c_range, 15.0f, 0.0f);
+            ai_set_weapon_slot(F5_PTR_GET(s->ai, void), cfg->gunPeriod, cfg->gunPause, cfg->gunShots, cfg->gunVariance, Convoy_AimGun_D, 0, g_ConvoyGuns[s->type].projSpeed, 15.0f, 0.0f);
+            ai_set_weapon_slot(F5_PTR_GET(s->ai, void), cfg->gunPeriod, cfg->gunPause, cfg->gunShots, cfg->gunVariance, Convoy_AimGun_C, 1, g_convoy_gun_c_range, 15.0f, 0.0f);
             break;
     }
 }
@@ -498,11 +498,11 @@ s32 Convoy_AimGun_A(AiWrap *wrap) {
     hob_inst_get_hardpoint(F5_PTR_GET(obj->model, void), "a", 0, &mat, 0, 0);
     val = *F5_PTR(f32, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(obj->cfg, AiCfg)) + 0xDC);
     if (val != 0.0f) {
-        ai_turn_toward_lead_target(F5_PTR_GET(obj->ai, void), &mat, g_ConvoyGuns[obj->kind].fC, val);
+        ai_turn_toward_lead_target(F5_PTR_GET(obj->ai, void), &mat, g_ConvoyGuns[obj->kind].projSpeed, val);
     }
     if (ai_check_line_of_fire(F5_PTR_GET(obj->ai, void), &mat, NULL, &spd) == 1) {
         obj->flash0 = 0.0f;
-        ai_fire_projectile(F5_PTR_GET(obj->ai, void), 0, &mat, &g_ConvoyGuns[obj->kind], 1, g_ConvoyGuns[obj->kind].fC, spd);
+        ai_fire_projectile(F5_PTR_GET(obj->ai, void), 0, &mat, &g_ConvoyGuns[obj->kind], 1, g_ConvoyGuns[obj->kind].projSpeed, spd);
         sndAddEmitter(NULL, obj, obj->vel, 18.0f, 0.5f, 0, 0x47, 0x6E, 0x28);
     }
     return 0;
@@ -517,11 +517,11 @@ s32 Convoy_AimGun_B(AiWrap *wrap) {
     hob_inst_get_hardpoint(F5_PTR_GET(obj->model, void), "a", 0, &mat, 0, 0);
     val = *F5_PTR(f32, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(obj->cfg, AiCfg)) + 0xDC);
     if (val != 0.0f) {
-        ai_turn_toward_lead_target(F5_PTR_GET(obj->ai, void), &mat, g_ConvoyGuns[obj->kind].fC, val);
+        ai_turn_toward_lead_target(F5_PTR_GET(obj->ai, void), &mat, g_ConvoyGuns[obj->kind].projSpeed, val);
     }
     if (ai_check_line_of_fire(F5_PTR_GET(obj->ai, void), &mat, NULL, &spd) == 1) {
         obj->flash0 = 0.0f;
-        ai_fire_projectile(F5_PTR_GET(obj->ai, void), 2, &mat, &g_ConvoyGuns[obj->kind], 1, g_ConvoyGuns[obj->kind].fC, spd);
+        ai_fire_projectile(F5_PTR_GET(obj->ai, void), 2, &mat, &g_ConvoyGuns[obj->kind], 1, g_ConvoyGuns[obj->kind].projSpeed, spd);
         sndAddEmitter(NULL, obj, obj->vel, 18.0f, 0.4f, 0, 0x47, 0x6E, 0x28);
     }
     return 0;
@@ -539,13 +539,13 @@ s32 Convoy_AimGun_C(ConvoyDualGunObj *wrap) {
     hob_inst_get_hardpoint(F5_PTR_GET(obj->model, void), "a_b", 1, &mat1, &mat2, 1);
     val = *F5_PTR(f32, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(obj->cfg, void)) + 0xDC);
     if (val != 0.0f) {
-        ai_turn_toward_lead_target(F5_PTR_GET(obj->ai, void), &mat0, g_convoy_gun_c_params.fC, val);
-        ai_turn_toward_lead_target(F5_PTR_GET(obj->ai, void), &mat1, g_convoy_gun_c_params.fC, val);
+        ai_turn_toward_lead_target(F5_PTR_GET(obj->ai, void), &mat0, g_convoy_gun_c_params.projSpeed, val);
+        ai_turn_toward_lead_target(F5_PTR_GET(obj->ai, void), &mat1, g_convoy_gun_c_params.projSpeed, val);
     }
     if (ai_check_line_of_fire(F5_PTR_GET(obj->ai, void), &mat0, (void *)1, &spd) == 1) {
         obj->flash1 = 0.0f;
-        ai_fire_projectile(F5_PTR_GET(obj->ai, void), 0, &mat0, &g_convoy_gun_c_params, 1, g_convoy_gun_c_params.fC, spd);
-        ai_fire_projectile(F5_PTR_GET(obj->ai, void), 0, &mat1, &g_convoy_gun_c_params, 0, g_convoy_gun_c_params.fC, spd);
+        ai_fire_projectile(F5_PTR_GET(obj->ai, void), 0, &mat0, &g_convoy_gun_c_params, 1, g_convoy_gun_c_params.projSpeed, spd);
+        ai_fire_projectile(F5_PTR_GET(obj->ai, void), 0, &mat1, &g_convoy_gun_c_params, 0, g_convoy_gun_c_params.projSpeed, spd);
         sndAddEmitter(NULL, obj, obj->vel, 18.0f, 0.3f, 0, 0x1C, 0x78, 0x28);
     }
     return 0;
@@ -560,11 +560,11 @@ s32 Convoy_AimGun_D(AiWrap *wrap) {
     hob_inst_get_hardpoint(F5_PTR_GET(obj->model, void), "a", 0, &mat, 0, 0);
     val = *F5_PTR(f32, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(obj->cfg, AiCfg)) + 0xDC);
     if (val != 0.0f) {
-        ai_turn_toward_lead_target(F5_PTR_GET(obj->ai, void), &mat, g_ConvoyGuns[obj->kind].fC, val);
+        ai_turn_toward_lead_target(F5_PTR_GET(obj->ai, void), &mat, g_ConvoyGuns[obj->kind].projSpeed, val);
     }
     if (ai_check_line_of_fire(F5_PTR_GET(obj->ai, void), &mat, NULL, &spd) == 1) {
         obj->flash0 = 0.0f;
-        ai_fire_projectile(F5_PTR_GET(obj->ai, void), 0, &mat, &g_ConvoyGuns[obj->kind], 1, g_ConvoyGuns[obj->kind].fC, spd);
+        ai_fire_projectile(F5_PTR_GET(obj->ai, void), 0, &mat, &g_ConvoyGuns[obj->kind], 1, g_ConvoyGuns[obj->kind].projSpeed, spd);
         sndAddEmitter(NULL, obj, obj->vel, 19.0f, 0.5f, 0, 0x47, 0x78, 0x28);
     }
     return 0;
@@ -822,7 +822,7 @@ void Convoy_UpdateDrawFrames(ConvoyDrawVars *convoy, f32 dt) {
             }
         }
     }
-    pose_to_mtx34_scaled(F5_PTR_GET(convoy->model, ModelInst)->root, convoy, convoy->f60);
+    pose_to_mtx34_scaled(F5_PTR_GET(convoy->model, ModelInst)->root, convoy, convoy->scale);
 }
 
 static inline void Convoy_UpdateSpin(ConvoyVars *convoy, f32 dt) {

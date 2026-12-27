@@ -66,7 +66,7 @@ typedef struct {
     F5_PTR_CELL(ModelSkeleton) skeleton;
     F5_PTR_CELL(ModelLodList) lod[4];
     F5_PTR_CELL(void) nodeNames;
-    F5_PTR_CELL(ModelNamedObj) names2C;
+    F5_PTR_CELL(ModelNamedObj) namedObjs;
     F5_PTR_CELL(void) locators;
     f32 boundingRadius;
     u16 flags;
@@ -143,7 +143,7 @@ typedef struct { u8 pad0[8]; F5_PTR_CELL(void) polys; s32 numPolys; } CloneHalMe
 typedef struct {
     F5_PTR_CELL(void) prev;
     F5_PTR_CELL(void) next;
-    u32 f8;
+    u32 parent;
     u32 flags;
     u8 pad10[0x10];
     F5_PTR_CELL(CloneHalMesh) prims;
@@ -227,15 +227,15 @@ typedef struct {
 } LodTable;
 typedef struct {
     u8 pad0[0x10];
-    s32 f10;
+    s32 rootNode;
     F5_PTR_CELL(LodTable) baseLod;
     F5_PTR_CELL(LodTable) lods[4];
     u8 pad28[0x10];
-    u16 f38;
+    u16 flags;
     u16 pad3A;
-    u32 f3C;
-    u32 f40;
-    f32 f44;
+    u32 blinkFrame;
+    u32 pad40;
+    f32 sphereScale;
 } ScaledModelDef;
 typedef struct MeshNode {
     F5_PTR_CELL(struct MeshNode) next;
@@ -255,13 +255,13 @@ typedef struct {
     F5_PTR_CELL(f32) lodDists;
     u16 flags;
     u8 lod;
-    u8 fB;
+    u8 sphereSlot;
     ScaledPartNode parts[1];
 } ScaledModelInst;
 typedef struct {
     F5_PTR_CELL(ScaledPartNode) head;
     u8 pad4[0x24];
-    f32 f28;
+    f32 lodScale;
 } DrawList;
 typedef struct {
     f32 m[12];
@@ -417,8 +417,8 @@ typedef struct { s32 id; u8 name[8]; } ModelTagEntry;
 typedef struct { u8 pad[0x2C]; F5_PTR_CELL(ModelTagEntry) list; } TagModelDef;
 typedef struct { F5_PTR_CELL(TagModelDef) def; } TagModelInst;
 typedef struct {
-    u32 f0;
-    u32 f4;
+    u32 flags;
+    u32 layout;
     union {
         struct {
 #ifdef PC_PORT
@@ -435,7 +435,7 @@ typedef struct {
 } MatHalPoly;
 typedef struct MatHalMesh {
     F5_PTR_CELL(struct MatHalMesh) next;
-    u32 f4;
+    u32 pad4;
     F5_PTR_CELL(MatHalPoly) polys;
     s32 count;
 } MatHalMesh;
@@ -650,8 +650,8 @@ void hob_model_load(char *path, void *colorScale, u16 flags, u32 nodeFlags) {
         opkg->model[i].refCount = 0;
         opkg->model[i].blinkFrame = g_RenderFrameCount;
         F5_PTR_SET(opkg->model[i].nodeNames, void, (u8 *)F5_PTR_GET(opkg->model[i].nodeNames, void) + F5_PTR_ADDR(base));
-        names = (ModelNamedObj *)((u8 *)F5_PTR_GET(opkg->model[i].names2C, ModelNamedObj) + F5_PTR_ADDR(base));
-        F5_PTR_SET(opkg->model[i].names2C, ModelNamedObj, names);
+        names = (ModelNamedObj *)((u8 *)F5_PTR_GET(opkg->model[i].namedObjs, ModelNamedObj) + F5_PTR_ADDR(base));
+        F5_PTR_SET(opkg->model[i].namedObjs, ModelNamedObj, names);
         {
             ModelNamedObj *n = names;
             while (F5_PTR_GET(n->fn, void) != NULL) {
@@ -1265,12 +1265,12 @@ s32 hob_inst_submit_scaled_visible(DrawList *drawList, ScaledModelInst *inst, vo
     f32 dist;
     ScaledModelDef *def = F5_PTR_GET(inst->def, ScaledModelDef);
 
-    if (inst->fB != 0 && !(inst->flags & 0x20)) {
-        g_hob_slot_free_stack[++g_hob_slot_free_top] = inst->fB;
-        inst->fB = 0;
+    if (inst->sphereSlot != 0 && !(inst->flags & 0x20)) {
+        g_hob_slot_free_stack[++g_hob_slot_free_top] = inst->sphereSlot;
+        inst->sphereSlot = 0;
     }
 
-    if (frustum_sphere_test(drawList, NULL, pose, def->f44 * (baseScale + distScale), &dist)) {
+    if (frustum_sphere_test(drawList, NULL, pose, def->sphereScale * (baseScale + distScale), &dist)) {
         if (F5_PTR_GET(def->lods[1], LodTable) != NULL) {
             f32 *dists = F5_PTR_GET(inst->lodDists, f32);
             s32 lod = 0;
@@ -1335,17 +1335,17 @@ s32 hob_inst_submit_scaled_visible(DrawList *drawList, ScaledModelInst *inst, vo
             }
         }
 
-        if ((inst->flags & 8) && inst->lod == 0 && def->f3C <= g_RenderFrameCount) {
-            def->f3C = g_RenderFrameCount + 1;
-            def->f38 ^= 0x10;
-            if (def->f38 & 0x10) {
-                hob_node_tree_set_flags(F5_PTR(void, def->f10), 0x120, 0x100000);
+        if ((inst->flags & 8) && inst->lod == 0 && def->blinkFrame <= g_RenderFrameCount) {
+            def->blinkFrame = g_RenderFrameCount + 1;
+            def->flags ^= 0x10;
+            if (def->flags & 0x10) {
+                hob_node_tree_set_flags(F5_PTR(void, def->rootNode), 0x120, 0x100000);
             } else {
-                hob_node_tree_set_flags(F5_PTR(void, def->f10), 0xA0, 0x100000);
+                hob_node_tree_set_flags(F5_PTR(void, def->rootNode), 0xA0, 0x100000);
             }
         }
 
-        dist /= drawList->f28;
+        dist /= drawList->lodScale;
         if (dist > 1.0f) {
             dist = distScale;
         } else {
@@ -1837,7 +1837,7 @@ void hob_mesh_replace_material(MatHalObj *obj, u16 oldMat, u32 newMat) {
                 p->matWord.word = p->matWord.parts.rest | (newMat << 16);
             }
             n--;
-            p = (MatHalPoly *)((u8 *)p + ((p->f4 & 0x3F000000U) >> 22));
+            p = (MatHalPoly *)((u8 *)p + ((p->layout & 0x3F000000U) >> 22));
         }
         m = F5_PTR_GET(m->next, MatHalMesh);
     }

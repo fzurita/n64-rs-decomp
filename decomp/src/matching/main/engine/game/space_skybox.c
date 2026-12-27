@@ -10,15 +10,15 @@ typedef struct {
     F5_PTR_CELL(char) name;
     s16 w;
     s16 h;
-    u8 f2C;
-    u8 f2D;
+    u8 mipCount;
+    u8 alphaPlaneShift;
     u16 flags;
     u8 pad30[4];
-    s16 matF0;
-    f32 matF4;
-    f32 matF8;
-    s32 matFC;
-    s8 matF10;
+    s16 matFlags;
+    f32 matScaleU;
+    f32 matScaleV;
+    s32 matBlendParam;
+    s8 matAlphaMode;
     u8 pad45[3];
     char nameBuf[16];
     u8 pixels[0x1000];
@@ -78,7 +78,7 @@ typedef struct {
         ColorRGBA colors[25];
         struct {
             u8 pad54[3];
-            u8 baked03;
+            u8 bakedAlpha;
         } b;
     } c;
 } CachedTile;
@@ -263,22 +263,22 @@ void TileTexCache_Init(u32 reserveBytes) {
         buf->palData[i * 3 + 0] = buf->palData[i * 3 + 1] = buf->palData[i * 3 + 2] = i * 16;
     }
 
-    buf->matF0 = 1;
-    buf->matF10 = 1;
-    buf->f2C = 1;
+    buf->matFlags = 1;
+    buf->matAlphaMode = 1;
+    buf->mipCount = 1;
     F5_PTR_SET(buf->mips[0], u8, buf->pixels);
     buf->h = 64;
     buf->w = 64;
     buf->flags = 16;
     F5_PTR_SET(buf->pal, u8, buf->palData);
-    buf->matFC = 0;
+    buf->matBlendParam = 0;
     F5_PTR_SET(buf->name, char, buf->nameBuf);
-    buf->matF4 = 0.2f;
-    buf->matF8 = 1.0f;
+    buf->matScaleU = 0.2f;
+    buf->matScaleV = 1.0f;
 
     for (i = 5; i < g_TileTexCacheCount; i++) {
         sprintf(buf->nameBuf, "ltex_cache_%d", i);
-        F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[i].material = hal_MaterialCreateAuto(&buf->matF0, buf, 0);
+        F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[i].material = hal_MaterialCreateAuto(&buf->matFlags, buf, 0);
         F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[i].texId = hal_TexGetPalette(F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[i].material);
         F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[i].codeIdx = 0xFFFF;
     }
@@ -351,12 +351,12 @@ void *TileCache_Get(s32 tileX, s32 tileZ, s32 returnCached) {
         if (tile->mapNode != 0xFFFF) {
             if (tile->flags & 0x20) {
                 if (tile->prevCopy != 0xFFFF) {
-                    u16 f4 = tile->prevCopy;
-                    F5_PTR_GET(cached_tiles_pool, CachedTile)[f4].nextCopy = tile->nextCopy;
+                    u16 prevCopyIdx = tile->prevCopy;
+                    F5_PTR_GET(cached_tiles_pool, CachedTile)[prevCopyIdx].nextCopy = tile->nextCopy;
                 }
                 if (tile->nextCopy != 0xFFFF) {
-                    u16 f6 = tile->nextCopy;
-                    F5_PTR_GET(cached_tiles_pool, CachedTile)[f6].prevCopy = tile->prevCopy;
+                    u16 nextCopyIdx = tile->nextCopy;
+                    F5_PTR_GET(cached_tiles_pool, CachedTile)[nextCopyIdx].prevCopy = tile->prevCopy;
                 }
                 for (head = 0; head < 5; head++) {
                     tile->norm[head] = 0;
@@ -563,7 +563,7 @@ void TileCache_Touch(CachedTile *t, f32 use) {
         t->morph[1] = 0;
         t->morph[0] = 0;
         F5_PTR_SET(t->heights, s8, rec->h);
-        t->c.b.baked03 = 1;
+        t->c.b.bakedAlpha = 1;
         t->material = 0;
         t->anim = rec->anim;
     }

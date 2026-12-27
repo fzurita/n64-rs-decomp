@@ -7,37 +7,37 @@ typedef struct DmaReq {
     F5_PTR_CELL(void) dst;
 } DmaReq;
 typedef struct {
-    u16 f00;
+    u16 modeFlags;
     s16 w;
     s16 h;
     s16 bpp;
-    u8 f08;
+    u8 swapMode;
     u8 triple_buf;
 } Cfg0;
 typedef struct {
-    u32 f00;
-    u32 f04;
-    u32 f08;
-    u32 f0C;
-    u16 f10;
-    u16 f12;
-    u16 f14;
-    u16 f16;
+    u32 xformStreamBlocks;
+    u32 dlArenaSize;
+    u32 fifoSize;
+    u32 mtxBufSize;
+    u16 maxMat;
+    u16 maxTex;
+    u16 padTop;
+    u16 padBottom;
     u32 flags;
 } Cfg1;
 typedef struct {
-    u32 f00;
-    u8 f04;
-    u8 f05;
-    u8 f06;
-    u8 f07;
-    u16 f08;
-    u16 f0A;
-    u32 f0C;
+    u32 freq;
+    u8 voiceNum;
+    u8 maxMusic;
+    u8 maxSFX;
+    u8 pad07;
+    u16 flags;
+    u16 pad0A;
+    u32 hwArg;
 } Cfg2;
 typedef void (*BootEntryFn)(s32 *);
 typedef struct BootCfg {
-    s32 f0;
+    s32 useDefaultMode;
     F5_FPTR_CELL(BootEntryFn) entry;
     s32 timer_cb;
     s32 timer_ms;
@@ -48,10 +48,10 @@ typedef struct BootCfg {
 } BootCfg;
 typedef struct {
     u32 fb[4];
-    u32 f10;
-    u32 f14;
-    u32 f18[2];
-    u32 f20;
+    u32 dlArenaBase;
+    u32 fifoBase;
+    u32 ringPtrs[2];
+    u32 mtxBufBase;
 } HalMem;
 
 extern u8 EntryPoint[];
@@ -151,9 +151,9 @@ void mode_starter_task_entry_sndinit_dispatch(s32 *fontCtxPtr) {
         timer_thread_start(F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->timer_cb, F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->timer_ms);
     }
     g_boot_snd_initialized = 0;
-    if (F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg2.f04 != 0) {
+    if (F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg2.voiceNum != 0) {
         hwSetHooks(&hw_hooks_fn_table);
-        if (sndInit(F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg2.f00, F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg2.f04, F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg2.f05, F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg2.f06, F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg2.f08, F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg2.f0C) == 0) {
+        if (sndInit(F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg2.freq, F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg2.voiceNum, F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg2.maxMusic, F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg2.maxSFX, F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg2.flags, F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg2.hwArg) == 0) {
             g_boot_snd_initialized = 1;
         }
     }
@@ -184,10 +184,10 @@ u8 fb_mode_cursor_reserve(u32 *out_hi, u32 *out_lo, s16 w, s16 h, s16 bpp, u8 ha
     }
     zb_sz = (zb_sz + 0x3F) & ~0x3F;
     fb_sz = (fb_sz + 0x3F) & ~0x3F;
-    s0_sz = F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg1.f00 << 6;
-    s1_sz = (F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg1.f04 + 0xF) & ~0xF;
-    s2_sz = (F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg1.f08 + 0xF) & ~0xF;
-    s3_sz = (F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg1.f0C + 0xF) & ~0xF;
+    s0_sz = F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg1.xformStreamBlocks << 6;
+    s1_sz = (F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg1.dlArenaSize + 0xF) & ~0xF;
+    s2_sz = (F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg1.fifoSize + 0xF) & ~0xF;
+    s3_sz = (F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg1.mtxBufSize + 0xF) & ~0xF;
 
     if (F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg1.flags & 0x2000) {
         top = 0x80400000;
@@ -273,8 +273,8 @@ void mode_starter_boot_thread_entry(void) {
     s16 w;
     s16 h;
     s16 bpp;
-    u16 f40;
-    u16 f42;
+    u16 padTop;
+    u16 padBottom;
     BootCfg *cfg;
     s32 a0;
     void *a1;
@@ -285,12 +285,12 @@ void mode_starter_boot_thread_entry(void) {
     osStartThread(&boot_threads_then_yield_thread_first);
     cfg = display_mode_latch_ff_screen_cfg_ptr_getter(0);
     F5_PTR_SET(mode_starter_fptr_pp, BootCfg, cfg);
-    if (cfg->f0 == 0) {
+    if (cfg->useDefaultMode == 0) {
         w = cfg->cfg0.w;
         h = cfg->cfg0.h;
         bpp = cfg->cfg0.bpp;
-        f40 = cfg->cfg1.f14;
-        f42 = cfg->cfg1.f16;
+        padTop = cfg->cfg1.padTop;
+        padBottom = cfg->cfg1.padBottom;
     }
     if (bpp == 0x18) {
         bpp = 0x20;
@@ -315,11 +315,11 @@ void mode_starter_boot_thread_entry(void) {
         while (1);
     }
     tv_boot_flag_latch_apply();
-    vi_mode_apply_with_coldtbl(w, h, f40, f42, bpp,
-                  &fb0_base_w, fb0_base_w.fb[3], fb0_base_w.f10, (F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg1.f04 + 0xF) & ~0xF,
-                  fb0_base_w.f18, fb0_base_w.f20, (F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg1.f0C + 0xF) & ~0xF,
-                  fb0_base_w.f14, (F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg1.f08 + 0xF) & ~0xF,
-                  F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg1.flags, F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg0.f08, F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg1.f10, F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg1.f12);
+    vi_mode_apply_with_coldtbl(w, h, padTop, padBottom, bpp,
+                  &fb0_base_w, fb0_base_w.fb[3], fb0_base_w.dlArenaBase, (F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg1.dlArenaSize + 0xF) & ~0xF,
+                  fb0_base_w.ringPtrs, fb0_base_w.mtxBufBase, (F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg1.mtxBufSize + 0xF) & ~0xF,
+                  fb0_base_w.fifoBase, (F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg1.fifoSize + 0xF) & ~0xF,
+                  F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg1.flags, F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg0.swapMode, F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg1.maxMat, F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg1.maxTex);
     if (F5_FPTR_GET(F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->entry, BootEntryFn) != NULL) {
         engine_task_start(engine_task_alloc(8, 0x2000, 0xA, mode_starter_task_entry_sndinit_dispatch));
     }
@@ -331,15 +331,15 @@ s32 level_load_core_dispatch(Cfg0 *videoCfg, Cfg1 *gfxCfg, Cfg2 *audioCfg) {
     s16 bpp;
     s16 w;
     s16 h;
-    u16 f14;
-    u16 f16;
+    u16 padTop;
+    u16 padBottom;
 
     sndQuitEx();
     bpp = videoCfg->bpp;
     w = videoCfg->w;
     h = videoCfg->h;
-    f14 = gfxCfg->f14;
-    f16 = gfxCfg->f16;
+    padTop = gfxCfg->padTop;
+    padBottom = gfxCfg->padBottom;
     if (bpp == 0x18) {
         bpp = 0x20;
     }
@@ -348,18 +348,18 @@ s32 level_load_core_dispatch(Cfg0 *videoCfg, Cfg1 *gfxCfg, Cfg2 *audioCfg) {
     } else {
         heap_region_reinit_and_reserve_descs(0, NULL, F5_PTR(void, F5_PTR_ADDR(g_main_bss_start) + F5_PTR_ADDR(g_main_bss_size)), F5_PTR(void, heapEnd));
     }
-    if (vi_mode_reinit_with_coldtbl(w, h, f14, f16, bpp, &fb0_base_w, fb0_base_w.fb[3], fb0_base_w.f10,
-            (gfxCfg->f04 + 0xF) & ~0xF, fb0_base_w.f18, fb0_base_w.f20,
-            (gfxCfg->f0C + 0xF) & ~0xF, fb0_base_w.f14, (gfxCfg->f08 + 0xF) & ~0xF,
-            gfxCfg->flags, videoCfg->f08, gfxCfg->f10, gfxCfg->f12)) {
+    if (vi_mode_reinit_with_coldtbl(w, h, padTop, padBottom, bpp, &fb0_base_w, fb0_base_w.fb[3], fb0_base_w.dlArenaBase,
+            (gfxCfg->dlArenaSize + 0xF) & ~0xF, fb0_base_w.ringPtrs, fb0_base_w.mtxBufBase,
+            (gfxCfg->mtxBufSize + 0xF) & ~0xF, fb0_base_w.fifoBase, (gfxCfg->fifoSize + 0xF) & ~0xF,
+            gfxCfg->flags, videoCfg->swapMode, gfxCfg->maxMat, gfxCfg->maxTex)) {
         if (g_boot_snd_initialized == 0) {
         return_ok:
             return 1;
         }
-        if (audioCfg->f04 == 0) {
+        if (audioCfg->voiceNum == 0) {
             goto return_ok;
         }
-        if (snd_init_ai_freq_variant(audioCfg->f00, audioCfg->f04, audioCfg->f05, audioCfg->f06, audioCfg->f08, audioCfg->f0C) == 0) {
+        if (snd_init_ai_freq_variant(audioCfg->freq, audioCfg->voiceNum, audioCfg->maxMusic, audioCfg->maxSFX, audioCfg->flags, audioCfg->hwArg) == 0) {
             F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg0 = *videoCfg;
             F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg1 = *gfxCfg;
             F5_PTR_GET(mode_starter_fptr_pp, BootCfg)->cfg2 = *audioCfg;

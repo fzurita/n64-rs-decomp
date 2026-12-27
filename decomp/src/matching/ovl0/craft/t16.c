@@ -71,17 +71,17 @@ typedef struct {
 } CtrlVars;
 typedef struct {
     u16 buttons;
-    u8 f2;
-    u8 f3;
-    u16 f4;
+    u8 stickX;
+    u8 stickY;
+    u16 status;
 } PadState;
 typedef struct {
     f32 m[12];
 } Mat3x4;
 typedef struct {
-    s16 f0;
+    s16 kind;
     u8 pad2[0x16];
-    f32 f18;
+    f32 value;
     u8 pad1C[0x04];
 } Msg58;
 typedef struct {
@@ -324,8 +324,8 @@ static __inline__ void fire_gun(s32 *craftIdxPtr, s32 gun) {
 
     hob_inst_get_hardpoint(F5_PTR_GET(c->inst, void), "a_b", gun & 1, &mat, 0, 0);
     id = weapon_fire_projectile(0, c->obj_id, &mat, &g_t16_laser_params, 1, 12.5f, c->damage_scale);
-    msg.f0 = 1;
-    msg.f18 = 0.7f;
+    msg.kind = 1;
+    msg.value = 0.7f;
     actor_send_msg(id, 10, &msg);
     sndAddEmitter(NULL, &mat, c->vel, 20.0f, 0.2f, 0, 0x30, 0x64, 0x32);
 }
@@ -450,8 +450,8 @@ void T16_FireLasers(s32 *craftIdxPtr, s32 gunIdx) {
 
     hob_inst_get_hardpoint(F5_PTR(void, c->model), "a_b", gunIdx & 1, &mat, 0, 0);
     id = weapon_fire_projectile(0, c->objId, &mat, &g_t16_laser_params, 1, 12.5f, c->damageScale);
-    msg.f0 = 1;
-    msg.f18 = 0.7f;
+    msg.kind = 1;
+    msg.value = 0.7f;
     actor_send_msg(id, 10, &msg);
     sndAddEmitter(NULL, &mat, c->vel, 20.0f, 0.2f, 0, 0x30, 0x64, 0x32);
 }

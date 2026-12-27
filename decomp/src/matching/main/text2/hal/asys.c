@@ -347,8 +347,8 @@ void asys_Apply(u32 handle) {
                     HalMatrix *out = F5_PTR_IDX_LOAD(F5_PTR_GET(g_asysSlots[handle - 1].targets, F5Ptr32), n, HalMatrix);
                     s32 k0 = ns->key;
                     s32 k1 = (k0 == (s32)node->numKeys - 1) ? k0 : k0 + 1;
-                    f32 f1 = ns->frac;
-                    f32 f0 = 1.0f - f1;
+                    f32 frac = ns->frac;
+                    f32 invFrac = 1.0f - frac;
                     f32 posX, posY, posZ;
                     f32 sclX, sclY, sclZ;
                     f32 offX, offY, offZ;
@@ -356,9 +356,9 @@ void asys_Apply(u32 handle) {
                     HalQuat qr, qa, qb;
 
                     if (node->keyFlags & 1) {
-                        posX = (f0 * (f32)F5_PTR_GET(node->positions, s16)[k0 * 3 + 0] + f1 * (f32)F5_PTR_GET(node->positions, s16)[k1 * 3 + 0]) * (1.0f / 256.0f);
-                        posY = (f0 * (f32)F5_PTR_GET(node->positions, s16)[k0 * 3 + 1] + f1 * (f32)F5_PTR_GET(node->positions, s16)[k1 * 3 + 1]) * (1.0f / 256.0f);
-                        posZ = (f0 * (f32)F5_PTR_GET(node->positions, s16)[k0 * 3 + 2] + f1 * (f32)F5_PTR_GET(node->positions, s16)[k1 * 3 + 2]) * (1.0f / 256.0f);
+                        posX = (invFrac * (f32)F5_PTR_GET(node->positions, s16)[k0 * 3 + 0] + frac * (f32)F5_PTR_GET(node->positions, s16)[k1 * 3 + 0]) * (1.0f / 256.0f);
+                        posY = (invFrac * (f32)F5_PTR_GET(node->positions, s16)[k0 * 3 + 1] + frac * (f32)F5_PTR_GET(node->positions, s16)[k1 * 3 + 1]) * (1.0f / 256.0f);
+                        posZ = (invFrac * (f32)F5_PTR_GET(node->positions, s16)[k0 * 3 + 2] + frac * (f32)F5_PTR_GET(node->positions, s16)[k1 * 3 + 2]) * (1.0f / 256.0f);
                     } else {
                         posX = (f32)F5_PTR_GET(node->positions, s16)[0] * (1.0f / 256.0f);
                         posY = (f32)F5_PTR_GET(node->positions, s16)[1] * (1.0f / 256.0f);
@@ -366,9 +366,9 @@ void asys_Apply(u32 handle) {
                     }
 
                     if (node->keyFlags & 2) {
-                        sclX = (f0 * (f32)F5_PTR_GET(node->scales, s16)[k0 * 3 + 0] + f1 * (f32)F5_PTR_GET(node->scales, s16)[k1 * 3 + 0]) * (1.0f / 4096.0f);
-                        sclY = (f0 * (f32)F5_PTR_GET(node->scales, s16)[k0 * 3 + 1] + f1 * (f32)F5_PTR_GET(node->scales, s16)[k1 * 3 + 1]) * (1.0f / 4096.0f);
-                        sclZ = (f0 * (f32)F5_PTR_GET(node->scales, s16)[k0 * 3 + 2] + f1 * (f32)F5_PTR_GET(node->scales, s16)[k1 * 3 + 2]) * (1.0f / 4096.0f);
+                        sclX = (invFrac * (f32)F5_PTR_GET(node->scales, s16)[k0 * 3 + 0] + frac * (f32)F5_PTR_GET(node->scales, s16)[k1 * 3 + 0]) * (1.0f / 4096.0f);
+                        sclY = (invFrac * (f32)F5_PTR_GET(node->scales, s16)[k0 * 3 + 1] + frac * (f32)F5_PTR_GET(node->scales, s16)[k1 * 3 + 1]) * (1.0f / 4096.0f);
+                        sclZ = (invFrac * (f32)F5_PTR_GET(node->scales, s16)[k0 * 3 + 2] + frac * (f32)F5_PTR_GET(node->scales, s16)[k1 * 3 + 2]) * (1.0f / 4096.0f);
                     } else {
                         sclX = (f32)F5_PTR_GET(node->scales, s16)[0] * (1.0f / 4096.0f);
                         sclY = (f32)F5_PTR_GET(node->scales, s16)[1] * (1.0f / 4096.0f);
@@ -384,7 +384,7 @@ void asys_Apply(u32 handle) {
                         qb.y = (f32)F5_PTR_GET(node->rotations, s16)[k1 * 4 + 1] * (1.0f / 4096.0f);
                         qb.z = (f32)F5_PTR_GET(node->rotations, s16)[k1 * 4 + 2] * (1.0f / 4096.0f);
                         qb.w = (f32)F5_PTR_GET(node->rotations, s16)[k1 * 4 + 3] * (1.0f / 4096.0f);
-                        hal_QuatSlerp(&qa, &qb, f1, &qr);
+                        hal_QuatSlerp(&qa, &qb, frac, &qr);
                         hal_QuatToMtx(&qr, &rot);
                     } else {
                         qa.x = (f32)F5_PTR_GET(node->rotations, s16)[0] * (1.0f / 4096.0f);
@@ -395,9 +395,9 @@ void asys_Apply(u32 handle) {
                     }
 
                     if (node->keyFlags & 8) {
-                        offX = (f0 * (f32)F5_PTR_GET(node->offsets, s16)[k0 * 3 + 0] + f1 * (f32)F5_PTR_GET(node->offsets, s16)[k1 * 3 + 0]) * (1.0f / 256.0f);
-                        offY = (f0 * (f32)F5_PTR_GET(node->offsets, s16)[k0 * 3 + 1] + f1 * (f32)F5_PTR_GET(node->offsets, s16)[k1 * 3 + 1]) * (1.0f / 256.0f);
-                        offZ = (f0 * (f32)F5_PTR_GET(node->offsets, s16)[k0 * 3 + 2] + f1 * (f32)F5_PTR_GET(node->offsets, s16)[k1 * 3 + 2]) * (1.0f / 256.0f);
+                        offX = (invFrac * (f32)F5_PTR_GET(node->offsets, s16)[k0 * 3 + 0] + frac * (f32)F5_PTR_GET(node->offsets, s16)[k1 * 3 + 0]) * (1.0f / 256.0f);
+                        offY = (invFrac * (f32)F5_PTR_GET(node->offsets, s16)[k0 * 3 + 1] + frac * (f32)F5_PTR_GET(node->offsets, s16)[k1 * 3 + 1]) * (1.0f / 256.0f);
+                        offZ = (invFrac * (f32)F5_PTR_GET(node->offsets, s16)[k0 * 3 + 2] + frac * (f32)F5_PTR_GET(node->offsets, s16)[k1 * 3 + 2]) * (1.0f / 256.0f);
                     } else {
                         offX = (f32)F5_PTR_GET(node->offsets, s16)[0] * (1.0f / 256.0f);
                         offY = (f32)F5_PTR_GET(node->offsets, s16)[1] * (1.0f / 256.0f);

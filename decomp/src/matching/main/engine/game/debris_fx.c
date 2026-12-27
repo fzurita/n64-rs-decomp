@@ -74,7 +74,7 @@ typedef struct {
     f32 scale;
 } SfxDebrisParams;
 typedef struct {
-    u32 f00;
+    u32 handler;
     F5_PTR_CELL(SfxDebris) data;
     F5_PTR_CELL(Frame) frame;
     u8 pad0C[0x0A];

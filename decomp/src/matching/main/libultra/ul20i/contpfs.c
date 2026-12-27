@@ -41,12 +41,7 @@ s32 __osIdCheckSum(u16* ptr, u16* csum, u16* icsum) {
     *csum = *icsum = 0;
 
     for (j = 0; j < ((sizeof(__OSPackId) - sizeof(u32)) / sizeof(u8)); j += 2) {
-#ifdef PC_PORT
-        /* Avoid LP64 pointer truncation when ptr points to a 64-bit host stack buffer. */
         data = *(u16*)((u8*)ptr + j);
-#else
-        data = *(u16*)((u32)ptr + j);
-#endif
         *csum += data;
         *icsum += ~data;
     }

@@ -8,14 +8,14 @@ typedef struct {
 } Vec3f;
 typedef struct {
     u8 pad0[0x2C];
-    f32 f2C;
-    f32 f30;
+    f32 downX;
+    f32 dirX;
     u8 pad34[4];
-    f32 f38;
-    f32 f3C;
+    f32 downY;
+    f32 dirY;
     u8 pad40[4];
-    f32 f44;
-    f32 f48;
+    f32 downZ;
+    f32 dirZ;
     Vec3f pos;
 } ListenerCam;
 
@@ -75,12 +75,12 @@ void sound_listener_init(void) {
     g_listener_pos.x = F5_PTR_GET(g_ViewCamera, ListenerCam)->pos.x;
     g_listener_pos.y = F5_PTR_GET(g_ViewCamera, ListenerCam)->pos.y;
     g_listener_pos.z = F5_PTR_GET(g_ViewCamera, ListenerCam)->pos.z;
-    g_listener_dir.x = F5_PTR_GET(g_ViewCamera, ListenerCam)->f30;
-    g_listener_dir.y = F5_PTR_GET(g_ViewCamera, ListenerCam)->f3C;
-    g_listener_dir.z = F5_PTR_GET(g_ViewCamera, ListenerCam)->f48;
-    g_listener_up.x = -F5_PTR_GET(g_ViewCamera, ListenerCam)->f2C;
-    g_listener_up.y = -F5_PTR_GET(g_ViewCamera, ListenerCam)->f38;
-    g_listener_up.z = -F5_PTR_GET(g_ViewCamera, ListenerCam)->f44;
+    g_listener_dir.x = F5_PTR_GET(g_ViewCamera, ListenerCam)->dirX;
+    g_listener_dir.y = F5_PTR_GET(g_ViewCamera, ListenerCam)->dirY;
+    g_listener_dir.z = F5_PTR_GET(g_ViewCamera, ListenerCam)->dirZ;
+    g_listener_up.x = -F5_PTR_GET(g_ViewCamera, ListenerCam)->downX;
+    g_listener_up.y = -F5_PTR_GET(g_ViewCamera, ListenerCam)->downY;
+    g_listener_up.z = -F5_PTR_GET(g_ViewCamera, ListenerCam)->downZ;
     sndAddListener(&g_sound_listener, &g_listener_pos, &g_listener_dir, &g_listener_dir, &g_listener_up, 2.0f, 2.0f, 50.0f, 0, 0x7F);
 }
 
@@ -140,12 +140,12 @@ void sound_listener_update(f32 dt) {
         g_listener_vel.z *= scale;
     }
     g_listener_prev_pos = g_listener_pos;
-    g_listener_dir.x = cam->f30;
-    g_listener_dir.y = cam->f3C;
-    g_listener_dir.z = cam->f48;
-    g_listener_up.x = -cam->f2C;
-    g_listener_up.y = -cam->f38;
-    g_listener_up.z = -cam->f44;
+    g_listener_dir.x = cam->dirX;
+    g_listener_dir.y = cam->dirY;
+    g_listener_dir.z = cam->dirZ;
+    g_listener_up.x = -cam->downX;
+    g_listener_up.y = -cam->downY;
+    g_listener_up.z = -cam->downZ;
     sndUpdateListener(&g_sound_listener, &g_listener_pos, &g_listener_vel, &g_listener_dir, &g_listener_up, 0x7F);
 }
 

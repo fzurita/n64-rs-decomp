@@ -9,13 +9,13 @@ typedef struct {
     u8 pad[0x0C];
 } FnEntry;
 typedef struct {
-    F5_FPTR_CELL(LevelVoidFn) f0;
-    F5_FPTR_CELL(LevelVoidFn) f4;
-    F5_FPTR_CELL(LevelVoidFn) f8;
-    F5_FPTR_CELL(LevelUpdateFn) fc;
+    F5_FPTR_CELL(LevelVoidFn) init;
+    F5_FPTR_CELL(LevelVoidFn) start;
+    F5_FPTR_CELL(LevelVoidFn) end;
+    F5_FPTR_CELL(LevelUpdateFn) update;
 } LevelFuncs;
-typedef struct { u16 f0; u16 f2; s16 f4; u16 f6; s32 f8; u8 pad[4]; } MsgDmg;
-typedef struct { u16 f0; s16 f2; s32 f4; } MsgHealth;
+typedef struct { u16 sourceId; u16 targetId; s16 shotType; u16 damage; s32 hitPos; u8 pad[4]; } MsgDmg;
+typedef struct { u16 queryId; s16 type; s32 health; } MsgHealth;
 typedef struct {
     u16 baseType;
     u8 pad2[4];
@@ -30,7 +30,7 @@ typedef struct {
     s32 evt5;
 } ObjRef;
 typedef struct { u8 pad[6]; u16 objId; u8 pad8[0x64]; s32 health[1]; } ObjBase;
-typedef struct { u8 pad[0x4C]; f32 f4C; f32 f50; u8 pad2[0xBE]; u8 f112; } AiActor;
+typedef struct { u8 pad[0x4C]; f32 pathStart; f32 pathSpeed; u8 pad2[0xBE]; u8 pathState; } AiActor;
 typedef struct { u8 pad[0x10]; F5_PTR_CELL(AiActor) ai; u8 pad14[2]; u16 id; } ObjWrap;
 typedef struct { u8 pad[5]; u8 bonusBits; u8 objectiveBits; } MissionGameState;
 typedef struct {
@@ -38,7 +38,7 @@ typedef struct {
     f32 y;
     f32 z;
 } Vec3f;
-typedef struct { s32 f0; f32 f4; s32 f8; f32 fC; s8 f10; u8 pad[7]; s8 f18; u8 pad2[7]; } Msg20;
+typedef struct { s32 side; f32 speed; s32 reserved; f32 accel; s8 flags; u8 pad[7]; s8 kind; u8 pad2[7]; } Msg20;
 typedef struct { u8 pad[2]; u8 noHealth; u8 pad3[3]; u16 objId; u8 pad8[0x64]; s32 health[4]; } ActorHealthRef;
 
 extern s32 g_CurrentLevelId;
@@ -81,19 +81,19 @@ extern void Speech_Queue(s32, u8, f32, s16);
 extern MissionGameState g_GameState;
 
 void Level_CallInit(void) {
-    F5_FPTR_GET(g_LevelFuncs[g_CurrentLevelId].f0, LevelVoidFn)();
+    F5_FPTR_GET(g_LevelFuncs[g_CurrentLevelId].init, LevelVoidFn)();
 }
 
 void Level_CallStart(void) {
-    F5_FPTR_GET(g_LevelFuncs[g_CurrentLevelId].f4, LevelVoidFn)();
+    F5_FPTR_GET(g_LevelFuncs[g_CurrentLevelId].start, LevelVoidFn)();
 }
 
 void Level_CallEnd(void) {
-    F5_FPTR_GET(g_LevelFuncs[g_CurrentLevelId].f8, LevelVoidFn)();
+    F5_FPTR_GET(g_LevelFuncs[g_CurrentLevelId].end, LevelVoidFn)();
 }
 
 void Level_CallUpdate(f32 dt) {
-    F5_FPTR_GET(g_LevelFuncs[g_CurrentLevelId].fc, LevelUpdateFn)(dt);
+    F5_FPTR_GET(g_LevelFuncs[g_CurrentLevelId].update, LevelUpdateFn)(dt);
 }
 
 s32 Script_DamageActor(const char *actorName, s32 damage) {
@@ -103,22 +103,22 @@ s32 Script_DamageActor(const char *actorName, s32 damage) {
         if (obj->objId != 0xFFFF) {
             MsgDmg dmg;
             ObjWrap *w;
-            dmg.f4 = 7;
-            dmg.f0 = 0xFFFF;
-            dmg.f2 = 0xFFFF;
-            dmg.f6 = (damage <= 0xFFFF) ? (u16)damage : 0xFFFF;
-            dmg.f8 = 0;
+            dmg.shotType = 7;
+            dmg.sourceId = 0xFFFF;
+            dmg.targetId = 0xFFFF;
+            dmg.damage = (damage <= 0xFFFF) ? (u16)damage : 0xFFFF;
+            dmg.hitPos = 0;
             actor_send_msg(obj->objId, 5, &dmg);
             w = Obj_Get(obj->objId);
             if (F5_PTR_GET(w->ai, AiActor) != NULL) {
                 res = ai_get_hp(F5_PTR_GET(Obj_Get(obj->objId)->ai, AiActor));
             } else {
                 MsgHealth h;
-                h.f0 = 0xFFFF;
-                h.f2 = -1;
+                h.queryId = 0xFFFF;
+                h.type = -1;
                 actor_send_msg(w->id, 0xB, &h);
-                if (h.f2 != -1) {
-                    res = h.f4;
+                if (h.type != -1) {
+                    res = h.health;
                 } else {
                     res = *(obj->health + g_Difficulty);
                 }
@@ -311,11 +311,11 @@ void Script_SendToActor(const char *actorName, f32 paramA, s8 paramB, f32 paramC
     Msg20 msg;
     ObjBase *obj = Actor_Find(actorName);
     if (obj != NULL && obj->objId != 0xFFFF) {
-        msg.f18 = 5;
-        msg.f4 = paramA;
-        msg.f8 = 0;
-        msg.fC = paramC;
-        msg.f10 = paramB;
+        msg.kind = 5;
+        msg.speed = paramA;
+        msg.reserved = 0;
+        msg.accel = paramC;
+        msg.flags = paramB;
         actor_send_msg(obj->objId, 9, &msg);
     }
 }
@@ -333,9 +333,9 @@ s32 Script_ActorFollowPathA(s32 actorNameAddr, s32 pathNameAddr) {
         if (pathObj != NULL) {
             ai = F5_PTR_GET(Obj_Get(actorObj->objId)->ai, AiActor);
             if (ai != NULL) {
-                if (ai->f112 == 1) {
-                    pathStart = ai->f4C;
-                    pathSpeed = ai->f50;
+                if (ai->pathState == 1) {
+                    pathStart = ai->pathStart;
+                    pathSpeed = ai->pathSpeed;
                 } else {
                     pathSpeed = 0.0f;
                     pathStart = 0.0f;
@@ -353,9 +353,9 @@ s32 Script_ActorFollowPathB(const char *actorName, const char *pathName) {
         ObjBase *b = Actor_Find(pathName);
         if (b != NULL) {
             AiActor *p = F5_PTR_GET(Obj_Get(a->objId)->ai, AiActor);
-            if (p != NULL && p->f112 == 1) {
-                f32 t = p->f4C;
-                f32 s = p->f50;
+            if (p != NULL && p->pathState == 1) {
+                f32 t = p->pathStart;
+                f32 s = p->pathSpeed;
                 return ai_path_attach_keep_state(p, b, s, 0.0f, 0.0f, 0.0f, t);
             }
         }
@@ -372,11 +372,11 @@ s32 Script_GetActorHealth(const char *actorName) {
             if (ai != NULL) {
                 return ai_get_hp(ai);
             }
-            msg.f0 = 0xFFFF;
-            msg.f2 = -1;
+            msg.queryId = 0xFFFF;
+            msg.type = -1;
             actor_send_msg(obj->objId, 0xB, &msg);
-            if (msg.f2 != -1) {
-                return msg.f4;
+            if (msg.type != -1) {
+                return msg.health;
             }
             return 0x7FFFFFFF;
         }
@@ -402,8 +402,8 @@ void Script_SetActorMode(const char *actorName, s32 mode) {
     Msg20 msg;
     ObjBase *obj = Actor_Find(actorName);
     if (obj != NULL && obj->objId != 0xFFFF && mode >= 0 && mode < 3) {
-        msg.f18 = 8;
-        msg.f0 = mode;
+        msg.kind = 8;
+        msg.side = mode;
         actor_send_msg(obj->objId, 9, &msg);
     }
 }

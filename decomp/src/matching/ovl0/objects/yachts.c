@@ -73,10 +73,10 @@ typedef struct {
         s32 i;
         f32 f;
     } u;
-    s32 f4;
-    u8 f8;
-    u8 f9;
-    u8 fA;
+    s32 waitCount;
+    u8 waitCounter;
+    u8 waitFlag;
+    u8 waitFlagValue;
     u8 padB[0x18 - 0xB];
     u8 kind;
 } NoteMsg;
@@ -494,7 +494,7 @@ s32 Yacht_Handler(GameObj *obj, u16 msg, void *data) {
         NoteMsg *note = (NoteMsg *)data;
         switch (note->kind) {
         case NOTE_PATH_WAIT:
-            ai_path_set_trail_params(F5_PTR_GET(yacht->ai, void), note->u.f, note->f9, note->fA, note->f8, note->f4);
+            ai_path_set_trail_params(F5_PTR_GET(yacht->ai, void), note->u.f, note->waitFlag, note->waitFlagValue, note->waitCounter, note->waitCount);
             break;
         case NOTE_CLIP_SPEED:
             if (note->u.f == 0.0f) {

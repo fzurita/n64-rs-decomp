@@ -50,7 +50,7 @@ typedef struct {
     f32 life;
 } SfxShockwaveParams;
 typedef struct {
-    u32 f00;
+    u32 handler;
     F5_PTR_CELL(SfxShockwave) data;
     F5_PTR_CELL(ScaledFrame) frame;
     u8 pad0C[0x0A];

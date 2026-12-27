@@ -59,8 +59,8 @@ typedef struct {
     u8 padC[0x1C];
 } WorldHit;
 typedef struct {
-    s32 f0;
-    s32 f4;
+    s32 listHead;
+    s32 curNode;
 } Iter;
 typedef struct {
     f32 yawMax;

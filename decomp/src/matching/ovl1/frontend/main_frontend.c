@@ -25,57 +25,57 @@ typedef enum FrontendDebugMode {
 } FrontendDebugMode;
 
 typedef struct {
-    u16 f00;
-    u16 f02;
-    u16 f04;
-    u16 f06;
-    u8 f08;
-    u8 f09;
-    u8 f0A;
+    u16 width;
+    u16 height;
+    u16 borderTop;
+    u16 borderBottom;
+    u8 soundVoices;
+    u8 soundSfxVoices;
+    u8 soundChannels;
     u8 pad0B;
-    u16 f0C;
-    u16 f0E;
-    u16 f10;
-    u16 f12;
-    u16 f14;
-    u16 f16;
-    u8 f18;
+    u16 soundFreq;
+    u16 soundFlags;
+    u16 dlPoolBKb;
+    u16 dlPoolAKb;
+    u16 dlPoolCKb;
+    u16 renderFlags;
+    u8 videoMode;
     u8 pad19;
 } ScreenMode;
 typedef struct {
     u8 pad0[0x10];
-    u16 f10;
-    u16 f12;
-    u16 f14;
-    u16 f16;
-    u8 f18;
-    u8 f19;
+    u16 videoFlags;
+    u16 screenWidth;
+    u16 screenHeight;
+    u16 colorDepth;
+    u8 videoMode;
+    u8 interlaced;
     u8 pad1A[2];
-    s32 f1C;
-    u8 f20;
-    u8 f21;
-    u8 f22;
+    s32 soundFreq;
+    u8 soundVoices;
+    u8 soundSfxVoices;
+    u8 soundChannels;
     u8 pad23;
-    u16 f24;
+    u16 soundFlags;
     u8 pad26[6];
-    s32 f2C;
-    s32 f30;
-    s32 f34;
-    s32 f38;
-    s16 f3C;
-    s16 f3E;
-    u16 f40;
-    u16 f42;
-    s32 f44;
+    s32 halHeader;
+    s32 dlPoolA;
+    s32 dlPoolC;
+    s32 dlPoolB;
+    s16 vtxCapA;
+    s16 vtxCapB;
+    u16 borderTop;
+    u16 borderBottom;
+    s32 renderFlags;
     u8 pad48[8];
 } AppDesc;
 typedef struct {
     u8 level;
     u8 craft;
-    u8 f02;
+    u8 difficulty;
     u8 weapon;
     u8 pad04;
-    u8 f05;
+    u8 ctrlStyle;
     u8 pad06[6];
     union {
         struct {
@@ -86,9 +86,9 @@ typedef struct {
             u32 flags18;
             u8 pad1C[7];
             u8 lowMem;
-            u8 f24;
+            u8 titleReturn;
             u8 pad25[8];
-            u8 f2D;
+            u8 cutsceneType;
         } s;
         s32 flags[32];
     } u;
@@ -96,10 +96,10 @@ typedef struct {
 typedef struct {
     u8 pad0[0x1F];
     u8 highestCompleted;
-    u8 f20;
+    u8 titleReturnFlag;
     u8 pad21;
-    u8 f22;
-    u8 f23;
+    u8 selectLevelFlagA;
+    u8 selectLevelFlagB;
 } GameState;
 typedef union {
     s32 word;
@@ -117,8 +117,8 @@ typedef union {
 } LevelInfo;
 typedef struct {
     u8 pad0[0x1C];
-    f32 f1C;
-    f32 f20;
+    f32 refreshPeriod;
+    f32 frameTime;
     u8 pad24[4];
 } FrameInfo;
 typedef struct {
@@ -204,29 +204,29 @@ void Frontend_Run(GameInfo *info, u8 state, s32 subState) {
         sndSilence();
         while (!sndIsIdle()) {
         }
-        g_default_display_cfg.f12 = g_FrontendScreenModes[g_FrontendState].f00;
-        g_default_display_cfg.f14 = g_FrontendScreenModes[g_FrontendState].f02;
-        g_default_display_cfg.f16 = 0x10;
-        g_default_display_cfg.f40 = g_FrontendScreenModes[g_FrontendState].f04;
-        g_default_display_cfg.f42 = g_FrontendScreenModes[g_FrontendState].f06;
-        g_default_display_cfg.f38 = g_FrontendScreenModes[g_FrontendState].f10 << 10;
-        g_default_display_cfg.f30 = g_FrontendScreenModes[g_FrontendState].f12 << 10;
-        { u16 f14 = g_FrontendScreenModes[g_FrontendState].f14;
-        g_default_display_cfg.f34 = f14 << 10;
-        g_default_display_cfg.f44 = g_FrontendScreenModes[g_FrontendState].f16;
-        g_default_display_cfg.f20 = g_FrontendScreenModes[g_FrontendState].f08;
-        g_default_display_cfg.f21 = g_FrontendScreenModes[g_FrontendState].f09;
-        g_default_display_cfg.f22 = g_FrontendScreenModes[g_FrontendState].f0A;
-        g_default_display_cfg.f1C = g_FrontendScreenModes[g_FrontendState].f0C;
-        g_default_display_cfg.f18 = g_FrontendScreenModes[g_FrontendState].f18;
-        g_default_display_cfg.f24 = g_FrontendScreenModes[g_FrontendState].f0E;
-        g_default_display_cfg.f3C = 0x400;
-        g_default_display_cfg.f3E = 0x200;
-        g_default_display_cfg.f19 = 0;
+        g_default_display_cfg.screenWidth = g_FrontendScreenModes[g_FrontendState].width;
+        g_default_display_cfg.screenHeight = g_FrontendScreenModes[g_FrontendState].height;
+        g_default_display_cfg.colorDepth = 0x10;
+        g_default_display_cfg.borderTop = g_FrontendScreenModes[g_FrontendState].borderTop;
+        g_default_display_cfg.borderBottom = g_FrontendScreenModes[g_FrontendState].borderBottom;
+        g_default_display_cfg.dlPoolB = g_FrontendScreenModes[g_FrontendState].dlPoolBKb << 10;
+        g_default_display_cfg.dlPoolA = g_FrontendScreenModes[g_FrontendState].dlPoolAKb << 10;
+        { u16 dlPoolCKb = g_FrontendScreenModes[g_FrontendState].dlPoolCKb;
+        g_default_display_cfg.dlPoolC = dlPoolCKb << 10;
+        g_default_display_cfg.renderFlags = g_FrontendScreenModes[g_FrontendState].renderFlags;
+        g_default_display_cfg.soundVoices = g_FrontendScreenModes[g_FrontendState].soundVoices;
+        g_default_display_cfg.soundSfxVoices = g_FrontendScreenModes[g_FrontendState].soundSfxVoices;
+        g_default_display_cfg.soundChannels = g_FrontendScreenModes[g_FrontendState].soundChannels;
+        g_default_display_cfg.soundFreq = g_FrontendScreenModes[g_FrontendState].soundFreq;
+        g_default_display_cfg.videoMode = g_FrontendScreenModes[g_FrontendState].videoMode;
+        g_default_display_cfg.soundFlags = g_FrontendScreenModes[g_FrontendState].soundFlags;
+        g_default_display_cfg.vtxCapA = 0x400;
+        g_default_display_cfg.vtxCapB = 0x200;
+        g_default_display_cfg.interlaced = 0;
         if (info->u.s.lowMem == 1) {
-            g_default_display_cfg.f34 = f14 << 11;
+            g_default_display_cfg.dlPoolC = dlPoolCKb << 11;
         } }
-        level_load_core_dispatch(&g_default_display_cfg.f10, &g_default_display_cfg.f2C, &g_default_display_cfg.f1C);
+        level_load_core_dispatch(&g_default_display_cfg.videoFlags, &g_default_display_cfg.halHeader, &g_default_display_cfg.soundFreq);
         ovl_heap_region_enable(1);
         g_data_drive = drive_mount_load("data");
         sound_bank_init();
@@ -257,38 +257,38 @@ void Frontend_Run(GameInfo *info, u8 state, s32 subState) {
             }
             break;
         case FE_STATE_DEBUG_DIFFICULTY:
-            info->f02 = Frontend_DebugMenu(3, "CHOOSE DIFFICULTY:");
+            info->difficulty = Frontend_DebugMenu(3, "CHOOSE DIFFICULTY:");
             g_FrontendState = 5;
             break;
         case FE_STATE_DEBUG_CONTROLLER:
-            info->f05 = Frontend_DebugMenu(4, "CHOOSE CONTROLLER STYLE:");
+            info->ctrlStyle = Frontend_DebugMenu(4, "CHOOSE CONTROLLER STYLE:");
             g_FrontendState = 0;
             break;
         case FE_STATE_TITLE:
             Title_MainRun(0, subState);
-            g_GameInfo.u.s.f24 = 0;
+            g_GameInfo.u.s.titleReturn = 0;
             if (subState == 0xB) {
                 g_FrontendState = 0xC;
             } else if (g_GameInfo.u.s.flags10 & 0x20) {
                 g_GameInfo.level = g_FrontendDemoLevelTable[g_GameInfo.u.s.demoIdx];
                 g_GameInfo.craft = g_LevelParams[g_GameInfo.level].s.defaultCraft;
-                g_GameInfo.f02 = 0;
-                g_GameState.f20 = 0;
+                g_GameInfo.difficulty = 0;
+                g_GameState.titleReturnFlag = 0;
                 g_FrontendState = 0xC;
             } else if (g_GameInfo.u.s.flags10 & 0x200) {
                 g_GameInfo.u.s.flags10 &= ~0x200;
-                g_GameState.f20 = 0;
+                g_GameState.titleReturnFlag = 0;
                 g_FrontendState = 0xA;
             } else if (g_GameInfo.u.s.flags18 & 0x200000) {
-                g_GameState.f20 = 0;
+                g_GameState.titleReturnFlag = 0;
                 g_FrontendState = 8;
             } else if (g_GameInfo.u.s.flags18 & 0x02000000) {
-                g_GameState.f20 = 0;
+                g_GameState.titleReturnFlag = 0;
                 g_FrontendState = 0xC;
             } else {
-                g_GameState.f22 = 0;
-                g_GameState.f20 = 0;
-                g_GameState.f23 = 0;
+                g_GameState.selectLevelFlagA = 0;
+                g_GameState.titleReturnFlag = 0;
+                g_GameState.selectLevelFlagB = 0;
                 g_FrontendState = 1;
             }
             subState = 0;
@@ -314,7 +314,7 @@ void Frontend_Run(GameInfo *info, u8 state, s32 subState) {
             g_FrontendState = 0xC;
             break;
         case FE_STATE_DEBUG_CUTSCENE:
-            info->u.s.f2D = Frontend_DebugMenu(5, "CHOOSE CUTSCENE TYPE:");
+            info->u.s.cutsceneType = Frontend_DebugMenu(5, "CHOOSE CUTSCENE TYPE:");
             g_FrontendState = 0xB;
             break;
         case FE_STATE_JUKEBOX:
@@ -603,14 +603,14 @@ f32 frame_timer_step_dt(void) {
     f32 dt;
 
     sample_frame_time_ratios(&frameInfo);
-    dt = frameInfo.f20;
+    dt = frameInfo.frameTime;
     g_RenderFrameCount += 1;
-    rem = float_fmod_wrap(dt, frameInfo.f1C);
+    rem = float_fmod_wrap(dt, frameInfo.refreshPeriod);
     if (rem > 0.0f) {
-        if ((rem / frameInfo.f1C) < 0.5f) {
+        if ((rem / frameInfo.refreshPeriod) < 0.5f) {
             dt -= rem;
         } else {
-            dt = (dt + frameInfo.f1C) - rem;
+            dt = (dt + frameInfo.refreshPeriod) - rem;
         }
     }
     if (dt <= 0.0f) {

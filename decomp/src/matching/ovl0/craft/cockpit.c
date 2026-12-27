@@ -171,7 +171,7 @@ typedef struct {
     s32 flagIdx;
     s32 counterIdx;
     s32 counterMin;
-} NodeA1148;
+} CheckpointNode;
 typedef struct {
     u32 count;
     F5_PTR_CELL(F5Ptr32) items;
@@ -602,8 +602,8 @@ extern f32 three_component_dot_product(void *, void *);
 void craft_rumble_effects_init(CraftRumbleInit *craft) {
     s32 i;
     s32 j;
-    f32 f1;
-    f32 f2;
+    f32 onPulse;
+    f32 offPulse;
 
     pad_controllers_reset_all();
     pad_record_flags_clear_by_channel(F5_U32_B3(&craft->player));
@@ -615,13 +615,13 @@ void craft_rumble_effects_init(CraftRumbleInit *craft) {
         g_CraftFFParams[i].stepCount = g_craft_rumble_step_count[craft->player];
         F5_PTR_SET(g_CraftFFParams[i].onPulse, u16, g_CraftRumbleOnTable[i]);
         F5_PTR_SET(g_CraftFFParams[i].offPulse, u16, g_CraftRumbleOffTable[i]);
-        f1 = g_craft_rumble_on_pulse[i];
-        f2 = g_craft_rumble_off_pulse[i];
+        onPulse = g_craft_rumble_on_pulse[i];
+        offPulse = g_craft_rumble_off_pulse[i];
         for (j = 0; j < g_craft_rumble_step_count[craft->player]; j++) {
-            g_CraftRumbleOnTable[i][j] = (u16)(u32)f1;
-            g_CraftRumbleOffTable[i][j] = (u16)(u32)f2;
-            f1 *= 1.1f;
-            f2 *= 0.9f;
+            g_CraftRumbleOnTable[i][j] = (u16)(u32)onPulse;
+            g_CraftRumbleOffTable[i][j] = (u16)(u32)offPulse;
+            onPulse *= 1.1f;
+            offPulse *= 0.9f;
         }
     }
 }
@@ -1160,16 +1160,16 @@ flying_alt:
     g_Players[cv->player].orient.m[11] = cv->pos.z;
 }
 
-NodeA1148 *Craft_FindCheckpoint(Vec3f *pos) {
+CheckpointNode *Craft_FindCheckpoint(Vec3f *pos) {
     Vec3f diff;
     f32 best_dist = 10000000.0f;
-    NodeA1148 *best = NULL;
+    CheckpointNode *best = NULL;
     u32 i;
-    NodeA1148 *node;
+    CheckpointNode *node;
     f32 d;
 
     for (i = 0; i < F5_PTR_GET(g_TrigGrid, NodeList)->count; i++) {
-        node = F5_PTR_IDX_LOAD(F5_PTR_GET(F5_PTR_GET(g_TrigGrid, NodeList)->items, F5Ptr32), i, NodeA1148);
+        node = F5_PTR_IDX_LOAD(F5_PTR_GET(F5_PTR_GET(g_TrigGrid, NodeList)->items, F5Ptr32), i, CheckpointNode);
         if (node->type == 2) {
             if ((node->flagIdx == 0 || g_ScriptFlags[node->flagIdx - 1] != 0) &&
                 (node->counterIdx == 0 || g_GameCounters[node->counterIdx - 1] >= node->counterMin)) {

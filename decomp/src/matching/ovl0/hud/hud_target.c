@@ -139,7 +139,7 @@ typedef struct {
     u16 objId;
     s32 player;
 } PlayerRec;
-typedef struct { u8 f0; u8 f1; u8 f2; u8 f3; } S_1216e0;
+typedef struct { u8 lives; u8 rank; u8 secondaryType; u8 secondaryAmmo; } GameStateSecondary;
 
 extern F5_PTR_CELL(void) g_hud_target_tex_names[];
 extern u32 g_LoopFlags;
@@ -164,7 +164,7 @@ extern f32 g_SecDamageBomb[];
 extern Vec3 g_SecParamsOne;
 extern Vec3 g_SecCockpitOffset;
 extern PlayerRec g_Players;
-extern S_1216e0 g_GameState;
+extern GameStateSecondary g_GameState;
 extern u8 g_ProfileSecondary;
 extern u8 g_SecondaryAmmo;
 extern u32 g_PlayerCtrlFlags;
@@ -1181,7 +1181,7 @@ s32 hud_target_craft_state(u8 slot) {
     } else {
         upgraded = 0;
     }
-    return hud_target_entry_init(slot, g_GameState.f2, g_GameState.f3, upgraded);
+    return hud_target_entry_init(slot, g_GameState.secondaryType, g_GameState.secondaryAmmo, upgraded);
 }
 
 void hud_target_entry_reset(void) {

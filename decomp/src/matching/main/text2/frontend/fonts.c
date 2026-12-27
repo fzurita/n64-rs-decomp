@@ -1387,13 +1387,7 @@ void FontGlow_StartErase(FontGlowCtrl *glow) {
 }
 
 s32 FontGlow_IsIdle(FontGlowCtrl *glow) {
-#ifdef PC_PORT
-    /* On N64 BE, 0xFF00FF00 at +0x454 tests erasing (+0x454) and started (+0x456);
-     * on PC LE, test those two bytes directly. */
     return (glow->status.b.erasing == 0) && (glow->status.b.started == 0);
-#else
-    return (glow->status.word & 0xFF00FF00) == 0;
-#endif
 }
 
 u16 Font_GetSolidMaterial(u16 font_id, u8 ch) {

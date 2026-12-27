@@ -57,8 +57,8 @@ typedef struct {
 
 typedef struct {
     u16 type;
-    u16 f02;
-    u16 f04;
+    u16 flags;
+    u16 subType;
     u16 objId;
     u8 pad8[8];
     f32 pos[3];

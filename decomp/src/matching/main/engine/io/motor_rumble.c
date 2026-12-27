@@ -7,24 +7,24 @@ typedef struct {
     u8 pad1[3];
     u8 status;
     u8 pad5[7];
-    u8 f0C[0x13];
+    u8 medals[0x13];
     u8 maxLevel;
     u8 showIntro;
     u8 inProgress;
-    u8 f22;
+    u8 postRunMenu;
     u8 pad23[2];
-    u8 f25;
+    u8 forceEnding;
 } GameState;
 typedef struct {
     u8 level;
     u8 craft;
-    s8 f02;
+    s8 variant;
     u8 pad03[0x0D];
     s32 flags1;
     s32 pad14;
     s32 flags2;
     u8 pad1C[0x0C];
-    s32 f28;
+    s32 playerCount;
 } MissionState;
 typedef struct {
 #ifdef PC_PORT
@@ -83,7 +83,7 @@ void main_GameStateLoop(s32 *threadIdPtr) {
     Rand_Seed(1);
     overlay_load_by_id(1);
     save_system_init();
-    g_GameInfo.f28 = 1;
+    g_GameInfo.playerCount = 1;
     {
         s32 f = g_GameInfo.flags1;
         g_HudVariant = f & 1;
@@ -111,7 +111,7 @@ void main_GameStateLoop(s32 *threadIdPtr) {
 
     loop_menu:
         {
-            s32 param = (g_GameState.f22 != 0) ? 4 : 0;
+            s32 param = (g_GameState.postRunMenu != 0) ? 4 : 0;
             s32 a1;
             u32 f;
             overlay_load_by_id(1);
@@ -153,7 +153,7 @@ void main_GameStateLoop(s32 *threadIdPtr) {
             overlay_load_by_id(0);
             g_GameInfo.craft = 0;
             g_GameInfo.level = 0x14;
-            g_GameInfo.f02 = 0;
+            g_GameInfo.variant = 0;
             g_GameState.lives = 1;
             level_config_apply_display();
             level_load_core_dispatch(&g_display_cfg[0], &g_display_cfg[7], &g_display_cfg[3]);
@@ -209,12 +209,12 @@ void main_GameStateLoop(s32 *threadIdPtr) {
                 overlay_load_by_id(1);
                 Frontend_Run(&g_GameInfo, 3, 0);
                 if (g_GameInfo.level < 16) {
-                    if ((g_GameInfo.level == 15 && prevMax < 16) || g_GameState.f25 != 0) {
+                    if ((g_GameInfo.level == 15 && prevMax < 16) || g_GameState.forceEnding != 0) {
                         overlay_load_by_id(2);
-                        Cheat_StartMedalCutscene(g_GameState.f0C, 0);
+                        Cheat_StartMedalCutscene(g_GameState.medals, 0);
                         overlay_load_by_id(1);
                         Frontend_Run(&g_GameInfo, 8, 0);
-                        g_GameState.f22 = 1;
+                        g_GameState.postRunMenu = 1;
                         g_GameState.inProgress = 0;
                         g_GameState.status = 3;
                     } else {
@@ -244,7 +244,7 @@ void main_GameStateLoop(s32 *threadIdPtr) {
                 g_GameState.status = MISSION_RESULT_GAME_OVER;
                 overlay_load_by_id(1);
                 Frontend_Run(&g_GameInfo, 3, 3);
-                g_GameState.f22 = 1;
+                g_GameState.postRunMenu = 1;
                 goto next_outer;
             case MISSION_RESULT_QUIT:
             case MISSION_RESULT_QUIT_DEMO:

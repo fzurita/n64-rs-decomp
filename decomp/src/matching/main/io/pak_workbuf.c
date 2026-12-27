@@ -430,13 +430,7 @@ s32 pak_workbuf_eeprom_format_verify(SaveCfg *cfg, s32 (*cb)(s32)) {
             hdr.tag0 = 0x47535953;
             hdr.pat0 = 0xAAAAAAAA;
             hdr.pat1 = 0x55555555;
-#ifdef PC_PORT
-            /* On N64 BE, ((u16 *)&pak_eeprom_cfg_block)[5] reads the low halfword (+0x0A)
-             * of u32 dataSize; on LE PC_PORT extract the low 16 bits directly. */
             hdr.verSlots = ((pak_eeprom_cfg_block.dataSize & 0xFFFFU) << 16) | pak_eeprom_cfg_block.numSlots;
-#else
-            hdr.verSlots = (((u16 *)&pak_eeprom_cfg_block)[5] << 16) | pak_eeprom_cfg_block.numSlots;
-#endif
             hdr.crc0 = adler32(adler32(0, NULL, 0), &hdr.magic0, 0xC);
             hdr.crc1 = adler32(adler32(0, NULL, 0), &hdr.tag1, 0xC);
         retry_read:

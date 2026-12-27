@@ -125,18 +125,18 @@ typedef struct {
     u8 pad0[0x30];
     F5_PTR_CELL(AtstAnimModel) inst;
     u8 pad34[0x20];
-    f32 f54;
+    f32 scale;
     u8 pad58[0x26];
-    s16 f7E;
-    F5_PTR_CELL(void) f80[3];
-    s32 f8C;
-    s32 f90;
-    s32 f94;
-    f32 f98;
-    f32 f9C;
+    s16 clip;
+    F5_PTR_CELL(void) animData[3];
+    s32 animObj;
+    s32 animTrack;
+    s32 phaseRaw;
+    f32 clipLength;
+    f32 stride;
     u8 padA0[0xB];
-    u8 fAB;
-} S_c1670;
+    u8 request;
+} AtstAnimState;
 typedef struct {
     Vec3f pos;
     Vec3f fwd;
@@ -225,19 +225,19 @@ typedef struct {
     F5_PTR_CELL(Vec3f) pos;
 } HitMsg;
 typedef struct {
-    F5_PTR_CELL(void) f0;
-    s32 f4;
-    F5_PTR_CELL(void) f8;
+    F5_PTR_CELL(void) view;
+    s32 drawList0;
+    F5_PTR_CELL(void) drawList;
 } DrawArg;
 typedef struct {
     union {
         s32 i;
         f32 f;
     } u;
-    s32 f4;
-    u8 f8;
-    u8 f9;
-    u8 fA;
+    s32 waitCount;
+    u8 waitCounter;
+    u8 waitFlag;
+    u8 waitFlagValue;
     u8 padB[0x18 - 0xB];
     u8 kind;
 } NoteMsg;
@@ -334,11 +334,11 @@ typedef struct {
 } PartDef;
 typedef struct {
     u8 pad0[4];
-    f32 f4;
+    f32 offsFwd;
     u8 pad8[8];
-    s32 f10;
-    f32 f14;
-    f32 f18;
+    s32 heightShift;
+    f32 fadeHeight;
+    f32 maxAlpha;
 } ShadowCfg;
 typedef struct {
     F5_PTR_CELL(PlayerAtstModelInst) model;
@@ -500,7 +500,7 @@ typedef struct {
     f32 target_pitch;
     u8 pad70[0x10];
     s32 anim_inst;
-    s32 anim_f84;
+    s32 anim_track;
     f32 anim_t;
     f32 anim_rate;
     f32 inv_scale;
@@ -529,28 +529,28 @@ typedef struct {
     s8 fire_side;
     u8 pad5D[3];
     f32 speed;
-    f32 f64;
-    f32 f68;
-    f32 f6C;
+    f32 aim_cd;
+    f32 target_yaw;
+    f32 target_pitch;
     u8 pad70[2];
     u16 obj_id;
     F5_PTR_CELL(void) anims[3];
     s32 anim_inst;
-    s32 anim_f84;
+    s32 anim_track;
     f32 anim_t;
     f32 anim_rate;
     f32 inv_scale;
     u8 pad94[0xB];
-    s8 f9F;
+    s8 anim_ready;
     s16 anim_idx;
-    s8 fA2;
-    s8 fA3;
+    s8 blk_fwd;
+    s8 blk_back;
     F5_PTR_CELL(void) saved_cam;
     u16 saved_btn;
-    s8 fAA;
-    s8 fAB;
+    s8 step_a;
+    s8 step_b;
     u16 fire_obj;
-    s8 fAE;
+    s8 auto_step;
     u8 saved_flag;
     s32 hp;
 } PlayerAtstVars;
@@ -571,16 +571,16 @@ typedef struct {
     F5_PTR_CELL(void) hit_ptr;
 } HitArg;
 typedef struct {
-    s32 f0;
-    s32 f4;
+    s32 ownerInfo;
+    s32 nodeName;
     Vec3f vel;
-    f32 f14;
-    f32 f18;
-    f32 f1C;
-    f32 f20;
-    f32 f24;
-    f32 f28;
-    f32 f2C;
+    f32 gravity;
+    f32 life;
+    f32 bounce;
+    f32 offsetX;
+    f32 offsetY;
+    f32 offsetZ;
+    f32 spin;
 } FireFxInit;
 typedef struct {
     u8 pad0[0xC];
@@ -1037,36 +1037,36 @@ void Atst_SwapModel(TargetObj *obj) {
     }
 }
 
-void Atst_SwitchAnim(S_c1670 *atst) {
+void Atst_SwitchAnim(AtstAnimState *atst) {
     f32 prod;
-    asys_DisableTrack(atst->f90);
-    asys_Free(atst->f8C);
-    switch (atst->fAB) {
+    asys_DisableTrack(atst->animTrack);
+    asys_Free(atst->animObj);
+    switch (atst->request) {
     case WALKER_REQ_STOP:
-        atst->f98 = 1.0f / (atst->f98 * atst->f9C);
-        atst->f9C = 0.35576922f / atst->f54;
-        atst->f7E = 2;
+        atst->clipLength = 1.0f / (atst->clipLength * atst->stride);
+        atst->stride = 0.35576922f / atst->scale;
+        atst->clip = 2;
         break;
     case WALKER_REQ_START:
-        atst->f98 = 1.0f / (atst->f98 * atst->f9C);
-        atst->f9C = 1.6818181f / atst->f54;
-        atst->f94 = 0;
-        atst->f7E = 1;
+        atst->clipLength = 1.0f / (atst->clipLength * atst->stride);
+        atst->stride = 1.6818181f / atst->scale;
+        atst->phaseRaw = 0;
+        atst->clip = 1;
         break;
     case WALKER_REQ_WALK:
-        atst->f98 = 1.0f / (atst->f98 * atst->f9C);
-        atst->f9C = 0.5f / atst->f54;
-        atst->f7E = 0;
+        atst->clipLength = 1.0f / (atst->clipLength * atst->stride);
+        atst->stride = 0.5f / atst->scale;
+        atst->clip = 0;
         break;
     default:
         return;
     }
-    atst->f98 = 1.0f / (atst->f98 * atst->f9C);
-    atst->f8C = asys_Create(F5_PTR_GET(F5_PTR_GET(atst->inst, AtstAnimModel)->rootNode, void), F5_PTR_GET(atst->f80[atst->f7E], void));
-    atst->f90 = asys_EnableTrack(atst->f8C, 0);
-    asys_SetLength(atst->f8C, atst->f98);
+    atst->clipLength = 1.0f / (atst->clipLength * atst->stride);
+    atst->animObj = asys_Create(F5_PTR_GET(F5_PTR_GET(atst->inst, AtstAnimModel)->rootNode, void), F5_PTR_GET(atst->animData[atst->clip], void));
+    atst->animTrack = asys_EnableTrack(atst->animObj, 0);
+    asys_SetLength(atst->animObj, atst->clipLength);
     Atst_AdvanceAnim(atst, 10.0f, 1);
-    atst->fAB = 0;
+    atst->request = 0;
 }
 
 static __inline__ void update_timers(AtstVars *atst, f32 step) {
@@ -1339,7 +1339,7 @@ s32 Atst_Handler(AtstGameObj *gameObj, u16 msg, void *param) {
     }
     case MSG_DRAW: {
         DrawArg *args = (DrawArg *)param;
-        if (Model_IsVisible(F5_PTR_GET(args->f0, void), F5_PTR_GET(atst->inst, ModelInst), atst, atst->radius) != 0) {
+        if (Model_IsVisible(F5_PTR_GET(args->view, void), F5_PTR_GET(atst->inst, ModelInst), atst, atst->radius) != 0) {
             if (atst->state != 2) {
                 Mat3x4 rot;
                 Mat3x4 node;
@@ -1378,7 +1378,7 @@ s32 Atst_Handler(AtstGameObj *gameObj, u16 msg, void *param) {
                 sndUpdateEmitter(&atst->turnSound, &atst->body.pos, &atst->body.vel, 0x64);
             }
             pose_to_mtx34_scaled(&F5_PTR_GET(atst->inst, ModelInst)->mat, atst, atst->scale);
-            Model_Draw(F5_PTR_GET(args->f0, void), F5_PTR_GET(atst->inst, ModelInst), atst, atst->radius);
+            Model_Draw(F5_PTR_GET(args->view, void), F5_PTR_GET(atst->inst, ModelInst), atst, atst->radius);
         } else {
             if (atst->turnSoundOn != 0) {
                 sndUpdateEmitter(&atst->turnSound, &atst->body.pos, &atst->body.vel, 0x64);
@@ -1387,7 +1387,7 @@ s32 Atst_Handler(AtstGameObj *gameObj, u16 msg, void *param) {
             pose_to_mtx34_scaled(&F5_PTR_GET(atst->inst, ModelInst)->mat, atst, atst->scale);
         }
         if (F5_PTR_GET(atst->shadow, ShadowObj) != NULL) {
-            shadow_mesh_submit(F5_PTR_GET(args->f8, void), F5_PTR_GET(args->f0, void), atst, F5_PTR_GET(atst->shadow, ShadowObj));
+            shadow_mesh_submit(F5_PTR_GET(args->drawList, void), F5_PTR_GET(args->view, void), atst, F5_PTR_GET(atst->shadow, ShadowObj));
         }
         break;
     }
@@ -1446,10 +1446,10 @@ s32 Atst_Handler(AtstGameObj *gameObj, u16 msg, void *param) {
         NoteMsg *ev = (NoteMsg *)param;
         switch (ev->kind) {
         case NOTE_PATH_WAIT:
-            atst->waitFlag = ev->f9;
-            atst->waitFlagValue = ev->fA;
-            atst->waitCounter = ev->f8;
-            atst->waitCount = ev->f4;
+            atst->waitFlag = ev->waitFlag;
+            atst->waitFlagValue = ev->waitFlagValue;
+            atst->waitCounter = ev->waitCounter;
+            atst->waitCount = ev->waitCount;
             atst->waitTime = ev->u.f;
             atst->request = 1;
             break;
@@ -1838,7 +1838,7 @@ void PlayerAtst_Control(AtstData *atst, f32 dt) {
     }
 }
 
-static __inline__ void call_47084(s32 a, f32 s, f32 d, f32 *p) {
+static __inline__ void player_atst_update_camera_dt(s32 a, f32 s, f32 d, f32 *p) {
     f32 dt = *p;
     if (((u32)p << 1) & 1U) { dt = 0.0f; }
     Camera_UpdateCraft(a, s, s, &g_PlayerOrientMtx, d, dt);
@@ -1882,10 +1882,10 @@ s32 PlayerAtst_Handler(ObjHandle *obj, u16 msg, void *param) {
             actor_list_add(g_ObjListIds[0x1C / 2], obj);
             data->scale = (1.0f / F5_PTR_GET(F5_PTR_GET(data->model, PlayerAtstModelInst)->def, PlayerAtstModelDef)->radius_inv_base) * 0.2f;
             sh = shadow_mesh_alloc(0.18f, 0.18f, 0xA);
-            sh->f14 = 1.0f;
-            sh->f10 = 0;
-            sh->f4 = -0.08f;
-            sh->f18 = 0.5f;
+            sh->fadeHeight = 1.0f;
+            sh->heightShift = 0;
+            sh->offsFwd = -0.08f;
+            sh->maxAlpha = 0.5f;
             F5_PTR_SET(pc->shadow, ShadowCfg, sh);
             F5_PTR_SET(data->part1, PartInst, hob_inst_find_node_by_name(F5_PTR_GET(data->model, PlayerAtstModelInst), "atst_hed", &data->part1_def));
             F5_PTR_SET(data->part2, PartInst, hob_inst_find_node_by_name(F5_PTR_GET(data->model, PlayerAtstModelInst), "atst_chn", &data->part2_def));
@@ -1893,28 +1893,28 @@ s32 PlayerAtst_Handler(ObjHandle *obj, u16 msg, void *param) {
             data->pitch = 0.0f;
             data->speed = 0.1f;
             data->obj_id = obj->id;
-            data->fAA = 1;
+            data->step_a = 1;
             data->inv_scale = 0.5f / data->scale;
             data->hp = 0x28;
             data->recoil_t = 1.0f;
             data->recoil_z = 0.0f;
             data->fire_cd = 0.0f;
             data->fire_side = 0;
-            data->f68 = 0.0f;
-            data->f6C = 0.0f;
-            data->f64 = 0.0f;
-            data->fA3 = 0;
-            data->fA2 = 0;
-            data->fAB = 0;
+            data->target_yaw = 0.0f;
+            data->target_pitch = 0.0f;
+            data->aim_cd = 0.0f;
+            data->blk_back = 0;
+            data->blk_fwd = 0;
+            data->step_b = 0;
             data->fire_obj = 0xFFFF;
-            data->fAE = 0;
-            data->f9F = 0;
+            data->auto_step = 0;
+            data->anim_ready = 0;
             data->anim_idx = 0;
             F5_PTR_SET(data->anims[0], void, AnimSystem_Load("imp_stuff/atst_walk"));
             F5_PTR_SET(data->anims[1], void, 0);
             F5_PTR_SET(data->anims[2], void, 0);
             data->anim_inst = asys_Create(F5_PTR_GET(F5_PTR_GET(data->model, PlayerAtstModelInst)->skel, void), F5_PTR_GET(data->anims[data->anim_idx], void));
-            data->anim_f84 = asys_EnableTrack(data->anim_inst, 0);
+            data->anim_track = asys_EnableTrack(data->anim_inst, 0);
             rate = 1.0f / (data->speed * data->inv_scale);
             data->anim_t = 0.0f;
             data->anim_rate = rate;
@@ -1949,7 +1949,7 @@ s32 PlayerAtst_Handler(ObjHandle *obj, u16 msg, void *param) {
                 PlayerAtst_Control(data, *(f32 *)param);
             }
             pc->phys = data->phys;
-            call_47084(0, 0.046875f, 1.0f, pdt);
+            player_atst_update_camera_dt(0, 0.046875f, 1.0f, pdt);
             return 1;
         }
         case MSG_HIT: {
@@ -1969,16 +1969,16 @@ s32 PlayerAtst_Handler(ObjHandle *obj, u16 msg, void *param) {
                     ion_spark_spawn(&center, 3.0f);
                     sndAddEmitter(0, &data->phys.pos, &data->phys.vel, 24.0f, 0.7f, 0, 0x20, 0x7D, 0x50);
                     fx_random_dir_toward_camera(0, &u.fx.vel, 0.0f, 5, -0xF, 1);
-                    u.fx.f2C = 180.0f;
-                    u.fx.f24 = -0.05f;
-                    u.fx.f1C = 0.5f;
-                    u.fx.f20 = 0.0f;
-                    u.fx.f28 = 0.0f;
+                    u.fx.spin = 180.0f;
+                    u.fx.offsetY = -0.05f;
+                    u.fx.bounce = 0.5f;
+                    u.fx.offsetX = 0.0f;
+                    u.fx.offsetZ = 0.0f;
                     u.fx.vel.x *= -2.0f;
                     u.fx.vel.y *= -2.0f;
                     u.fx.vel.z *= -2.0f;
-                    u.fx.f14 = 4.0f;
-                    u.fx.f18 = -3.0f;
+                    u.fx.gravity = 4.0f;
+                    u.fx.life = -3.0f;
                     data->fire_obj = SfxObj_Detach(&u.fx, obj, "atst_hed");
                     g_LoopEvents |= 2;
                 }
@@ -2030,12 +2030,12 @@ s32 PlayerAtst_Handler(ObjHandle *obj, u16 msg, void *param) {
             hob_inst_release_slot(F5_PTR_GET(pc->model, PlayerAtstModelInst));
             if (!(pc->statusFlags & 0x100)) {
                 if (F5_PTR_GET(g_Viewports[pc->player].view, PlayerViewMode)->mode != 3) {
-                    Model_Draw(F5_PTR_GET(da->f0, void), F5_PTR_GET(pc->model, PlayerAtstModelInst), &pc->phys, 1.0f);
+                    Model_Draw(F5_PTR_GET(da->view, void), F5_PTR_GET(pc->model, PlayerAtstModelInst), &pc->phys, 1.0f);
                     if (data->fire_obj != 0xFFFF) {
                         actor_send_msg(data->fire_obj, 0xE, param);
                     }
                     if (!(pc->statusFlags & 0x80)) {
-                        shadow_mesh_submit(F5_PTR_GET(da->f8, void), F5_PTR_GET(da->f0, void), &pc->phys, F5_PTR_GET(pc->shadow, ShadowCfg));
+                        shadow_mesh_submit(F5_PTR_GET(da->drawList, void), F5_PTR_GET(da->view, void), &pc->phys, F5_PTR_GET(pc->shadow, ShadowCfg));
                     }
                 }
                 hud_target_reticle_update(0, da, &pc->phys);
@@ -2069,7 +2069,7 @@ void Atst_OnAiReset(AtstGameObj *gameObj) {
     atst->state = 2;
 }
 
-static __inline__ void call_47084_c45c8(f32 d1, f32 z, f32 dt) {
+static __inline__ void player_atst_update_camera_zoom(f32 d1, f32 z, f32 dt) {
     Camera_UpdateCraft(0, d1, d1, &g_PlayerOrientMtx, z, dt);
 }
 
@@ -2082,5 +2082,5 @@ void PlayerAtst_UpdateCamera(PlayerAtstCamVars *vars, f32 dt) {
         }
     }
     zoom = 1.0f;
-    call_47084_c45c8(0.046875f, zoom, dt);
+    player_atst_update_camera_zoom(0.046875f, zoom, dt);
 }

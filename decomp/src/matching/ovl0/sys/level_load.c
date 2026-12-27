@@ -15,28 +15,28 @@ typedef struct {
     u8 pad1C[6];
     s16 field22;
     u8 pad24[0x14];
-    s32 f38;
-    s32 f3C;
-    s32 f40;
-    s16 f44;
-    s8 f46;
-    s8 f47;
+    s32 completionTime;
+    s32 shotsFired;
+    s32 hitCount;
+    s16 kills;
+    s8 techPickups;
+    s8 bonusCount;
 } GameInfo;
 typedef struct {
     u16 pauseMask;
-    u16 f2;
-    u16 f4;
+    u16 camToggleMask;
+    u16 targetMask;
     u8 pad6[0x14];
     u16 fireMask;
     u8 pad1C[2];
-    u16 f1E;
-    u16 f20;
-    u16 f22;
+    u16 secondaryMask;
+    u16 specialMask;
+    u16 auxWeaponMask;
 } CtrlBindings;
 typedef struct { u8 pad[0x2A0]; } CraftOrientMtx;
-typedef struct { u16 f0; s16 f2; u8 pad4[0x70]; F5_PTR_CELL(void) f74; u8 pad78[0x558]; } CameraSlot;
+typedef struct { u16 flags; s16 mode; u8 pad4[0x70]; F5_PTR_CELL(void) targetMtx; u8 pad78[0x558]; } CameraSlot;
 typedef struct { u8 active; u8 pad[0x143]; } ViewportSlot;
-typedef struct { s32 f0; s32 f4; s32 f8; s16 fC; s8 fE; s8 fF; } MissionStats;
+typedef struct { s32 completionTime; s32 shotsFired; s32 hitCount; s16 kills; s8 techPickups; s8 bonusCount; } MissionStats;
 typedef struct { f32 x, y, z; } Vec3;
 typedef s32 (*LoopEventFn)(u8, f32);
 typedef struct {
@@ -46,7 +46,7 @@ typedef struct {
 } LoopEvent;
 typedef struct {
     u8 pad0[0x28];
-    u8 f28;
+    u8 orientMtx;
 } CamObj;
 typedef struct HalNode HalNode;
 struct HalNode {
@@ -91,9 +91,9 @@ typedef struct {
     u8 pad114[0x38];
 } Viewport;
 typedef struct {
-    u16 f0, f2, f4, f6, f8, fA, fC, fE, f10, f12, f14, f16;
+    u16 friendAir, player, playerAux, shotsA, shotsB, enemyAir, enemyBuilding, enemyGround, friendBuilding, friendGround, misc, hud;
     u8 pad18[0x1C];
-    u16 f34, f36, f38, f3A, f3C, f3E;
+    u16 fxList, triggerList, scriptList, reservedList, soundList, particleList;
 } ObjLists;
 typedef struct {
     f32 pad[7];
@@ -353,21 +353,21 @@ void level_load_init(void) {
     shadow_system_init();
     for (i = 0; i < 1; i++) {
         g_CtrlKeyLatch_ovl0[i] |= g_CtrlBindings[i].pauseMask;
-        g_CtrlKeyLatch_ovl0[i] |= g_CtrlBindings[i].f4;
-        g_CtrlKeyLatch_ovl0[i] |= g_CtrlBindings[i].f2;
-        g_CtrlKeyLatch_ovl0[i] |= g_CtrlBindings[i].f1E;
+        g_CtrlKeyLatch_ovl0[i] |= g_CtrlBindings[i].targetMask;
+        g_CtrlKeyLatch_ovl0[i] |= g_CtrlBindings[i].camToggleMask;
+        g_CtrlKeyLatch_ovl0[i] |= g_CtrlBindings[i].secondaryMask;
         if (g_GameInfo.craft != 1) {
-            g_CtrlKeyLatch_ovl0[i] |= g_CtrlBindings[i].f22;
+            g_CtrlKeyLatch_ovl0[i] |= g_CtrlBindings[i].auxWeaponMask;
         }
     }
     Camera_InitSlots();
     Camera_Init();
     for (i = 0; i < 1; i++) {
         if (g_Viewports[i].active != 0) {
-            g_Cameras[i].f0 &= ~1;
-            F5_PTR_SET(g_Cameras[i].f74, void, &g_PlayerOrientMtx[i]);
+            g_Cameras[i].flags &= ~1;
+            F5_PTR_SET(g_Cameras[i].targetMtx, void, &g_PlayerOrientMtx[i]);
             Camera_SetPosEuler(&g_Cameras[i], &k_cam_zero_vec, &k_cam_zero_vec);
-            g_Cameras[i].f2 = 2;
+            g_Cameras[i].mode = 2;
         }
     }
     weapons_init();
@@ -388,12 +388,12 @@ void level_load_init(void) {
     for (i = 7; i >= 0; i--) {
         g_LevelTimers[i] = 0.0f;
     }
-    g_MissionStats.f0 = 0;
-    g_MissionStats.f4 = 0;
-    g_MissionStats.f8 = 0;
-    g_MissionStats.fC = 0;
-    g_MissionStats.fE = 0;
-    g_MissionStats.fF = 0;
+    g_MissionStats.completionTime = 0;
+    g_MissionStats.shotsFired = 0;
+    g_MissionStats.hitCount = 0;
+    g_MissionStats.kills = 0;
+    g_MissionStats.techPickups = 0;
+    g_MissionStats.bonusCount = 0;
     hud_craft_actor_message();
     Actor_Find("player_StartPosition");
     Level_CallInit();
@@ -473,20 +473,20 @@ void level_run_main_loop(void) {
             if (g_LoopMode == 0) {
                 Level_CallUpdate(dt);
             }
-            actor_send_msg(g_ObjListIds.f6, 3, &upd);
-            actor_send_msg(g_ObjListIds.f8, 3, &upd);
-            actor_send_msg(g_ObjListIds.f2, 3, &upd);
-            actor_send_msg(g_ObjListIds.f14, 3, &upd);
-            actor_send_msg(g_ObjListIds.fA, 3, &upd);
-            actor_send_msg(g_ObjListIds.f0, 3, &upd);
-            actor_send_msg(g_ObjListIds.fC, 3, &upd);
-            actor_send_msg(g_ObjListIds.f10, 3, &upd);
-            actor_send_msg(g_ObjListIds.fE, 3, &upd);
-            actor_send_msg(g_ObjListIds.f12, 3, &upd);
-            actor_send_msg(g_ObjListIds.f3E, 3, &upd);
-            actor_send_msg(g_ObjListIds.f36, 3, &upd);
-            actor_send_msg(g_ObjListIds.f38, 3, &upd);
-            actor_send_msg(g_ObjListIds.f3C, 3, &upd);
+            actor_send_msg(g_ObjListIds.shotsA, 3, &upd);
+            actor_send_msg(g_ObjListIds.shotsB, 3, &upd);
+            actor_send_msg(g_ObjListIds.player, 3, &upd);
+            actor_send_msg(g_ObjListIds.misc, 3, &upd);
+            actor_send_msg(g_ObjListIds.enemyAir, 3, &upd);
+            actor_send_msg(g_ObjListIds.friendAir, 3, &upd);
+            actor_send_msg(g_ObjListIds.enemyBuilding, 3, &upd);
+            actor_send_msg(g_ObjListIds.friendBuilding, 3, &upd);
+            actor_send_msg(g_ObjListIds.enemyGround, 3, &upd);
+            actor_send_msg(g_ObjListIds.friendGround, 3, &upd);
+            actor_send_msg(g_ObjListIds.particleList, 3, &upd);
+            actor_send_msg(g_ObjListIds.triggerList, 3, &upd);
+            actor_send_msg(g_ObjListIds.scriptList, 3, &upd);
+            actor_send_msg(g_ObjListIds.soundList, 3, &upd);
             Water_Update(dt);
             GameEvents_Update(dt);
         } else {
@@ -494,7 +494,7 @@ void level_run_main_loop(void) {
         }
         speech_update(dt);
         Subtitles_Update(dt);
-        actor_send_msg(g_ObjListIds.f16, 3, &upd);
+        actor_send_msg(g_ObjListIds.hud, 3, &upd);
         Camera_Control();
         Camera_Frame(dt);
         sound_listener_update(dt);
@@ -516,7 +516,7 @@ void level_run_main_loop(void) {
                 F5_PTR_SET(draw.clear, s32, &vp->clearCount);
                 vp->clearCount = 0;
                 F5_PTR_SET(vp->clearRectsPtr, void, vp->clearRects);
-                matrix_scatter_copy_orthonormalize(&draw.camPos, &F5_PTR_GET(vp->camera, CamObj)->f28);
+                matrix_scatter_copy_orthonormalize(&draw.camPos, &F5_PTR_GET(vp->camera, CamObj)->orientMtx);
                 F5_PTR_SET(vp->overlayNode.children, HalNode, NULL);
                 F5_PTR_SET(vp->overlayNode.parent, HalNode, NULL);
                 F5_PTR_SET(vp->overlayNode.prev, HalNode, NULL);
@@ -534,18 +534,18 @@ void level_run_main_loop(void) {
                 F5_PTR_SET(vp->overlayObj.prims, void, NULL);
                 node_pending_pair_clear(&vp->overlayObj);
                 F5_PTR_SET(draw.overlay, HalObject, &vp->overlayObj);
-                actor_send_msg(g_ObjListIds.f6, 4, &draw);
-                actor_send_msg(g_ObjListIds.f8, 4, &draw);
-                actor_send_msg(g_ObjListIds.f2, 4, &draw);
-                actor_send_msg(g_ObjListIds.fA, 4, &draw);
-                actor_send_msg(g_ObjListIds.f0, 4, &draw);
-                actor_send_msg(g_ObjListIds.fC, 4, &draw);
-                actor_send_msg(g_ObjListIds.f10, 4, &draw);
-                actor_send_msg(g_ObjListIds.fE, 4, &draw);
-                actor_send_msg(g_ObjListIds.f12, 4, &draw);
-                actor_send_msg(g_ObjListIds.f14, 4, &draw);
-                actor_send_msg(g_ObjListIds.f34, 4, &draw);
-                actor_send_msg(g_ObjListIds.f16, 4, &draw);
+                actor_send_msg(g_ObjListIds.shotsA, 4, &draw);
+                actor_send_msg(g_ObjListIds.shotsB, 4, &draw);
+                actor_send_msg(g_ObjListIds.player, 4, &draw);
+                actor_send_msg(g_ObjListIds.enemyAir, 4, &draw);
+                actor_send_msg(g_ObjListIds.friendAir, 4, &draw);
+                actor_send_msg(g_ObjListIds.enemyBuilding, 4, &draw);
+                actor_send_msg(g_ObjListIds.friendBuilding, 4, &draw);
+                actor_send_msg(g_ObjListIds.enemyGround, 4, &draw);
+                actor_send_msg(g_ObjListIds.friendGround, 4, &draw);
+                actor_send_msg(g_ObjListIds.misc, 4, &draw);
+                actor_send_msg(g_ObjListIds.fxList, 4, &draw);
+                actor_send_msg(g_ObjListIds.hud, 4, &draw);
                 if (g_DrawPlayerList == 1 && world_node_id != 0xFFFF) {
                     actor_send_msg(world_node_id, 4, &draw);
                 }

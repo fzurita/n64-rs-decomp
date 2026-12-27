@@ -239,7 +239,7 @@ typedef struct {
     F5_PTR_CELL(char) model;
 } ShieldFxParams;
 typedef struct {
-    u32 f00;
+    u32 handler;
     F5_PTR_CELL(ShieldFxVars) data;
     F5_PTR_CELL(Frame) frame;
     F5_PTR_CELL(ShieldModelInst) inst;

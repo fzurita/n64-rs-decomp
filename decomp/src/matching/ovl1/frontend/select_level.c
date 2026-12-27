@@ -38,18 +38,18 @@ typedef struct HalLight {
     Vec3 dir;
     Vec3 color;
     f32 range;
-    f32 f34;
+    f32 intensity;
     u8 pad38[0x20];
 } HalLight;
 typedef struct {
     F5_PTR_CELL(struct ListNode) root;
     F5_PTR_CELL(HalLight) lights;
-    F5_PTR_CELL(void) f08;
-    s32 f0C;
-    s32 f10;
-    s32 f14;
-    s32 f18;
-    s32 f1C;
+    F5_PTR_CELL(void) bitmaps;
+    s32 backBitmaps;
+    s32 width;
+    s32 height;
+    s32 centerX;
+    s32 centerY;
     f32 fov;
     f32 nearClip;
     f32 farClip;
@@ -87,10 +87,10 @@ typedef struct {
 typedef struct View {
     F5_PTR_CELL(ListNode) root;
     u32 pad04;
-    s32 f08;
+    s32 bitmaps;
 } View;
 typedef struct LevelObj {
-    u32 f00;
+    u32 name;
     F5_PTR_CELL(ModelInst) inst;
     u8 pad08[0x18];
 } LevelObj;
@@ -136,32 +136,32 @@ typedef struct ShipPos {
     s16 y;
 } ShipPos;
 typedef struct TriObj {
-    u32 f00;
-    u32 f04;
-    u32 f08;
-    u32 f0C;
-    F5_PTR_CELL(void) f10;
-    u32 f14;
+    u32 nodeNext;
+    u32 nodePrev;
+    u32 parent;
+    u32 child;
+    F5_PTR_CELL(void) meshList;
+    u32 nodeFlags;
     u8 pad18[0x34];
-    u32 f4C;
-    u32 f50;
-    u32 f54;
-    u32 f58;
-    u32 f5C;
-    u32 f60;
-    u32 f64;
-    u32 f68;
-    F5_PTR_CELL(void) f6C;
-    F5_PTR_CELL(Vec3) f70;
-    u32 f74;
+    u32 meshNext;
+    u32 meshPrev;
+    u32 meshParent;
+    u32 meshFlags;
+    u32 meshReserved;
+    u32 numVerts;
+    u32 numNormals;
+    u32 numColors;
+    F5_PTR_CELL(void) polyGroups;
+    F5_PTR_CELL(Vec3) objVerts;
+    u32 normals;
     u8 pad78[0x30];
-    u32 fA8;
-    u32 fAC;
-    F5_PTR_CELL(void) fB0;
-    u32 fB4;
-    u32 fB8;
-    u32 fBC;
-    u32 fC0;
+    u32 groupNext;
+    u32 groupPrev;
+    F5_PTR_CELL(void) polys;
+    u32 numPolys;
+    u32 polyFlags;
+    u32 polyRenderMode;
+    u32 polyMaterial;
     u16 idx[4];
     u8 col[3][4];
     Vec3 verts[3];
@@ -435,12 +435,12 @@ void Bridge_Init(u8 player, u32 level_mask, u32 unlock_mask) {
     g_RenderFrameCount = 0;
     g_BridgeClock = g_BridgePulse = 0.0f;
     F5_PTR_SET(g_BridgeView.lights, HalLight, g_BridgeLights);
-    F5_PTR_SET(g_BridgeView.f08, void, NULL);
-    g_BridgeView.f0C = 0;
-    g_BridgeView.f10 = 0x200;
-    g_BridgeView.f14 = 0x154;
-    g_BridgeView.f18 = 0x100;
-    g_BridgeView.f1C = 0xAA;
+    F5_PTR_SET(g_BridgeView.bitmaps, void, NULL);
+    g_BridgeView.backBitmaps = 0;
+    g_BridgeView.width = 0x200;
+    g_BridgeView.height = 0x154;
+    g_BridgeView.centerX = 0x100;
+    g_BridgeView.centerY = 0xAA;
     g_BridgeView.fov = 45.0f;
     g_BridgeView.nearClip = 0.1171875f;
     g_BridgeView.farClip = 97.65625f;
@@ -463,7 +463,7 @@ void Bridge_Init(u8 player, u32 level_mask, u32 unlock_mask) {
         g_BridgeLights[i].color.y = 0.3f;
         g_BridgeLights[i].color.z = 0.3f;
         g_BridgeLights[i].range = 0.0f;
-        g_BridgeLights[i].f34 = 1.0f;
+        g_BridgeLights[i].intensity = 1.0f;
     }
     g_BridgeLights[1].type = 0;
     g_BridgeLights[1].color.x = 0.1f;
@@ -579,7 +579,7 @@ s32 Bridge_Run(void) {
     LINK_MODEL(F5_PTR_GET(g_BridgeLevelObjs[2].inst, ModelInst));
     LINK_MODEL(F5_PTR_GET(g_BridgeLevelObjs[0].inst, ModelInst));
     ring_cursor_zeroer();
-    F5_PTR_SET(g_BridgeView.f08, void, LayerPool_BuildDrawList(F5_PTR_GET(g_BridgePool, void)));
+    F5_PTR_SET(g_BridgeView.bitmaps, void, LayerPool_BuildDrawList(F5_PTR_GET(g_BridgePool, void)));
     dl_segment_begin(&g_BridgeView);
     dl_frame_seal();
     frame_post_seal_gc();
@@ -1070,35 +1070,35 @@ void Bridge_UpdateIcons(void) {
 
     for (i = 0; i < 7; i++) {
         TriObj *obj = (TriObj *)&g_BridgeIcons[i];
-        obj->f0C = 0;
-        obj->f08 = 0;
-        obj->f04 = 0;
-        obj->f00 = 0;
-        F5_PTR_SET(obj->f10, void, &obj->f4C);
-        obj->f14 = 0;
+        obj->child = 0;
+        obj->parent = 0;
+        obj->nodePrev = 0;
+        obj->nodeNext = 0;
+        F5_PTR_SET(obj->meshList, void, &obj->meshNext);
+        obj->nodeFlags = 0;
 
-        obj->f50 = 0;
-        obj->f4C = 0;
-        obj->f54 = 0;
-        obj->f58 = 0x09000009;
-        obj->f60 = 3;
-        obj->f68 = 0;
-        obj->f5C = 0;
-        obj->f64 = 0;
-        F5_PTR_SET(obj->f6C, void, &obj->fA8);
-        F5_PTR_SET(obj->f70, Vec3, obj->verts);
-        obj->f74 = 0;
-        node_pending_pair_clear(&obj->f4C);
+        obj->meshPrev = 0;
+        obj->meshNext = 0;
+        obj->meshParent = 0;
+        obj->meshFlags = 0x09000009;
+        obj->numVerts = 3;
+        obj->numColors = 0;
+        obj->meshReserved = 0;
+        obj->numNormals = 0;
+        F5_PTR_SET(obj->polyGroups, void, &obj->groupNext);
+        F5_PTR_SET(obj->objVerts, Vec3, obj->verts);
+        obj->normals = 0;
+        node_pending_pair_clear(&obj->meshNext);
 
-        obj->fAC = 0;
-        obj->fA8 = 0;
-        F5_PTR_SET(obj->fB0, void, &obj->fB8);
-        obj->fB4 = 1;
-        obj->fB8 = 0x10;
-        obj->fBC = 0x080C5000;
-        obj->fC0 = 0;
-        obj->fB8 |= 0x82;
-        obj->fC0 = 0;
+        obj->groupPrev = 0;
+        obj->groupNext = 0;
+        F5_PTR_SET(obj->polys, void, &obj->polyFlags);
+        obj->numPolys = 1;
+        obj->polyFlags = 0x10;
+        obj->polyRenderMode = 0x080C5000;
+        obj->polyMaterial = 0;
+        obj->polyFlags |= 0x82;
+        obj->polyMaterial = 0;
 
         for (j = 0; j < 3; j++) {
             obj->idx[j] = j;
@@ -1145,7 +1145,7 @@ void Bridge_UpdateIcons(void) {
         }
 
         {
-            Vec3 *v = F5_PTR_GET(obj->f70, Vec3);
+            Vec3 *v = F5_PTR_GET(obj->objVerts, Vec3);
             v[0].x = 1.0f;
             v[0].y = -2.0f;
             v[0].z = 0.0f;

@@ -35,7 +35,7 @@ typedef struct {
     u8 active;
     u8 pad1[3];
     F5_PTR_CELL(GsysResEntry) file;
-    u32 reserved08;
+    u32 reserved;
     u16 flags;
     u16 pad_e;
     s32 groupIdx;
@@ -125,7 +125,7 @@ typedef struct {
 } GsysResJob;
 typedef struct {
     u8 pad[0x31];
-    u8 flag31;
+    u8 useDriveCache;
 } SysCfg;
 typedef struct {
     u8 name[0x18];
@@ -438,7 +438,7 @@ s32 drive_handle_slot_allocate(s32 *outHandle) {
         drive_handle_table[i].active = 1;
         F5_PTR_SET(drive_handle_table[i].file, GsysResEntry, F5_PTR_GET(F5_PTR_GET(g_drive_task_ring_slots[drive_worker_head_index].req, GsysResRequest)->body.open.entry, GsysResEntry));
         drive_handle_table[i].flags = F5_PTR_GET(g_drive_task_ring_slots[drive_worker_head_index].req, GsysResRequest)->body.open.flags;
-        drive_handle_table[i].reserved08 = 0;
+        drive_handle_table[i].reserved = 0;
         drive_handle_table[i].groupIdx = F5_PTR_GET(g_drive_task_ring_slots[drive_worker_head_index].req, GsysResRequest)->body.open.driveIdx;
         drive_handle_table[i].cacheData = 0;
         *outHandle = i;
@@ -699,7 +699,7 @@ u8 spawn_boot_asset_tasks(s32 cacheSize, void *unused) {
     for (i = 15; (s32)i >= 0; i--) {
         drive_handle_table[i].active = 0;
     }
-    if (F5_PTR_GET(mode_starter_fptr_pp, SysCfg)->flag31 != 0) {
+    if (F5_PTR_GET(mode_starter_fptr_pp, SysCfg)->useDriveCache != 0) {
         g_drive_cache_arena_capacity = cacheSize;
         g_drive_cache_arena_size = cacheSize;
         if (cacheSize != 0) {

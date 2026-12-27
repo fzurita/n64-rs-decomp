@@ -112,7 +112,7 @@ typedef struct {
     f32 size;
 } SfxEmberParams;
 typedef struct {
-    u32 f00;
+    u32 pad00;
     F5_PTR_CELL(SfxEmber) data;
     u8 pad08[0x0E];
     u16 id;
@@ -132,12 +132,12 @@ typedef struct {
     F5_PTR_CELL(Vec3) vel;
     F5_PTR_CELL(Vec3) pos;
     F5_PTR_CELL(Color4) colour;
-    f32 f0C;
-    f32 f10;
-    f32 f14;
-    f32 f18;
-    u16 f1C;
-    u16 f1E;
+    f32 grow;
+    f32 invLife;
+    f32 reserved14;
+    f32 extra;
+    u16 parentObj;
+    u16 type;
 } WaterColParams;
 typedef struct {
     F5_PTR_CELL(Vec3) pos;
@@ -243,7 +243,7 @@ typedef struct {
     u16 objId;
 } SfxWreckSmokeParams;
 typedef struct {
-    u32 f00;
+    u32 pad00;
     F5_PTR_CELL(SfxWreckSmoke) data;
     u8 pad08[0x0E];
     u16 id;
@@ -337,7 +337,7 @@ typedef struct {
 } SparkObjFrame;
 typedef struct { s32 x, y, z; } Vec3i;
 typedef struct { f32 x, y, z; f32 vx, vy, vz; } HitPosVel;
-typedef struct { u32 f0; u16 type; u16 pad; F5_PTR_CELL(HitPosVel) pos; } WeaponHitInfo;
+typedef struct { u32 ids; u16 type; u16 pad; F5_PTR_CELL(HitPosVel) pos; } WeaponHitInfo;
 typedef struct {
     u8 pad00[0x10];
     Vec3 pos;
@@ -401,7 +401,7 @@ typedef struct {
     u16 objId;
 } SfxWakeParams;
 typedef struct {
-    u32 f00;
+    u32 pad00;
     F5_PTR_CELL(SfxWake) data;
     u8 pad08[0x0E];
     u16 id;
@@ -797,13 +797,13 @@ static inline void spawn_water_col(Vec3 *pos, Color4 *colour, f32 r0, f32 r1, f3
         dims[1] = a;
         dims[0] = r0;
         dims[2] = r0;
-        prm.f1C = 0xFFFF;
-        prm.f1E = 3;
+        prm.parentObj = 0xFFFF;
+        prm.type = 3;
         F5_PTR_SET(prm.pos, Vec3, pos);
         F5_PTR_SET(prm.vel, Vec3, (Vec3 *)dims);
-        prm.f18 = b;
-        prm.f10 = 1.0f / life;
-        prm.f0C = r1 - r0;
+        prm.extra = b;
+        prm.invLife = 1.0f / life;
+        prm.grow = r1 - r0;
         F5_PTR_SET(prm.colour, Color4, colour);
         actor_create(&actor_water_spray_handler, &prm, 1, 0xF);
     }

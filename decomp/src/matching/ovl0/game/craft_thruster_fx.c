@@ -149,16 +149,8 @@ void Trails_SetupGlow(CraftVars *cv) {
         obj->flags &= ~8;
         poly = F5_PTR_GET(F5_PTR_GET(obj->prims, HalMesh)->polys, u8);
         for (p = 0; p < F5_PTR_GET(obj->prims, HalMesh)->numPolys; p++) {
-#ifdef PC_PORT
-            /* On N64 BE, poly+4..+7 is a u32 layout word whose upper halfword
-             * (poly+4..+5) holds vtx_off (bits 23..18) and top byte (poly+4)
-             * holds stride/4 (bits 29..24). pc_asset_endian.c byte-swaps poly+4
-             * as a u32, so extract vtx_off and stride from *(u32 *)(poly + 4). */
             u32 layout = *(u32 *)(poly + 4);
             u16 *idx = (u16 *)(poly + ((layout >> 16) & 0xFC));
-#else
-            u16 *idx = (u16 *)(poly + (*(u16 *)(poly + 4) & 0xFC));
-#endif
 
             F5_PTR_SET(g_TrailGlowState.verts[g_TrailGlowState.quads][0], TrailGlowVert, &F5_PTR_GET(obj->verts, TrailGlowVert)[idx[0]]);
             g_TrailGlowState.rest[g_TrailGlowState.quads][0] = F5_PTR_GET(obj->verts, TrailGlowVert)[idx[0]];
@@ -176,6 +168,7 @@ void Trails_SetupGlow(CraftVars *cv) {
             g_TrailGlowState.center[g_TrailGlowState.quads].z = (u32)(F5_PTR_GET(g_TrailGlowState.verts[g_TrailGlowState.quads][0], TrailGlowVert)->z + F5_PTR_GET(g_TrailGlowState.verts[g_TrailGlowState.quads][1], TrailGlowVert)->z +
                                                 F5_PTR_GET(g_TrailGlowState.verts[g_TrailGlowState.quads][2], TrailGlowVert)->z + F5_PTR_GET(g_TrailGlowState.verts[g_TrailGlowState.quads][3], TrailGlowVert)->z) >> 2;
 #ifdef PC_PORT
+            /* On N64 BE, top byte of u32 layout sits at poly+4; on PC LE use layout >> 22. */
             poly += (layout >> 22) & 0xFC;
 #else
             poly += (*(u8 *)(poly + 4) & 0x3F) * 4;

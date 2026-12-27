@@ -46,15 +46,15 @@ typedef struct {
     Vec3f scale;
     u8 pad34[0x6C - 0x34];
     s32 health;
-    s32 f70;
-    s32 f74;
-    s32 f78;
-    s32 f7C;
-    s32 f80;
-    s32 f84;
+    s32 destroyCounter;
+    s32 destroyCounterDelta;
+    s32 destroyFlag;
+    s32 destroyFlagState;
+    s32 destroyExtraArg0;
+    s32 destroyExtraArg1;
     u8 pad88[4];
     s32 team;
-    s32 f90;
+    s32 isPriorityTarget;
     f32 track_speed;
     s32 spin_mode;
     s32 target_arg;
@@ -82,7 +82,7 @@ typedef struct {
     f32 scale;
     f32 yaw;
     f32 pitch;
-    f32 f5C;
+    f32 pivot_y;
     f32 spin_speed;
     u16 g0;
     u16 g1;
@@ -195,11 +195,11 @@ s32 RadarDish_Handler(ObjHandle *obj, u16 msg, void *msg_data) {
         F5_PTR_SET(obj->model_ptr, ModelInst, F5_PTR_GET(data->model, ModelInst));
         data->g0 = actor_list_add(g_ObjListIds[0x1C / 2], obj);
         data->g1 = actor_list_add(g_ObjListIds[(cfg->team == 1) ? (0x26 / 2) : ((cfg->team == 0) ? (0x28 / 2) : (0x2A / 2))], obj);
-        data->f5C = (data->scale / 0.05f) * -4.0f;
+        data->pivot_y = (data->scale / 0.05f) * -4.0f;
         F5_PTR_SET(data->part1, PartInst, hob_inst_find_node_by_name(F5_PTR_GET(data->model, ModelInst), k_radardish_node_top_tran, &data->part1_def));
         F5_PTR_SET(data->part2, PartInst, hob_inst_find_node_by_name(F5_PTR_GET(data->model, ModelInst), k_radardish_node_dish, &data->part2_def));
         data->g2 = actor_list_add(g_ObjListIds[(cfg->team == 1) ? (0xE / 2) : (0x12 / 2)], obj);
-        if (cfg->f90 != 0) {
+        if (cfg->isPriorityTarget != 0) {
             data->g3 = actor_list_add(g_ObjListIds[(cfg->team == 1) ? (0x1A / 2) : (0x18 / 2)], obj);
         } else {
             data->g3 = 0xFFFF;
@@ -218,7 +218,7 @@ s32 RadarDish_Handler(ObjHandle *obj, u16 msg, void *msg_data) {
             data->snd_active = 0;
             _sndRemoveEmitter(&data->snd_handle);
         }
-        Ai_OnDestroyed(F5_PTR_GET(data->ai, void), ai_get_hp(F5_PTR_GET(data->ai, void)) <= 0, F5_PTR_GET(data->cfg, SpawnCfg), 0, &F5_PTR_GET(data->cfg, SpawnCfg)->f70);
+        Ai_OnDestroyed(F5_PTR_GET(data->ai, void), ai_get_hp(F5_PTR_GET(data->ai, void)) <= 0, F5_PTR_GET(data->cfg, SpawnCfg), 0, &F5_PTR_GET(data->cfg, SpawnCfg)->destroyCounter);
         actor_ai_destroy(&data->ai);
         Sfx_FreeGlows(data->fire_fx, F5_PTR_GET(data->model, ModelInst));
         hob_inst_destroy(F5_PTR_GET(data->model, ModelInst));
@@ -357,7 +357,7 @@ s32 RadarDish_Handler(ObjHandle *obj, u16 msg, void *msg_data) {
                     actor_list_remove(data->g3, obj);
                 }
                 actor_list_add(g_ObjListMisc, obj);
-                Actor_ApplyFlags(F5_PTR_GET(data->cfg, SpawnCfg)->f78, F5_PTR_GET(data->cfg, SpawnCfg)->f7C, F5_PTR_GET(data->cfg, SpawnCfg)->f70, F5_PTR_GET(data->cfg, SpawnCfg)->f74, F5_PTR_GET(data->cfg, SpawnCfg)->f80, F5_PTR_GET(data->cfg, SpawnCfg)->f84);
+                Actor_ApplyFlags(F5_PTR_GET(data->cfg, SpawnCfg)->destroyFlag, F5_PTR_GET(data->cfg, SpawnCfg)->destroyFlagState, F5_PTR_GET(data->cfg, SpawnCfg)->destroyCounter, F5_PTR_GET(data->cfg, SpawnCfg)->destroyCounterDelta, F5_PTR_GET(data->cfg, SpawnCfg)->destroyExtraArg0, F5_PTR_GET(data->cfg, SpawnCfg)->destroyExtraArg1);
                 Ai_CountMode1(obj);
                 ai_clear_target(F5_PTR_GET(data->ai, void));
                 actor_entry_mark_dead(obj);

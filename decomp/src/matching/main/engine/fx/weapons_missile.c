@@ -15,7 +15,7 @@ typedef struct {
     f32 w;
 } Quat;
 typedef struct {
-    s32 f0;
+    s32 inst;
     Vec3f pos;
     Vec3f fwd;
     Vec3f up;
@@ -70,10 +70,10 @@ typedef struct {
     Vec3f fwd;
     f32 w;
     f32 h;
-    s32 f20;
+    s32 minRange;
     F5_PTR_CELL(void) self;
-    u16 f28;
-    u8 f2A;
+    u16 selfId;
+    u8 skipFlagged;
     u8 pad2B;
     u16 out[32];
 } PickQuery;
@@ -429,10 +429,10 @@ static inline s32 Missile_PickTarget(ObjBody *body, s32 count, f32 w, f32 h, u16
     q.fwd = body->fwd;
     q.w = w;
     q.h = h;
-    q.f20 = 0;
-    q.f28 = 0xFFFF;
+    q.minRange = 0;
+    q.selfId = 0xFFFF;
     F5_PTR_SET(q.self, void, &tag);
-    q.f2A = 1;
+    q.skipFlagged = 1;
     n = spatial_cone_query_entities(&q);
     if (n > 0) {
         s32 i = 0;

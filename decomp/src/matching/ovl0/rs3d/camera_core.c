@@ -122,11 +122,11 @@ typedef struct {
 } HitMsg;
 typedef struct {
     s32 pad0;
-    s32 f4;
+    s32 serial;
     u8 pad8[0x10];
-    u8 f18;
+    u8 kind;
 } Msg9;
-typedef struct { u8 pad[0x18]; s8 f18; u8 pad2[7]; } Msg20;
+typedef struct { u8 pad[0x18]; s8 kind; u8 pad2[7]; } Msg20;
 extern s32 g_speeder_laser_params;
 extern Vec3f g_speeder_cockpit_gun_offsets[];
 extern f32 g_WarningTimer;
@@ -401,8 +401,8 @@ s32 Speeder_Handler(GameObj *obj, u16 msg, void *param) {
                 TowCable_Draw(param);
                 break;
             case MSG_NOTE:
-                if (((Msg9 *)param)->f18 == 14) {
-                    TowCable_CheckTarget(((Msg9 *)param)->f4);
+                if (((Msg9 *)param)->kind == 14) {
+                    TowCable_CheckTarget(((Msg9 *)param)->serial);
                 }
                 break;
         }
@@ -469,8 +469,8 @@ s32 Speeder_Handler(GameObj *obj, u16 msg, void *param) {
             Speeder_Update(vars, *(f32 *)param);
             break;
         case MSG_NOTE:
-            if (((Msg9 *)param)->f18 == 14) {
-                TowCable_CheckTarget(((Msg9 *)param)->f4);
+            if (((Msg9 *)param)->kind == 14) {
+                TowCable_CheckTarget(((Msg9 *)param)->serial);
             }
             break;
         case MSG_HIT: {
@@ -506,7 +506,7 @@ void Speeder_NotifyCableCut(void) {
     Msg20 msg;
 
     if (Player_GetCraftType(0) == 4 && F5_PTR_GET(g_SpeederVars, SpeederVars)->towing != 0 && F5_PTR_GET(g_SpeederVars, SpeederVars)->slow != 0) {
-        msg.f18 = 0xD;
+        msg.kind = 0xD;
         actor_send_msg(F5_PTR_GET(g_SpeederVars, SpeederVars)->leg_id, 9, &msg);
     }
 }

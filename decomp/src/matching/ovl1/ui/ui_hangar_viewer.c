@@ -36,7 +36,7 @@ typedef struct {
 } ModelDef;
 typedef struct {
     F5_PTR_CELL(ModelDef) def;
-    F5_PTR_CELL(void) f04;
+    F5_PTR_CELL(void) lodDist;
     u8 pad08[0x04];
     HalNode node;
 } ModelInst;
@@ -52,7 +52,7 @@ typedef struct {
     f32 fovDeg;
     f32 zNear;
     f32 zFar;
-    s32 f2C;
+    s32 viewMatrixWord0;
 } HalView;
 typedef struct Actor {
     u8 pad00[0x10];
@@ -83,15 +83,15 @@ typedef struct {
 } ScrollerCraft;
 typedef struct ScrollerPoly {
     u32 flags;
-    u32 f04;
+    u32 renderMode;
     u32 material;
     u16 v0, v1, v2, v3;
     u16 uv[4][2];
     u8 rgba[4];
 } ScrollerPoly;
 typedef struct ScrollerLetter {
-    u32 f00;
-    u32 f04;
+    u32 next;
+    u32 prev;
     F5_PTR_CELL(ScrollerPoly) polys;
     u32 numPolys;
     ScrollerPoly poly;
@@ -108,27 +108,27 @@ typedef struct ScrollerLine {
 } ScrollerLine;
 typedef struct HalTextNode {
     u8 pad00[0x14];
-    u32 f14;
-    u32 f18;
+    u32 flags;
+    u32 reserved;
     u8 local[0x30];
 } HalTextNode;
 typedef struct Mtx {
     f32 m[12];
 } Mtx;
 typedef struct ReverbCfg {
-    u16 f00;
-    u16 f02;
+    u16 durMs;
+    u16 delayMs0;
     u8 pad04[0xE];
-    u8 f12;
+    u8 level0;
     u8 pad13[7];
-    u8 f1A;
-    u8 f1B;
-    u8 f1C;
+    u8 tapCount;
+    u8 mixLevel;
+    u8 coeffsOn;
     u8 pad1D;
-    u16 f1E;
-    u16 f20;
-    u16 f22;
-    u16 f24;
+    u16 coeff0;
+    u16 coeff1;
+    u16 coeff2;
+    u16 coeff3;
 } ReverbCfg;
 typedef struct ItemNode {
     F5_PTR_CELL(struct ItemNode) next;
@@ -143,14 +143,14 @@ typedef struct ListNode {
     F5_PTR_CELL(struct ListNode) next;
     F5_PTR_CELL(struct ListNode) prev;
 } ListNode;
-typedef struct ListHead20 {
+typedef struct PolyGroupListHead {
     u8 pad00[0x20];
     F5_PTR_CELL(ListNode) head;
-} ListHead20;
-typedef struct ListHead10 {
+} PolyGroupListHead;
+typedef struct MeshListHead {
     u8 pad00[0x10];
     F5_PTR_CELL(ListNode) head;
-} ListHead10;
+} MeshListHead;
 
 extern u8 g_ScrollerFlyByCraftCount[];
 extern s32 g_ScrollerSong;
@@ -281,8 +281,8 @@ void Scroller_FreeObjects(ItemList *list);
 void Scroller_FreeFlyBy(u8 chapter);
 s32 *ui_hangar_camera_update(f32 yOff);
 void Scroller_HwCallLocked(s32 unused0);
-void ui_hangar_list_append(ListHead20 *list, ListNode *node);
-void ui_hangar_node_append(ListHead10 *list, ListNode *node);
+void ui_hangar_list_append(PolyGroupListHead *list, ListNode *node);
+void ui_hangar_node_append(MeshListHead *list, ListNode *node);
 
 #define LIST_PREPEND(head, nd) do { \
     if (F5_PTR_SET((nd)->next, HalNode, F5_PTR_GET((head), HalNode)) != NULL) { \
@@ -541,12 +541,12 @@ static __inline__ void Scroller_InitRow(ScrollerLetter *l, u16 mat, f32 x, f32 y
     s32 k;
     ScrollerPoly *p = &l->poly;
 
-    l->f04 = 0;
-    l->f00 = 0;
+    l->prev = 0;
+    l->next = 0;
     F5_PTR_SET(l->polys, ScrollerPoly, p);
     l->numPolys = 1;
     l->poly.flags = 0xC;
-    p->f04 = 0x0A0C9005;
+    p->renderMode = 0x0A0C9005;
     p->material = 0;
     l->poly.flags |= 0x82;
     p->material = (u32)mat << 16;
@@ -711,7 +711,7 @@ f32 ui_hangar_text_layout(u8 row, HalTextNode *node) {
         }
     } while (ch != 0);
 
-    node->f14 = 0;
+    node->flags = 0;
     hal_MtxIdentity(node->local);
     return y;
 }
@@ -737,16 +737,16 @@ void ui_hangar_audio_init(u8 idx) {
     sndVolume(0x7F, 0x32, 0xFE);
     sndVolume(0x78, 0x32, 0xFD);
 
-    g_ScrollerReverb.f00 = 0xA0;
-    g_ScrollerReverb.f1A = 1;
-    g_ScrollerReverb.f02 = 0xA0;
-    g_ScrollerReverb.f12 = 0x78;
-    g_ScrollerReverb.f1B = 0x32;
-    g_ScrollerReverb.f1C = 1;
-    g_ScrollerReverb.f1E = 0x51E;
-    g_ScrollerReverb.f20 = 0xF5C;
-    g_ScrollerReverb.f22 = 0x1999;
-    g_ScrollerReverb.f24 = 0x800;
+    g_ScrollerReverb.durMs = 0xA0;
+    g_ScrollerReverb.tapCount = 1;
+    g_ScrollerReverb.delayMs0 = 0xA0;
+    g_ScrollerReverb.level0 = 0x78;
+    g_ScrollerReverb.mixLevel = 0x32;
+    g_ScrollerReverb.coeffsOn = 1;
+    g_ScrollerReverb.coeff0 = 0x51E;
+    g_ScrollerReverb.coeff1 = 0xF5C;
+    g_ScrollerReverb.coeff2 = 0x1999;
+    g_ScrollerReverb.coeff3 = 0x800;
     sndAddStudioInput(&g_ScrollerReverb);
 
     g_ScrollerSong = sndSeqPlay(2, 2, sound_get_song_data(2), 0);
@@ -911,7 +911,7 @@ void ui_hangar_models_init(u8 idx) {
     for (i = 0; i < g_ScrollerFlyByCraftCount[idx]; i++) {
         Actor *a;
         F5_PTR_SET(g_ScrollerFlyObjs[i].inst, ModelInst, hob_inst_create(F5_PTR_GET(g_ScrollerCraftModels[idx][i], char)));
-        F5_PTR_SET(F5_PTR_GET(g_ScrollerFlyObjs[i].inst, ModelInst)->f04, void, g_ScrollerLodDist);
+        F5_PTR_SET(F5_PTR_GET(g_ScrollerFlyObjs[i].inst, ModelInst)->lodDist, void, g_ScrollerLodDist);
         g_ScrollerFlyObjs[i].routePos = (f32)i * -0.05f;
         F5_PTR_SET(g_ScrollerFlyObjs[i].craftFX, void, Glow_Create(F5_PTR_GET(g_ScrollerFlyObjs[i].inst, ModelInst)));
         sprintf(name, "route_%d", (u16)(i % 3));
@@ -1038,7 +1038,7 @@ void Scroller_HwCallLocked(s32 unused0) {
     sndRemoveStudioInput();
 }
 
-void ui_hangar_list_append(ListHead20 *list, ListNode *node) {
+void ui_hangar_list_append(PolyGroupListHead *list, ListNode *node) {
     ListNode *cur;
     if (F5_PTR_GET(list->head, ListNode) == NULL) {
         F5_PTR_SET(list->head, ListNode, node);
@@ -1052,7 +1052,7 @@ void ui_hangar_list_append(ListHead20 *list, ListNode *node) {
     F5_PTR_SET(node->prev, ListNode, cur);
 }
 
-void ui_hangar_node_append(ListHead10 *list, ListNode *node) {
+void ui_hangar_node_append(MeshListHead *list, ListNode *node) {
     ListNode *cur;
     if (F5_PTR_GET(list->head, ListNode) == NULL) {
         F5_PTR_SET(list->head, ListNode, node);

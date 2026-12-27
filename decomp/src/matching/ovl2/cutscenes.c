@@ -498,34 +498,34 @@ typedef struct {
 } CsScriptTimers;
 typedef struct {
     u8 pad0[0x10];
-    u16 video_unk10;
+    u16 video_mode;
     u16 video_width;
     u16 video_height;
-    u16 video_unk16;
-    u8 video_unk18;
+    u16 video_bpp;
+    u8 video_buffers;
     u8 pad19[3];
     s32 sound_freq;
     u8 sound_voices;
-    u8 sound_unk21;
+    u8 sound_sfxVoices;
     u8 sound_channels;
     u8 pad23[5];
     u32 hal_flags28;
-    u32 hal_unk2c;
+    u32 hal_gfxFlags;
     u32 hal_mem30;
     u32 hal_mem34;
     u32 hal_mem38;
-    u16 hal_unk3c;
-    u16 hal_unk3e;
+    u16 hal_maxNodes;
+    u16 hal_maxDrawItems;
     u16 borderTop;
     u16 borderBottom;
     u32 hal_flags44;
     u8 pad48[8];
 } AppDescriptor;
 typedef struct {
-    u16 f0;
-    u16 f2;
-    u16 f4;
-    u16 f6;
+    u16 maxDrawItems;
+    u16 gfxMemKb;
+    u16 dlMemKb;
+    u16 poolMemKb;
 } MemCfg;
 typedef struct {
     u8 pad0[0x10];
@@ -650,10 +650,10 @@ typedef struct {
     u32 padC;
     Vec3 pos;
     Vec3 up;
-    s32 field28;
-    f32 field2C;
-    f32 field30;
-    F5_PTR_CELL(const char) field34;
+    s32 blastFlags;
+    f32 blastScale;
+    f32 blastRadius;
+    F5_PTR_CELL(const char) destroyedModel;
 } ObjHitMsg;
 typedef struct {
     s16 state;
@@ -873,12 +873,12 @@ typedef struct {
     CsExtraEvent events[1];
 } CsScriptExtra;
 typedef struct {
-    s32 f0;
-    f32 f4;
-    f32 f8;
-    f32 fC;
-    s16 f10;
-    u8 f12;
+    s32 fromRaw;
+    f32 to;
+    f32 start;
+    f32 end;
+    s16 slot;
+    u8 active;
     u8 pad13;
 } WingEntry;
 typedef struct {
@@ -899,7 +899,7 @@ typedef struct {
     u8 pad_end[0x82];
 } CutObj;
 typedef struct {
-    u16 f0;
+    u16 id;
     u8 pad[0x2E];
 } Ovl2Entry30;
 typedef struct {
@@ -1445,22 +1445,22 @@ void FettMain_FruteLoop(u16 level, u8 type, u8 flag) {
     ovl_heap_region_disable();
 }
 
-static const char s_ovl2_611c[] = "cuts/id%d_%s";
-static const char s_ovl2_612c[] = "pl_crafts/vwing";
-static const char s_ovl2_613c[] = "pl_crafts/t16";
+static const char s_str_cuts_fmt[] = "cuts/id%d_%s";
+static const char s_str_craft_vwing[] = "pl_crafts/vwing";
+static const char s_str_craft_t16[] = "pl_crafts/t16";
 
 CsScriptLoad *Cutscene_LoadScript(u8 level, u8 type) {
     char name[0x20];
     CsScriptLoad *script;
     u32 i;
 
-    sprintf(name, (char *)s_ovl2_611c, level, F5_PTR_GET(k_CsScriptSuffixes[type], const char));
+    sprintf(name, (char *)s_str_cuts_fmt, level, F5_PTR_GET(k_CsScriptSuffixes[type], const char));
     script = Data_LoadResourceEx(name, 0x10);
     Cutscene_LoadCraftModel(script, g_GameInfo.craft);
     g_CsEventIdx = 0;
     if (level == 0x13 && (g_GameInfo.progressFlags & 2)) {
-        __builtin_memcpy(script->objects[32].model.w, (char *)s_ovl2_612c, 16);
-        __builtin_memcpy(script->objects[35].model.w, (char *)s_ovl2_612c, 16);
+        __builtin_memcpy(script->objects[32].model.w, (char *)s_str_craft_vwing, 16);
+        __builtin_memcpy(script->objects[35].model.w, (char *)s_str_craft_vwing, 16);
     }
     F5_PTR_SET(g_CsObjects, CsSlot, heap_alloc(script->numObjects * sizeof(CsSlot), 0x10));
     mem_fill_byte_fast(F5_PTR_GET(g_CsObjects, CsSlot), 0, script->numObjects * sizeof(CsSlot));
@@ -1473,7 +1473,7 @@ CsScriptLoad *Cutscene_LoadScript(u8 level, u8 type) {
         hal_MtxIdentity(F5_PTR_GET(g_CsObjects, CsSlot)[i].world);
         k = strlen(script->objects[i].model.s) - 1;
         F5_PTR_GET(g_CsObjects, CsSlot)[i].nameEnd = k;
-        if (string_compare_strlen_bound(script->objects[i].model.s, (char *)s_ovl2_613c) != 0 &&
+        if (string_compare_strlen_bound(script->objects[i].model.s, (char *)s_str_craft_t16) != 0 &&
             (u32)(script->objects[i].model.s[k] - '0') < 10) {
             do {
                 k--;
@@ -1545,13 +1545,13 @@ void Cutscene_PlaceObject(const CsKey *a, f32 *out, f32 t, f32 c, u8 d) {
     *out = (w[0] * v[0]) + (w[1] * v[1]) + (w[2] * v[2]) + (w[3] * v[3]);
 }
 
-static const char s_ovl2_6198[] = "big_cor";
-static const char s_ovl2_61a0[] = "imp_stuff/atst";
-static const char s_ovl2_61b0[] = "imp_stuff/atat";
-static const char s_ovl2_61c0[] = "imp_stuff/wrld_dvfx";
-static const char s_ovl2_61d4[] = "nin";
-static const char s_ovl2_61d8[] = "f5";
-static const char s_ovl2_61dc[] = "factor";
+static const char s_str_backdrop_big_cor[] = "big_cor";
+static const char s_str_model_atst[] = "imp_stuff/atst";
+static const char s_str_model_atat[] = "imp_stuff/atat";
+static const char s_str_model_wrld_dvfx[] = "imp_stuff/wrld_dvfx";
+static const char s_str_backdrop_nin[] = "nin";
+static const char s_str_backdrop_f5[] = "f5";
+static const char s_str_backdrop_factor[] = "factor";
 
 void FloatBits(s32 level, s32 unused1) {
     hob_model_init();
@@ -1571,26 +1571,26 @@ void FloatBits(s32 level, s32 unused1) {
             g_WorldFogColor[0] = 0;
             g_WorldFogColor[1] = 0;
             g_WorldFogColor[2] = 0;
-            F5_PTR_SET(g_CsLogoBackdrop, void, Cutscene_CreateBackdrop((char *)s_ovl2_6198, 0x40, 0x20, 0));
+            F5_PTR_SET(g_CsLogoBackdrop, void, Cutscene_CreateBackdrop((char *)s_str_backdrop_big_cor, 0x40, 0x20, 0));
             ui_layer_list_insert_sorted(F5_PTR_GET(g_CsLayerPool, void), Cutscene_GetBackdropLayer(F5_PTR_GET(g_CsLogoBackdrop, void)), 0x14);
             Cutscene_InitFire();
         }
         break;
     case LEVEL_CONSTRUCTION_YARDS:
-        hob_model_load((char *)s_ovl2_61a0, 0, 1, 0);
-        hob_model_load((char *)s_ovl2_61b0, 0, 1, 0);
+        hob_model_load((char *)s_str_model_atst, 0, 1, 0);
+        hob_model_load((char *)s_str_model_atat, 0, 1, 0);
         break;
     case LEVEL_CALAMARI:
-        hob_model_load((char *)s_ovl2_61c0, 0, 0, 0);
+        hob_model_load((char *)s_str_model_wrld_dvfx, 0, 0, 0);
         break;
     case LEVEL_TEST:
         World_SetViewAspect(1.0f);
         g_WorldFogColor[0] = 0xFF;
         g_WorldFogColor[1] = 0xFF;
         g_WorldFogColor[2] = 0xFF;
-        F5_PTR_SET(g_CsFactorBackdrop, void, Cutscene_CreateBackdrop((char *)s_ovl2_61d4, 0x40, 0x40, 0));
-        F5_PTR_SET(g_CsFactor5Backdrop, void, Cutscene_CreateBackdrop((char *)s_ovl2_61d8, 0x40, 0x20, 0));
-        F5_PTR_SET(g_CsNintendoBackdrop, void, Cutscene_CreateBackdrop((char *)s_ovl2_61dc, 0x80, 0x20, 1));
+        F5_PTR_SET(g_CsFactorBackdrop, void, Cutscene_CreateBackdrop((char *)s_str_backdrop_nin, 0x40, 0x40, 0));
+        F5_PTR_SET(g_CsFactor5Backdrop, void, Cutscene_CreateBackdrop((char *)s_str_backdrop_f5, 0x40, 0x20, 0));
+        F5_PTR_SET(g_CsNintendoBackdrop, void, Cutscene_CreateBackdrop((char *)s_str_backdrop_factor, 0x80, 0x20, 1));
         ui_layer_list_insert_sorted(F5_PTR_GET(g_CsLayerPool, void), Cutscene_GetBackdropLayer(F5_PTR_GET(g_CsFactorBackdrop, void)), 0x14);
         ui_layer_list_insert_sorted(F5_PTR_GET(g_CsLayerPool, void), Cutscene_GetBackdropLayer(F5_PTR_GET(g_CsFactor5Backdrop, void)), 0x16);
         ui_layer_list_insert_sorted(F5_PTR_GET(g_CsLayerPool, void), Cutscene_GetBackdropLayer(F5_PTR_GET(g_CsNintendoBackdrop, void)), 0x14);
@@ -1771,7 +1771,7 @@ void *Cutscene_CreateInstance(CamHalView *view, CsScriptCam *script, u8 camIdx, 
     return &g_CsCamPos;
 }
 
-static const char s_ovl2_6264[] = "l_";
+static const char s_str_prefix_lod[] = "l_";
 
 Vec3 *Cutscene_AttachObject(CsScriptAttach *script, u8 id, void *m, f32 t) {
     f32 axis[3];
@@ -1814,7 +1814,7 @@ Vec3 *Cutscene_AttachObject(CsScriptAttach *script, u8 id, void *m, f32 t) {
     pivot[1] *= 0.25f;
     pivot[2] *= 0.25f;
     if (rec->flags & 0x80) {
-        if (!Cutscene_BytesDiffer(rec->name, (char *)s_ovl2_6264, 2)) {
+        if (!Cutscene_BytesDiffer(rec->name, (char *)s_str_prefix_lod, 2)) {
             scale = g_CsCraftTable[((CsSlotScale *)F5_PTR_GET(g_CsObjects, CsSlot))[id].craft].scale;
         } else {
             f32 craftScale = g_CsCraftTable[((CsSlotScale *)F5_PTR_GET(g_CsObjects, CsSlot))[id].craft].scale;
@@ -1854,8 +1854,8 @@ static __inline__ u8 bytes_differ(const u8 *a, const u8 *b, u32 len) {
     return 0;
 }
 
-static const char s_ovl2_627c[] = "***";
-static const char s_ovl2_6280[] = "pl_crafts/rmobil";
+static const char s_str_table_sentinel[] = "***";
+static const char s_str_craft_rmobil[] = "pl_crafts/rmobil";
 
 void Cutscene_CreateCrafts(CsScriptCrafts *script, u8 level, u8 pass) {
     u8 path[0x40];
@@ -1887,7 +1887,7 @@ void Cutscene_CreateCrafts(CsScriptCrafts *script, u8 level, u8 pass) {
         if (k < 0) {
             k = 0;
         }
-        if (!bytes_differ((const u8 *)&path[k], (const u8 *)(char *)s_ovl2_6264, 2)) {
+        if (!bytes_differ((const u8 *)&path[k], (const u8 *)(char *)s_str_prefix_lod, 2)) {
             k += 2;
         }
         name_table_entry_walk(name, path);
@@ -1898,19 +1898,19 @@ void Cutscene_CreateCrafts(CsScriptCrafts *script, u8 level, u8 pass) {
             j++;
         }
         lod_index = 0;
-        while (string_compare_strlen_bound(g_CsCraftTable[lod_index].name, (char *)s_ovl2_627c) != 0) {
+        while (string_compare_strlen_bound(g_CsCraftTable[lod_index].name, (char *)s_str_table_sentinel) != 0) {
             if (string_compare_strlen_bound(&name[k], g_CsCraftTable[lod_index].name) == 0) {
                 break;
             }
             lod_index++;
         }
-        if (bytes_differ((const u8 *)path, (const u8 *)(char *)s_ovl2_6264, 2)) {
+        if (bytes_differ((const u8 *)path, (const u8 *)(char *)s_str_prefix_lod, 2)) {
             u8 found = 0;
             const void *pkg = (strlen(g_CsCraftTable[lod_index].package) != 0) ? (const void *)g_CsCraftTable[lod_index].package : (const void *)path;
             u8 q;
 
-            if (level == 0x13 && (g_GameProgressFlags & 2) && string_compare_strlen_bound(pkg, (char *)s_ovl2_612c) == 0) {
-                pkg = (char *)s_ovl2_6280;
+            if (level == 0x13 && (g_GameProgressFlags & 2) && string_compare_strlen_bound(pkg, (char *)s_str_craft_vwing) == 0) {
+                pkg = (char *)s_str_craft_rmobil;
             }
             for (q = 0; q < nloaded; q++) {
                 if (string_compare_strlen_bound(loaded[q], pkg) == 0) {
@@ -2124,18 +2124,18 @@ void Cutscene_UpdateTracks(TrackHalView *view, CsScriptTracks *script, f32 dt, f
     }
 }
 
-static const Vec3 s_ovl2_62a0 = {0.0f, 1.0f, 0.0f};
-static const Color4 s_ovl2_62ac = {0xFF, 0xFF, 0xFF, 0x80};
-static const char s_ovl2_62b0[] = "a";
-static const char s_ovl2_62b4[] = "b";
-static const char s_ovl2_62b8[] = "a_b";
-static const char s_ovl2_62bc[] = "c_d";
+static const Vec3 s_vec_unit_up = {0.0f, 1.0f, 0.0f};
+static const Color4 s_color_white_half_alpha = {0xFF, 0xFF, 0xFF, 0x80};
+static const char s_str_gun_a[] = "a";
+static const char s_str_gun_b[] = "b";
+static const char s_str_gun_ab[] = "a_b";
+static const char s_str_gun_cd[] = "c_d";
 #ifdef PC_PORT
-static const GunNames s_ovl2_62c0 = {{0, 0, 0, 0}};
+static const GunNames s_gun_locator_names = {{0, 0, 0, 0}};
 #else
-static const GunNames s_ovl2_62c0 = {{s_ovl2_62b0, s_ovl2_62b4, s_ovl2_62b8, s_ovl2_62bc}};
+static const GunNames s_gun_locator_names = {{s_str_gun_a, s_str_gun_b, s_str_gun_ab, s_str_gun_cd}};
 #endif
-static const Vec3 s_ovl2_62d0 = {1.0f, 1.0f, 1.0f};
+static const Vec3 s_vec_unit_scale = {1.0f, 1.0f, 1.0f};
 
 u8 Cutscene_ProcessEvent(CsScriptEvents *script, u32 id, u8 a, f32 b, u8 c) {
     Vec3 up;
@@ -2148,8 +2148,8 @@ u8 Cutscene_ProcessEvent(CsScriptEvents *script, u32 id, u8 a, f32 b, u8 c) {
     u8 result;
     u32 k;
 
-    up = s_ovl2_62a0;
-    color.rgba = s_ovl2_62ac;
+    up = s_vec_unit_up;
+    color.rgba = s_color_white_half_alpha;
     result = a;
 
     while (g_CsEventIdx < 200) {
@@ -2245,14 +2245,14 @@ u8 Cutscene_ProcessEvent(CsScriptEvents *script, u32 id, u8 a, f32 b, u8 c) {
             if (ev->arg[1] < 0xF) {
                 f32 speed;
 
-                names = s_ovl2_62c0;
+                names = s_gun_locator_names;
 #ifdef PC_PORT
-                F5_PTR_SET(names.names[0], const char, s_ovl2_62b0);
-                F5_PTR_SET(names.names[1], const char, s_ovl2_62b4);
-                F5_PTR_SET(names.names[2], const char, s_ovl2_62b8);
-                F5_PTR_SET(names.names[3], const char, s_ovl2_62bc);
+                F5_PTR_SET(names.names[0], const char, s_str_gun_a);
+                F5_PTR_SET(names.names[1], const char, s_str_gun_b);
+                F5_PTR_SET(names.names[2], const char, s_str_gun_ab);
+                F5_PTR_SET(names.names[3], const char, s_str_gun_cd);
 #endif
-                params = s_ovl2_62d0;
+                params = s_vec_unit_scale;
                 if (F5_PTR_GET(((CsSlotEvent *)F5_PTR_GET(g_CsObjects, CsSlot))[ev->arg[0]].instance, void) != NULL) {
                     speed = (ev->arg[2] == 0) ? 2.5f : ((f32)ev->arg[2] / 10.0f);
                     if (ev->arg[1] == 0xD) {
@@ -2446,8 +2446,8 @@ void Cutscene_UpdateTimers(CsScriptTimers *script) {
     }
 }
 
-static const char s_ovl2_63b8[] = "data";
-static const char s_ovl2_63c0[] = "game_TXT";
+static const char s_str_drive_data[] = "data";
+static const char s_str_game_txt[] = "game_TXT";
 
 void Cutscene_InitDisplay(DisplayHalView *view, u8 level, u8 type) {
     AppDescriptor *app = &g_default_display_cfg;
@@ -2465,38 +2465,38 @@ void Cutscene_InitDisplay(DisplayHalView *view, u8 level, u8 type) {
     if (g_GameInfo.flags & 1) {
         g_CsWidth = 0x190;
     }
-    app->video_unk16 = 0x10;
+    app->video_bpp = 0x10;
     app->sound_voices = 0x10;
-    app->sound_unk21 = 0xE;
+    app->sound_sfxVoices = 0xE;
     app->sound_channels = 7;
     app->sound_freq = 0x5622;
-    app->video_unk18 = 2;
+    app->video_buffers = 2;
     g_CsFullHeight = g_CsPicHeight + g_CsBarHeight * 2;
     app->borderTop = g_CsBarHeight;
     app->borderBottom = g_CsBarHeight;
     app->video_height = g_CsPicHeight;
     app->video_width = g_CsWidth;
     app->hal_flags44 = (g_CsFullHeight >= 0xF1) ? 0x40 : 0;
-    app->hal_mem34 = k_CsMemCfgTable[type][level].f6 << 10;
-    app->hal_mem38 = k_CsMemCfgTable[type][level].f2 << 10;
-    app->hal_mem30 = k_CsMemCfgTable[type][level].f4 << 10;
-    app->hal_unk3e = k_CsMemCfgTable[type][level].f0;
+    app->hal_mem34 = k_CsMemCfgTable[type][level].poolMemKb << 10;
+    app->hal_mem38 = k_CsMemCfgTable[type][level].gfxMemKb << 10;
+    app->hal_mem30 = k_CsMemCfgTable[type][level].dlMemKb << 10;
+    app->hal_maxDrawItems = k_CsMemCfgTable[type][level].maxDrawItems;
     if (g_GameInfo.expansionPak != 0) {
         app->hal_mem34 += 0x20000;
         app->hal_mem38 += 0x80000;
         app->hal_mem30 += 0x20000;
-        app->hal_unk3e = 0x800;
-        app->hal_unk3c = 0x800;
+        app->hal_maxDrawItems = 0x800;
+        app->hal_maxNodes = 0x800;
         app->hal_flags28 |= 0x40000;
     }
-    level_load_core_dispatch(&app->video_unk10, &app->hal_unk2c, &app->sound_freq);
-    g_data_drive = drive_mount_load((char *)s_ovl2_63b8);
+    level_load_core_dispatch(&app->video_mode, &app->hal_gfxFlags, &app->sound_freq);
+    g_data_drive = drive_mount_load((char *)s_str_drive_data);
     ovl_heap_region_enable(2);
     actor_list_init();
     actor_pool_init();
     ObjLists_Create();
     sound_bank_init();
-    TextRes_LoadGame((char *)s_ovl2_63c0);
+    TextRes_LoadGame((char *)s_str_game_txt);
     Subtitles_Init();
     Subtitles_SetPosition(0, -4);
     F5_PTR_SET(view->lights, void, NULL);
@@ -2645,8 +2645,8 @@ void Cutscene_UpdateSound3D(CsScriptCount *script, HalMatrix *view, f32 dt) {
     }
 }
 
-static const char s_ovl2_6458[] = "wngrot_a";
-static const char s_ovl2_6464[] = "wngrot_b";
+static const char s_str_node_wngrot_a[] = "wngrot_a";
+static const char s_str_node_wngrot_b[] = "wngrot_b";
 
 void Cutscene_StartWingRot(void) {
     u16 i;
@@ -2663,8 +2663,8 @@ void Cutscene_StartWingRot(void) {
                 f32 angle = (f32)((CsScriptWings *)F5_PTR_GET(g_CsScript, CsScript))->events[i].angle;
                 void *infoA;
                 void *infoB;
-                void *nodeA = hob_inst_find_node_by_name(F5_PTR_GET(((CsWingSlot *)F5_PTR_GET(g_CsObjects, CsSlot))[craft].instance, void), (char *)s_ovl2_6458, &infoA);
-                void *nodeB = hob_inst_find_node_by_name(F5_PTR_GET(((CsWingSlot *)F5_PTR_GET(g_CsObjects, CsSlot))[craft].instance, void), (char *)s_ovl2_6464, &infoB);
+                void *nodeA = hob_inst_find_node_by_name(F5_PTR_GET(((CsWingSlot *)F5_PTR_GET(g_CsObjects, CsSlot))[craft].instance, void), (char *)s_str_node_wngrot_a, &infoA);
+                void *nodeB = hob_inst_find_node_by_name(F5_PTR_GET(((CsWingSlot *)F5_PTR_GET(g_CsObjects, CsSlot))[craft].instance, void), (char *)s_str_node_wngrot_b, &infoB);
                 hob_node_build_xform_mtx(nodeA, nodeB, infoA, infoB, angle);
                 break;
             }
@@ -2695,8 +2695,8 @@ void Cutscene_UpdateWingRot(f32 dt) {
                 f32 angle = (s->to - s->from) * k + s->from;
                 void *infoA;
                 void *infoB;
-                void *nodeA = hob_inst_find_node_by_name(F5_PTR_GET(((CsWingSlot *)F5_PTR_GET(g_CsObjects, CsSlot))[s->slot].instance, void), (char *)s_ovl2_6458, &infoA);
-                void *nodeB = hob_inst_find_node_by_name(F5_PTR_GET(((CsWingSlot *)F5_PTR_GET(g_CsObjects, CsSlot))[s->slot].instance, void), (char *)s_ovl2_6464, &infoB);
+                void *nodeA = hob_inst_find_node_by_name(F5_PTR_GET(((CsWingSlot *)F5_PTR_GET(g_CsObjects, CsSlot))[s->slot].instance, void), (char *)s_str_node_wngrot_a, &infoA);
+                void *nodeB = hob_inst_find_node_by_name(F5_PTR_GET(((CsWingSlot *)F5_PTR_GET(g_CsObjects, CsSlot))[s->slot].instance, void), (char *)s_str_node_wngrot_b, &infoB);
                 hob_node_build_xform_mtx(nodeA, nodeB, infoA, infoB, angle);
                 break;
             }
@@ -2708,19 +2708,19 @@ void Cutscene_UpdateWingRot(f32 dt) {
     }
 }
 
-static const char s_ovl2_647c[] = "i_gtu_hi";
-static const char s_ovl2_6488[] = "i_gtu_hi_dst";
-static const char s_ovl2_6498[] = "i_mtu_hi";
-static const char s_ovl2_64a4[] = "megaturret";
-static const char s_ovl2_64b0[] = "megaturdst";
-static const char s_ovl2_64bc[] = "r_tur_hi";
-static const char s_ovl2_64c8[] = "r_tur_dst";
-static const char s_ovl2_64d4[] = "b_ttu_hi";
-static const char s_ovl2_64e0[] = "b_ttu_dst";
-static const char s_ovl2_64ec[] = "bld_a_dst";
-static const char s_ovl2_64f8[] = "bld_b_dst";
-static const char s_ovl2_6504[] = "bld_c_dst";
-static const char s_ovl2_6510[] = "fueltnk_dst";
+static const char s_str_model_i_gtu_hi[] = "i_gtu_hi";
+static const char s_str_model_i_gtu_hi_dst[] = "i_gtu_hi_dst";
+static const char s_str_model_i_mtu_hi[] = "i_mtu_hi";
+static const char s_str_model_megaturret[] = "megaturret";
+static const char s_str_model_megaturdst[] = "megaturdst";
+static const char s_str_model_r_tur_hi[] = "r_tur_hi";
+static const char s_str_model_r_tur_dst[] = "r_tur_dst";
+static const char s_str_model_b_ttu_hi[] = "b_ttu_hi";
+static const char s_str_model_b_ttu_dst[] = "b_ttu_dst";
+static const char s_str_model_bld_a_dst[] = "bld_a_dst";
+static const char s_str_model_bld_b_dst[] = "bld_b_dst";
+static const char s_str_model_bld_c_dst[] = "bld_c_dst";
+static const char s_str_model_fueltnk_dst[] = "fueltnk_dst";
 
 u8 Cutscene_SpawnTurretActor(const char *name, char *dst, void *obj, u8 c) {
     u8 isTurret;
@@ -2730,33 +2730,33 @@ u8 Cutscene_SpawnTurretActor(const char *name, char *dst, void *obj, u8 c) {
     isTurret = 0;
     isBuilding = 0;
     if (g_CsTurretsBreak != 0) {
-        if (string_compare_strlen_bound((char *)s_ovl2_647c, name) == 0) {
+        if (string_compare_strlen_bound((char *)s_str_model_i_gtu_hi, name) == 0) {
             if (dst != NULL) {
-                __builtin_memcpy(dst, (char *)s_ovl2_6488, 13);
+                __builtin_memcpy(dst, (char *)s_str_model_i_gtu_hi_dst, 13);
             }
             isTurret = 1;
         }
-        if (string_compare_strlen_bound((char *)s_ovl2_6498, name) == 0) {
+        if (string_compare_strlen_bound((char *)s_str_model_i_mtu_hi, name) == 0) {
             if (dst != NULL) {
-                __builtin_memcpy(dst, (char *)s_ovl2_6488, 13);
+                __builtin_memcpy(dst, (char *)s_str_model_i_gtu_hi_dst, 13);
             }
             isTurret = 1;
         }
-        if (string_compare_strlen_bound((char *)s_ovl2_64a4, name) == 0) {
+        if (string_compare_strlen_bound((char *)s_str_model_megaturret, name) == 0) {
             if (dst != NULL) {
-                __builtin_memcpy(dst, (char *)s_ovl2_64b0, 11);
+                __builtin_memcpy(dst, (char *)s_str_model_megaturdst, 11);
             }
             isTurret = 1;
         }
-        if (string_compare_strlen_bound((char *)s_ovl2_64bc, name) == 0) {
+        if (string_compare_strlen_bound((char *)s_str_model_r_tur_hi, name) == 0) {
             if (dst != NULL) {
-                __builtin_memcpy(dst, (char *)s_ovl2_64c8, 10);
+                __builtin_memcpy(dst, (char *)s_str_model_r_tur_dst, 10);
             }
             isTurret = 1;
         }
-        if (string_compare_strlen_bound((char *)s_ovl2_64d4, name) == 0) {
+        if (string_compare_strlen_bound((char *)s_str_model_b_ttu_hi, name) == 0) {
             if (dst != NULL) {
-                __builtin_memcpy(dst, (char *)s_ovl2_64e0, 10);
+                __builtin_memcpy(dst, (char *)s_str_model_b_ttu_dst, 10);
             }
             isTurret = 1;
         }
@@ -2764,28 +2764,28 @@ u8 Cutscene_SpawnTurretActor(const char *name, char *dst, void *obj, u8 c) {
             switch (c) {
                 case CS_KILE_BLD_A:
                     if (dst != NULL) {
-                        __builtin_memcpy(dst, (char *)s_ovl2_64ec, 10);
+                        __builtin_memcpy(dst, (char *)s_str_model_bld_a_dst, 10);
                     }
                     isBuilding = 1;
                     isTurret = 1;
                     break;
                 case CS_KILE_BLD_B:
                     if (dst != NULL) {
-                        __builtin_memcpy(dst, (char *)s_ovl2_64f8, 10);
+                        __builtin_memcpy(dst, (char *)s_str_model_bld_b_dst, 10);
                     }
                     isBuilding = 1;
                     isTurret = 1;
                     break;
                 case CS_KILE_BLD_C:
                     if (dst != NULL) {
-                        __builtin_memcpy(dst, (char *)s_ovl2_6504, 10);
+                        __builtin_memcpy(dst, (char *)s_str_model_bld_c_dst, 10);
                     }
                     isBuilding = 1;
                     isTurret = 1;
                     break;
                 case CS_KILE_FUELTANK:
                     if (dst != NULL) {
-                        __builtin_memcpy(dst, (char *)s_ovl2_6510, 12);
+                        __builtin_memcpy(dst, (char *)s_str_model_fueltnk_dst, 12);
                     }
                     isBuilding = 1;
                     isTurret = 1;
@@ -2827,15 +2827,15 @@ static inline GameObj *find_building(const char *targetName, u16 list, u16 *outI
     return NULL;
 }
 
-static const char s_ovl2_6528[] = "frontend/cut_ywng/cut_ywng";
-static const char s_ovl2_6544[] = "cut_ywng";
-static const char s_ovl2_6550[] = "b_fac_hi";
-static const char s_ovl2_655c[] = "b_pwrtran_hi";
-static const char s_ovl2_656c[] = "cb_trns8";
-static const char s_ovl2_6578[] = "b_20sb_hi";
+static const char s_str_path_cut_ywng[] = "frontend/cut_ywng/cut_ywng";
+static const char s_str_model_cut_ywng[] = "cut_ywng";
+static const char s_str_model_b_fac_hi[] = "b_fac_hi";
+static const char s_str_model_b_pwrtran_hi[] = "b_pwrtran_hi";
+static const char s_str_model_cb_trns8[] = "cb_trns8";
+static const char s_str_model_b_20sb_hi[] = "b_20sb_hi";
 
 void Cutscene_BuildScene(CsSceneEvent *ev) {
-    Color4 color = *(const Color4 *)&s_ovl2_62ac;
+    Color4 color = *(const Color4 *)&s_color_white_half_alpha;
     Vec3 at;
     Vec3 vel;
     ObjHitMsg msg;
@@ -2850,17 +2850,17 @@ void Cutscene_BuildScene(CsSceneEvent *ev) {
     msg.type = 7;
     msg.damage = 10000;
     F5_PTR_SET(msg.posPtr, Vec3, &msg.pos);
-    msg.field28 = 0;
-    F5_PTR_SET(msg.field34, const char, NULL);
+    msg.blastFlags = 0;
+    F5_PTR_SET(msg.destroyedModel, const char, NULL);
     msg.up.x = 0.0f;
     msg.up.z = 0.0f;
-    msg.field2C = 2.0f;
-    msg.field30 = 10.0f;
+    msg.blastScale = 2.0f;
+    msg.blastRadius = 10.0f;
     msg.up.y = 1.0f;
 
     switch (ev->scene) {
     case CSSCENE_FACTORY_SPARKS:
-        obj = find_building((char *)s_ovl2_6550, g_ObjListSolid, NULL);
+        obj = find_building((char *)s_str_model_b_fac_hi, g_ObjListSolid, NULL);
         if (obj != NULL) {
             CsMissile rec0;
             BuildingVars *inst = F5_PTR_GET(obj->data, BuildingVars);
@@ -2879,7 +2879,7 @@ void Cutscene_BuildScene(CsSceneEvent *ev) {
         }
         break;
     case CSSCENE_FACTORY_BLAST:
-        obj = find_building((char *)s_ovl2_6550, g_ObjListSolid, &id);
+        obj = find_building((char *)s_str_model_b_fac_hi, g_ObjListSolid, &id);
         if (obj != NULL) {
             msg.pos = *F5_PTR_GET(obj->frame, Vec3);
             msg.pos.y -= 3.0f;
@@ -2891,10 +2891,10 @@ void Cutscene_BuildScene(CsSceneEvent *ev) {
         }
         /* fall through */
     case CSSCENE_POWER_TRANS_BLAST:
-        obj = find_building((char *)s_ovl2_655c, g_ObjListSolid, &id);
+        obj = find_building((char *)s_str_model_b_pwrtran_hi, g_ObjListSolid, &id);
         if (obj != NULL) {
             msg.pos = *F5_PTR_GET(obj->frame, Vec3);
-            F5_PTR_SET(msg.field34, const char, (char *)s_ovl2_656c);
+            F5_PTR_SET(msg.destroyedModel, const char, (char *)s_str_model_cb_trns8);
             msg.pos.y -= 6.0f;
             shockwave_spawn(0, &msg.pos, &msg.up, &color, 0.5f, 15.0f, 1.5f, 0.7f);
             shockwave_spawn(0, &msg.pos, &msg.up, &color, 0.5f, 14.0f, 1.5f, 1.4f);
@@ -2915,7 +2915,7 @@ void Cutscene_BuildScene(CsSceneEvent *ev) {
         }
         /* fall through */
     case CSSCENE_SENSOR_BLDG_BLAST:
-        obj = find_building((char *)s_ovl2_6578, g_ObjListSolid, &id);
+        obj = find_building((char *)s_str_model_b_20sb_hi, g_ObjListSolid, &id);
         if (obj != NULL) {
             msg.pos = *F5_PTR_GET(obj->frame, Vec3);
             msg.pos.y -= 7.0f;
@@ -3086,8 +3086,8 @@ static inline void find_free_missile(CsMissileInst *rec) {
     }
 }
 
-static const char s_ovl2_67e8[] = "i_missile";
-static const Vec3 s_ovl2_67f4 = {0.0f, -1.0f, 0.0f};
+static const char s_str_model_i_missile[] = "i_missile";
+static const Vec3 s_vec_unit_down = {0.0f, -1.0f, 0.0f};
 
 void Cutscene_UpdateMissiles(MissileHalView *view, f32 dt) {
     Vec3 p;
@@ -3140,7 +3140,7 @@ void Cutscene_UpdateMissiles(MissileHalView *view, f32 dt) {
             m->spread.x += dt;
             if (m->spread.x > 0.075f) {
                 u32 k;
-                color.rgba = s_ovl2_62ac;
+                color.rgba = s_color_white_half_alpha;
                 at.x = m->pos.x;
                 at.y = m->pos.y;
                 at.z = m->pos.z + (((f32)(Rand_Next() & 0x7F) - 64.0f) / 128.0f * 30.0f);
@@ -3161,7 +3161,7 @@ void Cutscene_UpdateMissiles(MissileHalView *view, f32 dt) {
         case CSMISSILE_FALLING_MISSILE:
             switch (m->sub) {
             case CSMISSILE_SUB_INIT:
-                F5_PTR_SET(m->inst, MissileModelInst, hob_inst_create((char *)s_ovl2_67e8));
+                F5_PTR_SET(m->inst, MissileModelInst, hob_inst_create((char *)s_str_model_i_missile));
                 m->t = 0.0f;
                 m->sub = 1;
                 at.x = m->pos.x;
@@ -3177,7 +3177,7 @@ void Cutscene_UpdateMissiles(MissileHalView *view, f32 dt) {
                 at.y = m->pos.y + __sinf((1.0f - m->t) * 1.5707964f) * 1.5f;
                 at.z = m->pos.z;
                 if (m->t > 1.0f) {
-                    down = s_ovl2_67f4;
+                    down = s_vec_unit_down;
                     Cutscene_UpdateObject(0, 6, &m->pos, &down);
                     if (!(Rand_Next() & 1)) {
                         sndAddEmitter(NULL, &at, &still, 24.0f, 0.2f, 0, 0xB, 0x78, 0);
@@ -3495,13 +3495,13 @@ void Cutscene_UpdateObject(u8 id, u8 kind, Vec3 *pos, Vec3 *out) {
     }
 }
 
-static const char s_ovl2_6954[] = "pl_crafts/xwing";
-static const char s_ovl2_6964[] = "pl_crafts/ywing";
-static const char s_ovl2_6974[] = "pl_crafts/awing";
-static const char s_ovl2_6984[] = "pl_crafts/snowspeeder";
-static const char s_ovl2_699c[] = "pl_crafts/falcon";
-static const char s_ovl2_69b0[] = "tie_inter";
-static const char s_ovl2_69bc[] = "pl_crafts/koelsch";
+static const char s_str_craft_xwing[] = "pl_crafts/xwing";
+static const char s_str_craft_ywing[] = "pl_crafts/ywing";
+static const char s_str_craft_awing[] = "pl_crafts/awing";
+static const char s_str_craft_snowspeeder[] = "pl_crafts/snowspeeder";
+static const char s_str_craft_falcon[] = "pl_crafts/falcon";
+static const char s_str_craft_tie_inter[] = "tie_inter";
+static const char s_str_craft_koelsch[] = "pl_crafts/koelsch";
 
 void Cutscene_LoadCraftModel(CsScriptModels *script, u8 craft) {
 
@@ -3530,31 +3530,31 @@ void Cutscene_LoadCraftModel(CsScriptModels *script, u8 craft) {
             }
             switch (craft) {
             case CRAFT_XWING:
-                __builtin_memcpy(script->objects[slot].model, (char *)s_ovl2_6954, 16);
+                __builtin_memcpy(script->objects[slot].model, (char *)s_str_craft_xwing, 16);
                 break;
             case CRAFT_YWING:
-                __builtin_memcpy(script->objects[slot].model, (char *)s_ovl2_6964, 16);
+                __builtin_memcpy(script->objects[slot].model, (char *)s_str_craft_ywing, 16);
                 break;
             case CRAFT_AWING:
-                __builtin_memcpy(script->objects[slot].model, (char *)s_ovl2_6974, 16);
+                __builtin_memcpy(script->objects[slot].model, (char *)s_str_craft_awing, 16);
                 break;
             case CRAFT_VWING:
-                __builtin_memcpy(script->objects[slot].model, (char *)s_ovl2_612c, 16);
+                __builtin_memcpy(script->objects[slot].model, (char *)s_str_craft_vwing, 16);
                 break;
             case CRAFT_SPEEDER:
-                __builtin_memcpy(script->objects[slot].model, (char *)s_ovl2_6984, 22);
+                __builtin_memcpy(script->objects[slot].model, (char *)s_str_craft_snowspeeder, 22);
                 break;
             case CRAFT_FALCON:
-                __builtin_memcpy(script->objects[slot].model, (char *)s_ovl2_699c, 17);
+                __builtin_memcpy(script->objects[slot].model, (char *)s_str_craft_falcon, 17);
                 break;
             case CRAFT_TIE:
-                __builtin_memcpy(script->objects[slot].model, (char *)s_ovl2_69b0, 10);
+                __builtin_memcpy(script->objects[slot].model, (char *)s_str_craft_tie_inter, 10);
                 break;
             case CRAFT_T16:
-                __builtin_memcpy(script->objects[slot].model, (char *)s_ovl2_613c, 14);
+                __builtin_memcpy(script->objects[slot].model, (char *)s_str_craft_t16, 14);
                 break;
             case CRAFT_NABOO:
-                __builtin_memcpy(script->objects[slot].model, (char *)s_ovl2_69bc, 18);
+                __builtin_memcpy(script->objects[slot].model, (char *)s_str_craft_koelsch, 18);
                 break;
             }
         }
@@ -3739,10 +3739,10 @@ void Cutscene_ProjectPoint(ProjHalObject *a, void *m, f32 *p, f32 scale) {
     }
 }
 
-static const char s_ovl2_6b30[] = "backdrop/%s";
-static const char s_ovl2_6b3c[] = "P____";
-static const char s_ovl2_6b44[] = "Q_____";
-static const char s_ovl2_6b4c[] = "%03ld";
+static const char s_str_backdrop_fmt[] = "backdrop/%s";
+static const char s_str_mat_name_tpl[] = "P____";
+static const char s_str_tex_name_tpl[] = "Q_____";
+static const char s_str_idx_fmt[] = "%03ld";
 
 Backdrop *Cutscene_CreateBackdrop(const char *name, u16 w, u16 h, u8 mode) {
     Backdrop *b;
@@ -3758,7 +3758,7 @@ Backdrop *Cutscene_CreateBackdrop(const char *name, u16 w, u16 h, u8 mode) {
 
     b = heap_alloc(sizeof(Backdrop), 0x10);
     mem_fill_byte_fast(b, 0, sizeof(Backdrop));
-    sprintf(path, (char *)s_ovl2_6b30, name);
+    sprintf(path, (char *)s_str_backdrop_fmt, name);
     F5_PTR_SET(b->image, HalImage, asset_load_file(path));
     b->flags = 0;
     b->tileW = w;
@@ -3786,8 +3786,8 @@ Backdrop *Cutscene_CreateBackdrop(const char *name, u16 w, u16 h, u8 mode) {
     F5_PTR_SET(b->layer, BackdropFontLayer, l);
     mem_fill_byte_fast(F5_PTR_GET(b->layer, BackdropFontLayer), 0, sizeof(BackdropFontLayer));
     F5_PTR_SET(F5_PTR_GET(b->layer, BackdropFontLayer)->tiles, u16, heap_alloc(b->numTiles * 2, 0x10));
-    __builtin_memcpy(matName.w, (char *)s_ovl2_6b3c, 6);
-    __builtin_memcpy(texName.w, (char *)s_ovl2_6b44, 7);
+    __builtin_memcpy(matName.w, (char *)s_str_mat_name_tpl, 6);
+    __builtin_memcpy(texName.w, (char *)s_str_tex_name_tpl, 7);
     matName.s[1] = 0x41 + b->index;
     texName.s[1] = 0x41 + b->index;
     mem_fill_byte_fast(&mat, 0, sizeof(HalMaterial));
@@ -3809,8 +3809,8 @@ Backdrop *Cutscene_CreateBackdrop(const char *name, u16 w, u16 h, u8 mode) {
         u32 tilesX;
         u32 col, row, off;
 
-        sprintf(mat.name + 2, (char *)s_ovl2_6b4c, i);
-        sprintf(F5_PTR_GET(tex_info.name, char) + 2, (char *)s_ovl2_6b4c, i);
+        sprintf(mat.name + 2, (char *)s_str_idx_fmt, i);
+        sprintf(F5_PTR_GET(tex_info.name, char) + 2, (char *)s_str_idx_fmt, i);
         tilesX = (u32)F5_PTR_GET(b->image, HalImage)->width / b->tileW;
         col = i % tilesX;
         row = i / tilesX;
@@ -3839,11 +3839,11 @@ Backdrop *Cutscene_CreateBackdrop(const char *name, u16 w, u16 h, u8 mode) {
     return b;
 }
 
-static const HalMaterialWords s_ovl2_6b58 = {1, 0, 1.0f, 1.0f, 0, 0, "P____"};
+static const HalMaterialWords s_backdrop_mat_tpl = {1, 0, 1.0f, 1.0f, 0, 0, "P____"};
 #ifdef PC_PORT
-static const HalTexInfo s_ovl2_6b7c = {{0}, 0, 0, 0, 0, 1, 0, 2, 0, 0};
+static const HalTexInfo s_backdrop_tex_tpl = {{0}, 0, 0, 0, 0, 1, 0, 2, 0, 0};
 #else
-static const HalTexInfo s_ovl2_6b7c = {{NULL}, NULL, (char *)s_ovl2_6b3c, 0, 0, 1, 0, 2, 0, 0};
+static const HalTexInfo s_backdrop_tex_tpl = {{NULL}, NULL, (char *)s_str_mat_name_tpl, 0, 0, 1, 0, 2, 0, 0};
 #endif
 
 FadeBackdrop *Cutscene_CreateFadeLayer(s16 xsize, s16 ysize) {
@@ -3854,10 +3854,10 @@ FadeBackdrop *Cutscene_CreateFadeLayer(s16 xsize, s16 ysize) {
     s32 blockSize;
     u32 i;
 
-    mat = s_ovl2_6b58;
-    tex_info = s_ovl2_6b7c;
+    mat = s_backdrop_mat_tpl;
+    tex_info = s_backdrop_tex_tpl;
 #ifdef PC_PORT
-    F5_PTR_SET(tex_info.name, char, (char *)s_ovl2_6b3c);
+    F5_PTR_SET(tex_info.name, char, (char *)s_str_mat_name_tpl);
 #endif
 
     b = heap_alloc(sizeof(FadeBackdrop), 0x10);
@@ -3948,9 +3948,9 @@ u8 Cutscene_IsPlayable(u8 level, u8 type) {
     return ret;
 }
 
-static const char s_ovl2_6bb4[] = "b_lrsp";
-static const char s_ovl2_6bbc[] = "reb_transport";
-static const char s_ovl2_6bcc[] = "r_combat";
+static const char s_str_model_b_lrsp[] = "b_lrsp";
+static const char s_str_model_reb_transport[] = "reb_transport";
+static const char s_str_model_r_combat[] = "r_combat";
 
 s32 *Frontend_GetTurretModelName(u8 actorType) {
 
@@ -3967,19 +3967,19 @@ s32 *Frontend_GetTurretModelName(u8 actorType) {
     case ACTORTYPE_NON_DESTRUCTIBLE:
         return NULL;
     case ACTORTYPE_TWIN_TURRET:
-        return (char *)s_ovl2_64d4;
+        return (char *)s_str_model_b_ttu_hi;
     case ACTORTYPE_RADAR_DISH:
-        return (char *)s_ovl2_6bb4;
+        return (char *)s_str_model_b_lrsp;
     case ACTORTYPE_REBEL_TRANSPORT:
-        return (char *)s_ovl2_6bbc;
+        return (char *)s_str_model_reb_transport;
     case ACTORTYPE_REBEL_COMBAT:
-        return (char *)s_ovl2_6bcc;
+        return (char *)s_str_model_r_combat;
     case ACTORTYPE_MEGA_TURRET:
-        return (char *)s_ovl2_64a4;
+        return (char *)s_str_model_megaturret;
     case ACTORTYPE_REBEL_TURRET:
-        return (char *)s_ovl2_64bc;
+        return (char *)s_str_model_r_tur_hi;
     case ACTORTYPE_GUN_TURRET:
-        return (char *)s_ovl2_647c;
+        return (char *)s_str_model_i_gtu_hi;
     default:
         return NULL;
     }
@@ -4029,8 +4029,8 @@ void Cutscene_ClearSlots(void) {
         idx = i & 0xFFFF;
         i += 1;
         entry = &((WingEntry *)g_CsWingRots)[idx];
-        entry->f12 = 0;
-        entry->f0 = 0;
+        entry->active = 0;
+        entry->fromRaw = 0;
     } while ((u32)(i & 0xFFFF) < 0x10U);
     Cutscene_StartWingRot();
 }
@@ -4179,8 +4179,8 @@ void Cutscene_CreateObject(u8 level, u8 type) {
     levelId = level;
     F5_PTR_SET(g_CsYWingInst.p, ModelInst, NULL);
     if (((levelId == 4) && (type == 1)) || ((levelId == 7) && !type)) {
-        hob_model_load((char *)s_ovl2_6528, 0, 1, 0x10000);
-        F5_PTR_SET(g_CsYWingInst.p, ModelInst, hob_inst_create((char *)s_ovl2_6544));
+        hob_model_load((char *)s_str_path_cut_ywng, 0, 1, 0x10000);
+        F5_PTR_SET(g_CsYWingInst.p, ModelInst, hob_inst_create((char *)s_str_model_cut_ywng));
     }
 }
 
