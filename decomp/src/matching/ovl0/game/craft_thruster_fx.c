@@ -149,7 +149,16 @@ void Trails_SetupGlow(CraftVars *cv) {
         obj->flags &= ~8;
         poly = F5_PTR_GET(F5_PTR_GET(obj->prims, HalMesh)->polys, u8);
         for (p = 0; p < F5_PTR_GET(obj->prims, HalMesh)->numPolys; p++) {
+#ifdef PC_PORT
+            /* On N64 BE, poly+4..+7 is a u32 layout word whose upper halfword
+             * (poly+4..+5) holds vtx_off (bits 23..18) and top byte (poly+4)
+             * holds stride/4 (bits 29..24). pc_asset_endian.c byte-swaps poly+4
+             * as a u32, so extract vtx_off and stride from *(u32 *)(poly + 4). */
+            u32 layout = *(u32 *)(poly + 4);
+            u16 *idx = (u16 *)(poly + ((layout >> 16) & 0xFC));
+#else
             u16 *idx = (u16 *)(poly + (*(u16 *)(poly + 4) & 0xFC));
+#endif
 
             F5_PTR_SET(g_TrailGlowState.verts[g_TrailGlowState.quads][0], TrailGlowVert, &F5_PTR_GET(obj->verts, TrailGlowVert)[idx[0]]);
             g_TrailGlowState.rest[g_TrailGlowState.quads][0] = F5_PTR_GET(obj->verts, TrailGlowVert)[idx[0]];
@@ -166,7 +175,11 @@ void Trails_SetupGlow(CraftVars *cv) {
                                                 F5_PTR_GET(g_TrailGlowState.verts[g_TrailGlowState.quads][2], TrailGlowVert)->y + F5_PTR_GET(g_TrailGlowState.verts[g_TrailGlowState.quads][3], TrailGlowVert)->y) >> 2;
             g_TrailGlowState.center[g_TrailGlowState.quads].z = (u32)(F5_PTR_GET(g_TrailGlowState.verts[g_TrailGlowState.quads][0], TrailGlowVert)->z + F5_PTR_GET(g_TrailGlowState.verts[g_TrailGlowState.quads][1], TrailGlowVert)->z +
                                                 F5_PTR_GET(g_TrailGlowState.verts[g_TrailGlowState.quads][2], TrailGlowVert)->z + F5_PTR_GET(g_TrailGlowState.verts[g_TrailGlowState.quads][3], TrailGlowVert)->z) >> 2;
+#ifdef PC_PORT
+            poly += (layout >> 22) & 0xFC;
+#else
             poly += (*(u8 *)(poly + 4) & 0x3F) * 4;
+#endif
             g_TrailGlowState.quads++;
         }
     }
@@ -232,9 +245,17 @@ void craft_thruster_glow_update(CraftVars *cv, f32 dt) {
         drive_trig_pair_step(&rot, &tmp, angle);
         for (v = 0; v < 4; v++) {
             quat_rotate_vector(&rot, &off[v], &tmp);
+#ifdef PC_PORT
+            /* On N64 MIPS, trunc.w.s converts negative floats to signed 32-bit
+             * before truncating to 16 bits; avoid C UB from (u32)tmp on x86-64. */
+            F5_PTR_GET(g_TrailGlowState.verts[q][v], TrailGlowVert)->x = c->x + (s16)(s32)tmp.x;
+            F5_PTR_GET(g_TrailGlowState.verts[q][v], TrailGlowVert)->y = c->y + (s16)(s32)tmp.y;
+            F5_PTR_GET(g_TrailGlowState.verts[q][v], TrailGlowVert)->z = c->z + (s16)(s32)tmp.z;
+#else
             F5_PTR_GET(g_TrailGlowState.verts[q][v], TrailGlowVert)->x = c->x + (u16)(u32)tmp.x;
             F5_PTR_GET(g_TrailGlowState.verts[q][v], TrailGlowVert)->y = c->y + (u16)(u32)tmp.y;
             F5_PTR_GET(g_TrailGlowState.verts[q][v], TrailGlowVert)->z = c->z + (u16)(u32)tmp.z;
+#endif
         }
     }
     g_TrailGlowState.prevSpeed = cv->speed;
