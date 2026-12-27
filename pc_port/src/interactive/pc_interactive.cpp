@@ -666,13 +666,18 @@ void reconcile_gamepad() {
 }
 
 // ---------- audio sink (observe-only; play566_audio law) ----------
+std::mutex g_audio_mu;
 std::atomic<bool> g_audio_on{false};
 SDL_AudioStream *g_stream = nullptr;
 uint32_t g_stream_rate = 0;
 bool g_stream_resumed = false;
 bool g_dev_failed = false;
 uint64_t g_open_ns = 0;
-unsigned long long g_feeds = 0, g_bytes = 0, g_qdrop = 0;
+unsigned long long g_feeds = 0, g_bytes = 0, g_qdrop = 0, g_underruns = 0;
+unsigned g_fade_in_rem = 0;
+float g_stream_ratio = 1.0f;
+
+static constexpr unsigned AUDIO_FADE_IN_FRAMES = 64u;
 
 bool audio_try_open(uint32_t rate_hz) {
     if (!rate_hz) rate_hz = AUDIO_DEFAULT_RATE_HZ;
@@ -690,7 +695,9 @@ bool audio_try_open(uint32_t rate_hz) {
     }
     g_stream_rate = rate_hz;
     g_open_ns = SDL_GetTicksNS();
-    g_stream_resumed = false; // preroll law: resume after ~120ms queued
+    g_stream_resumed = false; // preroll law: resume after ~100ms queued
+    g_fade_in_rem = AUDIO_FADE_IN_FRAMES;
+    g_stream_ratio = 1.0f;
     std::fprintf(stderr, "[pc-interactive-audio] DEV OPENED want=%uHz S16 stereo (preroll)\n", rate_hz);
     return true;
 }
@@ -2067,6 +2074,7 @@ void pc_interactive_pad_state(uint16_t *btn, int8_t *sx, int8_t *sy, int *have) 
 }
 
 void pc_interactive_audio_feed(uint32_t dram_phys, uint32_t len, uint32_t rate_hz) {
+    std::lock_guard<std::mutex> lk(g_audio_mu);
     if (!g_audio_on.load() || (dram_phys & KSEG_PHYS_MASK) + len > RDRAM_8MB_LIMIT) {
         if (g_audio_on.load()) g_qdrop++;
         return;
@@ -2076,18 +2084,8 @@ void pc_interactive_audio_feed(uint32_t dram_phys, uint32_t len, uint32_t rate_h
     const uint8_t *src = (const uint8_t *)pc_guest_ptr(KSEG0_BASE + (dram_phys & KSEG_PHYS_MASK));
     unsigned nw = len / 4u;
     if (!nw) return;
+    if (nw > AUDIO_STAGE_MAX_BYTES / 4u) nw = AUDIO_STAGE_MAX_BYTES / 4u;
     static thread_local int16_t stage[AUDIO_STAGE_MAX_BYTES / 4 * 2];
-    const int gain = g_mute.load() ? 0 : g_gain_pct.load();
-    for (unsigned i = 0; i < nw; i++) {
-        uint32_t w;
-        std::memcpy(&w, src + 4u * i, 4u);
-        long l = (long)(int16_t)(w >> 16) * gain / 100;
-        long r = (long)(int16_t)(w & U16_LOW_MASK) * gain / 100;
-        stage[2 * i] = (int16_t)(l > AUDIO_SAMPLE_CLAMP_MAX ? AUDIO_SAMPLE_CLAMP_MAX
-                                 : l < AUDIO_SAMPLE_CLAMP_MIN ? AUDIO_SAMPLE_CLAMP_MIN : l);
-        stage[2 * i + 1] = (int16_t)(r > AUDIO_SAMPLE_CLAMP_MAX ? AUDIO_SAMPLE_CLAMP_MAX
-                                     : r < AUDIO_SAMPLE_CLAMP_MIN ? AUDIO_SAMPLE_CLAMP_MIN : r);
-    }
     unsigned nb = nw * 4u;
     g_feeds++;
     g_bytes += nb;
@@ -2103,6 +2101,7 @@ void pc_interactive_audio_feed(uint32_t dram_phys, uint32_t len, uint32_t rate_h
                 std::fprintf(stderr, "[pc-interactive-audio] RATE %u->%u Hz (queue preserved)\n",
                              g_stream_rate, rate_hz);
             g_stream_rate = rate_hz;
+            g_fade_in_rem = AUDIO_FADE_IN_FRAMES;
         } else {
             SDL_DestroyAudioStream(g_stream);
             g_stream = nullptr;
@@ -2114,28 +2113,39 @@ void pc_interactive_audio_feed(uint32_t dram_phys, uint32_t len, uint32_t rate_h
     if (g_audio_flush_req.exchange(false)) {
         SDL_PauseAudioStreamDevice(g_stream);
         SDL_ClearAudioStream(g_stream);
+        SDL_SetAudioStreamFrequencyRatio(g_stream, 1.0f);
+        g_stream_ratio = 1.0f;
         g_stream_resumed = false;
+        g_fade_in_rem = AUDIO_FADE_IN_FRAMES;
         g_open_ns = SDL_GetTicksNS();
     }
     int queued = SDL_GetAudioStreamQueued(g_stream);
     const int spd = g_speed_mult.load();
-    // During fast-forward (2x/4x/turbo), keep queued audio tightly capped (~120 ms)
-    // so excess samples drop immediately instead of piling up a multi-second backlog.
-    // At 1x normal speed, allow up to ~240 ms headroom above the 120 ms preroll,
-    // and auto-resync if queued latency ever drifts past ~350 ms (e.g. OS stall).
+    // At 1x normal speed, target ~100 ms buffered and gently steer the SDL3
+    // resampler ratio (within +-2%) to absorb NTSC 59.94/60.00 Hz, DAC integer
+    // rounding, and WASAPI crystal clock drift with zero hard chunk drops or
+    // buffer underruns. During fast-forward (2x/4x/turbo), keep queued audio
+    // tightly capped (~120 ms) at 1.0x ratio so excess samples drop immediately.
     const uint32_t cap = (spd != 1)
         ? (g_stream_rate * 4u * 120u / 1000u)
-        : (g_stream_rate * 4u * 240u / 1000u);
+        : (g_stream_rate * 4u * 360u / 1000u);
     const uint32_t need = (spd != 1)
         ? (g_stream_rate * 4u * 40u / 1000u)
-        : (g_stream_rate * 4u * 120u / 1000u);
-    const uint32_t resync_hi = g_stream_rate * 4u * 350u / 1000u;
+        : (g_stream_rate * 4u * 100u / 1000u);
+    const uint32_t resync_hi = g_stream_rate * 4u * 500u / 1000u;
     if (spd == 1 && queued > 0 && (uint32_t)queued > resync_hi) {
         SDL_PauseAudioStreamDevice(g_stream);
         SDL_ClearAudioStream(g_stream);
+        SDL_SetAudioStreamFrequencyRatio(g_stream, 1.0f);
+        g_stream_ratio = 1.0f;
         g_stream_resumed = false;
+        g_fade_in_rem = AUDIO_FADE_IN_FRAMES;
         g_open_ns = SDL_GetTicksNS();
         queued = 0;
+    }
+    if (g_stream_resumed && queued == 0) {
+        g_underruns++;
+        g_fade_in_rem = AUDIO_FADE_IN_FRAMES;
     }
     if ((uint64_t)(queued > 0 ? queued : 0) + nb > cap) {
         /* Never leave the device permanently paused when the queue hits cap. */
@@ -2146,6 +2156,23 @@ void pc_interactive_audio_feed(uint32_t dram_phys, uint32_t len, uint32_t rate_h
         g_qdrop += nb;
         return;
     }
+    const int gain = g_mute.load() ? 0 : g_gain_pct.load();
+    for (unsigned i = 0; i < nw; i++) {
+        uint32_t w;
+        std::memcpy(&w, src + 4u * i, 4u);
+        long l = (long)(int16_t)(w >> 16) * gain / 100;
+        long r = (long)(int16_t)(w & U16_LOW_MASK) * gain / 100;
+        if (g_fade_in_rem > 0u) {
+            long num = (long)(AUDIO_FADE_IN_FRAMES - g_fade_in_rem);
+            l = (l * num) / (long)AUDIO_FADE_IN_FRAMES;
+            r = (r * num) / (long)AUDIO_FADE_IN_FRAMES;
+            g_fade_in_rem--;
+        }
+        stage[2 * i] = (int16_t)(l > AUDIO_SAMPLE_CLAMP_MAX ? AUDIO_SAMPLE_CLAMP_MAX
+                                 : l < AUDIO_SAMPLE_CLAMP_MIN ? AUDIO_SAMPLE_CLAMP_MIN : l);
+        stage[2 * i + 1] = (int16_t)(r > AUDIO_SAMPLE_CLAMP_MAX ? AUDIO_SAMPLE_CLAMP_MAX
+                                     : r < AUDIO_SAMPLE_CLAMP_MIN ? AUDIO_SAMPLE_CLAMP_MIN : r);
+    }
     if (!SDL_PutAudioStreamData(g_stream, stage, (int)nb)) {
         g_qdrop += nb;
         if (!g_dev_failed) {
@@ -2154,15 +2181,36 @@ void pc_interactive_audio_feed(uint32_t dram_phys, uint32_t len, uint32_t rate_h
         }
         return;
     }
+    int q_after = SDL_GetAudioStreamQueued(g_stream);
     if (!g_stream_resumed) {
-        int q = SDL_GetAudioStreamQueued(g_stream);
         uint64_t held_ms = (SDL_GetTicksNS() - g_open_ns) / NS_PER_MS;
-        if ((q > 0 && (uint32_t)q >= need) || (held_ms >= 1000ull && q > 0)) {
+        if ((q_after > 0 && (uint32_t)q_after >= need) || (held_ms >= 1000ull && q_after > 0)) {
             SDL_ResumeAudioStreamDevice(g_stream);
             g_stream_resumed = true;
             std::fprintf(stderr, "[pc-interactive-audio] PREROLL RESUME feeds=%llu queued=%dB held_ms=%llu\n",
-                         g_feeds, q, (unsigned long long)held_ms);
+                         g_feeds, q_after, (unsigned long long)held_ms);
         }
+    } else if (spd == 1 && g_stream_rate > 0u && q_after >= 0) {
+        /* Adaptive rate control: keep queue centered around 100 ms (+-15 ms deadband). */
+        float q_ms = (float)q_after * 1000.0f / (float)(g_stream_rate * 4u);
+        float err = q_ms - 100.0f;
+        float ratio = 1.0f;
+        if (err > 15.0f) {
+            ratio = 1.0f + (err - 15.0f) * 0.0005f;
+            if (ratio > 1.020f) ratio = 1.020f;
+        } else if (err < -15.0f) {
+            ratio = 1.0f + (err + 15.0f) * 0.0005f;
+            if (ratio < 0.980f) ratio = 0.980f;
+        }
+        float diff = ratio - g_stream_ratio;
+        if (diff < 0.0f) diff = -diff;
+        if (diff >= 0.0005f) {
+            SDL_SetAudioStreamFrequencyRatio(g_stream, ratio);
+            g_stream_ratio = ratio;
+        }
+    } else if (spd != 1 && g_stream_ratio != 1.0f) {
+        SDL_SetAudioStreamFrequencyRatio(g_stream, 1.0f);
+        g_stream_ratio = 1.0f;
     }
     if (g_feeds <= 8ull || (g_feeds % 64ull) == 0)
         std::fprintf(stderr, "[pc-interactive-audio] FEED #%llu addr=0x%x len=%u rate=%u\n",
@@ -2170,10 +2218,14 @@ void pc_interactive_audio_feed(uint32_t dram_phys, uint32_t len, uint32_t rate_h
 }
 
 void pc_interactive_audio_clear(void) {
+    std::lock_guard<std::mutex> lk(g_audio_mu);
     if (g_stream) {
         SDL_PauseAudioStreamDevice(g_stream);
         SDL_ClearAudioStream(g_stream);
+        SDL_SetAudioStreamFrequencyRatio(g_stream, 1.0f);
+        g_stream_ratio = 1.0f;
         g_stream_resumed = false;
+        g_fade_in_rem = AUDIO_FADE_IN_FRAMES;
         g_open_ns = SDL_GetTicksNS();
     }
 }
@@ -2184,13 +2236,16 @@ void pc_interactive_shutdown(void) {
         g_win_size_dirty = false;
         pc_config_save();
     }
-    g_audio_on.store(false);
-    if (g_stream) {
-        SDL_DestroyAudioStream(g_stream);
-        g_stream = nullptr;
+    {
+        std::lock_guard<std::mutex> lk(g_audio_mu);
+        g_audio_on.store(false);
+        if (g_stream) {
+            SDL_DestroyAudioStream(g_stream);
+            g_stream = nullptr;
+        }
     }
-    std::fprintf(stderr, "[pc-interactive-audio] SUMMARY feeds=%llu bytes=%llu drop_bytes=%llu dev_failed=%d\n",
-                 g_feeds, g_bytes, g_qdrop, g_dev_failed ? 1 : 0);
+    std::fprintf(stderr, "[pc-interactive-audio] SUMMARY feeds=%llu bytes=%llu drop_bytes=%llu underruns=%llu dev_failed=%d\n",
+                 g_feeds, g_bytes, g_qdrop, g_underruns, g_dev_failed ? 1 : 0);
     // [ws2Window] No ImGui calls here: the inspector context is owned
     // and destroyed by RT64 in pc_gfx_shutdown(), which boot_main
     // calls BEFORE us. Touching ImGui after that was the old

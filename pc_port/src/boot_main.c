@@ -93,6 +93,7 @@ extern void pc_spdma_service_pending(void);
 extern void pc_spdma_service_pending_with_host(void *host_dram_ptr);
 extern void pc_spdma_flush_charge(void);
 extern int pc_spdma_exec_audio_task(uint32_t data_ptr, uint32_t data_size);
+extern void pc_spdma_set_audio_sink(void (*fn)(uint32_t phys, uint32_t len, uint32_t rate_hz));
 extern unsigned pc_hle_threads_created(void);
 extern unsigned pc_hle_threads_started(void);
 extern unsigned pc_spdma_rd_count(void);
@@ -446,7 +447,10 @@ int32_t __wrap___osSiRawStartDma(int32_t dir, void *dram_ptr)
     return r;
 }
 
-/* 6. AI buffer submit hook (paced by poller at AI DAC sample rate) */
+/* 6. AI buffer submit hook (paced by poller at AI DAC sample rate).
+ * Audio samples are fed directly from pc_spdma_exec_audio_task (chronological
+ * MusyX DSP output) so RT64 frame stalls can never lap the 8-slot AI ring
+ * buffer and replay stale audio slots. */
 static uint32_t g_ai_last_len = 0x300u;
 extern int32_t __real_osAiSetNextBuffer(void *, uint32_t);
 int32_t __wrap_osAiSetNextBuffer(void *buf, uint32_t len)
@@ -459,13 +463,6 @@ int32_t __wrap_osAiSetNextBuffer(void *buf, uint32_t len)
     int32_t r = __real_osAiSetNextBuffer(buf, len);
     if (r == 0 && buf && len > 0) {
         g_ai_last_len = len;
-#ifdef PC_PORT_INTERACTIVE
-        uint32_t va = (uint32_t)(uintptr_t)buf;
-        uint32_t phys = va & 0x1FFFFFFFu;
-        uint32_t dac = REG32(AI_DACRATE);
-        uint32_t hz = (dac > 0u && dac < 8192u) ? (48681812u / (dac + 1u)) : 22050u;
-        pc_interactive_audio_feed(phys, len, hz);
-#endif
     }
     REG32(AI_STATUS) = 0;
     return r;
@@ -479,7 +476,22 @@ static volatile unsigned g_oracle_png_seq = 0;
 static volatile int g_oracle_stop = 0;
 static double g_oracle_max_sec = 0.0;
 
-static void rs_poller_step(void)
+static uint32_t rs_ai_rate_hz(void)
+{
+    uint32_t dac = REG32(AI_DACRATE);
+    return (dac > 0u && dac < 8192u) ? (48681812u / (dac + 1u)) : 22050u;
+}
+
+static void rs_poller_ai_step(void)
+{
+#ifdef PC_PORT_INTERACTIVE
+    if (pc_interactive_paused()) return;
+#endif
+    REG32(AI_STATUS) = 0;
+    post_os_event(OS_EVENT_AI);
+}
+
+static void rs_poller_vi_step(int post_ai_inline)
 {
 #ifdef PC_PORT_INTERACTIVE
     if (pc_interactive_paused()) return;
@@ -506,23 +518,27 @@ static void rs_poller_step(void)
             }
         }
     }
-    /* Advance OS timers (781250 counts/field @ 60Hz) and pace OS_EVENT_AI
-     * completions to the real AI DAC sample rate (e.g. 22047 Hz / 192 frames
-     * = 114.83 Hz, ~1.91 buffers per 60 Hz VI tick). Posting only once per VI
-     * tick starves SDL3 by ~48% and runs MusyX music/SFX at half tempo. */
+    /* Advance OS timers (781250 counts/field @ 60Hz). In fast headless soak
+     * mode (post_ai_inline=1), post OS_EVENT_AI proportionally per VI tick;
+     * in real-time mode, poller_thread_fn paces OS_EVENT_AI smoothly at the
+     * exact per-buffer period (~6.0 ms @ 32 kHz / ~8.7 ms @ 22 kHz) so
+     * hwDaemonThread advances 1 slot at a time without 3-buffer bursts. */
     pc_hle_timers_tick(781250ull);
-    {
+    if (post_ai_inline) {
         static uint64_t s_ai_frame_accum = 0;
-        uint32_t dac = REG32(AI_DACRATE);
-        uint32_t hz = (dac > 0u && dac < 8192u) ? (48681812u / (dac + 1u)) : 22050u;
+        static uint32_t s_ai_last_hz = 0;
+        uint32_t hz = rs_ai_rate_hz();
+        if (hz != s_ai_last_hz) {
+            s_ai_last_hz = hz;
+            s_ai_frame_accum = 0;
+        }
         uint32_t buf_frames = (g_ai_last_len >= 4u) ? (g_ai_last_len / 4u) : 192u;
         uint64_t step_ticks = (uint64_t)buf_frames * 60ull;
         s_ai_frame_accum += (uint64_t)hz;
         int posts = 0;
         while (s_ai_frame_accum >= step_ticks && posts < 4) {
             s_ai_frame_accum -= step_ticks;
-            REG32(AI_STATUS) = 0;
-            post_os_event(OS_EVENT_AI);
+            rs_poller_ai_step();
             posts++;
         }
     }
@@ -579,6 +595,11 @@ static void rs_poller_step(void)
     }
 }
 
+static void rs_poller_step(void)
+{
+    rs_poller_vi_step(1);
+}
+
 static uint64_t monotonic_ns(void)
 {
     struct timespec ts;
@@ -594,7 +615,7 @@ static void *poller_thread_fn(void *arg)
         int v = atoi(env_us);
         unsigned vi_us = (v >= 500 && v <= 100000) ? (unsigned)v : 16667u;
         while (!g_stop_poller) {
-            rs_poller_step();
+            rs_poller_vi_step(1);
             usleep(vi_us); /* RS_VI_USLEEP override for fast headless soak */
         }
         return NULL;
@@ -602,13 +623,16 @@ static void *poller_thread_fn(void *arg)
 #ifdef _WIN32
     timeBeginPeriod(1);
 #endif
-    uint64_t next_ns = 0;
+    uint64_t next_vi_ns = 0;
+    uint64_t next_ai_ns = 0;
     int prev_mult = 1;
+    uint32_t prev_hz = 0;
     while (!g_stop_poller) {
 #ifdef PC_PORT_INTERACTIVE
         if (pc_interactive_paused()) {
             pc_hle_timers_tick(0);
-            next_ns = 0;
+            next_vi_ns = 0;
+            next_ai_ns = 0;
             usleep(4000);
             continue;
         }
@@ -618,35 +642,59 @@ static void *poller_thread_fn(void *arg)
 #endif
         if (mult == 0) {
             /* Turbo: run fast without starving UI/GPU threads. */
-            next_ns = 0;
+            next_vi_ns = 0;
+            next_ai_ns = 0;
             prev_mult = 0;
-            rs_poller_step();
+            rs_poller_vi_step(1);
             usleep(1000);
             continue;
         }
         if (mult < 1) mult = 1;
         if (mult > 4) mult = 4;
-        uint64_t step_ns = 16666667ull / (uint64_t)mult;
+        uint32_t hz = rs_ai_rate_hz();
+        uint32_t buf_frames = (g_ai_last_len >= 4u) ? (g_ai_last_len / 4u) : 192u;
+        uint64_t vi_step_ns = 16666667ull / (uint64_t)mult;
+        uint64_t ai_step_ns = ((uint64_t)buf_frames * 1000000000ull) / ((uint64_t)hz * (uint64_t)mult);
+        if (ai_step_ns < 500000ull) ai_step_ns = 500000ull;
+
         uint64_t now_ns = monotonic_ns();
-        if (next_ns == 0 || mult != prev_mult) {
-            next_ns = now_ns;
+        if (next_vi_ns == 0 || mult != prev_mult) {
+            next_vi_ns = now_ns;
+            next_ai_ns = now_ns;
             prev_mult = mult;
+            prev_hz = hz;
+        } else if (hz != prev_hz) {
+            next_ai_ns = now_ns;
+            prev_hz = hz;
         }
-        if (now_ns > next_ns + 100000000ull) {
-            /* Clamp catch-up after an OS stall so gameplay never bursts wildly. */
-            next_ns = now_ns;
+        if (now_ns > next_vi_ns + 100000000ull) {
+            /* Clamp catch-up after an OS stall so gameplay/audio never burst wildly. */
+            next_vi_ns = now_ns;
         }
-        int steps = 0;
-        while (!g_stop_poller && now_ns >= next_ns && steps < mult) {
-            rs_poller_step();
-            next_ns += step_ns;
-            steps++;
+        if (now_ns > next_ai_ns + 100000000ull) {
+            next_ai_ns = now_ns;
         }
+
+        int vi_steps = 0;
+        while (!g_stop_poller && now_ns >= next_vi_ns && vi_steps < mult) {
+            rs_poller_vi_step(0);
+            next_vi_ns += vi_step_ns;
+            vi_steps++;
+        }
+        int ai_steps = 0;
+        int max_ai_steps = mult * 2;
+        while (!g_stop_poller && now_ns >= next_ai_ns && ai_steps < max_ai_steps) {
+            rs_poller_ai_step();
+            next_ai_ns += ai_step_ns;
+            ai_steps++;
+        }
+
         now_ns = monotonic_ns();
-        if (next_ns > now_ns) {
-            uint64_t rem_us = (next_ns - now_ns) / 1000ull;
+        uint64_t soonest = (next_vi_ns < next_ai_ns) ? next_vi_ns : next_ai_ns;
+        if (soonest > now_ns) {
+            uint64_t rem_us = (soonest - now_ns) / 1000ull;
             if (rem_us < 500ull) rem_us = 500ull;
-            if (rem_us > 16667ull) rem_us = 16667ull;
+            if (rem_us > 8000ull) rem_us = 8000ull;
             usleep((unsigned)rem_us);
         }
     }
@@ -923,6 +971,7 @@ int main(int argc, char **argv)
 
 #ifdef PC_PORT_INTERACTIVE
     pc_interactive_init();
+    pc_spdma_set_audio_sink(pc_interactive_audio_feed);
 #endif
 
     if (pc_gfx_init() != 0) {
