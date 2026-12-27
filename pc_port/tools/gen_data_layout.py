@@ -165,19 +165,19 @@ def is_printable_ascii(b: int) -> bool:
 
 
 def is_ieee_float_or_double_prefix(raw: bytes, i: int, j: int) -> bool:
-    """Reject 3-byte NUL-terminated sequences that are actually BE f32/f64 constants."""
+    """Reject 3- or 4-byte NUL-terminated sequences that are actually BE f32/f64 constants
+    (e.g. 0x40733333 = 3.8f -> '@s33', 0x3f666666 = 0.9f -> '?fff')."""
     ln = j - i
-    if ln != 3:
+    if ln not in (3, 4):
         return False
     b0 = raw[i]
     # Common IEEE-754 f32 exponents in game data: ~0.01..10000 -> b0 in 0x3C..0x48 or 0xBC..0xC8
     # Common IEEE-754 f64 exponents: 0x3F..0x41 or 0xBF..0xC1 followed by 4 zero bytes
     if (0x3C <= b0 <= 0x48) or (0xBC <= b0 <= 0xC8):
-        # Genuine 3-char strings are almost always all-alpha/digit/underscore (e.g. "NaN", "Inf", "hat")
+        # Genuine 3- or 4-char strings are almost always all-alpha/digit/underscore
         s = raw[i:j]
         if not all((0x41 <= c <= 0x5A) or (0x61 <= c <= 0x7A) or (0x30 <= c <= 0x39) or c == 0x5F for c in s):
             return True
-        # Even all-alnum 3-char like "@e@" fails above; reject mixed punctuation + float exponent
     return False
 
 

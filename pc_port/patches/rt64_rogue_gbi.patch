@@ -95,7 +95,7 @@
 +};
 --- a/src/gbi/rt64_gbi_rogue.cpp
 +++ b/src/gbi/rt64_gbi_rogue.cpp
-@@ -0,0 +1,1099 @@
+@@ -0,0 +1,1119 @@
 +//
 +// RT64
 +//
@@ -188,6 +188,7 @@
 +        static bool curSplitActive = false;
 +        static uint32_t curSplitCamSlot = 0u;
 +        static float curSplitWorldOffX = 0.0f;
++        static float curSplitWorldOffY = 0.0f;
 +        static float curSplitWorldOffZ = 0.0f;
 +        static hlslpp::float4x4 curSplitCamView = hlslpp::float4x4::identity();
 +        static hlslpp::float4x4 lastRawProj = hlslpp::float4x4::identity();
@@ -323,6 +324,7 @@
 +            curSplitActive = false;
 +            curSplitCamSlot = 0u;
 +            curSplitWorldOffX = 0.0f;
++            curSplitWorldOffY = 0.0f;
 +            curSplitWorldOffZ = 0.0f;
 +            curSplitCamView = hlslpp::float4x4::identity();
 +            lastRawProj = hlslpp::float4x4::identity();
@@ -492,6 +494,7 @@
 +                curSplitActive = false;
 +                curSplitCamSlot = 0u;
 +                curSplitWorldOffX = 0.0f;
++                curSplitWorldOffY = 0.0f;
 +                curSplitWorldOffZ = 0.0f;
 +                curSplitCamView = hlslpp::float4x4::identity();
 +                setRogueViewProjGroupId(rsp, G_EX_ID_AUTO);
@@ -514,19 +517,23 @@
 +                    }
 +                    setRogueModelGroupId(rsp, e->matrixId);
 +                    if (e->isWorldOffset) {
-+                        // Heightmap terrain uses a 2-unit snapping floating origin (centre.x/z)
-+                        // on N64 to keep s16 tile coordinates in range. Fold centre.x/z into
-+                        // rogueHeightmap's float32 vertex positions and keep worldTransform static
-+                        // so 120+ FPS RT64 interpolation never shifts terrain by 1 unit on snaps.
++                        // Heightmap terrain (2-unit snapping origin) and camera-relative
++                        // sprite lists (camPos floating origin) translate by a moving origin
++                        // on N64 to keep s16 vertices in range. Fold the origin offset into
++                        // float32 vertex positions and keep worldTransform static so 120+ FPS
++                        // RT64 interpolation never jitters terrain or explosion billboards.
 +                        float staticModel[16];
 +                        memcpy(staticModel, e->model, sizeof(staticModel));
 +                        curSplitWorldOffX = staticModel[12];
++                        curSplitWorldOffY = staticModel[13];
 +                        curSplitWorldOffZ = staticModel[14];
 +                        staticModel[12] = 0.0f;
++                        staticModel[13] = 0.0f;
 +                        staticModel[14] = 0.0f;
 +                        rsp->matrixCommon(float16ToMatrix(staticModel), phys, params);
 +                    } else {
 +                        curSplitWorldOffX = 0.0f;
++                        curSplitWorldOffY = 0.0f;
 +                        curSplitWorldOffZ = 0.0f;
 +                        rsp->matrixCommon(float16ToMatrix(e->model), phys, params);
 +                    }
@@ -541,6 +548,7 @@
 +                curSplitCamView = hlslpp::float4x4::identity();
 +            }
 +            curSplitWorldOffX = 0.0f;
++            curSplitWorldOffY = 0.0f;
 +            curSplitWorldOffZ = 0.0f;
 +            setRogueModelGroupId(rsp, (e != nullptr && e->matrixId != 0u) ? e->matrixId : G_EX_ID_AUTO);
 +            const FixedMatrix *fm = reinterpret_cast<const FixedMatrix *>(state->fromRDRAM(phys));
@@ -597,9 +605,9 @@
 +            ensureTransformAndProjection(state);
 +            const int16_t *vsrc = reinterpret_cast<const int16_t *>(state->fromRDRAM(phys));
 +            for (uint32_t i = 0; i < count; ++i) {
-+                const float x = float(vsrc[i * 4 + 0]);
-+                const float y = float(vsrc[i * 4 + 1]);
-+                const float z = float(vsrc[i * 4 + 2]);
++                const float x = float(vsrc[i * 4 + 0]) + curSplitWorldOffX;
++                const float y = float(vsrc[i * 4 + 1]) + curSplitWorldOffY;
++                const float z = float(vsrc[i * 4 + 2]) + curSplitWorldOffZ;
 +                rogueVerts[i] = transformPoint(state, x, y, z);
 +            }
 +        }
@@ -968,6 +976,17 @@
 +            }
 +            state->rdp->setFogColor(fogRGB | fogA);
 +
++            // bucket_record_emit() sets G_ZS_PRIM (0xB9000201 4) for 0xBD billboards
++            // without emitting CPU G_SETPRIMDEPTH, relying on gspF5Rogue's 0xBD
++            // handler to write per-billboard primDepth from the center vertex Z.
++            // Without this, RT64's RasterVS depth-tests every explosion against a
++            // stale primDepth from unrelated objects, causing severe flickering.
++            if (state->rdp->otherMode.zSource() == G_ZS_PRIM) {
++                const float z01 = std::clamp(float(vc.screenPos.z), 0.0f, 1.0f);
++                const uint16_t primZ = static_cast<uint16_t>(z01 * 32767.0f + 0.5f);
++                state->rdp->setPrimDepth(primZ, 0u);
++            }
++
 +            const float halfW = float((sizeW >> 16) & 0xFFFFu) * 0.5f;
 +            const float halfH = float(sizeW & 0xFFFFu) * 0.5f;
 +            const float uvDiv = (state->rdp->otherMode.textPersp() != 0) ? 32.0f : 16.0f;
@@ -1151,6 +1170,7 @@
 +            curSplitActive = false;
 +            curSplitCamSlot = 0u;
 +            curSplitWorldOffX = 0.0f;
++            curSplitWorldOffY = 0.0f;
 +            curSplitWorldOffZ = 0.0f;
 +            curSplitCamView = hlslpp::float4x4::identity();
 +            lastRawProj = hlslpp::float4x4::identity();
