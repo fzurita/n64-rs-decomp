@@ -2380,12 +2380,22 @@ void Craft_OnHit(void *arg0, CraftHitMsg *arg1) {
             if (var_f20_2 < 0.0f) {
                 var_f20_2 = 0.0f;
             }
+#ifdef PC_PORT
+            /* On N64 BE, byte +0xBB is the low byte of s32 player at +0xB8. */
+            if (!(g_GameInfoFlags[0] & 0x60) && g_LoopMode == 0 && (g_LoopMode >= *(s32 *)((s8 *)arg0 + 0x1C4) || !get_pad_record_active_flag((u8)(*(s32 *)((s8 *)arg0 + 0xB8))))) {
+                temp_a0_2 = *(s32 *)((s8 *)arg0 + 0x1C0);
+                if (temp_a0_2 != -1) {
+                    sync_acquire_release_cycle(temp_a0_2);
+                }
+                temp_v0 = pad_press_record_author((u8)(*(s32 *)((s8 *)arg0 + 0xB8)), g_CraftFFParams);
+#else
             if (!(g_GameInfoFlags[0] & 0x60) && g_LoopMode == 0 && (g_LoopMode >= *(s32 *)((s8 *)arg0 + 0x1C4) || !get_pad_record_active_flag(*(u8 *)((s8 *)arg0 + 0xBB)))) {
                 temp_a0_2 = *(s32 *)((s8 *)arg0 + 0x1C0);
                 if (temp_a0_2 != -1) {
                     sync_acquire_release_cycle(temp_a0_2);
                 }
                 temp_v0 = pad_press_record_author(*(u8 *)((s8 *)arg0 + 0xBB), g_CraftFFParams);
+#endif
                 *(s32 *)((s8 *)arg0 + 0x1C0) = temp_v0;
                 if (temp_v0 != -1) {
                     *(s32 *)((s8 *)arg0 + 0x1C4) = 0;

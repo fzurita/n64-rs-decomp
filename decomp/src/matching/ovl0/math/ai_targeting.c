@@ -1242,7 +1242,13 @@ s32 actor_get_faction(u16 arg0) {
     if (temp_v1 != NULL) {
         return *(s16 *)((s8 *)temp_v1 + 0x19A);
     }
+#ifdef PC_PORT
+    /* On N64 BE, byte +0x15 is the low byte of GameObj.flags (u16 at +0x14);
+     * on PC LE, the low byte (bits 7..6 = 3 - faction) sits at +0x14. */
+    return 3 - (((*(u16 *)((s8 *)temp_v0 + 0x14)) >> 6) & 3);
+#else
     return 3 - ((u8)(*(u8 *)((s8 *)temp_v0 + 0x15)) >> 6);
+#endif
 }
 
 void Ai_SetMode(void *arg0, s16 arg1) {
@@ -1557,7 +1563,15 @@ u8 Ai_ReturnFalse(void *arg0, s32 arg1) {
 }
 
 void Ai_CountMode1(void *arg0) {
+#ifdef PC_PORT
+    /* On N64 BE, byte +0x15 is the low byte of GameObj.flags (u16 at +0x14);
+     * on PC LE, bits 7..6 (3 - faction; 2 == enemy) sit in byte +0x14. */
+    if ((((*(u16 *)((s8 *)arg0 + 0x14)) >> 6) & 3) == 2) {
+        g_MissionStats.f_c++;
+    }
+#else
     if (((u8) (*(u8 *)((s8 *)(arg0) + (0x15))) >> 6) == 2) {
         g_MissionStats.f_c++;
     }
+#endif
 }

@@ -879,7 +879,13 @@ s32 _sndRemoveEmitter(void *arg0) {
             s3dEmitterRoot_raw = (s32) F5_PTR_ADDR(F5_PTR_LOAD(arg0, void));
         }
         temp_a0 = (*(s32 *)((s8 *)(arg0) + (0x34)));
+#ifdef PC_PORT
+        /* On N64 BE, *(u16 *)(arg0 + 0xA) reads the low 16 bits of u32 flags at
+         * +8 (clearing the upper 16 bits, e.g. SND_EMITTER_ACTIVE 0x10000). */
+        (*(s32 *)((s8 *)(arg0) + (8))) &= 0xFFFF;
+#else
         (*(s32 *)((s8 *)(arg0) + (8))) = (s32) (*(u16 *)((s8 *)(arg0) + (0xA)));
+#endif
         if (temp_a0 != -1) {
             synthSendKeyOff(temp_a0);
         }

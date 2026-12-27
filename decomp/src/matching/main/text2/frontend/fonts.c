@@ -1375,7 +1375,13 @@ void FontGlow_StartErase(void *arg0) {
 }
 
 s32 FontGlow_IsIdle(void *arg0) {
+#ifdef PC_PORT
+    /* On N64 BE, 0xFF00FF00 at +0x454 tests byte +0x454 and byte +0x456;
+     * on PC LE, test those two bytes directly. */
+    return (*(u8 *)((s8 *)(arg0) + (0x454)) == 0) && (*(u8 *)((s8 *)(arg0) + (0x456)) == 0);
+#else
     return ((*(s32 *)((s8 *)(arg0) + (0x454))) & 0xFF00FF00) == 0;
+#endif
 }
 
 u16 Font_GetSolidMaterial(u16 arg0, u8 arg1) {
